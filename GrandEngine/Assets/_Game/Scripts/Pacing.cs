@@ -18,7 +18,7 @@ namespace GrandEngine
         static bool knobsLoaded;
 
         // ---------------- loading ----------------
-        static List<string[]> Read(string name)
+        internal static List<string[]> Read(string name) // C1-5: Unlocks reads recipes.csv through it
         {
             var ta = Resources.Load<TextAsset>("Data/" + name);
             if (ta == null) { Debug.LogWarning($"Pacing: Data/{name}.csv not found, using built-in values"); return null; }

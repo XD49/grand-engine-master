@@ -206,7 +206,7 @@ namespace GrandEngine
             if (en == null || en.Dead) return No("no player");
             int want = Mathf.Clamp(c.b, 1, 20), n = 0;
             for (; n < want; n++) if (!Fight.QueueClip()) break;
-            if (n == 0) return No("needs iron bars");
+            if (n == 0) return No(Unlocks.Has("firstguns") ? "needs iron bars" : Unlocks.Why("firstguns"));
             var ok = Done(); ok.n = n; return ok;
         }
         static CmdResult ApplyTrash(Cmd c)

@@ -401,7 +401,7 @@ namespace GrandEngine
             plans.Add(new Plan { name = "gear assembler line", kinds = new[] { BKind.Inserter, BKind.Assembler, BKind.Belt, BKind.Inserter, BKind.Chest }, ok = () => Tech.Unlocked[(int)BKind.Assembler] && Building.Live(outChest) && AsmLayout() != null, skip = () => Building.Live(outChest) && AsmLayout() == null, act = () => GearLine() });
             plans.Add(ExtraDrill("fourth iron drill to a chest", OreType.Iron));
             plans.Add(ExtraDrill("fifth iron drill to a chest", OreType.Iron));
-            plans.Add(new Plan { name = "circuit assembler line", kinds = new[] { BKind.Inserter, BKind.Inserter, BKind.Inserter, BKind.Inserter, BKind.Assembler, BKind.Belt, BKind.Belt, BKind.Chest }, ok = () => Tech.RecipeOn[1] && Building.Live(gearAsm) && AsmLayout(true) != null, skip = () => !Building.Live(gearAsm) || AsmLayout(true) == null, act = () => CircuitLine() });
+            plans.Add(new Plan { name = "circuit assembler line", kinds = new[] { BKind.Inserter, BKind.Inserter, BKind.Inserter, BKind.Inserter, BKind.Assembler, BKind.Belt, BKind.Belt, BKind.Chest }, ok = () => Assembler.On(Assembler.IndexOf(OreType.Circuit)) && Building.Live(gearAsm) && AsmLayout(true) != null, skip = () => !Building.Live(gearAsm) || AsmLayout(true) == null, act = () => CircuitLine() });
             plans.Add(BigDrillPlan("big iron drill to a chest", OreType.Iron));
             plans.Add(BigDrillPlan("second big iron drill to a chest", OreType.Iron));
             plans.Add(ExtraDrill("third copper drill to a chest", OreType.Copper));
@@ -682,7 +682,7 @@ namespace GrandEngine
             for (int y = (B - 1); y >= (B - 4); y--) yield return PlaceBelt(new Vector2Int(cx, y), 2);
             yield return Place(BKind.Inserter, new Vector2Int(cx, (B - 5)), 2);
             yield return Place(BKind.Assembler, new Vector2Int(cx, (B - 6)), 2);
-            if (Grid.At(new Vector2Int(cx, (B - 6))) is Assembler a) yield return Act(new Cmd { kind = CmdKind.SetRecipe, id = a.id, a = 1 });
+            if (Grid.At(new Vector2Int(cx, (B - 6))) is Assembler a) yield return Act(new Cmd { kind = CmdKind.SetRecipe, id = a.id, a = Assembler.IndexOf(OreType.Circuit) });
             yield return Place(BKind.Inserter, new Vector2Int(x + s, (B - 6)), toward);
             yield return PlaceBelt(new Vector2Int(cx, (B - 7)), 2);
             yield return Place(BKind.Inserter, new Vector2Int(cx, (B - 8)), 2);

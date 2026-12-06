@@ -1,0 +1,22 @@
+id,out,amount,time,ins,eats,unlock,notes
+smelter,Smelter,1,0.5,Stone*5,,start,[data] stone furnace
+burner_drill,Drill,1,2,Gear*3 IronBar*3,Smelter*1,start,[data] burner mining drill
+burner_arm,BurnerArm,1,0.5,Gear*1 IronBar*1,,start,[data] burner inserter (time [mine])
+gear,Gear,1,0.5,IronBar*2,,start,[checked 7 Dec]
+belt,Belt,2,0.5,IronBar*1 Gear*1,,start,[checked 7 Dec] makes 2
+chest,Chest,1,0.5,IronBar*8,,start,[mine] Factorio's iron chest
+copper_wire,Cam,2,0.5,CopperBar*1,,finework,[checked 7 Dec] makes 2 (item working name Cam)
+control_plate,Circuit,1,0.5,IronBar*1 Cam*3,,finework,[checked 7 Dec] (item working name Circuit)
+arm,Inserter,1,0.5,Circuit*1 Gear*1 IronBar*1,,finework,[checked 7 Dec] the heat-fed arm (building working name Inserter)
+lab,Lab,1,2,Circuit*10 Gear*10,Belt*4,finework,[checked 7 Dec]
+tap,Tap,1,2,Gear*5 CopperBar*5,Smelter*1,heatpower,[mine] C1-4
+shaft,Shaft,2,0.5,IronBar*2 CopperBar*2,,heatpower,[mine] C1-4 makes 2
+study_pack,Plug,1,5,CopperBar*1 Gear*1,,studypack,[data] first study pack (item working name Plug)
+fitter,Assembler,1,0.5,Circuit*3 Gear*5 IronBar*9,,fitter,[checked 7 Dec] (building working name Assembler)
+turret,Turret,1,8,CopperBar*10 Gear*10 IronBar*20,,turret,[checked 7 Dec]
+wall,Wall,1,0.5,Brick*5,,wall,[checked 7 Dec]
+clip,Clip,1,1,IronBar*4,,firstguns,[checked 7 Dec]
+underground,Underground,2,1,IronBar*10,Belt*5,logistics,[checked 7 Dec] makes 2
+splitter,Splitter,1,1,Circuit*5 IronBar*5,Belt*4,logistics,[checked 7 Dec]
+heat_drill,BigDrill,1,2,Circuit*3 Gear*5 IronBar*10,,heatdrill,[data] electric mining drill (building working name BigDrill)
+fast_arm,Arm,1,0.5,Circuit*2 IronBar*2,Inserter*1,fastarm,[data] fast inserter (building working name Arm)

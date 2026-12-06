@@ -431,7 +431,7 @@ namespace GrandEngine
                 if (t >= SmeltS)
                 {
                     t -= SmeltS;
-                    outType = Product(oreType.Value); outN++;
+                    outType = Product(oreType.Value); outN++; Unlocks.BarMade(outType.Value); // C1-5: bars made count for the free unlocks
                     if (--oreN == 0) { oreType = null; t = 0f; }
                     Touch();
                 }

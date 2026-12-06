@@ -50,6 +50,9 @@ namespace GrandEngine.Tests
             Assert.AreEqual(180f, n.asked, 1e-3f);
             Assert.AreEqual(0.5f, Power.At(lab), 1e-4f, "90 made, 180 asked: every user at half");
             Assert.AreEqual(0.5f, Power.At(lab4), 1e-4f, "the same share for every user");
+            Assert.AreEqual(0.5f, lab.Speed, 1e-4f, "C1-5 review: a Lab researches at its heat share");
+            Grid.Remove(lab2); Grid.Remove(lab3); Grid.Remove(lab4); Tick();
+            Assert.AreEqual(1f, lab.Speed, 1e-4f, "alone again: full speed");
         }
 
         [Test]

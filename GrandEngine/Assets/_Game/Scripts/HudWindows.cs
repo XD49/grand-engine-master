@@ -65,7 +65,8 @@ namespace GrandEngine
             if (In.Down(K.Mark) && GUIUtility.keyboardControl == 0 && !TestMapsMenu.Open) { MarkUp.For(this).Begin(); return; }
             bool wasOpen = InvOpen || TechOpen, anyWin = WindowOpen;
             if (In.Down(K.Shop)) { InvOpen = !InvOpen; TechOpen = TreeOpen = false; Book = null; Open = null; }
-            if (In.Down(K.Tech)) { TechOpen = !TechOpen; InvOpen = TreeOpen = false; Book = null; Open = null; }
+            if (In.Down(K.Tech) && (TechOpen || Unlocks.HasFree("studypack"))) { TechOpen = !TechOpen; // C1-5: the screen opens with the first study pack
+                InvOpen = TreeOpen = false; Book = null; Open = null; }
             TreeKeys();
             if (In.Down(K.Esc))
             {
@@ -168,7 +169,7 @@ namespace GrandEngine
             {
                 case BKind.Belt: return "BELT"; case BKind.Splitter: return "SPLIT"; case BKind.Underground: return "UNDER"; case BKind.Smelter: return "SMELT"; case BKind.Forge: return "FORGE";
                 case BKind.Drill: return "DRILL"; case BKind.BigDrill: return "BIG\nDRILL"; case BKind.Assembler: return "ASM"; case BKind.Rack: return "RACK";
-                case BKind.Arm: return "ARM"; case BKind.Chest: return "CHEST"; case BKind.Lab: return "LAB"; case BKind.Wall: return "WALL"; case BKind.Turret: return "GUN"; case BKind.Tap: return "TAP"; case BKind.Shaft: return "SHAFT"; case BKind.BurnerArm: return "B.ARM"; default: return "INS";
+                case BKind.Arm: return "F.ARM"; case BKind.Chest: return "CHEST"; case BKind.Lab: return "LAB"; case BKind.Wall: return "WALL"; case BKind.Turret: return "GUN"; case BKind.Tap: return "TAP"; case BKind.Shaft: return "SHAFT"; case BKind.BurnerArm: return "B.ARM"; default: return "INS";
             }
         }
 
@@ -188,7 +189,7 @@ namespace GrandEngine
                 case BKind.BigDrill: return "Goes on a big vein. 3x a drill.";
                 case BKind.Assembler: return "Makes parts from 3-4 inputs. Click it for the recipe book.";
                 case BKind.Rack: return "Stoking rack by the engine: what an inserter puts on it becomes cards in your hand during a burn.";
-                case BKind.Arm: return "Combo arm against the engine: catches a combo from its belt; Q fires it in a burn.";
+                case BKind.Arm: return "Fast arm: an arm almost three times as quick.";
                 case BKind.Lab: return $"Lab: holds plugs and cams ({Lab.PerKind} of each). Research needs a lab: each unit eats its keys here as it starts, and every lab runs its own units. Inserters feed it, and pass keys lab to lab.";
                 case BKind.Wall: return "Wall: slows raiders; they will break through. Go where they break in.";
                 case BKind.Turret: return "Gun turret (2x2): shoots raiders in range. Place it in the heat; hold E to load clips (10 clips, 100 rounds).";
@@ -320,8 +321,8 @@ namespace GrandEngine
                 col = 0; bool any = false;
                 foreach (var t in grp)
                 {
-                    bool locked = !t.clip && !t.r.On;
-                    if (onlyCan && (locked || CanMakeNow(t) <= 0)) continue;
+                    bool locked = t.clip ? !Unlocks.Has("firstguns") : t.r == null || !t.r.On; // C1-5: locked recipes are not shown
+                    if (locked || (onlyCan && CanMakeNow(t) <= 0)) continue;
                     if (col == 10) { col = 0; lines++; }
                     cells.Add((t, lines, col++)); any = true;
                 }
@@ -345,7 +346,7 @@ namespace GrandEngine
                 var r = new Rect(rx + c.col * (ts + tg), ry + (c.line - sc) * (ts + tg), ts, ts);
                 MakeTileDraw(c.t, r, s);
             }
-            GUI.Label(new Rect(rx, right.yMax - 52 * s, rw, 46 * s), "Click: make 1.   Shift-click: make 5.   Missing gears and bars are made for you.\nLocked (?): tech tree (T).", small);
+            GUI.Label(new Rect(rx, right.yMax - 52 * s, rw, 46 * s), "Click: make 1.   Shift-click: make 5.   Missing gears and bars are made for you.", small);
         }
 
         void MakeTileDraw(MakeTile t, Rect r, float s)
@@ -359,7 +360,7 @@ namespace GrandEngine
             string nm = t.clip ? "Clip (10 rounds)" : t.r.name.Replace(" x2", "");
             var en = Engineer.I;
             if (!on)
-                Hover(r, t.r.building ? $"{nm}: {Tech.LockedText(t.r.kind).Replace("Locked: ", "locked.\n")}" : $"{nm}: locked.\nResearch \"{t.r.lockedBy}\" in the tech tree (T).", t.r.building ? (int)t.r.kind : -1);
+                Hover(r, $"{nm}: {Unlocks.Why(t.r.unlock).Replace("Locked: ", "locked." + "\n")}", t.r.building ? (int)t.r.kind : -1); // C1-5: the recipe row's unlock
             else if (t.clip)
                 Hover(r, $"{nm}   quick, by hand\nNEEDS  {Fight.ClipBars} iron bar ({(en ? en.CountOf(OreType.IronBar) : 0)})\nMAKES  1 clip (you have {Fight.Clips})\nYou can make {n}.\n\nClick: make 1.   Shift-click: make 5.");
             else
@@ -438,7 +439,7 @@ namespace GrandEngine
                 if (hotbarK > 0.9f) uiRects.Add(r);
                 var keyR = new Rect(r.x + 5 * s, r.y + 2 * s, 30 * s, 18 * s);
                 bool on = ki >= 0 && (!bld || Tech.Unlocked[ki] || GameState.Stock[ki] > 0);
-                if (ki < 0) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, KeyDigits[i], nl); continue; }
+                if (ki < 0 || !on) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, KeyDigits[i], nl); continue; } // C1-5: locked = empty
                 int cnt = Item.Count(ki);
                 if (!on) Fill(r, A(CHaze, 0.8f));
                 else Slot(r, Item.ColorOf(ki), ItemLabel(ki), Num(cnt), cnt == 0, selK, bld ? Icon((BKind)ki) : null);
@@ -476,7 +477,7 @@ namespace GrandEngine
                 row2R[i] = new Rect(x0 + i * (slot + gap), top, slot, slot);
                 var keyR = new Rect(r.x + 5 * s, r.y + 2 * s, 30 * s, 18 * s);
                 bool on = ki >= 0 && (Tech.Unlocked[ki] || GameState.Stock[ki] > 0);
-                if (ki < 0) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, KeyDigits[i], nl); continue; }
+                if (ki < 0 || !on) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, KeyDigits[i], nl); continue; } // C1-5: locked = empty
                 var k = (BKind)ki;
                 if (!on) Fill(r, A(CHaze, 0.8f));
                 else Slot(r, KindColor(k), Abbrev(k), Num(GameState.Stock[ki]), GameState.Stock[ki] == 0, held, Icon(k));
@@ -599,36 +600,37 @@ namespace GrandEngine
                 GUI.Label(new Rect(r.x + 8 * s, r.y + 6 * s, r.width - 12 * s, 24 * s), nd.name, ts);
                 var cs = GS(small, wordWrap: true, fontSize: Mathf.RoundToInt(small.fontSize * 0.88f));
                 cs.normal.textColor = done ? new Color(0.6f, 1f, 0.6f) : afford ? new Color(1f, 0.85f, 0.4f) : new Color(0.65f, 0.6f, 0.55f);
-                GUI.Label(new Rect(r.x + 8 * s, r.y + 30 * s, r.width - 12 * s, 46 * s), done ? "researched" : active ? $"researching {Tech.ActiveProgress * 100:0}%" : ShortCost(Tech.CostText(nd, false)) + $"  {Tech.ResearchTime(nd):0}s", cs);
+                GUI.Label(new Rect(r.x + 8 * s, r.y + 30 * s, r.width - 12 * s, 46 * s), done ? "researched" : active ? $"researching {Tech.ActiveProgress * 100:0}%" : Tech.Paused.ContainsKey(nd.id) ? $"paused {Tech.PausedProgress(nd) * 100:0}%" : ShortCost(Tech.CostText(nd, false)) + $"  {Tech.ResearchTime(nd):0}s", cs);
                 string need = ""; foreach (var rq in nd.req) if (!Tech.Done.Contains(rq)) need += (need.Length > 0 ? ", " : "") + Tech.Find(rq).name;
                 string tail = queued ? $"\nQueued #{qi + 1}: it starts when its parents are done. Click to take it out of the queue."
                     : canQ ? (Tech.LabNeeded ? "\nBuild a Lab: research needs a powered Lab now. Click to queue it." : Tech.Active == null && avail && afford ? "\nClick to start." : "\nClick to queue it.") : "";
-                Hover(r, nd.name + "\n" + nd.desc + "\n\n" + (done ? "Researched." : active ? $"Researching: {Tech.ActiveProgress * 100:0}%, about {Tech.ActiveLeft:0}s left with the labs working now." : (need.Length > 0 ? "Needs: " + need + "\n" : "") + $"Costs {Tech.CostText(nd, true)}: {Tech.Units(nd)} units of {Tech.UnitTime(nd):0}s in a lab.\nFeed plugs (and cams) into labs; each lab runs its own units.") + tail);
+                Hover(r, nd.name + "\n" + nd.desc + "\n\n" + (done ? "Researched." : active ? $"Researching: {Tech.ActiveProgress * 100:0}%, about {Tech.ActiveLeft:0}s left with the labs working now." : (need.Length > 0 ? "Needs: " + need + "\n" : "") + $"Costs {Tech.CostText(nd, true)}: {Tech.Units(nd)} units of {Tech.UnitTime(nd):0}s in a lab.\nFeed study packs into labs; each lab runs its own units." + (Tech.Paused.ContainsKey(nd.id) ? $"\nPaused at {Tech.PausedProgress(nd) * 100:0}%: its packs are kept." : "") + "") + tail);
                 if (Clicked(r) >= 0 && (queued || canQ))
                 {
                     if (!Cmds.IsPending(CmdKind.Research)) Cmds.Send(new Cmd { kind = CmdKind.Research, a = Cmds.NodeIndex(nd) }); // the flash comes back in OnCmd
                 }
             }
-            GUI.Label(new Rect(p.x + 16 * s, p.yMax - 36 * s, pw, 26 * s), (Tech.LabNeeded ? "BUILD A LAB: research needs a powered Lab.  " : "") + (Tech.Queue.Count > 0 ? $"Queue: {Tech.Queue.Count} waiting (next: {Tech.Waiting.name}).  " : "") + "Click nodes to start or queue them (chains are fine); click a queued node to remove it.  Embers come from shipping out of the red.   T / ESC close", small);
+            GUI.Label(new Rect(p.x + 16 * s, p.yMax - 36 * s, pw, 26 * s), (Tech.LabNeeded ? "BUILD A LAB: research needs a powered Lab.  " : "") + (Tech.Queue.Count > 0 ? $"Queue: {Tech.Queue.Count} waiting (next: {Tech.Waiting.name}).  " : "") + "Click a research to start it; clicking another switches (nothing is lost).   T / ESC close", small);
         }
 
         void RecipeBook(Assembler a, float s, float W, float H)
         {
-            float pw = 840 * s, ph = 120 * s + Assembler.Recipes.Length * 96 * s;
+            var shown = new System.Collections.Generic.List<int>(); for (int i = 0; i < Assembler.Recipes.Length; i++) if (Assembler.On(i)) shown.Add(i); // C1-5: locked recipes are not shown
+            float pw = 840 * s, ph = 120 * s + shown.Count * 96 * s;
             var p = Panel(new Rect(W / 2 - pw / 2, H / 2 - ph / 2 - 60 * s, pw, ph));
             Fill(p, new Color(0.05f, 0.07f, 0.1f, 0.88f));
-            GUI.Label(new Rect(p.x + 16 * s, p.y + 10 * s, pw, 32 * s), "ASSEMBLER: RECIPE BOOK", mid);
+            GUI.Label(new Rect(p.x + 16 * s, p.y + 10 * s, pw, 32 * s), "FITTER: RECIPE BOOK", mid);
             GUI.Label(new Rect(p.x + 16 * s, p.y + 42 * s, pw - 32 * s, 26 * s), "Ingredients enter from the back and sides; the part leaves from the front.", small);
             float y = p.y + 76 * s;
-            for (int i = 0; i < Assembler.Recipes.Length; i++)
+            foreach (int i in shown)
             {
                 var rc = Assembler.Recipes[i];
-                bool on = Tech.RecipeOn[i], sel = a.recipe == i;
+                bool on = true, sel = a.recipe == i;
                 var r = new Rect(p.x + 16 * s, y, pw - 32 * s, 86 * s);
                 Fill(r, sel ? new Color(0.55f, 0.32f, 0.08f, 0.9f) : on ? new Color(0.16f, 0.18f, 0.22f, 0.95f) : new Color(0.12f, 0.12f, 0.13f, 0.95f));
                 Slot(new Rect(r.x + 8 * s, r.y + 8 * s, 70 * s, 70 * s), Ore.Color(rc.outT), on ? rc.name.ToUpper() : "?", "", !on);
                 var ts = GS(mid); ts.normal.textColor = on ? Color.white : new Color(0.55f, 0.55f, 0.58f);
-                GUI.Label(new Rect(r.x + 92 * s, r.y + 6 * s, 400 * s, 30 * s), $"{rc.name}   value {Ore.Value(rc.outT)}   {rc.time:0}s   ({60f / rc.time:0.#}/min)", ts);
+                GUI.Label(new Rect(r.x + 92 * s, r.y + 6 * s, 400 * s, 30 * s), $"{rc.name}   makes {rc.amount}   {Assembler.TimeOf(rc):0.#}s   ({60f * rc.amount / Assembler.TimeOf(rc):0.#}/min)", ts);
                 // ingredient tags
                 float ix = r.x + 92 * s;
                 var listed = new System.Collections.Generic.List<OreType>();
@@ -641,7 +643,6 @@ namespace GrandEngine
                     GUI.Label(tag, $" {c} x {Ore.Name(t)}", GS(small, fontStyle: FontStyle.Bold, alignment: TextAnchor.MiddleLeft, wordWrap: false));
                     ix += 158 * s;
                 }
-                if (!on) GUI.Label(new Rect(ix + 6 * s, r.y + 46 * s, 260 * s, 30 * s), $"Research \"{(i == 1 ? "Electronics" : i == 2 ? "Optics" : "Automation")}\" (T)", small);
                 if (Clicked(r) >= 0 && on) Cmds.Send(new Cmd { kind = CmdKind.SetRecipe, id = a.id, a = i });
                 y += 96 * s;
             }

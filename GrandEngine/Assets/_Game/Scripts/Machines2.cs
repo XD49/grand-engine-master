@@ -145,7 +145,9 @@ namespace GrandEngine
     {
         protected OreType? hand;
         // M1 v2 C1-4: one pick-and-drop takes Cycle seconds (the burner arm has its own)
-        protected virtual float Cycle => Tune.InserterTime / Tech.InserterMult;
+        protected virtual float Cycle => Tune.InserterTime / Tech.InserterMult / (kind == BKind.Arm ? Mathf.Max(0.1f, kFast.V) : 1f);
+        static readonly KnobF kFast = new KnobF("fast_arm_speed", 2.77f); // C1-5: the fast arm (BKind.Arm)
+        public float CycleS => Cycle;
         // the burner arm: the coal in its hand becomes its fuel
         protected bool EatHeldCoal() { if (hand != OreType.Coal) return false; hand = null; t = 0; return true; }
         float t;
@@ -157,6 +159,14 @@ namespace GrandEngine
             var s = new Inserter { kind = BKind.Inserter, origin = tile, dir = dir };
             Grid.Register(s);
             Views.Spawn<InserterView>(s, "Inserter", Grid.ToWorld(tile), Grid.Rot(dir));
+            return s;
+        }
+        // C1-5: the fast arm, an Inserter of kind Arm (Factorio's fast inserter)
+        public static Inserter MakeFast(Vector2Int tile, int dir)
+        {
+            var s = new Inserter { kind = BKind.Arm, origin = tile, dir = dir };
+            Grid.Register(s);
+            Views.Spawn<InserterView>(s, "FastArm", Grid.ToWorld(tile), Grid.Rot(dir));
             return s;
         }
 

@@ -107,10 +107,10 @@ namespace GrandEngine.Tests
             {
                 Tech.Done.Clear(); // before Begin: Begin checks the tiers at once, and a bot run that researched automation leaves it in the statics
                 Pacing.Begin();
-                for (int i = 0; i < 4; i++) Fight.Open[i] = i < 3; // 3 sides open, Automation not researched
+                for (int i = 0; i < 4; i++) Fight.Open[i] = i < 3; // 3 sides open, the Fitter not researched
                 Pacing.Tick(1f);
                 foreach (var t in Pacing.Tiers) if (t.index >= 1) Assert.Less(t.reachedAt, 0f, $"tier {t.index} reached before tier 1");
-                Tech.Done.Add("automation");
+                Tech.Done.Add("fitter");
                 Pacing.Tick(1f);
                 foreach (var t in Pacing.Tiers) if (t.index >= 1 && t.index <= 3) Assert.GreaterOrEqual(t.reachedAt, 0f, $"tier {t.index} should follow tier 1");
             }
@@ -126,12 +126,12 @@ namespace GrandEngine.Tests
         public void TierOne_IsTheColumns0To2ResearchSet()
         {
             int n = 0; foreach (var t in Tech.Nodes) if (t.col <= Fight.Tier1Cols) n++;
-            Assert.AreEqual(14, n, "Smelter phase 2: tier 1 complete = the 14 techs in columns 0-2 (keys note Q4 cuts)");
+            Assert.AreEqual(7, n, "C1-5: tier 1 complete = the seven technologies");
             var done = new HashSet<string>(Tech.Done);
             try
             {
                 Tech.Done.Clear();
-                Assert.AreEqual(14, Fight.Tier1Left());
+                Assert.AreEqual(7, Fight.Tier1Left());
                 foreach (var t in Tech.Nodes) if (t.col <= Fight.Tier1Cols) Tech.Done.Add(t.id);
                 Assert.AreEqual(0, Fight.Tier1Left());
             }

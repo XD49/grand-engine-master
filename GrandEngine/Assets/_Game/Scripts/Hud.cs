@@ -30,7 +30,8 @@ namespace GrandEngine
             EngineCore.I.Flash = f;
             Cmds.OnResult += OnCmd;
             EngineCore.I.OnBar = p => AddFloat(p); // v7.3: the quota counts smelted bars (the count is EngineCore's now, recode sign-off)
-            Sim.Researched = n => { Sfx.Research(); flash = "RESEARCHED: " + n.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2.5f; };
+            Unlocks.Opened = (what, gives) => { Sfx.Research(); pop = what; popSub = gives; popColor = new Color(0.5f, 1f, 0.6f); popT = 4f; }; // C1-5: a free unlock, loud
+            Sim.Researched = n => { Sfx.Research(); flash = "RESEARCHED: " + n.name.ToUpper(); flashColor = new Color(0.5f, 1f, 0.6f); flashT = 2.5f; if (Tech.ScreenAsked) { Tech.ScreenAsked = false; TechOpen = true; InvOpen = TreeOpen = false; Book = null; Open = null; } }; // C1-5 review: always, even with a next research queued
             EngineCore.I.OnMilestone = (bar, m) =>
             {
                 int fi = (int)bar - 3; int nx = GameState.NextMilestone(fi);
