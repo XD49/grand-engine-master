@@ -4,13 +4,6 @@ using UnityEngine.SceneManagement;
 
 namespace GrandEngine
 {
-    // Omens were cut (locked 12-04: no omens, no gifts, nothing in their place). These neutral values stay only because the
-    // engine core's pay/blast/heat lines (EngineCore, GameState.CeilingMean) still read them; drop them when the core is recoded.
-    public static class Omens
-    {
-        public const float CeilingShift = 0f, RampMult = 1f, PayMult = 1f, BlastMult = 1f;
-    }
-
     // v6.6 engine stages (no clock): ship the stage's hunger in total and the relic wakes a stage further (no gift since 12-04).
     // The run ends only when the engine's integrity breaks (meltdowns crack it).
     public class Shift : MonoBehaviour

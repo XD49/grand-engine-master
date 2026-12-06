@@ -36,12 +36,12 @@ namespace GrandEngine
         public float Steps { get; private set; }
         public float Multiplier => 1f + Tune.PushStep * Steps;
         public float CatalystMult => Tune.ChargeMult(Sockets);
-        public float Projected => Fuel * FillBonus * Variety * Multiplier * CatalystMult * Omens.PayMult;
+        public float Projected => Fuel * FillBonus * Variety * Multiplier * CatalystMult;
         public bool Running => State == EngineState.Burning || State == EngineState.Spooling;
         // UI bug fix (12-06): the smelter stays lit once lit, so the burn HUD keys off this, not Running: lit AND the player
         // is at the lever (smelter: seated; the old burn: any time it runs)
         public bool AtLever => Running && (!Continuous || Engineer.Seated);
-        public float BlastRadius => (Tune.BlastBase + Tune.BlastPerCatalyst * Sockets) * Omens.BlastMult * EngineTree.BlastMult;
+        public float BlastRadius => (Tune.BlastBase + Tune.BlastPerCatalyst * Sockets) * EngineTree.BlastMult;
         // v6.6: tells follow the true limit: 0.75 at the edge of the red, 1.0 at the limit. Honest, never faked.
         // smelter rev 4: the tells follow the stress only, never the heat (0.4 calm .. 1.1 full)
         public float Tell => Continuous ? (Running ? 0.4f + 0.7f * EngineStress : 0f)
@@ -706,7 +706,7 @@ namespace GrandEngine
             if (Count < cost) { Flash?.Invoke($"NEED {cost} FUEL TO PUSH", new Color(1f, 0.6f, 0.3f)); return; }
             if (spooling) { queuedShift = -1; SettleSpool(); if (State != EngineState.Burning) return; } // scripts only: the last shift's spool lands first (its grade, its step)
             for (int i = 0; i < cost; i++) contents.RemoveAt(0); // burned: its value stays in the pay
-            float g = Mathf.Pow(Tune.IncGrowth, Pushes) * Omens.RampMult, f = Tune.ShiftHeat[result];
+            float g = Mathf.Pow(Tune.IncGrowth, Pushes), f = Tune.ShiftHeat[result];
             pendingShift = result;
             spoolFrom = Heat;
             spoolTo = Continuous ? Mathf.Max(SmeltIdle, Heat + SmeltStep(result, Heat)) : Heat + GentleAdd(Heat, Random.Range(Tune.IncLo * g, Tune.IncHi * g) * f, Random.Range(Tune.RedPushLo, Tune.RedPushHi) * f);

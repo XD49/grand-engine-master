@@ -155,7 +155,7 @@ namespace GrandEngine
         public static int Carry => 999999; // v7.1: no carry limit and no slowdown (playtest: a full stack ruined the run)
         public static float MineTime => Tune.MineTime * Mathf.Pow(0.8f, Level[(int)Upg.Pick]);
         public static int Tolerance => Level[(int)Upg.Tolerance] + BonusTolerance;
-        public static float CeilingMean => Tune.CeilingMean + Tune.CeilingPerTolerance * Tolerance + Omens.CeilingShift;
+        public static float CeilingMean => Tune.CeilingMean + Tune.CeilingPerTolerance * Tolerance;
 
         public static float StreakMult => Streak <= 1 ? 1f : Mathf.Min(Tune.StreakCap + StreakCapBonus, 1f + Tune.StreakStep * (Streak - 1));
         public static float StreakLeft => Mathf.Max(0, Tune.StreakWindow - (Time.time - LastShipTime));
