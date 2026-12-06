@@ -52,6 +52,7 @@ namespace GrandEngine
         CraftClip,  // Lead review fix 3: b = how many clips to queue (MAKE > FIGHT clip tile; iron bars from the player's stack)
         Shoot,      // M0-3 (Coder 2, CmdFight.cs): id = the shot's aim (Cmds.Shoot), b = 1 from the bot; the host takes the round and raycasts
         Strike,     // M0-3 (Coder 2, CmdFight.cs): id = the aimed point (Cmds.Strike), a = grade; the host lands a stored Power Stroke
+        Lamp,       // going dark (Coder 1, Players.cs): a = 1 dark (lamp off) / 0 lit, b = why (0 the L key, 1 sprint)
     }
 
     public struct Cmd
@@ -199,6 +200,7 @@ namespace GrandEngine
                 case CmdKind.Mine: return ApplyMine(c);
                 case CmdKind.Shoot: return ApplyShoot(c);
                 case CmdKind.Strike: return ApplyStrike(c);
+                case CmdKind.Lamp: return ApplyLamp(c);
                 case CmdKind.Restart: if (c.player != 0) return No("host only"); restartPending = true; return Done();
                 case CmdKind.Ignite: case CmdKind.Shift: case CmdKind.Ship: case CmdKind.Vent: case CmdKind.Socket: case CmdKind.CloseReport: case CmdKind.FireArm: case CmdKind.Crank:
                     return ApplyEngine(c);

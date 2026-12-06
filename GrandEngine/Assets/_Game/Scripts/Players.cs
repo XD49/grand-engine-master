@@ -42,7 +42,7 @@ namespace GrandEngine
         public static bool Crouched(int id) => false; // there is no crouch in the game yet: always false until one is built
         public static bool AnyDark { get { foreach (var p in map.Values) if (p.dark && !p.Dead) return true; return false; } }
         public static System.Action<int, bool> OnLamp; // the lamp clicked off (true) or on (false): the hook for Sound's click (not wired yet)
-        // host: today the local input calls it directly (no command yet; co-op needs a Cmd for the L key)
+        // host only: the L key and sprint come through CmdKind.Lamp (Cmds.Lamp); shots, crafts, bashes and a down relight here
         public static void SetDark(int id, bool on, string why)
         {
             var p = Get(id);
@@ -134,6 +134,20 @@ namespace GrandEngine
                 if (p.coldTaken > 0f) { Telemetry.Log("cold_hurt", "player", p.id, "hp", Mathf.Round(p.coldTaken), "down", 0); p.coldTaken = 0f; } // back in the warm
                 if (p.hurtT > Fight.RegenDelay) p.hp = Mathf.Min(Fight.DiverHp, p.hp + Fight.RegenRate * dt);
             }
+        }
+    }
+
+    // going dark: the lamp as a command (co-op ready). a = 1 dark / 0 lit, b = why (0 key, 1 sprint)
+    public static partial class Cmds
+    {
+        public static void Lamp(bool dark, int player = 0, int why = 0) { if (!IsPending(CmdKind.Lamp)) Send(new Cmd { kind = CmdKind.Lamp, a = dark ? 1 : 0, b = why, player = player }); }
+        static CmdResult ApplyLamp(Cmd c)
+        {
+            bool dark = c.a == 1;
+            if (dark && Players.Get(c.player).Dead) return No("down");
+            if (Players.IsDark(c.player) == dark) return No(dark ? "already dark" : "already lit");
+            Players.SetDark(c.player, dark, c.b == 1 ? "sprint" : "key");
+            return Done();
         }
     }
 }

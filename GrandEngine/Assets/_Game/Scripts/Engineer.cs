@@ -114,8 +114,8 @@ namespace GrandEngine
         // ---- going dark (M1 one page v03 section 6): L toggles the lamp; sprinting relights it (shots, bashes, crafts: Players)
         void LampKeys()
         {
-            if (In.Down(K.Lamp)) Players.SetDark(id, !Players.IsDark(id), "key");
-            else if (Players.IsDark(id) && In.Held(K.Run) && In.Move().sqrMagnitude > 0.25f) Players.Relight(id, "sprint");
+            if (In.Down(K.Lamp)) Cmds.Lamp(!Players.IsDark(id), id);
+            else if (Players.IsDark(id) && In.Held(K.Run) && In.Move().sqrMagnitude > 0.25f) Cmds.Lamp(false, id, 1);
         }
         Light lamp;
         void LampView()

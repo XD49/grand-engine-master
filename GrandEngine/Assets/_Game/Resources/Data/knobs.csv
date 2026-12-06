@@ -248,6 +248,7 @@ cool_pause_in_raid,0,"Heat carry-over: 1 = the cooling clock pauses while a raid
 cold_hurt_hps,4,"Systems M1 v02 section 5: hp a second lost outside the heat ring while the Engine is COLD (no regen there)"
 cling_cold_mult,4,"Systems M1 v02 section 5: the COLD timer drains this many times faster while a Kindler clings to a player"
 dark_cold_mult,1.5,"Going dark (M1 one page v03 section 6): the COLD timer drains this many times faster while any player is dark (stacks with a cling)"
+cold_mult_cap,6,"M1 one page v04: the COLD timer drain multiplier (clings x dark) never goes past this"
 lamp_r_m,12,"Going dark: the Master's lamp light radius, lit (m)"
 dark_r_m,4,"Going dark: the light radius while dark (m)"
 lamp_on,1,"Going dark: 1 = the Master carries a lamp light (view only); 0 = no light (the dark state and its drain still work)"
