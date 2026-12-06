@@ -205,6 +205,30 @@ namespace GrandEngine.Tests
             finally { EngineCore.Clings = 0; Cleanup(); }
         }
 
+        // Systems M1 v02 section 5: COLD and outside the heat ring costs cold_hurt_hps with no regen; by the engine you're safe
+        [Test]
+        public void Cold_HurtsOutsideTheRing()
+        {
+            try
+            {
+                var e = Engine();
+                Set("smelt_base_s", 1f);
+                e.Ignite();
+                Run(1.5f);
+                Assert.IsTrue(e.NeedsCrank, "the base ran out: COLD");
+                var p = Players.Get(0); p.hp = Fight.DiverHp; p.hurtT = 99f;
+                Engineer.I.transform.position = new Vector3(0, 0, -200); // far past the heat
+                Assert.IsTrue(Players.OutInTheCold(0));
+                Run(1f);
+                Assert.AreEqual(Fight.DiverHp - Knobs.Get("cold_hurt_hps", 4f), p.hp, 0.3f, "4 hp in 1 s, no regen");
+                Engineer.I.transform.position = new Vector3(0, 0, -(EngineCore.Half + 0.5f)); // by the engine
+                Assert.IsFalse(Players.OutInTheCold(0), "by the engine: safe");
+                float hp = p.hp; Run(0.5f);
+                Assert.GreaterOrEqual(p.hp, hp, "no cold damage inside");
+            }
+            finally { Players.Reset(); Cleanup(); }
+        }
+
         // 12-06 UI bug fix: the smelter stays lit, so the burn HUD keys off "at the lever" (seated), not Running
         [Test]
         public void Hud_AtLeverOnly()

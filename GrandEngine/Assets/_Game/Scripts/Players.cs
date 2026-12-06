@@ -63,6 +63,19 @@ namespace GrandEngine
             Fight.OnDowned(); // v8: a breach fails if you go down
         }
 
+        // Systems M1 v02 section 5: the Engine has gone COLD (after its first light) and this player stands outside the heat ring.
+        // The ring is the build/power edge (Power.Covers) plus the engine itself; R is not moved here (the lock: R never drops).
+        public static bool OutInTheCold(int id)
+        {
+            var e = EngineCore.I;
+            if (!e || !e.EverLit || e.Running) return false;
+            if (EngineCore.Continuous ? !e.NeedsCrank : !e.Cold) return false;
+            var en = Cmds.Who(id); if (en == null) return false;
+            var q = en.transform.position;
+            if (Mathf.Max(Mathf.Abs(q.x), Mathf.Abs(q.z)) < EngineCore.Half + 1f) return false; // on or by the engine
+            return !Power.Covers(q);
+        }
+
         // host, every sim step: the down timer and respawn, then regen
         public static void Tick(float dt)
         {
@@ -75,6 +88,12 @@ namespace GrandEngine
                     continue;
                 }
                 p.hurtT += dt;
+                if (OutInTheCold(p.id)) // Systems M1 v02 section 5: COLD, outside the heat ring: cold_hurt_hps and no regen
+                {
+                    p.hp -= Knobs.Get("cold_hurt_hps", 4f) * dt;
+                    if (p.hp <= 0) Down(p);
+                    continue;
+                }
                 if (p.hurtT > Fight.RegenDelay) p.hp = Mathf.Min(Fight.DiverHp, p.hp + Fight.RegenRate * dt);
             }
         }
