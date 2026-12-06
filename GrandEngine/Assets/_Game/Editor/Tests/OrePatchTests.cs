@@ -13,14 +13,14 @@ namespace GrandEngine.Tests
 
         [SetUp] public void Up()
         {
-            FreshStatics.Begin(); Grid.Clear(); Cmds.Reset();
+            FreshStatics.Begin(); Grid.Clear(); Cmds.Reset(); Players.Reset();
             OrePatches.OnForTest = 1; EngineCore.SmelterOnForTest = 0; // the M1 v2 game: patches on, the Engine loop off
         }
         [TearDown] public void Down()
         {
             foreach (var o in objs) if (o) Object.DestroyImmediate(o);
             objs.Clear(); Engineer.I = null; en = null;
-            Grid.Clear(); Cmds.Reset();
+            Grid.Clear(); Cmds.Reset(); Players.Reset();
             OrePatches.OnForTest = 0; EngineCore.SmelterOnForTest = 1;
             FreshStatics.End();
         }
@@ -67,6 +67,25 @@ namespace GrandEngine.Tests
                     var p = a[k]; var q = a[j];
                     bool overlap = p.x0 <= q.x0 + q.w - 1 && q.x0 <= p.x0 + p.w - 1 && p.y0 <= q.y0 + q.h - 1 && q.y0 <= p.y0 + p.h - 1;
                     Assert.IsFalse(overlap, "patches don't overlap");
+                }
+            }
+            // review fix 3: over many seeds every centre sits in the band (no push-out needed), off the Engine and the others
+            float dMin = Knobs.Get("ore_patch_min_m", 30f), dMax = Knobs.Get("ore_patch_max_m", 55f);
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var m = OrePatches.Generate(seed);
+                for (int k = 0; k < m.Count; k++)
+                {
+                    var p = m[k]; float dist = new Vector2(p.Centre.x, p.Centre.y).magnitude;
+                    Assert.GreaterOrEqual(dist, dMin - 1f, "seed " + seed + ": centre inside the band (rounded to a tile)");
+                    Assert.LessOrEqual(dist, dMax + 1f, "seed " + seed + ": centre inside the band (rounded to a tile)");
+                    float body = EngineCore.Half;
+                    Assert.IsFalse(p.x0 + p.w - 1 >= -body && p.x0 <= body && p.y0 + p.h - 1 >= -body && p.y0 <= body, "seed " + seed + ": off the Engine");
+                    for (int j = 0; j < k; j++)
+                    {
+                        var q = m[j];
+                        Assert.IsFalse(p.x0 <= q.x0 + q.w - 1 && q.x0 <= p.x0 + p.w - 1 && p.y0 <= q.y0 + q.h - 1 && q.y0 <= p.y0 + p.h - 1, "seed " + seed + ": no overlap");
+                    }
                 }
             }
             var c = OrePatches.Generate(99);
@@ -138,6 +157,44 @@ namespace GrandEngine.Tests
             Assert.IsFalse(Cmds.Apply(new Cmd { kind = CmdKind.Mine, tile = t + Vector2Int.right, a = 1 }).Ok, "no ore there");
         }
 
+        // review fix 1: the sim keeps the beat. Asking every step for 6 sim seconds mines hand_mine_per_s x 6 (+ the one
+        // ready at the start), whatever the client's frame rate
+        [Test]
+        public void HandMining_TheSimKeepsTheRate()
+        {
+            var t = new Vector2Int(5, -70);
+            Patch(OreType.Stone, t.x, t.y, 1, 1, 300);
+            Player(Grid.ToWorld(t));
+            Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Mine, tile = t, a = 1 }).Ok, "the first one is ready");
+            var r = Cmds.Apply(new Cmd { kind = CmdKind.Mine, tile = t, a = 1 });
+            Assert.IsFalse(r.Ok, "a second one in the same step");
+            Assert.AreEqual("too soon", r.why);
+            bool was = Sim.RunsProgress; Sim.RunsProgress = false;
+            int got = 0;
+            try
+            {
+                int steps = Mathf.RoundToInt(6f / Sim.Dt); // 3 ore at 0.5 a second: well inside the pack
+                for (int i = 0; i < steps; i++) { if (Cmds.Apply(new Cmd { kind = CmdKind.Mine, tile = t, a = 1 }).Ok) got++; Sim.Step(); }
+            }
+            finally { Sim.RunsProgress = was; }
+            Assert.AreEqual(Mathf.RoundToInt(6f * HandMine.Rate), got, 1, "hand_mine_per_s a second, counted in sim time");
+        }
+
+        // review fix 1: only the tile you stand on or the one you face (hand_mine_reach_m), not the 14 m building reach
+        [Test]
+        public void HandMining_ReachesOnlyTheNextTile()
+        {
+            var t = new Vector2Int(5, -70);
+            Patch(OreType.Stone, t.x, t.y, 1, 1, 300);
+            Player(Grid.ToWorld(t) + new Vector3(1f, 0, 0)); // on the next tile, facing it: 1 m
+            Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Mine, tile = t, a = 1 }).Ok, "the tile next to you");
+            Players.Reset();
+            en.transform.position = Grid.ToWorld(t) + new Vector3(3f, 0, 0);
+            var r = Cmds.Apply(new Cmd { kind = CmdKind.Mine, tile = t, a = 1 });
+            Assert.IsFalse(r.Ok, "3 m off: out of reach (was fine under the old 14 m reach)");
+            Assert.AreEqual("Too far: stand on it or face it", r.why);
+        }
+
         [Test]
         public void Placement_OffOre_IsRefused_WithItsLine_OtherBuildingsGoOnOre()
         {
@@ -168,6 +225,16 @@ namespace GrandEngine.Tests
             CollectionAssert.AreEqual(new[] { BKind.Smelter }, r.Bins, "3 gears + 3 iron bars + 1 stone smelter");
             OrePatches.OnForTest = 0;
             Assert.IsNull(r.Bins, "the old drill needs no smelter");
+        }
+
+        // review fix 2: the Engine loop on means the old spots, whatever ore_patches_on says
+        [Test]
+        public void EngineLoopOn_KeepsTheOldSpots_EvenWithPatchesOn()
+        {
+            Assert.IsTrue(OrePatches.On);
+            EngineCore.SmelterOnForTest = 1;
+            Assert.IsFalse(OrePatches.On, "engine_smelter_on 1 wins");
+            EngineCore.SmelterOnForTest = 0;
         }
 
         [Test]

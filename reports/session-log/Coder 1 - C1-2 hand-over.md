@@ -54,3 +54,11 @@ The burner drill is `BKind.Drill`, class `BurnerDrill`. The stone smelter is `BK
 - The bot and the stress maps don't know the patches yet. The old start belts and veins are skipped at knob 1.
 - Siphon loot (Coder 2) can't see the drill's held stack.
 - No real model for the drill; it is a grey box.
+
+## Review fixes (2026-12-07, Lead verdict MERGE AFTER FIXES)
+1. Hand mining is ruled by the sim: HandMine (OrePatches.cs) keeps a per-player beat in sim time (PlayerState.mineCredit/mineAt), hand_mine_per_s; a Mine command early is refused "too soon". Reach: the tile's centre within hand_mine_reach_m 1.5 m (the tile you stand on or face), not Tune.Reach 14 m. Engineer only asks when the sim's beat is full. Tests: HandMining_TheSimKeepsTheRate, HandMining_ReachesOnlyTheNextTile.
+2. Knob clash: patches are in effect only when engine_smelter_on is 0; at 1 the old spots are used whatever ore_patches_on says (OrePatches.On). Both knobs go in job DEL-1. Test: EngineLoopOn_KeepsTheOldSpots_EvenWithPatchesOn.
+3. Patch band knobs say the truth: ore_patch_min_m 30, ore_patch_max_m 55. The push-out stays as the fallback with ore_patch_push_tries 100 and ore_patch_push_m 5. The seed test checks 20 seeds: every centre in the band, no overlap with the Engine or another patch.
+4. Nothing clamps the player or a camera to the old ground size: the player moves by cc.Move with no clamp (Engineer.cs:266); the iso/build camera follows the player (IsoCamera.cs:205), the fight camera too (IsoCamera.cs:61-79); IsoCamera.cs:45 farClipPlane 300 is a view distance, not a clamp. The ground plane and its collider come from Layout.MapHalf (Bootstrap.cs:33-34, Layout.cs:348 ground_half_m), placement too (Builder.cs:185). Note: no wall at the ground's edge; walking off it falls (as before).
+5. The tile amount label shows only while building (Hud.cs:130), not in every iso view.
+Also (PC1 fail on smelters): the smelter making tile and the burner drill head use shared materials per colour (Prim.Mat), no renderer.material in edit mode.

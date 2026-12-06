@@ -465,12 +465,12 @@ namespace GrandEngine
                     IsoCamera.Kick(got > 1 ? 0.14f : 0.08f); Sfx.Pick();
                 }
             }
-            else if (oreTile.HasValue && Pack.Room(oreType) > 0 && Tutorial.CanMine) // M1 v2 C1-2: hand_mine_per_s ore a second off the tile
+            else if (oreTile.HasValue && Pack.Room(oreType) > 0 && Tutorial.CanMine) // M1 v2 C1-2: the sim's hand_mine_per_s beat off the tile
             {
                 body.localPosition = new Vector3(0, -Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.12f, 0); // pick swing
                 int swing = Mathf.FloorToInt(Time.time * 14f / Mathf.PI); if (swing != lastSwing) { lastSwing = swing; Sfx.Chip(); }
-                mineProgress += Time.deltaTime * Knobs.Get("hand_mine_per_s", 0.5f);
-                if (mineProgress >= 1f) { mineProgress = 0f; Cmds.Mine(oreTile.Value, 1); IsoCamera.Kick(0.08f); Sfx.Pick(); }
+                mineProgress = HandMine.Credit(id); // the sim's beat (review fix 1): the view only asks when it is full
+                if (HandMine.Ready(id) && !Cmds.IsPending(CmdKind.Mine, oreTile.Value)) { Cmds.Mine(oreTile.Value, 1, id); IsoCamera.Kick(0.08f); Sfx.Pick(); }
             }
         }
 

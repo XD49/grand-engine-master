@@ -363,7 +363,7 @@ namespace GrandEngine
             GUI.Label(new Rect(r.x + 6 * s + iw, r.y, sz.x, r.height), t, st);
         }
 
-        // M1 v2 C1-2: in the build view, the ore tile under the cursor shows its kind and amount (under the build label when one shows)
+        // M1 v2 C1-2: while building, the ore tile under the cursor shows its kind and amount (under the build label when one shows)
         void OreLabel(bool under, float s)
         {
             if (!In.MouseGround(out var mp) || Hud.OverUI(In.Mouse)) return;
