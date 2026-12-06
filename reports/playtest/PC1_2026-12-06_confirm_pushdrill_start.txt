@@ -1,0 +1,17 @@
+Gym loaded; PushDrill.I True; ignite_needs_ore before 1; God True
+drill started: ignite_needs_ore now 0, at lever True
+on the deck: AtLever True pos (1.05, 3.98, -21.99)
+engine state after F: Burning, count 12
+[0:04] bar 1.0% steps 0 bonus 0 stalls 0 alive 8 eng Burning heat 30 out 0.81 base 0.81 overtime 0
+[0:23] bar 6.9% steps 7 bonus 50 stalls 0 alive 0 eng Burning heat 62 out 1.45 base 0.85 overtime 0
+[0:43] bar 13.9% steps 8 bonus 50 stalls 0 alive 0 eng Burning heat 80 out 1.53 base 0.85 overtime 0
+[1:03] bar 20.2% steps 0 bonus 0 stalls 1 alive 4 eng Burning heat 30 out 0.84 base 0.84 overtime 0
+[1:24] bar 25.0% steps 0 bonus 0 stalls 1 alive 4 eng Burning heat 30 out 0.84 base 0.84 overtime 0
+END: running True done False at 1:43, bar 29.5%, revs 17, max steps 8, best held 8, stalls 1, max alive 8, overtime 0
+waves seen: 0:04 1 heat spike | 0:50 2 Whistles + Kindlers | 1:40 3 Knockers + Stokers (W)
+knob after the drill ended: ignite_needs_ore 0
+console errors during the drill (before leaving the Gym): 0
+2nd drill running True, ignite_needs_ore 0
+normal game: drill alive False, ignite_needs_ore 1, ForgeIn 0, count 0
+normal game, 10 coal and no ore: Tier0 True, LoadNeed '   add ore to ignite', IgniteBlock 'ADD ORE TO IGNITE'
+console errors/exceptions 0, warnings 0
