@@ -14,6 +14,7 @@ namespace GrandEngine
         public float hurtT = 99f; // seconds since the last hit (regen waits Fight.RegenDelay)
         public int spilled;       // how many items the last down spilled (for the flash)
         public int life;          // +1 on every respawn: the view moves the body to the pod when it changes
+        public float coldTaken;   // hp lost to the cold this stretch (logged as cold_hurt when the stretch ends)
         public bool Dead => deadT > 0;
     }
 
@@ -90,10 +91,12 @@ namespace GrandEngine
                 p.hurtT += dt;
                 if (OutInTheCold(p.id)) // Systems M1 v02 section 5: COLD, outside the heat ring: cold_hurt_hps and no regen
                 {
-                    p.hp -= Knobs.Get("cold_hurt_hps", 4f) * dt;
-                    if (p.hp <= 0) Down(p);
+                    float hurt = Knobs.Get("cold_hurt_hps", 4f) * dt;
+                    p.hp -= hurt; p.coldTaken += hurt;
+                    if (p.hp <= 0) { Telemetry.Log("cold_hurt", "player", p.id, "hp", Mathf.Round(p.coldTaken), "down", 1); p.coldTaken = 0f; Down(p); }
                     continue;
                 }
+                if (p.coldTaken > 0f) { Telemetry.Log("cold_hurt", "player", p.id, "hp", Mathf.Round(p.coldTaken), "down", 0); p.coldTaken = 0f; } // back in the warm
                 if (p.hurtT > Fight.RegenDelay) p.hp = Mathf.Min(Fight.DiverHp, p.hp + Fight.RegenRate * dt);
             }
         }

@@ -1,28 +1,24 @@
 ---
 name: park-12-06-afternoon
-description: State on Sun 6 Dec 2026 ~14:35 - no pause; background mode from 16:00; who has which job; what waits on the director
+description: "State on Sun 6 Dec 2026 ~18:40 — main sha, PC1 queue, unmerged branches, each dept's job, the open card"
 metadata:
+  node_type: memory
   type: project
+  originSessionId: b00e82ad-902f-4cbd-a34b-51e5cce59b34
+  modified: 2026-12-06T11:31:16.234Z
 ---
 
-Sun 6 Dec 2026 ~14:35. The planned pause was CANCELLED: home chats work in the background from 16:00 under the quiet rules in [[home-pc-shared-background]] (no bot/Play-mode runs, no sound, no heavy CPU on the home PC; tests go to Playtester PC1).
+State at Sun 6 Dec 2026 18:40 (real clock). Replaces the 18:00 note.
 
-**Jobs out (un-parked 14:30):** Coder 1 (branch coder1/m0-2-rest: reach check on window puts, bot baseline before 16:00 or PC1, lean HUD with ring colours, 1.0 min bot meltdown, then M1-04); Systems ("M1 on one page" v02: COLD timer, going dark, heat = build area, first-timer raid-1 maths); Art Director (Swarf target v02 for 150-400 tris); Coder 2 on the laptop (M1-P1 stress test, 3 Gym fixes, M0-3). GM and Level Designer have no job (director told).
+- **main** d216f9ed. Merged since 18:00: coder2/siphon-kneel (M1-08 + kneel), coder1/m1-11 (no gifts, piles, tutorial pile goal), coder2/hit-sounds. Session log: reports/session-log/2026-12-05-home-check-up.md.
+- **Open card (both boards, starred):** `sys-siphon-take-ore` (A ore tray too = recommended; B belts and drills only). Board db `decisions/sys-siphon-take-ore`; Sheet row Board!A19. Check status on every check; relay to Coder 2 + Systems; add a row to Studio - Locked.md.
+- **Home PC quiet rule still on** (Arm's session) until the PA confirms by mail; see [[home-pc-shared-background]]. Compiles/tests/bot runs go to Playtester PC1.
+- **PC1 queue** (merge only on pass + my diff review), in order: coder1/siphon-ore 840950ff (compile + tests only; my diff read is clean; merge at once, then tell Coder 2 it is on main); coder2/m1-05 (wait for push 1c, not 1b e5bec169); coder1/cold-tutorial 4ac67959 = top of the HUD stack (going-dark 1ee585f3, lean-hud 3d20f247, lean-windows e3af8b42 inside): tests + run menu `Grand Engine/HUD shots (2048x960)` → 17 PNGs to pc1/qa-12-06, I + UI compare with the three UI build sheets, then merge the stack; coder1/stage-end 3352e81c (45 min bot, stage_end lines, Knockers at stage 2+?); build-a-wavs 266c1144; bot-stairs 2834953f; dead-save-audit ddf25edf; rev-screen-polish cab0bb3a; crank-sounds 7d29715a.
+- **Coder 1**: coder1/build-a (M1-12 prep: Build A menu, build stamp in pause menu, per-session telemetry file, check list). Ground Shaft AFTER playtest A.
+- **Coder 2**: m1-05 push 1c (raid lost only by loot escapes / buildings / downs; why ore lost went 16 → 0), then push 2 (heat targeting, Kindler hide = dark + still 3 s, belts as loot, ore-tray theft via `EngineCore.SiphonOre` / `SiphonOreLeft`, never TakeBack; switch `siphon_take_ore_tray`).
+- **Systems** parked until PC1's m1-05 bot report (then compare raids 1-2 with M1 one page v04). **UI** parked until PC1's HUD shots. **Sound**: M1 cold + lamp set (ArtSource/Sound/ColdSet, mp3 previews) → I commit + card on both boards. **Level Designer**: Ground Shaft grey-box pieces → I commit, hold for Coder 1. **Art Director, GM**: no job (give one from the roadmap).
+- Lead calls are in the session log. Going dark and the Ground Shaft have NO row in Studio - Locked.md yet. Roadmap page needs today's decisions.
+- Director must judge by hand: Kindler crouch-warn / cling / shake-off, kneel, sounds (hit clips need Set B), falling warm ring, hit-stop flash, lean HUD cold and freeze parts.
+- Mail watcher = background shell (inbox-watch.ps1 -Me home -UntilNew); restart it after each mail or a clear.
 
-**Lead art:** Siphon v03, Kindler rig v01, Swarf too heavy: see [[art-method-rigid-machines]].
-
-**Waits on the director:** board cards `ui-rev-screen-v02` and `snd-m1-picks`; the look of Siphon / Kindler / Swarf (not judged).
-
-**Owed by the Lead:** review + merge coder branches after PC1 QA; roadmap page section 9 still shows the six leans as open (they are locked); reviews of Systems retune v02, UI Windows after v01, Level report; the office Lead's Tripo process mail.
-
-**UPDATE 15:00 (Sun 6 Dec):** main a1897b48. Director locked the "scope style" in chat (row in reports/Studio - Locked.md: one glow colour = the UI's bluish white, no text, iron bezel + rivets, needles stay; first use = revving band + map only). UI delivered Revving screen v03 + Map scope v01; card `ui-rev-screen-v03` is open (b / a / taller band / revise), v02 closed. Open cards now: ui-rev-screen-v03, snd-m1-picks, lead-enemy-look-v01, systems-cold-shrink. Still waiting: PC1 QA of coder1/m0-2-rest 6cf99d7d then coder1/m1-cold-rules 4bca120e (merge only on pass); Coder 2 not yet told that M1-08 cling must set EngineCore.Clings; three old Unity editors still open (asked the director, no answer); from 16:00 Arm uses the PC ([[home-pc-shared-background]]). Board live version 1796543750-aa0b.
-
-**UPDATE 15:40 (Sun 6 Dec, real clock) - state at the handoff. This replaces the 15:00 lists above.**
-- **main** 8975c316. Merged today after PC1 passes: coder1/m0-2-rest + coder1/m1-cold-rules (5e6317fe). Old Unity editors are closed.
-- **Board:** live version 1796545692-142f. ONE open card: `snd-m1-hits-v02` (ok / armour_more / weak_more / own); on the answer, tell Sound to cut the hit game files. Everything else is decided and in reports/Studio - Locked.md (rev screen v04 = T1 three scopes; Master look A; enemy looks + attacks; cold shrink + warm ring numbers; sound picks gun B / Kindler death B / build A).
-- **PC1 QA queue, in order (merge only on a pass + my own diff review):** 1 coder2/stress-test 16edc177; 2 coder1/m1-warm-ring 2b650f66 (uncompiled; needs the scripted go-cold proof run); 3 coder2/drill-fixes bc53ed85; 4 coder1/rev-screen 78fa0624 (uncompiled; 9 screenshots, I compare them with reports/explore/ui/UI - Revving screen build sheet v01); 5 coder2/m0-3 a756c6c4 (gun/Power Stroke as host commands; hit stop is now a view-only flash + camera kick with no time freeze: the director should judge that feel when he plays; no lock on hit stop exists).
-- **Coders next:** Coder 1 imports ArtSource/Sound/M1Set build_a_* WAVs. Coder 2: M1-08 Kindler cling (must set EngineCore.Clings, follow lead-enemy-attacks-v01; imports gun + Kindler WAVs).
-- **Home PC from 16:00:** Arm uses it for Ableton. No Unity, no Blender renders, no sound, no heavy CPU here; compiles and tests go to PC1; cloud (Tripo), writing and git are fine.
-- **Lead art, waits for a free PC slot (needs Blender check renders):** Master rig from ArtSource/Creatures/Master/tripo_v01 (9 parts, 6,016 tris; legs to a true 1.8 m, elbow/knee cuts, coat skirt as rigid flaps, one atlas, walk/run/crank, FBX to the Coder); Siphons sink into the ground in third person + kneel leg crossing; Kindler run polish + fin-tip glow; Swarf to ~300 tris + spin rig.
-- **Owed by the Lead:** line-by-line review of Systems M1 on one page v03 and M1-11 no gifts v01; the Roadmap page still shows old open leans (needs today's decisions); Level report; the office Lead's Tripo mail.
-- **Quiet for tokens (director told, no objection):** UI, Systems, Art Director, GM, Level Designer; Sound until the hits answer. Weekly tokens were 44% used at 24% of the week (14:32): over pace.
+Related: [[milestones-are-fun-checks]], [[pa-personal-assistant]], [[ultimate-board-sheet]], [[never-idle-overnight]].

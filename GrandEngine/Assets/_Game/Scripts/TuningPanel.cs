@@ -39,7 +39,6 @@ namespace GrandEngine
             new Row { key = "hot_margin",       label = "Keep it hot: H above base + (heat)", def = 10f, lo = 0f, hi = 40f },
             new Row { key = "carry_frac",       label = "Re-ignite start: share of heat above base", def = 0.6f, lo = 0f, hi = 0.8f },
             new Row { key = "carry_red_margin", label = "Re-ignite start: stay under the red by", def = 8f, lo = 0f, hi = 30f },
-            new Row { key = "luck_per_heat",    label = "Better stage pick, per heat at the ship (0 = off)", def = 0.01f, lo = 0f, hi = 0.03f },
         };
         // Playtest 3 (director 2026-12-03): the engine's idle on the gauge and the after-ship voice. Third panel, right of the heat panel.
         public static readonly Row[] VoiceRows =

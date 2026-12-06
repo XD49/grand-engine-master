@@ -929,7 +929,7 @@ namespace GrandEngine
         static string GunTail => $", shots {rShots}, hits {rHits}, fire_s {rShots / FireRate:0}";
         // M0-3: the host's side of a shot (Cmds.ApplyShoot): spread, bloom, the raycast and the damage. What the screen shows
         // (tracer, sounds, hit marker, sparks, the hit stop) is in Shot, the view's reaction to the applied command.
-        public struct Shot { public Vector3 muzzle, end, at, normal; public bool hit, marker, spark, bigKill; }
+        public struct Shot { public Vector3 muzzle, end, at, normal; public bool hit, marker, spark, bigKill, armour; public int who; } // armour: a bounce off armour; who: the target (hit sounds, one per 60 ms each)
         public static Shot LastShot;
         internal static bool HostShoot(Vector3 from, Vector3 dir, Vector3 muzzle)
         {
@@ -946,12 +946,12 @@ namespace GrandEngine
                 var g = hit.collider.GetComponentInParent<Gleaner>();
                 if (g)
                 {
-                    o.marker = g.HitAt(dmg, dir, hit.point); o.hit = o.spark = true; // a Knocker v2 bounce: sparks + its ping, no hit-marker
+                    Raider.GunShot = true; o.marker = g.HitAt(dmg, dir, hit.point); Raider.GunShot = false; o.hit = o.spark = true; o.armour = !o.marker; o.who = g.GetHashCode(); // a Knocker v2 bounce: sparks + the armour clank, no hit-marker
                     o.bigKill = g.hp <= 0f && (g.brute || g.hunter); // a big kill lands
                 }
-                else { var n = hit.collider.GetComponentInParent<Nest>(); if (n) { n.Hit(dmg, true); o.hit = o.marker = true; } else { var dm = hit.collider.GetComponentInParent<Dummy>(); if (dm) { dm.Hit(dmg, hit.point, hit.distance); o.hit = o.marker = o.spark = true; } } } // Fight Gym practice dummies
+                else { var n = hit.collider.GetComponentInParent<Nest>(); if (n) { n.Hit(dmg, true); o.hit = o.marker = true; o.who = n.GetHashCode(); } else { var dm = hit.collider.GetComponentInParent<Dummy>(); if (dm) { dm.Hit(dmg, hit.point, hit.distance); o.hit = o.marker = o.spark = true; o.who = dm.GetHashCode(); } } } // Fight Gym practice dummies
             }
-            else if (si >= 0) { o.end = from + dir * sd; Swarm.Hit(si, GunDamage * Falloff(sd), dir); o.hit = o.marker = true; }
+            else if (si >= 0) { o.end = from + dir * sd; Swarm.Hit(si, GunDamage * Falloff(sd), dir); o.hit = o.marker = true; o.at = o.end; o.who = -1 - si; }
             if (raidLive) { rShots++; if (o.hit) rHits++; }
             LastShot = o;
             return o.hit;
@@ -960,7 +960,8 @@ namespace GrandEngine
         // the view's reaction to an applied Shoot (Cmds.OnResult): on this screen only
         internal static void ShowShot(Shot o)
         {
-            if (o.marker) { HitMarkT = Mathf.Max(HitMarkT, 0.12f); Sfx.Hit(); }
+            if (o.marker) { HitMarkT = Mathf.Max(HitMarkT, 0.12f); if (!HitSfx.Weak(o.at, o.who)) Sfx.Hit(); } // hit sounds v02: a hit that hurts
+            else if (o.armour && !HitSfx.Armour(o.at, o.who)) Sfx.Chip(); // a bounce off armour (else the old ping)
             if (o.spark) Tracer.Spark(o.at, o.normal);
             if (o.bigKill) HitStop(Knobs.Get("fight_hitstop_s", 0.05f));
             Tracer.Make(o.muzzle, o.end);

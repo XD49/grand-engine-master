@@ -26,6 +26,7 @@ namespace GrandEngine
         static int open = -1;
         static float theta, spin;
         public static int OpenSide => open;
+        public static float Theta => theta; // the crank angle the section shows (rad, grows): RevScreen's firing dots, one every pi
 
         static float Z(float o) => -(EngineCore.Half + o); // south: o (out from the face line) -> world z
 

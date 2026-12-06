@@ -20,7 +20,18 @@ One page. Levels, 3D rules and play rules are in each folder's `README.md`; the 
 
 ## Picked 2026-12-06 (board answer): gun B, Kindler death B, build A. Hits: neither, redone
 - **Cut now, in `ArtSource/Sound/M1Set/` (levels in its README; PROPOSED cuts from the page demos, not yet heard):** gun `gun_b_shot_01..03` (-8 dB, 0.40; use `gun_b_shot_low_01..03` for rounds 26-30, `gun_b_empty` at 0.25); Kindler death `kindler_death_b` (0.40); build `build_a_place_small/mid/big`, `build_a_deny`, `build_a_remove` (0.20). Replace `gun_shot_*`, `Sfx.Place`, `Sfx.Deny`. Cleaner masters come later under the same names.
-- **Hits v02** (`ArtSource/Sound/HitSet/`, own synth, noise only, awaiting the director's yes on card `snd-m1-hits-v02`): `hit_armour_v02_01..03` (bright clank, 0.16 s) and `hit_weak_v02_01..03` (low wet punch, 0.2 s). Armour: levels -8 dB (volume 0.40); weak spot -6 dB (0.50), rotate the three. Do not import until the card is answered; keep the placeholders `hit_splat_*`.
+- **Hits v02, APPROVED by the director (card snd-m1-hits-v02, 15:32)**, folder `ArtSource/Sound/HitSet/`, 5 variants each: `hit_armour_v02_01..05` (a bullet hits armour; -8 dB, volume 0.40) and `hit_weak_v02_01..05` (a bullet hits a weak spot; -6 dB, volume 0.50). Pick at random, never the same file twice in a row; pitch plus or minus 3%. At most one hit sound per 60 ms per target (10 shots a second stays readable). 3D at the hit point, Fight group, priority 0. Replace the `hit_splat_*` placeholders. Not yet heard in the game. (`m1_hits_v02_demo.wav` in that folder is a listening demo, not for import.)
+
+## Cold and lamp set (proposed, not yet heard; details in `ArtSource/Sound/ColdSet/README.md`)
+| Event | File | Volume |
+|---|---|---|
+| Lamp off / on | `lamp_off` / `lamp_on` | 0.12 |
+| COLD reaches 0 | `cold_fire_out` + existing `eng_cold_cough` | 0.32 / 1.0 |
+| A building freezes (A or B take, pending the board card) | `freeze_a_01..03` or `freeze_b_01..03` | 0.16 |
+| A building thaws | `thaw_01..03` | 0.12 |
+| Full freeze | `full_freeze` | 0.63 |
+| Jump start catches | `jump_start_catch` + `eng_ignite_rumble` at 0.5 | 0.79 |
+| Standing outside the ring while COLD | `cold_air_bed_loop` (loop, fades 2 s / 1 s) | 0.03 |
 
 ## Needs the Coder (small)
 - The Knocker's `KnockerTellClip` path points at the old 1.9 m clip: set it to `knocker_charge_tell_v2`.

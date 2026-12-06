@@ -83,6 +83,7 @@ namespace GrandEngine
             CraftClips();
             if (GT >= nextSnap) { nextSnap += 120f; Snapshot(); }
             if (!testDark && Knobs.Get("bot_dark_at_min", 0f) > 0f && GT >= Knobs.Get("bot_dark_at_min", 0f) * 60f) { testDark = true; Note($"TEST: crack to integrity 0 at {GT / 60f:0.0} min (bot_dark_at_min)"); Fight.Crack(10000f); } // bot test of the dark-engine mend
+            ColdTest();
             if (!testWalls && Knobs.GetI("bot_wall_mode", 0) > 0 && GT >= Knobs.Get("bot_wall_at_min", 9f) * 60f)
             {
                 // R3 bot passes: wall the Gasket gaps (1 = all, 2 = leave the port open 8 m)
@@ -159,6 +160,7 @@ namespace GrandEngine
             while (true)
             {
                 if (En.Dead) { Status = "dead, waiting"; In.FakeMove = Vector2.zero; yield return null; continue; }
+                if (coldTest == 1) { Status = "TEST: waiting out the cold"; In.FakeMove = Vector2.zero; yield return null; continue; } // bot_cold_at_min
                 Want();
                 // 0. v8 slice 2: fight Gleaners near the floor, then open sealed sides when quiet
                 if (Knobs.GetI("bot_hold_side", 1) == 1 && (Fight.Telling || Fight.RaidLive)) { yield return HoldSide(); continue; }
@@ -879,6 +881,33 @@ namespace GrandEngine
 
         // integrity 0: carry the mend parts (gears, circuits, lenses) to the engine and hand-feed them all; the next ship mends it
         float mendBlockT; bool testDark;
+        // warm ring proof for PC1 (Lead 12-06): bot_cold_at_min > 0 puts the fire out at that minute (bot_cold_dry 1: chamber emptied too),
+        // the bot then stands still until the full freeze has held bot_cold_hold_s, and jump-starts from zero (8 hand-mined coal + crank).
+        // Every COLD, zero and thaw is noted in the run log with the ring radius, whether or not the test is on.
+        int coldTest; float zeroT = -1f; bool noteCold, noteZero; float noteR = -99f;
+        void ColdTest()
+        {
+            if (!Continuous || !E) return;
+            if (coldTest == 0 && Knobs.Get("bot_cold_at_min", 0f) > 0f && GT >= Knobs.Get("bot_cold_at_min", 0f) * 60f && E.Running)
+            { coldTest = 1; E.TestGoCold(Knobs.GetI("bot_cold_dry", 1) != 0); Note($"TEST: fire out at {GT / 60f:0.0} min (bot_cold_at_min), the bot waits for the full freeze"); }
+            if (coldTest == 1 && Power.Frozen)
+            {
+                if (zeroT < 0f) zeroT = GT;
+                if (GT - zeroT >= Knobs.Get("bot_cold_hold_s", 5f)) { coldTest = 2; Note($"TEST: full freeze held {GT - zeroT:0} s, jump start from zero"); }
+            }
+            bool c = Power.FireOut && E.EverLit, z = Power.Frozen;
+            if (c != noteCold) { noteCold = c; Note(c ? $"COLD: the fire is out, ring {Power.WarmR:0} m" : $"COLD over: ring {Power.WarmR:0} m"); }
+            if (z != noteZero) { noteZero = z; Note(z ? "FULL FREEZE: the ring is at zero" : $"THAW: the ring is back ({Power.WarmR:0} m)"); }
+            if (c && Mathf.Abs(Power.WarmR - noteR) >= 10f) { noteR = Power.WarmR; Note($"ring {Power.WarmR:0} m, hp {Players.Get(0).hp:0}"); }
+        }
+        // from zero the crank needs ignite_min_load coal in the chamber: hand-mine what's missing and load it
+        IEnumerator ZeroCoal()
+        {
+            int need = E.ZeroNeed - En.CountOf(OreType.Coal);
+            if (need > 0) { Status = "hand-mining coal for a jump start"; yield return Mine(OreType.Coal, need); }
+            yield return LoadEngine();
+            Note($"ZERO: chamber {E.Count} coal, need {E.ZeroNeed} more");
+        }
         static bool Mends(OreType t) => Ore.Mend(t) > 0f;
         int MendCarried() { int n = 0; foreach (var t in En.carry) if (Mends(t)) n++; return n; }
         int MendInChests() { int n = 0; foreach (var c in Chest.All) if (Building.Live(c)) foreach (var t in c.items) if (Mends(t)) n++; return n; }
@@ -1008,13 +1037,14 @@ namespace GrandEngine
             if (E.NeedsCrank) return true;
             if (!E.Running) return E.State == EngineState.Idle && ReadyToBurn() && !BuildFirst(); // the first light
             if (E.RevBlocked) return false;
+            if (Power.NeedShip && E.Count >= Knobs.GetI("bot_cold_ship_coal", 4)) return true; // warm ring: after a COLD the ring waits for a ship, so ship first
             bool due = E.Stage == SmeltStage.Base || (E.Stage == SmeltStage.Bonus && E.StageLeft < Knobs.Get("bot_reship_s", 25f));
             return due && E.Count + En.CountOf(OreType.Coal) >= Knobs.GetI("bot_charge_coal", 6) && E.ForgeIn + Surplus(OreType.Iron) + Surplus(OreType.Copper) >= 6;
         }
         IEnumerator Tend()
         {
             LeaveFight();
-            if (E.NeedsCrank) { yield return CrankIt(); yield break; }
+            if (E.NeedsCrank) { if (E.ZeroNeed > 0) yield return ZeroCoal(); if (E.ZeroNeed == 0) yield return CrankIt(); yield break; }
             yield return LoadEngine(HopperLow() || Continuous);
             yield return ToDeck();
             if (!E.Running)
@@ -1043,7 +1073,7 @@ namespace GrandEngine
             }
             bool caught = !E.NeedsCrank && E.Running;
             if (caught) { cranks++; crankTaps += taps; crankSecs += Time.time - t0; }
-            Note($"CRANK: {(caught ? "caught" : "stopped")} after {taps} taps, {Time.time - t0:0} s (integrity {GameState.Integrity:0})");
+            Note($"CRANK: {(caught ? "caught" : "stopped")} after {taps} taps, {Time.time - t0:0} s (integrity {GameState.Integrity:0}, at the lever {Layout.AtLever(P)}, spin {E.Crank.Spin:0.00}, zero {Power.Frozen})");
         }
         // step in, rev to a target heat (the bet), hold F to ship; the ship steps us out
         IEnumerator Charge()
@@ -1416,6 +1446,14 @@ namespace GrandEngine
             yield return Step(new Vector3(sx * 8f, 0, zs), 0.3f);
             yield return Step(new Vector3(sx * 2.3f, 0, zs), 0.3f);
             yield return Step(new Vector3(lv.x, 0, lv.z - Knobs.Get("bot_lever_front_m", 1.1f)), 0.4f); // in front of the box (it faces out, south = -z)
+            // PC1 12-06: a stuck-walk teleport on the stairs lands at ground height, under the deck, where AtLever (deck height) refuses
+            // every F tap (3 cranks of 90 s did nothing). Bot only: if the stairs failed, stand it on the deck in front of the lever.
+            if (!Layout.AtLever(P))
+            {
+                var cc = En.GetComponent<CharacterController>(); if (cc) cc.enabled = false;
+                En.transform.position = new Vector3(lv.x, lv.y + 0.1f, lv.z - Knobs.Get("bot_lever_front_m", 1.1f)); if (cc) cc.enabled = true;
+                teleports++; Note($"not at the lever after the stairs (y {P.y:0.0}), placed on the deck");
+            }
         }
         IEnumerator OffDeck()
         {

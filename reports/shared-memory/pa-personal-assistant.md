@@ -31,3 +31,5 @@ Related: [[plan-needs-approval]], [[english-only]], [[office-pc-work-account]], 
 
 
 **12-04 ~17:15 (relayed yes):** department sessions don't ask the director directly; questions go dept -> Lead -> PA, and answers come back PA -> Lead -> dept as relayed yeses. Written in reports/Team - how we work.md (cf2268c). Brief each department when it wakes.
+
+**12-06 (director had to say "check PA mail"):** I missed 5 PA mails for 4 hours. Two causes: (1) lead-mail-due.ps1 paused itself from Sun 6 Dec 14:45 (old plan); lifted by writing `.git/lead-mail-wake-resume`. (2) the inbox watcher is a background job and dies on compaction or a clear. **How to apply:** right after every compaction/resume, restart the watcher AND run `powershell -File tools/studio/lead-mail-due.ps1` once; also `git fetch origin inbox` and list new pa mails whenever a board answer or an hour passes. Also read the board db for decided cards on every check: the hits v02 answer sat unread for 2 h. See [[ultimate-board-sheet]].

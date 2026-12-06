@@ -160,7 +160,7 @@ namespace GrandEngine
         // the 40 s ColdAfter timer). A raid pauses the cooling clock. heat_time_scale stretches every time; heat_min_on_min is a
         // floor on the whole on-time. A meltdown or integrity 0 sets H to 0.
         // Step 2: the factory lift follows H (LiftFrac; replaces Power's 40 s Surge). Step 3: a re-ignite starts its rev at the
-        // carried heat (StartHeat). Step 4: each ship banks stage luck (Shift.AddLuck).
+        // carried heat (StartHeat). (Step 4, stage luck, cut with the gifts: M1-11.)
         public static float ColdPower => Knobs.Get("cold_power", 0.5f);
         public bool EverLit { get; private set; }
         public float H { get; private set; }
@@ -553,6 +553,20 @@ namespace GrandEngine
             return true;
         }
 
+        // Siphons (Coder 2, Lead 12-06): one raw ore off the hopper (the tray's ORE half), never coal from the fuel chamber.
+        // Not the player's take-back: no debt, the fuel value stays, and it works in any state (report up, a burn running).
+        // The caller logs it (siphon_take, from = ore_tray). False when the ore half is empty.
+        public int SiphonOreLeft => ForgeIn;
+        public bool SiphonOre(out OreType t)
+        {
+            t = default;
+            int best = -1;
+            for (int f = 0; f < 3; f++) if (forgeIn[f] > 0 && (best < 0 || forgeIn[f] > forgeIn[best])) best = f; // the biggest pile first
+            if (best < 0) return false;
+            forgeIn[best]--; t = (OreType)best;
+            return true;
+        }
+
         // Hand feeding: the engineer is the sorter, any ore at any side.
         // During a burn your hand always has room (belts stop at capacity; overstuffing just runs hotter).
         public bool HandFeed(OreType t, bool anyMouth = false)
@@ -627,7 +641,7 @@ namespace GrandEngine
 
         public bool CanIgnite => State == EngineState.Idle && Count > 0 && !QueueFull && LoadNeed == "" && !NeedsCrank;
         // why F can't light it now ("" = it can): said on the F press, so a blocked ignite is never silent (playtest bug 6)
-        public string IgniteBlock => State != EngineState.Idle ? "" : NeedsCrank ? "COLD: TAP F TO CRANK IT" : Count == 0 ? "NO FUEL IN THE CHAMBER"
+        public string IgniteBlock => State != EngineState.Idle ? "" : NeedsCrank ? (ZeroNeed > 0 ? $"FROZEN: LOAD {ZeroNeed} MORE COAL TO CRANK" : "COLD: TAP F TO CRANK IT") : Count == 0 ? "NO FUEL IN THE CHAMBER"
             : QueueFull ? $"SMELTING QUEUE FULL: WAIT {queue[0].Left:0}s"
             : LoadNeed != "" ? LoadNeed.Trim().ToUpper() : "";
         // first-10 trial, tier 0 only: a load of ignite_min_load (coal + ore) that holds ore. "" = fine, else the hint tail.
@@ -786,7 +800,6 @@ namespace GrandEngine
             Telemetry.Log(flameOut ? "flameout" : "ship", "payout", p, "redline", redline, "fuel", Fuel, "variety", Variety, "mult", Multiplier, "charges", Sockets, "pushes", report.steps.Count, "seconds", Sim.Time - burnStart, "ores", oreKinds,
                 "combos", Combos.Landed, "combo_bonus", Combos.BonusTotal, "belt_items", beltItems, "hand_items", handFed, "closeness", odds, "limit", limit, "shifts", ShiftLog(), "mended", mended, "integrity", GameState.Integrity, "embers", embers, "embers_total", GameState.Embers, "heat", Heat, "forged", forged, "output_waiting", output.Count, "fire", tier, "best_perfect", BestPerfect, "hot", HotLevel, "queue", queue.Count);
             hShip = H = Heat; hT = hCoolT = 0f; hAfter = true; // heat carry-over: the ship keeps the heat (EndRun resets the rev heat)
-            Shift.I?.AddLuck(hShip); // step 4: banked stage luck
             EndRun();
             Flash?.Invoke((redline ? "REDLINE" : flameOut ? "FLAMED OUT" : "SHIPPED") + (forged > 0 ? $"   {forged} BARS QUEUED" + (tier > 0 ? "   " + ComboLine.TierName(tier) : "") + (HotLevel > 0 ? $"   HOT x{HotMult(HotLevel):0.00}" : "") : "   no ore: nothing to smelt") + $"   power x{Last.mult:0.##}" + (embers > 0 ? $"   +{embers} EMBER" : ""), redline ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
             Shipped?.Invoke(this, embers, flameOut); // the view: sound, the beam after its delay, embers

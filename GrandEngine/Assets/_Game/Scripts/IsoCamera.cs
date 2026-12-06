@@ -87,6 +87,7 @@ namespace GrandEngine
         // Movement is locked for the whole rev (Engineer.RevLock, playtest 2026-12-02 bug 3). Times and arcs are knobs (relic_cam_*).
         public enum RelicPhase { Off, In, Rev, Ship, Out }
         RelicPhase rp = RelicPhase.Off;
+        public static bool InRev => I != null && I.rp == RelicPhase.Rev; // the revving screen (RevScreen) shows only in the held REV view
         float rpT, relicK;
         bool relicDismissed, leverShipped, moveHeld;
         Vector3 fromPos; Quaternion fromRot = Quaternion.identity; float fromHFov = 60f, fromShift;
