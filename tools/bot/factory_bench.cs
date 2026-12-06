@@ -85,7 +85,7 @@ sw.Stop();
 int onBeltB = 0; foreach (var b in beltB) onBeltB += b.items.Count;
 float mins = MINUTES;
 string res = $"BENCH v2 seed {SEED}, {ticks} ticks of {DT:0.00000} s = {MINUTES} game min, patch at {O}, {order.Count} buildings, {sw.ElapsedMilliseconds} ms real\n"
- + $"  tune: belt_speed {GrandEngine.Tune.BeltSpeed} x{GrandEngine.Omens.BeltMult * GrandEngine.Tech.BeltMult}, smelt {GrandEngine.Tune.SmeltTime} s, inserter {GrandEngine.Tune.InserterTime} s /{GrandEngine.Tech.InserterMult}, drill interval {GrandEngine.Tune.DrillInterval} s, drill mult {drill.Mult}\n"
+ + $"  tune: belt_speed {GrandEngine.Tune.BeltSpeed} x{GrandEngine.Tech.BeltMult}, smelt {GrandEngine.Tune.SmeltTime} s, inserter {GrandEngine.Tune.InserterTime} s /{GrandEngine.Tech.InserterMult}, drill interval {GrandEngine.Tune.DrillInterval} s, drill mult {drill.Mult}\n"
  + $"  A mining chain: strikes {GrandEngine.Surges.Strikes - strikes0}, bars in chest {chestA.items.Count} ({chestA.items.Count / mins:0.00}/min), first bar at {firstBarTick * DT:0.00} s, drill buffer left {drill.buffer.Count}\n"
  + $"  B belt line (16 tiles, 1 corner): fed {inB}, out {outB} ({outB / mins:0.0}/min = {outB / (mins * 60f):0.000}/s), first out at {firstBTick * DT:0.00} s, on the belt at the end {onBeltB}\n"
  + $"    B steady (after the first item is out): {outB / (mins * 60f - firstBTick * DT):0.000}/s, designed 3.24\n"
