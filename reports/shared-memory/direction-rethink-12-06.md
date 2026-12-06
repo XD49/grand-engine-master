@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: b00e82ad-902f-4cbd-a34b-51e5cce59b34
-  modified: 2026-12-06T18:26:46.457Z
+  modified: 2026-12-06T18:44:27.585Z
 ---
 
 Sun 6 Dec 2026 ~21:30, director (after replaying Factorio that night): he found a "fatal flaw". **Not decided; a discussion with the Lead. He said: do not let any department start anything.**
@@ -60,3 +60,5 @@ Research files (agents): reports/explore/research/Factorio base tech tree data.m
 **UPDATE Mon 7 Dec ~02:30:** decided: NO circuit network. Create mod: DROP the 20% random failure; KEEP "one material goes through many processes to become something valuable" as a design tool, and explore other mechanisms like it. Engine-as-source model still under discussion (he asked whether coal goes into the Engine or into something that takes Engine energy + coal); Lead proposed: Engine idles for free (small base heat) + Taps built in count on its sides, each burning coal with the Engine's drive to make heat; Shafts carry it; outposts use weak coal-only burner heat plants.
 
 **UPDATE Mon 7 Dec ~03:00:** director agrees the Engine should be the "lake + pump" (NOT a boiler, so it does not repeat the one-machine problem) and is OK with the Tap model **if the fiction makes sense**: he asked "if the Engine does not make heat, why do we rev it? and if it gives heat itself, why do we need the Tap?". Lead's explanation (proposed, waiting for his yes): the Engine makes **motion, not heat**. Its body is only warm from running (small fixed thawed ring = the free start heat, and what the creatures lived off). A Tap = a coal furnace whose blower is driven by the Engine's turning; coal alone burns weak in this cold (= the weak outpost burner), coal + the Engine's blast burns hot. Heat = steady job of Taps in count. **Revving = a burst of motion, the fight verb**: fires/reloads the great gun, throws capsules, reloads Engine-driven weapons; it is not the daily heat job. Fits the villain story: they lived on its mild warmth, we use its motion to drive our fires and make far more heat than it ever gave.
+
+**UPDATE Mon 7 Dec ~03:30: LOCKED by the director: "the Engine gives motion"** (Taps turn motion + coal into heat; revving = burst of motion for the fight). His note: he wants **concept art later** of how it works, and it must SHOW that tapping the Engine makes the difference in the heat, e.g. Tap fire is blue where ordinary fire is orange (or the other way round). He asked for the **fight loop page**: combine Helldivers and our game, which of our enemies is which of theirs, the differences; plus the SWARM, which Helldivers lacks: starts small, deeper in the cold it is bigger (swarm creatures larger than us), fought from the roof of the train; he is not sure it works. Page: reports/Lead - Fight loop v01 (Helldivers pattern).md.
