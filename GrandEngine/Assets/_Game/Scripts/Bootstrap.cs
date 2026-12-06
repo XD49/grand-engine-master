@@ -73,7 +73,12 @@ namespace GrandEngine
             // a last row further out that the field only reaches at later stages. Veins never run dry.
             int wall = -EngineCore.R - 1;
             Gasket.Make(world); // L2: the old forecourt footing with one port per face (ld-buildline A, Art v04); before the veins (the tray rows' Blocked check is unaffected)
-            if (Layout.OreOn) { Layout.PlaceVeins(world, PlaceAt); Layout.MakePatchLooks(world); }
+            if (OrePatches.On) // M1 v2 C1-2: four seeded starting patches (ore_seed, else world_seed, else a fresh one, logged)
+            {
+                int os = Knobs.GetI("ore_seed", 0); if (os == 0) os = Knobs.GetI("world_seed", 0); if (os == 0) os = Random.Range(1, int.MaxValue);
+                OrePatches.Build(os); OrePatchView.Make(world);
+            }
+            else if (Layout.OreOn) { Layout.PlaceVeins(world, PlaceAt); Layout.MakePatchLooks(world); }
             else {
             (int x, int z, OreType t, float rate)[] starter = {
                 (-3, wall - 5, OreType.Coal, 0.6f), (-12, wall - 6, OreType.Iron, 0.6f), (8, wall - 5, OreType.Copper, 0.5f),

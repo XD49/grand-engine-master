@@ -345,7 +345,7 @@ namespace GrandEngine
             float def = i < 0 ? 0f : Presets[Mathf.Clamp(OreSet, 1, 4) - 1][i];
             return Knobs.Get(key, def);
         }
-        public static float MapHalf => OreOn ? P("map_half_m") : 60f;
+        public static float MapHalf => OrePatches.On ? Knobs.Get("ground_half_m", 150f) : OreOn ? P("map_half_m") : 60f; // M1 v2 C1-2: 300 x 300 m
         public static float FieldBase => OreOn ? Mathf.Max(8f, P("field_base_m") - EngineCore.Half) : Power.BaseReachOld; // field_base_m is from the engine centre; the field counts from the edge
 
         // Veins: distances are from the engine edge, on the side that opens first (south); sealed sides get rich ones.

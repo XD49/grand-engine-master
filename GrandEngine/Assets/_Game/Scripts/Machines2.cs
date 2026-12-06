@@ -295,6 +295,7 @@ namespace GrandEngine
                 }
                 else if (back is Drill d && !d.wrecked && d.buffer.Count > 0 && Pass(d.buffer.Peek()) && front.CanTake(d.buffer.Peek(), origin)) hand = d.buffer.Dequeue();
                 else if (back is Smelter sm && !sm.wrecked && sm.outN > 0 && Pass(sm.outType.Value) && front.CanTake(sm.outType.Value, origin)) { if (sm.TakeOne(2, out var so)) hand = so; } // M1 v2: from the output slot
+                else if (back is BurnerDrill bd && !bd.wrecked && bd.outN > 0 && Pass(bd.outType.Value) && front.CanTake(bd.outType.Value, origin)) { if (bd.TakeOne(1, out var bo)) hand = bo; } // M1 v2 C1-2: its held ore
                 else if (back is Chest ch && !ch.wrecked)
                 {
                     for (int i = 0; i < ch.items.Count; i++) if (Pass(ch.items[i]) && front.CanTake(ch.items[i], origin)) { hand = ch.TakeAt(i); break; }

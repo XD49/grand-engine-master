@@ -104,7 +104,7 @@ namespace GrandEngine
             // Drills snap onto a whole vein
             var dep = Grid.DepositAt(tile);
             bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
-            var origin = drill && dep ? dep.origin : sel == BKind.Turret ? Grid.ToTile(mp - new Vector3(0.5f, 0, 0.5f)) : tile; // a 2x2 turret centres on the cursor
+            var origin = drill && dep ? dep.origin : sel == BKind.Turret || drill && OrePatches.On ? Grid.ToTile(mp - new Vector3(0.5f, 0, 0.5f)) : tile; // a 2x2 turret / burner drill centres on the cursor
             string why = Check(sel, origin, dep, eng.transform.position, dir, lastBelt);
             Status = why ?? "";
             ShowGhost(origin, why == null, IsCold(why));
@@ -180,6 +180,17 @@ namespace GrandEngine
             if (GameState.Stock[(int)k] <= 0) return Tech.Unlocked[(int)k] ? $"No {GameState.BNames[(int)k].Replace(" x2", "")} left: craft more (TAB)" : Tech.LockedText(k);
             var c = Grid.ToWorld(origin) - from; c.y = 0;
             if (c.magnitude > Tune.Reach) return "Too far: walk closer";
+            if (OrePatches.On)
+            {
+                float mh = Layout.MapHalf - SizeOf(k);
+                if (Mathf.Abs(origin.x) > mh || Mathf.Abs(origin.y) > mh) return "Past the edge of the ground";
+                if (k == BKind.BigDrill) return "No big drills on ore patches";
+                if (k == BKind.Drill) // M1 v2 C1-2: the burner drill, 2 x 2, at least one ore tile under it; any other building may stand on ore
+                {
+                    for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) if (!Grid.Free(origin + new Vector2Int(x, y))) return "Tile is taken";
+                    return BurnerDrill.OreUnder(origin) ? null : "Drills go on ore: no ore under it";
+                }
+            }
             if (k == BKind.Drill || k == BKind.BigDrill)
             {
                 if (dep == null) return "Drills go on an ore vein";

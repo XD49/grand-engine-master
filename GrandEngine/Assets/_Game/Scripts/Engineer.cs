@@ -331,6 +331,14 @@ namespace GrandEngine
             var drill = Full ? null : NearestOf<Drill>(p, 2.2f, d => d.buffer.Count > 0);
             var dep = Deposit.Nearest(p, 2.2f);
             if (dep && dep.drill != null) dep = null;
+            // M1 v2 C1-2: on the patches, the ore tile you stand on, else the one you face (none under a building)
+            Vector2Int? oreTile = null; OreType oreType = default;
+            if (OrePatches.On)
+            {
+                var st = Grid.ToTile(p); var ft = Grid.ToTile(p + transform.forward * 0.9f);
+                var pt = OrePatches.HasOre(st) && Grid.At(st) == null ? st : OrePatches.HasOre(ft) && Grid.At(ft) == null ? ft : (Vector2Int?)null;
+                if (pt.HasValue) { oreTile = pt; oreType = OrePatches.At(pt.Value, out _).type; }
+            }
 
             // v7.1: hold E at the engine loads coal (fuel) and raw ore (to smelt). Bars and parts stay with you.
             int oreIdx = -1; bool oreHeld = false;
@@ -365,6 +373,7 @@ namespace GrandEngine
             else if (drill != null) Hint = $"Hold E: empty drill ({drill.buffer.Count})";
             else if (dep && !Tutorial.CanMine) Hint = "Hand mining opens after your first burn";
             else if (dep) Hint = Pack.Room(dep.type) <= 0 ? $"Pack full ({Pack.Cap} slots): carry it to the engine" : $"Hold E: mine {Ore.Name(dep.type).ToLower()}" + (Tech.Unlocked[(int)BKind.Drill] ? $"   ({(dep.Big ? "big drill" : "drill")} [{Quick.KeyFor(dep.Big ? BKind.BigDrill : BKind.Drill)}] here: {dep.PerMinute(dep.Big ? Tune.BigDrillMult : 1f):0}/min)" : "");
+            else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? $"Pack full ({Pack.Cap} slots)" : $"Hold E: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
             else if (Deposit.NearestFrozen(p, 2.2f)) Hint = "This vein is frozen: E can't mine it until the heat reaches it";
             else if (Full) Hint = $"Pack full ({Pack.Cap} slots): carry it to the engine";
             else if (Quick.InM1(BKind.Arm) && GameState.Stock[(int)BKind.Arm] > 0 && ComboArm.All.Count == 0) Hint = $"You have a combo arm: press {Quick.KeyFor(BKind.Arm)} and place it right against the engine";
@@ -455,6 +464,13 @@ namespace GrandEngine
                     Cmds.Mine(dep.origin, got); // recode sign-off: the sim adds the ore and rolls the charge find (mined fires there)
                     IsoCamera.Kick(got > 1 ? 0.14f : 0.08f); Sfx.Pick();
                 }
+            }
+            else if (oreTile.HasValue && Pack.Room(oreType) > 0 && Tutorial.CanMine) // M1 v2 C1-2: hand_mine_per_s ore a second off the tile
+            {
+                body.localPosition = new Vector3(0, -Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.12f, 0); // pick swing
+                int swing = Mathf.FloorToInt(Time.time * 14f / Mathf.PI); if (swing != lastSwing) { lastSwing = swing; Sfx.Chip(); }
+                mineProgress += Time.deltaTime * Knobs.Get("hand_mine_per_s", 0.5f);
+                if (mineProgress >= 1f) { mineProgress = 0f; Cmds.Mine(oreTile.Value, 1); IsoCamera.Kick(0.08f); Sfx.Pick(); }
             }
         }
 

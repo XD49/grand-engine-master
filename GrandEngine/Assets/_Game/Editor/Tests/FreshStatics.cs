@@ -8,7 +8,7 @@ namespace GrandEngine.Tests
     static class FreshStatics
     {
         static float belt, inserter, arm, drill; // (omen statics went with the omen cut, 12-04)
-        static int smelterOn; // M1 v2 C1-1: old tests run the old Engine-smelter loop (engine_smelter_on 1)
+        static int smelterOn, patchesOn; // M1 v2 C1-2: and the old vein spots (ore_patches_on 0) // M1 v2 C1-1: old tests run the old Engine-smelter loop (engine_smelter_on 1)
         static float integrity; // 12-05: a run or test that cracked the engine left it low (at 0 the factory stops)
 
         public static void Begin()
@@ -17,6 +17,7 @@ namespace GrandEngine.Tests
             Tech.BeltMult = Tech.InserterMult = Tech.ArmMult = Tech.DrillMult = 1f;
             integrity = GameState.Integrity; GameState.Integrity = Tune.IntegrityMax;
             smelterOn = EngineCore.SmelterOnForTest; EngineCore.SmelterOnForTest = 1;
+            patchesOn = OrePatches.OnForTest; OrePatches.OnForTest = 0;
             Sim.RunsProgress = false; // 12e: research/crafting left by a play session must not finish mid-test
         }
 
@@ -24,7 +25,7 @@ namespace GrandEngine.Tests
         {
             Tech.BeltMult = belt; Tech.InserterMult = inserter; Tech.ArmMult = arm; Tech.DrillMult = drill;
             GameState.Integrity = integrity;
-            EngineCore.SmelterOnForTest = smelterOn;
+            EngineCore.SmelterOnForTest = smelterOn; OrePatches.OnForTest = patchesOn;
             Sim.RunsProgress = true;
         }
     }

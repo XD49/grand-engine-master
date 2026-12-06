@@ -1,0 +1,124 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // M1 v2 job C1-2: the burner drill (Factorio's). 2 x 2 tiles, building kind BKind.Drill while ore_patches_on is 1 (the old vein
+    // Drill class only lives on the old Deposit spots). It mines the ore tiles under it, one tile after the other, bdrill_ore_per_s
+    // (0.25), burns coal (bdrill_coal_s of work per coal) and hands the ore to the building or belt on its out tile (the front-left
+    // tile, so it lines up with a 1-tile smelter or belt), or holds up to bdrill_stack ore when nothing takes it. It sleeps when it
+    // is out of coal, blocked, or every tile under it is empty. Knobs are read once per Knobs.Version, not every step.
+    public class BurnerDrill : Machine
+    {
+        public int fuelN;                              // coal waiting
+        public OreType? outType; public int outN;      // the held stack
+        float t, burn;                                 // mining progress (0..1 of one ore); seconds left on the coal now burning
+        public int cur;                                // the tile it mines now: 0..3 over (0,0) (1,0) (0,1) (1,1)
+        public float Progress => Mathf.Clamp01(t);
+        public float BurnLeft => coalS > 0f ? Mathf.Clamp01(burn / coalS) : 0f;
+
+        static int kv = -1; static float rate, coalS; static int autoFuel, fuelCap, stack;
+        static void K()
+        {
+            if (kv == Knobs.Version) return;
+            kv = Knobs.Version;
+            rate = Knobs.Get("bdrill_ore_per_s", 0.25f); coalS = Knobs.Get("bdrill_coal_s", 26.7f); // Factorio: 150 kW, 4 MJ coal
+            autoFuel = Knobs.GetI("bdrill_auto_fuel", 2); fuelCap = Knobs.GetI("bdrill_fuel_cap", 50); stack = Knobs.GetI("bdrill_stack", 50);
+        }
+
+        static readonly Vector2Int[] Under = { new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(0, 1), new Vector2Int(1, 1) };
+        // the out tile and the drill tile it leaves from, per dir (the front-left tile as the view's lip shows it)
+        static readonly Vector2Int[] OutAt = { new Vector2Int(0, 2), new Vector2Int(2, 1), new Vector2Int(1, -1), new Vector2Int(-1, 0) };
+        static readonly Vector2Int[] FromAt = { new Vector2Int(0, 1), new Vector2Int(1, 1), new Vector2Int(1, 0), new Vector2Int(0, 0) };
+        public Vector2Int OutTile => origin + OutAt[dir & 3];
+        Vector2Int FromTile => origin + FromAt[dir & 3];
+
+        public static BurnerDrill Make(Vector2Int origin, int dir)
+        {
+            var d = new BurnerDrill { kind = BKind.Drill, origin = origin, dir = dir & 3, size = new Vector2Int(2, 2) };
+            Grid.Register(d);
+            Views.Spawn<BurnerDrillView>(d, "BurnerDrill", d.Centre, Grid.Rot(d.dir));
+            return d;
+        }
+        // placing: at least one ore tile under the 2 x 2
+        public static bool OreUnder(Vector2Int origin) { for (int i = 0; i < 4; i++) if (OrePatches.HasOre(origin + Under[i])) return true; return false; }
+        public int OreLeft { get { int n = 0; for (int i = 0; i < 4; i++) n += OrePatches.Amount(origin + Under[i]); return n; } }
+        public OreType? Mining { get { for (int k = 0; k < 4; k++) { var p = OrePatches.At(origin + Under[(cur + k) & 3], out _); if (p != null) return p.type; } return null; } }
+
+        public override bool OutputsTo(Vector2Int to) => to == OutTile;
+        public override bool CanTake(OreType o, Vector2Int from) { K(); return o == OreType.Coal && from != OutTile && fuelN < autoFuel; }
+        public bool AcceptsFuel(OreType o, bool auto) { K(); return o == OreType.Coal && fuelN < (auto ? autoFuel : fuelCap); }
+        public override void Take(OreType o, Vector2Int from) { if (o == OreType.Coal) fuelN++; Touch(); }
+        public override bool AltInfo(out string name, out int n, out int cap) { name = outType.HasValue ? Ore.Name(outType.Value).ToLower() : "ore"; n = outN; cap = stack; return true; }
+        public override int RawState { get { int b = BaseState; return b > 0 ? b : outN >= stack ? 5 : fuelN == 0 && burn <= 0f ? 3 : Mining == null ? 4 : 0; } }
+
+        // window takes: slot 0 fuel, 1 the held stack
+        public bool TakeOne(int slot, out OreType o)
+        {
+            o = default;
+            if (slot == 0 && fuelN > 0) { o = OreType.Coal; fuelN--; }
+            else if (slot == 1 && outN > 0) { o = outType.Value; if (--outN == 0) outType = null; }
+            else return false;
+            Touch(); return true;
+        }
+        public OreType? PeekSlot(int slot) => slot == 0 ? (fuelN > 0 ? OreType.Coal : (OreType?)null) : (outN > 0 ? outType : null);
+
+        public override void Tick(float dt)
+        {
+            K();
+            if (outN > 0 && Push(outType.Value, FromTile, OutTile)) { if (--outN == 0) outType = null; } // Push touches both ends
+            // the tile it mines: the current one, else the next with ore (it moves on when a tile runs out)
+            OrePatch p = null; int idx = -1;
+            for (int k = 0; k < 4 && p == null; k++) { p = OrePatches.At(origin + Under[cur], out idx); if (p == null) cur = (cur + 1) & 3; }
+            bool room = p != null && outN < stack && (outN == 0 || outType == p.type);
+            bool working = room && (burn > 0f || fuelN > 0);
+            if (working)
+            {
+                if (burn <= 0f) { fuelN--; burn += coalS; }
+                burn -= dt; t += dt * rate;
+                if (t >= 1f)
+                {
+                    t -= 1f;
+                    OrePatches.Lower(p, idx);
+                    outType = p.type; outN++;
+                    Telemetry.DrillMined++;
+                }
+            }
+            Running = working;
+            if (!working) Sleep(); // no coal, the stack is full and nothing takes it, or no ore left under it; Touch wakes it
+        }
+
+        public override List<OreType> Drain()
+        {
+            var l = new List<OreType>();
+            for (int i = 0; i < fuelN; i++) l.Add(OreType.Coal);
+            for (int i = 0; i < outN; i++) l.Add(outType.Value);
+            fuelN = outN = 0; outType = null; t = burn = 0f;
+            return l;
+        }
+        public override void OnWreck() { fuelN = outN = 0; outType = null; t = burn = 0f; }
+    }
+
+    // grey box: a 2 x 2 frame, a tower with a spinning head in the colour of the ore it mines, an orange lip over the out tile
+    public class BurnerDrillView : View
+    {
+        Transform head; Material headMat; OreType? shown; bool first = true;
+        BurnerDrill D => (BurnerDrill)b;
+        protected override void Build()
+        {
+            Prim.Box("Frame", transform, new Vector3(1.8f, 0.4f, 1.8f), Vector3.zero, new Color(0.38f, 0.4f, 0.44f));
+            Prim.Box("Tower", transform, new Vector3(0.9f, 1.2f, 0.9f), new Vector3(0, 0.4f, 0), new Color(0.45f, 0.47f, 0.5f));
+            Prim.Box("Firebox", transform, new Vector3(0.5f, 0.35f, 0.3f), new Vector3(0.45f, 0.25f, -0.85f), new Color(0.3f, 0.2f, 0.16f));
+            Prim.Box("Out", transform, new Vector3(0.4f, 0.25f, 0.2f), new Vector3(-0.5f, 0.15f, 0.95f), new Color(1f, 0.42f, 0.1f), false); // over the out tile (front-left)
+            var h = Prim.Shape(PrimitiveType.Cylinder, "Head", transform, new Vector3(0.6f, 0.15f, 0.6f), new Vector3(0, 1.2f, 0), Color.gray);
+            head = h.transform; headMat = h.GetComponent<Renderer>().material;
+        }
+        protected override void Draw(float dt)
+        {
+            var d = D;
+            if (d.Running && !d.wrecked) head.Rotate(0, 360f * dt, 0);
+            var m = d.Mining;
+            if (first || m != shown) { first = false; shown = m; headMat.color = m.HasValue ? Ore.Color(m.Value) : Color.gray; }
+        }
+    }
+}

@@ -363,6 +363,21 @@ namespace GrandEngine
             GUI.Label(new Rect(r.x + 6 * s + iw, r.y, sz.x, r.height), t, st);
         }
 
+        // M1 v2 C1-2: in the build view, the ore tile under the cursor shows its kind and amount (under the build label when one shows)
+        void OreLabel(bool under, float s)
+        {
+            if (!In.MouseGround(out var mp) || Hud.OverUI(In.Mouse)) return;
+            var tile = Grid.ToTile(mp); var p = OrePatches.At(tile, out int i);
+            if (p == null) return;
+            var m = Event.current.mousePosition;
+            if (In.FakeMouseWorld.HasValue) { var fm = In.Mouse; m = new Vector2(fm.x, Screen.height - fm.y); }
+            string t = $"{Ore.Name(p.type)} {p.amt[i]}";
+            var st = Txt(16, CBone, true); var sz = st.CalcSize(new GUIContent(t));
+            var r = new Rect(m.x + 20 * s, m.y + (under ? 44 : 14) * s, sz.x + 12 * s, 24 * s);
+            Fill(r, A(CHaze, 0.8f)); Fill(new Rect(r.x, r.y, 2 * s, r.height), Ore.Color(p.type));
+            GUI.Label(new Rect(r.x + 6 * s, r.y, sz.x, r.height), t, st);
+        }
+
         // the F12 block: mono green on black 66%, under the objective
         void DebugBlock(EngineCore e, Engineer en, Shift sh, float s, float W)
         {

@@ -18,10 +18,11 @@ namespace GrandEngine
         }
         public static int GetI(string key, int def) => Mathf.RoundToInt(Get(key, def));
 
-        public static void Reload() => v = null;
+        public static int Version; // M1 v2 C1-2: bumps on every Reload / Set, so hot code caches its knobs and re-reads only then
+        public static void Reload() { v = null; Version++; }
 
         // For tests and the bot: change a knob for this session (lost on the next Reload).
-        public static void Set(string key, float value) { Load(); v[key] = value; }
+        public static void Set(string key, float value) { Load(); v[key] = value; Version++; }
 
         static void Load()
         {
