@@ -74,3 +74,4 @@
 - [Shared home PC](home-pc-shared-background.md) — when Arm uses the PC, chats keep working quietly in the background (no bot runs, no sound, no heavy CPU); never park everyone without telling the director
 - [Ultimate Board Sheet](ultimate-board-sheet.md) — 12-06: every GE card also goes into the director's Google Sheet; read answers on both, first wins; morning checks 10:00
 - [Direction rethink 12-06](direction-rethink-12-06.md) — 21:30: director doubts the Engine-as-smelter and our tech tree; wants Factorio factory + Helldivers expeditions; ALL DEPTS ON HOLD, not decided
+- [Team structure M1](team-structure-m1.md) — 12-07 approved lean team: Lead+Coder 1+Coder 2+QA always on, Art and Layout on call, UI/Sound/GM/Systems parked; tiered review; token rules
