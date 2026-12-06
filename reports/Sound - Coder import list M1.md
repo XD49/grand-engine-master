@@ -1,0 +1,30 @@
+# Sound: Coder import list for M1 (file → event), 2026-12-06
+One page. Levels, 3D rules and play rules are in each folder's `README.md`; the longer notes are in `Sound - Coder swap list M1.md`. Copy each file you wire into `Resources/Sfx_engine/`. All are mono 44.1 kHz WAV, baked at -1 dBFS; volume = 10^(dB/20).
+
+## Ready now
+| Event | File (folder) | Volume |
+|---|---|---|
+| Raid warning | `raid_warning` (RaiderSet) | 0.50 |
+| Knocker charge tell (swap the old 1.9 m clip) | `knocker_charge_tell_v2` (RaiderSet) | 0.63 |
+| Knocker footfall | `knocker_step_v2_01..03` | 0.50 |
+| Knocker charge lands / breaks a wall / dies | `knocker_charge_hit` / `knocker_wall_break` / `knocker_death_v2` | 0.79 / 0.63 / 0.71 |
+| Kindler pounce tell (second pouncer 0.35 s later) | `glowplug_tell_v2` / `glowplug_tell_b_v2` | 0.50 |
+| Kindler pounce | `glowplug_pounce` | 0.63 |
+| Siphon moves (loop, 6 nearest) / steals / attacks / dies | `siphon_move_loop` / `siphon_steal` / `siphon_strike` / `siphon_death_01..02` | 0.16 / 0.32 / 0.40 / 0.40 |
+| Crank pull | `crank_tap_01..04`, **on the beat** `crank_tap_good` (CrankSet) | 0.32 / 0.40 |
+| Crank miss | `crank_slip` | 0.25 |
+| Cylinder catches during a restart (1st to 4th) | `crank_catch_01..04` | 0.50 |
+| Restart fails | `crank_die`, then `eng_cold_cough` | 0.40 / 1.0 |
+| Engine catches | `eng_ignite_rumble` (EngineSet) | 1.0 |
+| Shift rewards, mining | RewardSet-engine, `mine_pick_01..03`, `mine_drill_loop` | as in their READMEs |
+
+## Picked 2026-12-06 (board answer): gun B, Kindler death B, build A. Hits: neither, redone
+- **Cut now, in `ArtSource/Sound/M1Set/` (levels in its README; PROPOSED cuts from the page demos, not yet heard):** gun `gun_b_shot_01..03` (-8 dB, 0.40; use `gun_b_shot_low_01..03` for rounds 26-30, `gun_b_empty` at 0.25); Kindler death `kindler_death_b` (0.40); build `build_a_place_small/mid/big`, `build_a_deny`, `build_a_remove` (0.20). Replace `gun_shot_*`, `Sfx.Place`, `Sfx.Deny`. Cleaner masters come later under the same names.
+- **Hits v02** (`ArtSource/Sound/HitSet/`, own synth, noise only, awaiting the director's yes on card `snd-m1-hits-v02`): `hit_armour_v02_01..03` (bright clank, 0.16 s) and `hit_weak_v02_01..03` (low wet punch, 0.2 s). Armour: levels -8 dB (volume 0.40); weak spot -6 dB (0.50), rotate the three. Do not import until the card is answered; keep the placeholders `hit_splat_*`.
+
+## Needs the Coder (small)
+- The Knocker's `KnockerTellClip` path points at the old 1.9 m clip: set it to `knocker_charge_tell_v2`.
+- `Sfx.Die(bool big)` must know the raider kind (Siphon, Kindler, Knocker) to choose the death file.
+- Rhythm crank: play `crank_tap_good` when a pull lands on the beat, otherwise a plain tap; one tap per 150 ms at most.
+
+## Still to come for M1 (not rendered): Hand tick and wall shot, Swarf rise and bite, Whistle call, the 0.4 s Knocker scrape ahead of the knocks. Founder, Ladle, Tender and the Witness wait.

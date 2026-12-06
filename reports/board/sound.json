@@ -345,6 +345,53 @@
      "caption": "Build placement, take B: bolted down, double knock, steam and chain lift"
     }
    ]
+  },
+  {
+   "id": "snd-m1-hits-v02",
+   "title": "Hits, second try: armour clank and weak-spot punch",
+   "question": "Do these two hit sounds fix 'too pitchy, like an instrument'?",
+   "summary": "I made both again from noise, with no musical note: armour is a short metal clank, a weak spot is a dull wet low punch. Sound has not heard them either; a spectrum check found no single note standing out.",
+   "details": [
+    "Armour: a bright, short clank with a small rattle, gone in about 0.15 s.",
+    "Weak spot: a low, wet punch, no ring.",
+    "Clip 1 plays each singly; clip 2 plays six armour then six weak hits at 10 a second, twice."
+   ],
+   "recommended": "ok",
+   "options": [
+    {
+     "id": "ok",
+     "label": "Yes, use these",
+     "detail": "Sound cuts the game files."
+    },
+    {
+     "id": "armour_more",
+     "label": "Armour still too metal-ringy",
+     "detail": "Make the armour hit duller and shorter."
+    },
+    {
+     "id": "weak_more",
+     "label": "Weak spot needs more punch",
+     "detail": "Make the weak-spot hit lower and heavier."
+    },
+    {
+     "id": "own",
+     "label": "Something else",
+     "detail": "Say what in the note."
+    }
+   ],
+   "report": "reports/Sound - Coder import list M1.md",
+   "audio": [
+    {
+     "src": "snd/snd-m1_hits_v02_single.wav",
+     "file": "studio-board/snd/snd-m1_hits_v02_single.wav",
+     "caption": "Singly: 4 armour clanks, then 4 weak-spot punches (5 s)"
+    },
+    {
+     "src": "snd/snd-m1_hits_v02_rapid.wav",
+     "file": "studio-board/snd/snd-m1_hits_v02_rapid.wav",
+     "caption": "At 10 a second: 6 armour, 6 weak, twice (5 s)"
+    }
+   ]
   }
  ],
  "needs": "a) Decision kinds: yes/no or pick-one for rules, 'approve a sound' once clips exist, a free note (where files came from, 'too harsh'). b) To judge a sound card the director must hear it: playable clips with an A/B compare (same moment, two versions), tables, and links to report sections. Rule cards with only numbers need no clip. c) Back besides the choice: a note, a 1-5 rating per clip, and 'play me more variants'. d) Board help: a Sound status line and a queue of open sound cards."
