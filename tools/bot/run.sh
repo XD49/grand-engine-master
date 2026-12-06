@@ -21,8 +21,9 @@ if [ "$check" = tests ]; then
   reload_domain
   out="$(unity command test run --mode editor --filter GrandEngine.Tests --timeout 600 2>&1 || true)"
   echo "$out" | grep " Failed " || true
-  echo "tests: passed $(echo "$out" | grep -c " Passed ") failed $(echo "$out" | grep -c " Failed ")"
-  exit 0
+  failed=$(echo "$out" | grep -c " Failed ")
+  echo "tests: passed $(echo "$out" | grep -c " Passed ") failed $failed"
+  [ "$failed" -eq 0 ] # c4-d3 review item 8: a failed test makes the exit code non-zero
 fi
 case "$check" in
   tutorial) src="$(cat "$here/tutorial.cs")"; tmo=120 ;;

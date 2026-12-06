@@ -20,6 +20,22 @@ namespace GrandEngine
         public static readonly float[] Glow = new float[GameState.Kinds]; // Time.time of the unlock, for the quickbar glow
         static readonly Dictionary<string, int> count = new Dictionary<string, int>();
         public static int N(string k) => count.TryGetValue(k, out var v) ? v : 0;
+        // c4-d3 review item 5: hand_in counts each hand-fed item once. A take-back owes one only if a hand-counted item of that ore
+        // is in the engine, so taking back belt-fed ore and hand-feeding it counts (the old rule used the engine's credit debt and
+        // a hand-feed step could look stuck). Host side, reset in Begin.
+        static readonly int[] handBank = new int[Ore.All.Length], handOwed = new int[Ore.All.Length];
+        public static bool HandIn(OreType t) // true = counted as a hand_in
+        {
+            int i = (int)t;
+            if (handOwed[i] > 0) { handOwed[i]--; handBank[i]++; return false; }
+            handBank[i]++; Ev("hand_in", t.ToString()); return true;
+        }
+        public static void ResetHand() { System.Array.Clear(handBank, 0, handBank.Length); System.Array.Clear(handOwed, 0, handOwed.Length); }
+        public static void TookBack(OreType t)
+        {
+            int i = (int)t;
+            if (handBank[i] > 0) { handBank[i]--; handOwed[i]++; }
+        }
 
         public class Step { public int id; public string text, counter, also; public int goal; }
         static List<Step> steps;
@@ -49,6 +65,7 @@ namespace GrandEngine
         public static void Begin(Transform world)
         {
             count.Clear(); shown.Clear(); queue.Clear(); HintNow = ""; hintLeft = 0;
+            ResetHand();
             for (int i = 0; i < Glow.Length; i++) Glow[i] = -99f;
             Cur = 0; baseN = baseAlso = 0; raidShown = raidLive = raidDone = lostBuilding = rebuildOpen = false;
             Active = KnI("tutorial_on", 1) == 1;

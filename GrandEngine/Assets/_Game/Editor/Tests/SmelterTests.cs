@@ -129,6 +129,22 @@ namespace GrandEngine.Tests
             finally { Cleanup(); }
         }
 
+        // c4-d3 review item 5: belt-fed ore taken back and hand-fed counts as a hand_in; a hand-fed item taken back and put again doesn't
+        [Test]
+        public void Tutorial_HandInAfterTakeBack()
+        {
+            try
+            {
+                Tutorial.ResetHand();
+                Tutorial.TookBack(OreType.Iron); // a belt-fed iron taken back: nothing hand-counted to owe
+                Assert.IsTrue(Tutorial.HandIn(OreType.Iron), "belt-fed, taken back, hand-fed: counts");
+                Tutorial.TookBack(OreType.Iron); // that hand-counted iron taken back
+                Assert.IsFalse(Tutorial.HandIn(OreType.Iron), "the same item put again: no second count");
+                Assert.IsTrue(Tutorial.HandIn(OreType.Iron), "a new iron counts");
+            }
+            finally { Tutorial.ResetHand(); }
+        }
+
         // 12-06 UI bug fix: the smelter stays lit, so the burn HUD keys off "at the lever" (seated), not Running
         [Test]
         public void Hud_AtLeverOnly()
