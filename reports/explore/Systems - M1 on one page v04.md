@@ -132,5 +132,5 @@ Systems, Sun 6 Dec 2026. **The Monday final.** Replaces v03.
 
 ## Open (for the Lead, Monday)
 1. Lock rows still missing: going dark (§6), the Siphon kneel details, start_belts 14 + the pinned starter coal, the 6 knob changes, the COLD tutorial steps, the Ground Shaft timing. All are [NL] above.
-2. `cold_mult_cap` 6 and the clip hint (§8, §9): yes or no.
+2. ~~`cold_mult_cap` 6 and the clip hint~~ **Lead: yes to both.** The hint reads "Make clips from bars" (4 words), shown once when the gun is dry with no clips carried. Both are with Coder 1.
 3. After playtest A: re-check the ×6 and the Kindler numbers against the real downs.
