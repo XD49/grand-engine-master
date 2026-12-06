@@ -802,3 +802,4 @@ fight_push_whistle_m,8,"Coder 2 Push drill (Gym only, Final push v02): §2 Whist
 fight_knocker_turret_scan_s,0.25,"Coder 2 Knocker v2 (Gym): how often a walking v2 looks for a turret to charge (s); was every sub-step"
 fight_hitstop_kick,0.12,"M0-3: the hit stop camera punch (view only)"
 fight_hitstop_flash,0.18,"M0-3: the hit stop white flash alpha at its start (view only; 0 = off)"
+snd_build_a_db,0,"M1 build set A: trim on top of the README 0.20 (dB; place, deny, remove)"

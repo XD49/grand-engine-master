@@ -152,7 +152,7 @@ namespace GrandEngine
         void OnCmd(Cmd c, CmdResult r)
         {
             if (this == null) return;
-            if (r.Ok) { if (c.kind == CmdKind.Place) Sfx.Place(); return; } // recode part 2: the sim no longer plays the place sound; every player hears it here
+            if (r.Ok) { if (c.kind == CmdKind.Place) { var pb = Grid.At(c.tile); Sfx.BuildPlace(pb != null ? pb.size : Vector2Int.one); } else if (c.kind == CmdKind.Remove) Sfx.BuildRemove(); return; } // recode part 2: the sim no longer plays the place sound; every player hears it here
             if (c.player != 0) return;
             if (c.kind == CmdKind.Rebuild) EngineCore.I?.Flash?.Invoke(r.why, new Color(0.7f, 0.7f, 0.7f));
         }
@@ -222,7 +222,7 @@ namespace GrandEngine
             var why = Check(sel, origin, dep, from, dir, lastBelt);
             if (why != null)
             {
-                if (IsCold(why) && In.LeftDown && Time.unscaledTime - RefusedAt > 0.2f) { RefusedAt = Time.unscaledTime; Sfx.Deny(); }
+                if (IsCold(why) && In.LeftDown && Time.unscaledTime - RefusedAt > 0.2f) { RefusedAt = Time.unscaledTime; Sfx.BuildDeny(); }
                 return;
             }
             Send(CmdKind.Place, t, dir, bk: sel);
