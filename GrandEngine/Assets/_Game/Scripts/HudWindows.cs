@@ -176,8 +176,9 @@ namespace GrandEngine
             {
                 case BKind.Belt: return "Moves ore. Drag to lay a line; draw across a belt to make a crossing. Belts only feed belts: an inserter puts items into machines and the engine.";
                 case BKind.Splitter: return "Splits a belt in two. Click it to filter one ore type.";
-                case BKind.Smelter: return "Ore in, bar out. Bars are worth 3x their ore.";
+                case BKind.Smelter: return "Stone smelter: coal in as fuel; iron ore, copper ore or stone in; bars or bricks out.";
                 case BKind.Forge: return "Charge forge: 1 lens + 2 cut aurite make one charge. Slow.";
+                case BKind.Drill when OrePatches.On: return "Burner drill, 2 x 2: place it over ore. Burns coal, mines the ore under it and puts it on the belt or into the building at its orange lip. Needs a stone smelter to build."; // M1 v2 C1-2
                 case BKind.Drill: return "Goes on a small vein. Mines into its own buffer (holds 6): take it by hand or put an inserter on it. Sometimes finds a charge.";
                 case BKind.BigDrill: return "Goes on a big vein. 3x a drill.";
                 case BKind.Assembler: return "Makes parts from 3-4 inputs. Click it for the recipe book.";
@@ -483,7 +484,7 @@ namespace GrandEngine
                 var r = new Rect(x0 + i * (slot + gap), top - (held ? 6 * s : 0), slot, slot);
                 row2R[i] = new Rect(x0 + i * (slot + gap), top, slot, slot);
                 var keyR = new Rect(r.x + 5 * s, r.y + 2 * s, 30 * s, 18 * s);
-                bool smelt = ki == (int)BKind.Smelter;
+                bool smelt = ki == (int)BKind.Smelter && EngineCore.SmelterOn; // M1 v2: the stone smelter is made by hand
                 bool on = ki >= 0 && (smelt || Tech.Unlocked[ki] || GameState.Stock[ki] > 0); // the smelter shows dimmed with its 0 (no hand recipe in P1)
                 if (ki < 0 || !on && Tutorial.Active) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, KeyDigits[i], nl); continue; }
                 var k = (BKind)ki;

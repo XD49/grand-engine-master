@@ -68,7 +68,7 @@ namespace GrandEngine
             if (inHand != pickKind) { pickKind = inHand; pickT = Time.unscaledTime; }
             Quick.TickHeld();
             if (b && b.Status != "") { statusT = 1.5f; statusText = b.Status; } else statusT -= dt;
-            if (b && Time.unscaledTime - Builder.RefusedAt < dt + 0.01f) { statusT = 1.5f; statusText = Builder.ColdSays; } // a refused click restarts the 1.5 s
+            if (b && Time.unscaledTime - Builder.RefusedAt < dt + 0.01f) { statusT = 2.5f; statusText = Builder.RefusedWhy != "" ? Builder.RefusedWhy : Builder.ColdSays; } // a refused click restarts the line (M1 v2: any refusal, 2.5 s)
             // ui-too-cold: the first cold refusal before the first fire puts the two steps in the prompt band for 4 s, once a world
             coldPromptT -= dt;
             if (b && b.on && !Builder.FirstColdHint && b.Status == Builder.ColdFirstSays && !Tutorial.OnIgniteStep)
@@ -355,12 +355,27 @@ namespace GrandEngine
             var sz = st.CalcSize(new GUIContent(t));
             var icon = cold ? StateIcons.Tex(3) : null; float iw = icon ? 16 * s + 6 * s : 0f;
             float nudge = 0f, since = Time.unscaledTime - Builder.RefusedAt;
-            if (cold && since < 0.15f) nudge = Mathf.Sin(since / 0.15f * Mathf.PI * 3f) * 4f * s; // three quick swings, back to rest
+            if (err && since < 0.15f) nudge = Mathf.Sin(since / 0.15f * Mathf.PI * 3f) * 4f * s; // three quick swings, back to rest
             var r = new Rect(m.x + 20 * s + nudge, m.y + 14 * s, sz.x + 12 * s + iw, 26 * s);
             Fill(r, A(CHaze, 0.8f));
             if (cold) Fill(new Rect(r.x, r.y, 2 * s, r.height), CCold);
             if (icon) { GUI.color = CCold; GUI.DrawTexture(new Rect(r.x + 6 * s, r.y + 5 * s, 16 * s, 16 * s), icon); GUI.color = Color.white; }
             GUI.Label(new Rect(r.x + 6 * s + iw, r.y, sz.x, r.height), t, st);
+        }
+
+        // M1 v2 C1-2: while building, the ore tile under the cursor shows its kind and amount (under the build label when one shows)
+        void OreLabel(bool under, float s)
+        {
+            if (!In.MouseGround(out var mp) || Hud.OverUI(In.Mouse)) return;
+            var tile = Grid.ToTile(mp); var p = OrePatches.At(tile, out int i);
+            if (p == null) return;
+            var m = Event.current.mousePosition;
+            if (In.FakeMouseWorld.HasValue) { var fm = In.Mouse; m = new Vector2(fm.x, Screen.height - fm.y); }
+            string t = $"{Ore.Name(p.type)} {p.amt[i]}";
+            var st = Txt(16, CBone, true); var sz = st.CalcSize(new GUIContent(t));
+            var r = new Rect(m.x + 20 * s, m.y + (under ? 44 : 14) * s, sz.x + 12 * s, 24 * s);
+            Fill(r, A(CHaze, 0.8f)); Fill(new Rect(r.x, r.y, 2 * s, r.height), Ore.Color(p.type));
+            GUI.Label(new Rect(r.x + 6 * s, r.y, sz.x, r.height), t, st);
         }
 
         // the F12 block: mono green on black 66%, under the objective

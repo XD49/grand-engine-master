@@ -15,7 +15,7 @@ namespace GrandEngine
     public static class Tutorial
     {
         public static bool Active;                  // this world runs the tutorial
-        public static bool CanMine => !Active || mineOk;
+        public static bool CanMine => !Active || mineOk || !EngineCore.SmelterOn; // M1 v2 C1-1: hand mining from the first second
         static bool mineOk;
         public static readonly float[] Glow = new float[GameState.Kinds]; // Time.time of the unlock, for the quickbar glow
         static readonly Dictionary<string, int> count = new Dictionary<string, int>();
@@ -68,7 +68,7 @@ namespace GrandEngine
             ResetHand();
             for (int i = 0; i < Glow.Length; i++) Glow[i] = -99f;
             Cur = 0; baseN = baseAlso = 0; raidShown = raidLive = raidDone = lostBuilding = rebuildOpen = false;
-            Active = KnI("tutorial_on", 1) == 1;
+            Active = KnI("tutorial_on", 1) == 1 && EngineCore.SmelterOn; // its steps feed the Engine: off with the loop (a short new one comes later)
             Load();
             if (!Active) { Line = ""; return; }
             mineOk = false;

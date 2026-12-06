@@ -113,10 +113,11 @@ namespace GrandEngine
         }
         // Locked coder-integrity-0 (director 2026-12-02, option c): integrity 0 = the engine goes dark, not the end of the run. Every
         // building stops (machines and belts); walls, chests and the engine itself don't. Mending: hand-fed parts + a ship (EngineCore).
-        public static bool Dark => GameState.Integrity <= 0f;
+        public static bool Dark => GameState.Integrity <= 0f && EngineCore.SmelterOn; // M1 v2 C1-1: raider bites can still crack it, but with no ships nothing mends it, so no dark at knob 0
         static bool Keeps(Building b) => b is Wall || b is Chest || b is Rack || b is EngineDock; // storage, walls and the engine never stop
         public static float At(Building b)
         {
+            if (!EngineCore.SmelterOn) return 1f; // M1 v2 C1-1: no ring and no dark: every building runs (heat comes with C1-4)
             if (Dark || Frozen) return Keeps(b) ? 1f : 0f; // one stop path: integrity 0 (coder-integrity-0) and the full freeze at zero
             if (Keeps(b)) return 1f;
             if (RingOn && Shape == 2 && Mathf.Max(Mathf.Abs(b.Centre.x), Mathf.Abs(b.Centre.z)) >= EngineCore.Half - 0.5f && !Covers(b.Centre)) return 0f; // systems-cold-shrink: past the edge it freezes (belts, turrets too), items + hp kept

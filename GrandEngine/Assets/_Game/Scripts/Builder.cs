@@ -104,7 +104,7 @@ namespace GrandEngine
             // Drills snap onto a whole vein
             var dep = Grid.DepositAt(tile);
             bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
-            var origin = drill && dep ? dep.origin : sel == BKind.Turret ? Grid.ToTile(mp - new Vector3(0.5f, 0, 0.5f)) : tile; // a 2x2 turret centres on the cursor
+            var origin = drill && dep ? dep.origin : sel == BKind.Turret || drill && OrePatches.On ? Grid.ToTile(mp - new Vector3(0.5f, 0, 0.5f)) : tile; // a 2x2 turret / burner drill centres on the cursor
             string why = Check(sel, origin, dep, eng.transform.position, dir, lastBelt);
             Status = why ?? "";
             ShowGhost(origin, why == null, IsCold(why));
@@ -155,6 +155,7 @@ namespace GrandEngine
             if (r.Ok) { if (c.kind == CmdKind.Place) Sfx.Place(); return; } // recode part 2: the sim no longer plays the place sound; every player hears it here
             if (c.player != 0) return;
             if (c.kind == CmdKind.Rebuild) EngineCore.I?.Flash?.Invoke(r.why, new Color(0.7f, 0.7f, 0.7f));
+            if (c.kind == CmdKind.Place && Time.unscaledTime - RefusedAt > 0.2f) { RefusedAt = Time.unscaledTime; RefusedWhy = r.why ?? ""; Sfx.BuildError(); } // M1 v2 C1-1: a refusal the sim makes later (the world changed since the click) is loud too, with its line
         }
         void OnDestroy() { Cmds.OnResult -= OnCmd; }
 
@@ -164,11 +165,12 @@ namespace GrandEngine
         public const string ColdFirstSays = "Too cold. Light the engine first", ColdHereSays = "Too cold here. Build in the heat";
         public static string ColdSays => EngineCore.I && EngineCore.I.EverLit ? ColdHereSays : ColdFirstSays;
         public static bool IsCold(string why) => why == ColdFirstSays || why == ColdHereSays;
-        public static float RefusedAt = -9f;  // a refused click on a cold tile (the HUD nudges its label)
+        public static float RefusedAt = -9f;  // a refused click (the HUD nudges its label)
+        public static string RefusedWhy = "";
         public static bool FirstColdHint;     // the "light the engine" prompt was shown this world (once)
         public static bool TooCold(BKind k, Vector2Int origin, Deposit dep)
         {
-            if (Power.Shape != 2) return false;
+            if (Power.Shape != 2 || !EngineCore.SmelterOn) return false; // M1 v2 C1-1: the ring rule is off with the Engine loop
             if (k == BKind.Wall && Gasket.KindAt(origin) != 0) return false;
             return !Power.Covers(dep != null ? dep.Centre : Grid.ToWorld(origin));
         }
@@ -178,6 +180,17 @@ namespace GrandEngine
             if (GameState.Stock[(int)k] <= 0) return Tech.Unlocked[(int)k] ? $"No {GameState.BNames[(int)k].Replace(" x2", "")} left: craft more (TAB)" : Tech.LockedText(k);
             var c = Grid.ToWorld(origin) - from; c.y = 0;
             if (c.magnitude > Tune.Reach) return "Too far: walk closer";
+            if (OrePatches.On)
+            {
+                float mh = Layout.MapHalf - SizeOf(k);
+                if (Mathf.Abs(origin.x) > mh || Mathf.Abs(origin.y) > mh) return "Past the edge of the ground";
+                if (k == BKind.BigDrill) return "No big drills on ore patches";
+                if (k == BKind.Drill) // M1 v2 C1-2: the burner drill, 2 x 2, at least one ore tile under it; any other building may stand on ore
+                {
+                    for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) if (!Grid.Free(origin + new Vector2Int(x, y))) return "Tile is taken";
+                    return BurnerDrill.OreUnder(origin) ? null : "Drills go on ore: no ore under it";
+                }
+            }
             if (k == BKind.Drill || k == BKind.BigDrill)
             {
                 if (dep == null) return "Drills go on an ore vein";
@@ -222,7 +235,7 @@ namespace GrandEngine
             var why = Check(sel, origin, dep, from, dir, lastBelt);
             if (why != null)
             {
-                if (IsCold(why) && In.LeftDown && Time.unscaledTime - RefusedAt > 0.2f) { RefusedAt = Time.unscaledTime; Sfx.Deny(); }
+                if (In.LeftDown && Time.unscaledTime - RefusedAt > 0.2f) { RefusedAt = Time.unscaledTime; RefusedWhy = why; Sfx.BuildError(); } // M1 v2 C1-1: every refused click is loud, with its one line
                 return;
             }
             Send(CmdKind.Place, t, dir, bk: sel);

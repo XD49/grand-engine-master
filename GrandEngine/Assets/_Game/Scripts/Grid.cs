@@ -26,6 +26,7 @@ namespace GrandEngine
 
         public static void Clear()
         {
+            OrePatches.Clear(); // M1 v2 C1-2
             map.Clear(); deposits.Clear(); all.Clear(); byId.Clear(); nextId = 0; Views.Clear(); Belts.Reset(); Sim.Reset();
             Chest.All.Clear(); Rack.All.Clear(); ComboArm.All.Clear(); Lab.All.Clear(); Turret.All.Clear(); Crossing.All.Clear(); // plain data: no OnDestroy drops them any more
         }

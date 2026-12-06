@@ -25,6 +25,7 @@ namespace GrandEngine.Tests
             Clean();
             Building.SleepOn = sleep;
             var a = Keep(Chest.Make(P(0, 0)));
+            a.Take(OreType.Coal, a.origin); a.Take(OreType.Coal, a.origin); // M1 v2: the smelter burns coal (2 = 88 s of work), first out of the chest
             for (int i = 0; i < 24; i++) a.Take(i % 3 == 2 ? OreType.Copper : OreType.Iron, a.origin);
             Keep(Inserter.Make(P(1, 0), 1));
             for (int x = 2; x <= 6; x++) Keep(BeltTile.Make(P(x, 0), 1));
