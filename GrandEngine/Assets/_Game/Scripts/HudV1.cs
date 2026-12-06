@@ -11,8 +11,8 @@ namespace GrandEngine
         static readonly Color CBrass = Hex(0xD8A24A), CBone = Hex(0xE6DDC8), CHaze = Hex(0x3A3F46), CSteelLo = Hex(0x4C4F57),
             CSteelHi = Hex(0x8E9199), CHeat = Hex(0xFFD98A), CCold = Hex(0x9CC8F0), CDanger = Hex(0xE8553C), CEmber = Hex(0xFF7A26),
             CTopBlue = Hex(0x6FA8DC), CDebug = Hex(0x9FE8A0);
-        // lean HUD ring (UI spec 12-06): normal yellow, bonus red, cold ice blue with a white frost rim; starving low amber
-        static readonly Color CAccent = Hex(0xF2B226), CRingText = Hex(0xF0C878), CRingBonus = Hex(0xDC3C2D), CRingIce = Hex(0x78B4EB),
+        // lean HUD ring (UI spec 12-06; CAccent #F2B226 lives in HudWindows): normal yellow, bonus red, cold ice blue with a white frost rim; starving low amber
+        static readonly Color CRingText = Hex(0xF0C878), CRingBonus = Hex(0xDC3C2D), CRingIce = Hex(0x78B4EB),
             CRingFrost = Hex(0xF0F6FF), CStarveLow = Hex(0xF29A26);
         // 0 normal (lit), 1 bonus phase (red first), 2 cold (ice). Priority bonus > cold > normal.
         public static int RingState(EngineCore e)
