@@ -1,0 +1,91 @@
+# Milestone 1 v2: jobs (Lead)
+Mon 7 Dec 2026. **Approved to start by the director ("planning is finished, let's go", 7 Dec 02:45).**
+
+Read first, in this order:
+1. `ROADMAP.md` (rewritten today)
+2. `reports/Lead - Milestone 1 v2.md` (what M1 is)
+3. `reports/Lead - Numbers v01 (tiers 0 and 1).md` (numbers; lines marked [memory] are being checked, see below)
+4. `reports/Lead - What survives v01.md` (keep, rework, drop)
+5. `reports/Studio - Locked.md`, the section "Direction v2" at the top. It wins over every older line below it.
+
+---
+
+## The team (approved 7 Dec)
+| Seat | State | Job |
+|---|---|---|
+| Lead | on | Plan, design, numbers, merges |
+| Coder 1 | on | Factory, shared files, the HUD |
+| Coder 2 | on | Fight and enemies |
+| QA (Playtester PC1) | on | Compile, tests, bot runs, checklists |
+| Art and Layout (the Art Director chat) | on call | Grey boxes when a job names them |
+| UI, Sound, Grand Mechanist, Systems, Level Designer | **parked** | Write a short hand-over file, then stop |
+
+## How work is checked
+1. Every job below has a **done list**. The coder ticks each line in the hand-over, with the test name or the file and line that proves it.
+2. QA runs compile and the test suite on the branch and reports pass or fail with the output.
+3. A short-lived reviewer reads the diff against the job.
+4. The Lead reads the verdicts and the risky files, then merges.
+
+## Rules that still hold
+- One branch per job, cut from `main`. Only the Lead merges.
+- Coder 1 owns the shared files (`Grid`, `Sim`, `Cmd`, `Power`, `GameState`, `Belts`, `Deposit`, `Progress`). Coder 2 asks before touching them.
+- Every number is a knob in `knobs.csv`. No number typed into code.
+- Rules code runs on the 20-a-second step with plain data: no `Time.time`, no unseeded random.
+- **Home PC: no Unity, no sound, no heavy load until the Lead says the PC is free.** Write code; PC1 compiles and tests.
+- Old Engine-loop code is **switched off by a knob, not deleted**, in this milestone.
+- Keep hand-overs short. Clear your chat after each job is handed over.
+
+---
+
+## Coder 1, job C1-1: "Smelters in a row"
+Branch `coder1/m1v2-smelters` from `main`.
+
+**Goal:** from second one you can mine by hand, build stone smelters in count, and smelt two metals, with the Engine's smelting loop out of play.
+
+**Done list:**
+- [ ] A knob `engine_smelter_on` (default 0). At 0: no trays, crank, stages, quotas, cold timer, freeze or meltdown in play, and nothing else breaks. At 1 the old loop still runs, so old tests can keep passing.
+- [ ] Hand mining works from the first second (no "first ship" lock).
+- [ ] **Stone** is a resource: mined by hand, carried, stacked.
+- [ ] **Stone smelter:** recipe 5 stone, 0.5 s, by hand. Placeable anywhere on the grid, any number. It burns coal as fuel. Iron ore to iron bar, copper ore to copper bar, stone to brick, 3.2 s each.
+- [ ] The smelter window shows what can go in (ore slot, fuel slot, each with ghost icons of what it accepts) and the smelter shows the icon of what it is making, in the world.
+- [ ] The rule that ties some buildings to the Engine's ring is off.
+- [ ] Build camera looks straight down (90 degrees), turning in 90 degree steps. Third person unchanged.
+- [ ] A wrong placement plays a loud error and shows one line of text saying why.
+- [ ] Tests: smelter recipe and fuel, stone, mining unlocked, knob at 0 and at 1.
+- [ ] The Engine-smelter tests still pass with the knob at 1.
+
+**Not in this job:** ore patches (C1-2), two-lane belts (C1-3), heat (C1-4), research changes (C1-5).
+
+**Next jobs, for your planning only:** C1-2 ore patches and the 300 m starting map; C1-3 two-lane belts and the underground belt; C1-4 heat as an amount, Taps, Ground Shafts; C1-5 free unlocks and the seven technologies; C1-6 the new bot.
+
+---
+
+## Coder 2, job C2-A: "Warmth brings them"
+Starts after your pushes 2 and 3 are merged (review is running). Branch `coder2/m1v2-warmth` from `main`.
+
+**Goal:** raids come from warmth that machines give off, not from Engine shipping.
+
+**Done list:**
+- [ ] A knob `raid_source` (`noise` = today's behaviour, `warmth` = new; default `warmth`).
+- [ ] New file `Warmth.cs`, plain data on the fixed step. The map is cut into square cells (size is a knob, start at 16 m).
+- [ ] Each working building adds warmth to its cell every step. Rates per minute are knobs, by building kind: smelter 2, burner drill 12, heat-fed drill 10, Fitter 4, Tap 30 (the Tap does not exist yet: read the rate by kind so it works when it does). Read the building list; do not edit Coder 1's files.
+- [ ] Warmth spreads to neighbour cells and each cell soaks a little up (both knobs).
+- [ ] A **Sump** stands in the world from the start, at a knob distance from the Engine (start 100 m). It soaks up the warmth of its cell.
+- [ ] The Sump spends stored warmth to send Siphons: 4 each (knob). No warmth, no raid. No timer anywhere.
+- [ ] Kindler, Knocker, swarm, Caller and ranged raider are off in M1 by knobs.
+- [ ] A debug overlay (a key in build view) draws the warmth cells, so we can see why a raid came.
+- [ ] Tests: no machines = no raid in 30 simulated minutes; N smelters give the expected warmth after a set time; the Sump sends a Siphon when it has 4; spread never creates warmth.
+- [ ] No new use of the Engine as the heat source. List every place the old code still assumes it.
+
+---
+
+## QA (PC1)
+1. Finish and send what is still owed on the waiting branches: push 2 (`378ca2f7`) wrecker runs A to D, push 3 (`c292dda9`) compile and tests, Coder 1 stack (`b4a2e9db`) the four shots.
+2. Then for each new branch the Lead names: compile, full tests, and the job's done list by hand where a test cannot show it. Report pass or fail per line.
+3. **The old bot follows the Engine loop and is not a valid check for M1 v2.** Bot baselines pause until job C1-6.
+
+## Checking the numbers
+The recipe lines marked [memory] on the numbers page are checked against the Factorio wiki by a short-lived reviewer before C1-5 needs them. C1-1 uses only checked numbers (smelter 5 stone, 3.2 s).
+
+## Art and Layout (on call, not started)
+First job, when C1-4 is near: grey boxes for the turning Engine with ten Tap places on one side, the Tap, the Ground Shaft and the stone smelter. Later: the director's concept art of the Tap fire (it must look different from ordinary fire).

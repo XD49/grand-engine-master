@@ -3,6 +3,31 @@
 The director's answers. Read this before starting any task. Use only locked names and numbers, or mark yours as **draft**.
 The Lead adds a line after every board answer. Card backups: `reports/board/archive/`. Who does what: `reports/Studio - Work list.md`.
 
+## Direction v2 (director, 6 and 7 Dec 2026). THIS SECTION WINS over every older line below.
+Full record: `reports/shared-memory/direction-rethink-12-06.md`. Pages: `reports/Lead - Direction v2.md`, `Lead - Tech tree v01` and `v02`, `Lead - Fight loop v01`, `Lead - Weapon crafting v01`, `Lead - Milestone 1 v2.md`, `Lead - Numbers v01`.
+
+**Locked:**
+- **The game:** a third-person Factorio-pattern factory with raids at home and Helldivers-style expeditions. Third person to play; the build camera looks straight down.
+- **We follow Factorio's base-game progression step by step**, with our own machines and names, and Factorio's numbers unchanged as the starting point.
+- **Smelting is done by placeable smelters in count.** The Engine is not a smelter.
+- **The Engine gives motion, not heat.** Its body warms a small free ring. **Taps** bolted to it turn motion plus coal into heat, built in count. **Ground Shafts** carry heat (small area each). Heat is an amount; short of it, every machine slows by the same share.
+- **Revving is the fight verb:** great gun, capsules, reload of Engine-driven weapons. Not in Milestone 1.
+- Two metals (iron, copper), coal, stone. **Ore is Factorio-style patches** of tiles that run out. Two-lane belts, underground belt, splitter. No circuit network.
+- **Raids come from warmth** that machines give off and that reaches a Sump. No raid clock.
+- No cold storms. Cold grows with distance from home; a warmth meter drains faster with distance. Two heat layers: thawed buildable ground, and a wider less-cold zone on the map.
+- **Story:** the Engine was already running and the creatures lived off it in peace. We hijack its power. No God Engine. The ending is parked.
+- Weapons are the hardest thing of their tier, about ten parts into an **Armoury** (pattern grid, may be loaded by hand); chain depth grows by tier; no random failure; turrets are a weapon plus a mount; expendables in volume. Capsules are limited by stock, no cooldown.
+- Enemy match: Swarf (swarm), Whistle (the call), Kindler, Stoker, Knocker, Founder, Sump, Siphon (home raid), plus two new middle enemies. The swarm is a flow that breaks, in three sizes.
+- Death on an expedition: wake at warm ground, carried things lie where you fell; a buildable respawn point.
+- **Milestone 1 = the first 30 minutes** (`Lead - Milestone 1 v2.md`). Team: `Lead - M1 v2 jobs.md`.
+- Working names: Fitter (was Assembler), Tap, Ground Shaft, Armoury.
+
+**Older locks this replaces (do not work from them):** the Engine as the only smelter, ore trays, stages, quotas, final push; the Engine cold timer, ring, freeze; "ore veins never run out" (sys-veins); "raid rate is driven by engine shipping" and "first raid by minute 12"; "no Smelter in M1"; the God Engine as the map and its ending; cold storms; the old M1 scope and the 8-role team.
+
+**Still stands:** PS2 art style, job names for enemies, hide casino words, third person as main view, co-op ready (no networking), one long world, the Siphon pack rules, Lead commits and merges.
+
+---
+
 | Date | Card | Decision | Affects |
 |---|---|---|---|
 | 2026-12-01 | sys-split | Build vs fight time: **rising, factory first**. Teach the factory first; fighting grows with breaches, dens and missions. | Systems, Coder |
