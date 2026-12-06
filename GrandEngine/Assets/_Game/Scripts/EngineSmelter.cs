@@ -280,6 +280,7 @@ namespace GrandEngine
         public int ZeroNeed => Power.Frozen ? Mathf.Max(0, Knobs.GetI("ignite_min_load", 8) - Count) : 0;
         public bool NeedsCrank => Continuous && State == EngineState.Idle && EverLit && (Stage == SmeltStage.Cold || GameState.Integrity <= 0);
         public readonly JumpCrank Crank = new JumpCrank();
+        bool ringTold; // audit B20
         public System.Action<EngineCore, bool> Chuffed; // the view: a chuff (true = it caught)
         public System.Action<EngineCore, int> CrankTapped; // the view: one pull (0 plain, 1 on the beat, 2 late: a slip)
 
@@ -313,7 +314,7 @@ namespace GrandEngine
             Pushes = 0; Steps = 0; shifts.Clear(); LastShift = -1; spooling = false; queuedShift = -1;
             burnStart = Sim.Time;
             ContinuousLit();
-            Flash?.Invoke("IT CAUGHT   the engine runs: base smelting", new Color(0.5f, 1f, 0.6f));
+            Flash?.Invoke(ringTold ? "IT CAUGHT   the engine runs: base smelting" : "IT CAUGHT   SHIP TO WARM THE RING", new Color(0.5f, 1f, 0.6f)); ringTold = true; // audit B20: the ring waits for a ship (once)
             Ignited?.Invoke(this);
         }
     }

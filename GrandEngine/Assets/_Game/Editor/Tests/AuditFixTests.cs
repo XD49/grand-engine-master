@@ -75,6 +75,16 @@ namespace GrandEngine.Tests
             finally { Tech.Unlocked[(int)BKind.Drill] = drillWas; }
         }
 
+        // A12: in a full freeze the drop pod lands inside the ember zone; otherwise 4.5 m out as before
+        [Test]
+        public void Engineer_PodInsideEmberZoneWhenFrozen()
+        {
+            Assert.AreEqual(4.5f, Engineer.PodOutM(false), 1e-4f);
+            float frozen = Engineer.PodOutM(true);
+            Assert.Less(frozen, Knobs.Get("ember_zone_m", 4f), "inside the ember zone");
+            Assert.Greater(frozen, 0.5f, "still off the engine face");
+        }
+
         // A5: a stall before the first ship opens hand mining
         [Test]
         public void Tutorial_SmeltColdOpensHandMining()

@@ -17,7 +17,7 @@ namespace GrandEngine
         public static int FacingEngine(Vector2Int t) => t.y == T ? 2 : t.y == -T ? 0 : t.x == T ? 3 : 1;
     }
 
-    // Stoking rack: belts (or inserters) fill it; during a burn its items are cards in your hand.
+    // Stoking rack: belts (or inserters) fill it (the ore cards are gone; nothing takes from it yet).
     // Rebuild day 2: sim data only; RackView draws it. Every change bumps Version.
     public class Rack : Building
     {
@@ -46,7 +46,7 @@ namespace GrandEngine
     }
 
     // Combo arm: sits against an engine side. It catches belt items that keep a known 3-item combo possible
-    // (slowly: one every few seconds) and passes everything else into the engine as plain fuel. Q fires a loaded arm.
+    // (slowly: one every few seconds) and passes everything else into the engine as plain fuel. Right-click fires a loaded arm.
     public class ComboArm : Building
     {
         public static readonly List<ComboArm> All = new List<ComboArm>();

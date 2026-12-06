@@ -6,7 +6,7 @@ twin,3 off-beat strikes in step 6,Strike in time for a twin,step>6
 shoot,5 s of no fire while they steal (step 13),Click to shoot,
 dash,hit by a pounce,"Gun out (H), then dash to the side: [Space]",
 wall,the first hole chewed in a wall,They chew through walls. Mend it before the next push.,
-meltdown,the first meltdown,"Too hot: shift sooner, or feed less coal.",
+meltdown,the first meltdown,"Too hot: shift sooner, and ship before the red.",
 new_side,the next engine side opens,A new side of the engine is open.,
 knocker,the first Knocker seen,That one goes for the engine.,
 sockets,the first socket item picked up,Fit it with C at the engine when the Engine is cold.,

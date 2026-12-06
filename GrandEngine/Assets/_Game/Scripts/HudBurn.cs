@@ -108,6 +108,7 @@ namespace GrandEngine
         // v7.3: the smelting queue in one or two lines
         public static string QueueText(EngineCore e)
         {
+            if (EngineCore.Continuous) return e.Running ? "Burning: the ore smelts into bars as it burns.\nAt the lever: hold Q, press E in the green, HOLD F to ship." : e.NeedsCrank ? "Cold: crank it at the lever (F)." : "Load coal and ore, then light it at the lever (F)."; // audit B14
             if (e.Smelting)
             {
                 var b = e.queue[0];

@@ -250,7 +250,7 @@ namespace GrandEngine
         {
             if (ComboArm.All.Count == 0) return "No combo arm placed yet (craft one: TAB)";
             var a = ComboArm.NextReady();
-            if (a != null) return $"Combo arm READY: {a.Loaded.name}  (Q)";
+            if (a != null) return $"Combo arm READY: {a.Loaded.name}  (right-click)"; // audit B15: Q is the gas now
             int most = 0; foreach (var x in ComboArm.All) most = Mathf.Max(most, x.held.Count);
             return $"Combo arms {ComboArm.All.Count}: loading {most}/3";
         }

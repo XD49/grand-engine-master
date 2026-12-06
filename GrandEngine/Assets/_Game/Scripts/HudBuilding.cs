@@ -158,7 +158,7 @@ namespace GrandEngine
 
         void EngineWindow(EngineCore e, Engineer en, bool reach, float s, float x, ref float y, float w)
         {
-            GUI.Label(new Rect(x, y, w, 24 * s), $"Coal {e.Count}/{GameState.Capacity}    Ore hopper {e.ForgeIn}/{GameState.Hopper}    yield x{GameState.ForgeYield:0.0#} per ore", small); y += 26 * s;
+            GUI.Label(new Rect(x, y, w, 24 * s), $"Coal {e.Count}/{GameState.Capacity}    Ore hopper {e.ForgeIn}/{GameState.Hopper}" + (EngineCore.Continuous ? "" : $"    yield x{GameState.ForgeYield:0.0#} per ore"), small); // audit B14: the smelter makes one bar per ore y += 26 * s;
             GUI.Label(new Rect(x, y, w, 24 * s), $"Bars waiting on the shelf: {e.output.Count}", small); y += 26 * s;
             GUI.Label(new Rect(x, y, w, 48 * s), QueueText(e), small); y += 48 * s;
             if (GUI.Button(new Rect(x, y, w, 30 * s), $"Engine tree (G)   level {EngineTree.Level}, {EngineTree.Points} point{(EngineTree.Points == 1 ? "" : "s")}")) ToggleTree();

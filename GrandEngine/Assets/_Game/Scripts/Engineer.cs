@@ -20,7 +20,11 @@ namespace GrandEngine
 #else
         static bool BotOn => false;
 #endif
-        public static Vector3 PodPos => new Vector3(0, 0, -EngineCore.Half - 4.5f); // just off the south edge (any engine size)
+        public static Vector3 PodPos => new Vector3(0, 0, -EngineCore.Half - PodOutM(Power.Frozen)); // just off the south edge (any engine size)
+        // audit A12: in a full freeze the pod lands inside the ember zone (ember_zone_m from the face), not 4.5 m out in the cold
+        public static float PodOutM(bool frozen) => frozen ? Mathf.Min(4.5f, Knobs.Get("ember_zone_m", 4f) - Knobs.Get("pod_ember_in_m", 1.5f)) : 4.5f;
+        // audit A11: a drill that stands still (no heat, or wrecked) doesn't keep the hand off its vein
+        public static bool HandMinable(Deposit d) => d.drill == null || d.drill.wrecked || d.drill.PowerNow < 0.5f;
         public readonly List<OreType> carry = new List<OreType>();
         CharacterController cc;
         Transform body, backpack;
@@ -362,7 +366,7 @@ namespace GrandEngine
             var jam = Full ? null : NearestOf<BeltTile>(p, 1.3f, b => b.stalled > 0.8f && b.Count > 0);
             var drill = Full ? null : NearestOf<Drill>(p, 2.2f, d => d.buffer.Count > 0);
             var dep = Deposit.Nearest(p, 2.2f);
-            if (dep && dep.drill != null) dep = null;
+            if (dep && !HandMinable(dep)) dep = null;
 
             // v7.1: hold E at the engine loads coal (fuel) and raw ore (to smelt). Bars and parts stay with you.
             int oreIdx = -1; bool oreHeld = false;
@@ -385,8 +389,8 @@ namespace GrandEngine
             else if (EngineCore.Continuous && atEngine && eng.NeedsCrank) Hint = (Layout.IgniteOnDeck && !Layout.AtLever(p) ? "Up the stair to the lever" : eng.ZeroNeed > 0 ? $"Load {eng.ZeroNeed} more coal, then F: Crank" : Fight.On ? "H: put the gun away, then F: Crank" : "F: Crank") + (oreIdx >= 0 ? "   Hold E: feed what you carry" : ""); // lean HUD C4: key cap + one verb
             else if (EngineCore.Continuous && atEngine && eng.Running) Hint = (oreIdx >= 0 ? "Hold E: feed what you carry   " : "") + (Seated ? "Hold Q, press E in the green   Hold F: ship   F / Esc: step out" : "F: step in to rev");
             else if (atEngine && eng.Running) Hint = oreIdx >= 0 ? "Hold E: feed what you carry" : ""; // plan 4: no card hand
-            else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)" + (eng.CanIgnite ? "   " + HF + ": ignite" : eng.LoadNeed);
-            else if (atEngine && oreHeld && !eng.Running && eng.State != EngineState.Report) Hint = eng.HopperFull ? $"The ore hopper is full ({eng.ForgeIn}/{GameState.Hopper}): ignite and ship to smelt it" : "The chamber is full of coal" + (eng.CanIgnite ? "   " + HF + ": ignite" : eng.LoadNeed);
+            else if (atEngine && oreIdx >= 0) Hint = eng.State == EngineState.Report ? "Engine is cooling" : (EngineCore.Continuous ? "Hold E: load coal (fuel) and ore (it smelts into bars while the engine burns)" : "Hold E: load coal (fuel) and ore (smelts into bars x the multiplier when you ship)") + (eng.CanIgnite ? "   " + HF + ": ignite" : eng.LoadNeed);
+            else if (atEngine && oreHeld && !eng.Running && eng.State != EngineState.Report) Hint = eng.HopperFull ? $"The ore hopper is full ({eng.ForgeIn}/{GameState.Hopper}): " + (EngineCore.Continuous ? "light the engine to smelt it" : "ignite and ship to smelt it") : "The chamber is full of coal" + (eng.CanIgnite ? "   " + HF + ": ignite" : eng.LoadNeed);
             else if (atEngine && eng.Count == 0 && eng.ForgeIn > 0 && eng.State == EngineState.Idle) Hint = "The engine needs coal to ignite: mine coal and load it";
             else if (atEngine && eng.CanSocket && GameState.Catalysts > 0) Hint = $"C: socket a charge ({GameState.Catalysts} carried, {eng.Sockets}/{Tech.SocketCap} in)" + (eng.CanIgnite ? "   " + HF + ": ignite" : eng.LoadNeed);
             else if (atEngine && eng.CanIgnite) Hint = eng.Smelting ? HF + ": ignite again (the next batch queues, the engine stays hot)" : eng.Warm ? HF + $": ignite within {eng.CoolIn:0}s to keep the engine hot" : HF + ": ignite the engine";
