@@ -60,6 +60,31 @@ Branch `coder1/m1v2-smelters` from `main`.
 
 ---
 
+## Coder 1, job C1-2: "Ore patches"
+Branch `coder1/m1v2-patches`. Cut it from `main` once C1-1 is merged; until then cut it from `coder1/m1v2-smelters` (eb4bdd3d) and rebase later.
+
+**Goal:** ore lies in patches as in Factorio. You place drills over a patch, in count, and the patch runs out.
+
+**Done list:**
+- [ ] A knob `ore_patches_on` (default 1). At 0 the old single ore spots still work, so old tests keep passing.
+- [ ] An ore patch is a field of 1 m tiles; each tile holds an amount (knob `ore_tile_amount`, start 300 [mine]) and is gone at 0. Stored as plain arrays per patch, not one object per tile.
+- [ ] Four starting patches: iron, copper, coal, stone. Each about 20 x 20 tiles with an uneven edge, seeded (same seed, same map). Centres 25 to 45 m from the Engine (knobs), not overlapping each other or the Engine.
+- [ ] The buildable ground is 300 x 300 m around the Engine (knob). Buildings, the player and the build camera work to its edge.
+- [ ] Hand mining takes from the tile you stand at or face, 0.5 ore a second (knob), and lowers that tile.
+- [ ] **Burner drill:** 2 x 2 tiles, recipe 3 gears + 3 iron bars + 1 stone smelter, 2 s. It mines the ore tiles under it at 0.25 a second (knob), burns coal (fuel slot with a ghost icon), and puts the ore into the building or belt in front of it, or holds one stack if nothing is there. It can only be placed with at least one ore tile under it. It sleeps when out of fuel, blocked, or its tiles are empty.
+- [ ] **Gear:** 2 iron bars, 0.5 s, by hand.
+- [ ] Buildings other than drills can be placed on ore tiles (as in Factorio).
+- [ ] Patches draw in instanced batches, with the amount shown by how full a tile looks (three steps is enough). In the build view the tile under the cursor shows its amount.
+- [ ] The `Deposit.Frozen` ties to the Engine loop are off at `engine_smelter_on` 0.
+- [ ] Scale: no memory handed out per step; a drill's knobs are read once on reload; ore tiles cost nothing while no one mines them.
+- [ ] Tests: seeded patches are the same twice; a tile runs out and the drill moves to its next tile, then sleeps; drill without coal does nothing; hand mining lowers a tile; placement refused off ore, with the loud error and one line; knob at 0 keeps the old spots.
+
+**Not in this job:** the heat-fed drill (C1-5), belts (C1-3), more than one patch of each kind, new ore far from home.
+
+**Tell Coder 2 in your hand-over:** the building kind names for the burner drill and the stone smelter, so the warmth rates can key on them.
+
+---
+
 ## Coder 2, job C2-A: "Warmth brings them"
 Starts after your pushes 2 and 3 are merged (review is running). Branch `coder2/m1v2-warmth` from `main`.
 
