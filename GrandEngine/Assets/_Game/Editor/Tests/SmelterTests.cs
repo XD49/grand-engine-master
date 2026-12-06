@@ -605,5 +605,27 @@ namespace GrandEngine.Tests
             }
             finally { EngineCore.R = oldR; Knobs.Set("ore_seed", oldSeed); Layout.Patches.Clear(); }
         }
+
+        // Lead 12-06: Siphons take raw ore off the hopper only: never the chamber's coal, no take-back debt, no fuel change
+        [Test]
+        public void SiphonOre_TakesOnlyHopperOre_NoDebt()
+        {
+            try
+            {
+                var e = Engine(); // the helper loads 40 coal + 30 iron: empty the ore half first, then 5 iron
+                for (int i = 0; i < 100 && e.SiphonOre(out _); i++) { }
+                Assert.AreEqual(0, e.SiphonOreLeft, "the ore half is empty");
+                for (int i = 0; i < 5; i++) e.AddFuel(OreType.Iron);
+                int coal = e.Count; float fuel = e.Fuel;
+                Assert.AreEqual(5, e.SiphonOreLeft);
+                for (int i = 0; i < 5; i++) { Assert.IsTrue(e.SiphonOre(out var t), $"take {i + 1}"); Assert.AreEqual(OreType.Iron, t); }
+                Assert.IsFalse(e.SiphonOre(out _), "the 6th take fails: no ore left");
+                Assert.AreEqual(coal, e.Count, "the chamber's coal is untouched");
+                Assert.AreEqual(0, e.Owed(OreType.Iron), "no take-back debt");
+                Assert.AreEqual(fuel, e.Fuel, 1e-4f, "the fuel value stays");
+                Assert.AreEqual(0, e.SiphonOreLeft);
+            }
+            finally { Cleanup(); }
+        }
     }
 }
