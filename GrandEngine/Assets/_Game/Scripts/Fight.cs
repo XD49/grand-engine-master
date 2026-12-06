@@ -167,8 +167,8 @@ namespace GrandEngine
         public static float TellUntil = -1f; static bool tellHeavy, frontTell, nearDone; static Light sun; static Color sunC; static float sunI;
         public static bool Telling => TellUntil >= 0;
         // the live raid's tally (Build A item 3)
-        static bool raidLive; public static bool RaidLive => raidLive; static int rKills, rStolen, rBroken, rDowns, rEscaped, rSize;
-        public static Vector3 LastKillAt; public static int Escaped, Held, Lost, RaidKills;
+        static bool raidLive; public static bool RaidLive => raidLive; static int rKills, rStolen, rBroken, rDowns, rEscaped, rEmpty, rSize;
+        public static Vector3 LastKillAt; public static int Escaped, LeftEmpty, Held, Lost, RaidKills; // Escaped = got away carrying loot; LeftEmpty = left with nothing
         public static int Kills, Stolen, Downs, Raids, Breaches, BreachFails, Broken, Bites;
         public static float Cracked;
         public static System.Action<string> OnNote;
@@ -243,7 +243,7 @@ namespace GrandEngine
         public static void Make()
         {
             Quiet = false; On = false; IsoCamera.Mode = ViewMode.Third; Aiming = false; Blend = 1; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
-            TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
+            TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = LeftEmpty = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
@@ -328,7 +328,7 @@ namespace GrandEngine
                 if (n <= 0) continue;
                 var o = Out(RaidSide); float far = Mathf.Min(EngineCore.Half + Power.Radius + 14f, 57f);
                 Swarm.SpawnArc(n, Vector3.zero, o, far, 20f);
-                if (!sp.told) Note($"SWARM: {sp.n} Swarmlings from the {SideName(RaidSide)}" + (n < sp.n ? $" ({sp.n - n} wait: {Swarm.Count} alive)" : ""));
+                if (!sp.told) Note($"SWARM: {sp.n} Swarf from the {SideName(RaidSide)}" + (n < sp.n ? $" ({sp.n - n} wait: {Swarm.Count} alive)" : ""));
                 sp.n -= n; sp.told = true;
                 if (sp.n <= 0) { swarmPacks.RemoveAt(i); i--; } else swarmPacks[i] = sp;
             }
@@ -357,9 +357,24 @@ namespace GrandEngine
         struct SwarmPack { public float at; public int n; public bool told; }
         static readonly List<SwarmPack> swarmPacks = new List<SwarmPack>(); // this raid's Swarmling packs still to come
         public static int RaidSwarm; // Swarmlings this raid brings (all packs)
+        // M1-05 raid table: knob rows m1_raidN_siphons / _kindlers / _swarf (N = 1..m1_raid_rows); m1_raid_table 0 = off (the old formula)
+        public static bool TableOn => Knobs.GetI("m1_raid_table", 1) == 1;
+        public static bool TableRow(int raid, out int siphons, out int kindlers, out int swarf)
+        {
+            siphons = kindlers = swarf = 0;
+            if (!TableOn || raid < 1 || raid > Knobs.GetI("m1_raid_rows", 5)) return false;
+            siphons = Knobs.GetI($"m1_raid{raid}_siphons", -1); kindlers = Knobs.GetI($"m1_raid{raid}_kindlers", 0); swarf = Knobs.GetI($"m1_raid{raid}_swarf", 0);
+            return siphons >= 0;
+        }
+        public static int WaveCount => waves.Count; public static int WaveSiphons(int g) => waves[g].FindAll(q => !q.hunter && !q.brute).Count; public static int WaveKindlers(int g) => waves[g].FindAll(q => q.hunter).Count; public static float Gap(int g) => gaps[g]; // tests
+        public static int SwarmPacksLeft => swarmPacks.Count; public static float SwarmPackAt(int i) => swarmPacks[i].at; public static int SwarmPackN(int i) => swarmPacks[i].n;
         public static void StartRaid(int points, int knockers)
         {
             Raids++;
+            // M1-05 (Systems - M1 on one page v03 §2): raids 1..5 come from the raid table; from raid 6 the shipping formula x raid_points_mult
+            bool row = TableRow(Raids, out int tS, out int tK, out int tW); float tPts = 0f;
+            if (row) { tPts = tS + tK * Mathf.Max(1, Knobs.GetI("hunter_points", 2)) + tW * Knobs.Get("swarm_points", 0.25f); points = Mathf.Max(1, Mathf.RoundToInt(tPts)); }
+            else if (TableOn) points = Mathf.Max(1, Mathf.RoundToInt(points * Knobs.Get("raid_points_mult", 1.8f)));
             if (!Mathf.Approximately(CallerNext, 1f)) { int was = points; points = Mathf.Max(1, Mathf.RoundToInt(points * CallerNext)); Note($"CALLERS: this raid x{CallerNext:0.00} ({was} -> {points} points)"); Telemetry.Log("caller_raid_mult", "mult", CallerNext, "from", was, "to", points); CallerNext = 1f; }
             Evo = EvoOf(points);
             Telemetry.Log("raid_evo", "points", points, "evo", Evo);
@@ -391,12 +406,19 @@ namespace GrandEngine
             float swPts = first ? 0f : points * Knobs.Get("swarm_share", 0.35f);
             RaidSwarm = first ? Knobs.GetI("first_raid_swarm", 40) : Mathf.FloorToInt(swPts / Mathf.Max(0.01f, Knobs.Get("swarm_points", 0.25f)));
             if (!first && RaidSwarm > 0) RaidSize = Mathf.Max(1, RaidSize - Mathf.RoundToInt(swPts));
+            if (row)
+            {
+                // the table's roster; a nest's x1.2 or a cleared nest's relief scales it (points / the table's points)
+                float tk = points / Mathf.Max(1f, Mathf.Round(tPts));
+                RaidSize = Mathf.Max(1, Mathf.RoundToInt(tS * tk)); RaidHunters = Mathf.RoundToInt(tK * tk); RaidSwarm = Mathf.RoundToInt(tW * tk);
+                Telemetry.Log("raid_table", "raid", Raids, "siphons", RaidSize, "kindlers", RaidHunters, "swarf", RaidSwarm, "points", points);
+            }
             RaidCallers = Knobs.GetI("caller_in_raids", 0) == 1 && Raids >= Knobs.GetI("caller_from_raid", 2) ? (T / 60f >= Knobs.Get("caller_two_after_min", 60f) ? 2 : 1) : 0;
             if (RaidCallers > 0) RaidSize = Mathf.Max(1, RaidSize - RaidCallers * Knobs.GetI("caller_points", 4));
             // E3f the ranged raider: live raids only with ranged_in_raids 1 (off until the director approves); 2 after ranged_two_after_min
             RaidRanged = Knobs.GetI("ranged_in_raids", 0) == 1 && Raids >= Knobs.GetI("ranged_from_raid", 2) ? (T / 60f >= Knobs.Get("ranged_two_after_min", 75f) ? 2 : 1) : 0;
             if (RaidRanged > 0) RaidSize = Mathf.Max(1, RaidSize - RaidRanged * Knobs.GetI("ranged_points", 5));
-            string what = $"{RaidSize} Siphons" + (RaidHunters > 0 ? $" + {RaidHunters} Kindlers" : "") + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "") + (RaidSwarm > 0 ? $" + {RaidSwarm} Swarmlings" : "");
+            string what = $"{RaidSize} Siphons" + (RaidHunters > 0 ? $" + {RaidHunters} Kindlers" : "") + (RaidBrutes > 0 ? $" + {RaidBrutes} Knocker" + (RaidBrutes > 1 ? "s" : "") : "") + (RaidSwarm > 0 ? $" + {RaidSwarm} Swarf" : "");
             // the tell: rumble for 5-8 s, then the first group comes over the edge
             tellHeavy = RaidBrutes > 0;
             float tell = fr ? Fronts.TellFar : tellHeavy ? TellHeavy : Random.Range(TellLo, TellHi); // R3: far beat front_tell_far_s, near beat front_tell_near_s before they come
@@ -416,7 +438,12 @@ namespace GrandEngine
             // group sizes: Siphons in random groups of 1..group_max, arranged to ramp up and die out
             int gmax = Mathf.Max(1, Knobs.GetI("group_max", 6));
             var sizes = new List<int>();
-            if (first)
+            int rg = Knobs.GetI("raid_groups", 2); // M1-05 (E3a): every raid lands as raid_groups groups (0 = the old random groups)
+            if (rg > 0)
+            {
+                for (int g = 0, left = RaidSize; g < rg; g++) { int s = left / (rg - g); sizes.Add(s); left -= s; }
+            }
+            else if (first)
             {
                 int ng = Mathf.Max(1, Knobs.GetI("first_raid_groups", 6)), left = RaidSize;
                 for (int g = 0; g < ng; g++) { int rest = ng - g; int s = rest == 1 ? left : Mathf.Clamp(Random.Range(1, 4), 1, Mathf.Max(1, left - (rest - 1))); sizes.Add(Mathf.Max(0, s)); left -= s; }
@@ -479,10 +506,18 @@ namespace GrandEngine
             float gmin = Knobs.Get("group_gap_min_s", 4f), gmx = Knobs.Get("group_gap_max_s", 25f), sum = 0f;
             for (int g = 0; g < waves.Count; g++) { float v = g == 0 ? 0f : Random.Range(gmin, gmx); gaps.Add(v); sum += v; }
             float smin = Knobs.Get("raid_span_min_s", 60f), smax = Knobs.Get("raid_span_max_s", 150f);
-            if (waves.Count > 2 && sum > 0f && (sum < smin || sum > smax))
+            if (rg > 0) // M1-05: the groups land raid_span_min_s..raid_span_max_s apart (2 groups: 20-40 s), no fitting
+                for (int g = 1; g < gaps.Count; g++) gaps[g] = Random.Range(smin, smax) / Mathf.Max(1, gaps.Count - 1);
+            else if (waves.Count > 2 && sum > 0f && (sum < smin || sum > smax))
             {
                 float f = Mathf.Clamp(sum, smin, smax) / sum;
                 for (int g = 1; g < gaps.Count; g++) gaps[g] = Mathf.Max(3f, gaps[g] * f);
+            }
+            if (rg > 0 && RaidSwarm > 0) // M1-05: the Swarf come with the groups, one pack per group, landing with it
+            {
+                swarmPacks.Clear(); float at = TellUntil;
+                for (int g = 0, left = RaidSwarm; g < waves.Count; g++) { if (g > 0) at += gaps[g]; int n = g == waves.Count - 1 ? left : RaidSwarm / waves.Count; left -= n; if (n > 0) swarmPacks.Add(new SwarmPack { at = at, n = n }); }
+                Telemetry.Log("raid_swarm_groups", "n", RaidSwarm, "packs", swarmPacks.Count);
             }
             // the world tell: a distant rumble and a shriek from that side, dust and birds rising there. No text.
             string from = fromNest ? $"the nest at the {SideName(RaidSide)}" : $"the {SideName(RaidSide)}";
@@ -647,10 +682,12 @@ namespace GrandEngine
             if (raidLive) { rSize += size; return; } // overlapping raids report together
             raidLive = true; rSize = size; rShots = rHits = 0; holeSet = false; alarmed = false; chewers.Clear(); LostKinds.Clear();
             rBase = 0; foreach (var b in Grid.all) if (b != null && !(b is EngineDock)) rBase++;
-            rKills = RaidKills; rStolen = Stolen; rBroken = Broken; rDowns = Downs; rEscaped = Escaped;
+            rKills = RaidKills; rStolen = Stolen; rBroken = Broken; rDowns = Downs; rEscaped = Escaped; rEmpty = LeftEmpty;
         }
-        // Held: you stayed up and at most raid_held_escape of the raiders got away. One rule, easy to swap.
-        public static bool RaidHeld(int size, int escaped, int downs) => downs == 0 && escaped <= size * Knobs.Get("raid_held_escape", 0.34f) + 1e-4f;
+        // Held (M1-05 1c): a raid is lost by what was taken or broken. You stayed up, at most raid_held_escape of the raiders got away
+        // carrying loot (empty-handed leavers do not count), and no more than raid_held_wrecked buildings were destroyed. One rule, easy to swap.
+        public static bool RaidHeld(int size, int escaped, int downs, int wrecked = 0) =>
+            downs == 0 && escaped <= size * Knobs.Get("raid_held_escape", 0.34f) + 1e-4f && wrecked <= Knobs.GetI("raid_held_wrecked", 0);
         // raid addendum B/C: what died this raid (by kind), for the quiet line; the base size at the start (death-spiral guard)
         public static readonly List<BKind> LostKinds = new List<BKind>();
         static int rBase;
@@ -660,8 +697,8 @@ namespace GrandEngine
             Fronts.EndRaid(); // the banks thin out
             Swarm.RaidOver(); // the raid's Swarmlings leave too (a swarm camping the respawn is a bug, not difficulty)
             Director.OnRaidEnd();
-            int kills = RaidKills - rKills, lost = Stolen - rStolen, wrecked = Broken - rBroken, downs = Downs - rDowns, esc = Escaped - rEscaped;
-            bool held = RaidHeld(rSize, esc, downs);
+            int kills = RaidKills - rKills, lost = Stolen - rStolen, wrecked = Broken - rBroken, downs = Downs - rDowns, esc = Escaped - rEscaped, empty = LeftEmpty - rEmpty;
+            bool held = RaidHeld(rSize, esc, downs, wrecked);
             WreckMarker.MarkAll(); // blast wrecks get a pin; destroyed buildings already show as ghosts
             if (held) Held++; else Lost++;
             // raid addendum A: no banner, no payout (the bounty drops from kills). A quiet line: what you lost.
@@ -671,8 +708,8 @@ namespace GrandEngine
             foreach (var k in LostKinds) byKind[k] = byKind.TryGetValue(k, out var n) ? n + 1 : 1;
             foreach (var kv in byKind) { string nm = GameState.BNames[(int)kv.Key].Replace(" x10", "").ToLower(); parts.Add($"{kv.Value} {nm}{(kv.Value > 1 && !nm.EndsWith("s") ? "s" : "")}"); }
             Flash(parts.Count == 0 ? "Quiet again." : $"Quiet again.   Lost: {string.Join(", ", parts)}.", new Color(0.8f, 0.8f, 0.8f));
-            Note($"RAID {(held ? "HELD" : "LOST")}: {rSize} raiders, {kills} killed, {esc} got away, {lost} ore lost, {wrecked} destroyed of {rBase}, downs {downs}{GunTail}");
-            Telemetry.Log("raid_end", "held", held, "size", rSize, "kills", kills, "escaped", esc, "lost", lost, "wrecked", wrecked, "base", rBase, "downs", downs);
+            Note($"RAID {(held ? "HELD" : "LOST")}: {rSize} raiders, {kills} killed, {esc} got away, {empty} left empty, {lost} ore lost, {wrecked} destroyed of {rBase}, downs {downs}{GunTail}");
+            Telemetry.Log("raid_end", "held", held, "size", rSize, "kills", kills, "escaped", esc, "left_empty", empty, "lost", lost, "wrecked", wrecked, "base", rBase, "downs", downs);
             // raid addendum C: the death-spiral guard. A raid that destroyed a quarter of the base buys a long rest.
             if (rBase > 0 && wrecked >= rBase * Knobs.Get("spiral_share", 0.25f))
             {
