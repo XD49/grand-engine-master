@@ -30,3 +30,11 @@ Lead's opinion given (mine, not approved): keep the Engine but take it out of th
 5. Yes: the Lead writes the tech tree page first, mapped to our own machines.
 **Rule for this planning:** the Lead keeps writing pages, but sends NOTHING to any department until the planning is finished and he says so. The Lead holds the tech tree and tells him what can and cannot change.
 Research files (agents): reports/explore/research/Factorio base tech tree data.md, Frostpunk heat and generator mechanics.md.
+
+**UPDATE Mon 7 Dec ~00:30, director's answers to the tech tree + Engine options pages (decided unless marked open):**
+- Tiers 0 and 1 as mapped: YES. Rename "Assembler" (too close to Factorio). Two metals (iron + copper): YES. Heat as an amount, heat plants in count, small-area shafts as poles: YES.
+- Attacks: same mechanic as Factorio's pollution, but NOT smoke/pollution as the thing. Lead proposed warmth/glow (enemies of a frozen world are drawn to heat); OPEN until he answers.
+- Engine at home = **C (long order) + D (great gun)**. His D: the Engine is upgradeable; an artillery/big gun you climb on, shoot and rev at once; weapons could link to rev (rev to reload); later tech "long-range rev" to call weapons from far away. Options A/B/E dropped.
+- **Cold storms DROPPED** ("would just annoy us"). Instead: the map is so cold that going out is hard; heat around the base lets you walk freely; **the further from home, the colder** (debuff or damage); vehicles, armour and weapons are heat-themed to stay out longer and go further.
+- Narrative: unsure the God Engine and the "wake the God Engine" ending still fit; enemies and landmarks still fit. Wants a more Elden Ring style (world tells the story; maybe no big end). OPEN, story comes after mechanics.
+- **Weapons, armour, vehicles are the deeper crafting part of the game**: lots of production to earn cool gear, robots, flying capsules; weapons hard to make and/or customizable from crafted parts (scope, body...) combined by the player. How = OPEN; Lead proposed factory-made parts + assembly bench, volume from consumables.
