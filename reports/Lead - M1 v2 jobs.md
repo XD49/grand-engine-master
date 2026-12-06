@@ -101,6 +101,10 @@ The director's rule: Factorio is built so that a huge number of items can ride b
 - [ ] Belt tiles draw in instanced batches, not one object each.
 - [ ] No memory handed out per step in the belt, arm and machine ticks.
 
+- [ ] Knobs read in a building's tick are cached on reload, not looked up each step.
+
+**Coder 1's answer (7 Dec, from the code, not measured):** nothing in the base stops the target; a flat list of 25,000 buildings with sleepers skipped costs under 1 ms. The real costs are the view object per building (2 to 3 days: instanced belt tiles and one central view pass for awake, on-screen machines), the list shift per item (half a day), the whole-map line rebuild (1 to 2 days) and the knob lookups (2 hours). About 4 to 6 days inside C1-3.
+
 **For every later factory job:** a new building kind sleeps when it has nothing to do, keeps its rules in plain data, and adds its count to the stress map.
 
 ## QA (PC1)
