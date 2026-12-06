@@ -265,8 +265,10 @@ namespace GrandEngine
         }
 
         // A straight belt running across the drag direction can become a crossing (not the belt this drag just laid).
+        // Lead call 12-07: no crossing while the patches are on (Factorio has none; the underground belt does that job). The
+        // code stays until job DEL-1.
         public static bool CanCross(Vector2Int t, int dir, Vector2Int? notCross) =>
-            Grid.At(t) is BeltTile b && !(b is UndergroundBelt) && !b.wrecked && b.dir % 2 != dir % 2 && b.CornerSide < 0 && b.origin != notCross;
+            !OrePatches.On && Grid.At(t) is BeltTile b && !(b is UndergroundBelt) && !b.wrecked && b.dir % 2 != dir % 2 && b.CornerSide < 0 && b.origin != notCross;
 
         // Pick a building back up (the sim does it, see Cmds.Remove). Held right-click sends one per tile, not one per frame.
         void Remove(Vector2Int t) { if (Grid.At(t) != null && !Cmds.IsPending(CmdKind.Remove, t)) Send(CmdKind.Remove, t); }
