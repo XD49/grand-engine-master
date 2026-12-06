@@ -29,6 +29,7 @@ namespace GrandEngine
         public bool hunter; // #36: the hunter (working name Glowplug): wants the Driver, never ore or buildings
         int hState; float hT; Vector3 hFrom, hTo; bool hHit; float orbitDir = 1f; // 0 circle, 1 tell, 2 leap, 3 stuck, 4 dash, 5 cling (player), 6 cling (engine), 7 to the engine
         float dashCd, dashT; Vector3 dashTo; // fight gap 2: the hunter's dash (flank in / jink on the circle)
+        public bool fromSump; // C2-A: sent by the Sump (one Sump raid at a time: Fight.SumpRaidLive)
         public bool stray; // retune 2: with stray_biters 0, a stray never goes for the Driver (it wants buffers and spills)
         bool Calm => stray && Knobs.GetI("stray_biters", 0) == 0;
         // E1 (playtest 2026-12-04, Coder 1): shot = they turn on you. A raider you hit drops its ore run and goes for you for
@@ -95,9 +96,19 @@ namespace GrandEngine
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
         void Lunge(float v) { lunge = v; lungeN++; }
 
+        // C2-A (Lead 12-07): a drill is picked by kind or base class, not by the old vein Drill class, so Coder 1's BurnerDrill
+        // (BKind.Drill, a new class) is robbed and bitten too. What it holds and how one is taken go through these two hooks: the
+        // default reads the BurnerDrill's held stack (its output slot) or the old Drill's buffer. Tests may swap them.
+        public static bool IsDrill(Building b) => b != null && (b.kind == BKind.Drill || b is Drill);
+        public static System.Func<Building, int> DrillHeld = DefaultHeld;
+        public static System.Func<Building, OreType?> DrillTake = DefaultTake;
+        public static int DefaultHeld(Building b) => b is BurnerDrill bd ? bd.outN : b is Drill d ? d.buffer.Count : 0;
+        public static OreType? DefaultTake(Building b) => b is BurnerDrill bd ? (bd.TakeOne(1, out var o) ? o : (OreType?)null) : b is Drill d && d.buffer.Count > 0 ? d.Steal() : (OreType?)null;
+
         // ---------------- the sim step (Sim.Step calls this once per fixed step) ----------------
         public static void StepAll(float dt)
         {
+            Warmth.Step(dt); // C2-A: the warmth field and the Sump, on the fixed step
             PackStep(dt);
             if (All.Count == 0) { StepMs = 0f; if (clingsSet > 0) EngineCore.Clings = clingsSet = 0; RangedShells.Step(dt); return; } // M1-08: clear only a count this step wrote
             var t0 = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -252,7 +263,7 @@ namespace GrandEngine
                     if (!tb.Alive || tb.wrecked) { thinkT = 0; target = null; }
                     else { actT = SwingS; Cmds.DamageBuilding(tb.id, Knobs.Get("knocker_turret_dmg", 10f) * HitMult, DmgSource.Brute); lastBite = age; Lunge(1f); Sfx.Bite(); Telemetry.Log("knocker_turret_hit"); }
                 }
-                else if (target is Drill bd && bd.Alive && !bd.wrecked && bd.buffer.Count == 0 && !Calm) { actT = 1f; Cmds.DamageBuilding(bd.id, 1f, DmgSource.Gleaner); lastBite = age; Lunge(1f); Sfx.Bite(); } // the drill itself (a sim command, lands next step)
+                else if (target is Building bd && IsDrill(bd) && bd.Alive && !bd.wrecked && DrillHeld(bd) == 0 && !Calm) { actT = 1f; Cmds.DamageBuilding(bd.id, 1f, DmgSource.Gleaner); lastBite = age; Lunge(1f); Sfx.Bite(); } // the drill itself (a sim command, lands next step)
                 else if (!TakeOne()) { thinkT = 0; target = null; } // 1c: a pile ran dry: think again (the next loot if any, else home with what it has)
                 else if (loot.Count >= Cap) fleeing = true;
             }
@@ -281,9 +292,9 @@ namespace GrandEngine
             if (target != null) return;
             foreach (var c in Chest.All) { if (c == null || c.wrecked || c.items.Count == 0) continue; float d = Flat(c.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = c; tpos = c.Centre; } }
             if (target != null) return;
-            foreach (var b in Grid.all) { if (!(b is Drill dr) || dr.wrecked || dr.buffer.Count == 0) continue; float d = Flat(dr.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = dr; tpos = dr.Centre; } }
+            foreach (var dr in Grid.all) { if (!IsDrill(dr) || dr.wrecked || DrillHeld(dr) == 0) continue; float d = Flat(dr.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = dr; tpos = dr.Centre; } }
             if (target != null) return;
-            if (!Calm) foreach (var b in Grid.all) { if (!(b is Drill dr) || dr.wrecked) continue; float d = Flat(dr.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = dr; tpos = dr.Centre; } } // an empty drill gets bitten
+            if (!Calm) foreach (var dr in Grid.all) { if (!IsDrill(dr) || dr.wrecked) continue; float d = Flat(dr.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = dr; tpos = dr.Centre; } } // an empty drill gets bitten
             if (target != null) return;
             if (loot.Count > 0) { GoHome("loot_gone"); return; } // 1c: nothing left to take: home with what it carries
             // M1-05 1b: an M1 Siphon never bites the Engine (siphon_bite_engine 0): with nothing to steal it idles (re-checks each think)
@@ -368,7 +379,7 @@ namespace GrandEngine
             foreach (var b in Grid.all)
             {
                 if (b == null || b.wrecked) continue;
-                if (b is Drill dr) { if (dr.buffer.Count > 0) Try(dr, dr.Centre); }
+                if (IsDrill(b)) { if (DrillHeld(b) > 0) Try(b, b.Centre); }
                 else if (belts && b is BeltTile bt && bt.Count > 0) Try(bt, bt.Centre);
             }
             if (Knobs.GetI("siphon_take_ore_tray", 1) == 1 && EngineCore.I && EngineCore.I.SiphonOreLeft > 0) Try(TrayTarget, Fight.WallPoint(NearestSide(p), p, 1.2f));
@@ -405,7 +416,7 @@ namespace GrandEngine
 
         float TargetReach()
         {
-            if (target is Drill d) return d.size.x * 0.5f + 0.9f;
+            if (target is Building d && IsDrill(d)) return d.size.x * 0.5f + 0.9f;
             if (target is Chest) return 1.2f;
             if (wrecking && target is Building wb) return Mathf.Max(wb.size.x, wb.size.y) * 0.5f + 0.9f;
             if (target is Building tb && IsTurret(tb)) return tb.size.x * 0.5f + 1.2f;
@@ -417,7 +428,7 @@ namespace GrandEngine
             string from;
             if (target is Spill pl) { if (!pl || pl.ore.Count == 0) return false; loot.Add(pl.TakeOne()); from = "spill"; }
             else if (target is Chest c) { if (!c.Alive || c.wrecked || c.items.Count == 0) return false; loot.Add(c.Steal()); from = "chest"; }
-            else if (target is Drill d) { if (!d.Alive || d.wrecked || d.buffer.Count == 0) return false; loot.Add(d.Steal()); from = "buffer"; }
+            else if (target is Building d && IsDrill(d)) { if (!d.Alive || d.wrecked) return false; var o = DrillTake(d); if (o == null) return false; loot.Add(o.Value); from = "buffer"; }
             else if (target is BeltTile bt) { if (!bt.Alive || bt.wrecked || bt.Count == 0) return false; loot.Add(bt.TakeFront()); from = "belt"; }
             else if (ReferenceEquals(target, TrayTarget)) { var e = EngineCore.I; if (!e || !e.SiphonOre(out var ot)) return false; loot.Add(ot); from = "ore_tray"; }
             else return false;
