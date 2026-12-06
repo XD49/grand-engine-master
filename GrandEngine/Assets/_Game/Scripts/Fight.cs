@@ -128,6 +128,22 @@ namespace GrandEngine
         public static float BuildingHp => Knobs.Get("building_hp", 25f); // raid addendum B (was 10)
         public static float ChestHp => Knobs.Get("chest_hp", 15f); // wall v3: 4 m, you can't see or shoot over it
         public static float WallHp => Knobs.Get("wall_hp", 60f); // wall v3: Factorio's stone-wall rate (was const 30)
+        // Systems - Siphon wreckers v01: hit points by kind. Live once Building.MaxHp (Grid.cs, Coder 1) reads it; until then every
+        // building that is not a wall, turret or chest uses building_hp.
+        public static float HpOf(BKind k)
+        {
+            switch (k)
+            {
+                case BKind.Wall: return WallHp;
+                case BKind.Turret: return Knobs.Get("turret_hp", 300f);
+                case BKind.Chest: return ChestHp;
+                case BKind.Belt: case BKind.Splitter: case BKind.Rack: return Knobs.Get("hp_belt", 100f);
+                case BKind.Inserter: case BKind.Arm: return Knobs.Get("hp_inserter", 80f);
+                case BKind.Drill: case BKind.BigDrill: return Knobs.Get("hp_drill", 200f);
+                case BKind.Smelter: case BKind.Forge: case BKind.Assembler: case BKind.Lab: return Knobs.Get("hp_machine", 200f);
+                default: return BuildingHp;
+            }
+        }
         public const float BiteCrack = 0.5f;           // engine integrity (%) per Gleaner bite
         public const float StrikeBase = 12f, StrikePer = 6f, StrikeCap = 45f;
         public const float BreachWarn = 20f, BreachWaveGap = 30f, BreachCooldown = 120f, BreachQuiet = 60f, BreachHold = 1.5f;
@@ -144,6 +160,8 @@ namespace GrandEngine
 
         public static Fight I;
         public static bool On, Aiming;
+        // A3: the gun goes away by itself fight_auto_holster_s after a raid ends (no raider within 30 m), so the crank shows again
+        static float holsterAt = -1f;
         // Fight camera (director 12-05, over the shoulder): close behind the right shoulder, the Diver lower-left from the waist up,
         // the screen centre clear for aim. Right mouse pulls in with a narrower FOV. IsoCamera.FightView reads these (fight_cam_*).
         public static float AimK; // 0 = hip, 1 = aimed, eased by fight_cam_aim_speed
@@ -242,8 +260,8 @@ namespace GrandEngine
         public static bool Quiet; // Fight Gym: no raids (set after Make; Make clears it)
         public static void Make()
         {
-            Quiet = false; On = false; IsoCamera.Mode = ViewMode.Third; Aiming = false; Blend = 1; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
-            TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = LeftEmpty = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
+            Quiet = false; On = false; holsterAt = -1f; IsoCamera.Mode = ViewMode.Third; Aiming = false; Blend = 1; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
+            TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = LeftEmpty = Held = Lost = RaidKills = 0; Raider.PackReset(); DarkRead.Reset(); sun = null; LastKillAt = Vector3.zero;
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
@@ -272,6 +290,12 @@ namespace GrandEngine
                 if (!On) { On = true; if (!IsoCamera.Third) { IsoCamera.Mode = ViewMode.Third; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; } if (Builder.I) Builder.I.on = false; Telemetry.Log("mode", "fight", true, "auto", true); }
             }
             Blend = Mathf.MoveTowards(Blend, IsoCamera.Third ? 1f : 0f, Time.unscaledDeltaTime / SwitchTime);
+            if (holsterAt > 0f && T >= holsterAt) // A3: put the gun away after a raid, once no raider is close
+            {
+                if (raidLive || !On) holsterAt = -1f;
+                else if (en && RaiderNear(en.transform.position, 30f)) holsterAt = T + 1f;
+                else { holsterAt = -1f; On = false; Aiming = false; swoopPending = false; Telemetry.Log("mode", "fight", false, "auto", "raid_end"); }
+            }
             bool look = IsoCamera.Third && !(IsoCamera.I && IsoCamera.I.Relic != IsoCamera.RelicPhase.Off) && !modal && !Hud.WindowOpen && !FightGym.PanelOpen && !TestMapsMenu.Open && Application.isFocused; // the camera's mouse-look (12-05: the F1 test maps menu frees the cursor too)
             bool armed = look && On; // the gun: aim, reload, fire
             var want = look ? CursorLockMode.Locked : CursorLockMode.None;
@@ -295,7 +319,11 @@ namespace GrandEngine
             }
             if (ReloadT > 0f && (ReloadT -= dt) <= 0f) { ReloadT = 0f; FinishReload(); }
             ClipTick(dt); bashT -= dt;
-            if (!modal && en && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.jKey.wasPressedThisFrame) QueueClip(); // J: craft a clip (a test key until C4's hand-craft)
+            if (!modal && en && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.jKey.wasPressedThisFrame) // J: make a clip (M1's real key; audit C6)
+            {
+                if (QueueClip()) Flash($"CLIP MADE (bars {en.CountOf(OreType.IronBar)})", Gold);
+                else Flash("NO BARS", Red);
+            }
             if (en) { int ci = en.CountOf(OreType.Clip); if (ci > 0 && en.Take(OreType.Clip, ci)) Clips += ci; } // picked-up clips (a down's pile) go back to your stock until C4's pack
             if (armed && In.Down(K.Rotate)) StartReload(); // R = reload in fight mode
             if (armed && In.LeftHeld && en && !en.Dead && fireT <= 0 && SprintReady && CanFire()) { fireT = 1f / FireRate; ShootFromCamera(); }
@@ -384,6 +412,13 @@ namespace GrandEngine
             int relief = Fronts.Relief; points = Fronts.Relieve(points);
             if (relief > 0) Note($"RELIEF: a cleared nest keeps this raid smaller ({points} points, {Fronts.Relief} more)");
             RaidSide = fromNest ? nest.side : PickSide();
+            { int bait = Knobs.GetI("test_raid1_spill", 0); // M1-05 test aid (bot runs): loot on the ground before raid 1, so the robbing order shows
+              int yard = Knobs.GetI("test_yard_max", -1); // M1-05 test aid: raid 1 meets a small yard: all but the N factory buildings nearest the Engine go (no ruin, no spill)
+              if (yard >= 0 && Raids == 1) { var keep = new List<Building>(); foreach (var b in Grid.all) if (b != null && !b.wrecked && !(b is EngineDock)) keep.Add(b);
+                keep.Sort((a, c) => a.Centre.sqrMagnitude.CompareTo(c.Centre.sqrMagnitude)); int gone = 0;
+                for (int i = yard; i < keep.Count; i++) { Grid.Remove(keep[i]); gone++; }
+                Note($"TEST: raid 1 yard cut to {Mathf.Min(yard, keep.Count)} buildings ({gone} removed, test_yard_max)"); Raider.HomeYardGone = Raider.HomeLootGone = 0; }
+              if (bait > 0 && Raids == 1 && RaidSide >= 0) { Spill.MakeAt(Out(RaidSide) * (EngineCore.Half + 10f), OreType.Iron, bait); Note($"TEST: {bait} iron spilled on the raid side before raid 1"); } }
             // R3 smoke fronts: the raid comes out of a fog bank (the Blow-by) on a bearing that moves each raid; big raids from 2 fronts
             bool fr = Fronts.On && OpenCount > 0; float fdeg = 0f, fdeg2 = float.NaN; int f1 = 0, f2 = 0;
             if (fr)
@@ -534,6 +569,7 @@ namespace GrandEngine
             if (!sun) { var go = GameObject.Find("Sun"); if (go) { sun = go.GetComponent<Light>(); if (sun) { sunC = sun.color; sunI = sun.intensity; } } }
             Note($"RAID: {what} from {from}{(side2 >= 0 ? $" + the {SideName(side2)}" : "")} ({points} points, haul {Director.Haul:0}, tell {tell:0.0}s, {waves.Count} groups over {SumGaps():0}s, evo {Evo:0.00})");
             Telemetry.Log("raid", "side", SideName(RaidSide), "side2", side2 >= 0 ? SideName(side2) : "", "gleaners", RaidSize, "hunters", RaidHunters, "brutes", RaidBrutes, "points", points, "haul", Director.Haul, "tell", tell, "nest", fromNest, "groups", waves.Count, "span", SumGaps());
+            Raider.PackRaidStart(RaidSize, raidLive); // push 3: the rout counts this raid's Siphons
             StartTally(RaidSize + RaidBrutes + RaidHunters);
         }
         static bool firstHintShown;
@@ -694,6 +730,7 @@ namespace GrandEngine
         static void EndRaid()
         {
             raidLive = false;
+            { float hs = Knobs.Get("fight_auto_holster_s", 3f); holsterAt = hs > 0f ? T + hs : -1f; } // A3
             Fronts.EndRaid(); // the banks thin out
             Swarm.RaidOver(); // the raid's Swarmlings leave too (a swarm camping the respawn is a bug, not difficulty)
             Director.OnRaidEnd();
@@ -845,11 +882,17 @@ namespace GrandEngine
             Telemetry.Log("mode", "fight", false, "auto", "build");
         }
 
+        static bool RaiderNear(Vector3 p, float m)
+        {
+            foreach (var r in Raider.All) { if (r.dead) continue; var d = r.pos - p; d.y = 0f; if (d.sqrMagnitude < m * m) return true; }
+            return false;
+        }
+
         public static void OnDowned()
         {
             Downs++;
-            // §15 #3 (hard start): a down drops down_clip_drop of your clips in a pile you can pick up (the first-down lesson keeps them,
-            // like it keeps your ore). Picked-up clips go back to your stock (ClipPickup).
+            // §15 #3 (hard start): a down drops down_clip_drop of your clips in a pile you can pick up. Only with first_down_soft 1 does
+            // the first down keep them (M1-11 sets it 0: every down drops them, the first too). Picked-up clips go back to your stock.
             { var en0 = Engineer.I; int drop = Mathf.FloorToInt(Clips * Knobs.Get("down_clip_drop", 0.5f)); bool soft = Downs == 1 && Knobs.GetI("first_down_soft", 1) == 1;
               if (en0 && drop > 0 && !soft) { Clips -= drop; Spill.MakeAt(en0.transform.position + new Vector3(1f, 0f, 0.5f), OreType.Clip, drop); Telemetry.Log("down_clip_drop", "clips", drop, "left", Clips); } }
             if (!Breaching) return;
@@ -916,6 +959,7 @@ namespace GrandEngine
         public static int BotFire(Vector3 dir)
         {
             var en = Engineer.I;
+            if (Knobs.GetI("test_bot_passive", 0) == 1) return -1; // M1-05 test aid: a bot that never shoots (wreckers seen through)
             if (!en || en.Dead || fireT > 0 || !SprintReady || !CanFire()) return -1; // the bot keeps the same mag + reload rules
             fireT = 1f / FireRate;
             var from = en.transform.position + Vector3.up * 1.3f;

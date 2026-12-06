@@ -229,6 +229,18 @@ namespace GrandEngine
             return false;
         }
 
+        // M1-05 push 2: true (with where to go) when this Swarf's nearest heat is not the Master: a running machine within m, or with
+        // neither in reach the Engine face. False: the Master is the nearest heat, so the old chase runs.
+        public static bool SeekHeat(Vector3 p, float d, float m, bool masterLit, Vector3 home, out Vector3 at)
+        {
+            bool master = masterLit && d <= m;
+            if (HeatSeek.Nearest(p, master ? d : m, out at)) { var dm = at - p; dm.y = 0f; if (!master || dm.magnitude < d) return true; }
+            if (master) return false;
+            var o = p - home; o.y = 0f;
+            at = home + (o.sqrMagnitude > 0.01f ? o.normalized : Vector3.forward) * (EngineCore.Half + 1.5f);
+            return true;
+        }
+
         public static void Tick(float dt)
         {
             if (dt <= 0f) { TickMs = 0f; return; }
@@ -265,6 +277,9 @@ namespace GrandEngine
             float frenzySpd = K("swarm_frenzy_speed", 1.3f), frenzyCd = K("swarm_frenzy_lunge_cd_s", 0.8f);
             float guardM = K("master_guard_m", 3.5f), reformS = K("master_burst_reform_s", 1.5f); bool guardBite = K("master_guard_bite", 0f) > 0f;
             Vector3 home = EngineCore.I ? EngineCore.I.transform.position : Vector3.zero; home.y = 0f;
+            // M1-05 push 2 (one page v03 §6): raid Swarf go for the nearest heat within swarf_seek_m (a lit Master or a running machine),
+            // else flow to the Engine face. 0 = the old rule (every Swarf chases the Master).
+            float seekM = K("swarf_seek_m", 20f); bool masterLit = playerOk && !DarkRead.IsDark(en.id);
 
             // bucket everyone into the grid
             gridO = tp - new Vector3(GridN * Cell * 0.5f, 0f, GridN * Cell * 0.5f);
@@ -312,6 +327,13 @@ namespace GrandEngine
                     var g = SwarmMaster.GuardSpot(m, GuardK[i], guardM) - p; g.y = 0f; float gd = g.magnitude;
                     dir = gd > 0.01f ? g / gd : Vector3.zero; mag = Mathf.Min(spd * 1.2f, gd * 4f);
                     canBite = guardBite; canLunge = false; avoid = gd > 1.5f; // master_guard_bite 0: guards don't bite while guarding
+                }
+                else if (Raid[i] && seekM > 0f && SeekHeat(p, d, seekM, masterLit, home, out var heat))
+                {
+                    var tg = heat - p; tg.y = 0f; float gd = tg.magnitude;
+                    dir = gd > 0.01f ? tg / gd : Vector3.zero;
+                    if (gd < 1.5f) mag = 0f; // at the heat: it gathers there
+                    canBite = canLunge = false; d = float.MaxValue;
                 }
                 else
                 {

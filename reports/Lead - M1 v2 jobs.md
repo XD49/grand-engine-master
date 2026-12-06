@@ -79,6 +79,30 @@ Starts after your pushes 2 and 3 are merged (review is running). Branch `coder2/
 
 ---
 
+## Scale: many items on belts (director, 7 Dec)
+The director's rule: Factorio is built so that a huge number of items can ride belts, and our tech must allow the same. This is a rule for every factory job from now on, and job C1-3 carries the first proof.
+
+**What we have (read from the code, 7 Dec):** belts already merge into lines with one list of gaps (`Belts.cs`, Factorio's own method), buildings sleep when idle, items are drawn in instanced batches and are not objects, rules run at 20 steps a second on plain data. Measured before: 1,000 belts, about 1,100 items and 200 machines at 68 frames a second.
+
+**What will not scale as it stands:**
+1. `BeltLine.Tick` touches every item on a moving line each step (`Belts.cs:89`). Factorio touches only the ends of each moving run.
+2. An item leaving a line shifts the whole list (`RemoveAt(0)`, `Belts.cs:99`).
+3. One belt placed or removed rebuilds every line on the map (`Belts.Ensure`, `Belts.cs:140`).
+4. Every item on the map is collected and drawn every frame, on screen or not, each casting a shadow (`ItemDraw.Collect`, `Belts.cs:237`).
+5. Each belt tile has its own view object.
+
+**Target for the end of Milestone 1 [mine, to be tuned on the director's PC]:** 20,000 belt tiles, 50,000 items on belts and 5,000 machines; one rules step under 4 ms; 60 frames a second in third person and in the build view.
+
+**Added to job C1-3 (two-lane belts), done list:**
+- [ ] A stress map whose size is a knob (1x = today's 1,000 belts; 20x = the target). QA runs it at 1x, 5x and 20x before the belt work and again after, and reports step ms, frame ms and garbage collections.
+- [ ] A moving line costs by the number of its moving runs, not by its items. No per-item list shift when an item leaves.
+- [ ] Placing or removing a belt rebuilds only the lines it touches.
+- [ ] Items are collected for drawing only for lines near the camera's view, in three distance tiers as Satisfactory does: near full, mid simple mesh and no shadow, far not drawn (distances are knobs). See `reports/explore/research/Satisfactory conveyor tech.md`.
+- [ ] Belt tiles draw in instanced batches, not one object each.
+- [ ] No memory handed out per step in the belt, arm and machine ticks.
+
+**For every later factory job:** a new building kind sleeps when it has nothing to do, keeps its rules in plain data, and adds its count to the stress map.
+
 ## QA (PC1)
 1. Finish and send what is still owed on the waiting branches: push 2 (`378ca2f7`) wrecker runs A to D, push 3 (`c292dda9`) compile and tests, Coder 1 stack (`b4a2e9db`) the four shots.
 2. Then for each new branch the Lead names: compile, full tests, and the job's done list by hand where a test cannot show it. Report pass or fail per line.

@@ -47,6 +47,7 @@ Tiers 3 to 5 in detail; the story pass and ending; the concept art of the Tap fi
 - Plan first, then the director's yes.
 - `main` is the one trunk. Every work branch is cut from `main`. Only the Lead merges, after QA and review.
 - Each job carries a done list; the coder ticks it, QA checks it, a reviewer reads the diff, the Lead merges.
+- **Scale (the director, 7 Dec):** the factory must carry a very large number of items on belts, as Factorio does. Target for M1: 20,000 belt tiles, 50,000 items, 5,000 machines at 60 frames a second. Every factory job is measured on the stress map (see the jobs page, "Scale").
 - Tokens: four chats on, one on call. Clear a chat after each job. Keep about 15% of the week in reserve; on-call chats stop first, coders last.
 - **Cost gate:** paid credits, GPU time over 30 min, and new 3D production need the Lead's OK and a locked design.
 - No deletes or force-pushes without the director's yes.
