@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: b00e82ad-902f-4cbd-a34b-51e5cce59b34
-  modified: 2026-12-06T15:43:27.431Z
+  modified: 2026-12-06T18:26:46.457Z
 ---
 
 Sun 6 Dec 2026 ~21:30, director (after replaying Factorio that night): he found a "fatal flaw". **Not decided; a discussion with the Lead. He said: do not let any department start anything.**
@@ -58,3 +58,5 @@ Research files (agents): reports/explore/research/Factorio base tech tree data.m
 - He asked "no circuit network?": Lead leans leave it out of the first builds, keep its slot. OPEN.
 
 **UPDATE Mon 7 Dec ~02:30:** decided: NO circuit network. Create mod: DROP the 20% random failure; KEEP "one material goes through many processes to become something valuable" as a design tool, and explore other mechanisms like it. Engine-as-source model still under discussion (he asked whether coal goes into the Engine or into something that takes Engine energy + coal); Lead proposed: Engine idles for free (small base heat) + Taps built in count on its sides, each burning coal with the Engine's drive to make heat; Shafts carry it; outposts use weak coal-only burner heat plants.
+
+**UPDATE Mon 7 Dec ~03:00:** director agrees the Engine should be the "lake + pump" (NOT a boiler, so it does not repeat the one-machine problem) and is OK with the Tap model **if the fiction makes sense**: he asked "if the Engine does not make heat, why do we rev it? and if it gives heat itself, why do we need the Tap?". Lead's explanation (proposed, waiting for his yes): the Engine makes **motion, not heat**. Its body is only warm from running (small fixed thawed ring = the free start heat, and what the creatures lived off). A Tap = a coal furnace whose blower is driven by the Engine's turning; coal alone burns weak in this cold (= the weak outpost burner), coal + the Engine's blast burns hot. Heat = steady job of Taps in count. **Revving = a burst of motion, the fight verb**: fires/reloads the great gun, throws capsules, reloads Engine-driven weapons; it is not the daily heat job. Fits the villain story: they lived on its mild warmth, we use its motion to drive our fires and make far more heat than it ever gave.
