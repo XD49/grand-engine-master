@@ -69,7 +69,7 @@ Our fuels are already named in the old locks (pressed coal, pitch blend, crater 
 | Modular armour | 100 | Armour with a grid of slots for equipment | **Heated suit with slots** | **Ours** |
 | Portable solar, battery, night vision, belt immunity | 50 to 100 | Equipment for the slots | Heat cell holder, lamp, and so on | **Ours** |
 
-**Where our own unlocks sit in tier 2** (details in `Lead - Fight, cold and weapons v01.md`):
+**Where our own unlocks sit in tier 2** (details in `Lead - Fight cold and weapons v01.md`):
 - The tier's weapon (machine-made, the dearest thing in the tier).
 - The first vehicle.
 - The heated suit.
