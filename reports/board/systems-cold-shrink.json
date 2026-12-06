@@ -1,0 +1,36 @@
+{
+ "dept": "systems",
+ "cards": [
+  {
+   "id": "systems-cold-shrink",
+   "title": "When the Engine goes cold, does the warm ring really shrink?",
+   "question": "When the COLD timer hits 0, should the build area really shrink, freezing the buildings outside it, or only look frozen?",
+   "summary": "Today the frost swells in only as a look, and the rule edge moves only at the stage end (your 12-04 world rule 6). The M1 page proposed a real shrink. Without it, COLD still costs: the factory at half speed, no ship until you crank, and 4 hp a second outside the ring. Systems' lean is C: keep the lock for M1, add the real shrink in M2.",
+   "details": [
+    "COLD = the Engine's 300 s warmth timer ran out. Only a ship refills it.",
+    "A real shrink: the frost edge creeps in at 1 m/s, down to half the radius. Buildings outside stop (they keep their items and health, and cold never destroys anything). They restart when the next ship rolls the warmth back out at 2 m/s.",
+    "M1 is a fun check of the core loop: the yard is small, so a shrink there mostly hurts the drill at the iron (S1.8). From M2 you build further out and leave for trips, so cold becomes the theme and a shrink has teeth.",
+    "Code: Power.cs never lowers R today. A real shrink needs ~0.5-1 day (Coder 1's guess to confirm)."
+   ],
+   "table": {
+    "columns": ["", "A Keep the lock", "B Shrink for real", "C Shrink only from M2"],
+    "rows": [
+     ["Build area when COLD", "Stays; frost look only", "Moves in to half", "Stays in M1; moves in from M2"],
+     ["Buildings outside", "Run at 50%", "Freeze (stop)", "M1: run at 50%; M2: freeze"],
+     ["How hard", "Hard enough: time lost", "Hardest: a frozen yard while raids hit it", "M1 as A, M2 as B"],
+     ["Code", "None", "~0.5-1 day", "~0.5-1 day, later"]
+    ]
+   },
+   "recommended": "C",
+   "options": [
+    {"id": "A", "label": "A Keep the lock (look-only)", "detail": "The frost swells only as a look. The cost of COLD is half speed, the crank and the body cold.", "examples": ["Cold for 60 s: the yard runs at half speed, you crank 10 s, then ship"]},
+    {"id": "B", "label": "B Shrink for real, from M1", "detail": "The edge moves in to half; buildings outside freeze until the next ship.", "examples": ["Cold for 60 s: the drill at the iron and its belt stop, and the frost reaches 25 m from the Engine"]},
+    {"id": "C", "label": "C Shrink only from M2 (Systems' lean)", "detail": "M1 keeps the lock; the real shrink comes with the long yard and the trips. Why: in M1 the yard is small and the fun check is the core loop, so cold bites hardest once you build out.", "examples": ["M1 plays as A; M2 plays as B"]}
+   ],
+   "report": "reports/explore/Systems - M1 on one page v02.md, section 7",
+   "images": [
+    {"file": "reports/board/img/systems-cold-shrink/cold_shrink_v01.png", "caption": "Top view: warm (left), A look-only frost at COLD (middle), B the edge really moves in and the buildings outside freeze (right)"}
+   ]
+  }
+ ]
+}

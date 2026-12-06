@@ -54,9 +54,9 @@ There is **one COLD timer: the Engine's warmth**, and in the ring it is yours to
 |---|---|---|
 | **Start / refill** | Each ship sets it to **full, 300 s**. Nothing else refills it in M1 (no kill refill; the Recuperator is M2). There's no banking above full | `smelt_base_s` 300 |
 | **Drain** | 1 s per s. **×1.5 while you're dark** (§6). **×4 while a Kindler clings to you** (it drinks the Engine's heat through you). The clock **keeps running in raids** | `dark_cold_mult` 1.5, `cling_cold_mult` 4 (new), `cool_pause_in_raid` 1 → **0** |
-| **At 0** | The Engine goes **COLD**: the factory runs at 50%, the ring shrinks (§7), and the lever needs the hand crank (8-12 s of rhythm) before a ship can refill it | `cold_power` 0.5, crank as today |
-| **On the body** | While COLD, standing outside the (shrinking) ring costs **4 hp/s, and you don't regen**. Inside the ring you're safe | `cold_hurt_hps` 4 (new) |
-| **HUD** | The timer is one of the 3-4 HUD things: a ring that drains round the lever icon | UI |
+| **At 0** | The Engine goes **COLD**: the factory runs at 50% (locked A1), and the lever needs the hand crank (8-12 s of rhythm) before a ship can refill it. The ring does NOT shrink: that's §7, a proposal on a card | `cold_power` 0.5, crank as today |
+| **On the body** | While COLD, standing outside the ring costs **4 hp/s, and you don't regen**. Inside the ring you're safe | `cold_hurt_hps` 4 (new) |
+| **HUD** | The hot time on the engine ring, ice colours when COLD (locked lead-hud-less-info) | UI |
 
 ## 6. Rule: going dark
 | | Rule | Knob |
@@ -67,7 +67,18 @@ There is **one COLD timer: the Engine's warmth**, and in the ring it is yours to
 | **How raids pick targets** | **Siphons** go for the nearest coal/ore heap, chest or loaded belt (light doesn't matter). **Kindlers** go for the warmest body within 40 m: a lit Master (heat 3) > a Siphon lantern (1) > a dark Master (0, unless within 8 m); with no body, the nearest running machine. **Swarf** go for the nearest heat within 20 m (a lit Master or a running machine), otherwise they flow to the Engine face | `kindler_seek_m` 40, `swarf_seek_m` 20 (new) |
 | **Limit** | There's no cap. The COLD timer is the limit: hide too long and the Engine goes cold | |
 
-## 7. Rule: heat = build area, and the COLD shrink
+## 7. Rule: heat = build area, and the COLD shrink: PROPOSAL
+> **PROPOSAL. It clashes with Locked 2026-12-04 lead-world-rules-calls (6)**: "Frost swell look-only; the rule edge moves at stage end" (Power.cs: R never drops). **The lock stands; this is on a card** (`reports/board/systems-cold-shrink.json`).
+>
+> **What COLD costs without the shrink (the lock as built):**
+> - the factory at 50%;
+> - no ship until the 8-12 s crank;
+> - the raids keep coming at a half-speed yard;
+> - 4 hp/s with no regen outside the ring.
+>
+> **Is that hard enough for M1? Yes, just.** The real price is time: a cold minute costs ~½ minute of output, plus the crank, while the raid clock keeps running. What it lacks is a *visible* threat to the yard: the frost swells but nothing stops.
+
+The proposal (option B on the card):
 - **Warm:** R = 50 m + 15 m per stage (locked, radial heat). The frost front rolls out at 2 m/s.
 - **COLD (timer at 0):** the frost creeps **in at 1 m/s**, down to a floor of **R × 0.5** (25 m at stage 0, ~25 s). After the restart and the next ship it rolls back out at 2 m/s.
 - **Builds past the frost edge freeze:**
@@ -103,5 +114,6 @@ There is **one COLD timer: the Engine's warmth**, and in the ring it is yours to
 - **Code:** a Siphon's loot targets skip the Engine hopper and the loaded burn (`siphon_skip_hopper` 1, new).
 
 ## Open
-1. v07 (line 142) has the Recuperator ("kills feed the COLD timer") in the 0:15-1:00 band. I've kept it out of M1 (its art is M2). If it's in, kills give +3 s each, capped at full. **GM / Lead to confirm.**
+1. ~~The Recuperator~~ **Lead call 12-06: out of M1.** v07 line 142 needs the GM to move it to M2.
+3. **The cold-shrink card** (§7): keep the lock / shrink for real / shrink only from M2. Systems' lean: **only from M2**.
 2. Heat A1 'luck' (`luck_per_heat`) and the stage-end offers are cut in M1-11 (stages 1-3 with no gifts), next.
