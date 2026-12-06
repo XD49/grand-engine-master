@@ -236,13 +236,13 @@
   },
   {
    "id": "snd-m1-picks",
-   "title": "First playable: gun, hits, Glowplug death, build sounds",
+   "title": "First playable: gun, hits, Kindler death, build sounds",
    "question": "Which take do you want for each of the four first-build sounds?",
-   "summary": "Four sounds for the first playable build, two takes each. Pick one take per sound, or take Sound's lean. The game files are cut right after your pick; until then the build keeps its thin placeholders. Sound has not heard these played in the game; the lean comes from how each is built.",
+   "summary": "Four sounds for the first playable build, two takes each. Pick one take per sound, or take Sound's lean. The game files are cut right after your pick; until then the build keeps its thin placeholders. Sound has not heard these played in the game; the lean comes from how each is built. The Kindler is the old Glowplug: the same low wolf with fins on its spine, so the sound still fits.",
    "details": [
     "Gun (10 shots a second, locked): A is a tight crack with a bright iron tak. B is lower and thicker, with a heavier bolt.",
     "Hits: bullets on armour give a ping, on a weak spot a deep thud, so you hear where to shoot. A is a thin ping and a dull wet thud. B is a longer metal tang and a deeper hollow thud.",
-    "Glowplug death: A gutters out. B bursts, its tank splitting.",
+    "Kindler death: A gutters out. B bursts, its spine fins flaring and bursting.",
     "Build placement: A is a heavy clunk, one dead knock, unbolt and lift. B adds a bolted-down clunk, a double knock, steam letting go and a chain lift."
    ],
    "table": {
@@ -266,9 +266,9 @@
       "B"
      ],
      [
-      "Glowplug death",
+      "Kindler death",
       "gutters out",
-      "tank bursts",
+      "its fire bursts out",
       "B"
      ],
      [
@@ -327,12 +327,12 @@
     {
      "src": "snd/snd-m1_glowplug_death_A_v01.mp3",
      "file": "studio-board/snd/snd-m1_glowplug_death_A_v01.mp3",
-     "caption": "Glowplug death, take A: it gutters out"
+     "caption": "Kindler death, take A: it gutters out"
     },
     {
      "src": "snd/snd-m1_glowplug_death_B_v01.mp3",
      "file": "studio-board/snd/snd-m1_glowplug_death_B_v01.mp3",
-     "caption": "Glowplug death, take B: its tank bursts"
+     "caption": "Kindler death, take B: its its fire bursts out"
     },
     {
      "src": "snd/snd-m1_build_A_v01.mp3",

@@ -52,3 +52,14 @@
 6. **POWER x0.5** (part of the HUD v1 bottom-left plate) → cut; it becomes a once-hint (the COLD ring already says it).
 7. **Red for "coal / ore out"** on the starving alert. I count it as danger (the engine goes cold), so it fits "red = danger only". The director may prefer amber for both; please flag it on the card.
 8. **Crank text** (the hand-crank progression wording) → the spin bar + pips + "F Crank". The tip "tap with the chuff" becomes a once-hint.
+
+## Approved 6 Dec (lead-hud-less-info: yes, build it): engine ring colour states for Coder 1
+| Engine state | Ring colour | Content |
+|---|---|---|
+| Normal (lit, running) | Yellow (accent #F2B226 arc, text #F0C878) | hot time + arc |
+| Bonus phase (final push: revved into the red for the multiplier) | **Red** (#DC3C2D arc + text) | bonus time left + arc |
+| Gone cold | **Ice**: blue #78B4EB with a white #F0F6FF rim/frost edge | one word "COLD" |
+
+**Priority when two are true:** bonus red > cold ice > normal yellow. The starving icon sits on top of any of these.
+
+**My reading of "bonus phase reads red first, yellow in normal":** when the bonus phase starts, the ring turns red at once and stays red while it lasts, then goes back to yellow. This is the director's own exception to "red = danger only"; the Lead confirms it with him.

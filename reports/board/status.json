@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "Parked (14:30 park). Done: Normal HUD after v01, Windows after v01, Raid captures needed v01 (all uncommitted)",
-      "waiting": "Director: board cards lead-rev-gauge-place + less HUD info; on resume: lean M1 HUD frames on real captures from his answers",
+      "doing": "Revving screen v02 done: corner gauges (rev right, heat left) on the REV plate, band B1-B4, reaction X1-X3, perfect reward P1-P3, card JSON; ring colour states added to the HUD spec",
+      "waiting": "Lead seeds card ui-rev-screen-v02 (UI pick B1+X1+P1); Lead confirms my reading of 'bonus red first'; Coder 1 raid captures",
       "blocked": ""
     }
   ]
