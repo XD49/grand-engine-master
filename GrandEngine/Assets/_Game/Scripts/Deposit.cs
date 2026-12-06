@@ -91,7 +91,7 @@ namespace GrandEngine
 
     // Factorio-style belt: items queue along the belt with a fixed gap and compress when blocked.
     // A belt fed only from one side (nothing behind it) is a corner: items follow the curve.
-    // Rebuild days 4-6: a BeltTile is a handle on its BeltLine (Belts.cs), which holds and moves the items; BeltView draws the track.
+    // Rebuild days 4-6: a BeltTile is a handle on its BeltLine (Belts.cs), which holds and moves the items; BeltDraw draws the track.
     public class BeltTile : Building
     {
         // M1 v2 C1-3 part 2: Factorio's belt, two lanes. 1.875 tiles a second and 8 items a tile over both lanes (a gap of 0.25 on
@@ -111,7 +111,7 @@ namespace GrandEngine
         public class Item { public OreType t; public float pos; public int lane; } // a copy for readers (pos: along this tile on its lane, 0..1)
         [System.NonSerialized] public BeltLine line;
         [System.NonSerialized] public int index;      // which tile of its line, from the head
-        [System.NonSerialized] public int curve = -1; // CornerSide when the lines were last built (what BeltView draws)
+        [System.NonSerialized] public int curve = -1; // CornerSide when the lines were last built (what BeltDraw draws)
         public static bool MachineWarned;
         public bool FeedsMachine { get { var b = Grid.At(Front); return HandsOn && b != null && !b.wrecked && !IsBeltLike(b); } }
         public virtual bool HandsOn => true; // its line's items go out of its front (not an underground entry's)
@@ -121,8 +121,7 @@ namespace GrandEngine
         public static BeltTile Make(Vector2Int t, int dir)
         {
             var b = new BeltTile { kind = BKind.Belt, origin = t, dir = dir };
-            Grid.Register(b);
-            Views.Spawn<BeltView>(b, "Belt", Grid.ToWorld(t), Grid.Rot(dir));
+            Grid.Register(b); // C1-3 part 3: no view object, BeltDraw draws plain belts in instanced chunks
             return b;
         }
 

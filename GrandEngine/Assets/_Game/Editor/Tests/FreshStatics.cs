@@ -19,6 +19,7 @@ namespace GrandEngine.Tests
             smelterOn = EngineCore.SmelterOnForTest; EngineCore.SmelterOnForTest = 1;
             patchesOn = OrePatches.OnForTest; OrePatches.OnForTest = 0;
             Sim.RunsProgress = false; // 12e: research/crafting left by a play session must not finish mid-test
+            ViewCull.Off(); // C1-3 part 3: a play session leaves the last frame's view (focus, fog): the tests see everything
         }
 
         public static void End()

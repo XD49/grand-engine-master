@@ -19,6 +19,7 @@ namespace GrandEngine
         // messages name buildings by id, never by GameObject). Ids are never reused within a world.
         public static readonly Dictionary<int, Building> byId = new Dictionary<int, Building>();
         static int nextId;
+        static long seqNext; // C1-3 part 3: Building.seq (never reset, so a new world still counts up)
         public static Building Get(int id) => id != 0 && byId.TryGetValue(id, out var b) ? b : null;
 
         // 0 = north (+z), 1 = east (+x), 2 = south, 3 = west
@@ -41,8 +42,8 @@ namespace GrandEngine
         public static void Register(Building b)
         {
             foreach (var t in b.Tiles()) map[t] = b;
-            all.Add(b);
-            Belts.Dirty(); // rebuild days 4-6: any building can make or break a belt line (corners, feeds)
+            all.Add(b); b.seq = ++seqNext; // C1-3 part 3: Grid order, for the local line rebuild
+            Belts.Dirty(b); // rebuild days 4-6: any building can make or break a belt line (corners, feeds); C1-3: only the lines round it
             if (b.id == 0) b.id = ++nextId;
             byId[b.id] = b;
             b.asleep = false; b.Touch(); // day 8: the neighbours may have something new to do
@@ -52,7 +53,7 @@ namespace GrandEngine
         {
             foreach (var t in b.Tiles()) if (At(t) == b) map.Remove(t);
             all.Remove(b);
-            Belts.Dirty();
+            Belts.Dirty(b);
             if (Get(b.id) == b) byId.Remove(b.id);
             b.Touch();
             b.Removed();
@@ -92,6 +93,7 @@ namespace GrandEngine
         // the sim skips it. Whatever could give it something to do wakes it at once (Touch: it and the buildings around it),
         // so a factory runs exactly the same with sleep on or off (knob sim_sleep; SleepTests checks it).
         [System.NonSerialized] public bool asleep;
+        [System.NonSerialized] public long seq; // C1-3 part 3: when it was registered (Grid.all order), set by Grid.Register
         public static bool SleepOn = true;
         protected void Sleep() { if (SleepOn) asleep = true; }
         public virtual void Wake() => asleep = false;
@@ -150,8 +152,8 @@ namespace GrandEngine
 
         // R on a placed 1-tile building turns it in place.
         public virtual bool CanRotate => kind == BKind.Belt || kind == BKind.Smelter || kind == BKind.Forge;
-        public void RotateInPlace() { if (!CanRotate || wrecked) return; dir = (dir + 1) % 4; Belts.Dirty(); Touch(); }
-        public void TurnTo(int d) { dir = d & 3; Belts.Dirty(); Touch(); }
+        public void RotateInPlace() { if (!CanRotate || wrecked) return; dir = (dir + 1) % 4; Belts.Dirty(this); Touch(); }
+        public void TurnTo(int d) { dir = d & 3; Belts.Dirty(this); Touch(); }
 
         public virtual bool CanTake(OreType t, Vector2Int from) => false;
         public virtual void Take(OreType t, Vector2Int from) { }
@@ -186,14 +188,14 @@ namespace GrandEngine
             if (wrecked) return;
             wrecked = true;
             OnWreck();
-            Belts.Dirty(); Touch(); // the look (charred, squashed) is the view's: View.Pose
+            Belts.Dirty(this); Touch(); // the look (charred, squashed) is the view's: View.Pose
         }
 
         public void Repair()
         {
             if (!wrecked) return;
             wrecked = false; hp = -1; asleep = false;
-            Belts.Dirty(); Touch();
+            Belts.Dirty(this); Touch();
         }
 
         public long RepairCost => (long)Mathf.Ceil(GameState.UnitValue(kind) * Tune.WreckRepairShare); // phase 2: in bars
@@ -211,7 +213,11 @@ namespace GrandEngine
         }
         void LateUpdate()
         {
+            // C1-3 part 3: what the camera sees (frustum + the fog round the player) first, then one pass each
+            var cam = Camera.main; var en = Engineer.I;
+            if (cam && en) ViewCull.Begin(cam, en.transform.position, IsoCamera.FogFar); else ViewCull.Off();
             Views.DrawAll(Time.deltaTime); // brief 7: every building view in one loop (was a LateUpdate per view)
+            BeltDraw.DrawAll(); // C1-3 part 3: plain belt tiles, instanced by chunk
             ItemDraw.DrawAll(); // day 7: belt and crossing items, instanced, drawn between ticks
         }
     }

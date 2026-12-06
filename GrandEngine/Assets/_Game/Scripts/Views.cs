@@ -13,7 +13,12 @@ namespace GrandEngine
         public int Id => b != null ? b.id : 0;
         protected abstract void Build();          // make the meshes once
         protected abstract void Draw(float dt);   // follow the sim data, every frame
-        public void Init(Building of) { b = of; shownDir = of.dir; Build(); Views.Add(this); }
+        public void Init(Building of) { b = of; shownDir = of.dir; radius = Mathf.Max(of.size.x, of.size.y) * 0.75f + 2f; Build(); Views.Add(this); }
+        // C1-3 part 3: the central pass (Views.DrawAll) skips a view out of sight (ViewCull) and, most frames, an asleep one that
+        // shows nothing new; Always = drawn every frame anyway (the engine: the rev game runs in its view)
+        public virtual bool Always => false;
+        internal float radius;
+        internal bool Idle => b != null && b.asleep && b.wrecked == shownWreck && b.dir == shownDir;
         // Brief 7 speed: no LateUpdate per view any more (1,300 script calls a frame cost as much as the views' own work).
         // Factory.LateUpdate draws every view in one loop (Views.DrawAll), then the belt items, still every frame.
         internal void Frame(float dt) { if (b == null) return; Pose(); Draw(dt); }
@@ -110,15 +115,30 @@ namespace GrandEngine
             list.RemoveAt(list.Count - 1); v.slot = -1;
         }
         // Factory.LateUpdate, every frame: each view follows its building (was each view's own LateUpdate)
+        // C1-3 part 3: only views in sight (ViewCull: the frustum and the fog) follow their building; an asleep one that shows
+        // nothing new (Idle) is looked at every 8th frame only, so a change the sim made without a wake still shows soon
+        public const int IdleEvery = 8;
+        static int frame;
+        public static int LastDrawn { get; private set; }
+        public static int LastCulled { get; private set; }
+        public static int LastIdle { get; private set; }
         public static void DrawAll(float dt)
         {
+            frame++;
+            int drawn = 0, culled = 0, idle = 0;
             for (int i = list.Count - 1; i >= 0; i--)
             {
                 if (i >= list.Count) continue;
                 var v = list[i];
                 if (!v) { Unlist(v); continue; } // destroyed without OnDestroy (edit mode)
-                v.Frame(dt);
+                if (!v.Always)
+                {
+                    if (!ViewCull.Sees(v.transform.position, v.radius)) { culled++; continue; }
+                    if (v.Idle && (frame + i) % IdleEvery != 0) { idle++; continue; }
+                }
+                v.Frame(dt); drawn++;
             }
+            LastDrawn = drawn; LastCulled = culled; LastIdle = idle;
         }
         public static int Drawn => list.Count;
         // a new world: every view left goes with its building (views own their GameObjects now)

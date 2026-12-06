@@ -28,6 +28,12 @@ namespace GrandEngine
         internal void Changed() { asleep = false; for (int i = 0; i < watchers.Count; i++) watchers[i].Wake(); }
         public BeltTile End => tiles[tiles.Count - 1];
         public int Count => lanes[0].Count + lanes[1].Count;
+        public Vector2Int lo, hi; // C1-3 part 3: the tiles' box (ItemDraw skips lines away from the view)
+        internal void Measure()
+        {
+            lo = hi = tiles[0].origin;
+            foreach (var c in tiles) { lo = Vector2Int.Min(lo, c.origin); hi = Vector2Int.Max(hi, c.origin); }
+        }
 
         public void Tick(float dt)
         {
@@ -270,12 +276,30 @@ namespace GrandEngine
     public static class Belts
     {
         public static readonly List<BeltLine> Lines = new List<BeltLine>();
-        static bool dirty = true;
+        static bool dirty = true, full = true;
         static int nextId;
         public static int Rebuilds { get; private set; }
-        public static void Dirty() => dirty = true;
-        public static void Reset() { Lines.Clear(); dirty = true; nextId = 0; BeltTile.LaneIn = -1; BeltTile.Carry = 0f; }
-        public static void Ensure() { if (dirty) Rebuild(); }
+        // C1-3 part 3: what the last rebuild did (tests, the stress panel): belt tiles chained again, whether it was the whole map
+        public static int LastRebuildTiles { get; private set; }
+        public static bool LastWasFull { get; private set; }
+        public static int Fallbacks { get; private set; } // local rebuilds that met a join they could not see and did the whole map
+        static readonly List<Building> pend = new List<Building>();
+
+        // the whole map (a new world, the tests); Dirty(b) is the usual way
+        public static void Dirty() { dirty = true; full = true; pend.Clear(); BeltDraw.MarkAll(); }
+        // C1-3 part 3: b was placed, removed, turned, wrecked or repaired: only the lines round it are rebuilt
+        public static void Dirty(Building b)
+        {
+            dirty = true;
+            BeltDraw.Mark(b);
+            if (!full && b != null) pend.Add(b);
+        }
+        public static void Reset() { Lines.Clear(); dirty = true; full = true; pend.Clear(); nextId = 0; BeltTile.LaneIn = -1; BeltTile.Carry = 0f; BeltDraw.MarkAll(); }
+        public static void Ensure()
+        {
+            if (!dirty) return;
+            if (full || !RebuildLocal()) Rebuild();
+        }
 
         // n joins after a: a feeds n's back, or n is a corner fed only from a's side; an underground entry joins its exit only,
         // and an exit joins nothing but its entry (C1-3 part 2)
@@ -285,46 +309,42 @@ namespace GrandEngine
             if (n is UndergroundBelt un && un.exit) return false;
             return n.origin - Grid.Dirs[n.dir] == a.origin || (n.curve > 0 && n.origin + Grid.Dirs[(n.dir + n.curve) % 4] == a.origin);
         }
+        static BeltTile NextOf(BeltTile a) => a is UndergroundBelt ua && !ua.exit ? ua.pair : Grid.At(a.Front) as BeltTile;
+        static bool Usable(BeltTile t) => t != null && !t.wrecked && Building.Live(t) && Grid.At(t.origin) == t;
 
-        static void Rebuild()
+        // every item of line l, by the tile and lane it is on now (how far across the tile, on its lane)
+        static void Hold(BeltLine l, Dictionary<BeltTile, List<(float f, int side, OreType o, float mv)>> held)
         {
-            dirty = false; Rebuilds++;
-            // 1. every item, by the tile and lane it is on now (how far across the tile, on its lane)
-            var held = new Dictionary<BeltTile, List<(float f, int side, OreType o, float mv)>>();
-            foreach (var l in Lines)
+            foreach (var ln in l.lanes)
             {
-                foreach (var ln in l.lanes)
+                float p = ln.Len; int ti = l.Length - 1;
+                for (int k = 0; k < ln.t.Count; k++)
                 {
-                    float p = ln.Len; int ti = l.Length - 1;
-                    for (int k = 0; k < ln.t.Count; k++)
-                    {
-                        p -= ln.gap[k];
-                        ti = ln.TileAt(p, ti);
-                        var tile = l.tiles[ti];
-                        if (!held.TryGetValue(tile, out var list)) held[tile] = list = new List<(float f, int side, OreType o, float mv)>();
-                        list.Add(((p - ln.start[ti]) / Mathf.Max(1e-6f, ln.TileLen(ti)), ln.side, ln.t[k], ln.Moved(k)));
-                    }
+                    p -= ln.gap[k];
+                    ti = ln.TileAt(p, ti);
+                    var tile = l.tiles[ti];
+                    if (!held.TryGetValue(tile, out var list)) held[tile] = list = new List<(float f, int side, OreType o, float mv)>();
+                    list.Add(((p - ln.start[ti]) / Mathf.Max(1e-6f, ln.TileLen(ti)), ln.side, ln.t[k], ln.Moved(k)));
                 }
-                foreach (var tile in l.tiles) if (Building.Live(tile)) tile.line = null;
             }
-            Lines.Clear();
+            foreach (var tile in l.tiles) if (Building.Live(tile)) tile.line = null;
+        }
 
-            // 2. the tiles, in Grid order (so the result never depends on hash order)
-            var all = new List<BeltTile>();
-            foreach (var b in Grid.all) if (b is BeltTile bt && !bt.wrecked) { all.Add(bt); bt.line = null; }
-            UndergroundBelt.PairAll(all);
-            foreach (var bt in all) bt.curve = bt is UndergroundBelt ? -1 : bt.CornerSide;
+        // chain `tiles` (in Grid order) into new lines: from every head, then whatever is left is a loop (start it anywhere)
+        static void Build(List<BeltTile> tiles, HashSet<BeltTile> inSet, Dictionary<BeltTile, List<(float f, int side, OreType o, float mv)>> held)
+        {
+            UndergroundBelt.PairAll(tiles);
+            foreach (var bt in tiles) bt.curve = bt is UndergroundBelt ? -1 : bt.CornerSide;
             var next = new Dictionary<BeltTile, BeltTile>();
             var hasPrev = new HashSet<BeltTile>();
-            foreach (var a in all)
+            foreach (var a in tiles)
             {
-                var n = a is UndergroundBelt ua && !ua.exit ? ua.pair : Grid.At(a.Front) as BeltTile;
-                if (n != null && n != a && !n.wrecked && Joins(a, n)) { next[a] = n; hasPrev.Add(n); }
+                var n = NextOf(a);
+                if (n != null && n != a && !n.wrecked && (inSet == null || inSet.Contains(n)) && Joins(a, n)) { next[a] = n; hasPrev.Add(n); }
             }
-
-            // 3. chains from every head, then whatever is left is a loop: start it anywhere
             var items = new List<(float at, OreType o, float mv)>();
             var mvs = new List<float>();
+            var made = new List<BeltLine>();
             void Chain(BeltTile head)
             {
                 var l = new BeltLine { id = ++nextId };
@@ -342,13 +362,14 @@ namespace GrandEngine
                     foreach (var kv in items) { ln.Add(kv.o, ahead - kv.at); mvs.Add(Mathf.Min(kv.mv, kv.at)); ahead = kv.at; }
                     ln.SetMoves(mvs);
                 }
-                Lines.Add(l);
+                l.Measure();
+                Lines.Add(l); made.Add(l);
             }
-            foreach (var bt in all) if (!hasPrev.Contains(bt) && bt.line == null) Chain(bt);
-            foreach (var bt in all) if (bt.line == null) Chain(bt);
+            foreach (var bt in tiles) if (!hasPrev.Contains(bt) && bt.line == null) Chain(bt);
+            foreach (var bt in tiles) if (bt.line == null) Chain(bt);
 
-            // 4. day 8: only a line's end tile ticks (it moves the line); the line wakes everything beside it when it changes
-            foreach (var l in Lines)
+            // day 8: only a line's end tile ticks (it moves the line); the line wakes everything beside it when it changes
+            foreach (var l in made)
             {
                 foreach (var c in l.tiles)
                 {
@@ -361,7 +382,79 @@ namespace GrandEngine
                     }
                 }
             }
+            LastRebuildTiles = tiles.Count;
         }
+
+        // the whole map
+        static void Rebuild()
+        {
+            dirty = false; full = false; pend.Clear(); Rebuilds++; LastWasFull = true; BeltDraw.MarkAll(); // any curve may have changed
+            var held = new Dictionary<BeltTile, List<(float f, int side, OreType o, float mv)>>();
+            foreach (var l in Lines) Hold(l, held);
+            Lines.Clear();
+            // the tiles, in Grid order (so the result never depends on hash order)
+            var all = new List<BeltTile>();
+            foreach (var b in Grid.all) if (b is BeltTile bt && !bt.wrecked) { all.Add(bt); bt.line = null; }
+            Build(all, null, held);
+        }
+
+        // C1-3 part 3: only the lines round the buildings that changed. The area is each one's tiles and the ring round them (a
+        // corner or a feed changes with its neighbours), plus every underground piece within reach along the four ways (pairs).
+        // Every line with a tile in that area is taken apart and chained again with the area's own belts; the rest of the map
+        // keeps its lines untouched. A join the area can't see (a belt outside it that would now join in) falls back to the
+        // whole map (counted in Fallbacks; the tests check it never happens in the usual cases).
+        static readonly HashSet<BeltLine> hitLines = new HashSet<BeltLine>();
+        static readonly HashSet<BeltTile> hitSet = new HashSet<BeltTile>();
+        static readonly List<BeltTile> hit = new List<BeltTile>();
+        static bool RebuildLocal()
+        {
+            hitLines.Clear(); hitSet.Clear(); hit.Clear();
+            int reach = UndergroundBelt.MaxGap + 1;
+            foreach (var b in pend)
+            {
+                if (b is BeltTile ob && ob.line != null) HitLine(ob.line); // a removed or wrecked belt: its old line
+                foreach (var f in b.Tiles())
+                {
+                    for (int dx = -1; dx <= 1; dx++)
+                        for (int dy = -1; dy <= 1; dy++)
+                            if (Grid.At(f + new Vector2Int(dx, dy)) is BeltTile bt) Hit(bt);
+                    for (int d = 0; d < 4; d++)
+                        for (int k = 2; k <= reach; k++)
+                            if (Grid.At(f + Grid.Dirs[d] * k) is UndergroundBelt u) Hit(u);
+                }
+            }
+            pend.Clear();
+            // the area's edge: a belt outside it that now joins in or out, or an underground partner outside it: whole map
+            // (the area's own pairs and corners first: a join depends on them)
+            UndergroundBelt.PairAll(hit);
+            foreach (var bt in hit) bt.curve = bt is UndergroundBelt ? -1 : bt.CornerSide;
+            foreach (var n in hit)
+            {
+                for (int d = 0; d < 4; d++)
+                    if (Grid.At(n.origin + Grid.Dirs[d]) is BeltTile p && !hitSet.Contains(p) && Usable(p)
+                        && ((NextOf(p) == n && Joins(p, n)) || (NextOf(n) == p && Joins(n, p)))) { Fallbacks++; return false; }
+                if (n is UndergroundBelt u)
+                    for (int k = 1; k <= reach; k++)
+                    {
+                        var o = Grid.At(u.origin + Grid.Dirs[u.dir] * (u.exit ? -k : k)) as UndergroundBelt;
+                        if (o != null && o.dir == u.dir && !hitSet.Contains(o) && Usable(o)) { Fallbacks++; return false; }
+                    }
+            }
+            dirty = false; Rebuilds++; LastWasFull = false;
+            var held = new Dictionary<BeltTile, List<(float f, int side, OreType o, float mv)>>();
+            foreach (var l in hitLines) Hold(l, held);
+            Lines.RemoveAll(l => hitLines.Contains(l));
+            foreach (var t in hit) { t.line = null; BeltDraw.Mark(t); }
+            hit.Sort((a, b) => a.seq.CompareTo(b.seq)); // Grid order, as the whole-map rebuild
+            Build(hit, hitSet, held);
+            return true;
+        }
+        static void Hit(BeltTile t)
+        {
+            if (t.line != null) HitLine(t.line);
+            if (Usable(t) && hitSet.Add(t)) hit.Add(t);
+        }
+        static void HitLine(BeltLine l) { if (hitLines.Add(l)) foreach (var c in l.tiles) Hit(c); }
     }
 
     // Day 7: belt and crossing items, read from the lines every frame and drawn as one instanced draw per ore type (no GameObject per
@@ -377,7 +470,16 @@ namespace GrandEngine
         static readonly Vector3[] lo = new Vector3[Types], hi = new Vector3[Types];
         static List<Matrix4x4>[] NewBatch() { var b = new List<Matrix4x4>[Types]; for (int i = 0; i < Types; i++) b[i] = new List<Matrix4x4>(); return b; }
         const float Size = 0.3f;
-        public static int LastItems { get; private set; } // drawn (not hidden under the ground)
+        public static int LastItems { get; private set; } // drawn (not hidden under the ground), both tiers
+        // C1-3 part 3: three distance tiers round the player (ViewCull): near (item_near_m) a cube with a shadow, mid a flat square
+        // with no shadow, far (past the fog, ViewCull.Far) not drawn; a line whose box is out of view or past the fog is skipped
+        static readonly List<Matrix4x4>[] mid = NewBatch();
+        static readonly Vector3[] loM = new Vector3[Types], hiM = new Vector3[Types];
+        static Mesh quad;
+        static readonly KnobF kNear = new KnobF("item_near_m", 20f);
+        static float near2, far2;
+        public static int LastMid { get; private set; }
+        public static int LastSkippedLines { get; private set; }
         public static int LastDraws { get; private set; }
 
         static Material MatFor(OreType t)
@@ -393,8 +495,14 @@ namespace GrandEngine
         static void Put(OreType t, Vector3 p)
         {
             int i = (int)t;
-            var l = batch[i];
-            if (l.Count == 0) { lo[i] = p; hi[i] = p; } else { lo[i] = Vector3.Min(lo[i], p); hi[i] = Vector3.Max(hi[i], p); }
+            var l = batch[i]; var a = lo; var z = hi;
+            if (ViewCull.On)
+            {
+                float dx = p.x - ViewCull.Focus.x, dz = p.z - ViewCull.Focus.z, d2 = dx * dx + dz * dz;
+                if (d2 > far2) return; // far: in the fog, not drawn
+                if (d2 > near2) { l = mid[i]; a = loM; z = hiM; p.y += Size * 0.5f; } // mid: a flat square on the item's top
+            }
+            if (l.Count == 0) { a[i] = p; z[i] = p; } else { a[i] = Vector3.Min(a[i], p); z[i] = Vector3.Max(z[i], p); }
             // = Matrix4x4.TRS(p, Quaternion.identity, Vector3.one * Size), built directly
             var m = new Matrix4x4();
             m.m00 = Size; m.m11 = Size; m.m22 = Size; m.m33 = 1f;
@@ -405,9 +513,13 @@ namespace GrandEngine
         // fills the per-ore lists (also used by the tests: no rendering)
         public static void Collect(float alpha)
         {
-            for (int i = 0; i < Types; i++) batch[i].Clear();
+            for (int i = 0; i < Types; i++) { batch[i].Clear(); mid[i].Clear(); }
+            float nm = kNear.V; near2 = nm * nm; far2 = ViewCull.Far * ViewCull.Far; // MaxValue squared is +inf: all near when off
+            int skipped = 0;
             Belts.Ensure(); // lines are rebuilt here after any removal or wreck, so every tile in them is a live building
             foreach (var l in Belts.Lines)
+            {
+                if (!ViewCull.SeesBox(l.lo, l.hi, 1f)) { skipped++; continue; } // C1-3 part 3: out of view or past the fog
                 foreach (var ln in l.lanes) // C1-3 part 2: each lane, each item on its tile's lane (hidden under the ground: not drawn)
                 {
                     float p = ln.Len; int ti = l.Length - 1;
@@ -420,18 +532,45 @@ namespace GrandEngine
                         if (tile != null && tile.Where((d - ln.start[ti]) / ln.TileLen(ti), ln.side, out var at)) Put(ln.t[k], at);
                     }
                 }
+            }
             var cs = Crossing.All; // brief 7: was a scan of the whole grid every frame
             for (int i = 0; i < cs.Count; i++)
             {
                 var c = cs[i];
-                if (!c.wrecked)
+                if (!c.wrecked && ViewCull.Sees(Grid.ToWorld(c.origin), 1f))
                     for (int j = 0; j < 2; j++) if (c.LaneItem(j, alpha, out var o, out var at)) Put(o, at);
             }
-            int n = 0; for (int i = 0; i < Types; i++) n += batch[i].Count;
-            LastItems = n;
+            int n = 0, m = 0; for (int i = 0; i < Types; i++) { n += batch[i].Count; m += mid[i].Count; }
+            LastItems = n + m; LastMid = m; LastSkippedLines = skipped;
         }
 
-        public static int Count(OreType t) => batch[(int)t].Count;
+        // both drawn tiers (near + mid)
+        public static int Count(OreType t) => batch[(int)t].Count + mid[(int)t].Count;
+        public static int CountMid(OreType t) => mid[(int)t].Count;
+
+        static Mesh Quad()
+        {
+            if (quad) return quad;
+            quad = new Mesh { name = "ItemTop" };
+            quad.vertices = new[] { new Vector3(-0.5f, 0f, -0.5f), new Vector3(-0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, -0.5f) };
+            quad.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
+            quad.triangles = new[] { 0, 1, 2, 0, 2, 3 }; // clockwise seen from above: faces up
+            quad.RecalculateBounds();
+            return quad;
+        }
+
+        static void Submit(List<Matrix4x4> l, Mesh me, Material mat, bool shadow, Vector3 a, Vector3 z, ref int draws)
+        {
+            if (l.Count == 0) return;
+            var bb = new Bounds((a + z) * 0.5f, z - a + Vector3.one * (Size + 1f)); // as before: item boxes, grown by 1
+            var rp = new RenderParams(mat)
+            {
+                shadowCastingMode = shadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off,
+                receiveShadows = true,
+                worldBounds = bb,
+            };
+            for (int s = 0; s < l.Count; s += Chunk) { Graphics.RenderMeshInstanced(rp, me, 0, l, Mathf.Min(Chunk, l.Count - s), s); draws++; }
+        }
 
         public static void DrawAll()
         {
@@ -445,47 +584,14 @@ namespace GrandEngine
             int draws = 0;
             for (int i = 0; i < Types; i++)
             {
-                var l = batch[i];
-                if (l.Count == 0) continue;
-                var bb = new Bounds((lo[i] + hi[i]) * 0.5f, hi[i] - lo[i] + Vector3.one * (Size + 1f)); // as before: item boxes, grown by 1
-                var rp = new RenderParams(MatFor((OreType)i))
-                {
-                    shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On,
-                    receiveShadows = true,
-                    worldBounds = bb,
-                };
-                for (int s = 0; s < l.Count; s += Chunk) { Graphics.RenderMeshInstanced(rp, mesh, 0, l, Mathf.Min(Chunk, l.Count - s), s); draws++; }
+                Submit(batch[i], mesh, MatFor((OreType)i), true, lo[i], hi[i], ref draws);
+                Submit(mid[i], Quad(), MatFor((OreType)i), false, loM[i], hiM[i], ref draws);
             }
             LastDraws = draws;
         }
     }
 
     // ---------- day 4-6 views ----------
-
-    public class BeltView : View
-    {
-        Transform corner;
-        int shown = -2;
-        protected override void Build()
-        {
-            Prim.Box("Track", transform, new Vector3(0.92f, 0.12f, 1f), Vector3.zero, new Color(0.2f, 0.42f, 0.46f), false);
-            var top = new Color(1f, 0.85f, 0.3f);
-            var c1 = Prim.Box("Chev", transform, new Vector3(0.06f, 0.03f, 0.45f), new Vector3(-0.15f, 0.12f, 0.1f), top, false);
-            c1.transform.localRotation = Quaternion.Euler(0, 45, 0);
-            var c2 = Prim.Box("Chev", transform, new Vector3(0.06f, 0.03f, 0.45f), new Vector3(0.15f, 0.12f, 0.1f), top, false);
-            c2.transform.localRotation = Quaternion.Euler(0, -45, 0);
-            corner = Prim.Box("Corner", transform, new Vector3(0.5f, 0.13f, 0.4f), Vector3.zero, new Color(0.2f, 0.42f, 0.46f), false).transform;
-            corner.gameObject.SetActive(false);
-        }
-        protected override void Draw(float dt)
-        {
-            int cs = ((BeltTile)b).curve;
-            if (cs == shown) return;
-            shown = cs;
-            corner.gameObject.SetActive(cs > 0);
-            if (cs > 0) corner.localPosition = new Vector3(cs == 1 ? 0.3f : -0.3f, 0, 0);
-        }
-    }
 
     public class SplitterView : View
     {

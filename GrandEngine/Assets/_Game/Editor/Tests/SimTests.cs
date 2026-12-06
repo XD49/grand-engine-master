@@ -241,7 +241,7 @@ namespace GrandEngine.Tests
             try
             {
                 var a = Chest.Make(new Vector2Int(0, -40));
-                var gone = BeltTile.Make(new Vector2Int(2, -40), 1);
+                var gone = Chest.Make(new Vector2Int(2, -40)); // C1-3 part 3: a plain belt has no view object now (BeltDraw)
                 var c = Inserter.Make(new Vector2Int(4, -40), 1);
                 int goneId = gone.id;
                 Grid.Remove(gone);
