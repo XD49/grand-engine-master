@@ -3,8 +3,8 @@
   "lines": [
     {
       "dept": "systems",
-      "doing": "Raid 1 what is at stake v01: the pack is the free answer; fix = Siphons take the ore tray (never the fuel chamber)",
-      "waiting": "Lead call: does the lock cover the ore tray; then the PC1 bot report",
+      "doing": "Tutorial unlock fix v01 (A7-A9): new step 6b mine iron 10, unlock_belt_n 12, carry 30 kept",
+      "waiting": "m1-05 bot report for the raid comparison",
       "blocked": ""
     },
     {
@@ -15,13 +15,13 @@
     },
     {
       "dept": "art",
-      "doing": "Master target (pick A) + scale sheet + Siphon/Kindler attack key poses (rules only, open items marked); sent to the Lead",
+      "doing": "M1 target pictures status v02 (Lead calls applied) + true-scale shot spec and Blender set-up script (not rendered, quiet rule); sent to the Lead",
       "waiting": "Lead: go + the GM's scene briefs (reports/explore/GM - Story pictures match v01.md)",
       "blocked": ""
     },
     {
       "dept": "sound",
-      "doing": "Hits v02 (noise, ArtSource/Sound/HitSet) on card snd-m1-hits-v02; M1 cold + lamp set: ArtSource/Sound/ColdSet (synth + mp3 previews, not yet heard); game files M1Set + HitSet cut",
+      "doing": "Hits v02 (noise, ArtSource/Sound/HitSet) on card snd-m1-hits-v02; Build A mix sheet v01 written (reports/Sound - Build A mix sheet v01.md); M1 cold + lamp set: ArtSource/Sound/ColdSet (synth + mp3 previews, not yet heard); game files M1Set + HitSet cut",
       "waiting": "Coder A/B switch; licence proof for stock sounds",
       "blocked": ""
     },
@@ -33,8 +33,8 @@
     },
     {
       "dept": "level",
-      "doing": "Done: Ground Shaft kit s0 v01 (shaft, Bevel Box L/T, Belt Tunnel end, take-off; FBX + COL_ + sheet) in ArtSource/Buildings/GroundShaft, uncommitted",
-      "waiting": "Lead commit + hand to Coder 1; socket tiles per face; PC free for Workbench stills; earlier: lever A vs B, turret pads, map v03",
+      "doing": "Done: Playtest A yard check v01 (sheet + note, reports/explore/level/), uncommitted; shaft kit committed 62606f99",
+      "waiting": "Lead: commit; the face socket call; earlier: lever A vs B, turret pads, map v03",
       "blocked": ""
     },
     {

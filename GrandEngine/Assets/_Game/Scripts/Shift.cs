@@ -52,12 +52,21 @@ namespace GrandEngine
                 return;
             }
             if (Modal) return;
-            var eng = EngineCore.I;
-            if (shipped < quota || (eng && eng.Running)) return;
+            CheckStageEnd();
+        }
+
+        // Lead call 12-06 (45 min bot: 21,330 shipped, never left stage 1): a stage ends on the ship that crosses the quota, the
+        // Engine running or not (with heat carry-over a hot Engine never stops). No modal, play goes on; the overflow is dropped.
+        public float LastRunS = -1f; // run_s of the last stage_end (tests)
+        public bool CheckStageEnd()
+        {
+            if (over || shipped < quota) return false;
             SimCues.Fire(Cue.Stage);
-            Telemetry.Log("stage_end", "index", index + 1, "run_s", Time.time - runT0, "stage_s", Time.time - stageT0, "shipped", shipped, "quota", quota, "researched", Tech.Done.Count, "charges", GameState.Catalysts, "integrity", GameState.Integrity);
+            LastRunS = Time.time - runT0;
+            Telemetry.Log("stage_end", "index", index + 1, "run_s", LastRunS, "stage_s", Time.time - stageT0, "shipped", shipped, "quota", quota, "researched", Tech.Done.Count, "charges", GameState.Catalysts, "integrity", GameState.Integrity, "running", EngineCore.I && EngineCore.I.Running ? 1 : 0);
             Flash?.Invoke($"THE ENGINE WAKES  -  STAGE {index + 2}", new Color(0.4f, 1f, 0.6f)); // gift cut 12-04: no modal, play goes on
             Begin(index + 1);
+            return true;
         }
 
         // Integrity hit 0: the engine goes dark (Locked coder-integrity-0, option c). Not the end of the run: Power.Dark stops every
