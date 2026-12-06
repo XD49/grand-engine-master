@@ -8,7 +8,7 @@ richness,1,Multiplies vein richness (bigger surges)
 noise_per_ship,7,"Tension director: Noise one average ship adds (raids come at 100). Noise fills only from engine ships"
 noise_ship_cap,30,Tension director: the most Noise one big ship can add
 noise_floor_per_min,2,Tension director: Noise per minute even with no ships
-first_raid_min,4,Tension director: no raid before this many minutes
+first_raid_min,10,Tension director: no raid before this many minutes
 raid_size_base,6,Raid points = base + scale x sqrt(bars shipped in total)
 raid_size_scale,2.2,Raid points = base + scale x Haul^raid_size_power (Haul = bars shipped in total)
 raid_size_power,0.33,Raid size curve: 0.33 = cube root (retune 2), 0.5 = square root
@@ -27,11 +27,11 @@ stray_after_first_raid,1,1 = no strays before the first raid
 stray_biters,0,1 = strays may go for the Driver; 0 = they only go for buffers and spills
 wave_count,3,Raid waves
 wave_gap_s,14,Seconds between raid waves
-wave_hold_strain,80,The next wave waits while Strain is over this...
+wave_hold_strain,999,The next wave waits while Strain is over this...
 wave_release_strain,60,...until Strain drops under this
 wave_shrink_strain,90,If Strain stays over this...
 wave_shrink_after_s,10,...for this many seconds...
-wave_shrink,0.3,...the last wave shrinks by this share
+wave_shrink,0,...the last wave shrinks by this share
 relax_s,120,Seconds after a raid with Noise frozen and no strays
 max_alive,30,Most raiders alive at once
 tell_burn_wait_s,20,A raid's tell waits for a running burn to ship (at most this long)
@@ -44,9 +44,9 @@ strain_fall_s,30,Seconds for Strain to fall back to 0 when nothing happens
 tell_lo,5,Raid tell: shortest (seconds)
 tell_hi,7,Raid tell: longest without a Knocker
 tell_heavy,8,Raid tell with a Knocker
-raid_bounty_min,8,Raid-held bounty: least ore
-raid_bounty_max,16,Raid-held bounty: most ore
-raid_bounty_x3,0.1,Raid-held bounty: chance it triples
+raid_bounty_min,0,Raid-held bounty: least ore
+raid_bounty_max,0,Raid-held bounty: most ore
+raid_bounty_x3,0,Raid-held bounty: chance it triples
 raid_held_escape,0.34,A raid is held if you stayed up and at most this share got away
 biter_every,0,1 Siphon in this many goes for the Driver from any range
 regen_delay,4,Seconds after a hit before the Driver heals
@@ -106,7 +106,7 @@ hunter_points,2,"#36 raid points per hunter"
 hunter_share,0.25,"#36 share of a raid's points spent on hunters"
 max_hunters,8,"#36 at most this many hunters alive at once"
 strain_per_hunter,5,"#36 Strain weight of a live hunter (a Siphon weighs strain_per_raider)"
-first_raid_hunter_dmg_mult,0.75,"#36 hunter damage in the first raid"
+first_raid_hunter_dmg_mult,1,"#36 hunter damage in the first raid"
 hunter_kill_charge,0.03,"#36 Power Stroke charge per hunter kill (Coder's guess; a ship gives about 0.1)"
 down_time_s,6,"#36 seconds down before the pod (was 8)"
 first_down_soft,1,"#36 1 = the first down ever spills nothing and lasts first_down_s"
@@ -116,18 +116,18 @@ dash_cd_s,1,"#36 Driver dash cooldown"
 building_hp,25,"Raid addendum B: hit points of a building (Factorio scale x0.17); 0 hp = destroyed"
 chest_hp,15,"Raid addendum B: hit points of a chest"
 ghost_on_death,1,"Raid addendum B: 1 = a destroyed building leaves a ruin to rebuild (full price); 0 = nothing"
-spiral_rest_s,240,"Raid addendum C: after a raid that destroyed spiral_share of the base, the next waits this much longer (on top of relax_s)"
+spiral_rest_s,0,"Raid addendum C: after a raid that destroyed spiral_share of the base, the next waits this much longer (on top of relax_s)"
 spiral_share,0.25,"Raid addendum C: share of the base destroyed that triggers the spiral rest"
 group_gap_min_s,4,"Raid addendum A: shortest random gap between groups"
 group_gap_max_s,25,"Raid addendum A: longest random gap between groups"
 group_offline_share,0.25,"Raid addendum A: share of groups that come in 30-60 deg off the main line"
 group_max,6,"Raid addendum A: largest group"
-raid_span_min_s,60,"Raid addendum A: a raid's groups spread over at least this long (3+ groups)"
-raid_span_max_s,150,"Raid addendum A: ...and at most this long"
+raid_span_min_s,20,"Raid addendum A: a raid's groups spread over at least this long (3+ groups)"
+raid_span_max_s,40,"Raid addendum A: ...and at most this long"
 raid_second_side_share,0.3,"Raid addendum A: share of raids with a second direction (Coder's guess; every 3rd group)"
-first_raid_siphons,10,"Raid addendum A: the first raid's Siphons"
-first_raid_hunters,3,"Raid addendum A: the first raid's hunters"
-first_raid_groups,6,"Raid addendum A: the first raid's groups"
+first_raid_siphons,24,"Raid addendum A: the first raid's Siphons"
+first_raid_hunters,2,"Raid addendum A: the first raid's hunters"
+first_raid_groups,2,"Raid addendum A: the first raid's groups"
 engine_scale,1.5,"Layout test bed: engine footprint x this (R = 15 x scale; 1.5 = 47 x 47 tiles, a stepped grey outline). 1 = the relic at 31 x 31"
 mouth_layout,0,"Layout test bed (ON HOLD for Systems' revision; keep 0): 1 = M1 centre bay, 2 = M2 spread, 3 = M3 corners in centre out (rows in mouths.csv); 0 = whole sides take everything"
 ore_layout,4,"Layout test bed: 4 = L2 Three Rings (LOCKED ld-map-rings), 1 = O1 close, 2 = O2 a bit further, 3 = O3 one starter pair close; 0 = today's map. Fills ore_ring0/1/2_min_m/max_m, ore_starter_pair_m, ore_sealed_min/max_m, map_half_m, field_base_m (from the engine centre), start_belts; a row for one of those overrides it. F11 cycles in play"
@@ -380,7 +380,7 @@ fight_falloff_floor,0.25,"sys-fight-numbers-v1: damage share at fight_range_max"
 fight_spread_deg,2.5,"Starter gun v01: hip spread, half-cone (deg; + bloom); the bot spreads the same"
 fight_mag,30,"sys-fight-numbers-v1: rounds per mag (R reloads early in fight mode; empty reloads itself)"
 fight_reload_s,1.5,"Starter gun v01: tactical reload, rounds left in the mag (s)"
-fight_siphon_hp,3,"sys-fight-numbers-v1: Siphon health (shots)"
+fight_siphon_hp,4,"sys-fight-numbers-v1: Siphon health (shots)"
 fight_siphon_hit,25,"sys-fight-numbers-v1: Siphon strike damage (4 hits down you; was 5)"
 fight_siphon_swing_s,1,"sys-fight-numbers-v1: least time between Siphon strikes"
 fight_siphon_windup_s,0.3,"Coder 2: Siphon strike tell (crouch) before the hit; step out of reach to dodge"
@@ -557,7 +557,7 @@ ranged_two_after_min,75,"E3f ranged raider: two a raid after this many minutes"
 ranged_points,5,"E3f ranged raider: raid points one costs"
 fight_swarm_speed,7,"Swarmling speed (m/s). Hard start (E3 §15 #4): faster than your 6.75 sprint, so you turn and fight"
 down_clip_drop,0.5,"E3 §15 #3 hard start: a down drops this share of your clips in a pile (the first-down lesson keeps them)"
-first_raid_swarm,40,"E3 §15 #10 hard start: raid 1 brings this many Swarmlings (starter gun v01: 40, in first_raid_swarm_packs)"
+first_raid_swarm,16,"E3 §15 #10 hard start: raid 1 brings this many Swarmlings (starter gun v01: 40, in first_raid_swarm_packs)"
 first_raid_swarm_after_s,20,"E3 §15 #10: the raid-1 Swarmling pack comes this long after the tell ends (s)"
 smelt_raid_max_gap_min,8,"E3 §15 #9 hard start: a raid comes at least this often (min, start to start), even with Noise low"
 smelt_pct_h90,0.85,"Smelter ship ladder rev 5 (LOCKED): the bonus % at heat 90"
@@ -791,22 +791,42 @@ fight_hitstop_kick,0.12,"M0-3: the hit stop camera punch (view only)"
 fight_hitstop_flash,0.18,"M0-3: the hit stop white flash alpha at its start (view only; 0 = off)"
 fight_kindler_cling,1,"M1-08 Kindler: 1 = the leap lands and clings (lead-enemy-attacks-v01); 0 = the old Glowplug pounce (fight_hunter_pounce_dmg + knock)"
 fight_kindler_crouch_s,0.6,"M1-08 Kindler: the crouch warning before the leap (the lock: 0.6 s); replaces hunter_pounce_tell_s"
-fight_kindler_leap_dmg,8,"M1-08 Kindler: damage when the leap lands and it clings (PROPOSED, Systems tunes)"
-fight_kindler_drain_hp_s,3,"M1-08 Kindler: hp per second drained while it clings to the Master (PROPOSED)"
-fight_kindler_drain_tick,1.5,"M1-08 Kindler: the drain lands in chunks of this many hp (one hurt flash each)"
+fight_kindler_leap_dmg,15,"M1-08 Kindler: damage when the leap lands and it clings"
+fight_kindler_drain_hp_s,5,"M1-08 Kindler: hp per second drained while it clings to the Master"
+fight_kindler_drain_tick,2.5,"M1-08 Kindler: the drain lands in chunks of this many hp (one hurt flash each)"
 fight_kindler_roll_s,0.25,"M1-08 Kindler: a dash (the roll) dodges the leap for this long after it starts"
 fight_kindler_shake_m,1.5,"M1-08 Kindler: shaken off (roll / hit / wrench) it lands this far away"
-fight_kindler_shaken_s,1.2,"M1-08 Kindler: stunned this long after it is shaken off (the moment to shoot it)"
+fight_kindler_shaken_s,0.9,"M1-08 Kindler: stunned this long after it is shaken off (the moment to shoot it)"
 fight_kindler_cling_max_s,0,"M1-08 Kindler: lets go by itself after this long on the Master (0 = only a roll or a hit)"
 fight_kindler_cling_back_m,1.3,"M1-08 Kindler: how far behind the Master it rides (view; keeps its 3 m body off the gun line)"
 fight_kindler_cling_up_m,0.7,"M1-08 Kindler: how high on the Master's back it rides (view)"
-fight_kindler_engine_after_s,12,"M1-08 Kindler: with no turn at the Master this long it goes to cling to the Engine (0 = only when the Master is down)"
+fight_kindler_engine_after_s,8,"M1-08 Kindler: with no turn at the Master this long it goes to cling to the Engine (0 = only when the Master is down)"
 fight_siphon_thief,1,"M1-08 Siphon: 1 = a thief, never hunts the Master (lead-enemy-attacks-v01); 0 = the old E1/E2 aggro"
 fight_siphon_shoulder_m,1.1,"M1-08 Siphon: a Master this close in its path gets shouldered aside"
-fight_siphon_shoulder_knock,5,"M1-08 Siphon: shoulder knockback speed (PROPOSED)"
-fight_siphon_shoulder_dmg,4,"M1-08 Siphon: shoulder damage (PROPOSED, small)"
+fight_siphon_shoulder_knock,5,"M1-08 Siphon: shoulder knockback speed"
+fight_siphon_shoulder_dmg,8,"M1-08 Siphon: shoulder damage"
 fight_siphon_shoulder_cd_s,1,"M1-08 Siphon: at most one shoulder per this many s"
 fight_siphon_corner_m,1.6,"M1-08 Siphon: full sack + the Master this close on its way home = cornered: one claw swing (fight_siphon_hit), then it runs"
 fight_hitstop_flash_gap_s,0.33,"M1-08 / Lead: the hit-stop flash cannot restart within this many s (at most ~3 a second, no strobe)"
-fight_siphon_kneel,1,"M1-08b Siphon (PROPOSED for Systems; Lead call on lead-enemy-attacks-v01): 1 = kneels once per raid at the warm edge of a running Engine; 0 = off"
-fight_siphon_kneel_s,5,"M1-08b Siphon (PROPOSED for Systems): how long the kneel lasts (s); it can be shot meanwhile, a hit does not break it"
+fight_siphon_kneel,1,"M1-08b Siphon: 1 = kneels once per raid at the warm edge of a running Engine; 0 = off"
+fight_siphon_kneel_s,5,"M1-08b Siphon: how long the kneel lasts (s); it can be shot meanwhile, a hit does not break it"
+m1_raid_table,1,"M1-05 (Systems - M1 on one page v03 §2): 1 = raids 1..m1_raid_rows use the raid table below; 0 = the old shipping formula"
+m1_raid_rows,5,"M1-05: how many raid table rows (raids after these use the shipping formula x raid_points_mult)"
+m1_raid1_siphons,24,"M1-05 raid table: raid 1 Siphons"
+m1_raid1_kindlers,2,"M1-05 raid table: raid 1 Kindlers (packs of 2-3 when 4+)"
+m1_raid1_swarf,16,"M1-05 raid table: raid 1 Swarf"
+m1_raid2_siphons,28,"M1-05 raid table: raid 2 Siphons"
+m1_raid2_kindlers,2,"M1-05 raid table: raid 2 Kindlers (packs of 2-3 when 4+)"
+m1_raid2_swarf,24,"M1-05 raid table: raid 2 Swarf"
+m1_raid3_siphons,26,"M1-05 raid table: raid 3 Siphons"
+m1_raid3_kindlers,2,"M1-05 raid table: raid 3 Kindlers (packs of 2-3 when 4+)"
+m1_raid3_swarf,40,"M1-05 raid table: raid 3 Swarf"
+m1_raid4_siphons,28,"M1-05 raid table: raid 4 Siphons"
+m1_raid4_kindlers,4,"M1-05 raid table: raid 4 Kindlers (packs of 2-3 when 4+)"
+m1_raid4_swarf,32,"M1-05 raid table: raid 4 Swarf"
+m1_raid5_siphons,28,"M1-05 raid table: raid 5 Siphons"
+m1_raid5_kindlers,6,"M1-05 raid table: raid 5 Kindlers (packs of 2-3 when 4+)"
+m1_raid5_swarf,40,"M1-05 raid table: raid 5 Swarf"
+raid_points_mult,1.8,"M1-05 (retune v02 E3c): from the raid after the table, the shipping formula points x this"
+raid_groups,2,"M1-05 (E3a): every raid lands as this many groups, raid_span_min_s..max_s apart, the Swarf packs with them; 0 = the old random groups"
+m1_no_knockers,1,"M1-05: 1 = no Knockers in live raids (the M1 roster is Siphon, Kindler, Swarf; the Fight Gym keeps them)"

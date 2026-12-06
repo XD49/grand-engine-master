@@ -328,7 +328,7 @@ namespace GrandEngine
                 y += bh + 4 * s;
             }
             y += 6 * s;
-            GUI.Label(new Rect(x, y, w, 20 * s), $"Swarm arena (Swarmlings, {SwarmDist:0} m ahead)", head); y += 24 * s;
+            GUI.Label(new Rect(x, y, w, 20 * s), $"Swarm arena (Swarf, {SwarmDist:0} m ahead)", head); y += 24 * s;
             {
                 GUI.Label(new Rect(x, y, 90 * s, bh), "start at", small);
                 float dx = x + 90 * s;

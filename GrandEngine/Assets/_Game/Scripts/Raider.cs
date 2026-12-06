@@ -813,7 +813,7 @@ namespace GrandEngine
                 n = Mathf.Min(n, Mathf.Max(0, Knobs.GetI("swarm_max_alive", 120) - Swarm.Count)); // the alive cap
                 if (n > 0) Swarm.SpawnArc(n, c, h, Mathf.Max(8f, h.magnitude), 12f);
                 Telemetry.Log("caller_call_done", "next_mult", Fight.CallerNext, "swarm", n);
-                Fight.Note($"CALLER: the call got through, the next raid x{Fight.CallerNext:0.00}" + (n > 0 ? $", {n} Swarmlings now" : ""));
+                Fight.Note($"CALLER: the call got through, the next raid x{Fight.CallerNext:0.00}" + (n > 0 ? $", {n} Swarf now" : ""));
                 cState = 2; cT = Knobs.Get("caller_recall_s", 30f); planted = false; calls++;
                 return;
             }

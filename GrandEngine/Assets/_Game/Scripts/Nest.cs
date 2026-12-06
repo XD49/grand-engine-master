@@ -191,7 +191,7 @@ namespace GrandEngine
             bool x3 = Random.value < K("raid_bounty_x3", 0.1f);
             int n = Random.Range(Knobs.GetI("nest_bounty_min", 12), Knobs.GetI("nest_bounty_max", 24) + 1) * (x3 ? 3 : 1);
             var t = Random.value < 0.5f ? OreType.Iron : OreType.Copper;
-            Spill.MakeAt(at - Fight.Out(side) * 4f, t, n);
+            if (n > 0) Spill.MakeAt(at - Fight.Out(side) * 4f, t, n); // M1-05: a 0 bounty pays and shows nothing
             SurgeColumn.Make(at, Ore.Color(t), true);
             Sfx.Boom(); IsoCamera.Kick(0.6f);
             float drop = K("nest_noise_drop", 40f);
@@ -199,7 +199,7 @@ namespace GrandEngine
             if (guard) guard.guardAt = null;
             WarmCrater.Make(at);
             Fight.Flash("Nest cleared.", new Color(0.8f, 0.8f, 0.8f)); // quiet line (Lead item 6): the bounty is still paid, no odds / x3 on screen
-            Fight.Note($"NEST KILLED at the {Fight.SideName(side)} side after {age:0}s; bounty {n} {t}{(x3 ? " (x3)" : "")}; noise -{drop:0}");
+            Fight.Note($"NEST KILLED at the {Fight.SideName(side)} side after {age:0}s; {(n > 0 ? $"bounty {n} {t}{(x3 ? " (x3)" : "")}" : "no bounty")}; noise -{drop:0}");
             Telemetry.Log("nest_kill", "side", Fight.SideName(side), "age", age, "bounty", n, "x3", x3);
             I = null;
             nextAt = Fight.T + K("nest_every_s", 900f);
