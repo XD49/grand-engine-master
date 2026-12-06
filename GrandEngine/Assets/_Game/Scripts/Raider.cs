@@ -37,7 +37,7 @@ namespace GrandEngine
         bool Angry => angryT > 0f;
         void Provoke(bool spread)
         {
-            if (hp <= 0f) return;
+            if (hp <= 0f || PackSiphon) return; // push 3: a pack Siphon's anger is the pack's (SiphonPack.cs)
             bool was = Angry;
             angryT = Knobs.Get("fight_hit_aggro_s", 6f); fleeing = false; thinkT = 0f;
             if (!was) Telemetry.Log("raider_aggro", "kind", brute ? "knocker" : hunter ? "hunter" : "siphon", "joined", !spread);
@@ -98,6 +98,7 @@ namespace GrandEngine
         // ---------------- the sim step (Sim.Step calls this once per fixed step) ----------------
         public static void StepAll(float dt)
         {
+            PackStep(dt);
             if (All.Count == 0) { StepMs = 0f; if (clingsSet > 0) EngineCore.Clings = clingsSet = 0; RangedShells.Step(dt); return; } // M1-08: clear only a count this step wrote
             var t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             // the brain runs at fight_raider_hz (60) inside each sim step: its timers (wind-ups, tells, think) were tuned
@@ -161,6 +162,7 @@ namespace GrandEngine
                 else { MoveTo(en.transform.position, dt, true); return; }
             }
             if (hunter) { HunterTick(en, playerOk, pd, dt); return; }
+            if (PackTick(en, playerOk, pd, dt)) return; // M1-05 push 3: angry / downed / helping (SiphonPack.cs)
             // Siphon: after a strike it backs off for fight_siphon_backoff_s, then comes again
             if (backT > 0f)
             {
@@ -218,7 +220,7 @@ namespace GrandEngine
                 if (Flat(home - pos).magnitude < 1.2f) Escape();
                 return;
             }
-            if (!breach && age > 150f && !Angry) { fleeing = true; return; } // a raid doesn't hang around forever
+            if (!breach && age > 150f && !Angry && !wrecking) { fleeing = true; return; } // a raid doesn't hang around forever (a wrecker stays until killed)
             thinkT -= dt;
             if (thinkT <= 0) { thinkT = 0.8f; Think(en, pd); }
             if (fleeing) return;
@@ -240,7 +242,12 @@ namespace GrandEngine
             if (actT <= 0)
             {
                 actT = 0.25f;
-                if (target is Building tb && IsTurret(tb)) // a Knocker smashing a turret
+                if (wrecking && target is Building wb) // M1-05 push 2: a Siphon with no loot left wrecks the factory
+                {
+                    if (!wb.Alive || wb.wrecked) { thinkT = 0; target = null; wrecking = false; }
+                    else { actT = Knobs.Get("siphon_wreck_period_s", 2.5f); Cmds.DamageBuilding(wb.id, Knobs.Get("siphon_wreck_dmg", 5f) * HitMult, DmgSource.Gleaner); lastBite = age; Lunge(1f); Sfx.Bite(); }
+                }
+                else if (target is Building tb && IsTurret(tb)) // a Knocker smashing a turret
                 {
                     if (!tb.Alive || tb.wrecked) { thinkT = 0; target = null; }
                     else { actT = SwingS; Cmds.DamageBuilding(tb.id, Knobs.Get("knocker_turret_dmg", 10f) * HitMult, DmgSource.Brute); lastBite = age; Lunge(1f); Sfx.Bite(); Telemetry.Log("knocker_turret_hit"); }
@@ -253,7 +260,7 @@ namespace GrandEngine
 
         void Think(Engineer en, float pd)
         {
-            targetPlayer = false; targetEngine = false; target = null; idle = false;
+            targetPlayer = false; targetEngine = false; target = null; idle = false; wrecking = false;
             bool playerOk = en && !en.Dead;
             bool thief = !brute && Thief; // M1-08: a Siphon is a thief, it never hunts the Master
             if (Angry && playerOk && !thief) { targetPlayer = true; return; } // E1
@@ -268,6 +275,7 @@ namespace GrandEngine
             if (biter && playerOk && !thief) { targetPlayer = true; return; }
             if (!brute && !thief && !Calm && playerOk && pd < Knobs.Get("fight_siphon_aggro_m", 12f)) { targetPlayer = true; return; } // E2 12 m
             var p = pos;
+            if (!brute && !hunter) { SiphonThink(p); return; } // M1-05 push 2: the Siphon's own pick
             float bd = float.MaxValue;
             foreach (var pl in Spill.All) { if (!pl || pl.ore.Count == 0) continue; float d = Flat(pl.transform.position - p).sqrMagnitude; if (d < bd) { bd = d; target = pl; tpos = pl.transform.position; } }
             if (target != null) return;
@@ -277,7 +285,7 @@ namespace GrandEngine
             if (target != null) return;
             if (!Calm) foreach (var b in Grid.all) { if (!(b is Drill dr) || dr.wrecked) continue; float d = Flat(dr.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = dr; tpos = dr.Centre; } } // an empty drill gets bitten
             if (target != null) return;
-            if (loot.Count > 0) { fleeing = true; return; } // 1c: nothing left to take: home with what it carries
+            if (loot.Count > 0) { GoHome("loot_gone"); return; } // 1c: nothing left to take: home with what it carries
             // M1-05 1b: an M1 Siphon never bites the Engine (siphon_bite_engine 0): with nothing to steal it idles (re-checks each think)
             if (!brute && !hunter && Knobs.GetI("siphon_bite_engine", 0) == 0) { idle = true; return; }
             // nothing lying around: go for the engine's winnings at the nearest open side
@@ -296,6 +304,98 @@ namespace GrandEngine
             return best;
         }
 
+        // M1-05 push 2: the Kindler picks the warmest body within kindler_seek_m: a lit Master (3) > a Siphon's lantern (1) > a dark
+        // Master (0, only within hide_lose_m). With no body, the nearest running machine. Hide (M1 has no crouch): a Master dark and still
+        // for hide_still_s beyond hide_lose_m loses it; it searches the last spot for hunter_search_s, then takes the next warm target.
+        // False = hunt the Master (the old code runs).
+        bool KindlerSeek(Engineer en, float pd, float dt)
+        {
+            float seekM = Knobs.Get("kindler_seek_m", 40f);
+            if (seekM <= 0f) return false;
+            var p = pos; float loseM = Knobs.Get("hide_lose_m", 8f);
+            bool dark = DarkRead.IsDark(en.id);
+            bool hidden = dark && DarkRead.StillFor(en.id) >= Knobs.Get("hide_still_s", 3f) && pd > loseM;
+            bool sees = !hidden && (dark ? pd <= loseM || tracking : pd <= seekM);
+            if (sees)
+            {
+                if (seek != 0) Telemetry.Log("kindler_seek", "on", "master", "m", pd);
+                tracking = true; searchT = 0f; seek = 0;
+                if (!dark || pd <= loseM) lastSeen = Flat(en.transform.position); // the last spot it SAW you (lit or close): go dark, slip away, freeze
+                return false;
+            }
+            if (tracking)
+            {
+                tracking = false; searchT = Knobs.Get("hunter_search_s", 10f); Fight.ReleasePounce(view);
+                Telemetry.Log("kindler_lost", "m", pd, "hidden", hidden);
+            }
+            if (searchT > 0f)
+            {
+                searchT -= dt;
+                if (Flat(lastSeen - p).magnitude > 1.2f) MoveTo(lastSeen, dt);
+                else Face(lastSeen + Quaternion.Euler(0f, age * 90f, 0f) * Vector3.forward); // turns about, looking
+                return true;
+            }
+            // the next warm target: a Siphon's lantern
+            Raider best = null; float bd = seekM * seekM;
+            foreach (var g in All) { if (g == this || g.dead || g.hunter || g.brute || !g.raider) continue; float d = Flat(g.pos - p).sqrMagnitude; if (d < bd) { bd = d; best = g; } }
+            if (best != null)
+            {
+                if (seek != 1) { seek = 1; Telemetry.Log("kindler_seek", "on", "lantern", "m", Mathf.Sqrt(bd)); }
+                if (bd > 9f) MoveTo(best.pos, dt); else Face(best.pos);
+                return true;
+            }
+            if (HeatSeek.Nearest(p, seekM, out var mp))
+            {
+                if (seek != 2) { seek = 2; Telemetry.Log("kindler_seek", "on", "machine", "m", Flat(mp - p).magnitude); }
+                if (Flat(mp - p).magnitude > 2f) MoveTo(mp, dt); else Face(mp);
+                return true;
+            }
+            if (ClingOn && EngineCore.I) { if (seek != 3) { seek = 3; Telemetry.Log("kindler_seek", "on", "engine"); } hState = 7; return true; } // nothing warm: the Engine
+            return false;
+        }
+
+        // M1-05 push 2 (Director lock 19:13, sys-siphon-take-ore): the NEAREST loot of any kind (a heap, a chest, a drill buffer, a loaded
+        // belt tile, the ORE half of the Engine's tray), re-picked each think and when the target empties. Never the fuel chamber, the pack,
+        // the Master or the Engine itself. A sack with something in it goes home once no loot is left; an empty one wrecks the nearest
+        // factory building, then the next (siphon_wreck_when_empty). With nothing at all it waits, then leaves (siphon_idle_leave_s).
+        void SiphonThink(Vector3 p)
+        {
+            float bd = float.MaxValue;
+            void Try(object t, Vector3 at) { float d = Flat(at - p).sqrMagnitude; if (d < bd) { bd = d; target = t; tpos = at; } }
+            foreach (var pl in Spill.All) if (pl && pl.ore.Count > 0) Try(pl, pl.transform.position);
+            foreach (var c in Chest.All) if (c != null && !c.wrecked && c.items.Count > 0) Try(c, c.Centre);
+            bool belts = Knobs.GetI("siphon_rob_belts", 1) == 1;
+            foreach (var b in Grid.all)
+            {
+                if (b == null || b.wrecked) continue;
+                if (b is Drill dr) { if (dr.buffer.Count > 0) Try(dr, dr.Centre); }
+                else if (belts && b is BeltTile bt && bt.Count > 0) Try(bt, bt.Centre);
+            }
+            if (Knobs.GetI("siphon_take_ore_tray", 1) == 1 && EngineCore.I && EngineCore.I.SiphonOreLeft > 0) Try(TrayTarget, Fight.WallPoint(NearestSide(p), p, 1.2f));
+            if (target != null) return;
+            if (loot.Count > 0) { GoHome("loot_gone"); return; } // 1c: nothing left to take: home with what it carries
+            if (Knobs.GetI("siphon_wreck_when_empty", 1) == 1)
+            {
+                foreach (var b in Grid.all) if (b != null && !b.wrecked && !(b is EngineDock)) Try(b, b.Centre);
+                if (target != null) { if (!wrecked0) { wrecked0 = true; Telemetry.Log("siphon_wreck", "kind", ((Building)target).kind.ToString()); } wrecking = true; return; }
+                if (Knobs.GetI("siphon_home_when_yard_gone", 1) == 1) { GoHome("yard_gone"); return; } // Director (dir-siphon-pack-v01): every factory building is gone: home
+                idle = true; return;
+            }
+            if (Knobs.GetI("siphon_bite_engine", 0) == 0) { idle = true; return; } // 1b: nothing at all: wait at the warm edge, then leave
+            int best = NearestOpen(p);
+            if (best < 0) { fleeing = true; return; }
+            targetEngine = true; tpos = Fight.WallPoint(best, p);
+        }
+        bool wrecked0; // telemetry: the first time this Siphon turns on the factory
+
+        static readonly object TrayTarget = new object(); // M1-05 push 2: the Engine's ore tray (not a Building or a Spill)
+        static int NearestSide(Vector3 p)
+        {
+            int best = 0; float bs = float.MaxValue;
+            for (int s = 0; s < 4; s++) { float d = Flat(Fight.WallPoint(s, p) - p).sqrMagnitude; if (d < bs) { bs = d; best = s; } }
+            return best;
+        }
+
         static int NearestOpen(Vector3 p)
         {
             int best = -1; float bs = float.MaxValue;
@@ -307,16 +407,21 @@ namespace GrandEngine
         {
             if (target is Drill d) return d.size.x * 0.5f + 0.9f;
             if (target is Chest) return 1.2f;
+            if (wrecking && target is Building wb) return Mathf.Max(wb.size.x, wb.size.y) * 0.5f + 0.9f;
             if (target is Building tb && IsTurret(tb)) return tb.size.x * 0.5f + 1.2f;
             return 0.9f;
         }
 
         bool TakeOne()
         {
-            if (target is Spill pl) { if (!pl || pl.ore.Count == 0) return false; loot.Add(pl.TakeOne()); }
-            else if (target is Chest c) { if (!c.Alive || c.wrecked || c.items.Count == 0) return false; loot.Add(c.Steal()); }
-            else if (target is Drill d) { if (!d.Alive || d.wrecked || d.buffer.Count == 0) return false; loot.Add(d.Steal()); }
+            string from;
+            if (target is Spill pl) { if (!pl || pl.ore.Count == 0) return false; loot.Add(pl.TakeOne()); from = "spill"; }
+            else if (target is Chest c) { if (!c.Alive || c.wrecked || c.items.Count == 0) return false; loot.Add(c.Steal()); from = "chest"; }
+            else if (target is Drill d) { if (!d.Alive || d.wrecked || d.buffer.Count == 0) return false; loot.Add(d.Steal()); from = "buffer"; }
+            else if (target is BeltTile bt) { if (!bt.Alive || bt.wrecked || bt.Count == 0) return false; loot.Add(bt.TakeFront()); from = "belt"; }
+            else if (ReferenceEquals(target, TrayTarget)) { var e = EngineCore.I; if (!e || !e.SiphonOre(out var ot)) return false; loot.Add(ot); from = "ore_tray"; }
             else return false;
+            if (raider) Telemetry.Log("siphon_take", "from", from, "ore", loot[loot.Count - 1].ToString());
             Lunge(0.6f);
             view.ShowSack();
             return true;
@@ -391,13 +496,26 @@ namespace GrandEngine
                     return;
                 }
             }
-            if (!brute && Thief) Shoulder(dir);
+            if (!brute && Thief && !PackAngry) Shoulder(dir);
             Step(dir, dt);
         }
 
         // M1-08 (lead-enemy-attacks-v01): a Master in a Siphon's way gets shouldered aside (knockback + small damage), it doesn't stop
         static bool Thief => Knobs.GetI("fight_siphon_thief", 1) == 1;
-        public bool idle; public float idleT; // M1-05 1b: a Siphon with nothing to steal, waiting at the warm edge
+        public bool idle; public float idleT;
+        // M1-05 push 2 (Lead 12-06): a Siphon going home logs why (loot_gone: nothing left to take, home with what it carries;
+        // yard_gone: no factory building left). The first yard_gone of a raid is noted in the bot report too.
+        public static int HomeYardGone, HomeLootGone;
+        void GoHome(string why)
+        {
+            fleeing = true;
+            if (why == "yard_gone") { if (HomeYardGone++ == 0) Fight.Note("SIPHONS HOME: every factory building is destroyed"); } else HomeLootGone++;
+            Telemetry.Log("siphon_home", "why", why, "loot", loot.Count, "age_s", age);
+        }
+        public bool wrecking; // M1-05 push 2 (Director 19:13): no loot left anywhere, so it is wrecking a factory building
+        // M1-05 push 2 (one page v03 §6): the Kindler's warm target. tracking = it has the Master; searchT > 0 = it lost them and
+        // searches lastSeen; seek = what it goes for now (0 Master, 1 a Siphon's lantern, 2 a running machine, 3 the Engine)
+        public bool tracking; public float searchT; public Vector3 lastSeen; public int seek = -1; // M1-05 1b: a Siphon with nothing to steal, waiting at the warm edge
         // M1-08b Siphon kneel (Lead call on lead-enemy-attacks-v01, "kneels 5 s at a running fire"): once per raid, when a Siphon
         // first reaches the warm ring's edge on its way in (the moving edge on its side, Power.HeatS), it kneels fight_siphon_kneel_s
         // facing the Engine, then rushes the coal as before. Only the Engine's fire counts, and only while Running: a COLD Engine
@@ -450,7 +568,7 @@ namespace GrandEngine
 
         void Step(Vector3 dir, float dt, float mult = 1f)
         {
-            pos += dir * Speed * mult * dt;
+            pos += dir * Speed * mult * DragMult * dt;
             rot = Quaternion.Slerp(rot, Quaternion.LookRotation(dir), 1f - Mathf.Exp(-10f * dt));
         }
 
@@ -564,6 +682,7 @@ namespace GrandEngine
                 if (best != null && bd > 16f) MoveTo(best.pos, dt);
                 return;
             }
+            if (KindlerSeek(en, pd, dt)) return; // M1-05 push 2: the warmest body within kindler_seek_m (never breaks a cling: states 1-7 ran above)
             // up close: bite
             if (pd < 1.5f)
             {
@@ -935,10 +1054,11 @@ namespace GrandEngine
         }
 
         // ---------------- hits, death, escape ----------------
-        public void Hit(float dmg, Vector3 dir)
+        public void Hit(float dmg, Vector3 dir, bool master = true) // master: the Master's hit (a turret's is not)
         {
             if (dead) return;
             if (v2) { HitV2(dmg, dir, SurfacePoint(dir)); return; } // Knocker v2: armour zones (no point: the surface facing the hit)
+            if (PackSiphon) { PackHit(dmg, dir, master); return; } // M1-05 push 3: anger, down, the pack
             if (Calling) dmg *= Knobs.Get("caller_call_dmg_mult", 1.5f); // E3e: planted and calling, its core is open
             hp -= dmg;
             if (Clinging) KnockOff(dir, "hit"); // M1-08: a hit shakes a Kindler off
@@ -1019,6 +1139,7 @@ namespace GrandEngine
             Sfx.Die(brute);
             Gibs(p + Vector3.up * 0.7f, brute ? 10 : 5, brute ? 0.3f : 0.18f, new Color(0.15f, 0.12f, 0.16f), 4f, 4f);
             Telemetry.Log("gleaner_kill", "brute", brute, "breach", breach, "loot", loot.Count, "dropped", drop.Count, "strike", strike);
+            if (PackSiphon) PackDied(p); // push 3: helpers, fear, the rout
             Remove();
         }
 

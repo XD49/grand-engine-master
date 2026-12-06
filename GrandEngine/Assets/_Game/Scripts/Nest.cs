@@ -40,6 +40,7 @@ namespace GrandEngine
         public static void Tick()
         {
             if (I) { I.Live(); return; }
+            if (Knobs.GetI("nests_on", 0) == 0) return; // M1-05 (Lead call): no nests in M1, so no herald Knocker either; the code stays for later
             if (nextAt < 0)
             {
                 if (!Tech.Done.Contains("automation")) return; // nests come with tier 1
