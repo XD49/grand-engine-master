@@ -37,7 +37,7 @@ namespace GrandEngine
         bool Angry => angryT > 0f;
         void Provoke(bool spread)
         {
-            if (hp <= 0f) return;
+            if (hp <= 0f || PackSiphon) return; // push 3: a pack Siphon's anger is the pack's (SiphonPack.cs)
             bool was = Angry;
             angryT = Knobs.Get("fight_hit_aggro_s", 6f); fleeing = false; thinkT = 0f;
             if (!was) Telemetry.Log("raider_aggro", "kind", brute ? "knocker" : hunter ? "hunter" : "siphon", "joined", !spread);
@@ -98,6 +98,7 @@ namespace GrandEngine
         // ---------------- the sim step (Sim.Step calls this once per fixed step) ----------------
         public static void StepAll(float dt)
         {
+            PackStep(dt);
             if (All.Count == 0) { StepMs = 0f; if (clingsSet > 0) EngineCore.Clings = clingsSet = 0; RangedShells.Step(dt); return; } // M1-08: clear only a count this step wrote
             var t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             // the brain runs at fight_raider_hz (60) inside each sim step: its timers (wind-ups, tells, think) were tuned
@@ -161,6 +162,7 @@ namespace GrandEngine
                 else { MoveTo(en.transform.position, dt, true); return; }
             }
             if (hunter) { HunterTick(en, playerOk, pd, dt); return; }
+            if (PackTick(en, playerOk, pd, dt)) return; // M1-05 push 3: angry / downed / helping (SiphonPack.cs)
             // Siphon: after a strike it backs off for fight_siphon_backoff_s, then comes again
             if (backT > 0f)
             {
@@ -376,7 +378,8 @@ namespace GrandEngine
             {
                 foreach (var b in Grid.all) if (b != null && !b.wrecked && !(b is EngineDock)) Try(b, b.Centre);
                 if (target != null) { if (!wrecked0) { wrecked0 = true; Telemetry.Log("siphon_wreck", "kind", ((Building)target).kind.ToString()); } wrecking = true; return; }
-                fleeing = true; return; // Director (dir-siphon-pack-v01): every factory building is gone: home
+                if (Knobs.GetI("siphon_home_when_yard_gone", 1) == 1) { fleeing = true; return; } // Director (dir-siphon-pack-v01): every factory building is gone: home
+                idle = true; return;
             }
             if (Knobs.GetI("siphon_bite_engine", 0) == 0) { idle = true; return; } // 1b: nothing at all: wait at the warm edge, then leave
             int best = NearestOpen(p);
@@ -493,7 +496,7 @@ namespace GrandEngine
                     return;
                 }
             }
-            if (!brute && Thief) Shoulder(dir);
+            if (!brute && Thief && !PackAngry) Shoulder(dir);
             Step(dir, dt);
         }
 
@@ -556,7 +559,7 @@ namespace GrandEngine
 
         void Step(Vector3 dir, float dt, float mult = 1f)
         {
-            pos += dir * Speed * mult * dt;
+            pos += dir * Speed * mult * DragMult * dt;
             rot = Quaternion.Slerp(rot, Quaternion.LookRotation(dir), 1f - Mathf.Exp(-10f * dt));
         }
 
@@ -1042,10 +1045,11 @@ namespace GrandEngine
         }
 
         // ---------------- hits, death, escape ----------------
-        public void Hit(float dmg, Vector3 dir)
+        public void Hit(float dmg, Vector3 dir, bool master = true) // master: the Master's hit (a turret's is not)
         {
             if (dead) return;
             if (v2) { HitV2(dmg, dir, SurfacePoint(dir)); return; } // Knocker v2: armour zones (no point: the surface facing the hit)
+            if (PackSiphon) { PackHit(dmg, dir, master); return; } // M1-05 push 3: anger, down, the pack
             if (Calling) dmg *= Knobs.Get("caller_call_dmg_mult", 1.5f); // E3e: planted and calling, its core is open
             hp -= dmg;
             if (Clinging) KnockOff(dir, "hit"); // M1-08: a hit shakes a Kindler off
@@ -1126,6 +1130,7 @@ namespace GrandEngine
             Sfx.Die(brute);
             Gibs(p + Vector3.up * 0.7f, brute ? 10 : 5, brute ? 0.3f : 0.18f, new Color(0.15f, 0.12f, 0.16f), 4f, 4f);
             Telemetry.Log("gleaner_kill", "brute", brute, "breach", breach, "loot", loot.Count, "dropped", drop.Count, "strike", strike);
+            if (PackSiphon) PackDied(p); // push 3: helpers, fear, the rout
             Remove();
         }
 

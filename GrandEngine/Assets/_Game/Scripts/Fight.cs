@@ -261,7 +261,7 @@ namespace GrandEngine
         public static void Make()
         {
             Quiet = false; On = false; holsterAt = -1f; IsoCamera.Mode = ViewMode.Third; Aiming = false; Blend = 1; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
-            TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = LeftEmpty = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
+            TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = LeftEmpty = Held = Lost = RaidKills = 0; Raider.PackReset(); sun = null; LastKillAt = Vector3.zero;
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
@@ -564,6 +564,7 @@ namespace GrandEngine
             if (!sun) { var go = GameObject.Find("Sun"); if (go) { sun = go.GetComponent<Light>(); if (sun) { sunC = sun.color; sunI = sun.intensity; } } }
             Note($"RAID: {what} from {from}{(side2 >= 0 ? $" + the {SideName(side2)}" : "")} ({points} points, haul {Director.Haul:0}, tell {tell:0.0}s, {waves.Count} groups over {SumGaps():0}s, evo {Evo:0.00})");
             Telemetry.Log("raid", "side", SideName(RaidSide), "side2", side2 >= 0 ? SideName(side2) : "", "gleaners", RaidSize, "hunters", RaidHunters, "brutes", RaidBrutes, "points", points, "haul", Director.Haul, "tell", tell, "nest", fromNest, "groups", waves.Count, "span", SumGaps());
+            Raider.PackRaidStart(RaidSize, raidLive); // push 3: the rout counts this raid's Siphons
             StartTally(RaidSize + RaidBrutes + RaidHunters);
         }
         static bool firstHintShown;

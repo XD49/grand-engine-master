@@ -65,7 +65,7 @@ namespace GrandEngine
                     else
                     {
                         if (tr.brute && Vector3.Dot(tr.rot * Vector3.forward, -dir) > K("turret_plate_cos", 0.5f)) dmg *= K("turret_plate_mult", 0.25f); // the Knocker's front plate
-                        tr.Hit(dmg, dir);
+                        tr.Hit(dmg, dir, false); // push 3: a turret's hit does not anger the pack
                     }
                     if (tr.dead) { Kills++; Telemetry.Log("turret_kill", "kind", tr.brute ? "knocker" : tr.hunter ? "hunter" : "siphon"); }
                 }
