@@ -273,7 +273,14 @@ namespace GrandEngine
             if (target != null) return;
             foreach (var c in Chest.All) { if (c == null || c.wrecked || c.items.Count == 0) continue; float d = Flat(c.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = c; tpos = c.Centre; } }
             if (target != null) return;
+            // M1-05 push 2 (Systems: raid 1 what is at stake): the ORE half of the Engine's twin tray, at the nearest face (never the fuel chamber, never the pack)
+            if (!brute && !hunter && Knobs.GetI("siphon_take_ore_tray", 1) == 1 && EngineCore.I && EngineCore.I.SiphonOreLeft > 0)
+            { target = TrayTarget; tpos = Fight.WallPoint(NearestSide(p), p, 1.2f); return; }
             foreach (var b in Grid.all) { if (!(b is Drill dr) || dr.wrecked || dr.buffer.Count == 0) continue; float d = Flat(dr.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = dr; tpos = dr.Centre; } }
+            if (target != null) return;
+            // M1-05 push 2: the nearest loaded belt tile (a backed-up belt holds ~3 a tile)
+            if (!brute && !hunter && Knobs.GetI("siphon_rob_belts", 1) == 1)
+                foreach (var b in Grid.all) { if (!(b is BeltTile bt) || bt.wrecked || bt.Count == 0) continue; float d = Flat(bt.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = bt; tpos = bt.Centre; } }
             if (target != null) return;
             if (!Calm) foreach (var b in Grid.all) { if (!(b is Drill dr) || dr.wrecked) continue; float d = Flat(dr.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = dr; tpos = dr.Centre; } } // an empty drill gets bitten
             if (target != null) return;
@@ -296,6 +303,14 @@ namespace GrandEngine
             return best;
         }
 
+        static readonly object TrayTarget = new object(); // M1-05 push 2: the Engine's ore tray (not a Building or a Spill)
+        static int NearestSide(Vector3 p)
+        {
+            int best = 0; float bs = float.MaxValue;
+            for (int s = 0; s < 4; s++) { float d = Flat(Fight.WallPoint(s, p) - p).sqrMagnitude; if (d < bs) { bs = d; best = s; } }
+            return best;
+        }
+
         static int NearestOpen(Vector3 p)
         {
             int best = -1; float bs = float.MaxValue;
@@ -313,10 +328,14 @@ namespace GrandEngine
 
         bool TakeOne()
         {
-            if (target is Spill pl) { if (!pl || pl.ore.Count == 0) return false; loot.Add(pl.TakeOne()); }
-            else if (target is Chest c) { if (!c.Alive || c.wrecked || c.items.Count == 0) return false; loot.Add(c.Steal()); }
-            else if (target is Drill d) { if (!d.Alive || d.wrecked || d.buffer.Count == 0) return false; loot.Add(d.Steal()); }
+            string from;
+            if (target is Spill pl) { if (!pl || pl.ore.Count == 0) return false; loot.Add(pl.TakeOne()); from = "spill"; }
+            else if (target is Chest c) { if (!c.Alive || c.wrecked || c.items.Count == 0) return false; loot.Add(c.Steal()); from = "chest"; }
+            else if (target is Drill d) { if (!d.Alive || d.wrecked || d.buffer.Count == 0) return false; loot.Add(d.Steal()); from = "buffer"; }
+            else if (target is BeltTile bt) { if (!bt.Alive || bt.wrecked || bt.Count == 0) return false; loot.Add(bt.TakeFront()); from = "belt"; }
+            else if (ReferenceEquals(target, TrayTarget)) { var e = EngineCore.I; if (!e || !e.SiphonOre(out var ot)) return false; loot.Add(ot); from = "ore_tray"; }
             else return false;
+            if (raider) Telemetry.Log("siphon_take", "from", from, "ore", loot[loot.Count - 1].ToString());
             Lunge(0.6f);
             view.ShowSack();
             return true;
