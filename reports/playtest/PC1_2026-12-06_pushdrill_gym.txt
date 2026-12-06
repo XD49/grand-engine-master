@@ -1,0 +1,32 @@
+Gym loaded; PushDrill.I True; ignite_needs_ore before 1; God True
+drill started: ignite_needs_ore now 0, at lever True
+on the deck: AtLever True pos (1.05, 3.98, -21.99)
+engine state after F: Burning, count 12
+[0:04] bar 1.0% steps 0 bonus 0 stalls 0 alive 8 eng Burning heat 30 out 0.81 base 0.81 overtime 0
+[0:23] bar 7.0% steps 7 bonus 50 stalls 0 alive 0 eng Burning heat 62 out 1.45 base 0.85 overtime 0
+[0:43] bar 14.0% steps 8 bonus 50 stalls 0 alive 0 eng Burning heat 80 out 1.53 base 0.85 overtime 0
+[1:04] bar 20.3% steps 0 bonus 0 stalls 1 alive 4 eng Burning heat 30 out 0.84 base 0.84 overtime 0
+[1:24] bar 25.0% steps 0 bonus 0 stalls 1 alive 4 eng Burning heat 30 out 0.84 base 0.84 overtime 0
+[1:44] bar 29.7% steps 0 bonus 0 stalls 1 alive 8 eng Burning heat 30 out 0.84 base 0.84 overtime 0
+[2:04] bar 35.8% steps 6 bonus 45 stalls 1 alive 8 eng Burning heat 57 out 1.34 base 0.84 overtime 0
+[2:24] bar 42.8% steps 8 bonus 45 stalls 1 alive 6 eng Burning heat 71 out 1.51 base 0.84 overtime 0
+[2:49] bar 49.6% steps 0 bonus 0 stalls 2 alive 6 eng Idle heat 0 out 0.83 base 0.83 overtime 0
+[3:11] bar 54.0% steps 0 bonus 0 stalls 2 alive 6 eng Idle heat 0 out 0.63 base 0.63 overtime 0
+[3:33] bar 57.8% steps 0 bonus 0 stalls 2 alive 8 eng Idle heat 0 out 0.63 base 0.63 overtime 0
+[3:54] bar 61.7% steps 0 bonus 0 stalls 2 alive 7 eng Idle heat 0 out 0.63 base 0.63 overtime 0
+[4:16] bar 66.1% steps 0 bonus 0 stalls 2 alive 13 eng Idle heat 0 out 0.78 base 0.78 overtime 0
+[4:38] bar 71.0% steps 0 bonus 0 stalls 2 alive 14 eng Idle heat 0 out 0.83 base 0.83 overtime 0
+[5:00] bar 76.1% steps 0 bonus 0 stalls 2 alive 21 eng Idle heat 0 out 0.83 base 0.83 overtime 0
+[5:22] bar 81.1% steps 0 bonus 0 stalls 2 alive 21 eng Idle heat 0 out 0.83 base 0.83 overtime 0
+[5:44] bar 86.1% steps 0 bonus 0 stalls 2 alive 19 eng Idle heat 0 out 0.83 base 0.83 overtime 0
+[6:06] bar 91.2% steps 0 bonus 0 stalls 2 alive 29 eng Idle heat 0 out 0.83 base 0.83 overtime 1
+[6:28] bar 96.2% steps 0 bonus 0 stalls 2 alive 26 eng Idle heat 0 out 0.83 base 0.83 overtime 1
+END: running False done True at 6:44, bar 100.0%, revs 25, max steps 8, best held 8, stalls 2, max alive 35, overtime 2
+waves seen: 0:04 1 heat spike | 0:50 2 Whistles + Kindlers | 1:40 3 Knockers + Stokers (W) | 2:30 4 swarm, 3 Whistles, Siphons | 3:02 F2 a face falls | 3:24 5 Old Knocker, Knockers, Stokers | 4:12 6 Kindlers at the lever | 4:34 the Ladle (Titan stand-in) | 5:00 7 everything | 6:01 overtime 1 (x1.15) | 6:41 overtime 2 (x1.32)
+knob after the drill ended: ignite_needs_ore 1
+console errors during the drill (before leaving the Gym): 49531
+2nd drill running True, ignite_needs_ore 0
+normal game: drill alive False, ignite_needs_ore 1, ForgeIn 0, count 0
+normal game, 10 coal and no ore: Tier0 True, LoadNeed '   add ore to ignite', IgniteBlock 'ADD ORE TO IGNITE'
+console errors/exceptions 49668, warnings 0
+  x49668 MissingReferenceException: The object of type 'UnityEngine.Material' has been destroyed but you are still trying to access it. @ UnityEngine.Object+MarshalledUnityObject.TryThrowEditorNullExceptionObject (UnityEngine.Object unityObj, System.String parameterName) (at <ce4b698a1545417984c287b50b67fc95>:0)

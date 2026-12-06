@@ -1,0 +1,2 @@
+gym knocker v2: 121 s real, 121 s game, 10 spawns, 16 knockers, peak alive 3, after clear 0
+console errors/exceptions 0, warnings 0
