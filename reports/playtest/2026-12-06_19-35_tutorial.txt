@@ -1,0 +1,24 @@
+active=True line='Gather the spilled coal and ore (0/18)' pile=18 belts=0 canMine=False unlocked belt/ins/drill/wall/lab/chest=False/False/False/False/False/True
+29 pickups [Fill the fuel and ore basins]
+30 pickups [Fill the fuel and ore basins] belt unlocked? False
+30 hand_in -> belt True belts=14
+ignite [Shift gears (0/3)]
+2 short [Shift gears (2/3)]
+3 shifts [Ship the burn, then walk down and pick up the bars]
+ship -> canMine True [Ship the burn, then walk down and pick up the bars]
+bars [Mine coal (0/15)]
+mined 15 [Mine iron ore (0/10)] drill False
+mined 20 -> drill True
+mined 9 iron (step 6b) [Mine iron ore (9/10)]
+mined 10 iron -> step 7 [Ship again before it cools (F at the lever)]
+ship2 [Craft a drill (Tab), place it on coal (B: build view)]
+drill [Belt the drill to the engine]
+belt_in [Put an inserter beside the engine]
+20 belts -> inserter True
+ins_in [Feed two kinds of ore together]
+combo -> lab True [Pick your first research]
+research [] done=True
+10 kills -> wall True
+hint now: 'A new side of the engine is open.'
+tier0=True loadNeed='   load 8 more to ignite' canIgnite=False mine=0.8 eat=2.5 hot_margin=10
+PASS if: steps advance 1..12 in order, done=True, belt/drill/inserter/lab/wall all True
