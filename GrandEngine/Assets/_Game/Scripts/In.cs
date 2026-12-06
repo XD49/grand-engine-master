@@ -39,7 +39,7 @@ namespace GrandEngine
         public static bool ShiftHeld { get { var k = Keyboard.current; return k != null && (k.leftShiftKey.isPressed || k.rightShiftKey.isPressed); } }
 
         public static bool Held(K key) { if (FakeHeld.Contains(key)) return true; var c = Ctl(key); return c != null && c.isPressed; }
-        public static bool Down(K key) { if (fakeDown.TryGetValue(key, out var f) && f == Time.frameCount) return true; var c = Ctl(key); return c != null && c.wasPressedThisFrame; }
+        public static bool Down(K key) { if (fakeDown.TryGetValue(key, out var f) && f == Time.frameCount) return true; if (!BuildStamp.Dev && (key == K.Mark || key == K.SoundSet || key == K.SoundMix)) return false; var c = Ctl(key); return c != null && c.wasPressedThisFrame; }
 
         public static Vector2 Mouse => FakeMouseWorld.HasValue && Camera.main ? (Vector2)Camera.main.WorldToScreenPoint(FakeMouseWorld.Value) : UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.position.ReadValue() : Vector2.zero;
         public static bool LeftDown => fakeLeftFrame == Time.frameCount || UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame;

@@ -12,6 +12,10 @@ namespace GrandEngine
     {
         static string text;
         public static bool IsBuild => !Application.isEditor && Load() != "";
+        // dev keys (F1 test maps, F2 tuning, F6 drill panel, F7/F8 sound switches, F9 notes, F10/F11 layout, F12 debug numbers):
+        // always in the editor and dev players; in a Build A player only with the launch argument -dev (Lead 12-06). Bot args are separate.
+        static int dev = -1;
+        public static bool Dev { get { if (dev < 0) dev = !IsBuild || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dev") >= 0 ? 1 : 0; return dev == 1; } }
         public static string Text { get { string t = Load(); return t != "" ? t : Application.isEditor ? "editor" : "dev"; } }
         static string Load()
         {

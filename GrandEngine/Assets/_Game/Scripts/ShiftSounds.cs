@@ -32,6 +32,8 @@ namespace GrandEngine
             ticks = new AudioClip[10];
             for (int i = 0; i < 10; i++) { int k = i; ticks[i] = Bake(0.06f, (d, sr) => TickFn(d, sr, k)); }
         }
+        // Locked snd-shift-rewards (2026-12-02): in set B, good and perfect (v1/v2) shifts keep set A; missed stays B (knob 0 = all B)
+        static bool Picks => Knobs.GetI("snd_shift_picks", 1) == 1;
         static AudioClip LB(string n) { var c = Resources.Load<AudioClip>("Sfx_engine/" + n); return c ? c : null; }
         static AudioClip L(string n) { var c = Resources.Load<AudioClip>("Sfx/" + n); if (!c) Debug.LogWarning("ShiftSounds: missing Resources/Sfx/" + n); return c; }
 
@@ -57,10 +59,10 @@ namespace GrandEngine
             {
                 float pu = Mathf.Pow(2f, Mathf.Min(Mathf.Max(0, PerfectRun - 1), 12) / 12f);
                 Play(bang, 0.42f, 0.05f);
-                var bs = SoundSet.B ? bonusB : bonus;
+                var bs = SoundSet.B && !Picks ? bonusB : bonus;
                 Play(bs[Random.Range(0, bs.Length)], 0.95f, 0.08f, pu);
             }
-            else if (r == 1) { Play(bang, 0.42f, 0.05f); Play(SoundSet.B ? bellB : bell, 0.6f, 0.08f); }
+            else if (r == 1) { Play(bang, 0.42f, 0.05f); Play(SoundSet.B && !Picks ? bellB : bell, 0.6f, 0.08f); }
             else Play(SoundSet.B ? failB : fail, 0.6f, 0.05f);
         }
 

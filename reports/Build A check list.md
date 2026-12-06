@@ -21,9 +21,12 @@ Branch `coder1/build-a`. Coder 1 wrote this without Unity (home PC quiet); PC1 d
 - [ ] **Quit:** Quit closes the game, and the log ends with `quit` then `session_end`.
 - [ ] The first-10 opening plays as in the editor (start pile, ore, the crank, the first fire). Frame rate stays steady at the target resolution.
 
+- [ ] **Dev keys off:** F1, F2, F6, F7, F8, F9, F10, F11 and F12 do nothing. Launch with `-dev` and they work again. session_start says `"dev_on":false` (true with `-dev`). Bot arguments still work.
+- [ ] **Sound picks with no switch touched:** the gun is take B, the Kindler death is take B, and hits play the v02 armour/weak clips. Good and perfect shifts keep the old (A) sounds and a missed shift plays B. The loudness mix is the new one: the factory ducks in a fight.
+
 ## After the director's 30 minutes
 Collect `PlaytestLogs/session_*.jsonl` from the build folder. One file per launch. The F9 markers are the director's "feeling" notes.
 
 ## Not covered yet
-- Dev keys stay live in the player (tuning panel, F7/F8 sound switches, F9 markers, bot args). Say if Build A should lock any of them.
 - The log name is `session_<date>_<time>.jsonl`, not `.log`: the existing bot and report tools read the jsonl.
+- J (craft a clip) is still a live key. It is in Coder 2's Fight.cs and not a debug view.
