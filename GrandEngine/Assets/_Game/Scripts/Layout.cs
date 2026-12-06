@@ -255,7 +255,7 @@ namespace GrandEngine
                 int af = Knobs.GetI("stair_apron_from", 8); // P2: tile +-8, rows 0-4 (the walk-in lane to the foot landing); column 9 stays buildable
                 if (Knobs.GetI("stair_count", 2) >= 2 && row < Knobs.GetI("stair_apron_out", 3) && a >= af && a < af + Knobs.GetI("stair_apron_along", 3)) return "Keep the stair foot clear";
                 if (Knobs.GetI("centre_bay_low", 1) == 1 && row < Knobs.GetI("centre_bay_depth", 5) && a <= Knobs.GetI("centre_bay_half", 6)
-                    && k != BKind.Belt && k != BKind.Inserter && k != BKind.Splitter && k != BKind.Wall && k != BKind.Chest) return "Only low parts around the bar shelf: belts, inserters, splitters, chests, walls";
+                    && k != BKind.Belt && k != BKind.Underground && k != BKind.Inserter && k != BKind.Splitter && k != BKind.Wall && k != BKind.Chest) return "Only low parts around the bar shelf: belts, inserters, splitters, chests, walls"; // C1-3: underground belts too
             }
             return null;
         }

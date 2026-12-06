@@ -210,7 +210,7 @@ namespace GrandEngine
                 var l = lanes[i]; var other = lanes[1 - i];
                 if (!l.busy) continue;
                 l.lp = l.p;
-                float next = Mathf.Min(1f, l.p + Tune.BeltSpeed * 0.8f * Tech.BeltMult * dt);
+                float next = Mathf.Min(1f, l.p + BeltTile.Speed * dt); // C1-3: the belt's lane speed knob (belt_speed x Tech.BeltMult)
                 if (l.p <= Hold && next > Hold && InMiddle(other)) { l.p = Hold; continue; } // wait for the gap
                 if (l.p <= Hold && next > Hold) turn = 1 - i; // we went first; the other lane goes first next time
                 l.p = next;
