@@ -29,10 +29,11 @@ namespace GrandEngine
 
         // ---- the Sump ----
         public static bool SumpPlaced; public static Vector3 SumpPos; public static int SumpCx, SumpCz;
+        static EngineCore sumpEngine; // the Engine the Sump was placed from: a new world (new Engine) places it again
         public static float Stored;        // warmth the Sump has soaked up and not spent
         public static int Waiting;         // Siphons bought, waiting at the Sump for their group
         public static int Sent, Raids;     // Siphons sent and raids started (tests, overlay)
-        public static float Added, Soaked, Absorbed; // totals: added by buildings, soaked by cells, absorbed by the Sump
+        public static float Added, Soaked, Absorbed, Lost; // Lost: over the Sump's store cap // totals: added by buildings, soaked by cells, absorbed by the Sump
 
         static string[] rateKey; static float[] rate;
 
@@ -41,7 +42,7 @@ namespace GrandEngine
             for (int i = 0; i < liveN; i++) { w[live[i]] = 0f; dw[live[i]] = 0f; }
             liveN = 0; used = 0; free.Clear(); slotOf.Clear();
             Working = DefaultWorking;
-            SumpPlaced = false; Stored = 0f; Waiting = Sent = Raids = 0; Added = Soaked = Absorbed = 0f;
+            SumpPlaced = false; sumpEngine = null; Stored = 0f; Waiting = Sent = Raids = 0; Added = Soaked = Absorbed = Lost = 0f;
         }
 
         public static float Cell => Mathf.Max(1f, Knobs.Get("warmth_cell_m", 16f));
@@ -70,6 +71,7 @@ namespace GrandEngine
             live[liveN++] = s;
             return s;
         }
+        static int SlotFor(int x, int z, bool make) => make ? Slot(x, z) : slotOf.TryGetValue(Key(x, z), out int s) ? s : -1;
         static void Grow()
         {
             int n = w.Length * 2;
@@ -78,16 +80,38 @@ namespace GrandEngine
 
         public static void Add(Vector3 p, float v) { if (v <= 0f) return; CellOf(p, out int x, out int z); int s = Slot(x, z); w[s] += v; Added += v; }
 
+        // The Sump stands warmth_sump_m from the Engine on warmth_sump_bearing_deg, at least warmth_sump_ring_gap_m outside the raid
+        // spawn ring (Fight.EdgeFar), inside the map (Layout.MapHalf - warmth_sump_edge_m) when the map leaves room for both, and
+        // off ore and buildings: it steps outward until its warmth_sump_clear_m square is free. Placed once the Engine exists.
         public static void PlaceSump()
         {
-            var e = EngineCore.I ? EngineCore.I.transform.position : Vector3.zero; e.y = 0f;
-            float deg = Knobs.Get("warmth_sump_bearing_deg", 0f);
-            SumpPos = e + Quaternion.Euler(0f, deg, 0f) * Vector3.forward * Knobs.Get("warmth_sump_m", 100f);
-            float lim = Mathf.Max(0f, Layout.MapHalf - Knobs.Get("warmth_sump_edge_m", 10f)); // always on the map (Layout.MapHalf, never a typed number)
-            SumpPos.x = Mathf.Clamp(SumpPos.x, -lim, lim); SumpPos.z = Mathf.Clamp(SumpPos.z, -lim, lim);
+            var eng = EngineCore.I;
+            var e = eng ? eng.transform.position : Vector3.zero; e.y = 0f;
+            var dir = Quaternion.Euler(0f, Knobs.Get("warmth_sump_bearing_deg", 0f), 0f) * Vector3.forward;
+            float ring = Fight.EdgeFar + Knobs.Get("warmth_sump_ring_gap_m", 10f);
+            float lim = Mathf.Max(0f, Layout.MapHalf - Knobs.Get("warmth_sump_edge_m", 10f)); // never a typed map size
+            float rMap = lim / Mathf.Max(Mathf.Abs(dir.x), Mathf.Abs(dir.z), 1e-3f); // how far along the bearing the map allows (from the Engine)
+            float r = Mathf.Max(Knobs.Get("warmth_sump_m", 100f), ring);
+            if (r > rMap && rMap >= ring) r = rMap; // the map wins only if the Sump still stays outside the ring
+            float step = 2f, rTop = Mathf.Max(r, rMap) + 40f; // past the map edge only if nothing inside is free
+            float start = r;
+            while (r <= rTop && !Clear(e + dir * r)) r += step;
+            if (r > rTop) r = start; // nowhere free: keep the first spot (logged)
+            SumpPos = e + dir * r;
             CellOf(SumpPos, out SumpCx, out SumpCz);
-            SumpPlaced = true;
-            Telemetry.Log("sump_placed", "x", SumpPos.x, "z", SumpPos.z);
+            SumpPlaced = true; sumpEngine = eng;
+            Telemetry.Log("sump_placed", "x", SumpPos.x, "z", SumpPos.z, "r", r, "ring", ring, "map", lim, "moved", r - start);
+        }
+        static bool Clear(Vector3 p)
+        {
+            int h = Mathf.CeilToInt(Knobs.Get("warmth_sump_clear_m", 5f)), px = Mathf.RoundToInt(p.x), pz = Mathf.RoundToInt(p.z);
+            for (int x = px - h; x <= px + h; x++)
+                for (int z = pz - h; z <= pz + h; z++)
+                {
+                    var t = new Vector2Int(x, z);
+                    if (Grid.map.ContainsKey(t) || Grid.deposits.ContainsKey(t)) return false;
+                }
+            return true;
         }
 
         // building kind -> warmth a minute (warmth_rate_<kind name in lower case>); the keys are built once, the values re-read each step
@@ -111,7 +135,7 @@ namespace GrandEngine
         public static void Step(float dt)
         {
             if (dt <= 0f || !Source) return;
-            if (!SumpPlaced) PlaceSump();
+            if (EngineCore.I && (!SumpPlaced || sumpEngine != EngineCore.I)) PlaceSump(); // when the Engine exists; again on a new world
             // 1) working buildings give off warmth into their cell
             ReadRates();
             foreach (var b in Grid.all)
@@ -121,7 +145,7 @@ namespace GrandEngine
                 if (r > 0f) Add(b.Centre, r / 60f * dt);
             }
             // 2) spread: a share of each cell above the floor goes to its four neighbours (moves warmth, never makes it)
-            float share = Mathf.Clamp01(Knobs.Get("warmth_spread_per_s", 0.02f) * dt), floor = Knobs.Get("warmth_spread_min", 0.15f);
+            float share = Mathf.Clamp01(Knobs.Get("warmth_spread_per_s", 0.1f) * dt), floor = Knobs.Get("warmth_spread_min", 0.15f), newMin = Knobs.Get("warmth_new_cell_min", 0.0002f);
             int n = liveN; // cells made this step get their share next step
             for (int i = 0; i < n; i++)
             {
@@ -130,9 +154,13 @@ namespace GrandEngine
                 int x = cx[s], z = cz[s];
                 if (x == SumpCx && z == SumpCz) continue; // the Sump drinks its cell; it passes nothing on
                 float out4 = v * share * 0.25f;
+                bool make = out4 >= newMin; // a share under warmth_new_cell_min (per step) goes only to a neighbour that already holds warmth: no new cell for dust
                 // the slot first: Slot may grow the arrays, and dw[Slot(..)] would write into the old one
-                int a = Slot(x + 1, z), b = Slot(x - 1, z), c = Slot(x, z + 1), d = Slot(x, z - 1);
-                dw[s] -= out4 * 4f; dw[a] += out4; dw[b] += out4; dw[c] += out4; dw[d] += out4;
+                int a = SlotFor(x + 1, z, make), b = SlotFor(x - 1, z, make), c = SlotFor(x, z + 1, make), d = SlotFor(x, z - 1, make);
+                int sent = 0;
+                if (a >= 0) { dw[a] += out4; sent++; } if (b >= 0) { dw[b] += out4; sent++; }
+                if (c >= 0) { dw[c] += out4; sent++; } if (d >= 0) { dw[d] += out4; sent++; }
+                dw[s] -= out4 * sent;
             }
             // 3) apply, soak, the Sump drinks its cell; dead cells go back to the pool
             float soak = Knobs.Get("warmth_soak_per_min", 0.1f) / 60f * dt, eps = 1e-4f;
@@ -150,15 +178,17 @@ namespace GrandEngine
                     live[i] = live[--liveN];
                 }
             }
-            // 4) the Sump spends: a Siphon for each sump_cost_siphon; a group of sump_group leaves as a raid
+            // 4) the Sump spends. Stored is capped (sump_store_max; over it the warmth is lost). It buys Siphons up to one group; a raid
+            // is exactly sump_group Siphons and cannot leave while a Siphon of the last Sump raid waits to spawn or is alive (state only).
             float cost = Mathf.Max(0.01f, Knobs.Get("sump_cost_siphon", 4f));
-            int cap = Knobs.GetI("sump_wait_max", 40);
-            while (Stored >= cost && Waiting < cap) { Stored -= cost; Waiting++; Telemetry.Log("sump_buy", "waiting", Waiting); }
             int group = Mathf.Max(1, Knobs.GetI("sump_group", 6));
-            if (Waiting >= group)
+            float cap = Knobs.Get("sump_store_max", cost * group * 2f);
+            if (Stored > cap) { Lost += Stored - cap; Stored = cap; }
+            while (Stored >= cost && Waiting < group) { Stored -= cost; Waiting++; Telemetry.Log("sump_buy", "waiting", Waiting); }
+            if (Waiting >= group && !Fight.SumpRaidLive)
             {
-                int go = Waiting; Waiting = 0; Sent += go; Raids++;
-                Fight.SumpRaid(go, SumpPos);
+                Waiting -= group; Sent += group; Raids++;
+                Fight.SumpRaid(group, SumpPos);
             }
         }
     }

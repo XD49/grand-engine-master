@@ -195,7 +195,7 @@ namespace GrandEngine
         static float fireT;
         static bool swoopPending;
         static bool lowWarned;
-        struct Pending { public float at; public int side; public bool brute, breach, biter, raider, stray, hasPos, hunter, shriek, caller, ranged; public float spread; public Vector3 pos; public Building chew; public int front; public bool hasG; public Vector3 gpos; } // R3: front = front id + 1 (0 none); gpos = the group's point on its front
+        struct Pending { public float at; public int side; public bool brute, breach, biter, raider, stray, hasPos, hunter, shriek, caller, ranged; public float spread; public Vector3 pos; public Building chew; public int front; public bool hasG; public bool sump; public Vector3 gpos; } // R3: front = front id + 1 (0 none); gpos = the group's point on its front
         // #36 pounce token. Coder 2 (fight gap 1): fight_pounce_tokens hunters may hold it at once (was 1), staggered by
         // fight_pounce_stagger_s so two never leap on the same beat; a holder may take it from fight_pounce_take_m (it
         // dash-flanks in from there; was 9 m and a straight walk).
@@ -350,7 +350,7 @@ namespace GrandEngine
             }
             // Swarmling packs (raid 1: first_raid_swarm in first_raid_swarm_packs; raid 2+: swarm_share of the points). At most
             // swarm_max_alive at once: the rest of a pack waits at the front and comes as room opens.
-            if (swarmPacks.Count > 0 && Knobs.GetI("enemy_swarm_on", 0) == 0) swarmPacks.Clear(); // C2-A: the swarm is off in M1 by knob
+            if (swarmPacks.Count > 0 && Warmth.Source && Knobs.GetI("enemy_swarm_on", 0) == 0) swarmPacks.Clear(); // C2-A: the swarm is off in M1 by knob
             for (int i = 0; i < swarmPacks.Count; i++)
             {
                 var sp = swarmPacks[i]; if (T < sp.at) continue;
@@ -400,7 +400,7 @@ namespace GrandEngine
         public static int SwarmPacksLeft => swarmPacks.Count; public static float SwarmPackAt(int i) => swarmPacks[i].at; public static int SwarmPackN(int i) => swarmPacks[i].n;
         public static void StartRaid(int points, int knockers)
         {
-            Raids++;
+            CountRaid();
             // M1-05 (Systems - M1 on one page v03 §2): raids 1..5 come from the raid table; from raid 6 the shipping formula x raid_points_mult
             bool row = TableRow(Raids, out int tS, out int tK, out int tW); float tPts = 0f;
             if (row) { tPts = tS + tK * Mathf.Max(1, Knobs.GetI("hunter_points", 2)) + tW * Knobs.Get("swarm_points", 0.25f); points = Mathf.Max(1, Mathf.RoundToInt(tPts)); }
@@ -623,21 +623,33 @@ namespace GrandEngine
         public static void SumpRaid(int n, Vector3 at)
         {
             if (n <= 0) return;
-            Raids++; RaidSize = n; RaidBrutes = 0; RaidHunters = 0; RaidCallers = RaidRanged = 0; Evo = 0f;
+            Director.CountRaid(); CountRaid(); RaidSize = n; RaidBrutes = 0; RaidHunters = 0; RaidCallers = RaidRanged = 0; Evo = 0f;
             Raider.PackRaidStart(n, raidLive);
             StartTally(n);
             int side = SideOfPos(at); float gap = Knobs.Get("sump_spawn_gap_s", 0.4f);
-            for (int i = 0; i < n; i++) pending.Add(new Pending { at = T + i * gap, side = side, raider = true, hasPos = true, pos = at });
+            for (int i = 0; i < n; i++) pending.Add(new Pending { at = T + i * gap, side = side, raider = true, hasPos = true, pos = at, sump = true });
             Note($"RAID: {n} Siphons from the Sump (warmth reached it: {Warmth.Absorbed:0.0} so far)");
             Flash("SIPHONS are coming from the Sump", new Color(1f, 0.55f, 0.3f));
             Telemetry.Log("raid_start", "source", "warmth", "siphons", n, "absorbed", Warmth.Absorbed);
         }
+        static void CountRaid() => Raids++; // C2-A: the one place Fight.Raids goes up (StartRaid and SumpRaid)
+        // C2-A: a Sump raid is still out while one of its Siphons waits to spawn or is alive (state only, no timer)
+        public static bool SumpRaidLive
+        {
+            get
+            {
+                foreach (var p in pending) if (p.sump) return true;
+                foreach (var r in Raider.All) if (r != null && r.fromSump && !r.dead) return true;
+                return false;
+            }
+        }
         public static void ClearPending() => pending.Clear(); // tests
+        public static void SpawnNow(Vector3 at, bool brute, bool hunter) => Spawn(new Pending { raider = true, hasPos = true, pos = at, brute = brute, hunter = hunter }); // tests
         public static int PendingRaiders { get { int n = 0; foreach (var p in pending) if (p.raider) n++; return n; } } // tests
-        // C2-A: the enemies that are off in M1 (Kindler, Knocker, swarm, Caller, ranged); 1 turns one back on
-        static bool EnemyOn(Pending p) =>
-            p.hunter ? Knobs.GetI("enemy_kindler_on", 0) == 1 : p.brute ? Knobs.GetI("enemy_knocker_on", 0) == 1 :
-            p.caller ? Knobs.GetI("enemy_caller_on", 0) == 1 : p.ranged ? Knobs.GetI("enemy_ranged_on", 0) == 1 : true;
+        // C2-A: under warmth (raid_source 1) the enemies that are off in M1 (Kindler, Knocker, swarm, Caller, ranged); 1 turns one back on. raid_source 0: all as before
+        static bool EnemyOn(Pending p) => !Warmth.Source ||
+            (p.hunter ? Knobs.GetI("enemy_kindler_on", 0) == 1 : p.brute ? Knobs.GetI("enemy_knocker_on", 0) == 1 :
+             p.caller ? Knobs.GetI("enemy_caller_on", 0) == 1 : p.ranged ? Knobs.GetI("enemy_ranged_on", 0) == 1 : true);
 
         public static void SpawnStrays(int n)
         {
@@ -807,7 +819,7 @@ namespace GrandEngine
             var g = Gleaner.Make(at, p.hasG ? SideOfPos(at) : p.side, p.brute, p.breach, p.hunter, p.caller, p.ranged);
             g.front = p.front;
             if (p.shriek) Sfx.Squeal(true); // the pack announces itself
-            g.biter = p.biter; g.raider = p.raider; g.stray = p.stray; g.chewTile = p.chew;
+            g.biter = p.biter; g.raider = p.raider; g.stray = p.stray; g.chewTile = p.chew; g.r.fromSump = p.sump;
             if (p.raider && !p.caller && !p.ranged && (!p.brute || Knobs.Get("grown_knocker", 0f) > 0f) && Random.value < Evo * Knobs.Get("evo_grown_share_max", 0.7f)) g.Grow(); // evolution A
         }
 

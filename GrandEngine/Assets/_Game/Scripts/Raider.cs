@@ -29,6 +29,7 @@ namespace GrandEngine
         public bool hunter; // #36: the hunter (working name Glowplug): wants the Driver, never ore or buildings
         int hState; float hT; Vector3 hFrom, hTo; bool hHit; float orbitDir = 1f; // 0 circle, 1 tell, 2 leap, 3 stuck, 4 dash, 5 cling (player), 6 cling (engine), 7 to the engine
         float dashCd, dashT; Vector3 dashTo; // fight gap 2: the hunter's dash (flank in / jink on the circle)
+        public bool fromSump; // C2-A: sent by the Sump (one Sump raid at a time: Fight.SumpRaidLive)
         public bool stray; // retune 2: with stray_biters 0, a stray never goes for the Driver (it wants buffers and spills)
         bool Calm => stray && Knobs.GetI("stray_biters", 0) == 0;
         // E1 (playtest 2026-12-04, Coder 1): shot = they turn on you. A raider you hit drops its ore run and goes for you for

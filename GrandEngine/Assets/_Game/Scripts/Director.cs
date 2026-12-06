@@ -19,6 +19,7 @@ namespace GrandEngine
         public static float Strain, Haul, InBandT, TotalT;
         public static bool Holding, Shrink;
         public static int HeldWaves, Strays, RaidCount;
+        public static void CountRaid() => RaidCount++; // C2-A: the one place RaidCount goes up (the Director's raids and the Sump's)
         public static int SessionRaids; // retune 3: raids since the game was loaded (not reset by Reset), for the surge ramp
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void NewSession() => SessionRaids = 0;
         public static float SurgeMult => 1f + Mathf.Min(K("surge_ramp", 0.05f) * SessionRaids, K("surge_ramp_max", 0.5f));
@@ -124,7 +125,7 @@ namespace GrandEngine
                 burnWaitT = burning ? burnWaitT + dt : 0f;
                 if (!burning || burnWaitT >= K("tell_burn_wait_s", 20f))
                 {
-                    burnWaitT = 0f; Fight.Attention = 0f; RaidCount++; strayVisits = 0; Shrink = false; HeldWaves = 0;
+                    burnWaitT = 0f; Fight.Attention = 0f; CountRaid(); strayVisits = 0; Shrink = false; HeldWaves = 0;
                     lastRaidT = Fight.T; if (gapDue) Telemetry.Log("raid_gap_due", "min", K("smelt_raid_max_gap_min", 8f));
                     Fight.StartRaid(PointsNow, KnockersNow());
                     SessionRaids++;

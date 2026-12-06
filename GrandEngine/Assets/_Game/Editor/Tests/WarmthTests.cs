@@ -14,7 +14,12 @@ namespace GrandEngine.Tests
             if (EngineCore.I) { Object.DestroyImmediate(EngineCore.I.gameObject); EngineCore.I = null; }
             Knobs.Set("raid_source", 1f);
         }
-        [TearDown] public void Down() { Warmth.Reset(); Fight.ClearPending(); Grid.Clear(); Knobs.Reload(); FreshStatics.End(); }
+        [TearDown] public void Down()
+        {
+            foreach (var g in Object.FindObjectsByType<Gleaner>()) Object.DestroyImmediate(g.gameObject);
+            Raider.All.Clear(); Gleaner.All.Clear(); Raider.PackReset();
+            Warmth.Reset(); Fight.ClearPending(); Grid.Clear(); Knobs.Reload(); FreshStatics.End();
+        }
 
         static void Run(float s) { for (float t = 0f; t < s; t += Dt) Warmth.Step(Dt); }
         static void Smelters(int n) { for (int i = 0; i < n; i++) Grid.Register(new Smelter { origin = new Vector2Int(i * 3, 0), kind = BKind.Smelter }); }
@@ -23,7 +28,6 @@ namespace GrandEngine.Tests
         public void NoMachines_NoRaid_In30SimMinutes()
         {
             Run(30f * 60f);
-            Assert.IsTrue(Warmth.SumpPlaced, "the Sump stands from the start");
             Assert.AreEqual(0f, Warmth.Added); Assert.AreEqual(0, Warmth.LiveCells);
             Assert.AreEqual(0, Warmth.Raids); Assert.AreEqual(0, Warmth.Sent); Assert.AreEqual(0, Fight.PendingRaiders);
         }
@@ -46,7 +50,7 @@ namespace GrandEngine.Tests
         [Test]
         public void TheSump_SendsASiphon_WhenItHasFour()
         {
-            Knobs.Set("sump_cost_siphon", 4f); Knobs.Set("sump_group", 1f); Knobs.Set("warmth_soak_per_min", 0f);
+            Knobs.Set("sump_cost_siphon", 4f); Knobs.Set("sump_group", 1f); Knobs.Set("warmth_soak_per_min", 0f); Knobs.Set("sump_store_max", 100f);
             Warmth.PlaceSump();
             Warmth.Add(Warmth.SumpPos, 3.9f); Warmth.Step(Dt);
             Assert.AreEqual(0, Warmth.Sent, "3.9 is not enough");
@@ -58,21 +62,65 @@ namespace GrandEngine.Tests
         }
 
         [Test]
-        public void TheSump_StaysOnTheMap_ReadFromLayoutMapHalf()
+        public void TheSump_OutsideTheSpawnRing_OnTheMap_OffBuildings()
         {
+            float gap = Knobs.Get("warmth_sump_ring_gap_m", 10f);
             Knobs.Set("warmth_sump_m", 5000f); Knobs.Set("warmth_sump_bearing_deg", 45f);
             Warmth.PlaceSump();
             float lim = Layout.MapHalf - Knobs.Get("warmth_sump_edge_m", 10f);
             Assert.LessOrEqual(Mathf.Abs(Warmth.SumpPos.x), lim + 1e-3f); Assert.LessOrEqual(Mathf.Abs(Warmth.SumpPos.z), lim + 1e-3f);
-            Knobs.Set("warmth_sump_m", 100f); Knobs.Set("warmth_sump_bearing_deg", 0f);
+            // a small map (map half 60): the Sump stays outside the spawn ring, even past the map edge
+            Knobs.Set("map_half_m", 60f); Knobs.Set("warmth_sump_m", 30f); Knobs.Set("warmth_sump_bearing_deg", 0f);
             Warmth.PlaceSump();
-            Assert.AreEqual(100f, Warmth.SumpPos.z, 1e-3f, "the 100 m knob fits inside today's map");
+            Assert.GreaterOrEqual(Warmth.SumpPos.magnitude, Fight.EdgeFar + gap - 1e-3f, "outside the 57 m ring");
+            // a building on the spot: it steps outward until its square is free
+            Knobs.Reload(); Knobs.Set("raid_source", 1f);
+            float r0 = Mathf.Max(100f, Fight.EdgeFar + gap);
+            var w = new Wall { origin = new Vector2Int(0, Mathf.RoundToInt(r0)), kind = BKind.Wall }; Grid.Register(w);
+            Warmth.PlaceSump();
+            Assert.Greater(Warmth.SumpPos.z, r0, "moved outward off the building");
+            int h = Mathf.CeilToInt(Knobs.Get("warmth_sump_clear_m", 5f)), px = Mathf.RoundToInt(Warmth.SumpPos.x), pz = Mathf.RoundToInt(Warmth.SumpPos.z);
+            for (int x = px - h; x <= px + h; x++) for (int z = pz - h; z <= pz + h; z++) Assert.IsFalse(Grid.map.ContainsKey(new Vector2Int(x, z)), "its square is free");
+        }
+
+        [Test]
+        public void ABurstOfWarmth_OneRaidOfAGroup_TheNextOnlyWhenTheFirstIsGone()
+        {
+            Knobs.Set("warmth_soak_per_min", 0f);
+            Warmth.PlaceSump();
+            Warmth.Add(Warmth.SumpPos, 10000f); Warmth.Step(Dt);
+            Assert.AreEqual(1, Warmth.Raids); Assert.AreEqual(6, Fight.PendingRaiders, "exactly sump_group");
+            Assert.LessOrEqual(Warmth.Stored, 48f); Assert.Greater(Warmth.Lost, 9000f, "over the store cap is lost");
+            for (int i = 0; i < 200; i++) Warmth.Step(Dt);
+            Assert.AreEqual(1, Warmth.Raids, "no second raid while the first is still out");
+            Assert.AreEqual(6, Warmth.Waiting, "the next group waits");
+            Fight.ClearPending(); // they spawned:
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            var g = Gleaner.Make(new Vector3(0f, 0f, 60f), 0, false, false); g.raider = true; g.r.fromSump = true;
+            Warmth.Step(Dt);
+            Assert.AreEqual(1, Warmth.Raids, "one of them is alive");
+            g.r.dead = true;
+            Warmth.Step(Dt);
+            Assert.AreEqual(2, Warmth.Raids, "the first is gone: the next leaves");
+            Assert.AreEqual(6, Fight.PendingRaiders);
+        }
+
+        [Test]
+        public void NoiseSource_BrutesAndHuntersStillSpawn_WarmthSourceTheyAreOff()
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            Knobs.Set("raid_source", 0f);
+            Fight.SpawnNow(new Vector3(0f, 0f, 50f), true, false); Fight.SpawnNow(new Vector3(5f, 0f, 50f), false, true);
+            Assert.AreEqual(2, Object.FindObjectsByType<Gleaner>().Length, "raid_source 0: a Knocker and a Kindler spawn as before");
+            Knobs.Set("raid_source", 1f);
+            Fight.SpawnNow(new Vector3(0f, 0f, 60f), true, false); Fight.SpawnNow(new Vector3(5f, 0f, 60f), false, true);
+            Assert.AreEqual(2, Object.FindObjectsByType<Gleaner>().Length, "warmth: off by enemy_*_on 0");
         }
 
         [Test]
         public void Spread_NeverCreatesWarmth()
         {
-            Knobs.Set("warmth_soak_per_min", 0f); Knobs.Set("warmth_spread_per_s", 0.3f);
+            Knobs.Set("warmth_soak_per_min", 0f); Knobs.Set("warmth_spread_per_s", 0.3f); Knobs.Set("warmth_spread_min", 0.001f);
             Warmth.PlaceSump();
             Warmth.Add(new Vector3(-200f, 0f, -200f), 50f); Warmth.Add(new Vector3(-150f, 0f, -230f), 20f); // far from the Sump
             float prev = Warmth.Total;
