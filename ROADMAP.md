@@ -27,8 +27,8 @@ See `reports/Lead - Milestone 1 v2.md`. Jobs and done lists: `reports/Lead - M1 
 | Seat | NOW | NEXT |
 |---|---|---|
 | Lead | Plan, design, numbers, merges | Milestone 2 page |
-| Coder 1 | C1-1 smelters in a row | C1-2 ore patches and map, C1-3 two-lane belts, C1-4 heat, C1-5 unlocks, C1-6 new bot |
-| Coder 2 | C2-A warmth brings them (after pushes 2 and 3 merge) | C2-B turret, wall and first guns behind research |
+| Coder 1 | C1-4 heat as an amount (C1-1 to C1-3 merged) | DEL-1, C1-5 unlocks, C1-6 new bot, scale job 2 |
+| Coder 2 | Stopped (C2-A merged) | C2-B turret, wall and first guns behind research, after C1-5 |
 | QA (PC1) | Owed reports on the waiting branches, then each new branch | Bot baseline after C1-6 |
 | Art and Layout | On call | Grey boxes for the Engine, Tap, Ground Shaft, smelter |
 | UI, Sound, Grand Mechanist, Systems, Level Designer | **Parked** | Sound and UI return for the feel pass after M1 is fun |
