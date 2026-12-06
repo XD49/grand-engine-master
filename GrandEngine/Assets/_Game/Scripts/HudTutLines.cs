@@ -13,12 +13,16 @@ namespace GrandEngine
     {
         public static bool TitleUp, PromptUp;
         const float TitleS = 3.1f, TitleIn = 0.2f, TitleOut = 0.4f;
-        static bool IsStepTitle(string t) => t == Tutorial.TitleC1 || t == Tutorial.TitleC4;
+        // the step title now in the flash slot: C4's title has the same words as the ENGINE FROZEN flash, so a title is known by
+        // where it came from (TakeTitle / a HUD shot), not by its text
+        static string stepTitle;
+        static bool IsStepTitle(string t) => t != null && t == stepTitle;
         string coldObj = ""; float coldObjA, coldDoneT = -1f;
 
         void TutLinesUpdate(float dt)
         {
-            if (Tutorial.TakeTitle(out var t, out var c)) { flash = t; flashColor = c; flashT = TitleS; }
+            if (Tutorial.TakeTitle(out var t, out var c)) { flash = t; flashColor = c; flashT = TitleS; stepTitle = t; }
+            if (flashT <= 0f || flash != stepTitle) stepTitle = null; // over, or another flash took the slot
             TitleUp = flashT > 0f && IsStepTitle(flash);
             string want = RevScreen.On ? "" : HudShot.On && HudShot.ColdLine != null ? HudShot.ColdLine : Tutorial.ColdLine; // + HUD shots
             bool titleHold = TitleUp && flashT > TitleOut && !(HudShot.On && HudShot.ColdLine != null); // the objective starts as the title begins to fade

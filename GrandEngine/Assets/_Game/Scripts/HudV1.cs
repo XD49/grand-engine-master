@@ -58,7 +58,7 @@ namespace GrandEngine
         // 12-06 UI bug fix: hidden in a fight or at the lever, not just because the smelter is lit
         public static bool HotbarHidden => (EngineCore.I && EngineCore.I.AtLever) || Fight.On;
         string oneHint = ""; float oneHintT;
-        static bool warnedSeal; static int fightsSeen; bool wasFight;
+        static bool warnedSeal; bool wasFight;
         static Texture2D starTex;
         static Font mono; static Font Mono => mono ? mono : (mono = Font.CreateDynamicFontFromOSFont(new[] { "Consolas", "Courier New" }, 14));
 
@@ -81,7 +81,11 @@ namespace GrandEngine
             var e = EngineCore.I;
             hotbarK = Mathf.MoveTowards(hotbarK, HotbarHidden ? 0f : 1f, dt / (e.AtLever ? 0.35f : 0.25f));
             oneHintT -= dt;
-            if (Fight.On && !wasFight) { if (fightsSeen++ < 2) ShowHint("WASD move   SHIFT run   LEFT fire   RIGHT aim   H holster   B build view"); }
+            var en0 = Engineer.I;
+            // HUD shots check #1, Lead call: the key row once, 8 s, at the start of a new world (no save yet: each world is new); never in a raid.
+            // The pause screen keeps the full key list.
+            if (!keysShown && en0) { keysShown = true; oneHint = KeyRow; oneHintT = 8f; }
+            if ((Fight.On || HudShot.On) && oneHint == KeyRow) oneHintT = 0f; // + not in the HUD shots
             wasFight = Fight.On;
             var en = Engineer.I;
             if (!warnedSeal && en && en.Hint.StartsWith("Hold E: Pry open")) { warnedSeal = true; ShowHint("If you go down while the seal is open, it fails."); }
@@ -95,6 +99,7 @@ namespace GrandEngine
         // L4 hint under the objective: 1.5 s + 0.3 s per word, at least 3 s
         public static float HintTime(string t) => string.IsNullOrEmpty(t) ? 0f : Mathf.Max(3f, 1.5f + 0.3f * t.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries).Length);
         void ShowHint(string t) { oneHint = t; oneHintT = HintTime(t); }
+        const string KeyRow = "WASD move   SHIFT run   LEFT fire   RIGHT aim   H holster   B build view"; bool keysShown;
 
         // a plate: haze 88%, 2 px steel_hi border at 33%
         Rect Plate(Rect r, float a = 1f)

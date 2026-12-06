@@ -210,13 +210,13 @@ namespace GrandEngine
             if (carryLast >= 0 && n != carryLast) { carryDelta = n - carryLast; carryChangeT = Time.unscaledTime; }
             carryLast = n;
             int cap = Knobs.GetI("carry_cap", 0);
-            bool show = Time.unscaledTime - carryChangeT < Knobs.Get("carry_show_s", 3f)
+            // HUD shots check #2 (ui-carry-autohide): never at 0; otherwise only while it matters (a change in the last 3 s, near the cap, ...)
+            bool show = Knobs.GetI("carry_always", 0) == 1 || n > 0 && (Time.unscaledTime - carryChangeT < Knobs.Get("carry_show_s", 3f)
                 || cap > 0 && n >= cap * Knobs.Get("carry_near_cap", 0.8f)
                 || power
                 || !string.IsNullOrEmpty(en.Hint) && en.Hint.StartsWith("E") && Layout.NearAnyMouth(en.transform.position)
                 || InvOpen
-                || Tutorial.Active && Tutorial.Cur < 3
-                || Knobs.GetI("carry_always", 0) == 1;
+                || Tutorial.Active && Tutorial.Cur < 3);
             carryK = show ? Mathf.MoveTowards(carryK, 1f, dt / 0.1f) : Mathf.MoveTowards(carryK, 0f, dt / 0.3f);
         }
     }

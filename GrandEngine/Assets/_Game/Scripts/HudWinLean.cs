@@ -80,15 +80,15 @@ namespace GrandEngine
             bool reach = InReachOf(dock);
             GUI.Label(new Rect(X(1422f), 302f * k, 400f * k, 30f * k), "THE GRAND ENGINE", T9(18, CBone, true, TextAnchor.MiddleLeft));
             if (CloseX(new Rect(X(1990f), 306f * k, 24f * k, 22f * k), k)) { Open = null; return; }
-            float ix = X(1430f), bx = X(1458f), vx = X(1800f), ic = 22f * k;
+            float ix = X(1432f), bx = X(1458f), vx = X(1800f), ic = 24f * k; // HUD list #7: 24 px icons (the art, not the canvas), #ECE4CE
             // 1 fuel: coal in the chamber / capacity
             float y = 392f * k;
-            Tex(new Rect(ix - ic / 2, y - ic / 2, ic, ic), tCoal, Color.white);
+            IconArt(new Vector2(ix, y), ic, tCoal, CCellFull);
             WinBar(new Rect(bx, y - 7f * k, 330f * k, 14f * k), e.Count / (float)Mathf.Max(1, GameState.Capacity), CAccent);
             GUI.Label(new Rect(vx, y - 14f * k, 120f * k, 28f * k), $"{e.Count}/{GameState.Capacity}", T9(20, CBone, true, TextAnchor.MiddleLeft));
             // 2 trays: Fe / Cu / Au tiles (click = take back, right-click = 10) + the hopper count
             y = 446f * k;
-            Tex(new Rect(ix - ic / 2, y - ic / 2, ic, ic), tOre, Color.white);
+            IconArt(new Vector2(ix, y), ic, tOre, CCellFull);
             for (int i = 1; i < TrayKinds.Length; i++)
             {
                 var t = TrayKinds[i]; int c = e.ForgeInOf(t);
@@ -107,13 +107,13 @@ namespace GrandEngine
             y = 500f * k;
             float integ = GameState.Integrity, cap = Mathf.Max(1f, EngineTree.IntegrityCap);
             bool danger = integ < 25f;
-            Tex(new Rect(ix - ic / 2, y - ic / 2, ic, ic), tIcoIntegrity, danger ? CRingBonus : CCellFull);
+            IconArt(new Vector2(ix, y), ic, tIcoIntegrity, danger ? CRingBonus : CCellFull);
             WinBar(new Rect(bx, y - 7f * k, 330f * k, 14f * k), integ / cap, danger ? CRingBonus : CCellFull);
             GUI.Label(new Rect(vx, y - 14f * k, 120f * k, 28f * k), $"{integ:0}%", T9(20, danger ? CRingBonus : CBone, true, TextAnchor.MiddleLeft));
             // 4 the shelf: bars waiting (click takes them when the engine is not running)
             y = 548f * k;
             var shelf = new Rect(ix - ic / 2, y - 18f * k, 120f * k, 36f * k);
-            Tex(new Rect(ix - ic / 2, y - ic / 2, ic, ic), tIcoBar, Color.white);
+            IconArt(new Vector2(ix, y), ic, tIcoBar, CCellFull);
             GUI.Label(new Rect(bx, y - 18f * k, 100f * k, 36f * k), $"{e.output.Count}", T9(30, CBone, true, TextAnchor.MiddleLeft));
             if (shelf.Contains(Event.current.mousePosition)) Hover(shelf, e.Running ? $"Bars {e.output.Count}" : $"Bars {e.output.Count}   Click: take them");
             if (Clicked(shelf) >= 0 && e.output.Count > 0 && !e.Running)

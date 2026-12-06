@@ -115,7 +115,7 @@ namespace GrandEngine
             if (GameState.Catalysts > 0) raw.Add(new PackStack(Item.Charge, GameState.Catalysts));
             if (Fight.Clips > 0) raw.Add(new PackStack(Item.Clip, Fight.Clips));
             var en = Engineer.I;
-            if (en) foreach (var t in Ore.All) { int c = en.CountOf(t); if (c > 0) raw.Add(new PackStack(Item.Of(t), c)); }
+            if (en) foreach (var t in Ore.All) { int c = HudShot.Carried(en, t); if (c > 0) raw.Add(new PackStack(Item.Of(t), c)); }
             var o = outList; o.Clear();
             foreach (var s in raw)
             {

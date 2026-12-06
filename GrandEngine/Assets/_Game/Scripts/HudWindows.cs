@@ -18,7 +18,7 @@ namespace GrandEngine
 
         static int craftTab; // C4 P1: the last-used MAKE tab is remembered
         internal static void ShotTab(int i) { craftTab = i; } // HUD shots
-        internal void ShotFlash(string t, Color c, float left) { flash = t; flashColor = c; flashT = left; } // HUD shots
+        internal void ShotFlash(string t, Color c, float left, bool title = false) { flash = t; flashColor = c; flashT = left; stepTitle = title ? t : null; } // HUD shots
         static bool onlyCan; float makeScroll; // "Only what I can make [C]", the grid's scroll in lines
         int hoverK = -1, hoverNext = -1;
         string tip = "", tipNext = "";
@@ -49,7 +49,7 @@ namespace GrandEngine
         static int CanMakeNow(MakeTile t)
         {
             var en = Engineer.I; if (!en) return 0;
-            if (t.clip) return Fight.ClipBars > 0 ? (HudShot.On && HudShot.Bars >= 0 ? HudShot.Bars : en.CountOf(OreType.IronBar)) / Fight.ClipBars : 99; // + HUD shots
+            if (t.clip) return Fight.ClipBars > 0 ? HudShot.Carried(en, OreType.IronBar) / Fight.ClipBars : 99; // + HUD shots
             if (Time.unscaledTime - canAt > 0.25f) { canCache.Clear(); canAt = Time.unscaledTime; }
             if (!canCache.TryGetValue(t.r, out int n)) canCache[t.r] = n = Craft.CountCanMake(t.r, 99) * t.r.amount;
             return n;

@@ -235,13 +235,13 @@ namespace GrandEngine
         void CrankBar(EngineCore e, Engineer en, float s, float W, float H)
         {
             bool shot = HudShot.On && HudShot.Crank; // HUD shots: the spin bar forced on
+            if (chuffPill == 1 && Time.frameCount - chuffFrame > 2) chuffPill = 2; // the first crank ended: the hint is gone for good
             if (!en || Fight.On) return;
             if (!shot && (!EngineCore.Continuous || !e.NeedsCrank)) return;
             var p = en.transform.position;
             if (!shot && !(Layout.IgniteOnDeck ? Layout.AtLever(p) : e.InReach(p))) return;
             if (!shot && Power.Frozen && e.ZeroNeed > 0) return; // frozen: the spin bar waits for freeze step 2 (the coal is in)
             EnsureTex(-1f); LeanTex();
-            OnceHint("crank_chuff", "Tap with the chuff for more spin");
             // Lean HUD build sheet v01 (px at 960 high): panel 764,582-1284,644; bar 774-1274 x 14 at y 594; 6 pips of 14 px at y 620
             float k = H / 960f;
             var r = new Rect(W / 2f - 260f * k, 582f * k, 520f * k, 62f * k);
@@ -258,7 +258,19 @@ namespace GrandEngine
                 GUI.DrawTexture(new Rect(cx - d / 2f, 620f * k, d, d), roundTex);
             }
             GUI.color = Color.white;
+            // HUD shots check #4, Lead call: "Tap with the chuff" is a once-only hint pill on the first crank of a world (max 8 s), gone when
+            // that crank ends. It sits under the spin bar: the sheet's pill slot (y 752) is under the crank's key prompt band.
+            if (!shot) { if (chuffPill == 0) { chuffPill = 1; chuffT0 = Time.unscaledTime; } chuffFrame = Time.frameCount; }
+            if (shot || chuffPill == 1 && Time.unscaledTime - chuffT0 < 8f)
+            {
+                const string t = "Tap with the chuff for more spin";
+                var pst = T9(24, CCellFull, false, TextAnchor.MiddleCenter);
+                float tw = pst.CalcSize(new GUIContent(t)).x;
+                var pr = new Rect(W / 2f - tw / 2f - 18f * k, 654f * k, tw + 36f * k, 40f * k);
+                Fill(pr, CPanel); GUI.Label(pr, t, pst);
+            }
         }
+        static int chuffPill, chuffFrame; static float chuffT0; // 0 not yet, 1 showing (the first crank), 2 done for this session
 
         void BurnUI(EngineCore e, Engineer en, float s, float W, float H)
         {

@@ -20,7 +20,8 @@ namespace GrandEngine
         public static int Starve = -1; public static bool StarveCoal = true;
         public static bool Crank; public static float Spin = 0.55f; public static int InTime = 3;
         public static string Prompt;        // null = live; "" = none
-        public static int Bars = -1;        // iron bars carried, for the Clip tile
+        public static int Bars = -1;        // iron bars carried, for the Clip tile and the pack (one source)
+        public static int Carried(Engineer en, OreType t) => t == OreType.IronBar && On && Bars >= 0 ? Bars : en ? en.CountOf(t) : 0; // HUD list #11
         public static int LabNeeded = -1;   // 1 = no lab powered, 0 = one is
         public static bool Dark;            // the lamp mark
         public static string ColdLine, Pill;
@@ -71,8 +72,9 @@ namespace GrandEngine
             {
                 HudShot.Clear(); Hud.Open = null; Hud.InvOpen = Hud.TechOpen = false; Fight.On = false;
                 HudShot.Prompt = ""; // clean shots: no key prompt unless the state has one
+                hud.ShotFlash("", Color.white, 0f); // HUD list #3: no flash carries over from the shot before (hud_crank showed hud_frozen_flash's ENGINE FROZEN)
                 try { set(); } catch (System.Exception ex) { Debug.LogError($"HUDSHOTS {name} could not be set: {ex.Message}"); continue; }
-                yield return new WaitForSecondsRealtime(0.7f);
+                yield return new WaitForSecondsRealtime(name == "tut_c2_hint" ? 4.2f : 0.7f); // tut_c2_hint: 3.5 s more, so the hint pill is up
                 yield return new WaitForEndOfFrame();
                 var tex = ScreenCapture.CaptureScreenshotAsTexture();
                 File.WriteAllBytes(Path.Combine(dir, $"{stamp}_{name}.png"), tex.EncodeToPNG());
@@ -93,7 +95,7 @@ namespace GrandEngine
             yield return ("hud_cold", () => { HudShot.Ring = 2; HudShot.ColdArc = 0.5f; });
             yield return ("hud_frozen", () => Frozen(3));
             yield return ("hud_frozen_flash", () => { Frozen(3); hud.ShotFlash(Hud.FlashFrozen, Frost, 2.4f); });
-            yield return ("hud_crank", () => { HudShot.Ring = 2; HudShot.ColdArc = 0.3f; HudShot.Crank = true; HudShot.Prompt = "F: Crank"; });
+            yield return ("hud_crank", () => { HudShot.Ring = 2; HudShot.ColdArc = 0.3f; HudShot.Crank = true; HudShot.Prompt = "F: Crank"; hud.ShotFlash(Hud.FlashStalled, Tutorial.CTitleIce, 2.4f); }); // COLD ring = ENGINE STALLED
             yield return ("hud_starving_low", () => { HudShot.Ring = 0; HudShot.Starve = 1; });
             yield return ("hud_starving_out", () => { HudShot.Ring = 0; HudShot.Starve = 2; });
             yield return ("hud_lamp_dark", () => { HudShot.Ring = 0; HudShot.Dark = true; });
@@ -102,9 +104,9 @@ namespace GrandEngine
             yield return ("win_tab_fight_no_bar", () => { HudShot.Ring = 0; HudShot.Bars = 0; Hud.ShotTab(3); Hud.InvOpen = true; });
             yield return ("win_research_no_lab", () => { HudShot.Ring = 0; HudShot.LabNeeded = 1; Hud.TechOpen = true; });
             yield return ("win_research_lab", () => { HudShot.Ring = 0; HudShot.LabNeeded = 0; Hud.TechOpen = true; });
-            yield return ("tut_c1", () => { HudShot.Ring = 2; HudShot.ColdArc = 0.8f; HudShot.ColdLine = "Crank the Engine awake"; hud.ShotFlash(Tutorial.TitleC1, Tutorial.CTitleIce, 2.4f); });
+            yield return ("tut_c1", () => { HudShot.Ring = 2; HudShot.ColdArc = 0.8f; HudShot.ColdLine = "Crank the Engine awake"; hud.ShotFlash(Tutorial.TitleC1, Tutorial.CTitleIce, 2.4f, true); });
             yield return ("tut_c2_hint", () => { HudShot.Ring = 2; HudShot.ColdArc = 0.45f; HudShot.ColdLine = "Crank the Engine awake"; HudShot.Pill = "Get inside the warmth"; });
-            yield return ("tut_c4", () => { Frozen(3); HudShot.ColdLine = "Bring coal to the fire"; hud.ShotFlash(Tutorial.TitleC4, Tutorial.CTitleFrost, 2.4f); });
+            yield return ("tut_c4", () => { Frozen(3); HudShot.ColdLine = "Bring coal to the fire"; hud.ShotFlash(Tutorial.TitleC4, Tutorial.CTitleFrost, 2.4f, true); });
         }
     }
 }

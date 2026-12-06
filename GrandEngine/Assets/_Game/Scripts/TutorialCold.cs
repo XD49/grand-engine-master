@@ -8,7 +8,7 @@ namespace GrandEngine
     //   C1 first COLD after step 7:  title "The fire is out" (it IS the first ENGINE STALLED flash), objective "Crank the Engine awake"
     //                                until a ship refills the ring.
     //   C2 hint once: COLD, outside the ring, 12 hp lost to the cold.        C3 hint once: COLD, the falling edge freezes a building.
-    //   C4 first full freeze:        title "Everything froze" (the first ENGINE FROZEN flash), objective "Bring coal to the fire"
+    //   C4 first full freeze:        title "ENGINE FROZEN" (the first ENGINE FROZEN flash, same words), objective "Bring coal to the fire"
     //                                (no count: the freeze pips count it) until the jump start ships.
     //   clips hint once: the gun is empty with no clips carried; skipped if a clip was ever crafted.
     // Titles and objectives wait while the rev view is open, and while a raider is within 20 m (max 10 s). The ring never waits.
@@ -22,7 +22,7 @@ namespace GrandEngine
         static string titleDue; static Color titleCol;
         public static string HintId = "";
         public static readonly Color CTitleIce = new Color(0x78 / 255f, 0xB4 / 255f, 0xEB / 255f), CTitleFrost = new Color(0xF0 / 255f, 0xF6 / 255f, 1f);
-        public const string TitleC1 = "The fire is out", TitleC4 = "Everything froze";
+        public const string TitleC1 = "The fire is out", TitleC4 = Hud.FlashFrozen; // Lead 12-06: one text for the full freeze (was "Everything froze")
         public const float PillHold = 8f, PillIn = 0.3f, PillOut = 0.5f;
 
         // the objective while a COLD step runs ("" = none): it replaces Stage + bar

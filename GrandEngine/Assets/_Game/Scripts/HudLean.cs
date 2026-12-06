@@ -32,6 +32,24 @@ namespace GrandEngine
             if (Event.current.type != EventType.Repaint) return;
             var old = GUI.color; GUI.color = tint; st.Draw(r, false, false, false, false); GUI.color = old;
         }
+        // HUD list #5/#7: the 64 px icons carry wide margins (coal art is 24 of 64 px), so drawn at 36 px they read half size.
+        // IconArt draws the canvas big enough that the art itself spans px (art extents from the PNGs' alpha bounds, 12-06).
+        static float ArtFrac(Texture2D t)
+        {
+            if (!t) return 1f;
+            switch (t.name)
+            {
+                case "hud_icon_coal_64": return 24f / 64f;
+                case "hud_icon_ore_64": return 25f / 64f;
+                case "hud_icon_crank_64": return 45f / 64f;
+                case "hud_icon_ship_64": return 37f / 64f;
+                case "win_icon_integrity_64": return 23f / 64f;
+                case "win_icon_bar_64": return 27f / 64f;
+                case "win_icon_clip_64": return 37f / 64f;
+                default: return 1f;
+            }
+        }
+        static void IconArt(Vector2 c, float px, Texture2D t, Color tint) { float s = px / ArtFrac(t); Tex(new Rect(c.x - s / 2, c.y - s / 2, s, s), t, tint); }
         static void Tex(Rect r, Texture2D t, Color c)
         {
             var old = GUI.color; GUI.color = c;
@@ -149,6 +167,7 @@ namespace GrandEngine
             if (!e.Running) return 1;              // crank it (jump start)
             return 2;                              // ship (the ring waits for a ship)
         }
+        static readonly Color CPipFull = new Color(0xF0 / 255f, 0xF6 / 255f, 1f);
         void FreezeSteps(EngineCore e, float W, float H)
         {
             if (!(Power.Frozen || HudShot.On && HudShot.Frozen) || Fight.On) return; // + HUD shots
@@ -166,16 +185,16 @@ namespace GrandEngine
                 var cell = new Rect(r.x + i * cw + 4f * k, r.y + 4f * k, cw - 8f * k, r.height - 8f * k);
                 bool done = i < cur, now = i == cur;
                 if (now) Border(cell, 2f * k, CRingIce);
-                float ic = 36f * k;
-                var ir = new Rect(cell.center.x - ic / 2, cell.y + (i == 0 ? 6f : 15f) * k, ic, ic);
                 var tint = done || now ? Color.white : CStepFuture;
-                if (icons[i]) Tex(ir, icons[i], tint);
-                else GUI.Label(ir, i == 0 ? "C" : i == 1 ? "F" : "S", T9(24, tint));
+                var ic = i == 0 ? new Vector2(cell.center.x, cell.y + 26f * k) : cell.center; // HUD list #5: the sheet's cell sizes
+                if (i == 0) Ring(ic, 22f * k, 1.5f * k, tint);
+                if (icons[i]) IconArt(ic, (i == 0 ? 30f : 44f) * k, icons[i], tint);
+                else GUI.Label(new Rect(ic.x - 18f * k, ic.y - 18f * k, 36f * k, 36f * k), i == 0 ? "C" : i == 1 ? "F" : "S", T9(24, tint));
                 if (i == 0) // 8 pips: the coal in the chamber
                 {
                     float pd = 6f * k, pg = 3f * k, x0 = cell.center.x - (need * pd + (need - 1) * pg) / 2f;
                     for (int j = 0; j < need; j++)
-                        Fill(new Rect(x0 + j * (pd + pg), cell.yMax - 14f * k, pd, pd), j < have ? (done ? Color.white : CRingIce) : A(CStepFuture, 0.7f));
+                        Fill(new Rect(x0 + j * (pd + pg), cell.yMax - 14f * k, pd, pd), j < have ? CPipFull : CStepFuture); // UI sheet: filled #F0F6FF, empty #6E747E
                 }
                 if (done) TickMark(new Vector2(cell.xMax - 14f * k, cell.y + 18f * k), k);
             }
