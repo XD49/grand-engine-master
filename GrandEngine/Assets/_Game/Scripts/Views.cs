@@ -252,11 +252,11 @@ namespace GrandEngine
         protected override float Height => 1.1f;
         protected override Color GlowColor => new Color(1f, 0.4f, 0.08f);
         // M1 v2 C1-1 play note: a tile of what it is making floats over it (grey box: the item's colour)
-        GameObject makeTag; Material makeMat; OreType? shownMake; bool madeOnce;
+        GameObject makeTag; Renderer makeR; OreType? shownMake; bool madeOnce;
         protected override void BuildMore()
         {
             makeTag = Prim.Box("Making", transform, new Vector3(0.42f, 0.06f, 0.42f), new Vector3(0, 1.35f, 0), Color.white, false);
-            makeMat = makeTag.GetComponent<Renderer>().material;
+            makeR = makeTag.GetComponent<Renderer>(); // shared material per colour: no copy in edit mode, stays batchable
             makeTag.SetActive(false);
         }
         protected override void DrawMore(float dt)
@@ -265,7 +265,7 @@ namespace GrandEngine
             if (madeOnce && m == shownMake) return;
             madeOnce = true; shownMake = m;
             makeTag.SetActive(m.HasValue);
-            if (m.HasValue) makeMat.color = Ore.Color(m.Value);
+            if (m.HasValue) makeR.sharedMaterial = Prim.Mat(Ore.Color(m.Value));
         }
     }
 
