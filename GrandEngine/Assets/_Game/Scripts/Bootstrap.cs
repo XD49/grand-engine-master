@@ -130,7 +130,7 @@ namespace GrandEngine
             var cam = IsoCamera.Make(eng.transform);
             PostFx(cam.GetComponent<Camera>());
             { var al = cam.GetComponent<AudioListener>(); if (al && !al.GetComponent<MasterLimiter>()) al.gameObject.AddComponent<MasterLimiter>(); } // after a restart the engine voice found the old (dying) listener
-            { var hud = new GameObject("HUD"); hud.AddComponent<Hud>(); hud.AddComponent<RevGauge>(); } // RevGauge: the Lab's tachometer (director 2026-12-02)
+            { var hud = new GameObject("HUD"); hud.AddComponent<Hud>(); hud.AddComponent<RevGauge>(); hud.AddComponent<RevScreen>(); } // RevGauge: the Lab's tachometer (director 2026-12-02)
             Tutorial.Begin(world); // tutorial_on: the rigged start, the objective line and the hints
         }
 

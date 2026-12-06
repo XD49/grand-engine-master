@@ -49,7 +49,7 @@ namespace GrandEngine
             var cam = IsoCamera.Make(eng.transform);
             Bootstrap.PostFx(cam.GetComponent<Camera>());
             { var al = cam.GetComponent<AudioListener>(); if (al && !al.GetComponent<MasterLimiter>()) al.gameObject.AddComponent<MasterLimiter>(); }
-            { var hud = new GameObject("HUD"); hud.AddComponent<Hud>(); hud.AddComponent<RevGauge>(); }
+            { var hud = new GameObject("HUD"); hud.AddComponent<Hud>(); hud.AddComponent<RevGauge>(); hud.AddComponent<RevScreen>(); }
             var bench = new GameObject("G1_RevBench");
             bench.AddComponent<RevBench>();
             bench.AddComponent<TuningPanel>();
