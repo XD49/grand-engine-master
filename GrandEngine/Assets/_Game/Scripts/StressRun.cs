@@ -71,14 +71,12 @@ namespace GrandEngine
         string Build()
         {
             map = StressMap.Build(StressMap.Size());
-            if (map.blocks.Count == 0) return "STRESS FAIL: no free patch
-";
+            if (map.blocks.Count == 0) return "STRESS FAIL: no free patch\n";
             int needs = 0, powered = 0;
             foreach (var b in Grid.all) if (Power.Needs(b)) { needs++; if (Power.At(b) > 0.5f) powered++; }
             var mid = map.Middle;
             Engineer.I.transform.position = new Vector3(mid.x, Engineer.I.transform.position.y, mid.z);
-            return $"{map.Head}; {needs} need power, {powered} powered
-";
+            return $"{map.Head}; {needs} need power, {powered} powered\n";
         }
     }
 }
