@@ -7,7 +7,7 @@ Systems, Sun 6 Dec 2026. **PROPOSAL.**
 ## 1. What the gifts used to give, and what replaces it
 | Lost | Was | Now (hard, no gifts) |
 |---|---|---|
-| Stage-end gift pick | Free stock or a mend, every stage | **Nothing.** The stage end is the Engine waking one step (a sound and a flash) and the warm ring growing 15 m (locked radial heat). That growth is the reward, and it's earned |
+| Stage-end gift pick | Free stock or a mend, every stage | **Nothing.** The stage end is the Engine waking one step (a sound and a flash) and the warm ring growing 15 m (coal 50 m × 0.3 per stage, Locked systems-warm-ring-v01). That growth is the reward, and it's earned. **It's kept only while the Engine is warm:** COLD shrinks the ring to zero in 5 min, so a stage's extra room can be lost |
 | Omens | Multipliers on drills, belts and ore | Nothing. The factory runs at its honest rate |
 | The mend pick | Integrity back for free | You mend by hand-feeding parts and shipping (locked coder-integrity-0). No change |
 
@@ -30,7 +30,7 @@ Systems, Sun 6 Dec 2026. **PROPOSAL.**
 ## 3. The tutorial: free stock cut down
 | Knob | Now | New | Why |
 |---|---|---|---|
-| `start_coal_pile` | 20 | **12** | One lighting (load 8) + 4. The rest you dig (S1.6 "coal by hand") |
+| `start_coal_pile` | 20 | **12** | One lighting (load 8, = the warm-ring `ignite_min_load`) + 4. The rest you dig (S1.6 "coal by hand"), which also teaches the jump start |
 | `start_ore_pile` | 10 | **6** | Enough for the first ore + coal load (`ignite_needs_ore`) |
 | `start_belts` (given at the belt unlock) | 24 | **8** | Enough to join one drill at ≤ 8 m. More belts are crafted from iron |
 | `start_clips` | 6 | 6 (locked, director 12-05) | |
@@ -47,6 +47,7 @@ The unlock-by-doing counts stay (mine 20 → drill, carry 30 → belt, place 20 
 - **Bot 45 min:**
   - stage 3 between 0:45 and 1:00;
   - no stall from running out of coal before raid 1, even with the smaller pile;
+  - log `ring_r` and `full_freeze` events. A first-timer bot may go cold; it must never reach a full freeze before stage 1 ends;
   - the tutorial done=True.
 - **Human:**
   - "I had to dig before I could light it twice" is right;
