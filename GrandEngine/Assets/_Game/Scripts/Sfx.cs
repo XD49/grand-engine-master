@@ -17,6 +17,7 @@ namespace GrandEngine
         {
             if (pool != null && pool[0]) return;
             if (!Application.isPlaying) return; // recode sign-off: the sim (Cmds) plays cues; in edit-mode tests there is no sound
+            SimCues.On -= OnCue; SimCues.On += OnCue; // recode part 2: sounds are view reactions to sim cues
             var go = new GameObject("Sfx"); Object.DontDestroyOnLoad(go);
             pool = new AudioSource[10];
             for (int i = 0; i < pool.Length; i++) { pool[i] = go.AddComponent<AudioSource>(); pool[i].playOnAwake = false; pool[i].spatialBlend = 0f; }
@@ -94,6 +95,10 @@ namespace GrandEngine
         }
         public static void Ignite() { Init(); Play(ignite, 0.8f); }
         public static void Ship() { Init(); Play(ship, 0.8f); }
+        static void OnCue(Cue c)
+        {
+            switch (c) { case Cue.Boom: Boom(); break; case Cue.Craft: Craft(); break; case Cue.Stage: Stage(); break; }
+        }
         public static void Boom() { Init(); Play(boom, 1f); }
         public static void Milestone() { Init(); Play(milestone, 0.8f); }
         public static void Stage() { Init(); Play(stage, 0.9f); }

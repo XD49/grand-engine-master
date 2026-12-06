@@ -36,7 +36,7 @@ namespace GrandEngine
                 case Lab lab: if (!lab.Accepts(t)) return false; lab.Take(t, lab.origin); return true;
                 case EngineDock { E: var e }:
                     if (!e.HandFeed(t, via == Via.Window)) return false; // the engine's own rule (HandAccepts: coal, ore, and mend parts; the HUD offers coal and ore)
-                    if (via == Via.Hand && !e.LastFree && (t == OreType.Coal || Ore.Raw(t))) Tutorial.Ev("hand_in", t.ToString()); return true; // C4 P3b: a taken-back item doesn't count twice
+                    if (via == Via.Hand && (t == OreType.Coal || Ore.Raw(t))) Tutorial.HandIn(t); return true; // c4-d3 review item 5: only a re-put of a hand-counted item is skipped
             }
             return false;
         }
@@ -80,7 +80,7 @@ namespace GrandEngine
                 case Chest ch: n = TakeNewest(ch.items, want, max, i => ch.TakeAt(i), got, Fit); break;
                 case Lab lab: n = TakeNewest(lab.items, want, max, i => lab.TakeAt(i), got, Fit); break;
                 case EngineDock { E: var e }:
-                    if (c.tile.y == 1) { if (want.HasValue) for (; n < max && Fit(want.Value) && e.TakeBack(want.Value); n++) got.Add(want.Value); break; } // C4 P3: the trays
+                    if (c.tile.y == 1) { if (want.HasValue) for (; n < max && Fit(want.Value) && e.TakeBack(want.Value); n++) { got.Add(want.Value); Tutorial.TookBack(want.Value); } break; } // C4 P3: the trays
                     if (want.HasValue) n = e.Dock.TakeAll(want.Value, Mathf.Min(max, Pack.Room(want.Value, en, 0, null)), got);
                     else for (; n < max && e.Dock.PeekZone(c.tile.x, out var nb) && Fit(nb) && e.Dock.TakeFromZone(c.tile.x, out var bar); n++) got.Add(bar); // only the bar it takes needs room
                     if (n > 0 && (Via)c.dir == Via.Hand) Tutorial.Ev("bars_taken");
