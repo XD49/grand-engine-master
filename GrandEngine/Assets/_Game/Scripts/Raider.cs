@@ -246,7 +246,7 @@ namespace GrandEngine
                     else { actT = SwingS; Cmds.DamageBuilding(tb.id, Knobs.Get("knocker_turret_dmg", 10f) * HitMult, DmgSource.Brute); lastBite = age; Lunge(1f); Sfx.Bite(); Telemetry.Log("knocker_turret_hit"); }
                 }
                 else if (target is Drill bd && bd.Alive && !bd.wrecked && bd.buffer.Count == 0 && !Calm) { actT = 1f; Cmds.DamageBuilding(bd.id, 1f, DmgSource.Gleaner); lastBite = age; Lunge(1f); Sfx.Bite(); } // the drill itself (a sim command, lands next step)
-                else if (!TakeOne()) { thinkT = 0; target = null; if (loot.Count > 0) fleeing = true; }
+                else if (!TakeOne()) { thinkT = 0; target = null; } // 1c: a pile ran dry: think again (the next loot if any, else home with what it has)
                 else if (loot.Count >= Cap) fleeing = true;
             }
         }
@@ -277,6 +277,7 @@ namespace GrandEngine
             if (target != null) return;
             if (!Calm) foreach (var b in Grid.all) { if (!(b is Drill dr) || dr.wrecked) continue; float d = Flat(dr.Centre - p).sqrMagnitude; if (d < bd) { bd = d; target = dr; tpos = dr.Centre; } } // an empty drill gets bitten
             if (target != null) return;
+            if (loot.Count > 0) { fleeing = true; return; } // 1c: nothing left to take: home with what it carries
             // M1-05 1b: an M1 Siphon never bites the Engine (siphon_bite_engine 0): with nothing to steal it idles (re-checks each think)
             if (!brute && !hunter && Knobs.GetI("siphon_bite_engine", 0) == 0) { idle = true; return; }
             // nothing lying around: go for the engine's winnings at the nearest open side
@@ -1035,7 +1036,7 @@ namespace GrandEngine
         void Escape()
         {
             Fight.Stolen += loot.Count;
-            if (raider) Fight.Escaped++;
+            if (raider) { if (loot.Count > 0) Fight.Escaped++; else Fight.LeftEmpty++; } // 1c: only a raider carrying loot 'got away'
             if (loot.Count > 0) Telemetry.Log("gleaner_escape", "stolen", loot.Count);
             Remove();
         }

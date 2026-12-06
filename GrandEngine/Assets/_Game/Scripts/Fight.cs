@@ -167,8 +167,8 @@ namespace GrandEngine
         public static float TellUntil = -1f; static bool tellHeavy, frontTell, nearDone; static Light sun; static Color sunC; static float sunI;
         public static bool Telling => TellUntil >= 0;
         // the live raid's tally (Build A item 3)
-        static bool raidLive; public static bool RaidLive => raidLive; static int rKills, rStolen, rBroken, rDowns, rEscaped, rSize;
-        public static Vector3 LastKillAt; public static int Escaped, Held, Lost, RaidKills;
+        static bool raidLive; public static bool RaidLive => raidLive; static int rKills, rStolen, rBroken, rDowns, rEscaped, rEmpty, rSize;
+        public static Vector3 LastKillAt; public static int Escaped, LeftEmpty, Held, Lost, RaidKills; // Escaped = got away carrying loot; LeftEmpty = left with nothing
         public static int Kills, Stolen, Downs, Raids, Breaches, BreachFails, Broken, Bites;
         public static float Cracked;
         public static System.Action<string> OnNote;
@@ -243,7 +243,7 @@ namespace GrandEngine
         public static void Make()
         {
             Quiet = false; On = false; IsoCamera.Mode = ViewMode.Third; Aiming = false; Blend = 1; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
-            TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
+            TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = LeftEmpty = Held = Lost = RaidKills = 0; sun = null; LastKillAt = Vector3.zero;
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
             Kills = Stolen = Downs = Raids = Breaches = BreachFails = Broken = Bites = 0; Cracked = 0; lowWarned = false;
@@ -682,10 +682,12 @@ namespace GrandEngine
             if (raidLive) { rSize += size; return; } // overlapping raids report together
             raidLive = true; rSize = size; rShots = rHits = 0; holeSet = false; alarmed = false; chewers.Clear(); LostKinds.Clear();
             rBase = 0; foreach (var b in Grid.all) if (b != null && !(b is EngineDock)) rBase++;
-            rKills = RaidKills; rStolen = Stolen; rBroken = Broken; rDowns = Downs; rEscaped = Escaped;
+            rKills = RaidKills; rStolen = Stolen; rBroken = Broken; rDowns = Downs; rEscaped = Escaped; rEmpty = LeftEmpty;
         }
-        // Held: you stayed up and at most raid_held_escape of the raiders got away. One rule, easy to swap.
-        public static bool RaidHeld(int size, int escaped, int downs) => downs == 0 && escaped <= size * Knobs.Get("raid_held_escape", 0.34f) + 1e-4f;
+        // Held (M1-05 1c): a raid is lost by what was taken or broken. You stayed up, at most raid_held_escape of the raiders got away
+        // carrying loot (empty-handed leavers do not count), and no more than raid_held_wrecked buildings were destroyed. One rule, easy to swap.
+        public static bool RaidHeld(int size, int escaped, int downs, int wrecked = 0) =>
+            downs == 0 && escaped <= size * Knobs.Get("raid_held_escape", 0.34f) + 1e-4f && wrecked <= Knobs.GetI("raid_held_wrecked", 0);
         // raid addendum B/C: what died this raid (by kind), for the quiet line; the base size at the start (death-spiral guard)
         public static readonly List<BKind> LostKinds = new List<BKind>();
         static int rBase;
@@ -695,8 +697,8 @@ namespace GrandEngine
             Fronts.EndRaid(); // the banks thin out
             Swarm.RaidOver(); // the raid's Swarmlings leave too (a swarm camping the respawn is a bug, not difficulty)
             Director.OnRaidEnd();
-            int kills = RaidKills - rKills, lost = Stolen - rStolen, wrecked = Broken - rBroken, downs = Downs - rDowns, esc = Escaped - rEscaped;
-            bool held = RaidHeld(rSize, esc, downs);
+            int kills = RaidKills - rKills, lost = Stolen - rStolen, wrecked = Broken - rBroken, downs = Downs - rDowns, esc = Escaped - rEscaped, empty = LeftEmpty - rEmpty;
+            bool held = RaidHeld(rSize, esc, downs, wrecked);
             WreckMarker.MarkAll(); // blast wrecks get a pin; destroyed buildings already show as ghosts
             if (held) Held++; else Lost++;
             // raid addendum A: no banner, no payout (the bounty drops from kills). A quiet line: what you lost.
@@ -706,8 +708,8 @@ namespace GrandEngine
             foreach (var k in LostKinds) byKind[k] = byKind.TryGetValue(k, out var n) ? n + 1 : 1;
             foreach (var kv in byKind) { string nm = GameState.BNames[(int)kv.Key].Replace(" x10", "").ToLower(); parts.Add($"{kv.Value} {nm}{(kv.Value > 1 && !nm.EndsWith("s") ? "s" : "")}"); }
             Flash(parts.Count == 0 ? "Quiet again." : $"Quiet again.   Lost: {string.Join(", ", parts)}.", new Color(0.8f, 0.8f, 0.8f));
-            Note($"RAID {(held ? "HELD" : "LOST")}: {rSize} raiders, {kills} killed, {esc} got away, {lost} ore lost, {wrecked} destroyed of {rBase}, downs {downs}{GunTail}");
-            Telemetry.Log("raid_end", "held", held, "size", rSize, "kills", kills, "escaped", esc, "lost", lost, "wrecked", wrecked, "base", rBase, "downs", downs);
+            Note($"RAID {(held ? "HELD" : "LOST")}: {rSize} raiders, {kills} killed, {esc} got away, {empty} left empty, {lost} ore lost, {wrecked} destroyed of {rBase}, downs {downs}{GunTail}");
+            Telemetry.Log("raid_end", "held", held, "size", rSize, "kills", kills, "escaped", esc, "left_empty", empty, "lost", lost, "wrecked", wrecked, "base", rBase, "downs", downs);
             // raid addendum C: the death-spiral guard. A raid that destroyed a quarter of the base buys a long rest.
             if (rBase > 0 && wrecked >= rBase * Knobs.Get("spiral_share", 0.25f))
             {
