@@ -42,6 +42,39 @@ namespace GrandEngine.Tests
             Assert.AreEqual(4, Tutorial.StepId);
         }
 
+        // A7 (Systems tutorial unlock fix v01): "Mine iron ore" (6b) sits between Mine coal (6) and the ship (7), 10 iron;
+        // step 8 says craft (Tab) and build view (B). A8: the inserter unlock is under the start belts.
+        [Test]
+        public void Tutorial_Step6b_MineIron()
+        {
+            var st = Tutorial.Steps;
+            int i = st.FindIndex(s => s.tag == "6b");
+            Assert.Greater(i, 0, "step 6b is loaded");
+            Assert.AreEqual("6", st[i - 1].tag); Assert.AreEqual("7", st[i + 1].tag);
+            Assert.AreEqual(6, st[i].id, "6b keeps step 6's number for the step rules");
+            Assert.AreEqual("mined:Iron", st[i].counter); Assert.AreEqual(10, st[i].goal);
+            var s8 = st.Find(s => s.tag == "8");
+            StringAssert.Contains("(Tab)", s8.text); StringAssert.Contains("B: build view", s8.text);
+            Assert.LessOrEqual(Knobs.GetI("unlock_belt_n", 20), Knobs.GetI("start_belts", 14));
+            bool drillWas = Tech.Unlocked[(int)BKind.Drill]; // 25 mined unlocks the drill: put it back after
+            try
+            {
+            Tutorial.LineForTest(true); // walk the counters from step 1
+            for (int n = 0; n < Tutorial.PileSize; n++) Tutorial.Ev("pickup");
+            Tutorial.Ev("fill"); Tutorial.Ev("ignite");
+            for (int n = 0; n < 3; n++) Tutorial.Ev("shift");
+            Tutorial.Ev("bars_taken");
+            Assert.AreEqual("6", Tutorial.StepTag);
+            for (int n = 0; n < 15; n++) Tutorial.Ev("mined", "Coal");
+            Assert.AreEqual("6b", Tutorial.StepTag);
+            for (int n = 0; n < 9; n++) Tutorial.Ev("mined", "Iron");
+            Assert.AreEqual("6b", Tutorial.StepTag);
+            Tutorial.Ev("mined", "Iron");
+            Assert.AreEqual("7", Tutorial.StepTag);
+            }
+            finally { Tech.Unlocked[(int)BKind.Drill] = drillWas; }
+        }
+
         // A5: a stall before the first ship opens hand mining
         [Test]
         public void Tutorial_SmeltColdOpensHandMining()

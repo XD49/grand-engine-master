@@ -37,7 +37,7 @@ namespace GrandEngine
             if (handBank[i] > 0) { handBank[i]--; handOwed[i]++; }
         }
 
-        public class Step { public int id; public string text, counter, also; public int goal; }
+        public class Step { public int id; public string tag, text, counter, also; public int goal; } // tag = the csv id ("6b"); id = its number (6b -> 6, so step rules for 6 hold in 6b)
         static List<Step> steps;
         public static int Cur;                      // index into steps; == steps.Count when the line is done
         static int baseN, baseAlso;
@@ -108,9 +108,9 @@ namespace GrandEngine
                 var rows = Pacing.Csv(ta.text);
                 for (int i = 1; i < rows.Count; i++)
                 {
-                    var r = rows[i]; if (r.Length < 4 || !int.TryParse(r[0].Trim(), out int id)) continue;
+                    var r = rows[i]; if (r.Length < 4 || !int.TryParse(r[0].Trim().TrimEnd('a', 'b', 'c', 'd'), out int id)) continue; // audit A7: "6b" goes after 6
                     int goal; if (r[3].Trim() == "pile") goal = PileSize; else int.TryParse(r[3].Trim(), out goal);
-                    steps.Add(new Step { id = id, text = r[1].Trim(), counter = r[2].Trim(), goal = Mathf.Max(1, goal), also = r.Length > 4 ? r[4].Trim() : "" });
+                    steps.Add(new Step { id = id, tag = r[0].Trim(), text = r[1].Trim(), counter = r[2].Trim(), goal = Mathf.Max(1, goal), also = r.Length > 4 ? r[4].Trim() : "" });
                 }
             }
             hints = new Dictionary<string, HintRow>();
@@ -164,6 +164,7 @@ namespace GrandEngine
         // audit A2: the engine was ever lit (a crank start logs jump_start, never ignite)
         static bool WasLit => N("ignite") + N("jump_start") > 0 || EngineCore.I && EngineCore.I.EverLit;
         public static int StepId => LineDone ? -1 : steps[Cur].id; // for the tests
+        public static string StepTag => LineDone ? "" : steps[Cur].tag;
         // for the tests: the line from step 1 with no world (no pile, no unlock changes)
         public static void LineForTest(bool on)
         {
@@ -180,7 +181,7 @@ namespace GrandEngine
             baseAlso = s.also == "" ? 0 : N(s.also);
             // step 1 counts the pickups from the very start
             if (Cur == 0) baseN = 0;
-            Telemetry.Log("tutorial_step", "step", s.id);
+            Telemetry.Log("tutorial_step", "step", s.id, "tag", s.tag);
             Text();
         }
         static void Text()
@@ -208,7 +209,7 @@ namespace GrandEngine
                 bool done = Progress(s) >= s.goal || s.also != "" && N(s.also) > baseAlso;
                 if ((s.counter == "ignite" || s.also == "ignite") && WasLit) done = true; // audit A2: lit before its step opened (step 1) -> the ignite steps pass
                 if (!done) break;
-                Telemetry.Log("tutorial_done", "step", s.id);
+                Telemetry.Log("tutorial_done", "step", s.id, "tag", s.tag);
                 // finished by its "also" event (step 2 by an ignite): if the next step counts that same event, it counts this one too
                 string carried = Progress(s) < s.goal && s.also != "" ? s.also : null; int alsoSince = carried != null ? N(carried) - baseAlso : 0;
                 Cur++; Open();
