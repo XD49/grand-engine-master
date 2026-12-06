@@ -552,7 +552,7 @@ namespace GrandEngine
                 PathNow = System.IO.Path.Combine(dir, name);
                 w = new StreamWriter(PathNow, true, new UTF8Encoding(false)) { AutoFlush = true };
             }
-            Log("session_start", "version", Application.version, "build", "graybox-v8.2-draft1", "screen", Screen.width + "x" + Screen.height, "editor", Application.isEditor);
+            Log("session_start", "version", Application.version, "build", "graybox-v8.2-draft1", "stamp", BuildStamp.Text, "dev_on", BuildStamp.Dev, "screen", Screen.width + "x" + Screen.height, "editor", Application.isEditor);
             Application.quitting += () => { Log("session_end", "minutes", (UnityEngine.Time.realtimeSinceStartup - started) / 60f, "runs", GameState.Runs, "meltdowns", GameState.Meltdowns, "researched", Tech.Done.Count); w?.Close(); w = null; };
         }
 

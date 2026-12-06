@@ -27,7 +27,7 @@ namespace GrandEngine
         void Update()
         {
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (kb != null && kb.f1Key.wasPressedThisFrame) Open = !Open;
+            if (kb != null && BuildStamp.Dev && kb.f1Key.wasPressedThisFrame) Open = !Open; // Build A: -dev only
             if (Open && kb != null && kb.escapeKey.wasPressedThisFrame) Open = false;
         }
 

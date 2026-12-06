@@ -65,7 +65,7 @@ namespace GrandEngine
         void V1Update(float dt)
         {
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (kb != null && kb.f12Key.wasPressedThisFrame) DebugOn = !DebugOn;
+            if (kb != null && BuildStamp.Dev && kb.f12Key.wasPressedThisFrame) DebugOn = !DebugOn; // Build A: -dev only
             var b = Builder.I;
             if (b && b.on) Quick.HeldItem = Item.None; // C4 P2: one thing in hand (a building, or an item)
             int inHand = Quick.InHand;
