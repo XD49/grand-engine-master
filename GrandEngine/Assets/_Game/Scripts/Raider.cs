@@ -303,6 +303,56 @@ namespace GrandEngine
             return best;
         }
 
+        // M1-05 push 2: the Kindler picks the warmest body within kindler_seek_m: a lit Master (3) > a Siphon's lantern (1) > a dark
+        // Master (0, only within hide_lose_m). With no body, the nearest running machine. Hide (M1 has no crouch): a Master dark and still
+        // for hide_still_s beyond hide_lose_m loses it; it searches the last spot for hunter_search_s, then takes the next warm target.
+        // False = hunt the Master (the old code runs).
+        bool KindlerSeek(Engineer en, float pd, float dt)
+        {
+            float seekM = Knobs.Get("kindler_seek_m", 40f);
+            if (seekM <= 0f) return false;
+            var p = pos; float loseM = Knobs.Get("hide_lose_m", 8f);
+            bool dark = DarkRead.IsDark(en.id);
+            bool hidden = dark && DarkRead.StillFor(en.id) >= Knobs.Get("hide_still_s", 3f) && pd > loseM;
+            bool sees = !hidden && (dark ? pd <= loseM || tracking : pd <= seekM);
+            if (sees)
+            {
+                if (seek != 0) Telemetry.Log("kindler_seek", "on", "master", "m", pd);
+                tracking = true; searchT = 0f; seek = 0;
+                if (!dark || pd <= loseM) lastSeen = Flat(en.transform.position); // the last spot it SAW you (lit or close): go dark, slip away, freeze
+                return false;
+            }
+            if (tracking)
+            {
+                tracking = false; searchT = Knobs.Get("hunter_search_s", 10f); Fight.ReleasePounce(view);
+                Telemetry.Log("kindler_lost", "m", pd, "hidden", hidden);
+            }
+            if (searchT > 0f)
+            {
+                searchT -= dt;
+                if (Flat(lastSeen - p).magnitude > 1.2f) MoveTo(lastSeen, dt);
+                else Face(lastSeen + Quaternion.Euler(0f, age * 90f, 0f) * Vector3.forward); // turns about, looking
+                return true;
+            }
+            // the next warm target: a Siphon's lantern
+            Raider best = null; float bd = seekM * seekM;
+            foreach (var g in All) { if (g == this || g.dead || g.hunter || g.brute || !g.raider) continue; float d = Flat(g.pos - p).sqrMagnitude; if (d < bd) { bd = d; best = g; } }
+            if (best != null)
+            {
+                if (seek != 1) { seek = 1; Telemetry.Log("kindler_seek", "on", "lantern", "m", Mathf.Sqrt(bd)); }
+                if (bd > 9f) MoveTo(best.pos, dt); else Face(best.pos);
+                return true;
+            }
+            if (HeatSeek.Nearest(p, seekM, out var mp))
+            {
+                if (seek != 2) { seek = 2; Telemetry.Log("kindler_seek", "on", "machine", "m", Flat(mp - p).magnitude); }
+                if (Flat(mp - p).magnitude > 2f) MoveTo(mp, dt); else Face(mp);
+                return true;
+            }
+            if (ClingOn && EngineCore.I) { if (seek != 3) { seek = 3; Telemetry.Log("kindler_seek", "on", "engine"); } hState = 7; return true; } // nothing warm: the Engine
+            return false;
+        }
+
         static readonly object TrayTarget = new object(); // M1-05 push 2: the Engine's ore tray (not a Building or a Spill)
         static int NearestSide(Vector3 p)
         {
@@ -416,7 +466,10 @@ namespace GrandEngine
 
         // M1-08 (lead-enemy-attacks-v01): a Master in a Siphon's way gets shouldered aside (knockback + small damage), it doesn't stop
         static bool Thief => Knobs.GetI("fight_siphon_thief", 1) == 1;
-        public bool idle; public float idleT; // M1-05 1b: a Siphon with nothing to steal, waiting at the warm edge
+        public bool idle; public float idleT;
+        // M1-05 push 2 (one page v03 §6): the Kindler's warm target. tracking = it has the Master; searchT > 0 = it lost them and
+        // searches lastSeen; seek = what it goes for now (0 Master, 1 a Siphon's lantern, 2 a running machine, 3 the Engine)
+        public bool tracking; public float searchT; public Vector3 lastSeen; public int seek = -1; // M1-05 1b: a Siphon with nothing to steal, waiting at the warm edge
         // M1-08b Siphon kneel (Lead call on lead-enemy-attacks-v01, "kneels 5 s at a running fire"): once per raid, when a Siphon
         // first reaches the warm ring's edge on its way in (the moving edge on its side, Power.HeatS), it kneels fight_siphon_kneel_s
         // facing the Engine, then rushes the coal as before. Only the Engine's fire counts, and only while Running: a COLD Engine
@@ -583,6 +636,7 @@ namespace GrandEngine
                 if (best != null && bd > 16f) MoveTo(best.pos, dt);
                 return;
             }
+            if (KindlerSeek(en, pd, dt)) return; // M1-05 push 2: the warmest body within kindler_seek_m (never breaks a cling: states 1-7 ran above)
             // up close: bite
             if (pd < 1.5f)
             {

@@ -852,3 +852,8 @@ siphon_idle_leave_s,12,"M1-05 1b: a Siphon with nothing to steal waits at the wa
 raid_held_wrecked,0,M1-05 1c: a raid is lost if more buildings than this were destroyed
 siphon_take_ore_tray,1,"M1-05 push 2: a Siphon takes from the ORE half of the Engine's twin tray (after spills and chests, before drill buffers); never the fuel chamber. 0 = belts and buffers only"
 siphon_rob_belts,1,"M1-05 push 2: a Siphon takes from the nearest loaded belt tile (after drill buffers; a backed-up belt holds ~3 a tile)"
+swarf_seek_m,20,"M1-05 push 2: raid Swarf go for the nearest heat within this (a lit Master or a running machine), else flow to the Engine face; 0 = every Swarf chases the Master"
+kindler_seek_m,40,"M1-05 push 2: a Kindler goes for the warmest body within this: a lit Master > a Siphon lantern > a dark Master (only within hide_lose_m); with no body the nearest running machine; with nothing the Engine. 0 = old hunt"
+hide_still_s,3,"M1-05 push 2: a Master dark and still this long beyond hide_lose_m loses a Kindler (M1 has no crouch)"
+hide_lose_m,8,"M1-05 push 2: inside this a Kindler always has you, dark or not"
+hunter_search_s,10,"M1-05 push 2: a Kindler that lost you searches your last spot this long, then picks the next warm target"
