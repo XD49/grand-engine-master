@@ -15,6 +15,10 @@ namespace GrandEngine
         public int spilled;       // how many items the last down spilled (for the flash)
         public int life;          // +1 on every respawn: the view moves the body to the pod when it changes
         public float coldTaken;   // hp lost to the cold this stretch (logged as cold_hurt when the stretch ends)
+        public bool dark;         // going dark (M1 one page v03 section 6): the lamp is off
+        public float stillT;      // seconds without moving (the Kindler hide reads it)
+        Vector3 lastPos; bool hasPos;
+        public void Track(Vector3 q, float dt) { if (hasPos && (q - lastPos).sqrMagnitude < 0.0025f) stillT += dt; else stillT = 0f; lastPos = q; hasPos = true; }
         public bool Dead => deadT > 0;
     }
 
@@ -29,6 +33,35 @@ namespace GrandEngine
         }
 
         public static void Reset() => map.Clear();
+
+        // ---- going dark (Systems "M1 on one page v03" section 6), the player side. L toggles the lamp; sprinting, a shot, a bash
+        // or a craft relights it at once. While anyone is dark the COLD timer drains x dark_cold_mult (EngineCore.ColdDrain); the
+        // lamp's light drops lamp_r_m -> dark_r_m (Engineer view). The Kindler hide and the heat targeting read these (Coder 2):
+        public static bool IsDark(int id) => map.TryGetValue(id, out var p) && p.dark && !p.Dead;
+        public static float StillFor(int id) => map.TryGetValue(id, out var p) ? p.stillT : 0f;
+        public static bool Crouched(int id) => false; // there is no crouch in the game yet: always false until one is built
+        public static bool AnyDark { get { foreach (var p in map.Values) if (p.dark && !p.Dead) return true; return false; } }
+        public static System.Action<int, bool> OnLamp; // the lamp clicked off (true) or on (false): the hook for Sound's click (not wired yet)
+        // host: today the local input calls it directly (no command yet; co-op needs a Cmd for the L key)
+        public static void SetDark(int id, bool on, string why)
+        {
+            var p = Get(id);
+            if (p.dark == on || (on && p.Dead)) return;
+            p.dark = on;
+            Telemetry.Log(on ? "dark_on" : "dark_off", "player", id, "why", why);
+            OnLamp?.Invoke(id, on);
+        }
+        public static void Relight(int id, string why) { if (map.TryGetValue(id, out var p) && p.dark) SetDark(id, false, why); }
+        // a shot, a craft or a clip craft relights whoever sent it (applied commands; the gun's own files are left alone)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void HookRelight() { Cmds.OnResult -= RelightOn; Cmds.OnResult += RelightOn; }
+        public static void RelightOnForTest(Cmd c) => RelightOn(c, new CmdResult { code = 1 });
+        static void RelightOn(Cmd c, CmdResult r)
+        {
+            if (!r.Ok) return;
+            if (c.kind == CmdKind.Shoot) Relight(c.player, "shoot");
+            else if (c.kind == CmdKind.Craft || c.kind == CmdKind.CraftClip) Relight(c.player, "craft");
+        }
 
         // host: a hit. Down at 0: the carry spills (not on the first down ever), a drop pod brings you back.
         public static void Hurt(int id, float d)
@@ -82,6 +115,8 @@ namespace GrandEngine
         {
             foreach (var p in map.Values)
             {
+                var who = Cmds.Who(p.id); if (who != null) p.Track(who.transform.position, dt);
+                if (p.Dead && p.dark) { p.dark = false; Telemetry.Log("dark_off", "player", p.id, "why", "down"); OnLamp?.Invoke(p.id, false); } // back from the pod lit
                 if (p.Dead)
                 {
                     p.deadT -= dt;

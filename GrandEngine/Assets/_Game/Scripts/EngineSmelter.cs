@@ -20,7 +20,8 @@ namespace GrandEngine
         // Systems M1 v02 section 5 (the COLD timer): Kindlers clinging to a player now. The fight sets it (Coder 2, M1-08 cling);
         // while any cling holds, the timer drains x cling_cold_mult (it drinks the Engine's heat through you).
         public static int Clings;
-        public static float ColdDrain => Clings > 0 ? SK("cling_cold_mult", 4f) : 1f;
+        // going dark (M1 one page v03 section 6): x dark_cold_mult while any player is dark; it stacks with a cling
+        public static float ColdDrain => (Clings > 0 ? SK("cling_cold_mult", 4f) : 1f) * (Players.AnyDark ? SK("dark_cold_mult", 1.5f) : 1f);
 
         public SmeltStage Stage { get; private set; } = SmeltStage.Off;
         public float StagePct { get; private set; }      // 0..1 the smelt rate now (of 100% = the optimum)
