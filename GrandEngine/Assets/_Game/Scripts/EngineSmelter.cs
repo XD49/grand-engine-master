@@ -211,7 +211,7 @@ namespace GrandEngine
             if (StageLeft <= 0f)
             {
                 if (Stage == SmeltStage.Bonus) { StageGo(SmeltStage.Base, BaseFrac, SK("smelt_base_s", 300f)); Flash?.Invoke($"BONUS SPENT   base {Mathf.RoundToInt(BaseFrac * 100)}% for {Clock(StageLeft)}: ship again to keep it up", new Color(1f, 0.7f, 0.35f)); }
-                else { GoCold("ENGINE STALLED"); // lean HUD 4a: two words (the spin bar and "F Crank" say the rest) return; }
+                else { GoCold("ENGINE STALLED"); return; } // lean HUD 4a: two words (the spin bar and "F Crank" say the rest)
             }
             // unshipped heat leaks back to idle (the load fades if you wait)
             if (!spooling && Heat > SmeltIdle) Heat = SmeltIdle + (Heat - SmeltIdle) * Mathf.Pow(0.5f, dt / Mathf.Max(1f, SK("smelt_heat_half_s", 60f)));
