@@ -32,8 +32,22 @@ Working names. Spec: Systems "Fuel tiers and freeze rule v04" (f), (h), (j); "M1
 - Later fuels, dashed on the sheet: Pitch 5, Spirit 7, Primer 9.
 - The strip's reach shrinks with the ring: reach × R / R_full.
 
-## Open (for the Lead / Systems; not guessed)
-1. **Which face tiles get sockets**, and how many per face? The take-off is made for any tile against a face. The lore says the W face (the Drive End) has the deepest sockets.
+## Open: face sockets (the Lead decides with the playtest A fix list)
+- **Options:**
+  - **A:** one socket per face, at the face centre.
+  - **B:** two per face, at x ±18..20 along the face. They sit outside the Z2 trays (±11..14) and inside the face corners (±23.5).
+  - **C:** any face tile.
+- **LD pick: B.**
+  - A sends the first S shaft straight down raid 1's lane and fences the tray/shelf/stair apron.
+  - C lets the player do the same.
+  - B keeps that apron clear and still gives a short run to the ring-0 iron (yard check v01, finding 6).
+- **Locks it touches:**
+  - sys-engine-trays-sym (the Z2 trays at ±11..14);
+  - the stairs-in no-build (stair foot tiles ±8, rows 0-1);
+  - the Engine v03b face art, which needs two bronze socket blocks per face. The W face (the Drive End) gets the deepest ones, per the lore.
+
+## Other open items
+1. The take-off is made for any tile against a face, so it fits any socket call.
 2. **Bevel Box height:** I kept it at the 0.6 hop line like the shaft. The spec gives no height.
 3. **Shaft Tunnel and Long Shaft gantry:** not in this job (hour ~2:00 and ~3:00). Ready to do them next.
 4. Workbench stills: waiting for the Lead to say the PC is free.
