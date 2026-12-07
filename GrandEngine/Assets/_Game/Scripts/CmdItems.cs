@@ -163,6 +163,14 @@ namespace GrandEngine
             BeltsNear(p, r); foreach (var b in areaBelts) n += b.Count;
             return n;
         }
+        // PF-4 review: how many of those the pack has room for now (0 = "Pack full")
+        public static int AreaFits(Vector3 p, float r, Engineer en)
+        {
+            int n = 0; float r2 = r * r;
+            foreach (var q in Spill.All) { if (!q) continue; var v = q.transform.position - p; v.y = 0; if (v.sqrMagnitude > r2) continue; foreach (var o in q.ore) if (Pack.Room(o, en, 0, null) > 0) n++; }
+            BeltsNear(p, r); foreach (var b in areaBelts) for (int j = 0; j < b.Count; j++) if (Pack.Room(b.TypeAt(j, b.origin), en, 0, null) > 0) n++;
+            return n;
+        }
         // the sim's part, open to tests: take every item in reach that room() lets in, add() it; returns how many
         public static int PickAreaAt(Vector3 p, float r, System.Func<OreType, bool> room, System.Action<OreType> add)
         {

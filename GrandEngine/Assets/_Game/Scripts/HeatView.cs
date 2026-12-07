@@ -50,7 +50,13 @@ namespace GrandEngine
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
             mr.enabled = false;
         }
-        void OnDestroy() { if (I == this) I = null; }
+        void OnDestroy() // PF-4 review: the mesh and material are ours
+        {
+            if (I == this) I = null;
+            if (mesh != null) Kill(mesh);
+            if (mr != null && mr.sharedMaterial != null) Kill(mr.sharedMaterial);
+        }
+        static void Kill(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
 
         // a Tap or Shaft in hand (either view), or V on in the build view
         public static bool Wanted()
@@ -63,7 +69,7 @@ namespace GrandEngine
 
         void LateUpdate()
         {
-            if (IsoCamera.Mode == ViewMode.Build && In.Down(K.HeatView)) Toggled = !Toggled;
+            if (IsoCamera.Mode == ViewMode.Build && !Hud.Typing && In.Down(K.HeatView)) Toggled = !Toggled; // PF-4 review: not while typing
             Init();
             bool want = Wanted();
             Showing = want;
@@ -138,6 +144,7 @@ namespace GrandEngine
                 }
             }
             mesh.Clear();
+            mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32; // PF-4 review: set again after Clear (the ring alone passes 65k vertices)
             mesh.SetVertices(v); mesh.SetColors(c); mesh.SetTriangles(tri, 0);
             mesh.RecalculateBounds();
         }

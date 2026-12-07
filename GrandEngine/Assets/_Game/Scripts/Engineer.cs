@@ -368,12 +368,14 @@ namespace GrandEngine
             bool takeOut = eng && eng.output.Count > 0 && !Full && (shelfOn
                 ? Layout.NearShelf(p, z => z < 0 || System.Array.IndexOf(zs, z) >= 0, out shelfZone)
                 : atEngine && (!Layout.MouthsOn || Layout.NearMouth(p, Layout.HandReach, false)));
+            // PF-4 review: the area pick-up only when no other E target is in reach and no window is open
+            bool areaPick = areaN > 0 && chest == null && turret == null && !takeOut && forge == null && !Hud.WindowOpen;
+            int areaFits = areaPick ? Cmds.AreaFits(p, Cmds.PickRadius, this) : 0;
             if (sealHere) Hint = Fight.CanBreach ? $"Hold E: Pry open the {Fight.SideName(sideHere)} seal" : $"The seal can be pried again in {Fight.BreachCool:0}s"; // #41 (the going-down warning is a one-time hint)
             else if (wreck != null) Hint = "Repairing... walk past wrecks to fix them";
             else if (aimB != null && freeHands && !(Builder.I && Builder.I.on)) Hint = AimHint(aimB, openB != null); // PF-2; PF-3 item 9: not while a building is in hand (its ghost talks)
             else if (IsoCamera.Third && freeHands && (FarB != null || (FarTile.HasValue && OrePatches.HasOre(FarTile.Value)))) Hint = Tune.TooFar; // PF-3
             else if (!IsoCamera.Third && freeHands && !(Builder.I && Builder.I.on) && ((Builder.HoverB != null && Builder.HoverFar) || (Builder.HoverB == null && Builder.MouseOre.HasValue && Builder.MouseOreFar))) Hint = Tune.TooFar; // PF-3: the build view's mouse, the same line
-            else if (areaN > 0) Hint = $"Hold E: pick up ({areaN} here)"; // PF-4 item 5
             else if (chest != null) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (turret != null) Hint = turret.Full ? $"Gun turret: full ({turret.rounds}/{Turret.RoundsMax} rounds)" : Turret.TakeHeldClips == null ? $"Gun turret: {turret.rounds}/{Turret.RoundsMax} rounds" : $"Hold E: load clips ({turret.rounds}/{Turret.RoundsMax} rounds)";
             else if (takeOut) Hint = shelfZone >= 0 ? $"Hold E: take {(shelfZone == 0 ? "iron " : shelfZone == 2 ? "copper " : "")}bars ({eng.ShelfCount(shelfZone)} here, {eng.output.Count} on the shelf)" : $"Hold E: take the forged bars ({eng.output.Count} waiting)";
@@ -383,6 +385,7 @@ namespace GrandEngine
             else if (atEngine && eng.CanIgnite) Hint = eng.Smelting ? HF + ": ignite again (the next batch queues, the engine stays hot)" : eng.Warm ? HF + $": ignite within {eng.CoolIn:0}s to keep the engine hot" : HF + ": ignite the engine";
             else if (atEngine && eng.State == EngineState.Idle && eng.QueueFull && eng.Count > 0) Hint = $"Smelting queue full ({eng.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}): ignite when a batch finishes ({eng.queue[0].Left:0}s)";
             else if (forge != null) Hint = $"Hold E: collect charges ({forge.Catalysts})";
+            else if (areaPick) Hint = areaFits > 0 ? $"Hold E: pick up ({areaN} here)" : $"Pack full ({Pack.Cap} slots)"; // PF-4 item 5 (review: below every other E use)
             else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? $"Pack full ({Pack.Cap} slots)" : $"Hold right mouse: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
             else if (Full) Hint = $"Pack full ({Pack.Cap} slots)";
             else Hint = "";
@@ -402,11 +405,6 @@ namespace GrandEngine
             {
                 mineProgress = actT / Fight.BreachHold;
                 if (actT >= Fight.BreachHold) { actT = 0; mineProgress = 0; Cmds.Send(new Cmd { kind = CmdKind.Breach, a = sideHere }); }
-                return;
-            }
-            if (areaN > 0) // PF-4 item 5: no hold bar, every step while E is down
-            {
-                if (!Cmds.IsPending(CmdKind.PickArea)) { Cmds.PickArea(0); if (Time.time - klinkAt > 0.1f) { klinkAt = Time.time; Sfx.Klink(1f, false); } }
                 return;
             }
             if (chest != null)
@@ -429,11 +427,23 @@ namespace GrandEngine
                 if (actT >= Tune.PickupInterval) { actT = 0; Cmds.Collect(forge.id); }
                 return;
             }
+            if (areaPick) // PF-4 item 5: no hold bar, every step while E is down; only when no other E target is in reach (review)
+            {
+                if (areaFits > 0 && !Cmds.IsPending(CmdKind.PickArea)) { HookKlink(); Cmds.PickArea(0); }
+                return;
+            }
             if (oreTile.HasValue && Pack.Room(oreType) > 0) // M1 v2 C1-2: the sim's hand_mine_per_s beat off the tile
                 MineTick(oreTile.Value, In.Down(K.Interact) && HandMine.Rhythm); // C1-5b: a fresh press is a timed strike (the sim judges the beat)
         }
 
-        float klinkAt;
+        // PF-4 review: the klink plays only when the sim really picked something up
+        static float klinkAt; static bool klinkHooked;
+        static void HookKlink()
+        {
+            if (klinkHooked) return;
+            klinkHooked = true;
+            Cmds.OnResult += (c, r) => { if (c.kind == CmdKind.PickArea && r.n > 0 && Time.time - klinkAt > 0.1f) { klinkAt = Time.time; Sfx.Klink(1f, false); } };
+        }
         void MineTick(Vector2Int tile, bool tap)
         {
             body.localPosition = new Vector3(0, -Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.12f, 0); // pick swing

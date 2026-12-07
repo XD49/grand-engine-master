@@ -271,7 +271,11 @@ namespace GrandEngine
                 Telemetry.Log("splitter_on_belt", "tile", t.ToString(), "items", got[0].Count + got[1].Count);
             }
             var s = Splitter.Make(origin, dir);
-            for (int l = 0; l < 2; l++) foreach (var o in lanes[l]) if (!s.Seed(l, o)) { if (en != null) en.Add(o); }
+            for (int l = 0; l < 2; l++) foreach (var o in lanes[l]) if (!s.Seed(l, o)) // PF-4 review: what does not fit goes to the pack if it has room, else lies loose on the tile
+                {
+                    if (en != null && Pack.Room(o, en, 0, null) > 0) en.Add(o);
+                    else Spill.MakeAt(Grid.ToWorld(origin), o, 1);
+                }
             return s;
         }
 
