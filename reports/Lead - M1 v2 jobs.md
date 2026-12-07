@@ -191,6 +191,22 @@ Director's yes Mon 7 Dec (cards lead-fog-look and lead-hand-mining-rhythm; run b
 
 ---
 
+## Coder 1, job PF-1: "Play fixes 1" (director's first play, Mon 7 Dec)
+The director's own notes from his first play of main ee406414. Serves ROADMAP milestone 1. Branch `coder1/m1v2-playfix1` from `main`.
+
+**Done list:**
+- [ ] BLOCKER: with 22 stone in the pack the stone smelter cannot be crafted and is not in the Tab list. Find why, fix it, add a test that fails without the fix.
+- [ ] Start items as Factorio: 1 burner drill, 1 stone smelter, 8 iron bars, beside the gun and 10 clips. Knobs.
+- [ ] The Tab list shows every unlocked recipe; one you cannot afford is greyed and says what it needs. Locked ones stay hidden.
+- [ ] All four starting patches (iron, copper, coal, stone) sit on side one, the side you start on, a bit further out than now, beyond the line of the old forecourt wall. Knobs for the distance band and the arc.
+- [ ] The forecourt wall is switched off by a knob (not deleted). List anything that depended on it.
+- [ ] Fog: standing on a starting patch you still see the Engine as a silhouette. Ease the gradation so you see further but not clearer. Screenshot from the furthest patch looking at the Engine.
+- [ ] Hand mining highlights the ore tile or patch you are mining.
+- [ ] Build view (B): the mouse wheel zooms in and out over a much wider range; zoomed out it must show clearly more than third person does. Thinner fog there as needed.
+- [ ] Compile, full EditMode suite after a script reload, a short Play check from a new game up to a working smelter. Hand-over with each line ticked. One review follows.
+
+---
+
 ## Deleting the old code (director's yes, Mon 7 Dec ~03:10)
 Everything is recoverable from the tag `last-old-engine-loop` (39a9986c). Each deletion is its own small job on its own branch, with QA and review like any other. Nothing is deleted outside these two jobs.
 
