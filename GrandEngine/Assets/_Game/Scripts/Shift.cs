@@ -78,6 +78,7 @@ namespace GrandEngine
         public static void Restart()
         {
             Telemetry.Log("restart");
+            IsoCamera.BuildZoom = -1f; // PF-1 review: a new game starts at build_zoom_start_m
             EngineTree.GiveCores();
             Time.timeScale = 1;
             GameState.Reset();

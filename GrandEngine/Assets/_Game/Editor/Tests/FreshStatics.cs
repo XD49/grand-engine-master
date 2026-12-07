@@ -12,6 +12,7 @@ namespace GrandEngine.Tests
 
         public static void Begin()
         {
+            IsoCamera.BuildZoom = -1f; // PF-1 review: no build zoom left over from play mode or another test
             belt = Tech.BeltMult; inserter = Tech.InserterMult; arm = Tech.ArmMult; drill = Tech.DrillMult;
             Tech.BeltMult = Tech.InserterMult = Tech.ArmMult = Tech.DrillMult = 1f;
             integrity = GameState.Integrity; GameState.Integrity = Tune.IntegrityMax;
