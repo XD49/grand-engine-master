@@ -403,3 +403,30 @@ Rules as always: check isPlaying before any recompile; hands off the editor whil
 7. `warmth_sump_m` 100 → 220. The ground must carry it: `ground_half_m` 150 → 260 (check `Layout.MapHalf`, the raid spawn ring `Fight.EdgeFar`, the ground plane and fog still hold; the Sump keeps its edge and ring gaps). Rule 5's "nest 15 m clear of ore" then holds by distance alone; keep the check.
 8. Lead call: the first raid still comes near minute 20 of normal play. Warmth has twice the way to travel, so measure the first-raid minute with the bot model or the warmth test at 220 m and retune `warmth_spread_per_s` (and only that) until it lands between minute 18 and 24; report the number before and after. Also report how long a raid group walks from the Sump to the Engine at 220 m.
 9. Test: Sump distance from the Engine >= 200 m on 200 seeds, and it is inside the ground.
+
+## Coder 1, job PF-6 (full list, replaces the order above; the ore and nest items above still hold with the changes in part C)
+From the director's fifth play, Mon 7 Dec ~23:00. Branch `coder1/m1v2-playfix6` from `main`. One push per part is fine. Weekly tokens are at 91%: build in this order, stop and report after part A if it runs long.
+
+**Part A, blockers and feel**
+1. Automatic feeding fills further. Arms and belts stopped at 2 ore / 2 coal in a smelter. Lead call (Factorio's numbers, not the full slot, so the first machine on a line does not swallow the belt): `smelter_auto_fuel` 5, `smelter_auto_ore` 5; Fitter and Lab take ingredients for 2 crafts ahead (check what they do now and report). All knobs.
+2. Only drills have an out mouth. Smelter, Fitter and Lab put nothing onto a belt or into a neighbour by themselves: an arm takes it out. A drill facing a belt drops onto the near lane; an arm drops onto the far lane (Factorio). Update the ghosts (no out arrow on those three).
+3. Sizes: Fitter 3x3, Lab 3x3, heat drill 3x3. Smelter stays 2x2, burner drill 2x2.
+4. Fitter window as the smelter's: the recipe, each ingredient slot with its count, a progress bar, the output count. The director's Fitter "does not seem to work": find why on a new game (recipe not set? no heat? ingredients cap?), fix it, and say what it was. The window must show the reason when it stands still (no recipe / no heat / missing X / output full).
+5. Clips can be made from the start (Factorio: the magazine needs no research). `clip` leaves `firstguns` in recipes.csv; First guns still gates the turret. Fix the tech's text.
+6. Hold left mouse and drag, or walk, to keep placing the held building on each next free spot (as belts do), any building, both views.
+7. Hold right mouse to remove: a belt goes after `pickup_belt_s` 0.1 s, and while the button stays down every next belt under the pointer goes at once (drag or walk along the line). Other buildings: first 0.3 s as now, next ones 0.15 s.
+8. Placing a held belt or building onto one of the same kind with another facing turns the old one (no removal first). A belt of another facing replaces the belt in place, items kept where they can be.
+9. Right click on an entry of the hand craft queue cancels it (refund as the cancel does now).
+10. The build view opens facing the way the third person camera faces, snapped to the nearest 90 degrees (the grid stays square to the screen); back to third person keeps the facing too.
+11. Coal. Our smelter burns as Factorio's (44.4 s a coal, 3.2 s a bar). The director has far too much coal. Report: coal a minute mined by one burner drill, coal a minute burnt by one smelter and by one burner drill (Factorio: a burner drill burns one coal in 26.7 s; make ours match if it does not). Lead call (make it hard): `smelter_coal_s` 44.4 → 22.
+12. Ore tiles far away show only their top face. Say why (a distance tier? culling?), and make the sides draw in third person out to the fog.
+
+**Part B, test stages**
+13. A dev start menu (a key in the pause/Esc screen, knob `dev_start_stage`): 0 new game; 1 a drill, smelter and belt line running; 2 the Lab placed with a small working factory feeding it and some packs in stock (the director wants this one first); 3 two minutes before the first raid, turrets not yet built. Built by code on a fixed seed, no save files. Tests: each stage loads without errors and its machines run.
+
+**Part C, ore look and nest (items 1-9 of the PF-6 brief above), with these changes**
+14. Ore centres 40 to 75 m (`ore_patch_max_m` 75), not 100. All four sides, every ore on each side, cluster look.
+15. Nest: `warmth_sump_m` 220 stays for this round (the director may ask for 300+ after he sees it; the ground must allow 320 by the knob alone). The first raid stays at the same minute as today.
+
+**Not in this job (next, PF-7):** mouse wheel passes from third person at full zoom-out into the build view and back, with a little resistance at the end of each (Google Maps to Street View). Fight redesign: the director calls the two Siphon waves bland; talk first.
+Rules as always: check isPlaying before any recompile; hands off the editor while the director plays; compile, suite, Play check in both views; screenshots `reports/playtest/2026-12-07_pf6_*`.
