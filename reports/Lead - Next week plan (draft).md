@@ -1,0 +1,26 @@
+# Next week plan, DRAFT (Lead + director, planning days Tue 8 to Fri 11 Dec 2026)
+Built in talk with the director while all departments are stopped. Nothing here is a job until he approves the plan at the reset (Fri 11 Dec 22:00). Everything put off earlier: `reports/Lead - Postponed list.md`.
+
+## 1. Decided by the director (8 Dec)
+- A clip holds 45 rounds (10 is too little).
+- The forecourt wall is gone for good: the factory needs the space.
+- The Fitter is renamed **Assembler** (he does not like "Fitter").
+- Belts stand about 30 cm high.
+- The two cut-off notes of 7 Dec are parked (he cannot recall them).
+- Coal and feed rates: no call yet, he has not hit a shortage; watch in play.
+
+## 2. Ideas in discussion (not decided)
+- **Arm as a piston.** A swinging long arm clips into machines in third person. Explore a linear design: a rod that grabs and pushes items straight in. Name could follow (Lead's offer: "Pushrod", an engine word, long version "Long pushrod").
+- **Start at the ore field, not at the Engine.** Heat from the Engine comes 15-30 min in; the story points the player to the Engine then.
+- **Prologue.** We flee something very scary and end up at the ore field in front of the Engine; a reason why it is safe for now.
+- **Cold as the survival rule.** Outside warmth you lose health; coal keeps you alive; hand mining trips out and back; further out = colder = scarier. (Roadmap had the warmth meter in Milestone 3: this pulls it to the start.)
+- **A watcher.** Something big watches us early; too cold to go and fight it.
+- **Fight matters right away.** Weapon crafting and unlocks inside tier 1, a faster pace than Factorio.
+- **Art goal.** One screenshot = you know the game. Elden Ring feeling in a mechanical CRT nightmare dystopia. Cheap to draw: Factorio item counts in 3D need art that helps performance.
+
+## 3. Lead's offers (for his yes or no)
+- The stone smelter is your first fire: a burning smelter (later a Tap, a Shaft) warms a small circle; coal is life before it is production. This gives the coal shortage he misses.
+- Raiders come for heat (already the rule: warmth brings Siphons), so the fight starts as defending your fire.
+
+## 4. Next week's playable target (to settle)
+Working title: "the factory grows, and there is a fight worth having". Candidates: cold + first fire start; Tap as a big machine on the Engine, Shafts from the Tap; ore look on four sides + far nest; early weapon ladder; piston arm; recipe icons; wheel zoom between views; bot + stress map.
