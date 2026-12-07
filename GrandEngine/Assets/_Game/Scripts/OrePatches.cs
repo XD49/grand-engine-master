@@ -141,12 +141,23 @@ namespace GrandEngine
                 for (; tries < pushTries * 10; tries++)
                 {
                     float a = (side - arc * 0.5f + arc * (slot[k] + 0.5f) / Starting.Length + ((float)rng.NextDouble() * 2f - 1f) * jit) * Mathf.Deg2Rad;
-                    float d = Mathf.Lerp(dMin, dMax, (float)rng.NextDouble()) + tries / pushTries * pushM;
+                    float d = Mathf.Min(Mathf.Lerp(dMin, dMax, (float)rng.NextDouble()) + tries / pushTries * pushM, Layout.MapHalf - size); // PF-1 review: inside the map
                     float sq = Mathf.Max(Mathf.Abs(Mathf.Cos(a)), Mathf.Abs(Mathf.Sin(a))); // PF-1: the band is square, like the forecourt line (max of |x|, |y|)
                     c = new Vector2Int(Mathf.RoundToInt(Mathf.Cos(a) * d / sq), Mathf.RoundToInt(Mathf.Sin(a) * d / sq));
                     if (Free(c, size, body, gap, list)) break;
                 }
                 if (tries >= pushTries) Telemetry.Log("ore_patch_pushed", "type", Starting[k].ToString(), "tries", tries);
+                // PF-1 review: never accept a spot that failed Free. Widen to the whole arc and band out to the map edge.
+                bool ok = Free(c, size, body, gap, list);
+                for (int w = 0; !ok && w < 4000; w++)
+                {
+                    float a = (side - arc * 0.5f + arc * (float)rng.NextDouble()) * Mathf.Deg2Rad;
+                    float d = Mathf.Lerp(dMin, Layout.MapHalf - size, (float)rng.NextDouble());
+                    float sq = Mathf.Max(Mathf.Abs(Mathf.Cos(a)), Mathf.Abs(Mathf.Sin(a)));
+                    c = new Vector2Int(Mathf.RoundToInt(Mathf.Cos(a) * d / sq), Mathf.RoundToInt(Mathf.Sin(a) * d / sq));
+                    ok = Free(c, size, body, gap, list);
+                }
+                if (!ok) { Debug.LogError($"Ore patches: no free spot for {Starting[k]} (map too small for the band)"); continue; }
                 list.Add(Shape(Starting[k], c, size, amount, ragged, rng));
             }
             return list;

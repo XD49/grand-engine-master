@@ -128,10 +128,10 @@ namespace GrandEngine
                 ShowDown(true);
                 Hint = $"Drop pod on its way... {Mathf.CeilToInt(p.deadT)}";
                 if (!podSent && p.deadT <= 0.6f) { podSent = true; DropPod.Make(PodPos, 0.6f); }
+                MineMark(null); // PF-1 review: no frame while down
                 return;
             }
-            if (Shift.I && Shift.I.Modal) return;
-            if (Hud.Typing) return;
+            if ((Shift.I && Shift.I.Modal) || Hud.Typing) { MineMark(null); return; }
             dashCd -= Time.deltaTime; dashT -= Time.deltaTime;
             RevLockTick();
             if (Fight.On && !RevLock && !Raider.KnockedDown(id) && In.Down(K.Overdrive) && dashCd <= 0f && !(EngineCore.I && EngineCore.I.State == EngineState.Report)) Dash();
@@ -330,7 +330,7 @@ namespace GrandEngine
                 var pt = OrePatches.HasOre(st) && Grid.At(st) == null ? st : OrePatches.HasOre(ft) && Grid.At(ft) == null ? ft : (Vector2Int?)null;
                 if (pt.HasValue) { oreTile = pt; oreType = OrePatches.At(pt.Value, out _).type; }
             }
-            MineMark(oreTile); // PF-1: the tile E mines is framed
+            MineMark(oreTile.HasValue && Pack.Room(oreType) > 0 && IsoCamera.Mode != ViewMode.Build ? oreTile : null); // PF-1: the tile E would mine (review: not in the build view, not with no room)
             var chest = NearestOf<Chest>(p, 1.4f, c => true);
             var turret = chest == null ? NearestOf<Turret>(p, 2.2f, t => true) : null; // turret placing: hold E loads clips
             NearChest = chest;

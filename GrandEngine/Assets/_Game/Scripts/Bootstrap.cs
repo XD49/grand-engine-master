@@ -102,6 +102,7 @@ namespace GrandEngine
             Shift.Make();
             Power.Reset(); Power.Make();
             Builder.Make();
+            IsoCamera.BuildZoom = -1f; // PF-1 review: the zoom is a static (play mode keeps statics): a new game starts at build_zoom_start_m
             var cam = IsoCamera.Make(eng.transform);
             PostFx(cam.GetComponent<Camera>());
             { var al = cam.GetComponent<AudioListener>(); if (al && !al.GetComponent<MasterLimiter>()) al.gameObject.AddComponent<MasterLimiter>(); } // after a restart the engine voice found the old (dying) listener
