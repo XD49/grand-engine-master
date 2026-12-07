@@ -55,7 +55,7 @@ namespace GrandEngine
         {
             var en = Engineer.I; if (!en) return 0;
             if (t.clip) return Fight.ClipBars > 0 ? en.CountOf(OreType.IronBar) / Fight.ClipBars : 99;
-            if (Time.unscaledTime - canAt > 0.25f) { canCache.Clear(); canAt = Time.unscaledTime; }
+            if (Time.unscaledTime - canAt > 0.25f) { canCache.Clear(); throughCache.Clear(); canAt = Time.unscaledTime; }
             if (!canCache.TryGetValue(t.r, out int n)) canCache[t.r] = n = Craft.CountCanMake(t.r, 99) * t.r.amount;
             return n;
         }
@@ -363,6 +363,7 @@ namespace GrandEngine
             string label = !on ? "?" : t.clip ? "CLIP" : t.r.building ? Abbrev(t.r.kind) : Short(t.r.item);
             Color col = t.clip ? new Color(0.7f, 0.6f, 0.3f) : t.r.building ? KindColor(t.r.kind) : Ore.Color(t.r.item);
             Slot(r, col, label, on ? Num(Mathf.Min(n, 999)) : "", !on || n <= 0, false, icon);
+            if (on && n > 0 && !t.clip && Through(t.r)) Border(r, 2 * s, A(CBrass, 0.9f)); // PF-2: makes its missing parts on the way (a brass rim, not grey)
             if (on && n <= 0 && !t.clip) GUI.Label(new Rect(r.x + 2 * s, r.yMax - 14 * s, r.width - 4 * s, 13 * s), Needs(t.r), Txt(9, new Color(1f, 0.55f, 0.45f))); // PF-1: greyed, and what it needs
             else if (on && n <= 0 && t.clip) GUI.Label(new Rect(r.x + 2 * s, r.yMax - 14 * s, r.width - 4 * s, 13 * s), $"{Fight.ClipBars} iron bar", Txt(9, new Color(1f, 0.55f, 0.45f)));
             if (!r.Contains(Event.current.mousePosition)) return;
@@ -376,14 +377,22 @@ namespace GrandEngine
             {
                 string makes = t.r.building ? $"{t.r.amount} {nm.ToLower()} (you have {GameState.Stock[(int)t.r.kind]})" : $"{t.r.amount} {nm.ToLower()} (you carry {(en ? en.CountOf(t.r.item) : 0)})";
                 string desc = t.r.building ? KindDesc(t.r.kind) : $"Used in: {Craft.UsedIn(t.r.item)}";
-                Hover(r, $"{nm}   {t.r.time:0.#}s by hand\nNEEDS  {Craft.Ingredients(t.r, true)}   (you carry the number in brackets)\nMAKES  {makes}\nYou can make {n}." + (n <= 0 ? "  Not enough." : "") + $"\n{desc}\n\nClick: make 1.   Shift-click: make 5." + (t.r.building ? $"\nPress 1-0: quickbar (now {Quick.KeyFor(t.r.kind)})." : ""), t.r.building ? (int)t.r.kind : -1);
+                Hover(r, $"{nm}   {t.r.time:0.#}s by hand\nNEEDS  {Craft.Ingredients(t.r, true)}   (what you have in brackets)\nMAKES  {makes}\nYou can make {n}." + (n <= 0 ? "  Not enough." : Through(t.r) ? "  Missing parts are made first." : "") + $"\n{desc}\n\nClick: make 1.   Shift-click: make 5." + (t.r.building ? $"\nPress 1-0: quickbar (now {Quick.KeyFor(t.r.kind)})." : ""), t.r.building ? (int)t.r.kind : -1);
             }
             int click = Clicked(r);
             if (click >= 0 && on) MakeClick(t, click);
         }
 
         // PF-1: the short "needs" line on a greyed tile: "5 stone", "3 gear 3 iron bar"
-        static string Needs(Craft.Recipe r) => Craft.Ingredients(r, false).Replace(" + ", " ");
+        static string Needs(Craft.Recipe r) => Craft.Ingredients(r, false).Replace(" + ", " ").Replace("stone smelter", "smelter");
+        // PF-2: true when one click would make missing parts first (cached with the counts)
+        static readonly Dictionary<Craft.Recipe, bool> throughCache = new Dictionary<Craft.Recipe, bool>();
+        static bool Through(Craft.Recipe r)
+        {
+            if (Time.unscaledTime - canAt > 0.25f) { canCache.Clear(); throughCache.Clear(); canAt = Time.unscaledTime; }
+            if (!throughCache.TryGetValue(r, out bool b)) throughCache[r] = b = Craft.Steps(r) > 1;
+            return b;
+        }
 
         static void MakeClick(MakeTile t, int click)
         {
@@ -412,6 +421,7 @@ namespace GrandEngine
                 var q = Craft.Queue[i].r; bool inner = Craft.Queue[i].inner;
                 var r = new Rect(p.x + 8 * s + i * (slot + gap), p.y + 26 * s, slot, slot);
                 Slot(r, q.building ? KindColor(q.kind) : Ore.Color(q.item), q.building ? Abbrev(q.kind) : Short(q.item), q.amount > 1 ? q.amount.ToString() : "", false);
+                Fill(new Rect(r.x, r.yMax - 4 * s, r.width, 4 * s), A(CSteelHi, 0.25f)); // PF-2: a bar per item (only the head fills)
                 if (i == 0) Fill(new Rect(r.x, r.yMax - 4 * s, r.width * Craft.Progress, 4 * s), CBrass);
                 Hover(r, $"{q.name}" + (inner ? " (for the next step)" : "") + ": click to cancel this chain (you get the parts back)");
                 if (Clicked(r) >= 0) { Cmds.Send(new Cmd { kind = CmdKind.CraftCancel, a = i }); break; }

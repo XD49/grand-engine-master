@@ -58,6 +58,11 @@ namespace GrandEngine
             // C4 P2: a row-1 slot holding an item (ore, a part, clips, the gun) puts it in hand in any view
             if (!Hud.WindowOpen && !(In.ShiftHeld && !IsoCamera.Third) && !Hud.Typing)
                 for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i]) && Quick.Ok(Quick.Slot[i]) && !Item.IsBuilding(Quick.Slot[i])) Quick.Hold(Quick.Slot[i]);
+            // PF-2: Q puts what is in hand away (bare hands), both views; not while Q is the engine's gas or the gun's strike call
+            var en0 = EngineCore.I;
+            bool qIsGas = en0 && en0.Running && (!EngineCore.Continuous || Engineer.Seated);
+            if (In.Down(K.Gas) && !Fight.On && !qIsGas && !Hud.WindowOpen && !Hud.Typing && (on || Quick.HeldItem != Item.None))
+            { on = false; Quick.HeldItem = Item.None; Quick.Held2 = -1; Quick.HeldN = 0; Telemetry.Log("hold", "item", "none"); }
             if (IsoCamera.Third) { on = false; ghost.gameObject.SetActive(false); ShowSlots(null); return; } // v8: no building in Fight mode (third person part 1: building only in the Build view)
             if ((Shift.I && Shift.I.Modal) || Hud.Typing) { ghost.gameObject.SetActive(false); return; }
             // third person part 2: B is the view toggle now (IsoCamera.SetMode); 1-0 pick a building here
@@ -94,7 +99,7 @@ namespace GrandEngine
                 {
                     if (In.LeftDown) { if (hover is Splitter) Send(CmdKind.Click, tile, id: hover.id); else if (hover is Assembler) hover.Click(); else if (Hud.Openable(hover)) Hud.OpenWindow(hover); } // C4 P3: held ore + click = the tray insert
                     if (In.Down(K.Rotate)) Send(CmdKind.Rotate, tile, -1);
-                    if (In.RightHeld) Remove(tile);
+                    if (In.RightHeld) HoldRemove(tile);
                 }
                 return;
             }
@@ -109,7 +114,7 @@ namespace GrandEngine
             ShowGhost(origin, why == null, IsCold(why));
             previewOn = sel == BKind.Shaft; previewAt = origin;
 
-            if (In.RightHeld) { Remove(tile); last = null; return; }
+            if (In.RightHeld && !overUi) { HoldRemove(tile); last = null; return; } // PF-2 review
             // v7.2: clicking a chest, drill, inserter or the engine opens its window, even in build mode
             if (In.LeftDown && last == null && Hud.Openable(Grid.At(tile))) { Hud.OpenWindow(Grid.At(tile)); return; }
 
@@ -321,6 +326,22 @@ namespace GrandEngine
 
         // Pick a building back up (the sim does it, see Cmds.Remove). Held right-click sends one per tile, not one per frame.
         void Remove(Vector2Int t) { if (Grid.At(t) != null && !Cmds.IsPending(CmdKind.Remove, t)) Send(CmdKind.Remove, t); }
+
+        // PF-2: right mouse held on a building picks it up after remove_hold_s, with a bar on the prompt band (both views;
+        // third person calls this from Engineer with the building under the crosshair). Moving to another building restarts it.
+        Vector2Int remAt; float remT; int remFrame = -9;
+        public static string RemoveName;
+        public static float RemoveProg => I && I.remFrame >= Time.frameCount - 1 ? Mathf.Clamp01(I.remT / RemoveHold) : 0f;
+        static float RemoveHold => Mathf.Max(0.01f, Knobs.Get("remove_hold_s", 0.3f));
+        public void HoldRemove(Vector2Int t)
+        {
+            var b = Grid.At(t);
+            if (b == null || b is EngineDock) { remFrame = -9; return; }
+            if (remFrame < Time.frameCount - 1 || b.origin != remAt) { remAt = b.origin; remT = 0f; }
+            remFrame = Time.frameCount; remT += Time.deltaTime;
+            RemoveName = GameState.BNames[(int)b.kind].Replace(" x2", "").ToLower();
+            if (remT >= RemoveHold) { Remove(t); remT = 0f; }
+        }
 
         void ShowGhost(Vector2Int origin, bool ok, bool cold = false)
         {

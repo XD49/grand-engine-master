@@ -325,11 +325,21 @@ namespace GrandEngine
             var jam = Full ? null : NearestOf<BeltTile>(p, 1.3f, b => b.stalled > 0.8f && b.Count > 0);
             // M1 v2 C1-2: on the patches, the ore tile you stand on, else the one you face (none under a building)
             Vector2Int? oreTile = null; OreType oreType = default;
+            AimTick();
+            if (IsoCamera.Third) // PF-2: third person mines the ore tile under the crosshair (Minecraft), within hand_mine_reach_m
+            {
+                if (AimTile.HasValue && AimB == null && OrePatches.HasOre(AimTile.Value) && Grid.At(AimTile.Value) == null) { oreTile = AimTile; oreType = OrePatches.At(AimTile.Value, out _).type; }
+            }
+            else
             {
                 var st = Grid.ToTile(p); var ft = Grid.ToTile(p + transform.forward * 0.9f);
                 var pt = OrePatches.HasOre(st) && Grid.At(st) == null ? st : OrePatches.HasOre(ft) && Grid.At(ft) == null ? ft : (Vector2Int?)null;
                 if (pt.HasValue) { oreTile = pt; oreType = OrePatches.At(pt.Value, out _).type; }
             }
+            // PF-2: the building under the crosshair: E opens it, right mouse held picks it up (gun out: right mouse stays aim)
+            var aimB = IsoCamera.Third && AimB != null && !(AimB is EngineDock) && !AimB.wrecked ? AimB : null;
+            var openB = aimB != null && Hud.Openable(aimB) ? aimB : null;
+            bool freeHands = !Fight.On && !Hud.WindowOpen && FreeLook; // PF-2 review: not in the engine's relic / rev view, not seated
             MineMark(oreTile.HasValue && Pack.Room(oreType) > 0 && IsoCamera.Mode != ViewMode.Build ? oreTile : null); // PF-1: the tile E would mine (review: not in the build view, not with no room)
             var chest = NearestOf<Chest>(p, 1.4f, c => true);
             var turret = chest == null ? NearestOf<Turret>(p, 2.2f, t => true) : null; // turret placing: hold E loads clips
@@ -342,6 +352,7 @@ namespace GrandEngine
                 : atEngine && (!Layout.MouthsOn || Layout.NearMouth(p, Layout.HandReach, false)));
             if (sealHere) Hint = Fight.CanBreach ? $"Hold E: Pry open the {Fight.SideName(sideHere)} seal" : $"The seal can be pried again in {Fight.BreachCool:0}s"; // #41 (the going-down warning is a one-time hint)
             else if (wreck != null) Hint = "Repairing... walk past wrecks to fix them";
+            else if (aimB != null && freeHands) Hint = AimHint(aimB, openB != null); // PF-2
             else if (pile) Hint = $"Hold E: gather the spill ({pile.ore.Count} {Ore.Name(pile.ore[0]).ToLower()})";
             else if (chest != null) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (turret != null) Hint = turret.Full ? $"Gun turret: full ({turret.rounds}/{Turret.RoundsMax} rounds)" : Turret.TakeHeldClips == null ? $"Gun turret: {turret.rounds}/{Turret.RoundsMax} rounds" : $"Hold E: load clips ({turret.rounds}/{Turret.RoundsMax} rounds)";
@@ -357,6 +368,10 @@ namespace GrandEngine
             else if (Full) Hint = $"Pack full ({Pack.Cap} slots)";
             else Hint = "";
 
+            if (aimB != null && freeHands && In.RightHeld && Builder.I) { Builder.I.HoldRemove(aimB.origin); mineProgress = 0; return; } // PF-2
+            if (openB != null && freeHands && In.Down(K.Interact)) { Hud.OpenWindow(openB); eLatch = true; mineProgress = 0; actT = 0; return; } // PF-2
+            bool rightMine = IsoCamera.Third && freeHands && In.RightHeld && oreTile.HasValue; // PF-2: right mouse held mines too
+            if (rightMine && !In.Held(K.Interact)) { if (Pack.Room(oreType) > 0) MineTick(oreTile.Value, In.RightDown && HandMine.Rhythm); return; }
             if (eLatch) { if (!In.Held(K.Interact)) eLatch = false; mineProgress = 0; actT = 0; return; }
             if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; return; }
             actT += Time.deltaTime;
@@ -398,13 +413,47 @@ namespace GrandEngine
                 return;
             }
             if (oreTile.HasValue && Pack.Room(oreType) > 0) // M1 v2 C1-2: the sim's hand_mine_per_s beat off the tile
+                MineTick(oreTile.Value, In.Down(K.Interact) && HandMine.Rhythm); // C1-5b: a fresh press is a timed strike (the sim judges the beat)
+        }
+
+        void MineTick(Vector2Int tile, bool tap)
+        {
+            body.localPosition = new Vector3(0, -Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.12f, 0); // pick swing
+            int swing = Mathf.FloorToInt(Time.time * 14f / Mathf.PI); if (swing != lastSwing) { lastSwing = swing; Sfx.Chip(); }
+            mineProgress = HandMine.Credit(id); // the sim's beat (review fix 1): the view only asks when it is full
+            if ((tap || HandMine.Ready(id)) && !Cmds.IsPending(CmdKind.Mine, tile)) { Cmds.Mine(tile, 1, id, tap); if (!HandMine.Rhythm) { IsoCamera.Kick(0.08f); Sfx.Pick(); } }
+        }
+
+        static string BName(Building b) => GameState.BNames[(int)b.kind].Replace(" x2", "").ToLower();
+        // PF-2 review: the bare-hands crosshair works only outside the engine's relic view and not while seated at the lever
+        public static bool FreeLook => (IsoCamera.I == null || IsoCamera.I.Relic == IsoCamera.RelicPhase.Off) && !Seated;
+        // PF-2 review: the aim hint is built once per building, not every frame
+        int aimHintId = -1; bool aimHintOpen; string aimHint;
+        string AimHint(Building b, bool open)
+        {
+            if (b.id != aimHintId || open != aimHintOpen) { aimHintId = b.id; aimHintOpen = open; aimHint = (open ? $"E: open the {BName(b)}   " : "") + $"Hold right mouse: pick up the {BName(b)}"; }
+            return aimHint;
+        }
+
+        // PF-2: third person aims by the crosshair. The ray from the screen centre is marched in 0.2 m steps from just short of
+        // the Engineer: it stops on a building tile (below its top) or on the ground. Both must be within hand_mine_reach_m.
+        public Building AimB; public Vector2Int? AimTile;
+        void AimTick()
+        {
+            AimB = null; AimTile = null;
+            var cam = Camera.main; if (!IsoCamera.Third || !cam) return;
+            var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
+            var me = transform.position; float reach = HandMine.Reach;
+            float t0 = Mathf.Max(0f, Vector3.Dot(me - ray.origin, ray.direction) - 1f);
+            for (float t = t0; t < t0 + reach + 8f; t += 0.2f)
             {
-                body.localPosition = new Vector3(0, -Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.12f, 0); // pick swing
-                int swing = Mathf.FloorToInt(Time.time * 14f / Mathf.PI); if (swing != lastSwing) { lastSwing = swing; Sfx.Chip(); }
-                mineProgress = HandMine.Credit(id); // the sim's beat (review fix 1): the view only asks when it is full
-                bool tap = In.Down(K.Interact) && HandMine.Rhythm; // C1-5b: a fresh press is a timed strike (the sim judges the beat)
-                if ((tap || HandMine.Ready(id)) && !Cmds.IsPending(CmdKind.Mine, oreTile.Value)) { Cmds.Mine(oreTile.Value, 1, id, tap); if (!HandMine.Rhythm) { IsoCamera.Kick(0.08f); Sfx.Pick(); } }
+                var q = ray.origin + ray.direction * t; var tile = Grid.ToTile(q);
+                var b = Grid.At(tile);
+                if (b != null && q.y < Knobs.Get("aim_building_top_m", 1.6f)) { AimB = b; break; }
+                if (q.y <= 0f) { AimTile = tile; break; }
             }
+            if (AimB != null) { var d = AimB.Centre - me; d.y = 0; if (d.magnitude > reach + (AimB.size.x - 1) * 0.5f) AimB = null; }
+            if (AimTile.HasValue && !HandMine.InReach(me, AimTile.Value)) AimTile = null;
         }
 
         // PF-1 (director's first play): a thin glowing frame on the ore tile E mines (the one you stand on, else the one you face).

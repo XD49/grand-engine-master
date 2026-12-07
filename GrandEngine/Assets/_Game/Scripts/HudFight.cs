@@ -94,6 +94,9 @@ namespace GrandEngine
             }
             // M0-3: the hit stop is an impact frame on this screen (a white flash), no longer a slowed world
             if (Fight.StopLeft > 0f) Fill(new Rect(0, 0, W, H), new Color(1f, 1f, 1f, Mathf.Clamp01(Fight.StopLeft / Mathf.Max(0.01f, Knobs.Get("fight_hitstop_s", 0.05f))) * Knobs.Get("fight_hitstop_flash", 0.18f)));
+            // PF-2: bare hands in third person, a small dot marks what E and right mouse act on
+            if (!Fight.On && IsoCamera.Third && Fight.Blend > 0.7f && !WindowOpen && !(Shift.I && Shift.I.Modal) && Engineer.FreeLook)
+            { float cx = W * 0.5f, cy = H * 0.5f, d = 4 * s; Fill(new Rect(cx - d / 2, cy - d / 2, d, d), new Color(1f, 1f, 1f, 0.8f)); }
             // crosshair and hit marker
             if (Fight.On && Fight.Blend > 0.7f)
             {

@@ -37,7 +37,19 @@ namespace GrandEngine
 
         // C1-3 part 3: the build camera's tilt, three presets on K.Tilt (P), the start from build_cam_pitch (90 = straight down).
         // The yaw still turns in quarter steps only, so the grid stays square to the screen at every tilt.
-        public static readonly float[] Pitches = { 90f, 60f, 35f };
+        // PF-2: four steps (90 / 60 / 45 / 35), one knob row each: build_cam_pitch_steps_1..4 (0 or less = no step)
+        static float[] pitches; static int pitchKv = -1;
+        public static float[] Pitches
+        {
+            get
+            {
+                if (pitches != null && pitchKv == Knobs.Version) return pitches;
+                pitchKv = Knobs.Version; float[] d = { 90f, 60f, 45f, 35f }; var l = new System.Collections.Generic.List<float>();
+                for (int i = 0; i < d.Length; i++) { float p = Knobs.Get($"build_cam_pitch_steps_{i + 1}", d[i]); if (p > 0f) l.Add(p); }
+                if (l.Count == 0) l.Add(90f);
+                return pitches = l.ToArray();
+            }
+        }
         public static float BuildPitch = -1f;
         public static float NextPitch(float cur)
         {
