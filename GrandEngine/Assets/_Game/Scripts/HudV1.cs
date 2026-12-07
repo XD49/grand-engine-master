@@ -145,6 +145,7 @@ namespace GrandEngine
         // ---- 1: the objective line, research and the hint (top left)
         void Objective(float s, float W)
         {
+            if (!EngineCore.I) return; // smoke: no Engine (the bot's restart) = no objective line
             if (EngineCore.I.AtLever) { BurnHint(s); return; } // the burn instrument owns the top centre: only the hint shows (12-06: only at the lever)
             var sh = Shift.I;
             string line, barNum = null; float bar = -1f; bool breach = Fight.Breaching;

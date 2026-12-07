@@ -122,7 +122,7 @@ namespace GrandEngine
         {
             if (id == 0) HandMine.Struck = OnStruck; // C1-5b: the host's view plays the sim's strikes (set, not added)
             var p = P; // recode part 2: the host ticks the down timer, respawn and regen (Players.Tick); this follows it
-            if (p.life != seenLife) { seenLife = p.life; if (shownDead) Respawn(); }
+            if (p.life != seenLife || (shownDead && !p.Dead)) { seenLife = p.life; if (shownDead) Respawn(); } // smoke: also when the player was reset while down (Players.Reset puts life back to 0)
             if (p.Dead)
             {
                 ShowDown(true);
