@@ -90,6 +90,7 @@ namespace GrandEngine
                     t -= 1f;
                     OrePatches.Lower(p, idx);
                     outType = p.type; outN++;
+                    if (outN == 1) Touch(); // PF-3: something to take now wakes an arm that napped beside the empty drill
                     Telemetry.DrillMined++;
                 }
             }

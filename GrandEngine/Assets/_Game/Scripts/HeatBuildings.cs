@@ -66,16 +66,24 @@ namespace GrandEngine
         public override void Tick(float dt) => Sleep(); // nothing to do: Heat links it
     }
 
+    // PF-3 (the director's blocker: an arm between a coal drill and a smelter never moved), now as Factorio's burner inserter:
+    //   a new arm starts with burner_arm_start_burn_s (10) of burn; with no fuel left it still reaches for coal at its source
+    //   (whatever is behind it) and eats the first piece; it keeps one coal for itself (fuelN) from the coal it carries; and coal
+    //   in its hand when the burn runs out is eaten. Only with no coal anywhere behind it does it stop (no-fuel badge) and sleep
+    //   until coal comes (by hand, or the source changes: Touch).
     public class BurnerArm : Inserter, IFuel
     {
-        public int fuelN; float burn;
-        static readonly KnobF kCycle = new KnobF("burner_arm_cycle_s", 1.25f), kCoalS = new KnobF("burner_arm_coal_s", 30f), kAuto = new KnobF("burner_arm_auto_fuel", 1), kCap = new KnobF("burner_arm_fuel_cap", 5);
+        public int fuelN; float burn, reach;
+        static readonly KnobF kCycle = new KnobF("burner_arm_cycle_s", 1.25f), kCoalS = new KnobF("burner_arm_coal_s", 30f), kAuto = new KnobF("burner_arm_auto_fuel", 1), kCap = new KnobF("burner_arm_fuel_cap", 5),
+            kStart = new KnobF("burner_arm_start_burn_s", 10f);
         protected override float Cycle => Mathf.Max(0.1f, kCycle.V); // 0.8 items a second
         public float BurnLeft => burn / Mathf.Max(0.1f, kCoalS.V);
+        public float BurnS => burn;
+        static readonly System.Func<OreType, bool> IsCoal = o => o == OreType.Coal;
 
         public static new BurnerArm Make(Vector2Int tile, int dir)
         {
-            var s = new BurnerArm { kind = BKind.BurnerArm, origin = tile, dir = dir };
+            var s = new BurnerArm { kind = BKind.BurnerArm, origin = tile, dir = dir, burn = Mathf.Max(0f, kStart.V) };
             Grid.Register(s);
             Views.Spawn<InserterView>(s, "BurnerArm", Grid.ToWorld(tile), Grid.Rot(dir));
             return s;
@@ -89,12 +97,23 @@ namespace GrandEngine
             {
                 if (fuelN > 0) { fuelN--; burn += kCoalS.V; }
                 else if (EatHeldCoal()) burn += kCoalS.V; // like Factorio's: it fuels itself from the coal it carries
-                else { Sleep(); return; } // no fuel: Take (coal by hand or by an arm) wakes it
+                else
+                {
+                    // no fuel: reach for coal at the source for itself (half a cycle, as a pick), eat it next step
+                    if (hand != null) { Sleep(); return; } // holding something that is not coal: wait for coal by hand
+                    reach += dt;
+                    if (reach < Cycle * 0.5f) return;
+                    reach = 0f;
+                    var c = PickBack(IsCoal, Grid.At(Front));
+                    if (c == null) { Sleep(); return; } // no coal behind it: Take (by hand) or the source changing wakes it
+                    hand = c; Touch(); return;
+                }
             }
             burn -= dt;
             base.Tick(dt);
+            if (hand == OreType.Coal && fuelN == 0) { hand = null; fuelN = 1; } // keeps one coal for itself from what it carries
         }
-        public override int RawState { get { int b = BaseState; return b > 0 ? b : fuelN == 0 && burn <= 0f ? 3 : base.RawState; } }
+        public override int RawState { get { int b = BaseState; return b > 0 ? b : fuelN == 0 && burn <= 0f && hand != OreType.Coal ? 3 : base.RawState; } }
         public override List<OreType> Drain() { var l = base.Drain(); for (int i = 0; i < fuelN; i++) l.Add(OreType.Coal); fuelN = 0; return l; }
     }
 

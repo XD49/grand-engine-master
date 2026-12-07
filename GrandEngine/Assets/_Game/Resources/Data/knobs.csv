@@ -926,6 +926,7 @@ burner_arm_cycle_s,1.25,"M1 v2 C1-4: seconds per item for the burner arm (0.8 a 
 burner_arm_coal_s,30,"M1 v2 C1-4: seconds of burner arm work per coal [mine, to be tuned]"
 burner_arm_auto_fuel,1,"M1 v2 C1-4: an arm stops putting coal into a burner arm at this many"
 burner_arm_fuel_cap,5,"M1 v2 C1-4: coal a burner arm holds by hand"
+burner_arm_start_burn_s,10,"PF-3: seconds of burn a new burner arm starts with (Factorio's burner inserter starts with a little energy)"
 build_refused_show_s,2.5,"M1 v2 (PC1 shot): seconds a refused build click keeps its line on screen (at the cursor, or centre screen); never under 2"
 fitter_speed,0.5,"M1 v2 C1-5: the Fitter crafts at this times hand speed (Factorio assembler 1)"
 heat_drill_ore_per_s,0.5,"M1 v2 C1-5: heat drill ore a second at full heat (Factorio electric mining drill)"

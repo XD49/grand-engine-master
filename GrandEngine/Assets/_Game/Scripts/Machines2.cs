@@ -198,45 +198,10 @@ namespace GrandEngine
                 t += dt;
                 if (t < Cycle * 0.5f) return;
                 if (front == null || front.wrecked) { Nap(front); return; }
-                var back = Grid.At(Back);
-                if (back is BeltTile b && !b.wrecked)
-                {
-                    // take the item furthest along (on that tile of the line) that the front can accept
-                    int n = b.Count;
-                    for (int i = 0; i < n; i++)
-                    {
-                        var o = b.TypeAt(i, origin); // C1-3 part 2: the lane nearest the inserter first
-                        if (!Pass(o) || !front.CanTake(o, origin)) continue;
-                        hand = b.TakeAt(i, origin); break;
-                    }
-                }
-                else if (back is Rack r && !r.wrecked)
-                {
-                    for (int i = 0; i < r.items.Count; i++) if (Pass(r.items[i]) && front.CanTake(r.items[i], origin)) { hand = r.TakeAt(i); break; }
-                }
-                else if (back is Drill d && !d.wrecked && d.buffer.Count > 0 && Pass(d.buffer.Peek()) && front.CanTake(d.buffer.Peek(), origin)) hand = d.buffer.Dequeue();
-                else if (back is Smelter sm && !sm.wrecked && sm.outN > 0 && Pass(sm.outType.Value) && front.CanTake(sm.outType.Value, origin)) { if (sm.TakeOne(2, out var so)) hand = so; } // M1 v2: from the output slot
-                else if (back is BurnerDrill bd && !bd.wrecked && bd.outN > 0 && Pass(bd.outType.Value) && front.CanTake(bd.outType.Value, origin)) { if (bd.TakeOne(1, out var bo)) hand = bo; } // M1 v2 C1-2: its held ore
-                else if (back is Chest ch && !ch.wrecked)
-                {
-                    for (int i = 0; i < ch.items.Count; i++) if (Pass(ch.items[i]) && front.CanTake(ch.items[i], origin)) { hand = ch.TakeAt(i); break; }
-                }
-                else if (back is Lab lb && !lb.wrecked && front is Lab)
-                {
-                    // v7.5: lab to lab only (an inserter never empties a lab onto a belt), like Factorio
-                    for (int i = 0; i < lb.items.Count; i++) if (Pass(lb.items[i]) && front.CanTake(lb.items[i], origin)) { hand = lb.TakeAt(i); break; }
-                }
-                else if (back is EngineDock dock && dock.Count > 0)
-                {
-                    // day 9: through the engine dock (P2 bar shelf: only from the zone of the shelf tile it faces away from)
-                    // brief 7 GC: a lambda over the local `front` made C# allocate a closure at the top of every Tick, even when this
-                    // branch never ran; the test now lives in a field-backed delegate made once per inserter
-                    pickFront = front;
-                    pickOk ??= o => Pass(o) && pickFront.CanTake(o, origin);
-                    bool got = dock.PickFor(origin, pickOk, out var bar);
-                    pickFront = null;
-                    if (got) hand = bar;
-                }
+                pickFront = front;
+                pickOk ??= o => Pass(o) && pickFront.CanTake(o, origin);
+                hand = PickBack(pickOk, front);
+                pickFront = null;
                 if (hand != null) t = 0; else Nap(front);
             }
             else
@@ -244,6 +209,36 @@ namespace GrandEngine
                 t += dt;
                 if (t >= Cycle * 0.5f) { if (Push(hand.Value, origin, Front)) { hand = null; t = 0; } else Nap(front); }
             }
+        }
+
+        // PF-3: take one item that ok() accepts from whatever is behind (belt, rack, drill, smelter output, burner drill's held
+        // stack, chest, lab to lab, the engine dock); null = nothing there. The burner arm also uses it to reach for its own coal.
+        protected OreType? PickBack(System.Func<OreType, bool> ok, Building front)
+        {
+            var back = Grid.At(Back);
+            if (back == null || back.wrecked) return null;
+            if (back is BeltTile b)
+            {
+                // take the item furthest along (on that tile of the line) that ok() accepts
+                int n = b.Count;
+                for (int i = 0; i < n; i++) { var o = b.TypeAt(i, origin); if (ok(o)) return b.TakeAt(i, origin); } // C1-3 part 2: the lane nearest the inserter first
+                return null;
+            }
+            if (back is Rack r) { for (int i = 0; i < r.items.Count; i++) if (ok(r.items[i])) return r.TakeAt(i); return null; }
+            if (back is Drill d) return d.buffer.Count > 0 && ok(d.buffer.Peek()) ? d.buffer.Dequeue() : (OreType?)null;
+            if (back is Smelter sm) return sm.outN > 0 && ok(sm.outType.Value) && sm.TakeOne(2, out var so) ? so : (OreType?)null; // M1 v2: from the output slot
+            if (back is BurnerDrill bd) return bd.outN > 0 && ok(bd.outType.Value) && bd.TakeOne(1, out var bo) ? bo : (OreType?)null; // M1 v2 C1-2: its held ore (any of its 4 tiles)
+            if (back is Chest ch) { for (int i = 0; i < ch.items.Count; i++) if (ok(ch.items[i])) return ch.TakeAt(i); return null; }
+            if (back is Lab lb)
+            {
+                // v7.5: lab to lab only (an inserter never empties a lab onto a belt), like Factorio
+                if (!(front is Lab)) return null;
+                for (int i = 0; i < lb.items.Count; i++) if (ok(lb.items[i])) return lb.TakeAt(i);
+                return null;
+            }
+            // day 9: through the engine dock (P2 bar shelf: only from the zone of the shelf tile it faces away from)
+            if (back is EngineDock dock && dock.Count > 0 && dock.PickFor(origin, ok, out var bar)) return bar;
+            return null;
         }
 
         // day 8: nothing to pick or nowhere to put it: sleep until the back or the front changes. Not beside the engine (its
