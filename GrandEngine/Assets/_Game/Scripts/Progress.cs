@@ -255,7 +255,7 @@ namespace GrandEngine
         public static Recipe[] Parts => parts ?? (parts = Unlocks.Load(false));
         public static Recipe[] Builds => builds ?? (builds = Unlocks.Load(true));
         public static void Reload() { parts = builds = null; }
-        static bool HasBins(Recipe r) { var b = r.Bins; if (b == null) return true; foreach (var k in b) { int need = 0; foreach (var u in b) if (u == k) need++; if (GameState.Stock[(int)k] < need) return false; } return true; }
+        static int[] Stock() => (int[])GameState.Stock.Clone(); // PF-2: the planner works on a copy (an eaten building can be made on the way)
         public static Recipe For(BKind k) { foreach (var r in Builds) if (r.kind == k) return r; return null; }
         public static Recipe ForItem(OreType t) { foreach (var r in Parts) if (r.item == t) return r; return null; }
         // bars in one item / one placed building, through its recipe chain (raw ore counts half: the 2:1 hand smelt)
@@ -289,6 +289,16 @@ namespace GrandEngine
                 sb.Append($"{n} {Ore.Name(t).ToLower()}");
                 if (have && en) sb.Append($" ({en.CountOf(t)})");
             }
+            // PF-2: the buildings it eats (the `eats` column: the burner drill eats a stone smelter), counted from stock
+            var bins = r.Bins; var seenK = new List<BKind>();
+            if (bins != null) foreach (var k in bins)
+            {
+                if (seenK.Contains(k)) continue; seenK.Add(k);
+                int n = 0; foreach (var u in bins) if (u == k) n++;
+                if (sb.Length > 0) sb.Append(" + ");
+                sb.Append($"{n} {GameState.BNames[(int)k].Replace(" x2", "").ToLower()}");
+                if (have) sb.Append($" ({GameState.Stock[(int)k]})");
+            }
             return sb.ToString();
         }
 
@@ -308,9 +318,28 @@ namespace GrandEngine
         }
 
         // Depth-first: make what's missing from parts you can make by hand.
-        static bool Plan(Recipe r, int[] inv, List<Recipe> plan, int depth)
+        // PF-2: an eaten building (the `eats` column: a burner drill eats a stone smelter) missing from stock is planned
+        // first from its own recipe, as Factorio crafts through; stock is the planner's copy of GameState.Stock.
+        static bool Plan(Recipe r, int[] inv, int[] stock, List<Recipe> plan, int depth)
         {
-            if (r == null || !r.On || depth > 6 || !HasBins(r)) return false;
+            if (r == null || !r.On || depth > 6) return false;
+            var bins = r.Bins;
+            if (bins != null)
+            {
+                var seenK = new List<BKind>();
+                foreach (var k in bins)
+                {
+                    if (seenK.Contains(k)) continue; seenK.Add(k);
+                    int need = 0; foreach (var u in bins) if (u == k) need++;
+                    while (stock[(int)k] < need)
+                    {
+                        var sub = For(k);
+                        if (sub == null || sub == r || !Plan(sub, inv, stock, plan, depth + 1)) return false;
+                        stock[(int)k] += sub.amount;
+                    }
+                    stock[(int)k] -= need;
+                }
+            }
             var seen = new List<OreType>();
             foreach (var t in r.ins)
             {
@@ -319,7 +348,7 @@ namespace GrandEngine
                 while (inv[(int)t] < n)
                 {
                     var sub = ForItem(t);
-                    if (!Plan(sub, inv, plan, depth + 1)) return false;
+                    if (!Plan(sub, inv, stock, plan, depth + 1)) return false;
                     inv[(int)t] += sub.amount;
                 }
                 inv[(int)t] -= n;
@@ -328,22 +357,22 @@ namespace GrandEngine
             return true;
         }
 
-        public static bool CanMake(Recipe r) => Engineer.I && Plan(r, Inventory(), new List<Recipe>(), 0);
+        public static bool CanMake(Recipe r) => Engineer.I && Plan(r, Inventory(), Stock(), new List<Recipe>(), 0);
         // How many steps a click would queue (1 = you have everything)
-        public static int Steps(Recipe r) { var p = new List<Recipe>(); return Plan(r, Inventory(), p, 0) ? p.Count : 0; }
+        public static int Steps(Recipe r) { var p = new List<Recipe>(); return Engineer.I && Plan(r, Inventory(), Stock(), p, 0) ? p.Count : 0; }
         // C4 P1: how many times the recipe can be made now from what you carry (missing parts made on the way), up to cap
         public static int CountCanMake(Recipe r, int cap)
         {
             if (!Engineer.I || r == null) return 0;
-            var inv = Inventory(); var p = new List<Recipe>(); int n = 0;
-            while (n < cap) { p.Clear(); if (!Plan(r, inv, p, 0)) break; n++; }
+            var inv = Inventory(); var st = Stock(); var p = new List<Recipe>(); int n = 0;
+            while (n < cap) { p.Clear(); if (!Plan(r, inv, st, p, 0)) break; n++; }
             return n;
         }
 
         public static bool Add(Recipe r)
         {
-            var inv = Inventory(); var start = (int[])inv.Clone(); var plan = new List<Recipe>();
-            if (!Engineer.I || !Plan(r, inv, plan, 0)) { Telemetry.Log("craft_denied", "recipe", r.name, "on", r.On); return false; }
+            var inv = Inventory(); var start = (int[])inv.Clone(); var plan = new List<Recipe>(); var st = Stock();
+            if (!Engineer.I || !Plan(r, inv, st, plan, 0)) { Telemetry.Log("craft_denied", "recipe", r.name, "on", r.On); return false; }
             var en = Engineer.I; var taken = new List<OreType>();
             // net use = start - end (inner outputs were added to inv and used again)
             for (int i = 0; i < start.Length; i++)
@@ -355,7 +384,10 @@ namespace GrandEngine
             // C1-5 review: what inner steps make beyond what the next step uses (4 wire for a plate that needs 3) lands with the result
             var surplus = new List<OreType>();
             for (int i = 0; i < start.Length; i++) for (int k = inv[i] - start[i]; k > 0; k--) surplus.Add((OreType)i);
-            var bins = r.Bins; if (bins != null) foreach (var k in bins) GameState.Stock[(int)k]--; // taken now, given back on a cancel
+            // eaten buildings taken from stock now (given back on a cancel); ones made on the way are inner steps, not taken
+            List<BKind> takenB = null;
+            for (int i = 0; i < st.Length; i++) for (int k = GameState.Stock[i] - st[i]; k > 0; k--) { (takenB ??= new List<BKind>()).Add((BKind)i); GameState.Stock[i]--; }
+            var bins = takenB?.ToArray();
             int g = ++nextGroup;
             for (int i = 0; i < plan.Count; i++)
                 Queue.Add(new Job { r = plan[i], inner = i < plan.Count - 1, group = g, taken = i == plan.Count - 1 ? taken : null, surplus = i == plan.Count - 1 ? surplus : null, bins = i == plan.Count - 1 ? bins : null });

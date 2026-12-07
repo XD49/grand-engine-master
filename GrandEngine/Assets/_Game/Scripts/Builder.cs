@@ -94,7 +94,7 @@ namespace GrandEngine
                 {
                     if (In.LeftDown) { if (hover is Splitter) Send(CmdKind.Click, tile, id: hover.id); else if (hover is Assembler) hover.Click(); else if (Hud.Openable(hover)) Hud.OpenWindow(hover); } // C4 P3: held ore + click = the tray insert
                     if (In.Down(K.Rotate)) Send(CmdKind.Rotate, tile, -1);
-                    if (In.RightHeld) Remove(tile);
+                    if (In.RightHeld) HoldRemove(tile);
                 }
                 return;
             }
@@ -109,7 +109,7 @@ namespace GrandEngine
             ShowGhost(origin, why == null, IsCold(why));
             previewOn = sel == BKind.Shaft; previewAt = origin;
 
-            if (In.RightHeld) { Remove(tile); last = null; return; }
+            if (In.RightHeld) { HoldRemove(tile); last = null; return; }
             // v7.2: clicking a chest, drill, inserter or the engine opens its window, even in build mode
             if (In.LeftDown && last == null && Hud.Openable(Grid.At(tile))) { Hud.OpenWindow(Grid.At(tile)); return; }
 
@@ -321,6 +321,22 @@ namespace GrandEngine
 
         // Pick a building back up (the sim does it, see Cmds.Remove). Held right-click sends one per tile, not one per frame.
         void Remove(Vector2Int t) { if (Grid.At(t) != null && !Cmds.IsPending(CmdKind.Remove, t)) Send(CmdKind.Remove, t); }
+
+        // PF-2: right mouse held on a building picks it up after remove_hold_s, with a bar on the prompt band (both views;
+        // third person calls this from Engineer with the building under the crosshair). Moving to another building restarts it.
+        Vector2Int remAt; float remT; int remFrame = -9;
+        public static string RemoveName;
+        public static float RemoveProg => I && I.remFrame >= Time.frameCount - 1 ? Mathf.Clamp01(I.remT / RemoveHold) : 0f;
+        static float RemoveHold => Mathf.Max(0.01f, Knobs.Get("remove_hold_s", 0.3f));
+        public void HoldRemove(Vector2Int t)
+        {
+            var b = Grid.At(t);
+            if (b == null || b is EngineDock) { remFrame = -9; return; }
+            if (remFrame < Time.frameCount - 1 || b.origin != remAt) { remAt = b.origin; remT = 0f; }
+            remFrame = Time.frameCount; remT += Time.deltaTime;
+            RemoveName = GameState.BNames[(int)b.kind].Replace(" x2", "").ToLower();
+            if (remT >= RemoveHold) { Remove(t); remT = 0f; }
+        }
 
         void ShowGhost(Vector2Int origin, bool ok, bool cold = false)
         {

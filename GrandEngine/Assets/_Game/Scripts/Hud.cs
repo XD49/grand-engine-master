@@ -121,6 +121,7 @@ namespace GrandEngine
                 if (!b.on && Ruin.Hover != null && string.IsNullOrEmpty(prompt)) prompt = Ruin.Hover.HintText;
                 if (en.MineProgress > 0) prog = en.MineProgress;
                 if (en.ShipHold > 0) { prog = en.ShipHold; pc = CEmber; }
+                if (Builder.RemoveProg > 0f) { prog = Builder.RemoveProg; pc = CBrass; prompt = $"Picking up: the {Builder.RemoveName}"; } // PF-2: the right-mouse hold bar
                 if (string.IsNullOrEmpty(prompt) && AltPrompt != null) prompt = AltPrompt;
                 if (coldPromptT > 0f && !string.IsNullOrEmpty(ColdPrompt)) prompt = ColdPrompt; // ui-too-cold: 4 s, once, before the first fire
                 PromptBand(prompt, prog, pc, s, W);
