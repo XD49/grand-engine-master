@@ -92,14 +92,14 @@ namespace GrandEngine.Tests
             try
             {
                 Engine();
-                Set("clip_iron_bars", 1); Set("pack_cap", 0);
+                Set("pack_cap", 0); // C2-B: a clip is 4 iron bars from recipes.csv
                 var en = Engineer.I;
-                for (int i = 0; i < 3; i++) en.Add(OreType.IronBar);
+                for (int i = 0; i < 12; i++) en.Add(OreType.IronBar);
                 int q = Fight.ClipQueue;
                 Tech.Done.Add("firstguns"); // C1-5 review: the clip opens with First guns
                 var r = Cmds.Apply(new Cmd { kind = CmdKind.CraftClip, b = 5 });
                 Assert.IsTrue(r.Ok);
-                Assert.AreEqual(3, r.n, "three bars, three clips");
+                Assert.AreEqual(3, r.n, "twelve bars, three clips");
                 Assert.AreEqual(q + 3, Fight.ClipQueue);
                 Assert.AreEqual(0, en.CountOf(OreType.IronBar));
                 Assert.IsFalse(Cmds.Apply(new Cmd { kind = CmdKind.CraftClip, b = 1 }).Ok, "no bars: refused");

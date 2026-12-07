@@ -100,10 +100,18 @@ namespace GrandEngine
         // (BKind.Drill, a new class) is robbed and bitten too. What it holds and how one is taken go through these two hooks: the
         // default reads the BurnerDrill's held stack (its output slot) or the old Drill's buffer. Tests may swap them.
         public static bool IsDrill(Building b) => b != null && (b.kind == BKind.Drill || b is Drill);
+        // C2-B: what Siphons rob in the new factory (the Engine trays are gone): spills, chests, drill and smelter contents, loaded belts
+        public static bool HoldsLoot(Building b) => IsDrill(b) || b is Smelter;
         public static System.Func<Building, int> DrillHeld = DefaultHeld;
         public static System.Func<Building, OreType?> DrillTake = DefaultTake;
-        public static int DefaultHeld(Building b) => b is BurnerDrill bd ? bd.outN : b is Drill d ? d.buffer.Count : 0;
-        public static OreType? DefaultTake(Building b) => b is BurnerDrill bd ? (bd.TakeOne(1, out var o) ? o : (OreType?)null) : b is Drill d && d.buffer.Count > 0 ? d.Steal() : (OreType?)null;
+        public static int DefaultHeld(Building b) => b is BurnerDrill bd ? bd.outN : b is Smelter sm ? sm.outN + sm.oreN + sm.fuelN : b is Drill d ? d.buffer.Count : 0;
+        public static OreType? DefaultTake(Building b)
+        {
+            OreType o;
+            if (b is BurnerDrill bd) return bd.TakeOne(1, out o) ? o : (OreType?)null;
+            if (b is Smelter sm) return sm.TakeOne(2, out o) || sm.TakeOne(0, out o) || sm.TakeOne(1, out o) ? o : (OreType?)null; // bars, then ore, then coal
+            return b is Drill d && d.buffer.Count > 0 ? d.Steal() : (OreType?)null;
+        }
 
         // ---------------- the sim step (Sim.Step calls this once per fixed step) ----------------
         public static void StepAll(float dt)
@@ -379,10 +387,10 @@ namespace GrandEngine
             foreach (var b in Grid.all)
             {
                 if (b == null || b.wrecked) continue;
-                if (IsDrill(b)) { if (DrillHeld(b) > 0) Try(b, b.Centre); }
+                if (HoldsLoot(b)) { if (DrillHeld(b) > 0) Try(b, b.Centre); }
                 else if (belts && b is BeltTile bt && bt.Count > 0) Try(bt, bt.Centre);
             }
-            if (Knobs.GetI("siphon_take_ore_tray", 1) == 1 && EngineCore.I && EngineCore.I.SiphonOreLeft > 0) Try(TrayTarget, Fight.WallPoint(NearestSide(p), p, 1.2f));
+            if (Knobs.GetI("siphon_take_ore_tray", 0) == 1 && EngineCore.I && EngineCore.I.SiphonOreLeft > 0) Try(TrayTarget, Fight.WallPoint(NearestSide(p), p, 1.2f));
             if (target != null) return;
             if (loot.Count > 0) { GoHome("loot_gone"); return; } // 1c: nothing left to take: home with what it carries
             if (Knobs.GetI("siphon_wreck_when_empty", 1) == 1)
@@ -416,7 +424,7 @@ namespace GrandEngine
 
         float TargetReach()
         {
-            if (target is Building d && IsDrill(d)) return d.size.x * 0.5f + 0.9f;
+            if (target is Building d && HoldsLoot(d) && !wrecking) return Mathf.Max(d.size.x, d.size.y) * 0.5f + 0.9f;
             if (target is Chest) return 1.2f;
             if (wrecking && target is Building wb) return Mathf.Max(wb.size.x, wb.size.y) * 0.5f + 0.9f;
             if (target is Building tb && IsTurret(tb)) return tb.size.x * 0.5f + 1.2f;
@@ -428,7 +436,7 @@ namespace GrandEngine
             string from;
             if (target is Spill pl) { if (!pl || pl.ore.Count == 0) return false; loot.Add(pl.TakeOne()); from = "spill"; }
             else if (target is Chest c) { if (!c.Alive || c.wrecked || c.items.Count == 0) return false; loot.Add(c.Steal()); from = "chest"; }
-            else if (target is Building d && IsDrill(d)) { if (!d.Alive || d.wrecked) return false; var o = DrillTake(d); if (o == null) return false; loot.Add(o.Value); from = "buffer"; }
+            else if (target is Building d && HoldsLoot(d)) { if (!d.Alive || d.wrecked) return false; var o = DrillTake(d); if (o == null) return false; loot.Add(o.Value); from = "buffer"; }
             else if (target is BeltTile bt) { if (!bt.Alive || bt.wrecked || bt.Count == 0) return false; loot.Add(bt.TakeFront()); from = "belt"; }
             else if (ReferenceEquals(target, TrayTarget)) { var e = EngineCore.I; if (!e || !e.SiphonOre(out var ot)) return false; loot.Add(ot); from = "ore_tray"; }
             else return false;

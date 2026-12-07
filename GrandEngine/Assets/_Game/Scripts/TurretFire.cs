@@ -31,7 +31,7 @@ namespace GrandEngine
         {
             if (!guns.TryGetValue(key, out var g)) guns[key] = g = new Gun();
             g.fireT -= dt; g.pickT -= dt; seen[key] = (pos, Time.time);
-            if (!heated) { targetId = 0; return; } // cold: the turret sleeps where it points
+            if (!heated && Knobs.GetI("turret_needs_heat", 0) == 1) { targetId = 0; return; } // C2-B: the gun turret needs no heat (turret_needs_heat 0); 1 = the old rule, cold it sleeps
             float range = Range;
             // keep the target while it's alive and in range; otherwise (and every turret_repick_s) pick again
             Vector3 aim; Raider tr = targetId > 0 ? Find(targetId) : null;
