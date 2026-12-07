@@ -80,3 +80,5 @@
 - [Fog and CRT map](fog-and-crt-map.md) — 12-07 director idea: heavy fog + snow limit view distance (performance + tone); full view = CRT-style world map like Factorio; Lead's add-ons not yet approved
 - [Team structure M1](team-structure-m1.md) — 12-07 approved lean team: Lead+Coder 1+Coder 2+QA always on, Art and Layout on call, UI/Sound/GM/Systems parked; tiered review; token rules
 - [Weekly playable, then tokens](weekly-playable-token-plan.md) — 12-07: plan the week's tokens around an early playable build he can play long; front-load, keep a small fix budget; no day-by-day pacing
+- [Check Play first](check-play-before-recompile.md) — Coder: check isPlaying before recompile/reload/branch switch/tests (12-07: wiped the director's live state)
+- [Mood beyond the fog](mood-beyond-the-fog.md) — 12-07: he starts to like it; beyond the fog must be scary; hard factory in an Elden Ring tone, cold industrial CRT nightmare; icons over text

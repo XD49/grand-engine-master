@@ -346,3 +346,27 @@ One control scheme, the same in both views:
 - **Pack window (Tab):** click an item to pick its icon up; drop it on a hotbar slot to assign it. In the build view, moving a picked-up building item off the window turns it into the placing ghost.
 - **Your own shots never hurt your own buildings** (Lead call, as Factorio): check what bullets do to our buildings now; they must do no damage and the shot is not blocked from hitting a raider standing behind... keep it simple: no damage; say what you found. With the gun out, left mouse never opens or places.
 - Update every on-screen hint to the new keys; remove hints for keys that changed. One test per rule that lives in the sim; Play check in both views.
+
+## Coder 1, job PF-4: Play fixes 4 (director's fourth play, 7 Dec)
+Serves ROADMAP milestone 1. Branch `coder1/m1v2-playfix4` from main. Check isPlaying before any recompile. Push 1 = part A, report its sha at once; push 2 = part B. One review of the whole job follows.
+
+**Part A: bugs and small rules**
+1. **Every unlocked recipe has a tile.** He was told two technologies were unlocked but could not find the study pack in the Tab window. Add the missing tiles, and a test that walks all recipes: each one that can be hand-made has a tile in `HudWindows.MakeGroups` (this is the third missing tile; the test ends that class of bug).
+2. **The Fitter's window does not open** on click or E. Fix, plus a test that every openable building kind opens.
+3. **An arm takes from both lanes of a belt**, near lane first, as Factorio. It only took the near lane (copper on the far lane was never picked). Test.
+4. **Smelter stops after he walks away.** Second time it was out of ore; the first time is unexplained. Check that nothing in the rules depends on the Engineer's distance or on view culling (sleep and wake, ItemDraw, ViewCull): test a drill → arm → smelter → arm → chest chain with the Engineer 120 m away for 5 game minutes, output count equal to the same chain with him next to it. Report what you find even if it is clean.
+5. **E picks up at once, in an area.** Tap or hold E: every loose item and belt item within `pickup_radius_m` (start 1.5) of the Engineer goes into the pack each step, no hold bar, so he can run along a belt holding E. Sim command. Buildings and ore tiles are not affected (right mouse).
+6. **Smelter fuel by hand up to 50 coal** (`smelter_fuel_cap` 50; arms still stop at the small auto amount). Same cap for the burner drill.
+7. **B keeps what he holds**: switching view with a building in hand keeps it selected with the ghost ready, both ways.
+8. **Closing the pack with an item on the cursor puts it in the hand**, ready to place (Tab or Esc), in both views.
+9. **The research window opens from the start** (T), before the first study pack and before a Lab: he can read the whole tree; starting research still needs what it needs now, and the window says what is missing ("Build a Lab to start research"). The unlock toast names the key: "T: research".
+10. **Starting patches at half the distance**: band about 41-45 m, every ore tile within `ore_patch_far_m` 50; the 73.5 m line rule is dropped (the forecourt wall is off). No overlap, never on the Engine's footprint or the pod; 20 seeds test. Fog stays as it is (`fog_far_m` 110).
+11. **A splitter can be placed onto a belt** of the same facing: it replaces the belt tile(s), the belt items stay on it, the replaced belts go back to the pack. Refuse on other facings as now.
+12. **The no-heat badge shows a flame**, not the electricity sign, if we have or can draw a simple flame glyph in code in a few lines; if not, leave it and say so (UI is parked).
+
+**Part B: bigger changes**
+13. **Sizes: stone smelter, Fitter and Lab are 2x2.** Footprint, grey box, ghost, pick, arms reaching any of its tiles, out tiles, the start layout and every test that places them. Recipes and speeds unchanged.
+14. **Heat you can see.** While holding a Tap or a Ground Shaft, and on a key in the build view (`K.HeatView`, start V), draw the heat layer: tiles that have heat are tinted warm, each Tap and Shaft shows its covered area, and Shafts on the same network are joined by lines, as Factorio's electricity view. Each Tap's window shows heat given / heat it can give. Cheap: built from the rules' heat data when it changes, not per frame.
+15. Compile, full EditMode suite after a script reload, Play check of items 1, 2, 3, 5, 13, 14 with screenshots `reports/playtest/2026-12-07_pf4_*`, Play stopped.
+
+Not in this job (Lead's list, next): the gun as a hotbar item with no separate fight mode; recipe needs shown as icons; names.
