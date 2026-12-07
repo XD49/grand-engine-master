@@ -110,8 +110,10 @@ namespace GrandEngine.Tests
             try
             {
                 float far = Knobs.Get("ore_patch_far_m", 0f), dMin = Knobs.Get("ore_patch_min_m", 0f), dMax = Knobs.Get("ore_patch_max_m", 0f);
-                Assert.AreEqual(50f, far); Assert.AreEqual(110f, Knobs.Get("fog_far_m", 0f), "fog_far_m stays 110");
-                Assert.That(dMax, Is.LessThanOrEqualTo(45f)); Assert.That(dMin, Is.GreaterThanOrEqualTo(35f));
+                Assert.AreEqual(60f, far); Assert.AreEqual(110f, Knobs.Get("fog_far_m", 0f), "fog_far_m stays 110");
+                Assert.AreEqual(39f, dMin); Assert.AreEqual(50f, dMax); Assert.AreEqual(120f, Knobs.Get("ore_side_arc_deg", 0f), "Lead call: side one, 120 degrees");
+                Assert.AreEqual(16, Knobs.GetI("ore_patch_size", 0), "patch size stays 16");
+                float near = float.MaxValue, deep = 0f;
                 float body = EngineCore.Half; var pod = new Vector2(Engineer.PodPos.x, Engineer.PodPos.z);
                 for (int seed = 1; seed <= 20; seed++)
                 {
@@ -120,6 +122,7 @@ namespace GrandEngine.Tests
                     for (int i = 0; i < ps.Count; i++)
                     {
                         var p = ps[i]; float d = ((Vector2)p.Centre).magnitude;
+                        near = Mathf.Min(near, d); deep = Mathf.Max(deep, d);
                         Assert.That(d, Is.InRange(dMin - 1f, dMax + 1f), $"seed {seed}: {p.type} centre in the band");
                         for (int k = 0; k < p.amt.Length; k++)
                         {
@@ -136,6 +139,8 @@ namespace GrandEngine.Tests
                         }
                     }
                 }
+                TestContext.WriteLine($"centres {near:0.0} to {deep:0.0} m");
+                Assert.Greater(deep - near, 4f, "patches sit at different depths in the band");
             }
             finally { EngineCore.R = r0; }
         }

@@ -81,12 +81,12 @@ namespace GrandEngine.Tests
             Assert.AreEqual(1, GameState.Stock[(int)BKind.Belt], "the 6th belt is kept");
         }
 
-        // item 7: 20 seeds, all four patches; every ore tile within ore_patch_far_m of the Engine centre, no two boxes overlapping (PF-4: 50 m, the line rule dropped)
+        // item 7: 20 seeds, all four patches; every ore tile within ore_patch_far_m of the Engine centre, no two boxes overlapping (PF-4: 60 m (Lead call), the line rule dropped)
         [Test]
         public void StartingPatches_WithinFar_NoOverlap() // PF-4 item 10: 100 m -> 50 m, the line rule dropped
         {
             float far = Knobs.Get("ore_patch_far_m", 100f);
-            Assert.AreEqual(50f, far); Assert.AreEqual(110f, Knobs.Get("fog_far_m", 0f), "fog_far_m 110");
+            Assert.AreEqual(60f, far); Assert.AreEqual(110f, Knobs.Get("fog_far_m", 0f), "fog_far_m 110");
             for (int seed = 1; seed <= 20; seed++)
             {
                 var ps = OrePatches.Generate(seed);
