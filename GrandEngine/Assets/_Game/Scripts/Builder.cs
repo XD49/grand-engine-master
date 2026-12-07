@@ -56,12 +56,14 @@ namespace GrandEngine
         int axis = -1; // -1 not decided, 0 along x, 1 along y
 
         // PF-3: buildings whose facing matters (they move or put things out one way); the ghost shows their arrow
-        public static bool HasFacing(BKind k) => k == BKind.Belt || k == BKind.Splitter || k == BKind.Underground || k == BKind.Smelter || k == BKind.Forge
-            || k == BKind.Drill || k == BKind.BigDrill || k == BKind.Assembler || k == BKind.Inserter || k == BKind.Arm || k == BKind.BurnerArm;
-        public static int SizeOf(BKind k) => k == BKind.Drill || k == BKind.BigDrill || k == BKind.Turret || k == BKind.Smelter || k == BKind.Assembler || k == BKind.Lab ? 2 : 1; // C1-5: the heat drill is 2 x 2 like the burner drill; PF-4 item 13: + stone smelter, Fitter, Lab
+        public static bool HasFacing(BKind k) => k == BKind.Belt || k == BKind.Splitter || k == BKind.Underground || k == BKind.Forge // PF-6 item 2: smelter and Fitter have no out mouth
+            || k == BKind.Drill || k == BKind.BigDrill || k == BKind.Inserter || k == BKind.Arm || k == BKind.BurnerArm;
+        public static int SizeOf(BKind k) => k == BKind.BigDrill || k == BKind.Assembler || k == BKind.Lab ? 3 : k == BKind.Drill || k == BKind.Turret || k == BKind.Smelter ? 2 : 1; // PF-6 item 3: Fitter, Lab, heat drill 3 x 3 // C1-5: the heat drill is 2 x 2 like the burner drill; PF-4 item 13: + stone smelter, Fitter, Lab
 
+        int pressFrame; // PF-6 item 7: the frame right mouse last went down
         void Update()
         {
+            if (In.RightDown) pressFrame = Time.frameCount;
             var eng = Engineer.I;
             Ruin.Hover = null;
             previewOn = false; // C1-4: set again below while a Shaft's ghost shows
@@ -183,7 +185,7 @@ namespace GrandEngine
         Vector2Int GhostAt(Vector3 mp, Vector2Int tile, Engineer eng) => GhostAt(mp, tile, eng, out _);
         Vector2Int GhostAt(Vector3 mp, Vector2Int tile, Engineer eng, out string why)
         {
-            var origin = SizeOf(sel) == 2 ? Grid.ToTile(mp - new Vector3(0.5f, 0, 0.5f)) : tile; // PF-4 item 13: every 2 x 2 centres on the point
+            var origin = SizeOf(sel) == 2 ? Grid.ToTile(mp - new Vector3(0.5f, 0, 0.5f)) : SizeOf(sel) == 3 ? tile - Vector2Int.one : tile; // PF-4 item 13: every 2 x 2 centres on the point; PF-6: a 3 x 3 on its middle tile
             why = Check(sel, origin, null, eng.transform.position, dir, lastBelt);
             Status = why ?? "";
             ShowGhost(origin, why == null, IsCold(why));
@@ -196,7 +198,7 @@ namespace GrandEngine
         void PlaceTick(Vector3 mp, Vector2Int tile, Engineer eng, Building near)
         {
             var origin = GhostAt(mp, tile, eng, out var why);
-            if (In.LeftDown && last == null && near != null && why != null && Hud.Openable(near)) { Hud.OpenWindow(near); return; } // a ghost that fits is placed first
+            if (In.LeftDown && last == null && near != null && why != null && !Turns(origin) && Hud.Openable(near)) { Hud.OpenWindow(near); return; } // a ghost that fits is placed first
 
             if (In.LeftHeld)
             {
@@ -230,7 +232,7 @@ namespace GrandEngine
                         }
                     }
                 }
-                else if (In.LeftDown) TryPlace(origin, eng.transform.position);
+                else if (In.LeftDown || (last.HasValue && last.Value != origin && why == null)) { TryPlace(origin, eng.transform.position); last = origin; } // PF-6 item 6: drag (or walk) keeps placing on each next free spot
             }
             else { last = null; lastBelt = null; }
         }
@@ -340,8 +342,8 @@ namespace GrandEngine
                 if (Mathf.Abs(origin.x) > mh || Mathf.Abs(origin.y) > mh) return "Past the edge of the ground";
                 if (k == BKind.Drill || k == BKind.BigDrill) // M1 v2 C1-2: the burner drill, 2 x 2, at least one ore tile under it; any other building may stand on ore
                 {
-                    for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) if (!Grid.Free(origin + new Vector2Int(x, y))) return "Tile is taken";
-                    return BurnerDrill.OreUnder(origin) ? null : "Drills go on ore: no ore under it";
+                    for (int x = 0; x < sz; x++) for (int y = 0; y < sz; y++) if (!Grid.Free(origin + new Vector2Int(x, y))) return "Tile is taken"; // PF-6: the heat drill is 3 x 3
+                    return BurnerDrill.OreUnder(origin, SizeOf(k)) ? null : "Drills go on ore: no ore under it";
                 }
             }
             if (k == BKind.Turret) // turret placing: all 2x2 tiles free, in a build zone and in the heat
@@ -354,9 +356,9 @@ namespace GrandEngine
                     }
                 return null;
             }
-            if (sz == 2) // PF-4 item 13: the stone smelter, Fitter and Lab need all four tiles free
+            if (sz >= 2) // PF-4 item 13: the stone smelter needs all four tiles free; PF-6: the Fitter and Lab all nine
             {
-                for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) if (!Grid.Free(origin + new Vector2Int(x, y))) return "Tile is taken";
+                for (int x = 0; x < sz; x++) for (int y = 0; y < sz; y++) if (!Grid.Free(origin + new Vector2Int(x, y))) return "Tile is taken";
                 return null;
             }
             if (k == BKind.Tap) return !Heat.IsTapPlace(origin) ? Heat.OffPlace : Grid.Free(origin) ? null : "Tile is taken"; // C1-4: only on a Tap place
@@ -376,6 +378,8 @@ namespace GrandEngine
             var dep = Grid.DepositAt(t);
             bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
             var origin = drill && dep ? dep.origin : t;
+            // PF-6 item 8: onto one of the same kind with another facing: it turns (a belt keeps its items)
+            if (Turns(origin)) { Send(CmdKind.Rotate, origin, dir); lastBelt = null; return; }
             var why = Check(sel, origin, dep, from, dir, lastBelt);
             if (why != null)
             {
@@ -385,6 +389,8 @@ namespace GrandEngine
             Send(CmdKind.Place, t, dir, bk: sel);
             if (sel == BKind.Belt) { lastBelt = origin; lastBeltDir = dir; } else lastBelt = null;
         }
+
+        bool Turns(Vector2Int origin) { var ex = Grid.At(origin); return ex != null && !ex.wrecked && ex.kind == sel && ex.origin == origin && HasFacing(sel) && ex.CanRotate && ex.dir != dir; }
 
         // Where the combo arm / stoking rack may go: free tiles around the engine glow while one is selected.
         readonly System.Collections.Generic.List<(Vector2Int t, GameObject g)> slots = new System.Collections.Generic.List<(Vector2Int, GameObject)>();
@@ -415,16 +421,24 @@ namespace GrandEngine
         // third person calls this from Engineer with the building under the crosshair). Moving to another building restarts it.
         Vector2Int remAt; float remT; int remFrame = -9;
         public static string RemoveName;
-        public static float RemoveProg => I && I.remFrame >= Time.frameCount - 1 ? Mathf.Clamp01(I.remT / RemoveHold) : 0f;
+        public static float RemoveProg => I && I.remFrame >= Time.frameCount - 1 ? (I.remNeed <= 0f ? 1f : Mathf.Clamp01(I.remT / I.remNeed)) : 0f;
         static float RemoveHold => Mathf.Max(0.01f, Knobs.Get("remove_hold_s", 0.3f));
+        // PF-6 item 7: while right mouse stays down, the first belt goes after pickup_belt_s (0.1) and every next belt at once; any
+        // other building: the first after remove_hold_s (0.3), the next ones after remove_next_s (0.15)
+        int remStreak; int remPress = -9;
+        public static float HoldFor(BKind k, int streak) => k == BKind.Belt ? (streak > 0 ? 0f : Knobs.Get("pickup_belt_s", 0.1f))
+            : streak > 0 ? Mathf.Max(0.01f, Knobs.Get("remove_next_s", 0.15f)) : RemoveHold;
+        float remNeed = 0.3f;
         public void HoldRemove(Vector2Int t)
         {
+            if (remPress != pressFrame) { remPress = pressFrame; remStreak = 0; } // a new press starts a new streak
             var b = Grid.At(t);
             if (b == null || b is EngineDock) { remFrame = -9; return; }
             if (remFrame < Time.frameCount - 1 || b.origin != remAt) { remAt = b.origin; remT = 0f; }
             remFrame = Time.frameCount; remT += Time.deltaTime;
+            remNeed = HoldFor(b.kind, remStreak);
             RemoveName = GameState.BNames[(int)b.kind].Replace(" x2", "").ToLower();
-            if (remT >= RemoveHold) { Remove(t); remT = 0f; }
+            if (remT >= remNeed) { if (!Cmds.IsPending(CmdKind.Remove, t)) { Remove(t); remStreak++; } remT = 0f; }
         }
 
         void ShowGhost(Vector2Int origin, bool ok, bool cold = false)
@@ -444,10 +458,10 @@ namespace GrandEngine
             ghost.rotation = Grid.Rot(dir);
             ghost.localScale = scale;
             // PF-3: every building with a facing shows its arrow; a 2 x 2's arrow and a plate sit on its out tile (front-left). PF-4: any 2 x 2
-            bool drill = SizeOf(sel) == 2 && HasFacing(sel);
+            bool drill = SizeOf(sel) >= 2 && HasFacing(sel); int dsz = SizeOf(sel);
             arrow.gameObject.SetActive(HasFacing(sel));
-            arrow.localPosition = drill ? new Vector3(-0.25f, 0.175f, 0.55f) : new Vector3(0f, 0.175f, 0.4f); // Prim.Box lifts by half its height
-            arrow.localScale = drill ? new Vector3(0.125f, 0.35f, 0.2f) : new Vector3(0.25f, 0.35f, 0.25f);
+            arrow.localPosition = drill ? new Vector3(dsz == 3 ? 0f : -0.25f, 0.175f, dsz == 3 ? 0.4f : 0.55f) : new Vector3(0f, 0.175f, 0.4f); // Prim.Box lifts by half its height
+            arrow.localScale = drill ? new Vector3(0.125f, 0.35f, 0.2f * 2f / dsz) : new Vector3(0.25f, 0.35f, 0.25f);
             outPlate.gameObject.SetActive(drill);
             foreach (var rnd in ghost.GetComponentsInChildren<Renderer>()) rnd.sharedMaterial = ok ? okMat : cold ? coldMat : badMat;
         }

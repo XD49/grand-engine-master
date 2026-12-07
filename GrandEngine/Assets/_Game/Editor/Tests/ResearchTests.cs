@@ -102,11 +102,10 @@ namespace GrandEngine.Tests
         {
             var opens = new (string id, BKind k)[] { ("fitter", BKind.Assembler), ("turret", BKind.Turret), ("wall", BKind.Wall), ("logistics", BKind.Underground), ("logistics", BKind.Splitter), ("heatdrill", BKind.BigDrill), ("fastarm", BKind.Arm) };
             foreach (var o in opens) Assert.IsFalse(Tech.Unlocked[(int)o.k], o.k + " locked first");
-            Assert.IsFalse(Craft.ForItem(OreType.Clip).On);
+            Assert.IsTrue(Craft.ForItem(OreType.Clip).On, "PF-6 item 5: clips from the start");
             foreach (var o in opens) Research(o.id);
             Research("firstguns");
             foreach (var o in opens) Assert.IsTrue(Tech.Unlocked[(int)o.k], o.k + " opened by " + o.id);
-            Assert.IsTrue(Craft.ForItem(OreType.Clip).On, "First guns opens the clip");
             Assert.AreEqual("Heat drill", GameState.BNames[(int)BKind.BigDrill]); Assert.AreEqual("Fast arm", GameState.BNames[(int)BKind.Arm]);
         }
 

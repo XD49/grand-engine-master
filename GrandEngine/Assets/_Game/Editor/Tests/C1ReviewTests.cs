@@ -41,10 +41,8 @@ namespace GrandEngine.Tests
             Assert.IsFalse(c.Ok, "nor crafted"); Assert.AreEqual(0, Craft.Queue.Count);
             var w = Cmds.Apply(new Cmd { kind = CmdKind.Craft, a = 0, b = Index(Craft.Parts, Craft.ForItem(OreType.Cam)), dir = 1 });
             Assert.IsFalse(w.Ok, "copper wire waits for Fine work");
-            Assert.IsFalse(Cmds.Apply(new Cmd { kind = CmdKind.CraftClip, b = 1 }).Ok, "no clip before First guns");
-            Assert.IsFalse(Fight.QueueClip(), "the J key path too");
             Tech.Done.Add("firstguns"); Tech.Find("firstguns").apply();
-            Assert.IsTrue(Fight.QueueClip(), "open after First guns");
+            Assert.IsTrue(Fight.QueueClip(), "PF-6 item 5: the clip needs no research");
             Fight.ResetAmmo();
         }
 

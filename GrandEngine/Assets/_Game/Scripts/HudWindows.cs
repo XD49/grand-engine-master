@@ -381,7 +381,7 @@ namespace GrandEngine
                 col = 0; bool any = false;
                 foreach (var t in grp)
                 {
-                    bool locked = t.clip ? !Unlocks.Has("firstguns") : t.r == null || !t.r.On; // C1-5: locked recipes are not shown
+                    bool locked = t.clip ? !Fight.ClipOpen : t.r == null || !t.r.On; // C1-5: locked recipes are not shown
                     if (locked || (onlyCan && CanMakeNow(t) <= 0)) continue;
                     if (col == 10) { col = 0; lines++; }
                     cells.Add((t, lines, col++)); any = true;
@@ -476,8 +476,9 @@ namespace GrandEngine
                 Slot(r, q.building ? KindColor(q.kind) : Ore.Color(q.item), q.building ? Abbrev(q.kind) : Short(q.item), q.amount > 1 ? q.amount.ToString() : "", false);
                 Fill(new Rect(r.x, r.yMax - 4 * s, r.width, 4 * s), A(CSteelHi, 0.25f)); // PF-2: a bar per item (only the head fills)
                 if (i == 0) Fill(new Rect(r.x, r.yMax - 4 * s, r.width * Craft.Progress, 4 * s), CBrass);
-                Hover(r, $"{q.name}" + (inner ? " (for the next step)" : "") + ": click to cancel this chain (you get the parts back)");
-                if (Clicked(r) >= 0) { Cmds.Send(new Cmd { kind = CmdKind.CraftCancel, a = i }); break; }
+                Hover(r, $"{q.name}" + (inner ? " (for the next step)" : "") + ": right click to cancel this chain (you get the parts back)");
+                if (Clicked(r) >= 0) { // PF-6 item 9: right click (or left) cancels it, parts back
+                    Cmds.Send(new Cmd { kind = CmdKind.CraftCancel, a = i }); break; }
             }
         }
 

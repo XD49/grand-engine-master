@@ -382,8 +382,8 @@ namespace GrandEngine
         public OreType? Making => oreN > 0 ? Product(oreType.Value) : (OreType?)null; // the world icon
 
         // M1 v2 C1-3: cached, read again only after a Knobs.Reload / Set
-        static readonly KnobF kSmelt = new KnobF("smelter_time_s", 3.2f), kCoal = new KnobF("smelter_coal_s", 44.4f), kAutoOre = new KnobF("smelter_auto_ore", 2),
-            kAutoFuel = new KnobF("smelter_auto_fuel", 2), kOreCap = new KnobF("smelter_ore_cap", 50), kFuelCap = new KnobF("smelter_fuel_cap", 50), kOutCap = new KnobF("smelter_out_cap", 100);
+        static readonly KnobF kSmelt = new KnobF("smelter_time_s", 3.2f), kCoal = new KnobF("smelter_coal_s", 22f), kAutoOre = new KnobF("smelter_auto_ore", 50),
+            kAutoFuel = new KnobF("smelter_auto_fuel", 50), kOreCap = new KnobF("smelter_ore_cap", 50), kFuelCap = new KnobF("smelter_fuel_cap", 50), kOutCap = new KnobF("smelter_out_cap", 100);
         static float SmeltS => kSmelt.V;
         static float CoalS => kCoal.V; // Factorio: 90 kW furnace, 4 MJ coal
         static int AutoOre => kAutoOre.I;
@@ -412,8 +412,8 @@ namespace GrandEngine
             if (oreN > 0 && oreType != o) return false;
             return oreN < (auto ? AutoOre : OreCap);
         }
-        public override bool OutputsTo(Vector2Int to) => to == MouthTile;
-        public override bool CanTake(OreType ore, Vector2Int from) => from != MouthTile && Accepts(ore, true);
+        public override bool OutputsTo(Vector2Int to) => false; // PF-6 item 2: only drills have an out mouth; an arm takes the bars out
+        public override bool CanTake(OreType ore, Vector2Int from) => Accepts(ore, true);
         public override bool AltInfo(out string name, out int n, out int cap) { name = oreType.HasValue ? Ore.Name(oreType.Value).ToLower() : "ore"; n = oreN; cap = AutoOre; return true; }
         public override int RawState { get { int b = BaseState; return b > 0 ? b : outN > 0 && !CanOut ? 5 : oreN == 0 || fuelN == 0 && burn <= 0f ? 4 : 0; } }
         public override void Take(OreType ore, Vector2Int from)
@@ -438,7 +438,6 @@ namespace GrandEngine
 
         public override void Tick(float dt)
         {
-            if (outN > 0 && PushBelt(outType.Value, MouthFrom, MouthTile)) { if (--outN == 0) outType = null; Touch(); }
             bool working = oreN > 0 && CanOut && (burn > 0f || fuelN > 0);
             if (working)
             {

@@ -25,13 +25,13 @@ namespace GrandEngine.Tests
             Clean();
             Building.SleepOn = sleep;
             var a = Keep(Chest.Make(P(0, 0)));
-            a.Take(OreType.Coal, a.origin); a.Take(OreType.Coal, a.origin); // M1 v2: the smelter burns coal (2 = 88 s of work), first out of the chest
+            for (int i = 0; i < 4; i++) a.Take(OreType.Coal, a.origin); // PF-6: 4 coal at 22 s a coal (was 2 at 44.4); M1 v2: the smelter burns coal (2 = 88 s of work), first out of the chest
             for (int i = 0; i < 24; i++) a.Take(i % 3 == 2 ? OreType.Copper : OreType.Iron, a.origin);
             Keep(Inserter.Make(P(1, 0), 1));
             for (int x = 2; x <= 6; x++) Keep(BeltTile.Make(P(x, 0), 1));
             Keep(Inserter.Make(P(7, 0), 1));
             Keep(Smelter.Make(P(8, -1), 1));                         // PF-4: 2 x 2 (8..9, -1..0), its mouth is (10, 0)
-            for (int x = 10; x <= 11; x++) Keep(BeltTile.Make(P(x, 0), 1));
+            Keep(Inserter.Make(P(10, 0), 1)); Keep(BeltTile.Make(P(11, 0), 1)); // PF-6 item 2: no mouth, an arm takes the bars out
             Keep(Splitter.Make(P(12, 0), 1));                       // feet (12,0) and (12,-1)
             for (int x = 13; x <= 14; x++) { Keep(BeltTile.Make(P(x, 0), 1)); Keep(BeltTile.Make(P(x, -1), 1)); }
             Keep(Inserter.Make(P(15, 0), 1));

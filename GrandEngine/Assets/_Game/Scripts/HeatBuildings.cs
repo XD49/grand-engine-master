@@ -20,7 +20,7 @@ namespace GrandEngine
         float burn;                 // heat-seconds left on the coal now burning
         public float Given;         // heat it gave last step
         public float BurnLeft => burn / Mathf.Max(1f, Heat.TapHeat * CoalS);
-        static readonly KnobF kCoalS = new KnobF("heat_tap_coal_s", 4.4f), kAuto = new KnobF("heat_tap_auto_fuel", 5), kCap = new KnobF("heat_tap_fuel_cap", 50);
+        static readonly KnobF kCoalS = new KnobF("heat_tap_coal_s", 4.4f), kAuto = new KnobF("heat_tap_auto_fuel", 50), kCap = new KnobF("heat_tap_fuel_cap", 50);
         public static float CoalS => Mathf.Max(0.1f, kCoalS.V);
 
         // only on a Tap place; anywhere else is a loud error (the build view refuses it first: Builder.Check)

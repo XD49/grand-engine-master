@@ -36,7 +36,7 @@ namespace GrandEngine.Tests
         public void Locked_TurretWallAndClip_CannotBeMade_UntilTheirTechnology_TheGunStartsArmed()
         {
             Assert.IsFalse(Craft.For(BKind.Turret).On, "turret recipe locked"); Assert.IsFalse(Craft.For(BKind.Wall).On, "wall recipe locked");
-            Assert.IsFalse(Craft.ForItem(OreType.Clip).On, "clip recipe locked");
+            Assert.IsTrue(Craft.ForItem(OreType.Clip).On, "PF-6 item 5: the clip needs no research");
             Assert.IsFalse(Tech.Unlocked[(int)BKind.Turret] || Tech.Unlocked[(int)BKind.Wall], "not shown in the build menu");
             Assert.AreEqual(0, GameState.Stock[(int)BKind.Turret] + GameState.Stock[(int)BKind.Wall], "none in hand, so none can be placed");
             Assert.IsFalse(Fight.QueueClip(), "no clip by hand");

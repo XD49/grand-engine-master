@@ -15,7 +15,7 @@ study_pack,Plug,1,5,CopperBar*1 Gear*1,,studypack,[data] first study pack (item 
 fitter,Assembler,1,0.5,Circuit*3 Gear*5 IronBar*9,,fitter,[checked 7 Dec] (building working name Assembler)
 turret,Turret,1,8,CopperBar*10 Gear*10 IronBar*20,,turret,[checked 7 Dec]
 wall,Wall,1,0.5,Brick*5,,wall,[checked 7 Dec]
-clip,Clip,1,1,IronBar*4,,firstguns,[checked 7 Dec]
+clip,Clip,1,1,IronBar*4,,start,[checked 7 Dec]
 underground,Underground,2,1,IronBar*10,Belt*5,logistics,[checked 7 Dec] makes 2
 splitter,Splitter,1,1,Circuit*5 IronBar*5,Belt*4,logistics,[checked 7 Dec]
 heat_drill,BigDrill,1,2,Circuit*3 Gear*5 IronBar*10,,heatdrill,[data] electric mining drill (building working name BigDrill)

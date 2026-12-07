@@ -23,7 +23,7 @@ namespace GrandEngine.Tests
         [TestCase(10f, TestName = "DirectorLayout_NewArm_FeedsTheSmelter")]
         public void DirectorLayout(float startBurn)
         {
-            Knobs.Set("burner_arm_start_burn_s", startBurn);
+            Knobs.Set("burner_arm_start_burn_s", startBurn); Knobs.Set("smelter_auto_fuel", 2f); Knobs.Set("bdrill_auto_fuel", 2f); // PF-6 item 1: the defaults are the cap now (the drills facing each other would fill each other to 50 first)
             CoalPatch(-16, -86, 8, 6);
             var d1 = BurnerDrill.Make(new Vector2Int(-14, -84), 1);
             var d2 = BurnerDrill.Make(new Vector2Int(-12, -84), 3);
@@ -102,6 +102,7 @@ namespace GrandEngine.Tests
             Knobs.Set("burner_arm_needs_fuel", 0f); Knobs.Reload(); // the csv's start values: needs fuel 0, cycle 2
             Assert.IsFalse(BurnerArm.NeedsFuel);
             Assert.AreEqual(2f, Knobs.Get("burner_arm_cycle_s", -1f), "0.5 items a second");
+            Knobs.Set("smelter_auto_ore", 2f); // PF-6 item 1: the default is the cap now
             var o = new Vector2Int(0, -200);
             var d = BurnerDrill.Make(o, 0); d.outType = OreType.Iron; d.outN = 10; // the drill's held iron (no coal: it mines nothing more)
             var arm = BurnerArm.Make(o + new Vector2Int(0, 2), 0); // behind it: the drill's top-left tile

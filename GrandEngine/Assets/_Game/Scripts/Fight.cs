@@ -40,11 +40,12 @@ namespace GrandEngine
         public static int ClipBars { get { var r = Craft.ForItem(OreType.Clip); if (r == null || r.ins == null) return Mathf.Max(0, Knobs.GetI("clip_iron_bars", 1)); int n = 0; foreach (var o in r.ins) if (o == OreType.IronBar) n++; return n; } }
         static float ClipCraftS { get { var r = Craft.ForItem(OreType.Clip); return r != null ? r.time : Knobs.Get("clip_craft_s", 1f); } }
         public static void ResetAmmo() { Clips = Mathf.Max(0, Knobs.GetI("start_clips", 6) - 1); Loose = 0; ClipQueue = 0; clipT = 0f; bashT = 0f; Ammo = Knobs.GetI("start_clips", 6) > 0 ? Mag : 0; ReloadT = 0f; }
+        public static bool ClipOpen { get { var r = Craft.ForItem(OreType.Clip); return r == null || r.On; } }
         // Queue one clip: the iron bars come off your stack now, the clip lands after clip_craft_s. False if you lack the bars.
         public static bool QueueClip()
         {
             var en = Engineer.I;
-            if (!Unlocks.Has("firstguns")) { Sfx.Deny(); return false; } // C1-5 review (Lead asked for this line): the clip opens with First guns
+            if (!ClipOpen) { Sfx.Deny(); return false; } // PF-6 item 5: the clip recipe decides (start in recipes.csv)
             if (!en || en.Dead || !en.Take(OreType.IronBar, ClipBars)) { Sfx.Deny(); return false; }
             ClipQueue++; if (clipT <= 0f) clipT = ClipCraftS;
             Telemetry.Log("clip_craft", "queued", ClipQueue, "clips", Clips);

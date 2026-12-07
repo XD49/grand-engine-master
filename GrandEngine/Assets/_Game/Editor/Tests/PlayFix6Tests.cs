@@ -90,5 +90,18 @@ namespace GrandEngine.Tests
             }
             finally { Object.DestroyImmediate(g); Engineer.I = null; Players.Reset(); GameState.Stock[(int)BKind.Smelter] = 0; }
         }
+
+        // items 1, 3, 5, 7: the cap fills, the sizes, clips from the start, the remove timings
+        [Test]
+        public void Items_1_3_5_7_Numbers()
+        {
+            Assert.AreEqual(50, Knobs.GetI("smelter_auto_ore", 0)); Assert.AreEqual(50, Knobs.GetI("smelter_auto_fuel", 0)); Assert.AreEqual(50, Knobs.GetI("heat_tap_auto_fuel", 0));
+            Assert.AreEqual(22f, Knobs.Get("smelter_coal_s", 0f));
+            Assert.AreEqual(3, Builder.SizeOf(BKind.Assembler)); Assert.AreEqual(3, Builder.SizeOf(BKind.Lab)); Assert.AreEqual(3, Builder.SizeOf(BKind.BigDrill));
+            Assert.AreEqual(2, Builder.SizeOf(BKind.Smelter)); Assert.AreEqual(2, Builder.SizeOf(BKind.Drill));
+            Assert.IsTrue(Craft.ForItem(OreType.Clip).On, "clips from the start");
+            Assert.AreEqual(0.1f, Builder.HoldFor(BKind.Belt, 0), 1e-4f); Assert.AreEqual(0f, Builder.HoldFor(BKind.Belt, 3));
+            Assert.AreEqual(0.3f, Builder.HoldFor(BKind.Chest, 0), 1e-4f); Assert.AreEqual(0.15f, Builder.HoldFor(BKind.Chest, 1), 1e-4f);
+        }
     }
 }

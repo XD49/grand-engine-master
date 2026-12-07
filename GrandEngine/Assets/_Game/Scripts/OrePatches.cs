@@ -230,10 +230,32 @@ namespace GrandEngine
             }
         }
 
+        readonly List<Matrix4x4> tall = new List<Matrix4x4>();
+        int DrawTall(OrePatch p, RenderParams rp, Vector3 cp, float near2)
+        {
+            tall.Clear(); float h = Mathf.Max(TileTop, Knobs.Get("ore_tall_m", 0.3f));
+            for (int i = 0; i < p.amt.Length; i++)
+            {
+                int s = p.Step(p.amt[i]); if (s == 0) continue;
+                var t = p.TileAt(i); float dx = t.x - cp.x, dz = t.y - cp.z;
+                if (dx * dx + dz * dz < near2 || Grid.At(t) != null) continue;
+                float hgt = h * s / 3f;
+                tall.Add(Matrix4x4.TRS(new Vector3(t.x, hgt * 0.5f, t.y), Quaternion.identity, new Vector3(0.94f, hgt, 0.94f)));
+            }
+            int d = 0;
+            for (int k = 0; k < tall.Count; k += 1023) { Graphics.RenderMeshInstanced(rp, mesh, 0, tall, Mathf.Min(1023, tall.Count - k), k); d++; }
+            return d;
+        }
+
         void LateUpdate()
         {
             if (!mesh) { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); mesh = g.GetComponent<MeshFilter>().sharedMesh; Prim.Kill(g); }
             int draws = 0;
+            // PF-6 item 12: a tile is only ore_tile_top_m (0.05 m) high so belts sit above it, and past ~30 m its sides are under a
+            // pixel: only the tops read. In third person, tiles further than ore_tall_from_m from the camera with nothing built on
+            // them draw ore_tall_m high (sides out to the fog); near you, where you build, they stay low.
+            bool third = IsoCamera.Third; var cam = Camera.main; var cp = cam ? cam.transform.position : Vector3.zero;
+            float nearM = Knobs.Get("ore_tall_from_m", 14f), near2 = nearM * nearM;
             if (builtTop != TileTop) { builtTop = TileTop; cache.Clear(); } // the knob moved: every patch rebuilds once
             foreach (var p in OrePatches.All)
             {
@@ -246,6 +268,7 @@ namespace GrandEngine
                     var l = c.steps[s];
                     for (int k = 0; k < l.Count; k += 1023) { Graphics.RenderMeshInstanced(rp, mesh, 0, l, Mathf.Min(1023, l.Count - k), k); draws++; }
                 }
+                if (third) draws += DrawTall(p, rp, cp, near2);
             }
             LastDraws = draws;
         }
