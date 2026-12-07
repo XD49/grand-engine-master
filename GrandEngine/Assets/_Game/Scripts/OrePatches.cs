@@ -213,13 +213,19 @@ namespace GrandEngine
             mats[t] = m; return m;
         }
 
+        // PF-5 item 3: belts draw above the patch tiles. A full tile is ore_tile_top_m high (half / low: 2/3, 1/3), always under the
+        // belt track's top (BeltDraw.TrackTop) so a belt on ore never sinks in or z-fights.
+        static readonly KnobF kTop = new KnobF("ore_tile_top_m", 0.05f);
+        public static float TileTop => Mathf.Clamp(kTop.V, 0.006f, BeltDraw.TrackTop - 0.005f);
+        public static float StepHeight(int s) => TileTop * s / 3f;
+        float builtTop = -1f;
         void Rebuild(OrePatch p, List<Matrix4x4>[] steps)
         {
             for (int s = 0; s < 3; s++) steps[s].Clear();
             for (int i = 0; i < p.amt.Length; i++)
             {
                 int s = p.Step(p.amt[i]); if (s == 0) continue;
-                var t = p.TileAt(i); float hgt = 0.05f * s;
+                var t = p.TileAt(i); float hgt = StepHeight(s);
                 steps[s - 1].Add(Matrix4x4.TRS(new Vector3(t.x, hgt * 0.5f, t.y), Quaternion.identity, new Vector3(0.94f, hgt, 0.94f)));
             }
         }
@@ -228,6 +234,7 @@ namespace GrandEngine
         {
             if (!mesh) { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); mesh = g.GetComponent<MeshFilter>().sharedMesh; Prim.Kill(g); }
             int draws = 0;
+            if (builtTop != TileTop) { builtTop = TileTop; cache.Clear(); } // the knob moved: every patch rebuilds once
             foreach (var p in OrePatches.All)
             {
                 if (!cache.TryGetValue(p, out var c)) { c = (-1, new[] { new List<Matrix4x4>(), new List<Matrix4x4>(), new List<Matrix4x4>() }); }

@@ -110,6 +110,7 @@ namespace GrandEngine
             return false;
         }
 
+        public static float TrackTop => TrackS.y * 0.5f; // the track is centred on the ground (PF-5: the ore tiles stay under it)
         static readonly Vector3 TrackS = new Vector3(0.92f, 0.12f, 1f), ChevS = new Vector3(0.06f, 0.03f, 0.45f), CornerS = new Vector3(0.5f, 0.13f, 0.4f);
         static void Fill(Vector2Int k, Chunk c)
         {

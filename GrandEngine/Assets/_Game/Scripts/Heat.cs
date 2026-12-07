@@ -186,6 +186,25 @@ namespace GrandEngine
         public static bool InRing(Vector2Int t) => RingHeat > 0f && BodyDist(t, t) <= RingM;
         static bool Linked(Vector2Int a, Vector2Int b) => (a - b).sqrMagnitude <= LinkM * LinkM + 1e-3f;
         static bool LiveNode(Building b) => IsNode(b) && !b.wrecked && b.Alive;
+        // PF-5 item 2: would a Tap or Shaft placed at this tile have heat now? Read only (the ghost asks). As Join would put it: in the
+        // ring = the ring's network (it makes RingHeat); else the networks of the live nodes in link reach (not Tap to Tap), merged:
+        // heat if any of them makes heat now. A fresh Tap gives nothing itself until it has coal.
+        public static bool WouldHeat(BKind k, Vector2Int at)
+        {
+            if (!On || (k != BKind.Tap && k != BKind.Shaft)) return false;
+            Ensure();
+            if (InRing(at)) return true;
+            int link = Mathf.CeilToInt(LinkM);
+            for (int x = -link; x <= link; x++)
+                for (int y = -link; y <= link; y++)
+                {
+                    var t = at + new Vector2Int(x, y);
+                    var o = Grid.At(t);
+                    if (o == null || o.origin != t || !LiveNode(o) || (k == BKind.Tap && o is Tap) || !Linked(at, t)) continue;
+                    if (o.heatNet != null && o.heatNet.made > 0f) return true;
+                }
+            return false;
+        }
         // two live nodes in reach link, except two Taps (side by side on the Engine they are joined by the ring, not each other)
         static bool Links(Building a, Building b) => a != b && LiveNode(b) && !(a is Tap && b is Tap) && Linked(a.origin, b.origin);
 

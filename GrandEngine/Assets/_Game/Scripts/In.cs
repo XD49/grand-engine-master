@@ -20,7 +20,13 @@ namespace GrandEngine
         public static void FakePress(K k) { FakeHeld.Add(k); fakeDown[k] = Time.frameCount + 1; }
         public static void FakeRelease(K k) => FakeHeld.Remove(k);
         public static void FakeClick() { FakeLeft = true; fakeLeftFrame = Time.frameCount + 1; }
-        public static void FakeClear() { FakeMove = null; FakeHeld.Clear(); fakeDown.Clear(); FakeMouseWorld = null; FakeLeft = false; }
+        // PF-5 Play check: a mouse at a screen point (pixels, y up), so the pack's cursor can be moved over the window, the hotbar
+        // and the world; FakeGuiClick = one left click the HUD's slots read (on the next frame's repaint)
+        public static Vector2? FakeMouseScreen;
+        public static int FakeGuiClickFrame = -1;
+        public static void FakeGuiClick() => FakeGuiClickFrame = Time.frameCount + 1;
+        public static bool AnyFakeMouse => FakeMouseScreen.HasValue || FakeMouseWorld.HasValue;
+        public static void FakeClear() { FakeMove = null; FakeHeld.Clear(); fakeDown.Clear(); FakeMouseWorld = null; FakeLeft = false; FakeMouseScreen = null; FakeGuiClickFrame = -1; }
         // Play mode starts without a domain reload (EnterPlayModeOptions), so a fake press from the last session stayed in fakeDown and fired
         // when the new session reached that frame number: a stray B in the fight check (2026-12-04). Clear the fakes each session.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void NewSession() { FakeClear(); fakeLeftFrame = -1; }
@@ -41,7 +47,7 @@ namespace GrandEngine
         public static bool Held(K key) { if (FakeHeld.Contains(key)) return true; var c = Ctl(key); return c != null && c.isPressed; }
         public static bool Down(K key) { if (fakeDown.TryGetValue(key, out var f) && f == Time.frameCount) return true; var c = Ctl(key); return c != null && c.wasPressedThisFrame; }
 
-        public static Vector2 Mouse => FakeMouseWorld.HasValue && Camera.main ? (Vector2)Camera.main.WorldToScreenPoint(FakeMouseWorld.Value) : UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.position.ReadValue() : Vector2.zero;
+        public static Vector2 Mouse => FakeMouseScreen.HasValue ? FakeMouseScreen.Value : FakeMouseWorld.HasValue && Camera.main ? (Vector2)Camera.main.WorldToScreenPoint(FakeMouseWorld.Value) : UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.position.ReadValue() : Vector2.zero;
         public static bool LeftDown => fakeLeftFrame == Time.frameCount || UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame;
         public static bool LeftHeld => FakeLeft || UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.isPressed;
         public static Vector2 MouseDelta => UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.delta.ReadValue() : Vector2.zero;
@@ -53,7 +59,7 @@ namespace GrandEngine
         public static bool MouseGround(out Vector3 p)
         {
             p = Vector3.zero;
-            if (FakeMouseWorld.HasValue) { p = FakeMouseWorld.Value; return true; }
+            if (FakeMouseWorld.HasValue && !FakeMouseScreen.HasValue) { p = FakeMouseWorld.Value; return true; }
             var cam = Camera.main;
             if (cam == null) return false;
             return GroundUnder(cam, Mouse, out p);

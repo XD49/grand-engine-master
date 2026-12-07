@@ -90,7 +90,7 @@ namespace GrandEngine
             }
             if (Book != null && !Book.Alive) Book = null;
             if (Open != null && !Open.Alive) Open = null;
-            if (!InvOpen && CursorK >= 0) CursorToHand(); // PF-4 item 8: the pack closed (Tab, Esc) with an item on the cursor: it goes in your hand
+            CursorRules();
             bool isOpen = InvOpen || TechOpen;
             if (isOpen && !wasOpen) { openedAt = Time.realtimeSinceStartup; Telemetry.Log("window", "name", InvOpen ? "inventory" : "tech"); }
             if (!isOpen && wasOpen) Telemetry.Log("window_close", "seconds", Time.realtimeSinceStartup - openedAt);
@@ -127,6 +127,8 @@ namespace GrandEngine
         void Windows(float s, float W, float H)
         {
             tipNext = ""; hoverNext = -1;
+            // PF-5 item 1: right click with an item on the cursor puts it back, anywhere (before a pack slot can read the click)
+            if (CursorK >= 0 && Event.current.type == EventType.MouseDown && Event.current.button == 1) { CursorK = -1; Event.current.Use(); Telemetry.Log("cursor", "back", "right"); }
             if (InvOpen) Inventory(s, W, H);
             if (TechOpen) TechTree(s, W, H);
             if (TreeOpen) TreeWindow(s, W, H);
@@ -146,6 +148,14 @@ namespace GrandEngine
             CursorUpdate(Screen.height / 1080f);
         }
 
+        // the cursor item each frame (after the window keys)
+        public static void CursorRules()
+        {
+            if (!InvOpen && CursorK >= 0) CursorToHand(); // PF-4 item 8: the pack closed (Tab, Esc) with an item on the cursor: it goes in your hand
+            if (InvOpen && CursorK >= 0 && In.Down(K.Gas) && !Typing) { CursorK = -1; Telemetry.Log("cursor", "back", "q"); } // PF-5 item 1: Q puts it back
+            if (CursorK >= 0 && Item.IsBuilding(CursorK) && GameState.Stock[CursorK] <= 0) CursorK = -1; // PF-5 item 1: it stays on the cursor while stock lasts
+        }
+
         // PF-4 item 8: what was on the cursor when the pack closed goes in the hand, ready: a building as its placing ghost (both views)
         public static void CursorToHand()
         {
@@ -157,20 +167,22 @@ namespace GrandEngine
         }
 
         // PF-3 item 9: the item on the cursor (see CursorK)
+        // PF-5 item 1: the pack stays open while an item is on the cursor (only Tab or Esc close it). Over the pack or the hotbar
+        // the item is an icon (a click drops it on that slot); over the world a building is its placing ghost (Builder.CursorTick,
+        // both views), anything else stays an icon and a click does nothing. Right click or Q puts it back.
+        public static bool CursorOverWorld; // set from the GUI mouse each frame (the Builder reads it)
         void CursorUpdate(float s)
         {
             if (CursorK >= 0 && !InvOpen) CursorK = -1;
-            if (CursorK < 0) return;
+            if (CursorK < 0) { CursorOverWorld = false; return; }
             var ev = Event.current; var m = ev.mousePosition;
+            if (In.AnyFakeMouse) { var fm = In.Mouse; m = new Vector2(fm.x, Screen.height - fm.y); } // the bot's / the Play check's mouse
             bool inWin = invL.Contains(m) || invR.Contains(m);
             bool onBar = false; for (int i = 0; i < 10; i++) if ((row1Shown && row1R[i].Contains(m)) || (row2Shown && row2R[i].Contains(m))) onBar = true;
-            if (Item.IsBuilding(CursorK) && !inWin && !onBar && (ev.type == EventType.MouseMove || ev.type == EventType.Repaint))
-            {
-                var b = Builder.I; if (b) { b.sel = (BKind)CursorK; b.on = true; Quick.Held2 = -1; }
-                CursorK = -1; InvOpen = false; Telemetry.Log("cursor", "ghost", true); return;
-            }
+            if (ev.type == EventType.MouseMove || ev.type == EventType.Repaint || ev.type == EventType.MouseDrag) CursorOverWorld = !inWin && !onBar;
             if (ev.type == EventType.MouseDown && ev.button == 0 && inWin) { CursorK = -1; return; } // a click elsewhere in the window puts it back (a pack slot starts a new pick)
             if (ev.type != EventType.Repaint) return;
+            if (Item.IsBuilding(CursorK) && CursorOverWorld) return; // the ghost shows it (Builder)
             float sz = 48 * s; var g = new Rect(m.x + 6 * s, m.y + 6 * s, sz, sz);
             var ic = Item.IsBuilding(CursorK) ? Icon((BKind)CursorK) : null;
             if (ic) GUI.DrawTexture(g, ic, ScaleMode.ScaleToFit, true); else Fill(g, Item.ColorOf(CursorK));
@@ -337,7 +349,7 @@ namespace GrandEngine
                 else if (evp.button == 1) { if (!Item.IsBuilding(id)) Quick.Hold(id, (st.n + 1) / 2); evp.Use(); } // C4 P3: half the stack in hand
             }
             if (stacks.Count > Pack.SlotsMax + 10) GUI.Label(new Rect(x0, y0 + 5 * (slot + gap), pw, 24 * s), $"+{stacks.Count - Pack.SlotsMax - 10} more", small);
-            GUI.Label(new Rect(x0, left.yMax - 84 * s, pw - 24 * s, 80 * s), "Click: pick it up, then click a hotbar slot   Right-click: half\nA building picked up: move it off the window to place it   Ctrl + right-click ore: throw away 10\nTAB close   T tech tree   ESC close all", small);
+            GUI.Label(new Rect(x0, left.yMax - 84 * s, pw - 24 * s, 80 * s), "Click: pick it up, then click a hotbar slot   Right-click: half\nA building picked up: move it out to place (R rotate, Q or right-click: back)   Ctrl + right-click ore: throw away 10\nTAB close   T tech tree   ESC close all", small);
 
             // ---- MAKE (C4 P1, v04): big tabs, then a top bar, then a packed grid (10 tiles of 50 px, 6 lines, wheel scroll)
             float rx = right.x + 12 * s, ry = right.y + 10 * s, rw = right.width - 24 * s;
@@ -481,11 +493,18 @@ namespace GrandEngine
         int dragK = -1, dragFrom2 = -1, dragN; Vector2 dragAt; bool dragMoved;
 
         public static bool Dragging;
-        // PF-3 item 9 (Factorio's cursor): a clicked pack item rides on the cursor. Click a hotbar slot: the slot gets it. A building
-        // moved off the window: it becomes the placing ghost (the window closes). A click anywhere else in the window puts it back.
+        // PF-3 item 9 (Factorio's cursor): a clicked pack item rides on the cursor. Click a hotbar slot: the slot gets it. A click
+        // anywhere else in the window puts it back. PF-5: a building over the world is its placing ghost, the window stays open.
         public static int CursorK = -1;
         Rect invL, invR;
-        static bool DropOn(Rect r) { var ev = Event.current; if (CursorK < 0 || ev.type != EventType.MouseDown || ev.button != 0 || !r.Contains(ev.mousePosition)) return false; ev.Use(); return true; }
+        static bool DropOn(Rect r)
+        {
+            var ev = Event.current;
+            if (CursorK >= 0 && In.FakeGuiClickFrame == Time.frameCount && ev.type == EventType.Repaint && In.AnyFakeMouse) // PF-5 Play check
+            { var fm = In.Mouse; if (r.Contains(new Vector2(fm.x, Screen.height - fm.y))) { In.FakeGuiClickFrame = -1; return true; } }
+            return DropOnReal(r);
+        }
+        static bool DropOnReal(Rect r) { var ev = Event.current; if (CursorK < 0 || ev.type != EventType.MouseDown || ev.button != 0 || !r.Contains(ev.mousePosition)) return false; ev.Use(); return true; }
 
         void Quickbar(float s, float W, float H)
         {
