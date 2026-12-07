@@ -34,12 +34,19 @@ namespace GrandEngine
             List<MakeTile> G(params MakeTile[] t) => new List<MakeTile>(t);
             makeGroups = new[]
             {
-                new List<List<MakeTile>> { G(Bk(BKind.Chest)), G(Bk(BKind.Belt), Bk(BKind.Splitter), Bk(BKind.Underground)), G(Bk(BKind.Inserter), Bk(BKind.BurnerArm)), G(Bk(BKind.Tap), Bk(BKind.Shaft)) }, // C1-4: heat
-                new List<List<MakeTile>> { G(Bk(BKind.Drill), Bk(BKind.BigDrill)), G(Bk(BKind.Forge)), G(Bk(BKind.Assembler)), G(Bk(BKind.Lab)) },
+                new List<List<MakeTile>> { G(Bk(BKind.Chest)), G(Bk(BKind.Belt), Bk(BKind.Splitter), Bk(BKind.Underground)), G(Bk(BKind.Inserter), Bk(BKind.BurnerArm), Bk(BKind.Arm)), G(Bk(BKind.Tap), Bk(BKind.Shaft)) }, // C1-4: heat
+                new List<List<MakeTile>> { G(Bk(BKind.Drill), Bk(BKind.BigDrill)), G(Bk(BKind.Smelter), Bk(BKind.Forge)), G(Bk(BKind.Assembler)), G(Bk(BKind.Lab)) },
                 new List<List<MakeTile>> { G(Pt(OreType.IronBar), Pt(OreType.CopperBar), Pt(OreType.AuriteCut)), G(Pt(OreType.Gear), Pt(OreType.Circuit), Pt(OreType.Lens)), G(Pt(OreType.Plug), Pt(OreType.Cam)) },
                 new List<List<MakeTile>> { G(Bk(BKind.Turret), new MakeTile { clip = true }), G(Bk(BKind.Wall)) }, // clip: 1 iron bar (Fight.QueueClip, the J key)
             };
             return makeGroups;
+        }
+        // PF-1 blocker: the stone smelter (and the fast arm) had a recipe but no tile, so Tab never showed them. Tests check every
+        // hand-craftable building has a tile here.
+        public static bool InMakeList(BKind k)
+        {
+            foreach (var tab in MakeGroups()) foreach (var g in tab) foreach (var t in g) if (!t.clip && t.r != null && t.r.building && t.r.kind == k) return true;
+            return false;
         }
         // how many items you can make now from what you carry (crafts x amount), cached 0.25 s (the planner is not free)
         static readonly Dictionary<Craft.Recipe, int> canCache = new Dictionary<Craft.Recipe, int>();
@@ -356,6 +363,8 @@ namespace GrandEngine
             string label = !on ? "?" : t.clip ? "CLIP" : t.r.building ? Abbrev(t.r.kind) : Short(t.r.item);
             Color col = t.clip ? new Color(0.7f, 0.6f, 0.3f) : t.r.building ? KindColor(t.r.kind) : Ore.Color(t.r.item);
             Slot(r, col, label, on ? Num(Mathf.Min(n, 999)) : "", !on || n <= 0, false, icon);
+            if (on && n <= 0 && !t.clip) GUI.Label(new Rect(r.x + 2 * s, r.yMax - 14 * s, r.width - 4 * s, 13 * s), Needs(t.r), Txt(9, new Color(1f, 0.55f, 0.45f))); // PF-1: greyed, and what it needs
+            else if (on && n <= 0 && t.clip) GUI.Label(new Rect(r.x + 2 * s, r.yMax - 14 * s, r.width - 4 * s, 13 * s), $"{Fight.ClipBars} iron bar", Txt(9, new Color(1f, 0.55f, 0.45f)));
             if (!r.Contains(Event.current.mousePosition)) return;
             string nm = t.clip ? "Clip (10 rounds)" : t.r.name.Replace(" x2", "");
             var en = Engineer.I;
@@ -372,6 +381,9 @@ namespace GrandEngine
             int click = Clicked(r);
             if (click >= 0 && on) MakeClick(t, click);
         }
+
+        // PF-1: the short "needs" line on a greyed tile: "5 stone", "3 gear 3 iron bar"
+        static string Needs(Craft.Recipe r) => Craft.Ingredients(r, false).Replace(" + ", " ");
 
         static void MakeClick(MakeTile t, int click)
         {

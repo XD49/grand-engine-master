@@ -95,6 +95,7 @@ namespace GrandEngine
             var eng = Engineer.Make(Engineer.PodPos + new Vector3(0, 0, 1f));
             if (Layout.OreOn) GameState.Stock[(int)BKind.Belt] += Mathf.RoundToInt(Layout.P("start_belts")); // the starting belt pile
             Tech.Reset(); Quick.Reset(); Craft.Queue.Clear(); Craft.T = 0;
+            StartItems(eng); // PF-1: Factorio's start (a pistol, 10 clips, a burner drill, a stone furnace, 8 iron plates)
             Telemetry.Begin();
             Pacing.Begin(); // tiers and the pace clock (Resources/Data/tiers.csv)
             // v6.6: hand first. No starting buildings: mine, hand-craft, research.
@@ -105,6 +106,14 @@ namespace GrandEngine
             PostFx(cam.GetComponent<Camera>());
             { var al = cam.GetComponent<AudioListener>(); if (al && !al.GetComponent<MasterLimiter>()) al.gameObject.AddComponent<MasterLimiter>(); } // after a restart the engine voice found the old (dying) listener
             { var hud = new GameObject("HUD"); hud.AddComponent<Hud>(); hud.AddComponent<RevGauge>(); hud.AddComponent<RevScreen>(); } // RevGauge: the Lab's tachometer (director 2026-12-02)
+        }
+
+        // PF-1 (director's first play): the start items, knobs. The gun and start_clips come from Fight.ResetAmmo.
+        public static void StartItems(Engineer en)
+        {
+            GameState.Stock[(int)BKind.Drill] += Mathf.Max(0, Knobs.GetI("start_burner_drills", 1));
+            GameState.Stock[(int)BKind.Smelter] += Mathf.Max(0, Knobs.GetI("start_smelters", 1));
+            if (en) for (int i = Mathf.Max(0, Knobs.GetI("start_iron_bars", 8)); i > 0; i--) en.Add(OreType.IronBar);
         }
 
         // Bloom + ACES so the engine's glow blooms instead of clipping to flat white.

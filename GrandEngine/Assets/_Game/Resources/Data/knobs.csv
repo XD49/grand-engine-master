@@ -935,3 +935,6 @@ gun_needs_firstguns,0,"C2-B review (Lead, Factorio pattern): 0 = the Master star
 hand_mine_rhythm,1,"M1 v2 C1-5b: 1 = rhythm hand mining on the ore patches (a tap in time rolls twin/surge: mine_sweet_s, mine_twin_odds, mine_surge_odds, mine_surge_n, mine_offbeat_s); 0 = plain strikes"
 fog_white,1,"M1 v2 C1-5b whiteout: 0 = the old cold-grey fog and sky, 1 = near the lit snow's brightness (times fog_bright)"
 fog_start_frac_build,0.35,"M1 v2 C1-5b: the build view's fog start (share of fog_far_build_m); thinner than third person"
+start_burner_drills,1,"PF-1 (director's first play, Factorio start): burner drills in stock at a new game"
+start_smelters,1,"PF-1: stone smelters in stock at a new game"
+start_iron_bars,8,"PF-1: iron bars in the pack at a new game (Factorio: 8 iron plates)"
