@@ -24,3 +24,8 @@ Built in talk with the director while all departments are stopped. Nothing here 
 
 ## 4. Next week's playable target (to settle)
 Working title: "the factory grows, and there is a fight worth having". Candidates: cold + first fire start; Tap as a big machine on the Engine, Shafts from the Tap; ore look on four sides + far nest; early weapon ladder; piston arm; recipe icons; wheel zoom between views; bot + stress map.
+
+## 5. Talk 2 (8 Dec)
+- **Decided: cold works like air under water in Minecraft.** A warmth meter drains first when you are out of warmth; when it is empty, health follows. Back in warmth it refills.
+- **Decided: no guns in the progression yet.** First an enemy design and gunplay test until combat is fun ("we don't even know what we are shooting at yet"). Weapon unlocks are placed in tier 1 only after that.
+- Lead's offer: a Fight Gym, a small test arena apart from the factory (the approved Lab → Gym → game way of working): one gun, two or three enemy prototypes as grey boxes, tuned by knobs, played by the director until it is fun; then it moves into the game.
