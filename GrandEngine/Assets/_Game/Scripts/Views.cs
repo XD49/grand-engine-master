@@ -255,7 +255,7 @@ namespace GrandEngine
             var gr = new Gradient(); gr.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
             col.color = gr;
             var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 1.8f));
-            if (!mat) mat = new Material(Shader.Find("Sprites/Default"));
+            if (!mat) { var spr = Shader.Find("Sprites/Default"); mat = spr ? new Material(spr) : Prim.Mat(Color.gray); } // PF-2 review: as Fronts.cs
             g.GetComponent<ParticleSystemRenderer>().sharedMaterial = mat;
             ps.Play();
             return ps;
@@ -310,8 +310,8 @@ namespace GrandEngine
         protected override void DrawMore(float dt)
         {
             bool on = ((Machine)b).Running && !b.wrecked;
-            if (!smoke) smoke = Puffs.Make(transform, new Vector3(0, Height + 0.1f, 0), new Color(0.3f, 0.3f, 0.32f, 0.55f), 0.45f, 2.2f, 0.7f);
-            if (on != smoking) { smoking = on; var e = smoke.emission; e.rateOverTime = on ? Knobs.Get("smelter_smoke_per_s", 3f) : 0f; if (on && !smoke.isPlaying) smoke.Play(); }
+            if (!smoke && on) smoke = Puffs.Make(transform, new Vector3(0, Height + 0.1f, 0), new Color(0.3f, 0.3f, 0.32f, 0.55f), 0.45f, 2.2f, 0.7f);
+            if (on != smoking && smoke) { smoking = on; var e = smoke.emission; e.rateOverTime = on ? Knobs.Get("smelter_smoke_per_s", 3f) : 0f; if (on && !smoke.isPlaying) smoke.Play(); }
             var m = ((Smelter)b).Making;
             if (madeOnce && m == shownMake) return;
             madeOnce = true; shownMake = m;

@@ -114,7 +114,7 @@ namespace GrandEngine
             ShowGhost(origin, why == null, IsCold(why));
             previewOn = sel == BKind.Shaft; previewAt = origin;
 
-            if (In.RightHeld) { HoldRemove(tile); last = null; return; }
+            if (In.RightHeld && !overUi) { HoldRemove(tile); last = null; return; } // PF-2 review
             // v7.2: clicking a chest, drill, inserter or the engine opens its window, even in build mode
             if (In.LeftDown && last == null && Hud.Openable(Grid.At(tile))) { Hud.OpenWindow(Grid.At(tile)); return; }
 

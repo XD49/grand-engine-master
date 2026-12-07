@@ -118,7 +118,6 @@ namespace GrandEngine
         {
             Prim.Box("Frame", transform, new Vector3(1.8f, 0.4f, 1.8f), Vector3.zero, new Color(0.38f, 0.4f, 0.44f));
             tower = Prim.Box("Tower", transform, new Vector3(0.9f, 1.2f, 0.9f), new Vector3(0, 0.4f, 0), new Color(0.45f, 0.47f, 0.5f)).transform; towerAt = tower.localPosition;
-            dust = Puffs.Make(transform, new Vector3(0, 0.3f, 0), new Color(0.55f, 0.5f, 0.45f, 0.7f), 0.35f, 0.9f, 1.2f);
             Prim.Box("Firebox", transform, new Vector3(0.5f, 0.35f, 0.3f), new Vector3(0.45f, 0.25f, -0.85f), new Color(0.3f, 0.2f, 0.16f));
             Prim.Box("Out", transform, new Vector3(0.4f, 0.25f, 0.2f), new Vector3(-0.5f, 0.15f, 0.95f), new Color(1f, 0.42f, 0.1f), false); // over the out tile (front-left)
             var h = Prim.Shape(PrimitiveType.Cylinder, "Head", transform, new Vector3(0.6f, 0.15f, 0.6f), new Vector3(0, 1.2f, 0), Color.gray);
@@ -131,7 +130,13 @@ namespace GrandEngine
             if (run) head.Rotate(0, 360f * dt, 0);
             // PF-2: shake while working, still when idle or out of coal; a puff each time an ore comes up (progress wraps)
             tower.localPosition = run ? towerAt + new Vector3(Mathf.Sin(Time.time * 53f), 0f, Mathf.Sin(Time.time * 47f)) * Knobs.Get("drill_shake_m", 0.025f) : towerAt;
-            float pr = d.Progress; if (run && pr < lastProg - 0.5f) dust.Emit(Knobs.GetI("drill_dust_n", 6)); lastProg = pr;
+            float pr = d.Progress;
+            if (run && pr < lastProg - 0.5f)
+            {
+                if (!dust) dust = Puffs.Make(transform, new Vector3(0, 0.3f, 0), new Color(0.55f, 0.5f, 0.45f, 0.7f), 0.35f, 0.9f, 1.2f); // PF-2 review: made on the first ore, never for idle drills
+                dust.Emit(Knobs.GetI("drill_dust_n", 6));
+            }
+            lastProg = pr;
             var m = d.Mining;
             if (first || m != shown) { first = false; shown = m; headR.sharedMaterial = Prim.Mat(m.HasValue ? Ore.Color(m.Value) : Color.gray); }
         }

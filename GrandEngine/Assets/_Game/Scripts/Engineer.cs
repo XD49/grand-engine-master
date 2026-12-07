@@ -339,7 +339,7 @@ namespace GrandEngine
             // PF-2: the building under the crosshair: E opens it, right mouse held picks it up (gun out: right mouse stays aim)
             var aimB = IsoCamera.Third && AimB != null && !(AimB is EngineDock) && !AimB.wrecked ? AimB : null;
             var openB = aimB != null && Hud.Openable(aimB) ? aimB : null;
-            bool freeHands = !Fight.On && !Hud.WindowOpen;
+            bool freeHands = !Fight.On && !Hud.WindowOpen && FreeLook; // PF-2 review: not in the engine's relic / rev view, not seated
             MineMark(oreTile.HasValue && Pack.Room(oreType) > 0 && IsoCamera.Mode != ViewMode.Build ? oreTile : null); // PF-1: the tile E would mine (review: not in the build view, not with no room)
             var chest = NearestOf<Chest>(p, 1.4f, c => true);
             var turret = chest == null ? NearestOf<Turret>(p, 2.2f, t => true) : null; // turret placing: hold E loads clips
@@ -352,7 +352,7 @@ namespace GrandEngine
                 : atEngine && (!Layout.MouthsOn || Layout.NearMouth(p, Layout.HandReach, false)));
             if (sealHere) Hint = Fight.CanBreach ? $"Hold E: Pry open the {Fight.SideName(sideHere)} seal" : $"The seal can be pried again in {Fight.BreachCool:0}s"; // #41 (the going-down warning is a one-time hint)
             else if (wreck != null) Hint = "Repairing... walk past wrecks to fix them";
-            else if (aimB != null && freeHands) Hint = (openB != null ? $"E: open the {BName(aimB)}   " : "") + $"Hold right mouse: pick up the {BName(aimB)}"; // PF-2
+            else if (aimB != null && freeHands) Hint = AimHint(aimB, openB != null); // PF-2
             else if (pile) Hint = $"Hold E: gather the spill ({pile.ore.Count} {Ore.Name(pile.ore[0]).ToLower()})";
             else if (chest != null) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (turret != null) Hint = turret.Full ? $"Gun turret: full ({turret.rounds}/{Turret.RoundsMax} rounds)" : Turret.TakeHeldClips == null ? $"Gun turret: {turret.rounds}/{Turret.RoundsMax} rounds" : $"Hold E: load clips ({turret.rounds}/{Turret.RoundsMax} rounds)";
@@ -369,7 +369,7 @@ namespace GrandEngine
             else Hint = "";
 
             if (aimB != null && freeHands && In.RightHeld && Builder.I) { Builder.I.HoldRemove(aimB.origin); mineProgress = 0; return; } // PF-2
-            if (openB != null && !Hud.WindowOpen && !Fight.On && In.Down(K.Interact)) { Hud.OpenWindow(openB); eLatch = true; mineProgress = 0; actT = 0; return; } // PF-2
+            if (openB != null && freeHands && In.Down(K.Interact)) { Hud.OpenWindow(openB); eLatch = true; mineProgress = 0; actT = 0; return; } // PF-2
             bool rightMine = IsoCamera.Third && freeHands && In.RightHeld && oreTile.HasValue; // PF-2: right mouse held mines too
             if (rightMine && !In.Held(K.Interact)) { if (Pack.Room(oreType) > 0) MineTick(oreTile.Value, In.RightDown && HandMine.Rhythm); return; }
             if (eLatch) { if (!In.Held(K.Interact)) eLatch = false; mineProgress = 0; actT = 0; return; }
@@ -425,6 +425,15 @@ namespace GrandEngine
         }
 
         static string BName(Building b) => GameState.BNames[(int)b.kind].Replace(" x2", "").ToLower();
+        // PF-2 review: the bare-hands crosshair works only outside the engine's relic view and not while seated at the lever
+        public static bool FreeLook => (IsoCamera.I == null || IsoCamera.I.Relic == IsoCamera.RelicPhase.Off) && !Seated;
+        // PF-2 review: the aim hint is built once per building, not every frame
+        int aimHintId = -1; bool aimHintOpen; string aimHint;
+        string AimHint(Building b, bool open)
+        {
+            if (b.id != aimHintId || open != aimHintOpen) { aimHintId = b.id; aimHintOpen = open; aimHint = (open ? $"E: open the {BName(b)}   " : "") + $"Hold right mouse: pick up the {BName(b)}"; }
+            return aimHint;
+        }
 
         // PF-2: third person aims by the crosshair. The ray from the screen centre is marched in 0.2 m steps from just short of
         // the Engineer: it stops on a building tile (below its top) or on the ground. Both must be within hand_mine_reach_m.

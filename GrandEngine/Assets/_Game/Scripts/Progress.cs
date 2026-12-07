@@ -270,7 +270,7 @@ namespace GrandEngine
 
         // v7: one click plans the whole chain (bars -> gears -> belt), Factorio-style. Ingredients are taken when queued;
         // inner steps feed the next step, only the last one lands in your stack or stock.
-        public class Job { public Recipe r; public bool inner; public int group; public List<OreType> taken, surplus; public BKind[] bins; } // surplus: C1-5 review
+        public class Job { public Recipe r; public bool inner; public int group; public List<OreType> taken, surplus; public BKind[] bins; public List<BKind> spareB; } // surplus: C1-5 review
         public static readonly List<Job> Queue = new List<Job>();
         public static float T;
         static int nextGroup;
@@ -388,9 +388,12 @@ namespace GrandEngine
             List<BKind> takenB = null;
             for (int i = 0; i < st.Length; i++) for (int k = GameState.Stock[i] - st[i]; k > 0; k--) { (takenB ??= new List<BKind>()).Add((BKind)i); GameState.Stock[i]--; }
             var bins = takenB?.ToArray();
+            // PF-2 review: spare buildings an inner step made (5 belts from three crafts of 2 = 1 spare) go to stock when the chain ends
+            List<BKind> spareB = null;
+            for (int i = 0; i < st.Length; i++) for (int k = st[i] - GameState.Stock[i]; k > 0; k--) (spareB ??= new List<BKind>()).Add((BKind)i);
             int g = ++nextGroup;
             for (int i = 0; i < plan.Count; i++)
-                Queue.Add(new Job { r = plan[i], inner = i < plan.Count - 1, group = g, taken = i == plan.Count - 1 ? taken : null, surplus = i == plan.Count - 1 ? surplus : null, bins = i == plan.Count - 1 ? bins : null });
+                Queue.Add(new Job { r = plan[i], inner = i < plan.Count - 1, group = g, taken = i == plan.Count - 1 ? taken : null, surplus = i == plan.Count - 1 ? surplus : null, bins = i == plan.Count - 1 ? bins : null, spareB = i == plan.Count - 1 ? spareB : null });
             if (r.building) GameState.Bought[(int)r.kind]++;
             Telemetry.Log("craft_queue", "recipe", r.name, "steps", plan.Count, "queue", Queue.Count);
             return true;
@@ -428,6 +431,7 @@ namespace GrandEngine
             if (q.r.building) GameState.Stock[(int)q.r.kind] += q.r.amount;
             else { var en = Engineer.I; if (en) for (int k = 0; k < q.r.amount; k++) en.Add(q.r.item); }
             if (q.surplus != null && Engineer.I) foreach (var t in q.surplus) Engineer.I.Add(t);
+            if (q.spareB != null) foreach (var k in q.spareB) GameState.Stock[(int)k]++; // PF-2 review
             Telemetry.Log("craft_done", "recipe", q.r.name); SimCues.Fire(Cue.Craft);
         }
 

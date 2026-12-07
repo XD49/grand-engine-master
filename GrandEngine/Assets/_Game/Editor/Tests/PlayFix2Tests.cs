@@ -12,7 +12,7 @@ namespace GrandEngine.Tests
         [TearDown] public void Down()
         {
             foreach (var o in objs) if (o) Object.DestroyImmediate(o);
-            objs.Clear(); Engineer.I = null; Craft.Queue.Clear(); Craft.T = 0; Knobs.Reload();
+            objs.Clear(); Engineer.I = null; Craft.Queue.Clear(); Craft.T = 0; Knobs.Reload(); Craft.Reload();
             Grid.Clear(); Cmds.Reset(); Players.Reset(); FreshStatics.End();
         }
         Engineer Eng() { var g = new GameObject("test engineer"); objs.Add(g); var en = g.AddComponent<Engineer>(); Engineer.I = en; return en; }
@@ -64,6 +64,21 @@ namespace GrandEngine.Tests
             // no stone, no smelter: not makeable
             GameState.Stock[(int)BKind.Smelter] = 0;
             Assert.IsFalse(Craft.CanMake(r));
+        }
+
+        // review fix 3: an inner step's spare output is kept. The underground eats 5 belts; belts come 2 a craft, so 3 crafts make
+        // 6 and the spare one lands in stock when the chain ends.
+        [Test]
+        public void CraftThrough_KeepsTheSpareInnerBuilding()
+        {
+            var en = Eng(); GameState.Stock[(int)BKind.Belt] = 0; int u0 = GameState.Stock[(int)BKind.Underground];
+            var r = Craft.For(BKind.Underground); r.on = null; // unlocked for the test (Craft.Reload in TearDown)
+            Give(en, OreType.IronBar, 19); // 10 + 3 belts' worth (3 bars + 3 gears of 2)
+            Assert.IsTrue(Craft.Add(r), "craftable through belts and gears");
+            Assert.AreEqual(0, en.CountOf(OreType.IronBar));
+            Run();
+            Assert.AreEqual(u0 + 2, GameState.Stock[(int)BKind.Underground], "makes 2");
+            Assert.AreEqual(1, GameState.Stock[(int)BKind.Belt], "the 6th belt is kept");
         }
 
         // item 7: 20 seeds, all four patches; every ore tile within ore_patch_far_m of the Engine centre, each box wholly outside
