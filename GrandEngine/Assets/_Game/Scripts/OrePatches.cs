@@ -41,6 +41,38 @@ namespace GrandEngine
         public static bool Ready(int player) => Credit(player) >= 1f - 1e-4f;
         public static void Spend(int player) { var p = Players.Get(player); p.mineCredit = Credit(player) - 1f; p.mineAt = Sim.Time; }
         public static bool InReach(Vector3 from, Vector2Int t) { var d = Grid.ToWorld(t) - from; d.y = 0; return d.magnitude <= Reach; }
+
+        // ---- C1-5b: rhythm hand mining on the patches (the First-10 trial's rules, now in the sim). Holding E strikes plainly each
+        // time the pick is ready (1 ore). A fresh tap within mine_sweet_s of ready is the sweet spot: twin mine_twin_odds (2 ore),
+        // surge mine_surge_odds (mine_surge_n ore). A late tap is plain. An early tap is off-beat: ready slips mine_offbeat_s and
+        // the next strike can't roll. hand_mine_rhythm 0 = plain mining only.
+        public static bool Rhythm => Knobs.GetI("hand_mine_rhythm", 1) == 1;
+        public static float ReadyAt(int player) { var p = Players.Get(player); return p.mineAt + (1f - p.mineCredit) / Rate; }
+        public static System.Func<float> Roll = () => Random.value; // tests set it
+        public static System.Action<int, string, int, Vector2Int> Struck; // the view: (player, kind, ore, tile) for sound, kick and the glint
+        public static void OffBeat(int player)
+        {
+            var p = Players.Get(player);
+            p.mineCredit = Credit(player) - Knobs.Get("mine_offbeat_s", 0.2f) * Rate; p.mineAt = Sim.Time; p.mineNoRoll = true;
+            Telemetry.Log("mine_strike", "kind", "offbeat");
+        }
+        // a ready strike: how much ore it gives (call before Spend)
+        public static int Strike(int player, bool tap, out string kind)
+        {
+            var p = Players.Get(player);
+            kind = tap ? "tap" : "hold";
+            if (!Rhythm) { kind = "plain"; return 1; }
+            int got = 1;
+            if (tap && !p.mineNoRoll && Sim.Time - ReadyAt(player) <= Knobs.Get("mine_sweet_s", 0.25f) + 1e-4f)
+            {
+                float r = Roll(), so = Knobs.Get("mine_surge_odds", 1f / 30f), to = Knobs.Get("mine_twin_odds", 1f / 6f);
+                kind = "sweet";
+                if (r < so) { got = Mathf.Max(1, Knobs.GetI("mine_surge_n", 5)); kind = "surge"; }
+                else if (r < so + to) { got = 2; kind = "twin"; }
+            }
+            p.mineNoRoll = false;
+            return got;
+        }
     }
 
     public static class OrePatches

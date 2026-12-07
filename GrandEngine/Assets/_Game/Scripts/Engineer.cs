@@ -120,6 +120,7 @@ namespace GrandEngine
 
         void Update()
         {
+            if (id == 0) HandMine.Struck = OnStruck; // C1-5b: the host's view plays the sim's strikes (set, not added)
             var p = P; // recode part 2: the host ticks the down timer, respawn and regen (Players.Tick); this follows it
             if (p.life != seenLife) { seenLife = p.life; if (shownDead) Respawn(); }
             if (p.Dead)
@@ -400,44 +401,20 @@ namespace GrandEngine
                 body.localPosition = new Vector3(0, -Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.12f, 0); // pick swing
                 int swing = Mathf.FloorToInt(Time.time * 14f / Mathf.PI); if (swing != lastSwing) { lastSwing = swing; Sfx.Chip(); }
                 mineProgress = HandMine.Credit(id); // the sim's beat (review fix 1): the view only asks when it is full
-                if (HandMine.Ready(id) && !Cmds.IsPending(CmdKind.Mine, oreTile.Value)) { Cmds.Mine(oreTile.Value, 1, id); IsoCamera.Kick(0.08f); Sfx.Pick(); }
+                bool tap = In.Down(K.Interact) && HandMine.Rhythm; // C1-5b: a fresh press is a timed strike (the sim judges the beat)
+                if ((tap || HandMine.Ready(id)) && !Cmds.IsPending(CmdKind.Mine, oreTile.Value)) { Cmds.Mine(oreTile.Value, 1, id, tap); if (!HandMine.Rhythm) { IsoCamera.Kick(0.08f); Sfx.Pick(); } }
             }
         }
 
-        // First-10 trial, mine_rhythm (Systems 2026-12-02). Holding E strikes plainly each time the pick is ready (1 ore).
-        // A fresh tap within mine_sweet_s of ready is the sweet spot: twin 1 in 6 (2 ore), surge 1 in 30 (mine_surge_n ore + a glint).
-        // A late tap is plain. An early tap is off-beat: the pick staggers, ready slips mine_offbeat_s, and the next strike can't roll.
-        float readyAt; bool noRoll;
-        int RhythmStrike(Deposit dep)
+        // C1-5b: the sim judged a strike (HandMine.Strike); the view only plays it. Set, not added: play mode skips the domain reload.
+        void OnStruck(int player, string kind, int n, Vector2Int tile)
         {
-            float now = Time.time, mt = GameState.MineTime;
-            bool press = In.Down(K.Interact);
-            mineProgress = Mathf.Clamp01(1f - (readyAt - now) / mt);
-            if (press && now < readyAt)
-            {
-                readyAt += Knobs.Get("mine_offbeat_s", 0.2f); noRoll = true;
-                body.localPosition = new Vector3(0.08f, -0.04f, 0); IsoCamera.Kick(0.03f);
-                Telemetry.Log("mine_strike", "kind", "offbeat");
-                return 0;
-            }
-            if (!press && now < readyAt) return 0;
-            int got = 1; string kind = press ? "tap" : "hold";
-            if (press && now - readyAt <= Knobs.Get("mine_sweet_s", 0.25f) && !noRoll)
-            {
-                float r = Random.value, so = Knobs.Get("mine_surge_odds", 1f / 30f), to = Knobs.Get("mine_twin_odds", 1f / 6f);
-                kind = "sweet";
-                if (r < so)
-                {
-                    got = Knobs.GetI("mine_surge_n", 5); kind = "surge";
-                    SurgeColumn.Make(dep.transform.position, Ore.Color(dep.type)); Sfx.Surge(false); IsoCamera.Kick(0.45f);
-                }
-                else if (r < so + to) { got = 2; kind = "twin"; Sfx.Klink(1.25f, true); }
-                else Sfx.Klink(1f, false);
-            }
-            else Sfx.Klink(1f, false);
-            noRoll = false; readyAt = now + mt;
-            Telemetry.Log("mine_strike", "kind", kind, "n", got);
-            return got;
+            if (player != id) return;
+            if (kind == "offbeat") { body.localPosition = new Vector3(0.08f, -0.04f, 0); IsoCamera.Kick(0.03f); Sfx.Deny(); return; }
+            IsoCamera.Kick(kind == "surge" ? 0.45f : 0.08f); Sfx.Pick();
+            if (kind == "surge") { SurgeColumn.Make(Grid.ToWorld(tile), Ore.Color(OrePatches.At(tile, out _)?.type ?? OreType.Iron)); Sfx.Surge(false); }
+            else if (kind == "twin") Sfx.Klink(1.25f, true);
+            else if (kind == "sweet") Sfx.Klink(1f, false);
         }
 
         // Recode sign-off (office brief 12e item 1): the carry is sim data. C6 (director 4 Dec, C4 P2): no ore cubes on the back any
