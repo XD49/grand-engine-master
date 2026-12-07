@@ -126,12 +126,12 @@ namespace GrandEngine.Tests
         public void TierOne_IsTheColumns0To2ResearchSet()
         {
             int n = 0; foreach (var t in Tech.Nodes) if (t.col <= Fight.Tier1Cols) n++;
-            Assert.AreEqual(7, n, "C1-5: tier 1 complete = the seven technologies");
+            Assert.AreEqual(6, n, "C1-5: tier 1 complete = the six technologies (PF-7: First guns is gone)");
             var done = new HashSet<string>(Tech.Done);
             try
             {
                 Tech.Done.Clear();
-                Assert.AreEqual(7, Fight.Tier1Left());
+                Assert.AreEqual(6, Fight.Tier1Left());
                 foreach (var t in Tech.Nodes) if (t.col <= Fight.Tier1Cols) Tech.Done.Add(t.id);
                 Assert.AreEqual(0, Fight.Tier1Left());
             }

@@ -509,8 +509,9 @@ namespace GrandEngine
         static readonly List<Matrix4x4>[] mid = NewBatch();
         static readonly Vector3[] loM = new Vector3[Types], hiM = new Vector3[Types];
         static Mesh quad;
-        static readonly KnobF kNear = new KnobF("item_near_m", 20f);
+        static readonly KnobF kNear = new KnobF("item_near_m", 30f); // PF-7 item 5: 20 -> 30
         static float near2, far2;
+        static bool upright; static Matrix4x4 upRS; // PF-7 item 5: third person's mid tier: the quad stood up, turned to the camera's yaw
         public static int LastMid { get; private set; }
         public static int LastSkippedLines { get; private set; }
         public static int LastDraws { get; private set; }
@@ -533,7 +534,12 @@ namespace GrandEngine
             {
                 float dx = p.x - ViewCull.Focus.x, dz = p.z - ViewCull.Focus.z, d2 = dx * dx + dz * dz;
                 if (d2 > far2) return; // far: in the fog, not drawn
-                if (d2 > near2) { l = mid[i]; a = loM; z = hiM; p.y += Size * 0.5f; } // mid: a flat square on the item's top
+                if (d2 > near2) // mid: build view a flat square on the item's top; PF-7 item 5: third person one upright quad facing the camera (yaw)
+                {
+                    l = mid[i]; a = loM; z = hiM;
+                    if (upright) { if (l.Count == 0) { a[i] = p; z[i] = p; } else { a[i] = Vector3.Min(a[i], p); z[i] = Vector3.Max(z[i], p); } var u = upRS; u.m03 = p.x; u.m13 = p.y; u.m23 = p.z; l.Add(u); return; }
+                    p.y += Size * 0.5f;
+                }
             }
             if (l.Count == 0) { a[i] = p; z[i] = p; } else { a[i] = Vector3.Min(a[i], p); z[i] = Vector3.Max(z[i], p); }
             // = Matrix4x4.TRS(p, Quaternion.identity, Vector3.one * Size), built directly
@@ -548,6 +554,8 @@ namespace GrandEngine
         {
             for (int i = 0; i < Types; i++) { batch[i].Clear(); mid[i].Clear(); }
             float nm = kNear.V; near2 = nm * nm; far2 = ViewCull.Far * ViewCull.Far; // MaxValue squared is +inf: all near when off
+            var cam = Camera.main; upright = IsoCamera.Third && cam;
+            if (upright) { var f = cam.transform.forward; upRS = Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0f, Mathf.Atan2(-f.x, -f.z) * Mathf.Rad2Deg, 0f) * Quaternion.Euler(90f, 0f, 0f), Vector3.one * Size); }
             int skipped = 0;
             Belts.Ensure(); // lines are rebuilt here after any removal or wreck, so every tile in them is a live building
             foreach (var l in Belts.Lines)

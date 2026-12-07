@@ -34,8 +34,7 @@ namespace GrandEngine
         public static int RoundsCarried => Clips * Mag + Loose;
         public static bool Endless => Knobs.Get("ammo_endless", 0f) > 0f || FightGym.EndlessAmmo;
         public static bool Dry => !Endless && (!GunOn || Ammo <= 0 && RoundsCarried <= 0); // nothing to shoot: the wrench
-        // C2-B: the hand gun fires only once First guns is done (gun_needs_firstguns 1); before that the left click is the wrench
-        public static bool GunOn => Endless || Knobs.GetI("gun_needs_firstguns", 0) == 0 || Unlocks.Has("firstguns");
+        public static bool GunOn => true; // PF-7 item 6: First guns is gone; the Master starts armed
         // C2-B: a clip costs what its recipes.csv row says (clip = IronBar*4, 1 s); the old knobs are the fallback with no row
         public static int ClipBars { get { var r = Craft.ForItem(OreType.Clip); if (r == null || r.ins == null) return Mathf.Max(0, Knobs.GetI("clip_iron_bars", 1)); int n = 0; foreach (var o in r.ins) if (o == OreType.IronBar) n++; return n; } }
         static float ClipCraftS { get { var r = Craft.ForItem(OreType.Clip); return r != null ? r.time : Knobs.Get("clip_craft_s", 1f); } }
@@ -145,7 +144,7 @@ namespace GrandEngine
                 case BKind.Turret: return Knobs.Get("turret_hp", 300f);
                 case BKind.Chest: return ChestHp;
                 case BKind.Belt: case BKind.Splitter: case BKind.Rack: return Knobs.Get("hp_belt", 100f);
-                case BKind.Inserter: case BKind.Arm: return Knobs.Get("hp_inserter", 80f);
+                case BKind.Inserter: case BKind.Arm: case BKind.LongArm: return Knobs.Get("hp_inserter", 80f);
                 case BKind.Drill: case BKind.BigDrill: return Knobs.Get("hp_drill", 200f);
                 case BKind.Smelter: case BKind.Forge: case BKind.Assembler: case BKind.Lab: return Knobs.Get("hp_machine", 200f);
                 default: return IsUnderground(k) ? Knobs.Get("hp_belt", 100f) : BuildingHp; // C2-A: the Underground belt (Coder 1's belts branch) by kind name, a belt

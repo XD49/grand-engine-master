@@ -74,7 +74,7 @@ namespace GrandEngine.Tests
             Warmth.PlaceSump();
             Assert.GreaterOrEqual(Warmth.SumpPos.magnitude, Fight.EdgeFar + gap - 1e-3f, "outside the 57 m ring");
             // a building on the spot: it steps outward until its square is free
-            Knobs.Reload(); Knobs.Set("raid_source", 1f);
+            Knobs.Reload(); Knobs.Set("raid_source", 1f); Knobs.Set("warmth_sump_bearing_deg", 0f); // PF-7: the default is random
             float r0 = Mathf.Max(100f, Fight.EdgeFar + gap);
             var w = new Wall { origin = new Vector2Int(0, Mathf.RoundToInt(r0)), kind = BKind.Wall }; Grid.Register(w);
             Warmth.PlaceSump();

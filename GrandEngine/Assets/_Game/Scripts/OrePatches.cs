@@ -230,44 +230,12 @@ namespace GrandEngine
             }
         }
 
-        // PF-6 review: per patch, the tall list is cached by the patch's version, the grid's version and the camera's 4 m cell
-        readonly Dictionary<OrePatch, (int ver, int map, Vector2Int cell, List<Matrix4x4> l)> tallCache = new Dictionary<OrePatch, (int, int, Vector2Int, List<Matrix4x4>)>();
-        static readonly KnobF kTall = new KnobF("ore_tall_m", 0.3f), kTallFrom = new KnobF("ore_tall_from_m", 14f);
-        int DrawTall(OrePatch p, RenderParams rp, Vector3 cp, float near2)
-        {
-            // past the fog: the whole patch is skipped by its bounds
-            float fx = Mathf.Max(0f, Mathf.Max(p.x0 - cp.x, cp.x - (p.x0 + p.w))), fz = Mathf.Max(0f, Mathf.Max(p.y0 - cp.z, cp.z - (p.y0 + p.h))), fog = IsoCamera.FogFar;
-            if (fx * fx + fz * fz > fog * fog) return 0;
-            var cell = new Vector2Int(Mathf.FloorToInt(cp.x / 4f), Mathf.FloorToInt(cp.z / 4f));
-            if (!tallCache.TryGetValue(p, out var c) || c.ver != p.version || c.map != Grid.MapVersion || c.cell != cell)
-            {
-                var tall = c.l ?? new List<Matrix4x4>(); tall.Clear(); float h = Mathf.Max(TileTop, kTall.V);
-                var cc = new Vector3(cell.x * 4f + 2f, 0f, cell.y * 4f + 2f); // the cell's centre, so the near ring does not jitter inside a cell
-                for (int i = 0; i < p.amt.Length; i++)
-                {
-                    int s = p.Step(p.amt[i]); if (s == 0) continue;
-                    var t = p.TileAt(i); float dx = t.x - cc.x, dz = t.y - cc.z;
-                    if (dx * dx + dz * dz < near2 || Grid.At(t) != null) continue;
-                    float hgt = h * s / 3f;
-                    tall.Add(Matrix4x4.TRS(new Vector3(t.x, hgt * 0.5f, t.y), Quaternion.identity, new Vector3(0.94f, hgt, 0.94f)));
-                }
-                c = (p.version, Grid.MapVersion, cell, tall); tallCache[p] = c;
-            }
-            int d = 0;
-            for (int k = 0; k < c.l.Count; k += 1023) { Graphics.RenderMeshInstanced(rp, mesh, 0, c.l, Mathf.Min(1023, c.l.Count - k), k); d++; }
-            return d;
-        }
-
         void LateUpdate()
         {
             if (!mesh) { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); mesh = g.GetComponent<MeshFilter>().sharedMesh; Prim.Kill(g); }
             int draws = 0;
-            // PF-6 item 12: a tile is only ore_tile_top_m (0.05 m) high so belts sit above it, and past ~30 m its sides are under a
-            // pixel: only the tops read. In third person, tiles further than ore_tall_from_m from the camera with nothing built on
-            // them draw ore_tall_m high (sides out to the fog); near you, where you build, they stay low.
-            bool third = IsoCamera.Third; var cam = Camera.main; var cp = cam ? cam.transform.position : Vector3.zero;
-            float nearM = kTallFrom.V, near2 = nearM * nearM;
-            if (builtTop != TileTop) { builtTop = TileTop; cache.Clear(); tallCache.Clear(); } // the knob moved: every patch rebuilds once
+            // PF-7 item 5: one look at every distance (the director's yes): every tile is the same low slab (ore_tile_top_m)
+            if (builtTop != TileTop) { builtTop = TileTop; cache.Clear(); } // the knob moved: every patch rebuilds once
             foreach (var p in OrePatches.All)
             {
                 if (!cache.TryGetValue(p, out var c)) { c = (-1, new[] { new List<Matrix4x4>(), new List<Matrix4x4>(), new List<Matrix4x4>() }); }
@@ -279,7 +247,6 @@ namespace GrandEngine
                     var l = c.steps[s];
                     for (int k = 0; k < l.Count; k += 1023) { Graphics.RenderMeshInstanced(rp, mesh, 0, l, Mathf.Min(1023, l.Count - k), k); draws++; }
                 }
-                if (third) draws += DrawTall(p, rp, cp, near2);
             }
             LastDraws = draws;
         }

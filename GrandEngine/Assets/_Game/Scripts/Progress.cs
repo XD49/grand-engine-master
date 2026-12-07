@@ -100,14 +100,13 @@ namespace GrandEngine
         static Node[] nodes;
         public static Node[] Nodes => nodes ?? (nodes = Pacing.LoadTechs(Builtin));
         public static void ReloadNodes() => nodes = null;
-        // M1 v2 C1-5: the seven technologies. Each one opens its recipes.csv rows (Unlocks.Refresh); names, costs and times
+        // M1 v2 C1-5: the technologies (six since PF-7: First guns is gone, clips need no research). Each one opens its recipes.csv rows (Unlocks.Refresh); names, costs and times
         // come from techs.csv. The old Engine-loop nodes are gone with their rows.
         static readonly Node[] Builtin =
         {
             new Node { id = "fitter", name = "Fitter", desc = "Unlocks the Fitter.", req = new string[0], col = 0, row = 0, apply = Unlocks.Refresh },
             new Node { id = "turret", name = "Gun turret", desc = "Unlocks the gun turret.", req = new string[0], col = 0, row = 1, apply = Unlocks.Refresh },
             new Node { id = "wall", name = "Stone wall", desc = "Unlocks the stone wall.", req = new string[0], col = 0, row = 2, apply = Unlocks.Refresh },
-            new Node { id = "firstguns", name = "First guns", desc = "Military. Clips need no research; the gun turret has its own research.", req = new string[0], col = 0, row = 3, apply = Unlocks.Refresh },
             new Node { id = "logistics", name = "Logistics", desc = "Unlocks the underground belt and the splitter.", req = new string[0], col = 1, row = 0, apply = Unlocks.Refresh },
             new Node { id = "heatdrill", name = "Heat drill", desc = "Unlocks the heat drill.", req = new string[0], col = 1, row = 1, apply = Unlocks.Refresh },
             new Node { id = "fastarm", name = "Fast arm", desc = "Unlocks the fast arm.", req = new string[0], col = 1, row = 2, apply = Unlocks.Refresh },
@@ -257,7 +256,7 @@ namespace GrandEngine
         static Recipe[] parts, builds;
         public static Recipe[] Parts => parts ?? (parts = Unlocks.Load(false));
         public static Recipe[] Builds => builds ?? (builds = Unlocks.Load(true));
-        public static void Reload() { parts = builds = null; }
+        public static void Reload() { parts = builds = null; Hud.ClearMakeCache(); Assembler.Reload(); } // PF-7 item 4: no cache keeps the old recipe objects
         static int[] Stock() => (int[])GameState.Stock.Clone(); // PF-2: the planner works on a copy (an eaten building can be made on the way)
         public static Recipe For(BKind k) { foreach (var r in Builds) if (r.kind == k) return r; return null; }
         public static Recipe ForItem(OreType t) { foreach (var r in Parts) if (r.item == t) return r; return null; }

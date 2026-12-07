@@ -461,6 +461,16 @@ namespace GrandEngine
         }
 
         // Walk straight at dest. A building in the way gets bitten (Gleaners only bite tall things; Brutes smash all).
+        // PF-7 item 7: the slide round the Engine keeps its way (Across is always the same way round) until it has been off the wall
+        // for 2 s. It was re-picked each step by the sign of dot(dest - p, across): with the target behind the Engine that dot
+        // crosses 0 at the middle of the wall, so the raider swung back and forth there until its time ran out and it went home.
+        int engSlide; float engTouch = -99f;
+        Vector3 EngineSlide(Vector3 p, Vector3 dest)
+        {
+            var a = Fight.Across(Fight.SideOfPos(p));
+            if (engSlide == 0 || age - engTouch > 2f) engSlide = Vector3.Dot(dest - p, a) >= 0f ? 1 : -1;
+            engTouch = age; return a * engSlide;
+        }
         void MoveTo(Vector3 dest, float dt, bool rush = false)
         {
             var p = pos;
@@ -478,7 +488,7 @@ namespace GrandEngine
                 // #36: a hunter never bites buildings: it steps around them (through the hole when there is one)
                 if (ahead != null && !ahead.wrecked && Blocks(ahead))
                 {
-                    if (ahead is EngineDock) { var a = Fight.Across(Fight.SideOfPos(p)); dir = a * Mathf.Sign(Vector3.Dot(dest - p, a) + 0.001f); }
+                    if (ahead is EngineDock) dir = EngineSlide(p, dest);
                     else if (WallStep(p, dest, out var st)) dir = st;
                     else { var sd = Vector3.Cross(Vector3.up, dir) * orbitDir; if (!WallStep(p, p + sd * 3f, out dir)) { orbitDir = -orbitDir; return; } }
                 }
@@ -504,9 +514,7 @@ namespace GrandEngine
             {
                 if (ahead is EngineDock)
                 {
-                    // slide along the engine wall toward the destination
-                    var a = Fight.Across(Fight.SideOfPos(p));
-                    dir = a * Mathf.Sign(Vector3.Dot(dest - p, a) + 0.001f);
+                    dir = EngineSlide(p, dest); // slide along the engine wall toward the destination
                 }
                 else
                 {

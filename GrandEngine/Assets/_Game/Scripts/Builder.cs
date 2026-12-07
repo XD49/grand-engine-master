@@ -58,7 +58,7 @@ namespace GrandEngine
 
         // PF-3: buildings whose facing matters (they move or put things out one way); the ghost shows their arrow
         public static bool HasFacing(BKind k) => k == BKind.Belt || k == BKind.Splitter || k == BKind.Underground || k == BKind.Forge // PF-6 item 2: smelter and Fitter have no out mouth
-            || k == BKind.Drill || k == BKind.BigDrill || k == BKind.Inserter || k == BKind.Arm || k == BKind.BurnerArm;
+            || k == BKind.Drill || k == BKind.BigDrill || k == BKind.Inserter || k == BKind.Arm || k == BKind.BurnerArm || k == BKind.LongArm;
         public static int SizeOf(BKind k) => k == BKind.BigDrill || k == BKind.Assembler || k == BKind.Lab ? 3 : k == BKind.Drill || k == BKind.Turret || k == BKind.Smelter ? 2 : 1; // PF-6 item 3: Fitter, Lab, heat drill 3 x 3 // C1-5: the heat drill is 2 x 2 like the burner drill; PF-4 item 13: + stone smelter, Fitter, Lab
 
         int pressFrame; // PF-6 item 7: the frame right mouse last went down
@@ -337,6 +337,7 @@ namespace GrandEngine
         public static string RefusalLine(float now) => now - RefusedAt >= 0f && now - RefusedAt < RefusedShowS ? (RefusedWhy != "" ? RefusedWhy : ColdSays) : null;
         public static bool FirstColdHint;     // the "light the engine" prompt was shown this world (once)
         // notCross: the tile of the belt just laid in this drag (it must not turn into a crossing under the cursor)
+        public const string StandingHere = "You are standing here";
         public static string Check(BKind k, Vector2Int origin, Deposit dep, Vector3 from, int dir, Vector2Int? notCross)
         {
             if (GameState.Stock[(int)k] <= 0) return Tech.Unlocked[(int)k] ? $"No {GameState.BNames[(int)k].Replace(" x2", "")} left: craft more (TAB)" : Tech.LockedText(k);
@@ -345,6 +346,11 @@ namespace GrandEngine
             {
                 float mh = Layout.MapHalf - SizeOf(k);
                 if (Mathf.Abs(origin.x) > mh || Mathf.Abs(origin.y) > mh) return "Past the edge of the ground";
+                if (k != BKind.Belt && Engineer.I && !Engineer.I.Dead) // PF-7 item 2: not on the Engineer's own tile (belts may run under him, as in Factorio)
+                {
+                    var me = Grid.ToTile(Engineer.I.transform.position) - origin;
+                    if (k == BKind.Splitter ? me == Vector2Int.zero || me == Grid.Dirs[(dir + 1) % 4] : me.x >= 0 && me.y >= 0 && me.x < sz && me.y < sz) return StandingHere;
+                }
                 if (k == BKind.Drill || k == BKind.BigDrill) // M1 v2 C1-2: the burner drill, 2 x 2, at least one ore tile under it; any other building may stand on ore
                 {
                     for (int x = 0; x < sz; x++) for (int y = 0; y < sz; y++) if (!Grid.Free(origin + new Vector2Int(x, y))) return "Tile is taken"; // PF-6: the heat drill is 3 x 3

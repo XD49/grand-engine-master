@@ -271,7 +271,13 @@ namespace GrandEngine
         {
             int i = System.Array.IndexOf(GrandEngine.Craft.Parts, r), list = 0;
             if (i < 0) { i = System.Array.IndexOf(GrandEngine.Craft.Builds, r); list = 1; }
-            if (i >= 0) Send(new Cmd { kind = CmdKind.Craft, player = player, a = list, b = i, dir = times });
+            if (i < 0 && r != null) // PF-7 item 4: a recipe object from before a Craft.Reload: find it by name
+            {
+                i = System.Array.FindIndex(GrandEngine.Craft.Parts, x => x.name == r.name); list = 0;
+                if (i < 0) { i = System.Array.FindIndex(GrandEngine.Craft.Builds, x => x.name == r.name); list = 1; }
+            }
+            if (i >= 0) { Send(new Cmd { kind = CmdKind.Craft, player = player, a = list, b = i, dir = times }); return; }
+            Telemetry.Log("craft_lost", "recipe", r != null ? r.name : "null"); Sfx.Deny(); Hud.Say("can't make that"); // never silent
         }
         static CmdResult ApplyCraft(Cmd c)
         {
@@ -289,7 +295,7 @@ namespace GrandEngine
             if (en == null || en.Dead) return No("no player");
             int want = Mathf.Clamp(c.b, 1, 20), n = 0;
             for (; n < want; n++) if (!Fight.QueueClip()) break;
-            if (n == 0) return No(Fight.ClipOpen ? "needs iron bars" : Unlocks.Why("firstguns"));
+            if (n == 0) return No(Fight.ClipOpen ? "needs iron bars" : "locked");
             var ok = Done(); ok.n = n; return ok;
         }
         static CmdResult ApplyTrash(Cmd c)

@@ -41,7 +41,7 @@ namespace GrandEngine.Tests
             Assert.AreEqual(0, GameState.Stock[(int)BKind.Turret] + GameState.Stock[(int)BKind.Wall], "none in hand, so none can be placed");
             Assert.IsFalse(Fight.QueueClip(), "no clip by hand");
             Fight.ResetAmmo(); Assert.IsTrue(Fight.GunOn, "the Master starts armed (Lead: Factorio pistol + 10 clips)"); Assert.IsFalse(Fight.Dry, "it fires from the start");
-            foreach (var id in new[] { "turret", "wall", "firstguns" }) { Tech.Done.Add(id); Tech.Find(id).apply(); }
+            foreach (var id in new[] { "turret", "wall" }) { Tech.Done.Add(id); Tech.Find(id).apply(); }
             Unlocks.Refresh();
             Assert.IsTrue(Craft.For(BKind.Turret).On && Craft.For(BKind.Wall).On && Craft.ForItem(OreType.Clip).On);
             Assert.IsTrue(Tech.Unlocked[(int)BKind.Turret] && Tech.Unlocked[(int)BKind.Wall]);
@@ -106,7 +106,7 @@ namespace GrandEngine.Tests
         [Test]
         public void AReload_TakesOneClipFromThePack()
         {
-            Tech.Done.Add("firstguns"); Unlocks.Refresh();
+            Unlocks.Refresh();
             Fight.ResetAmmo();
             Assert.AreEqual(Fight.Mag, Fight.Ammo, "one clip loaded"); Assert.AreEqual(9, Fight.Clips, "start_clips 10: nine more in the pack");
             Fight.Clips = 3; Fight.Ammo = 0;

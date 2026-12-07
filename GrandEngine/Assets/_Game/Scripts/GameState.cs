@@ -118,14 +118,14 @@ namespace GrandEngine
     }
 
     public enum Upg { Capacity, Carry, Pick, Tolerance }
-    public enum BKind { Belt, Splitter, Smelter, Forge, Drill, BigDrill, Assembler, Rack, Arm, Inserter, Chest, Lab, Wall, Turret, Underground, Tap, Shaft, BurnerArm } // Underground: M1 v2 C1-3 (at the end: arrays by kind keep their order)
+    public enum BKind { Belt, Splitter, Smelter, Forge, Drill, BigDrill, Assembler, Rack, Arm, Inserter, Chest, Lab, Wall, Turret, Underground, Tap, Shaft, BurnerArm, LongArm } // Underground: M1 v2 C1-3 (at the end: arrays by kind keep their order)
 
     public static class GameState
     {
         public static long Credits;
         public static int Runs, Meltdowns, Redlines;
         public static readonly int[] Level = new int[4];
-        public const int Kinds = 18; // C1-4: + Tap, Shaft (Ground Shaft), BurnerArm
+        public const int Kinds = 19; // C1-4: + Tap, Shaft (Ground Shaft), BurnerArm; PF-7: + LongArm
         public static readonly int[] Stock = new int[Kinds];   // buildings in hand, by BKind
         public static readonly int[] Bought = new int[Kinds];
         public static int Catalysts;                       // carried by the engineer
@@ -177,7 +177,7 @@ namespace GrandEngine
         public static int BestPerMinute;
 
         public static readonly string[] UpgNames = { "Engine capacity +6", "Carry stack +4", "Faster pick", "Engine tolerance (push further)" };
-        public static readonly string[] BNames = { "Belt x2", "Splitter", "Smelter", "Forge", "Burner drill", "Heat drill", "Fitter", "Rack", "Fast arm", "Arm", "Chest", "Lab", "Wall", "Gun turret", "Underground belt x2", "Tap", "Ground shaft x2", "Burner arm" };
+        public static readonly string[] BNames = { "Belt x2", "Splitter", "Smelter", "Forge", "Burner drill", "Heat drill", "Fitter", "Rack", "Fast arm", "Arm", "Chest", "Lab", "Wall", "Gun turret", "Underground belt x2", "Tap", "Ground shaft x2", "Burner arm", "Long arm" };
 
         // Smelter phase 2: the credit shop (UpgCost, BuildCost, BuyUpg, BuyBuild) is gone (no ships pay credits).
         // One placed unit is worth its recipe's bars (repairs).
@@ -192,7 +192,7 @@ namespace GrandEngine
     // Luck-rolled ore and its processed forms.
     public enum OreType { Iron, Copper, Aurite, IronBar, CopperBar, AuriteCut, Gear, Circuit, Lens, Coal, Clip, Plug, Cam, Stone, Brick,
         // PF-6 A0: a building as an item (what a Fitter makes and eats, what arms, belts and chests carry), in BKind order; in your hands it is stock
-        BBelt, BSplitter, BSmelter, BForge, BDrill, BBigDrill, BAssembler, BRack, BArm, BInserter, BChest, BLab, BWall, BTurret, BUnderground, BTap, BShaft, BBurnerArm } // Stone, Brick: M1 v2 C1-1 (at the end: Raw / Process lean on the order). Plug, Cam: smelter phase 2 research keys (working names)
+        BBelt, BSplitter, BSmelter, BForge, BDrill, BBigDrill, BAssembler, BRack, BArm, BInserter, BChest, BLab, BWall, BTurret, BUnderground, BTap, BShaft, BBurnerArm, BLongArm } // Stone, Brick: M1 v2 C1-1 (at the end: Raw / Process lean on the order). Plug, Cam: smelter phase 2 research keys (working names)
     public enum Family { Iron, Copper, Aurite }
 
     public static class Ore

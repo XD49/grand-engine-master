@@ -221,7 +221,8 @@ namespace GrandEngine
             boom.SetParent(transform, false);
             boom.localPosition = new Vector3(0, 0.3f, 0);
             boom.localRotation = Quaternion.Euler(0, 180, 0);
-            Prim.Box("Arm", boom, new Vector3(0.12f, 0.12f, 0.7f), new Vector3(0, 0, 0.3f), new Color(0.95f, 0.8f, 0.2f), false);
+            bool lng = I.kind == BKind.LongArm; // PF-7: the long arm's boom reaches two tiles
+            Prim.Box("Arm", boom, new Vector3(0.12f, 0.12f, lng ? 1.7f : 0.7f), new Vector3(0, 0, lng ? 0.8f : 0.3f), lng ? new Color(0.9f, 0.45f, 0.25f) : new Color(0.95f, 0.8f, 0.2f), false);
         }
         protected override void Draw(float dt)
         {
@@ -235,7 +236,7 @@ namespace GrandEngine
                 if (handVis) Destroy(handVis);
                 if (shown != null)
                 {
-                    handVis = Prim.Shape(PrimitiveType.Cube, "Item", boom, Vector3.one * 0.25f, new Vector3(0, 0.12f, 0.6f), Ore.Color(shown.Value));
+                    handVis = Prim.Shape(PrimitiveType.Cube, "Item", boom, Vector3.one * 0.25f, new Vector3(0, 0.12f, I.kind == BKind.LongArm ? 1.6f : 0.6f), Ore.Color(shown.Value));
                 }
             }
             if (seenFilter != ins.FilterVersion)

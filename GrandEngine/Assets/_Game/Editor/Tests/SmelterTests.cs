@@ -96,7 +96,6 @@ namespace GrandEngine.Tests
                 var en = Engineer.I;
                 for (int i = 0; i < 12; i++) en.Add(OreType.IronBar);
                 int q = Fight.ClipQueue;
-                Tech.Done.Add("firstguns"); // C1-5 review: the clip opens with First guns
                 var r = Cmds.Apply(new Cmd { kind = CmdKind.CraftClip, b = 5 });
                 Assert.IsTrue(r.Ok);
                 Assert.AreEqual(3, r.n, "twelve bars, three clips");
@@ -104,7 +103,7 @@ namespace GrandEngine.Tests
                 Assert.AreEqual(0, en.CountOf(OreType.IronBar));
                 Assert.IsFalse(Cmds.Apply(new Cmd { kind = CmdKind.CraftClip, b = 1 }).Ok, "no bars: refused");
             }
-            finally { Tech.Done.Remove("firstguns"); Cleanup(); }
+            finally { Cleanup(); }
         }
 
         [Test]

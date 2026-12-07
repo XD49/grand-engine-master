@@ -136,9 +136,10 @@ namespace GrandEngine
         static void Shadowed(Rect r, string t, GUIStyle st)
         {
             var c = st.normal.textColor; float s = Screen.height / 1080f;
-            st.normal.textColor = new Color(0, 0, 0, 0.7f * c.a);
+            // PF-7 item 6: the hover colour too, or a hovered label draws its shadow in the skin's hover colour (a second, offset count)
+            st.normal.textColor = st.hover.textColor = new Color(0, 0, 0, 0.7f * c.a);
             GUI.Label(new Rect(r.x + 2 * s, r.y + 2 * s, r.width, r.height), t, st);
-            st.normal.textColor = c;
+            st.normal.textColor = st.hover.textColor = c;
             GUI.Label(r, t, st);
         }
 

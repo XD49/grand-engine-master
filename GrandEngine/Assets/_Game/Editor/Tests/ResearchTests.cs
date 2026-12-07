@@ -21,10 +21,10 @@ namespace GrandEngine.Tests
         [Test]
         public void TheSevenTechnologies_FromTheData()
         {
-            var ids = new[] { "fitter", "turret", "wall", "firstguns", "logistics", "heatdrill", "fastarm" };
-            var packs = new[] { 10, 10, 10, 10, 20, 25, 30 };
-            Assert.AreEqual(7, Tech.Nodes.Length, "only the seven");
-            for (int i = 0; i < 7; i++)
+            var ids = new[] { "fitter", "turret", "wall", "logistics", "heatdrill", "fastarm" };
+            var packs = new[] { 10, 10, 10, 20, 25, 30 };
+            Assert.AreEqual(6, Tech.Nodes.Length, "only the six (PF-7: First guns is gone)");
+            for (int i = 0; i < ids.Length; i++)
             {
                 var n = Tech.Find(ids[i]); Assert.NotNull(n, ids[i]);
                 Assert.AreEqual(packs[i], Tech.Units(n), ids[i] + " study packs");
@@ -104,7 +104,6 @@ namespace GrandEngine.Tests
             foreach (var o in opens) Assert.IsFalse(Tech.Unlocked[(int)o.k], o.k + " locked first");
             Assert.IsTrue(Craft.ForItem(OreType.Clip).On, "PF-6 item 5: clips from the start");
             foreach (var o in opens) Research(o.id);
-            Research("firstguns");
             foreach (var o in opens) Assert.IsTrue(Tech.Unlocked[(int)o.k], o.k + " opened by " + o.id);
             Assert.AreEqual("Heat drill", GameState.BNames[(int)BKind.BigDrill]); Assert.AreEqual("Fast arm", GameState.BNames[(int)BKind.Arm]);
         }

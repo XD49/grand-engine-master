@@ -83,11 +83,15 @@ namespace GrandEngine
         // The Sump stands warmth_sump_m from the Engine on warmth_sump_bearing_deg, at least warmth_sump_ring_gap_m outside the raid
         // spawn ring (Fight.EdgeFar), inside the map (Layout.MapHalf - warmth_sump_edge_m) when the map leaves room for both, and
         // off ore and buildings: it steps outward until its warmth_sump_clear_m square is free. Placed once the Engine exists.
+        public static float SumpBearing; // the bearing the last PlaceSump used
         public static void PlaceSump()
         {
             var eng = EngineCore.I;
             var e = eng ? eng.transform.position : Vector3.zero; e.y = 0f;
-            var dir = Quaternion.Euler(0f, Knobs.Get("warmth_sump_bearing_deg", 0f), 0f) * Vector3.forward;
+            float deg = Knobs.Get("warmth_sump_bearing_deg", -1f); // PF-7 item 7: -1 = a random bearing each new game
+            if (deg < 0f) deg = UnityEngine.Random.Range(0f, 360f);
+            SumpBearing = deg;
+            var dir = Quaternion.Euler(0f, deg, 0f) * Vector3.forward;
             float ring = Fight.EdgeFar + Knobs.Get("warmth_sump_ring_gap_m", 10f);
             float lim = Mathf.Max(0f, Layout.MapHalf - Knobs.Get("warmth_sump_edge_m", 10f)); // never a typed map size
             float rMap = lim / Mathf.Max(Mathf.Abs(dir.x), Mathf.Abs(dir.z), 1e-3f); // how far along the bearing the map allows (from the Engine)

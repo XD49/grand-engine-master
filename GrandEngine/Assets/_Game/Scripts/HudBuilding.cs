@@ -9,10 +9,11 @@ namespace GrandEngine
     public partial class Hud
     {
         public static Building Open;
+        static int openFrame = -1; public static int ClosedByE = -1; // PF-7 item 3: E closes an open building window (not on the frame E opened it)
         public static bool Openable(Building b) => b is Chest || b is Drill || b is Inserter || b is EngineDock || b is Lab || b is Smelter || b is BurnerDrill || b is Tap || b is GroundShaft || b is Assembler; // C1-4: + Tap, Ground Shaft; PF-4: + the Fitter (its recipe book)
         public static void OpenWindow(Building b)
         {
-            Open = b; InvOpen = TechOpen = false; Book = null;
+            Open = b; InvOpen = TechOpen = false; Book = null; openFrame = Time.frameCount;
             Telemetry.Log("window", "name", b.kind == BKind.Chest ? "chest" : b is EngineDock ? "engine" : b.kind.ToString().ToLower());
         }
 

@@ -109,6 +109,7 @@ namespace GrandEngine
             PostFx(cam.GetComponent<Camera>());
             { var al = cam.GetComponent<AudioListener>(); if (al && !al.GetComponent<MasterLimiter>()) al.gameObject.AddComponent<MasterLimiter>(); } // after a restart the engine voice found the old (dying) listener
             { var hud = new GameObject("HUD"); hud.AddComponent<Hud>(); hud.AddComponent<RevGauge>(); hud.AddComponent<RevScreen>(); } // RevGauge: the Lab's tachometer (director 2026-12-02)
+            DevStage.Apply(); // PF-7 item 8: dev_start_stage / F1 > Stage 2
         }
 
         // PF-1 (director's first play): the start items, knobs. The gun and start_clips come from Fight.ResetAmmo.
