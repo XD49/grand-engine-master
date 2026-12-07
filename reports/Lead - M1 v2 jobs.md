@@ -447,3 +447,15 @@ Rules as always: check isPlaying before any recompile; hands off the editor whil
 **PF-6 fix, hand crafting dead in the director's play (Tue 8 Dec).** Cause (Coder 1, read-only on the live game): `Hud.makeGroups` (HudWindows.cs ~29) is a static cache of Craft.Recipe objects built once; `Craft.Reload()` (called by test SetUp/TearDown) makes new arrays; with domain reload off the stale cache survives into Play, `Cmds.CraftAdd` gets IndexOf = -1 and silently sends nothing. Fix on the next job: MakeGroups rebuilds when `Craft.Builds` is another array; Craft.Reload and FreshStatics clear the cache; `Cmds.CraftAdd` must never fail silently (log + Sfx.Deny + a "can't make" line); a test that crafts by the tile path after a Craft.Reload. Also look for the same pattern in other static caches that hold recipe or knob objects (Assembler.Recipes, throughCache, the Fitter window).
 
 **PF-6 fix, small (director, Tue 8 Dec, two screenshots):** in the pack's MAKE grid, hovering a tile makes a second "1" (the can-make count) appear beside the first, as if the tile were drawn twice with a small offset. Find what draws twice on hover (Slot + Hover, or the count label at two scales) and make it draw once. Also confirm crafting by the tile works after the cache fix.
+
+## Coder 1, job PF-7 (DRAFT, waits for the director's yes): after the sixth play, Tue 8 Dec
+Director: "no more big bug for the factory now that I know of". Small list, branch `coder1/m1v2-playfix7` from `main`.
+1. Long arm (Factorio long-handed inserter: reaches 2 tiles each way, same speed class as the arm, recipe 1 arm + 1 gear + 1 iron bar, unlock = start for now). Fuel-free like the burner arm? No: heat-fed as the arm. Fitter can make it.
+2. A building cannot be placed on a tile the Engineer stands on (ghost red, "You are standing here").
+3. E on an open building window closes it (E toggles).
+4. Hand craft cache fix (stale `Hud.makeGroups`; CraftAdd never fails silently), see the note above.
+5. Far belt items stand up in third person; ore tiles one look at every distance (note above).
+6. Remove the First guns technology; doubled count on a hovered craft tile.
+7. Siphons: the Sump always stands north (`warmth_sump_bearing_deg` 0) and raiders get stuck on the Engine and go home. Each new game picks a random bearing (knob -1 = random); raiders path round the Engine body to reach the factory and the Engineer (report what the path code does now and the smallest fix).
+8. Test stage 2 only (part B item 13): start with the Lab placed and a small working factory.
+NOT in PF-7 (next week's target, design first): Tap as a big machine on fixed places round the Engine with Shafts only from a Tap; pump and pipe; ore look on four sides + far nest (part C); fight redesign; icons for recipes; wheel zoom between views; bot + stress map; DEL-2.
