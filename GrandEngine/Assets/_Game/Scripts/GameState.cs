@@ -190,12 +190,19 @@ namespace GrandEngine
     }
 
     // Luck-rolled ore and its processed forms.
-    public enum OreType { Iron, Copper, Aurite, IronBar, CopperBar, AuriteCut, Gear, Circuit, Lens, Coal, Clip, Plug, Cam, Stone, Brick } // Stone, Brick: M1 v2 C1-1 (at the end: Raw / Process lean on the order). Plug, Cam: smelter phase 2 research keys (working names)
+    public enum OreType { Iron, Copper, Aurite, IronBar, CopperBar, AuriteCut, Gear, Circuit, Lens, Coal, Clip, Plug, Cam, Stone, Brick,
+        // PF-6 A0: a building as an item (what a Fitter makes and eats, what arms, belts and chests carry), in BKind order; in your hands it is stock
+        BBelt, BSplitter, BSmelter, BForge, BDrill, BBigDrill, BAssembler, BRack, BArm, BInserter, BChest, BLab, BWall, BTurret, BUnderground, BTap, BShaft, BBurnerArm } // Stone, Brick: M1 v2 C1-1 (at the end: Raw / Process lean on the order). Plug, Cam: smelter phase 2 research keys (working names)
     public enum Family { Iron, Copper, Aurite }
 
     public static class Ore
     {
-        public static readonly OreType[] All = { OreType.Iron, OreType.Copper, OreType.Aurite, OreType.IronBar, OreType.CopperBar, OreType.AuriteCut, OreType.Gear, OreType.Circuit, OreType.Lens, OreType.Coal, OreType.Clip, OreType.Plug, OreType.Cam, OreType.Stone, OreType.Brick };
+        public static readonly OreType[] Goods = { OreType.Iron, OreType.Copper, OreType.Aurite, OreType.IronBar, OreType.CopperBar, OreType.AuriteCut, OreType.Gear, OreType.Circuit, OreType.Lens, OreType.Coal, OreType.Clip, OreType.Plug, OreType.Cam, OreType.Stone, OreType.Brick };
+        // PF-6 A0: every item kind, building items included (arrays indexed by (int)OreType are this long); Goods = without them (filter rows)
+        public static readonly OreType[] All = (OreType[])System.Enum.GetValues(typeof(OreType));
+        public static bool IsBuild(OreType t) => t >= OreType.BBelt;
+        public static BKind KindOf(OreType t) => (BKind)(t - OreType.BBelt);
+        public static OreType OfKind(BKind k) => OreType.BBelt + (int)k;
 
         public static int Value(OreType t)
         {
@@ -223,16 +230,17 @@ namespace GrandEngine
         public static float Mend(OreType t) => t == OreType.Gear ? 0.5f : t == OreType.Circuit ? 2f : t == OreType.Lens ? 6f : 0f;
         // v7.1: coal is the engine's fuel. It is not an ore to smelt and not a part.
         public static bool Raw(OreType t) => t < OreType.IronBar;
-        public static bool Processed(OreType t) => t >= OreType.IronBar && t != OreType.Coal && t != OreType.Clip && t != OreType.Stone; // stone is mined, brick is smelted
-        public static bool Part(OreType t) => t >= OreType.Gear && t != OreType.Coal && t != OreType.Clip && t != OreType.Stone && t != OreType.Brick; // assembled goods (a clip is ammo, not a part)
+        public static bool Processed(OreType t) => t >= OreType.IronBar && t < OreType.BBelt && t != OreType.Coal && t != OreType.Clip && t != OreType.Stone; // stone is mined, brick is smelted
+        public static bool Part(OreType t) => t >= OreType.Gear && t < OreType.BBelt && t != OreType.Coal && t != OreType.Clip && t != OreType.Stone && t != OreType.Brick; // assembled goods (a clip is ammo, not a part)
         public static Family FamilyOf(OreType t) => (Family)((int)t % 3);
         public static OreType Process(OreType t) => t == OreType.Stone ? OreType.Brick : Processed(t) ? t : (OreType)((int)t + 3);
-        public static string Name(OreType t) => t == OreType.IronBar ? "Iron bar" : t == OreType.CopperBar ? "Copper bar" : t == OreType.AuriteCut ? "Cut aurite"
+        public static string Name(OreType t) => IsBuild(t) ? GameState.BNames[(int)KindOf(t)].Replace(" x2", "") : t == OreType.IronBar ? "Iron bar" : t == OreType.CopperBar ? "Copper bar" : t == OreType.AuriteCut ? "Cut aurite"
             : t == OreType.Circuit ? "Control plate" : t == OreType.Cam ? "Copper wire" : t == OreType.Plug ? "Study pack" : t.ToString(); // C1-5 player names (enum names stay)
         // v7.1: coal sits apart from the metal families (combos treat it as no family)
 
         public static Color Color(OreType t)
         {
+            if (IsBuild(t)) return Hud.KindColor(KindOf(t));
             switch (t)
             {
                 case OreType.Iron: return new Color(0.55f, 0.57f, 0.6f);

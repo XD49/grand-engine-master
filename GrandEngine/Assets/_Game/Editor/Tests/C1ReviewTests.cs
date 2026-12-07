@@ -112,11 +112,10 @@ namespace GrandEngine.Tests
             Vector2Int P(int x) => O + new Vector2Int(x, 0);
             var src = Chest.Make(P(0)); for (int i = 0; i < 40; i++) src.Take(OreType.IronBar, src.origin);
             Inserter.Make(P(1), 1);
-            var f = Assembler.Make(P(2), 1); f.TestShare = 1f;
-            var m = f.MouthTile; // PF-4 item 13: the 2 x 2 Fitter's mouth (front-left)
-            BeltTile.Make(m, 1);
-            Inserter.Make(m + Vector2Int.right, 1);
-            var dst = Chest.Make(m + Vector2Int.right * 2); dst.Limit = 1;
+            var f = Assembler.Make(P(2), 1); f.TestShare = 1f; f.SetRecipe(Assembler.IndexOf(OreType.Gear)); // PF-6 A0: no recipe until set
+            var m = P(2 + f.size.x); // PF-6 item 2: no mouth, an arm takes the product out
+            Inserter.Make(m, 1);
+            var dst = Chest.Make(m + Vector2Int.right); dst.Limit = 1;
             for (int k = 0; k < 4000; k++)
             {
                 if (k == 1500) { slept = f.asleep; dst.Limit = Chest.Cap; }

@@ -32,6 +32,7 @@ namespace GrandEngine
                 case Chest ch: if (!ch.Accepts(t)) return false; ch.Take(t, ch.origin); return true;
                 case Lab lab: if (!lab.Accepts(t)) return false; lab.Take(t, lab.origin); return true;
                 case Smelter sm: if (!sm.Accepts(t, false)) return false; sm.Take(t, sm.origin); return true; // M1 v2: by hand a slot takes a stack
+                case Assembler fa: if (!fa.Accepts(t)) return false; fa.Take(t, fa.origin); return true; // PF-6 A0: an ingredient slot
                 case BurnerDrill bd: if (!bd.AcceptsFuel(t, false)) return false; bd.Take(t, bd.origin); return true; // M1 v2 C1-2: coal by hand
                 case IFuel f: if (!f.AcceptsFuel(t, false)) return false; b.Take(t, b.origin); return true; // C1-4: the Tap, the burner arm
             }
@@ -57,6 +58,13 @@ namespace GrandEngine
             if (!InReachOf(b, en.transform.position)) return No("Too far: walk closer"); // review item 7
             if (c.b <= 0) return No("nothing to put");
             int n = 0; OreType last = default;
+            if (c.a >= 0 && Ore.IsBuild((OreType)c.a)) // PF-6 A0: a building from stock (a Fitter recipe that eats one)
+            {
+                var bt = (OreType)c.a; int k = (int)Ore.KindOf(bt);
+                while (n < c.b && GameState.Stock[k] > 0 && Fits(b, bt) && PutOne(b, bt, (Via)c.dir)) { GameState.Stock[k]--; n++; }
+                if (n == 0) return No("it doesn't fit");
+                var okb = Done(); okb.n = n; return okb;
+            }
             for (int k = 0; k < c.b; k++)
             {
                 int j = -1;
@@ -71,7 +79,7 @@ namespace GrandEngine
             if ((Via)c.dir == Via.Window) Telemetry.Log("window_put", "item", (c.a < 0 ? last : (OreType)c.a).ToString(), "n", n, "into", b.kind.ToString());
             var ok = Done(); ok.n = n; return ok; // C4 P3b: how many went in (the held pick keeps the rest)
         }
-        static bool Fits(Building b, OreType t, Via via = Via.Hand) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : b is Smelter sm ? sm.Accepts(t, false) : b is BurnerDrill bd ? bd.AcceptsFuel(t, false) : b is IFuel f && f.AcceptsFuel(t, false);
+        static bool Fits(Building b, OreType t, Via via = Via.Hand) => b is Chest ch ? ch.Accepts(t) : b is Lab lab ? lab.Accepts(t) : b is Smelter sm ? sm.Accepts(t, false) : b is Assembler fa ? fa.Accepts(t) : b is BurnerDrill bd ? bd.AcceptsFuel(t, false) : b is IFuel f && f.AcceptsFuel(t, false);
         public static bool PutFits(Building b, OreType t) => Fits(b, t); // DEL-1: the engine trays are gone
 
         static CmdResult ApplyTake(Cmd c)
@@ -96,6 +104,10 @@ namespace GrandEngine
                 case Drill dr: for (; n < max && dr.buffer.Count > 0 && Fit(dr.buffer.Peek()); n++) got.Add(dr.buffer.Dequeue()); break;
                 case Smelter sm: { int slot = Mathf.Clamp(c.tile.x, 0, 2); while (n < max) { var so = sm.PeekSlot(slot); if (!so.HasValue || !Fit(so.Value) || !sm.TakeOne(slot, out var o)) break; got.Add(o); n++; } break; } // tile.x = the slot (0 ore, 1 fuel, 2 output)
                 case BurnerDrill bd: { int slot = Mathf.Clamp(c.tile.x, 0, 1); while (n < max) { var so = bd.PeekSlot(slot); if (!so.HasValue || !Fit(so.Value) || !bd.TakeOne(slot, out var o)) break; got.Add(o); n++; } break; } // M1 v2 C1-2: tile.x = 0 fuel, 1 the held ore
+                case Assembler fa: // PF-6 A0: tile.x = -1 the output slot, else an ingredient (want)
+                    if (c.tile.x < 0) { while (n < max && fa.Product is OreType fo && Fit(fo) && fa.TakeOut(out var fp)) { got.Add(fp); n++; } }
+                    else if (want.HasValue) { while (n < max && Fit(want.Value) && fa.TakeIn(want.Value)) { got.Add(want.Value); n++; } }
+                    break;
                 default: return No("nothing to take here");
             }
             foreach (var t in got) en.Add(t);

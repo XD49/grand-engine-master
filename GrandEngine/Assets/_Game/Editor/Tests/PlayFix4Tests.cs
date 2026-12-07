@@ -60,7 +60,7 @@ namespace GrandEngine.Tests
                 Assert.IsTrue(Hud.Open == b || Hud.Book == b, $"{b.kind}: its own window");
             }
             Assert.IsTrue(kinds.Contains(BKind.Assembler), "the Fitter is in the list");
-            Assert.AreSame(made[made.Count - 1], Hud.Book, "the Fitter opens its recipe book");
+            Assert.AreSame(made[made.Count - 1], Hud.Open, "PF-6 A0: the Fitter opens its own window (recipe picker and slots)");
         }
 
         // item 3: an arm beside a belt takes from both lanes, the near lane first (Factorio)

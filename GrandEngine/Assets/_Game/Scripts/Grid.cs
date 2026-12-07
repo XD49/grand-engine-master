@@ -12,6 +12,7 @@ namespace GrandEngine
     // 1 m tile grid. Tile (x, y) is centred on world (x, 0, y).
     public static class Grid
     {
+        public static Vector2Int SizeV(BKind k) { int n = Builder.SizeOf(k); return new Vector2Int(n, n); } // PF-6 item 3: 1, 2 or 3 tiles a side
         public static readonly Dictionary<Vector2Int, Building> map = new Dictionary<Vector2Int, Building>();
         public static readonly Dictionary<Vector2Int, Deposit> deposits = new Dictionary<Vector2Int, Deposit>();
         public static readonly List<Building> all = new List<Building>();

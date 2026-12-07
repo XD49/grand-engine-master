@@ -12,7 +12,6 @@ namespace GrandEngine
         public static bool Openable(Building b) => b is Chest || b is Drill || b is Inserter || b is EngineDock || b is Lab || b is Smelter || b is BurnerDrill || b is Tap || b is GroundShaft || b is Assembler; // C1-4: + Tap, Ground Shaft; PF-4: + the Fitter (its recipe book)
         public static void OpenWindow(Building b)
         {
-            if (b is Assembler a) { OpenBook(a); return; } // PF-4 item 2: the Fitter's window is its recipe book (E, a click, both views)
             Open = b; InvOpen = TechOpen = false; Book = null;
             Telemetry.Log("window", "name", b.kind == BKind.Chest ? "chest" : b is EngineDock ? "engine" : b.kind.ToString().ToLower());
         }
@@ -23,7 +22,7 @@ namespace GrandEngine
         static string KindName(Building b) => b is EngineDock ? "THE GRAND ENGINE" : GameState.BNames[(int)b.kind].Replace(" x2", "").ToUpper();
 
         // C4 P3 (D3): windows you put into open split, Factorio-style: your pack on the left, the building's slots on the right
-        static bool Splits(Building b) => b is Chest || b is Lab || b is EngineDock || b is Smelter || b is BurnerDrill || b is Tap;
+        static bool Splits(Building b) => b is Chest || b is Lab || b is EngineDock || b is Smelter || b is BurnerDrill || b is Tap || b is Assembler; // PF-6 A0: + the Fitter
 
         void BuildingWindow(float s, float W, float H)
         {
@@ -50,6 +49,7 @@ namespace GrandEngine
             else if (b is Smelter sm) SmelterWindow(sm, reach, s, x, ref y, w);
             else if (b is BurnerDrill bd) BurnerDrillWindow(bd, reach, s, x, ref y, w);
             else if (b is Tap tp) TapWindow(tp, s, x, ref y, w);
+            else if (b is Assembler fa) FitterWindow(fa, reach, s, x, ref y, w);
             HeatLine(b, s, x, ref y, w);
             GUI.Label(new Rect(x, p.yMax - 30 * s, w, 24 * s), split ? "Click a slot: take all of it back   Right-click: 10   ESC close" : "Click: all of a kind   Right-click: 10   ESC close", small);
         }
@@ -84,7 +84,8 @@ namespace GrandEngine
                 var r = new Rect(x0 + (n % 10) * (slot + gap), y0 + (n / 10) * (slot + gap), slot, slot);
                 if (n >= stacks.Count) { Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); continue; }
                 var st = stacks[n]; int id = st.id;
-                bool fits = Item.IsOre(id) && Cmds.PutFits(b, Item.OreOf(id));
+                var asOre = Item.IsOre(id) ? Item.OreOf(id) : Item.IsBuilding(id) ? Ore.OfKind((BKind)id) : (OreType?)null; // PF-6 A0: a building goes into a Fitter that eats it
+                bool fits = asOre.HasValue && Cmds.PutFits(b, asOre.Value);
                 Slot(r, Item.ColorOf(id), ItemLabel(id), Num(st.n), !fits, false, Item.IsBuilding(id) ? Icon((BKind)id) : null);
                 if (n >= Pack.SlotsMax) Border(r, 2 * s, CDanger);
                 if (!r.Contains(ev.mousePosition)) continue;
@@ -94,7 +95,7 @@ namespace GrandEngine
                 if (!fits) continue;
                 if (!reach) { Say("Too far: walk closer"); continue; }
                 int m = ev.shift ? Item.Count(id) : ev.button == 1 ? (st.n + 1) / 2 : st.n;
-                Cmds.Put(b.id, Item.OreOf(id), m, Via.Window); // window_put is logged when it applies
+                Cmds.Put(b.id, asOre.Value, m, Via.Window); // window_put is logged when it applies
             }
             GUI.Label(new Rect(x0, a.yMax - 54 * s, a.width - 28 * s, 48 * s), "Click: put the stack in   Right-click: half\nShift + click: all of that kind", small);
         }
@@ -147,7 +148,7 @@ namespace GrandEngine
             if (pick != null && reach) Cmds.TakeOut(ch.id, pick.Value, lastCount, Via.Window); // C4 P3: putting in is the pack side (left)
             GUI.Label(new Rect(x, y, w, 24 * s), "Accepts (none lit = anything). Inserters and your hand obey this:", small); y += 26 * s;
             var cf = (bool[])ch.Filter.Clone();
-            if (ToggleRow(cf, Ore.All, s, x, ref y)) { for (int i = 0; i < cf.Length; i++) if (cf[i] != ch.Filter[i]) Cmds.Send(new Cmd { kind = CmdKind.SetFilter, id = ch.id, a = i, b = cf[i] ? 1 : 0 }); Telemetry.Log("chest_filter", "filter", FilterText(cf)); }
+            if (ToggleRow(cf, Ore.Goods, s, x, ref y)) { for (int i = 0; i < cf.Length; i++) if (cf[i] != ch.Filter[i]) Cmds.Send(new Cmd { kind = CmdKind.SetFilter, id = ch.id, a = i, b = cf[i] ? 1 : 0 }); Telemetry.Log("chest_filter", "filter", FilterText(cf)); }
             LimitRow($"Limit {ch.Limit}", s, x, ref y, d => Cmds.SetLimit(ch.id, ch.Limit + d)); // chest_limit is logged when it applies
         }
 
@@ -205,6 +206,55 @@ namespace GrandEngine
             GUI.Label(new Rect(x, y, w, 22 * s), sm.Making.HasValue ? $"Making {Ore.Name(sm.Making.Value).ToLower()}" : "Idle: needs ore and coal", small); y += 24 * s;
             Fill(new Rect(x, y, w, 8 * s), new Color(0.14f, 0.14f, 0.16f, 0.9f)); Fill(new Rect(x, y, w * sm.Progress, 8 * s), CAccent); y += 14 * s;
             Fill(new Rect(x, y, w, 6 * s), new Color(0.14f, 0.14f, 0.16f, 0.9f)); Fill(new Rect(x, y, w * sm.BurnLeft, 6 * s), new Color(1f, 0.45f, 0.1f)); y += 14 * s;
+        }
+
+        // PF-6 A0: the Fitter's window. Recipe tiles (every unlocked hand recipe; click one to set it, what it held comes back),
+        // then one slot per ingredient with its count / need, the progress bar, the output slot, and why it stands still.
+        // Click a slot: take it all back; right-click: 10. Putting in is the pack side (left).
+        void FitterWindow(Assembler a, bool reach, float s, float x, ref float y, float w)
+        {
+            var ev = Event.current;
+            GUI.Label(new Rect(x, y, w, 24 * s), "RECIPE", Tag); y += 24 * s;
+            float tl = 40 * s, tg = 4 * s; int per = Mathf.Max(1, Mathf.FloorToInt(w / (tl + tg))), k = 0;
+            for (int i = 0; i < Assembler.Recipes.Length; i++)
+            {
+                if (!Assembler.On(i)) continue;
+                var rc = Assembler.Recipes[i];
+                var r = new Rect(x + (k % per) * (tl + tg), y + (k / per) * (tl + tg), tl, tl); k++;
+                FitSlot(r, rc.outT, "", false, a.recipe == i);
+                if (!r.Contains(ev.mousePosition)) continue;
+                Hover(r, $"{rc.name}  x{rc.amount}   {Assembler.TimeOf(rc):0.#} s\nneeds {Craft.Ingredients(rc.row, false)}\nClick: make this (what it holds comes back to you)");
+                if (ev.type == EventType.MouseDown) { ev.Use(); if (a.recipe != i) Cmds.Send(new Cmd { kind = CmdKind.SetRecipe, id = a.id, a = i }); }
+            }
+            y += ((k - 1) / per + 1) * (tl + tg) + 8 * s;
+            if (a.HasRecipe)
+            {
+                float slot = 64 * s, gap = 12 * s; var kinds = a.Kinds;
+                GUI.Label(new Rect(x, y, w, 24 * s), $"{a.R.name.ToUpper()}  x{a.R.amount}   {Assembler.TimeOf(a.R):0.#} s", Tag); y += 26 * s;
+                for (int i = 0; i <= kinds.Length; i++)
+                {
+                    bool outS = i == kinds.Length;
+                    var r = new Rect(x + i * (slot + gap) + (outS ? 30 * s : 0f), y, slot, slot);
+                    var t = outS ? a.R.outT : kinds[i]; int n = outS ? a.outN : a.Have(t);
+                    FitSlot(r, t, outS ? Num(n) : $"{n}/{a.Need(t)}", n == 0, false);
+                    if (!r.Contains(ev.mousePosition)) continue;
+                    Hover(r, outS ? $"Output: {Ore.Name(t)} x{n} (an arm takes it out)" : $"{Ore.Name(t)}: {n} in, {a.Need(t)} a craft, holds {a.InCap(t)}");
+                    if (ev.type != EventType.MouseDown || n == 0) continue;
+                    ev.Use();
+                    if (!reach) { Say("Too far: walk closer"); continue; }
+                    Cmds.TakeOut(a.id, t, ev.button == 1 ? 10 : n, Via.Window, outS ? -1 : 0);
+                }
+                GUI.Label(new Rect(x + kinds.Length * (slot + gap) + 4 * s, y + slot * 0.5f - 12 * s, 30 * s, 24 * s), "→", Tag);
+                y += slot + 10 * s;
+                Fill(new Rect(x, y, w, 8 * s), new Color(0.14f, 0.14f, 0.16f, 0.9f)); Fill(new Rect(x, y, w * Mathf.Clamp01(a.Progress), 8 * s), CAccent); y += 14 * s;
+            }
+            var why = a.Why; var st = GS(small); st.normal.textColor = why == null ? new Color(0.5f, 1f, 0.6f) : new Color(1f, 0.7f, 0.4f);
+            GUI.Label(new Rect(x, y, w, 24 * s), why == null ? "Working" : "Stopped: " + why, st); y += 28 * s;
+        }
+        void FitSlot(Rect r, OreType t, string count, bool dim, bool sel)
+        {
+            bool bld = Ore.IsBuild(t);
+            Slot(r, Ore.Color(t), bld ? Abbrev(Ore.KindOf(t)) : Short(t), count, dim, sel, bld ? Icon(Ore.KindOf(t)) : null);
         }
 
         // M1 v2 C1-2: FUEL (ghost: coal) and ORE (what it holds when nothing takes it); what it mines and how much is left under it
@@ -276,7 +326,7 @@ namespace GrandEngine
             GUI.Label(new Rect(x, y, w, 24 * s), ins.Filtered ? $"Filter: only {FilterText(ins.Filter).Replace(' ', ',')}" : "No filter: it moves anything the front accepts.", small); y += 26 * s;
             GUI.Label(new Rect(x, y, w, 24 * s), "Lift only these (none lit = anything). Good for starting a bus from a mixed chest:", small); y += 26 * s;
             var f = (bool[])ins.Filter.Clone();
-            if (ToggleRow(f, Ore.All, s, x, ref y)) { for (int i = 0; i < f.Length; i++) if (f[i] != ins.Filter[i]) Cmds.Send(new Cmd { kind = CmdKind.SetFilter, id = ins.id, a = i, b = f[i] ? 1 : 0 }); Telemetry.Log("inserter_filter", "filter", FilterText(f)); }
+            if (ToggleRow(f, Ore.Goods, s, x, ref y)) { for (int i = 0; i < f.Length; i++) if (f[i] != ins.Filter[i]) Cmds.Send(new Cmd { kind = CmdKind.SetFilter, id = ins.id, a = i, b = f[i] ? 1 : 0 }); Telemetry.Log("inserter_filter", "filter", FilterText(f)); }
         }
     }
 }

@@ -235,6 +235,7 @@ namespace GrandEngine
             if (back is Rack r) { for (int i = 0; i < r.items.Count; i++) if (ok(r.items[i])) return r.TakeAt(i); return null; }
             if (back is Drill d) return d.buffer.Count > 0 && ok(d.buffer.Peek()) ? d.buffer.Dequeue() : (OreType?)null;
             if (back is Smelter sm) return sm.outN > 0 && ok(sm.outType.Value) && sm.TakeOne(2, out var so) ? so : (OreType?)null; // M1 v2: from the output slot
+            if (back is Assembler fa) return fa.Product is OreType fo && ok(fo) && fa.TakeOut(out var fp) ? fp : (OreType?)null; // PF-6 A0: the Fitter's output slot
             if (back is BurnerDrill bd) return bd.outN > 0 && ok(bd.outType.Value) && bd.TakeOne(1, out var bo) ? bo : (OreType?)null; // M1 v2 C1-2: its held ore (any of its 4 tiles)
             if (back is Chest ch) { for (int i = 0; i < ch.items.Count; i++) if (ok(ch.items[i])) return ch.TakeAt(i); return null; }
             if (back is Lab lb)

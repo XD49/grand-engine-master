@@ -68,7 +68,7 @@ namespace GrandEngine
         public static bool CapOn => Cap > 0;
         public static int SlotsMax => CapOn ? Cap : 40;
         static int SlotsFor(int n, int size) => n <= 0 ? 0 : (n + size - 1) / size;
-        static readonly int[] oreN = new int[32];
+        static readonly int[] oreN = new int[Ore.All.Length]; // PF-6 A0: building items made the enum longer than 32
         // slots in use, without making the stack list (the HUD and the hints ask every frame)
         public static int SlotsUsed() => SlotsUsed(Engineer.I, null);
         // Lead review fix 2: whose pack (co-op: the command's player); `plus` = items this command has taken so far
@@ -91,7 +91,7 @@ namespace GrandEngine
         // ... in en's pack, with `plus` (any ore) already taken by this command
         public static int Room(OreType t, Engineer en, int extra, List<OreType> plus)
         {
-            if (!CapOn) return 1 << 20;
+            if (!CapOn || Ore.IsBuild(t)) return 1 << 20; // PF-6 A0: a building item goes to stock
             int size = Item.StackSize(Item.Of(t));
             int cur = (en ? en.CountOf(t) : 0) + (plus != null ? CountIn(plus, t) : 0), have = cur + extra;
             int used = SlotsUsed(en, plus) - SlotsFor(cur, size) + SlotsFor(have, size);

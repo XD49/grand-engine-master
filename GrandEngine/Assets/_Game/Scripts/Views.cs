@@ -367,7 +367,7 @@ namespace GrandEngine
             var a = (Assembler)b;
             if (a.recipe == seen) return;
             seen = a.recipe;
-            flag.sharedMaterial = Prim.Mat(Ore.Color(a.R.outT)); // the flag shows what it makes
+            flag.sharedMaterial = Prim.Mat(a.HasRecipe ? Ore.Color(a.R.outT) : new Color(0.3f, 0.3f, 0.3f)); // the flag shows what it makes (grey: no recipe)
         }
     }
 
