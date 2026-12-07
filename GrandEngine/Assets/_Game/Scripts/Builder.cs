@@ -65,6 +65,7 @@ namespace GrandEngine
             var eng = Engineer.I;
             Ruin.Hover = null;
             previewOn = false; // C1-4: set again below while a Shaft's ghost shows
+            CursorKind = null; // PF-5: set again in CursorTick
             // C4 P2: a row-1 slot holding an item (ore, a part, clips, the gun) puts it in hand in any view
             if (!Hud.WindowOpen && !(In.ShiftHeld && !IsoCamera.Third) && !Hud.Typing)
                 for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i]) && Quick.Ok(Quick.Slot[i]) && !Item.IsBuilding(Quick.Slot[i])) Quick.Hold(Quick.Slot[i]);
@@ -78,6 +79,7 @@ namespace GrandEngine
             // PF-3 item 9: one scheme for both views. The gun out (or the relic / rev view, seated) = no building in hand
             if (third && (Fight.On || !Engineer.FreeLook)) { on = false; ghost.gameObject.SetActive(false); ShowSlots(null); return; }
             if ((Shift.I && Shift.I.Modal) || Hud.Typing) { ghost.gameObject.SetActive(false); return; }
+            if (Hud.InvOpen && Hud.CursorK >= 0) { CursorTick(eng, third); return; } // PF-5 item 1: the pack's cursor item owns the mouse
             // v6.4: 1-0 follow the quickbar (set it from the inventory, TAB); PF-3 item 9: in both views
             // C4 P1: Shift + 1-0 pick from row 2 (iso only)
             if (!Hud.WindowOpen)
@@ -148,6 +150,33 @@ namespace GrandEngine
             if (Hud.WindowOpen || !g.HasValue || eng == null || eng.Dead) { ghost.gameObject.SetActive(false); last = null; return; }
             if (In.RightHeld) { GhostAt(g.Value, Grid.ToTile(g.Value), eng); last = null; return; }
             PlaceTick(g.Value, Grid.ToTile(g.Value), eng, eng.AimB);
+        }
+
+        // PF-5 item 1: a building on the pack's cursor, over the world: its placing ghost at the mouse point, in both views (while the
+        // pack is open the mouse is a cursor in third person too, so the ghost follows the mouse ray, not the crosshair), within
+        // reach_m. Left click places one (belts drag a line) and it stays on the cursor while stock lasts (Hud); R turns it. Over the
+        // pack, the hotbar or any other HUD panel there is no ghost (the icon). Anything else on the cursor: no ghost, a click does
+        // nothing. The building in hand (sel, on) is not touched: the cursor's kind stands in for sel only inside this call.
+        public BKind? CursorKind { get; private set; }
+        // what is in hand to place this frame: the pack's cursor building, else the held building
+        public BKind? Held => CursorKind ?? (on ? sel : (BKind?)null);
+        // PF-5 item 2: where the ghost stands and what it is (the heat view draws a Tap's or Shaft's cover there)
+        public bool GhostShown => ghost != null && ghost.gameObject.activeSelf;
+        public BKind GhostKind { get; private set; }
+        public Vector2Int GhostOrigin { get; private set; }
+        void CursorTick(Engineer eng, bool third)
+        {
+            CursorKind = null; ShowSlots(null);
+            int id = Hud.CursorK;
+            bool overWorld = Hud.CursorOverWorld && !Hud.OverUI(In.Mouse);
+            if (!Item.IsBuilding(id) || !overWorld || eng == null || eng.Dead || !In.MouseGround(out var mp)) { ghost.gameObject.SetActive(false); last = null; lastBelt = null; Status = ""; return; }
+            var keep = sel; sel = (BKind)id; CursorKind = sel;
+            try
+            {
+                if (In.Down(K.Rotate)) dir = (dir + 1) % 4;
+                PlaceTick(mp, Grid.ToTile(mp), eng, null);
+            }
+            finally { sel = keep; }
         }
 
         // the ghost of the held building at a ground point (a 2x2 turret / burner drill centres on it); returns its origin and why not
@@ -221,7 +250,7 @@ namespace GrandEngine
         // Shaft's 5 x 5 area and its links (to Shafts and Taps within reach, and to the Engine's ring when it sits in it) ----
         bool previewOn; Vector2Int previewAt;
         readonly System.Collections.Generic.List<(Vector2Int t, GameObject g)> tapMarks = new System.Collections.Generic.List<(Vector2Int, GameObject)>();
-        GameObject area; readonly System.Collections.Generic.List<Transform> links = new System.Collections.Generic.List<Transform>();
+        readonly System.Collections.Generic.List<Transform> links = new System.Collections.Generic.List<Transform>();
         Material markMat, markLit, linkMat; int marksR = -1;
         void LateUpdate()
         {
@@ -238,22 +267,18 @@ namespace GrandEngine
                 tapMarks.Clear(); marksR = EngineCore.R;
                 foreach (var t in Heat.TapPlaces()) tapMarks.Add((t, Prim.Box("TapPlace", null, new Vector3(0.9f, 0.05f, 0.9f), Grid.ToWorld(t) + Vector3.up * 0.025f, Color.white, false)));
             }
-            bool holdTap = on && sel == BKind.Tap && !IsoCamera.Third;
+            bool holdTap = Held == BKind.Tap && !IsoCamera.Third;
             foreach (var (t, g) in tapMarks)
             {
                 bool show = heat && Grid.At(t) == null;
                 if (g.activeSelf != show) g.SetActive(show);
                 if (show) { var r = g.GetComponent<Renderer>(); var m = holdTap ? markLit : markMat; if (r.sharedMaterial != m) r.sharedMaterial = m; }
             }
-            bool pv = heat && previewOn && on && !IsoCamera.Third;
-            if (area == null) { area = Prim.Box("ShaftArea", null, Vector3.one, Vector3.zero, Color.white, false); area.GetComponent<Renderer>().sharedMaterial = linkMat; }
-            if (area.activeSelf != pv) area.SetActive(pv);
+            // PF-5 item 2: the Shaft ghost's area is drawn by the heat view (warm or cold, HeatView.Ghost); its links stay here, both views
+            bool pv = heat && previewOn && GhostShown;
             int n = 0;
             if (pv)
             {
-                int a = Heat.AreaHalf * 2 + 1;
-                area.transform.position = Grid.ToWorld(previewAt) + Vector3.up * 0.01f;
-                area.transform.localScale = new Vector3(a, 0.02f, a);
                 int k = Mathf.CeilToInt(Heat.LinkM);
                 var from = Grid.ToWorld(previewAt) + Vector3.up * 0.6f;
                 for (int x = -k; x <= k && n < 24; x++)
@@ -405,6 +430,7 @@ namespace GrandEngine
         void ShowGhost(Vector2Int origin, bool ok, bool cold = false)
         {
             ghost.gameObject.SetActive(true);
+            GhostKind = sel; GhostOrigin = origin;
             int size = SizeOf(sel);
             var off = new Vector3((size - 1) * 0.5f, 0.02f, (size - 1) * 0.5f);
             var scale = new Vector3(size, 1, size);

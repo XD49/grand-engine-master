@@ -958,3 +958,4 @@ build_cam_pitch_steps_3,45,"PF-2: build view tilt step 3 on P, degrees (90 = str
 build_cam_pitch_steps_4,35,"PF-2: build view tilt step 4 on P, degrees (90 = straight down); 0 = no step"
 pickup_radius_m,1.5,"PF-4 item 5: tap or hold E: every loose item and belt item within this many m of you goes into the pack, each step (Factorio F)"
 ore_patch_pod_gap_m,4,"PF-4 item 10: a starting patch box keeps this far off the pod (Engineer.PodPos), m"
+ore_tile_top_m,0.05,"PF-5 item 3: height of a full ore patch tile (half / low tiles are 2/3 and 1/3 of it); kept under the belt track top (0.06) so belts draw above the patch, m"
