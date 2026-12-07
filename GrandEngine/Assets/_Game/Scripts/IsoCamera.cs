@@ -15,12 +15,12 @@ namespace GrandEngine
     {
         public static ViewMode Mode = ViewMode.Third;
         public static bool Third => Mode == ViewMode.Third;
-        // B: Third -> Build holsters the gun and leaves the ghost off (1-0 pick a building); Build -> Third looks the
+        // B: Third -> Build holsters the gun; what you hold stays held (PF-4); Build -> Third looks the
         // way the iso camera faced.
         public static void SetMode(ViewMode m)
         {
             if (Mode == m) return;
-            if (m == ViewMode.Build) { Fight.Holster(); if (Builder.I) Builder.I.on = false; }
+            if (m == ViewMode.Build) Fight.Holster(); // PF-4 item 7: a building in hand stays in hand (its ghost is ready in the new view)
             else { Fight.Yaw = I ? I.Yaw : 45f; Fight.Pitch = 15f; }
             Mode = m;
             Telemetry.Log("mode", "view", m.ToString());

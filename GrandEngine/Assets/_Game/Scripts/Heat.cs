@@ -74,6 +74,7 @@ namespace GrandEngine
         public static Net RingNet { get { if (ringNet == null) { ringNet = NewNet(); ringNet.ring = true; } return ringNet; } }
         static int netIds;
         public static int Rebuilds, FullRebuilds, NodesFlooded; // proof counters (tests, the stress map)
+        public static int Version; // PF-4 item 14: moves when a node joins or leaves, a network's heat starts or stops, or all is rebuilt (the heat view redraws on it)
 
         static bool full = true; static int kv = -1;
         static int askNo;   // the step number users ask under (Ask stamps it; a rebuilt network counts its ask from it)
@@ -84,7 +85,7 @@ namespace GrandEngine
         public static void Reset()
         {
             foreach (var n in nets) Clean(n);
-            nets.Clear(); ringNet = null; full = true; kv = -1;
+            nets.Clear(); ringNet = null; full = true; kv = -1; Version++;
         }
 
         static Net NewNet()
@@ -106,12 +107,14 @@ namespace GrandEngine
         // With heat off nothing is kept: the next switch on rebuilds all (a knob flip does too).
         public static void Added(Building b)
         {
+            if (IsNode(b)) Version++;
             if (!On || full) { full = true; return; }
             if (IsNode(b)) Join(b);
             else if (NeedOf(b) > 0f) Place(b, NetFor(b));
         }
         public static void Removed(Building b)
         {
+            if (IsNode(b)) Version++;
             if (!On || full) { full = true; return; }
             if (IsNode(b)) Leave(b);
             else Unplace(b);
@@ -120,6 +123,7 @@ namespace GrandEngine
         public static void Changed(Building b)
         {
             if (!IsNode(b)) return;
+            Version++;
             if (!On || full) { full = true; return; }
             if (b.wrecked) Leave(b); else Join(b);
         }
@@ -402,7 +406,7 @@ namespace GrandEngine
 
         static void Full()
         {
-            full = false; FullRebuilds++;
+            full = false; FullRebuilds++; Version++;
             KnobsMoved();
             foreach (var n in nets) { Clean(n); if (n != ringNet) pool.Push(n); }
             nets.Clear(); ringNet = null;
@@ -432,6 +436,7 @@ namespace GrandEngine
                 n.asked = n.askAcc; n.askAcc = 0f;
                 float made = n.ring ? ringHeat : 0f; int giving = 0;
                 for (int k = 0; k < n.taps.Count; k++) if (n.taps[k].CanGive) { made += tapHeat; giving++; }
+                if ((n.made > 0f) != (made > 0f)) Version++; // its heat started or stopped: the heat view redraws
                 n.made = made;
                 float was = n.share;
                 n.share = n.asked > 0f ? Mathf.Min(1f, made / n.asked) : made > 0f ? 1f : 0f;

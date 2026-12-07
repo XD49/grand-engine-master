@@ -30,7 +30,34 @@ namespace GrandEngine
                     if (tex[i]) tex[i].filterMode = FilterMode.Point;
                 }
             }
+            if (st == 2 && Heat.On) return Flame; // PF-4 item 12: no heat shows a flame, not the electricity sign
             return st > 0 && st < 6 ? tex[st] : null;
+        }
+        // PF-4 item 12: the no-heat icon drawn in code, the same plate as the others: dark square, brass rim, a flame, the slash
+        static Texture2D flame;
+        public static Texture2D Flame
+        {
+            get
+            {
+                if (flame) return flame;
+                const int N = 32; flame = new Texture2D(N, N, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+                var px = new Color[N * N];
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        float u = (x + 0.5f) / N * 2f - 1f, v = (y + 0.5f) / N * 2f - 1f; // -1..1, v up
+                        bool rim = Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)) > 0.84f;
+                        // a teardrop: a round foot (centre 0,-0.25, r 0.38) narrowing to a tip at v 0.62, the tip leaning with a sway
+                        float w = v < -0.25f ? Mathf.Sqrt(Mathf.Max(0f, 0.1444f - (v + 0.25f) * (v + 0.25f))) : 0.38f * Mathf.Max(0f, 1f - (v + 0.25f) / 0.87f);
+                        float fu = u - 0.12f * Mathf.Max(0f, v + 0.25f) * (v + 0.25f);
+                        bool outer = Mathf.Abs(fu) < w, inner = Mathf.Abs(fu) < w * 0.5f && v < 0.25f;
+                        bool slash = Mathf.Abs(u + v) < 0.13f && Mathf.Abs(u) < 0.72f; // the "no" stroke, top left to bottom right
+                        px[y * N + x] = rim ? new Color(0.72f, 0.58f, 0.32f) : slash ? new Color(0.85f, 0.82f, 0.75f) : inner ? new Color(1f, 0.85f, 0.35f)
+                            : outer ? new Color(0.95f, 0.45f, 0.1f) : new Color(0.13f, 0.12f, 0.11f);
+                    }
+                flame.SetPixels(px); flame.Apply(false);
+                return flame;
+            }
         }
         // the state to show now (after the grace), 0 = none
         public static int Shown(Building b)

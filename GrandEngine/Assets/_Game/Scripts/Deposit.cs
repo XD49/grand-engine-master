@@ -173,6 +173,8 @@ namespace GrandEngine
         }
         public virtual bool Hides => false;
         public virtual bool OpenAt(float local) => true; // local: tiles from the tile's back on this lane
+        // PF-4 item 3: how many of Count are on the lane nearest `by` (they come first in TypeAt / TakeAt)
+        public int NearCount(Vector2Int by) { var l = L; if (l == null) return 0; return Open(l.lanes[by == origin + Grid.Dirs[(dir + 3) % 4] ? 0 : 1]); }
         public OreType TypeAt(int j) => TypeAt(j, Front);
         public OreType TakeAt(int j) => TakeAt(j, Front);
         public OreType TypeAt(int j, Vector2Int by) { Pick(j, by, out var ln, out int k); return ln.t[k]; }
@@ -262,6 +264,14 @@ namespace GrandEngine
             return r;
         }
 
+        // PF-4 item 11: this tile's items lane by lane (0 left, 1 right), front first
+        public List<OreType>[] DrainLanes()
+        {
+            var r = new[] { new List<OreType>(), new List<OreType>() }; var l = L; if (l == null) return r;
+            for (int s = 0; s < 2; s++) { var ln = l.lanes[s]; ln.Range(index, out int a, out int b); for (int k = b - 1; k >= a; k--) r[s].Add(ln.RemoveAt(k)); r[s].Reverse(); }
+            return r;
+        }
+
         public override void OnWreck() => Drain();
         public override void Wake() { if (line != null) line.Wake(); } // day 8: a belt tile wakes its line (only the end tile ticks)
     }
@@ -272,7 +282,8 @@ namespace GrandEngine
     // Rebuild days 4-6: sim data only; SplitterView draws it.
     public class Splitter : Building
     {
-        readonly OreType[][] buf = { new OreType[2], new OreType[2] }; // per lane: up to 2 waiting (a ring)
+        const int Cap = 8; // PF-4 item 11: the ring holds up to 8 a lane (two belt tiles' items when it replaces them); it still takes 2 from belts
+        readonly OreType[][] buf = { new OreType[Cap], new OreType[Cap] }; // per lane: up to 2 waiting (a ring)
         readonly int[] bufH = new int[2], bufN = new int[2], next = new int[2];
         public int filter = -1; // -1 none, else index into Ore.All
         public int FilterVersion { get; private set; }
@@ -302,7 +313,7 @@ namespace GrandEngine
             return bufN[InLane] < 2 && (from == origin + back || from == origin + Right + back);
         }
 
-        public override void Take(OreType t, Vector2Int from) { int s = InLane; buf[s][(bufH[s] + bufN[s]) % 2] = t; bufN[s]++; Touch(); }
+        public override void Take(OreType t, Vector2Int from) { int s = InLane; buf[s][(bufH[s] + bufN[s]) % Cap] = t; bufN[s]++; Touch(); }
 
         public override void Tick(float dt)
         {
@@ -311,7 +322,7 @@ namespace GrandEngine
                 for (int k = 0; k < 2 && bufN[s] > 0; k++) // up to one to each output, per lane, per step
                 {
                     if (!Out(s, buf[s][bufH[s]])) break;
-                    bufH[s] = (bufH[s] + 1) % 2; bufN[s]--; moved = true;
+                    bufH[s] = (bufH[s] + 1) % Cap; bufN[s]--; moved = true;
                 }
             if (moved) Touch(); else Sleep();
         }
@@ -332,12 +343,17 @@ namespace GrandEngine
             return ok;
         }
 
+        // PF-4 item 11: placed onto belts of its own facing it replaces them; their items stay on it (each on its lane)
+        public bool Seed(int lane, OreType t) { if (bufN[lane] >= Cap) return false; buf[lane][(bufH[lane] + bufN[lane]) % Cap] = t; bufN[lane]++; Touch(); return true; }
+        public static bool Replaces(Building b, int dir) => b != null && !b.wrecked && b.GetType() == typeof(BeltTile) && b.dir == dir;
+        public static bool TileOk(Vector2Int t, int dir) => Grid.Free(t) || Replaces(Grid.At(t), dir);
+
         public override void Click() { filter = filter >= Ore.All.Length - 1 ? -1 : filter + 1; FilterVersion++; Touch(); }
 
         public override List<OreType> Drain()
         {
             var l = new List<OreType>();
-            for (int s = 0; s < 2; s++) { for (int k = 0; k < bufN[s]; k++) l.Add(buf[s][(bufH[s] + k) % 2]); bufN[s] = bufH[s] = 0; }
+            for (int s = 0; s < 2; s++) { for (int k = 0; k < bufN[s]; k++) l.Add(buf[s][(bufH[s] + k) % Cap]); bufN[s] = bufH[s] = 0; }
             return l;
         }
         public override void OnWreck() => Drain();
@@ -382,9 +398,9 @@ namespace GrandEngine
 
         public static Smelter Make(Vector2Int tile, int dir)
         {
-            var s = new Smelter { kind = BKind.Smelter, origin = tile, dir = dir };
+            var s = new Smelter { kind = BKind.Smelter, origin = tile, dir = dir, size = Two }; // PF-4 item 13: 2 x 2
             Grid.Register(s);
-            Views.Spawn<SmelterView>(s, "Smelter", Grid.ToWorld(tile), Grid.Rot(dir));
+            Views.Spawn<SmelterView>(s, "Smelter", s.Centre, Grid.Rot(dir));
             return s;
         }
 
@@ -396,8 +412,8 @@ namespace GrandEngine
             if (oreN > 0 && oreType != o) return false;
             return oreN < (auto ? AutoOre : OreCap);
         }
-        public override bool OutputsTo(Vector2Int to) => to == Front;
-        public override bool CanTake(OreType ore, Vector2Int from) => from != Front && Accepts(ore, true);
+        public override bool OutputsTo(Vector2Int to) => to == MouthTile;
+        public override bool CanTake(OreType ore, Vector2Int from) => from != MouthTile && Accepts(ore, true);
         public override bool AltInfo(out string name, out int n, out int cap) { name = oreType.HasValue ? Ore.Name(oreType.Value).ToLower() : "ore"; n = oreN; cap = AutoOre; return true; }
         public override int RawState { get { int b = BaseState; return b > 0 ? b : outN > 0 && !CanOut ? 5 : oreN == 0 || fuelN == 0 && burn <= 0f ? 4 : 0; } }
         public override void Take(OreType ore, Vector2Int from)
@@ -422,7 +438,7 @@ namespace GrandEngine
 
         public override void Tick(float dt)
         {
-            if (outN > 0 && PushBelt(outType.Value, origin, Front)) { if (--outN == 0) outType = null; Touch(); }
+            if (outN > 0 && PushBelt(outType.Value, MouthFrom, MouthTile)) { if (--outN == 0) outType = null; Touch(); }
             bool working = oreN > 0 && CanOut && (burn > 0f || fuelN > 0);
             if (working)
             {

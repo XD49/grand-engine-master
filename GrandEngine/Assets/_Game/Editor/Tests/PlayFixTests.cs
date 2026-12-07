@@ -40,19 +40,16 @@ namespace GrandEngine.Tests
             Bootstrap.StartItems(en2);
             Assert.AreEqual(0, en2.CountOf(OreType.IronBar)); Assert.AreEqual(s0 + 3, GameState.Stock[(int)BKind.Smelter]);
         }
-        // the four starting patches sit on side one (the pod's side), each wholly past the old forecourt line (gasket_half_m)
+        // the four starting patches sit on side one (the pod's side). PF-4 item 10: the old forecourt line rule is dropped
         [Test]
-        public void StartingPatches_AllOnSideOne_PastTheOldForecourtLine()
+        public void StartingPatches_AllOnSideOne()
         {
             float side = Knobs.Get("ore_side_deg", -90f), half = Knobs.Get("ore_side_arc_deg", 150f) * 0.5f + Knobs.Get("ore_side_jitter_deg", 8f) + 1f;
-            float line = Knobs.Get("gasket_half_m", 73.5f);
             for (int seed = 1; seed <= 20; seed++)
                 foreach (var p in OrePatches.Generate(seed))
                 {
                     float a = Mathf.Atan2(p.Centre.y, p.Centre.x) * Mathf.Rad2Deg;
                     Assert.LessOrEqual(Mathf.Abs(Mathf.DeltaAngle(a, side)), half, $"seed {seed}: {p.type} on side one");
-                    bool inside = p.x0 + p.w - 1 >= -line && p.x0 <= line && p.y0 + p.h - 1 >= -line && p.y0 <= line;
-                    Assert.IsFalse(inside, $"seed {seed}: {p.type} wholly past the old forecourt line");
                 }
             Assert.AreEqual(0, Knobs.GetI("gasket_on", 1), "the forecourt wall is off (kept behind gasket_on)");
         }

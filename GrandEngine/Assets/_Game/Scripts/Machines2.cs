@@ -213,15 +213,23 @@ namespace GrandEngine
 
         // PF-3: take one item that ok() accepts from whatever is behind (belt, rack, drill, smelter output, burner drill's held
         // stack, chest, lab to lab, the engine dock); null = nothing there. The burner arm also uses it to reach for its own coal.
+        [System.NonSerialized] bool farNext; // PF-4 item 3: the last belt pick was from the near lane
         protected OreType? PickBack(System.Func<OreType, bool> ok, Building front)
         {
             var back = Grid.At(Back);
             if (back == null || back.wrecked) return null;
             if (back is BeltTile b)
             {
-                // take the item furthest along (on that tile of the line) that ok() accepts
-                int n = b.Count;
-                for (int i = 0; i < n; i++) { var o = b.TypeAt(i, origin); if (ok(o)) return b.TakeAt(i, origin); } // C1-3 part 2: the lane nearest the inserter first
+                // take the item furthest along (on that tile of the line) that ok() accepts. C1-3 part 2: the lane nearest the arm
+                // first. PF-4 item 3: after a near-lane pick the far lane goes first, so a busy near lane never starves the far one
+                // (the director's copper on the far lane was never picked); with only one lane holding what it wants, that lane.
+                int n = b.Count, nn = b.NearCount(origin);
+                for (int k = 0; k < n; k++)
+                {
+                    int i = farNext ? (k + nn) % n : k;
+                    var o = b.TypeAt(i, origin);
+                    if (ok(o)) { farNext = i < nn; return b.TakeAt(i, origin); }
+                }
                 return null;
             }
             if (back is Rack r) { for (int i = 0; i < r.items.Count; i++) if (ok(r.items[i])) return r.TakeAt(i); return null; }

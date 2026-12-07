@@ -639,18 +639,25 @@ namespace GrandEngine
         IEnumerator ExtraDrillAct(OreType t) { var d = VeinFor(t, false); if (d == null) { Note("no free vein for an extra " + t + " drill"); yield break; } yield return ChestDrill(d); }
 
         // R1c assembler lines, hung off the engine's output chest C at (x,(B - 1)); s = +1 or -1 is the side the circuit line takes.
-        //  gear:    C -> ins (x,(B - 2)) -> gear asm (x,(B - 3)) -> belt (x,(B - 4)) -> ins (x,(B - 5)) -> gear chest (x,(B - 6))
-        //  circuit: C -> bar-filtered ins (x+s,(B - 1)) -> belts (x+2s,-17..-20) -> ins (x+2s,(B - 5)) -> circuit asm (x+2s,(B - 6))
+        //  (PF-4: the Fitter is 2 x 2 now; the exact tiles are in GearLine and CircuitLine)
+        //  gear:    C -> ins (x,(B - 2)) -> gear asm (x-1..x,(B - 4..B - 3)) -> belt (x,(B - 5)) -> ins (x,(B - 6)) -> gear chest (x,(B - 7))
+        //  circuit: C -> bar-filtered ins (x+s,(B - 1)) -> belts (x+2s,-17..-20) -> ins (x+2s,(B - 5)) -> circuit asm (2 x 2 at (B - 7..B - 6))
         //           gear chest -> ins (x+s,(B - 6)) -> circuit asm;  circuit asm -> belt (x+2s,(B - 7)) -> ins (x+2s,(B - 8)) -> chest (x+2s,(B - 9))
         Assembler gearAsm; int asmSide;
         bool FreeAll(int x, int y0, int y1) { for (int y = y0; y >= y1; y--) if (!Grid.Free(new Vector2Int(x, y))) return false; return true; }
-        bool CircuitRoom(int x, int s) => s != 0 && FreeAll(x + s, (B - 1), (B - 1)) && FreeAll(x + s, (B - 6), (B - 6)) && FreeAll(x + 2 * s, (B - 1), (B - 9));
+        // PF-4 item 13: the Fitter is 2 x 2; facing south its mouth is its front-left tile (origin + (1, -1))
+        bool CircuitRoom(int x, int s)
+        {
+            if (s == 0) return false;
+            int cx = x + 2 * s, ax = Mathf.Min(cx, cx + s);
+            return FreeAll(x + s, (B - 1), (B - 1)) && FreeAll(x + s, (B - 7), (B - 7)) && FreeAll(cx, (B - 1), (B - 7)) && FreeAll(cx + s, (B - 6), (B - 7)) && FreeAll(ax + 1, (B - 8), (B - 10));
+        }
         int? AsmLayout(bool circuit = false)
         {
             if (!Building.Live(outChest)) return null;
             int x = outChest.origin.x;
             if (circuit) return CircuitRoom(x, asmSide) ? asmSide : (int?)null;
-            if (!FreeAll(x, (B - 2), (B - 6))) return null;
+            if (!FreeAll(x, (B - 2), (B - 7)) || !FreeAll(x - 1, (B - 3), (B - 4))) return null;
             foreach (int s in new[] { 1, -1 }) if (CircuitRoom(x, s)) return s;
             return 0; // the gear line fits; the circuit line will not
         }
@@ -661,13 +668,13 @@ namespace GrandEngine
             asmSide = s.Value;
             int x = outChest.origin.x;
             yield return Place(BKind.Inserter, new Vector2Int(x, (B - 2)), 2);
-            yield return Place(BKind.Assembler, new Vector2Int(x, (B - 3)), 2);
+            yield return Place(BKind.Assembler, new Vector2Int(x - 1, (B - 4)), 2); // 2 x 2: (x-1..x, B-4..B-3), mouth (x, B-5)
             gearAsm = Grid.At(new Vector2Int(x, (B - 3))) as Assembler;
             if (Building.Live(gearAsm)) yield return Act(new Cmd { kind = CmdKind.SetRecipe, id = gearAsm.id, a = 0 });
-            yield return PlaceBelt(new Vector2Int(x, (B - 4)), 2);
-            yield return Place(BKind.Inserter, new Vector2Int(x, (B - 5)), 2);
-            yield return Place(BKind.Chest, new Vector2Int(x, (B - 6)), 0);
-            if (Grid.At(new Vector2Int(x, (B - 6))) is Chest c) craftChests.Add(c);
+            yield return PlaceBelt(new Vector2Int(x, (B - 5)), 2);
+            yield return Place(BKind.Inserter, new Vector2Int(x, (B - 6)), 2);
+            yield return Place(BKind.Chest, new Vector2Int(x, (B - 7)), 0);
+            if (Grid.At(new Vector2Int(x, (B - 7))) is Chest c) craftChests.Add(c);
         }
         IEnumerator CircuitLine()
         {
@@ -681,13 +688,14 @@ namespace GrandEngine
             }
             for (int y = (B - 1); y >= (B - 4); y--) yield return PlaceBelt(new Vector2Int(cx, y), 2);
             yield return Place(BKind.Inserter, new Vector2Int(cx, (B - 5)), 2);
-            yield return Place(BKind.Assembler, new Vector2Int(cx, (B - 6)), 2);
+            int ax = Mathf.Min(cx, cx + s), mx = ax + 1; // 2 x 2 at (ax..ax+1, B-7..B-6), mouth (mx, B-8)
+            yield return Place(BKind.Assembler, new Vector2Int(ax, (B - 7)), 2);
             if (Grid.At(new Vector2Int(cx, (B - 6))) is Assembler a) yield return Act(new Cmd { kind = CmdKind.SetRecipe, id = a.id, a = Assembler.IndexOf(OreType.Circuit) });
-            yield return Place(BKind.Inserter, new Vector2Int(x + s, (B - 6)), toward);
-            yield return PlaceBelt(new Vector2Int(cx, (B - 7)), 2);
-            yield return Place(BKind.Inserter, new Vector2Int(cx, (B - 8)), 2);
-            yield return Place(BKind.Chest, new Vector2Int(cx, (B - 9)), 0);
-            if (Grid.At(new Vector2Int(cx, (B - 9))) is Chest c) craftChests.Add(c);
+            yield return Place(BKind.Inserter, new Vector2Int(x + s, (B - 7)), toward);
+            yield return PlaceBelt(new Vector2Int(mx, (B - 8)), 2);
+            yield return Place(BKind.Inserter, new Vector2Int(mx, (B - 9)), 2);
+            yield return Place(BKind.Chest, new Vector2Int(mx, (B - 10)), 0);
+            if (Grid.At(new Vector2Int(mx, (B - 10))) is Chest c) craftChests.Add(c);
         }
 
         // Rebuild co-op days +1/+2: the bot is a client. It sends commands like a player and waits for the sim to apply them.

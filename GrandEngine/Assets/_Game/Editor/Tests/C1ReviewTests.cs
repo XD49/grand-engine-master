@@ -113,9 +113,10 @@ namespace GrandEngine.Tests
             var src = Chest.Make(P(0)); for (int i = 0; i < 40; i++) src.Take(OreType.IronBar, src.origin);
             Inserter.Make(P(1), 1);
             var f = Assembler.Make(P(2), 1); f.TestShare = 1f;
-            BeltTile.Make(P(3), 1);
-            Inserter.Make(P(4), 1);
-            var dst = Chest.Make(P(5)); dst.Limit = 1;
+            var m = f.MouthTile; // PF-4 item 13: the 2 x 2 Fitter's mouth (front-left)
+            BeltTile.Make(m, 1);
+            Inserter.Make(m + Vector2Int.right, 1);
+            var dst = Chest.Make(m + Vector2Int.right * 2); dst.Limit = 1;
             for (int k = 0; k < 4000; k++)
             {
                 if (k == 1500) { slept = f.asleep; dst.Limit = Chest.Cap; }

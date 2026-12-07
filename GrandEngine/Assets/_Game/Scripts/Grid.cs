@@ -144,6 +144,13 @@ namespace GrandEngine
         [System.NonSerialized] public List<Building> heatLinks; [System.NonSerialized] public bool heatRing; [System.NonSerialized] public int heatMark, heatAskAt = -1;
 
         public Vector2Int Front => origin + Grid.Dirs[dir];
+        // PF-4 item 13: a machine's mouth. 1 x 1: the front tile, from its own tile. 2 x 2 (stone smelter, Fitter, Lab, as the burner
+        // drill): the tile in front of its front-left tile, from that tile
+        static readonly Vector2Int[] Out2 = { new Vector2Int(0, 2), new Vector2Int(2, 1), new Vector2Int(1, -1), new Vector2Int(-1, 0) };
+        static readonly Vector2Int[] From2 = { new Vector2Int(0, 1), new Vector2Int(1, 1), new Vector2Int(1, 0), new Vector2Int(0, 0) };
+        public Vector2Int MouthTile => size.x == 2 ? origin + Out2[dir & 3] : Front;
+        public Vector2Int MouthFrom => size.x == 2 ? origin + From2[dir & 3] : origin;
+        public static readonly Vector2Int Two = new Vector2Int(2, 2);
         public Vector3 Centre => new Vector3(origin.x + (size.x - 1) * 0.5f, 0, origin.y + (size.y - 1) * 0.5f);
 
         public IEnumerable<Vector2Int> Tiles()

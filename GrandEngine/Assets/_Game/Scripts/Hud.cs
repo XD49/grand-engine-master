@@ -257,7 +257,9 @@ namespace GrandEngine
             return t >= 3 ? new Color(0.45f, 0.75f, 1f) : t == 2 ? new Color(1f, 0.55f, 0.15f) : t == 1 ? new Color(1f, 0.72f, 0.3f) : new Color(1f, 0.9f, 0.6f);
         }
 
-        static string Short(OreType t) => t == OreType.Iron ? "Fe" : t == OreType.Copper ? "Cu" : t == OreType.Aurite ? "Au" : t == OreType.IronBar ? "Fe+" : t == OreType.CopperBar ? "Cu+" : t == OreType.AuriteCut ? "Au+" : t.ToString();
+        // PF-4 item 1: tiles said the enum's working names ("Plug", "Cam", "Circuit"), so the study pack could not be found by its name
+        public static string Short(OreType t) => t == OreType.Iron ? "Fe" : t == OreType.Copper ? "Cu" : t == OreType.Aurite ? "Au" : t == OreType.IronBar ? "Fe+" : t == OreType.CopperBar ? "Cu+" : t == OreType.AuriteCut ? "Au+"
+            : t == OreType.Plug ? "Study" : t == OreType.Cam ? "Wire" : t == OreType.Circuit ? "Plate" : Ore.Name(t);
 
         static void Bar(Rect r, float v, Color c)
         {

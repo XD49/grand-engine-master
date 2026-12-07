@@ -14,7 +14,8 @@ namespace GrandEngine
         public static Assembler Book;
         public static bool Typing => MarkOpen;
         public static bool WindowOpen => InvOpen || TechOpen || TreeOpen || MarkOpen || Book != null || Open != null;
-        public static void OpenBook(Assembler a) { Book = a; Open = null; InvOpen = TechOpen = false; Telemetry.Log("window", "name", "recipe_book"); }
+        public static void OpenBook(Assembler a) { Book = a; Open = null; InvOpen = TechOpen = false; bookFrame = Time.frameCount; Telemetry.Log("window", "name", "recipe_book"); }
+        static int bookFrame = -1; // PF-4 item 2: the click that opened the book is not a click outside it
 
         static int craftTab; // C4 P1: the last-used MAKE tab is remembered
         static bool onlyCan; float makeScroll; // "Only what I can make [C]", the grid's scroll in lines
@@ -43,6 +44,13 @@ namespace GrandEngine
         }
         // PF-1 blocker: the stone smelter (and the fast arm) had a recipe but no tile, so Tab never showed them. Tests check every
         // hand-craftable building has a tile here.
+        // PF-4 item 1: a part recipe has its tile (the clip has its own tile, the J key's)
+        public static bool InMakeList(OreType t)
+        {
+            if (t == OreType.Clip) foreach (var tab in MakeGroups()) foreach (var g in tab) foreach (var m in g) if (m.clip) return true;
+            foreach (var tab in MakeGroups()) foreach (var g in tab) foreach (var m in g) if (!m.clip && m.r != null && !m.r.building && m.r.item == t) return true;
+            return false;
+        }
         public static bool InMakeList(BKind k)
         {
             foreach (var tab in MakeGroups()) foreach (var g in tab) foreach (var t in g) if (!t.clip && t.r != null && t.r.building && t.r.kind == k) return true;
@@ -72,7 +80,7 @@ namespace GrandEngine
             if (In.Down(K.Mark) && GUIUtility.keyboardControl == 0 && !TestMapsMenu.Open) { MarkUp.For(this).Begin(); return; }
             bool wasOpen = InvOpen || TechOpen, anyWin = WindowOpen;
             if (In.Down(K.Shop)) { InvOpen = !InvOpen; TechOpen = TreeOpen = false; Book = null; Open = null; }
-            if (In.Down(K.Tech) && (TechOpen || Unlocks.HasFree("studypack"))) { TechOpen = !TechOpen; // C1-5: the screen opens with the first study pack
+            if (In.Down(K.Tech)) { TechOpen = !TechOpen; // PF-4 item 9: the screen opens from the start (read the whole tree); starting needs the first Lab
                 InvOpen = TreeOpen = false; Book = null; Open = null; }
             TreeKeys();
             if (In.Down(K.Esc))
@@ -82,6 +90,7 @@ namespace GrandEngine
             }
             if (Book != null && !Book.Alive) Book = null;
             if (Open != null && !Open.Alive) Open = null;
+            if (!InvOpen && CursorK >= 0) CursorToHand(); // PF-4 item 8: the pack closed (Tab, Esc) with an item on the cursor: it goes in your hand
             bool isOpen = InvOpen || TechOpen;
             if (isOpen && !wasOpen) { openedAt = Time.realtimeSinceStartup; Telemetry.Log("window", "name", InvOpen ? "inventory" : "tech"); }
             if (!isOpen && wasOpen) Telemetry.Log("window_close", "seconds", Time.realtimeSinceStartup - openedAt);
@@ -135,6 +144,16 @@ namespace GrandEngine
             if (Event.current.type == EventType.Repaint) { hoverK = hoverNext; tip = tipNext; }
             DragUpdate(Screen.height / 1080f);
             CursorUpdate(Screen.height / 1080f);
+        }
+
+        // PF-4 item 8: what was on the cursor when the pack closed goes in the hand, ready: a building as its placing ghost (both views)
+        public static void CursorToHand()
+        {
+            int id = CursorK; CursorK = -1;
+            if (id < 0 || !Quick.Ok(id)) return;
+            if (Item.IsBuilding(id)) { var b = Builder.I; if (b) { Quick.HeldItem = Item.None; Quick.HeldN = 0; b.sel = (BKind)id; b.on = true; Quick.Held2 = -1; } }
+            else if (Quick.HeldItem != id) Quick.Hold(id);
+            Telemetry.Log("cursor", "hand", Item.Name(id));
         }
 
         // PF-3 item 9: the item on the cursor (see CursorK)
@@ -654,14 +673,15 @@ namespace GrandEngine
                 GUI.Label(new Rect(r.x + 8 * s, r.y + 30 * s, r.width - 12 * s, 46 * s), done ? "researched" : active ? $"researching {Tech.ActiveProgress * 100:0}%" : Tech.Paused.ContainsKey(nd.id) ? $"paused {Tech.PausedProgress(nd) * 100:0}%" : ShortCost(Tech.CostText(nd, false)) + $"  {Tech.ResearchTime(nd):0}s", cs);
                 string need = ""; foreach (var rq in nd.req) if (!Tech.Done.Contains(rq)) need += (need.Length > 0 ? ", " : "") + Tech.Find(rq).name;
                 string tail = queued ? $"\nQueued #{qi + 1}: it starts when its parents are done. Click to take it out of the queue."
-                    : canQ ? (Tech.LabNeeded ? "\nBuild a Lab: research needs a powered Lab now. Click to queue it." : Tech.Active == null && avail && afford ? "\nClick to start." : "\nClick to queue it.") : "";
+                    : canQ ? (Tech.NoLabYet ? "\n" + Tech.NoLabText + "." : Tech.LabNeeded ? "\nBuild a Lab: research needs a powered Lab now. Click to queue it." : Tech.Active == null && avail && afford ? "\nClick to start." : "\nClick to queue it.") : "";
                 Hover(r, nd.name + "\n" + nd.desc + "\n\n" + (done ? "Researched." : active ? $"Researching: {Tech.ActiveProgress * 100:0}%, about {Tech.ActiveLeft:0}s left with the labs working now." : (need.Length > 0 ? "Needs: " + need + "\n" : "") + $"Costs {Tech.CostText(nd, true)}: {Tech.Units(nd)} units of {Tech.UnitTime(nd):0}s in a lab.\nFeed study packs into labs; each lab runs its own units." + (Tech.Paused.ContainsKey(nd.id) ? $"\nPaused at {Tech.PausedProgress(nd) * 100:0}%: its packs are kept." : "") + "") + tail);
                 if (Clicked(r) >= 0 && (queued || canQ))
                 {
+                    if (Tech.NoLabYet) { Say(Tech.NoLabText); continue; } // PF-4 item 9
                     if (!Cmds.IsPending(CmdKind.Research)) Cmds.Send(new Cmd { kind = CmdKind.Research, a = Cmds.NodeIndex(nd) }); // the flash comes back in OnCmd
                 }
             }
-            GUI.Label(new Rect(p.x + 16 * s, p.yMax - 36 * s, pw, 26 * s), (Tech.LabNeeded ? "BUILD A LAB: research needs a powered Lab.  " : "") + (Tech.Queue.Count > 0 ? $"Queue: {Tech.Queue.Count} waiting (next: {Tech.Waiting.name}).  " : "") + "Click a research to start it; clicking another switches (nothing is lost).   T / ESC close", small);
+            GUI.Label(new Rect(p.x + 16 * s, p.yMax - 36 * s, pw, 26 * s), (Tech.NoLabYet ? Tech.NoLabText.ToUpper() + ".  " : Tech.LabNeeded ? "BUILD A LAB: research needs a powered Lab.  " : "") + (Tech.Queue.Count > 0 ? $"Queue: {Tech.Queue.Count} waiting (next: {Tech.Waiting.name}).  " : "") + "Click a research to start it; clicking another switches (nothing is lost).   T / ESC close", small);
         }
 
         void RecipeBook(Assembler a, float s, float W, float H)
@@ -698,7 +718,7 @@ namespace GrandEngine
                 y += 96 * s;
             }
             GUI.Label(new Rect(p.x + 16 * s, p.yMax - 34 * s, pw, 26 * s), "Click a recipe to set it (what it held comes back to you).   ESC close", small);
-            if (Event.current.type == EventType.MouseDown && !p.Contains(Event.current.mousePosition)) { Book = null; Event.current.Use(); }
+            if (Event.current.type == EventType.MouseDown && !p.Contains(Event.current.mousePosition) && Time.frameCount != bookFrame) { Book = null; Event.current.Use(); }
         }
     }
 }

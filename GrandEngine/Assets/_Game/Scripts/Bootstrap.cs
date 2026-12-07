@@ -103,6 +103,7 @@ namespace GrandEngine
             Shift.Make();
             Power.Reset(); Power.Make();
             Builder.Make();
+            HeatView.Make(); // PF-4 item 14: the heat layer
             IsoCamera.BuildZoom = -1f; // PF-1 review: the zoom is a static (play mode keeps statics): a new game starts at build_zoom_start_m
             var cam = IsoCamera.Make(eng.transform);
             PostFx(cam.GetComponent<Camera>());

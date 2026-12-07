@@ -30,8 +30,8 @@ namespace GrandEngine.Tests
             Keep(Inserter.Make(P(1, 0), 1));
             for (int x = 2; x <= 6; x++) Keep(BeltTile.Make(P(x, 0), 1));
             Keep(Inserter.Make(P(7, 0), 1));
-            Keep(Smelter.Make(P(8, 0), 1));
-            for (int x = 9; x <= 11; x++) Keep(BeltTile.Make(P(x, 0), 1));
+            Keep(Smelter.Make(P(8, -1), 1));                         // PF-4: 2 x 2 (8..9, -1..0), its mouth is (10, 0)
+            for (int x = 10; x <= 11; x++) Keep(BeltTile.Make(P(x, 0), 1));
             Keep(Splitter.Make(P(12, 0), 1));                       // feet (12,0) and (12,-1)
             for (int x = 13; x <= 14; x++) { Keep(BeltTile.Make(P(x, 0), 1)); Keep(BeltTile.Make(P(x, -1), 1)); }
             Keep(Inserter.Make(P(15, 0), 1));
