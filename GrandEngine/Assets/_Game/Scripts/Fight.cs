@@ -33,8 +33,12 @@ namespace GrandEngine
         public static int Clips, Loose, ClipQueue; static float clipT, bashT; // clips carried; loose rounds from a part-used mag (a reload never wastes rounds); clips being crafted
         public static int RoundsCarried => Clips * Mag + Loose;
         public static bool Endless => Knobs.Get("ammo_endless", 0f) > 0f || FightGym.EndlessAmmo;
-        public static bool Dry => !Endless && Ammo <= 0 && RoundsCarried <= 0; // nothing to shoot: the wrench
-        public static int ClipBars => Mathf.Max(0, Knobs.GetI("clip_iron_bars", 1));
+        public static bool Dry => !Endless && (!GunOn || Ammo <= 0 && RoundsCarried <= 0); // nothing to shoot: the wrench
+        // C2-B: the hand gun fires only once First guns is done (gun_needs_firstguns 1); before that the left click is the wrench
+        public static bool GunOn => Endless || Knobs.GetI("gun_needs_firstguns", 1) == 0 || Unlocks.Has("firstguns");
+        // C2-B: a clip costs what its recipes.csv row says (clip = IronBar*4, 1 s); the old knobs are the fallback with no row
+        public static int ClipBars { get { var r = Craft.ForItem(OreType.Clip); if (r == null || r.ins == null) return Mathf.Max(0, Knobs.GetI("clip_iron_bars", 1)); int n = 0; foreach (var o in r.ins) if (o == OreType.IronBar) n++; return n; } }
+        static float ClipCraftS { get { var r = Craft.ForItem(OreType.Clip); return r != null ? r.time : Knobs.Get("clip_craft_s", 1f); } }
         public static void ResetAmmo() { Clips = Mathf.Max(0, Knobs.GetI("start_clips", 6) - 1); Loose = 0; ClipQueue = 0; clipT = 0f; bashT = 0f; Ammo = Knobs.GetI("start_clips", 6) > 0 ? Mag : 0; ReloadT = 0f; }
         // Queue one clip: the iron bars come off your stack now, the clip lands after clip_craft_s. False if you lack the bars.
         public static bool QueueClip()
@@ -42,7 +46,7 @@ namespace GrandEngine
             var en = Engineer.I;
             if (!Unlocks.Has("firstguns")) { Sfx.Deny(); return false; } // C1-5 review (Lead asked for this line): the clip opens with First guns
             if (!en || en.Dead || !en.Take(OreType.IronBar, ClipBars)) { Sfx.Deny(); return false; }
-            ClipQueue++; if (clipT <= 0f) clipT = Knobs.Get("clip_craft_s", 1f);
+            ClipQueue++; if (clipT <= 0f) clipT = ClipCraftS;
             Telemetry.Log("clip_craft", "queued", ClipQueue, "clips", Clips);
             return true;
         }
@@ -50,9 +54,10 @@ namespace GrandEngine
         {
             if (ClipQueue <= 0 || (clipT -= dt) > 0f) return;
             ClipQueue--; Clips += Mathf.Max(1, Knobs.GetI("clip_per_craft", 1));
-            clipT = ClipQueue > 0 ? Knobs.Get("clip_craft_s", 1f) : 0f;
+            clipT = ClipQueue > 0 ? ClipCraftS : 0f;
             Telemetry.Log("clip_made", "clips", Clips);
         }
+        public static void FinishReloadNow() { ReloadT = 0f; FinishReload(); } // tests (the reload timer counts down in Update)
         static void FinishReload()
         {
             if (Endless) { Ammo = Mag; return; }
@@ -100,14 +105,14 @@ namespace GrandEngine
         // M0-3: the trigger side only checks (a round in the mag, not reloading); the host takes the round in Cmds.ApplyShoot.
         static bool CanFire()
         {
-            if (Reloading) return false;
+            if (!GunOn || Reloading) return false;
             if (Ammo <= 0) { StartReload(); return false; }
             return true;
         }
         // One round out of the mag; false (and a reload starts) when it is empty. The host's side of a shot.
         internal static bool TakeRound()
         {
-            if (Reloading) return false;
+            if (!GunOn || Reloading) return false;
             if (Ammo <= 0) { StartReload(); return false; }
             Ammo--; if (Ammo <= 0) { if (Engineer.I) FightSfx.Empty(Engineer.I.transform.position); StartReload(); } // M1-08: gun B's empty click
             return true;
