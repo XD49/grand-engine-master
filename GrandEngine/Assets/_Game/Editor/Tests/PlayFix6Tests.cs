@@ -103,5 +103,35 @@ namespace GrandEngine.Tests
             Assert.AreEqual(0.1f, Builder.HoldFor(BKind.Belt, 0), 1e-4f); Assert.AreEqual(0f, Builder.HoldFor(BKind.Belt, 3));
             Assert.AreEqual(0.3f, Builder.HoldFor(BKind.Chest, 0), 1e-4f); Assert.AreEqual(0.15f, Builder.HoldFor(BKind.Chest, 1), 1e-4f);
         }
+
+        // review fix 1: a belt line dragged over old belts of other facings ends as the same line a drag on free ground gives
+        [Test]
+        public void BeltDrag_OverOldBelts_IsTheSameLine()
+        {
+            var g = new GameObject("pf6 engineer"); var en = g.AddComponent<Engineer>(); Engineer.I = en; en.transform.position = Grid.ToWorld(P(2, 1));
+            Builder bu = null;
+            try
+            {
+                GameState.Stock[(int)BKind.Belt] = 50;
+                var path = new[] { P(0), P(3), P(3, 3) };
+                int[] Drag()
+                {
+                    if (bu) Object.DestroyImmediate(bu.gameObject);
+                    bu = Builder.Make(); bu.sel = BKind.Belt; bu.on = true; bu.dir = 1;
+                    foreach (var t in path) { bu.DragBelt(t, en.transform.position); Cmds.ApplyAll(); }
+                    var d = new List<int>();
+                    for (int x = 0; x <= 3; x++) d.Add(Grid.At(P(x)) is BeltTile b ? b.dir : -1);
+                    for (int y = 1; y <= 3; y++) d.Add(Grid.At(P(3, y)) is BeltTile b ? b.dir : -1);
+                    return d.ToArray();
+                }
+                var free = Drag();
+                CollectionAssert.AreEqual(new[] { 1, 1, 1, 0, 0, 0, 0 }, free, "free ground: east, the corner turned north, north");
+                Grid.Clear(); Cmds.Reset();
+                for (int x = 0; x <= 3; x++) BeltTile.Make(P(x), 2);            // old belts, all facing south
+                for (int y = 1; y <= 3; y++) BeltTile.Make(P(3, y), 3);         // and west
+                CollectionAssert.AreEqual(free, Drag(), "over old belts: the same line");
+            }
+            finally { if (bu) Object.DestroyImmediate(bu.gameObject); Builder.I = null; Object.DestroyImmediate(g); Engineer.I = null; Players.Reset(); GameState.Stock[(int)BKind.Belt] = 0; }
+        }
     }
 }

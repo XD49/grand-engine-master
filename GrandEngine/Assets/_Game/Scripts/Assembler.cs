@@ -76,7 +76,6 @@ namespace GrandEngine
             }
         }
 
-        public override bool CanRotate => true;
         public override bool OutputsTo(Vector2Int to) => false; // PF-6 item 2: only drills have an out mouth
         public override bool CanTake(OreType o, Vector2Int from) => Accepts(o);
         public bool Accepts(OreType o) => Need(o) > 0 && have[(int)o] < InCap(o);
@@ -114,7 +113,8 @@ namespace GrandEngine
         {
             if (i == recipe || !On(i)) return;
             var en = Engineer.I;
-            foreach (var o in Drain()) en?.Add(o);
+            if (en != null) foreach (var o in Drain()) en.Add(o);
+            else if (HasRecipe) { have[(int)R.outT] += outN; outN = 0; } // PF-6 review: nobody to hand them to: everything stays in its slots (Drain gives it back on pick-up)
             recipe = i;
             t = 0;
             Touch();

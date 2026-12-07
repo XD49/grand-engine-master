@@ -40,9 +40,11 @@ namespace GrandEngine
         public static bool Free(Vector2Int t) => !map.ContainsKey(t) && !deposits.ContainsKey(t);
         public static Quaternion Rot(int dir) => Quaternion.Euler(0, 90 * dir, 0);
 
+        public static int MapVersion; // PF-6 review: bumps when a building takes or frees tiles (the tall ore tiles cache)
         public static void Register(Building b)
         {
             foreach (var t in b.Tiles()) map[t] = b;
+            MapVersion++;
             all.Add(b); b.seq = ++seqNext; // C1-3 part 3: Grid order, for the local line rebuild
             Belts.Dirty(b); // rebuild days 4-6: any building can make or break a belt line (corners, feeds); C1-3: only the lines round it
             if (b.id == 0) b.id = ++nextId;
@@ -54,6 +56,7 @@ namespace GrandEngine
         public static void Unregister(Building b)
         {
             foreach (var t in b.Tiles()) if (At(t) == b) map.Remove(t);
+            MapVersion++;
             all.Remove(b);
             Belts.Dirty(b);
             if (Get(b.id) == b) byId.Remove(b.id);
@@ -166,7 +169,7 @@ namespace GrandEngine
         public virtual List<OreType> Drain() => new List<OreType>();
 
         // R on a placed 1-tile building turns it in place.
-        public virtual bool CanRotate => kind == BKind.Belt || kind == BKind.Smelter || kind == BKind.Forge;
+        public virtual bool CanRotate => kind == BKind.Belt || kind == BKind.Forge; // PF-6 review: the smelter has no facing now
         public void RotateInPlace() { if (!CanRotate || wrecked) return; dir = (dir + 1) % 4; Belts.Dirty(this); Touch(); }
         public void TurnTo(int d) { dir = d & 3; Belts.Dirty(this); Touch(); }
 

@@ -285,7 +285,7 @@ namespace GrandEngine
         const int Cap = 8; // PF-4 item 11: the ring holds up to 8 a lane (two belt tiles' items when it replaces them); it still takes 2 from belts
         readonly OreType[][] buf = { new OreType[Cap], new OreType[Cap] }; // per lane: up to 2 waiting (a ring)
         readonly int[] bufH = new int[2], bufN = new int[2], next = new int[2];
-        public int filter = -1; // -1 none, else index into Ore.All
+        public int filter = -1; // -1 none, else index into Ore.Goods (PF-6 review: no building items)
         public int FilterVersion { get; private set; }
 
         Vector2Int Right => Grid.Dirs[(dir + 1) % 4];
@@ -303,7 +303,7 @@ namespace GrandEngine
             return s;
         }
 
-        public string FilterName => filter < 0 ? "no filter (alternates)" : Ore.Name(Ore.All[filter]) + " left, rest right";
+        public string FilterName => filter < 0 ? "no filter (alternates)" : Ore.Name(Ore.Goods[filter]) + " left, rest right";
         public override bool OutputsTo(Vector2Int t) => t == LeftOut || t == RightOut;
         public int Waiting => bufN[0] + bufN[1]; // tests
 
@@ -332,7 +332,7 @@ namespace GrandEngine
             BeltTile.LaneIn = s; // it keeps its lane
             bool ok;
             if (filter >= 0)
-                ok = Ore.All[filter] == t ? PushBelt(t, origin, LeftOut) : PushBelt(t, origin + Right, RightOut);
+                ok = Ore.Goods[filter] == t ? PushBelt(t, origin, LeftOut) : PushBelt(t, origin + Right, RightOut);
             else
             {
                 ok = next[s] == 0 ? PushBelt(t, origin, LeftOut) || PushBelt(t, origin + Right, RightOut)
@@ -348,7 +348,7 @@ namespace GrandEngine
         public static bool Replaces(Building b, int dir) => b != null && !b.wrecked && b.GetType() == typeof(BeltTile) && b.dir == dir;
         public static bool TileOk(Vector2Int t, int dir) => Grid.Free(t) || Replaces(Grid.At(t), dir);
 
-        public override void Click() { filter = filter >= Ore.All.Length - 1 ? -1 : filter + 1; FilterVersion++; Touch(); }
+        public override void Click() { filter = filter >= Ore.Goods.Length - 1 ? -1 : filter + 1; FilterVersion++; Touch(); }
 
         public override List<OreType> Drain()
         {

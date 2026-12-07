@@ -26,6 +26,7 @@ namespace GrandEngine
         Vector2Int? last;
         Vector2Int? lastBelt;  // the tile of the belt this drag last sent a place for
         int lastBeltDir;
+        bool lastOld; // PF-6 review: lastBelt was already there (turned, not laid): its corner turn is a plain Rotate
         static void Send(CmdKind k, Vector2Int t, int dir = 0, int id = 0, BKind bk = default, int b = 0) =>
             Cmds.Send(new Cmd { kind = k, tile = t, dir = dir, id = id, bkind = bk, b = b });
 
@@ -202,39 +203,43 @@ namespace GrandEngine
 
             if (In.LeftHeld)
             {
-                if (sel == BKind.Belt)
-                {
-                    if (last == null) { TryPlace(tile, eng.transform.position); last = tile; anchor = tile; axis = -1; }
-                    else
-                    {
-                        var d0 = tile - anchor;
-                        if (axis < 0 && (Mathf.Abs(d0.x) >= 1 || Mathf.Abs(d0.y) >= 1)) axis = Mathf.Abs(d0.x) >= Mathf.Abs(d0.y) ? 0 : 1;
-                        if (axis >= 0)
-                        {
-                            int perp = axis == 0 ? tile.y - last.Value.y : tile.x - last.Value.x;
-                            if (Mathf.Abs(perp) >= 2) { axis = 1 - axis; anchor = last.Value; } // a deliberate turn
-                            var target = axis == 0 ? new Vector2Int(tile.x, last.Value.y) : new Vector2Int(last.Value.x, tile.y);
-                            // walk from the last tile to the target along the locked axis, turning the previous belt
-                            int guard = 0;
-                            while (last.Value != target && guard++ < 40)
-                            {
-                                var d = target - last.Value;
-                                var step = axis == 0 ? new Vector2Int((int)Mathf.Sign(d.x), 0) : new Vector2Int(0, (int)Mathf.Sign(d.y));
-                                int nd = System.Array.IndexOf(Grid.Dirs, step);
-                                if (lastBelt == last.Value && nd == (lastBeltDir + 2) % 4) break; // never fold back over the line
-                                // PF-3 review: the next tile out of reach stops the drag here (no turned belt, no gap); walk closer and it goes on
-                                if (!Tune.InReach(eng.transform.position, last.Value + step, Vector2Int.one)) { Status = Tune.TooFar; break; }
-                                dir = nd;
-                                if (lastBelt == last.Value) { lastBeltDir = nd; Send(CmdKind.Rotate, last.Value, nd, b: 1); } // turns it only if it was laid
-                                last = last.Value + step;
-                                TryPlace(last.Value, eng.transform.position);
-                            }
-                        }
-                    }
-                }
+                if (sel == BKind.Belt) DragBelt(tile, eng.transform.position);
                 else if (In.LeftDown || (last.HasValue && last.Value != origin && why == null)) { TryPlace(origin, eng.transform.position); last = origin; } // PF-6 item 6: drag (or walk) keeps placing on each next free spot
             }
             else { last = null; lastBelt = null; }
+        }
+
+        // the belt line drag (both views); public for the PF-6 review test. A line run over old belts ends as the same line a drag
+        // on free ground gives: an old belt on the line is turned to it and counts as the last belt (its corner turns too).
+        public void DragBelt(Vector2Int tile, Vector3 from)
+        {
+            if (last == null) { TryPlace(tile, from); last = tile; anchor = tile; axis = -1; }
+            else
+            {
+                var d0 = tile - anchor;
+                if (axis < 0 && (Mathf.Abs(d0.x) >= 1 || Mathf.Abs(d0.y) >= 1)) axis = Mathf.Abs(d0.x) >= Mathf.Abs(d0.y) ? 0 : 1;
+                if (axis >= 0)
+                {
+                    int perp = axis == 0 ? tile.y - last.Value.y : tile.x - last.Value.x;
+                    if (Mathf.Abs(perp) >= 2) { axis = 1 - axis; anchor = last.Value; } // a deliberate turn
+                    var target = axis == 0 ? new Vector2Int(tile.x, last.Value.y) : new Vector2Int(last.Value.x, tile.y);
+                    // walk from the last tile to the target along the locked axis, turning the previous belt
+                    int guard = 0;
+                    while (last.Value != target && guard++ < 40)
+                    {
+                        var d = target - last.Value;
+                        var step = axis == 0 ? new Vector2Int((int)Mathf.Sign(d.x), 0) : new Vector2Int(0, (int)Mathf.Sign(d.y));
+                        int nd = System.Array.IndexOf(Grid.Dirs, step);
+                        if (lastBelt == last.Value && nd == (lastBeltDir + 2) % 4) break; // never fold back over the line
+                        // PF-3 review: the next tile out of reach stops the drag here (no turned belt, no gap); walk closer and it goes on
+                        if (!Tune.InReach(from, last.Value + step, Vector2Int.one)) { Status = Tune.TooFar; break; }
+                        dir = nd;
+                        if (lastBelt == last.Value) { lastBeltDir = nd; Send(CmdKind.Rotate, last.Value, nd, b: lastOld ? 0 : 1); } // turns it only if it was laid (PF-6 review: or an old belt the line ran over)
+                        last = last.Value + step;
+                        TryPlace(last.Value, from);
+                    }
+                }
+            }
         }
 
         // The sim's answer to this player's commands (a refused rebuild says why).
@@ -379,6 +384,11 @@ namespace GrandEngine
             bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
             var origin = drill && dep ? dep.origin : t;
             // PF-6 item 8: onto one of the same kind with another facing: it turns (a belt keeps its items)
+            if (sel == BKind.Belt && Grid.At(origin) is BeltTile ob && !ob.wrecked && ob.origin == origin) // PF-6 review: an old belt joins the dragged line
+            {
+                if (ob.dir != dir) Send(CmdKind.Rotate, origin, dir);
+                lastBelt = origin; lastBeltDir = dir; lastOld = true; return;
+            }
             if (Turns(origin)) { Send(CmdKind.Rotate, origin, dir); lastBelt = null; return; }
             var why = Check(sel, origin, dep, from, dir, lastBelt);
             if (why != null)
@@ -387,7 +397,7 @@ namespace GrandEngine
                 return;
             }
             Send(CmdKind.Place, t, dir, bk: sel);
-            if (sel == BKind.Belt) { lastBelt = origin; lastBeltDir = dir; } else lastBelt = null;
+            if (sel == BKind.Belt) { lastBelt = origin; lastBeltDir = dir; lastOld = false; } else lastBelt = null;
         }
 
         bool Turns(Vector2Int origin) { var ex = Grid.At(origin); return ex != null && !ex.wrecked && ex.kind == sel && ex.origin == origin && HasFacing(sel) && ex.CanRotate && ex.dir != dir; }

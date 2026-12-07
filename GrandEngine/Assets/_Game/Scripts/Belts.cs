@@ -634,7 +634,7 @@ namespace GrandEngine
             var s = (Splitter)b;
             if (s.FilterVersion == seen) return;
             seen = s.FilterVersion;
-            flag.sharedMaterial = Prim.Mat(s.filter < 0 ? new Color(0.5f, 0.5f, 0.5f) : Ore.Color(Ore.All[s.filter]));
+            flag.sharedMaterial = Prim.Mat(s.filter < 0 ? new Color(0.5f, 0.5f, 0.5f) : Ore.Color(Ore.Goods[s.filter]));
         }
     }
 

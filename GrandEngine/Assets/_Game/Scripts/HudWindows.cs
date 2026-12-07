@@ -246,7 +246,7 @@ namespace GrandEngine
                 case BKind.Forge: return "Charge forge: 1 lens + 2 cut aurite make one charge. Slow.";
                 case BKind.Drill: return "Burner drill, 2 x 2: place it over ore. Burns coal, mines the ore under it and puts it on the belt or into the building at its orange lip. Needs a stone smelter to build."; // M1 v2 C1-2
                 case BKind.BigDrill: return "Goes on a big vein. 3x a drill.";
-                case BKind.Assembler: return "Makes parts from 3-4 inputs. Click it for the recipe book.";
+                case BKind.Assembler: return "Fitter, 3 x 3: makes any unlocked recipe (parts and buildings). Click it to pick the recipe and see its slots; arms feed it and take the product out. Needs heat.";
                 case BKind.Rack: return "Stoking rack by the engine: what an inserter puts on it becomes cards in your hand during a burn.";
                 case BKind.Arm: return "Fast arm: an arm almost three times as quick.";
                 case BKind.Lab: return $"Lab: holds plugs and cams ({Lab.PerKind} of each). Research needs a lab: each unit eats its keys here as it starts, and every lab runs its own units. Inserters feed it, and pass keys lab to lab.";
