@@ -35,7 +35,7 @@ namespace GrandEngine
         public static bool Endless => Knobs.Get("ammo_endless", 0f) > 0f || FightGym.EndlessAmmo;
         public static bool Dry => !Endless && (!GunOn || Ammo <= 0 && RoundsCarried <= 0); // nothing to shoot: the wrench
         // C2-B: the hand gun fires only once First guns is done (gun_needs_firstguns 1); before that the left click is the wrench
-        public static bool GunOn => Endless || Knobs.GetI("gun_needs_firstguns", 1) == 0 || Unlocks.Has("firstguns");
+        public static bool GunOn => Endless || Knobs.GetI("gun_needs_firstguns", 0) == 0 || Unlocks.Has("firstguns");
         // C2-B: a clip costs what its recipes.csv row says (clip = IronBar*4, 1 s); the old knobs are the fallback with no row
         public static int ClipBars { get { var r = Craft.ForItem(OreType.Clip); if (r == null || r.ins == null) return Mathf.Max(0, Knobs.GetI("clip_iron_bars", 1)); int n = 0; foreach (var o in r.ins) if (o == OreType.IronBar) n++; return n; } }
         static float ClipCraftS { get { var r = Craft.ForItem(OreType.Clip); return r != null ? r.time : Knobs.Get("clip_craft_s", 1f); } }

@@ -390,7 +390,7 @@ namespace GrandEngine
                 if (HoldsLoot(b)) { if (DrillHeld(b) > 0) Try(b, b.Centre); }
                 else if (belts && b is BeltTile bt && bt.Count > 0) Try(bt, bt.Centre);
             }
-            if (Knobs.GetI("siphon_take_ore_tray", 1) == 1 && EngineCore.I && EngineCore.I.SiphonOreLeft > 0) Try(TrayTarget, Fight.WallPoint(NearestSide(p), p, 1.2f));
+            if (Knobs.GetI("siphon_take_ore_tray", 0) == 1 && EngineCore.I && EngineCore.I.SiphonOreLeft > 0) Try(TrayTarget, Fight.WallPoint(NearestSide(p), p, 1.2f));
             if (target != null) return;
             if (loot.Count > 0) { GoHome("loot_gone"); return; } // 1c: nothing left to take: home with what it carries
             if (Knobs.GetI("siphon_wreck_when_empty", 1) == 1)

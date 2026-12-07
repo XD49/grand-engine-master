@@ -5,7 +5,7 @@ namespace GrandEngine.Tests
 {
     // M1 v2 job C2-B "Turret, wall and first guns": locked until their technology; a fed turret kills a pack of 4 and an empty one
     // does not fire; a wall tile takes wall_hp (350) then opens; a Siphon with nothing to steal attacks a building; it robs a smelter;
-    // a reload takes one clip from the pack.
+    // a reload takes one clip from the pack. The gun starts armed; First guns gates making clips.
     public class DefenceTests
     {
         [SetUp] public void Up()
@@ -33,19 +33,18 @@ namespace GrandEngine.Tests
         }
 
         [Test]
-        public void Locked_TurretWallClipAndGun_CannotBeMadeOrUsed_UntilTheirTechnology()
+        public void Locked_TurretWallAndClip_CannotBeMade_UntilTheirTechnology_TheGunStartsArmed()
         {
             Assert.IsFalse(Craft.For(BKind.Turret).On, "turret recipe locked"); Assert.IsFalse(Craft.For(BKind.Wall).On, "wall recipe locked");
             Assert.IsFalse(Craft.ForItem(OreType.Clip).On, "clip recipe locked");
             Assert.IsFalse(Tech.Unlocked[(int)BKind.Turret] || Tech.Unlocked[(int)BKind.Wall], "not shown in the build menu");
             Assert.AreEqual(0, GameState.Stock[(int)BKind.Turret] + GameState.Stock[(int)BKind.Wall], "none in hand, so none can be placed");
             Assert.IsFalse(Fight.QueueClip(), "no clip by hand");
-            Assert.IsFalse(Fight.GunOn, "the gun does not fire"); Assert.IsTrue(Fight.Dry, "the left click is the wrench");
+            Fight.ResetAmmo(); Assert.IsTrue(Fight.GunOn, "the Master starts armed (Lead: Factorio pistol + 10 clips)"); Assert.IsFalse(Fight.Dry, "it fires from the start");
             foreach (var id in new[] { "turret", "wall", "firstguns" }) { Tech.Done.Add(id); Tech.Find(id).apply(); }
             Unlocks.Refresh();
             Assert.IsTrue(Craft.For(BKind.Turret).On && Craft.For(BKind.Wall).On && Craft.ForItem(OreType.Clip).On);
             Assert.IsTrue(Tech.Unlocked[(int)BKind.Turret] && Tech.Unlocked[(int)BKind.Wall]);
-            Assert.IsTrue(Fight.GunOn);
             Assert.AreEqual(4, Fight.ClipBars, "clip = 4 iron bars (recipes.csv)");
         }
 
@@ -109,7 +108,7 @@ namespace GrandEngine.Tests
         {
             Tech.Done.Add("firstguns"); Unlocks.Refresh();
             Fight.ResetAmmo();
-            Assert.AreEqual(0, Fight.Ammo + Fight.Clips, "start_clips 0: the first clip comes from the factory");
+            Assert.AreEqual(Fight.Mag, Fight.Ammo, "one clip loaded"); Assert.AreEqual(9, Fight.Clips, "start_clips 10: nine more in the pack");
             Fight.Clips = 3; Fight.Ammo = 0;
             Fight.FinishReloadNow();
             Assert.AreEqual(2, Fight.Clips, "one clip left the pack");

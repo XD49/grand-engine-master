@@ -45,7 +45,8 @@ namespace GrandEngine.Tests
         [Test]
         public void OreTray_24Ore_6Siphons_RobbedBy8Each_FuelChamberUntouched()
         {
-            Knobs.Set("siphon_take_ore_tray", 1f); // C2-B: off by default (trays gone); the old rule still works Assert.AreEqual(8, Knobs.GetI("siphon_carry", -1));
+            // C2-B: off by default (trays gone); the old rule still works
+            Knobs.Set("siphon_take_ore_tray", 1f); Assert.AreEqual(8, Knobs.GetI("siphon_carry", -1));
             var e = Engine(24, 10);
             Assert.AreEqual(24, e.SiphonOreLeft); int chamber = e.Count; float fuel = e.Fuel;
             Siphons(6, 35f);
