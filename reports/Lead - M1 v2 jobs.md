@@ -370,3 +370,16 @@ Serves ROADMAP milestone 1. Branch `coder1/m1v2-playfix4` from main. Check isPla
 15. Compile, full EditMode suite after a script reload, Play check of items 1, 2, 3, 5, 13, 14 with screenshots `reports/playtest/2026-12-07_pf4_*`, Play stopped.
 
 Not in this job (Lead's list, next): the gun as a hotbar item with no separate fight mode; recipe needs shown as icons; names.
+
+## Coder 1, job PF-5: Play fixes 5 (small; director, 7 Dec evening)
+Serves ROADMAP milestone 1. Branch `coder1/m1v2-playfix5` from main. Check isPlaying before any recompile. Small job: the Lead reads the diff itself.
+
+1. **The pack stays open while an item is on the cursor, in both views.** Today, moving a picked-up building off the pack window closes the pack (and in third person the mouse goes back to the camera), so the hotbar can never be reached. New rule, the same in both views:
+   - The pack window never closes because the cursor left it. Only Tab or Esc close it (with the item then in the hand, as PF-4 item 8).
+   - Cursor over the pack window or the hotbar: the item is an icon; a click drops it on that slot.
+   - Cursor over the world: a building item shows as its placing ghost at the mouse point (third person too: while the pack is open the mouse is a cursor, so the ghost follows the mouse ray, not the crosshair), within `reach_m`; left click places one and the item stays on the cursor while stock lasts; R rotates. Moving back over the window turns it into the icon again.
+   - Right click or Q with an item on the cursor puts it back.
+   - A non-building item over the world stays an icon and a click does nothing.
+2. **A Tap or Ground Shaft ghost shows what it would give before it is placed**: its own covered area drawn in the heat layer at the ghost's tile (warm if it would have heat there, cold if not), moving with the ghost.
+3. **Belts draw above the ore patch tiles**, not under them (raise the belt or lower the patch tile top by a knob; no z-fighting).
+4. Compile, full EditMode suite after a script reload, Play check of item 1 in both views (pick up, move out, move to the hotbar and drop, move out and place, back in), screenshots `reports/playtest/2026-12-07_pf5_*`, Play stopped.
