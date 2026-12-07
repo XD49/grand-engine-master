@@ -107,7 +107,7 @@ namespace GrandEngine
             new Node { id = "fitter", name = "Fitter", desc = "Unlocks the Fitter.", req = new string[0], col = 0, row = 0, apply = Unlocks.Refresh },
             new Node { id = "turret", name = "Gun turret", desc = "Unlocks the gun turret.", req = new string[0], col = 0, row = 1, apply = Unlocks.Refresh },
             new Node { id = "wall", name = "Stone wall", desc = "Unlocks the stone wall.", req = new string[0], col = 0, row = 2, apply = Unlocks.Refresh },
-            new Node { id = "firstguns", name = "First guns", desc = "Unlocks the clip.", req = new string[0], col = 0, row = 3, apply = Unlocks.Refresh },
+            new Node { id = "firstguns", name = "First guns", desc = "Military. Clips need no research; the gun turret has its own research.", req = new string[0], col = 0, row = 3, apply = Unlocks.Refresh },
             new Node { id = "logistics", name = "Logistics", desc = "Unlocks the underground belt and the splitter.", req = new string[0], col = 1, row = 0, apply = Unlocks.Refresh },
             new Node { id = "heatdrill", name = "Heat drill", desc = "Unlocks the heat drill.", req = new string[0], col = 1, row = 1, apply = Unlocks.Refresh },
             new Node { id = "fastarm", name = "Fast arm", desc = "Unlocks the fast arm.", req = new string[0], col = 1, row = 2, apply = Unlocks.Refresh },

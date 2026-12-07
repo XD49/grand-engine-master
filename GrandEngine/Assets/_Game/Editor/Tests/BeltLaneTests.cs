@@ -79,7 +79,7 @@ namespace GrandEngine.Tests
             // an inserter on the north side drops on the far (right) lane; one on the south side on the left lane
             var cn = Chest.Make(P(2, 2)); cn.Take(OreType.Iron, cn.origin); Inserter.Make(P(2, 1), 2);
             var cs = Chest.Make(P(4, -2)); cs.Take(OreType.Copper, cs.origin); Inserter.Make(P(4, -1), 0);
-            // a smelter on the north side puts its bar on the near (left) lane
+            // PF-6 item 2: a smelter puts nothing onto a belt by itself
             var sm = Smelter.Make(P(6, 1), 2); sm.outType = OreType.IronBar; sm.outN = 1;
             // a belt side-loading from the south fills the right lane, from both its lanes
             var side = Belt(8, -1, 0); Belts.Ensure();
@@ -88,7 +88,7 @@ namespace GrandEngine.Tests
             var l = row[0].line;
             Assert.AreEqual(1, Count(l.lanes[1], OreType.Iron), "the north inserter: the far (right) lane");
             Assert.AreEqual(1, Count(l.lanes[0], OreType.Copper), "the south inserter: the far (left) lane");
-            Assert.AreEqual(1, Count(l.lanes[0], OreType.IronBar), "the smelter: the near (left) lane");
+            Assert.AreEqual(0, Count(l.lanes[0], OreType.IronBar), "the smelter: nothing onto the belt (an arm takes it out)"); Assert.AreEqual(1, sm.outN);
             Assert.AreEqual(2, Count(l.lanes[1], OreType.Coal), "the side belt: both its lanes onto the near (right) lane");
             Assert.AreEqual(0, Count(l.lanes[0], OreType.Iron) + Count(l.lanes[1], OreType.Copper) + Count(l.lanes[1], OreType.IronBar) + Count(l.lanes[0], OreType.Coal));
             // from behind: an item keeps its lane, or takes the right one when it was on none

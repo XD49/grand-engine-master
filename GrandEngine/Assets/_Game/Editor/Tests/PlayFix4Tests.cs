@@ -60,7 +60,7 @@ namespace GrandEngine.Tests
                 Assert.IsTrue(Hud.Open == b || Hud.Book == b, $"{b.kind}: its own window");
             }
             Assert.IsTrue(kinds.Contains(BKind.Assembler), "the Fitter is in the list");
-            Assert.AreSame(made[made.Count - 1], Hud.Book, "the Fitter opens its recipe book");
+            Assert.AreSame(made[made.Count - 1], Hud.Open, "PF-6 A0: the Fitter opens its own window (recipe picker and slots)");
         }
 
         // item 3: an arm beside a belt takes from both lanes, the near lane first (Factorio)
@@ -218,6 +218,7 @@ namespace GrandEngine.Tests
         [Test]
         public void Fuel_ByHandTo50_ArmsStopAtTheAutoAmount()
         {
+            Knobs.Set("smelter_auto_fuel", 2f); // PF-6 item 1: the default is now the cap (50); the rule still holds for any amount
             var s = Smelter.Make(P(0, 0), 0); var d = BurnerDrill.Make(P(4, 0), 0);
             Assert.AreEqual(50, Knobs.GetI("smelter_fuel_cap", 0)); Assert.AreEqual(50, Knobs.GetI("bdrill_fuel_cap", 0));
             int sn = 0; while (Cmds.PutOne(s, OreType.Coal, Via.Hand)) sn++;
@@ -249,9 +250,10 @@ namespace GrandEngine.Tests
             var s = Smelter.Make(P(0, 0), 1); var f = Assembler.Make(P(10, 0), 1); var l = Lab.Make(P(20, 0), 0);
             foreach (Building b in new Building[] { s, f, l })
             {
-                Assert.AreEqual(new Vector2Int(2, 2), b.size, b.kind + " is 2 x 2");
-                for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) Assert.AreSame(b, Grid.At(b.origin + new Vector2Int(x, y)), b.kind + " owns every tile");
-                Assert.AreEqual(2, Builder.SizeOf(b.kind));
+                int n = b is Smelter ? 2 : 3; // PF-6 item 3: the Fitter and the Lab are 3 x 3
+                Assert.AreEqual(new Vector2Int(n, n), b.size, b.kind + " is " + n + " x " + n);
+                for (int x = 0; x < n; x++) for (int y = 0; y < n; y++) Assert.AreSame(b, Grid.At(b.origin + new Vector2Int(x, y)), b.kind + " owns every tile");
+                Assert.AreEqual(n, Builder.SizeOf(b.kind));
             }
             Assert.AreEqual(P(2, 1), s.MouthTile, "facing east: the mouth is in front of the front-left tile");
             // placing: all four tiles must be free (inside the ground's edge)
@@ -260,7 +262,8 @@ namespace GrandEngine.Tests
             {
                 GameState.Stock[(int)k] = 5;
                 Assert.AreEqual("Tile is taken", Builder.Check(k, q, null, Grid.ToWorld(q), 1, null), k + ": one tile under it is taken");
-                Assert.IsNull(Builder.Check(k, q + new Vector2Int(3, 3), null, Grid.ToWorld(q + new Vector2Int(3, 3)), 1, null), k + ": four free tiles");
+                if (k != BKind.Smelter) Assert.AreEqual("Tile is taken", Builder.Check(k, q - Vector2Int.one, null, Grid.ToWorld(q), 1, null), k + ": PF-6 its third row and column count too");
+                Assert.IsNull(Builder.Check(k, q + new Vector2Int(3, 3), null, Grid.ToWorld(q + new Vector2Int(3, 3)), 1, null), k + ": all its tiles free");
                 GameState.Stock[(int)k] = 0;
             }
             // an arm feeds the far corner tile; coal comes in at another tile; bars leave by the mouth onto a belt
@@ -268,7 +271,7 @@ namespace GrandEngine.Tests
             Inserter.Make(P(1, 2), 2);
             var coal = Chest.Make(P(-2, 0)); for (int i = 0; i < 4; i++) coal.Take(OreType.Coal, coal.origin);
             Inserter.Make(P(-1, 0), 1);
-            BeltTile.Make(s.MouthTile, 1); BeltTile.Make(s.MouthTile + Vector2Int.right, 1);
+            Inserter.Make(s.MouthTile, 1); BeltTile.Make(s.MouthTile + Vector2Int.right, 1); // PF-6 item 2: an arm takes the bars out
             Inserter.Make(s.MouthTile + Vector2Int.right * 2, 1);
             var dst = Chest.Make(s.MouthTile + Vector2Int.right * 3);
             Run(90f);

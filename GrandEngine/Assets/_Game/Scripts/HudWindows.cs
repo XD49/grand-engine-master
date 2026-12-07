@@ -246,7 +246,7 @@ namespace GrandEngine
                 case BKind.Forge: return "Charge forge: 1 lens + 2 cut aurite make one charge. Slow.";
                 case BKind.Drill: return "Burner drill, 2 x 2: place it over ore. Burns coal, mines the ore under it and puts it on the belt or into the building at its orange lip. Needs a stone smelter to build."; // M1 v2 C1-2
                 case BKind.BigDrill: return "Goes on a big vein. 3x a drill.";
-                case BKind.Assembler: return "Makes parts from 3-4 inputs. Click it for the recipe book.";
+                case BKind.Assembler: return "Fitter, 3 x 3: makes any unlocked recipe (parts and buildings). Click it to pick the recipe and see its slots; arms feed it and take the product out. Needs heat.";
                 case BKind.Rack: return "Stoking rack by the engine: what an inserter puts on it becomes cards in your hand during a burn.";
                 case BKind.Arm: return "Fast arm: an arm almost three times as quick.";
                 case BKind.Lab: return $"Lab: holds plugs and cams ({Lab.PerKind} of each). Research needs a lab: each unit eats its keys here as it starts, and every lab runs its own units. Inserters feed it, and pass keys lab to lab.";
@@ -381,7 +381,7 @@ namespace GrandEngine
                 col = 0; bool any = false;
                 foreach (var t in grp)
                 {
-                    bool locked = t.clip ? !Unlocks.Has("firstguns") : t.r == null || !t.r.On; // C1-5: locked recipes are not shown
+                    bool locked = t.clip ? !Fight.ClipOpen : t.r == null || !t.r.On; // C1-5: locked recipes are not shown
                     if (locked || (onlyCan && CanMakeNow(t) <= 0)) continue;
                     if (col == 10) { col = 0; lines++; }
                     cells.Add((t, lines, col++)); any = true;
@@ -476,8 +476,9 @@ namespace GrandEngine
                 Slot(r, q.building ? KindColor(q.kind) : Ore.Color(q.item), q.building ? Abbrev(q.kind) : Short(q.item), q.amount > 1 ? q.amount.ToString() : "", false);
                 Fill(new Rect(r.x, r.yMax - 4 * s, r.width, 4 * s), A(CSteelHi, 0.25f)); // PF-2: a bar per item (only the head fills)
                 if (i == 0) Fill(new Rect(r.x, r.yMax - 4 * s, r.width * Craft.Progress, 4 * s), CBrass);
-                Hover(r, $"{q.name}" + (inner ? " (for the next step)" : "") + ": click to cancel this chain (you get the parts back)");
-                if (Clicked(r) >= 0) { Cmds.Send(new Cmd { kind = CmdKind.CraftCancel, a = i }); break; }
+                Hover(r, $"{q.name}" + (inner ? " (for the next step)" : "") + ": right click to cancel this chain (you get the parts back)");
+                if (Clicked(r) >= 0) { // PF-6 item 9: right click (or left) cancels it, parts back
+                    Cmds.Send(new Cmd { kind = CmdKind.CraftCancel, a = i }); break; }
             }
         }
 

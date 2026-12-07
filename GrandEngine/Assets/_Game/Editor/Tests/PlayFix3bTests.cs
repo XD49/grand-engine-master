@@ -23,7 +23,7 @@ namespace GrandEngine.Tests
         [Test]
         public void Ghost_ShowsTheArrow_AndTheDrillsOutTile_EveryFacing()
         {
-            Assert.IsTrue(Builder.HasFacing(BKind.Drill)); Assert.IsTrue(Builder.HasFacing(BKind.Belt)); Assert.IsTrue(Builder.HasFacing(BKind.BurnerArm)); Assert.IsTrue(Builder.HasFacing(BKind.Smelter));
+            Assert.IsTrue(Builder.HasFacing(BKind.Drill)); Assert.IsTrue(Builder.HasFacing(BKind.Belt)); Assert.IsTrue(Builder.HasFacing(BKind.BurnerArm)); Assert.IsFalse(Builder.HasFacing(BKind.Smelter)); // PF-6 item 2: no out mouth, no arrow
             Assert.IsFalse(Builder.HasFacing(BKind.Chest)); Assert.IsFalse(Builder.HasFacing(BKind.Shaft));
             var b = Builder.Make(); b.sel = BKind.Drill;
             var show = typeof(Builder).GetMethod("ShowGhost", BindingFlags.NonPublic | BindingFlags.Instance);

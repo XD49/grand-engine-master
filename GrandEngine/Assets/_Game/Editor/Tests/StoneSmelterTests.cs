@@ -66,7 +66,8 @@ namespace GrandEngine.Tests
             var s = New();
             s.Take(OreType.Iron, Back(s));
             Assert.IsFalse(s.CanTake(OreType.Copper, Back(s)), "one ore kind in the slot");
-            Assert.IsFalse(s.CanTake(OreType.Iron, s.Front), "never from the front");
+            Assert.IsTrue(s.CanTake(OreType.Iron, s.Front), "PF-6 item 2: no mouth, it takes from any side");
+            Knobs.Set("smelter_auto_ore", 2f); // PF-6 item 1: the default is the cap (50) now
             s.Take(OreType.Iron, Back(s));
             Assert.IsFalse(s.CanTake(OreType.Iron, Back(s)), "inserters stop at smelter_auto_ore (2)");
             Assert.IsTrue(s.Accepts(OreType.Iron, false), "by hand the slot takes more");

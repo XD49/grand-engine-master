@@ -285,7 +285,7 @@ namespace GrandEngine
         const int Cap = 8; // PF-4 item 11: the ring holds up to 8 a lane (two belt tiles' items when it replaces them); it still takes 2 from belts
         readonly OreType[][] buf = { new OreType[Cap], new OreType[Cap] }; // per lane: up to 2 waiting (a ring)
         readonly int[] bufH = new int[2], bufN = new int[2], next = new int[2];
-        public int filter = -1; // -1 none, else index into Ore.All
+        public int filter = -1; // -1 none, else index into Ore.Goods (PF-6 review: no building items)
         public int FilterVersion { get; private set; }
 
         Vector2Int Right => Grid.Dirs[(dir + 1) % 4];
@@ -303,7 +303,7 @@ namespace GrandEngine
             return s;
         }
 
-        public string FilterName => filter < 0 ? "no filter (alternates)" : Ore.Name(Ore.All[filter]) + " left, rest right";
+        public string FilterName => filter < 0 ? "no filter (alternates)" : Ore.Name(Ore.Goods[filter]) + " left, rest right";
         public override bool OutputsTo(Vector2Int t) => t == LeftOut || t == RightOut;
         public int Waiting => bufN[0] + bufN[1]; // tests
 
@@ -332,7 +332,7 @@ namespace GrandEngine
             BeltTile.LaneIn = s; // it keeps its lane
             bool ok;
             if (filter >= 0)
-                ok = Ore.All[filter] == t ? PushBelt(t, origin, LeftOut) : PushBelt(t, origin + Right, RightOut);
+                ok = Ore.Goods[filter] == t ? PushBelt(t, origin, LeftOut) : PushBelt(t, origin + Right, RightOut);
             else
             {
                 ok = next[s] == 0 ? PushBelt(t, origin, LeftOut) || PushBelt(t, origin + Right, RightOut)
@@ -348,7 +348,7 @@ namespace GrandEngine
         public static bool Replaces(Building b, int dir) => b != null && !b.wrecked && b.GetType() == typeof(BeltTile) && b.dir == dir;
         public static bool TileOk(Vector2Int t, int dir) => Grid.Free(t) || Replaces(Grid.At(t), dir);
 
-        public override void Click() { filter = filter >= Ore.All.Length - 1 ? -1 : filter + 1; FilterVersion++; Touch(); }
+        public override void Click() { filter = filter >= Ore.Goods.Length - 1 ? -1 : filter + 1; FilterVersion++; Touch(); }
 
         public override List<OreType> Drain()
         {
@@ -382,8 +382,8 @@ namespace GrandEngine
         public OreType? Making => oreN > 0 ? Product(oreType.Value) : (OreType?)null; // the world icon
 
         // M1 v2 C1-3: cached, read again only after a Knobs.Reload / Set
-        static readonly KnobF kSmelt = new KnobF("smelter_time_s", 3.2f), kCoal = new KnobF("smelter_coal_s", 44.4f), kAutoOre = new KnobF("smelter_auto_ore", 2),
-            kAutoFuel = new KnobF("smelter_auto_fuel", 2), kOreCap = new KnobF("smelter_ore_cap", 50), kFuelCap = new KnobF("smelter_fuel_cap", 50), kOutCap = new KnobF("smelter_out_cap", 100);
+        static readonly KnobF kSmelt = new KnobF("smelter_time_s", 3.2f), kCoal = new KnobF("smelter_coal_s", 22f), kAutoOre = new KnobF("smelter_auto_ore", 50),
+            kAutoFuel = new KnobF("smelter_auto_fuel", 50), kOreCap = new KnobF("smelter_ore_cap", 50), kFuelCap = new KnobF("smelter_fuel_cap", 50), kOutCap = new KnobF("smelter_out_cap", 100);
         static float SmeltS => kSmelt.V;
         static float CoalS => kCoal.V; // Factorio: 90 kW furnace, 4 MJ coal
         static int AutoOre => kAutoOre.I;
@@ -412,8 +412,8 @@ namespace GrandEngine
             if (oreN > 0 && oreType != o) return false;
             return oreN < (auto ? AutoOre : OreCap);
         }
-        public override bool OutputsTo(Vector2Int to) => to == MouthTile;
-        public override bool CanTake(OreType ore, Vector2Int from) => from != MouthTile && Accepts(ore, true);
+        public override bool OutputsTo(Vector2Int to) => false; // PF-6 item 2: only drills have an out mouth; an arm takes the bars out
+        public override bool CanTake(OreType ore, Vector2Int from) => Accepts(ore, true);
         public override bool AltInfo(out string name, out int n, out int cap) { name = oreType.HasValue ? Ore.Name(oreType.Value).ToLower() : "ore"; n = oreN; cap = AutoOre; return true; }
         public override int RawState { get { int b = BaseState; return b > 0 ? b : outN > 0 && !CanOut ? 5 : oreN == 0 || fuelN == 0 && burn <= 0f ? 4 : 0; } }
         public override void Take(OreType ore, Vector2Int from)
@@ -438,7 +438,6 @@ namespace GrandEngine
 
         public override void Tick(float dt)
         {
-            if (outN > 0 && PushBelt(outType.Value, MouthFrom, MouthTile)) { if (--outN == 0) outType = null; Touch(); }
             bool working = oreN > 0 && CanOut && (burn > 0f || fuelN > 0);
             if (working)
             {

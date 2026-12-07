@@ -27,27 +27,31 @@ namespace GrandEngine
             if (kv == Knobs.Version) return;
             kv = Knobs.Version;
             rate = Knobs.Get("bdrill_ore_per_s", 0.25f); heatRate = Knobs.Get("heat_drill_ore_per_s", 0.5f); coalS = Knobs.Get("bdrill_coal_s", 26.7f); // Factorio: 150 kW, 4 MJ coal
-            autoFuel = Knobs.GetI("bdrill_auto_fuel", 2); fuelCap = Knobs.GetI("bdrill_fuel_cap", 50); stack = Knobs.GetI("bdrill_stack", 50);
+            autoFuel = Knobs.GetI("bdrill_auto_fuel", 50); fuelCap = Knobs.GetI("bdrill_fuel_cap", 50); stack = Knobs.GetI("bdrill_stack", 50);
         }
 
-        static readonly Vector2Int[] Under = { new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(0, 1), new Vector2Int(1, 1) };
+        // PF-6 item 3: the burner drill is 2 x 2, the heat drill 3 x 3 (its out tile in front of the middle of its front side)
+        int N => size.x; int Cells => N * N;
+        Vector2Int Under(int i) => new Vector2Int(i % N, i / N);
+        static readonly Vector2Int[] OutAt3 = { new Vector2Int(1, 3), new Vector2Int(3, 1), new Vector2Int(1, -1), new Vector2Int(-1, 1) };
+        static readonly Vector2Int[] FromAt3 = { new Vector2Int(1, 2), new Vector2Int(2, 1), new Vector2Int(1, 0), new Vector2Int(0, 1) };
         // the out tile and the drill tile it leaves from, per dir (the front-left tile as the view's lip shows it)
         static readonly Vector2Int[] OutAt = { new Vector2Int(0, 2), new Vector2Int(2, 1), new Vector2Int(1, -1), new Vector2Int(-1, 0) };
         static readonly Vector2Int[] FromAt = { new Vector2Int(0, 1), new Vector2Int(1, 1), new Vector2Int(1, 0), new Vector2Int(0, 0) };
-        public Vector2Int OutTile => origin + OutAt[dir & 3];
-        Vector2Int FromTile => origin + FromAt[dir & 3];
+        public Vector2Int OutTile => origin + (N == 3 ? OutAt3 : OutAt)[dir & 3];
+        Vector2Int FromTile => origin + (N == 3 ? FromAt3 : FromAt)[dir & 3];
 
         public static BurnerDrill Make(Vector2Int origin, int dir, bool heatFed = false)
         {
-            var d = new BurnerDrill { kind = heatFed ? BKind.BigDrill : BKind.Drill, origin = origin, dir = dir & 3, size = new Vector2Int(2, 2) };
+            var d = new BurnerDrill { kind = heatFed ? BKind.BigDrill : BKind.Drill, origin = origin, dir = dir & 3, size = Grid.SizeV(heatFed ? BKind.BigDrill : BKind.Drill) };
             Grid.Register(d);
             Views.Spawn<BurnerDrillView>(d, "BurnerDrill", d.Centre, Grid.Rot(d.dir));
             return d;
         }
         // placing: at least one ore tile under the 2 x 2
-        public static bool OreUnder(Vector2Int origin) { for (int i = 0; i < 4; i++) if (OrePatches.HasOre(origin + Under[i])) return true; return false; }
-        public int OreLeft { get { int n = 0; for (int i = 0; i < 4; i++) n += OrePatches.Amount(origin + Under[i]); return n; } }
-        public OreType? Mining { get { for (int k = 0; k < 4; k++) { var p = OrePatches.At(origin + Under[(cur + k) & 3], out _); if (p != null) return p.type; } return null; } }
+        public static bool OreUnder(Vector2Int origin, int n = 2) { for (int x = 0; x < n; x++) for (int y = 0; y < n; y++) if (OrePatches.HasOre(origin + new Vector2Int(x, y))) return true; return false; }
+        public int OreLeft { get { int n = 0; for (int i = 0; i < Cells; i++) n += OrePatches.Amount(origin + Under(i)); return n; } }
+        public OreType? Mining { get { for (int k = 0; k < Cells; k++) { var p = OrePatches.At(origin + Under((cur + k) % Cells), out _); if (p != null) return p.type; } return null; } }
 
         public override bool OutputsTo(Vector2Int to) => to == OutTile;
         public override bool CanRotate => true; // PF-3: R turns it in place (2 x 2 square: the same tiles; the out tile moves), contents kept
@@ -74,7 +78,7 @@ namespace GrandEngine
             if (outN > 0 && Push(outType.Value, FromTile, OutTile)) { if (--outN == 0) outType = null; } // Push touches both ends
             // the tile it mines: the current one, else the next with ore (it moves on when a tile runs out)
             OrePatch p = null; int idx = -1;
-            for (int k = 0; k < 4 && p == null; k++) { p = OrePatches.At(origin + Under[cur], out idx); if (p == null) cur = (cur + 1) & 3; }
+            for (int k = 0; k < Cells && p == null; k++) { p = OrePatches.At(origin + Under(cur % Cells), out idx); if (p == null) cur = (cur + 1) % Cells; }
             bool room = p != null && outN < stack && (outN == 0 || outType == p.type);
             float share = HeatFed ? Share : 1f;
             bool working = room && (HeatFed ? share > 0f : burn > 0f || fuelN > 0);
@@ -118,10 +122,11 @@ namespace GrandEngine
         BurnerDrill D => (BurnerDrill)b;
         protected override void Build()
         {
-            Prim.Box("Frame", transform, new Vector3(1.8f, 0.4f, 1.8f), Vector3.zero, new Color(0.38f, 0.4f, 0.44f));
+            float n = b.size.x; // PF-6 item 3: the heat drill is 3 x 3
+            Prim.Box("Frame", transform, new Vector3(n - 0.2f, 0.4f, n - 0.2f), Vector3.zero, new Color(0.38f, 0.4f, 0.44f));
             tower = Prim.Box("Tower", transform, new Vector3(0.9f, 1.2f, 0.9f), new Vector3(0, 0.4f, 0), new Color(0.45f, 0.47f, 0.5f)).transform; towerAt = tower.localPosition;
-            Prim.Box("Firebox", transform, new Vector3(0.5f, 0.35f, 0.3f), new Vector3(0.45f, 0.25f, -0.85f), new Color(0.3f, 0.2f, 0.16f));
-            Prim.Box("Out", transform, new Vector3(0.4f, 0.25f, 0.2f), new Vector3(-0.5f, 0.15f, 0.95f), new Color(1f, 0.42f, 0.1f), false); // over the out tile (front-left)
+            Prim.Box("Firebox", transform, new Vector3(0.5f, 0.35f, 0.3f), new Vector3(0.45f, 0.25f, -n * 0.5f + 0.15f), new Color(0.3f, 0.2f, 0.16f));
+            Prim.Box("Out", transform, new Vector3(0.4f, 0.25f, 0.2f), new Vector3(n == 3 ? 0f : -0.5f, 0.15f, n * 0.5f - 0.05f), new Color(1f, 0.42f, 0.1f), false); // over the out tile (front-left; 3 x 3: front-middle)
             var h = Prim.Shape(PrimitiveType.Cylinder, "Head", transform, new Vector3(0.6f, 0.15f, 0.6f), new Vector3(0, 1.2f, 0), Color.gray);
             head = h.transform; headR = h.GetComponent<Renderer>(); // shared material per colour (no copy in edit mode)
         }

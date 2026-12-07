@@ -288,13 +288,14 @@ namespace GrandEngine
         {
             float h = Height, w = b.size.x - 0.06f, o = b.size.x == 2 ? -0.5f : 0f; // PF-4 item 13: 2 x 2 bodies; the mouth on the front-left tile
             Prim.Box(BodyName, transform, new Vector3(w, h, w), Vector3.zero, BodyColor);
-            Prim.Box("Out", transform, new Vector3(0.4f, 0.25f, 0.12f), new Vector3(o, 0.1f, w * 0.5f), new Color(1f, 0.42f, 0.1f), false);
+            if (HasMouth) Prim.Box("Out", transform, new Vector3(0.4f, 0.25f, 0.12f), new Vector3(o, 0.1f, w * 0.5f), new Color(1f, 0.42f, 0.1f), false); // PF-6 item 2: only the old forge keeps one
             var g = Prim.Box("Window", transform, new Vector3(0.5f * b.size.x, 0.25f, 0.04f), new Vector3(0, h * 0.5f, -w * 0.5f - 0.01f), Color.black, false);
             glowMat = Prim.Emissive(new Color(0.1f, 0.05f, 0.02f));
             g.GetComponent<Renderer>().sharedMaterial = glowMat;
             BuildMore();
         }
         protected virtual void BuildMore() { }
+        protected virtual bool HasMouth => false;
         protected override void Draw(float dt)
         {
             bool on = ((Machine)b).Running;
@@ -335,6 +336,7 @@ namespace GrandEngine
 
     public class ForgeView : MachineView
     {
+        protected override bool HasMouth => true;
         readonly List<GameObject> shown = new List<GameObject>();
         int seen = -1;
         protected override string BodyName => "Forge";
@@ -367,7 +369,7 @@ namespace GrandEngine
             var a = (Assembler)b;
             if (a.recipe == seen) return;
             seen = a.recipe;
-            flag.sharedMaterial = Prim.Mat(Ore.Color(a.R.outT)); // the flag shows what it makes
+            flag.sharedMaterial = Prim.Mat(a.HasRecipe ? Ore.Color(a.R.outT) : new Color(0.3f, 0.3f, 0.3f)); // the flag shows what it makes (grey: no recipe)
         }
     }
 

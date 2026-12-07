@@ -20,7 +20,7 @@ namespace GrandEngine
 
         public static Lab Make(Vector2Int tile, int dir)
         {
-            var l = new Lab { kind = BKind.Lab, origin = tile, dir = 0, size = Two }; // PF-4 item 13: 2 x 2
+            var l = new Lab { kind = BKind.Lab, origin = tile, dir = 0, size = Grid.SizeV(BKind.Lab) }; // PF-4 item 13: 2 x 2; PF-6 item 3: 3 x 3
             Grid.Register(l);
             Views.Spawn<LabView>(l, "Lab", l.Centre); // rebuild day 3: the view draws the body and spins the dome while it works
             All.Add(l);

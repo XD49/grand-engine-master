@@ -20,7 +20,7 @@ namespace GrandEngine
         public static void SetMode(ViewMode m)
         {
             if (Mode == m) return;
-            if (m == ViewMode.Build) Fight.Holster(); // PF-4 item 7: a building in hand stays in hand (its ghost is ready in the new view)
+            if (m == ViewMode.Build) { Fight.Holster(); if (I) { I.yaw = I.yawTarget = Mathf.Round(Fight.Yaw / 90f) * 90f; I.yawSet = true; } } // PF-4 item 7: a building in hand stays in hand; PF-6 item 10: it faces the way the third-person camera faced, snapped to 90
             else { Fight.Yaw = I ? I.Yaw : 45f; Fight.Pitch = 15f; }
             Mode = m;
             Telemetry.Log("mode", "view", m.ToString());
