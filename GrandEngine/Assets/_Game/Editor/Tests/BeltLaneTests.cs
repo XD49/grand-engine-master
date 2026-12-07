@@ -107,7 +107,8 @@ namespace GrandEngine.Tests
             var ch = Chest.Make(P(5, 2)); Inserter.Make(P(5, 1), 0); // on the north (left) side, taking from tile 5
             Tick(Mathf.RoundToInt(6f / Dt));
             Assert.Greater(ch.items.Count, 2);
-            foreach (var o in ch.items) Assert.AreEqual(OreType.Copper, o, "the left lane is nearer");
+            Assert.AreEqual(OreType.Copper, ch.items[0], "the left lane is nearer: it goes first");
+            Assert.Contains(OreType.Iron, ch.items, "PF-4 item 3: then the far lane too (they take turns, Factorio)");
             Assert.AreEqual(OreType.Iron, row[5].TypeAt(row[5].Count - 1, P(5, 1)), "the far lane comes after the near one");
             Assert.AreEqual(OreType.Iron, row[5].TypeAt(0, P(5, -1)), "seen from the south, the right lane is nearer");
         }

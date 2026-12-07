@@ -16,7 +16,7 @@ namespace GrandEngine
         {
             new Free { id = "finework", name = "Fine work", gives = "copper wire, control plate, arm, Lab", what = "make {0} copper bars", need = 10, have = () => CopperBarsMade },
             new Free { id = "heatpower", name = "Heat power", gives = "Tap, Ground Shaft", what = "make {0} iron bars", need = 50, have = () => IronBarsMade },
-            new Free { id = "studypack", name = "First study pack", gives = "the study pack; the research screen opens", what = "build {0} Lab", need = 1, have = () => LabsBuilt },
+            new Free { id = "studypack", name = "First study pack", gives = "the study pack; T: research", what = "build {0} Lab", need = 1, have = () => LabsBuilt },
         };
         // the loud line: (what opened, what it gives)
         public static System.Action<string, string> Opened;

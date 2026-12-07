@@ -81,13 +81,12 @@ namespace GrandEngine.Tests
             Assert.AreEqual(1, GameState.Stock[(int)BKind.Belt], "the 6th belt is kept");
         }
 
-        // item 7: 20 seeds, all four patches; every ore tile within ore_patch_far_m of the Engine centre, each box wholly outside
-        // the 73.5 m line, no two boxes overlapping
+        // item 7: 20 seeds, all four patches; every ore tile within ore_patch_far_m of the Engine centre, no two boxes overlapping (PF-4: 50 m, the line rule dropped)
         [Test]
-        public void StartingPatches_Within100m_OutsideTheLine_NoOverlap()
+        public void StartingPatches_WithinFar_NoOverlap() // PF-4 item 10: 100 m -> 50 m, the line rule dropped
         {
-            float far = Knobs.Get("ore_patch_far_m", 100f), line = Knobs.Get("gasket_half_m", 73.5f);
-            Assert.AreEqual(100f, far); Assert.AreEqual(110f, Knobs.Get("fog_far_m", 0f), "fog_far_m 110");
+            float far = Knobs.Get("ore_patch_far_m", 100f);
+            Assert.AreEqual(50f, far); Assert.AreEqual(110f, Knobs.Get("fog_far_m", 0f), "fog_far_m 110");
             for (int seed = 1; seed <= 20; seed++)
             {
                 var ps = OrePatches.Generate(seed);
@@ -101,8 +100,6 @@ namespace GrandEngine.Tests
                         var t = p.TileAt(k);
                         Assert.LessOrEqual(new Vector2(t.x, t.y).magnitude, far, $"seed {seed}: {p.type} tile {t} within {far} m");
                     }
-                    bool inside = p.x0 + p.w - 1 >= -line && p.x0 <= line && p.y0 + p.h - 1 >= -line && p.y0 <= line;
-                    Assert.IsFalse(inside, $"seed {seed}: {p.type} wholly outside the line");
                     for (int j = i + 1; j < ps.Count; j++)
                     {
                         var q = ps[j];

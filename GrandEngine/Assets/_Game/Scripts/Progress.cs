@@ -134,6 +134,9 @@ namespace GrandEngine
         static bool QueueOk(Node n) { foreach (var r in n.req) if (!Planned(r)) return false; return true; }
         // phase 2: research needs a lab, always (keys come only from lab stock). It can be started without one; it waits.
         public static bool LabNeeded => Lab.Working == 0;
+        // PF-4 item 9: the tree can be read from the start; starting or queueing research waits for the first Lab (the study pack unlock)
+        public static bool NoLabYet => !Unlocks.HasFree("studypack");
+        public const string NoLabText = "Build a Lab to start research";
         // Click: start it now if you can, otherwise put it in the queue. Returns 1 started, 2 queued, 0 nothing.
         public static int Click(Node n)
         {

@@ -75,7 +75,7 @@ namespace GrandEngine.Tests
                 var m = OrePatches.Generate(seed);
                 for (int k = 0; k < m.Count; k++)
                 {
-                    var p = m[k]; float dist = Mathf.Max(Mathf.Abs(p.Centre.x), Mathf.Abs(p.Centre.y)); // PF-1: the band is square (the forecourt line)
+                    var p = m[k]; float dist = ((Vector2)p.Centre).magnitude; // PF-4 item 10: the band is round (it was square: the forecourt line)
                     Assert.GreaterOrEqual(dist, dMin - 1f, "seed " + seed + ": centre inside the band (rounded to a tile)");
                     Assert.LessOrEqual(dist, dMax + 1f, "seed " + seed + ": centre inside the band (rounded to a tile)");
                     float body = EngineCore.Half;

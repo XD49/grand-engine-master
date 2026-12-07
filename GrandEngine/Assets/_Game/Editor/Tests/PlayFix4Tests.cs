@@ -1,0 +1,239 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace GrandEngine.Tests
+{
+    // M1 v2 job PF-4 "Play fixes 4" (the director's fourth play, Mon 7 Dec). Edit mode, no scene: the sim's plain data, sleep on.
+    public class PlayFix4Tests
+    {
+        const float Dt = 0.05f;
+        static readonly Vector2Int O = new Vector2Int(0, -200);
+        [SetUp] public void Up() { FreshStatics.Begin(); Grid.Clear(); OrePatches.Clear(); Knobs.Reload(); Building.SleepOn = true; }
+        [TearDown] public void Down() { Grid.Clear(); OrePatches.Clear(); Knobs.Reload(); Building.SleepOn = true; BeltTile.LaneIn = -1; Hud.Open = null; Hud.Book = null; FreshStatics.End(); }
+
+        static void Run(float s) { int n = Mathf.RoundToInt(s / Dt); for (int i = 0; i < n; i++) Sim.TickBuildings(Dt, false); }
+        static Vector2Int P(int x, int y) => O + new Vector2Int(x, y);
+        static bool Feed(BeltTile b, OreType o, int lane)
+        {
+            var back = b.origin - Grid.Dirs[b.dir];
+            BeltTile.LaneIn = lane;
+            bool ok = b.CanTake(o, back); if (ok) b.Take(o, back);
+            BeltTile.LaneIn = -1;
+            return ok;
+        }
+
+        // item 1: every recipe in recipes.csv that can be made by hand has a tile in the Tab window (the third missing tile ends here),
+        // and no tile shows an item's working enum name (the study pack's tile said "Plug")
+        [Test]
+        public void EveryHandRecipe_HasATile_WithItsPlayerName()
+        {
+            Craft.Reload();
+            Assert.Greater(Craft.Parts.Length + Craft.Builds.Length, 10, "recipes.csv loaded");
+            foreach (var r in Craft.Builds) Assert.IsTrue(Hud.InMakeList(r.kind), $"building recipe '{r.id}' ({r.kind}) has a tile");
+            foreach (var r in Craft.Parts)
+            {
+                Assert.IsTrue(Hud.InMakeList(r.item), $"part recipe '{r.id}' ({r.item}) has a tile");
+                string nm = Ore.Name(r.item);
+                if (nm != r.item.ToString()) Assert.AreNotEqual(r.item.ToString(), Hud.Short(r.item), $"'{r.id}' tile says its working name");
+            }
+            Assert.AreEqual("Study", Hud.Short(OreType.Plug));
+        }
+
+        // item 2: every building with a window opens it (the Fitter opens its recipe book)
+        [Test]
+        public void EveryOpenableKind_Opens()
+        {
+            var made = new List<Building>
+            {
+                Chest.Make(P(0, 0)), BurnerDrill.Make(P(2, 0), 1), BurnerDrill.Make(P(5, 0), 1, true), Inserter.Make(P(8, 0), 1), Inserter.MakeFast(P(9, 0), 1),
+                BurnerArm.Make(P(10, 0), 1), Lab.Make(P(12, 0), 0), Smelter.Make(P(16, 0), 0), GroundShaft.Make(P(20, 0)), Assembler.Make(P(24, 0), 0),
+            };
+            var kinds = new HashSet<BKind>();
+            foreach (var b in made)
+            {
+                kinds.Add(b.kind);
+                Hud.Open = null; Hud.Book = null;
+                Assert.IsTrue(Hud.Openable(b), $"{b.kind} is openable");
+                Hud.OpenWindow(b);
+                Assert.IsTrue(Hud.WindowOpen, $"{b.kind}: a window is open");
+                Assert.IsTrue(Hud.Open == b || Hud.Book == b, $"{b.kind}: its own window");
+            }
+            Assert.IsTrue(kinds.Contains(BKind.Assembler), "the Fitter is in the list");
+            Assert.AreSame(made[made.Count - 1], Hud.Book, "the Fitter opens its recipe book");
+        }
+
+        // item 3: an arm beside a belt takes from both lanes, the near lane first (Factorio)
+        [Test]
+        public void Arm_TakesFromBothLanes_NearFirst()
+        {
+            Building.SleepOn = true;
+            var row = new List<BeltTile>(); for (int i = 0; i < 6; i++) row.Add(BeltTile.Make(P(i, 0), 1)); // east
+            var arm = BurnerArm.Make(P(5, -1), 2); // south of the last tile, facing south: its back is the belt (the start arm: no fuel)
+            var to = Chest.Make(P(5, -2));
+            Assert.AreSame(row[5], Grid.At(P(5, 0)));
+            // near lane = the arm's side (south = the right lane of an east belt)
+            for (int k = 0; k < 3; k++) { Feed(row[0], OreType.Copper, 0); Feed(row[0], OreType.Iron, 1); Run(0.3f); }
+            Run(30f);
+            Assert.AreEqual(3, to.CountOf(OreType.Iron), "the near lane's iron");
+            Assert.AreEqual(3, to.CountOf(OreType.Copper), "and the far lane's copper");
+        }
+
+        // item 3, the director's case: a busy near lane (iron passing) must not starve the far lane (copper never picked). After a near
+        // pick the far lane goes first, so with both lanes busy the arm alternates; the first pick is the near lane.
+        [TestCase(true, TestName = "Arm_BusyNearLane_StillTakesTheFarLane_SleepOn")]
+        [TestCase(false, TestName = "Arm_BusyNearLane_StillTakesTheFarLane_SleepOff")]
+        public void Arm_BusyNearLane_StillTakesTheFarLane(bool sleep)
+        {
+            Building.SleepOn = sleep;
+            var row = new List<BeltTile>(); for (int i = 0; i < 30; i++) row.Add(BeltTile.Make(P(i, 0), 1)); // east, a long moving line
+            var arm = BurnerArm.Make(P(5, -1), 2); var to = Chest.Make(P(5, -2)); // south side: its near lane is the right one (iron)
+            OreType? first = null;
+            for (int k = 0; k < 80; k++)
+            {
+                Feed(row[0], OreType.Copper, 0); Feed(row[0], OreType.Iron, 1);
+                Run(0.5f);
+                if (first == null && to.items.Count > 0) first = to.items[0];
+            }
+            Assert.AreEqual(OreType.Iron, first, "the near lane first");
+            Assert.That(to.CountOf(OreType.Iron), Is.GreaterThanOrEqualTo(8), "near lane");
+            Assert.That(to.CountOf(OreType.Copper), Is.GreaterThanOrEqualTo(8), "and the far lane, though the near one is never empty");
+            Assert.That(Mathf.Abs(to.CountOf(OreType.Iron) - to.CountOf(OreType.Copper)), Is.LessThanOrEqualTo(1), "they take turns");
+        }
+
+        // item 10: starting patches at half the distance, at the game's Engine size (R 23 at 1.5x). 20 seeds: four patches, centres
+        // in the round band, every ore tile within ore_patch_far_m 50, no overlap, never on the Engine's footprint or the pod; fog unchanged
+        [Test]
+        public void StartingPatches_HalfTheDistance_20Seeds()
+        {
+            int r0 = EngineCore.R; EngineCore.R = 23;
+            try
+            {
+                float far = Knobs.Get("ore_patch_far_m", 0f), dMin = Knobs.Get("ore_patch_min_m", 0f), dMax = Knobs.Get("ore_patch_max_m", 0f);
+                Assert.AreEqual(50f, far); Assert.AreEqual(110f, Knobs.Get("fog_far_m", 0f), "fog_far_m stays 110");
+                Assert.That(dMax, Is.LessThanOrEqualTo(45f)); Assert.That(dMin, Is.GreaterThanOrEqualTo(35f));
+                float body = EngineCore.Half; var pod = new Vector2(Engineer.PodPos.x, Engineer.PodPos.z);
+                for (int seed = 1; seed <= 20; seed++)
+                {
+                    var ps = OrePatches.Generate(seed);
+                    Assert.AreEqual(4, ps.Count, $"seed {seed}: four patches");
+                    for (int i = 0; i < ps.Count; i++)
+                    {
+                        var p = ps[i]; float d = ((Vector2)p.Centre).magnitude;
+                        Assert.That(d, Is.InRange(dMin - 1f, dMax + 1f), $"seed {seed}: {p.type} centre in the band");
+                        for (int k = 0; k < p.amt.Length; k++)
+                        {
+                            if (p.amt[k] <= 0) continue;
+                            var t = p.TileAt(k);
+                            Assert.LessOrEqual(((Vector2)t).magnitude, far, $"seed {seed}: {p.type} tile {t} within {far} m");
+                            Assert.IsFalse(Mathf.Abs(t.x) <= body && Mathf.Abs(t.y) <= body, $"seed {seed}: {p.type} tile {t} on the Engine");
+                            Assert.Greater((((Vector2)t) - pod).magnitude, 2.5f, $"seed {seed}: {p.type} tile {t} on the pod");
+                        }
+                        for (int j = i + 1; j < ps.Count; j++)
+                        {
+                            var q = ps[j];
+                            Assert.IsFalse(p.x0 + p.w - 1 >= q.x0 && p.x0 <= q.x0 + q.w - 1 && p.y0 + p.h - 1 >= q.y0 && p.y0 <= q.y0 + q.h - 1, $"seed {seed}: {p.type} and {q.type} overlap");
+                        }
+                    }
+                }
+            }
+            finally { EngineCore.R = r0; }
+        }
+
+        // item 11: a splitter onto two belts of its own facing replaces them: the belts go back to the pack, their items stay on it
+        // (on their lanes) and flow on; a belt of another facing is refused as before
+        [Test]
+        public void Splitter_OntoSameFacingBelts_ReplacesThem_KeepsTheItems()
+        {
+            var Q = new Vector2Int(20, -100);
+            var top = new List<BeltTile>(); var bot = new List<BeltTile>();
+            for (int i = 0; i < 8; i++) { top.Add(BeltTile.Make(Q + new Vector2Int(i, 0), 1)); bot.Add(BeltTile.Make(Q + new Vector2Int(i, -1), 1)); } // two east rows
+            for (int k = 0; k < 6; k++) { Feed(top[0], OreType.Iron, 0); Feed(top[0], OreType.Copper, 1); Feed(bot[0], OreType.Coal, 1); Run(0.3f); }
+            Run(1.2f);
+            var at = Q + new Vector2Int(3, 0);
+            int onTiles = top[3].Count + bot[3].Count;
+            Assert.Greater(onTiles, 1, "items on the two tiles");
+            int total = 0; foreach (var b in top) total += b.Count; foreach (var b in bot) total += b.Count;
+            GameState.Stock[(int)BKind.Splitter] = 1; int belts0 = GameState.Stock[(int)BKind.Belt];
+            var from = Grid.ToWorld(at);
+            Assert.IsNull(Builder.Check(BKind.Splitter, at, null, from, 1, null), "same facing: it fits");
+            Assert.IsNotNull(Builder.Check(BKind.Splitter, at, null, from, 0, null), "another facing: refused");
+            var s = Cmds.PlaceSplitter(null, at, 1);
+            Assert.AreSame(s, Grid.At(at)); Assert.AreSame(s, Grid.At(at + Vector2Int.down), "both tiles are the splitter");
+            Assert.AreEqual(belts0 + 2, GameState.Stock[(int)BKind.Belt], "the two belts go back to the pack");
+            Assert.AreEqual(onTiles, s.Waiting, "their items stay on it");
+            int after = s.Waiting; for (int i = 0; i < 8; i++) if (i != 3) after += top[i].Count + bot[i].Count;
+            Assert.AreEqual(total, after, "nothing lost");
+            Run(10f);
+            int past = 0; for (int i = 4; i < 8; i++) past += top[i].Count + bot[i].Count;
+            Assert.AreEqual(total, past, "everything flows on past the splitter");
+            // a belt of another facing under it: refused as before
+            var n = BeltTile.Make(Q + new Vector2Int(0, 5), 0);
+            Assert.AreEqual("Tile is taken", Builder.Check(BKind.Splitter, n.origin, null, Grid.ToWorld(n.origin), 1, null));
+        }
+
+        // item 4: the smelter must not stop when he walks away. Drill -> arm -> smelter -> arm -> chest for 5 game minutes with the
+        // Engineer 120 m away gives the same bars as with him next to it (and as with sleep off: no rule reads where he is)
+        int Chain(Vector3? engAt, bool sleep)
+        {
+            Grid.Clear(); OrePatches.Clear(); Building.SleepOn = sleep;
+            GameObject g = null;
+            if (engAt.HasValue) { g = new GameObject("pf4 engineer"); var en = g.AddComponent<Engineer>(); Engineer.I = en; en.transform.position = engAt.Value; }
+            try
+            {
+                var o = P(0, 0);
+                var patch = new OrePatch(OreType.Iron, o.x, o.y, 2, 2, 300); for (int i = 0; i < patch.amt.Length; i++) patch.amt[i] = 300; OrePatches.All.Add(patch);
+                var d = BurnerDrill.Make(o, 0);
+                for (int i = 0; i < 12; i++) d.Take(OreType.Coal, d.origin + Vector2Int.down);
+                var lip = d.OutTile;
+                BurnerArm.Make(lip, 0);                       // its back is the drill
+                var s = Smelter.Make(lip + Vector2Int.up, 0);  // the arm's front
+                s.fuelN = 10;                                   // by hand (about 44 s a coal)
+                BurnerArm.Make(lip + Vector2Int.up * 2, 0);   // its back is the smelter
+                var c = Chest.Make(lip + Vector2Int.up * 3);
+                Run(300f);
+                return c.CountOf(OreType.IronBar);
+            }
+            finally { if (g) Object.DestroyImmediate(g); Engineer.I = null; Building.SleepOn = true; }
+        }
+
+        [Test]
+        public void Chain_EngineerFarAway_SameOutputAsNear()
+        {
+            var lipW = Grid.ToWorld(P(0, 2));
+            int near = Chain(lipW + new Vector3(2f, 0f, 0f), true);
+            int far = Chain(lipW + new Vector3(120f, 0f, 0f), true);
+            int awake = Chain(null, false);
+            Assert.Greater(near, 40, "the chain makes bars (0.25 ore a second for 300 s)");
+            Assert.AreEqual(near, far, "120 m away: the same bars");
+            Assert.AreEqual(near, awake, "the same as with sleep off");
+        }
+
+        // item 6: smelter fuel and the burner drill's by hand up to 50 coal; arms still stop at the small auto amount
+        [Test]
+        public void Fuel_ByHandTo50_ArmsStopAtTheAutoAmount()
+        {
+            var s = Smelter.Make(P(0, 0), 0); var d = BurnerDrill.Make(P(4, 0), 0);
+            Assert.AreEqual(50, Knobs.GetI("smelter_fuel_cap", 0)); Assert.AreEqual(50, Knobs.GetI("bdrill_fuel_cap", 0));
+            int sn = 0; while (Cmds.PutOne(s, OreType.Coal, Via.Hand)) sn++;
+            Assert.AreEqual(50, sn, "the smelter takes 50 coal by hand");
+            int dn = 0; while (Cmds.PutOne(d, OreType.Coal, Via.Hand)) dn++;
+            Assert.AreEqual(50, dn, "the burner drill takes 50 coal by hand");
+            var s2 = Smelter.Make(P(8, 0), 0);
+            int an = 0; for (int i = 0; i < 10; i++) if (s2.CanTake(OreType.Coal, P(8, -1))) { s2.Take(OreType.Coal, P(8, -1)); an++; }
+            Assert.AreEqual(Knobs.GetI("smelter_auto_fuel", 0), an, "an arm stops at smelter_auto_fuel");
+        }
+
+        // item 3: a backed-up belt (both lanes packed and still) feeding a chest: both lanes are emptied in turn
+        [Test]
+        public void Arm_BackedUpBelt_TakesBothLanes()
+        {
+            var row = new List<BeltTile>(); for (int i = 0; i < 4; i++) row.Add(BeltTile.Make(P(i, 0), 1));
+            for (int k = 0; k < 200; k++) { Feed(row[0], OreType.Copper, 0); Feed(row[0], OreType.Iron, 1); Run(0.05f); }
+            var arm = BurnerArm.Make(P(3, -1), 2); var to = Chest.Make(P(3, -2));
+            Run(20f);
+            Assert.That(to.CountOf(OreType.Copper), Is.GreaterThanOrEqualTo(4), "far lane copper taken");
+            Assert.That(to.CountOf(OreType.Iron), Is.GreaterThanOrEqualTo(4), "near lane iron taken");
+        }
+    }
+}

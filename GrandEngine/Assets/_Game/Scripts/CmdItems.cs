@@ -25,7 +25,7 @@ namespace GrandEngine
 
         // ---- applied by the sim ----
 
-        static bool PutOne(Building b, OreType t, Via via)
+        public static bool PutOne(Building b, OreType t, Via via) // PF-4: public for the fuel cap test
         {
             switch (b)
             {
@@ -128,6 +128,61 @@ namespace GrandEngine
         // recode sign-off: picking up from a spill pile and hand mining (both changed the carry straight from Engineer before)
         public static void PickUp(int player = 0, int pile = 0) { if (!IsPending(CmdKind.PickUp)) Send(new Cmd { kind = CmdKind.PickUp, player = player, id = pile }); } // pile = Spill.id (0 = the nearest)
         public static void Mine(Vector2Int depTile, int got, int player = 0, bool tap = false) => Send(new Cmd { kind = CmdKind.Mine, player = player, tile = depTile, a = got, b = tap ? 1 : 0 }); // C1-5b: b = a fresh tap of E
+        // PF-4 item 5: tap or hold E: every loose item (spill piles) and every belt item within pickup_radius_m goes into the pack, each
+        // step, no hold bar (Factorio's F), so you can run along a belt holding E. Buildings and ore tiles are not touched (right mouse).
+        static readonly KnobF kPickR = new KnobF("pickup_radius_m", 1.5f);
+        public static float PickRadius => Mathf.Max(0.1f, kPickR.V);
+        public static void PickArea(int player = 0) { if (!IsPending(CmdKind.PickArea)) Send(new Cmd { kind = CmdKind.PickArea, player = player }); }
+        static CmdResult ApplyPickArea(Cmd c)
+        {
+            var en = Who(c.player);
+            if (en == null || en.Dead) return No("no player");
+            int n = PickAreaAt(en.transform.position, PickRadius, t => Pack.Room(t, en, 0, null) > 0, en.Add);
+            if (n == 0) return No(AreaItems(en.transform.position, PickRadius) > 0 ? "Pack full" : "nothing here");
+            var ok = Done(); ok.n = n; return ok;
+        }
+        // the belt tiles whose centre is within r of p (flat), and the piles within r
+        static readonly List<BeltTile> areaBelts = new List<BeltTile>();
+        static void BeltsNear(Vector3 p, float r)
+        {
+            areaBelts.Clear();
+            var c = Grid.ToTile(p); int k = Mathf.CeilToInt(r) + 1; float r2 = r * r;
+            for (int y = -k; y <= k; y++) for (int x = -k; x <= k; x++)
+            {
+                var t = c + new Vector2Int(x, y);
+                if (!(Grid.At(t) is BeltTile b) || b.wrecked || b.origin != t || areaBelts.Contains(b)) continue;
+                var w = Grid.ToWorld(t); float dx = w.x - p.x, dz = w.z - p.z;
+                if (dx * dx + dz * dz <= r2) areaBelts.Add(b);
+            }
+        }
+        // how many items E would reach here (the hint, and "Pack full" vs "nothing here")
+        public static int AreaItems(Vector3 p, float r)
+        {
+            int n = 0; float r2 = r * r;
+            foreach (var q in Spill.All) { if (!q) continue; var v = q.transform.position - p; v.y = 0; if (v.sqrMagnitude <= r2) n += q.ore.Count; }
+            BeltsNear(p, r); foreach (var b in areaBelts) n += b.Count;
+            return n;
+        }
+        // the sim's part, open to tests: take every item in reach that room() lets in, add() it; returns how many
+        public static int PickAreaAt(Vector3 p, float r, System.Func<OreType, bool> room, System.Action<OreType> add)
+        {
+            int n = 0; float r2 = r * r;
+            for (int i = Spill.All.Count - 1; i >= 0; i--)
+            {
+                var q = Spill.All[i]; if (!q) continue;
+                var v = q.transform.position - p; v.y = 0; if (v.sqrMagnitude > r2) continue;
+                while (q && q.ore.Count > 0 && room(q.ore[q.ore.Count - 1])) { add(q.TakeOne()); n++; }
+            }
+            BeltsNear(p, r);
+            foreach (var b in areaBelts)
+            {
+                int j = 0;
+                while (j < b.Count) { var t = b.TypeAt(j, b.origin); if (room(t)) { add(b.TakeAt(j, b.origin)); n++; } else j++; }
+            }
+            if (n > 0) Telemetry.Log("pick_area", "n", n);
+            return n;
+        }
+
         static CmdResult ApplyPickUp(Cmd c)
         {
             var en = Who(c.player);

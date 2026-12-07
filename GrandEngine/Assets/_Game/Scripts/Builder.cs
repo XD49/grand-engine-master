@@ -122,7 +122,7 @@ namespace GrandEngine
                     if (far) { if (In.LeftDown || In.Down(K.Rotate) || In.RightDown) Refuse(Tune.TooFar); }
                     else
                     {
-                        if (In.LeftDown) { if (hover is Splitter) Send(CmdKind.Click, at, id: hover.id); else if (hover is Assembler) hover.Click(); else if (Hud.Openable(hover)) Hud.OpenWindow(hover); } // C4 P3: held ore + click = the tray insert
+                        if (In.LeftDown) { if (hover is Splitter) Send(CmdKind.Click, at, id: hover.id); else if (Hud.Openable(hover)) Hud.OpenWindow(hover); } // C4 P3: held ore + click = the tray insert
                         if (In.Down(K.Rotate)) Send(CmdKind.Rotate, at, -1); // PF-3: R turns it in place (the sim keeps its contents)
                         if (In.RightHeld) HoldRemove(at);
                     }
@@ -331,9 +331,10 @@ namespace GrandEngine
                 return null;
             }
             if (k == BKind.Tap) return !Heat.IsTapPlace(origin) ? Heat.OffPlace : Grid.Free(origin) ? null : "Tile is taken"; // C1-4: only on a Tap place
+            if (k == BKind.Splitter) // PF-4 item 11: onto belts of its own facing (it replaces them), else 2 free tiles as before
+                return !Splitter.TileOk(origin, dir) ? "Tile is taken" : !Splitter.TileOk(origin + Grid.Dirs[(dir + 1) % 4], dir) ? "Splitter needs 2 free tiles" : null;
             if (!Grid.Free(origin)) return "Tile is taken";
             if (k == BKind.Rack && !Zone.NearEngine(origin)) return "Racks go next to the engine (within 2 tiles)";
-            if (k == BKind.Splitter && !Grid.Free(origin + Grid.Dirs[(dir + 1) % 4])) return "Splitter needs 2 free tiles";
             return null;
         }
 

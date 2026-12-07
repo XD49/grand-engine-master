@@ -9,9 +9,10 @@ namespace GrandEngine
     public partial class Hud
     {
         public static Building Open;
-        public static bool Openable(Building b) => b is Chest || b is Drill || b is Inserter || b is EngineDock || b is Lab || b is Smelter || b is BurnerDrill || b is Tap || b is GroundShaft; // C1-4: + Tap, Ground Shaft
+        public static bool Openable(Building b) => b is Chest || b is Drill || b is Inserter || b is EngineDock || b is Lab || b is Smelter || b is BurnerDrill || b is Tap || b is GroundShaft || b is Assembler; // C1-4: + Tap, Ground Shaft; PF-4: + the Fitter (its recipe book)
         public static void OpenWindow(Building b)
         {
+            if (b is Assembler a) { OpenBook(a); return; } // PF-4 item 2: the Fitter's window is its recipe book (E, a click, both views)
             Open = b; InvOpen = TechOpen = false; Book = null;
             Telemetry.Log("window", "name", b.kind == BKind.Chest ? "chest" : b is EngineDock ? "engine" : b.kind.ToString().ToLower());
         }

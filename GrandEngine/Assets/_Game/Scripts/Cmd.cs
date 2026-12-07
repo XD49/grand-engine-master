@@ -52,6 +52,7 @@ namespace GrandEngine
         CraftClip,  // Lead review fix 3: b = how many clips to queue (MAKE > FIGHT clip tile; iron bars from the player's stack)
         Shoot,      // M0-3 (Coder 2, CmdFight.cs): id = the shot's aim (Cmds.Shoot), b = 1 from the bot; the host takes the round and raycasts
         Strike,     // M0-3 (Coder 2, CmdFight.cs): id = the aimed point (Cmds.Strike), a = grade; the host lands a stored Power Stroke
+        PickArea,   // PF-4 item 5: E held: every loose item and belt item within pickup_radius_m of the player into the pack (CmdItems.cs)
     }
 
     public struct Cmd
@@ -179,6 +180,7 @@ namespace GrandEngine
                 {
                     var nodes = Tech.Nodes;
                     if (c.a < 0 || c.a >= nodes.Length) return No("no such research");
+                    if (Tech.NoLabYet) return No(Tech.NoLabText); // PF-4 item 9: the tree reads from the start, research starts after the first Lab
                     bool wasQueued = Tech.Queued(nodes[c.a]);
                     int got = Tech.Click(nodes[c.a]);
                     return got > 0 ? Done(got) : wasQueued ? Done(3) : No("not ready"); // 1 started, 2 queued, 3 taken out of the queue
@@ -197,6 +199,7 @@ namespace GrandEngine
                 case CmdKind.Trash: return ApplyTrash(c);
                 case CmdKind.CraftClip: return ApplyCraftClip(c);
                 case CmdKind.PickUp: return ApplyPickUp(c);
+                case CmdKind.PickArea: return ApplyPickArea(c);
                 case CmdKind.Mine: return ApplyMine(c);
                 case CmdKind.Shoot: return ApplyShoot(c);
                 case CmdKind.Strike: return ApplyStrike(c);
@@ -239,7 +242,7 @@ namespace GrandEngine
                 case BKind.Lab: Lab.Make(origin, c.dir); break;
                 case BKind.Turret: Turret.Make(origin, c.dir); break;
                 case BKind.Belt: lastBelt[c.player] = BeltTile.Make(origin, c.dir).id; break;
-                case BKind.Splitter: Splitter.Make(origin, c.dir); break;
+                case BKind.Splitter: PlaceSplitter(en, origin, c.dir); break;
                 case BKind.Tap: Tap.Place(origin); break; // C1-4 (Builder.Check has refused anything off a Tap place)
                 case BKind.Shaft: GroundShaft.Make(origin); break;
                 case BKind.BurnerArm: BurnerArm.Make(origin, c.dir); break;
@@ -251,6 +254,25 @@ namespace GrandEngine
                 case BKind.BigDrill: BurnerDrill.Make(origin, c.dir, true); break; // C1-5: the heat drill
             }
             return Done();
+        }
+
+        // PF-4 item 11: a splitter onto belts of its own facing replaces them: the belts go back to the pack, their items stay on
+        // the splitter on their lanes (what does not fit goes to the pack)
+        public static Splitter PlaceSplitter(Engineer en, Vector2Int origin, int dir)
+        {
+            var lanes = new[] { new List<OreType>(), new List<OreType>() };
+            foreach (var t in new[] { origin, origin + Grid.Dirs[(dir + 1) % 4] })
+            {
+                var b = Grid.At(t);
+                if (!Splitter.Replaces(b, dir)) continue;
+                var got = ((BeltTile)b).DrainLanes(); lanes[0].AddRange(got[0]); lanes[1].AddRange(got[1]);
+                GameState.Stock[(int)BKind.Belt]++;
+                Grid.Remove(b);
+                Telemetry.Log("splitter_on_belt", "tile", t.ToString(), "items", got[0].Count + got[1].Count);
+            }
+            var s = Splitter.Make(origin, dir);
+            for (int l = 0; l < 2; l++) foreach (var o in lanes[l]) if (!s.Seed(l, o)) { if (en != null) en.Add(o); }
+            return s;
         }
 
         // Pick a building back up. Whatever ore it held goes into the player's carry stack (Factorio-style).
