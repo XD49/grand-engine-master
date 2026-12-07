@@ -398,3 +398,8 @@ Branch `coder1/m1v2-ore-look`, cut from `main` after PF-5 is merged. The directo
 Rules as always: check isPlaying before any recompile; hands off the editor while the director plays.
 
 **PF-6 change (director, Mon 7 Dec, after the brief):** item 3 is replaced. The patches sit on ALL FOUR sides of the Engine: each side (a 90 degree arc centred on that side) gets one patch of each ore (Iron, Copper, Coal, Stone), so 16 patches, centres 40 to 100 m, gap -5 within a side. Knob `ore_patch_sides` 4 (1 = side one only, as before). The 200-seed test checks 16 patches and that every side holds all four ores. Rule 5 (fog edge, nest 15 m clear) holds on every side; a side whose patch cannot fit near the nest rolls again.
+
+**PF-6 addition (director, Mon 7 Dec): the nest spawns a lot further out, 200 m and more.**
+7. `warmth_sump_m` 100 → 220. The ground must carry it: `ground_half_m` 150 → 260 (check `Layout.MapHalf`, the raid spawn ring `Fight.EdgeFar`, the ground plane and fog still hold; the Sump keeps its edge and ring gaps). Rule 5's "nest 15 m clear of ore" then holds by distance alone; keep the check.
+8. Lead call: the first raid still comes near minute 20 of normal play. Warmth has twice the way to travel, so measure the first-raid minute with the bot model or the warmth test at 220 m and retune `warmth_spread_per_s` (and only that) until it lands between minute 18 and 24; report the number before and after. Also report how long a raid group walks from the Sump to the Engine at 220 m.
+9. Test: Sump distance from the Engine >= 200 m on 200 seeds, and it is inside the ground.
