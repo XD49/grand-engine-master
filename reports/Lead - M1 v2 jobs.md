@@ -335,3 +335,14 @@ Done list:
 7. **Build view starts at tilt 45** (director likes it); P still steps.
 8. Compile, full EditMode suite after a script reload, Play check, Play stopped at the end. One review follows.
 9. (Waits for the director.) One control scheme for both views, and placing buildings in third person from the hotbar with the ghost at the crosshair; dragging an item from the pack to the hotbar; in the build view a picked-up building item becomes a ghost when the mouse leaves the window.
+
+**PF-3 item 9, released (director's pick 7 Dec: the Lead's Factorio mapping). Push 3.**
+One control scheme, the same in both views:
+- **Left mouse = use what you hold.** A building item: place it (build view: at the mouse; third person: ghost at the crosshair, within `reach_m`). The gun: fire. Bare hands: open the building under the mouse or crosshair. E still opens too.
+- **Right mouse held = take from the world.** Mine the ore tile; pick up the building (0.3 s hold). Gun out: aim.
+- **Q = hold nothing** (item away; with the gun out, Q keeps its strike call; seated, engine gas).
+- **R = rotate**, the held ghost or the placed building pointed at.
+- **Hotbar 1-0 selects what you hold in both views**; in third person the selected building shows as a ghost at the crosshair, as Minecraft.
+- **Pack window (Tab):** click an item to pick its icon up; drop it on a hotbar slot to assign it. In the build view, moving a picked-up building item off the window turns it into the placing ghost.
+- **Your own shots never hurt your own buildings** (Lead call, as Factorio): check what bullets do to our buildings now; they must do no damage and the shot is not blocked from hitting a raider standing behind... keep it simple: no damage; say what you found. With the gun out, left mouse never opens or places.
+- Update every on-screen hint to the new keys; remove hints for keys that changed. One test per rule that lives in the sim; Play check in both views.
