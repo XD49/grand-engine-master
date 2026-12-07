@@ -52,6 +52,7 @@ namespace GrandEngine
             body.gameObject.SetActive(false);
             cc.enabled = false;
             mineProgress = 0;
+            Hud.InvOpen = false; Builder.ClearAim(); // PF-3 review: going down closes the pack and drops the cursor item
             int n = P.spilled;
             if (flash) EngineCore.I?.Flash?.Invoke(n > 0 ? $"YOU WENT DOWN   {n} items spilled where you fell" : "YOU WENT DOWN", new Color(1f, 0.3f, 0.25f));
         }
@@ -129,9 +130,10 @@ namespace GrandEngine
                 Hint = $"Drop pod on its way... {Mathf.CeilToInt(p.deadT)}";
                 if (!podSent && p.deadT <= 0.6f) { podSent = true; DropPod.Make(PodPos, 0.6f); }
                 Frame(null, Vector2Int.one, false); // PF-1 review: no frame while down
+                ClearAimTick();
                 return;
             }
-            if ((Shift.I && Shift.I.Modal) || Hud.Typing) { Frame(null, Vector2Int.one, false); return; }
+            if ((Shift.I && Shift.I.Modal) || Hud.Typing) { Frame(null, Vector2Int.one, false); ClearAimTick(); return; }
             dashCd -= Time.deltaTime; dashT -= Time.deltaTime;
             RevLockTick();
             if (Fight.On && !RevLock && !Raider.KnockedDown(id) && In.Down(K.Overdrive) && dashCd <= 0f && !(EngineCore.I && EngineCore.I.State == EngineState.Report)) Dash();
@@ -463,9 +465,10 @@ namespace GrandEngine
         public Building AimB, FarB; public Vector2Int? AimTile, FarTile;
         // PF-3 item 9: where the crosshair meets the ground (within reach + 8 m): the held building's ghost goes there in third person
         public static Vector3? CrossGround;
+        void ClearAimTick() { AimB = FarB = null; AimTile = FarTile = null; CrossGround = null; } // PF-3 review: also when Update returns before Act
         void AimTick()
         {
-            AimB = FarB = null; AimTile = FarTile = null; CrossGround = null;
+            ClearAimTick();
             var cam = Camera.main; if (!IsoCamera.Third || !cam) return;
             if (In.FakeMouseWorld.HasValue) { CrossGround = In.FakeMouseWorld; return; } // tests and the Play check aim with the fake mouse
             var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));

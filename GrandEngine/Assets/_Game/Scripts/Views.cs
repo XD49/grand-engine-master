@@ -47,6 +47,7 @@ namespace GrandEngine
             if (b.wrecked != shownWreck)
             {
                 shownWreck = b.wrecked;
+                top = -1f; // PF-3 review: a wreck is squashed to 0.35 of its height; measure the pick height again (and after a repair)
                 if (shownWreck)
                 {
                     rends = GetComponentsInChildren<Renderer>();

@@ -1026,19 +1026,19 @@ namespace GrandEngine
         // PF-3 item 9 (Lead call, as Factorio): your own shots never hurt your own buildings. They never did damage (only raiders,
         // nests and dummies take it), but a building's boxes stopped the round, so a raider behind a wall or a machine was safe.
         // Now the round passes through every building (anything under a View) and goes on to what is behind.
-        static readonly RaycastHit[] shotHits = new RaycastHit[24];
+        // PF-3 review: one nearest-hit cast at a time, restarting just past each own building, so a shot across a long belt line or
+        // wall row never drops the raider behind it (an unsorted NonAlloc buffer could). Capped so a wall of colliders cannot stall a frame.
         public static bool ShotRay(Vector3 from, Vector3 dir, float range, out RaycastHit hit)
         {
-            hit = default;
-            int n = Physics.RaycastNonAlloc(from, dir, shotHits, range, ShotMask, QueryTriggerInteraction.Ignore);
-            float best = float.MaxValue; bool any = false;
-            for (int i = 0; i < n; i++)
+            float gone = 0f;
+            for (int i = 0; i < 256 && gone < range; i++)
             {
-                var h = shotHits[i];
-                if (h.distance >= best || h.collider.GetComponentInParent<View>()) continue; // our own building: the round goes through
-                best = h.distance; hit = h; any = true;
+                if (!Physics.Raycast(from, dir, out hit, range - gone, ShotMask, QueryTriggerInteraction.Ignore)) return false;
+                if (!hit.collider.GetComponentInParent<View>()) { hit.distance += gone; return true; } // not ours: this is what the round hits
+                float step = hit.distance + 0.01f; // our own building: the round goes through
+                from += dir * step; gone += step;
             }
-            return any;
+            hit = default; return false;
         }
         internal static bool HostShoot(Vector3 from, Vector3 dir, Vector3 muzzle)
         {

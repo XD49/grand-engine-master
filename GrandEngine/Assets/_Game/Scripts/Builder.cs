@@ -15,6 +15,8 @@ namespace GrandEngine
         // Engine) and whether it is out of reach; the ore tile under the mouse (none under a building) and whether it is out of reach
         public static Building HoverB; public static bool HoverFar;
         public static Vector2Int? MouseOre; public static bool MouseOreFar;
+        // PF-3 review: nothing aimed at or carried on the cursor survives a new game, a test, or going down
+        public static void ClearAim() { HoverB = null; HoverFar = false; MouseOre = null; MouseOreFar = false; Engineer.CrossGround = null; Hud.CursorK = -1; }
         public bool on;
         public BKind sel = BKind.Belt;
         public int dir;
@@ -190,6 +192,8 @@ namespace GrandEngine
                                 var step = axis == 0 ? new Vector2Int((int)Mathf.Sign(d.x), 0) : new Vector2Int(0, (int)Mathf.Sign(d.y));
                                 int nd = System.Array.IndexOf(Grid.Dirs, step);
                                 if (lastBelt == last.Value && nd == (lastBeltDir + 2) % 4) break; // never fold back over the line
+                                // PF-3 review: the next tile out of reach stops the drag here (no turned belt, no gap); walk closer and it goes on
+                                if (!Tune.InReach(eng.transform.position, last.Value + step, Vector2Int.one)) { Status = Tune.TooFar; break; }
                                 dir = nd;
                                 if (lastBelt == last.Value) { lastBeltDir = nd; Send(CmdKind.Rotate, last.Value, nd, b: 1); } // turns it only if it was laid
                                 last = last.Value + step;

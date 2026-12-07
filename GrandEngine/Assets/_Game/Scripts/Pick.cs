@@ -11,9 +11,10 @@ namespace GrandEngine
         public const float Step = 0.05f;
         static float MaxTop => 6f;
 
-        // how tall a building stands as seen (its view's meshes), else aim_building_top_m (tests without views)
+        // how tall a building stands as seen (its view's meshes; a plain belt: BeltDraw.Top), else aim_building_top_m (tests without views)
         public static float Top(Building b)
         {
+            if (BeltDraw.Draws(b)) return BeltDraw.Top; // PF-3 review: plain belts are drawn flat with no view; at 1.6 m a tilted mouse picked the belt in front
             var v = b != null ? Views.Get(b.id) : null;
             return v ? v.Top : Knobs.Get("aim_building_top_m", 1.6f);
         }

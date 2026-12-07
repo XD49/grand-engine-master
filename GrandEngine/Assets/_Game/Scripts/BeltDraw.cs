@@ -82,6 +82,9 @@ namespace GrandEngine
 
         // only the plain belt kind (an underground piece or a splitter draws itself)
         static bool Plain(Building b) => b != null && b.GetType() == typeof(BeltTile);
+        // PF-3 review: a plain belt has no view, so the pick asks here: the track (0.12 thick) and its chevrons, with room for the items on it
+        public const float Top = 0.2f;
+        public static bool Draws(Building b) => Plain(b);
 
         // the dirty chunks' lists, from the grid
         static readonly List<Vector2Int> keys = new List<Vector2Int>();

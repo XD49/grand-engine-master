@@ -56,6 +56,20 @@ namespace GrandEngine.Tests
             Assert.AreEqual(new Vector2Int(0, 2), Grid.ToTile(g), "placing still uses the ground tile");
         }
 
+        // PF-3 review: a plain belt has no view (BeltDraw draws it flat); the pick uses its real height, so a 45 degree ray over a belt
+        // picks the tile behind, not the belt in front
+        [Test]
+        public void Pick_AFlatBelt_DoesNotCatchTheRayOverIt()
+        {
+            var dir = new Vector3(0f, -1f, 1f).normalized;
+            var ray = new Ray(new Vector3(0f, 0f, 2f) - dir * 14f, dir);
+            BeltTile.Make(new Vector2Int(0, 1), 0);
+            Assert.AreEqual(BeltDraw.Top, Pick.Top(Grid.At(new Vector2Int(0, 1))), 1e-4f);
+            Assert.IsNull(Pick.Along(ray, out var g), "the ray passes over the belt at 0.5 m or more");
+            var front = BeltTile.Make(new Vector2Int(0, 2), 0);
+            Assert.AreSame(front, Pick.Along(ray, out g), "the belt under the mouse's ground tile is picked");
+        }
+
         // item 4: R turns a placed building in place by hand: the drill keeps its held coal, its out tile moves; out of reach refused
         [Test]
         public void Rotate_InPlace_KeepsContents_RefusedOutOfReach()
@@ -119,6 +133,21 @@ namespace GrandEngine.Tests
             Assert.IsTrue(Physics.Raycast(new Vector3(0, 1, -295), Vector3.back, out var plain, 50f) && plain.collider.gameObject == wall, "(the building is in the way)");
             Object.DestroyImmediate(behind); Physics.SyncTransforms();
             Assert.IsFalse(Fight.ShotRay(new Vector3(0, 1, -295), Vector3.back, 50f, out _), "nothing behind: no hit (the building is never hit)");
+        }
+
+        [Test] // PF-3 review: a shot across a long row of our buildings (a belt line, a wall row) still hits the raider behind it
+        public void OwnShots_Through30Buildings_StillHitTheTarget()
+        {
+            for (int i = 0; i < 30; i++)
+            {
+                var b = GameObject.CreatePrimitive(PrimitiveType.Cube); objs.Add(b); b.transform.position = new Vector3(0, 1, -400 - i * 1.0f);
+                b.AddComponent<ShaftView>();
+            }
+            var target = GameObject.CreatePrimitive(PrimitiveType.Cube); objs.Add(target); target.transform.position = new Vector3(0, 1, -440);
+            Physics.SyncTransforms();
+            Assert.IsTrue(Fight.ShotRay(new Vector3(0, 1, -395), Vector3.back, 80f, out var hit), "the round reaches the target");
+            Assert.AreSame(target.GetComponent<Collider>(), hit.collider);
+            Assert.AreEqual(44.5f, hit.distance, 0.05f, "the distance is from the muzzle (for the falloff)");
         }
     }
 }
