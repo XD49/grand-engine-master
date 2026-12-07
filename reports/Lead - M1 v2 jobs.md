@@ -216,6 +216,28 @@ Starts after your pushes 2 and 3 are merged (review is running). Branch `coder2/
 
 ---
 
+## Coder 2, job C2-B: "Turret, wall and first guns"
+Director's yes Mon 7 Dec 08:31 (card lead-run-days: one coder job a day, this one first). Serves ROADMAP milestone 1. Branch `coder2/m1v2-defence` from `main`. One push if you can; tokens are tight (about 7% of the week above the reserve).
+
+**Goal:** the first raid of the 30 minutes can be held with things the factory makes: turrets fed with clips, walls, and the Master's own gun.
+
+**Read first:** `Unlocks.cs`, `techs.csv`, `recipes.csv` (Coder 1's, merged in C1-5). The technologies Turret, Wall and First guns exist there (10 packs each). `Fight.QueueClip` already checks `Unlocks.Has("firstguns")`. Building kinds from C1-4: `BKind.Tap`, `BKind.Shaft`, `BKind.BurnerArm` (the Tap's warmth rate can now be real).
+
+**Done list:**
+- [ ] Turret, wall and the hand gun with its clips can be built or made only after their technology is done. Before that they are not shown (the C1-5 rule: locked items are hidden). Use the ids in `techs.csv`; do not invent new ones.
+- [ ] Recipes as on the numbers page: turret = 10 copper bars + 10 gears + 20 iron bars, 8 s; wall = 5 bricks, 0.5 s; clip = 4 iron bars, 1 s. If a row is already in `recipes.csv`, use it; if one is missing, add it and say so in the hand-over.
+- [ ] Turret: needs no heat. Takes clips by hand and from an arm. Fires at raiders in range. Health 400, range 18 tiles, 10 shots a clip: all knobs, marked [memory] (Factorio's gun turret, not checked yet).
+- [ ] Wall: ONE kind only (director, 1 Dec: "the same as Factorio first, a medium wall that could break"). 4 m tall, health 350 as a knob [memory]. Raiders chew through it when it is in their way; the hole is where they come in. The see-through fade behind the camera stays.
+- [ ] Hand gun: the Master in third person fires clips from the pack. Clips are made by hand or in a Fitter. No clips, no shots.
+- [ ] What Siphons steal, under the new factory: the Engine trays are gone (DEL-1). Rule that stays locked (card sys-siphon-take-ore): nearest loot first; nothing left to steal = they attack the nearest factory building. List what counts as loot now (chests, drill and smelter contents, loaded belts) and make it work.
+- [ ] The old tier-1 reward (pry bar, "TIER 1 COMPLETE") stays off (director, 7 Dec, card lead-tier-reward). Remove nothing; leave it switched off.
+- [ ] Kindler, Knocker, swarm, Caller and ranged raider stay off.
+- [ ] Tests: locked = cannot be placed or made; a turret with clips kills a Siphon pack of 4 and an empty one does not fire; a wall takes 350 damage then opens; a Siphon with no loot attacks a building; clips leave the pack one per reload.
+- [ ] Compile and EditMode tests green on PC1. Do not edit Coder 1's files beyond rows in the csv tables; list any line you had to touch.
+- [ ] Hand-over note with each line ticked and its proof. Then stop: one review follows (director's rule, 7 Dec: one paid review for every job), then the Lead merges.
+
+---
+
 ## Scale: many items on belts (director, 7 Dec)
 The director's rule: Factorio is built so that a huge number of items can ride belts, and our tech must allow the same. This is a rule for every factory job from now on, and job C1-3 carries the first proof.
 

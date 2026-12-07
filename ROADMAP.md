@@ -27,14 +27,14 @@ See `reports/Lead - Milestone 1 v2.md`. Jobs and done lists: `reports/Lead - M1 
 | Seat | NOW | NEXT |
 |---|---|---|
 | Lead | Plan, design, numbers, merges | Milestone 2 page |
-| Coder 1 | Stopped for tokens (C1-1 to C1-5 and DEL-1 merged) | C1-6 new bot, DEL-2, scale job 2 |
-| Coder 2 | Stopped (C2-A merged) | C2-B turret, wall and first guns behind research, after C1-5 |
+| Coder 1 | Waiting: one coder job a day (director, 7 Dec). Next up Tue 8 Dec | C1-6 new bot with the whiteout fog settings; then rhythm mining on the ore patches, DEL-2, scale job 2 |
+| Coder 2 | **C2-B turret, wall and first guns** (Mon 7 Dec) | Stop after the hand-over |
 | QA (PC1) | Owed reports on the waiting branches, then each new branch | Bot baseline after C1-6 |
 | Art and Layout | On call | Grey boxes for the Engine, Tap, Ground Shaft, smelter |
 | UI, Sound, Grand Mechanist, Systems, Level Designer | **Parked** | Sound and UI return for the feel pass after M1 is fun |
 
 ## 5. Open decisions (the director)
-- None blocking M1. The numbers marked [mine] on the numbers page are tuned by play.
+- None blocking M1. Answered 7 Dec on the board: one coder job a day until the Fri 11 Dec reset; whiteout fog; rhythm hand mining moves onto the ore patches; one paid review for every job; the [mine] numbers stay and are tuned by play; seven technologies; the old tier-1 reward stays off; sound stays parked (freeze sound B is picked).
 
 ## 6. Locked
 See `reports/Studio - Locked.md`, section "Direction v2" at the top.
