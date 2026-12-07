@@ -27,8 +27,8 @@ See `reports/Lead - Milestone 1 v2.md`. Jobs and done lists: `reports/Lead - M1 
 | Seat | NOW | NEXT |
 |---|---|---|
 | Lead | Plan, design, numbers, merges | Milestone 2 page |
-| Coder 1 | **C1-5b whiteout fog + rhythm mining on the ore patches** (Mon 7 Dec) | Fixes from the director's play; after the Fri reset: C1-6 new bot, DEL-2, scale job 2 |
-| Coder 2 | **C2-B turret, wall and first guns** (Mon 7 Dec) | Stop after the hand-over |
+| Coder 1 | Stopped (C1-5b whiteout + rhythm mining merged 7 Dec). On call for fixes from the director's play | After the Fri reset: C1-6 new bot, DEL-2, scale job 2 |
+| Coder 2 | Stopped (C2-B turret, wall, first guns merged 7 Dec). On call for fixes from the director's play | Milestone 2 fight work |
 | QA (PC1) | Owed reports on the waiting branches, then each new branch | Bot baseline after C1-6 |
 | Art and Layout | On call | Grey boxes for the Engine, Tap, Ground Shaft, smelter |
 | UI, Sound, Grand Mechanist, Systems, Level Designer | **Parked** | Sound and UI return for the feel pass after M1 is fun |
