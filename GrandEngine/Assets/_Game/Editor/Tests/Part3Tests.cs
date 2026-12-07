@@ -245,7 +245,7 @@ namespace GrandEngine.Tests
         [Test]
         public void BuildTilt_CyclesThreePresets_AndTheCursorHitsTheSameTileAtEach()
         {
-            Assert.AreEqual(90f, Knobs.Get("build_cam_pitch", 90f), "default 90");
+            Assert.AreEqual(45f, Knobs.Get("build_cam_pitch", -1f), "PF-3: the build view starts at 45");
             Assert.AreEqual(60f, IsoCamera.NextPitch(90f));
             Assert.AreEqual(45f, IsoCamera.NextPitch(60f), "PF-2: a 45 step");
             Assert.AreEqual(35f, IsoCamera.NextPitch(45f));

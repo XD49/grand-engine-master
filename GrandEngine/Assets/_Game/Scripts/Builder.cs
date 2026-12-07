@@ -11,11 +11,17 @@ namespace GrandEngine
     public class Builder : MonoBehaviour
     {
         public static Builder I;
+        // PF-3: what the mouse points at in the build view (set every frame; null in third person): the building as seen (not the
+        // Engine) and whether it is out of reach; the ore tile under the mouse (none under a building) and whether it is out of reach
+        public static Building HoverB; public static bool HoverFar;
+        public static Vector2Int? MouseOre; public static bool MouseOreFar;
+        // PF-3 review: nothing aimed at or carried on the cursor survives a new game, a test, or going down
+        public static void ClearAim() { HoverB = null; HoverFar = false; MouseOre = null; MouseOreFar = false; Engineer.CrossGround = null; Hud.CursorK = -1; }
         public bool on;
         public BKind sel = BKind.Belt;
         public int dir;
         public string Status = "";
-        Transform ghost, arrow, box;
+        Transform ghost, arrow, box, outPlate;
         Material okMat, badMat, coldMat;
         Vector2Int? last;
         Vector2Int? lastBelt;  // the tile of the belt this drag last sent a place for
@@ -38,6 +44,7 @@ namespace GrandEngine
             b.ghost = new GameObject("Ghost").transform;
             b.box = Prim.Box("GhostBox", b.ghost, new Vector3(0.95f, 0.3f, 0.95f), Vector3.zero, Color.white, false).transform;
             b.arrow = Prim.Box("GhostArrow", b.ghost, new Vector3(0.25f, 0.35f, 0.25f), new Vector3(0, 0, 0.4f), Color.white, false).transform;
+            b.outPlate = Prim.Box("GhostOut", b.ghost, new Vector3(0.45f, 0.05f, 0.45f), new Vector3(-0.25f, 0f, 0.75f), Color.white, false).transform; // PF-3: a drill's out tile
             b.ghost.gameObject.SetActive(false);
             return b;
         }
@@ -48,6 +55,9 @@ namespace GrandEngine
         Vector2Int anchor;
         int axis = -1; // -1 not decided, 0 along x, 1 along y
 
+        // PF-3: buildings whose facing matters (they move or put things out one way); the ghost shows their arrow
+        public static bool HasFacing(BKind k) => k == BKind.Belt || k == BKind.Splitter || k == BKind.Underground || k == BKind.Smelter || k == BKind.Forge
+            || k == BKind.Drill || k == BKind.BigDrill || k == BKind.Assembler || k == BKind.Inserter || k == BKind.Arm || k == BKind.BurnerArm;
         static int SizeOf(BKind k) => k == BKind.Drill || k == BKind.BigDrill || k == BKind.Turret ? 2 : 1; // C1-5: the heat drill is 2 x 2 like the burner drill
 
         void Update()
@@ -59,18 +69,20 @@ namespace GrandEngine
             if (!Hud.WindowOpen && !(In.ShiftHeld && !IsoCamera.Third) && !Hud.Typing)
                 for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i]) && Quick.Ok(Quick.Slot[i]) && !Item.IsBuilding(Quick.Slot[i])) Quick.Hold(Quick.Slot[i]);
             // PF-2: Q puts what is in hand away (bare hands), both views; not while Q is the engine's gas or the gun's strike call
+            HoverB = null; MouseOre = null; // PF-3: set again below in the build view
             var en0 = EngineCore.I;
             bool qIsGas = en0 && en0.Running && (!EngineCore.Continuous || Engineer.Seated);
             if (In.Down(K.Gas) && !Fight.On && !qIsGas && !Hud.WindowOpen && !Hud.Typing && (on || Quick.HeldItem != Item.None))
             { on = false; Quick.HeldItem = Item.None; Quick.Held2 = -1; Quick.HeldN = 0; Telemetry.Log("hold", "item", "none"); }
-            if (IsoCamera.Third) { on = false; ghost.gameObject.SetActive(false); ShowSlots(null); return; } // v8: no building in Fight mode (third person part 1: building only in the Build view)
+            bool third = IsoCamera.Third;
+            // PF-3 item 9: one scheme for both views. The gun out (or the relic / rev view, seated) = no building in hand
+            if (third && (Fight.On || !Engineer.FreeLook)) { on = false; ghost.gameObject.SetActive(false); ShowSlots(null); return; }
             if ((Shift.I && Shift.I.Modal) || Hud.Typing) { ghost.gameObject.SetActive(false); return; }
-            // third person part 2: B is the view toggle now (IsoCamera.SetMode); 1-0 pick a building here
-            // v6.4: 1-0 follow the quickbar (set it from the inventory, TAB)
-            // C4 P1: Shift + 1-0 pick from row 2 (iso only, and this is the iso view)
+            // v6.4: 1-0 follow the quickbar (set it from the inventory, TAB); PF-3 item 9: in both views
+            // C4 P1: Shift + 1-0 pick from row 2 (iso only)
             if (!Hud.WindowOpen)
             {
-                bool row2 = In.ShiftHeld;
+                bool row2 = In.ShiftHeld && !third;
                 for (int i = 0; i < Hot.Length; i++)
                 {
                     if (!In.Down(Hot[i])) continue;
@@ -79,13 +91,21 @@ namespace GrandEngine
                 }
             }
 
+            if (third) { ThirdPerson(eng); return; }
             bool overUi = Hud.OverUI(In.Mouse);
             bool hasGround = In.MouseGround(out var mp);
             var tile = Grid.ToTile(mp);
-            var hover = hasGround ? Grid.At(tile) : null;
+            // PF-3: the building under the mouse is the whole building as seen (Pick), not only its base tiles
+            var hover = hasGround && !overUi ? Pick.UnderMouse(out _, out _) : null;
+            var me = eng != null ? eng.transform.position : Vector3.zero;
+            bool hoverFar = hover != null && !Tune.InReach(me, hover);
+            HoverB = hover is EngineDock ? null : hover; HoverFar = hoverFar;
+            // PF-3: the ore tile under the mouse (no building on it) for right-mouse mining, same reach as third person
+            if (hasGround && !overUi && hover == null && Grid.At(tile) == null && OrePatches.HasOre(tile)) { MouseOre = tile; MouseOreFar = !HandMine.InReach(me, tile); }
 
             if (!on)
             {
+                Status = (HoverB != null && hoverFar) || (MouseOre.HasValue && MouseOreFar) ? Tune.TooFar : ""; // PF-3: out of reach says so
                 ghost.gameObject.SetActive(false);
                 ShowSlots(null);
                 var ruin = hasGround && hover == null && !overUi ? Ruin.At(tile) : null;
@@ -97,9 +117,15 @@ namespace GrandEngine
                 }
                 if (hover != null && !overUi)
                 {
-                    if (In.LeftDown) { if (hover is Splitter) Send(CmdKind.Click, tile, id: hover.id); else if (hover is Assembler) hover.Click(); else if (Hud.Openable(hover)) Hud.OpenWindow(hover); } // C4 P3: held ore + click = the tray insert
-                    if (In.Down(K.Rotate)) Send(CmdKind.Rotate, tile, -1);
-                    if (In.RightHeld) HoldRemove(tile);
+                    var at = hover.origin; // PF-3: the building as seen, whichever of its tiles
+                    bool far = hoverFar && !(hover is EngineDock); // the Engine keeps its own reach rules
+                    if (far) { if (In.LeftDown || In.Down(K.Rotate) || In.RightDown) Refuse(Tune.TooFar); }
+                    else
+                    {
+                        if (In.LeftDown) { if (hover is Splitter) Send(CmdKind.Click, at, id: hover.id); else if (hover is Assembler) hover.Click(); else if (Hud.Openable(hover)) Hud.OpenWindow(hover); } // C4 P3: held ore + click = the tray insert
+                        if (In.Down(K.Rotate)) Send(CmdKind.Rotate, at, -1); // PF-3: R turns it in place (the sim keeps its contents)
+                        if (In.RightHeld) HoldRemove(at);
+                    }
                 }
                 return;
             }
@@ -107,16 +133,42 @@ namespace GrandEngine
             ShowSlots(sel == BKind.Rack ? sel : (BKind?)null);
             if (!hasGround || overUi || eng == null || eng.Dead) { ghost.gameObject.SetActive(false); return; }
 
+            if (In.RightHeld && !overUi) { GhostAt(mp, tile, eng); if (hover != null && !hoverFar) HoldRemove(hover.origin); last = null; return; } // PF-2 review; PF-3: the building as seen (no building: the Engineer mines the ore under the mouse)
+            PlaceTick(mp, tile, eng, hover != null && !hoverFar ? hover : null);
+        }
+
+        // PF-3 item 9: third person holds a building too (hotbar 1-0): its ghost sits where the crosshair meets the ground, within reach
+        // (red and "Too far" past it); left mouse places, R turns the ghost; right mouse stays the Engineer's (mine, pick up)
+        void ThirdPerson(Engineer eng)
+        {
+            if (!on) { ghost.gameObject.SetActive(false); ShowSlots(null); Status = ""; return; }
+            if (In.Down(K.Rotate)) dir = (dir + 1) % 4;
+            ShowSlots(null);
+            var g = Engineer.CrossGround;
+            if (Hud.WindowOpen || !g.HasValue || eng == null || eng.Dead) { ghost.gameObject.SetActive(false); last = null; return; }
+            if (In.RightHeld) { GhostAt(g.Value, Grid.ToTile(g.Value), eng); last = null; return; }
+            PlaceTick(g.Value, Grid.ToTile(g.Value), eng, eng.AimB);
+        }
+
+        // the ghost of the held building at a ground point (a 2x2 turret / burner drill centres on it); returns its origin and why not
+        Vector2Int GhostAt(Vector3 mp, Vector2Int tile, Engineer eng) => GhostAt(mp, tile, eng, out _);
+        Vector2Int GhostAt(Vector3 mp, Vector2Int tile, Engineer eng, out string why)
+        {
             bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
-            var origin = sel == BKind.Turret || drill ? Grid.ToTile(mp - new Vector3(0.5f, 0, 0.5f)) : tile; // a 2x2 turret / burner drill centres on the cursor
-            string why = Check(sel, origin, null, eng.transform.position, dir, lastBelt);
+            var origin = sel == BKind.Turret || drill ? Grid.ToTile(mp - new Vector3(0.5f, 0, 0.5f)) : tile;
+            why = Check(sel, origin, null, eng.transform.position, dir, lastBelt);
             Status = why ?? "";
             ShowGhost(origin, why == null, IsCold(why));
             previewOn = sel == BKind.Shaft; previewAt = origin;
+            return origin;
+        }
 
-            if (In.RightHeld && !overUi) { HoldRemove(tile); last = null; return; } // PF-2 review
-            // v7.2: clicking a chest, drill, inserter or the engine opens its window, even in build mode
-            if (In.LeftDown && last == null && Hud.Openable(Grid.At(tile))) { Hud.OpenWindow(Grid.At(tile)); return; }
+        // left mouse with a building in hand, both views: place (belts drag a line); a click on a building in reach where the
+        // ghost does not fit opens it (v7.2)
+        void PlaceTick(Vector3 mp, Vector2Int tile, Engineer eng, Building near)
+        {
+            var origin = GhostAt(mp, tile, eng, out var why);
+            if (In.LeftDown && last == null && near != null && why != null && Hud.Openable(near)) { Hud.OpenWindow(near); return; } // a ghost that fits is placed first
 
             if (In.LeftHeld)
             {
@@ -140,6 +192,8 @@ namespace GrandEngine
                                 var step = axis == 0 ? new Vector2Int((int)Mathf.Sign(d.x), 0) : new Vector2Int(0, (int)Mathf.Sign(d.y));
                                 int nd = System.Array.IndexOf(Grid.Dirs, step);
                                 if (lastBelt == last.Value && nd == (lastBeltDir + 2) % 4) break; // never fold back over the line
+                                // PF-3 review: the next tile out of reach stops the drag here (no turned belt, no gap); walk closer and it goes on
+                                if (!Tune.InReach(eng.transform.position, last.Value + step, Vector2Int.one)) { Status = Tune.TooFar; break; }
                                 dir = nd;
                                 if (lastBelt == last.Value) { lastBeltDir = nd; Send(CmdKind.Rotate, last.Value, nd, b: 1); } // turns it only if it was laid
                                 last = last.Value + step;
@@ -255,8 +309,8 @@ namespace GrandEngine
         public static string Check(BKind k, Vector2Int origin, Deposit dep, Vector3 from, int dir, Vector2Int? notCross)
         {
             if (GameState.Stock[(int)k] <= 0) return Tech.Unlocked[(int)k] ? $"No {GameState.BNames[(int)k].Replace(" x2", "")} left: craft more (TAB)" : Tech.LockedText(k);
-            var c = Grid.ToWorld(origin) - from; c.y = 0;
-            if (c.magnitude > Tune.Reach) return "Too far: walk closer";
+            int sz = SizeOf(k);
+            if (!Tune.InReach(from, origin, k == BKind.Splitter ? new Vector2Int(2, 1) : new Vector2Int(sz, sz))) return Tune.TooFar; // PF-3: the one reach
             {
                 float mh = Layout.MapHalf - SizeOf(k);
                 if (Mathf.Abs(origin.x) > mh || Mathf.Abs(origin.y) > mh) return "Past the edge of the ground";
@@ -358,7 +412,12 @@ namespace GrandEngine
             ghost.position = Grid.ToWorld(origin) + off;
             ghost.rotation = Grid.Rot(dir);
             ghost.localScale = scale;
-            arrow.gameObject.SetActive(SizeOf(sel) == 1);
+            // PF-3: every building with a facing shows its arrow; a 2 x 2 drill's arrow and a plate sit on its out tile (front-left)
+            bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
+            arrow.gameObject.SetActive(HasFacing(sel));
+            arrow.localPosition = drill ? new Vector3(-0.25f, 0.175f, 0.55f) : new Vector3(0f, 0.175f, 0.4f); // Prim.Box lifts by half its height
+            arrow.localScale = drill ? new Vector3(0.125f, 0.35f, 0.2f) : new Vector3(0.25f, 0.35f, 0.25f);
+            outPlate.gameObject.SetActive(drill);
             foreach (var rnd in ghost.GetComponentsInChildren<Renderer>()) rnd.sharedMaterial = ok ? okMat : cold ? coldMat : badMat;
         }
     }

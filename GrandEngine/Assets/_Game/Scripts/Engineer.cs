@@ -52,6 +52,7 @@ namespace GrandEngine
             body.gameObject.SetActive(false);
             cc.enabled = false;
             mineProgress = 0;
+            Hud.InvOpen = false; Builder.ClearAim(); // PF-3 review: going down closes the pack and drops the cursor item
             int n = P.spilled;
             if (flash) EngineCore.I?.Flash?.Invoke(n > 0 ? $"YOU WENT DOWN   {n} items spilled where you fell" : "YOU WENT DOWN", new Color(1f, 0.3f, 0.25f));
         }
@@ -128,10 +129,11 @@ namespace GrandEngine
                 ShowDown(true);
                 Hint = $"Drop pod on its way... {Mathf.CeilToInt(p.deadT)}";
                 if (!podSent && p.deadT <= 0.6f) { podSent = true; DropPod.Make(PodPos, 0.6f); }
-                MineMark(null); // PF-1 review: no frame while down
+                Frame(null, Vector2Int.one, false); // PF-1 review: no frame while down
+                ClearAimTick();
                 return;
             }
-            if ((Shift.I && Shift.I.Modal) || Hud.Typing) { MineMark(null); return; }
+            if ((Shift.I && Shift.I.Modal) || Hud.Typing) { Frame(null, Vector2Int.one, false); ClearAimTick(); return; }
             dashCd -= Time.deltaTime; dashT -= Time.deltaTime;
             RevLockTick();
             if (Fight.On && !RevLock && !Raider.KnockedDown(id) && In.Down(K.Overdrive) && dashCd <= 0f && !(EngineCore.I && EngineCore.I.State == EngineState.Report)) Dash();
@@ -326,7 +328,7 @@ namespace GrandEngine
             // M1 v2 C1-2: on the patches, the ore tile you stand on, else the one you face (none under a building)
             Vector2Int? oreTile = null; OreType oreType = default;
             AimTick();
-            if (IsoCamera.Third) // PF-2: third person mines the ore tile under the crosshair (Minecraft), within hand_mine_reach_m
+            if (IsoCamera.Third) // PF-2: third person mines the ore tile under the crosshair (Minecraft), within reach_m (PF-3)
             {
                 if (AimTile.HasValue && AimB == null && OrePatches.HasOre(AimTile.Value) && Grid.At(AimTile.Value) == null) { oreTile = AimTile; oreType = OrePatches.At(AimTile.Value, out _).type; }
             }
@@ -334,13 +336,30 @@ namespace GrandEngine
             {
                 var st = Grid.ToTile(p); var ft = Grid.ToTile(p + transform.forward * 0.9f);
                 var pt = OrePatches.HasOre(st) && Grid.At(st) == null ? st : OrePatches.HasOre(ft) && Grid.At(ft) == null ? ft : (Vector2Int?)null;
+                // PF-3: in the build view the ore tile under the mouse (in reach) wins while right mouse is held, or when you stand on none
+                var mo = Builder.MouseOre; if (mo.HasValue && !Builder.MouseOreFar && (In.RightHeld || !pt.HasValue)) pt = mo;
                 if (pt.HasValue) { oreTile = pt; oreType = OrePatches.At(pt.Value, out _).type; }
             }
             // PF-2: the building under the crosshair: E opens it, right mouse held picks it up (gun out: right mouse stays aim)
             var aimB = IsoCamera.Third && AimB != null && !(AimB is EngineDock) && !AimB.wrecked ? AimB : null;
             var openB = aimB != null && Hud.Openable(aimB) ? aimB : null;
             bool freeHands = !Fight.On && !Hud.WindowOpen && FreeLook; // PF-2 review: not in the engine's relic / rev view, not seated
-            MineMark(oreTile.HasValue && Pack.Room(oreType) > 0 && IsoCamera.Mode != ViewMode.Build ? oreTile : null); // PF-1: the tile E would mine (review: not in the build view, not with no room)
+            // PF-1: the frame on the tile E would mine; PF-3: or on the building you point at (whole), red and "Too far" out of reach
+            if (IsoCamera.Third)
+            {
+                if (aimB != null && freeHands) FrameB(aimB, false);
+                else if (FarB != null && freeHands) FrameB(FarB, true);
+                else if (oreTile.HasValue && Pack.Room(oreType) > 0) Frame(oreTile, Vector2Int.one, false);
+                else if (FarTile.HasValue && freeHands && OrePatches.HasOre(FarTile.Value) && Grid.At(FarTile.Value) == null) Frame(FarTile, Vector2Int.one, true);
+                else Frame(null, Vector2Int.one, false);
+            }
+            else
+            {
+                var hb = Builder.HoverB; var mo = Builder.MouseOre;
+                if (hb != null && !Hud.WindowOpen && !(Builder.I && Builder.I.on)) FrameB(hb, Builder.HoverFar);
+                else if (mo.HasValue && !Hud.WindowOpen) Frame(mo, Vector2Int.one, Builder.MouseOreFar || Pack.Room(OrePatches.At(mo.Value, out _).type) <= 0);
+                else Frame(null, Vector2Int.one, false);
+            }
             var chest = NearestOf<Chest>(p, 1.4f, c => true);
             var turret = chest == null ? NearestOf<Turret>(p, 2.2f, t => true) : null; // turret placing: hold E loads clips
             NearChest = chest;
@@ -352,7 +371,9 @@ namespace GrandEngine
                 : atEngine && (!Layout.MouthsOn || Layout.NearMouth(p, Layout.HandReach, false)));
             if (sealHere) Hint = Fight.CanBreach ? $"Hold E: Pry open the {Fight.SideName(sideHere)} seal" : $"The seal can be pried again in {Fight.BreachCool:0}s"; // #41 (the going-down warning is a one-time hint)
             else if (wreck != null) Hint = "Repairing... walk past wrecks to fix them";
-            else if (aimB != null && freeHands) Hint = AimHint(aimB, openB != null); // PF-2
+            else if (aimB != null && freeHands && !(Builder.I && Builder.I.on)) Hint = AimHint(aimB, openB != null); // PF-2; PF-3 item 9: not while a building is in hand (its ghost talks)
+            else if (IsoCamera.Third && freeHands && (FarB != null || (FarTile.HasValue && OrePatches.HasOre(FarTile.Value)))) Hint = Tune.TooFar; // PF-3
+            else if (!IsoCamera.Third && freeHands && !(Builder.I && Builder.I.on) && ((Builder.HoverB != null && Builder.HoverFar) || (Builder.HoverB == null && Builder.MouseOre.HasValue && Builder.MouseOreFar))) Hint = Tune.TooFar; // PF-3: the build view's mouse, the same line
             else if (pile) Hint = $"Hold E: gather the spill ({pile.ore.Count} {Ore.Name(pile.ore[0]).ToLower()})";
             else if (chest != null) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (turret != null) Hint = turret.Full ? $"Gun turret: full ({turret.rounds}/{Turret.RoundsMax} rounds)" : Turret.TakeHeldClips == null ? $"Gun turret: {turret.rounds}/{Turret.RoundsMax} rounds" : $"Hold E: load clips ({turret.rounds}/{Turret.RoundsMax} rounds)";
@@ -364,13 +385,16 @@ namespace GrandEngine
             else if (atEngine && eng.State == EngineState.Idle && eng.QueueFull && eng.Count > 0) Hint = $"Smelting queue full ({eng.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}): ignite when a batch finishes ({eng.queue[0].Left:0}s)";
             else if (forge != null) Hint = $"Hold E: collect charges ({forge.Catalysts})";
             else if (jam != null) Hint = jam.FeedsMachine ? $"Belts can't feed machines or the engine: put an inserter ({Quick.KeyFor(BKind.Inserter)}) between.   Hold E: take ore" : "Hold E: take ore off the jammed belt";
-            else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? $"Pack full ({Pack.Cap} slots)" : $"Hold E: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
+            else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? $"Pack full ({Pack.Cap} slots)" : $"Hold right mouse: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
             else if (Full) Hint = $"Pack full ({Pack.Cap} slots)";
             else Hint = "";
 
+            bool holdingB = Builder.I && Builder.I.on; // PF-3 item 9: a building in hand: left mouse places, R turns the ghost (the Builder)
+            if (aimB != null && freeHands && !holdingB && In.Down(K.Rotate) && aimB.CanRotate) Cmds.Send(new Cmd { kind = CmdKind.Rotate, tile = aimB.origin, dir = -1 }); // PF-3: R turns it in place
             if (aimB != null && freeHands && In.RightHeld && Builder.I) { Builder.I.HoldRemove(aimB.origin); mineProgress = 0; return; } // PF-2
             if (openB != null && freeHands && In.Down(K.Interact)) { Hud.OpenWindow(openB); eLatch = true; mineProgress = 0; actT = 0; return; } // PF-2
-            bool rightMine = IsoCamera.Third && freeHands && In.RightHeld && oreTile.HasValue; // PF-2: right mouse held mines too
+            if (openB != null && freeHands && !holdingB && In.LeftDown) { Hud.OpenWindow(openB); mineProgress = 0; actT = 0; return; } // PF-3 item 9: left mouse with nothing to place opens
+            bool rightMine = freeHands && In.RightHeld && oreTile.HasValue && (IsoCamera.Third || Builder.MouseOre == oreTile); // PF-2: right mouse held mines too; PF-3: in the build view, the ore tile under the mouse
             if (rightMine && !In.Held(K.Interact)) { if (Pack.Room(oreType) > 0) MineTick(oreTile.Value, In.RightDown && HandMine.Rhythm); return; }
             if (eLatch) { if (!In.Held(K.Interact)) eLatch = false; mineProgress = 0; actT = 0; return; }
             if (!In.Held(K.Interact)) { mineProgress = 0; actT = 0; return; }
@@ -431,53 +455,72 @@ namespace GrandEngine
         int aimHintId = -1; bool aimHintOpen; string aimHint;
         string AimHint(Building b, bool open)
         {
-            if (b.id != aimHintId || open != aimHintOpen) { aimHintId = b.id; aimHintOpen = open; aimHint = (open ? $"E: open the {BName(b)}   " : "") + $"Hold right mouse: pick up the {BName(b)}"; }
+            if (b.id != aimHintId || open != aimHintOpen) { aimHintId = b.id; aimHintOpen = open; aimHint = (open ? $"Click: open the {BName(b)}   " : "") + (b.CanRotate ? "R: turn   " : "") + $"Hold right mouse: pick up"; } // PF-3 item 9: the new keys
             return aimHint;
         }
 
-        // PF-2: third person aims by the crosshair. The ray from the screen centre is marched in 0.2 m steps from just short of
-        // the Engineer: it stops on a building tile (below its top) or on the ground. Both must be within hand_mine_reach_m.
-        public Building AimB; public Vector2Int? AimTile;
+        // PF-2: third person aims by the crosshair; PF-3: the ray stops in the first building it passes through below that building's
+        // top as seen (Pick), else on the ground. In reach (reach_m, the one reach): AimB / AimTile. Out of reach but within 8 m more:
+        // FarB / FarTile (the frame turns red and the hint says "Too far").
+        public Building AimB, FarB; public Vector2Int? AimTile, FarTile;
+        // PF-3 item 9: where the crosshair meets the ground (within reach + 8 m): the held building's ghost goes there in third person
+        public static Vector3? CrossGround;
+        void ClearAimTick() { AimB = FarB = null; AimTile = FarTile = null; CrossGround = null; } // PF-3 review: also when Update returns before Act
         void AimTick()
         {
-            AimB = null; AimTile = null;
+            ClearAimTick();
             var cam = Camera.main; if (!IsoCamera.Third || !cam) return;
+            if (In.FakeMouseWorld.HasValue) { CrossGround = In.FakeMouseWorld; return; } // tests and the Play check aim with the fake mouse
             var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
-            var me = transform.position; float reach = HandMine.Reach;
+            var me = transform.position; float reach = Tune.Reach;
             float t0 = Mathf.Max(0f, Vector3.Dot(me - ray.origin, ray.direction) - 1f);
-            for (float t = t0; t < t0 + reach + 8f; t += 0.2f)
-            {
-                var q = ray.origin + ray.direction * t; var tile = Grid.ToTile(q);
-                var b = Grid.At(tile);
-                if (b != null && q.y < Knobs.Get("aim_building_top_m", 1.6f)) { AimB = b; break; }
-                if (q.y <= 0f) { AimTile = tile; break; }
-            }
-            if (AimB != null) { var d = AimB.Centre - me; d.y = 0; if (d.magnitude > reach + (AimB.size.x - 1) * 0.5f) AimB = null; }
-            if (AimTile.HasValue && !HandMine.InReach(me, AimTile.Value)) AimTile = null;
+            var b = Pick.Along(ray, out var g, t0, t0 + reach + 8f);
+            if (ray.direction.y < -1e-4f && Vector3.Distance(ray.origin, g) <= t0 + reach + 8f) CrossGround = g;
+            if (b != null) { if (Tune.InReach(me, b)) AimB = b; else if (!(b is EngineDock)) FarB = b; return; }
+            if (ray.direction.y >= -1e-4f || Vector3.Distance(ray.origin, g) > t0 + reach + 8f) return; // the ground is past the march
+            var tile = Grid.ToTile(g);
+            if (HandMine.InReach(me, tile)) AimTile = tile; else FarTile = tile;
+        }
+        // the frame around a building's whole footprint (a splitter's two tiles too)
+        void FrameB(Building b, bool far)
+        {
+            var lo = new Vector2Int(int.MaxValue, int.MaxValue); var hi = new Vector2Int(int.MinValue, int.MinValue);
+            foreach (var t in b.Tiles()) { lo = Vector2Int.Min(lo, t); hi = Vector2Int.Max(hi, t); }
+            Frame(lo, hi - lo + Vector2Int.one, far);
         }
 
         // PF-1 (director's first play): a thin glowing frame on the ore tile E mines (the one you stand on, else the one you face).
         // It flares on a strike. View only; hand_mine_mark 0 = off.
         GameObject mark; Material markMat; float markFlash;
-        void MineMark(Vector2Int? t)
+        // PF-3: the same frame marks the building you point at (its whole footprint), and turns red out of reach
+        static readonly Color FrameOk = new Color(1f, 0.7f, 0.25f), FrameFar = new Color(1f, 0.2f, 0.15f);
+        void Frame(Vector2Int? t, Vector2Int size, bool far)
         {
             bool show = t.HasValue && Knobs.GetI("hand_mine_mark", 1) == 1;
             if (!show) { if (mark) mark.SetActive(false); return; }
             if (!mark)
             {
-                mark = new GameObject("Mine mark"); markMat = Prim.Emissive(new Color(1f, 0.75f, 0.3f));
+                mark = new GameObject("Mine mark"); markMat = Prim.Emissive(FrameOk);
                 for (int i = 0; i < 4; i++)
                 {
-                    bool x = i < 2; float o = (i % 2 == 0 ? 1f : -1f) * 0.48f;
-                    var b = Prim.Box("edge", mark.transform, x ? new Vector3(1.0f, 0.04f, 0.07f) : new Vector3(0.07f, 0.04f, 1.0f), x ? new Vector3(0, 0, o) : new Vector3(o, 0, 0), Color.white, false);
-                    b.GetComponent<Renderer>().sharedMaterial = markMat;
+                    var e = Prim.Box("edge", mark.transform, Vector3.one, Vector3.zero, Color.white, false);
+                    e.GetComponent<Renderer>().sharedMaterial = markMat;
                 }
             }
             mark.SetActive(true);
-            var w = Grid.ToWorld(t.Value); mark.transform.position = new Vector3(w.x, 0.16f, w.z);
+            // edges around a size.x by size.y footprint whose origin tile is t
+            float hx = size.x * 0.5f - 0.02f, hz = size.y * 0.5f - 0.02f;
+            for (int i = 0; i < 4; i++)
+            {
+                var e = mark.transform.GetChild(i); bool x = i < 2; float sg = i % 2 == 0 ? 1f : -1f;
+                e.localScale = x ? new Vector3(size.x, 0.04f, 0.07f) : new Vector3(0.07f, 0.04f, size.y);
+                e.localPosition = x ? new Vector3(0f, 0.02f, sg * hz) : new Vector3(sg * hx, 0.02f, 0f);
+            }
+            var w = Grid.ToWorld(t.Value) + new Vector3((size.x - 1) * 0.5f, 0f, (size.y - 1) * 0.5f); mark.transform.position = new Vector3(w.x, 0.16f, w.z);
             markFlash = Mathf.MoveTowards(markFlash, 0f, Time.deltaTime * 3f);
             float glow = 0.6f + 0.25f * Mathf.Sin(Time.time * 6f) + markFlash * 2.5f;
-            markMat.SetColor("_EmissionColor", new Color(1f, 0.7f, 0.25f) * glow);
+            markMat.SetColor("_EmissionColor", (far ? FrameFar : FrameOk) * glow);
+            markMat.color = far ? FrameFar : FrameOk;
         }
         void OnDestroy() { if (mark) Prim.Kill(mark); }
 

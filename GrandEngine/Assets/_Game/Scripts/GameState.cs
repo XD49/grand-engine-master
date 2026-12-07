@@ -97,7 +97,16 @@ namespace GrandEngine
         public static float MineTime => Knobs.Get("mine_time_s", 0.8f); // first-10 trial (was const 1.4)
         public const float HandFeedInterval = 0.18f;
         public const float PickupInterval = 0.04f; // v8: holding E picks up fast (was 0.12)
-        public const float Reach = 14f;
+        // PF-3: one reach for everything the player does by hand (build, mine, open, pick up, turn), Factorio's 10 tiles. Measured
+        // from the player to the nearest edge of the building (to its centre, less half its size), or to an ore tile's centre.
+        public static float Reach => Knobs.Get("reach_m", 10f);
+        public static bool InReach(Vector3 from, Vector2Int origin, Vector2Int size)
+        {
+            var c = new Vector3(origin.x + (size.x - 1) * 0.5f, 0f, origin.y + (size.y - 1) * 0.5f) - from; c.y = 0f;
+            return c.magnitude <= Reach + (Mathf.Max(size.x, size.y) - 1) * 0.5f;
+        }
+        public static bool InReach(Vector3 from, Building b) => b != null && InReach(from, b.origin, b.foot != null ? new Vector2Int(2, 1) : b.size);
+        public const string TooFar = "Too far";
 
         // Factory
         public const float BeltSpeed = 2.2f;      // tiles per second

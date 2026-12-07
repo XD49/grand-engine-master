@@ -19,6 +19,7 @@ namespace GrandEngine
             Layout.BeginWorld(); // Z2 tray upgrades start shut
             EngineCore.R = Mathf.FloorToInt(15 * Layout.Scale + 0.5f); // layout test bed: 23 at 1.5x
             GameState.Reset();
+            Builder.ClearAim(); // PF-3 review: no hover, crosshair point or cursor item left from the last game
             Layers.Setup();
             { int sd = Knobs.GetI("world_seed", 0); Random.InitState(sd != 0 ? sd : System.Environment.TickCount); } // R1c: a fixed seed for paired bot runs
             GameState.SessionStart = Time.time;

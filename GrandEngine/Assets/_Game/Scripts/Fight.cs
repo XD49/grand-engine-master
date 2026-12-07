@@ -1023,6 +1023,23 @@ namespace GrandEngine
         // (tracer, sounds, hit marker, sparks, the hit stop) is in Shot, the view's reaction to the applied command.
         public struct Shot { public Vector3 muzzle, end, at, normal; public bool hit, marker, spark, bigKill, armour; public int who; } // armour: a bounce off armour; who: the target (hit sounds, one per 60 ms each)
         public static Shot LastShot;
+        // PF-3 item 9 (Lead call, as Factorio): your own shots never hurt your own buildings. They never did damage (only raiders,
+        // nests and dummies take it), but a building's boxes stopped the round, so a raider behind a wall or a machine was safe.
+        // Now the round passes through every building (anything under a View) and goes on to what is behind.
+        // PF-3 review: one nearest-hit cast at a time, restarting just past each own building, so a shot across a long belt line or
+        // wall row never drops the raider behind it (an unsorted NonAlloc buffer could). Capped so a wall of colliders cannot stall a frame.
+        public static bool ShotRay(Vector3 from, Vector3 dir, float range, out RaycastHit hit)
+        {
+            float gone = 0f;
+            for (int i = 0; i < 256 && gone < range; i++)
+            {
+                if (!Physics.Raycast(from, dir, out hit, range - gone, ShotMask, QueryTriggerInteraction.Ignore)) return false;
+                if (!hit.collider.GetComponentInParent<View>()) { hit.distance += gone; return true; } // not ours: this is what the round hits
+                float step = hit.distance + 0.01f; // our own building: the round goes through
+                from += dir * step; gone += step;
+            }
+            hit = default; return false;
+        }
         internal static bool HostShoot(Vector3 from, Vector3 dir, Vector3 muzzle)
         {
             float range = GunRange;
@@ -1031,7 +1048,7 @@ namespace GrandEngine
             Bloom = Mathf.Min(Bloom + Knobs.Get("fight_bloom_deg", 0.08f), Knobs.Get("fight_bloom_max_deg", 2f));
             o.end = from + dir * range;
             int si = Swarm.Ray(from, dir, range, out float sd); // swarm spike: plain-data Swarmlings have no colliders
-            if (Physics.Raycast(from, dir, out var hit, si >= 0 ? sd : range, ShotMask, QueryTriggerInteraction.Ignore))
+            if (ShotRay(from, dir, si >= 0 ? sd : range, out var hit))
             {
                 o.end = o.at = hit.point; o.normal = hit.normal;
                 float dmg = GunDamage * Falloff(hit.distance);
