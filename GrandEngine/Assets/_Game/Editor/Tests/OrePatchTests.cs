@@ -54,8 +54,9 @@ namespace GrandEngine.Tests
                 Assert.AreEqual(a[k].type, b[k].type); Assert.AreEqual(a[k].x0, b[k].x0); Assert.AreEqual(a[k].y0, b[k].y0);
                 CollectionAssert.AreEqual(a[k].amt, b[k].amt, "same seed, same tiles");
                 Assert.AreEqual(OrePatches.Starting[k], a[k].type, "iron, copper, coal, stone");
-                Assert.Greater(a[k].Tiles, 150, "about 20 x 20 with an uneven edge");
-                Assert.Less(a[k].Tiles, 400, "the edge is cut");
+                int sz = Knobs.GetI("ore_patch_size", 16); // PF-2: 16 x 16 now (was 20)
+                Assert.Greater(a[k].Tiles, sz * sz * 0.4f, "about ore_patch_size square with an uneven edge");
+                Assert.Less(a[k].Tiles, sz * sz, "the edge is cut");
                 Assert.AreEqual(300, a[k].amt[a[k].Index(a[k].Centre)], "a full tile holds ore_tile_amount");
                 float body = EngineCore.Half;
                 bool inBody = a[k].x0 + a[k].w - 1 >= -body && a[k].x0 <= body && a[k].y0 + a[k].h - 1 >= -body && a[k].y0 <= body;

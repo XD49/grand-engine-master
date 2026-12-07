@@ -129,6 +129,7 @@ namespace GrandEngine
             float body = EngineCore.Half + Knobs.Get("ore_patch_engine_gap_m", 2f), gap = Knobs.Get("ore_patch_gap_m", 3f);
             body = Mathf.Max(body, Knobs.Get("ore_patch_clear_m", 74f)); // PF-1: the whole patch stays outside the old forecourt square (gasket_half_m 73.5)
             float ragged = Mathf.Clamp(Knobs.Get("ore_patch_ragged", 0.18f), 0f, 0.45f);
+            float far = Knobs.Get("ore_patch_far_m", 100f); // PF-2: every patch tile at most this far (straight line) from the Engine centre
             var list = new List<OrePatch>();
             // PF-1 (director's first play): all four on side one, the side you start on (the pod is south, -90 deg), each in its own
             // slot of the ore_side_arc_deg arc (order shuffled by the seed), out past the old forecourt line (ore_patch_min_m)
@@ -144,18 +145,18 @@ namespace GrandEngine
                     float d = Mathf.Min(Mathf.Lerp(dMin, dMax, (float)rng.NextDouble()) + tries / pushTries * pushM, Layout.MapHalf - size); // PF-1 review: inside the map
                     float sq = Mathf.Max(Mathf.Abs(Mathf.Cos(a)), Mathf.Abs(Mathf.Sin(a))); // PF-1: the band is square, like the forecourt line (max of |x|, |y|)
                     c = new Vector2Int(Mathf.RoundToInt(Mathf.Cos(a) * d / sq), Mathf.RoundToInt(Mathf.Sin(a) * d / sq));
-                    if (Free(c, size, body, gap, list)) break;
+                    if (Free(c, size, body, gap, list, far)) break;
                 }
                 if (tries >= pushTries) Telemetry.Log("ore_patch_pushed", "type", Starting[k].ToString(), "tries", tries);
                 // PF-1 review: never accept a spot that failed Free. Widen to the whole arc and band out to the map edge.
-                bool ok = Free(c, size, body, gap, list);
+                bool ok = Free(c, size, body, gap, list, far);
                 for (int w = 0; !ok && w < 4000; w++)
                 {
                     float a = (side - arc * 0.5f + arc * (float)rng.NextDouble()) * Mathf.Deg2Rad;
-                    float d = Mathf.Lerp(dMin, Layout.MapHalf - size, (float)rng.NextDouble());
+                    float d = Mathf.Lerp(dMin, Mathf.Min(far, Layout.MapHalf - size), (float)rng.NextDouble());
                     float sq = Mathf.Max(Mathf.Abs(Mathf.Cos(a)), Mathf.Abs(Mathf.Sin(a)));
                     c = new Vector2Int(Mathf.RoundToInt(Mathf.Cos(a) * d / sq), Mathf.RoundToInt(Mathf.Sin(a) * d / sq));
-                    ok = Free(c, size, body, gap, list);
+                    ok = Free(c, size, body, gap, list, far);
                 }
                 if (!ok) { Debug.LogError($"Ore patches: no free spot for {Starting[k]} (map too small for the band)"); continue; }
                 list.Add(Shape(Starting[k], c, size, amount, ragged, rng));
@@ -163,9 +164,12 @@ namespace GrandEngine
             return list;
         }
 
-        static bool Free(Vector2Int c, int size, float body, float gap, List<OrePatch> others)
+        static bool Free(Vector2Int c, int size, float body, float gap, List<OrePatch> others, float far)
         {
             int x0 = c.x - size / 2, y0 = c.y - size / 2, x1 = x0 + size - 1, y1 = y0 + size - 1;
+            // PF-2: the patch is round inside its box (Shape), so no tile lies further than the box centre + half the size
+            float cx = x0 + (size - 1) * 0.5f, cy = y0 + (size - 1) * 0.5f;
+            if (Mathf.Sqrt(cx * cx + cy * cy) + size * 0.5f > far) return false;
             bool inBody = x1 >= -body && x0 <= body && y1 >= -body && y0 <= body;
             if (inBody) return false;
             foreach (var p in others)

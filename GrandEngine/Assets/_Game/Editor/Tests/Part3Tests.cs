@@ -231,7 +231,7 @@ namespace GrandEngine.Tests
             Assert.AreEqual(51f, s, 1e-4f);
             Knobs.Reload();
             IsoCamera.Mode = ViewMode.Third;
-            Assert.AreEqual(150f, IsoCamera.FogFar, 1e-4f, "fog_far_m starts at 150 (PF-1: was 60)");
+            Assert.AreEqual(110f, IsoCamera.FogFar, 1e-4f, "fog_far_m starts at 110 (PF-1: 60 -> 150, PF-2: -> 110)");
             IsoCamera.Mode = ViewMode.Build; IsoCamera.BuildZoom = -1f; // PF-1 review: no leftover zoom
             Assert.AreEqual(Knobs.Get("fog_far_build_m", 90f), IsoCamera.FogFar, 1e-4f, "the build view: its own knob");
             Knobs.Set("fog_far_m", 45f); IsoCamera.Mode = ViewMode.Third;
@@ -247,7 +247,8 @@ namespace GrandEngine.Tests
         {
             Assert.AreEqual(90f, Knobs.Get("build_cam_pitch", 90f), "default 90");
             Assert.AreEqual(60f, IsoCamera.NextPitch(90f));
-            Assert.AreEqual(35f, IsoCamera.NextPitch(60f));
+            Assert.AreEqual(45f, IsoCamera.NextPitch(60f), "PF-2: a 45 step");
+            Assert.AreEqual(35f, IsoCamera.NextPitch(45f));
             Assert.AreEqual(90f, IsoCamera.NextPitch(35f));
             Assert.AreEqual(60f, IsoCamera.NextPitch(88f), "an odd start snaps to the nearest preset");
 

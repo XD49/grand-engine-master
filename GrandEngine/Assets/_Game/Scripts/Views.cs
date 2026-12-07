@@ -236,6 +236,32 @@ namespace GrandEngine
 
     // ---------- day 3 views ----------
 
+    // PF-2: cheap puffs (drill dust, smelter smoke): one small world-space particle system per machine, emitting only while it
+    // works. Unity culls particle systems off screen; the views themselves are culled past the draw distance (ViewCull).
+    public static class Puffs
+    {
+        static Material mat;
+        public static ParticleSystem Make(Transform parent, Vector3 local, Color c, float size, float life, float speed)
+        {
+            var g = new GameObject("Puff"); g.transform.SetParent(parent, false); g.transform.localPosition = local;
+            g.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f); // the cone points up
+            var ps = g.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var m = ps.main; m.loop = true; m.playOnAwake = false; m.startLifetime = life; m.startSpeed = speed; m.startSize = size;
+            m.startColor = c; m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = 40;
+            var e = ps.emission; e.rateOverTime = 0f;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 20f; sh.radius = 0.15f;
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var gr = new Gradient(); gr.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+            col.color = gr;
+            var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 1.8f));
+            if (!mat) mat = new Material(Shader.Find("Sprites/Default"));
+            g.GetComponent<ParticleSystemRenderer>().sharedMaterial = mat;
+            ps.Play();
+            return ps;
+        }
+    }
+
     // The body every machine shares: a block, an output lip on the front and a window that glows while it works.
     public abstract class MachineView : View
     {
@@ -279,8 +305,13 @@ namespace GrandEngine
             makeR = makeTag.GetComponent<Renderer>(); // shared material per colour: no copy in edit mode, stays batchable
             makeTag.SetActive(false);
         }
+        // PF-2: smoke from the top while it burns, none when idle or out of fuel (the mouth glow is the machine window)
+        ParticleSystem smoke; bool smoking;
         protected override void DrawMore(float dt)
         {
+            bool on = ((Machine)b).Running && !b.wrecked;
+            if (!smoke) smoke = Puffs.Make(transform, new Vector3(0, Height + 0.1f, 0), new Color(0.3f, 0.3f, 0.32f, 0.55f), 0.45f, 2.2f, 0.7f);
+            if (on != smoking) { smoking = on; var e = smoke.emission; e.rateOverTime = on ? Knobs.Get("smelter_smoke_per_s", 3f) : 0f; if (on && !smoke.isPlaying) smoke.Play(); }
             var m = ((Smelter)b).Making;
             if (madeOnce && m == shownMake) return;
             madeOnce = true; shownMake = m;

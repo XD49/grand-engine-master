@@ -58,6 +58,11 @@ namespace GrandEngine
             // C4 P2: a row-1 slot holding an item (ore, a part, clips, the gun) puts it in hand in any view
             if (!Hud.WindowOpen && !(In.ShiftHeld && !IsoCamera.Third) && !Hud.Typing)
                 for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i]) && Quick.Ok(Quick.Slot[i]) && !Item.IsBuilding(Quick.Slot[i])) Quick.Hold(Quick.Slot[i]);
+            // PF-2: Q puts what is in hand away (bare hands), both views; not while Q is the engine's gas or the gun's strike call
+            var en0 = EngineCore.I;
+            bool qIsGas = en0 && en0.Running && (!EngineCore.Continuous || Engineer.Seated);
+            if (In.Down(K.Gas) && !Fight.On && !qIsGas && !Hud.WindowOpen && !Hud.Typing && (on || Quick.HeldItem != Item.None))
+            { on = false; Quick.HeldItem = Item.None; Quick.Held2 = -1; Quick.HeldN = 0; Telemetry.Log("hold", "item", "none"); }
             if (IsoCamera.Third) { on = false; ghost.gameObject.SetActive(false); ShowSlots(null); return; } // v8: no building in Fight mode (third person part 1: building only in the Build view)
             if ((Shift.I && Shift.I.Modal) || Hud.Typing) { ghost.gameObject.SetActive(false); return; }
             // third person part 2: B is the view toggle now (IsoCamera.SetMode); 1-0 pick a building here

@@ -127,7 +127,8 @@ namespace GrandEngine
                 PromptBand(prompt, prog, pc, s, W);
             }
             if (b.on && !WindowOpen) BuildLabel(b, s); else RefusalCentre(s, W, H); // M1 v2: a refusal always shows somewhere
-            if (b.on && !WindowOpen) OreLabel(true, s); // M1 v2 C1-2 review fix 5: while building only, not in every iso view
+            if (b.on && !WindowOpen) OreLabel(true, s);
+            if (IsoCamera.Mode == ViewMode.Build && !WindowOpen) GUI.Label(new Rect(24 * s, H - 118 * s, 700 * s, 24 * s), "P: tilt   Wheel: zoom   Q: put away   B: third person", Txt(17, CBone)); // PF-2 // M1 v2 C1-2 review fix 5: while building only, not in every iso view
 
             // Hover info for splitters
             if (!b.on && In.MouseGround(out var mp) && Grid.At(Grid.ToTile(mp)) is Splitter so)

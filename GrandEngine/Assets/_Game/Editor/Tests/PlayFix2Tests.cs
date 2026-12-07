@@ -65,5 +65,37 @@ namespace GrandEngine.Tests
             GameState.Stock[(int)BKind.Smelter] = 0;
             Assert.IsFalse(Craft.CanMake(r));
         }
+
+        // item 7: 20 seeds, all four patches; every ore tile within ore_patch_far_m of the Engine centre, each box wholly outside
+        // the 73.5 m line, no two boxes overlapping
+        [Test]
+        public void StartingPatches_Within100m_OutsideTheLine_NoOverlap()
+        {
+            float far = Knobs.Get("ore_patch_far_m", 100f), line = Knobs.Get("gasket_half_m", 73.5f);
+            Assert.AreEqual(100f, far); Assert.AreEqual(110f, Knobs.Get("fog_far_m", 0f), "fog_far_m 110");
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var ps = OrePatches.Generate(seed);
+                Assert.AreEqual(4, ps.Count, $"seed {seed}: four patches");
+                for (int i = 0; i < ps.Count; i++)
+                {
+                    var p = ps[i];
+                    for (int k = 0; k < p.amt.Length; k++)
+                    {
+                        if (p.amt[k] <= 0) continue;
+                        var t = p.TileAt(k);
+                        Assert.LessOrEqual(new Vector2(t.x, t.y).magnitude, far, $"seed {seed}: {p.type} tile {t} within {far} m");
+                    }
+                    bool inside = p.x0 + p.w - 1 >= -line && p.x0 <= line && p.y0 + p.h - 1 >= -line && p.y0 <= line;
+                    Assert.IsFalse(inside, $"seed {seed}: {p.type} wholly outside the line");
+                    for (int j = i + 1; j < ps.Count; j++)
+                    {
+                        var q = ps[j];
+                        bool overlap = p.x0 + p.w - 1 >= q.x0 && p.x0 <= q.x0 + q.w - 1 && p.y0 + p.h - 1 >= q.y0 && p.y0 <= q.y0 + q.h - 1;
+                        Assert.IsFalse(overlap, $"seed {seed}: {p.type} and {q.type} overlap");
+                    }
+                }
+            }
+        }
     }
 }
