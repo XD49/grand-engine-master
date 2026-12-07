@@ -383,3 +383,16 @@ Serves ROADMAP milestone 1. Branch `coder1/m1v2-playfix5` from main. Check isPla
 2. **A Tap or Ground Shaft ghost shows what it would give before it is placed**: its own covered area drawn in the heat layer at the ghost's tile (warm if it would have heat there, cold if not), moving with the ghost.
 3. **Belts draw above the ore patch tiles**, not under them (raise the belt or lower the patch tile top by a knob; no z-fighting).
 4. Compile, full EditMode suite after a script reload, Play check of item 1 in both views (pick up, move out, move to the hotbar and drop, move out and place, back in), screenshots `reports/playtest/2026-12-07_pf5_*`, Play stopped.
+
+## Coder 1, job PF-6: Ore patches, the director's look (ROADMAP item: Milestone 1, play fixes)
+Branch `coder1/m1v2-ore-look`, cut from `main` after PF-5 is merged. The director tuned this on the Ore Patch Lab (`ArtSource/Board/World/ore_patch_lab.html`, the reference: port its "cluster" model, function for one patch at lines 121-137 and placement at ~150-160) and sent, Mon 7 Dec 21:30:
+
+`model = cluster, size = 17, sizeVar = 0.35, rough = 0.48, grain = 7.5, stretch = 1, scatter = 0, rich = 0.5, dmin = 40, dmax = 100, arc = 90, count = 1, gap = -5`
+
+1. `OrePatches.Shape` gets a second model behind a knob `ore_patch_model` (0 = the old wavy round, 1 = cluster, default 1). Cluster = 3 to 6 lumps inside the patch box, a tile is ore where the summed lump field plus value noise is above zero, as in the page. New knobs with the values above: `ore_patch_size` 17, `ore_patch_size_var` 0.35, `ore_patch_rough` 0.48, `ore_patch_grain` 7.5, `ore_patch_rich` 0.5.
+2. Richness: a tile's amount = `ore_tile_amount` (300) x (0.5 + its richness 0..1), so the lump centres hold up to 450 and the edge 150 (Lead call: the patch total stays near today's).
+3. Where they sit: one patch of each ore, centres 40 to 100 m (`ore_patch_min_m` 40, `ore_patch_max_m` 100), arc 90 degrees on side one. `ore_patch_gap_m` -5: two patches may reach into each other. Lead call: a tile holds one ore only, the patch placed first keeps it. Keep the Engine and pod gaps.
+4. Each new game rolls a new seed (knob `ore_seed`, 0 = random, any other number = fixed, for tests and for showing the director the same map twice).
+5. Lead call: no ore tile further than `fog_far_m` minus 5 from the Engine centre, and the nest spawn stays at least 15 m from any ore tile; if a roll breaks either, roll that patch again.
+6. Tests: 200 seeds: four patches each, every patch 60+ tiles, no tile with two ores, none inside the Engine or pod gaps, rule 5 holds; knob 0 gives the old shapes. Compile, suite, Play check, three screenshots of three seeds from the build view at full zoom-out, `reports/playtest/2026-12-07_pf6_*`.
+Rules as always: check isPlaying before any recompile; hands off the editor while the director plays.
