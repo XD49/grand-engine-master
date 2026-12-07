@@ -82,3 +82,4 @@
 - [Weekly playable, then tokens](weekly-playable-token-plan.md) — 12-07: plan the week's tokens around an early playable build he can play long; front-load, keep a small fix budget; no day-by-day pacing
 - [Check Play first](check-play-before-recompile.md) — Coder: check isPlaying before recompile/reload/branch switch/tests (12-07: wiped the director's live state)
 - [Mood beyond the fog](mood-beyond-the-fog.md) — 12-07: he starts to like it; beyond the fog must be scary; hard factory in an Elden Ring tone, cold industrial CRT nightmare; icons over text
+- [Planning only until reset](planning-only-until-reset.md) — 12-08: after PF-7 merges all departments stop until Fri 11 Dec 22:00; Lead + director plan gameplay and art only

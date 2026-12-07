@@ -459,3 +459,5 @@ Director: "no more big bug for the factory now that I know of". Small list, bran
 7. Siphons: the Sump always stands north (`warmth_sump_bearing_deg` 0) and raiders get stuck on the Engine and go home. Each new game picks a random bearing (knob -1 = random); raiders path round the Engine body to reach the factory and the Engineer (report what the path code does now and the smallest fix).
 8. Test stage 2 only (part B item 13): start with the Lab placed and a small working factory.
 NOT in PF-7 (next week's target, design first): Tap as a big machine on fixed places round the Engine with Shafts only from a Tap; pump and pipe; ore look on four sides + far nest (part C); fight redesign; icons for recipes; wheel zoom between views; bot + stress map; DEL-2.
+
+**PF-7 APPROVED (director, Tue 8 Dec). Change to item 1:** the long arm unlocks with the technology that unlocks the Fitter (Factorio: Automation gives the assembler and the long-handed inserter), not from the start. After PF-7 is merged ALL departments stop until the Fri 11 Dec 22:00 reset; the Lead and the director plan only.
