@@ -330,6 +330,7 @@ namespace GrandEngine
                 var pt = OrePatches.HasOre(st) && Grid.At(st) == null ? st : OrePatches.HasOre(ft) && Grid.At(ft) == null ? ft : (Vector2Int?)null;
                 if (pt.HasValue) { oreTile = pt; oreType = OrePatches.At(pt.Value, out _).type; }
             }
+            MineMark(oreTile); // PF-1: the tile E mines is framed
             var chest = NearestOf<Chest>(p, 1.4f, c => true);
             var turret = chest == null ? NearestOf<Turret>(p, 2.2f, t => true) : null; // turret placing: hold E loads clips
             NearChest = chest;
@@ -406,10 +407,36 @@ namespace GrandEngine
             }
         }
 
+        // PF-1 (director's first play): a thin glowing frame on the ore tile E mines (the one you stand on, else the one you face).
+        // It flares on a strike. View only; hand_mine_mark 0 = off.
+        GameObject mark; Material markMat; float markFlash;
+        void MineMark(Vector2Int? t)
+        {
+            bool show = t.HasValue && Knobs.GetI("hand_mine_mark", 1) == 1;
+            if (!show) { if (mark) mark.SetActive(false); return; }
+            if (!mark)
+            {
+                mark = new GameObject("Mine mark"); markMat = Prim.Emissive(new Color(1f, 0.75f, 0.3f));
+                for (int i = 0; i < 4; i++)
+                {
+                    bool x = i < 2; float o = (i % 2 == 0 ? 1f : -1f) * 0.48f;
+                    var b = Prim.Box("edge", mark.transform, x ? new Vector3(1.0f, 0.04f, 0.07f) : new Vector3(0.07f, 0.04f, 1.0f), x ? new Vector3(0, 0, o) : new Vector3(o, 0, 0), Color.white, false);
+                    b.GetComponent<Renderer>().sharedMaterial = markMat;
+                }
+            }
+            mark.SetActive(true);
+            var w = Grid.ToWorld(t.Value); mark.transform.position = new Vector3(w.x, 0.16f, w.z);
+            markFlash = Mathf.MoveTowards(markFlash, 0f, Time.deltaTime * 3f);
+            float glow = 0.6f + 0.25f * Mathf.Sin(Time.time * 6f) + markFlash * 2.5f;
+            markMat.SetColor("_EmissionColor", new Color(1f, 0.7f, 0.25f) * glow);
+        }
+        void OnDestroy() { if (mark) Prim.Kill(mark); }
+
         // C1-5b: the sim judged a strike (HandMine.Strike); the view only plays it. Set, not added: play mode skips the domain reload.
         void OnStruck(int player, string kind, int n, Vector2Int tile)
         {
             if (player != id) return;
+            markFlash = kind == "offbeat" ? 0f : 1f;
             if (kind == "offbeat") { body.localPosition = new Vector3(0.08f, -0.04f, 0); IsoCamera.Kick(0.03f); Sfx.Deny(); return; }
             IsoCamera.Kick(kind == "surge" ? 0.45f : 0.08f); Sfx.Pick();
             if (kind == "surge") { SurgeColumn.Make(Grid.ToWorld(tile), Ore.Color(OrePatches.At(tile, out _)?.type ?? OreType.Iron)); Sfx.Surge(false); }

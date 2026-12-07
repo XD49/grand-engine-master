@@ -231,7 +231,7 @@ namespace GrandEngine.Tests
             Assert.AreEqual(51f, s, 1e-4f);
             Knobs.Reload();
             IsoCamera.Mode = ViewMode.Third;
-            Assert.AreEqual(60f, IsoCamera.FogFar, 1e-4f, "fog_far_m starts at 60");
+            Assert.AreEqual(150f, IsoCamera.FogFar, 1e-4f, "fog_far_m starts at 150 (PF-1: was 60)");
             IsoCamera.Mode = ViewMode.Build;
             Assert.AreEqual(Knobs.Get("fog_far_build_m", 90f), IsoCamera.FogFar, 1e-4f, "the build view: its own knob");
             Knobs.Set("fog_far_m", 45f); IsoCamera.Mode = ViewMode.Third;

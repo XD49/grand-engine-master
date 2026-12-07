@@ -127,17 +127,23 @@ namespace GrandEngine
             float dMin = Knobs.Get("ore_patch_min_m", 30f), dMax = Mathf.Max(dMin, Knobs.Get("ore_patch_max_m", 55f));
             int pushTries = Mathf.Max(1, Knobs.GetI("ore_patch_push_tries", 100)); float pushM = Knobs.Get("ore_patch_push_m", 5f);
             float body = EngineCore.Half + Knobs.Get("ore_patch_engine_gap_m", 2f), gap = Knobs.Get("ore_patch_gap_m", 3f);
+            body = Mathf.Max(body, Knobs.Get("ore_patch_clear_m", 74f)); // PF-1: the whole patch stays outside the old forecourt square (gasket_half_m 73.5)
             float ragged = Mathf.Clamp(Knobs.Get("ore_patch_ragged", 0.18f), 0f, 0.45f);
             var list = new List<OrePatch>();
-            float a0 = (float)rng.NextDouble() * 360f;
+            // PF-1 (director's first play): all four on side one, the side you start on (the pod is south, -90 deg), each in its own
+            // slot of the ore_side_arc_deg arc (order shuffled by the seed), out past the old forecourt line (ore_patch_min_m)
+            float side = Knobs.Get("ore_side_deg", -90f), arc = Mathf.Clamp(Knobs.Get("ore_side_arc_deg", 150f), 40f, 360f), jit = Knobs.Get("ore_side_jitter_deg", 8f);
+            var slot = new int[Starting.Length]; for (int i = 0; i < slot.Length; i++) slot[i] = i;
+            for (int i = slot.Length - 1; i > 0; i--) { int j = rng.Next(i + 1); (slot[i], slot[j]) = (slot[j], slot[i]); }
             for (int k = 0; k < Starting.Length; k++)
             {
                 var c = Vector2Int.zero; int tries = 0;
                 for (; tries < pushTries * 10; tries++)
                 {
-                    float a = (a0 + k * 90f + ((float)rng.NextDouble() * 2f - 1f) * 35f) * Mathf.Deg2Rad;
+                    float a = (side - arc * 0.5f + arc * (slot[k] + 0.5f) / Starting.Length + ((float)rng.NextDouble() * 2f - 1f) * jit) * Mathf.Deg2Rad;
                     float d = Mathf.Lerp(dMin, dMax, (float)rng.NextDouble()) + tries / pushTries * pushM;
-                    c = new Vector2Int(Mathf.RoundToInt(Mathf.Cos(a) * d), Mathf.RoundToInt(Mathf.Sin(a) * d));
+                    float sq = Mathf.Max(Mathf.Abs(Mathf.Cos(a)), Mathf.Abs(Mathf.Sin(a))); // PF-1: the band is square, like the forecourt line (max of |x|, |y|)
+                    c = new Vector2Int(Mathf.RoundToInt(Mathf.Cos(a) * d / sq), Mathf.RoundToInt(Mathf.Sin(a) * d / sq));
                     if (Free(c, size, body, gap, list)) break;
                 }
                 if (tries >= pushTries) Telemetry.Log("ore_patch_pushed", "type", Starting[k].ToString(), "tries", tries);

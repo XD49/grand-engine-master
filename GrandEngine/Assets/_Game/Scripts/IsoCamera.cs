@@ -47,7 +47,10 @@ namespace GrandEngine
         }
         // C1-3 part 3: one knob sets the fog and the far tier together (fog_far_m in third person, fog_far_build_m in the build
         // view): past it nothing is drawn (ViewCull.Far). Plain render fog, the background colour, linear from fog_start_frac.
-        public static float FogFar => Mode == ViewMode.Build ? Knobs.Get("fog_far_build_m", 90f) : Knobs.Get("fog_far_m", 60f);
+        public static float FogFar => Mode == ViewMode.Build ? Mathf.Max(Knobs.Get("fog_far_build_m", 90f), BuildZoom * Knobs.Get("build_zoom_far_mult", 2.2f)) : Knobs.Get("fog_far_m", 60f);
+        // PF-1 (director's first play): the build view's mouse-wheel zoom, the ortho half-height in metres (build_zoom_min_m..max_m).
+        // Zoomed out it shows far more than third person; the fog and the far-draw limit widen with it (build_zoom_far_mult).
+        public static float BuildZoom = -1f;
         // the fog is round the player: start and end are measured from the camera, so the camera's own distance is added
         // C1-3 review (PC1: no fog in third person): perspective fog is measured from the camera and ends at fog_end_frac of the
         // cull distance, so everything has faded into the fog colour before the cull round the player takes it away. A straight-
@@ -246,6 +249,13 @@ namespace GrandEngine
             focus = Vector3.Lerp(focus, want, 1f - Mathf.Exp(-6f * Time.deltaTime));
             if (!yawSet) { yawSet = true; yaw = yawTarget = Knobs.Get("build_cam_yaw0", 0f); } // M1 v2 C1-1: square to the grid
             if (BuildPitch < 0f) BuildPitch = Knobs.Get("build_cam_pitch", 90f);
+            if (BuildZoom < 0f) BuildZoom = Knobs.Get("build_zoom_start_m", size);
+            if (Mode == ViewMode.Build && !Hud.Typing && !Hud.WindowOpen)
+            {
+                float w = In.Wheel;
+                if (Mathf.Abs(w) > 0.01f) BuildZoom *= w > 0f ? 1f / Knobs.Get("build_zoom_step", 1.15f) : Knobs.Get("build_zoom_step", 1.15f);
+                BuildZoom = Mathf.Clamp(BuildZoom, Knobs.Get("build_zoom_min_m", 5f), Knobs.Get("build_zoom_max_m", 70f));
+            }
             if (Mode == ViewMode.Build && In.Down(K.Tilt) && !Hud.Typing)
             {
                 BuildPitch = NextPitch(BuildPitch);
@@ -258,7 +268,7 @@ namespace GrandEngine
             var jitter = shake > 0 ? (Vector3)(Random.insideUnitCircle * shake * 0.35f) : Vector3.zero;
             transform.rotation = rot;
             transform.position = focus - rot * Vector3.forward * Knobs.Get("iso_cam_back_m", 30f) + rot * jitter; // ortho: the distance only sets the depth range. Bug 7: at 60 m the ground was past the URP shadow distance (50 m), so shadows sat at the cut-off and popped as the stairs bias moved the view
-            cam.orthographicSize = Mathf.Lerp(size, 6.8f, k) + shake * 0.15f;
+            cam.orthographicSize = Mathf.Lerp(Mode == ViewMode.Build ? BuildZoom : size, 6.8f, k) + shake * 0.15f; // PF-1: the wheel zooms the build view only
             FightView(rot, jitter);
             RelicCamera(rot, jitter, burnView);
             kick = Mathf.MoveTowards(kick, 0, 2.5f * Time.deltaTime);
