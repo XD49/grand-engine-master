@@ -7,7 +7,9 @@ namespace GrandEngine.Tests
     public class PlayFix3Tests
     {
         const float Dt = 0.05f;
-        [SetUp] public void Up() { FreshStatics.Begin(); Grid.Clear(); OrePatches.Clear(); Knobs.Reload(); Building.SleepOn = true; }
+        // the push 1 rules are the arm with fuel on (burner_arm_needs_fuel 1, the director's later call made 0 the start) at its
+        // first speed (1.25 s a cycle, the counts below); NoFuelArm_* checks the start (0, 2 s)
+        [SetUp] public void Up() { FreshStatics.Begin(); Grid.Clear(); OrePatches.Clear(); Knobs.Reload(); Building.SleepOn = true; Knobs.Set("burner_arm_needs_fuel", 1f); Knobs.Set("burner_arm_cycle_s", 1.25f); }
         [TearDown] public void Down() { Grid.Clear(); OrePatches.Clear(); Knobs.Reload(); Building.SleepOn = true; FreshStatics.End(); }
 
         static void Run(float s) { int n = Mathf.RoundToInt(s / Dt); for (int i = 0; i < n; i++) Sim.TickBuildings(Dt, false); }
@@ -90,6 +92,32 @@ namespace GrandEngine.Tests
             d.Take(OreType.Coal, d.origin);
             Run(30f);
             Assert.Greater(to.items.Count, 3, "the arm woke and moved the drill's coal");
+        }
+
+        // director's call (7 Dec): the first arm needs no fuel and is slow instead. Knob at 0: no coal anywhere, it moves iron ore
+        // from a burner drill's held stack into a smelter; no fuel taken, no badge, 2 s a cycle
+        [Test]
+        public void NoFuelArm_MovesIronFromADrillIntoASmelter_WithNoCoalAnywhere()
+        {
+            Knobs.Set("burner_arm_needs_fuel", 0f); Knobs.Reload(); // the csv's start values: needs fuel 0, cycle 2
+            Assert.IsFalse(BurnerArm.NeedsFuel);
+            Assert.AreEqual(2f, Knobs.Get("burner_arm_cycle_s", -1f), "0.5 items a second");
+            var o = new Vector2Int(0, -200);
+            var d = BurnerDrill.Make(o, 0); d.outType = OreType.Iron; d.outN = 10; // the drill's held iron (no coal: it mines nothing more)
+            var arm = BurnerArm.Make(o + new Vector2Int(0, 2), 0); // behind it: the drill's top-left tile
+            var sm = Smelter.Make(o + new Vector2Int(0, 3), 0);
+            Assert.AreSame(d, Grid.At(o + new Vector2Int(0, 1))); Assert.AreSame(sm, Grid.At(arm.Front));
+            Assert.IsFalse(arm.AcceptsFuel(OreType.Coal, false), "it takes no coal by hand");
+            Run(10.5f);
+            Assert.AreEqual(2, sm.oreN, "iron in the smelter, topped up to smelter_auto_ore (2: it has no coal to smelt with)");
+            Assert.AreEqual(8, d.outN, "taken from the drill");
+            Assert.AreEqual(0, arm.fuelN); Assert.AreNotEqual(3, arm.RawState, "no no-fuel badge");
+            // the speed: chest to chest, 20 s
+            var o2 = new Vector2Int(10, -200);
+            var from = Chest.Make(o2); var arm2 = BurnerArm.Make(o2 + Vector2Int.right, 1); var to = Chest.Make(o2 + new Vector2Int(2, 0));
+            for (int i = 0; i < 30; i++) from.Take(OreType.Iron, from.origin);
+            Run(20f);
+            Assert.That(to.items.Count, Is.InRange(9, 11), "about 0.5 items a second for 20 s, no coal");
         }
     }
 }

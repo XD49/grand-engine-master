@@ -188,7 +188,7 @@ namespace GrandEngine
                 case BKind.Splitter: return "Splits a belt in two, each lane evenly. Click it to filter one ore type.";
                 case BKind.Tap: return $"Tap: bolts on a Tap place on the Engine's first side. Turns the Engine's motion and coal into heat (up to {Heat.TapHeat:0}). Feed it coal by hand or with an arm. Ground Shafts carry its heat out.";
                 case BKind.Shaft: return $"Ground Shaft: carries heat over the ground. Warms a {Heat.AreaHalf * 2 + 1} x {Heat.AreaHalf * 2 + 1} square and links to Shafts and Taps within {Heat.LinkM:0.#} tiles.";
-                case BKind.BurnerArm: return "Burner arm: moves one item like an arm, burns coal instead of heat. Slower. Give it coal by hand; it also burns coal it carries.";
+                case BKind.BurnerArm: return BurnerArm.NeedsFuel ? "Burner arm: moves one item like an arm, burns coal instead of heat. Slower. Give it coal by hand; it also burns coal it carries." : "Burner arm: moves one item like an arm, with no heat. Slow: one item every 2 seconds.";
                 case BKind.Underground: return $"Underground belt: place the entry, then the exit up to {UndergroundBelt.MaxGap} tiles further on, facing the same way. Both lanes pass under anything.";
                 case BKind.Smelter: return "Stone smelter: coal in as fuel; iron ore, copper ore or stone in; bars or bricks out.";
                 case BKind.Forge: return "Charge forge: 1 lens + 2 cut aurite make one charge. Slow.";

@@ -74,9 +74,11 @@ namespace GrandEngine
     public class BurnerArm : Inserter, IFuel
     {
         public int fuelN; float burn, reach;
-        static readonly KnobF kCycle = new KnobF("burner_arm_cycle_s", 1.25f), kCoalS = new KnobF("burner_arm_coal_s", 30f), kAuto = new KnobF("burner_arm_auto_fuel", 1), kCap = new KnobF("burner_arm_fuel_cap", 5),
-            kStart = new KnobF("burner_arm_start_burn_s", 10f);
-        protected override float Cycle => Mathf.Max(0.1f, kCycle.V); // 0.8 items a second
+        static readonly KnobF kCycle = new KnobF("burner_arm_cycle_s", 2f), kCoalS = new KnobF("burner_arm_coal_s", 30f), kAuto = new KnobF("burner_arm_auto_fuel", 1), kCap = new KnobF("burner_arm_fuel_cap", 5),
+            kStart = new KnobF("burner_arm_start_burn_s", 10f), kNeeds = new KnobF("burner_arm_needs_fuel", 0f);
+        // PF-3 director's call: at 0 (the start) the first arm needs no fuel and is just slow; at 1 it burns coal (the push 1 rules)
+        public static bool NeedsFuel => kNeeds.V > 0.5f;
+        protected override float Cycle => Mathf.Max(0.1f, kCycle.V); // PF-3: 2 s, 0.5 items a second
         public float BurnLeft => burn / Mathf.Max(0.1f, kCoalS.V);
         public float BurnS => burn;
         static readonly System.Func<OreType, bool> IsCoal = o => o == OreType.Coal;
@@ -88,11 +90,12 @@ namespace GrandEngine
             Views.Spawn<InserterView>(s, "BurnerArm", Grid.ToWorld(tile), Grid.Rot(dir));
             return s;
         }
-        public bool AcceptsFuel(OreType o, bool auto) => o == OreType.Coal && fuelN < (auto ? kAuto.I : kCap.I);
-        public override bool CanTake(OreType o, Vector2Int from) => o == OreType.Coal && from != Front && fuelN < kAuto.I;
+        public bool AcceptsFuel(OreType o, bool auto) => NeedsFuel && o == OreType.Coal && fuelN < (auto ? kAuto.I : kCap.I);
+        public override bool CanTake(OreType o, Vector2Int from) => NeedsFuel && o == OreType.Coal && from != Front && fuelN < kAuto.I;
         public override void Take(OreType o, Vector2Int from) { if (o == OreType.Coal) fuelN++; Touch(); }
         public override void Tick(float dt)
         {
+            if (!NeedsFuel) { base.Tick(dt); return; } // no fuel: a plain (slow) arm
             if (burn <= 0f)
             {
                 if (fuelN > 0) { fuelN--; burn += kCoalS.V; }
@@ -113,7 +116,7 @@ namespace GrandEngine
             base.Tick(dt);
             if (hand == OreType.Coal && fuelN == 0) { hand = null; fuelN = 1; } // keeps one coal for itself from what it carries
         }
-        public override int RawState { get { int b = BaseState; return b > 0 ? b : fuelN == 0 && burn <= 0f && hand != OreType.Coal ? 3 : base.RawState; } }
+        public override int RawState { get { int b = BaseState; return b > 0 ? b : NeedsFuel && fuelN == 0 && burn <= 0f && hand != OreType.Coal ? 3 : base.RawState; } }
         public override List<OreType> Drain() { var l = base.Drain(); for (int i = 0; i < fuelN; i++) l.Add(OreType.Coal); fuelN = 0; return l; }
     }
 

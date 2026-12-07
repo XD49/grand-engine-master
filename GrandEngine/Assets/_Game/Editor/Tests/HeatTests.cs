@@ -199,6 +199,7 @@ namespace GrandEngine.Tests
         public void TheBurnerArm_NeedsNoHeat_JustCoal()
         {
             Knobs.Set("burner_arm_start_burn_s", 0f); // PF-3: no start burn here (PlayFix3Tests checks it)
+            Knobs.Set("burner_arm_needs_fuel", 1f); Knobs.Set("burner_arm_cycle_s", 1.25f); // PF-3 director: the coal-burning arm (0 = the start, no fuel)
             var o = new Vector2Int(0, -200); // far from the ring: no heat anywhere
             var from = Chest.Make(o); var to = Chest.Make(o + new Vector2Int(2, 0));
             var arm = BurnerArm.Make(o + Vector2Int.right, 1);
