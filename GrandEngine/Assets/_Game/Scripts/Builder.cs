@@ -72,14 +72,15 @@ namespace GrandEngine
             bool qIsGas = en0 && en0.Running && (!EngineCore.Continuous || Engineer.Seated);
             if (In.Down(K.Gas) && !Fight.On && !qIsGas && !Hud.WindowOpen && !Hud.Typing && (on || Quick.HeldItem != Item.None))
             { on = false; Quick.HeldItem = Item.None; Quick.Held2 = -1; Quick.HeldN = 0; Telemetry.Log("hold", "item", "none"); }
-            if (IsoCamera.Third) { on = false; ghost.gameObject.SetActive(false); ShowSlots(null); return; } // v8: no building in Fight mode (third person part 1: building only in the Build view)
+            bool third = IsoCamera.Third;
+            // PF-3 item 9: one scheme for both views. The gun out (or the relic / rev view, seated) = no building in hand
+            if (third && (Fight.On || !Engineer.FreeLook)) { on = false; ghost.gameObject.SetActive(false); ShowSlots(null); return; }
             if ((Shift.I && Shift.I.Modal) || Hud.Typing) { ghost.gameObject.SetActive(false); return; }
-            // third person part 2: B is the view toggle now (IsoCamera.SetMode); 1-0 pick a building here
-            // v6.4: 1-0 follow the quickbar (set it from the inventory, TAB)
-            // C4 P1: Shift + 1-0 pick from row 2 (iso only, and this is the iso view)
+            // v6.4: 1-0 follow the quickbar (set it from the inventory, TAB); PF-3 item 9: in both views
+            // C4 P1: Shift + 1-0 pick from row 2 (iso only)
             if (!Hud.WindowOpen)
             {
-                bool row2 = In.ShiftHeld;
+                bool row2 = In.ShiftHeld && !third;
                 for (int i = 0; i < Hot.Length; i++)
                 {
                     if (!In.Down(Hot[i])) continue;
@@ -88,6 +89,7 @@ namespace GrandEngine
                 }
             }
 
+            if (third) { ThirdPerson(eng); return; }
             bool overUi = Hud.OverUI(In.Mouse);
             bool hasGround = In.MouseGround(out var mp);
             var tile = Grid.ToTile(mp);
@@ -129,16 +131,42 @@ namespace GrandEngine
             ShowSlots(sel == BKind.Rack ? sel : (BKind?)null);
             if (!hasGround || overUi || eng == null || eng.Dead) { ghost.gameObject.SetActive(false); return; }
 
+            if (In.RightHeld && !overUi) { GhostAt(mp, tile, eng); if (hover != null && !hoverFar) HoldRemove(hover.origin); last = null; return; } // PF-2 review; PF-3: the building as seen (no building: the Engineer mines the ore under the mouse)
+            PlaceTick(mp, tile, eng, hover != null && !hoverFar ? hover : null);
+        }
+
+        // PF-3 item 9: third person holds a building too (hotbar 1-0): its ghost sits where the crosshair meets the ground, within reach
+        // (red and "Too far" past it); left mouse places, R turns the ghost; right mouse stays the Engineer's (mine, pick up)
+        void ThirdPerson(Engineer eng)
+        {
+            if (!on) { ghost.gameObject.SetActive(false); ShowSlots(null); Status = ""; return; }
+            if (In.Down(K.Rotate)) dir = (dir + 1) % 4;
+            ShowSlots(null);
+            var g = Engineer.CrossGround;
+            if (Hud.WindowOpen || !g.HasValue || eng == null || eng.Dead) { ghost.gameObject.SetActive(false); last = null; return; }
+            if (In.RightHeld) { GhostAt(g.Value, Grid.ToTile(g.Value), eng); last = null; return; }
+            PlaceTick(g.Value, Grid.ToTile(g.Value), eng, eng.AimB);
+        }
+
+        // the ghost of the held building at a ground point (a 2x2 turret / burner drill centres on it); returns its origin and why not
+        Vector2Int GhostAt(Vector3 mp, Vector2Int tile, Engineer eng) => GhostAt(mp, tile, eng, out _);
+        Vector2Int GhostAt(Vector3 mp, Vector2Int tile, Engineer eng, out string why)
+        {
             bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
-            var origin = sel == BKind.Turret || drill ? Grid.ToTile(mp - new Vector3(0.5f, 0, 0.5f)) : tile; // a 2x2 turret / burner drill centres on the cursor
-            string why = Check(sel, origin, null, eng.transform.position, dir, lastBelt);
+            var origin = sel == BKind.Turret || drill ? Grid.ToTile(mp - new Vector3(0.5f, 0, 0.5f)) : tile;
+            why = Check(sel, origin, null, eng.transform.position, dir, lastBelt);
             Status = why ?? "";
             ShowGhost(origin, why == null, IsCold(why));
             previewOn = sel == BKind.Shaft; previewAt = origin;
+            return origin;
+        }
 
-            if (In.RightHeld && !overUi) { if (hover != null && !hoverFar) HoldRemove(hover.origin); last = null; return; } // PF-2 review; PF-3: the building as seen (no building: the Engineer mines the ore under the mouse)
-            // v7.2: clicking a chest, drill, inserter or the engine opens its window, even in build mode (PF-3: as seen, in reach)
-            if (In.LeftDown && last == null && hover != null && !hoverFar && why != null && Hud.Openable(hover)) { Hud.OpenWindow(hover); return; } // a ghost that fits is placed first
+        // left mouse with a building in hand, both views: place (belts drag a line); a click on a building in reach where the
+        // ghost does not fit opens it (v7.2)
+        void PlaceTick(Vector3 mp, Vector2Int tile, Engineer eng, Building near)
+        {
+            var origin = GhostAt(mp, tile, eng, out var why);
+            if (In.LeftDown && last == null && near != null && why != null && Hud.Openable(near)) { Hud.OpenWindow(near); return; } // a ghost that fits is placed first
 
             if (In.LeftHeld)
             {

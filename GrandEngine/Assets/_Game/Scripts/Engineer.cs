@@ -369,7 +369,7 @@ namespace GrandEngine
                 : atEngine && (!Layout.MouthsOn || Layout.NearMouth(p, Layout.HandReach, false)));
             if (sealHere) Hint = Fight.CanBreach ? $"Hold E: Pry open the {Fight.SideName(sideHere)} seal" : $"The seal can be pried again in {Fight.BreachCool:0}s"; // #41 (the going-down warning is a one-time hint)
             else if (wreck != null) Hint = "Repairing... walk past wrecks to fix them";
-            else if (aimB != null && freeHands) Hint = AimHint(aimB, openB != null); // PF-2
+            else if (aimB != null && freeHands && !(Builder.I && Builder.I.on)) Hint = AimHint(aimB, openB != null); // PF-2; PF-3 item 9: not while a building is in hand (its ghost talks)
             else if (IsoCamera.Third && freeHands && (FarB != null || (FarTile.HasValue && OrePatches.HasOre(FarTile.Value)))) Hint = Tune.TooFar; // PF-3
             else if (!IsoCamera.Third && freeHands && !(Builder.I && Builder.I.on) && ((Builder.HoverB != null && Builder.HoverFar) || (Builder.HoverB == null && Builder.MouseOre.HasValue && Builder.MouseOreFar))) Hint = Tune.TooFar; // PF-3: the build view's mouse, the same line
             else if (pile) Hint = $"Hold E: gather the spill ({pile.ore.Count} {Ore.Name(pile.ore[0]).ToLower()})";
@@ -383,13 +383,15 @@ namespace GrandEngine
             else if (atEngine && eng.State == EngineState.Idle && eng.QueueFull && eng.Count > 0) Hint = $"Smelting queue full ({eng.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}): ignite when a batch finishes ({eng.queue[0].Left:0}s)";
             else if (forge != null) Hint = $"Hold E: collect charges ({forge.Catalysts})";
             else if (jam != null) Hint = jam.FeedsMachine ? $"Belts can't feed machines or the engine: put an inserter ({Quick.KeyFor(BKind.Inserter)}) between.   Hold E: take ore" : "Hold E: take ore off the jammed belt";
-            else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? $"Pack full ({Pack.Cap} slots)" : $"Hold E: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
+            else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? $"Pack full ({Pack.Cap} slots)" : $"Hold right mouse: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
             else if (Full) Hint = $"Pack full ({Pack.Cap} slots)";
             else Hint = "";
 
-            if (aimB != null && freeHands && In.Down(K.Rotate) && aimB.CanRotate) Cmds.Send(new Cmd { kind = CmdKind.Rotate, tile = aimB.origin, dir = -1 }); // PF-3: R turns it in place
+            bool holdingB = Builder.I && Builder.I.on; // PF-3 item 9: a building in hand: left mouse places, R turns the ghost (the Builder)
+            if (aimB != null && freeHands && !holdingB && In.Down(K.Rotate) && aimB.CanRotate) Cmds.Send(new Cmd { kind = CmdKind.Rotate, tile = aimB.origin, dir = -1 }); // PF-3: R turns it in place
             if (aimB != null && freeHands && In.RightHeld && Builder.I) { Builder.I.HoldRemove(aimB.origin); mineProgress = 0; return; } // PF-2
             if (openB != null && freeHands && In.Down(K.Interact)) { Hud.OpenWindow(openB); eLatch = true; mineProgress = 0; actT = 0; return; } // PF-2
+            if (openB != null && freeHands && !holdingB && In.LeftDown) { Hud.OpenWindow(openB); mineProgress = 0; actT = 0; return; } // PF-3 item 9: left mouse with nothing to place opens
             bool rightMine = freeHands && In.RightHeld && oreTile.HasValue && (IsoCamera.Third || Builder.MouseOre == oreTile); // PF-2: right mouse held mines too; PF-3: in the build view, the ore tile under the mouse
             if (rightMine && !In.Held(K.Interact)) { if (Pack.Room(oreType) > 0) MineTick(oreTile.Value, In.RightDown && HandMine.Rhythm); return; }
             if (eLatch) { if (!In.Held(K.Interact)) eLatch = false; mineProgress = 0; actT = 0; return; }
@@ -451,7 +453,7 @@ namespace GrandEngine
         int aimHintId = -1; bool aimHintOpen; string aimHint;
         string AimHint(Building b, bool open)
         {
-            if (b.id != aimHintId || open != aimHintOpen) { aimHintId = b.id; aimHintOpen = open; aimHint = (open ? $"E: open the {BName(b)}   " : "") + (b.CanRotate ? "R: turn   " : "") + $"Hold right mouse: pick up the {BName(b)}"; }
+            if (b.id != aimHintId || open != aimHintOpen) { aimHintId = b.id; aimHintOpen = open; aimHint = (open ? $"Click: open the {BName(b)}   " : "") + (b.CanRotate ? "R: turn   " : "") + $"Hold right mouse: pick up"; } // PF-3 item 9: the new keys
             return aimHint;
         }
 
@@ -459,14 +461,18 @@ namespace GrandEngine
         // top as seen (Pick), else on the ground. In reach (reach_m, the one reach): AimB / AimTile. Out of reach but within 8 m more:
         // FarB / FarTile (the frame turns red and the hint says "Too far").
         public Building AimB, FarB; public Vector2Int? AimTile, FarTile;
+        // PF-3 item 9: where the crosshair meets the ground (within reach + 8 m): the held building's ghost goes there in third person
+        public static Vector3? CrossGround;
         void AimTick()
         {
-            AimB = FarB = null; AimTile = FarTile = null;
+            AimB = FarB = null; AimTile = FarTile = null; CrossGround = null;
             var cam = Camera.main; if (!IsoCamera.Third || !cam) return;
+            if (In.FakeMouseWorld.HasValue) { CrossGround = In.FakeMouseWorld; return; } // tests and the Play check aim with the fake mouse
             var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
             var me = transform.position; float reach = Tune.Reach;
             float t0 = Mathf.Max(0f, Vector3.Dot(me - ray.origin, ray.direction) - 1f);
             var b = Pick.Along(ray, out var g, t0, t0 + reach + 8f);
+            if (ray.direction.y < -1e-4f && Vector3.Distance(ray.origin, g) <= t0 + reach + 8f) CrossGround = g;
             if (b != null) { if (Tune.InReach(me, b)) AimB = b; else if (!(b is EngineDock)) FarB = b; return; }
             if (ray.direction.y >= -1e-4f || Vector3.Distance(ray.origin, g) > t0 + reach + 8f) return; // the ground is past the march
             var tile = Grid.ToTile(g);

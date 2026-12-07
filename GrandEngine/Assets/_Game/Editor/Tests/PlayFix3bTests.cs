@@ -104,5 +104,21 @@ namespace GrandEngine.Tests
             Assert.IsFalse(rm.Ok); Assert.AreEqual(Tune.TooFar, rm.why);
             Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Remove, tile = c.origin }).Ok, "pick up at 9 m");
         }
+
+        // item 9 (Lead call, as Factorio): your own shots never hurt your own buildings. The gun never damaged buildings (only
+        // raiders, nests and dummies take damage); now a building's boxes no longer stop the round either: it goes on to what is behind
+        [Test]
+        public void OwnShots_PassThroughOurBuildings_ToWhatIsBehind()
+        {
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube); objs.Add(wall); wall.transform.position = new Vector3(0, 1, -300);
+            wall.AddComponent<ShaftView>(); // anything under a View is one of our buildings
+            var behind = GameObject.CreatePrimitive(PrimitiveType.Cube); objs.Add(behind); behind.transform.position = new Vector3(0, 1, -305);
+            Physics.SyncTransforms();
+            Assert.IsTrue(Fight.ShotRay(new Vector3(0, 1, -295), Vector3.back, 50f, out var hit), "the round hits what stands behind");
+            Assert.AreSame(behind.GetComponent<Collider>(), hit.collider, "not our building in front");
+            Assert.IsTrue(Physics.Raycast(new Vector3(0, 1, -295), Vector3.back, out var plain, 50f) && plain.collider.gameObject == wall, "(the building is in the way)");
+            Object.DestroyImmediate(behind); Physics.SyncTransforms();
+            Assert.IsFalse(Fight.ShotRay(new Vector3(0, 1, -295), Vector3.back, 50f, out _), "nothing behind: no hit (the building is never hit)");
+        }
     }
 }

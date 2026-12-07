@@ -134,6 +134,27 @@ namespace GrandEngine
             }
             if (Event.current.type == EventType.Repaint) { hoverK = hoverNext; tip = tipNext; }
             DragUpdate(Screen.height / 1080f);
+            CursorUpdate(Screen.height / 1080f);
+        }
+
+        // PF-3 item 9: the item on the cursor (see CursorK)
+        void CursorUpdate(float s)
+        {
+            if (CursorK >= 0 && !InvOpen) CursorK = -1;
+            if (CursorK < 0) return;
+            var ev = Event.current; var m = ev.mousePosition;
+            bool inWin = invL.Contains(m) || invR.Contains(m);
+            bool onBar = false; for (int i = 0; i < 10; i++) if ((row1Shown && row1R[i].Contains(m)) || (row2Shown && row2R[i].Contains(m))) onBar = true;
+            if (Item.IsBuilding(CursorK) && !inWin && !onBar && (ev.type == EventType.MouseMove || ev.type == EventType.Repaint))
+            {
+                var b = Builder.I; if (b) { b.sel = (BKind)CursorK; b.on = true; Quick.Held2 = -1; }
+                CursorK = -1; InvOpen = false; Telemetry.Log("cursor", "ghost", true); return;
+            }
+            if (ev.type == EventType.MouseDown && ev.button == 0 && inWin) { CursorK = -1; return; } // a click elsewhere in the window puts it back (a pack slot starts a new pick)
+            if (ev.type != EventType.Repaint) return;
+            float sz = 48 * s; var g = new Rect(m.x + 6 * s, m.y + 6 * s, sz, sz);
+            var ic = Item.IsBuilding(CursorK) ? Icon((BKind)CursorK) : null;
+            if (ic) GUI.DrawTexture(g, ic, ScaleMode.ScaleToFit, true); else Fill(g, Item.ColorOf(CursorK));
         }
 
         // left click 0, right click 1, else -1
@@ -256,7 +277,7 @@ namespace GrandEngine
         string PackTip(int id)
         {
             int c = Item.Count(id);
-            if (Item.IsBuilding(id)) { var k = (BKind)id; return $"{Item.Name(id)}  x{c}\n{KindDesc(k)}\n\nClick: pick it to build.   Drag onto the hotbar or press 1-0: a shortcut (now {Quick.KeyFor(k)})." + (IsoCamera.Third ? "" : "\nDrag it onto row 2: a Shift + 1-0 shortcut."); }
+            if (Item.IsBuilding(id)) { var k = (BKind)id; return $"{Item.Name(id)}  x{c}\n{KindDesc(k)}\n\nClick: pick it up. Move it off the window to place it, or click a hotbar slot for a shortcut (now {Quick.KeyFor(k)})." + (IsoCamera.Third ? "" : "\nDrag it onto row 2: a Shift + 1-0 shortcut."); }
             if (Item.IsOre(id))
             {
                 var t = Item.OreOf(id); var mk = Craft.ForItem(t);
@@ -274,6 +295,7 @@ namespace GrandEngine
             var left = Panel(new Rect(W / 2 - pw - 8 * s, H / 2 - ph / 2 - 60 * s, pw, ph));
             var right = Panel(new Rect(W / 2 + 8 * s, left.y, 10 * 56 * s - 6 * s + 24 * s, ph));
             Fill(left, new Color(0.08f, 0.08f, 0.1f, 0.8f)); Fill(right, new Color(0.08f, 0.08f, 0.1f, 0.8f));
+            invL = left; invR = right;
 
             // ---- the pack (C4 P2, spec 2): one 10 x 4 grid of stacks; past 40 the extra stacks show red under it (the cap is knob pack_cap)
             var stacks = Pack.Stacks();
@@ -296,7 +318,7 @@ namespace GrandEngine
                 else if (evp.button == 1) { if (!Item.IsBuilding(id)) Quick.Hold(id, (st.n + 1) / 2); evp.Use(); } // C4 P3: half the stack in hand
             }
             if (stacks.Count > Pack.SlotsMax + 10) GUI.Label(new Rect(x0, y0 + 5 * (slot + gap), pw, 24 * s), $"+{stacks.Count - Pack.SlotsMax - 10} more", small);
-            GUI.Label(new Rect(x0, left.yMax - 84 * s, pw - 24 * s, 80 * s), "Click: take the stack   Right-click: half\nDrag onto the hotbar: a shortcut   Ctrl + right-click ore: throw away 10\nTAB close   T tech tree   ESC close all", small);
+            GUI.Label(new Rect(x0, left.yMax - 84 * s, pw - 24 * s, 80 * s), "Click: pick it up, then click a hotbar slot   Right-click: half\nA building picked up: move it off the window to place it   Ctrl + right-click ore: throw away 10\nTAB close   T tech tree   ESC close all", small);
 
             // ---- MAKE (C4 P1, v04): big tabs, then a top bar, then a packed grid (10 tiles of 50 px, 6 lines, wheel scroll)
             float rx = right.x + 12 * s, ry = right.y + 10 * s, rw = right.width - 24 * s;
@@ -440,6 +462,11 @@ namespace GrandEngine
         int dragK = -1, dragFrom2 = -1, dragN; Vector2 dragAt; bool dragMoved;
 
         public static bool Dragging;
+        // PF-3 item 9 (Factorio's cursor): a clicked pack item rides on the cursor. Click a hotbar slot: the slot gets it. A building
+        // moved off the window: it becomes the placing ghost (the window closes). A click anywhere else in the window puts it back.
+        public static int CursorK = -1;
+        Rect invL, invR;
+        static bool DropOn(Rect r) { var ev = Event.current; if (CursorK < 0 || ev.type != EventType.MouseDown || ev.button != 0 || !r.Contains(ev.mousePosition)) return false; ev.Use(); return true; }
 
         void Quickbar(float s, float W, float H)
         {
@@ -458,6 +485,7 @@ namespace GrandEngine
                 bool selK = ki >= 0 && (bld ? b.on && (int)b.sel == ki && Quick.Held2 < 0 : Quick.HeldItem == ki); // row 1's highlight is off while a row-2 item is held
                 var r = new Rect(x0 + i * (slot + gap), top - (selK ? 6 * s : 0), slot, slot);
                 row1R[i] = new Rect(r.x, top, slot, slot);
+                if (DropOn(row1R[i])) { Quick.Set(i, CursorK); CursorK = -1; continue; } // PF-3 item 9
                 if (hotbarK > 0.9f) uiRects.Add(r);
                 var keyR = new Rect(r.x + 5 * s, r.y + 2 * s, 30 * s, 18 * s);
                 bool on = ki >= 0 && (!bld || Tech.Unlocked[ki] || GameState.Stock[ki] > 0);
@@ -497,6 +525,7 @@ namespace GrandEngine
                 bool held = ki >= 0 && Quick.Held2 == i && b.on;
                 var r = new Rect(x0 + i * (slot + gap), top - (held ? 6 * s : 0), slot, slot);
                 row2R[i] = new Rect(x0 + i * (slot + gap), top, slot, slot);
+                if (Item.IsBuilding(CursorK) && DropOn(row2R[i])) { Quick.Set2(i, (BKind)CursorK); CursorK = -1; continue; } // PF-3 item 9
                 var keyR = new Rect(r.x + 5 * s, r.y + 2 * s, 30 * s, 18 * s);
                 bool on = ki >= 0 && (Tech.Unlocked[ki] || GameState.Stock[ki] > 0);
                 if (ki < 0 || !on) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, KeyDigits[i], nl); continue; } // C1-5: locked = empty
@@ -537,8 +566,8 @@ namespace GrandEngine
             if (!dragMoved)
             {
                 if (from2 >= 0) { if (Quick.Pick2(from2) && b) { b.sel = (BKind)id; b.on = true; Quick.Held2 = from2; } }
-                else if (bld && b) { b.sel = (BKind)id; b.on = true; Quick.Held2 = -1; InvOpen = false; }
-                else if (!bld) Quick.Hold(id, dragN); // C4 P3: take the stack (into your hand; it stays in the pack until you use it)
+                else if (bld) CursorK = id; // PF-3 item 9: on the cursor (a hotbar slot, or off the window = the ghost)
+                else { Quick.Hold(id, dragN); CursorK = id; } // C4 P3: take the stack (into your hand; it stays in the pack until you use it); PF-3: and on the cursor
                 return;
             }
             int to2 = -1, to1 = -1;
