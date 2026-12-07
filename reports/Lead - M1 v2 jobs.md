@@ -179,6 +179,18 @@ No technology needs another one first [mine]; all seven show from the first stud
 
 **Not in this job:** the turret, wall and gun themselves (C2-B), the new bot (C1-6), steel and the second study pack, any new art.
 
+## Coder 1, job C1-5b: "Whiteout and rhythm mining" (small)
+Director's yes Mon 7 Dec (cards lead-fog-look and lead-hand-mining-rhythm; run both coders today so he can play on Tuesday). Serves ROADMAP milestone 1. Branch `coder1/m1v2-whiteout` from `main`. One push.
+
+**Done list:**
+- [ ] Whiteout: the sky colour gets close to the lit snow's brightness and the fog starts nearer, so in third person the far ground fades into white with no line at the horizon. Settings only (`fog_bright`, `fog_end_frac`, `fog_far_m` and what else it needs as knobs); no new art. The build view keeps thinner fog. The far-draw limit still hides behind the fog.
+- [ ] Target picture: `reports/playtest/2026-12-07_fog_whiteout_paintover.png` (a rough paint-over, the idea only). Send one third-person screenshot looking away from the Engine and one in build view.
+- [ ] Rhythm hand mining works on the ore patches: strike in time, twin and surge rolls, with the knobs you restored in DEL-1. Plain mining stays behind a knob (`hand_mine_rhythm`, default on).
+- [ ] Tests: a strike in time on a patch gives ore and can roll a twin; the patch loses what was taken; the knob off gives plain mining.
+- [ ] Compile and EditMode tests green on the home PC. Hand-over note with each line ticked. Then stop; one review follows.
+
+---
+
 ## Deleting the old code (director's yes, Mon 7 Dec ~03:10)
 Everything is recoverable from the tag `last-old-engine-loop` (39a9986c). Each deletion is its own small job on its own branch, with QA and review like any other. Nothing is deleted outside these two jobs.
 

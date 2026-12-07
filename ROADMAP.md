@@ -27,7 +27,7 @@ See `reports/Lead - Milestone 1 v2.md`. Jobs and done lists: `reports/Lead - M1 
 | Seat | NOW | NEXT |
 |---|---|---|
 | Lead | Plan, design, numbers, merges | Milestone 2 page |
-| Coder 1 | Waiting: one coder job a day (director, 7 Dec). Next up Tue 8 Dec | C1-6 new bot with the whiteout fog settings; then rhythm mining on the ore patches, DEL-2, scale job 2 |
+| Coder 1 | **C1-5b whiteout fog + rhythm mining on the ore patches** (Mon 7 Dec) | Fixes from the director's play; after the Fri reset: C1-6 new bot, DEL-2, scale job 2 |
 | Coder 2 | **C2-B turret, wall and first guns** (Mon 7 Dec) | Stop after the hand-over |
 | QA (PC1) | Owed reports on the waiting branches, then each new branch | Bot baseline after C1-6 |
 | Art and Layout | On call | Grey boxes for the Engine, Tap, Ground Shaft, smelter |
@@ -48,6 +48,7 @@ The CRT-style world map (director, 7 Dec: the full view of the factory comes fro
 - `main` is the one trunk. Every work branch is cut from `main`. Only the Lead merges, after QA and review.
 - Each job carries a done list; the coder ticks it, QA checks it, a reviewer reads the diff, the Lead merges.
 - **Scale (the director, 7 Dec):** the factory must carry a very large number of items on belts, as Factorio does. Target for M1: 20,000 belt tiles, 50,000 items, 5,000 machines at 60 frames a second. Every factory job is measured on the stress map (see the jobs page, "Scale").
+- **Tokens follow the playable build (director, 7 Dec):** each week the Lead names one playable target, front-loads the jobs the director feels when he plays, and keeps a small budget for first fixes. No day-by-day pacing. This week: Milestone 1 playable for the director on Tue 8 Dec.
 - Tokens: four chats on, one on call. Clear a chat after each job. Keep about 15% of the week in reserve; on-call chats stop first, coders last.
 - **Cost gate:** paid credits, GPU time over 30 min, and new 3D production need the Lead's OK and a locked design.
 - No deletes or force-pushes without the director's yes. **Approved 7 Dec:** the old Engine-loop code is deleted in two jobs, DEL-1 after C1-4 and DEL-2 after C1-6 (see the jobs page); the tag `last-old-engine-loop` keeps it recoverable.
