@@ -29,3 +29,8 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 - **Decided: cold works like air under water in Minecraft.** A warmth meter drains first when you are out of warmth; when it is empty, health follows. Back in warmth it refills.
 - **Decided: no guns in the progression yet.** First an enemy design and gunplay test until combat is fun ("we don't even know what we are shooting at yet"). Weapon unlocks are placed in tier 1 only after that.
 - Lead's offer: a Fight Gym, a small test arena apart from the factory (the approved Lab → Gym → game way of working): one gun, two or three enemy prototypes as grey boxes, tuned by knobs, played by the director until it is fun; then it moves into the game.
+
+## 6. Talk 3 (8 Dec): the enemy
+- **Decided: copy Helldivers for the fight as closely as we can first**, the way we copied Factorio for the factory; make it our own after we have played it.
+- **Decided: they come to absorb our heat.** Heat is their energy too and the world has almost none. If they drain us we die, so we kill them. Their motive has nothing to do with the Engine itself.
+- **Open: what they are** (Elden Ring style). Lead's options: A the Quenched (frozen worshippers, hollow knights and pilgrims crawling to warmth); B Engine-born (cast-iron beasts the old people built to gather heat, still running); C the Rime (the cold itself grown into creatures, heat parasites); D the hybrid, Lead's pick: husks of the old worshippers sealed into iron shells, a cold thing inside, starving rather than hateful. Roles follow Helldivers: small swarm, armoured walker, ranged spitter, heavy charger, one giant; patrols that call more; nests to destroy.
