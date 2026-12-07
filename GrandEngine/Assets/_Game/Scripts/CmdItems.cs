@@ -128,7 +128,7 @@ namespace GrandEngine
 
         // recode sign-off: picking up from a spill pile and hand mining (both changed the carry straight from Engineer before)
         public static void PickUp(int player = 0, int pile = 0) { if (!IsPending(CmdKind.PickUp)) Send(new Cmd { kind = CmdKind.PickUp, player = player, id = pile }); } // pile = Spill.id (0 = the nearest)
-        public static void Mine(Vector2Int depTile, int got, int player = 0) => Send(new Cmd { kind = CmdKind.Mine, player = player, tile = depTile, a = got });
+        public static void Mine(Vector2Int depTile, int got, int player = 0, bool tap = false) => Send(new Cmd { kind = CmdKind.Mine, player = player, tile = depTile, a = got, b = tap ? 1 : 0 }); // C1-5b: b = a fresh tap of E
         static CmdResult ApplyPickUp(Cmd c)
         {
             var en = Who(c.player);
@@ -160,11 +160,20 @@ namespace GrandEngine
             if (Grid.At(c.tile) != null) return No("a building stands on it");
             if (!HandMine.InReach(en.transform.position, c.tile)) return No("Too far: stand on it or face it"); // review fix 1
             if (Pack.Room(p.type, en, 0, null) <= 0) return No("Pack full");
-            if (!HandMine.Ready(c.player)) return No("too soon"); // review fix 1: the sim's beat, hand_mine_per_s
+            bool tap = c.b == 1;
+            if (!HandMine.Ready(c.player))
+            {
+                if (tap && HandMine.Rhythm) { HandMine.OffBeat(c.player); HandMine.Struck?.Invoke(c.player, "offbeat", 0, c.tile); return No("off beat"); } // C1-5b
+                return No("too soon"); // review fix 1: the sim's beat, hand_mine_per_s
+            }
+            int want = HandMine.Strike(c.player, tap, out var kind); // C1-5b: 1, or 2 (twin), or mine_surge_n (surge)
             HandMine.Spend(c.player);
-            OrePatches.Mine(c.tile, out var o);
-            en.Add(o); Telemetry.HandMined++;
-            return Done();
+            want = Mathf.Min(want, Pack.Room(p.type, en, 0, null));
+            int got = 0;
+            for (; got < want; got++) { if (!OrePatches.Mine(c.tile, out var o)) break; en.Add(o); Telemetry.HandMined++; } // the tile loses what was taken
+            Telemetry.Log("mine_strike", "kind", kind, "n", got);
+            HandMine.Struck?.Invoke(c.player, kind, got, c.tile);
+            var ok = Done(); ok.n = got; return ok;
         }
 
         static CmdResult ApplySetLimit(Cmd c)

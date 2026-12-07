@@ -16,6 +16,7 @@ namespace GrandEngine
         public int life;          // +1 on every respawn: the view moves the body to the pod when it changes
         public float coldTaken;   // hp lost to the cold this stretch (logged as cold_hurt when the stretch ends)
         public float mineCredit = 1f, mineAt; // M1 v2 C1-2 review: the hand-mining beat (HandMine), in sim time
+        public bool mineNoRoll;               // C1-5b: an off-beat tap: the next strike can't roll
         public bool Dead => deadT > 0;
     }
 

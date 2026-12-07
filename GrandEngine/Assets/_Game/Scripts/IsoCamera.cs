@@ -59,12 +59,15 @@ namespace GrandEngine
             end = far * Mathf.Clamp(Knobs.Get("fog_end_frac", 0.9f), 0.1f, 1f);
             start = Mathf.Min(far * Mathf.Clamp01(startFrac), end - 1f);
         }
-        // the fog and the sky behind it: a cold grey (snow fog), so the far ground fades out instead of cutting off on black
-        public static Color FogColor => new Color(0.34f, 0.37f, 0.4f) * Mathf.Clamp(Knobs.Get("fog_bright", 1f), 0f, 2f);
+        // the fog and the sky behind it, so the far ground fades out instead of cutting off. C1-5b whiteout: fog_white blends the old
+        // cold grey (0) towards the lit snow's brightness (1), so in third person the far ground melts into a white sky with no line.
+        public static Color FogColor => Color.Lerp(new Color(0.34f, 0.37f, 0.4f), new Color(0.86f, 0.88f, 0.9f), Mathf.Clamp01(Knobs.Get("fog_white", 1f)))
+            * Mathf.Clamp(Knobs.Get("fog_bright", 1f), 0f, 2f);
         void Fog()
         {
             float d = target ? Vector3.Distance(transform.position, target.position) : Knobs.Get("iso_cam_back_m", 30f);
-            FogRange(d, FogFar, Knobs.Get("fog_start_frac", 0.35f), cam.orthographic, out var s, out var e);
+            bool build = Mode == ViewMode.Build; // C1-5b: the build view keeps its thinner fog (its own start)
+            FogRange(d, FogFar, build ? Knobs.Get("fog_start_frac_build", 0.35f) : Knobs.Get("fog_start_frac", 0.1f), cam.orthographic, out var s, out var e);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = cam.backgroundColor = FogColor; // the sky is the fog's colour
