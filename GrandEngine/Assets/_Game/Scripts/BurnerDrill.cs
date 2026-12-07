@@ -50,6 +50,7 @@ namespace GrandEngine
         public OreType? Mining { get { for (int k = 0; k < 4; k++) { var p = OrePatches.At(origin + Under[(cur + k) & 3], out _); if (p != null) return p.type; } return null; } }
 
         public override bool OutputsTo(Vector2Int to) => to == OutTile;
+        public override bool CanRotate => true; // PF-3: R turns it in place (2 x 2 square: the same tiles; the out tile moves), contents kept
         public override bool CanTake(OreType o, Vector2Int from) { K(); return !HeatFed && o == OreType.Coal && from != OutTile && fuelN < autoFuel; }
         public bool AcceptsFuel(OreType o, bool auto) { K(); return !HeatFed && o == OreType.Coal && fuelN < (auto ? autoFuel : fuelCap); }
         public override void Take(OreType o, Vector2Int from) { if (o == OreType.Coal) fuelN++; Touch(); }

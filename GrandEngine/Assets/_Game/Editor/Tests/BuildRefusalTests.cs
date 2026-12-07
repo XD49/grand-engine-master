@@ -20,7 +20,7 @@ namespace GrandEngine.Tests
             string why;
             try { why = Builder.Check(BKind.Belt, far, null, Vector3.zero, 0, null); }
             finally { GameState.Stock[(int)BKind.Belt] = was; }
-            Assert.AreEqual("Too far: walk closer", why);
+            Assert.AreEqual(Tune.TooFar, why); // PF-3: the short line
 
             string heard = null; int n0 = Builder.RefusedN;
             System.Action<string> on = s => heard = s;

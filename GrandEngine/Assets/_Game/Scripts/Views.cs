@@ -18,6 +18,18 @@ namespace GrandEngine
         // shows nothing new; Always = drawn every frame anyway (the engine: the rev game runs in its view)
         public virtual bool Always => false;
         internal float radius;
+        // PF-3: how tall the building stands as seen (its meshes' top, particles left out), measured once, for the pick (Pick.Top)
+        float top = -1f;
+        public float Top
+        {
+            get
+            {
+                if (top >= 0f) return top;
+                float y = 0f;
+                foreach (var r in GetComponentsInChildren<Renderer>(true)) if (!(r is ParticleSystemRenderer)) y = Mathf.Max(y, r.bounds.max.y);
+                return top = Mathf.Clamp(y, 0.2f, 6f);
+            }
+        }
         internal bool Idle => b != null && b.asleep && b.wrecked == shownWreck && b.dir == shownDir;
         // Brief 7 speed: no LateUpdate per view any more (1,300 script calls a frame cost as much as the views' own work).
         // Factory.LateUpdate draws every view in one loop (Views.DrawAll), then the belt items, still every frame.

@@ -260,7 +260,7 @@ namespace GrandEngine
             if (target && Layout.OnStairs(tp, out var outw)) want += outw * Knobs.Get("stair_cam_bias_m", 1.5f); // P2: on the stairs in the face slot, look from further out
             focus = Vector3.Lerp(focus, want, 1f - Mathf.Exp(-6f * Time.deltaTime));
             if (!yawSet) { yawSet = true; yaw = yawTarget = Knobs.Get("build_cam_yaw0", 0f); } // M1 v2 C1-1: square to the grid
-            if (BuildPitch < 0f) BuildPitch = Knobs.Get("build_cam_pitch", 90f);
+            if (BuildPitch < 0f) BuildPitch = Knobs.Get("build_cam_pitch", 45f); // PF-3: starts at 45
             if (BuildZoom < 0f) BuildZoom = Knobs.Get("build_zoom_start_m", size);
             if (Mode == ViewMode.Build && !Hud.Typing && !Hud.WindowOpen)
             {

@@ -153,6 +153,7 @@ namespace GrandEngine
                     var b = Grid.At(c.tile);
                     if (b == null || b.wrecked || !b.CanRotate) return No("nothing to turn");
                     if (c.b == 1 && (b.id == 0 || b.id != LastBelt(c.player))) return No("not the belt just laid");
+                    if (c.b != 1) { var en = Who(c.player); if (en != null && !Tune.InReach(en.transform.position, b)) return No(Tune.TooFar); } // PF-3: R by hand, the one reach (no engineer = a headless sim turn)
                     if (c.dir < 0) b.RotateInPlace(); else b.TurnTo(c.dir);
                     return Done();
                 }
@@ -258,8 +259,7 @@ namespace GrandEngine
             var b = Grid.At(c.tile);
             var en = Who(c.player);
             if (b == null || b is EngineDock || en == null) return No("nothing to pick up");
-            var d0 = b.Centre - en.transform.position; d0.y = 0;
-            if (d0.magnitude > Tune.Reach) return No("Too far: walk closer");
+            if (!Tune.InReach(en.transform.position, b)) return No(Tune.TooFar); // PF-3: the one reach
             if (!b.wrecked)
             {
                 GameState.Stock[(int)b.kind]++; // wrecks are scrap

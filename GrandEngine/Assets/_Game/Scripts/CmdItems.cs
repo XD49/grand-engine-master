@@ -40,14 +40,13 @@ namespace GrandEngine
 
         // c4-d3 review item 7 (Lead: not intended): the host checks reach for every put and take, hand or window, with the rule
         // the window uses (HudBuilding asks this too): the engine where E reaches it or 6 m from a mouth, anything else 8 m.
-        public const float WindowReach = 8f;
+        public static float WindowReach => Tune.Reach; // PF-3: the one reach (was 8 m)
         public static bool InReachOf(Building b, Vector3 p)
         {
             if (!Building.Live(b)) return false;
             if (b is EngineDock ed && ed.E && ed.E.InReach(p)) return true; // C4 P3: where E reaches the engine, its window does too
             if (b is EngineDock) return Layout.MouthsOn ? Layout.NearMouth(p, 6f, false) : Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) - EngineCore.Half <= 6f;
-            var bp = b.Centre;
-            return Vector2.Distance(new Vector2(p.x, p.z), new Vector2(bp.x, bp.z)) <= WindowReach;
+            return Tune.InReach(p, b); // PF-3: the one reach
         }
 
         static CmdResult ApplyPut(Cmd c)
@@ -158,7 +157,7 @@ namespace GrandEngine
             var p = OrePatches.At(c.tile, out _);
             if (p == null) return No("no ore here");
             if (Grid.At(c.tile) != null) return No("a building stands on it");
-            if (!HandMine.InReach(en.transform.position, c.tile)) return No("Too far: stand on it or face it"); // review fix 1
+            if (!HandMine.InReach(en.transform.position, c.tile)) return No(Tune.TooFar); // review fix 1, PF-3: the one reach
             if (Pack.Room(p.type, en, 0, null) <= 0) return No("Pack full");
             bool tap = c.b == 1;
             if (!HandMine.Ready(c.player))

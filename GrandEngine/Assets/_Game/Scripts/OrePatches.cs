@@ -31,11 +31,11 @@ namespace GrandEngine
 
     // M1 v2 C1-2 review fix 1: the sim owns hand mining. The beat (hand_mine_per_s) fills per player in sim time and is spent
     // one ore at a time, so no client frame rate can mine faster; the reach is the tile you stand on or the one you face
-    // (hand_mine_reach_m from you to the tile's centre), not the old 14 m building reach.
+    // (PF-3: reach_m, the one reach, from you to the tile's centre).
     public static class HandMine
     {
         public static float Rate => Mathf.Max(0.01f, Knobs.Get("hand_mine_per_s", 0.5f));
-        public static float Reach => Knobs.Get("hand_mine_reach_m", 1.5f);
+        public static float Reach => Tune.Reach; // PF-3: the one reach (reach_m)
         // how full this player's beat is (1 = one ore ready)
         public static float Credit(int player) { var p = Players.Get(player); return Mathf.Min(1f, p.mineCredit + Mathf.Max(0f, Sim.Time - p.mineAt) * Rate); }
         public static bool Ready(int player) => Credit(player) >= 1f - 1e-4f;

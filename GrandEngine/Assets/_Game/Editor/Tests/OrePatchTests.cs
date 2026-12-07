@@ -188,11 +188,11 @@ namespace GrandEngine.Tests
             Player(Grid.ToWorld(t) + new Vector3(1f, 0, 0)); // on the next tile, facing it: 1 m
             Assert.IsTrue(Cmds.Apply(new Cmd { kind = CmdKind.Mine, tile = t, a = 1 }).Ok, "the tile next to you");
             Players.Reset();
-            float off = Knobs.Get("hand_mine_reach_m", 4f) + 1f; // PF-2: the crosshair reach is 4 m now
+            float off = Tune.Reach + 1f; // PF-3: the one reach (reach_m 10)
             en.transform.position = Grid.ToWorld(t) + new Vector3(off, 0, 0);
             var r = Cmds.Apply(new Cmd { kind = CmdKind.Mine, tile = t, a = 1 });
-            Assert.IsFalse(r.Ok, "past hand_mine_reach_m: out of reach (was fine under the old 14 m reach)");
-            Assert.AreEqual("Too far: stand on it or face it", r.why);
+            Assert.IsFalse(r.Ok, "past reach_m: out of reach");
+            Assert.AreEqual(Tune.TooFar, r.why);
         }
 
         [Test]
