@@ -321,3 +321,17 @@ Done list:
 10. Compile, full EditMode suite after a script reload, a short Play check: new game → mine by crosshair → craft a drill through the queue → open the drill in third person. One review follows.
 
 Not in this job: hand-craft times stay as Factorio (gear 0.5 s) unless the director says otherwise.
+
+## Coder 1, job PF-3: Play fixes 3 (director's third play, 7 Dec)
+Serves ROADMAP milestone 1. Branch `coder1/m1v2-playfix3` from main. **Check isPlaying before any recompile; the director may have the game running.** Push 1 = item 1 alone (it blocks his play); report its sha at once. Push 2 = items 2 to 8. Item 9 (one control scheme, placing in third person) waits for the director's answer: do not start it.
+
+Done list:
+1. **BLOCKER: a burner arm between a coal drill and a stone smelter moves nothing.** His setup (screenshot `reports/playtest/2026-12-07_pf3_director_arm.png` if present, else as described): burner drill on the coal patch, a burner arm next to it, a stone smelter behind the arm; the arm shows the no-fuel badge and never moves. Reproduce exactly this in a test first. Lead's reading of `BurnerArm.Tick`: with no fuel it sleeps before it ever picks coal up, so `EatHeldCoal` can never run. Rules to build (as Factorio's burner inserter): a new burner arm starts with a small burn reserve (`burner_arm_start_burn_s`, start 10); with no fuel it still reaches for coal at its source and eats the first piece; it keeps refuelling from the coal it carries. Also make sure an arm can take what a burner drill holds or puts out (if a drill only drops onto its out tile, the arm must pick from that tile or from the drill; say which rule you found and make the pictured layout work), and that coal reaches the smelter's fuel slot. Tests for each. Play check: the pictured layout runs for a minute.
+2. **The drill's ghost shows its out side** with an arrow before placing (and every building with a facing shows its arrow in the ghost).
+3. **Click area in the build view = the whole building as seen**, not only its base tiles (tilt 45 as the reference). Applies to open, pick up, rotate.
+4. **R rotates a placed building in place**: mouse over it in the build view, crosshair on it in third person. Rules in the sim (a rotate command); contents kept; refuse when the new facing is blocked.
+5. **Mining in the build view**: the ore tile under the mouse, right mouse held, same reach as third person.
+6. **One reach for everything**: build, mine, open, pick up, rotate share `reach_m`. Factorio's character reach is 10 tiles for building and for opening; start `reach_m` 10 (replaces `hand_mine_reach_m`). Out of reach: the ghost or frame turns red and a short line says "Too far".
+7. **Build view starts at tilt 45** (director likes it); P still steps.
+8. Compile, full EditMode suite after a script reload, Play check, Play stopped at the end. One review follows.
+9. (Waits for the director.) One control scheme for both views, and placing buildings in third person from the hotbar with the ghost at the crosshair; dragging an item from the pack to the hotbar; in the build view a picked-up building item becomes a ghost when the mouse leaves the window.
