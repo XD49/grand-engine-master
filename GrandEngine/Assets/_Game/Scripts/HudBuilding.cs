@@ -57,7 +57,7 @@ namespace GrandEngine
         // M1 v2 C1-4: the Tap window (heat given / most, its coal) and, for a Shaft or any building that needs heat, its network
         void TapWindow(Tap t, float s, float x, ref float y, float w)
         {
-            GUI.Label(new Rect(x, y, w, 26 * s), $"Heat given {t.Given:0} / {Heat.TapHeat:0}", mid); y += 32 * s;
+            GUI.Label(new Rect(x, y, w, 26 * s), $"Heat given {t.Given:0} / {(t.CanGive ? Heat.TapHeat : 0f):0}", mid); y += 32 * s;
             GUI.Label(new Rect(x, y, w, 24 * s), $"Coal {t.coalN}" + (t.BurnLeft > 0f ? $"   burning {t.BurnLeft * 100f:0}%" : t.coalN == 0 ? "   no coal: it gives no heat" : ""), Tag); y += 28 * s;
         }
         void HeatLine(Building b, float s, float x, ref float y, float w)

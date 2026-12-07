@@ -189,8 +189,8 @@ namespace GrandEngine.Tests
                 BurnerArm.Make(lip, 0);                       // its back is the drill
                 var s = Smelter.Make(lip + Vector2Int.up, 0);  // the arm's front
                 s.fuelN = 10;                                   // by hand (about 44 s a coal)
-                BurnerArm.Make(lip + Vector2Int.up * 2, 0);   // its back is the smelter
-                var c = Chest.Make(lip + Vector2Int.up * 3);
+                BurnerArm.Make(s.MouthTile, 0);               // PF-4 item 13: the 2 x 2 smelter's mouth (front-left); its back is the smelter
+                var c = Chest.Make(s.MouthTile + Vector2Int.up);
                 Run(300f);
                 return c.CountOf(OreType.IronBar);
             }
@@ -234,6 +234,85 @@ namespace GrandEngine.Tests
             Run(20f);
             Assert.That(to.CountOf(OreType.Copper), Is.GreaterThanOrEqualTo(4), "far lane copper taken");
             Assert.That(to.CountOf(OreType.Iron), Is.GreaterThanOrEqualTo(4), "near lane iron taken");
+        }
+
+        // item 13: the stone smelter, Fitter and Lab are 2 x 2: every tile is theirs, placing needs all four free,
+        // an arm feeds any tile, and the out goes from the mouth (the front-left tile's front)
+        [Test]
+        public void TwoByTwo_SmelterFitterLab()
+        {
+            var s = Smelter.Make(P(0, 0), 1); var f = Assembler.Make(P(10, 0), 1); var l = Lab.Make(P(20, 0), 0);
+            foreach (Building b in new Building[] { s, f, l })
+            {
+                Assert.AreEqual(new Vector2Int(2, 2), b.size, b.kind + " is 2 x 2");
+                for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) Assert.AreSame(b, Grid.At(b.origin + new Vector2Int(x, y)), b.kind + " owns every tile");
+                Assert.AreEqual(2, Builder.SizeOf(b.kind));
+            }
+            Assert.AreEqual(P(2, 1), s.MouthTile, "facing east: the mouth is in front of the front-left tile");
+            // placing: all four tiles must be free (inside the ground's edge)
+            var q = new Vector2Int(60, 60); Chest.Make(q + Vector2Int.one);
+            foreach (var k in new[] { BKind.Smelter, BKind.Assembler, BKind.Lab })
+            {
+                GameState.Stock[(int)k] = 5;
+                Assert.AreEqual("Tile is taken", Builder.Check(k, q, null, Grid.ToWorld(q), 1, null), k + ": one tile under it is taken");
+                Assert.IsNull(Builder.Check(k, q + new Vector2Int(3, 3), null, Grid.ToWorld(q + new Vector2Int(3, 3)), 1, null), k + ": four free tiles");
+                GameState.Stock[(int)k] = 0;
+            }
+            // an arm feeds the far corner tile; coal comes in at another tile; bars leave by the mouth onto a belt
+            var ore = Chest.Make(P(1, 3)); for (int i = 0; i < 6; i++) ore.Take(OreType.Iron, ore.origin);
+            Inserter.Make(P(1, 2), 2);
+            var coal = Chest.Make(P(-2, 0)); for (int i = 0; i < 4; i++) coal.Take(OreType.Coal, coal.origin);
+            Inserter.Make(P(-1, 0), 1);
+            BeltTile.Make(s.MouthTile, 1); BeltTile.Make(s.MouthTile + Vector2Int.right, 1);
+            Inserter.Make(s.MouthTile + Vector2Int.right * 2, 1);
+            var dst = Chest.Make(s.MouthTile + Vector2Int.right * 3);
+            Run(90f);
+            Assert.Greater(dst.CountOf(OreType.IronBar), 0, "bars came out of the mouth");
+        }
+
+        // item 14: the heat layer draws warm tiles (Shaft areas on a network with heat, the ring), cold areas, each Shaft's edge,
+        // each Tap's reach and the lines of a network; it rebuilds only when the heat data changes, not per frame
+        [Test]
+        public void HeatView_DrawsTheHeat_AndRebuildsOnlyOnChange()
+        {
+            Heat.OnForTest = 1; var mode = IsoCamera.Mode; HeatView view = null;
+            try
+            {
+                Knobs.Set("heat_ring_heat", 0f);
+                int r1 = EngineCore.R + 1, area = (Heat.AreaHalf * 2 + 1) * (Heat.AreaHalf * 2 + 1);
+                var tap = Tap.Place(Heat.PlaceTile(2, 6)); Assert.IsNotNull(tap);
+                GroundShaft.Make(new Vector2Int(6, -(r1 + 1)));
+                var s2 = GroundShaft.Make(new Vector2Int(6, -(r1 + 8)));
+                GroundShaft.Make(new Vector2Int(40, -(r1 + 30))); // a network of its own, no Tap
+                view = HeatView.Make();
+                Sim.TickBuildings(Dt, true);
+                Assert.IsTrue(view.Refresh(), "the first draw");
+                Assert.AreEqual(0, HeatView.WarmTiles, "no coal: no heat anywhere");
+                Assert.AreEqual(3 * area, HeatView.ColdTiles, "three Shaft areas, cold");
+                Assert.AreEqual(3, HeatView.Areas); Assert.AreEqual(1, HeatView.Reaches, "the Tap's reach");
+                Assert.AreEqual(2, HeatView.Lines, "Tap - Shaft - Shaft on one network");
+                for (int i = 0; i < 5; i++) tap.Take(OreType.Coal, tap.origin);
+                Sim.TickBuildings(Dt, true);
+                Assert.IsTrue(view.Refresh(), "coal in: the network's heat started");
+                Assert.AreEqual(2 * area, HeatView.WarmTiles); Assert.AreEqual(area, HeatView.ColdTiles);
+                int builds = HeatView.Builds;
+                for (int i = 0; i < 40; i++) { Sim.TickBuildings(Dt, true); view.Refresh(); }
+                Assert.AreEqual(builds, HeatView.Builds, "nothing changed: no rebuild");
+                s2.Wreck(); Sim.TickBuildings(Dt, true);
+                Assert.IsTrue(view.Refresh(), "a Shaft wrecked");
+                Assert.AreEqual(2, HeatView.Areas); Assert.AreEqual(1, HeatView.Lines); Assert.AreEqual(area, HeatView.WarmTiles);
+                Knobs.Set("heat_ring_heat", 30f); Sim.TickBuildings(Dt, true);
+                Assert.IsTrue(view.Refresh(), "a heat knob moved");
+                Assert.Greater(HeatView.WarmTiles, 500, "the Engine's free ring is warm");
+                // shown on V in the build view (a Tap or Shaft in hand shows it in either view)
+                HeatView.Toggled = true; IsoCamera.Mode = ViewMode.Build; Assert.IsTrue(HeatView.Wanted());
+                IsoCamera.Mode = ViewMode.Third; Assert.IsFalse(HeatView.Wanted(), "V is the build view's");
+            }
+            finally
+            {
+                HeatView.Toggled = false; IsoCamera.Mode = mode; Heat.OnForTest = -1;
+                if (view) Object.DestroyImmediate(view.gameObject);
+            }
         }
     }
 }

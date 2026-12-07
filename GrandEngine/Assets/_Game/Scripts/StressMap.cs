@@ -89,10 +89,10 @@ namespace GrandEngine
                         Inserter.Make(T(bx + 2, y), 1); machines++;
                         for (int i = 0; i < LANE - 1; i++) belts.Add(BeltTile.Make(T(bx + 3 + i, y), 1));
                         Inserter.Make(T(bx + 2 + LANE, y), 1); machines++;
-                        smelters.Add(Smelter.Make(T(bx + 3 + LANE, y), 1)); machines++;
-                        belts.Add(BeltTile.Make(T(bx + 4 + LANE, y), 1)); // the smelter pushes onto a belt only
-                        Inserter.Make(T(bx + 5 + LANE, y), 1); machines++;
-                        Chest.Make(T(bx + 6 + LANE, y)); chests++;
+                        smelters.Add(Smelter.Make(T(bx + 3 + LANE, y - 1), 1)); machines++; // PF-4: 2 x 2, its mouth is (bx+5+LANE, y)
+                        belts.Add(BeltTile.Make(T(bx + 5 + LANE, y), 1)); // the smelter pushes onto a belt only
+                        Inserter.Make(T(bx + 6 + LANE, y), 1); machines++;
+                        Chest.Make(T(bx + 7 + LANE, y)); chests++;
                     }
                     else
                     {
@@ -112,7 +112,7 @@ namespace GrandEngine
         {
             for (int i = 0; i < feeds.Count; i++) { var bt = feeds[i]; var from = bt.origin - Grid.Dirs[bt.dir]; if (bt.CanTake(OreType.Iron, from)) bt.Take(OreType.Iron, from); }
             for (int i = 0; i < drains.Count; i++) { var bt = drains[i]; while (bt.Count > 0) bt.TakeFront(); }
-            for (int i = 0; i < smelters.Count; i++) { var s = smelters[i]; var from = s.origin - Grid.Dirs[s.dir]; while (s.CanTake(OreType.Coal, from)) s.Take(OreType.Coal, from); }
+            for (int i = 0; i < smelters.Count; i++) { var s = smelters[i]; var from = s.origin + Vector2Int.up - Grid.Dirs[s.dir]; while (s.CanTake(OreType.Coal, from)) s.Take(OreType.Coal, from); }
             for (int i = 0; i < drills.Count; i++) { var d = drills[i]; var from = d.origin + Vector2Int.down; while (d.CanTake(OreType.Coal, from)) d.Take(OreType.Coal, from); }
         }
 

@@ -398,9 +398,9 @@ namespace GrandEngine
 
         public static Smelter Make(Vector2Int tile, int dir)
         {
-            var s = new Smelter { kind = BKind.Smelter, origin = tile, dir = dir };
+            var s = new Smelter { kind = BKind.Smelter, origin = tile, dir = dir, size = Two }; // PF-4 item 13: 2 x 2
             Grid.Register(s);
-            Views.Spawn<SmelterView>(s, "Smelter", Grid.ToWorld(tile), Grid.Rot(dir));
+            Views.Spawn<SmelterView>(s, "Smelter", s.Centre, Grid.Rot(dir));
             return s;
         }
 
@@ -412,8 +412,8 @@ namespace GrandEngine
             if (oreN > 0 && oreType != o) return false;
             return oreN < (auto ? AutoOre : OreCap);
         }
-        public override bool OutputsTo(Vector2Int to) => to == Front;
-        public override bool CanTake(OreType ore, Vector2Int from) => from != Front && Accepts(ore, true);
+        public override bool OutputsTo(Vector2Int to) => to == MouthTile;
+        public override bool CanTake(OreType ore, Vector2Int from) => from != MouthTile && Accepts(ore, true);
         public override bool AltInfo(out string name, out int n, out int cap) { name = oreType.HasValue ? Ore.Name(oreType.Value).ToLower() : "ore"; n = oreN; cap = AutoOre; return true; }
         public override int RawState { get { int b = BaseState; return b > 0 ? b : outN > 0 && !CanOut ? 5 : oreN == 0 || fuelN == 0 && burn <= 0f ? 4 : 0; } }
         public override void Take(OreType ore, Vector2Int from)
@@ -438,7 +438,7 @@ namespace GrandEngine
 
         public override void Tick(float dt)
         {
-            if (outN > 0 && PushBelt(outType.Value, origin, Front)) { if (--outN == 0) outType = null; Touch(); }
+            if (outN > 0 && PushBelt(outType.Value, MouthFrom, MouthTile)) { if (--outN == 0) outType = null; Touch(); }
             bool working = oreN > 0 && CanOut && (burn > 0f || fuelN > 0);
             if (working)
             {

@@ -167,7 +167,7 @@ namespace GrandEngine.Tests
             Knobs.Set("heat_ring_heat", 0f);
             Knobs.Set("heat_need_lab", 45f);
             var lab = Chain(6, 3, out var tap, out var sh);
-            Lab.Make(lab.origin + Vector2Int.right, 0); Lab.Make(lab.origin + Vector2Int.left * 2, 0); Lab.Make(lab.origin + Vector2Int.up, 0);
+            Lab.Make(lab.origin + new Vector2Int(0, -2), 0); Lab.Make(lab.origin + new Vector2Int(-3, 1), 0); Lab.Make(lab.origin + new Vector2Int(0, 2), 0);
             Coal(tap, 30); Tick(4);
             Assert.AreEqual(0.5f, Power.At(lab), 1e-4f, "90 made, 180 asked");
             // cut and mend between two steps: the merged network counts its ask at once
@@ -191,7 +191,7 @@ namespace GrandEngine.Tests
             Knobs.Set("heat_need_lab", 45f);
             Knobs.Set("heat_need_arm", 0f); // the arm runs at the network's share; its own need would only blur the numbers
             var lab = Chain(12, 3, out var tap, out var sh);
-            var extra = new[] { Lab.Make(lab.origin + Vector2Int.right, 0), Lab.Make(lab.origin + Vector2Int.left * 2, 0), Lab.Make(lab.origin + Vector2Int.up, 0) };
+            var extra = new[] { Lab.Make(lab.origin + new Vector2Int(0, -2), 0), Lab.Make(lab.origin + new Vector2Int(-3, 1), 0), Lab.Make(lab.origin + new Vector2Int(0, 2), 0) };
             var at = sh[2].origin;
             var from = Chest.Make(at + new Vector2Int(-2, -1)); var to = Chest.Make(at + new Vector2Int(0, -1)); var arm = Inserter.Make(at + new Vector2Int(-1, -1), 1);
             Knobs.Set("heat_need_arm", 1f); Tick(1); // the arm asks too (1 of 181)
@@ -308,7 +308,7 @@ namespace GrandEngine.Tests
             Grid.Clear(); Heat.Reset();
             Knobs.Set("heat_ring_heat", 0f); Knobs.Set("heat_need_lab", 40f);
             var lab = Chain(6, 3, out var tap, out var sh);
-            Lab.Make(lab.origin + Vector2Int.right, 0); Lab.Make(lab.origin + Vector2Int.up, 0);
+            Lab.Make(lab.origin + new Vector2Int(0, -2), 0); Lab.Make(lab.origin + new Vector2Int(0, 2), 0);
             Coal(tap, 4);
             var got = new List<float>();
             for (int i = 0; i < 600; i++)

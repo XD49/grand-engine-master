@@ -286,10 +286,10 @@ namespace GrandEngine
         bool lit; bool first = true;
         protected override void Build()
         {
-            float h = Height;
-            Prim.Box(BodyName, transform, new Vector3(0.94f, h, 0.94f), Vector3.zero, BodyColor);
-            Prim.Box("Out", transform, new Vector3(0.4f, 0.25f, 0.12f), new Vector3(0, 0.1f, 0.47f), new Color(1f, 0.42f, 0.1f), false);
-            var g = Prim.Box("Window", transform, new Vector3(0.5f, 0.25f, 0.04f), new Vector3(0, h * 0.5f, -0.48f), Color.black, false);
+            float h = Height, w = b.size.x - 0.06f, o = b.size.x == 2 ? -0.5f : 0f; // PF-4 item 13: 2 x 2 bodies; the mouth on the front-left tile
+            Prim.Box(BodyName, transform, new Vector3(w, h, w), Vector3.zero, BodyColor);
+            Prim.Box("Out", transform, new Vector3(0.4f, 0.25f, 0.12f), new Vector3(o, 0.1f, w * 0.5f), new Color(1f, 0.42f, 0.1f), false);
+            var g = Prim.Box("Window", transform, new Vector3(0.5f * b.size.x, 0.25f, 0.04f), new Vector3(0, h * 0.5f, -w * 0.5f - 0.01f), Color.black, false);
             glowMat = Prim.Emissive(new Color(0.1f, 0.05f, 0.02f));
             g.GetComponent<Renderer>().sharedMaterial = glowMat;
             BuildMore();

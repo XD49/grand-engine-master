@@ -58,7 +58,7 @@ namespace GrandEngine
         // PF-3: buildings whose facing matters (they move or put things out one way); the ghost shows their arrow
         public static bool HasFacing(BKind k) => k == BKind.Belt || k == BKind.Splitter || k == BKind.Underground || k == BKind.Smelter || k == BKind.Forge
             || k == BKind.Drill || k == BKind.BigDrill || k == BKind.Assembler || k == BKind.Inserter || k == BKind.Arm || k == BKind.BurnerArm;
-        static int SizeOf(BKind k) => k == BKind.Drill || k == BKind.BigDrill || k == BKind.Turret ? 2 : 1; // C1-5: the heat drill is 2 x 2 like the burner drill
+        public static int SizeOf(BKind k) => k == BKind.Drill || k == BKind.BigDrill || k == BKind.Turret || k == BKind.Smelter || k == BKind.Assembler || k == BKind.Lab ? 2 : 1; // C1-5: the heat drill is 2 x 2 like the burner drill; PF-4 item 13: + stone smelter, Fitter, Lab
 
         void Update()
         {
@@ -154,8 +154,7 @@ namespace GrandEngine
         Vector2Int GhostAt(Vector3 mp, Vector2Int tile, Engineer eng) => GhostAt(mp, tile, eng, out _);
         Vector2Int GhostAt(Vector3 mp, Vector2Int tile, Engineer eng, out string why)
         {
-            bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
-            var origin = sel == BKind.Turret || drill ? Grid.ToTile(mp - new Vector3(0.5f, 0, 0.5f)) : tile;
+            var origin = SizeOf(sel) == 2 ? Grid.ToTile(mp - new Vector3(0.5f, 0, 0.5f)) : tile; // PF-4 item 13: every 2 x 2 centres on the point
             why = Check(sel, origin, null, eng.transform.position, dir, lastBelt);
             Status = why ?? "";
             ShowGhost(origin, why == null, IsCold(why));
@@ -330,6 +329,11 @@ namespace GrandEngine
                     }
                 return null;
             }
+            if (sz == 2) // PF-4 item 13: the stone smelter, Fitter and Lab need all four tiles free
+            {
+                for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) if (!Grid.Free(origin + new Vector2Int(x, y))) return "Tile is taken";
+                return null;
+            }
             if (k == BKind.Tap) return !Heat.IsTapPlace(origin) ? Heat.OffPlace : Grid.Free(origin) ? null : "Tile is taken"; // C1-4: only on a Tap place
             if (k == BKind.Splitter) // PF-4 item 11: onto belts of its own facing (it replaces them), else 2 free tiles as before
                 return !Splitter.TileOk(origin, dir) ? "Tile is taken" : !Splitter.TileOk(origin + Grid.Dirs[(dir + 1) % 4], dir) ? "Splitter needs 2 free tiles" : null;
@@ -413,8 +417,8 @@ namespace GrandEngine
             ghost.position = Grid.ToWorld(origin) + off;
             ghost.rotation = Grid.Rot(dir);
             ghost.localScale = scale;
-            // PF-3: every building with a facing shows its arrow; a 2 x 2 drill's arrow and a plate sit on its out tile (front-left)
-            bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
+            // PF-3: every building with a facing shows its arrow; a 2 x 2's arrow and a plate sit on its out tile (front-left). PF-4: any 2 x 2
+            bool drill = SizeOf(sel) == 2 && HasFacing(sel);
             arrow.gameObject.SetActive(HasFacing(sel));
             arrow.localPosition = drill ? new Vector3(-0.25f, 0.175f, 0.55f) : new Vector3(0f, 0.175f, 0.4f); // Prim.Box lifts by half its height
             arrow.localScale = drill ? new Vector3(0.125f, 0.35f, 0.2f) : new Vector3(0.25f, 0.35f, 0.25f);

@@ -326,10 +326,10 @@ namespace GrandEngine
                         Inserter.Make(T(bx + 2, y), 1); machines++;
                         for (int i = 0; i < LANE - 1; i++) belts.Add(BeltTile.Make(T(bx + 3 + i, y), 1));
                         Inserter.Make(T(bx + 2 + LANE, y), 1); machines++;
-                        Smelter.Make(T(bx + 3 + LANE, y), 1); machines++;
-                        belts.Add(BeltTile.Make(T(bx + 4 + LANE, y), 1));
-                        Inserter.Make(T(bx + 5 + LANE, y), 1); machines++;
-                        Chest.Make(T(bx + 6 + LANE, y));
+                        Smelter.Make(T(bx + 3 + LANE, y - 1), 1); machines++; // PF-4: 2 x 2, its mouth is (bx+5+LANE, y)
+                        belts.Add(BeltTile.Make(T(bx + 5 + LANE, y), 1));
+                        Inserter.Make(T(bx + 6 + LANE, y), 1); machines++;
+                        Chest.Make(T(bx + 7 + LANE, y));
                     }
                     else
                     {

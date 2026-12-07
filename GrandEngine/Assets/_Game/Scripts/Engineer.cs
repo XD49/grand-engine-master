@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace GrandEngine
@@ -189,7 +189,7 @@ namespace GrandEngine
                     }
                 }
             }
-            if (In.Down(K.Vent) && eng.Running) Cmds.Vent();
+            if (In.Down(K.Vent) && eng.Running && IsoCamera.Mode != ViewMode.Build) Cmds.Vent(); // PF-4: V is the heat view in the build view
             if (Tune.Combos && !Fight.On && In.RightDown && eng.Running) // Draft 1: Q is the gas now, so the combo arm fires on right-click (key to be chosen later)
             {
                 var arm = ComboArm.NextReady();

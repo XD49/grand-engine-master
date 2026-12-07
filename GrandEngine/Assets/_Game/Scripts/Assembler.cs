@@ -37,9 +37,9 @@ namespace GrandEngine
 
         public static Assembler Make(Vector2Int tile, int dir)
         {
-            var a = new Assembler { kind = BKind.Assembler, origin = tile, dir = dir };
+            var a = new Assembler { kind = BKind.Assembler, origin = tile, dir = dir, size = Two }; // PF-4 item 13: 2 x 2
             Grid.Register(a);
-            Views.Spawn<AssemblerView>(a, "Assembler", Grid.ToWorld(tile), Grid.Rot(dir)); // the view draws the body and the recipe flag (what it makes)
+            Views.Spawn<AssemblerView>(a, "Assembler", a.Centre, Grid.Rot(dir)); // the view draws the body and the recipe flag (what it makes)
             return a;
         }
 
@@ -51,13 +51,13 @@ namespace GrandEngine
         [System.NonSerialized] public float TestShare = -1f; // UnlockTests: the heat share without a network
 
         public override bool CanRotate => true;
-        public override bool OutputsTo(Vector2Int to) => to == Front;
-        public override bool CanTake(OreType o, Vector2Int from) => from != Front && Need(o) > 0 && Have(o) < 2 * Need(o);
+        public override bool OutputsTo(Vector2Int to) => to == MouthTile;
+        public override bool CanTake(OreType o, Vector2Int from) => from != MouthTile && Need(o) > 0 && Have(o) < 2 * Need(o);
         public override void Take(OreType o, Vector2Int from) { held.Add(o); Touch(); }
 
         public override void Tick(float dt)
         {
-            while (output != null && PushBelt(output.Value, origin, Front)) { if (--outLeft <= 0) output = null; }
+            while (output != null && PushBelt(output.Value, MouthFrom, MouthTile)) { if (--outLeft <= 0) output = null; }
             bool ready = output == null && Ready; float sh = Share;
             bool working = ready && sh > 0f;
             if (working)

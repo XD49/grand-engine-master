@@ -45,7 +45,7 @@ namespace GrandEngine.Tests
             var n = Heat.NetOf(lab);
             Assert.AreEqual(90f, n.made, 1e-3f); Assert.AreEqual(45f, n.asked, 1e-3f);
             Assert.AreEqual(1f, Power.At(lab), 1e-4f, "90 made, 45 asked: full speed");
-            var lab2 = Lab.Make(lab.origin + Vector2Int.right, 0); var lab3 = Lab.Make(lab.origin + Vector2Int.left * 2, 0); var lab4 = Lab.Make(lab.origin + Vector2Int.up, 0);
+            var lab2 = Lab.Make(lab.origin + new Vector2Int(0, -2), 0); var lab3 = Lab.Make(lab.origin + new Vector2Int(-3, 1), 0); var lab4 = Lab.Make(lab.origin + new Vector2Int(0, 2), 0);
             Tick();
             Assert.AreEqual(180f, n.asked, 1e-3f);
             Assert.AreEqual(0.5f, Power.At(lab), 1e-4f, "90 made, 180 asked: every user at half");
