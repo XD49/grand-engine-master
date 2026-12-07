@@ -18,6 +18,7 @@ namespace GrandEngine.Tests
             Tech.BeltMult = Tech.InserterMult = Tech.ArmMult = Tech.DrillMult = 1f;
             integrity = GameState.Integrity; GameState.Integrity = Tune.IntegrityMax;
             Sim.RunsProgress = false; // 12e: research/crafting left by a play session must not finish mid-test
+            Hud.ClearMakeCache(); // PF-7 item 4
             ViewCull.Off(); // C1-3 part 3: a play session leaves the last frame's view (focus, fog): the tests see everything
         }
 

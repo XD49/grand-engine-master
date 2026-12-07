@@ -65,12 +65,12 @@ namespace GrandEngine
             y += bh + 8 * s;
             if (GUI.Button(new Rect(bx, y, bw, bh), (Current == TestMap.FightGym ? "> " : "") + "Fight Gym  (raiders + swarm)", btn)) Load(TestMap.FightGym);
             y += bh + 8 * s;
+            if (GUI.Button(new Rect(bx, y, bw / 2f - 4 * s, bh), "Stage 2  (Lab + factory)", btn)) { DevStage.Pending = 2; Load(TestMap.Game); } // PF-7 item 8
             GUI.enabled = false;
-            GUI.Button(new Rect(bx, y, bw / 2f - 4 * s, bh), "Playground", btn);
             GUI.Button(new Rect(bx + bw / 2f + 4 * s, y, bw / 2f - 4 * s, bh), "Zoo", btn);
             GUI.enabled = true;
             y += bh + 10 * s;
-            GUI.Label(new Rect(r.x + 10 * s, y, w - 20 * s, 44 * s), "Playground and Zoo come later.\nF1 or Esc closes this menu.", note);
+            GUI.Label(new Rect(r.x + 10 * s, y, w - 20 * s, 44 * s), "Zoo comes later.\nF1 or Esc closes this menu.", note);
         }
     }
 }

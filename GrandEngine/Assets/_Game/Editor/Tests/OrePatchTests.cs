@@ -200,7 +200,7 @@ namespace GrandEngine.Tests
         {
             var o = new Vector2Int(0, -70);
             Patch(OreType.Iron, o.x, o.y, 4, 4, 300);
-            Player(Grid.ToWorld(o));
+            Player(Grid.ToWorld(o + new Vector2Int(2, 0))); // PF-7 item 2: not on a tile a drill below covers
             GameState.Stock[(int)BKind.Drill] = 2; GameState.Stock[(int)BKind.Chest] = 1;
             var from = Grid.ToWorld(o);
             var off = o + new Vector2Int(-3, 0);

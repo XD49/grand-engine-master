@@ -52,8 +52,10 @@ namespace GrandEngine.Tests
             Siphons(6, 35f);
             var most = Run(40f);
             Assert.AreEqual(0, e.SiphonOreLeft, "the ore half is robbed empty");
-            int full = 0, sum = 0; foreach (var kv in most) { sum += kv.Value; if (kv.Value == 8) full++; Assert.LessOrEqual(kv.Value, 8, "a Siphon carries at most siphon_carry 8"); }
-            Assert.GreaterOrEqual(full, 1, "a Siphon fills up to 8 (those arriving together share the rest)");
+            int got = 0, sum = 0; foreach (var kv in most) { sum += kv.Value; if (kv.Value > 0) got++; Assert.LessOrEqual(kv.Value, 8, "a Siphon carries at most siphon_carry 8"); }
+            // PF-7 item 7: none swings on the far wall of the Engine any more, so they reach the tray together and share it
+            // (before, the stuck ones came late and one early Siphon filled up to 8)
+            Assert.GreaterOrEqual(got, 3, "the Siphons from round the Engine reach the tray: got " + got);
             Assert.AreEqual(24, sum, "all 24 taken, none twice");
             Assert.AreEqual(chamber, e.Count, "the fuel chamber count never changes");
             Assert.AreEqual(fuel, e.Fuel, 1e-4f, "the fuel value stays");

@@ -237,6 +237,7 @@ namespace GrandEngine
                 case BKind.Rack: Rack.Make(origin); break;
                 case BKind.Arm: Inserter.MakeFast(origin, c.dir); break; // C1-5: the fast arm (the combo arm is off the list)
                 case BKind.Inserter: Inserter.Make(origin, c.dir); break;
+                case BKind.LongArm: Inserter.MakeLong(origin, c.dir); break; // PF-7 item 1
                 case BKind.Chest: Chest.Make(origin); break;
                 case BKind.Wall: Wall.Make(origin); break;
                 case BKind.Lab: Lab.Make(origin, c.dir); break;

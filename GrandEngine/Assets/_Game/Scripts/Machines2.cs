@@ -161,6 +161,14 @@ namespace GrandEngine
             Views.Spawn<InserterView>(s, "Inserter", Grid.ToWorld(tile), Grid.Rot(dir));
             return s;
         }
+        // PF-7 item 1: the long arm, an Inserter of kind LongArm (reach 2, the arm's speed, heat-fed)
+        public static Inserter MakeLong(Vector2Int tile, int dir)
+        {
+            var s = new Inserter { kind = BKind.LongArm, origin = tile, dir = dir };
+            Grid.Register(s);
+            Views.Spawn<InserterView>(s, "LongArm", Grid.ToWorld(tile), Grid.Rot(dir));
+            return s;
+        }
         // C1-5: the fast arm, an Inserter of kind Arm (Factorio's fast inserter)
         public static Inserter MakeFast(Vector2Int tile, int dir)
         {
@@ -170,12 +178,17 @@ namespace GrandEngine
             return s;
         }
 
-        Vector2Int Back => origin - Grid.Dirs[dir];
+        // PF-7 item 1: the long arm reaches two tiles each way (Factorio's long-handed inserter); From = the tile it reaches over
+        protected int Reach => kind == BKind.LongArm ? 2 : 1;
+        protected Vector2Int Back => origin - Grid.Dirs[dir] * Reach;
+        protected Vector2Int Far => origin + Grid.Dirs[dir] * Reach;
+        Vector2Int BackFrom => Back + Grid.Dirs[dir];
+        Vector2Int FarFrom => Far - Grid.Dirs[dir];
         static string Short(Building b) => b == null ? "ground" : b is EngineDock ? "tray" : b is BeltTile ? "belt" : b is Chest ? "chest" : b is Drill ? "drill" : b.kind.ToString().ToLower();
-        public override string AltRoute => (hand != null ? Ore.Name(hand.Value).ToLower() : Short(Grid.At(Back))) + " \u2192 " + Short(Grid.At(Front));
+        public override string AltRoute => (hand != null ? Ore.Name(hand.Value).ToLower() : Short(Grid.At(Back))) + " \u2192 " + Short(Grid.At(Far));
         public override int RawState { get { int b = BaseState; return b > 0 ? b : hand == null ? 4 : 0; } }
         public override bool CanRotate => true;
-        public override bool OutputsTo(Vector2Int to) => to == Front;
+        public override bool OutputsTo(Vector2Int to) => to == Far;
 
         // v7.2 filter inserter: lit kinds only (none lit = anything). A coloured tag shows the first one.
         public readonly bool[] Filter = new bool[Ore.All.Length];
@@ -192,14 +205,14 @@ namespace GrandEngine
         [System.NonSerialized] Building pickFront; [System.NonSerialized] System.Func<OreType, bool> pickOk;
         public override void Tick(float dt)
         {
-            var front = Grid.At(Front);
+            var front = Grid.At(Far);
             if (hand == null)
             {
                 t += dt;
                 if (t < Cycle * 0.5f) return;
                 if (front == null || front.wrecked) { Nap(front); return; }
                 pickFront = front;
-                pickOk ??= o => Pass(o) && pickFront.CanTake(o, origin);
+                pickOk ??= o => Pass(o) && pickFront.CanTake(o, FarFrom);
                 hand = PickBack(pickOk, front);
                 pickFront = null;
                 if (hand != null) t = 0; else Nap(front);
@@ -207,7 +220,7 @@ namespace GrandEngine
             else
             {
                 t += dt;
-                if (t >= Cycle * 0.5f) { if (Push(hand.Value, origin, Front)) { hand = null; t = 0; } else Nap(front); }
+                if (t >= Cycle * 0.5f) { if (Push(hand.Value, FarFrom, Far)) { hand = null; t = 0; } else Nap(front); }
             }
         }
 
@@ -223,12 +236,12 @@ namespace GrandEngine
                 // take the item furthest along (on that tile of the line) that ok() accepts. C1-3 part 2: the lane nearest the arm
                 // first. PF-4 item 3: after a near-lane pick the far lane goes first, so a busy near lane never starves the far one
                 // (the director's copper on the far lane was never picked); with only one lane holding what it wants, that lane.
-                int n = b.Count, nn = b.NearCount(origin);
+                var at = BackFrom; int n = b.Count, nn = b.NearCount(at);
                 for (int k = 0; k < n; k++)
                 {
                     int i = farNext ? (k + nn) % n : k;
-                    var o = b.TypeAt(i, origin);
-                    if (ok(o)) { farNext = i < nn; return b.TakeAt(i, origin); }
+                    var o = b.TypeAt(i, at);
+                    if (ok(o)) { farNext = i < nn; return b.TakeAt(i, at); }
                 }
                 return null;
             }
@@ -246,7 +259,7 @@ namespace GrandEngine
                 return null;
             }
             // day 9: through the engine dock (P2 bar shelf: only from the zone of the shelf tile it faces away from)
-            if (back is EngineDock dock && dock.Count > 0 && dock.PickFor(origin, ok, out var bar)) return bar;
+            if (back is EngineDock dock && dock.Count > 0 && dock.PickFor(BackFrom, ok, out var bar)) return bar;
             return null;
         }
 
@@ -255,7 +268,7 @@ namespace GrandEngine
         void Nap(Building front)
         {
             var back = Grid.At(Back);
-            if (front is EngineDock || back is EngineDock || front is ComboArm) return;
+            if (front is EngineDock || back is EngineDock || front is ComboArm || Reach > 1) return; // PF-7: a long arm is not woken by its far tiles
             Sleep();
         }
 

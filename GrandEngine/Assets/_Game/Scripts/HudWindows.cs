@@ -27,15 +27,18 @@ namespace GrandEngine
         static readonly string[] TabNames = { "LOGISTICS", "PRODUCTION", "PARTS", "FIGHT" };
         struct MakeTile { public Craft.Recipe r; public bool clip; }
         static List<List<MakeTile>>[] makeGroups;
+        static Craft.Recipe[] makeFrom; // PF-7 item 4: the recipe arrays the tiles were built from (Craft.Reload makes new ones)
+        public static void ClearMakeCache() { makeGroups = null; canCache.Clear(); throughCache.Clear(); }
         static List<List<MakeTile>>[] MakeGroups()
         {
-            if (makeGroups != null) return makeGroups;
+            if (makeGroups != null && makeFrom == Craft.Builds) return makeGroups;
+            makeFrom = Craft.Builds; canCache.Clear(); throughCache.Clear();
             MakeTile Bk(BKind k) => new MakeTile { r = Craft.For(k) };
             MakeTile Pt(OreType t) => new MakeTile { r = Craft.ForItem(t) };
             List<MakeTile> G(params MakeTile[] t) => new List<MakeTile>(t);
             makeGroups = new[]
             {
-                new List<List<MakeTile>> { G(Bk(BKind.Chest)), G(Bk(BKind.Belt), Bk(BKind.Splitter), Bk(BKind.Underground)), G(Bk(BKind.Inserter), Bk(BKind.BurnerArm), Bk(BKind.Arm)), G(Bk(BKind.Tap), Bk(BKind.Shaft)) }, // C1-4: heat
+                new List<List<MakeTile>> { G(Bk(BKind.Chest)), G(Bk(BKind.Belt), Bk(BKind.Splitter), Bk(BKind.Underground)), G(Bk(BKind.Inserter), Bk(BKind.BurnerArm), Bk(BKind.Arm), Bk(BKind.LongArm)), G(Bk(BKind.Tap), Bk(BKind.Shaft)) }, // C1-4: heat
                 new List<List<MakeTile>> { G(Bk(BKind.Drill), Bk(BKind.BigDrill)), G(Bk(BKind.Smelter), Bk(BKind.Forge)), G(Bk(BKind.Assembler)), G(Bk(BKind.Lab)) },
                 new List<List<MakeTile>> { G(Pt(OreType.IronBar), Pt(OreType.CopperBar), Pt(OreType.AuriteCut)), G(Pt(OreType.Gear), Pt(OreType.Circuit), Pt(OreType.Lens)), G(Pt(OreType.Plug), Pt(OreType.Cam)) },
                 new List<List<MakeTile>> { G(Bk(BKind.Turret), new MakeTile { clip = true }), G(Bk(BKind.Wall)) }, // clip: 1 iron bar (Fight.QueueClip, the J key)
@@ -88,6 +91,7 @@ namespace GrandEngine
                 if (!anyWin && !Engineer.Seated && (Builder.I && Builder.I.on || Quick.HeldItem >= 0)) { if (Builder.I) Builder.I.on = false; Quick.Held2 = -1; Quick.HeldItem = Item.None; Quick.HeldN = 0; } // C4 P1: Esc empties the hand
                 InvOpen = TechOpen = false; Book = null; Open = null;
             }
+            if ((Open != null || Book != null) && In.Down(K.Interact) && !Typing && openFrame != Time.frameCount && bookFrame != Time.frameCount) { Open = null; Book = null; ClosedByE = Time.frameCount; } // PF-7 item 3: E toggles
             if (Book != null && !Book.Alive) Book = null;
             if (Open != null && !Open.Alive) Open = null;
             CursorRules();
@@ -207,6 +211,7 @@ namespace GrandEngine
                 case BKind.Tap: return new Color(0.9f, 0.5f, 0.2f);
                 case BKind.Shaft: return new Color(0.6f, 0.42f, 0.28f);
                 case BKind.BurnerArm: return new Color(0.45f, 0.42f, 0.4f);
+                case BKind.LongArm: return new Color(0.85f, 0.45f, 0.3f);
                 case BKind.Smelter: return new Color(0.8f, 0.42f, 0.25f);
                 case BKind.Forge: return new Color(0.65f, 0.35f, 0.9f);
                 case BKind.Drill: return new Color(0.5f, 0.55f, 0.6f);
@@ -228,7 +233,7 @@ namespace GrandEngine
             {
                 case BKind.Belt: return "BELT"; case BKind.Splitter: return "SPLIT"; case BKind.Underground: return "UNDER"; case BKind.Smelter: return "SMELT"; case BKind.Forge: return "FORGE";
                 case BKind.Drill: return "DRILL"; case BKind.BigDrill: return "BIG\nDRILL"; case BKind.Assembler: return "ASM"; case BKind.Rack: return "RACK";
-                case BKind.Arm: return "F.ARM"; case BKind.Chest: return "CHEST"; case BKind.Lab: return "LAB"; case BKind.Wall: return "WALL"; case BKind.Turret: return "GUN"; case BKind.Tap: return "TAP"; case BKind.Shaft: return "SHAFT"; case BKind.BurnerArm: return "B.ARM"; default: return "INS";
+                case BKind.Arm: return "F.ARM"; case BKind.Chest: return "CHEST"; case BKind.Lab: return "LAB"; case BKind.Wall: return "WALL"; case BKind.Turret: return "GUN"; case BKind.Tap: return "TAP"; case BKind.Shaft: return "SHAFT"; case BKind.BurnerArm: return "B.ARM"; case BKind.LongArm: return "L.ARM"; default: return "INS";
             }
         }
 
@@ -249,6 +254,7 @@ namespace GrandEngine
                 case BKind.Assembler: return "Fitter, 3 x 3: makes any unlocked recipe (parts and buildings). Click it to pick the recipe and see its slots; arms feed it and take the product out. Needs heat.";
                 case BKind.Rack: return "Stoking rack by the engine: what an inserter puts on it becomes cards in your hand during a burn.";
                 case BKind.Arm: return "Fast arm: an arm almost three times as quick.";
+                case BKind.LongArm: return "Long arm: an arm that reaches two tiles each way, over a belt or a gap. Same speed as the arm. Needs heat.";
                 case BKind.Lab: return $"Lab: holds plugs and cams ({Lab.PerKind} of each). Research needs a lab: each unit eats its keys here as it starts, and every lab runs its own units. Inserters feed it, and pass keys lab to lab.";
                 case BKind.Wall: return "Wall: slows raiders; they will break through. Go where they break in.";
                 case BKind.Turret: return "Gun turret (2x2): shoots raiders in range. Place it in the heat; hold E to load clips (10 clips, 100 rounds).";
