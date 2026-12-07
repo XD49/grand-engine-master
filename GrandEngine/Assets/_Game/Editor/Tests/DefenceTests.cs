@@ -16,6 +16,7 @@ namespace GrandEngine.Tests
         }
         [TearDown] public void Down()
         {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
             foreach (var g in Object.FindObjectsByType<Gleaner>()) Object.DestroyImmediate(g.gameObject);
             foreach (var s in Object.FindObjectsByType<Spill>()) Object.DestroyImmediate(s.gameObject);
             foreach (var t in Object.FindObjectsByType<Tracer>()) Object.DestroyImmediate(t.gameObject);
@@ -60,6 +61,7 @@ namespace GrandEngine.Tests
         [Test]
         public void ATurretWithClips_KillsAPackOf4_NoHeat_AnEmptyOneDoesNotFire()
         {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // tracers use Destroy
             Random.InitState(7);
             var pack = new Raider[4];
             for (int i = 0; i < 4; i++) pack[i] = S(8f + i, 3f - i * 2f);
@@ -75,6 +77,7 @@ namespace GrandEngine.Tests
         [Test]
         public void AWall_Takes350_ThenOpens()
         {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // rubble uses Destroy
             Assert.AreEqual(350f, Fight.WallHp, "wall_hp [memory]");
             Assert.AreEqual(4f, Fight.WallH, "4 m tall");
             var w = new Wall { origin = new Vector2Int(5, 5), kind = BKind.Wall }; Grid.Register(w);

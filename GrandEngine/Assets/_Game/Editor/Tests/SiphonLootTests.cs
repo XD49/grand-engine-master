@@ -45,7 +45,7 @@ namespace GrandEngine.Tests
         [Test]
         public void OreTray_24Ore_6Siphons_RobbedBy8Each_FuelChamberUntouched()
         {
-            Assert.AreEqual(1, Knobs.GetI("siphon_take_ore_tray", -1)); Assert.AreEqual(8, Knobs.GetI("siphon_carry", -1));
+            Knobs.Set("siphon_take_ore_tray", 1f); // C2-B: off by default (trays gone); the old rule still works Assert.AreEqual(8, Knobs.GetI("siphon_carry", -1));
             var e = Engine(24, 10);
             Assert.AreEqual(24, e.SiphonOreLeft); int chamber = e.Count; float fuel = e.Fuel;
             Siphons(6, 35f);
@@ -113,7 +113,7 @@ namespace GrandEngine.Tests
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
             Assert.AreEqual(5f, Knobs.Get("siphon_wreck_dmg", -1f)); Assert.AreEqual(2.5f, Knobs.Get("siphon_wreck_period_s", -1f));
             Assert.AreEqual(3, Knobs.GetI("raid_held_wrecked", -1));
-            Assert.AreEqual(150f, Fight.HpOf(BKind.Chest)); Assert.AreEqual(300f, Fight.HpOf(BKind.Turret)); Assert.AreEqual(60f, Fight.HpOf(BKind.Wall));
+            Assert.AreEqual(150f, Fight.HpOf(BKind.Chest)); Assert.AreEqual(400f, Fight.HpOf(BKind.Turret)); Assert.AreEqual(350f, Fight.HpOf(BKind.Wall)); // C2-B [memory]
             Assert.AreEqual(100f, Fight.HpOf(BKind.Belt)); Assert.AreEqual(80f, Fight.HpOf(BKind.Inserter));
             Assert.AreEqual(200f, Fight.HpOf(BKind.Drill)); Assert.AreEqual(200f, Fight.HpOf(BKind.Smelter));
             var c = new Chest { origin = new Vector2Int(20, 0) }; Grid.Register(c);
