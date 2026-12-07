@@ -304,3 +304,20 @@ The recipe lines marked [memory] on the numbers page are checked against the Fac
 
 ## Art and Layout (on call, not started)
 First job, when C1-4 is near: grey boxes for the turning Engine with ten Tap places on one side, the Tap, the Ground Shaft and the stone smelter. Later: the director's concept art of the Tap fire (it must look different from ordinary fire).
+
+## Coder 1, job PF-2: Play fixes 2 (director's second play, 7 Dec)
+Serves ROADMAP milestone 1. Branch `coder1/m1v2-playfix2` from main. Two pushes are fine: push 1 = items 1 to 5 (they block his play), push 2 = the rest.
+
+Done list:
+1. **Drill recipe shows all its needs.** The burner drill costs 3 gears, 3 iron bars and 1 stone smelter (the `eats` column, as Factorio). The greyed tile only showed the `ins`. Show `eats` too, in the tile and the tooltip. Test.
+2. **Craft through, as Factorio.** Clicking a recipe whose parts are missing but can be hand-made from what the pack holds queues the parts first, then the item. The tile is not grey in that case; it shows a different tint, and the count of how many can be made counts through parts. A visible hand-craft queue with a progress bar per item (click a queue entry to cancel and get the materials back). Rules in the sim, test with a drill from bars + a smelter.
+3. **Third person: open and use buildings.** E on the building under the crosshair (within reach) opens its window; the drill and smelter must be reachable this way. Show the "E: open" hint.
+4. **Third person: mine by crosshair, as Minecraft.** The tile mined is the ore tile under the crosshair within `hand_mine_reach_m` (start 4), not the tile under the feet. The frame from PF-1 marks that tile. Right mouse held mines too (E stays). With the gun out, right mouse stays aim.
+5. **Right mouse held on a building removes it into the pack**, in third person too (crosshair, same reach), with the same hold bar as the build view. Contents go to the pack.
+6. **Q puts the held item away** (bare hands); in both views.
+7. **Fog and patch distance.** Patches: every patch tile at most `ore_patch_far_m` 100 from the Engine centre and still wholly outside the 73.5 m line (narrow the band, widen the arc if needed; never overlap). `fog_far_m` 110. The Engine must still read as a silhouette from the furthest patch tile: screenshot. 20 seeds test.
+8. **Drill and smelter show they work.** Visual only plus the sounds we already have (no new sound: sound is parked): the drill shakes or its head moves and throws a small dust puff per ore; the smelter glows at the mouth and gives off smoke while it burns; both go still and dark when idle or out of fuel. Cheap: no per-frame cost for machines outside the draw distance. Use an existing clip at low volume if one fits; say which.
+9. **Build view tilt.** P already steps 90 / 60 / 35. Add a hint line in the build view ("P: tilt") and one more step, 45. Knob list `build_cam_pitch_steps`.
+10. Compile, full EditMode suite after a script reload, a short Play check: new game → mine by crosshair → craft a drill through the queue → open the drill in third person. One review follows.
+
+Not in this job: hand-craft times stay as Factorio (gear 0.5 s) unless the director says otherwise.
