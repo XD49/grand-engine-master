@@ -89,7 +89,7 @@ namespace GrandEngine
                 if (d.magnitude > reach + 0.4f || Vector3.Angle(fwd, d) > half) continue;
                 Swarm.Hit(i, dmg, d); n++;
             }
-            if (n > 0) { HitMarkT = 0.12f; Sfx.Hit(); } else Sfx.Bite();
+            if (n > 0) { HitMarkT = 0.12f; if (!Feel.FeelCore.MuteOld("hit")) Sfx.Hit(); } else Sfx.Bite(); // FEEL-1b: the feel layer's ting replaces it in ring 1
             Telemetry.Log("bash", "hits", n);
         }
         public static float ReloadS => Knobs.Get("fight_reload_s", 1.5f);            // tactical: rounds left in the mag
