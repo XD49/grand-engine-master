@@ -1187,3 +1187,5 @@ explore_level_max_m,8,"EXP-1: levelling tool: never more than this up or down fr
 explore_level_s,2,"EXP-1: levelling tool: seconds for a full circle"
 ring1_first_visit_min_s,720,"W2 (Lead): no ring 1 visit before this many play seconds (12 min); later visits unchanged"
 ring1_wake_dx_m,1.2,"W2 F6: you wake this far beside the bunk (+x), out of its 1 m wide box and inside its warm spot"
+ring1_enemy_raider4,1,"RAID-3: 1 = the ring 1 enemy wears the four-legged raider body (Raider4Body: spike stab, falls to pieces); 0 = the grey box"
+ring1_enemy_stab_wait_s,0.4,"RAID-3: after the windup the hit waits for the spike tip (OnStabHit) at most this long, then lands anyway (if still in reach)"
