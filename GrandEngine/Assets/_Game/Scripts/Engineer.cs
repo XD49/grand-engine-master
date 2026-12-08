@@ -352,6 +352,9 @@ namespace GrandEngine
             // PF-2: the building under the crosshair: E opens it, right mouse held picks it up (gun out: right mouse stays aim)
             var aimB = IsoCamera.Third && AimB != null && !(AimB is EngineDock) && !AimB.wrecked ? AimB : null;
             var openB = aimB != null && Hud.Openable(aimB) ? aimB : null;
+            var unlit = Ring1Hold.Unlit(p); var ruinAt = unlit == null ? Ring1Hold.NearRuin(p) : null; // R14: hold E to relight or repair
+            bool fix = unlit != null ? Ring1Hold.HasCoal(unlit, this) : ruinAt != null && CountOf(OreType.Scrap) >= Ring1Hold.ScrapCost;
+            if (fix) openB = null; // E is the hold, not the window
             bool freeHands = !Fight.On && !Hud.WindowOpen && FreeLook; // PF-2 review: not in the engine's relic / rev view, not seated
             if (Hud.ClosedByE >= Time.frameCount - 1) eLatch = true; // PF-7 item 3: the E that closed a window is not a held E (no chest store)
             // PF-1: the frame on the tile E would mine; PF-3: or on the building you point at (whole), red and "Too far" out of reach
@@ -372,6 +375,7 @@ namespace GrandEngine
             }
             var chest = NearestOf<Chest>(p, 1.4f, c => true);
             var turret = chest == null ? NearestOf<Turret>(p, 2.2f, t => true) : null; // turret placing: hold E loads clips
+            if (fix) { chest = null; turret = null; } // R14: the hold wins over storing in a chest (a stove is one)
             NearChest = chest;
             // plan 5: with the P2 shelf you take bars at the shelf (front or sides), from the nearest zone with bars, lit or not
             int shelfZone = -1; bool shelfOn = Layout.TraysOn && Layout.HasShelf;
@@ -384,6 +388,7 @@ namespace GrandEngine
             int areaFits = areaPick ? Cmds.AreaFits(p, Cmds.PickRadius, this) : 0;
             if (sealHere) Hint = Fight.CanBreach ? $"Hold E: Pry open the {Fight.SideName(sideHere)} seal" : $"The seal can be pried again in {Fight.BreachCool:0}s"; // #41 (the going-down warning is a one-time hint)
             else if (wreck != null) Hint = "Repairing... walk past wrecks to fix them";
+            else if (unlit != null || ruinAt != null) Hint = Ring1Hold.Hint(this, unlit, ruinAt); // R14
             else if (aimB != null && freeHands && !(Builder.I && Builder.I.on)) Hint = AimHint(aimB, openB != null); // PF-2; PF-3 item 9: not while a building is in hand (its ghost talks)
             else if (IsoCamera.Third && freeHands && (FarB != null || (FarTile.HasValue && OrePatches.HasOre(FarTile.Value)))) Hint = Tune.TooFar; // PF-3
             else if (!IsoCamera.Third && freeHands && !(Builder.I && Builder.I.on) && ((Builder.HoverB != null && Builder.HoverFar) || (Builder.HoverB == null && Builder.MouseOre.HasValue && Builder.MouseOreFar))) Hint = Tune.TooFar; // PF-3: the build view's mouse, the same line
@@ -418,6 +423,13 @@ namespace GrandEngine
             {
                 mineProgress = actT / Fight.BreachHold;
                 if (actT >= Fight.BreachHold) { actT = 0; mineProgress = 0; Cmds.Send(new Cmd { kind = CmdKind.Breach, a = sideHere }); }
+                return;
+            }
+            if (fix) // R14: the ring fills while E is held; full = one command (the sim checks again)
+            {
+                float need = unlit != null ? Ring1Hold.RelightS : Ring1Hold.RepairS;
+                mineProgress = Mathf.Min(1f, actT / need);
+                if (actT >= need) { actT = 0; mineProgress = 0; Cmds.Send(unlit != null ? new Cmd { kind = CmdKind.Relight, id = unlit.id } : new Cmd { kind = CmdKind.Rebuild, tile = ruinAt.origin, b = 1 }); }
                 return;
             }
             if (chest != null)

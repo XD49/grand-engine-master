@@ -11,7 +11,7 @@ namespace GrandEngine
     {
         public static readonly List<Ruin> All = new List<Ruin>();
         public static Ruin Hover; // the ruin under the mouse (Builder sets it; Hud shows its hint)
-        public BKind kind; public Vector2Int origin; public int dir; public Deposit dep;
+        public BKind kind; public Vector2Int origin; public int dir; public Deposit dep; public string stove; // R14: a stove's point name (it is a Chest kind)
         readonly List<Vector2Int> tiles = new List<Vector2Int>();
         Transform pin; float t;
         static Material red, pinMat, pinRed;
@@ -61,6 +61,7 @@ namespace GrandEngine
             var r = go.AddComponent<Ruin>();
             r.kind = b.kind; r.origin = b.origin; r.dir = b.dir;
             if (b is Drill d) r.dep = d.deposit;
+            if (b is Stove st) r.stove = st.PointName;
             foreach (var t in b.Tiles()) r.tiles.Add(t);
             // the red outline around the footprint
             int x0 = int.MaxValue, y0 = int.MaxValue, x1 = int.MinValue, y1 = int.MinValue;

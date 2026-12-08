@@ -108,7 +108,8 @@ namespace GrandEngine
                     continue;
                 }
                 if (p.coldTaken > 0f) { Telemetry.Log("cold_hurt", "player", p.id, "hp", Mathf.Round(p.coldTaken), "down", 0); p.coldTaken = 0f; } // back in the warm
-                if (p.hurtT > Fight.RegenDelay) p.hp = Mathf.Min(Fight.DiverHp, p.hp + Fight.RegenRate * dt);
+                if (WarmthMeter.On) { if (p.warm >= WarmthMeter.Max(p.id) - 1e-3f) p.hp = Mathf.Min(Fight.DiverHp, p.hp + Ring1Hold.Creep * dt); } // R14: health creeps back only while the warmth is full
+                else if (p.hurtT > Fight.RegenDelay) p.hp = Mathf.Min(Fight.DiverHp, p.hp + Fight.RegenRate * dt);
             }
         }
     }

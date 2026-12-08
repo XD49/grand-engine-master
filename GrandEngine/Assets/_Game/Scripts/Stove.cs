@@ -15,6 +15,7 @@ namespace GrandEngine
         public bool on = true;
         public float burnLeft;   // seconds left on the coal that is burning now
         public float heat;       // the heat number it gives off while lit (R6 reads it off Heat.Points)
+        public bool burntOut;    // R14: it ran dry; new coal waits until someone holds E by it (Ring1Hold.Relight)
         float feedT;
         bool shownLit;           // what the heat field last heard
 
@@ -46,8 +47,8 @@ namespace GrandEngine
         {
             if (!wrecked && on)
             {
-                if (burnLeft <= 0f && Coal > 0) { TakeAt(Coal - 1); burnLeft = StoveBurnS; }
-                if (burnLeft > 0f) { burnLeft -= dt; if (burnLeft <= 0f && Coal > 0) { TakeAt(Coal - 1); burnLeft += StoveBurnS; } }
+                if (burnLeft <= 0f && Coal > 0 && !burntOut) { TakeAt(Coal - 1); burnLeft = StoveBurnS; }
+                if (burnLeft > 0f) { burnLeft -= dt; if (burnLeft <= 0f && Coal > 0) { TakeAt(Coal - 1); burnLeft += StoveBurnS; } else if (burnLeft <= 0f && Ring1.On) burntOut = true; }
             }
             if (shownLit != Lit) { shownLit = Lit; SyncHeat(PointName); Telemetry.Log(Lit ? "stove_lit" : "stove_out", "name", PointName); }
             if (!Lit) Sleep(); // off, wrecked or empty: cold, asleep until coal, a switch or a repair wakes it
