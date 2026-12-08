@@ -20,6 +20,13 @@ namespace GrandEngine.Explore
         public readonly List<float> PassX = new();
         public readonly List<Tree> Trees = new();
         public readonly List<Spot> Spots = new();
+        // EXP-3: real relief. Smooth round bumps on top of the rolling ground: one big hill by the lake (HillTop, with View on its
+        // lake side), a few smaller ones, and one bowl (Valley) deep enough to lose the horizon in. A bump's radius comes from its
+        // height and explore_hill_deg, its steepest slope, so every one can be climbed. Their own dice: trees and spots stay put.
+        public struct Bump { public Vector2 c; public float h, r; }
+        public readonly List<Bump> Bumps = new();
+        public Vector2 HillTop, View, Valley;
+        float bankH, bankW, calm;
         public readonly List<Tree> Rocks = new(); // EXP-1b: dark rocks (h = size, w = yaw), more of them near the ridge
         float ox, oz, rz0, ramp, rlen, rph, roll, lf, rough, top, pdepth, phalf, shore; int oct;
 
@@ -48,6 +55,7 @@ namespace GrandEngine.Explore
             }
             if (best == float.MaxValue) w.Lake = Vector2.one * -1e5f; // no room: no lake (the tests would say so)
             w.LakeY = best == float.MaxValue ? 0f : best - K("lake_sink_m");
+            w.MakeBumps(seed);
             w.H = new float[w.N, w.N];
             for (int z = 0; z < w.N; z++) for (int x = 0; x < w.N; x++) w.H[z, x] = w.Height(x * w.Cell, z * w.Cell);
             w.H0 = (float[,])w.H.Clone();
@@ -113,6 +121,54 @@ namespace GrandEngine.Explore
             return false;
         }
 
+        void MakeBumps(int seed)
+        {
+            bankH = K("lake_bank_m"); bankW = Mathf.Max(1f, K("lake_bank_w_m")); calm = K("hill_calm");
+            float hh = K("hill_m"), vd = K("valley_m"), edge = K("edge_m"), tan = Mathf.Tan(Mathf.Max(5f, K("hill_deg")) * Mathf.Deg2Rad);
+            float Rad(float h) => Mathf.Abs(h) * Mathf.PI / (2f * tan); // the bump h * (0.5 + 0.5 cos(pi d / r)) is steepest at h pi / 2r
+            bool Fits(Vector2 c, float r, float lakeGap)
+            {
+                if (c.x < edge + r || c.y < edge + r || c.x > Size - edge - r || c.y > Size - edge - r || RidgeDist(c.x, c.y) < Half + r) return false;
+                if ((c - Lake).magnitude < LakeR + lakeGap) return false;
+                foreach (var b in Bumps) if ((b.c - c).magnitude < (b.r + r) * 0.8f) return false;
+                return true;
+            }
+            if (hh <= 0f && vd <= 0f) return;
+            var d = new System.Random(seed + 29); float F() => (float)d.NextDouble();
+            if (hh > 0f && Lake.x > -1e4f) // the big hill: beside the lake, its foot on the shore, on the side furthest from the ridge
+            {
+                float r = Rad(hh), best = -1f; Vector2 at = default, dir = default;
+                for (int i = 0; i < 24; i++)
+                {
+                    float a = i * 6.2832f / 24f; var u = new Vector2(Mathf.Cos(a), Mathf.Sin(a)); var c = Lake + u * (LakeR + shore * K("hill_shore") + r);
+                    if (Fits(c, r, 0f) && RidgeDist(c.x, c.y) > best) { best = RidgeDist(c.x, c.y); at = c; dir = u; }
+                }
+                if (best > 0f) { Bumps.Add(new Bump { c = at, h = hh, r = r }); HillTop = at; View = at - dir * r * K("hill_view"); }
+            }
+            for (int t = 0, n = 0; t < 400 && n < (int)K("hill_count"); t++) // smaller hills, anywhere there is room
+            {
+                float h = hh * Mathf.Lerp(0.35f, 0.7f, F()), r = Rad(h); var c = new Vector2(Mathf.Lerp(0f, Size, F()), Mathf.Lerp(0f, Size, F()));
+                if (hh > 0f && Fits(c, r, shore + r)) { Bumps.Add(new Bump { c = c, h = h, r = r }); n++; }
+            }
+            for (int t = 0; t < 400 && vd > 0f; t++) // the bowl
+            {
+                float r = Rad(vd); var c = new Vector2(Mathf.Lerp(0f, Size, F()), Mathf.Lerp(0f, Size, F()));
+                if (Fits(c, r, shore + r)) { Bumps.Add(new Bump { c = c, h = -vd, r = r }); Valley = c; break; }
+            }
+            if (Bumps.Count > 0 && HillTop == default) HillTop = View = Bumps[0].c;
+        }
+        // the bumps' height at a point, and (k) how much of a bump is here, 0..1: the rolling noise is calmed on a bump so its slope stays the designed one
+        float Bumped(float x, float z, out float k)
+        {
+            float h = 0f; k = 0f;
+            foreach (var b in Bumps)
+            {
+                float d = (new Vector2(x, z) - b.c).magnitude; if (d >= b.r) continue;
+                float s = 0.5f + 0.5f * Mathf.Cos(Mathf.PI * d / b.r); h += b.h * s; k = Mathf.Max(k, s);
+            }
+            return h;
+        }
+
         Vector3 At(Vector2 p) => new Vector3(p.x, Sample(p.x, p.y), p.y);
         bool Near(Vector2 p, float d, bool spots)
         {
@@ -139,8 +195,10 @@ namespace GrandEngine.Explore
         {
             float t = Mathf.Clamp01(1f - RidgeDist(x, z) / Half), g = 0f;
             foreach (float px in PassX) { float u = (x - px) / phalf; g = Mathf.Max(g, Mathf.Exp(-u * u)); }
-            float h = Roll(x, z) + top * t * t * (3f - 2f * t) * (1f - pdepth * g);
-            return Mathf.Lerp(LakeY, h, Mathf.SmoothStep(0f, 1f, ((new Vector2(x, z) - Lake).magnitude - LakeR) / shore));
+            float bh = Bumped(x, z, out float bk), ld = (new Vector2(x, z) - Lake).magnitude - LakeR;
+            float h = Roll(x, z) * (1f - calm * bk) + bh + top * t * t * (3f - 2f * t) * (1f - pdepth * g);
+            float bank = ld > 0f && ld < bankW ? bankH * Mathf.Pow(Mathf.Sin(Mathf.PI * ld / bankW), 2f) : 0f; // EXP-3: a low snow bank round the ice (nothing inside the lake)
+            return Mathf.Lerp(LakeY, h, Mathf.SmoothStep(0f, 1f, ld / shore)) + bank;
         }
 
         public float Sample(float x, float z)
