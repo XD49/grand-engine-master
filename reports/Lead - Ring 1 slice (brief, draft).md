@@ -1,6 +1,6 @@
-# Ring 1 slice: the whole loop in small (DRAFT for approval)
+# Ring 1 slice: the whole loop in small (APPROVED as the first test, 8 Dec)
 
-Written by the Lead on Tue 8 Dec 2026 from talks 16 to 21 (revised after talk 21: belts give no heat, so no shafts along belts). The director agreed to ring 1 as the first slice. This brief is not in the roadmap and no department works from it before the plan is approved at the reset (Fri 11 Dec 22:00).
+Written by the Lead on Tue 8 Dec 2026 from talks 16 to 21 (revised after talk 21: belts give no heat, so no shafts along belts). The director agreed to ring 1 as the first slice. **Director, 8 Dec: "Yes. First ore outside. Test the idea of expedition to gather resource for factory. Ring one."** The numbers are still starting values. No department starts before the reset (Fri 11 Dec 22:00); the Lead turns this into jobs for that day.
 
 ## What it is
 
@@ -67,7 +67,8 @@ Unlit, the field is quiet but the cart trip cannot be finished warm. That is the
 
 - The field takes several drills (director, talk 23: no single drill; laying out the drills is part of the puzzle). Drills and belts are parts you craft and place yourself. The field keeps its own heat and its own defence; it is never taken into the base.
 - Each drill adds heat, so the visits grow with the number of drills; with the field full: about 4 machines every 3 to 4 minutes. A second turret and a low wall are the answer.
-- The next recipe needs a material that is not in this field. That is the only pointer to ring 2.
+- The next recipe needs a key part that is not in this field. That is the only pointer to ring 2. (Director, 8 Dec: each ring has key parts fetched from outside, more in each ring: 2 in ring 2, 3 in ring 3.)
+- Machines show their work (director, 8 Dec).
 
 ## Time
 
@@ -80,7 +81,7 @@ Unlit, the field is quiet but the cart trip cannot be finished warm. That is the
 
 ## What it changes in today's game
 
-- **A locked row changes.** On 2 Dec the director asked that the first heat stage reaches some ore. In this slice the first ore is outside the warm area, with only a scrap pile inside. This needs the director's yes.
+- **A locked row changed (approved 8 Dec).** On 2 Dec the first heat stage had to reach some ore. Now the first ore is outside the warm area, with only a scrap pile inside.
 - New: the warmth meter, the cart, the field burner, a heat number per machine, heat-drawn visits in place of clock raids, one blizzard.
 - Reused: ore, belts, the drill, the turret, the hand gun, the fog, the small raiders.
 - Item value: this slice uses 1 ore worth more (small loads matter). The exact factor is tested here.
@@ -91,7 +92,7 @@ Ring 2, the vehicle, real outposts, the siren board, new enemy models, the heat 
 
 ## Open for the director
 
-1. Yes or no to moving the first ore outside the warm area.
+1. Answered 8 Dec: yes, the first ore is outside.
 2. Are the three proof questions the right ones.
 3. Answered in talk 22: ground shafts stay. They spread heat out from a heat source up to a length limit set by that source's output; a stronger source reaches further. This is how the main base grows. Belts do not need them.
 

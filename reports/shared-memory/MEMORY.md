@@ -86,3 +86,4 @@
 - [Elden Ring cyberpunk](elden-ring-cyberpunk.md) — 12-08 art direction: post-cyberpunk frozen world, machine faith + war, halo rings; his picks + references; no map, Subnautica exploration
 - [Always frank](always-frank.md) — 12-08: no praise I don't mean; real pros, cons and my own position every time
 - [Dream game vision](dream-game-vision.md) — 12-08: factory main, real moody threats, frozen frontier where the cold, the snow and the world want to kill you; check proposals against it
+- [Ring 1 slice approved](ring-1-slice-approved.md) — 12-08: first test after the reset = expedition for ore (hand, cart, drills+belt), first ore outside the warm area; heat/belt/shaft rules agreed

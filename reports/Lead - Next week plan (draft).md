@@ -109,3 +109,9 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 
 - Director: wants it simpler; the belt is just more expensive. The belt drive is dropped.
 - Lead: agrees; the drive idea is withdrawn. Starting value 4 ore per belt tile (near field run about 320 ore). Frank note: cost is a soft limit, a rich late player can still belt a far site, so the vehicle and rail must win on how much they carry. From Create only two things remain as Lead proposals: one key part per ring fetched from outside, and visible processes.
+
+## Talk 26 (8 Dec, afternoon): ring 1 approved as the first test (director)
+
+- Director: "Yes. First ore outside. Test the idea of expedition to gather resource for factory. Ring one." Also yes to machines whose work we can see, and to key parts fetched from outside, with more than one per ring (2 in ring 2, maybe 3 in ring 3).
+- Logged in `reports/Studio - Locked.md` (dir-ring1-first-ore-outside). The Lead turns the brief into jobs for the reset; no department starts before Fri 11 Dec 22:00.
+- For the reset plan: ring 1 jobs (warmth meter, ore outside + scrap pile, sack and cart, field burner, heat number per machine and heat-drawn visits, belt cost per tile, slow belt, one blizzard), then the playtest of the three proof questions.

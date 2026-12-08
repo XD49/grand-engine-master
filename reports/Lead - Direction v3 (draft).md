@@ -35,6 +35,8 @@ Talks 23 and 24 (director): ore fields take many drills, as in Factorio; the dri
 
 Talk 25 (director): simpler. No belt drive; a belt is just more expensive. Distance is limited by cost.
 
+Approved 8 Dec (director): the first ore is outside the warm area; ring 1 is the first test ("test the idea of expedition to gather resource for factory"); machines whose work we can see; key parts fetched from outside in each ring, more per ring (2 in ring 2, 3 in ring 3).
+
 ## The three things that want to kill you
 
 - **The cold.** A warmth meter drains away from heat; when it is empty, health drains. Machines stop without heat.
