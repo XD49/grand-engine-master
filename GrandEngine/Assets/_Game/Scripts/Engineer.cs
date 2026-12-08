@@ -137,7 +137,7 @@ namespace GrandEngine
             if ((Shift.I && Shift.I.Modal) || Hud.Typing) { Frame(null, Vector2Int.one, false); ClearAimTick(); return; }
             dashCd -= Time.deltaTime; dashT -= Time.deltaTime;
             RevLockTick();
-            if (Fight.On && !RevLock && !Raider.KnockedDown(id) && In.Down(K.Overdrive) && dashCd <= 0f && !(EngineCore.I && EngineCore.I.State == EngineState.Report)) Dash();
+            if (Fight.On && !RevLock && !Raider.KnockedDown(id) && In.Down(K.Overdrive) && dashCd <= 0f && !Sledge.Pulling(id) && !(EngineCore.I && EngineCore.I.State == EngineState.Report)) Dash();
             Move();
             Act();
             EngineKeys();
@@ -241,7 +241,7 @@ namespace GrandEngine
             var dir = fwd * m.y + right * m.x;
             const float slow = 1f; // v7.1: a heavy stack no longer slows you
             vy = cc.isGrounded ? -1f : vy - 20f * Time.deltaTime;
-            float run = Fight.MoveMult; // sprint, and x fight_ads_move_mult while aiming (Coder 2, gun spec v01)
+            float run = Sledge.Pulling(id) ? Sledge.SpeedMult : Fight.MoveMult; // R4: pulling the sledge = half speed, no running; else sprint, and x fight_ads_move_mult while aiming (Coder 2, gun spec v01)
             var dash = dashT > 0f ? dashDir * (Fight.DashM / DashTime) : Vector3.zero;
             cc.Move((dir * Tune.MoveSpeed * run * Mathf.Max(0.6f, slow) + Vector3.up * vy + knock + dash) * Time.deltaTime);
             knock = Vector3.MoveTowards(knock, Vector3.zero, 30f * Time.deltaTime);
@@ -390,6 +390,7 @@ namespace GrandEngine
             else if (areaPick) Hint = areaFits > 0 ? $"Hold E: pick up ({areaN} here)" : $"Pack full ({Pack.Cap} slots)"; // PF-4 item 5 (review: below every other E use)
             else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? (Sack.On ? $"Sack full ({Sack.Cap})" : $"Pack full ({Pack.Cap} slots)") : $"Hold right mouse: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
             else if (Full) Hint = $"Pack full ({Pack.Cap} slots)";
+            else if (Sledge.HintFor(this) is string sledgeHint) Hint = sledgeHint; // R4
             else Hint = "";
 
             bool holdingB = Builder.I && Builder.I.on; // PF-3 item 9: a building in hand: left mouse places, R turns the ghost (the Builder)

@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace GrandEngine
 {
     // Graybox input (Input System). Keys are placeholders until the control scheme is locked.
-    public enum K { Interact, Ignite, Overdrive, Ship, Vent, Shop, Build, Confirm, RotLeft, RotRight, Rotate, Catalyst, Arm, Cam, Tech, Tree, Mark, Esc, Fight, Run, N1, N2, N3, N4, N5, N6, N7, N8, N9, N0, Gas, ShiftUp, SoundSet, SoundMix, Tilt, HeatView }
+    public enum K { Interact, Ignite, Overdrive, Ship, Vent, Shop, Build, Confirm, RotLeft, RotRight, Rotate, Catalyst, Arm, Cam, Tech, Tree, Mark, Esc, Fight, Run, N1, N2, N3, N4, N5, N6, N7, N8, N9, N0, Gas, ShiftUp, SoundSet, SoundMix, Tilt, HeatView, Hitch }
 
     public static class In
     {
@@ -117,6 +117,7 @@ namespace GrandEngine
                 case K.Fight: return k.hKey; // v8 slice 2: swap Build and Fight mode
                 case K.Run: return k.leftShiftKey;
                 case K.HeatView: return k.vKey; // PF-4 item 14: the heat layer in the build view (Vent shares V; it is off in the build view)
+                case K.Hitch: return k.lKey; // Ring 1 R4: hook / set down the sledge, hold to unhook
                 case K.Tilt: return k.pKey; // C1-3 part 3: build camera tilt presets 90 / 60 / 35
             }
             return null;
