@@ -19,7 +19,7 @@ namespace GrandEngine.Feel
         public readonly FeelCore.Watch<Raider> Raiders = new FeelCore.Watch<Raider>();
         public readonly FeelCore.Watch<Building> Buildings = new FeelCore.Watch<Building>();
         public float Red, Frost, hornIn = -1f, hornPan, heartT, breathT, lastHp = -1f; public bool RaidOn, FirstHit, wasLosing; int loads = Ring1Save.Loads;
-        Texture2D edge, frostTex; ParticleSystem breath, sparks;
+        ParticleSystem breath, sparks;
         // a small pool of bits thrown out on demand (sparks, breath): size m, life s, speed m/s, gravity, growth over life (> 0 = soft and see-through)
         public static ParticleSystem Bits(Transform parent, string name, Color c, float size, float life, float speed, float gravity, float grow)
         {
@@ -111,31 +111,34 @@ namespace GrandEngine.Feel
             breath.transform.SetPositionAndRotation(who.position + Vector3.up * 1.6f + who.forward * 0.25f, who.rotation); breath.Emit(5);
         }
 
-        // the two screen overlays: a soft frame, clear in the middle
-        static Texture2D Edge(bool frosty)
+        // FEEL-1c, the two screen overlays: a soft frame whose alpha is exactly 0 in the middle (FeelCore.FrostAt / HurtAt).
+        // The texture holds the shape at full strength; the tint's alpha is the cap (feel_frost_max, feel_hurt_max).
+        // (FEEL-1 used Mathf.SmoothStep(0.55, 1.05, d), which in Unity blends BETWEEN 0.55 and 1.05: alpha never under 0.55. That was the white-out.)
+        static readonly Texture2D[] edgeTex = new Texture2D[2]; static readonly float[] edgeFor = new float[2];
+        public static Texture2D EdgeTex(bool frosty)
         {
-            const int n = 128; var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            int i = frosty ? 1 : 0; float key = frosty ? FeelCore.FrostClear : FeelCore.HurtClear;
+            if (edgeTex[i] && Mathf.Approximately(edgeFor[i], key)) return edgeTex[i];
+            const int n = 256; var t = edgeTex[i] ? edgeTex[i] : new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
             var px = new Color32[n * n];
             for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
             {
-                float u = Mathf.Abs(x / (n - 1f) * 2f - 1f), v = Mathf.Abs(y / (n - 1f) * 2f - 1f), d = Mathf.Max(u, v) * 0.6f + Mathf.Sqrt(u * u + v * v) * 0.4f;
-                float a = Mathf.SmoothStep(0.55f, 1.05f, d);
-                if (frosty) a *= 0.55f + 0.45f * Mathf.PerlinNoise(x * 0.21f, y * 0.21f) + 0.25f * (Mathf.PerlinNoise(x * 0.9f, y * 0.9f) - 0.5f);
+                float u = Mathf.Abs((x + 0.5f) / n * 2f - 1f), v = Mathf.Abs((y + 0.5f) / n * 2f - 1f), a = frosty ? FeelCore.FrostAt(u, v, 1f) : FeelCore.HurtAt(u, v);
+                if (frosty) a *= Mathf.Clamp(0.6f + 0.4f * Mathf.PerlinNoise(x * 0.1f, y * 0.1f) + 0.25f * (Mathf.PerlinNoise(x * 0.45f, y * 0.45f) - 0.5f), 0.3f, 1f); // broken up, never over the cap
                 px[y * n + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(a));
             }
-            t.SetPixels32(px); t.Apply(); return t;
+            t.SetPixels32(px); t.Apply(); edgeTex[i] = t; edgeFor[i] = key; return t;
         }
+        // where and how each overlay is drawn on a w x h screen (the batch sheet tool draws with the same three)
+        public static Rect FrostRect(float w, float h, float k) { float s = FeelCore.FrostScale(k); return new Rect(w * (1f - s) * 0.5f, h * (1f - s) * 0.5f, w * s, h * s); }
+        public static Color FrostTint => new Color(0.82f, 0.92f, 1f, FeelCore.FrostMax);
+        public static Color HurtTint(float red) => new Color(0.85f, 0.05f, 0.03f, FeelCore.HurtMax * Mathf.Clamp01(red));
         void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || (Red <= 0.002f && Frost <= 0.002f)) return;
-            if (!edge) { edge = Edge(false); frostTex = Edge(true); }
-            var all = new Rect(0, 0, Screen.width, Screen.height); var was = GUI.color; GUI.depth = 50;
-            if (Frost > 0.002f)
-            {   // the frame grows inward with the frost: at full frost it is drawn larger than it is at the start
-                float k = Frost * K("cold_str", 1f), grow = Mathf.Lerp(0.45f, 0f, k); var r = new Rect(-Screen.width * grow, -Screen.height * grow, Screen.width * (1f + 2f * grow), Screen.height * (1f + 2f * grow));
-                GUI.color = new Color(0.82f, 0.92f, 1f, Mathf.Clamp01(0.35f + 0.65f * k)); GUI.DrawTexture(r, frostTex);
-            }
-            if (Red > 0.002f) { GUI.color = new Color(0.85f, 0.05f, 0.03f, Mathf.Clamp01(Red)); GUI.DrawTexture(all, edge); }
+            var was = GUI.color; GUI.depth = 50;
+            if (Frost > 0.002f) { GUI.color = FrostTint; GUI.DrawTexture(FrostRect(Screen.width, Screen.height, Frost * K("cold_str", 1f)), EdgeTex(true)); }
+            if (Red > 0.002f) { GUI.color = HurtTint(Red); GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), EdgeTex(false)); }
             GUI.color = was;
         }
     }
