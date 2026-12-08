@@ -69,11 +69,13 @@ namespace GrandEngine
         readonly List<GameObject> shown = new List<GameObject>();
         int seen = -1;
         GUIStyle style;
+        static float warnAt = -99f; static int warnLeft;
 
         public static SackView Make(Transform parent)
         {
             var g = new GameObject("SackView"); g.transform.SetParent(parent, false);
             Sack.PickedUp = n => Sfx.Klink(1f, false);
+            WarmthMeter.Warned = (id, left) => { if (id != 0) return; warnAt = Time.time; warnLeft = left; if (left <= WarmthMeter.Warn2) Sfx.Cough(); else Sfx.Klink(0.6f, false); }; // R2
             return g.AddComponent<SackView>();
         }
 
@@ -102,6 +104,20 @@ namespace GrandEngine
             var r = new Rect(14f, Screen.height - 84f, 140f, 30f);
             GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), "SACK " + n + "/" + Sack.Cap, new GUIStyle(style) { normal = { textColor = Color.black } });
             GUI.Label(r, "SACK " + n + "/" + Sack.Cap, style);
+            WarmBar(new Rect(14f, Screen.height - 104f, 220f, 14f));
+        }
+
+        // R2: the one warmth bar (frost blue; orange under the first warning, red and blinking under the second, then empty)
+        void WarmBar(Rect r)
+        {
+            var p = Players.Get(0); float max = WarmthMeter.Max(0), v = p.warm < 0f ? max : p.warm, f = Mathf.Clamp01(v / max);
+            bool blink = v <= WarmthMeter.Warn2 && Mathf.Repeat(Time.time, 0.6f) < 0.3f;
+            var c = v <= WarmthMeter.Warn2 ? new Color(1f, 0.25f, 0.2f) : v <= WarmthMeter.Warn1 ? new Color(1f, 0.6f, 0.2f) : new Color(0.6f, 0.85f, 1f);
+            var old = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.6f); GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = blink ? c * 0.5f : c; GUI.DrawTexture(new Rect(r.x + 2, r.y + 2, (r.width - 4) * f, r.height - 4), Texture2D.whiteTexture);
+            GUI.color = old;
+            if (Time.time - warnAt < 3f) GUI.Label(new Rect(r.xMax + 8f, r.y - 8f, 120f, 30f), warnLeft + " s", style);
         }
 
         // F1 feedback (hand mining): chips fly off each strike, in the ore's colour (coal: black)

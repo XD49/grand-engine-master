@@ -17,6 +17,7 @@ namespace GrandEngine
         public float coldTaken;   // hp lost to the cold this stretch (logged as cold_hurt when the stretch ends)
         public float mineCredit = 1f, mineAt; // M1 v2 C1-2 review: the hand-mining beat (HandMine), in sim time
         public bool mineNoRoll;               // C1-5b: an off-beat tap: the next strike can't roll
+        public float warm = -1f;  // Ring 1 R2: seconds of warmth left (WarmthMeter; -1 = full on the next tick)
         public bool Dead => deadT > 0;
     }
 
@@ -45,6 +46,13 @@ namespace GrandEngine
         {
             var en = Cmds.Who(p.id);
             bool first = Fight.Downs == 0 && Knobs.GetI("first_down_soft", 1) == 1; // #36: the first down ever: no spill, a short wait (the lesson)
+            if (WarmthMeter.On) // Ring 1 R2: the sack stays where you fell, you wake at the bunk
+            {
+                p.deadT = WarmthMeter.Down(p); p.hp = 0;
+                Telemetry.Log("downed", "spilled", p.spilled);
+                en?.ShowDown(true); Fight.OnDowned();
+                return;
+            }
             var spill = new List<OreType>();
             if (!first && en != null) { spill.AddRange(en.carry); en.DropAll(); }
             if (spill.Count > 0 && en != null) Spill.MakeMixed(en.transform.position, spill);
@@ -87,13 +95,14 @@ namespace GrandEngine
                 if (p.Dead)
                 {
                     p.deadT -= dt;
-                    if (p.deadT <= 0) { p.deadT = 0; p.hp = Fight.DiverHp; p.hurtT = 99f; p.life++; }
+                    if (p.deadT <= 0) { p.deadT = 0; p.hp = Fight.DiverHp; p.hurtT = 99f; p.life++; if (WarmthMeter.On) WarmthMeter.Wake(p); }
                     continue;
                 }
                 p.hurtT += dt;
-                if (OutInTheCold(p.id)) // Systems M1 v02 section 5: COLD, outside the heat ring: cold_hurt_hps and no regen
+                float r1 = WarmthMeter.On ? WarmthMeter.Tick(p, dt) : 0f; // Ring 1 R2: the meter is empty: health drains, no regen
+                if (r1 > 0f || (!WarmthMeter.On && OutInTheCold(p.id))) // Systems M1 v02 section 5: COLD, outside the heat ring: cold_hurt_hps and no regen
                 {
-                    float hurt = Knobs.Get("cold_hurt_hps", 4f) * dt;
+                    float hurt = r1 > 0f ? r1 : Knobs.Get("cold_hurt_hps", 4f) * dt;
                     p.hp -= hurt; p.coldTaken += hurt;
                     if (p.hp <= 0) { Telemetry.Log("cold_hurt", "player", p.id, "hp", Mathf.Round(p.coldTaken), "down", 1); p.coldTaken = 0f; Down(p); }
                     continue;
