@@ -34,3 +34,8 @@ Our bench stills today (`reports/playtest/2026-12-09_char1_*`): moving, the char
 ## Hand-in
 
 Stills `reports/playtest/2026-12-09_cam1_{move,run,aim,aim_fire}.png`, each beside its target numbers, and a 10 s clip. Note `reports/session-log/2026-12-09 Coder 3 - CAM-1.md`. Suite counts. Cap about 250 lines. Say what you could not check (Play mode in batch).
+
+## Director's verdict on our stills (9 Dec, after the brief)
+
+"Our character is too far left and the camera is a bit too far. In both views." Confirmed: match the reference framing, not the costume.
+So in BOTH framings: move the character toward the centre (moving 0.42, aiming 0.40 of the width; never further left) and bring the camera closer (the table's sizes are minimums; if in doubt, closer). Show old and new side by side for both.
