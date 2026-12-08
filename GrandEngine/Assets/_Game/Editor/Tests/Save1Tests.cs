@@ -35,6 +35,21 @@ namespace GrandEngine.Tests
         static int OnBelts() { Belts.Ensure(); int n = 0; foreach (var l in Belts.Lines) n += l.Count; return n; }
 
         [Test]
+        public void Save1_OtherVersion_NotLoaded_FileKept()
+        {
+            var d = new Ring1Save.Data { seed = 1234, version = Ring1Save.CurrentVersion + 1 };
+            System.IO.File.WriteAllText(Ring1Save.PathForTest, JsonUtility.ToJson(d));
+            int loads = Ring1Save.Loads;
+            Assert.IsFalse(Ring1Save.SavedSeed(out _), "another version: no saved seed");
+            Assert.IsFalse(Ring1Save.Load(), "another version: not loaded");
+            Assert.AreEqual(loads, Ring1Save.Loads);
+            Assert.IsTrue(System.IO.File.Exists(Ring1Save.PathForTest), "the file is kept");
+            d.version = Ring1Save.CurrentVersion;
+            System.IO.File.WriteAllText(Ring1Save.PathForTest, JsonUtility.ToJson(d));
+            Assert.IsTrue(Ring1Save.SavedSeed(out var seed)); Assert.AreEqual(1234, seed);
+        }
+
+        [Test]
         public void Save1_RoundTrip_BuildingsBeltsRuinsSackSledgePocketsClock()
         {
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // rubble Destroy in edit mode

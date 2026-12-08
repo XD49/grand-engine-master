@@ -26,7 +26,7 @@ namespace GrandEngine.Tests
             MasterBody.MasterBody.Blend(0f, w); Assert.AreEqual(1f, w[0], 1e-4f, "idle at 0");
             MasterBody.MasterBody.Blend(Knobs.Get("master_walk_v", 1.6f), w); Assert.AreEqual(1f, w[1], 1e-4f, "walk at walk_v");
             MasterBody.MasterBody.Blend(Knobs.Get("master_run_v", 6f), w); Assert.AreEqual(1f, w[2], 1e-4f, "run at run_v");
-            Assert.AreEqual(1.6f, Knobs.Get("master_walk_v", 0f), 1e-4f); Assert.AreEqual(6f, Knobs.Get("master_run_v", 0f), 1e-4f);
+            Assert.AreEqual(1.6f, Knobs.Get("master_walk_v", 0f), 1e-4f); Assert.AreEqual(4.5f, Knobs.Get("master_run_v", 0f), 1e-4f); // 12-09 Lead: 6 -> 4.5 (the ring 1 move plays the full run)
         }
 
         [Test]

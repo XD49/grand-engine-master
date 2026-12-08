@@ -21,10 +21,41 @@ namespace GrandEngine
         {
             if (Mode == m) return;
             if (m == ViewMode.Build) { Fight.Holster(); if (I) { I.yaw = I.yawTarget = Mathf.Round(Fight.Yaw / 90f) * 90f; I.yawSet = true; } } // PF-4 item 7: a building in hand stays in hand; PF-6 item 10: it faces the way the third-person camera faced, snapped to 90
-            else { Fight.Yaw = I ? I.Yaw : 45f; Fight.Pitch = 15f; }
+            else { Fight.Yaw = I ? I.Yaw : 45f; Fight.Pitch = Fight.RestPitch; }
             Mode = m;
             Telemetry.Log("mode", "view", m.ToString());
         }
+        // SCROLL-1 (12-09): the wheel walks one ladder. Third person: out pulls back up to cam_scroll_third_steps steps
+        // (cam_scroll_step_m each); one more out glides up into the build view at its closest zoom. Build view: the wheel zooms as
+        // before, and in from the closest zoom glides back down behind the character. B uses the same glide (cam_scroll_glide_s).
+        // Not while aiming, with a window open, or while down. Movement switches frame at the glide's half-way point (Engineer.Move).
+        public static int ThirdStep;
+        public static bool ScrollOn => Knobs.Get("cam_scroll_on", 1f) > 0.5f;
+        public static float GlideS => ScrollOn ? Mathf.Max(0.05f, Knobs.Get("cam_scroll_glide_s", 0.4f)) : Fight.SwitchTime;
+        public static bool ScrollBlocked => Fight.Aiming || Hud.WindowOpen || Hud.Typing || (Shift.I && Shift.I.Modal)
+            || (Engineer.I && Players.Get(Engineer.I.id).Dead) || (I && I.rp != RelicPhase.Off);
+        // one wheel step (w > 0 = in); true when the ladder used it (the build zoom then skips it)
+        public static bool Scroll(float w)
+        {
+            if (Mathf.Abs(w) < 0.01f || !ScrollOn) return false;
+            bool settled = Fight.Blend <= 0f || Fight.Blend >= 1f; // no hand-over mid-glide
+            int steps = Mathf.Max(0, Knobs.GetI("cam_scroll_third_steps", 2));
+            float zMin = Knobs.Get("build_zoom_min_m", 5f);
+            if (Mode == ViewMode.Third)
+            {
+                if (w > 0f) { if (ThirdStep > 0) ThirdStep--; }
+                else if (ThirdStep < steps) ThirdStep++;
+                else if (settled) { SetMode(ViewMode.Build); BuildZoom = zMin; Telemetry.Log("cam", "scroll", "build"); }
+                return true;
+            }
+            if (w > 0f && BuildZoom <= zMin + 0.001f)
+            {
+                if (settled) { SetMode(ViewMode.Third); ThirdStep = steps; Telemetry.Log("cam", "scroll", "third"); }
+                return true;
+            }
+            return false;
+        }
+        float scrollNext; // a smooth-scrolling pad sends many small ticks: one ladder step per cam_scroll_tick_s
         public static IsoCamera I;
         public Transform target;
         public float size = 10f;
@@ -71,7 +102,7 @@ namespace GrandEngine
         {
             far = Mathf.Max(1f, far);
             if (ortho) { end = camDist + far; start = camDist + far * Mathf.Clamp01(startFrac); return; }
-            end = far * Mathf.Clamp(Knobs.Get("fog_end_frac", 0.9f), 0.1f, 1f);
+            end = far * Mathf.Clamp(Ring1Mood.Dusk ? Knobs.Get("ring1_dusk_fog_end_frac", 0.7f) : Knobs.Get("fog_end_frac", 0.9f), 0.1f, 1f); // 12-09: dusk fog full sooner
             start = Mathf.Min(far * Mathf.Clamp01(startFrac), end - 1f);
         }
         // the fog and the sky behind it, so the far ground fades out instead of cutting off. C1-5b whiteout: fog_white blends the old
@@ -81,6 +112,19 @@ namespace GrandEngine
             * Mathf.Clamp(Knobs.Get("fog_bright", 1f), 0f, 2f);
         static float stormLook; // the view's eased Storm.Look (ring1_storm_ease_s to come and go)
         static float StormLook { get { stormLook = Mathf.MoveTowards(stormLook, Storm.Look, Time.deltaTime / Mathf.Max(0.1f, Knobs.Get("ring1_storm_ease_s", 8f))); return stormLook; } }
+        // 12-09: under the dusk the sky is the DuskSky shader (fog colour at the horizon, a little darker overhead), not the flat clear
+        static Material skyMat;
+        void DuskSkyOn(bool on)
+        {
+            if (on && !skyMat) { var sh = Shader.Find("GrandEngine/DuskSky"); if (sh) skyMat = new Material(sh); else on = false; }
+            if (on)
+            {
+                skyMat.SetFloat("_Top", Knobs.Get("ring1_dusk_sky_top", 0.8f)); skyMat.SetFloat("_Band", Mathf.Max(0.05f, Knobs.Get("ring1_dusk_sky_band", 0.6f)));
+                if (RenderSettings.skybox != skyMat) RenderSettings.skybox = skyMat;
+            }
+            var want = on ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
+            if (cam.clearFlags != want) cam.clearFlags = want;
+        }
         void Fog()
         {
             float d = target ? Vector3.Distance(transform.position, target.position) : Knobs.Get("iso_cam_back_m", 30f);
@@ -89,6 +133,7 @@ namespace GrandEngine
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = cam.backgroundColor = FogColor; // the sky is the fog's colour
+            DuskSkyOn(Ring1Mood.Dusk && Knobs.Get("ring1_dusk_sky_grad", 1f) > 0f);
             float sk = Mode == ViewMode.Build ? 0f : StormLook; // STORM-1: sight drops to ring1_storm_sight_m round the player
             if (sk > 0f) { e = Mathf.Lerp(e, d + Knobs.Get("ring1_storm_sight_m", 8f), sk); s = Mathf.Min(Mathf.Lerp(s, d * 0.5f, sk), e - 1f); RenderSettings.fogColor = cam.backgroundColor = FogColor * Mathf.Lerp(1f, Knobs.Get("ring1_storm_dark", 0.55f), sk); }
             RenderSettings.fogStartDistance = s;
@@ -131,11 +176,21 @@ namespace GrandEngine
             var isoPos = focus - isoRot * Vector3.forward * dIso;
             var frot = Quaternion.Euler(Fight.Pitch, Fight.Yaw, 0f);
             var pivot = target.position + Vector3.up * Fight.CamUp + frot * Vector3.right * Fight.CamRight;
-            float dist = Fight.CamBack;
+            float dist = Fight.CamBack + ThirdStep * Knobs.Get("cam_scroll_step_m", 0.6f); // SCROLL-1: the third-person pull-back steps
             var back = -(frot * Vector3.forward);
             int mask = ~((1 << Layers.Player) | (1 << Layers.Debris) | (1 << Layers.Wall)); // wall v3: walls fade instead of pulling the camera in
-            if (Physics.SphereCast(target.position + Vector3.up * Fight.CamUp, 0.25f, (pivot + back * dist - (target.position + Vector3.up * Fight.CamUp)).normalized, out var hit, dist + 0.6f, mask, QueryTriggerInteraction.Ignore)) dist = Mathf.Max(0.3f, Mathf.Min(dist, hit.distance - 0.1f));
-            var fpos = pivot + back * dist;
+            Vector3 fpos;
+            if (Fight.CamV2) // CAM-1: a sphere cast from the head to the camera keeps it out of the ground and buildings
+            {
+                var from = target.position + Vector3.up * Knobs.Get("fight_cam_head_m", 1.6f);
+                var to = pivot + back * dist; var ray = to - from; float len = ray.magnitude;
+                fpos = len > 0.01f && Physics.SphereCast(from, Knobs.Get("fight_cam_cast_r_m", 0.2f), ray / len, out var hit2, len, mask, QueryTriggerInteraction.Ignore) ? from + ray / len * hit2.distance : to;
+            }
+            else
+            {
+                if (Physics.SphereCast(target.position + Vector3.up * Fight.CamUp, 0.25f, (pivot + back * dist - (target.position + Vector3.up * Fight.CamUp)).normalized, out var hit, dist + 0.6f, mask, QueryTriggerInteraction.Ignore)) dist = Mathf.Max(0.3f, Mathf.Min(dist, hit.distance - 0.1f));
+                fpos = pivot + back * dist;
+            }
             transform.position = Vector3.Lerp(isoPos, fpos, fk) + transform.rotation * jitter * ShakeFight; // item 12: was 0.15
             transform.rotation = Quaternion.Slerp(isoRot, frot, fk);
         }
@@ -267,7 +322,14 @@ namespace GrandEngine
             if (!yawSet) { yawSet = true; yaw = yawTarget = Knobs.Get("build_cam_yaw0", 0f); } // M1 v2 C1-1: square to the grid
             if (BuildPitch < 0f) BuildPitch = Knobs.Get("build_cam_pitch", 45f); // PF-3: starts at 45
             if (BuildZoom < 0f) BuildZoom = Knobs.Get("build_zoom_start_m", size);
-            if (Mode == ViewMode.Build && !Hud.Typing && !Hud.WindowOpen)
+            bool wheelUsed = false;
+            if (Engineer.I && !ScrollBlocked && Mathf.Abs(In.Wheel) > 0.01f && Time.unscaledTime >= scrollNext)
+            {
+                float zNow = BuildZoom;
+                wheelUsed = Scroll(In.Wheel) || BuildZoom != zNow;
+                if (wheelUsed) scrollNext = Time.unscaledTime + Knobs.Get("cam_scroll_tick_s", 0.08f);
+            }
+            if (Mode == ViewMode.Build && !Hud.Typing && !Hud.WindowOpen && !wheelUsed)
             {
                 float w = In.Wheel;
                 if (Mathf.Abs(w) > 0.01f) BuildZoom *= w > 0f ? 1f / Knobs.Get("build_zoom_step", 1.15f) : Knobs.Get("build_zoom_step", 1.15f);
