@@ -191,7 +191,7 @@ namespace GrandEngine
 
     // Luck-rolled ore and its processed forms.
     public enum OreType { Iron, Copper, Aurite, IronBar, CopperBar, AuriteCut, Gear, Circuit, Lens, Coal, Clip, Plug, Cam, Stone, Brick,
-        Scrap, Pick, HeaterII, Sledge, FieldBurner, FieldMast, // R13: the field mast; Ring 1 R12: scrap from the pile and the first hand-made things (before the building items)
+        Scrap, Pick, HeaterII, Sledge, FieldBurner, FieldMast, HeaterIII, KeyPart, // R13: the field mast; R8: heater III and the key part nothing in ring 1 gives; Ring 1 R12: scrap from the pile and the first hand-made things (before the building items)
         // PF-6 A0: a building as an item (what a Fitter makes and eats, what arms, belts and chests carry), in BKind order; in your hands it is stock
         BBelt, BSplitter, BSmelter, BForge, BDrill, BBigDrill, BAssembler, BRack, BArm, BInserter, BChest, BLab, BWall, BTurret, BUnderground, BTap, BShaft, BBurnerArm, BLongArm } // Stone, Brick: M1 v2 C1-1 (at the end: Raw / Process lean on the order). Plug, Cam: smelter phase 2 research keys (working names)
     public enum Family { Iron, Copper, Aurite }
@@ -236,7 +236,7 @@ namespace GrandEngine
         public static Family FamilyOf(OreType t) => (Family)((int)t % 3);
         public static OreType Process(OreType t) => t == OreType.Stone ? OreType.Brick : Processed(t) ? t : (OreType)((int)t + 3);
         public static string Name(OreType t) => IsBuild(t) ? GameState.BNames[(int)KindOf(t)].Replace(" x2", "") : t == OreType.IronBar ? "Iron bar" : t == OreType.CopperBar ? "Copper bar" : t == OreType.AuriteCut ? "Cut aurite"
-            : t == OreType.HeaterII ? "Heater II" : t == OreType.FieldBurner ? "Field burner" : t == OreType.FieldMast ? "Field mast" : t == OreType.Circuit ? "Control plate" : t == OreType.Cam ? "Copper wire" : t == OreType.Plug ? "Study pack" : t.ToString(); // C1-5 player names (enum names stay)
+            : t == OreType.HeaterII ? "Heater II" : t == OreType.FieldBurner ? "Field burner" : t == OreType.FieldMast ? "Field mast" : t == OreType.HeaterIII ? "Heater III" : t == OreType.KeyPart ? "???" : t == OreType.Circuit ? "Control plate" : t == OreType.Cam ? "Copper wire" : t == OreType.Plug ? "Study pack" : t.ToString(); // C1-5 player names (enum names stay)
         // v7.1: coal sits apart from the metal families (combos treat it as no family)
 
         public static Color Color(OreType t)
@@ -265,6 +265,7 @@ namespace GrandEngine
                 case OreType.Sledge: return new Color(0.45f, 0.33f, 0.2f);
                 case OreType.FieldBurner: return new Color(0.9f, 0.35f, 0.1f);
                 case OreType.FieldMast: return new Color(0.85f, 0.8f, 0.55f);
+                case OreType.KeyPart: return new Color(0.06f, 0.06f, 0.07f); // R8: dark, nameless
             }
             return UnityEngine.Color.white;
         }

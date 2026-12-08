@@ -283,6 +283,7 @@ namespace GrandEngine
         {
             var arr = c.a == 0 ? GrandEngine.Craft.Parts : GrandEngine.Craft.Builds;
             if (c.b < 0 || c.b >= arr.Length) return No("no such recipe");
+            if (Ring1End.Try(arr[c.b], Who(c.player))) return No("It needs a part you have never seen"); // R8: the end of the slice
             int n = 0;
             for (int j = 0; j < Mathf.Clamp(c.dir, 1, 50); j++) { if (!GrandEngine.Craft.Add(arr[c.b])) break; n++; } // craft_denied is logged by Craft.Add
             return n > 0 ? Done() : No("missing parts");
