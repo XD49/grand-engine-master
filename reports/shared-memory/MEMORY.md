@@ -93,3 +93,4 @@
 - [Coder 1 ring 1 jobs](coder1-ring1-jobs.md) — GE-c5 job queue: R1/R3/R12/R2 merged, R10 pushed 5efed720; next R4, R5, R6 (side rule), R11, R7, R14, R13, R8; open notes
 - [Raider4 walker decisions](raider4-walker-decisions.md) — 12-09: spike legs, glow eye not gun (melee), gallop when fast, explodes into pieces on death; Unity job after pass 1
 - [Snow approved](snow-approved.md) — 12-09: falling snow right after pass 1; snow floor (tracks + heat melt, flat first) after the Friday play
+- [Player character first draft](player-character-first-draft.md) — 12-09: Tripo, masked; concept A picked by the Lead (not judged yet); CHAR-1 bench for Coder 2; long work queue in reports
