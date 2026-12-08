@@ -794,3 +794,4 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 - 05:54 Lead: PLAY-0b merged (ba5daf46 -> trunk 64ed9ad7; Coder 1 suite 384/0/1 on its branch). Lead call: old full-screen hurt flash + hard red frame muted in ring 1 under feel_mute_old (HudFight.cs, 2 lines, by the Lead, NOT compiled yet) -> tip below. Knobs: no doubles, hurt max 0.8, storm 0.
 aacd0073 Ring 1: old hurt flash and hard red frame muted under the feel layer (Lead call)
 - 05:57 Lead: PLAY-0b update merged (55b0a235: FeelTests follow hurt max 0.8; red edge at 0.8 seen in Play, reads right). Trunk tip d9ba8ac5. Coder 1 has PLAY-0c queued (compile + suite on the tip, red-frame still, hand-over note), then a clear.
+- 06:01 Lead: PLAY-0c merged (c5a324eb). Trunk tip 09e80721 = tonight's build: Lead's HudFight edit compiles, suite 384/0/1 on play-0c (same code), old red frame gone below half in Play. Coder 1 chat to be cleared.
