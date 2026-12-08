@@ -64,7 +64,7 @@ namespace GrandEngine
         // ---- the view: grey boxes at the base ----
         public static void Build(Transform world)
         {
-            SetHeat(); Sack.Reset();
+            SetHeat(); Sack.Reset(); Ring1Make.Reset();
             if (!On) return;
             SackView.Make(world); // R3
             var root = new GameObject("Ring1Base").transform; root.SetParent(world, false);

@@ -42,9 +42,11 @@ namespace GrandEngine
         // walking over a dropped sack takes back what fits (a live player only)
         public static void Step()
         {
-            if (!On || Drops.Count == 0) return;
+            if (!On) return;
             var en = Cmds.Who(0);
             if (!en || en.Dead) return;
+            Ring1Make.StepPile(en); // R12: the scrap pile
+            if (Drops.Count == 0) return;
             var me = en.transform.position; float r2 = PickM * PickM;
             for (int i = Drops.Count - 1; i >= 0; i--)
             {

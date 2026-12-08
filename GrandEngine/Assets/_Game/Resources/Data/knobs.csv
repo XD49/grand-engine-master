@@ -982,3 +982,8 @@ ring1_bunk_warm_m,2.5,"Ring 1 R1: the bunk's own warm spot, m (heat number 0: ca
 ring1_mine_s,3,"Ring 1 R3 (sheet section 4): hold this long (s) to hand-mine one ore; the old rhythm mining is off under ring1_on"
 ring1_sack_cap,10,"Ring 1 R3: the sack holds this much ore (iron, copper, coal, stone) in all"
 ring1_sack_pick_m,1.5,"Ring 1 R3: walk this close (m) to a dropped sack to take it back (as much as fits)"
+ring1_pockets,8,"Ring 1 R12: pocket slots for everything that is not sack ore (replaces pack_cap under ring1_on)"
+ring1_pile_scrap,30,"Ring 1 R12: scrap in the base scrap pile at the start"
+ring1_pile_coal,8,"Ring 1 R12 (walkthrough 2): coal in the scrap pile at the start (goes into the sack)"
+ring1_pile_clips,2,"Ring 1 R12 (walkthrough 2): clips (a few rounds) in the scrap pile at the start"
+ring1_pile_take_m,2.5,"Ring 1 R12: walk this close (m) to the scrap pile to take what fits"

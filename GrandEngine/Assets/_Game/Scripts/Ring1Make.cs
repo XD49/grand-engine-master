@@ -1,0 +1,64 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // Ring 1 pass 1, job R12: hand making from the scrap pile (walkthrough items 2 to 5). Behind ring1_on.
+    //   The scrap pile in the base holds ring1_pile_scrap scrap, ring1_pile_coal coal and ring1_pile_clips clips. Walking within
+    //   ring1_pile_take_m takes what fits: scrap goes to the pockets, coal to the sack, clips to the gun's clips.
+    //   The ring 1 recipes are rows of recipes.csv with unlock "ring1" (pick, heater II, sledge, field burner; belt and drill are the
+    //   old rows). Under ring 1 a recipe shows only once one of its materials has been held (Minecraft's recipe book). The first
+    //   time a material opens recipes, the loud line names them (F1: "the picture flashes once; a soft chime").
+    //   Pockets: ring1_pockets (8) slots for everything that is not sack ore (Pack.Cap, Pack.SlotsUsed).
+    public static class Ring1Make
+    {
+        public static readonly HashSet<OreType> Held = new HashSet<OreType>();
+        public static int PileScrap, PileCoal, PileClips;
+
+        public static void Reset()
+        {
+            Held.Clear();
+            PileScrap = Mathf.Max(0, Knobs.GetI("ring1_pile_scrap", 30));
+            PileCoal = Mathf.Max(0, Knobs.GetI("ring1_pile_coal", 8));
+            PileClips = Mathf.Max(0, Knobs.GetI("ring1_pile_clips", 2));
+        }
+
+        // a recipe shows under ring 1 once any of its materials has been held (no materials: always)
+        public static bool Shows(Craft.Recipe r)
+        {
+            if (!Ring1.On || r.ins == null || r.ins.Length == 0) return true;
+            foreach (var t in r.ins) if (Held.Contains(t)) return true;
+            return false;
+        }
+
+        // Engineer.Add calls this for every item put in the carry
+        public static void OnHeld(OreType t)
+        {
+            if (!Ring1.On || Held.Contains(t)) return;
+            var opened = new List<string>();
+            void Look(Craft.Recipe[] rs) { foreach (var r in rs) if (Has(r) && !Shows(r) && System.Array.IndexOf(r.ins, t) >= 0) opened.Add(r.name.Replace(" x2", "")); }
+            Look(Craft.Parts); Look(Craft.Builds);
+            Held.Add(t);
+            if (opened.Count == 0) return;
+            Telemetry.Log("recipe_seen", "item", t.ToString(), "n", opened.Count);
+            Unlocks.Opened?.Invoke("NEW RECIPE", string.Join(", ", opened));
+            Sfx.Klink(1.5f, true);
+        }
+        static bool Has(Craft.Recipe r) => Unlocks.Has(r.unlock);
+
+        // the scrap pile: walking close takes what fits (a live player 0; Sim.Step via Sack.Step)
+        public static void StepPile(Engineer en)
+        {
+            if (PileScrap + PileCoal + PileClips <= 0) return;
+            var v = Ring1.ScrapPos - en.transform.position; v.y = 0f; float m = Knobs.Get("ring1_pile_take_m", 2.5f);
+            if (v.sqrMagnitude > m * m) return;
+            int s = 0, c = 0, k = PileClips;
+            while (PileScrap > 0 && Pack.Room(OreType.Scrap, en, 0, null) > 0) { en.Add(OreType.Scrap); PileScrap--; s++; }
+            while (PileCoal > 0 && Sack.Room(en) > 0) { en.Add(OreType.Coal); PileCoal--; c++; }
+            Fight.Clips += k; PileClips = 0;
+            if (s + c + k == 0) return;
+            Telemetry.Log("pile_take", "scrap", s, "coal", c, "clips", k);
+            Sack.PickedUp?.Invoke(s + c + k);
+        }
+    }
+}
