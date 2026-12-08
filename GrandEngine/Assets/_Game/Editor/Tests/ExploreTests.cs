@@ -88,5 +88,28 @@ namespace GrandEngine.Tests
             Radar.Sweep(Vector3.zero, range, K("radar_move_m"), things, blips);
             Assert.AreEqual(new[] { Metal, Warm, Metal }, blips.ConvertAll(b => b.kind).ToArray(), "it stopped, so it is not moving any more");
         }
+
+        // EXP-1b: the hop. The walker is glued to the height map, so on a 200 m run that starts straight down the seed's steepest
+        // walkable slope its feet are never more than 2 cm from the ground, and it never ends a step on ground over the walk limit.
+        [Test]
+        public void Walker_200mDownhill_StaysOnTheGround_AndSteepGroundRefusesTheStep()
+        {
+            var w = One; float deg = K("walk_slope_deg"), max = Mathf.Tan(deg * Mathf.Deg2Rad), r = K("walker_r_m"), dt = 1f / 30f, run = 0f, off = 0f;
+            var p = ExploreBenchTools.Steepest(w); var dir = ExploreBenchTools.Down(w, p).normalized;
+            Assert.Greater(w.Slope(p.x, p.z), Mathf.Tan(15f * Mathf.Deg2Rad), "the start is a real slope");
+            for (int i = 0; i < 6000 && run < 200f; i++)
+            {
+                var q = w.Walk(p, dir * K("run_v") * dt, deg, r); run += (q - p).magnitude; p = q;
+                off = Mathf.Max(off, Mathf.Abs(p.y - w.Sample(p.x, p.z)));
+                Assert.LessOrEqual(w.Slope(p.x, p.z), max + 1e-4f, "never standing on ground over the walk limit");
+            }
+            Assert.GreaterOrEqual(run, 200f, "the run covered 200 m"); Assert.LessOrEqual(off, 0.02f, "feet within 2 cm of the ground");
+            // straight at the ridge's face (far from a pass): the walker stops at the foot instead of climbing or sliding up
+            float x = 0f; for (float c = 60f; c < w.Size - 60f; c += 20f) { bool far = true; foreach (float px in w.PassX) far &= Mathf.Abs(c - px) > 120f; if (far) { x = c; break; } }
+            p = new Vector3(x, 0f, w.RidgeZ(x) - w.Half - 30f); float crest = w.Sample(x, w.RidgeZ(x));
+            for (int i = 0; i < 900; i++) p = w.Walk(p, Vector3.forward * K("run_v") * dt, deg, r);
+            Assert.Less(p.y, crest - 0.5f * K("height_m"), "the steep face was not climbed");
+            Assert.AreEqual(w.Sample(p.x, p.z), p.y, 0.02f);
+        }
     }
 }

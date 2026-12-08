@@ -20,6 +20,7 @@ namespace GrandEngine.Explore
         public readonly List<float> PassX = new();
         public readonly List<Tree> Trees = new();
         public readonly List<Spot> Spots = new();
+        public readonly List<Tree> Rocks = new(); // EXP-1b: dark rocks (h = size, w = yaw), more of them near the ridge
         float ox, oz, rz0, ramp, rlen, rph, roll, lf, rough, top, pdepth, phalf, shore; int oct;
 
         public static ExploreWorld Make(int seed)
@@ -74,7 +75,42 @@ namespace GrandEngine.Explore
                 if (p.x < edge || p.y < edge || p.x > w.Size - edge || p.y > w.Size - edge || !w.Open(p, 4f) || w.Near(p, clear, true) || w.Near(p, tgap, false)) continue;
                 w.Trees.Add(new Tree { p = w.At(p), h = Mathf.Lerp(K("tree_h_min"), K("tree_h_max"), F()), w = Mathf.Lerp(K("trunk_min_m"), K("trunk_max_m"), F()) });
             }
+            var rr = new System.Random(seed + 17); float R() => (float)rr.NextDouble(); // EXP-1b: its own dice, so trees and spots stay where they were
+            for (int i = 0, rn = (int)K("rock_count"); i < rn; i++)
+            {
+                float x = Mathf.Lerp(edge, w.Size - edge, R()), z = Mathf.Lerp(edge, w.Size - edge, R()), nr = R(), sz = R() * R();
+                if (nr < K("rock_ridge_share")) z = Mathf.Clamp(w.RidgeZ(x) + (nr / K("rock_ridge_share") * 2f - 1f) * w.Half * K("rock_ridge_spread"), edge, w.Size - edge);
+                if ((new Vector2(x, z) - w.Lake).magnitude < w.LakeR + w.shore || w.Near(new Vector2(x, z), clear, true)) continue;
+                w.Rocks.Add(new Tree { p = w.At(new Vector2(x, z)), h = Mathf.Lerp(K("rock_min_m"), K("rock_max_m"), sz), w = R() * 360f });
+            }
             return w;
+        }
+
+        // EXP-1b: the walker is glued to the height map (no falling, so no hop). One step from p by d (x, z): a step onto ground
+        // steeper than maxDeg is refused unless it is less steep than where you stand (so you can always walk out), as is a step
+        // deeper into a trunk or a big rock; then it tries x alone and z alone, so you slide along a wall instead of sticking.
+        public float Slope(float x, float z)
+        {
+            float e = Cell * 0.5f;
+            return new Vector2(Sample(x + e, z) - Sample(x - e, z), Sample(x, z + e) - Sample(x, z - e)).magnitude / (2f * e);
+        }
+        public Vector3 Walk(Vector3 p, Vector3 d, float maxDeg, float r)
+        {
+            float max = Mathf.Tan(maxDeg * Mathf.Deg2Rad), here = Slope(p.x, p.z);
+            for (int k = 0; k < 3; k++)
+            {
+                float x = Mathf.Clamp(p.x + (k == 2 ? 0f : d.x), 1f, Size - 1f), z = Mathf.Clamp(p.z + (k == 1 ? 0f : d.z), 1f, Size - 1f), sl = Slope(x, z);
+                if ((sl > max && sl >= here) || Blocked(p, x, z, r)) continue;
+                return new Vector3(x, Sample(x, z), z);
+            }
+            return new Vector3(p.x, Sample(p.x, p.z), p.z);
+        }
+        bool Blocked(Vector3 p, float x, float z, float r)
+        {
+            bool In(Vector3 c, float cr) { float d2 = (x - c.x) * (x - c.x) + (z - c.z) * (z - c.z); return d2 < cr * cr && d2 < (p.x - c.x) * (p.x - c.x) + (p.z - c.z) * (p.z - c.z); }
+            foreach (var t in Trees) if (In(t.p, t.w * 0.5f + r)) return true;
+            foreach (var t in Rocks) if (t.h >= K("rock_block_m") && In(t.p, t.h * 0.5f + r)) return true;
+            return false;
         }
 
         Vector3 At(Vector2 p) => new Vector3(p.x, Sample(p.x, p.y), p.y);
