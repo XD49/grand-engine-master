@@ -49,7 +49,9 @@ namespace GrandEngine
         public static bool Rhythm => !Ring1.On && Knobs.GetI("hand_mine_rhythm", 1) == 1; // R3: the rhythm rules are off in ring 1
         public static float ReadyAt(int player) { var p = Players.Get(player); return p.mineAt + (1f - p.mineCredit) / Rate; }
         public static System.Func<float> Roll = () => Random.value; // tests set it
-        public static System.Action<int, string, int, Vector2Int> Struck; // the view: (player, kind, ore, tile) for sound, kick and the glint
+        public static event System.Action<int, string, int, Vector2Int> Struck; // the view: (player, kind, ore, tile) for sound, kick and the glint. FEEL-1b: a real event (add and take off; never set)
+        public static void RaiseStruck(int player, string kind, int n, Vector2Int tile) => Struck?.Invoke(player, kind, n, tile);
+        public static void StruckClear() => Struck = null; // tests
         public static void OffBeat(int player)
         {
             var p = Players.Get(player);

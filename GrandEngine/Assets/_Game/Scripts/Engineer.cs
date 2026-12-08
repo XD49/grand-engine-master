@@ -132,7 +132,7 @@ namespace GrandEngine
 
         void Update()
         {
-            if (id == 0) HandMine.Struck = OnStruck; // C1-5b: the host's view plays the sim's strikes (set, not added)
+            if (id == 0) { HandMine.Struck -= OnStruck; HandMine.Struck += OnStruck; } // FEEL-1b: an event now; taken off in OnDestroy. // C1-5b: the host's view plays the sim's strikes (set, not added)
             if (!masterTried && Ring1.On) { masterTried = true; if (Ring1Master.Wanted) master = Ring1Master.Attach(this, body); } // CHAR-2: the masked body
             var p = P; // recode part 2: the host ticks the down timer, respawn and regen (Players.Tick); this follows it
             if (p.life != seenLife || (shownDead && !p.Dead)) { seenLife = p.life; if (shownDead) Respawn(); } // smoke: also when the player was reset while down (Players.Reset puts life back to 0)
@@ -575,7 +575,7 @@ namespace GrandEngine
             markMat.SetColor("_EmissionColor", (far ? FrameFar : FrameOk) * glow);
             markMat.color = far ? FrameFar : FrameOk;
         }
-        void OnDestroy() { if (mark) Prim.Kill(mark); }
+        void OnDestroy() { if (mark) Prim.Kill(mark); HandMine.Struck -= OnStruck; }
 
         // C1-5b: the sim judged a strike (HandMine.Strike); the view only plays it. Set, not added: play mode skips the domain reload.
         void OnStruck(int player, string kind, int n, Vector2Int tile)

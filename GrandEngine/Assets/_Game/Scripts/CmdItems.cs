@@ -237,7 +237,7 @@ namespace GrandEngine
             bool tap = c.b == 1;
             if (!HandMine.Ready(c.player))
             {
-                if (tap && HandMine.Rhythm) { HandMine.OffBeat(c.player); HandMine.Struck?.Invoke(c.player, "offbeat", 0, c.tile); return No("off beat"); } // C1-5b
+                if (tap && HandMine.Rhythm) { HandMine.OffBeat(c.player); HandMine.RaiseStruck(c.player, "offbeat", 0, c.tile); return No("off beat"); } // C1-5b
                 return No("too soon"); // review fix 1: the sim's beat, hand_mine_per_s
             }
             int want = HandMine.Strike(c.player, tap, out var kind); // C1-5b: 1, or 2 (twin), or mine_surge_n (surge)
@@ -246,7 +246,7 @@ namespace GrandEngine
             int got = 0;
             for (; got < want; got++) { if (!OrePatches.Mine(c.tile, out var o)) break; en.Add(o); Telemetry.HandMined++; } // the tile loses what was taken
             Telemetry.Log("mine_strike", "kind", kind, "n", got);
-            HandMine.Struck?.Invoke(c.player, kind, got, c.tile);
+            HandMine.RaiseStruck(c.player, kind, got, c.tile);
             var ok = Done(); ok.n = got; return ok;
         }
 
