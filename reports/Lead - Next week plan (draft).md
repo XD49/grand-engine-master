@@ -220,3 +220,11 @@ Director: he bought a bigger Claude plan, "so we have tokens to use now"; should
 - Meter checked: 0% weekly on both lines, next reset still Fri 11 Dec 22:00.
 - Lead's recommendation: move back to the original Lead chat (the coders, the PA mail wake and the token watch all point at it). Hand-over note: `reports/session-log/2026-12-09-lead-fork-handover.md`.
 - Waiting for his yes to start.
+
+## Talk 45 (Wed 9 Dec, night): START APPROVED
+
+Director, after the summary of the plan: **"yes start.. move to old lead."**
+
+- The ring 1 week plan starts now, not at the Friday reset. The "planning only" order of 8 Dec is over.
+- The Lead role goes back to the original Lead chat. The fork stops acting as Lead.
+- Not answered: build rule 2 (a side for every fighter); whether the decision day stays Fri 18 Dec or moves forward; the two sides.

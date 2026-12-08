@@ -30,3 +30,7 @@ On Tue 8 Dec the director forked the Lead chat and held talks 17 to 44 in the fo
 1. Tag main, cut `explore/frontier-ring1`.
 2. Briefs for Coder 1, Coder 2 and QA on PC1 from the jobs table, with build rule 1.
 3. Pass 1 "whole and ugly" before any tuning.
+
+## Update: the director said yes
+
+Director, 9 Dec, after the plan summary: **"yes start.. move to old lead."** The original Lead chat runs the start. The fork has not tagged main, cut the branch or briefed anyone.
