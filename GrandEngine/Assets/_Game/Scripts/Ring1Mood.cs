@@ -104,7 +104,7 @@ namespace GrandEngine
             // STORM-1: in the storm the flakes are thin grey streaks driven sideways, not big white flakes
             float fs = Mathf.Lerp(1f, Knobs.Get("ring1_storm_flake_size", 0.45f), look); main.startSize = new ParticleSystem.MinMaxCurve(0.07f * fs, 0.14f * fs);
             main.startColor = Color.Lerp(new Color(0.92f, 0.94f, 1f, 0.85f), new Color(0.7f, 0.74f, 0.8f, 0.5f), look);
-            if (rend) rend.velocityScale = Mathf.Lerp(0.05f, Knobs.Get("ring1_storm_streak", 0.09f), look);
+            if (rend) { rend.velocityScale = Mathf.Lerp(0.05f, Knobs.Get("ring1_storm_streak", 0.09f), look); rend.maxParticleSize = Knobs.Get("ring1_snow_max_screen", 0.012f); } // 12-09: a flake at the lens is never a big white blob
             main.startLifetime = h / Mathf.Max(0.1f, fall) * 1.2f;
             vel.x = new ParticleSystem.MinMaxCurve(wx * 0.8f, wx * 1.2f); vel.y = new ParticleSystem.MinMaxCurve(-fall * 1.15f, -fall * 0.85f); vel.z = new ParticleSystem.MinMaxCurve(wz * 0.8f, wz * 1.2f);
             if (!snow.isPlaying) snow.Play();
@@ -118,6 +118,7 @@ namespace GrandEngine
         {
             float f0 = Knobs.Get("ring1_snow_fade_from_m", 10f), f1 = Mathf.Max(f0 + 0.5f, Knobs.Get("ring1_snow_fade_m", 22f)), up = Mathf.Max(0.5f, Knobs.Get("ring1_snow_fade_up_m", 1.5f));
             if (f1 <= 0f) return;
+            float nearM = Mathf.Max(0.01f, Knobs.Get("ring1_snow_near_m", 0.8f));
             if (parts == null || parts.Length < main.maxParticles) parts = new ParticleSystem.Particle[main.maxParticles];
             int n = snow.GetParticles(parts);
             for (int i = 0; i < n; i++)
@@ -125,6 +126,7 @@ namespace GrandEngine
                 var d = parts[i].position - eye; float dist = d.magnitude;
                 float a = 1f - Mathf.Clamp01((dist - f0) / (f1 - f0));
                 if (d.y > 0f) a *= 1f - Mathf.Clamp01(d.y / up) * Mathf.Clamp01((dist - 3f) / 4f); // high and not close: against the sky (the near streaks stay)
+                a *= Mathf.Clamp01((dist - nearM) / nearM); // and the ones right at the lens fade, so none fills the view
                 var c = baseC; c.a *= a; parts[i].startColor = c;
             }
             snow.SetParticles(parts, n);
