@@ -83,5 +83,31 @@ namespace GrandEngine.Tests
             Knobs.Set("feel_on", 0f); int n2 = FeelSound.Played; Players.Get(en.id).hp -= 25f; f.Step(0.05f);
             Assert.AreEqual(n2, FeelSound.Played, "feel_on 0: silent"); Assert.AreEqual(0f, f.Red, 1e-4f);
         }
+
+        [Test]
+        public void World_SoundCarries60m_AndThePickClimbsOnTheLastThreeSwings()
+        {
+            Assert.AreEqual(1f, FeelCore.Hear(0f), 1e-4f); Assert.AreEqual(0.5f, FeelCore.Hear(30f), 1e-4f); Assert.AreEqual(0f, FeelCore.Hear(60f), 1e-4f, "gone at 60 m"); Assert.AreEqual(0f, FeelCore.Hear(200f), 1e-4f);
+            Assert.AreEqual(1f, FeelCore.OrePitch(10), 1e-4f, "a full rock: no climb"); Assert.AreEqual(1f, FeelCore.OrePitch(3), 1e-4f);
+            Assert.Less(FeelCore.OrePitch(2), FeelCore.OrePitch(1)); Assert.Less(FeelCore.OrePitch(1), FeelCore.OrePitch(0)); Assert.AreEqual(1.36f, FeelCore.OrePitch(0), 1e-3f, "the last swing: three steps up");
+        }
+
+        // the world layer on the real game: a placed building thumps, a pick-up ticks, and its hooks survive the game SETTING its own
+        [Test]
+        public void World_AnswersAPlace_AndAPickUp_AndKeepsItsHooksWhenTheGameSetsItsOwn()
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            go = new GameObject("feel world test"); var w = go.AddComponent<FeelWorld>(); en = Engineer.Make(Grid.ToWorld(new Vector2Int(60, -120)));
+            w.Step(0.05f); int n0 = FeelSound.Played;
+            w.OnResult(new Cmd { kind = CmdKind.Place, tile = new Vector2Int(61, -120) }, new CmdResult { code = 1 });
+            Assert.AreEqual(1, w.Placed, "a placed building: a thump (heard only within 60 m of the camera)"); n0 = FeelSound.Played;
+            w.OnResult(new Cmd { kind = CmdKind.Place, tile = new Vector2Int(61, -120) }, new CmdResult { code = 0 }); Assert.AreEqual(1, w.Placed, "a refused place: nothing");
+            Sack.PickedUp = _ => { }; HandMine.Struck = (a, b, c, d) => { }; // the game sets (not adds) its own
+            w.Step(0.05f); Sack.PickedUp?.Invoke(3); Assert.AreEqual(1, w.Flown, "still hooked after the game set its own"); Assert.AreEqual(n0 + 1, FeelSound.Played, "a pick-up: a tick");
+            w.Step(0.05f); Sack.PickedUp?.Invoke(1); Assert.AreEqual(2, w.Flown, "and hooked once, not twice");
+            HandMine.Struck?.Invoke(en.id, "plain", 1, new Vector2Int(5000, 5000)); Assert.AreEqual(1.36f, w.LastPitch, 1e-3f, "a swing that empties the rock: the top pitch");
+            Knobs.Set("feel_ore", 0f); Sack.PickedUp?.Invoke(1); Assert.AreEqual(2, w.Flown, "feel_ore 0: off");
+            Object.DestroyImmediate(go); go = null; Sack.PickedUp = null; HandMine.Struck = null;
+        }
     }
 }

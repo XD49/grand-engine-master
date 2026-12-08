@@ -5,7 +5,7 @@ namespace GrandEngine.Feel
     // FEEL-1: short, dry sounds made in code (no files). Its own few voices, so it never steals one from Sfx.
     public static class FeelSound
     {
-        public static AudioClip Ting, Clang, Thud, Heart, Horn, HornHard, Wind, Exhale;
+        public static AudioClip Ting, Clang, Thud, Heart, Horn, HornHard, Wind, Exhale, Crash, Clink, Tick;
         static AudioSource[] pool; static AudioSource wind; static int next; static uint seed = 2463534242;
         static float Noise() { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return seed / 4294967296f * 2f - 1f; }
         static float Sin(float t, float f) => Mathf.Sin(2f * Mathf.PI * f * t);
@@ -27,6 +27,9 @@ namespace GrandEngine.Feel
             float lp = 0f; Horn = Make("feel horn", 2.2f, (t, k) => { float s = 0f; for (int h = 1; h <= 5; h++) s += Sin(t, 98f * h * (1f + 0.004f * Sin(t, 5f))) / h; lp += (s - lp) * 0.12f; return lp * Swell(k) * 0.55f; });
             HornHard = Make("feel horn hard", 0.9f, (t, k) => { float s = 0f; for (int h = 1; h <= 7; h++) s += Sin(t, 147f * h) / h; return Mathf.Clamp(s * 1.6f, -1f, 1f) * Swell(k) * 0.6f; });
             float w = 0f; Wind = Make("feel wind", 3f, (t, k) => { w += (Noise() - w) * (0.02f + 0.015f * Sin(t, 1f / 3f)); return w * 2.2f * (0.75f + 0.25f * Sin(t, 2f / 3f)); }); // loops: whole cycles in 3 s
+            Crash = Make("feel crash", 0.8f, (t, k) => Noise() * Env(t, 6f) * 0.7f + Sin(t, 58f - 20f * k) * Env(t, 7f) * 0.8f + Sin(t, 233f) * Env(t, 14f) * 0.25f);
+            Clink = Make("feel clink", 0.25f, (t, k) => (Sin(t, 2637f) * 0.5f + Sin(t, 3951f) * 0.3f + Sin(t, 5274f) * 0.15f) * Env(t, 22f));
+            Tick = Make("feel tick", 0.05f, (t, k) => Sin(t, 1500f) * Env(t, 110f) * 0.8f);
             float e = 0f; Exhale = Make("feel exhale", 0.9f, (t, k) => { e += (Noise() - e) * 0.08f; return e * Mathf.Sin(k * Mathf.PI) * (1f - k) * 1.6f; });
         }
         static void Voices()
@@ -44,6 +47,13 @@ namespace GrandEngine.Feel
             Played++; LastPan = pan; if (!Application.isPlaying || Vol <= 0f) return;
             Voices(); var s = pool[next]; next = (next + 1) % pool.Length;
             s.clip = c; s.volume = Vol * vol; s.pitch = pitch; s.panStereo = pan; s.Play();
+        }
+        // a sound at a place in the world: quieter with distance (gone at feel_hear_m), on the side it is on
+        public static void At(AudioClip c, Vector3 pos, float vol = 1f, float pitch = 1f)
+        {
+            var cam = Camera.main; if (!cam) { Play(c, vol, pitch); return; }
+            var d = pos - cam.transform.position; float h = FeelCore.Hear(d.magnitude);
+            if (h > 0f) Play(c, vol * h, pitch, FeelCore.Pan(cam.transform.right, d));
         }
         public static void WindLevel(float v)
         {

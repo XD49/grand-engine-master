@@ -45,6 +45,11 @@ namespace GrandEngine.Feel
         // the horn comes feel_horn_before_s before they come; callS = how long before the visit the game's own call fires
         public static float HornDelay(float callS) => Mathf.Max(0f, callS - K("horn_before_s", 10f));
 
+        // a sound in the world: full beside you, gone at feel_hear_m (a building's crash carries 60 m)
+        public static float Hear(float dist) => Mathf.Clamp01(1f - dist / Mathf.Max(1f, K("hear_m", 60f)));
+        // ore: the pick's pitch climbs over the last feel_ore_last swings of a rock. left = ore still in it after this swing.
+        public static float OrePitch(int left) { int last = Mathf.Max(1, Mathf.RoundToInt(K("ore_last", 3f))); return 1f + Mathf.Max(0, last - Mathf.Max(0, left)) * K("ore_rise", 0.12f); }
+
         // cold: frost on the screen, 0..1. While you lose heat it follows the warmth that is gone (after feel_frost_from);
         // in the warm it clears in feel_frost_clear_s whatever the meter says.
         public static float Frost(float frost, float warmShare, bool losing, float dt)
