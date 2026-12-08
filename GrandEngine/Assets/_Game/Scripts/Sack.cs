@@ -60,10 +60,11 @@ namespace GrandEngine
                 if (took == 0) continue;
                 Telemetry.Log("sack_pick", "n", took, "left", d.ore.Count);
                 if (d.ore.Count == 0) Drops.RemoveAt(i);
-                Version++; PickedUp?.Invoke(took);
+                Version++; Picks++; PickedUp?.Invoke(took);
             }
         }
         public static System.Action<int> PickedUp; // the view: a sound
+        public static int Picks; // CHAR-2: counts sack pick-ups (the body lifts)
     }
 
     // the view: dropped sacks with a small flag, the sack count on screen (7/10), chips off each strike
