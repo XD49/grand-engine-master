@@ -26,3 +26,18 @@ Written by the Lead, Wed 9 Dec 2026. For **Coder 2 on PC1**, after EXP-1. Ordere
 
 ## Rules
 - No new art, no model edits (tell the Lead what to change in the model instead), no sound, no deletes or force-pushes. Answer in English.
+
+## Change, Wed 9 Dec (later): use the second clip set
+The director judged the first walk: "the foot and leg is a bit too forward when walking". The Lead made a second pass on Tripo's older rig, which has far more clips. **Use these files instead of the ones named above** (same model, same texture; the skeleton has Mixamo bone names, which Unity's Humanoid maps by itself):
+- Body + avatar: `tripo_v02/rig_v1/tripo-out/master2rigv1-010b29c6/model.fbx`.
+- Clips A: `tripo_v02/anim_v1a/tripo-out/master2animv1a-e3356f8f/model.fbx`: `walk`, `run`, `idle`, `dig`, `lift_heavy`.
+- Clips B: `tripo_v02/anim_v1b/tripo-out/master2animv1b-028fba19/model.fbx`: `fire`, `shoot`, `hit_to_body_01`, `fall`, `chop`.
+- Stills: `tripo_v02/check/master_v02_anim_sheet_v1.jpg`.
+
+What each is for:
+- `walk`, `run`, `idle`: locomotion. **The walk still over-reaches forward and leans back.** Fix it on top of the clip, by knobs: tip the spine forward a few degrees, lower the hips a little, and play the walk a little faster with a shorter step (match clip speed to ground speed so the feet do not slide). Show before and after stills side by side.
+- `fire`: a STANDING shot with both arms forward: use it as the upper-body aim/shoot layer (instead of turning the arm purely by code; keep the chest turn toward the aim point).
+- `hit_to_body_01`: the flinch when hit. `fall`: the death (falls flat).
+- `dig`: crouched hand work, for the hold-E repair and relight. `chop`: for mining with the pick. `lift_heavy`: picking up the sack.
+- `shoot` (kneeling): not used.
+Bench keys to add: E hold = dig, left mouse while aiming = fire, H = hit, K = fall, R = reset, M = chop.

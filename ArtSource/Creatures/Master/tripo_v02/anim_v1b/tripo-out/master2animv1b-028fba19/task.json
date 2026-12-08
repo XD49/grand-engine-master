@@ -1,0 +1,26 @@
+{
+  "task_id": "028fba19-2209-47ee-af41-ea013abb87c8",
+  "type": "animate_retarget",
+  "status": "success",
+  "input": {
+    "animations": [
+      "preset:biped:fire",
+      "preset:biped:shoot",
+      "preset:biped:hit_to_body_01",
+      "preset:biped:fall",
+      "preset:biped:chop"
+    ],
+    "out_format": "fbx",
+    "animate_in_place": true,
+    "original_model_id": "010b29c6-4d52-4810-ba9d-35abedf23b98"
+  },
+  "output_fields": [
+    "model_url"
+  ],
+  "credits_consumed": 50,
+  "created_at": "2026-12-08T20:10:43.321292Z",
+  "completed_at": "2026-12-08T20:10:52.816478Z",
+  "files": [
+    "model.fbx"
+  ]
+}
