@@ -10,7 +10,7 @@ namespace GrandEngine
     // Week plan item 10 (Coder 2, Sat 5 Dec): this GameObject is now the VIEW only. The brain and state live in a plain-data
     // Raider (Raider.cs) that Sim.Step steps; this draws it between steps, carries the collider the gun hits, plays the
     // flash, tells, sack and the Knocker A animation, and forwards the old public API (fields became properties) to it.
-    public class Gleaner : MonoBehaviour
+    public partial class Gleaner : MonoBehaviour
     {
         public static readonly List<Gleaner> All = new List<Gleaner>();
         [System.NonSerialized] public Raider r;
@@ -81,7 +81,7 @@ namespace GrandEngine
         static Material white, lantern, bruteEye, tellM, glowHead, headMat;
         float flashT, vLunge, phase; int seenLunge; bool tellOn;
 
-        public static Gleaner Make(Vector3 at, int side, bool brute, bool breach, bool hunter = false, bool caller = false, bool ranged = false)
+        public static Gleaner Make(Vector3 at, int side, bool brute, bool breach, bool hunter = false, bool caller = false, bool ranged = false, bool ring1 = false)
         {
             if (!white) { white = Prim.Emissive(Color.white); white.SetColor("_EmissionColor", Color.white * 2f); }
             if (!lantern) { lantern = Prim.Emissive(new Color(1f, 0.6f, 0.2f)); lantern.SetColor("_EmissionColor", new Color(1f, 0.55f, 0.15f) * 4f); }
@@ -89,7 +89,7 @@ namespace GrandEngine
             var go = new GameObject(ranged ? "Ranged" : caller ? "Caller" : brute ? "Knocker" : hunter ? "Kindler" : "Siphon"); // rename batch 1 (class stays Gleaner); M1-08 Glowplug -> Kindler
             go.transform.position = new Vector3(at.x, 0, at.z);
             var g = go.AddComponent<Gleaner>();
-            var r = new Raider(at, side, brute, breach, hunter); g.r = r; if (caller) { r.caller = true; r.hp = r.MaxHp; } if (ranged) { r.ranged = true; r.hp = r.MaxHp; } r.view = g; g.phase = Random.value * 10f; // week plan 10: the brain is plain data
+            var r = new Raider(at, side, brute, breach, hunter); g.r = r; if (caller) { r.caller = true; r.hp = r.MaxHp; } if (ranged) { r.ranged = true; r.hp = r.MaxHp; } if (ring1) { r.ring1 = true; r.hp = r.MaxHp; } r.view = g; g.phase = Random.value * 10f; // week plan 10: the brain is plain data
             g.body = new GameObject("Body").transform; g.body.SetParent(go.transform, false);
             var dark = new Color(0.13f, 0.11f, 0.15f);
             if (brute)
@@ -106,6 +106,7 @@ namespace GrandEngine
             else if (hunter) g.BuildKindler(dark);
             else if (caller) g.BuildCaller(dark);
             else if (ranged) g.BuildRanged(dark);
+            else if (ring1) g.BuildWalker(dark); // R6a: the grey-box four-legged walker (Ring1Enemy.cs)
             else
             {
                 var col = go.AddComponent<CapsuleCollider>(); col.radius = 0.45f; col.height = 1.3f; col.center = new Vector3(0, 0.65f, 0);
@@ -117,7 +118,7 @@ namespace GrandEngine
                 l.GetComponent<Renderer>().sharedMaterial = lantern;
             }
             if (brute) g.AttachKnockerA();
-            if (!hunter && !caller && !ranged) TankBurst.AddTank(g.body, brute); // K1: the tank of stolen fuel on its back
+            if (!hunter && !caller && !ranged && !ring1) TankBurst.AddTank(g.body, brute); // K1: the tank of stolen fuel on its back
             g.sack = Prim.Shape(PrimitiveType.Cube, "Sack", g.body, Vector3.one * 0.34f, new Vector3(0, brute ? 2.05f : 0.95f, -0.35f), Color.white).transform;
             g.sack.gameObject.SetActive(false);
             if (brute && Raider.KnockerK != 1f) foreach (Transform c in g.body) if (c.name == "Tank" || c.name == "Sack") { c.localPosition *= Raider.KnockerK; c.localScale *= Raider.KnockerK; } // on its back, at its size
@@ -228,6 +229,7 @@ namespace GrandEngine
             if (r.caller) CallerView(dt);
             if (r.ranged) RangedView(dt);
             if (fins != null) FinView(dt);
+            if (r.ring1) WalkerView(dt);
             if (r.hunter) ClingCollision();
         }
 

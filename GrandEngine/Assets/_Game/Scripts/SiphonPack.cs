@@ -14,7 +14,7 @@ namespace GrandEngine
     //    A frightened Siphon drops its sack (flee_drop_loot), ignores anger and does not come back this raid.
     public sealed partial class Raider
     {
-        public bool PackSiphon => !brute && !hunter && !caller && !ranged && !v2 && Thief && Knobs.GetI("siphon_anger_on_hit", 1) == 1;
+        public bool PackSiphon => !ring1 && !brute && !hunter && !caller && !ranged && !v2 && Thief && Knobs.GetI("siphon_anger_on_hit", 1) == 1;
         public float packAngryT; public bool PackAngry => packAngryT > 0f;
         public bool angerPending, clawSlot, downed, dragging, scared;
         public Raider helper, helping;

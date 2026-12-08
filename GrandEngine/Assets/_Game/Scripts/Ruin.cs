@@ -46,7 +46,7 @@ namespace GrandEngine
                 var rb = g.AddComponent<Rigidbody>(); rb.linearVelocity = Random.insideUnitSphere * 4f + Vector3.up * 3f;
                 Object.Destroy(g, 2f);
             }
-            Sfx.Die(true);
+            Sfx.Die(true); if (Ring1.On) Sides.Explode(c); // R6a F1: it explodes
             var en = Engineer.I; if (en && (en.transform.position - c).sqrMagnitude < 400f) IsoCamera.Kick(0.15f);
             Telemetry.Log("building_destroyed", "kind", b.kind.ToString(), "x", b.origin.x, "y", b.origin.y, "spilled", items.Count);
             Grid.Remove(b); // unregister + the view goes

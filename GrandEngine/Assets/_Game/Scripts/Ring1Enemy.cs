@@ -1,0 +1,132 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // Ring 1 pass 1, job R6a: the one enemy (mechanics sheet section 8, the director's rules of 8 Dec). Behind ring1_on.
+    //   A grey-box four-legged walker. It is a Raider (the same plain-data brain, stepping, view, collider the gun hits), with a
+    //   brain of its own here: every think it asks Sides.Pick for a target (whoever shot it; else a fighter of another side within
+    //   ring1_enemy_aggro_m 12; else the nearest building of another side, tie: more heat) and deals every hit through Sides.Hit.
+    //   It never asks what a building is. Speed ring1_enemy_speed 5 (player run 6, walking while shooting 3). Dies to
+    //   ring1_enemy_hits 5 pistol hits; ring1_enemy_hit 25 a hit, so 4 hits kill the player. A building takes 1 hp a second off
+    //   its ring 1 toughness (Sides.BreakHp: 8 s, belt 2 s; the home heat source ring1_home_break_s 20 s).
+    public static class Ring1Enemy
+    {
+        public static float Hp => Mathf.Max(1, Knobs.GetI("ring1_enemy_hits", 5)) * Fight.GunDamage;
+        public static float AggroM => Knobs.Get("ring1_enemy_aggro_m", 12f);
+        public static float LoseM => Knobs.Get("ring1_enemy_lose_m", 25f);
+        public static int Alive { get { int n = 0; foreach (var r in Raider.All) if (r.ring1 && !r.dead) n++; return n; } }
+
+        // the test hook: n walkers at a point, spread on a small ring (Lead, tests, Play checks; R6b's visits call it too)
+        public static List<Raider> Spawn(int n, Vector3 at)
+        {
+            var list = new List<Raider>();
+            for (int i = 0; i < n; i++)
+            {
+                float a = i * 2.39996f, d = n > 1 ? 1.2f + 0.4f * i : 0f;
+                var r = Gleaner.Make(at + new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d), 0, false, false, ring1: true).r;
+                r.raider = true; list.Add(r);
+            }
+            Telemetry.Log("ring1_spawn", "n", n, "x", at.x, "z", at.z);
+            return list;
+        }
+    }
+
+    public sealed partial class Raider : IFighter
+    {
+        public bool ring1;
+        public IFighter r1Foe, r1Grudge;
+        IFighter r1Biting; // the building it is biting now (the first bite comes one bite_s after it arrives)
+        float r1Think;
+        public bool r1Leaving; // the raid is over for it: no building of another side left (sheet section 8)
+
+        Side IFighter.Side => Side.Raiders;
+        Vector3 IFighter.At => pos;
+        bool IFighter.Down => dead || hp <= 0f;
+        bool IFighter.Mobile => true;
+        void IFighter.TakeHit(float dmg, Vector3 dir, IFighter by)
+        {
+            if (dead) return;
+            hp -= dmg; view?.Flash();
+            if (by != null && by.Mobile) { r1Grudge = r1Foe = by; r1Think = Knobs.Get("ring1_enemy_think_s", 0.5f); } // shot: it turns on the shooter
+            var push = Flat(dir).normalized * Knobs.Get("fight_hit_push_m", 0.12f); pos += push; prevPos += push;
+            if (hp <= 0f) Kill(false);
+        }
+
+        void Ring1Tick(float dt)
+        {
+            actT -= dt; r1Think -= dt;
+            if (r1Think <= 0f || r1Foe == null || r1Foe.Down)
+            {
+                r1Think = Knobs.Get("ring1_enemy_think_s", 0.5f);
+                var was = r1Foe;
+                r1Foe = Sides.Pick(this, Ring1Enemy.AggroM, Ring1Enemy.LoseM, r1Grudge);
+                if (r1Foe != r1Grudge) r1Grudge = null; // out of reach or down: forgotten
+                if (r1Foe != was && winding) { winding = false; view.SetTell(false); bodyScale = Vector3.one; }
+                if (!r1Leaving && Sides.Pick(this, 0f, 0f, null) == null) { r1Leaving = true; r1Foe = null; view.SetTell(false); winding = false; bodyScale = Vector3.one; Telemetry.Log("ring1_enemy_leaves"); }
+            }
+            if (r1Leaving) { r1Foe = null; if (Flat(home - pos).magnitude < 1.5f) Remove(); else Step(Flat(home - pos).normalized, dt); return; } // back where it came from, then gone
+            if (r1Foe == null) return;
+            var to = Flat(r1Foe.At - pos); float d = to.magnitude;
+            float reach = r1Foe.Mobile ? Knobs.Get("ring1_enemy_reach_m", 1.6f) : Knobs.Get("ring1_enemy_bite_reach_m", 1.3f);
+            if (winding) // the strike's tell: a crouch, then the hit if the target is still in reach
+            {
+                windT -= dt; Face(r1Foe.At);
+                bodyScale = Vector3.Lerp(Vector3.one, new Vector3(1.15f, 0.72f, 1.05f), 1f - Mathf.Clamp01(windT / Mathf.Max(0.01f, windS)));
+                if (windT > 0f) return;
+                winding = false; view.SetTell(false); bodyScale = Vector3.one; Lunge(1f); Sfx.Bite();
+                actT = Knobs.Get("ring1_enemy_swing_s", 1f);
+                if (d <= reach + 0.6f) { Sides.Hit(r1Foe, Knobs.Get("ring1_enemy_hit", 25f), to.normalized, this); Telemetry.Log("ring1_enemy_hit"); }
+                return;
+            }
+            if (d > reach) { Step(to / Mathf.Max(0.001f, d), dt); return; }
+            Face(r1Foe.At);
+            float bite = Knobs.Get("ring1_enemy_bite_s", 1f); // a building loses 1 hp a second of biting
+            if (!r1Foe.Mobile && r1Biting != r1Foe) { r1Biting = r1Foe; actT = bite; }
+            if (actT > 0f) return;
+            if (r1Foe.Mobile) { windS = windT = Knobs.Get("ring1_enemy_windup_s", 0.3f); winding = true; view.SetTell(true); return; }
+            actT = bite; lastBite = age; Lunge(0.6f); Sfx.Bite();
+            Sides.Hit(r1Foe, bite, to.normalized, this);
+        }
+
+        void Ring1Died(Vector3 p)
+        {
+            Fight.Kills++; if (raider) { Fight.LastKillAt = p; Fight.RaidKills++; }
+            Sfx.Die(false);
+            if (Application.isPlaying) Gibs(p + Vector3.up * 0.8f, 6, 0.22f, new Color(0.35f, 0.35f, 0.37f), 4f, 4f);
+            Telemetry.Log("ring1_enemy_killed", "age_s", age);
+            Remove();
+        }
+    }
+
+    public partial class Gleaner
+    {
+        Transform[] legs;
+        // R6a grey box: a body, a head, four legs that swing, one lantern
+        void BuildWalker(Color dark)
+        {
+            var col = gameObject.AddComponent<BoxCollider>(); col.size = new Vector3(1.1f, 1.4f, 2f); col.center = new Vector3(0, 0.8f, 0.1f);
+            var grey = new Color(0.4f, 0.4f, 0.42f);
+            Prim.Shape(PrimitiveType.Cube, "Body", body, new Vector3(0.95f, 0.5f, 1.6f), new Vector3(0, 0.95f, 0), grey);
+            Prim.Shape(PrimitiveType.Cube, "Head", body, new Vector3(0.5f, 0.42f, 0.5f), new Vector3(0, 1.05f, 0.95f), dark);
+            legs = new Transform[4];
+            for (int i = 0; i < 4; i++)
+            {
+                var pv = new GameObject("LegPivot").transform; pv.SetParent(body, false);
+                pv.localPosition = new Vector3(i % 2 == 0 ? -0.42f : 0.42f, 0.8f, i < 2 ? 0.6f : -0.6f);
+                Prim.Shape(PrimitiveType.Cube, "Leg", pv, new Vector3(0.16f, 0.8f, 0.16f), new Vector3(0, -0.4f, 0), dark);
+                legs[i] = pv;
+            }
+            var l = Prim.Shape(PrimitiveType.Sphere, "Lantern", body, Vector3.one * 0.26f, new Vector3(0, 1.45f, 0.9f), Color.white);
+            l.GetComponent<Renderer>().sharedMaterial = lantern;
+        }
+
+        void WalkerView(float dt)
+        {
+            if (legs == null) return;
+            bool moving = (r.pos - r.prevPos).sqrMagnitude > 1e-6f;
+            float a = moving ? Mathf.Sin(phase * 12f) * 35f : 0f; // diagonal pairs swing together
+            for (int i = 0; i < 4; i++) legs[i].localRotation = Quaternion.Euler(i == 0 || i == 3 ? a : -a, 0f, 0f);
+        }
+    }
+}
