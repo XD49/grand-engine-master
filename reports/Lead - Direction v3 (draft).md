@@ -33,6 +33,8 @@ Talk 22 (director): ground shafts stay. They carry heat out from a heat source u
 
 Talks 23 and 24 (director): ore fields take many drills, as in Factorio; the drill layout is a puzzle. Belts are slow. He likes the belt drive idea (a long belt needs drives, and a drive gives heat). Tech must feel scarce: "a more scarce Factorio". Reference for the factory's feel: the Minecraft Create mod (to be studied; the Lead proposes taking the driven belt, once-only key parts and visible processes, and leaving its gear maths).
 
+Talk 25 (director): simpler. No belt drive; a belt is just more expensive. Distance is limited by cost.
+
 ## The three things that want to kill you
 
 - **The cold.** A warmth meter drains away from heat; when it is empty, health drains. Machines stop without heat.

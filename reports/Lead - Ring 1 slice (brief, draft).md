@@ -38,7 +38,7 @@ If one of these fails, the direction changes before ring 2 is built.
 |---|---|---|---|---|
 | 1. Hand | Pick and a sack | 10 ore | about 60 s, safe on one meter | nothing |
 | 2. Cart | Push cart, slower walk | 60 ore | about 95 s, longer than one meter | 30 ore (three hand trips) |
-| 3. Belt | Several drills at the field and a belt home | belt | no trips | 300 ore (five cart trips) |
+| 3. Belt | Several drills at the field and a belt home | belt | no trips | about 320 ore for the belt (six cart trips), plus the drills |
 
 The cart trip is longer than the warmth meter on purpose. The player must build a small **field burner** at the ore: it refills warmth, and its heat draws machines. That burner is the mini outpost.
 
@@ -61,7 +61,7 @@ Unlit, the field is quiet but the cart trip cannot be finished warm. That is the
 - Belts give no heat, so nothing attacks them and they can cross the cold. No shaft has to follow a belt.
 - The heat of a site, added up, decides how often and how hard it is visited.
 - Ground shafts spread heat from a source up to a length limit that grows with the source's output (talk 22). They are not power poles: they cannot run far.
-- A belt is slow and carries little (talks 22 and 23). That is enough inside the base and for the near field; a far site with many drills needs something faster. Lead's proposal, not agreed: a long belt needs a drive every 100 m or so, and a drive gives heat.
+- A belt is slow, carries little and is expensive per tile (director, talk 25). Starting value: 4 ore per tile, so the 80 m run to the field is about 320 ore. No belt drive.
 
 ## The end of ring 1
 
