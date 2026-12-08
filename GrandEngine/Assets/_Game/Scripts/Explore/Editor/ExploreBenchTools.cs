@@ -73,6 +73,81 @@ namespace GrandEngine.Explore
             Debug.Log($"EXP3 world: relief off the ridge {hi - lo:0.0} m ({lo:0.0} to {hi:0.0}); lake {W.LakeY:0.0} m; hill top {W.Sample(W.HillTop.x, W.HillTop.y):0.0} m, radius {hill.r:0} m; view point {W.Sample(W.View.x, W.View.y):0.0} m, {(W.View - W.Lake).magnitude - W.LakeR:0} m from the ice; bowl {W.Sample(W.Valley.x, W.Valley.y):0.0} m; bumps {W.Bumps.Count}; flake shader {(Resources.Load<Shader>("Explore/ExploreFlake") ? "found in Resources" : "MISSING")}");
         }
 
+        // EXP-4: a reason to climb, a reason to be afraid. Stills: the hill top three ways, a far light with no shape from the ground,
+        // the colossus from the top and from the ground (fog closed, fog thinned), the horizon, the rock in beds
+        public static void Exp4()
+        {
+            EditorSceneManager.OpenScene(ScenePath);
+            var b = Object.FindAnyObjectByType<ExploreBench>(); b.Build(); var W = b.W; int Wd = 1280, Ht = 720;
+            var rt = new RenderTexture(Wd, Ht, 24); var tex = new Texture2D(Wd, Ht, TextureFormat.RGBA32, false);
+            void Shot(string name)
+            {
+                b.Follow(); b.cam.targetTexture = rt; b.cam.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; b.cam.targetTexture = null;
+                if (name != null) System.IO.File.WriteAllBytes("../reports/playtest/2026-12-09_exp4_" + name + ".png", tex.EncodeToPNG());
+                var f = b.Walker.position; Debug.Log($"EXP4 {name}: at {f}, camera {b.cam.transform.position.y:0.0} m up, ground fog end {b.FogEnd:0} m, far fog thin {Thin(b.T):0.00}" + (b.Col != null ? $", colossus {Vector3.Distance(new Vector3(b.Col.Pos.x, 0f, b.Col.Pos.z), new Vector3(f.x, 0f, f.z)):0} m off" : ""));
+            }
+            void Go(Vector2 to, float yaw, float pitch)
+            {
+                var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; b.Put(new Vector3(to.x, 0f, to.y) - fwd * 9f); b.Yaw = yaw; b.Pitch = pitch; b.T = 20f; // T 20: the far fog is closed
+                for (int i = 0; i < 45; i++) b.Tick(1f / 30f, Vector2.up, Vector2.zero, false, false, false);
+            }
+            float Bear(Vector2 from, Vector2 to) => Radar.Bearing(new Vector3(to.x - from.x, 0f, to.y - from.y));
+            Vector2 XZ(Vector3 p) => new Vector2(p.x, p.z);
+            void ColAt(float yaw, float secs) // the colossus stands off in the way the camera looks, then walks a while
+            {
+                if (b.Col == null) return; var f = b.Walker.position; var dir = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+                b.Col.Place(f + dir * K("colossus_far_m"), yaw + 90f); float t0 = b.T;
+                for (float t = 0f; t < secs; t += 1f / 30f) b.Col.Tick(1f / 30f, f);
+                b.T = t0;
+            }
+            var top = W.HillTop; float pit = 6f, away = W.HillTop.y < W.RidgeZ(W.HillTop.x) ? 180f : 0f;
+            foreach (var l in W.Lands) Debug.Log($"EXP4 far thing kind {l.kind} at {l.p}: {(XZ(l.p) - top).magnitude:0} m from the hill top, bearing {Bear(top, XZ(l.p)):0}");
+            Debug.Log($"EXP4 hill top {W.Sample(top.x, top.y):0.0} m; lake centre {(W.Lake - top).magnitude:0} m off; ridge {W.RidgeDist(top.x, top.y):0} m off; world edge {Mathf.Min(Mathf.Min(top.x, top.y), Mathf.Min(W.Size - top.x, W.Size - top.y)):0} m off");
+            Go(top, 0f, pit); Shot(null); // warm the shaders
+            Go(top, Bear(top, W.Lake), 10f); Shot("top_lake");
+            Go(top, away + 180f, 2f); Shot("top_ridge");
+            if (W.Lands.Count > 0) { Go(top, Bear(top, XZ(W.Lands[0].p)), pit); b.T = (0.25f - (W.Lands[0].p.x * 0.37f) % 1f + 1f) * K("lmast_blink_s"); Shot("top_far_a"); }
+            if (W.Lands.Count > 1) { Go(top, Bear(top, XZ(W.Lands[1].p)), pit); Shot("top_far_b"); }
+            Go(top, away + 60f, 2f); ColAt(away + 60f, 6f); Shot("top_colossus");
+            b.T = K("colossus_show_s") * 0.5f; Shot("top_colossus_thin");
+            Go(top, away - 50f, 0f); ColAt(away + 130f, 0f); Shot("horizon_top");
+            // from the ground: a far light with no shape. Stand on low open ground about 430 m from the far mast, and 150 m from the wreck
+            Vector2 Stand(Vector2 at, float d, float tall = 6f)
+            {
+                Vector2 best = at; float lo = float.MaxValue;
+                for (int i = 0; i < 72; i++)
+                {
+                    var p = at + new Vector2(Mathf.Sin(i * 5f * Mathf.Deg2Rad), Mathf.Cos(i * 5f * Mathf.Deg2Rad)) * d;
+                    if (p.x < 30f || p.y < 30f || p.x > W.Size - 30f || p.y > W.Size - 30f || !W.Open(p, 10f)) continue;
+                    bool blocked = false; for (float u = 0.02f; u < 1f; u += 0.02f) { var q = Vector2.Lerp(p, at, u); blocked |= W.Sample(q.x, q.y) > Mathf.Lerp(W.Sample(p.x, p.y) + 1.8f, W.Sample(at.x, at.y) + tall, u); } // a clear line from the eye to its light
+                    float y = W.Sample(p.x, p.y); if (!blocked && y < lo) { lo = y; best = p; }
+                }
+                return best;
+            }
+            var mast = W.Lands.Find(l => l.kind == LMast); var wreck = W.Lands.Find(l => l.kind == LWreck);
+            var g1 = Stand(XZ(mast.p), 430f, K("lmast_h_m")); Go(g1, Bear(g1, XZ(mast.p)), 2f); ColAt(Bear(g1, XZ(mast.p)) + 180f, 0f); b.T = (0.25f - (mast.p.x * 0.37f) % 1f + 1f) * K("lmast_blink_s"); Shot("ground_light");
+            var g2 = Stand(XZ(wreck.p), 150f); Go(g2, Bear(g2, XZ(wreck.p)), 2f); ColAt(Bear(g2, XZ(wreck.p)) + 180f, 0f); b.T = (0.25f - 0.3f + 1f) * K("wreck_blink_s"); Shot("ground_wreck_light");
+            var g3 = Stand(XZ(wreck.p), 45f); Go(g3, Bear(g3, XZ(wreck.p)), 4f); Shot("wreck_near");
+            var ring = W.Lands.Find(l => l.kind == LRing); var g4 = Stand(XZ(ring.p), 60f); Go(g4, Bear(g4, XZ(ring.p)), -4f); Shot("ring_near");
+            var g5 = Stand(XZ(mast.p), 70f, K("lmast_h_m")); Go(g5, Bear(g5, XZ(mast.p)), -14f); Shot("mast_near");
+            var st = W.Spots.Find(s => s.kind == ExploreWorld.Start).p; var g6 = XZ(st) + new Vector2(10f, -30f);
+            Go(g6, away, -2f); ColAt(away, 6f); Shot("ground_colossus_closed");
+            b.T = K("colossus_show_s") * 0.5f; Shot("ground_colossus_thin");
+            Go(g6, away + 90f, 0f); ColAt(away - 90f, 0f); Shot("horizon_ground");
+            float px0 = W.PassX.Count > 0 ? W.PassX[0] : W.Size * 0.5f, rx = px0 + 120f, side = away == 180f ? -1f : 1f;
+            Go(new Vector2(rx, W.RidgeZ(rx) + side * (W.Half + 28f)), away + 180f, -8f); Shot("rock_ridge");
+            var dl = (W.Lake - W.HillTop).normalized; Go(W.HillTop + dl * W.Bumps[0].r * 0.5f, Bear(top, W.Lake) + 180f, 0f); Shot("rock_hill");
+            // numbers: does the colossus keep off when the walker runs straight at it for two minutes?
+            Go(g6, away, 0f); ColAt(away, 0f); float least = float.MaxValue;
+            for (int i = 0; i < 3600; i++)
+            {
+                var f = b.Walker.position; var to = b.Col.Pos - f; to.y = 0f; b.Yaw = Radar.Bearing(to);
+                b.Tick(1f / 30f, Vector2.up, Vector2.zero, false, false, false); least = Mathf.Min(least, to.magnitude);
+            }
+            Debug.Log($"EXP4 colossus: the walker ran at it for 120 s; it was never closer than {least:0} m; it is {b.Col.H:0} m tall");
+            Debug.Log("EXP4 stills done");
+        }
+
         [MenuItem("Grand Engine/Explore/Build bench scene")]
         public static void BuildScene()
         {

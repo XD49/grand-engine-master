@@ -14,7 +14,8 @@ namespace GrandEngine.Explore
     {
         public Shader tall, flake; public Camera cam;
         public ExploreWorld W; public Terrain Ter; public Transform Walker; public ParticleSystem Snow, SnowNear; public GrandEngine.MasterBody.MasterBody Body;
-        public float Yaw, Pitch = 8f, GenMs, BuildMs, SweepT;
+        public float Yaw, Pitch = 8f, GenMs, BuildMs, SweepT, T, FogEnd; // T: the bench's clock (blinks, the far fog's swell); FogEnd: the ground fog's end just now
+        public ExploreColossus Col; public Shader glow;
         public bool RadarOn;
         public readonly List<RadarThing> Things = new();
         public readonly List<Blip> Blips = new();
@@ -22,7 +23,7 @@ namespace GrandEngine.Explore
         class Foe { public Transform host; public Raider4Body body; public Vector3 nest, goal; public float yaw, pause, v; public RadarThing rt; }
         readonly List<Foe> foes = new();
         System.Random rnd; Transform skin; float baseY, span, camY, camK = 1f, lvT, lvTarget; bool leveling, camSnap = true;
-        static Mesh cone;
+        static Mesh cone, quad;
 
         void Start() { Build(); Cursor.lockState = CursorLockMode.Locked; }
         void OnDestroy() => Raider4Rig.GroundY = p => 0f;
@@ -50,6 +51,9 @@ namespace GrandEngine.Explore
             gm.SetColor("_Rock2", new Color(0.9f, 0.88f, 0.86f) * K("rock_grey2")); gm.SetFloat("_RockFine", K("rock_fine")); gm.SetFloat("_RockEdge", Mathf.Max(0.01f, K("rock_edge"))); // EXP-3: two greys, a crisp broken line
             if (W.Lake.x > -1e4f) { gm.SetVector("_Lake", new Vector4(W.Lake.x, W.Lake.y, W.LakeR, Mathf.Max(0.1f, K("ice_soft_m")))); gm.SetColor("_Ice", new Color(0.72f, 0.84f, 1f) * K("ice_grey")); } // EXP-3: the ice is drawn by the ground (fog curve, soft snow edge), no disc
             gm.SetFloat("_RockBreak", K("rock_break")); gm.SetFloat("_Form", K("form")); gm.SetFloat("_FormPow", K("form_pow"));
+            gm.SetVector("_Strata", new Vector4(K("strata_m"), K("strata_dip"), K("strata_warp_m"), K("strata_line"))); gm.SetFloat("_Ledge", K("strata_ledge")); // EXP-4: the rock in beds
+            if (K("crease") > 0f) { gm.SetTexture("_Crease", Crease()); gm.SetVector("_CreaseK", new Vector4(K("crease"), W.Size, 0f, 0f)); }
+            if (K("far_m") > 0f) FarGround(gm);
             Ter.materialTemplate = gm; Ter.drawInstanced = false; Ter.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             Ter.transform.SetParent(transform); Ter.transform.position = new Vector3(0f, baseY, 0f); Ter.heightmapPixelError = 1f;
             Raider4Rig.GroundY = p => W.Sample(p.x, p.z);
@@ -87,6 +91,7 @@ namespace GrandEngine.Explore
                     f.rt = new RadarThing { pos = p, kind = Metal }; Things.Add(f.rt); foes.Add(f);
                 }
             }
+            foreach (var l in W.Lands) MakeLand(l);
             var wg = new GameObject("Walker"); wg.transform.SetParent(transform); Walker = wg.transform;
             Mood();
             var kit = K("master") > 0.5f ? MasterKitLink.Load() : null; Body = null; // EXP-2: the character (CHAR-2 kit) in place of the capsule
@@ -101,6 +106,14 @@ namespace GrandEngine.Explore
             if (!cam) cam = Camera.main;
             cam.farClipPlane = K("cam_far_m"); cam.clearFlags = CameraClearFlags.SolidColor;
             var st = W.Spots.Find(s => s.kind == ExploreWorld.Start).p; Put(st + new Vector3(4f, 0f, 0f));
+            Col = null; T = 0f;
+            if (K("colossus_on") > 0.5f) // EXP-4: it starts out past the big hill, as far as it likes to keep
+            {
+                var cm = Tall(new Color(0.03f, 0.034f, 0.04f)); cm.SetFloat("_Thin", K("colossus_thin")); cm.SetFloat("_FogK", K("colossus_fog"));
+                float a = (float)rnd.NextDouble() * 6.2832f; var from = W.Bumps.Count > 0 ? new Vector3(W.HillTop.x, 0f, W.HillTop.y) : Walker.position;
+                Col = ExploreColossus.Make(transform, W, cm, from + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * K("colossus_far_m"), a * Mathf.Rad2Deg);
+                Glow(Col.Head, new Vector3(0f, -0.8f, 0f), new Color(K("colossus_light_r"), K("colossus_light_g"), K("colossus_light_b")) * K("colossus_light"), K("colossus_light_m"), K("colossus_glow_reach"), 0f, 0f, K("colossus_thin"));
+            }
             Yaw = 0f; Follow();
             BuildMs = (float)sw.Elapsed.TotalMilliseconds;
         }
@@ -117,7 +130,7 @@ namespace GrandEngine.Explore
 
         public void Tick(float dt, Vector2 move, Vector2 look, bool tab, bool level, bool plant)
         {
-            Yaw += look.x; Pitch = Mathf.Clamp(Pitch - look.y, -30f, 60f);
+            Yaw += look.x; Pitch = Mathf.Clamp(Pitch - look.y, -30f, 60f); T += dt;
             if (tab && !RadarOn) { SweepT = 0f; Sweep(); }
             RadarOn = tab;
             if (tab && (SweepT += dt) >= K("radar_sweep_s")) { SweepT -= K("radar_sweep_s"); Sweep(); }
@@ -130,6 +143,7 @@ namespace GrandEngine.Explore
             if (plant) MakeMast(Walker.transform.position);
             if (level) LevelStep(dt); else leveling = false;
             foreach (var e in foes) Wander(e, dt);
+            if (Col != null) Col.Tick(dt, Walker.position);
             Follow();
         }
 
@@ -219,6 +233,7 @@ namespace GrandEngine.Explore
             Prim(PrimitiveType.Cylinder, at + Vector3.up * h * 0.5f, new Vector3(0.15f, h * 0.5f, 0.15f), Tall(new Color(0.5f, 0.5f, 0.52f)), false);
             var top = Prim(PrimitiveType.Sphere, at + Vector3.up * h, Vector3.one * 0.5f, Std(new Color(1f, 0.85f, 0.5f), 2f), false);
             Lamp(top.transform, Vector3.zero, K("mast_light_m"), K("mast_lamp"));
+            if (K("mast_glow") > 0f) Glow(top.transform, Vector3.zero, new Color(1f, 0.62f, 0.3f) * K("mast_glow"), K("mast_glow_m"), K("glow_reach"), 0f, 0f); // EXP-4: your own masts show through the fog too
             Masts.Add(at);
         }
 
@@ -231,7 +246,9 @@ namespace GrandEngine.Explore
             float gy = W.Sample(p.x, p.z), want = Mathf.Max(p.y, gy + 0.5f); // EXP-1b: the camera's height (ground push included) follows through a short smoothing
             camY = camSnap ? want : camY + (want - camY) * camK; camSnap = false; p.y = Mathf.Max(camY, gy + 0.15f);
             cam.transform.SetPositionAndRotation(p, q); cam.fieldOfView = m1 ? Knobs.Get("master_cam_fov", 70f) : Knobs.Get("fight_cam_fov", 60f);
-            float s = K("fog_start_m"), e = Mathf.Max(s + 1f, K("fog_end_m")); // EXP-2: the bench's own fog: gone by about 80 m, near shapes clear (the curve)
+            float s = K("fog_start_m"), e = FogEnd = Mathf.Max(s + 1f, K("fog_end_m")) * FogMult(p.y); // EXP-4: the fog thins with the camera's height (x explore_fog_high_mult on the big hill's top)
+            Shader.SetGlobalFloat("_ExpFogEase", K("fog_ease")); Shader.SetGlobalFloat("_ExpT", T); Shader.SetGlobalFloat("_ExpThin", Col != null ? Thin(T) : 0f);
+            // EXP-2: the bench's own fog: gone by about 80 m, near shapes clear (the curve)
             Shader.SetGlobalFloat("_ExpFogCurve", K("fog_curve")); Shader.SetGlobalVector("_ExpFlake", new Vector4(K("snow_near_m"), K("snow_bright"), K("snow_soft"), Mathf.Max(1f, K("snow_far_m"))));
             Shader.SetGlobalVector("_ExpFog", new Vector4(s, e, K("fog_tall_m"), feet.y));
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogEndDistance = e;
@@ -242,6 +259,102 @@ namespace GrandEngine.Explore
             if (!Snow) return;
             MoveSnow(Snow, K("snow_box_m"), p, q); if (SnowNear) MoveSnow(SnowNear, K("snow_near_box_m"), p, q);
             Shader.SetGlobalVector("_ExpFog", new Vector4(s, e, K("fog_tall_m"), feet.y));
+        }
+
+        // EXP-4: a light that shows through the fog further than its shape (Resources/Explore/ExploreGlow): size m, fog reach = the fog end x this,
+        // blink period s (0 = steady) and phase; thin = how much the far fog's swell lengthens its reach (the colossus)
+        public Transform Glow(Transform on, Vector3 at, Color c, float size, float reach, float period, float phase, float thin = 0f)
+        {
+            var sh = glow ? glow : Resources.Load<Shader>("Explore/ExploreGlow"); if (!sh) return null;
+            if (!quad) { quad = new Mesh(); quad.SetVertices(new[] { new Vector3(-0.5f, -0.5f), new Vector3(0.5f, -0.5f), new Vector3(0.5f, 0.5f), new Vector3(-0.5f, 0.5f) }); quad.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0); quad.bounds = new Bounds(Vector3.zero, Vector3.one * 40f); }
+            var g = new GameObject("Glow", typeof(MeshFilter), typeof(MeshRenderer)); g.transform.SetParent(on, false); g.transform.localPosition = at;
+            var m = new Material(sh); m.SetColor("_BaseColor", c); m.SetVector("_Size", new Vector4(size, K("glow_min_screen"), reach, thin)); m.SetVector("_Blink", new Vector4(period, phase, K("glow_blink_floor"), K("glow_blink_sharp")));
+            g.GetComponent<MeshFilter>().sharedMesh = quad; g.GetComponent<MeshRenderer>().sharedMaterial = m; return g.transform;
+        }
+
+        // EXP-4: the far things, as dark stand-in shapes on the bench's fog shader (real models come later from Art)
+        void MakeLand(ExploreWorld.Land l)
+        {
+            var root = new GameObject(l.kind == LMast ? "Far mast" : l.kind == LRing ? "Far ring" : "Far wreck").transform; root.SetParent(transform);
+            root.SetPositionAndRotation(l.p, Quaternion.Euler(0f, l.yaw, 0f)); var dark = Tall(new Color(0.045f, 0.048f, 0.055f));
+            Transform Box(Vector3 p, Vector3 sz, Vector3 eul) { var g = Prim(PrimitiveType.Cube, Vector3.zero, sz, dark, false).transform; g.SetParent(root, false); g.localPosition = p; g.localRotation = Quaternion.Euler(eul); return g; }
+            Transform Arc(float r, float tube, float a0, float a1, Vector3 p, Vector3 eul)
+            {
+                var g = new GameObject("Arc", typeof(MeshFilter), typeof(MeshRenderer)).transform; g.SetParent(root, false); g.localPosition = p; g.localRotation = Quaternion.Euler(eul);
+                g.GetComponent<MeshFilter>().sharedMesh = ArcMesh(r, tube, a0, a1); g.GetComponent<MeshRenderer>().sharedMaterial = dark; return g;
+            }
+            if (l.kind == LMast) // a tall lattice of a mast: a leaning column in three thinner lengths, cross arms, a slow warm blink on top
+            {
+                float h = K("lmast_h_m"), w = K("lmast_w_m"); var lean = new Vector3(2.5f, 0f, 1.5f);
+                for (int i = 0; i < 3; i++) Box(Quaternion.Euler(lean) * Vector3.up * h * (i + 0.5f) / 3f, new Vector3(w * (1f - 0.28f * i), h / 3f + 0.2f, w * (1f - 0.28f * i)), lean);
+                foreach (float f in new[] { 0.55f, 0.72f, 0.88f }) Box(Quaternion.Euler(lean) * Vector3.up * h * f, new Vector3(w * (4.5f - 3f * f), w * 0.25f, w * 0.25f), lean + Vector3.up * f * 70f);
+                var top = new GameObject("Top").transform; top.SetParent(root, false); top.localPosition = Quaternion.Euler(lean) * Vector3.up * (h + 0.5f);
+                Glow(top, Vector3.zero, new Color(1f, 0.55f, 0.22f) * K("lmast_light"), K("lmast_light_m"), K("glow_reach"), K("lmast_blink_s"), (l.p.x * 0.37f) % 1f);
+            }
+            if (l.kind == LRing) // a broken halo standing out of the snow: most of a ring, its foot buried, a piece of it lying beside
+            {
+                float r = K("ring_r_m"), tb = K("ring_tube_m");
+                Arc(r, tb, -25f, 150f, Vector3.up * r * 0.25f, new Vector3(0f, 90f, 0f) + Vector3.right * 7f);
+                Arc(r, tb, 172f, 205f, Vector3.up * r * 0.25f, new Vector3(0f, 90f, 0f) + Vector3.right * 7f);
+                Arc(r, tb, 0f, 38f, new Vector3(r * 0.7f, tb * 0.2f, -r * 0.5f), new Vector3(84f, 40f, 0f));
+            }
+            if (l.kind == LWreck) // a dark hull, nose down in the snow, ribs open to the sky, one dim light still on low in it
+            {
+                float n = K("wreck_len_m"), w = n * 0.19f, hh = n * 0.15f; // a long low hull with a broken back: the nose down, the tail up
+                Box(new Vector3(0f, hh * 0.3f, n * 0.2f), new Vector3(w, hh, n * 0.46f), new Vector3(8f, 0f, 11f));
+                Box(new Vector3(w * 0.15f, hh * 0.55f, -n * 0.27f), new Vector3(w * 0.85f, hh * 0.85f, n * 0.34f), new Vector3(-12f, 9f, -6f));
+                Box(new Vector3(w * 0.15f, hh * 1.7f, -n * 0.38f), new Vector3(w * 0.1f, hh * 1.6f, n * 0.14f), new Vector3(-30f, 9f, -6f)); // the fin
+                for (int i = 0; i < 5; i++) Arc(w * 0.6f, n * 0.018f, 15f - i * 5f, 180f + i * 3f, new Vector3(0f, hh * 0.15f, -n * 0.02f - n * 0.03f * i), new Vector3(-4f * i, i * 3f, 4f * i)); // bare ribs where it broke
+                var lamp = new GameObject("Lamp").transform; lamp.SetParent(root, false); lamp.localPosition = new Vector3(w * 0.52f, hh * 0.75f, n * 0.12f);
+                Glow(lamp, Vector3.zero, new Color(1f, 0.3f, 0.14f) * K("wreck_light"), K("wreck_light_m"), K("glow_reach"), K("wreck_blink_s"), 0.3f);
+            }
+        }
+        // part of a ring in the XY plane (angles in degrees, 0 = +x), square in section, flat shaded, seen from both sides
+        static Mesh ArcMesh(float r, float tube, float a0, float a1)
+        {
+            var v = new List<Vector3>(); var t = new List<int>(); int segs = Mathf.Max(2, Mathf.CeilToInt(Mathf.Abs(a1 - a0) / 7f));
+            Vector3 P(float a, int c) { c &= 3; float rr = r + (c == 0 || c == 3 ? -0.5f : 0.5f) * tube; return new Vector3(Mathf.Cos(a * Mathf.Deg2Rad) * rr, Mathf.Sin(a * Mathf.Deg2Rad) * rr, (c < 2 ? -0.5f : 0.5f) * tube); }
+            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d) { foreach (var q in new[] { a, b, c, a, c, d, a, c, b, a, d, c }) { t.Add(v.Count); v.Add(q); } }
+            for (int i = 0; i < segs; i++)
+            {
+                float a = Mathf.Lerp(a0, a1, i / (float)segs), b = Mathf.Lerp(a0, a1, (i + 1) / (float)segs);
+                for (int c = 0; c < 4; c++) Quad(P(a, c), P(a, c + 1), P(b, c + 1), P(b, c));
+            }
+            Quad(P(a0, 0), P(a0, 1), P(a0, 2), P(a0, 3)); Quad(P(a1, 0), P(a1, 1), P(a1, 2), P(a1, 3));
+            var m = new Mesh(); m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds(); return m;
+        }
+
+        // EXP-4: the ground goes on past the square's edge (explore_far_m, coarse), so from a height the far ground fades into the fog
+        // instead of ending in a line. It lies a little under the real ground where the two overlap.
+        void FarGround(Material gm)
+        {
+            float far = K("far_m"), c = Mathf.Max(4f, K("far_cell_m")); int n = Mathf.CeilToInt((W.Size + 2f * far) / c) + 1, i0 = Mathf.FloorToInt(far / c) + 1, i1 = Mathf.CeilToInt((far + W.Size) / c) - 1;
+            var v = new Vector3[n * n]; var t = new List<int>();
+            for (int z = 0; z < n; z++) for (int x = 0; x < n; x++)
+            {
+                float wx = x * c - far, wz = z * c - far; bool inside = wx > 0f && wz > 0f && wx < W.Size && wz < W.Size;
+                v[z * n + x] = new Vector3(wx, W.Ground(wx, wz) - (inside ? 0.6f : 0f), wz);
+            }
+            for (int z = 0; z < n - 1; z++) for (int x = 0; x < n - 1; x++)
+            {
+                if (x >= i0 && x + 1 <= i1 && z >= i0 && z + 1 <= i1) continue; // well inside the square: the terrain is there
+                int a = z * n + x; t.Add(a); t.Add(a + n); t.Add(a + 1); t.Add(a + 1); t.Add(a + n); t.Add(a + n + 1);
+            }
+            var m = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds();
+            var g = new GameObject("Far ground", typeof(MeshFilter), typeof(MeshRenderer)); g.transform.SetParent(transform);
+            g.GetComponent<MeshFilter>().sharedMesh = m; var r = g.GetComponent<MeshRenderer>(); r.sharedMaterial = gm; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        // EXP-4: a map of the ground's hollows (1 = a deep crease), from the height map: how far a point lies under the mean of the ground round it
+        Texture2D Crease()
+        {
+            int n = W.N, r = Mathf.Max(1, (int)K("crease_r_cells")); float gain = 1f / Mathf.Max(0.05f, K("crease_m")); var px = new byte[n * n];
+            for (int z = 0; z < n; z++) for (int x = 0; x < n; x++)
+            {
+                int x0 = Mathf.Max(0, x - r), x1 = Mathf.Min(n - 1, x + r), z0 = Mathf.Max(0, z - r), z1 = Mathf.Min(n - 1, z + r);
+                float mean = (W.H[z, x0] + W.H[z, x1] + W.H[z0, x] + W.H[z1, x] + W.H[z0, x0] + W.H[z0, x1] + W.H[z1, x0] + W.H[z1, x1]) * 0.125f;
+                px[z * n + x] = (byte)(255f * Mathf.Clamp01((mean - W.H[z, x]) * gain));
+            }
+            var tex = new Texture2D(n, n, TextureFormat.R8, false, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; tex.SetPixelData(px, 0); tex.Apply(false); return tex;
         }
 
         // the radar screen as plain boxes, heading up: OnGUI draws them, the capture tool paints them into its stills
