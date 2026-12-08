@@ -1,0 +1,61 @@
+# Art the director could make, Tue 8 to Fri 11 Dec (DRAFT, the Lead's opinion)
+
+Written by the Lead on Tue 8 Dec 2026. Asked for by the director: what he should make before the reset, with specification and scale, and what to leave to the Lead, if he does the 3D and the textures himself. Nothing here is decided. Look: "Elden Ring cyberpunk". Style: PS2, low poly, low-resolution textures from real photos painted over. The triangle budgets are the Lead's proposal of 6 Dec, never measured.
+
+## Order I recommend
+
+| # | Piece | Why it matters for next week's test |
+|---|---|---|
+| 1 | The four-legged raider | The fight was bland. A grey box enemy would hide whether the new fight is frightening. |
+| 2 | The walk: field pylon, one wreck, the sledge, the field burner | The 80 m walk is where the loop lives. Today it is flat fog with nothing in it. |
+| 3 | The player (the Master) with the heater on the back | Always on screen. Today's model is too big (director's note of 6 Dec). |
+| 4 | Receiving hopper with ramp, field mast | Read the loop at a glance. Simple shapes; a grey box can stand in. |
+
+If only one thing gets done, make it number 1.
+
+## Scale and budgets
+
+The player is 1.8 m tall. One unit is one metre. One build tile is 1 m.
+
+| Piece | Size | Triangles | Texture | Parts |
+|---|---|---|---|---|
+| Four-legged raider | body 1.6 m long, 1.0 m at the shoulder, 0.6 m wide | 1,500 to 3,000 | one 256 px sheet | body, head with lantern, 4 legs of 2 pieces each: 10 rigid parts |
+| Player | 1.8 m tall | 3,000 to 5,000 | one 512 px sheet | body; heater pack separate (it changes with the tier); sack separate |
+| Sledge | 2.0 m long, 1.0 m wide, 0.5 m high | 400 to 800 | 128 px | body; ore load as its own piece in 3 fill sizes |
+| Field burner | 1.0 m wide, 1.2 m high | 300 to 600 | 128 px | body; lid or grate separate |
+| Field pylon | 20 m tall, 2 m foot | 600 to 1,000 | 256 px | one piece; lamp separate |
+| Wreck (dead machine on the way) | about 4 m long, 2 m high | 800 to 1,500 | 256 px | one piece |
+| Receiving hopper and ramp | hopper 2 by 2 m, 1.5 m high; ramp 3 m long, 1.2 m wide | 500 to 900 | 128 px | hopper; ramp |
+| Field mast | 4 m tall, 0.3 m thick | 150 to 300 | 64 px | one piece; lamp separate |
+
+## The four-legged raider in more detail
+
+- It is a machine, not an animal: cable looms, connectors, plates. One lantern. A faith ring if it reads at this size.
+- It must read as fast and low from 15 m away in fog, from behind the player's shoulder. Silhouette first.
+- Iron stays rigid: no skinning. Each part is its own object with its origin at the joint.
+- Moves the Lead will key on it: run, strike a building, lunge at the player, flare when a building explodes, fall.
+
+## Who does what
+
+| Step | Who |
+|---|---|
+| Pick the design (from the faith and cyberpunk rounds, or new pictures) | Director |
+| Target pictures on request, with Tripo | Lead |
+| Model and texture | Director |
+| Check: size, triangle count, renders from the game camera in fog | Lead (tools/art_model_check.py) |
+| Cut into rigid parts, set joint origins, key the moves | Lead, or the director if he wants to |
+| Shrink textures to PS2 size, make LODs | Lead |
+| Bring it into Unity and hook it up | Coder, after the reset (the Unity project is the Coder's) |
+
+## How to hand a model over
+
+- Folder: `ArtSource/Creatures/<name>/` or `ArtSource/Props/<name>/`, one sub-folder per version; never overwrite.
+- File name ends in the stage and version, for example `Raider4_s0_v01.fbx`.
+- Scale applied, 1 unit = 1 m. Origin on the ground at the centre. Facing forward.
+- Stage 0 first: the right size and the right parts, even if rough. Detail only after it is seen in the game camera.
+- Textures beside the model; the large source kept as well as the small one.
+
+## Costs to know
+
+- Bringing each model into the game costs Coder tokens next week. It belongs in the tuning share, not in pass 1.
+- The raider's moves are the Lead's work and are small.
