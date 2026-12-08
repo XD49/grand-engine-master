@@ -720,3 +720,4 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 - 00:12 (real, Wed 9 Dec) Director approved build rule 2 (a side for every fighter, one shared target and damage routine). In the briefs; Coder 2 builds it in R6.
 - 00:18 (real, Wed 9 Dec) Ring 1 R1 merged into explore/frontier-ring1 (branch tip 2f073faa; Lead read the diff). Coder 1 goes on to R3. PC1 (Coder 2, QA) not yet heard from.
 - 00:26 Wed 9 Dec: R3 (hold to mine, sack 10, Sack.Drop) read by the Lead and merged into explore/frontier-ring1 (06e0c915); Coder 1 starts R12. Raider4 grey box v00 built for the director (6c83a32e).
+- 00:27 Wed 9 Dec: director: PC1 is in use, Coder 2's jobs R2, R6, R5, R14 go to Coder 1 (one queue in the briefs page); Coder 2 + QA stopped.
