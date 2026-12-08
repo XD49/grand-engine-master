@@ -53,6 +53,7 @@ namespace GrandEngine
         Shoot,      // M0-3 (Coder 2, CmdFight.cs): id = the shot's aim (Cmds.Shoot), b = 1 from the bot; the host takes the round and raycasts
         Strike,     // M0-3 (Coder 2, CmdFight.cs): id = the aimed point (Cmds.Strike), a = grade; the host lands a stored Power Stroke
         PickArea,   // PF-4 item 5: E held: every loose item and belt item within pickup_radius_m of the player into the pack (CmdItems.cs)
+        Relight,    // R14 (Ring1Hold.cs): id = a stove that went out, held E: light it on its coal or one from the sack
     }
 
     public struct Cmd
@@ -159,7 +160,8 @@ namespace GrandEngine
                     return Done();
                 }
                 case CmdKind.Rebuild: return Rebuild(c);
-                case CmdKind.ClearRuin: { var r = Ruin.At(c.tile); if (r == null) return No("no ruin"); r.Clear(); return Done(); }
+                case CmdKind.ClearRuin: { var r = Ruin.At(c.tile); if (r == null) return No("no ruin"); r.Clear(); if (Ring1.On) { var en = Who(c.player); for (int i = 0; en && i < Ring1Hold.RuinScrap && Pack.Room(OreType.Scrap) > 0; i++) en.Add(OreType.Scrap); } return Done(); } // R14: a wreck gives scrap
+                case CmdKind.Relight: return ApplyRelight(c);
                 case CmdKind.Click: { var b = Grid.Get(c.id); if (b == null || b.wrecked) return No("gone"); b.Click(); return Done(); }
                 case CmdKind.SetFilter:
                 {
@@ -305,6 +307,7 @@ namespace GrandEngine
         {
             var r = Ruin.At(c.tile);
             if (r == null) return No("no ruin");
+            if (c.b == 1) return RepairByHand(c, r); // R14
             if (GameState.Stock[(int)r.kind] <= 0) return No($"No {GameState.BNames[(int)r.kind].Replace(" x2", "")} to rebuild with: craft one (TAB)");
             var p = Place(new Cmd { kind = CmdKind.Place, player = c.player, tile = r.origin, dir = r.dir, bkind = r.kind, tick = c.tick });
             if (!p.Ok) return No(p.why ?? "Can't rebuild here");

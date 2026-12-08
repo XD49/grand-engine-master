@@ -49,7 +49,9 @@ namespace GrandEngine.Tests
             Assert.IsTrue(belt.CanTake(OreType.Coal, T + Vector2Int.down * 2));
             belt.Take(OreType.Coal, T + Vector2Int.down * 2); belt.Touch();
             Run(3f);
-            Assert.IsTrue(h.Lit, "a coal by belt relights it"); Assert.AreEqual(1, HomePoints); Assert.IsTrue(Heat.WarmAt(W(T, 3f)));
+            Assert.IsFalse(h.Lit, "R14: a coal by belt alone does not relight it"); Assert.AreEqual(1, h.Coal, "it waits in the stove");
+            Cmds.Send(new Cmd { kind = CmdKind.Relight, id = h.id }); Cmds.ApplyAll();
+            Assert.IsTrue(h.Lit, "R14: the held E relights it on that coal"); Assert.AreEqual(1, HomePoints); Assert.IsTrue(Heat.WarmAt(W(T, 3f)));
 
             en = Engineer.Make(W(T, 2.5f)); Engineer.I = en;
             for (int i = 0; i < 25; i++) en.Add(OreType.Coal);

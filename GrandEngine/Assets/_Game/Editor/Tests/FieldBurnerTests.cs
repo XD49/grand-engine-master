@@ -61,7 +61,8 @@ namespace GrandEngine.Tests
             FieldBurner.Press(en, T); Run(b, 1f); Assert.IsTrue(b.Lit, "on again");
 
             Run(b, 125f); Assert.IsFalse(b.Lit, "empty"); Assert.IsFalse(Heat.WarmAt(W(T, 3f)), "empty: no heat");
-            b.Take(OreType.Coal, T); Run(b, 1f); Assert.IsTrue(b.Lit, "a coal by belt or hand lights it again");
+            b.Take(OreType.Coal, T); b.Wake(); Run(b, 1f); Assert.IsFalse(b.Lit, "R14: a coal alone does not relight a burnt-out burner");
+            Cmds.Send(new Cmd { kind = CmdKind.Relight, id = b.id }); Cmds.ApplyAll(); Assert.IsTrue(b.Lit, "R14: the held E (Relight) lights it again");
             b.Wreck(); Assert.IsFalse(Heat.WarmAt(W(T, 3f)), "wrecked: no heat");
         }
     }

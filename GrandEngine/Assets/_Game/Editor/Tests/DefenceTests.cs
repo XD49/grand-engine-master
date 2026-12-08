@@ -11,6 +11,7 @@ namespace GrandEngine.Tests
         [SetUp] public void Up()
         {
             FreshStatics.Begin(); Grid.Clear(); Raider.All.Clear(); Gleaner.All.Clear(); Raider.PackReset(); Tech.Reset(); Unlocks.Reset();
+            System.Array.Clear(GameState.Stock, 0, GameState.Stock.Length); // R14 (Lead call): no stock leaks in from an earlier suite run
             if (EngineCore.I) { Object.DestroyImmediate(EngineCore.I.gameObject); EngineCore.I = null; }
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // kills and Destroy in edit mode
         }

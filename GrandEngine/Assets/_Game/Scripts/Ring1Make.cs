@@ -27,6 +27,7 @@ namespace GrandEngine
         public static bool Shows(Craft.Recipe r)
         {
             if (!Ring1.On || r.ins == null || r.ins.Length == 0) return true;
+            if (r.id == "belt") return false; // R14 (Lead call): ring 1 belts are paid in ore per tile (R7), the old bar + gear recipe is hidden
             foreach (var t in r.ins) if (Held.Contains(t)) return true;
             return false;
         }
