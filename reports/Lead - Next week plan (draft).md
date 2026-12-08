@@ -135,3 +135,8 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 
 - Director: we also need a way to dispatch the ore into the base system. Go through the player's point of view for every single thing he does in the first loop and find what we missed.
 - Lead wrote `reports/Lead - Ring 1 player walkthrough (draft).md`: 28 player actions; 15 missed mechanics, 11 of them needed for the loop to work (receiving hopper, fuel as the clock, coal at the field, hand making and recipes by holding, pockets, supplies out on the sledge, field mast, laying the long belt, drill fuel, relight and repair, a bunk that cannot dead-end). Jobs R10 to R14 added to the week plan; the blizzard and the belt spool are cut to pay for them. Awaits his yes.
+
+## Talk 31 (8 Dec, evening): additions approved; feedback for each; enemy scope (director)
+
+- Director: "I approve the added mechanic and two cuts." Each added mechanic must have visual, UI and sound feedback enough for testing. And: "the enemy... was bland before. What should be the scope for enemy this round?"
+- Lead: feedback table extended to all the added mechanics (20 more rows). Enemy scope proposal (awaits his yes): one kind only on today's Siphon model, six behaviours (announces itself, walks, wants heat not you, kneels and drinks, leaves when fed, is cold); a large variant only in the tuning pass. Differs from two locked rows of 6 Dec, on the exploration branch only.

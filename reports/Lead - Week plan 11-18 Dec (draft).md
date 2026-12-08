@@ -1,6 +1,6 @@
 # Week plan, Fri 11 Dec to Fri 18 Dec (APPROVED 8 Dec, with the cold upgrade added)
 
-Written by the Lead on Tue 8 Dec 2026. **Director, 8 Dec: "Agree with one addition. Cold upgrade. Same as Subnautica oxygen."** The design of every new mechanic is in `reports/Lead - Ring 1 mechanics (draft).md`. The player's walk-through and the 15 things it added are in `reports/Lead - Ring 1 player walkthrough (draft).md` (jobs R10 to R14; these additions await the director's yes). Asked for by the director: "identify what makes 1 game loop possible for ring 1... next week we can code the whole game loop and leave some tokens for fine tuning... a branch for idea exploration... the whole system roughly coded up, so we know where things are right and wrong, or if we should drop the idea."
+Written by the Lead on Tue 8 Dec 2026. **Director, 8 Dec: "Agree with one addition. Cold upgrade. Same as Subnautica oxygen."** The design of every new mechanic is in `reports/Lead - Ring 1 mechanics (draft).md`. The player's walk-through and the 15 things it added are in `reports/Lead - Ring 1 player walkthrough (draft).md` (jobs R10 to R14, approved 8 Dec with the two cuts). Asked for by the director: "identify what makes 1 game loop possible for ring 1... next week we can code the whole game loop and leave some tokens for fine tuning... a branch for idea exploration... the whole system roughly coded up, so we know where things are right and wrong, or if we should drop the idea."
 
 ## The goal
 
@@ -68,7 +68,7 @@ Last week we went deep on parts (speed work, the recode) and never closed a loop
 | R3 | Hand mining and the sack | Coder 1 |
 | R4 | The sledge (our own slow hauler) | Coder 1 |
 | R5 | The field burner | Coder 2 |
-| R6 | Heat number per machine; visits come for heat, ignore belts; no clock raids | Coder 2 |
+| R6 | Heat number per machine; visits come for heat, ignore belts; no clock raids. The one enemy kind with its six behaviours (mechanics sheet, section 8; awaits the director) | Coder 2 |
 | R7 | Many drills per field; slow belts paid per tile | Coder 1 |
 | R8 | The key part recipe that ends the slice | Coder 1 |
 | R10 | The receiving hopper: sack, sledge ramp and belt all end in it; belt on to the smelter | Coder 1 |

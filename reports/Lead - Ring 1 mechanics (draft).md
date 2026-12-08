@@ -99,13 +99,24 @@ In Factorio every machine gives off pollution, and biters attack when enough of 
 - A site with no heat gets no visits.
 - **The home base is a site like any other (director, 8 Dec: "enemy come to home base too").** At the start (heat 10) it gets 2 visitors about every 5 and a half minutes; with two smelters (20) the same pair comes a little sooner. Visitors that drain the home heat source leave the base cold.
 
-## 8. What a visitor does (Factorio biters, our Siphon rules)
+## 8. The enemy for this round: one kind, done properly (Lead's proposal, awaits the director)
 
-- Comes out of the fog toward the hottest machine of the site.
-- Stands on it and drains it: the burner goes out, a drill stops and takes damage.
+Before, the enemy was bland because it did not threaten the player and did nothing worth watching. This round: **one kind only**, on today's Siphon model (no new art), with six behaviours that carry the direction. Working name: the Drinker.
+
+| # | Behaviour | Starting value | Why |
+|---|---|---|---|
+| 1 | It announces itself | A far call from its direction 20 s before; then amber lanterns in the fog before any body is seen | Dread before the fight |
+| 2 | It walks, it never runs | 60% of the player's walking speed | Few and heavy, not many and bright; you have time to choose |
+| 3 | It wants heat, not you | Goes to the hottest machine of the site; ignores the player unless shot or within 10 m, then the whole group turns on him (locked Siphon pack rule) | The player decides when the fight starts |
+| 4 | It kneels and drinks | Kneels at the machine; 20 s to drain a burner, 30 s for the home heat source; its lantern brightens as it drinks | The picture the director chose (kneeling at the fallen burner) |
+| 5 | It leaves when fed | After draining one machine it walks back into the fog; it does not wreck everything | A toll you may choose to pay; a spare burner works as bait |
+| 6 | It is cold | Within 6 m of one the warmth bar drains twice as fast | Close range is frightening; ties the enemy to the cold |
+
+- Toughness: 8 pistol hits; a kneeling one takes double damage from behind. Three of its hits kill the player.
+- A killed one leaves 2 scrap; one killed while drinking also gives back 1 coal.
 - Never touches belts.
-- Attacks the player when shot or when within 10 m (the locked Siphon pack rule stays).
-- Uses today's small raider model.
+- Not in pass 1: a second kind. For the tuning pass, if the one kind holds up: a large one (same model, bigger) that comes when a site's heat passes 60 and breaks drills where the small ones drink.
+- This differs from two locked rows of 6 Dec (every enemy attacks buildings; Siphons leave only when everything is destroyed). It applies on the exploration branch only.
 
 ## 9. Slow belts paid per tile (Factorio)
 
@@ -151,7 +162,26 @@ A tester must be able to read every mechanic without being told. Mockup level: p
 | Draining | Frost spreads over the machine; its light dies | A long hiss |
 | Belt cost | The price runs up as you drag the belt out | A click for each tile |
 | Key part | A dark outline with no name in the recipe | none |
-| Blizzard | The fog closes in; snow streaks | Rising wind 30 s before |
+| Enemy drinking | It kneels; its lantern brightens; frost spreads over the machine | A low drone that rises while it drinks |
+| Enemy near you | The frost on the screen edges thickens | Your breathing tightens |
+| Enemy turning on you | All lanterns swing to face you | One sharp call |
+| Receiving hopper | A fill bar on its side; ore pours in from sack, sledge or belt | Ore rattling down |
+| Fuel needle | A needle on every burning machine; it turns red under a quarter | The fire's sound thins |
+| Coal seam | Black rock, unlike the ore | A duller pick strike |
+| Hand making | A menu with pictures; a thing you cannot make yet is grey with the missing material lit | A click when made |
+| New recipe | The picture flashes once in the menu when you first hold its material | A soft chime |
+| Pockets | 8 squares at the bottom of the screen | none |
+| Sledge supplies | Crates for fuel and rounds on the sledge beside the ore | none |
+| Field mast | A pole with a small lamp; a faint circle on the ground shows where you can build | A hum close by |
+| Long belt | The build circle moves with the belt's end as you lay it | A click for each tile |
+| Coal drill feeding drills | Coal visibly riding the short belt into each drill | none |
+| Relight | A ring fills while you hold; the fire catches | A strike, then the fire |
+| Repair | A ring fills; the machine's frost and dents clear | Hammering |
+| Bunk warm spot | A small steady glow that never goes out | A quiet tick of a stove |
+| Healing | The health bar creeps up while the warmth bar is full | none |
+| Wreck | The body stays, lantern dead; scrap glints on it | none |
+| Field pylon | A tall dark tower with one weak lamp | none |
+| Blizzard (cut) | The fog closes in; snow streaks | Rising wind 30 s before |
 
 ## Not designed here
 
