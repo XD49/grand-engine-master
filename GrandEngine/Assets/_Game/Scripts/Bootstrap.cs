@@ -62,6 +62,7 @@ namespace GrandEngine
             sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.4f, 0.42f, 0.46f);
+            Ring1Mood.Make(sun, ground.GetComponent<Renderer>()); // SNOW-1 falling snow + the ring 1 dusk (ring1_mood_dusk)
 
             Grid.Clear();
             Deposit.All.Clear();

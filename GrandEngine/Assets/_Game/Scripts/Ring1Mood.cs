@@ -1,0 +1,105 @@
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // SNOW-1: falling snow, one particle system that follows the camera (knobs snow_*; no new art: a dot drawn in code).
+    // Dusk (ring 1 mood pass, knob ring1_mood_dusk, default 1): a dark blue-grey sky and fog, one dim cold sun and a dark ambient,
+    // so the heat sources, lamps and the raider's eye are the only warm things. The fog distances do not change.
+    // Both are read every frame, so the tuning panel can switch them live.
+    public class Ring1Mood : MonoBehaviour
+    {
+        public static Ring1Mood I;
+        Light sun; float sunI0; Color sunC0, amb0;
+        ParticleSystem snow; ParticleSystem.MainModule main; ParticleSystem.EmissionModule em; ParticleSystem.VelocityOverLifetimeModule vel;
+
+        public static bool Dusk => Ring1.On && Knobs.Get("ring1_mood_dusk", 1f) > 0f;
+        public static bool SnowOn => Knobs.Get("snow_on", 1f) > 0f;
+        // the dusk sky (= the fog colour): base about 0.16, 0.19, 0.24; ring1_dusk_lift adds steps of ring1_dusk_step toward white
+        public static Color DuskSky
+        {
+            get
+            {
+                var c = new Color(Knobs.Get("ring1_dusk_sky_r", 0.16f), Knobs.Get("ring1_dusk_sky_g", 0.19f), Knobs.Get("ring1_dusk_sky_b", 0.24f));
+                float lift = Mathf.Max(0f, Knobs.Get("ring1_dusk_lift", 0f)) * Knobs.Get("ring1_dusk_step", 0.06f);
+                return new Color(c.r + lift, c.g + lift, c.b + lift);
+            }
+        }
+
+        public static Ring1Mood Make(Light sun, Renderer ground = null)
+        {
+            var go = new GameObject("Ring1Mood"); var m = go.AddComponent<Ring1Mood>(); I = m;
+            if (ground) Skirt(go.transform, ground);
+            m.sun = sun; if (sun) { m.sunI0 = sun.intensity; m.sunC0 = sun.color; }
+            m.amb0 = RenderSettings.ambientLight;
+            m.BuildSnow();
+            return m;
+        }
+        void OnDestroy() { if (I == this) I = null; }
+
+        void BuildSnow()
+        {
+            var g = new GameObject("Snow"); g.transform.SetParent(transform, false);
+            snow = g.AddComponent<ParticleSystem>();
+            snow.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            main = snow.main;
+            main.loop = true; main.playOnAwake = false; main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = 6f; main.startSpeed = 0f; main.maxParticles = 6000;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.14f);
+            main.startColor = new Color(0.92f, 0.94f, 1f, 0.85f);
+            em = snow.emission;
+            var sh = snow.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(40f, 1f, 40f);
+            vel = snow.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;
+            var noise = snow.noise; noise.enabled = true; noise.strength = 0.4f; noise.frequency = 0.3f; noise.scrollSpeed = 0.2f;
+            var r = g.GetComponent<ParticleSystemRenderer>();
+            r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.05f; r.lengthScale = 1f; // a short streak reads as falling, not as stars r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            var sh2 = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            var mat = new Material(sh2 ? sh2 : Shader.Find("Sprites/Default"));
+            var tex = Dot(); mat.mainTexture = tex; if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", tex);
+            if (mat.HasProperty("_Surface")) { mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f); mat.SetOverrideTag("RenderType", "Transparent"); mat.renderQueue = 3000;
+                mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha); mat.SetInt("_ZWrite", 0);
+                mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); }
+            r.sharedMaterial = mat;
+        }
+        // the ground ends at map_half_m, inside the fog range: against the dark dusk sky its edge showed as a bright band. A flat ring
+        // round it (look only, no collider), same material, out to ring1_skirt_m, so the far ground always melts into the fog.
+        static void Skirt(Transform parent, Renderer ground)
+        {
+            var b = ground.bounds; float o = Mathf.Max(b.extents.x, Knobs.Get("ring1_skirt_m", 600f)); float y = b.max.y;
+            float x0 = b.min.x, x1 = b.max.x, z0 = b.min.z, z1 = b.max.z, X0 = b.center.x - o, X1 = b.center.x + o, Z0 = b.center.z - o, Z1 = b.center.z + o;
+            var v = new System.Collections.Generic.List<Vector3>(); var t = new System.Collections.Generic.List<int>();
+            void Q(float ax, float az, float bx, float bz) { int i = v.Count; v.Add(new Vector3(ax, y, az)); v.Add(new Vector3(ax, y, bz)); v.Add(new Vector3(bx, y, bz)); v.Add(new Vector3(bx, y, az)); t.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 }); }
+            Q(X0, Z0, X1, z0); Q(X0, z1, X1, Z1); Q(X0, z0, x0, z1); Q(x1, z0, X1, z1); // south, north, west, east
+            var mesh = new Mesh { name = "GroundSkirt" }; mesh.SetVertices(v); mesh.SetTriangles(t, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            var g = new GameObject("GroundSkirt"); g.transform.SetParent(parent, false);
+            g.AddComponent<MeshFilter>().sharedMesh = mesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = ground.sharedMaterial;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        static Texture2D Dot()
+        {
+            const int n = 16; var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) { float d = new Vector2(x - 7.5f, y - 7.5f).magnitude / 7.5f; t.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(1f - d * d))); }
+            t.Apply(); return t;
+        }
+
+        void LateUpdate()
+        {
+            // dusk
+            bool dusk = Dusk;
+            if (sun) { sun.intensity = dusk ? Knobs.Get("ring1_dusk_sun", 0.35f) : sunI0; sun.color = dusk ? new Color(0.72f, 0.8f, 1f) : sunC0; }
+            RenderSettings.ambientLight = dusk ? DuskSky * Knobs.Get("ring1_dusk_ambient", 1.2f) : amb0;
+            // snow: a box above the camera, falling and drifting with the wind
+            var cam = Camera.main;
+            bool on = SnowOn && cam;
+            if (!on) { if (snow.isPlaying) snow.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); return; }
+            float fall = Knobs.Get("snow_fall_ms", 1.6f), wx = Knobs.Get("snow_wind_x_ms", 1.2f), wz = Knobs.Get("snow_wind_z_ms", 0.4f);
+            float h = Knobs.Get("snow_height_m", 10f), area = Knobs.Get("snow_area_m", 40f);
+            var at = cam.transform.position + Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized * area * 0.3f;
+            snow.transform.position = new Vector3(at.x - wx * h / fall * 0.5f, at.y + h * 0.5f, at.z - wz * h / fall * 0.5f); // upwind, so the flakes land round the view
+            var sh = snow.shape; sh.scale = new Vector3(area, 1f, area);
+            em.rateOverTime = Knobs.Get("snow_rate", 700f);
+            main.startLifetime = h / Mathf.Max(0.1f, fall) * 1.2f;
+            vel.x = new ParticleSystem.MinMaxCurve(wx * 0.8f, wx * 1.2f); vel.y = new ParticleSystem.MinMaxCurve(-fall * 1.15f, -fall * 0.85f); vel.z = new ParticleSystem.MinMaxCurve(wz * 0.8f, wz * 1.2f);
+            if (!snow.isPlaying) snow.Play();
+        }
+    }
+}

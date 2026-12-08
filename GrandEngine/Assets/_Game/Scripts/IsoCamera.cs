@@ -76,7 +76,8 @@ namespace GrandEngine
         }
         // the fog and the sky behind it, so the far ground fades out instead of cutting off. C1-5b whiteout: fog_white blends the old
         // cold grey (0) towards the lit snow's brightness (1), so in third person the far ground melts into a white sky with no line.
-        public static Color FogColor => Color.Lerp(new Color(0.34f, 0.37f, 0.4f), new Color(0.86f, 0.88f, 0.9f), Mathf.Clamp01(Knobs.Get("fog_white", 1f)))
+        public static Color FogColor => Ring1Mood.Dusk ? Ring1Mood.DuskSky : Color.Lerp( // ring 1 dusk: the dark blue-grey sky
+            new Color(0.34f, 0.37f, 0.4f), new Color(0.86f, 0.88f, 0.9f), Mathf.Clamp01(Knobs.Get("fog_white", 1f)))
             * Mathf.Clamp(Knobs.Get("fog_bright", 1f), 0f, 2f);
         void Fog()
         {
