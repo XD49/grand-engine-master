@@ -1,0 +1,55 @@
+using UnityEngine;
+
+namespace GrandEngine.Feel
+{
+    // FEEL-1: short, dry sounds made in code (no files). Its own few voices, so it never steals one from Sfx.
+    public static class FeelSound
+    {
+        public static AudioClip Ting, Clang, Thud, Heart, Horn, HornHard, Wind, Exhale;
+        static AudioSource[] pool; static AudioSource wind; static int next; static uint seed = 2463534242;
+        static float Noise() { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return seed / 4294967296f * 2f - 1f; }
+        static float Sin(float t, float f) => Mathf.Sin(2f * Mathf.PI * f * t);
+        static float Env(float t, float decay) => t < 0f ? 0f : Mathf.Exp(-decay * t) * Mathf.Clamp01(t * 400f);
+        static float Swell(float k) => Mathf.Clamp01(k * 8f) * Mathf.Clamp01((1f - k) * 5f); // in fast, hold, out
+        public static AudioClip Make(string name, float len, System.Func<float, float, float> fn)
+        {
+            int rate = 44100, n = Mathf.CeilToInt(len * rate); var d = new float[n];
+            for (int i = 0; i < n; i++) d[i] = Mathf.Clamp(fn(i / (float)rate, i / (float)n), -1f, 1f);
+            var c = AudioClip.Create(name, n, 1, rate, false); c.SetData(d, 0); return c;
+        }
+        public static void Build()
+        {
+            if (Ting) return;
+            Ting = Make("feel ting", 0.12f, (t, k) => (Sin(t, 2150f) * 0.5f + Sin(t, 3380f) * 0.3f) * Env(t, 45f) + Noise() * Env(t, 160f) * 0.4f);
+            Clang = Make("feel clang", 0.4f, (t, k) => (Sin(t, 410f) * 0.5f + Sin(t, 1130f) * 0.3f + Sin(t, 1790f) * 0.2f) * Env(t, 11f) + Noise() * Env(t, 60f) * 0.5f);
+            Thud = Make("feel thud", 0.3f, (t, k) => Sin(t, 70f - 30f * k) * Env(t, 12f) * 0.95f + Noise() * Env(t, 70f) * 0.2f);
+            Heart = Make("feel heart", 0.42f, (t, k) => Sin(t, 52f) * Env(t, 22f) * 0.9f + Sin(t - 0.2f, 46f) * Env(t - 0.2f, 24f) * 0.7f);
+            float lp = 0f; Horn = Make("feel horn", 2.2f, (t, k) => { float s = 0f; for (int h = 1; h <= 5; h++) s += Sin(t, 98f * h * (1f + 0.004f * Sin(t, 5f))) / h; lp += (s - lp) * 0.12f; return lp * Swell(k) * 0.55f; });
+            HornHard = Make("feel horn hard", 0.9f, (t, k) => { float s = 0f; for (int h = 1; h <= 7; h++) s += Sin(t, 147f * h) / h; return Mathf.Clamp(s * 1.6f, -1f, 1f) * Swell(k) * 0.6f; });
+            float w = 0f; Wind = Make("feel wind", 3f, (t, k) => { w += (Noise() - w) * (0.02f + 0.015f * Sin(t, 1f / 3f)); return w * 2.2f * (0.75f + 0.25f * Sin(t, 2f / 3f)); }); // loops: whole cycles in 3 s
+            float e = 0f; Exhale = Make("feel exhale", 0.9f, (t, k) => { e += (Noise() - e) * 0.08f; return e * Mathf.Sin(k * Mathf.PI) * (1f - k) * 1.6f; });
+        }
+        static void Voices()
+        {
+            if (pool != null && pool[0]) return;
+            Build(); var go = new GameObject("Feel sound"); if (Application.isPlaying) Object.DontDestroyOnLoad(go);
+            pool = new AudioSource[6];
+            for (int i = 0; i < pool.Length; i++) { pool[i] = go.AddComponent<AudioSource>(); pool[i].playOnAwake = false; pool[i].spatialBlend = 0f; }
+            wind = go.AddComponent<AudioSource>(); wind.clip = Wind; wind.loop = true; wind.volume = 0f; wind.playOnAwake = false;
+        }
+        static float Vol => Sfx.Volume * Knobs.Get("feel_vol", 0.8f);
+        public static int Played; public static float LastPan; // tests
+        public static void Play(AudioClip c, float vol = 1f, float pitch = 1f, float pan = 0f)
+        {
+            Played++; LastPan = pan; if (!Application.isPlaying || Vol <= 0f) return;
+            Voices(); var s = pool[next]; next = (next + 1) % pool.Length;
+            s.clip = c; s.volume = Vol * vol; s.pitch = pitch; s.panStereo = pan; s.Play();
+        }
+        public static void WindLevel(float v)
+        {
+            if (!Application.isPlaying) return;
+            Voices(); wind.volume = Vol * v; wind.pitch = 0.85f + 0.4f * v;
+            if (v > 0.001f && !wind.isPlaying) wind.Play(); else if (v <= 0.001f && wind.isPlaying) wind.Stop();
+        }
+    }
+}

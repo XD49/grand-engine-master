@@ -3,7 +3,9 @@
 // frost. _Raider4Skin (set by Raider4Skin.cs from the raider4_skin_* knobs) = (frost amount, repeats per metre, brightness, frost normal y).
 Shader "GrandEngine/Raider4Skin"
 {
-    Properties { _MainTex ("Steel 128", 2D) = "grey" {} _Frost ("Frost 128", 2D) = "white" {} }
+    // FEEL-1 tweak: _Joint 1 = a hinge: its texture is pulled toward dark grey steel (_Raider4Joint = grey share, darkness), a little rust stays.
+    // _Raider4Spec = (strength, tightness) of a faint cold highlight from the sun, so plates do not read as painted card.
+    Properties { _MainTex ("Steel 128", 2D) = "grey" {} _Frost ("Frost 128", 2D) = "white" {} _Joint ("Hinge", Float) = 0 }
     SubShader
     {
         Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" }
@@ -19,8 +21,8 @@ Shader "GrandEngine/Raider4Skin"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex); TEXTURE2D(_Frost); SAMPLER(sampler_Frost);
-            CBUFFER_START(UnityPerMaterial) float4 _MainTex_ST; float4 _Frost_ST; CBUFFER_END
-            float4 _Raider4Skin;
+            CBUFFER_START(UnityPerMaterial) float4 _MainTex_ST; float4 _Frost_ST; float _Joint; CBUFFER_END
+            float4 _Raider4Skin; float4 _Raider4Joint; float4 _Raider4Spec;
             struct a2v { float4 pos : POSITION; float3 n : NORMAL; };
             struct v2f { float4 pos : SV_POSITION; float3 w : TEXCOORD0; float3 n : TEXCOORD1; float3 o : TEXCOORD2; float3 on : TEXCOORD3; float fog : TEXCOORD4; };
             v2f v (a2v i)
@@ -33,10 +35,12 @@ Shader "GrandEngine/Raider4Skin"
             {
                 float3 n = normalize(i.n), k = pow(abs(normalize(i.on)), 4); k /= k.x + k.y + k.z;
                 half3 base = Tri(TEXTURE2D_ARGS(_MainTex, sampler_MainTex), i.o, k) * _Raider4Skin.z;
+                base = lerp(base, dot(base, half3(0.3, 0.59, 0.11)) * half3(0.92, 0.96, 1.06) * _Raider4Joint.y, _Joint * _Raider4Joint.x);
                 half3 frost = Tri(TEXTURE2D_ARGS(_Frost, sampler_Frost), i.o, k);
                 base = lerp(base, frost, _Raider4Skin.x * smoothstep(_Raider4Skin.w, _Raider4Skin.w + 0.2, n.y) * saturate(frost.g * 2));
                 Light ml = GetMainLight(TransformWorldToShadowCoord(i.w));
                 half3 c = base * (SampleSH(n) + ml.color * ml.shadowAttenuation * saturate(dot(n, ml.direction)));
+                c += ml.color * ml.shadowAttenuation * half3(0.75, 0.87, 1) * _Raider4Spec.x * pow(saturate(dot(n, normalize(ml.direction + normalize(_WorldSpaceCameraPos - i.w)))), _Raider4Spec.y);
                 InputData inputData = (InputData)0; inputData.positionWS = i.w; inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.pos);
                 uint cnt = GetAdditionalLightsCount();
                 LIGHT_LOOP_BEGIN(cnt)
