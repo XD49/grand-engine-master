@@ -91,7 +91,7 @@ namespace GrandEngine.Raider4Bench
             {
                 string path = "Assets/_Game/Resources/Raider4/Skin_" + name + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path);
                 if (!m) { m = new Material(sh); AssetDatabase.CreateAsset(m, path); }
-                m.shader = sh; m.SetTexture("_MainTex", Tex(tex)); m.SetTexture("_Frost", frost); EditorUtility.SetDirty(m);
+                m.shader = sh; m.SetTexture("_MainTex", Tex(tex)); m.SetTexture("_Frost", frost); m.SetFloat("_Joint", name == "joint" ? 1f : 0f); EditorUtility.SetDirty(m);
             }
             AssetDatabase.SaveAssets(); Debug.Log("RAID5 skin built");
         }

@@ -1,0 +1,140 @@
+using UnityEngine;
+
+namespace GrandEngine.Feel
+{
+    // FEEL-1 (first hand-in: hit given, hit taken, raid warning horn, cold on screen). One object that starts itself in Play mode
+    // and only acts under ring 1. It reads the game and answers the player; it never changes a game value.
+    //   Hit given: sparks, a metal sound, a small camera kick when a raider loses health; a kill is stronger. (The 60-80 ms white
+    //     flash is the game's own Gleaner.Flash, fight_hit_flash_s.)
+    //   Hit taken: red screen edge, shake by damage, a low thud; a slow heartbeat under feel_heart_hp of health.
+    //   Raid warning: a horn feel_horn_before_s before the raiders come, panned to their side; a harder note at the first building hit.
+    //   Cold: frost from the screen edges with the lost warmth, a rising wind, breath puffs; back in the warm it clears with an exhale.
+    public class Feel : MonoBehaviour
+    {
+        static Feel I;
+        static float K(string k, float d) => Knobs.Get("feel_" + k, d);
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot() { if (I) return; var g = new GameObject("Feel"); DontDestroyOnLoad(g); I = g.AddComponent<Feel>(); }
+
+        public readonly FeelCore.Watch<Raider> Raiders = new FeelCore.Watch<Raider>();
+        public readonly FeelCore.Watch<Building> Buildings = new FeelCore.Watch<Building>();
+        public float Red, Frost, hornIn = -1f, hornPan, heartT, breathT, lastHp = -1f; public bool RaidOn, FirstHit, wasLosing;
+        Texture2D edge, frostTex; ParticleSystem breath, sparks;
+        // a small pool of bits thrown out on demand (sparks, breath): size m, life s, speed m/s, gravity, growth over life (> 0 = soft and see-through)
+        ParticleSystem Bits(string name, Color c, float size, float life, float speed, float gravity, float grow)
+        {
+            var ps = new GameObject(name).AddComponent<ParticleSystem>(); ps.transform.SetParent(transform, false); ps.Stop();
+            var m = ps.main; m.loop = false; m.playOnAwake = false; m.startLifetime = new ParticleSystem.MinMaxCurve(life * 0.6f, life); m.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.4f, speed); m.startSize = size; m.startColor = c; m.simulationSpace = ParticleSystemSimulationSpace.World; m.gravityModifier = gravity;
+            var e = ps.emission; e.enabled = false; var sh = ps.shape; sh.shapeType = grow > 0f ? ParticleSystemShapeType.Cone : ParticleSystemShapeType.Sphere; sh.angle = 14f; sh.radius = 0.03f;
+            if (grow > 0f) { var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.5f, 1f, grow)); }
+            var col = ps.colorOverLifetime; col.enabled = true; var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0f) }, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) }); col.color = g;
+            var sp = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
+            if (sp) { var mat = new Material(sp); mat.SetColor("_BaseColor", c); if (grow > 0f) { mat.SetFloat("_Surface", 1f); mat.SetOverrideTag("RenderType", "Transparent"); mat.renderQueue = 3000; mat.SetFloat("_SrcBlend", 5f); mat.SetFloat("_DstBlend", 10f); mat.SetFloat("_ZWrite", 0f); mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); } ps.GetComponent<ParticleSystemRenderer>().sharedMaterial = mat; }
+            return ps;
+        }
+
+        void OnEnable() { Ring1Visits.Called += OnCalled; Ring1Visits.Came += OnCame; }
+        void OnDisable() { Ring1Visits.Called -= OnCalled; Ring1Visits.Came -= OnCame; }
+        public void OnCalled(Ring1Visits.Site s)
+        {
+            var cam = Camera.main; hornPan = FeelCore.Pan(cam ? cam.transform.right : Vector3.right, s.dir); hornIn = FeelCore.HornDelay(Ring1Visits.CallS);
+        }
+        public void OnCame(Ring1Visits.Site s) { RaidOn = true; FirstHit = false; }
+
+        void Update() => Step(Time.deltaTime);
+
+        public void Step(float dt)
+        {
+            if (!Ring1.On || K("on", 1f) < 0.5f) { Red = Frost = 0f; FeelSound.WindLevel(0f); return; }
+            HitGiven(); HitTaken(dt); Raid(dt); Cold(dt);
+        }
+
+        void HitGiven()
+        {
+            Raiders.Begin(); foreach (var r in Raider.All) if (r.ring1) Raiders.See(r, r.hp, r.dead);
+            Raiders.End(r => r.hp <= 0f || r.dead);
+            if (!FeelCore.On("hit")) return;
+            float s = K("hit_str", 1f), km = K("kill_mult", 3f);
+            foreach (var (r, _) in Raiders.Hits) if (!Raiders.Kills.Contains(r)) Burst(r.pos, s, 1f, false);
+            foreach (var r in Raiders.Kills) Burst(r.pos, s, km, true);
+        }
+        void Burst(Vector3 at, float s, float mult, bool kill)
+        {
+            FeelSound.Play(kill ? FeelSound.Clang : FeelSound.Ting, (kill ? 0.8f : 0.5f) * s, Random.Range(0.94f, 1.08f));
+            if (!Application.isPlaying) return;
+            IsoCamera.Kick(K("hit_kick", 0.04f) * s * mult);
+            if (!sparks) sparks = Bits("Feel sparks", new Color(1f, 0.85f, 0.5f), 0.05f, 0.25f, 5f, 1.5f, 0f);
+            sparks.transform.position = at + Vector3.up * 0.9f; sparks.Emit(Mathf.RoundToInt(K("hit_sparks", 4f) * s * mult));
+        }
+
+        void HitTaken(float dt)
+        {
+            var en = Engineer.I; Red = Mathf.MoveTowards(Red, 0f, dt / Mathf.Max(0.05f, K("hurt_flash_s", 0.35f)));
+            if (!en) { lastHp = -1f; return; }
+            var p = Players.Get(en.id); float drop = lastHp - p.hp; bool on = FeelCore.On("hurt"); float s = K("hurt_str", 1f);
+            if (on && lastHp >= 0f && FeelCore.IsHit(drop))
+            {
+                Red = Mathf.Clamp01(0.45f + drop / Fight.DiverHp) * s; FeelSound.Play(FeelSound.Thud, Mathf.Clamp01(0.5f + drop / Fight.DiverHp) * s);
+                if (Application.isPlaying) IsoCamera.Rumble(K("hurt_shake", 0.012f) * drop * s);
+            }
+            lastHp = p.hp; heartT -= dt;
+            if (on && FeelCore.HeartOn(p.hp, Fight.DiverHp, p.Dead) && heartT <= 0f) { heartT = K("heart_s", 1.1f); FeelSound.Play(FeelSound.Heart, 0.9f * s); }
+        }
+
+        void Raid(float dt)
+        {
+            bool on = FeelCore.On("horn"); float s = K("horn_str", 1f);
+            if (hornIn >= 0f) { hornIn -= dt; if (hornIn < 0f && on) FeelSound.Play(FeelSound.Horn, s, 1f, hornPan); }
+            Buildings.Begin(); foreach (var b in Grid.all) Buildings.See(b, b.hp < 0f ? b.MaxHp : b.hp, b.wrecked); // hp -1 = full
+            Buildings.End(b => false);
+            if (RaidOn && !FirstHit && Buildings.Hits.Count > 0) { FirstHit = true; if (on) FeelSound.Play(FeelSound.HornHard, s, 1f, hornPan); }
+            if (RaidOn && Ring1Enemy.Alive == 0) RaidOn = false;
+        }
+
+        void Cold(float dt)
+        {
+            var en = Engineer.I; if (!en || !FeelCore.On("cold")) { Frost = 0f; FeelSound.WindLevel(0f); return; }
+            var p = Players.Get(en.id); float s = K("cold_str", 1f);
+            bool losing = !p.Dead && p.warm >= 0f && !Heat.WarmAt(en.transform.position);
+            if (wasLosing && !losing && Frost > 0.1f) FeelSound.Play(FeelSound.Exhale, 0.7f * s);
+            wasLosing = losing;
+            Frost = FeelCore.Frost(Frost, p.warm < 0f ? 1f : p.warm / WarmthMeter.Max(en.id), losing, dt);
+            FeelSound.WindLevel(losing ? Mathf.Clamp01(0.15f + 0.85f * Frost) * s : Frost * 0.5f * s);
+            breathT -= dt;
+            if (losing && breathT <= 0f && Application.isPlaying) { breathT = K("breath_s", 2.5f); Puff(en.transform); }
+        }
+        void Puff(Transform who)
+        {
+            if (!breath) breath = Bits("Feel breath", new Color(1f, 1f, 1f, 0.3f), 0.2f, 1.1f, 0.5f, -0.05f, 2.2f);
+            breath.transform.SetPositionAndRotation(who.position + Vector3.up * 1.6f + who.forward * 0.25f, who.rotation); breath.Emit(5);
+        }
+
+        // the two screen overlays: a soft frame, clear in the middle
+        static Texture2D Edge(bool frosty)
+        {
+            const int n = 128; var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+            {
+                float u = Mathf.Abs(x / (n - 1f) * 2f - 1f), v = Mathf.Abs(y / (n - 1f) * 2f - 1f), d = Mathf.Max(u, v) * 0.6f + Mathf.Sqrt(u * u + v * v) * 0.4f;
+                float a = Mathf.SmoothStep(0.55f, 1.05f, d);
+                if (frosty) a *= 0.55f + 0.45f * Mathf.PerlinNoise(x * 0.21f, y * 0.21f) + 0.25f * (Mathf.PerlinNoise(x * 0.9f, y * 0.9f) - 0.5f);
+                px[y * n + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(a));
+            }
+            t.SetPixels32(px); t.Apply(); return t;
+        }
+        void OnGUI()
+        {
+            if (Event.current.type != EventType.Repaint || (Red <= 0.002f && Frost <= 0.002f)) return;
+            if (!edge) { edge = Edge(false); frostTex = Edge(true); }
+            var all = new Rect(0, 0, Screen.width, Screen.height); var was = GUI.color; GUI.depth = 50;
+            if (Frost > 0.002f)
+            {   // the frame grows inward with the frost: at full frost it is drawn larger than it is at the start
+                float k = Frost * K("cold_str", 1f), grow = Mathf.Lerp(0.45f, 0f, k); var r = new Rect(-Screen.width * grow, -Screen.height * grow, Screen.width * (1f + 2f * grow), Screen.height * (1f + 2f * grow));
+                GUI.color = new Color(0.82f, 0.92f, 1f, Mathf.Clamp01(0.35f + 0.65f * k)); GUI.DrawTexture(r, frostTex);
+            }
+            if (Red > 0.002f) { GUI.color = new Color(0.85f, 0.05f, 0.03f, Mathf.Clamp01(Red)); GUI.DrawTexture(all, edge); }
+            GUI.color = was;
+        }
+    }
+}
