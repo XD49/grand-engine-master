@@ -14,6 +14,7 @@ namespace GrandEngine.Tests
         {
             points = new System.Collections.Generic.List<Heat.Point>(Heat.Points);
             FreshStatics.Begin(); Grid.Clear(); Knobs.Reload(); Building.SleepOn = true; Ring1.OnForTest = 1;
+            Knobs.Set("ring1_build_circle", 0); // R13 has its own tests; these test far from the base
             Cmds.Reset(); Players.Reset(); Sack.Reset(); FieldBurner.Reset(); Heat.Points.Clear(); Ruin.ClearAll();
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // ruins and explosions Destroy in edit mode
         }

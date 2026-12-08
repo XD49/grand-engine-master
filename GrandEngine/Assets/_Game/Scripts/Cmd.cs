@@ -98,6 +98,7 @@ namespace GrandEngine
         // the belt each player laid last (sim id), for a drag turning it (Rotate with b = 1)
         static readonly Dictionary<int, int> lastBelt = new Dictionary<int, int>();
         static int LastBelt(int player) => lastBelt.TryGetValue(player, out var id) ? id : 0;
+        public static Vector2Int? LastBeltTile(int player) => Grid.Get(LastBelt(player)) is BeltTile b && !b.wrecked ? b.origin : (Vector2Int?)null; // R13: the belt end the circle moves with
 
         // Called by Sim.Step before the buildings tick. A command sent while applying (one handler sending another) waits a step.
         public static void ApplyAll()
@@ -293,7 +294,7 @@ namespace GrandEngine
             if (!Tune.InReach(en.transform.position, b)) return No(Tune.TooFar); // PF-3: the one reach
             if (!b.wrecked)
             {
-                GameState.Stock[(int)b.kind]++; // wrecks are scrap
+                if (b is FieldMast) en.Add(OreType.FieldMast); else GameState.Stock[(int)b.kind]++; // wrecks are scrap; R13: a mast goes back to the pockets
                 foreach (var o in b.Drain()) en.Add(o);
             }
             if (b is Drill d) { d.deposit.drill = null; GameState.Catalysts += d.TakeCharges(); }

@@ -41,7 +41,7 @@ namespace GrandEngine
             }
             return best;
         }
-        public static string RuinName(Ruin r) => r.stove == HomeHeat.PointNameC ? "home heat source" : r.stove == FieldBurner.PointNameC ? "field burner" : GameState.BNames[(int)r.kind].Replace(" x2", "").ToLower();
+        public static string RuinName(Ruin r) => r.stove == HomeHeat.PointNameC ? "home heat source" : r.stove == FieldBurner.PointNameC ? "field burner" : r.stove == FieldMast.PointNameC ? "field mast" : GameState.BNames[(int)r.kind].Replace(" x2", "").ToLower();
         public static string Hint(Engineer en, Stove s, Ruin r)
         {
             if (s != null) return HasCoal(s, en) ? "Hold E: relight it" : "Out. It needs coal to relight (in it or in your sack)";
@@ -72,7 +72,8 @@ namespace GrandEngine
             if (!Ring1Hold.On) return No("ring 1 only");
             if (!en || en.CountOf(OreType.Scrap) < Ring1Hold.ScrapCost) return No($"Repair: {Ring1Hold.ScrapCost} scrap");
             if (!Grid.Free(r.origin)) return No("Tile is taken");
-            if (r.stove != null) // a stove comes back cold and empty: feed it, then relight it
+            if (r.stove == FieldMast.PointNameC) FieldMast.Make(r.origin); // R13
+            else if (r.stove != null) // a stove comes back cold and empty: feed it, then relight it
             {
                 Stove s = r.stove == HomeHeat.PointNameC ? HomeHeat.Make(r.origin) : (Stove)FieldBurner.Make(r.origin);
                 s.items.Clear(); s.burnLeft = 0f; s.burntOut = true; Stove.SyncHeat(s.PointName);

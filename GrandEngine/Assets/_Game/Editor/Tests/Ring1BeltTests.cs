@@ -12,6 +12,7 @@ namespace GrandEngine.Tests
         [SetUp] public void Up()
         {
             FreshStatics.Begin(); Grid.Clear(); OrePatches.Clear(); Knobs.Reload(); Building.SleepOn = true; Ring1.OnForTest = 1;
+            Knobs.Set("ring1_build_circle", 0); // R13 has its own tests; these test far from the base
             Cmds.Reset(); Players.Reset(); Sack.Reset(); Sledge.Reset(); Heat.Points.Clear(); Hopper.All.Clear(); Hopper.I = null;
             beltStock = GameState.Stock[(int)BKind.Belt];
         }

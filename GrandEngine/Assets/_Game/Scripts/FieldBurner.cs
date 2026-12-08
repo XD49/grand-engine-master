@@ -78,7 +78,7 @@ namespace GrandEngine
                 string key = s is FieldBurner ? $"   N: switch {(s.on ? "off" : "on")}" : "";
                 return $"{char.ToUpper(name[0])}{name.Substring(1)}: {state}, {s.Coal}/{s.Limit} coal{key}";
             }
-            return en.CountOf(OreType.FieldBurner) > 0 ? "N: set down the field burner" : null;
+            return en.CountOf(OreType.FieldBurner) > 0 ? "N: set down the field burner" : en.CountOf(OreType.FieldMast) > 0 ? "N: set down the field mast" : null; // R13
         }
     }
 
@@ -123,7 +123,7 @@ namespace GrandEngine
             if (!Ring1.On || !en || en.Dead || !In.Down(K.Burner)) return;
             float yaw = IsoCamera.I ? IsoCamera.I.Yaw : 0f;
             var tile = Grid.ToTile(en.transform.position + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 2f);
-            if (FieldBurner.Press(en, tile) != null) Sfx.Klink(0.9f, false);
+            if (FieldBurner.Press(en, tile) != null || FieldMast.Press(en, tile) != null) Sfx.Klink(0.9f, false); // R13: else a mast
         }
     }
 }
