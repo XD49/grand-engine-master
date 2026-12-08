@@ -19,7 +19,7 @@ The player is 1.8 m tall. One unit is one metre. One build tile is 1 m.
 
 | Piece | Size | Triangles | Texture | Parts |
 |---|---|---|---|---|
-| Four-legged raider | body 1.6 m long, 1.0 m at the shoulder, 0.6 m wide | 1,500 to 3,000 | one 256 px sheet | body, head with lantern, 4 legs of 2 pieces each: 10 rigid parts |
+| Four-legged raider (spider stance, director 8 Dec) | about 1.8 m across the feet, 1.0 m high at the knees, body 0.6 m | 1,500 to 3,000 | one 256 px sheet | body, head or lantern, 4 legs of 3 pieces each (two long pieces and a foot spike): about 14 rigid parts |
 | Player | 1.8 m tall | 3,000 to 5,000 | one 512 px sheet | body; heater pack separate (it changes with the tier); sack separate |
 | Sledge | 2.0 m long, 1.0 m wide, 0.5 m high | 400 to 800 | 128 px | body; ore load as its own piece in 3 fill sizes |
 | Field burner | 1.0 m wide, 1.2 m high | 300 to 600 | 128 px | body; lid or grate separate |

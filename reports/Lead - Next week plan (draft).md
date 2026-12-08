@@ -172,3 +172,5 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 
 - Director asked for the art sheet again, said yes to target pictures, and asked whether the Lead could do a colossal enemy like a clip he saw (SpeedTutor showing Makan Gilani's procedural boss animations in Unity).
 - Lead: six targets in `reports/explore/enemies/raider4_v01/` (hound, monitor crawler, shrine bearer, ram, hooded one, simple runner), page https://claude.ai/artifact/ (see chat). On the clip (title and description read, video not watched): technique yes (segment chain following the head, legs stepping by code, built on the raider's legs), that polish no, not quickly; a test for after the ring 1 week.
+
+- Director (8 Dec, 20:40): wants a more spider-robot design, but four legs (sent spider-walker references). Lead drew six spider-stance targets: `reports/explore/enemies/raider4_v02/`. Art sheet size changed to about 1.8 m across the feet.
