@@ -133,5 +133,71 @@ namespace GrandEngine.Tests
             Assert.Less(p.y, crest - 0.5f * K("height_m"), "the steep face was not climbed");
             Assert.AreEqual(w.Sample(p.x, p.z), p.y, 0.02f);
         }
+
+        // EXP-4: the hill pays off: the fog thins with the camera's height
+        [Test]
+        public void Fog_ThinsWithHeight()
+        {
+            Assert.AreEqual(1f, FogMult(-5f)); Assert.AreEqual(1f, FogMult(1.8f), "ground level sees as far as before");
+            var w = One; float top = w.Sample(w.HillTop.x, w.HillTop.y) + 1.8f;
+            Assert.AreEqual(K("fog_high_mult"), FogMult(top), 0.001f, "on the big hill the fog is at its thinnest");
+            float last = 1f; for (float y = 0f; y < 40f; y += 0.5f) { float m = FogMult(y); Assert.GreaterOrEqual(m, last); last = m; }
+            Assert.Greater(K("fog_high_mult"), 2f);
+        }
+
+        // EXP-4: far things worth walking to, placed by the world's dice
+        [Test]
+        public void FarThings_SameSeedSamePlaces_TwoInViewOfTheHill()
+        {
+            ExploreWorld a = One, b = Make(1), c = Make(2);
+            Assert.AreEqual((int)K("land_count"), a.Lands.Count); Assert.GreaterOrEqual(a.Lands.Count, 3);
+            for (int i = 0; i < a.Lands.Count; i++) { Assert.AreEqual(a.Lands[i].p, b.Lands[i].p); Assert.AreEqual(a.Lands[i].kind, b.Lands[i].kind); }
+            Assert.AreNotEqual(a.Lands[0].p, c.Lands[0].p);
+            var kinds = new HashSet<int>(); int seen = 0; float reach = K("fog_end_m") * K("fog_high_mult") * (1f + K("lmast_h_m") / K("fog_tall_m"));
+            foreach (var l in a.Lands)
+            {
+                kinds.Add(l.kind); var q = new Vector2(l.p.x, l.p.z);
+                Assert.IsTrue(a.Open(q, 0f), "not in the lake, not on the ridge");
+                if ((q - a.HillTop).magnitude <= K("land_view_max_m")) seen++;
+                foreach (var m in a.Lands) if (!l.Equals(m)) Assert.GreaterOrEqual((q - new Vector2(m.p.x, m.p.z)).magnitude, K("land_gap_m"));
+            }
+            Assert.AreEqual(3, kinds.Count, "a mast, a ring and a wreck");
+            Assert.GreaterOrEqual(seen, 2, "two of them are near enough to see from the hill top");
+            Assert.Less(K("land_view_max_m"), K("fog_end_m") * K("fog_high_mult") * 1.2f, "and inside the thin fog up there");
+            Assert.Greater(reach, K("land_view_max_m"));
+        }
+
+        // EXP-4: the far fog opens now and then, and is shut most of the time
+        [Test]
+        public void FarFog_ThinsNowAndThen()
+        {
+            float every = K("colossus_every_s"), show = K("colossus_show_s"); int open = 0, n = 0;
+            Assert.AreEqual(1f, Thin(show * 0.5f), 0.001f); Assert.AreEqual(0f, Thin(show + 0.1f)); Assert.AreEqual(1f, Thin(every + show * 0.5f), 0.001f);
+            for (float t = 0f; t < every; t += 0.25f) { n++; if (Thin(t) > 0.05f) open++; }
+            Assert.Less(open, n / 2, "shut more than it is open");
+        }
+
+        // EXP-4: the colossus is huge, far, and never comes close, however hard you run at it
+        [Test]
+        public void Colossus_IsHuge_AndNeverComesClose()
+        {
+            var root = new GameObject("t"); var mat = new Material(Shader.Find("GrandEngine/ExploreTall") ?? Shader.Find("Hidden/InternalErrorShader"));
+            try
+            {
+                var w = One; var p = new Vector3(w.HillTop.x, 0f, w.HillTop.y);
+                var c = ExploreColossus.Make(root.transform, w, mat, p + Vector3.forward * K("colossus_far_m"), 90f);
+                Assert.GreaterOrEqual(c.H, 60f); Assert.GreaterOrEqual(K("colossus_far_m"), 300f); Assert.GreaterOrEqual(K("colossus_min_m"), 300f);
+                float min = float.MaxValue, moved = 0f; var start = c.Pos;
+                for (int i = 0; i < 2400; i++)
+                {
+                    var d = c.Pos - p; d.y = 0f; p += d.normalized * 7f * 0.05f; // a walker running straight at it for two minutes
+                    c.Tick(0.05f, p); d = c.Pos - p; d.y = 0f; min = Mathf.Min(min, d.magnitude);
+                }
+                moved = (c.Pos - start).magnitude;
+                Assert.GreaterOrEqual(min, K("colossus_min_m"), "it keeps its distance");
+                Assert.Greater(moved, 50f, "and it walks");
+            }
+            finally { Object.DestroyImmediate(root); Object.DestroyImmediate(mat); }
+        }
     }
 }

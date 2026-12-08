@@ -29,6 +29,27 @@ namespace GrandEngine.Explore
         float bankH, bankW, calm;
         public readonly List<Tree> Rocks = new(); // EXP-1b: dark rocks (h = size, w = yaw), more of them near the ridge
         float ox, oz, rz0, ramp, rlen, rph, roll, lf, rough, top, pdepth, phalf, shore; int oct;
+        // EXP-4: far things to walk to, by their own dice: a tall mast with a light, a broken ring, a dark wreck. The first
+        // explore_land_view_count stand where the big hill's top can see them (explore_land_view_min_m..max_m from it, on its side
+        // of the ridge); the rest anywhere open. Solid = circles (x, z, radius) the walker cannot step into.
+        public const int LMast = 0, LRing = 1, LWreck = 2;
+        public struct Land { public int kind; public Vector3 p; public float yaw; }
+        public readonly List<Land> Lands = new();
+        public readonly List<Vector3> Solid = new();
+        // EXP-4: the fog thins with the camera's height: x1 up to explore_fog_high_from_m, x explore_fog_high_mult from explore_fog_high_full_m, eased
+        public static float FogMult(float camY)
+        {
+            float a = K("fog_high_from_m"), b = Mathf.Max(a + 0.1f, K("fog_high_full_m"));
+            return Mathf.Lerp(1f, Mathf.Max(1f, K("fog_high_mult")), Mathf.SmoothStep(0f, 1f, (camY - a) / (b - a)));
+        }
+        // EXP-4: how much the far fog thins just now for the colossus, 0..1: a slow swell of explore_colossus_show_s every explore_colossus_every_s
+        public static float Thin(float t)
+        {
+            float every = Mathf.Max(1f, K("colossus_every_s")), show = Mathf.Clamp(K("colossus_show_s"), 0.1f, every), u = Mathf.Repeat(t, every) / show;
+            return u >= 1f ? 0f : Mathf.Pow(Mathf.Sin(Mathf.PI * u), 2f);
+        }
+        // the ground anywhere, also past the square's edge (the far ground ring and the colossus stand on it)
+        public float Ground(float x, float z) => x >= 0f && z >= 0f && x <= Size && z <= Size ? Sample(x, z) : Height(x, z);
 
         public static ExploreWorld Make(int seed)
         {
@@ -91,6 +112,7 @@ namespace GrandEngine.Explore
                 if ((new Vector2(x, z) - w.Lake).magnitude < w.LakeR + w.shore || w.Near(new Vector2(x, z), clear, true)) continue;
                 w.Rocks.Add(new Tree { p = w.At(new Vector2(x, z)), h = Mathf.Lerp(K("rock_min_m"), K("rock_max_m"), sz), w = R() * 360f });
             }
+            w.MakeLands(seed);
             return w;
         }
 
@@ -118,7 +140,35 @@ namespace GrandEngine.Explore
             bool In(Vector3 c, float cr) { float d2 = (x - c.x) * (x - c.x) + (z - c.z) * (z - c.z); return d2 < cr * cr && d2 < (p.x - c.x) * (p.x - c.x) + (p.z - c.z) * (p.z - c.z); }
             foreach (var t in Trees) if (In(t.p, t.w * 0.5f + r)) return true;
             foreach (var t in Rocks) if (t.h >= K("rock_block_m") && In(t.p, t.h * 0.5f + r)) return true;
+            foreach (var c in Solid) if (In(new Vector3(c.x, 0f, c.y), c.z + r)) return true;
             return false;
+        }
+
+        void MakeLands(int seed)
+        {
+            int n = (int)K("land_count"), inView = (int)K("land_view_count"); if (n <= 0) return;
+            var d = new System.Random(seed + 43); float F() => (float)d.NextDouble();
+            float gap = K("land_gap_m"), edge = K("land_edge_m"), v0 = K("land_view_min_m"), v1 = K("land_view_max_m"), clear = K("spot_clear_m") * 2f;
+            bool hill = Bumps.Count > 0 && Bumps[0].h > 0f; float side = Mathf.Sign(HillTop.y - RidgeZ(HillTop.x));
+            for (int i = 0; i < n; i++)
+                for (int t = 0; t < 4000; t++)
+                {
+                    bool near = hill && i < inView; Vector2 p;
+                    if (near) { float a = F() * 6.2832f, r = Mathf.Lerp(v0, v1, F()); p = HillTop + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r; }
+                    else p = new Vector2(Mathf.Lerp(edge, Size - edge, F()), Mathf.Lerp(edge, Size - edge, F()));
+                    float yaw = F() * 360f;
+                    if (p.x < edge || p.y < edge || p.x > Size - edge || p.y > Size - edge || !Open(p, 25f)) continue;
+                    if (near && Mathf.Sign(p.y - RidgeZ(p.x)) != side) continue; // not behind the ridge
+                    if (Near(p, clear, true) || Near(p, 14f, false)) continue;
+                    bool close = false; foreach (var l in Lands) close |= (new Vector2(l.p.x, l.p.z) - p).magnitude < gap;
+                    if (close) continue;
+                    int kind = i % 4 == 3 ? LRing : i % 4; Lands.Add(new Land { kind = kind, p = At(p), yaw = yaw });
+                    var ax = new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad)); // the thing's long axis on the ground
+                    if (kind == LMast) Solid.Add(new Vector3(p.x, p.y, K("lmast_w_m") * 0.6f));
+                    if (kind == LRing) foreach (float sg in new[] { -1f, 1f }) { var q = p + ax * sg * K("ring_r_m") * 0.92f; Solid.Add(new Vector3(q.x, q.y, K("ring_tube_m"))); }
+                    if (kind == LWreck) foreach (float sg in new[] { -0.3f, 0f, 0.3f }) { var q = p + ax * sg * K("wreck_len_m"); Solid.Add(new Vector3(q.x, q.y, K("wreck_len_m") * 0.14f)); }
+                    break;
+                }
         }
 
         void MakeBumps(int seed)
