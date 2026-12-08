@@ -302,7 +302,29 @@ namespace GrandEngine.Raider4Bench
             foreach (var r in body.GetComponentsInChildren<MeshRenderer>()) parts.Add(r.transform);
             Vector3 c = body.position; int n = 0;
             foreach (var t in parts) t.SetParent(null, true);
-            foreach (var t in parts)
+            foreach (var t in parts) { Throw(t, c); n++; }
+            return n;
+        }
+
+        // RAID-4: armour parts (Armor_*) fall off as loose pieces until keepShare (0..1) of them is left: the head plate first, then
+        // the upper leg plates, then the lower. Returns how many fell now.
+        int armourAll = -1;
+        public int ArmourOn { get { int n = 0; foreach (var r in body.GetComponentsInChildren<MeshRenderer>()) if (r.name.StartsWith("Armor_")) n++; return n; } }
+        public int Shed(float keepShare)
+        {
+            if (Dead) return 0; KN.Refresh();
+            var on = new List<Transform>();
+            foreach (var r in body.GetComponentsInChildren<MeshRenderer>()) if (r.name.StartsWith("Armor_")) on.Add(r.transform);
+            if (armourAll < 0) armourAll = on.Count;
+            int Rank(Transform t) => t.name.EndsWith("Head") ? 0 : t.name.EndsWith("Upper") ? 1 : 2;
+            on.Sort((a, b) => Rank(a) != Rank(b) ? Rank(a).CompareTo(Rank(b)) : string.CompareOrdinal(a.name, b.name));
+            int keep = Mathf.Clamp(Mathf.FloorToInt(armourAll * Mathf.Clamp01(keepShare) + 0.5f), 0, on.Count), n = 0; Vector3 c = body.position;
+            for (int i = 0; i < on.Count - keep; i++) { on[i].SetParent(null, true); Throw(on[i], c); n++; }
+            return n;
+        }
+
+        void Throw(Transform t, Vector3 c)
+        {
             {
                 var mf = t.GetComponent<MeshFilter>(); var b = mf && mf.sharedMesh ? mf.sharedMesh.bounds : new Bounds(Vector3.zero, Vector3.one * 0.2f);
                 var bc = t.gameObject.AddComponent<BoxCollider>(); bc.center = b.center; bc.size = Vector3.Max(b.size, Vector3.one * 0.05f);
@@ -312,9 +334,8 @@ namespace GrandEngine.Raider4Bench
                 rb.linearVelocity = Vel * KN.die_vel_share + o * UnityEngine.Random.Range(KN.die_out_min, KN.die_out_max)
                                     + Vector3.up * UnityEngine.Random.Range(KN.die_up_min, KN.die_up_max);
                 rb.angularVelocity = UnityEngine.Random.onUnitSphere * UnityEngine.Random.Range(KN.die_spin_min, KN.die_spin_max);
-                Raider4Pieces.Add(t.gameObject); n++;
+                Raider4Pieces.Add(t.gameObject);
             }
-            return n;
         }
     }
 

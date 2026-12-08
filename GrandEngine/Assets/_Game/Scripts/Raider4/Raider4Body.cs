@@ -37,6 +37,7 @@ namespace GrandEngine.Raider4Bench
         public bool Stab() => !Dead && Rig.Stab();
         public Vector3 StabTip => Rig ? Rig.StabTip : transform.position;
         public int Die() => Dead ? 0 : Rig.Die();
+        public int Shed(float keepShare) => Dead ? 0 : Rig.Shed(keepShare); // RAID-4: armour parts fall off until this share is left
 
         public void Tick(float dt) { if (!Dead) Rig.Step(dt); } // tests; in play LateUpdate does it
         void LateUpdate() => Tick(Time.deltaTime);

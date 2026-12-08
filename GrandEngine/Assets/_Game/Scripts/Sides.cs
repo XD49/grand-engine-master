@@ -45,13 +45,14 @@ namespace GrandEngine
 
         // ONE target pick. 1) whoever hit us (grudge) while it is up and within loseM; 2) the nearest fighter of another side within
         // aggroM; 3) the nearest building of another side (tie: the one with more heat). null = nothing to fight.
-        public static IFighter Pick(IFighter self, float aggroM, float loseM, IFighter grudge, bool buildings = true)
+        public static IFighter Pick(IFighter self, float aggroM, float loseM, IFighter grudge, bool buildings = true, bool smart = false)
         {
             var at = self.At; var me = self.Side;
             if (grudge != null && !grudge.Down && Foes(me, grudge.Side) && Dist2(grudge.At, at) <= loseM * loseM) return grudge;
             IFighter best = null; float bd = aggroM * aggroM;
             foreach (var f in Fighters()) { if (f == self || f.Down || !Foes(me, f.Side)) continue; float d = Dist2(f.At, at); if (d <= bd) { bd = d; best = f; } }
             if (best != null || !buildings) return best;
+            if (smart) return Smart(self);
             bd = float.MaxValue; float bh = -1f; const float tie = 0.25f; // within 0.5 m counts as the same distance
             foreach (var b in Grid.all)
             {
@@ -62,6 +63,26 @@ namespace GrandEngine
             }
             return best;
         }
+
+        // RAID-4: targets that hurt. Every building of another side gets a weight by what it does for its owner: it gives off heat
+        // (read off the shared field: the burner or stove that keeps a warm field alive), it is the middle tile of a belt run (one
+        // bite cuts the run in two), or neither. The pick is the smallest distance / weight, so a heat source 6 times as far as a
+        // plain wall still wins; a tie goes to more heat. Weights are knobs; all 1 = the plain nearest building.
+        public static IFighter Smart(IFighter self)
+        {
+            var at = self.At; var me = self.Side; IFighter best = null; float bs = float.MaxValue, bh = -1f;
+            float wh = Knobs.Get("ring1_enemy_w_heat", 6f), wb = Knobs.Get("ring1_enemy_w_belt", 2.5f), wo = Knobs.Get("ring1_enemy_w_other", 1f);
+            Belts.Ensure();
+            foreach (var b in Grid.all)
+            {
+                IFighter f = b; if (f.Down || !Foes(me, f.Side)) continue;
+                float h = HeatAt(f.At), w = h > 0f ? wh : MidOfRun(b) ? wb : wo;
+                float s = (Mathf.Sqrt(Dist2(f.At, at)) + 1f) / Mathf.Max(0.01f, w);
+                if (s < bs - 1e-3f || (s < bs + 1e-3f && h > bh)) { bs = s; bh = h; best = f; }
+            }
+            return best;
+        }
+        public static bool MidOfRun(Building b) => b is BeltTile t && t.line != null && t.line.tiles.Count >= 3 && t.index == t.line.tiles.Count / 2;
 
         // ONE damage routine: every hit by anyone on anything goes through here
         public static int Hits; // tests/telemetry

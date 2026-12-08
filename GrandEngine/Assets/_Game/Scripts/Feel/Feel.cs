@@ -52,7 +52,7 @@ namespace GrandEngine.Feel
 
         void HitGiven()
         {
-            Raiders.Begin(); foreach (var r in Raider.All) if (r.ring1) Raiders.See(r, r.hp, r.dead);
+            Raiders.Begin(); foreach (var r in Raider.All) if (r.ring1) Raiders.See(r, r.hp + r.Armour, r.dead); // RAID-4: a hit on a plate is a hit too
             Raiders.End(r => r.hp <= 0f || r.dead);
             if (!FeelCore.On("hit")) return;
             float s = K("hit_str", 1f), km = K("kill_mult", 3f);

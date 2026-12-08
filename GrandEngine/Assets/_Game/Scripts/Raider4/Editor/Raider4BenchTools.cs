@@ -120,6 +120,25 @@ namespace GrandEngine.Raider4Bench
             Knobs.Reload(); Raider4Pieces.Clear(); Physics.simulationMode = prev; Debug.Log("RAID5 stills done");
         }
 
+        // RAID-4 stills: the armour on, half off (two of four plates: one full pistol hit), all off; the fallen plates lie where they dropped
+        public static void PlateStills()
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene(ScenePath);
+            var b = Object.FindAnyObjectByType<Raider4Bench>(); var prev = Physics.simulationMode; Physics.simulationMode = SimulationMode.Script;
+            var rt = new RenderTexture(1280, 720, 24); var tex = new Texture2D(1280, 720, TextureFormat.RGBA32, false); const float dt = 1f / 30f;
+            foreach (var (name, keep) in new[] { ("warm", 1f), ("full", 1f), ("two_off", 0.5f), ("all_off", 0f) })
+            {
+                Random.InitState(7); Raider4Pieces.Clear(); b.Build(); var r = b.Rig; b.target.gameObject.SetActive(false);
+                for (float t = 0f; t < 1f; t += dt) r.Step(dt);
+                int all = r.ArmourOn, fell = r.Shed(keep); for (float t = 0f; t < 2f; t += dt) { Physics.Simulate(dt); r.Step(dt); }
+                b.cam.transform.position = new Vector3(3.4f, 1.9f, 3.6f); b.cam.transform.LookAt(Vector3.up * 0.8f); b.cam.fieldOfView = 50f;
+                b.cam.targetTexture = rt; b.cam.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply(); RenderTexture.active = null; b.cam.targetTexture = null;
+                if (name != "warm") System.IO.File.WriteAllBytes("../reports/playtest/2026-12-09_raid4_plates_" + name + ".png", tex.EncodeToPNG());
+                Debug.Log($"RAID4 {name}: armour parts {all}, fell {fell}, on now {r.ArmourOn}, loose pieces {Raider4Pieces.Count}");
+            }
+            Raider4Pieces.Clear(); Physics.simulationMode = prev; Debug.Log("RAID4 stills done");
+        }
+
         static void Walk(Transform t, int d, StringBuilder sb)
         {
             sb.Append(new string(' ', d * 2)).Append(t.name)
