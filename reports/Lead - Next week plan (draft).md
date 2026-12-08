@@ -82,3 +82,5 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 
 - Director: the heat upgrade must not be one click that makes the base bigger. The player unlocks the ability to bring heat further and places it himself (the heat shaft we already have, with a longer reach that can now cover the ore). Nothing scripted, no game watching from behind; progress by our own effort as in Minecraft, and the unlocks that let us venture further work as in Subnautica.
 - Lead: agrees. "Chapter", "phase" and "ring" are planning words only and never appear in the game. Proposals (not agreed): every unlock is a thing you craft and place, gated only by materials (the next recipe needs something from further out); shafts lose heat with distance, so they reach near sites only and far sites need their own burner; enemies go for heat sources, not shafts; the longer shaft costs ore hauled by cart, so the effort pays for it.
+
+- Director (8 Dec, after talk 20): "agree ring 1". Lead wrote the slice brief: `reports/Lead - Ring 1 slice (brief, draft).md` (draft, awaits his approval; it changes the locked 2 Dec row that the first heat stage reaches ore).
