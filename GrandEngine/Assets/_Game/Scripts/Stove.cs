@@ -27,6 +27,7 @@ namespace GrandEngine
         public virtual Vector3 HeatPos => Centre;
 
         public bool Lit => on && !wrecked && burnLeft > 0f;
+        public override int RawState { get { int b = BaseState; return b > 0 ? b : on && !Lit ? 3 : 0; } } // job 2a: a stove that is out shows the no-fuel icon
         public int Coal => items.Count;
         public float FuelK => Mathf.Clamp01((Coal * StoveBurnS + burnLeft) / ((StoveCap + 1) * StoveBurnS)); // the needle
 

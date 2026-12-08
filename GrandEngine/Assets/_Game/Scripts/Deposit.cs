@@ -416,7 +416,7 @@ namespace GrandEngine
         public override bool OutputsTo(Vector2Int to) => false; // PF-6 item 2: only drills have an out mouth; an arm takes the bars out
         public override bool CanTake(OreType ore, Vector2Int from) => Accepts(ore, true);
         public override bool AltInfo(out string name, out int n, out int cap) { name = oreType.HasValue ? Ore.Name(oreType.Value).ToLower() : "ore"; n = oreN; cap = AutoOre; return true; }
-        public override int RawState { get { int b = BaseState; return b > 0 ? b : outN > 0 && !CanOut ? 5 : oreN == 0 || fuelN == 0 && burn <= 0f ? 4 : 0; } }
+        public override int RawState { get { int b = BaseState; return b > 0 ? b : outN > 0 && !CanOut ? 5 : oreN > 0 && fuelN == 0 && burn <= 0f ? 3 : oreN == 0 ? 4 : 0; } } // job 2a: ore and no fuel = the no-fuel icon
         public override void Take(OreType ore, Vector2Int from)
         {
             if (ore == OreType.Coal) fuelN++;

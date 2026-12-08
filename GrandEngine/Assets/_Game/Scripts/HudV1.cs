@@ -234,7 +234,7 @@ namespace GrandEngine
         }
 
         // ---- 4: the prompt band (918-958): one message, the first word a key cap when it is a key
-        void PromptBand(string text, float progress, Color progC, float s, float W)
+        void PromptBand(string text, float progress, Color progC, float s, float W, Texture2D icon = null)
         {
             if (string.IsNullOrEmpty(text)) return;
             string cap = null, body = text;
@@ -250,7 +250,8 @@ namespace GrandEngine
             float capW = cap != null ? cs.CalcSize(new GUIContent(cap)).x + 20 * s : 0f;
             float maxW = Mathf.Min(900 * s, W - 2 * 340 * s);
             float bw = Mathf.Min(st.CalcSize(new GUIContent(body)).x, maxW - capW - (cap != null ? 12 * s : 0));
-            float total = capW + (cap != null ? 12 * s : 0) + bw;
+            float iconW = icon ? 34 * s : 0f; // job 2e: an icon before the words (the count)
+            float total = capW + (cap != null ? 12 * s : 0) + iconW + bw;
             float up = IsoCamera.Third ? 0f : 76 * s; // C4 P1: in iso the hotbar has two rows, the band sits over them
             float x = W / 2 - total / 2, y = 918 * s - up;
             if (cap != null)
@@ -260,6 +261,7 @@ namespace GrandEngine
                 GUI.Label(kr, cap, cs);
                 x += capW + 12 * s;
             }
+            if (icon) { GUI.DrawTexture(new Rect(x, y + 6 * s, 28 * s, 28 * s), icon, ScaleMode.ScaleToFit, true); x += iconW; }
             // a soft shadow behind the words so they read on bright ground
             st.clipping = TextClipping.Clip;
             Shadowed(new Rect(x, y, bw, 40 * s), body, st);

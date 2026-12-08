@@ -36,7 +36,8 @@ namespace GrandEngine.Tests
             GameState.Stock[(int)BKind.Belt] = 1;
             for (int i = 0; i < 9; i++) en.Add(OreType.Iron);
             en.Add(OreType.Coal); en.Add(OreType.Coal);
-            Assert.AreEqual(Ring1Belt.Cost, 4, "4 ore a tile (knob ring1_belt_ore)");
+            Assert.AreEqual(Ring1Belt.Cost, 2, "2 ore a tile (knob ring1_belt_ore, job 2b)");
+            Knobs.Set("ring1_belt_ore", 4f); // the walk below is written at 4 a tile
             Assert.AreEqual(3, Ring1Belt.Tiles(en, 0), "1 belt in stock + 9 ore = 3 tiles");
 
             Assert.IsTrue(Place(t), "tile 1 laid"); Assert.AreEqual(0, GameState.Stock[(int)BKind.Belt], "the belt in stock goes first"); Assert.AreEqual(9, Iron, "no ore for it");

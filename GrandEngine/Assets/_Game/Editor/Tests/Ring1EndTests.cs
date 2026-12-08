@@ -32,14 +32,30 @@ namespace GrandEngine.Tests
             int i = Index("heater_iii"); var r = Craft.Parts[i];
             Assert.IsTrue(Ring1End.NeedsKey(r), "heater III needs the key part");
             Assert.AreEqual("???", Ore.Name(OreType.KeyPart), "the part has no name");
-            en.Add(OreType.HeaterII); for (int k = 0; k < 9; k++) en.Add(OreType.IronBar);
+            Ring1End.DrillOre = Ring1End.DrillNeed; // job 2d: the drill line has run
+            en.Add(OreType.HeaterII); for (int k = 0; k < 39; k++) en.Add(OreType.IronBar);
             Assert.IsTrue(r.On, "it shows in the FIELD tab once a material was held");
-            Assert.IsFalse(Try(i).Ok); Assert.IsFalse(Ring1End.Reached, "9 of 10 iron bars: not yet");
+            Assert.IsFalse(Try(i).Ok); Assert.IsFalse(Ring1End.Reached, "39 of 40 iron bars: not yet");
             en.Add(OreType.IronBar);
             var res = Try(i);
             Assert.IsFalse(res.Ok, "it is still not made"); StringAssert.Contains("never seen", res.why);
             Assert.IsTrue(Ring1End.Reached, "everything else in hand: the slice ends"); Assert.IsTrue(Ring1End.CardOpen, "the end card is up");
-            Assert.AreEqual(1, en.CountOf(OreType.HeaterII), "nothing taken"); Assert.AreEqual(10, en.CountOf(OreType.IronBar));
+            Assert.AreEqual(1, en.CountOf(OreType.HeaterII), "nothing taken"); Assert.AreEqual(40, en.CountOf(OreType.IronBar));
+        }
+
+        [Test]
+        public void Job2d_HeaterIII_NeedsTheDrillLineFirst()
+        {
+            int i = Index("heater_iii");
+            Assert.AreEqual(400, Ring1End.DrillNeed, "knob ring1_end_drill_ore");
+            en.Add(OreType.HeaterII); for (int k = 0; k < 40; k++) en.Add(OreType.IronBar);
+            Ring1End.DrillOre = Ring1End.DrillNeed - 1;
+            var res = Try(i);
+            Assert.IsFalse(res.Ok); Assert.IsFalse(Ring1End.Reached, "one drill ore short: the slice goes on");
+            StringAssert.Contains("Drills", res.why); StringAssert.Contains("399", res.why);
+            Ring1End.DrillOre++;
+            Try(i);
+            Assert.IsTrue(Ring1End.Reached, "the drills did their share: the try ends the slice");
         }
 
         [Test]
@@ -48,7 +64,7 @@ namespace GrandEngine.Tests
             Assert.IsNull(Craft.ForItem(OreType.KeyPart), "no recipe makes it");
             foreach (var r in Craft.Builds) Assert.AreNotEqual(OreType.KeyPart, r.item);
             foreach (var p in OrePatches.All) Assert.AreNotEqual(OreType.KeyPart, p.type, "no field holds it");
-            en.Add(OreType.HeaterII); for (int k = 0; k < 10; k++) en.Add(OreType.IronBar);
+            en.Add(OreType.HeaterII); for (int k = 0; k < 40; k++) en.Add(OreType.IronBar);
             Assert.IsFalse(Craft.Add(Craft.Parts[Index("heater_iii")]), "with everything else in hand it still cannot be made");
             Assert.AreEqual(0, en.CountOf(OreType.KeyPart));
         }

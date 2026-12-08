@@ -71,6 +71,7 @@ namespace GrandEngine
         public bool Dead => deadT > 0;
         int lastSwing;
         public string Hint { get; private set; } = "";
+        public bool HintPick { get; private set; } // job 2e: the prompt band draws the pick-up icon before the count
         public float MineProgress => mineProgress;
         public Chest NearChest; // v7.1: the HUD shows its panel
         public bool Full => !Pack.FreeSlotOf(this); // C4 P2: the pack is full (knob pack_cap, default 40 slots; 0 = no cap)
@@ -135,7 +136,7 @@ namespace GrandEngine
             if (p.Dead)
             {
                 ShowDown(true);
-                Hint = $"Drop pod on its way... {Mathf.CeilToInt(p.deadT)}";
+                Hint = Ring1.On ? "" : $"Drop pod on its way... {Mathf.CeilToInt(p.deadT)}"; // job 2c: ring 1 shows nothing while down
                 if (!podSent && p.deadT <= 0.6f) { podSent = true; DropPod.Make(WakePos, 0.6f); }
                 Frame(null, Vector2Int.one, false); // PF-1 review: no frame while down
                 ClearAimTick();
@@ -387,6 +388,7 @@ namespace GrandEngine
             // PF-4 review: the area pick-up only when no other E target is in reach and no window is open
             bool areaPick = areaN > 0 && chest == null && turret == null && !takeOut && forge == null && !Hud.WindowOpen;
             int areaFits = areaPick ? Cmds.AreaFits(p, Cmds.PickRadius, this) : 0;
+            HintPick = false;
             if (sealHere) Hint = Fight.CanBreach ? $"Hold E: Pry open the {Fight.SideName(sideHere)} seal" : $"The seal can be pried again in {Fight.BreachCool:0}s"; // #41 (the going-down warning is a one-time hint)
             else if (wreck != null) Hint = "Repairing... walk past wrecks to fix them";
             else if (unlit != null || ruinAt != null) Hint = Ring1Hold.Hint(this, unlit, ruinAt); // R14
@@ -402,7 +404,7 @@ namespace GrandEngine
             else if (atEngine && eng.CanIgnite) Hint = eng.Smelting ? HF + ": ignite again (the next batch queues, the engine stays hot)" : eng.Warm ? HF + $": ignite within {eng.CoolIn:0}s to keep the engine hot" : HF + ": ignite the engine";
             else if (atEngine && eng.State == EngineState.Idle && eng.QueueFull && eng.Count > 0) Hint = $"Smelting queue full ({eng.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}): ignite when a batch finishes ({eng.queue[0].Left:0}s)";
             else if (forge != null) Hint = $"Hold E: collect charges ({forge.Catalysts})";
-            else if (areaPick) Hint = areaFits > 0 ? $"Hold E: pick up ({areaN} here)" : $"Pack full ({Pack.Cap} slots)"; // PF-4 item 5 (review: below every other E use)
+            else if (areaPick) { HintPick = areaFits > 0; Hint = areaFits > 0 ? $"Hold E: {areaN}" : $"Pack full ({Pack.Cap} slots)"; } // job 2e: icon + count only // PF-4 item 5 (review: below every other E use)
             else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? (Sack.On ? $"Sack full ({Sack.Cap})" : $"Pack full ({Pack.Cap} slots)") : $"Hold right mouse: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
             else if (Full) Hint = $"Pack full ({Pack.Cap} slots)";
             else if (FieldBurner.HintFor(this) is string burnerHint) Hint = burnerHint; // R5
