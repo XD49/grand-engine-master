@@ -10,38 +10,33 @@ namespace GrandEngine
     //   Fuel: coal. Standing within ring1_burner_reach_m feeds it one sack coal every ring1_burner_feed_s, up to
     //   ring1_burner_fuel_cap. A belt can feed it coal too (it is a Chest that takes coal only). It burns one coal every
     //   ring1_burner_burn_s (120). N next to it switches it on and off. Off or empty = no heat.
-    public class FieldBurner : Chest
+    public class FieldBurner : Stove
     {
         public static readonly List<FieldBurner> Burners = new List<FieldBurner>();
         public static float WarmM => Knobs.Get("ring1_burner_warm_m", 8f);
         public static float ReachM => Knobs.Get("ring1_burner_reach_m", 2.5f);
         public static float BurnS => Mathf.Max(1f, Knobs.Get("ring1_burner_burn_s", 120f));
         public static int FuelCap => Mathf.Max(1, Knobs.GetI("ring1_burner_fuel_cap", 5));
-
-        public bool on = true;
-        public float burnLeft;   // seconds left on the coal that is burning now
-        public float heat;       // the heat number it gives off while lit (R6 reads it off Heat.Points)
-        float feedT;
-
-        public bool Lit => on && !wrecked && burnLeft > 0f;
-        public int Coal => items.Count;
-        public float FuelK => Mathf.Clamp01((Coal * BurnS + burnLeft) / ((FuelCap + 1) * BurnS)); // the needle
+        public const string PointNameC = "burner";
+        public override string PointName => PointNameC;
+        public override float StoveWarmM => WarmM;
+        public override float StoveBurnS => BurnS;
+        public override int StoveCap => FuelCap;
+        public override float StoveReachM => ReachM;
 
         public static FieldBurner Make(Vector2Int tile)
         {
             var b = new FieldBurner { kind = BKind.Chest, origin = tile, dir = 0, heat = Knobs.Get("ring1_burner_heat", 10f) };
-            b.Limit = FuelCap;
             Grid.Register(b);
             All.Add(b); Burners.Add(b);
+            b.Setup(0);
             Views.Spawn<FieldBurnerView>(b, "FieldBurner", Grid.ToWorld(tile));
             Telemetry.Log("burner_place", "x", tile.x, "z", tile.y);
             return b;
         }
-        protected internal override void Removed() { base.Removed(); Burners.Remove(this); SyncHeat(); }
-        public override void OnWreck() { SyncHeat(); }
+        protected internal override void Removed() { Burners.Remove(this); base.Removed(); }
 
         public override bool AltInfo(out string name, out int n, out int cap) { name = "field burner"; n = Coal; cap = Limit; return true; }
-        public override bool CanTake(OreType t, Vector2Int from) => t == OreType.Coal && base.CanTake(t, from);
 
         // N pressed: next to a burner it switches it; else a burner item in the pockets is set down on `tile`
         public static FieldBurner Press(Engineer en, Vector2Int tile)
@@ -68,48 +63,21 @@ namespace GrandEngine
             Telemetry.Log("burner_switch", "on", on ? 1 : 0, "coal", Coal);
         }
 
-        bool shownLit; // what the heat field last heard
-        public override void Tick(float dt)
-        {
-            if (!wrecked && on)
-            {
-                if (burnLeft <= 0f && Coal > 0) { TakeAt(Coal - 1); burnLeft = BurnS; }
-                if (burnLeft > 0f) { burnLeft -= dt; if (burnLeft <= 0f && Coal > 0) { TakeAt(Coal - 1); burnLeft += BurnS; } }
-            }
-            if (shownLit != Lit) { shownLit = Lit; SyncHeat(); }
-            if (!Lit) Sleep(); // off, wrecked or empty: cold, asleep until coal, a switch or a repair wakes it
-        }
+        public static void SyncHeat() => SyncHeat(PointNameC);
+        public static void Reset() { Burners.Clear(); Stoves.Clear(); }
 
-        // the burners' points in the shared heat field: dropped and re-added whenever one is lit or goes out
-        public const string PointName = "burner";
-        public static void SyncHeat()
-        {
-            Heat.Points.RemoveAll(p => p.name == PointName);
-            foreach (var b in Burners)
-                if (b.Lit && b.Alive) Heat.Points.Add(new Heat.Point { pos = b.Centre, r = WarmM, heat = b.heat, name = PointName });
-        }
-        public static void Reset() { Burners.Clear(); }
-
-        // standing by a burner feeds it coal from the sack (Sack.Step calls this)
-        public static void StepSack(Engineer en, float dt)
-        {
-            var b = Nearest(en.transform.position);
-            if (b == null) return;
-            if (b.Coal >= b.Limit || en.CountOf(OreType.Coal) == 0) { b.feedT = 0f; return; }
-            b.feedT += dt;
-            if (b.feedT < Knobs.Get("ring1_burner_feed_s", 0.5f)) return;
-            b.feedT = 0f;
-            en.RemoveAt(en.carry.LastIndexOf(OreType.Coal));
-            b.Take(OreType.Coal, b.origin);
-            Fed?.Invoke();
-        }
-        public static System.Action Fed; // the view: a sound
-
+        // R11: the hint for whichever stove you stand by (the field burner or the home heat source)
         public static string HintFor(Engineer en)
         {
             if (!Ring1.On || !en) return null;
-            var b = Nearest(en.transform.position);
-            if (b != null) return $"Field burner: {(b.Lit ? "burning" : b.on ? "no coal" : "off")}, {b.Coal}/{b.Limit} coal   N: switch {(b.on ? "off" : "on")}";
+            var s = NearestStove(en.transform.position);
+            if (s != null)
+            {
+                s.AltInfo(out var name, out _, out _);
+                string state = s.Lit ? "burning" : s.on ? "no coal" : "off";
+                string key = s is FieldBurner ? $"   N: switch {(s.on ? "off" : "on")}" : "";
+                return $"{char.ToUpper(name[0])}{name.Substring(1)}: {state}, {s.Coal}/{s.Limit} coal{key}";
+            }
             return en.CountOf(OreType.FieldBurner) > 0 ? "N: set down the field burner" : null;
         }
     }
@@ -127,10 +95,7 @@ namespace GrandEngine
             ember = Prim.Box("Ember", transform, new Vector3(0.5f, 0.08f, 0.5f), new Vector3(0f, 0.88f, 0f), new Color(1f, 0.45f, 0.1f), false);
             var r = ember.GetComponent<Renderer>();
             if (r && Application.isPlaying) { r.material.EnableKeyword("_EMISSION"); r.material.SetColor("_EmissionColor", new Color(3f, 1.2f, 0.25f)); }
-            Prim.Box("Dial", transform, new Vector3(0.4f, 0.25f, 0.03f), new Vector3(0f, 0.55f, -0.42f), new Color(0.85f, 0.82f, 0.7f), false);
-            var pivot = new GameObject("NeedlePivot").transform; pivot.SetParent(transform, false); pivot.localPosition = new Vector3(0f, 0.45f, -0.44f);
-            Prim.Box("Needle", pivot, new Vector3(0.025f, 0.18f, 0.02f), new Vector3(0f, 0.09f, 0f), new Color(0.8f, 0.1f, 0.05f), false);
-            needle = pivot;
+            needle = Stove.MakeNeedle(transform, new Vector3(0f, 0.45f, -0.44f));
             glow = new GameObject("Glow").AddComponent<Light>(); glow.transform.SetParent(transform, false); glow.transform.localPosition = Vector3.up * 1.5f;
             glow.type = LightType.Point; glow.color = new Color(1f, 0.6f, 0.3f); glow.range = FieldBurner.WarmM * 1.2f; glow.intensity = 1.5f;
         }
@@ -139,7 +104,7 @@ namespace GrandEngine
             bool lit = F.Lit;
             if (ember.activeSelf != lit) ember.SetActive(lit);
             glow.enabled = lit;
-            needle.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(80f, -80f, F.FuelK)); // left = empty, right = full
+            Stove.DrawNeedle(needle, F.FuelK); // left = empty, right = full
         }
     }
 
@@ -149,7 +114,7 @@ namespace GrandEngine
         public static FieldBurnerKey Make(Transform parent)
         {
             var g = new GameObject("FieldBurnerKey"); g.transform.SetParent(parent, false);
-            FieldBurner.Fed = () => Sfx.Klink(0.75f, false);
+            Stove.Fed = () => Sfx.Klink(0.75f, false);
             return g.AddComponent<FieldBurnerKey>();
         }
         void Update()

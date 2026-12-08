@@ -71,19 +71,12 @@ namespace GrandEngine
             FieldBurnerKey.Make(world); // R5
             if (Grid.At(Hopper.Tile) == null) Hopper.Make(Hopper.Tile, Knobs.GetI("ring1_hopper_dir", 0)); // R10: the way in for ore
             if (Grid.At(HomeHeat.Tile) == null) HomeHeat.Make(HomeHeat.Tile); // R6a: a building the enemy can destroy
+            Stove.SyncHeat(HomeHeat.PointNameC); // R11: the home point is there only while it burns
             var root = new GameObject("Ring1Base").transform; root.SetParent(world, false);
             var grey = new Color(0.32f, 0.31f, 0.3f);
             // bunk: a low cot
             Prim.Box("Bunk", root, new Vector3(1f, 0.45f, 2.1f), BunkPos, new Color(0.3f, 0.24f, 0.18f));
-            // home heat source: a squat stove with an ember glow on top (its own root: it goes when the building is destroyed)
-            var home = new GameObject("HomeHeatLook").transform; home.SetParent(root, false); HomeHeat.look = home.gameObject;
-            Prim.Box("HomeHeat", home, new Vector3(1.6f, 1.2f, 1.6f), HomeHeatPos, grey);
-            var ember = Prim.Box("HomeHeatEmber", home, new Vector3(0.7f, 0.15f, 0.7f), HomeHeatPos + Vector3.up * 1.2f, new Color(1f, 0.45f, 0.1f), false);
-            var r = ember.GetComponent<Renderer>();
-            if (r) { r.material.EnableKeyword("_EMISSION"); r.material.SetColor("_EmissionColor", new Color(3f, 1.2f, 0.25f)); }
-            var lamp = new GameObject("HomeHeatLight").AddComponent<Light>();
-            lamp.transform.SetParent(home, false); lamp.transform.localPosition = HomeHeatPos + Vector3.up * 2f;
-            lamp.type = LightType.Point; lamp.color = new Color(1f, 0.6f, 0.3f); lamp.range = HomeWarmM * 1.5f; lamp.intensity = 2f;
+            // the home heat source draws itself (HomeHeatView, R11: ember and light while lit, a fuel needle)
             // scrap pile: a heap of rusty plates
             var rust = new Color(0.36f, 0.2f, 0.12f);
             Prim.Shape(PrimitiveType.Sphere, "ScrapPile", root, new Vector3(2.2f, 0.9f, 2f), ScrapPos, new Color(0.22f, 0.18f, 0.16f), true);
@@ -98,21 +91,55 @@ namespace GrandEngine
     }
 
     // R6a: the home heat source is a building (our side, toughness ring1_home_break_s 20 s). Destroyed = its point leaves the shared
-    // heat field and its grey boxes go (the base goes cold; the bunk's own warm spot stays, R14 makes it undrainable).
-    public class HomeHeat : Building
+    // heat field (the base goes cold; the bunk's own warm spot stays, R14 makes it undrainable).
+    // R11, fuel as the clock: it burns coal through the one Stove path (the field burner's). One coal per ring1_home_burn_s (60),
+    // holds ring1_home_fuel_cap (20), starts with ring1_home_fuel_start (10, about 10 minutes). Fed from the sack by standing
+    // within ring1_home_reach_m, or by belt. Empty = its point leaves the field (cold, no heat number); a coal relights it.
+    public class HomeHeat : Stove
     {
         public static HomeHeat I;
-        public static GameObject look;
         public static Vector2Int Tile => Grid.ToTile(Ring1.HomeHeatPos);
+        public const string PointNameC = "home";
+        public override string PointName => PointNameC;
+        public override float StoveWarmM => Ring1.HomeWarmM;
+        public override float StoveBurnS => Mathf.Max(1f, Knobs.Get("ring1_home_burn_s", 60f));
+        public override int StoveCap => Mathf.Max(1, Knobs.GetI("ring1_home_fuel_cap", 20));
+        public override float StoveReachM => Knobs.Get("ring1_home_reach_m", 3f);
+        public override Vector3 HeatPos => origin == Tile ? Ring1.HomeHeatPos : Centre; // at the base: where R1 put the warmth
         public static HomeHeat Make(Vector2Int t)
         {
-            var b = new HomeHeat { kind = BKind.Chest, origin = t, hpMax = Knobs.Get("ring1_home_break_s", 20f) };
+            var b = new HomeHeat { kind = BKind.Chest, origin = t, hpMax = Knobs.Get("ring1_home_break_s", 20f), heat = Knobs.Get("ring1_home_heat", 10f) };
             Grid.Register(b); I = b;
+            b.Setup(Knobs.GetI("ring1_home_fuel_start", 10));
+            Views.Spawn<HomeHeatView>(b, "HomeHeat", t == Tile ? Ring1.HomeHeatPos : b.Centre);
             return b;
         }
-        static void Cold() => Heat.Points.RemoveAll(p => p.name == "home");
-        public override void OnWreck() => Cold();
-        protected internal override void Removed() { if (I == this) I = null; Cold(); if (look) { if (Application.isPlaying) Object.Destroy(look); else Object.DestroyImmediate(look); } }
-        public override bool AltInfo(out string name, out int n, out int cap) { name = "home heat source"; n = cap = 0; return true; }
+        protected internal override void Removed() { if (I == this) I = null; base.Removed(); }
+        public override bool AltInfo(out string name, out int n, out int cap) { name = "home heat source"; n = Coal; cap = Limit; return true; }
+    }
+
+    // grey box: a squat stove, an ember and a light on top while it burns, a fuel needle on a dial at the front
+    public class HomeHeatView : View
+    {
+        HomeHeat H => (HomeHeat)b;
+        GameObject ember; Light lamp; Transform needle;
+        protected override void Build()
+        {
+            Prim.Box("HomeHeat", transform, new Vector3(1.6f, 1.2f, 1.6f), Vector3.zero, new Color(0.32f, 0.31f, 0.3f));
+            ember = Prim.Box("HomeHeatEmber", transform, new Vector3(0.7f, 0.15f, 0.7f), Vector3.up * 1.2f, new Color(1f, 0.45f, 0.1f), false);
+            var r = ember.GetComponent<Renderer>();
+            if (r && Application.isPlaying) { r.material.EnableKeyword("_EMISSION"); r.material.SetColor("_EmissionColor", new Color(3f, 1.2f, 0.25f)); }
+            lamp = new GameObject("HomeHeatLight").AddComponent<Light>();
+            lamp.transform.SetParent(transform, false); lamp.transform.localPosition = Vector3.up * 2f;
+            lamp.type = LightType.Point; lamp.color = new Color(1f, 0.6f, 0.3f); lamp.range = Ring1.HomeWarmM * 1.5f; lamp.intensity = 2f;
+            needle = Stove.MakeNeedle(transform, new Vector3(0f, 0.75f, -0.83f), 1.5f);
+        }
+        protected override void Draw(float dt)
+        {
+            bool lit = H.Lit;
+            if (ember.activeSelf != lit) ember.SetActive(lit);
+            lamp.enabled = lit;
+            Stove.DrawNeedle(needle, H.FuelK);
+        }
     }
 }

@@ -40,9 +40,9 @@ namespace GrandEngine.Tests
             b.Wake(); Run(b, 1f);
             Assert.IsTrue(b.Lit);
             Assert.IsTrue(Heat.WarmAt(W(T, 7.5f)), "warm 7.5 m out"); Assert.IsFalse(Heat.WarmAt(W(T, 9f)), "cold 9 m out");
-            var p = Heat.Points.Find(x => x.name == FieldBurner.PointName);
+            var p = Heat.Points.Find(x => x.name == FieldBurner.PointNameC);
             Assert.AreEqual(Knobs.Get("ring1_burner_heat", 10f), p.heat, "the heat number sits on the point in the field");
-            Assert.AreEqual(1, Heat.Points.FindAll(x => x.name == FieldBurner.PointName).Count, "one point, not one per tick");
+            Assert.AreEqual(1, Heat.Points.FindAll(x => x.name == FieldBurner.PointNameC).Count, "one point, not one per tick");
         }
 
         [Test]

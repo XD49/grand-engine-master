@@ -10,7 +10,7 @@ namespace GrandEngine
     // is out of coal, blocked, or every tile under it is empty. Knobs are read once per Knobs.Version, not every step.
     public class BurnerDrill : Machine
     {
-        public override float HeatNumber => Knobs.Get("ring1_heat_drill", 15f); // R6b: the heat number it gives off (sheet section 7)
+        public override float HeatNumber => Running ? Knobs.Get("ring1_heat_drill", 15f) : 0f; // R6b: the heat number it gives off (sheet section 7); R11 Lead call: only while it runs
         public int fuelN;                              // coal waiting
         public OreType? outType; public int outN;      // the held stack
         float t, burn;                                 // mining progress (0..1 of one ore); seconds left on the coal now burning

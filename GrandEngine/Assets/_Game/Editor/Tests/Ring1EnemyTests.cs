@@ -67,7 +67,7 @@ namespace GrandEngine.Tests
             Object.DestroyImmediate(r.view.gameObject);
 
             var ht = T + new Vector2Int(0, 12);
-            var home = HomeHeat.Make(ht); Heat.Points.Add(new Heat.Point { pos = home.Centre, r = 10f, heat = 10f, name = "home" });
+            var home = HomeHeat.Make(ht); // R11: it puts its own lit point in the field
             r = Ring1Enemy.Spawn(1, W(ht, 0f, -1.2f))[0];
             Run(18f); Assert.IsTrue(home.Alive, "under 20 s: standing"); Assert.IsTrue(Heat.WarmAt(W(ht, 3f)));
             Run(3f); Assert.IsFalse(home.Alive, "20 s: the home heat source is gone"); Assert.IsFalse(Heat.WarmAt(W(ht, 3f)), "and the base goes cold");

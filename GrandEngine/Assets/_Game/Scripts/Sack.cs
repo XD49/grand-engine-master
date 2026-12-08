@@ -47,7 +47,7 @@ namespace GrandEngine
             if (!en || en.Dead) return;
             Ring1Make.StepPile(en); // R12: the scrap pile
             Hopper.StepSack(en, Sim.Dt); // R10: stand by the hopper to empty the sack
-            FieldBurner.StepSack(en, Sim.Dt); // R5: standing by a burner feeds it sack coal
+            Stove.StepSack(en, Sim.Dt); // R5, R11: standing by a burner or the home heat source feeds it sack coal
             Sledge.Step(en, Sim.Dt); // R4: the sledge trails, fills from the sack, tips at the hopper
             if (Drops.Count == 0) return;
             var me = en.transform.position; float r2 = PickM * PickM;

@@ -207,7 +207,7 @@ namespace GrandEngine
         protected static bool PushBelt(OreType t, Vector2Int from, Vector2Int to)
         {
             var b = Grid.At(to);
-            if (b == null || !IsBeltLike(b)) return false;
+            if (b == null || !(IsBeltLike(b) || Ring1.On)) return false; // R11: ring 1 has no arms, so a belt end hands straight into whatever takes the item (a drill's or a stove's coal, a smelter's ore)
             return Push(t, from, to);
         }
 
