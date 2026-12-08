@@ -11,13 +11,34 @@ namespace GrandEngine
     //   Health creeps back at ring1_hp_creep_hps while the warmth meter is full (Players.Tick).
     public static class Ring1Hold
     {
-        static readonly KnobF kRelight = new KnobF("ring1_relight_s", 2f), kRepair = new KnobF("ring1_repair_s", 3f),
+        static readonly KnobF kRelight = new KnobF("ring1_relight_s", 2f), kRepair = new KnobF("ring1_repair_s", 6f),
             kScrap = new KnobF("ring1_repair_scrap", 2f), kReach = new KnobF("ring1_repair_reach_m", 2.5f),
-            kRuinScrap = new KnobF("ring1_ruin_scrap", 1f), kCreep = new KnobF("ring1_hp_creep_hps", 1f);
+            kRuinScrap = new KnobF("ring1_ruin_scrap", 1f), kCreep = new KnobF("ring1_hp_creep_hps", 1f),
+            kShare = new KnobF("ring1_repair_share", 0.5f), kMinScrap = new KnobF("ring1_repair_min_scrap", 2f), // HARD-1: half the price, at least 2
+            kBunkOnly = new KnobF("ring1_heal_bunk_only", 1f), kBunkHeal = new KnobF("ring1_bunk_heal_hps", 0.2f); // HARD-1: health only at the bunk
         public static bool On => Ring1.On;
         public static float RelightS => Mathf.Max(0.1f, kRelight.V);
         public static float RepairS => Mathf.Max(0.1f, kRepair.V);
-        public static int ScrapCost => Mathf.Max(0, kScrap.I);
+        public static int ScrapCost => Mathf.Max(0, kScrap.I); // the flat cost (ring1_repair_share 0)
+        // HARD-1: a repair costs ring1_repair_share of the building's price (its ring 1 recipe, items counted), rounded up, at least
+        // ring1_repair_min_scrap, paid in scrap. ring1_repair_share 0 = the old flat ring1_repair_scrap.
+        public static int ScrapCostFor(Ruin r)
+        {
+            if (kShare.V <= 0f || r == null) return ScrapCost;
+            return Mathf.Max(Mathf.Max(0, kMinScrap.I), Mathf.CeilToInt(PriceOf(r) * kShare.V - 1e-4f));
+        }
+        public static int PriceOf(Ruin r)
+        {
+            Craft.Recipe rec = r.stove == FieldBurner.PointNameC ? Craft.ForItem(OreType.FieldBurner)
+                : r.stove == FieldMast.PointNameC ? Craft.ForItem(OreType.FieldMast)
+                : r.stove == HomeHeat.PointNameC ? null : Craft.For(r.kind);
+            int n = 0; if (rec != null && rec.ins != null) n = rec.ins.Length;
+            return n;
+        }
+        // HARD-1: health comes back only at the bunk (ring1_bunk_heal_hps inside its warm spot); ring1_heal_bunk_only 0 = the old creep
+        public static bool HealBunkOnly => kBunkOnly.V > 0f;
+        public static float BunkHeal => Mathf.Max(0f, kBunkHeal.V);
+        public static bool AtBunk(Vector3 p) { var v = p - Ring1.BunkPos; v.y = 0f; return v.sqrMagnitude <= Ring1.BunkWarmM * Ring1.BunkWarmM; }
         public static int RuinScrap => Mathf.Max(0, kRuinScrap.I);
         public static float Creep => Mathf.Max(0f, kCreep.V);
 
@@ -51,8 +72,8 @@ namespace GrandEngine
         public static string Hint(Engineer en, Stove s, Ruin r)
         {
             if (s != null) return HasCoal(s, en) ? "Hold E: relight it" : "Out. It needs coal to relight (in it or in your sack)";
-            int have = en ? en.CountOf(OreType.Scrap) : 0;
-            return have >= ScrapCost ? $"Hold E: repair the {RuinName(r)} ({ScrapCost} scrap, you have {have})" : $"Ruined {RuinName(r)}: {ScrapCost} scrap to repair, you have {have}";
+            int have = en ? en.CountOf(OreType.Scrap) : 0, cost = ScrapCostFor(r);
+            return have >= cost ? $"Hold E: repair the {RuinName(r)} ({cost} scrap, you have {have})" : $"Ruined {RuinName(r)}: {cost} scrap to repair, you have {have}";
         }
     }
 
@@ -78,7 +99,8 @@ namespace GrandEngine
             var en = Who(c.player);
             if (!Ring1Hold.On) return No("ring 1 only");
             if (!en || !Ring1Hold.InReach(r, en.transform.position, Ring1Hold.SlackM)) return No("Too far"); // W2 F7
-            if (en.CountOf(OreType.Scrap) < Ring1Hold.ScrapCost) return No($"Repair: {Ring1Hold.ScrapCost} scrap");
+            int cost = Ring1Hold.ScrapCostFor(r);
+            if (en.CountOf(OreType.Scrap) < cost) return No($"Repair: {cost} scrap");
             if (!Grid.Free(r.origin)) return No("Tile is taken");
             if (r.stove == FieldMast.PointNameC) FieldMast.Make(r.origin); // R13
             else if (r.stove == Hopper.PointNameC) Hopper.Make(r.origin, r.dir); // W1: the base's hopper again (was a plain chest: no sack or sledge could empty)
@@ -93,7 +115,7 @@ namespace GrandEngine
                 var p = Place(new Cmd { kind = CmdKind.Place, player = c.player, tile = r.origin, dir = r.dir, bkind = r.kind, tick = c.tick });
                 if (!p.Ok) { GameState.Stock[(int)r.kind]--; return No(p.why ?? "Can't repair here"); }
             }
-            for (int i = 0; i < Ring1Hold.ScrapCost; i++) en.RemoveAt(en.carry.LastIndexOf(OreType.Scrap));
+            for (int i = 0; i < cost; i++) en.RemoveAt(en.carry.LastIndexOf(OreType.Scrap));
             Telemetry.Log("ring1_repair", "kind", Ring1Hold.RuinName(r));
             r.Clear();
             return Done();

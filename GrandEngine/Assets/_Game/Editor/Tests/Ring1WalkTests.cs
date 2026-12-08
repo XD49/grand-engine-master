@@ -42,6 +42,7 @@ namespace GrandEngine.Tests
         public void W1_ARepairedHopper_IsTheHopperAgain()
         {
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // rubble Destroy in edit mode
+            Knobs.Set("ring1_repair_share", 0); // the flat cost (HARD-1 has its own tests)
             var h = Hopper.Make(T, 1); Assert.AreSame(h, Hopper.I);
             Ruin.Break(h); Assert.IsNull(Grid.At(T), "the raid broke it");
             en = Engineer.Make(Grid.ToWorld(T) + new Vector3(1.2f, 0f, 0f)); Engineer.I = en;

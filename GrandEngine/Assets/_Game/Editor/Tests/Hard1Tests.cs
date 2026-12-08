@@ -1,0 +1,137 @@
+using NUnit.Framework;
+using UnityEngine;
+
+namespace GrandEngine.Tests
+{
+    // HARD-1: ring 1 made harder, each item on its own knob (0 = the old rule).
+    public class Hard1Tests
+    {
+        const float Dt = 0.1f;
+        static readonly Vector2Int T = new Vector2Int(60, -120); // far from anything the world puts down
+        Engineer en; System.Collections.Generic.List<Heat.Point> points;
+
+        [SetUp] public void Up()
+        {
+            points = new System.Collections.Generic.List<Heat.Point>(Heat.Points);
+            FreshStatics.Begin(); Grid.Clear(); Knobs.Reload(); Building.SleepOn = true; Ring1.OnForTest = 1;
+            Knobs.Set("ring1_build_circle", 0);
+            Cmds.Reset(); Players.Reset(); Sack.Reset(); FieldBurner.Reset(); Heat.Points.Clear(); Ruin.ClearAll();
+            Raider.All.Clear(); Raider.PackReset();
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // ruins and raiders Destroy in edit mode
+        }
+        [TearDown] public void Down()
+        {
+            if (en) Object.DestroyImmediate(en.gameObject);
+            Engineer.I = null; en = null;
+            foreach (var r in Object.FindObjectsByType<Ruin>()) Object.DestroyImmediate(r.gameObject);
+            Ruin.All.Clear(); Raider.All.Clear(); Raider.PackReset(); Grid.Clear(); Knobs.Reload(); Cmds.Reset(); Players.Reset(); Sack.Reset(); FieldBurner.Reset();
+            Ring1.OnForTest = -1; FreshStatics.End(); Heat.Points.Clear(); Heat.Points.AddRange(points);
+        }
+        Engineer Player(Vector3 at) { en = Engineer.Make(at); Engineer.I = en; return en; }
+        void MoveTo(Vector3 p) { var cc = en.GetComponent<CharacterController>(); if (cc) cc.enabled = false; en.transform.position = p; }
+        static void Send(Cmd c) { Cmds.Send(c); Cmds.ApplyAll(); }
+
+        [Test]
+        public void Hard1_Repair_HalfThePrice_RoundedUp_AtLeast2_Takes6s()
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // rubble Destroy in edit mode
+            Assert.AreEqual(6f, Ring1Hold.RepairS, 1e-4f, "ring1_repair_s 6");
+            Player(Grid.ToWorld(T) + new Vector3(1.2f, 0f, 0f));
+            var b = FieldBurner.Make(T); Ruin.Break(b); var r = Ruin.At(T);
+            Assert.AreEqual(FieldBurner.PointNameC, r.stove);
+            int price = Ring1Hold.PriceOf(r); Assert.Greater(price, 0, "the burner has a ring 1 price");
+            int cost = Mathf.Max(2, Mathf.CeilToInt(price * 0.5f));
+            Assert.AreEqual(cost, Ring1Hold.ScrapCostFor(r), "half the price, rounded up");
+            for (int i = 0; i < cost - 1; i++) en.Add(OreType.Scrap);
+            Send(new Cmd { kind = CmdKind.Rebuild, tile = T, b = 1 }); Assert.IsNotNull(Ruin.At(T), "one scrap short: no repair");
+            en.Add(OreType.Scrap);
+            Send(new Cmd { kind = CmdKind.Rebuild, tile = T, b = 1 }); Assert.IsNull(Ruin.At(T), "repaired"); Assert.AreEqual(0, en.CountOf(OreType.Scrap), "all paid");
+
+            Knobs.Set("ring1_repair_share", 0.01f); Assert.AreEqual(2, Ring1Hold.ScrapCostFor(r), "never under ring1_repair_min_scrap");
+            Knobs.Set("ring1_repair_share", 0); Knobs.Set("ring1_repair_scrap", 3); Assert.AreEqual(3, Ring1Hold.ScrapCostFor(r), "0 = the old flat cost");
+        }
+
+        [Test]
+        public void Hard1_Health_ComesBackOnlyAtTheBunk()
+        {
+            Ring1.SetHeat(); Stove.SyncHeat(HomeHeat.PointNameC);
+            Player(Ring1.BunkPos); var ps = Players.Get(0); ps.hp = 50f;
+            for (int i = 0; i < 100; i++) Players.Tick(Dt);
+            Assert.AreEqual(50f + 10f * 0.2f, ps.hp, 0.1f, "at the bunk: 0.2 a second");
+
+            var hot = Ring1.BunkPos + new Vector3(0f, 0f, 20f);
+            Heat.Points.Add(new Heat.Point { pos = hot, r = 3f, heat = 10f, name = "test" });
+            MoveTo(hot); Assert.IsFalse(Ring1Hold.AtBunk(hot));
+            float hp = ps.hp; for (int i = 0; i < 100; i++) Players.Tick(Dt);
+            Assert.AreEqual(hp, ps.hp, 0.01f, "warm by a fire but not the bunk: nothing back");
+
+            Knobs.Set("ring1_heal_bunk_only", 0); MoveTo(hot);
+            float h2 = ps.hp; for (int i = 0; i < 100; i++) Players.Tick(Dt);
+            Assert.Greater(ps.hp, h2 + 1f, "knob 0: the old creep while the warmth is full");
+        }
+
+        [Test]
+        public void Hard1_BunkSpot_OnlyHoldsYouJustAboveFreezing()
+        {
+            Ring1.SetHeat(); Heat.Points.RemoveAll(p => p.name == HomeHeat.PointNameC); // only the bunk's spot
+            Player(Ring1.BunkPos); var ps = Players.Get(0);
+            Assert.IsTrue(Heat.WarmAt(Ring1.BunkPos)); Assert.IsFalse(Heat.HotAt(Ring1.BunkPos), "warm, but no heat in it");
+            Players.Tick(Dt); float full = WarmthMeter.Max(0);
+            for (int i = 0; i < 1200; i++) Players.Tick(Dt);
+            Assert.AreEqual(WarmthMeter.BunkFloor, ps.warm, 0.01f, "a full meter runs down to the floor and holds");
+            Assert.Greater(ps.hp, 0f); Assert.IsFalse(ps.Dead, "never freezes there");
+            ps.warm = 0.01f; for (int i = 0; i < 50; i++) Players.Tick(Dt);
+            Assert.AreEqual(WarmthMeter.BunkFloor, ps.warm, 0.01f, "an empty meter is lifted to the floor, no higher");
+
+            Heat.Points.Add(new Heat.Point { pos = Ring1.BunkPos, r = 3f, heat = 10f, name = "test" }); // a lit fire covering the bunk
+            for (int i = 0; i < 200; i++) Players.Tick(Dt);
+            Assert.AreEqual(full, ps.warm, 0.01f, "real heat fills it");
+
+            Heat.Points.RemoveAll(p => p.name == "test"); Knobs.Set("ring1_bunk_cold", 0); ps.warm = 1f;
+            for (int i = 0; i < 200; i++) Players.Tick(Dt);
+            Assert.AreEqual(full, ps.warm, 0.01f, "knob 0: the bunk refills like any warmth");
+        }
+
+        [Test]
+        public void Hard1_Fall_DropsPocketsWithTheSack_HomeFireLosesHalf()
+        {
+            var at = Grid.ToWorld(T); Player(at);
+            var h = HomeHeat.Make(T + new Vector2Int(-20, 0)); h.Wake(); h.Tick(0.1f);
+            Assert.IsTrue(h.Lit);
+            float burn = h.StoveBurnS, before = h.Coal * burn + h.burnLeft;
+            en.Add(OreType.Iron); en.Add(OreType.Iron); en.Add(OreType.Scrap); en.Add(OreType.Scrap); en.Add(OreType.Scrap);
+            Players.Hurt(0, 1000f);
+            Assert.IsTrue(Players.Get(0).Dead);
+            Assert.AreEqual(0, en.carry.Count, "nothing stays with you");
+            Assert.AreEqual(1, Sack.Drops.Count); Assert.AreEqual(5, Sack.Drops[0].ore.Count, "sack and pockets lie where you fell");
+            float after = h.Coal * burn + h.burnLeft;
+            Assert.AreEqual(before * 0.5f, after, 0.5f, "the home fire lost half its fuel");
+            Assert.IsTrue(h.Lit, "it still burns");
+
+            Players.Reset(); MoveTo(at); Sack.Step();
+            Assert.AreEqual(3, en.CountOf(OreType.Scrap), "the pockets come back when you walk over them");
+            Assert.AreEqual(2, en.CountOf(OreType.Iron));
+
+            Knobs.Set("ring1_death_drop_pockets", 0); Knobs.Set("ring1_death_fuel_loss", 0);
+            float b2 = h.Coal * burn + h.burnLeft;
+            Players.Hurt(0, 1000f);
+            Assert.AreEqual(3, en.CountOf(OreType.Scrap), "knob 0: the pockets stay with you"); Assert.AreEqual(0, en.CountOf(OreType.Iron), "the sack still drops");
+            Assert.AreEqual(b2, h.Coal * burn + h.burnLeft, 0.01f, "knob 0: the fire keeps its fuel");
+        }
+
+        [Test]
+        public void Hard1_Enemy_7ms_Turns90DegASecond()
+        {
+            en = Engineer.Make(Grid.ToWorld(T) + new Vector3(0f, 0f, -20f)); Engineer.I = en; // behind it
+            Chest.Make(T + new Vector2Int(0, -40));
+            var r = Ring1Enemy.Spawn(1, Grid.ToWorld(T))[0];
+            r.rot = Quaternion.LookRotation(Vector3.forward); // facing away from the player
+            var p0 = r.pos;
+            for (int i = 0; i < 10; i++) { Raider.StepAll(0.05f); Cmds.ApplyAll(); }
+            Assert.AreEqual(7f * 0.5f, (r.pos - p0).magnitude, 0.3f, "7 m/s");
+            float yaw = Vector3.Angle(Vector3.forward, r.rot * Vector3.forward);
+            Assert.LessOrEqual(yaw, 45f + 3f, "in half a second it turned no more than 45 degrees");
+            Assert.Greater(yaw, 10f, "but it does turn");
+        }
+    }
+}

@@ -358,7 +358,7 @@ namespace GrandEngine
             var aimB = IsoCamera.Third && AimB != null && !(AimB is EngineDock) && !AimB.wrecked ? AimB : null;
             var openB = aimB != null && Hud.Openable(aimB) ? aimB : null;
             var unlit = Ring1Hold.Unlit(p); var ruinAt = unlit == null ? Ring1Hold.NearRuin(p, transform.forward) : null; // R14: hold E to relight or repair
-            bool fix = unlit != null ? Ring1Hold.HasCoal(unlit, this) : ruinAt != null && CountOf(OreType.Scrap) >= Ring1Hold.ScrapCost;
+            bool fix = unlit != null ? Ring1Hold.HasCoal(unlit, this) : ruinAt != null && CountOf(OreType.Scrap) >= Ring1Hold.ScrapCostFor(ruinAt);
             if (fix) openB = null; // E is the hold, not the window
             bool freeHands = !Fight.On && !Hud.WindowOpen && FreeLook; // PF-2 review: not in the engine's relic / rev view, not seated
             if (Hud.ClosedByE >= Time.frameCount - 1) eLatch = true; // PF-7 item 3: the E that closed a window is not a held E (no chest store)
