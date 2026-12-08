@@ -144,12 +144,13 @@ namespace GrandEngine
             // health: bottom left (24..324, 960..1048)
             if (en && (Fight.On || en.hp < Fight.DiverHp || en.Dead))
             {
-                var hr = Plate(new Rect(24 * s, 960 * s, 300 * s, 88 * s));
-                if (en.Dead) GUI.Label(new Rect(hr.x + 12 * s, hr.y + 6 * s, hr.width - 24 * s, 22 * s), "DOWN", Txt(15, CDanger)); // lean HUD: cells + ammo, no words
+                bool r1 = Sack.On && !Fight.On; // PLAY-0b: in ring 1 the health bar sits beside the warmth bar; this plate shows only with the gun out (clips)
+                var hr = r1 ? default : Plate(new Rect(24 * s, 960 * s, 300 * s, 88 * s));
+                if (!r1 && en.Dead) GUI.Label(new Rect(hr.x + 12 * s, hr.y + 6 * s, hr.width - 24 * s, 22 * s), "DOWN", Txt(15, CDanger)); // lean HUD: cells + ammo, no words
                 float f = en.hp / Fight.DiverHp;
                 int seg = 10; float sg = 4 * s, sw = (hr.width - 24 * s - sg * (seg - 1)) / seg;
                 var hc = f > 0.5f ? CBone : f > 0.25f ? CBrass : CDanger;
-                for (int i = 0; i < seg; i++)
+                for (int i = 0; i < seg && !r1; i++)
                 {
                     var r = new Rect(hr.x + 12 * s + i * (sw + sg), hr.y + 40 * s, sw, 16 * s);
                     Fill(r, CSteelLo);
@@ -159,8 +160,9 @@ namespace GrandEngine
                 if (Fight.On && !en.Dead) // sys-fight-numbers-v1: the mag (placeholder until the UI ammo work lands)
                     GUI.Label(new Rect(hr.x + 12 * s, hr.y + 60 * s, hr.width - 24 * s, 22 * s), (Fight.Reloading ? "RELOADING" : Fight.Dry ? (Fight.ClipOpen ? "WRENCH  (J: clip)" : "WRENCH") : Fight.Endless ? $"{Fight.Ammo} / inf" : $"{Fight.Ammo} / {Fight.RoundsCarried}") + (Fight.ClipQueue > 0 ? $"  +{Fight.ClipQueue}" : ""),
                         Txt(15, Fight.Reloading || Fight.Dry || Fight.Ammo <= Fight.Mag / 5 ? CDanger : CBone, false, TextAnchor.MiddleRight)); // E3g: mag / rounds carried (clips x clip_rounds); +n = clips crafting
-                if (en.HurtAgo < 0.25f) Fill(new Rect(0, 0, W, H), new Color(1f, 0.1f, 0.05f, 0.18f * (1f - en.HurtAgo / 0.25f)));
-                if (!en.Dead && f < 0.5f) // #36: a red screen edge below half health, pulsing faster below a quarter
+                bool feelHurt = Feel.FeelCore.MuteOld("hurt"); // PLAY-0b (Lead): in ring 1 the feel layer's red vignette replaces the old flash and the hard red frame
+                if (!feelHurt && en.HurtAgo < 0.25f) Fill(new Rect(0, 0, W, H), new Color(1f, 0.1f, 0.05f, 0.18f * (1f - en.HurtAgo / 0.25f)));
+                if (!feelHurt && !en.Dead && f < 0.5f) // #36: a red screen edge below half health, pulsing faster below a quarter
                 {
                     float a = (0.5f - f) * 0.9f * (f < 0.25f ? 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 9f) : 1f), e = 40 * s;
                     var rc = new Color(0.8f, 0.05f, 0.03f, a);

@@ -110,10 +110,25 @@ namespace GrandEngine
             if (style == null) style = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
             int n = Sack.Count(Engineer.I);
             style.normal.textColor = n >= Sack.Cap ? new Color(1f, 0.55f, 0.3f) : Color.white;
-            var r = new Rect(14f, Screen.height - 84f, 140f, 30f);
+            // PLAY-0b: the group sits above the fight plate (clips, 960..1048 of 1080) so nothing overlaps; health beside warmth, same style, no number
+            float s = Screen.height / 1080f;
+            var r = new Rect(24f * s, 852f * s, 200f, 30f);
             GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), "SACK " + n + "/" + Sack.Cap, new GUIStyle(style) { normal = { textColor = Color.black } });
             GUI.Label(r, "SACK " + n + "/" + Sack.Cap, style);
-            WarmBar(new Rect(14f, Screen.height - 104f, 220f, 14f));
+            WarmBar(new Rect(24f * s, 900f * s, 220f, 14f));
+            HealthBar(new Rect(24f * s + 232f, 900f * s, 220f, 14f));
+        }
+
+        // PLAY-0b: the health bar (bone; brass under half, red and blinking under a quarter), beside the warmth bar
+        void HealthBar(Rect r)
+        {
+            var p = Players.Get(0); float f = p.Dead ? 0f : Mathf.Clamp01(p.hp / Fight.DiverHp);
+            bool blink = f < 0.25f && Mathf.Repeat(Time.time, 0.6f) < 0.3f;
+            var c = f < 0.25f ? new Color(1f, 0.25f, 0.2f) : f < 0.5f ? new Color(0.85f, 0.65f, 0.3f) : new Color(0.9f, 0.88f, 0.8f);
+            var old = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.6f); GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = blink ? c * 0.5f : c; GUI.DrawTexture(new Rect(r.x + 2, r.y + 2, (r.width - 4) * f, r.height - 4), Texture2D.whiteTexture);
+            GUI.color = old;
         }
 
         // R2: the one warmth bar (frost blue; orange under the first warning, red and blinking under the second, then empty)

@@ -77,8 +77,13 @@ namespace GrandEngine.Feel
             FeelSound.Play(kill ? FeelSound.Clang : FeelSound.Ting, (kill ? 0.8f : 0.5f) * s, Random.Range(0.94f, 1.08f));
             if (!Application.isPlaying) return;
             IsoCamera.Kick(K("hit_kick", 0.04f) * s * mult);
-            if (!sparks) sparks = Bits(transform, "Feel sparks", new Color(1f, 0.85f, 0.5f), 0.05f, 0.25f, 5f, 1.5f, 0f);
-            sparks.transform.position = at + Vector3.up * 0.9f; sparks.Emit(Mathf.RoundToInt(K("hit_sparks", 4f) * s * mult));
+            if (!sparks) // PLAY-0b (Coder 1, Lead call): bigger, brighter, a short streak (was 0.05 m, a tiny square)
+            {
+                sparks = Bits(transform, "Feel sparks", new Color(1f, 0.95f, 0.7f), 0.12f, 0.25f, 5f, 1.5f, 0f);
+                var pr = sparks.GetComponent<ParticleSystemRenderer>(); pr.renderMode = ParticleSystemRenderMode.Stretch; pr.velocityScale = 0.05f; pr.lengthScale = 1f;
+            }
+            var toCam = Camera.main ? Camera.main.transform.position - at : Vector3.zero; toCam.y = 0f; // PLAY-0b: on the side you see, not inside the hull
+            sparks.transform.position = at + Vector3.up * 0.9f + toCam.normalized * 0.9f; sparks.Emit(Mathf.RoundToInt(K("hit_sparks", 8f) * s * mult));
         }
 
         void HitTaken(float dt)

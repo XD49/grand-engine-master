@@ -41,6 +41,7 @@ namespace GrandEngine
     {
         public bool ring1;
         public IFighter r1Foe, r1Grudge;
+        public IFighter r1Commit; public float r1CommitT; // PLAY-0b (Lead): the building it picked, kept until wrecked or ring1_enemy_commit_s passes
         IFighter r1Biting; // the building it is biting now (the first bite comes one bite_s after it arrives)
         float r1Think;
         float r1Armour = -1f; int r1PlatesOn; // RAID-4: armour left (hp) and plates still on; set at the first look
@@ -92,16 +93,26 @@ namespace GrandEngine
             }
         }
 
+        // PLAY-0b (Lead call): once it picks a building it keeps it until that building is down or ring1_enemy_commit_s (6) passes;
+        // a fighter it picks (the player in range, whoever shot it) still pulls it at once. 0 = re-pick every think (the old flipping).
+        IFighter Commit(IFighter pick)
+        {
+            if (pick == null || pick.Mobile) return pick;
+            if (r1Commit != null && !r1Commit.Down && r1CommitT > 0f) return r1Commit;
+            r1Commit = pick; r1CommitT = Knobs.Get("ring1_enemy_commit_s", 6f); return pick;
+        }
+
         void Ring1Tick(float dt)
         {
             if (heavy) { HeavyTick(dt); return; } // HEAVY-1 (Ring1Heavy.cs)
-            actT -= dt; r1Think -= dt;
+            actT -= dt; r1Think -= dt; r1CommitT -= dt;
             Spread();
             if (r1Think <= 0f || r1Foe == null || r1Foe.Down)
             {
                 r1Think = Knobs.Get("ring1_enemy_think_s", 0.5f);
                 var was = r1Foe;
                 r1Foe = Sides.Pick(this, Ring1Enemy.AggroM, Ring1Enemy.LoseM, r1Grudge, true, Knobs.GetI("ring1_enemy_target_smart", 1) == 1); // RAID-4
+                r1Foe = Commit(r1Foe); // PLAY-0b
                 if (r1Foe != r1Grudge) r1Grudge = null; // out of reach or down: forgotten
                 if (r1Foe != was && winding) { winding = false; view.SetTell(false); bodyScale = Vector3.one; }
                 if (!r1Leaving && Sides.Pick(this, 0f, 0f, null) == null) { r1Leaving = true; r1Foe = null; view.SetTell(false); winding = false; bodyScale = Vector3.one; Telemetry.Log("ring1_enemy_leaves"); }

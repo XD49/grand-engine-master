@@ -66,6 +66,15 @@ namespace GrandEngine
         }
 
         // the sack: stand by the hopper for ring1_hopper_empty_s and the whole sack goes in (what fits)
+        // PLAY-0b: you carry hopper ore and stand within reach (reachM < 0: ring1_hopper_reach_m) of a live hopper: the hint says "Empty sack" and right mouse does not lift it
+        public static bool NearWithOre(Engineer en, float reachM = -1f)
+        {
+            var h = I; if (!Sack.On || !en || !Live(h) || h.wrecked) return false;
+            bool ore = false; foreach (var t in en.carry) if (IsHopperOre(t)) { ore = true; break; }
+            var v = h.Centre - en.transform.position; v.y = 0f; float r = reachM < 0f ? ReachM : reachM;
+            return ore && v.sqrMagnitude <= r * r;
+        }
+
         public static void StepSack(Engineer en, float dt)
         {
             var h = I;
