@@ -1,7 +1,7 @@
 # FEEL-1: feel pass for the first loop
 
-**For:** the Office Coder (work account). **From:** home Lead, Wed 9 Dec 2026.
-**Branch:** cut `office/feel-1` from `origin/explore/frontier-ring1` (tip 38759516 or newer). Commit only there. The home Lead reviews and merges. Do not touch `main`.
+**For:** a home coder (the office order was cancelled by the director, 9 Dec: work account low on tokens). **From:** home Lead, Wed 9 Dec 2026.
+**Branch:** cut `coder/feel-1` from `origin/explore/frontier-ring1` (tip 38759516 or newer). Commit only there. The home Lead reviews and merges. Do not touch `main`.
 
 ## Why
 
@@ -28,4 +28,4 @@ The ring 1 loop works (walk out for ore, carry it home, smelt, build, get raided
 
 ## Hand-in
 
-Push the branch. Write `reports/session-log/2026-12-09 Office Coder - FEEL-1.md` on it: what is in, what is not, every line added to files you do not own, knob list, suite counts, and what you could not check by playing. Send one mail to home with the branch tip.
+Push the branch. Write `reports/session-log/2026-12-09 FEEL-1.md` on it: what is in, what is not, every line added to files you do not own, knob list, suite counts, and what you could not check by playing. Message the Lead with the branch tip.
