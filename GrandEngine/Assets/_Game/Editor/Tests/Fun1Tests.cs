@@ -1,0 +1,121 @@
+using GrandEngine.Feel;
+using GrandEngine.Raider4Bench;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace GrandEngine.Tests
+{
+    // FUN-1: the kill pay-off (pieces), the flinch and its cap, the far call, the kill scrap knob.
+    public class Fun1Tests
+    {
+        Engineer en; GameObject go;
+        static readonly Vector2Int T = new Vector2Int(60, -120);
+        static GameObject Model => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Raider4/Raider4_s0_v04_spike.fbx");
+        static Vector3 W(Vector2Int t, float dx, float dz = 0f) => Grid.ToWorld(t) + new Vector3(dx, 0f, dz);
+
+        [SetUp] public void Up()
+        {
+            FreshStatics.Begin(); Grid.Clear(); Raider.All.Clear(); Gleaner.All.Clear(); Raider.PackReset(); Ring1.OnForTest = 1;
+            Cmds.Reset(); Players.Reset(); Heat.Points.Clear(); Ruin.ClearAll(); Knobs.Reload(); Raider4Pieces.Clear(); Sack.Reset(); FeelSound.Played = 0;
+        }
+        [TearDown] public void Down()
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            foreach (var g in Gleaner.All.ToArray()) if (g) Object.DestroyImmediate(g.gameObject);
+            if (en) Object.DestroyImmediate(en.gameObject); if (go) Object.DestroyImmediate(go);
+            Engineer.I = null; en = null; Raider4Pieces.Clear(); Sack.Reset();
+            Ruin.ClearAll(); Raider.All.Clear(); Gleaner.All.Clear(); Raider.PackReset(); Grid.Clear(); Cmds.Reset(); Players.Reset(); Heat.Points.Clear();
+            Knobs.Reload(); FreshStatics.End();
+        }
+
+        [Test]
+        public void Break_AtMost10PhysicsPieces_PlatesRide_TheyLieThenSinkThenGo()
+        {
+            var rig = Raider4Rig.Make(Model, Vector3.zero);
+            Assert.AreEqual(10, rig.Die(), "body, head, 8 leg parts: the plates and the lantern ride on their part");
+            Assert.AreEqual(10, Raider4Pieces.Physics, "never more than about 12 bodies in the physics");
+            var piece = GameObject.Find("Leg_FL_Lower"); Assert.IsNotNull(piece); Assert.IsNotNull(piece.transform.Find("Armor_FL_Lower"), "its plate goes with it");
+            float life = Knobs.Get("ring1_enemy_break_life_s", 8f), sink = Knobs.Get("ring1_enemy_break_sink_s", 1.5f);
+            Raider4Pieces.Tick(life - sink - 0.1f); Assert.AreEqual(10, Raider4Pieces.Count, "they lie on the snow"); Assert.AreEqual(0, Raider4Pieces.Physics, "at rest: no physics cost");
+            float y0 = piece.transform.position.y;
+            Raider4Pieces.Tick(0.2f); Raider4Pieces.Tick(0.5f);
+            Assert.Less(piece.transform.position.y, y0 - 0.15f, "and going down into the snow");
+            Raider4Pieces.Tick(sink); Assert.AreEqual(0, Raider4Pieces.Count, "then gone");
+            Object.DestroyImmediate(rig.gameObject);
+
+            var r3 = Raider4Rig.Make(Model, Vector3.zero); Assert.AreEqual(9, r3.Shed(0f), "all plates off in the fight");
+            r3.Die(); Assert.AreEqual(19, Raider4Pieces.Count); Assert.AreEqual(12, Raider4Pieces.Physics, "plates + death: at most 12 tumble, the oldest rest");
+            Raider4Pieces.Tick(Knobs.Get("ring1_enemy_break_rest_s", 2.5f) + 0.1f); Assert.AreEqual(0, Raider4Pieces.Physics, "landed: none left in the physics");
+            Object.DestroyImmediate(r3.gameObject); Raider4Pieces.Clear();
+
+            Knobs.Set("ring1_enemy_break_on", 0f);
+            var r2 = Raider4Rig.Make(Model, Vector3.zero); Assert.AreEqual(20, r2.Die(), "break off: RAID-3 as it was, every part loose");
+            Object.DestroyImmediate(r2.gameObject);
+        }
+
+        // a raider chasing a building 60 m off, straight ahead; shot every interval with a hit too small to kill. Returns metres run.
+        static float Chase(float secs, float shotEvery, out int flinches)
+        {
+            Grid.Clear(); Raider.All.Clear();
+            Chest.Make(T + new Vector2Int(0, 30));
+            var r = Ring1Enemy.Spawn(1, W(T, 0f))[0]; r.rot = Quaternion.LookRotation(Vector3.forward);
+            Vector3 at = r.pos; float next = 0f;
+            for (float t = 0f; t < secs; t += 0.02f)
+            {
+                if (shotEvery > 0f && t >= next) { next += shotEvery; Sides.Hit(r, 0.0001f, Vector3.back, null); } // shot from in front, as when it charges you
+                Raider.StepAll(0.02f);
+            }
+            flinches = r.Flinches; float d = (r.pos - at).magnitude;
+            if (r.view) Object.DestroyImmediate(r.view.gameObject);
+            return d;
+        }
+
+        [Test]
+        public void Flinch_SustainedFire_SlowsAtMost15Percent()
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            Knobs.Set("fight_hit_push_m", 0f); // the hit push is the game's own (measured apart below)
+            float free = Chase(3f, 0f, out _);
+            float shot = Chase(3f, 1f / Knobs.Get("fight_fire_rate", 10f), out int fl);
+            float slow = 1f - shot / free;
+            Debug.Log($"FUN-1 flinch: free {free:F2} m, under fire {shot:F2} m in 3 s, slow {slow:P1}, {fl} flinches");
+            Assert.Greater(fl, 3, "it flinches"); Assert.Greater(slow, 0.05f, "and it shows"); Assert.LessOrEqual(slow, 0.155f, "never more than the 15% cap");
+            float one = Chase(3f, 2.5f, out int fl1); Assert.AreEqual(2, fl1, "one hit, one flinch");
+            Knobs.Set("ring1_enemy_flinch_on", 0f); float off = Chase(3f, 0.1f, out int fl0);
+            Assert.AreEqual(0, fl0); Assert.AreEqual(free, off, 0.05f, "off: no slow");
+            Knobs.Reload(); Knobs.Set("ring1_enemy_flinch_on", 0f); float push = Chase(3f, 0.1f, out _);
+            Knobs.Set("ring1_enemy_flinch_on", 1f); float both = Chase(3f, 0.1f, out _);
+            Debug.Log($"FUN-1 flinch with the game's hit push on: push only {1f - push / free:P1}, push + flinch {1f - both / free:P1}");
+        }
+
+        [Test]
+        public void FarCall_PlaysAtTheCall_FromTheRaidSide_AndTheKnobSilencesIt()
+        {
+            go = new GameObject("feel test"); var f = go.AddComponent<Feel.Feel>();
+            var site = new Ring1Visits.Site { at = Vector3.zero, dir = Vector3.right };
+            int n = FeelSound.Played; f.OnCalled(site); Assert.AreEqual(n + 1, FeelSound.Played, "the far call at once");
+            FeelSound.Build(); Assert.IsNotNull(FeelSound.FarCall); Assert.Greater(FeelSound.FarCall.length, 2f, "long and slow");
+            Knobs.Set("feel_farcall_on", 0f); n = FeelSound.Played; f.OnCalled(site); Assert.AreEqual(n, FeelSound.Played, "feel_farcall_on 0: silent");
+            for (float t = 0f; t < 10.1f; t += 0.05f) f.Step(0.05f); Assert.AreEqual(n + 1, FeelSound.Played, "the horn at 10 s is unchanged");
+        }
+
+        [Test]
+        public void Kill_ABreakSound_AndScrapOnlyWhenTheKnobSaysSo()
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            go = new GameObject("feel test"); var f = go.AddComponent<Feel.Feel>();
+            Knobs.Set("ring1_enemy_plates", 0f);
+            var r = Ring1Enemy.Spawn(1, W(T, 0f))[0]; f.Step(0.05f);
+            for (int i = 0; i < 5; i++) Sides.Hit(r, Fight.GunDamage, Vector3.forward, null);
+            Assert.IsTrue(r.dead); f.Step(0.05f);
+            Assert.AreEqual(1, f.Breaks, "a kill with break on: the pay-off"); Assert.AreEqual(0, Sack.Drops.Count, "kill scrap 0: nothing drops, as before");
+            Knobs.Set("ring1_enemy_kill_scrap", 2f);
+            var r2 = Ring1Enemy.Spawn(1, W(T, 10f))[0];
+            for (int i = 0; i < 5; i++) Sides.Hit(r2, Fight.GunDamage, Vector3.forward, null);
+            Assert.AreEqual(1, Sack.Drops.Count); Assert.AreEqual(2, Sack.Drops[0].ore.Count); Assert.AreEqual(OreType.Scrap, Sack.Drops[0].ore[0]);
+            en = Engineer.Make(Sack.Drops[0].pos); Engineer.I = en; int had = en.CountOf(OreType.Scrap);
+            Sack.Step(); Assert.AreEqual(had + 2, en.CountOf(OreType.Scrap), "walk over it: picked up"); Assert.AreEqual(0, Sack.Drops.Count);
+        }
+    }
+}

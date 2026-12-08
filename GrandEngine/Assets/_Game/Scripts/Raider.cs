@@ -607,7 +607,7 @@ namespace GrandEngine
             // stood still inside it was circled forever and never hit. It brakes while it turns hard: down to ring1_enemy_turn_brake of
             // its speed with the target square to it or behind (1 = no brake). A sidestep still makes it overshoot.
             float brake = Mathf.Clamp01(Knobs.Get("ring1_enemy_turn_brake", 0.3f));
-            pos += h * Speed * DragMult * Mathf.Lerp(brake, 1f, Mathf.Clamp01(Vector3.Dot(fwd, want))) * dt;
+            pos += h * Speed * DragMult * R1FlinchMult * Mathf.Lerp(brake, 1f, Mathf.Clamp01(Vector3.Dot(fwd, want))) * dt; // FUN-1: the flinch
             rot = Quaternion.LookRotation(h);
         }
         void Step(Vector3 dir, float dt, float mult = 1f)

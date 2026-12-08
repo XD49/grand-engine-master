@@ -20,6 +20,13 @@ namespace GrandEngine
         public static int Plates => Mathf.Max(0, Knobs.GetI("ring1_enemy_plates", 4));
         public static float PlateHp => Mathf.Max(0.01f, Knobs.Get("ring1_enemy_plate_hp", 0.5f)) * Fight.GunDamage;
         public static int HitsToKill(float dmg) { float a = Plates * PlateHp; return (a > 0f ? Mathf.CeilToInt(a / dmg - 1e-4f) : 0) + Mathf.CeilToInt(Hp / dmg - 1e-4f); }
+        // FUN-1 flinch: a hit makes it stutter ring1_enemy_flinch_s at ring1_enemy_flinch_slow less speed. A new flinch may start only
+        // flinch_s x slow / cap after the last one began, so under any rate of fire it loses at most ring1_enemy_flinch_cap of its speed.
+        public static bool FlinchOn => Knobs.GetI("ring1_enemy_flinch_on", 1) == 1;
+        public static float FlinchS => Mathf.Max(0f, Knobs.Get("ring1_enemy_flinch_s", 0.12f));
+        public static float FlinchSlow => Mathf.Clamp01(Knobs.Get("ring1_enemy_flinch_slow", 0.6f));
+        public static float FlinchGap => FlinchS * FlinchSlow / Mathf.Max(0.01f, Knobs.Get("ring1_enemy_flinch_cap", 0.15f));
+        public static int KillScrap => Mathf.Max(0, Knobs.GetI("ring1_enemy_kill_scrap", 0)); // FUN-1: scrap a kill leaves (0 = none, as before)
         public static int Alive { get { int n = 0; foreach (var r in Raider.All) if (r.ring1 && !r.dead) n++; return n; } }
 
         // the test hook: n walkers at a point, spread on a small ring (Lead, tests, Play checks; R6b's visits call it too)
@@ -47,6 +54,10 @@ namespace GrandEngine
         float r1Armour = -1f; int r1PlatesOn; // RAID-4: armour left (hp) and plates still on; set at the first look
         public float Armour { get { if (r1Armour < 0f) { r1PlatesOn = ring1 ? Ring1Enemy.Plates : 0; r1Armour = r1PlatesOn * Ring1Enemy.PlateHp; } return r1Armour; } }
         public int PlatesOn { get { _ = Armour; return r1PlatesOn; } }
+        float r1FlinchT, r1Clock, r1FlinchNext; // FUN-1
+        public float FlinchK => Ring1Enemy.FlinchS > 0f ? Mathf.Clamp01(r1FlinchT / Ring1Enemy.FlinchS) : 0f; // the view's jerk, 0..1
+        public float R1FlinchMult => r1FlinchT > 0f ? 1f - Ring1Enemy.FlinchSlow : 1f;
+        public int Flinches; // tests
         public bool r1Leaving; // the raid is over for it: no building of another side left (sheet section 8)
 
         Side IFighter.Side => Side.Raiders;
@@ -67,6 +78,7 @@ namespace GrandEngine
                 }
             }
             else hp -= dmg;
+            if (ring1 && Ring1Enemy.FlinchOn && r1Clock >= r1FlinchNext && Ring1Enemy.FlinchS > 0f) { r1FlinchT = Ring1Enemy.FlinchS; r1FlinchNext = r1Clock + Ring1Enemy.FlinchGap; Flinches++; } // FUN-1
             view?.Flash();
             if (by != null && by.Mobile) // shot: it and its group (every walker within ring1_enemy_pack_m of it) turn on the shooter
             {
@@ -104,7 +116,7 @@ namespace GrandEngine
 
         void Ring1Tick(float dt)
         {
-            actT -= dt; r1Think -= dt; r1CommitT -= dt;
+            actT -= dt; r1Think -= dt; r1CommitT -= dt; r1Clock += dt; r1FlinchT -= dt;
             Spread();
             if (r1Think <= 0f || r1Foe == null || r1Foe.Down)
             {
@@ -148,6 +160,7 @@ namespace GrandEngine
         {
             Fight.Kills++; if (raider) { Fight.LastKillAt = p; Fight.RaidKills++; }
             Sfx.Die(false);
+            if (Ring1Enemy.KillScrap > 0) Sack.Leave(p, OreType.Scrap, Ring1Enemy.KillScrap); // FUN-1: a pickup among the pieces
             if (Application.isPlaying) { if (view != null && view.r4) view.r4.Die(); else Gibs(p + Vector3.up * 0.8f, 6, 0.22f, new Color(0.35f, 0.35f, 0.37f), 4f, 4f); } // RAID-3: the raider falls to pieces
             Telemetry.Log("ring1_enemy_killed", "age_s", age);
             Remove();
@@ -185,6 +198,7 @@ namespace GrandEngine
                 bool mv = (r.pos - r.prevPos).sqrMagnitude > 1e-6f;
                 r4.SetMove(transform.position, body.rotation.eulerAngles.y, mv ? Knobs.Get("ring1_enemy_speed", 7f) : 0f,
                     Mathf.DeltaAngle(r.prevRot.eulerAngles.y, r.rot.eulerAngles.y) / Mathf.Max(dt, 1e-3f), null);
+                if (r4.Rig) r4.Rig.Jerk = r.FlinchK; // FUN-1
                 return;
             }
             if (legs == null) return;
