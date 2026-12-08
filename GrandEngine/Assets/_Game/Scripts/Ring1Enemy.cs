@@ -48,14 +48,35 @@ namespace GrandEngine
         {
             if (dead) return;
             hp -= dmg; view?.Flash();
-            if (by != null && by.Mobile) { r1Grudge = r1Foe = by; r1Think = Knobs.Get("ring1_enemy_think_s", 0.5f); } // shot: it turns on the shooter
+            if (by != null && by.Mobile) // shot: it and its group (every walker within ring1_enemy_pack_m of it) turn on the shooter
+            {
+                float pk = Knobs.Get("ring1_enemy_pack_m", 15f);
+                foreach (var o in All) if (o == this || (o.ring1 && !o.dead && Flat(o.pos - pos).sqrMagnitude <= pk * pk)) o.TurnOn(by);
+            }
             var push = Flat(dir).normalized * Knobs.Get("fight_hit_push_m", 0.12f); pos += push; prevPos += push;
             if (hp <= 0f) Kill(false);
+        }
+
+        void TurnOn(IFighter by) { r1Grudge = r1Foe = by; r1Think = Knobs.Get("ring1_enemy_think_s", 0.5f); }
+
+        // R6b (Lead): walkers keep a little room between them, so two on one target read as two (a cheap push apart)
+        void Spread()
+        {
+            float sp = Knobs.Get("ring1_enemy_space_m", 1.2f);
+            foreach (var o in All)
+            {
+                if (o == this || !o.ring1 || o.dead) continue;
+                var d = Flat(pos - o.pos); float m = d.magnitude;
+                if (m >= sp) continue;
+                var away = m > 1e-3f ? d / m : Quaternion.Euler(0f, (GetHashCode() & 255) * 1.41f, 0f) * Vector3.forward;
+                pos += away * (sp - m) * 0.5f;
+            }
         }
 
         void Ring1Tick(float dt)
         {
             actT -= dt; r1Think -= dt;
+            Spread();
             if (r1Think <= 0f || r1Foe == null || r1Foe.Down)
             {
                 r1Think = Knobs.Get("ring1_enemy_think_s", 0.5f);

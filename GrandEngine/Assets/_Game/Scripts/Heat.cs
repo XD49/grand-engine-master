@@ -192,8 +192,8 @@ namespace GrandEngine
         public static readonly List<Point> Points = new List<Point>();
         public static bool WarmAt(Vector3 w)
         {
-            for (int i = 0; i < Points.Count; i++) { var d = Points[i].pos - w; d.y = 0f; if (d.sqrMagnitude <= Points[i].r * Points[i].r) return true; }
-            return InRing(Grid.ToTile(w));
+            for (int i = 0; i < Points.Count; i++) { var d = Points[i].pos - w; d.y = 0f; if (Points[i].r > 0f && d.sqrMagnitude <= Points[i].r * Points[i].r) return true; }
+            return !Ring1.On && InRing(Grid.ToTile(w)); // R6b (Lead): in ring 1 only the heat points warm; the old tile ring does not
         }
         static bool Linked(Vector2Int a, Vector2Int b) => (a - b).sqrMagnitude <= LinkM * LinkM + 1e-3f;
         static bool LiveNode(Building b) => IsNode(b) && !b.wrecked && b.Alive;

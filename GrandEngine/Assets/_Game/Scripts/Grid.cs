@@ -89,6 +89,8 @@ namespace GrandEngine
         // toughness of its own when set (the home heat source); else ring 1 reads Sides.BreakHp
         public Side fightSide = Side.Ours;
         public float hpMax;
+        // R6b, build rule 1: the heat number this machine gives off into the shared field (Ring1Visits puts it there; visits read the field)
+        public virtual float HeatNumber => 0f;
         Side IFighter.Side => fightSide;
         Vector3 IFighter.At => Centre;
         bool IFighter.Down => wrecked || !Alive || this is EngineDock; // the dock cannot be damaged (Damage ignores it)

@@ -210,7 +210,9 @@ namespace GrandEngine
         const float RaidWarningVol = 0.5f;
         static AudioClip raidWarning; static AudioSource raidSrc;
         public static float RaidWarnedAt = -999f;
-        public static void RaidWarning(int side)
+        public static void RaidWarning(int side) => RaidWarningAt(Fight.Out(side) * (EngineCore.Half + Power.Radius), Fight.SideName(side)); // the edge of the warm ground, raid side
+        // R6b: the same call from any place (ring 1's far call, out in the fog on the side the visit comes from)
+        public static void RaidWarningAt(Vector3 at, string side)
         {
             RaidWarnedAt = Time.time;
             if (Volume <= 0) return;
@@ -223,12 +225,11 @@ namespace GrandEngine
                 raidSrc.rolloffMode = AudioRolloffMode.Custom; raidSrc.maxDistance = 500f;
                 raidSrc.SetCustomCurve(AudioSourceCurveType.CustomRolloff, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 1f)));
             }
-            var o = Fight.Out(side);
-            raidSrc.transform.position = o * (EngineCore.Half + Power.Radius) + Vector3.up * 2f; // the edge of the warm ground, raid side
+            raidSrc.transform.position = at + Vector3.up * 2f;
             raidSrc.volume = Mathf.Clamp01(RaidWarningVol * SoundSet.GainB(SoundSet.Grp.Combat) / (DraftOne.On ? DraftOne.CueLvl : 1f)); // like the set-B combat clips
             raidSrc.clip = raidWarning; raidSrc.Play();
             LoudLog.Track(raidSrc, SoundSet.Grp.Combat);
-            Telemetry.Log("raid_warning", "side", Fight.SideName(side));
+            Telemetry.Log("raid_warning", "side", side);
         }
         // The wind drop that goes with it (play rule): -16 dB over 0.6 s from 0.1 s, held, back over 0.8 s from 4.5 s to 5.3 s.
         // A gain (0.158..1) for the wind bed to multiply in. There is no wind bed in the build yet: this is its hook.
