@@ -60,6 +60,8 @@ Unlit, the field is quiet but the cart trip cannot be finished warm. That is the
 - Every machine has a heat number. Machines that give heat (burner, drill, smelter) draw the machines of the world and warm the player nearby.
 - Belts give no heat, so nothing attacks them and they can cross the cold. No shaft has to follow a belt.
 - The heat of a site, added up, decides how often and how hard it is visited.
+- Ground shafts spread heat from a source up to a length limit that grows with the source's output (talk 22). They are not power poles: they cannot run far.
+- A belt carries too little to bring home everything a far site makes (talk 22; the number is open).
 
 ## The end of ring 1
 
@@ -91,6 +93,6 @@ Ring 2, the vehicle, real outposts, the siren board, new enemy models, the heat 
 
 1. Yes or no to moving the first ore outside the warm area.
 2. Are the three proof questions the right ones.
-3. What ground shafts are for now (Lead: only to spread warmth inside the base, or dropped).
+3. Answered in talk 22: ground shafts stay. They spread heat out from a heat source up to a length limit set by that source's output; a stronger source reaches further. This is how the main base grows. Belts do not need them.
 
 All numbers are starting values for a test. The Coder estimates the work after approval.

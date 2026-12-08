@@ -89,3 +89,8 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 
 - Director: enemies attack what gives heat (smelter, drill, the base heater). Belts give no heat, so they are not attacked; the mining area and the starter base can stay separate and the belt joins them later with nothing to solve. Every piece of equipment later gets a heat radiation number; that is how we react with the world. No shafts carrying heat along belts ("very annoying").
 - Lead: agrees; simpler than the Lead's rule "belts only run inside heat", which is withdrawn, and it replaces the talk 19 heat upgrade that takes the field in. Lead's cautions: a belt of any length could replace the vehicle and the rail in ring 2 (answer as in Factorio: cost and throughput make rail win over distance; to test); the role of ground shafts is open. Ring 1 brief revised.
+
+## Talk 22 (8 Dec, afternoon): shafts with a length limit; belts with too little capacity (director)
+
+- Director: agrees with both problems. A belt must not have enough capacity to bring back whatever we want (no solution yet). Ground shafts stay important but belts do not need them: a shaft cannot go far from its heat source, unlike a Factorio power pole; the length limit comes from the heat source's output, so more output = more reach = a bigger main base.
+- Lead: agrees. Proposals (not agreed): start with the simple form (reach is a fixed length per heat source tier) and test, before trying one shared heat budget for shafts and machines; a stronger source also has a higher heat number, so a bigger base draws more; belt capacity about equal to one drill, so a site with several drills needs a vehicle or rail.

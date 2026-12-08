@@ -29,6 +29,8 @@ Talk 20 (director): nothing is scripted. The base does not grow by itself; the p
 
 Talk 21 (director): every machine has a heat number; machines come for what gives heat. Belts give no heat, so they are not attacked and need no shaft beside them. The mining area and the base stay separate; the belt simply joins them later. This replaces the talk 19 idea of taking the field in with a heat upgrade, and the Lead's rule "belts only run inside heat".
 
+Talk 22 (director): ground shafts stay. They carry heat out from a heat source up to a length limit, and the limit grows with the source's output; that is how the main base expands. They are not Factorio power poles. A belt must not have the capacity to bring everything home, so far sites still need a vehicle and rail (how is open).
+
 ## The three things that want to kill you
 
 - **The cold.** A warmth meter drains away from heat; when it is empty, health drains. Machines stop without heat.
