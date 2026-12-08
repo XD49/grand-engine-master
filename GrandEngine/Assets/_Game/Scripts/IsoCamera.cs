@@ -304,7 +304,7 @@ namespace GrandEngine
 
         void LateUpdate()
         {
-            if (In.Down(K.Build) && Engineer.I && !(Shift.I && Shift.I.Modal) && !Hud.Typing && rp == RelicPhase.Off) SetMode(Third ? ViewMode.Build : ViewMode.Third);
+            if (In.Down(K.Build) && Engineer.I && !(Shift.I && Shift.I.Modal) && !Hud.Typing && rp == RelicPhase.Off) { bool toThird = !Third; SetMode(Third ? ViewMode.Build : ViewMode.Third); if (toThird) ThirdStep = 0; } // PLAY-0: B lands at third-person step 0 (the wheel lands at the far step)
             if (In.Down(K.RotLeft)) yawTarget -= 90f;
             if (In.Down(K.RotRight)) yawTarget += 90f;
             yaw = Mathf.MoveTowardsAngle(yaw, yawTarget, 360f * Time.deltaTime);

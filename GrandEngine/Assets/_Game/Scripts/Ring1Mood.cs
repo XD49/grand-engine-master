@@ -83,6 +83,7 @@ namespace GrandEngine
         }
 
         float look; ParticleSystemRenderer rend; // STORM-1, eased
+        Vector3 lastBox; bool hasLast, wasThird = true; public static int Refills; // tests / the play check
         void LateUpdate()
         {
             // dusk
@@ -107,6 +108,12 @@ namespace GrandEngine
             if (rend) { rend.velocityScale = Mathf.Lerp(0.05f, Knobs.Get("ring1_storm_streak", 0.09f), look); rend.maxParticleSize = Knobs.Get("ring1_snow_max_screen", 0.012f); } // 12-09: a flake at the lens is never a big white blob
             main.startLifetime = h / Mathf.Max(0.1f, fall) * 1.2f;
             vel.x = new ParticleSystem.MinMaxCurve(wx * 0.8f, wx * 1.2f); vel.y = new ParticleSystem.MinMaxCurve(-fall * 1.15f, -fall * 0.85f); vel.z = new ParticleSystem.MinMaxCurve(wz * 0.8f, wz * 1.2f);
+            // PLAY-0: in the build view the box rides high with the build camera, so after the glide back the flakes took seconds to
+            // fall into the third-person view. When the glide settles in third person, or the box jumps (a wake, a load), fill the new
+            // column at once (ring1_snow_jump_m; 0 = off)
+            float jump = Knobs.Get("ring1_snow_jump_m", 12f); var boxAt = snow.transform.position; bool third = Fight.Blend >= 1f;
+            if (jump > 0f && hasLast && ((third && !wasThird) || (boxAt - lastBox).sqrMagnitude > jump * jump)) { snow.Simulate(main.startLifetime.constant, true, true); snow.Play(); Refills++; }
+            lastBox = boxAt; hasLast = true; wasThird = third;
             if (!snow.isPlaying) snow.Play();
             FadeFar(cam.transform.position, main.startColor.color);
         }
