@@ -89,9 +89,9 @@ Coder 1 and Coder 2 work in separate files as before. The Lead reviews and merge
 | 55% | Pass 1 (R1 to R8, Q1) |
 | 10% | The Lead: planning, review, merges |
 | 25% | Tuning after the director plays |
-| 10% | Held back, not planned |
+| 10% | The director's website project (decided 8 Dec). It can rise to 20% if pass 1 lands inside its share by Mon 14 Dec. |
 
-This is a plan, not a promise: I cannot measure a job's cost before it runs. The safeguards are the order (whole loop first), the caps, and the cut list.
+This is a plan, not a promise: I cannot measure a job's cost before it runs. The safeguards are the order (whole loop first), the caps, and the cut list. There is no held-back margin any more: if pass 1 runs over, it comes out of tuning.
 
 ## Cut list, in order, if pass 1 runs over
 

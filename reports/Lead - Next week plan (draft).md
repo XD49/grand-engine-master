@@ -155,3 +155,5 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 
 - Director: the first enemy is fast, so make it a four-legged something first. He also asked whether about 20% of next week's tokens can go to his website project, and whether that is too much.
 - Lead: four-legged recorded; no such model exists, so pass 1 uses a grey-box one. On tokens: frank answer given (nothing is spare; pass 1 already grew about 40%); options put to him: 10% firm for the website, or 20% taken from the held-back 10% and from tuning (25% to 15%). Awaits his choice.
+
+- Director (8 Dec, after talk 34): "Ok 10%". The website project gets 10% of next week (the former held-back share); may rise to 20% if pass 1 lands inside its share by Mon 14 Dec.

@@ -21,4 +21,6 @@ Agreed by him that day:
 
 **Week plan 11-18 Dec approved 8 Dec** (`reports/Lead - Week plan 11-18 Dec (draft).md`): the whole ring 1 loop, ten steps, on branch `explore/frontier-ring1`; main (Factorio + Helldivers) untouched and tagged; pass 1 whole and ugly by Mon 14 Dec, then tuning; Coder 1 + Coder 2 + QA PC1; he decides keep/change/drop on Fri 18 Dec. He added the cold upgrade (heater tiers, like Subnautica oxygen tanks). Mechanics sheet with references: `reports/Lead - Ring 1 mechanics (draft).md` (he wants every new mechanic designed or referenced from another game). His reason: last week gave him nothing whole to judge.
 
+Tokens that week: 55% pass 1, 10% Lead, 25% tuning, 10% for the director's website project (his decision 8 Dec; may rise to 20% only if pass 1 lands inside its share by Mon 14 Dec). First enemy = four-legged, grey box in pass 1.
+
 **How to apply:** at the reset (Fri 11 Dec 22:00) turn the brief into coder jobs and present the plan; numbers in the brief are untested starting values. He prefers the simpler rule when I offer a clever one. Related: [[dream-game-vision]], [[planning-only-until-reset]], [[always-frank]], [[side-mechanic-layers]].
