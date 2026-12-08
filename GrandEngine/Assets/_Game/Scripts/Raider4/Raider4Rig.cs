@@ -118,6 +118,7 @@ namespace GrandEngine.Raider4Bench
             var go = new GameObject("Raider4");
             var m = Instantiate(model); m.name = "Body";
             m.transform.SetParent(go.transform, false);
+            if (Raider4Skin.On) Raider4Skin.Apply(m.transform); // RAID-5
             var r = go.AddComponent<Raider4Rig>(); r.Init(m.transform, at, yaw);
             return r;
         }

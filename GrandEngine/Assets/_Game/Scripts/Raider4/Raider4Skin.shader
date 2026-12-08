@@ -1,0 +1,53 @@
+// RAID-5: a first steel skin for the four-legged raider (URP). The model has flat colours and mostly no UVs, so the 128 px texture is
+// laid on from three sides in each part's OWN space (it does not stretch and does not swim when a leg moves). Faces that look up get
+// frost. _Raider4Skin (set by Raider4Skin.cs from the raider4_skin_* knobs) = (frost amount, repeats per metre, brightness, frost normal y).
+Shader "GrandEngine/Raider4Skin"
+{
+    Properties { _MainTex ("Steel 128", 2D) = "grey" {} _Frost ("Frost 128", 2D) = "white" {} }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" }
+        Pass
+        {
+            Tags { "LightMode" = "UniversalForward" }
+            HLSLPROGRAM
+            #pragma vertex v
+            #pragma fragment f
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fog
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex); TEXTURE2D(_Frost); SAMPLER(sampler_Frost);
+            CBUFFER_START(UnityPerMaterial) float4 _MainTex_ST; float4 _Frost_ST; CBUFFER_END
+            float4 _Raider4Skin;
+            struct a2v { float4 pos : POSITION; float3 n : NORMAL; };
+            struct v2f { float4 pos : SV_POSITION; float3 w : TEXCOORD0; float3 n : TEXCOORD1; float3 o : TEXCOORD2; float3 on : TEXCOORD3; float fog : TEXCOORD4; };
+            v2f v (a2v i)
+            {
+                v2f o; o.w = TransformObjectToWorld(i.pos.xyz); o.pos = TransformWorldToHClip(o.w); o.n = TransformObjectToWorldNormal(i.n);
+                o.o = i.pos.xyz * _Raider4Skin.y; o.on = i.n; o.fog = ComputeFogFactor(o.pos.z); return o;
+            }
+            half3 Tri (TEXTURE2D_PARAM(t, s), float3 p, float3 k) { return SAMPLE_TEXTURE2D(t, s, p.zy).rgb * k.x + SAMPLE_TEXTURE2D(t, s, p.xz).rgb * k.y + SAMPLE_TEXTURE2D(t, s, p.xy).rgb * k.z; }
+            half4 f (v2f i) : SV_Target
+            {
+                float3 n = normalize(i.n), k = pow(abs(normalize(i.on)), 4); k /= k.x + k.y + k.z;
+                half3 base = Tri(TEXTURE2D_ARGS(_MainTex, sampler_MainTex), i.o, k) * _Raider4Skin.z;
+                half3 frost = Tri(TEXTURE2D_ARGS(_Frost, sampler_Frost), i.o, k);
+                base = lerp(base, frost, _Raider4Skin.x * smoothstep(_Raider4Skin.w, _Raider4Skin.w + 0.2, n.y) * saturate(frost.g * 2));
+                Light ml = GetMainLight(TransformWorldToShadowCoord(i.w));
+                half3 c = base * (SampleSH(n) + ml.color * ml.shadowAttenuation * saturate(dot(n, ml.direction)));
+                InputData inputData = (InputData)0; inputData.positionWS = i.w; inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.pos);
+                uint cnt = GetAdditionalLightsCount();
+                LIGHT_LOOP_BEGIN(cnt)
+                    Light l = GetAdditionalLight(lightIndex, i.w); c += base * l.color * l.distanceAttenuation * saturate(dot(n, l.direction));
+                LIGHT_LOOP_END
+                return half4(MixFog(c, i.fog), 1);
+            }
+            ENDHLSL
+        }
+        UsePass "Universal Render Pipeline/Lit/ShadowCaster"
+        UsePass "Universal Render Pipeline/Lit/DepthOnly"
+        UsePass "Universal Render Pipeline/Lit/DepthNormals"
+    }
+}

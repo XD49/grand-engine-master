@@ -16,6 +16,24 @@ namespace GrandEngine.Tests
         [SetUp] public void Up() { Knobs.Reload(); Raider4Pieces.Clear(); rig = Raider4Rig.Make(Model, Vector3.zero); }
         [TearDown] public void Down() { if (rig) Object.DestroyImmediate(rig.gameObject); Raider4Pieces.Clear(); Knobs.Reload(); }
 
+        // RAID-5: the steel skin is on every part, only the eye glows, the death pieces keep it, and the knob gives the red model back
+        [Test]
+        public void Skin_IsOnEveryPart_OnlyTheEyeGlows_AndTheKnobTurnsItOff()
+        {
+            int eyes = 0;
+            foreach (var r in rig.body.GetComponentsInChildren<MeshRenderer>()) foreach (var m in r.sharedMaterials)
+            {
+                if (m.name.Contains("eye")) { eyes++; Assert.Greater(m.GetColor("_EmissionColor").maxColorComponent, 1f, "the eye glows"); }
+                else Assert.AreEqual("GrandEngine/Raider4Skin", m.shader.name, r.name + " wears the steel skin (so it cannot glow)");
+            }
+            Assert.AreEqual(1, eyes, "one glowing eye");
+            var leg = rig.legs[0].u.GetComponentInChildren<MeshRenderer>(); rig.Die();
+            Assert.AreEqual("GrandEngine/Raider4Skin", leg.sharedMaterial.shader.name, "a death piece keeps the skin");
+            Knobs.Set("raider4_skin", 0f); var red = Raider4Rig.Make(Model, Vector3.right * 9f);
+            try { foreach (var r in red.body.GetComponentsInChildren<MeshRenderer>()) foreach (var m in r.sharedMaterials) Assert.AreNotEqual("GrandEngine/Raider4Skin", m.shader.name, "knob 0 = the model as made"); }
+            finally { Object.DestroyImmediate(red.gameObject); }
+        }
+
         [Test]
         public void LegSolve_ReachesInside_ClampsOutside()
         {
