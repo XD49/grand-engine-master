@@ -19,6 +19,14 @@ namespace GrandEngine
         public static float WakeS => Mathf.Max(0.1f, Knobs.Get("ring1_wake_s", 5f));
         public static float Warn1 => Knobs.Get("ring1_warm_warn1_s", 30f);
         public static float Warn2 => Knobs.Get("ring1_warm_warn2_s", 10f);
+        // HARD-1: warmth with no heat in it (the bunk's spot) only holds you just above freezing: it lifts an empty meter to
+        // ring1_bunk_floor_s and lets a fuller one run down to it. ring1_bunk_cold 0 = it refills like any warmth.
+        public static bool BunkCold => Knobs.Get("ring1_bunk_cold", 1f) > 0f;
+        public static float BunkFloor => Mathf.Max(0.1f, Knobs.Get("ring1_bunk_floor_s", 5f));
+        // HARD-1: a fall leaves the pockets with the sack (ring1_death_drop_pockets) and the home fire loses ring1_death_fuel_loss
+        // of the fuel it has left (coal and the burning one)
+        public static bool DropPockets => Knobs.Get("ring1_death_drop_pockets", 1f) > 0f;
+        public static float FuelLoss => Mathf.Clamp01(Knobs.Get("ring1_death_fuel_loss", 0.5f));
 
         public static bool HasHeater(Engineer en) => en && en.CountOf(OreType.HeaterII) > 0;
         public static float Max(int id) => HasHeater(Cmds.Who(id)) ? HeaterS : FullS;
@@ -32,9 +40,11 @@ namespace GrandEngine
             var en = Cmds.Who(p.id);
             bool warm = en && Heat.WarmAt(en.transform.position);
             float was = p.warm;
-            if (warm) p.warm = Mathf.Min(max, p.warm + max / RefillS * dt);
+            bool hold = warm && BunkCold && !Heat.HotAt(en.transform.position); // HARD-1: warm but no heat: just above freezing
+            if (hold) { float f = Mathf.Min(BunkFloor, max); p.warm = p.warm < f ? Mathf.Min(f, p.warm + max / RefillS * dt) : Mathf.Max(f, Mathf.Min(p.warm, max) - dt); }
+            else if (warm) p.warm = Mathf.Min(max, p.warm + max / RefillS * dt);
             else p.warm = Mathf.Max(0f, Mathf.Min(p.warm, max) - dt);
-            if (!warm) { Cross(p, was, Warn1); Cross(p, was, Warn2); }
+            if (!warm || hold) { Cross(p, was, Warn1); Cross(p, was, Warn2); }
             if (was > 0f && p.warm <= 0f) Telemetry.Log("warm_empty", "player", p.id);
             return p.warm <= 0f ? Fight.DiverHp / DeadS * dt : 0f;
         }
@@ -49,11 +59,24 @@ namespace GrandEngine
         public static float Down(PlayerState p)
         {
             var en = Cmds.Who(p.id);
-            var d = en ? Sack.Drop(p.id, en.transform.position) : null;
+            var d = en ? Sack.Drop(p.id, en.transform.position, DropPockets) : null;
+            BurnHalf(FuelLoss);
             p.spilled = d == null ? 0 : d.ore.Count;
             Sledge.Unhook(p.id); // W2 F4: a fall drops the harness; the sledge stays where it was
             p.warm = -1f; // full again on waking
             return WakeS;
+        }
+        // HARD-1: the home fire loses `share` of the fuel it has left (whole coals out of the store, the rest off the burning one)
+        public static void BurnHalf(float share)
+        {
+            var h = HomeHeat.I;
+            if (h == null || share <= 0f) return;
+            float burn = h.StoveBurnS, left = h.Coal * burn + Mathf.Max(0f, h.burnLeft), keep = left * (1f - share);
+            int coal = h.burnLeft > 0f ? Mathf.Max(0, Mathf.CeilToInt(keep / burn - 1e-4f) - 1) : Mathf.FloorToInt(keep / burn + 1e-4f);
+            while (h.Coal > coal) h.TakeAt(h.Coal - 1);
+            if (h.burnLeft > 0f) h.burnLeft = Mathf.Max(0.01f, keep - coal * burn);
+            Stove.SyncHeat(h.PointName);
+            Telemetry.Log("death_fuel_loss", "left_s", Mathf.Round(left), "keep_s", Mathf.Round(keep));
         }
         // the sim puts you at the bunk as you wake (the view only follows): you never wake on top of the sack you left
         public static void Wake(PlayerState p) { var en = Cmds.Who(p.id); if (en) en.transform.position = Engineer.WakePos; }

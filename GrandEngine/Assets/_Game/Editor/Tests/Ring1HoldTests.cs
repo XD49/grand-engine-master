@@ -59,7 +59,7 @@ namespace GrandEngine.Tests
         public void R14_Ruin_HeldERepairs_ForScrap_StovesComeBackColdAndEmpty_ClearingGivesScrap()
         {
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // rubble Destroy in edit mode
-            Player(W(T, 1.2f));
+            Player(W(T, 1.2f)); Knobs.Set("ring1_repair_share", 0); // the R14 flat cost (HARD-1 has its own tests)
             var c = Chest.Make(T); Ruin.Break(c);
             Assert.IsNull(Grid.At(T), "the chest died"); var r = Ruin.At(T); Assert.IsNotNull(r, "a ruin stays");
             Assert.AreSame(r, Ring1Hold.NearRuin(en.transform.position), "the held E's target");
@@ -95,6 +95,7 @@ namespace GrandEngine.Tests
             Assert.IsNull(Grid.At(Grid.ToTile(Ring1.BunkPos)), "no building there: nothing to break or fuel");
             Assert.AreEqual(Knobs.Get("ring1_bunk_warm_m", 2.5f), Heat.Points.Find(p => p.name == "bunk").r, 1e-4f, "its radius is the knob");
 
+            Knobs.Set("ring1_heal_bunk_only", 0); Knobs.Set("ring1_bunk_cold", 0); // the R14 rule (HARD-1 has its own tests)
             Player(Ring1.BunkPos); var ps = Players.Get(0); ps.hp = 50f;
             for (int i = 0; i < 100; i++) Players.Tick(Dt);
             Assert.AreEqual(50f + 10f * Ring1Hold.Creep, ps.hp, 0.5f, "full warmth at the bunk: health creeps at ring1_hp_creep_hps");

@@ -83,8 +83,8 @@ namespace GrandEngine.Tests
             en = Engineer.Make(W(T, 0f, 8f)); Engineer.I = en;
             var site = Chest.Make(T + new Vector2Int(0, -30)); // a site to raid (with none left, they leave)
             var r = Ring1Enemy.Spawn(1, W(T, 0f))[0];
-            var at = r.pos; Run(1f);
-            Assert.AreEqual(Knobs.Get("ring1_enemy_speed", 5f), (r.pos - at).magnitude, 0.4f, "5 m in a second, at the player 8 m off");
+            var at = r.pos; Run(0.5f); // HARD-1: 7 m/s would close the 8 m inside a second
+            Assert.AreEqual(Knobs.Get("ring1_enemy_speed", 7f) * 0.5f, (r.pos - at).magnitude, 0.4f, "ring1_enemy_speed, at the player 8 m off");
             int hitsTaken = 0; float hp = en.hp;
             for (float t = 0f; t < 10f && !en.Dead; t += 0.05f) { Run(0.05f); if (en.hp < hp - 0.01f) hitsTaken++; hp = en.hp; }
             Assert.IsTrue(en.Dead, "it kills the player"); Assert.AreEqual(4, hitsTaken, "in 4 hits");

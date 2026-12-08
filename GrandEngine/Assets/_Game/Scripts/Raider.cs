@@ -67,7 +67,7 @@ namespace GrandEngine
         float HitMult => grown ? Knobs.Get("grown_hit_mult", 1.25f) : 1f;
         public float MaxHp => (grown ? Knobs.Get("grown_hp_mult", 2f) : 1f) * BaseHp;
         float BaseHp => ring1 ? Ring1Enemy.Hp : ranged ? Knobs.Get("ranged_hp", 15f) : caller ? Knobs.Get("caller_hp", 12f) : brute ? (v2 ? Knobs.Get("knocker_v2_hp", 60f) : Knobs.Get("fight_knocker_hp", 12f)) : hunter ? Knobs.Get("fight_hunter_hp", 6f) : Knobs.Get("fight_siphon_hp", 3f);
-        float Speed => ring1 ? Knobs.Get("ring1_enemy_speed", 5f) : ranged ? (rBack ? Knobs.Get("ranged_back_speed", 1.5f) : Knobs.Get("ranged_speed", 1.5f)) : caller ? Knobs.Get("caller_speed", 3f) : hunter ? Knobs.Get("fight_hunter_speed", 6f) : brute ? (v2 ? V2Speed : chargeT > 0 ? Knobs.Get("fight_knocker_charge_speed", 6f) : Knobs.Get("fight_knocker_speed", 2.4f)) : fleeing && loot.Count > 0 ? 3.4f : Knobs.Get("fight_siphon_speed", 5f);
+        float Speed => ring1 ? Knobs.Get("ring1_enemy_speed", 7f) : ranged ? (rBack ? Knobs.Get("ranged_back_speed", 1.5f) : Knobs.Get("ranged_speed", 1.5f)) : caller ? Knobs.Get("caller_speed", 3f) : hunter ? Knobs.Get("fight_hunter_speed", 6f) : brute ? (v2 ? V2Speed : chargeT > 0 ? Knobs.Get("fight_knocker_charge_speed", 6f) : Knobs.Get("fight_knocker_speed", 2.4f)) : fleeing && loot.Count > 0 ? 3.4f : Knobs.Get("fight_siphon_speed", 5f);
         float HitDmg => (brute ? Knobs.Get("fight_knocker_hit", 35f) : Knobs.Get("fight_siphon_hit", 25f)) * HitMult;
         // Knocker size (director 12-05): the model is fight_knocker_model_m tall (5.4) and plays like it. Reach, lunge, the
         // collider and the smash range scale by this over the 2.2 m it was tuned at. 1 for the grey box (fight_knocker_model 0).
@@ -594,6 +594,18 @@ namespace GrandEngine
             Telemetry.Log("siphon_shoulder");
         }
 
+        // HARD-1: ring 1 chasing turns at most ring1_enemy_turn_dps (90): it runs faster than you but you can sidestep it.
+        // 0 = the old turn-on-the-spot Step.
+        void R1Step(Vector3 want, float dt)
+        {
+            float tdps = Knobs.Get("ring1_enemy_turn_dps", 90f);
+            if (tdps <= 0f) { Step(want, dt); return; }
+            var fwd = rot * Vector3.forward; fwd.y = 0f;
+            if (fwd.sqrMagnitude < 1e-6f) fwd = want; else fwd.Normalize();
+            var h = Vector3.RotateTowards(fwd, want, tdps * Mathf.Deg2Rad * dt, 0f); h.y = 0f; h.Normalize();
+            pos += h * Speed * DragMult * dt;
+            rot = Quaternion.LookRotation(h);
+        }
         void Step(Vector3 dir, float dt, float mult = 1f)
         {
             pos += dir * Speed * mult * DragMult * dt;

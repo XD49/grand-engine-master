@@ -195,6 +195,13 @@ namespace GrandEngine
             for (int i = 0; i < Points.Count; i++) { var d = Points[i].pos - w; d.y = 0f; if (Points[i].r > 0f && d.sqrMagnitude <= Points[i].r * Points[i].r) return true; }
             return !Ring1.On && InRing(Grid.ToTile(w)); // R6b (Lead): in ring 1 only the heat points warm; the old tile ring does not
         }
+        // HARD-1: is any point covering w giving off heat (heat > 0)? The bunk's spot covers but gives none (build rule 1: ask what
+        // the field gives off here, never what the source is)
+        public static bool HotAt(Vector3 w)
+        {
+            for (int i = 0; i < Points.Count; i++) { var d = Points[i].pos - w; d.y = 0f; if (Points[i].r > 0f && Points[i].heat > 0f && d.sqrMagnitude <= Points[i].r * Points[i].r) return true; }
+            return !Ring1.On && InRing(Grid.ToTile(w));
+        }
         static bool Linked(Vector2Int a, Vector2Int b) => (a - b).sqrMagnitude <= LinkM * LinkM + 1e-3f;
         static bool LiveNode(Building b) => IsNode(b) && !b.wrecked && b.Alive;
         // PF-5 item 2: would a Tap or Shaft placed at this tile have heat now? Read only (the ghost asks). As Join would put it: in the

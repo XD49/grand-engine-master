@@ -7,7 +7,7 @@ namespace GrandEngine
     //   A grey-box four-legged walker. It is a Raider (the same plain-data brain, stepping, view, collider the gun hits), with a
     //   brain of its own here: every think it asks Sides.Pick for a target (whoever shot it; else a fighter of another side within
     //   ring1_enemy_aggro_m 12; else the nearest building of another side, tie: more heat) and deals every hit through Sides.Hit.
-    //   It never asks what a building is. Speed ring1_enemy_speed 5 (player run 6, walking while shooting 3). Dies to
+    //   It never asks what a building is. Speed ring1_enemy_speed 7 (HARD-1; player run 6, walking while shooting 3). Dies to
     //   ring1_enemy_hits 5 pistol hits; ring1_enemy_hit 25 a hit, so 4 hits kill the player. A building takes 1 hp a second off
     //   its ring 1 toughness (Sides.BreakHp: 8 s, belt 2 s; the home heat source ring1_home_break_s 20 s).
     public static class Ring1Enemy
@@ -103,7 +103,7 @@ namespace GrandEngine
                 if (d <= reach + 0.6f) { Sides.Hit(r1Foe, Knobs.Get("ring1_enemy_hit", 25f), to.normalized, this); Telemetry.Log("ring1_enemy_hit"); }
                 return;
             }
-            if (d > reach) { Step(to / Mathf.Max(0.001f, d), dt); return; }
+            if (d > reach) { R1Step(to / Mathf.Max(0.001f, d), dt); return; } // HARD-1: limited turning
             Face(r1Foe.At);
             float bite = Knobs.Get("ring1_enemy_bite_s", 1f); // a building loses 1 hp a second of biting
             if (!r1Foe.Mobile && r1Biting != r1Foe) { r1Biting = r1Foe; actT = bite; }
@@ -153,7 +153,7 @@ namespace GrandEngine
             if (r4)
             {
                 bool mv = (r.pos - r.prevPos).sqrMagnitude > 1e-6f;
-                r4.SetMove(transform.position, body.rotation.eulerAngles.y, mv ? Knobs.Get("ring1_enemy_speed", 5f) : 0f,
+                r4.SetMove(transform.position, body.rotation.eulerAngles.y, mv ? Knobs.Get("ring1_enemy_speed", 7f) : 0f,
                     Mathf.DeltaAngle(r.prevRot.eulerAngles.y, r.rot.eulerAngles.y) / Mathf.Max(dt, 1e-3f), null);
                 return;
             }
