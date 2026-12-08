@@ -120,3 +120,8 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 
 - Director: set up a revised plan. Identify what makes one game loop possible for ring 1; next week code the whole loop and leave tokens for fine tuning. "What we have this week wasn't enough for me to judge if the Factorio + Helldivers was fun or not." Factorio + Helldivers stays as it is; next week is a branch to explore the new direction, with the whole system roughly coded so we can see what is right and wrong, or drop it.
 - Lead wrote `reports/Lead - Week plan 11-18 Dec (draft).md` (nine steps = one whole loop, branch explore/frontier-ring1, pass 1 whole and ugly then tune, jobs R1-R9, token shares, cut list). Awaits approval.
+
+## Talk 28 (8 Dec, evening): week plan approved with the cold upgrade (director)
+
+- Director: "Agree with one addition. Cold upgrade. Same as Subnautica oxygen. This is the cap of how far we can walk out and mine or explore." Also: identify all new game mechanics and design each, or reference another game.
+- Lead: week plan marked approved, now ten steps (heater II added). Mechanics sheet written: `reports/Lead - Ring 1 mechanics (draft).md` (13 mechanics, each with its reference game and a first rule). Jobs go out at the reset, Fri 11 Dec 22:00.

@@ -19,4 +19,6 @@ Agreed by him that day:
 - Machines whose work we can see; key parts fetched from outside per ring (2 in ring 2, 3 in ring 3). Reference for factory feel: Minecraft Create mod, but keep it simple.
 - "A more scarce Factorio".
 
+**Week plan 11-18 Dec approved 8 Dec** (`reports/Lead - Week plan 11-18 Dec (draft).md`): the whole ring 1 loop, ten steps, on branch `explore/frontier-ring1`; main (Factorio + Helldivers) untouched and tagged; pass 1 whole and ugly by Mon 14 Dec, then tuning; Coder 1 + Coder 2 + QA PC1; he decides keep/change/drop on Fri 18 Dec. He added the cold upgrade (heater tiers, like Subnautica oxygen tanks). Mechanics sheet with references: `reports/Lead - Ring 1 mechanics (draft).md` (he wants every new mechanic designed or referenced from another game). His reason: last week gave him nothing whole to judge.
+
 **How to apply:** at the reset (Fri 11 Dec 22:00) turn the brief into coder jobs and present the plan; numbers in the brief are untested starting values. He prefers the simpler rule when I offer a clever one. Related: [[dream-game-vision]], [[planning-only-until-reset]], [[always-frank]], [[side-mechanic-layers]].

@@ -1,6 +1,6 @@
-# Week plan, Fri 11 Dec to Fri 18 Dec (DRAFT, needs the director's approval)
+# Week plan, Fri 11 Dec to Fri 18 Dec (APPROVED 8 Dec, with the cold upgrade added)
 
-Written by the Lead on Tue 8 Dec 2026. Asked for by the director: "identify what makes 1 game loop possible for ring 1... next week we can code the whole game loop and leave some tokens for fine tuning... a branch for idea exploration... the whole system roughly coded up, so we know where things are right and wrong, or if we should drop the idea."
+Written by the Lead on Tue 8 Dec 2026. **Director, 8 Dec: "Agree with one addition. Cold upgrade. Same as Subnautica oxygen."** The design of every new mechanic is in `reports/Lead - Ring 1 mechanics (draft).md`. Asked for by the director: "identify what makes 1 game loop possible for ring 1... next week we can code the whole game loop and leave some tokens for fine tuning... a branch for idea exploration... the whole system roughly coded up, so we know where things are right and wrong, or if we should drop the idea."
 
 ## The goal
 
@@ -20,13 +20,14 @@ The player must be able to do all of this in one sitting of 60 to 90 minutes:
 2. Walk out into the cold, lose warmth, and reach the ore field 80 m away.
 3. Mine by hand and carry a sack home. Die if the warmth runs out.
 4. Build a cart and haul bigger loads.
-5. Build a field burner at the ore to stay warm there.
-6. Be visited by machines that come for that heat, and fight them with the gun and a turret.
-7. Place several drills and pay for a belt home, tile by tile.
-8. See the visits grow with the heat of the drills, and hold the field.
-9. Reach a recipe that needs a key part that is not in this field. That is the end of the slice.
+5. Craft a better heater (the cold upgrade) and stay out longer.
+6. Build a field burner at the ore to stay warm there.
+7. Be visited by machines that come for that heat, and fight them with the gun and a turret.
+8. Place several drills and pay for a belt home, tile by tile.
+9. See the visits grow with the heat of the drills, and hold the field.
+10. Reach a recipe that needs a key part that is not in this field. That is the end of the slice.
 
-If any one of the nine is missing on Monday, the loop is not whole and the week has failed its goal.
+If any one of the ten is missing on Monday, the loop is not whole and the week has failed its goal.
 
 ## What we already have and what is new
 
@@ -53,17 +54,17 @@ Most of the loop is rewiring what exists. The truly new pieces are the cart, han
 
 Last week we went deep on parts (speed work, the recode) and never closed a loop, so there was nothing to judge. This week the order is turned round:
 
-- **Pass 1, whole and ugly.** Every one of the nine steps at its smallest working size before anything is improved. Grey boxes, placeholder numbers, today's models.
+- **Pass 1, whole and ugly.** Every one of the ten steps at its smallest working size before anything is improved. Grey boxes, placeholder numbers, today's models.
 - **Pass 2, tune.** Only after the director has played pass 1.
 - **Every job has a cap.** A job that runs over its cap is cut smaller, not extended.
-- **Nothing outside the nine steps.** No new art, no new enemy models, no new sound, no speed work, no screens beyond a warmth bar and a heat number.
+- **Nothing outside the ten steps.** No new art, no new enemy models, no new sound, no speed work, no screens beyond a warmth bar and a heat number.
 
 ## Jobs
 
 | Job | What | Who |
 |---|---|---|
 | R1 | Branch and tag; ore out of the warm area, scrap pile in, field at 80 m | Coder 1 |
-| R2 | Warmth: drain in the cold, refill at heat, death and respawn, one bar | Coder 2 |
+| R2 | Warmth: drain in the cold, two warnings, refill at heat, death and return, one bar; heater II as the cold upgrade | Coder 2 |
 | R3 | Hand mining and the sack | Coder 1 |
 | R4 | The cart | Coder 1 |
 | R5 | The field burner | Coder 2 |
@@ -71,7 +72,7 @@ Last week we went deep on parts (speed work, the recode) and never closed a loop
 | R7 | Many drills per field; slow belts paid per tile | Coder 1 |
 | R8 | The key part recipe that ends the slice | Coder 1 |
 | R9 | One blizzard | Coder 2, only if tokens allow |
-| Q1 | A bot run that walks the nine steps, on every merge into the branch | QA on PC1 |
+| Q1 | A bot run that walks the ten steps, on every merge into the branch | QA on PC1 |
 
 Coder 1 and Coder 2 work in separate files as before. The Lead reviews and merges into the branch.
 
@@ -93,7 +94,7 @@ This is a plan, not a promise: I cannot measure a job's cost before it runs. The
 3. The cart's own model and physics: it becomes a bigger sack that slows the walk.
 4. Growth of visits with heat (R6 keeps a fixed visit).
 
-The nine steps stay; only their depth is cut.
+The ten steps stay; only their depth is cut.
 
 ## Days
 
@@ -101,7 +102,7 @@ The nine steps stay; only their depth is cut.
 |---|---|
 | Fri 11 Dec 22:00 | Reset. Jobs go out. |
 | Sat 12 and Sun 13 Dec | Pass 1. |
-| Mon 14 Dec | A build the director can play from step 1 to step 9. |
+| Mon 14 Dec | A build the director can play from step 1 to step 10. |
 | Mon 14 to Thu 17 Dec | He plays; tuning from his notes. |
 | Fri 18 Dec | He decides: keep, change or drop. |
 
@@ -116,9 +117,9 @@ The nine steps stay; only their depth is cut.
 
 Lead, Coder 1, Coder 2, QA on PC1. Art, Layout, UI, Sound, GM and Systems stay parked this week.
 
-## Needs the director's yes
+## Approved by the director on 8 Dec
 
 1. The branch plan (main untouched, `explore/frontier-ring1`).
-2. The nine steps as the definition of "whole".
+2. The ten steps as the definition of "whole".
 3. The cut list and its order.
 4. The token shares.
