@@ -152,5 +152,36 @@ namespace GrandEngine.Tests
             if (reaches) Assert.LessOrEqual(best, reach, "it brakes in the turn and gets in reach within 8 s");
             else Assert.Greater(best, reach, "without the brake it only circles");
         }
+
+        // PLAY-0b (Lead call): a raider keeps the building it picked until it is wrecked or ring1_enemy_commit_s passes (0 = the old re-pick)
+        [TestCase(6f)]
+        [TestCase(0f)]
+        public void Play0b_Enemy_KeepsItsBuilding_UntilTheCommitRunsOut(float commit)
+        {
+            Knobs.Set("ring1_enemy_commit_s", commit);
+            var c = Grid.ToWorld(T);
+            en = Engineer.Make(c + new Vector3(0f, 0f, 300f)); Engineer.I = en; // far out of its reach: only buildings count
+            var a = Chest.Make(T + new Vector2Int(20, 0)); var b = Chest.Make(T + new Vector2Int(-60, 0));
+            var r = Ring1Enemy.Spawn(1, c)[0];
+            for (int i = 0; i < 12; i++) { Raider.StepAll(0.05f); Cmds.ApplyAll(); }
+            Assert.AreSame(a, r.r1Foe, "it picks the nearer building");
+            r.pos = Grid.ToWorld(T + new Vector2Int(-58, 0)); // now the other one is right beside it
+            for (int i = 0; i < 30; i++) { Raider.StepAll(0.05f); Cmds.ApplyAll(); }
+            if (commit > 0f) Assert.AreSame(a, r.r1Foe, "it keeps the building it picked");
+            else { Assert.AreSame(b, r.r1Foe, "commit 0: it re-picks at once"); return; }
+            for (int i = 0; i < 120; i++) { Raider.StepAll(0.05f); Cmds.ApplyAll(); }
+            Assert.AreSame(b, r.r1Foe, "after ring1_enemy_commit_s it picks again");
+        }
+
+        // PLAY-0b (Lead call): the home fire's repair costs ring1_repair_home_scrap (10); other buildings keep the share rule
+        [Test]
+        public void Play0b_HomeRepair_Costs10Scrap()
+        {
+            var g = new GameObject("ruin"); var home = g.AddComponent<Ruin>(); home.stove = HomeHeat.PointNameC;
+            var g2 = new GameObject("ruin2"); var other = g2.AddComponent<Ruin>(); other.kind = BKind.Belt;
+            Assert.AreEqual(10, Ring1Hold.ScrapCostFor(home));
+            Assert.AreEqual(Mathf.Max(Knobs.GetI("ring1_repair_min_scrap", 2), Mathf.CeilToInt(Ring1Hold.PriceOf(other) * Knobs.Get("ring1_repair_share", 0.5f) - 1e-4f)), Ring1Hold.ScrapCostFor(other));
+            Object.DestroyImmediate(g); Object.DestroyImmediate(g2);
+        }
     }
 }

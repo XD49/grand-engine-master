@@ -211,6 +211,7 @@ namespace GrandEngine
         void CarryPlate(Engineer en, float s, float W, float H)
         {
             if (Fight.On || EngineCore.I.AtLever || en.hp < Fight.DiverHp || en.Dead) return; // the health plate takes the corner
+            if (Sack.On) return; // PLAY-0b: ring 1 shows one count, the sack's (Sack HUD)
             bool pw = Power.Blackout > 0; // lean HUD: POWER x0.5 cut (the COLD ring says it; a once-hint the first time)
             float k = carryK; if (k <= 0.01f) return; // ui-carry-autohide A: shows only when it matters (CarryUpdate)
             float bottom = W / 2 - 376 * s < 340 * s ? 990 * s : H - 8 * s; // 5:4: lift above the slot row

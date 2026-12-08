@@ -357,7 +357,7 @@ namespace GrandEngine
             // PF-2: the building under the crosshair: E opens it, right mouse held picks it up (gun out: right mouse stays aim)
             var aimB = IsoCamera.Third && AimB != null && !(AimB is EngineDock) && !AimB.wrecked ? AimB : null;
             var openB = aimB != null && Hud.Openable(aimB) ? aimB : null;
-            var unlit = Ring1Hold.Unlit(p); var ruinAt = unlit == null ? Ring1Hold.NearRuin(p, transform.forward) : null; // R14: hold E to relight or repair
+            var unlit = Ring1Save.AtBed(p) ? null : Ring1Hold.Unlit(p); var ruinAt = unlit == null ? Ring1Hold.NearRuin(p, transform.forward) : null; // R14: hold E to relight or repair
             bool fix = unlit != null ? Ring1Hold.HasCoal(unlit, this) : ruinAt != null && CountOf(OreType.Scrap) >= Ring1Hold.ScrapCostFor(ruinAt);
             if (fix) openB = null; // E is the hold, not the window
             bool sleep = !fix && unlit == null && ruinAt == null && Ring1Save.AtBed(p); // SAVE-1: hold E at the bunk to sleep (the one save)
@@ -398,6 +398,7 @@ namespace GrandEngine
             else if (wreck != null) Hint = "Repairing... walk past wrecks to fix them";
             else if (unlit != null || ruinAt != null) Hint = Ring1Hold.Hint(this, unlit, ruinAt); // R14
             else if (sleep) Hint = Ring1Save.Hint(); // SAVE-1
+            else if (Hopper.NearWithOre(this)) Hint = "Empty sack"; // PLAY-0b: the one thing you do at the hopper (standing here empties it)
             else if (aimB != null && freeHands && !(Builder.I && Builder.I.on)) Hint = AimHint(aimB, openB != null); // PF-2; PF-3 item 9: not while a building is in hand (its ghost talks)
             else if (IsoCamera.Third && freeHands && (FarB != null || (FarTile.HasValue && OrePatches.HasOre(FarTile.Value)))) Hint = Tune.TooFar; // PF-3
             else if (!IsoCamera.Third && freeHands && !(Builder.I && Builder.I.on) && ((Builder.HoverB != null && Builder.HoverFar) || (Builder.HoverB == null && Builder.MouseOre.HasValue && Builder.MouseOreFar))) Hint = Tune.TooFar; // PF-3: the build view's mouse, the same line
@@ -410,7 +411,7 @@ namespace GrandEngine
             else if (atEngine && eng.CanIgnite) Hint = eng.Smelting ? HF + ": ignite again (the next batch queues, the engine stays hot)" : eng.Warm ? HF + $": ignite within {eng.CoolIn:0}s to keep the engine hot" : HF + ": ignite the engine";
             else if (atEngine && eng.State == EngineState.Idle && eng.QueueFull && eng.Count > 0) Hint = $"Smelting queue full ({eng.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}): ignite when a batch finishes ({eng.queue[0].Left:0}s)";
             else if (forge != null) Hint = $"Hold E: collect charges ({forge.Catalysts})";
-            else if (areaPick) { HintPick = areaFits > 0; Hint = areaFits > 0 ? $"Hold E: {areaN}" : $"Pack full ({Pack.Cap} slots)"; } // job 2e: icon + count only // PF-4 item 5 (review: below every other E use)
+            else if (areaPick) { HintPick = areaFits > 0; Hint = areaFits > 0 ? $"Hold E: pick up {areaN}" : $"Pack full ({Pack.Cap} slots)"; } // job 2e: icon + count only // PF-4 item 5 (review: below every other E use)
             else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? (Sack.On ? $"Sack full ({Sack.Cap})" : $"Pack full ({Pack.Cap} slots)") : $"Hold right mouse: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
             else if (Full) Hint = $"Pack full ({Pack.Cap} slots)";
             else if (FieldBurner.HintFor(this) is string burnerHint) Hint = burnerHint; // R5
@@ -419,7 +420,7 @@ namespace GrandEngine
 
             bool holdingB = Builder.I && Builder.I.on; // PF-3 item 9: a building in hand: left mouse places, R turns the ghost (the Builder)
             if (aimB != null && freeHands && !holdingB && In.Down(K.Rotate) && aimB.CanRotate) Cmds.Send(new Cmd { kind = CmdKind.Rotate, tile = aimB.origin, dir = -1 }); // PF-3: R turns it in place
-            if (aimB != null && freeHands && In.RightHeld && Builder.I) { Builder.I.HoldRemove(aimB.origin); mineProgress = 0; return; } // PF-2
+            if (aimB != null && freeHands && In.RightHeld && Builder.I && !(aimB is Hopper && Hopper.NearWithOre(this, 1e3f))) { Builder.I.HoldRemove(aimB.origin); mineProgress = 0; return; } // PF-2
             if (openB != null && freeHands && In.Down(K.Interact) && Hud.ClosedByE != Time.frameCount) { Hud.OpenWindow(openB); eLatch = true; mineProgress = 0; actT = 0; return; } // PF-2
             if (openB != null && freeHands && !holdingB && In.LeftDown) { Hud.OpenWindow(openB); mineProgress = 0; actT = 0; return; } // PF-3 item 9: left mouse with nothing to place opens
             bool rightMine = freeHands && In.RightHeld && oreTile.HasValue && (IsoCamera.Third || Builder.MouseOre == oreTile); // PF-2: right mouse held mines too; PF-3: in the build view, the ore tile under the mouse

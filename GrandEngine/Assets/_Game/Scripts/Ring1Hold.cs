@@ -24,6 +24,7 @@ namespace GrandEngine
         // ring1_repair_min_scrap, paid in scrap. ring1_repair_share 0 = the old flat ring1_repair_scrap.
         public static int ScrapCostFor(Ruin r)
         {
+            if (r != null && r.stove == HomeHeat.PointNameC) return Mathf.Max(0, Knobs.GetI("ring1_repair_home_scrap", 10)); // PLAY-0b (Lead): the home fire costs 10 scrap
             if (kShare.V <= 0f || r == null) return ScrapCost;
             return Mathf.Max(Mathf.Max(0, kMinScrap.I), Mathf.CeilToInt(PriceOf(r) * kShare.V - 1e-4f));
         }
