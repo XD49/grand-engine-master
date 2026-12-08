@@ -49,7 +49,8 @@ namespace GrandEngine
             if (!wrecked && on)
             {
                 if (burnLeft <= 0f && Coal > 0 && !burntOut) { TakeAt(Coal - 1); burnLeft = StoveBurnS; }
-                if (burnLeft > 0f) { burnLeft -= dt; if (burnLeft <= 0f && Coal > 0) { TakeAt(Coal - 1); burnLeft += StoveBurnS; } else if (burnLeft <= 0f && Ring1.On) burntOut = true; }
+                if (burnLeft > 0f) { burnLeft -= dt * Storm.FuelMult; // STORM-1: x1.5 in a storm
+                    if (burnLeft <= 0f && Coal > 0) { TakeAt(Coal - 1); burnLeft += StoveBurnS; } else if (burnLeft <= 0f && Ring1.On) burntOut = true; }
             }
             if (shownLit != Lit) { shownLit = Lit; SyncHeat(PointName); Telemetry.Log(Lit ? "stove_lit" : "stove_out", "name", PointName); }
             if (!Lit) Sleep(); // off, wrecked or empty: cold, asleep until coal, a switch or a repair wakes it

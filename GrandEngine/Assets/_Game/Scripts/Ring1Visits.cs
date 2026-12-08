@@ -102,7 +102,7 @@ namespace GrandEngine
         {
             s.called = true;
             float a = Random.value * Mathf.PI * 2f; s.dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-            if (Application.isPlaying) Sfx.RaidWarningAt(s.at + s.dir * FromM, "ring1");
+            if (Application.isPlaying && !Feel.FeelCore.MuteOld("horn")) Sfx.RaidWarningAt(s.at + s.dir * FromM, "ring1");
             Telemetry.Log("ring1_far_call", "heat", s.heat, "x", s.at.x, "z", s.at.z);
             Called?.Invoke(s);
         }

@@ -18,7 +18,7 @@ namespace GrandEngine.Feel
 
         public readonly FeelCore.Watch<Raider> Raiders = new FeelCore.Watch<Raider>();
         public readonly FeelCore.Watch<Building> Buildings = new FeelCore.Watch<Building>();
-        public float Red, Frost, hornIn = -1f, hornPan, heartT, breathT, lastHp = -1f; public bool RaidOn, FirstHit, wasLosing;
+        public float Red, Frost, hornIn = -1f, hornPan, heartT, breathT, lastHp = -1f; public bool RaidOn, FirstHit, wasLosing; int loads = Ring1Save.Loads;
         Texture2D edge, frostTex; ParticleSystem breath, sparks;
         // a small pool of bits thrown out on demand (sparks, breath): size m, life s, speed m/s, gravity, growth over life (> 0 = soft and see-through)
         public static ParticleSystem Bits(Transform parent, string name, Color c, float size, float life, float speed, float gravity, float grow)
@@ -46,6 +46,7 @@ namespace GrandEngine.Feel
         public void Step(float dt)
         {
             if (!Ring1.On || K("on", 1f) < 0.5f) { Red = Frost = 0f; FeelSound.WindLevel(0f); return; }
+            if (loads != Ring1Save.Loads) { loads = Ring1Save.Loads; Raiders.Clear(); Buildings.Clear(); lastHp = -1f; } // a loaded world: its first look is never a hit
             HitGiven(); HitTaken(dt); Raid(dt); Cold(dt);
         }
 
@@ -85,6 +86,7 @@ namespace GrandEngine.Feel
         {
             bool on = FeelCore.On("horn"); float s = K("horn_str", 1f);
             if (hornIn >= 0f) { hornIn -= dt; if (hornIn < 0f && on) FeelSound.Play(FeelSound.Horn, s, 1f, hornPan); }
+            // NOTE: reads every building every frame. Fine for ring 1; must move to events before the scale work (20k belts).
             Buildings.Begin(); foreach (var b in Grid.all) Buildings.See(b, b.hp < 0f ? b.MaxHp : b.hp, b.wrecked); // hp -1 = full
             Buildings.End(b => false);
             if (RaidOn && !FirstHit && Buildings.Hits.Count > 0) { FirstHit = true; if (on) FeelSound.Play(FeelSound.HornHard, s, 1f, hornPan); }

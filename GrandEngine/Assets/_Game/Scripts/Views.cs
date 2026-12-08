@@ -99,13 +99,14 @@ namespace GrandEngine
         // where the building's look stands (the old building GameObject's position); its sim Centre if it has no view
         public static Vector3 PosOf(Building b) { var v = Get(b.id); return v ? v.transform.position : b.Centre; }
         // the building left the world: its view (and the GameObject) goes
+        public static System.Func<Building, View, bool> Keep;
         public static void Despawn(Building b)
         {
             if (b == null) return;
             var v = Get(b.id);
-            if (v == null) return;
-            Remove(v);
-            Kill(v.gameObject);
+            if (v != null) Remove(v);
+            if (Keep != null && Keep(b, v)) return; // FEEL-1b: the feel layer is told of every building that goes; it may take a LOST one's view, drop it and destroy it itself
+            if (v != null) Kill(v.gameObject);
         }
         static void Kill(GameObject go) { if (Application.isPlaying) Object.Destroy(go); else Object.DestroyImmediate(go); }
         // every view, drawn in one loop each frame (brief 7 speed); a view with no id is drawn too, as its own LateUpdate did

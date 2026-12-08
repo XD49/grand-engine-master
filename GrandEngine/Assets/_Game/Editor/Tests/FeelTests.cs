@@ -80,6 +80,9 @@ namespace GrandEngine.Tests
             var site = new Ring1Visits.Site { at = en.transform.position, dir = Vector3.right }; f.OnCalled(site);
             int n1 = FeelSound.Played; for (float t = 0f; t < 9.5f; t += 0.05f) f.Step(0.05f); Assert.AreEqual(n1, FeelSound.Played, "no horn yet at 9.5 s");
             for (float t = 0f; t < 1f; t += 0.05f) f.Step(0.05f); Assert.AreEqual(n1 + 1, FeelSound.Played, "the horn, 10 s after the game's call (10 s before they come)");
+            Assert.IsNotNull(FeelSound.Ting, "the clips exist before the first sound"); Assert.IsTrue(FeelCore.MuteOld("hit"), "the game's own hit sound is quiet under mine");
+            Knobs.Set("feel_hit", 0f); Assert.IsFalse(FeelCore.MuteOld("hit"), "but not when my hit effect is off"); Knobs.Set("feel_hit", 1f);
+            Knobs.Set("feel_mute_old", 0f); Assert.IsFalse(FeelCore.MuteOld("hurt")); Knobs.Set("feel_mute_old", 1f);
             Knobs.Set("feel_on", 0f); int n2 = FeelSound.Played; Players.Get(en.id).hp -= 25f; f.Step(0.05f);
             Assert.AreEqual(n2, FeelSound.Played, "feel_on 0: silent"); Assert.AreEqual(0f, f.Red, 1e-4f);
         }
@@ -92,22 +95,43 @@ namespace GrandEngine.Tests
             Assert.Less(FeelCore.OrePitch(2), FeelCore.OrePitch(1)); Assert.Less(FeelCore.OrePitch(1), FeelCore.OrePitch(0)); Assert.AreEqual(1.36f, FeelCore.OrePitch(0), 1e-3f, "the last swing: three steps up");
         }
 
-        // the world layer on the real game: a placed building thumps, a pick-up ticks, and its hooks survive the game SETTING its own
+        // the world layer on the real game: a placed building thumps, a pick-up ticks, and the game's own listeners sit beside mine
         [Test]
-        public void World_AnswersAPlace_AndAPickUp_AndKeepsItsHooksWhenTheGameSetsItsOwn()
+        public void World_AnswersAPlace_AndAPickUp_BesideTheGamesOwnListeners()
         {
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
-            go = new GameObject("feel world test"); var w = go.AddComponent<FeelWorld>(); en = Engineer.Make(Grid.ToWorld(new Vector2Int(60, -120)));
-            w.Step(0.05f); int n0 = FeelSound.Played;
+            go = new GameObject("feel world test"); var w = go.AddComponent<FeelWorld>(); w.Hook(); en = Engineer.Make(Grid.ToWorld(new Vector2Int(60, -120)));
+            w.Step(0.05f);
             w.OnResult(new Cmd { kind = CmdKind.Place, tile = new Vector2Int(61, -120) }, new CmdResult { code = 1 });
-            Assert.AreEqual(1, w.Placed, "a placed building: a thump (heard only within 60 m of the camera)"); n0 = FeelSound.Played;
+            Assert.AreEqual(1, w.Placed, "a placed building: a thump (heard only within 60 m of the camera)");
             w.OnResult(new Cmd { kind = CmdKind.Place, tile = new Vector2Int(61, -120) }, new CmdResult { code = 0 }); Assert.AreEqual(1, w.Placed, "a refused place: nothing");
-            Sack.PickedUp = _ => { }; HandMine.Struck = (a, b, c, d) => { }; // the game sets (not adds) its own
-            w.Step(0.05f); Sack.PickedUp?.Invoke(3); Assert.AreEqual(1, w.Flown, "still hooked after the game set its own"); Assert.AreEqual(n0 + 1, FeelSound.Played, "a pick-up: a tick");
-            w.Step(0.05f); Sack.PickedUp?.Invoke(1); Assert.AreEqual(2, w.Flown, "and hooked once, not twice");
-            HandMine.Struck?.Invoke(en.id, "plain", 1, new Vector2Int(5000, 5000)); Assert.AreEqual(1.36f, w.LastPitch, 1e-3f, "a swing that empties the rock: the top pitch");
-            Knobs.Set("feel_ore", 0f); Sack.PickedUp?.Invoke(1); Assert.AreEqual(2, w.Flown, "feel_ore 0: off");
-            Object.DestroyImmediate(go); go = null; Sack.PickedUp = null; HandMine.Struck = null;
+            int theirs = 0, n0 = FeelSound.Played; System.Action<int, Vector3, OreType> game = (n, at, t) => theirs++; Sack.PickedUp += game; // events now: both listen
+            w.Step(0.05f); Sack.RaisePicked(3, en.transform.position, OreType.Coal);
+            Assert.AreEqual(1, w.Flown); Assert.AreEqual(1, theirs); Assert.AreEqual(n0 + 1, FeelSound.Played, "a pick-up: a tick");
+            HandMine.RaiseStruck(en.id, "plain", 1, new Vector2Int(5000, 5000)); Assert.AreEqual(1.36f, w.LastPitch, 1e-3f, "a swing that empties the rock: the top pitch");
+            Knobs.Set("feel_ore", 0f); Sack.RaisePicked(1, en.transform.position, OreType.Coal); Assert.AreEqual(1, w.Flown, "feel_ore 0: off"); Assert.AreEqual(2, theirs);
+            Knobs.Set("feel_ore", 1f); Sack.PickedUp -= game; w.Unhook(); Object.DestroyImmediate(go); go = null;
+            Sack.RaisePicked(1, Vector3.zero, OreType.Coal); Assert.AreEqual(1, w.Flown, "gone: it took its listeners off");
+        }
+
+        // a real building: a hit shakes, a break is a loss (told by Views.Despawn), a pick-up or a load is not; gone ones are forgotten
+        [Test]
+        public void World_ARealBuilding_HitThenLost_AndALoadedWorldFiresNothing()
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            go = new GameObject("feel world test"); var w = go.AddComponent<FeelWorld>(); w.Hook(); en = Engineer.Make(Grid.ToWorld(new Vector2Int(60, -120))); Engineer.I = en;
+            var a = Chest.Make(new Vector2Int(62, -120)); var sm = Smelter.Make(new Vector2Int(66, -120), 0);
+            w.Step(0.05f); Assert.AreEqual(0, w.Shakes + w.Lost + w.Bars, "the first look fires nothing");
+            a.Damage(a.MaxHp * 0.25f); w.Step(0.05f); Assert.AreEqual(1, w.Shakes, "a hit building shakes");
+            sm.outType = OreType.IronBar; sm.outN = 1; w.Step(0.05f); Assert.AreEqual(1, w.Bars, "a bar in the output slot");
+            a.Damage(a.MaxHp); Assert.IsFalse(a.Alive); Assert.AreEqual(1, w.Lost, "broken: lost, told at the moment its view goes"); w.Step(0.05f); Assert.AreEqual(1, w.Lost, "once");
+            Grid.Remove(sm); w.Step(0.05f); Assert.AreEqual(1, w.Lost, "picked up / removed: not a loss"); Assert.AreEqual(0, w.Watched, "gone buildings are forgotten (nothing grows)");
+            // a loaded world: buildings appear already hurt, a smelter with bars already out, the player with less health
+            var f = go.AddComponent<Feel.Feel>(); f.Step(0.05f); int played = FeelSound.Played; Ring1Save.Loads++;
+            var b2 = Chest.Make(new Vector2Int(62, -116)); b2.hp = b2.MaxHp * 0.3f; var s2 = Smelter.Make(new Vector2Int(66, -116), 0); s2.outType = OreType.IronBar; s2.outN = 5; Players.Get(en.id).hp = 20f;
+            w.Step(0.05f); f.Step(0.05f); w.Step(0.05f); f.Step(0.05f);
+            Assert.AreEqual(1, w.Shakes); Assert.AreEqual(1, w.Bars); Assert.AreEqual(1, w.Lost); Assert.AreEqual(0f, f.Red, 1e-4f, "no red edge for the health a load set");
+            Assert.LessOrEqual(FeelSound.Played, played + 1, "at most the heartbeat (health is under 30%)"); w.Unhook();
         }
     }
 }

@@ -346,7 +346,7 @@ namespace GrandEngine
             T += dt;
             BreachCool = Mathf.Max(0, BreachCool - dt);
             if (Quiet) return; // Fight Gym: the gun, look and reload run; no director, waves, nests or spawns
-            if (!Ring1.On) Director.Tick(dt); else Ring1Visits.Tick(dt); // R6b: visits by heat instead // item 2: decides when a raid comes and how big (R6a: the old clock raids are off in ring 1)
+            if (!Ring1.On) Director.Tick(dt); else { Ring1Visits.Tick(dt); Storm.Tick(dt); } // STORM-1; R6b: visits by heat instead // item 2: decides when a raid comes and how big (R6a: the old clock raids are off in ring 1)
             TellTick();
             WaveTick();
             Nest.Tick();      // item 7
@@ -1072,7 +1072,7 @@ namespace GrandEngine
         internal static void ShowShot(Shot o)
         {
             ShotsShown++;
-            if (o.marker) { HitMarkT = Mathf.Max(HitMarkT, 0.12f); if (!HitSfx.Weak(o.at, o.who)) Sfx.Hit(); } // hit sounds v02: a hit that hurts
+            if (o.marker) { HitMarkT = Mathf.Max(HitMarkT, 0.12f); if (!HitSfx.Weak(o.at, o.who) && !Feel.FeelCore.MuteOld("hit")) Sfx.Hit(); } // FEEL-1: the feel layer's ting replaces it; // hit sounds v02: a hit that hurts
             else if (o.armour && !HitSfx.Armour(o.at, o.who)) Sfx.Chip(); // a bounce off armour (else the old ping)
             if (o.spark) Tracer.Spark(o.at, o.normal);
             if (o.bigKill) HitStop(Knobs.Get("fight_hitstop_s", 0.05f));

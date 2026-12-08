@@ -19,7 +19,7 @@ namespace GrandEngine
         [System.Serializable] public class Data
         {
             public int version = 1, seed, visits, beltPaid, pileScrap, pileCoal, pileClips, endDrillOre, copperBars, ironBars, labs;
-            public float playT, hp; public bool endReached;
+            public float playT, hp, stormNext = -1f, stormLeft; public bool endReached;
             public List<int> stock = new List<int>(), held = new List<int>(), carry = new List<int>();
             public List<string> unlocks = new List<string>();
             public List<PatchS> patches = new List<PatchS>();
@@ -36,7 +36,7 @@ namespace GrandEngine
         public static bool Exists => File.Exists(FilePath);
         public static bool WillLoad => Ring1.On && Knobs.Get("ring1_save_load", 1f) > 0f && Exists;
         public static bool CanSleep => Ring1Enemy.Alive == 0;
-        public static int Saves; // tests / telemetry
+        public static int Saves, Loads; // tests / telemetry; FEEL-1b: Loads lets the feel layer forget what it watched (no effects for a loaded world)
         public static bool AtBed(Vector3 p) => Ring1.On && Ring1Hold.AtBunk(p);
         public static string Hint() => CanSleep ? "Hold E: sleep (the world is kept)" : "Not while they are out there";
 
@@ -57,7 +57,7 @@ namespace GrandEngine
         {
             var d = new Data { seed = OrePatches.Seed, visits = Ring1Visits.Visits, playT = Ring1Visits.PlayT, beltPaid = Ring1Belt.Paid,
                 pileScrap = Ring1Make.PileScrap, pileCoal = Ring1Make.PileCoal, pileClips = Ring1Make.PileClips, endReached = Ring1End.Reached,
-                endDrillOre = Ring1End.DrillOre, copperBars = Unlocks.CopperBarsMade, ironBars = Unlocks.IronBarsMade, labs = Unlocks.LabsBuilt };
+                endDrillOre = Ring1End.DrillOre, stormNext = Storm.ToNext, stormLeft = Storm.Left, copperBars = Unlocks.CopperBarsMade, ironBars = Unlocks.IronBarsMade, labs = Unlocks.LabsBuilt };
             d.stock.AddRange(GameState.Stock); foreach (var t in Ring1Make.Held) d.held.Add((int)t);
             d.unlocks = Unlocks.OpenList();
             var en = Engineer.I; if (en) d.carry = Ints(en.carry);
@@ -130,7 +130,7 @@ namespace GrandEngine
             d = d ?? peek;
             if (d == null) { try { d = JsonUtility.FromJson<Data>(File.ReadAllText(FilePath)); } catch { return false; } }
             if (d == null) return false;
-            peek = null;
+            peek = null; Loads++;
             foreach (var b in new List<Building>(Grid.all)) if (b != null && !(b is EngineDock)) Grid.Remove(b);
             foreach (var r in Ruin.All.ToArray()) if (r) Object.Destroy(r.gameObject);
             Ruin.All.Clear(); Sack.Reset(); Sledge.All.Clear(); Sledge.Version++; Belts.Restore.Clear();
@@ -170,7 +170,7 @@ namespace GrandEngine
             foreach (var s in d.sleds) { var sl = new Sledge.Sled { pos = s.pos, hookedBy = -1 }; foreach (var o in s.items) sl.load.Add((OreType)o); Sledge.All.Add(sl); }
             Ring1Visits.Sites.Clear();
             foreach (var s in d.sites) Ring1Visits.Sites.Add(new Ring1Visits.Site { at = s.at, dir = s.dir, heat = s.heat, t = s.t, points = s.points, called = s.called });
-            Ring1Visits.Visits = d.visits; Ring1Visits.PlayT = d.playT;
+            Ring1Visits.Visits = d.visits; Ring1Visits.PlayT = d.playT; Storm.ToNext = d.stormNext; Storm.Left = d.stormLeft;
 
             var en = Engineer.I;
             if (en)

@@ -9,46 +9,56 @@ namespace GrandEngine.Feel
     {
         static float K(string k, float d) => Knobs.Get("feel_" + k, d);
         public readonly FeelCore.Watch<Building> Hp = new FeelCore.Watch<Building>();
-        readonly HashSet<Building> hurt = new HashSet<Building>(); readonly Dictionary<Building, Vector3> where = new Dictionary<Building, Vector3>();
         readonly Dictionary<Smelter, int> outN = new Dictionary<Smelter, int>(); readonly List<Smelter> smelters = new List<Smelter>();
         readonly List<(Transform t, Vector3 home, float left)> shaking = new List<(Transform, Vector3, float)>();
         readonly List<(Transform t, float left)> flying = new List<(Transform, float)>();
-        public int Shakes, Lost, Bars, Placed, Flown; public float LastPitch; // tests
-        ParticleSystem sparks, dust, glow; Vector3 dropAt; bool hasDrop;
+        readonly List<(Transform t, Vector3 home, Quaternion rot, Vector3 axis, float left)> dropping = new List<(Transform, Vector3, Quaternion, Vector3, float)>();
+        public int Watched => outN.Count; public int Shakes, Lost, Bars, Placed, Flown; public float LastPitch; // tests
+        ParticleSystem sparks, dust, glow; int broken, loads; readonly List<Smelter> gone = new List<Smelter>();
 
-        void OnEnable() { Cmds.OnResult += OnResult; }
-        void OnDisable() { Cmds.OnResult -= OnResult; HandMine.Struck -= OnStruck; Sack.PickedUp -= OnPicked; }
+        void OnEnable() => Hook();
+        void OnDisable() => Unhook();
+        public void Hook() { Unhook(); Cmds.OnResult += OnResult; HandMine.Struck += OnStruck; Sack.PickedUp += OnPicked; Views.Keep = OnDespawn; broken = Fight.Broken; loads = Ring1Save.Loads; }
+        public void Unhook() { Cmds.OnResult -= OnResult; HandMine.Struck -= OnStruck; Sack.PickedUp -= OnPicked; if (Views.Keep == OnDespawn) Views.Keep = null; }
         void Update() => Step(Time.deltaTime);
 
         public void Step(float dt)
         {
             if (!Ring1.On || K("on", 1f) < 0.5f) return;
-            // the game SETS these two hooks (not adds), so mine is put back each frame; taking it off first keeps it single
-            HandMine.Struck -= OnStruck; HandMine.Struck += OnStruck; Sack.PickedUp -= OnPicked; Sack.PickedUp += OnPicked;
-            Buildings(); Smelters(); Motion(dt);
-            var en = Engineer.I; hasDrop = false; float best = 1e9f; // the sack nearest you: where a pick-up flies from
-            if (en) foreach (var d in Sack.Drops) { float m = (d.pos - en.transform.position).sqrMagnitude; if (m < best) { best = m; dropAt = d.pos; hasDrop = true; } }
+            if (loads != Ring1Save.Loads) { loads = Ring1Save.Loads; Hp.Clear(); outN.Clear(); } // a loaded world: its first look is never a hit or a new bar
+            Buildings(); Smelters(); Motion(dt); broken = Fight.Broken;
         }
 
         void Buildings()
         {
-            Hp.Begin(); foreach (var b in Grid.all) { Hp.See(b, b.hp < 0f ? b.MaxHp : b.hp, b.wrecked); where[b] = b.Centre; }
-            Hp.End(b => hurt.Contains(b)); // gone after it was hit = lost (picked back up unhurt = not)
+            // NOTE: reads every building every frame (here and in Smelters). Fine for ring 1; must move to events before the scale work.
+            Hp.Begin(); foreach (var b in Grid.all) Hp.See(b, b.hp < 0f ? b.MaxHp : b.hp, b.wrecked);
+            Hp.End(b => false); // a building that is gone is forgotten here; a LOST one is told by OnDespawn
             bool on = FeelCore.On("build"); float s = K("build_str", 1f);
             foreach (var (b, _) in Hp.Hits)
             {
-                hurt.Add(b); if (!on || Hp.Kills.Contains(b)) continue;
+                if (!on || Hp.Kills.Contains(b)) continue;
                 Shakes++; FeelSound.At(FeelSound.Clang, b.Centre, 0.6f * s, 0.8f);
                 if (!Application.isPlaying) continue;
                 Emit(ref sparks, "Feel build sparks", new Color(1f, 0.8f, 0.45f), 0.06f, 0.3f, 4f, 1.5f, 0f, b.Centre + Vector3.up * 0.8f, Mathf.RoundToInt(6 * s));
                 var v = Views.Get(b.id); if (v) { bool has = false; foreach (var q in shaking) if (q.t == v.transform) has = true; if (!has) shaking.Add((v.transform, v.transform.localPosition, K("build_shake_s", 0.18f))); }
             }
-            foreach (var b in Hp.Kills)
-            {
-                hurt.Remove(b); where.TryGetValue(b, out var at); where.Remove(b); if (!on) continue;
-                Lost++; FeelSound.At(FeelSound.Crash, at, s);
-                if (Application.isPlaying) Emit(ref dust, "Feel dust", new Color(0.72f, 0.74f, 0.78f, 0.5f), 0.5f, 1.2f, 2.2f, 0.1f, 2.4f, at + Vector3.up * 0.3f, Mathf.RoundToInt(14 * s));
-            }
+            if (on) foreach (var b in Hp.Kills) Crash(b.Centre, s); // wrecked where it stands (a blast)
+        }
+        void Crash(Vector3 at, float s)
+        {
+            Lost++; FeelSound.At(FeelSound.Crash, at, s);
+            if (Application.isPlaying) Emit(ref dust, "Feel dust", new Color(0.72f, 0.74f, 0.78f, 0.5f), 0.5f, 1.2f, 2.2f, 0.1f, 2.4f, at + Vector3.up * 0.3f, Mathf.RoundToInt(14 * s));
+        }
+        // Views.Despawn asks before it destroys a view. A building broken by damage (Fight.Broken moved since my last look) crashes,
+        // and its view is mine for feel_lost_drop_s: it sinks and tilts, then I destroy it. Picked up, or cleared by a load: not mine.
+        public bool OnDespawn(Building b, View v)
+        {
+            if (!Ring1.On || !FeelCore.On("build") || Fight.Broken == broken) return false;
+            broken = Fight.Broken; Crash(v ? v.transform.position : b.Centre, K("build_str", 1f));
+            float life = K("lost_drop_s", 0.4f); if (!Application.isPlaying || !v || life <= 0f) return false;
+            for (int i = shaking.Count - 1; i >= 0; i--) if (shaking[i].t == v.transform) { v.transform.localPosition = shaking[i].home; shaking.RemoveAt(i); }
+            var a = Random.insideUnitSphere; a.y = 0f; dropping.Add((v.transform, v.transform.position, v.transform.rotation, a.normalized, life)); return true;
         }
 
         void Smelters()
@@ -61,7 +71,9 @@ namespace GrandEngine.Feel
                 Bars++; float s = K("make_str", 1f); FeelSound.At(FeelSound.Clink, sm.Centre, 0.7f * s, Random.Range(0.96f, 1.05f));
                 if (Application.isPlaying) Emit(ref glow, "Feel bar glow", new Color(1f, 0.55f, 0.15f, 0.7f), 0.35f, 0.6f, 0.4f, -0.1f, 1.6f, sm.Centre + Vector3.up * 0.9f, Mathf.RoundToInt(4 * s));
             }
-            if (outN.Count > smelters.Count + 8) outN.Clear(); // removed smelters: start again
+            if (outN.Count == smelters.Count) return;
+            gone.Clear(); foreach (var k in outN.Keys) if (!k.Alive) gone.Add(k); // removed smelters are forgotten
+            foreach (var k in gone) outN.Remove(k);
         }
 
         public void OnResult(Cmd c, CmdResult r)
@@ -79,14 +91,14 @@ namespace GrandEngine.Feel
             LastPitch = FeelCore.OrePitch(OrePatches.Amount(tile)); // the chips and the pick's own sound are the game's; the climb is mine
             if (LastPitch > 1.001f) FeelSound.Play(FeelSound.Ting, 0.45f * K("ore_str", 1f), LastPitch);
         }
-        public void OnPicked(int n)
+        public void OnPicked(int n, Vector3 from, OreType ore)
         {
             if (n <= 0 || !FeelCore.On("ore")) return;
             Flown++; FeelSound.Play(FeelSound.Tick, 0.6f * K("ore_str", 1f), 1.2f);
-            if (!Application.isPlaying || !hasDrop) return;
+            if (!Application.isPlaying) return;
             for (int i = 0; i < Mathf.Min(n, 4); i++)
             {
-                var g = Prim.Shape(PrimitiveType.Cube, "Feel ore", transform, Vector3.one * 0.12f, dropAt + Vector3.up * 0.2f + Random.insideUnitSphere * 0.2f, new Color(0.45f, 0.47f, 0.5f));
+                var g = Prim.Shape(PrimitiveType.Cube, "Feel ore", transform, Vector3.one * 0.12f, from + Vector3.up * 0.2f + Random.insideUnitSphere * 0.2f, Ore.Color(ore));
                 var col = g.GetComponent<Collider>(); if (col) Destroy(col); flying.Add((g.transform, K("fly_s", 0.25f) * (1f + 0.25f * i)));
             }
         }
@@ -100,6 +112,13 @@ namespace GrandEngine.Feel
                 if (!t) { shaking.RemoveAt(i); continue; }
                 if (left <= 0f) { t.localPosition = home; shaking.RemoveAt(i); continue; }
                 var o = Random.insideUnitSphere * amp; o.y = 0f; t.localPosition = home + o; shaking[i] = (t, home, left);
+            }
+            float life = Mathf.Max(0.01f, K("lost_drop_s", 0.4f)), sink = K("lost_sink_m", 0.6f), tilt = K("lost_tilt_deg", 14f);
+            for (int i = dropping.Count - 1; i >= 0; i--)
+            {
+                var (t, home, rot, axis, left) = dropping[i]; left -= dt; float k = 1f - Mathf.Clamp01(left / life); k *= k; // falls faster as it goes
+                if (!t || left <= 0f) { if (t) Destroy(t.gameObject); dropping.RemoveAt(i); continue; }
+                t.SetPositionAndRotation(home + Vector3.down * sink * k, Quaternion.AngleAxis(tilt * k, axis) * rot); dropping[i] = (t, home, rot, axis, left);
             }
             var en = Engineer.I;
             for (int i = flying.Count - 1; i >= 0; i--)

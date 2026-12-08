@@ -79,6 +79,8 @@ namespace GrandEngine
         public static Color FogColor => Ring1Mood.Dusk ? Ring1Mood.DuskSky : Color.Lerp( // ring 1 dusk: the dark blue-grey sky
             new Color(0.34f, 0.37f, 0.4f), new Color(0.86f, 0.88f, 0.9f), Mathf.Clamp01(Knobs.Get("fog_white", 1f)))
             * Mathf.Clamp(Knobs.Get("fog_bright", 1f), 0f, 2f);
+        static float stormLook; // the view's eased Storm.Look (ring1_storm_ease_s to come and go)
+        static float StormLook { get { stormLook = Mathf.MoveTowards(stormLook, Storm.Look, Time.deltaTime / Mathf.Max(0.1f, Knobs.Get("ring1_storm_ease_s", 8f))); return stormLook; } }
         void Fog()
         {
             float d = target ? Vector3.Distance(transform.position, target.position) : Knobs.Get("iso_cam_back_m", 30f);
@@ -87,6 +89,8 @@ namespace GrandEngine
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = cam.backgroundColor = FogColor; // the sky is the fog's colour
+            float sk = Mode == ViewMode.Build ? 0f : StormLook; // STORM-1: sight drops to ring1_storm_sight_m round the player
+            if (sk > 0f) { e = Mathf.Lerp(e, d + Knobs.Get("ring1_storm_sight_m", 8f), sk); s = Mathf.Min(Mathf.Lerp(s, d * 0.5f, sk), e - 1f); RenderSettings.fogColor = cam.backgroundColor = FogColor * Mathf.Lerp(1f, Knobs.Get("ring1_storm_dark", 0.55f), sk); }
             RenderSettings.fogStartDistance = s;
             RenderSettings.fogEndDistance = e;
             cam.farClipPlane = e + 5f;

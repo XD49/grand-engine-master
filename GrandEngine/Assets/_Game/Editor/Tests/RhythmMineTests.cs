@@ -23,7 +23,7 @@ namespace GrandEngine.Tests
         }
         [TearDown] public void Down()
         {
-            HandMine.Roll = () => Random.value; HandMine.Struck = null; Knobs.Reload();
+            HandMine.Roll = () => Random.value; HandMine.StruckClear(); Knobs.Reload();
             foreach (var o in objs) if (o) Object.DestroyImmediate(o);
             objs.Clear(); Engineer.I = null; en = null;
             Grid.Clear(); Cmds.Reset(); Players.Reset();
@@ -37,7 +37,7 @@ namespace GrandEngine.Tests
         {
             Knobs.Set("hand_mine_rhythm", 1f);
             HandMine.Roll = () => Knobs.Get("mine_surge_odds", 0.0333f) + 0.01f; // past surge, inside twin
-            string seen = null; HandMine.Struck = (pl, kind, n, tile) => seen = kind;
+            string seen = null; HandMine.Struck += (pl, kind, n, tile) => seen = kind;
             var r = Tap();
             Assert.IsTrue(r.Ok, r.why);
             Assert.AreEqual(2, r.n, "a twin");
