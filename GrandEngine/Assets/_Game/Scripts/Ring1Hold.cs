@@ -29,18 +29,24 @@ namespace GrandEngine
             return s != null && s.on && s.burntOut && s.burnLeft <= 0f ? s : null;
         }
         public static bool HasCoal(Stove s, Engineer en) => s.Coal > 0 || (en && en.CountOf(OreType.Coal) > 0);
-        public static Ruin NearRuin(Vector3 p)
+        // W2: in a row of ruins the one nearest the point you face wins (half the reach ahead), not the nearest centre
+        public static Ruin NearRuin(Vector3 p, Vector3 fwd = default)
         {
             if (!On) return null;
             Ruin best = null; float bd = float.MaxValue, reach = kReach.V;
+            fwd.y = 0f; var aim = p + (fwd.sqrMagnitude > 0.0001f ? fwd.normalized * reach * 0.5f : Vector3.zero);
             foreach (var r in Ruin.All)
             {
-                if (!r) continue;
-                var v = Grid.ToWorld(r.origin) - p; v.y = 0f; float d = v.sqrMagnitude;
-                if (d <= reach * reach && d < bd) { bd = d; best = r; }
+                if (!r || !InReach(r, p)) continue;
+                var v = Grid.ToWorld(r.origin) - aim; v.y = 0f; float d = v.sqrMagnitude;
+                if (d < bd) { bd = d; best = r; }
             }
             return best;
         }
+        // W2 F7: the sim checks the reach the view offers, plus SlackM for the step between the key and the command
+        public const float SlackM = 0.5f;
+        public static bool InReach(Ruin r, Vector3 p, float slack = 0f) { var v = Grid.ToWorld(r.origin) - p; v.y = 0f; float m = kReach.V + slack; return v.sqrMagnitude <= m * m; }
+        public static bool InReach(Stove s, Vector3 p, float slack = 0f) { var v = s.Centre - p; v.y = 0f; float m = s.StoveReachM + slack; return v.sqrMagnitude <= m * m; }
         public static string RuinName(Ruin r) => r.stove == HomeHeat.PointNameC ? "home heat source" : r.stove == FieldBurner.PointNameC ? "field burner" : r.stove == FieldMast.PointNameC ? "field mast" : GameState.BNames[(int)r.kind].Replace(" x2", "").ToLower();
         public static string Hint(Engineer en, Stove s, Ruin r)
         {
@@ -58,6 +64,7 @@ namespace GrandEngine
             var s = Grid.Get(c.id) as Stove; var en = Who(c.player);
             if (s == null || s.wrecked || !s.on) return No("nothing to relight");
             if (s.burnLeft > 0f) return No("it is lit");
+            if (!en || !Ring1Hold.InReach(s, en.transform.position, Ring1Hold.SlackM)) return No("Too far"); // W2 F7
             if (s.Coal > 0) s.TakeAt(s.Coal - 1);
             else if (en && en.CountOf(OreType.Coal) > 0) en.RemoveAt(en.carry.LastIndexOf(OreType.Coal));
             else return No("It needs coal to relight");
@@ -70,7 +77,8 @@ namespace GrandEngine
         {
             var en = Who(c.player);
             if (!Ring1Hold.On) return No("ring 1 only");
-            if (!en || en.CountOf(OreType.Scrap) < Ring1Hold.ScrapCost) return No($"Repair: {Ring1Hold.ScrapCost} scrap");
+            if (!en || !Ring1Hold.InReach(r, en.transform.position, Ring1Hold.SlackM)) return No("Too far"); // W2 F7
+            if (en.CountOf(OreType.Scrap) < Ring1Hold.ScrapCost) return No($"Repair: {Ring1Hold.ScrapCost} scrap");
             if (!Grid.Free(r.origin)) return No("Tile is taken");
             if (r.stove == FieldMast.PointNameC) FieldMast.Make(r.origin); // R13
             else if (r.stove == Hopper.PointNameC) Hopper.Make(r.origin, r.dir); // W1: the base's hopper again (was a plain chest: no sack or sledge could empty)

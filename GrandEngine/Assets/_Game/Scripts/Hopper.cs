@@ -36,7 +36,9 @@ namespace GrandEngine
         }
 
         public override bool AltInfo(out string name, out int n, out int cap) { name = "hopper"; n = items.Count; cap = Limit; return true; }
-        public override bool CanTake(OreType t, Vector2Int from) => Sack.IsSackOre(t) && base.CanTake(t, from);
+        // W2 (Lead): ore only - coal stays in the sack (it fuels the home and the burners; a hopper that ate it starved the relight)
+        public static bool IsHopperOre(OreType t) => Sack.IsSackOre(t) && t != OreType.Coal;
+        public override bool CanTake(OreType t, Vector2Int from) => IsHopperOre(t) && base.CanTake(t, from);
         public int Room => Mathf.Max(0, Limit - items.Count);
 
         // THE entry point: tips what fits from the end of `load` into the hopper; what is poured leaves `load`. Returns how many.
@@ -45,7 +47,7 @@ namespace GrandEngine
             int n = 0;
             for (int i = load.Count - 1; i >= 0 && items.Count < Limit; i--)
             {
-                if (!Sack.IsSackOre(load[i])) continue;
+                if (!IsHopperOre(load[i])) continue;
                 items.Add(load[i]); load.RemoveAt(i); n++;
             }
             if (n == 0) return 0;
@@ -69,12 +71,13 @@ namespace GrandEngine
             var h = I;
             if (!Live(h) || h.wrecked) return;
             var v = h.Centre - en.transform.position; v.y = 0f;
-            if (v.sqrMagnitude > ReachM * ReachM || Sack.Count(en) == 0 || h.Room == 0) { h.sackT = 0f; return; }
+            int ore = 0; foreach (var t in en.carry) if (IsHopperOre(t)) ore++;
+            if (v.sqrMagnitude > ReachM * ReachM || ore == 0 || h.Room == 0) { h.sackT = 0f; return; }
             h.sackT += dt;
             if (h.sackT < Knobs.Get("ring1_hopper_empty_s", 1f)) return;
             h.sackT = 0f;
             var load = new List<OreType>();
-            for (int i = en.carry.Count - 1; i >= 0; i--) if (Sack.IsSackOre(en.carry[i])) { load.Add(en.carry[i]); en.RemoveAt(i); }
+            for (int i = en.carry.Count - 1; i >= 0; i--) if (IsHopperOre(en.carry[i])) { load.Add(en.carry[i]); en.RemoveAt(i); }
             h.Pour(load);
             foreach (var t in load) en.Add(t); // what did not fit stays in the sack
             Emptied?.Invoke();

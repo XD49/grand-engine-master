@@ -21,7 +21,8 @@ namespace GrandEngine.Tests
         public void A0_Fitter_MakesEveryRecipe_ArmsInAndOut()
         {
             AllOpen();
-            Assert.AreEqual(Craft.Parts.Length + Craft.Builds.Length, Assembler.Recipes.Length, "every row of recipes.csv");
+            int ring1Builds = 0; foreach (var r in Craft.Builds) if (r.unlock == "ring1") ring1Builds++; // W2 F5: ring 1 hand rows (the smelter paid in ore) are not fitter rows
+            Assert.AreEqual(Craft.Parts.Length + Craft.Builds.Length - ring1Builds, Assembler.Recipes.Length, "every row of recipes.csv");
             int row = 0;
             for (int i = 0; i < Assembler.Recipes.Length; i++, row += 6)
             {

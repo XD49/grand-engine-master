@@ -61,7 +61,7 @@ namespace GrandEngine.Tests
             Assert.AreEqual(0, Sack.Count(en)); Assert.AreEqual(1, en.CountOf(OreType.Scrap), "pocket things stay with you");
 
             while (s.load.Count < Sledge.Cap - 1) s.load.Add(OreType.Iron);
-            for (int i = 0; i < 5; i++) en.Add(OreType.Coal);
+            for (int i = 0; i < 5; i++) en.Add(OreType.Iron); // W2: ore (coal stays in the sack)
             Steps(en, 20f); Assert.AreEqual(Sledge.Cap, s.load.Count, "it holds 60"); Assert.AreEqual(4, Sack.Count(en), "the rest stays in the sack");
 
             // the hopper: the load goes in through Hopper.Pour after ring1_sledge_tip_s

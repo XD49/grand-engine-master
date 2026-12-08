@@ -18,6 +18,8 @@ namespace GrandEngine
         public static readonly List<Site> Sites = new List<Site>();
         public const string MachinePoint = "machine";
         public static int Visits;              // tests / telemetry
+        public static float PlayT;             // W2: play seconds since the ring started (the first-visit gate)
+        public static float FirstS => Knobs.Get("ring1_first_visit_min_s", 720f);
         public static System.Action<Site> Called, Came; // tests (and a hook for the HUD later: none now, no marker)
         static float syncT;
 
@@ -29,7 +31,7 @@ namespace GrandEngine
         public static int Size(float heat) => Knobs.GetI("ring1_visit_base_n", 1) + Mathf.FloorToInt(heat / Mathf.Max(1f, Knobs.Get("ring1_visit_heat_per_n", 15f)));
         public static float FromM => Knobs.Get("fog_far_m", 60f) + Knobs.Get("ring1_visit_fog_pad_m", 6f);
 
-        public static void Reset() { Sites.Clear(); Visits = 0; syncT = 0f; }
+        public static void Reset() { Sites.Clear(); Visits = 0; syncT = 0f; PlayT = 0f; }
 
         // the machines' heat numbers into the shared field (dropped and put back each sync)
         public static void SyncMachines()
@@ -81,12 +83,15 @@ namespace GrandEngine
         public static void Tick(float dt)
         {
             if (!Ring1.On || dt <= 0f) return;
-            syncT -= dt;
+            syncT -= dt; PlayT += dt;
             if (syncT <= 0f) { syncT = 1f; SyncMachines(); BuildSites(); }
             foreach (var s in Sites)
             {
                 s.t += dt;
                 float iv = IntervalS(s.heat);
+                // W2 (Lead): no visit before play minute 12 - a base wiped while the player still learns to mine is a loss loop.
+                // The clock is held so the first visit lands at ring1_first_visit_min_s at the earliest; later visits unchanged.
+                if (PlayT < FirstS) s.t = Mathf.Min(s.t, iv - (FirstS - PlayT));
                 if (!s.called && s.t >= iv - CallS) Call(s);
                 if (s.t >= iv) { Come(s); s.t = 0f; s.called = false; }
             }

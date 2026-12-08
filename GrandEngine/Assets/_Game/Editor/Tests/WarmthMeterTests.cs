@@ -48,11 +48,11 @@ namespace GrandEngine.Tests
             Assert.AreEqual(1, Sack.Drops.Count, "the sack is left where you fell");
             Assert.AreEqual(6, Sack.Drops[0].ore.Count); Assert.AreEqual(0, Sack.Count(en));
             Assert.AreEqual(Open.x, Sack.Drops[0].pos.x, 0.01f); Assert.AreEqual(Open.z, Sack.Drops[0].pos.z, 0.01f);
-            Assert.AreEqual(Ring1.BunkPos, Engineer.WakePos, "you wake at the bunk");
+            Assert.AreEqual(Ring1.WakePos, Engineer.WakePos, "you wake beside the bunk");
 
             Run(WarmthMeter.WakeS + 0.2f);
             Assert.IsFalse(p.Dead); Assert.AreEqual(1, p.life, "awake again");
-            Assert.AreEqual(Ring1.BunkPos.x, en.transform.position.x, 0.01f, "the sim puts you at the bunk"); Assert.AreEqual(Ring1.BunkPos.z, en.transform.position.z, 0.01f);
+            Assert.AreEqual(Ring1.WakePos.x, en.transform.position.x, 0.01f, "the sim puts you beside the bunk"); Assert.AreEqual(Ring1.WakePos.z, en.transform.position.z, 0.01f);
             Sack.Step(); Assert.AreEqual(1, Sack.Drops.Count, "the sack still lies where you fell");
             Players.Tick(Dt); Assert.AreEqual(90f, p.warm, 0.2f, "with a full meter");
         }

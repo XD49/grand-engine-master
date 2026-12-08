@@ -31,6 +31,8 @@ namespace GrandEngine.Tests
         [Test]
         public void R11_HomeHeat_StartsWith10Coal_OnePerMinute_EmptyGoesCold_SackAndBeltRelightIt()
         {
+            Assert.AreEqual(120f, Knobs.Get("ring1_home_burn_s", 0f), "W2 (Lead): 1 coal per 2 minutes in play");
+            Knobs.Set("ring1_home_burn_s", 60f); // the clock below is written in minutes
             var h = HomeHeat.Make(T);
             Assert.AreEqual(20, h.Limit, "holds 20");
             Assert.IsTrue(h.Lit, "lit from the start"); Assert.AreEqual(9, h.Coal, "10 coal: one burning, nine waiting");
@@ -50,10 +52,11 @@ namespace GrandEngine.Tests
             belt.Take(OreType.Coal, T + Vector2Int.down * 2); belt.Touch();
             Run(3f);
             Assert.IsFalse(h.Lit, "R14: a coal by belt alone does not relight it"); Assert.AreEqual(1, h.Coal, "it waits in the stove");
+            if (!en) { en = Engineer.Make(h.Centre + new Vector3(1.5f, 0f, 0f)); Engineer.I = en; } else en.transform.position = h.Centre + new Vector3(1.5f, 0f, 0f); // W2 F7: the relight needs reach
             Cmds.Send(new Cmd { kind = CmdKind.Relight, id = h.id }); Cmds.ApplyAll();
             Assert.IsTrue(h.Lit, "R14: the held E relights it on that coal"); Assert.AreEqual(1, HomePoints); Assert.IsTrue(Heat.WarmAt(W(T, 3f)));
 
-            en = Engineer.Make(W(T, 2.5f)); Engineer.I = en;
+            en.transform.position = W(T, 2.5f); // W2: the engineer from the relight above
             for (int i = 0; i < 25; i++) en.Add(OreType.Coal);
             int got = en.CountOf(OreType.Coal);
             for (int i = 0; i < 60; i++) Stove.StepSack(en, 0.5f);

@@ -57,6 +57,15 @@ namespace GrandEngine
             return s;
         }
 
+        // W2 F4: the player fell: let go where it stands (Sack.Step skips the dead, so Step never saw the fall)
+        public static void Unhook(int player)
+        {
+            var s = HookedTo(player);
+            if (s == null) return;
+            s.hookedBy = -1; unhookT = 0f; Version++;
+            Telemetry.Log("sledge_unhook", "load", s.load.Count, "why", "down");
+        }
+
         // L held: unhook after ring1_sledge_unhook_s; letting go starts it again. Returns true on the step it comes off.
         static float unhookT;
         public static float UnhookK => Mathf.Clamp01(unhookT / Mathf.Max(0.01f, UnhookS));
@@ -95,17 +104,19 @@ namespace GrandEngine
 
         static void Fill(Sled s, Engineer en, float dt)
         {
-            if (D2(s.pos, en.transform.position) > ReachM * ReachM || Sack.Count(en) == 0 || s.load.Count >= Cap) { s.fillT = 0f; return; }
+            if (D2(s.pos, en.transform.position) > ReachM * ReachM || OreIn(en) == 0 || s.load.Count >= Cap) { s.fillT = 0f; return; }
             s.fillT += dt;
             while (s.fillT >= FillS && s.load.Count < Cap)
             {
                 s.fillT -= FillS;
                 for (int i = en.carry.Count - 1; i >= 0; i--)
-                    if (Sack.IsSackOre(en.carry[i])) { s.load.Add(en.carry[i]); en.RemoveAt(i); break; }
+                    if (Hopper.IsHopperOre(en.carry[i])) { s.load.Add(en.carry[i]); en.RemoveAt(i); break; }
                 Version++; Filled?.Invoke();
-                if (Sack.Count(en) == 0) { s.fillT = 0f; break; }
+                if (OreIn(en) == 0) { s.fillT = 0f; break; }
             }
         }
+        // W2: the sledge takes what the hopper takes (ore); coal stays in the sack
+        static int OreIn(Engineer en) { int n = 0; foreach (var t in en.carry) if (Hopper.IsHopperOre(t)) n++; return n; }
 
         static void Tip(Sled s, float dt)
         {

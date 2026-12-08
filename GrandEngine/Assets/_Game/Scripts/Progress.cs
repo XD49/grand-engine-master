@@ -258,7 +258,13 @@ namespace GrandEngine
         public static Recipe[] Builds => builds ?? (builds = Unlocks.Load(true));
         public static void Reload() { parts = builds = null; Hud.ClearMakeCache(); Assembler.Reload(); } // PF-7 item 4: no cache keeps the old recipe objects
         static int[] Stock() => (int[])GameState.Stock.Clone(); // PF-2: the planner works on a copy (an eaten building can be made on the way)
-        public static Recipe For(BKind k) { foreach (var r in Builds) if (r.kind == k) return r; return null; }
+        // W2 F5: a building with a ring 1 row (unlock "ring1") uses that row under ring 1 and the plain row without it
+        public static Recipe For(BKind k)
+        {
+            Recipe plain = null;
+            foreach (var r in Builds) if (r.kind == k) { if (r.unlock != "ring1") { if (plain == null) plain = r; } else if (Ring1.On) return r; }
+            return plain;
+        }
         public static Recipe ForItem(OreType t) { foreach (var r in Parts) if (r.item == t) return r; return null; }
         // bars in one item / one placed building, through its recipe chain (raw ore counts half: the 2:1 hand smelt)
         public static float BarsOf(OreType t, int depth = 0)
