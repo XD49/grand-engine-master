@@ -1,0 +1,26 @@
+{
+  "task_id": "e314942b-513d-4fa3-a744-354ffb5d093e",
+  "type": "animate_retarget",
+  "status": "success",
+  "input": {
+    "animations": [
+      "preset:idle",
+      "preset:walk",
+      "preset:run",
+      "preset:shoot",
+      "preset:hurt"
+    ],
+    "out_format": "fbx",
+    "animate_in_place": true,
+    "original_model_id": "c177e128-b66f-4d33-8af8-d6c9bc429002"
+  },
+  "output_fields": [
+    "model_url"
+  ],
+  "credits_consumed": 50,
+  "created_at": "2026-12-08T20:03:25.534476Z",
+  "completed_at": "2026-12-08T20:03:43.923518Z",
+  "files": [
+    "model.fbx"
+  ]
+}
