@@ -361,6 +361,11 @@ namespace GrandEngine.Raider4Bench
         public static void Add(GameObject g, Rigidbody rb = null)
         {
             all.Add(new P { g = g, rb = rb, born = now });
+            if (Raider4Rig.BreakOn) // FUN-1: at most ring1_enemy_break_phys_max pieces tumble at once; the oldest one still tumbling rests where it is
+            {
+                int max = Mathf.Max(1, Knobs.GetI("ring1_enemy_break_phys_max", 12)), on = Physics;
+                for (int i = 0; i < all.Count && on > max; i++) if (all[i].rb && !all[i].rb.isKinematic) { Rest(all[i]); on--; }
+            }
             int cap = Mathf.Max(0, Knobs.GetI("raider4_piece_cap", 60));
             while (all.Count > cap) { Kill(all[0].g); all.RemoveAt(0); }
         }
@@ -373,11 +378,13 @@ namespace GrandEngine.Raider4Bench
             {
                 var p = all[i]; float age = now - p.born;
                 if (!p.g || age > life) { Kill(p.g); all.RemoveAt(i); continue; }
+                if (brk && p.rb && !p.rb.isKinematic && age > Knobs.Get("ring1_enemy_break_rest_s", 2.5f)) Rest(p); // FUN-1: landed: no more physics cost
                 if (sinkS <= 0f || age < life - sinkS) continue;
                 if (!p.sinking) { p.sinking = true; if (p.rb) { p.rb.isKinematic = true; } var col = p.g.GetComponent<Collider>(); if (col) col.enabled = false; }
                 p.g.transform.position += Vector3.down * (sinkM / Mathf.Max(0.01f, sinkS)) * dt;
             }
         }
+        static void Rest(P p) { p.rb.linearVelocity = Vector3.zero; p.rb.angularVelocity = Vector3.zero; p.rb.isKinematic = true; }
         public static void Clear() { foreach (var p in all) Kill(p.g); all.Clear(); now = 0f; }
         static void Kill(GameObject g) { if (!g) return; if (Application.isPlaying) UnityEngine.Object.Destroy(g); else UnityEngine.Object.DestroyImmediate(g); }
     }

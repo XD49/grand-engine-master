@@ -37,12 +37,17 @@ namespace GrandEngine.Tests
             Assert.AreEqual(10, Raider4Pieces.Physics, "never more than about 12 bodies in the physics");
             var piece = GameObject.Find("Leg_FL_Lower"); Assert.IsNotNull(piece); Assert.IsNotNull(piece.transform.Find("Armor_FL_Lower"), "its plate goes with it");
             float life = Knobs.Get("ring1_enemy_break_life_s", 8f), sink = Knobs.Get("ring1_enemy_break_sink_s", 1.5f);
-            Raider4Pieces.Tick(life - sink - 0.1f); Assert.AreEqual(10, Raider4Pieces.Count, "they lie on the snow"); Assert.AreEqual(10, Raider4Pieces.Physics);
+            Raider4Pieces.Tick(life - sink - 0.1f); Assert.AreEqual(10, Raider4Pieces.Count, "they lie on the snow"); Assert.AreEqual(0, Raider4Pieces.Physics, "at rest: no physics cost");
             float y0 = piece.transform.position.y;
             Raider4Pieces.Tick(0.2f); Raider4Pieces.Tick(0.5f);
-            Assert.AreEqual(0, Raider4Pieces.Physics, "sinking: no more physics"); Assert.Less(piece.transform.position.y, y0 - 0.15f, "and going down into the snow");
+            Assert.Less(piece.transform.position.y, y0 - 0.15f, "and going down into the snow");
             Raider4Pieces.Tick(sink); Assert.AreEqual(0, Raider4Pieces.Count, "then gone");
             Object.DestroyImmediate(rig.gameObject);
+
+            var r3 = Raider4Rig.Make(Model, Vector3.zero); Assert.AreEqual(9, r3.Shed(0f), "all plates off in the fight");
+            r3.Die(); Assert.AreEqual(19, Raider4Pieces.Count); Assert.AreEqual(12, Raider4Pieces.Physics, "plates + death: at most 12 tumble, the oldest rest");
+            Raider4Pieces.Tick(Knobs.Get("ring1_enemy_break_rest_s", 2.5f) + 0.1f); Assert.AreEqual(0, Raider4Pieces.Physics, "landed: none left in the physics");
+            Object.DestroyImmediate(r3.gameObject); Raider4Pieces.Clear();
 
             Knobs.Set("ring1_enemy_break_on", 0f);
             var r2 = Raider4Rig.Make(Model, Vector3.zero); Assert.AreEqual(20, r2.Die(), "break off: RAID-3 as it was, every part loose");

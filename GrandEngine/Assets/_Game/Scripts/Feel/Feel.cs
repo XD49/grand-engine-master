@@ -73,14 +73,31 @@ namespace GrandEngine.Feel
             {
                 sparks = Bits(transform, "Feel sparks", new Color(1f, 0.95f, 0.7f), 0.12f, 0.25f, 5f, 1.5f, 0f);
                 var pr = sparks.GetComponent<ParticleSystemRenderer>(); pr.renderMode = ParticleSystemRenderMode.Stretch; pr.velocityScale = 0.05f; pr.lengthScale = 1f;
+                var sm0 = SparkMat(); if (sm0) pr.sharedMaterial = sm0; // FUN-1: soft, glowing (added light), not flat squares
             }
-            var m = sparks.main; m.startSize = K("spark_size", 0.26f); // FUN-1: 0.12 -> 0.26, over twice the size on screen
-            m.startSpeed = new ParticleSystem.MinMaxCurve(2f, brk ? 9f : 5f);
+            var m = sparks.main; m.startSize = K("spark_size", 0.16f); // FUN-1: width; with the length below a streak is about 4x PLAY-0b's 0.12 dot
+            m.startSpeed = new ParticleSystem.MinMaxCurve(2f, brk ? 9f : 5f); m.startColor = new Color(1f, 0.78f, 0.42f);
+            var rr = sparks.GetComponent<ParticleSystemRenderer>(); rr.lengthScale = K("spark_len", 2.5f); rr.velocityScale = 0.06f;
             var toCam = Camera.main ? Camera.main.transform.position - at : Vector3.zero; toCam.y = 0f; // PLAY-0b: on the side you see, not inside the hull
             var p = at + Vector3.up * 0.9f + toCam.normalized * 0.9f;
             sparks.transform.position = p; sparks.Emit(Mathf.RoundToInt(K("hit_sparks", 8f) * s * sm));
             if (K("hit_light", 1f) > 0.5f) Glow(p, brk ? K("kill_light_int", 14f) : K("hit_light_int", 6f), brk ? K("kill_light_s", 0.14f) : K("hit_light_s", 0.06f));
         }
+        // FUN-1: a round soft dot, drawn additive (it adds light), for the sparks
+        static Material sparkMat;
+        static Material SparkMat()
+        {
+            if (sparkMat) return sparkMat;
+            var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit"); if (!sh) return null;
+            const int n = 32; var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) { float d = new Vector2(x + 0.5f - n / 2f, y + 0.5f - n / 2f).magnitude / (n / 2f); float a = Mathf.Clamp01(1f - d); a *= a; t.SetPixel(x, y, new Color(1f, 1f, 1f, a)); }
+            t.Apply();
+            var m = new Material(sh) { hideFlags = HideFlags.HideAndDontSave }; m.SetTexture("_BaseMap", t); m.SetColor("_BaseColor", new Color(1f, 0.85f, 0.55f, 1f));
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 2f); m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = 3000;
+            m.SetFloat("_SrcBlend", 5f); m.SetFloat("_DstBlend", 1f); m.SetFloat("_ZWrite", 0f); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.EnableKeyword("_BLENDMODE_ADD");
+            return sparkMat = m;
+        }
+
         // FUN-1: one warm point light at the hit, full for its time then gone (a kill: brighter and longer: the flash)
         Light lamp; float lampT, lampS, lampI;
         void Glow(Vector3 at, float intensity, float secs)
