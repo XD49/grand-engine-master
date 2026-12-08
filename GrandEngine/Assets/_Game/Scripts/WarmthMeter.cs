@@ -51,6 +51,7 @@ namespace GrandEngine
             var en = Cmds.Who(p.id);
             var d = en ? Sack.Drop(p.id, en.transform.position) : null;
             p.spilled = d == null ? 0 : d.ore.Count;
+            Sledge.Unhook(p.id); // W2 F4: a fall drops the harness; the sledge stays where it was
             p.warm = -1f; // full again on waking
             return WakeS;
         }

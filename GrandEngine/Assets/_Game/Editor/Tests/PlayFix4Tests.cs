@@ -33,6 +33,7 @@ namespace GrandEngine.Tests
             foreach (var r in Craft.Builds) Assert.IsTrue(Hud.InMakeList(r.kind), $"building recipe '{r.id}' ({r.kind}) has a tile");
             foreach (var r in Craft.Parts)
             {
+                if (r.unlock == "ring1" && !Ring1.On) { Assert.IsFalse(Hud.InMakeList(r.item), $"W2 F3: '{r.id}' is a FIELD tile, ring 1 only"); continue; }
                 Assert.IsTrue(Hud.InMakeList(r.item), $"part recipe '{r.id}' ({r.item}) has a tile");
                 string nm = Ore.Name(r.item);
                 if (nm != r.item.ToString()) Assert.AreNotEqual(r.item.ToString(), Hud.Short(r.item), $"'{r.id}' tile says its working name");

@@ -13,6 +13,7 @@ namespace GrandEngine.Tests
         {
             FreshStatics.Begin(); Grid.Clear(); Raider.All.Clear(); Gleaner.All.Clear(); Raider.PackReset(); Ring1.OnForTest = 1;
             Cmds.Reset(); Players.Reset(); Heat.Points.Clear(); Ruin.ClearAll(); Ring1Visits.Reset(); OrePatches.Clear();
+            Knobs.Set("ring1_first_visit_min_s", 0f); // W2: these tests are about the clock after the first-visit gate
         }
         [TearDown] public void Down()
         {
@@ -22,7 +23,7 @@ namespace GrandEngine.Tests
             if (Engineer.I) Object.DestroyImmediate(Engineer.I.gameObject);
             Engineer.I = null;
             Ruin.ClearAll(); Raider.All.Clear(); Gleaner.All.Clear(); Raider.PackReset(); Grid.Clear(); Cmds.Reset(); Players.Reset(); Heat.Points.Clear();
-            Ring1Visits.Reset(); OrePatches.Clear(); FreshStatics.End();
+            Ring1Visits.Reset(); OrePatches.Clear(); Knobs.Reload(); FreshStatics.End();
         }
         static void Quiet() => UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
         static Vector3 W(Vector2Int t, float dx = 0f, float dz = 0f) => Grid.ToWorld(t) + new Vector3(dx, 0f, dz);

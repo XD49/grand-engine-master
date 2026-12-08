@@ -19,7 +19,7 @@ namespace GrandEngine
         {
             var l = new List<Recipe>();
             foreach (var r in Craft.Parts) l.Add(Row(r, r.item));
-            foreach (var r in Craft.Builds) l.Add(Row(r, Ore.OfKind(r.kind)));
+            foreach (var r in Craft.Builds) if (r.unlock != "ring1") l.Add(Row(r, Ore.OfKind(r.kind))); // W2 F5: the ring 1 hand rows are not assembler rows
             return l.ToArray();
         }
         static Recipe Row(Craft.Recipe r, OreType outT)

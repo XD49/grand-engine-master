@@ -21,6 +21,8 @@ namespace GrandEngine
         public static Vector3 ScrapPos => Base + new Vector3(Knobs.Get("ring1_scrap_dx_m", -4f), 0f, Knobs.Get("ring1_scrap_dz_m", -3f));
         public static Vector3 BunkPos => Base + new Vector3(Knobs.Get("ring1_bunk_dx_m", 2.5f), 0f, Knobs.Get("ring1_bunk_dz_m", 0f));
         public static float HomeWarmM => Knobs.Get("ring1_home_warm_m", 10f);
+        // W2 F6: you wake beside the bunk (its box is 1 m wide), not inside its collider; still in its warm spot
+        public static Vector3 WakePos => BunkPos + new Vector3(Knobs.Get("ring1_wake_dx_m", 1.2f), 0f, 0f);
         public static float BunkWarmM => Knobs.Get("ring1_bunk_warm_m", 2.5f);
 
         // the field's centre (a tile): ring1_field_m from the base, bearing ring1_field_deg (-90 = south, the pod's side)
@@ -94,7 +96,7 @@ namespace GrandEngine
 
     // R6a: the home heat source is a building (our side, toughness ring1_home_break_s 20 s). Destroyed = its point leaves the shared
     // heat field (the base goes cold; the bunk's own warm spot stays, R14 makes it undrainable).
-    // R11, fuel as the clock: it burns coal through the one Stove path (the field burner's). One coal per ring1_home_burn_s (60),
+    // R11, fuel as the clock: it burns coal through the one Stove path (the field burner's). One coal per ring1_home_burn_s (120),
     // holds ring1_home_fuel_cap (20), starts with ring1_home_fuel_start (10, about 10 minutes). Fed from the sack by standing
     // within ring1_home_reach_m, or by belt. Empty = its point leaves the field (cold, no heat number); a coal relights it.
     public class HomeHeat : Stove
@@ -104,7 +106,7 @@ namespace GrandEngine
         public const string PointNameC = "home";
         public override string PointName => PointNameC;
         public override float StoveWarmM => Ring1.HomeWarmM;
-        public override float StoveBurnS => Mathf.Max(1f, Knobs.Get("ring1_home_burn_s", 60f));
+        public override float StoveBurnS => Mathf.Max(1f, Knobs.Get("ring1_home_burn_s", 120f));
         public override int StoveCap => Mathf.Max(1, Knobs.GetI("ring1_home_fuel_cap", 20));
         public override float StoveReachM => Knobs.Get("ring1_home_reach_m", 3f);
         public override Vector3 HeatPos => origin == Tile ? Ring1.HomeHeatPos : Centre; // at the base: where R1 put the warmth

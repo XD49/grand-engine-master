@@ -27,3 +27,4 @@ sledge,Sledge,1,4,Iron*10,,ring1,[sheet 5] costs 30 ore; W1: 10 (one full sack) 
 field_burner,FieldBurner,1,2,Scrap*5 IronBar*2,,ring1,[R12 placeholder] the item R5 places
 heater_iii,HeaterIII,1,6,HeaterII*1 IronBar*10 KeyPart*1,,ring1,[R8] sheet 2: needs a ring 2 key part; the key part cannot be had in ring 1, so trying it ends the slice
 field_mast,FieldMast,1,2,IronBar*5,,ring1,[R13 placeholder] walkthrough 7: a cheap field mast (5 plates); its circle lets you build at the field
+smelter_r1,Smelter,1,2,Scrap*6 Iron*10,,ring1,[W2 F5 Lead placeholder] ring 1 has no stone: the smelter is paid in scrap and iron ore

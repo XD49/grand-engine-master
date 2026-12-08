@@ -24,7 +24,7 @@ namespace GrandEngine
         float openedAt;
 
         // C4 P1 MAKE v04 (spec 9): big tabs, a packed grid, each subgroup on a new line. A tile is a building, a part, or -1 = a clip.
-        static readonly string[] TabNamesOld = { "LOGISTICS", "PRODUCTION", "PARTS", "FIGHT", "FIELD" }, TabNamesR1 = { "FIELD", "LOGISTICS", "PRODUCTION", "PARTS", "FIGHT" };
+        static readonly string[] TabNamesOld = { "LOGISTICS", "PRODUCTION", "PARTS", "FIGHT" }, TabNamesR1 = { "FIELD", "LOGISTICS", "PRODUCTION", "PARTS", "FIGHT" };
         static string[] TabNames => Ring1.On ? TabNamesR1 : TabNamesOld; // R12: the ring 1 tab comes first under ring 1
         static bool makeR1;
         struct MakeTile { public Craft.Recipe r; public bool clip; }
@@ -48,7 +48,7 @@ namespace GrandEngine
             // R12: the ring 1 tab (tools, heater II, sledge, field burner, belt, drill): first under ring 1, last (and empty) without it
             var field = new List<List<MakeTile>> { G(Pt(OreType.Pick), Pt(OreType.HeaterII), Pt(OreType.HeaterIII)), G(Pt(OreType.Sledge), Pt(OreType.FieldBurner), Pt(OreType.FieldMast)), G(Bk(BKind.Belt), Bk(BKind.Drill)) };
             var all = new List<List<List<MakeTile>>>(makeGroups);
-            if (Ring1.On) all.Insert(0, field); else all.Add(field);
+            if (Ring1.On) all.Insert(0, field); // W2 F3: no FIELD tab with ring1_on 0
             makeGroups = all.ToArray();
             return makeGroups;
         }

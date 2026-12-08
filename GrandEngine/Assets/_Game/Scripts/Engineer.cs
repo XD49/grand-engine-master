@@ -110,7 +110,7 @@ namespace GrandEngine
             ring.GetComponent<Renderer>().sharedMaterial = m;
         }
 
-        public static Vector3 WakePos => Ring1.On ? Ring1.BunkPos : PodPos;
+        public static Vector3 WakePos => Ring1.On ? Ring1.WakePos : PodPos;
         public void Die()
         {
             if (Dead) return;
@@ -353,7 +353,7 @@ namespace GrandEngine
             // PF-2: the building under the crosshair: E opens it, right mouse held picks it up (gun out: right mouse stays aim)
             var aimB = IsoCamera.Third && AimB != null && !(AimB is EngineDock) && !AimB.wrecked ? AimB : null;
             var openB = aimB != null && Hud.Openable(aimB) ? aimB : null;
-            var unlit = Ring1Hold.Unlit(p); var ruinAt = unlit == null ? Ring1Hold.NearRuin(p) : null; // R14: hold E to relight or repair
+            var unlit = Ring1Hold.Unlit(p); var ruinAt = unlit == null ? Ring1Hold.NearRuin(p, transform.forward) : null; // R14: hold E to relight or repair
             bool fix = unlit != null ? Ring1Hold.HasCoal(unlit, this) : ruinAt != null && CountOf(OreType.Scrap) >= Ring1Hold.ScrapCost;
             if (fix) openB = null; // E is the hold, not the window
             bool freeHands = !Fight.On && !Hud.WindowOpen && FreeLook; // PF-2 review: not in the engine's relic / rev view, not seated

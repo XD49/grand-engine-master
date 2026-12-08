@@ -34,12 +34,12 @@ namespace GrandEngine.Tests
             en.transform.position = Grid.ToWorld(T) + new Vector3(0f, 0f, -1.5f);
             Hopper.StepSack(en, 0.5f); Assert.AreEqual(0, h.items.Count, "not a second yet");
             Hopper.StepSack(en, 0.6f);
-            Assert.AreEqual(8, h.items.Count, "the whole sack goes in after 1 s");
-            Assert.AreEqual(0, Sack.Count(en)); Assert.AreEqual(1, en.CountOf(OreType.Scrap), "pocket things stay with you");
+            Assert.AreEqual(7, h.items.Count, "the sack's ore goes in after 1 s");
+            Assert.AreEqual(1, Sack.Count(en), "W2 (Lead): the coal stays in the sack"); Assert.AreEqual(1, en.CountOf(OreType.Scrap), "pocket things stay with you");
 
             // the one entry point (the sledge in R4 calls it too): what fits goes in, the rest stays in the load
             var load = new List<OreType>(); for (int i = 0; i < 250; i++) load.Add(OreType.Iron);
-            Assert.AreEqual(192, h.Pour(load)); Assert.AreEqual(200, h.items.Count); Assert.AreEqual(58, load.Count, "the rest stays on the sledge");
+            Assert.AreEqual(193, h.Pour(load)); Assert.AreEqual(200, h.items.Count); Assert.AreEqual(57, load.Count, "the rest stays on the sledge");
 
             // a belt on its front tile carries the ore on (to the smelter)
             BeltTile.Make(T + Grid.Dirs[0], 0); BeltTile.Make(T + Grid.Dirs[0] * 2, 0);
