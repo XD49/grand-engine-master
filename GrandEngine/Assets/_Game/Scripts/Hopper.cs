@@ -13,6 +13,7 @@ namespace GrandEngine
     public class Hopper : Chest
     {
         public static Hopper I; // the base's hopper (Ring1.Build places it)
+        public const string PointNameC = "hopper"; // W1: its ruin remembers it by this (Ruin.stove)
         public static int CapN => Mathf.Max(1, Knobs.GetI("ring1_hopper_cap", 200));
         public static float ReachM => Knobs.Get("ring1_hopper_reach_m", 2.5f);
         float outT, sackT;

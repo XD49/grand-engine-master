@@ -16,7 +16,7 @@ namespace GrandEngine
         static void Init()
         {
             if (pool != null && pool[0]) return;
-            if (!Application.isPlaying) return; // recode sign-off: the sim (Cmds) plays cues; in edit-mode tests there is no sound
+            if (!Application.isPlaying) { pool = null; return; } // W1: after Play the pool's sources are destroyed until a domain reload; drop them. recode sign-off: the sim (Cmds) plays cues; in edit-mode tests there is no sound
             SimCues.On -= OnCue; SimCues.On += OnCue; // recode part 2: sounds are view reactions to sim cues
             var go = new GameObject("Sfx"); Object.DontDestroyOnLoad(go);
             pool = new AudioSource[10];

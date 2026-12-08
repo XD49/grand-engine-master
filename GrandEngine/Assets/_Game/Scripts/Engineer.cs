@@ -40,7 +40,8 @@ namespace GrandEngine
         // Ring 1 R6a, build rule 2: the player is a fighter on our side; every hit on them comes through Sides.Hit
         Side IFighter.Side => Sides.OfPlayer(id);
         Vector3 IFighter.At => transform.position;
-        bool IFighter.Down => Dead;
+        bool IFighter.Down => Dead || Waking; // W1: a raider by the bunk killed every wake (a death loop)
+        public bool Waking => Ring1.On && Sim.Time - Players.Get(id).wokeT < Knobs.Get("ring1_wake_safe_s", 6f);
         bool IFighter.Mobile => true;
         void IFighter.TakeHit(float dmg, Vector3 dir, IFighter by) => Hurt(dmg);
         public void Hurt(float d)

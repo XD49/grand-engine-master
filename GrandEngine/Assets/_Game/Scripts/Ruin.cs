@@ -63,6 +63,7 @@ namespace GrandEngine
             if (b is Drill d) r.dep = d.deposit;
             if (b is Stove st) r.stove = st.PointName;
             if (b is FieldMast) r.stove = FieldMast.PointNameC; // R13
+            if (b is Hopper) r.stove = Hopper.PointNameC; // W1: so a repair brings the hopper back, not a chest
             foreach (var t in b.Tiles()) r.tiles.Add(t);
             // the red outline around the footprint
             int x0 = int.MaxValue, y0 = int.MaxValue, x1 = int.MinValue, y1 = int.MinValue;

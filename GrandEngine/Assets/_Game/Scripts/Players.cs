@@ -13,6 +13,7 @@ namespace GrandEngine
         public float deadT;       // > 0 = down; the pod brings you back when it runs out
         public float hurtT = 99f; // seconds since the last hit (regen waits Fight.RegenDelay)
         public int spilled;       // how many items the last down spilled (for the flash)
+        public float wokeT = -99f; // W1: sim time of the last wake (ring 1: enemies leave a waking player alone for ring1_wake_safe_s)
         public int life;          // +1 on every respawn: the view moves the body to the pod when it changes
         public float coldTaken;   // hp lost to the cold this stretch (logged as cold_hurt when the stretch ends)
         public float mineCredit = 1f, mineAt; // M1 v2 C1-2 review: the hand-mining beat (HandMine), in sim time
@@ -95,7 +96,7 @@ namespace GrandEngine
                 if (p.Dead)
                 {
                     p.deadT -= dt;
-                    if (p.deadT <= 0) { p.deadT = 0; p.hp = Fight.DiverHp; p.hurtT = 99f; p.life++; if (WarmthMeter.On) WarmthMeter.Wake(p); }
+                    if (p.deadT <= 0) { p.deadT = 0; p.hp = Fight.DiverHp; p.hurtT = 99f; p.life++; p.wokeT = Sim.Time; if (WarmthMeter.On) WarmthMeter.Wake(p); }
                     continue;
                 }
                 p.hurtT += dt;
