@@ -204,3 +204,19 @@ Director: "can we try to generate the war and faith together? so we can see if i
 - Lead's read: cohesive. The line-up, the colossus and the bait picture work. Picture 5 (war seen from home) failed: the Faith machines stand round our fire like companions.
 - Weak point: Faith came out as human-shaped robots with a ring ("robot angel"). Proposal for a next round: make Faith less human (pillar, shrine or bell on stilts).
 - Nothing decided. The two sides are still an idea under discussion.
+
+## Talk 43 (Wed 9 Dec, 00:00): round 2 of the two sides
+
+Director sent five War references (chunky army walkers, slab armour, big hinges, chipped paint, stencil numbers) and said: Faith can stay humanoid, "maybe look like knights", with a "faceless mask because that is usually scary".
+
+- Six pictures in `reports/explore/enemies/two_sides_v02/` (page: https://claude.ai/artifact/8H8ivz4WvCM5zcvnNcVJ12); his references in `refs_director/`. 30 Tripo credits.
+- Lead's read: better than round 1. Caution given: the War references are diesel-era army machines, so the look moves from "Elden Ring cyberpunk" towards "knights against tanks"; choose it on purpose. The faceless knight is close to a familiar dark-fantasy knight; the circuit boards under the plates are what make it ours.
+- Nothing decided.
+
+## Talk 44 (Wed 9 Dec, 00:05): tokens reset early
+
+Director: he bought a bigger Claude plan, "so we have tokens to use now"; should the Lead move back to the old Lead chat; summarise the latest plan and, if he is OK, start right away.
+
+- Meter checked: 0% weekly on both lines, next reset still Fri 11 Dec 22:00.
+- Lead's recommendation: move back to the original Lead chat (the coders, the PA mail wake and the token watch all point at it). Hand-over note: `reports/session-log/2026-12-09-lead-fork-handover.md`.
+- Waiting for his yes to start.

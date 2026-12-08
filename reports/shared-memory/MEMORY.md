@@ -82,10 +82,11 @@
 - [Weekly playable, then tokens](weekly-playable-token-plan.md) — 12-07: plan the week's tokens around an early playable build he can play long; front-load, keep a small fix budget; no day-by-day pacing
 - [Check Play first](check-play-before-recompile.md) — Coder: check isPlaying before recompile/reload/branch switch/tests (12-07: wiped the director's live state)
 - [Mood beyond the fog](mood-beyond-the-fog.md) — 12-07: he starts to like it; beyond the fog must be scary; hard factory in an Elden Ring tone, cold industrial CRT nightmare; icons over text
-- [Planning only until reset](planning-only-until-reset.md) — 12-08: after PF-7 merges all departments stop until Fri 11 Dec 22:00; Lead + director plan gameplay and art only
+- [Planning only until reset](planning-only-until-reset.md) — 12-08 stop order; 12-09 director bought a bigger plan (meter 0%), start on his yes
 - [Elden Ring cyberpunk](elden-ring-cyberpunk.md) — 12-08 art direction: post-cyberpunk frozen world, machine faith + war, halo rings; his picks + references; no map, Subnautica exploration
 - [Always frank](always-frank.md) — 12-08: no praise I don't mean; real pros, cons and my own position every time
 - [Dream game vision](dream-game-vision.md) — 12-08: factory main, real moody threats, frozen frontier where the cold, the snow and the world want to kill you; check proposals against it
 - [Ring 1 slice approved](ring-1-slice-approved.md) — 12-08: first test after the reset = expedition for ore (hand, cart, drills+belt), first ore outside the warm area; heat/belt/shaft rules agreed
 - [Enemy must be aggressive](enemy-must-be-aggressive.md) — 12-08: raiders destroy the nearest building, attack the player in range, fast push-pull speeds, base lost in one raid; no Siphon-style raiders
 - [Systemic game](systemic-game.md) — 12-08: approved build rule (react to what things give off, not what they are; one heat field); later: fire/fuel, weather, sound, light, creatures fighting each other
+- [Two sides war](two-sides-war.md) — 12-09 idea, not decided: Faith knights (faceless mask, ring) vs War army walkers; pictures two_sides_v01/v02
