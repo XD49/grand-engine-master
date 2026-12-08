@@ -35,6 +35,16 @@ The player is 1.8 m tall. One unit is one metre. One build tile is 1 m.
 - Iron stays rigid: no skinning. Each part is its own object with its origin at the joint.
 - Moves the Lead will key on it: run, strike a building, lunge at the player, flare when a building explodes, fall.
 
+## Moving it by code (talk 36)
+
+The raider can be moved by code in Unity with no animation clips: each foot steps to a point on the ground and the two leg pieces are solved to reach it; the body bobs and leans with speed; the head turns to its target. This suits rigid iron parts. For that the model needs:
+
+- each leg as two pieces of about equal length, upper and lower, straight along one axis;
+- origins at the hip and at the knee; the lower piece ends in a clear foot point;
+- names: `Body`, `Head`, `Lantern`, `Leg_FL_Upper`, `Leg_FL_Lower`, and the same for FR, BL, BR.
+
+The player is a person in a suit and is better served by ordinary walk and run clips, with code on top for leaning into the wind, pulling the sledge and shivering.
+
 ## Who does what
 
 | Step | Who |
@@ -43,7 +53,8 @@ The player is 1.8 m tall. One unit is one metre. One build tile is 1 m.
 | Target pictures on request, with Tripo | Lead |
 | Model and texture | Director |
 | Check: size, triangle count, renders from the game camera in fog | Lead (tools/art_model_check.py) |
-| Cut into rigid parts, set joint origins, key the moves | Lead, or the director if he wants to |
+| Cut into rigid parts, set joint origins | Lead, or the director if he wants to |
+| Make it move by code in Unity (walk, strike, lunge, fall) | Lead writes it, the Coder runs it in Unity after the reset |
 | Shrink textures to PS2 size, make LODs | Lead |
 | Bring it into Unity and hook it up | Coder, after the reset (the Unity project is the Coder's) |
 
