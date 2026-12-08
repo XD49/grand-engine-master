@@ -78,6 +78,32 @@ namespace GrandEngine.MasterBody
             return new Vector4(Mathf.Clamp01(bot) - Mathf.Clamp01(top), sx / vs.Length, top, hor);
         }
 
+        // CAM-2: three aim variants (camera right, back, up, pitch down). Panels go to Logs/cam2_*.png, the numbers to the log;
+        // gun seen = the share of the gun's pixels that the body does not hide.
+        public static readonly (string name, float right, float back, float up, float pitch)[] AimVariants = { ("A", 0.24f, 1.25f, 1.69f, -3f), ("B", 0.43f, 1.5f, 1.69f, -3f), ("C", 0.5f, 1.7f, 1.84f, 4f) };
+        public static void Cam2()
+        {
+            EditorSceneManager.OpenScene(ScenePath);
+            var b = Object.FindAnyObjectByType<MasterBench>(); var cam = b.cam; cam.nearClipPlane = 0.05f;
+            var rt = new RenderTexture(1280, 720, 24); var tex = new Texture2D(1280, 720, TextureFormat.RGBA32, false);
+            Color32[] Shot() { cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = null; return tex.GetPixels32(); }
+            foreach (var v in AimVariants)
+            {
+                Knobs.Set("master_cam_aim_right_m", v.right); Knobs.Set("master_cam_aim_back_m", v.back); Knobs.Set("master_cam_aim_up_m", v.up); Knobs.Set("master_cam_aim_pitch_deg", v.pitch);
+                b.OldCam = false; b.Build(); for (float t = 0f; t < 2.5f; t += 1f / 30f) b.Step(1f / 30f, Vector2.zero, false, true, 0f);
+                var body = b.Host.GetComponentInChildren<SkinnedMeshRenderer>(); var gun = b.Body.Gun.GetComponentsInChildren<Renderer>();
+                int Gun(bool withBody)
+                {
+                    body.enabled = withBody; foreach (var r in gun) r.enabled = false; var a = Shot(); foreach (var r in gun) r.enabled = true; var c = Shot(); body.enabled = true;
+                    int n = 0; for (int i = 0; i < a.Length; i++) if (Mathf.Abs(a[i].r - c[i].r) + Mathf.Abs(a[i].g - c[i].g) + Mathf.Abs(a[i].b - c[i].b) > 12) n++; return n;
+                }
+                float all = Gun(false), seen = Gun(true); Shot(); System.IO.File.WriteAllBytes("Logs/cam2_" + v.name + ".png", tex.EncodeToPNG());
+                var m = Measure(b, out float clear);
+                Debug.Log($"CAM2 {v.name}: right {v.right} back {v.back} up {v.up} pitch {v.pitch} | centre x {m.y:0.000}, head top y {m.z:0.000}, horizon y {m.w:0.00}, gun seen {seen / Mathf.Max(1f, all) * 100f:0}%, nearest to the crosshair {clear:0.00}, left hand off its hold {(b.Body.Hand(true) - (b.Body.Gun.position + b.Body.GunDir * b.Body.Fore)).magnitude * 100f:0.0} cm, hold {b.Body.Fore:0.00} m ahead of the grip");
+            }
+            Knobs.Reload(); Debug.Log("CAM2 done");
+        }
+
         // CAM-1 stills: each framing old (left, fight_cam_*) beside new (right, master_cam_*), the numbers in the log, and a 10 s clip
         public static void Cam1()
         {
@@ -94,7 +120,7 @@ namespace GrandEngine.MasterBody
                     b.OldCam = k == 0; b.Build(); Run(2.6f, mv, run, aim); if (fire) { b.Body.Fire(); Run(0.2f, mv, run, aim); }
                     Shot(); both.SetPixels(k * 1280, 0, 1280, 720, tex.GetPixels());
                     var m = Measure(b, out float clear); var to = b.Body.AimPoint - b.Host.position; to.y = 0f;
-                    Debug.Log($"CAM1 {name} {(k == 0 ? "old" : "new")}: height {m.x * 100f:0}% of the screen, centre x {m.y:0.00}, head top y {m.z:0.00}, horizon y {m.w:0.00}, nearest to the crosshair {clear:0.00}, fov {cam.fieldOfView:0}, shoulders off the aim line {(aim ? Vector3.Angle(b.Body.ChestFacing, to) : 0f):0} deg, hands off their hold: right {(b.Body.Hand(false) - b.Body.Gun.position).magnitude * 100f:0} cm, left {(b.Body.Hand(true) - (b.Body.Gun.position + b.Body.GunDir * Knobs.Get("master_gun_fore_m", 0.3f))).magnitude * 100f:0} cm");
+                    Debug.Log($"CAM1 {name} {(k == 0 ? "old" : "new")}: height {m.x * 100f:0}% of the screen, centre x {m.y:0.00}, head top y {m.z:0.00}, horizon y {m.w:0.00}, nearest to the crosshair {clear:0.00}, fov {cam.fieldOfView:0}, shoulders off the aim line {(aim ? Vector3.Angle(b.Body.ChestFacing, to) : 0f):0} deg, hands off their hold: right {(b.Body.Hand(false) - b.Body.Gun.position).magnitude * 100f:0} cm, left {(b.Body.Hand(true) - (b.Body.Gun.position + b.Body.GunDir * b.Body.Fore)).magnitude * 100f:0} cm");
                 }
                 both.Apply(); System.IO.File.WriteAllBytes(stem + name + ".png", both.EncodeToPNG());
             }

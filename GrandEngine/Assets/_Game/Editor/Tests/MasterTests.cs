@@ -65,7 +65,8 @@ namespace GrandEngine.Tests
                 Assert.LessOrEqual((b.cam.transform.position - b.Host.position).magnitude, back * 1.1f + 0.01f, "run: at most 10% further back");
                 Assert.That(b.cam.fieldOfView - fov, Is.InRange(1f, 5.01f), "run: the view opens by at most 5 deg");
                 b.Build(); Run(1.5f, Vector2.zero, false, true); m = MasterBody.MasterBenchTools.Measure(b, out float clear);
-                Assert.That(m.y, Is.InRange(0.38f, 0.44f), "aiming: centre x near 0.40"); Assert.That(m.z, Is.InRange(0.44f, 0.56f), "aiming: head top near the middle of the screen");
+                Assert.That(m.y, Is.InRange(0.34f, 0.44f), "aiming: centre x not further left than 0.34 (CAM-2)"); Assert.That(m.z, Is.InRange(0.42f, 0.52f), "aiming: head top between 0.42 and 0.52 (CAM-2)");
+                Assert.Less((b.Body.Hand(true) - (b.Body.Gun.position + b.Body.GunDir * b.Body.Fore)).magnitude, 0.01f, "aiming: the left hand is on its hold (CAM-2: the hold slides back to where the arm reaches)");
                 Assert.Greater(clear, 0.01f, "aiming: the character does not cover the crosshair");
                 wall = GameObject.CreatePrimitive(PrimitiveType.Cube); wall.transform.localScale = new Vector3(6f, 6f, 0.5f);
                 wall.transform.position = b.Host.position - b.Host.forward * 0.9f; Physics.SyncTransforms(); b.Follow();

@@ -134,12 +134,16 @@ namespace GrandEngine.MasterBody
             GunDir = Vector3.Slerp(low, (AimPoint - grip).normalized, Aim);
             if (ik > 0f)
             {
-                Reach(arm[0], arm[1], arm[2], grip, grip + h.right - h.up - h.forward, ik);
-                Reach(arm[3], arm[4], arm[5], grip + GunDir * K("gun_fore_m"), grip - h.right - h.up, ik);
+                Reach(arm[0], arm[1], arm[2], grip, grip + h.right * 0.5f - h.up, ik); // elbow down and a little out
+                // CAM-2: the left hand's hold slides back along the gun until the arm reaches it (the hold moves, not the arm)
+                float reach = ((arm[4].position - arm[3].position).magnitude + (arm[5].position - arm[4].position).magnitude) * K("gun_reach");
+                for (Fore = K("gun_fore_m"); Fore > K("gun_fore_min_m") && (grip + GunDir * Fore - arm[3].position).magnitude > reach;) Fore -= 0.01f;
+                Reach(arm[3], arm[4], arm[5], grip + GunDir * Fore, grip - h.right - h.up, ik);
             }
             Gun.rotation = Quaternion.LookRotation(GunDir);
         }
         public Vector3 GunDir { get; private set; }
+        public float Fore { get; private set; } // where the left hand holds the gun, ahead of the grip (m)
         public Vector3 Hand(bool left) => arm[left ? 5 : 2].position;
 
         // two-bone IK: turn a (shoulder) and b (elbow) so c (hand) reaches t; the elbow bends toward hint; w fades it in
