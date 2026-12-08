@@ -113,6 +113,7 @@ namespace GrandEngine
             int n = Size(s.heat);
             Ring1Enemy.Spawn(n, s.at + s.dir * FromM);
             Visits++;
+            if (Ring1Heavy.Due(Visits)) Ring1Heavy.Spawn(s.at + s.dir * FromM); // HEAVY-1: with every third raid
             Telemetry.Log("ring1_visit", "n", n, "heat", s.heat, "interval_s", IntervalS(s.heat));
             Came?.Invoke(s);
         }
