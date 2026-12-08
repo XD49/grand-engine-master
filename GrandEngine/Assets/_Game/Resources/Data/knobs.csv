@@ -1058,3 +1058,6 @@ ring1_repair_scrap,2,"Ring 1 R14: scrap from the pockets one hand repair costs (
 ring1_repair_reach_m,2.5,"Ring 1 R14: stand this near a ruin's origin to repair it"
 ring1_ruin_scrap,1,"Ring 1 R14: scrap you get for clearing a ruin (right-click)"
 ring1_hp_creep_hps,1,"Ring 1 R14: health back per second while the warmth meter is full (no other regen under ring 1)"
+ring1_build_circle,1,"Ring 1 R13: 1 = buildings go down only inside a build circle (the base's or a field mast's); a belt may go on from its end anywhere"
+ring1_base_build_m,20,"Ring 1 R13 (placeholder, the sheet has none): the base's build circle, m round the home heat source's place"
+ring1_mast_build_m,15,"Ring 1 R13 (walkthrough 7): a field mast's build circle, m"

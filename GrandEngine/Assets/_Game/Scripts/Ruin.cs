@@ -62,6 +62,7 @@ namespace GrandEngine
             r.kind = b.kind; r.origin = b.origin; r.dir = b.dir;
             if (b is Drill d) r.dep = d.deposit;
             if (b is Stove st) r.stove = st.PointName;
+            if (b is FieldMast) r.stove = FieldMast.PointNameC; // R13
             foreach (var t in b.Tiles()) r.tiles.Add(t);
             // the red outline around the footprint
             int x0 = int.MaxValue, y0 = int.MaxValue, x1 = int.MinValue, y1 = int.MinValue;
