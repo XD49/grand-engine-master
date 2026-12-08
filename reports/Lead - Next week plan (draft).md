@@ -179,3 +179,8 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 
 - Director: does not like the monitor. He likes the circuit and robotic part of cyberpunk; of the CRT only the graphic inside; a monitor would need to be different. No more picture generation for now. Asked in detail how to prepare his 3D model for the Lead, and whether he needs to rig it.
 - Lead: no rig. Fourteen-point preparation list added to the art sheet (separate rigid parts, origins at joints, hinge discs, names, one material plus lantern, send the .blend).
+
+## Talk 39 (8 Dec, night): a systemic game? (director)
+
+- Director: is it possible for our game to be a systemic game; do we need to set things up before we continue, or can we add it later. Sent the Game Maker's Toolkit video "The Rise of the Systemic Game".
+- Lead: yes, and the heat rule already is one (one number warms the player, draws enemies, sizes raids). What must be set now is one build rule, cheap: behaviours never ask what a thing is, only what it gives off and what it reacts to; heat lives in one shared field that the player's warmth, the enemies and the raids all read. More systems (fire and fuel, cold and weather, sound, light) can be added later on that base; retrofitting it onto special-case code is the expensive path. Proposal (not agreed): add this rule to the coder briefs for the ring 1 week; no extra systems in pass 1.
