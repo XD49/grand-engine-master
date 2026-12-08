@@ -167,3 +167,8 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 
 - Director: is procedural animation in Unity possible for the character and the enemy, done by Claude?
 - Lead: yes for the four-legged raider (foot stepping and two-piece leg solving, body bob, head aim; suits rigid iron; pass 1 a simple leg swing, real foot placement in tuning). For the player: ordinary clips plus code layers, not fully by code. Limits stated: the feel needs his eyes to tune; strikes still need timed poses; the Unity project is the Coder's. Art sheet updated with what the model needs (leg pieces, origins, names).
+
+## Talk 37 (8 Dec, night): raider targets drawn; the colossal clip (director)
+
+- Director asked for the art sheet again, said yes to target pictures, and asked whether the Lead could do a colossal enemy like a clip he saw (SpeedTutor showing Makan Gilani's procedural boss animations in Unity).
+- Lead: six targets in `reports/explore/enemies/raider4_v01/` (hound, monitor crawler, shrine bearer, ram, hooded one, simple runner), page https://claude.ai/artifact/ (see chat). On the clip (title and description read, video not watched): technique yes (segment chain following the head, legs stepping by code, built on the raider's legs), that polish no, not quickly; a test for after the ring 1 week.

@@ -39,9 +39,9 @@ The player is 1.8 m tall. One unit is one metre. One build tile is 1 m.
 
 The raider can be moved by code in Unity with no animation clips: each foot steps to a point on the ground and the two leg pieces are solved to reach it; the body bobs and leans with speed; the head turns to its target. This suits rigid iron parts. For that the model needs:
 
-- each leg as two pieces of about equal length, upper and lower, straight along one axis;
+- each leg as two or three rigid pieces (the target pictures of `reports/explore/enemies/raider4_v01/` all show three, like a dog's hind leg; three is fine), each straight along one axis;
 - origins at the hip and at the knee; the lower piece ends in a clear foot point;
-- names: `Body`, `Head`, `Lantern`, `Leg_FL_Upper`, `Leg_FL_Lower`, and the same for FR, BL, BR.
+- names: `Body`, `Head`, `Lantern`, `Leg_FL_Upper`, `Leg_FL_Lower` (and `Leg_FL_Foot` if three pieces), and the same for FR, BL, BR.
 
 The player is a person in a suit and is better served by ordinary walk and run clips, with code on top for leaning into the wind, pulling the sledge and shivering.
 
