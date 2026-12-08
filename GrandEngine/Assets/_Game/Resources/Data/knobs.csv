@@ -1429,3 +1429,8 @@ ring1_enemy_plates,4,"RAID-4: armour plates on a ring 1 raider; hits go to the p
 ring1_enemy_plate_hp,0.5,"RAID-4: one plate takes this many full pistol hits (x fight_gun_dmg). 4 x 0.5 = 2 hits of armour: 5 hits to kill become 7"
 ring1_snow_max_screen,0.012,"12-09: a snow flake is never drawn bigger than this share of the screen (the storm warning showed big white blobs)"
 ring1_snow_near_m,0.8,"12-09: snow flakes closer to the camera than about twice this fade out (m)"
+feel_frost_max,0.7,"FEEL-1c cold: the thickest the frost ever gets at the screen border (0 none, 1 solid white)"
+feel_frost_clear_mid,0.55,"FEEL-1c cold: this middle share of the screen (width and height) stays fully clear even at full frost"
+feel_hurt_max,0.55,"FEEL-1c hit taken: the strongest the red edge ever gets, in the screen corners (0 none, 1 solid red)"
+feel_hurt_clear_mid,0.6,"FEEL-1c hit taken: this middle share of the screen stays free of red"
+feel_frost_ease,0.7,"FEEL-1c cold: how early the frost shows (1 = grows evenly with the lost warmth; under 1 = the first frost comes sooner)"

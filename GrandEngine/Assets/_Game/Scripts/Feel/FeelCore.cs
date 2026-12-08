@@ -55,6 +55,21 @@ namespace GrandEngine.Feel
 
         // cold: frost on the screen, 0..1. While you lose heat it follows the warmth that is gone (after feel_frost_from);
         // in the warm it clears in feel_frost_clear_s whatever the meter says.
+        // FEEL-1c, the two screen overlays. u, v: 0 in the middle of the screen, 1 at its border. Dist is a rounded box: 1 at the
+        // middle of a border, Corner in a corner; it is never under max(u, v), so "Dist < c * Corner" holds the whole middle box c.
+        public const float Corner = 1.18921f; // 2^(1/4)
+        public static float Dist(float u, float v) { u *= u; v *= v; return Mathf.Sqrt(Mathf.Sqrt(u * u + v * v)); }
+        public static float Ramp(float a, float b, float x) { float t = Mathf.Clamp01((x - a) / Mathf.Max(1e-4f, b - a)); return t * t * (3f - 2f * t); }
+        public static float FrostMax => Mathf.Clamp01(K("frost_max", 0.7f));
+        public static float FrostClear => Mathf.Clamp(K("frost_clear_mid", 0.55f), 0.05f, 0.95f);
+        public static float HurtMax => Mathf.Clamp01(K("hurt_max", 0.55f));
+        public static float HurtClear => Mathf.Clamp(K("hurt_clear_mid", 0.6f), 0.05f, 0.95f);
+        // frost: the frame is drawn LARGER than the screen while the frost is thin (so only its corners show) and exactly screen
+        // size at full frost. Never smaller: the clear middle can only be bigger than feel_frost_clear_mid, never smaller.
+        public static float FrostScale(float k) => Mathf.Lerp(1f / FrostClear, 1f, Mathf.Pow(Mathf.Clamp01(k), Mathf.Clamp(K("frost_ease", 0.7f), 0.2f, 3f))); // ease under 1: the first frost shows sooner
+        // share (0..1) of the top alpha at a point of the screen
+        public static float FrostAt(float u, float v, float k) => Ramp(FrostClear * Corner, 1f, Dist(u, v) / FrostScale(k));
+        public static float HurtAt(float u, float v) => Ramp(HurtClear * Corner, Corner, Dist(u, v)); // still rising at the border: no flat band
         public static float Frost(float frost, float warmShare, bool losing, float dt)
         {
             if (!losing) return Mathf.MoveTowards(frost, 0f, dt / Mathf.Max(0.05f, K("frost_clear_s", 2f)));
