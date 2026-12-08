@@ -1,0 +1,114 @@
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace GrandEngine.MasterBody
+{
+    // CHAR-1 tools, batch-mode friendly: the kit asset + bench scene, the foot slide measure, the stills and the clip.
+    public static class MasterBenchTools
+    {
+        public const string KitPath = MasterImport.Dir + "MasterKit.asset", ScenePath = "Assets/_Game/Scenes/Bench_Master.unity";
+        const string Stem = "../reports/playtest/2026-12-09_char1_";
+
+        public static void BuildAll()
+        {
+            var kit = AssetDatabase.LoadAssetAtPath<MasterKit>(KitPath);
+            if (!kit) { kit = ScriptableObject.CreateInstance<MasterKit>(); AssetDatabase.CreateAsset(kit, KitPath); }
+            AnimationClip C(string f, string n) => AssetDatabase.LoadAllAssetsAtPath(MasterImport.Dir + f + ".fbx").OfType<AnimationClip>().First(c => c.name == "Armature|" + n);
+            kit.model = AssetDatabase.LoadAssetAtPath<GameObject>(MasterImport.Dir + "Master_body.fbx");
+            kit.idle = C("Master_clips_a", "idle"); kit.walk = C("Master_clips_a", "walk"); kit.run = C("Master_clips_a", "run");
+            kit.dig = C("Master_clips_a", "dig"); kit.lift = C("Master_clips_a", "lift_heavy");
+            kit.fire = C("Master_clips_b", "fire"); kit.hit = C("Master_clips_b", "hit_to_body_01"); kit.fall = C("Master_clips_b", "fall"); kit.chop = C("Master_clips_b", "chop");
+            EditorUtility.SetDirty(kit); AssetDatabase.SaveAssets();
+            var sc = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects);
+            var b = new GameObject("Master Bench").AddComponent<MasterBench>(); b.kit = kit; b.cam = Camera.main;
+            EditorSceneManager.SaveScene(sc, ScenePath); Debug.Log("MASTER kit + scene saved");
+        }
+
+        // the planted foot's speed along the walk (m/s; + = it slides forward with the body, the clip plays too slow)
+        public static float Slide(MasterBody body, Transform host, float v, float secs)
+        {
+            const float dt = 1f / 60f; body.SetMove(0f, 0f, false); body.Tick(0f);
+            float gy = Mathf.Min(body.Foot(true).y, body.Foot(false).y), acc = 0f, t = 0f; int last = -1; Vector3 lp = default;
+            for (float s = 0f; s < secs; s += dt)
+            {
+                host.position += host.forward * v * dt; body.SetMove(v, 0f, false); body.Tick(dt);
+                Vector3 l = body.Foot(true), r = body.Foot(false); int low = l.y < r.y ? 0 : 1; var p = low == 0 ? l : r;
+                if (s > 1f && low == last && p.y < gy + 0.05f) { acc += Vector3.Dot(p - lp, host.forward); t += dt; }
+                last = p.y < gy + 0.05f ? low : -1; lp = p;
+            }
+            return acc / Mathf.Max(t, 1e-3f);
+        }
+
+        public static void Diag()
+        {
+            EditorSceneManager.OpenScene(ScenePath);
+            var b = Object.FindAnyObjectByType<MasterBench>();
+            var bind = AnimationUtility.GetCurveBindings(b.kit.walk);
+            Debug.Log($"MASTER diag walk curves {bind.Length}: " + string.Join(", ", bind.Take(6).Select(x => x.propertyName)));
+            foreach (var x in bind.Where(x => x.propertyName.Contains("Upper Leg Front-Back") || x.propertyName == "RootT.y"))
+            { var c = AnimationUtility.GetEditorCurve(b.kit.walk, x); Debug.Log($"MASTER diag {x.propertyName}: {c.Evaluate(0f):0.00} {c.Evaluate(0.6f):0.00} {c.Evaluate(1.2f):0.00} keys {c.length}"); }
+            b.Build(); var m = b.Body.Model.gameObject;
+            for (float t = 0f; t < 1.5f; t += 0.5f) { b.kit.walk.SampleAnimation(m, t); Debug.Log($"MASTER diag sample {t}: toeL {b.Body.Foot(true)} toeR {b.Body.Foot(false)}"); }
+            for (int n = 0; n < 2; n++)
+            {
+                b.Build(); var a = b.Body.Anim; var r = b.Host.GetComponentInChildren<SkinnedMeshRenderer>();
+                Debug.Log($"MASTER diag {n}: human {a.isHuman} avatar {a.avatar && a.avatar.isValid} walkHuman {b.kit.walk.isHumanMotion} active {b.Host.gameObject.activeInHierarchy} rend {(r ? r.enabled + " " + r.bounds : "none")} hosts {Object.FindObjectsByType<MasterBody>(FindObjectsSortMode.None).Length}");
+                b.Body.SetMove(1.6f, 0f, false);
+                for (int i = 0; i < 4; i++) { b.Body.Tick(0.3f); Debug.Log($"MASTER diag phase {b.Body.Phase:0.00} toeL {b.Body.Foot(true)} toeR {b.Body.Foot(false)} lleg {a.GetBoneTransform(HumanBodyBones.LeftUpperLeg).localEulerAngles}"); }
+            }
+        }
+
+        public static void Capture()
+        {
+            EditorSceneManager.OpenScene(ScenePath);
+            var b = Object.FindAnyObjectByType<MasterBench>(); var cam = b.cam; cam.nearClipPlane = 0.05f;
+            float wv = Knobs.Get("master_walk_v", 1.6f), rv = Knobs.Get("master_run_v", 6f);
+            string SlideLine() { b.Build(); float w = Slide(b.Body, b.Host, wv, 6f); b.Build(); float r = Slide(b.Body, b.Host, rv, 4f); return $"walk {w:+0.00;-0.00} m/s, run {r:+0.00;-0.00} m/s"; }
+            string after = SlideLine();
+            Knobs.Set("master_walk_stride", 1f); Knobs.Set("master_walk_lean_deg", 0f); Knobs.Set("master_walk_hip_drop_m", 0f);
+            string before = SlideLine(); Knobs.Reload();
+            Debug.Log($"MASTER foot slide (planted foot speed): fix on {after}; fix off {before}");
+            var rt = new RenderTexture(1280, 720, 24); var tex = new Texture2D(1280, 720, TextureFormat.RGBA32, false);
+            void Shot(string name) { cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = null; if (name != null) System.IO.File.WriteAllBytes(Stem + name + ".png", tex.EncodeToPNG()); }
+            void Run(float s, Vector2 mv, bool run, bool aim, float look = 0f) { for (float t = 0f; t < s; t += 1f / 30f) b.Step(1f / 30f, mv, run, aim, t == 0f ? look : 0f); }
+            void Side(float d) { var h = b.Host; cam.transform.position = h.position + h.right * d + Vector3.up * 1.0f; cam.transform.LookAt(h.position + Vector3.up * 0.9f); cam.fieldOfView = 40f; }
+            b.Build(); Run(1f, Vector2.zero, false, false); Shot("stand");
+            b.Build(); Run(2.6f, Vector2.up, false, false); Shot("walk");
+            b.Build(); Run(2.6f, Vector2.up, true, false); Shot("run");
+            b.Build(); Run(1.5f, Vector2.up, false, true, 25f); Shot("aim_walk");
+            // the walk before and after the fix, from the side, at the same moment of the step
+            var both = new Texture2D(2560, 720, TextureFormat.RGBA32, false);
+            for (int k = 0; k < 2; k++)
+            {
+                if (k == 0) { Knobs.Set("master_walk_stride", 1f); Knobs.Set("master_walk_lean_deg", 0f); Knobs.Set("master_walk_hip_drop_m", 0f); } else Knobs.Reload();
+                b.Build(); Run(2f, Vector2.up, false, false); b.Body.Phase = 0.25f; b.Body.Tick(0f); Side(3.2f); Shot(null);
+                both.SetPixels(k * 1280, 0, 1280, 720, tex.GetPixels());
+            }
+            both.Apply(); System.IO.File.WriteAllBytes(Stem + "walk_before_after.png", both.EncodeToPNG());
+            // the worst skinning: the shoulders with the arms up in the fire pose, close
+            b.Build(); Run(1f, Vector2.zero, false, true); b.Body.Fire(); Run(0.25f, Vector2.zero, false, true);
+            var sh = b.Body.Anim.GetBoneTransform(HumanBodyBones.RightShoulder).position;
+            cam.transform.position = sh + b.Host.forward * 0.9f + b.Host.right * 0.5f + Vector3.up * 0.15f; cam.transform.LookAt(sh); cam.fieldOfView = 45f; Shot("skin_shoulders");
+            // the texture at 256 against 512, at the game camera
+            MasterImport.TexSize = 256; AssetDatabase.ImportAsset(MasterImport.Dir + "Color.jpg", ImportAssetOptions.ForceUpdate);
+            b.Build(); Run(1f, Vector2.zero, false, false); Shot("tex256");
+            MasterImport.TexSize = 512; AssetDatabase.ImportAsset(MasterImport.Dir + "Color.jpg", ImportAssetOptions.ForceUpdate);
+            // the clip: idle, walk, run, aim walking and fire, dig, hit, fall
+            var enc = new UnityEditor.Media.MediaEncoder(Stem + "clip.mp4", new UnityEditor.Media.VideoTrackAttributes { frameRate = new UnityEditor.Media.MediaRational(30), width = 1280, height = 720 });
+            b.Build();
+            for (float t = 0f; t < 15f; t += 1f / 30f)
+            {
+                bool aim = t > 7f && t < 10f;
+                if (Mathf.Abs(t - 8f) < 0.017f || Mathf.Abs(t - 9f) < 0.017f) b.Body.Fire();
+                b.Body.Dig(t > 10.5f && t < 12.5f);
+                if (Mathf.Abs(t - 13f) < 0.017f) b.Body.Hit();
+                if (Mathf.Abs(t - 14f) < 0.017f) b.Body.Fall();
+                b.Step(1f / 30f, t > 1f && t < 10f ? Vector2.up : Vector2.zero, t > 4f && t < 7f, aim, t > 2f && t < 3f ? 1.5f : 0f);
+                Shot(null); enc.AddFrame(tex);
+            }
+            enc.Dispose(); Debug.Log("MASTER capture done");
+        }
+    }
+}
