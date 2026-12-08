@@ -387,7 +387,7 @@ namespace GrandEngine
             else if (atEngine && eng.State == EngineState.Idle && eng.QueueFull && eng.Count > 0) Hint = $"Smelting queue full ({eng.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}): ignite when a batch finishes ({eng.queue[0].Left:0}s)";
             else if (forge != null) Hint = $"Hold E: collect charges ({forge.Catalysts})";
             else if (areaPick) Hint = areaFits > 0 ? $"Hold E: pick up ({areaN} here)" : $"Pack full ({Pack.Cap} slots)"; // PF-4 item 5 (review: below every other E use)
-            else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? $"Pack full ({Pack.Cap} slots)" : $"Hold right mouse: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
+            else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? (Sack.On ? $"Sack full ({Sack.Cap})" : $"Pack full ({Pack.Cap} slots)") : $"Hold right mouse: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
             else if (Full) Hint = $"Pack full ({Pack.Cap} slots)";
             else Hint = "";
 
@@ -445,11 +445,19 @@ namespace GrandEngine
             klinkHooked = true;
             Cmds.OnResult += (c, r) => { if (c.kind == CmdKind.PickArea && r.n > 0 && Time.time - klinkAt > 0.1f) { klinkAt = Time.time; Sfx.Klink(1f, false); } };
         }
+        float holdT; int holdFrame; // R3: the hold to mine
         void MineTick(Vector2Int tile, bool tap)
         {
             body.localPosition = new Vector3(0, -Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.12f, 0); // pick swing
             int swing = Mathf.FloorToInt(Time.time * 14f / Mathf.PI); if (swing != lastSwing) { lastSwing = swing; Sfx.Chip(); }
             mineProgress = HandMine.Credit(id); // the sim's beat (review fix 1): the view only asks when it is full
+            if (Ring1.On) // R3: hold for ring1_mine_s; letting go starts again (the sim still keeps the beat)
+            {
+                if (Time.frameCount - holdFrame > 1) holdT = 0f;
+                holdFrame = Time.frameCount; holdT += Time.deltaTime; mineProgress = Mathf.Min(holdT / Sack.MineS, HandMine.Credit(id));
+                if (holdT >= Sack.MineS && HandMine.Ready(id) && !Cmds.IsPending(CmdKind.Mine, tile)) { holdT = 0f; Cmds.Mine(tile, 1, id, false); }
+                return;
+            }
             if ((tap || HandMine.Ready(id)) && !Cmds.IsPending(CmdKind.Mine, tile)) { Cmds.Mine(tile, 1, id, tap); if (!HandMine.Rhythm) { IsoCamera.Kick(0.08f); Sfx.Pick(); } }
         }
 
@@ -535,6 +543,8 @@ namespace GrandEngine
             if (player != id) return;
             markFlash = kind == "offbeat" ? 0f : 1f;
             if (kind == "offbeat") { body.localPosition = new Vector3(0.08f, -0.04f, 0); IsoCamera.Kick(0.03f); Sfx.Deny(); return; }
+            var struckOre = OrePatches.At(tile, out _)?.type ?? OreType.Iron;
+            if (Ring1.On) { IsoCamera.Kick(0.08f); Sfx.Pick(struckOre == OreType.Coal ? 0.7f : 1f); SackView.Chips(tile, struckOre); return; } // R3 F1: chips; coal strikes duller
             IsoCamera.Kick(kind == "surge" ? 0.45f : 0.08f); Sfx.Pick();
             if (kind == "surge") { SurgeColumn.Make(Grid.ToWorld(tile), Ore.Color(OrePatches.At(tile, out _)?.type ?? OreType.Iron)); Sfx.Surge(false); }
             else if (kind == "twin") Sfx.Klink(1.25f, true);

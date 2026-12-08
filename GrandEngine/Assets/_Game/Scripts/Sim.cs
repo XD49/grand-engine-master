@@ -55,6 +55,7 @@ namespace GrandEngine
             Power.SimTick(Dt); // systems-cold-shrink: the warm ring's edge moves in the sim
             Raider.StepAll(Dt); // week plan 10 (Coder 2): the raiders' brains step here, plain data (Raider.cs)
             Deposit.TickAll();
+            Sack.Step(); // R3: walking over a dropped sack picks it up
             Building.SleepOn = kSleep.V > 0.5f; // C1-3: cached
             TickBuildings(Dt, true);
             TickNo++;

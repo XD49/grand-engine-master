@@ -91,6 +91,7 @@ namespace GrandEngine
         // ... in en's pack, with `plus` (any ore) already taken by this command
         public static int Room(OreType t, Engineer en, int extra, List<OreType> plus)
         {
+            if (Sack.On && Sack.IsSackOre(t)) return Sack.Room(en); // R3: mined ore goes in the sack (ring1_sack_cap), not the pack slots
             if (!CapOn || Ore.IsBuild(t)) return 1 << 20; // PF-6 A0: a building item goes to stock
             int size = Item.StackSize(Item.Of(t));
             int cur = (en ? en.CountOf(t) : 0) + (plus != null ? CountIn(plus, t) : 0), have = cur + extra;
