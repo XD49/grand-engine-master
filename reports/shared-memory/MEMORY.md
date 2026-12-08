@@ -77,7 +77,7 @@
 - [Factorio-scale tech](factorio-scale-tech.md) — 12-07: tech must carry Factorio-like item counts; M1 target 20k belts / 50k items / 5k machines at 60 fps; scale list in the jobs page, part of C1-3
 - [Old code deletion approved](old-code-deletion-approved.md) — 12-07: delete old Engine-loop code in two jobs (DEL-1 after C1-4, DEL-2 after C1-6); tag last-old-engine-loop; rev code kept till M2
 - [Night queue 12-07](night-queue-12-07.md) — READ FIRST after a clear: director asleep from 03:50 Mon 7 Dec; tokens 72% weekly (over pace); what is merged, what waits, merge order, night spending rule
-- [Fog and CRT map](fog-and-crt-map.md) — 12-07 director idea: heavy fog + snow limit view distance (performance + tone); full view = CRT-style world map like Factorio; Lead's add-ons not yet approved
+- [Fog and CRT map](fog-and-crt-map.md) — 12-07 heavy fog + snow limit view; CRT map idea; 12-09: Subnautica-style limited radar device, wear + fuel scarcity parked, wants bigger map/biomes/not-flat answer
 - [Team structure M1](team-structure-m1.md) — 12-07 approved lean team: Lead+Coder 1+Coder 2+QA always on, Art and Layout on call, UI/Sound/GM/Systems parked; tiered review; token rules
 - [Weekly playable, then tokens](weekly-playable-token-plan.md) — 12-07: plan the week's tokens around an early playable build he can play long; front-load, keep a small fix budget; no day-by-day pacing
 - [Check Play first](check-play-before-recompile.md) — Coder: check isPlaying before recompile/reload/branch switch/tests (12-07: wiped the director's live state)
