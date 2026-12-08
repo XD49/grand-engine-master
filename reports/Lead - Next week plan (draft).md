@@ -194,3 +194,13 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 
 - Director's first idea: an ecosystem where some enemies hunt others; we hide and watch, and learn how to kill a big enemy by seeing others work together to kill it. If that is too hard, his toned-down version: an ongoing war on an abandoned, already dead world, where robots of two sides still fight each other "because no one told them to stop".
 - Lead: prefers the two-sided war, and not only for cost. It fits the tone and his own pick of "machine faith and war" (the two sides could be the Faith machines and the War machines); it explains why they want our heat (fuel for a war that never ended; we are scavengers between them); it gives places (old battlefields as scrap) and a tactic (heat as bait draws both sides onto each other); and a light form of "watch and learn" survives (seeing one side break the other's weak point). Cautions: a busy war can kill the loneliness, so it must be sparse and mostly far off (flashes and sound in the fog); enemies thinning each other can make the game easier by accident. The full ecosystem (Rain World is the reference) needs needs-driven behaviour per creature and is the expensive path. Not in ring 1. Build rule 2 (a side for every fighter) serves both versions. Nothing decided.
+
+## Talk 42 (Tue 8 Dec, evening): Faith and War drawn together
+
+Director: "can we try to generate the war and faith together? so we can see if it is cohesive or not."
+
+- Six pictures in `reports/explore/enemies/two_sides_v01/` (page: https://claude.ai/artifact/YPFQ1xu3JsTXcPhgcd4SKd). 30 Tripo credits.
+- Rule used: both sides from the same steel, cables and circuit boards; Faith = tall, narrow, amber ring; War = low, four splayed legs, red eye; no screens.
+- Lead's read: cohesive. The line-up, the colossus and the bait picture work. Picture 5 (war seen from home) failed: the Faith machines stand round our fire like companions.
+- Weak point: Faith came out as human-shaped robots with a ring ("robot angel"). Proposal for a next round: make Faith less human (pillar, shrine or bell on stilts).
+- Nothing decided. The two sides are still an idea under discussion.
