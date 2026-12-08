@@ -42,3 +42,30 @@ Written by the Lead, Wed 9 Dec 2026. For **Coder 2 on PC1**. Approved by the dir
 - Over the line cap: stop, push what works, report what is cut. Cut order if short: levelling tool last to go; raiders hearing the sweep first to go.
 - If something blocks you for more than a few tries, stop and tell the Lead plainly.
 - No deletes or force-pushes. Answer in English.
+
+---
+
+# EXP-1b: stop the hopping, and a mood pass
+
+Added by the Lead, Wed 9 Dec 2026, after the director watched the EXP-1 clip: "the character keeps jumping up and down" and "set the mood a bit more: snow, and make the world less bright". Branch `coder2/exp-1b` from the newest `origin/explore/frontier-ring1`. Files under `Scripts/Explore/` and `explore_*` knobs only. Cap about 200 lines.
+
+## 1. The hopping (a bug, found by the Lead in `ExploreBench.Tick`)
+`vy = Walker.isGrounded ? -1f : ...` then `Walker.Move`. Going downhill at 6 m/s the capsule leaves the slope, falls, lands and leaves again: that is the hop. It is not a navigation problem.
+- Fix: the ground is a height map, so glue the walker to it. Move in x and z, then set y from `W.Sample(x, z)` (keep the CharacterController only for trunks and walls, or drop it). No falling state at all on walkable ground.
+- Slopes over the walk limit (knob, 35 degrees) refuse the move instead of sliding.
+- The camera height follows the walker through a short smoothing (knob, about 0.15 s) so small bumps do not shake the view.
+- Test: walking 200 m downhill on the seed's steepest walkable slope, the walker's height never differs from the ground height by more than 2 cm.
+
+## 2. Mood pass (bench-only overrides; do NOT change the ring 1 fog knobs)
+Aim: late dusk in a blizzard. Dark, cold, lonely. Not white.
+- Sky and fog colour: a dark blue-grey (start about RGB 0.16, 0.19, 0.24), set by `explore_*` knobs on the bench camera and fog. Ground fog distance unchanged.
+- Light: one dim, cold, low light (start intensity 0.35) and low ambient, so the snow ground reads mid-grey-blue, not white.
+- Falling snow: one particle system that follows the camera, slanted by a wind knob, denser than feels comfortable (start 1,500 flakes in a 30 m box). Placeholder; SNOW-1 in the game replaces it later.
+- Trees: trunks and crowns near-black. Crowns must read as dark shapes against the dark sky from 200 m: if they vanish, lift the sky a little, not the trees.
+- Ground: break the flat colour with a low-contrast noise in the ground shading or a tiling grey texture made in code, plus scattered dark rocks from the seed (boxes, 0.5 to 3 m, about 300 in the square, denser near the ridge), so distance and slope can be read.
+- Ridge: 60 m tall, steeper, dark rock colour on faces steeper than the walk limit, snow colour only on the flatter parts. It should show above the fog as a dark wall from far away.
+- A small warm light on the walker (a lamp at the chest, range about 8 m, knob) and a warm light on each mast: the only warm colours in the scene.
+- Radar: nothing new, but set `explore_radar_heard_m` to 0 for the stills and say so.
+
+## Done
+- Suite green; stills `reports/playtest/2026-12-09_exp1b_*`: the same six views as EXP-1, plus a clip of a downhill run that shows no hop. Finish note with every changed knob and what still looks wrong.
