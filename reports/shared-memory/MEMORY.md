@@ -90,9 +90,10 @@
 - [Enemy must be aggressive](enemy-must-be-aggressive.md) — 12-08: raiders destroy the nearest building, attack the player in range, fast push-pull speeds, base lost in one raid; no Siphon-style raiders
 - [Systemic game](systemic-game.md) — 12-08: approved build rule (react to what things give off, not what they are; one heat field); later: fire/fuel, weather, sound, light, creatures fighting each other
 - [Two sides war](two-sides-war.md) — 12-09 idea, not decided: Faith knights (faceless mask, ring) vs War army walkers; pictures two_sides_v01/v02
-- [Coder 1 ring 1 jobs](coder1-ring1-jobs.md) — GE-c5 job queue: R1/R3/R12/R2 merged, R10 pushed 5efed720; next R4, R5, R6 (side rule), R11, R7, R14, R13, R8; open notes
+- [Coder 1 ring 1 jobs](coder1-ring1-jobs.md) — GE-c5 queue 9-11 Dec: HARD-1, SAVE-1, STORM-1 pushed (ca1b12be); next RAID-4, HEAVY-1; sparse reports + Play-statics gotchas
 - [Raider4 walker decisions](raider4-walker-decisions.md) — 12-09: spike legs, glow eye not gun (melee), gallop when fast, explodes into pieces on death; Unity job after pass 1
 - [Snow approved](snow-approved.md) — 12-09: falling snow right after pass 1; snow floor (tracks + heat melt, flat first) after the Friday play
 - [Player character first draft](player-character-first-draft.md) — 12-09: Tripo, masked; concept A picked by the Lead (not judged yet); CHAR-1 bench for Coder 2; long work queue in reports
 - [Play twice a day 9-11 Dec](play-twice-a-day-9-11-dec.md) — 12-09: morning + evening playtests Wed-Fri, never stop, office PC may take work, start base without the engine (later)
 - [Camera reference](camera-reference-squad-shooter.md) — 12-09: match the director's Helldivers 2 shots in framing + stance (CAM-1 brief), not the costume
+- [Park 12-09 morning](park-12-09-morning.md) — READ FIRST after a clear: 05:40 Wed 9 Dec, ring 1 tip 8c6a3416, PLAY-0b due 14:00, THU-PACK, held branches, Play 1 ~17:00

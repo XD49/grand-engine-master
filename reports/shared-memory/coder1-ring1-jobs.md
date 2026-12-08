@@ -1,29 +1,40 @@
 ---
 name: coder1-ring1-jobs
-description: "Coder 1 ring 1 pass 1 job queue in GE-c5 (R1, R3 merged; R12 pushed a258c49f); order, rules, open notes for the next jobs"
+description: "Coder 1 job queue in GE-c5 (9-11 Dec): HARD-1, SAVE-1, STORM-1 merged; CAM-SCROLL 614b4bb9; PLAY-0 pushed e781c938 (380/0/1); rules and gotchas"
 metadata:
   node_type: memory
   type: project
   originSessionId: 88643092-8c3a-4dbf-9cb9-0a04ae3d8da6
-  modified: 2026-12-08T17:35:44.230Z
+  modified: 2026-12-08T21:42:47.953Z
 ---
 
-Coder 1 (a side session of the Lead, local_02a763ff) does ring 1 pass 1 jobs in D:/Game Dev/GE-c5/GrandEngine.
-- One branch per job, `coder1/ring1-<job>`, cut from the latest origin/explore/frontier-ring1. Only the Lead merges, and main is never touched.
-- Rules: everything behind ring1_on, every number a knob, about 300 lines per job, one test per rule, a Play check, screenshots in reports/playtest/2026-12-09_<job>_*, a hand-over in reports/session-log/. Report the tip and the suite counts.
+Coder 1 is a side session of the Lead (local_02a763ff). It works in D:/Game Dev/GE-c5/GrandEngine on the Coder 1 queue in reports/Lead - Work queue 9-11 Dec.md.
 
-State on 2026-12-09:
-- R1 merged 72b59482.
-- R3 merged 06e0c915.
-- R12 merged d755c695.
-- R2 merged 479eca93.
-- R10, R4, R5, R6, R11 merged; R7 (slow paid belts, Ring1Belts.cs) merged at fba88ce3.
-- R14 (relight + repair by a hold ring, bunk warm spot, health creep, hide old belt recipe, DefenceTests Stock reset) PUSHED aa4ab8be on coder1/ring1-r14 (suite 307 passed, 1 skipped), waiting for the merge. After R14: R13 field mast, then R8 key part.
+**Rules:**
+- Check that playMode is stopped before any recompile or test.
+- Never touch main.
+- One branch per job, cut from the ring 1 tip (origin/explore/frontier-ring1).
+- After a push, message the Lead the tip, the suite counts, your context %, one still per visual change and a "could not check" line. Then go on without waiting for the merge.
+- Don't edit Scripts/Explore, Scripts/MasterBody or Scripts/Feel (Coder 3's folders). Change knob values in csv instead.
+- No deletes or force-pushes.
+- Changes only add danger. Every number is a knob.
+- Freeze: Thu 10 Dec 20:00.
 
-12-09 change: Coder 2's jobs moved to me (PC1 in use). The queue is now one list: R12, R2, R10, R4, R5, R6, R11, R7, R14, R13, R8. Briefs for R2, R6, R5 and R14 are in the "Coder 2" table of reports/Lead - Ring 1 briefs (pass 1).md. Cut R2 from explore at 997a0172 or later; R2 calls my own Sack.Drop on death. Build rule 2 is now mine, inside R6: every fighter has a side, one shared target and damage routine, buildings carry the placer's side. Wait for the Lead's merge before each next job. If a job will not fit one session, say so early.
+**State on 2026-12-09:**
+- HARD-1, SAVE-1 and STORM-1 are merged. Storms ship off.
+- CAM-SCROLL is pushed on coder1/cam-scroll at 614b4bb9, with the tip 532af846 merged in. Suite 376 passed, 0 failed, 1 skipped.
+  - It holds: the CAM-1/C camera (cam_framing_v2), SCROLL-1, master_run_v 4.5, the dusk sky shader, snow fade, ore glint, and the SAVE-1 version check.
+- The FEEL-1 Play check is done. Its notes are in the hand-over reports/session-log/2026-12-09 Coder 1 - CAM-SCROLL.md.
+- **Next:** RAID-4 (raiders target the burner, then mid-belt, then nearest; armour plates fall first), then HEAVY-1.
 
-**Open notes:**
-- Ring 1 has only 8 pockets, so tests must empty the leftover GameState.Stock, Catalysts and Fight.Clips first.
-- The ring 1 start kit fills 5 of the 8 pockets.
+**Gotchas:**
+- reports/ is a sparse checkout. Run `mkdir -p reports/session-log` first, then `git add --sparse`.
+- Many files are CRLF. Use the scratchpad ed.py helper.
+- After Play, touch or edit a script so the domain reloads (Play statics break the Turret and Replay tests).
+- A SAVE-1 Play check writes a real save in LocalLow. Delete it afterwards.
+- To drive Play: In.FakeMove for movement; InputSystem.QueueStateEvent(Mouse.current, MouseState{scroll/buttons}) for the wheel and right mouse (AgentScripts/Scroll1Inject.cs). Feel and MasterBody types are namespaced (GrandEngine.Feel.Feel, GrandEngine.MasterBody.MasterBody).
+- The ring 1 tip moves often (Coder 3 merges). Fetch and merge it before the final suite.
 
-**How to apply:** after a clear, read the last hand-over (reports/session-log/2026-12-09 Coder 1 - R10.md) and wait for the Lead's merge message before cutting the next branch. Related: [[ring-1-slice-approved]], [[check-play-before-recompile]].
+**How to apply:** after a clear, read the latest Coder 1 hand-over, then cut RAID-4 from the ring 1 tip (or from coder1/cam-scroll if it is not merged yet). Related: [[ring-1-slice-approved]], [[check-play-before-recompile]], [[make-it-hard]].
+
+**PLAY-0 (12-09 05:30):** handed in coder1/play-0 e781c938 (380/0/1). It fixed a stale Hud.ClosedByE across Play sessions and added the raider turn brake (ring1_enemy_turn_brake). The director page is reports/playtest/2026-12-09 Play 1 - what to try.md. Gotcha: Play starts without a domain reload, so statics need a SubsystemRegistration reset. The AgentScripts/Play0.cs driver is untracked and reusable for bot plays.
