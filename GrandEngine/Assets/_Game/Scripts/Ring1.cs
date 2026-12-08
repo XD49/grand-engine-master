@@ -64,10 +64,11 @@ namespace GrandEngine
         // ---- the view: grey boxes at the base ----
         public static void Build(Transform world)
         {
-            SetHeat(); Sack.Reset(); Ring1Make.Reset(); Hopper.I = null; Sledge.Reset();
+            SetHeat(); Sack.Reset(); Ring1Make.Reset(); Hopper.I = null; Sledge.Reset(); FieldBurner.Reset();
             if (!On) return;
             SackView.Make(world); // R3
             SledgeView.Make(world); // R4
+            FieldBurnerKey.Make(world); // R5
             if (Grid.At(Hopper.Tile) == null) Hopper.Make(Hopper.Tile, Knobs.GetI("ring1_hopper_dir", 0)); // R10: the way in for ore
             var root = new GameObject("Ring1Base").transform; root.SetParent(world, false);
             var grey = new Color(0.32f, 0.31f, 0.3f);

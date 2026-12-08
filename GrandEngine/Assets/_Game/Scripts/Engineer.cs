@@ -390,6 +390,7 @@ namespace GrandEngine
             else if (areaPick) Hint = areaFits > 0 ? $"Hold E: pick up ({areaN} here)" : $"Pack full ({Pack.Cap} slots)"; // PF-4 item 5 (review: below every other E use)
             else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? (Sack.On ? $"Sack full ({Sack.Cap})" : $"Pack full ({Pack.Cap} slots)") : $"Hold right mouse: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
             else if (Full) Hint = $"Pack full ({Pack.Cap} slots)";
+            else if (FieldBurner.HintFor(this) is string burnerHint) Hint = burnerHint; // R5
             else if (Sledge.HintFor(this) is string sledgeHint) Hint = sledgeHint; // R4
             else Hint = "";
 
