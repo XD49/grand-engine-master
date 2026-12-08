@@ -90,3 +90,5 @@
 - [Enemy must be aggressive](enemy-must-be-aggressive.md) — 12-08: raiders destroy the nearest building, attack the player in range, fast push-pull speeds, base lost in one raid; no Siphon-style raiders
 - [Systemic game](systemic-game.md) — 12-08: approved build rule (react to what things give off, not what they are; one heat field); later: fire/fuel, weather, sound, light, creatures fighting each other
 - [Two sides war](two-sides-war.md) — 12-09 idea, not decided: Faith knights (faceless mask, ring) vs War army walkers; pictures two_sides_v01/v02
+- [Coder 1 ring 1 jobs](coder1-ring1-jobs.md) — GE-c5 job queue: R1/R3/R12/R2 merged, R10 pushed 5efed720; next R4, R5, R6 (side rule), R11, R7, R14, R13, R8; open notes
+- [Raider4 walker decisions](raider4-walker-decisions.md) — 12-09: spike legs, glow eye not gun (melee), gallop when fast, explodes into pieces on death; Unity job after pass 1
