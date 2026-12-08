@@ -115,3 +115,8 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 - Director: "Yes. First ore outside. Test the idea of expedition to gather resource for factory. Ring one." Also yes to machines whose work we can see, and to key parts fetched from outside, with more than one per ring (2 in ring 2, maybe 3 in ring 3).
 - Logged in `reports/Studio - Locked.md` (dir-ring1-first-ore-outside). The Lead turns the brief into jobs for the reset; no department starts before Fri 11 Dec 22:00.
 - For the reset plan: ring 1 jobs (warmth meter, ore outside + scrap pile, sack and cart, field burner, heat number per machine and heat-drawn visits, belt cost per tile, slow belt, one blizzard), then the playtest of the three proof questions.
+
+## Talk 27 (8 Dec, evening): next week = the whole ring 1 loop on an exploration branch (director)
+
+- Director: set up a revised plan. Identify what makes one game loop possible for ring 1; next week code the whole loop and leave tokens for fine tuning. "What we have this week wasn't enough for me to judge if the Factorio + Helldivers was fun or not." Factorio + Helldivers stays as it is; next week is a branch to explore the new direction, with the whole system roughly coded so we can see what is right and wrong, or drop it.
+- Lead wrote `reports/Lead - Week plan 11-18 Dec (draft).md` (nine steps = one whole loop, branch explore/frontier-ring1, pass 1 whole and ugly then tune, jobs R1-R9, token shares, cut list). Awaits approval.

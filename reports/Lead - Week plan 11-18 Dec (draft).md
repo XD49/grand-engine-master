@@ -1,0 +1,124 @@
+# Week plan, Fri 11 Dec to Fri 18 Dec (DRAFT, needs the director's approval)
+
+Written by the Lead on Tue 8 Dec 2026. Asked for by the director: "identify what makes 1 game loop possible for ring 1... next week we can code the whole game loop and leave some tokens for fine tuning... a branch for idea exploration... the whole system roughly coded up, so we know where things are right and wrong, or if we should drop the idea."
+
+## The goal
+
+By Mon 14 Dec the director can play **one whole ring 1 loop from the first minute to its end**, rough and ugly but complete. He then plays and judges for the rest of the week while a reserve of tokens pays for tuning.
+
+## Where it lives
+
+- A new branch, `explore/frontier-ring1`, cut from main.
+- **Main is not touched.** The Factorio + Helldivers game stays as it is (PF-7, 480697c0), with a tag so we can always go back.
+- At the end of the week the director decides: keep, change or drop. Nothing merges to main before that.
+
+## What "one whole loop" means
+
+The player must be able to do all of this in one sitting of 60 to 90 minutes:
+
+1. Start in a small warm base with a scrap pile and build the first tools.
+2. Walk out into the cold, lose warmth, and reach the ore field 80 m away.
+3. Mine by hand and carry a sack home. Die if the warmth runs out.
+4. Build a cart and haul bigger loads.
+5. Build a field burner at the ore to stay warm there.
+6. Be visited by machines that come for that heat, and fight them with the gun and a turret.
+7. Place several drills and pay for a belt home, tile by tile.
+8. See the visits grow with the heat of the drills, and hold the field.
+9. Reach a recipe that needs a key part that is not in this field. That is the end of the slice.
+
+If any one of the nine is missing on Monday, the loop is not whole and the week has failed its goal.
+
+## What we already have and what is new
+
+| Needed | State in today's code |
+|---|---|
+| Ore deposits, burner drill, belts, smelting, crafting | Exists |
+| Heat, heat buildings, ground shafts | Exists |
+| Turret, walls, pistol and ammo | Exists |
+| Small raiders, fog | Exists |
+| Enemies that seek heat | Partly exists (a heat-seek part is in the code) |
+| Warmth for the player | Partly exists; needs the drain, the death and the refill |
+| First ore outside the warm area, scrap pile inside | New (placement and data) |
+| Mining by hand and a sack with a load limit | New |
+| The cart | New |
+| The field burner | New (a small heat building) |
+| A heat number on every machine; visits set by a site's heat | New (replaces raids on a clock, on this branch only) |
+| Belts slow and paid per tile; belts not attacked | New (numbers and one rule) |
+| The key part that ends the slice | New (one recipe) |
+| One blizzard | New, and first to be cut |
+
+Most of the loop is rewiring what exists. The truly new pieces are the cart, hand mining, the field burner and the heat-drawn visits.
+
+## How we make sure the loop is whole this time
+
+Last week we went deep on parts (speed work, the recode) and never closed a loop, so there was nothing to judge. This week the order is turned round:
+
+- **Pass 1, whole and ugly.** Every one of the nine steps at its smallest working size before anything is improved. Grey boxes, placeholder numbers, today's models.
+- **Pass 2, tune.** Only after the director has played pass 1.
+- **Every job has a cap.** A job that runs over its cap is cut smaller, not extended.
+- **Nothing outside the nine steps.** No new art, no new enemy models, no new sound, no speed work, no screens beyond a warmth bar and a heat number.
+
+## Jobs
+
+| Job | What | Who |
+|---|---|---|
+| R1 | Branch and tag; ore out of the warm area, scrap pile in, field at 80 m | Coder 1 |
+| R2 | Warmth: drain in the cold, refill at heat, death and respawn, one bar | Coder 2 |
+| R3 | Hand mining and the sack | Coder 1 |
+| R4 | The cart | Coder 1 |
+| R5 | The field burner | Coder 2 |
+| R6 | Heat number per machine; visits come for heat, ignore belts; no clock raids | Coder 2 |
+| R7 | Many drills per field; slow belts paid per tile | Coder 1 |
+| R8 | The key part recipe that ends the slice | Coder 1 |
+| R9 | One blizzard | Coder 2, only if tokens allow |
+| Q1 | A bot run that walks the nine steps, on every merge into the branch | QA on PC1 |
+
+Coder 1 and Coder 2 work in separate files as before. The Lead reviews and merges into the branch.
+
+## Tokens
+
+| Share of the week | For |
+|---|---|
+| 55% | Pass 1 (R1 to R8, Q1) |
+| 10% | The Lead: planning, review, merges |
+| 25% | Tuning after the director plays |
+| 10% | Held back, not planned |
+
+This is a plan, not a promise: I cannot measure a job's cost before it runs. The safeguards are the order (whole loop first), the caps, and the cut list.
+
+## Cut list, in order, if pass 1 runs over
+
+1. The blizzard (R9).
+2. The key part (R8): the slice then ends when the belt runs.
+3. The cart's own model and physics: it becomes a bigger sack that slows the walk.
+4. Growth of visits with heat (R6 keeps a fixed visit).
+
+The nine steps stay; only their depth is cut.
+
+## Days
+
+| When | What |
+|---|---|
+| Fri 11 Dec 22:00 | Reset. Jobs go out. |
+| Sat 12 and Sun 13 Dec | Pass 1. |
+| Mon 14 Dec | A build the director can play from step 1 to step 9. |
+| Mon 14 to Thu 17 Dec | He plays; tuning from his notes. |
+| Fri 18 Dec | He decides: keep, change or drop. |
+
+## What the director judges
+
+1. Is going out into the cold for ore tense, not a chore?
+2. Is defending a small separate place fun?
+3. Does the belt at the end feel earned?
+4. Keep, change or drop the direction.
+
+## Team
+
+Lead, Coder 1, Coder 2, QA on PC1. Art, Layout, UI, Sound, GM and Systems stay parked this week.
+
+## Needs the director's yes
+
+1. The branch plan (main untouched, `explore/frontier-ring1`).
+2. The nine steps as the definition of "whole".
+3. The cut list and its order.
+4. The token shares.
