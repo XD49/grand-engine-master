@@ -54,7 +54,7 @@ All in `GrandEngine/Assets/_Game/Resources/Data/knobs.csv`.
 | Everything from the feel pass too loud | `feel_vol` (first knob to reach for) | 0.8 |
 | One feel effect too strong (sound and look) | `feel_hit_str` (your hits), `feel_hurt_str` (hits on you), `feel_horn_str` (raid horn), `feel_cold_str` (frost + wind), `feel_build_str` (buildings hit/lost), `feel_ore_str` (mining), `feel_make_str` (placing, smelting) | 1 each |
 | The white frost frame is too much | `feel_frost_max` (try 0.5), `feel_frost_clear_mid` | 0.7 / 0.55 |
-| Red edge when hit too weak / strong | `feel_hurt_max`, `feel_hurt_flash_s` | 0.55 / 0.35 |
+| Red edge when hit too weak / strong (the only red on a hit now; the old hard red frame is gone in ring 1) | `feel_hurt_max`, `feel_hurt_flash_s` | 0.8 / 0.35 |
 | Fights too loud (older game sounds) | `snd_new_combat_db` (lower = quieter), `snd_master_db` | -3.7 / 3 |
 | Factory cues too loud | `snd_new_factory_db` | -6.3 |
 
@@ -62,7 +62,6 @@ All in `GrandEngine/Assets/_Game/Resources/Data/knobs.csv`.
 
 - The home fire runs out at about minute 20; after that the base is cold.
 - An undefended raider breaks belts in about 2 s and can take the whole base in one raid.
-- When you are hurt below half, an older hard red frame shows on top of the new soft red edge.
 
 ## What nobody could check
 
