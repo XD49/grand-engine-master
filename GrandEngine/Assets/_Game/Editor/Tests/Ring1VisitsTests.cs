@@ -12,7 +12,7 @@ namespace GrandEngine.Tests
         [SetUp] public void Up()
         {
             FreshStatics.Begin(); Grid.Clear(); Raider.All.Clear(); Gleaner.All.Clear(); Raider.PackReset(); Ring1.OnForTest = 1;
-            Cmds.Reset(); Players.Reset(); Heat.Points.Clear(); Ruin.ClearAll(); Ring1Visits.Reset();
+            Cmds.Reset(); Players.Reset(); Heat.Points.Clear(); Ruin.ClearAll(); Ring1Visits.Reset(); OrePatches.Clear();
         }
         [TearDown] public void Down()
         {
@@ -22,19 +22,26 @@ namespace GrandEngine.Tests
             if (Engineer.I) Object.DestroyImmediate(Engineer.I.gameObject);
             Engineer.I = null;
             Ruin.ClearAll(); Raider.All.Clear(); Gleaner.All.Clear(); Raider.PackReset(); Grid.Clear(); Cmds.Reset(); Players.Reset(); Heat.Points.Clear();
-            Ring1Visits.Reset(); FreshStatics.End();
+            Ring1Visits.Reset(); OrePatches.Clear(); FreshStatics.End();
         }
         static void Quiet() => UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
         static Vector3 W(Vector2Int t, float dx = 0f, float dz = 0f) => Grid.ToWorld(t) + new Vector3(dx, 0f, dz);
         static float Flat(Vector3 a, Vector3 b) { var d = a - b; d.y = 0f; return d.magnitude; }
+        // R11 Lead call: a machine gives off its heat number only while it runs, so these run (ore under the drill, coal in both)
+        public static BurnerDrill Running(BurnerDrill d)
+        {
+            var p = new OrePatch(OreType.Iron, d.origin.x, d.origin.y, 2, 2, 300); for (int i = 0; i < p.amt.Length; i++) p.amt[i] = 300; OrePatches.All.Add(p);
+            d.fuelN = 50; d.Tick(0.05f); Assert.IsTrue(d.Running, "the drill runs"); return d;
+        }
+        public static Smelter Running(Smelter s) { s.oreType = OreType.Iron; s.oreN = 5; s.fuelN = 5; s.Tick(0.05f); Assert.IsTrue(s.Running, "the smelter runs"); return s; }
         static void Home(Vector3 at) => Heat.Points.Add(new Heat.Point { pos = at, r = 10f, heat = 10f, name = "home" });
 
         [Test]
         public void R6b_MachinesGiveHeatIntoTheField_SitesSumIt_Formula()
         {
             Home(W(T));
-            var drill = BurnerDrill.Make(T + new Vector2Int(5, 0), 0);
-            var sm = Smelter.Make(T + new Vector2Int(40, 0), 0);
+            var drill = Running(BurnerDrill.Make(T + new Vector2Int(5, 0), 0));
+            var sm = Running(Smelter.Make(T + new Vector2Int(40, 0), 0));
             Ring1Visits.SyncMachines();
             float drillHeat = 0f, smHeat = 0f;
             foreach (var p in Heat.Points) { if (Flat(p.pos, drill.Centre) < 0.1f) drillHeat = p.heat; if (Flat(p.pos, sm.Centre) < 0.1f) smHeat = p.heat; }
@@ -58,7 +65,7 @@ namespace GrandEngine.Tests
         public void R6b_Visit_FarCall20sBefore_ThenSizeFromTheFog_RandomSide()
         {
             Quiet();
-            Home(W(T)); BurnerDrill.Make(T + new Vector2Int(4, 0), 0); // site heat 25: every 300 s, 2 enemies
+            Home(W(T)); Running(BurnerDrill.Make(T + new Vector2Int(4, 0), 0)); // site heat 25: every 300 s, 2 enemies
             float calledAt = -1f, cameAt = -1f, t = 0f; Vector3 dir = Vector3.zero; Ring1Visits.Site site = null;
             Ring1Visits.Called = s => { if (calledAt < 0f) { calledAt = t; dir = s.dir; } };
             Ring1Visits.Came = s => { if (cameAt < 0f) { cameAt = t; site = s; } };
