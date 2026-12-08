@@ -71,6 +71,11 @@ Approved 8 Dec (director): the first ore is outside the warm area; ring 1 is the
 - A dense world of about 1 to 1.5 km radius.
 - Fortifications on the grid with two heights: walls, gates, a walkway, a tower.
 
+## Ideas under discussion (not decided)
+
+- **Systemic game (talks 39 and 40).** Approved build rule: behaviours react to what things give off, never to what they are; one heat field. Later systems the director likes: fire and fuel, cold and weather, sound, light.
+- **Who the machines are (talk 41).** Director's two versions: an ecosystem where enemies hunt each other and we learn by watching; or, toned down, a war of two sides on a dead world, where the robots still fight "because no one told them to stop". The Lead prefers the war, with the two sides drawn from his own pick of machine faith and machine war.
+
 ## What this retires
 
 - Helldivers as the fight reference, with its roster and weapon tree.
