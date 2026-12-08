@@ -144,12 +144,13 @@ namespace GrandEngine
             // health: bottom left (24..324, 960..1048)
             if (en && (Fight.On || en.hp < Fight.DiverHp || en.Dead))
             {
-                var hr = Plate(new Rect(24 * s, 960 * s, 300 * s, 88 * s));
-                if (en.Dead) GUI.Label(new Rect(hr.x + 12 * s, hr.y + 6 * s, hr.width - 24 * s, 22 * s), "DOWN", Txt(15, CDanger)); // lean HUD: cells + ammo, no words
+                bool r1 = Sack.On && !Fight.On; // PLAY-0b: in ring 1 the health bar sits beside the warmth bar; this plate shows only with the gun out (clips)
+                var hr = r1 ? default : Plate(new Rect(24 * s, 960 * s, 300 * s, 88 * s));
+                if (!r1 && en.Dead) GUI.Label(new Rect(hr.x + 12 * s, hr.y + 6 * s, hr.width - 24 * s, 22 * s), "DOWN", Txt(15, CDanger)); // lean HUD: cells + ammo, no words
                 float f = en.hp / Fight.DiverHp;
                 int seg = 10; float sg = 4 * s, sw = (hr.width - 24 * s - sg * (seg - 1)) / seg;
                 var hc = f > 0.5f ? CBone : f > 0.25f ? CBrass : CDanger;
-                for (int i = 0; i < seg; i++)
+                for (int i = 0; i < seg && !r1; i++)
                 {
                     var r = new Rect(hr.x + 12 * s + i * (sw + sg), hr.y + 40 * s, sw, 16 * s);
                     Fill(r, CSteelLo);
