@@ -1,0 +1,179 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GrandEngine.Explore
+{
+    // EXP-1: the 1 km exploration test world, made from a seed by rule (nothing placed by hand). Pure data, no scene: heights in
+    // metres [z, x], one ridge from edge to edge with one or two passes, one frozen lake (dead flat), rolling ground, the giant
+    // trees and the things to find. The bench turns it into a Unity Terrain. Same seed = same world. Every number is an explore_* knob.
+    public class ExploreWorld
+    {
+        public static float K(string k) => Knobs.Get("explore_" + k, 0f);
+        public const int Start = 0, Metal = 1, Warm = 2, Nest = 3, Moving = 4;
+        public struct Tree { public Vector3 p; public float h, w; }
+        public struct Spot { public int kind; public Vector3 p; }
+
+        public int Seed, N;
+        public float Size, Cell, Half, LakeR, LakeY;
+        public float[,] H, H0; // now, and as made (the levelling tool keeps within explore_level_max_m of H0)
+        public Vector2 Lake;
+        public readonly List<float> PassX = new();
+        public readonly List<Tree> Trees = new();
+        public readonly List<Spot> Spots = new();
+        float ox, oz, rz0, ramp, rlen, rph, roll, lf, rough, top, pdepth, phalf, shore; int oct;
+
+        public static ExploreWorld Make(int seed)
+        {
+            var w = new ExploreWorld
+            {
+                Seed = seed, N = Mathf.Max(65, (int)K("res")), Size = K("size_m"), Half = K("ridge_half_m"), LakeR = K("lake_r_m"),
+                roll = K("roll_m"), lf = 1f / K("landform_m"), rough = K("rough"), oct = (int)K("octaves"), top = K("height_m"),
+                pdepth = K("pass_depth"), phalf = K("pass_half_m"), shore = K("lake_shore_m"), ramp = K("ridge_wave_m"),
+            };
+            w.Cell = w.Size / (w.N - 1);
+            var r = new System.Random(seed);
+            float F() => (float)r.NextDouble();
+            Vector2 In(float pad) => new Vector2(Mathf.Lerp(pad, w.Size - pad, F()), Mathf.Lerp(pad, w.Size - pad, F()));
+            w.ox = F() * 1000f; w.oz = F() * 1000f;
+            w.rz0 = w.Size * (0.38f + 0.24f * F()); w.rlen = w.Size * (0.7f + 0.6f * F()); w.rph = F() * 6.283f;
+            int passes = Mathf.Min(1 + r.Next(2), (int)K("pass_max"));
+            for (int i = 0; i < passes; i++) w.PassX.Add(w.Size * (passes == 1 ? 0.25f + 0.5f * F() : 0.15f + 0.25f * F() + 0.45f * i));
+            float best = float.MaxValue; // the lake: the lowest of a few spots well clear of the ridge
+            for (int i = 0; i < 64; i++)
+            {
+                var c = In(w.LakeR + w.shore + 10f);
+                if (w.RidgeDist(c.x, c.y) < w.Half + w.LakeR + w.shore + 30f) continue;
+                float h = w.Roll(c.x, c.y); if (h < best) { best = h; w.Lake = c; }
+            }
+            if (best == float.MaxValue) w.Lake = Vector2.one * -1e5f; // no room: no lake (the tests would say so)
+            w.LakeY = best == float.MaxValue ? 0f : best - K("lake_sink_m");
+            w.H = new float[w.N, w.N];
+            for (int z = 0; z < w.N; z++) for (int x = 0; x < w.N; x++) w.H[z, x] = w.Height(x * w.Cell, z * w.Cell);
+            w.H0 = (float[,])w.H.Clone();
+
+            var kinds = new List<int> { Start, Nest }; // the things to find, explore_find_gap_m apart
+            for (int i = 0; i < (int)K("metal_count"); i++) kinds.Add(Metal);
+            for (int i = 0; i < (int)K("warm_count"); i++) kinds.Add(Warm);
+            float gap = K("find_gap_m"), edge = K("edge_m");
+            foreach (int k in kinds)
+                for (int t = 0; t < 4000; t++)
+                {
+                    var p = In(edge); if (!w.Open(p, 10f) || w.Near(p, gap, true)) continue;
+                    w.Spots.Add(new Spot { kind = k, p = w.At(p) }); break;
+                }
+            var groves = new List<Vector2>(); // giant trees: a few groves plus some lone ones
+            float gr = K("grove_r_m");
+            for (int t = 0; t < 400 && groves.Count < (int)K("grove_count"); t++) { var p = In(edge + gr); if (w.Open(p, gr * 0.5f)) groves.Add(p); }
+            int n = (int)K("tree_count"), inGroves = Mathf.RoundToInt(n * K("grove_share"));
+            float tgap = K("tree_gap_m"), clear = K("spot_clear_m");
+            for (int t = 0; t < 20000 && w.Trees.Count < n; t++)
+            {
+                Vector2 p;
+                if (w.Trees.Count < inGroves && groves.Count > 0) { float a = F() * 6.283f, d = Mathf.Sqrt(F()) * gr; p = groves[r.Next(groves.Count)] + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d; }
+                else p = In(edge);
+                if (p.x < edge || p.y < edge || p.x > w.Size - edge || p.y > w.Size - edge || !w.Open(p, 4f) || w.Near(p, clear, true) || w.Near(p, tgap, false)) continue;
+                w.Trees.Add(new Tree { p = w.At(p), h = Mathf.Lerp(K("tree_h_min"), K("tree_h_max"), F()), w = Mathf.Lerp(K("trunk_min_m"), K("trunk_max_m"), F()) });
+            }
+            return w;
+        }
+
+        Vector3 At(Vector2 p) => new Vector3(p.x, Sample(p.x, p.y), p.y);
+        bool Near(Vector2 p, float d, bool spots)
+        {
+            if (spots) { foreach (var s in Spots) if ((new Vector2(s.p.x, s.p.z) - p).sqrMagnitude < d * d) return true; }
+            else foreach (var s in Trees) if ((new Vector2(s.p.x, s.p.z) - p).sqrMagnitude < d * d) return true;
+            return false;
+        }
+        // clear of the lake (and its shore) and of the ridge's slopes, by pad metres
+        public bool Open(Vector2 p, float pad) => (p - Lake).magnitude > LakeR + shore + pad && RidgeDist(p.x, p.y) > Half + pad;
+
+        float Roll(float x, float z)
+        {
+            float n = 0f, a = 1f, f = lf, s = 0f;
+            for (int o = 0; o < oct; o++) { n += a * (Mathf.PerlinNoise(ox + x * f, oz + z * f) * 2f - 1f); s += a; a *= rough; f *= 2f; }
+            return roll * n / Mathf.Max(s, 1e-4f);
+        }
+        public float RidgeZ(float x) => rz0 + ramp * Mathf.Sin(6.2832f * x / rlen + rph);
+        public float RidgeDist(float x, float z)
+        {
+            float dz = ramp * 6.2832f / rlen * Mathf.Cos(6.2832f * x / rlen + rph);
+            return Mathf.Abs(z - RidgeZ(x)) / Mathf.Sqrt(1f + dz * dz);
+        }
+        float Height(float x, float z)
+        {
+            float t = Mathf.Clamp01(1f - RidgeDist(x, z) / Half), g = 0f;
+            foreach (float px in PassX) { float u = (x - px) / phalf; g = Mathf.Max(g, Mathf.Exp(-u * u)); }
+            float h = Roll(x, z) + top * t * t * (3f - 2f * t) * (1f - pdepth * g);
+            return Mathf.Lerp(LakeY, h, Mathf.SmoothStep(0f, 1f, ((new Vector2(x, z) - Lake).magnitude - LakeR) / shore));
+        }
+
+        public float Sample(float x, float z)
+        {
+            float fx = Mathf.Clamp(x / Cell, 0f, N - 1.001f), fz = Mathf.Clamp(z / Cell, 0f, N - 1.001f);
+            int i = (int)fx, j = (int)fz; float u = fx - i, v = fz - j;
+            return Mathf.Lerp(Mathf.Lerp(H[j, i], H[j, i + 1], u), Mathf.Lerp(H[j + 1, i], H[j + 1, i + 1], u), v);
+        }
+
+        // the ground's slope (as the walker's slope limit sees it: the steepest way, from the gradient)
+        public float Grade(int x, int z)
+        {
+            int x0 = Mathf.Max(0, x - 1), x1 = Mathf.Min(N - 1, x + 1), z0 = Mathf.Max(0, z - 1), z1 = Mathf.Min(N - 1, z + 1);
+            return new Vector2((H[z, x1] - H[z, x0]) / ((x1 - x0) * Cell), (H[z1, x] - H[z0, x]) / ((z1 - z0) * Cell)).magnitude;
+        }
+
+        // flood fill on slope: can you walk from a to b over ground no steeper than explore_walk_slope_deg?
+        public bool Walkable(Vector2 a, Vector2 b)
+        {
+            float max = Mathf.Tan(K("walk_slope_deg") * Mathf.Deg2Rad);
+            int Idx(Vector2 p) => Mathf.Clamp(Mathf.RoundToInt(p.y / Cell), 0, N - 1) * N + Mathf.Clamp(Mathf.RoundToInt(p.x / Cell), 0, N - 1);
+            var seen = new bool[N * N]; var q = new Queue<int>(); int s = Idx(a), e = Idx(b); q.Enqueue(s); seen[s] = true;
+            while (q.Count > 0)
+            {
+                int c = q.Dequeue(); if (c == e) return true;
+                int x = c % N, z = c / N;
+                for (int d = 0; d < 4; d++)
+                {
+                    int nx = x + (d == 0 ? 1 : d == 1 ? -1 : 0), nz = z + (d == 2 ? 1 : d == 3 ? -1 : 0);
+                    if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+                    int ni = nz * N + nx;
+                    if (!seen[ni] && Grade(nx, nz) <= max) { seen[ni] = true; q.Enqueue(ni); }
+                }
+            }
+            return false;
+        }
+
+        // the levelling tool: ground in a circle moves k (0..1) of the way to target, never more than maxDev from the ground as made
+        public static RectInt Level(float[,] h, float[,] h0, float cell, Vector2 c, float r, float target, float k, float maxDev)
+        {
+            int n = h.GetLength(0);
+            int x0 = Mathf.Max(0, Mathf.FloorToInt((c.x - r) / cell)), x1 = Mathf.Min(n - 1, Mathf.CeilToInt((c.x + r) / cell));
+            int z0 = Mathf.Max(0, Mathf.FloorToInt((c.y - r) / cell)), z1 = Mathf.Min(n - 1, Mathf.CeilToInt((c.y + r) / cell));
+            for (int z = z0; z <= z1; z++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    if ((new Vector2(x * cell, z * cell) - c).sqrMagnitude > r * r) continue;
+                    h[z, x] = Mathf.Clamp(h[z, x] + (target - h[z, x]) * k, h0[z, x] - maxDev, h0[z, x] + maxDev);
+                }
+            return new RectInt(x0, z0, x1 - x0 + 1, z1 - z0 + 1);
+        }
+        public static float Snap(float y, float step) => Mathf.Round(y / step) * step;
+    }
+
+    // the radar: a thing has a kind (warm or metal); on a sweep it shows as moving instead if it moved since the last sweep
+    public class RadarThing { public Vector3 pos, seen; public int kind; public bool fresh = true; }
+    public struct Blip { public Vector3 p; public int kind; public float bearing; }
+    public static class Radar
+    {
+        public static float Bearing(Vector3 d) => (Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + 360f) % 360f;
+        public static void Sweep(Vector3 at, float range, float moveM, List<RadarThing> things, List<Blip> outB)
+        {
+            outB.Clear();
+            foreach (var t in things)
+            {
+                Vector3 d = t.pos - at, m = t.pos - t.seen; d.y = 0f; m.y = 0f;
+                bool moved = !t.fresh && m.magnitude > moveM; t.seen = t.pos; t.fresh = false;
+                if (d.magnitude <= range) outB.Add(new Blip { p = t.pos, kind = moved ? ExploreWorld.Moving : t.kind, bearing = Bearing(d) });
+            }
+        }
+    }
+}
