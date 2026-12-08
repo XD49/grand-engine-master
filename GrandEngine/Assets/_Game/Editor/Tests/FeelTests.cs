@@ -48,7 +48,7 @@ namespace GrandEngine.Tests
         public void Overlays_AreClearInTheMiddle_AndCapped()
         {
             Assert.AreEqual(0.7f, FeelCore.FrostMax, 1e-4f); Assert.AreEqual(0.55f, FeelCore.FrostClear, 1e-4f);
-            Assert.AreEqual(0.55f, FeelCore.HurtMax, 1e-4f); Assert.AreEqual(0.6f, FeelCore.HurtClear, 1e-4f);
+            Assert.AreEqual(0.8f, FeelCore.HurtMax, 1e-4f); // Lead call 12-09: 0.55 -> 0.8 Assert.AreEqual(0.6f, FeelCore.HurtClear, 1e-4f);
             foreach (float k in new[] { 0.25f, 0.5f, 1f, 3f })
             {
                 Assert.GreaterOrEqual(FeelCore.FrostScale(k), 1f, "the frost frame is never drawn smaller than the screen");
@@ -66,7 +66,7 @@ namespace GrandEngine.Tests
                 foreach (var p in px) top = Mathf.Max(top, p.a / 255f);
                 Assert.AreEqual(0, px[n / 2 * n + n / 2].a, "middle pixel"); Assert.AreEqual(0, px[(int)(n * 0.25f) * n + (int)(n * 0.74f)].a, "inside the clear box");
                 float tint = frosty ? GrandEngine.Feel.Feel.FrostTint.a : GrandEngine.Feel.Feel.HurtTint(5f).a;
-                Assert.LessOrEqual(top * tint, (frosty ? 0.7f : 0.55f) + 1e-4f, "alpha on screen never over the cap");
+                Assert.LessOrEqual(top * tint, (frosty ? FeelCore.FrostMax : FeelCore.HurtMax) + 1e-4f, "alpha on screen never over the cap");
             }
             var r = GrandEngine.Feel.Feel.FrostRect(1280f, 720f, 1f); Assert.AreEqual(1280f, r.width, 0.01f); Assert.AreEqual(0f, r.x, 0.01f);
             Assert.Less(GrandEngine.Feel.Feel.FrostRect(1280f, 720f, 0.3f).x, 0f, "thin frost: the frame is pushed outward");
