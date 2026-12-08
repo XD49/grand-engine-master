@@ -55,16 +55,18 @@ namespace GrandEngine
             {
                 var d = Drops[i]; var v = d.pos - me; v.y = 0f;
                 if (v.sqrMagnitude > r2) continue;
-                int took = 0;
+                int took = 0; var kind = OreType.Iron;
                 for (int j = d.ore.Count - 1; j >= 0; j--) // HARD-1: pocket items come back whatever the sack holds
-                { var t = d.ore[j]; if (IsSackOre(t) && Room(en) <= 0) continue; en.Add(t); d.ore.RemoveAt(j); took++; }
+                { var t = d.ore[j]; if (IsSackOre(t) && Room(en) <= 0) continue; en.Add(t); d.ore.RemoveAt(j); took++; kind = t; }
                 if (took == 0) continue;
                 Telemetry.Log("sack_pick", "n", took, "left", d.ore.Count);
                 if (d.ore.Count == 0) Drops.RemoveAt(i);
-                Version++; Picks++; PickedUp?.Invoke(took);
+                Version++; Picks++; PickedUp?.Invoke(took, d.pos, kind);
             }
         }
-        public static System.Action<int> PickedUp; // the view: a sound
+        public static event System.Action<int, Vector3, OreType> PickedUp; // the view: a sound. FEEL-1b: a real event, with where it lay and what it was (the last kind taken)
+        public static void RaisePicked(int n, Vector3 at, OreType kind) => PickedUp?.Invoke(n, at, kind);
+        public static void PickedClear() => PickedUp = null; // tests
         public static int Picks; // CHAR-2: counts sack pick-ups (the body lifts)
     }
 
@@ -76,10 +78,11 @@ namespace GrandEngine
         GUIStyle style;
         static float warnAt = -99f; static int warnLeft;
 
+        static void OnPicked(int n, Vector3 at, OreType kind) => Sfx.Klink(1f, false);
         public static SackView Make(Transform parent)
         {
             var g = new GameObject("SackView"); g.transform.SetParent(parent, false);
-            Sack.PickedUp = n => Sfx.Klink(1f, false);
+            Sack.PickedUp -= OnPicked; Sack.PickedUp += OnPicked; // FEEL-1b: an event now
             Hopper.Emptied = () => Sfx.Klink(0.8f, true); // R10
             WarmthMeter.Warned = (id, left) => { if (id != 0) return; warnAt = Time.time; warnLeft = left; if (left <= WarmthMeter.Warn2) Sfx.Cough(); else Sfx.Klink(0.6f, false); }; // R2
             return g.AddComponent<SackView>();

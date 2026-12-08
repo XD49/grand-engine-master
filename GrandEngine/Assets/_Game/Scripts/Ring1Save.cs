@@ -36,7 +36,7 @@ namespace GrandEngine
         public static bool Exists => File.Exists(FilePath);
         public static bool WillLoad => Ring1.On && Knobs.Get("ring1_save_load", 1f) > 0f && Exists;
         public static bool CanSleep => Ring1Enemy.Alive == 0;
-        public static int Saves; // tests / telemetry
+        public static int Saves, Loads; // tests / telemetry; FEEL-1b: Loads lets the feel layer forget what it watched (no effects for a loaded world)
         public static bool AtBed(Vector3 p) => Ring1.On && Ring1Hold.AtBunk(p);
         public static string Hint() => CanSleep ? "Hold E: sleep (the world is kept)" : "Not while they are out there";
 
@@ -130,7 +130,7 @@ namespace GrandEngine
             d = d ?? peek;
             if (d == null) { try { d = JsonUtility.FromJson<Data>(File.ReadAllText(FilePath)); } catch { return false; } }
             if (d == null) return false;
-            peek = null;
+            peek = null; Loads++;
             foreach (var b in new List<Building>(Grid.all)) if (b != null && !(b is EngineDock)) Grid.Remove(b);
             foreach (var r in Ruin.All.ToArray()) if (r) Object.Destroy(r.gameObject);
             Ruin.All.Clear(); Sack.Reset(); Sledge.All.Clear(); Sledge.Version++; Belts.Restore.Clear();
