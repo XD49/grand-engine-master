@@ -795,3 +795,4 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 aacd0073 Ring 1: old hurt flash and hard red frame muted under the feel layer (Lead call)
 - 05:57 Lead: PLAY-0b update merged (55b0a235: FeelTests follow hurt max 0.8; red edge at 0.8 seen in Play, reads right). Trunk tip d9ba8ac5. Coder 1 has PLAY-0c queued (compile + suite on the tip, red-frame still, hand-over note), then a clear.
 - 06:01 Lead: PLAY-0c merged (c5a324eb). Trunk tip 09e80721 = tonight's build: Lead's HudFight edit compiles, suite 384/0/1 on play-0c (same code), old red frame gone below half in Play. Coder 1 chat to be cleared.
+- 06:08 Coder 3: THU-PACK-b handed in, coder3/thu-pack 94e8c869 (trunk 09e80721 merged in; suite 403/0/1 both knob states; wake gives a standing cold fire + 2 coal; home-raid count saved, no version bump; death loop 59 s in batch). HELD until after Play 1. Lead call: wake coal stays 2. Next for Coder 3: EXP-4.
