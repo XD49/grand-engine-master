@@ -31,6 +31,7 @@ namespace GrandEngine.Tests
         [Test]
         public void R11_HomeHeat_StartsWith10Coal_OnePerMinute_EmptyGoesCold_SackAndBeltRelightIt()
         {
+            Knobs.Set("ring1_start_plain", 0); // the old start's fuel numbers
             Assert.AreEqual(120f, Knobs.Get("ring1_home_burn_s", 0f), "W2 (Lead): 1 coal per 2 minutes in play");
             Knobs.Set("ring1_home_burn_s", 60f); // the clock below is written in minutes
             var h = HomeHeat.Make(T);

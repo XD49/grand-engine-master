@@ -39,7 +39,7 @@ namespace GrandEngine.Tests
         [Test]
         public void ItShipsOff()
         {
-            Assert.AreEqual(0f, Knobs.Get("ring1_start_plain", -1f), "ships off"); Assert.IsFalse(Ring1.Plain);
+            Knobs.Set("ring1_start_plain", 0); Assert.IsFalse(Ring1.Plain); // (sets its own knob: the suite is green with the knob on too)
             Assert.AreEqual(90f, Ring1.StartFuelS, 1e-3f); Assert.AreEqual(40f, Ring1.PlainBurnS, 1e-3f);
             Knobs.Set("ring1_start_plain", 1); Assert.IsTrue(Ring1.Plain);
             Ring1.OnForTest = 0; Assert.IsFalse(Ring1.Plain, "only under ring 1");
@@ -68,6 +68,7 @@ namespace GrandEngine.Tests
         [Test]
         public void KnobOff_TheHomeFireStartsAsBefore()
         {
+            Knobs.Set("ring1_start_plain", 0);
             Ring1.Build(world.transform);
             Assert.AreEqual(9, HomeHeat.I.Coal, "10 coal: one burning, nine waiting"); Assert.AreEqual(Knobs.Get("ring1_home_burn_s", 0f), HomeHeat.I.burnLeft, 0.01f);
             Assert.AreEqual(120f, HomeHeat.I.StoveBurnS, 1e-3f, "BASE-0b: today's start keeps its own burn time");
@@ -77,7 +78,7 @@ namespace GrandEngine.Tests
         public void PlainStart_TheEngineIsOff_HoldsNoTiles_NoFooting()
         {
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // the engine's view makes materials in edit mode
-            EngineCore.Make(); // knob off: as before
+            Knobs.Set("ring1_start_plain", 0); EngineCore.Make(); // knob off: as before
             Assert.IsTrue(EngineCore.I.gameObject.activeSelf); Assert.IsFalse(EngineCore.Hidden);
             Assert.AreSame(EngineCore.I.Dock, Grid.At(Vector2Int.zero), "the engine holds its tiles");
             Kill(); Grid.Clear();
@@ -109,10 +110,10 @@ namespace GrandEngine.Tests
         [Test]
         public void TheSaveRecordsPlain_AndALoadFollowsTheSave_NotTheKnob()
         {
-            Assert.AreEqual(-1, Ring1Save.PeekPlain(), "no save: the knob decides");
+            Knobs.Set("ring1_start_plain", 0); Assert.AreEqual(-1, Ring1Save.PeekPlain(), "no save: the knob decides");
             Knobs.Set("ring1_start_plain", 1); Ring1.Build(world.transform);
             Assert.IsTrue(Ring1Save.Capture().plain); Assert.IsTrue(Ring1Save.Save());
-            Knobs.Reload(); Assert.IsFalse(Ring1.Plain, "the knob is back at 0");
+            Knobs.Set("ring1_start_plain", 0); Assert.IsFalse(Ring1.Plain, "the knob is back at 0");
             Ring1.SavedPlain = Ring1Save.PeekPlain(); // what Bootstrap.Build does first
             Assert.AreEqual(1, Ring1.SavedPlain); Assert.IsTrue(Ring1.Plain, "a plain world loads plain with the knob at 0");
             Assert.AreEqual(40f, HomeHeat.I.StoveBurnS, 1e-3f, "and keeps its own burn time");

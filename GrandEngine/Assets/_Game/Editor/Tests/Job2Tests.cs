@@ -22,7 +22,7 @@ namespace GrandEngine.Tests
         [Test]
         public void Job2a_AStoveThatIsOut_ShowsTheNoFuelIcon()
         {
-            Knobs.Set("ring1_home_burn_s", 1f);
+            Knobs.Set("ring1_start_plain", 0); Knobs.Set("ring1_home_burn_s", 1f);
             var h = HomeHeat.Make(T);
             Assert.IsTrue(h.Lit); Assert.AreEqual(0, h.RawState, "lit: no icon");
             for (int i = 0; i < 400; i++) Sim.TickBuildings(0.05f, false);

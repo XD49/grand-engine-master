@@ -85,6 +85,13 @@ namespace GrandEngine
             en.transform.position = Engineer.WakePos;
             // THU-PACK (Lead): a plain start's death loop, softened not removed: wake with the fire out = a few coal in hand
             int n = Ring1.Plain ? Knobs.GetI("ring1_wake_coal", 2) : 0; var h = HomeHeat.I;
+            // THU-PACK-b (Lead): on a plain start a death always gives back a STANDING fire, cold and empty. Alive, a broken fire is
+            // still rebuilt with scrap; death is the one free way back (it already cost the pockets and half the fuel).
+            if (Ring1.Plain && (h == null || !h.Alive))
+            {
+                var ru = Ruin.At(HomeHeat.Tile); if (ru && ru.stove == HomeHeat.PointNameC) ru.Clear();
+                if (Grid.Free(HomeHeat.Tile)) { h = HomeHeat.Make(HomeHeat.Tile); h.SetFuelS(0f); Telemetry.Log("ring1_wake_fire"); }
+            }
             if (n > 0 && (h == null || !h.Lit)) { for (int i = 0; i < n; i++) en.Add(OreType.Coal); Telemetry.Log("ring1_wake_coal", "n", n); }
         }
     }

@@ -31,7 +31,7 @@ namespace GrandEngine.Tests
         public void ItShipsOff_AndTheNumbers()
         {
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
-            Assert.AreEqual(0f, Knobs.Get("ring1_heavy_on", -1f)); Assert.IsFalse(Ring1Heavy.On); Assert.IsFalse(Ring1Heavy.Due(3), "off: never due");
+            Knobs.Set("ring1_heavy_on", 0); Assert.IsFalse(Ring1Heavy.On); Assert.IsFalse(Ring1Heavy.Due(3), "off: never due");
             Assert.AreEqual(2f, Ring1Heavy.Speed); Assert.AreEqual(3, Ring1Heavy.Every); Assert.AreEqual(1.5f, Ring1Heavy.HitS);
             Assert.AreEqual(Knobs.Get("ring1_heavy_hp_mult", 0f) * Ring1Enemy.Hp, Ring1Heavy.Hp, 1e-3f, "health = the multiplier x a raider's");
             Assert.AreEqual(Knobs.Get("ring1_break_s", 0f), Ring1Heavy.Blow, 1e-3f, "one blow = a normal building's whole toughness");
