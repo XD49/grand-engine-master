@@ -17,3 +17,5 @@ Director, Wed 9 Dec 2026, on the four-legged raider (his own model, `ArtSource/C
 - Armour that falls off when shot first: he asked if it is possible (yes); not yet ordered.
 
 **How to apply:** the Unity movement job (one Coder session, bench scene, after ring 1 pass 1) carries walk + gallop + leg stab + break-apart death; movement is by rules, no hand animation. See [[enemy-must-be-aggressive]], [[art-method-rigid-machines]], [[models-not-code]].
+
+**Update, Wed 9 Dec (later):** the Unity bench exists (RAID-1 + RAID-2 by Coder 2, merged into explore/frontier-ring1 c907aa27; `Raider4Body` is the adapter). The director ordered the **swap into the game** ("I want the raider swap in"): job RAID-3 for Coder 1, right after W1 and before SNOW-1, behind knob `ring1_enemy_raider4`. Still open: raider faster than the player, eye size (6 cm now), armour fall-off.
