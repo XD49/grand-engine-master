@@ -12,7 +12,6 @@ namespace GrandEngine.Tests
         {
             points = new System.Collections.Generic.List<Heat.Point>(Heat.Points);
             FreshStatics.Begin(); Grid.Clear(); Knobs.Reload(); Building.SleepOn = true; Ring1.OnForTest = 1;
-            Knobs.Set("ring1_storm_on", 1); // storms ship off for Play 1 (Lead call); these tests switch them on
             Cmds.Reset(); Players.Reset(); Sack.Reset(); FieldBurner.Reset(); Heat.Points.Clear(); Storm.Reset();
             Knobs.Set("ring1_storm_on", 1); // storms ship off (Lead call 30a63bbf); these tests are about a storm that is on
         }
