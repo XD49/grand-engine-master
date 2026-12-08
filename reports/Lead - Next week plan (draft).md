@@ -94,3 +94,8 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 
 - Director: agrees with both problems. A belt must not have enough capacity to bring back whatever we want (no solution yet). Ground shafts stay important but belts do not need them: a shaft cannot go far from its heat source, unlike a Factorio power pole; the length limit comes from the heat source's output, so more output = more reach = a bigger main base.
 - Lead: agrees. Proposals (not agreed): start with the simple form (reach is a fixed length per heat source tier) and test, before trying one shared heat budget for shafts and machines; a stronger source also has a higher heat number, so a bigger base draws more; belt capacity about equal to one drill, so a site with several drills needs a vehicle or rail.
+
+## Talk 23 (8 Dec, afternoon): many drills per field, slow belts (director)
+
+- Director: he still wants Factorio-style outposts: an ore field with many drills, because laying out the drills is one of the puzzles; a single drill did not feel good in the first demo. Idea: belts are very slow, which is fine inside the base (fewer items per recipe) but a poor choice over distance, so outposts need faster transport. He is not sure how to solve it.
+- Lead: agrees on many drills (the Lead's "one belt = one drill" is withdrawn). Frank correction: a slow belt delivers the same amount at any length once it is full, so slowness alone does not punish distance; it punishes volume. What works: slow belt + a field that makes several belts' worth + cost per tile. Lead's proposal (not agreed): a belt run needs a drive every 100 m or so and a drive gives heat, so a long belt across the cold is a chain of weak points while base belts and the near field are unaffected.
