@@ -993,6 +993,7 @@ ring1_warm_refill_s,10,"Ring 1 R2: seconds to refill an empty meter near any hea
 ring1_warm_warn1_s,30,"Ring 1 R2: first warning at this many seconds left"
 ring1_warm_warn2_s,10,"Ring 1 R2: second warning (red, blinking) at this many seconds left"
 ring1_cold_dead_s,20,"Ring 1 R2: meter empty: health drains from full to nothing in this many seconds (no regen)"
+ring1_wake_safe_s,6,"W1: after a wake, ring 1 enemies ignore the player this long (s) - a raider by the bunk killed every wake"
 ring1_wake_s,5,"Ring 1 R2: down from the cold or a hit: wake at the bunk after this many seconds; the sack stays where you fell"
 ring1_hopper_cap,200,"Ring 1 R10: ore the receiving hopper holds (the one way in for ore: sack, sledge, belt)"
 ring1_hopper_dx_m,0,"Ring 1 R10: the hopper, metres east of the base (the pod)"

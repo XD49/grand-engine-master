@@ -73,6 +73,7 @@ namespace GrandEngine
             if (!en || en.CountOf(OreType.Scrap) < Ring1Hold.ScrapCost) return No($"Repair: {Ring1Hold.ScrapCost} scrap");
             if (!Grid.Free(r.origin)) return No("Tile is taken");
             if (r.stove == FieldMast.PointNameC) FieldMast.Make(r.origin); // R13
+            else if (r.stove == Hopper.PointNameC) Hopper.Make(r.origin, r.dir); // W1: the base's hopper again (was a plain chest: no sack or sledge could empty)
             else if (r.stove != null) // a stove comes back cold and empty: feed it, then relight it
             {
                 Stove s = r.stove == HomeHeat.PointNameC ? HomeHeat.Make(r.origin) : (Stove)FieldBurner.Make(r.origin);
