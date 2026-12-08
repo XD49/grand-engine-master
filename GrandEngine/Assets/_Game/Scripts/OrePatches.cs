@@ -81,7 +81,8 @@ namespace GrandEngine
         public static readonly OreType[] Starting = { OreType.Iron, OreType.Copper, OreType.Coal, OreType.Stone };
 
         public static void Clear() => All.Clear();
-        public static void Build(int seed) { All.Clear(); All.AddRange(Generate(seed)); Telemetry.Log("ore_patches", "seed", seed, "n", All.Count); }
+        public static int Seed; // SAVE-1: the seed this world's patches came from
+        public static void Build(int seed) { Seed = seed; All.Clear(); All.AddRange(Generate(seed)); Telemetry.Log("ore_patches", "seed", seed, "n", All.Count); }
 
         // the patch whose ore tile this is (amount > 0), and the tile's index in it
         public static OrePatch At(Vector2Int t, out int i)

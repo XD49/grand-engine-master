@@ -48,6 +48,8 @@ namespace GrandEngine
             foreach (var r in Craft.Builds) if (Has(r.unlock)) Tech.Unlocked[(int)r.kind] = true;
         }
 
+        public static List<string> OpenList() => new List<string>(open); // SAVE-1
+        public static void OpenAll(IEnumerable<string> ids) { foreach (var s in ids) open.Add(s); Refresh(); }
         public static void Reset()
         {
             CopperBarsMade = IronBarsMade = LabsBuilt = 0; open.Clear();

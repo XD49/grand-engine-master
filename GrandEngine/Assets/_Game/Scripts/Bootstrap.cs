@@ -73,6 +73,7 @@ namespace GrandEngine
             Gasket.Make(world); // L2: the old forecourt footing with one port per face (ld-buildline A, Art v04)
             { // M1 v2 C1-2: four seeded starting patches (ore_seed, else world_seed, else a fresh one, logged). DEL-1: the old spots are gone
                 int os = Knobs.GetI("ore_seed", 0); if (os == 0) os = Knobs.GetI("world_seed", 0); if (os == 0) os = Random.Range(1, int.MaxValue);
+                if (Ring1Save.SavedSeed(out int ss)) os = ss; // SAVE-1: a saved world keeps its ore layout
                 OrePatches.Build(os); OrePatchView.Make(world);
             }
             Ring1.Build(world); // Ring 1 R1 (ring1_on): the bunk, the home heat source and the scrap pile at the pod
@@ -112,6 +113,7 @@ namespace GrandEngine
             { var al = cam.GetComponent<AudioListener>(); if (al && !al.GetComponent<MasterLimiter>()) al.gameObject.AddComponent<MasterLimiter>(); } // after a restart the engine voice found the old (dying) listener
             { var hud = new GameObject("HUD"); hud.AddComponent<Hud>(); hud.AddComponent<RevGauge>(); hud.AddComponent<RevScreen>(); } // RevGauge: the Lab's tachometer (director 2026-12-02)
             DevStage.Apply(); // PF-7 item 8: dev_start_stage / F1 > Stage 2
+            if (Ring1Save.WillLoad) Ring1Save.Load(); // SAVE-1: wake at the bunk in the saved world
         }
 
         // PF-1 (director's first play): the start items, knobs. The gun and start_clips come from Fight.ResetAmmo.
