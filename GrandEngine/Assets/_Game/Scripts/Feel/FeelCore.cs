@@ -11,6 +11,9 @@ namespace GrandEngine.Feel
         static float K(string k, float d) => Knobs.Get("feel_" + k, d);
         public static bool On(string effect) => K("on", 1f) > 0.5f && K(effect, 1f) > 0.5f;
 
+        // the game's own hit / hurt / raid-warning sound stays quiet while the feel layer plays its own for that effect (feel_mute_old)
+        public static bool MuteOld(string effect) => Ring1.On && On(effect) && K("mute_old", 1f) > 0.5f;
+
         // watches a set of health values: what dropped since the last look, and what went away while hurt (a kill)
         public class Watch<T>
         {
