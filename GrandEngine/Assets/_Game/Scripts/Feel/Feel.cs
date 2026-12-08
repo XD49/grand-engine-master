@@ -21,6 +21,19 @@ namespace GrandEngine.Feel
         public float Red, Frost, hornIn = -1f, hornPan, heartT, breathT, lastHp = -1f; public bool RaidOn, FirstHit, wasLosing; int loads = Ring1Save.Loads;
         ParticleSystem breath, sparks;
         // a small pool of bits thrown out on demand (sparks, breath): size m, life s, speed m/s, gravity, growth over life (> 0 = soft and see-through)
+        // THU-PACK: the soft bits (breath) had no texture, so each drew as a white square by the player's shoulder. A round soft dot, made here.
+        static Texture2D softDot;
+        static Texture2D SoftDot
+        {
+            get
+            {
+                if (softDot) return softDot;
+                const int n = 32; softDot = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+                { float d = new Vector2(x + 0.5f - n * 0.5f, y + 0.5f - n * 0.5f).magnitude / (n * 0.5f), k = Mathf.Clamp01(1f - d); softDot.SetPixel(x, y, new Color(1f, 1f, 1f, k * k)); }
+                softDot.Apply(); return softDot;
+            }
+        }
         public static ParticleSystem Bits(Transform parent, string name, Color c, float size, float life, float speed, float gravity, float grow)
         {
             var ps = new GameObject(name).AddComponent<ParticleSystem>(); ps.transform.SetParent(parent, false); ps.Stop();
@@ -29,7 +42,7 @@ namespace GrandEngine.Feel
             if (grow > 0f) { var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.5f, 1f, grow)); }
             var col = ps.colorOverLifetime; col.enabled = true; var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0f) }, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) }); col.color = g;
             var sp = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
-            if (sp) { var mat = new Material(sp); mat.SetColor("_BaseColor", c); if (grow > 0f) { mat.SetFloat("_Surface", 1f); mat.SetOverrideTag("RenderType", "Transparent"); mat.renderQueue = 3000; mat.SetFloat("_SrcBlend", 5f); mat.SetFloat("_DstBlend", 10f); mat.SetFloat("_ZWrite", 0f); mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); } ps.GetComponent<ParticleSystemRenderer>().sharedMaterial = mat; }
+            if (sp) { var mat = new Material(sp); mat.SetColor("_BaseColor", c); if (grow > 0f) { mat.SetTexture("_BaseMap", SoftDot); mat.mainTexture = SoftDot; mat.SetFloat("_Surface", 1f); mat.SetOverrideTag("RenderType", "Transparent"); mat.renderQueue = 3000; mat.SetFloat("_SrcBlend", 5f); mat.SetFloat("_DstBlend", 10f); mat.SetFloat("_ZWrite", 0f); mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); } ps.GetComponent<ParticleSystemRenderer>().sharedMaterial = mat; }
             return ps;
         }
 

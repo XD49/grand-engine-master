@@ -16,13 +16,23 @@ namespace GrandEngine
     {
         public static bool On => Ring1.On && Knobs.GetI("ring1_heavy_on", 0) == 1;
         public static float Speed => Mathf.Max(0.1f, Knobs.Get("ring1_heavy_speed", 2f));
-        public static float Hp => Mathf.Max(1f, Knobs.Get("ring1_heavy_hp_mult", 20f)) * Ring1Enemy.Hp;
+        public static float Hp => Mathf.Max(1f, Knobs.Get("ring1_heavy_hp_mult", 15f)) * Ring1Enemy.Hp;
         public static float HitS => Mathf.Max(0.05f, Knobs.Get("ring1_heavy_hit_s", 1.5f));
         public static float Blow => Knobs.Get("ring1_heavy_blow", 8f);
         public static float Size => Mathf.Max(0.5f, Knobs.Get("ring1_heavy_size", 2.2f));
         public static float ReachM => Knobs.Get("ring1_heavy_reach_m", 2.6f);
         public static int Every => Mathf.Max(1, Knobs.GetI("ring1_heavy_every", 3));
         public static bool Due(int visit) => On && visit > 0 && visit % Every == 0; // visit = the raid's number, counted from 1
+        public static int HomeVisits; // raids on the home site so far (the every-third count; a far site's raid is not counted)
+        public static bool Home(Vector3 at) { var v = at - Ring1.Base; v.y = 0f; float m = Knobs.Get("ring1_heavy_home_m", 25f); return v.sqrMagnitude <= m * m; }
+        // THU-PACK: a rock on its line (scenery, not a building: found by its collider) stops it like a building does
+        public static GameObject RockAhead(Vector3 pos, Vector3 dir)
+        {
+            if (Knobs.GetI("ring1_heavy_rocks", 1) != 1) return null;
+            foreach (var c in Physics.OverlapSphere(pos + dir * ReachM + Vector3.up * 0.6f, 0.5f * Size))
+                if (c && c.name == "Rock") return c.gameObject;
+            return null;
+        }
         internal static bool Making; // Gleaner.Make reads it: the raider being made is a heavy
 
         public static Raider Spawn(Vector3 at)
@@ -72,7 +82,7 @@ namespace GrandEngine
     public sealed partial class Raider
     {
         public bool heavy;
-        bool hvSet; Vector3 hvGoal; public Vector3 HeavyGoal => hvGoal;
+        bool hvSet, hvAtRock; Vector3 hvGoal; GameObject hvRock; public Vector3 HeavyGoal => hvGoal;
 
         void HeavyTick(float dt)
         {
@@ -92,6 +102,15 @@ namespace GrandEngine
                 return;
             }
             r1Biting = null;
+            if (!hvRock) hvRock = Ring1Heavy.RockAhead(pos, dir); // (the view's own check: a rock is scenery, the sim does not know it)
+            if (hvRock)
+            {
+                if (!hvAtRock) { hvAtRock = true; actT = Ring1Heavy.HitS; }
+                if (actT > 0f) return;
+                hvAtRock = false; Lunge(0.8f); Sfx.Bite(); Telemetry.Log("ring1_heavy_rock");
+                if (Application.isPlaying) Object.Destroy(hvRock); else Object.DestroyImmediate(hvRock);
+                hvRock = null; return;
+            }
             if (d <= 0.4f) { r1Leaving = true; Telemetry.Log("ring1_heavy_leaves"); return; } // the fire is broken (or was never there): back into the fog
             float step = Mathf.Min(d, Ring1Heavy.Speed * DragMult * dt);
             pos += dir * step; rot = Quaternion.LookRotation(dir);
@@ -106,7 +125,7 @@ namespace GrandEngine
             float k = Ring1Heavy.Size;
             var col = gameObject.AddComponent<BoxCollider>(); col.size = new Vector3(1.1f, 1.4f, 2f) * k; col.center = new Vector3(0, 0.8f, 0.1f) * k;
             var hull = new GameObject("Heavy").transform; hull.SetParent(body, false); hull.localScale = Vector3.one * k;
-            var iron = new Color(0.1f, 0.1f, 0.12f);
+            var iron = new Color(0.42f, 0.44f, 0.47f); dark = new Color(0.31f, 0.32f, 0.35f); // forged steel, mid-grey: not near-black
             Prim.Shape(PrimitiveType.Cube, "Body", hull, new Vector3(1.05f, 0.7f, 1.7f), new Vector3(0, 1f, 0), iron);
             Prim.Shape(PrimitiveType.Cube, "Hump", hull, new Vector3(0.8f, 0.35f, 0.9f), new Vector3(0, 1.45f, -0.25f), dark);
             Prim.Shape(PrimitiveType.Cube, "Ram", hull, new Vector3(0.9f, 0.6f, 0.35f), new Vector3(0, 0.85f, 1f), dark);

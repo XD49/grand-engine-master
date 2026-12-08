@@ -79,6 +79,13 @@ namespace GrandEngine
             Telemetry.Log("death_fuel_loss", "left_s", Mathf.Round(left), "keep_s", Mathf.Round(keep));
         }
         // the sim puts you at the bunk as you wake (the view only follows): you never wake on top of the sack you left
-        public static void Wake(PlayerState p) { var en = Cmds.Who(p.id); if (en) en.transform.position = Engineer.WakePos; }
+        public static void Wake(PlayerState p)
+        {
+            var en = Cmds.Who(p.id); if (!en) return;
+            en.transform.position = Engineer.WakePos;
+            // THU-PACK (Lead): a plain start's death loop, softened not removed: wake with the fire out = a few coal in hand
+            int n = Ring1.Plain ? Knobs.GetI("ring1_wake_coal", 2) : 0; var h = HomeHeat.I;
+            if (n > 0 && (h == null || !h.Lit)) { for (int i = 0; i < n; i++) en.Add(OreType.Coal); Telemetry.Log("ring1_wake_coal", "n", n); }
+        }
     }
 }

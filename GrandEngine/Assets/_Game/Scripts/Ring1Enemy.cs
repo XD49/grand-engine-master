@@ -180,7 +180,8 @@ namespace GrandEngine
             }
             if (legs == null) return;
             bool moving = (r.pos - r.prevPos).sqrMagnitude > 1e-6f;
-            float a = moving ? Mathf.Sin(phase * 12f) * 35f : 0f; // diagonal pairs swing together
+            float rate = r.heavy ? 12f * Ring1Heavy.Speed / Mathf.Max(0.1f, Knobs.Get("ring1_enemy_speed", 7f)) : 12f; // the heavy: a slow swing matched to its 2 m/s
+            float a = moving ? Mathf.Sin(phase * rate) * 35f : 0f; // diagonal pairs swing together
             for (int i = 0; i < 4; i++) legs[i].localRotation = Quaternion.Euler(i == 0 || i == 3 ? a : -a, 0f, 0f);
         }
     }

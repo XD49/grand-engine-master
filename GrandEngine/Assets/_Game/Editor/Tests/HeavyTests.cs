@@ -19,6 +19,7 @@ namespace GrandEngine.Tests
         {
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
             foreach (var g in Gleaner.All.ToArray()) if (g) Object.DestroyImmediate(g.gameObject);
+            foreach (var c in Object.FindObjectsByType<BoxCollider>(FindObjectsSortMode.None)) if (c && c.name == "Rock") Object.DestroyImmediate(c.gameObject);
             if (en) Object.DestroyImmediate(en.gameObject); if (feelGo) Object.DestroyImmediate(feelGo);
             Engineer.I = null; en = null; HomeHeat.I = null; Stove.Stoves.Clear();
             Ruin.ClearAll(); Raider.All.Clear(); Gleaner.All.Clear(); Raider.PackReset(); Grid.Clear(); Cmds.Reset(); Players.Reset(); Heat.Points.Clear(); Ring1Visits.Reset(); Knobs.Reload(); FreshStatics.End();
@@ -64,6 +65,34 @@ namespace GrandEngine.Tests
             Ring1Visits.Called = null;
         }
 
+        // THU-PACK: only a raid on the HOME site brings one; a far site's raids bring none and are not counted
+        [Test]
+        public void AFarSite_SendsNoHeavy()
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            Knobs.Set("ring1_heavy_on", 1); Knobs.Set("ring1_first_visit_min_s", 0);
+            var far = Ring1.Base + new Vector3(200f, 0f, 0f); Assert.IsFalse(Ring1Heavy.Home(far)); Assert.IsTrue(Ring1Heavy.Home(Ring1.HomeHeatPos));
+            Heat.Points.Add(new Heat.Point { pos = far, r = 0f, heat = 10f, name = "far" });
+            float iv = Ring1Visits.IntervalS(10f);
+            for (float t = 0f; t < 3f * iv + 3f; t += 0.5f) Ring1Visits.Tick(0.5f);
+            Assert.AreEqual(3, Ring1Visits.Visits, "three raids on the far site"); Assert.AreEqual(0, Heavies, "no heavy"); Assert.AreEqual(0, Ring1Heavy.HomeVisits);
+            bool any = false; foreach (var r in Raider.All) any |= !r.heavy; Assert.IsTrue(any, "the raiders still come");
+        }
+
+        // THU-PACK: a rock on its line stops it for one blow, and the blow breaks the rock
+        [Test]
+        public void ARockOnItsLine_TakesABlow_ThenItWalksOn()
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            var fire = HomeHeat.Make(HomeHeat.Tile); var at = Ring1.HomeHeatPos; at.y = 0f;
+            var rock = GameObject.CreatePrimitive(PrimitiveType.Cube); rock.name = "Rock"; rock.transform.position = at + new Vector3(20f, 0.5f, 0f); Physics.SyncTransforms();
+            var h = Ring1Heavy.Spawn(at + new Vector3(30f, 0f, 0f));
+            Run(4.2f); float x = h.pos.x - at.x; Assert.That(x, Is.InRange(23.5f, 24.6f), "stopped a reach short of the rock"); Assert.IsTrue(rock, "the blow has not landed yet");
+            Run(1.5f); Assert.IsFalse(rock, "one blow breaks it"); Run(3f); Assert.Less(h.pos.x - at.x, 19f, "and it walks on");
+            Knobs.Set("ring1_heavy_rocks", 0); var rock2 = GameObject.CreatePrimitive(PrimitiveType.Cube); rock2.name = "Rock"; rock2.transform.position = at + new Vector3(10f, 0.5f, 0f); Physics.SyncTransforms();
+            Run(5f); Assert.Less(h.pos.x - at.x, 8f, "knob 0: straight through"); Assert.IsTrue(rock2); Object.DestroyImmediate(rock2);
+        }
+
         [Test]
         public void AStraightLineToTheHomeFire_BreakingWhatStandsInIt_IgnoringThePlayer()
         {
@@ -101,17 +130,17 @@ namespace GrandEngine.Tests
         {
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
             // the starting gun: fight_fire_rate 10 a second, 1 a shot, clip_rounds 10, 2.2 s to reload from empty
-            Assert.AreEqual(10, Fight.Mag); Assert.AreEqual(100f, Ring1Heavy.Hp, 1e-3f, "20 x a raider's 5");
+            Assert.AreEqual(10, Fight.Mag); Assert.AreEqual(75f, Ring1Heavy.Hp, 1e-3f, "Lead call: 15 x a raider's 5");
             Assert.AreEqual(100f / 10f + 9f * Fight.ReloadEmptyS, Ring1Heavy.KillS(100f), 1e-3f, "100 shots = 10 mags: 10 s of fire and 9 reloads");
-            float ks = Ring1Heavy.KillS(Ring1Heavy.Hp); Assert.AreEqual(29.8f, ks, 0.01f);
-            Assert.That(ks / (80f / Ring1Heavy.Speed), Is.InRange(0.6f, 0.9f), "most of an 80 m walk (40 s), not all of it");
-            Assert.AreEqual(80f - 59.6f, Ring1Heavy.DiesAtM(80f), 0.05f, "fired on from 80 m out, it dies 20 m from the fire");
-            Assert.Less(Ring1Heavy.DiesAtM(50f), 0f, "start at 50 m and it reaches the fire");
-            Assert.AreEqual(13.8f, Ring1Heavy.KillS(10f * Ring1Enemy.Hp), 0.01f, "the brief's 10 x would be 14 s");
-            Assert.AreEqual(Knobs.GetI("start_clips", 0) * Fight.Mag, Mathf.RoundToInt(Ring1Heavy.Hp / Fight.GunDamage), "it costs every round you start with");
+            float ks = Ring1Heavy.KillS(Ring1Heavy.Hp); Assert.AreEqual(22.9f, ks, 0.01f, "75 shots = 8 mags: 7.5 s of fire and 7 reloads");
+            Assert.That(ks / (80f / Ring1Heavy.Speed), Is.InRange(0.5f, 0.9f), "over half of an 80 m walk (40 s), not all of it");
+            Assert.AreEqual(80f - 45.8f, Ring1Heavy.DiesAtM(80f), 0.05f, "fired on from 80 m out, it dies 34 m from the fire");
+            Assert.Less(Ring1Heavy.DiesAtM(40f), 0f, "start at 40 m and it reaches the fire");
+            Assert.AreEqual(13.8f, Ring1Heavy.KillS(10f * Ring1Enemy.Hp), 0.01f); Assert.AreEqual(29.8f, Ring1Heavy.KillS(20f * Ring1Enemy.Hp), 0.01f);
+            Assert.AreEqual(8, Mathf.CeilToInt(Ring1Heavy.Hp / Fight.GunDamage / Fight.Mag), "8 of the 10 clips you start with"); Assert.AreEqual(10, Knobs.GetI("start_clips", 0));
             // really dealt, shot by shot
             var r = Ring1Heavy.Spawn(Grid.ToWorld(T)); int n = 0; while (!r.dead && n < 1000) { Sides.Hit(r, Fight.GunDamage, Vector3.forward, null); n++; }
-            Assert.AreEqual(100, n);
+            Assert.AreEqual(75, n);
         }
 
         [Test]

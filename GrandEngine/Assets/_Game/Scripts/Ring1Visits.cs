@@ -31,7 +31,7 @@ namespace GrandEngine
         public static int Size(float heat) => Knobs.GetI("ring1_visit_base_n", 1) + Mathf.FloorToInt(heat / Mathf.Max(1f, Knobs.Get("ring1_visit_heat_per_n", 15f)));
         public static float FromM => Knobs.Get("fog_far_m", 60f) + Knobs.Get("ring1_visit_fog_pad_m", 6f);
 
-        public static void Reset() { Sites.Clear(); Visits = 0; syncT = 0f; PlayT = 0f; }
+        public static void Reset() { Sites.Clear(); Visits = 0; Ring1Heavy.HomeVisits = 0; syncT = 0f; PlayT = 0f; }
 
         // the machines' heat numbers into the shared field (dropped and put back each sync)
         public static void SyncMachines()
@@ -113,7 +113,7 @@ namespace GrandEngine
             int n = Size(s.heat);
             Ring1Enemy.Spawn(n, s.at + s.dir * FromM);
             Visits++;
-            if (Ring1Heavy.Due(Visits)) Ring1Heavy.Spawn(s.at + s.dir * FromM); // HEAVY-1: with every third raid
+            if (Ring1Heavy.Home(s.at) && Ring1Heavy.Due(++Ring1Heavy.HomeVisits)) Ring1Heavy.Spawn(s.at + s.dir * FromM); // HEAVY-1: with every third raid on HOME (a far site sends none)
             Telemetry.Log("ring1_visit", "n", n, "heat", s.heat, "interval_s", IntervalS(s.heat));
             Came?.Invoke(s);
         }
