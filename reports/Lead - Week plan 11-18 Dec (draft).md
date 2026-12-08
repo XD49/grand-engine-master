@@ -59,6 +59,13 @@ Last week we went deep on parts (speed work, the recode) and never closed a loop
 - **Every job has a cap.** A job that runs over its cap is cut smaller, not extended.
 - **Nothing outside the ten steps.** No new art, no new enemy models, no new sound, no speed work, no screens beyond a warmth bar and a heat number.
 
+## Build rules for the coders (systemic base)
+
+1. **Approved by the director, 8 Dec.** No behaviour may ask what a thing is; only what it gives off and what it reacts to. Heat lives in one shared field over the world; the player's warmth, the enemies and the raids all read that field. An enemy has no list of machine kinds.
+2. **Lead's proposal, awaits the director.** Every thing that can fight or be hit has a side, and choosing a target and dealing damage use one shared routine for all. Ring 1 has two sides only (ours and the raiders), but nothing is written as "raider hits player". This keeps the door open for creatures that fight each other in the wild.
+
+Later systems the director likes (not in this week): fire and fuel, cold and weather, sound, light, and enemies that attack each other in the wild as in Far Cry.
+
 ## Jobs
 
 | Job | What | Who |

@@ -184,3 +184,8 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 
 - Director: is it possible for our game to be a systemic game; do we need to set things up before we continue, or can we add it later. Sent the Game Maker's Toolkit video "The Rise of the Systemic Game".
 - Lead: yes, and the heat rule already is one (one number warms the player, draws enemies, sizes raids). What must be set now is one build rule, cheap: behaviours never ask what a thing is, only what it gives off and what it reacts to; heat lives in one shared field that the player's warmth, the enemies and the raids all read. More systems (fire and fuel, cold and weather, sound, light) can be added later on that base; retrofitting it onto special-case code is the expensive path. Proposal (not agreed): add this rule to the coder briefs for the ring 1 week; no extra systems in pass 1.
+
+## Talk 40 (8 Dec, night): systemic rule approved; enemies fighting each other (director)
+
+- Director: "yes add" (the systemic build rule goes into the coder briefs). He likes all four later systems (fire and fuel, cold and weather, sound, light). He also thinks of Far Cry: enemies attacking each other in the wild, later. Question: does that need planning now.
+- Lead: build rule 1 is in the week plan as approved. For creatures fighting each other only one thing is needed now (build rule 2, proposed): every fighter has a side, and targeting and damage are one shared routine. Everything else (which sides, what they want, where they live) can wait.
