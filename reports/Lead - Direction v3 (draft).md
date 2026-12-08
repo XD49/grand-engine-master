@@ -19,6 +19,8 @@ A factory game on a frozen frontier, where everything beyond your heat wants to 
 
 An outpost is the permanent, upgraded version of an expedition (director, talk 16). The same resource goes through four stages: a trip on foot with hand tools, a trip with better tools and a vehicle, an outpost that digs by itself, and last a railway that hauls by itself. The cold and the machines are the threat at every stage, so it is one system.
 
+Chapters and rings (director, talk 17): chapter 1 is the base (factory and defence). Chapter 2 opens the first ring: an expedition kit, a few trips on foot, then a vehicle, with more than one resource to fetch. Chapter 3 turns the ring 2 sites into automatic outposts while a deeper ring opens. Each ring is one step behind the next.
+
 ## The three things that want to kill you
 
 - **The cold.** A warmth meter drains away from heat; when it is empty, health drains. Machines stop without heat.
