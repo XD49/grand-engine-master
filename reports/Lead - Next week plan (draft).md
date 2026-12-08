@@ -140,3 +140,8 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 
 - Director: "I approve the added mechanic and two cuts." Each added mechanic must have visual, UI and sound feedback enough for testing. And: "the enemy... was bland before. What should be the scope for enemy this round?"
 - Lead: feedback table extended to all the added mechanics (20 more rows). Enemy scope proposal (awaits his yes): one kind only on today's Siphon model, six behaviours (announces itself, walks, wants heat not you, kneels and drinks, leaves when fed, is cold); a large variant only in the tuning pass. Differs from two locked rows of 6 Dec, on the exploration branch only.
+
+## Talk 32 (8 Dec, evening): the director's enemy rules
+
+- Director: same as Factorio; left unchecked the whole base could be gone. Rules: destroy the nearest building (tie: more heat); the building explodes and the enemy takes the energy; all attack the player if in range; no Siphon-style enemy (could be a neutral creature later); fast: slower than our run, faster than our walk while shooting, for push and pull; unprotected, the base could be gone in one raid. "The fight is bland because it is the Siphon. It is not aggressive at all."
+- Lead: the Drinker proposal is withdrawn; section 8 of the mechanics sheet rewritten with his rules and starting values (run 6, enemy 5, shoot-walk 3 m a second). Logged in Studio - Locked (dir-ring1-enemy-rules). Open question put to him: are belts still untouched.

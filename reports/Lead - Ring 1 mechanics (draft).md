@@ -99,24 +99,37 @@ In Factorio every machine gives off pollution, and biters attack when enough of 
 - A site with no heat gets no visits.
 - **The home base is a site like any other (director, 8 Dec: "enemy come to home base too").** At the start (heat 10) it gets 2 visitors about every 5 and a half minutes; with two smelters (20) the same pair comes a little sooner. Visitors that drain the home heat source leave the base cold.
 
-## 8. The enemy for this round: one kind, done properly (Lead's proposal, awaits the director)
+## 8. The enemy for this round: the director's rules (8 Dec)
 
-Before, the enemy was bland because it did not threaten the player and did nothing worth watching. This round: **one kind only**, on today's Siphon model (no new art), with six behaviours that carry the direction. Working name: the Drinker.
+The Lead's "Drinker" proposal (kneels, drains, leaves when fed) is withdrawn. Director: the fight was bland because the Siphon is not aggressive, "I don't even have to try to fight it". No Siphon-style enemy in a raid; a thing like that could exist later as a neutral creature, not a raid. The point of the enemy is to destroy the base, as in Factorio.
 
-| # | Behaviour | Starting value | Why |
-|---|---|---|---|
-| 1 | It announces itself | A far call from its direction 20 s before; then amber lanterns in the fog before any body is seen | Dread before the fight |
-| 2 | It walks, it never runs | 60% of the player's walking speed | Few and heavy, not many and bright; you have time to choose |
-| 3 | It wants heat, not you | Goes to the hottest machine of the site; ignores the player unless shot or within 10 m, then the whole group turns on him (locked Siphon pack rule) | The player decides when the fight starts |
-| 4 | It kneels and drinks | Kneels at the machine; 20 s to drain a burner, 30 s for the home heat source; its lantern brightens as it drinks | The picture the director chose (kneeling at the fallen burner) |
-| 5 | It leaves when fed | After draining one machine it walks back into the fog; it does not wreck everything | A toll you may choose to pay; a spare burner works as bait |
-| 6 | It is cold | Within 6 m of one the warmth bar drains twice as fast | Close range is frightening; ties the enemy to the cold |
+**His rules**
 
-- Toughness: 8 pistol hits; a kneeling one takes double damage from behind. Three of its hits kill the player.
-- A killed one leaves 2 scrap; one killed while drinking also gives back 1 coal.
-- Never touches belts.
-- Not in pass 1: a second kind. For the tuning pass, if the one kind holds up: a large one (same model, bigger) that comes when a site's heat passes 60 and breaks drills where the small ones drink.
-- This differs from two locked rows of 6 Dec (every enemy attacks buildings; Siphons leave only when everything is destroyed). It applies on the exploration branch only.
+1. It destroys the nearest building. If two are at the same distance, it takes the one with more heat.
+2. When a building is destroyed it explodes, and the enemy takes the energy from the explosion.
+3. If the player is within range, they all attack the player.
+4. It is fast. Slower than the player running, faster than the player walking while shooting. Running gains distance; shooting lets them close in.
+5. Left unprotected, the base can be gone in one raid.
+
+**Starting values (Lead)**
+
+| Thing | Value |
+|---|---|
+| Player running | 6 m a second |
+| Enemy | 5 m a second |
+| Player walking while shooting | 3 m a second |
+| Player with the sledge | 2.5 m a second (cannot escape; must unhook) |
+| Range at which they turn on the player | 12 m, or when shot |
+| Time for one enemy to destroy a building | 8 s for a small one, 20 s for the home heat source |
+| Toughness | 5 pistol hits |
+| Its hits | 4 kill the player |
+| A raid ends | when every enemy is dead or every building of the site is gone |
+
+- Raids are still drawn by a site's heat (section 7). Heat decides when and how many; once they arrive, rule 1 decides what they hit.
+- One kind only in pass 1, on today's small raider model. No new art.
+- The bunk's warm spot cannot be destroyed, so a lost base is not a dead end.
+- Lead's proposals, not agreed: a destroyed building leaves a wreck that gives back half its cost; walls count as buildings, so a wall in front is hit first; the energy an enemy takes from an explosion shows as its lantern flaring and heals it a little.
+- **Open question for the director: belts.** He agreed earlier that belts give no heat and are not attacked. Under rule 1 a belt would be the nearest building. Lead's position: belts stay untouched, or the long belt to the field is destroyed on the way in every time.
 
 ## 9. Slow belts paid per tile (Factorio)
 
@@ -159,12 +172,12 @@ A tester must be able to read every mechanic without being told. Mockup level: p
 | Field burner | Fire and a pool of light; a fuel needle | Crackle; a cough when fuel is low |
 | Heat number | A number on each machine while building; the site's total at its heat source | none |
 | Visit coming | Nothing on screen: no marker, no arrow | A far call from the direction they come, about 20 s before |
-| Draining | Frost spreads over the machine; its light dies | A long hiss |
 | Belt cost | The price runs up as you drag the belt out | A click for each tile |
 | Key part | A dark outline with no name in the recipe | none |
-| Enemy drinking | It kneels; its lantern brightens; frost spreads over the machine | A low drone that rises while it drinks |
-| Enemy near you | The frost on the screen edges thickens | Your breathing tightens |
+| Enemy attacking a building | Sparks and dents; the building shakes; a damage bar over it | Heavy blows |
+| Building destroyed | It explodes; the enemy's lantern flares as it takes the energy | A blast, then a rising whine |
 | Enemy turning on you | All lanterns swing to face you | One sharp call |
+| Enemy closing while you shoot | none needed: you see them gain | Their steps get louder |
 | Receiving hopper | A fill bar on its side; ore pours in from sack, sledge or belt | Ore rattling down |
 | Fuel needle | A needle on every burning machine; it turns red under a quarter | The fire's sound thins |
 | Coal seam | Black rock, unlike the ore | A duller pick strike |
