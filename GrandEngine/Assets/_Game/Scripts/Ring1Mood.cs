@@ -51,7 +51,8 @@ namespace GrandEngine
             vel = snow.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;
             var noise = snow.noise; noise.enabled = true; noise.strength = 0.4f; noise.frequency = 0.3f; noise.scrollSpeed = 0.2f;
             var r = g.GetComponent<ParticleSystemRenderer>();
-            r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.05f; r.lengthScale = 1f; // a short streak reads as falling, not as stars r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.05f; r.lengthScale = 1f; // a short streak reads as falling, not as stars
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; rend = r;
             var sh2 = Shader.Find("Universal Render Pipeline/Particles/Unlit");
             var mat = new Material(sh2 ? sh2 : Shader.Find("Sprites/Default"));
             var tex = Dot(); mat.mainTexture = tex; if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", tex);
@@ -81,6 +82,7 @@ namespace GrandEngine
             t.Apply(); return t;
         }
 
+        float look; ParticleSystemRenderer rend; // STORM-1, eased
         void LateUpdate()
         {
             // dusk
@@ -92,11 +94,17 @@ namespace GrandEngine
             bool on = SnowOn && cam;
             if (!on) { if (snow.isPlaying) snow.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); return; }
             float fall = Knobs.Get("snow_fall_ms", 1.6f), wx = Knobs.Get("snow_wind_x_ms", 1.2f), wz = Knobs.Get("snow_wind_z_ms", 0.4f);
+            look = Mathf.MoveTowards(look, Storm.Look, Time.deltaTime / Mathf.Max(0.1f, Knobs.Get("ring1_storm_ease_s", 8f))); // STORM-1: the snow goes sideways
+            if (look > 0f) { float sw = Knobs.Get("ring1_storm_wind_ms", 14f); var wd = new Vector2(wx, wz); wd = wd.sqrMagnitude > 1e-4f ? wd.normalized : Vector2.right; wx = Mathf.Lerp(wx, wd.x * sw, look); wz = Mathf.Lerp(wz, wd.y * sw, look); }
             float h = Knobs.Get("snow_height_m", 10f), area = Knobs.Get("snow_area_m", 40f);
             var at = cam.transform.position + Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized * area * 0.3f;
             snow.transform.position = new Vector3(at.x - wx * h / fall * 0.5f, at.y + h * 0.5f, at.z - wz * h / fall * 0.5f); // upwind, so the flakes land round the view
             var sh = snow.shape; sh.scale = new Vector3(area, 1f, area);
-            em.rateOverTime = Knobs.Get("snow_rate", 700f);
+            em.rateOverTime = Knobs.Get("snow_rate", 700f) * Mathf.Lerp(1f, Knobs.Get("ring1_storm_snow_mult", 3f), look);
+            // STORM-1: in the storm the flakes are thin grey streaks driven sideways, not big white flakes
+            float fs = Mathf.Lerp(1f, Knobs.Get("ring1_storm_flake_size", 0.45f), look); main.startSize = new ParticleSystem.MinMaxCurve(0.07f * fs, 0.14f * fs);
+            main.startColor = Color.Lerp(new Color(0.92f, 0.94f, 1f, 0.85f), new Color(0.7f, 0.74f, 0.8f, 0.5f), look);
+            if (rend) rend.velocityScale = Mathf.Lerp(0.05f, Knobs.Get("ring1_storm_streak", 0.09f), look);
             main.startLifetime = h / Mathf.Max(0.1f, fall) * 1.2f;
             vel.x = new ParticleSystem.MinMaxCurve(wx * 0.8f, wx * 1.2f); vel.y = new ParticleSystem.MinMaxCurve(-fall * 1.15f, -fall * 0.85f); vel.z = new ParticleSystem.MinMaxCurve(wz * 0.8f, wz * 1.2f);
             if (!snow.isPlaying) snow.Play();
