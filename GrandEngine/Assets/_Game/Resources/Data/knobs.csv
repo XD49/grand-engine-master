@@ -1421,3 +1421,8 @@ explore_rock_fine,0.2,"EXP-3: fine noise at the snow/rock line (0 = the soft EXP
 explore_rock_edge,0.12,"EXP-3: width of the snow/rock line (0.5 = the old soft blend, 0.05 = hard)"
 explore_ice_grey,1.4,"EXP-3: the lake ice's brightness (0..1): darker than the snow, so the snow bank reads round it"
 explore_ice_soft_m,4,"EXP-3: the ice edge fades into the snow over this (m), broken by noise"
+feel_frost_max,0.7,"FEEL-1c cold: the thickest the frost ever gets at the screen border (0 none, 1 solid white)"
+feel_frost_clear_mid,0.55,"FEEL-1c cold: this middle share of the screen (width and height) stays fully clear even at full frost"
+feel_hurt_max,0.55,"FEEL-1c hit taken: the strongest the red edge ever gets, in the screen corners (0 none, 1 solid red)"
+feel_hurt_clear_mid,0.6,"FEEL-1c hit taken: this middle share of the screen stays free of red"
+feel_frost_ease,0.7,"FEEL-1c cold: how early the frost shows (1 = grows evenly with the lost warmth; under 1 = the first frost comes sooner)"

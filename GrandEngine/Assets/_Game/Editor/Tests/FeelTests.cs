@@ -45,6 +45,34 @@ namespace GrandEngine.Tests
         }
 
         [Test]
+        public void Overlays_AreClearInTheMiddle_AndCapped()
+        {
+            Assert.AreEqual(0.7f, FeelCore.FrostMax, 1e-4f); Assert.AreEqual(0.55f, FeelCore.FrostClear, 1e-4f);
+            Assert.AreEqual(0.55f, FeelCore.HurtMax, 1e-4f); Assert.AreEqual(0.6f, FeelCore.HurtClear, 1e-4f);
+            foreach (float k in new[] { 0.25f, 0.5f, 1f, 3f })
+            {
+                Assert.GreaterOrEqual(FeelCore.FrostScale(k), 1f, "the frost frame is never drawn smaller than the screen");
+                for (float u = 0f; u <= 0.55f; u += 0.05f) for (float v = 0f; v <= 0.55f; v += 0.05f) Assert.AreEqual(0f, FeelCore.FrostAt(u, v, k), 1e-5f, "middle 55% clear at frost " + k);
+            }
+            Assert.AreEqual(0f, FeelCore.FrostAt(1f, 1f, 0f), 1e-3f, "no frost: nothing, even in the corner");
+            Assert.Greater(FeelCore.FrostAt(1f, 1f, 0.25f), 0.02f, "it starts in the corners"); Assert.AreEqual(1f, FeelCore.FrostAt(1f, 0f, 1f), 1e-3f, "full frost reaches the top at the border");
+            for (float u = 0f; u <= 0.6f; u += 0.05f) for (float v = 0f; v <= 0.6f; v += 0.05f) Assert.AreEqual(0f, FeelCore.HurtAt(u, v), 1e-5f, "red edge: middle 60% clear");
+            float last = 0f; for (float u = 0.74f; u <= 1f; u += 0.02f) { float a = FeelCore.HurtAt(u, 0f); Assert.Greater(a, last, "red edge keeps rising to the border: no flat band"); last = a; }
+            Assert.Less(FeelCore.HurtAt(1f, 0f), 1f); Assert.AreEqual(1f, FeelCore.HurtAt(1f, 1f), 1e-3f, "its peak is the corner");
+            // the real textures and tints the screen is drawn with
+            foreach (bool frosty in new[] { false, true })
+            {
+                var t = GrandEngine.Feel.Feel.EdgeTex(frosty); var px = t.GetPixels32(); int n = t.width; float top = 0f;
+                foreach (var p in px) top = Mathf.Max(top, p.a / 255f);
+                Assert.AreEqual(0, px[n / 2 * n + n / 2].a, "middle pixel"); Assert.AreEqual(0, px[(int)(n * 0.25f) * n + (int)(n * 0.74f)].a, "inside the clear box");
+                float tint = frosty ? GrandEngine.Feel.Feel.FrostTint.a : GrandEngine.Feel.Feel.HurtTint(5f).a;
+                Assert.LessOrEqual(top * tint, (frosty ? 0.7f : 0.55f) + 1e-4f, "alpha on screen never over the cap");
+            }
+            var r = GrandEngine.Feel.Feel.FrostRect(1280f, 720f, 1f); Assert.AreEqual(1280f, r.width, 0.01f); Assert.AreEqual(0f, r.x, 0.01f);
+            Assert.Less(GrandEngine.Feel.Feel.FrostRect(1280f, 720f, 0.3f).x, 0f, "thin frost: the frame is pushed outward");
+        }
+
+        [Test]
         public void Frost_CreepsInWithTheLostWarmth_AndClearsIn2s()
         {
             float f = 0f; for (float t = 0f; t < 5f; t += 0.05f) f = FeelCore.Frost(f, 0.95f, true, 0.05f);
