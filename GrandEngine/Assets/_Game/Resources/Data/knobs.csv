@@ -1424,7 +1424,7 @@ explore_ice_grey,1.4,"EXP-3: the lake ice's brightness (0..1): darker than the s
 explore_ice_soft_m,4,"EXP-3: the ice edge fades into the snow over this (m), broken by noise"
 feel_frost_max,0.7,"FEEL-1c cold: the thickest the frost ever gets at the screen border (0 none, 1 solid white)"
 feel_frost_clear_mid,0.55,"FEEL-1c cold: this middle share of the screen (width and height) stays fully clear even at full frost"
-feel_hurt_max,0.55,"FEEL-1c hit taken: the strongest the red edge ever gets, in the screen corners (0 none, 1 solid red)"
+feel_hurt_max,0.8,"FEEL-1c hit taken: the strongest the red edge ever gets, in the screen corners (0 none, 1 solid red)"
 feel_hurt_clear_mid,0.6,"FEEL-1c hit taken: this middle share of the screen stays free of red"
 feel_frost_ease,0.7,"FEEL-1c cold: how early the frost shows (1 = grows evenly with the lost warmth; under 1 = the first frost comes sooner)"
 ring1_enemy_target_smart,1,"RAID-4: 1 = a ring 1 raider picks the building that hurts most (heat source, then the middle of a belt run, then the nearest); 0 = the plain nearest building"

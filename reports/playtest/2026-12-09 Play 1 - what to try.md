@@ -24,7 +24,7 @@ Written by Coder 1 after two test plays this morning (PLAY-0). Plain words, in t
 4. **Empty the sack into the hopper**: just stand close to it (within about 2.5 m). Its hint does not say this yet.
 5. **Get coal from the small coal seam** (east of the iron), and put it into the smelter by hand. 10 ore + coal gives 10 bars in about 35 s.
 6. **Wheel out to the build view and back.** Press B in the build view to come back.
-7. **The first raid** comes at minute 12 or later. A far horn sounds **20 s before** (not 10). The raider goes for the home fire first, then anything near. Shoot it: plates fall off first, then it bursts. If you are hit, you heal **only at the bunk**, slowly.
+7. **The first raid** comes at minute 12 or later. A far call sounds **20 s before**, then a horn from the raid's side **10 s before**. The raider goes for the home fire first, then anything near. Shoot it: plates fall off first, then it bursts. If you are hit, you heal **only at the bunk**, slowly.
 8. **If a building is lost**, walk to the ruin and hold E for 6 s (costs 2 scrap; the scrap pile next to the base has 30). The home comes back cold and needs coal to relight.
 9. **Sleep at the bunk** to save. Stop Play, start Play, and check you wake where you slept with your stuff.
 
@@ -39,7 +39,7 @@ All in `GrandEngine/Assets/_Game/Resources/Data/knobs.csv`.
 | If... | Knob | Now |
 |---|---|---|
 | You want a raid soon (for a quick look) | `ring1_first_visit_min_s` AND `ring1_visit_base_s` AND `ring1_visit_min_s` (all three gate it) | 720 / 360 / 180 |
-| The horn warning is too short or long | `ring1_visit_call_s` | 20 |
+| The warning is too short or long | `ring1_visit_call_s` (far call), `feel_horn_before_s` (horn) | 20 / 10 |
 | The raider is too fast | `ring1_enemy_speed` | 7 m/s |
 | The raider is too hard to kill | `ring1_enemy_hits`, `ring1_enemy_plates` | 5 / 4 |
 | The raider cuts corners / circles you | `ring1_enemy_turn_brake` (lower = slows more in turns) | 0.3 |
@@ -48,7 +48,11 @@ All in `GrandEngine/Assets/_Game/Resources/Data/knobs.csv`.
 | Dying costs too much | `ring1_death_drop_pockets` (0 = keep pockets), `ring1_death_fuel_loss` | 1 / 0.5 |
 | Repairs are too cheap or slow | `ring1_repair_s`, `ring1_repair_min_scrap`, `ring1_repair_share` | 6 / 2 / 0.5 |
 | Snow blobs near the lens | raise `ring1_snow_near_m` (try 1.5) | 0.8 |
-| Fights too loud | `snd_new_combat_db` (lower = quieter), `snd_master_db` | -3.7 / 3 |
+| All the new feel sounds too loud | `feel_vol` (first knob to reach for) | 0.8 |
+| One feel effect too strong (sound and look) | `feel_hit_str` (your hits), `feel_hurt_str` (hits on you), `feel_horn_str` (raid horn), `feel_cold_str` (frost + wind), `feel_build_str` (buildings hit/lost), `feel_ore_str` (mining), `feel_make_str` (placing, smelting) | 1 each |
+| Frost covers too much / too little | `feel_frost_max`, `feel_frost_clear_mid` | 0.7 / 0.55 |
+| Red edge when hit too weak / strong | `feel_hurt_max`, `feel_hurt_flash_s` | 0.55 / 0.35 |
+| Fights too loud (older game sounds) | `snd_new_combat_db` (lower = quieter), `snd_master_db` | -3.7 / 3 |
 | Factory cues too loud | `snd_new_factory_db` | -6.3 |
 
 ## What we know is rough (not fixed for today)
