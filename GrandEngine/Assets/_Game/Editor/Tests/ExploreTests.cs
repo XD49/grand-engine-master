@@ -55,6 +55,28 @@ namespace GrandEngine.Tests
         }
 
         [Test]
+        public void Hills_ThirtyFiveMetresOfRelief_AndAPathFromTheStartToTheHillTopAndTheBowl()
+        {
+            foreach (int seed in new[] { 1, 2, 3 })
+            {
+                var w = seed == 1 ? One : Make(seed); var st = w.Spots.Find(p => p.kind == ExploreWorld.Start).p; var s = new Vector2(st.x, st.z);
+                float top = w.Sample(w.HillTop.x, w.HillTop.y), view = w.Sample(w.View.x, w.View.y), low = w.Sample(w.Valley.x, w.Valley.y), lo = float.MaxValue, hi = float.MinValue;
+                for (int z = 0; z < w.N; z += 3) for (int x = 0; x < w.N; x += 3) { if (w.RidgeDist(x * w.Cell, z * w.Cell) < w.Half + 5f) continue; lo = Mathf.Min(lo, w.H[z, x]); hi = Mathf.Max(hi, w.H[z, x]); }
+                Assert.GreaterOrEqual(hi - lo, 30f, $"seed {seed}: about 35 m of relief off the ridge");
+                Assert.GreaterOrEqual(top - w.LakeY, 0.8f * K("hill_m"), $"seed {seed}: the hill top stands over the lake");
+                Assert.GreaterOrEqual(view - w.LakeY, 0.5f * K("hill_m"), $"seed {seed}: the view point is well up the hill");
+                Assert.LessOrEqual((w.View - w.Lake).magnitude - w.LakeR, 70f, $"seed {seed}: the ice edge is inside the fog from the view point");
+                Assert.IsTrue(w.Walkable(s, w.HillTop), $"seed {seed}: a path from the start to the hill top");
+                Assert.IsTrue(w.Walkable(s, w.View), $"seed {seed}: a path to the view point");
+                Assert.IsTrue(w.Walkable(s, w.Valley), $"seed {seed}: a path into the bowl");
+                Assert.LessOrEqual(low, w.Sample(w.Valley.x + 60f, w.Valley.y) - 0.6f * K("valley_m"), $"seed {seed}: the bowl is deep");
+                float max = Mathf.Tan(30f * Mathf.Deg2Rad); int steep = 0, all = 0; // the hill itself is climbable: almost none of it is over 30 degrees
+                for (int z = 0; z < w.N; z++) for (int x = 0; x < w.N; x++) { if ((new Vector2(x, z) * w.Cell - w.HillTop).magnitude > w.Bumps[0].r) continue; all++; if (w.Grade(x, z) > max) steep++; }
+                Assert.Less(steep, all * 0.05f, $"seed {seed}: the hill's slopes stay under 30 degrees");
+            }
+        }
+
+        [Test]
         public void Level_NeverMovesGroundMoreThanTheMax()
         {
             const int N = 40; float cell = 1f, max = K("level_max_m"); var h0 = new float[N, N];

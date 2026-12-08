@@ -5,7 +5,13 @@ Shader "GrandEngine/ExploreTall"
 {
     // EXP-1b: also the ground and the rocks. Lit by the ambient colour, the dim sun and the warm lamps (point lights); _Rock shows
     // where the face is steeper than the walk limit (normal y under _RockNy); _Noise breaks the flat snow colour (world-space, _NoiseM m).
-    Properties { _BaseColor ("Color", Color) = (0.1, 0.12, 0.11, 1) _Rock ("Rock", Color) = (0, 0, 0, 1) _RockNy ("Rock under normal y", Float) = -2 _Noise ("Noise", Float) = 0 _NoiseM ("Noise size m", Float) = 3 }
+    Properties { _BaseColor ("Color", Color) = (0.1, 0.12, 0.11, 1) _Rock ("Rock", Color) = (0, 0, 0, 1) _RockNy ("Rock under normal y", Float) = -2 _Noise ("Noise", Float) = 0 _NoiseM ("Noise size m", Float) = 3
+        // EXP-2 (the ground): rock breaks through the snow as the slope grows from _RockFrom to _RockFull (1 - normal y), in patches (_RockBreak, by the noise);
+        // _Form darkens faces turned from the light so the ground's shape reads in the fog. Defaults = off (trees, rocks).
+        _RockFrom ("Rock from slope", Float) = 2 _RockFull ("Rock full at slope", Float) = 3 _RockBreak ("Rock patchiness", Float) = 0 _Form ("Form shading", Float) = 0 _FormPow ("Form contrast", Float) = 2
+        // EXP-3 (the ground): a second rock grey in patches, a fine noise at the snow/rock line (_RockFine) and a hard line (_RockEdge: 0.5 = the old soft
+        // blend, small = crisp); the frozen lake is drawn here too: ice inside _Lake (x, z, radius, soft edge m), its edge broken by noise into the snow.
+        _Rock2 ("Rock 2", Color) = (0, 0, 0, 1) _RockFine ("Rock fine noise", Float) = 0 _RockEdge ("Rock edge", Float) = 0.5 _Lake ("Lake", Vector) = (0, 0, 0, 1) _Ice ("Ice", Color) = (0.5, 0.6, 0.7, 1) }
     SubShader
     {
         Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" }
@@ -18,10 +24,10 @@ Shader "GrandEngine/ExploreTall"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            CBUFFER_START(UnityPerMaterial) half4 _BaseColor; half4 _Rock; float _RockNy; float _Noise; float _NoiseM; CBUFFER_END
+            CBUFFER_START(UnityPerMaterial) half4 _BaseColor; half4 _Rock; float _RockNy; float _Noise; float _NoiseM; float _RockFrom; float _RockFull; float _RockBreak; float _Form; float _FormPow; half4 _Rock2; float _RockFine; float _RockEdge; float4 _Lake; half4 _Ice; CBUFFER_END
             float h2 (float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
             float vn (float2 p) { float2 i = floor(p), u = frac(p); u = u * u * (3 - 2 * u); return lerp(lerp(h2(i), h2(i + float2(1, 0)), u.x), lerp(h2(i + float2(0, 1)), h2(i + 1), u.x), u.y); }
-            float4 _ExpFog;
+            float4 _ExpFog; float _ExpFogCurve;
             struct a2v { float4 pos : POSITION; float3 n : NORMAL; };
             struct v2f { float4 pos : SV_POSITION; float3 w : TEXCOORD0; float3 n : TEXCOORD1; };
             v2f v (a2v i) { v2f o; o.w = TransformObjectToWorld(i.pos.xyz); o.pos = TransformWorldToHClip(o.w); o.n = TransformObjectToWorldNormal(i.n); return o; }
@@ -29,15 +35,26 @@ Shader "GrandEngine/ExploreTall"
             {
                 float3 n = normalize(i.n); Light ml = GetMainLight();
                 half3 base = lerp(_BaseColor.rgb, _Rock.rgb, smoothstep(_RockNy + 0.04, _RockNy - 0.04, n.y));
-                base *= 1 + _Noise * (vn(i.w.xz / _NoiseM) + 0.5 * vn(i.w.xz / _NoiseM * 4.3) - 0.75);
-                half3 c = base * (unity_AmbientSky.rgb + ml.color * saturate(dot(n, ml.direction)));
+                float nz = vn(i.w.xz / _NoiseM) + 0.5 * vn(i.w.xz / _NoiseM * 4.3) - 0.75, patch = vn(i.w.xz * 0.9) * 0.6 + vn(i.w.xz * 0.23) * 0.4 - 0.5;
+                float fine = vn(i.w.xz * 2.7) * 0.55 + vn(i.w.xz * 6.9) * 0.45 - 0.5;
+                float rock = smoothstep(_RockFrom, _RockFull, 1 - n.y + patch * _RockBreak + fine * _RockFine); // EXP-2: rock through the snow on slopes
+                rock = smoothstep(0.5 - _RockEdge, 0.5 + _RockEdge, rock); // EXP-3: a crisp line
+                half3 rc = lerp(_Rock.rgb, _Rock2.rgb, smoothstep(0.42, 0.58, vn(i.w.xz * 0.31 + 17) * 0.6 + vn(i.w.xz * 1.9 + 5) * 0.4)); // two greys, in beds
+                base = lerp(base, rc, rock) * (1 + _Noise * nz * (1 - rock * 0.5));
+                if (_Lake.z > 0)
+                {
+                    float ld = distance(i.w.xz, _Lake.xy) - _Lake.z + (vn(i.w.xz * 0.45) * 0.6 + vn(i.w.xz * 1.7) * 0.4) * _Lake.w * 1.6; // the snow creeps in over the ice edge
+                    base = lerp(base, _Ice.rgb * (0.9 + 0.2 * vn(i.w.xz * 0.12)), smoothstep(0, -_Lake.w, ld));
+                }
+                float3 fd = normalize(ml.direction + float3(0, 0.6, 0)); float ft = saturate(dot(n, fd) * 0.5 + 0.5);
+                half3 c = base * (unity_AmbientSky.rgb * lerp(1, max(0.3, pow(ft, _FormPow) * 1.25), _Form) + ml.color * saturate(dot(n, ml.direction)));
                 InputData inputData = (InputData)0; inputData.positionWS = i.w; inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.pos);
                 uint cnt = GetAdditionalLightsCount();
                 LIGHT_LOOP_BEGIN(cnt)
                     Light l = GetAdditionalLight(lightIndex, i.w); c += base * l.color * l.distanceAttenuation * saturate(dot(n, l.direction));
                 LIGHT_LOOP_END
                 float end = _ExpFog.y * (1 + max(0, i.w.y - _ExpFog.w) / max(0.01, _ExpFog.z));
-                float k = saturate((distance(i.w, _WorldSpaceCameraPos) - _ExpFog.x) / max(1, end - _ExpFog.x));
+                float k = pow(saturate((distance(i.w, _WorldSpaceCameraPos) - _ExpFog.x) / max(1, end - _ExpFog.x)), max(0.1, _ExpFogCurve)); // EXP-2: curve over 1 keeps near shapes clear
                 return half4(lerp(c, unity_FogColor.rgb, k), 1);
             }
             ENDHLSL
