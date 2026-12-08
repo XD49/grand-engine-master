@@ -1,6 +1,6 @@
 # Direction v3 (DRAFT, not approved)
 
-Written by the Lead on Tue 8 Dec 2026 from the planning talks of that day; rewritten after talk 14, when the director described the game he is after. Nothing here is in the roadmap. It needs the director's yes before any department works from it.
+Written by the Lead on Tue 8 Dec 2026 from the planning talks of that day; rewritten after talk 14, when the director described the game he is after. **Director, 8 Dec: "that is the right direction, so keep it like that."** The direction is accepted; it is not in the roadmap yet and no department works from it before the plan is approved at the reset.
 
 ## The game in one line
 
@@ -26,7 +26,9 @@ A factory game on a frozen frontier, where everything beyond your heat wants to 
 
 - The factory is the body of the game. Exploration and threat serve it.
 - Real threats to the factory, as in Factorio, but few, heavy and frightening instead of many and bright.
-- Outposts beyond the frontier can be attacked and lost while you are away. Not knowing what happened is part of the fear.
+- Outposts beyond the frontier can be attacked and lost while you are away. A siren at the base, one per outpost and crafted, tells you THAT something is wrong there, never what. You travel out to see, ready for a fight.
+- Each outpost has its own raids, driven by the heat it gives off.
+- The fun is at the base and at the outposts. The player does not guard a line between them.
 - No map. Compass, beacons you place, landmarks, sound.
 - Third person everywhere. The top build view only works near a placed respawn item (base or outpost).
 - No stealth system. Machines sense heat, not sight.
@@ -36,7 +38,10 @@ A factory game on a frozen frontier, where everything beyond your heat wants to 
 
 ## The Lead's proposals (not agreed yet)
 
-- The heat line as lifeline: Shafts extend outward to outposts; the ground beside them is warm. When a line goes cold or the ore stops arriving, that is how you learn something happened out there.
+- Each outpost makes its own heat from fuel you bring (an island of warmth); nothing between outposts needs guarding, and the walk between them stays cold and dangerous. The earlier "heat line as lifeline" idea is dropped.
+- A heat dial per outpost: run it hot for more output and more attacks, or low and quiet.
+- The siren board at the base has four states per outpost: quiet, warning, alarm, and silent (no signal at all).
+- The fight of an expedition is retaking an outpost: machines kneel on its heat source and drain it; you clear them with your gun, the outpost's turrets, walls and bait.
 - Threat follows heat and distance, not a timer: home is fairly safe early, the frontier never is.
 - A lost outpost is damaged and drained, not erased, so going back to see is worth it.
 - Cold zones outward, each with one resource, one threat and one landmark.
