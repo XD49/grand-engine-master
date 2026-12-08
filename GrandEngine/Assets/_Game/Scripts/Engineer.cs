@@ -140,7 +140,7 @@ namespace GrandEngine
             {
                 ShowDown(true);
                 Hint = Ring1.On ? "" : $"Drop pod on its way... {Mathf.CeilToInt(p.deadT)}"; // job 2c: ring 1 shows nothing while down
-                if (!podSent && p.deadT <= 0.6f) { podSent = true; DropPod.Make(WakePos, 0.6f); }
+                if (!podSent && p.deadT <= 0.6f) { podSent = true; if (!Ring1.Plain) DropPod.Make(WakePos, 0.6f); } // BASE-0: no drop pod on a plain start
                 Frame(null, Vector2Int.one, false); // PF-1 review: no frame while down
                 ClearAimTick();
                 return;

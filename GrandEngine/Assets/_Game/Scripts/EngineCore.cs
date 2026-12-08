@@ -461,11 +461,20 @@ namespace GrandEngine
             e.Combos.Gentle = (h, a) => e.GentleAdd(h, a, Tune.RedComboStep);
             e.Combos.BonusMult = () => e.InRed ? Tune.RedPay : 1f;
             e.View.ring = BlastRing.Make();
+            if (Ring1.Plain) { e.View.Init(e.Dock); Hide(e); return e; } // BASE-0: no tiles held, switched off
             Grid.Register(e.Dock);
             Layout.ClaimTrays(e.Dock); // A trays: the pit tiles out of the face are the engine's
             Grid.all.Remove(e.Dock); // the engine is not a grid tick: Sim.Step ticks it first (SimTick)
             e.View.Init(e.Dock);
             return e;
+        }
+        // BASE-0 plain start: the engine stays in memory (EngineCore.I is read all over) but is not in the world: its object is off
+        // (nothing drawn, nothing solid, no sound, no Update), and so is the blast ring made beside it.
+        public static bool Hidden => I && !I.gameObject.activeSelf;
+        static void Hide(EngineCore e)
+        {
+            e.gameObject.SetActive(false);
+            if (e.View.ring) e.View.ring.gameObject.SetActive(false);
         }
 
         public static string SideName(int side) => SideOpen(side) ? "open" : "closed";

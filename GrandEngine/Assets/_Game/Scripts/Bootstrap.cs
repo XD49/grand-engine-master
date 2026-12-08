@@ -43,7 +43,7 @@ namespace GrandEngine
             gm.SetFloat("_Smoothness", 0.1f);
             ground.GetComponent<Renderer>().sharedMaterial = gm;
             // rule 17: the trays' basin pits sink below the ground (to -0.55), so the ground gets holes cut under them
-            var holes = LayoutModels.GroundHoles();
+            var holes = Ring1.Plain ? new System.Collections.Generic.List<Rect>() : LayoutModels.GroundHoles(); // BASE-0: plain ground, no tray pits
             if (holes.Count > 0)
             {
                 var cut = LayoutModels.GroundMesh(new Vector2(0.5f - mh, 0.5f - mh), new Vector2(0.5f + mh, 0.5f + mh), holes);
@@ -96,7 +96,7 @@ namespace GrandEngine
                 r.transform.rotation = Quaternion.Euler(0, Random.Range(0, 360f), 0);
             }
 
-            Engineer.MakePod();
+            if (!Ring1.Plain) Engineer.MakePod(); // BASE-0: no pod on a plain start (you wake at the bunk)
             var eng = Engineer.Make(Engineer.PodPos + new Vector3(0, 0, 1f));
             if (Layout.OreOn) GameState.Stock[(int)BKind.Belt] += Mathf.RoundToInt(Layout.P("start_belts")); // the starting belt pile
             Tech.Reset(); Quick.Reset(); Craft.Queue.Clear(); Craft.T = 0;

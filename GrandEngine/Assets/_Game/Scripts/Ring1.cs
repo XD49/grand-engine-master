@@ -14,6 +14,14 @@ namespace GrandEngine
         static readonly KnobF kOn = new KnobF("ring1_on", 0);
         public static int OnForTest = -1; // tests: 1 = on, 0 = off, -1 = the knob
         public static bool On => OnForTest >= 0 ? OnForTest == 1 : kOn.I == 1;
+        // BASE-0 (ring1_start_plain 1, ships 0): ring 1 starts on plain snow. No engine building, deck or stairs, no footing round it,
+        // no pod: the first heat source (the home stove below, lit with ring1_start_fuel_s of fuel) and the bunk beside it are all there is.
+        // The engine's logic object is still made (half the game reads EngineCore.I) but it is switched off: not drawn, not solid, silent,
+        // and it holds no tiles. Nothing is deleted.
+        static readonly KnobF kPlain = new KnobF("ring1_start_plain", 0);
+        public static int PlainForTest = -1; // the stills tool: 1 = plain, 0 = not, -1 = the knob (a new world reloads the knobs)
+        public static bool Plain => On && (PlainForTest >= 0 ? PlainForTest == 1 : kPlain.I == 1);
+        public static float StartFuelS => Mathf.Max(0f, Knobs.Get("ring1_start_fuel_s", 300f));
 
         // ---- where things are (sim data; the view below only draws them) ----
         public static Vector3 Base => Engineer.PodPos;
@@ -115,6 +123,7 @@ namespace GrandEngine
             var b = new HomeHeat { kind = BKind.Chest, origin = t, hpMax = Knobs.Get("ring1_home_break_s", 20f), heat = Knobs.Get("ring1_home_heat", 10f) };
             Grid.Register(b); I = b;
             b.Setup(Knobs.GetI("ring1_home_fuel_start", 10));
+            if (Ring1.Plain && t == Tile) b.SetFuelS(Ring1.StartFuelS); // BASE-0: the first heat source starts lit with seconds, not coals
             Views.Spawn<HomeHeatView>(b, "HomeHeat", t == Tile ? Ring1.HomeHeatPos : b.Centre);
             return b;
         }

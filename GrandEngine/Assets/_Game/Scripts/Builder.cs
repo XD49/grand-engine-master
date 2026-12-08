@@ -317,7 +317,7 @@ namespace GrandEngine
         // footing or port sill (so sealing is never gated). A drill is judged at its vein's centre, the rest at the origin tile.
         // ui-too-cold (UI Designer 05e2185, GM words): what to do, picked by the first fire
         public const string ColdFirstSays = "Too cold. Light the engine first", ColdHereSays = "Too cold here. Build in the heat";
-        public static string ColdSays => EngineCore.I && EngineCore.I.EverLit ? ColdHereSays : ColdFirstSays;
+        public static string ColdSays => (EngineCore.I && EngineCore.I.EverLit) || Ring1.Plain ? ColdHereSays : ColdFirstSays; // BASE-0: no engine to light
         public static bool IsCold(string why) => why == ColdFirstSays || why == ColdHereSays;
         public static float RefusedAt = -9f;  // a refused click (the HUD nudges its label)
         public static string RefusedWhy = "";

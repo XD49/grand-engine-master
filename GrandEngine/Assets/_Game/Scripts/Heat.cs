@@ -23,7 +23,7 @@ namespace GrandEngine
 
         static readonly KnobF kRingHeat = new KnobF("heat_ring_heat", 30), kRingM = new KnobF("heat_ring_m", 12),
             kTapHeat = new KnobF("heat_tap_heat", 90), kArea = new KnobF("heat_shaft_area", 5), kLink = new KnobF("heat_shaft_link_m", 7.5f);
-        public static float RingHeat => kRingHeat.V;
+        public static float RingHeat => Ring1.Plain ? 0f : kRingHeat.V; // BASE-0: no engine, so no free heat ring round where it stood (shafts, the heat layer, build links)
         public static float RingM => kRingM.V;
         public static float TapHeat => kTapHeat.V;
         public static int AreaHalf => Mathf.Max(0, (kArea.I - 1) / 2);
@@ -525,7 +525,7 @@ namespace GrandEngine
             return d * (EngineCore.R + 1) + along * offset;
         }
         // locked: only the Engine's first side (the side open at the start) carries Tap places now
-        public static bool SideLocked(int side) => side != 2;
+        public static bool SideLocked(int side) => side != 2 || Ring1.Plain; // BASE-0: no engine, so no Tap places at all on a plain start
         public static bool IsTapPlace(Vector2Int t)
         {
             foreach (var (s, o) in PlaceData) if (!SideLocked(s) && PlaceTile(s, o) == t) return true;
