@@ -14,16 +14,16 @@ namespace GrandEngine.Feel
         static Feel I;
         static float K(string k, float d) => Knobs.Get("feel_" + k, d);
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Boot() { if (I) return; var g = new GameObject("Feel"); DontDestroyOnLoad(g); I = g.AddComponent<Feel>(); }
+        static void Boot() { if (I) return; var g = new GameObject("Feel"); DontDestroyOnLoad(g); I = g.AddComponent<Feel>(); g.AddComponent<FeelWorld>(); }
 
         public readonly FeelCore.Watch<Raider> Raiders = new FeelCore.Watch<Raider>();
         public readonly FeelCore.Watch<Building> Buildings = new FeelCore.Watch<Building>();
         public float Red, Frost, hornIn = -1f, hornPan, heartT, breathT, lastHp = -1f; public bool RaidOn, FirstHit, wasLosing;
         Texture2D edge, frostTex; ParticleSystem breath, sparks;
         // a small pool of bits thrown out on demand (sparks, breath): size m, life s, speed m/s, gravity, growth over life (> 0 = soft and see-through)
-        ParticleSystem Bits(string name, Color c, float size, float life, float speed, float gravity, float grow)
+        public static ParticleSystem Bits(Transform parent, string name, Color c, float size, float life, float speed, float gravity, float grow)
         {
-            var ps = new GameObject(name).AddComponent<ParticleSystem>(); ps.transform.SetParent(transform, false); ps.Stop();
+            var ps = new GameObject(name).AddComponent<ParticleSystem>(); ps.transform.SetParent(parent, false); ps.Stop();
             var m = ps.main; m.loop = false; m.playOnAwake = false; m.startLifetime = new ParticleSystem.MinMaxCurve(life * 0.6f, life); m.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.4f, speed); m.startSize = size; m.startColor = c; m.simulationSpace = ParticleSystemSimulationSpace.World; m.gravityModifier = gravity;
             var e = ps.emission; e.enabled = false; var sh = ps.shape; sh.shapeType = grow > 0f ? ParticleSystemShapeType.Cone : ParticleSystemShapeType.Sphere; sh.angle = 14f; sh.radius = 0.03f;
             if (grow > 0f) { var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.5f, 1f, grow)); }
@@ -63,7 +63,7 @@ namespace GrandEngine.Feel
             FeelSound.Play(kill ? FeelSound.Clang : FeelSound.Ting, (kill ? 0.8f : 0.5f) * s, Random.Range(0.94f, 1.08f));
             if (!Application.isPlaying) return;
             IsoCamera.Kick(K("hit_kick", 0.04f) * s * mult);
-            if (!sparks) sparks = Bits("Feel sparks", new Color(1f, 0.85f, 0.5f), 0.05f, 0.25f, 5f, 1.5f, 0f);
+            if (!sparks) sparks = Bits(transform, "Feel sparks", new Color(1f, 0.85f, 0.5f), 0.05f, 0.25f, 5f, 1.5f, 0f);
             sparks.transform.position = at + Vector3.up * 0.9f; sparks.Emit(Mathf.RoundToInt(K("hit_sparks", 4f) * s * mult));
         }
 
@@ -105,7 +105,7 @@ namespace GrandEngine.Feel
         }
         void Puff(Transform who)
         {
-            if (!breath) breath = Bits("Feel breath", new Color(1f, 1f, 1f, 0.3f), 0.2f, 1.1f, 0.5f, -0.05f, 2.2f);
+            if (!breath) breath = Bits(transform, "Feel breath", new Color(1f, 1f, 1f, 0.3f), 0.2f, 1.1f, 0.5f, -0.05f, 2.2f);
             breath.transform.SetPositionAndRotation(who.position + Vector3.up * 1.6f + who.forward * 0.25f, who.rotation); breath.Emit(5);
         }
 
