@@ -16,7 +16,7 @@ Written by the Lead, Wed 9 Dec 2026. The director approved the start on 9 Dec 00
 - **Whole before good.** Each job at its smallest working size: grey boxes, today's models and sounds, placeholder text. No polish, no refactors, no speed work, no new art or sound, nothing outside the ten steps.
 - **Cap:** one job = one working session and about 300 added lines. Over the cap: stop, push what works, report what is cut. A job is cut smaller, never extended.
 - **Build rule 1 (approved):** no behaviour may ask what a thing is; only what it gives off and what it reacts to. Heat lives in ONE shared field over the world (use and extend the existing Warmth/Heat field; do not add a second one). The player's warmth, the enemies and the visits all read that field. An enemy has no list of machine kinds: it reads heat and "is a building".
-- Build rule 2 (a side for every fighter) is NOT approved yet: do not build it, but do not write code that makes it hard (no "raider hits player" special cases where a shared hit routine already exists).
+- **Build rule 2 (approved by the director, Wed 9 Dec):** every thing that can fight or be hit has a side (a small `Side` value: ours, raiders; more later). Choosing a target and dealing damage go through ONE shared routine for all: the player, the turret, the enemy and buildings. Nothing is written as "raider hits player". Ring 1 has two sides only. Coder 2 builds the routine in R6 (the enemy job); the pistol and the turret are moved onto it there, at the smallest size that works. Coder 1: buildings carry the side of who placed them.
 - **F1 feedback** rides with each job: the row of the feedback table for your mechanic, at mockup level (a bar, a number, a plain shape, a reused sound).
 - Each job: compile, the suite stays green (tests that assert old M1 rules may be switched by `ring1_on`, never deleted), one new test per mechanic rule, a Play check, a short hand-over in `reports/session-log/`, screenshots in `reports/playtest/`.
 - Coder 1 on the home PC: check isPlaying before any recompile; hands off the editor while the director plays. Run tests with the craft-tile cache fix in mind (PF-6/7 note).
@@ -54,4 +54,4 @@ Turret, walls, pistol and clips stay as they are on main.
 - Target (Lead's, the plan's dates moved two days forward): the director can play steps 1 to 10 on Fri 11 Dec. If a step is at risk, the cut list of the week plan applies in its order.
 
 ## Open with the director (do not assume)
-Build rule 2 in or out; whether the decision day stays Fri 18 Dec; the Faith-and-War two sides idea (not in ring 1); which raider he models (no rig; pass 1 uses the grey box).
+Whether the decision day stays Fri 18 Dec; the Faith-and-War two sides idea (not in ring 1); which raider he models (no rig; pass 1 uses the grey box).
