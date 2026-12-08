@@ -130,3 +130,8 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 
 - Director: (1) the cart can be our own design: a very slow vehicle that carries a large amount of ore; reference the numbers (for example speed) for the effect they have on play. (2) Every feature needs visual or sound feedback, mockup is fine, including mock UI: whatever testers need to experience the loop. (3) Enemies come to the home base too.
 - Lead: mechanics sheet updated: the sledge (60 ore, half walking speed, no running, hands free) with each number tied to its effect; a feedback table (see / hear) for every mechanic and job F1 in the week plan; the home base is a site like any other, heat numbers lowered so the start is survivable (home source 10, smelter 5). Lead's worry noted: feedback work comes out of the same pass 1 share.
+
+## Talk 30 (8 Dec, evening): the player's walk-through (director)
+
+- Director: we also need a way to dispatch the ore into the base system. Go through the player's point of view for every single thing he does in the first loop and find what we missed.
+- Lead wrote `reports/Lead - Ring 1 player walkthrough (draft).md`: 28 player actions; 15 missed mechanics, 11 of them needed for the loop to work (receiving hopper, fuel as the clock, coal at the field, hand making and recipes by holding, pockets, supplies out on the sledge, field mast, laying the long belt, drill fuel, relight and repair, a bunk that cannot dead-end). Jobs R10 to R14 added to the week plan; the blizzard and the belt spool are cut to pay for them. Awaits his yes.

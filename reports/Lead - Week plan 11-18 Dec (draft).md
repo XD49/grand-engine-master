@@ -1,6 +1,6 @@
 # Week plan, Fri 11 Dec to Fri 18 Dec (APPROVED 8 Dec, with the cold upgrade added)
 
-Written by the Lead on Tue 8 Dec 2026. **Director, 8 Dec: "Agree with one addition. Cold upgrade. Same as Subnautica oxygen."** The design of every new mechanic is in `reports/Lead - Ring 1 mechanics (draft).md`. Asked for by the director: "identify what makes 1 game loop possible for ring 1... next week we can code the whole game loop and leave some tokens for fine tuning... a branch for idea exploration... the whole system roughly coded up, so we know where things are right and wrong, or if we should drop the idea."
+Written by the Lead on Tue 8 Dec 2026. **Director, 8 Dec: "Agree with one addition. Cold upgrade. Same as Subnautica oxygen."** The design of every new mechanic is in `reports/Lead - Ring 1 mechanics (draft).md`. The player's walk-through and the 15 things it added are in `reports/Lead - Ring 1 player walkthrough (draft).md` (jobs R10 to R14; these additions await the director's yes). Asked for by the director: "identify what makes 1 game loop possible for ring 1... next week we can code the whole game loop and leave some tokens for fine tuning... a branch for idea exploration... the whole system roughly coded up, so we know where things are right and wrong, or if we should drop the idea."
 
 ## The goal
 
@@ -71,6 +71,11 @@ Last week we went deep on parts (speed work, the recode) and never closed a loop
 | R6 | Heat number per machine; visits come for heat, ignore belts; no clock raids | Coder 2 |
 | R7 | Many drills per field; slow belts paid per tile | Coder 1 |
 | R8 | The key part recipe that ends the slice | Coder 1 |
+| R10 | The receiving hopper: sack, sledge ramp and belt all end in it; belt on to the smelter | Coder 1 |
+| R11 | Fuel as the clock: home heat burns coal; coal seam at the field; a coal drill feeds the ore drills | Coder 1 |
+| R12 | Hand making menu; recipes appear when a material is first held; pockets | Coder 1 |
+| R13 | Field mast (build view near it); laying the long belt (simple rule first, spool only if ahead) | Coder 1 |
+| R14 | Relight and repair; the bunk's warm spot; healing; wrecks give scrap | Coder 2 |
 | F1 | Feedback for every mechanic at mockup level (table in the mechanics sheet): what you see and hear | Each coder with their own job; today's sounds reused |
 | R9 | One blizzard | Coder 2, only if tokens allow |
 | Q1 | A bot run that walks the ten steps, on every merge into the branch | QA on PC1 |
@@ -90,7 +95,8 @@ This is a plan, not a promise: I cannot measure a job's cost before it runs. The
 
 ## Cut list, in order, if pass 1 runs over
 
-1. The blizzard (R9).
+0. Already cut on 8 Dec to pay for R10 to R14: the blizzard (R9) and the belt spool (the simple belt rule is used).
+1. The landmark pylon's lamp, wrecks giving scrap.
 2. The key part (R8): the slice then ends when the belt runs.
 3. The sledge's own model and physics: it becomes a bigger sack that slows the walk.
 4. Growth of visits with heat (R6 keeps a fixed visit).
