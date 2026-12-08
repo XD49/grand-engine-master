@@ -25,6 +25,37 @@ namespace GrandEngine
             Mode = m;
             Telemetry.Log("mode", "view", m.ToString());
         }
+        // SCROLL-1 (12-09): the wheel walks one ladder. Third person: out pulls back up to cam_scroll_third_steps steps
+        // (cam_scroll_step_m each); one more out glides up into the build view at its closest zoom. Build view: the wheel zooms as
+        // before, and in from the closest zoom glides back down behind the character. B uses the same glide (cam_scroll_glide_s).
+        // Not while aiming, with a window open, or while down. Movement switches frame at the glide's half-way point (Engineer.Move).
+        public static int ThirdStep;
+        public static bool ScrollOn => Knobs.Get("cam_scroll_on", 1f) > 0.5f;
+        public static float GlideS => ScrollOn ? Mathf.Max(0.05f, Knobs.Get("cam_scroll_glide_s", 0.4f)) : Fight.SwitchTime;
+        public static bool ScrollBlocked => Fight.Aiming || Hud.WindowOpen || Hud.Typing || (Shift.I && Shift.I.Modal)
+            || (Engineer.I && Players.Get(Engineer.I.id).Dead) || (I && I.rp != RelicPhase.Off);
+        // one wheel step (w > 0 = in); true when the ladder used it (the build zoom then skips it)
+        public static bool Scroll(float w)
+        {
+            if (Mathf.Abs(w) < 0.01f || !ScrollOn) return false;
+            bool settled = Fight.Blend <= 0f || Fight.Blend >= 1f; // no hand-over mid-glide
+            int steps = Mathf.Max(0, Knobs.GetI("cam_scroll_third_steps", 2));
+            float zMin = Knobs.Get("build_zoom_min_m", 5f);
+            if (Mode == ViewMode.Third)
+            {
+                if (w > 0f) { if (ThirdStep > 0) ThirdStep--; }
+                else if (ThirdStep < steps) ThirdStep++;
+                else if (settled) { SetMode(ViewMode.Build); BuildZoom = zMin; Telemetry.Log("cam", "scroll", "build"); }
+                return true;
+            }
+            if (w > 0f && BuildZoom <= zMin + 0.001f)
+            {
+                if (settled) { SetMode(ViewMode.Third); ThirdStep = steps; Telemetry.Log("cam", "scroll", "third"); }
+                return true;
+            }
+            return false;
+        }
+        float scrollNext; // a smooth-scrolling pad sends many small ticks: one ladder step per cam_scroll_tick_s
         public static IsoCamera I;
         public Transform target;
         public float size = 10f;
@@ -131,7 +162,7 @@ namespace GrandEngine
             var isoPos = focus - isoRot * Vector3.forward * dIso;
             var frot = Quaternion.Euler(Fight.Pitch, Fight.Yaw, 0f);
             var pivot = target.position + Vector3.up * Fight.CamUp + frot * Vector3.right * Fight.CamRight;
-            float dist = Fight.CamBack;
+            float dist = Fight.CamBack + ThirdStep * Knobs.Get("cam_scroll_step_m", 0.6f); // SCROLL-1: the third-person pull-back steps
             var back = -(frot * Vector3.forward);
             int mask = ~((1 << Layers.Player) | (1 << Layers.Debris) | (1 << Layers.Wall)); // wall v3: walls fade instead of pulling the camera in
             Vector3 fpos;
@@ -277,7 +308,14 @@ namespace GrandEngine
             if (!yawSet) { yawSet = true; yaw = yawTarget = Knobs.Get("build_cam_yaw0", 0f); } // M1 v2 C1-1: square to the grid
             if (BuildPitch < 0f) BuildPitch = Knobs.Get("build_cam_pitch", 45f); // PF-3: starts at 45
             if (BuildZoom < 0f) BuildZoom = Knobs.Get("build_zoom_start_m", size);
-            if (Mode == ViewMode.Build && !Hud.Typing && !Hud.WindowOpen)
+            bool wheelUsed = false;
+            if (Engineer.I && !ScrollBlocked && Mathf.Abs(In.Wheel) > 0.01f && Time.unscaledTime >= scrollNext)
+            {
+                float zNow = BuildZoom;
+                wheelUsed = Scroll(In.Wheel) || BuildZoom != zNow;
+                if (wheelUsed) scrollNext = Time.unscaledTime + Knobs.Get("cam_scroll_tick_s", 0.08f);
+            }
+            if (Mode == ViewMode.Build && !Hud.Typing && !Hud.WindowOpen && !wheelUsed)
             {
                 float w = In.Wheel;
                 if (Mathf.Abs(w) > 0.01f) BuildZoom *= w > 0f ? 1f / Knobs.Get("build_zoom_step", 1.15f) : Knobs.Get("build_zoom_step", 1.15f);

@@ -282,7 +282,7 @@ namespace GrandEngine
         public static bool Quiet; // Fight Gym: no raids (set after Make; Make clears it)
         public static void Make()
         {
-            Quiet = false; On = false; holsterAt = -1f; IsoCamera.Mode = ViewMode.Third; Aiming = false; Blend = 1; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
+            Quiet = false; On = false; holsterAt = -1f; IsoCamera.Mode = ViewMode.Third; IsoCamera.ThirdStep = 0; Aiming = false; Blend = 1; T = 0; Attention = 0; HitMarkT = 0; RaidQuietUntil = 0; Director.Reset(); Nest.ResetAll(); waves.Clear(); wavesSent = 0; swoopPending = false; StrikeCall.Reset(); RaidWarned = false; RaidSide = -1; Fronts.Reset(); frontTell = nearDone = false;
             TellUntil = -1f; raidLive = false; holeSet = false; alarmed = false; LostKinds.Clear(); firstHintShown = false; gaps.Clear(); Escaped = LeftEmpty = Held = Lost = RaidKills = 0; Raider.PackReset(); DarkRead.Reset(); sun = null; LastKillAt = Vector3.zero;
             Charges = 0; Tier1Done = false; Tier2Done = false; for (int i = 0; i < 4; i++) Open[i] = i == 2;
             BreachSide = -1; BreachCool = 0; BreachWave = 0;
@@ -312,7 +312,7 @@ namespace GrandEngine
                 swoopPending = false;
                 if (!On) { On = true; if (!IsoCamera.Third) { IsoCamera.Mode = ViewMode.Third; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = RestPitch; } if (Builder.I) Builder.I.on = false; Telemetry.Log("mode", "fight", true, "auto", true); }
             }
-            Blend = Mathf.MoveTowards(Blend, IsoCamera.Third ? 1f : 0f, Time.unscaledDeltaTime / SwitchTime);
+            Blend = Mathf.MoveTowards(Blend, IsoCamera.Third ? 1f : 0f, Time.unscaledDeltaTime / IsoCamera.GlideS); // SCROLL-1: cam_scroll_glide_s (0.4) for the wheel and B alike
             if (holsterAt > 0f && T >= holsterAt) // A3: put the gun away after a raid, once no raider is close
             {
                 if (raidLive || !On) holsterAt = -1f;
