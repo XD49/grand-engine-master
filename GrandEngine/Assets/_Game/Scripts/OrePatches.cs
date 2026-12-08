@@ -122,6 +122,7 @@ namespace GrandEngine
         // (logged as ore_patch_pushed), the simplest rule that always ends.
         public static List<OrePatch> Generate(int seed)
         {
+            if (Ring1.On) return Ring1.Patches(seed); // Ring 1 R1: one field 80 m out + a coal seam; the four starting patches are off
             var rng = new System.Random(seed);
             int size = Mathf.Max(4, Knobs.GetI("ore_patch_size", 20)), amount = Mathf.Max(1, Knobs.GetI("ore_tile_amount", 300));
             float dMin = Knobs.Get("ore_patch_min_m", 30f), dMax = Mathf.Max(dMin, Knobs.Get("ore_patch_max_m", 55f));
@@ -178,7 +179,7 @@ namespace GrandEngine
         }
 
         // an uneven round edge: the radius wobbles with three seeded waves (ore_patch_ragged = how deep the bays go)
-        static OrePatch Shape(OreType t, Vector2Int c, int size, int amount, float ragged, System.Random rng)
+        public static OrePatch Shape(OreType t, Vector2Int c, int size, int amount, float ragged, System.Random rng)
         {
             var p = new OrePatch(t, c.x - size / 2, c.y - size / 2, size, size, amount);
             float p0 = (float)rng.NextDouble() * 6.283f, p1 = (float)rng.NextDouble() * 6.283f, p2 = (float)rng.NextDouble() * 6.283f;
