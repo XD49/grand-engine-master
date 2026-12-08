@@ -44,6 +44,35 @@ namespace GrandEngine.Explore
             Debug.Log("EXP2 stills done");
         }
 
+        // EXP-3: six stills on the new relief: in the bowl, on the big hill's slope, and from its top down onto the lake
+        public static void Exp3()
+        {
+            EditorSceneManager.OpenScene(ScenePath);
+            var b = Object.FindAnyObjectByType<ExploreBench>(); b.Build(); var W = b.W; int Wd = 1280, Ht = 720;
+            var rt = new RenderTexture(Wd, Ht, 24); var tex = new Texture2D(Wd, Ht, TextureFormat.RGBA32, false);
+            void At(string name, Vector2 to, float yaw, float pitch)
+            {
+                var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; // start 9 m short: 1.5 s of running ends on the spot (the gait and the snow settle)
+                b.Put(new Vector3(to.x, 0f, to.y) - fwd * 9f); b.Yaw = yaw; b.Pitch = pitch;
+                for (int i = 0; i < 45; i++) b.Tick(1f / 30f, Vector2.up, Vector2.zero, false, false, false);
+                b.cam.targetTexture = rt; b.cam.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; b.cam.targetTexture = null;
+                if (name != null) System.IO.File.WriteAllBytes("../reports/playtest/2026-12-09_exp3_" + name + ".png", tex.EncodeToPNG());
+                var f = b.Walker.position; Debug.Log($"EXP3 {name}: at {f}, ground {W.Sample(f.x, f.z):0.0} m, slope {Mathf.Atan(W.Slope(f.x, f.z)) * Mathf.Rad2Deg:0} deg, {(new Vector2(f.x, f.z) - to).magnitude:0.0} m from the spot");
+            }
+            float pit = Knobs.Get("master_cam_pitch_deg", 12f), toLake = Radar.Bearing(new Vector3(W.Lake.x - W.HillTop.x, 0f, W.Lake.y - W.HillTop.y));
+            var dl = (W.Lake - W.HillTop).normalized; var hill = W.Bumps[0]; var side = new Vector2(-dl.y, dl.x);
+            At(null, W.Valley, 0f, pit); // warm the shaders
+            At("valley_a", W.Valley, 40f, pit);                                      // the bottom of the bowl: the rim all round
+            At("valley_b", W.Valley + new Vector2(0f, -hill.r * 0.25f), 200f, 4f);   // part way up its side, looking across it
+            At("slope_a", W.HillTop + dl * hill.r * 0.5f, toLake + 180f, 0f);        // mid slope, facing up the hill
+            At("slope_b", W.HillTop + dl * hill.r * 0.5f + side * 9f, toLake + 90f, pit); // mid slope, across the face
+            At("top_a", W.View, toLake, 22f);                                        // the view point: down onto the lake
+            At("top_b", W.HillTop, toLake, 14f);                                     // the very top
+            float lo = float.MaxValue, hi = float.MinValue;
+            for (int z = 0; z < W.N; z++) for (int x = 0; x < W.N; x++) { if (W.RidgeDist(x * W.Cell, z * W.Cell) < W.Half + 5f) continue; lo = Mathf.Min(lo, W.H[z, x]); hi = Mathf.Max(hi, W.H[z, x]); }
+            Debug.Log($"EXP3 world: relief off the ridge {hi - lo:0.0} m ({lo:0.0} to {hi:0.0}); lake {W.LakeY:0.0} m; hill top {W.Sample(W.HillTop.x, W.HillTop.y):0.0} m, radius {hill.r:0} m; view point {W.Sample(W.View.x, W.View.y):0.0} m, {(W.View - W.Lake).magnitude - W.LakeR:0} m from the ice; bowl {W.Sample(W.Valley.x, W.Valley.y):0.0} m; bumps {W.Bumps.Count}; flake shader {(Resources.Load<Shader>("Explore/ExploreFlake") ? "found in Resources" : "MISSING")}");
+        }
+
         [MenuItem("Grand Engine/Explore/Build bench scene")]
         public static void BuildScene()
         {
