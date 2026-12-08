@@ -76,7 +76,7 @@ namespace GrandEngine
             { Builder.FirstColdHint = true; coldPromptT = 4f; Telemetry.Log("hint", "id", "too_cold_first"); }
             if (EngineCore.I && EngineCore.I.EverLit) coldPromptT = 0f;
             var e = EngineCore.I;
-            hotbarK = Mathf.MoveTowards(hotbarK, HotbarHidden ? 0f : 1f, dt / (e.AtLever ? 0.35f : 0.25f));
+            hotbarK = Mathf.MoveTowards(hotbarK, HotbarHidden ? 0f : 1f, dt / (e && e.AtLever ? 0.35f : 0.25f));
             oneHintT -= dt;
             if (Fight.On && !wasFight) { if (fightsSeen++ < 2) ShowHint("WASD move   SHIFT run   LEFT fire   RIGHT aim   H holster   B build view"); }
             wasFight = Fight.On;
@@ -210,7 +210,7 @@ namespace GrandEngine
         // ---- 5: carry + power (bottom left)
         void CarryPlate(Engineer en, float s, float W, float H)
         {
-            if (Fight.On || EngineCore.I.AtLever || en.hp < Fight.DiverHp || en.Dead) return; // the health plate takes the corner
+            if (Fight.On || (EngineCore.I && EngineCore.I.AtLever) || en.hp < Fight.DiverHp || en.Dead) return; // the health plate takes the corner
             bool pw = Power.Blackout > 0; // lean HUD: POWER x0.5 cut (the COLD ring says it; a once-hint the first time)
             float k = carryK; if (k <= 0.01f) return; // ui-carry-autohide A: shows only when it matters (CarryUpdate)
             float bottom = W / 2 - 376 * s < 340 * s ? 990 * s : H - 8 * s; // 5:4: lift above the slot row
