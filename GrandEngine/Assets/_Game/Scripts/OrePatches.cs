@@ -34,7 +34,7 @@ namespace GrandEngine
     // (PF-3: reach_m, the one reach, from you to the tile's centre).
     public static class HandMine
     {
-        public static float Rate => Mathf.Max(0.01f, Knobs.Get("hand_mine_per_s", 0.5f));
+        public static float Rate => Ring1.On ? 1f / Sack.MineS : Mathf.Max(0.01f, Knobs.Get("hand_mine_per_s", 0.5f)); // R3: ring1_mine_s for one ore
         public static float Reach => Tune.Reach; // PF-3: the one reach (reach_m)
         // how full this player's beat is (1 = one ore ready)
         public static float Credit(int player) { var p = Players.Get(player); return Mathf.Min(1f, p.mineCredit + Mathf.Max(0f, Sim.Time - p.mineAt) * Rate); }
@@ -46,7 +46,7 @@ namespace GrandEngine
         // time the pick is ready (1 ore). A fresh tap within mine_sweet_s of ready is the sweet spot: twin mine_twin_odds (2 ore),
         // surge mine_surge_odds (mine_surge_n ore). A late tap is plain. An early tap is off-beat: ready slips mine_offbeat_s and
         // the next strike can't roll. hand_mine_rhythm 0 = plain mining only.
-        public static bool Rhythm => Knobs.GetI("hand_mine_rhythm", 1) == 1;
+        public static bool Rhythm => !Ring1.On && Knobs.GetI("hand_mine_rhythm", 1) == 1; // R3: the rhythm rules are off in ring 1
         public static float ReadyAt(int player) { var p = Players.Get(player); return p.mineAt + (1f - p.mineCredit) / Rate; }
         public static System.Func<float> Roll = () => Random.value; // tests set it
         public static System.Action<int, string, int, Vector2Int> Struck; // the view: (player, kind, ore, tile) for sound, kick and the glint

@@ -1,0 +1,118 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // Ring 1 pass 1, job R3: hand mining and the sack (mechanics sheet section 4, Valheim). Behind ring1_on.
+    //   Hold to mine: ring1_mine_s (3) seconds for one ore off the field or the coal seam (HandMine.Rate; the rhythm rules are off).
+    //   The sack: mined ore (iron, copper, coal, stone) rides in the player's carry, ring1_sack_cap (10) at most in all.
+    //   Drop(player, at): the whole sack is left at a world point (Coder 2's death code calls it, R2). Walking within
+    //   ring1_sack_pick_m picks it up again, as much as fits. Plain sim data; Sim.Step calls Step. The view draws a sack with a flag.
+    public static class Sack
+    {
+        public static bool On => Ring1.On;
+        public static int Cap => Mathf.Max(1, Knobs.GetI("ring1_sack_cap", 10));
+        public static float MineS => Mathf.Max(0.1f, Knobs.Get("ring1_mine_s", 3f));
+        public static float PickM => Knobs.Get("ring1_sack_pick_m", 1.5f);
+
+        public static bool IsSackOre(OreType t) => t == OreType.Iron || t == OreType.Copper || t == OreType.Coal || t == OreType.Stone;
+        public static int Count(Engineer en) { if (!en) return 0; int n = 0; foreach (var t in en.carry) if (IsSackOre(t)) n++; return n; }
+        public static int Room(Engineer en) => Mathf.Max(0, Cap - Count(en));
+
+        // ---- dropped sacks ----
+        public sealed class Dropped { public Vector3 pos; public readonly List<OreType> ore = new List<OreType>(); public int version; }
+        public static readonly List<Dropped> Drops = new List<Dropped>();
+        public static int Version; // moves when a sack is dropped, emptied or gone (the view redraws)
+
+        public static void Reset() { Drops.Clear(); Version++; }
+
+        // the death drop: every sack ore leaves the player's carry and lies at `at`. Returns the sack (null if it was empty).
+        public static Dropped Drop(int player, Vector3 at)
+        {
+            var en = Cmds.Who(player);
+            if (!en) return null;
+            var d = new Dropped { pos = new Vector3(at.x, 0f, at.z) };
+            for (int i = en.carry.Count - 1; i >= 0; i--) if (IsSackOre(en.carry[i])) { d.ore.Add(en.carry[i]); en.RemoveAt(i); }
+            if (d.ore.Count == 0) return null;
+            Drops.Add(d); Version++;
+            Telemetry.Log("sack_drop", "player", player, "n", d.ore.Count, "x", Mathf.Round(at.x), "z", Mathf.Round(at.z));
+            return d;
+        }
+
+        // walking over a dropped sack takes back what fits (a live player only)
+        public static void Step()
+        {
+            if (!On || Drops.Count == 0) return;
+            var en = Cmds.Who(0);
+            if (!en || en.Dead) return;
+            var me = en.transform.position; float r2 = PickM * PickM;
+            for (int i = Drops.Count - 1; i >= 0; i--)
+            {
+                var d = Drops[i]; var v = d.pos - me; v.y = 0f;
+                if (v.sqrMagnitude > r2) continue;
+                int took = 0;
+                while (d.ore.Count > 0 && Room(en) > 0) { en.Add(d.ore[d.ore.Count - 1]); d.ore.RemoveAt(d.ore.Count - 1); took++; }
+                if (took == 0) continue;
+                Telemetry.Log("sack_pick", "n", took, "left", d.ore.Count);
+                if (d.ore.Count == 0) Drops.RemoveAt(i);
+                Version++; PickedUp?.Invoke(took);
+            }
+        }
+        public static System.Action<int> PickedUp; // the view: a sound
+    }
+
+    // the view: dropped sacks with a small flag, the sack count on screen (7/10), chips off each strike
+    public class SackView : MonoBehaviour
+    {
+        readonly List<GameObject> shown = new List<GameObject>();
+        int seen = -1;
+        GUIStyle style;
+
+        public static SackView Make(Transform parent)
+        {
+            var g = new GameObject("SackView"); g.transform.SetParent(parent, false);
+            Sack.PickedUp = n => Sfx.Klink(1f, false);
+            return g.AddComponent<SackView>();
+        }
+
+        void LateUpdate()
+        {
+            if (seen == Sack.Version) return;
+            seen = Sack.Version;
+            foreach (var o in shown) if (o) Prim.Kill(o);
+            shown.Clear();
+            foreach (var d in Sack.Drops)
+            {
+                var root = new GameObject("DroppedSack"); root.transform.SetParent(transform, false); root.transform.position = d.pos;
+                Prim.Shape(PrimitiveType.Sphere, "Sack", root.transform, new Vector3(0.7f, 0.5f, 0.6f), new Vector3(0f, 0.25f, 0f), new Color(0.45f, 0.36f, 0.22f));
+                Prim.Box("FlagPole", root.transform, new Vector3(0.05f, 1.6f, 0.05f), new Vector3(0.3f, 0f, 0f), new Color(0.2f, 0.2f, 0.2f), false);
+                Prim.Box("Flag", root.transform, new Vector3(0.4f, 0.25f, 0.02f), new Vector3(0.5f, 1.3f, 0f), new Color(0.9f, 0.2f, 0.15f), false);
+                shown.Add(root);
+            }
+        }
+
+        void OnGUI()
+        {
+            if (!Sack.On || !Engineer.I) return;
+            if (style == null) style = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
+            int n = Sack.Count(Engineer.I);
+            style.normal.textColor = n >= Sack.Cap ? new Color(1f, 0.55f, 0.3f) : Color.white;
+            var r = new Rect(14f, Screen.height - 84f, 140f, 30f);
+            GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), "SACK " + n + "/" + Sack.Cap, new GUIStyle(style) { normal = { textColor = Color.black } });
+            GUI.Label(r, "SACK " + n + "/" + Sack.Cap, style);
+        }
+
+        // F1 feedback (hand mining): chips fly off each strike, in the ore's colour (coal: black)
+        public static void Chips(Vector2Int tile, OreType t)
+        {
+            var c = Ore.Color(t);
+            for (int i = 0; i < 5; i++)
+            {
+                var g = Prim.Shape(PrimitiveType.Cube, "Chip", null, Vector3.one * 0.1f, Grid.ToWorld(tile) + Vector3.up * 0.15f, c);
+                var rb = g.AddComponent<Rigidbody>(); // no collider: the third-person camera would pull in round them
+                rb.linearVelocity = new Vector3(Random.Range(-1.5f, 1.5f), Random.Range(2f, 3.5f), Random.Range(-1.5f, 1.5f));
+                Object.Destroy(g, 0.8f);
+            }
+        }
+    }
+}
