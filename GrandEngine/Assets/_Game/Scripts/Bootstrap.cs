@@ -76,6 +76,7 @@ namespace GrandEngine
                 if (Ring1Save.SavedSeed(out int ss)) os = ss; // SAVE-1: a saved world keeps its ore layout
                 OrePatches.Build(os); OrePatchView.Make(world);
             }
+            Storm.Reset(); // STORM-1
             Ring1.Build(world); // Ring 1 R1 (ring1_on): the bunk, the home heat source and the scrap pile at the pod
 
             // Ancient craters at the map's edge: the old civilisation's stakes, written on the land
