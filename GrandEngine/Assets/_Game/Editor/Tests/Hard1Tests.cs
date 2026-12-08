@@ -123,6 +123,7 @@ namespace GrandEngine.Tests
         public void Hard1_Enemy_7ms_Turns90DegASecond()
         {
             en = Engineer.Make(Grid.ToWorld(T) + new Vector3(0f, 0f, -20f)); Engineer.I = en; // behind it
+            Knobs.Set("ring1_enemy_turn_brake", 1f); // PLAY-0: the brake off, so this reads the top speed
             Chest.Make(T + new Vector2Int(0, -40));
             var r = Ring1Enemy.Spawn(1, Grid.ToWorld(T))[0];
             r.rot = Quaternion.LookRotation(Vector3.forward); // facing away from the player
@@ -132,6 +133,24 @@ namespace GrandEngine.Tests
             float yaw = Vector3.Angle(Vector3.forward, r.rot * Vector3.forward);
             Assert.LessOrEqual(yaw, 45f + 3f, "in half a second it turned no more than 45 degrees");
             Assert.Greater(yaw, 10f, "but it does turn");
+        }
+
+        // PLAY-0: a player standing still inside its turn circle was circled forever (7 m/s at 90 deg/s = a 4.5 m circle, reach 1.6 m).
+        // With the turn brake it closes in; with the brake off (1) it never gets in reach (the bug, kept as the knob's off state).
+        [TestCase(0.3f, true)]
+        [TestCase(1f, false)]
+        public void Play0_Enemy_BrakesInTheTurn_AndReachesAStillPlayer(float brake, bool reaches)
+        {
+            Knobs.Set("ring1_enemy_turn_brake", brake);
+            var c = Grid.ToWorld(T);
+            en = Engineer.Make(c + new Vector3(3f, 0f, 0f)); Engineer.I = en; // 3 m to its side, standing still
+            Chest.Make(T + new Vector2Int(0, -40)); // a building of ours far off, so the raid is not over
+            var r = Ring1Enemy.Spawn(1, c)[0];
+            r.rot = Quaternion.LookRotation(Vector3.forward); // running past at full speed, the player square to it
+            float best = 99f, reach = Knobs.Get("ring1_enemy_reach_m", 1.6f);
+            for (int i = 0; i < 160 && best > reach; i++) { Raider.StepAll(0.05f); Cmds.ApplyAll(); var d = r.pos - en.transform.position; d.y = 0f; best = Mathf.Min(best, d.magnitude); }
+            if (reaches) Assert.LessOrEqual(best, reach, "it brakes in the turn and gets in reach within 8 s");
+            else Assert.Greater(best, reach, "without the brake it only circles");
         }
     }
 }

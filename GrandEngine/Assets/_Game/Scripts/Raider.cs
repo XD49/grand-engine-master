@@ -603,7 +603,11 @@ namespace GrandEngine
             var fwd = rot * Vector3.forward; fwd.y = 0f;
             if (fwd.sqrMagnitude < 1e-6f) fwd = want; else fwd.Normalize();
             var h = Vector3.RotateTowards(fwd, want, tdps * Mathf.Deg2Rad * dt, 0f); h.y = 0f; h.Normalize();
-            pos += h * Speed * DragMult * dt;
+            // PLAY-0: at full speed the turn circle (7 m/s at 90 deg/s = 4.5 m) is wider than the strike reach (1.6 m), so a player who
+            // stood still inside it was circled forever and never hit. It brakes while it turns hard: down to ring1_enemy_turn_brake of
+            // its speed with the target square to it or behind (1 = no brake). A sidestep still makes it overshoot.
+            float brake = Mathf.Clamp01(Knobs.Get("ring1_enemy_turn_brake", 0.3f));
+            pos += h * Speed * DragMult * Mathf.Lerp(brake, 1f, Mathf.Clamp01(Vector3.Dot(fwd, want))) * dt;
             rot = Quaternion.LookRotation(h);
         }
         void Step(Vector3 dir, float dt, float mult = 1f)
