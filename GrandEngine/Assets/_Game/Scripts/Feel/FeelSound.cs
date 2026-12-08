@@ -11,6 +11,7 @@ namespace GrandEngine.Feel
         static float Sin(float t, float f) => Mathf.Sin(2f * Mathf.PI * f * t);
         static float Env(float t, float decay) => t < 0f ? 0f : Mathf.Exp(-decay * t) * Mathf.Clamp01(t * 400f);
         static float Swell(float k) => Mathf.Clamp01(k * 8f) * Mathf.Clamp01((1f - k) * 5f); // in fast, hold, out
+        static FeelSound() { Build(); } // the clips exist before the first sound names one (review: the first hit was silent)
         public static AudioClip Make(string name, float len, System.Func<float, float, float> fn)
         {
             int rate = 44100, n = Mathf.CeilToInt(len * rate); var d = new float[n];

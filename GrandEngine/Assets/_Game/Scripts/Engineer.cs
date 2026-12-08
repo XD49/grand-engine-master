@@ -48,7 +48,7 @@ namespace GrandEngine
         {
             if (Dead || d <= 0) return;
             Players.Hurt(id, d);
-            IsoCamera.Kick(0.1f + d * 0.01f); Sfx.Hurt();
+            IsoCamera.Kick(0.1f + d * 0.01f); if (!Feel.FeelCore.MuteOld("hurt")) Sfx.Hurt(); // FEEL-1: the feel layer's thud replaces it
             if (Dead) ShowDown(true);
         }
         // the view half of a down (Players.Down / Die did the rest)
