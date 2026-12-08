@@ -19,7 +19,7 @@ namespace GrandEngine
         [System.Serializable] public class Data
         {
             public int version = CurrentVersion, seed, visits, beltPaid, pileScrap, pileCoal, pileClips, endDrillOre, copperBars, ironBars, labs;
-            public float playT, hp, stormNext = -1f, stormLeft; public bool endReached;
+            public float playT, hp, stormNext = -1f, stormLeft; public bool endReached, plain; // plain (BASE-0b): the world began on plain snow, no engine (an older file has none = the engine stands)
             public List<int> stock = new List<int>(), held = new List<int>(), carry = new List<int>();
             public List<string> unlocks = new List<string>();
             public List<PatchS> patches = new List<PatchS>();
@@ -60,6 +60,14 @@ namespace GrandEngine
             seed = peek.seed; return true;
         }
 
+        // BASE-0b: plain start or not is the saved world's own fact: read before the world is built (Bootstrap.Build), it wins over
+        // the knob. 1 = plain, 0 = the engine stands, -1 = no save will be loaded (the knob decides).
+        public static int PeekPlain()
+        {
+            if (!WillLoad) return -1;
+            try { var d = JsonUtility.FromJson<Data>(File.ReadAllText(FilePath)); return d == null || d.version != CurrentVersion ? -1 : d.plain ? 1 : 0; } catch { return -1; }
+        }
+
         static string NameOf(Building b) => b is HomeHeat ? HomeHeat.PointNameC : b is FieldBurner ? FieldBurner.PointNameC : b is FieldMast ? FieldMast.PointNameC : b is Hopper ? Hopper.PointNameC : "";
         static List<int> Ints(IEnumerable<OreType> l) { var o = new List<int>(); foreach (var t in l) o.Add((int)t); return o; }
 
@@ -67,7 +75,7 @@ namespace GrandEngine
         {
             var d = new Data { seed = OrePatches.Seed, visits = Ring1Visits.Visits, playT = Ring1Visits.PlayT, beltPaid = Ring1Belt.Paid,
                 pileScrap = Ring1Make.PileScrap, pileCoal = Ring1Make.PileCoal, pileClips = Ring1Make.PileClips, endReached = Ring1End.Reached,
-                endDrillOre = Ring1End.DrillOre, stormNext = Storm.ToNext, stormLeft = Storm.Left, copperBars = Unlocks.CopperBarsMade, ironBars = Unlocks.IronBarsMade, labs = Unlocks.LabsBuilt };
+                endDrillOre = Ring1End.DrillOre, plain = Ring1.Plain, stormNext = Storm.ToNext, stormLeft = Storm.Left, copperBars = Unlocks.CopperBarsMade, ironBars = Unlocks.IronBarsMade, labs = Unlocks.LabsBuilt };
             d.stock.AddRange(GameState.Stock); foreach (var t in Ring1Make.Held) d.held.Add((int)t);
             d.unlocks = Unlocks.OpenList();
             var en = Engineer.I; if (en) d.carry = Ints(en.carry);

@@ -37,3 +37,13 @@ For a fresh chat taking the next Coder 3 job. Read `reports/Team - how we work.m
 - Feel sound loudness is unheard by anyone: `feel_vol`, then the `feel_*_str` knobs.
 - EXP-3, parked by the Lead: rock patches read as camouflage; the hill top has no view.
 - RAID-4: time to kill and target choice are tested in code, not felt in a fight.
+
+## Added after BASE-0 / BASE-0b (branch `coder3/base-0`, held until after the 12-09 evening play)
+
+- BASE-0 + BASE-0b: ring 1 can start on plain snow (`ring1_start_plain`, ships 0). Notes: `2026-12-09 BASE-0.md`, `2026-12-09 BASE-0b.md`. Tests `Base0Tests` (7).
+- Tool: `GrandEngine.EditorTools.Base0Tools.Plain` / `.Engine` (batch, NO `-quit`, wrap in `timeout 480`): plays the real game, own save path, stills to `reports/playtest/2026-12-09_base0b_*`, then a fire-out run at clock x8.
+- The save records plain or not and a load follows the save, not the knob.
+- Open for the ground's owner: the frost ground shader (`Art/Shaders/Frost/FrostGround.shader`) takes the sun only, so no lamp lights the snow. The home fire's pool on the snow is drawn (`Resources/Ring1/Ring1FireGlow.shader`) until that shader takes extra lights.
+- Open: the hopper floats 1 m over the snow on a plain start (a box with no legs).
+- Open: `Hud.Start` reads `EngineCore.I` four times with no check; the start point is still defined by the engine's size (`Engineer.PodPos`).
+- Not played by hand: all of BASE-0/0b was checked by tests and about 30 s of batch play.

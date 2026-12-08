@@ -40,6 +40,14 @@ namespace GrandEngine
             if (Coal > 0) { TakeAt(Coal - 1); burnLeft = StoveBurnS; }
             shownLit = Lit; SyncHeat(PointName);
         }
+        // BASE-0: fill it with this many seconds of fuel (whole coals in the box, the rest on the one that burns); 0 = out
+        public void SetFuelS(float s)
+        {
+            items.Clear(); float one = StoveBurnS; int n = Mathf.Clamp(Mathf.CeilToInt(s / one) - 1, 0, StoveCap);
+            for (int i = 0; i < n; i++) items.Add(OreType.Coal);
+            burnLeft = Mathf.Clamp(s - n * one, 0f, one); burntOut = burnLeft <= 0f && Ring1.On; shownLit = Lit; SyncHeat(PointName);
+        }
+        public float FuelS => Coal * StoveBurnS + Mathf.Max(0f, burnLeft);
         protected internal override void Removed() { base.Removed(); Stoves.Remove(this); SyncHeat(PointName); }
         public override void OnWreck() { SyncHeat(PointName); }
         public override bool CanTake(OreType t, Vector2Int from) => t == OreType.Coal && base.CanTake(t, from);

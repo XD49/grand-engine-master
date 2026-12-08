@@ -58,7 +58,7 @@ namespace GrandEngine
 
         void Update()
         {
-            var e = EngineCore.I;
+            var e = EngineCore.I; if (!e) return; // BASE-0b: no engine object, no engine HUD
             if (In.Down(K.Confirm) && !MarkOpen) Cmds.CloseReport();
             // any key or click closes the black box (after a short beat, so the last push doesn't skip it)
             if (e.State == EngineState.Report && e.ReportAge > 0.6f && !MarkOpen)
@@ -92,7 +92,7 @@ namespace GrandEngine
             if (Event.current.type == EventType.Layout) uiRects.Clear();
             StylesRestart(); // brief 7: the pooled GUIStyles (GS) are handed out afresh each event
             Styles();
-            var e = EngineCore.I;
+            var e = EngineCore.I; if (!e) return; // BASE-0b: no engine object, no engine HUD
             var en = Engineer.I;
             var sh = Shift.I;
             var b = Builder.I;
