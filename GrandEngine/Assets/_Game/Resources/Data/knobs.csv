@@ -1232,3 +1232,5 @@ ring1_death_drop_pockets,1,"HARD-1: 1 = a fall leaves the pockets where you fell
 ring1_death_fuel_loss,0.5,"HARD-1: a fall costs the home fire this share of the fuel it has left; 0 = none"
 ring1_bunk_cold,1,"HARD-1: 1 = the bunk's spot (warm, no heat) only holds you just above freezing (ring1_bunk_floor_s), it does not fill the meter; 0 = it refills"
 ring1_bunk_floor_s,5,"HARD-1: seconds of warmth the bunk's spot holds you at"
+ring1_sleep_s,2,"SAVE-1: hold E this long in the bunk's warm spot to sleep, which keeps the world (the one save)"
+ring1_save_load,1,"SAVE-1: 1 = a new game loads the saved world if there is one (you wake at the bunk); 0 = start fresh"

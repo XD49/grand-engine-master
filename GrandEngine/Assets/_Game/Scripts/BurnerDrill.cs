@@ -13,7 +13,7 @@ namespace GrandEngine
         public override float HeatNumber => Running ? Knobs.Get("ring1_heat_drill", 15f) : 0f; // R6b: the heat number it gives off (sheet section 7); R11 Lead call: only while it runs
         public int fuelN;                              // coal waiting
         public OreType? outType; public int outN;      // the held stack
-        float t, burn;                                 // mining progress (0..1 of one ore); seconds left on the coal now burning
+        internal float t, burn;                        // mining progress (0..1 of one ore); seconds left on the coal now burning
         public int cur;                                // the tile it mines now: 0..3 over (0,0) (1,0) (0,1) (1,1)
         public float Progress => Mathf.Clamp01(t);
         public float BurnLeft => coalS > 0f ? Mathf.Clamp01(burn / coalS) : 0f;
