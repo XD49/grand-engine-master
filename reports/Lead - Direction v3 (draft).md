@@ -1,61 +1,68 @@
 # Direction v3 (DRAFT, not approved)
 
-Written by the Lead on Tue 8 Dec 2026 from the planning talks of that day. Nothing here is in the roadmap. It needs the director's yes before any department works from it.
+Written by the Lead on Tue 8 Dec 2026 from the planning talks of that day; rewritten after talk 14, when the director described the game he is after. Nothing here is in the roadmap. It needs the director's yes before any department works from it.
 
 ## The game in one line
 
-A small, hard base in a frozen post-cyberpunk world where heat is everything, and what you need is always further out in the cold, where older machines live.
+A factory game on a frozen frontier, where everything beyond your heat wants to kill you.
 
-## The three parts
+## The director's words (talk 14, shortened)
 
-| Part | Reference | Job |
-|---|---|---|
-| Base | Factorio logic, about a quarter of the size | Makes heat, gear and supplies for going out |
-| Exploration | Subnautica | The reason to leave: each zone further out is colder and holds what the base cannot make |
-| Threat | Subnautica horror, plus planned hunts | Few machines, each memorable; avoided, or killed by a plan |
+"If we have to choose one, I still want the factory as the main one. However, I want real threats to the factory... but very moody like Subnautica. Going out is already very scary and we are building the base there. Venture beyond the frontier... sometimes there will be a raid over there, and we might not know what happened because it's already gone. The snow wants to kill us, the cold wants to kill us, the world wants to kill us, and we have to fight against that. The snare, the trap, is an afterthought."
+
+## The loop (three steps)
+
+1. **Expand the base.** Build production and heat.
+2. **Venture out.** Explore past the frontier, gather what the base cannot make, and plant an outpost there.
+3. **Hold what you built.** The cold, the weather and the machines take it back. Go and see, repair, defend, and take materials from what attacked you.
+
+## The three things that want to kill you
+
+- **The cold.** A warmth meter drains away from heat; when it is empty, health drains. Machines stop without heat.
+- **The world.** Fog, snow and storms (Lead's proposal: a blizzard is a raid by the weather, and is cheap to build).
+- **The machines.** They come for heat. The hotter and further out you build, the more they come. Look: "Elden Ring cyberpunk".
 
 ## Rules agreed in the talks
 
-- Heat is the one resource: machines need it, you need it, and the things outside want it.
-- A warmth meter drains in the cold; when it is empty, health drains.
+- The factory is the body of the game. Exploration and threat serve it.
+- Real threats to the factory, as in Factorio, but few, heavy and frightening instead of many and bright.
+- Outposts beyond the frontier can be attacked and lost while you are away. Not knowing what happened is part of the fear.
 - No map. Compass, beacons you place, landmarks, sound.
 - Third person everywhere. The top build view only works near a placed respawn item (base or outpost).
-- No timed wave raids. Heat attracts single visitors and rare big events.
-- Outside has three kinds of time: travel (quiet), hunting (small machines), and a chosen assault.
-- Some machines in every zone are above your level. No stealth system: they sense heat, not sight, so you avoid them by distance and route.
-- Carried weapons lag behind the progression. A big machine is killed by a planned hunt: lure it with heat onto ground you prepared with traps and turrets from the base.
-- Enemies are machines. Look: "Elden Ring cyberpunk", machine faith and war, halo rings, exposed cable and dead screens.
+- No stealth system. Machines sense heat, not sight.
+- Heat is also a tool: bait decides where they go.
+- Hunting stays minimal: walls, turrets, bait, your own gun. The multi-step hunt (hold, break, capture) is an idea for later, not the core.
+- Tone: Subnautica's fear of going further.
 
 ## The Lead's proposals (not agreed yet)
 
-- The heat line as lifeline: Shafts extend outward, the ground beside them is warm, outposts sit on them, and things kneel on the line to drain it.
-- Five or six cold zones, each with one resource, one threat, one tool and one landmark.
-- An expedition kit with limited slots.
-- Tech needs factory output and parts scavenged from dead machines.
+- The heat line as lifeline: Shafts extend outward to outposts; the ground beside them is warm. When a line goes cold or the ore stops arriving, that is how you learn something happened out there.
+- Threat follows heat and distance, not a timer: home is fairly safe early, the frontier never is.
+- A lost outpost is damaged and drained, not erased, so going back to see is worth it.
+- Cold zones outward, each with one resource, one threat and one landmark.
 - A dense world of about 1 to 1.5 km radius.
+- Fortifications on the grid with two heights: walls, gates, a walkway, a tower.
 
 ## What this retires
 
 - Helldivers as the fight reference, with its roster and weapon tree.
-- Timed raids and the Siphon waves.
+- Raids on a clock (the Siphon waves as they are today).
 - The Factorio-scale target (20,000 belts).
 - The Factorio-style CRT world map.
 - The 3 to 5 km world.
-- Rail as an early system (it moves late).
-- The Engine as the centre of the story. The director is not attached to it. Something must still be the first heat source; what it is can be decided later.
-- The title "Grand Engine Master" is open again.
+- The Engine as the centre of the story; the first heat source is open. The title is open again.
 
 ## Open questions
 
 1. What the first heat source is, if not the Engine.
-2. Whether a base of tens of machines is fun enough to build.
+2. How large the base should be: smaller than Factorio, but still a real factory.
 3. Drawing style: only the design of the director's references, or their line-art style too.
 4. Co-op: still planned, or parked.
 
 ## Proof order (cheapest first)
 
 1. Cold: a warmth meter on the factory that exists today. Is fetching ore and running back tense?
-2. One trip: no map, one beacon, one ore field further out. Is finding the way home frightening and satisfying?
-3. One hunt: one machine your gun cannot kill. Is luring it with heat into a trap you built fun?
+2. The frontier: no map, one beacon, one outpost on a heat line past the fog. Is building out there frightening?
+3. The loss: something drains or breaks that outpost while you are home. Is finding out and going to see the feeling the director is after?
 
 If one of these is not fun, the direction changes before more is built.
