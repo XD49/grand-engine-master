@@ -45,6 +45,29 @@ The raider can be moved by code in Unity with no animation clips: each foot step
 
 The player is a person in a suit and is better served by ordinary walk and run clips, with code on top for leaning into the wind, pulling the sledge and shivering.
 
+## How to prepare the raider model (talk 38). No rig.
+
+Do not rig it, do not weight paint, do not animate. The code moves the parts.
+
+1. **Units.** Metres. The raider is about 1.8 m across the feet and 1.0 m high at the knees.
+2. **Rest pose.** Standing, knees clearly bent, feet flat on the ground at height 0, centred left to right, facing the front view.
+3. **One object per rigid part.** Nothing that moves is joined to anything else. Bolts, plates and cables are joined into the part they ride on.
+4. **Origins at the joints.** Upper leg: origin at the centre of the hip hinge. Lower leg: at the centre of the knee hinge. Foot: at the ankle. Head or lantern: where it turns on the body. Body: at its own centre.
+5. **Hinges hide the joint.** Put a round hinge disc at each joint and let the two parts overlap inside it, so no gap opens when the leg bends. Close every mesh (no open holes at the cut).
+6. **Cables.** A cable must not bridge two moving parts; it would tear. End it on one part, or let it hang loose from one part.
+7. **Leg lengths.** Upper and lower piece about equal. Together they should be about a quarter longer than the straight distance from hip to foot in the rest pose, so the leg can both stretch and fold.
+8. **Names.** `Body`, `Head`, `Lantern`, then for each leg `Leg_FL_Upper`, `Leg_FL_Lower`, `Leg_FL_Foot` (FL, FR, BL, BR = front left, front right, back left, back right).
+9. **Parents (optional).** Body is the parent of Head and of each Upper; Upper of Lower; Lower of Foot. If you skip this, the names are enough and the Lead does it.
+10. **Clean up.** Apply mirror and other modifiers. Apply scale. Model one leg and copy it to the other three if you like.
+11. **Materials.** One material and one texture sheet for the whole raider. A second material only for the lantern glass, so the code can make it glow and flare.
+12. **Textures.** Paint at 1024 or 2048 px; the Lead shrinks it to 256 px and keeps your large one. Base colour is required; roughness and metal are welcome; a normal map is optional.
+13. **Triangles.** 1,500 to 3,000 for the finished raider. The first rough version may be far under.
+14. **Send.** The `.blend` file and the textures in `ArtSource/Creatures/Raider4/v01/`, named `Raider4_s0_v01.blend`. The Lead exports the FBX.
+
+**If the model comes from Tripo** it arrives as one fused mesh. Send it as it is and say where the joints are; the Lead cuts it into parts and sets the origins.
+
+**What comes back from the Lead:** size and triangle count, the list of parts found, a picture of every joint bent to its limits (to show gaps), and a view from the game camera in fog.
+
 ## Who does what
 
 | Step | Who |

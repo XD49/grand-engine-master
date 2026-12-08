@@ -19,6 +19,8 @@ What did not work: round one was too medieval/vintage (pre-electric); round two 
 
 Other decisions from the same talks (details in `reports/Lead - Next week plan (draft).md`): fight copies Helldivers first; enemies come for our heat but stay related to the Engine, ecosystem older than us; exploration copies Subnautica, NO map; build (top) view only near a placed respawn item; outside = travel / hunting / chosen assault, enemies above our level to sneak round; Dune-worm idea noted only.
 
+**Update 12-08 evening (raider targets):** he does NOT like a monitor/CRT box as a body or head. He likes the circuit and robotic parts of cyberpunk; of the CRT he only likes the graphic inside the screen; a monitor "needs to be different". He asked for a spider-robot stance with four legs for the first raider (`reports/explore/enemies/raider4_v02/`). He models and textures it himself; no rig (parts moved by code).
+
 **How to apply:** present enemy and world art in this direction; check new concept pictures against his picks and references before showing. Still open (my question, not answered): whether he also wants the flat line-art / ink rendering style of his references, or only their design content.
 
 Related: [[mood-beyond-the-fog]], [[enemy-redo]], [[art-method-rigid-machines]], [[ps2-art-style]], [[planning-only-until-reset]].

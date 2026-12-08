@@ -174,3 +174,8 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 - Lead: six targets in `reports/explore/enemies/raider4_v01/` (hound, monitor crawler, shrine bearer, ram, hooded one, simple runner), page https://claude.ai/artifact/ (see chat). On the clip (title and description read, video not watched): technique yes (segment chain following the head, legs stepping by code, built on the raider's legs), that polish no, not quickly; a test for after the ring 1 week.
 
 - Director (8 Dec, 20:40): wants a more spider-robot design, but four legs (sent spider-walker references). Lead drew six spider-stance targets: `reports/explore/enemies/raider4_v02/`. Art sheet size changed to about 1.8 m across the feet.
+
+## Talk 38 (8 Dec, night): no monitor; how to prepare the model (director)
+
+- Director: does not like the monitor. He likes the circuit and robotic part of cyberpunk; of the CRT only the graphic inside; a monitor would need to be different. No more picture generation for now. Asked in detail how to prepare his 3D model for the Lead, and whether he needs to rig it.
+- Lead: no rig. Fourteen-point preparation list added to the art sheet (separate rigid parts, origins at joints, hinge discs, names, one material plus lantern, send the .blend).
