@@ -103,6 +103,7 @@ namespace GrandEngine
             ring.GetComponent<Renderer>().sharedMaterial = m;
         }
 
+        public static Vector3 WakePos => Ring1.On ? Ring1.BunkPos : PodPos;
         public void Die()
         {
             if (Dead) return;
@@ -112,7 +113,7 @@ namespace GrandEngine
 
         void Respawn()
         {
-            transform.position = PodPos;
+            transform.position = WakePos; // Ring 1 R2: wake at the bunk
             cc.enabled = true;
             shownDead = false; podSent = false;
             body.gameObject.SetActive(true);
@@ -128,7 +129,7 @@ namespace GrandEngine
             {
                 ShowDown(true);
                 Hint = $"Drop pod on its way... {Mathf.CeilToInt(p.deadT)}";
-                if (!podSent && p.deadT <= 0.6f) { podSent = true; DropPod.Make(PodPos, 0.6f); }
+                if (!podSent && p.deadT <= 0.6f) { podSent = true; DropPod.Make(WakePos, 0.6f); }
                 Frame(null, Vector2Int.one, false); // PF-1 review: no frame while down
                 ClearAimTick();
                 return;
