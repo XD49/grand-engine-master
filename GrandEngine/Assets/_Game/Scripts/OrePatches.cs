@@ -220,6 +220,7 @@ namespace GrandEngine
         // PF-5 item 3: belts draw above the patch tiles. A full tile is ore_tile_top_m high (half / low: 2/3, 1/3), always under the
         // belt track's top (BeltDraw.TrackTop) so a belt on ore never sinks in or z-fights.
         static readonly KnobF kTop = new KnobF("ore_tile_top_m", 0.05f);
+        static readonly KnobF kSmooth = new KnobF("ring1_ore_smooth", 0.62f), kMetal = new KnobF("ring1_ore_metal", 0.45f);
         public static float TileTop => Mathf.Clamp(kTop.V, 0.006f, BeltDraw.TrackTop - 0.005f);
         public static float StepHeight(int s) => TileTop * s / 3f;
         float builtTop = -1f;
@@ -245,7 +246,9 @@ namespace GrandEngine
                 if (!cache.TryGetValue(p, out var c)) { c = (-1, new[] { new List<Matrix4x4>(), new List<Matrix4x4>(), new List<Matrix4x4>() }); }
                 if (c.seen != p.version) { Rebuild(p, c.steps); c.seen = p.version; cache[p] = c; }
                 var bb = new Bounds(new Vector3(p.x0 + p.w * 0.5f, 0.1f, p.y0 + p.h * 0.5f), new Vector3(p.w + 1f, 1f, p.h + 1f));
-                var rp = new RenderParams(MatFor(p.type)) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = true, worldBounds = bb };
+                var mat = MatFor(p.type);
+                if (Ring1.On) { mat.SetFloat("_Smoothness", kSmooth.V); mat.SetFloat("_Metallic", kMetal.V); } // 12-09: a faint cold glint (no glow) so a field reads at 30 m
+                var rp = new RenderParams(mat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = true, worldBounds = bb };
                 for (int s = 0; s < 3; s++)
                 {
                     var l = c.steps[s];

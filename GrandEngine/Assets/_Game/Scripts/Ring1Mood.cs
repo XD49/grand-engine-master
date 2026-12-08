@@ -108,6 +108,26 @@ namespace GrandEngine
             main.startLifetime = h / Mathf.Max(0.1f, fall) * 1.2f;
             vel.x = new ParticleSystem.MinMaxCurve(wx * 0.8f, wx * 1.2f); vel.y = new ParticleSystem.MinMaxCurve(-fall * 1.15f, -fall * 0.85f); vel.z = new ParticleSystem.MinMaxCurve(wz * 0.8f, wz * 1.2f);
             if (!snow.isPlaying) snow.Play();
+            FadeFar(cam.transform.position, main.startColor.color);
+        }
+
+        // 12-09: far flakes read as stars against the sky. Past ring1_snow_fade_from_m they fade out by ring1_snow_fade_m, and flakes
+        // above the eye fade sooner (they are the ones seen against the sky). The near streaks stay as they are.
+        ParticleSystem.Particle[] parts;
+        void FadeFar(Vector3 eye, Color baseC)
+        {
+            float f0 = Knobs.Get("ring1_snow_fade_from_m", 10f), f1 = Mathf.Max(f0 + 0.5f, Knobs.Get("ring1_snow_fade_m", 22f)), up = Mathf.Max(0.5f, Knobs.Get("ring1_snow_fade_up_m", 1.5f));
+            if (f1 <= 0f) return;
+            if (parts == null || parts.Length < main.maxParticles) parts = new ParticleSystem.Particle[main.maxParticles];
+            int n = snow.GetParticles(parts);
+            for (int i = 0; i < n; i++)
+            {
+                var d = parts[i].position - eye; float dist = d.magnitude;
+                float a = 1f - Mathf.Clamp01((dist - f0) / (f1 - f0));
+                if (d.y > 0f) a *= 1f - Mathf.Clamp01(d.y / up) * Mathf.Clamp01((dist - 3f) / 4f); // high and not close: against the sky (the near streaks stay)
+                var c = baseC; c.a *= a; parts[i].startColor = c;
+            }
+            snow.SetParticles(parts, n);
         }
     }
 }

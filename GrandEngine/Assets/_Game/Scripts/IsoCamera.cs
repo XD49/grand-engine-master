@@ -102,7 +102,7 @@ namespace GrandEngine
         {
             far = Mathf.Max(1f, far);
             if (ortho) { end = camDist + far; start = camDist + far * Mathf.Clamp01(startFrac); return; }
-            end = far * Mathf.Clamp(Knobs.Get("fog_end_frac", 0.9f), 0.1f, 1f);
+            end = far * Mathf.Clamp(Ring1Mood.Dusk ? Knobs.Get("ring1_dusk_fog_end_frac", 0.7f) : Knobs.Get("fog_end_frac", 0.9f), 0.1f, 1f); // 12-09: dusk fog full sooner
             start = Mathf.Min(far * Mathf.Clamp01(startFrac), end - 1f);
         }
         // the fog and the sky behind it, so the far ground fades out instead of cutting off. C1-5b whiteout: fog_white blends the old
@@ -112,6 +112,19 @@ namespace GrandEngine
             * Mathf.Clamp(Knobs.Get("fog_bright", 1f), 0f, 2f);
         static float stormLook; // the view's eased Storm.Look (ring1_storm_ease_s to come and go)
         static float StormLook { get { stormLook = Mathf.MoveTowards(stormLook, Storm.Look, Time.deltaTime / Mathf.Max(0.1f, Knobs.Get("ring1_storm_ease_s", 8f))); return stormLook; } }
+        // 12-09: under the dusk the sky is the DuskSky shader (fog colour at the horizon, a little darker overhead), not the flat clear
+        static Material skyMat;
+        void DuskSkyOn(bool on)
+        {
+            if (on && !skyMat) { var sh = Shader.Find("GrandEngine/DuskSky"); if (sh) skyMat = new Material(sh); else on = false; }
+            if (on)
+            {
+                skyMat.SetFloat("_Top", Knobs.Get("ring1_dusk_sky_top", 0.8f)); skyMat.SetFloat("_Band", Mathf.Max(0.05f, Knobs.Get("ring1_dusk_sky_band", 0.6f)));
+                if (RenderSettings.skybox != skyMat) RenderSettings.skybox = skyMat;
+            }
+            var want = on ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
+            if (cam.clearFlags != want) cam.clearFlags = want;
+        }
         void Fog()
         {
             float d = target ? Vector3.Distance(transform.position, target.position) : Knobs.Get("iso_cam_back_m", 30f);
@@ -120,6 +133,7 @@ namespace GrandEngine
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = cam.backgroundColor = FogColor; // the sky is the fog's colour
+            DuskSkyOn(Ring1Mood.Dusk && Knobs.Get("ring1_dusk_sky_grad", 1f) > 0f);
             float sk = Mode == ViewMode.Build ? 0f : StormLook; // STORM-1: sight drops to ring1_storm_sight_m round the player
             if (sk > 0f) { e = Mathf.Lerp(e, d + Knobs.Get("ring1_storm_sight_m", 8f), sk); s = Mathf.Min(Mathf.Lerp(s, d * 0.5f, sk), e - 1f); RenderSettings.fogColor = cam.backgroundColor = FogColor * Mathf.Lerp(1f, Knobs.Get("ring1_storm_dark", 0.55f), sk); }
             RenderSettings.fogStartDistance = s;
