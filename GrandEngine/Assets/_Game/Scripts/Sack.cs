@@ -46,6 +46,7 @@ namespace GrandEngine
             var en = Cmds.Who(0);
             if (!en || en.Dead) return;
             Ring1Make.StepPile(en); // R12: the scrap pile
+            Hopper.StepSack(en, Sim.Dt); // R10: stand by the hopper to empty the sack
             if (Drops.Count == 0) return;
             var me = en.transform.position; float r2 = PickM * PickM;
             for (int i = Drops.Count - 1; i >= 0; i--)
@@ -75,6 +76,7 @@ namespace GrandEngine
         {
             var g = new GameObject("SackView"); g.transform.SetParent(parent, false);
             Sack.PickedUp = n => Sfx.Klink(1f, false);
+            Hopper.Emptied = () => Sfx.Klink(0.8f, true); // R10
             WarmthMeter.Warned = (id, left) => { if (id != 0) return; warnAt = Time.time; warnLeft = left; if (left <= WarmthMeter.Warn2) Sfx.Cough(); else Sfx.Klink(0.6f, false); }; // R2
             return g.AddComponent<SackView>();
         }
