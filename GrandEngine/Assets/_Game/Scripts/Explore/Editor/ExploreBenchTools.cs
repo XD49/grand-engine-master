@@ -9,7 +9,7 @@ namespace GrandEngine.Explore
     public static class ExploreBenchTools
     {
         public const string ScenePath = "Assets/_Game/Scenes/Bench_Explore.unity";
-        const string Stem = "../reports/playtest/2026-12-09_exp1_";
+        const string Stem = "../reports/playtest/2026-12-09_exp1b_";
 
         [MenuItem("Grand Engine/Explore/Build bench scene")]
         public static void BuildScene()
@@ -19,6 +19,37 @@ namespace GrandEngine.Explore
             b.tall = AssetDatabase.LoadAssetAtPath<Shader>("Assets/_Game/Scripts/Explore/ExploreTall.shader"); b.cam = Camera.main;
             EditorSceneManager.SaveScene(sc, ScenePath);
             Debug.Log("EXPLORE scene saved " + ScenePath);
+        }
+
+        // EXP-1b: the downhill clip. From the steepest walkable ground the walker runs straight down the slope at full speed;
+        // the log says how far the feet ever were from the ground and how much the camera's height jumped in one frame.
+        static void Downhill(ExploreBench b, System.Action<string, bool> shot, Texture2D tex)
+        {
+            var W = b.W; var s = Steepest(W); b.Put(s); b.Pitch = 12f; b.Yaw = Radar.Bearing(Down(W, s));
+            var enc = new UnityEditor.Media.MediaEncoder(Stem + "downhill.mp4", new UnityEditor.Media.VideoTrackAttributes { frameRate = new UnityEditor.Media.MediaRational(30), width = (uint)tex.width, height = (uint)tex.height });
+            float off = 0f, jump = 0f, run = 0f, lastCam = b.cam.transform.position.y, lastD = 0f;
+            for (int i = 0; i < 300; i++)
+            {
+                var p = b.Walker.position; b.Tick(1f / 30f, Vector2.up, Vector2.zero, false, false, false);
+                var q = b.Walker.position; run += (q - p).magnitude; off = Mathf.Max(off, Mathf.Abs(q.y - W.Sample(q.x, q.z)));
+                float dy = b.cam.transform.position.y - lastCam; if (i > 1) jump = Mathf.Max(jump, Mathf.Abs(dy - lastD)); lastD = dy; lastCam = b.cam.transform.position.y;
+                shot(null, false); enc.AddFrame(tex);
+            }
+            enc.Dispose();
+            Debug.Log($"EXPLORE downhill: from {s} (slope {Mathf.Atan(W.Slope(s.x, s.z)) * Mathf.Rad2Deg:0} deg) ran {run:0} m in 10 s; feet off the ground at most {off * 100f:0.00} cm; the camera's climb or drop changed by at most {jump * 100f:0.0} cm from one frame to the next");
+        }
+        public static Vector3 Down(ExploreWorld W, Vector3 p) => new Vector3(W.Sample(p.x - 1f, p.z) - W.Sample(p.x + 1f, p.z), 0f, W.Sample(p.x, p.z - 1f) - W.Sample(p.x, p.z + 1f));
+        public static Vector3 Steepest(ExploreWorld W) // the steepest walkable spot with walkable, lower ground 5, 10 and 20 m straight down from it
+        {
+            float max = Mathf.Tan(K("walk_slope_deg") * Mathf.Deg2Rad), best = 0f; Vector3 at = default;
+            for (int z = 30; z < W.N - 30; z += 3) for (int x = 30; x < W.N - 30; x += 3)
+            {
+                var p = new Vector3(x * W.Cell, W.H[z, x], z * W.Cell); float sl = W.Slope(p.x, p.z); if (sl > max || sl <= best) continue;
+                var d = Down(W, p).normalized; bool ok = true; float last = p.y;
+                foreach (float m in new[] { 5f, 10f, 20f }) { var q = p + d * m; float y = W.Sample(q.x, q.z); ok &= y < last && W.Slope(q.x, q.z) <= max; last = y; }
+                if (ok) { best = sl; at = p; }
+            }
+            return at;
         }
 
         [MenuItem("Grand Engine/Explore/Capture stills")]
@@ -75,11 +106,12 @@ namespace GrandEngine.Explore
             }
             enc.Dispose(); Shot("radar_nest", true);
             Debug.Log($"EXPLORE clip: walked {(b.Walker.transform.position - from).magnitude:0.0} m in 9 s (radar held, half speed); sim {sim.Elapsed.TotalMilliseconds / frames:0.000} ms a frame, render {ren.Elapsed.TotalMilliseconds / frames:0.00} ms a frame (batch); blips {b.Blips.Count}");
+            Downhill(b, Shot, tex);
             // 4. a levelled pad on a slope near the start
             Vector3 pad = default; float bestS = 0f; // the steepest walkable spot on the ridge's lower south flank, away from the pass
             for (int i = 0; i < 400; i++)
             {
-                float x = W.Size * (0.1f + 0.8f * (i % 40) / 40f), z = W.RidgeZ(x) - W.Half * (0.8f + 0.02f * (i / 40)); var p = new Vector3(x, 0f, z);
+                float x = W.Size * (0.1f + 0.8f * (i % 40) / 40f), z = W.RidgeZ(x) - W.Half * (0.9f + 0.04f * (i / 40)); var p = new Vector3(x, 0f, z);
                 if (Mathf.Abs(x - px0) < 80f || (new Vector2(x, z) - W.Lake).magnitude < W.LakeR + 40f) continue;
                 float sl = new Vector2(W.Sample(x + 3f, z) - W.Sample(x - 3f, z), W.Sample(x, z + 3f) - W.Sample(x, z - 3f)).magnitude / 6f;
                 if (sl > bestS && sl < 0.55f) { bestS = sl; pad = p; }
@@ -89,6 +121,7 @@ namespace GrandEngine.Explore
             b.Put(pad + new Vector3(-6f, 0f, -12f)); b.Yaw = 25f; b.Pitch = 20f; Run(0.1f, Vector2.zero, false, false); Shot("level_pad", false);
             Debug.Log($"EXPLORE pad at {pad} (slope {Mathf.Atan(bestS) * Mathf.Rad2Deg:0} deg): largest ground move {dev:0.00} m");
             // 5. the whole square from above, no fog, with a marker on each thing to find
+            b.Snow.gameObject.SetActive(false); RenderSettings.ambientLight = Color.white * 0.6f; // daylight for the map picture only
             RenderSettings.fog = false; Shader.SetGlobalVector("_ExpFog", new Vector4(1e5f, 1e6f, 1f, 0f));
             var top = new GameObject("Top").AddComponent<Camera>(); top.orthographic = true; top.orthographicSize = W.Size * 0.5f; top.farClipPlane = 2000f;
             top.transform.SetPositionAndRotation(new Vector3(W.Size * 0.5f, 500f, W.Size * 0.5f), Quaternion.Euler(90f, 0f, 0f));
