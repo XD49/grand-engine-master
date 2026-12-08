@@ -124,7 +124,7 @@ namespace GrandEngine
                 if (Builder.RemoveProg > 0f) { prog = Builder.RemoveProg; pc = CBrass; prompt = $"Picking up: the {Builder.RemoveName}"; } // PF-2: the right-mouse hold bar
                 if (string.IsNullOrEmpty(prompt) && AltPrompt != null) prompt = AltPrompt;
                 if (coldPromptT > 0f && !string.IsNullOrEmpty(ColdPrompt)) prompt = ColdPrompt; // ui-too-cold: 4 s, once, before the first fire
-                PromptBand(prompt, prog, pc, s, W);
+                PromptBand(prompt, prog, pc, s, W, en.HintPick && prompt == en.Hint ? StateIcons.Pick : null); // job 2e: icon + count
             }
             if (b.on && !WindowOpen) BuildLabel(b, s); else RefusalCentre(s, W, H); // M1 v2: a refusal always shows somewhere
             if (b.on && !WindowOpen) OreLabel(true, s);

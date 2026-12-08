@@ -5,12 +5,12 @@ namespace GrandEngine
     // Ring 1 pass 1, job R7 (mechanics sheet section 9, "slow belts paid per tile"). Behind ring1_on.
     //   Belts run at ring1_belt_speed_mult (0.5) of belt_speed.
     //   Laying a belt tile uses a belt from stock when you have one (the start kit's, or one picked back up: picking a tile up gives
-    //   the belt back, no ore, Lead call). With none in stock, each tile costs ring1_belt_ore (4) iron ore, paid as it is laid:
+    //   the belt back, no ore, Lead call). With none in stock, each tile costs ring1_belt_ore (2) iron ore, paid as it is laid:
     //   from the sack first, then from the sledge you are towing (sheet: one 60-ore sledge load buys 15 tiles). A tile you cannot
     //   pay for is not laid. While dragging, the status line shows the running price (Builder.DragBelt).
     public static class Ring1Belt
     {
-        static readonly KnobF kOre = new KnobF("ring1_belt_ore", 4), kSpeed = new KnobF("ring1_belt_speed_mult", 0.5f);
+        static readonly KnobF kOre = new KnobF("ring1_belt_ore", 2), kSpeed = new KnobF("ring1_belt_speed_mult", 0.5f);
         public static bool On => Ring1.On;
         public static int Cost => Mathf.Max(0, kOre.I);
         public static float SpeedMult => On ? Mathf.Max(0.01f, kSpeed.V) : 1f;

@@ -98,6 +98,7 @@ namespace GrandEngine
                     outType = p.type; outN++;
                     if (outN == 1) Touch(); // PF-3: something to take now wakes an arm that napped beside the empty drill
                     Telemetry.DrillMined++;
+                    if (Ring1.On) Ring1End.DrillOre++; // job 2d: the Heater III try counts drill ore
                 }
             }
             Running = working;

@@ -95,6 +95,9 @@ namespace GrandEngine
                 windT -= dt; Face(r1Foe.At);
                 bodyScale = Vector3.Lerp(Vector3.one, new Vector3(1.15f, 0.72f, 1.05f), 1f - Mathf.Clamp01(windT / Mathf.Max(0.01f, windS)));
                 if (windT > 0f) return;
+                // RAID-3: with the raider body the hit lands when the spike tip does (OnStabHit); never later than
+                // ring1_enemy_stab_wait_s past the windup, so a missing view never drops a hit
+                if (view != null && view.r4 && !view.r4.Dead && !tipHit && windT > -Knobs.Get("ring1_enemy_stab_wait_s", 0.4f)) return;
                 winding = false; view.SetTell(false); bodyScale = Vector3.one; Lunge(1f); Sfx.Bite();
                 actT = Knobs.Get("ring1_enemy_swing_s", 1f);
                 if (d <= reach + 0.6f) { Sides.Hit(r1Foe, Knobs.Get("ring1_enemy_hit", 25f), to.normalized, this); Telemetry.Log("ring1_enemy_hit"); }
@@ -105,16 +108,17 @@ namespace GrandEngine
             float bite = Knobs.Get("ring1_enemy_bite_s", 1f); // a building loses 1 hp a second of biting
             if (!r1Foe.Mobile && r1Biting != r1Foe) { r1Biting = r1Foe; actT = bite; }
             if (actT > 0f) return;
-            if (r1Foe.Mobile) { windS = windT = Knobs.Get("ring1_enemy_windup_s", 0.3f); winding = true; view.SetTell(true); return; }
+            if (r1Foe.Mobile) { windS = windT = Knobs.Get("ring1_enemy_windup_s", 0.3f); winding = true; tipHit = false; view.SetTell(true); view.r4?.Stab(); return; } // RAID-3: the spike starts with the tell
             actT = bite; lastBite = age; Lunge(0.6f); Sfx.Bite();
             Sides.Hit(r1Foe, bite, to.normalized, this);
         }
 
+        public bool tipHit; // RAID-3: the raider body's spike tip landed this strike (Gleaner sets it from OnStabHit)
         void Ring1Died(Vector3 p)
         {
             Fight.Kills++; if (raider) { Fight.LastKillAt = p; Fight.RaidKills++; }
             Sfx.Die(false);
-            if (Application.isPlaying) Gibs(p + Vector3.up * 0.8f, 6, 0.22f, new Color(0.35f, 0.35f, 0.37f), 4f, 4f);
+            if (Application.isPlaying) { if (view != null && view.r4) view.r4.Die(); else Gibs(p + Vector3.up * 0.8f, 6, 0.22f, new Color(0.35f, 0.35f, 0.37f), 4f, 4f); } // RAID-3: the raider falls to pieces
             Telemetry.Log("ring1_enemy_killed", "age_s", age);
             Remove();
         }
@@ -123,10 +127,12 @@ namespace GrandEngine
     public partial class Gleaner
     {
         Transform[] legs;
+        public Raider4Bench.Raider4Body r4; // RAID-3: the four-legged raider body (ring1_enemy_raider4 1); null = the grey box
         // R6a grey box: a body, a head, four legs that swing, one lantern
         void BuildWalker(Color dark)
         {
             var col = gameObject.AddComponent<BoxCollider>(); col.size = new Vector3(1.1f, 1.4f, 2f); col.center = new Vector3(0, 0.8f, 0.1f);
+            if (Knobs.GetI("ring1_enemy_raider4", 1) == 1) { r4 = Raider4Bench.Raider4Body.Attach(gameObject); if (r4) { var me = r; r4.OnStabHit += _ => { if (me != null) me.tipHit = true; }; return; } }
             var grey = new Color(0.4f, 0.4f, 0.42f);
             Prim.Shape(PrimitiveType.Cube, "Body", body, new Vector3(0.95f, 0.5f, 1.6f), new Vector3(0, 0.95f, 0), grey);
             Prim.Shape(PrimitiveType.Cube, "Head", body, new Vector3(0.5f, 0.42f, 0.5f), new Vector3(0, 1.05f, 0.95f), dark);
@@ -144,6 +150,13 @@ namespace GrandEngine
 
         void WalkerView(float dt)
         {
+            if (r4)
+            {
+                bool mv = (r.pos - r.prevPos).sqrMagnitude > 1e-6f;
+                r4.SetMove(transform.position, body.rotation.eulerAngles.y, mv ? Knobs.Get("ring1_enemy_speed", 5f) : 0f,
+                    Mathf.DeltaAngle(r.prevRot.eulerAngles.y, r.rot.eulerAngles.y) / Mathf.Max(dt, 1e-3f), null);
+                return;
+            }
             if (legs == null) return;
             bool moving = (r.pos - r.prevPos).sqrMagnitude > 1e-6f;
             float a = moving ? Mathf.Sin(phase * 12f) * 35f : 0f; // diagonal pairs swing together

@@ -12,14 +12,20 @@ namespace GrandEngine
     {
         public static bool Reached;   // the sim's flag (once per world)
         public static bool CardOpen;  // the view's card is up
-        public static void Reset() { Reached = false; CardOpen = false; }
+        // job 2d (Lead call: the end came at 14 min): the try also needs a drill line. DrillOre counts every ore a drill mined in
+        // ring 1 (BurnerDrill); under ring1_end_drill_ore the try is refused with the count, so it cannot come before the line has run
+        public static int DrillOre;
+        public static int DrillNeed => Knobs.GetI("ring1_end_drill_ore", 400);
+        public static void Reset() { Reached = false; CardOpen = false; DrillOre = 0; }
+        // the refusal while the drills have not done their share yet (null = no drill gate in the way)
+        public static string Short(Craft.Recipe r) => Ring1.On && NeedsKey(r) && DrillOre < DrillNeed ? $"Drills: {DrillOre} / {DrillNeed}" : null;
 
         public static bool NeedsKey(Craft.Recipe r) => r != null && r.ins != null && System.Array.IndexOf(r.ins, OreType.KeyPart) >= 0;
 
         // the Craft command calls this first: true = the player tried the key recipe with everything else in hand
         public static bool Try(Craft.Recipe r, Engineer en)
         {
-            if (!Ring1.On || !en || !NeedsKey(r)) return false;
+            if (!Ring1.On || !en || !NeedsKey(r) || Short(r) != null) return false;
             foreach (var t in r.ins)
             {
                 if (t == OreType.KeyPart) continue;

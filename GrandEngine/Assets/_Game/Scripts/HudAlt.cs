@@ -59,6 +59,29 @@ namespace GrandEngine
                 return flame;
             }
         }
+        // job 2e: the pick-up icon for the prompt band, drawn in code on the same plate: an arrow up out of a tray
+        static Texture2D pick;
+        public static Texture2D Pick
+        {
+            get
+            {
+                if (pick) return pick;
+                const int N = 32; pick = new Texture2D(N, N, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+                var px = new Color[N * N];
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        float u = (x + 0.5f) / N * 2f - 1f, v = (y + 0.5f) / N * 2f - 1f; // -1..1, v up
+                        bool rim = Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)) > 0.84f;
+                        bool tray = (v > -0.62f && v < -0.46f && Mathf.Abs(u) < 0.55f) || (v >= -0.62f && v < -0.2f && Mathf.Abs(u) > 0.42f && Mathf.Abs(u) < 0.58f);
+                        bool stem = Mathf.Abs(u) < 0.1f && v > -0.35f && v < 0.3f;
+                        bool head = v >= 0.2f && v < 0.62f && Mathf.Abs(u) < (0.62f - v) * 0.85f;
+                        px[y * N + x] = rim ? new Color(0.72f, 0.58f, 0.32f) : tray ? new Color(0.72f, 0.58f, 0.32f) : stem || head ? new Color(0.85f, 0.82f, 0.75f) : new Color(0.13f, 0.12f, 0.11f);
+                    }
+                pick.SetPixels(px); pick.Apply(false);
+                return pick;
+            }
+        }
         // the state to show now (after the grace), 0 = none
         public static int Shown(Building b)
         {

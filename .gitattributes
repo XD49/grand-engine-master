@@ -22,3 +22,4 @@
 *.mp3 filter=lfs diff=lfs merge=lfs -text
 *.spp filter=lfs diff=lfs merge=lfs -text
 *.sh text eol=lf
+GrandEngine/Assets/_Game/Resources/Data/knobs.csv merge=union
