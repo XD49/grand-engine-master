@@ -143,14 +143,14 @@ namespace GrandEngine
     // Rebuild day 2: sim data only (hand, timer, filter); InserterView draws the boom, the held item and the filter tag.
     public class Inserter : Building
     {
-        protected OreType? hand;
+        protected internal OreType? hand; // SAVE-1 reads and sets it
         // M1 v2 C1-4: one pick-and-drop takes Cycle seconds (the burner arm has its own)
         protected virtual float Cycle => Tune.InserterTime / Tech.InserterMult / (kind == BKind.Arm ? Mathf.Max(0.1f, kFast.V) : 1f);
         static readonly KnobF kFast = new KnobF("fast_arm_speed", 2.77f); // C1-5: the fast arm (BKind.Arm)
         public float CycleS => Cycle;
         // the burner arm: the coal in its hand becomes its fuel
         protected bool EatHeldCoal() { if (hand != OreType.Coal) return false; hand = null; t = 0; return true; }
-        float t;
+        internal float t; // SAVE-1
         public OreType? Hand => hand;
         public int FilterVersion { get; private set; }
 

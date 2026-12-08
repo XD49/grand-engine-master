@@ -358,8 +358,10 @@ namespace GrandEngine
             var aimB = IsoCamera.Third && AimB != null && !(AimB is EngineDock) && !AimB.wrecked ? AimB : null;
             var openB = aimB != null && Hud.Openable(aimB) ? aimB : null;
             var unlit = Ring1Hold.Unlit(p); var ruinAt = unlit == null ? Ring1Hold.NearRuin(p, transform.forward) : null; // R14: hold E to relight or repair
-            bool fix = unlit != null ? Ring1Hold.HasCoal(unlit, this) : ruinAt != null && CountOf(OreType.Scrap) >= Ring1Hold.ScrapCost;
+            bool fix = unlit != null ? Ring1Hold.HasCoal(unlit, this) : ruinAt != null && CountOf(OreType.Scrap) >= Ring1Hold.ScrapCostFor(ruinAt);
             if (fix) openB = null; // E is the hold, not the window
+            bool sleep = !fix && unlit == null && ruinAt == null && Ring1Save.AtBed(p); // SAVE-1: hold E at the bunk to sleep (the one save)
+            if (sleep) openB = null;
             bool freeHands = !Fight.On && !Hud.WindowOpen && FreeLook; // PF-2 review: not in the engine's relic / rev view, not seated
             if (Hud.ClosedByE >= Time.frameCount - 1) eLatch = true; // PF-7 item 3: the E that closed a window is not a held E (no chest store)
             // PF-1: the frame on the tile E would mine; PF-3: or on the building you point at (whole), red and "Too far" out of reach
@@ -395,6 +397,7 @@ namespace GrandEngine
             if (sealHere) Hint = Fight.CanBreach ? $"Hold E: Pry open the {Fight.SideName(sideHere)} seal" : $"The seal can be pried again in {Fight.BreachCool:0}s"; // #41 (the going-down warning is a one-time hint)
             else if (wreck != null) Hint = "Repairing... walk past wrecks to fix them";
             else if (unlit != null || ruinAt != null) Hint = Ring1Hold.Hint(this, unlit, ruinAt); // R14
+            else if (sleep) Hint = Ring1Save.Hint(); // SAVE-1
             else if (aimB != null && freeHands && !(Builder.I && Builder.I.on)) Hint = AimHint(aimB, openB != null); // PF-2; PF-3 item 9: not while a building is in hand (its ghost talks)
             else if (IsoCamera.Third && freeHands && (FarB != null || (FarTile.HasValue && OrePatches.HasOre(FarTile.Value)))) Hint = Tune.TooFar; // PF-3
             else if (!IsoCamera.Third && freeHands && !(Builder.I && Builder.I.on) && ((Builder.HoverB != null && Builder.HoverFar) || (Builder.HoverB == null && Builder.MouseOre.HasValue && Builder.MouseOreFar))) Hint = Tune.TooFar; // PF-3: the build view's mouse, the same line
@@ -436,6 +439,12 @@ namespace GrandEngine
                 float need = unlit != null ? Ring1Hold.RelightS : Ring1Hold.RepairS; FixFrame = Time.frameCount;
                 mineProgress = Mathf.Min(1f, actT / need);
                 if (actT >= need) { actT = 0; mineProgress = 0; Cmds.Send(unlit != null ? new Cmd { kind = CmdKind.Relight, id = unlit.id } : new Cmd { kind = CmdKind.Rebuild, tile = ruinAt.origin, b = 1 }); }
+                return;
+            }
+            if (sleep && Ring1Save.CanSleep) // SAVE-1: the ring fills, then one command
+            {
+                mineProgress = Mathf.Min(1f, actT / Ring1Save.SleepS); FixFrame = Time.frameCount;
+                if (actT >= Ring1Save.SleepS) { actT = 0; mineProgress = 0; Cmds.Send(new Cmd { kind = CmdKind.Sleep }); }
                 return;
             }
             if (chest != null)

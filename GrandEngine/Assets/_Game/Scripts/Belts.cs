@@ -335,7 +335,19 @@ namespace GrandEngine
         static bool Usable(BeltTile t) => t != null && !t.wrecked && Building.Live(t) && Grid.At(t.origin) == t;
 
         // every item of line l, by the tile and lane it is on now (how far across the tile, on its lane)
-        static void Hold(BeltLine l, Dictionary<BeltTile, List<(float f, float d, int side, OreType o, float mv)>> held)
+        // SAVE-1: every belt item as (tile, side, share of the tile, distance into it, ore), lines left as they are
+        public static List<(BeltTile tile, float f, float d, int side, OreType o)> Peek()
+        {
+            Ensure();
+            var held = new Dictionary<BeltTile, List<(float f, float d, int side, OreType o, float mv)>>();
+            foreach (var l in Lines) Hold(l, held, false);
+            var outL = new List<(BeltTile, float, float, int, OreType)>();
+            foreach (var kv in held) foreach (var it in kv.Value) outL.Add((kv.Key, it.f, it.d, it.side, it.o));
+            return outL;
+        }
+        // SAVE-1: items to put back on at the next full rebuild (a loaded world)
+        public static readonly List<(BeltTile tile, float f, float d, int side, OreType o)> Restore = new List<(BeltTile, float, float, int, OreType)>();
+        static void Hold(BeltLine l, Dictionary<BeltTile, List<(float f, float d, int side, OreType o, float mv)>> held, bool detach = true)
         {
             foreach (var ln in l.lanes)
             {
@@ -349,7 +361,7 @@ namespace GrandEngine
                     list.Add(((p - ln.start[ti]) / Mathf.Max(1e-6f, ln.TileLen(ti)), p - ln.start[ti], ln.side, ln.t[k], ln.Moved(k)));
                 }
             }
-            foreach (var tile in l.tiles) if (tile.line == l) tile.line = null; // C1-3 part 3: a removed tile too (else it keeps a dead line)
+            if (detach) foreach (var tile in l.tiles) if (tile.line == l) tile.line = null; // C1-3 part 3: a removed tile too (else it keeps a dead line)
         }
 
         // chain `tiles` (in Grid order) into new lines: from every head, then whatever is left is a loop (start it anywhere)
@@ -424,6 +436,8 @@ namespace GrandEngine
             dirty = false; full = false; pend.Clear(); Rebuilds++; LastWasFull = true; BeltDraw.MarkAll(); // any curve may have changed
             var held = new Dictionary<BeltTile, List<(float f, float d, int side, OreType o, float mv)>>();
             foreach (var l in Lines) Hold(l, held);
+            foreach (var r in Restore) { if (!held.TryGetValue(r.tile, out var hl)) held[r.tile] = hl = new List<(float f, float d, int side, OreType o, float mv)>(); hl.Add((r.f, r.d, r.side, r.o, 0f)); }
+            Restore.Clear();
             Lines.Clear();
             // the tiles, in Grid order (so the result never depends on hash order)
             var all = new List<BeltTile>();

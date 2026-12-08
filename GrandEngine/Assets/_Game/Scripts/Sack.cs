@@ -27,12 +27,12 @@ namespace GrandEngine
         public static void Reset() { Drops.Clear(); Version++; }
 
         // the death drop: every sack ore leaves the player's carry and lies at `at`. Returns the sack (null if it was empty).
-        public static Dropped Drop(int player, Vector3 at)
+        public static Dropped Drop(int player, Vector3 at, bool pockets = false) // HARD-1: pockets = everything you carry goes too
         {
             var en = Cmds.Who(player);
             if (!en) return null;
             var d = new Dropped { pos = new Vector3(at.x, 0f, at.z) };
-            for (int i = en.carry.Count - 1; i >= 0; i--) if (IsSackOre(en.carry[i])) { d.ore.Add(en.carry[i]); en.RemoveAt(i); }
+            for (int i = en.carry.Count - 1; i >= 0; i--) if (pockets || IsSackOre(en.carry[i])) { d.ore.Add(en.carry[i]); en.RemoveAt(i); }
             if (d.ore.Count == 0) return null;
             Drops.Add(d); Version++;
             Telemetry.Log("sack_drop", "player", player, "n", d.ore.Count, "x", Mathf.Round(at.x), "z", Mathf.Round(at.z));
@@ -56,7 +56,8 @@ namespace GrandEngine
                 var d = Drops[i]; var v = d.pos - me; v.y = 0f;
                 if (v.sqrMagnitude > r2) continue;
                 int took = 0;
-                while (d.ore.Count > 0 && Room(en) > 0) { en.Add(d.ore[d.ore.Count - 1]); d.ore.RemoveAt(d.ore.Count - 1); took++; }
+                for (int j = d.ore.Count - 1; j >= 0; j--) // HARD-1: pocket items come back whatever the sack holds
+                { var t = d.ore[j]; if (IsSackOre(t) && Room(en) <= 0) continue; en.Add(t); d.ore.RemoveAt(j); took++; }
                 if (took == 0) continue;
                 Telemetry.Log("sack_pick", "n", took, "left", d.ore.Count);
                 if (d.ore.Count == 0) Drops.RemoveAt(i);

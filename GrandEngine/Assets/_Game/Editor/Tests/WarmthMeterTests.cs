@@ -18,6 +18,7 @@ namespace GrandEngine.Tests
         }
         [TearDown] public void Down()
         {
+            Knobs.Reload(); // HARD-1 knobs set by a test
             if (en) Object.DestroyImmediate(en.gameObject);
             Engineer.I = null; en = null; WarmthMeter.Warned = null;
             Fight.Clips = clips; Fight.Downs = downs;
@@ -31,6 +32,7 @@ namespace GrandEngine.Tests
         public void R2_NinetySecondsOut_WarnsAt30And10_EmptyKillsIn20_WakeAtTheBunk_SackLeftBehind()
         {
             Assert.IsFalse(Heat.WarmAt(Open), "the test spot is in the open");
+            Knobs.Set("ring1_bunk_cold", 0); Knobs.Set("ring1_death_drop_pockets", 0); // the R2 rules (HARD-1 has its own tests)
             Player(Open); var p = Players.Get(0);
             for (int i = 0; i < 6; i++) en.Add(OreType.Iron);
             var warns = new System.Collections.Generic.List<int>(); WarmthMeter.Warned = (id, s) => warns.Add(s);

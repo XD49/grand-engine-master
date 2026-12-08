@@ -377,7 +377,7 @@ namespace GrandEngine
         public OreType? oreType; public int oreN;   // the ore slot (one kind at a time)
         public int fuelN;                            // coal waiting
         public OreType? outType; public int outN;   // the output slot
-        float t, burn;                               // smelt progress (s); seconds left on the coal now burning
+        internal float t, burn;                      // smelt progress (s); seconds left on the coal now burning
         public float Progress => oreN > 0 ? Mathf.Clamp01(t / SmeltS) : 0f;
         public float BurnLeft => CoalS > 0f ? Mathf.Clamp01(burn / CoalS) : 0f;
         public OreType? Making => oreN > 0 ? Product(oreType.Value) : (OreType?)null; // the world icon

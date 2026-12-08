@@ -53,6 +53,7 @@ namespace GrandEngine
         Shoot,      // M0-3 (Coder 2, CmdFight.cs): id = the shot's aim (Cmds.Shoot), b = 1 from the bot; the host takes the round and raycasts
         Strike,     // M0-3 (Coder 2, CmdFight.cs): id = the aimed point (Cmds.Strike), a = grade; the host lands a stored Power Stroke
         PickArea,   // PF-4 item 5: E held: every loose item and belt item within pickup_radius_m of the player into the pack (CmdItems.cs)
+        Sleep,      // SAVE-1 (Ring1Save.cs): sleep at the bunk, which writes the one save
         Relight,    // R14 (Ring1Hold.cs): id = a stove that went out, held E: light it on its coal or one from the sack
     }
 
@@ -163,6 +164,7 @@ namespace GrandEngine
                 case CmdKind.Rebuild: return Rebuild(c);
                 case CmdKind.ClearRuin: { var r = Ruin.At(c.tile); if (r == null) return No("no ruin"); r.Clear(); if (Ring1.On) { var en = Who(c.player); for (int i = 0; en && i < Ring1Hold.RuinScrap && Pack.Room(OreType.Scrap) > 0; i++) en.Add(OreType.Scrap); } return Done(); } // R14: a wreck gives scrap
                 case CmdKind.Relight: return ApplyRelight(c);
+                case CmdKind.Sleep: return ApplySleep(c);
                 case CmdKind.Click: { var b = Grid.Get(c.id); if (b == null || b.wrecked) return No("gone"); b.Click(); return Done(); }
                 case CmdKind.SetFilter:
                 {

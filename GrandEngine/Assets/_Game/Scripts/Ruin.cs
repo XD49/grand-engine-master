@@ -52,6 +52,8 @@ namespace GrandEngine
             Grid.Remove(b); // unregister + the view goes
         }
 
+        // SAVE-1: a saved ruin comes back: b is a fresh building of its kind, made only to give the ruin its footprint, then removed
+        public static void Restore(Building b) { if (b == null) return; Make(b); Grid.Remove(b); }
         static void Make(Building b)
         {
             if (!red) { red = Prim.Emissive(new Color(1f, 0.2f, 0.15f)); red.SetColor("_EmissionColor", new Color(1f, 0.15f, 0.1f) * 2.5f); }
