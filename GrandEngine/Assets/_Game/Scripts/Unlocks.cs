@@ -21,7 +21,7 @@ namespace GrandEngine
         // the loud line: (what opened, what it gives)
         public static System.Action<string, string> Opened;
 
-        public static bool Has(string unlock) => unlock == "start" || open.Contains(unlock) || Tech.Done.Contains(unlock);
+        public static bool Has(string unlock) => unlock == "ring1" ? Ring1.On : unlock == "start" || open.Contains(unlock) || Tech.Done.Contains(unlock);
         public static bool HasFree(string id) => open.Contains(id);
 
         // the smelter's output slot got a bar (Smelter.Tick: bars MADE, not picked up)
@@ -83,7 +83,7 @@ namespace GrandEngine
                     amount = Mathf.Max(1, Num(r[2], 1)), time = Flt(r[3], 0.5f), ins = Items(r[4], id), unlock = unlock,
                 };
                 var eats = Kinds(r[5], id); if (eats.Length > 0) rec.bins = eats;
-                rec.on = () => Has(rec.unlock);
+                rec.on = () => Has(rec.unlock) && Ring1Make.Shows(rec); // R12: under ring 1 a recipe shows once a material was held
                 list.Add(rec);
             }
             return list.ToArray();

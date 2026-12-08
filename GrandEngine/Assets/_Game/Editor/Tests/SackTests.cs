@@ -9,12 +9,15 @@ namespace GrandEngine.Tests
     {
         readonly List<GameObject> objs = new List<GameObject>();
         Engineer en;
+        int[] stock; int cat, clp0;
+        void EmptyPack() { stock = (int[])GameState.Stock.Clone(); System.Array.Clear(GameState.Stock, 0, GameState.Stock.Length); cat = GameState.Catalysts; GameState.Catalysts = 0; clp0 = Fight.Clips; Fight.Clips = 0; } // other tests leave stock and clips: 8 pockets would be full
+        void RefillPack() { System.Array.Copy(stock, GameState.Stock, stock.Length); GameState.Catalysts = cat; Fight.Clips = clp0; }
 
-        [SetUp] public void Up() { FreshStatics.Begin(); Ring1.OnForTest = 1; Grid.Clear(); Cmds.Reset(); Players.Reset(); OrePatches.Clear(); Sack.Reset(); }
+        [SetUp] public void Up() { FreshStatics.Begin(); Ring1.OnForTest = 1; Grid.Clear(); Cmds.Reset(); Players.Reset(); OrePatches.Clear(); Sack.Reset(); EmptyPack(); }
         [TearDown] public void Down()
         {
             foreach (var o in objs) if (o) Object.DestroyImmediate(o);
-            objs.Clear(); Engineer.I = null; en = null;
+            objs.Clear(); Engineer.I = null; en = null; RefillPack();
             Grid.Clear(); Cmds.Reset(); Players.Reset(); OrePatches.Clear(); Sack.Reset();
             FreshStatics.End();
         }

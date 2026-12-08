@@ -64,7 +64,7 @@ namespace GrandEngine
         // the cap (C4 P2, the director's 40-slot pick): knob pack_cap (0 = no cap). When full, pickups stop (mining, piles, taking
         // from chests, drills, belts and the shelf) with a "Pack full" line; nothing spills. Crafted items and a picked-up building's
         // contents still land (they show red past the cap).
-        public static int Cap => Mathf.Max(0, Knobs.GetI("pack_cap", 40));
+        public static int Cap => Mathf.Max(0, Ring1.On ? Knobs.GetI("ring1_pockets", 8) : Knobs.GetI("pack_cap", 40)); // R12: ring 1 pockets
         public static bool CapOn => Cap > 0;
         public static int SlotsMax => CapOn ? Cap : 40;
         static int SlotsFor(int n, int size) => n <= 0 ? 0 : (n + size - 1) / size;
@@ -80,7 +80,7 @@ namespace GrandEngine
             System.Array.Clear(oreN, 0, oreN.Length);
             if (en) foreach (var t in en.carry) oreN[(int)t]++;
             if (plus != null) foreach (var t in plus) oreN[(int)t]++;
-            foreach (var t in Ore.All) s += SlotsFor(oreN[(int)t], Item.StackSize(Item.Of(t)));
+            foreach (var t in Ore.All) if (!(Sack.On && Sack.IsSackOre(t))) s += SlotsFor(oreN[(int)t], Item.StackSize(Item.Of(t)));
             foreach (var x in Extras()) s += SlotsFor(x.n, Item.StackSize(x.id));
             return s;
         }

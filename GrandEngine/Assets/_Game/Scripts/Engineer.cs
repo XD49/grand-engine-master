@@ -553,7 +553,7 @@ namespace GrandEngine
 
         // Recode sign-off (office brief 12e item 1): the carry is sim data. C6 (director 4 Dec, C4 P2): no ore cubes on the back any
         // more (only the first 18 were drawn, so it misled); the pack window and the hotbar counts show the real numbers.
-        public void Add(OreType t) { if (Ore.IsBuild(t)) GameState.Stock[(int)Ore.KindOf(t)]++; else carry.Add(t); } // PF-6 A0: a building item in your hands is stock
+        public void Add(OreType t) { if (Ore.IsBuild(t)) GameState.Stock[(int)Ore.KindOf(t)]++; else { carry.Add(t); Ring1Make.OnHeld(t); } } // PF-6 A0: a building item in your hands is stock
 
         public void RemoveAt(int i)
         {

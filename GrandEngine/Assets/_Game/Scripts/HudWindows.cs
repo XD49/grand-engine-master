@@ -24,15 +24,17 @@ namespace GrandEngine
         float openedAt;
 
         // C4 P1 MAKE v04 (spec 9): big tabs, a packed grid, each subgroup on a new line. A tile is a building, a part, or -1 = a clip.
-        static readonly string[] TabNames = { "LOGISTICS", "PRODUCTION", "PARTS", "FIGHT" };
+        static readonly string[] TabNamesOld = { "LOGISTICS", "PRODUCTION", "PARTS", "FIGHT", "FIELD" }, TabNamesR1 = { "FIELD", "LOGISTICS", "PRODUCTION", "PARTS", "FIGHT" };
+        static string[] TabNames => Ring1.On ? TabNamesR1 : TabNamesOld; // R12: the ring 1 tab comes first under ring 1
+        static bool makeR1;
         struct MakeTile { public Craft.Recipe r; public bool clip; }
         static List<List<MakeTile>>[] makeGroups;
         static Craft.Recipe[] makeFrom; // PF-7 item 4: the recipe arrays the tiles were built from (Craft.Reload makes new ones)
         public static void ClearMakeCache() { makeGroups = null; canCache.Clear(); throughCache.Clear(); }
         static List<List<MakeTile>>[] MakeGroups()
         {
-            if (makeGroups != null && makeFrom == Craft.Builds) return makeGroups;
-            makeFrom = Craft.Builds; canCache.Clear(); throughCache.Clear();
+            if (makeGroups != null && makeFrom == Craft.Builds && makeR1 == Ring1.On) return makeGroups;
+            makeFrom = Craft.Builds; makeR1 = Ring1.On; canCache.Clear(); throughCache.Clear();
             MakeTile Bk(BKind k) => new MakeTile { r = Craft.For(k) };
             MakeTile Pt(OreType t) => new MakeTile { r = Craft.ForItem(t) };
             List<MakeTile> G(params MakeTile[] t) => new List<MakeTile>(t);
@@ -43,6 +45,11 @@ namespace GrandEngine
                 new List<List<MakeTile>> { G(Pt(OreType.IronBar), Pt(OreType.CopperBar), Pt(OreType.AuriteCut)), G(Pt(OreType.Gear), Pt(OreType.Circuit), Pt(OreType.Lens)), G(Pt(OreType.Plug), Pt(OreType.Cam)) },
                 new List<List<MakeTile>> { G(Bk(BKind.Turret), new MakeTile { clip = true }), G(Bk(BKind.Wall)) }, // clip: 1 iron bar (Fight.QueueClip, the J key)
             };
+            // R12: the ring 1 tab (tools, heater II, sledge, field burner, belt, drill): first under ring 1, last (and empty) without it
+            var field = new List<List<MakeTile>> { G(Pt(OreType.Pick), Pt(OreType.HeaterII)), G(Pt(OreType.Sledge), Pt(OreType.FieldBurner)), G(Bk(BKind.Belt), Bk(BKind.Drill)) };
+            var all = new List<List<List<MakeTile>>>(makeGroups);
+            if (Ring1.On) all.Insert(0, field); else all.Add(field);
+            makeGroups = all.ToArray();
             return makeGroups;
         }
         // PF-1 blocker: the stone smelter (and the fast arm) had a recipe but no tile, so Tab never showed them. Tests check every
