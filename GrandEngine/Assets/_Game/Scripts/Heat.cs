@@ -184,6 +184,17 @@ namespace GrandEngine
         }
         public static bool InRing(Building b) { Bounds(b, out var a, out var c); return RingHeat > 0f && BodyDist(a, c) <= RingM; }
         public static bool InRing(Vector2Int t) => RingHeat > 0f && BodyDist(t, t) <= RingM;
+
+        // ---- Ring 1 R1: point heat sources in this same field (the home heat source, the bunk's warm spot; R5's field burner) ----
+        // pos, warm radius r, heat number (sheet section 7: what draws visits; 0 = warm but calls nothing). Ring1.SetHeat fills it
+        // when a world is built. WarmAt is the one question the player's warmth (R2) and the visits (R6) ask.
+        public struct Point { public Vector3 pos; public float r, heat; public string name; }
+        public static readonly List<Point> Points = new List<Point>();
+        public static bool WarmAt(Vector3 w)
+        {
+            for (int i = 0; i < Points.Count; i++) { var d = Points[i].pos - w; d.y = 0f; if (d.sqrMagnitude <= Points[i].r * Points[i].r) return true; }
+            return InRing(Grid.ToTile(w));
+        }
         static bool Linked(Vector2Int a, Vector2Int b) => (a - b).sqrMagnitude <= LinkM * LinkM + 1e-3f;
         static bool LiveNode(Building b) => IsNode(b) && !b.wrecked && b.Alive;
         // PF-5 item 2: would a Tap or Shaft placed at this tile have heat now? Read only (the ghost asks). As Join would put it: in the

@@ -74,6 +74,7 @@ namespace GrandEngine
                 int os = Knobs.GetI("ore_seed", 0); if (os == 0) os = Knobs.GetI("world_seed", 0); if (os == 0) os = Random.Range(1, int.MaxValue);
                 OrePatches.Build(os); OrePatchView.Make(world);
             }
+            Ring1.Build(world); // Ring 1 R1 (ring1_on): the bunk, the home heat source and the scrap pile at the pod
 
             // Ancient craters at the map's edge: the old civilisation's stakes, written on the land
             for (int i = 0; i < 3; i++)

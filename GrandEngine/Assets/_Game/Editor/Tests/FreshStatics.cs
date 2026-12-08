@@ -19,6 +19,7 @@ namespace GrandEngine.Tests
             integrity = GameState.Integrity; GameState.Integrity = Tune.IntegrityMax;
             Sim.RunsProgress = false; // 12e: research/crafting left by a play session must not finish mid-test
             Hud.ClearMakeCache(); // PF-7 item 4
+            Ring1.OnForTest = 0; // Ring 1 R1: the old M1 tests see the old start (four patches); Ring1Tests switch it on
             ViewCull.Off(); // C1-3 part 3: a play session leaves the last frame's view (focus, fog): the tests see everything
         }
 
@@ -27,6 +28,7 @@ namespace GrandEngine.Tests
             Tech.BeltMult = belt; Tech.InserterMult = inserter; Tech.ArmMult = arm; Tech.DrillMult = drill;
             GameState.Integrity = integrity;
             Sim.RunsProgress = true;
+            Ring1.OnForTest = -1;
         }
     }
 }
