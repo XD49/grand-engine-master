@@ -55,3 +55,10 @@ Turret, walls, pistol and clips stay as they are on main.
 
 ## Open with the director (do not assume)
 Whether the decision day stays Fri 18 Dec; the Faith-and-War two sides idea (not in ring 1); which raider he models (no rig; pass 1 uses the grey box).
+
+## Change, Wed 9 Dec (the director: "give to coder 1 first.. im using the laptop too")
+PC1 is in use by the director, so Coder 2 and QA on PC1 are **stopped**. Coder 1 takes Coder 2's four jobs. Build rule 2 (sides, one shared target and damage routine) is now Coder 1's, inside R6. One queue, in this order (Lead's call: warmth and the enemy before the drills, because the walk out and the raid are what the director must feel first):
+
+R1 (done), R3 (done), R12, **R2**, R10, R4, **R5**, **R6**, R11, R7, **R14**, R13, R8.
+
+Eleven jobs are left for one coder before Fri 11 Dec, so the week plan's cut list is likely to apply: sledge → bigger sack, visits → a fixed visit, R14 wrecks out, R13 last. QA's Q1 waits until PC1 is free; until then the Lead reads every diff and Coder 1's suite is the gate.
