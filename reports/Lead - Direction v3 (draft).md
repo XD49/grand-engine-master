@@ -25,6 +25,8 @@ The loop in small (director, talk 18): already in chapter 1 the ore lies outside
 
 Talk 19 (director): in phase 1 the near field is separate from the base and has to be protected on its own. A heat upgrade for the base in phase 2 extends the warm area and the wall so the field ends up inside. The grid stays square.
 
+Talk 20 (director): nothing is scripted. The base does not grow by itself; the player unlocks a way to carry heat further and places it himself (heat shafts with a longer reach). Chapters, phases and rings are planning words only. Progress comes from the player's own effort, as in Minecraft and Subnautica.
+
 ## The three things that want to kill you
 
 - **The cold.** A warmth meter drains away from heat; when it is empty, health drains. Machines stop without heat.
