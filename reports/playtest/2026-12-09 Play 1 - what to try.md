@@ -57,6 +57,13 @@ All in `GrandEngine/Assets/_Game/Resources/Data/knobs.csv`.
 | Red edge when hit too weak / strong (the only red on a hit now; the old hard red frame is gone in ring 1) | `feel_hurt_max`, `feel_hurt_flash_s` | 0.8 / 0.35 |
 | Fights too loud (older game sounds) | `snd_new_combat_db` (lower = quieter), `snd_master_db` | -3.7 / 3 |
 | Factory cues too loud | `snd_new_factory_db` | -6.3 |
+| The kill break is too much / not enough (FUN-1) | `ring1_enemy_break_on` (0 = old fall-apart), `ring1_enemy_break_speed` (throw), `ring1_enemy_break_life_s` (pieces lie this long) | 1 / 1.6 / 8 |
+| Too many pieces bouncing (FUN-1) | `ring1_enemy_break_phys_max` (tumbling at once), `ring1_enemy_break_rest_s`, `ring1_enemy_break_sink_s` | 12 / 2.5 / 1.5 |
+| Sparks too big / small (FUN-1) | `feel_spark_size`, `feel_spark_len`, `feel_break_sparks_mult` (kill burst) | 0.16 / 2.5 / 5 |
+| The warm flash at a hit (FUN-1) | `feel_hit_light` (0 = off), `feel_hit_light_int`, `feel_kill_light_int` | 1 / 6 / 14 |
+| The raider jerk on a hit (FUN-1) | `ring1_enemy_flinch_on` (0 = off), `ring1_enemy_flinch_s`, `ring1_enemy_flinch_cap` (most slow-down from fire) | 1 / 0.12 / 0.15 |
+| The low far sound 20 s before a raid (FUN-1) | `feel_farcall_on` (0 = off), `feel_farcall_vol` | 1 / 0.45 |
+| A dead raider drops scrap (FUN-1, off) | `ring1_enemy_kill_scrap` (scrap per kill; walk over it to pick up) | 0 |
 
 ## What we know is rough (not fixed for today)
 
