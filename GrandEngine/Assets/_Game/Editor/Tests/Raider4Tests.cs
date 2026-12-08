@@ -2,6 +2,8 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using GrandEngine.Raider4Bench;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace GrandEngine.Tests
 {
@@ -86,6 +88,49 @@ namespace GrandEngine.Tests
             r2.Die();
             Assert.AreEqual(30, Raider4Pieces.Count, "the oldest went first");
             Object.DestroyImmediate(r2.gameObject);
+        }
+
+        [Test]
+        public void Step_50RigsAt5_AllocatesNothing_AfterWarmUp()
+        {
+            var rigs = new Raider4Rig[50];
+            for (int i = 0; i < 50; i++) { rigs[i] = Raider4Rig.Make(Model, new Vector3((i % 10) * 4f, 0f, (i / 10) * 4f)); rigs[i].Speed = 5f; }
+            float dt = 1f / 60f;
+            for (int f = 0; f < 30; f++) foreach (var r in rigs) r.Step(dt); // warm-up
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            for (int f = 0; f < 300; f++) foreach (var r in rigs) r.Step(dt); // 5 s at 60 fps
+            sw.Stop();
+            Debug.Log($"RAIDER4 PERF 50 rigs at 5 m/s: {sw.Elapsed.TotalMilliseconds / 300.0:0.000} ms a frame (edit mode)");
+            Assert.That(() => { for (int f = 0; f < 60; f++) foreach (var r in rigs) r.Step(dt); }, Is.Not.AllocatingGCMemory(), "no allocation in Step");
+            Assert.That(() => { var junk = new byte[64]; junk[1] = 1; }, Is.AllocatingGCMemory(), "control: the check does see an allocation");
+            foreach (var r in rigs) Object.DestroyImmediate(r.gameObject);
+        }
+
+        [Test]
+        public void Body_FollowsTheHost_ItNeverMovesOnItsOwn()
+        {
+            var host = new GameObject("host");
+            var b = Raider4Body.Attach(host);
+            Assert.IsNotNull(b, "the model loads from Resources"); Assert.AreSame(host.transform, b.Rig.transform.parent, "the rig is a child of the host");
+            foreach (var L in b.Rig.legs) Assert.AreEqual(0f, b.Rig.TipWorld(L).y, 0.03f, "tips read through the Resources copy too");
+            int hits = 0; b.OnStabHit += p => hits++;
+            float dt = 1f / 60f; var p0 = Vector3.zero;
+            for (int f = 0; f < 120; f++)
+            {
+                var at = p0 + Vector3.forward * (2f * f * dt);
+                b.SetMove(at, 0f, 2f, 0f, null); b.Tick(dt);
+                Assert.Less(Vector3.Distance(b.Rig.Pos, new Vector3(at.x, 0f, at.z)), 1e-3f, "the rig is where the host put it");
+            }
+            Assert.Greater(b.Rig.Steps, 4, "it walks under the host's move");
+            b.SetMove(b.Rig.Pos, 0f, 0f, 0f, null); for (int f = 0; f < 30; f++) b.Tick(dt);
+            var still = b.Rig.Pos; for (int f = 0; f < 30; f++) b.Tick(dt);
+            Assert.AreEqual(0f, Vector3.Distance(still, b.Rig.Pos), 1e-4f, "no host move, no rig move (Speed is only the gait)");
+            b.SetMove(new Vector3(40f, 0f, 0f), 90f, 0f, 0f, null); b.Tick(dt);
+            Assert.Less(Vector3.Distance(b.Rig.Pos, new Vector3(40f, 0f, 0f)), 1e-3f, "a jump snaps"); Assert.AreEqual(0, b.Rig.AirCount, "feet planted after a snap");
+            Assert.IsTrue(b.Stab()); for (int f = 0; f < 60; f++) b.Tick(dt);
+            Assert.AreEqual(1, hits, "the stab hit comes through the body");
+            Assert.AreEqual(20, b.Die()); Assert.IsTrue(b.Dead); Assert.AreEqual(0, b.Die(), "dies once");
+            Object.DestroyImmediate(host);
         }
     }
 }
