@@ -10,11 +10,14 @@ A factory game on a frozen frontier, where everything beyond your heat wants to 
 
 "If we have to choose one, I still want the factory as the main one. However, I want real threats to the factory... but very moody like Subnautica. Going out is already very scary and we are building the base there. Venture beyond the frontier... sometimes there will be a raid over there, and we might not know what happened because it's already gone. The snow wants to kill us, the cold wants to kill us, the world wants to kill us, and we have to fight against that. The snare, the trap, is an afterthought."
 
-## The loop (three steps)
+## The loop
 
 1. **Expand the base.** Build production and heat.
-2. **Venture out.** Explore past the frontier, gather what the base cannot make, and plant an outpost there.
-3. **Hold what you built.** The cold, the weather and the machines take it back. Go and see, repair, defend, and take materials from what attacked you.
+2. **Explore.** Go past the frontier, find a resource, and carry some home by hand.
+3. **Make it permanent.** When the base needs much more of that resource, the expedition becomes an outpost.
+4. **Hold what you built.** The cold, the weather and the machines take it back. Go and see, repair, defend, and take materials from what attacked you.
+
+An outpost is the permanent, upgraded version of an expedition (director, talk 16). The same resource goes through four stages: a trip on foot with hand tools, a trip with better tools and a vehicle, an outpost that digs by itself, and last a railway that hauls by itself. The cold and the machines are the threat at every stage, so it is one system.
 
 ## The three things that want to kill you
 
@@ -37,6 +40,8 @@ A factory game on a frozen frontier, where everything beyond your heat wants to 
 - Tone: Subnautica's fear of going further.
 
 ## The Lead's proposals (not agreed yet)
+
+- One item is worth more (director's idea, talk 16): for example each coal gives 10 times the energy and takes 10 times as long to mine. Fewer items move, and one trip on foot brings home a useful amount. The exact factor needs testing; it shrinks the number of items, not the number of machines.
 
 - Each outpost makes its own heat from fuel you bring (an island of warmth); nothing between outposts needs guarding, and the walk between them stays cold and dangerous. The earlier "heat line as lifeline" idea is dropped.
 - A heat dial per outpost: run it hot for more output and more attacks, or low and quiet.
