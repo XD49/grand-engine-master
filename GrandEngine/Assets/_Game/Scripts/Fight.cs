@@ -178,10 +178,20 @@ namespace GrandEngine
         // the screen centre clear for aim. Right mouse pulls in with a narrower FOV. IsoCamera.FightView reads these (fight_cam_*).
         public static float AimK; // 0 = hip, 1 = aimed, eased by fight_cam_aim_speed
         static float CK(string k, float d) => Knobs.Get(k, d);
-        public static float CamBack => Mathf.Lerp(CK("fight_cam_back_m", 1.2f), CK("fight_cam_aim_back_m", 0.9f), AimK);
-        public static float CamRight => Mathf.Lerp(CK("fight_cam_right_m", 0.6f), CK("fight_cam_aim_right_m", 0.55f), AimK);
-        public static float CamUp => Mathf.Lerp(CK("fight_cam_up_m", 1.65f), CK("fight_cam_aim_up_m", 1.6f), AimK);
-        public static float CamFov => CK("fight_cam_fov", 60f) * Mathf.Lerp(1f, CK("fight_ads_fov_mult", 0.75f), AimK); // gun spec: aim = FOV x0.75
+        // CAM-1/CAM-2 (Coder 3 bench, 12-09): cam_framing_v2 1 = the bench framing (fight_cam_* knobs, aim variant C, a 0.25 s
+        // smoothstep blend moving<->aim, a run pull-back, a 0.2 m sphere cast from 1.6 m up); 0 = the old framing (fight_cam_v1_* knobs).
+        public static bool CamV2 => CK("cam_framing_v2", 1f) > 0.5f;
+        public static float CamK, RunK; // CamK: moving 0 -> aim 1 over fight_cam_blend_s; RunK: 0 -> 1 at a full run
+        static float CamA => CamV2 ? Mathf.SmoothStep(0f, 1f, CamK) : AimK;
+        public static float RestPitch => CamV2 ? CK("fight_cam_pitch_deg", 12f) : 15f; // the pitch the view starts at (CAM-1: 12 down)
+        public static float CamBack => (CamV2 ? Mathf.Lerp(CK("fight_cam_back_m", 1.85f), CK("fight_cam_aim_back_m", 1.7f), CamA) * (1f + CK("fight_cam_run_back", 0.1f) * RunK)
+                                              : Mathf.Lerp(CK("fight_cam_v1_back_m", 4f), CK("fight_cam_v1_aim_back_m", 2.8f), CamA));
+        public static float CamRight => CamV2 ? Mathf.Lerp(CK("fight_cam_right_m", 0.4f), CK("fight_cam_aim_right_m", 0.5f), CamA)
+                                              : Mathf.Lerp(CK("fight_cam_v1_right_m", 1f), CK("fight_cam_v1_aim_right_m", 0.9f), CamA);
+        public static float CamUp => CamV2 ? Mathf.Lerp(CK("fight_cam_up_m", 1.8f), CK("fight_cam_aim_up_m", 1.84f), CamA)
+                                           : Mathf.Lerp(CK("fight_cam_v1_up_m", 2.1f), CK("fight_cam_v1_aim_up_m", 1.75f), CamA);
+        public static float CamFov => CamV2 ? CK("fight_cam_fov", 70f) * Mathf.Lerp(1f, CK("fight_ads_fov_mult", 0.786f), CamA) + CK("fight_cam_run_fov_deg", 5f) * RunK
+                                            : CK("fight_cam_v1_fov", 60f) * Mathf.Lerp(1f, CK("fight_cam_v1_ads_fov_mult", 0.75f), CamA); // gun spec: aim = FOV x0.75
         public static float Blend, Yaw = 45f, Pitch = 15f, T, Attention, HitMarkT, RaidQuietUntil; // Attention = Noise, the raid clock (Director)
         public static int RaidSide = -1, RaidSize, RaidBrutes;
         public static bool RaidWarned;
@@ -293,14 +303,14 @@ namespace GrandEngine
             if (!modal && en && In.Down(K.Fight))
             {
                 On = !On; swoopPending = false; // third person part 2: the fight key is only the gun; holstering stays in Third
-                if (On && !IsoCamera.Third) { IsoCamera.Mode = ViewMode.Third; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; if (Builder.I) Builder.I.on = false; } // drawing in Build: no gun in iso
+                if (On && !IsoCamera.Third) { IsoCamera.Mode = ViewMode.Third; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = RestPitch; if (Builder.I) Builder.I.on = false; } // drawing in Build: no gun in iso
                 Telemetry.Log("mode", "fight", On);
             }
             // v8.1: a raid swoops you into Fight mode (after any open window closes). H takes you back.
             if (swoopPending && !modal && en && !Hud.WindowOpen)
             {
                 swoopPending = false;
-                if (!On) { On = true; if (!IsoCamera.Third) { IsoCamera.Mode = ViewMode.Third; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = 15f; } if (Builder.I) Builder.I.on = false; Telemetry.Log("mode", "fight", true, "auto", true); }
+                if (!On) { On = true; if (!IsoCamera.Third) { IsoCamera.Mode = ViewMode.Third; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = RestPitch; } if (Builder.I) Builder.I.on = false; Telemetry.Log("mode", "fight", true, "auto", true); }
             }
             Blend = Mathf.MoveTowards(Blend, IsoCamera.Third ? 1f : 0f, Time.unscaledDeltaTime / SwitchTime);
             if (holsterAt > 0f && T >= holsterAt) // A3: put the gun away after a raid, once no raider is close
@@ -317,6 +327,9 @@ namespace GrandEngine
             AimK = Mathf.MoveTowards(AimK, Aiming ? 1f : 0f, Time.unscaledDeltaTime / Mathf.Max(0.01f, CK("fight_ads_in_s", 0.15f))); // gun spec: in over 0.15 s
             Bloom = Mathf.MoveTowards(Bloom, 0f, Knobs.Get("fight_bloom_recover_dps", 6f) * Time.deltaTime);
             if (en && In.Held(K.Run) && In.Move().sqrMagnitude > 0.25f) sprintT = Time.time;
+            float camS = Mathf.Max(0.01f, CK("fight_cam_blend_s", 0.25f)); // CAM-1: the camera eases moving<->aim on its own clock
+            CamK = Mathf.MoveTowards(CamK, Aiming ? 1f : 0f, Time.unscaledDeltaTime / camS);
+            RunK = Mathf.MoveTowards(RunK, !Aiming && Time.time - sprintT < 0.1f ? 1f : 0f, Time.unscaledDeltaTime / camS);
             if (look)
             {
                 var d = In.MouseDelta * (Aiming ? 0.06f : 0.12f);

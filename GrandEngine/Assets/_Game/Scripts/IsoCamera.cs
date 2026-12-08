@@ -21,7 +21,7 @@ namespace GrandEngine
         {
             if (Mode == m) return;
             if (m == ViewMode.Build) { Fight.Holster(); if (I) { I.yaw = I.yawTarget = Mathf.Round(Fight.Yaw / 90f) * 90f; I.yawSet = true; } } // PF-4 item 7: a building in hand stays in hand; PF-6 item 10: it faces the way the third-person camera faced, snapped to 90
-            else { Fight.Yaw = I ? I.Yaw : 45f; Fight.Pitch = 15f; }
+            else { Fight.Yaw = I ? I.Yaw : 45f; Fight.Pitch = Fight.RestPitch; }
             Mode = m;
             Telemetry.Log("mode", "view", m.ToString());
         }
@@ -134,8 +134,18 @@ namespace GrandEngine
             float dist = Fight.CamBack;
             var back = -(frot * Vector3.forward);
             int mask = ~((1 << Layers.Player) | (1 << Layers.Debris) | (1 << Layers.Wall)); // wall v3: walls fade instead of pulling the camera in
-            if (Physics.SphereCast(target.position + Vector3.up * Fight.CamUp, 0.25f, (pivot + back * dist - (target.position + Vector3.up * Fight.CamUp)).normalized, out var hit, dist + 0.6f, mask, QueryTriggerInteraction.Ignore)) dist = Mathf.Max(0.3f, Mathf.Min(dist, hit.distance - 0.1f));
-            var fpos = pivot + back * dist;
+            Vector3 fpos;
+            if (Fight.CamV2) // CAM-1: a sphere cast from the head to the camera keeps it out of the ground and buildings
+            {
+                var from = target.position + Vector3.up * Knobs.Get("fight_cam_head_m", 1.6f);
+                var to = pivot + back * dist; var ray = to - from; float len = ray.magnitude;
+                fpos = len > 0.01f && Physics.SphereCast(from, Knobs.Get("fight_cam_cast_r_m", 0.2f), ray / len, out var hit2, len, mask, QueryTriggerInteraction.Ignore) ? from + ray / len * hit2.distance : to;
+            }
+            else
+            {
+                if (Physics.SphereCast(target.position + Vector3.up * Fight.CamUp, 0.25f, (pivot + back * dist - (target.position + Vector3.up * Fight.CamUp)).normalized, out var hit, dist + 0.6f, mask, QueryTriggerInteraction.Ignore)) dist = Mathf.Max(0.3f, Mathf.Min(dist, hit.distance - 0.1f));
+                fpos = pivot + back * dist;
+            }
             transform.position = Vector3.Lerp(isoPos, fpos, fk) + transform.rotation * jitter * ShakeFight; // item 12: was 0.15
             transform.rotation = Quaternion.Slerp(isoRot, frot, fk);
         }
