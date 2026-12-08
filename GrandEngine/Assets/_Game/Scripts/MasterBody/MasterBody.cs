@@ -18,6 +18,7 @@ namespace GrandEngine.MasterBody
         PlayableGraph g; AnimationMixerPlayable loco, act; AnimationLayerMixerPlayable top;
         AnimationClipPlayable idle, walk, run, fire, action; float actW, actT, fireT = -1f; bool actHold, actLoop;
         Transform hips, spine, chest, upper, lArm, rArm; Quaternion[] legRest; Transform[] legs;
+        public Transform Gun; Transform[] arm; // CAM-1: a grey box gun in the right hand; arm = right upper, lower, hand, then the left
 
         public static MasterBody Attach(GameObject host, MasterKit kit)
         {
@@ -38,6 +39,14 @@ namespace GrandEngine.MasterBody
             lArm = B(HumanBodyBones.LeftUpperArm); rArm = B(HumanBodyBones.RightUpperArm);
             legs = new[] { B(HumanBodyBones.LeftUpperLeg), B(HumanBodyBones.RightUpperLeg), B(HumanBodyBones.LeftLowerLeg), B(HumanBodyBones.RightLowerLeg) };
             legRest = System.Array.ConvertAll(legs, t => t.localRotation); // bind pose: legs straight down, the "no step" pose
+            arm = new[] { rArm, B(HumanBodyBones.RightLowerArm), B(HumanBodyBones.RightHand), lArm, B(HumanBodyBones.LeftLowerArm), B(HumanBodyBones.LeftHand) };
+            Gun = new GameObject("Gun (grey box placeholder)").transform; Gun.SetParent(arm[2], false); Gun.localScale = Vector3.one / arm[2].lossyScale.x;
+            void Box(Vector3 at, Vector3 size)
+            {
+                var c = GameObject.CreatePrimitive(PrimitiveType.Cube); c.transform.SetParent(Gun, false); c.transform.localPosition = at; c.transform.localScale = size;
+                if (Application.isPlaying) Destroy(c.GetComponent<Collider>()); else DestroyImmediate(c.GetComponent<Collider>());
+            }
+            float gl = K("gun_len_m"); Box(new Vector3(0f, 0.05f, gl * 0.25f), new Vector3(0.06f, 0.09f, gl)); Box(new Vector3(0f, -0.04f, 0f), new Vector3(0.04f, 0.14f, 0.05f));
             g = PlayableGraph.Create("Master"); g.SetTimeUpdateMode(DirectorUpdateMode.Manual);
             AnimationClipPlayable C(AnimationClip c) { var p = AnimationClipPlayable.Create(g, c); p.SetSpeed(0); return p; }
             loco = AnimationMixerPlayable.Create(g, 3);
@@ -116,6 +125,34 @@ namespace GrandEngine.MasterBody
                     upper.rotation = Quaternion.AngleAxis(d * 0.5f, Vector3.up) * upper.rotation;
                 }
             }
+            // CAM-1 stance: gun down across the body when moving, up at the shoulder when aiming. The right hand goes to the grip point
+            // and the left to the fore-end by two-bone IK; the gun sits in the right hand and points along the barrel line. Put away
+            // (hidden) during actions and death.
+            var h = transform; float ik = 1f - actW; Gun.gameObject.SetActive(ik > 0.5f);
+            Vector3 P(string k) => h.TransformPoint(new Vector3(K(k + "_right_m"), K(k + "_up_m"), K(k + "_fwd_m")));
+            Vector3 grip = Vector3.Lerp(P("gun_low"), P("gun_aim"), Aim), low = h.rotation * Quaternion.Euler(K("gun_low_pitch_deg"), K("gun_low_yaw_deg"), 0f) * Vector3.forward;
+            GunDir = Vector3.Slerp(low, (AimPoint - grip).normalized, Aim);
+            if (ik > 0f)
+            {
+                Reach(arm[0], arm[1], arm[2], grip, grip + h.right - h.up - h.forward, ik);
+                Reach(arm[3], arm[4], arm[5], grip + GunDir * K("gun_fore_m"), grip - h.right - h.up, ik);
+            }
+            Gun.rotation = Quaternion.LookRotation(GunDir);
+        }
+        public Vector3 GunDir { get; private set; }
+        public Vector3 Hand(bool left) => arm[left ? 5 : 2].position;
+
+        // two-bone IK: turn a (shoulder) and b (elbow) so c (hand) reaches t; the elbow bends toward hint; w fades it in
+        static void Reach(Transform a, Transform b, Transform c, Vector3 t, Vector3 hint, float w)
+        {
+            Quaternion a0 = a.localRotation, b0 = b.localRotation;
+            float ab = (b.position - a.position).magnitude, bc = (c.position - b.position).magnitude;
+            var to = t - a.position; float at = Mathf.Clamp(to.magnitude, 0.01f, (ab + bc) * 0.999f); to = to.normalized;
+            float x = (ab * ab - bc * bc + at * at) / (2f * at);
+            var e = a.position + to * x + Vector3.ProjectOnPlane(hint - a.position, to).normalized * Mathf.Sqrt(Mathf.Max(0f, ab * ab - x * x));
+            a.rotation = Quaternion.FromToRotation(b.position - a.position, e - a.position) * a.rotation;
+            b.rotation = Quaternion.FromToRotation(c.position - b.position, a.position + to * at - b.position) * b.rotation;
+            a.localRotation = Quaternion.Slerp(a0, a.localRotation, w); b.localRotation = Quaternion.Slerp(b0, b.localRotation, w);
         }
 
         public Vector3 ChestFacing { get { var r = rArm.position - lArm.position; r.y = 0f; return Vector3.Cross(r, Vector3.up).normalized; } }

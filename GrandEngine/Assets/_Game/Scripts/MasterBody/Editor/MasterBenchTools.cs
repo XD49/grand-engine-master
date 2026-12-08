@@ -60,6 +60,62 @@ namespace GrandEngine.MasterBody
             }
         }
 
+        // CAM-1 measure, 16:9: x = the character's height as a share of the screen (what is on screen), y = his centre x,
+        // z = the top of his head from the top of the screen, w = the horizon from the top. clear = how far (share of the screen
+        // height) his nearest point is from the crosshair at the screen centre.
+        public static Vector4 Measure(MasterBench b, out float clear)
+        {
+            var cam = b.cam; cam.aspect = 16f / 9f; var r = b.Host.GetComponentInChildren<SkinnedMeshRenderer>(); var m = new Mesh(); r.BakeMesh(m, true);
+            float top = 1f, bot = 0f, sx = 0f; clear = 9f; var vs = m.vertices;
+            foreach (var v in vs)
+            {
+                var p = cam.WorldToViewportPoint(r.transform.position + r.transform.rotation * v); if (p.z <= 0f) continue;
+                top = Mathf.Min(top, 1f - p.y); bot = Mathf.Max(bot, 1f - p.y); sx += p.x;
+                clear = Mathf.Min(clear, new Vector2((p.x - 0.5f) * 16f / 9f, p.y - 0.5f).magnitude);
+            }
+            var fwd = cam.transform.forward; fwd.y = 0f; float hor = 1f - cam.WorldToViewportPoint(cam.transform.position + fwd.normalized * 1e4f).y;
+            Object.DestroyImmediate(m); cam.ResetAspect();
+            return new Vector4(Mathf.Clamp01(bot) - Mathf.Clamp01(top), sx / vs.Length, top, hor);
+        }
+
+        // CAM-1 stills: each framing old (left, fight_cam_*) beside new (right, master_cam_*), the numbers in the log, and a 10 s clip
+        public static void Cam1()
+        {
+            const string stem = "../reports/playtest/2026-12-09_cam1_";
+            EditorSceneManager.OpenScene(ScenePath);
+            var b = Object.FindAnyObjectByType<MasterBench>(); var cam = b.cam; cam.nearClipPlane = 0.05f;
+            var rt = new RenderTexture(1280, 720, 24); var tex = new Texture2D(1280, 720, TextureFormat.RGBA32, false); var both = new Texture2D(2560, 720, TextureFormat.RGBA32, false);
+            void Shot() { cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = null; }
+            void Run(float s, Vector2 mv, bool run, bool aim) { for (float t = 0f; t < s; t += 1f / 30f) b.Step(1f / 30f, mv, run, aim, 0f); }
+            foreach (var (name, mv, run, aim, fire) in new[] { ("move", Vector2.up, false, false, false), ("run", Vector2.up, true, false, false), ("aim", Vector2.zero, false, true, false), ("aim_fire", Vector2.zero, false, true, true) })
+            {
+                for (int k = 0; k < 2; k++)
+                {
+                    b.OldCam = k == 0; b.Build(); Run(2.6f, mv, run, aim); if (fire) { b.Body.Fire(); Run(0.2f, mv, run, aim); }
+                    Shot(); both.SetPixels(k * 1280, 0, 1280, 720, tex.GetPixels());
+                    var m = Measure(b, out float clear); var to = b.Body.AimPoint - b.Host.position; to.y = 0f;
+                    Debug.Log($"CAM1 {name} {(k == 0 ? "old" : "new")}: height {m.x * 100f:0}% of the screen, centre x {m.y:0.00}, head top y {m.z:0.00}, horizon y {m.w:0.00}, nearest to the crosshair {clear:0.00}, fov {cam.fieldOfView:0}, shoulders off the aim line {(aim ? Vector3.Angle(b.Body.ChestFacing, to) : 0f):0} deg, hands off their hold: right {(b.Body.Hand(false) - b.Body.Gun.position).magnitude * 100f:0} cm, left {(b.Body.Hand(true) - (b.Body.Gun.position + b.Body.GunDir * Knobs.Get("master_gun_fore_m", 0.3f))).magnitude * 100f:0} cm");
+                }
+                both.Apply(); System.IO.File.WriteAllBytes(stem + name + ".png", both.EncodeToPNG());
+            }
+            for (int k = 0; k < 2; k++) // the stance from the front: gun down (left), gun up (right)
+            {
+                b.OldCam = false; b.Build(); Run(2f, Vector2.zero, false, k == 1);
+                cam.transform.position = b.Host.position + new Vector3(1.2f, 1.4f, 2.2f); cam.transform.LookAt(b.Host.position + Vector3.up * 1.1f); cam.fieldOfView = 50f;
+                Shot(); both.SetPixels(k * 1280, 0, 1280, 720, tex.GetPixels());
+            }
+            both.Apply(); System.IO.File.WriteAllBytes(stem + "stance_front.png", both.EncodeToPNG());
+            var enc = new UnityEditor.Media.MediaEncoder(stem + "clip.mp4", new UnityEditor.Media.VideoTrackAttributes { frameRate = new UnityEditor.Media.MediaRational(30), width = 1280, height = 720 });
+            b.OldCam = false; b.Build();
+            for (float t = 0f; t < 10f; t += 1f / 30f) // stand, walk, run, walk, aim and fire twice, lower the gun
+            {
+                if (Mathf.Abs(t - 7.5f) < 0.017f || Mathf.Abs(t - 8.3f) < 0.017f) b.Body.Fire();
+                b.Step(1f / 30f, t > 1f && t < 6.5f ? Vector2.up : Vector2.zero, t > 2.5f && t < 5f, t > 6.5f && t < 9f, t > 5f && t < 6f ? 1f : 0f);
+                Shot(); enc.AddFrame(tex);
+            }
+            enc.Dispose(); Debug.Log("CAM1 capture done");
+        }
+
         public static void Capture()
         {
             EditorSceneManager.OpenScene(ScenePath);
