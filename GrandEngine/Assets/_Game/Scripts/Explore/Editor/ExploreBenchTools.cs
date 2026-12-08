@@ -11,6 +11,39 @@ namespace GrandEngine.Explore
         public const string ScenePath = "Assets/_Game/Scenes/Bench_Explore.unity";
         const string Stem = "../reports/playtest/2026-12-09_exp1b_";
 
+        // EXP-2: six stills of the mood: low (the lake shore), middle (rolling ground), high (the ridge flank), two looks each,
+        // the character running in the CAM-1 moving framing
+        public static void Exp2()
+        {
+            EditorSceneManager.OpenScene(ScenePath);
+            var b = Object.FindAnyObjectByType<ExploreBench>(); b.Build(); var W = b.W; int Wd = 1280, Ht = 720;
+            var rt = new RenderTexture(Wd, Ht, 24); var tex = new Texture2D(Wd, Ht, TextureFormat.RGBA32, false);
+            void Shot(string name)
+            {
+                b.cam.targetTexture = rt; b.cam.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; b.cam.targetTexture = null;
+                if (name != null) System.IO.File.WriteAllBytes("../reports/playtest/2026-12-09_exp2_" + name + ".png", tex.EncodeToPNG());
+            }
+            void At(string name, Vector3 p, float yaw)
+            {
+                b.Put(p); b.Yaw = yaw; b.Pitch = Knobs.Get("master_cam_pitch_deg", 12f);
+                for (int i = 0; i < 45; i++) b.Tick(1f / 30f, Vector2.up, Vector2.zero, false, false, false); // 1.5 s of running: the gait and the snow settle
+                Shot(name); var f = b.Walker.position; Debug.Log($"EXP2 {name}: at {f}, ground {W.Sample(f.x, f.z):0.0} m");
+            }
+            At(null, new Vector3(W.Lake.x, 0f, W.Lake.y - W.LakeR - 30f), 0f); // warm the shaders
+            float px0 = W.PassX.Count > 0 ? W.PassX[0] : W.Size * 0.5f, rx = px0 + 120f, rz = W.RidgeZ(rx);
+            At("low_a", new Vector3(W.Lake.x, 0f, W.Lake.y - W.LakeR - 30f), 0f);          // toward the frozen lake
+            At("low_b", new Vector3(W.Lake.x + W.LakeR * 0.5f, 0f, W.Lake.y), 90f);        // on the ice, toward the shore
+            var st = W.Spots.Find(s => s.kind == ExploreWorld.Start).p;
+            At("mid_a", st + new Vector3(10f, 0f, -30f), 0f);                               // rolling ground by the start
+            At("mid_b", new Vector3(px0, 0f, W.RidgeZ(px0) - W.Half - 70f), 0f);           // the ridge and its pass ahead
+            Vector3 top = st; float topY = -99f; // the highest rolling ground away from the ridge wall (the wall itself is too steep to stand on)
+            for (float z = 40f; z < W.Size - 40f; z += 10f) for (float x = 40f; x < W.Size - 40f; x += 10f)
+            { float y = W.Sample(x, z); if (y > topY && W.RidgeDist(x, z) > W.Half * 2.5f && W.Open(new Vector2(x, z), 2f)) { topY = y; top = new Vector3(x, 0f, z); } }
+            At("high_a", top + new Vector3(0f, 0f, -12f), 0f);                              // up onto the highest rolling ground
+            At("high_b", top + new Vector3(0f, 0f, 4f), 180f);                              // from the top, looking back down
+            Debug.Log("EXP2 stills done");
+        }
+
         [MenuItem("Grand Engine/Explore/Build bench scene")]
         public static void BuildScene()
         {

@@ -12,8 +12,8 @@ namespace GrandEngine.Explore
     // a nest of Raider4Body raiders. Stand-in shapes only. Everything runs through Tick, so the capture tool drives it in batch.
     public class ExploreBench : MonoBehaviour
     {
-        public Shader tall; public Camera cam;
-        public ExploreWorld W; public Terrain Ter; public Transform Walker; public ParticleSystem Snow;
+        public Shader tall, flake; public Camera cam;
+        public ExploreWorld W; public Terrain Ter; public Transform Walker; public ParticleSystem Snow; public GrandEngine.MasterBody.MasterBody Body;
         public float Yaw, Pitch = 8f, GenMs, BuildMs, SweepT;
         public bool RadarOn;
         public readonly List<RadarThing> Things = new();
@@ -42,8 +42,11 @@ namespace GrandEngine.Explore
             Ter = Terrain.CreateTerrainGameObject(td).GetComponent<Terrain>();
             // EXP-1b: the ground uses the tall-things shader too: snow with a low noise, dark rock on faces over the walk limit, and
             // the height fog, so the ridge stands over the fog as a dark wall. Stand-in colours.
-            var gm = Tall(new Color(0.7f, 0.72f, 0.75f)); gm.SetColor("_Rock", new Color(0.07f, 0.075f, 0.085f));
+            var gm = Tall(new Color(0.7f, 0.72f, 0.75f)); gm.SetColor("_Rock", new Color(0.82f, 0.88f, 1f) * K("rock_grey")); // EXP-2: dark, but not a black hole: its faces still take the light
             gm.SetFloat("_RockNy", Mathf.Cos(K("walk_slope_deg") * Mathf.Deg2Rad)); gm.SetFloat("_Noise", K("ground_noise")); gm.SetFloat("_NoiseM", K("ground_noise_m"));
+            // EXP-2: rock breaks through on slopes well under the walk limit, in patches, and the faces are shaded so the ground has form in the fog
+            gm.SetFloat("_RockFrom", 1f - Mathf.Cos(K("rock_from_deg") * Mathf.Deg2Rad)); gm.SetFloat("_RockFull", 1f - Mathf.Cos(K("rock_full_deg") * Mathf.Deg2Rad));
+            gm.SetFloat("_RockBreak", K("rock_break")); gm.SetFloat("_Form", K("form")); gm.SetFloat("_FormPow", K("form_pow"));
             Ter.materialTemplate = gm; Ter.drawInstanced = false; Ter.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             Ter.transform.SetParent(transform); Ter.transform.position = new Vector3(0f, baseY, 0f); Ter.heightmapPixelError = 1f;
             Raider4Rig.GroundY = p => W.Sample(p.x, p.z);
@@ -86,8 +89,13 @@ namespace GrandEngine.Explore
             var wg = new GameObject("Walker"); wg.transform.SetParent(transform); Walker = wg.transform;
             Lamp(wg.transform, Vector3.up * 1.3f, K("lamp_m"), K("lamp"));
             Mood();
-            skin = Prim(PrimitiveType.Capsule, Vector3.zero, new Vector3(0.8f, 0.9f, 0.8f), Std(new Color(0.75f, 0.28f, 0.18f)), false).transform;
-            skin.SetParent(wg.transform); skin.localPosition = Vector3.up * 0.9f;
+            var kit = K("master") > 0.5f ? MasterKitLink.Load() : null; Body = null; // EXP-2: the character (CHAR-2 kit) in place of the capsule
+            if (kit && kit.model) { skin = new GameObject("Master").transform; skin.SetParent(wg.transform, false); Body = GrandEngine.MasterBody.MasterBody.Attach(skin.gameObject, kit); Pitch = Knobs.Get("master_cam_pitch_deg", 12f); }
+            if (!Body)
+            {
+                skin = Prim(PrimitiveType.Capsule, Vector3.zero, new Vector3(0.8f, 0.9f, 0.8f), Std(new Color(0.75f, 0.28f, 0.18f)), false).transform;
+                skin.SetParent(wg.transform); skin.localPosition = Vector3.up * 0.9f;
+            }
             if (!cam) cam = Camera.main;
             cam.farClipPlane = K("cam_far_m"); cam.clearFlags = CameraClearFlags.SolidColor;
             var st = W.Spots.Find(s => s.kind == ExploreWorld.Start).p; Put(st + new Vector3(4f, 0f, 0f));
@@ -116,6 +124,7 @@ namespace GrandEngine.Explore
             camK = 1f - Mathf.Exp(-dt / Mathf.Max(1e-3f, K("cam_smooth_s")));
             if (Snow && !Application.isPlaying) Snow.Simulate(dt, true, false, false);
             if (v.sqrMagnitude > 0.01f) skin.rotation = Quaternion.LookRotation(v);
+            if (Body) { Body.AimPoint = Walker.position + skin.forward * 10f + Vector3.up * 1.4f; Body.SetMove(v.magnitude, 0f, false); Body.Tick(dt); }
             if (plant) MakeMast(Walker.transform.position);
             if (level) LevelStep(dt); else leveling = false;
             foreach (var e in foes) Wander(e, dt);
@@ -181,9 +190,10 @@ namespace GrandEngine.Explore
             var sh = Snow.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = Vector3.one * box;
             var vl = Snow.velocityOverLifetime; vl.enabled = true; vl.space = ParticleSystemSimulationSpace.World;
             vl.x = K("snow_wind_v"); vl.y = -fall; vl.z = K("snow_wind_v") * 0.35f;
-            var pm = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")); pm.SetColor("_BaseColor", Color.white);
+            var fs = flake ? flake : Shader.Find("GrandEngine/ExploreFlake"); // EXP-2: small soft round points
+            var pm = new Material(fs ? fs : Shader.Find("Universal Render Pipeline/Particles/Unlit")); pm.SetColor("_BaseColor", Color.white);
             var pr = Snow.GetComponent<ParticleSystemRenderer>(); pr.sharedMaterial = pm;
-            pr.renderMode = ParticleSystemRenderMode.Stretch; pr.velocityScale = K("snow_streak_s"); pr.lengthScale = 1f; pr.maxParticleSize = K("snow_max_screen"); // short streaks, so the wind's slant reads
+            pr.renderMode = ParticleSystemRenderMode.Billboard; pr.maxParticleSize = K("snow_max_screen"); // EXP-2: round points, no streak rectangles; perspective makes far ones small
             Snow.Play();
         }
 
@@ -199,12 +209,15 @@ namespace GrandEngine.Explore
         public void Follow()
         {
             var feet = Walker.position; var q = Quaternion.Euler(Pitch, Yaw, 0f);
-            var pivot = feet + Vector3.up * Knobs.Get("fight_cam_up_m", 2.1f) + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * Knobs.Get("fight_cam_right_m", 1f);
-            var p = pivot - q * Vector3.forward * Knobs.Get("fight_cam_back_m", 4f);
+            bool m1 = Body && K("cam_master") > 0.5f; // EXP-2: the CAM-1 moving framing (master_cam_*) when the character is in
+            var pivot = feet + Vector3.up * (m1 ? Knobs.Get("master_cam_up_m", 1.8f) : Knobs.Get("fight_cam_up_m", 2.1f)) + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * (m1 ? Knobs.Get("master_cam_right_m", 0.4f) : Knobs.Get("fight_cam_right_m", 1f));
+            var p = pivot - (m1 ? Quaternion.Euler(0f, Yaw, 0f) : q) * Vector3.forward * (m1 ? Knobs.Get("master_cam_back_m", 1.85f) : Knobs.Get("fight_cam_back_m", 4f));
             float gy = W.Sample(p.x, p.z), want = Mathf.Max(p.y, gy + 0.5f); // EXP-1b: the camera's height (ground push included) follows through a short smoothing
             camY = camSnap ? want : camY + (want - camY) * camK; camSnap = false; p.y = Mathf.Max(camY, gy + 0.15f);
-            cam.transform.SetPositionAndRotation(p, q); cam.fieldOfView = Knobs.Get("fight_cam_fov", 60f);
-            IsoCamera.FogRange(Knobs.Get("fight_cam_back_m", 4f), Knobs.Get("fog_far_m", 110f), Knobs.Get("fog_start_frac", 0.1f), false, out var s, out var e);
+            cam.transform.SetPositionAndRotation(p, q); cam.fieldOfView = m1 ? Knobs.Get("master_cam_fov", 70f) : Knobs.Get("fight_cam_fov", 60f);
+            float s = K("fog_start_m"), e = Mathf.Max(s + 1f, K("fog_end_m")); // EXP-2: the bench's own fog: gone by about 80 m, near shapes clear (the curve)
+            Shader.SetGlobalFloat("_ExpFogCurve", K("fog_curve")); Shader.SetGlobalVector("_ExpFlake", new Vector4(K("snow_near_m"), K("snow_bright"), K("snow_soft"), 0f));
+            Shader.SetGlobalVector("_ExpFog", new Vector4(s, e, K("fog_tall_m"), feet.y));
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = s; RenderSettings.fogEndDistance = e;
             RenderSettings.fogColor = cam.backgroundColor = Sky; // EXP-1b: dark blue-grey dusk, the bench's own colour
             if (!Snow) return;
