@@ -1436,7 +1436,7 @@ ring1_snow_max_screen,0.012,"12-09: a snow flake is never drawn bigger than this
 ring1_snow_near_m,0.8,"12-09: snow flakes closer to the camera than about twice this fade out (m)"
 ring1_start_plain,0,"BASE-0: 1 = ring 1 starts on plain snow: no engine building, deck, stairs, footing or pod; only the first heat source and the bunk (0 = the engine stands there as before)"
 ring1_start_fuel_s,90,"BASE-0 plain start: seconds of fuel the first heat source starts lit with (the cold clock starts at once; one coal adds ring1_plain_burn_s). BASE-0b: 300 -> 90, out before the second sack of ore is home"
-ring1_plain_burn_s,60,"BASE-0b plain start: seconds one coal burns in the home fire (used instead of ring1_home_burn_s; a full sack of 10 coal = 10 minutes)"
+ring1_plain_burn_s,40,"BASE-0b plain start: seconds one coal burns in the home fire (used instead of ring1_home_burn_s). Lead call 12-09: 60 -> 40, a full sack of 10 coal = 6 min 40 s"
 ring1_plain_start_m,2.4,"BASE-0b plain start: a new world starts you this far north of the fire, facing it (a wake is still at the bunk)"
 ring1_fire_light_m,8,"BASE-0b the home fire light (plain start): range of the warm point light, m"
 ring1_fire_light_power,6,"BASE-0b the home fire light: its strength with fuel in hand"

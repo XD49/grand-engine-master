@@ -24,7 +24,7 @@ namespace GrandEngine
         public static int SavedPlain = -1;
         public static bool Plain => On && (SavedPlain >= 0 ? SavedPlain == 1 : PlainForTest >= 0 ? PlainForTest == 1 : kPlain.I == 1);
         public static float StartFuelS => Mathf.Max(0f, Knobs.Get("ring1_start_fuel_s", 90f));
-        public static float PlainBurnS => Mathf.Max(1f, Knobs.Get("ring1_plain_burn_s", 60f)); // a coal burns faster on a plain start
+        public static float PlainBurnS => Mathf.Max(1f, Knobs.Get("ring1_plain_burn_s", 40f)); // a coal burns faster on a plain start
         // BASE-0b: a new plain world starts you beside the fire, facing it (a wake is still at the bunk)
         public static Vector3 PlainStartPos => HomeHeatPos + new Vector3(0f, 0f, Knobs.Get("ring1_plain_start_m", 2.4f));
         public const float PlainStartYaw = 180f;
@@ -162,7 +162,7 @@ namespace GrandEngine
             lamp.transform.localPosition = Vector3.up * K("up_m", 1.5f); lamp.range = K("m", 8f); lamp.shadows = LightShadows.None;
             lamp.color = new Color(K("r", 1f), K("g", 0.55f), K("b", 0.22f));
             if (!Application.isPlaying) return;
-            var sh = Shader.Find("GrandEngine/FireGlow"); if (!sh) return;
+            var sh = Resources.Load<Shader>("Ring1/Ring1FireGlow"); if (!sh) sh = Shader.Find("GrandEngine/FireGlow"); if (!sh) return; // under Resources, so a build has it
             glow = Spot("HomeHeatGlow", glowMat = new Material(sh));
             // the snow's own shader (Art's frost ground) takes the sun only, so no real light can pool on it: the pool is drawn, a soft
             // warm round on the snow as wide as the light reaches, in step with the light

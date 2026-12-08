@@ -40,7 +40,7 @@ namespace GrandEngine.Tests
         public void ItShipsOff()
         {
             Assert.AreEqual(0f, Knobs.Get("ring1_start_plain", -1f), "ships off"); Assert.IsFalse(Ring1.Plain);
-            Assert.AreEqual(90f, Ring1.StartFuelS, 1e-3f); Assert.AreEqual(60f, Ring1.PlainBurnS, 1e-3f);
+            Assert.AreEqual(90f, Ring1.StartFuelS, 1e-3f); Assert.AreEqual(40f, Ring1.PlainBurnS, 1e-3f);
             Knobs.Set("ring1_start_plain", 1); Assert.IsTrue(Ring1.Plain);
             Ring1.OnForTest = 0; Assert.IsFalse(Ring1.Plain, "only under ring 1");
         }
@@ -52,8 +52,8 @@ namespace GrandEngine.Tests
             Ring1.Build(world.transform);
             var h = HomeHeat.I; Assert.IsNotNull(h, "the first heat source is a building at the start");
             Assert.IsTrue(h.Lit, "lit from the first second"); Assert.AreEqual(90f, h.FuelS, 0.01f, "ring1_start_fuel_s of fuel, not the old 10 coal");
-            Assert.AreEqual(60f, h.StoveBurnS, 1e-3f, "BASE-0b: a coal burns ring1_plain_burn_s on a plain start");
-            Assert.AreEqual(1, h.Coal, "90 s at 60 s a coal: one waiting, one burning with 30 s left"); Assert.AreEqual(30f, h.burnLeft, 0.01f);
+            Assert.AreEqual(40f, h.StoveBurnS, 1e-3f, "BASE-0b: a coal burns ring1_plain_burn_s on a plain start");
+            Assert.AreEqual(2, h.Coal, "90 s at 40 s a coal: two waiting, one burning with 10 s left"); Assert.AreEqual(10f, h.burnLeft, 0.01f);
             Assert.AreEqual(1, HomePoints, "one point in the one heat field");
             Assert.IsTrue(Heat.WarmAt(Ring1.HomeHeatPos + Vector3.right * 2f), "warm by the fire"); Assert.IsTrue(Heat.WarmAt(Ring1.WakePos), "you wake in its warmth");
             Assert.Less((Ring1.BunkPos - Ring1.HomeHeatPos).magnitude, Ring1.HomeWarmM, "the bunk stands beside it, inside its warmth");
@@ -115,7 +115,7 @@ namespace GrandEngine.Tests
             Knobs.Reload(); Assert.IsFalse(Ring1.Plain, "the knob is back at 0");
             Ring1.SavedPlain = Ring1Save.PeekPlain(); // what Bootstrap.Build does first
             Assert.AreEqual(1, Ring1.SavedPlain); Assert.IsTrue(Ring1.Plain, "a plain world loads plain with the knob at 0");
-            Assert.AreEqual(60f, HomeHeat.I.StoveBurnS, 1e-3f, "and keeps its own burn time");
+            Assert.AreEqual(40f, HomeHeat.I.StoveBurnS, 1e-3f, "and keeps its own burn time");
 
             Ring1.SavedPlain = -1; Kill(); foreach (var b in new System.Collections.Generic.List<Building>(Grid.all)) if (b != null) Grid.Remove(b);
             Ring1.Build(world.transform); Assert.IsFalse(Ring1Save.Capture().plain); Assert.IsTrue(Ring1Save.Save()); // a world with the engine
