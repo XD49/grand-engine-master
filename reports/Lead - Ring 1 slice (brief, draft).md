@@ -1,16 +1,16 @@
 # Ring 1 slice: the whole loop in small (DRAFT for approval)
 
-Written by the Lead on Tue 8 Dec 2026 from talks 16 to 20. The director agreed to ring 1 as the first slice. This brief is not in the roadmap and no department works from it before the plan is approved at the reset (Fri 11 Dec 22:00).
+Written by the Lead on Tue 8 Dec 2026 from talks 16 to 21 (revised after talk 21: belts give no heat, so no shafts along belts). The director agreed to ring 1 as the first slice. This brief is not in the roadmap and no department works from it before the plan is approved at the reset (Fri 11 Dec 22:00).
 
 ## What it is
 
-The base plus one ore field outside it. The player takes that field through three stages by their own effort: carry by hand, push a cart, then carry the heat out and wall the field in. Nothing is scripted and nothing is announced.
+The base plus one ore field outside it. The player takes that field through three stages by their own effort: carry by hand, push a cart, then a drill and a belt. The field stays a separate place to defend. Nothing is scripted and nothing is announced.
 
 ## What it must prove
 
 1. Going out into the cold for ore is tense, not a chore.
 2. Defending a small separate place is fun.
-3. Taking that place inside your own wall feels earned.
+3. The belt at the end feels earned, and the field still feels like a place of its own.
 
 If one of these fails, the direction changes before ring 2 is built.
 
@@ -38,7 +38,7 @@ If one of these fails, the direction changes before ring 2 is built.
 |---|---|---|---|---|
 | 1. Hand | Pick and a sack | 10 ore | about 60 s, safe on one meter | nothing |
 | 2. Cart | Push cart, slower walk | 60 ore | about 95 s, longer than one meter | 30 ore (three hand trips) |
-| 3. Heat | Long ground shafts, a wall, a belt | belt | no trips | 300 ore (five cart trips) |
+| 3. Belt | A drill at the field and a belt home | belt | no trips | 300 ore (five cart trips) |
 
 The cart trip is longer than the warmth meter on purpose. The player must build a small **field burner** at the ore: it refills warmth, and its heat draws machines. That burner is the mini outpost.
 
@@ -46,7 +46,7 @@ The cart trip is longer than the warmth meter on purpose. The player must build 
 
 | Thing | Starting value |
 |---|---|
-| What draws them | a lit field burner (and later the walled field) |
+| What draws them | heat: the lit field burner, later the drill |
 | How often | one visit for every 4 to 6 minutes the burner is lit |
 | Who comes | 2 or 3 small machines out of the fog |
 | What they do | go for the burner and put it out; hit the player if close |
@@ -55,11 +55,16 @@ The cart trip is longer than the warmth meter on purpose. The player must build 
 
 Unlit, the field is quiet but the cart trip cannot be finished warm. That is the first heat-as-bait choice.
 
+## The heat rule (director, talk 21)
+
+- Every machine has a heat number. Machines that give heat (burner, drill, smelter) draw the machines of the world and warm the player nearby.
+- Belts give no heat, so nothing attacks them and they can cross the cold. No shaft has to follow a belt.
+- The heat of a site, added up, decides how often and how hard it is visited.
+
 ## The end of ring 1
 
-- The long shaft is a part you craft and place, tile by tile, to the field. It loses heat with distance and reaches about 150 m from the heat source, so it can take in near sites only.
-- Belts only run inside heat.
-- Machines go for heat sources, not for shafts or belts.
+- The drill and the belt are parts you craft and place yourself. The field keeps its own heat and its own defence; it is never taken into the base.
+- The drill runs hotter than the burner, so the visits grow: about 4 machines every 3 to 4 minutes. A second turret and a low wall are the answer.
 - The next recipe needs a material that is not in this field. That is the only pointer to ring 2.
 
 ## Time
@@ -68,14 +73,14 @@ Unlit, the field is quiet but the cart trip cannot be finished warm. That is the
 |---|---|
 | Hand stage | 10 to 15 minutes |
 | Cart stage | 20 to 30 minutes |
-| Heat stage | about 15 minutes |
+| Belt stage | about 15 minutes |
 | Whole slice | 60 to 90 minutes |
 
 ## What it changes in today's game
 
 - **A locked row changes.** On 2 Dec the director asked that the first heat stage reaches some ore. In this slice the first ore is outside the warm area, with only a scrap pile inside. This needs the director's yes.
-- New: the warmth meter, the cart, the field burner, the long shaft, heat-drawn visits in place of clock raids, one blizzard.
-- Reused: ore, belts, ground shafts, the turret, the hand gun, the fog, the small raiders.
+- New: the warmth meter, the cart, the field burner, a heat number per machine, heat-drawn visits in place of clock raids, one blizzard.
+- Reused: ore, belts, the drill, the turret, the hand gun, the fog, the small raiders.
 - Item value: this slice uses 1 ore worth more (small loads matter). The exact factor is tested here.
 
 ## Not in the slice
@@ -86,5 +91,6 @@ Ring 2, the vehicle, real outposts, the siren board, new enemy models, the heat 
 
 1. Yes or no to moving the first ore outside the warm area.
 2. Are the three proof questions the right ones.
+3. What ground shafts are for now (Lead: only to spread warmth inside the base, or dropped).
 
 All numbers are starting values for a test. The Coder estimates the work after approval.

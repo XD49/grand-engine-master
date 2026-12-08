@@ -84,3 +84,8 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 - Lead: agrees. "Chapter", "phase" and "ring" are planning words only and never appear in the game. Proposals (not agreed): every unlock is a thing you craft and place, gated only by materials (the next recipe needs something from further out); shafts lose heat with distance, so they reach near sites only and far sites need their own burner; enemies go for heat sources, not shafts; the longer shaft costs ore hauled by cart, so the effort pays for it.
 
 - Director (8 Dec, after talk 20): "agree ring 1". Lead wrote the slice brief: `reports/Lead - Ring 1 slice (brief, draft).md` (draft, awaits his approval; it changes the locked 2 Dec row that the first heat stage reaches ore).
+
+## Talk 21 (8 Dec, afternoon): belts give no heat (director)
+
+- Director: enemies attack what gives heat (smelter, drill, the base heater). Belts give no heat, so they are not attacked; the mining area and the starter base can stay separate and the belt joins them later with nothing to solve. Every piece of equipment later gets a heat radiation number; that is how we react with the world. No shafts carrying heat along belts ("very annoying").
+- Lead: agrees; simpler than the Lead's rule "belts only run inside heat", which is withdrawn, and it replaces the talk 19 heat upgrade that takes the field in. Lead's cautions: a belt of any length could replace the vehicle and the rail in ring 2 (answer as in Factorio: cost and throughput make rail win over distance; to test); the role of ground shafts is open. Ring 1 brief revised.

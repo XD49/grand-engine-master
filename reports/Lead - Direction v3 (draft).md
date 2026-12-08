@@ -27,6 +27,8 @@ Talk 19 (director): in phase 1 the near field is separate from the base and has 
 
 Talk 20 (director): nothing is scripted. The base does not grow by itself; the player unlocks a way to carry heat further and places it himself (heat shafts with a longer reach). Chapters, phases and rings are planning words only. Progress comes from the player's own effort, as in Minecraft and Subnautica.
 
+Talk 21 (director): every machine has a heat number; machines come for what gives heat. Belts give no heat, so they are not attacked and need no shaft beside them. The mining area and the base stay separate; the belt simply joins them later. This replaces the talk 19 idea of taking the field in with a heat upgrade, and the Lead's rule "belts only run inside heat".
+
 ## The three things that want to kill you
 
 - **The cold.** A warmth meter drains away from heat; when it is empty, health drains. Machines stop without heat.
