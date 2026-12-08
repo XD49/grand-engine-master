@@ -21,6 +21,8 @@ An outpost is the permanent, upgraded version of an expedition (director, talk 1
 
 Chapters and rings (director, talk 17): chapter 1 is the base (factory and defence). Chapter 2 opens the first ring: an expedition kit, a few trips on foot, then a vehicle, with more than one resource to fetch. Chapter 3 turns the ring 2 sites into automatic outposts while a deeper ring opens. Each ring is one step behind the next.
 
+The loop in small (director, talk 18): already in chapter 1 the ore lies outside the base at walking distance, as a mini outpost. Carry by hand, then push a cart, then a better way to bring it in, and defend the field. Ring 2 is the same loop at a larger scale. The full game has 4 rings; we start with 2.
+
 ## The three things that want to kill you
 
 - **The cold.** A warmth meter drains away from heat; when it is empty, health drains. Machines stop without heat.
