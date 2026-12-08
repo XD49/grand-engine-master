@@ -1050,3 +1050,5 @@ ring1_home_burn_s,60,"Ring 1 R11: seconds one coal burns in the home heat source
 ring1_home_fuel_cap,20,"Ring 1 R11: coal the home heat source holds"
 ring1_home_fuel_start,10,"Ring 1 R11: coal in the home heat source at the start (about 10 minutes of warmth)"
 ring1_home_reach_m,3,"Ring 1 R11: standing this close to the home heat source feeds it sack coal, m"
+ring1_belt_ore,4,"Ring 1 R7: iron ore one belt tile costs when no belt is in stock, paid as it is laid (sack first, then a towed sledge)"
+ring1_belt_speed_mult,0.5,"Ring 1 R7: belt speed under ring 1, a share of belt_speed (half of today's belt)"
