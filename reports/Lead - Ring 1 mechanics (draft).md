@@ -126,7 +126,7 @@ The Lead's "Drinker" proposal (kneels, drains, leaves when fed) is withdrawn. Di
 | A raid ends | when every enemy is dead or every building of the site is gone |
 
 - Raids are still drawn by a site's heat (section 7). Heat decides when and how many; once they arrive, rule 1 decides what they hit.
-- One kind only in pass 1, on today's small raider model. No new art.
+- One kind only in pass 1. **Four-legged (director, 8 Dec): "since they're quite fast, let's have them as four-legged something first."** The project has no four-legged model, so pass 1 uses a grey-box one built from plain boxes (a body, four legs that swing, one lantern). A real model is art work for after the test.
 - The bunk's warm spot cannot be destroyed, so a lost base is not a dead end.
 - Lead's proposals, not agreed: a destroyed building leaves a wreck that gives back half its cost; walls count as buildings, so a wall in front is hit first; the energy an enemy takes from an explosion shows as its lantern flaring and heals it a little.
 - **Belts (director, 8 Dec, for the test): belts are destroyed too.** "Never try never know. We decide later. We might end up building a wall around it." A belt tile still gives no heat and calls no raid, but once a raid is there it is a building like any other. Starting value: 2 s to destroy one tile.

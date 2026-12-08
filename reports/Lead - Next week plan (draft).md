@@ -150,3 +150,8 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 
 - Director: try it with belts destroyed too; "never try never know", decide later; we might end up building a wall around it. Walls are the player's own choice: a wall means a bigger place to protect, and ore further away creates a decision about managing resources.
 - Lead: recorded as a trial (lock row dir-ring1-belts-destroyed-trial). Belts still give no heat and call no raid. The plan for the reset is now complete: week plan, ring 1 brief, mechanics sheet, player walk-through.
+
+## Talk 34 (8 Dec, evening): four-legged first enemy; tokens for the website (director)
+
+- Director: the first enemy is fast, so make it a four-legged something first. He also asked whether about 20% of next week's tokens can go to his website project, and whether that is too much.
+- Lead: four-legged recorded; no such model exists, so pass 1 uses a grey-box one. On tokens: frank answer given (nothing is spare; pass 1 already grew about 40%); options put to him: 10% firm for the website, or 20% taken from the held-back 10% and from tuning (25% to 15%). Awaits his choice.
