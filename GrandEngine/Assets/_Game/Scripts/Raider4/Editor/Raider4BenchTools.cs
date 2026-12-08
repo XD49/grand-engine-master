@@ -75,6 +75,51 @@ namespace GrandEngine.Raider4Bench
             enc.Dispose(); Physics.simulationMode = prev;
         }
 
+        // RAID-5: set the four 128 px textures to point filter and make the three skin materials in Resources/Raider4
+        [MenuItem("Grand Engine/Raider4/Build skin")]
+        public static void BuildSkin()
+        {
+            const string tx = "Assets/_Game/Art/Raider4/tex/";
+            Texture2D Tex(string n)
+            {
+                var ti = (TextureImporter)AssetImporter.GetAtPath(tx + n + ".png");
+                ti.filterMode = FilterMode.Point; ti.wrapMode = TextureWrapMode.Repeat; ti.maxTextureSize = 128; ti.textureCompression = TextureImporterCompression.Uncompressed; ti.mipmapEnabled = true; ti.SaveAndReimport();
+                return AssetDatabase.LoadAssetAtPath<Texture2D>(tx + n + ".png");
+            }
+            var frost = Tex("P_frost_albedo"); var sh = Shader.Find("GrandEngine/Raider4Skin");
+            foreach (var (name, tex) in new[] { ("armour", "P_try_PH_blued_albedo"), ("body", "P_steel_lo_albedo"), ("joint", "P_scrap_albedo") })
+            {
+                string path = "Assets/_Game/Resources/Raider4/Skin_" + name + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (!m) { m = new Material(sh); AssetDatabase.CreateAsset(m, path); }
+                m.shader = sh; m.SetTexture("_MainTex", Tex(tex)); m.SetTexture("_Frost", frost); EditorUtility.SetDirty(m);
+            }
+            AssetDatabase.SaveAssets(); Debug.Log("RAID5 skin built");
+        }
+
+        // RAID-5 stills: front, side, stab, death pieces; each the red model (left) beside the steel skin (right)
+        public static void SkinStills()
+        {
+            BuildSkin(); UnityEditor.SceneManagement.EditorSceneManager.OpenScene(ScenePath);
+            var b = Object.FindAnyObjectByType<Raider4Bench>(); var prev = Physics.simulationMode; Physics.simulationMode = SimulationMode.Script;
+            var rt = new RenderTexture(1280, 720, 24); var tex = new Texture2D(1280, 720, TextureFormat.RGBA32, false); var both = new Texture2D(2560, 720, TextureFormat.RGBA32, false);
+            foreach (var (name, at, look) in new[] { ("front", new Vector3(1.6f, 1.5f, 4.2f), 0.9f), /* twice: the first render warms the shaders up */ ("front", new Vector3(1.6f, 1.5f, 4.2f), 0.9f), ("side", new Vector3(4.6f, 1.4f, 0.3f), 0.8f), ("stab", new Vector3(3.6f, 1.6f, 3.2f), 0.9f), ("pieces", new Vector3(4f, 3.2f, -4.5f), 0.2f) })
+            {
+                for (int k = 0; k < 2; k++)
+                {
+                    Knobs.Set("raider4_skin", k); Random.InitState(7); b.Build(); var r = b.Rig; const float dt = 1f / 30f;
+                    for (float t = 0f; t < 1f; t += dt) r.Step(dt);
+                    if (name == "stab") { b.target.gameObject.SetActive(true); b.target.position = new Vector3(0.3f, 0.9f, 2.4f); r.Target = b.target; r.Stab(); for (float t = 0f; t < Knobs.Get("raider4_stab_windup_s", 0.3f) + Knobs.Get("raider4_stab_strike_s", 0.12f); t += dt) r.Step(dt); }
+                    else b.target.gameObject.SetActive(false);
+                    if (name == "pieces") { r.Die(); for (float t = 0f; t < 2.5f; t += dt) { Physics.Simulate(dt); Raider4Pieces.Tick(dt); } }
+                    b.cam.transform.position = at; b.cam.transform.LookAt(Vector3.up * look); b.cam.fieldOfView = 50f;
+                    b.cam.targetTexture = rt; b.cam.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply(); RenderTexture.active = null; b.cam.targetTexture = null;
+                    both.SetPixels(k * 1280, 0, 1280, 720, tex.GetPixels());
+                }
+                both.Apply(); System.IO.File.WriteAllBytes("../reports/playtest/2026-12-09_raid5_" + name + ".png", both.EncodeToPNG());
+            }
+            Knobs.Reload(); Raider4Pieces.Clear(); Physics.simulationMode = prev; Debug.Log("RAID5 stills done");
+        }
+
         static void Walk(Transform t, int d, StringBuilder sb)
         {
             sb.Append(new string(' ', d * 2)).Append(t.name)
