@@ -2,6 +2,8 @@
 
 Written by the Lead on Tue 8 Dec 2026 from talks 16 to 21 (revised after talk 21: belts give no heat, so no shafts along belts). The director agreed to ring 1 as the first slice. **Director, 8 Dec: "Yes. First ore outside. Test the idea of expedition to gather resource for factory. Ring one."** The numbers are still starting values. No department starts before the reset (Fri 11 Dec 22:00); the Lead turns this into jobs for that day.
 
+The newest numbers are in `reports/Lead - Ring 1 mechanics (draft).md`; where the two differ, the mechanics sheet wins.
+
 ## What it is
 
 The base plus one ore field outside it. The player takes that field through three stages by their own effort: carry by hand, push a cart, then a drill and a belt. The field stays a separate place to defend. Nothing is scripted and nothing is announced.
@@ -51,7 +53,7 @@ The cart trip is longer than the warmth meter on purpose. The player must build 
 | Who comes | 2 or 3 small machines out of the fog |
 | What they do | go for the burner and put it out; hit the player if close |
 | Player's answer | the hand gun, one turret at the field, turning the burner off |
-| At home | one blizzard in the slice, no waves on a clock |
+| At home | the base is a site like any other and is visited for its heat (director, 8 Dec); one blizzard; no waves on a clock |
 
 Unlit, the field is quiet but the cart trip cannot be finished warm. That is the first heat-as-bait choice.
 

@@ -19,10 +19,10 @@ The player must be able to do all of this in one sitting of 60 to 90 minutes:
 1. Start in a small warm base with a scrap pile and build the first tools.
 2. Walk out into the cold, lose warmth, and reach the ore field 80 m away.
 3. Mine by hand and carry a sack home. Die if the warmth runs out.
-4. Build a cart and haul bigger loads.
+4. Build the sledge and haul bigger loads.
 5. Craft a better heater (the cold upgrade) and stay out longer.
 6. Build a field burner at the ore to stay warm there.
-7. Be visited by machines that come for that heat, and fight them with the gun and a turret.
+7. Be visited by machines that come for heat, at the field and at home, and fight them with the gun and a turret.
 8. Place several drills and pay for a belt home, tile by tile.
 9. See the visits grow with the heat of the drills, and hold the field.
 10. Reach a recipe that needs a key part that is not in this field. That is the end of the slice.
@@ -66,11 +66,12 @@ Last week we went deep on parts (speed work, the recode) and never closed a loop
 | R1 | Branch and tag; ore out of the warm area, scrap pile in, field at 80 m | Coder 1 |
 | R2 | Warmth: drain in the cold, two warnings, refill at heat, death and return, one bar; heater II as the cold upgrade | Coder 2 |
 | R3 | Hand mining and the sack | Coder 1 |
-| R4 | The cart | Coder 1 |
+| R4 | The sledge (our own slow hauler) | Coder 1 |
 | R5 | The field burner | Coder 2 |
 | R6 | Heat number per machine; visits come for heat, ignore belts; no clock raids | Coder 2 |
 | R7 | Many drills per field; slow belts paid per tile | Coder 1 |
 | R8 | The key part recipe that ends the slice | Coder 1 |
+| F1 | Feedback for every mechanic at mockup level (table in the mechanics sheet): what you see and hear | Each coder with their own job; today's sounds reused |
 | R9 | One blizzard | Coder 2, only if tokens allow |
 | Q1 | A bot run that walks the ten steps, on every merge into the branch | QA on PC1 |
 
@@ -91,7 +92,7 @@ This is a plan, not a promise: I cannot measure a job's cost before it runs. The
 
 1. The blizzard (R9).
 2. The key part (R8): the slice then ends when the belt runs.
-3. The cart's own model and physics: it becomes a bigger sack that slows the walk.
+3. The sledge's own model and physics: it becomes a bigger sack that slows the walk.
 4. Growth of visits with heat (R6 keeps a fixed visit).
 
 The ten steps stay; only their depth is cut.

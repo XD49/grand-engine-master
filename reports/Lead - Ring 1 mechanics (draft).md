@@ -10,7 +10,7 @@ Written by the Lead on Tue 8 Dec 2026. Asked for by the director: "identify all 
 | 2 | Warmth upgrade | Subnautica oxygen tanks | New |
 | 3 | Death and return | Valheim | Changed |
 | 4 | Hand mining and the sack | Valheim | New |
-| 5 | The cart | Valheim | New |
+| 5 | The sledge (our own slow hauler) | Our own; numbers checked against Valheim's cart | New |
 | 6 | The field burner | Valheim campfire | New |
 | 7 | Heat number and visits | Factorio pollution and biter attacks | New |
 | 8 | What a visitor does | Factorio biters, our Siphon rules | Changed |
@@ -19,6 +19,7 @@ Written by the Lead on Tue 8 Dec 2026. Asked for by the director: "identify all 
 | 11 | Key part | Create blaze burner, Subnautica blueprints | New |
 | 12 | Finding your way | Subnautica beacons | Nothing to build in ring 1 |
 | 13 | Blizzard | Frostpunk storm | New, first to cut |
+| 14 | Feedback for every mechanic | none | New (mockup level) |
 
 ## 1. Warmth meter (Subnautica oxygen)
 
@@ -55,15 +56,22 @@ In Subnautica bigger tanks are the first thing you craft, and each one lets you 
 - The sack holds 10 ore. No weight system.
 - With the item value idea, 10 ore is a useful amount: one trip buys a real thing.
 
-## 5. The cart (Valheim)
+## 5. The sledge (our own design; director, 8 Dec: "a very slow vehicle that carries a large amount of ore")
 
-In Valheim you pull a cart that slows with its load and stays in the world.
+A heavy ore sledge on runners, pulled on a harness so the hands stay free. Each number is chosen for what it does to play:
 
-- Holds 60 ore.
-- Walking speed with the cart: 60%.
-- Let go to fight; take hold again to move.
-- It cannot go in a pocket. Visitors ignore it.
-- Cost: 30 ore.
+| Number | Value | What it does |
+|---|---|---|
+| Load | 60 ore (6 sacks) | One trip buys a real thing (a heater, 15 tiles of belt). |
+| Speed | 50% of walking (2.5 m a second) | The 80 m crossing takes 32 s instead of 16 s: twice as long in the open. |
+| No running | always | You cannot flee with it. You choose: leave the ore or stand and fight. |
+| Unhook | 1 s | Leaving it is a decision, not an accident. |
+| Filling it | 2 s for one ore, about 2 minutes for a full load | Longer than the warmth meter, so the field burner becomes necessary. |
+| Cost | 30 ore | Three hand trips. |
+
+- A full trip is about 3 minutes for 60 ore. By hand the same ore takes 6 trips and about 6 minutes. So the sledge doubles the rate, and pays for it with exposure.
+- The sledge is cold and gives no heat. Visitors ignore it.
+- Lead's note for ring 2: the first real vehicle is the same idea with an engine, and an engine gives heat.
 
 ## 6. The field burner (Valheim campfire)
 
@@ -78,18 +86,18 @@ In Factorio every machine gives off pollution, and biters attack when enough of 
 
 | Machine | Heat number |
 |---|---|
+| Home heat source | 10 |
 | Field burner | 10 |
 | Drill | 15 |
-| Smelter | 20 |
-| Home heat source | 40 |
-| Belt, wall, turret, chest | 0 |
+| Smelter | 5 |
+| Belt, wall, turret, chest, sledge | 0 |
 
 - A site is all the machines close together. Its heat is the sum.
-- Time between visits = 3000 divided by the site's heat, in seconds, never under 3 minutes or over 6.
-- Size of a visit = 2, plus 1 for every 25 heat.
-- Example: a burner alone (10) gives 2 visitors every 5 minutes. A burner and 4 drills (70) gives 4 or 5 visitors every 3 minutes.
+- Time between visits: 6 minutes, less 1 minute for every 25 heat, never under 3 minutes.
+- Size of a visit: 1, plus 1 for every 15 heat.
+- Examples: a burner alone (10) gives 2 visitors about every 5 and a half minutes. A burner and 4 drills (70) gives 5 or 6 visitors about every 3 minutes.
 - A site with no heat gets no visits.
-- Home in the slice: visits switched off, or one late visit, so the test is about the field. (Lead's choice; the director may want home visits on.)
+- **The home base is a site like any other (director, 8 Dec: "enemy come to home base too").** At the start (heat 10) it gets 2 visitors about every 5 and a half minutes; with two smelters (20) the same pair comes a little sooner. Visitors that drain the home heat source leave the base cold.
 
 ## 8. What a visitor does (Factorio biters, our Siphon rules)
 
@@ -124,6 +132,26 @@ In Factorio every machine gives off pollution, and biters attack when enough of 
 - A wind sound 30 seconds before.
 - For 3 minutes: warmth drains twice as fast and sight is halved.
 - Once in the slice.
+
+## 14. Feedback for every mechanic (director, 8 Dec: visual or sound feedback, mockup is fine)
+
+A tester must be able to read every mechanic without being told. Mockup level: plain shapes, today's sounds reused.
+
+| Mechanic | What you see | What you hear |
+|---|---|---|
+| Warmth | One bar; frost creeping in from the screen edges under 30 s | Breathing gets harder; a tick at 30 s and at 10 s |
+| Refill | The bar fills; frost clears | A soft rush of warm air |
+| Heater tier | A small I or II next to the bar | none |
+| Death | Screen whitens out; your sack is left with a small flag | Wind, then silence |
+| Hand mining | Chips fly on each hit; a count on the sack (7/10) | A pick strike for each ore |
+| Sledge | The ore pile on it grows; a count (40/60) | Runners scraping; a creak when full |
+| Field burner | Fire and a pool of light; a fuel needle | Crackle; a cough when fuel is low |
+| Heat number | A number on each machine while building; the site's total at its heat source | none |
+| Visit coming | Nothing on screen: no marker, no arrow | A far call from the direction they come, about 20 s before |
+| Draining | Frost spreads over the machine; its light dies | A long hiss |
+| Belt cost | The price runs up as you drag the belt out | A click for each tile |
+| Key part | A dark outline with no name in the recipe | none |
+| Blizzard | The fog closes in; snow streaks | Rising wind 30 s before |
 
 ## Not designed here
 

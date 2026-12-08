@@ -125,3 +125,8 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 
 - Director: "Agree with one addition. Cold upgrade. Same as Subnautica oxygen. This is the cap of how far we can walk out and mine or explore." Also: identify all new game mechanics and design each, or reference another game.
 - Lead: week plan marked approved, now ten steps (heater II added). Mechanics sheet written: `reports/Lead - Ring 1 mechanics (draft).md` (13 mechanics, each with its reference game and a first rule). Jobs go out at the reset, Fri 11 Dec 22:00.
+
+## Talk 29 (8 Dec, evening): our own cart, feedback for everything, enemies at home too (director)
+
+- Director: (1) the cart can be our own design: a very slow vehicle that carries a large amount of ore; reference the numbers (for example speed) for the effect they have on play. (2) Every feature needs visual or sound feedback, mockup is fine, including mock UI: whatever testers need to experience the loop. (3) Enemies come to the home base too.
+- Lead: mechanics sheet updated: the sledge (60 ore, half walking speed, no running, hands free) with each number tied to its effect; a feedback table (see / hear) for every mechanic and job F1 in the week plan; the home base is a site like any other, heat numbers lowered so the start is survivable (home source 10, smelter 5). Lead's worry noted: feedback work comes out of the same pass 1 share.
