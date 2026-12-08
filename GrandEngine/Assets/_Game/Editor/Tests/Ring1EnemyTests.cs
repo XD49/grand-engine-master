@@ -20,7 +20,7 @@ namespace GrandEngine.Tests
             foreach (var g in Gleaner.All.ToArray()) if (g) Object.DestroyImmediate(g.gameObject);
             if (en) Object.DestroyImmediate(en.gameObject);
             Engineer.I = null; en = null;
-            Ruin.ClearAll(); Raider.All.Clear(); Gleaner.All.Clear(); Raider.PackReset(); Grid.Clear(); Cmds.Reset(); Players.Reset(); Heat.Points.Clear(); FreshStatics.End();
+            Ruin.ClearAll(); Raider.All.Clear(); Gleaner.All.Clear(); Raider.PackReset(); Grid.Clear(); Cmds.Reset(); Players.Reset(); Heat.Points.Clear(); Knobs.Reload(); FreshStatics.End();
         }
         static void Quiet() => UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // rubble, gibs and Remove use Destroy
         static Vector3 W(Vector2Int t, float dx, float dz = 0f) => Grid.ToWorld(t) + new Vector3(dx, 0f, dz);
@@ -89,6 +89,7 @@ namespace GrandEngine.Tests
             for (float t = 0f; t < 10f && !en.Dead; t += 0.05f) { Run(0.05f); if (en.hp < hp - 0.01f) hitsTaken++; hp = en.hp; }
             Assert.IsTrue(en.Dead, "it kills the player"); Assert.AreEqual(4, hitsTaken, "in 4 hits");
 
+            Knobs.Set("ring1_enemy_plates", 0); // RAID-4: the bare body's rule (with plates it is 7: Raid4Tests)
             var r2 = Ring1Enemy.Spawn(1, W(T, 30f))[0];
             for (int i = 0; i < 4; i++) Sides.Hit(r2, Fight.GunDamage, Vector3.forward, null);
             Assert.IsFalse(r2.dead, "4 hits: still up");
