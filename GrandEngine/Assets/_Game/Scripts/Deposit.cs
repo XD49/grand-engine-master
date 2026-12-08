@@ -373,6 +373,7 @@ namespace GrandEngine
     // Factorio's two crafts) and take from its output; the window puts and takes by hand; a belt at its front still gets the output.
     public class Smelter : Machine
     {
+        public override float HeatNumber => Knobs.Get("ring1_heat_smelter", 5f); // R6b
         public OreType? oreType; public int oreN;   // the ore slot (one kind at a time)
         public int fuelN;                            // coal waiting
         public OreType? outType; public int outN;   // the output slot
