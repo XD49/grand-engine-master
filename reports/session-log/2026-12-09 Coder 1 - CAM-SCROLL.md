@@ -11,6 +11,7 @@ Full edit-mode suite on that tip: **376 passed / 0 failed / 1 skipped**.
 | 086fb8c6 | c. `master_run_v` 6 -> 4.5. |
 | 07683fb7 | e. SAVE-1: a save of another version is not loaded: a warning line, a fresh world, the file kept (`Ring1Save.CurrentVersion` 1). Test added. |
 | 52ccb41f | d. Dusk sky: new `GrandEngine/DuskSky` sky shader = the render fog colour at the horizon, x0.8 overhead (`ring1_dusk_sky_grad/top/band`). `ring1_dusk_fog_end_frac` 0.7. Snow flakes fade out from 10 m to 22 m, and flakes above eye height fade sooner (`ring1_snow_fade_*`). Ore glint: smoothness 0.62, metallic 0.45 under ring 1 (`ring1_ore_smooth/metal`). |
+| (latest) | Snow: flakes capped at 1.2% of the screen (`ring1_snow_max_screen`), flakes at the lens fade (`ring1_snow_near_m` 0.8), storm streak 0.09 -> 0.05. Still: `c1-snow-small-calm-vs-storm.png` (storm streak still 0.09 in that still). |
 | b7477a10, bfa422fe | Tests: MasterTests now expects 4.5. The storm tests already set their own knob on the tip, so I dropped my duplicate line. |
 
 ## Stills (reports/playtest/)
