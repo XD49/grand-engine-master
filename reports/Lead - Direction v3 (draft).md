@@ -12,7 +12,7 @@ A small, hard base in a frozen post-cyberpunk world where heat is everything, an
 |---|---|---|
 | Base | Factorio logic, about a quarter of the size | Makes heat, gear and supplies for going out |
 | Exploration | Subnautica | The reason to leave: each zone further out is colder and holds what the base cannot make |
-| Threat | Subnautica horror | Few machines, each memorable; mostly avoided, not farmed |
+| Threat | Subnautica horror, plus planned hunts | Few machines, each memorable; avoided, or killed by a plan |
 
 ## Rules agreed in the talks
 
@@ -22,7 +22,8 @@ A small, hard base in a frozen post-cyberpunk world where heat is everything, an
 - Third person everywhere. The top build view only works near a placed respawn item (base or outpost).
 - No timed wave raids. Heat attracts single visitors and rare big events.
 - Outside has three kinds of time: travel (quiet), hunting (small machines), and a chosen assault.
-- Some machines in every zone are above your level and must be avoided.
+- Some machines in every zone are above your level. No stealth system: they sense heat, not sight, so you avoid them by distance and route.
+- Carried weapons lag behind the progression. A big machine is killed by a planned hunt: lure it with heat onto ground you prepared with traps and turrets from the base.
 - Enemies are machines. Look: "Elden Ring cyberpunk", machine faith and war, halo rings, exposed cable and dead screens.
 
 ## The Lead's proposals (not agreed yet)
@@ -55,6 +56,6 @@ A small, hard base in a frozen post-cyberpunk world where heat is everything, an
 
 1. Cold: a warmth meter on the factory that exists today. Is fetching ore and running back tense?
 2. One trip: no map, one beacon, one ore field further out. Is finding the way home frightening and satisfying?
-3. One encounter: one machine you cannot kill on a route you must cross. Is hiding from it fun?
+3. One hunt: one machine your gun cannot kill. Is luring it with heat into a trap you built fun?
 
 If one of these is not fun, the direction changes before more is built.
