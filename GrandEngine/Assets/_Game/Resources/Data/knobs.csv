@@ -1206,3 +1206,4 @@ master_mouse_deg,0.12,"Coder 2 CHAR-1 (MasterBody): bench: mouse x to yaw (deg p
 ring1_enemy_raider4,1,"RAID-3: 1 = the ring 1 enemy wears the four-legged raider body (Raider4Body: spike stab, falls to pieces); 0 = the grey box"
 ring1_enemy_stab_wait_s,0.4,"RAID-3: after the windup the hit waits for the spike tip (OnStabHit) at most this long, then lands anyway (if still in reach)"
 ring1_end_drill_ore,400,"Job 2d (Lead call: the end came at 14 min): ore the drills must have mined in ring 1 before the Heater III try counts; with heater_iii at 40 bars it keeps the end past about minute 35"
+master_body_on,1,"Coder 1 CHAR-2: the ring 1 player wears the masked Master body (0 = the yellow capsule)"

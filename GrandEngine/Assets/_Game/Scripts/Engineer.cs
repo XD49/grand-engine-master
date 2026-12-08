@@ -73,6 +73,8 @@ namespace GrandEngine
         public string Hint { get; private set; } = "";
         public bool HintPick { get; private set; } // job 2e: the prompt band draws the pick-up icon before the count
         public float MineProgress => mineProgress;
+        public int MineFrame = -9, FixFrame = -9; // CHAR-2: the frame the hand last mined / held E on a repair or relight (Ring1Master plays them)
+        Ring1Master master; bool masterTried;
         public Chest NearChest; // v7.1: the HUD shows its panel
         public bool Full => !Pack.FreeSlotOf(this); // C4 P2: the pack is full (knob pack_cap, default 40 slots; 0 = no cap)
         public int CountOf(OreType t) { int n = 0; foreach (var c in carry) if (c == t) n++; return n; }
@@ -131,6 +133,7 @@ namespace GrandEngine
         void Update()
         {
             if (id == 0) HandMine.Struck = OnStruck; // C1-5b: the host's view plays the sim's strikes (set, not added)
+            if (!masterTried && Ring1.On) { masterTried = true; if (Ring1Master.Wanted) master = Ring1Master.Attach(this, body); } // CHAR-2: the masked body
             var p = P; // recode part 2: the host ticks the down timer, respawn and regen (Players.Tick); this follows it
             if (p.life != seenLife || (shownDead && !p.Dead)) { seenLife = p.life; if (shownDead) Respawn(); } // smoke: also when the player was reset while down (Players.Reset puts life back to 0)
             if (p.Dead)
@@ -430,7 +433,7 @@ namespace GrandEngine
             }
             if (fix) // R14: the ring fills while E is held; full = one command (the sim checks again)
             {
-                float need = unlit != null ? Ring1Hold.RelightS : Ring1Hold.RepairS;
+                float need = unlit != null ? Ring1Hold.RelightS : Ring1Hold.RepairS; FixFrame = Time.frameCount;
                 mineProgress = Mathf.Min(1f, actT / need);
                 if (actT >= need) { actT = 0; mineProgress = 0; Cmds.Send(unlit != null ? new Cmd { kind = CmdKind.Relight, id = unlit.id } : new Cmd { kind = CmdKind.Rebuild, tile = ruinAt.origin, b = 1 }); }
                 return;
@@ -476,6 +479,7 @@ namespace GrandEngine
         void MineTick(Vector2Int tile, bool tap)
         {
             body.localPosition = new Vector3(0, -Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.12f, 0); // pick swing
+            MineFrame = Time.frameCount;
             int swing = Mathf.FloorToInt(Time.time * 14f / Mathf.PI); if (swing != lastSwing) { lastSwing = swing; Sfx.Chip(); }
             mineProgress = HandMine.Credit(id); // the sim's beat (review fix 1): the view only asks when it is full
             if (Ring1.On) // R3: hold for ring1_mine_s; letting go starts again (the sim still keeps the beat)
