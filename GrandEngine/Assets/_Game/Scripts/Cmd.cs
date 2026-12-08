@@ -228,7 +228,8 @@ namespace GrandEngine
             var origin = c.tile;
             var why = Builder.Check(k, origin, null, en.transform.position, c.dir, null);
             if (why != null) return No(why);
-            if (!(k == BKind.Wall && Gasket.WallIsFree(origin))) GameState.Stock[(int)k]--; // foundation walls: foundation_wall_cost_mult
+            if (k == BKind.Belt && Ring1Belt.On) { if (!Ring1Belt.Pay(en, c.player)) return No(Ring1Belt.NoPay(en, c.player)); } // R7: a belt from stock, else 4 ore
+            else if (!(k == BKind.Wall && Gasket.WallIsFree(origin))) GameState.Stock[(int)k]--; // foundation walls: foundation_wall_cost_mult
             Telemetry.Placed(k, origin, true);
             Unlocks.Built(k); // C1-5: the first Lab opens the study pack
             lastBelt.Remove(c.player);

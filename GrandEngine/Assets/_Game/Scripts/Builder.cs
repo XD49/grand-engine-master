@@ -54,6 +54,7 @@ namespace GrandEngine
         // Belt drag: the line locks to the row (or column) it starts on; it only turns when the mouse
         // moves 2+ tiles off that line, so a fast sloppy drag never spills onto the next row.
         Vector2Int anchor;
+        int dragLaid, dragStock, dragBudget = int.MaxValue; // R7: tiles sent this drag, belts in stock at its start, tiles it can pay for
         int axis = -1; // -1 not decided, 0 along x, 1 along y
 
         // PF-3: buildings whose facing matters (they move or put things out one way); the ghost shows their arrow
@@ -203,7 +204,7 @@ namespace GrandEngine
 
             if (In.LeftHeld)
             {
-                if (sel == BKind.Belt) DragBelt(tile, eng.transform.position);
+                if (sel == BKind.Belt) { DragBelt(tile, eng.transform.position); if (Ring1Belt.On) Status = Ring1Belt.PriceLine(dragLaid, dragStock, eng, 0); } // R7: the running price
                 else if (In.LeftDown || (last.HasValue && last.Value != origin && why == null)) { TryPlace(origin, eng.transform.position); last = origin; } // PF-6 item 6: drag (or walk) keeps placing on each next free spot
             }
             else { last = null; lastBelt = null; }
@@ -213,7 +214,7 @@ namespace GrandEngine
         // on free ground gives: an old belt on the line is turned to it and counts as the last belt (its corner turns too).
         public void DragBelt(Vector2Int tile, Vector3 from)
         {
-            if (last == null) { TryPlace(tile, from); last = tile; anchor = tile; axis = -1; }
+            if (last == null) { dragLaid = 0; dragStock = GameState.Stock[(int)BKind.Belt]; dragBudget = Ring1Belt.Tiles(Engineer.I, 0); TryPlace(tile, from); last = tile; anchor = tile; axis = -1; }
             else
             {
                 var d0 = tile - anchor;
@@ -340,7 +341,8 @@ namespace GrandEngine
         public const string StandingHere = "You are standing here";
         public static string Check(BKind k, Vector2Int origin, Deposit dep, Vector3 from, int dir, Vector2Int? notCross)
         {
-            if (GameState.Stock[(int)k] <= 0) return Tech.Unlocked[(int)k] ? $"No {GameState.BNames[(int)k].Replace(" x2", "")} left: craft more (TAB)" : Tech.LockedText(k);
+            if (k == BKind.Belt && Ring1Belt.On) { if (!Ring1Belt.CanLay(Engineer.I, 0)) return Ring1Belt.NoPay(Engineer.I, 0); } // R7: no belt in stock = pay ore per tile
+            else if (GameState.Stock[(int)k] <= 0) return Tech.Unlocked[(int)k] ? $"No {GameState.BNames[(int)k].Replace(" x2", "")} left: craft more (TAB)" : Tech.LockedText(k);
             int sz = SizeOf(k);
             if (!Tune.InReach(from, origin, k == BKind.Splitter ? new Vector2Int(2, 1) : new Vector2Int(sz, sz))) return Tune.TooFar; // PF-3: the one reach
             {
@@ -402,7 +404,9 @@ namespace GrandEngine
                 if (In.LeftDown) Refuse(why); // M1 v2 C1-1: every refused click is loud, with its one line
                 return;
             }
+            if (sel == BKind.Belt && Ring1Belt.On && dragLaid >= dragBudget) { Refuse(Ring1Belt.NoPay(Engineer.I, 0)); return; } // R7: a tile you cannot pay for is not laid
             Send(CmdKind.Place, t, dir, bk: sel);
+            if (sel == BKind.Belt) dragLaid++;
             if (sel == BKind.Belt) { lastBelt = origin; lastBeltDir = dir; lastOld = false; } else lastBelt = null;
         }
 

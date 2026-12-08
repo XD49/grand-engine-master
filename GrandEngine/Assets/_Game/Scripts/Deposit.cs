@@ -104,7 +104,7 @@ namespace GrandEngine
         public static float Carry;
         // C1-3 part 2: the lane an item is on when a belt piece hands it over (a line end, a splitter, a crossing); -1: not on a lane
         public static int LaneIn = -1;
-        public static float Speed => kSpeed.V * Tech.BeltMult;
+        public static float Speed => kSpeed.V * Tech.BeltMult * Ring1Belt.SpeedMult; // R7: ring 1 belts at half speed
         // one tick's step: the dt the lines last ticked with (Sim.Dt until the first tick), so feeding matches the tick rate
         public static float TickDt = -1f;
         static float StepNow => Speed * (TickDt > 0f ? TickDt : Sim.Dt);
