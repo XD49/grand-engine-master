@@ -18,7 +18,7 @@ namespace GrandEngine
         [System.Serializable] public class PatchS { public int[] amt; }
         [System.Serializable] public class Data
         {
-            public int version = 1, seed, visits, beltPaid, pileScrap, pileCoal, pileClips, endDrillOre, copperBars, ironBars, labs;
+            public int version = CurrentVersion, seed, visits, beltPaid, pileScrap, pileCoal, pileClips, endDrillOre, copperBars, ironBars, labs;
             public float playT, hp, stormNext = -1f, stormLeft; public bool endReached;
             public List<int> stock = new List<int>(), held = new List<int>(), carry = new List<int>();
             public List<string> unlocks = new List<string>();
@@ -30,6 +30,16 @@ namespace GrandEngine
             public List<SiteS> sites = new List<SiteS>();
         }
 
+        // SAVE-1 follow-up (Lead 12-09): the file carries its version; a file from another version is not loaded (a clear log line,
+        // a fresh world), and the file is left where it is. Bump this when Data changes shape.
+        public const int CurrentVersion = 1;
+        public static bool Fits(Data d)
+        {
+            if (d == null) return false;
+            if (d.version == CurrentVersion) return true;
+            Debug.LogWarning($"Ring 1 save: the file is version {d.version}, this build reads version {CurrentVersion}. Starting a fresh world; the file is kept at {FilePath}");
+            return false;
+        }
         public static string PathForTest; // tests write elsewhere
         public static string FilePath => PathForTest ?? Path.Combine(Application.persistentDataPath, "ring1_save.json");
         public static float SleepS => Mathf.Max(0.1f, Knobs.Get("ring1_sleep_s", 2f));
@@ -46,7 +56,7 @@ namespace GrandEngine
             seed = 0; peek = null;
             if (!WillLoad) return false;
             try { peek = JsonUtility.FromJson<Data>(File.ReadAllText(FilePath)); } catch { peek = null; }
-            if (peek == null || peek.seed == 0) return false;
+            if (!Fits(peek) || peek.seed == 0) { peek = null; return false; }
             seed = peek.seed; return true;
         }
 
@@ -129,7 +139,7 @@ namespace GrandEngine
         {
             d = d ?? peek;
             if (d == null) { try { d = JsonUtility.FromJson<Data>(File.ReadAllText(FilePath)); } catch { return false; } }
-            if (d == null) return false;
+            if (!Fits(d)) { peek = null; return false; }
             peek = null; Loads++;
             foreach (var b in new List<Building>(Grid.all)) if (b != null && !(b is EngineDock)) Grid.Remove(b);
             foreach (var r in Ruin.All.ToArray()) if (r) Object.Destroy(r.gameObject);
