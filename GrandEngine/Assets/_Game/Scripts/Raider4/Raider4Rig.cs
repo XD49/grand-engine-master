@@ -10,11 +10,72 @@ namespace GrandEngine.Raider4Bench
     public class Raider4Rig : MonoBehaviour
     {
         public static Func<Vector3, float> GroundY = p => 0f; // one place for the ground height (y = 0 on the bench)
-        static float K(string k, float d) => Knobs.Get("raider4_" + k, d);
+        // the raider4_* knobs, read once per Knobs.Version (no string building or lookups per sub-step)
+        public static class KN
+        {
+            static int ver = int.MinValue;
+            public static readonly float[] goff = new float[4];   // gallop phase offset by leg index: FL FR BL BR
+            public static float bob_rate;
+            public static float die_out_max;
+            public static float die_out_min;
+            public static float die_spin_max;
+            public static float die_spin_min;
+            public static float die_up_max;
+            public static float die_up_min;
+            public static float die_vel_share;
+            public static float g_bob;
+            public static float g_bob_phase;
+            public static float g_cycle_per_v;
+            public static float g_cycle_s;
+            public static float g_duty;
+            public static float g_lead_back;
+            public static float g_lift;
+            public static float g_pitch;
+            public static float g_pitch_phase;
+            public static float g_window;
+            public static float gallop_v;
+            public static float gmix_rate;
+            public static float head_turn_dps;
+            public static float home_lead_s;
+            public static float piece_drag;
+            public static float piece_spin_drag;
+            public static float pitch_per_acc;
+            public static float pitch_per_v;
+            public static float pitch_rate;
+            public static float reach_clamp;
+            public static float roll_full_v;
+            public static float roll_per_turn;
+            public static float roll_rate;
+            public static float stab_lift;
+            public static float stab_rear_back_m;
+            public static float stab_rear_deg;
+            public static float stab_rear_rate;
+            public static float stab_return_s;
+            public static float stab_strike_s;
+            public static float stab_windup_s;
+            public static float step_lead;
+            public static float step_lift;
+            public static float step_lift_per_v;
+            public static float step_s;
+            public static float step_s_min;
+            public static float step_s_per_v;
+            public static float step_thr;
+            public static float step_thr_per_v;
+            public static float substep_hz;
+            public static float walk_bob;
+            public static float snap_m;
+            public static void Refresh()
+            {
+                if (ver == Knobs.Version) return; ver = Knobs.Version;
+                bob_rate = Knobs.Get("raider4_bob_rate", 14f); die_out_max = Knobs.Get("raider4_die_out_max", 2.25f); die_out_min = Knobs.Get("raider4_die_out_min", 0.75f); die_spin_max = Knobs.Get("raider4_die_spin_max", 12f); die_spin_min = Knobs.Get("raider4_die_spin_min", 4f); die_up_max = Knobs.Get("raider4_die_up_max", 2.75f); die_up_min = Knobs.Get("raider4_die_up_min", 1.25f); die_vel_share = Knobs.Get("raider4_die_vel_share", 0.7f); g_bob = Knobs.Get("raider4_g_bob", 0.09f); g_bob_phase = Knobs.Get("raider4_g_bob_phase", 0.2f); g_cycle_per_v = Knobs.Get("raider4_g_cycle_per_v", 0.02f); g_cycle_s = Knobs.Get("raider4_g_cycle_s", 0.5f); g_duty = Knobs.Get("raider4_g_duty", 0.32f); g_lead_back = Knobs.Get("raider4_g_lead_back", 0.12f); g_lift = Knobs.Get("raider4_g_lift", 0.3f); g_pitch = Knobs.Get("raider4_g_pitch", 0.13f); g_pitch_phase = Knobs.Get("raider4_g_pitch_phase", 0.02f); g_window = Knobs.Get("raider4_g_window", 0.12f); gallop_v = Knobs.Get("raider4_gallop_v", 3f); gmix_rate = Knobs.Get("raider4_gmix_rate", 6f); head_turn_dps = Knobs.Get("raider4_head_turn_dps", 120f); home_lead_s = Knobs.Get("raider4_home_lead_s", 0.12f); piece_drag = Knobs.Get("raider4_piece_drag", 2f); piece_spin_drag = Knobs.Get("raider4_piece_spin_drag", 2f); pitch_per_acc = Knobs.Get("raider4_pitch_per_acc", 0.006f); pitch_per_v = Knobs.Get("raider4_pitch_per_v", 0.012f); pitch_rate = Knobs.Get("raider4_pitch_rate", 6f); reach_clamp = Knobs.Get("raider4_reach_clamp", 0.999f); roll_full_v = Knobs.Get("raider4_roll_full_v", 1.5f); roll_per_turn = Knobs.Get("raider4_roll_per_turn", 0.25f); roll_rate = Knobs.Get("raider4_roll_rate", 5f); stab_lift = Knobs.Get("raider4_stab_lift", 0.25f); stab_rear_back_m = Knobs.Get("raider4_stab_rear_back_m", 0.15f); stab_rear_deg = Knobs.Get("raider4_stab_rear_deg", 12f); stab_rear_rate = Knobs.Get("raider4_stab_rear_rate", 12f); stab_return_s = Knobs.Get("raider4_stab_return_s", 0.25f); stab_strike_s = Knobs.Get("raider4_stab_strike_s", 0.12f); stab_windup_s = Knobs.Get("raider4_stab_windup_s", 0.3f); step_lead = Knobs.Get("raider4_step_lead", 0.55f); step_lift = Knobs.Get("raider4_step_lift", 0.16f); step_lift_per_v = Knobs.Get("raider4_step_lift_per_v", 0.02f); step_s = Knobs.Get("raider4_step_s", 0.24f); step_s_min = Knobs.Get("raider4_step_s_min", 0.1f); step_s_per_v = Knobs.Get("raider4_step_s_per_v", 0.028f); step_thr = Knobs.Get("raider4_step_thr", 0.22f); step_thr_per_v = Knobs.Get("raider4_step_thr_per_v", 0.05f); substep_hz = Knobs.Get("raider4_substep_hz", 120f); walk_bob = Knobs.Get("raider4_walk_bob", 0.035f);
+                snap_m = Knobs.Get("raider4_snap_m", 3f);
+                goff[0] = Knobs.Get("raider4_g_off_fl", 0.48f); goff[1] = Knobs.Get("raider4_g_off_fr", 0.56f); goff[2] = Knobs.Get("raider4_g_off_bl", 0f); goff[3] = Knobs.Get("raider4_g_off_br", 0.08f);
+            }
+        }
 
         public class Leg
         {
-            public string tag; public Transform u, l; public Leg[] adj;
+            public string tag; public int i; public Transform u, l; public Leg[] adj;
             public Vector3 hip, knee0, tip0;       // rest, frame space
             public Quaternion uRest, lRest;        // rest rotations, frame space
             public float L1, L2, footY;           // footY: the tip's rest height above the ground
@@ -25,6 +86,7 @@ namespace GrandEngine.Raider4Bench
 
         public Transform body, head;
         public readonly Leg[] legs = new Leg[4];
+        readonly Leg[] order = new Leg[4]; readonly float[] far = new float[4];
         public Leg FL => legs[0]; public Leg FR => legs[1]; public Leg BL => legs[2]; public Leg BR => legs[3];
         public float Speed, Turn;                  // inputs
         public Vector3 Pos; public float Yaw;      // ground point under the body, heading (deg)
@@ -70,7 +132,7 @@ namespace GrandEngine.Raider4Bench
             string[] tags = { "FL", "FR", "BL", "BR" };
             for (int i = 0; i < 4; i++)
             {
-                var L = legs[i] = new Leg { tag = tags[i], u = Find(body, $"Leg_{tags[i]}_Upper") };
+                var L = legs[i] = new Leg { tag = tags[i], i = i, u = Find(body, $"Leg_{tags[i]}_Upper") };
                 L.l = Find(L.u, $"Leg_{tags[i]}_Lower");
                 L.hip = F(L.u.position); L.knee0 = F(L.l.position); L.tip0 = F(L.l.TransformPoint(TipLocal(L.l)));
                 L.uRest = fi * L.u.rotation; L.lRest = fi * L.l.rotation;
@@ -82,6 +144,7 @@ namespace GrandEngine.Raider4Bench
 
         public void Place(Vector3 at, float yaw)
         {
+            KN.Refresh();
             Pos = new Vector3(at.x, 0f, at.z); Yaw = yaw; Speed = 0f; Turn = 0f; bob = pitch = roll = prevV = gph = GallopMix = HeadYaw = rear = rearBack = 0f;
             stabT = -1f; MaxStretch = 0f; Steps = 0;
             foreach (var L in legs) { L.inAir = false; L.pos = Home0(L); }
@@ -94,36 +157,51 @@ namespace GrandEngine.Raider4Bench
 
         public void Step(float dt)
         {
-            if (Dead) return;
-            int n = Mathf.Max(1, Mathf.CeilToInt(dt * K("substep_hz", 120f))); float h = dt / n;
-            for (int i = 0; i < n; i++) Sub(h);
+            if (Dead || dt <= 0f) return;
+            KN.Refresh();
+            int n = Mathf.Max(1, Mathf.CeilToInt(dt * KN.substep_hz)); float h = dt / n;
+            Vector3 dp = default; float dy = 0f;
+            if (hosted)
+            {
+                var to = new Vector3(hostPos.x, 0f, hostPos.z);
+                if ((to - Pos).magnitude > KN.snap_m) { Place(to, hostYaw); return; } // a jump (spawn, teleport): no stride across it
+                dp = (to - Pos) / n; dy = Mathf.DeltaAngle(Yaw, hostYaw) / n;
+            }
+            for (int i = 0; i < n; i++) Sub(h, dp, dy);
             Pose();
         }
 
-        void Sub(float dt)
+        // the host owns the position: the rig follows it (sub-steps spread the move); Speed and Turn still pick the gait and lean
+        bool hosted; Vector3 hostPos; float hostYaw;
+        public void Follow(Vector3 pos, float yawDeg) { hosted = true; hostPos = pos; hostYaw = yawDeg; }
+
+        void Sub(float dt, Vector3 dp, float dy)
         {
-            float v = Speed, w = Turn * Mathf.Deg2Rad; Yaw += Turn * dt;
-            Vel = YawQ * Vector3.forward * v; Pos += Vel * dt;
+            float v = Speed, w = Turn * Mathf.Deg2Rad;
+            if (hosted) { Yaw += dy; Vel = dp / dt; Pos += dp; }
+            else { Yaw += Turn * dt; Vel = YawQ * Vector3.forward * v; Pos += Vel * dt; }
             float acc = (v - prevV) / dt; prevV = v;
-            Gallop = v >= K("gallop_v", 3f);
-            GallopMix += ((Gallop ? 1f : 0f) - GallopMix) * Mathf.Min(1f, dt * K("gmix_rate", 6f));
-            float T = K("g_cycle_s", 0.5f) - K("g_cycle_per_v", 0.02f) * v, duty = K("g_duty", 0.32f);
+            Gallop = v >= KN.gallop_v;
+            GallopMix += ((Gallop ? 1f : 0f) - GallopMix) * Mathf.Min(1f, dt * KN.gmix_rate);
+            float T = KN.g_cycle_s - KN.g_cycle_per_v * v, duty = KN.g_duty;
             if (Gallop) gph = (gph + dt / T) % 1f;
-            float dur = Mathf.Max(K("step_s_min", 0.1f), K("step_s", 0.24f) - K("step_s_per_v", 0.028f) * v), thr = K("step_thr", 0.22f) + K("step_thr_per_v", 0.05f) * v;
-            var order = new List<Leg>(legs); order.Sort((a, b) => (Home0(b) - b.pos).sqrMagnitude.CompareTo((Home0(a) - a.pos).sqrMagnitude));
-            foreach (var L in order)
+            float dur = Mathf.Max(KN.step_s_min, KN.step_s - KN.step_s_per_v * v), thr = KN.step_thr + KN.step_thr_per_v * v;
+            for (int i = 0; i < 4; i++) { order[i] = legs[i]; far[i] = (Home0(legs[i]) - legs[i].pos).sqrMagnitude; }
+            for (int i = 1; i < 4; i++) for (int j = i; j > 0 && far[j] > far[j - 1]; j--) { (far[j], far[j - 1]) = (far[j - 1], far[j]); (order[j], order[j - 1]) = (order[j - 1], order[j]); }
+            for (int oi = 0; oi < 4; oi++)
             {
+                var L = order[oi];
                 if (L == stabLeg && Stabbing) continue;
-                Vector3 home = Home0(L) + Vel * K("home_lead_s", 0.12f);
+                Vector3 home = Home0(L) + Vel * KN.home_lead_s;
                 if (!L.inAir)
                 {
                     if (Gallop)
                     {
-                        float ph = ((gph - K("g_off_" + L.tag.ToLower(), 0f)) % 1f + 1f) % 1f;
-                        if (ph >= duty && ph < duty + K("g_window", 0.12f)) Begin(L, (1f - ph) * T, K("g_lift", 0.3f), duty * T * 0.5f - K("g_lead_back", 0.12f));
+                        float ph = ((gph - KN.goff[L.i]) % 1f + 1f) % 1f;
+                        if (ph >= duty && ph < duty + KN.g_window) Begin(L, (1f - ph) * T, KN.g_lift, duty * T * 0.5f - KN.g_lead_back);
                     }
                     else if ((home - L.pos).magnitude > thr && !L.adj[0].inAir && !L.adj[1].inAir)
-                        Begin(L, dur, K("step_lift", 0.16f) + K("step_lift_per_v", 0.02f) * v, K("step_lead", 0.55f) * dur);
+                        Begin(L, dur, KN.step_lift + KN.step_lift_per_v * v, KN.step_lead * dur);
                 }
                 if (L.inAir)
                 {
@@ -137,12 +215,12 @@ namespace GrandEngine.Raider4Bench
             }
             StabTick(dt);
             float gm = GallopMix, air = AirCount;
-            bob += (-K("walk_bob", 0.035f) * air * (1f - gm) - bob) * Mathf.Min(1f, dt * K("bob_rate", 14f));
-            pitch += (K("pitch_per_v", 0.012f) * v + K("pitch_per_acc", 0.006f) * acc - pitch) * Mathf.Min(1f, dt * K("pitch_rate", 6f));
-            roll += (-K("roll_per_turn", 0.25f) * w * Mathf.Min(1f, v / K("roll_full_v", 1.5f)) - roll) * Mathf.Min(1f, dt * K("roll_rate", 5f));
+            bob += (-KN.walk_bob * air * (1f - gm) - bob) * Mathf.Min(1f, dt * KN.bob_rate);
+            pitch += (KN.pitch_per_v * v + KN.pitch_per_acc * acc - pitch) * Mathf.Min(1f, dt * KN.pitch_rate);
+            roll += (-KN.roll_per_turn * w * Mathf.Min(1f, v / KN.roll_full_v) - roll) * Mathf.Min(1f, dt * KN.roll_rate);
             float want = 0f;
             if (Target) { var d = Target.position - Pos; want = Mathf.DeltaAngle(Yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); }
-            float hs = K("head_turn_dps", 120f) * dt; HeadYaw += Mathf.Clamp(Mathf.DeltaAngle(HeadYaw, want), -hs, hs);
+            float hs = KN.head_turn_dps * dt; HeadYaw += Mathf.Clamp(Mathf.DeltaAngle(HeadYaw, want), -hs, hs);
         }
 
         void Begin(Leg L, float dur, float lift, float lead) { L.inAir = true; L.st = 0f; L.sdur = dur; L.slift = lift; L.slead = lead; L.sa = L.pos; Steps++; }
@@ -151,6 +229,7 @@ namespace GrandEngine.Raider4Bench
         public bool Stab()
         {
             if (Stabbing || Dead) return false;
+            KN.Refresh();
             Vector3 at = Target ? Target.position : Pos + YawQ * Vector3.forward * (FL.Reach + FL.hip.z);
             stabLeg = (TipWorld(FL) - at).sqrMagnitude <= (TipWorld(FR) - at).sqrMagnitude ? FL : FR;
             stabAt = at; stabAt.y = GroundY(at) + stabLeg.footY; stabT = 0f; stabHit = false; stabLeg.inAir = false;
@@ -159,13 +238,13 @@ namespace GrandEngine.Raider4Bench
 
         void StabTick(float dt)
         {
-            float wu = K("stab_windup_s", 0.3f), sk = K("stab_strike_s", 0.12f), rt = K("stab_return_s", 0.25f);
+            float wu = KN.stab_windup_s, sk = KN.stab_strike_s, rt = KN.stab_return_s;
             float rearTo = 0f;
             if (Stabbing)
             {
                 stabT += dt; var L = stabLeg; Vector3 home = Home0(L);
                 if (stabT < wu) { rearTo = 1f; }
-                else if (stabT < wu + sk) { rearTo = 1f; float k = (stabT - wu) / sk; L.pos = Vector3.Lerp(home, stabAt, k * k); L.pos.y += Mathf.Sin(Mathf.PI * k) * K("stab_lift", 0.25f); }
+                else if (stabT < wu + sk) { rearTo = 1f; float k = (stabT - wu) / sk; L.pos = Vector3.Lerp(home, stabAt, k * k); L.pos.y += Mathf.Sin(Mathf.PI * k) * KN.stab_lift; }
                 else
                 {
                     if (!stabHit) { stabHit = true; L.pos = stabAt; OnStabHit?.Invoke(TipWorld(L)); }
@@ -173,18 +252,18 @@ namespace GrandEngine.Raider4Bench
                     if (k >= 1f) stabT = -1f;
                 }
             }
-            rear += (rearTo - rear) * Mathf.Min(1f, dt * K("stab_rear_rate", 12f));
+            rear += (rearTo - rear) * Mathf.Min(1f, dt * KN.stab_rear_rate);
         }
 
         Vector3 bodyAt; Quaternion bodyQ;
         void Pose()
         {
             float gm = GallopMix;
-            float gb = K("g_bob", 0.09f) * Mathf.Sin(2f * Mathf.PI * (gph - K("g_bob_phase", 0.2f))) * gm;
-            float gp = K("g_pitch", 0.13f) * Mathf.Sin(2f * Mathf.PI * (gph - K("g_pitch_phase", 0.02f))) * gm;
-            float pDeg = (pitch + gp) * Mathf.Rad2Deg - rear * K("stab_rear_deg", 12f);
+            float gb = KN.g_bob * Mathf.Sin(2f * Mathf.PI * (gph - KN.g_bob_phase)) * gm;
+            float gp = KN.g_pitch * Mathf.Sin(2f * Mathf.PI * (gph - KN.g_pitch_phase)) * gm;
+            float pDeg = (pitch + gp) * Mathf.Rad2Deg - rear * KN.stab_rear_deg;
             bodyQ = YawQ * Quaternion.Euler(pDeg, 0f, roll * Mathf.Rad2Deg);
-            bodyAt = Pos + Vector3.up * (GroundY(Pos) + baseY + bob + gb) - YawQ * Vector3.forward * (rear * K("stab_rear_back_m", 0.15f));
+            bodyAt = Pos + Vector3.up * (GroundY(Pos) + baseY + bob + gb) - YawQ * Vector3.forward * (rear * KN.stab_rear_back_m);
             body.SetPositionAndRotation(bodyAt, bodyQ * bodyRest);
             head.rotation = body.rotation * Quaternion.Inverse(bodyRest) * Quaternion.AngleAxis(HeadYaw, Vector3.up) * bodyRest * headRest;
             foreach (var L in legs) SolveLeg(L);
@@ -194,7 +273,7 @@ namespace GrandEngine.Raider4Bench
         {
             Vector3 tl = Quaternion.Inverse(bodyQ) * (L.pos - bodyAt) - L.hip;
             var hz = new Vector3(tl.x, 0f, tl.z); float dx = hz.magnitude; Vector3 h = dx > 1e-4f ? hz / dx : Flat(L.knee0 - L.hip);
-            float s = SolvePlane(L.L1, L.L2, new Vector2(dx, tl.y), out var kn, out var ft, K("reach_clamp", 0.999f));
+            float s = SolvePlane(L.L1, L.L2, new Vector2(dx, tl.y), out var kn, out var ft, KN.reach_clamp);
             MaxStretch = Mathf.Max(MaxStretch, s);
             Vector3 knee = L.hip + h * kn.x + Vector3.up * kn.y, foot = L.hip + h * ft.x + Vector3.up * ft.y;
             var ry = Quaternion.AngleAxis(Vector3.SignedAngle(Flat(L.knee0 - L.hip), h, Vector3.up), Vector3.up);
@@ -217,7 +296,7 @@ namespace GrandEngine.Raider4Bench
         // X: every part becomes a loose piece, thrown out with part of the body's speed (half the Blender test's throw)
         public int Die()
         {
-            if (Dead) return 0; Dead = true;
+            if (Dead) return 0; Dead = true; KN.Refresh();
             var parts = new List<Transform>();
             foreach (var r in body.GetComponentsInChildren<MeshRenderer>()) parts.Add(r.transform);
             Vector3 c = body.position; int n = 0;
@@ -226,12 +305,12 @@ namespace GrandEngine.Raider4Bench
             {
                 var mf = t.GetComponent<MeshFilter>(); var b = mf && mf.sharedMesh ? mf.sharedMesh.bounds : new Bounds(Vector3.zero, Vector3.one * 0.2f);
                 var bc = t.gameObject.AddComponent<BoxCollider>(); bc.center = b.center; bc.size = Vector3.Max(b.size, Vector3.one * 0.05f);
-                var rb = t.gameObject.AddComponent<Rigidbody>(); rb.mass = Mathf.Max(0.5f, b.size.x * b.size.y * b.size.z * 40f); rb.linearDamping = K("piece_drag", 2f); rb.angularDamping = K("piece_spin_drag", 2f);
+                var rb = t.gameObject.AddComponent<Rigidbody>(); rb.mass = Mathf.Max(0.5f, b.size.x * b.size.y * b.size.z * 40f); rb.linearDamping = KN.piece_drag; rb.angularDamping = KN.piece_spin_drag;
                 var o = t.TransformPoint(b.center) - c; o.y = 0f;
                 o = o.sqrMagnitude > 1e-4f ? o.normalized : Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f) * Vector3.forward;
-                rb.linearVelocity = Vel * K("die_vel_share", 0.7f) + o * UnityEngine.Random.Range(K("die_out_min", 0.75f), K("die_out_max", 2.25f))
-                                    + Vector3.up * UnityEngine.Random.Range(K("die_up_min", 1.25f), K("die_up_max", 2.75f));
-                rb.angularVelocity = UnityEngine.Random.onUnitSphere * UnityEngine.Random.Range(K("die_spin_min", 4f), K("die_spin_max", 12f));
+                rb.linearVelocity = Vel * KN.die_vel_share + o * UnityEngine.Random.Range(KN.die_out_min, KN.die_out_max)
+                                    + Vector3.up * UnityEngine.Random.Range(KN.die_up_min, KN.die_up_max);
+                rb.angularVelocity = UnityEngine.Random.onUnitSphere * UnityEngine.Random.Range(KN.die_spin_min, KN.die_spin_max);
                 Raider4Pieces.Add(t.gameObject); n++;
             }
             return n;

@@ -95,7 +95,7 @@ namespace GrandEngine.Raider4Bench
     {
         void OnPostprocessGameObjectWithUserProperties(GameObject go, string[] names, object[] values)
         {
-            if (!assetPath.Replace('\\', '/').Contains("/Art/Raider4/")) return;
+            var ap = assetPath.Replace('\\', '/'); if (!ap.Contains("/Art/Raider4/") && !ap.Contains("/Resources/Raider4/")) return;
             for (int i = 0; i < names.Length; i++)
             {
                 if (names[i] != "tip") continue;
