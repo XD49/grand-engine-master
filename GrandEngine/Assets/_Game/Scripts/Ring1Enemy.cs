@@ -15,6 +15,11 @@ namespace GrandEngine
         public static float Hp => Mathf.Max(1, Knobs.GetI("ring1_enemy_hits", 5)) * Fight.GunDamage;
         public static float AggroM => Knobs.Get("ring1_enemy_aggro_m", 12f);
         public static float LoseM => Knobs.Get("ring1_enemy_lose_m", 25f);
+        // RAID-4: armour plates. ring1_enemy_plates plates, each worth ring1_enemy_plate_hp pistol hits; while any is on, a hit goes to the plates
+        // and the body takes nothing. Defaults 4 x 0.5: two full hits strip it, so 5 hits to kill become 7.
+        public static int Plates => Mathf.Max(0, Knobs.GetI("ring1_enemy_plates", 4));
+        public static float PlateHp => Mathf.Max(0.01f, Knobs.Get("ring1_enemy_plate_hp", 0.5f)) * Fight.GunDamage;
+        public static int HitsToKill(float dmg) { float a = Plates * PlateHp; return (a > 0f ? Mathf.CeilToInt(a / dmg - 1e-4f) : 0) + Mathf.CeilToInt(Hp / dmg - 1e-4f); }
         public static int Alive { get { int n = 0; foreach (var r in Raider.All) if (r.ring1 && !r.dead) n++; return n; } }
 
         // the test hook: n walkers at a point, spread on a small ring (Lead, tests, Play checks; R6b's visits call it too)
@@ -38,6 +43,9 @@ namespace GrandEngine
         public IFighter r1Foe, r1Grudge;
         IFighter r1Biting; // the building it is biting now (the first bite comes one bite_s after it arrives)
         float r1Think;
+        float r1Armour = -1f; int r1PlatesOn; // RAID-4: armour left (hp) and plates still on; set at the first look
+        public float Armour { get { if (r1Armour < 0f) { r1PlatesOn = ring1 ? Ring1Enemy.Plates : 0; r1Armour = r1PlatesOn * Ring1Enemy.PlateHp; } return r1Armour; } }
+        public int PlatesOn { get { _ = Armour; return r1PlatesOn; } }
         public bool r1Leaving; // the raid is over for it: no building of another side left (sheet section 8)
 
         Side IFighter.Side => Side.Raiders;
@@ -47,7 +55,18 @@ namespace GrandEngine
         void IFighter.TakeHit(float dmg, Vector3 dir, IFighter by)
         {
             if (dead) return;
-            hp -= dmg; view?.Flash();
+            if (Armour > 0f) // RAID-4: the plates take it; one falls each time the armour drops past a plate's worth
+            {
+                r1Armour = Mathf.Max(0f, r1Armour - dmg);
+                int left = r1Armour <= 1e-4f ? 0 : Mathf.CeilToInt(r1Armour / Ring1Enemy.PlateHp - 1e-4f);
+                if (left < r1PlatesOn)
+                {
+                    Telemetry.Log("ring1_enemy_plate", "off", r1PlatesOn - left, "left", left);
+                    r1PlatesOn = left; if (view != null && view.r4) view.r4.Shed(left / (float)Mathf.Max(1, Ring1Enemy.Plates));
+                }
+            }
+            else hp -= dmg;
+            view?.Flash();
             if (by != null && by.Mobile) // shot: it and its group (every walker within ring1_enemy_pack_m of it) turn on the shooter
             {
                 float pk = Knobs.Get("ring1_enemy_pack_m", 15f);
@@ -81,7 +100,7 @@ namespace GrandEngine
             {
                 r1Think = Knobs.Get("ring1_enemy_think_s", 0.5f);
                 var was = r1Foe;
-                r1Foe = Sides.Pick(this, Ring1Enemy.AggroM, Ring1Enemy.LoseM, r1Grudge);
+                r1Foe = Sides.Pick(this, Ring1Enemy.AggroM, Ring1Enemy.LoseM, r1Grudge, true, Knobs.GetI("ring1_enemy_target_smart", 1) == 1); // RAID-4
                 if (r1Foe != r1Grudge) r1Grudge = null; // out of reach or down: forgotten
                 if (r1Foe != was && winding) { winding = false; view.SetTell(false); bodyScale = Vector3.one; }
                 if (!r1Leaving && Sides.Pick(this, 0f, 0f, null) == null) { r1Leaving = true; r1Foe = null; view.SetTell(false); winding = false; bodyScale = Vector3.one; Telemetry.Log("ring1_enemy_leaves"); }
