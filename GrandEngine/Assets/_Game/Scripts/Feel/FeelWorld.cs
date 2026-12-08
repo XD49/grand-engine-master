@@ -32,6 +32,7 @@ namespace GrandEngine.Feel
 
         void Buildings()
         {
+            // NOTE: reads every building every frame (here and in Smelters). Fine for ring 1; must move to events before the scale work.
             Hp.Begin(); foreach (var b in Grid.all) { Hp.See(b, b.hp < 0f ? b.MaxHp : b.hp, b.wrecked); where[b] = b.Centre; }
             Hp.End(b => hurt.Contains(b)); // gone after it was hit = lost (picked back up unhurt = not)
             bool on = FeelCore.On("build"); float s = K("build_str", 1f);

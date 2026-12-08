@@ -85,6 +85,7 @@ namespace GrandEngine.Feel
         {
             bool on = FeelCore.On("horn"); float s = K("horn_str", 1f);
             if (hornIn >= 0f) { hornIn -= dt; if (hornIn < 0f && on) FeelSound.Play(FeelSound.Horn, s, 1f, hornPan); }
+            // NOTE: reads every building every frame. Fine for ring 1; must move to events before the scale work (20k belts).
             Buildings.Begin(); foreach (var b in Grid.all) Buildings.See(b, b.hp < 0f ? b.MaxHp : b.hp, b.wrecked); // hp -1 = full
             Buildings.End(b => false);
             if (RaidOn && !FirstHit && Buildings.Hits.Count > 0) { FirstHit = true; if (on) FeelSound.Play(FeelSound.HornHard, s, 1f, hornPan); }

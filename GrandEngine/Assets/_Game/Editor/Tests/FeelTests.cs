@@ -80,6 +80,9 @@ namespace GrandEngine.Tests
             var site = new Ring1Visits.Site { at = en.transform.position, dir = Vector3.right }; f.OnCalled(site);
             int n1 = FeelSound.Played; for (float t = 0f; t < 9.5f; t += 0.05f) f.Step(0.05f); Assert.AreEqual(n1, FeelSound.Played, "no horn yet at 9.5 s");
             for (float t = 0f; t < 1f; t += 0.05f) f.Step(0.05f); Assert.AreEqual(n1 + 1, FeelSound.Played, "the horn, 10 s after the game's call (10 s before they come)");
+            Assert.IsNotNull(FeelSound.Ting, "the clips exist before the first sound"); Assert.IsTrue(FeelCore.MuteOld("hit"), "the game's own hit sound is quiet under mine");
+            Knobs.Set("feel_hit", 0f); Assert.IsFalse(FeelCore.MuteOld("hit"), "but not when my hit effect is off"); Knobs.Set("feel_hit", 1f);
+            Knobs.Set("feel_mute_old", 0f); Assert.IsFalse(FeelCore.MuteOld("hurt")); Knobs.Set("feel_mute_old", 1f);
             Knobs.Set("feel_on", 0f); int n2 = FeelSound.Played; Players.Get(en.id).hp -= 25f; f.Step(0.05f);
             Assert.AreEqual(n2, FeelSound.Played, "feel_on 0: silent"); Assert.AreEqual(0f, f.Red, 1e-4f);
         }
