@@ -38,6 +38,8 @@ namespace GrandEngine.Feel
         public void OnCalled(Ring1Visits.Site s)
         {
             var cam = Camera.main; hornPan = FeelCore.Pan(cam ? cam.transform.right : Vector3.right, s.dir); hornIn = FeelCore.HornDelay(Ring1Visits.CallS);
+            // FUN-1: the far call, the first of the two warnings: low, distant, quiet, from the raid's side (the horn still comes at feel_horn_before_s)
+            if (Ring1.On && FeelCore.On("horn") && K("farcall_on", 1f) > 0.5f) FeelSound.Play(FeelSound.FarCall, K("farcall_vol", 0.45f) * K("horn_str", 1f), 1f, hornPan);
         }
         public void OnCame(Ring1Visits.Site s) { RaidOn = true; FirstHit = false; }
 
@@ -59,9 +61,12 @@ namespace GrandEngine.Feel
             foreach (var (r, _) in Raiders.Hits) if (!Raiders.Kills.Contains(r)) Burst(r.pos, s, 1f, false);
             foreach (var r in Raiders.Kills) Burst(r.pos, s, km, true);
         }
+        public static bool BreakOn => Knobs.GetI("ring1_enemy_break_on", 1) == 1; // FUN-1: the kill pay-off (also Raider4Rig.BreakOn)
+        public int Breaks; // tests
         void Burst(Vector3 at, float s, float mult, bool kill)
         {
-            FeelSound.Play(kill ? FeelSound.Clang : FeelSound.Ting, (kill ? 0.8f : 0.5f) * s, Random.Range(0.94f, 1.08f));
+            bool brk = kill && BreakOn; float sm = mult; if (brk) { Breaks++; sm = K("break_sparks_mult", 5f); }
+            FeelSound.Play(brk ? FeelSound.Break : kill ? FeelSound.Clang : FeelSound.Ting, (brk ? 1f : kill ? 0.8f : 0.5f) * s, Random.Range(0.94f, 1.08f));
             if (!Application.isPlaying) return;
             IsoCamera.Kick(K("hit_kick", 0.04f) * s * mult);
             if (!sparks) // PLAY-0b (Coder 1, Lead call): bigger, brighter, a short streak (was 0.05 m, a tiny square)
@@ -69,8 +74,25 @@ namespace GrandEngine.Feel
                 sparks = Bits(transform, "Feel sparks", new Color(1f, 0.95f, 0.7f), 0.12f, 0.25f, 5f, 1.5f, 0f);
                 var pr = sparks.GetComponent<ParticleSystemRenderer>(); pr.renderMode = ParticleSystemRenderMode.Stretch; pr.velocityScale = 0.05f; pr.lengthScale = 1f;
             }
+            var m = sparks.main; m.startSize = K("spark_size", 0.26f); // FUN-1: 0.12 -> 0.26, over twice the size on screen
+            m.startSpeed = new ParticleSystem.MinMaxCurve(2f, brk ? 9f : 5f);
             var toCam = Camera.main ? Camera.main.transform.position - at : Vector3.zero; toCam.y = 0f; // PLAY-0b: on the side you see, not inside the hull
-            sparks.transform.position = at + Vector3.up * 0.9f + toCam.normalized * 0.9f; sparks.Emit(Mathf.RoundToInt(K("hit_sparks", 8f) * s * mult));
+            var p = at + Vector3.up * 0.9f + toCam.normalized * 0.9f;
+            sparks.transform.position = p; sparks.Emit(Mathf.RoundToInt(K("hit_sparks", 8f) * s * sm));
+            if (K("hit_light", 1f) > 0.5f) Glow(p, brk ? K("kill_light_int", 14f) : K("hit_light_int", 6f), brk ? K("kill_light_s", 0.14f) : K("hit_light_s", 0.06f));
+        }
+        // FUN-1: one warm point light at the hit, full for its time then gone (a kill: brighter and longer: the flash)
+        Light lamp; float lampT, lampS, lampI;
+        void Glow(Vector3 at, float intensity, float secs)
+        {
+            if (!lamp) { lamp = new GameObject("Feel hit light").AddComponent<Light>(); lamp.transform.SetParent(transform, false); lamp.type = LightType.Point; lamp.color = new Color(1f, 0.72f, 0.38f); lamp.shadows = LightShadows.None; }
+            lamp.transform.position = at; lamp.range = K("hit_light_m", 6f); lampI = intensity; lampS = lampT = Mathf.Max(0.01f, secs); lamp.intensity = intensity; lamp.enabled = true;
+        }
+        void LateUpdate()
+        {
+            if (!lamp || !lamp.enabled) return;
+            lampT -= Time.deltaTime; if (lampT <= 0f) { lamp.enabled = false; return; }
+            lamp.intensity = lampI * Mathf.Clamp01(lampT / lampS * 2f); // full, then out over the last half
         }
 
         void HitTaken(float dt)

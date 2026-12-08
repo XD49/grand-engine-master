@@ -39,6 +39,14 @@ namespace GrandEngine
             return d;
         }
 
+        // FUN-1: n of a kind left lying at a point (a raider's kill scrap); picked up by walking over it like a dropped sack
+        public static Dropped Leave(Vector3 at, OreType kind, int n)
+        {
+            if (n <= 0) return null;
+            var d = new Dropped { pos = new Vector3(at.x, 0f, at.z) }; for (int i = 0; i < n; i++) d.ore.Add(kind);
+            Drops.Add(d); Version++; Telemetry.Log("drop_leave", "kind", kind.ToString(), "n", n); return d;
+        }
+
         // walking over a dropped sack takes back what fits (a live player only)
         public static void Step()
         {
@@ -97,6 +105,12 @@ namespace GrandEngine
             foreach (var d in Sack.Drops)
             {
                 var root = new GameObject("DroppedSack"); root.transform.SetParent(transform, false); root.transform.position = d.pos;
+                if (d.ore.TrueForAll(t => t == OreType.Scrap)) // FUN-1: kill scrap is a little heap of rusty plates, not a sack with a flag
+                {
+                    root.name = "DroppedScrap"; var rust = Ore.Color(OreType.Scrap);
+                    for (int i = 0; i < Mathf.Min(4, d.ore.Count + 1); i++) { float a = i * 2.1f; var b = Prim.Box("ScrapBit", root.transform, new Vector3(0.45f, 0.06f, 0.3f), new Vector3(Mathf.Cos(a) * 0.2f, 0.03f + 0.06f * i, Mathf.Sin(a) * 0.2f), i % 2 == 0 ? rust : rust * 1.5f, false); b.transform.localRotation = Quaternion.Euler(8f * i, a * 40f, 6f); }
+                    shown.Add(root); continue;
+                }
                 Prim.Shape(PrimitiveType.Sphere, "Sack", root.transform, new Vector3(0.7f, 0.5f, 0.6f), new Vector3(0f, 0.25f, 0f), new Color(0.45f, 0.36f, 0.22f));
                 Prim.Box("FlagPole", root.transform, new Vector3(0.05f, 1.6f, 0.05f), new Vector3(0.3f, 0f, 0f), new Color(0.2f, 0.2f, 0.2f), false);
                 Prim.Box("Flag", root.transform, new Vector3(0.4f, 0.25f, 0.02f), new Vector3(0.5f, 1.3f, 0f), new Color(0.9f, 0.2f, 0.15f), false);
