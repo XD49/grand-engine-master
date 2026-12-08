@@ -59,7 +59,7 @@ namespace GrandEngine.Tests
         public void R14_Ruin_HeldERepairs_ForScrap_StovesComeBackColdAndEmpty_ClearingGivesScrap()
         {
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // rubble Destroy in edit mode
-            Player(W(T, 1.2f)); Knobs.Set("ring1_repair_share", 0); // the R14 flat cost (HARD-1 has its own tests)
+            Player(W(T, 1.2f)); Knobs.Set("ring1_repair_share", 0); Knobs.Set("ring1_repair_home_scrap", 2); // the R14 flat cost (HARD-1 has its own tests; PLAY-0b: the home has its own)
             var c = Chest.Make(T); Ruin.Break(c);
             Assert.IsNull(Grid.At(T), "the chest died"); var r = Ruin.At(T); Assert.IsNotNull(r, "a ruin stays");
             Assert.AreSame(r, Ring1Hold.NearRuin(en.transform.position), "the held E's target");

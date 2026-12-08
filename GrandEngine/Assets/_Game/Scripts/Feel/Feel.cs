@@ -69,7 +69,8 @@ namespace GrandEngine.Feel
                 sparks = Bits(transform, "Feel sparks", new Color(1f, 0.95f, 0.7f), 0.12f, 0.25f, 5f, 1.5f, 0f);
                 var pr = sparks.GetComponent<ParticleSystemRenderer>(); pr.renderMode = ParticleSystemRenderMode.Stretch; pr.velocityScale = 0.05f; pr.lengthScale = 1f;
             }
-            sparks.transform.position = at + Vector3.up * 0.9f; sparks.Emit(Mathf.RoundToInt(K("hit_sparks", 8f) * s * mult));
+            var toCam = Camera.main ? Camera.main.transform.position - at : Vector3.zero; toCam.y = 0f; // PLAY-0b: on the side you see, not inside the hull
+            sparks.transform.position = at + Vector3.up * 0.9f + toCam.normalized * 0.9f; sparks.Emit(Mathf.RoundToInt(K("hit_sparks", 8f) * s * mult));
         }
 
         void HitTaken(float dt)

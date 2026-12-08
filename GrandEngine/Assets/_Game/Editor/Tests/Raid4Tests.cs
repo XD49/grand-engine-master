@@ -28,6 +28,7 @@ namespace GrandEngine.Tests
         [Test]
         public void Raid4_Targets_HeatSourceFirst_ThenTheMiddleOfABeltRun_ThenTheNearest_AndThePlayerInRangeStillPulls()
         {
+            Knobs.Set("ring1_enemy_commit_s", 0f); // the pick order itself (PLAY-0b's commit rule has its own test)
             var near = Chest.Make(T + new Vector2Int(3, 0));
             var stove = Chest.Make(T + new Vector2Int(-12, 0));
             var run = new BeltTile[5];
@@ -50,7 +51,7 @@ namespace GrandEngine.Tests
             Heat.Points.Add(new Heat.Point { pos = stove.Centre, r = 4f, heat = 15f, name = "test" });
             Knobs.Set("ring1_enemy_w_heat", 1); Knobs.Set("ring1_enemy_w_belt", 1);
             Assert.AreSame(near, Pick(r), "all weights 1: the nearest again");
-            Knobs.Reload(); Knobs.Set("ring1_enemy_target_smart", 0);
+            Knobs.Reload(); Knobs.Set("ring1_enemy_target_smart", 0); Knobs.Set("ring1_enemy_commit_s", 0f);
             r.r1Foe = null; Raider.StepAll(0.05f); Assert.AreSame(near, r.r1Foe, "ring1_enemy_target_smart 0: the raider goes for the nearest");
             Knobs.Reload(); r.r1Foe = null; Raider.StepAll(0.6f); Assert.AreSame(stove, r.r1Foe, "smart (as shipped): the raider goes for the heat source");
 
