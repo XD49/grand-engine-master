@@ -12,7 +12,7 @@ Brief: `reports/Lead - Ring 1 slice (brief, draft).md`. Direction page: `reports
 Agreed by him that day:
 - Loop: expand base, explore and carry home by hand, make it permanent (outpost = permanent expedition), hold it. The whole loop appears in small in the first hour: ore field outside the warm area, hand, cart, then drills and a belt. Full game 4 rings, start with 2.
 - Nothing scripted or announced (chapters/rings are planning words only); the player builds every step.
-- Enemies come for heat; every machine gets a heat number; belts give no heat and are not attacked.
+- Enemies come for heat; every machine gets a heat number; belts give no heat. In the ring 1 test raids DO destroy belts (trial, decide after playing); walls are the player's own choice.
 - Belts are slow and simply expensive per tile (no belt drive, he wanted it simpler).
 - Ground shafts stay: limited reach set by the heat source's output; that is how the main base grows.
 - Many drills per ore field (single drill felt bad in the first demo).

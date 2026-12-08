@@ -129,7 +129,8 @@ The Lead's "Drinker" proposal (kneels, drains, leaves when fed) is withdrawn. Di
 - One kind only in pass 1, on today's small raider model. No new art.
 - The bunk's warm spot cannot be destroyed, so a lost base is not a dead end.
 - Lead's proposals, not agreed: a destroyed building leaves a wreck that gives back half its cost; walls count as buildings, so a wall in front is hit first; the energy an enemy takes from an explosion shows as its lantern flaring and heals it a little.
-- **Open question for the director: belts.** He agreed earlier that belts give no heat and are not attacked. Under rule 1 a belt would be the nearest building. Lead's position: belts stay untouched, or the long belt to the field is destroyed on the way in every time.
+- **Belts (director, 8 Dec, for the test): belts are destroyed too.** "Never try never know. We decide later. We might end up building a wall around it." A belt tile still gives no heat and calls no raid, but once a raid is there it is a building like any other. Starting value: 2 s to destroy one tile.
+- **Walls are the player's own choice (director).** A wall means a bigger place to protect; ore further away means a decision about where to spend. Nothing forces a wall.
 
 ## 9. Slow belts paid per tile (Factorio)
 

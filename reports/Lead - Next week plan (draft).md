@@ -145,3 +145,8 @@ Working title: "the factory grows, and there is a fight worth having". Candidate
 
 - Director: same as Factorio; left unchecked the whole base could be gone. Rules: destroy the nearest building (tie: more heat); the building explodes and the enemy takes the energy; all attack the player if in range; no Siphon-style enemy (could be a neutral creature later); fast: slower than our run, faster than our walk while shooting, for push and pull; unprotected, the base could be gone in one raid. "The fight is bland because it is the Siphon. It is not aggressive at all."
 - Lead: the Drinker proposal is withdrawn; section 8 of the mechanics sheet rewritten with his rules and starting values (run 6, enemy 5, shoot-walk 3 m a second). Logged in Studio - Locked (dir-ring1-enemy-rules). Open question put to him: are belts still untouched.
+
+## Talk 33 (8 Dec, evening): belts are destroyed too, as a trial (director)
+
+- Director: try it with belts destroyed too; "never try never know", decide later; we might end up building a wall around it. Walls are the player's own choice: a wall means a bigger place to protect, and ore further away creates a decision about managing resources.
+- Lead: recorded as a trial (lock row dir-ring1-belts-destroyed-trial). Belts still give no heat and call no raid. The plan for the reset is now complete: week plan, ring 1 brief, mechanics sheet, player walk-through.

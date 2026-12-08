@@ -60,7 +60,7 @@ Unlit, the field is quiet but the cart trip cannot be finished warm. That is the
 ## The heat rule (director, talk 21)
 
 - Every machine has a heat number. Machines that give heat (burner, drill, smelter) draw the machines of the world and warm the player nearby.
-- Belts give no heat, so nothing attacks them and they can cross the cold. No shaft has to follow a belt.
+- Belts give no heat and call no raid, and no shaft has to follow a belt. In the test a raid does destroy belts it meets (director, 8 Dec: try it, decide later).
 - The heat of a site, added up, decides how often and how hard it is visited.
 - Ground shafts spread heat from a source up to a length limit that grows with the source's output (talk 22). They are not power poles: they cannot run far.
 - A belt is slow, carries little and is expensive per tile (director, talk 25). Starting value: 4 ore per tile, so the 80 m run to the field is about 320 ore. No belt drive.

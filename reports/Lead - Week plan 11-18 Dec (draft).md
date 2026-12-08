@@ -68,7 +68,7 @@ Last week we went deep on parts (speed work, the recode) and never closed a loop
 | R3 | Hand mining and the sack | Coder 1 |
 | R4 | The sledge (our own slow hauler) | Coder 1 |
 | R5 | The field burner | Coder 2 |
-| R6 | Heat number per machine; visits come for heat, ignore belts; no clock raids. One aggressive enemy kind by the director's rules of 8 Dec (mechanics sheet, section 8): destroys the nearest building, turns on the player in range, run / enemy / shoot-walk speeds | Coder 2 |
+| R6 | Heat number per machine; visits come for heat; belts are destroyed like any building (trial); no clock raids. One aggressive enemy kind by the director's rules of 8 Dec (mechanics sheet, section 8): destroys the nearest building, turns on the player in range, run / enemy / shoot-walk speeds | Coder 2 |
 | R7 | Many drills per field; slow belts paid per tile | Coder 1 |
 | R8 | The key part recipe that ends the slice | Coder 1 |
 | R10 | The receiving hopper: sack, sledge ramp and belt all end in it; belt on to the smelter | Coder 1 |
