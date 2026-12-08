@@ -23,6 +23,8 @@ Chapters and rings (director, talk 17): chapter 1 is the base (factory and defen
 
 The loop in small (director, talk 18): already in chapter 1 the ore lies outside the base at walking distance, as a mini outpost. Carry by hand, then push a cart, then a better way to bring it in, and defend the field. Ring 2 is the same loop at a larger scale. The full game has 4 rings; we start with 2.
 
+Talk 19 (director): in phase 1 the near field is separate from the base and has to be protected on its own. A heat upgrade for the base in phase 2 extends the warm area and the wall so the field ends up inside. The grid stays square.
+
 ## The three things that want to kill you
 
 - **The cold.** A warmth meter drains away from heat; when it is empty, health drains. Machines stop without heat.
