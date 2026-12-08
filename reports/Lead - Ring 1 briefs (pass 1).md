@@ -62,3 +62,8 @@ PC1 is in use by the director, so Coder 2 and QA on PC1 are **stopped**. Coder 1
 R1 (done), R3 (done), R12, **R2**, R10, R4, **R5**, **R6**, R11, R7, **R14**, R13, R8.
 
 Eleven jobs are left for one coder before Fri 11 Dec, so the week plan's cut list is likely to apply: sledge → bigger sack, visits → a fixed visit, R14 wrecks out, R13 last. QA's Q1 waits until PC1 is free; until then the Lead reads every diff and Coder 1's suite is the gate.
+
+## Added by the director, Wed 9 Dec (late): camera and snow
+- **CAM-1, third-person framing (rides with R8, knobs first).** Walking: the whole character is on screen, feet to head, a little left of centre and low in the frame, with a wide view of the ground ahead (his references: two Helldivers 2 captures). Aiming (right mouse): the camera glides in over the right shoulder until about half the body shows. The aim camera exists (`fight_cam_aim_back_m` 0.9, `_right_m` 0.55, `_up_m` 1.6, `fight_ads_fov_mult` 0.75, `fight_ads_in_s` 0.15); the job is to pull the walking camera back and re-tune the aim one to waist-up, by knobs. Two screenshots: walking, aiming. No new camera system.
+- **SNOW-1, falling snow (first job after pass 1 is whole).** One particle system that follows the camera; density and wind as knobs; no new art.
+- **SNOW-2, snow floor (its own job, after the director's Friday play).** Flat version first: a trail map about 60 m around the player; feet, the sledge and enemy legs stamp darker flattened tracks; falling snow fills them back in; the ground reads the ONE heat field so snow melts around a burner or stove. Depth (pushed-down snow) only if the flat one feels thin. No tracks kept far from the player.

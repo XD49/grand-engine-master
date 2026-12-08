@@ -18,7 +18,7 @@ State on 2026-12-09:
 - R12 merged d755c695.
 - R2 merged 479eca93.
 - R10, R4, R5, R6, R11 merged; R7 (slow paid belts, Ring1Belts.cs) merged at fba88ce3.
-- R14 (relight + repair by a hold ring, bunk warm spot, health creep, hide old belt recipe, DefenceTests Stock reset) IN PROGRESS on coder1/ring1-r14 cut from fba88ce3 (01:55 Wed 9 Dec). After R14: R13 field mast, then R8 key part.
+- R14 (relight + repair by a hold ring, bunk warm spot, health creep, hide old belt recipe, DefenceTests Stock reset) PUSHED aa4ab8be on coder1/ring1-r14 (suite 307 passed, 1 skipped), waiting for the merge. After R14: R13 field mast, then R8 key part.
 
 12-09 change: Coder 2's jobs moved to me (PC1 in use). The queue is now one list: R12, R2, R10, R4, R5, R6, R11, R7, R14, R13, R8. Briefs for R2, R6, R5 and R14 are in the "Coder 2" table of reports/Lead - Ring 1 briefs (pass 1).md. Cut R2 from explore at 997a0172 or later; R2 calls my own Sack.Drop on death. Build rule 2 is now mine, inside R6: every fighter has a side, one shared target and damage routine, buildings carry the placer's side. Wait for the Lead's merge before each next job. If a job will not fit one session, say so early.
 

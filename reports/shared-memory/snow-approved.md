@@ -1,0 +1,14 @@
+---
+name: snow-approved
+description: "12-09 director said yes to falling snow particles (right after ring 1 pass 1) and an interactive snow floor (own job after his Friday play)"
+metadata:
+  type: project
+---
+
+Director, Wed 9 Dec 2026: asked for snow particles and an interactive snow floor; said "yes" to the Lead's plan.
+
+- SNOW-1: falling snow, one particle system on the camera, first job after pass 1 is whole.
+- SNOW-2: snow floor as its own job after his Friday 11 Dec play. Flat version first (trail map ~60 m around the player, tracks from feet, sledge, enemy legs; snowfall refills them; snow melts where the one heat field is warm). Depth only if the flat one feels thin. No far or saved tracks.
+
+**Why:** tone ([[dream-game-vision]], [[mood-beyond-the-fog]]) and the melt shows the warm radius in the world instead of UI ([[systemic-game]]).
+**How to apply:** jobs are written in `reports/Lead - Ring 1 briefs (pass 1).md`, last section; neither delays the Friday slice.
