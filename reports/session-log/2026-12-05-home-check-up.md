@@ -721,3 +721,4 @@ Director asked about the real hoop system (one hoop per stretch; no hoop, no ent
 - 00:18 (real, Wed 9 Dec) Ring 1 R1 merged into explore/frontier-ring1 (branch tip 2f073faa; Lead read the diff). Coder 1 goes on to R3. PC1 (Coder 2, QA) not yet heard from.
 - 00:26 Wed 9 Dec: R3 (hold to mine, sack 10, Sack.Drop) read by the Lead and merged into explore/frontier-ring1 (06e0c915); Coder 1 starts R12. Raider4 grey box v00 built for the director (6c83a32e).
 - 00:27 Wed 9 Dec: director: PC1 is in use, Coder 2's jobs R2, R6, R5, R14 go to Coder 1 (one queue in the briefs page); Coder 2 + QA stopped.
+- 00:33 Wed 9 Dec: director: Coder 2 may start on PC1 when he goes to sleep (a few hours). Plan: Coder 2 then takes R6 (heat visits + enemy + build rule 2), then R5, R14, unless Coder 1 has already started them; Coder 1 keeps R2. QA Q1 can run then too.
