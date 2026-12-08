@@ -75,7 +75,7 @@ namespace GrandEngine
 
     // Anything on the grid that can hold, move or use ore.
     // Rebuild, plain-data base: a plain C# object, not a MonoBehaviour. Its look is a View on a GameObject of its own (Views.Spawn).
-    public abstract class Building
+    public abstract class Building : IFighter
     {
         [System.NonSerialized] public int id; // stable sim id (Grid.Register gives it); 0 = not registered yet. Not serialized, so
         // Instantiate() or a saved scene/prefab never copies an id (a copy would skip Register's id and overwrite byId).
@@ -85,6 +85,15 @@ namespace GrandEngine
         public int dir;
         public bool wrecked;
         public float hp = -1; // v8 slice 2: -1 = full health
+        // Ring 1 R6a, build rule 2: the side of who placed it (Cmds Place stamps it; ring 1 has only our players placing), and a
+        // toughness of its own when set (the home heat source); else ring 1 reads Sides.BreakHp
+        public Side fightSide = Side.Ours;
+        public float hpMax;
+        Side IFighter.Side => fightSide;
+        Vector3 IFighter.At => Centre;
+        bool IFighter.Down => wrecked || !Alive || this is EngineDock; // the dock cannot be damaged (Damage ignores it)
+        bool IFighter.Mobile => false;
+        void IFighter.TakeHit(float dmg, Vector3 dir, IFighter by) => Cmds.DamageBuilding(id, dmg, DmgSource.Gleaner); // a sim command, lands next step
 
         // Plain-data base: a removed building no longer turns Unity-null. Alive = it is still the one registered under its id.
         public bool Alive => id != 0 && Grid.Get(id) == this;
@@ -112,7 +121,7 @@ namespace GrandEngine
             for (int y = 0; y < size.y; y++) { WakeAt(new Vector2Int(origin.x - 1, origin.y + y)); WakeAt(new Vector2Int(origin.x + size.x, origin.y + y)); }
         }
         void WakeAt(Vector2Int t) { var b = Grid.At(t); if (b != null && b != this) b.Wake(); }
-        public float MaxHp => kind == BKind.Wall ? Fight.WallHp : kind == BKind.Turret ? Turret.Hp : kind == BKind.Chest ? Fight.ChestHp : Fight.BuildingHp;
+        public float MaxHp => hpMax > 0f ? hpMax : Ring1.On ? Sides.BreakHp(this) : kind == BKind.Wall ? Fight.WallHp : kind == BKind.Turret ? Turret.Hp : kind == BKind.Chest ? Fight.ChestHp : Fight.BuildingHp;
         public float HpFrac => hp < 0 ? 1f : hp / MaxHp;
         // HUD v1 Alt labels (ui-alt-labels A): what the building holds (name, count, cap; cap 0 = no cap), or where it moves things
         public virtual bool AltInfo(out string name, out int n, out int cap) { name = null; n = cap = 0; return false; }

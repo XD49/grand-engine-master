@@ -70,17 +70,19 @@ namespace GrandEngine
             SledgeView.Make(world); // R4
             FieldBurnerKey.Make(world); // R5
             if (Grid.At(Hopper.Tile) == null) Hopper.Make(Hopper.Tile, Knobs.GetI("ring1_hopper_dir", 0)); // R10: the way in for ore
+            if (Grid.At(HomeHeat.Tile) == null) HomeHeat.Make(HomeHeat.Tile); // R6a: a building the enemy can destroy
             var root = new GameObject("Ring1Base").transform; root.SetParent(world, false);
             var grey = new Color(0.32f, 0.31f, 0.3f);
             // bunk: a low cot
             Prim.Box("Bunk", root, new Vector3(1f, 0.45f, 2.1f), BunkPos, new Color(0.3f, 0.24f, 0.18f));
-            // home heat source: a squat stove with an ember glow on top
-            Prim.Box("HomeHeat", root, new Vector3(1.6f, 1.2f, 1.6f), HomeHeatPos, grey);
-            var ember = Prim.Box("HomeHeatEmber", root, new Vector3(0.7f, 0.15f, 0.7f), HomeHeatPos + Vector3.up * 1.2f, new Color(1f, 0.45f, 0.1f), false);
+            // home heat source: a squat stove with an ember glow on top (its own root: it goes when the building is destroyed)
+            var home = new GameObject("HomeHeatLook").transform; home.SetParent(root, false); HomeHeat.look = home.gameObject;
+            Prim.Box("HomeHeat", home, new Vector3(1.6f, 1.2f, 1.6f), HomeHeatPos, grey);
+            var ember = Prim.Box("HomeHeatEmber", home, new Vector3(0.7f, 0.15f, 0.7f), HomeHeatPos + Vector3.up * 1.2f, new Color(1f, 0.45f, 0.1f), false);
             var r = ember.GetComponent<Renderer>();
             if (r) { r.material.EnableKeyword("_EMISSION"); r.material.SetColor("_EmissionColor", new Color(3f, 1.2f, 0.25f)); }
             var lamp = new GameObject("HomeHeatLight").AddComponent<Light>();
-            lamp.transform.SetParent(root, false); lamp.transform.localPosition = HomeHeatPos + Vector3.up * 2f;
+            lamp.transform.SetParent(home, false); lamp.transform.localPosition = HomeHeatPos + Vector3.up * 2f;
             lamp.type = LightType.Point; lamp.color = new Color(1f, 0.6f, 0.3f); lamp.range = HomeWarmM * 1.5f; lamp.intensity = 2f;
             // scrap pile: a heap of rusty plates
             var rust = new Color(0.36f, 0.2f, 0.12f);
@@ -93,5 +95,24 @@ namespace GrandEngine
             }
             Telemetry.Log("ring1_base", "field_x", FieldCentre.x, "field_z", FieldCentre.y);
         }
+    }
+
+    // R6a: the home heat source is a building (our side, toughness ring1_home_break_s 20 s). Destroyed = its point leaves the shared
+    // heat field and its grey boxes go (the base goes cold; the bunk's own warm spot stays, R14 makes it undrainable).
+    public class HomeHeat : Building
+    {
+        public static HomeHeat I;
+        public static GameObject look;
+        public static Vector2Int Tile => Grid.ToTile(Ring1.HomeHeatPos);
+        public static HomeHeat Make(Vector2Int t)
+        {
+            var b = new HomeHeat { kind = BKind.Chest, origin = t, hpMax = Knobs.Get("ring1_home_break_s", 20f) };
+            Grid.Register(b); I = b;
+            return b;
+        }
+        static void Cold() => Heat.Points.RemoveAll(p => p.name == "home");
+        public override void OnWreck() => Cold();
+        protected internal override void Removed() { if (I == this) I = null; Cold(); if (look) { if (Application.isPlaying) Object.Destroy(look); else Object.DestroyImmediate(look); } }
+        public override bool AltInfo(out string name, out int n, out int cap) { name = "home heat source"; n = cap = 0; return true; }
     }
 }

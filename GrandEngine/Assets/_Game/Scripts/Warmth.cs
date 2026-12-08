@@ -184,6 +184,7 @@ namespace GrandEngine
                     live[i] = live[--liveN];
                 }
             }
+            if (Ring1.On) return; // R6a: the Siphon (Sump) raid is off in ring 1
             // 4) the Sump spends. Stored is capped (sump_store_max; over it the warmth is lost). It buys Siphons up to one group; a raid
             // is exactly sump_group Siphons and cannot leave while a Siphon of the last Sump raid waits to spawn or is alive (state only).
             float cost = Mathf.Max(0.01f, Knobs.Get("sump_cost_siphon", 4f));

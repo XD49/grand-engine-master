@@ -254,6 +254,7 @@ namespace GrandEngine
                 case BKind.Drill: BurnerDrill.Make(origin, c.dir); break; // M1 v2 C1-2
                 case BKind.BigDrill: BurnerDrill.Make(origin, c.dir, true); break; // C1-5: the heat drill
             }
+            var placed = Grid.At(origin); if (placed != null) placed.fightSide = Sides.OfPlayer(c.player); // R6a build rule 2: the placer's side
             return Done();
         }
 

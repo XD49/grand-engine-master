@@ -5,7 +5,7 @@ namespace GrandEngine
 {
     // The small engineer: an echo the relic prints. WASD to walk; hold E for the nearest hand job:
     // (wrecks nearby repair themselves) feed the engine > collect catalysts > unjam a belt > empty a drill > mine.
-    public class Engineer : MonoBehaviour
+    public class Engineer : MonoBehaviour, IFighter
     {
         public static Engineer I;
         // Smelter (spec v02): the engine stays lit, so you step in and out of the rev view. F at the running engine steps in (Q/E rev,
@@ -37,6 +37,12 @@ namespace GrandEngine
         float dashT, dashCd; Vector3 dashDir; // #36: Space in Fight mode: a quick sidestep dash
         public float DashCooldown => dashCd;
         public void Knock(Vector3 v) { v.y = 0; knock = v; }
+        // Ring 1 R6a, build rule 2: the player is a fighter on our side; every hit on them comes through Sides.Hit
+        Side IFighter.Side => Sides.OfPlayer(id);
+        Vector3 IFighter.At => transform.position;
+        bool IFighter.Down => Dead;
+        bool IFighter.Mobile => true;
+        void IFighter.TakeHit(float dmg, Vector3 dir, IFighter by) => Hurt(dmg);
         public void Hurt(float d)
         {
             if (Dead || d <= 0) return;
@@ -243,7 +249,10 @@ namespace GrandEngine
             vy = cc.isGrounded ? -1f : vy - 20f * Time.deltaTime;
             float run = Sledge.Pulling(id) ? Sledge.SpeedMult : Fight.MoveMult; // R4: pulling the sledge = half speed, no running; else sprint, and x fight_ads_move_mult while aiming (Coder 2, gun spec v01)
             var dash = dashT > 0f ? dashDir * (Fight.DashM / DashTime) : Vector3.zero;
-            cc.Move((dir * Tune.MoveSpeed * run * Mathf.Max(0.6f, slow) + Vector3.up * vy + knock + dash) * Time.deltaTime);
+            float spd = Tune.MoveSpeed * run;
+            if (Ring1.On && !Sledge.Pulling(id)) // R6a (sheet section 8): run 6 > enemy 5 > walking while shooting 3 m/s
+                spd = Fight.Aiming || (Fight.On && In.LeftHeld) ? Knobs.Get("ring1_shoot_walk_speed", 3f) : In.Held(K.Run) ? Knobs.Get("ring1_run_speed", 6f) : Knobs.Get("ring1_walk_speed", 4.5f);
+            cc.Move((dir * spd * Mathf.Max(0.6f, slow) + Vector3.up * vy + knock + dash) * Time.deltaTime);
             knock = Vector3.MoveTowards(knock, Vector3.zero, 30f * Time.deltaTime);
             if (Fight.On && (Fight.Aiming || In.LeftHeld))
                 body.rotation = Quaternion.Slerp(body.rotation, Quaternion.Euler(0, Fight.Yaw, 0), 1f - Mathf.Exp(-20f * Time.deltaTime));

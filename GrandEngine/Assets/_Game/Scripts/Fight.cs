@@ -346,7 +346,7 @@ namespace GrandEngine
             T += dt;
             BreachCool = Mathf.Max(0, BreachCool - dt);
             if (Quiet) return; // Fight Gym: the gun, look and reload run; no director, waves, nests or spawns
-            Director.Tick(dt); // item 2: decides when a raid comes and how big
+            if (!Ring1.On) Director.Tick(dt); // item 2: decides when a raid comes and how big (R6a: the old clock raids are off in ring 1)
             TellTick();
             WaveTick();
             Nest.Tick();      // item 7
@@ -1053,7 +1053,8 @@ namespace GrandEngine
                 o.end = o.at = hit.point; o.normal = hit.normal;
                 float dmg = GunDamage * Falloff(hit.distance);
                 var g = hit.collider.GetComponentInParent<Gleaner>();
-                if (g)
+                if (g && g.r != null && g.r.ring1) { Sides.Hit(g.r, dmg, dir, Engineer.I); o.marker = o.hit = o.spark = true; o.who = g.GetHashCode(); } // R6a build rule 2: the pistol hits through the one damage routine
+                else if (g)
                 {
                     Raider.GunShot = true; o.marker = g.HitAt(dmg, dir, hit.point); Raider.GunShot = false; o.hit = o.spark = true; o.armour = !o.marker; o.who = g.GetHashCode(); // a Knocker v2 bounce: sparks + the armour clank, no hit-marker
                     o.bigKill = g.hp <= 0f && (g.brute || g.hunter); // a big kill lands
