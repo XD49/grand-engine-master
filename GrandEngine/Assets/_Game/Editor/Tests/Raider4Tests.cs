@@ -1,0 +1,91 @@
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using GrandEngine.Raider4Bench;
+
+namespace GrandEngine.Tests
+{
+    // RAID-1: the four-legged raider moved by rules (Raider4Rig).
+    public class Raider4Tests
+    {
+        Raider4Rig rig;
+        static GameObject Model => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Raider4/Raider4_s0_v04_spike.fbx");
+
+        [SetUp] public void Up() { Knobs.Reload(); Raider4Pieces.Clear(); rig = Raider4Rig.Make(Model, Vector3.zero); }
+        [TearDown] public void Down() { if (rig) Object.DestroyImmediate(rig.gameObject); Raider4Pieces.Clear(); Knobs.Reload(); }
+
+        [Test]
+        public void LegSolve_ReachesInside_ClampsOutside()
+        {
+            float L1 = 0.9f, L2 = 1.1f;
+            var t = new Vector2(1.2f, -0.6f);
+            float s = Raider4Rig.SolvePlane(L1, L2, t, out var knee, out var foot);
+            Assert.Less(s, 1f); Assert.AreEqual(t.x, foot.x, 1e-3f); Assert.AreEqual(t.y, foot.y, 1e-3f);
+            Assert.AreEqual(L1, knee.magnitude, 1e-3f, "upper bone length kept"); Assert.AreEqual(L2, (foot - knee).magnitude, 1e-3f, "lower bone length kept");
+            Assert.Greater(knee.y, Vector2.Lerp(Vector2.zero, foot, knee.x / foot.x).y, "the knee bends up");
+            s = Raider4Rig.SolvePlane(L1, L2, new Vector2(3f, -1f), out knee, out foot);
+            Assert.Greater(s, 1f, "the target is out of reach");
+            Assert.LessOrEqual(foot.magnitude, (L1 + L2) * 0.9995f, "clamped to the reach");
+            Assert.AreEqual(Mathf.Atan2(-1f, 3f), Mathf.Atan2(foot.y, foot.x), 1e-3f, "clamped along the line to the target");
+            Assert.AreEqual(L2, (foot - knee).magnitude, 1e-3f);
+        }
+
+        [Test]
+        public void TheModel_HasItsParts_AndTheFeetStartOnTheGround()
+        {
+            Assert.AreEqual(20, rig.body.GetComponentsInChildren<MeshRenderer>().Length, "20 rigid parts");
+            foreach (var L in rig.legs) Assert.AreEqual(0f, rig.TipWorld(L).y, 0.03f, L.tag + " tip on the ground");
+            Assert.Greater(rig.TipWorld(rig.FL).z, rig.TipWorld(rig.BL).z, "front legs at +z");
+        }
+
+        [Test]
+        public void Walk_1p5_NoTwoNeighbourLegsInTheAir()
+        {
+            rig.Speed = 1.5f; int stepsBefore = 0; float dt = 1f / 60f;
+            for (int i = 0; i < 60 * 8; i++)
+            {
+                rig.Turn = i > 120 && i < 240 ? 40f : 0f;
+                rig.Step(dt);
+                Assert.IsFalse(rig.Gallop);
+                foreach (var L in rig.legs) foreach (var a in L.adj) Assert.IsFalse(L.inAir && a.inAir, $"{L.tag} and {a.tag} both up at frame {i}");
+                foreach (var L in rig.legs) if (!L.inAir) Assert.AreEqual(0f, rig.TipWorld(L).y, 0.05f, "a stance foot stays down");
+            }
+            Assert.Greater(rig.Steps, stepsBefore + 10, "it walks");
+            Assert.Greater(rig.Pos.magnitude, 9f, "1.5 m/s for 8 s");
+        }
+
+        [Test]
+        public void Gallop_5_On_StretchUnder0p95()
+        {
+            float dt = 1f / 60f;
+            for (int i = 0; i < 60 * 6; i++) { rig.Speed = Mathf.Min(5f, i * dt * 4f); rig.Step(dt); }
+            Assert.IsTrue(rig.Gallop); Assert.Greater(rig.GallopMix, 0.9f);
+            Assert.Less(rig.MaxStretch, 0.95f, "largest leg stretch");
+        }
+
+        [Test]
+        public void Stab_HitsTheTargetGround_AfterTheWindup()
+        {
+            var t = new GameObject("t").transform; t.position = new Vector3(0.6f, 0f, 1.8f); rig.Target = t;
+            int hits = 0; Vector3 at = default; rig.OnStabHit += p => { hits++; at = p; };
+            Assert.IsTrue(rig.Stab());
+            float dt = 1f / 60f, wu = Knobs.Get("raider4_stab_windup_s", 0.3f);
+            for (float s = 0f; s < wu - 0.02f; s += dt) rig.Step(dt);
+            Assert.AreEqual(0, hits, "no hit during the windup");
+            for (int i = 0; i < 60 && rig.Stabbing; i++) rig.Step(dt);
+            Assert.AreEqual(1, hits); Assert.Less(Vector3.Distance(new Vector3(at.x, 0f, at.z), new Vector3(0.6f, 0f, 1.8f)), 0.25f, "the tip lands at the target");
+            Object.DestroyImmediate(t.gameObject);
+        }
+
+        [Test]
+        public void Death_PiecesEqualParts_NeverOverTheCap()
+        {
+            Assert.AreEqual(20, rig.Die()); Assert.AreEqual(20, Raider4Pieces.Count);
+            Knobs.Set("raider4_piece_cap", 30f);
+            var r2 = Raider4Rig.Make(Model, new Vector3(5f, 0f, 0f));
+            r2.Die();
+            Assert.AreEqual(30, Raider4Pieces.Count, "the oldest went first");
+            Object.DestroyImmediate(r2.gameObject);
+        }
+    }
+}
