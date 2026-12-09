@@ -17,6 +17,8 @@ namespace GrandEngine.Explore
         public float Yaw, Pitch = 8f, GenMs, BuildMs, SweepT, T, FogEnd; // T: the bench's clock (blinks, the far fog's swell); FogEnd: the ground fog's end just now
         public ExploreColossus Col; public Shader glow;
         public ExploreCold Cold; public int Groans; GameObject sack; AudioSource voice; static AudioClip groan; bool thinWas; // EXP-5: the cold, the dropped pockets, the colossus's far sound
+        public class Bowl { public int i; public Vector3 at; public Light lamp; public GameObject flame, column; public Transform ember; public bool on; }
+        public readonly List<Bowl> Bowls = new(); static Mesh colMesh; // EXP-6: the braziers (one per far light; the one that lies has a dead bowl)
         public bool RadarOn;
         public readonly List<RadarThing> Things = new();
         public readonly List<Blip> Blips = new();
@@ -92,7 +94,7 @@ namespace GrandEngine.Explore
                     f.rt = new RadarThing { pos = p, kind = Metal }; Things.Add(f.rt); foes.Add(f);
                 }
             }
-            foreach (var l in W.Lands) MakeLand(l);
+            Bowls.Clear(); foreach (var l in W.Lands) MakeLand(l);
             MakeFire(); Cold = new ExploreCold(); sack = null; thinWas = false;
             var wg = new GameObject("Walker"); wg.transform.SetParent(transform); Walker = wg.transform;
             Mood();
@@ -127,11 +129,11 @@ namespace GrandEngine.Explore
             if (kb.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
             if (ms != null && ms.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
             var lk = ms != null && Cursor.lockState == CursorLockMode.Locked ? ms.delta.ReadValue() * K("mouse_deg") : Vector2.zero;
-            Tick(Time.deltaTime, mv, lk, kb.tabKey.isPressed, kb.lKey.isPressed, kb.nKey.wasPressedThisFrame, ms != null && ms.rightButton.isPressed);
+            Tick(Time.deltaTime, mv, lk, kb.tabKey.isPressed, kb.lKey.isPressed, kb.nKey.wasPressedThisFrame, ms != null && ms.rightButton.isPressed, kb.eKey.isPressed);
             if (Cold != null) GrandEngine.Feel.FeelSound.WindLevel(!ExploreCold.On ? 0f : Cold.Losing ? Mathf.Clamp01(0.15f + 0.85f * Cold.Frost) : Cold.Frost * 0.5f); // the feel layer's wind, by the frost
         }
 
-        public void Tick(float dt, Vector2 move, Vector2 look, bool tab, bool level, bool plant, bool mine = false)
+        public void Tick(float dt, Vector2 move, Vector2 look, bool tab, bool level, bool plant, bool mine = false, bool feed = false)
         {
             Yaw += look.x; Pitch = Mathf.Clamp(Pitch - look.y, -30f, 60f); T += dt;
             if (tab && !RadarOn) { SweepT = 0f; Sweep(); }
@@ -140,9 +142,10 @@ namespace GrandEngine.Explore
             var v = Quaternion.Euler(0f, Yaw, 0f) * Vector3.ClampMagnitude(new Vector3(move.x, 0f, move.y), 1f) * K("run_v") * (tab ? K("radar_slow") : 1f);
             if (Cold != null) // EXP-5: the cold; down = no walking, then you wake at the start fire
             {
-                var cp = Walker.position; bool up = Cold.Tick(W, ref cp, dt, mine); if (!up) v = Vector3.zero;
+                var cp = Walker.position; bool up = Cold.Tick(W, ref cp, dt, mine, feed); if (!up) v = Vector3.zero;
                 if (Cold.Woke) Put(cp);
-                if (Cold.HasDrop != (sack != null)) { if (sack) { Kill(sack); sack = null; } else sack = Prim(PrimitiveType.Cube, Cold.DropAt + Vector3.up * 0.25f, new Vector3(0.6f, 0.5f, 0.45f), Std(new Color(0.5f, 0.36f, 0.2f), 0.15f), false); }
+                if (Cold.HasDrop != (sack != null)) { if (sack) { Kill(sack); sack = null; } else sack = Prim(PrimitiveType.Cube, Cold.DropAt + Vector3.up * 0.25f, new Vector3(0.6f, 0.5f, 0.45f), Std(new Color(0.5f, 0.36f, 0.2f), 0.15f), false); if (sack && K("sack_glow") > 0f) Glow(sack.transform, Vector3.up * 1.2f, new Color(0.55f, 0.8f, 1f) * K("sack_glow"), K("sack_glow_m"), K("sack_glow_reach"), 0f, 0f); } // EXP-6: a small cold-blue glow so you can find it
+                foreach (var b in Bowls) if (b.on != Cold.Burning(b.i)) SetBowl(b, !b.on);
             }
             bool thin = Col != null && Thin(T) > 0.02f; // EXP-5: as the far fog opens, a low sound from where the colossus is
             if (thin && !thinWas) Groan(); thinWas = thin;
@@ -319,7 +322,8 @@ namespace GrandEngine.Explore
                 Box(new Vector3(0f, K("wreck_light_up_m") * 0.5f, 0f), new Vector3(0.5f, K("wreck_light_up_m"), 0.5f), new Vector3(3f, 0f, -4f)); // EXP-5: a bent spar carries its light up where you can see it
                 Glow(Mark(l.light), Vector3.zero, new Color(1f, 0.42f, 0.2f) * K("wreck_light"), K("wreck_light_m"), K("glow_reach"), 0f, 0f); // EXP-5: steady (only the mast blinks)
             }
-            if (l.warm) Lamp(Mark(l.seam != 0 ? Vector3.Lerp(l.p, l.seamAt, 0.75f) + Vector3.up * 3f : l.p + Vector3.up * 3f + Quaternion.Euler(0f, l.yaw, 0f) * Vector3.right * 4f), Vector3.zero, K("spot_warm_m") * 1.6f, K("spot_lamp")); // EXP-5: a real warm spot: its snow glows as far as the warmth goes
+            if (ExploreCold.BrazierOn && K("route_on") > 0.5f) MakeBowl(l);
+            else if (l.warm) Lamp(Mark(l.seam != 0 ? Vector3.Lerp(l.p, l.seamAt, 0.75f) + Vector3.up * 3f : l.p + Vector3.up * 3f + Quaternion.Euler(0f, l.yaw, 0f) * Vector3.right * 4f), Vector3.zero, K("spot_warm_m") * 1.6f, K("spot_lamp")); // EXP-5: a real warm spot: its snow glows as far as the warmth goes
             if (l.seam != 0) // EXP-5: a seam to mine: a low heap of dark lumps (coal black, ore rust)
             {
                 var sm = Tall(l.seam == 1 ? new Color(0.012f, 0.012f, 0.014f) : new Color(0.3f, 0.13f, 0.07f)); var r5 = new System.Random(W.Seed + 91 + l.seam);
@@ -332,6 +336,36 @@ namespace GrandEngine.Explore
             }
         }
         Transform Mark(Vector3 at) { var g = new GameObject("Mark").transform; g.SetParent(transform); g.position = at; return g; }
+
+        // EXP-6: a brazier beside each far thing: a dark bowl on three legs. Unfed: a pilot ember and a small pool of light. Fed (hold E,
+        // 1 coal): a flame, a wide warm pool, and a tall thin column of lit smoke you can see from further than the pilot.
+        // The light that lies has the bowl and nothing in it.
+        void MakeBowl(ExploreWorld.Land l)
+        {
+            var b = new Bowl { i = W.Lands.FindIndex(x => x.p == l.p), at = l.fireAt }; var iron = Tall(new Color(0.05f, 0.05f, 0.06f)); var m = Mark(l.fireAt);
+            for (int k = 0; k < 3; k++) { float a = k * 2.094f; var leg = Prim(PrimitiveType.Cube, l.fireAt + new Vector3(Mathf.Cos(a) * 0.45f, 0.45f, Mathf.Sin(a) * 0.45f), new Vector3(0.12f, 0.95f, 0.12f), iron, false); leg.transform.rotation = Quaternion.Euler(Mathf.Sin(a) * 14f, 0f, -Mathf.Cos(a) * 14f); }
+            var bowl = Prim(PrimitiveType.Cube, l.fireAt + Vector3.up * 1.25f, Vector3.one, iron, false); bowl.GetComponent<MeshFilter>().sharedMesh = Cone(); bowl.transform.localScale = new Vector3(1.5f, -0.5f, 1.5f); // a cone, tip down
+            Bowls.Add(b); if (!l.warm) return;
+            b.ember = Glow(m, Vector3.up * 1.35f, new Color(1f, 0.4f, 0.12f) * K("pilot_glow"), K("pilot_glow_m"), 1f, 0f, 0f);
+            b.lamp = new GameObject("Lamp").AddComponent<Light>(); b.lamp.transform.SetParent(m, false); b.lamp.transform.localPosition = Vector3.up * 2.2f;
+            b.lamp.type = LightType.Point; b.lamp.color = new Color(1f, 0.62f, 0.3f); b.lamp.shadows = LightShadows.None;
+            b.flame = Prim(PrimitiveType.Cube, l.fireAt + Vector3.up * 1.3f, Vector3.one, Std(new Color(1f, 0.5f, 0.12f), 2.2f), false); b.flame.GetComponent<MeshFilter>().sharedMesh = Cone(); b.flame.transform.localScale = new Vector3(1f, 1.5f, 1f);
+            var sh = Resources.Load<Shader>("Explore/ExploreColumn");
+            if (sh && K("column_light") > 0f)
+            {
+                if (!colMesh) { colMesh = new Mesh(); colMesh.SetVertices(new[] { new Vector3(-0.5f, -0.5f), new Vector3(0.5f, -0.5f), new Vector3(0.5f, 0.5f), new Vector3(-0.5f, 0.5f) }); colMesh.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0); colMesh.bounds = new Bounds(Vector3.zero, Vector3.one * 400f); }
+                b.column = new GameObject("Column", typeof(MeshFilter), typeof(MeshRenderer)); b.column.transform.SetParent(m, false); b.column.transform.localPosition = Vector3.up * 1.6f;
+                var cm = new Material(sh); cm.SetColor("_BaseColor", new Color(1f, 0.55f, 0.25f) * K("column_light")); cm.SetVector("_Size", new Vector4(K("column_h_m"), K("column_w_m"), K("column_reach"), 1f)); cm.SetFloat("_Min", K("column_min_screen"));
+                b.column.GetComponent<MeshFilter>().sharedMesh = colMesh; b.column.GetComponent<MeshRenderer>().sharedMaterial = cm;
+            }
+            b.on = true; SetBowl(b, false);
+        }
+        public void SetBowl(Bowl b, bool on)
+        {
+            b.on = on; if (!b.lamp) return;
+            b.lamp.range = (on ? K("brazier_fed_m") : K("spot_warm_m")) * 1.6f; b.lamp.intensity = on ? K("brazier_lamp") : K("pilot_lamp");
+            if (b.flame) b.flame.SetActive(on); if (b.column) b.column.SetActive(on);
+        }
 
         // EXP-5: the start fire (the plain-start fire is on the held thu-pack branch, so this is a bench fire with the same warm glow):
         // a ring of dark stones, a glowing heap, a lamp, and a light you can find through the fog on the way home
@@ -361,6 +395,12 @@ namespace GrandEngine.Explore
             Bar(new Rect(24f * s, 900f * s, 220f, 14f), Cold.Share, v <= w2 && blink ? c1 * 0.5f : c1);
             var c2 = hp < 0.25f ? new Color(1f, 0.25f, 0.2f) : hp < 0.5f ? new Color(0.85f, 0.65f, 0.3f) : new Color(0.9f, 0.88f, 0.8f);
             Bar(new Rect(24f * s + 232f, 900f * s, 220f, 14f), hp, hp < 0.25f && blink ? c2 * 0.5f : c2);
+            if (ExploreCold.BrazierOn) // EXP-6: the sack as ten pips over the bars: coal black, ore rust, empty dim (coal is what you spend on the road)
+                for (int i = 0; i < ExploreCold.Cap; i++)
+                {
+                    var r = new Rect(24f * s + i * 18f, 900f * s - 22f, 14f, 14f); box(r, new Color(0f, 0f, 0f, 0.6f));
+                    if (i < Cold.Load) box(new Rect(r.x + 2, r.y + 2, 10f, 10f), i < Cold.Coal ? new Color(0.75f, 0.78f, 0.82f) : new Color(0.8f, 0.36f, 0.16f));
+                }
         }
         public float FrostK => Cold == null ? 0f : Cold.Frost * Knobs.Get("feel_cold_str", 1f);
         // part of a ring in the XY plane (angles in degrees, 0 = +x), square in section, flat shaded, seen from both sides
@@ -439,7 +479,7 @@ namespace GrandEngine.Explore
         void OnGUI()
         {
             if (W == null) return;
-            GUI.Label(new Rect(12, 12, 900, 22), $"EXPLORE BENCH seed {W.Seed}  WASD walk  mouse look  hold right mouse mine  hold Tab radar  N mast ({Masts.Count})  hold L level  Esc frees the mouse");
+            GUI.Label(new Rect(12, 12, 900, 22), $"EXPLORE BENCH seed {W.Seed}  WASD walk  mouse look  hold right mouse mine  hold E feed a brazier 1 coal  hold Tab radar  N mast ({Masts.Count})  hold L level  Esc frees the mouse");
             if (RadarOn) DrawRadar((r, c) => { GUI.color = c; GUI.DrawTexture(r, Texture2D.whiteTexture); GUI.color = Color.white; }, Screen.width);
             if (Event.current.type != EventType.Repaint) return;
             if (FrostK > 0.002f) { GUI.color = GrandEngine.Feel.Feel.FrostTint; GUI.DrawTexture(GrandEngine.Feel.Feel.FrostRect(Screen.width, Screen.height, FrostK), GrandEngine.Feel.Feel.EdgeTex(true)); GUI.color = Color.white; }

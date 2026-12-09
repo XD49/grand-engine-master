@@ -97,6 +97,117 @@ namespace GrandEngine.Explore
                 Debug.Log($"EXP5 seed {seed}: {w.Lands.Count} far things (route tier {w.RouteTier}, dice go {w.RouteGo}); lights findable from the start {fromStart}, from the hill top {fromTop} (hill top {(w.HillTop - fire).magnitude:0} m from the fire){s}\n  TRIP with warming: deaths {c.Deaths}, sack {c.Coal} coal + {c.Ore} ore, full sack home at {c.FullAt:0} s, lowest warmth {c.MinShare * 100f:0}%{(c.FullAt < 0f ? " WHY " + ExploreTrip.Why : "")}{t}\n  TRIP straight to the ore and back, no warming: deaths {c2.Deaths}{(c2.Deaths > 0 ? $", fell {(XZ(c2.DiedAt) - fire).magnitude:0} m from the fire at {c2.Clock:0} s" : "")}, lowest warmth {c2.MinShare * 100f:0}%{t2}");
             }
         }
+        // EXP-6: the route (uneven legs, where the coal is, the light that lies) and the stand-in's trips on seeds 1 to 5
+        public static void Exp6Numbers()
+        {
+            Knobs.Reload(); Vector2 XZ(Vector3 p) => new Vector2(p.x, p.z); float need = K("glow_seen");
+            for (int seed = 1; seed <= 5; seed++)
+            {
+                var sw0 = System.Diagnostics.Stopwatch.StartNew(); var w = Make(seed); var fire = XZ(w.Fire); Vector3 eye = w.Fire + Vector3.up * 1.7f, prevEye = eye;
+
+                string s = ""; Vector2 prev = fire; int i = 0; float firstSeen = 0f, bestSeen = 0f; var chain = w.Lands.FindAll(l => l.warm);
+                foreach (var l in w.Lands)
+                {
+                    float a = w.LightSeen(eye, l.light); if (l.warm) { if (i == 0) firstSeen = a; bestSeen = Mathf.Max(bestSeen, a); }
+                    if (l.warm) { s += $"\n   light {++i} {(l.kind == LMast ? "mast" : l.kind == LRing ? "ring" : "wreck")}{(l.seam == 1 ? " +COAL" : l.seam == 2 ? " +ORE" : "")}: leg {(XZ(l.p) - prev).magnitude:0} m, {(XZ(l.p) - fire).magnitude:0} m from the fire, its light seen {w.LightSeen(prevEye, l.light):0.00} from the stop before, {a:0.00} from the start"; prev = XZ(l.p); prevEye = l.p + Vector3.up * 1.7f; }
+                    else
+                    {
+                        int off = -1; float od = float.MaxValue; for (int k = 0; k < chain.Count; k++) { float dd = (XZ(chain[k].p) - XZ(l.p)).magnitude; if (dd < od) { od = dd; off = k; } }
+                        s += $"\n   THE LIE (mast, cold): {od:0} m off light {off + 1}, {(XZ(l.p) - fire).magnitude:0} m from the fire, seen {w.LightSeen(chain[off].p + Vector3.up * 1.7f, l.light):0.00} from light {off + 1}, {a:0.00} from the start (first true light {firstSeen:0.00})";
+                    }
+                }
+                string T(System.Collections.Generic.List<ExploreTrip.Stop> log) { string t = ""; foreach (var st in log) t += $"\n     {st.name}{(st.fed ? " FED" : "")}: t {st.t:0} s, walked {st.walked:0} m, warmth on arrival {st.share * 100f:0}%, on leaving {st.leftShare * 100f:0}%, sack {st.coal} coal {st.ore} ore"; return t; }
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                var lb = new System.Collections.Generic.List<ExploreTrip.Stop>(); var best = ExploreTrip.Best(w, true, out int mask, lb, out int tried);
+                var lg = new System.Collections.Generic.List<ExploreTrip.Stop>(); var gam = ExploreTrip.Best(w, false, out int gmask, lg, out int gtried);
+                var l0 = new System.Collections.Generic.List<ExploreTrip.Stop>(); var c0 = ExploreTrip.Run(w, true, l0, 1500f, 0);
+                var l1 = new System.Collections.Generic.List<ExploreTrip.Stop>(); var c1 = ExploreTrip.Run(w, true, l1, 1500f, -1, true);
+                var l2 = new System.Collections.Generic.List<ExploreTrip.Stop>(); var c2 = ExploreTrip.Run(w, true, l2, 1500f, -1);
+                var l3 = new System.Collections.Generic.List<ExploreTrip.Stop>(); var c3 = ExploreTrip.Run(w, false, l3);
+                string R(ExploreCold c) => c == null ? "none gets home" : $"deaths {c.Deaths}, ore home {c.HomeOre}, coal fed {c.Feeds}, time {c.Clock:0} s, worst warmth {c.MinShare * 100f:0}%, health left {c.Hp:0}";
+                Debug.Log($"EXP6 seed {seed}: {w.Lands.Count} far things (route tier {w.RouteTier}, dice go {w.RouteGo}){s}\n  BEST SAFE PLAN (health never touched; feed mask {System.Convert.ToString(mask, 2)}, plan {tried} tried, {sw.Elapsed.TotalSeconds:0.0} s to search both): {R(best)}{T(lb)}\n  BEST GAMBLE (spends health; feed mask {System.Convert.ToString(gmask, 2)}, plan {gtried} tried): {R(gam)}{T(lg)}\n  FEED EVERY STOP: {R(c2)}{T(l2)}\n  NEVER FEED: {R(c0)}{T(l0)}\n  FIRST-TIMER (feeds while it has coal, mines no coal): {R(c1)}{T(l1)}\n  STRAIGHT to the ore, no stops: {R(c3)}{T(l3)}");
+            }
+        }
+        // EXP-6 stills (seed 1): a brazier unfed and fed, the fed column from a leg away, two lights to choose between, the dropped
+        // sack's glow, the sack pips. No raider: the ring 1 raider cannot be put on this bench by calling existing code (see the note).
+        public static void Exp6()
+        {
+            Knobs.Reload(); EditorSceneManager.OpenScene(ScenePath);
+            var b = Object.FindAnyObjectByType<ExploreBench>(); b.Build(); var W = b.W; int Wd = 1280, Ht = 720;
+            var rt = new RenderTexture(Wd, Ht, 24); var tex = new Texture2D(Wd, Ht, TextureFormat.RGBA32, false);
+            void Shot(string name, bool hud = true)
+            {
+                b.Follow(); b.cam.targetTexture = rt; b.cam.Render(); RenderTexture.active = rt;
+                if (hud)
+                {
+                    GL.PushMatrix(); GL.LoadPixelMatrix(0, Wd, Ht, 0);
+                    if (b.FrostK > 0.002f) { var c = GrandEngine.Feel.Feel.FrostTint; Graphics.DrawTexture(GrandEngine.Feel.Feel.FrostRect(Wd, Ht, b.FrostK), GrandEngine.Feel.Feel.EdgeTex(true), new Rect(0, 0, 1, 1), 0, 0, 0, 0, c * 0.5f); }
+                    b.DrawCold((r, c) => Graphics.DrawTexture(r, Texture2D.whiteTexture, new Rect(0, 0, 1, 1), 0, 0, 0, 0, c * 0.5f), Wd, Ht);
+                    GL.PopMatrix();
+                }
+                tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; b.cam.targetTexture = null;
+                if (name == null) return; System.IO.File.WriteAllBytes("../reports/playtest/2026-12-10_exp6_" + name + ".png", tex.EncodeToPNG());
+                var f = b.Walker.position; Debug.Log($"EXP6 still {name}: at {f}, warmth {b.Cold.Share * 100f:0}%, health {b.Cold.Hp:0}, frost {b.Cold.Frost:0.00}, sack {b.Cold.Coal} coal {b.Cold.Ore} ore");
+            }
+            Vector2 XZ(Vector3 p) => new Vector2(p.x, p.z);
+            float Bear(Vector2 from, Vector2 to) => Radar.Bearing(new Vector3(to.x - from.x, 0f, to.y - from.y));
+            void Still(int n = 3) { for (int i = 0; i < n; i++) b.Tick(1f / 30f, Vector2.zero, Vector2.zero, false, false, false); }
+            // stand `back` metres short of `to` on the line from `from`, looking at `look`
+            void Stand(Vector2 from, Vector2 to, float back, Vector2 look, float pitch, bool fresh = true)
+            {
+                var at = to + (from - to).normalized * back; float yaw = Bear(at, look); var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+                b.Put(new Vector3(at.x, 0f, at.y) - fwd * 6f); b.Yaw = yaw; b.Pitch = pitch; b.T = 20f; if (fresh) b.Cold = new ExploreCold();
+                for (int i = 0; i < 30; i++) b.Tick(1f / 30f, Vector2.up, Vector2.zero, false, false, false);
+            }
+            void Feed(Land l, bool on) { Still(1); int i = W.Lands.FindIndex(x => x.p == l.p); b.Cold.Burn[i] = on ? K("brazier_burn_s") : 0f; Still(2); }
+            void Steady(Land l) { if (l.kind != LMast) return; float per = K("lmast_blink_s"), t = (0.25f - (l.p.x * 0.37f) % 1f + 1f) * per; for (int i = 0; i < 80 && Thin(t) > 0.01f; i++) t += per; b.T = t; }
+            var fire = XZ(W.Fire); var chain = W.Lands.FindAll(l => l.warm); var liar = W.Lands.Find(l => !l.warm);
+            Stand(fire, fire, 0f, fire + Vector2.up, 2f); Shot(null, false);
+            // the shortest and the longest leg
+            int sh = 1, lg = 1; float Leg(int i) => (XZ(chain[i].p) - XZ(chain[i - 1].p)).magnitude;
+            for (int i = 1; i < chain.Count; i++) { if (Leg(i) < Leg(sh)) sh = i; if (Leg(i) > Leg(lg)) lg = i; }
+            var sA = chain[sh - 1]; var sB = chain[sh];
+            // 1, 2: one brazier, unfed then fed, same place
+            var bw = XZ(sB.fireAt); var side = bw + (XZ(sB.fireAt) - XZ(sB.p)).normalized * 30f;
+            Stand(side, bw, 13f, bw, 9f); Steady(sB); Shot("01_brazier_unfed_pilot");
+            Feed(sB, true); Steady(sB); Shot("02_brazier_fed_same_place");
+            // 3, 4: from the stop before, down the short leg: the far light alone, then with the fed column under it
+            Stand(XZ(sB.p), XZ(sA.fireAt), 9f, XZ(sB.p), 4f); Feed(sB, false); Steady(sB); Shot($"03_short_leg_{Leg(sh):0}m_pilot_only");
+            Feed(sB, true); Steady(sB); Shot($"04_short_leg_{Leg(sh):0}m_fed_column"); Debug.Log($"EXP6 short leg {Leg(sh):0} m: far light seen {W.LightSeen(b.cam.transform.position, sB.light):0.00}");
+            // 5, 6: the same down the long leg
+            var gA = chain[lg - 1]; var gB = chain[lg];
+            Stand(XZ(gB.p), XZ(gA.fireAt), 9f, XZ(gB.p), 4f); Feed(gB, false); Steady(gB); Shot($"05_long_leg_{Leg(lg):0}m_pilot_only");
+            Feed(gB, true); Steady(gB); Shot($"06_long_leg_{Leg(lg):0}m_fed_column"); Debug.Log($"EXP6 long leg {Leg(lg):0} m: far light seen {W.LightSeen(b.cam.transform.position, gB.light):0.00}");
+            // 7: half way down the long leg, looking back: the fire you lit behind you
+            { var mid = Vector2.Lerp(XZ(gA.p), XZ(gB.p), 0.5f); Stand(XZ(gA.p), mid, 0f, XZ(gA.fireAt), 4f); Feed(gA, true); Steady(gA); Shot($"07_looking_back_{(mid - XZ(gA.fireAt)).magnitude:0}m_fed_behind"); }
+            // 8: two lights to choose between: at the link the lie hangs off, the true next light and the lie both in view
+            if (liar.p != Vector3.zero)
+            {
+                int off = 0; for (int k = 0; k < chain.Count - 1; k++) if ((XZ(chain[k].p) - XZ(liar.p)).magnitude < (XZ(chain[off].p) - XZ(liar.p)).magnitude) off = k;
+                Vector2 o = XZ(chain[off].fireAt), nx = XZ(chain[off + 1].p), lp = XZ(liar.p); var midDir = ((nx - o).normalized + (lp - o).normalized).normalized;
+                Stand(o + midDir, o, 9f, o + midDir * 100f, 4f); Steady(liar); Shot("08_two_lights_one_lies");
+                Debug.Log($"EXP6 the choice at light {off + 1}: the true next light {(nx - o).magnitude:0} m, seen {W.LightSeen(b.cam.transform.position, chain[off + 1].light):0.00}; the lie {(lp - o).magnitude:0} m, seen {W.LightSeen(b.cam.transform.position, liar.light):0.00}; {Vector2.Angle(nx - o, lp - o):0} deg apart");
+            }
+            // 9, 10: the dropped sack. Fall half way down a leg, wake at the fire, walk back toward it
+            {
+                var mid = Vector2.Lerp(XZ(chain[0].p), XZ(chain[1].p), 0.5f); Stand(XZ(chain[0].p), mid, 0f, XZ(chain[1].p), 4f);
+                b.Cold.Coal = 1; b.Cold.Ore = 6; b.Cold.Warm = 0f; b.Cold.Hp = 1f; for (int i = 0; i < 400 && b.Cold.Deaths == 0; i++) Still(1);
+                var drop = XZ(b.Cold.DropAt); for (int i = 0; i < 300 && b.Cold.Down > 0f; i++) Still(1);
+                Debug.Log($"EXP6 fell at {b.Cold.DiedAt}, woke at {b.Walker.position} with {b.Cold.Coal} coal, the sack lies {(drop - XZ(b.Walker.position)).magnitude:0} m away");
+                foreach (float far in new[] { 60f, 30f })
+                {
+                    var at = drop + (XZ(chain[0].p) - drop).normalized * far; float yaw = Bear(at, drop); var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+                    b.Put(new Vector3(at.x, 0f, at.y) - fwd * 5f); b.Yaw = yaw; b.Pitch = 5f; b.T = 20f; b.Cold.Warm = ExploreCold.Max * 0.3f; Still(4); Shot($"{(far > 40f ? "09" : "10")}_dropped_sack_{far:0}m");
+                }
+            }
+            // 11: the sack pips, the bars and the frost, near the end of the long leg
+            {
+                var a = XZ(gA.fireAt); var c = XZ(gB.p); Stand(c, a, -25f, c, 3f); b.Cold.Coal = 3; b.Cold.Ore = 7; b.Cold.Warm = ExploreCold.Max * 0.22f;
+                for (int i = 0; i < 150; i++) { b.Yaw = Bear(XZ(b.Walker.position), c); b.Tick(1f / 30f, Vector2.up, Vector2.zero, false, false, false); }
+                Steady(gB); Shot("11_sack_pips_bars_frost");
+            }
+            Debug.Log("EXP6 stills done");
+        }
         public static void Exp5()
         {
             Exp5Numbers();
