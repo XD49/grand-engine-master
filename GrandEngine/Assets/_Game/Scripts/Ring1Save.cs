@@ -18,6 +18,7 @@ namespace GrandEngine
         [System.Serializable] public class PatchS { public int[] amt; }
         [System.Serializable] public class Data
         {
+            public int clips = -1; // INV-1: the clips you hold take slots, so they are saved (-1: an older save; only read under ring1_inv_slots)
             public int homeVisits = -1; // TUR-1: home raids (-1: an older save without it, then all its visits count)
             public int version = CurrentVersion, seed, visits, beltPaid, pileScrap, pileCoal, pileClips, endDrillOre, copperBars, ironBars, labs;
             public float playT, hp, stormNext = -1f, stormLeft, wxT = -1f; public bool endReached; // WX-1: wxT = the weather clock (-1: none saved)
@@ -64,12 +65,12 @@ namespace GrandEngine
             seed = peek.seed; return true;
         }
 
-        static string NameOf(Building b) => b is HomeHeat ? HomeHeat.PointNameC : b is FieldBurner ? FieldBurner.PointNameC : b is FieldMast ? FieldMast.PointNameC : b is Hopper ? Hopper.PointNameC : "";
+        static string NameOf(Building b) => b is HomeHeat ? HomeHeat.PointNameC : b is FieldBurner ? FieldBurner.PointNameC : b is FieldMast ? FieldMast.PointNameC : b is Hopper ? Hopper.PointNameC : b is Bench ? Bench.PointNameC : ""; // INV-1: the bench
         static List<int> Ints(IEnumerable<OreType> l) { var o = new List<int>(); foreach (var t in l) o.Add((int)t); return o; }
 
         public static Data Capture()
         {
-            var d = new Data { seed = OrePatches.Seed, visits = Ring1Visits.Visits, homeVisits = Ring1Visits.HomeVisits, playT = Ring1Visits.PlayT, beltPaid = Ring1Belt.Paid,
+            var d = new Data { seed = OrePatches.Seed, visits = Ring1Visits.Visits, homeVisits = Ring1Visits.HomeVisits, clips = Fight.Clips, playT = Ring1Visits.PlayT, beltPaid = Ring1Belt.Paid,
                 pileScrap = Ring1Make.PileScrap, pileCoal = Ring1Make.PileCoal, pileClips = Ring1Make.PileClips, endReached = Ring1End.Reached,
                 endDrillOre = Ring1End.DrillOre, stormNext = Storm.ToNext, stormLeft = Storm.Left, wxT = Weather.T, copperBars = Unlocks.CopperBarsMade, ironBars = Unlocks.IronBarsMade, labs = Unlocks.LabsBuilt };
             d.stock.AddRange(GameState.Stock); foreach (var t in Ring1Make.Held) d.held.Add((int)t);
@@ -114,6 +115,7 @@ namespace GrandEngine
             if (s.name == HomeHeat.PointNameC) return HomeHeat.Make(t);
             if (s.name == FieldBurner.PointNameC) return FieldBurner.Make(t);
             if (s.name == FieldMast.PointNameC) return FieldMast.Make(t);
+            if (s.name == Bench.PointNameC) return Bench.Make(t); // INV-1
             if (s.name == Hopper.PointNameC) return Hopper.Make(t, s.dir);
             switch (k)
             {
@@ -186,6 +188,7 @@ namespace GrandEngine
             foreach (var s in d.sleds) { var sl = new Sledge.Sled { pos = s.pos, hookedBy = -1 }; foreach (var o in s.items) sl.load.Add((OreType)o); Sledge.All.Add(sl); }
             Ring1Visits.Sites.Clear();
             foreach (var s in d.sites) Ring1Visits.Sites.Add(new Ring1Visits.Site { at = s.at, dir = s.dir, heat = s.heat, t = s.t, points = s.points, called = s.called, came = s.came });
+            if (Inv1.On && d.clips >= 0) Fight.Clips = d.clips; // INV-1 (knob off: clips are not loaded, as today)
             Ring1Visits.Visits = d.visits; Ring1Visits.HomeVisits = d.homeVisits >= 0 ? d.homeVisits : d.visits; Ring1Visits.PlayT = d.playT; Storm.ToNext = d.stormNext; Storm.Left = d.stormLeft; Weather.Loaded(d.wxT);
 
             var en = Engineer.I;

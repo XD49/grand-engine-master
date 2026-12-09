@@ -422,9 +422,9 @@ namespace GrandEngine
             else if (atEngine && eng.CanIgnite) Hint = eng.Smelting ? HF + ": ignite again (the next batch queues, the engine stays hot)" : eng.Warm ? HF + $": ignite within {eng.CoolIn:0}s to keep the engine hot" : HF + ": ignite the engine";
             else if (atEngine && eng.State == EngineState.Idle && eng.QueueFull && eng.Count > 0) Hint = $"Smelting queue full ({eng.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}): ignite when a batch finishes ({eng.queue[0].Left:0}s)";
             else if (forge != null) Hint = $"Hold E: collect charges ({forge.Catalysts})";
-            else if (areaPick) { HintPick = areaFits > 0; Hint = areaFits > 0 ? $"Hold E: pick up {areaN}" : $"Pack full ({Pack.Cap} slots)"; } // job 2e: icon + count only // PF-4 item 5 (review: below every other E use)
-            else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? (Sack.On ? $"Sack full ({Sack.Cap})" : $"Pack full ({Pack.Cap} slots)") : $"Hold right mouse: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
-            else if (Full) Hint = $"Pack full ({Pack.Cap} slots)";
+            else if (areaPick) { HintPick = areaFits > 0; Hint = areaFits > 0 ? $"Hold E: pick up {areaN}" : Pack.FullSlots; } // job 2e: icon + count only // PF-4 item 5 (review: below every other E use)
+            else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? (Inv1.On ? Inv1.Full : Sack.On ? $"Sack full ({Sack.Cap})" : $"Pack full ({Pack.Cap} slots)") : $"Hold right mouse: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
+            else if (Full) Hint = Pack.FullSlots;
             else if (FieldBurner.HintFor(this) is string burnerHint) Hint = burnerHint; // R5
             else if (Sledge.HintFor(this) is string sledgeHint) Hint = sledgeHint; // R4
             else Hint = "";

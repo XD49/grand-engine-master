@@ -26,14 +26,14 @@ namespace GrandEngine
             return n;
         }
         // belt tiles the player can lay now: belts in stock, then whole tiles of ore
-        public static int Tiles(Engineer en, int player) => GameState.Stock[(int)BKind.Belt] + (Cost > 0 ? OreHeld(en, player) / Cost : 1 << 20);
+        public static int Tiles(Engineer en, int player) => GameState.Stock[(int)BKind.Belt] + (Inv1.On ? 0 : Cost > 0 ? OreHeld(en, player) / Cost : 1 << 20);
         public static bool CanLay(Engineer en, int player) => Tiles(en, player) > 0;
 
         // the sim lays one tile: a belt from stock, else Cost ore (sack first, then the sledge); false = nothing taken
         public static bool Pay(Engineer en, int player)
         {
             if (GameState.Stock[(int)BKind.Belt] > 0) { GameState.Stock[(int)BKind.Belt]--; return true; }
-            if (OreHeld(en, player) < Cost) return false;
+            if (Inv1.On || OreHeld(en, player) < Cost) return false; // INV-1: a tile is one belt item, never ore
             int left = Cost;
             for (int i = en.carry.Count - 1; i >= 0 && left > 0; i--) if (en.carry[i] == Pays) { en.carry.RemoveAt(i); left--; }
             var s = Sledge.HookedTo(player);
@@ -44,11 +44,12 @@ namespace GrandEngine
         }
         public static int Paid; // ore paid for belt tiles this world (tests, telemetry)
 
-        public static string NoPay(Engineer en, int player) => $"Belt: {Cost} iron ore a tile, you have {OreHeld(en, player)}";
+        public static string NoPay(Engineer en, int player) => Inv1.On ? "No belts: make them at the scrap pile" : $"Belt: {Cost} iron ore a tile, you have {OreHeld(en, player)}";
 
         // the running price while dragging: `laid` tiles sent this drag, `fromStock` of them were belts in stock at the drag's start
         public static string PriceLine(int laid, int fromStock, Engineer en, int player)
         {
+            if (Inv1.On) return $"Belt x{laid}   (have {GameState.Stock[(int)BKind.Belt]} belts{(Tiles(en, player) > 0 ? "" : ": NONE LEFT")})"; // INV-1
             int paid = Mathf.Max(0, laid - fromStock), ore = OreHeld(en, player);
             string have = GameState.Stock[(int)BKind.Belt] > 0 ? $"{GameState.Stock[(int)BKind.Belt]} belts + {ore} ore" : $"{ore} ore";
             return $"Belt x{laid}: {paid} x {Cost} = {paid * Cost} ore   (have {have}{(Tiles(en, player) > 0 ? "" : ": CAN'T PAY")})";

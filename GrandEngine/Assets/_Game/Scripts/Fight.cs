@@ -44,7 +44,7 @@ namespace GrandEngine
         public static bool QueueClip()
         {
             var en = Engineer.I;
-            if (!ClipOpen) { Sfx.Deny(); return false; } // PF-6 item 5: the clip recipe decides (start in recipes.csv)
+            if (!ClipOpen || Inv1.ClipWhy(en) != null) { Sfx.Deny(); return false; } // INV-1: at the scrap pile, and a clip needs room // PF-6 item 5: the clip recipe decides (start in recipes.csv)
             if (!en || en.Dead || !en.Take(OreType.IronBar, ClipBars)) { Sfx.Deny(); return false; }
             ClipQueue++; if (clipT <= 0f) clipT = ClipCraftS;
             Telemetry.Log("clip_craft", "queued", ClipQueue, "clips", Clips);
