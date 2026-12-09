@@ -16,6 +16,7 @@ namespace GrandEngine
         public static void Build()
         {
             Knobs.Reload(); // the layout knobs are read below, before Pacing.Begin
+            Start1.Saved = Ring1Save.PeekZero(); Craft.Reload(); // START-1: likewise for the zero start (the pick and bench rows follow it)
             Ring1.SavedPlain = Ring1Save.PeekPlain(); // BASE-0b: a saved world says itself whether the engine stands, whatever the knob
             Layout.BeginWorld(); // Z2 tray upgrades start shut
             EngineCore.R = Mathf.FloorToInt(15 * Layout.Scale + 0.5f); // layout test bed: 23 at 1.5x
@@ -99,7 +100,7 @@ namespace GrandEngine
 
             if (!Ring1.Plain) Engineer.MakePod(); // BASE-0: no pod on a plain start (you wake at the bunk)
             var eng = Engineer.Make(Ring1.Plain ? Ring1.PlainStartPos : Engineer.PodPos + new Vector3(0, 0, 1f)); // BASE-0b: beside the fire
-            if (Layout.OreOn) GameState.Stock[(int)BKind.Belt] += Mathf.RoundToInt(Layout.P("start_belts")); // the starting belt pile
+            if (Layout.OreOn && !Start1.On) GameState.Stock[(int)BKind.Belt] += Mathf.RoundToInt(Layout.P("start_belts")); // the starting belt pile
             Tech.Reset(); Quick.Reset(); Craft.Queue.Clear(); Craft.T = 0;
             StartItems(eng); // PF-1: Factorio's start (a pistol, 10 clips, a burner drill, a stone furnace, 8 iron plates)
             Telemetry.Begin();
@@ -122,6 +123,7 @@ namespace GrandEngine
         // PF-1 (director's first play): the start items, knobs. The gun and start_clips come from Fight.ResetAmmo.
         public static void StartItems(Engineer en)
         {
+            if (Start1.On) return; // START-1: nothing but the pistol and one clip (Fight.ResetAmmo)
             GameState.Stock[(int)BKind.Drill] += Mathf.Max(0, Knobs.GetI("start_burner_drills", 1));
             GameState.Stock[(int)BKind.Smelter] += Mathf.Max(0, Knobs.GetI("start_smelters", 1));
             if (en) for (int i = Mathf.Max(0, Knobs.GetI("start_iron_bars", 8)); i > 0; i--) en.Add(OreType.IronBar);

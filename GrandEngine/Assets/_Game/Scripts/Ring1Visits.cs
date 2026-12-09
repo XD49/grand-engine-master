@@ -89,15 +89,17 @@ namespace GrandEngine
         public static void Tick(float dt)
         {
             if (!Ring1.On || dt <= 0f) return;
-            syncT -= dt; PlayT += dt;
+            syncT -= dt; PlayT += dt; Start1.Tick(dt);
             if (syncT <= 0f) { syncT = 1f; SyncMachines(); BuildSites(); }
             foreach (var s in Sites)
             {
+                if (Start1.RaidsHeld) { s.t = 0f; s.called = false; continue; } // START-1: no raid before the first stove is lit
                 s.t += dt;
                 float iv = IntervalS(s.heat);
                 // W2 (Lead): no visit before play minute 12 - a base wiped while the player still learns to mine is a loss loop.
                 // The clock is held so the first visit lands at ring1_first_visit_min_s at the earliest; later visits unchanged.
-                if (PlayT < FirstS) s.t = Mathf.Min(s.t, iv - (FirstS - PlayT));
+                if (Start1.On) { if (Visits == 0) s.t = iv - (Start1.FirstRaidS - Start1.LitT); } // START-1: the first raid lands ring1_zero_first_raid_s after the first lit stove; then the usual clocks
+                else if (PlayT < FirstS) s.t = Mathf.Min(s.t, iv - (FirstS - PlayT));
                 if (!s.called && s.t >= iv - CallS) Call(s);
                 if (s.t >= iv) { Come(s); s.t = 0f; s.called = false; }
             }
@@ -116,7 +118,7 @@ namespace GrandEngine
         public static void Come(Site s) // public for tests (TUR-1)
         {
             if (!s.called) Call(s); // a site that was born less than CallS before its visit still gets its call
-            int n = SizeAt(s); s.came++;
+            int n = Start1.On && Visits == 0 ? 1 : SizeAt(s); s.came++; // START-1: the first raid is one raider
             Ring1Enemy.Spawn(n, s.at + s.dir * FromM, Grow ? Knobs.Get("ring1_visit_spread_m", 4f) : 0f, Vector3.Cross(Vector3.up, s.dir)); // FUN-1d: side by side, all at the fog edge
             Visits++;
             bool home = IsHome(s); if (home) HomeVisits++;
