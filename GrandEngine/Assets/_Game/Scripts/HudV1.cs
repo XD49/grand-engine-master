@@ -51,6 +51,10 @@ namespace GrandEngine
         float statusT; string statusText = ""; float coldPromptT;
         public const string ColdPrompt = ""; // DEL-1 review: the old tray text is gone (the Engine does not smelt in M1)
         float hotbarK = 1f; // the hotbar slides down and fades in fight and burn
+        float digitT = -9f; // UI-TRIM-1 item 3: the last number key
+        // UI-TRIM-1 item 3: under ring1_hud_lean row 1 shows only in build view, 3 s after a switch or a number key, while Alt is held
+        // (and while a window is open, so the pack can still drag onto it)
+        bool LeanRowShown => !HudLean.On || !IsoCamera.Third || WindowOpen || altK > 0.5f || Time.unscaledTime - Mathf.Max(pickT, digitT) < Knobs.Get("held_line_s", 3f);
         // 12-06 UI bug fix: hidden in a fight or at the lever, not just because the smelter is lit
         public static bool HotbarHidden => (EngineCore.I && EngineCore.I.AtLever) || Fight.On;
         string oneHint = ""; float oneHintT;
@@ -76,9 +80,10 @@ namespace GrandEngine
             { Builder.FirstColdHint = true; coldPromptT = 4f; Telemetry.Log("hint", "id", "too_cold_first"); }
             if (EngineCore.I && EngineCore.I.EverLit) coldPromptT = 0f;
             var e = EngineCore.I;
-            hotbarK = Mathf.MoveTowards(hotbarK, HotbarHidden ? 0f : 1f, dt / (e && e.AtLever ? 0.35f : 0.25f));
+            if (kb != null) for (int d = 0; d < 10; d++) if (kb[UnityEngine.InputSystem.Key.Digit1 + d].wasPressedThisFrame) digitT = Time.unscaledTime;
+            hotbarK = Mathf.MoveTowards(hotbarK, HotbarHidden || !LeanRowShown ? 0f : 1f, dt / (e && e.AtLever ? 0.35f : 0.25f));
             oneHintT -= dt;
-            if (Fight.On && !wasFight) { if (fightsSeen++ < 2) ShowHint("WASD move   SHIFT run   LEFT fire   RIGHT aim   H holster   B build view"); }
+            if (Fight.On && !wasFight) { if (fightsSeen++ < (HudLean.On ? 1 : 2)) ShowHint("WASD move   SHIFT run   LEFT fire   RIGHT aim   H holster   B build view"); }
             wasFight = Fight.On;
             var en = Engineer.I;
             if (!warnedSeal && en && en.Hint.StartsWith("Hold E: Pry open")) { warnedSeal = true; ShowHint("If you go down while the seal is open, it fails."); }
@@ -175,7 +180,7 @@ namespace GrandEngine
                 }
             }
             y = Mathf.Max(y, 82 * s);
-            if (Tech.Active != null)
+            if (Tech.Active != null && !(HudLean.On && Ring1.On)) // UI-TRIM-1 item 5: no research line in ring 1
             {
                 float rx = 70 * s;
                 var st = Txt(18, A(CBone, a));
@@ -252,7 +257,9 @@ namespace GrandEngine
             float maxW = Mathf.Min(900 * s, W - 2 * 340 * s);
             float bw = Mathf.Min(st.CalcSize(new GUIContent(body)).x, maxW - capW - (cap != null ? 12 * s : 0));
             float iconW = icon ? 34 * s : 0f; // job 2e: an icon before the words (the count)
-            float total = capW + (cap != null ? 12 * s : 0) + iconW + bw;
+            bool tail = HudLean.On && body == "Repair" && HudLean.RepairFresh; // UI-TRIM-1 item 6: "[E] Repair 10 <scrap> (0)"
+            float tailW = tail ? RepairTail(0f, 0f, s, false) : 0f;
+            float total = capW + (cap != null ? 12 * s : 0) + iconW + bw + tailW;
             float up = IsoCamera.Third ? 0f : 76 * s; // C4 P1: in iso the hotbar has two rows, the band sits over them
             float x = W / 2 - total / 2, y = 918 * s - up;
             if (cap != null)
@@ -266,7 +273,32 @@ namespace GrandEngine
             // a soft shadow behind the words so they read on bright ground
             st.clipping = TextClipping.Clip;
             Shadowed(new Rect(x, y, bw, 40 * s), body, st);
+            if (tail) RepairTail(x + bw, y, s, true);
             if (progress > 0f) Fill(new Rect(x, 956 * s - up, bw * Mathf.Clamp01(progress), 3 * s), progC);
+        }
+
+        // UI-TRIM-1 item 6: the repair cost after "Repair": n + icon + (have), have in danger red when short; bars first when they cost
+        float RepairTail(float x, float y, float s, bool draw)
+        {
+            var num = Txt(26, CBone, true); var hv = Txt(20, CHaze, true);
+            float x0 = x; x += 12 * s;
+            for (int k = 0; k < 2; k++)
+            {
+                int need = k == 0 ? HudLean.RepairBars : HudLean.RepairScrap, have = k == 0 ? HudLean.RepairBarsHave : HudLean.RepairScrapHave;
+                if (need <= 0) continue;
+                string n = need.ToString(), h = $"({have})";
+                float nw = num.CalcSize(new GUIContent(n)).x, hw = hv.CalcSize(new GUIContent(h)).x;
+                if (draw)
+                {
+                    Shadowed(new Rect(x, y, nw + 4, 40 * s), n, num);
+                    var ir = new Rect(x + nw + 4 * s, y + 9 * s, 22 * s, 22 * s);
+                    if (k == 0) HudLean.BarIcon(ir, new Color(0.62f, 0.64f, 0.68f)); else HudLean.ScrapIcon(ir, HudLean.Rust);
+                    hv.normal.textColor = have < need ? CDanger : CBone;
+                    Shadowed(new Rect(x + nw + 30 * s, y + 4 * s, hw + 4, 34 * s), h, hv);
+                }
+                x += nw + 30 * s + hw + 14 * s;
+            }
+            return x - x0;
         }
 
         // the build label at the cursor: "8 belts   R rotate", or the error in danger red for 1.5 s.

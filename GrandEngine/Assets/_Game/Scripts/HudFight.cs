@@ -145,6 +145,7 @@ namespace GrandEngine
             if (en && (Fight.On || en.hp < Fight.DiverHp || en.Dead))
             {
                 bool r1 = Sack.On && !Fight.On; // PLAY-0b: in ring 1 the health bar sits beside the warmth bar; this plate shows only with the gun out (clips)
+                if (HudLean.On && Sack.On) { LeanAmmo(en, s); r1 = true; } // UI-TRIM-1 item 9: no box, no cells, no DOWN; a clip icon + the ammo
                 var hr = r1 ? default : Plate(new Rect(24 * s, 960 * s, 300 * s, 88 * s));
                 if (!r1 && en.Dead) GUI.Label(new Rect(hr.x + 12 * s, hr.y + 6 * s, hr.width - 24 * s, 22 * s), "DOWN", Txt(15, CDanger)); // lean HUD: cells + ammo, no words
                 float f = en.hp / Fight.DiverHp;
@@ -157,7 +158,7 @@ namespace GrandEngine
                     float k = Mathf.Clamp01(f * seg - i);
                     if (k > 0) Fill(new Rect(r.x, r.y, r.width * k, r.height), hc);
                 }
-                if (Fight.On && !en.Dead) // sys-fight-numbers-v1: the mag (placeholder until the UI ammo work lands)
+                if (Fight.On && !en.Dead && !(HudLean.On && Sack.On)) // sys-fight-numbers-v1: the mag (placeholder until the UI ammo work lands)
                     GUI.Label(new Rect(hr.x + 12 * s, hr.y + 60 * s, hr.width - 24 * s, 22 * s), (Fight.Reloading ? "RELOADING" : Fight.Dry ? (Fight.ClipOpen ? "WRENCH  (J: clip)" : "WRENCH") : Fight.Endless ? $"{Fight.Ammo} / inf" : $"{Fight.Ammo} / {Fight.RoundsCarried}") + (Fight.ClipQueue > 0 ? $"  +{Fight.ClipQueue}" : ""),
                         Txt(15, Fight.Reloading || Fight.Dry || Fight.Ammo <= Fight.Mag / 5 ? CDanger : CBone, false, TextAnchor.MiddleRight)); // E3g: mag / rounds carried (clips x clip_rounds); +n = clips crafting
                 bool feelHurt = Feel.FeelCore.MuteOld("hurt"); // PLAY-0b (Lead): in ring 1 the feel layer's red vignette replaces the old flash and the hard red frame
@@ -169,6 +170,18 @@ namespace GrandEngine
                     Fill(new Rect(0, 0, W, e), rc); Fill(new Rect(0, H - e, W, e), rc); Fill(new Rect(0, e, e, H - 2 * e), rc); Fill(new Rect(W - e, e, e, H - 2 * e), rc);
                 }
             }
+        }
+
+        // UI-TRIM-1 item 9: the ammo at the plate's place, gun out only: a clip icon + "10 / 20" (red when low, dry or reloading)
+        void LeanAmmo(Engineer en, float s)
+        {
+            if (!Fight.On || en.Dead) return;
+            bool low = Fight.Reloading || Fight.Dry || Fight.Ammo <= Fight.Mag / 5;
+            var c = low ? CDanger : CBone;
+            HudLean.ClipIcon(new Rect(24 * s, 1000 * s, 18 * s, 30 * s), c);
+            string t = Fight.Reloading ? "…" : Fight.Dry ? "0" : Fight.Endless ? $"{Fight.Ammo} / inf" : $"{Fight.Ammo} / {Fight.RoundsCarried}";
+            if (Fight.ClipQueue > 0) t += $"  +{Fight.ClipQueue}";
+            Shadowed(new Rect(52 * s, 996 * s, 300 * s, 36 * s), t, Txt(26, c, true));
         }
     }
 }

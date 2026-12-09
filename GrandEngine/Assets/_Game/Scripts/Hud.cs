@@ -13,6 +13,8 @@ namespace GrandEngine
         string pop = "", popSub = ""; Color popColor; float popT;
         GUIStyle big, huge, mid, small, center;
         static readonly List<Rect> uiRects = new List<Rect>();
+        static int buildEnters; bool wasBuildView; // UI-TRIM-1 item 12: the build-view key line shows the first two times only
+        static float fillA = 1f; // UI-TRIM-1 item 14: every Fill is multiplied by this (1 = as before)
 
         // True when the mouse is over a HUD panel (so clicks don't build through it).
         public static bool OverUI(Vector2 mouse)
@@ -68,6 +70,7 @@ namespace GrandEngine
             }
             WindowsUpdate();
             V1Update(Time.unscaledDeltaTime);
+            bool bv = IsoCamera.Mode == ViewMode.Build; if (bv && !wasBuildView) buildEnters++; wasBuildView = bv; // UI-TRIM-1 item 12
             flashT -= Time.unscaledDeltaTime;
             popT -= Time.unscaledDeltaTime;
             BurnFxUpdate(Time.unscaledDeltaTime);
@@ -124,11 +127,17 @@ namespace GrandEngine
                 if (Builder.RemoveProg > 0f) { prog = Builder.RemoveProg; pc = CBrass; prompt = $"Picking up: the {Builder.RemoveName}"; } // PF-2: the right-mouse hold bar
                 if (string.IsNullOrEmpty(prompt) && AltPrompt != null) prompt = AltPrompt;
                 if (coldPromptT > 0f && !string.IsNullOrEmpty(ColdPrompt)) prompt = ColdPrompt; // ui-too-cold: 4 s, once, before the first fire
-                PromptBand(prompt, prog, pc, s, W, en.HintPick && prompt == en.Hint ? StateIcons.Pick : null); // job 2e: icon + count
+                var pIcon = en.HintPick && prompt == en.Hint ? StateIcons.Pick : null;
+                if (HudLean.On) // UI-TRIM-1 items 6, 8, 10: key cap + at most two words; quiet under the sleep line; no gather/repair/store in a fight
+                {
+                    prompt = HudLean.Prompt(prompt);
+                    if (SleepFade.Up || (HudLean.Fighting && HudLean.HiddenInFight(prompt))) prompt = "";
+                }
+                PromptBand(prompt, prog, pc, s, W, pIcon); // job 2e: icon + count
             }
             if (b.on && !WindowOpen) BuildLabel(b, s); else RefusalCentre(s, W, H); // M1 v2: a refusal always shows somewhere
             if (b.on && !WindowOpen) OreLabel(true, s);
-            if (IsoCamera.Mode == ViewMode.Build && !WindowOpen) GUI.Label(new Rect(24 * s, H - 118 * s, 700 * s, 24 * s), "P: tilt   Wheel: zoom   Q: put away   B: third person", Txt(17, CBone)); // PF-2 // M1 v2 C1-2 review fix 5: while building only, not in every iso view
+            if (IsoCamera.Mode == ViewMode.Build && !WindowOpen && (!HudLean.On || buildEnters <= 2)) GUI.Label(new Rect(24 * s, H - 118 * s, 700 * s, 24 * s), "P: tilt   Wheel: zoom   Q: put away   B: third person", Txt(17, CBone)); // PF-2 // M1 v2 C1-2 review fix 5: while building only, not in every iso view
 
             // Hover info for splitters
             if (!b.on && In.MouseGround(out var mp) && Grid.At(Grid.ToTile(mp)) is Splitter so)
@@ -269,7 +278,7 @@ namespace GrandEngine
 
         static void Fill(Rect r, Color c)
         {
-            var old = GUI.color; GUI.color = c;
+            var old = GUI.color; GUI.color = fillA >= 1f ? c : new Color(c.r, c.g, c.b, c.a * fillA);
             GUI.DrawTexture(r, Texture2D.whiteTexture);
             GUI.color = old;
         }

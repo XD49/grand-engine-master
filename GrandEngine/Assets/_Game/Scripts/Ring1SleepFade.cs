@@ -13,6 +13,7 @@ namespace GrandEngine
         public static string LineFor(WeatherSleep.Woke why) => why == WeatherSleep.Woke.Dawn ? "Dawn. The world is kept."
             : why == WeatherSleep.Woke.Raid || why == WeatherSleep.Woke.Warning ? "Something woke you. The world is kept."
             : why == WeatherSleep.Woke.FireOut ? "The fire is out. The world is kept." : Line;
+        public static string LineNow(WeatherSleep.Woke why) => HudLean.On ? HudLean.SleepLine(why) : LineFor(why); // UI-TRIM-1 item 7
         public static string Shows = Line; // the line of the last sleep (tests / stills)
         static float at = -99f;
         public static int Shown; // tests / stills
@@ -25,7 +26,10 @@ namespace GrandEngine
         }
         void OnEnable() { Ring1Save.Slept += OnSlept; }
         void OnDisable() { Ring1Save.Slept -= OnSlept; }
-        static void OnSlept() { at = Time.unscaledTime; Shown++; Shows = LineFor(WeatherSleep.LastWoke); Telemetry.Log("sleep_fx", "why", WeatherSleep.LastWoke.ToString()); }
+        static void OnSlept() { at = Time.unscaledTime; Shown++; Shows = LineNow(WeatherSleep.LastWoke); Telemetry.Log("sleep_fx", "why", WeatherSleep.LastWoke.ToString()); }
+
+        // UI-TRIM-1 item 8: true while the black fade or the sleep line is on screen (the prompt band stays quiet then)
+        public static bool Up { get { float t = Time.unscaledTime - at; return t >= 0f && t <= Mathf.Max(0.1f, Knobs.Get("ring1_sleep_fade_s", 1f)) + 2f; } }
 
         void OnGUI()
         {
