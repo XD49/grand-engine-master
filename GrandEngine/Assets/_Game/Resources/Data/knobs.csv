@@ -1992,6 +1992,7 @@ ring1_zero_pop_s,0.5,"START-1b: under ring1_start_zero NEW RECIPE names a recipe
 ring1_zero_one_raids,2,"START-1b (Lead call 12-09): under ring1_start_zero the first this-many raids are one raider each"
 ring1_zero_raid_n,2,"START-1b: raiders in each later zero-start raid (0 = the usual growth)"
 ring1_zero_raid2_gap_s,480,"START-1b: under ring1_start_zero the second raid comes this long after the first (s)"
+ring1_zero_wake_clips,2,"START-1b: under ring1_start_zero you wake with at least this many clips: one full in the pistol + the rest spare (a top-up, not an add; 0 = off)"
 ring1_zero_wake_safe_m,25,"START-1b: you never wake at a fire with a live raider this close (m); none safe: the lit fire farthest from them"
 ring1_zero_tree_gap_m,2.2,"START-1b: under ring1_start_zero a standing tree keeps this far (m, centre to centre) from every other gather spot so its trunk collider never closes a walking lane"
 ring1_route_chest_m,4,"SLED-2 (Coder 4, director 12-09): with ring1_sled_window, a made item that fits neither the sack nor the hooked sledge goes into the nearest chest or parked sledge this close (m) to you; else it waits in the maker"

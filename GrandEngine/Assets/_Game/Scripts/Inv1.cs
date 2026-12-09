@@ -128,7 +128,9 @@ namespace GrandEngine
         public static bool Give(Engineer en, OreType t)
         {
             if (!en) return false;
-            if (!On || Room(t, en) > 0) { en.Add(t); return true; }
+            // play 12-09 (a picked-up drill gave SACK 24/10): with the slots off, the old sack cap holds too
+            bool fits = On ? Room(t, en) > 0 : !(Sack.On && Sack.IsSackOre(t) && Sack.Count(en) >= Sack.Cap);
+            if (fits) { en.Add(t); return true; }
             Spill.MakeAt(en.transform.position, t, 1);
             Telemetry.Log("inv1_spill", "item", t.ToString());
             return false;

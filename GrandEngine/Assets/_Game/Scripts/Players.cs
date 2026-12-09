@@ -97,7 +97,7 @@ namespace GrandEngine
                 if (p.Dead)
                 {
                     p.deadT -= dt;
-                    if (p.deadT <= 0) { p.deadT = 0; p.hp = WarmthMeter.On ? Mathf.Clamp(Knobs.Get("ring1_wake_hp", 50f), 1f, Fight.DiverHp) : Fight.DiverHp; p.hurtT = 99f; p.life++; p.wokeT = Sim.Time; if (WarmthMeter.On) WarmthMeter.Wake(p); }
+                    if (p.deadT <= 0) { p.deadT = 0; p.hp = WarmthMeter.On ? Mathf.Clamp(Knobs.Get("ring1_wake_hp", 50f), 1f, Fight.DiverHp) : Fight.DiverHp; p.hurtT = 99f; p.life++; p.wokeT = Sim.Time; if (WarmthMeter.On) WarmthMeter.Wake(p); Start1.WakeAmmo(); }
                     continue;
                 }
                 p.hurtT += dt;

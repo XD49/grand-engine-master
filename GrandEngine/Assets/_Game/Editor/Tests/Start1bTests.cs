@@ -143,6 +143,45 @@ namespace GrandEngine.Tests
         }
 
         [Test]
+        public void Raid2_Comes_AfterADown_AndTheStoveOut()
+        {
+            Zero(true); StandAt(Ring1.PlainStartPos); Start1.Build();
+            en.Add(OreType.HomeStove); Start1.Step(en, 0.1f);
+            for (int i = 0; i < 6; i++) HomeHeat.I.Take(OreType.Coal, HomeHeat.I.origin);
+            HomeHeat.I.Tick(0.1f); Assert.IsTrue(HomeHeat.I.Lit);
+            for (float t = 0f; t < Start1.FirstRaidS + 30f && Ring1Visits.Visits == 0; t += 0.5f) { HomeHeat.I.Tick(0.5f); Ring1Visits.Tick(0.5f); }
+            Assert.AreEqual(1, Ring1Visits.Visits, "raid 1");
+            Fight.Ammo = 0; Fight.Clips = 0; // shot dry in raid 1
+            var p = Players.Get(0); Players.Hurt(0, 9999f); Assert.IsTrue(p.Dead); // down in raid 1
+            for (int i = 0; i < 400 && p.Dead; i++) Players.Tick(0.1f);
+            Assert.AreEqual(Fight.Mag, Fight.Ammo, "wake ammo: a full pistol"); Assert.AreEqual(1, Fight.Clips, "and one spare clip");
+            Fight.Clips = 5; Players.Hurt(0, 9999f); for (int i = 0; i < 400 && p.Dead; i++) Players.Tick(0.1f);
+            Assert.AreEqual(5 - Mathf.FloorToInt(5 * Knobs.Get("down_clip_drop", 0.5f)), Fight.Clips, "a top-up, never an add (the old down_clip_drop pile still drops)");
+            Raider.All.Clear(); HomeHeat.I.SetFuelS(0f); HomeHeat.I.Tick(0.1f); Assert.IsFalse(HomeHeat.I.Lit, "the stove went out");
+            float t2 = 0f;
+            for (; t2 < Start1.Raid2GapS + 60f && Ring1Visits.Visits == 1; t2 += 0.5f) { HomeHeat.I.Tick(0.5f); foreach (var f in Campfire.Fires) f.Tick(0.5f); Players.Tick(0.5f); Ring1Visits.Tick(0.5f); }
+            Assert.AreEqual(2, Ring1Visits.Visits, $"raid 2 came (sites {Ring1Visits.Sites.Count}, LitT {Start1.LitT:0}, raid1T {Start1.Raid1T:0})");
+            Assert.AreEqual(Start1.Raid2GapS, t2, Start1.FirstRaidS + 2f, "about raid2_gap after raid 1");
+        }
+
+        [Test]
+        public void PickUp_ABuilding_NeverOverTheSackLimit([Values(false, true)] bool zero)
+        {
+            Zero(zero); Knobs.Set("ring1_inv_slots", 0); Start1.Build(); foreach (var sp0 in Spill.All) if (sp0) Object.DestroyImmediate(sp0.gameObject); Spill.All.Clear(); // zero off: the old sack (cap); zero on: INV-1's slots
+            var at = Grid.ToTile(Ring1.HomeHeatPos + new Vector3(-6f, 0f, 4f));
+            var sm = Smelter.Make(at, 0); GameState.Stock[(int)BKind.Smelter] = 0;
+            for (int i = 0; i < 20; i++) sm.Take(OreType.Iron, sm.origin); // a working machine full of ore
+            StandAt(sm.Centre + new Vector3(1f, 0f, 0f));
+            for (int i = 0; i < 6; i++) en.Add(OreType.Iron);
+            var r = Cmds.Apply(new Cmd { kind = CmdKind.Remove, tile = sm.origin });
+            if (zero) Assert.LessOrEqual(Inv1.SlotsUsed(en), Inv1.Slots, $"slots ({r.why})");
+            else { Assert.IsTrue(r.Ok, r.why); Assert.LessOrEqual(Sack.Count(en), Sack.Cap, "SACK n/cap"); }
+            int lying = 0; foreach (var sp in Spill.All) if (sp) foreach (var t in sp.ore) if (t == OreType.Iron) lying++;
+            int kept = en.CountOf(OreType.Iron) + lying + (Grid.At(at) is Smelter s2 ? s2.oreN : 0);
+            Assert.AreEqual(26, kept, "nothing lost: what doesn't fit lies at your feet or stays in it");
+        }
+
+        [Test]
         public void Down_NeverWakesBesideARaider()
         {
             Zero(true); StandAt(Ring1.PlainStartPos); Start1.Build(); Raider.All.Clear();

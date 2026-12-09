@@ -76,11 +76,21 @@ namespace GrandEngine
         public static float HoldClock(int visits, float iv, float t)
         {
             if (visits == 0) return iv - (FirstRaidS - LitT);
-            if (visits == 1 && Raid1T >= 0f) return iv - (Raid1T + Raid2GapS - LitT);
+            if (visits >= 1 && Raid1T < 0f) Raid1T = Mathf.Max(0f, LitT); // a save from before START-1b (no raid1T): raid 2 counts from now
+            if (visits == 1) return iv - (Raid1T + Raid2GapS - LitT);
             return t;
         }
         public static void OnRaid(int visitsBefore) { if (On && visitsBefore == 0) Raid1T = Mathf.Max(0f, LitT); }
 
+        // director's play 12-09 ("no ammo when I respawn so I die again"): you wake with at least a full pistol and
+        // ring1_zero_wake_clips - 1 spare clips; a top-up, never an add (no ammo farm by going down)
+        public static void WakeAmmo()
+        {
+            if (!On) return;
+            int k = Mathf.Max(0, Knobs.GetI("ring1_zero_wake_clips", 2)); if (k == 0) return;
+            if (Fight.Ammo < Fight.Mag) Fight.Ammo = Fight.Mag;
+            Fight.Clips = Mathf.Max(Fight.Clips, k - 1);
+        }
         public static float WakeSafeM => Mathf.Max(0f, Knobs.Get("ring1_zero_wake_safe_m", 25f));
         // flat metres from p to the nearest live raider (a big number when none)
         public static float RaiderM(Vector3 p)
