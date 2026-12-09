@@ -360,7 +360,7 @@ namespace GrandEngine
         public static string Check(BKind k, Vector2Int origin, Deposit dep, Vector3 from, int dir, Vector2Int? notCross)
         {
             if (k == BKind.Belt && Ring1Belt.On) { if (!Ring1Belt.CanLay(Engineer.I, 0)) return Ring1Belt.NoPay(Engineer.I, 0); } // R7: no belt in stock = pay ore per tile
-            else if (GameState.Stock[(int)k] <= 0) return Tech.Unlocked[(int)k] ? $"No {GameState.BNames[(int)k].Replace(" x2", "")} left: craft more (TAB)" : Tech.LockedText(k);
+            else if (GameState.Stock[(int)k] + Inv1.OnSledge(k, from) <= 0) return Tech.Unlocked[(int)k] ? $"No {GameState.BNames[(int)k].Replace(" x2", "")} left: craft more (TAB)" : Tech.LockedText(k);
             int sz = SizeOf(k);
             if (!Tune.InReach(from, origin, k == BKind.Splitter ? new Vector2Int(2, 1) : new Vector2Int(sz, sz))) return Tune.TooFar; // PF-3: the one reach
             if (BuildCircle.Why(k, origin, sz, notCross ?? Cmds.LastBeltTile(0)) is string outside) return outside; // R13: only inside a build circle (a belt may go on from its end)
@@ -381,7 +381,7 @@ namespace GrandEngine
             }
             if (k == BKind.Turret) // turret placing: all 2x2 tiles free, in a build zone and in the heat
             {
-                if (Turret1.PlaceWhy(origin) is string tur) return tur; // TUR-1: home build circle only (ring1_turret_on)
+                if (Turret1.PlaceWhy(origin) is string turHome) return turHome; // TUR-1: home build circle only (ring1_turret_on)
                 for (int x = 0; x < Turret.Size; x++)
                     for (int y = 0; y < Turret.Size; y++)
                     {

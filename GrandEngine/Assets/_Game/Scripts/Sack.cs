@@ -65,7 +65,7 @@ namespace GrandEngine
                 if (v.sqrMagnitude > r2) continue;
                 int took = 0; var kind = OreType.Iron;
                 for (int j = d.ore.Count - 1; j >= 0; j--) // HARD-1: pocket items come back whatever the sack holds
-                { var t = d.ore[j]; if (IsSackOre(t) && Room(en) <= 0) continue; en.Add(t); d.ore.RemoveAt(j); took++; kind = t; }
+                { var t = d.ore[j]; if (Inv1.On ? Inv1.Room(t, en) <= 0 : IsSackOre(t) && Room(en) <= 0) continue; en.Add(t); d.ore.RemoveAt(j); took++; kind = t; } // INV-1: under the knob every item needs a slot
                 if (took == 0) continue;
                 Telemetry.Log("sack_pick", "n", took, "left", d.ore.Count);
                 if (d.ore.Count == 0) Drops.RemoveAt(i);
@@ -129,6 +129,7 @@ namespace GrandEngine
             // PLAY-0b: the group sits above the fight plate (clips, 960..1048 of 1080) so nothing overlaps; health beside warmth, same style, no number
             float s = Screen.height / 1080f;
             var r = new Rect(24f * s, 852f * s, 200f, 30f);
+            if (Inv1.On) { Hud.SackRow(24f * s, 852f * s, s); WarmBar(new Rect(24f * s, 900f * s, 220f, 14f)); HealthBar(new Rect(24f * s + 232f, 900f * s, 220f, 14f)); return; } // INV-1: slots, not a sentence
             GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), "SACK " + n + "/" + Sack.Cap, new GUIStyle(style) { normal = { textColor = Color.black } });
             GUI.Label(r, "SACK " + n + "/" + Sack.Cap, style);
             WarmBar(new Rect(24f * s, 900f * s, 220f, 14f));

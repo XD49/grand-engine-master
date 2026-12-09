@@ -11,7 +11,7 @@ namespace GrandEngine
     public static class SetDown
     {
         public static bool On => Ring1.On && Knobs.GetI("ring1_place_as_building", 1) == 1;
-        public static bool IsPocketBuilding(OreType t) => t == OreType.FieldBurner || t == OreType.FieldMast;
+        public static bool IsPocketBuilding(OreType t) => t == OreType.FieldBurner || t == OreType.FieldMast || t == OreType.Bench; // INV-1: the bench
         // the pocket building an item id stands for (null: not one, or the knob is off)
         public static OreType? Of(int itemId) => On && Item.IsOre(itemId) && IsPocketBuilding(Item.OreOf(itemId)) ? Item.OreOf(itemId) : (OreType?)null;
         // the kind the building really is (its ghost: 1 x 1, no facing)
@@ -32,7 +32,7 @@ namespace GrandEngine
         public static void Slot(Engineer en)
         {
             if (!On || !en) return;
-            foreach (var t in new[] { OreType.FieldBurner, OreType.FieldMast })
+            foreach (var t in new[] { OreType.FieldBurner, OreType.FieldMast, OreType.Bench })
             {
                 int id = Item.Of(t);
                 if (en.CountOf(t) <= 0 || System.Array.IndexOf(Quick.Slot, id) >= 0) continue;
@@ -60,7 +60,7 @@ namespace GrandEngine
             return p.sqrMagnitude <= BuildCircle.BaseM * BuildCircle.BaseM;
         }
         // null = allowed (called after the build-circle check passed)
-        public static string Why(BKind k, Vector2Int origin, int size) => !On || FieldKind(k) || AtHome(origin, size) ? null : HomeOnly;
+        public static string Why(BKind k, Vector2Int origin, int size) => !On || FieldKind(k) || (k == BKind.Turret && Turret1.On) || AtHome(origin, size) ? null : HomeOnly; // TUR-1: the ring 1 turret says its own home line (Turret1.PlaceWhy)
     }
 
     public static partial class Cmds
@@ -76,7 +76,7 @@ namespace GrandEngine
             int i = en.carry.LastIndexOf(t);
             if (i < 0) return No("none in the pockets");
             en.RemoveAt(i);
-            if (t == OreType.FieldBurner) FieldBurner.Make(c.tile); else FieldMast.Make(c.tile);
+            if (t == OreType.FieldBurner) FieldBurner.Make(c.tile); else if (t == OreType.Bench) Bench.Make(c.tile); else FieldMast.Make(c.tile);
             return Done();
         }
     }

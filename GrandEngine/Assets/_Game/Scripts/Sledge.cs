@@ -27,6 +27,22 @@ namespace GrandEngine
 
         public static void Reset() { All.Clear(); unhookT = 0f; Version++; }
 
+        // INV-1: under ring1_inv_slots the sledge holds inv1_sledge_slots slots of the sack's stack sizes (raw 2 a slot), not 60 ore
+        public static int Used(Sled s)
+        {
+            if (!Inv1.On) return s.load.Count;
+            var n = new Dictionary<int, int>(); foreach (var t in s.load) { int id = Inv1.IdOf(t); n.TryGetValue(id, out int c); n[id] = c + 1; }
+            int used = 0; foreach (var kv in n) { if (Item.IsBuilding(kv.Key)) { used += kv.Value * Inv1.SledgeBig; continue; } int st = Mathf.Max(1, Inv1.Stack(kv.Key)); used += (kv.Value + st - 1) / st; } // a big machine: inv1_sledge_big slots
+            return used;
+        }
+        public static int Max => Inv1.On ? Inv1.SledgeSlots : Cap;
+        public static bool HasRoom(Sled s, OreType t)
+        {
+            if (!Inv1.On) return s.load.Count < Cap;
+            int id = Inv1.IdOf(t), st = Mathf.Max(1, Inv1.Stack(id)), have = 0; foreach (var u in s.load) if (Inv1.IdOf(u) == id) have++;
+            return have % st != 0 || Used(s) < Inv1.SledgeSlots;
+        }
+
         public static Sled HookedTo(int player) { foreach (var s in All) if (s.hookedBy == player) return s; return null; }
         public static bool Pulling(int player) => Ring1.On && HookedTo(player) != null;
         static float D2(Vector3 a, Vector3 b) { var v = a - b; v.y = 0f; return v.sqrMagnitude; }
@@ -104,18 +120,21 @@ namespace GrandEngine
 
         static void Fill(Sled s, Engineer en, float dt)
         {
-            if (D2(s.pos, en.transform.position) > ReachM * ReachM || OreIn(en) == 0 || s.load.Count >= Cap) { s.fillT = 0f; return; }
+            if (D2(s.pos, en.transform.position) > ReachM * ReachM || OreIn(en) == 0 || Used(s) >= Max && !AnyFits(s, en)) { s.fillT = 0f; return; }
             s.fillT += dt;
-            while (s.fillT >= FillS && s.load.Count < Cap)
+            while (s.fillT >= FillS)
             {
                 s.fillT -= FillS;
+                bool moved = false;
                 for (int i = en.carry.Count - 1; i >= 0; i--)
-                    if (Hopper.IsHopperOre(en.carry[i])) { s.load.Add(en.carry[i]); en.RemoveAt(i); break; }
+                    if (Hopper.IsHopperOre(en.carry[i]) && HasRoom(s, en.carry[i])) { s.load.Add(en.carry[i]); en.RemoveAt(i); moved = true; break; }
+                if (!moved) { s.fillT = 0f; break; }
                 Version++; Filled?.Invoke();
                 if (OreIn(en) == 0) { s.fillT = 0f; break; }
             }
         }
         // W2: the sledge takes what the hopper takes (ore); coal stays in the sack
+        static bool AnyFits(Sled s, Engineer en) { foreach (var t in en.carry) if (Hopper.IsHopperOre(t) && HasRoom(s, t)) return true; return false; }
         static int OreIn(Engineer en) { int n = 0; foreach (var t in en.carry) if (Hopper.IsHopperOre(t)) n++; return n; }
 
         static void Tip(Sled s, float dt)
@@ -134,9 +153,9 @@ namespace GrandEngine
         {
             if (!Ring1.On || !en) return null;
             var s = HookedTo(en.id);
-            if (s != null) return $"Sledge {s.load.Count}/{Cap}   Hold L: unhook";
+            if (s != null) return $"Sledge {Used(s)}/{Max}   Hold L: unhook";
             var n = Nearest(en.transform.position, ReachM);
-            if (n != null) return $"L: hook the sledge ({n.load.Count}/{Cap})";
+            if (n != null) return $"L: hook the sledge ({Used(n)}/{Max})";
             return en.CountOf(OreType.Sledge) > 0 ? "L: set down the sledge" : null;
         }
 
@@ -178,7 +197,7 @@ namespace GrandEngine
                 foreach (var s in Sledge.All)
                 {
                     if (!shown.ContainsKey(s)) Build(s);
-                    float f = s.load.Count / (float)Sledge.Cap; var hp = heaps[s];
+                    float f = Mathf.Clamp01(Sledge.Used(s) / (float)Sledge.Max); var hp = heaps[s];
                     hp.gameObject.SetActive(s.load.Count > 0);
                     hp.localScale = new Vector3(1.1f, 0.1f + 0.6f * f, 1.7f); hp.localPosition = new Vector3(0f, 0.45f + 0.3f * f, 0f);
                 }
