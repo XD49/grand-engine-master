@@ -15,7 +15,7 @@ namespace GrandEngine.Tests
         {
             Q();
             FreshStatics.Begin(); Grid.Clear(); Knobs.Reload(); Ring1.OnForTest = 1; Inv1.Reload();
-            Cmds.Reset(); Players.Reset(); Sack.Reset(); Sledge.Reset(); Bench.Reset(); Craft.Queue.Clear(); Ring1Make.Held.Clear();
+            Cmds.Reset(); Players.Reset(); Sack.Reset(); Sledge.Reset(); Bench.Reset(); Ruin.ClearAll(); Hopper.All.Clear(); Hopper.I = null; Craft.Queue.Clear(); Ring1Make.Held.Clear();
             Knobs.Set("ring1_build_circle", 0); Knobs.Set("ring1_bench_wood", 0); Craft.Reload(); // no wood in ring 1 yet (GATHER-1)
             pile0 = new[] { Ring1Make.PileScrap, Ring1Make.PileCoal, Ring1Make.PileClips }; Ring1Make.PileScrap = Ring1Make.PileCoal = Ring1Make.PileClips = 0; // the pile is next to us
             stock0 = (int[])GameState.Stock.Clone(); System.Array.Clear(GameState.Stock, 0, GameState.Stock.Length);
@@ -31,7 +31,7 @@ namespace GrandEngine.Tests
             Chest.All.Clear(); Grid.Clear(); Craft.Queue.Clear(); Ring1Make.Held.Clear();
             System.Array.Copy(stock0, GameState.Stock, stock0.Length); Fight.Clips = clips0; Fight.ClipQueue = queue0;
             Ring1Make.PileScrap = pile0[0]; Ring1Make.PileCoal = pile0[1]; Ring1Make.PileClips = pile0[2];
-            Cmds.Reset(); Players.Reset(); Sack.Reset(); Sledge.Reset(); Bench.Reset(); Knobs.Reload(); Inv1.Reload(); Craft.Reload();
+            Cmds.Reset(); Players.Reset(); Sack.Reset(); Sledge.Reset(); Bench.Reset(); Ruin.ClearAll(); Hopper.All.Clear(); Hopper.I = null; Knobs.Reload(); Inv1.Reload(); Craft.Reload();
             FreshStatics.End();
         }
         void On() => Knobs.Set("ring1_inv_slots", 10);
@@ -186,7 +186,7 @@ namespace GrandEngine.Tests
             Assert.IsNull(Craft.For(BKind.Drill).Bins, "no smelter eaten");
             Give(OreType.Iron, 4);
             Assert.AreEqual(0, Ring1Belt.Tiles(en, 0), "ore no longer pays"); Assert.IsFalse(Ring1Belt.Pay(en, 0)); Assert.AreEqual(4, en.CountOf(OreType.Iron));
-            StringAssert.Contains("scrap pile", Ring1Belt.NoPay(en, 0));
+            StringAssert.Contains("bench", Ring1Belt.NoPay(en, 0));
             Ring1Make.Held.Add(OreType.IronBar); Give(OreType.IronBar, 1); PutBench();
             Assert.IsTrue(Craft.Add(Craft.For(BKind.Belt))); Craft.Tick(99f);
             Assert.AreEqual(2, GameState.Stock[(int)BKind.Belt]); Assert.AreEqual(2, Ring1Belt.Tiles(en, 0));
@@ -221,6 +221,65 @@ namespace GrandEngine.Tests
             en.Take(OreType.Iron, 2); Assert.IsNull(Inv1.ClipWhy(en));
             Far(); Assert.IsNull(Inv1.ClipWhy(en), "the clip is made by hand, anywhere");
             Knobs.Set("ring1_inv_slots", 0); Assert.IsNull(Inv1.ClipWhy(en)); Assert.IsNull(Inv1.PickUpWhy(m, en));
+        }
+
+        // ---- INV-1b ----
+        static void Send(Cmd c) { Cmds.Send(c); Cmds.ApplyAll(); }
+
+        // 11 the build bar counts big machines on a sledge near you (and only near)
+        [Test]
+        public void Inv1b_BuildBar_CountsMachinesOnASledgeNearby()
+        {
+            Q(); On();
+            var s = new Sledge.Sled { pos = en.transform.position + new Vector3(2f, 0f, 0f) }; s.load.Add(Ore.OfKind(BKind.Smelter)); Sledge.All.Add(s);
+            Assert.AreEqual(1, Inv1.OnSledgeNear(BKind.Smelter)); Assert.AreEqual(0, Inv1.OnSledgeNear(BKind.Turret));
+            Far(); Assert.AreEqual(0, Inv1.OnSledgeNear(BKind.Smelter), "too far from it");
+            Knobs.Set("ring1_inv_slots", 0); en.transform.position = s.pos; Assert.AreEqual(0, Inv1.OnSledgeNear(BKind.Smelter), "knob off: nothing");
+        }
+
+        // 12 a big craft queued for a sledge reserves its room: a second one at a field bench is refused, not sent home
+        [Test]
+        public void Inv1b_SledgeReservation_SecondBigCraftRefused()
+        {
+            Q(); On();
+            var sm = Row("smelter_r1"); Ring1Make.Held.Add(OreType.Scrap);
+            en.transform.position = BuildCircle.BaseAt + new Vector3(60f, 0f, 0f); var b = PutBench();
+            var c = ChestAt(b.Centre + new Vector3(0f, 0f, 2f)); for (int i = 0; i < 20; i++) c.items.Add(OreType.Iron);
+            var s = new Sledge.Sled { pos = b.Centre + new Vector3(-2f, 0f, 0f) }; for (int i = 0; i < 32; i++) s.load.Add(OreType.Iron); Sledge.All.Add(s);
+            Assert.AreEqual(16, Sledge.Used(s), "room for one machine (4 slots)");
+            Give(OreType.Scrap, 12);
+            Assert.IsTrue(Craft.Add(sm)); Assert.AreEqual(1, Inv1.Reserved(s));
+            Assert.AreEqual(Inv1.NeedsSledge, Inv1.BenchWhy(sm, en), "its room is taken"); Assert.IsFalse(Craft.Add(sm)); Assert.AreEqual(1, Craft.Queue.Count);
+            Assert.AreEqual(6, en.CountOf(OreType.Scrap), "the second paid nothing");
+            Craft.Tick(99f); Assert.AreEqual(20, Sledge.Used(s)); Assert.AreEqual(0, GameState.Stock[(int)BKind.Smelter], "nothing sent home");
+            Assert.AreEqual(0, Inv1.Reserved(s));
+        }
+
+        // 13 a wrecked bench leaves a ruin; a repair by hand (half its price in scrap) brings the bench back
+        [Test]
+        public void Inv1b_BenchRuin_RepairBringsItBack()
+        {
+            Q(); On();
+            var b = PutBench(); var tile = b.origin;
+            Ruin.Break(b);
+            var r = Ruin.At(tile); Assert.IsNotNull(r, "a ruin"); Assert.AreEqual(Bench.PointNameC, r.stove); Assert.AreEqual(0, Bench.All.Count);
+            Assert.AreEqual("bench", Ring1Hold.RuinName(r)); Assert.AreEqual(Craft.ForItem(OreType.Bench).ins.Length, Ring1Hold.PriceOf(r));
+            int cost = Ring1Hold.ScrapCostFor(r); Assert.Greater(cost, 0);
+            Give(OreType.Scrap, cost);
+            Send(new Cmd { kind = CmdKind.Rebuild, tile = tile, b = 1 });
+            Assert.IsNull(Ruin.At(tile), "repaired"); Assert.AreEqual(1, Bench.All.Count); Assert.AreEqual(tile, Bench.All[0].origin);
+            Assert.AreEqual(0, en.CountOf(OreType.Scrap), "paid");
+        }
+
+        // 14 (Coder 3's find) a pour into the hopper bumps its Version, so the view redraws its cubes
+        [Test]
+        public void Inv1b_HopperPour_BumpsVersion()
+        {
+            Q();
+            var h = Hopper.Make(Grid.ToTile(en.transform.position) + new Vector2Int(5, 0), 0);
+            int v = h.Version; var load = new System.Collections.Generic.List<OreType> { OreType.Iron, OreType.Iron };
+            Assert.AreEqual(2, h.Pour(load)); Assert.Greater(h.Version, v);
+            v = h.Version; Assert.AreEqual(0, h.Pour(load)); Assert.AreEqual(v, h.Version, "nothing poured: no redraw");
         }
     }
 }
