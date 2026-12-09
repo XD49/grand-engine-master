@@ -1820,3 +1820,8 @@ ring1_art_smoke_wind,0.35,"ART-IN-2: how much the chimney smoke leans with the w
 ring1_art_smoke_storm_lean,2.5,"ART-IN-2: the same in a blizzard: torn flat"
 ring1_art_smoke_puff,8,"ART-IN-2: puffs in one burst when coal goes into the home heat"
 ring1_art_smoke_fog,0.6,"ART-IN-2: how much the fog thins the chimney smoke at its distance (1 = like WX-1 smoke, gone at the fog end; lower keeps it as a find-home cue)"
+ring1_ground_on,0,"TERR-1 (Coder 3) ONE switch for ground with hills: 1 = positions take their height from the ground function (only a world that has hills, like the terrain scene, feeds it); 0 = today's flat game, every height 0"
+terrain_raiders,3,"TERR-1 terrain scene: how many ring 1 raiders stand near the start as targets"
+terrain_raider_m,14,"TERR-1 terrain scene: how far from the start the target raiders stand, m"
+terrain_step_m,0.35,"TERR-1 terrain scene: the height the player steps up without stopping, m"
+terrain_hud,1,"TERR-1 terrain scene: 1 = the game HUD is drawn (crosshair, sack), 0 = none"

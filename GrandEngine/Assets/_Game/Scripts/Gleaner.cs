@@ -220,7 +220,7 @@ namespace GrandEngine
             if (r.lungeN != seenLunge) { seenLunge = r.lungeN; vLunge = r.lunge; }
             vLunge = Mathf.MoveTowards(vLunge, 0, dt * 4f);
             float a = Mathf.Clamp01(Sim.Alpha);
-            transform.SetPositionAndRotation(Vector3.Lerp(r.prevPos, r.pos, a), r.rootRot);
+            transform.SetPositionAndRotation(Ground.Lift(Vector3.Lerp(r.prevPos, r.pos, a)), r.rootRot); // TERR-1: on the ground (unchanged on the flat game)
             body.rotation = Quaternion.Slerp(r.prevRot, r.rot, a);
             var off = Vector3.Lerp(r.prevBodyOff, r.bodyOff, a) + new Vector3(0, 0, vLunge * 0.5f);
             if (!r.brute && (r.pos - r.prevPos).sqrMagnitude > 1e-6f) { phase += dt; off += Vector3.up * Mathf.Abs(Mathf.Sin(phase * 18f)) * 0.06f; } // the scuttle bob
