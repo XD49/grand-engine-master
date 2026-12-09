@@ -1,29 +1,29 @@
 ---
 name: park-12-09-morning
-description: "READ FIRST after a clear - state at 05:40 Wed 9 Dec 2026, director asleep, Play 1 about 17:00; ring 1 tip, held branches, coder jobs, open asks"
+description: "READ FIRST after a clear - state at 09:30 Wed 9 Dec 2026, director asleep, Play 1 about 17:00; ring 1 tip, held branch, coder jobs, open asks"
 metadata:
   node_type: memory
   type: project
   originSessionId: b00e82ad-902f-4cbd-a34b-51e5cce59b34
-  modified: 2026-12-08T22:37:05.598Z
+  modified: 2026-12-09T02:28:35.352Z
 ---
 
-State at 05:40 Wed 9 Dec 2026. Director asleep since about 03:30-04:00. Play 1 is this evening, about 17:00. See [[play-twice-a-day-9-11-dec]], [[coder1-ring1-jobs]], [[camera-reference-squad-shooter]].
+State at 09:30 Wed 9 Dec 2026. Director asleep since about 03:30-04:00. Play 1 is this evening, about 17:00. See [[play-twice-a-day-9-11-dec]], [[coder1-ring1-jobs]], [[camera-reference-squad-shooter]].
 
-**Trunk for the play:** `explore/frontier-ring1` tip **8c6a3416** (main is docs/log only, tip a2853146). The tip has NOT had a full suite run; the last green run was 381/0/1 on Coder 1's play-0 branch before my last two small commits (hurt edge 0.8, knob dedupe).
+**Trunk for the play:** `explore/frontier-ring1` tip **959a6281** (main is docs/log only). The merged tip has NOT had a full suite run; Coder 1's FUN-1e starts with one. Last green runs were on the coders' own branches (405/0/1 FUN-1d, 403/0/1 EXP-8).
 
-**In the build:** HARD-1, SAVE-1 (sleep at bunk = save), FEEL-1/1b/1c, STORM-1 (switched off, `ring1_storm_on` 0, Lead call), EXP-2/3 explore bench, CAM-SCROLL (new framing + scroll to build view), RAID-4 (smart targets, armour plates), PLAY-0 fixes. The director's one page: `reports/playtest/2026-12-09 Play 1 - what to try.md` on the ring 1 branch.
+**In the build since 05:40:** PLAY-0b/0c, FUN-1 (raider breaks into pieces, sparks, flinch, far call), FUN-1b (kill scrap 2, raids grow, camera fixes), FUN-1c (raids 1,2,2,2; raiders split targets), FUN-1d (wake at 50 hp, bunk heal 0.5 in a 4.5 m ring, "J: make a clip" hint, breath puff fix), explore bench EXP-4..8 (fog, landmarks, colossus, cold, coal-fed braziers, hunter, ice, lake on every seed). One raider kills in 4.35 s; stepping back on the 0.3 s rear-back makes the bite miss. Raid 1 with a 0.25 s reaction bot: 0 deaths in 5; raid 2: deaths 1,1,0. The director's one page: `reports/playtest/2026-12-09 Play 1 - what to try.md` on the ring 1 branch.
 
 **Coders:**
-- Coder 1 `local_34151e61-5289-4f54-851c-2bd3ada03a46` (worktree `D:/Game Dev/GE-c5/GrandEngine`, has Play mode): PLAY-0b, branch `coder1/play-0b`, due 14:00. Told at 05:36 to branch from 8c6a3416 and run the suite first. On hand-in: read diff, merge, dedupe check, log, send stills, tell the director the build is ready.
-- Coder 3 `local_67ae5f01-1d09-4f34-944e-c2534c75b51e` (worktree `D:/Game Dev/GE-raider`, batch mode only, Remote Control on so it cannot be cleared): THU-PACK, branch `coder3/thu-pack`, due Thu 08:00. Merge only after tonight's play.
+- Coder 1 `local_34151e61-5289-4f54-851c-2bd3ada03a46` (worktree `D:/Game Dev/GE-c5/GrandEngine`, has Play mode): FUN-1e, branch `coder1/fun-1e` from 9833a4c4, due 13:00, the LAST change before the play, then I freeze the build. Items: gun hits a model-sized box (point-blank misses), eye flare + sound on the bite tell, readable raider edge in the dark (`ring1_enemy_min_lit`), suite on the merged tip, dry run 7 (full 20 min), final page, leave the editor ready. On hand-in: read diff, merge, dupe + CR checks, log, send stills, tell the director the build and page.
+- Coder 3 `local_67ae5f01-1d09-4f34-944e-c2534c75b51e` (worktree `D:/Game Dev/GE-raider`, batch mode only, Remote Control on so it cannot be cleared): LOOK-1, branch `coder3/look-1` from 959a6281, due 14:30, behind knob `ring1_look_v2` (ships 0): horizon fade, snow takes point lights, distance fog on real objects. I judge the stills before switching it on. NO Unity runs from 16:30 until I tell it the play is over.
 
-**Held, not merged until after Play 1:** `coder3/base-0` 01b6bcd4 (plain start, `ring1_start_plain` 0) and `coder3/heavy-1` 0cb8f25d (`ring1_heavy_on` 0).
+**Held, merge only after Play 1:** `coder3/thu-pack` 94e8c869 (plain start `ring1_start_plain` 0, heavy `ring1_heavy_on` 0).
 
-**Merge gotcha:** `knobs.csv` has `merge=union`; every re-merge can double rows. After each merge run `cut -d, -f1 GrandEngine/Assets/_Game/Resources/Data/knobs.csv | sort | uniq -d` and remove doubles.
+**Merge gotcha:** `knobs.csv` has `merge=union`. After each merge check doubles (`git cat-file blob HEAD:$K | cut -d, -f1 | sort | uniq -d`) and carriage returns (`| tr -cd '\r' | wc -c` must be 0).
 
-**Not verified:** suite on the tip; red edge at 0.8 in Play; raider turn brake in Play; all sound loudness; camera feel with a real mouse; explore bench never played; white square by the player's shoulder (Coder 3 has it).
+**Waiting on the director:** start Coder 3 on steps 1-3 of `reports/Coder 3 - real game on the explore world.md` (ground function, Engineer on terrain, 10-14 h)? Lead recommends yes after the play. Scale check done: heat is free in an empty world, raiders do not scale (200 = 5 ms a step), ground at 3 km is fine. Other asks: aim view (Lead pick C); character look; raider steel colour; storm on or off; fog length; plain-start numbers, wake coal 2 or 3; heavy hp; raid size 2 or 3; gun model; building on slopes.
 
-**Open asks for the director:** aim view (Lead pick C); character look; raider steel colour; storm on or off; fog length; plain-start numbers; heavy hp; gun model + aim pose not started; world generation design not started.
+**Not verified:** suite on the tip; all sound loudness; camera and gun-out run with a real mouse; explore bench never played by a person; a full 20-minute run with the FUN-1d changes.
 
 **Rules to keep:** read the clock with `date +%H:%M`, never guess a time. Never stop; keep both coders fed. Log every event in `reports/session-log/2026-12-05-home-check-up.md`.

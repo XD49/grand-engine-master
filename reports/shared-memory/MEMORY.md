@@ -96,4 +96,4 @@
 - [Player character first draft](player-character-first-draft.md) — 12-09: Tripo, masked; concept A picked by the Lead (not judged yet); CHAR-1 bench for Coder 2; long work queue in reports
 - [Play twice a day 9-11 Dec](play-twice-a-day-9-11-dec.md) — 12-09: morning + evening playtests Wed-Fri, never stop, office PC may take work, start base without the engine (later)
 - [Camera reference](camera-reference-squad-shooter.md) — 12-09: match the director's Helldivers 2 shots in framing + stance (CAM-1 brief), not the costume
-- [Park 12-09 morning](park-12-09-morning.md) — READ FIRST after a clear: 05:40 Wed 9 Dec, ring 1 tip 8c6a3416, PLAY-0b due 14:00, THU-PACK, held branches, Play 1 ~17:00
+- [Park 12-09 morning](park-12-09-morning.md) — READ FIRST after a clear: 09:30 Wed 9 Dec, ring 1 tip 959a6281, FUN-1e due 13:00 then freeze, LOOK-1 due 14:30, thu-pack held, Play 1 ~17:00
