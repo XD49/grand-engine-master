@@ -134,7 +134,7 @@ namespace GrandEngine
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = cam.backgroundColor = FogColor; // the sky is the fog's colour
             DuskSkyOn(Ring1Mood.Dusk && Knobs.Get("ring1_dusk_sky_grad", 1f) > 0f);
-            float sk = Mode == ViewMode.Build ? 0f : StormLook; // STORM-1: sight drops to ring1_storm_sight_m round the player
+            float sk = Mode == ViewMode.Build || Weather.On ? 0f : StormLook; // WX-1: with the weather on, WeatherLook owns the storm look // STORM-1: sight drops to ring1_storm_sight_m round the player
             if (sk > 0f) { e = Mathf.Lerp(e, d + Knobs.Get("ring1_storm_sight_m", 8f), sk); s = Mathf.Min(Mathf.Lerp(s, d * 0.5f, sk), e - 1f); RenderSettings.fogColor = cam.backgroundColor = FogColor * Mathf.Lerp(1f, Knobs.Get("ring1_storm_dark", 0.55f), sk); }
             RenderSettings.fogStartDistance = s;
             RenderSettings.fogEndDistance = e;

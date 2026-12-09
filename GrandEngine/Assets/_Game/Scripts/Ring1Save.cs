@@ -19,7 +19,7 @@ namespace GrandEngine
         [System.Serializable] public class Data
         {
             public int version = CurrentVersion, seed, visits, beltPaid, pileScrap, pileCoal, pileClips, endDrillOre, copperBars, ironBars, labs;
-            public float playT, hp, stormNext = -1f, stormLeft; public bool endReached;
+            public float playT, hp, stormNext = -1f, stormLeft, wxT = -1f; public bool endReached; // WX-1: wxT = the weather clock (-1: none saved)
             public List<int> stock = new List<int>(), held = new List<int>(), carry = new List<int>();
             public List<string> unlocks = new List<string>();
             public List<PatchS> patches = new List<PatchS>();
@@ -67,7 +67,7 @@ namespace GrandEngine
         {
             var d = new Data { seed = OrePatches.Seed, visits = Ring1Visits.Visits, playT = Ring1Visits.PlayT, beltPaid = Ring1Belt.Paid,
                 pileScrap = Ring1Make.PileScrap, pileCoal = Ring1Make.PileCoal, pileClips = Ring1Make.PileClips, endReached = Ring1End.Reached,
-                endDrillOre = Ring1End.DrillOre, stormNext = Storm.ToNext, stormLeft = Storm.Left, copperBars = Unlocks.CopperBarsMade, ironBars = Unlocks.IronBarsMade, labs = Unlocks.LabsBuilt };
+                endDrillOre = Ring1End.DrillOre, stormNext = Storm.ToNext, stormLeft = Storm.Left, wxT = Weather.T, copperBars = Unlocks.CopperBarsMade, ironBars = Unlocks.IronBarsMade, labs = Unlocks.LabsBuilt };
             d.stock.AddRange(GameState.Stock); foreach (var t in Ring1Make.Held) d.held.Add((int)t);
             d.unlocks = Unlocks.OpenList();
             var en = Engineer.I; if (en) d.carry = Ints(en.carry);
@@ -180,7 +180,7 @@ namespace GrandEngine
             foreach (var s in d.sleds) { var sl = new Sledge.Sled { pos = s.pos, hookedBy = -1 }; foreach (var o in s.items) sl.load.Add((OreType)o); Sledge.All.Add(sl); }
             Ring1Visits.Sites.Clear();
             foreach (var s in d.sites) Ring1Visits.Sites.Add(new Ring1Visits.Site { at = s.at, dir = s.dir, heat = s.heat, t = s.t, points = s.points, called = s.called, came = s.came });
-            Ring1Visits.Visits = d.visits; Ring1Visits.PlayT = d.playT; Storm.ToNext = d.stormNext; Storm.Left = d.stormLeft;
+            Ring1Visits.Visits = d.visits; Ring1Visits.PlayT = d.playT; Storm.ToNext = d.stormNext; Storm.Left = d.stormLeft; Weather.Loaded(d.wxT);
 
             var en = Engineer.I;
             if (en)

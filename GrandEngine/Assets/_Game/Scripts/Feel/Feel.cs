@@ -158,7 +158,7 @@ namespace GrandEngine.Feel
             if (wasLosing && !losing && Frost > 0.1f) FeelSound.Play(FeelSound.Exhale, 0.7f * s);
             wasLosing = losing;
             Frost = FeelCore.Frost(Frost, p.warm < 0f ? 1f : p.warm / WarmthMeter.Max(en.id), losing, dt);
-            FeelSound.WindLevel(losing ? Mathf.Clamp01(0.15f + 0.85f * Frost) * s : Frost * 0.5f * s);
+            FeelSound.WindLevel(Mathf.Max(losing ? Mathf.Clamp01(0.15f + 0.85f * Frost) * s : Frost * 0.5f * s, WeatherLook.WindSound)); // WX-1: the blizzard wind (0 with the weather off)
             breathT -= dt;
             if (losing && breathT <= 0f && Application.isPlaying) { breathT = K("breath_s", 2.5f); Puff(en.transform); }
         }
