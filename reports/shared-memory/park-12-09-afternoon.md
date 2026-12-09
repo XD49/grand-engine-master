@@ -20,3 +20,5 @@ State when the Lead chat was parked, about 14:00 Wed 9 Dec 2026 (read the real c
 **Open with the director:** fight card `ge:fight-what-first` (Sheet row 36); sledge questions + Lead's sledge proposal after SLED-0; does the campfire craft things; Tripo MCP balance (API wallet 160; MCP not loaded in the Lead chat, asked Art).
 
 **Lead to-do:** merge coder3/thu-pack (needs re-merge on trunk), coder4/inv-1b; commit Art files per the keep list (never `git add .tripo/`); update this file after the play.
+
+**Update 14:05:** Art finished the D0 base set (no credits): home heat `ArtSource/Buildings/HomeHeat/d0_512/deliver/` (same node names as v01c, ready for Coder 3 to import), hopper/bunk d0_512, pick/scrap pile d0_256; sheet `ArtSource/Buildings/_batch1/d0_sheet/D0_base_set_sheet.jpg` NOT yet looked at by the Lead or sent to the director. Art's flags: scrap pile plates read as pale clay (need steel sampled from Tripo), bunk canvas dark grey and lumpy; hopper, pick, home heat good. Workflow half-page is in `reports/session-log/2026-12-09 ART-1.md`. Art's next and last job: the raider model, then park.
