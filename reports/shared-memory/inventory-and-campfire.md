@@ -13,3 +13,5 @@ Director, Wed 9 Dec 2026: "I agree with your recommendation from inventory. Let'
 
 **Why:** hauling limits set the pace of the loop and teach "bring it home"; the campfire teaches making a small fire outside before machines.
 **How to apply:** check new items and recipes against the slot rule; starter recipes must be craftable from the sack alone. See [[play-1-feedback-12-09]].
+
+**Update 12-09 ~13:15, director:** crafting is hand vs bench "similar to Minecraft", the list grows slowly; "everything in the beginning is crafted by hand" (the bench is something you make). Big machines never enter the sack; to build elsewhere "we have to carry it on the vehicle ... semi-death stranding ... bringing a lot of goods to build the outpost using vehicle. But we have to design the vehicle to be easy to move unless people won't use it." Agreed: drill = 6 bars + 4 scrap; belts are crafted (1 bar -> 2). Lead's detail: bench = 6 scrap + 2 wood by hand; hand list = pick, campfire, clip, bench; big machine = 4 sledge slots. Vehicle feel is its own job (SLED-1), not yet planned.
