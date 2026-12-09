@@ -25,9 +25,12 @@ namespace GrandEngine
         public static int ScrapCostFor(Ruin r)
         {
             if (r != null && r.stove == HomeHeat.PointNameC) return Mathf.Max(0, Knobs.GetI("ring1_repair_home_scrap", 10)); // PLAY-0b (Lead): the home fire costs 10 scrap
+            if (Turret1.IsTurretRuin(r)) { Turret1.RebuildCost(out _, out int ts); return ts; } // TUR-1: half the turret's scrap (bars: BarCostFor)
             if (kShare.V <= 0f || r == null) return ScrapCost;
             return Mathf.Max(Mathf.Max(0, kMinScrap.I), Mathf.CeilToInt(PriceOf(r) * kShare.V - 1e-4f));
         }
+        // TUR-1: iron bars a repair costs on top of the scrap (only the turret's wreck: half its 24 bars)
+        public static int BarCostFor(Ruin r) { if (!Turret1.IsTurretRuin(r)) return 0; Turret1.RebuildCost(out int b, out _); return b; }
         public static int PriceOf(Ruin r)
         {
             Craft.Recipe rec = r.stove == FieldBurner.PointNameC ? Craft.ForItem(OreType.FieldBurner)
@@ -76,6 +79,8 @@ namespace GrandEngine
         {
             if (s != null) return HasCoal(s, en) ? "Hold E: relight it" : "Out. It needs coal to relight (in it or in your sack)";
             int have = en ? en.CountOf(OreType.Scrap) : 0, cost = ScrapCostFor(r);
+            int bars = BarCostFor(r); // TUR-1
+            if (bars > 0) { int hb = en ? en.CountOf(OreType.IronBar) : 0; return have >= cost && hb >= bars ? $"Hold E: repair the {RuinName(r)} ({bars} bars + {cost} scrap)" : $"Ruined {RuinName(r)}: {bars} bars + {cost} scrap to repair, you have {hb} + {have}"; }
             return have >= cost ? $"Hold E: repair the {RuinName(r)} ({cost} scrap, you have {have})" : $"Ruined {RuinName(r)}: {cost} scrap to repair, you have {have}";
         }
     }
@@ -104,6 +109,8 @@ namespace GrandEngine
             if (!en || !Ring1Hold.InReach(r, en.transform.position, Ring1Hold.SlackM)) return No("Too far"); // W2 F7
             int cost = Ring1Hold.ScrapCostFor(r);
             if (en.CountOf(OreType.Scrap) < cost) return No($"Repair: {cost} scrap");
+            int bars = Ring1Hold.BarCostFor(r); // TUR-1: the turret's wreck also costs iron bars
+            if (bars > 0 && en.CountOf(OreType.IronBar) < bars) return No($"Repair: {bars} bars + {cost} scrap");
             if (!Grid.Free(r.origin)) return No("Tile is taken");
             if (r.stove == FieldMast.PointNameC) FieldMast.Make(r.origin); // R13
             else if (r.stove == Hopper.PointNameC) Hopper.Make(r.origin, r.dir); // W1: the base's hopper again (was a plain chest: no sack or sledge could empty)
@@ -119,6 +126,7 @@ namespace GrandEngine
                 if (!p.Ok) { GameState.Stock[(int)r.kind]--; return No(p.why ?? "Can't repair here"); }
             }
             for (int i = 0; i < cost; i++) en.RemoveAt(en.carry.LastIndexOf(OreType.Scrap));
+            for (int i = 0; i < bars; i++) en.RemoveAt(en.carry.LastIndexOf(OreType.IronBar)); // TUR-1 (0 for every other ruin)
             Telemetry.Log("ring1_repair", "kind", Ring1Hold.RuinName(r));
             r.Clear();
             return Done();

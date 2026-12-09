@@ -32,7 +32,7 @@ namespace GrandEngine
         // FUN-1b (Lead): raids grow. With ring1_visit_grow 1 a site's k-th visit brings min(k, ring1_visit_grow_max 3) raiders instead of
         // ring1_visit_base_n, plus the heat extra as before: 1, 2, 3, 3... They come ring1_visit_spread_m apart so they do not stack.
         public static bool Grow => Knobs.GetI("ring1_visit_grow", 1) == 1;
-        public static int SizeAt(Site s) => !Grow ? Size(s.heat) : Size(s.heat) - Knobs.GetI("ring1_visit_base_n", 1) + Mathf.Clamp(s.came + 1, 1, Mathf.Max(1, Knobs.GetI("ring1_visit_grow_max", 3)));
+        public static int SizeAt(Site s) => !Grow ? Size(s.heat) : Size(s.heat) - Knobs.GetI("ring1_visit_base_n", 1) + Mathf.Clamp(s.came + 1, 1, Turret1.RaidCap(Mathf.Max(1, Knobs.GetI("ring1_visit_grow_max", 3)))); // TUR-1: ring1_visit_grow_max_turret while a turret stands
         public static float FromM => Knobs.Get("fog_far_m", 60f) + Knobs.Get("ring1_visit_fog_pad_m", 6f);
 
         public static void Reset() { Sites.Clear(); Visits = 0; syncT = 0f; PlayT = 0f; }
@@ -117,6 +117,7 @@ namespace GrandEngine
             int n = SizeAt(s); s.came++;
             Ring1Enemy.Spawn(n, s.at + s.dir * FromM, Grow ? Knobs.Get("ring1_visit_spread_m", 4f) : 0f, Vector3.Cross(Vector3.up, s.dir)); // FUN-1d: side by side, all at the fog edge
             Visits++;
+            Turret1.OnVisit(); // TUR-1: the turret recipe opens when raid ring1_turret_unlock_raids comes
             Telemetry.Log("ring1_visit", "n", n, "heat", s.heat, "interval_s", IntervalS(s.heat));
             Came?.Invoke(s);
         }
