@@ -254,7 +254,7 @@ namespace GrandEngine
 
         // M1 v2 C1-5: every hand recipe comes from Resources/Data/recipes.csv (Unlocks.Load), with the unlock that opens it.
         static Recipe[] parts, builds;
-        public static Recipe[] Parts => parts ?? (parts = Unlocks.Load(false));
+        public static Recipe[] Parts => parts ?? (parts = Inv1.Patch(Unlocks.Load(false))); // INV-1: the bench's wood
         public static Recipe[] Builds => builds ?? (builds = Unlocks.Load(true));
         public static void Reload() { parts = builds = null; Hud.ClearMakeCache(); Assembler.Reload(); } // PF-7 item 4: no cache keeps the old recipe objects
         static int[] Stock() => (int[])GameState.Stock.Clone(); // PF-2: the planner works on a copy (an eaten building can be made on the way)
@@ -262,7 +262,7 @@ namespace GrandEngine
         public static Recipe For(BKind k)
         {
             Recipe plain = null;
-            foreach (var r in Builds) if (r.kind == k) { if (r.unlock != "ring1") { if (plain == null) plain = r; } else if (Ring1.On) return r; }
+            foreach (var r in Builds) if (r.kind == k && !Inv1.RowOff(r)) { if (r.unlock != "ring1") { if (plain == null) plain = r; } else if (Ring1.On) return r; } // INV-1: drill_r1 / belt_r1 only under ring1_inv_slots
             return plain;
         }
         public static Recipe ForItem(OreType t) { foreach (var r in Parts) if (r.item == t) return r; return null; }
@@ -278,7 +278,7 @@ namespace GrandEngine
 
         // v7: one click plans the whole chain (bars -> gears -> belt), Factorio-style. Ingredients are taken when queued;
         // inner steps feed the next step, only the last one lands in your stack or stock.
-        public class Job { public Recipe r; public bool inner; public int group; public List<OreType> taken, surplus; public BKind[] bins; public List<BKind> spareB; } // surplus: C1-5 review
+        public class Job { public Recipe r; public bool inner; public int group; public List<OreType> taken, surplus; public BKind[] bins; public List<BKind> spareB; public Sledge.Sled sled; } // surplus: C1-5 review
         public static readonly List<Job> Queue = new List<Job>();
         public static float T;
         static int nextGroup;
@@ -318,10 +318,11 @@ namespace GrandEngine
             return sb.Length > 0 ? sb.ToString() : "nothing by hand (feed it to the engine)";
         }
 
-        static int[] Inventory()
+        static int[] Inventory(Recipe r = null)
         {
             var inv = new int[Ore.All.Length]; var en = Engineer.I;
             if (en) foreach (var t in en.carry) inv[(int)t]++;
+            if (Inv1.On) foreach (var c in Inv1.BenchChests(en, r)) foreach (var t in c.items) inv[(int)t]++; // INV-1: chests by your bench (a hand recipe: the sack only)
             return inv;
         }
 
@@ -365,29 +366,43 @@ namespace GrandEngine
             return true;
         }
 
-        public static bool CanMake(Recipe r) => Engineer.I && Plan(r, Inventory(), Stock(), new List<Recipe>(), 0);
+        public static bool CanMake(Recipe r) => Engineer.I && Inv1.BenchWhy(r, Engineer.I) == null && Plan(r, Inventory(r), Stock(), new List<Recipe>(), 0);
         // How many steps a click would queue (1 = you have everything)
-        public static int Steps(Recipe r) { var p = new List<Recipe>(); return Engineer.I && Plan(r, Inventory(), Stock(), p, 0) ? p.Count : 0; }
+        public static int Steps(Recipe r) { var p = new List<Recipe>(); return Engineer.I && Inv1.BenchWhy(r, Engineer.I) == null && Plan(r, Inventory(r), Stock(), p, 0) ? p.Count : 0; }
         // C4 P1: how many times the recipe can be made now from what you carry (missing parts made on the way), up to cap
         public static int CountCanMake(Recipe r, int cap)
         {
-            if (!Engineer.I || r == null) return 0;
-            var inv = Inventory(); var st = Stock(); var p = new List<Recipe>(); int n = 0;
+            if (!Engineer.I || r == null || Inv1.BenchWhy(r, Engineer.I) != null) return 0; // INV-1: no bench (or nowhere for a big machine)
+            var inv = Inventory(r); var st = Stock(); var p = new List<Recipe>(); int n = 0;
             while (n < cap) { p.Clear(); if (!Plan(r, inv, st, p, 0)) break; n++; }
             return n;
         }
 
         public static bool Add(Recipe r)
         {
-            var inv = Inventory(); var start = (int[])inv.Clone(); var plan = new List<Recipe>(); var st = Stock();
+            var inv = Inventory(r); var start = (int[])inv.Clone(); var plan = new List<Recipe>(); var st = Stock();
             if (!Engineer.I || !Plan(r, inv, st, plan, 0)) { Telemetry.Log("craft_denied", "recipe", r.name, "on", r.On); return false; }
+            if (Inv1.BenchWhy(r, Engineer.I) is string away) { Telemetry.Log("craft_denied", "recipe", r.name, "why", away); Denied = away; return false; } // INV-1
             var en = Engineer.I; var taken = new List<OreType>();
+            List<(OreType t, Chest c)> fromChest = null; // INV-1: what came out of a chest by the bench (put back on a refusal)
             // net use = start - end (inner outputs were added to inv and used again)
             for (int i = 0; i < start.Length; i++)
             {
                 int use = start[i] - inv[i];
                 if (i == (int)r.item && !r.building) use += 0; // the final output isn't in inv
-                for (int k = 0; k < use; k++) { en.Take((OreType)i, 1); taken.Add((OreType)i); }
+                for (int k = 0; k < use; k++)
+                {
+                    if (!Inv1.On) en.Take((OreType)i, 1);
+                    else if (Inv1.TakeForCraft(en, (OreType)i, r, out var ch) && ch != null) { (fromChest ??= new List<(OreType, Chest)>()).Add(((OreType)i, ch)); continue; } // a chest's item is not refunded to the sack on a cancel
+                    taken.Add((OreType)i);
+                }
+            }
+            // INV-1: no room for what it makes: refused, everything goes back where it was ("Sack full"); big machines: a sledge or the home stock (BenchWhy)
+            if (Inv1.On && (r.building ? !Inv1.Fits(r.kind, r.amount, en) : !Inv1.Fits(r.item, r.amount, en)))
+            {
+                foreach (var t in taken) en.Add(t);
+                if (fromChest != null) foreach (var (t, c) in fromChest) c.Take(t, c.origin);
+                Telemetry.Log("craft_denied", "recipe", r.name, "why", Inv1.Full); Denied = Inv1.Full; return false;
             }
             // C1-5 review: what inner steps make beyond what the next step uses (4 wire for a plate that needs 3) lands with the result
             var surplus = new List<OreType>();
@@ -401,12 +416,13 @@ namespace GrandEngine
             for (int i = 0; i < st.Length; i++) for (int k = st[i] - GameState.Stock[i]; k > 0; k--) (spareB ??= new List<BKind>()).Add((BKind)i);
             int g = ++nextGroup;
             for (int i = 0; i < plan.Count; i++)
-                Queue.Add(new Job { r = plan[i], inner = i < plan.Count - 1, group = g, taken = i == plan.Count - 1 ? taken : null, surplus = i == plan.Count - 1 ? surplus : null, bins = i == plan.Count - 1 ? bins : null, spareB = i == plan.Count - 1 ? spareB : null });
+                Queue.Add(new Job { r = plan[i], inner = i < plan.Count - 1, group = g, taken = i == plan.Count - 1 ? taken : null, surplus = i == plan.Count - 1 ? surplus : null, bins = i == plan.Count - 1 ? bins : null, spareB = i == plan.Count - 1 ? spareB : null, sled = i == plan.Count - 1 && Inv1.On && r.building && Inv1.IsBig(r.kind) ? Inv1.SledFor(en) : null });
             if (r.building) GameState.Bought[(int)r.kind]++;
             Telemetry.Log("craft_queue", "recipe", r.name, "steps", plan.Count, "queue", Queue.Count);
             return true;
         }
         public static bool Add(BKind k) => Add(For(k));
+        public static string Denied; // INV-1: why the last Add said no ("Needs a bench", "Needs the sledge", "Sack full"), for the flash
 
         // Cancelling any step cancels its whole chain and gives the parts back.
         public static void Cancel(int i)
@@ -418,7 +434,7 @@ namespace GrandEngine
             {
                 var q = Queue[j]; if (q.group != g) continue;
                 if (j == 0) head = true;
-                if (q.taken != null && en) foreach (var t in q.taken) en.Add(t);
+                if (q.taken != null && en) foreach (var t in q.taken) Inv1.Give(en, t); // INV-1: what does not fit drops at your feet (knob off: en.Add)
                 if (q.bins != null) foreach (var k in q.bins) GameState.Stock[(int)k]++; // M1 v2 C1-2
                 if (!q.inner && q.r.building) GameState.Bought[(int)q.r.kind] = Mathf.Max(0, GameState.Bought[(int)q.r.kind] - 1);
                 Queue.RemoveAt(j);
@@ -436,7 +452,8 @@ namespace GrandEngine
             T = 0;
             Queue.RemoveAt(0);
             if (q.inner) return; // fed straight into the next step
-            if (q.r.building) GameState.Stock[(int)q.r.kind] += q.r.amount;
+            if (q.r.building && Inv1.On && Inv1.IsBig(q.r.kind)) Inv1.Land(q.r.kind, q.r.amount, q.sled); // INV-1: onto the sledge by the bench, else home stock
+            else if (q.r.building) GameState.Stock[(int)q.r.kind] += q.r.amount;
             else { var en = Engineer.I; if (en) for (int k = 0; k < q.r.amount; k++) en.Add(q.r.item); }
             if (q.surplus != null && Engineer.I) foreach (var t in q.surplus) Engineer.I.Add(t);
             if (q.spareB != null) foreach (var k in q.spareB) GameState.Stock[(int)k]++; // PF-2 review

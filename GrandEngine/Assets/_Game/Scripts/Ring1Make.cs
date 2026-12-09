@@ -29,6 +29,7 @@ namespace GrandEngine
             if (!Ring1.On || r.ins == null || r.ins.Length == 0) return true;
             if (r.id == Turret1.RecipeId) return Turret1.Unlocked; // TUR-1: the ring 1 turret only once raid 2 has come (and ring1_turret_on)
             if (Turret1.Shows(r) is bool tur) return tur; // TUR-1: the old turret row hidden under the switch
+            if (Inv1.RowOff(r)) return false; // INV-1: its rows only under ring1_inv_slots
             if (r.id == "belt") return false; // R14 (Lead call): ring 1 belts are paid in ore per tile (R7), the old bar + gear recipe is hidden
             foreach (var t in r.ins) if (Held.Contains(t)) return true;
             return false;
@@ -57,8 +58,9 @@ namespace GrandEngine
             if (v.sqrMagnitude > m * m) return;
             int s = 0, c = 0, k = PileClips;
             while (PileScrap > 0 && Pack.Room(OreType.Scrap, en, 0, null) > 0) { en.Add(OreType.Scrap); PileScrap--; s++; }
-            while (PileCoal > 0 && Sack.Room(en) > 0) { en.Add(OreType.Coal); PileCoal--; c++; }
-            Fight.Clips += k; PileClips = 0;
+            while (PileCoal > 0 && Pack.Room(OreType.Coal, en, 0, null) > 0) { en.Add(OreType.Coal); PileCoal--; c++; } // (knob off: Pack.Room is Sack.Room for coal)
+            if (Inv1.On) k = Mathf.Min(k, Inv1.Room(Item.Clip, en)); // INV-1: clips take slots too
+            Fight.Clips += k; PileClips -= k;
             if (s + c + k == 0) return;
             Telemetry.Log("pile_take", "scrap", s, "coal", c, "clips", k);
             Sack.RaisePicked(s + c + k, Ring1.ScrapMake ? Ring1.ScrapMake.position : Ring1.ScrapPos, s >= c ? OreType.Scrap : OreType.Coal);

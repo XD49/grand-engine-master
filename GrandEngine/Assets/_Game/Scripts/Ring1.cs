@@ -69,7 +69,7 @@ namespace GrandEngine
         // ---- the view: grey boxes at the base ----
         public static void Build(Transform world)
         {
-            SetHeat(); Sack.Reset(); Ring1Make.Reset(); Hopper.I = null; Sledge.Reset(); FieldBurner.Reset(); FieldMast.Reset(); Ring1Pace.Reset(); Ring1Visits.Reset(); Ring1End.Reset();
+            SetHeat(); Sack.Reset(); Ring1Make.Reset(); Hopper.I = null; Sledge.Reset(); FieldBurner.Reset(); FieldMast.Reset(); Bench.Reset(); Ring1Pace.Reset(); Ring1Visits.Reset(); Ring1End.Reset();
             if (!On) return;
             SackView.Make(world); // R3
             SledgeView.Make(world); // R4
