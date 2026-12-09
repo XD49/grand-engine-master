@@ -45,7 +45,7 @@ namespace GrandEngine
         void Scan()
         {
             fires.RemoveAll(f => !f.at);
-            foreach (var v in Object.FindObjectsByType<HomeHeatView>(FindObjectsSortMode.None)) Add(v.transform, "HomeHeatEmber", Vector3.up * 1.4f);
+            foreach (var v in Object.FindObjectsByType<HomeHeatView>(FindObjectsSortMode.None)) Add(v.transform, "HomeHeatEmber", v.SmokeOff); // ART-IN-1: from HH_Smoke on the model
             foreach (var v in Object.FindObjectsByType<FieldBurnerView>(FindObjectsSortMode.None)) Add(v.transform, "Ember", Vector3.up * 1f);
             var bench = Object.FindAnyObjectByType<Explore.ExploreBench>();
             if (bench != null) foreach (var b in bench.Bowls) { var bb = b; if (bb.ember) AddAt(bb.ember, () => bb.on, Vector3.up * 0.3f); }
