@@ -1,0 +1,113 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GrandEngine
+{
+    // ART-IN-1 (Coder 3): Art's batch 1 base models in place of the grey boxes. ONE switch, ring1_art_base (ships 0 = the grey boxes
+    // exactly), and one knob per model (ring1_art_homeheat / _hopper / _bunk / _scrap / _pick, 1 = use it) so any one can fall back.
+    // The files are copies in Resources/Base (tools/coder/art_in_copy.sh copies them again from ArtSource when Art makes new versions
+    // with the same names). One URP Lit material per model with its atlas, as the turret has; the FBX's own materials are not used.
+    public static class BaseArt
+    {
+        public const string HomeHeatRes = "Base/HomeHeat/HomeHeat_s1_v01", HopperRes = "Base/Hopper/Hopper_s1_v01", BunkRes = "Base/Bunk/Bunk_s1_v01",
+            ScrapRes = "Base/ScrapPile/ScrapPile_s1_v01", PickRes = "Base/Pick/Pick_s1_v01";
+        public const string HomeHeat = "homeheat", Hopper = "hopper", Bunk = "bunk", Scrap = "scrap", Pick = "pick";
+
+        public static bool On => Knobs.Get("ring1_art_base", 0f) > 0.5f;
+        public static bool Use(string part) => On && Knobs.Get("ring1_art_" + part, 1f) > 0.5f;
+
+        static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
+        public static void ClearCache() => mats.Clear(); // tests
+
+        // the model, skinned with its atlas, or null (switch off, the model's knob 0, or the file missing: the caller keeps its grey box)
+        public static GameObject Make(string part, string res, string atlas, Transform parent)
+        {
+            if (!Use(part)) return null;
+            var m = Resources.Load<GameObject>(res); if (!m) { Debug.LogWarning("ART-IN-1: missing " + res); return null; }
+            var go = Object.Instantiate(m, parent, false); go.name = m.name;
+            var mat = Mat(res + "_" + atlas, res + "_" + atlas, null);
+            if (mat) Skin(go, mat);
+            return go;
+        }
+        // one lit material per atlas (and emission mask); shared by every copy of the model
+        public static Material Mat(string key, string atlasRes, string emitRes, Color? emit = null)
+        {
+            if (mats.TryGetValue(key, out var m) && m) return m;
+            var sh = Shader.Find("Universal Render Pipeline/Lit"); var tex = Resources.Load<Texture2D>(atlasRes);
+            if (!sh || !tex) return null;
+            m = new Material(sh) { name = "ART1_" + System.IO.Path.GetFileName(atlasRes) };
+            m.SetTexture("_BaseMap", tex); m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Metallic", 0.3f); m.SetFloat("_Smoothness", 0.25f);
+            if (emitRes != null)
+            {
+                var e = Resources.Load<Texture2D>(emitRes);
+                if (e) { m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; m.SetTexture("_EmissionMap", e); m.SetColor("_EmissionColor", emit ?? Color.white); }
+            }
+            mats[key] = m; return m;
+        }
+        public static void Skin(GameObject go, Material m)
+        {
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = m; r.sharedMaterials = ms; }
+        }
+        // the pick in the right hand (origin = grip, handle up its +Y, spike +Z once the Z-up import is turned). Made while the body
+        // is still in its bind pose: the offset puts the handle along the body's forward and the spike down from there, so the
+        // Chop clip swings it with the hand. Hidden until mining. PickTip = PICK_Tip (where a hit lands).
+        public static Transform PickTip;
+        public static GameObject MakePick(Transform hand, Transform body)
+        {
+            if (!hand || !body || !Use(Pick)) return null;
+            var holder = new GameObject("Pick").transform; holder.SetParent(hand, false);
+            var go = Make(Pick, PickRes, "atlas_128", holder); // keeps the FBX root's own turn (Z-up to Y-up) under the holder
+            if (!go) { Object.Destroy(holder.gameObject); return null; }
+            holder.localPosition = Vector3.zero; holder.localScale = Vector3.one / Mathf.Max(1e-4f, hand.lossyScale.x);
+            holder.rotation = Quaternion.LookRotation(-body.up, body.forward); // the spike (+Z) down, the handle (+Y) forward
+            foreach (var c in go.GetComponentsInChildren<Collider>(true)) Object.Destroy(c);
+            PickTip = Node(go.transform, "PICK_Tip");
+            holder.gameObject.SetActive(false);
+            return holder.gameObject;
+        }
+        // an unseen collider where the grey shape stood (the models come without colliders; walking into the bunk / pile stays the same)
+        public static GameObject Blocker(string name, Transform parent, PrimitiveType t, Vector3 scale, Vector3 localPos)
+        {
+            var go = GameObject.CreatePrimitive(t); go.name = name;
+            Object.DestroyImmediate(go.GetComponent<MeshRenderer>()); Object.DestroyImmediate(go.GetComponent<MeshFilter>());
+            go.transform.SetParent(parent, false); go.transform.localScale = scale; go.transform.localPosition = localPos;
+            return go;
+        }
+        // a node anywhere under the model (Art's names: HH_FuelNeedle, HOP_Fill, BUNK_Use, SCR_Make, PICK_Tip ...)
+        public static Transform Node(Transform root, string name)
+        {
+            if (!root) return null; if (root.name == name) return root;
+            foreach (Transform c in root) { var f = Node(c, name); if (f) return f; }
+            return null;
+        }
+    }
+    // ART-IN-1: the hopper's view when its model is on (the grey box stays a ChestView, Hopper.Make picks). HOP_Fill grows up from
+    // its base with the fill share, hidden when empty, tinted by the ore on top; HOP_BeltOut faces the hopper's Front (+Z at dir 0).
+    public class HopperView : View
+    {
+        Chest C => (Chest)b;
+        public GameObject Art; public Transform Fill, BeltOut, PourIn;
+        Renderer fillR; MaterialPropertyBlock mpb; int seen = -1, seenN = -1; Vector3 fill0;
+        protected override void Build()
+        {
+            Art = BaseArt.Make(BaseArt.Hopper, BaseArt.HopperRes, "atlas_512", transform);
+            if (!Art) { Prim.Box("Box", transform, new Vector3(1.4f, 1.1f, 1.4f), new Vector3(0, 0.55f, 0), new Color(0.45f, 0.32f, 0.2f)); return; }
+            Fill = BaseArt.Node(Art.transform, "HOP_Fill"); BeltOut = BaseArt.Node(Art.transform, "HOP_BeltOut"); PourIn = BaseArt.Node(Art.transform, "HOP_PourIn");
+            if (Fill) { fill0 = Fill.localScale; fillR = Fill.GetComponent<Renderer>(); mpb = new MaterialPropertyBlock(); }
+            Draw(0f);
+        }
+        public static float FillK(Chest c) => c == null ? 0f : Mathf.Clamp01(c.items.Count / (float)Mathf.Max(1, c.Limit));
+        protected override void Draw(float dt)
+        {
+            if (!Fill || (seen == C.Version && seenN == C.items.Count)) return; // Pour adds without a Version bump: watch the count too
+            seen = C.Version; seenN = C.items.Count;
+            float k = FillK(C);
+            Fill.gameObject.SetActive(k > 0f);
+            if (k <= 0f) return;
+            // the node is Z-up inside the model (its +Z is world up), its origin at the fill's floor
+            Fill.localScale = new Vector3(fill0.x, fill0.y, fill0.z * k);
+            if (fillR) { fillR.GetPropertyBlock(mpb); mpb.SetColor("_BaseColor", Ore.Color(C.items[C.items.Count - 1])); fillR.SetPropertyBlock(mpb); }
+        }
+    }
+}
