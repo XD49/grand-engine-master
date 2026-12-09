@@ -116,7 +116,7 @@ namespace GrandEngine
         // ---- building state icons over the world
         void StateIconPass(float s)
         {
-            var cam = Camera.main; if (!cam || Event.current.type != EventType.Repaint) return;
+            var cam = Camera.main; if (!cam || Event.current.type != EventType.Repaint || Storm.HudBlind) return; // TUNE-1: none in a blizzard
             if (Time.frameCount % 300 == 0) StateIcons.Prune();
             float pulse = 0.78f + 0.22f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f);
             foreach (var b in Grid.all)
@@ -155,7 +155,7 @@ namespace GrandEngine
         readonly List<Rect> altTaken = new List<Rect>();
         void AltLabels(float s)
         {
-            if (altK <= 0.01f || IsoCamera.Third || Event.current.type != EventType.Repaint) return;
+            if (altK <= 0.01f || IsoCamera.Third || Event.current.type != EventType.Repaint || Storm.HudBlind) return; // TUNE-1: none in a blizzard
             var cam = Camera.main; if (!cam) return;
             altList.Clear(); altTaken.Clear();
             var cp = cam.transform.position;

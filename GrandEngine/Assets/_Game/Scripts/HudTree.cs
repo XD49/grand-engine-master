@@ -10,7 +10,7 @@ namespace GrandEngine
 
         void TreeKeys()
         {
-            if (In.Down(K.Tree)) ToggleTree();
+            if (In.Down(K.Tree) && !Ring1Take.DropKey) ToggleTree(); // TUNE-1: in ring 1 with an item in hand G drops it
             if (In.Down(K.Esc)) TreeOpen = false;
         }
 

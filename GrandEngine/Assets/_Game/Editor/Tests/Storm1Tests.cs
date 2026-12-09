@@ -42,6 +42,7 @@ namespace GrandEngine.Tests
         [Test]
         public void Storm1_WarmthDrainsTwiceAsFast_StovesBurnHalfAgainAsFast()
         {
+            Knobs.Set("ring1_warm_drain_k", 1); // TUNE-1 ships 1.5 (Tune1Tests); this pins the storm's x2 on one a second
             en = Engineer.Make(Ring1.BunkPos + new Vector3(0f, 0f, 40f)); Engineer.I = en; var p = Players.Get(0);
             Players.Tick(0.1f); float w0 = p.warm;
             for (int i = 0; i < 100; i++) Players.Tick(0.1f);
