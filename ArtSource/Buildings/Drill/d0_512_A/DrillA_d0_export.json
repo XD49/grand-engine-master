@@ -1,0 +1,30 @@
+{
+ "name": "DrillA",
+ "fbx": "DrillA_d0_512.fbx",
+ "objects": [
+  "DrillA",
+  "DrillA_Body",
+  "Socket_Buffer",
+  "Socket_Charge"
+ ],
+ "tris": 2401,
+ "size_m": [
+  2.43,
+  2.54,
+  2.6
+ ],
+ "atlas": "DrillA_d0_atlas_512.png",
+ "lift": 1.25,
+ "source_tex": 2048,
+ "uv_covered_texels": 0.79,
+ "surface_m2": 41.28,
+ "texels_per_m": {
+  "128": NaN,
+  "256": NaN,
+  "512": NaN
+ },
+ "filter": "Bilinear",
+ "pivot": "foot centre, z=0",
+ "axes": "Blender Z-up; export forward -Z up Y (Raider4 settings)",
+ "source": "ArtSource\\Buildings\\Drill\\tripo_mcp_A_nexus\\model.fbx"
+}
