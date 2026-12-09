@@ -17,3 +17,5 @@ Directions he gave (his, not mine):
 - **Open, he wants to discuss first:** stamina and hunger ("not really sure about hunger").
 
 **How to apply:** polish this one loop before anything new ([[milestones-are-fun-checks]]); check proposals against the haul-home rule and the slow, searching mood ([[dream-game-vision]], [[make-it-hard]]). The hidden N key for mast/burner was a game fault: every action needs a visible way in.
+
+**Answers same day (12:10):** no hunger meter (food = a found ration that slows warmth loss); stamina yes; wood = fuel weaker than coal; first expedition = gathering by hand before the pick; sleep passes the night (fire burns coal, raids wake you); fight is as hard as he wants but wonky: tune AI and maybe the raid mechanic (to discuss). Inventory still open: card `ge:inv-sack-rule`. Seats: Coder 4 (`local_e2f477c5-5d20-4ef4-afbd-9793a85c7c22`, Opus) builds the turret; Coder 1 PLAY-2 then GATHER-1; Coder 3 weather + sleep-night.
