@@ -118,6 +118,23 @@ namespace GrandEngine
             r1Commit = pick; r1CommitT = Knobs.Get("ring1_enemy_commit_s", 6f); return pick;
         }
 
+        // FUN-1c (Lead call): raiders split their targets. A building another living raider has picked is skipped if another one
+        // stands within ring1_enemy_split_m of this raider; if not, they share it. A fighter (the player in range) still pulls as before.
+        static readonly HashSet<IFighter> r1Taken = new();
+        IFighter Split(IFighter pick)
+        {
+            if (pick == null || pick.Mobile || Knobs.GetI("ring1_enemy_split", 1) != 1) return pick;
+            if (r1Commit != null && !r1Commit.Down && r1CommitT > 0f) return pick; // already committed: Commit keeps it
+            r1Taken.Clear();
+            foreach (var r in All) if (r != this && r.ring1 && !r.dead && r.r1Commit != null && !r.r1Commit.Down) r1Taken.Add(r.r1Commit);
+            if (!r1Taken.Contains(pick)) return pick;
+            var alt = Sides.PickBuilding(this, Knobs.GetI("ring1_enemy_target_smart", 1) == 1, r1Taken);
+            float reach = Knobs.Get("ring1_enemy_split_m", 40f);
+            if (alt != null && Flat(alt.At - pos).sqrMagnitude <= reach * reach) { Split_n++; return alt; }
+            return pick;
+        }
+        public static int Split_n; // tests/telemetry: picks moved off a taken building
+
         void Ring1Tick(float dt)
         {
             actT -= dt; r1Think -= dt; r1CommitT -= dt; r1Clock += dt; r1FlinchT -= dt;
@@ -127,7 +144,7 @@ namespace GrandEngine
                 r1Think = Knobs.Get("ring1_enemy_think_s", 0.5f);
                 var was = r1Foe;
                 r1Foe = Sides.Pick(this, Ring1Enemy.AggroM, Ring1Enemy.LoseM, r1Grudge, true, Knobs.GetI("ring1_enemy_target_smart", 1) == 1); // RAID-4
-                r1Foe = Commit(r1Foe); // PLAY-0b
+                r1Foe = Commit(Split(r1Foe)); // PLAY-0b, FUN-1c
                 if (r1Foe != r1Grudge) r1Grudge = null; // out of reach or down: forgotten
                 if (r1Foe != was && winding) { winding = false; view.SetTell(false); bodyScale = Vector3.one; }
                 if (!r1Leaving && Sides.Pick(this, 0f, 0f, null) == null) { r1Leaving = true; r1Foe = null; view.SetTell(false); winding = false; bodyScale = Vector3.one; Telemetry.Log("ring1_enemy_leaves"); }

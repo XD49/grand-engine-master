@@ -123,6 +123,7 @@ namespace GrandEngine.Tests
         public void Raids_Grow_1_2_3_3_PlusTheHeatExtra_SpreadApart_AndTheKnobGivesTheOldCount()
         {
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            Knobs.Set("ring1_visit_grow_max", 3f); // the code still carries 3 (FUN-1c default is 2)
             var s = new Ring1Visits.Site { heat = 10f };
             var n = new int[5]; for (int k = 0; k < 5; k++) { s.came = k; n[k] = Ring1Visits.SizeAt(s); }
             CollectionAssert.AreEqual(new[] { 1, 2, 3, 3, 3 }, n, "home (heat 10): 1, 2, then 3");
@@ -146,6 +147,23 @@ namespace GrandEngine.Tests
             Raider4Pieces.Tick(Knobs.Get("ring1_enemy_break_rest_s", 2.5f) + 0.1f); Assert.AreEqual(1, Raider4Pieces.TakenOff, "on a building: taken away");
             Raider4Pieces.Tick(0.5f); Assert.IsFalse(g2, "gone after it shrinks"); Assert.IsTrue(g, "the one on the snow stays");
             Object.DestroyImmediate(h);
+        }
+
+        // FUN-1c (Lead call): two raiders split their targets when another building is within reach; one building = they share it
+        [TestCase(1, 2)]
+        [TestCase(0, 2)]
+        [TestCase(1, 1)]
+        public void Split_TwoRaiders_PickTwoBuildings_ShareWhenThereIsOnlyOne(int split, int buildings)
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            Knobs.Set("ring1_enemy_split", split);
+            var c = Grid.ToWorld(T);
+            en = Engineer.Make(c + new Vector3(0f, 0f, 300f)); Engineer.I = en; // far away: only buildings count
+            var a = Chest.Make(T + new Vector2Int(4, 0)); IFighter b = buildings > 1 ? Chest.Make(T + new Vector2Int(-8, 0)) : null;
+            var rs = Ring1Enemy.Spawn(2, c, 1f);
+            for (int i = 0; i < 12; i++) { Raider.StepAll(0.05f); Cmds.ApplyAll(); }
+            if (split == 1 && buildings > 1) { Assert.AreNotSame(rs[0].r1Foe, rs[1].r1Foe, "one each"); Assert.IsTrue(rs[0].r1Foe == (IFighter)a || rs[1].r1Foe == (IFighter)a); Assert.IsTrue(rs[0].r1Foe == b || rs[1].r1Foe == b); }
+            else { Assert.AreSame(a, rs[0].r1Foe); Assert.AreSame(a, rs[1].r1Foe, split == 0 ? "split 0: both the nearest" : "only one building: they share it"); }
         }
     }
 }
