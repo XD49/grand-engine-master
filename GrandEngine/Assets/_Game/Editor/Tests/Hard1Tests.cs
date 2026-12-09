@@ -122,6 +122,7 @@ namespace GrandEngine.Tests
         [Test]
         public void Hard1_Enemy_7ms_Turns90DegASecond()
         {
+            Knobs.Set("ring1_pace_v2", 0); // PLAY-2: the HARD-1 speed itself (pace v2 multiplies it, Play2Tests)
             en = Engineer.Make(Grid.ToWorld(T) + new Vector3(0f, 0f, -20f)); Engineer.I = en; // behind it
             Knobs.Set("ring1_enemy_turn_brake", 1f); // PLAY-0: the brake off, so this reads the top speed
             Chest.Make(T + new Vector2Int(0, -40));

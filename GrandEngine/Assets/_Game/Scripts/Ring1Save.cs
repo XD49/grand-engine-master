@@ -48,6 +48,9 @@ namespace GrandEngine
         public static bool Exists => File.Exists(FilePath);
         public static bool WillLoad => Ring1.On && Knobs.Get("ring1_save_load", 1f) > 0f && Exists;
         public static bool CanSleep => Ring1Enemy.Alive == 0;
+        public static bool FxOn => Ring1.On && Knobs.GetI("ring1_sleep_fx", 1) == 1; // PLAY-2: fade, line, full heal, E let go first
+        public static event System.Action Slept; // PLAY-2: a sleep took (SleepFade)
+        internal static void FireSlept() => Slept?.Invoke();
         public static int Saves, Loads; // tests / telemetry; FEEL-1b: Loads lets the feel layer forget what it watched (no effects for a loaded world)
         public static bool AtBed(Vector3 p) => Ring1.On && Ring1Hold.AtBunk(p);
         public static string Hint() => CanSleep ? "Hold E: sleep (the world is kept)" : "Not while they are out there";
@@ -209,7 +212,9 @@ namespace GrandEngine
             if (!en || !Ring1Save.AtBed(en.transform.position)) return No("Not at the bunk");
             if (!Ring1Save.CanSleep) return No("Not while they are out there");
             WeatherSleep.Sleep(); // WX-1 part 3: at night (ring1_sleep_night) the night passes before the save; by day it does nothing
-            return Ring1Save.Save() ? Done() : No("The sleep did not take");
+            if (!Ring1Save.Save()) return No("The sleep did not take");
+            if (Ring1Save.FxOn) { var ps = Players.Get(c.player); if (!ps.Dead) ps.hp = Fight.DiverHp; Ring1Save.FireSlept(); } // PLAY-2 (Lead call): sleep heals to full
+            return Done();
         }
     }
 }

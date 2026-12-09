@@ -18,6 +18,9 @@ namespace GrandEngine
         // PF-3 review: nothing aimed at or carried on the cursor survives a new game, a test, or going down
         public static void ClearAim() { HoverB = null; HoverFar = false; MouseOre = null; MouseOreFar = false; Engineer.CrossGround = null; Hud.CursorK = -1; }
         public bool on;
+        // PLAY-2 item 2: a field burner / mast (a pocket item) in hand or on the pack's cursor, placed like a building (SetDown)
+        public OreType? Pocket { get; private set; }
+        public bool InHandB => on || Pocket.HasValue;
         public BKind sel = BKind.Belt;
         public int dir;
         public string Status = "";
@@ -70,6 +73,7 @@ namespace GrandEngine
             Ruin.Hover = null;
             previewOn = false; // C1-4: set again below while a Shaft's ghost shows
             CursorKind = null; // PF-5: set again in CursorTick
+            Pocket = null; // PLAY-2: set again below (or in CursorTick)
             // C4 P2: a row-1 slot holding an item (ore, a part, clips, the gun) puts it in hand in any view
             if (!Hud.WindowOpen && !(In.ShiftHeld && !IsoCamera.Third) && !Hud.Typing)
                 for (int i = 0; i < Hot.Length; i++) if (In.Down(Hot[i]) && Quick.Ok(Quick.Slot[i]) && !Item.IsBuilding(Quick.Slot[i])) Quick.Hold(Quick.Slot[i]);
@@ -97,6 +101,14 @@ namespace GrandEngine
                 }
             }
 
+            SetDown.Slot(eng); // PLAY-2 item 2: a carried burner / mast gets a build-bar slot
+            Pocket = !on ? SetDown.Of(Quick.HeldItem) : null;
+            if (Pocket.HasValue) { var keep = sel; sel = SetDown.KindOf(Pocket.Value); on = true; try { Rest(eng, third); } finally { sel = keep; on = false; } return; }
+            Rest(eng, third);
+        }
+
+        void Rest(Engineer eng, bool third)
+        {
             if (third) { ThirdPerson(eng); return; }
             bool overUi = Hud.OverUI(In.Mouse);
             bool hasGround = In.MouseGround(out var mp);
@@ -173,8 +185,9 @@ namespace GrandEngine
             CursorKind = null; ShowSlots(null);
             int id = Hud.CursorK;
             bool overWorld = Hud.CursorOverWorld && !Hud.OverUI(In.Mouse);
-            if (!Item.IsBuilding(id) || !overWorld || eng == null || eng.Dead || !In.MouseGround(out var mp)) { ghost.gameObject.SetActive(false); last = null; lastBelt = null; Status = ""; return; }
-            var keep = sel; sel = (BKind)id; CursorKind = sel;
+            var pk = SetDown.Of(id); // PLAY-2 item 2
+            if ((!Item.IsBuilding(id) && !pk.HasValue) || !overWorld || eng == null || eng.Dead || !In.MouseGround(out var mp)) { ghost.gameObject.SetActive(false); last = null; lastBelt = null; Status = ""; return; }
+            var keep = sel; sel = pk.HasValue ? SetDown.KindOf(pk.Value) : (BKind)id; CursorKind = sel; Pocket = pk;
             try
             {
                 if (In.Down(K.Rotate)) dir = (dir + 1) % 4;
@@ -188,7 +201,7 @@ namespace GrandEngine
         Vector2Int GhostAt(Vector3 mp, Vector2Int tile, Engineer eng, out string why)
         {
             var origin = SizeOf(sel) == 2 ? Grid.ToTile(mp - new Vector3(0.5f, 0, 0.5f)) : SizeOf(sel) == 3 ? tile - Vector2Int.one : tile; // PF-4 item 13: every 2 x 2 centres on the point; PF-6: a 3 x 3 on its middle tile
-            why = Check(sel, origin, null, eng.transform.position, dir, lastBelt);
+            why = Pocket.HasValue ? SetDown.Check(Pocket.Value, origin, eng.transform.position, eng) : Check(sel, origin, null, eng.transform.position, dir, lastBelt);
             Status = why ?? "";
             ShowGhost(origin, why == null, IsCold(why));
             previewOn = sel == BKind.Shaft; previewAt = origin;
@@ -205,7 +218,7 @@ namespace GrandEngine
             if (In.LeftHeld)
             {
                 if (sel == BKind.Belt) { DragBelt(tile, eng.transform.position); if (Ring1Belt.On) Status = Ring1Belt.PriceLine(dragLaid, dragStock, eng, 0); } // R7: the running price
-                else if (In.LeftDown || (last.HasValue && last.Value != origin && why == null)) { TryPlace(origin, eng.transform.position); last = origin; } // PF-6 item 6: drag (or walk) keeps placing on each next free spot
+                else if (In.LeftDown || (!Pocket.HasValue && last.HasValue && last.Value != origin && why == null)) { TryPlace(origin, eng.transform.position); last = origin; } // PF-6 item 6: drag (or walk) keeps placing on each next free spot
             }
             else { last = null; lastBelt = null; }
         }
@@ -247,10 +260,15 @@ namespace GrandEngine
         void OnCmd(Cmd c, CmdResult r)
         {
             if (this == null) return;
-            if (r.Ok) { if (c.kind == CmdKind.Place) Sfx.Place(); return; } // recode part 2: the sim no longer plays the place sound; every player hears it here
+            if (r.Ok)
+            {
+                if (c.kind == CmdKind.Place || c.kind == CmdKind.SetDown) Sfx.Place();
+                if (c.kind == CmdKind.SetDown && c.player == 0 && Quick.HeldItem == Item.Of((OreType)c.a) && Engineer.I && Engineer.I.CountOf((OreType)c.a) <= 0) Quick.HeldItem = Item.None; // PLAY-2: the last one is down
+                return;
+            } // recode part 2: the sim no longer plays the place sound; every player hears it here
             if (c.player != 0) return;
             if (c.kind == CmdKind.Rebuild) EngineCore.I?.Flash?.Invoke(r.why, new Color(0.7f, 0.7f, 0.7f));
-            if (c.kind == CmdKind.Place) Refuse(r.why); // M1 v2 C1-1: a refusal the sim makes later (the world changed since the click) is loud too, with its line
+            if (c.kind == CmdKind.Place || c.kind == CmdKind.SetDown) Refuse(r.why); // M1 v2 C1-1: a refusal the sim makes later (the world changed since the click) is loud too, with its line
         }
         void OnDestroy() { Cmds.OnResult -= OnCmd; }
 
@@ -347,6 +365,7 @@ namespace GrandEngine
             if (!Tune.InReach(from, origin, k == BKind.Splitter ? new Vector2Int(2, 1) : new Vector2Int(sz, sz))) return Tune.TooFar; // PF-3: the one reach
             if (Inv1.PlaceWhy(k, origin) is string inv1) return inv1; // INV-1: a big machine from the home stock goes down in the home circle only
             if (BuildCircle.Why(k, origin, sz, notCross ?? Cmds.LastBeltTile(0)) is string outside) return outside; // R13: only inside a build circle (a belt may go on from its end)
+            if (FieldRule.Why(k, origin, sz) is string home) return home; // PLAY-2 item 3: in a mast's circle only drills and belts
             {
                 float mh = Layout.MapHalf - SizeOf(k);
                 if (Mathf.Abs(origin.x) > mh || Mathf.Abs(origin.y) > mh) return "Past the edge of the ground";
@@ -391,6 +410,13 @@ namespace GrandEngine
         // A local check first, for the deny sound on a cold tile (once per click, not per belt tile dragged); then the sim decides.
         void TryPlace(Vector2Int t, Vector3 from)
         {
+            if (Pocket.HasValue) // PLAY-2 item 2: a field burner / mast from the pockets
+            {
+                var pw = SetDown.Check(Pocket.Value, t, from, Engineer.I);
+                if (pw != null) { if (In.LeftDown) Refuse(pw); return; }
+                Cmds.Send(new Cmd { kind = CmdKind.SetDown, tile = t, a = (int)Pocket.Value });
+                return;
+            }
             var dep = Grid.DepositAt(t);
             bool drill = sel == BKind.Drill || sel == BKind.BigDrill;
             var origin = drill && dep ? dep.origin : t;

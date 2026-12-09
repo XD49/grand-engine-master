@@ -134,6 +134,7 @@ namespace GrandEngine
             GUI.Label(r, "SACK " + n + "/" + Sack.Cap, style);
             WarmBar(new Rect(24f * s, 900f * s, 220f, 14f));
             HealthBar(new Rect(24f * s + 232f, 900f * s, 220f, 14f));
+            Ring1Pace.Bar(new Rect(24f * s, 900f * s + 18f, 452f, 5f)); // PLAY-2 item 4: stamina, only while not full
         }
 
         // PLAY-0b: the health bar (bone; brass under half, red and blinking under a quarter), beside the warmth bar

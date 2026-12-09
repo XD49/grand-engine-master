@@ -26,6 +26,7 @@ namespace GrandEngine
 
         public static bool RunsProgress = true;            // the edit-mode tests turn it off: a play session can leave research running
         public static System.Action<Tech.Node> Researched; // the view's cue (sound, banner); set, not added: play mode skips the domain reload
+        public static void Skip(long ticks) { if (ticks > 0) TickNo += ticks; } // WX-1 part 4: the factory ran through a slept night in its own steps; sim time moves on with it
         public static void Reset() { TickNo = 0; acc = 0f; StepsLastFrame = 0; Dropped = 0; Ticked = Slept = 0; TickedLastStep = 0; Cmds.Reset(); Players.Reset(); }
 
         public static void Advance(float frameDt)
