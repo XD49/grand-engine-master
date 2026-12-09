@@ -31,6 +31,26 @@ namespace GrandEngine
         public static float FlinchGap => Mathf.Max(FlinchS, Knobs.Get("ring1_enemy_flinch_gap_s", 0.48f));
         public static float FlinchDip => FlinchS > 0f ? Mathf.Min(FlinchSlow, FlinchCap * FlinchGap / FlinchS) : 0f;
         public static int KillScrap => Mathf.Max(0, Knobs.GetI("ring1_enemy_kill_scrap", 2)); // FUN-1: scrap a kill leaves (FUN-1b Lead: 2)
+        // FUN-1e: the gun also tests each ring 1 raider against a box the size of the spiked model (the old collider was 1.1 m wide,
+        // the legs spread 2.1 m, so about a third of point-blank shots on the visible raider went between the legs and missed). No
+        // collider: plain maths, so how the raider blocks the player is unchanged. Returns the nearest raider the ray enters before maxD.
+        public static Gleaner RayHit(Vector3 from, Vector3 dir, float maxD, out float dist)
+        {
+            dist = maxD; Gleaner best = null; if (Knobs.GetI("ring1_enemy_hit_box", 1) != 1) return null;
+            var half = new Vector3(Knobs.Get("ring1_enemy_hit_w", 2f), Knobs.Get("ring1_enemy_hit_h", 1.6f), Knobs.Get("ring1_enemy_hit_l", 2.1f)) * 0.5f;
+            var box = new Bounds(new Vector3(0f, half.y, 0f), half * 2f);
+            foreach (var r in Raider.All)
+            {
+                if (!r.ring1 || r.dead || r.view == null) continue;
+                var t = r.view.transform; if (Vector3.Dot(t.position - from, dir) <= 0f) continue; // behind the shooter
+                var ray = new Ray(t.InverseTransformPoint(from), t.InverseTransformDirection(dir));
+                if (!box.IntersectRay(ray, out float d)) continue;
+                d = Mathf.Max(0f, d); if (d < dist) { dist = d; best = r.view; }
+            }
+            return best;
+        }
+        // FUN-1e: a short rising whine from the raider on its strike tell (made in code like the other feel sounds)
+        public static void TellSoundAt(Vector3 at) { if (Knobs.Get("feel_on", 1f) > 0.5f && Knobs.Get("feel_tell_on", 1f) > 0.5f) Feel.FeelSound.At(Feel.FeelSound.Tell, at, Knobs.Get("feel_tell_vol", 0.9f)); }
         public static int Alive { get { int n = 0; foreach (var r in Raider.All) if (r.ring1 && !r.dead) n++; return n; } }
 
         // the test hook: n walkers at a point, spread on a small ring (Lead, tests, Play checks; R6b's visits call it too)
@@ -98,6 +118,7 @@ namespace GrandEngine
         void TurnOn(IFighter by) { r1Grudge = r1Foe = by; r1Think = Knobs.Get("ring1_enemy_think_s", 0.5f); }
 
         // R6b (Lead): walkers keep a little room between them, so two on one target read as two (a cheap push apart)
+        void TellSound() => Ring1Enemy.TellSoundAt(pos);
         void Spread()
         {
             float sp = Knobs.Get("ring1_enemy_space_m", 1.2f);
@@ -173,7 +194,7 @@ namespace GrandEngine
             float bite = Knobs.Get("ring1_enemy_bite_s", 1f); // a building loses 1 hp a second of biting
             if (!r1Foe.Mobile && r1Biting != r1Foe) { r1Biting = r1Foe; actT = bite; }
             if (actT > 0f) return;
-            if (r1Foe.Mobile) { windS = windT = Knobs.Get("ring1_enemy_windup_s", 0.3f); winding = true; tipHit = false; view.SetTell(true); view.r4?.Stab(); return; } // RAID-3: the spike starts with the tell
+            if (r1Foe.Mobile) { windS = windT = Knobs.Get("ring1_enemy_windup_s", 0.3f); winding = true; tipHit = false; view.SetTell(true); view.r4?.Stab(); TellSound(); return; } // RAID-3: the spike starts with the tell
             actT = bite; lastBite = age; Lunge(0.6f); Sfx.Bite();
             Sides.Hit(r1Foe, bite, to.normalized, this);
         }
@@ -184,7 +205,7 @@ namespace GrandEngine
             Fight.Kills++; if (raider) { Fight.LastKillAt = p; Fight.RaidKills++; }
             Sfx.Die(false);
             if (Ring1Enemy.KillScrap > 0) Sack.Leave(p, OreType.Scrap, Ring1Enemy.KillScrap); // FUN-1: a pickup among the pieces
-            if (Application.isPlaying) { if (view != null && view.r4) view.r4.Die(); else Gibs(p + Vector3.up * 0.8f, 6, 0.22f, new Color(0.35f, 0.35f, 0.37f), 4f, 4f); } // RAID-3: the raider falls to pieces
+            if (Application.isPlaying) { if (view != null && view.r4) { view.EyeFlare(false); view.r4.Die(); } else Gibs(p + Vector3.up * 0.8f, 6, 0.22f, new Color(0.35f, 0.35f, 0.37f), 4f, 4f); } // RAID-3: the raider falls to pieces
             Telemetry.Log("ring1_enemy_killed", "age_s", age);
             Remove();
         }
@@ -212,6 +233,49 @@ namespace GrandEngine
             }
             var l = Prim.Shape(PrimitiveType.Sphere, "Lantern", body, Vector3.one * 0.26f, new Vector3(0, 1.45f, 0.9f), Color.white);
             l.GetComponent<Renderer>().sharedMaterial = lantern;
+        }
+
+        // FUN-1e: on the strike tell the eye flares, so the tell reads in the dark. The eye is the Head mesh's material slot named Eye
+        // (the skin's glowing eye): that slot glows ring1_enemy_tell_eye times brighter, a glowing ball (no collider) the eye's size times
+        // ring1_enemy_tell_eye_size sits over it, and a short orange light (ring1_enemy_tell_light, 0 = none) lights the snow around it.
+        Renderer eyeR; int eyeSlot = -1; Material eyeMat; GameObject eyeBall; Light eyeLight; static Material eyeHot; static int eyeVer = -1;
+        public void EyeFlare(bool on)
+        {
+            if (!r4) return;
+            if (eyeSlot < 0)
+            {
+                foreach (var rr in r4.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    var ms = rr.sharedMaterials;
+                    for (int i = 0; i < ms.Length; i++) if (ms[i] && ms[i].name.IndexOf("eye", System.StringComparison.OrdinalIgnoreCase) >= 0) { eyeR = rr; eyeSlot = i; eyeMat = ms[i]; break; }
+                    if (eyeR) break;
+                }
+                if (!eyeR) { eyeSlot = 99; return; }
+            }
+            if (!eyeR) return;
+            float k = Knobs.Get("ring1_enemy_tell_eye", 3f); on &= k > 0f;
+            if (on && (!eyeHot || eyeVer != Knobs.Version)) { eyeVer = Knobs.Version; eyeHot = new Material(eyeMat) { name = "Raider4 eye (tell)" }; eyeHot.EnableKeyword("_EMISSION"); eyeHot.SetColor("_EmissionColor", eyeMat.GetColor("_EmissionColor") * k); }
+            var mats = eyeR.sharedMaterials; if (eyeSlot < mats.Length) { mats[eyeSlot] = on ? eyeHot : eyeMat; eyeR.sharedMaterials = mats; }
+            if (on && !eyeBall)
+            {
+                var mf = eyeR.GetComponent<MeshFilter>(); var sb = mf && mf.sharedMesh && eyeSlot < mf.sharedMesh.subMeshCount ? mf.sharedMesh.GetSubMesh(eyeSlot).bounds : new Bounds(Vector3.zero, Vector3.one * 0.1f);
+                eyeBall = GameObject.CreatePrimitive(PrimitiveType.Sphere); eyeBall.name = "Eye flare"; Object.DestroyImmediate(eyeBall.GetComponent<Collider>());
+                eyeBall.transform.SetParent(eyeR.transform, false); eyeBall.transform.localPosition = sb.center;
+                eyeBall.transform.localScale = Vector3.one * Mathf.Max(sb.size.x, sb.size.y, sb.size.z);
+                var br = eyeBall.GetComponent<Renderer>(); br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                eyeLight = eyeBall.AddComponent<Light>(); eyeLight.type = LightType.Point; eyeLight.color = new Color(1f, 0.35f, 0.1f); eyeLight.shadows = LightShadows.None;
+            }
+            if (eyeBall)
+            {
+                eyeBall.SetActive(on);
+                if (on)
+                {
+                    eyeBall.GetComponent<Renderer>().sharedMaterial = eyeHot;
+                    var s0 = eyeBall.transform.localScale; float want = Mathf.Max(0.1f, Knobs.Get("ring1_enemy_tell_eye_size", 3f));
+                    var mf = eyeR.GetComponent<MeshFilter>(); if (mf && mf.sharedMesh && eyeSlot < mf.sharedMesh.subMeshCount) { var sz = mf.sharedMesh.GetSubMesh(eyeSlot).bounds.size; eyeBall.transform.localScale = Vector3.one * Mathf.Max(sz.x, sz.y, sz.z) * want; }
+                    float li = Knobs.Get("ring1_enemy_tell_light", 0f); eyeLight.enabled = li > 0f; eyeLight.intensity = li; eyeLight.range = Knobs.Get("ring1_enemy_tell_light_m", 4f);
+                }
+            }
         }
 
         void WalkerView(float dt)

@@ -22,7 +22,7 @@ Shader "GrandEngine/Raider4Skin"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex); TEXTURE2D(_Frost); SAMPLER(sampler_Frost);
             CBUFFER_START(UnityPerMaterial) float4 _MainTex_ST; float4 _Frost_ST; float _Joint; CBUFFER_END
-            float4 _Raider4Skin; float4 _Raider4Joint; float4 _Raider4Spec;
+            float4 _Raider4Skin; float4 _Raider4Joint; float4 _Raider4Spec; float4 _Raider4Rim; // FUN-1e: (min lit share, cold rim strength, rim tightness)
             struct a2v { float4 pos : POSITION; float3 n : NORMAL; };
             struct v2f { float4 pos : SV_POSITION; float3 w : TEXCOORD0; float3 n : TEXCOORD1; float3 o : TEXCOORD2; float3 on : TEXCOORD3; float fog : TEXCOORD4; };
             v2f v (a2v i)
@@ -46,6 +46,9 @@ Shader "GrandEngine/Raider4Skin"
                 LIGHT_LOOP_BEGIN(cnt)
                     Light l = GetAdditionalLight(lightIndex, i.w); c += base * l.color * l.distanceAttenuation * saturate(dot(n, l.direction));
                 LIGHT_LOOP_END
+                // FUN-1e: readable in the dark: never darker than a share of its own steel, plus a faint cold rim on the edges facing away
+                c = max(c, base * _Raider4Rim.x);
+                c += half3(0.6, 0.72, 0.9) * _Raider4Rim.y * pow(1 - saturate(dot(n, normalize(_WorldSpaceCameraPos - i.w))), max(1, _Raider4Rim.z));
                 return half4(MixFog(c, i.fog), 1);
             }
             ENDHLSL
