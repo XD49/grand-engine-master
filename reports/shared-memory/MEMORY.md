@@ -102,3 +102,4 @@
 - [Play 1 feedback 12-09](play-1-feedback-12-09.md) — director likes the loop (Subnautica feel), this loop only; haul-home rule, scavenging, sack limits + chest crafting, slow walk + stamina, warmth reach
 - [Inventory + campfire](inventory-and-campfire.md) — 12-09 approved to try: 10 slots with stacks, big machines sledge only, bench uses chests; campfire (wood) before the field burner
 - [No comic gauges](no-comic-gauges.md) — 12-09: dial with needle rejected as comicky; show state by the machine itself (glow, pile, fire), no object-heads
+- [Washed-out look](washed-out-look.md) — 12-09: models + character must sit in the scene, all grey and washed out, only fire saturated; LOOK-3
