@@ -1656,3 +1656,4 @@ ring1_enemy_rim_pow,3,"FUN-1e: how thin that rim is (higher = only the very edge
 ring1_enemy_hit_spark_m,0.45,"FUN-1e: a hit on that gun box shows its spark this far in front of the raider's middle at most (so it lands on the body, not in the air before the legs)"
 ring1_enemy_tell_light,0,"FUN-1e: a short orange light at the eye during the tell (0 = none; off: at 2 it lit the raider's own joints and tinted the horizon band)"
 ring1_enemy_tell_light_m,4,"FUN-1e: range of that light (m)"
+ring1_ground_on,0,"TERR-1 (Coder 3) ONE switch for ground with hills: 1 = positions take their height from the ground function (only a world that has hills, like the terrain scene, feeds it); 0 = today's flat game, every height 0"

@@ -34,7 +34,7 @@ namespace GrandEngine
         }
 
         public static Vector2Int ToTile(Vector3 w) => new Vector2Int(Mathf.RoundToInt(w.x), Mathf.RoundToInt(w.z));
-        public static Vector3 ToWorld(Vector2Int t) => new Vector3(t.x, 0, t.y);
+        public static Vector3 ToWorld(Vector2Int t) => new Vector3(t.x, Ground.Y(t.x, t.y), t.y); // TERR-1: the ground height (0 exactly on the flat game)
         public static Building At(Vector2Int t) => map.TryGetValue(t, out var b) ? b : null;
         public static Deposit DepositAt(Vector2Int t) => deposits.TryGetValue(t, out var d) ? d : null;
         public static bool Free(Vector2Int t) => !map.ContainsKey(t) && !deposits.ContainsKey(t);
