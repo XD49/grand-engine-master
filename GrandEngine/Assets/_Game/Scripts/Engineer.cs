@@ -261,6 +261,8 @@ namespace GrandEngine
             knock = Vector3.MoveTowards(knock, Vector3.zero, 30f * Time.deltaTime);
             if (Fight.On && (Fight.Aiming || In.LeftHeld))
                 body.rotation = Quaternion.Slerp(body.rotation, Quaternion.Euler(0, Fight.Yaw, 0), 1f - Mathf.Exp(-20f * Time.deltaTime));
+            else if (Fight.On && Knobs.GetI("cam_body_follow_aim", 1) == 1) // FUN-1b (Lead): gun out, the body turns to where the camera aims (95% in cam_body_follow_s)
+                body.rotation = Quaternion.Slerp(body.rotation, Quaternion.Euler(0, Fight.Yaw, 0), 1f - Mathf.Exp(-3f * Time.deltaTime / Mathf.Max(0.01f, Knobs.Get("cam_body_follow_s", 0.15f))));
             else if (dir.sqrMagnitude > 0.01f)
                 body.rotation = Quaternion.Slerp(body.rotation, Quaternion.LookRotation(dir), 1f - Mathf.Exp(-14f * Time.deltaTime));
             body.localPosition = new Vector3(0, dir.sqrMagnitude > 0.01f ? Mathf.Abs(Mathf.Sin(Time.time * 11f)) * 0.06f : 0, 0);

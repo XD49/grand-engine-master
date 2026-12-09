@@ -25,17 +25,21 @@ namespace GrandEngine
         public static bool FlinchOn => Knobs.GetI("ring1_enemy_flinch_on", 1) == 1;
         public static float FlinchS => Mathf.Max(0f, Knobs.Get("ring1_enemy_flinch_s", 0.12f));
         public static float FlinchSlow => Mathf.Clamp01(Knobs.Get("ring1_enemy_flinch_slow", 0.6f));
-        public static float FlinchGap => FlinchS * FlinchSlow / Mathf.Max(0.01f, Knobs.Get("ring1_enemy_flinch_cap", 0.15f));
-        public static int KillScrap => Mathf.Max(0, Knobs.GetI("ring1_enemy_kill_scrap", 0)); // FUN-1: scrap a kill leaves (0 = none, as before)
+        // FUN-1b (Lead): the jerk keeps its rhythm (a new one at most every ring1_enemy_flinch_gap_s); only the speed dip shrinks so that
+        // under any rate of fire the loss stays under ring1_enemy_flinch_cap: dip = min(flinch_slow, cap x gap / flinch_s)
+        public static float FlinchCap => Mathf.Clamp01(Knobs.Get("ring1_enemy_flinch_cap", 0.05f));
+        public static float FlinchGap => Mathf.Max(FlinchS, Knobs.Get("ring1_enemy_flinch_gap_s", 0.48f));
+        public static float FlinchDip => FlinchS > 0f ? Mathf.Min(FlinchSlow, FlinchCap * FlinchGap / FlinchS) : 0f;
+        public static int KillScrap => Mathf.Max(0, Knobs.GetI("ring1_enemy_kill_scrap", 2)); // FUN-1: scrap a kill leaves (FUN-1b Lead: 2)
         public static int Alive { get { int n = 0; foreach (var r in Raider.All) if (r.ring1 && !r.dead) n++; return n; } }
 
         // the test hook: n walkers at a point, spread on a small ring (Lead, tests, Play checks; R6b's visits call it too)
-        public static List<Raider> Spawn(int n, Vector3 at)
+        public static List<Raider> Spawn(int n, Vector3 at, float spreadM = 0f) // FUN-1b: spreadM > 0 puts the 2nd and later ones that far out
         {
             var list = new List<Raider>();
             for (int i = 0; i < n; i++)
             {
-                float a = i * 2.39996f, d = n > 1 ? 1.2f + 0.4f * i : 0f;
+                float a = i * 2.39996f, d = n > 1 ? (spreadM > 0f ? (i == 0 ? 0f : spreadM) : 1.2f + 0.4f * i) : 0f;
                 var r = Gleaner.Make(at + new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d), 0, false, false, ring1: true).r;
                 r.raider = true; list.Add(r);
             }
@@ -56,7 +60,7 @@ namespace GrandEngine
         public int PlatesOn { get { _ = Armour; return r1PlatesOn; } }
         float r1FlinchT, r1Clock, r1FlinchNext; // FUN-1
         public float FlinchK => Ring1Enemy.FlinchS > 0f ? Mathf.Clamp01(r1FlinchT / Ring1Enemy.FlinchS) : 0f; // the view's jerk, 0..1
-        public float R1FlinchMult => r1FlinchT > 0f ? 1f - Ring1Enemy.FlinchSlow : 1f;
+        public float R1FlinchMult => r1FlinchT > 0f ? 1f - Ring1Enemy.FlinchDip : 1f;
         public int Flinches; // tests
         public bool r1Leaving; // the raid is over for it: no building of another side left (sheet section 8)
 

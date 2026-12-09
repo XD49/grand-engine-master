@@ -14,7 +14,7 @@ namespace GrandEngine
         [System.Serializable] public class BeltS { public int x, y, side, o; public float f, d; }
         [System.Serializable] public class RuinS { public int kind, x, y, dir; public string stove = ""; }
         [System.Serializable] public class PileS { public Vector3 pos; public int hook = -1; public List<int> items = new List<int>(); }
-        [System.Serializable] public class SiteS { public Vector3 at, dir; public float heat, t; public int points; public bool called; }
+        [System.Serializable] public class SiteS { public Vector3 at, dir; public float heat, t; public int points, came; public bool called; }
         [System.Serializable] public class PatchS { public int[] amt; }
         [System.Serializable] public class Data
         {
@@ -88,7 +88,7 @@ namespace GrandEngine
             foreach (var r in Ruin.All) if (r) d.ruins.Add(new RuinS { kind = (int)r.kind, x = r.origin.x, y = r.origin.y, dir = r.dir, stove = r.stove ?? "" });
             foreach (var s in Sack.Drops) d.drops.Add(new PileS { pos = s.pos, items = Ints(s.ore) });
             foreach (var s in Sledge.All) d.sleds.Add(new PileS { pos = s.pos, hook = s.hookedBy, items = Ints(s.load) });
-            foreach (var s in Ring1Visits.Sites) d.sites.Add(new SiteS { at = s.at, dir = s.dir, heat = s.heat, t = s.t, points = s.points, called = s.called });
+            foreach (var s in Ring1Visits.Sites) d.sites.Add(new SiteS { at = s.at, dir = s.dir, heat = s.heat, t = s.t, points = s.points, called = s.called, came = s.came });
             return d;
         }
 
@@ -179,7 +179,7 @@ namespace GrandEngine
             Sack.Version++;
             foreach (var s in d.sleds) { var sl = new Sledge.Sled { pos = s.pos, hookedBy = -1 }; foreach (var o in s.items) sl.load.Add((OreType)o); Sledge.All.Add(sl); }
             Ring1Visits.Sites.Clear();
-            foreach (var s in d.sites) Ring1Visits.Sites.Add(new Ring1Visits.Site { at = s.at, dir = s.dir, heat = s.heat, t = s.t, points = s.points, called = s.called });
+            foreach (var s in d.sites) Ring1Visits.Sites.Add(new Ring1Visits.Site { at = s.at, dir = s.dir, heat = s.heat, t = s.t, points = s.points, called = s.called, came = s.came });
             Ring1Visits.Visits = d.visits; Ring1Visits.PlayT = d.playT; Storm.ToNext = d.stormNext; Storm.Left = d.stormLeft;
 
             var en = Engineer.I;

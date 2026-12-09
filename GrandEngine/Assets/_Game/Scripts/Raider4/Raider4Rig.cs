@@ -353,7 +353,7 @@ namespace GrandEngine.Raider4Bench
     // physics and sinks ring1_enemy_break_sink_m into the snow, then it is gone (no pop).
     public static class Raider4Pieces
     {
-        sealed class P { public GameObject g; public Rigidbody rb; public float born; public bool sinking; }
+        sealed class P { public GameObject g; public Rigidbody rb; public float born, offT = -1f; public bool sinking; public Vector3 scale0; }
         static readonly List<P> all = new List<P>();
         public static int Count { get { Tick(0f); return all.Count; } }
         public static int Physics { get { int n = 0; foreach (var p in all) if (p.g && p.rb && !p.rb.isKinematic) n++; return n; } }
@@ -378,14 +378,39 @@ namespace GrandEngine.Raider4Bench
             {
                 var p = all[i]; float age = now - p.born;
                 if (!p.g || age > life) { Kill(p.g); all.RemoveAt(i); continue; }
+                if (p.offT >= 0f) // FUN-1b: it came to rest on a building: it shrinks away early
+                {
+                    p.offT += dt; float k = 1f - p.offT / Mathf.Max(0.01f, Knobs.Get("ring1_enemy_break_off_s", 0.4f));
+                    if (k <= 0f) { Kill(p.g); all.RemoveAt(i); continue; }
+                    p.g.transform.localScale = p.scale0 * k; continue;
+                }
                 if (brk && p.rb && !p.rb.isKinematic && age > Knobs.Get("ring1_enemy_break_rest_s", 2.5f)) Rest(p); // FUN-1: landed: no more physics cost
                 if (sinkS <= 0f || age < life - sinkS) continue;
                 if (!p.sinking) { p.sinking = true; if (p.rb) { p.rb.isKinematic = true; } var col = p.g.GetComponent<Collider>(); if (col) col.enabled = false; }
                 p.g.transform.position += Vector3.down * (sinkM / Mathf.Max(0.01f, sinkS)) * dt;
             }
         }
-        static void Rest(P p) { p.rb.linearVelocity = Vector3.zero; p.rb.angularVelocity = Vector3.zero; p.rb.isKinematic = true; }
-        public static void Clear() { foreach (var p in all) Kill(p.g); all.Clear(); now = 0f; }
+        static void Rest(P p) { p.rb.linearVelocity = Vector3.zero; p.rb.angularVelocity = Vector3.zero; p.rb.isKinematic = true; Settle(p); }
+        // FUN-1b: a resting piece lies on the snow. Over a building (something solid more than ring1_enemy_break_roof_m above the snow
+        // under it) it is taken away early; otherwise it is put on the snow: not floating (a capped piece rests mid-air) and not half under.
+        public static int Settled, TakenOff; // tests / Play checks
+        static readonly RaycastHit[] hits = new RaycastHit[8];
+        static void Settle(P p)
+        {
+            if (!p.g || !Raider4Rig.BreakOn) return;
+            var rs = p.g.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) return;
+            var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+            float g = Raider4Rig.GroundY(b.center), roof = Knobs.Get("ring1_enemy_break_roof_m", 0.3f);
+            int n = UnityEngine.Physics.RaycastNonAlloc(new Vector3(b.center.x, b.max.y + 0.05f, b.center.z), Vector3.down, hits, b.size.y + 4f, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var c = hits[i].collider; if (!c || c.attachedRigidbody || c.transform.IsChildOf(p.g.transform)) continue;
+                if (hits[i].point.y > g + roof) { p.offT = 0f; p.scale0 = p.g.transform.localScale; TakenOff++; return; }
+            }
+            float want = g - Knobs.Get("ring1_enemy_break_bed_m", 0.03f); // bedded a little into the snow
+            if (Mathf.Abs(b.min.y - want) > 0.02f) { p.g.transform.position += Vector3.up * (want - b.min.y); Settled++; }
+        }
+        public static void Clear() { foreach (var p in all) Kill(p.g); all.Clear(); now = 0f; Settled = TakenOff = 0; }
         static void Kill(GameObject g) { if (!g) return; if (Application.isPlaying) UnityEngine.Object.Destroy(g); else UnityEngine.Object.DestroyImmediate(g); }
     }
 }

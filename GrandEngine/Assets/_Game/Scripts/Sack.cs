@@ -108,7 +108,9 @@ namespace GrandEngine
                 if (d.ore.TrueForAll(t => t == OreType.Scrap)) // FUN-1: kill scrap is a little heap of rusty plates, not a sack with a flag
                 {
                     root.name = "DroppedScrap"; var rust = Ore.Color(OreType.Scrap);
-                    for (int i = 0; i < Mathf.Min(4, d.ore.Count + 1); i++) { float a = i * 2.1f; var b = Prim.Box("ScrapBit", root.transform, new Vector3(0.45f, 0.06f, 0.3f), new Vector3(Mathf.Cos(a) * 0.2f, 0.03f + 0.06f * i, Mathf.Sin(a) * 0.2f), i % 2 == 0 ? rust : rust * 1.5f, false); b.transform.localRotation = Quaternion.Euler(8f * i, a * 40f, 6f); }
+                    for (int i = 0; i < Mathf.Min(4, d.ore.Count + 1); i++) { float a = i * 2.1f; var b = Prim.Box("ScrapBit", root.transform, new Vector3(0.45f, 0.06f, 0.3f), new Vector3(Mathf.Cos(a) * 0.2f, 0.03f + 0.06f * i, Mathf.Sin(a) * 0.2f), i % 2 == 0 ? rust : rust * 1.5f, false); b.transform.localRotation = Quaternion.Euler(8f * i, a * 40f, 6f);
+                        float glow = Knobs.Get("ring1_kill_scrap_glow", 1.5f); // FUN-1b: the top plate still glows from the kill, so the heap reads among the dark pieces at dusk
+                        if (glow > 0f && i == Mathf.Min(4, d.ore.Count + 1) - 1 && b.GetComponent<Renderer>() is Renderer rr) { var m = rr.material; m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", new Color(1f, 0.42f, 0.12f) * glow); } }
                     shown.Add(root); continue;
                 }
                 Prim.Shape(PrimitiveType.Sphere, "Sack", root.transform, new Vector3(0.7f, 0.5f, 0.6f), new Vector3(0f, 0.25f, 0f), new Color(0.45f, 0.36f, 0.22f));

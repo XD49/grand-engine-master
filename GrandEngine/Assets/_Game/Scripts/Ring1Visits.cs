@@ -14,7 +14,7 @@ namespace GrandEngine
     //   fog: fog_far_m + ring1_visit_fog_pad_m from the site, on a random side.
     public static class Ring1Visits
     {
-        public class Site { public Vector3 at; public float heat; public int points; public float t; public bool called; public Vector3 dir; }
+        public class Site { public Vector3 at; public float heat; public int points; public float t; public bool called; public Vector3 dir; public int came; } // came: visits this site has had (FUN-1b)
         public static readonly List<Site> Sites = new List<Site>();
         public const string MachinePoint = "machine";
         public static int Visits;              // tests / telemetry
@@ -29,6 +29,10 @@ namespace GrandEngine
             Mathf.Max(Knobs.Get("ring1_visit_min_s", 180f),
                 Knobs.Get("ring1_visit_base_s", 360f) - Knobs.Get("ring1_visit_step_s", 60f) * Mathf.Floor(heat / Mathf.Max(1f, Knobs.Get("ring1_visit_heat_step", 25f))));
         public static int Size(float heat) => Knobs.GetI("ring1_visit_base_n", 1) + Mathf.FloorToInt(heat / Mathf.Max(1f, Knobs.Get("ring1_visit_heat_per_n", 15f)));
+        // FUN-1b (Lead): raids grow. With ring1_visit_grow 1 a site's k-th visit brings min(k, ring1_visit_grow_max 3) raiders instead of
+        // ring1_visit_base_n, plus the heat extra as before: 1, 2, 3, 3... They come ring1_visit_spread_m apart so they do not stack.
+        public static bool Grow => Knobs.GetI("ring1_visit_grow", 1) == 1;
+        public static int SizeAt(Site s) => !Grow ? Size(s.heat) : Size(s.heat) - Knobs.GetI("ring1_visit_base_n", 1) + Mathf.Clamp(s.came + 1, 1, Mathf.Max(1, Knobs.GetI("ring1_visit_grow_max", 3)));
         public static float FromM => Knobs.Get("fog_far_m", 60f) + Knobs.Get("ring1_visit_fog_pad_m", 6f);
 
         public static void Reset() { Sites.Clear(); Visits = 0; syncT = 0f; PlayT = 0f; }
@@ -74,7 +78,7 @@ namespace GrandEngine
                 s.at /= s.heat; s.at.y = 0f;
                 Site was = null; float bd = l2;
                 foreach (var o in old) { var d = o.at - s.at; d.y = 0f; if (d.sqrMagnitude <= bd) { bd = d.sqrMagnitude; was = o; } }
-                if (was != null) { s.t = was.t; s.called = was.called; s.dir = was.dir; old.Remove(was); }
+                if (was != null) { s.t = was.t; s.called = was.called; s.dir = was.dir; s.came = was.came; old.Remove(was); }
                 Sites.Add(s);
             }
         }
@@ -110,8 +114,8 @@ namespace GrandEngine
         static void Come(Site s)
         {
             if (!s.called) Call(s); // a site that was born less than CallS before its visit still gets its call
-            int n = Size(s.heat);
-            Ring1Enemy.Spawn(n, s.at + s.dir * FromM);
+            int n = SizeAt(s); s.came++;
+            Ring1Enemy.Spawn(n, s.at + s.dir * FromM, Grow ? Knobs.Get("ring1_visit_spread_m", 4f) : 0f);
             Visits++;
             Telemetry.Log("ring1_visit", "n", n, "heat", s.heat, "interval_s", IntervalS(s.heat));
             Came?.Invoke(s);
