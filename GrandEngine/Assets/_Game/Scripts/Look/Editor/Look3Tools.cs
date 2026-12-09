@@ -48,16 +48,17 @@ namespace GrandEngine.Look
             Storm.Left = 0f; Storm.ToNext = 600f; if (WeatherLook.I) WeatherLook.I.Storm = 0f;
             var h = HomeHeat.I; if (h != null) { h.on = true; h.burnLeft = Mathf.Max(h.burnLeft, 600f); }
             float d = s.kind == "close" ? 6f : s.kind == "chimney" ? 4.5f : s.kind == "hh2" ? 2f : s.kind == "hh10" ? 10f : 14f;
+            float rd = s.kind == "r2" || s.kind == "rlunge" ? 2.5f : s.kind == "r10" ? 10f : 14f; bool rk = s.kind == "raider" || s.kind == "r2" || s.kind == "r10" || s.kind == "rlunge"; // RAID-5b
             var en = Engineer.I; var cc = en.GetComponent<CharacterController>(); if (cc) cc.enabled = false;
             var p = Ring1.HomeHeatPos + dir * d; p.y = en.transform.position.y; en.transform.position = p;
             float yaw = Mathf.Atan2(-dir.x, -dir.z) * Mathf.Rad2Deg;
-            if (s.kind == "raider") yaw += 180f; // face away from home, out at the raider
+            if (rk) yaw += 180f; // face away from home, out at the raider
             en.transform.rotation = Quaternion.Euler(0f, yaw, 0f); if (cc) cc.enabled = true;
-            Fight.Yaw = yaw + (s.kind == "close" ? 24f : s.kind == "raider" ? 8f : s.kind == "hh2" ? 40f : 18f); Fight.Pitch = s.kind == "chimney" ? -22f : 6f;
+            Fight.Yaw = yaw + (s.kind == "close" ? 24f : rk ? 8f : s.kind == "hh2" ? 40f : 18f); Fight.Pitch = s.kind == "chimney" ? -22f : 6f;
             // one raider 14 m in front of the player on the raider shot; none otherwise
             if (raider != null) foreach (var r in raider) if (r != null && r.view) Object.Destroy(r.view.gameObject);
             raider = null;
-            if (s.kind == "raider") { var f = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; raider = Ring1Enemy.Spawn(1, p + f * 14f); }
+            if (rk) { var f = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; raider = Ring1Enemy.Spawn(1, p + f * rd); }
         }
         static void Refill()
         {
@@ -90,6 +91,13 @@ namespace GrandEngine.Look
         }
         static void Shoot(Shot s)
         {
+            if (raider != null && raider.Count > 0 && raider[0].view && raider[0].view.r4) // RAID-5b: face the player; mid-lunge = the tell on, ticked to the middle of the strike
+            {
+                var v = raider[0].view; var to = Engineer.I.transform.position - v.transform.position; to.y = 0f;
+                v.r4.SetMove(v.transform.position, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 0f, 0f, null); v.r4.Rig.Place(v.transform.position, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+                if (s.kind == "rlunge") { v.SetTell(true); v.r4.Stab(); float t = Knobs.Get("raider4_stab_windup_s", 0.3f) + 0.5f * Knobs.Get("raider4_stab_strike_s", 0.12f); for (float a = 0f; a < t; a += 1f / 120f) v.r4.Tick(1f / 120f); }
+                else v.r4.Tick(1f / 60f);
+            }
             var cam = IsoCamera.I.GetComponent<Camera>();
             var rt = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.ARGB32); var old = cam.targetTexture;
             cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
@@ -136,6 +144,8 @@ namespace GrandEngine.Look
                     BaseArt.Refilter(); Build();
                     if (System.Array.IndexOf(args, "-l3hh") >= 0) // the home heat model only: wash 1, the player 2 m and 10 m from it, noon and night
                         shots = new[] { new Shot { wash = 1f, kind = "hh2" }, new Shot { wash = 1f, kind = "hh10" }, new Shot { wash = 1f, night = true, kind = "hh2" }, new Shot { wash = 1f, night = true, kind = "hh10" } };
+                    if (System.Array.IndexOf(args, "-l3r5") >= 0) // RAID-5b: the raider (set -l3knob ring1_raider5=1): wash 1, noon, 2.5 m, 10 m, mid-lunge
+                        shots = new[] { new Shot { wash = 1f, kind = "r2" }, new Shot { wash = 1f, kind = "r10" }, new Shot { wash = 1f, kind = "rlunge" } };
                     dir = new Vector3(0.3f, 0f, -1f).normalized; // south of home (WX-2: clear of the Step0 platform)
                     FogReport();
                     Debug.Log($"L3 base: art {BaseArt.On}, home {Ring1.HomeHeatPos:0.0}, wash maker {(LookWash.I != null)}, {shots.Length} shots");

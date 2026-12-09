@@ -1,0 +1,265 @@
+{
+ "fbx": "Raider5_model_v01.fbx",
+ "version": "model_v01 (D0)",
+ "tripo_task": "artsource-creatures-raider5-v03-3bfade7e",
+ "scale_from_tripo": 1.897,
+ "forward": "Blender -Y = Unity +Z (eye side)",
+ "up": "Blender +Z = Unity +Y",
+ "left_legs": "Blender +X",
+ "size_m": [
+  2.069,
+  2.069,
+  1.726
+ ],
+ "parts": {
+  "Raider5": {
+   "parent": null,
+   "pivot_world": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tris": 0,
+   "materials": []
+  },
+  "Body": {
+   "parent": "Raider5",
+   "pivot_world": [
+    0.0,
+    0.0,
+    0.765
+   ],
+   "tris": 2843,
+   "materials": [
+    "Raider5_M_512"
+   ]
+  },
+  "Eye": {
+   "parent": "Head",
+   "pivot_world": [
+    -0.062,
+    -0.261,
+    1.572
+   ],
+   "tris": 10,
+   "materials": [
+    "Raider5_Eye"
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot_world": [
+    0.0,
+    0.0,
+    1.413
+   ],
+   "tris": 652,
+   "materials": [
+    "Raider5_M_512"
+   ]
+  },
+  "Leg_BL_Foot": {
+   "parent": "Leg_BL_Lower",
+   "pivot_world": [
+    0.936,
+    0.6,
+    0.002
+   ],
+   "tris": 0,
+   "materials": []
+  },
+  "Leg_BL_Lower": {
+   "parent": "Leg_BL_Upper",
+   "pivot_world": [
+    0.584,
+    0.341,
+    0.983
+   ],
+   "tris": 346,
+   "materials": [
+    "Raider5_M_512"
+   ]
+  },
+  "Leg_BL_Upper": {
+   "parent": "Body",
+   "pivot_world": [
+    0.366,
+    0.211,
+    0.692
+   ],
+   "tris": 331,
+   "materials": [
+    "Raider5_M_512"
+   ]
+  },
+  "Leg_BR_Foot": {
+   "parent": "Leg_BR_Lower",
+   "pivot_world": [
+    -0.942,
+    0.523,
+    0.0
+   ],
+   "tris": 0,
+   "materials": []
+  },
+  "Leg_BR_Lower": {
+   "parent": "Leg_BR_Upper",
+   "pivot_world": [
+    -0.58,
+    0.284,
+    0.96
+   ],
+   "tris": 353,
+   "materials": [
+    "Raider5_M_512"
+   ]
+  },
+  "Leg_BR_Upper": {
+   "parent": "Body",
+   "pivot_world": [
+    -0.412,
+    0.214,
+    0.753
+   ],
+   "tris": 226,
+   "materials": [
+    "Raider5_M_512"
+   ]
+  },
+  "Leg_FL_Foot": {
+   "parent": "Leg_FL_Lower",
+   "pivot_world": [
+    0.921,
+    -0.54,
+    0.0
+   ],
+   "tris": 0,
+   "materials": []
+  },
+  "Leg_FL_Lower": {
+   "parent": "Leg_FL_Upper",
+   "pivot_world": [
+    0.538,
+    -0.311,
+    0.96
+   ],
+   "tris": 353,
+   "materials": [
+    "Raider5_M_512"
+   ]
+  },
+  "Leg_FL_Upper": {
+   "parent": "Body",
+   "pivot_world": [
+    0.404,
+    -0.239,
+    0.786
+   ],
+   "tris": 224,
+   "materials": [
+    "Raider5_M_512"
+   ]
+  },
+  "Leg_FR_Foot": {
+   "parent": "Leg_FR_Lower",
+   "pivot_world": [
+    -0.91,
+    -0.609,
+    0.002
+   ],
+   "tris": 0,
+   "materials": []
+  },
+  "Leg_FR_Lower": {
+   "parent": "Leg_FR_Upper",
+   "pivot_world": [
+    -0.573,
+    -0.338,
+    0.985
+   ],
+   "tris": 345,
+   "materials": [
+    "Raider5_M_512"
+   ]
+  },
+  "Leg_FR_Upper": {
+   "parent": "Body",
+   "pivot_world": [
+    -0.363,
+    -0.211,
+    0.681
+   ],
+   "tris": 315,
+   "materials": [
+    "Raider5_M_512"
+   ]
+  },
+  "Ring": {
+   "parent": "RingMount",
+   "pivot_world": [
+    0.0,
+    0.0,
+    1.304
+   ],
+   "tris": 1456,
+   "materials": [
+    "Raider5_Ring_M_128"
+   ]
+  },
+  "RingMount": {
+   "parent": "Body",
+   "pivot_world": [
+    0.0,
+    0.0,
+    1.304
+   ],
+   "tris": 1186,
+   "materials": [
+    "Raider5_M_512"
+   ]
+  }
+ },
+ "tris_total": 8640,
+ "legs_m": {
+  "FL": {
+   "upper": 0.231,
+   "lower": 1.059,
+   "hip_height": 0.786
+  },
+  "FR": {
+   "upper": 0.39,
+   "lower": 1.074,
+   "hip_height": 0.681
+  },
+  "BL": {
+   "upper": 0.386,
+   "lower": 1.074,
+   "hip_height": 0.692
+  },
+  "BR": {
+   "upper": 0.275,
+   "lower": 1.054,
+   "hip_height": 0.753
+  }
+ },
+ "ring": {
+  "radius_band_outer": 0.95,
+  "tooth_tip": 1.035,
+  "inner": 0.88,
+  "teeth": 44,
+  "height": 1.304,
+  "spin_axis": "local +Z (Unity +Y)"
+ },
+ "textures": {
+  "Raider5_M_512": "Raider5_atlas_512.png",
+  "Raider5_Eye": "atlas + Raider5_eye_emit_256.png (emission, pulse it)",
+  "Raider5_Ring_M_128": "Raider5_ring_128.png"
+ },
+ "lift": 1.25,
+ "filter": "Bilinear",
+ "rig_target": {
+  "hip": 0.6,
+  "upper": 0.9,
+  "lower": 1.0
+ }
+}

@@ -9,18 +9,22 @@ namespace GrandEngine.Raider4Bench
     public class Raider4Body : MonoBehaviour
     {
         public const string ModelRes = "Raider4/Raider4_s0_v04_spike"; // Resources/Raider4/Raider4_s0_v04_spike.fbx
-        static GameObject model;
+        public const string ModelRes5 = "Raider5/Raider5_model_v01"; // RAID-5b: Art's Raider5 model, behind ring1_raider5 (ships 0)
+        public static bool R5On => Knobs.GetI("ring1_raider5", 0) == 1;
+        static GameObject model, model5;
         public Raider4Rig Rig { get; private set; }
         public event Action<Vector3> OnStabHit;
         public bool Dead => Rig == null || Rig.Dead;
 
         public static Raider4Body Attach(GameObject host)
         {
+            if (R5On && !model5) { model5 = Resources.Load<GameObject>(ModelRes5); if (!model5) Debug.LogWarning("Raider4Body: no model at Resources/" + ModelRes5 + "; Raider4 instead"); }
             if (!model) model = Resources.Load<GameObject>(ModelRes);
-            if (!model) { Debug.LogError("Raider4Body: no model at Resources/" + ModelRes); return null; }
+            var use = R5On && model5 ? model5 : model;
+            if (!use) { Debug.LogError("Raider4Body: no model at Resources/" + ModelRes); return null; }
             var b = host.AddComponent<Raider4Body>();
             var t = host.transform;
-            b.Rig = Raider4Rig.Make(model, t.position, t.eulerAngles.y);
+            b.Rig = Raider4Rig.Make(use, t.position, t.eulerAngles.y);
             b.Rig.transform.SetParent(t, true);
             b.Rig.Follow(t.position, t.eulerAngles.y);
             b.Rig.OnStabHit += p => b.OnStabHit?.Invoke(p);
