@@ -2004,3 +2004,4 @@ ring1_enemy_face_dps,240,"RAID-FIX-1: in strike reach a raider turns to face its
 raider4_stab_follow,1,"RAID-FIX-1: 1 = the stab point turns with the raider body (the spike goes where it faces); 0 = fixed in the world at the stab start (as before: a turning raider dragged its spike foot across under its body)"
 raider4_leg_max_dps,1800,"RAID-FIX-1: a raider leg bone turns at most this fast (deg/s; 1800 = 30 deg a 60 fps frame), the last guard against a whip; 0 = no cap"
 raider4_roll_max_deg,20,"RAID-FIX-1: the raider body leans into a turn at most this far (deg); 0 = no cap (as before: a fast turn rolled it upside down)"
+ring1_enemy_wreck_time_k,2.5,"RAID-FIX-1: raiders take this many times longer to destroy a building (their damage to buildings only is divided by it; hits on the player unchanged); 1 = as before"

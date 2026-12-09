@@ -53,6 +53,7 @@ namespace GrandEngine.Tests
         [Test]
         public void R6a_Enemy_DestroysBelt2s_Building8s_Home20s_ThenTheyExplodeAndGo()
         {
+            Knobs.Set("ring1_enemy_wreck_time_k", 1f); // RAID-FIX-1: this test pins the old wreck times (RaidFix1Tests checks the 2.5x)
             Quiet();
             var belt = BeltTile.Make(T, 0);
             Assert.AreEqual(Side.Ours, belt.fightSide);

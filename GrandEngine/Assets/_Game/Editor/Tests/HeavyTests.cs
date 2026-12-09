@@ -97,6 +97,7 @@ namespace GrandEngine.Tests
         [Test]
         public void AStraightLineToTheHomeFire_BreakingWhatStandsInIt_IgnoringThePlayer()
         {
+            Knobs.Set("ring1_enemy_wreck_time_k", 1f); // RAID-FIX-1: this test pins the old wreck times (RaidFix1Tests checks the 2.5x)
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
             var fire = HomeHeat.Make(HomeHeat.Tile); var ft = HomeHeat.Tile;                      // the fire: its own lit point in the field (heat 10)
             var onLine = Chest.Make(ft + new Vector2Int(10, 0)); var beside = Chest.Make(ft + new Vector2Int(10, 4)); // one in its way, one 4 m off

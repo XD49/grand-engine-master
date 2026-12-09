@@ -100,6 +100,9 @@ namespace GrandEngine
             if (target == null || target.Down || dmg <= 0f) return;
             if (by != null && !Foes(by.Side, target.Side)) return; // no friendly fire
             Hits++;
+            // RAID-FIX-1 (director 12-09: "they gang me, all my base wiped out"): a raider (any kind) takes ring1_enemy_wreck_time_k
+            // times longer to wreck a building; its hits on the player and the rest are unchanged. 1 = as before.
+            if (by is Raider && target is Building) dmg /= Mathf.Max(0.01f, Knobs.Get("ring1_enemy_wreck_time_k", 2.5f));
             target.TakeHit(dmg, dir, by);
         }
 

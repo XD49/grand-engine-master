@@ -39,6 +39,7 @@ namespace GrandEngine.Tests
         [Test]
         public void OnAPlainStart_TheHeavyFindsTheFireInTheHeatField_AndBreaksIt()
         {
+            Knobs.Set("ring1_enemy_wreck_time_k", 1f); // RAID-FIX-1: this test pins the old wreck times (RaidFix1Tests checks the 2.5x)
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
             Knobs.Set("ring1_start_plain", 1); Knobs.Set("ring1_heavy_on", 1);
             Ring1.Build(world.transform); var h = HomeHeat.I; Assert.IsTrue(h.Lit);

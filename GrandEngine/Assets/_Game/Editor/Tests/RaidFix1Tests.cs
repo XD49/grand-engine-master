@@ -121,5 +121,29 @@ namespace GrandEngine.Tests
             var w = RaidFix1Probe.Run(2, false, "test_old");
             Assert.Greater(w.jump, 60f, "the old rig flips a leg on the walk-by");
         }
-    }
+    
+        // director 12-09 "they gang me, all my base wiped out": one raider takes ring1_enemy_wreck_time_k (2.5) times longer to wreck a building
+        float WreckSecs(float k)
+        {
+            Down(); Up(); UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; Knobs.Set("ring1_enemy_wreck_time_k", k);
+            var ch = Chest.Make(T); var r = Ring1Enemy.Spawn(1, ch.Centre + Vector3.forward * 1.2f)[0];
+            for (float t = 0f; t < 120f; t += 0.05f) { Raider.StepAll(0.05f); Cmds.ApplyAll(); Players.Tick(0.05f); if (!ch.Alive || ch.wrecked) return t; }
+            return 999f;
+        }
+        [Test] public void WreckTime_RaidersTake2_5xLongerOnBuildings_KnobOneIsOld()
+        {
+            float old = WreckSecs(1f), now = WreckSecs(2.5f);
+            Debug.Log($"RAIDFIX1 wreck: one raider on a chest {old:F1} s (k 1) -> {now:F1} s (k 2.5)");
+            Assert.Less(old, 120f, "the old raider wrecks the chest"); Assert.Less(now, 120f, "the new one still wrecks it");
+            Assert.That(now / old, Is.InRange(2.2f, 2.8f), "about 2.5x longer");
+        }
+        class Dummy : IFighter { public float got; public Side Side => Side.Ours; public Vector3 At => Vector3.zero; public bool Down => false; public bool Mobile => true; public void TakeHit(float d, Vector3 dir, IFighter by) => got += d; }
+        [Test] public void WreckTime_HitsOnThePlayerUnchanged()
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; Knobs.Set("ring1_enemy_wreck_time_k", 2.5f);
+            var r = Ring1Enemy.Spawn(1, Vector3.zero)[0]; var p = new Dummy();
+            Sides.Hit(p, 25f, Vector3.forward, r);
+            Assert.AreEqual(25f, p.got, 1e-4f, "a fighter (the player) takes the full hit");
+        }
+}
 }
