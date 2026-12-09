@@ -160,7 +160,7 @@ namespace GrandEngine.Tests
             var c = Grid.ToWorld(T);
             en = Engineer.Make(c + new Vector3(0f, 0f, 300f)); Engineer.I = en; // far away: only buildings count
             var a = Chest.Make(T + new Vector2Int(4, 0)); IFighter b = buildings > 1 ? Chest.Make(T + new Vector2Int(-8, 0)) : null;
-            var rs = Ring1Enemy.Spawn(2, c, 1f);
+            var rs = Ring1Enemy.Spawn(2, c + new Vector3(0f, 0f, -70f), 1f); // far out, as a raid starts: reach counts from the taken building
             for (int i = 0; i < 12; i++) { Raider.StepAll(0.05f); Cmds.ApplyAll(); }
             if (split == 1 && buildings > 1) { Assert.AreNotSame(rs[0].r1Foe, rs[1].r1Foe, "one each"); Assert.IsTrue(rs[0].r1Foe == (IFighter)a || rs[1].r1Foe == (IFighter)a); Assert.IsTrue(rs[0].r1Foe == b || rs[1].r1Foe == b); }
             else { Assert.AreSame(a, rs[0].r1Foe); Assert.AreSame(a, rs[1].r1Foe, split == 0 ? "split 0: both the nearest" : "only one building: they share it"); }

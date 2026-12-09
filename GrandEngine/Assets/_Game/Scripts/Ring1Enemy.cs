@@ -119,7 +119,7 @@ namespace GrandEngine
         }
 
         // FUN-1c (Lead call): raiders split their targets. A building another living raider has picked is skipped if another one
-        // stands within ring1_enemy_split_m of this raider; if not, they share it. A fighter (the player in range) still pulls as before.
+        // stands within ring1_enemy_split_m of the taken one; if not, they share it. A fighter (the player in range) still pulls as before.
         static readonly HashSet<IFighter> r1Taken = new();
         IFighter Split(IFighter pick)
         {
@@ -130,7 +130,7 @@ namespace GrandEngine
             if (!r1Taken.Contains(pick)) return pick;
             var alt = Sides.PickBuilding(this, Knobs.GetI("ring1_enemy_target_smart", 1) == 1, r1Taken);
             float reach = Knobs.Get("ring1_enemy_split_m", 40f);
-            if (alt != null && Flat(alt.At - pos).sqrMagnitude <= reach * reach) { Split_n++; return alt; }
+            if (alt != null && Flat(alt.At - pick.At).sqrMagnitude <= reach * reach) { Split_n++; return alt; } // reach counts from the taken building, not the raider
             return pick;
         }
         public static int Split_n; // tests/telemetry: picks moved off a taken building
