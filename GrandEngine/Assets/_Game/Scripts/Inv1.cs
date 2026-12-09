@@ -8,9 +8,13 @@ namespace GrandEngine
     //   Resources/Data/inv1_items.csv (raw 2, bar 5, belt 10, clip 5, small machine 1: knobs inv1_stack_<group>), anything not
     //   listed: an item stacks inv1_stack_other, a building is a big machine (home stock, no slot). Worn (pick, pistol): no slot.
     //   Everything the player holds counts: carry, building stock in hand (belts, small machines), clips. No room: "Sack full".
-    //   Big machines (smelter, turret, any building not listed): the craft lands in the HOME STOCK, placed only in the home circle.
-    //   Crafting works only at the scrap pile (within inv1_bench_m), from the sack plus chests within inv1_bench_chest_m of the pile;
-    //   recipes flagged "hand" in the csv (recipe:<id>,hand) work anywhere. The sledge: inv1_sledge_slots of the same stacks.
+    //   Hand or bench (director 12-09, revised): a recipe flagged hand in the csv (recipe:<id>,hand: pick, campfire, clip, the bench
+    //   itself) is made anywhere from the sack only; every other ring 1 recipe needs a standing work bench (Inv1Bench.cs) within
+    //   inv1_bench_m, and draws from the sack plus chests within inv1_bench_chest_m of that bench. Away: greyed, "Needs a bench".
+    //   Big machines (group big: smelter, turret, any building not listed) never enter the sack. The craft lands on a sledge within
+    //   inv1_sledge_m of the bench (a machine takes inv1_sledge_big slots), else in the home stock if the bench stands in the home
+    //   build circle, else it is refused ("Needs the sledge"). A machine on a sledge within inv1_sledge_m of you can be placed
+    //   where today's rules allow (FieldRule: home only). The sledge: inv1_sledge_slots of the same stacks.
     //   The data stays where it was (Engineer.carry, GameState.Stock, Fight.Clips): the slots are counted from it, so saves and
     //   every old reader keep working; old saves past the limit keep their items, nothing more goes in until under.
     //   One door for other jobs (GATHER-1): Inv1.Room / Inv1.Fits / Inv1.Give.
@@ -21,9 +25,11 @@ namespace GrandEngine
         public static int SledgeSlots => Mathf.Max(1, Knobs.GetI("inv1_sledge_slots", 20));
         public static float BenchM => Knobs.Get("inv1_bench_m", 4f);
         public static float ChestM => Knobs.Get("inv1_bench_chest_m", 4f);
-        public const string Full = "Sack full", AtPile = "At the scrap pile", HomeOnly = "Home stock: place it in the home circle";
+        public static float SledgeM => Knobs.Get("inv1_sledge_m", 4f);
+        public static int SledgeBig => Mathf.Max(1, Knobs.GetI("inv1_sledge_big", 4));
+        public const string Full = "Sack full", NeedsBench = "Needs a bench", NeedsSledge = "Needs the sledge";
 
-        public enum Group { Other, Raw, Bar, Belt, Clip, Small, Worn, Home }
+        public enum Group { Other, Raw, Bar, Belt, Clip, Small, Worn, Big }
 
         // ---- the item list (Resources/Data/inv1_items.csv) ----
         static Dictionary<int, Group> groups; static HashSet<string> hand;
@@ -52,12 +58,13 @@ namespace GrandEngine
             Load();
             if (groups.TryGetValue(id, out var g)) return g;
             if (Item.IsOre(id) && Ore.IsBuild(Item.OreOf(id))) return GroupOf((int)Ore.KindOf(Item.OreOf(id))); // a building item = its building
-            if (Item.IsBuilding(id)) return Group.Home;
+            if (Item.IsBuilding(id)) return Group.Big;
             if (id == Item.Charge) return Group.Worn; // charges are not in ring 1 (Lead): no slot
             return Group.Other;
         }
         public static bool IsHand(Craft.Recipe r) { Load(); return r != null && hand.Contains(r.id); }
-        // the stack size of a slot; 0 = takes no slot (worn on the body, or home stock)
+        // the stack size of a slot; 0 = takes no slot (worn on the body, or a big machine)
+        public static bool IsHand(string id) { Load(); return hand.Contains(id); }
         public static int Stack(int id)
         {
             switch (GroupOf(id))
@@ -73,7 +80,7 @@ namespace GrandEngine
         }
         public static int IdOf(OreType t) => Ore.IsBuild(t) ? (int)Ore.KindOf(t) : t == OreType.Clip ? Item.Clip : Item.Of(t);
         public static bool InSlots(int id) => Stack(id) > 0;
-        public static bool IsHome(BKind k) => GroupOf((int)k) == Group.Home;
+        public static bool IsBig(BKind k) => GroupOf((int)k) == Group.Big;
 
         // ---- counting ----
         static int SlotsFor(int n, int size) => n <= 0 ? 0 : (n + size - 1) / size;
@@ -127,50 +134,102 @@ namespace GrandEngine
             return false;
         }
 
-        // ---- the bench: the scrap pile, and chests near it ----
+        // ---- the bench: a standing work bench near you, and chests near it ----
         static float Flat2(Vector3 a, Vector3 b) { var v = a - b; v.y = 0f; return v.sqrMagnitude; }
-        public static bool AtBench(Engineer en) => en && Flat2(en.transform.position, Ring1.ScrapPos) <= BenchM * BenchM;
-        // null = the recipe can be made here; else why not (greyed in the window)
-        public static string BenchWhy(Craft.Recipe r, Engineer en) => On && r != null && !IsHand(r) && !AtBench(en) ? AtPile : null;
+        public static Bench BenchAt(Engineer en) => en ? Bench.Near(en.transform.position, BenchM) : null;
+        public static bool AtBench(Engineer en) => BenchAt(en) != null;
+        // null = the recipe can be made here; else why not (greyed in the window): no bench, or a big machine with nowhere to go
+        public static string BenchWhy(Craft.Recipe r, Engineer en)
+        {
+            if (!On || r == null) return null;
+            if (!IsHand(r) && !AtBench(en)) return NeedsBench;
+            if (r.building && IsBig(r.kind) && SledFor(en) == null && !BenchAtHome(en)) return NeedsSledge;
+            return null;
+        }
         static readonly List<Chest> near = new List<Chest>();
-        public static List<Chest> BenchChests(Engineer en)
+        // chests that feed a recipe: those within inv1_bench_chest_m of the bench you stand at (a hand recipe: none, the sack only)
+        public static List<Chest> BenchChests(Engineer en, Craft.Recipe r = null)
         {
             near.Clear();
-            if (!On || !AtBench(en)) return near;
+            if (!On || (r != null && IsHand(r))) return near;
+            var at = BenchAt(en); if (at == null) return near;
             float m2 = ChestM * ChestM;
-            foreach (var c in Chest.All) if (c != null && c.Alive && !c.wrecked && Flat2(c.Centre, Ring1.ScrapPos) <= m2) near.Add(c);
+            foreach (var c in Chest.All) if (c != null && c.Alive && !c.wrecked && Flat2(c.Centre, at.Centre) <= m2) near.Add(c);
             return near;
         }
-        // take one t for a craft: the sack first, then a chest by the pile; where it came from (null = the sack) for a refund
-        public static bool TakeForCraft(Engineer en, OreType t, out Chest from)
+        // take one t for a craft: the sack first, then a chest by the bench; where it came from (null = the sack) for a refund
+        public static bool TakeForCraft(Engineer en, OreType t, Craft.Recipe r, out Chest from)
         {
             from = null;
             if (en && en.Take(t, 1)) return true;
-            foreach (var c in BenchChests(en)) { int i = c.items.LastIndexOf(t); if (i >= 0) { c.TakeAt(i); from = c; return true; } }
+            foreach (var c in BenchChests(en, r)) { int i = c.items.LastIndexOf(t); if (i >= 0) { c.TakeAt(i); from = c; return true; } }
             return false;
         }
 
-        // the clip (Fight.QueueClip, its own path): at the pile unless recipe:clip is "hand", and room for one more clip (queued ones count)
+        // ---- big machines: onto a sledge by the bench, else the home stock (a bench at home) ----
+        public static bool BenchAtHome(Engineer en) { var at = BenchAt(en); return at != null && FieldRule.AtHome(at.origin, 1); }
+        public static bool BigRoom(Sledge.Sled s) => Sledge.Used(s) + SledgeBig <= SledgeSlots;
+        static Sledge.Sled SledNear(Vector3 p, bool needRoom)
+        {
+            float m2 = SledgeM * SledgeM;
+            foreach (var s in Sledge.All) if (Flat2(s.pos, p) <= m2 && (!needRoom || BigRoom(s))) return s;
+            return null;
+        }
+        // the sledge a big machine made at your bench goes onto (null: none with room)
+        public static Sledge.Sled SledFor(Engineer en) { var at = BenchAt(en); return at == null ? null : SledNear(at.Centre, true); }
+        // a big machine finished: onto its sledge if that is still there with room, else the home stock
+        public static void Land(BKind k, int n, Sledge.Sled s)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                if (On && s != null && Sledge.All.Contains(s) && BigRoom(s)) { s.load.Add(Ore.OfKind(k)); Sledge.Version++; }
+                else GameState.Stock[(int)k]++;
+            }
+        }
+        // machines of kind k on a sledge within inv1_sledge_m of p (they can be placed from there)
+        public static int OnSledge(BKind k, Vector3 p)
+        {
+            if (!On) return 0;
+            int n = 0; float m2 = SledgeM * SledgeM; var t = Ore.OfKind(k);
+            foreach (var s in Sledge.All) if (Flat2(s.pos, p) <= m2) foreach (var u in s.load) if (u == t) n++;
+            return n;
+        }
+        // placing a building uses one: the home stock first, else a machine off a sledge near p
+        public static void UseBuilt(BKind k, Vector3 p)
+        {
+            if (GameState.Stock[(int)k] > 0 || !On) { GameState.Stock[(int)k]--; return; }
+            float m2 = SledgeM * SledgeM; var t = Ore.OfKind(k);
+            foreach (var s in Sledge.All) if (Flat2(s.pos, p) <= m2) { int i = s.load.LastIndexOf(t); if (i >= 0) { s.load.RemoveAt(i); Sledge.Version++; return; } }
+            GameState.Stock[(int)k]--; // (the check said there was one)
+        }
+
+        // the clip (Fight.QueueClip, its own path): a bench unless recipe:clip is "hand", and room for one more clip (queued ones count)
         public static string ClipWhy(Engineer en)
         {
             if (!On) return null;
-            Load();
-            if (!hand.Contains("clip") && !AtBench(en)) return AtPile;
+            if (!IsHand("clip") && !AtBench(en)) return NeedsBench;
             return Room(Item.Clip, en, Fight.ClipQueue) < 1 ? Full : null;
         }
 
-        // INV-1's recipe rows (recipes.csv): off without the knob
-        public static bool RowOff(Craft.Recipe r) => !On && r != null && (r.id == "drill_r1" || r.id == "belt_r1");
+        // the bench's wood (ring1_bench_wood) once wood exists (GATHER-1); until then the bench is scrap only
+        public static Craft.Recipe[] Patch(Craft.Recipe[] rs)
+        {
+            int w = Knobs.GetI("ring1_bench_wood", 2);
+            if (w <= 0 || !System.Enum.TryParse("Wood", false, out OreType wood)) return rs;
+            foreach (var r in rs) if (r.id == "bench_r1") { var l = new List<OreType>(r.ins); for (int i = 0; i < w; i++) l.Add(wood); r.ins = l.ToArray(); }
+            return rs;
+        }
 
-        // picking a building back up: a small machine or a belt needs a slot (a big machine goes back to the home stock)
+        // INV-1's recipe rows (recipes.csv): off without the knob
+        public static bool RowOff(Craft.Recipe r) => !On && r != null && (r.id == "drill_r1" || r.id == "belt_r1" || r.id == "bench_r1");
+
+        // picking a building back up: a small machine or a belt needs a slot (a big machine goes back to the home stock, as today)
         public static string PickUpWhy(Building b, Engineer en)
         {
             if (!On || b == null || b.wrecked) return null;
-            var t = b is FieldMast ? OreType.FieldMast : b is FieldBurner ? OreType.FieldBurner : (OreType?)null;
+            var t = b is FieldMast ? OreType.FieldMast : b is FieldBurner ? OreType.FieldBurner : b is Bench ? OreType.Bench : (OreType?)null;
             return (t.HasValue ? Room(t.Value, en) : Room((int)b.kind, en)) < 1 ? Full : null;
         }
 
-        // ---- big machines: the home stock ----
-        public static string PlaceWhy(BKind k, Vector2Int origin) => On && IsHome(k) && BuildCircle.On && !Turret1.AtHome(origin) ? HomeOnly : null;
     }
 }

@@ -236,7 +236,7 @@ namespace GrandEngine
             var why = Builder.Check(k, origin, null, en.transform.position, c.dir, null);
             if (why != null) return No(why);
             if (k == BKind.Belt && Ring1Belt.On) { if (!Ring1Belt.Pay(en, c.player)) return No(Ring1Belt.NoPay(en, c.player)); } // R7: a belt from stock, else 4 ore
-            else if (!(k == BKind.Wall && Gasket.WallIsFree(origin))) GameState.Stock[(int)k]--; // foundation walls: foundation_wall_cost_mult
+            else if (!(k == BKind.Wall && Gasket.WallIsFree(origin))) Inv1.UseBuilt(k, en.transform.position); // INV-1: home stock first, else off a sledge near you // foundation walls: foundation_wall_cost_mult
             Telemetry.Placed(k, origin, true);
             Unlocks.Built(k); // C1-5: the first Lab opens the study pack
             lastBelt.Remove(c.player);
@@ -300,7 +300,7 @@ namespace GrandEngine
             if (Inv1.PickUpWhy(b, en) is string full) return No(full); // INV-1: no room for it = it stays
             if (!b.wrecked)
             {
-                if (b is FieldMast) en.Add(OreType.FieldMast); else if (b is FieldBurner) en.Add(OreType.FieldBurner); else GameState.Stock[(int)b.kind]++; // wrecks are scrap; R13: a mast goes back to the pockets; W2 F1: so does a burner
+                if (b is FieldMast) en.Add(OreType.FieldMast); else if (b is FieldBurner) en.Add(OreType.FieldBurner); else if (b is Bench) en.Add(OreType.Bench); else GameState.Stock[(int)b.kind]++; // wrecks are scrap; R13: a mast goes back to the pockets; W2 F1: so does a burner
                 foreach (var o in b.Drain()) Inv1.Give(en, o); // INV-1: what it held and does not fit drops at your feet (knob off: en.Add)
             }
             if (b is Drill d) { d.deposit.drill = null; GameState.Catalysts += d.TakeCharges(); }

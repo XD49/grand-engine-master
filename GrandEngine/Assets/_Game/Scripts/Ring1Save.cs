@@ -65,7 +65,7 @@ namespace GrandEngine
             seed = peek.seed; return true;
         }
 
-        static string NameOf(Building b) => b is HomeHeat ? HomeHeat.PointNameC : b is FieldBurner ? FieldBurner.PointNameC : b is FieldMast ? FieldMast.PointNameC : b is Hopper ? Hopper.PointNameC : "";
+        static string NameOf(Building b) => b is HomeHeat ? HomeHeat.PointNameC : b is FieldBurner ? FieldBurner.PointNameC : b is FieldMast ? FieldMast.PointNameC : b is Hopper ? Hopper.PointNameC : b is Bench ? Bench.PointNameC : ""; // INV-1: the bench
         static List<int> Ints(IEnumerable<OreType> l) { var o = new List<int>(); foreach (var t in l) o.Add((int)t); return o; }
 
         public static Data Capture()
@@ -115,6 +115,7 @@ namespace GrandEngine
             if (s.name == HomeHeat.PointNameC) return HomeHeat.Make(t);
             if (s.name == FieldBurner.PointNameC) return FieldBurner.Make(t);
             if (s.name == FieldMast.PointNameC) return FieldMast.Make(t);
+            if (s.name == Bench.PointNameC) return Bench.Make(t); // INV-1
             if (s.name == Hopper.PointNameC) return Hopper.Make(t, s.dir);
             switch (k)
             {

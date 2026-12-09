@@ -261,7 +261,8 @@ namespace GrandEngine.Tests
             var o = mastAt + new Vector2Int(2, 2);
             Assert.IsNull(BuildCircle.Why(BKind.Turret, o, 2, null), "the mast's circle allows other buildings there");
             Player(Grid.ToWorld(o) + new Vector3(-1.5f, 0f, 0f)); GameState.Stock[(int)BKind.Turret] = 1;
-            Assert.AreEqual(Turret1.HomeOnly, Builder.Check(BKind.Turret, o, null, en.transform.position, 0, null), "but never a turret");
+            var why = Builder.Check(BKind.Turret, o, null, en.transform.position, 0, null); // PLAY-2: its field rule (home only) may say it first
+            Assert.IsTrue(why == Turret1.HomeOnly || why == FieldRule.HomeOnly, "but never a turret: " + why);
             Knobs.Set("ring1_turret_on", 0);
             Assert.AreNotEqual(Turret1.HomeOnly, Builder.Check(BKind.Turret, o, null, en.transform.position, 0, null), "switch 0: no home rule");
             GameState.Stock[(int)BKind.Turret] = 0;

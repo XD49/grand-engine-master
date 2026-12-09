@@ -193,7 +193,8 @@ namespace GrandEngine
     public enum OreType { Iron, Copper, Aurite, IronBar, CopperBar, AuriteCut, Gear, Circuit, Lens, Coal, Clip, Plug, Cam, Stone, Brick,
         Scrap, Pick, HeaterII, Sledge, FieldBurner, FieldMast, HeaterIII, KeyPart, // R13: the field mast; R8: heater III and the key part nothing in ring 1 gives; Ring 1 R12: scrap from the pile and the first hand-made things (before the building items)
         // PF-6 A0: a building as an item (what a Fitter makes and eats, what arms, belts and chests carry), in BKind order; in your hands it is stock
-        BBelt, BSplitter, BSmelter, BForge, BDrill, BBigDrill, BAssembler, BRack, BArm, BInserter, BChest, BLab, BWall, BTurret, BUnderground, BTap, BShaft, BBurnerArm, BLongArm } // Stone, Brick: M1 v2 C1-1 (at the end: Raw / Process lean on the order). Plug, Cam: smelter phase 2 research keys (working names)
+        BBelt, BSplitter, BSmelter, BForge, BDrill, BBigDrill, BAssembler, BRack, BArm, BInserter, BChest, BLab, BWall, BTurret, BUnderground, BTap, BShaft, BBurnerArm, BLongArm,
+        Bench } // INV-1: the work bench (a pocket building, set down like the field mast); after the building items, so it is not one of them. // Stone, Brick: M1 v2 C1-1 (at the end: Raw / Process lean on the order). Plug, Cam: smelter phase 2 research keys (working names)
     public enum Family { Iron, Copper, Aurite }
 
     public static class Ore
@@ -201,7 +202,7 @@ namespace GrandEngine
         public static readonly OreType[] Goods = { OreType.Iron, OreType.Copper, OreType.Aurite, OreType.IronBar, OreType.CopperBar, OreType.AuriteCut, OreType.Gear, OreType.Circuit, OreType.Lens, OreType.Coal, OreType.Clip, OreType.Plug, OreType.Cam, OreType.Stone, OreType.Brick };
         // PF-6 A0: every item kind, building items included (arrays indexed by (int)OreType are this long); Goods = without them (filter rows)
         public static readonly OreType[] All = (OreType[])System.Enum.GetValues(typeof(OreType));
-        public static bool IsBuild(OreType t) => t >= OreType.BBelt;
+        public static bool IsBuild(OreType t) => t >= OreType.BBelt && t <= OreType.BLongArm; // INV-1: items after the building items (the bench) are not buildings
         public static BKind KindOf(OreType t) => (BKind)(t - OreType.BBelt);
         public static OreType OfKind(BKind k) => OreType.BBelt + (int)k;
 

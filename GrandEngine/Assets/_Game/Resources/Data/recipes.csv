@@ -30,4 +30,5 @@ field_mast,FieldMast,1,2,IronBar*5,,ring1,[R13 placeholder] walkthrough 7: a che
 turret_r1,Turret,1,8,IronBar*24 Scrap*12,,ring1,[TUR-1 Lead/director 12-09] 24 bars + 12 scrap; shows once raid 2 has come (ring1_turret_on and ring1_turret_unlock_raids)
 drill_r1,Drill,1,2,IronBar*6 Scrap*4,,ring1,[INV-1 Lead 12-09] ring 1 drill: no smelter eaten; a small machine (1 slot); only with ring1_inv_slots
 belt_r1,Belt,2,0.5,IronBar*1,,ring1,[INV-1 Lead 12-09] 1 iron bar -> 2 belts at the scrap pile; a tile uses 1 belt (no ore); only with ring1_inv_slots
+bench_r1,Bench,1,2,Scrap*6,,ring1,[INV-1 Lead/director 12-09] the work bench: by hand; + Wood*ring1_bench_wood in code once wood exists (GATHER-1); only with ring1_inv_slots
 smelter_r1,Smelter,1,2,Scrap*6 Iron*10,,ring1,[W2 F5 Lead placeholder] ring 1 has no stone: the smelter is paid in scrap and iron ore

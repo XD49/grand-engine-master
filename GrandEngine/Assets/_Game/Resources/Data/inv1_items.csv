@@ -16,6 +16,12 @@ FieldMast,small,
 Sledge,small,
 HeaterII,small,
 Campfire,small,GATHER-1: skipped until the item exists
+Bench,small,the work bench (a pocket building, set down like the mast)
+Smelter,big,big machines never enter the sack: onto a sledge by the bench (inv1_sledge_big slots) or the home stock; any building not listed is big too
+Turret,big,
 Pick,worn,worn on the body: no slot
 Gun,worn,the pistol: no slot
-recipe:campfire,hand,craftable anywhere by hand (not only at the scrap pile); one row per recipe id
+recipe:pick,hand,HAND = made anywhere from the sack only; every other ring 1 recipe needs a bench (director 12-09). One row per recipe id: move a recipe by adding or deleting its row
+recipe:campfire,hand,
+recipe:clip,hand,the J clip (Fight.QueueClip)
+recipe:bench_r1,hand,the bench itself
