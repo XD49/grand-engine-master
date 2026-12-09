@@ -16,19 +16,19 @@ namespace GrandEngine
     //   the warmth drains at ring1_ration_drain_k (0.5); a small tin icon shows while it lasts. No hunger meter.
     public static class Gather
     {
-        public enum Kind : byte { Scrap, Coal, Snag, Crate }
-        public class Spot { public Kind kind; public Vector3 pos; public readonly List<OreType> left = new List<OreType>(); public bool Taken => left.Count == 0; }
+        public enum Kind : byte { Scrap, Coal, Snag, Crate, Logs } // START-1: Logs (appended), a hand pile of a little wood
+        public class Spot { public Kind kind; public Vector3 pos; public int hits; /* START-1: axe swings into a tree */ public readonly List<OreType> left = new List<OreType>(); public bool Taken => left.Count == 0; }
         public static readonly List<Spot> Spots = new List<Spot>();
         public static int Version; // the view rebuilds what it shows when this moves
         public static float RationLeft; // seconds of half drain left (player 0; co-op: per player later)
 
-        public static bool On => Ring1.On && Knobs.GetI("ring1_gather_on", 0) == 1;
+        public static bool On => Ring1.On && (Knobs.GetI("ring1_gather_on", 0) == 1 || Start1.On); // START-1 implies it
         public static float WoodK => Mathf.Clamp(Knobs.Get("ring1_wood_fuel_k", 0.4f), 0.05f, 1f);
         public static float ReachM => Mathf.Max(0.5f, Knobs.Get("ring1_gather_reach_m", 2.2f));
         public static float RationS => Mathf.Max(1f, Knobs.Get("ring1_ration_s", 180f));
         public static float DrainK => RationLeft > 0f ? Mathf.Clamp01(Knobs.Get("ring1_ration_drain_k", 0.5f)) : 1f;
         public static float EatS => Mathf.Max(0.1f, Knobs.Get("ring1_ration_eat_s", 1f));
-        public static float HoldS(Kind k) => Mathf.Max(0.1f, k == Kind.Snag ? Knobs.Get("ring1_gather_snag_s", 3f) : k == Kind.Crate ? Knobs.Get("ring1_gather_crate_s", 2f) : Knobs.Get("ring1_gather_hold_s", 0.6f));
+        public static float HoldS(Kind k) => Start1.On && k == Kind.Snag ? Start1.SwingS : Mathf.Max(0.1f, k == Kind.Snag ? Knobs.Get("ring1_gather_snag_s", 3f) : k == Kind.Crate ? Knobs.Get("ring1_gather_crate_s", 2f) : Knobs.Get("ring1_gather_hold_s", 0.6f));
 
         public static void Reset()
         {
@@ -47,17 +47,27 @@ namespace GrandEngine
             Add(rng, Kind.Coal, Knobs.GetI("ring1_gather_coal_n", 10), min, max);
             Add(rng, Kind.Snag, Knobs.GetI("ring1_gather_snag_n", 12), min, max);
             Add(rng, Kind.Crate, crates, min, max);
+            if (!Start1.On) return;
+            // START-1: what the first minutes need, near the dying fire (its own seeded draw after the usual scatter, so that stays as it was)
+            var at = Start1.FirePos;
+            float nMin = Mathf.Max(1f, Knobs.Get("ring1_zero_near_min_m", 6f)), nMax = Mathf.Max(nMin + 1f, Knobs.Get("ring1_zero_near_max_m", 18f));
+            float fMin = Mathf.Max(1f, Knobs.Get("ring1_zero_far_min_m", 12f)), fMax = Mathf.Max(fMin + 1f, Knobs.Get("ring1_zero_far_max_m", 28f));
+            Add(rng, Kind.Logs, Knobs.GetI("ring1_zero_logs_n", 9), nMin, nMax, at);
+            Add(rng, Kind.Scrap, Knobs.GetI("ring1_zero_scrap_n", 10), nMin, nMax, at);
+            Add(rng, Kind.Snag, Knobs.GetI("ring1_zero_tree_n", 4), fMin, fMax, at);
+            Add(rng, Kind.Coal, Knobs.GetI("ring1_zero_coal_n", 6), fMin, fMax, at);
         }
 
-        static void Add(System.Random rng, Kind k, int n, float min, float max)
+        static void Add(System.Random rng, Kind k, int n, float min, float max, Vector3? from = null)
         {
+            var c = from ?? Ring1.Base;
             for (int i = 0; i < n; i++)
             {
-                Vector3 p = Ring1.Base;
+                Vector3 p = c;
                 for (int tries = 0; tries < 12; tries++)
                 {
                     float a = (float)rng.NextDouble() * Mathf.PI * 2f, r = Mathf.Sqrt(Mathf.Lerp(min * min, max * max, (float)rng.NextDouble()));
-                    p = Ring1.Base + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
+                    p = c + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
                     var t = Grid.ToTile(p);
                     if (Grid.At(t) == null && !OrePatches.HasOre(t) && !Heat.WarmAt(p)) break; // never inside the warm circle, never on ore or a building
                 }
@@ -66,7 +76,8 @@ namespace GrandEngine
                 {
                     case Kind.Scrap: s.left.Add(OreType.Scrap); break;
                     case Kind.Coal: s.left.Add(OreType.Coal); break;
-                    case Kind.Snag: for (int w = 0; w < Mathf.Max(1, Knobs.GetI("ring1_gather_snag_wood", 2)); w++) s.left.Add(OreType.Wood); break;
+                    case Kind.Snag: for (int w = 0; w < Mathf.Max(1, Start1.On ? Knobs.GetI("ring1_zero_tree_wood", 6) : Knobs.GetI("ring1_gather_snag_wood", 2)); w++) s.left.Add(OreType.Wood); break; // START-1: a standing tree, much more wood
+                    case Kind.Logs: for (int w = 0; w < Mathf.Max(1, Knobs.GetI("ring1_zero_log_wood", 1)); w++) s.left.Add(OreType.Wood); break;
                     case Kind.Crate:
                         int m = 2 + rng.Next(3); var mix = new[] { OreType.Scrap, OreType.Coal, OreType.Wood };
                         for (int j = 0; j < m; j++) s.left.Add(mix[rng.Next(mix.Length)]);
@@ -90,11 +101,13 @@ namespace GrandEngine
             return best;
         }
 
-        public static string Name(Kind k) => k == Kind.Scrap ? "scrap" : k == Kind.Coal ? "coal" : k == Kind.Snag ? "snag" : "crate";
-        public static bool Fits(Spot s, Engineer en) { foreach (var t in s.left) if (Pack.Room(t, en, 0, null) > 0) return true; return false; }
+        public static string Name(Kind k) => k == Kind.Scrap ? "scrap" : k == Kind.Coal ? "coal" : k == Kind.Snag ? (Start1.On ? "tree" : "snag") : k == Kind.Logs ? "logs" : "crate";
+        public static bool Fits(Spot s, Engineer en) { if (Start1.ToolWhy(s.kind, en) != null) return false; foreach (var t in s.left) if (Pack.Room(t, en, 0, null) > 0) return true; return false; }
         public static string Hint(int i, Engineer en)
         {
             var s = Spots[i];
+            if (Start1.ToolWhy(s.kind, en) is string tool) return tool; // START-1: the missing tool
+            if (Start1.On && s.kind == Kind.Snag && Fits(s, en)) return $"Hold E: chop the tree ({s.hits}/{Start1.TreeSwings})";
             if (!Fits(s, en)) return Inv1.On ? Inv1.Full : Pack.FullSlots;
             return s.kind == Kind.Snag ? "Hold E: break the snag" : s.kind == Kind.Crate ? "Hold E: open the crate" : $"Hold E: take {Name(s.kind)}";
         }
@@ -120,6 +133,9 @@ namespace GrandEngine
             if (s.Taken) return No("nothing left");
             var v = s.pos - en.transform.position; v.y = 0f; float m = Gather.ReachM + 0.8f;
             if (v.sqrMagnitude > m * m) return No(Tune.TooFar);
+            if (Start1.ToolWhy(s.kind, en) is string tool) return No(tool); // START-1: an axe for a tree, a pick for coal
+            if (Start1.On && s.kind == Gather.Kind.Snag && s.hits + 1 < Start1.TreeSwings && Gather.Fits(s, en))
+            { s.hits++; Gather.Version++; Telemetry.Log("tree_swing", "hits", s.hits); return new CmdResult { code = 1, n = 0 }; } // a swing; the last one fells it
             int n = 0;
             for (int i = s.left.Count - 1; i >= 0; i--)
             {
@@ -130,7 +146,8 @@ namespace GrandEngine
             if (n == 0) return No(Inv1.On ? Inv1.Full : Pack.FullSlots);
             Gather.Version++;
             Telemetry.Log("gather", "kind", Gather.Name(s.kind), "n", n, "left", s.left.Count);
-            Sack.RaisePicked(n, s.pos, s.kind == Gather.Kind.Coal ? OreType.Coal : s.kind == Gather.Kind.Snag ? OreType.Wood : OreType.Scrap);
+            if (s.kind == Gather.Kind.Snag) s.hits = Start1.TreeSwings; // felled (what did not fit stays in the fallen tree)
+            Sack.RaisePicked(n, s.pos, s.kind == Gather.Kind.Coal ? OreType.Coal : s.kind == Gather.Kind.Snag || s.kind == Gather.Kind.Logs ? OreType.Wood : OreType.Scrap);
             return new CmdResult { code = 1, n = n };
         }
 
@@ -181,6 +198,9 @@ namespace GrandEngine
                         tr.transform.rotation = Quaternion.Euler(6f, 0f, 4f);
                         var br = Prim.Box("Branch", root, new Vector3(0.6f, 0.06f, 0.06f), new Vector3(0.3f, 1.6f, 0f), bark, false); br.transform.rotation = Quaternion.Euler(0f, 30f, 35f);
                         stump = Prim.Shape(PrimitiveType.Cylinder, "Stump", root, new Vector3(0.26f, 0.15f, 0.26f), new Vector3(0f, 0.15f, 0f), bark, false);
+                        break;
+                    case Gather.Kind.Logs: // START-1: three short logs
+                        for (int j = 0; j < 3; j++) { var lg = Prim.Box("Log", root, new Vector3(0.7f, 0.12f, 0.12f), new Vector3(0f, 0.07f + 0.11f * (j / 2), (j % 2 - 0.5f) * 0.14f + (j / 2) * 0.07f), new Color(0.25f, 0.17f, 0.1f), false); lg.transform.rotation = Quaternion.Euler(0f, s.pos.z * 23f % 360f, 0f); }
                         break;
                     case Gather.Kind.Crate:
                         Prim.Box("Crate", root, new Vector3(0.8f, 0.55f, 0.6f), new Vector3(0f, 0.28f, 0f), new Color(0.3f, 0.32f, 0.28f), false);

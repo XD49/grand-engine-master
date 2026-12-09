@@ -25,3 +25,8 @@ recipe:pick,hand,HAND = made anywhere from the sack only; every other ring 1 rec
 recipe:campfire,hand,
 recipe:clip,hand,the J clip (Fight.QueueClip)
 recipe:bench_r1,hand,the bench itself
+Axe,worn,START-1: worn on the body like the pick (no slot)
+HomeStove,small,START-1: set down at the home spot as soon as it is made
+Bunk,small,START-1: set down at its spot as soon as it is made
+recipe:axe_r1,hand,START-1
+recipe:stove_r1,hand,START-1 (the bench needs a standing stove)
