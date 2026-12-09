@@ -40,11 +40,31 @@ namespace GrandEngine.Tests
             Knobs.Set("ring1_look_v2", 1f); look.Step(cam, 1f);
             Assert.GreaterOrEqual(look.Pools, 1, "the fire is a pool on the ground"); Assert.LessOrEqual(look.Pools, LookV2.Max);
             Assert.AreEqual(1f, Shader.GetGlobalFloat("_GE_LookV2"));
-            Assert.Less(RenderSettings.fogEndDistance, 77f, "things sink into the fog sooner"); Assert.Less(RenderSettings.fogStartDistance, RenderSettings.fogEndDistance);
+            Assert.LessOrEqual(RenderSettings.fogEndDistance, 77f, "never further than the camera set"); Assert.Less(RenderSettings.fogStartDistance, 11f, "the fog starts sooner");
+            Assert.AreEqual(Knobs.Get("fog_far_m", 110f) * Knobs.Get("ring1_look_fog_end_frac", 0f), RenderSettings.fogEndDistance, 0.01f, "LOOK-1b: shipped 0.7 of fog_far_m (77 m)");
             RenderSettings.fogStartDistance = 2f; RenderSettings.fogEndDistance = 20f; look.Step(cam, 1.1f); // a storm's short sight is not stretched
             Assert.AreEqual(20f, RenderSettings.fogEndDistance);
             Knobs.Set("ring1_look_v2", 0f); look.Step(cam, 1.2f);
             Assert.AreEqual(0, look.Pools); Assert.AreEqual(0f, Shader.GetGlobalFloat("_GE_LookV2"));
+        }
+        // LOOK-1b: a shot's flash lights make no pool (they whited out the snow), and no light's pool is brighter than the cap
+        [Test] public void Shot_flash_makes_no_pool_unless_asked()
+        {
+            var fl = new GameObject("Muzzle"); fl.transform.position = new Vector3(1f, 1f, 1f); var l = fl.AddComponent<Light>(); l.type = LightType.Point; l.range = 5f; l.intensity = 14f;
+            var cam = camGo.GetComponent<Camera>();
+            Knobs.Set("ring1_look_v2", 1f); look.Step(cam, 1f);
+            Assert.AreEqual(1, look.Pools, "only the fire, not the muzzle flash");
+            Knobs.Set("ring1_look_pool_flash", 1f); look.Step(cam, 2f);
+            Assert.AreEqual(2, look.Pools, "with the knob at 1 the flash is a pool again");
+            Object.DestroyImmediate(fl);
+        }
+        [Test] public void A_bright_light_pool_is_capped()
+        {
+            lightGo.GetComponent<Light>().intensity = 14f; lightGo.GetComponent<Light>().color = Color.white;
+            Knobs.Set("ring1_look_v2", 1f); look.Step(camGo.GetComponent<Camera>(), 1f);
+            var c = Shader.GetGlobalVectorArray("_GE_LookCol")[0];
+            float most = Knobs.Get("ring1_look_pool_max_int", 0f) * Knobs.Get("ring1_look_pool", 0f);
+            Assert.Greater(most, 0f); Assert.LessOrEqual(c.x, most + 1e-4f); Assert.Greater(c.x, 0f);
         }
         [Test] public void Many_lights_keep_the_nearest_eight()
         {
