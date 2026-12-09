@@ -99,3 +99,4 @@
 - [Park 12-09 morning](park-12-09-morning.md) — READ FIRST after a clear: 09:30 Wed 9 Dec, ring 1 tip 959a6281, FUN-1e due 13:00 then freeze, LOOK-1 due 14:30, thu-pack held, Play 1 ~17:00
 - [Base defence turret ladder](base-defence-turret-ladder.md) — 12-09 approved: Factorio-style tower defence, stage 1 turret Thursday (warm area only, hand-loaded, raiders turn on the shooter, wreck at half price, raids to three)
 - [Weather system approved](weather-system-approved.md) — 12-09: white day, white-out blizzard, dark night; in-depth system to explore more; WX-1 Coder 3
+- [Play 1 feedback 12-09](play-1-feedback-12-09.md) — director likes the loop (Subnautica feel), this loop only; haul-home rule, scavenging, sack limits + chest crafting, slow walk + stamina, warmth reach
