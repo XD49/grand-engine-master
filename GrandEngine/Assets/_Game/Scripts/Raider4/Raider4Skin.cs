@@ -17,6 +17,7 @@ namespace GrandEngine.Raider4Bench
                 ver = Knobs.Version; eye = null;
                 armour = Resources.Load<Material>("Raider4/Skin_armour"); body = Resources.Load<Material>("Raider4/Skin_body"); joint = Resources.Load<Material>("Raider4/Skin_joint");
                 Shader.SetGlobalVector("_Raider4Skin", new Vector4(Knobs.Get("raider4_skin_frost", 0.5f), 1f / Mathf.Max(0.05f, Knobs.Get("raider4_skin_tile_m", 1f)), Knobs.Get("raider4_skin_bright", 1f), Knobs.Get("raider4_skin_frost_ny", 0.6f)));
+                Shader.SetGlobalVector("_Raider4Rim", new Vector4(Knobs.Get("ring1_enemy_min_lit", 0.15f), Knobs.Get("ring1_enemy_rim", 0.25f), Knobs.Get("ring1_enemy_rim_pow", 3f), 0f)); // FUN-1e
                 Shader.SetGlobalVector("_Raider4Joint", new Vector4(Knobs.Get("raider4_skin_joint_grey", 0.75f), Knobs.Get("raider4_skin_joint_dark", 0.8f), 0f, 0f));
                 Shader.SetGlobalVector("_Raider4Spec", new Vector4(Knobs.Get("raider4_skin_shine", 0.35f), Knobs.Get("raider4_skin_shine_tight", 24f), 0f, 0f));
             }

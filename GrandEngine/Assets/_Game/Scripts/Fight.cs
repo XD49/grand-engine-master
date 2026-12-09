@@ -1061,7 +1061,14 @@ namespace GrandEngine
             Bloom = Mathf.Min(Bloom + Knobs.Get("fight_bloom_deg", 0.08f), Knobs.Get("fight_bloom_max_deg", 2f));
             o.end = from + dir * range;
             int si = Swarm.Ray(from, dir, range, out float sd); // swarm spike: plain-data Swarmlings have no colliders
-            if (ShotRay(from, dir, si >= 0 ? sd : range, out var hit))
+            bool wh = ShotRay(from, dir, si >= 0 ? sd : range, out var hit);
+            var rg = Ring1Enemy.RayHit(from, dir, wh ? hit.distance : si >= 0 ? sd : range, out float rd); // FUN-1e: the raider as big as it looks
+            if (rg)
+            {
+                o.end = o.at = from + dir * Mathf.Max(rd, Vector3.Dot(rg.transform.position + Vector3.up * 0.8f - from, dir) - Knobs.Get("ring1_enemy_hit_spark_m", 0.45f)); o.normal = -dir; // the spark on the body, not in the air in front of the legs
+                Sides.Hit(rg.r, GunDamage * Falloff(rd), dir, Engineer.I); o.marker = o.hit = o.spark = true; o.who = rg.GetHashCode();
+            }
+            else if (wh)
             {
                 o.end = o.at = hit.point; o.normal = hit.normal;
                 float dmg = GunDamage * Falloff(hit.distance);

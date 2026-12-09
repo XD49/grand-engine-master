@@ -5,7 +5,7 @@ namespace GrandEngine.Feel
     // FEEL-1: short, dry sounds made in code (no files). Its own few voices, so it never steals one from Sfx.
     public static class FeelSound
     {
-        public static AudioClip Break, FarCall, Ting, Clang, Thud, Heart, Horn, HornHard, Wind, Exhale, Crash, Clink, Tick;
+        public static AudioClip Break, FarCall, Ting, Clang, Thud, Heart, Horn, HornHard, Wind, Exhale, Crash, Clink, Tick, Tell;
         static AudioSource[] pool; static AudioSource wind; static int next; static uint seed = 2463534242;
         static float Noise() { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return seed / 4294967296f * 2f - 1f; }
         static float Sin(float t, float f) => Mathf.Sin(2f * Mathf.PI * f * t);
@@ -31,6 +31,8 @@ namespace GrandEngine.Feel
             Crash = Make("feel crash", 0.8f, (t, k) => Noise() * Env(t, 6f) * 0.7f + Sin(t, 58f - 20f * k) * Env(t, 7f) * 0.8f + Sin(t, 233f) * Env(t, 14f) * 0.25f);
             Clink = Make("feel clink", 0.25f, (t, k) => (Sin(t, 2637f) * 0.5f + Sin(t, 3951f) * 0.3f + Sin(t, 5274f) * 0.15f) * Env(t, 22f));
             Tick = Make("feel tick", 0.05f, (t, k) => Sin(t, 1500f) * Env(t, 110f) * 0.8f);
+            // FUN-1e: the raider's strike tell, 0.3 s: a hard metal whine that climbs (220 to 880 Hz) and stops dead as the strike lands
+            float tph = 0f; Tell = Make("feel tell", 0.3f, (t, k) => { tph += (220f + 660f * k * k) / 44100f; float s = Mathf.Sin(2f * Mathf.PI * tph) * 0.55f + Mathf.Sin(4f * Mathf.PI * tph) * 0.25f + Mathf.Sin(6f * Mathf.PI * tph) * 0.12f; return s * Mathf.Clamp01(t * 80f) * Mathf.Clamp01((1f - k) * 14f) * (0.6f + 0.4f * k); });
             // FUN-1 kill: a heavy crack (noise snap + low body) and then a clatter of pieces landing (short metal knocks, falling off)
             uint cs = 911u; float CR() { cs ^= cs << 13; cs ^= cs >> 17; cs ^= cs << 5; return cs / 4294967296f; }
             var knocks = new float[9]; var kf = new float[9]; for (int i = 0; i < 9; i++) { knocks[i] = 0.16f + 0.08f * i + 0.06f * CR(); kf[i] = 700f + 1600f * CR(); }

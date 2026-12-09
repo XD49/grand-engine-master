@@ -141,6 +141,7 @@ namespace GrandEngine
             if (on && k <= 0f) return;
             if (on && !tellM) { tellM = Prim.Emissive(new Color(1f, 0.35f, 0.15f)); tellM.SetColor("_EmissionColor", new Color(1f, 0.3f, 0.1f) * k); }
             tellOn = on;
+            EyeFlare(on); // FUN-1e
             if (flashT <= 0) Unflash();
         }
 
