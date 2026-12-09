@@ -100,3 +100,4 @@
 - [Base defence turret ladder](base-defence-turret-ladder.md) — 12-09 approved: Factorio-style tower defence, stage 1 turret Thursday (warm area only, hand-loaded, raiders turn on the shooter, wreck at half price, raids to three)
 - [Weather system approved](weather-system-approved.md) — 12-09: white day, white-out blizzard, dark night; in-depth system to explore more; WX-1 Coder 3
 - [Play 1 feedback 12-09](play-1-feedback-12-09.md) — director likes the loop (Subnautica feel), this loop only; haul-home rule, scavenging, sack limits + chest crafting, slow walk + stamina, warmth reach
+- [Inventory + campfire](inventory-and-campfire.md) — 12-09 approved to try: 10 slots with stacks, big machines sledge only, bench uses chests; campfire (wood) before the field burner
