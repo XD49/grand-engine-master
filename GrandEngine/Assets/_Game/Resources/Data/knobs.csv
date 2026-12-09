@@ -2032,5 +2032,5 @@ ring1_fire_shrink_min,0.35,"ZERO-1 polish 1: the share of warm reach / light / f
 ring1_zero_drain_k,1.2,"ZERO-1 polish 2 (only under ring1_fire_only): replaces ring1_warm_drain_k; a full warmth meter (ring1_warm_s 90) lasts 90/1.2 = 75 s on a white day, so a 50-60 s trip out and back is safe"
 ring1_zero_night_cold,1.6,"ZERO-1 polish 2 (only under ring1_fire_only): replaces ring1_wx_night_cold (unset = 1 = as day); at 1.6 a full meter lasts 47 s at night (a blizzard is 2 = 37 s)"
 ring1_zero_far_on,0,"ZERO-1 polish 3: 1 = a wreck, a mast, a broken tower and a far lamp (night only) stand out past a safe trip as grey shapes; nothing to do there; on under ring1_fire_only"
-ring1_zero_far_m,80,"ZERO-1 polish 3: about how far out the far shapes stand from the fire, m (x1.05..1.4 each); white-day fog sight is 85 m (ring1_wx_day_sight_m)"
+ring1_zero_far_m,55,"ZERO-1 polish 3: about how far out the far shapes stand from the fire, m (x1.05..1.2 each); white-day fog sight is 85 m (ring1_wx_day_sight_m), so past ~75 m they cannot be seen from the fire"
 ring1_zero_far_light,3,"ZERO-1 polish 3: the far lamp light at full night"

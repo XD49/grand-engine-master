@@ -42,7 +42,8 @@ namespace GrandEngine
                         if (f.Coal < f.Limit && zt < 200f) { z = 1; target = -1; skip.Clear(); return; } // not full yet: more sticks
                         Log($"ZERO fire fed: fuel {f.FuelS:0} s (share {f.FuelK:0.00}), sticks left {en.CountOf(OreType.Wood)}, warmth {P.warm:0}");
                         if (!Still("z02_fire_full")) return;
-                        ZNext("trip day"); outDir = Bearing(20f);
+                        if (!Face(en, f, 20f, "z02b_far_wreck")) return; // polish 3: the wreck from the fire
+                        ZNext("trip day"); outDir = Bearing(65f); // zrun1: 20 deg walked into the wreck
                     }
                     return;
                 case 3: if (Trip(en, f, "day", "z03_day", "z04_day_far_lookback")) { ZNext("fire burns down"); Time.timeScale = 4f; } return;
@@ -58,20 +59,38 @@ namespace GrandEngine
                     if (!Go(f.Centre, 1.6f)) return;
                     if (en.CountOf(OreType.Wood) > 0 && f.Coal < f.Limit && Time.frameCount % 15 == 0) Cmds.Put(f.id, OreType.Wood, 1);
                     if ((f.Coal >= f.Limit || en.CountOf(OreType.Wood) == 0) && P.warm >= WarmthMeter.FullS - 1f)
-                    { Log($"ZERO fire fed again: fuel {f.FuelS:0} s"); Storm.Force(0.01f); ZNext("trip blizzard"); outDir = Bearing(110f); }
+                    { Log($"ZERO fire fed again: fuel {f.FuelS:0} s"); Storm.Force(0.01f); ZNext("trip blizzard"); outDir = Bearing(160f); }
                     return;
                 case 7:
                     if (zt < 25f && Weather.ColdMult < 1.9f) { if (Storm.Left <= 0f && Storm.ToNext > 1f) Storm.Force(0.01f); return; } // the blizzard comes in
-                    if (Trip(en, f, "blizzard", "z07_blizzard", "z08_blizzard_far_lookback")) { Storm.Left = 0f; Storm.ToNext = 1e6f; Weather.Set(Weather.DayS + Weather.TurnS + 30f); ZNext("trip night"); outDir = Bearing(200f); }
+                    if (Trip(en, f, "blizzard", "z07_blizzard", "z08_blizzard_far_lookback")) { Storm.Left = 0f; Storm.ToNext = 1e6f; Weather.Set(Weather.DayS + Weather.TurnS + 30f); ZNext("trip night"); outDir = Bearing(255f); }
                     return;
                 case 8:
                     if (zt < 4f) return;
+                    if (!Face(en, f, 300f, "z09b_far_lamp")) return; // polish 3: the far lamp by night
                     if (Trip(en, f, "night", "z09_night", "z10_night_far_lookback")) ZNext("end");
                     return;
                 default:
                     Log("ZERO TRIPS: " + string.Join(" | ", trips));
                     Finish(); return;
             }
+        }
+
+        // stand at the fire, turn to a bearing (a short step that way, then back), still
+        static float faceT = -1f;
+        static bool Face(Engineer en, Campfire f, float deg, string still)
+        {
+            if (stillsDone.Contains(still)) return true;
+            if (faceT < 0f) faceT = Time.time;
+            In.FakeMove = Vector2.zero;
+            if (IsoCamera.I) // the camera follows the mouse, not the walk (zrun4); setting its yaw fields did not turn it either (zrun5): open
+            {
+                var ty = typeof(IsoCamera); var fl = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                ty.GetField("yaw", fl)?.SetValue(IsoCamera.I, deg); ty.GetField("yawTarget", fl)?.SetValue(IsoCamera.I, deg);
+            }
+            if (Time.time - faceT < 2.5f) return false; // the camera swings round
+            if (!Still(still)) return false;
+            faceT = -1f; return true;
         }
 
         static void ZNext(string name) { Next(name); z++; zt = 0f; turned = false; outT = 0f; target = -1; }
@@ -100,9 +119,10 @@ namespace GrandEngine
                 if (!warmHere && leftS <= outT + 5f) { turned = true; zt = 0f; Log($"ZERO TRIP {wx}: TURN at {outT:0} s out, {outM:0} m from the fire, meter {P.warm:0} ({leftS:0} s left)"); }
                 return false;
             }
-            if (zt > 1.2f && !stillsDone.Contains(stillBack)) { In.FakeMove = Vector2.zero; if (!Still(stillBack)) return false; }
-            if (!Go(f.Centre, Mathf.Max(1.6f, f.StoveWarmM * 0.5f))) return false;
-            float total = Time.time - tripStart;
+            if (zt > 3f && !stillsDone.Contains(stillBack)) { In.FakeMove = Vector2.zero; if (!Still(stillBack)) return false; } // zrun1: at 1.2 s the camera still looked out
+            float home = Flat(p, f.Centre);
+            if (home > 2.5f) { Go(f.Centre, 2f); return false; } // arrive by the distance itself
+            float total = Time.time - tripStart; Log($"ZERO TRIP {wx}: home, {home:0.0} m from the fire");
             string line = $"{wx}: out {outT:0} s / {outM:0} m, round trip {total:0} s, meter on arrival {P.warm:0} s, downs so far {deaths}";
             trips.Add(line); Log("ZERO TRIP " + line);
             return true;

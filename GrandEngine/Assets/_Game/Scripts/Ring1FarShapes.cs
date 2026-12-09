@@ -8,7 +8,9 @@ namespace GrandEngine
     public static class Ring1FarShapes
     {
         public static bool On => Ring1.On && Knobs.GetI("ring1_zero_far_on", 0) == 1;
-        public static float DistM => Mathf.Max(10f, Knobs.Get("ring1_zero_far_m", 80f));
+        // zrun1: at 80 m (84-112 m each) the white-day fog (85 m) hid all of them from the fire; at 62 m (65-74 m) they show on a white
+        // day, beyond a safe blizzard (46 m) or night (57 m) trip, but inside a white-day one (95 m out); zrun3: 62 m read too faint, 55 m
+        public static float DistM => Mathf.Max(10f, Knobs.Get("ring1_zero_far_m", 55f));
         static GameObject root; static Light far; static Renderer farLamp;
 
         public static void Reset() { if (root) Object.Destroy(root); root = null; far = null; farLamp = null; }
@@ -36,7 +38,7 @@ namespace GrandEngine
             Box("Stub", t, new Vector3(6f, 13f, 6f), new Vector3(0f, 6.5f, 0f), dark, new Vector3(0f, 30f, 3f));
             Box("Top", t, new Vector3(4f, 3f, 2f), new Vector3(1f, 14f, 0f), grey, new Vector3(0f, 30f, -14f));
             // 4 the faint far light: a lamp on a pole that glows only at night (Draw)
-            var l = At("FarLight", fire, 300f, d * 1.4f);
+            var l = At("FarLight", fire, 300f, d * 1.15f);
             Box("Pole", l, new Vector3(0.3f, 9f, 0.3f), new Vector3(0f, 4.5f, 0f), dark, Vector3.zero);
             var lamp = Box("Lamp", l, new Vector3(0.7f, 0.7f, 0.7f), new Vector3(0f, 9.2f, 0f), new Color(1f, 0.75f, 0.4f), Vector3.zero);
             farLamp = lamp.GetComponent<Renderer>();
