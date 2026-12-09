@@ -51,6 +51,7 @@ namespace GrandEngine
                 items.Add(load[i]); load.RemoveAt(i); n++;
             }
             if (n == 0) return 0;
+            Version++; // INV-1b (Coder 3 find): the view redraws its cubes on a pour
             Touch(); // wakes it (and the belt in front)
             Telemetry.Log("hopper_pour", "n", n, "held", items.Count);
             return n;

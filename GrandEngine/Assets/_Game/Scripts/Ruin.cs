@@ -65,6 +65,7 @@ namespace GrandEngine
             if (b is Drill d) r.dep = d.deposit;
             if (b is Stove st) r.stove = st.PointName;
             if (b is FieldMast) r.stove = FieldMast.PointNameC; // R13
+            if (b is Bench) r.stove = Bench.PointNameC; // INV-1b: a repair brings the bench back
             if (b is Hopper) r.stove = Hopper.PointNameC; // W1: so a repair brings the hopper back, not a chest
             foreach (var t in b.Tiles()) r.tiles.Add(t);
             // the red outline around the footprint

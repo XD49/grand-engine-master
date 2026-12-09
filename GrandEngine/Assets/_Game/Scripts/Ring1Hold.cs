@@ -35,6 +35,7 @@ namespace GrandEngine
         {
             Craft.Recipe rec = r.stove == FieldBurner.PointNameC ? Craft.ForItem(OreType.FieldBurner)
                 : r.stove == FieldMast.PointNameC ? Craft.ForItem(OreType.FieldMast)
+                : r.stove == Bench.PointNameC ? Craft.ForItem(OreType.Bench) // INV-1b
                 : r.stove == HomeHeat.PointNameC ? null : Craft.For(r.kind);
             int n = 0; if (rec != null && rec.ins != null) n = rec.ins.Length;
             return n;
@@ -74,7 +75,7 @@ namespace GrandEngine
         public const float SlackM = 0.5f;
         public static bool InReach(Ruin r, Vector3 p, float slack = 0f) { var v = Grid.ToWorld(r.origin) - p; v.y = 0f; float m = kReach.V + slack; return v.sqrMagnitude <= m * m; }
         public static bool InReach(Stove s, Vector3 p, float slack = 0f) { var v = s.Centre - p; v.y = 0f; float m = s.StoveReachM + slack; return v.sqrMagnitude <= m * m; }
-        public static string RuinName(Ruin r) => r.stove == HomeHeat.PointNameC ? "home heat source" : r.stove == FieldBurner.PointNameC ? "field burner" : r.stove == FieldMast.PointNameC ? "field mast" : GameState.BNames[(int)r.kind].Replace(" x2", "").ToLower();
+        public static string RuinName(Ruin r) => r.stove == HomeHeat.PointNameC ? "home heat source" : r.stove == FieldBurner.PointNameC ? "field burner" : r.stove == FieldMast.PointNameC ? "field mast" : r.stove == Bench.PointNameC ? "bench" : GameState.BNames[(int)r.kind].Replace(" x2", "").ToLower();
         public static string Hint(Engineer en, Stove s, Ruin r)
         {
             if (s != null) return HasCoal(s, en) ? "Hold E: relight it" : "Out. It needs coal to relight (in it or in your sack)";
@@ -113,6 +114,7 @@ namespace GrandEngine
             if (bars > 0 && en.CountOf(OreType.IronBar) < bars) return No($"Repair: {bars} bars + {cost} scrap");
             if (!Grid.Free(r.origin)) return No("Tile is taken");
             if (r.stove == FieldMast.PointNameC) FieldMast.Make(r.origin); // R13
+            else if (r.stove == Bench.PointNameC) Bench.Make(r.origin); // INV-1b
             else if (r.stove == Hopper.PointNameC) Hopper.Make(r.origin, r.dir); // W1: the base's hopper again (was a plain chest: no sack or sledge could empty)
             else if (r.stove != null) // a stove comes back cold and empty: feed it, then relight it
             {

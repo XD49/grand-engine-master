@@ -541,14 +541,15 @@ namespace GrandEngine
                 if (DropOn(row1R[i])) { Quick.Set(i, CursorK); CursorK = -1; continue; } // PF-3 item 9
                 if (hotbarK > 0.9f) uiRects.Add(r);
                 var keyR = new Rect(r.x + 5 * s, r.y + 2 * s, 30 * s, 18 * s);
-                bool on = ki >= 0 && (!bld || Tech.Unlocked[ki] || GameState.Stock[ki] > 0);
+                int sled = bld && ki >= 0 ? Inv1.OnSledgeNear((BKind)ki) : 0; // INV-1b: big machines on a sledge near you count
+                bool on = ki >= 0 && (!bld || Tech.Unlocked[ki] || GameState.Stock[ki] + sled > 0);
                 if (ki < 0 || !on) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, KeyDigits[i], nl); continue; } // C1-5: locked = empty
-                int cnt = Item.Count(ki);
+                int cnt = Item.Count(ki) + sled;
                 if (!on) Fill(r, A(CHaze, 0.8f));
                 else Slot(r, Item.ColorOf(ki), ItemLabel(ki), Num(cnt), cnt == 0, selK, bld ? Icon((BKind)ki) : null);
                 GUI.Label(keyR, KeyDigits[i], nl);
                 if (r.Contains(Event.current.mousePosition)) // brief 7 GC: the tip text is built only under the mouse (Hover ignores it elsewhere)
-                    Hover(r, on ? $"{Item.Name(ki)}: {cnt} " + (bld ? "in stock" + (cnt == 0 ? "  (craft more: TAB)" : "") : "in the pack") + "\nRight-click clears the slot."
+                    Hover(r, on ? $"{Item.Name(ki)}: {cnt} " + (bld ? "in stock" + (sled > 0 ? $" ({sled} on the sledge)" : "") + (cnt == 0 ? "  (craft more: TAB)" : "") : "in the pack") + "\nRight-click clears the slot."
                                 : Tech.LockedText((BKind)ki), ki);
                 int c = Clicked(r);
                 if (c == 0 && on) { if (bld) { b.sel = (BKind)ki; b.on = true; Quick.Held2 = -1; } else Quick.Hold(ki); }
