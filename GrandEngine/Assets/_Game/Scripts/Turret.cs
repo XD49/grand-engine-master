@@ -34,7 +34,8 @@ namespace GrandEngine
         {
             if (t.useRound == null) t.useRound = t.UseRound;
             var v = Views.Get(t.id) as TurretView;
-            TurretFire.Step(t.id, t.Centre, ref t.yaw, ref t.targetId, t.PowerNow > 0f, t.useRound, v ? v.Muzzle : null, Sim.Dt);
+            bool heated = Turret1.On ? !Turret1.Cold(t) : t.PowerNow > 0f; // TUR-1: under ring1_turret_on the warm field, not the old power
+            TurretFire.Step(t.id, t.Centre, ref t.yaw, ref t.targetId, heated, t.useRound, v ? v.Muzzle : null, Sim.Dt);
         }
 
         public bool Empty => rounds <= 0;
@@ -48,6 +49,7 @@ namespace GrandEngine
         {
             var t = new Turret { kind = BKind.Turret, origin = origin, size = new Vector2Int(Size, Size), dir = 0, yaw = (dir & 3) * 90f };
             Grid.Register(t);
+            Turret1.Setup(t); // TUR-1: its own building hp (ring1_turret_hp) under ring1_turret_on
             Views.Spawn<TurretView>(t, "Turret", t.Centre);
             All.Add(t);
             return t;
@@ -107,6 +109,7 @@ namespace GrandEngine
                 pivot = Find(go.transform, "TUR_Pivot");
                 Muzzle = Find(go.transform, "TUR_Muzzle");
                 AmmoIn = Find(go.transform, "TUR_AmmoIn");
+                FindArtNodes(go.transform); // TUR-1: Art's s1 model adds these; the grey box has none
                 foreach (var col in go.GetComponentsInChildren<Collider>(true)) Destroy(col);
                 if (pivot) FixMuzzle();
             }
@@ -133,6 +136,76 @@ namespace GrandEngine
         protected override void Draw(float dt)
         {
             if (pivot && !b.wrecked) pivot.rotation = Quaternion.Euler(0, T.yaw - restYaw, 0) * pivotRest;
+            if (Turret1.On) DrawTur1(); // TUR-1
+        }
+
+        // ---- TUR-1: the empty and cold signs (icons, no text), the frost tint, and Art's optional nodes ----
+        Transform pinion, emptyFlag; Transform[] clipNodes; Quaternion pinionRest;
+        SpriteRenderer emptySign, coldSign; bool tinted; static Sprite clipSprite, frostSprite;
+        static readonly Color Ember = new Color(1f, 0.32f, 0.12f), Frost = new Color(0.7f, 0.86f, 1f);
+        void FindArtNodes(Transform root)
+        {
+            pinion = Find(root, "TUR_YawPinion"); if (pinion) pinionRest = pinion.localRotation;
+            emptyFlag = Find(root, "TUR_EmptyFlag");
+            var cl = new System.Collections.Generic.List<Transform>();
+            for (int i = 1; i <= 3; i++) { var c = Find(root, "TUR_Clip_" + i); if (c) cl.Add(c); }
+            clipNodes = cl.Count > 0 ? cl.ToArray() : null;
+        }
+        void DrawTur1()
+        {
+            bool cold = Turret1.Cold(T), empty = T.Empty && !b.wrecked;
+            if (pinion) pinion.localRotation = pinionRest * Quaternion.Euler(0f, -T.yaw * 6f, 0f); // Art s1: 6 pinion turns per head turn, the opposite way
+            if (emptyFlag) emptyFlag.gameObject.SetActive(empty);
+            if (clipNodes != null) { int shown = Mathf.CeilToInt(T.rounds * clipNodes.Length / (float)Mathf.Max(1, Turret.RoundsMax) - 1e-4f); for (int i = 0; i < clipNodes.Length; i++) clipNodes[i].gameObject.SetActive(i < shown); } // Art s1: rounds left by thirds
+            if (!Application.isPlaying) return;
+            if (empty && !emptySign) emptySign = Sign("TUR1_EmptySign", ClipSprite(), Ember);
+            if (cold && !coldSign) coldSign = Sign("TUR1_ColdSign", FrostSprite(), Frost);
+            if (emptySign) emptySign.gameObject.SetActive(empty && !cold);
+            if (coldSign) coldSign.gameObject.SetActive(cold && !b.wrecked);
+            var cam = Camera.main;
+            foreach (var s in new[] { emptySign, coldSign }) if (s && s.gameObject.activeSelf && cam) s.transform.rotation = cam.transform.rotation; // face the camera
+            if (cold != tinted) { tinted = cold; Tint(cold); }
+        }
+        SpriteRenderer Sign(string name, Sprite sp, Color c)
+        {
+            var g = new GameObject(name); g.transform.SetParent(transform, false); g.transform.localPosition = new Vector3(0f, 2.7f, 0f); g.transform.localScale = Vector3.one * 0.9f;
+            var r = g.AddComponent<SpriteRenderer>(); r.sprite = sp; r.color = c; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return r;
+        }
+        void Tint(bool on)
+        {
+            var mpb = new MaterialPropertyBlock();
+            foreach (var r in GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (!on) { r.SetPropertyBlock(null); continue; }
+                var m = r.sharedMaterial; var baseC = m && m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m && m.HasProperty("_Color") ? m.GetColor("_Color") : Color.white;
+                mpb.Clear(); var c = Color.Lerp(baseC, Frost, 0.55f); mpb.SetColor("_BaseColor", c); mpb.SetColor("_Color", c); r.SetPropertyBlock(mpb);
+            }
+        }
+        static Sprite ClipSprite()
+        {
+            if (clipSprite) return clipSprite;
+            var tex = Resources.Load<Texture2D>("UI/Items/ICON_item_clips_v01");
+            clipSprite = tex ? Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), tex.width) : FrostSprite();
+            return clipSprite;
+        }
+        // a plain six-armed star, drawn once in code (no art file for frost yet)
+        static Sprite FrostSprite()
+        {
+            if (frostSprite) return frostSprite;
+            const int N = 32; var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[N * N];
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float dx = x - (N - 1) * 0.5f, dy = y - (N - 1) * 0.5f, r = Mathf.Sqrt(dx * dx + dy * dy); bool on = false;
+                    if (r < N * 0.47f) for (int a = 0; a < 3; a++) { float ang = a * Mathf.PI / 3f; float d = Mathf.Abs(dx * Mathf.Sin(ang) - dy * Mathf.Cos(ang)); if (d < 1.6f) on = true; }
+                    if (r < 3f) on = true;
+                    px[y * N + x] = on ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 0);
+                }
+            tex.SetPixels32(px); tex.Apply();
+            frostSprite = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), N);
+            return frostSprite;
         }
 
         // v01's TUR_Muzzle exports at the foot of the pivot (its parent offset is lost). If it is not out along the barrel,

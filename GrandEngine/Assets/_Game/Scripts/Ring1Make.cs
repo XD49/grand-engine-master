@@ -27,6 +27,8 @@ namespace GrandEngine
         public static bool Shows(Craft.Recipe r)
         {
             if (!Ring1.On || r.ins == null || r.ins.Length == 0) return true;
+            if (r.id == Turret1.RecipeId) return Turret1.Unlocked; // TUR-1: the ring 1 turret only once raid 2 has come (and ring1_turret_on)
+            if (Turret1.Shows(r) is bool tur) return tur; // TUR-1: the old turret row hidden under the switch
             if (r.id == "belt") return false; // R14 (Lead call): ring 1 belts are paid in ore per tile (R7), the old bar + gear recipe is hidden
             foreach (var t in r.ins) if (Held.Contains(t)) return true;
             return false;
@@ -37,7 +39,7 @@ namespace GrandEngine
         {
             if (!Ring1.On || Held.Contains(t)) return;
             var opened = new List<string>();
-            void Look(Craft.Recipe[] rs) { foreach (var r in rs) if (Has(r) && !Shows(r) && System.Array.IndexOf(r.ins, t) >= 0) opened.Add(r.name.Replace(" x2", "")); }
+            void Look(Craft.Recipe[] rs) { foreach (var r in rs) if (Has(r) && !Shows(r) && r.id != Turret1.RecipeId && System.Array.IndexOf(r.ins, t) >= 0) opened.Add(r.name.Replace(" x2", "")); } // TUR-1: the turret opens by raids, not by a held material (its own line)
             Look(Craft.Parts); Look(Craft.Builds);
             Held.Add(t);
             if (opened.Count == 0) return;
