@@ -94,13 +94,16 @@ namespace GrandEngine.Explore
             w.rz0 = w.Size * (0.38f + 0.24f * F()); w.rlen = w.Size * (0.7f + 0.6f * F()); w.rph = F() * 6.283f;
             int passes = Mathf.Min(1 + r.Next(2), (int)K("pass_max"));
             for (int i = 0; i < passes; i++) w.PassX.Add(w.Size * (passes == 1 ? 0.25f + 0.5f * F() : 0.15f + 0.25f * F() + 0.45f * i));
-            float best = float.MaxValue; // the lake: the lowest of a few spots well clear of the ridge
+            float best = float.MaxValue, bestIn = float.MaxValue; var lakeIn = Vector2.zero; // the lake: the lowest of a few spots well clear of the ridge
+            float le8 = K("ice_on") > 0.5f ? K("lake_edge_m") : 0f; // EXP-8: and, when there is one, the lowest that keeps clear of the world's edge (room for the ice crossing's lights)
             for (int i = 0; i < 64; i++)
             {
                 var c = In(w.LakeR + w.shore + 10f);
                 if (w.RidgeDist(c.x, c.y) < w.Half + w.LakeR + w.shore + 30f) continue;
                 float h = w.Roll(c.x, c.y); if (h < best) { best = h; w.Lake = c; }
+                if (h < bestIn && c.x >= le8 && c.y >= le8 && c.x <= w.Size - le8 && c.y <= w.Size - le8 && w.RidgeDist(c.x, c.y) >= w.Half + w.LakeR + w.shore + 90f) { bestIn = h; lakeIn = c; }
             }
+            if (le8 > 0f && bestIn < float.MaxValue) w.Lake = lakeIn;
             if (best == float.MaxValue) w.Lake = Vector2.one * -1e5f; // no room: no lake (the tests would say so)
             w.LakeY = best == float.MaxValue ? 0f : best - K("lake_sink_m");
             w.MakeBumps(seed);
@@ -118,6 +121,54 @@ namespace GrandEngine.Explore
                     var p = In(edge); if (!w.Open(p, 10f) || w.Near(p, gap, true)) continue;
                     w.Spots.Add(new Spot { kind = k, p = w.At(p) }); break;
                 }
+            // EXP-8: the start stands a walk from the lake (explore_start_lake_min_m..max_m), so every seed's route can reach the shore
+            // by its second light and cross the ice. A start outside that band is moved by its own dice (the rest of the world stays).
+            if (K("ice_on") > 0.5f && w.Lake.x > -1e4f && w.Spots.Count > 0 && w.Spots[0].kind == Start)
+            {
+                var s0 = w.Spots[0]; float lo = K("start_lake_min_m"), hi = K("start_lake_max_m"), dl = (new Vector2(s0.p.x, s0.p.z) - w.Lake).magnitude;
+                // the crossing's ground from this start: a light can stand on the near shore in a straight walk, the far shore is open
+                // and on the map, and there is room to one side for the light the crossing skips
+                float le = K("land_edge_m"), rs = w.LakeR + K("lake_shore_m") + 40f;
+                bool Land8(Vector2 q) => q.x >= le && q.y >= le && q.x <= w.Size - le && q.y <= w.Size - le && w.Open(q, 25f) && w.Slope(q.x, q.y) <= 0.25f;
+                Vector2 Rot(Vector2 v, float deg) { float c = Mathf.Cos(deg * Mathf.Deg2Rad), s = Mathf.Sin(deg * Mathf.Deg2Rad); return new Vector2(v.x * c - v.y * s, v.x * s + v.y * c); }
+                // how good the crossing's ground is from this start (0 = no crossing): lights on the near shore in a straight walk,
+                // the far shore across the ice, and the skipped light a leg from both, for the legs the dice may deal
+                float[] lg8 = { K("leg_m"), K("leg_long_m"), K("leg_short_m") };
+                int IceScore(Vector2 s)
+                {
+                    var u = (w.Lake - s).normalized; int nearOk = 0, farOk = 0, bOk = 0;
+                    for (int k = -2; k <= 2; k++) { var a = w.Lake - Rot(u, k * 12f) * rs; if (Land8(a) && w.Straight(s, a)) nearOk++; var c = w.Lake + Rot(u, k * 12f) * rs; if (Land8(c)) farOk++; }
+                    Vector2 A = w.Lake - u * rs;
+                    for (int sd = -1; sd <= 1; sd += 2) for (int ci = -1; ci <= 1; ci += 2) for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++)
+                    {
+                        if (i == j && i != 0) continue; var C = w.Lake + Rot(u, ci * 20f) * rs; float dAC = (C - A).magnitude, rb = lg8[i] * 0.97f, rc = lg8[j] * 0.97f;
+                        if (rb + rc < dAC + K("ice_save_m") || Mathf.Abs(rb - rc) >= dAC) continue;
+                        float x = (rb * rb - rc * rc + dAC * dAC) / (2f * dAC), y = Mathf.Sqrt(Mathf.Max(0f, rb * rb - x * x)); var ac = (C - A) / dAC; var B = A + ac * x + new Vector2(-ac.y, ac.x) * y * sd;
+                        if (Land8(B) && w.Straight(A, B) && w.Straight(B, C) && w.Chord(A, B) < 4f && w.Chord(B, C) < 4f) bOk++;
+                    }
+                    return nearOk >= 2 && farOk >= 3 && bOk >= 2 ? nearOk * 2 + farOk + Mathf.Min(bOk, 10) : 0;
+                }
+                bool IceOk(Vector2 s) => IceScore(s) >= 14;
+                if (hi > lo && (dl < lo || dl > hi || !IceOk(new Vector2(s0.p.x, s0.p.z))))
+                {
+                    var r8 = new System.Random(seed + 71); w.Spots.RemoveAt(0); bool moved = false; int best8 = 0, seen8 = 0; var bestP = Vector2.zero;
+                    for (int t = 0; t < 4000 && seen8 < 400; t++) // the best ground of the first few hundred places that will do
+                    {
+                        float a = (float)r8.NextDouble() * 6.2832f, rd = Mathf.Lerp(lo, hi, (float)r8.NextDouble()); var p = w.Lake + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * rd;
+                        if (p.x < edge || p.y < edge || p.x > w.Size - edge || p.y > w.Size - edge || !w.Open(p, 10f) || w.Near(p, gap, true)) continue;
+                        seen8++; int sc = IceScore(p); if (sc > best8) { best8 = sc; bestP = p; }
+                    }
+                    if (best8 > 0) { s0.p = w.At(bestP); moved = true; }
+                    w.StartNote = $"start moved (ground score {best8} of {seen8} places), lake at {w.Lake.x:0},{w.Lake.y:0}, ridge {w.RidgeDist(w.Lake.x, w.Lake.y):0} m from it, start {bestP.x:0},{bestP.y:0}";
+                    for (int t = 0; t < 6000 && !moved; t++)
+                    {
+                        float a = (float)r8.NextDouble() * 6.2832f, rd = Mathf.Lerp(lo, hi, (float)r8.NextDouble()); var p = w.Lake + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * rd;
+                        if (p.x < edge || p.y < edge || p.x > w.Size - edge || p.y > w.Size - edge || !w.Open(p, 10f) || w.Near(p, gap * (t < 3000 ? 1f : 0.5f), true)) continue;
+                        s0.p = w.At(p); moved = true;
+                    }
+                    w.Spots.Insert(0, s0);
+                }
+            }
             var groves = new List<Vector2>(); // giant trees: a few groves plus some lone ones
             float gr = K("grove_r_m");
             for (int t = 0; t < 400 && groves.Count < (int)K("grove_count"); t++) { var p = In(edge + gr); if (w.Open(p, gr * 0.5f)) groves.Add(p); }
@@ -204,7 +255,7 @@ namespace GrandEngine.Explore
         // before it along a straight walkable line and further out: a mast, then the wreck (a coal seam), then the ring (an ore seam).
         // Each one's light is a warm spot. The last far thing is a second mast whose light lies: it hangs off the start or a chain
         // link (the dice pick), one leg away, and is cold.
-        public string RouteDiag = ""; int dA, dB; // why a go of the route dice failed (for the numbers tool)
+        public string RouteDiag = "", StartNote = "start as the old dice put it"; int dA, dB, dP, dE, dO, dG, dC, dS, dF; // why a go of the route dice failed (for the numbers tool)
         void MakeRoute(int seed)
         {
             int n = (int)K("land_count"); if (n <= 0) return;
@@ -225,13 +276,15 @@ namespace GrandEngine.Explore
                     int tier = t / 3000; float j = tier >= 2 ? Mathf.Max(jit, 0.3f) : jit, outMin = outFrom < 0f ? 0f : tier == 3 ? len * 0.6f : outFrom + len * (tier == 0 ? K("leg_out") : 0.1f);
                     float a = F() * 6.2832f, r = len * Mathf.Lerp(1f - j, 1f, F()), yaw = F() * 360f; var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a)); var p = from + dir * r;
                     if (pick != null) { p = pick(); r = (p - from).magnitude; dir = (p - from) / Mathf.Max(0.01f, r); } // (the ice crossing lays its lights out itself)
-                    if (p.x < edge || p.y < edge || p.x > Size - edge || p.y > Size - edge || !Open(p, 25f) || (p - s0).magnitude < outMin) continue;
+                    if (pick != null && p.x < 0f) { dP++; continue; }
+                    if (p.x < edge || p.y < edge || p.x > Size - edge || p.y > Size - edge || !Open(p, 25f)) { dE++; continue; }
+                    if ((p - s0).magnitude < outMin) { dO++; continue; }
                     dA++; if (extra != null && !extra(p)) continue; dB++;
-                    if (Near(p, clear, true) || Near(p, 14f, false) || Slope(p.x, p.y) > 0.25f || !Straight(from, p)) continue;
+                    if (Near(p, clear, true) || Near(p, 14f, false) || Slope(p.x, p.y) > 0.25f || !Straight(from, p)) { dG++; continue; }
                     bool close = false; foreach (var l in Lands) close |= (new Vector2(l.p.x, l.p.z) - p).magnitude < Mathf.Min(gap, r * 0.9f); // (the light that lies hangs nearer its link than the gap)
-                    if (close) continue;
+                    if (close) { dC++; continue; }
                     var lightAt = At(p) + Vector3.up * LightUp(kind);
-                    if (tier < 2 && LightSeen(eye, lightAt) < K("glow_seen")) continue;
+                    if (tier < 2 && LightSeen(eye, lightAt) < K("glow_seen")) { dS++; continue; }
                     if (lie)
                     {
                         if (Vector2.Dot(dir, (next - from).normalized) > side || Vector2.Dot(dir, (prev - from).normalized) > side) continue;
@@ -239,7 +292,7 @@ namespace GrandEngine.Explore
                     }
                     RouteTier = Mathf.Max(RouteTier, tier);
                     var ax = new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad)); var q3 = At(p); // ax: the thing's long axis on the ground
-                    var sm = p + new Vector2(ax.y, -ax.x) * K("seam_off_m"); if (!Free(sm.x, sm.y, 3f)) continue; // the brazier and the seam lie on open ground beside it
+                    var sm = p + new Vector2(ax.y, -ax.x) * K("seam_off_m"); if (!Free(sm.x, sm.y, 3f)) { dF++; continue; } // the brazier and the seam lie on open ground beside it
                     Lands.Add(new Land { kind = kind, p = q3, yaw = yaw, warm = warm, seam = seam, light = lightAt, seamAt = At(sm), fireAt = At(Vector2.Lerp(p, sm, 0.75f)), legM = r });
                     AddSolid(kind, p, ax); nodes.Add(p); return true;
                 }
@@ -253,7 +306,7 @@ namespace GrandEngine.Explore
             for (int g = 0; g < iceGoes + 16; g++)
             {
                 int go = g < iceGoes ? 1000 + g : g - iceGoes;
-                d = new System.Random(seed + 43 + go * 101); maxTier = go < 10 || go >= 1000 ? 1 : 3; RouteTier = 0; RouteGo = go;
+                d = new System.Random(seed + 43 + go * 101); maxTier = go >= 1000 ? (go - 1000 < iceGoes / 2 ? 1 : 2) : go < 10 ? 1 : 3; RouteTier = 0; RouteGo = go; // (the later ice goes may let a light hide, tier 2)
                 Lands.Clear(); Solid.RemoveRange(solid0, Solid.Count - solid0); nodes.Clear(); nodes.Add(s0); bool ok = true;
                 // EXP-6: the legs differ by the dice: one long (never the first: it needs a fed brazier behind you), one short, the rest
                 // explore_leg_m; and the coal seam is at any link but the last
@@ -300,8 +353,8 @@ namespace GrandEngine.Explore
                     }
                     if (ice && i == 0) coalAt = ia == 1 ? 0 : d.Next(2); // the coal is never at the light the crossing skips
                     seam = last ? 2 : i == coalAt ? 1 : 0;
-                    dA = dB = 0; ok = Place(from, (from - s0).magnitude, kind, true, seam, len, false, default, default, extra, pick);
-                    if (!ok) RouteDiag += $" go{go}: A {ia}, light {li} (leg {len:0}) failed, {dA} in bounds, {dB} passed the ice rule;";
+                    dA = dB = dP = dE = dO = dG = dC = dS = dF = 0; ok = Place(from, ice && ia > 0 && li == ia + 1 ? -1f : ice && ia > 0 && li == ia + 2 ? (A - s0).magnitude : (from - s0).magnitude, kind, true, seam, len, false, default, default, extra, pick);
+                    if (!ok) RouteDiag += $" go{go}: A {ia}, light {li} (leg {len:0}) failed, {dA} in bounds, {dB} passed the ice rule; why p{dP} e{dE} o{dO} g{dG} c{dC} s{dS} f{dF} |";
                 }
                 if (ok && ice) { IceA = ia - 1; IceM = (nodes[ia + 2] - nodes[ia]).magnitude; IceShare = WalkShare(nodes[ia], nodes[ia + 2], pools); }
                 if (ok && n >= 3) // the light that lies: off a link you have walked out to (never the fire, never the last)

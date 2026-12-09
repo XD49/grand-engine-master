@@ -20,9 +20,12 @@ namespace GrandEngine.Explore
     // step into the pool of a FED brazier and waits at the edge of the light (a pilot does not stop it). It gives up at the start fire.
     public class ExploreHunter
     {
-        public Vector3 At; public int State, Strikes; public float StrikeT, SideT, Turn = 1f, Yaw, Speed, Nearest = 9999f; public bool AtEdge, Placed; public int Wakes; // State: 0 asleep, 1 hunting, 2 going home
+        public Vector3 At; public int State, Strikes; public float StrikeT, SideT, Turn = 1f, Yaw, Speed, Nearest = 9999f; public bool AtEdge, Placed; public int Wakes;
+        public float RecoilT, StandT, LoseT, HoldT, RoundT, RoundSign = 1f; public bool WasLit, Held; public bool LampArmed = true; public int Recoils, Lost; // EXP-8: the lamp flinch, the stand after a strike, losing you // State: 0 asleep, 1 hunting, 2 going home
         public static bool On => K("hunter_on") > 0.5f && ExploreCold.BrazierOn;
         public bool Hunting => State == 1;
+        // EXP-8: faster than you run (explore_hunter_speed_mult), and faster still on the lake ice (explore_hunter_ice_mult)
+        public static float HunterV(ExploreWorld w, Vector3 at) => K("run_v") * K("hunter_speed_mult") * (K("ice_on") > 0.5f && w.OnIce(at) ? Mathf.Max(1f, K("hunter_ice_mult")) : 1f);
         public void Step(ExploreWorld w, ExploreCold c, Vector3 player, bool playerUp, float dt)
         {
             if (!Placed) { At = w.Lair; Placed = true; }
@@ -30,29 +33,52 @@ namespace GrandEngine.Explore
             bool home = ExploreCold.Flat(player, w.Fire) <= K("fire_warm_m");
             if (State == 0) { if (c.RichMined >= Mathf.Max(1, (int)K("wake_after_lumps")) && playerUp && !home) { State = 1; Wakes++; } else return; }
             if (State == 1 && (home || !playerUp)) State = 2;
-            if (StrikeT > 0f) { StrikeT -= dt; return; } // it stands a moment after a strike
+            if (StrikeT > 0f) StrikeT -= dt; // (the gap between two strikes)
             var goal = State == 1 ? player : w.Lair; var d = goal - At; d.y = 0f; float dist = d.magnitude;
-            if (State == 2 && dist < 2f) { State = 0; c.RichMined = 0; return; }
-            if (State == 1) Nearest = Mathf.Min(Nearest, dist);
+            if (State == 2 && dist < 2f) { State = 0; c.RichMined = 0; LampArmed = true; return; }
+            if (State == 1)
+            {
+                Nearest = Mathf.Min(Nearest, dist);
+                // EXP-8: it loses you: further than explore_hunter_lose_m (out of its sight in the fog) for explore_hunter_lose_s, and it goes home to sleep
+                LoseT = dist > K("hunter_lose_m") ? LoseT + dt : 0f;
+                if (LoseT >= K("hunter_lose_s")) { State = 2; LoseT = 0f; Lost++; return; }
+            }
+            if (StandT > 0f) { StandT -= dt; return; } // it stands a moment after a strike
+            bool lit = State == 1 && c.FedPool(w, player, 0f) >= 0; // you stand in a fed light
+            // EXP-8: a fed light that held it off dazzles it: when you step out of the light it stands explore_hunter_hold_s more
+            // before it comes. That head start is what a fed brazier buys you on the next leg.
+            if (State == 1) { if (WasLit && !lit && Held) { HoldT = Mathf.Max(0f, K("hunter_hold_s")); Held = false; } WasLit = lit; if (!lit && HoldT <= 0f) Held = false; }
+            if (HoldT > 0f) { HoldT -= dt; if (State == 1 && !lit) return; }
             if (State == 1 && dist <= K("hunter_reach_m"))
             {
-                if (c.FedPool(w, player, 0f) < 0) { c.Hp -= K("hunter_hit"); StrikeT = Mathf.Max(0.1f, K("hunter_gap_s")); Strikes++; return; }
+                if (!lit) { if (StrikeT <= 0f) { c.Hp -= K("hunter_hit"); StrikeT = Mathf.Max(0.1f, K("hunter_gap_s")); StandT = Mathf.Max(0f, K("hunter_stand_s")); Strikes++; LampArmed = true; } return; }
                 if (c.FedPool(w, At, K("hunter_edge_m")) < 0) return; // you stand just inside a fed light and it just outside: it waits (in the light itself it backs out, below)
             }
+            // EXP-8: the hand lamp: coming within explore_hunter_lamp_m it flinches once (explore_hunter_recoil_s), then comes on; it flinches
+            // again only after it has struck, or after a fed light has held it off
+            if (State == 1 && LampArmed && !lit && dist <= K("hunter_lamp_m") && dist > K("hunter_reach_m")) { RecoilT = Mathf.Max(0f, K("hunter_recoil_s")); LampArmed = false; Recoils++; }
+            if (RecoilT > 0f) RecoilT -= dt;
             d /= Mathf.Max(dist, 1e-4f);
             if (SideT > 0f) { d = (d * 0.25f + new Vector3(d.z, 0f, -d.x) * Turn).normalized; SideT -= dt; }
-            float v = K("hunter_v") * w.SpeedOn(At, d), edge = K("hunter_edge_m");
+            float v = HunterV(w, At) * w.SpeedOn(At, d) * (RecoilT > 0f && State == 1 ? Mathf.Clamp(K("hunter_recoil_v"), 0f, 1f) : 1f), edge = K("hunter_edge_m");
             var np = w.Walk(At, d * v * dt, K("walk_slope_deg"), K("hunter_r_m")); int pool = c.FedPool(w, np, edge);
             if (pool >= 0) // the light: round its edge toward you, or stand and wait
             {
-                AtEdge = true; var bowl = w.Lands[pool].fireAt; var rad = At - bowl; rad.y = 0f; float R = K("brazier_fed_m") + edge + 0.05f;
-                if (rad.sqrMagnitude < 1e-4f) rad = Vector3.forward; rad.Normalize(); var tan = new Vector3(-rad.z, 0f, rad.x); float dot = Vector3.Dot(tan, d);
+                AtEdge = true; LampArmed = true; if (State == 1 && c.FedPool(w, player, 0f) == pool) Held = true; var bowl = w.Lands[pool].fireAt; var rad = At - bowl; rad.y = 0f; float R = K("brazier_fed_m") + edge + 0.05f;
+                if (rad.sqrMagnitude < 1e-4f) rad = Vector3.forward; rad.Normalize(); var tan = new Vector3(-rad.z, 0f, rad.x); bool litHere = State == 1 && c.FedPool(w, player, 0f) == pool;
                 bool inside = ExploreCold.Flat(At, bowl) < R - 0.2f; // the bowl was fed with it standing here: it backs out
-                if (!inside && Mathf.Abs(dot) < 0.2f) np = At;
+                // EXP-8: round the edge by the shorter way to the side of the light its prey is on (you, or its lair when it goes home).
+                // While you stand in the light it prowls fast (explore_hunter_prowl), so it is on your side when you step out; it stands
+                // only when it is there. Round the edge it steps over whatever lies there (the far thing itself, a rock, a bank).
+                var toG = goal - bowl; toG.y = 0f; float ang = toG.sqrMagnitude < 4f ? 0f : Vector3.Angle(rad, toG), cross = rad.z * toG.x - rad.x * toG.z;
+                if (RoundT <= 0f) { RoundSign = ang > 170f ? (Turn < 0f ? -1f : 1f) : cross > 0f ? -1f : 1f; RoundT = 0.5f; }
+                RoundT -= dt;
+                if (!inside && litHere && ang < 4f) np = At;
                 else
                 {
-                    var q = inside ? At + rad * v * dt : At + tan * Mathf.Sign(dot) * v * dt; var r2 = q - bowl; r2.y = 0f; if (!inside && r2.magnitude < R) q = bowl + r2.normalized * R;
-                    np = w.Walk(At, new Vector3(q.x - At.x, 0f, q.z - At.z), K("walk_slope_deg"), K("hunter_r_m")); if (!inside && c.FedPool(w, np, edge) >= 0) np = At;
+                    float pv = v * (litHere ? Mathf.Max(1f, K("hunter_prowl")) : 1f), arc = Mathf.Min(pv * dt, litHere ? ang * Mathf.Deg2Rad * R : 1e9f);
+                    var q = inside ? At + rad * v * dt : At + tan * RoundSign * arc; var r2 = q - bowl; r2.y = 0f; if (!inside && r2.magnitude < R) q = bowl + r2.normalized * R;
+                    np = new Vector3(Mathf.Clamp(q.x, 1f, w.Size - 1f), 0f, Mathf.Clamp(q.z, 1f, w.Size - 1f)); np.y = w.Sample(np.x, np.z); if (!inside && c.FedPool(w, np, edge) >= 0) np = At;
                 }
             }
             else if (ExploreCold.Flat(np, At) < v * dt * 0.3f && SideT <= 0f) { SideT = 1.2f; Turn = -Turn; }
