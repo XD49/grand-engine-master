@@ -24,7 +24,7 @@ namespace GrandEngine
         public static readonly List<Dropped> Drops = new List<Dropped>();
         public static int Version; // moves when a sack is dropped, emptied or gone (the view redraws)
 
-        public static void Reset() { Drops.Clear(); Version++; }
+        public static void Reset() { Drops.Clear(); Version++; Ring1Take.Reset(); }
 
         // the death drop: every sack ore leaves the player's carry and lies at `at`. Returns the sack (null if it was empty).
         public static Dropped Drop(int player, Vector3 at, bool pockets = false) // HARD-1: pockets = everything you carry goes too
@@ -52,13 +52,14 @@ namespace GrandEngine
         {
             if (!On) return;
             var en = Cmds.Who(0);
-            if (!en || en.Dead) return;
+            if (!en || en.Dead) { Ring1Take.Reset(); return; }
+            Ring1Take.Step(en); // TUNE-1: the E ask ends when you walk off or nothing is left to move
             Ring1Make.StepPile(en); // R12: the scrap pile
             Start1.Step(en, Sim.Dt); // START-1: a made stove / bunk is set down
             Hopper.StepSack(en, Sim.Dt); // R10: stand by the hopper to empty the sack
             Stove.StepSack(en, Sim.Dt); // R5, R11: standing by a burner or the home heat source feeds it sack coal
             Sledge.Step(en, Sim.Dt); // R4: the sledge trails, fills from the sack, tips at the hopper
-            if (Drops.Count == 0) return;
+            if (Drops.Count == 0 || !Ring1Take.Go(Ring1Take.What.Drop)) return; // TUNE-1: walking over is not enough under ring1_auto_take 0
             var me = en.transform.position; float r2 = PickM * PickM;
             for (int i = Drops.Count - 1; i >= 0; i--)
             {

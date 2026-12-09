@@ -86,7 +86,7 @@ namespace GrandEngine
             if (!Live(h) || h.wrecked) return;
             var v = h.Centre - en.transform.position; v.y = 0f;
             int ore = 0; foreach (var t in en.carry) if (IsHopperOre(t)) ore++;
-            if (v.sqrMagnitude > ReachM * ReachM || ore == 0 || h.Room == 0) { h.sackT = 0f; return; }
+            if (!Ring1Take.Go(Ring1Take.What.Hopper) || v.sqrMagnitude > ReachM * ReachM || ore == 0 || h.Room == 0) { h.sackT = 0f; return; } // TUNE-1: only after E
             h.sackT += dt;
             if (h.sackT < Knobs.Get("ring1_hopper_empty_s", 1f)) return;
             h.sackT = 0f;

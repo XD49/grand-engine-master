@@ -1264,7 +1264,9 @@ namespace GrandEngine
             t += Time.deltaTime;
             pin.localPosition = Vector3.up * (3f + 0.25f * Mathf.Sin(t * 3f));
             pin.Rotate(0, 90f * Time.deltaTime, 0, Space.World);
+            bool show = !Storm.HudBlind; if (shown != show) { shown = show; foreach (var r in GetComponentsInChildren<Renderer>(true)) r.enabled = show; } // TUNE-1: no pins in a blizzard
         }
+        bool shown = true;
 
         void OnDestroy() { if (b != null && marks.TryGetValue(b, out var w) && w == this) marks.Remove(b); }
     }

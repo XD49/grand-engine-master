@@ -58,7 +58,7 @@ namespace GrandEngine
         {
             if (PileScrap + PileCoal + PileClips <= 0) return;
             var v = Ring1.ScrapPos - en.transform.position; v.y = 0f; float m = Knobs.Get("ring1_pile_take_m", 2.5f);
-            if (v.sqrMagnitude > m * m) return;
+            if (v.sqrMagnitude > m * m || !Ring1Take.Go(Ring1Take.What.Pile)) return; // TUNE-1: only after E
             int s = 0, c = 0, k = PileClips;
             while (PileScrap > 0 && Pack.Room(OreType.Scrap, en, 0, null) > 0) { en.Add(OreType.Scrap); PileScrap--; s++; }
             while (PileCoal > 0 && Pack.Room(OreType.Coal, en, 0, null) > 0) { en.Add(OreType.Coal); PileCoal--; c++; } // (knob off: Pack.Room is Sack.Room for coal)

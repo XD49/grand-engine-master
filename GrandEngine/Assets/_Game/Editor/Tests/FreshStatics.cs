@@ -20,6 +20,7 @@ namespace GrandEngine.Tests
             Sim.RunsProgress = false; // 12e: research/crafting left by a play session must not finish mid-test
             Hud.ClearMakeCache(); // PF-7 item 4
             Ring1.OnForTest = 0; // Ring 1 R1: the old M1 tests see the old start (four patches); Ring1Tests switch it on
+            Ring1Take.AutoForTest = 1; // TUNE-1: the old tests walk near things to move items (ring1_auto_take 1); Tune1Tests put 0
             ViewCull.Off(); // C1-3 part 3: a play session leaves the last frame's view (focus, fog): the tests see everything
         }
 
@@ -29,6 +30,7 @@ namespace GrandEngine.Tests
             GameState.Integrity = integrity;
             Sim.RunsProgress = true;
             Ring1.OnForTest = -1;
+            Ring1Take.AutoForTest = -1; Ring1Take.Reset();
         }
     }
 }
