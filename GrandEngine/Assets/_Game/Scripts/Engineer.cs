@@ -400,7 +400,8 @@ namespace GrandEngine
             else if (wreck != null) Hint = "Repairing... walk past wrecks to fix them";
             else if (unlit != null || ruinAt != null) Hint = Ring1Hold.Hint(this, unlit, ruinAt); // R14
             else if (sleep) Hint = Ring1Save.Hint(); // SAVE-1
-            else if (Hopper.NearWithOre(this)) Hint = "Empty sack"; // PLAY-0b: the one thing you do at the hopper (standing here empties it)
+            else if (Hopper.NearWithOre(this)) Hint = "Empty sack";
+            else if (ClipHint()) Hint = "J: make a clip"; // FUN-1d: under one spare clip with the bars for one in the pockets // PLAY-0b: the one thing you do at the hopper (standing here empties it)
             else if (aimB != null && freeHands && !(Builder.I && Builder.I.on)) Hint = AimHint(aimB, openB != null); // PF-2; PF-3 item 9: not while a building is in hand (its ghost talks)
             else if (IsoCamera.Third && freeHands && (FarB != null || (FarTile.HasValue && OrePatches.HasOre(FarTile.Value)))) Hint = Tune.TooFar; // PF-3
             else if (!IsoCamera.Third && freeHands && !(Builder.I && Builder.I.on) && ((Builder.HoverB != null && Builder.HoverFar) || (Builder.HoverB == null && Builder.MouseOre.HasValue && Builder.MouseOreFar))) Hint = Tune.TooFar; // PF-3: the build view's mouse, the same line
@@ -509,6 +510,8 @@ namespace GrandEngine
         public static bool FreeLook => (IsoCamera.I == null || IsoCamera.I.Relic == IsoCamera.RelicPhase.Off) && !Seated;
         // PF-2 review: the aim hint is built once per building, not every frame
         int aimHintId = -1; bool aimHintOpen; string aimHint;
+        // FUN-1d (ring1_clip_hint): a player who does not know J runs dry; show it while spare rounds are under one clip and the bars are carried
+        public bool ClipHint() => Knobs.GetI("ring1_clip_hint", 1) == 1 && !Fight.Endless && Fight.ClipOpen && Fight.ClipQueue == 0 && Fight.RoundsCarried < Fight.Mag && CountOf(OreType.IronBar) >= Mathf.Max(1, Fight.ClipBars);
         string AimHint(Building b, bool open)
         {
             if (b.id != aimHintId || open != aimHintOpen) { aimHintId = b.id; aimHintOpen = open; aimHint = (open ? $"Click: open the {BName(b)}   " : "") + (b.CanRotate ? "R: turn   " : "") + $"Hold right mouse: pick up"; } // PF-3 item 9: the new keys

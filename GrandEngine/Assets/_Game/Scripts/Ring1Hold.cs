@@ -40,6 +40,8 @@ namespace GrandEngine
         public static bool HealBunkOnly => kBunkOnly.V > 0f;
         public static float BunkHeal => Mathf.Max(0f, kBunkHeal.V);
         public static bool AtBunk(Vector3 p) { var v = p - Ring1.BunkPos; v.y = 0f; return v.sqrMagnitude <= Ring1.BunkWarmM * Ring1.BunkWarmM; }
+        // FUN-1d: the bunk heals in a wider ring than its warm spot (ring1_bunk_heal_m), so warming at the home fire beside it heals too
+        public static bool AtBunkHeal(Vector3 p) { var v = p - Ring1.BunkPos; v.y = 0f; float r = Mathf.Max(Ring1.BunkWarmM, Knobs.Get("ring1_bunk_heal_m", 4.5f)); return v.sqrMagnitude <= r * r; }
         public static int RuinScrap => Mathf.Max(0, kRuinScrap.I);
         public static float Creep => Mathf.Max(0f, kCreep.V);
 
