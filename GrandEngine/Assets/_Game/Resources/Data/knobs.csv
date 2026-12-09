@@ -1751,3 +1751,4 @@ ring1_wx_smoke_grey,0.38,"WX-1: smoke grey (darker than the white day air so the
 ring1_wx_smoke_alpha,0.45,"WX-1: smoke opacity at its thickest"
 ring1_wx_smoke_life_s,8,"WX-1: seconds a smoke puff lives (with ~1.2 m/s rise: about a 10 m column)"
 ring1_wx_smoke_grow,5,"WX-1: a smoke puff grows to this many times its start size"
+ring1_sleep_night,0,"WX-1 part 3 (with ring1_weather_on): sleeping at the bunk at night or in the evening turn passes the night to the dawn turn; stoves burn the coal, a raid call / blizzard warning / the home fire going out wakes you early"
