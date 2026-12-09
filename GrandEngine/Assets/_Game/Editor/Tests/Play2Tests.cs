@@ -87,7 +87,7 @@ namespace GrandEngine.Tests
         // ---- item 3 ----
         [Test]
         public void Item3_InAMastsCircle_OnlyDrillsAndBelts_FactoryMachinesHomeOnly()
-        {
+        { Knobs.Set("ring1_place_cold", 0f); // PLAY3-3: this checks the old placing/running rule (knob 0)
             var at = BaseTile + new Vector2Int(0, -80);
             Stand(at); en.Add(OreType.FieldMast); Assert.IsTrue(SetDownAt(OreType.FieldMast, at).Ok);
             var t = at + new Vector2Int(4, 0);

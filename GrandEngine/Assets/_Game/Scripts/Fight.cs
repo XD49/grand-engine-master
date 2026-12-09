@@ -352,8 +352,9 @@ namespace GrandEngine
             }
             if (en) { int ci = en.CountOf(OreType.Clip); if (ci > 0 && en.Take(OreType.Clip, ci)) Clips += ci; } // picked-up clips (a down's pile) go back to your stock until C4's pack
             if (armed && In.Down(K.Rotate)) StartReload(); // R = reload in fight mode
-            if (armed && In.LeftHeld && en && !en.Dead && fireT <= 0 && SprintReady && CanFire()) { fireT = 1f / FireRate; ShootFromCamera(); }
-            else if (armed && In.LeftHeld && en && !en.Dead && Dry && bashT <= 0f) Bash(en); // out of rounds and clips: the wrench
+            bool openClick = en && en.GunOpenB != null && In.LeftDown; // PLAY3-2: this click opens the building under the crosshair
+            if (armed && In.LeftHeld && en && !en.Dead && !openClick && fireT <= 0 && SprintReady && CanFire()) { fireT = 1f / FireRate; ShootFromCamera(); }
+            else if (armed && In.LeftHeld && en && !en.Dead && !openClick && Dry && bashT <= 0f) Bash(en); // out of rounds and clips: the wrench
             if (dt <= 0) return;
 
             T += dt;
@@ -943,6 +944,16 @@ namespace GrandEngine
             Telemetry.Log("mode", "fight", false, "auto", "build");
         }
 
+        // PLAY3-2 (director play 3): with the gun out a left click on a building in reach opens its window, and that click is not a
+        // shot. The clash with the fire button is settled by: ring1_gun_click_open 1; not while aiming (right mouse held: a click is
+        // always a shot); not with a live raider within ring1_gun_open_raider_m (in a fight a click is a shot); the first press only
+        // (holding the button with the crosshair off a building fires as before).
+        public static bool ClickOpens(Engineer en)
+        {
+            if (!en || Knobs.Get("ring1_gun_click_open", 1f) < 0.5f || In.RightHeld) return false;
+            float m = Knobs.Get("ring1_gun_open_raider_m", 10f);
+            return m <= 0f || !RaiderNear(en.transform.position, m);
+        }
         static bool RaiderNear(Vector3 p, float m)
         {
             foreach (var r in Raider.All) { if (r.dead) continue; var d = r.pos - p; d.y = 0f; if (d.sqrMagnitude < m * m) return true; }

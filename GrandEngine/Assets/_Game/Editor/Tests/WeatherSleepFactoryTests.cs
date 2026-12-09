@@ -16,7 +16,7 @@ namespace GrandEngine.Tests
 
         [SetUp] public void Up()
         {
-            FreshStatics.Begin(); Grid.Clear(); OrePatches.Clear(); Knobs.Reload(); Building.SleepOn = true; Ring1.OnForTest = 1;
+            FreshStatics.Begin(); Grid.Clear(); OrePatches.Clear(); Knobs.Reload(); Building.SleepOn = true; Ring1.OnForTest = 1; Knobs.Set("ring1_place_cold", 0f); // PLAY3-3: the old rule (the night factory stands in the cold field)
             Cmds.Reset(); Players.Reset(); Sack.Reset(); FieldBurner.Reset(); Heat.Points.Clear(); Sim.Reset();
             Weather.Reset(); Storm.Reset(); Ring1Visits.Reset(); Weather.OnForTest = 1;
             Knobs.Set("ring1_sleep_night", 1f); Knobs.Set("ring1_sleep_factory", 1f);

@@ -122,7 +122,7 @@ namespace GrandEngine.Tests
         // stock (a bench at home), else refused; from a sledge near you it can be placed (home only, today's rule)
         [Test]
         public void Inv1_BigMachine_SledgeOrHomeStock_ChestsByTheBench()
-        {
+        { Knobs.Set("ring1_place_cold", 0f); // PLAY3-3: this checks the old placing/running rule (knob 0)
             Q(); On();
             var sm = Row("smelter_r1"); Assert.IsNotNull(sm); Ring1Make.Held.Add(OreType.Scrap);
             en.transform.position = BuildCircle.BaseAt + new Vector3(60f, 0f, 0f); var b = PutBench();

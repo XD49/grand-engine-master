@@ -97,7 +97,7 @@ namespace GrandEngine
         }
         void LateUpdate()
         {
-            bool show = BuildCircle.On && IsoCamera.I && !IsoCamera.Third;
+            bool show = BuildCircle.On && !ColdRule.On && IsoCamera.I && !IsoCamera.Third; // PLAY3-3: no circles under the one placing rule
             int n = 0;
             if (show)
             {
