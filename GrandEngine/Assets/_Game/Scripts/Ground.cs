@@ -13,7 +13,10 @@ namespace GrandEngine
 
         public static bool On => src != null && KnobOn;           // false = the flat game
         public static void Use(Func<float, float, float> height) => src = height;
-        public static void Clear() => src = null;
+        public static void Clear() { src = null; SpeedSrc = null; }
+        // how fast you walk here in this direction, 1 = full (the terrain's uphill rule); always 1 on the flat game
+        public static Func<Vector3, Vector3, float> SpeedSrc;
+        public static float Speed(Vector3 p, Vector3 dir) => On && SpeedSrc != null ? SpeedSrc(p, dir) : 1f;
 
         public static float Y(float x, float z) => src != null && KnobOn ? src(x, z) : 0f;
         public static float Y(Vector3 p) => Y(p.x, p.z);

@@ -39,6 +39,20 @@ namespace GrandEngine.Tests
             Ground.Use(Hill); Assert.AreEqual(7f, Ground.Y(10f, 0f), 1e-5f);
             Ground.Clear(); Assert.AreEqual(0f, Ground.Y(10f, 0f)); Assert.IsFalse(Ground.On);
         }
+        [Test] public void Walk_speed_is_full_on_the_flat_game_and_the_source_s_on_hills()
+        {
+            Ground.Use(Hill); Knobs.Set("ring1_ground_on", 0f); Ground.SpeedSrc = (p, d) => 0.5f;
+            Assert.AreEqual(1f, Ground.Speed(Vector3.zero, Vector3.forward), "knob off: full speed");
+            Knobs.Set("ring1_ground_on", 1f); Assert.AreEqual(0.5f, Ground.Speed(Vector3.zero, Vector3.forward));
+            Ground.Clear(); Assert.AreEqual(1f, Ground.Speed(Vector3.zero, Vector3.forward)); Assert.IsNull(Ground.SpeedSrc);
+        }
+        [Test] public void The_terrain_scene_is_there_and_a_raider_s_view_and_drops_stay_flat_with_the_knob_off()
+        {
+            Assert.IsTrue(System.IO.File.Exists("Assets/_Game/Scenes/Ring1_Terrain.unity"), "Scenes/Ring1_Terrain.unity");
+            Ground.Use(Hill); Knobs.Set("ring1_ground_on", 0f);
+            Assert.AreEqual(new Vector3(10f, 0.3f, 2f), Ground.Lift(new Vector3(10f, 0.3f, 2f)), "knob off: Lift changes nothing");
+            Assert.AreEqual(new Vector3(10f, 0f, 2f), Ground.Snap(new Vector3(10f, 0f, 2f)), "knob off: Snap is height 0");
+        }
         [Test] public void The_knob_is_read_again_when_knobs_change()
         {
             Ground.Use(Hill); Knobs.Set("ring1_ground_on", 1f); Assert.AreEqual(7f, Ground.Y(10f, 0f), 1e-5f);
