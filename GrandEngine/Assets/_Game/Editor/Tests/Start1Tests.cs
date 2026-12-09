@@ -191,6 +191,7 @@ namespace GrandEngine.Tests
             var benchAt = HomeHeat.Tile + new Vector2Int(3, 0); var bench = Bench.Make(benchAt); en.Take(OreType.Bench, 1);
             // 7. the smelter at the bench (scrap + iron ore), ore + coal -> bars -> a clip (the only ammo)
             var smelter = Row("smelter_r1"); Hold(OreType.Iron);
+            Assert.IsTrue(Inv1.On, "START-1b: the zero start has the slots"); en.Take(OreType.Wood, en.CountOf(OreType.Wood)); // START-1b: G drops the wood left, to make room for the ore
             while (en.CountOf(OreType.Scrap) < 6) Take(Gather.Kind.Scrap, en.transform.position);
             var field = Ring1.FieldCentre; StandAt(Grid.ToWorld(field)); en.Add(OreType.Pick);
             bool was = Sim.RunsProgress; Sim.RunsProgress = false;

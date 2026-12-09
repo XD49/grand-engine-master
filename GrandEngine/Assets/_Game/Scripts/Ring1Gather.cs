@@ -74,6 +74,18 @@ namespace GrandEngine
             Add(rng, Kind.Snag, wn - toOre, wMin, wMax, at);
         }
 
+        // START-1b (Lead 12-09: "the player must be able to walk between trees"): under the zero start a standing tree has a trunk
+        // collider, so it keeps ring1_zero_tree_gap_m (2.2) between its centre and every other spot (trees, logs, scrap, coal): two
+        // trunks never close a lane, and no pile sits behind a trunk. Spots placed before it are not moved.
+        public static float TreeGapM => Mathf.Max(0f, Knobs.Get("ring1_zero_tree_gap_m", 2.2f));
+        static bool Crowded(Kind k, Vector3 p)
+        {
+            if (k != Kind.Snag || !Start1.On) return false;
+            float g2 = TreeGapM * TreeGapM;
+            foreach (var s in Spots) { var v = s.pos - p; v.y = 0f; if (v.sqrMagnitude < g2) return true; }
+            return false;
+        }
+
         static void Add(System.Random rng, Kind k, int n, float min, float max, Vector3? from = null, float a0 = 0f, float a1 = Mathf.PI * 2f)
         {
             var c = from ?? Ring1.Base;
@@ -85,7 +97,7 @@ namespace GrandEngine
                     float a = a0 == 0f && a1 == Mathf.PI * 2f ? (float)rng.NextDouble() * Mathf.PI * 2f : Mathf.Lerp(a0, a1, (float)rng.NextDouble()), r = Mathf.Sqrt(Mathf.Lerp(min * min, max * max, (float)rng.NextDouble()));
                     p = c + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
                     var t = Grid.ToTile(p);
-                    if (Grid.At(t) == null && !OrePatches.HasOre(t) && !Heat.WarmAt(p)) break; // never inside the warm circle, never on ore or a building
+                    if (Grid.At(t) == null && !OrePatches.HasOre(t) && !Heat.WarmAt(p) && !Crowded(k, p)) break; // never inside the warm circle, never on ore or a building; START-1b: a start tree keeps a walking gap
                 }
                 var s = new Spot { kind = k, pos = p };
                 switch (k)

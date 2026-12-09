@@ -42,6 +42,10 @@ namespace GrandEngine
         public override bool AltInfo(out string name, out int n, out int cap) { name = "campfire"; n = Coal; cap = Limit; return true; }
         public static void Reset() => Fires.Clear();
 
+        // START-1b: what aiming at a campfire says (feeding it is the E line, Ring1Take: "E: Feed"; no window, it is not a chest)
+        public const string OutText = "Fire out. Feed it wood", BurningText = "Fire: burning";
+        public static string AimHint(Campfire f) => f.Lit ? BurningText : OutText;
+
         public static Campfire Nearest(Vector3 p, float slack = 0f)
         {
             Campfire best = null; float bd = (FieldBurner.ReachM + slack) * (FieldBurner.ReachM + slack);
