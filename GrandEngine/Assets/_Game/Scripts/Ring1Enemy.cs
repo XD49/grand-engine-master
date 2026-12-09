@@ -106,7 +106,7 @@ namespace GrandEngine
             else hp -= dmg;
             if (ring1 && Ring1Enemy.FlinchOn && r1Clock >= r1FlinchNext && Ring1Enemy.FlinchS > 0f) { r1FlinchT = Ring1Enemy.FlinchS; r1FlinchNext = r1Clock + Ring1Enemy.FlinchGap; Flinches++; } // FUN-1
             view?.Flash();
-            if (by != null && by.Mobile) // shot: it and its group (every walker within ring1_enemy_pack_m of it) turn on the shooter
+            if (by != null && (by.Mobile || (Turret1.On && by is Turret))) // shot: it and its group (every walker within ring1_enemy_pack_m of it) turn on the shooter (TUR-1: a turret too)
             {
                 float pk = Knobs.Get("ring1_enemy_pack_m", 15f);
                 foreach (var o in All) if (o == this || (o.ring1 && !o.dead && Flat(o.pos - pos).sqrMagnitude <= pk * pk)) o.TurnOn(by);
@@ -115,7 +115,11 @@ namespace GrandEngine
             if (hp <= 0f) Kill(false);
         }
 
-        void TurnOn(IFighter by) { r1Grudge = r1Foe = by; r1Think = Knobs.Get("ring1_enemy_think_s", 0.5f); }
+        void TurnOn(IFighter by)
+        {
+            r1Grudge = r1Foe = by; r1Think = Knobs.Get("ring1_enemy_think_s", 0.5f);
+            if (!by.Mobile) { r1Commit = by; r1CommitT = Knobs.Get("ring1_enemy_commit_s", 6f); } // TUR-1: a building that shot it (the turret) is committed to at once, so the old pick does not win the next think
+        }
 
         // R6b (Lead): walkers keep a little room between them, so two on one target read as two (a cheap push apart)
         void TellSound() => Ring1Enemy.TellSoundAt(pos);
@@ -147,6 +151,7 @@ namespace GrandEngine
         IFighter Split(IFighter pick)
         {
             if (pick == null || pick.Mobile || Knobs.GetI("ring1_enemy_split", 1) != 1) return pick;
+            if (pick == r1Grudge) return pick; // TUR-1: a grudge (the turret that shot it) is never split off to another building
             if (r1Commit != null && !r1Commit.Down && r1CommitT > 0f) return pick; // already committed: Commit keeps it
             r1Taken.Clear();
             foreach (var r in All) if (r != this && r.ring1 && !r.dead && r.r1Commit != null && !r.r1Commit.Down) r1Taken.Add(r.r1Commit);

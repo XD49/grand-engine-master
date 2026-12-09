@@ -82,6 +82,7 @@ namespace GrandEngine
                 if (b is Smelter m) { s.n0 = m.oreType.HasValue ? (int)m.oreType.Value + 1 : 0; s.n1 = m.oreN; s.n2 = m.fuelN; s.n3 = m.outType.HasValue ? (int)m.outType.Value + 1 : 0; s.n4 = m.outN; s.t = m.t; s.burn = m.burn; }
                 if (b is BurnerDrill dr) { s.n2 = dr.fuelN; s.n3 = dr.outType.HasValue ? (int)dr.outType.Value + 1 : 0; s.n4 = dr.outN; s.n5 = dr.cur; s.t = dr.t; s.burn = dr.burn; }
                 if (b is Inserter ins) { s.n0 = ins.hand.HasValue ? (int)ins.hand.Value + 1 : 0; s.t = ins.t; }
+                if (b is Turret tu) { s.n0 = tu.rounds; s.t = tu.yaw; } // TUR-1: the loaded rounds and the head's turn
                 d.builds.Add(s);
             }
             foreach (var it in Belts.Peek()) d.belts.Add(new BeltS { x = it.tile.origin.x, y = it.tile.origin.y, side = it.side, o = (int)it.o, f = it.f, d = it.d });
@@ -164,6 +165,7 @@ namespace GrandEngine
                 if (b is Smelter m) { m.oreType = s.n0 > 0 ? (OreType?)(s.n0 - 1) : null; m.oreN = s.n1; m.fuelN = s.n2; m.outType = s.n3 > 0 ? (OreType?)(s.n3 - 1) : null; m.outN = s.n4; m.t = s.t; m.burn = s.burn; }
                 if (b is BurnerDrill dr) { dr.fuelN = s.n2; dr.outType = s.n3 > 0 ? (OreType?)(s.n3 - 1) : null; dr.outN = s.n4; dr.cur = s.n5; dr.t = s.t; dr.burn = s.burn; }
                 if (b is Inserter ins) { ins.hand = s.n0 > 0 ? (OreType?)(s.n0 - 1) : null; ins.t = s.t; }
+                if (b is Turret tu) { tu.rounds = Mathf.Clamp(s.n0, 0, Turret.RoundsMax); tu.yaw = s.t; } // TUR-1
                 b.Touch(); b.Wake();
             }
             foreach (var it in d.belts) if (Grid.At(new Vector2Int(it.x, it.y)) is BeltTile bt) Belts.Restore.Add((bt, it.f, it.d, it.side, (OreType)it.o));
