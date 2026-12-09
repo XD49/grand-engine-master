@@ -1530,3 +1530,4 @@ ring1_enemy_break_roof_m,0.3,"FUN-1b: a piece that comes to rest on something th
 ring1_enemy_break_off_s,0.4,"FUN-1b: a piece on a building shrinks away over this long (s)"
 ring1_enemy_break_bed_m,0.03,"FUN-1b: a resting piece is put on the snow, bedded this deep (m): not floating, not half under"
 cam_cast_skip_mobs,1,"FUN-1b: the third-person camera cast ignores moving bodies (raiders, thrown pieces), so a raider behind you does not pull the camera onto your back. 0 = old cast"
+ring1_kill_scrap_glow,1.5,"FUN-1b: the top plate of a kill scrap heap glows ember-orange this strong so it reads among the dark pieces at dusk (0 = no glow)"

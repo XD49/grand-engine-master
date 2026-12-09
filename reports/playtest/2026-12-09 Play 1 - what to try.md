@@ -61,9 +61,13 @@ All in `GrandEngine/Assets/_Game/Resources/Data/knobs.csv`.
 | Too many pieces bouncing (FUN-1) | `ring1_enemy_break_phys_max` (tumbling at once), `ring1_enemy_break_rest_s`, `ring1_enemy_break_sink_s` | 12 / 2.5 / 1.5 |
 | Sparks too big / small (FUN-1) | `feel_spark_size`, `feel_spark_len`, `feel_break_sparks_mult` (kill burst) | 0.16 / 2.5 / 5 |
 | The warm flash at a hit (FUN-1) | `feel_hit_light` (0 = off), `feel_hit_light_int`, `feel_kill_light_int` | 1 / 6 / 14 |
-| The raider jerk on a hit (FUN-1) | `ring1_enemy_flinch_on` (0 = off), `ring1_enemy_flinch_s`, `ring1_enemy_flinch_cap` (most slow-down from fire) | 1 / 0.12 / 0.15 |
+| The raider jerk on a hit (FUN-1) | `ring1_enemy_flinch_on` (0 = off), `ring1_enemy_flinch_s`, `ring1_enemy_flinch_cap` (most slow-down from fire), `ring1_enemy_flinch_gap_s` (how often it jerks) | 1 / 0.12 / 0.05 / 0.48 |
 | The low far sound 20 s before a raid (FUN-1) | `feel_farcall_on` (0 = off), `feel_farcall_vol` | 1 / 0.45 |
-| A dead raider drops scrap (FUN-1, off) | `ring1_enemy_kill_scrap` (scrap per kill; walk over it to pick up) | 0 |
+| A dead raider drops scrap (FUN-1b: on) | `ring1_enemy_kill_scrap` (scrap per kill; walk over it to pick up), `ring1_kill_scrap_glow` (ember top, 0 = none) | 2 / 1.5 |
+| Raids too big / too small (FUN-1b) | `ring1_visit_grow` (0 = one raider every time), `ring1_visit_grow_max` (raid 3 and later), `ring1_visit_spread_m` | 1 / 3 / 4 |
+| The body turning to the aim with the gun out (FUN-1b) | `cam_body_follow_aim` (0 = off), `cam_body_follow_s` | 1 / 0.15 |
+| Camera jumps in when a raider is behind you (FUN-1b) | `cam_cast_skip_mobs` (0 = old camera cast) | 1 |
+| Pieces on buildings / in the ground (FUN-1b) | `ring1_enemy_break_roof_m`, `ring1_enemy_break_off_s`, `ring1_enemy_break_bed_m` | 0.3 / 0.4 / 0.03 |
 
 ## What we know is rough (not fixed for today)
 
