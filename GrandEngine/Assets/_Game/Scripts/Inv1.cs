@@ -141,7 +141,8 @@ namespace GrandEngine
         // null = the recipe can be made here; else why not (greyed in the window): no bench, or a big machine with nowhere to go
         public static string BenchWhy(Craft.Recipe r, Engineer en)
         {
-            if (!On || r == null) return null;
+            if (r == null) return null;
+            if (!On) return Start1.On && !IsHand(r) && !AtBench(en) ? NeedsBench : null; // START-1: the bench gate without the slots
             if (!IsHand(r) && !AtBench(en)) return NeedsBench;
             if (r.building && IsBig(r.kind) && SledFor(en) == null && !BenchAtHome(en)) return NeedsSledge;
             return null;
@@ -218,7 +219,7 @@ namespace GrandEngine
         public static Craft.Recipe[] Patch(Craft.Recipe[] rs)
         {
             int w = Knobs.GetI("ring1_bench_wood", 2);
-            if (w <= 0 || Knobs.GetI("ring1_gather_on", 0) != 1 || !System.Enum.TryParse("Wood", false, out OreType wood)) return rs; // GATHER-1: wood only once it can be gathered
+            if (w <= 0 || !(Knobs.GetI("ring1_gather_on", 0) == 1 || Knobs.GetI("ring1_start_zero", 0) == 1) || !System.Enum.TryParse("Wood", false, out OreType wood)) return rs; // GATHER-1: wood only once it can be gathered
             foreach (var r in rs) if (r.id == "bench_r1") { var l = new List<OreType>(r.ins); for (int i = 0; i < w; i++) l.Add(wood); r.ins = l.ToArray(); }
             int pw = Knobs.GetI("ring1_pick_wood", 2); // GATHER-1: the pick is 3 scrap + this many wood once wood can be gathered
             foreach (var r in rs) if (r.id == "pick") { var l = new List<OreType>(r.ins); for (int i = 0; i < pw; i++) l.Add(wood); r.ins = l.ToArray(); }
@@ -226,7 +227,7 @@ namespace GrandEngine
         }
 
         // INV-1's recipe rows (recipes.csv): off without the knob
-        public static bool RowOff(Craft.Recipe r) => !On && r != null && (r.id == "drill_r1" || r.id == "belt_r1" || r.id == "bench_r1");
+        public static bool RowOff(Craft.Recipe r) => !On && !Start1.On && r != null && (r.id == "drill_r1" || r.id == "belt_r1" || r.id == "bench_r1");
 
         // picking a building back up: a small machine or a belt needs a slot (a big machine goes back to the home stock, as today)
         public static string PickUpWhy(Building b, Engineer en)

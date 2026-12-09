@@ -54,6 +54,7 @@ namespace GrandEngine
             var en = Cmds.Who(0);
             if (!en || en.Dead) return;
             Ring1Make.StepPile(en); // R12: the scrap pile
+            Start1.Step(en, Sim.Dt); // START-1: a made stove / bunk is set down
             Hopper.StepSack(en, Sim.Dt); // R10: stand by the hopper to empty the sack
             Stove.StepSack(en, Sim.Dt); // R5, R11: standing by a burner or the home heat source feeds it sack coal
             Sledge.Step(en, Sim.Dt); // R4: the sledge trails, fills from the sack, tips at the hopper

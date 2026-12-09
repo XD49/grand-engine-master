@@ -22,7 +22,7 @@ namespace GrandEngine
         public static int PlainForTest = -1; // the stills tool: 1 = plain, 0 = not, -1 = the knob (a new world reloads the knobs)
         // BASE-0b: a saved world carries its own answer (Ring1Save.PeekPlain, read before the world is built): 1 / 0, -1 = no save
         public static int SavedPlain = -1;
-        public static bool Plain => On && (SavedPlain >= 0 ? SavedPlain == 1 : PlainForTest >= 0 ? PlainForTest == 1 : kPlain.I == 1);
+        public static bool Plain => On && (Start1.On || SavedPlain >= 0 ? SavedPlain == 1 : PlainForTest >= 0 ? PlainForTest == 1 : kPlain.I == 1);
         public static float StartFuelS => Mathf.Max(0f, Knobs.Get("ring1_start_fuel_s", 90f));
         public static float PlainBurnS => Mathf.Max(1f, Knobs.Get("ring1_plain_burn_s", 40f)); // a coal burns faster on a plain start
         // BASE-0b: a new plain world starts you beside the fire, facing it (a wake is still at the bunk)
@@ -38,7 +38,7 @@ namespace GrandEngine
         public static Vector3 BunkPos => Base + new Vector3(Knobs.Get("ring1_bunk_dx_m", 2.5f), 0f, Knobs.Get("ring1_bunk_dz_m", 0f));
         public static float HomeWarmM => Knobs.Get("ring1_home_warm_m", 10f);
         // W2 F6: you wake beside the bunk (its box is 1 m wide), not inside its collider; still in its warm spot
-        public static Vector3 WakePos => BunkUse ? new Vector3(BunkUse.position.x, BunkPos.y, BunkUse.position.z) : BunkPos + new Vector3(Knobs.Get("ring1_wake_dx_m", 1.2f), 0f, 0f);
+        public static Vector3 WakePos => !Start1.HasBunk ? PlainStartPos : BunkUse ? new Vector3(BunkUse.position.x, BunkPos.y, BunkUse.position.z) : BunkPos + new Vector3(Knobs.Get("ring1_wake_dx_m", 1.2f), 0f, 0f);
         // ART-IN-1: Art's anchors when the bunk / scrap pile models are on (null = the grey boxes): you wake standing at BUNK_Use;
         // what you take from the pile pops up at SCR_Make (the reach is still measured from ScrapPos)
         public static Transform BunkUse, ScrapMake, BunkArt, ScrapArt;
@@ -61,7 +61,7 @@ namespace GrandEngine
             Heat.Points.Clear();
             if (!On) return;
             Heat.Points.Add(new Heat.Point { pos = HomeHeatPos, r = HomeWarmM, heat = Knobs.Get("ring1_home_heat", 10f), name = "home" });
-            Heat.Points.Add(new Heat.Point { pos = BunkPos, r = BunkWarmM, heat = 0f, name = "bunk" }); // warm, but no heat number (calls no visit)
+            if (Start1.HasBunk) Heat.Points.Add(new Heat.Point { pos = BunkPos, r = BunkWarmM, heat = 0f, name = "bunk" }); // START-1: no bunk until it is made // warm, but no heat number (calls no visit)
         }
 
         // the ring 1 ore map: one iron field and a coal seam beside it (seeded edge, same Shape as the old patches)
@@ -85,7 +85,7 @@ namespace GrandEngine
         // ---- the view: grey boxes at the base ----
         public static void Build(Transform world)
         {
-            SetHeat(); Sack.Reset(); Ring1Make.Reset(); Hopper.I = null; Sledge.Reset(); FieldBurner.Reset(); Campfire.Reset(); FieldMast.Reset(); Bench.Reset(); Ring1Pace.Reset(); Ring1Visits.Reset(); Ring1End.Reset();
+            Start1.Reset(); BaseRoot = null; SetHeat(); Sack.Reset(); Ring1Make.Reset(); Hopper.I = null; Sledge.Reset(); FieldBurner.Reset(); Campfire.Reset(); FieldMast.Reset(); Bench.Reset(); Ring1Pace.Reset(); Ring1Visits.Reset(); Ring1End.Reset();
             if (!On) return;
             SackView.Make(world); // R3
             SledgeView.Make(world); // R4
@@ -94,23 +94,17 @@ namespace GrandEngine
             SleepFade.Make(world); // PLAY-2 item 1
             BuildCircleView.Make(world); // R13
             Ring1EndCard.Make(world); // R8
-            if (Grid.At(Hopper.Tile) == null) Hopper.Make(Hopper.Tile, Knobs.GetI("ring1_hopper_dir", 0)); // R10: the way in for ore
-            if (Grid.At(HomeHeat.Tile) == null) HomeHeat.Make(HomeHeat.Tile); // R6a: a building the enemy can destroy
+            bool zero = Start1.On; // START-1: plain snow and a dying fire; no stove, bunk, scrap pile or hopper (ring1_zero_hopper 1 keeps it)
+            if ((!zero || Start1.Hopper) && Grid.At(Hopper.Tile) == null) Hopper.Make(Hopper.Tile, Knobs.GetI("ring1_hopper_dir", 0)); // R10: the way in for ore
+            if (!zero && Grid.At(HomeHeat.Tile) == null) HomeHeat.Make(HomeHeat.Tile); // R6a: a building the enemy can destroy
             Stove.SyncHeat(HomeHeat.PointNameC); // R11: the home point is there only while it burns
+            Start1.Build(); // START-1: the dying fire (before the scatter, which keeps out of its warm circle)
             Gather.Reset(); GatherView.Make(world); // GATHER-1: the scatter (outside the home's warm circle, so after its heat point)
-            var root = new GameObject("Ring1Base").transform; root.SetParent(world, false);
+            var root = new GameObject("Ring1Base").transform; root.SetParent(world, false); BaseRoot = root;
             var grey = new Color(0.32f, 0.31f, 0.3f);
-            // bunk: a low cot
             BunkUse = ScrapMake = BunkArt = ScrapArt = null;
-            var bunk = BaseArt.Make(BaseArt.Bunk, BaseArt.BunkRes, "atlas_512", root); // ART-IN-1
-            if (bunk)
-            {
-                // turned half round so BUNK_Use (the model's -X side) is on +X, where you woke before (ring1_wake_dx_m)
-                bunk.transform.localPosition = BunkPos; bunk.transform.localRotation = Quaternion.Euler(0f, 180f, 0f) * bunk.transform.localRotation;
-                BunkArt = bunk.transform; BunkUse = BaseArt.Node(bunk.transform, "BUNK_Use");
-                BaseArt.Blocker("BunkBlock", root, PrimitiveType.Cube, new Vector3(1f, 0.45f, 2.1f), BunkPos); // the grey box's collider, kept
-            }
-            else Prim.Box("Bunk", root, new Vector3(1f, 0.45f, 2.1f), BunkPos, new Color(0.3f, 0.24f, 0.18f));
+            if (Start1.HasBunk) MakeBunkView(root);
+            if (zero) { Telemetry.Log("ring1_base", "field_x", FieldCentre.x, "field_z", FieldCentre.y); return; } // START-1: no scrap pile
             // the home heat source draws itself (HomeHeatView, R11: ember and light while lit, a fuel needle)
             // scrap pile: a heap of rusty plates
             var rust = new Color(0.36f, 0.2f, 0.12f);
@@ -129,6 +123,21 @@ namespace GrandEngine
             }
             Telemetry.Log("ring1_base", "field_x", FieldCentre.x, "field_z", FieldCentre.y);
         }
+
+        public static Transform BaseRoot; // START-1: where a bunk made later is drawn
+        // bunk: a low cot
+        public static void MakeBunkView(Transform root)
+        {
+            var bunk = BaseArt.Make(BaseArt.Bunk, BaseArt.BunkRes, "atlas_512", root); // ART-IN-1
+            if (bunk)
+            {
+                // turned half round so BUNK_Use (the model's -X side) is on +X, where you woke before (ring1_wake_dx_m)
+                bunk.transform.localPosition = BunkPos; bunk.transform.localRotation = Quaternion.Euler(0f, 180f, 0f) * bunk.transform.localRotation;
+                BunkArt = bunk.transform; BunkUse = BaseArt.Node(bunk.transform, "BUNK_Use");
+                BaseArt.Blocker("BunkBlock", root, PrimitiveType.Cube, new Vector3(1f, 0.45f, 2.1f), BunkPos); // the grey box's collider, kept
+            }
+            else Prim.Box("Bunk", root, new Vector3(1f, 0.45f, 2.1f), BunkPos, new Color(0.3f, 0.24f, 0.18f));
+        }
     }
 
     // R6a: the home heat source is a building (our side, toughness ring1_home_break_s 20 s). Destroyed = its point leaves the shared
@@ -143,7 +152,7 @@ namespace GrandEngine
         public const string PointNameC = "home";
         public override string PointName => PointNameC;
         public override float StoveWarmM => Ring1.HomeWarmM;
-        public override float StoveBurnS => Ring1.Plain ? Ring1.PlainBurnS : Mathf.Max(1f, Knobs.Get("ring1_home_burn_s", 120f)); // BASE-0b
+        public override float StoveBurnS => Start1.On ? Start1.StoveBurnS : Ring1.Plain ? Ring1.PlainBurnS : Mathf.Max(1f, Knobs.Get("ring1_home_burn_s", 120f)); // BASE-0b
         public override int StoveCap => Mathf.Max(1, Knobs.GetI("ring1_home_fuel_cap", 20));
         public override float StoveReachM => Knobs.Get("ring1_home_reach_m", 3f);
         public override Vector3 HeatPos => origin == Tile ? Ring1.HomeHeatPos : Centre; // at the base: where R1 put the warmth
@@ -151,8 +160,8 @@ namespace GrandEngine
         {
             var b = new HomeHeat { kind = BKind.Chest, origin = t, hpMax = Knobs.Get("ring1_home_break_s", 20f), heat = Knobs.Get("ring1_home_heat", 10f) };
             Grid.Register(b); I = b;
-            b.Setup(Knobs.GetI("ring1_home_fuel_start", 10));
-            if (Ring1.Plain && t == Tile) b.SetFuelS(Ring1.StartFuelS); // BASE-0: the first heat source starts lit with seconds, not coals
+            b.Setup(Start1.On ? 0 : Knobs.GetI("ring1_home_fuel_start", 10)); // START-1: a made stove starts cold (feed it coal)
+            if (Ring1.Plain && !Start1.On && t == Tile) b.SetFuelS(Ring1.StartFuelS); // BASE-0: the first heat source starts lit with seconds, not coals
             Views.Spawn<HomeHeatView>(b, "HomeHeat", t == Tile ? Ring1.HomeHeatPos : b.Centre);
             return b;
         }

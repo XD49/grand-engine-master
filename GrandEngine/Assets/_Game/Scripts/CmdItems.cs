@@ -232,6 +232,7 @@ namespace GrandEngine
             var p = OrePatches.At(c.tile, out _);
             if (p == null) return No("no ore here");
             if (Grid.At(c.tile) != null) return No("a building stands on it");
+            if (Start1.MineWhy(en) is string tool) return No(tool); // START-1: ore and the coal seam need the pick
             if (!HandMine.InReach(en.transform.position, c.tile)) return No(Tune.TooFar); // review fix 1, PF-3: the one reach
             if (Pack.Room(p.type, en, 0, null) <= 0) return No(Pack.FullText);
             bool tap = c.b == 1;
