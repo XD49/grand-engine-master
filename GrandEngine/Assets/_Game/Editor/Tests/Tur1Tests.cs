@@ -16,7 +16,7 @@ namespace GrandEngine.Tests
             Q();
             points = new System.Collections.Generic.List<Heat.Point>(Heat.Points);
             FreshStatics.Begin(); Grid.Clear(); Knobs.Reload(); Ring1.OnForTest = 1;
-            Cmds.Reset(); Players.Reset(); Heat.Points.Clear(); Ruin.ClearAll(); Ring1Visits.Reset(); TurretFire.Reset();
+            Cmds.Reset(); Players.Reset(); Heat.Points.Clear(); Ruin.ClearAll(); Ring1Visits.Reset(); TurretFire.Reset(); Turret1.OpenedLines = 0; // a counter: an earlier test leaves it up
             Raider.All.Clear(); Gleaner.All.Clear(); Raider.PackReset(); Turret.All.Clear();
             Knobs.Set("ring1_turret_on", 1); Knobs.Set("ring1_build_circle", 0); Knobs.Set("ring1_turret_acc", 1f);
             clips0 = Fight.Clips; fire0 = Turret.FireTick; take0 = Turret.TakeHeldClips;
@@ -27,7 +27,7 @@ namespace GrandEngine.Tests
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
             foreach (var g in Gleaner.All.ToArray()) if (g) Object.DestroyImmediate(g.gameObject);
             if (en) Object.DestroyImmediate(en.gameObject);
-            Engineer.I = null; en = null;
+            Engineer.I = null; en = null; Turret1.OpenedLines = 0; Ring1Visits.Reset();
             foreach (var r in Object.FindObjectsByType<Ruin>()) Object.DestroyImmediate(r.gameObject);
             Ruin.ClearAll(); Raider.All.Clear(); Gleaner.All.Clear(); Raider.PackReset(); Grid.Clear(); Turret.All.Clear(); TurretFire.Reset();
             Cmds.Reset(); Players.Reset(); Ring1Visits.Reset(); Knobs.Reload(); Hud.ClearMakeCache();
@@ -54,7 +54,7 @@ namespace GrandEngine.Tests
             Ring1Visits.Visits = 5; Ring1Visits.HomeVisits = 5;
             var r1 = Row(Turret1.RecipeId); Assert.IsNotNull(r1, "recipes.csv row turret_r1");
             Assert.IsFalse(r1.On, "switch 0: the ring 1 turret never shows, whatever the raids");
-            Turret1.OnVisit(); Assert.AreEqual(0, Turret1.OpenedLines, "no unlock line");
+            int ol0 = Turret1.OpenedLines; Turret1.OnVisit(); Assert.AreEqual(ol0, Turret1.OpenedLines, "no unlock line");
             var t = Turret.Make(T, 0);
             Assert.AreEqual(Sides.BreakHp(t), t.MaxHp, "the plain ring 1 building hp (no turret hp)");
             Assert.AreEqual(2, Ring1Visits.SizeAt(Raid3()), "raid cap still ring1_visit_grow_max 2, turret or not");
