@@ -147,6 +147,7 @@ namespace GrandEngine
             if (Building.Live(Book)) RecipeBook(Book, s, W, H);
             if (Open != null) BuildingWindow(s, W, H);
             if (SledOpen != null) SledWindow(s, W, H); // SLED-1
+            RouteFlash(s, W, H); // SLED-2: where a made item went
             if (leanTipName != null) LeanTip(s, W, H); // UI-TRIM-1 item 13
             else if (tipNext.Length > 0)
             {

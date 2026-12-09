@@ -32,7 +32,7 @@ namespace GrandEngine
         {
             if (!Inv1.On) return s.load.Count;
             var n = new Dictionary<int, int>(); foreach (var t in s.load) { int id = Inv1.IdOf(t); n.TryGetValue(id, out int c); n[id] = c + 1; }
-            int used = 0; foreach (var kv in n) { if (Item.IsBuilding(kv.Key)) { used += kv.Value * Inv1.SledgeBig; continue; } int st = Mathf.Max(1, Inv1.Stack(kv.Key)); used += (kv.Value + st - 1) / st; } // a big machine: inv1_sledge_big slots
+            int used = 0; foreach (var kv in n) { if (Item.IsBuilding(kv.Key) && Inv1.IsBig((BKind)kv.Key)) { used += kv.Value * Inv1.SledgeBig; continue; } int st = Mathf.Max(1, Inv1.Stack(kv.Key)); used += (kv.Value + st - 1) / st; } // a big machine: inv1_sledge_big slots
             return used;
         }
         public static int Max => Inv1.On ? Inv1.SledgeSlots : Cap;

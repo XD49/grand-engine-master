@@ -138,5 +138,27 @@ namespace GrandEngine
             else Cmds.TakeOut(b.id, t, m, Via.Window, zone);
             return true;
         }
+        // SLED-2: a short flash of where a made item went (the sack, the sledge, a chest) or that it waits in the maker. Lean: tiles only.
+        void RouteFlash(float s, float W, float H)
+        {
+            if (!SledRoute.On) return;
+            float age = Time.unscaledTime - SledRoute.LastAt; if (age < 0f || age > SledRoute.FlashS) return;
+            var prev = GUI.color; GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((SledRoute.FlashS - age) / 0.4f));
+            float slot = 44f * s, gap = 10f * s, y = H - 210f * s;
+            bool lean = HudLean.On; var w = SledRoute.LastW;
+            float tw = lean ? slot : 110f * s;
+            float x = W * 0.5f - (slot + gap + 24f * s + gap + tw) * 0.5f;
+            int id = Inv1.IdOf(SledRoute.LastT);
+            Slot(new Rect(x, y, slot, slot), Item.ColorOf(id), ItemLabel(id), "", false, false, Item.IsBuilding(id) ? Icon((BKind)id) : null);
+            x += slot + gap;
+            GUI.Label(new Rect(x, y, 24f * s, slot), w == SledRoute.Where.None ? "x" : ">", mid);
+            x += 24f * s + gap;
+            var r = new Rect(x, y, tw, slot);
+            string word = w == SledRoute.Where.Sack ? "SACK" : w == SledRoute.Where.Sledge ? "SLEDGE" : w == SledRoute.Where.Chest ? "CHEST" : "WAITS";
+            if (w == SledRoute.Where.Chest) Slot(lean ? r : new Rect(x, y, slot, slot), Item.ColorOf((int)BKind.Chest), lean ? "" : "", "", false, false, Icon(BKind.Chest));
+            else Slot(lean ? r : new Rect(x, y, slot, slot), w == SledRoute.Where.None ? new Color(0.5f, 0.2f, 0.2f) : new Color(0.25f, 0.27f, 0.3f), lean ? word.Substring(0, 2) : "", "", false);
+            if (!lean) GUI.Label(new Rect(x + slot + gap, y, tw, slot), word, mid);
+            GUI.color = prev;
+        }
     }
 }

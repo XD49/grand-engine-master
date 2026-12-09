@@ -1987,3 +1987,4 @@ ring1_zero_wood_ore_k,0.6,"IMPORT-1: share of the start trees that crowd the sid
 ring1_zero_wood_ore_deg,35,"IMPORT-1: that side's half-width (degrees each way)"
 ring1_zero_tree_col_r,0.35,"IMPORT-1: with ring1_start_zero, a standing tree's unseen trunk collider radius (m); you cannot walk through it, felled = gone"
 ring1_zero_tree_col_h,2.6,"IMPORT-1: that trunk collider's height (m)"
+ring1_route_chest_m,4,"SLED-2 (Coder 4, director 12-09): with ring1_sled_window, a made item that fits neither the sack nor the hooked sledge goes into the nearest chest or parked sledge this close (m) to you; else it waits in the maker"
