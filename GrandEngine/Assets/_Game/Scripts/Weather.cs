@@ -39,6 +39,7 @@ namespace GrandEngine
             edge,                             // the whiter haze at the screen edges (0..1)
             cold, fuel,                       // SIM: warmth drains this many times as fast; stoves burn this many times as fast
             wind_sound,                       // the wind loop's level (0..1)
+            smoke, glow,                      // part 2: smoke columns over lit fires (0..1); small lights (masts, eyes) glow this many times
         }
         public static readonly int Cols = System.Enum.GetValues(typeof(C)).Length;
         public static string Key(int state, C c) => "ring1_wx_" + States[state] + "_" + c;

@@ -23,6 +23,7 @@ namespace GrandEngine
         public float Storm, Day, SightBeyond; public Color Air; // tests and the stills tool read these
         readonly float[] w = new float[4];
         Light sun; float shadow0 = -1f; ParticleSystem snow; int max0; bool wasOn; Transform haze; Material hazeMat;
+        public WeatherLights Lights; public Vector2 Wind; // part 2: smoke by day, the day glow; the blended wind the smoke leans in
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Init() { if (!I) Make(); }
@@ -92,6 +93,8 @@ namespace GrandEngine
             // the whiter screen edges, and the wind loop's level
             Haze(cam, Mathf.Clamp01(Mx(Weather.C.edge, 0f)), air);
             WindSound = Mathf.Clamp01(Mx(Weather.C.wind_sound, 0f));
+            // smoke by day, fire by night; small lights glow brighter by day
+            (Lights ??= new WeatherLights(transform)).Step(Mx(Weather.C.smoke, 0f), Mx(Weather.C.glow, 1f), Wind, dt);
         }
         static Color AirOf(int s, Color fog0) =>
             new Color(K(Weather.C.air_r, s, fog0.r), K(Weather.C.air_g, s, fog0.g), K(Weather.C.air_b, s, fog0.b)) * K(Weather.C.air_mult, s, 1f);
@@ -100,7 +103,7 @@ namespace GrandEngine
         void Snow()
         {
             if (!snow && Ring1Mood.I) { var t = Ring1Mood.I.transform.Find("Snow"); if (t) { snow = t.GetComponent<ParticleSystem>(); max0 = snow ? snow.main.maxParticles : 0; } }
-            flakeOn = false;
+            flakeOn = false; Wind = new Vector2(Knobs.Get("snow_wind_x_ms", 1.2f), Knobs.Get("snow_wind_z_ms", 0.4f));
             if (!snow || !snow.isPlaying) return;
             var m = snow.main; var em = snow.emission; var v = snow.velocityOverLifetime; var r = snow.GetComponent<ParticleSystemRenderer>();
             float rate0 = em.rateOverTime.constant, fall0 = Mathf.Max(0.1f, -(v.y.constantMin + v.y.constantMax) * 0.5f);
@@ -122,7 +125,7 @@ namespace GrandEngine
             em.rateOverTime = rate0 * mult * fall / fall0; // the same depth of snow in the air at a faster fall, times the row
             float life = m.startLifetime.constant * fall0 / fall; m.startLifetime = life;
             v.x = new ParticleSystem.MinMaxCurve(wind.x * 0.8f, wind.x * 1.2f); v.y = new ParticleSystem.MinMaxCurve(-fall * 1.15f, -fall * 0.85f); v.z = new ParticleSystem.MinMaxCurve(wind.y * 0.8f, wind.y * 1.2f);
-            m.startColor = col; flake = col; flakeOn = true;
+            m.startColor = col; flake = col; flakeOn = true; Wind = wind;
             m.startSize = new ParticleSystem.MinMaxCurve(lo0 * size, hi0 * size);
             if (r) { r.velocityScale = Mathf.Max(0f, Mx(Weather.C.streak, r.velocityScale)); r.maxParticleSize = Mathf.Max(0.001f, Mx(Weather.C.flake_max_screen, r.maxParticleSize)); }
             // upwind: Ring1Mood placed the box for its own wind and fall this frame; move it for ours, so the flakes still land round the view
@@ -138,6 +141,7 @@ namespace GrandEngine
             if (sun && shadow0 >= 0f) sun.shadowStrength = shadow0;
             if (snow) { var m = snow.main; if (max0 > 0) m.maxParticles = max0; }
             if (haze) haze.gameObject.SetActive(false);
+            Lights?.Off();
             // everything else (fog, sky, sun, ambient, the snow's numbers) its owners set again every frame
         }
 
