@@ -33,7 +33,7 @@ namespace GrandEngine.Explore
         // explore_land_view_count stand where the big hill's top can see them (explore_land_view_min_m..max_m from it, on its side
         // of the ridge); the rest anywhere open. Solid = circles (x, z, radius) the walker cannot step into.
         public const int LMast = 0, LRing = 1, LWreck = 2;
-        public struct Land { public int kind; public Vector3 p; public float yaw; public Vector3 light, seamAt; public bool warm; public int seam; } // EXP-5: its light, is it a real warm spot, its seam (0 none, 1 coal, 2 ore)
+        public struct Land { public int kind; public Vector3 p; public float yaw; public Vector3 light, seamAt, fireAt; public bool warm; public int seam; public float legM; } // EXP-5: its light, is it a real warm spot, its seam (0 none, 1 coal, 2 ore)
         public Vector3 Fire; public int RouteTier, RouteGo; // EXP-5: the start fire; how far the route dice had to give way (0 = the full rule)
         public readonly List<Land> Lands = new();
         public readonly List<Vector3> Solid = new();
@@ -138,22 +138,40 @@ namespace GrandEngine.Explore
         }
         bool Blocked(Vector3 p, float x, float z, float r)
         {
-            bool In(Vector3 c, float cr) { float d2 = (x - c.x) * (x - c.x) + (z - c.z) * (z - c.z); return d2 < cr * cr && d2 < (p.x - c.x) * (p.x - c.x) + (p.z - c.z) * (p.z - c.z); }
-            foreach (var t in Trees) if (In(t.p, t.w * 0.5f + r)) return true;
-            foreach (var t in Rocks) if (t.h >= K("rock_block_m") && In(t.p, t.h * 0.5f + r)) return true;
-            foreach (var c in Solid) if (In(new Vector3(c.x, 0f, c.y), c.z + r)) return true;
-            return false;
+            return Hit(x, z, r, true, p);
         }
 
         // EXP-5: can you stand here: not too steep, and pad clear of every trunk, big rock and far thing
         public bool Free(float x, float z, float pad)
         {
             if (x < 1f || z < 1f || x > Size - 1f || z > Size - 1f || Slope(x, z) > Mathf.Tan(K("walk_slope_deg") * Mathf.Deg2Rad)) return false;
-            bool In(Vector3 c, float cr) => (x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) < cr * cr;
-            foreach (var t in Trees) if (In(t.p, t.w * 0.5f + pad)) return false;
-            foreach (var t in Rocks) if (t.h >= K("rock_block_m") && In(t.p, t.h * 0.5f + pad)) return false;
-            foreach (var c in Solid) if (In(new Vector3(c.x, 0f, c.y), c.z + pad)) return false;
-            return true;
+            return !Hit(x, z, pad, false, default);
+        }
+        // EXP-6: every trunk, big rock and far thing as a circle (x, z, radius), in a coarse grid, so a stand-in's thousands of
+        // "is this ground free" checks do not each walk every tree. Rebuilt when the lists change.
+        List<Vector3>[] cells; int cellN; float cellR, cellSig = float.NaN; const float CellM = 16f;
+        bool Hit(float x, float z, float pad, bool away, Vector3 p)
+        {
+            float sig = Trees.Count * 7f + Rocks.Count * 13f + Solid.Count * 31f; foreach (var c in Solid) sig += c.x * 0.37f + c.y * 0.11f + c.z;
+            if (cells == null || sig != cellSig)
+            {
+                cellSig = sig; cellN = Mathf.Max(1, Mathf.CeilToInt(Size / CellM)); cells = new List<Vector3>[cellN * cellN]; cellR = 0f; float rb = K("rock_block_m");
+                void Put(float cx, float cz, float cr) { int i = Mathf.Clamp((int)(cz / CellM), 0, cellN - 1) * cellN + Mathf.Clamp((int)(cx / CellM), 0, cellN - 1); (cells[i] ??= new List<Vector3>()).Add(new Vector3(cx, cz, cr)); cellR = Mathf.Max(cellR, cr); }
+                foreach (var t in Trees) Put(t.p.x, t.p.z, t.w * 0.5f);
+                foreach (var t in Rocks) if (t.h >= rb) Put(t.p.x, t.p.z, t.h * 0.5f);
+                foreach (var c in Solid) Put(c.x, c.y, c.z);
+            }
+            float reach = cellR + pad; int x0 = Mathf.Clamp((int)((x - reach) / CellM), 0, cellN - 1), x1 = Mathf.Clamp((int)((x + reach) / CellM), 0, cellN - 1), z0 = Mathf.Clamp((int)((z - reach) / CellM), 0, cellN - 1), z1 = Mathf.Clamp((int)((z + reach) / CellM), 0, cellN - 1);
+            for (int j = z0; j <= z1; j++) for (int i = x0; i <= x1; i++)
+            {
+                var l = cells[j * cellN + i]; if (l == null) continue;
+                foreach (var c in l)
+                {
+                    float d2 = (x - c.x) * (x - c.x) + (z - c.y) * (z - c.y), cr = c.z + pad; if (d2 >= cr * cr) continue;
+                    if (!away || d2 < (p.x - c.x) * (p.x - c.x) + (p.z - c.y) * (p.z - c.y)) return true; // (walking: you may always step away from a thing you are inside)
+                }
+            }
+            return false;
         }
 
         // EXP-5: the walk out is a game. The far things stand as a chain from the start fire, each one explore_leg_m from the one
@@ -165,47 +183,69 @@ namespace GrandEngine.Explore
             int n = (int)K("land_count"); if (n <= 0) return;
             System.Random d = null; float F() => (float)d.NextDouble(); int maxTier = 1;
             float leg = K("leg_m"), jit = Mathf.Clamp01(K("leg_jitter")), gap = K("land_gap_m"), edge = K("land_edge_m"), clear = K("spot_clear_m") * 2f;
-            var s0 = new Vector2(Fire.x, Fire.z);
+            var s0 = new Vector2(Fire.x, Fire.z); var eye0 = At(s0) + Vector3.up * 1.7f;
             int chain = n >= 3 ? n - 1 : n; var nodes = new List<Vector2>();
             // the dice try hard for the full rule (a full leg, well further out, its light in plain sight from the light before it),
             // then give way a step at a time (tier 1: only a little further out; tier 2: a shorter leg, and the light may hide) so a
             // rough seed still gets its route. RouteTier says how far it had to give.
-            bool Place(Vector2 from, float outFrom, int kind, bool warm, int seam, float legMul = 1f)
+            // EXP-6: len = this link's own leg (the legs differ). lie = the light that lies: it hangs off a link you are already out at,
+            // well to the side of both the way on and the way back, further from the fire than the first light and not findable from the fire.
+            bool Place(Vector2 from, float outFrom, int kind, bool warm, int seam, float len, bool lie = false, Vector2 prev = default, Vector2 next = default)
             {
-                var eye = At(from) + Vector3.up * 1.7f;
+                var eye = At(from) + Vector3.up * 1.7f; float side = Mathf.Cos(K("liar_side_deg") * Mathf.Deg2Rad);
                 for (int t = 0; t < 3000 * (maxTier + 1); t++)
                 {
-                    int tier = t / 3000; float j = tier >= 2 ? Mathf.Max(jit, 0.3f) : jit, outMin = outFrom < 0f ? 0f : tier == 3 ? leg * 0.6f : outFrom + leg * (tier == 0 ? K("leg_out") : 0.1f);
-                    float a = F() * 6.2832f, r = leg * legMul * Mathf.Lerp(1f - j, 1f, F()), yaw = F() * 360f; var p = from + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                    int tier = t / 3000; float j = tier >= 2 ? Mathf.Max(jit, 0.3f) : jit, outMin = outFrom < 0f ? 0f : tier == 3 ? len * 0.6f : outFrom + len * (tier == 0 ? K("leg_out") : 0.1f);
+                    float a = F() * 6.2832f, r = len * Mathf.Lerp(1f - j, 1f, F()), yaw = F() * 360f; var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a)); var p = from + dir * r;
                     if (p.x < edge || p.y < edge || p.x > Size - edge || p.y > Size - edge || !Open(p, 25f) || (p - s0).magnitude < outMin) continue;
                     if (Near(p, clear, true) || Near(p, 14f, false) || Slope(p.x, p.y) > 0.25f || !Straight(from, p)) continue;
                     bool close = false; foreach (var l in Lands) close |= (new Vector2(l.p.x, l.p.z) - p).magnitude < Mathf.Min(gap, r * 0.9f); // (the light that lies hangs nearer its link than the gap)
                     if (close) continue;
-                    if (tier < 2 && LightSeen(eye, At(p) + Vector3.up * LightUp(kind)) < K("glow_seen")) continue;
+                    var lightAt = At(p) + Vector3.up * LightUp(kind);
+                    if (tier < 2 && LightSeen(eye, lightAt) < K("glow_seen")) continue;
+                    if (lie)
+                    {
+                        if (Vector2.Dot(dir, (next - from).normalized) > side || Vector2.Dot(dir, (prev - from).normalized) > side) continue;
+                        if ((p - s0).magnitude < (nodes[1] - s0).magnitude + 20f || LightSeen(eye0, lightAt) >= K("glow_seen")) continue;
+                    }
                     RouteTier = Mathf.Max(RouteTier, tier);
                     var ax = new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad)); var q3 = At(p); // ax: the thing's long axis on the ground
-                    var sm = p + new Vector2(ax.y, -ax.x) * K("seam_off_m"); if (seam != 0 && !Free(sm.x, sm.y, 3f)) continue; // the seam lies on open ground beside it
-                    Lands.Add(new Land { kind = kind, p = q3, yaw = yaw, warm = warm, seam = seam, light = q3 + Vector3.up * LightUp(kind), seamAt = At(sm) });
+                    var sm = p + new Vector2(ax.y, -ax.x) * K("seam_off_m"); if (!Free(sm.x, sm.y, 3f)) continue; // the brazier and the seam lie on open ground beside it
+                    Lands.Add(new Land { kind = kind, p = q3, yaw = yaw, warm = warm, seam = seam, light = lightAt, seamAt = At(sm), fireAt = At(Vector2.Lerp(p, sm, 0.75f)), legM = r });
                     AddSolid(kind, p, ax); nodes.Add(p); return true;
                 }
                 return false;
             }
             // a cornered chain (no room for the next link) throws the lot away and rolls again with fresh dice; after 8 goes it takes
             // what the loosest rule gives (tier 3: the next link need not be further out)
-            int solid0 = Solid.Count;
-            for (int go = 0; go < 12; go++)
+            int solid0 = Solid.Count; var lens = new float[chain];
+            for (int go = 0; go < 16; go++)
             {
-                d = new System.Random(seed + 43 + go * 101); maxTier = go < 8 ? 1 : 3; RouteTier = 0; RouteGo = go;
+                d = new System.Random(seed + 43 + go * 101); maxTier = go < 10 ? 1 : 3; RouteTier = 0; RouteGo = go;
                 Lands.Clear(); Solid.RemoveRange(solid0, Solid.Count - solid0); nodes.Clear(); nodes.Add(s0); bool ok = true;
+                // EXP-6: the legs differ by the dice: one long (never the first: it needs a fed brazier behind you), one short, the rest
+                // explore_leg_m; and the coal seam is at any link but the last
+                for (int i = 0; i < chain; i++) lens[i] = leg;
+                if (K("leg_uneven") > 0.5f && chain >= 3) { int lg = 1 + d.Next(chain - 1), sh; do sh = d.Next(chain); while (sh == lg); lens[lg] = K("leg_long_m"); lens[sh] = K("leg_short_m"); }
+                int coalAt = chain < 2 ? -1 : K("leg_uneven") > 0.5f ? d.Next(chain - 1) : (chain - 1) / 2;
                 for (int i = 0; ok && i < chain; i++)
                 {
-                    bool last = i == chain - 1; int kind = last ? LRing : i % 2 == 0 ? LMast : LWreck, seam = last ? 2 : chain > 1 && i == (chain - 1) / 2 ? 1 : 0;
-                    ok = Place(nodes[nodes.Count - 1], (nodes[nodes.Count - 1] - s0).magnitude, kind, true, seam);
+                    bool last = i == chain - 1; int kind = last ? LRing : i % 2 == 0 ? LMast : LWreck, seam = last ? 2 : i == coalAt ? 1 : 0;
+                    ok = Place(nodes[nodes.Count - 1], (nodes[nodes.Count - 1] - s0).magnitude, kind, true, seam, lens[i]);
                 }
-                if (ok && n >= 3) { maxTier = 3; var from = nodes[d.Next(Mathf.Max(1, nodes.Count - 1))]; ok = Place(from, -1f, LMast, false, 0, Mathf.Clamp(K("liar_leg"), 0.2f, 1f)); } // the light that lies: off the start or a link, never off the last
+                if (ok && n >= 3) // the light that lies: off a link you have walked out to (never the fire, never the last)
+                {
+                    maxTier = 3; ok = false; int f0 = chain > 1 ? 1 + d.Next(chain - 1) : 0;
+                    for (int k = 0; !ok && k < Mathf.Max(1, chain - 1); k++)
+                    {
+                        int fi = chain > 1 ? 1 + (f0 - 1 + k) % (chain - 1) : 0;
+                        ok = Place(nodes[fi], -1f, LMast, false, 0, leg * Mathf.Clamp(K("liar_leg"), 0.2f, 1f), chain > 1, nodes[Mathf.Max(0, fi - 1)], nodes[Mathf.Min(chain, fi + 1)]);
+                    }
+                }
                 if (ok) return;
             }
         }
+
         static float LightUp(int kind) => kind == LMast ? K("lmast_h_m") + 0.5f : kind == LRing ? K("ring_light_up_m") : K("wreck_light_up_m");
         void AddSolid(int kind, Vector2 p, Vector2 ax)
         {
