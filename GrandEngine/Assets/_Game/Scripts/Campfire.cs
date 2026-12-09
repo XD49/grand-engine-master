@@ -55,8 +55,13 @@ namespace GrandEngine
     {
         Campfire F => (Campfire)b;
         GameObject flame, logs; Light glow;
+        // IMPORT-1: Art's campfire (ring1_art_props): lit = flame + ember emission ring1_prop_ember_lit (3); low (lit, fuel share under
+        // ring1_prop_fire_low_k) = no flame, ember ring1_prop_ember_low (1); out = ember 0, the charred logs stay
+        GameObject art; ParticleSystem artFlame; Renderer ember; MaterialPropertyBlock mpb; int artState = -1;
         protected override void Build()
         {
+            art = PropArt.Make(PropArt.Campfire, "CampfireA", transform);
+            if (art) { BuildArt(); return; }
             var stone = new Color(0.36f, 0.35f, 0.34f);
             Prim.Shape(PrimitiveType.Cylinder, "Ash", transform, new Vector3(0.9f, 0.01f, 0.9f), new Vector3(0f, 0.02f, 0f), new Color(0.12f, 0.11f, 0.1f), false);
             for (int i = 0; i < 8; i++)
@@ -77,8 +82,40 @@ namespace GrandEngine
             glow.type = LightType.Point; glow.color = new Color(1f, 0.55f, 0.25f); glow.range = Campfire.WarmM * 1.5f; glow.intensity = 1.8f;
             FireGlow.Make(transform, transform.position + Vector3.up * 0.5f, () => F != null && F.Lit, () => F != null ? F.FuelK : 0f); // WX-2 (Coder 3): the halo through the fog, behind wx_fire_cue_on
         }
+        void BuildArt()
+        {
+            PropArt.Face(art, "CAMP_Feed", -1f);
+            var fl = BaseArt.Node(art.transform, "CAMP_Flame"); var at = fl ? transform.InverseTransformPoint(fl.position) : new Vector3(0f, 0.22f, 0f);
+            artFlame = PropArt.Flame(transform, at, 0.32f);
+            var e = BaseArt.Node(art.transform, "CAMP_Ember"); ember = e ? e.GetComponent<Renderer>() : null;
+            if (ember)
+            {
+                var m = BaseArt.Mat("Props/CampfireA/CAMP_Ember", "Props/CampfireA/CAMP_Ember_albedo_64", "Props/CampfireA/CAMP_Ember_emit_64", new Color(1f, 0.45f, 0.15f));
+                if (m) ember.sharedMaterial = m; mpb = new MaterialPropertyBlock();
+            }
+            glow = new GameObject("Glow").AddComponent<Light>(); glow.transform.SetParent(transform, false); glow.transform.localPosition = at + Vector3.up * 1f;
+            glow.type = LightType.Point; glow.color = new Color(1f, 0.55f, 0.25f); glow.range = Campfire.WarmM * 1.5f; glow.intensity = 1.8f;
+            FireGlow.Make(transform, transform.position + Vector3.up * 0.5f, () => F != null && F.Lit, () => F != null ? F.FuelK : 0f);
+        }
+        void DrawArt()
+        {
+            bool lit = F.Lit; int st = !lit ? 0 : F.FuelK < Knobs.Get("ring1_prop_fire_low_k", 0.2f) ? 1 : 2; // out, low, lit
+            if (st != artState)
+            {
+                artState = st;
+                if (st == 2) artFlame.Play(); else artFlame.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                if (ember && mpb != null)
+                {
+                    float k = st == 2 ? Knobs.Get("ring1_prop_ember_lit", 3f) : st == 1 ? Knobs.Get("ring1_prop_ember_low", 1f) : 0f;
+                    ember.GetPropertyBlock(mpb); mpb.SetColor("_EmissionColor", new Color(1f, 0.45f, 0.15f) * k); ember.SetPropertyBlock(mpb);
+                }
+            }
+            glow.enabled = lit;
+            if (lit) { float k = 1f + 0.15f * Mathf.Sin(Time.time * 11f) + 0.1f * Mathf.Sin(Time.time * 23f); glow.intensity = (st == 2 ? 1.8f : 0.7f) * k; }
+        }
         protected override void Draw(float dt)
         {
+            if (art) { DrawArt(); return; }
             bool lit = F.Lit;
             if (flame.activeSelf != lit) flame.SetActive(lit);
             if (logs.activeSelf != (lit || F.Coal > 0)) logs.SetActive(lit || F.Coal > 0);
