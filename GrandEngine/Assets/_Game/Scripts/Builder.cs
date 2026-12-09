@@ -381,7 +381,7 @@ namespace GrandEngine
             }
             if (k == BKind.Turret) // turret placing: all 2x2 tiles free, in a build zone and in the heat
             {
-                if (Turret1.PlaceWhy(origin) is string home) return home; // TUR-1: home build circle only (ring1_turret_on)
+                if (Turret1.PlaceWhy(origin) is string tur) return tur; // TUR-1: home build circle only (ring1_turret_on)
                 for (int x = 0; x < Turret.Size; x++)
                     for (int y = 0; y < Turret.Size; y++)
                     {
