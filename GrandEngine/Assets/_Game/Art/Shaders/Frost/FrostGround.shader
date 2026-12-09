@@ -62,6 +62,7 @@ Shader "GrandEngine/FrostGround"
             CBUFFER_END
 
             // LOOK-1 (Coder 3, knob ring1_look_v2): the nearby point lights as pools on the ground (set by LookV2.cs; all 0 = as before)
+            float4 _GE_Wx; // WX-0: the air colour and how far the snow goes to it (0 = off)
             float _GE_LookV2; float4 _GE_LookGround; int _GE_LookN; float4 _GE_LookPos[8]; float4 _GE_LookCol[8];
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float3 normalWS : TEXCOORD1; };
@@ -121,6 +122,7 @@ Shader "GrandEngine/FrostGround"
                     }
                 }
                 float3 c = albedo * (SampleSH(n) + L.color * nl * atten + pools) + L.color * spec * atten;
+                if (_GE_Wx.a > 0) c = lerp(c, _GE_Wx.rgb * (0.94 + 0.06 * nl) + albedo * pools, _GE_Wx.a * lerp(_GE_Wx.a * 0.7, 1, smoothstep(0.3, 0.7, dot(albedo, 0.3333)))); // WX-0: white day, snow = the air
 
                 if (_HeatBuild > 0.5)                                             // the orange edge line, just inside s = 0
                 {
