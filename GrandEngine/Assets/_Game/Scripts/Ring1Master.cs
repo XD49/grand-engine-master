@@ -29,6 +29,8 @@ namespace GrandEngine
             return m;
         }
 
+        // ART-IN-1 (Lead): the pick shows in the right hand only while mining, only once you own one (a Pick in the pack), never when down
+        public static bool ShowPick(bool mining, bool down, int picksOwned) => mining && !down && picksOwned > 0;
         void LateUpdate() // after Engineer.Update moved and turned the old body
         {
             if (!Body) return;
@@ -55,9 +57,11 @@ namespace GrandEngine
             bool mining = en.MineFrame >= Time.frameCount - 1;
             if (mining && Time.time >= chopNext && Body.Kit.chop) { Body.Chop(); chopNext = Time.time + Mathf.Max(0.3f, Body.Kit.chop.length - Knobs.Get("master_blend_s", 0.2f)); }
             if (!mining) chopNext = 0f;
-            if (pick && pick.activeSelf != (mining && !down)) pick.SetActive(mining && !down);
+            bool pickOut = ShowPick(mining, down, en.CountOf(OreType.Pick));
+            if (pick && pick.activeSelf != pickOut) pick.SetActive(pickOut);
             Body.Dig(!down && en.FixFrame >= Time.frameCount - 1);
             Body.Tick(dt);
+            if (pick && pickOut && Body.Gun) Body.Gun.gameObject.SetActive(false); // ART-IN-1: the pick and the pistol never share the hand
         }
     }
 }

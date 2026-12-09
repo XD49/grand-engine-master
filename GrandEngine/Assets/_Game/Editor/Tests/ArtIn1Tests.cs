@@ -62,18 +62,18 @@ namespace GrandEngine.Tests
         [Test] public void EachModelStandsOnTheGroundAtArtsSize()
         {
             ArtOn();
-            void Check(string part, string res, string atlas, Vector3 size, float floor = 0.03f)
+            void Check(string part, string res, string atlas, Vector3 size, float floor = 0.1f) // Art's size of the version in (VERSION.txt) +-0.15 m; v02 pile sits 9 cm into the snow
             {
                 var root = Hold(new GameObject("t")); root.transform.position = new Vector3(5f, 0f, 7f);
                 var g = BaseArt.Make(part, res, atlas, root.transform); var b = Rb(g);
                 Assert.AreEqual(0f, b.min.y, floor, res + " stands on the ground: min y " + b.min.y);
-                Assert.AreEqual(size.x, b.size.x, 0.05f, res + " x " + b.size); Assert.AreEqual(size.y, b.size.y, 0.05f, res + " height " + b.size); Assert.AreEqual(size.z, b.size.z, 0.05f, res + " z " + b.size);
+                Assert.AreEqual(size.x, b.size.x, 0.15f, res + " x " + b.size); Assert.AreEqual(size.y, b.size.y, 0.15f, res + " height " + b.size); Assert.AreEqual(size.z, b.size.z, 0.15f, res + " z " + b.size);
                 Assert.AreEqual(5f, b.center.x, size.x * 0.1f, res + " centred on its spot"); Assert.AreEqual(7f, b.center.z, size.z * 0.1f, res + " centred on its spot");
             }
             Check(BaseArt.HomeHeat, BaseArt.HomeHeatRes, "atlas_512", new Vector3(1.578f, 1.888f, 1.6f));
-            Check(BaseArt.Hopper, BaseArt.HopperRes, "atlas_512", new Vector3(0.93f, 1.254f, 0.95f));
+            Check(BaseArt.Hopper, BaseArt.HopperRes, "atlas_512", new Vector3(0.976f, 1.254f, 0.95f));
             Check(BaseArt.Bunk, BaseArt.BunkRes, "atlas_512", new Vector3(1.245f, 1.64f, 2.1f));
-            Check(BaseArt.Scrap, BaseArt.ScrapRes, "atlas_256", new Vector3(2.4f, 0.963f, 2.291f));
+            Check(BaseArt.Scrap, BaseArt.ScrapRes, "atlas_256", new Vector3(2.493f, 0.997f, 2.185f));
         }
 
         // ---- knob 0: today's grey boxes exactly; one model's knob 0 puts only that one back ----
@@ -136,20 +136,26 @@ namespace GrandEngine.Tests
             ArtOn();
             var hop = Hopper.Make(O, 0); var v = Views.Get(hop.id) as HopperView;
             Assert.IsNotNull(v, "a HopperView"); Assert.IsNotNull(v.Art); Assert.IsNotNull(v.Fill); Assert.IsNotNull(v.PourIn);
+            Assert.IsNotNull(v.FillEmpty, "v01b anchors"); Assert.IsNotNull(v.FillFull); Assert.IsNotNull(v.Mark); Assert.IsNotNull(v.MarkEmpty); Assert.IsNotNull(v.MarkFull);
+            var s0 = v.Fill.localScale;
             Draw(v); Assert.IsFalse(v.Fill.gameObject.activeSelf, "empty: no fill");
-            float baseY = Rb(v.Fill.gameObject).min.y;
+            Assert.Less(Vector3.Distance(v.Mark.position, v.MarkEmpty.position), 0.001f, "empty: the mark at the bottom");
             var load = new List<OreType>(); for (int i = 0; i < hop.Limit / 2; i++) load.Add(OreType.Iron);
             hop.Pour(load); Draw(v);
             Assert.IsTrue(v.Fill.gameObject.activeSelf);
-            var half = Rb(v.Fill.gameObject);
-            Assert.AreEqual(baseY, half.min.y, 0.01f, "it grows up from its floor");
-            Assert.AreEqual(0.18f * 0.5f, half.size.y, 0.02f, "half full: half the fill's height");
+            Assert.Less(Vector3.Distance(v.Fill.position, Vector3.Lerp(v.FillEmpty.position, v.FillFull.position, 0.5f)), 0.001f, "half: half way down to FillEmpty");
+            Assert.Less(Vector3.Distance(v.Fill.localScale, Vector3.Scale(s0, new Vector3(0.8f, 0.8f, 0.5f))), 0.001f, "half: (0.6+0.4k, 0.6+0.4k, k)");
+            Assert.Less(Vector3.Distance(v.Mark.position, Vector3.Lerp(v.MarkEmpty.position, v.MarkFull.position, 0.5f)), 0.001f, "the mark half way up");
             var mpb = new MaterialPropertyBlock(); v.Fill.GetComponent<Renderer>().GetPropertyBlock(mpb);
             Assert.Less(Dist(Ore.Color(OreType.Iron), mpb.GetColor("_BaseColor")), 0.01f, "tinted by the ore");
             load.Clear(); for (int i = 0; i < hop.Limit; i++) load.Add(OreType.Copper); hop.Pour(load); Draw(v);
-            Assert.AreEqual(0.18f, Rb(v.Fill.gameObject).size.y, 0.02f, "full: the whole height");
+            Assert.Less(Vector3.Distance(v.Fill.position, v.FillFull.position), 0.001f, "full: at FillFull");
+            Assert.Less(Vector3.Distance(v.Fill.localScale, s0), 0.001f, "full: Art's own size");
+            Assert.Less(Vector3.Distance(v.Mark.position, v.MarkFull.position), 0.001f);
             v.Fill.GetComponent<Renderer>().GetPropertyBlock(mpb); Assert.Less(Dist(Ore.Color(OreType.Copper), mpb.GetColor("_BaseColor")), 0.01f, "the ore on top");
-            while (hop.items.Count > 0) hop.TakeAt(0); Draw(v); Assert.IsFalse(v.Fill.gameObject.activeSelf, "emptied: hidden again");
+            while (hop.items.Count > 1) hop.TakeAt(0); Draw(v);
+            Assert.AreEqual(0.05f * s0.z, v.Fill.localScale.z, 1e-4f, "one ore: a thin layer, not nothing");
+            hop.TakeAt(0); Draw(v); Assert.IsFalse(v.Fill.gameObject.activeSelf, "emptied: hidden again");
         }
         [Test] public void HopperBeltOutFacesFront()
         {
@@ -191,12 +197,65 @@ namespace GrandEngine.Tests
                 Assert.Greater(w.x, 0.8f, "you wake on the +X side, where you woke before, at BUNK_Use"); Assert.AreEqual(0f, w.y, 0.001f);
                 Assert.AreEqual(Ring1.BunkUse.position.x, Ring1.WakePos.x, 0.001f);
                 Assert.IsNotNull(Ring1.ScrapMake); Assert.Less(Vector3.Distance(Ring1.ScrapMake.position, Ring1.ScrapPos), 1.5f, "SCR_Make at the pile");
-                Assert.AreEqual(0f, Rb(Ring1.ScrapArt.gameObject).min.y - Ring1.ScrapPos.y, 0.05f, "pile on the ground");
+                Assert.AreEqual(0f, Rb(Ring1.ScrapArt.gameObject).min.y - Ring1.ScrapPos.y, 0.1f, "pile on the ground (v02 sits 9 cm into the snow)");
                 foreach (Transform c in world.transform) objs.Add(c.gameObject);
             }
         }
         static float Dist(Color a, Color b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b);
         static int Count(Transform t, string name) { int n = 0; foreach (Transform c in t) if (c.name == name) n++; return n; }
+
+        // ---- home heat fuel read without the dial (v01c): five slots or a coal pile, whichever nodes exist; none = no error ----
+        [Test] public void HomeHeatSlotsLightBottomUp()
+        {
+            ArtOn();
+            var h = HomeHeat.Make(O); var v = (HomeHeatView)Views.Get(h.id);
+            Object.DestroyImmediate(BaseArt.Node(v.Art.transform, "HH_FuelNeedle").gameObject);
+            for (int i = 1; i <= 5; i++) { var c = GameObject.CreatePrimitive(PrimitiveType.Cube); c.name = "HH_Fuel_" + i; c.transform.SetParent(v.Art.transform, false); }
+            v.FindFuel(); Assert.IsNull(v.Needle); Assert.AreEqual(5, v.Slots.Length);
+            int Lit() { int n = 0; foreach (var t in v.Slots) if (t.GetComponent<Renderer>().sharedMaterial.name == "ART1_HomeHeat_slot") n++; return n; }
+            void Fuel(float k) { h.items.Clear(); h.burnLeft = k * (h.StoveCap + 1) * h.StoveBurnS; Draw(v); }
+            Fuel(0f); Assert.AreEqual(0, Lit(), "empty: none");
+            Fuel(0.1f); Assert.AreEqual(1, Lit(), "nearly empty: the bottom one"); Assert.AreEqual("ART1_HomeHeat_slot", v.Slots[0].GetComponent<Renderer>().sharedMaterial.name, "HH_Fuel_1 is the bottom");
+            Assert.IsTrue(v.Slots[0].GetComponent<Renderer>().HasPropertyBlock(), "it pulses");
+            Fuel(0.5f); Assert.AreEqual(3, Lit()); Assert.IsFalse(v.Slots[0].GetComponent<Renderer>().HasPropertyBlock(), "no pulse with more left");
+            Fuel(1f); Assert.AreEqual(5, Lit(), "full: all five");
+            Assert.AreEqual(0, HomeHeatView.SlotsLit(0f, 5)); Assert.AreEqual(1, HomeHeatView.SlotsLit(0.01f, 5)); Assert.AreEqual(1, HomeHeatView.SlotsLit(0.2f, 5)); Assert.AreEqual(2, HomeHeatView.SlotsLit(0.21f, 5)); Assert.AreEqual(5, HomeHeatView.SlotsLit(1f, 5));
+        }
+        [Test] public void HomeHeatCoalPileAndNoRead()
+        {
+            ArtOn();
+            var h = HomeHeat.Make(O); var v = (HomeHeatView)Views.Get(h.id);
+            Object.DestroyImmediate(BaseArt.Node(v.Art.transform, "HH_FuelNeedle").gameObject);
+            v.FindFuel(); Assert.IsNull(v.Needle); Assert.IsNull(v.Slots); Assert.IsNull(v.Coal);
+            h.on = true; h.burnLeft = 10f; Assert.DoesNotThrow(() => Draw(v), "no read at all: no error");
+            Transform Add(string n, Vector3 at) { var t = new GameObject(n).transform; t.SetParent(v.Art.transform, false); t.localPosition = at; return t; }
+            var coal = GameObject.CreatePrimitive(PrimitiveType.Cube).transform; coal.name = "HH_Coal"; coal.SetParent(v.Art.transform, false);
+            var e = Add("HH_CoalEmpty", new Vector3(0f, 0f, 0.2f)); var f = Add("HH_CoalFull", new Vector3(0f, 0f, 0.6f));
+            v.FindFuel(); Assert.AreSame(coal, v.Coal);
+            h.items.Clear(); h.burnLeft = 0f; Draw(v); Assert.IsFalse(coal.gameObject.activeSelf, "no fuel: no coal");
+            h.burnLeft = 0.5f * (h.StoveCap + 1) * h.StoveBurnS; Draw(v);
+            Assert.IsTrue(coal.gameObject.activeSelf); Assert.Less(Vector3.Distance(coal.position, Vector3.Lerp(e.position, f.position, 0.5f)), 0.001f, "half: half way");
+            Assert.AreEqual(0.5f, coal.localScale.z, 1e-4f); Assert.AreEqual(0.8f, coal.localScale.x, 1e-4f);
+        }
+
+        // ---- the pick shows only mining, only owned, never down; the texture filter knob ----
+        [Test] public void PickOnlyWhenMiningAndOwned()
+        {
+            Assert.IsTrue(Ring1Master.ShowPick(true, false, 1));
+            Assert.IsFalse(Ring1Master.ShowPick(true, false, 0), "no pick owned: bare hands");
+            Assert.IsFalse(Ring1Master.ShowPick(false, false, 1), "not mining: the pick is away");
+            Assert.IsFalse(Ring1Master.ShowPick(true, true, 1), "down");
+        }
+        [Test] public void FilterKnob()
+        {
+            ArtOn();
+            var root = Hold(new GameObject("t"));
+            var g = BaseArt.Make(BaseArt.Bunk, BaseArt.BunkRes, "atlas_512", root.transform);
+            var t = g.GetComponentInChildren<Renderer>().sharedMaterial.GetTexture("_BaseMap");
+            Assert.AreEqual(FilterMode.Point, t.filterMode, "0 = Point");
+            Knobs.Set("ring1_art_bilinear", 1f); BaseArt.Refilter(); Assert.AreEqual(FilterMode.Bilinear, t.filterMode, "1 = Bilinear");
+            Knobs.Set("ring1_art_bilinear", 0f); BaseArt.Refilter(); Assert.AreEqual(FilterMode.Point, t.filterMode);
+        }
 
         // ---- the pick: grip at the hand, handle along the body's forward, spike down; hidden until mining ----
         [Test] public void PickSitsInTheHand()

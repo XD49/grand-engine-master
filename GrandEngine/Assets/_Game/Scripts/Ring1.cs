@@ -149,6 +149,9 @@ namespace GrandEngine
         GameObject ember; Light lamp; Transform needle;
         // ART-IN-1: Art's model when ring1_art_base (and ring1_art_homeheat) is 1; else the grey box exactly as before
         public GameObject Art; Renderer[] artR; Material matLit, matOut; Quaternion needle0; bool shownLit;
+        // the fuel read: whichever of Art's nodes the model has (the dial is going; v01c brings slots or a coal pile)
+        public Transform[] Slots; public Transform Coal, CoalEmpty, CoalFull; Renderer[] slotR; Material slotOn; Vector3 coal0, coalP0; MaterialPropertyBlock slotMpb;
+        public static int SlotsLit(float fuelK, int n) => fuelK <= 0f ? 0 : Mathf.Clamp(Mathf.CeilToInt(fuelK * n - 1e-4f), 1, n);
         public Vector3 SmokeOff = Vector3.up * 1.4f; // where WeatherLights puffs the chimney smoke, in this view's space
         public Transform Needle => needle;
         protected override void Build()
@@ -179,8 +182,25 @@ namespace GrandEngine
             lamp.transform.position = mouth ? mouth.position + (mouth.position - new Vector3(transform.position.x, mouth.position.y, transform.position.z)).normalized * 0.3f : transform.position + Vector3.up * 2f;
             lamp.type = LightType.Point; lamp.color = new Color(1f, 0.6f, 0.3f); lamp.range = Ring1.HomeWarmM * 1.5f; lamp.intensity = 2f;
             var smoke = BaseArt.Node(Art.transform, "HH_Smoke"); if (smoke) SmokeOff = transform.InverseTransformPoint(smoke.position);
-            needle = BaseArt.Node(Art.transform, "HH_FuelNeedle"); if (needle) needle0 = needle.localRotation;
+            FindFuel();
             shownLit = !H.Lit; // forces the first material set
+        }
+        // finds the fuel read on the model (called again by tests that add nodes): needle, HH_Fuel_1.., HH_Coal (+ anchors); none = no read
+        public void FindFuel()
+        {
+            Slots = null; Coal = null;
+            needle = BaseArt.Node(Art.transform, "HH_FuelNeedle"); if (needle) needle0 = needle.localRotation;
+            var sl = new System.Collections.Generic.List<Transform>();
+            for (int i = 1; ; i++) { var t = BaseArt.Node(Art.transform, "HH_Fuel_" + i); if (!t) break; sl.Add(t); }
+            if (sl.Count > 0)
+            {
+                Slots = sl.ToArray(); slotR = new Renderer[Slots.Length]; slotMpb = new MaterialPropertyBlock();
+                for (int i = 0; i < Slots.Length; i++) slotR[i] = Slots[i].GetComponent<Renderer>();
+                slotOn = BaseArt.Mat("homeheat_slot", BaseArt.HomeHeatRes + "_atlas_512", null);
+                if (slotOn) { slotOn = new Material(slotOn) { name = "ART1_HomeHeat_slot" }; slotOn.EnableKeyword("_EMISSION"); slotOn.SetColor("_EmissionColor", new Color(3f, 1.2f, 0.25f)); }
+            }
+            Coal = BaseArt.Node(Art.transform, "HH_Coal"); CoalEmpty = BaseArt.Node(Art.transform, "HH_CoalEmpty"); CoalFull = BaseArt.Node(Art.transform, "HH_CoalFull");
+            if (Coal) { coal0 = Coal.localScale; coalP0 = Coal.localPosition; }
         }
         protected override void Draw(float dt)
         {
@@ -189,8 +209,26 @@ namespace GrandEngine
             lamp.enabled = lit;
             if (!Art) { Stove.DrawNeedle(needle, H.FuelK); return; }
             // the needle turns about the dial's face (the model is Z-up inside: the face normal, world forward, is its -Y)
-            if (needle) needle.localRotation = needle0 * Quaternion.AngleAxis(Mathf.Lerp(80f, -80f, H.FuelK), Vector3.down);
+            float k = H.FuelK;
+            if (needle) needle.localRotation = needle0 * Quaternion.AngleAxis(Mathf.Lerp(80f, -80f, k), Vector3.down);
             if (lit != shownLit && matLit && matOut) { shownLit = lit; var m = lit ? matLit : matOut; foreach (var r in artR) if (r) r.sharedMaterial = m; }
+            if (Coal) BaseArt.Amount(Coal, coal0, coalP0, CoalEmpty, CoalFull, k);
+            if (Slots != null && slotOn)
+            {
+                // slots light bottom-up by the fuel share (HH_Fuel_1 = bottom); the last one pulses when it is the only one left
+                int on = SlotsLit(k, Slots.Length);
+                for (int i = 0; i < Slots.Length; i++)
+                {
+                    var r = slotR[i]; if (!r) continue;
+                    var m = i < on ? slotOn : (lit ? matLit : matOut); if (r.sharedMaterial != m) r.sharedMaterial = m;
+                    if (i == 0 && on == 1)
+                    {
+                        float pulse = 0.35f + 0.65f * (0.5f + 0.5f * Mathf.Sin(Time.realtimeSinceStartup * Knobs.Get("ring1_art_fuel_pulse_hz", 1.5f) * 2f * Mathf.PI));
+                        r.GetPropertyBlock(slotMpb); slotMpb.SetColor("_EmissionColor", new Color(3f, 1.2f, 0.25f) * pulse); r.SetPropertyBlock(slotMpb);
+                    }
+                    else if (r.HasPropertyBlock()) r.SetPropertyBlock(null);
+                }
+            }
         }
     }
 }

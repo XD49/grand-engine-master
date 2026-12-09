@@ -9,8 +9,9 @@ namespace GrandEngine
     // with the same names). One URP Lit material per model with its atlas, as the turret has; the FBX's own materials are not used.
     public static class BaseArt
     {
-        public const string HomeHeatRes = "Base/HomeHeat/HomeHeat_s1_v01", HopperRes = "Base/Hopper/Hopper_s1_v01", BunkRes = "Base/Bunk/Bunk_s1_v01",
-            ScrapRes = "Base/ScrapPile/ScrapPile_s1_v01", PickRes = "Base/Pick/Pick_s1_v01";
+        // stable names: tools/coder/art_in_copy.sh copies Art's newest version under these (Base/<Part>/VERSION.txt says which)
+        public const string HomeHeatRes = "Base/HomeHeat/HomeHeat", HopperRes = "Base/Hopper/Hopper", BunkRes = "Base/Bunk/Bunk",
+            ScrapRes = "Base/ScrapPile/ScrapPile", PickRes = "Base/Pick/Pick";
         public const string HomeHeat = "homeheat", Hopper = "hopper", Bunk = "bunk", Scrap = "scrap", Pick = "pick";
 
         public static bool On => Knobs.Get("ring1_art_base", 0f) > 0.5f;
@@ -24,7 +25,7 @@ namespace GrandEngine
         {
             if (!Use(part)) return null;
             var m = Resources.Load<GameObject>(res); if (!m) { Debug.LogWarning("ART-IN-1: missing " + res); return null; }
-            var go = Object.Instantiate(m, parent, false); go.name = m.name;
+            var go = Object.Instantiate(m, parent, false); go.name = "Art_" + m.name; // not the grey box names (Find("Bunk") etc. stay the grey boxes)
             var mat = Mat(res + "_" + atlas, res + "_" + atlas, null);
             if (mat) Skin(go, mat);
             return go;
@@ -35,15 +36,34 @@ namespace GrandEngine
             if (mats.TryGetValue(key, out var m) && m) return m;
             var sh = Shader.Find("Universal Render Pipeline/Lit"); var tex = Resources.Load<Texture2D>(atlasRes);
             if (!sh || !tex) return null;
+            Filter(tex);
             m = new Material(sh) { name = "ART1_" + System.IO.Path.GetFileName(atlasRes) };
             m.SetTexture("_BaseMap", tex); m.SetColor("_BaseColor", Color.white);
             m.SetFloat("_Metallic", 0.3f); m.SetFloat("_Smoothness", 0.25f);
             if (emitRes != null)
             {
                 var e = Resources.Load<Texture2D>(emitRes);
-                if (e) { m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; m.SetTexture("_EmissionMap", e); m.SetColor("_EmissionColor", emit ?? Color.white); }
+                if (e) { Filter(e); m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; m.SetTexture("_EmissionMap", e); m.SetColor("_EmissionColor", emit ?? Color.white); }
             }
             mats[key] = m; return m;
+        }
+        // ring1_art_bilinear: 0 = Point (the team's PS2 look, as the Master and the raiders), 1 = Bilinear; mipmaps as imported
+        public static bool Bilinear => Knobs.Get("ring1_art_bilinear", 0f) > 0.5f;
+        public static void Refilter() { foreach (var m in mats.Values) if (m) { Filter(m.GetTexture("_BaseMap")); if (m.HasTexture("_EmissionMap")) Filter(m.GetTexture("_EmissionMap")); } }
+        public static void Filter(Texture t) { if (t) t.filterMode = Bilinear ? FilterMode.Bilinear : FilterMode.Point; }
+        // a part that shows an amount k (0..1) between two of Art's anchor nodes (the hopper's fill, the home heat's coal):
+        // position lerps empty -> full, scale (0.6+0.4k, 0.6+0.4k, max(k, 0.05)) on the node's own axes (Z = up inside the model),
+        // hidden at 0. Without the anchors it only scales its height from where it stands (v01 hopper).
+        public static void Amount(Transform part, Vector3 scale0, Vector3 pos0, Transform empty, Transform full, float k)
+        {
+            if (!part) return;
+            k = Mathf.Clamp01(k); part.gameObject.SetActive(k > 0f); if (k <= 0f) return;
+            if (empty && full)
+            {
+                part.localPosition = Vector3.Lerp(part.parent.InverseTransformPoint(empty.position), part.parent.InverseTransformPoint(full.position), k);
+                float w = 0.6f + 0.4f * k; part.localScale = Vector3.Scale(scale0, new Vector3(w, w, Mathf.Max(k, 0.05f)));
+            }
+            else { part.localPosition = pos0; part.localScale = new Vector3(scale0.x, scale0.y, scale0.z * k); }
         }
         public static void Skin(GameObject go, Material m)
         {
@@ -87,14 +107,16 @@ namespace GrandEngine
     public class HopperView : View
     {
         Chest C => (Chest)b;
-        public GameObject Art; public Transform Fill, BeltOut, PourIn;
-        Renderer fillR; MaterialPropertyBlock mpb; int seen = -1, seenN = -1; Vector3 fill0;
+        public GameObject Art; public Transform Fill, BeltOut, PourIn, FillEmpty, FillFull, Mark, MarkEmpty, MarkFull;
+        Renderer fillR; MaterialPropertyBlock mpb; int seen = -1, seenN = -1; Vector3 fill0, fillP0;
         protected override void Build()
         {
             Art = BaseArt.Make(BaseArt.Hopper, BaseArt.HopperRes, "atlas_512", transform);
             if (!Art) { Prim.Box("Box", transform, new Vector3(1.4f, 1.1f, 1.4f), new Vector3(0, 0.55f, 0), new Color(0.45f, 0.32f, 0.2f)); return; }
-            Fill = BaseArt.Node(Art.transform, "HOP_Fill"); BeltOut = BaseArt.Node(Art.transform, "HOP_BeltOut"); PourIn = BaseArt.Node(Art.transform, "HOP_PourIn");
-            if (Fill) { fill0 = Fill.localScale; fillR = Fill.GetComponent<Renderer>(); mpb = new MaterialPropertyBlock(); }
+            Transform N(string n) => BaseArt.Node(Art.transform, n);
+            Fill = N("HOP_Fill"); BeltOut = N("HOP_BeltOut"); PourIn = N("HOP_PourIn");
+            FillEmpty = N("HOP_FillEmpty"); FillFull = N("HOP_FillFull"); Mark = N("HOP_LevelMark"); MarkEmpty = N("HOP_LevelMarkEmpty"); MarkFull = N("HOP_LevelMarkFull");
+            if (Fill) { fill0 = Fill.localScale; fillP0 = Fill.localPosition; fillR = Fill.GetComponent<Renderer>(); mpb = new MaterialPropertyBlock(); }
             Draw(0f);
         }
         public static float FillK(Chest c) => c == null ? 0f : Mathf.Clamp01(c.items.Count / (float)Mathf.Max(1, c.Limit));
@@ -103,11 +125,11 @@ namespace GrandEngine
             if (!Fill || (seen == C.Version && seenN == C.items.Count)) return; // Pour adds without a Version bump: watch the count too
             seen = C.Version; seenN = C.items.Count;
             float k = FillK(C);
-            Fill.gameObject.SetActive(k > 0f);
-            if (k <= 0f) return;
-            // the node is Z-up inside the model (its +Z is world up), its origin at the fill's floor
-            Fill.localScale = new Vector3(fill0.x, fill0.y, fill0.z * k);
-            if (fillR) { fillR.GetPropertyBlock(mpb); mpb.SetColor("_BaseColor", Ore.Color(C.items[C.items.Count - 1])); fillR.SetPropertyBlock(mpb); }
+            // v01b rule (Hopper_s1_v01b_numbers.json): the pile sinks toward HOP_FillEmpty and narrows as it empties; the level mark
+            // slides between its two anchors (it stays shown when empty, at the bottom)
+            BaseArt.Amount(Fill, fill0, fillP0, FillEmpty, FillFull, k);
+            if (Mark && MarkEmpty && MarkFull) Mark.position = Vector3.Lerp(MarkEmpty.position, MarkFull.position, k);
+            if (k > 0f && fillR) { fillR.GetPropertyBlock(mpb); mpb.SetColor("_BaseColor", Ore.Color(C.items[C.items.Count - 1])); fillR.SetPropertyBlock(mpb); }
         }
     }
 }

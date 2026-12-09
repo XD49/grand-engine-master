@@ -1791,4 +1791,6 @@ ring1_art_homeheat,1,"ART-IN-1: with ring1_art_base 1, 0 puts the home heat back
 ring1_art_hopper,1,"ART-IN-1: with ring1_art_base 1, 0 puts the hopper back to its grey box"
 ring1_art_bunk,1,"ART-IN-1: with ring1_art_base 1, 0 puts the bunk back to its grey box"
 ring1_art_scrap,1,"ART-IN-1: with ring1_art_base 1, 0 puts the scrap pile back to its grey shapes"
-ring1_art_pick,1,"ART-IN-1: with ring1_art_base 1, 0 hides the pick in the hand while mining"
+ring1_art_pick,1,"ART-IN-1: with ring1_art_base 1, 0 hides the pick in the hand (it shows only while mining, once you own a pick)"
+ring1_art_bilinear,0,"ART-IN-1: texture filter on the base models: 0 = Point (the PS2 look, as the Master and the raiders), 1 = Bilinear"
+ring1_art_fuel_pulse_hz,1.5,"ART-IN-1: the home heat's last lit fuel slot pulses this fast when it is the only one left (models with HH_Fuel_1..5)"

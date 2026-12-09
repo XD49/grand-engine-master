@@ -41,7 +41,7 @@ namespace GrandEngine.Look
         const string Flag = "art1_mode", Stem = "../reports/playtest/2026-12-10_artin1_";
         const int W = 1280, H = 720;
         static readonly string[] Spots = { "wide", "close" }, Times = { "noon", "night" };
-        static int frames, phase, errors, spot, ti; static string firstError = ""; static double t0;
+        static string stem2 = ""; static int frames, phase, errors, spot, ti; static string firstError = ""; static double t0;
         static readonly Vector3[] at = new Vector3[2]; static readonly float[] yaw = new float[2], pitch = new float[2], turn = { 0f, 75f }; // close: the body turned so its right hand faces the camera
 
         static ArtIn1Tools() { if (SessionState.GetString(Flag, "") != "") Hook(); }
@@ -81,7 +81,7 @@ namespace GrandEngine.Look
             cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
             var tex = new Texture2D(W, H, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply();
             RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
-            System.IO.File.WriteAllBytes(Stem + name + ".png", tex.EncodeToPNG());
+            System.IO.File.WriteAllBytes(Stem + stem2 + name + ".png", tex.EncodeToPNG());
             var hv = HomeHeat.I != null ? Views.Get(HomeHeat.I.id) as HomeHeatView : null; var pick = Engineer.I ? Engineer.I.transform.Find("Master") : null;
             Debug.Log($"ART1 still {name}: T {Weather.T:0} daylight {Weather.Light:0.00}; home art {(hv && hv.Art)} lit {HomeHeat.I?.Lit} fuel {HomeHeat.I?.FuelK:0.00}; hopper {(Hopper.I != null ? Views.Get(Hopper.I.id)?.GetType().Name : "none")} {Hopper.I?.items.Count}; bunk {(bool)Ring1.BunkArt} pile {(bool)Ring1.ScrapArt}; pick tip {(bool)BaseArt.PickTip} shown {(BaseArt.PickTip && BaseArt.PickTip.gameObject.activeInHierarchy)}");
             Object.Destroy(tex);
@@ -97,6 +97,8 @@ namespace GrandEngine.Look
                 {
                     if (!Engineer.I || !IsoCamera.I) { Debug.Log("ART1 FAILED: no player or camera"); Done(1); return; }
                     Knobs.Set("ring1_weather_on", 1f);
+                    if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-art1bilinear") >= 0) { Knobs.Set("ring1_art_bilinear", 1f); BaseArt.Refilter(); stem2 = "bilinear_"; }
+                    if (Engineer.I.CountOf(OreType.Pick) == 0) Engineer.I.carry.Add(OreType.Pick); // you own a pick: it shows while mining
                     if (HomeHeat.I != null) { HomeHeat.I.on = true; HomeHeat.I.burnLeft = Mathf.Max(HomeHeat.I.burnLeft, 600f); }
                     if (Hopper.I != null) { var load = new System.Collections.Generic.List<OreType>(); for (int i = 0; i < Hopper.I.Limit * 6 / 10; i++) load.Add(OreType.Iron); Hopper.I.Pour(load); }
                     // the middle of the five: home heat, bunk (+X), scrap pile (-X, -Z), hopper (-Z)
