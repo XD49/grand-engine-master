@@ -17,7 +17,7 @@ namespace GrandEngine.Explore
         public float Yaw, Pitch = 8f, GenMs, BuildMs, SweepT, T, FogEnd; // T: the bench's clock (blinks, the far fog's swell); FogEnd: the ground fog's end just now
         public ExploreColossus Col; public Shader glow;
         public ExploreCold Cold; public int Groans; GameObject sack; AudioSource voice; static AudioClip groan; bool thinWas; // EXP-5: the cold, the dropped pockets, the colossus's far sound
-        public class Bowl { public int i; public Vector3 at; public Light lamp; public GameObject flame, column; public Transform ember; public bool on; }
+        public class Bowl { public int i; public Vector3 at; public Light lamp; public GameObject flame, column; public Transform ember, fed; public bool on; }
         public readonly List<Bowl> Bowls = new(); static Mesh colMesh; // EXP-6: the braziers (one per far light; the one that lies has a dead bowl)
         public bool RadarOn;
         public readonly List<RadarThing> Things = new();
@@ -25,7 +25,7 @@ namespace GrandEngine.Explore
         public readonly List<Vector3> Masts = new();
         class Foe { public Transform host; public Raider4Body body; public Vector3 nest, goal; public float yaw, pause, v; public RadarThing rt; }
         readonly List<Foe> foes = new();
-        public Transform HunterHost; Raider4Body hunterBody; static Mesh flameMesh; // EXP-7: the hunter's body (its rules are ExploreHunter, in Cold)
+        public Transform HunterHost, hunterEye; Raider4Body hunterBody; static Mesh flameMesh; // EXP-7: the hunter's body (its rules are ExploreHunter, in Cold)
         System.Random rnd; Transform skin; float baseY, span, camY, camK = 1f, lvT, lvTarget; bool leveling, camSnap = true;
         static Mesh cone, quad;
 
@@ -101,12 +101,14 @@ namespace GrandEngine.Explore
             {
                 HunterHost = new GameObject("Hunter").transform; HunterHost.SetParent(transform); HunterHost.position = W.Lair;
                 hunterBody = Raider4Body.Attach(HunterHost.gameObject);
-                if (K("hunter_eye") > 0f) Glow(HunterHost, new Vector3(0f, K("hunter_eye_up_m"), 0.5f), new Color(1f, 0.16f, 0.08f) * K("hunter_eye"), K("hunter_eye_m"), K("hunter_eye_reach"), 0f, 0f); // its eye shows in the fog before its body does
+                // its eye shows in the fog before its body does. EXP-8: it sits in the head (it follows the rig's head each tick)
+                hunterEye = K("hunter_eye") > 0f ? Glow(HunterHost, new Vector3(0f, K("hunter_eye_up_m"), 0.5f), new Color(1f, 0.16f, 0.08f) * K("hunter_eye"), K("hunter_eye_m"), K("hunter_eye_reach"), 0f, 0f) : null;
             }
             if (W.HasPoor) // EXP-7: the near poor ore seam: a small heap of rust lumps beside the second light
             {
                 var sm = Tall(new Color(0.3f, 0.13f, 0.07f));
                 for (int i = 0; i < 4; i++) { float a = i * 1.6f; var c = Prim(PrimitiveType.Cube, W.PoorAt + new Vector3(Mathf.Cos(a) * 0.45f, 0.18f, Mathf.Sin(a) * 0.45f), new Vector3(0.55f, 0.4f, 0.5f), sm, false); c.transform.rotation = Quaternion.Euler(i * 11f, i * 77f, i * 7f); }
+                if (K("poor_glow") > 0f) Glow(Mark(W.PoorAt + Vector3.up * 0.7f), Vector3.zero, new Color(0.85f, 0.3f, 0.1f) * K("poor_glow"), K("poor_glow_m"), K("poor_glow_reach"), 0f, 0f); // EXP-8: a faint rust glow so it can be found
             }
             MakeFire(); Cold = new ExploreCold(); sack = null; thinWas = false;
             var wg = new GameObject("Walker"); wg.transform.SetParent(transform); Walker = wg.transform;
@@ -164,7 +166,9 @@ namespace GrandEngine.Explore
                 {
                     var h = Cold.Hunter; var hp = h.Placed ? h.At : W.Lair; hp.y = W.Sample(hp.x, hp.z); if (!h.Placed) h.Yaw = HunterHost.eulerAngles.y;
                     HunterHost.SetPositionAndRotation(hp, Quaternion.Euler(0f, h.Yaw, 0f));
+                    if (hunterBody && hunterBody.Rig) hunterBody.Rig.Jerk = Mathf.Clamp01(h.RecoilT / Mathf.Max(0.1f, K("hunter_recoil_s")) * 1.5f); // EXP-8: it tips back from the lamp
                     if (hunterBody) { hunterBody.SetMove(hp, h.Yaw, h.Speed, 0f, null); if (!Application.isPlaying) hunterBody.Tick(dt); }
+                    if (hunterEye && hunterBody && hunterBody.Rig && hunterBody.Rig.head) hunterEye.position = HeadEye(hunterBody.Rig.head, HunterHost.forward);
                 }
             }
             bool thin = Col != null && Thin(T) > 0.02f; // EXP-5: as the far fog opens, a low sound from where the colossus is
@@ -397,13 +401,21 @@ namespace GrandEngine.Explore
                 cm.SetVector("_Wind", new Vector4(1f, 0.35f, K("column_lean_m"), K("column_widen"))); // EXP-7: slow lit smoke that leans downwind and widens
                 b.column.GetComponent<MeshFilter>().sharedMesh = colMesh; b.column.GetComponent<MeshRenderer>().sharedMaterial = cm;
             }
+            // EXP-8: a FED brazier is a clearly bigger, warmer light than a pilot from far off (the smoke column is gone: it did not read)
+            if (K("brazier_fed_glow") > 0f) b.fed = Glow(m, Vector3.up * K("brazier_fed_glow_up_m"), new Color(1f, 0.5f, 0.16f) * K("brazier_fed_glow"), K("brazier_fed_glow_m"), K("glow_reach"), 0f, 0f);
             b.on = true; SetBowl(b, false);
+        }
+        // the middle of the head's own shape, pushed a little to its front
+        static Vector3 HeadEye(Transform head, Vector3 fwd)
+        {
+            var r = head.GetComponentInChildren<Renderer>(); var c = r ? r.bounds.center : head.position;
+            return c + fwd * (r ? Mathf.Min(r.bounds.extents.x, r.bounds.extents.z) * K("hunter_eye_fwd") : 0.3f);
         }
         public void SetBowl(Bowl b, bool on)
         {
             b.on = on; if (!b.lamp) return;
             b.lamp.range = (on ? K("brazier_fed_m") : K("spot_warm_m")) * 1.6f; b.lamp.intensity = on ? K("brazier_lamp") : K("pilot_lamp");
-            if (b.flame) b.flame.SetActive(on); if (b.column) b.column.SetActive(on);
+            if (b.flame) b.flame.SetActive(on); if (b.column) b.column.SetActive(on); if (b.fed) b.fed.gameObject.SetActive(on);
         }
 
         // EXP-5: the start fire (the plain-start fire is on the held thu-pack branch, so this is a bench fire with the same warm glow):

@@ -105,13 +105,56 @@ namespace GrandEngine.Explore
         public static void Exp7Routes()
         {
             Knobs.Reload(); Vector2 XZ(Vector3 p) => new Vector2(p.x, p.z);
-            for (int seed = 1; seed <= 5; seed++)
+            for (int seed = 1; seed <= 10; seed++)
             {
                 var sw = System.Diagnostics.Stopwatch.StartNew(); var w = Make(seed); var chain = w.Lands.FindAll(l => l.warm); string s = ""; var prev = XZ(w.Fire);
                 foreach (var l in chain) { s += $" {(XZ(l.p) - prev).magnitude:0}{(l.seam == 1 ? "C" : "")}"; prev = XZ(l.p); }
-                Debug.Log($"EXP7 route s{seed}: tier {w.RouteTier} go {w.RouteGo}, {sw.Elapsed.TotalSeconds:0.0} s to make, legs{s}, lake {(w.Lake - XZ(w.Fire)).magnitude:0} m from the fire, " + (w.IceA < 0 ? "NO ICE CROSSING" : $"ice crossing light {w.IceA + 1} to {w.IceA + 3}: {w.IceM:0} m, {w.Chord(XZ(chain[w.IceA].p), XZ(chain[w.IceA + 2].p)):0} m on ice, {w.IceShare * 100f:0}% of a meter, round {(XZ(chain[w.IceA + 1].p) - XZ(chain[w.IceA].p)).magnitude + (XZ(chain[w.IceA + 2].p) - XZ(chain[w.IceA + 1].p)).magnitude:0} m{(chain[w.IceA + 1].seam == 1 ? ", skips the COAL light" : "")}"));
+                Debug.Log($"EXP7 route s{seed} START: {w.StartNote}"); Debug.Log($"EXP7 route s{seed}: tier {w.RouteTier} go {w.RouteGo}, {sw.Elapsed.TotalSeconds:0.0} s to make, legs{s}, lake {(w.Lake - XZ(w.Fire)).magnitude:0} m from the fire, " + (w.IceA < 0 ? "NO ICE CROSSING" : $"ice crossing light {w.IceA + 1} to {w.IceA + 3}: {w.IceM:0} m, {w.Chord(XZ(chain[w.IceA].p), XZ(chain[w.IceA + 2].p)):0} m on ice, {w.IceShare * 100f:0}% of a meter, round {(XZ(chain[w.IceA + 1].p) - XZ(chain[w.IceA].p)).magnitude + (XZ(chain[w.IceA + 2].p) - XZ(chain[w.IceA + 1].p)).magnitude:0} m{(chain[w.IceA + 1].seam == 1 ? ", skips the COAL light" : "")}"));
                 if (w.IceA < 0 && w.RouteDiag != "") Debug.Log($"EXP7 route s{seed} failed goes:{w.RouteDiag}");
             }
+        }
+        // EXP-8: the plans with the faster hunter, seeds from EXP_SEEDS (default 1 to 10): the route, then each plan feeding every stop,
+        // and on the far route every one-brazier-skipped-on-the-way-home trip
+        // EXP-8: what the hunter does when you mine at the fed ore light and then run for the light before it (a trace, every 2 s)
+        public static void Exp8Trace()
+        {
+            Knobs.Reload(); int.TryParse(System.Environment.GetEnvironmentVariable("EXP_SEEDS"), out int seed); if (seed <= 0) seed = 2;
+            var w = Make(seed); var chain = w.Lands.FindAll(l => l.warm); var ore = chain[chain.Count - 1]; var back = chain[chain.Count - 2]; int oi = w.Lands.FindIndex(x => x.p == ore.p);
+            var c = new ExploreCold(); var pos = ore.seamAt; c.Tick(w, ref pos, 0.05f, false); c.Burn[oi] = 60f; c.RichMined = 3; float next = 0f;
+            Debug.Log($"EXP8T s{seed}: ore seam {ExploreCold.Flat(ore.seamAt, ore.fireAt):0.0} m from its bowl, lair {ExploreCold.Flat(w.Lair, ore.fireAt):0.0} m from the bowl, next light {ExploreCold.Flat(back.fireAt, ore.fireAt):0} m off");
+            for (float t = 0f; t < 70f; t += 0.05f)
+            {
+                var h = c.Hunter; if (t >= next) { next += t > 11f && t < 22f ? 0.5f : 2f; Debug.Log($"EXP8T t {t:0.0}: at {h.At.x:0.0},{h.At.z:0.0} you {pos.x:0.0},{pos.z:0.0} bowl {ore.fireAt.x:0.0},{ore.fireAt.z:0.0} hold {h.HoldT:0.0} held {h.Held} | hunter state {h.State} {ExploreCold.Flat(h.At, pos):0.0} m from you, {ExploreCold.Flat(h.At, ore.fireAt):0.0} m from the ore bowl, speed {h.Speed:0.0}, edge {h.AtEdge}, strikes {h.Strikes}, flinches {h.Recoils}, lost {h.Lost}, hp {c.Hp:0}, you {ExploreCold.Flat(pos, ore.fireAt):0.0} m from the bowl"); }
+                bool up = c.Tick(w, ref pos, 0.05f, false);
+                if (up && t > 12f) { var d = back.fireAt - pos; d.y = 0f; d.Normalize(); pos = w.Walk(pos, d * K("run_v") * w.SpeedOn(pos, d) * 0.05f, K("walk_slope_deg"), K("walker_r_m")); }
+            }
+            Debug.Log("EXP8T done");
+        }
+        public static void Exp8Numbers()
+        {
+            Knobs.Reload(); Vector2 XZ(Vector3 p) => new Vector2(p.x, p.z);
+            var env = System.Environment.GetEnvironmentVariable("EXP_SEEDS"); var seeds = new System.Collections.Generic.List<int>();
+            if (!string.IsNullOrEmpty(env)) foreach (var t in env.Split(',')) { if (int.TryParse(t.Trim(), out int v)) seeds.Add(v); }
+            if (seeds.Count == 0) for (int s = 1; s <= 10; s++) seeds.Add(s);
+            string R(ExploreCold c) => $"deaths {c.Deaths}, ore {c.HomeOre}, fed {c.Feeds}, {c.Clock:0} s, low {c.MinShare * 100f:0}%, hp {c.Hp:0}, strikes {c.Hunter.Strikes}, flinches {c.Hunter.Recoils}, lost {c.Hunter.Lost}, woke {c.Hunter.Wakes}";
+            foreach (int seed in seeds)
+            {
+                var w = Make(seed); var fire = XZ(w.Fire); var chain = w.Lands.FindAll(l => l.warm); string P = "EXP8 s" + seed + " "; string legs = ""; var prev = fire;
+                foreach (var l in chain) { legs += $" {(XZ(l.p) - prev).magnitude:0}{(l.seam == 1 ? "C" : "")}"; prev = XZ(l.p); }
+                Debug.Log($"{P}ROUTE tier {w.RouteTier} go {w.RouteGo}, legs{legs}, lake {(w.Lake - fire).magnitude:0} m from the fire, poor seam {(w.HasPoor ? "yes" : "NO")}, " + (w.IceA < 0 ? "NO ICE CROSSING" : $"ice light {w.IceA + 1} to {w.IceA + 3}: {w.IceM:0} m, {w.Chord(XZ(chain[w.IceA].p), XZ(chain[w.IceA + 2].p)):0} m on ice, {w.IceShare * 100f:0}% of a meter"));
+                for (int plan = 0; plan <= 4; plan++)
+                {
+                    string tag = "[" + ExploreTrip.PlanName[plan] + "] "; var vis = ExploreTrip.Visits(w, plan, out int outN); if (vis.Count == 0) { Debug.Log($"{P}{tag}not in this world"); continue; }
+                    Debug.Log($"{P}{tag}FEED EVERY STOP: {R(ExploreTrip.Run(w, true, null, 1500f, -1, false, false, plan))}");
+                    if (plan != 0) continue;
+                    int all = (1 << vis.Count) - 1; string skips = "";
+                    for (int j = outN; j < vis.Count; j++) { var c = ExploreTrip.Run(w, true, null, 1500f, all & ~(1 << j)); skips += $" [{vis[j].name}: {(c.Deaths > 0 ? "DEAD" : "hp " + c.Hp.ToString("0"))}, strikes {c.Hunter.Strikes}]"; }
+                    Debug.Log($"{P}{tag}ONE BRAZIER SKIPPED ON THE WAY HOME:{skips}");
+                    Debug.Log($"{P}{tag}FEED OUT, NEVER BACK: {R(ExploreTrip.Run(w, true, null, 1500f, (1 << outN) - 1))}");
+                    Knobs.Set("explore_hunter_on", 0f); Debug.Log($"{P}{tag}FEED EVERY STOP, hunter off: {R(ExploreTrip.Run(w, true, null, 1500f, -1))}"); Knobs.Reload();
+                }
+            }
+            Debug.Log("EXP8 numbers done");
         }
         public static void Exp7Numbers()
         {
@@ -187,6 +230,69 @@ namespace GrandEngine.Explore
         }
         // EXP-7 stills (seed 1): the new flame and smoke, the hunter asleep, at the edge of a fed light and behind you in the fog,
         // the ice shortcut, the poor seam, the dropped sack's glow.
+        // EXP-8 stills: the hunter tipping back from the hand lamp, a fed brazier against a pilot from 250 m, the hunter on the ice,
+        // its eye in its head, the poor seam's rust glow. One world (seed 1), no HUD tricks: the bench camera as the player has it.
+        public static void Exp8()
+        {
+            Knobs.Reload(); EditorSceneManager.OpenScene(ScenePath);
+            var b = Object.FindAnyObjectByType<ExploreBench>(); b.Build(); var W = b.W; int Wd = 1280, Ht = 720;
+            var rt = new RenderTexture(Wd, Ht, 24); var tex = new Texture2D(Wd, Ht, TextureFormat.RGBA32, false);
+            void Shot(string name)
+            {
+                b.Follow(); b.cam.targetTexture = rt; b.cam.Render(); RenderTexture.active = rt;
+                if (name != null)
+                {
+                    GL.PushMatrix(); GL.LoadPixelMatrix(0, Wd, Ht, 0);
+                    b.DrawCold((r, c) => Graphics.DrawTexture(r, Texture2D.whiteTexture, new Rect(0, 0, 1, 1), 0, 0, 0, 0, c * 0.5f), Wd, Ht);
+                    GL.PopMatrix();
+                }
+                tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; b.cam.targetTexture = null;
+                if (name == null) return; System.IO.File.WriteAllBytes("../reports/playtest/2026-12-10_exp8_" + name + ".png", tex.EncodeToPNG());
+                var h = b.Cold.Hunter; Debug.Log($"EXP8 still {name}: you at {b.Walker.position}, hunter {ExploreCold.Flat(h.At, b.Walker.position):0.0} m off, recoil {h.RecoilT:0.00}, health {b.Cold.Hp:0}");
+            }
+            Vector2 XZ(Vector3 p) => new Vector2(p.x, p.z);
+            float Bear(Vector2 from, Vector2 to) => Radar.Bearing(new Vector3(to.x - from.x, 0f, to.y - from.y));
+            void Still(int n = 3) { for (int i = 0; i < n; i++) b.Tick(1f / 30f, Vector2.zero, Vector2.zero, false, false, false); }
+            void At(Vector2 at, Vector2 look, float pitch, bool fresh = true)
+            {
+                float yaw = Bear(at, look); b.Put(new Vector3(at.x, 0f, at.y)); b.Yaw = yaw; b.Pitch = pitch; b.T = 20f; if (fresh) b.Cold = new ExploreCold(); Still(4);
+            }
+            void Feed(Land l, bool on) { Still(1); int i = W.Lands.FindIndex(x => x.p == l.p); b.Cold.Burn[i] = on ? K("brazier_burn_s") : 0f; Still(2); }
+            void Hunt(Vector2 at, float yawTo) { var h = b.Cold.Hunter; h.Placed = true; h.State = 1; h.At = new Vector3(at.x, W.Sample(at.x, at.y), at.y); h.Yaw = yawTo; b.Cold.RichMined = 99; }
+            var fire = XZ(W.Fire); var chain = W.Lands.FindAll(l => l.warm); var ore = chain[chain.Count - 1]; var before = chain[chain.Count - 2];
+            At(fire, fire + Vector2.up, 2f); Shot(null);
+            // 1, 2: on the open leg home, looking back: the hunter coming at 9 m, then tipping back from the lamp at 5 m
+            {
+                Vector2 a = XZ(ore.fireAt), c = XZ(before.fireAt), d = (c - a).normalized, me = Vector2.Lerp(a, c, 0.5f);
+                At(me, me - d * 10f, 6f); Hunt(me - d * 9f, Bear(me - d * 9f, me)); b.Cold.Hunter.HoldT = 9f; Still(3); Shot("01_hunter_coming_9m_behind");
+                At(me, me - d * 10f, 6f); Hunt(me - d * 5f, Bear(me - d * 5f, me)); b.Cold.Hunter.HoldT = 9f; b.Cold.Hunter.RecoilT = K("hunter_recoil_s"); Still(3); b.Cold.Hunter.RecoilT = K("hunter_recoil_s"); Still(1);
+                Shot("02_hunter_recoils_from_the_lamp_5m");
+                // 3: its eye, close and from the side: is it in the head?
+                var side = new Vector2(-d.y, d.x); At(me - d * 5f + side * 5f, me - d * 5f, 4f); Hunt(me - d * 5f, Bear(me - d * 5f, me)); b.Cold.Hunter.HoldT = 9f; Still(3); Shot("03_hunter_eye_from_the_side_5m");
+            }
+            // 4, 5: 250 m from a brazier: pilot only, then fed. Same spot, same look.
+            {
+                Vector2 c = XZ(before.fireAt), a = XZ(ore.fireAt), from = c + (c - a).normalized * 250f; int tries = 0;
+                while (tries < 72 && (from.x < 20f || from.y < 20f || from.x > W.Size - 20f || from.y > W.Size - 20f || !W.Free(from.x, from.y, 1f) || W.Sample(from.x, from.y) < W.Sample(c.x, c.y) - 12f))
+                { tries++; float an = tries * 5f * Mathf.Deg2Rad; from = c + new Vector2(Mathf.Cos(an), Mathf.Sin(an)) * 250f; }
+                float fogEnd = RenderSettings.fogEndDistance;
+                At(from, c, 3f); Feed(before, false); Shot("04_pilot_from_250m"); At(from, c, 3f); Feed(before, true); Shot("05_fed_from_250m");
+                var mid = c + (from - c).normalized * 120f; At(mid, c, 3f); Feed(before, false); Shot("06_pilot_from_120m"); At(mid, c, 3f); Feed(before, true); Shot("07_fed_from_120m");
+                Debug.Log($"EXP8 far look: from {from}, tries {tries}, fog end {fogEnd:0} m");
+            }
+            // 8: the hunter on the ice, you ahead of it on the crossing
+            if (W.IceA >= 0 && W.IceA + 2 < chain.Count)
+            {
+                Vector2 a = XZ(chain[W.IceA + 2].fireAt), c = XZ(chain[W.IceA].fireAt), me = Vector2.Lerp(a, c, 0.5f); for (float k = 0.2f; k < 0.8f; k += 0.05f) { var q = Vector2.Lerp(a, c, k); if (W.OnIce(new Vector3(q.x, 0f, q.y))) { me = q; if (k > 0.45f) break; } }
+                var d = (c - a).normalized; At(me, me - d * 10f, 7f); Hunt(me - d * 8f, Bear(me - d * 8f, me)); b.Cold.Hunter.HoldT = 9f; Still(3);
+                Shot("08_hunter_on_the_ice_8m_behind"); Debug.Log($"EXP8 ice: you on ice {W.OnIce(b.Walker.position)}, hunter on ice {W.OnIce(b.Cold.Hunter.At)}");
+            }
+            else Debug.Log("EXP8 ice: no ice route on this seed");
+            // 9: the poor seam's rust glow from 25 m
+            { var p = XZ(W.PoorAt); var from = p + (fire - p).normalized * 25f; At(from, p, 5f); Shot("09_poor_seam_rust_glow_25m"); }
+            Debug.Log("EXP8 stills done");
+        }
+
         public static void Exp7()
         {
             Knobs.Reload(); EditorSceneManager.OpenScene(ScenePath);
