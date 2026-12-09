@@ -215,6 +215,7 @@ namespace GrandEngine.Tests
         public void Seams_AreMinedByHolding_UpToTheSack()
         {
             var w = One; var chain = w.Lands.FindAll(l => l.warm); var ore = chain[chain.Count - 1]; var coal = chain.Find(l => l.seam == 1); float dt = 0.05f, one = Knobs.Get("ring1_mine_s", 3f);
+            Knobs.Set("explore_hunter_on", 0f); // (the hunter has its own test)
             var c = new ExploreCold { Coal = 0 }; var pos = coal.seamAt + new Vector3(1f, 0f, 0f);
             for (float t = 0f; t < one * 2f + 0.2f; t += dt) c.Tick(w, ref pos, dt, true);
             Assert.AreEqual(2, c.Coal); Assert.AreEqual(0, c.Ore);
@@ -251,23 +252,99 @@ namespace GrandEngine.Tests
             Knobs.Set("explore_brazier_on", 0f); Assert.AreEqual(0, new ExploreCold().Coal); Assert.Greater(new ExploreCold().Heat(w, l.p + new Vector3(3f, 0f, 3f), out float old), 0f, "knob off: the EXP-5 free heaters"); Assert.AreEqual(1f, old);
         }
 
-        // EXP-6: the whole trip on seed 1 by the stand-in. Feeding every stop it comes home alive with the sack less the coal it
-        // carried for the way back; never feeding, or feeding only the coal it set out with, or walking straight, it dies.
-        // And on every seed the plain plan (feed every stop) gets ore home with its health untouched.
+        // EXP-7: the hunter. Asleep at its lair until explore_wake_after_lumps are mined at the far ore; then it follows, slower than
+        // you run; contact is a strike, then it stands a moment; a FED brazier's light stops it at the edge, a pilot does not; at the
+        // start fire it gives up and goes home.
         [Test]
-        public void Trip_FeedingEveryStopBringsOreHome_NoCoalOrNoStopsKills()
+        public void Hunter_WakesOnTheFarOre_Follows_Strikes_AndAFedLightStopsIt()
         {
-            var log = new List<ExploreTrip.Stop>(); var c = ExploreTrip.Run(One, true, log);
-            Assert.AreEqual(0, c.Deaths, ExploreTrip.Why); Assert.That(c.HomeOre, Is.InRange(5, 8), "ore home: the sack less the coal for the way back");
-            Assert.AreEqual(ExploreCold.MaxHp, c.Hp, 0.5f, "health untouched"); Assert.That(c.MinShare, Is.InRange(0.02f, 0.3f), "a thin margin at the worst point");
-            Assert.GreaterOrEqual(c.Feeds, 5, "coal spent on the road"); Assert.That(c.Clock, Is.InRange(240f, 600f), "a trip of some minutes");
-            Assert.GreaterOrEqual(ExploreTrip.Run(One, true, null, 1500f, 0).Deaths, 1, "never feeding: the pilots do not carry you");
-            var first = ExploreTrip.Run(One, true, null, 1500f, -1, true); Assert.GreaterOrEqual(first.Deaths, 1, "a first trip (the coal you set out with, then only ore) fails"); Assert.AreEqual(0, first.HomeOre);
-            Assert.GreaterOrEqual(ExploreTrip.Run(One, false, null).Deaths, 1, "no stops: the cold kills");
+            var w = One; var chain = w.Lands.FindAll(l => l.warm); var ore = chain[chain.Count - 1]; int oi = w.Lands.FindIndex(x => x.p == ore.p); float dt = 0.05f, one = Knobs.Get("ring1_mine_s", 3f);
+            Assert.IsTrue(ExploreHunter.On); Assert.Less(K("hunter_v"), K("run_v"), "slower than you run"); Assert.Greater(K("hunter_v"), K("run_v") * 0.85f, "but only just");
+            Assert.IsTrue(w.Free(w.Lair.x, w.Lair.z, 1f)); Assert.AreEqual(K("hunter_lair_m"), ExploreCold.Flat(w.Lair, ore.seamAt), 1f, "its lair is by the far ore");
+            var c = new ExploreCold(); var pos = ore.seamAt + new Vector3(1f, 0f, 0f); int wake = (int)K("wake_after_lumps");
+            for (float t = 0f; t < one * (wake - 1) + 0.2f; t += dt) { c.Tick(w, ref pos, dt, true); c.Warm = ExploreCold.Max; }
+            Assert.AreEqual(wake - 1, c.RichMined); Assert.AreEqual(0, c.Hunter.State, "asleep"); Assert.AreEqual(0f, ExploreCold.Flat(c.Hunter.At, w.Lair), 0.01f);
+            for (float t = 0f; t < one + 0.2f; t += dt) { c.Tick(w, ref pos, dt, true); c.Warm = ExploreCold.Max; }
+            Assert.IsTrue(c.Hunter.Hunting, "the third lump wakes it"); Assert.AreEqual(1, c.Hunter.Wakes);
+            // unfed: it comes all the way and strikes; each strike explore_hunter_hit, explore_hunter_gap_s apart
+            float first = -1f, second = -1f;
+            for (float t = 0f; t < 40f && second < 0f; t += dt) { c.Tick(w, ref pos, dt, false); c.Warm = ExploreCold.Max; if (c.Hunter.Strikes == 1 && first < 0f) first = t; if (c.Hunter.Strikes == 2) second = t; }
+            Assert.Greater(first, 0f, "the pilot's little light does not stop it"); Assert.AreEqual(ExploreCold.MaxHp - 2f * K("hunter_hit"), c.Hp, 0.5f); Assert.AreEqual(K("hunter_gap_s"), second - first, 0.2f);
+            // fed: hold E; it backs out of the light and waits at its edge, and cannot strike you inside
+            c.Coal = 1; pos = ore.fireAt + new Vector3(1f, 0f, 0f); for (float t = 0f; t < K("feed_s") + 0.2f; t += dt) { c.Tick(w, ref pos, dt, false, true); c.Warm = ExploreCold.Max; }
+            Assert.IsTrue(c.Burning(oi)); int had = c.Hunter.Strikes; float hp = c.Hp;
+            for (float t = 0f; t < 20f; t += dt) { c.Tick(w, ref pos, dt, false); c.Warm = ExploreCold.Max; }
+            Assert.AreEqual(had, c.Hunter.Strikes, "no strike inside a fed light"); Assert.AreEqual(hp, c.Hp, 0.01f);
+            Assert.GreaterOrEqual(ExploreCold.Flat(c.Hunter.At, ore.fireAt), K("brazier_fed_m"), "it stands outside the pool"); Assert.Less(ExploreCold.Flat(c.Hunter.At, ore.fireAt), K("brazier_fed_m") + K("hunter_edge_m") + 2f, "at its edge");
+            // walk away: it follows, and over a run it falls behind
+            var run = (ore.fireAt - c.Hunter.At); run.y = 0f; run.Normalize(); pos = ore.fireAt + run * (K("brazier_fed_m") + 1f); float gap0 = ExploreCold.Flat(pos, c.Hunter.At);
+            for (float t = 0f; t < 10f; t += dt) { c.Tick(w, ref pos, dt, false); c.Warm = ExploreCold.Max; pos += run * K("run_v") * dt; pos.y = w.Sample(pos.x, pos.z); }
+            Assert.Greater(ExploreCold.Flat(pos, c.Hunter.At), 5f, "it is behind you"); Assert.IsTrue(c.Hunter.Hunting);
+            // the start fire: it gives up and goes home to sleep
+            pos = w.Fire + new Vector3(1f, 0f, 0f); c.Tick(w, ref pos, dt, false); Assert.AreEqual(2, c.Hunter.State, "at the start fire it gives up");
+            Knobs.Set("explore_hunter_on", 0f); var off = new ExploreCold { RichMined = 99 }; pos = ore.seamAt; off.Tick(w, ref pos, dt, false); Assert.AreEqual(0, off.Hunter.State, "knob off: no hunter");
+        }
+
+        // EXP-7: a choice of route. A near poor seam (explore_poor_lumps, beside the second light, it runs out); the lake ice is colder,
+        // no ordinary leg crosses it, and where the dice found room one crossing skips a light: shorter than going round, and it can
+        // just be done from a fed brazier. Uphill is slower, downhill a little faster.
+        [Test]
+        public void Route_APoorNearSeam_AnIceCrossing_AndSlopesSlowYou()
+        {
+            int crossings = 0; Vector2 XZ(Vector3 p) => new Vector2(p.x, p.z);
+            for (int seed = 1; seed <= 5; seed++)
+            {
+                var w = seed == 1 ? One : Make(seed); var chain = w.Lands.FindAll(l => l.warm); var prev = XZ(w.Fire);
+                Assert.IsTrue(w.HasPoor, "seed " + seed + ": a poor seam"); Assert.Less(ExploreCold.Flat(w.PoorAt, chain[1].p), K("seam_off_m") + 1f, "beside the second light"); Assert.IsTrue(w.Free(w.PoorAt.x, w.PoorAt.z, 1f));
+                Assert.AreEqual(3, ExploreCold.SeamAt(w, w.PoorAt)); Assert.Greater(ExploreCold.Flat(w.PoorAt, chain[1].seamAt), K("seam_reach_m") * 2f, "not on top of the light's own seam");
+                foreach (var l in chain) { Assert.Less(w.Chord(prev, XZ(l.p)), 6f, "seed " + seed + ": no ordinary leg crosses the ice"); prev = XZ(l.p); }
+                if (w.IceA < 0) continue; crossings++;
+                Vector2 a = XZ(chain[w.IceA].p), b = XZ(chain[w.IceA + 1].p), c = XZ(chain[w.IceA + 2].p);
+                Assert.GreaterOrEqual(w.Chord(a, c), K("ice_min_m") - 2f, "seed " + seed + ": it is on the ice"); Assert.LessOrEqual(w.IceShare, K("ice_max_share") + 0.01f, "it can be done on one meter");
+                Assert.LessOrEqual((c - a).magnitude, (b - a).magnitude + (c - b).magnitude - K("ice_save_m") + 1f, "and it is shorter than going round");
+            }
+            Assert.GreaterOrEqual(crossings, 2, "some worlds have a crossing");
+            // the ice is colder
+            var w1 = One; var ice = new Vector3(w1.Lake.x, 0f, w1.Lake.y); Assert.IsTrue(w1.OnIce(ice)); float dt = 0.05f;
+            var onIce = new ExploreCold(); var pos = ice; for (float t = 0f; t < 10f - 1e-3f; t += dt) onIce.Tick(w1, ref pos, dt, false);
+            Assert.AreEqual(ExploreCold.Max - 10f * K("cold_mult") * K("ice_cold_mult"), onIce.Warm, 0.3f); Assert.Greater(K("ice_cold_mult"), 1f);
+            // the poor seam gives its lumps and runs out
+            Knobs.Set("explore_hunter_on", 0f); var m = new ExploreCold { Coal = 0 }; pos = w1.PoorAt + new Vector3(0.5f, 0f, 0f); int lumps = (int)K("poor_lumps");
+            for (float t = 0f; t < Knobs.Get("ring1_mine_s", 3f) * (lumps + 3); t += dt) { m.Tick(w1, ref pos, dt, true); m.Warm = ExploreCold.Max; }
+            Assert.AreEqual(lumps, m.Ore, "four lumps, then it is empty"); Assert.AreEqual(0, m.PoorLeft); Assert.AreEqual(0, m.RichMined, "and it wakes nothing");
+            // slopes: flat 1, straight up a steep slope explore_slope_up_mult, straight down explore_slope_down_mult
+            Assert.AreEqual(1f, w1.SpeedOn(ice, Vector3.forward), 0.01f, "flat ice"); float steep = 0f; Vector3 at = default, up = default;
+            for (float x = 20f; x < w1.Size - 20f; x += 7f) for (float z = 20f; z < w1.Size - 20f; z += 7f)
+            {
+                float sl = w1.Slope(x, z); if (sl <= steep) continue; steep = sl; at = new Vector3(x, 0f, z);
+                up = new Vector3(w1.Sample(x + 1f, z) - w1.Sample(x - 1f, z), 0f, w1.Sample(x, z + 1f) - w1.Sample(x, z - 1f)).normalized;
+            }
+            Assert.Greater(Mathf.Atan(steep) * Mathf.Rad2Deg, K("slope_full_deg"), "the world has a slope that steep");
+            Assert.AreEqual(K("slope_up_mult"), w1.SpeedOn(at, up), 0.04f); Assert.AreEqual(K("slope_down_mult"), w1.SpeedOn(at, -up), 0.03f); Assert.AreEqual(1f, w1.SpeedOn(at, new Vector3(-up.z, 0f, up.x)), 0.08f, "across it: no change");
+            Assert.That(K("slope_up_mult"), Is.InRange(0.6f, 0.8f)); Knobs.Set("explore_slope_on", 0f); Assert.AreEqual(1f, w1.SpeedOn(at, up));
+        }
+
+        // EXP-7: the plans on seed 1 by the stand-in. The near poor ore is a short safe trip for 4; the far rich ore, feeding every stop,
+        // brings 5 to 7 with health untouched; feeding on the way out and never on the way back dies; so do never feeding, a
+        // first-timer who mines no coal, and walking straight. Feeding every stop gets ore home on every seed.
+        [Test]
+        public void Trip_NearIsSmallAndSafe_FarNeedsFireAllTheWayHome()
+        {
+            var w = One; var far = ExploreTrip.Run(w, true, null);
+            Assert.AreEqual(0, far.Deaths, ExploreTrip.Why); Assert.That(far.HomeOre, Is.InRange(5, 7), "the planned full trip: 5 to 7 ore");
+            Assert.AreEqual(ExploreCold.MaxHp, far.Hp, 0.5f, "health untouched"); Assert.AreEqual(1, far.Hunter.Wakes, "it woke the hunter"); Assert.AreEqual(0, far.Hunter.Strikes);
+            Assert.That(far.Clock, Is.InRange(240f, 600f), "a trip of some minutes");
+            var near = ExploreTrip.Run(w, true, null, 1500f, -1, false, false, 1);
+            Assert.AreEqual(0, near.Deaths, ExploreTrip.Why); Assert.AreEqual((int)K("poor_lumps"), near.HomeOre, "the near seam: all it has"); Assert.AreEqual(0, near.Hunter.Wakes, "no hunter"); Assert.Less(near.Clock, far.Clock * 0.65f, "and much shorter");
+            ExploreTrip.Visits(w, 0, out int outN);
+            Assert.GreaterOrEqual(ExploreTrip.Run(w, true, null, 1500f, (1 << outN) - 1).Deaths, 1, "feed on the way out, never on the way back: you do not get home");
+            Assert.GreaterOrEqual(ExploreTrip.Run(w, true, null, 1500f, 0).Deaths, 1, "never feeding");
+            var first = ExploreTrip.Run(w, true, null, 1500f, -1, true); Assert.GreaterOrEqual(first.Deaths, 1, "a first trip (the coal you set out with, then only ore) fails"); Assert.AreEqual(0, first.HomeOre);
+            Assert.GreaterOrEqual(ExploreTrip.Run(w, false, null).Deaths, 1, "no stops: the cold kills");
             for (int seed = 2; seed <= 5; seed++)
             {
                 var o = ExploreTrip.Run(Make(seed), true, null);
-                Assert.AreEqual(0, o.Deaths, "seed " + seed + ": " + ExploreTrip.Why); Assert.That(o.HomeOre, Is.InRange(5, 8), "seed " + seed); Assert.AreEqual(ExploreCold.MaxHp, o.Hp, 0.5f, "seed " + seed);
+                Assert.AreEqual(0, o.Deaths, "seed " + seed + ": " + ExploreTrip.Why); Assert.That(o.HomeOre, Is.InRange(5, 7), "seed " + seed); Assert.AreEqual(ExploreCold.MaxHp, o.Hp, 0.5f, "seed " + seed);
             }
         }
 
