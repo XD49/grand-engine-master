@@ -19,7 +19,12 @@ namespace GrandEngine
         public static float StormK => Mathf.Max(1f, Knobs.Get("ring1_campfire_storm_k", 2f));
         public const string PointNameC = "campfire";
         public override string PointName => PointNameC;
-        public override float StoveWarmM => WarmM;
+        public override float StoveWarmM => WarmM * ShowK(FuelK); // ZERO-1 polish 1: the warm circle shrinks as it burns down (ring1_fire_shrink)
+        // ZERO-1 polish 1 (ring1_fire_shrink, ships 0, on under ring1_fire_only): the fire shows its time by itself: warmth reach, light, flame and
+        // ember follow the fuel share (sqrt, so it holds up long and falls fast at the end); ring1_fire_shrink_min is the share left at the last ember
+        static readonly KnobF kShrink = new KnobF("ring1_fire_shrink", 0f), kShrinkMin = new KnobF("ring1_fire_shrink_min", 0.35f);
+        public static bool Shrinks => kShrink.I == 1;
+        public static float ShowK(float fuelK) => !Shrinks ? 1f : Mathf.Lerp(Mathf.Clamp01(kShrinkMin.V), 1f, Mathf.Sqrt(Mathf.Clamp01(fuelK)));
         public override float StoveBurnS => BurnS;
         public override int StoveCap => Cap;
         public override float StoveReachM => FieldBurner.ReachM;
@@ -116,6 +121,7 @@ namespace GrandEngine
             }
             glow.enabled = lit;
             if (lit) { float k = 1f + 0.15f * Mathf.Sin(Time.time * 11f) + 0.1f * Mathf.Sin(Time.time * 23f); glow.intensity = (st == 2 ? 1.8f : 0.7f) * k; }
+            if (Campfire.Shrinks) ShowTime(lit); // ZERO-1 polish 1
         }
         protected override void Draw(float dt)
         {
@@ -125,6 +131,16 @@ namespace GrandEngine
             if (logs.activeSelf != (lit || F.Coal > 0)) logs.SetActive(lit || F.Coal > 0);
             glow.enabled = lit;
             if (lit) { float k = 1f + 0.15f * Mathf.Sin(Time.time * 11f) + 0.1f * Mathf.Sin(Time.time * 23f); glow.intensity = 1.8f * k; flame.transform.localScale = new Vector3(0.25f, 0.35f * k, 0.25f); }
+            if (Campfire.Shrinks) ShowTime(lit); // ZERO-1 polish 1
+        }
+        // ZERO-1 polish 1: no meter: the light's reach and strength, the flame's size and the ember's glow all follow the fuel left
+        void ShowTime(bool lit)
+        {
+            float sk = Campfire.ShowK(F.FuelK); // 1 = full .. shrink_min at the last ember
+            glow.range = F.StoveWarmM * 1.5f; if (lit) glow.intensity *= sk;
+            if (flame) flame.transform.localScale = Vector3.Scale(flame.transform.localScale, new Vector3(sk, sk, sk));
+            if (artFlame) { var m = artFlame.main; m.startSizeMultiplier = 0.32f * sk; var em = artFlame.emission; em.rateOverTimeMultiplier = Knobs.Get("ring1_prop_flame_rate", 28f) * sk * sk; }
+            if (ember && mpb != null && lit) { ember.GetPropertyBlock(mpb); mpb.SetColor("_EmissionColor", new Color(1f, 0.45f, 0.15f) * Knobs.Get("ring1_prop_ember_lit", 3f) * Mathf.Max(0.3f, sk)); ember.SetPropertyBlock(mpb); }
         }
     }
 }
