@@ -33,6 +33,7 @@ namespace GrandEngine.Tests
         {
             Assert.IsFalse(Heat.WarmAt(Open), "the test spot is in the open");
             Knobs.Set("ring1_bunk_cold", 0); Knobs.Set("ring1_death_drop_pockets", 0); // the R2 rules (HARD-1 has its own tests)
+            Knobs.Set("ring1_warm_drain_k", 1); // TUNE-1 ships 1.5 (Tune1Tests); this pins the R2 mechanism at one second a second
             Player(Open); var p = Players.Get(0);
             for (int i = 0; i < 6; i++) en.Add(OreType.Iron);
             var warns = new System.Collections.Generic.List<int>(); WarmthMeter.Warned = (id, s) => warns.Add(s);
@@ -62,6 +63,7 @@ namespace GrandEngine.Tests
         [Test]
         public void R2_AnyHeatInTheSharedFieldRefillsIn10s_HeaterII_Is150()
         {
+            Knobs.Set("ring1_warm_drain_k", 1); Knobs.Set("ring1_warm_heater_s", 150); // TUNE-1 ships 1.5 and 135 (Tune1Tests); this pins the R2 mechanism
             Player(Open); var p = Players.Get(0);
             Run(90f); Assert.AreEqual(0f, p.warm, 1e-3f);
             // a heat point that is not the home or the bunk (build rule 1: the meter never asks what the source is)

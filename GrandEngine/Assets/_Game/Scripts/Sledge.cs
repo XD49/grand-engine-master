@@ -120,7 +120,7 @@ namespace GrandEngine
 
         static void Fill(Sled s, Engineer en, float dt)
         {
-            if (D2(s.pos, en.transform.position) > ReachM * ReachM || OreIn(en) == 0 || Used(s) >= Max && !AnyFits(s, en)) { s.fillT = 0f; return; }
+            if (!Ring1Take.Go(Ring1Take.What.Sledge) || D2(s.pos, en.transform.position) > ReachM * ReachM || OreIn(en) == 0 || /* TUNE-1: only after E */ Used(s) >= Max && !AnyFits(s, en)) { s.fillT = 0f; return; }
             s.fillT += dt;
             while (s.fillT >= FillS)
             {
@@ -134,14 +134,23 @@ namespace GrandEngine
             }
         }
         // W2: the sledge takes what the hopper takes (ore); coal stays in the sack
-        static bool AnyFits(Sled s, Engineer en) { foreach (var t in en.carry) if (Hopper.IsHopperOre(t) && HasRoom(s, t)) return true; return false; }
-        static int OreIn(Engineer en) { int n = 0; foreach (var t in en.carry) if (Hopper.IsHopperOre(t)) n++; return n; }
+        public static bool AnyFits(Sled s, Engineer en) { foreach (var t in en.carry) if (Hopper.IsHopperOre(t) && HasRoom(s, t)) return true; return false; }
+        public static int OreIn(Engineer en) { int n = 0; foreach (var t in en.carry) if (Hopper.IsHopperOre(t)) n++; return n; }
+
+        // TUNE-1: a sledge with a load sits within ring1_sledge_tip_m of the hopper (E at the hopper tips it)
+        public static bool TipReady(Hopper h)
+        {
+            if (!Building.Live(h) || h.wrecked || h.Room == 0) return false;
+            float m = Knobs.Get("ring1_sledge_tip_m", 4f);
+            foreach (var s in All) if (s.load.Count > 0 && D2(s.pos, h.Centre) <= m * m) return true;
+            return false;
+        }
 
         static void Tip(Sled s, float dt)
         {
             var h = Hopper.I;
             float m = Knobs.Get("ring1_sledge_tip_m", 4f);
-            if (!Building.Live(h) || h.wrecked || s.load.Count == 0 || h.Room == 0 || D2(s.pos, h.Centre) > m * m) { s.tipT = 0f; return; }
+            if (!Ring1Take.Go(Ring1Take.What.Hopper) || !Building.Live(h) || h.wrecked || s.load.Count == 0 || /* TUNE-1: only after E at the hopper */ h.Room == 0 || D2(s.pos, h.Centre) > m * m) { s.tipT = 0f; return; }
             s.tipT += dt;
             if (s.tipT < Knobs.Get("ring1_sledge_tip_s", 5f)) return;
             s.tipT = 0f;
@@ -182,6 +191,7 @@ namespace GrandEngine
         {
             var en = Engineer.I;
             if (!Ring1.On || !en || en.Dead) return;
+            if (In.Down(K.Tree) && Ring1Take.DropKey && !Hud.Typing && Ring1Take.DropHeld(en) > 0) Sfx.Klink(0.7f, false); // TUNE-1: G drops the held stack
             if (In.Down(K.Hitch) && Sledge.Press(en) != null) Sfx.Klink(0.9f, false);
             else if (Sledge.HoldUnhook(en, In.Held(K.Hitch) && !In.Down(K.Hitch), Time.deltaTime)) Sfx.Klink(0.6f, false);
         }

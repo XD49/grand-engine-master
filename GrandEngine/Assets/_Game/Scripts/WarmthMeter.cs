@@ -4,7 +4,7 @@ namespace GrandEngine
 {
     // Ring 1 pass 1, job R2: the player's warmth meter (mechanics sheet: Subnautica's oxygen). Behind ring1_on. Plain sim data in
     // PlayerState (warm), ticked by Players.Tick on the fixed step.
-    //   In the open the meter runs down one second a second: ring1_warm_s (90) full, ring1_warm_heater_s (150) while a heater II is
+    //   In the open the meter runs down ring1_warm_drain_k (1.5, TUNE-1) seconds a second: ring1_warm_s (90) full, ring1_warm_heater_s (135) while a heater II is
     //   carried. Near any heat in the ONE shared field (Heat.WarmAt; build rule 1: never ask what the source is) it refills from
     //   empty in ring1_warm_refill_s (10). Warnings at ring1_warm_warn1_s (30) and ring1_warm_warn2_s (10) left.
     //   Empty: health drains, full to nothing in ring1_cold_dead_s (20), no regen. Down: the sack stays where you fell (Sack.Drop),
@@ -13,9 +13,10 @@ namespace GrandEngine
     {
         public static bool On => Ring1.On;
         public static float FullS => Mathf.Max(1f, Knobs.Get("ring1_warm_s", 90f));
-        public static float HeaterS => Mathf.Max(1f, Knobs.Get("ring1_warm_heater_s", 150f));
+        public static float HeaterS => Mathf.Max(1f, Knobs.Get("ring1_warm_heater_s", 135f));
         public static float RefillS => Mathf.Max(0.1f, Knobs.Get("ring1_warm_refill_s", 10f));
         public static float DeadS => Mathf.Max(0.1f, Knobs.Get("ring1_cold_dead_s", 20f));
+        public static float DrainK => Mathf.Max(0f, Knobs.Get("ring1_warm_drain_k", 1.5f)); // TUNE-1: the cold bites (bare 60 s, heater II 90 s)
         public static float WakeS => Mathf.Max(0.1f, Knobs.Get("ring1_wake_s", 5f));
         public static float Warn1 => Knobs.Get("ring1_warm_warn1_s", 30f);
         public static float Warn2 => Knobs.Get("ring1_warm_warn2_s", 10f);
@@ -41,9 +42,9 @@ namespace GrandEngine
             bool warm = en && Heat.WarmAt(en.transform.position);
             float was = p.warm;
             bool hold = warm && BunkCold && !Heat.HotAt(en.transform.position); // HARD-1: warm but no heat: just above freezing
-            if (hold) { float f = Mathf.Min(BunkFloor, max); p.warm = p.warm < f ? Mathf.Min(f, p.warm + max / RefillS * dt) : Mathf.Max(f, Mathf.Min(p.warm, max) - dt * Weather.ColdMult); }
+            if (hold) { float f = Mathf.Min(BunkFloor, max); p.warm = p.warm < f ? Mathf.Min(f, p.warm + max / RefillS * dt) : Mathf.Max(f, Mathf.Min(p.warm, max) - dt * Weather.ColdMult * DrainK); }
             else if (warm) p.warm = Mathf.Min(max, p.warm + max / RefillS * dt);
-            else p.warm = Mathf.Max(0f, Mathf.Min(p.warm, max) - dt * Weather.ColdMult * Gather.DrainK); // STORM-1: x2 in a storm; GATHER-1: x0.5 on a ration
+            else p.warm = Mathf.Max(0f, Mathf.Min(p.warm, max) - dt * Weather.ColdMult * Gather.DrainK * DrainK); // STORM-1: x2 in a storm; GATHER-1: x0.5 on a ration
             Gather.Tick(p, dt);
             if (!warm || hold) { Cross(p, was, Warn1); Cross(p, was, Warn2); }
             if (was > 0f && p.warm <= 0f) Telemetry.Log("warm_empty", "player", p.id);

@@ -40,7 +40,7 @@ namespace GrandEngine
             int side = Fight.Breaching ? Fight.BreachSide : -1;
             // edge arrow toward that side
             var hole = Fight.Breaching ? null : Fight.Hole; // wall v3: the arrow points at the break-in hole
-            if ((side >= 0 || hole != null) && cam)
+            if ((side >= 0 || hole != null) && cam && !Storm.HudBlind) // TUNE-1: no edge arrow in a blizzard
             {
                 var wp = hole != null ? hole.Value + Vector3.up * 2f : Fight.Out(side) * (EngineCore.Half + 14f);
                 var v = cam.WorldToScreenPoint(wp);
@@ -63,7 +63,7 @@ namespace GrandEngine
                 GUI.Label(new Rect(p.x - bw, p.y - 16 * s, bw * 2, 32 * s), tag, ast);
             }
             // markers over Gleaners
-            if (cam)
+            if (cam && !Storm.HudBlind) // TUNE-1: none in a blizzard
             {
                 var gst = GS(small, alignment: TextAnchor.MiddleCenter, fontStyle: FontStyle.Bold, wordWrap: false);
                 foreach (var g in Gleaner.All)

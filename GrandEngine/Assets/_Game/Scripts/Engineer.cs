@@ -375,6 +375,8 @@ namespace GrandEngine
             if (sleep) openB = null;
             int gSpot = !fix && !sleep ? Gather.Near(p) : -1; bool eat = !fix && !sleep && gSpot < 0 && Gather.CanEat(this); // GATHER-1: a pick-up in reach, or a ration by a lit fire
             if (gSpot >= 0 || eat) openB = null;
+            var take = fix || sleep || gSpot >= 0 || eat || sealHere || Hud.WindowOpen ? Ring1Take.What.None : Ring1Take.Offer(this); // TUNE-1: E starts a transfer (ring1_auto_take 0)
+            if (take != Ring1Take.What.None) openB = null;
             bool freeHands = !Fight.On && !Hud.WindowOpen && FreeLook; // PF-2 review: not in the engine's relic / rev view, not seated
             if (Hud.ClosedByE >= Time.frameCount - 1) eLatch = true; // PF-7 item 3: the E that closed a window is not a held E (no chest store)
             // PF-1: the frame on the tile E would mine; PF-3: or on the building you point at (whole), red and "Too far" out of reach
@@ -413,6 +415,7 @@ namespace GrandEngine
             else if (sleep) Hint = Ring1Save.Hint(); // SAVE-1
             else if (gSpot >= 0) Hint = Gather.Hint(gSpot, this); // GATHER-1
             else if (eat) Hint = "Hold E: eat a ration";
+            else if (take != Ring1Take.What.None) Hint = Ring1Take.Hint(take, this); // TUNE-1
             else if (Hopper.NearWithOre(this)) Hint = "Empty sack";
             else if (ClipHint()) Hint = "J: make a clip"; // FUN-1d: under one spare clip with the bars for one in the pockets // PLAY-0b: the one thing you do at the hopper (standing here empties it)
             else if (aimB != null && freeHands && !(Builder.I && Builder.I.InHandB)) Hint = AimHint(aimB, openB != null); // PF-2; PF-3 item 9: not while a building is in hand (its ghost talks)
@@ -440,6 +443,7 @@ namespace GrandEngine
             if (aimB != null && freeHands && In.RightHeld && Builder.I && !(aimB is Hopper && Hopper.NearWithOre(this, 1e3f))) { Builder.I.HoldRemove(aimB.origin); mineProgress = 0; return; } // PF-2
             if (openB != null && freeHands && In.Down(K.Interact) && Hud.ClosedByE != Time.frameCount) { Hud.OpenWindow(openB); eLatch = true; mineProgress = 0; actT = 0; return; } // PF-2
             if (openB != null && freeHands && !holdingB && In.LeftDown) { Hud.OpenWindow(openB); mineProgress = 0; actT = 0; return; } // PF-3 item 9: left mouse with nothing to place opens
+            if (take != Ring1Take.What.None && In.Down(K.Interact) && Hud.ClosedByE != Time.frameCount) { Ring1Take.Ask(this, take); eLatch = true; mineProgress = 0; actT = 0; return; } // TUNE-1: one press
             bool rightMine = freeHands && In.RightHeld && oreTile.HasValue && (IsoCamera.Third || Builder.MouseOre == oreTile); // PF-2: right mouse held mines too; PF-3: in the build view, the ore tile under the mouse
             if (rightMine && !In.Held(K.Interact)) { if (Pack.Room(oreType) > 0) MineTick(oreTile.Value, In.RightDown && HandMine.Rhythm); return; }
             if (eLatch) { if (!In.Held(K.Interact)) eLatch = false; mineProgress = 0; actT = 0; return; }
