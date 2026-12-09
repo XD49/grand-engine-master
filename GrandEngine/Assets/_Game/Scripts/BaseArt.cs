@@ -50,7 +50,8 @@ namespace GrandEngine
         // ring1_art_bilinear: 0 = Point (the team's PS2 look, as the Master and the raiders), 1 = Bilinear; mipmaps as imported
         public static bool Bilinear => Knobs.Get("ring1_art_bilinear", 0f) > 0.5f;
         public static float Metallic => Mathf.Clamp01(Knobs.Get("ring1_art_metallic", 0.1f));
-        public static float Albedo => Mathf.Max(0f, Knobs.Get("ring1_art_albedo", 1f)); // a lift on Art's albedo (1 = as painted)
+        public static float Albedo => Mathf.Max(0f, Knobs.Get("ring1_art_albedo", 1f)) * WashMul; // a lift on Art's albedo (1 = as painted)
+        public static float WashMul = 1f; // LOOK-3: LookWash's albedo lift (1 = none)
         public static float Smooth => Mathf.Clamp01(Knobs.Get("ring1_art_smooth", 0.2f));
         public static void Refilter() { foreach (var m in mats.Values) if (m) { m.SetFloat("_Metallic", Metallic); m.SetFloat("_Smoothness", Smooth); m.SetColor("_BaseColor", new Color(Albedo, Albedo, Albedo, 1f)); } Refilter0(); }
         static void Refilter0() { foreach (var m in mats.Values) if (m) { Filter(m.GetTexture("_BaseMap")); if (m.HasTexture("_EmissionMap")) Filter(m.GetTexture("_EmissionMap")); } }
