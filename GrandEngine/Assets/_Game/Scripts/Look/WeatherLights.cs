@@ -45,7 +45,7 @@ namespace GrandEngine
         void Scan()
         {
             fires.RemoveAll(f => !f.at);
-            foreach (var v in Object.FindObjectsByType<HomeHeatView>(FindObjectsSortMode.None)) Add(v.transform, "HomeHeatEmber", Vector3.up * 1.4f);
+            foreach (var v in Object.FindObjectsByType<HomeHeatView>(FindObjectsSortMode.None)) if (!v.Art) Add(v.transform, "HomeHeatEmber", v.SmokeOff); // ART-IN-2: the model has its own ChimneySmoke
             foreach (var v in Object.FindObjectsByType<FieldBurnerView>(FindObjectsSortMode.None)) Add(v.transform, "Ember", Vector3.up * 1f);
             var bench = Object.FindAnyObjectByType<Explore.ExploreBench>();
             if (bench != null) foreach (var b in bench.Bowls) { var bb = b; if (bb.ember) AddAt(bb.ember, () => bb.on, Vector3.up * 0.3f); }
@@ -88,6 +88,7 @@ namespace GrandEngine
             {
                 float d = Vector3.Distance(cam.transform.position, f.at.position + f.off), s0 = RenderSettings.fogStartDistance, e0 = Mathf.Max(s0 + 0.1f, RenderSettings.fogEndDistance);
                 fogK = Mathf.Clamp01((d - s0) / (e0 - s0));
+                if (FireCue.On) fogK = Mathf.Min(fogK, FireCue.SmokeFog(FireCue.Dist(f.at.position + f.off), Storm.On)); // WX-2: the fire cue's see distance
             }
             var m = f.ps.main; float g = K("ring1_wx_smoke_grey", 0.38f);
             var sc = Color.Lerp(new Color(g, g, g * 1.03f), RenderSettings.fogColor, fogK); sc.a = Mathf.Clamp01(K("ring1_wx_smoke_alpha", 0.45f)) * (1f - fogK);
@@ -114,7 +115,7 @@ namespace GrandEngine
             r.sortingFudge = 10f;
             return ps;
         }
-        static Material SmokeMat()
+        public static Material SmokeMat()
         {
             if (smokeMat) return smokeMat;
             const int n = 32; var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };

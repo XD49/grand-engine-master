@@ -29,8 +29,12 @@ namespace GrandEngine
             h.Limit = CapN;
             Grid.Register(h);
             All.Add(h);
-            var v = Views.Spawn<ChestView>(h, "Hopper", Grid.ToWorld(tile));
-            if (v) v.transform.localScale = new Vector3(1.6f, 1.8f, 1.6f); // grey box: reads as the base's big bin, not a chest
+            if (BaseArt.Use(BaseArt.Hopper)) Views.Spawn<HopperView>(h, "Hopper", Grid.ToWorld(tile), Grid.Rot(h.dir)); // ART-IN-1
+            else
+            {
+                var v = Views.Spawn<ChestView>(h, "Hopper", Grid.ToWorld(tile));
+                if (v) v.transform.localScale = new Vector3(1.6f, 1.8f, 1.6f); // grey box: reads as the base's big bin, not a chest
+            }
             I = h;
             return h;
         }

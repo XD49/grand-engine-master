@@ -30,6 +30,7 @@ namespace GrandEngine
             if (r.id == Turret1.RecipeId) return Turret1.Unlocked; // TUR-1: the ring 1 turret only once raid 2 has come (and ring1_turret_on)
             if (Turret1.Shows(r) is bool tur) return tur; // TUR-1: the old turret row hidden under the switch
             if (Inv1.RowOff(r)) return false; // INV-1: its rows only under ring1_inv_slots
+            if (r.id == "campfire" && !Campfire.On) return false; // GATHER-1: the campfire only under ring1_campfire_on
             if (r.id == "belt") return false; // R14 (Lead call): ring 1 belts are paid in ore per tile (R7), the old bar + gear recipe is hidden
             foreach (var t in r.ins) if (Held.Contains(t)) return true;
             return false;
@@ -63,7 +64,7 @@ namespace GrandEngine
             Fight.Clips += k; PileClips -= k;
             if (s + c + k == 0) return;
             Telemetry.Log("pile_take", "scrap", s, "coal", c, "clips", k);
-            Sack.RaisePicked(s + c + k, Ring1.ScrapPos, s >= c ? OreType.Scrap : OreType.Coal);
+            Sack.RaisePicked(s + c + k, Ring1.ScrapMake ? Ring1.ScrapMake.position : Ring1.ScrapPos, s >= c ? OreType.Scrap : OreType.Coal);
         }
     }
 }

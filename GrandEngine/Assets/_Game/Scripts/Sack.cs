@@ -31,7 +31,7 @@ namespace GrandEngine
         {
             var en = Cmds.Who(player);
             if (!en) return null;
-            var d = new Dropped { pos = new Vector3(at.x, 0f, at.z) };
+            var d = new Dropped { pos = Ground.Snap(new Vector3(at.x, 0f, at.z)) }; /* TERR-1: on the ground (0 on the flat game) */
             for (int i = en.carry.Count - 1; i >= 0; i--) if (pockets || IsSackOre(en.carry[i])) { d.ore.Add(en.carry[i]); en.RemoveAt(i); }
             if (d.ore.Count == 0) return null;
             Drops.Add(d); Version++;
@@ -43,7 +43,7 @@ namespace GrandEngine
         public static Dropped Leave(Vector3 at, OreType kind, int n)
         {
             if (n <= 0) return null;
-            var d = new Dropped { pos = new Vector3(at.x, 0f, at.z) }; for (int i = 0; i < n; i++) d.ore.Add(kind);
+            var d = new Dropped { pos = Ground.Snap(new Vector3(at.x, 0f, at.z)) }; /* TERR-1: on the ground (0 on the flat game) */ for (int i = 0; i < n; i++) d.ore.Add(kind);
             Drops.Add(d); Version++; Telemetry.Log("drop_leave", "kind", kind.ToString(), "n", n); return d;
         }
 

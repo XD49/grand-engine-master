@@ -218,8 +218,10 @@ namespace GrandEngine
         public static Craft.Recipe[] Patch(Craft.Recipe[] rs)
         {
             int w = Knobs.GetI("ring1_bench_wood", 2);
-            if (w <= 0 || !System.Enum.TryParse("Wood", false, out OreType wood)) return rs;
+            if (w <= 0 || Knobs.GetI("ring1_gather_on", 0) != 1 || !System.Enum.TryParse("Wood", false, out OreType wood)) return rs; // GATHER-1: wood only once it can be gathered
             foreach (var r in rs) if (r.id == "bench_r1") { var l = new List<OreType>(r.ins); for (int i = 0; i < w; i++) l.Add(wood); r.ins = l.ToArray(); }
+            int pw = Knobs.GetI("ring1_pick_wood", 2); // GATHER-1: the pick is 3 scrap + this many wood once wood can be gathered
+            foreach (var r in rs) if (r.id == "pick") { var l = new List<OreType>(r.ins); for (int i = 0; i < pw; i++) l.Add(wood); r.ins = l.ToArray(); }
             return rs;
         }
 
@@ -230,7 +232,7 @@ namespace GrandEngine
         public static string PickUpWhy(Building b, Engineer en)
         {
             if (!On || b == null || b.wrecked) return null;
-            var t = b is FieldMast ? OreType.FieldMast : b is FieldBurner ? OreType.FieldBurner : b is Bench ? OreType.Bench : (OreType?)null;
+            var t = b is FieldMast ? OreType.FieldMast : b is Campfire ? OreType.Campfire : b is FieldBurner ? OreType.FieldBurner : b is Bench ? OreType.Bench : (OreType?)null;
             return (t.HasValue ? Room(t.Value, en) : Room((int)b.kind, en)) < 1 ? Full : null;
         }
 
