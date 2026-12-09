@@ -1,0 +1,115 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GE.Survival.Core
+{
+    // What the hard ground is made of. Snow is NOT a kind: it is its own layer on top.
+    public enum GroundKind : byte { FrozenSoil = 0, Rock = 1, Rubble = 2, Ice = 3 }
+
+    // The player's change to one cell, kept apart from what the generator made (saves store only these).
+    [Serializable]
+    public struct CellEdit
+    {
+        public float Ground; // metres added to the ground height (negative = dug)
+        public float Snow;   // metres added to the snow depth (negative = cleared)
+        public float Ice;    // metres added to the ice thickness (negative = broken)
+        public bool IsEmpty => Ground == 0f && Snow == 0f && Ice == 0f;
+    }
+
+    // A grid of ground cells. Each sample point (i, j) sits at Origin + (i, j) * Cell in world x, z and carries:
+    // ground height, snow depth, ground kind and ice thickness from the generator, plus a separate sparse layer of the player's edits.
+    // Heights are real world y. Between sample points the heights are bilinear; kind is the nearest point.
+    public sealed class GroundData
+    {
+        public readonly float Cell;
+        public readonly int Nx, Nz;
+        public readonly Vector2 Origin;
+
+        readonly float[] ground, snow, ice;
+        readonly GroundKind[] kind;
+        readonly Dictionary<int, CellEdit> edits = new Dictionary<int, CellEdit>();
+
+        // (i, j) of a cell whose effective values changed through an edit
+        public event Action<int, int> CellChanged;
+
+        public GroundData(Vector2 origin, int nx, int nz, float cell)
+        {
+            if (nx < 2 || nz < 2) throw new ArgumentException("a ground grid needs at least 2 x 2 points");
+            if (cell <= 0f) throw new ArgumentException("cell size must be positive");
+            Origin = origin; Nx = nx; Nz = nz; Cell = cell;
+            ground = new float[nx * nz]; snow = new float[nx * nz]; ice = new float[nx * nz]; kind = new GroundKind[nx * nz];
+        }
+
+        public float SizeX => (Nx - 1) * Cell;
+        public float SizeZ => (Nz - 1) * Cell;
+        public int Index(int i, int j) => j * Nx + i;
+        public bool InRange(int i, int j) => i >= 0 && j >= 0 && i < Nx && j < Nz;
+        public Vector3 PointAt(int i, int j) => new Vector3(Origin.x + i * Cell, SurfaceAt(i, j), Origin.y + j * Cell);
+
+        // ---- the generator writes the base layer ----
+        public void SetGenerated(int i, int j, float groundY, float snowDepth, GroundKind k, float iceThickness = 0f)
+        {
+            int n = Index(i, j); ground[n] = groundY; snow[n] = Mathf.Max(0f, snowDepth); kind[n] = k; ice[n] = Mathf.Max(0f, iceThickness);
+        }
+
+        // ---- per point, base + edit ----
+        public float GroundAt(int i, int j) { int n = Index(i, j); return edits.TryGetValue(n, out var e) ? ground[n] + e.Ground : ground[n]; }
+        public float SnowAt(int i, int j) { int n = Index(i, j); return Mathf.Max(0f, edits.TryGetValue(n, out var e) ? snow[n] + e.Snow : snow[n]); }
+        public float IceAt(int i, int j) { int n = Index(i, j); return Mathf.Max(0f, edits.TryGetValue(n, out var e) ? ice[n] + e.Ice : ice[n]); }
+        public float SurfaceAt(int i, int j) => GroundAt(i, j) + SnowAt(i, j);
+        public GroundKind KindAt(int i, int j) => kind[Index(i, j)];
+        public float BaseGroundAt(int i, int j) => ground[Index(i, j)];
+        public float BaseSnowAt(int i, int j) => snow[Index(i, j)];
+
+        // ---- the player's changes (a separate layer) ----
+        public IReadOnlyDictionary<int, CellEdit> Edits => edits;
+        public void ChangeGround(int i, int j, float delta) => Edit(i, j, e => { e.Ground += delta; return e; });
+        public void ChangeSnow(int i, int j, float delta) => Edit(i, j, e => { e.Snow += delta; return e; });
+        public void ChangeIce(int i, int j, float delta) => Edit(i, j, e => { e.Ice += delta; return e; });
+        public void SetEdit(int i, int j, CellEdit e) => Edit(i, j, _ => e);
+        public void ClearEdits()
+        {
+            var keys = new List<int>(edits.Keys); edits.Clear();
+            foreach (var n in keys) CellChanged?.Invoke(n % Nx, n / Nx);
+        }
+        void Edit(int i, int j, Func<CellEdit, CellEdit> f)
+        {
+            if (!InRange(i, j)) return;
+            int n = Index(i, j); edits.TryGetValue(n, out var e); e = f(e);
+            if (e.IsEmpty) edits.Remove(n); else edits[n] = e;
+            CellChanged?.Invoke(i, j);
+        }
+
+        // ---- world queries ----
+        public bool Contains(float x, float z) => x >= Origin.x && z >= Origin.y && x <= Origin.x + SizeX && z <= Origin.y + SizeZ;
+        public void Nearest(float x, float z, out int i, out int j)
+        {
+            i = Mathf.Clamp(Mathf.RoundToInt((x - Origin.x) / Cell), 0, Nx - 1);
+            j = Mathf.Clamp(Mathf.RoundToInt((z - Origin.y) / Cell), 0, Nz - 1);
+        }
+        public float GroundHeight(float x, float z) => Bilinear(x, z, GroundAt);
+        public float SurfaceHeight(float x, float z) => Bilinear(x, z, SurfaceAt);
+        public float SnowDepth(float x, float z) => Bilinear(x, z, SnowAt);
+        public float IceThickness(float x, float z) => Bilinear(x, z, IceAt);
+        public GroundKind Kind(float x, float z) { Nearest(x, z, out int i, out int j); return KindAt(i, j); }
+
+        // slope of the walked surface at a world point, degrees from level
+        public float Slope(float x, float z)
+        {
+            var n = SurfaceNormal(x, z); return Mathf.Acos(Mathf.Clamp01(n.y)) * Mathf.Rad2Deg;
+        }
+        public Vector3 SurfaceNormal(float x, float z)
+        {
+            float d = Cell;
+            return new Vector3(SurfaceHeight(x - d, z) - SurfaceHeight(x + d, z), 2f * d, SurfaceHeight(x, z - d) - SurfaceHeight(x, z + d)).normalized;
+        }
+
+        float Bilinear(float x, float z, Func<int, int, float> at)
+        {
+            float fx = Mathf.Clamp((x - Origin.x) / Cell, 0f, Nx - 1.0001f), fz = Mathf.Clamp((z - Origin.y) / Cell, 0f, Nz - 1.0001f);
+            int i = (int)fx, j = (int)fz; float u = fx - i, v = fz - j;
+            return Mathf.Lerp(Mathf.Lerp(at(i, j), at(i + 1, j), u), Mathf.Lerp(at(i, j + 1), at(i + 1, j + 1), u), v);
+        }
+    }
+}
