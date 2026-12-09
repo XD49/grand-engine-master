@@ -45,7 +45,7 @@ namespace GrandEngine
             if (hasLast && dt > 0f) { var v = p - last; v.y = 0f; speed = v.magnitude / dt; if (speed > 15f) speed = 0f; } // a wake teleport is no run
             last = p; hasLast = true;
 
-            bool aiming = Fight.On && (Fight.Aiming || In.LeftHeld);
+            bool aiming = Fight.On && (Fight.Aiming || In.LeftHeld || Knobs.GetI("cam_gun_out_aim_pose", 1) == 1); // FUN-1c: gun out = aim pose
             Body.AimPoint = p + Vector3.up * 1.4f + Quaternion.Euler(0f, Fight.Yaw, 0f) * Vector3.forward * 20f;
             Body.SetMove(speed, 0f, aiming);
             if (Fight.ShotsShown != seenShots) { seenShots = Fight.ShotsShown; Body.Fire(); }
