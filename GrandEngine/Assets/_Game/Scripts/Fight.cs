@@ -359,7 +359,7 @@ namespace GrandEngine
             T += dt;
             BreachCool = Mathf.Max(0, BreachCool - dt);
             if (Quiet) return; // Fight Gym: the gun, look and reload run; no director, waves, nests or spawns
-            if (!Ring1.On) Director.Tick(dt); else { Ring1Visits.Tick(dt); Storm.Tick(dt); } // STORM-1; R6b: visits by heat instead // item 2: decides when a raid comes and how big (R6a: the old clock raids are off in ring 1)
+            if (!Ring1.On) Director.Tick(dt); else { Ring1Visits.Tick(dt); Storm.Tick(dt); Weather.Tick(dt); } // STORM-1; R6b: visits by heat instead // item 2: decides when a raid comes and how big (R6a: the old clock raids are off in ring 1)
             TellTick();
             WaveTick();
             Nest.Tick();      // item 7
