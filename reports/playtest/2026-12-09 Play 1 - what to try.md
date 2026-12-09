@@ -27,6 +27,7 @@ Bottom left: SACK count, the warmth bar (blue) and the health bar beside it (no 
 5. **Get coal from the small coal seam** (east of the iron), and put it into the smelter by hand. 10 ore + coal gives 10 bars in about 35 s.
 6. **Wheel out to the build view and back.** Press B in the build view to come back.
 7. **The first raid** comes at minute 12 or later. Twenty seconds before, nothing plays yet (the old far call is muted). The horn sounds from the raid's side **10 s before** they come, and a harder horn when they hit the first building. The raider goes for the home fire first and keeps at a building for about 6 s before it looks again; if you are near, it comes for you. Shoot it: plates fall off first, then it bursts. If you are hit, you heal **only at the bunk**, slowly.
+   **Raid 1 = 1 raider, raid 2 and later = 2** (about 6 min apart). Two raiders go for **two different buildings**, so you cannot hold one spot. A dead raider breaks apart and leaves a small **scrap heap with an ember glow**: walk over it to pick up 2 scrap. With the gun out, your body turns to face where you aim. Fight from open ground: in the middle of the base the raider is on you fast.
 8. **If a building is lost**, walk to the ruin and hold E for 6 s (the home fire costs 10 scrap, other buildings 2; the scrap pile next to the base has 30). The home comes back cold and needs coal to relight.
 9. **Sleep at the bunk** to save. Stop Play, start Play, and check you wake where you slept with your stuff.
 
@@ -64,8 +65,9 @@ All in `GrandEngine/Assets/_Game/Resources/Data/knobs.csv`.
 | The raider jerk on a hit (FUN-1) | `ring1_enemy_flinch_on` (0 = off), `ring1_enemy_flinch_s`, `ring1_enemy_flinch_cap` (most slow-down from fire), `ring1_enemy_flinch_gap_s` (how often it jerks) | 1 / 0.12 / 0.05 / 0.48 |
 | The low far sound 20 s before a raid (FUN-1) | `feel_farcall_on` (0 = off), `feel_farcall_vol` | 1 / 0.45 |
 | A dead raider drops scrap (FUN-1b: on) | `ring1_enemy_kill_scrap` (scrap per kill; walk over it to pick up), `ring1_kill_scrap_glow` (ember top, 0 = none) | 2 / 1.5 |
-| Raids too big / too small (FUN-1b) | `ring1_visit_grow` (0 = one raider every time), `ring1_visit_grow_max` (raid 3 and later), `ring1_visit_spread_m` | 1 / 3 / 4 |
-| The body turning to the aim with the gun out (FUN-1b) | `cam_body_follow_aim` (0 = off), `cam_body_follow_s` | 1 / 0.15 |
+| Raids too big / too small (FUN-1b/1c) | `ring1_visit_grow` (0 = one raider every time), `ring1_visit_grow_max` (most per raid; 3 is in the code), `ring1_visit_spread_m` | 1 / 2 / 4 |
+| Two raiders split up / stick together (FUN-1c) | `ring1_enemy_split` (0 = both go for the same building), `ring1_enemy_split_m` (how near the second building must be) | 1 / 40 |
+| Body and arms with the gun out (FUN-1b/1c) | `cam_body_follow_aim` (body turns to the aim), `cam_body_follow_s`, `cam_gun_out_aim_pose` (arms in the aim pose whenever the gun is out; 0 = only while aiming) | 1 / 0.15 / 1 |
 | Camera jumps in when a raider is behind you (FUN-1b) | `cam_cast_skip_mobs` (0 = old camera cast) | 1 |
 | Pieces on buildings / in the ground (FUN-1b) | `ring1_enemy_break_roof_m`, `ring1_enemy_break_off_s`, `ring1_enemy_break_bed_m` | 0.3 / 0.4 / 0.03 |
 
