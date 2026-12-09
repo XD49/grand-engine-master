@@ -7,6 +7,7 @@ Shader "GrandEngine/DuskSky"
     {
         _Top ("Overhead x", Range(0, 1)) = 0.8
         _Band ("Band", Range(0.05, 1)) = 0.6
+        _Hold ("LOOK-1: fog colour held this far up (0 = as before)", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -18,13 +19,13 @@ Shader "GrandEngine/DuskSky"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            float _Top, _Band;
+            float _Top, _Band, _Hold;
             struct A { float4 positionOS : POSITION; };
             struct V { float4 positionCS : SV_POSITION; float3 dir : TEXCOORD0; };
             V vert(A a) { V o; o.positionCS = TransformObjectToHClip(a.positionOS.xyz); o.dir = a.positionOS.xyz; return o; }
             half4 frag(V i) : SV_Target
             {
-                float up = saturate(normalize(i.dir).y / _Band);
+                float up = saturate((normalize(i.dir).y - _Hold) / _Band); // LOOK-1: _Hold > 0 keeps the horizon band the fog colour
                 return half4(unity_FogColor.rgb * lerp(1.0, _Top, smoothstep(0, 1, up)), 1);
             }
             ENDHLSL
