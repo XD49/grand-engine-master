@@ -1763,3 +1763,4 @@ ring1_turret_rebuild_share,0.5,"TUR-1: rebuilding a turret wreck by hand costs t
 ring1_visit_grow_max_turret,3,"TUR-1: the most raiders a growing visit brings while a ring 1 turret stands (else ring1_visit_grow_max)"
 ring1_turret_needs_warm,1,"TUR-1: 1 = the ring 1 turret freezes outside the warm field (no turn, no fire, frost sign); 0 = it works anywhere"
 ring1_sleep_night,0,"WX-1 part 3 (with ring1_weather_on): sleeping at the bunk at night or in the evening turn passes the night to the dawn turn; stoves burn the coal, a raid call / blizzard warning / the home fire going out wakes you early"
+ring1_turret_grey,0,"TUR-1: 1 = the LD grey box instead of Art's approved s1 turret model (only with ring1_turret_on 1)"

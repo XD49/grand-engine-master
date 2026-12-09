@@ -18,6 +18,8 @@ namespace GrandEngine
         public static readonly List<Site> Sites = new List<Site>();
         public const string MachinePoint = "machine";
         public static int Visits;              // tests / telemetry
+        public static int HomeVisits;          // TUR-1 (Lead 12-09): raids on the home site only (the turret unlock counts these, not field-site raids)
+        public static bool IsHome(Site s) { var d = s.at - Ring1.HomeHeatPos; d.y = 0f; return d.sqrMagnitude <= BuildCircle.BaseM * BuildCircle.BaseM; }
         public static float PlayT;             // W2: play seconds since the ring started (the first-visit gate)
         public static float FirstS => Knobs.Get("ring1_first_visit_min_s", 720f);
         public static System.Action<Site> Called, Came; // tests (and a hook for the HUD later: none now, no marker)
@@ -35,7 +37,7 @@ namespace GrandEngine
         public static int SizeAt(Site s) => !Grow ? Size(s.heat) : Size(s.heat) - Knobs.GetI("ring1_visit_base_n", 1) + Mathf.Clamp(s.came + 1, 1, Turret1.RaidCap(Mathf.Max(1, Knobs.GetI("ring1_visit_grow_max", 3)))); // TUR-1: ring1_visit_grow_max_turret while a turret stands
         public static float FromM => Knobs.Get("fog_far_m", 60f) + Knobs.Get("ring1_visit_fog_pad_m", 6f);
 
-        public static void Reset() { Sites.Clear(); Visits = 0; syncT = 0f; PlayT = 0f; }
+        public static void Reset() { Sites.Clear(); Visits = 0; HomeVisits = 0; syncT = 0f; PlayT = 0f; }
 
         // the machines' heat numbers into the shared field (dropped and put back each sync)
         public static void SyncMachines()
@@ -111,13 +113,14 @@ namespace GrandEngine
             Called?.Invoke(s);
         }
 
-        static void Come(Site s)
+        public static void Come(Site s) // public for tests (TUR-1)
         {
             if (!s.called) Call(s); // a site that was born less than CallS before its visit still gets its call
             int n = SizeAt(s); s.came++;
             Ring1Enemy.Spawn(n, s.at + s.dir * FromM, Grow ? Knobs.Get("ring1_visit_spread_m", 4f) : 0f, Vector3.Cross(Vector3.up, s.dir)); // FUN-1d: side by side, all at the fog edge
             Visits++;
-            Turret1.OnVisit(); // TUR-1: the turret recipe opens when raid ring1_turret_unlock_raids comes
+            bool home = IsHome(s); if (home) HomeVisits++;
+            if (home) Turret1.OnVisit(); // TUR-1: the turret recipe opens when home raid ring1_turret_unlock_raids comes
             Telemetry.Log("ring1_visit", "n", n, "heat", s.heat, "interval_s", IntervalS(s.heat));
             Came?.Invoke(s);
         }

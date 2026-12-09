@@ -264,7 +264,8 @@ namespace GrandEngine
                 case BKind.LongArm: return "Long arm: an arm that reaches two tiles each way, over a belt or a gap. Same speed as the arm. Needs heat.";
                 case BKind.Lab: return $"Lab: holds plugs and cams ({Lab.PerKind} of each). Research needs a lab: each unit eats its keys here as it starts, and every lab runs its own units. Inserters feed it, and pass keys lab to lab.";
                 case BKind.Wall: return "Wall: slows raiders; they will break through. Go where they break in.";
-                case BKind.Turret: return "Gun turret (2x2): shoots raiders in range. Place it in the heat; hold E to load clips (10 clips, 100 rounds).";
+                case BKind.Turret: return Turret1.On ? $"Gun turret (2x2): turns slowly and shoots raiders near it. Only in the warm; it freezes in the cold. Hold E to load clips ({Turret.RoundsMax / Mathf.Max(1, Turret.ClipRounds)} clips)." // TUR-1: ring 1 turret
+                    : "Gun turret (2x2): shoots raiders in range. Place it in the heat; hold E to load clips (10 clips, 100 rounds).";
                 case BKind.Chest: return "Chest: holds 400 items. Hold E to put in everything you carry; click an item on its panel to take it. Inserters put into it and take out of it.";
                 default: return "Inserter: moves one item from the belt behind it into what is in front (engine, smelter, assembler, forge, rack). Belts can't do that on their own.";
             }

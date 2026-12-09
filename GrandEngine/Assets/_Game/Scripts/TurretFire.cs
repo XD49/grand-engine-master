@@ -67,7 +67,7 @@ namespace GrandEngine
                 if (si >= 0) { int before = Swarm.Kills; Swarm.Hit(si, dmg, dir); if (Swarm.Kills > before) Kills++; }
                 else
                 {
-                    if (Turret1.On && tr.ring1 && Grid.Get(key) is Turret me) Sides.Hit(tr, dmg, dir, me); // TUR-1: the turret is the shooter (its raider and the pack turn on it); no hit point = a hull hit under WEAK-1
+                    if (Turret1.On && tr.ring1 && Grid.Get(key) is Turret me) Sides.Hit(tr, dmg, dir, me); // TUR-1: the turret is the shooter (its raider and the pack turn on it). Lead 12-09 for Coder 2: turret hits are NOT subject to WEAK-1, full damage x1, no hit point
                     else if (tr.v2) tr.HitV2(dmg, dir, tr.SurfacePoint(dir), true, pos); // Knocker v2 (Gym only): pen 1, its armour zones
                     else
                     {
