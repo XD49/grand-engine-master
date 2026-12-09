@@ -1735,3 +1735,4 @@ ring1_wx_blizzard_night_edge,0,"WX-1 table, blizzard at night (today's STORM-1 l
 ring1_wx_blizzard_night_cold,2,"WX-1 table, blizzard at night (today's STORM-1 look): SIM: warmth drains this many times as fast; no knob = as the game sets it today"
 ring1_wx_blizzard_night_fuel,1.5,"WX-1 table, blizzard at night (today's STORM-1 look): SIM: stoves burn fuel this many times as fast; no knob = as the game sets it today"
 ring1_wx_blizzard_night_wind_sound,1,"WX-1 table, blizzard at night (today's STORM-1 look): the wind loop level (0..1); no knob = as the game sets it today"
+ring1_storm_raid_chance,0.35,"WX-1: with ring1_weather_on, the chance a blizzard brings a raid: the next raid is pulled in so its far call sounds as the blizzard starts (not before the first-visit gate)"

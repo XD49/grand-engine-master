@@ -75,7 +75,7 @@ namespace GrandEngine
         }
         public static float Light => Daylight(T < 0f ? StartT : T);
         public static bool IsNight => Light < 0.5f;
-        public static void Reset() { T = -1f; }
+        public static void Reset() { T = -1f; wasStorm = false; StormRaids = 0; }
         public static void Loaded(float t) { T = t >= 0f ? Mathf.Repeat(t, CycleS) : -1f; } // SAVE-1: -1 = an old save without a clock
         public static void Set(float t) { T = Mathf.Repeat(t, CycleS); } // dev / tests / the stills tool
         // Fight's fixed step, beside Storm.Tick
@@ -85,6 +85,29 @@ namespace GrandEngine
             if (T < 0f) T = StartT;
             bool n0 = IsNight; T = Mathf.Repeat(T + dt, CycleS);
             if (IsNight != n0) Telemetry.Log(IsNight ? "wx_night" : "wx_day", "t", Mathf.Round(T));
+            bool st = Storm.On; if (st && !wasStorm && Roll() < RaidChance) StormRaid(); wasStorm = st;
+        }
+
+        // ---- the blizzard brings a raid (ring1_storm_raid_chance): when a blizzard starts, with that chance the base's
+        // next raid is pulled in so its far call sounds now and they come CallS later, inside the storm. No raid before the
+        // first-visit gate (W2); a raid already called is left alone. Ring1Visits is not edited: only its public clock moves.
+        static bool wasStorm;
+        public static int StormRaids; // tests / telemetry
+        public static System.Func<float> Roll = () => Random.value; // tests
+        public static float RaidChance => Mathf.Clamp01(Knobs.Get("ring1_storm_raid_chance", 0.35f));
+        public static bool StormRaid()
+        {
+            if (Ring1Visits.PlayT < Ring1Visits.FirstS) return false;
+            Ring1Visits.Site best = null; float left = float.MaxValue;
+            foreach (var s in Ring1Visits.Sites)
+            {
+                if (s.called) continue;
+                float l = Ring1Visits.IntervalS(s.heat) - s.t; if (l < left) { left = l; best = s; }
+            }
+            if (best == null) return false;
+            best.t = Mathf.Max(best.t, Ring1Visits.IntervalS(best.heat) - Ring1Visits.CallS); // the next Ring1Visits tick calls it
+            StormRaids++; Telemetry.Log("wx_storm_raid", "heat", best.heat, "was_in_s", Mathf.Round(left));
+            return true;
         }
 
         // ---- what the weather does to the world (sim: no easing; a storm is on or off) ----
