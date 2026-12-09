@@ -102,6 +102,9 @@ namespace GrandEngine
                     break;
                 case BeltTile bt: for (; n < max && bt.Count > 0 && Fit(bt.TypeAt(0)); n++) got.Add(bt.TakeFront()); break;
                 case Drill dr: for (; n < max && dr.buffer.Count > 0 && Fit(dr.buffer.Peek()); n++) got.Add(dr.buffer.Dequeue()); break;
+                case Smelter sm when c.tile.x == 2 && SledRoute.On: // SLED-2 A: bars you take go to the sack, else the sledge you pull, else the nearest chest; the rest stay in the smelter
+                    while (n < max) { var so = sm.PeekSlot(2); if (!so.HasValue || SledRoute.Find(en, so.Value).w == SledRoute.Where.None || !sm.TakeOne(2, out var o)) break; SledRoute.Give(en, o); n++; }
+                    break;
                 case Smelter sm: { int slot = Mathf.Clamp(c.tile.x, 0, 2); while (n < max) { var so = sm.PeekSlot(slot); if (!so.HasValue || !Fit(so.Value) || !sm.TakeOne(slot, out var o)) break; got.Add(o); n++; } break; } // tile.x = the slot (0 ore, 1 fuel, 2 output)
                 case BurnerDrill bd: { int slot = Mathf.Clamp(c.tile.x, 0, 1); while (n < max) { var so = bd.PeekSlot(slot); if (!so.HasValue || !Fit(so.Value) || !bd.TakeOne(slot, out var o)) break; got.Add(o); n++; } break; } // M1 v2 C1-2: tile.x = 0 fuel, 1 the held ore
                 case Assembler fa: // PF-6 A0: tile.x = -1 the output slot, else an ingredient (want)
