@@ -81,13 +81,30 @@ namespace GrandEngine
         }
         public static void OnRaid(int visitsBefore) { if (On && visitsBefore == 0) Raid1T = Mathf.Max(0f, LitT); }
 
+        public static float WakeSafeM => Mathf.Max(0f, Knobs.Get("ring1_zero_wake_safe_m", 25f));
+        // flat metres from p to the nearest live raider (a big number when none)
+        public static float RaiderM(Vector3 p)
+        {
+            float m = 1e6f; foreach (var r in Raider.All) { if (r == null || r.hp <= 0f) continue; var v = r.pos - p; v.y = 0f; m = Mathf.Min(m, v.magnitude); }
+            return m;
+        }
+        static Vector3 DyingFireSpot => Grid.ToWorld(FireTile);
         // WarmthMeter.Wake under the knob: where you wake (the view's respawn follows PlayerState.wakeAt)
         public static Vector3 WakeAt(Vector3 fell)
         {
             fell.y = 0f;
-            if (BunkBuilt && HomeHeat.I != null && HomeHeat.I.Lit) return Ring1.WakePos;
-            Stove best = null; float bd = float.MaxValue;
-            foreach (var s in Stove.Stoves) { if (s == null || !s.Alive || !s.Lit) continue; var v = s.Centre - fell; v.y = 0f; if (v.sqrMagnitude < bd) { bd = v.sqrMagnitude; best = s; } }
+            if (BunkBuilt && HomeHeat.I != null && HomeHeat.I.Lit && RaiderM(Ring1.WakePos) >= WakeSafeM) return Ring1.WakePos;
+            // the nearest lit fire with no raider within ring1_zero_wake_safe_m (else you wake beside the one that downed you, over and
+            // over: the 12-09 run went down 9 times in 2 min at the ore camp); none safe: the lit fire farthest from the raiders
+            Stove best = null; float bd = float.MaxValue; Stove far = null; float fm = -1f;
+            foreach (var s in Stove.Stoves)
+            {
+                if (s == null || !s.Alive || !s.Lit) continue;
+                float rm = RaiderM(s.Centre); if (rm > fm) { fm = rm; far = s; }
+                if (rm < WakeSafeM) continue;
+                var v = s.Centre - fell; v.y = 0f; if (v.sqrMagnitude < bd) { bd = v.sqrMagnitude; best = s; }
+            }
+            if (best == null && far != null && (RaiderM(DyingFireSpot) < WakeSafeM)) { best = far; bd = (far.Centre - fell).sqrMagnitude; } // the home spot is no safer
             if (best != null)
             {
                 var c = best.Centre; c.y = 0f; var d = fell - c; d.y = 0f; d = d.sqrMagnitude > 0.01f ? d.normalized : Vector3.forward;

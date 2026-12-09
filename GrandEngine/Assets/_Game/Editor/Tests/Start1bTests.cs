@@ -143,6 +143,27 @@ namespace GrandEngine.Tests
         }
 
         [Test]
+        public void Down_NeverWakesBesideARaider()
+        {
+            Zero(true); StandAt(Ring1.PlainStartPos); Start1.Build(); Raider.All.Clear();
+            var home = Campfire.Fires[0]; home.SetFuelS(60f);
+            var camp = Campfire.Make(Grid.ToTile(Ring1.HomeHeatPos + new Vector3(60f, 0f, 0f))); camp.SetFuelS(60f); Assert.IsTrue(camp.Lit);
+            var fell = Ring1.HomeHeatPos + new Vector3(62f, 0f, 0f);
+            var r = new Raider(camp.Centre + new Vector3(2f, 0f, 0f), 0, false, false, false); Raider.All.Add(r); // the one that downed you, at the ore camp
+            try
+            {
+                var w = Start1.WakeAt(fell);
+                Assert.Greater(Flat(w, r.pos), Start1.WakeSafeM, "not beside the raider");
+                Assert.Less(Flat(w, home.Centre), Campfire.WarmM, "at the home fire instead");
+                r.pos = home.Centre + new Vector3(3f, 0f, 0f); // now it sits at home too: the fire farthest from it
+                w = Start1.WakeAt(fell);
+                Assert.Less(Flat(w, camp.Centre), Campfire.WarmM, "the camp, the farther one");
+                r.hp = 0f; Assert.Less(Flat(Start1.WakeAt(fell), camp.Centre), Campfire.WarmM, "a dead raider does not count");
+            }
+            finally { Raider.All.Clear(); }
+        }
+
+        [Test]
         public void Raids_TwoOfOne_ThenTwo_Raid2Gap()
         {
             Zero(true);

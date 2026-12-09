@@ -115,10 +115,11 @@ namespace GrandEngine
         }
         // walk to p; true once within r. START-1b: like a player, a blocked walk side-steps (1.2 s with no progress: 1 s sideways,
         // alternating sides) and logs what blocked it once; it logs and teleports (STUCK) only after 20 s with no progress.
-        static float sideT, blockLogT = -99f; static int sideSign = 1, blocks;
+        static float sideT, blockLogT = -99f; static int sideSign = 1, blocks; static Vector3 goal = new Vector3(1e6f, 0f, 0f); static float smeltFrom;
         static bool Go(Vector3 p, float r)
         {
             var en = En; if (Flat(en.transform.position, p) <= r) { In.FakeMove = Vector2.zero; sideT = 0f; return true; }
+            if (Flat(goal, p) > 1f || en.Dead) { goal = p; lastProg = st; lastPos = en.transform.position; sideT = 0f; if (en.Dead) return false; } // a new goal (or down): the stuck clock starts again
             In.FakeHeld.Remove(K.Interact);
             if (sideT > 0f)
             {
@@ -170,6 +171,14 @@ namespace GrandEngine
                 Log($"  -> {Gather.Spots[target].kind} {Flat(Gather.Spots[target].pos, en.transform.position):0} m away ({Flat(Gather.Spots[target].pos, Ring1.HomeHeatPos):0} m from home)");
             }
             var s = Gather.Spots[target];
+            if (Inv1.On && Inv1.FullNow(en) && Inv1.Room(item, en) == 0 && Time.frameCount % 10 == 0) // sack full: G drops a stack it does not need now, like a player
+            {
+                OreType? junk = null; int most = 0;
+                foreach (var t in new[] { OreType.Wood, OreType.Scrap, OreType.Coal, OreType.Iron })
+                { if (t == item) continue; int c = en.CountOf(t) - (t == OreType.Wood ? 2 : 0) + (t == OreType.Wood ? 100 : 0); if (en.CountOf(t) > (t == OreType.Wood ? 2 : 0) && c > most) { most = c; junk = t; } }
+                if (junk != null) { Quick.Hold(Item.Of(junk.Value)); In.FakeTap(K.Tree); Log($"  SACK FULL for {item}: G drops {junk.Value}; {Inv(en)}"); return false; }
+            }
+            else if (Quick.HeldItem != Item.None && Item.IsOre(Quick.HeldItem) && !Inv1.FullNow(en)) Quick.HeldItem = Item.None;
             if (!Go(s.pos, Gather.ReachM - 0.5f)) return false;
             In.FakeHeld.Add(K.Interact);
             if (st > 40f) { Log($"  STUCK at {s.kind}: hint \"{en.Hint}\", fits {Gather.Fits(s, en)}, tool {Start1.ToolWhy(s.kind, en)}: skip"); skip.Add(target); target = -1; In.FakeHeld.Remove(K.Interact); }
@@ -231,19 +240,28 @@ namespace GrandEngine
             wasDead = en.Dead;
             bool r = Raider.All.Count > 0; if (r && !raidOn) { raids++; Log($"RAID #{raids}: {Raider.All.Count} raider(s), {Flat(Raider.All[0].pos, Ring1.HomeHeatPos):0} m from home"); } if (!r && raidOn) Log($"raid over: ruins {Ruin.All.Count}, stove {(HomeHeat.I == null ? "GONE" : HomeHeat.I.Lit ? "lit" : "out")}"); raidOn = r;
             st += Time.deltaTime;
-            if (raidOn && step >= 6 && step < 90) { Fightback(en); return; }
+            if (raidOn && step >= 6 && step < 90) { if (!en.Dead && WarmUp(en)) { In.FakeLeft = false; return; } Fightback(en); return; }
+            if (!raidOn && Fight.On && !en.Dead && Time.frameCount % 30 == 0) { In.FakeTap(K.Fight); In.FakeLeft = false; Log("raid over: holster (fight mode off)"); } // the old bot left fight mode on: no hints, no mining after a raid
             if (!en.Dead && WarmUp(en)) return;
             Script(en);
         }
 
         // what a player does: warmth low and cold here -> back to the nearest lit fire (feed it if low), stay till nearly full
         static bool warming; static float warmFrom;
+        // the warmth to turn back at: the walk to the nearest lit fire (3 m/s) at the drain now (WarmthMeter's own: weather, ration, tune), + 15 s
+        static float NeedWarm(Vector3 p)
+        {
+            float drain = Weather.ColdMult * Gather.DrainK * WarmthMeter.DrainK;
+            float d = 1e9f; foreach (var s in Stove.Stoves) if (s != null && s.Lit) d = Mathf.Min(d, Flat(s.Centre, p));
+            if (d > 1e8f) d = Flat(Ring1.HomeHeatPos, p);
+            return Mathf.Max(Knobs.Get("bthu_warm_low_s", 30f), 15f + d / 3f * drain);
+        }
         static bool WarmUp(Engineer en)
         {
             var p = en.transform.position;
             if (!warming)
             {
-                if (P.warm < 0f || P.warm > Knobs.Get("bthu_warm_low_s", 30f) || Heat.WarmAt(p)) return false;
+                if (P.warm < 0f || Heat.WarmAt(p) || P.warm > NeedWarm(p)) return false;
                 warming = true; warmFrom = Time.time; In.FakeHeld.Clear(); Log($"WARM UP: warmth {P.warm:0} s at {Flat(p, Ring1.HomeHeatPos):0} m from home");
             }
             Campfire best = null; float bd = 1e9f;
@@ -349,8 +367,8 @@ namespace GrandEngine
                         if (packT < 8f) return;
                         In.FakeHeld.Clear();
                         if (packT < 8.2f) Log($"  E at the stove for 8 s: {Inv(en)}; stove fuel {HomeHeat.I.FuelS:0} s ({HomeHeat.I.Coal}/{HomeHeat.I.Limit})");
-                        if (en.CountOf(OreType.Wood) > 0 && Time.frameCount % 10 == 0) { Quick.Hold(Item.Of(OreType.Wood)); In.FakeTap(K.Tree); }
-                        if (en.CountOf(OreType.Wood) == 0 || packT > 14f) { Quick.HeldItem = Item.None; Log($"  dropped the wood with G: {Inv(en)}; piles on the ground {Sack.Drops.Count}"); oreGoal = 10; oreNext = 25; step = 24; st = 0f; }
+                        if (en.CountOf(OreType.Wood) > 4 && Time.frameCount % 10 == 0) { Quick.Hold(Item.Of(OreType.Wood)); In.FakeTap(K.Tree); } // G drops wood stacks, keeps 4 for an ore camp
+                        if (en.CountOf(OreType.Wood) <= 4 || packT > 14f) { Quick.HeldItem = Item.None; Log($"  dropped wood with G (kept {en.CountOf(OreType.Wood)} for an ore camp): {Inv(en)}; piles on the ground {Sack.Drops.Count}"); oreGoal = 10; oreNext = 25; step = 44; st = 0f; }
                         return;
                     }
                 case 24: // while the raid clock runs: iron ore from the nearest field (pick) to oreGoal (smelter 10, then 4 to smelt)
@@ -359,13 +377,15 @@ namespace GrandEngine
                         if (en.CountOf(OreType.Iron) >= oreGoal) { In.FakeHeld.Clear(); Log($"iron done ({oreGoal}): {Inv(en)}; warmth {P.warm:0}"); oreTile = null; step = oreNext; st = 0f; return; }
                         if (dumpT >= 0f) // sack full: G drops what the trip does not need (not iron, scrap, coal), right here
                         {
-                            OreType? junk = null; foreach (var t in new[] { OreType.Wood, OreType.Ration }) if (en.CountOf(t) > 0) { junk = t; break; }
+                            OreType? junk = null; foreach (var t in new[] { OreType.Wood, OreType.Ration }) if (en.CountOf(t) > (t == OreType.Wood ? 2 : 0)) { junk = t; break; } // keep 2 wood for the ore camp
                             if (junk == null) { Log($"  SACK FULL with nothing to drop: {Inv(en)}"); dumpT = -1f; oreGoal = en.CountOf(OreType.Iron); return; }
                             if (Time.frameCount % 10 == 0) { Quick.Hold(Item.Of(junk.Value)); In.FakeTap(K.Tree); }
                             dumpT += Time.deltaTime; if (dumpT > 3f) { Quick.HeldItem = Item.None; dumpT = -1f; Log($"  dropped {junk} with G: {Inv(en)}"); st = 0f; lastProg = 0f; }
                             return;
                         }
+                        if (OreCamp(en, oreTile.Value)) return;
                         if (!Go(oreTile.Value, 1.2f)) return;
+                        { var v = oreTile.Value - en.transform.position; v.y = 0f; if (v.sqrMagnitude > 0.04f) Fight.Yaw = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg; Fight.Pitch = Mathf.Max(Fight.RestPitch, 40f); } // look at the ore (the crosshair picks the tile; a raid left the view level)
                         if (en.MineProgress > 0.3f && pass == 0) { if (Still("6a_mining_iron")) pass = 1; return; }
                         In.FakeHeld.Add(K.Interact);
                         int c = en.CountOf(OreType.Iron); if (c != lastIron) { lastIron = c; lastProg = st; }
@@ -374,10 +394,11 @@ namespace GrandEngine
                         return;
                     }
                 case 25: if (Go(HomeHeat.I != null ? HomeHeat.I.Centre : Ring1.HomeHeatPos, 3f)) { Log($"home with ore: {Inv(en)}, warmth {P.warm:0}, LitT {Start1.LitT:0}, raids {raids}"); pass = 0; Next("7_smelter"); step = 27; } return;
+                case 44: if (GatherTo(OreType.Wood, 4, Gather.Kind.Logs, Gather.Kind.Snag)) { step = 24; st = 0f; } return; // wood for the ore camp
                 case 42: if (GatherTo(OreType.Coal, 2, Gather.Kind.Coal, Gather.Kind.Crate)) { oreGoal = 4; oreNext = 43; step = 24; st = 0f; } return; // the smelter's fuel, then 4 iron for one clip
                 case 43: if (smelter == null || Go(smelter.Centre, 2.2f)) { step = 29; st = 0f; } return;
                 case 26: Next("7_smelter"); return;
-                case 27: if (Make("smelter_r1")) { step = 28; st = 0f; } return;
+                case 27: if (Bench.All.Count > 0 && !asked && !Go(Bench.All[0].Centre, 2f)) return; if (Make("smelter_r1")) { step = 28; st = 0f; } return; // the bench gate: stand at the bench
                 case 28:
                     {
                         if (GameState.Stock[(int)BKind.Smelter] == 0) { Log("no smelter in hand"); step = 31; return; }
@@ -394,22 +415,61 @@ namespace GrandEngine
                     if (smelter == null) { step = 31; return; }
                     if (!Go(smelter.Centre, 2.2f)) return;
                     Cmds.Put(smelter.id, OreType.Iron, 4); Cmds.Put(smelter.id, OreType.Coal, 2);
-                    Log($"fed the smelter iron 4 + coal 2: {Inv(en)}"); step = 30; st = 0f; return;
+                    Log($"fed the smelter iron 4 + coal 2: {Inv(en)}"); step = 30; st = 0f; pass = 0; smeltFrom = Time.time; return;
                 case 30:
                     if (st > 2f && pass == 0) { if (Still("7a_smelter")) pass = 1; return; }
                     {
+                        if (smelter != null && !smelter.wrecked && !Go(smelter.Centre, 2.2f)) return; // back in reach after a warm-up
                         var sm = smelter as Smelter; int outN = sm != null ? sm.outN : 0;
-                        if (outN > 0 && (outN >= 4 || st > 90f)) { Cmds.Collect(smelter.id); }
-                        if (en.CountOf(OreType.IronBar) >= 4 || st > 120f) { Log($"bars: {en.CountOf(OreType.IronBar)} (smelter out {outN}); {Inv(en)}"); pass = 0; step = 31; st = 0f; }
+                        float sw = Time.time - smeltFrom; // its own clock: a warm-up resets st
+                        if (outN > 0 && Time.frameCount % 15 == 0) Cmds.TakeOut(smelter.id, OreType.IronBar, outN, Via.Hand, 2); // the bars out (Collect is the engine-charge command)
+                        if (Time.frameCount % 600 == 0 && sm != null) Log($"  smelter: ore {sm.oreN} coal {sm.fuelN} out {outN} burn {sm.BurnLeft:0.00}; bars in hand {en.CountOf(OreType.IronBar)}");
+                        if (en.CountOf(OreType.IronBar) >= 4 || sw > 120f) { Log($"bars: {en.CountOf(OreType.IronBar)} (smelter out {outN}); {Inv(en)}"); pass = 0; step = 31; st = 0f; }
                     }
                     return;
-                case 31: if (Make("clip")) { step = 32; st = 0f; } return;
+                case 31: if (Bench.All.Count > 0 && !asked && !Go(Bench.All[0].Centre, 2f)) return; if (Make("clip")) { step = 32; st = 0f; } return;
                 case 32: if (st > 0.5f && Still("7b_clip")) { Next("soak"); step = 90; Time.timeScale = 4f; } return;
                 case 91: Soak(en); return;
                 default: if (step == 90 + 1) Soak(en); else if (step >= 90) { step = 91; } return;
             }
         }
         static float dumpT = -1f, packT = -1f; static int packWood, oreGoal = 14, oreNext = 25; static Vector3? oreTile; static int lastIron = -1; static readonly HashSet<Vector2Int> depleted = new HashSet<Vector2Int>();
+        // START-1b: the iron field is ~70 m out, past a 90 s warmth round trip: like a player, make a campfire by it (3 wood) and feed it;
+        // true while busy with that. Once per field; skipped when a lit fire is already within 12 m or there is no wood for it.
+        static int campStage; static Campfire oreFire;
+        static bool OreCamp(Engineer en, Vector3 ore)
+        {
+            if (campStage >= 3)
+            {
+                // a second trip: the camp fire went out; feed it back (a player does: wood in hand, the fire by the ore)
+                if (oreFire == null || oreFire.wrecked || Flat(oreFire.Centre, ore) > 12f || Flat(en.transform.position, ore) > 15f) return false;
+                if (oreFire.Lit && oreFire.FuelS > 20f) return false;
+                if (en.CountOf(OreType.Wood) == 0) return false;
+                if (!Go(oreFire.Centre, 1.8f)) return true;
+                if (Time.frameCount % 20 == 0) { Cmds.Put(oreFire.id, OreType.Wood, 1); Log($"  ORE CAMP refuel: lit {oreFire.Lit} fuel {oreFire.FuelS:0} s; {Inv(en)}"); }
+                return true;
+            }
+            foreach (var f in Campfire.Fires) if (f.Lit && Flat(f.Centre, ore) < 12f && f != oreFire) { campStage = 3; return false; }
+            if (campStage == 0)
+            {
+                if (Flat(en.transform.position, ore) > 8f) return false; // walk there first (Go below)
+                if (!asked && en.CountOf(OreType.Wood) < 4) { Log($"ORE CAMP: not enough wood ({en.CountOf(OreType.Wood)}), mining without one"); campStage = 3; return false; }
+                if (Make("campfire")) { campStage = en.CountOf(OreType.Campfire) > 0 ? 1 : 3; st = 0f; }
+                return true;
+            }
+            if (campStage == 1)
+            {
+                In.FakeMove = Vector2.zero;
+                if (SetDownNear(OreType.Campfire, en.transform.position)) { oreFire = Campfire.Fires[Campfire.Fires.Count - 1]; campStage = 2; st = 0f; } else campStage = 3;
+                return true;
+            }
+            // 2: feed it till lit with some fuel
+            if (oreFire == null || oreFire.wrecked || en.CountOf(OreType.Wood) == 0 || (oreFire.Lit && oreFire.FuelS > 60f) || st > 20f)
+            { Log($"ORE CAMP: campfire {(oreFire == null ? "none" : $"lit {oreFire.Lit} fuel {oreFire.FuelS:0} s")} {Flat(oreFire != null ? oreFire.Centre : ore, ore):0} m from the ore; {Inv(en)}"); campStage = 3; if (Still("6c_ore_camp")) { } return true; }
+            if (!Go(oreFire.Centre, 1.8f)) return true;
+            if (Time.frameCount % 20 == 0) Cmds.Put(oreFire.id, OreType.Wood, 1);
+            return true;
+        }
         static Vector3? NearestOre(Vector3 from)
         {
             Vector3? best = null; float bd = 1e9f;
