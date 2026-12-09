@@ -18,6 +18,7 @@ namespace GrandEngine
         [System.Serializable] public class PatchS { public int[] amt; }
         [System.Serializable] public class Data
         {
+            public List<int> gatherN = new List<int>(), gatherItems = new List<int>(); public float ration; // GATHER-1: what is left in each spot (empty: an older save), the ration's clock
             public int clips = -1; // INV-1: the clips you hold take slots, so they are saved (-1: an older save; only read under ring1_inv_slots)
             public int homeVisits = -1; // TUR-1: home raids (-1: an older save without it, then all its visits count)
             public int version = CurrentVersion, seed, visits, beltPaid, pileScrap, pileCoal, pileClips, endDrillOre, copperBars, ironBars, labs;
@@ -65,7 +66,7 @@ namespace GrandEngine
             seed = peek.seed; return true;
         }
 
-        static string NameOf(Building b) => b is HomeHeat ? HomeHeat.PointNameC : b is FieldBurner ? FieldBurner.PointNameC : b is FieldMast ? FieldMast.PointNameC : b is Hopper ? Hopper.PointNameC : b is Bench ? Bench.PointNameC : ""; // INV-1: the bench
+        static string NameOf(Building b) => b is HomeHeat ? HomeHeat.PointNameC : b is Campfire ? Campfire.PointNameC : b is FieldBurner ? FieldBurner.PointNameC : b is FieldMast ? FieldMast.PointNameC : b is Hopper ? Hopper.PointNameC : b is Bench ? Bench.PointNameC : ""; // INV-1: the bench
         static List<int> Ints(IEnumerable<OreType> l) { var o = new List<int>(); foreach (var t in l) o.Add((int)t); return o; }
 
         public static Data Capture()
@@ -92,6 +93,8 @@ namespace GrandEngine
             }
             foreach (var it in Belts.Peek()) d.belts.Add(new BeltS { x = it.tile.origin.x, y = it.tile.origin.y, side = it.side, o = (int)it.o, f = it.f, d = it.d });
             foreach (var r in Ruin.All) if (r) d.ruins.Add(new RuinS { kind = (int)r.kind, x = r.origin.x, y = r.origin.y, dir = r.dir, stove = r.stove ?? "" });
+            foreach (var g in Gather.Spots) { d.gatherN.Add(g.left.Count); d.gatherItems.AddRange(Ints(g.left)); } // GATHER-1
+            d.ration = Gather.RationLeft;
             foreach (var s in Sack.Drops) d.drops.Add(new PileS { pos = s.pos, items = Ints(s.ore) });
             foreach (var s in Sledge.All) d.sleds.Add(new PileS { pos = s.pos, hook = s.hookedBy, items = Ints(s.load) });
             foreach (var s in Ring1Visits.Sites) d.sites.Add(new SiteS { at = s.at, dir = s.dir, heat = s.heat, t = s.t, points = s.points, called = s.called, came = s.came });
@@ -114,6 +117,7 @@ namespace GrandEngine
             var t = new Vector2Int(s.x, s.y); var k = (BKind)s.kind;
             if (s.name == HomeHeat.PointNameC) return HomeHeat.Make(t);
             if (s.name == FieldBurner.PointNameC) return FieldBurner.Make(t);
+            if (s.name == Campfire.PointNameC) return Campfire.Make(t); // GATHER-1
             if (s.name == FieldMast.PointNameC) return FieldMast.Make(t);
             if (s.name == Bench.PointNameC) return Bench.Make(t); // INV-1
             if (s.name == Hopper.PointNameC) return Hopper.Make(t, s.dir);
@@ -182,7 +186,14 @@ namespace GrandEngine
                 Ruin.Restore(stand);
                 var made = Ruin.At(new Vector2Int(r.x, r.y)); if (made) made.stove = string.IsNullOrEmpty(r.stove) ? null : r.stove;
             }
-            Stove.SyncHeat(HomeHeat.PointNameC); Stove.SyncHeat(FieldBurner.PointNameC);
+            Stove.SyncHeat(HomeHeat.PointNameC); Stove.SyncHeat(FieldBurner.PointNameC); Stove.SyncHeat(Campfire.PointNameC);
+            if (d.gatherN != null && d.gatherN.Count == Gather.Spots.Count) // GATHER-1: the same seed made the same spots; put back what is left
+            {
+                int k = 0;
+                for (int i = 0; i < d.gatherN.Count; i++) { var l = Gather.Spots[i].left; l.Clear(); for (int j = 0; j < d.gatherN[i] && k < d.gatherItems.Count; j++) l.Add((OreType)d.gatherItems[k++]); }
+                Gather.Version++;
+            }
+            Gather.RationLeft = d.ration;
             foreach (var s in d.drops) { var dp = new Sack.Dropped { pos = s.pos }; foreach (var o in s.items) dp.ore.Add((OreType)o); Sack.Drops.Add(dp); }
             Sack.Version++;
             foreach (var s in d.sleds) { var sl = new Sledge.Sled { pos = s.pos, hookedBy = -1 }; foreach (var o in s.items) sl.load.Add((OreType)o); Sledge.All.Add(sl); }

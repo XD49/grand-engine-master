@@ -372,6 +372,8 @@ namespace GrandEngine
             if (fix) openB = null; // E is the hold, not the window
             bool sleep = !fix && unlit == null && ruinAt == null && Ring1Save.AtBed(p); // SAVE-1: hold E at the bunk to sleep (the one save)
             if (sleep) openB = null;
+            int gSpot = !fix && !sleep ? Gather.Near(p) : -1; bool eat = !fix && !sleep && gSpot < 0 && Gather.CanEat(this); // GATHER-1: a pick-up in reach, or a ration by a lit fire
+            if (gSpot >= 0 || eat) openB = null;
             bool freeHands = !Fight.On && !Hud.WindowOpen && FreeLook; // PF-2 review: not in the engine's relic / rev view, not seated
             if (Hud.ClosedByE >= Time.frameCount - 1) eLatch = true; // PF-7 item 3: the E that closed a window is not a held E (no chest store)
             // PF-1: the frame on the tile E would mine; PF-3: or on the building you point at (whole), red and "Too far" out of reach
@@ -392,7 +394,7 @@ namespace GrandEngine
             }
             var chest = NearestOf<Chest>(p, 1.4f, c => true);
             var turret = chest == null ? NearestOf<Turret>(p, 2.2f, t => true) : null; // turret placing: hold E loads clips
-            if (fix) { chest = null; turret = null; } // R14: the hold wins over storing in a chest (a stove is one)
+            if (fix || gSpot >= 0 || eat) { chest = null; turret = null; } // R14: the hold wins over storing in a chest (a stove is one)
             NearChest = chest;
             // plan 5: with the P2 shelf you take bars at the shelf (front or sides), from the nearest zone with bars, lit or not
             int shelfZone = -1; bool shelfOn = Layout.TraysOn && Layout.HasShelf;
@@ -408,6 +410,8 @@ namespace GrandEngine
             else if (wreck != null) Hint = "Repairing... walk past wrecks to fix them";
             else if (unlit != null || ruinAt != null) Hint = Ring1Hold.Hint(this, unlit, ruinAt); // R14
             else if (sleep) Hint = Ring1Save.Hint(); // SAVE-1
+            else if (gSpot >= 0) Hint = Gather.Hint(gSpot, this); // GATHER-1
+            else if (eat) Hint = "Hold E: eat a ration";
             else if (Hopper.NearWithOre(this)) Hint = "Empty sack";
             else if (ClipHint()) Hint = "J: make a clip"; // FUN-1d: under one spare clip with the bars for one in the pockets // PLAY-0b: the one thing you do at the hopper (standing here empties it)
             else if (aimB != null && freeHands && !(Builder.I && Builder.I.InHandB)) Hint = AimHint(aimB, openB != null); // PF-2; PF-3 item 9: not while a building is in hand (its ghost talks)
@@ -460,6 +464,13 @@ namespace GrandEngine
                 return;
             }
             if (sleep && Ring1Save.FxOn) { if (In.Down(K.Interact)) Builder.Refuse(Ring1Save.Hint()); return; } // PLAY-2: a raider out there: the loud refusal
+            if ((gSpot >= 0 && Gather.Fits(Gather.Spots[gSpot], this)) || eat) // GATHER-1: the ring fills, then one command
+            {
+                float need = eat ? Gather.EatS : Gather.HoldS(Gather.Spots[gSpot].kind); FixFrame = Time.frameCount;
+                mineProgress = Mathf.Min(1f, actT / need);
+                if (actT >= need) { actT = 0; mineProgress = 0; Cmds.Send(eat ? new Cmd { kind = CmdKind.Eat } : new Cmd { kind = CmdKind.Gather, id = gSpot }); if (eat) eLatch = true; }
+                return;
+            }
             if (chest != null)
             {
                 if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; if (!Cmds.IsPending(CmdKind.Put)) Cmds.Put(chest.id, null, 4); } // day 10: up to 4 of what it accepts
