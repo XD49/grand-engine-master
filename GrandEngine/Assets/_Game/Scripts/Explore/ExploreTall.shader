@@ -32,7 +32,7 @@ Shader "GrandEngine/ExploreTall"
             TEXTURE2D(_Crease); SAMPLER(sampler_Crease);
             float h2 (float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
             float vn (float2 p) { float2 i = floor(p), u = frac(p); u = u * u * (3 - 2 * u); return lerp(lerp(h2(i), h2(i + float2(1, 0)), u.x), lerp(h2(i + float2(0, 1)), h2(i + 1), u.x), u.y); }
-            float4 _ExpFog; float _ExpFogCurve; float _ExpThin; float _ExpFogEase;
+            float4 _ExpFog; float _ExpFogCurve; float _ExpThin; float _ExpFogEase; float4 _GE_Wx;
             struct a2v { float4 pos : POSITION; float3 n : NORMAL; };
             struct v2f { float4 pos : SV_POSITION; float3 w : TEXCOORD0; float3 n : TEXCOORD1; };
             v2f v (a2v i) { v2f o; o.w = TransformObjectToWorld(i.pos.xyz); o.pos = TransformWorldToHClip(o.w); o.n = TransformObjectToWorldNormal(i.n); return o; }
@@ -69,6 +69,7 @@ Shader "GrandEngine/ExploreTall"
                 LIGHT_LOOP_BEGIN(cnt)
                     Light l = GetAdditionalLight(lightIndex, i.w); c += base * l.color * l.distanceAttenuation * saturate(dot(n, l.direction));
                 LIGHT_LOOP_END
+                if (_GE_Wx.a > 0) c = lerp(c, _GE_Wx.rgb * (0.9 + 0.1 * ft), _GE_Wx.a * smoothstep(0.2, 0.55, dot(base, 0.3333))); // WX-0: white day, snow = the air (dark things stay dark)
                 float end = _ExpFog.y * (1 + max(0, i.w.y - _ExpFog.w) / max(0.01, _ExpFog.z)) * (_FogK + _Thin * _ExpThin);
                 float k = pow(saturate((distance(i.w, _WorldSpaceCameraPos) - _ExpFog.x) / max(1, end - _ExpFog.x)), max(0.1, _ExpFogCurve)); // EXP-2: curve over 1 keeps near shapes clear
                 k = lerp(k, k + k * k * (1 - k), _ExpFogEase); // EXP-4: the last of the fog closes softly, so the far ground melts into the sky with no line

@@ -15,7 +15,7 @@ namespace GrandEngine
     public static class Storm
     {
         static float K(string n, float d) => Knobs.Get(n, d);
-        public static bool Enabled => Ring1.On && K("ring1_storm_on", 1f) > 0f;
+        public static bool Enabled => Ring1.On && (K("ring1_storm_on", 1f) > 0f || Weather.On); // WX-1: the weather brings storms (its blizzard)
         public static float WarnS => Mathf.Max(1f, K("ring1_storm_warn_s", 90f));
         public static float ToNext = -1f; // seconds until the next storm starts (-1 = not drawn yet)
         public static float Left;         // seconds left of the storm that is on (0 = none)
