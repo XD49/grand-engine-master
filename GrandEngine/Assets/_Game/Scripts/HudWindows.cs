@@ -46,7 +46,7 @@ namespace GrandEngine
                 new List<List<MakeTile>> { G(Bk(BKind.Turret), new MakeTile { clip = true }), G(Bk(BKind.Wall)) }, // clip: 1 iron bar (Fight.QueueClip, the J key)
             };
             // R12: the ring 1 tab (tools, heater II, sledge, field burner, belt, drill): first under ring 1, last (and empty) without it
-            var field = new List<List<MakeTile>> { G(Pt(OreType.Pick), Pt(OreType.Bench), Pt(OreType.HeaterII), Pt(OreType.HeaterIII)), G(Pt(OreType.Sledge), Pt(OreType.FieldBurner), Pt(OreType.FieldMast)), G(Bk(BKind.Belt), Bk(BKind.Drill)) };
+            var field = new List<List<MakeTile>> { G(Pt(OreType.Pick), Pt(OreType.Campfire), Pt(OreType.Bench), Pt(OreType.HeaterII), Pt(OreType.HeaterIII)), G(Pt(OreType.Sledge), Pt(OreType.FieldBurner), Pt(OreType.FieldMast)), G(Bk(BKind.Belt), Bk(BKind.Drill)) };
             var all = new List<List<List<MakeTile>>>(makeGroups);
             if (Ring1.On) all.Insert(0, field); // W2 F3: no FIELD tab with ring1_on 0
             makeGroups = all.ToArray();

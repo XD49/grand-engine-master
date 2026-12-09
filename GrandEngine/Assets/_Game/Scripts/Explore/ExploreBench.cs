@@ -19,6 +19,7 @@ namespace GrandEngine.Explore
         public ExploreCold Cold; public int Groans; GameObject sack; AudioSource voice; static AudioClip groan; bool thinWas; // EXP-5: the cold, the dropped pockets, the colossus's far sound
         public class Bowl { public int i; public Vector3 at; public Light lamp; public GameObject flame, column; public Transform ember, fed; public bool on; }
         public readonly List<Bowl> Bowls = new(); static Mesh colMesh; // EXP-6: the braziers (one per far light; the one that lies has a dead bowl)
+        public Transform Guest; // TERR-1: the real Engineer walks here in place of the bench's own walker (Ring1Terrain sets it before Build)
         public bool RadarOn;
         public readonly List<RadarThing> Things = new();
         public readonly List<Blip> Blips = new();
@@ -30,7 +31,7 @@ namespace GrandEngine.Explore
         static Mesh cone, quad;
 
         void Start() { Build(); Cursor.lockState = CursorLockMode.Locked; }
-        void OnDestroy() => Raider4Rig.GroundY = p => 0f;
+        void OnDestroy() { Raider4Rig.GroundY = p => 0f; Ground.Clear(); }
 
         public void Build(int seed = -1)
         {
@@ -114,17 +115,20 @@ namespace GrandEngine.Explore
             var wg = new GameObject("Walker"); wg.transform.SetParent(transform); Walker = wg.transform;
             Mood();
             var kit = K("master") > 0.5f ? MasterKitLink.Load() : null; Body = null; // EXP-2: the character (CHAR-2 kit) in place of the capsule
+            if (Guest) kit = null; // TERR-1: the guest brings its own body
             if (kit && kit.model) { skin = new GameObject("Master").transform; skin.SetParent(wg.transform, false); Body = GrandEngine.MasterBody.MasterBody.Attach(skin.gameObject, kit); Pitch = Knobs.Get("master_cam_pitch_deg", 12f); }
-            if (!Body)
+            if (Guest) skin = wg.transform;
+            else if (!Body)
             {
                 skin = Prim(PrimitiveType.Capsule, Vector3.zero, new Vector3(0.8f, 0.9f, 0.8f), Std(new Color(0.75f, 0.28f, 0.18f)), false).transform;
                 skin.SetParent(wg.transform); skin.localPosition = Vector3.up * 0.9f;
             }
             // EXP-3: a small heat lamp, held out in front (so it lights the snow ahead and the character's front, not the legs the camera sees)
-            Lamp(Body ? skin : wg.transform, Body ? new Vector3(0f, K("lamp_up_m"), K("lamp_fwd_m")) : Vector3.up * 1.3f, K("lamp_m"), K("lamp"), new Color(K("lamp_r"), K("lamp_g"), K("lamp_b")));
+            if (!Guest || K("lamp") > 0f) Lamp(Body ? skin : wg.transform, Body ? new Vector3(0f, K("lamp_up_m"), K("lamp_fwd_m")) : Vector3.up * 1.3f, K("lamp_m"), K("lamp"), new Color(K("lamp_r"), K("lamp_g"), K("lamp_b")));
             if (!cam) cam = Camera.main;
             cam.farClipPlane = K("cam_far_m"); cam.clearFlags = CameraClearFlags.SolidColor;
             var st = W.Spots.Find(s => s.kind == ExploreWorld.Start).p; Put(st + new Vector3(4f, 0f, 0f));
+            Ground.Use(W.Sample); Ground.SpeedSrc = W.SpeedOn; // TERR-1: the one ground function reads this world (only with ring1_ground_on 1)
             Col = null; T = 0f;
             if (K("colossus_on") > 0.5f) // EXP-4: it starts out past the big hill, as far as it likes to keep
             {
@@ -140,6 +144,12 @@ namespace GrandEngine.Explore
         void Update()
         {
             var kb = Keyboard.current; var ms = Mouse.current; if (kb == null || W == null) return;
+            if (Guest) // TERR-1: the real Engineer does the walking, looking and shooting; the bench keeps the world, the cold and the tools
+            {
+                Tick(Time.deltaTime, Vector2.zero, Vector2.zero, kb.tabKey.isPressed, kb.lKey.isPressed, kb.nKey.wasPressedThisFrame, kb.mKey.isPressed, kb.eKey.isPressed);
+                if (Cold != null) GrandEngine.Feel.FeelSound.WindLevel(!ExploreCold.On ? 0f : Cold.Losing ? Mathf.Clamp01(0.15f + 0.85f * Cold.Frost) : Cold.Frost * 0.5f);
+                return;
+            }
             var mv = new Vector2((kb.dKey.isPressed ? 1 : 0) - (kb.aKey.isPressed ? 1 : 0), (kb.wKey.isPressed ? 1 : 0) - (kb.sKey.isPressed ? 1 : 0));
             if (kb.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
             if (ms != null && ms.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
@@ -151,6 +161,7 @@ namespace GrandEngine.Explore
         public void Tick(float dt, Vector2 move, Vector2 look, bool tab, bool level, bool plant, bool mine = false, bool feed = false)
         {
             Yaw += look.x; Pitch = Mathf.Clamp(Pitch - look.y, -30f, 60f); T += dt;
+            if (Guest) Walker.SetPositionAndRotation(Guest.position, Quaternion.Euler(0f, Guest.eulerAngles.y, 0f));
             if (tab && !RadarOn) { SweepT = 0f; Sweep(); }
             RadarOn = tab;
             if (tab && (SweepT += dt) >= K("radar_sweep_s")) { SweepT -= K("radar_sweep_s"); Sweep(); }
@@ -160,6 +171,7 @@ namespace GrandEngine.Explore
             {
                 var cp = Walker.position; bool up = Cold.Tick(W, ref cp, dt, mine, feed); if (!up) v = Vector3.zero;
                 if (Cold.Woke) Put(cp);
+                if (Guest) { if (Cold.Woke) GuestPut(Walker.position); else if (!up) GuestPut(downAt); else downAt = Guest.position; } // down in the cold: held where you fell
                 if (Cold.HasDrop != (sack != null)) { if (sack) { Kill(sack); sack = null; } else sack = Prim(PrimitiveType.Cube, Cold.DropAt + Vector3.up * 0.25f, new Vector3(0.6f, 0.5f, 0.45f), Std(new Color(0.5f, 0.36f, 0.2f), 0.15f), false); if (sack && K("sack_glow") > 0f) { var sg = Glow(sack.transform, Vector3.up * 1.2f, new Color(0.55f, 0.8f, 1f) * K("sack_glow"), K("sack_glow_m"), K("sack_glow_reach"), K("sack_glow_pulse_s"), 0f); if (sg) sg.GetComponent<MeshRenderer>().sharedMaterial.SetVector("_Blink", new Vector4(K("sack_glow_pulse_s"), 0f, K("sack_glow_floor"), 1f)); } } // EXP-7: bigger, with a slow pulse // EXP-6: a small cold-blue glow so you can find it
                 foreach (var b in Bowls) if (b.on != Cold.Burning(b.i)) SetBowl(b, !b.on);
                 if (HunterHost) // EXP-7: the body follows the hunter's rules
@@ -173,16 +185,29 @@ namespace GrandEngine.Explore
             }
             bool thin = Col != null && Thin(T) > 0.02f; // EXP-5: as the far fog opens, a low sound from where the colossus is
             if (thin && !thinWas) Groan(); thinWas = thin;
-            var f = Walker.position = W.Walk(Walker.position, v * dt, K("walk_slope_deg"), K("walker_r_m")); // EXP-1b: glued to the ground, no falling
+            var f = Guest ? Walker.position : (Walker.position = W.Walk(Walker.position, v * dt, K("walk_slope_deg"), K("walker_r_m"))); // EXP-1b: glued to the ground, no falling
             camK = 1f - Mathf.Exp(-dt / Mathf.Max(1e-3f, K("cam_smooth_s")));
             if (Snow && !Application.isPlaying) { Snow.Simulate(dt, true, false, false); if (SnowNear) SnowNear.Simulate(dt, true, false, false); }
-            if (v.sqrMagnitude > 0.01f) skin.rotation = Quaternion.LookRotation(v);
+            if (!Guest && v.sqrMagnitude > 0.01f) skin.rotation = Quaternion.LookRotation(v);
             if (Body) { Body.AimPoint = Walker.position + skin.forward * 10f + Vector3.up * 1.4f; Body.SetMove(v.magnitude, 0f, false); Body.Tick(dt); }
             if (plant) MakeMast(Walker.transform.position);
             if (level) LevelStep(dt); else leveling = false;
             foreach (var e in foes) Wander(e, dt);
             if (Col != null) Col.Tick(dt, Walker.position);
-            Follow();
+            if (!Guest) Follow();
+        }
+        Vector3 downAt;
+        // TERR-1: move the guest (a character controller will not be moved while it is on)
+        public void GuestPut(Vector3 p)
+        {
+            if (!Guest) return; var cc = Guest.GetComponent<CharacterController>(); if (cc) cc.enabled = false;
+            Guest.position = p; if (cc) cc.enabled = true; downAt = p;
+        }
+        // TERR-1: the bench's fog, sky colour and snow round the REAL camera (called after the game's camera has moved)
+        public void GuestLook(Camera c)
+        {
+            if (!c || W == null) return; cam = c; c.clearFlags = CameraClearFlags.SolidColor; c.farClipPlane = K("cam_far_m");
+            FogAndSnow(c.transform.position, c.transform.rotation, Walker.position);
         }
 
         public void Put(Vector3 p)
@@ -284,6 +309,10 @@ namespace GrandEngine.Explore
             float gy = W.Sample(p.x, p.z), want = Mathf.Max(p.y, gy + 0.5f); // EXP-1b: the camera's height (ground push included) follows through a short smoothing
             camY = camSnap ? want : camY + (want - camY) * camK; camSnap = false; p.y = Mathf.Max(camY, gy + 0.15f);
             cam.transform.SetPositionAndRotation(p, q); cam.fieldOfView = m1 ? Knobs.Get("master_cam_fov", 70f) : Knobs.Get("fight_cam_fov", 60f);
+            FogAndSnow(p, q, feet);
+        }
+        void FogAndSnow(Vector3 p, Quaternion q, Vector3 feet)
+        {
             float s = K("fog_start_m"), e = FogEnd = Mathf.Max(s + 1f, K("fog_end_m")) * FogMult(p.y); // EXP-4: the fog thins with the camera's height (x explore_fog_high_mult on the big hill's top)
             Shader.SetGlobalFloat("_ExpFogEase", K("fog_ease")); Shader.SetGlobalFloat("_ExpT", T); Shader.SetGlobalFloat("_ExpThin", Col != null ? Thin(T) : 0f);
             // EXP-2: the bench's own fog: gone by about 80 m, near shapes clear (the curve)
@@ -530,7 +559,8 @@ namespace GrandEngine.Explore
         void OnGUI()
         {
             if (W == null) return;
-            GUI.Label(new Rect(12, 12, 900, 22), $"EXPLORE BENCH seed {W.Seed}  WASD walk  mouse look  hold right mouse mine  hold E feed a brazier 1 coal (the hunter will not enter a fed light)  hold Tab radar  N mast ({Masts.Count})  hold L level  Esc frees the mouse");
+            if (Guest) GUI.Label(new Rect(12, Screen.height - 30, 1100, 22), $"TERRAIN SCENE seed {W.Seed}  the game's own walk, look, aim and shoot  hold M mine  hold E feed a brazier  hold Tab radar  N mast ({Masts.Count})  hold L level");
+            else GUI.Label(new Rect(12, 12, 900, 22), $"EXPLORE BENCH seed {W.Seed}  WASD walk  mouse look  hold right mouse mine  hold E feed a brazier 1 coal (the hunter will not enter a fed light)  hold Tab radar  N mast ({Masts.Count})  hold L level  Esc frees the mouse");
             if (RadarOn) DrawRadar((r, c) => { GUI.color = c; GUI.DrawTexture(r, Texture2D.whiteTexture); GUI.color = Color.white; }, Screen.width);
             if (Event.current.type != EventType.Repaint) return;
             if (FrostK > 0.002f) { GUI.color = GrandEngine.Feel.Feel.FrostTint; GUI.DrawTexture(GrandEngine.Feel.Feel.FrostRect(Screen.width, Screen.height, FrostK), GrandEngine.Feel.Feel.EdgeTex(true)); GUI.color = Color.white; }
