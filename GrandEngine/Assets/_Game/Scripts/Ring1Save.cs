@@ -203,6 +203,7 @@ namespace GrandEngine
             var en = Who(c.player);
             if (!en || !Ring1Save.AtBed(en.transform.position)) return No("Not at the bunk");
             if (!Ring1Save.CanSleep) return No("Not while they are out there");
+            WeatherSleep.Sleep(); // WX-1 part 3: at night (ring1_sleep_night) the night passes before the save; by day it does nothing
             return Ring1Save.Save() ? Done() : No("The sleep did not take");
         }
     }

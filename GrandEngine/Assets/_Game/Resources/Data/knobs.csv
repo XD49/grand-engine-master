@@ -1751,3 +1751,4 @@ ring1_look_lamp_fwd_m,0.6,"LOOK-1b: with look v2, how far ahead of the player's 
 ring1_look_lamp_tilt,25,"LOOK-1b: with look v2, how far down the hand lamp aims, degrees below level"
 ring1_look_pool_flash,0,"LOOK-1b: with look v2, 1 = the short flash lights of a shot (muzzle, hit and kill flash) also make pools on the snow; 0 = they do not (they whited out the snow on every shot)"
 ring1_look_pool_max_int,3,"LOOK-1b: with look v2, a light makes its pool as if no brighter than this (the home fire is 2); stops any one light whiting out the snow"
+ring1_sleep_night,0,"WX-1 part 3 (with ring1_weather_on): sleeping at the bunk at night or in the evening turn passes the night to the dawn turn; stoves burn the coal, a raid call / blizzard warning / the home fire going out wakes you early"
