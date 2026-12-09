@@ -96,7 +96,7 @@ namespace GrandEngine
                 if (p.Dead)
                 {
                     p.deadT -= dt;
-                    if (p.deadT <= 0) { p.deadT = 0; p.hp = Fight.DiverHp; p.hurtT = 99f; p.life++; p.wokeT = Sim.Time; if (WarmthMeter.On) WarmthMeter.Wake(p); }
+                    if (p.deadT <= 0) { p.deadT = 0; p.hp = WarmthMeter.On ? Mathf.Clamp(Knobs.Get("ring1_wake_hp", 50f), 1f, Fight.DiverHp) : Fight.DiverHp; p.hurtT = 99f; p.life++; p.wokeT = Sim.Time; if (WarmthMeter.On) WarmthMeter.Wake(p); }
                     continue;
                 }
                 p.hurtT += dt;
@@ -109,7 +109,7 @@ namespace GrandEngine
                     continue;
                 }
                 if (p.coldTaken > 0f) { Telemetry.Log("cold_hurt", "player", p.id, "hp", Mathf.Round(p.coldTaken), "down", 0); p.coldTaken = 0f; } // back in the warm
-                if (WarmthMeter.On) { if (Ring1Hold.HealBunkOnly) { if (p.warm > 0f && Ring1Hold.AtBunk(Cmds.Who(p.id) ? Cmds.Who(p.id).transform.position : Vector3.one * 1e6f)) p.hp = Mathf.Min(Fight.DiverHp, p.hp + Ring1Hold.BunkHeal * dt); } else if (p.warm >= WarmthMeter.Max(p.id) - 1e-3f) p.hp = Mathf.Min(Fight.DiverHp, p.hp + Ring1Hold.Creep * dt); } // R14: health creeps back only while the warmth is full
+                if (WarmthMeter.On) { if (Ring1Hold.HealBunkOnly) { if (p.warm > 0f && Ring1Hold.AtBunkHeal(Cmds.Who(p.id) ? Cmds.Who(p.id).transform.position : Vector3.one * 1e6f)) p.hp = Mathf.Min(Fight.DiverHp, p.hp + Ring1Hold.BunkHeal * dt); } else if (p.warm >= WarmthMeter.Max(p.id) - 1e-3f) p.hp = Mathf.Min(Fight.DiverHp, p.hp + Ring1Hold.Creep * dt); } // R14: health creeps back only while the warmth is full
                 else if (p.hurtT > Fight.RegenDelay) p.hp = Mathf.Min(Fight.DiverHp, p.hp + Fight.RegenRate * dt);
             }
         }

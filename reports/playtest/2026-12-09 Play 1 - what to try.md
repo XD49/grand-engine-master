@@ -13,6 +13,7 @@ Bottom left: SACK count, the warmth bar (blue) and the health bar beside it (no 
 | Hold right mouse | mine ore or coal when you face a seam; aim when the gun is out |
 | Left mouse | fire (while aiming) |
 | H | put the gun away / take it out |
+| J | make a clip (4 iron bars = 10 rounds); the hint "J: make a clip" shows when you run low and carry bars |
 | B | build view and back (lands you at the near third-person camera) |
 | Mouse wheel | zoom the third-person camera; wheel out past the last step glides into the build view |
 | Hold E | repair a ruin (6 s), relight the home fire, open/use things |
@@ -27,7 +28,7 @@ Bottom left: SACK count, the warmth bar (blue) and the health bar beside it (no 
 5. **Get coal from the small coal seam** (east of the iron), and put it into the smelter by hand. 10 ore + coal gives 10 bars in about 35 s.
 6. **Wheel out to the build view and back.** Press B in the build view to come back.
 7. **The first raid** comes at minute 12 or later. Twenty seconds before, nothing plays yet (the old far call is muted). The horn sounds from the raid's side **10 s before** they come, and a harder horn when they hit the first building. The raider goes for the home fire first and keeps at a building for about 6 s before it looks again; if you are near, it comes for you. Shoot it: plates fall off first, then it bursts. If you are hit, you heal **only at the bunk**, slowly.
-   **Raid 1 = 1 raider, raid 2 and later = 2** (about 6 min apart). Two raiders go for **two different buildings**, so you cannot hold one spot. A dead raider breaks apart and leaves a small **scrap heap with an ember glow**: walk over it to pick up 2 scrap. With the gun out, your body turns to face where you aim. Fight from open ground: in the middle of the base the raider is on you fast.
+   **Raid 1 = 1 raider, raid 2 and later = 2** (about 6 min apart). Two raiders go for **two different buildings**, so you cannot hold one spot. A dead raider breaks apart and leaves a small **scrap heap with an ember glow**: walk over it to pick up 2 scrap. With the gun out, your body turns to face where you aim. Fight from open ground: in the middle of the base the raider is on you fast. **Before each bite the raider rears up (about half a second): step back and the bite misses.** Dying wakes you at half health. The bunk heals 0.5 a second, also while you warm at the home fire beside it.
 8. **If a building is lost**, walk to the ruin and hold E for 6 s (the home fire costs 10 scrap, other buildings 2; the scrap pile next to the base has 30). The home comes back cold and needs coal to relight.
 9. **Sleep at the bunk** to save. Stop Play, start Play, and check you wake where you slept with your stuff.
 
@@ -48,7 +49,10 @@ All in `GrandEngine/Assets/_Game/Resources/Data/knobs.csv`.
 | The raider cuts corners / circles you | `ring1_enemy_turn_brake` (lower = slows more in turns) | 0.3 |
 | The base goes cold too soon | `ring1_home_fuel_start` (coal at start, ~2 min each) | 10 |
 | You freeze too fast outside | `ring1_warm_s` | 90 s |
-| Dying costs too much | `ring1_death_drop_pockets` (0 = keep pockets), `ring1_death_fuel_loss` | 1 / 0.5 |
+| Dying costs too much / too little (FUN-1d) | `ring1_death_drop_pockets` (0 = keep pockets), `ring1_death_fuel_loss`, `ring1_wake_hp` (health on waking) | 1 / 0.5 / 50 |
+| Healing at the bunk too slow / fast (FUN-1d) | `ring1_bunk_heal_hps`, `ring1_bunk_heal_m` (how far from the bunk it heals; reaches the home fire) | 0.5 / 4.5 |
+| Bites come too fast / the rear-back is too short (FUN-1d) | `ring1_enemy_swing_s` (gap after a bite), `ring1_enemy_windup_s` (the rear-back before it) | 1 / 0.3 |
+| The J hint (FUN-1d) | `ring1_clip_hint` (0 = off) | 1 |
 | Repairs are too cheap or slow | `ring1_repair_s`, `ring1_repair_home_scrap`, `ring1_repair_min_scrap`, `ring1_repair_share` | 6 / 10 / 2 / 0.5 |
 | The raider flips between targets / sticks too long | `ring1_enemy_commit_s` (0 = re-picks every half second) | 6 |
 | Snow blobs near the lens | raise `ring1_snow_near_m` (try 1.5) | 0.8 |

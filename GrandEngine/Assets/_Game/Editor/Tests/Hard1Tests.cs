@@ -57,11 +57,11 @@ namespace GrandEngine.Tests
             Ring1.SetHeat(); Stove.SyncHeat(HomeHeat.PointNameC);
             Player(Ring1.BunkPos); var ps = Players.Get(0); ps.hp = 50f;
             for (int i = 0; i < 100; i++) Players.Tick(Dt);
-            Assert.AreEqual(50f + 10f * 0.2f, ps.hp, 0.1f, "at the bunk: 0.2 a second");
+            Assert.AreEqual(50f + 10f * Ring1Hold.BunkHeal, ps.hp, 0.1f, "at the bunk: ring1_bunk_heal_hps a second (FUN-1d 0.5)");
 
             var hot = Ring1.BunkPos + new Vector3(0f, 0f, 20f);
             Heat.Points.Add(new Heat.Point { pos = hot, r = 3f, heat = 10f, name = "test" });
-            MoveTo(hot); Assert.IsFalse(Ring1Hold.AtBunk(hot));
+            MoveTo(hot); Assert.IsFalse(Ring1Hold.AtBunk(hot)); Assert.IsFalse(Ring1Hold.AtBunkHeal(hot));
             float hp = ps.hp; for (int i = 0; i < 100; i++) Players.Tick(Dt);
             Assert.AreEqual(hp, ps.hp, 0.01f, "warm by a fire but not the bunk: nothing back");
 

@@ -34,13 +34,15 @@ namespace GrandEngine
         public static int Alive { get { int n = 0; foreach (var r in Raider.All) if (r.ring1 && !r.dead) n++; return n; } }
 
         // the test hook: n walkers at a point, spread on a small ring (Lead, tests, Play checks; R6b's visits call it too)
-        public static List<Raider> Spawn(int n, Vector3 at, float spreadM = 0f) // FUN-1b: spreadM > 0 puts the 2nd and later ones that far out
+        public static List<Raider> Spawn(int n, Vector3 at, float spreadM = 0f, Vector3 side = default) // FUN-1b: spreadM > 0 puts the 2nd and later ones that far out; FUN-1d: side given = side by side across it (left, right, ...), all at the same distance out
         {
             var list = new List<Raider>();
             for (int i = 0; i < n; i++)
             {
                 float a = i * 2.39996f, d = n > 1 ? (spreadM > 0f ? (i == 0 ? 0f : spreadM) : 1.2f + 0.4f * i) : 0f;
-                var r = Gleaner.Make(at + new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d), 0, false, false, ring1: true).r;
+                var off = new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d);
+                if (spreadM > 0f && side.sqrMagnitude > 1e-4f) { side.y = 0f; off = side.normalized * spreadM * ((i + 1) / 2) * (i % 2 == 1 ? 1f : -1f); }
+                var r = Gleaner.Make(at + off, 0, false, false, ring1: true).r;
                 r.raider = true; list.Add(r);
             }
             Telemetry.Log("ring1_spawn", "n", n, "x", at.x, "z", at.z);
