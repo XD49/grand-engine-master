@@ -20,6 +20,7 @@ namespace GrandEngine
         float scanT; Transform root; static Material smokeMat;
         public int Fires => fires.Count; public int Glows => glow0.Count; // tests
         public float Smoke, Glow; // tests: the blended values last set
+        public ParticleSystem SmokeOf(Transform at) { foreach (var f in fires) if (f.at == at) return f.ps; return null; } // tests
 
         public WeatherLights(Transform root) { this.root = root; }
 
@@ -59,12 +60,12 @@ namespace GrandEngine
             var e = view.Find(ember); if (!e) return; var go = e.gameObject;
             AddAt(view, () => go && go.activeSelf, off);
         }
-        void AddAt(Transform at, System.Func<bool> lit, Vector3 off)
+        public void AddAt(Transform at, System.Func<bool> lit, Vector3 off)
         {
             foreach (var f in fires) if (f.at == at) return;
             fires.Add(new Fire { at = at, lit = lit, off = off });
         }
-        void Take(Renderer r, bool own)
+        public void Take(Renderer r, bool own)
         {
             if (!r) return; var m = own ? r.material : r.sharedMaterial; // the mast's lamp already has its own material (View made it with .material)
             if (!m || !m.HasProperty(idEm) || glow0.ContainsKey(m)) return;

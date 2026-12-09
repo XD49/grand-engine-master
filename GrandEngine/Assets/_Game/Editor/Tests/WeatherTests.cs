@@ -15,7 +15,7 @@ namespace GrandEngine.Tests
         }
         [TearDown] public void Down()
         {
-            Weather.OnForTest = -1; Weather.Reset(); Storm.Reset(); Ring1.OnForTest = ring0; IsoCamera.Mode = mode0;
+            Weather.OnForTest = -1; Weather.Reset(); Storm.Reset(); Ring1Visits.Reset(); Weather.Roll = () => Random.value; Ring1.OnForTest = ring0; IsoCamera.Mode = mode0;
             RenderSettings.fog = fog0; RenderSettings.fogStartDistance = s0; RenderSettings.fogEndDistance = e0; RenderSettings.fogColor = c0; RenderSettings.ambientLight = amb0;
             Shader.SetGlobalVector("_GE_Wx", Vector4.zero); Knobs.Reload();
         }
@@ -128,5 +128,64 @@ namespace GrandEngine.Tests
             }
             finally { Object.DestroyImmediate(look.gameObject); Object.DestroyImmediate(cg); }
         }
+        // ---- part 2: the blizzard brings a raid, smoke by day, the day glow ----
+        [Test] public void A_blizzard_may_pull_the_next_raid_in()
+        {
+            Assert.AreEqual(0.35f, Knobs.Get("ring1_storm_raid_chance", 0f), 1e-4f, "ships 0.35");
+            Weather.OnForTest = 1; Weather.Set(60f);
+            var near = new Ring1Visits.Site { at = Vector3.zero, heat = 10f, t = 0f };
+            var far = new Ring1Visits.Site { at = Vector3.one * 50f, heat = 10f, t = 0f };
+            var called = new Ring1Visits.Site { at = Vector3.one * 90f, heat = 10f, t = 0f, called = true };
+            near.t = 30f; Ring1Visits.Sites.AddRange(new[] { far, near, called });
+            float iv = Ring1Visits.IntervalS(10f), call = Ring1Visits.CallS;
+            Ring1Visits.PlayT = Ring1Visits.FirstS - 1f;
+            Assert.IsFalse(Weather.StormRaid(), "never before the first-visit gate");
+            Ring1Visits.PlayT = Ring1Visits.FirstS + 1f;
+            Weather.Roll = () => 0.9f; Storm.Left = 100f; Weather.Tick(0.1f); // the roll misses
+            Assert.AreEqual(0, Weather.StormRaids); Assert.AreEqual(30f, near.t, 1e-4f);
+            Storm.Left = 0f; Weather.Tick(0.1f); Weather.Roll = () => 0.1f; Storm.Left = 100f; Weather.Tick(0.1f); // the next storm: it hits
+            Assert.AreEqual(1, Weather.StormRaids);
+            Assert.AreEqual(iv - call, near.t, 1e-3f, "the soonest uncalled site is pulled to its far call");
+            Assert.AreEqual(0f, far.t, 1e-4f); Assert.AreEqual(0f, called.t, 1e-4f, "a raid already called is left alone");
+            Weather.Tick(0.1f); Assert.AreEqual(1, Weather.StormRaids, "one roll per storm, at its start");
+            Weather.OnForTest = 0; Storm.Left = 0f; Weather.Tick(0.1f); Storm.Left = 100f; Weather.Tick(0.1f);
+            Assert.AreEqual(1, Weather.StormRaids, "weather off: storms bring no extra raid");
+        }
+        [Test] public void Smoke_by_day_over_a_lit_fire_none_at_night()
+        {
+            var fire = new GameObject("fire"); var wl = new WeatherLights(null); bool lit = true;
+            try
+            {
+                wl.AddAt(fire.transform, () => lit, Vector3.up);
+                wl.Step(1f, 1f, new Vector2(2f, 0f), 0.1f);
+                var ps = wl.SmokeOf(fire.transform); Assert.IsNotNull(ps, "a lit fire by day smokes");
+                Assert.Greater(ps.emission.rateOverTime.constant, 0f);
+                Assert.Greater(ps.velocityOverLifetime.x.constantMax, 0f, "the smoke leans with the wind");
+                lit = false; wl.Step(1f, 1f, Vector2.zero, 0.1f); Assert.AreEqual(0f, ps.emission.rateOverTime.constant, "an out fire stops smoking");
+                lit = true; wl.Step(0f, 1f, Vector2.zero, 0.1f); Assert.AreEqual(0f, ps.emission.rateOverTime.constant, "night: no smoke (the fire's light shows)");
+                var fire2 = new GameObject("fire2"); wl.AddAt(fire2.transform, () => true, Vector3.up); wl.Step(0f, 1f, Vector2.zero, 0.1f);
+                Assert.IsNull(wl.SmokeOf(fire2.transform), "no smoke made at night"); Object.DestroyImmediate(fire2);
+                Assert.AreEqual(1f, Weather.Mix(Weather.C.smoke, W(1f, 0f), 0f), 1e-4f, "the table: day smoke 1");
+                Assert.AreEqual(0f, Weather.Mix(Weather.C.smoke, W(0f, 0f), 0f), 1e-4f, "the table: night smoke none");
+            }
+            finally { Object.DestroyImmediate(fire); }
+        }
+        [Test] public void Masts_and_eyes_glow_three_times_by_day_and_get_it_back()
+        {
+            var lamp = GameObject.CreatePrimitive(PrimitiveType.Cube); var r = lamp.GetComponent<Renderer>();
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")); m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", new Color(2f, 1.4f, 0.7f)); r.sharedMaterial = m;
+            var wl = new WeatherLights(null);
+            try
+            {
+                wl.Take(r, false);
+                float g = Weather.Mix(Weather.C.glow, W(1f, 0f), 1f); Assert.AreEqual(3f, g, 1e-4f, "the table: day glow 3");
+                Assert.AreEqual(1f, Weather.Mix(Weather.C.glow, W(0f, 0f), 1f), 1e-4f, "night: as today");
+                wl.Step(0f, g, Vector2.zero, 0.1f); Assert.AreEqual(6f, m.GetColor("_EmissionColor").r, 1e-3f);
+                wl.Step(0f, g, Vector2.zero, 0.1f); Assert.AreEqual(6f, m.GetColor("_EmissionColor").r, 1e-3f, "from the kept value, not compounded");
+                wl.Off(); Assert.AreEqual(2f, m.GetColor("_EmissionColor").r, 1e-3f, "off gives the lamp its own glow back");
+            }
+            finally { Object.DestroyImmediate(lamp); Object.DestroyImmediate(m); }
+        }
+        static float[] W(float day, float storm) { var w = new float[4]; Weather.Weights(day, storm, w); return w; }
     }
 }
