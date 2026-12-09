@@ -169,10 +169,12 @@ namespace GrandEngine
         // ---- big machines: onto a sledge by the bench, else the home stock (a bench at home) ----
         public static bool BenchAtHome(Engineer en) { var at = BenchAt(en); return at != null && FieldRule.AtHome(at.origin, 1); }
         public static bool BigRoom(Sledge.Sled s) => Sledge.Used(s) + SledgeBig <= SledgeSlots;
+        // INV-1b: big machines queued to land on s (their room is taken: a second craft at a field bench is refused, not sent home)
+        public static int Reserved(Sledge.Sled s) { int n = 0; foreach (var q in Craft.Queue) if (q.sled == s && !q.inner) n += q.r.amount; return n; }
         static Sledge.Sled SledNear(Vector3 p, bool needRoom)
         {
             float m2 = SledgeM * SledgeM;
-            foreach (var s in Sledge.All) if (Flat2(s.pos, p) <= m2 && (!needRoom || BigRoom(s))) return s;
+            foreach (var s in Sledge.All) if (Flat2(s.pos, p) <= m2 && (!needRoom || Sledge.Used(s) + (Reserved(s) + 1) * SledgeBig <= SledgeSlots)) return s;
             return null;
         }
         // the sledge a big machine made at your bench goes onto (null: none with room)
@@ -194,6 +196,7 @@ namespace GrandEngine
             foreach (var s in Sledge.All) if (Flat2(s.pos, p) <= m2) foreach (var u in s.load) if (u == t) n++;
             return n;
         }
+        public static int OnSledgeNear(BKind k) => Engineer.I ? OnSledge(k, Engineer.I.transform.position) : 0; // the build bar count
         // placing a building uses one: the home stock first, else a machine off a sledge near p
         public static void UseBuilt(BKind k, Vector3 p)
         {

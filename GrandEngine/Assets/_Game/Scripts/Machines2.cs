@@ -109,7 +109,7 @@ namespace GrandEngine
         public const int Cap = 400;
         public override bool AltInfo(out string name, out int n, out int cap) { name = "chest"; n = items.Count; cap = Cap; return true; }
         public readonly List<OreType> items = new List<OreType>();
-        public int Version { get; private set; } // rebuild day 2: sim data only; ChestView draws it
+        public int Version { get; protected set; } // rebuild day 2: sim data only; ChestView draws it (INV-1b: protected, the hopper bumps it on a pour)
 
         public static Chest Make(Vector2Int tile)
         {

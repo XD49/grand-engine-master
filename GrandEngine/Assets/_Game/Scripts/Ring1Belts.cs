@@ -44,7 +44,7 @@ namespace GrandEngine
         }
         public static int Paid; // ore paid for belt tiles this world (tests, telemetry)
 
-        public static string NoPay(Engineer en, int player) => Inv1.On ? "No belts: make them at the scrap pile" : $"Belt: {Cost} iron ore a tile, you have {OreHeld(en, player)}";
+        public static string NoPay(Engineer en, int player) => Inv1.On ? "No belts: make them at a bench" : $"Belt: {Cost} iron ore a tile, you have {OreHeld(en, player)}";
 
         // the running price while dragging: `laid` tiles sent this drag, `fromStock` of them were belts in stock at the drag's start
         public static string PriceLine(int laid, int fromStock, Engineer en, int player)
