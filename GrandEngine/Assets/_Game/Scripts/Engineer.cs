@@ -265,6 +265,7 @@ namespace GrandEngine
                 }
                 else spd = aimWalk ? Knobs.Get("ring1_shoot_walk_speed", 3f) : In.Held(K.Run) ? Knobs.Get("ring1_run_speed", 6f) : Knobs.Get("ring1_walk_speed", 4.5f);
             }
+            if (Ground.On) spd *= Ground.Speed(transform.position, dir); // TERR-1: uphill is slower on ground with hills (ring1_ground_on); after the pace, so it scales walk and run alike
             cc.Move((dir * spd * Mathf.Max(0.6f, slow) + Vector3.up * vy + knock + dash) * Time.deltaTime);
             knock = Vector3.MoveTowards(knock, Vector3.zero, 30f * Time.deltaTime);
             if (Fight.On && (Fight.Aiming || In.LeftHeld))
