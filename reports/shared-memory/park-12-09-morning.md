@@ -29,3 +29,5 @@ State at 09:30 Wed 9 Dec 2026. Director asleep since about 03:30-04:00. Play 1 i
 **Not verified:** suite on the tip; all sound loudness; camera and gun-out run with a real mouse; explore bench never played by a person; a full 20-minute run with the FUN-1d changes.
 
 **Rules to keep:** read the clock with `date +%H:%M`, never guess a time. Never stop; keep both coders fed. Log every event in `reports/session-log/2026-12-05-home-check-up.md`.
+
+**Update 12-09 ~13:00 (after a compaction):** ring 1 trunk tip b62c6e04 (LOOK-1b + WX-1 merged, weather behind `ring1_weather_on` 0). Director plays ~19:00. Waiting: Coder 1 PLAY-2 (17:00) then GATHER-1; Coder 4 TUR-1 (Thu 12:00); Coder 2 WEAK-1 (Thu 10:00); Art batch 1 models (go given) then pick-up props after his look; Coder 3 TERR-1 + sleep-night. Open Sheet cards: ge:inv-sack-rule, ge:fight-what-first, ge:art-turret-v01d. coder3/thu-pack still unmerged.
