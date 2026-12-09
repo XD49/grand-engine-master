@@ -57,6 +57,7 @@ namespace GrandEngine
         public static List<Raider> Spawn(int n, Vector3 at, float spreadM = 0f, Vector3 side = default) // FUN-1b: spreadM > 0 puts the 2nd and later ones that far out; FUN-1d: side given = side by side across it (left, right, ...), all at the same distance out
         {
             var list = new List<Raider>();
+            if (Ring1FireOnly.On) return list; // ZERO-1: no enemies (backstop; raids are held in Start1.RaidsHeld)
             for (int i = 0; i < n; i++)
             {
                 float a = i * 2.39996f, d = n > 1 ? (spreadM > 0f ? (i == 0 ? 0f : spreadM) : 1.2f + 0.4f * i) : 0f;

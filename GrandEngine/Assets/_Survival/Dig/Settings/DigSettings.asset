@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65b6ab767c2c0b54896eebb966d1b6f3, type: 3}
+  m_Name: DigSettings
+  m_EditorClassIdentifier: GE.Survival.Dig::GE.Survival.Dig.DigSettings
+  ground:
+    radius: 0.9
+    minRadius: 0.5
+    maxRadius: 2
+    flatCore: 0.45
+    digPerSwing: 0.25
+    snowPerSwing: 0.35
+    raisePerSwing: 0.15
+    levelPerSwing: 0.15
+    rubble: 1
+    frozenSoil: 0.3
+    ice: 0.25
+    rock: 0
+    maxDepth: 2
+    maxRaise: 2
+    slumpDeg: 55
+    snowSlumpDeg: 70
+    slumpRate: 0.35
+    snowRimWidth: 0.8
+  swing:
+    windUp: 0.16
+    recover: 0.26
+    crumbleTime: 0.14
+    shake: 0.035
+    rockShake: 0.07
+    shakeTime: 0.12
+    debris: 14
+    reach: 4.5
+    faceTurnDeg: 720
+  pieces:
+    reach: 7
+    snapDistance: 0.55
+    maxPost: 3
+    rotateStep: 15
+    postRadius: 0.07
+    floorClearance: 0.06
+    wallSize: {x: 2, y: 1.8, z: 0.12}
+    floorSize: {x: 2, y: 0.1, z: 2}
+    roofSize: {x: 2.4, y: 0.1, z: 2.4}
+    ghostOk: {r: 0.55, g: 0.9, b: 0.6, a: 0.35}
+    ghostBad: {r: 1, g: 0.35, b: 0.3, a: 0.35}
+    ghostSnap: {r: 0.55, g: 0.8, b: 1, a: 0.45}
+  ghostMaterial: {fileID: 2100000, guid: f44662c52b7cf694d86aca03e496a2aa, type: 2}
+  pieceMaterial: {fileID: 2100000, guid: bf519dcab0165e04e92f60293a89817f, type: 2}
+  debrisMaterial: {fileID: 2100000, guid: 658096fb018919743b6a1dfad424812e, type: 2}

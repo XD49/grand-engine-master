@@ -125,7 +125,7 @@ namespace GrandEngine
         // (logged as ore_patch_pushed), the simplest rule that always ends.
         public static List<OrePatch> Generate(int seed)
         {
-            if (Ring1.On) return Ring1.Patches(seed); // Ring 1 R1: one field 80 m out + a coal seam; the four starting patches are off
+            if (Ring1.On) return Ring1FireOnly.On ? new List<OrePatch>() : Ring1.Patches(seed); // ZERO-1: no ore in the fire-only build // Ring 1 R1: one field 80 m out + a coal seam; the four starting patches are off
             var rng = new System.Random(seed);
             int size = Mathf.Max(4, Knobs.GetI("ore_patch_size", 20)), amount = Mathf.Max(1, Knobs.GetI("ore_tile_amount", 300));
             float dMin = Knobs.Get("ore_patch_min_m", 30f), dMax = Mathf.Max(dMin, Knobs.Get("ore_patch_max_m", 55f));

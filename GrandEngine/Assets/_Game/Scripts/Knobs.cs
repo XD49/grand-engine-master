@@ -22,7 +22,24 @@ namespace GrandEngine
         public static void Reload() { v = null; Version++; }
 
         // For tests and the bot: change a knob for this session (lost on the next Reload).
-        public static void Set(string key, float value) { Load(); v[key] = value; Version++; }
+        public static void Set(string key, float value) { Load(); v[key] = value; if (key == FireOnlyKey && value >= 0.5f) FireOnlyApply(); Version++; }
+
+        // ZERO-1 (Lead/director 12-10): ONE line for the stripped "fire only" build. ring1_fire_only 1 sets the start-zero look/weather/gather set on
+        // and the base / fight extras off, so PLAY-NOW needs only this knob. What has no knob of its own is gated in code by Ring1FireOnly.On.
+        public const string FireOnlyKey = "ring1_fire_only";
+        public static readonly (string k, float v)[] FireOnlySet = {
+            ("ring1_start_zero", 1), ("ring1_gather_on", 1), ("ring1_campfire_on", 1), ("ring1_weather_on", 1), ("ring1_sleep_night", 1),
+            ("ring1_look_v2", 1), ("ring1_hud_lean", 1), ("ring1_art_props", 1), ("ring1_look_wash", 1), ("ring1_fire_shrink", 1), ("ring1_zero_far_on", 1),
+            ("ring1_turret_on", 0), ("ring1_sled_window", 0), ("ring1_sleep_factory", 0), ("ring1_gather_coal_n", 0),
+            ("ring1_gather_crate_min", 0), ("ring1_zero_coal_n", 0), ("ring1_gather_crate_max", 0) }; // no crates: the dark box behind the fire was a supply crate (SET-1)
+        // ZERO-1 polish 2, trip length: the warmth meter (ring1_warm_s, full) drains at ring1_warm_drain_k x the weather's cold. Under fire-only
+        // the zero knobs take those places, so a full meter lasts warm_s / drain_k (day), / x night_cold (night), / x 2 (blizzard).
+        static void FireOnlyApply()
+        {
+            foreach (var (k, x) in FireOnlySet) v[k] = x;
+            v["ring1_warm_drain_k"] = v.TryGetValue("ring1_zero_drain_k", out var d) ? d : 1.2f;
+            v["ring1_wx_night_cold"] = v.TryGetValue("ring1_zero_night_cold", out var n) ? n : 1.6f;
+        }
 
         static void Load()
         {
@@ -37,6 +54,7 @@ namespace GrandEngine
                 if (r.Length < 2) continue;
                 if (float.TryParse(r[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var x)) v[r[0].Trim()] = x;
             }
+            if (v.TryGetValue(FireOnlyKey, out var fo) && fo >= 0.5f) FireOnlyApply(); // ZERO-1
         }
     }
 

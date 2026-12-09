@@ -17,7 +17,7 @@ namespace GrandEngine
 
         void Update()
         {
-            if (Warmth.SumpPlaced && (sump == null || sumpAt != Warmth.SumpPos))
+            if (Warmth.SumpPlaced && !Ring1FireOnly.On && (sump == null || sumpAt != Warmth.SumpPos))
             {
                 if (sump) Destroy(sump);
                 sumpAt = Warmth.SumpPos;

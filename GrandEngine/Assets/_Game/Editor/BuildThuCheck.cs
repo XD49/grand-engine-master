@@ -17,7 +17,7 @@ namespace GrandEngine
     // flashes, pops, cold prompt, window lines) is logged as "BTHU TEXT". At each step the game pauses (timeScale 0) and writes
     // Logs/bthu/ready (the still's name); an outside watcher captures the game view with the HUD and writes Logs/bthu/go.
     [InitializeOnLoad]
-    public static class BuildThuCheck
+    public static partial class BuildThuCheck
     {
         const string Flag = "bthu_run"; const string Dir = "Logs/bthu";
         static double t0; static int errors; static readonly List<string> errs = new List<string>();
@@ -250,6 +250,7 @@ namespace GrandEngine
             st += Time.deltaTime;
             if (raidOn && step >= 6 && step < 90) { if (!en.Dead && WarmUp(en)) { In.FakeLeft = false; return; } Fightback(en); return; }
             if (!raidOn && Fight.On && !en.Dead && Time.frameCount % 30 == 0) { In.FakeTap(K.Fight); In.FakeLeft = false; Log("raid over: holster (fight mode off)"); } // the old bot left fight mode on: no hints, no mining after a raid
+            if (Zero) { ZeroScript(en); return; } // ZERO-1: the fire-only run (BTHU_ZERO=1), Editor/BuildThuCheck.Zero1.cs
             if (!en.Dead && WarmUp(en)) return;
             Script(en);
         }

@@ -19,6 +19,7 @@ namespace GrandEngine
         // way the iso camera faced.
         public static void SetMode(ViewMode m)
         {
+            if (m == ViewMode.Build && Ring1FireOnly.On) return; // ZERO-1: no build view in the fire-only build (B and the wheel)
             if (Mode == m) return;
             if (m == ViewMode.Build) { Fight.Holster(); if (I) { I.yaw = I.yawTarget = Mathf.Round(Fight.Yaw / 90f) * 90f; I.yawSet = true; } } // PF-4 item 7: a building in hand stays in hand; PF-6 item 10: it faces the way the third-person camera faced, snapped to 90
             else { Fight.Yaw = I ? I.Yaw : 45f; Fight.Pitch = Fight.RestPitch; }

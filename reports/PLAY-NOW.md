@@ -1,12 +1,24 @@
-# PLAY NOW (kept current by the Lead)
+# PLAY NOW
 
-Updated: Thu 10 Dec 2026, 00:49
+Updated Thu 10 Dec 2026 by the Lead.
 
-- **Commit to play:** 4e3619998 on explore/frontier-ring1 (full sha: `git rev-parse 4e361999`). Thursday morning build: the zero start.
-- **Knobs ON (local only, never commit):** ring1_start_zero, ring1_hud_lean, ring1_art_props, ring1_art_base, ring1_sled_window, ring1_gather_on, ring1_campfire_on, ring1_weather_on, ring1_look_v2, ring1_sleep_night, ring1_sleep_factory, ring1_turret_on = 1. Keep ring1_look_wash at 0: with it on, the build (top) view is almost all fog and the base cannot be read. (ring1_start_zero brings gather, campfire and the plain start in by itself. The first turret (recipe after raid 2) was NOT in the scripted checks: if it plays wrong, set ring1_turret_on back to 0.)
-- **Leave as shipped:** ring1_auto_take 0 (nothing moves without E), ring1_inv_slots 0 (the zero start turns 10 slots on by itself), ring1_storm_on, ring1_ground_on, ring1_raider5, ring1_heavy_on = 0.
-- **World:** fresh, no save.
-- **What to try:** wake by the dying fire with a pistol only; feed it; make axe and pickaxe; chop trees; build the stove (the first raid comes only after it is lit); bench, smelter, first clip. E takes and stores, G drops a stack. Going down keeps axe, pickaxe and pistol and wakes you with ammo at a safe fire.
-- **Not in it yet:** raider spacing + tougher buildings (RAID-FIX-1), build view fog, click buildings with the gun out, place anything anywhere, bigger stacks, the new progression. Those are Thursday evening or later.
-- **Known:** iron field is ~71 m out: light a campfire there. Raw stacks are 2, so "Sack full" comes often.
-- **Fallback:** a8ea30aa with ring1_gather_on, ring1_campfire_on, ring1_weather_on, ring1_look_v2, ring1_sleep_night, ring1_sleep_factory = 1 (Wednesday's build).
+## 1. The fire-only build (the last build of the old game)
+
+Commit: the trunk tip (`origin/explore/frontier-ring1`), which holds coder3/zero-1 27bd1067.
+In `GrandEngine/Assets/_Game/Resources/Data/knobs.csv` set ONE line to 1 (local only, do not commit):
+
+    ring1_fire_only 1
+
+Delete the old save first. Open the Graybox scene and press Play.
+You wake by a dying fire. Sticks come from log piles and trees, by hand. There are no enemies, no ore, no crafting and no build view.
+Passed the test suite (634 passed, 0 failed, 1 skipped) and one scripted run of 8 game minutes with no errors. Not played by hand.
+Not proven: the far shapes in the fog (wreck, mast, tower, night lamp) may not be visible; look for them.
+
+## 2. The new clean valley (start of the rebuild)
+
+Same commit. Open the scene `Assets/_Survival/Scenes/Survival_Valley` and press Play.
+WASD, Shift to sprint, click to lock the mouse, Esc to free it. It is only the ground and a walker so far.
+
+## 3. The old full game
+
+Tag `old-game-ring1`. Knob set as before: ring1_start_zero, ring1_hud_lean, ring1_art_props, ring1_art_base, ring1_sled_window, ring1_gather_on, ring1_campfire_on, ring1_weather_on, ring1_look_v2, ring1_sleep_night, ring1_sleep_factory, ring1_turret_on.
