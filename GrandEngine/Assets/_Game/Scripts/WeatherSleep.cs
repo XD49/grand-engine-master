@@ -152,7 +152,7 @@ namespace GrandEngine
                 HomeHeat.I.Tick(HomeHeat.I.burnLeft / Mathf.Max(0.01f, Weather.FuelMult) + 0.01f); // the last sliver: it is out as you wake
             // the raid clocks (stopping at a call: the next Ring1Visits tick sounds it), the play clock
             foreach (var s in Ring1Visits.Sites) s.t += w;
-            Ring1Visits.PlayT += w;
+            Ring1Visits.PlayT += w; if (Start1.LitT >= 0f) Start1.LitT += w; // START-1: the raid clock sleeps with you
             // the storm clock: a storm on runs down; a warning lands just inside its window, so the world shows it at once
             if (Storm.On) { if (w >= Storm.Left) { Storm.Left = 0f; Storm.ToNext = -1f; } else Storm.Left -= w; }
             else if (Storm.ToNext >= 0f) Storm.ToNext = why == Woke.Warning ? Storm.WarnS - 0.01f : Mathf.Max(Storm.WarnS + 0.01f, Storm.ToNext - w);
