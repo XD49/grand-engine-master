@@ -51,6 +51,15 @@ namespace GrandEngine
         }
         // FUN-1e: a short rising whine from the raider on its strike tell (made in code like the other feel sounds)
         public static void TellSoundAt(Vector3 at) { if (Knobs.Get("feel_on", 1f) > 0.5f && Knobs.Get("feel_tell_on", 1f) > 0.5f) Feel.FeelSound.At(Feel.FeelSound.Tell, at, Knobs.Get("feel_tell_vol", 0.9f)); }
+        // RAID-FIX-1 (director 12-09: "all the enemies come in lines ... they even overlap each other ... looks very cheap"). Spacing only,
+        // no new states. ring1_enemy_spacing 1: raiders keep ring1_enemy_sep_m apart (a body width and a bit) and steer round each other
+        // (ring1_enemy_sep_steer); raiders on one target fan out, each on its own bearing round it ring1_enemy_fan_deg apart (ordered by the
+        // side they are on, so paths do not cross), aiming at a point on that bearing that closes in as they near (ring1_enemy_fan_share of
+        // the distance, at most ring1_enemy_fan_max_m out); a raid's raiders set off ring1_enemy_stagger_s apart (a shot starts one at once).
+        // 0 = the old behaviour (R6b's 1.2 m push, straight at the target, all at once).
+        public static bool SpacingOn => Knobs.GetI("ring1_enemy_spacing", 1) == 1;
+        public static float SepM => Mathf.Max(0f, Knobs.Get("ring1_enemy_sep_m", 2.4f));
+        public static float FanDeg => Knobs.Get("ring1_enemy_fan_deg", 28f);
         public static int Alive { get { int n = 0; foreach (var r in Raider.All) if (r.ring1 && !r.dead) n++; return n; } }
 
         // the test hook: n walkers at a point, spread on a small ring (Lead, tests, Play checks; R6b's visits call it too)
@@ -64,6 +73,7 @@ namespace GrandEngine
                 if (spreadM > 0f && side.sqrMagnitude > 1e-4f) { side.y = 0f; off = side.normalized * spreadM * ((i + 1) / 2) * (i % 2 == 1 ? 1f : -1f); }
                 var r = Gleaner.Make(at + off, 0, false, false, ring1: true).r;
                 r.raider = true; list.Add(r);
+                if (SpacingOn && i > 0) r.r1Hold = i * Mathf.Max(0f, Knobs.Get("ring1_enemy_stagger_s", 0.4f)) * (0.75f + 0.5f * ((i * 0.618034f) % 1f)); // RAID-FIX-1: staggered arrivals
             }
             Telemetry.Log("ring1_spawn", "n", n, "x", at.x, "z", at.z);
             return list;
@@ -76,7 +86,7 @@ namespace GrandEngine
         public IFighter r1Foe, r1Grudge;
         public IFighter r1Commit; public float r1CommitT; // PLAY-0b (Lead): the building it picked, kept until wrecked or ring1_enemy_commit_s passes
         IFighter r1Biting; // the building it is biting now (the first bite comes one bite_s after it arrives)
-        float r1Think;
+        float r1Think; bool r1InReach;
         float r1Armour = -1f; int r1PlatesOn; // RAID-4: armour left (hp) and plates still on; set at the first look
         public float Armour { get { if (r1Armour < 0f) { r1PlatesOn = ring1 && !heavy ? Ring1Enemy.Plates : 0; r1Armour = r1PlatesOn * Ring1Enemy.PlateHp; } return r1Armour; } }
         public int PlatesOn { get { _ = Armour; return r1PlatesOn; } }
@@ -118,15 +128,19 @@ namespace GrandEngine
         void TurnOn(IFighter by)
         {
             if (heavy) return; // HEAVY-1: the heavy keeps its own target
-            r1Grudge = r1Foe = by; r1Think = Knobs.Get("ring1_enemy_think_s", 0.5f);
+            r1Grudge = r1Foe = by; r1Think = Knobs.Get("ring1_enemy_think_s", 0.5f); r1Hold = 0f;
             if (!by.Mobile) { r1Commit = by; r1CommitT = Knobs.Get("ring1_enemy_commit_s", 6f); } // TUR-1: a building that shot it (the turret) is committed to at once, so the old pick does not win the next think
         }
 
         // R6b (Lead): walkers keep a little room between them, so two on one target read as two (a cheap push apart)
         void TellSound() => Ring1Enemy.TellSoundAt(pos);
+        public float r1Hold; // RAID-FIX-1: seconds before it sets off (the stagger)
+        Vector3 r1FanDir; // RAID-FIX-1: its own bearing round its target (target -> it), zero = straight in
+        public Vector3 FanDir => r1FanDir; // tests
+        public static float FlatLen(Vector3 v) => new Vector2(v.x, v.z).magnitude;
         void Spread()
         {
-            float sp = Knobs.Get("ring1_enemy_space_m", 1.2f);
+            float sp = Ring1Enemy.SpacingOn ? Ring1Enemy.SepM : Knobs.Get("ring1_enemy_space_m", 1.2f);
             foreach (var o in All)
             {
                 if (o == this || !o.ring1 || o.dead) continue;
@@ -135,6 +149,51 @@ namespace GrandEngine
                 var away = m > 1e-3f ? d / m : Quaternion.Euler(0f, (GetHashCode() & 255) * 1.41f, 0f) * Vector3.forward;
                 pos += away * (sp - m) * 0.5f;
             }
+        }
+
+        // RAID-FIX-1: steer round the raiders near it: away from each one inside 1.75 x sep_m, harder the closer
+        Vector3 SepSteer()
+        {
+            float R = Ring1Enemy.SepM * 1.75f; if (R <= 0f) return Vector3.zero; var sum = Vector3.zero;
+            foreach (var o in All)
+            {
+                if (o == this || !o.ring1 || o.dead) continue;
+                var d = Flat(pos - o.pos); float m = d.magnitude; if (m >= R || m < 1e-3f) continue;
+                sum += d / m * (1f - m / R);
+            }
+            return sum;
+        }
+
+        // RAID-FIX-1 fan-out: every raider on the same target (that is not the heavy) gets a slot, ordered by its side round the group's
+        // mean bearing, and its bearing = that mean turned by (slot - middle) x fan_deg (capped at +-80). Picked every think.
+        static readonly List<Raider> r1Group = new();
+        void PickFan()
+        {
+            r1FanDir = Vector3.zero;
+            if (!Ring1Enemy.SpacingOn || r1Foe == null || heavy) return;
+            var at = r1Foe.At; r1Group.Clear(); var mean = Vector3.zero;
+            foreach (var o in All) if (o.ring1 && !o.dead && !o.heavy && !o.r1Leaving && o.r1Foe == r1Foe) { r1Group.Add(o); var b = Flat(o.pos - at); if (b.sqrMagnitude > 1e-4f) mean += b.normalized; }
+            if (r1Group.Count < 2) return;
+            if (mean.sqrMagnitude < 1e-4f) mean = Flat(pos - at); if (mean.sqrMagnitude < 1e-4f) return; mean.Normalize();
+            r1Group.Sort((a, b) => { float sa = Vector3.SignedAngle(mean, Flat(a.pos - at), Vector3.up), sb = Vector3.SignedAngle(mean, Flat(b.pos - at), Vector3.up); return sa != sb ? sa.CompareTo(sb) : a.id.CompareTo(b.id); });
+            int k = r1Group.IndexOf(this), n = r1Group.Count;
+            float off = Mathf.Clamp((k - (n - 1) * 0.5f) * Ring1Enemy.FanDeg, -80f, 80f);
+            r1FanDir = Quaternion.Euler(0f, off, 0f) * mean;
+        }
+
+        // RAID-FIX-1: where it heads on its way in: its fan point (closing in with the distance), plus the steer round its neighbours
+        Vector3 Approach(Vector3 to, float d, float reach)
+        {
+            var dir = to / Mathf.Max(0.001f, d);
+            if (!Ring1Enemy.SpacingOn) return dir;
+            float near = reach + 0.8f;
+            if (r1FanDir.sqrMagnitude > 0.5f && d > near)
+            {
+                float out_ = Mathf.Clamp(d * Knobs.Get("ring1_enemy_fan_share", 0.55f), near, Knobs.Get("ring1_enemy_fan_max_m", 14f));
+                var aim = Flat(r1Foe.At + r1FanDir * out_ - pos); if (aim.sqrMagnitude > 0.04f) dir = aim.normalized;
+            }
+            var w = dir + SepSteer() * Knobs.Get("ring1_enemy_sep_steer", 1.5f); w.y = 0f;
+            return w.sqrMagnitude > 1e-4f ? w.normalized : dir;
         }
 
         // PLAY-0b (Lead call): once it picks a building it keeps it until that building is down or ring1_enemy_commit_s (6) passes;
@@ -169,6 +228,7 @@ namespace GrandEngine
             if (heavy) { HeavyTick(dt); return; } // HEAVY-1 (Ring1Heavy.cs)
             actT -= dt; r1Think -= dt; r1CommitT -= dt; r1Clock += dt; r1FlinchT -= dt;
             Spread();
+            if (r1Hold > 0f) { r1Hold -= dt; if (r1Hold > 0f) return; } // RAID-FIX-1: the stagger
             if (r1Think <= 0f || r1Foe == null || r1Foe.Down)
             {
                 r1Think = Knobs.Get("ring1_enemy_think_s", 0.5f);
@@ -178,6 +238,7 @@ namespace GrandEngine
                 if (r1Foe != r1Grudge) r1Grudge = null; // out of reach or down: forgotten
                 if (r1Foe != was && winding) { winding = false; view.SetTell(false); bodyScale = Vector3.one; }
                 if (!r1Leaving && Sides.Pick(this, 0f, 0f, null) == null) { r1Leaving = true; r1Foe = null; view.SetTell(false); winding = false; bodyScale = Vector3.one; Telemetry.Log("ring1_enemy_leaves"); }
+                PickFan(); // RAID-FIX-1
             }
             if (r1Leaving) { r1Foe = null; if (Flat(home - pos).magnitude < 1.5f) Remove(); else Step(Flat(home - pos).normalized, dt); return; } // back where it came from, then gone
             if (r1Foe == null) return;
@@ -185,7 +246,7 @@ namespace GrandEngine
             float reach = r1Foe.Mobile ? Knobs.Get("ring1_enemy_reach_m", 1.6f) : Knobs.Get("ring1_enemy_bite_reach_m", 1.3f);
             if (winding) // the strike's tell: a crouch, then the hit if the target is still in reach
             {
-                windT -= dt; Face(r1Foe.At);
+                windT -= dt; R1Face(r1Foe.At, dt);
                 bodyScale = Vector3.Lerp(Vector3.one, new Vector3(1.15f, 0.72f, 1.05f), 1f - Mathf.Clamp01(windT / Mathf.Max(0.01f, windS)));
                 if (windT > 0f) return;
                 // RAID-3: with the raider body the hit lands when the spike tip does (OnStabHit); never later than
@@ -196,14 +257,28 @@ namespace GrandEngine
                 if (d <= reach + 0.6f) { Sides.Hit(r1Foe, Knobs.Get("ring1_enemy_hit", 25f), to.normalized, this); Telemetry.Log("ring1_enemy_hit"); }
                 return;
             }
-            if (d > reach) { R1Step(to / Mathf.Max(0.001f, d), dt); return; } // HARD-1: limited turning
-            Face(r1Foe.At);
+            // RAID-FIX-1: once in reach it stays put until the target is ring1_enemy_reach_hyst_m further (it no longer steps and stops on
+            // alternate sim steps at the edge of its reach, which made the legs twitch)
+            float hyst = r1InReach ? Mathf.Max(0f, Knobs.Get("ring1_enemy_reach_hyst_m", 0.35f)) : 0f;
+            r1InReach = d <= reach + hyst;
+            if (!r1InReach) { R1Step(Approach(to, d, reach), dt); return; } // HARD-1: limited turning
+            R1Face(r1Foe.At, dt);
             float bite = Knobs.Get("ring1_enemy_bite_s", 1f); // a building loses 1 hp a second of biting
             if (!r1Foe.Mobile && r1Biting != r1Foe) { r1Biting = r1Foe; actT = bite; }
             if (actT > 0f) return;
             if (r1Foe.Mobile) { windS = windT = Knobs.Get("ring1_enemy_windup_s", 0.3f); winding = true; tipHit = false; view.SetTell(true); view.r4?.Stab(); TellSound(); return; } // RAID-3: the spike starts with the tell
             actT = bite; lastBite = age; Lunge(0.6f); Sfx.Bite();
             Sides.Hit(r1Foe, bite, to.normalized, this);
+        }
+
+        // RAID-FIX-1: in reach it turns to face its target at most ring1_enemy_face_dps (it snapped round every step before: a body
+        // spinning ~400 deg/s under a planted stab foot whirled the legs); 0 = the snap, as before. Visual only: the hit is by distance.
+        void R1Face(Vector3 at, float dt)
+        {
+            float dps = Knobs.Get("ring1_enemy_face_dps", 240f);
+            if (dps <= 0f) { Face(at); return; }
+            var d = Flat(at - pos); if (d.sqrMagnitude <= 0.01f) return;
+            rot = Quaternion.RotateTowards(rot, Quaternion.LookRotation(d), dps * dt);
         }
 
         public bool tipHit; // RAID-3: the raider body's spike tip landed this strike (Gleaner sets it from OnStabHit)
@@ -291,8 +366,11 @@ namespace GrandEngine
             if (r4)
             {
                 bool mv = (r.pos - r.prevPos).sqrMagnitude > 1e-6f;
-                r4.SetMove(transform.position, body.rotation.eulerAngles.y, mv ? Knobs.Get("ring1_enemy_speed", 7f) * Ring1Pace.EnemyMult : 0f,
-                    Mathf.DeltaAngle(r.prevRot.eulerAngles.y, r.rot.eulerAngles.y) / Mathf.Max(dt, 1e-3f), null);
+                float sp = Knobs.GetI("ring1_enemy_rig_real_speed", 1) == 1 ? Raider.FlatLen(r.pos - r.prevPos) / Sim.Dt : Knobs.Get("ring1_enemy_speed", 7f) * Ring1Pace.EnemyMult; // RAID-FIX-1: its real speed (it brakes in turns), not the full speed while it moves at all
+                r4.SetMove(transform.position, body.rotation.eulerAngles.y, mv ? sp : 0f,
+                    // RAID-FIX-1: the turn over one SIM step is a rate over the sim step (it was divided by the frame time: 3x too fast at
+                    // 60 fps, 15x at 300, and a 180 deg snap read as ~10000 deg/s; the rig leans into a turn, so the body rolled right over)
+                    Mathf.DeltaAngle(r.prevRot.eulerAngles.y, r.rot.eulerAngles.y) / (Knobs.GetI("ring1_enemy_rig_real_speed", 1) == 1 ? Sim.Dt : Mathf.Max(dt, 1e-3f)), null);
                 if (r4.Rig) r4.Rig.Jerk = r.FlinchK; // FUN-1
                 return;
             }
