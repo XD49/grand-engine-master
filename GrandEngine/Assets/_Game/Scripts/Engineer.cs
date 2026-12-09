@@ -377,6 +377,7 @@ namespace GrandEngine
             if (gSpot >= 0 || eat) openB = null;
             var take = fix || sleep || gSpot >= 0 || eat || sealHere || Hud.WindowOpen ? Ring1Take.What.None : Ring1Take.Offer(this); // TUNE-1: E starts a transfer (ring1_auto_take 0)
             if (take != Ring1Take.What.None) openB = null;
+            var sledW = SledWin.On && !fix && !sleep && gSpot < 0 && !eat && !sealHere && !Hud.WindowOpen && take == Ring1Take.What.None && openB == null ? SledWin.Faced(this) : null; // SLED-1: E (or a click) opens the sledge window
             bool freeHands = !Fight.On && !Hud.WindowOpen && FreeLook; // PF-2 review: not in the engine's relic / rev view, not seated
             if (Hud.ClosedByE >= Time.frameCount - 1) eLatch = true; // PF-7 item 3: the E that closed a window is not a held E (no chest store)
             // PF-1: the frame on the tile E would mine; PF-3: or on the building you point at (whole), red and "Too far" out of reach
@@ -409,6 +410,7 @@ namespace GrandEngine
             bool areaPick = areaN > 0 && chest == null && turret == null && !takeOut && forge == null && !Hud.WindowOpen;
             int areaFits = areaPick ? Cmds.AreaFits(p, Cmds.PickRadius, this) : 0;
             HintPick = false;
+            bool sledE = sledW != null && chest == null && turret == null && !takeOut && forge == null && !areaPick && aimB == null; // SLED-1: nothing else wants this E
             if (sealHere) Hint = Fight.CanBreach ? $"Hold E: Pry open the {Fight.SideName(sideHere)} seal" : $"The seal can be pried again in {Fight.BreachCool:0}s"; // #41 (the going-down warning is a one-time hint)
             else if (wreck != null) Hint = "Repairing... walk past wrecks to fix them";
             else if (unlit != null || ruinAt != null) Hint = Ring1Hold.Hint(this, unlit, ruinAt); // R14
@@ -416,6 +418,7 @@ namespace GrandEngine
             else if (gSpot >= 0) Hint = Gather.Hint(gSpot, this); // GATHER-1
             else if (eat) Hint = "Hold E: eat a ration";
             else if (take != Ring1Take.What.None) Hint = Ring1Take.Hint(take, this); // TUNE-1
+            else if (sledE) Hint = HudLean.On ? $"E: Sledge {SledWin.CountText(sledW)}" : $"E: Open sledge ({SledWin.CountText(sledW)})"; // SLED-1
             else if (Hopper.NearWithOre(this)) Hint = "Empty sack";
             else if (ClipHint()) Hint = "J: make a clip"; // FUN-1d: under one spare clip with the bars for one in the pockets // PLAY-0b: the one thing you do at the hopper (standing here empties it)
             else if (aimB != null && freeHands && !(Builder.I && Builder.I.InHandB)) Hint = AimHint(aimB, openB != null); // PF-2; PF-3 item 9: not while a building is in hand (its ghost talks)
@@ -444,6 +447,8 @@ namespace GrandEngine
             if (openB != null && freeHands && In.Down(K.Interact) && Hud.ClosedByE != Time.frameCount) { Hud.OpenWindow(openB); eLatch = true; mineProgress = 0; actT = 0; return; } // PF-2
             if (openB != null && freeHands && !holdingB && In.LeftDown) { Hud.OpenWindow(openB); mineProgress = 0; actT = 0; return; } // PF-3 item 9: left mouse with nothing to place opens
             if (take != Ring1Take.What.None && In.Down(K.Interact) && Hud.ClosedByE != Time.frameCount) { Ring1Take.Ask(this, take); eLatch = true; mineProgress = 0; actT = 0; return; } // TUNE-1: one press
+            if (sledE && In.Down(K.Interact) && Hud.ClosedByE != Time.frameCount) { Hud.OpenSled(sledW); eLatch = true; mineProgress = 0; actT = 0; return; } // SLED-1
+            if (sledW != null && sledW.hookedBy < 0 && aimB == null && freeHands && !holdingB && In.LeftDown) { Hud.OpenSled(sledW); mineProgress = 0; actT = 0; return; } // SLED-1: a click on the sledge you face
             bool rightMine = freeHands && In.RightHeld && oreTile.HasValue && (IsoCamera.Third || Builder.MouseOre == oreTile); // PF-2: right mouse held mines too; PF-3: in the build view, the ore tile under the mouse
             if (rightMine && !In.Held(K.Interact)) { if (Pack.Room(oreType) > 0) MineTick(oreTile.Value, In.RightDown && HandMine.Rhythm); return; }
             if (eLatch) { if (!In.Held(K.Interact)) eLatch = false; mineProgress = 0; actT = 0; return; }

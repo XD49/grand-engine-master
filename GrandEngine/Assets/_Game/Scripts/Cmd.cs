@@ -58,6 +58,7 @@ namespace GrandEngine
         SetDown,    // PLAY-2 (Ring1SetDown.cs): tile, a = OreType: set a field burner or mast down from the pockets
         Gather,     // GATHER-1 (Ring1Gather.cs): id = the spot: take what lies there into the sack
         Eat,        // GATHER-1: eat a tinned ration by a lit fire
+        SledMove,   // SLED-1 (SledWin.cs): dir = SledWin.Dest, a = ore, b = how many, tile.x = the sledge, id = the building, tile.y = its slot
     }
 
     public struct Cmd
@@ -171,6 +172,7 @@ namespace GrandEngine
                 case CmdKind.SetDown: return ApplySetDown(c);
                 case CmdKind.Gather: return ApplyGather(c);
                 case CmdKind.Eat: return ApplyEat(c);
+                case CmdKind.SledMove: return ApplySledMove(c); // SLED-1
                 case CmdKind.Click: { var b = Grid.Get(c.id); if (b == null || b.wrecked) return No("gone"); b.Click(); return Done(); }
                 case CmdKind.SetFilter:
                 {

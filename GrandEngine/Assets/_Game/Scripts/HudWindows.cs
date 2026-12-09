@@ -13,7 +13,7 @@ namespace GrandEngine
         public static bool InvOpen, TechOpen, MarkOpen;
         public static Assembler Book;
         public static bool Typing => MarkOpen;
-        public static bool WindowOpen => InvOpen || TechOpen || TreeOpen || MarkOpen || Book != null || Open != null;
+        public static bool WindowOpen => InvOpen || TechOpen || TreeOpen || MarkOpen || Book != null || Open != null || SledOpen != null; // SLED-1: + the sledge window
         public static void OpenBook(Assembler a) { Book = a; Open = null; InvOpen = TechOpen = false; bookFrame = Time.frameCount; Telemetry.Log("window", "name", "recipe_book"); }
         static int bookFrame = -1; // PF-4 item 2: the click that opened the book is not a click outside it
 
@@ -89,18 +89,19 @@ namespace GrandEngine
             // F9: not while a text box has the keys (a panel's text field) or the F1 menu is up
             if (In.Down(K.Mark) && GUIUtility.keyboardControl == 0 && !TestMapsMenu.Open) { MarkUp.For(this).Begin(); return; }
             bool wasOpen = InvOpen || TechOpen, anyWin = WindowOpen;
-            if (In.Down(K.Shop)) { InvOpen = !InvOpen; TechOpen = TreeOpen = false; Book = null; Open = null; }
+            if (In.Down(K.Shop)) { InvOpen = !InvOpen; TechOpen = TreeOpen = false; Book = null; Open = null; SledOpen = null; }
             if (In.Down(K.Tech)) { TechOpen = !TechOpen; // PF-4 item 9: the screen opens from the start (read the whole tree); starting needs the first Lab
-                InvOpen = TreeOpen = false; Book = null; Open = null; }
+                InvOpen = TreeOpen = false; Book = null; Open = null; SledOpen = null; }
             TreeKeys();
             if (In.Down(K.Esc))
             {
                 if (!anyWin && !Engineer.Seated && (Builder.I && Builder.I.on || Quick.HeldItem >= 0)) { if (Builder.I) Builder.I.on = false; Quick.Held2 = -1; Quick.HeldItem = Item.None; Quick.HeldN = 0; } // C4 P1: Esc empties the hand
-                InvOpen = TechOpen = false; Book = null; Open = null;
+                InvOpen = TechOpen = false; Book = null; Open = null; SledOpen = null;
             }
-            if ((Open != null || Book != null) && In.Down(K.Interact) && !Typing && openFrame != Time.frameCount && bookFrame != Time.frameCount) { Open = null; Book = null; ClosedByE = Time.frameCount; } // PF-7 item 3: E toggles
+            if ((Open != null || Book != null || SledOpen != null) && In.Down(K.Interact) && !Typing && openFrame != Time.frameCount && bookFrame != Time.frameCount && sledFrame != Time.frameCount) { Open = null; Book = null; SledOpen = null; ClosedByE = Time.frameCount; } // PF-7 item 3: E toggles
             if (Book != null && !Book.Alive) Book = null;
             if (Open != null && !Open.Alive) Open = null;
+            SledRules(); // SLED-1: walked off, or the sledge is gone
             CursorRules();
             bool isOpen = InvOpen || TechOpen;
             if (isOpen && !wasOpen) { openedAt = Time.realtimeSinceStartup; Telemetry.Log("window", "name", InvOpen ? "inventory" : "tech"); }
@@ -118,7 +119,7 @@ namespace GrandEngine
             // day 10: the engine tree, relics and the trash flash when their command applies
             if (c.kind == CmdKind.EngineNode && r.Ok) { Sfx.Research(); flash = "ENGINE: " + EngineTree.Nodes[c.a].name.ToUpper(); flashColor = new Color(1f, 0.7f, 0.35f); flashT = 2f; return; }
             if (c.kind == CmdKind.BuyRelic && r.Ok) { Sfx.Stage(); flash = "RELIC: " + EngineTree.Relics[c.a].name.ToUpper(); flashColor = new Color(1f, 0.85f, 0.4f); flashT = 2.4f; return; }
-            if (!r.Ok && (c.kind == CmdKind.Put && (c.b > 1 || (Via)c.dir == Via.Window) || c.kind == CmdKind.Take && (Via)c.dir == Via.Window)) { flash = r.why.ToUpper(); flashColor = new Color(1f, 0.7f, 0.5f); flashT = 1.4f; return; } // C4 P3
+            if (!r.Ok && (c.kind == CmdKind.Put && (c.b > 1 || (Via)c.dir == Via.Window) || c.kind == CmdKind.Take && (Via)c.dir == Via.Window || c.kind == CmdKind.SledMove)) { flash = r.why.ToUpper(); flashColor = new Color(1f, 0.7f, 0.5f); flashT = 1.4f; return; } // C4 P3
             if (c.kind == CmdKind.Trash && r.Ok) { flash = $"THREW AWAY {r.why} {Ore.Name((OreType)c.a).ToUpper()}"; flashColor = new Color(1f, 0.7f, 0.5f); flashT = 1.2f; return; }
             if (c.kind != CmdKind.Research || c.a < 0 || c.a >= Tech.Nodes.Length) return;
             var nd = Tech.Nodes[c.a];
@@ -145,6 +146,7 @@ namespace GrandEngine
             if (TreeOpen) TreeWindow(s, W, H);
             if (Building.Live(Book)) RecipeBook(Book, s, W, H);
             if (Open != null) BuildingWindow(s, W, H);
+            if (SledOpen != null) SledWindow(s, W, H); // SLED-1
             if (leanTipName != null) LeanTip(s, W, H); // UI-TRIM-1 item 13
             else if (tipNext.Length > 0)
             {
