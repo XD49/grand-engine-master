@@ -15,6 +15,20 @@ namespace GrandEngine
     public static class ColdRule
     {
         public static bool On => Ring1.On && Knobs.Get("ring1_place_cold", 1f) > 0.5f;
+        // PLAY3-4: under the one rule "home" follows the player's base: the lit stove with the most burn time (now + stored fuel),
+        // falling back to the start spot (Ring1.HomeHeatPos) when nothing burns
+        public static Vector3 HomePos
+        {
+            get
+            {
+                if (!On) return Ring1.HomeHeatPos;
+                Stove best = null; float bf = -1f;
+                foreach (var s in Stove.Stoves) { if (s == null || !s.Lit) continue; float f = s.burnLeft + s.Coal * s.StoveBurnS; if (f > bf) { bf = f; best = s; } }
+                return best != null ? best.HeatPos : Ring1.HomeHeatPos;
+            }
+        }
+        // where a made stove or bunk is set down under the one rule: in front of the player
+        public static Vector3 SetDownAt(Engineer en) { var f = en.transform.forward; f.y = 0f; if (f.sqrMagnitude < 0.01f) f = Vector3.forward; var p = en.transform.position + f.normalized * Knobs.Get("ring1_cold_setdown_m", 2f); p.y = 0f; return p; }
         public static bool IsMachine(Building b) => b is Machine || b is Inserter || b is Assembler || b is Lab; // Smelter, Forge, BurnerDrill are Machines; BurnerArm is an Inserter
         public static bool Stopped(Building b) => b != null && On && !b.wrecked && IsMachine(b) && !Heat.HotAt(b.Centre);
     }

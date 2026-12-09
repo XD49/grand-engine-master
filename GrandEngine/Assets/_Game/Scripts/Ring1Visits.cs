@@ -19,7 +19,8 @@ namespace GrandEngine
         public const string MachinePoint = "machine";
         public static int Visits;              // tests / telemetry
         public static int HomeVisits;          // TUR-1 (Lead 12-09): raids on the home site only (the turret unlock counts these, not field-site raids)
-        public static bool IsHome(Site s) { var d = s.at - Ring1.HomeHeatPos; d.y = 0f; return d.sqrMagnitude <= BuildCircle.BaseM * BuildCircle.BaseM; }
+        public static bool IsHome(Site s) { var d = s.at - ColdRule.HomePos; // PLAY3-4: follows the base under the one rule
+            d.y = 0f; return d.sqrMagnitude <= BuildCircle.BaseM * BuildCircle.BaseM; }
         public static float PlayT;             // W2: play seconds since the ring started (the first-visit gate)
         public static float FirstS => Knobs.Get("ring1_first_visit_min_s", 720f);
         public static System.Action<Site> Called, Came; // tests (and a hook for the HUD later: none now, no marker)

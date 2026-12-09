@@ -60,6 +60,16 @@ namespace GrandEngine
             if (!show) { if (sheet && sheet.activeSelf) sheet.SetActive(false); return; }
             if (!sheet && !Make()) return;
             if (!sheet.activeSelf) sheet.SetActive(true);
+            // PLAY3-5: the scene fog counts from the camera (30 m back in the top view), so under the washed look it fogs the base itself.
+            // In the build view the air is cleared and the sheet (counted from the player, the third person sight) does the hiding.
+            // The look scripts set the fog again every frame, so this lasts for this camera's render only.
+            if (Knobs.Get("ring1_build_sight_clear", 1f) > 0.5f)
+            {
+                float far = R1 + Vector3.Distance(cam.transform.position, en.transform.position) + 20f;
+                if (RenderSettings.fogMode == FogMode.Linear) { RenderSettings.fogStartDistance = far; RenderSettings.fogEndDistance = far * 2f; }
+                else RenderSettings.fogDensity = (RenderSettings.fogMode == FogMode.ExponentialSquared ? 1.73f : 3f) / (far * 2f); // 95% only well past the sheet
+                RenderSettings.fogStartDistance = Mathf.Max(RenderSettings.fogStartDistance, far); RenderSettings.fogEndDistance = Mathf.Max(RenderSettings.fogEndDistance, far * 2f); // the ground's linear path
+            }
             var p = en.transform.position;
             sheet.transform.position = new Vector3(p.x, p.y + 0.02f, p.z);
             Shader.SetGlobalVector(idC, new Vector4(p.x, p.y, p.z, 0f));

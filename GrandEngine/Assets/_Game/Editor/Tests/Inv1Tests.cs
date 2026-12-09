@@ -14,7 +14,7 @@ namespace GrandEngine.Tests
         [SetUp] public void Up()
         {
             Q();
-            FreshStatics.Begin(); Grid.Clear(); Knobs.Reload(); Ring1.OnForTest = 1; Inv1.Reload();
+            FreshStatics.Begin(); Grid.Clear(); Knobs.Reload(); Ring1.OnForTest = 1; Knobs.Set("ring1_stacks_v2", 0f); /* PLAY3: these check the INV-1 sizes (2) */ Inv1.Reload();
             Cmds.Reset(); Players.Reset(); Sack.Reset(); Sledge.Reset(); Bench.Reset(); Ruin.ClearAll(); Hopper.All.Clear(); Hopper.I = null; Craft.Queue.Clear(); Ring1Make.Held.Clear();
             Knobs.Set("ring1_build_circle", 0); Knobs.Set("ring1_bench_wood", 0); Craft.Reload(); // no wood in ring 1 yet (GATHER-1)
             pile0 = new[] { Ring1Make.PileScrap, Ring1Make.PileCoal, Ring1Make.PileClips }; Ring1Make.PileScrap = Ring1Make.PileCoal = Ring1Make.PileClips = 0; // the pile is next to us

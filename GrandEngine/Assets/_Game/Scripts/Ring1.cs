@@ -35,7 +35,8 @@ namespace GrandEngine
         public static Vector3 Base => Engineer.PodPos;
         public static Vector3 HomeHeatPos => Base + new Vector3(Knobs.Get("ring1_home_dx_m", 4f), 0f, Knobs.Get("ring1_home_dz_m", -3f));
         public static Vector3 ScrapPos => Base + new Vector3(Knobs.Get("ring1_scrap_dx_m", -4f), 0f, Knobs.Get("ring1_scrap_dz_m", -3f));
-        public static Vector3 BunkPos => Base + new Vector3(Knobs.Get("ring1_bunk_dx_m", 2.5f), 0f, Knobs.Get("ring1_bunk_dz_m", 0f));
+        public static Vector3? BunkAt; // PLAY3-4: set where the player stood (the one rule)
+        public static Vector3 BunkPos => BunkAt.HasValue ? BunkAt.Value : Base + new Vector3(Knobs.Get("ring1_bunk_dx_m", 2.5f), 0f, Knobs.Get("ring1_bunk_dz_m", 0f));
         public static float HomeWarmM => Knobs.Get("ring1_home_warm_m", 10f);
         // W2 F6: you wake beside the bunk (its box is 1 m wide), not inside its collider; still in its warm spot
         public static Vector3 WakePos => !Start1.HasBunk ? PlainStartPos : BunkUse ? new Vector3(BunkUse.position.x, BunkPos.y, BunkUse.position.z) : BunkPos + new Vector3(Knobs.Get("ring1_wake_dx_m", 1.2f), 0f, 0f);

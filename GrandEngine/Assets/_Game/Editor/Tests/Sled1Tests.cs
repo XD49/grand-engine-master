@@ -13,7 +13,7 @@ namespace GrandEngine.Tests
         [SetUp] public void Up()
         {
             Q();
-            FreshStatics.Begin(); Grid.Clear(); Knobs.Reload(); Ring1.OnForTest = 1; Ring1Take.AutoForTest = 0; Inv1.Reload();
+            FreshStatics.Begin(); Grid.Clear(); Knobs.Reload(); Ring1.OnForTest = 1; Knobs.Set("ring1_stacks_v2", 0f); /* PLAY3: these check the INV-1 sizes (2) */ Ring1Take.AutoForTest = 0; Inv1.Reload();
             Cmds.Reset(); Players.Reset(); Sack.Reset(); Sledge.Reset(); Hopper.I = null; Hud.Open = null; Hud.SledOpen = null;
             stock0 = (int[])GameState.Stock.Clone(); System.Array.Clear(GameState.Stock, 0, GameState.Stock.Length);
             en = Engineer.Make(new Vector3(0f, 0f, 40f)); Engineer.I = en; en.DropAll();

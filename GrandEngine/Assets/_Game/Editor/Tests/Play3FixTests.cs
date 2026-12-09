@@ -99,7 +99,8 @@ namespace GrandEngine.Tests
         [Test]
         public void Stacks_V2_BehindOneKnob()
         {
-            Assert.AreEqual(2, Inv1.Stack(Item.Of(OreType.Iron)), "ships the INV-1 sizes");
+            Assert.AreEqual(10, Inv1.Stack(Item.Of(OreType.Iron)), "ships ON (Lead call)"); Knobs.Set("ring1_stacks_v2", 0f);
+            Assert.AreEqual(2, Inv1.Stack(Item.Of(OreType.Iron)), "knob 0: the INV-1 sizes");
             Knobs.Set("ring1_stacks_v2", 1f);
             Assert.AreEqual(10, Inv1.Stack(Item.Of(OreType.Iron))); Assert.AreEqual(10, Inv1.Stack(Item.Of(OreType.Coal)));
             Assert.AreEqual(20, Inv1.Stack(Item.Of(OreType.IronBar))); Assert.AreEqual(5, Inv1.Stack(Item.Clip));
@@ -120,6 +121,22 @@ namespace GrandEngine.Tests
                 Assert.AreEqual(BuildCircle.Outside, Builder.Check(BKind.Smelter, at, null, from, 0, null), "knob 0: today's rule");
             }
             finally { GameState.Stock[(int)BKind.Smelter] = s0; }
+        }
+        // ---- 4. PLAY3-4: under the one rule "home" follows the player's base (the lit stove with the most burn time)
+        [Test]
+        public void Home_FollowsTheMainLitStove_RaidsAndTheHeavyGoThere_Knob0IsTheFixedSpot()
+        {
+            Assert.AreEqual(Ring1.HomeHeatPos, ColdRule.HomePos, "nothing burns: the start spot");
+            var far = Ring1.HomeHeatPos + new Vector3(120f, 0f, 40f); var near = Ring1.HomeHeatPos + new Vector3(-60f, 0f, 0f);
+            var big = Campfire.Make(Grid.ToTile(far)); big.SetFuelS(300f); big.on = true;
+            var small = FieldBurner.Make(Grid.ToTile(near)); small.SetFuelS(30f); small.on = true;
+            Assert.IsTrue(big.Lit && small.Lit);
+            Assert.Less(Vector3.Distance(ColdRule.HomePos, big.HeatPos), 0.01f, "the stove with the most burn time is home");
+            Assert.IsTrue(Ring1Visits.IsHome(new Ring1Visits.Site { at = big.HeatPos }), "a raid there is a home raid");
+            Assert.IsFalse(Ring1Visits.IsHome(new Ring1Visits.Site { at = Ring1.HomeHeatPos }), "the old spot is not home any more");
+            Assert.IsTrue(Ring1Heavy.Goal(out var g)); Assert.Less(Vector3.Distance(new Vector3(g.x, 0f, g.z), new Vector3(big.HeatPos.x, 0f, big.HeatPos.z)), 3f, "the heavy goes for the base");
+            Knobs.Set("ring1_place_cold", 0f);
+            Assert.AreEqual(Ring1.HomeHeatPos, ColdRule.HomePos, "knob 0: the fixed spot as before");
         }
     }
 }
