@@ -121,6 +121,7 @@ namespace GrandEngine
             Visits++;
             bool home = IsHome(s); if (home) HomeVisits++;
             if (home) Turret1.OnVisit(); // TUR-1: the turret recipe opens when home raid ring1_turret_unlock_raids comes
+            if (home && Ring1Heavy.Due(HomeVisits)) Ring1Heavy.Spawn(s.at + s.dir * FromM); // HEAVY-1: with every third raid on HOME (a far site sends none)
             Telemetry.Log("ring1_visit", "n", n, "heat", s.heat, "interval_s", IntervalS(s.heat));
             Came?.Invoke(s);
         }

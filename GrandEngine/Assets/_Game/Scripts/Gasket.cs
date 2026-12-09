@@ -12,7 +12,7 @@ namespace GrandEngine
     // Grid: the footing is drawn on the tile row at 49 (48.5..49.5, gasket_half_m 49.5), so a wall sits on whole tiles (Art v05, the 25 m port).
     public static class Gasket
     {
-        public static bool On => Layout.OreOn && Layout.OreSet == 4 && Knobs.GetI("gasket_on", 1) == 1;
+        public static bool On => Layout.OreOn && Layout.OreSet == 4 && Knobs.GetI("gasket_on", 1) == 1 && !Ring1.Plain; // BASE-0: no footing (and no barrier row) on a plain start
         public static float Line => Knobs.Get("gasket_half_m", 49.5f);
         public static int Row => Mathf.FloorToInt(Line); // the tile row the footing sits on (48)
         public static int PortHalf => Mathf.RoundToInt(Knobs.Get("gasket_port_half_m", 12f));

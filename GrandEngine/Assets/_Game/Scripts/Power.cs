@@ -275,6 +275,7 @@ namespace GrandEngine
                 var mr = fgo.AddComponent<MeshRenderer>(); mr.sharedMaterial = FillMat(); mr.enabled = mr.sharedMaterial != null; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 fills[i].sharedMesh = new Mesh();
             }
+            if (Ring1.Plain) root.SetActive(false); // BASE-0: no engine, so its power field is not drawn
         }
         static readonly LineRenderer[] dashes = new LineRenderer[4];
         static readonly MeshFilter[] fills = new MeshFilter[4];

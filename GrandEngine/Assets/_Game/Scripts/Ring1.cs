@@ -14,6 +14,22 @@ namespace GrandEngine
         static readonly KnobF kOn = new KnobF("ring1_on", 0);
         public static int OnForTest = -1; // tests: 1 = on, 0 = off, -1 = the knob
         public static bool On => OnForTest >= 0 ? OnForTest == 1 : kOn.I == 1;
+        // BASE-0 (ring1_start_plain 1, ships 0): ring 1 starts on plain snow. No engine building, deck or stairs, no footing round it,
+        // no pod: the first heat source (the home stove below, lit with ring1_start_fuel_s of fuel) and the bunk beside it are all there is.
+        // The engine's logic object is still made (half the game reads EngineCore.I) but it is switched off: not drawn, not solid, silent,
+        // and it holds no tiles. Nothing is deleted.
+        static readonly KnobF kPlain = new KnobF("ring1_start_plain", 0);
+        public static int PlainForTest = -1; // the stills tool: 1 = plain, 0 = not, -1 = the knob (a new world reloads the knobs)
+        // BASE-0b: a saved world carries its own answer (Ring1Save.PeekPlain, read before the world is built): 1 / 0, -1 = no save
+        public static int SavedPlain = -1;
+        public static bool Plain => On && (SavedPlain >= 0 ? SavedPlain == 1 : PlainForTest >= 0 ? PlainForTest == 1 : kPlain.I == 1);
+        public static float StartFuelS => Mathf.Max(0f, Knobs.Get("ring1_start_fuel_s", 90f));
+        public static float PlainBurnS => Mathf.Max(1f, Knobs.Get("ring1_plain_burn_s", 40f)); // a coal burns faster on a plain start
+        // BASE-0b: a new plain world starts you beside the fire, facing it (a wake is still at the bunk)
+        public static Vector3 PlainStartPos => HomeHeatPos + new Vector3(0f, 0f, Knobs.Get("ring1_plain_start_m", 2.4f));
+        public const float PlainStartYaw = 180f;
+        // BASE-0b the fire's light: full while it has more than ring1_fire_light_low_s of fuel, then down to ring1_fire_light_low_share; out = 0
+        public static float FireK(float fuelS) => fuelS <= 0f ? 0f : Mathf.Lerp(Mathf.Clamp01(Knobs.Get("ring1_fire_light_low_share", 0.3f)), 1f, Mathf.Clamp01(fuelS / Mathf.Max(1f, Knobs.Get("ring1_fire_light_low_s", 45f))));
 
         // ---- where things are (sim data; the view below only draws them) ----
         public static Vector3 Base => Engineer.PodPos;
@@ -127,7 +143,7 @@ namespace GrandEngine
         public const string PointNameC = "home";
         public override string PointName => PointNameC;
         public override float StoveWarmM => Ring1.HomeWarmM;
-        public override float StoveBurnS => Mathf.Max(1f, Knobs.Get("ring1_home_burn_s", 120f));
+        public override float StoveBurnS => Ring1.Plain ? Ring1.PlainBurnS : Mathf.Max(1f, Knobs.Get("ring1_home_burn_s", 120f)); // BASE-0b
         public override int StoveCap => Mathf.Max(1, Knobs.GetI("ring1_home_fuel_cap", 20));
         public override float StoveReachM => Knobs.Get("ring1_home_reach_m", 3f);
         public override Vector3 HeatPos => origin == Tile ? Ring1.HomeHeatPos : Centre; // at the base: where R1 put the warmth
@@ -136,6 +152,7 @@ namespace GrandEngine
             var b = new HomeHeat { kind = BKind.Chest, origin = t, hpMax = Knobs.Get("ring1_home_break_s", 20f), heat = Knobs.Get("ring1_home_heat", 10f) };
             Grid.Register(b); I = b;
             b.Setup(Knobs.GetI("ring1_home_fuel_start", 10));
+            if (Ring1.Plain && t == Tile) b.SetFuelS(Ring1.StartFuelS); // BASE-0: the first heat source starts lit with seconds, not coals
             Views.Spawn<HomeHeatView>(b, "HomeHeat", t == Tile ? Ring1.HomeHeatPos : b.Centre);
             return b;
         }
@@ -147,7 +164,8 @@ namespace GrandEngine
     public class HomeHeatView : View
     {
         HomeHeat H => (HomeHeat)b;
-        GameObject ember; Light lamp; Transform needle;
+        GameObject ember; Light lamp; Transform needle, glow, pool; Material glowMat, poolMat, emberMat; bool fire;
+        static float K(string n, float d) => Knobs.Get("ring1_fire_light_" + n, d);
         // ART-IN-1: Art's model when ring1_art_base (and ring1_art_homeheat) is 1; else the grey box exactly as before
         public GameObject Art; Renderer[] artR; Material matLit, matOut; Quaternion needle0; bool shownLit;
         // the fuel read: whichever of Art's nodes the model has (the dial is going; v01c brings slots or a coal pile)
@@ -164,12 +182,25 @@ namespace GrandEngine
             Prim.Box("HomeHeat", transform, new Vector3(1.6f, 1.2f, 1.6f), Vector3.zero, new Color(0.32f, 0.31f, 0.3f));
             ember = Prim.Box("HomeHeatEmber", transform, new Vector3(0.7f, 0.15f, 0.7f), Vector3.up * 1.2f, new Color(1f, 0.45f, 0.1f), false);
             var r = ember.GetComponent<Renderer>();
-            if (r && Application.isPlaying) { r.material.EnableKeyword("_EMISSION"); r.material.SetColor("_EmissionColor", new Color(3f, 1.2f, 0.25f)); }
+            if (r && Application.isPlaying) { emberMat = r.material; emberMat.EnableKeyword("_EMISSION"); emberMat.SetColor("_EmissionColor", new Color(3f, 1.2f, 0.25f)); }
             lamp = new GameObject("HomeHeatLight").AddComponent<Light>();
             lamp.transform.SetParent(transform, false); lamp.transform.localPosition = Vector3.up * 2f;
             lamp.type = LightType.Point; lamp.color = new Color(1f, 0.6f, 0.3f); lamp.range = Ring1.HomeWarmM * 1.5f; lamp.intensity = 2f;
             needle = Stove.MakeNeedle(transform, new Vector3(0f, 0.75f, -0.83f), 1.5f);
             Glow = FireGlow.Make(transform, transform.position + Vector3.up * 1.3f, () => H != null && H.Lit, () => H != null ? H.FuelK : 0f); // WX-2
+            // BASE-0b (plain start only): the fire is the one warm thing in the dusk. A low warm point light that pools on the snow
+            // (ring1_fire_light_m), flickers, dims as the fuel runs low and goes out with it; and a glow that reads from far off.
+            fire = Ring1.Plain;
+            if (!fire) return;
+            lamp.transform.localPosition = Vector3.up * K("up_m", 1.5f); lamp.range = K("m", 8f); lamp.shadows = LightShadows.None;
+            lamp.color = new Color(K("r", 1f), K("g", 0.55f), K("b", 0.22f));
+            if (!Application.isPlaying) return;
+            var sh = Resources.Load<Shader>("Ring1/Ring1FireGlow"); if (!sh) sh = Shader.Find("GrandEngine/FireGlow"); if (!sh) return; // under Resources, so a build has it
+            glow = Spot("HomeHeatGlow", glowMat = new Material(sh));
+            // the snow's own shader (Art's frost ground) takes the sun only, so no real light can pool on it: the pool is drawn, a soft
+            // warm round on the snow as wide as the light reaches, in step with the light
+            pool = Spot("HomeHeatPool", poolMat = new Material(sh));
+            pool.localPosition = Vector3.up * 0.04f; pool.localRotation = Quaternion.Euler(90f, 0f, 0f); pool.localScale = Vector3.one * (2f * lamp.range);
         }
         void BuildArt()
         {
@@ -217,21 +248,30 @@ namespace GrandEngine
             Coal = BaseArt.Node(Art.transform, "HH_Coal"); CoalEmpty = BaseArt.Node(Art.transform, "HH_CoalEmpty"); CoalFull = BaseArt.Node(Art.transform, "HH_CoalFull");
             if (Coal) { coal0 = Coal.localScale; coalP0 = Coal.localPosition; }
         }
+        Transform Spot(string name, Material m)
+        {
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = name; var col = q.GetComponent<Collider>(); if (col) Destroy(col);
+            q.transform.SetParent(transform, false);
+            var qr = q.GetComponent<Renderer>(); qr.sharedMaterial = m; qr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; qr.receiveShadows = false;
+            return q.transform;
+        }
+        void OnDestroy() { if (glowMat) Destroy(glowMat); if (poolMat) Destroy(poolMat); }
         protected override void Draw(float dt)
         {
             bool lit = H.Lit;
             if (ember.activeSelf != lit) ember.SetActive(lit);
             lamp.enabled = lit;
-            if (!Art) { Stove.DrawNeedle(needle, H.FuelK); return; }
+            if (Art)
+            {
             // the needle turns about the dial's face (the model is Z-up inside: the face normal, world forward, is its -Y)
-            float k = H.FuelK;
-            if (needle) needle.localRotation = needle0 * Quaternion.AngleAxis(Mathf.Lerp(80f, -80f, k), Vector3.down);
+            float fk = H.FuelK;
+            if (needle) needle.localRotation = needle0 * Quaternion.AngleAxis(Mathf.Lerp(80f, -80f, fk), Vector3.down);
             if (lit != shownLit && matLit && matOut) { shownLit = lit; var m = lit ? matLit : matOut; foreach (var r in artR) if (r) r.sharedMaterial = m; }
-            if (Coal) BaseArt.Amount(Coal, coal0, coalP0, CoalEmpty, CoalFull, k);
+            if (Coal) BaseArt.Amount(Coal, coal0, coalP0, CoalEmpty, CoalFull, fk);
             if (Slots != null && slotOn)
             {
                 // slots light bottom-up by the fuel share (HH_Fuel_1 = bottom); the last one pulses when it is the only one left
-                int on = lit ? SlotsLit(k, Slots.Length) : 0; // all dark when the fire is out
+                int on = lit ? SlotsLit(fk, Slots.Length) : 0; // all dark when the fire is out
                 for (int i = 0; i < Slots.Length; i++)
                 {
                     var r = slotR[i]; if (!r) continue;
@@ -244,6 +284,28 @@ namespace GrandEngine
                     else if (r.HasPropertyBlock()) r.SetPropertyBlock(null);
                 }
             }
+                return;
+            }
+            Stove.DrawNeedle(needle, H.FuelK);
+            if (!fire) return;
+            float k = lit ? Ring1.FireK(H.FuelS) : 0f;
+            float fl = 1f + (Mathf.PerlinNoise(Time.time * K("flicker_hz", 7f), 3.7f) - 0.5f) * 2f * K("flicker", 0.25f);
+            lamp.intensity = K("power", 6f) * k * fl;
+            if (emberMat) emberMat.SetColor("_EmissionColor", new Color(3f, 1.2f, 0.25f) * (0.25f + 0.75f * k) * fl);
+            if (!glow) return;
+            var cam = Camera.main; bool show = lit && cam;
+            if (glow.gameObject.activeSelf != show) { glow.gameObject.SetActive(show); pool.gameObject.SetActive(show); }
+            if (!show) return;
+            poolMat.SetColor("_Color", new Color(lamp.color.r, lamp.color.g, lamp.color.b, K("pool", 0.45f) * k * fl * Mathf.Clamp01((K("pool_far_m", 60f) - (cam.transform.position - transform.position).magnitude) / 15f)));
+            // it faces the camera, a little toward it (so the stove's own box does not cut it); past ring1_fire_light_glow_grow_m it
+            // grows with the distance (a steady dot on the screen) and it is gone by ring1_fire_light_glow_far_m
+            var mid = transform.position + Vector3.up * 1.3f; var to = cam.transform.position - mid; float d = to.magnitude;
+            if (d < 0.01f) return;
+            float far = Mathf.Max(1f, K("glow_far_m", 90f)), grow = Mathf.Max(1f, K("glow_grow_m", 20f));
+            glow.position = mid + to / d * Mathf.Min(1.3f, d * 0.5f); glow.rotation = Quaternion.LookRotation(-to, Vector3.up);
+            glow.localScale = Vector3.one * (K("glow_m", 3f) * Mathf.Max(1f, d / grow) * (0.7f + 0.3f * k));
+            float a = K("glow", 0.9f) * k * fl * Mathf.Lerp(K("glow_near", 0.35f), 1f, Mathf.Clamp01(d / grow)) * Mathf.Clamp01((far - d) / (far * 0.25f));
+            glowMat.SetColor("_Color", new Color(lamp.color.r, lamp.color.g, lamp.color.b, a));
         }
     }
 }

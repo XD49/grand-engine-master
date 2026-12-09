@@ -16,6 +16,7 @@ namespace GrandEngine
         public static void Build()
         {
             Knobs.Reload(); // the layout knobs are read below, before Pacing.Begin
+            Ring1.SavedPlain = Ring1Save.PeekPlain(); // BASE-0b: a saved world says itself whether the engine stands, whatever the knob
             Layout.BeginWorld(); // Z2 tray upgrades start shut
             EngineCore.R = Mathf.FloorToInt(15 * Layout.Scale + 0.5f); // layout test bed: 23 at 1.5x
             GameState.Reset();
@@ -43,7 +44,7 @@ namespace GrandEngine
             gm.SetFloat("_Smoothness", 0.1f);
             ground.GetComponent<Renderer>().sharedMaterial = gm;
             // rule 17: the trays' basin pits sink below the ground (to -0.55), so the ground gets holes cut under them
-            var holes = LayoutModels.GroundHoles();
+            var holes = Ring1.Plain ? new System.Collections.Generic.List<Rect>() : LayoutModels.GroundHoles(); // BASE-0: plain ground, no tray pits
             if (holes.Count > 0)
             {
                 var cut = LayoutModels.GroundMesh(new Vector2(0.5f - mh, 0.5f - mh), new Vector2(0.5f + mh, 0.5f + mh), holes);
@@ -96,8 +97,8 @@ namespace GrandEngine
                 r.transform.rotation = Quaternion.Euler(0, Random.Range(0, 360f), 0);
             }
 
-            Engineer.MakePod();
-            var eng = Engineer.Make(Engineer.PodPos + new Vector3(0, 0, 1f));
+            if (!Ring1.Plain) Engineer.MakePod(); // BASE-0: no pod on a plain start (you wake at the bunk)
+            var eng = Engineer.Make(Ring1.Plain ? Ring1.PlainStartPos : Engineer.PodPos + new Vector3(0, 0, 1f)); // BASE-0b: beside the fire
             if (Layout.OreOn) GameState.Stock[(int)BKind.Belt] += Mathf.RoundToInt(Layout.P("start_belts")); // the starting belt pile
             Tech.Reset(); Quick.Reset(); Craft.Queue.Clear(); Craft.T = 0;
             StartItems(eng); // PF-1: Factorio's start (a pistol, 10 clips, a burner drill, a stone furnace, 8 iron plates)
@@ -110,6 +111,7 @@ namespace GrandEngine
             HeatView.Make(); // PF-4 item 14: the heat layer
             IsoCamera.BuildZoom = -1f; // PF-1 review: the zoom is a static (play mode keeps statics): a new game starts at build_zoom_start_m
             var cam = IsoCamera.Make(eng.transform);
+            if (Ring1.Plain) { Fight.Yaw = Ring1.PlainStartYaw; eng.transform.rotation = Quaternion.Euler(0f, Ring1.PlainStartYaw, 0f); } // BASE-0b: facing the fire
             PostFx(cam.GetComponent<Camera>());
             { var al = cam.GetComponent<AudioListener>(); if (al && !al.GetComponent<MasterLimiter>()) al.gameObject.AddComponent<MasterLimiter>(); } // after a restart the engine voice found the old (dying) listener
             { var hud = new GameObject("HUD"); hud.AddComponent<Hud>(); hud.AddComponent<RevGauge>(); hud.AddComponent<RevScreen>(); } // RevGauge: the Lab's tachometer (director 2026-12-02)

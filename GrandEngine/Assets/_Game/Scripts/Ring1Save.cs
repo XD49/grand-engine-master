@@ -22,7 +22,7 @@ namespace GrandEngine
             public int clips = -1; // INV-1: the clips you hold take slots, so they are saved (-1: an older save; only read under ring1_inv_slots)
             public int homeVisits = -1; // TUR-1: home raids (-1: an older save without it, then all its visits count)
             public int version = CurrentVersion, seed, visits, beltPaid, pileScrap, pileCoal, pileClips, endDrillOre, copperBars, ironBars, labs;
-            public float playT, hp, stormNext = -1f, stormLeft, wxT = -1f; public bool endReached; // WX-1: wxT = the weather clock (-1: none saved)
+            public float playT, hp, stormNext = -1f, stormLeft, wxT = -1f; public bool endReached, plain; // WX-1: wxT = the weather clock (-1: none saved) // BASE-0b plain: the world began on plain snow (an older file has none = the engine stands)
             public List<int> stock = new List<int>(), held = new List<int>(), carry = new List<int>();
             public List<string> unlocks = new List<string>();
             public List<PatchS> patches = new List<PatchS>();
@@ -66,6 +66,14 @@ namespace GrandEngine
             seed = peek.seed; return true;
         }
 
+        // BASE-0b: plain start or not is the saved world's own fact: read before the world is built (Bootstrap.Build), it wins over
+        // the knob. 1 = plain, 0 = the engine stands, -1 = no save will be loaded (the knob decides).
+        public static int PeekPlain()
+        {
+            if (!WillLoad) return -1;
+            try { var d = JsonUtility.FromJson<Data>(File.ReadAllText(FilePath)); return d == null || d.version != CurrentVersion ? -1 : d.plain ? 1 : 0; } catch { return -1; }
+        }
+
         static string NameOf(Building b) => b is HomeHeat ? HomeHeat.PointNameC : b is Campfire ? Campfire.PointNameC : b is FieldBurner ? FieldBurner.PointNameC : b is FieldMast ? FieldMast.PointNameC : b is Hopper ? Hopper.PointNameC : b is Bench ? Bench.PointNameC : ""; // INV-1: the bench
         static List<int> Ints(IEnumerable<OreType> l) { var o = new List<int>(); foreach (var t in l) o.Add((int)t); return o; }
 
@@ -73,7 +81,7 @@ namespace GrandEngine
         {
             var d = new Data { seed = OrePatches.Seed, visits = Ring1Visits.Visits, homeVisits = Ring1Visits.HomeVisits, clips = Fight.Clips, playT = Ring1Visits.PlayT, beltPaid = Ring1Belt.Paid,
                 pileScrap = Ring1Make.PileScrap, pileCoal = Ring1Make.PileCoal, pileClips = Ring1Make.PileClips, endReached = Ring1End.Reached,
-                endDrillOre = Ring1End.DrillOre, stormNext = Storm.ToNext, stormLeft = Storm.Left, wxT = Weather.T, copperBars = Unlocks.CopperBarsMade, ironBars = Unlocks.IronBarsMade, labs = Unlocks.LabsBuilt };
+                endDrillOre = Ring1End.DrillOre, plain = Ring1.Plain, stormNext = Storm.ToNext, stormLeft = Storm.Left, wxT = Weather.T, copperBars = Unlocks.CopperBarsMade, ironBars = Unlocks.IronBarsMade, labs = Unlocks.LabsBuilt };
             d.stock.AddRange(GameState.Stock); foreach (var t in Ring1Make.Held) d.held.Add((int)t);
             d.unlocks = Unlocks.OpenList();
             var en = Engineer.I; if (en) d.carry = Ints(en.carry);

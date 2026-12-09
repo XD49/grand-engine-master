@@ -89,7 +89,7 @@ namespace GrandEngine
             var go = new GameObject(ranged ? "Ranged" : caller ? "Caller" : brute ? "Knocker" : hunter ? "Kindler" : "Siphon"); // rename batch 1 (class stays Gleaner); M1-08 Glowplug -> Kindler
             go.transform.position = new Vector3(at.x, 0, at.z);
             var g = go.AddComponent<Gleaner>();
-            var r = new Raider(at, side, brute, breach, hunter); g.r = r; if (caller) { r.caller = true; r.hp = r.MaxHp; } if (ranged) { r.ranged = true; r.hp = r.MaxHp; } if (ring1) { r.ring1 = true; r.hp = r.MaxHp; } r.view = g; g.phase = Random.value * 10f; // week plan 10: the brain is plain data
+            var r = new Raider(at, side, brute, breach, hunter); g.r = r; if (caller) { r.caller = true; r.hp = r.MaxHp; } if (ranged) { r.ranged = true; r.hp = r.MaxHp; } if (ring1) { r.ring1 = true; r.heavy = Ring1Heavy.Making; r.hp = r.MaxHp; } r.view = g; g.phase = Random.value * 10f; // week plan 10: the brain is plain data
             g.body = new GameObject("Body").transform; g.body.SetParent(go.transform, false);
             var dark = new Color(0.13f, 0.11f, 0.15f);
             if (brute)

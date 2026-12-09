@@ -213,7 +213,7 @@ namespace GrandEngine
         // the engine's basins (fuel, ore) and bar plates on each open side; counts are the engine's shared chamber / hopper / tray
         void EngineAltLabels(Vector3 cp)
         {
-            var e = EngineCore.I; if (!e || !Layout.TraysOn) return;
+            var e = EngineCore.I; if (!e || !Layout.TraysOn || EngineCore.Hidden) return; // BASE-0: no engine shelf labels on a plain start
             var list = Layout.List;
             for (int side = 0; side < 4; side++)
             {

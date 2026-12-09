@@ -78,7 +78,7 @@ namespace GrandEngine
         IFighter r1Biting; // the building it is biting now (the first bite comes one bite_s after it arrives)
         float r1Think;
         float r1Armour = -1f; int r1PlatesOn; // RAID-4: armour left (hp) and plates still on; set at the first look
-        public float Armour { get { if (r1Armour < 0f) { r1PlatesOn = ring1 ? Ring1Enemy.Plates : 0; r1Armour = r1PlatesOn * Ring1Enemy.PlateHp; } return r1Armour; } }
+        public float Armour { get { if (r1Armour < 0f) { r1PlatesOn = ring1 && !heavy ? Ring1Enemy.Plates : 0; r1Armour = r1PlatesOn * Ring1Enemy.PlateHp; } return r1Armour; } }
         public int PlatesOn { get { _ = Armour; return r1PlatesOn; } }
         float r1FlinchT, r1Clock, r1FlinchNext; // FUN-1
         public float FlinchK => Ring1Enemy.FlinchS > 0f ? Mathf.Clamp01(r1FlinchT / Ring1Enemy.FlinchS) : 0f; // the view's jerk, 0..1
@@ -111,12 +111,13 @@ namespace GrandEngine
                 float pk = Knobs.Get("ring1_enemy_pack_m", 15f);
                 foreach (var o in All) if (o == this || (o.ring1 && !o.dead && Flat(o.pos - pos).sqrMagnitude <= pk * pk)) o.TurnOn(by);
             }
-            var push = Flat(dir).normalized * Knobs.Get("fight_hit_push_m", 0.12f); pos += push; prevPos += push;
+            if (!heavy) { var push = Flat(dir).normalized * Knobs.Get("fight_hit_push_m", 0.12f); pos += push; prevPos += push; } // HEAVY-1: a shot does not move it off its line
             if (hp <= 0f) Kill(false);
         }
 
         void TurnOn(IFighter by)
         {
+            if (heavy) return; // HEAVY-1: the heavy keeps its own target
             r1Grudge = r1Foe = by; r1Think = Knobs.Get("ring1_enemy_think_s", 0.5f);
             if (!by.Mobile) { r1Commit = by; r1CommitT = Knobs.Get("ring1_enemy_commit_s", 6f); } // TUR-1: a building that shot it (the turret) is committed to at once, so the old pick does not win the next think
         }
@@ -165,6 +166,7 @@ namespace GrandEngine
 
         void Ring1Tick(float dt)
         {
+            if (heavy) { HeavyTick(dt); return; } // HEAVY-1 (Ring1Heavy.cs)
             actT -= dt; r1Think -= dt; r1CommitT -= dt; r1Clock += dt; r1FlinchT -= dt;
             Spread();
             if (r1Think <= 0f || r1Foe == null || r1Foe.Down)
@@ -223,6 +225,7 @@ namespace GrandEngine
         // R6a grey box: a body, a head, four legs that swing, one lantern
         void BuildWalker(Color dark)
         {
+            if (r.heavy) { BuildHeavy(dark); return; } // HEAVY-1
             var col = gameObject.AddComponent<BoxCollider>(); col.size = new Vector3(1.1f, 1.4f, 2f); col.center = new Vector3(0, 0.8f, 0.1f);
             if (Knobs.GetI("ring1_enemy_raider4", 1) == 1) { r4 = Raider4Bench.Raider4Body.Attach(gameObject); if (r4) { var me = r; r4.OnStabHit += _ => { if (me != null) me.tipHit = true; }; return; } }
             var grey = new Color(0.4f, 0.4f, 0.42f);
@@ -295,7 +298,8 @@ namespace GrandEngine
             }
             if (legs == null) return;
             bool moving = (r.pos - r.prevPos).sqrMagnitude > 1e-6f;
-            float a = moving ? Mathf.Sin(phase * 12f) * 35f : 0f; // diagonal pairs swing together
+            float rate = r.heavy ? 12f * Ring1Heavy.Speed / Mathf.Max(0.1f, Knobs.Get("ring1_enemy_speed", 7f)) : 12f; // the heavy: a slow swing matched to its 2 m/s
+            float a = moving ? Mathf.Sin(phase * rate) * 35f : 0f; // diagonal pairs swing together
             for (int i = 0; i < 4; i++) legs[i].localRotation = Quaternion.Euler(i == 0 || i == 3 ? a : -a, 0f, 0f);
         }
     }
