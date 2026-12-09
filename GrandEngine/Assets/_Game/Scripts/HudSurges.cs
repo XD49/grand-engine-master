@@ -19,6 +19,7 @@ namespace GrandEngine
         void PileLabels(float s)
         {
             var cam = Camera.main; if (!cam || Storm.HudBlind) return; // TUNE-1: none in a blizzard
+            if (HudLean.On && HudLean.Fighting) return; // UI-TRIM-1 item 10: no spill counts in a fight
             var st = GS(small, alignment: TextAnchor.MiddleCenter, fontStyle: FontStyle.Bold);
             st.normal.textColor = new Color(1f, 0.85f, 0.3f);
             foreach (var p in Spill.All)

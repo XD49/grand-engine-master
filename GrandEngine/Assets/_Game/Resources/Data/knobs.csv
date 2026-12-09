@@ -1933,6 +1933,7 @@ ring1_look_wash_albedo,1.3,"LOOK-3 (Coder 3) wash: dark textures lifted: Art bas
 ring1_look_wash_raider,0,"LOOK-3 (Coder 3) wash: share of the albedo lift the raiders take (0 = none: their frost already reads pale)"
 ring1_look_wash_flake_size,0.5,"LOOK-3 (Coder 3) wash: falling snow: flake size and the max screen size times this"
 ring1_look_wash_flake_alpha,0.6,"LOOK-3 (Coder 3) wash: falling snow: flake opacity times this"
+ring1_hud_lean,0,"UI-TRIM-1 (Coder 4, Lead 12-09): 1 = the lean HUD (3-4 things, icons over text, no sentences): icons by the warmth and health bars, the sack as icon + count only when it holds something, hotbar row 1 only in build view / 3 s after a switch / Alt, short prompts (key + two words), no gather/repair/store prompts or spill counts in a fight, clip icon + ammo instead of the fight plate, row 2 only when it adds something, the build key line twice, a lean MAKE window; 0 = the HUD as it was"
 ring1_raider5,0,"RAID-5b: 1 = the raider wears Art's Raider5 model (ring bearer) on the same procedural walk; 0 = the Raider4 model exactly as before"
 raider5_ring_slow_dps,40,"RAID-5b: the Raider5 ring's slow turn when idle or walking, degrees a second"
 raider5_ring_fast_dps,1440,"RAID-5b: the ring's spin at the end of the stab windup (the orange tell), degrees a second"
