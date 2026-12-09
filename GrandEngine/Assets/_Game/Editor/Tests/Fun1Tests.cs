@@ -72,7 +72,7 @@ namespace GrandEngine.Tests
         }
 
         [Test]
-        public void Flinch_SustainedFire_SlowsAtMost15Percent()
+        public void Flinch_SustainedFire_SlowsAtMostTheCap_JerkKeepsItsRhythm()
         {
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
             Knobs.Set("fight_hit_push_m", 0f); // the hit push is the game's own (measured apart below)
@@ -80,7 +80,8 @@ namespace GrandEngine.Tests
             float shot = Chase(3f, 1f / Knobs.Get("fight_fire_rate", 10f), out int fl);
             float slow = 1f - shot / free;
             Debug.Log($"FUN-1 flinch: free {free:F2} m, under fire {shot:F2} m in 3 s, slow {slow:P1}, {fl} flinches");
-            Assert.Greater(fl, 3, "it flinches"); Assert.Greater(slow, 0.05f, "and it shows"); Assert.LessOrEqual(slow, 0.155f, "never more than the 15% cap");
+            float cap = Ring1Enemy.FlinchCap;
+            Assert.Greater(fl, 5, "it jerks on the old rhythm (every 0.48 s under fire)"); Assert.Greater(slow, cap * 0.4f, "and it shows"); Assert.LessOrEqual(slow, cap + 0.005f, "never more than the cap");
             float one = Chase(3f, 2.5f, out int fl1); Assert.AreEqual(2, fl1, "one hit, one flinch");
             Knobs.Set("ring1_enemy_flinch_on", 0f); float off = Chase(3f, 0.1f, out int fl0);
             Assert.AreEqual(0, fl0); Assert.AreEqual(free, off, 0.05f, "off: no slow");
@@ -105,17 +106,46 @@ namespace GrandEngine.Tests
         {
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
             go = new GameObject("feel test"); var f = go.AddComponent<Feel.Feel>();
-            Knobs.Set("ring1_enemy_plates", 0f);
+            Knobs.Set("ring1_enemy_plates", 0f); Knobs.Set("ring1_enemy_kill_scrap", 0f);
             var r = Ring1Enemy.Spawn(1, W(T, 0f))[0]; f.Step(0.05f);
             for (int i = 0; i < 5; i++) Sides.Hit(r, Fight.GunDamage, Vector3.forward, null);
             Assert.IsTrue(r.dead); f.Step(0.05f);
-            Assert.AreEqual(1, f.Breaks, "a kill with break on: the pay-off"); Assert.AreEqual(0, Sack.Drops.Count, "kill scrap 0: nothing drops, as before");
+            Assert.AreEqual(1, f.Breaks, "a kill with break on: the pay-off"); Assert.AreEqual(0, Sack.Drops.Count, "kill scrap 0: nothing drops");
             Knobs.Set("ring1_enemy_kill_scrap", 2f);
             var r2 = Ring1Enemy.Spawn(1, W(T, 10f))[0];
             for (int i = 0; i < 5; i++) Sides.Hit(r2, Fight.GunDamage, Vector3.forward, null);
             Assert.AreEqual(1, Sack.Drops.Count); Assert.AreEqual(2, Sack.Drops[0].ore.Count); Assert.AreEqual(OreType.Scrap, Sack.Drops[0].ore[0]);
             en = Engineer.Make(Sack.Drops[0].pos); Engineer.I = en; int had = en.CountOf(OreType.Scrap);
             Sack.Step(); Assert.AreEqual(had + 2, en.CountOf(OreType.Scrap), "walk over it: picked up"); Assert.AreEqual(0, Sack.Drops.Count);
+        }
+
+        [Test]
+        public void Raids_Grow_1_2_3_3_PlusTheHeatExtra_SpreadApart_AndTheKnobGivesTheOldCount()
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            var s = new Ring1Visits.Site { heat = 10f };
+            var n = new int[5]; for (int k = 0; k < 5; k++) { s.came = k; n[k] = Ring1Visits.SizeAt(s); }
+            CollectionAssert.AreEqual(new[] { 1, 2, 3, 3, 3 }, n, "home (heat 10): 1, 2, then 3");
+            s.heat = 20f; s.came = 0; Assert.AreEqual(2, Ring1Visits.SizeAt(s), "heat still adds its extra"); s.came = 4; Assert.AreEqual(4, Ring1Visits.SizeAt(s));
+            Knobs.Set("ring1_visit_grow", 0f); s.heat = 10f; s.came = 4; Assert.AreEqual(1, Ring1Visits.SizeAt(s), "grow 0: as before");
+            var list = Ring1Enemy.Spawn(3, W(T, 0f), Knobs.Get("ring1_visit_spread_m", 4f));
+            for (int i = 0; i < 3; i++) for (int j = i + 1; j < 3; j++) Assert.Greater((list[i].pos - list[j].pos).magnitude, 3f, "a few metres apart");
+        }
+
+        [Test]
+        public void ARestingPiece_LiesOnTheSnow_NotAboveNotHalfUnder()
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.transform.localScale = Vector3.one * 0.4f; g.transform.position = new Vector3(0f, 1.5f, 0f);
+            var rb = g.AddComponent<Rigidbody>(); Raider4Pieces.Add(g, rb); Physics.SyncTransforms();
+            Raider4Pieces.Tick(Knobs.Get("ring1_enemy_break_rest_s", 2.5f) + 0.1f);
+            Assert.IsTrue(rb.isKinematic); Assert.AreEqual(-Knobs.Get("ring1_enemy_break_bed_m", 0.03f), g.GetComponent<Renderer>().bounds.min.y, 0.03f, "a piece rested mid-air is put on the snow");
+            var h = GameObject.CreatePrimitive(PrimitiveType.Cube); h.transform.position = new Vector3(5f, 0.5f, 0f); // a building, 1 m tall
+            var g2 = GameObject.CreatePrimitive(PrimitiveType.Cube); g2.transform.localScale = Vector3.one * 0.3f; g2.transform.position = new Vector3(5f, 1.2f, 0f);
+            var rb2 = g2.AddComponent<Rigidbody>(); Raider4Pieces.Add(g2, rb2); Physics.SyncTransforms();
+            Raider4Pieces.Tick(Knobs.Get("ring1_enemy_break_rest_s", 2.5f) + 0.1f); Assert.AreEqual(1, Raider4Pieces.TakenOff, "on a building: taken away");
+            Raider4Pieces.Tick(0.5f); Assert.IsFalse(g2, "gone after it shrinks"); Assert.IsTrue(g, "the one on the snow stays");
+            Object.DestroyImmediate(h);
         }
     }
 }
