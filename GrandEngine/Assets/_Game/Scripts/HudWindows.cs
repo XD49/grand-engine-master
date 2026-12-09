@@ -344,7 +344,7 @@ namespace GrandEngine
 
             // ---- the pack (C4 P2, spec 2): one 10 x 4 grid of stacks; past 40 the extra stacks show red under it (the cap is knob pack_cap)
             var stacks = Pack.Stacks();
-            GUI.Label(new Rect(left.x + 12 * s, left.y + 8 * s, pw, 30 * s), $"PACK  {stacks.Count} / {Pack.SlotsMax} slots      embers {GameState.Embers}", mid);
+            GUI.Label(new Rect(left.x + 12 * s, left.y + 8 * s, pw, 30 * s), $"{(Inv1.On ? "SACK" : "PACK")}  {(Inv1.On ? Pack.SlotStacks : stacks.Count)} / {Pack.SlotsMax} slots      embers {GameState.Embers}", mid);
             float x0 = left.x + 12 * s, y0 = left.y + 46 * s;
             var evp = Event.current;
             int shown = Mathf.Max(Pack.SlotsMax, Mathf.Min(stacks.Count, Pack.SlotsMax + 10));
@@ -354,7 +354,7 @@ namespace GrandEngine
                 if (n >= stacks.Count) { Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); continue; }
                 var st = stacks[n]; int id = st.id;
                 Slot(r, Item.ColorOf(id), ItemLabel(id), Num(st.n), false, false, Item.IsBuilding(id) ? Icon((BKind)id) : null);
-                if (n >= Pack.SlotsMax) Border(r, 2 * s, CDanger);
+                if (n >= Pack.SlotsMax && (!Inv1.On || n < Pack.SlotStacks)) Border(r, 2 * s, CDanger); // INV-1: home stock and worn things are listed after the slots, never red
                 if (!r.Contains(evp.mousePosition)) continue;
                 Hover(r, PackTip(id) + (n >= Pack.SlotsMax ? "\nOver the 40 slots." : ""), id);
                 if (evp.type != EventType.MouseDown) continue;
@@ -431,7 +431,7 @@ namespace GrandEngine
             Color col = t.clip ? new Color(0.7f, 0.6f, 0.3f) : t.r.building ? KindColor(t.r.kind) : Ore.Color(t.r.item);
             Slot(r, col, label, on ? Num(Mathf.Min(n, 999)) : "", !on || n <= 0, false, icon);
             if (on && n > 0 && !t.clip && Through(t.r)) Border(r, 2 * s, A(CBrass, 0.9f)); // PF-2: makes its missing parts on the way (a brass rim, not grey)
-            if (on && n <= 0 && !t.clip) GUI.Label(new Rect(r.x + 2 * s, r.yMax - 14 * s, r.width - 4 * s, 13 * s), Needs(t.r), Txt(9, new Color(1f, 0.55f, 0.45f))); // PF-1: greyed, and what it needs
+            if (on && n <= 0 && !t.clip) GUI.Label(new Rect(r.x + 2 * s, r.yMax - 14 * s, r.width - 4 * s, 13 * s), Inv1.BenchWhy(t.r, Engineer.I) ?? Needs(t.r), Txt(9, new Color(1f, 0.55f, 0.45f))); // PF-1: greyed, and what it needs
             else if (on && n <= 0 && t.clip) GUI.Label(new Rect(r.x + 2 * s, r.yMax - 14 * s, r.width - 4 * s, 13 * s), $"{Fight.ClipBars} iron bar", Txt(9, new Color(1f, 0.55f, 0.45f)));
             if (!r.Contains(Event.current.mousePosition)) return;
             string nm = t.clip ? "Clip (10 rounds)" : t.r.name.Replace(" x2", "");
@@ -444,7 +444,7 @@ namespace GrandEngine
             {
                 string makes = t.r.building ? $"{t.r.amount} {nm.ToLower()} (you have {GameState.Stock[(int)t.r.kind]})" : $"{t.r.amount} {nm.ToLower()} (you carry {(en ? en.CountOf(t.r.item) : 0)})";
                 string desc = t.r.building ? KindDesc(t.r.kind) : $"Used in: {Craft.UsedIn(t.r.item)}";
-                Hover(r, $"{nm}   {t.r.time:0.#}s by hand\nNEEDS  {Craft.Ingredients(t.r, true)}   (what you have in brackets)\nMAKES  {makes}\nYou can make {n}." + (n <= 0 ? "  Not enough." : Through(t.r) ? "  Missing parts are made first." : "") + $"\n{desc}\n\nClick: make 1.   Shift-click: make 5." + (t.r.building ? $"\nPress 1-0: quickbar (now {Quick.KeyFor(t.r.kind)})." : ""), t.r.building ? (int)t.r.kind : -1);
+                Hover(r, $"{nm}   {t.r.time:0.#}s by hand\nNEEDS  {Craft.Ingredients(t.r, true)}   (what you have in brackets)\nMAKES  {makes}\nYou can make {n}." + (n <= 0 && Inv1.BenchWhy(t.r, en) is string pile ? $"  {pile}." : n <= 0 ? "  Not enough." : Through(t.r) ? "  Missing parts are made first." : "") + $"\n{desc}\n\nClick: make 1.   Shift-click: make 5." + (t.r.building ? $"\nPress 1-0: quickbar (now {Quick.KeyFor(t.r.kind)})." : ""), t.r.building ? (int)t.r.kind : -1);
             }
             int click = Clicked(r);
             if (click >= 0 && on) MakeClick(t, click);

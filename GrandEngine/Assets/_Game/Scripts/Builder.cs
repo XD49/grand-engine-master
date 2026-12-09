@@ -345,6 +345,7 @@ namespace GrandEngine
             else if (GameState.Stock[(int)k] <= 0) return Tech.Unlocked[(int)k] ? $"No {GameState.BNames[(int)k].Replace(" x2", "")} left: craft more (TAB)" : Tech.LockedText(k);
             int sz = SizeOf(k);
             if (!Tune.InReach(from, origin, k == BKind.Splitter ? new Vector2Int(2, 1) : new Vector2Int(sz, sz))) return Tune.TooFar; // PF-3: the one reach
+            if (Inv1.PlaceWhy(k, origin) is string inv1) return inv1; // INV-1: a big machine from the home stock goes down in the home circle only
             if (BuildCircle.Why(k, origin, sz, notCross ?? Cmds.LastBeltTile(0)) is string outside) return outside; // R13: only inside a build circle (a belt may go on from its end)
             {
                 float mh = Layout.MapHalf - SizeOf(k);

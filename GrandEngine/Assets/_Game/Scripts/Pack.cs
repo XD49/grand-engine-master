@@ -45,6 +45,7 @@ namespace GrandEngine
         // Systems' stack sizes: ore 50, bars and parts 100, belts 100, other buildings 50, clips 100
         public static int StackSize(int id)
         {
+            if (Inv1.On) { int st = Inv1.Stack(id); return st > 0 ? st : 1 << 20; } // INV-1: the sack's stacks (no slot: one stack)
             if (IsBuilding(id)) return (BKind)id == BKind.Belt ? 100 : 50;
             if (IsOre(id)) { var t = OreOf(id); return Ore.Raw(t) || t == OreType.Coal || t == OreType.Stone ? 50 : 100; }
             if (id == Clip) return 100;
@@ -64,8 +65,10 @@ namespace GrandEngine
         // the cap (C4 P2, the director's 40-slot pick): knob pack_cap (0 = no cap). When full, pickups stop (mining, piles, taking
         // from chests, drills, belts and the shelf) with a "Pack full" line; nothing spills. Crafted items and a picked-up building's
         // contents still land (they show red past the cap).
-        public static int Cap => Mathf.Max(0, Ring1.On ? Knobs.GetI("ring1_pockets", 8) : Knobs.GetI("pack_cap", 40)); // R12: ring 1 pockets
+        public static int Cap => Inv1.On ? Inv1.Slots : Mathf.Max(0, Ring1.On ? Knobs.GetI("ring1_pockets", 8) : Knobs.GetI("pack_cap", 40)); // R12: ring 1 pockets
         public static bool CapOn => Cap > 0;
+        public static string FullText => Inv1.On ? Inv1.Full : "Pack full"; // INV-1: "Sack full"
+        public static string FullSlots => Inv1.On ? Inv1.Full : $"Pack full ({Cap} slots)";
         public static int SlotsMax => CapOn ? Cap : 40;
         static int SlotsFor(int n, int size) => n <= 0 ? 0 : (n + size - 1) / size;
         static readonly int[] oreN = new int[Ore.All.Length]; // PF-6 A0: building items made the enum longer than 32
@@ -74,6 +77,7 @@ namespace GrandEngine
         // Lead review fix 2: whose pack (co-op: the command's player); `plus` = items this command has taken so far
         public static int SlotsUsed(Engineer en, List<OreType> plus)
         {
+            if (Inv1.On) return Inv1.SlotsUsed(en, plus); // INV-1
             int s = 0;
             for (int i = 0; i < GameState.Kinds; i++) if (GameState.Stock[i] > 0 && Quick.InM1((BKind)i)) s += SlotsFor(GameState.Stock[i], Item.StackSize(i));
             s += SlotsFor(GameState.Catalysts, Item.StackSize(Item.Charge)) + SlotsFor(Fight.Clips, Item.StackSize(Item.Clip));
@@ -91,6 +95,7 @@ namespace GrandEngine
         // ... in en's pack, with `plus` (any ore) already taken by this command
         public static int Room(OreType t, Engineer en, int extra, List<OreType> plus)
         {
+            if (Inv1.On) return Inv1.Room(t, en, extra, plus); // INV-1: one sack of slots for everything
             if (Sack.On && Sack.IsSackOre(t)) // R3: mined ore goes in the sack (ring1_sack_cap), not the pack slots; R10: less what this command took
             { int took = extra; if (plus != null) foreach (var u in plus) if (Sack.IsSackOre(u)) took++; return Mathf.Max(0, Sack.Room(en) - took); }
             if (!CapOn || Ore.IsBuild(t)) return 1 << 20; // PF-6 A0: a building item goes to stock
@@ -108,6 +113,8 @@ namespace GrandEngine
         // everything you hold, one entry per stack (an item past its stack size takes more slots). C4 P3: the two lists are kept
         // and refilled (the HUD asks on every OnGUI event); don't keep the returned list past the call.
         static readonly List<PackStack> raw = new List<PackStack>(), outList = new List<PackStack>();
+        static readonly List<PackStack> tail = new List<PackStack>();
+        public static int SlotStacks; // INV-1: of the last Stacks() list, how many take a slot (they come first)
         public static List<PackStack> Stacks()
         {
             raw.Clear();
@@ -118,8 +125,11 @@ namespace GrandEngine
             var en = Engineer.I;
             if (en) foreach (var t in Ore.All) { int c = en.CountOf(t); if (c > 0) raw.Add(new PackStack(Item.Of(t), c)); }
             var o = outList; o.Clear();
+            if (Inv1.On) { tail.Clear(); for (int i = raw.Count - 1; i >= 0; i--) if (!Inv1.InSlots(raw[i].id)) { tail.Insert(0, raw[i]); raw.RemoveAt(i); } raw.AddRange(tail); } // INV-1: the sack's slots first, then home stock and worn things (order kept)
+            SlotStacks = 0;
             foreach (var s in raw)
             {
+                if (!Inv1.On || Inv1.InSlots(s.id)) SlotStacks += (s.n + Mathf.Max(1, Item.StackSize(s.id)) - 1) / Mathf.Max(1, Item.StackSize(s.id));
                 int size = Mathf.Max(1, Item.StackSize(s.id)), left = s.n;
                 while (left > 0) { o.Add(new PackStack(s.id, Mathf.Min(size, left))); left -= size; }
             }

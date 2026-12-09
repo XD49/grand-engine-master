@@ -1,0 +1,21 @@
+name,group,notes
+Iron,raw,[INV-1 Lead/director 12-09] raw: stack inv1_stack_raw (2)
+Copper,raw,
+Coal,raw,
+Stone,raw,
+Scrap,raw,
+Wood,raw,GATHER-1 (Coder 1): skipped until the item exists
+Ration,raw,GATHER-1: ration stack 2 (raw group)
+IronBar,bar,stack inv1_stack_bar (5)
+CopperBar,bar,
+Belt,belt,a building: belts in hand; stack inv1_stack_belt (10)
+Clip,clip,ammo clips (Fight.Clips and a carried clip); stack inv1_stack_clip (5)
+Drill,small,small machines: stack inv1_stack_small (1) a slot
+FieldBurner,small,
+FieldMast,small,
+Sledge,small,
+HeaterII,small,
+Campfire,small,GATHER-1: skipped until the item exists
+Pick,worn,worn on the body: no slot
+Gun,worn,the pistol: no slot
+recipe:campfire,hand,craftable anywhere by hand (not only at the scrap pile); one row per recipe id

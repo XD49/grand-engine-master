@@ -295,10 +295,11 @@ namespace GrandEngine
             if (b == null || b is EngineDock || en == null) return No("nothing to pick up");
             if (!Tune.InReach(en.transform.position, b)) return No(Tune.TooFar); // PF-3: the one reach
             if (Ring1.On && (b is Hopper || b is HomeHeat)) return No("It is part of the base"); // W2 F1: no Chest in the stock, no dead Hopper.I
+            if (Inv1.PickUpWhy(b, en) is string full) return No(full); // INV-1: no room for it = it stays
             if (!b.wrecked)
             {
                 if (b is FieldMast) en.Add(OreType.FieldMast); else if (b is FieldBurner) en.Add(OreType.FieldBurner); else GameState.Stock[(int)b.kind]++; // wrecks are scrap; R13: a mast goes back to the pockets; W2 F1: so does a burner
-                foreach (var o in b.Drain()) en.Add(o);
+                foreach (var o in b.Drain()) Inv1.Give(en, o); // INV-1: what it held and does not fit drops at your feet (knob off: en.Add)
             }
             if (b is Drill d) { d.deposit.drill = null; GameState.Catalysts += d.TakeCharges(); }
             Telemetry.Placed(b.kind, c.tile, false);
