@@ -1,0 +1,128 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GE.Survival.Core
+{
+    // Draws a GroundData as square chunks (one mesh + MeshCollider each) and rebuilds only the chunks whose cells changed.
+    // The mesh is the walked SURFACE (ground + snow). Colour is per vertex: the ground kind (blended over the neighbours, so rock
+    // edges are smooth, not stepped per quad) covered by white as the snow deepens.
+    public sealed class GroundChunks : MonoBehaviour
+    {
+        public GroundData Data { get; private set; }
+        public int CellsPerChunk { get; private set; }
+        public int ChunksX { get; private set; }
+        public int ChunksZ { get; private set; }
+        public int Rebuilds { get; private set; }  // chunk rebuilds after the first build (checks read it)
+        public float LastRebuildMs { get; private set; }
+
+        LookSettings look; Material material;
+        MeshFilter[] filters; MeshCollider[] colliders; readonly HashSet<int> dirty = new HashSet<int>();
+
+        public void Build(GroundData data, float chunkSize, LookSettings lookSettings, Material mat)
+        {
+            Clear();
+            Data = data; look = lookSettings; material = mat;
+            CellsPerChunk = Mathf.Clamp(Mathf.RoundToInt(chunkSize / data.Cell), 2, 250);
+            ChunksX = Mathf.CeilToInt((data.Nx - 1) / (float)CellsPerChunk); ChunksZ = Mathf.CeilToInt((data.Nz - 1) / (float)CellsPerChunk);
+            filters = new MeshFilter[ChunksX * ChunksZ]; colliders = new MeshCollider[ChunksX * ChunksZ];
+            for (int cz = 0; cz < ChunksZ; cz++) for (int cx = 0; cx < ChunksX; cx++)
+            {
+                var g = new GameObject($"Chunk {cx},{cz}"); g.transform.SetParent(transform, false);
+                int n = cz * ChunksX + cx;
+                filters[n] = g.AddComponent<MeshFilter>(); g.AddComponent<MeshRenderer>().sharedMaterial = material;
+                colliders[n] = g.AddComponent<MeshCollider>();
+                Rebuild(cx, cz);
+            }
+            Rebuilds = 0;
+            Data.CellChanged += OnCellChanged;
+        }
+
+        void OnCellChanged(int i, int j)
+        {
+            // a point on a chunk edge belongs to both chunks; its neighbours' normals change too, so mark every chunk within one cell
+            for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++)
+            {
+                int ii = i + di, jj = j + dj; if (!Data.InRange(ii, jj)) continue;
+                int cx = Mathf.Min(ii / CellsPerChunk, ChunksX - 1), cz = Mathf.Min(jj / CellsPerChunk, ChunksZ - 1);
+                dirty.Add(cz * ChunksX + cx);
+                if (ii % CellsPerChunk == 0 && cx > 0) dirty.Add(cz * ChunksX + cx - 1);
+                if (jj % CellsPerChunk == 0 && cz > 0) dirty.Add((cz - 1) * ChunksX + cx);
+                if (ii % CellsPerChunk == 0 && jj % CellsPerChunk == 0 && cx > 0 && cz > 0) dirty.Add((cz - 1) * ChunksX + cx - 1);
+            }
+        }
+
+        // rebuild what changed now (the checks call it; LateUpdate calls it every frame)
+        public void Flush()
+        {
+            if (dirty.Count == 0) return;
+            float t0 = Time.realtimeSinceStartup;
+            foreach (var n in dirty) { Rebuild(n % ChunksX, n / ChunksX); Rebuilds++; }
+            dirty.Clear();
+            LastRebuildMs = (Time.realtimeSinceStartup - t0) * 1000f;
+        }
+        void LateUpdate() => Flush();
+
+        void Rebuild(int cx, int cz)
+        {
+            int n = cz * ChunksX + cx;
+            var mesh = filters[n].sharedMesh;
+            if (!mesh) { mesh = new Mesh { name = $"Ground {cx},{cz}" }; filters[n].sharedMesh = mesh; }
+            BuildChunkMesh(Data, look, cx * CellsPerChunk, cz * CellsPerChunk, CellsPerChunk, mesh);
+            colliders[n].sharedMesh = null; colliders[n].sharedMesh = mesh;
+        }
+
+        // Pure: fills `mesh` with the surface points [i0..i0+n] x [j0..j0+n] (clamped to the data). Normals come from the whole
+        // grid, so neighbouring chunks meet without a seam.
+        public static void BuildChunkMesh(GroundData d, LookSettings look, int i0, int j0, int n, Mesh mesh)
+        {
+            int i1 = Mathf.Min(i0 + n, d.Nx - 1), j1 = Mathf.Min(j0 + n, d.Nz - 1), w = i1 - i0 + 1, h = j1 - j0 + 1;
+            var vs = new Vector3[w * h]; var ns = new Vector3[w * h]; var cs = new Color[w * h]; var tris = new int[(w - 1) * (h - 1) * 6];
+            for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
+            {
+                int gi = i0 + i, gj = j0 + j, v = j * w + i;
+                vs[v] = d.PointAt(gi, gj);
+                float l = d.SurfaceAt(Mathf.Max(gi - 1, 0), gj), r = d.SurfaceAt(Mathf.Min(gi + 1, d.Nx - 1), gj);
+                float b = d.SurfaceAt(gi, Mathf.Max(gj - 1, 0)), f = d.SurfaceAt(gi, Mathf.Min(gj + 1, d.Nz - 1));
+                float sx = (Mathf.Min(gi + 1, d.Nx - 1) - Mathf.Max(gi - 1, 0)) * d.Cell, sz = (Mathf.Min(gj + 1, d.Nz - 1) - Mathf.Max(gj - 1, 0)) * d.Cell;
+                ns[v] = new Vector3(-(r - l) / sx, 1f, -(f - b) / sz).normalized;
+                cs[v] = look != null ? ColourAt(d, look, gi, gj).linear : Color.white; // the shader reads vertex colour as linear
+            }
+            int t = 0;
+            for (int j = 0; j < h - 1; j++) for (int i = 0; i < w - 1; i++)
+            {
+                int a = j * w + i;
+                tris[t++] = a; tris[t++] = a + w; tris[t++] = a + 1;
+                tris[t++] = a + 1; tris[t++] = a + w; tris[t++] = a + w + 1;
+            }
+            mesh.Clear();
+            mesh.indexFormat = w * h > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+            mesh.vertices = vs; mesh.normals = ns; mesh.colors = cs; mesh.triangles = tris; mesh.RecalculateBounds();
+        }
+
+        public static Color KindColour(LookSettings look, GroundKind k) =>
+            k == GroundKind.Rock ? look.rock : k == GroundKind.Rubble ? look.rubble : k == GroundKind.Ice ? look.ice : look.frozenSoil;
+
+        // the ground colour averaged over the 3 x 3 neighbours, then covered by snow
+        public static Color ColourAt(GroundData d, LookSettings look, int i, int j)
+        {
+            Color sum = Color.clear; int c = 0;
+            for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++)
+            {
+                int ii = i + di, jj = j + dj; if (!d.InRange(ii, jj)) continue;
+                sum += KindColour(look, d.KindAt(ii, jj)); c++;
+            }
+            float cover = Mathf.SmoothStep(0f, 1f, d.SnowAt(i, j) / Mathf.Max(0.01f, look.snowCoverDepth));
+            return Color.Lerp(sum / c, look.snow, cover);
+        }
+
+        void Clear()
+        {
+            if (Data != null) Data.CellChanged -= OnCellChanged;
+            dirty.Clear();
+            if (filters != null) foreach (var f in filters) if (f && f.sharedMesh) Destroy(f.sharedMesh);
+            for (int c = transform.childCount - 1; c >= 0; c--) Destroy(transform.GetChild(c).gameObject);
+            filters = null; colliders = null; Data = null;
+        }
+        void OnDestroy() => Clear();
+    }
+}

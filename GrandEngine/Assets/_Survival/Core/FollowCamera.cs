@@ -1,0 +1,46 @@
+using UnityEngine;
+
+namespace GE.Survival.Core
+{
+    // A third-person camera behind and a little right of the walker (the old CAM-1 framing by value). Yaw and pitch come from
+    // Look (the mouse); a sphere cast keeps it out of the ground. A sprint pulls it back and opens the view a little.
+    [RequireComponent(typeof(Camera))]
+    public sealed class FollowCamera : MonoBehaviour
+    {
+        public CameraSettings Settings;
+        public Walker Target;
+        public float Yaw, Pitch;
+
+        Camera cam;
+        public Camera Cam => cam ? cam : cam = GetComponent<Camera>();
+
+        public void Look(Vector2 mouseDelta)
+        {
+            if (Settings == null) return;
+            Yaw += mouseDelta.x * Settings.mouseSens;
+            Pitch = Mathf.Clamp(Pitch - mouseDelta.y * Settings.mouseSens, Settings.minPitchDeg, Settings.maxPitchDeg);
+        }
+
+        public void ResetView(float yaw) { Yaw = yaw; Pitch = Settings != null ? Settings.startPitchDeg : 12f; }
+
+        void LateUpdate()
+        {
+            var s = Settings; if (s == null || !Target) return;
+            float run = Target.SprintShare;
+            var rot = Quaternion.Euler(Pitch, Yaw, 0f);
+            var pivot = Target.transform.position + Vector3.up * s.up + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * s.right;
+            float back = s.back * (1f + s.sprintBack * run);
+            var head = Target.transform.position + Vector3.up * Mathf.Min(s.up, Target.Settings != null ? Target.Settings.height * 0.9f : 1.6f);
+            // keep the camera out of the ground: cast from the head to the pivot, then from the pivot backwards
+            var dir = pivot - head; float len = dir.magnitude;
+            if (len > 0.01f && Physics.SphereCast(head, s.castRadius, dir / len, out var hit, len, ~0, QueryTriggerInteraction.Ignore) && hit.transform != Target.transform)
+                pivot = head + dir / len * Mathf.Max(0f, hit.distance - 0.05f);
+            var want = pivot - rot * Vector3.forward * back;
+            var bdir = want - pivot;
+            if (Physics.SphereCast(pivot, s.castRadius, bdir.normalized, out hit, back, ~0, QueryTriggerInteraction.Ignore) && hit.transform != Target.transform)
+                want = pivot + bdir.normalized * Mathf.Max(0.2f, hit.distance - 0.05f);
+            transform.SetPositionAndRotation(want, rot);
+            Cam.fieldOfView = s.fov + s.sprintFov * run;
+        }
+    }
+}
