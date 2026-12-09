@@ -146,7 +146,7 @@ namespace GrandEngine.Tests
         public void Raid2_Comes_AfterADown_AndTheStoveOut()
         {
             Zero(true); StandAt(Ring1.PlainStartPos); Start1.Build();
-            en.Add(OreType.HomeStove); Start1.Step(en, 0.1f);
+            Knobs.Set("ring1_place_as_building", 0f); /* SET-1: the old drop-on-make */ en.Add(OreType.HomeStove); Start1.Step(en, 0.1f);
             for (int i = 0; i < 6; i++) HomeHeat.I.Take(OreType.Coal, HomeHeat.I.origin);
             HomeHeat.I.Tick(0.1f); Assert.IsTrue(HomeHeat.I.Lit);
             for (float t = 0f; t < Start1.FirstRaidS + 30f && Ring1Visits.Visits == 0; t += 0.5f) { HomeHeat.I.Tick(0.5f); Ring1Visits.Tick(0.5f); }

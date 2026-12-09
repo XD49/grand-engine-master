@@ -187,7 +187,9 @@ namespace GrandEngine
 
         static Craft.Recipe Row(string id) { foreach (var r in Craft.Builds) if (r.id == id) return r; foreach (var r in Craft.Parts) if (r.id == id) return r; return null; }
         static bool asked; static int before;
-        static int Have(Craft.Recipe r) => r.building ? GameState.Stock[(int)r.kind] : En.CountOf(r.item);
+        // SET-1: a clip goes to Fight.Clips (the clip slots), not the sack: count both, so a clip counts the moment it is made
+        static int Have(Craft.Recipe r) => r.building ? GameState.Stock[(int)r.kind] : r.item == OreType.Clip ? Fight.Clips + En.CountOf(OreType.Clip) : En.CountOf(r.item);
+        static float clipMin = -1f;
         // the recipe window's own call; true when made (or refused / timed out, logged)
         static bool Make(string id)
         {
@@ -200,7 +202,12 @@ namespace GrandEngine
                 Cmds.CraftAdd(r, 1); asked = true; st = 0f; return false;
             }
             bool stove = id == "stove_r1" && HomeHeat.I != null;
-            if (Have(r) > before || stove) { Log($"  made {id} in {st:0.0} s"); asked = false; return true; }
+            if (Have(r) > before || stove)
+            {
+                Log($"  made {id} in {st:0.0} s");
+                if (r.item == OreType.Clip && !r.building && clipMin < 0f) { clipMin = GameMin(); Log($"CLIP MADE at game min {clipMin:0.0}: clips {Fight.Clips}, ammo {Fight.Ammo}"); }
+                asked = false; return true;
+            }
             if (st > 30f) { Log($"  {id} NOT MADE after 30 s: queue {Craft.Queue.Count}, denied \"{Craft.Denied}\""); asked = false; return true; }
             return false;
         }
@@ -238,6 +245,7 @@ namespace GrandEngine
                 Log($"WOKE {Flat(en.transform.position, Ring1.HomeHeatPos):0} m from home, nearest lit fire {(nf == null ? "none" : $"{nf.PointName} {nd:0.0} m (fuel {nf.FuelS:0} s)")}, warm here {Heat.WarmAt(en.transform.position)}; kept: {Inv(en)}; drops on the ground {Sack.Drops.Count}");
             }
             wasDead = en.Dead;
+            if (lastAmmo >= 0 && Fight.Ammo < lastAmmo) fired += lastAmmo - Fight.Ammo; lastAmmo = Fight.Ammo; // SET-1: every shot, the bot's or the game's own trigger
             bool r = Raider.All.Count > 0; if (r && !raidOn) { raids++; Log($"RAID #{raids}: {Raider.All.Count} raider(s), {Flat(Raider.All[0].pos, Ring1.HomeHeatPos):0} m from home"); } if (!r && raidOn) Log($"raid over: ruins {Ruin.All.Count}, stove {(HomeHeat.I == null ? "GONE" : HomeHeat.I.Lit ? "lit" : "out")}"); raidOn = r;
             st += Time.deltaTime;
             if (raidOn && step >= 6 && step < 90) { if (!en.Dead && WarmUp(en)) { In.FakeLeft = false; return; } Fightback(en); return; }
@@ -277,6 +285,25 @@ namespace GrandEngine
             return true;
         }
 
+        // SET-1 item 4: every drawn thing in front of the wake view within 30 m (name, path, size, distance), to name the plain dark box
+        static void DumpNear(Engineer en)
+        {
+            var me = en.transform.position; var fwd = Fight.Blend > 0.5f ? Quaternion.Euler(0, Fight.Yaw, 0) * Vector3.forward : en.transform.forward; fwd.y = 0f; fwd.Normalize();
+            var list = new List<(float d, string s)>();
+            foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+            {
+                if (!r.enabled || r is ParticleSystemRenderer || r.transform.root == en.transform.root) continue;
+                var b = r.bounds; var v = b.center - me; v.y = 0f; float d = v.magnitude;
+                if (d > 30f || d < 0.5f || Vector3.Dot(v.normalized, fwd) < 0.5f || b.size.y > 20f) continue;
+                string path = r.name; for (var t = r.transform.parent; t != null; t = t.parent) path = t.name + "/" + path;
+                var mat = r.sharedMaterial; string col = mat && mat.HasProperty("_BaseColor") ? ((Color)mat.GetColor("_BaseColor")).ToString("F2") : mat ? mat.name : "-";
+                list.Add((d, $"{d:0.0} m  {path}  size {b.size.x:0.0}x{b.size.y:0.0}x{b.size.z:0.0}  at {b.center.x:0.0},{b.center.z:0.0}  mat {col}"));
+            }
+            list.Sort((a, b) => a.d.CompareTo(b.d));
+            Log($"WAKE VIEW DUMP: {list.Count} renderers ahead within 30 m (player {me.x:0.0},{me.z:0.0}; pod {Engineer.PodPos.x:0.0},{Engineer.PodPos.z:0.0}; home spot {Ring1.HomeHeatPos.x:0.0},{Ring1.HomeHeatPos.z:0.0})");
+            for (int i = 0; i < list.Count && i < 60; i++) Log("  " + list[i].s);
+        }
+
         static void Next(string name) { step++; st = 0f; target = -1; skip.Clear(); stepName = name; In.FakeHeld.Clear(); In.FakeLeft = false; Log("---- " + name); }
 
         static void Script(Engineer en)
@@ -290,7 +317,7 @@ namespace GrandEngine
                     var f0 = Campfire.Fires.Count > 0 ? Campfire.Fires[0] : null;
                     Log($"start: zero {Start1.On}, fire {(f0 == null ? "none" : $"lit {f0.Lit} fuel {f0.FuelS:0} s {Flat(f0.Centre, en.transform.position):0.0} m away")}, warm here {Heat.WarmAt(en.transform.position)}, warmth {P.warm:0} s, {Inv(en)}, spots {Gather.Spots.Count}, weather t {Weather.T:0} s (day {Weather.DayS:0} s), light {Weather.Light:0.00}");
                     stepName = "1_wake"; step = 1; st = 0f; Log("---- 1_wake"); return;
-                case 1: if (st > 2f && Still("1_wake")) Next("2_bare_hands"); return;
+                case 1: if (st > 2f && pass == 0) { if (System.Environment.GetEnvironmentVariable("BTHU_PROBE") == "1") DumpNear(en); pass = 1; } if (st > 2f && Still("1_wake")) { pass = 0; if (System.Environment.GetEnvironmentVariable("BTHU_PROBE") == "1") { Log("PROBE done"); Done(0); return; } Next("2_bare_hands"); } return;
                 case 2: // bare hands: the nearest log piles until 5 wood, with a still at the first pile
                     if (target >= 0 && !Gather.Spots[target].Taken && Flat(en.transform.position, Gather.Spots[target].pos) < Gather.ReachM && pass == 0) { if (Still("2a_log_pile")) pass = 1; return; }
                     if (GatherTo(OreType.Wood, 5, Gather.Kind.Logs)) { pass = 0; step = 3; st = 0f; }
@@ -344,6 +371,12 @@ namespace GrandEngine
                 case 17: if (GatherTo(OreType.Scrap, 6, Gather.Kind.Scrap, Gather.Kind.Crate)) { step = 18; st = 0f; } return;
                 case 18: if (Make("stove_r1")) { step = 19; st = 0f; } return;
                 case 19:
+                    if (HomeHeat.I == null && en.CountOf(OreType.HomeStove) > 0) // SET-1: the stove waits in the sack; set it down by the start fire
+                    {
+                        if (!Go(Ring1.HomeHeatPos, 2.5f)) return;
+                        Log($"stove in the sack: prompt \"{HudLean.Prompt(en.Hint)}\" (set-down prompt \"{SetDown.Prompt(en)}\")");
+                        SetDownNear(OreType.HomeStove, en.transform.position); return;
+                    }
                     if (HomeHeat.I == null) { if (st > 5f) { Log("the stove never stood"); Next("6_raid"); step = 26; } return; }
                     if (!Go(HomeHeat.I.Centre, 1.6f)) return;
                     if (st < 0.2f) return;
@@ -428,7 +461,85 @@ namespace GrandEngine
                     }
                     return;
                 case 31: if (Bench.All.Count > 0 && !asked && !Go(Bench.All[0].Centre, 2f)) return; if (Make("clip")) { step = 32; st = 0f; } return;
-                case 32: if (st > 0.5f && Still("7b_clip")) { Next("soak"); step = 90; Time.timeScale = 4f; } return;
+                case 32: if (st > 0.5f && Still("7b_clip")) { Next("8_drill"); step = 33; } return;
+                // ---- SET-1: the one placing rule at the ore field: a drill there runs only with a lit field burner beside it
+                case 33: if (GatherTo(OreType.Scrap, 9, Gather.Kind.Scrap, Gather.Kind.Crate)) { step = 34; st = 0f; } return; // drill 4 + burner 5
+                case 34: if (GatherTo(OreType.Coal, 8, Gather.Kind.Coal, Gather.Kind.Crate)) { oreGoal = 8; oreNext = 35; step = 24; st = 0f; } return; // smelt 4, drill 2, burner 2; then 8 iron
+                case 35:
+                    if (smelter == null || smelter.wrecked) { Log("no smelter for the drill's bars"); Next("soak"); step = 90; return; }
+                    if (!Go(smelter.Centre, 2.2f)) return;
+                    Cmds.Put(smelter.id, OreType.Iron, 8); Cmds.Put(smelter.id, OreType.Coal, 4);
+                    Log($"fed the smelter iron 8 + coal 4 (the drill and burner bars): {Inv(en)}"); step = 49; st = 0f; smeltFrom = Time.time; return;
+                case 49: // run5: after the long ore trip the home stove was out, so the smelter stood cold (ring1_place_cold) and made 0 bars: log it
+                    {
+                        var hh = HomeHeat.I;
+                        if (hh == null || hh.wrecked) { Log("no home stove to keep the smelter warm"); step = 36; st = 0f; smeltFrom = Time.time; return; }
+                        if (!Go(hh.Centre, 1.6f)) return;
+                        // (run6: Cmds.Put of wood into the out stove did nothing; E feeds coal first, which the drill and burner need. Left as a reading for now.)
+                        Log($"stove before the smelt: lit {hh.Lit} fuel {hh.FuelS:0} s; smelter cold-stopped {ColdRule.Stopped(smelter)}; {Inv(en)}");
+                        step = 36; st = 0f; smeltFrom = Time.time; return;
+                    }
+                case 36:
+                    {
+                        if (smelter != null && !smelter.wrecked && !Go(smelter.Centre, 2.2f)) return;
+                        var sm = smelter as Smelter; int outN = sm != null ? sm.outN : 0;
+                        if (outN > 0 && Time.frameCount % 15 == 0) Cmds.TakeOut(smelter.id, OreType.IronBar, outN, Via.Hand, 2);
+                        if (en.CountOf(OreType.IronBar) >= 8 || Time.time - smeltFrom > 240f) { Log($"bars for the drill: {en.CountOf(OreType.IronBar)}; {Inv(en)}"); step = 37; st = 0f; }
+                        return;
+                    }
+                case 37: if (Bench.All.Count > 0 && !asked && !Go(Bench.All[0].Centre, 2f)) return; if (Make("drill_r1")) { step = 38; st = 0f; } return;
+                case 38: if (Bench.All.Count > 0 && !asked && !Go(Bench.All[0].Centre, 2f)) return; if (Make("field_burner")) { step = 45; st = 0f; oreTile = null; } return;
+                case 45: // walk to the field, put the drill on ore, fuel it: cold = stopped
+                    {
+                        if (GameState.Stock[(int)BKind.Drill] <= 0) { Log($"no drill in hand ({Inv(en)})"); Next("soak"); step = 90; return; }
+                        if (oreTile == null) { oreTile = NearestOre(Ring1.HomeHeatPos); if (oreTile == null) { Log("no iron patch"); Next("soak"); step = 90; return; } }
+                        if (!Go(oreTile.Value, 2.5f)) return;
+                        var at = Grid.ToTile(oreTile.Value);
+                        foreach (var o in new[] { new Vector2Int(0, 0), new Vector2Int(2, 0), new Vector2Int(-2, 0), new Vector2Int(0, 2), new Vector2Int(0, -2), new Vector2Int(2, 2), new Vector2Int(-2, -2) })
+                        {
+                            var res = Cmds.Apply(new Cmd { kind = CmdKind.Place, tile = at + o, dir = 0, bkind = BKind.Drill });
+                            if (res.Ok) { drill = Grid.At(at + o); break; }
+                            Log($"  place drill at {at + o}: REFUSED \"{res.why}\"");
+                        }
+                        if (drill == null) { Log("the drill would not go down"); Next("soak"); step = 90; return; }
+                        Cmds.Put(drill.id, OreType.Coal, 2);
+                        nearFire = false; foreach (var f in Stove.Stoves) if (f != null && f.Lit && Flat(f.Centre, drill.Centre) < f.StoveWarmM) nearFire = true;
+                        Log($"DRILL at the field {Flat(drill.Centre, Ring1.HomeHeatPos):0} m from home: stopped {ColdRule.Stopped(drill)}, hot here {Heat.HotAt(drill.Centre)}, a lit fire already covers it {nearFire}; {Inv(en)}");
+                        step = 46; st = 0f; return;
+                    }
+                case 46: // watch it stand cold, then the field burner beside it, fed and lit
+                    {
+                        if (drill == null || drill.wrecked) { Log("the drill is gone"); Next("soak"); step = 90; return; }
+                        var bd = drill as BurnerDrill;
+                        if (st < 10f) return;
+                        if (fieldBurner == null)
+                        {
+                            if (!Go(drill.Centre, 1.8f)) return; // run4: 3 tiles from the drill was past the hand's reach ("Too far"): stand at it first
+                            Log($"  10 s on: drill stopped {ColdRule.Stopped(drill)}, out {(bd != null ? bd.outN : -1)} (cold = nothing mined unless a fire covers it)");
+                            if (SetDownNear(OreType.FieldBurner, en.transform.position)) fieldBurner = FieldBurner.Burners.Count > 0 ? FieldBurner.Burners[FieldBurner.Burners.Count - 1] : null;
+                            if (fieldBurner == null) { Log("the field burner would not go down"); step = 47; st = 0f; return; }
+                            st = 10f; return;
+                        }
+                        if (!Go(fieldBurner.Centre, 1.8f)) return;
+                        if (!fieldBurner.Lit && Time.frameCount % 20 == 0) { if (!fieldBurner.on) fieldBurner.Switch(true); Cmds.Put(fieldBurner.id, OreType.Coal, 2); }
+                        if (fieldBurner.Lit) { Log($"FIELD BURNER lit {Flat(fieldBurner.Centre, drill.Centre):0.0} m from the drill: drill stopped {ColdRule.Stopped(drill)}, hot {Heat.HotAt(drill.Centre)}"); step = 47; st = 0f; }
+                        else if (st > 40f) { Log($"the field burner never lit: coal {fieldBurner.Coal}, on {fieldBurner.on}; {Inv(en)}"); step = 47; st = 0f; }
+                        return;
+                    }
+                case 47:
+                    {
+                        var bd = drill as BurnerDrill;
+                        if (st < 45f && !(bd != null && bd.outN >= 3)) return;
+                        Log($"DRILL after {st:0} s by the burner: running {(bd != null && bd.Running)}, stopped {ColdRule.Stopped(drill)}, out {(bd != null ? bd.outN : -1)}");
+                        if (Still("8_drill_burner")) { step = 48; st = 0f; }
+                        return;
+                    }
+                case 48: // one build-view still (B), then back to third person
+                    if (st < 0.2f) return;
+                    if (IsoCamera.Third && st < 1f) { In.FakeTap(K.Build); st = 1f; return; }
+                    if (st < 2.5f) return;
+                    if (Still("9_build_view")) { if (!IsoCamera.Third) In.FakeTap(K.Build); Next("soak"); step = 90; Time.timeScale = 4f; soakEnd = Mathf.Max(20f, GameMin() + 2f); }
+                    return;
                 case 91: Soak(en); return;
                 default: if (step == 90 + 1) Soak(en); else if (step >= 90) { step = 91; } return;
             }
@@ -485,13 +596,13 @@ namespace GrandEngine
             return best;
         }
 
-        static float soakLog, nextStill = 1f;
+        static float soakLog, nextStill = 1f, soakEnd = 20f; static Building drill; static FieldBurner fieldBurner; static bool nearFire; static int fired, lastAmmo = -1;
         static void Soak(Engineer en)
         {
             // by the stove: keep it fed (E), log every 2 game minutes, stills at 12 and 18 min
             var h = HomeHeat.I; if (h != null && !en.Dead) { if (!Go(h.Centre, 1.6f)) return; if (!h.Lit || h.FuelS < 30f) In.FakePress(K.Interact); else In.FakeHeld.Clear(); }
             if (GameMin() - soakLog >= 2f) { soakLog = GameMin(); Log($"soak: warmth {P.warm:0}, hp {en.hp:0}, stove {(h == null ? "none" : h.Lit ? $"lit {h.FuelS:0} s" : "OUT")}, raiders {Raider.All.Count}, raids {raids}, deaths {deaths}, ruins {Ruin.All.Count}, wx t {Weather.T:0}, light {Weather.Light:0.00}, {Inv(en)}, errors {errors}"); }
-            if (GameMin() >= 20f) Finish();
+            if (GameMin() >= soakEnd) Finish();
         }
 
         // a raid: turn to the nearest raider and shoot it (fight mode, left mouse), then go back to the script
@@ -504,6 +615,8 @@ namespace GrandEngine
             In.FakeMove = Vector2.zero;
             if (!Fight.On) { In.FakeTap(K.Fight); Log($"fight mode on, raider {nd:0} m"); }
             var v = near.pos - en.transform.position; Fight.Yaw = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg; Fight.Pitch = 4f;
+            // SET-1: hold fire until it is close (run1: a held trigger emptied the clip in a second at 29 m and hit nothing)
+            if (nd > Knobs.Get("bthu_fire_m", 16f)) { In.FakeLeft = false; return; }
             In.FakeLeft = true;
             // a hidden batch editor is never focused, so Fight's own trigger (look needs Application.isFocused) never fires:
             // send the same command the trigger sends, from the chest at the raider's middle, at the gun's fire rate
@@ -520,7 +633,7 @@ namespace GrandEngine
         static void Finish()
         {
             Time.timeScale = 1f;
-            Log($"END at {GameMin():0.0} game min: raids {raids}, deaths {deaths}, min hp {minHp:0}, min warmth {minWarm:0} s, errors {errors}");
+            Log($"END at {GameMin():0.0} game min: clip at {(clipMin < 0f ? "never" : clipMin.ToString("0.0"))} min, raids {raids}, deaths {deaths}, shots fired {fired} (bot-sent {shots}), min hp {minHp:0}, min warmth {minWarm:0} s, errors {errors}");
             foreach (var e in errs) Log("  error: " + e);
             Done(0);
         }

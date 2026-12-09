@@ -441,6 +441,7 @@ namespace GrandEngine
             else if (Full) Hint = Pack.FullSlots;
             else if (FieldBurner.HintFor(this) is string burnerHint) Hint = burnerHint; // R5
             else if (Sledge.HintFor(this) is string sledgeHint) Hint = sledgeHint; // R4
+            else if (SetDown.Prompt(this) is string setHint) Hint = setHint; // SET-1: "3: Stove"
             else Hint = "";
 
             bool holdingB = Builder.I && Builder.I.InHandB; // PF-3 item 9: a building in hand: left mouse places, R turns the ghost (the Builder)

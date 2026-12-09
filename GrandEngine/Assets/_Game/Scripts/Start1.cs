@@ -175,6 +175,7 @@ namespace GrandEngine
         {
             if (!On || !en) return;
             Ring1Make.StepPop(dt); // START-1b: the NEW RECIPE line once a recipe can be made
+            if (SetDown.On) return; // SET-1: the stove and the bunk wait in the sack; the player sets them down like any building (SetDown)
             var stoveT = ColdRule.On ? Grid.ToTile(ColdRule.SetDownAt(en)) : HomeHeat.Tile; // PLAY3-4: anywhere (in front of the player) under the one rule
             if (en.CountOf(OreType.HomeStove) > 0 && HomeHeat.I == null && Grid.At(stoveT) == null)
             {
@@ -196,6 +197,16 @@ namespace GrandEngine
             if (!On) return;
             if (LitT >= 0f) { LitT += dt; return; }
             if (HomeHeat.I != null && HomeHeat.I.Lit) { LitT = 0f; Telemetry.Log("zero_stove_lit"); }
+        }
+
+        // SET-1: the tiles the made bunk lies on (1 x 2.1 m along z): nothing else is set down there
+        public static readonly Vector2Int[] BunkSpan = { new Vector2Int(0, -1), Vector2Int.zero, new Vector2Int(0, 1) };
+        public static bool BunkCovers(Vector2Int origin, int size)
+        {
+            if (!On || !BunkBuilt) return false;
+            var bt = Grid.ToTile(Ring1.BunkPos);
+            foreach (var o in BunkSpan) { var d = bt + o - origin; if (d.x >= 0 && d.y >= 0 && d.x < size && d.y < size) return true; }
+            return false;
         }
 
         public static void MakeBunk()

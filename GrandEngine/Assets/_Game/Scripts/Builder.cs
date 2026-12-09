@@ -371,6 +371,7 @@ namespace GrandEngine
             {
                 float mh = Layout.MapHalf - SizeOf(k);
                 if (Mathf.Abs(origin.x) > mh || Mathf.Abs(origin.y) > mh) return "Past the edge of the ground";
+                if (Start1.BunkCovers(origin, sz)) return "Tile is taken"; // SET-1: the bunk lies there
                 if (k != BKind.Belt && Engineer.I && !Engineer.I.Dead) // PF-7 item 2: not on the Engineer's own tile (belts may run under him, as in Factorio)
                 {
                     var me = Grid.ToTile(Engineer.I.transform.position) - origin;
