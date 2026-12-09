@@ -16,7 +16,7 @@ namespace GrandEngine
         public static void Build()
         {
             Knobs.Reload(); // the layout knobs are read below, before Pacing.Begin
-            Start1.Saved = Ring1Save.PeekZero(); // START-1: likewise for the zero start
+            Start1.Saved = Ring1Save.PeekZero(); Craft.Reload(); // START-1: likewise for the zero start (the pick and bench rows follow it)
             Ring1.SavedPlain = Ring1Save.PeekPlain(); // BASE-0b: a saved world says itself whether the engine stands, whatever the knob
             Layout.BeginWorld(); // Z2 tray upgrades start shut
             EngineCore.R = Mathf.FloorToInt(15 * Layout.Scale + 0.5f); // layout test bed: 23 at 1.5x

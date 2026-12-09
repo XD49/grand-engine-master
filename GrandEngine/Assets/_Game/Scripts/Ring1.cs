@@ -22,7 +22,7 @@ namespace GrandEngine
         public static int PlainForTest = -1; // the stills tool: 1 = plain, 0 = not, -1 = the knob (a new world reloads the knobs)
         // BASE-0b: a saved world carries its own answer (Ring1Save.PeekPlain, read before the world is built): 1 / 0, -1 = no save
         public static int SavedPlain = -1;
-        public static bool Plain => On && (Start1.On || SavedPlain >= 0 ? SavedPlain == 1 : PlainForTest >= 0 ? PlainForTest == 1 : kPlain.I == 1);
+        public static bool Plain => On && (Start1.On || (SavedPlain >= 0 ? SavedPlain == 1 : PlainForTest >= 0 ? PlainForTest == 1 : kPlain.I == 1));
         public static float StartFuelS => Mathf.Max(0f, Knobs.Get("ring1_start_fuel_s", 90f));
         public static float PlainBurnS => Mathf.Max(1f, Knobs.Get("ring1_plain_burn_s", 40f)); // a coal burns faster on a plain start
         // BASE-0b: a new plain world starts you beside the fire, facing it (a wake is still at the bunk)

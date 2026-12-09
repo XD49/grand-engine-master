@@ -15,6 +15,7 @@ namespace GrandEngine.Tests
             FreshStatics.Begin(); Grid.Clear(); Knobs.Reload(); Building.SleepOn = true; Ring1.OnForTest = 1; Start1.Saved = -1; Ring1.SavedPlain = -1;
             Cmds.Reset(); Players.Reset(); Sack.Reset(); FieldBurner.Reset(); Campfire.Reset(); Bench.Reset(); Heat.Points.Clear(); Stove.Stoves.Clear(); HomeHeat.I = null;
             Raider.All.Clear(); Gleaner.All.Clear(); Raider.PackReset(); Ring1Visits.Reset(); OrePatches.Clear(); Craft.Queue.Clear(); Ring1Make.Held.Clear();
+            System.Array.Clear(GameState.Stock, 0, GameState.Stock.Length); GameState.Catalysts = 0; // other fixtures leave stock behind (it takes pocket slots)
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
         }
         [TearDown] public void Down()
@@ -33,7 +34,7 @@ namespace GrandEngine.Tests
         static void Zero(bool on)
         {
             Knobs.Set("ring1_start_zero", on ? 1 : 0); Start1.OnForTest = on ? 1 : 0;
-            Craft.Reload(); // the pick and bench take wood under the knob (Inv1.Patch)
+            Craft.Reload(); Fight.ResetAmmo(); // the pick and bench take wood under the knob (Inv1.Patch); the ammo of this start
         }
         void StandAt(Vector3 p) { if (!en) { en = Engineer.Make(p); Engineer.I = en; } en.transform.position = p; }
         static float Flat(Vector3 a, Vector3 b) { var v = a - b; v.y = 0f; return v.magnitude; }
