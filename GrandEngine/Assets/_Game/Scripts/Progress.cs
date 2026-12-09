@@ -278,7 +278,7 @@ namespace GrandEngine
 
         // v7: one click plans the whole chain (bars -> gears -> belt), Factorio-style. Ingredients are taken when queued;
         // inner steps feed the next step, only the last one lands in your stack or stock.
-        public class Job { public Recipe r; public bool inner; public int group; public List<OreType> taken, surplus; public BKind[] bins; public List<BKind> spareB; public Sledge.Sled sled; } // surplus: C1-5 review
+        public class Job { public Recipe r; public bool inner; public int group; public List<OreType> taken, surplus; public BKind[] bins; public List<BKind> spareB; public Sledge.Sled sled; public List<OreType> outs; } // outs: SLED-2, what a finished craft still has to hand out (it waits in the maker) // surplus: C1-5 review
         public static readonly List<Job> Queue = new List<Job>();
         public static float T;
         static int nextGroup;
@@ -322,6 +322,7 @@ namespace GrandEngine
         {
             var inv = new int[Ore.All.Length]; var en = Engineer.I;
             if (en) foreach (var t in en.carry) inv[(int)t]++;
+            if (SledRoute.On && SledRoute.Hooked(en) is Sledge.Sled hs) foreach (var t in hs.load) inv[(int)t]++; // SLED-2 B: then the sledge you pull
             if (Inv1.On) foreach (var c in Inv1.BenchChests(en, r)) foreach (var t in c.items) inv[(int)t]++; // INV-1: chests by your bench (a hand recipe: the sack only)
             return inv;
         }
@@ -394,13 +395,13 @@ namespace GrandEngine
                 if (i == (int)r.item && !r.building) use += 0; // the final output isn't in inv
                 for (int k = 0; k < use; k++)
                 {
-                    if (!Inv1.On) en.Take((OreType)i, 1);
+                    if (!Inv1.On) { if (!en.Take((OreType)i, 1)) SledRoute.TakeFromHooked(en, (OreType)i); }
                     else if (Inv1.TakeForCraft(en, (OreType)i, r, out var ch) && ch != null) { (fromChest ??= new List<(OreType, Chest)>()).Add(((OreType)i, ch)); continue; } // a chest's item is not refunded to the sack on a cancel
                     taken.Add((OreType)i);
                 }
             }
             // INV-1: no room for what it makes: refused, everything goes back where it was ("Sack full"); big machines: a sledge or the home stock (BenchWhy)
-            if (Inv1.On && (r.building ? !Inv1.Fits(r.kind, r.amount, en) : !Inv1.Fits(r.item, r.amount, en)))
+            if (Inv1.On && !SledRoute.On && (r.building ? !Inv1.Fits(r.kind, r.amount, en) : !Inv1.Fits(r.item, r.amount, en))) // SLED-2: no refusal, it routes or waits in the maker
             {
                 foreach (var t in taken) en.Add(t);
                 if (fromChest != null) foreach (var (t, c) in fromChest) c.Take(t, c.origin);
@@ -431,12 +432,13 @@ namespace GrandEngine
         {
             if (i < 0 || i >= Queue.Count) return;
             int g = Queue[i].group; bool head = false;
+            foreach (var q0 in Queue) if (q0.group == g && q0.outs != null) return; // SLED-2: made already, waiting for room: nothing to cancel
             var en = Engineer.I;
             for (int j = Queue.Count - 1; j >= 0; j--)
             {
                 var q = Queue[j]; if (q.group != g) continue;
                 if (j == 0) head = true;
-                if (q.taken != null && en) foreach (var t in q.taken) Inv1.Give(en, t); // INV-1: what does not fit drops at your feet (knob off: en.Add)
+                if (q.taken != null && en) foreach (var t in q.taken) if (!SledRoute.On || !SledRoute.Give(en, t)) Inv1.Give(en, t); // INV-1: what does not fit drops at your feet (knob off: en.Add); SLED-2: routed first
                 if (q.bins != null) foreach (var k in q.bins) GameState.Stock[(int)k]++; // M1 v2 C1-2
                 if (!q.inner && q.r.building) GameState.Bought[(int)q.r.kind] = Mathf.Max(0, GameState.Bought[(int)q.r.kind] - 1);
                 Queue.RemoveAt(j);
@@ -451,10 +453,20 @@ namespace GrandEngine
             T += dt;
             var q = Queue[0];
             if (T < q.r.time) return;
+            if (!q.inner && SledRoute.On && !(q.r.building && Inv1.On && Inv1.IsBig(q.r.kind))) // SLED-2 A: sack, hooked sledge, nearest chest, else it waits here
+            {
+                q.outs ??= SledRoute.Outs(q);
+                while (q.outs.Count > 0 && SledRoute.Give(Engineer.I, q.outs[0])) q.outs.RemoveAt(0);
+                if (q.outs.Count > 0) { T = q.r.time; return; }
+                T = 0; Queue.RemoveAt(0);
+                if (q.spareB != null) foreach (var k in q.spareB) GameState.Stock[(int)k]++;
+                Telemetry.Log("craft_done", "recipe", q.r.name); SimCues.Fire(Cue.Craft);
+                return;
+            }
             T = 0;
             Queue.RemoveAt(0);
             if (q.inner) return; // fed straight into the next step
-            if (q.r.building && Inv1.On && Inv1.IsBig(q.r.kind)) Inv1.Land(q.r.kind, q.r.amount, q.sled); // INV-1: onto the sledge by the bench, else home stock
+            if (q.r.building && Inv1.On && Inv1.IsBig(q.r.kind)) Inv1.Land(q.r.kind, q.r.amount, SledRoute.On && SledRoute.SledFits(SledRoute.Hooked(Engineer.I), Ore.OfKind(q.r.kind)) ? SledRoute.Hooked(Engineer.I) : q.sled); // SLED-2: the sledge you pull first // INV-1: onto the sledge by the bench, else home stock
             else if (q.r.building) GameState.Stock[(int)q.r.kind] += q.r.amount;
             else { var en = Engineer.I; if (en) for (int k = 0; k < q.r.amount; k++) en.Add(q.r.item); }
             if (q.surplus != null && Engineer.I) foreach (var t in q.surplus) Engineer.I.Add(t);
@@ -463,6 +475,7 @@ namespace GrandEngine
         }
 
         public static float Progress => Queue.Count == 0 ? 0 : T / Queue[0].r.time;
+        public static bool Waiting => Queue.Count > 0 && Queue[0].outs != null; // SLED-2: the head craft is made but has nowhere to go (sack, sledge, chests all full)
     }
 
     // The quickbar: 10 slots, each holds an item id (Pack.cs: a building kind, a carried item, a clip, the gun) or -1.

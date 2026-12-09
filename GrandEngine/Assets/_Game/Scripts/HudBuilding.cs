@@ -16,7 +16,7 @@ namespace GrandEngine
         public static bool Openable(Building b) => (b is Chest && !(b is Campfire)) || b is Drill || b is Inserter || b is EngineDock || b is Lab || b is Smelter || b is BurnerDrill || b is Tap || b is GroundShaft || b is Assembler; // C1-4: + Tap, Ground Shaft; PF-4: + the Fitter (its recipe book)
         public static void OpenWindow(Building b)
         {
-            Open = b; InvOpen = TechOpen = false; Book = null; openFrame = Time.frameCount;
+            Open = b; InvOpen = TechOpen = false; Book = null; SledOpen = null; openFrame = Time.frameCount; // SLED-1: the sledge panel comes with it (SledBelow)
             Telemetry.Log("window", "name", b.kind == BKind.Chest ? "chest" : b is EngineDock ? "engine" : b.kind.ToString().ToLower());
         }
 
@@ -56,6 +56,7 @@ namespace GrandEngine
             else if (b is Assembler fa) FitterWindow(fa, reach, s, x, ref y, w);
             HeatLine(b, s, x, ref y, w);
             GUI.Label(new Rect(x, p.yMax - 30 * s, w, 24 * s), split ? "Click a slot: take all of it back   Right-click: 10   ESC close" : "Click: all of a kind   Right-click: 10   ESC close", small);
+            SledBelow(all, s); // SLED-1: the sledge panel under a container window (hooked, or parked within ring1_sled_window_m)
         }
 
         // M1 v2 C1-4: the Tap window (heat given / most, its coal) and, for a Shaft or any building that needs heat, its network
@@ -98,14 +99,15 @@ namespace GrandEngine
                 ev.Use();
                 if (!fits) continue;
                 if (!reach) { Say("Too far: walk closer"); continue; }
-                int m = ev.shift ? Item.Count(id) : ev.button == 1 ? (st.n + 1) / 2 : st.n;
+                int m = SledWin.On ? (ev.control ? Item.Count(id) : ev.button == 1 ? (st.n + 1) / 2 : st.n) // SLED-1: Shift = the stack, Ctrl = all of that kind
+                    : ev.shift ? Item.Count(id) : ev.button == 1 ? (st.n + 1) / 2 : st.n;
                 Cmds.Put(b.id, asOre.Value, m, Via.Window); // window_put is logged when it applies
             }
-            GUI.Label(new Rect(x0, a.yMax - 54 * s, a.width - 28 * s, 48 * s), "Click: put the stack in   Right-click: half\nShift + click: all of that kind", small);
+            if (!(SledWin.On && HudLean.On)) GUI.Label(new Rect(x0, a.yMax - 54 * s, a.width - 28 * s, 48 * s), SledWin.On ? "Click / Shift + click: put the stack in   Right-click: half\nCtrl + click: all of that kind" : "Click: put the stack in   Right-click: half\nShift + click: all of that kind", small);
         }
 
         // A row of item slots. Returns the clicked item and how many (all or 10), or null.
-        OreType? ItemRow(List<OreType> items, float s, float x, ref float y, float w, string empty, string verb)
+        OreType? ItemRow(List<OreType> items, float s, float x, ref float y, float w, string empty, string verb, Building rowB = null)
         {
             float slot = 58 * s, gap = 4 * s;
             int per = Mathf.Max(1, Mathf.FloorToInt(w / (slot + gap)));
@@ -118,6 +120,7 @@ namespace GrandEngine
                 int c = 0; foreach (var o in items) if (o == kinds[i]) c++;
                 Slot(r, Ore.Color(kinds[i]), Short(kinds[i]), c.ToString(), false);
                 Hover(r, $"{Ore.Name(kinds[i])} x{c}\nClick: {verb} all   Right-click: {verb} 10");
+                if (rowB != null && SledMod(r, rowB, kinds[i], c, -1)) continue; // SLED-1: Shift / Ctrl + click
                 int k = Clicked(r);
                 if (k >= 0) { got = kinds[i]; lastCount = k == 0 ? c : Mathf.Min(10, c); }
             }
@@ -148,7 +151,7 @@ namespace GrandEngine
         void ChestWindow(Chest ch, Engineer en, bool reach, float s, float x, ref float y, float w)
         {
             GUI.Label(new Rect(x, y, w, 24 * s), $"Inside {ch.items.Count}/{ch.Limit}" + (ch.Filtered ? "   (filtered)" : ""), small); y += 26 * s;
-            var pick = ItemRow(ch.items, s, x, ref y, w, "Empty.", "take");
+            var pick = ItemRow(ch.items, s, x, ref y, w, "Empty.", "take", ch);
             if (pick != null && reach) Cmds.TakeOut(ch.id, pick.Value, lastCount, Via.Window); // C4 P3: putting in is the pack side (left)
             GUI.Label(new Rect(x, y, w, 24 * s), "Accepts (none lit = anything). Inserters and your hand obey this:", small); y += 26 * s;
             var cf = (bool[])ch.Filter.Clone();
@@ -166,7 +169,7 @@ namespace GrandEngine
             else if (now == null) st += "   Pick research in the tech tree (T). Each unit eats its plugs (and cams) from a lab as it starts.";
             GUI.Label(new Rect(x, y, w, 44 * s), st, small); y += 48 * s;
             GUI.Label(new Rect(x, y, w, 24 * s), "Inside (click to take back)", small); y += 26 * s;
-            var pick = ItemRow(lab.items, s, x, ref y, w, "Empty.", "take");
+            var pick = ItemRow(lab.items, s, x, ref y, w, "Empty.", "take", lab);
             if (pick != null && reach) Cmds.TakeOut(lab.id, pick.Value, lastCount, Via.Window);
         }
 
@@ -201,6 +204,7 @@ namespace GrandEngine
                 }
                 if (!r.Contains(ev.mousePosition)) continue;
                 Hover(r, i == 0 ? "Ore slot: iron ore, copper ore or stone (one kind at a time)" : i == 1 ? "Fuel slot: coal" : "Output: iron bars, copper bars or bricks");
+                if (have.HasValue && SledMod(r, sm, have.Value, n, i)) continue; // SLED-1
                 if (ev.type != EventType.MouseDown || !have.HasValue) continue;
                 ev.Use();
                 if (!reach) { Say("Too far: walk closer"); continue; }
@@ -280,6 +284,7 @@ namespace GrandEngine
                 }
                 if (!r.Contains(ev.mousePosition)) continue;
                 Hover(r, i == 0 ? "Fuel slot: coal" : "Mined ore waiting (a belt, smelter or chest on the orange lip takes it)");
+                if (have.HasValue && SledMod(r, bd, have.Value, n, i)) continue; // SLED-1
                 if (ev.type != EventType.MouseDown || !have.HasValue) continue;
                 ev.Use();
                 if (!reach) { Say("Too far: walk closer"); continue; }

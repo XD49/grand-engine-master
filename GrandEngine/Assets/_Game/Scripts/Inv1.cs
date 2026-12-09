@@ -163,6 +163,7 @@ namespace GrandEngine
         {
             from = null;
             if (en && en.Take(t, 1)) return true;
+            if (SledRoute.TakeFromHooked(en, t)) return true; // SLED-2 B: then the sledge you pull (refunds go back through SledRoute)
             foreach (var c in BenchChests(en, r)) { int i = c.items.LastIndexOf(t); if (i >= 0) { c.TakeAt(i); from = c; return true; } }
             return false;
         }
@@ -192,18 +193,18 @@ namespace GrandEngine
         // machines of kind k on a sledge within inv1_sledge_m of p (they can be placed from there)
         public static int OnSledge(BKind k, Vector3 p)
         {
-            if (!On) return 0;
-            int n = 0; float m2 = SledgeM * SledgeM; var t = Ore.OfKind(k);
-            foreach (var s in Sledge.All) if (Flat2(s.pos, p) <= m2) foreach (var u in s.load) if (u == t) n++;
+            if (!On && !SledRoute.On) return 0;
+            int n = 0; var t = Ore.OfKind(k);
+            foreach (var s in Sledge.All) if (SledRoute.BuildsFrom(s, p, SledgeM)) foreach (var u in s.load) if (u == t) n++;
             return n;
         }
         public static int OnSledgeNear(BKind k) => Engineer.I ? OnSledge(k, Engineer.I.transform.position) : 0; // the build bar count
         // placing a building uses one: the home stock first, else a machine off a sledge near p
         public static void UseBuilt(BKind k, Vector3 p)
         {
-            if (GameState.Stock[(int)k] > 0 || !On) { GameState.Stock[(int)k]--; return; }
-            float m2 = SledgeM * SledgeM; var t = Ore.OfKind(k);
-            foreach (var s in Sledge.All) if (Flat2(s.pos, p) <= m2) { int i = s.load.LastIndexOf(t); if (i >= 0) { s.load.RemoveAt(i); Sledge.Version++; return; } }
+            if (GameState.Stock[(int)k] > 0 || (!On && !SledRoute.On)) { GameState.Stock[(int)k]--; return; }
+            var t = Ore.OfKind(k);
+            foreach (var s in Sledge.All) if (SledRoute.BuildsFrom(s, p, SledgeM)) { int i = s.load.LastIndexOf(t); if (i >= 0) { s.load.RemoveAt(i); Sledge.Version++; return; } } // SLED-2 C: the sledge you pull too
             GameState.Stock[(int)k]--; // (the check said there was one)
         }
 
