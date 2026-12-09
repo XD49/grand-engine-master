@@ -60,7 +60,7 @@ namespace GrandEngine
             return p.sqrMagnitude <= BuildCircle.BaseM * BuildCircle.BaseM;
         }
         // null = allowed (called after the build-circle check passed)
-        public static string Why(BKind k, Vector2Int origin, int size) => !On || FieldKind(k) || AtHome(origin, size) ? null : HomeOnly;
+        public static string Why(BKind k, Vector2Int origin, int size) => !On || FieldKind(k) || (k == BKind.Turret && Turret1.On) || AtHome(origin, size) ? null : HomeOnly; // TUR-1: the ring 1 turret says its own home line (Turret1.PlaceWhy)
     }
 
     public static partial class Cmds
