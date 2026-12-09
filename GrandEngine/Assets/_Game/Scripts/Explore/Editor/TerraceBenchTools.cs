@@ -26,7 +26,7 @@ namespace GrandEngine.Explore
             // ring1_terrain_bench 1: Play in the game scene opens the bench instead (editor only; the knob ships 0)
             EditorApplication.playModeStateChanged += st =>
             {
-                if (st != PlayModeStateChange.EnteredPlayMode || Knobs.Get("ring1_terrain_bench", 0f) < 0.5f || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Graybox") return;
+                if (st != PlayModeStateChange.EnteredPlayMode || Mathf.RoundToInt(Knobs.Get("ring1_terrain_bench", 0f)) != 1 /* TERRAIN-2: 2 = the valley */ || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Graybox") return;
                 EditorSceneManager.LoadSceneInPlayMode(ScenePath, new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
             };
             if (!SessionState.GetBool(Flag, false)) return;
