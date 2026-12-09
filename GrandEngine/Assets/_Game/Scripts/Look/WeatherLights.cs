@@ -45,7 +45,7 @@ namespace GrandEngine
         void Scan()
         {
             fires.RemoveAll(f => !f.at);
-            foreach (var v in Object.FindObjectsByType<HomeHeatView>(FindObjectsSortMode.None)) Add(v.transform, "HomeHeatEmber", Vector3.up * 1.4f);
+            foreach (var v in Object.FindObjectsByType<HomeHeatView>(FindObjectsSortMode.None)) if (!v.Art) Add(v.transform, "HomeHeatEmber", v.SmokeOff); // ART-IN-2: the model has its own ChimneySmoke
             foreach (var v in Object.FindObjectsByType<FieldBurnerView>(FindObjectsSortMode.None)) Add(v.transform, "Ember", Vector3.up * 1f);
             var bench = Object.FindAnyObjectByType<Explore.ExploreBench>();
             if (bench != null) foreach (var b in bench.Bowls) { var bb = b; if (bb.ember) AddAt(bb.ember, () => bb.on, Vector3.up * 0.3f); }
@@ -114,7 +114,7 @@ namespace GrandEngine
             r.sortingFudge = 10f;
             return ps;
         }
-        static Material SmokeMat()
+        public static Material SmokeMat()
         {
             if (smokeMat) return smokeMat;
             const int n = 32; var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };

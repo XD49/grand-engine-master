@@ -129,7 +129,7 @@ namespace GrandEngine.Raider4Bench
         public void Init(Transform bodyT, Vector3 at, float yaw)
         {
             body = bodyT; head = Find(body, "Head");
-            baseY = body.position.y - GroundY(body.position);
+            baseY = body.position.y - transform.position.y; // TERR-1: the body's rest height over its own root (was: over the ground at the world origin, wrong on hills; the same number on flat ground)
             Quaternion fi = Quaternion.Inverse(Quaternion.Euler(0f, transform.eulerAngles.y, 0f)); Vector3 o = body.position;
             Vector3 F(Vector3 w) => fi * (w - o);
             bodyRest = fi * body.rotation; headRest = Quaternion.Inverse(body.rotation) * head.rotation;

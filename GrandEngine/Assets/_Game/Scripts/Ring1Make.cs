@@ -64,7 +64,7 @@ namespace GrandEngine
             Fight.Clips += k; PileClips -= k;
             if (s + c + k == 0) return;
             Telemetry.Log("pile_take", "scrap", s, "coal", c, "clips", k);
-            Sack.RaisePicked(s + c + k, Ring1.ScrapPos, s >= c ? OreType.Scrap : OreType.Coal);
+            Sack.RaisePicked(s + c + k, Ring1.ScrapMake ? Ring1.ScrapMake.position : Ring1.ScrapPos, s >= c ? OreType.Scrap : OreType.Coal);
         }
     }
 }
