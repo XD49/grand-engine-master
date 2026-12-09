@@ -50,13 +50,19 @@ namespace GrandEngine.Tests
         // LOOK-1b: a shot's flash lights make no pool (they whited out the snow), and no light's pool is brighter than the cap
         [Test] public void Shot_flash_makes_no_pool_unless_asked()
         {
+            // other fixtures can leave point lights in the edit scene: put them away for this test, so only the fire and the flash count
+            var away = new System.Collections.Generic.List<GameObject>();
+            foreach (var o in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (o.gameObject != lightGo && o.gameObject.activeSelf && o.transform.root != look.transform.root) { away.Add(o.gameObject); o.gameObject.SetActive(false); }
             var fl = new GameObject("Muzzle"); fl.transform.position = new Vector3(1f, 1f, 1f); var l = fl.AddComponent<Light>(); l.type = LightType.Point; l.range = 5f; l.intensity = 14f;
-            var cam = camGo.GetComponent<Camera>();
-            Knobs.Set("ring1_look_v2", 1f); look.Step(cam, 1f);
-            Assert.AreEqual(1, look.Pools, "only the fire, not the muzzle flash");
-            Knobs.Set("ring1_look_pool_flash", 1f); look.Step(cam, 2f);
-            Assert.AreEqual(2, look.Pools, "with the knob at 1 the flash is a pool again");
-            Object.DestroyImmediate(fl);
+            try
+            {
+                var cam = camGo.GetComponent<Camera>();
+                Knobs.Set("ring1_look_v2", 1f); look.Step(cam, 1f);
+                Assert.AreEqual(1, look.Pools, "only the fire, not the muzzle flash");
+                Knobs.Set("ring1_look_pool_flash", 1f); look.Step(cam, 2f);
+                Assert.AreEqual(2, look.Pools, "with the knob at 1 the flash is a pool again");
+            }
+            finally { Object.DestroyImmediate(fl); foreach (var g in away) if (g) g.SetActive(true); }
         }
         [Test] public void A_bright_light_pool_is_capped()
         {
