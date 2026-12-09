@@ -46,7 +46,7 @@ In `GrandEngine/Assets/_Game/Resources/Data/knobs.csv`; change them before Play.
 | You want a raid soon | `ring1_first_visit_min_s`, `ring1_visit_base_s`, `ring1_visit_min_s` (all three) | 720 / 360 / 180 |
 | The raider is too fast / too hard | `ring1_enemy_speed`, `ring1_enemy_hits` | 7 / 5 |
 | The bite comes too fast to step back | `ring1_enemy_windup_s` | 0.3 |
-| The raider is hard to see in the dark | `ring1_enemy_min_lit` (try 0.25), `ring1_enemy_rim` | 0.15 / 0.25 |
+| The raider is hard to see in the dark | `ring1_enemy_min_lit` (try 0.3), `ring1_enemy_rim` | 0.22 / 0.25 |
 | The bite warning too strong / weak | `ring1_enemy_tell_eye`, `ring1_enemy_tell_eye_size`, `feel_tell_vol` | 3 / 3 / 0.9 |
 | You freeze too fast / the base goes cold too soon | `ring1_warm_s`, `ring1_home_fuel_start` | 90 / 10 |
 | Raids too big | `ring1_visit_grow` (0 = always 1) | 1 |
@@ -56,6 +56,6 @@ In `GrandEngine/Assets/_Game/Resources/Data/knobs.csv`; change them before Play.
 
 - The home fire runs out at about minute 20 if you never feed it.
 - An undefended raider can take the whole base in one raid.
-- Far from the base lights the raider is still dark at 20 m (better than this morning, not great).
-- A raider's last 20 m takes about 3 s: stand where you can see it coming.
+- Far from the base lights the raider is dim at 20 m: you see its shape and legs, not detail.
+- A raider's last 20 m takes about 3 s: stand where you can see it coming. Two raiders on you at once bite in turns: about 3 s from full health to down if you stand still.
 - Nobody has listened at real volume: tell us what is too loud or too quiet.
