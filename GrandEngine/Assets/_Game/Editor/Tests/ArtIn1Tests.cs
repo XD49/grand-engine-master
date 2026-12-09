@@ -96,26 +96,11 @@ namespace GrandEngine.Tests
         }
 
         // ---- home heat: the fuel needle, lit / out atlas swap, the light at the fire mouth, the smoke at HH_Smoke ----
-        [Test] public void HomeHeatNeedleFollowsTheFuel()
-        {
-            ArtOn();
-            var h = HomeHeat.Make(O); var v = (HomeHeatView)Views.Get(h.id);
-            Assert.IsNotNull(v.Art); Assert.IsNull(v.transform.Find("HomeHeat"), "no grey box under the model");
-            var n = v.Needle; Assert.IsNotNull(n); Assert.AreEqual("HH_FuelNeedle", n.name);
-            Vector3 Tip() => n.position + n.rotation * Vector3.forward * 0.2f; // the needle's length runs along its +Z (Z-up inside)
-            h.items.Clear(); h.burnLeft = 0f; Draw(v); var empty = Tip(); var emptyUp = n.rotation * Vector3.forward;
-            while (h.Coal < h.StoveCap) h.items.Add(OreType.Coal); h.burnLeft = h.StoveBurnS; Draw(v); var full = Tip(); var fullUp = n.rotation * Vector3.forward;
-            Assert.AreEqual(160f, Vector3.Angle(emptyUp, fullUp), 2f, "empty to full sweeps 160 degrees");
-            Assert.Less(Mathf.Abs(emptyUp.z), 0.05f, "it turns on the dial's face (no tilt out of it)");
-            Assert.Less(empty.x, full.x, "empty leans left (-X), full right, as the grey dial did");
-            h.items.Clear(); h.burnLeft = h.StoveBurnS * 0.5f * (h.StoveCap + 1); Draw(v);
-            Assert.AreEqual(0f, Vector3.Angle(Vector3.up, n.rotation * Vector3.forward), 3f, "half full stands straight up");
-        }
         [Test] public void HomeHeatLitAndOut()
         {
             ArtOn();
             var h = HomeHeat.Make(O); var v = (HomeHeatView)Views.Get(h.id);
-            var r = v.Art.GetComponentsInChildren<Renderer>(true);
+            var r = System.Array.FindAll(v.Art.GetComponentsInChildren<Renderer>(true), x => !(x is ParticleSystemRenderer) && !x.name.StartsWith("HH_Fuel_") && x.name != "HH_VentPlate"); // the body (vents: own test)
             var lamp = v.GetComponentInChildren<Light>(true); var ember = v.transform.Find("HomeHeatEmber").gameObject;
             h.on = true; h.burnLeft = 10f; Assert.IsTrue(h.Lit); Draw(v);
             foreach (var x in r) { StringAssert.EndsWith("atlas_512", x.sharedMaterial.GetTexture("_BaseMap").name); Assert.IsTrue(x.sharedMaterial.IsKeywordEnabled("_EMISSION"), "the mask glows"); }
@@ -204,28 +189,63 @@ namespace GrandEngine.Tests
         static float Dist(Color a, Color b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b);
         static int Count(Transform t, string name) { int n = 0; foreach (Transform c in t) if (c.name == name) n++; return n; }
 
-        // ---- home heat fuel read without the dial (v01c): five slots or a coal pile, whichever nodes exist; none = no error ----
-        [Test] public void HomeHeatSlotsLightBottomUp()
+        // ---- ART-IN-2: home heat v01c vents (director-locked): five slots, bottom up by the fuel share, the bottom one pulses alone, dark when out ----
+        [Test] public void HomeHeatVentsFollowTheFuel()
         {
             ArtOn();
             var h = HomeHeat.Make(O); var v = (HomeHeatView)Views.Get(h.id);
-            Object.DestroyImmediate(BaseArt.Node(v.Art.transform, "HH_FuelNeedle").gameObject);
-            for (int i = 1; i <= 5; i++) { var c = GameObject.CreatePrimitive(PrimitiveType.Cube); c.name = "HH_Fuel_" + i; c.transform.SetParent(v.Art.transform, false); }
-            v.FindFuel(); Assert.IsNull(v.Needle); Assert.AreEqual(5, v.Slots.Length);
+            Assert.IsNull(v.Needle, "v01c has no dial"); Assert.IsNotNull(v.Slots); Assert.AreEqual(5, v.Slots.Length);
+            for (int i = 0; i < 5; i++) Assert.AreEqual("HH_Fuel_" + (i + 1), v.Slots[i].name);
+            Assert.Less(v.Slots[0].position.y, v.Slots[4].position.y, "HH_Fuel_1 is the bottom");
+            var plate = BaseArt.Node(v.Art.transform, "HH_VentPlate").GetComponent<Renderer>();
+            StringAssert.EndsWith("parts_128", plate.sharedMaterial.GetTexture("_BaseMap").name, "the vent plate keeps Art's parts texture");
             int Lit() { int n = 0; foreach (var t in v.Slots) if (t.GetComponent<Renderer>().sharedMaterial.name == "ART1_HomeHeat_slot") n++; return n; }
-            void Fuel(float k) { h.items.Clear(); h.burnLeft = k * (h.StoveCap + 1) * h.StoveBurnS; Draw(v); }
-            Fuel(0f); Assert.AreEqual(0, Lit(), "empty: none");
-            Fuel(0.1f); Assert.AreEqual(1, Lit(), "nearly empty: the bottom one"); Assert.AreEqual("ART1_HomeHeat_slot", v.Slots[0].GetComponent<Renderer>().sharedMaterial.name, "HH_Fuel_1 is the bottom");
-            Assert.IsTrue(v.Slots[0].GetComponent<Renderer>().HasPropertyBlock(), "it pulses");
-            Fuel(0.5f); Assert.AreEqual(3, Lit()); Assert.IsFalse(v.Slots[0].GetComponent<Renderer>().HasPropertyBlock(), "no pulse with more left");
+            void Fuel(float k) { h.on = true; h.items.Clear(); h.burnLeft = k * (h.StoveCap + 1) * h.StoveBurnS; Draw(v); }
+            Fuel(0.1f); Assert.IsTrue(h.Lit); Assert.AreEqual(1, Lit(), "nearly empty: the bottom one");
+            Assert.AreEqual("ART1_HomeHeat_slot", v.Slots[0].GetComponent<Renderer>().sharedMaterial.name);
+            Assert.IsTrue(v.Slots[0].GetComponent<Renderer>().HasPropertyBlock(), "alone, it pulses");
+            Fuel(0.5f); Assert.AreEqual(3, Lit(), "ceil(0.5 x 5)"); Assert.IsFalse(v.Slots[0].GetComponent<Renderer>().HasPropertyBlock(), "no pulse with more left");
             Fuel(1f); Assert.AreEqual(5, Lit(), "full: all five");
-            Assert.AreEqual(0, HomeHeatView.SlotsLit(0f, 5)); Assert.AreEqual(1, HomeHeatView.SlotsLit(0.01f, 5)); Assert.AreEqual(1, HomeHeatView.SlotsLit(0.2f, 5)); Assert.AreEqual(2, HomeHeatView.SlotsLit(0.21f, 5)); Assert.AreEqual(5, HomeHeatView.SlotsLit(1f, 5));
+            h.items.Clear(); h.burnLeft = 0f; h.items.Add(OreType.Coal); h.on = false; Draw(v);
+            Assert.IsFalse(h.Lit); Assert.AreEqual(0, Lit(), "out: all dark, even with coal inside");
+            Assert.AreEqual(0, HomeHeatView.SlotsLit(0f, 5)); Assert.AreEqual(1, HomeHeatView.SlotsLit(0.2f, 5)); Assert.AreEqual(2, HomeHeatView.SlotsLit(0.21f, 5)); Assert.AreEqual(5, HomeHeatView.SlotsLit(1f, 5));
         }
+
+        // ---- ART-IN-2: chimney smoke: always with the model (weather off too), by fuel, none when out, a puff on coal ----
+        [Test] public void ChimneySmokeByFuel()
+        {
+            ArtOn(); Weather.OnForTest = 0;
+            try
+            {
+                var h = HomeHeat.Make(O); var v = (HomeHeatView)Views.Get(h.id);
+                Assert.IsNotNull(v.Smoke, "the model smokes, weather off"); var smoke = BaseArt.Node(v.Art.transform, "HH_Smoke");
+                Assert.Less(Vector3.Distance(v.Smoke.transform.position, smoke.position), 0.01f, "from HH_Smoke");
+                h.on = false; h.items.Clear(); h.burnLeft = 0f; v.Smoke.Tick(); Assert.AreEqual(0f, v.Smoke.Rate, "out: none");
+                h.on = true; h.burnLeft = 0.1f * (h.StoveCap + 1) * h.StoveBurnS; v.Smoke.Tick(); float thin = v.Smoke.Rate; Assert.Greater(thin, 0f, "wisps"); int p0 = v.Smoke.Puffs;
+                h.burnLeft = (h.StoveCap + 1) * h.StoveBurnS; v.Smoke.Tick(); Assert.Greater(v.Smoke.Rate, thin * 3f, "a full fire: a thick column");
+                Assert.AreEqual(p0 + 1, v.Smoke.Puffs, "coal in (the share jumped): one puff");
+                v.Smoke.Tick(); Assert.AreEqual(p0 + 1, v.Smoke.Puffs, "no jump: no puff");
+                var m = v.Smoke.Ps.main; float up = m.startSpeed.constantMin * m.startLifetime.constant;
+                Assert.Greater(up, 4f, "it rises several metres above the chimney");
+            }
+            finally { Weather.OnForTest = -1; }
+        }
+        [Test] public void MaterialKnobs()
+        {
+            ArtOn();
+            var root = Hold(new GameObject("t"));
+            var m = BaseArt.Make(BaseArt.Bunk, BaseArt.BunkRes, "atlas_512", root.transform).GetComponentInChildren<Renderer>().sharedMaterial;
+            Assert.AreEqual(0.1f, m.GetFloat("_Metallic"), 1e-4f, "metallic low (0.3 made the steel near-black)"); Assert.AreEqual(0.2f, m.GetFloat("_Smoothness"), 1e-4f);
+            Knobs.Set("ring1_art_metallic", 0f); Knobs.Set("ring1_art_smooth", 0.4f); Knobs.Set("ring1_art_albedo", 1.5f); BaseArt.Refilter();
+            Assert.AreEqual(0f, m.GetFloat("_Metallic"), 1e-4f); Assert.AreEqual(0.4f, m.GetFloat("_Smoothness"), 1e-4f); Assert.AreEqual(1.5f, m.GetColor("_BaseColor").r, 1e-4f);
+        }
+
+        // ---- home heat fuel read without the dial (v01c): five slots or a coal pile, whichever nodes exist; none = no error ----
         [Test] public void HomeHeatCoalPileAndNoRead()
         {
             ArtOn();
             var h = HomeHeat.Make(O); var v = (HomeHeatView)Views.Get(h.id);
-            Object.DestroyImmediate(BaseArt.Node(v.Art.transform, "HH_FuelNeedle").gameObject);
+            foreach (var n in new[] { "HH_FuelNeedle", "HH_Fuel_1", "HH_Fuel_2", "HH_Fuel_3", "HH_Fuel_4", "HH_Fuel_5" }) { var t = BaseArt.Node(v.Art.transform, n); if (t) Object.DestroyImmediate(t.gameObject); }
             v.FindFuel(); Assert.IsNull(v.Needle); Assert.IsNull(v.Slots); Assert.IsNull(v.Coal);
             h.on = true; h.burnLeft = 10f; Assert.DoesNotThrow(() => Draw(v), "no read at all: no error");
             Transform Add(string n, Vector3 at) { var t = new GameObject(n).transform; t.SetParent(v.Art.transform, false); t.localPosition = at; return t; }
@@ -252,7 +272,9 @@ namespace GrandEngine.Tests
             var root = Hold(new GameObject("t"));
             var g = BaseArt.Make(BaseArt.Bunk, BaseArt.BunkRes, "atlas_512", root.transform);
             var t = g.GetComponentInChildren<Renderer>().sharedMaterial.GetTexture("_BaseMap");
-            Assert.AreEqual(FilterMode.Point, t.filterMode, "0 = Point");
+            Assert.AreEqual(1f, Knobs.Get("ring1_art_bilinear", 0f), "ships 1 (director 12-09: smooth filtering is the standard)");
+            Assert.AreEqual(FilterMode.Bilinear, t.filterMode, "1 = Bilinear");
+            Knobs.Set("ring1_art_bilinear", 0f); BaseArt.Refilter(); Assert.AreEqual(FilterMode.Point, t.filterMode, "0 = Point");
             Knobs.Set("ring1_art_bilinear", 1f); BaseArt.Refilter(); Assert.AreEqual(FilterMode.Bilinear, t.filterMode, "1 = Bilinear");
             Knobs.Set("ring1_art_bilinear", 0f); BaseArt.Refilter(); Assert.AreEqual(FilterMode.Point, t.filterMode);
         }

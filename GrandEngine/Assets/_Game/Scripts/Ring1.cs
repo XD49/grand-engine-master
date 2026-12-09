@@ -150,8 +150,9 @@ namespace GrandEngine
         // ART-IN-1: Art's model when ring1_art_base (and ring1_art_homeheat) is 1; else the grey box exactly as before
         public GameObject Art; Renderer[] artR; Material matLit, matOut; Quaternion needle0; bool shownLit;
         // the fuel read: whichever of Art's nodes the model has (the dial is going; v01c brings slots or a coal pile)
-        public Transform[] Slots; public Transform Coal, CoalEmpty, CoalFull; Renderer[] slotR; Material slotOn; Vector3 coal0, coalP0; MaterialPropertyBlock slotMpb;
+        public Transform[] Slots; public Transform Coal, CoalEmpty, CoalFull; Renderer[] slotR; Material slotOn, slotOff; Vector3 coal0, coalP0; MaterialPropertyBlock slotMpb;
         public static int SlotsLit(float fuelK, int n) => fuelK <= 0f ? 0 : Mathf.Clamp(Mathf.CeilToInt(fuelK * n - 1e-4f), 1, n);
+        public ChimneySmoke Smoke; // ART-IN-2: the model's chimney column (null for the grey box)
         public Vector3 SmokeOff = Vector3.up * 1.4f; // where WeatherLights puffs the chimney smoke, in this view's space
         public Transform Needle => needle;
         protected override void Build()
@@ -172,7 +173,10 @@ namespace GrandEngine
             string res = BaseArt.HomeHeatRes;
             matLit = BaseArt.Mat("homeheat_lit", res + "_atlas_512", res + "_emit_512", new Color(3f, 3f, 3f));
             matOut = BaseArt.Mat("homeheat_out", res + "_atlas_512_out", null);
-            artR = Art.GetComponentsInChildren<Renderer>(true);
+            // the lit/out swap is for the body; the vent plate keeps its parts texture, the slots their own on/off
+            artR = System.Array.FindAll(Art.GetComponentsInChildren<Renderer>(true), r => !(r is ParticleSystemRenderer) && !r.name.StartsWith("HH_Fuel_") && r.name != "HH_VentPlate");
+            var plate = BaseArt.Node(Art.transform, "HH_VentPlate"); var matParts = BaseArt.Mat("homeheat_parts", res + "_parts_128", null);
+            if (plate && matParts && plate.GetComponent<Renderer>()) plate.GetComponent<Renderer>().sharedMaterial = matParts;
             // the lit flag WeatherLights reads (an empty marker now: the glow is the model's emission mask)
             ember = new GameObject("HomeHeatEmber"); ember.transform.SetParent(transform, false);
             var em = BaseArt.Node(Art.transform, "HH_Ember"); if (em) ember.transform.position = em.position;
@@ -182,6 +186,7 @@ namespace GrandEngine
             lamp.transform.position = mouth ? mouth.position + (mouth.position - new Vector3(transform.position.x, mouth.position.y, transform.position.z)).normalized * 0.3f : transform.position + Vector3.up * 2f;
             lamp.type = LightType.Point; lamp.color = new Color(1f, 0.6f, 0.3f); lamp.range = Ring1.HomeWarmM * 1.5f; lamp.intensity = 2f;
             var smoke = BaseArt.Node(Art.transform, "HH_Smoke"); if (smoke) SmokeOff = transform.InverseTransformPoint(smoke.position);
+            if (smoke) Smoke = ChimneySmoke.Make(smoke, () => H != null && H.Lit, () => H != null ? H.FuelK : 0f); // ART-IN-2: always, weather or not
             FindFuel();
             shownLit = !H.Lit; // forces the first material set
         }
@@ -196,8 +201,14 @@ namespace GrandEngine
             {
                 Slots = sl.ToArray(); slotR = new Renderer[Slots.Length]; slotMpb = new MaterialPropertyBlock();
                 for (int i = 0; i < Slots.Length; i++) slotR[i] = Slots[i].GetComponent<Renderer>();
-                slotOn = BaseArt.Mat("homeheat_slot", BaseArt.HomeHeatRes + "_atlas_512", null);
-                if (slotOn) { slotOn = new Material(slotOn) { name = "ART1_HomeHeat_slot" }; slotOn.EnableKeyword("_EMISSION"); slotOn.SetColor("_EmissionColor", new Color(3f, 1.2f, 0.25f)); }
+                                // v01c (Art): on = HH_Glow, off = HH_GlowOff; plain colours, no texture (the slot faces carry no atlas UVs we rely on)
+                var sh = Shader.Find("Universal Render Pipeline/Lit");
+                if (sh)
+                {
+                    slotOn = new Material(sh) { name = "ART1_HomeHeat_slot" }; slotOn.SetColor("_BaseColor", new Color(1f, 0.45f, 0.12f));
+                    slotOn.EnableKeyword("_EMISSION"); slotOn.SetColor("_EmissionColor", new Color(3f, 1.2f, 0.25f)); slotOn.SetFloat("_Metallic", 0f); slotOn.SetFloat("_Smoothness", 0.2f);
+                    slotOff = new Material(sh) { name = "ART1_HomeHeat_slot_off" }; slotOff.SetColor("_BaseColor", new Color(0.07f, 0.06f, 0.055f)); slotOff.SetFloat("_Metallic", 0f); slotOff.SetFloat("_Smoothness", 0.2f);
+                }
             }
             Coal = BaseArt.Node(Art.transform, "HH_Coal"); CoalEmpty = BaseArt.Node(Art.transform, "HH_CoalEmpty"); CoalFull = BaseArt.Node(Art.transform, "HH_CoalFull");
             if (Coal) { coal0 = Coal.localScale; coalP0 = Coal.localPosition; }
@@ -216,11 +227,11 @@ namespace GrandEngine
             if (Slots != null && slotOn)
             {
                 // slots light bottom-up by the fuel share (HH_Fuel_1 = bottom); the last one pulses when it is the only one left
-                int on = SlotsLit(k, Slots.Length);
+                int on = lit ? SlotsLit(k, Slots.Length) : 0; // all dark when the fire is out
                 for (int i = 0; i < Slots.Length; i++)
                 {
                     var r = slotR[i]; if (!r) continue;
-                    var m = i < on ? slotOn : (lit ? matLit : matOut); if (r.sharedMaterial != m) r.sharedMaterial = m;
+                    var m = i < on ? slotOn : slotOff; if (m && r.sharedMaterial != m) r.sharedMaterial = m;
                     if (i == 0 && on == 1)
                     {
                         float pulse = 0.35f + 0.65f * (0.5f + 0.5f * Mathf.Sin(Time.realtimeSinceStartup * Knobs.Get("ring1_art_fuel_pulse_hz", 1.5f) * 2f * Mathf.PI));
