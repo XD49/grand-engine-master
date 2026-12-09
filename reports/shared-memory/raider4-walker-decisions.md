@@ -21,3 +21,5 @@ Director, Wed 9 Dec 2026, on the four-legged raider (his own model, `ArtSource/C
 **Update, Wed 9 Dec (later):** the Unity bench exists (RAID-1 + RAID-2 by Coder 2, merged into explore/frontier-ring1 c907aa27; `Raider4Body` is the adapter). The director ordered the **swap into the game** ("I want the raider swap in"): job RAID-3 for Coder 1, right after W1 and before SNOW-1, behind knob `ring1_enemy_raider4`. Still open: raider faster than the player, eye size (6 cm now), armour fall-off.
 
 **12-09 13:00:** director asked Art to REDO the raider model with Tripo ("mine doesn't look that good"), keeping procedural animation; concepts first, his pick, then the model. The decisions above still hold.
+
+**12-09 ~13:30, concepts round 1:** director: "I don't like Bell for head, same as monitor for head ... I like it to be more like A [tick: hub body, X legs, dome head] however we need to find a way to make it unique to our game." Rule: no object-as-head designs. Round 2 = A's body plan plus one idea from our world (halo ring gear, radial-engine body, stolen ember core).
