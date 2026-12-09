@@ -38,8 +38,8 @@ namespace GrandEngine
             if (!sh || !tex) return null;
             Filter(tex);
             m = new Material(sh) { name = "ART1_" + System.IO.Path.GetFileName(atlasRes) };
-            m.SetTexture("_BaseMap", tex); m.SetColor("_BaseColor", Color.white);
-            m.SetFloat("_Metallic", 0.3f); m.SetFloat("_Smoothness", 0.25f);
+            m.SetTexture("_BaseMap", tex); m.SetColor("_BaseColor", new Color(Albedo, Albedo, Albedo, 1f));
+            m.SetFloat("_Metallic", Metallic); m.SetFloat("_Smoothness", Smooth); // ART-IN-2: was 0.3 / 0.25 (steel went near-black under a white sky)
             if (emitRes != null)
             {
                 var e = Resources.Load<Texture2D>(emitRes);
@@ -49,7 +49,11 @@ namespace GrandEngine
         }
         // ring1_art_bilinear: 0 = Point (the team's PS2 look, as the Master and the raiders), 1 = Bilinear; mipmaps as imported
         public static bool Bilinear => Knobs.Get("ring1_art_bilinear", 0f) > 0.5f;
-        public static void Refilter() { foreach (var m in mats.Values) if (m) { Filter(m.GetTexture("_BaseMap")); if (m.HasTexture("_EmissionMap")) Filter(m.GetTexture("_EmissionMap")); } }
+        public static float Metallic => Mathf.Clamp01(Knobs.Get("ring1_art_metallic", 0.1f));
+        public static float Albedo => Mathf.Max(0f, Knobs.Get("ring1_art_albedo", 1f)); // a lift on Art's albedo (1 = as painted)
+        public static float Smooth => Mathf.Clamp01(Knobs.Get("ring1_art_smooth", 0.2f));
+        public static void Refilter() { foreach (var m in mats.Values) if (m) { m.SetFloat("_Metallic", Metallic); m.SetFloat("_Smoothness", Smooth); m.SetColor("_BaseColor", new Color(Albedo, Albedo, Albedo, 1f)); } Refilter0(); }
+        static void Refilter0() { foreach (var m in mats.Values) if (m) { Filter(m.GetTexture("_BaseMap")); if (m.HasTexture("_EmissionMap")) Filter(m.GetTexture("_EmissionMap")); } }
         public static void Filter(Texture t) { if (t) t.filterMode = Bilinear ? FilterMode.Bilinear : FilterMode.Point; }
         // a part that shows an amount k (0..1) between two of Art's anchor nodes (the hopper's fill, the home heat's coal):
         // position lerps empty -> full, scale (0.6+0.4k, 0.6+0.4k, max(k, 0.05)) on the node's own axes (Z = up inside the model),

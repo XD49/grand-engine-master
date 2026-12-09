@@ -29,7 +29,7 @@ namespace GrandEngine.Look
                 foreach (var t in go.GetComponentsInChildren<Transform>(true))
                 {
                     var mf = t.GetComponent<MeshFilter>(); var rd = t.GetComponent<Renderer>();
-                    sb.AppendLine($"ART1   {Path(t, go.transform)}  pos {t.position:F3} rot {t.rotation.eulerAngles:F1} scale {t.lossyScale:F3} up {t.up:F2} fwd {t.forward:F2}" + (rd ? $" mesh {(mf && mf.sharedMesh ? mf.sharedMesh.name : "?")} b {rd.bounds.center:F2}/{rd.bounds.size:F2} mats {rd.sharedMaterials.Length}" : ""));
+                    sb.AppendLine($"ART1   {Path(t, go.transform)}  pos {t.position:F3} rot {t.rotation.eulerAngles:F1} scale {t.lossyScale:F3} up {t.up:F2} fwd {t.forward:F2}" + (rd ? $" mesh {(mf && mf.sharedMesh ? mf.sharedMesh.name : "?")} b {rd.bounds.center:F2}/{rd.bounds.size:F2} mats {string.Join("+", System.Array.ConvertAll(rd.sharedMaterials, x => x ? x.name : "null"))}" : ""));
                 }
                 Object.DestroyImmediate(go);
             }
@@ -40,9 +40,9 @@ namespace GrandEngine.Look
         // ---- stills ----
         const string Flag = "art1_mode", Stem = "../reports/playtest/2026-12-10_artin1_";
         const int W = 1280, H = 720;
-        static readonly string[] Spots = { "wide", "close" }, Times = { "noon", "night" };
+        static readonly string[] Spots = { "wide", "close", "far30" }, Times = { "noon", "night" };
         static string stem2 = ""; static int frames, phase, errors, spot, ti; static string firstError = ""; static double t0;
-        static readonly Vector3[] at = new Vector3[2]; static readonly float[] yaw = new float[2], pitch = new float[2], turn = { 0f, 75f }; // close: the body turned so its right hand faces the camera
+        static readonly Vector3[] at = new Vector3[3]; static readonly float[] yaw = new float[3], pitch = new float[3], turn = { 0f, 75f, 0f }; // close: the body turned so its right hand faces the camera
 
         static ArtIn1Tools() { if (SessionState.GetString(Flag, "") != "") Hook(); }
         static void Hook()
@@ -72,7 +72,7 @@ namespace GrandEngine.Look
         {
             if (Ring1Mood.I) { var t = Ring1Mood.I.transform.Find("Snow"); var ps = t ? t.GetComponent<ParticleSystem>() : null; if (ps) { ps.Clear(true); ps.Simulate(ps.main.startLifetime.constant, true, true, false); ps.Play(); } }
             foreach (var sp in Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None))
-                if (sp.name == "Wx smoke") { sp.Clear(true); if (sp.emission.rateOverTime.constant > 0f) { sp.Simulate(sp.main.startLifetime.constant, true, true, false); sp.Play(); } }
+                if (sp.name == "Wx smoke" || sp.name == "Chimney smoke") { sp.Clear(true); if (sp.emission.rateOverTime.constant > 0f) { sp.Simulate(sp.main.startLifetime.constant, true, true, false); sp.Play(); } }
         }
         static void Shoot(string name)
         {
@@ -97,7 +97,15 @@ namespace GrandEngine.Look
                 {
                     if (!Engineer.I || !IsoCamera.I) { Debug.Log("ART1 FAILED: no player or camera"); Done(1); return; }
                     Knobs.Set("ring1_weather_on", 1f);
-                    if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-art1bilinear") >= 0) { Knobs.Set("ring1_art_bilinear", 1f); BaseArt.Refilter(); stem2 = "bilinear_"; }
+                    var args = System.Environment.GetCommandLineArgs();
+                    if (System.Array.IndexOf(args, "-art1bilinear") >= 0) { Knobs.Set("ring1_art_bilinear", 1f); stem2 = "bilinear_"; }
+                    // -art1knob name=value (any number) and -art1tag <name>: the same shots with knobs changed, named ..._<tag>_...
+                    for (int a = 0; a < args.Length - 1; a++)
+                    {
+                        if (args[a] == "-art1knob") { var kv = args[a + 1].Split('='); Knobs.Set(kv[0], float.Parse(kv[1], System.Globalization.CultureInfo.InvariantCulture)); }
+                        if (args[a] == "-art1tag") stem2 = args[a + 1] + "_";
+                    }
+                    BaseArt.Refilter();
                     if (Engineer.I.CountOf(OreType.Pick) == 0) Engineer.I.carry.Add(OreType.Pick); // you own a pick: it shows while mining
                     if (HomeHeat.I != null) { HomeHeat.I.on = true; HomeHeat.I.burnLeft = Mathf.Max(HomeHeat.I.burnLeft, 600f); }
                     if (Hopper.I != null) { var load = new System.Collections.Generic.List<OreType>(); for (int i = 0; i < Hopper.I.Limit * 6 / 10; i++) load.Add(OreType.Iron); Hopper.I.Pour(load); }
@@ -107,6 +115,8 @@ namespace GrandEngine.Look
                     at[0] = mid + dir * 7f; yaw[0] = Mathf.Atan2(-dir.x, -dir.z) * Mathf.Rad2Deg; pitch[0] = 38f;
                     var d2 = new Vector3(0.2f, 0f, 1f).normalized; // close: by the fire, the pick in hand
                     at[1] = Ring1.HomeHeatPos + d2 * 2.6f; yaw[1] = Mathf.Atan2(-d2.x, -d2.z) * Mathf.Rad2Deg + 25f; pitch[1] = 10f;
+                    var d3 = new Vector3(-0.6f, 0f, 0.8f).normalized; // ART-IN-2: 30 m out, eye height, facing home (the chimney smoke as a find-home cue)
+                    at[2] = Ring1.HomeHeatPos + d3 * 30f; yaw[2] = Mathf.Atan2(-d3.x, -d3.z) * Mathf.Rad2Deg + 14f; pitch[2] = 6f; // turned a little so the body does not hide home
                     Debug.Log($"ART1 base: art {BaseArt.On}, home {Ring1.HomeHeatPos:0.0}, bunk {Ring1.BunkPos:0.0}, pile {Ring1.ScrapPos:0.0}, hopper {(Hopper.I != null ? Hopper.I.Centre : Vector3.zero):0.0}, wake {Ring1.WakePos:0.00}");
                     phase = 1; frames = 0;
                 }
