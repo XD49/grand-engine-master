@@ -75,6 +75,24 @@ namespace GE.Survival.Core
         // grid, so neighbouring chunks meet without a seam.
         public static void BuildChunkMesh(GroundData d, LookSettings look, int i0, int j0, int n, Mesh mesh)
         {
+            var a = ChunkArrays(d, look, i0, j0, n);
+            a.ApplyTo(mesh);
+        }
+
+        // The mesh as plain arrays: no engine calls, so a worker thread may build it.
+        public sealed class MeshArrays
+        {
+            public Vector3[] Vertices, Normals; public Color[] Colors; public int[] Triangles;
+            public void ApplyTo(Mesh mesh)
+            {
+                mesh.Clear();
+                mesh.indexFormat = Vertices.Length > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+                mesh.vertices = Vertices; mesh.normals = Normals; mesh.colors = Colors; mesh.triangles = Triangles; mesh.RecalculateBounds();
+            }
+        }
+
+        public static MeshArrays ChunkArrays(GroundData d, LookSettings look, int i0, int j0, int n)
+        {
             int i1 = Mathf.Min(i0 + n, d.Nx - 1), j1 = Mathf.Min(j0 + n, d.Nz - 1), w = i1 - i0 + 1, h = j1 - j0 + 1;
             var vs = new Vector3[w * h]; var ns = new Vector3[w * h]; var cs = new Color[w * h]; var tris = new int[(w - 1) * (h - 1) * 6];
             for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
@@ -85,7 +103,7 @@ namespace GE.Survival.Core
                 float b = d.SurfaceAt(gi, Mathf.Max(gj - 1, 0)), f = d.SurfaceAt(gi, Mathf.Min(gj + 1, d.Nz - 1));
                 float sx = (Mathf.Min(gi + 1, d.Nx - 1) - Mathf.Max(gi - 1, 0)) * d.Cell, sz = (Mathf.Min(gj + 1, d.Nz - 1) - Mathf.Max(gj - 1, 0)) * d.Cell;
                 ns[v] = new Vector3(-(r - l) / sx, 1f, -(f - b) / sz).normalized;
-                cs[v] = look != null ? ColourAt(d, look, gi, gj).linear : Color.white; // the shader reads vertex colour as linear
+                cs[v] = look != null ? ToLinear(ColourAt(d, look, gi, gj)) : Color.white; // the shader reads vertex colour as linear
             }
             int t = 0;
             for (int j = 0; j < h - 1; j++) for (int i = 0; i < w - 1; i++)
@@ -94,10 +112,12 @@ namespace GE.Survival.Core
                 tris[t++] = a; tris[t++] = a + w; tris[t++] = a + 1;
                 tris[t++] = a + 1; tris[t++] = a + w; tris[t++] = a + w + 1;
             }
-            mesh.Clear();
-            mesh.indexFormat = w * h > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
-            mesh.vertices = vs; mesh.normals = ns; mesh.colors = cs; mesh.triangles = tris; mesh.RecalculateBounds();
+            return new MeshArrays { Vertices = vs, Normals = ns, Colors = cs, Triangles = tris };
         }
+
+        // sRGB to linear in plain C# (Color.linear calls into the engine; this runs on any thread)
+        public static Color ToLinear(Color c) => new Color(Lin(c.r), Lin(c.g), Lin(c.b), c.a);
+        static float Lin(float v) => v <= 0.04045f ? v / 12.92f : (float)System.Math.Pow((v + 0.055) / 1.055, 2.4);
 
         public static Color KindColour(LookSettings look, GroundKind k) =>
             k == GroundKind.Rock ? look.rock : k == GroundKind.Rubble ? look.rubble : k == GroundKind.Ice ? look.ice : look.frozenSoil;

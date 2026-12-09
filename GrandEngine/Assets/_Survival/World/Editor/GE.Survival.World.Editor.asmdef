@@ -1,0 +1,19 @@
+{
+    "name": "GE.Survival.World.Editor",
+    "rootNamespace": "GE.Survival.World.EditorTools",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.World"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
