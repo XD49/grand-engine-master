@@ -69,7 +69,7 @@ namespace GrandEngine
         // ---- the view: grey boxes at the base ----
         public static void Build(Transform world)
         {
-            SetHeat(); Sack.Reset(); Ring1Make.Reset(); Hopper.I = null; Sledge.Reset(); FieldBurner.Reset(); FieldMast.Reset(); Bench.Reset(); Ring1Pace.Reset(); Ring1Visits.Reset(); Ring1End.Reset();
+            SetHeat(); Sack.Reset(); Ring1Make.Reset(); Hopper.I = null; Sledge.Reset(); FieldBurner.Reset(); Campfire.Reset(); FieldMast.Reset(); Bench.Reset(); Ring1Pace.Reset(); Ring1Visits.Reset(); Ring1End.Reset();
             if (!On) return;
             SackView.Make(world); // R3
             SledgeView.Make(world); // R4
@@ -81,6 +81,7 @@ namespace GrandEngine
             if (Grid.At(Hopper.Tile) == null) Hopper.Make(Hopper.Tile, Knobs.GetI("ring1_hopper_dir", 0)); // R10: the way in for ore
             if (Grid.At(HomeHeat.Tile) == null) HomeHeat.Make(HomeHeat.Tile); // R6a: a building the enemy can destroy
             Stove.SyncHeat(HomeHeat.PointNameC); // R11: the home point is there only while it burns
+            Gather.Reset(); GatherView.Make(world); // GATHER-1: the scatter (outside the home's warm circle, so after its heat point)
             var root = new GameObject("Ring1Base").transform; root.SetParent(world, false);
             var grey = new Color(0.32f, 0.31f, 0.3f);
             // bunk: a low cot

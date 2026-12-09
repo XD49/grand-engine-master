@@ -56,6 +56,8 @@ namespace GrandEngine
         Sleep,      // SAVE-1 (Ring1Save.cs): sleep at the bunk, which writes the one save
         Relight,    // R14 (Ring1Hold.cs): id = a stove that went out, held E: light it on its coal or one from the sack
         SetDown,    // PLAY-2 (Ring1SetDown.cs): tile, a = OreType: set a field burner or mast down from the pockets
+        Gather,     // GATHER-1 (Ring1Gather.cs): id = the spot: take what lies there into the sack
+        Eat,        // GATHER-1: eat a tinned ration by a lit fire
     }
 
     public struct Cmd
@@ -167,6 +169,8 @@ namespace GrandEngine
                 case CmdKind.Relight: return ApplyRelight(c);
                 case CmdKind.Sleep: return ApplySleep(c);
                 case CmdKind.SetDown: return ApplySetDown(c);
+                case CmdKind.Gather: return ApplyGather(c);
+                case CmdKind.Eat: return ApplyEat(c);
                 case CmdKind.Click: { var b = Grid.Get(c.id); if (b == null || b.wrecked) return No("gone"); b.Click(); return Done(); }
                 case CmdKind.SetFilter:
                 {
@@ -300,7 +304,7 @@ namespace GrandEngine
             if (Inv1.PickUpWhy(b, en) is string full) return No(full); // INV-1: no room for it = it stays
             if (!b.wrecked)
             {
-                if (b is FieldMast) en.Add(OreType.FieldMast); else if (b is FieldBurner) en.Add(OreType.FieldBurner); else if (b is Bench) en.Add(OreType.Bench); else GameState.Stock[(int)b.kind]++; // wrecks are scrap; R13: a mast goes back to the pockets; W2 F1: so does a burner
+                if (b is FieldMast) en.Add(OreType.FieldMast); else if (b is Campfire) en.Add(OreType.Campfire); else if (b is FieldBurner) en.Add(OreType.FieldBurner); else if (b is Bench) en.Add(OreType.Bench); else GameState.Stock[(int)b.kind]++; // wrecks are scrap; R13: a mast goes back to the pockets; W2 F1: so does a burner
                 foreach (var o in b.Drain()) Inv1.Give(en, o); // INV-1: what it held and does not fit drops at your feet (knob off: en.Add)
             }
             if (b is Drill d) { d.deposit.drill = null; GameState.Catalysts += d.TakeCharges(); }

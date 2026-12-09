@@ -55,7 +55,9 @@ namespace GrandEngine
             var s = Stove.NearestStove(p);
             return s != null && s.on && s.burntOut && s.burnLeft <= 0f ? s : null;
         }
-        public static bool HasCoal(Stove s, Engineer en) => s.Coal > 0 || (en && en.CountOf(OreType.Coal) > 0);
+        public static bool HasCoal(Stove s, Engineer en) => s.Coal > 0 || HandFuel(s, en).HasValue;
+        // GATHER-1: the fuel a relight takes from the sack: the stove's own, else wood if it burns wood
+        public static OreType? HandFuel(Stove s, Engineer en) => !en ? (OreType?)null : en.CountOf(s.FuelItem) > 0 ? s.FuelItem : s.Burns(OreType.Wood) && en.CountOf(OreType.Wood) > 0 ? OreType.Wood : (OreType?)null;
         // W2: in a row of ruins the one nearest the point you face wins (half the reach ahead), not the nearest centre
         public static Ruin NearRuin(Vector3 p, Vector3 fwd = default)
         {
@@ -94,10 +96,11 @@ namespace GrandEngine
             if (s == null || s.wrecked || !s.on) return No("nothing to relight");
             if (s.burnLeft > 0f) return No("it is lit");
             if (!en || !Ring1Hold.InReach(s, en.transform.position, Ring1Hold.SlackM)) return No("Too far"); // W2 F7
-            if (s.Coal > 0) s.TakeAt(s.Coal - 1);
-            else if (en && en.CountOf(OreType.Coal) > 0) en.RemoveAt(en.carry.LastIndexOf(OreType.Coal));
+            OreType f;
+            if (s.Coal > 0) f = s.TakeAt(s.Coal - 1);
+            else if (Ring1Hold.HandFuel(s, en) is OreType hf) { f = hf; en.RemoveAt(en.carry.LastIndexOf(hf)); }
             else return No("It needs coal to relight");
-            s.burnLeft = s.StoveBurnS; s.burntOut = false; s.Touch(); s.Tick(0f); // the heat field hears it now
+            s.burnLeft = s.BurnSOf(f); s.burntOut = false; s.Touch(); s.Tick(0f); // the heat field hears it now
             Telemetry.Log("stove_relit", "name", s.PointName);
             return Done();
         }
