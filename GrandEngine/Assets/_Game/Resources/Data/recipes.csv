@@ -33,3 +33,6 @@ belt_r1,Belt,2,0.5,IronBar*1,,ring1,[INV-1 Lead 12-09] 1 iron bar -> 2 belts at 
 bench_r1,Bench,1,2,Scrap*6,,ring1,[INV-1 Lead/director 12-09] the work bench: by hand; + Wood*ring1_bench_wood in code once wood exists (GATHER-1); only with ring1_inv_slots
 smelter_r1,Smelter,1,2,Scrap*6 Iron*10,,ring1,[W2 F5 Lead placeholder] ring 1 has no stone: the smelter is paid in scrap and iron ore
 campfire,Campfire,1,1,Wood*3,,ring1,[GATHER-1 Lead/director 12-09] HAND: 3 wood; shows under ring1_campfire_on
+axe_r1,Axe,1,1,Scrap*2 Wood*2,,ring1,[START-1 Coder 3 12-09] HAND: the axe fells standing trees; only under ring1_start_zero
+stove_r1,HomeStove,1,4,Scrap*6 Coal*3,,ring1,[START-1 Coder 3 12-09] HAND: the home stove (set down at the home spot when made); only under ring1_start_zero while none stands
+bunk_r1,Bunk,1,3,Wood*6 Scrap*4,,ring1,[START-1 Coder 3 12-09] at the bench: the bunk (set down at its spot when made); only under ring1_start_zero

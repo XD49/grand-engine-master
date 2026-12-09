@@ -12,7 +12,7 @@ namespace GrandEngine
     public class Campfire : Stove
     {
         public static readonly List<Campfire> Fires = new List<Campfire>();
-        public static bool On => Ring1.On && Knobs.GetI("ring1_campfire_on", 0) == 1;
+        public static bool On => Ring1.On && (Knobs.GetI("ring1_campfire_on", 0) == 1 || Start1.On); // START-1 implies it
         public static float WarmM => Mathf.Max(0.5f, Knobs.Get("ring1_campfire_warm_m", 4f));
         public static float BurnS => Mathf.Max(1f, Knobs.Get("ring1_campfire_burn_s", 90f));
         public static int Cap => Mathf.Max(1, Knobs.GetI("ring1_campfire_cap", 4));

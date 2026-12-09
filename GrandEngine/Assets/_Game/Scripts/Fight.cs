@@ -38,7 +38,7 @@ namespace GrandEngine
         // C2-B: a clip costs what its recipes.csv row says (clip = IronBar*4, 1 s); the old knobs are the fallback with no row
         public static int ClipBars { get { var r = Craft.ForItem(OreType.Clip); if (r == null || r.ins == null) return Mathf.Max(0, Knobs.GetI("clip_iron_bars", 1)); int n = 0; foreach (var o in r.ins) if (o == OreType.IronBar) n++; return n; } }
         static float ClipCraftS { get { var r = Craft.ForItem(OreType.Clip); return r != null ? r.time : Knobs.Get("clip_craft_s", 1f); } }
-        public static void ResetAmmo() { Clips = Mathf.Max(0, Knobs.GetI("start_clips", 6) - 1); Loose = 0; ClipQueue = 0; clipT = 0f; bashT = 0f; Ammo = Knobs.GetI("start_clips", 6) > 0 ? Mag : 0; ReloadT = 0f; }
+        public static void ResetAmmo() { int sc = Start1.On ? Start1.StartClips : Knobs.GetI("start_clips", 6); /* START-1: one clip, in the gun */ Clips = Mathf.Max(0, sc - 1); Loose = 0; ClipQueue = 0; clipT = 0f; bashT = 0f; Ammo = sc > 0 ? Mag : 0; ReloadT = 0f; }
         public static bool ClipOpen { get { var r = Craft.ForItem(OreType.Clip); return r == null || r.On; } }
         // Queue one clip: the iron bars come off your stack now, the clip lands after clip_craft_s. False if you lack the bars.
         public static bool QueueClip()

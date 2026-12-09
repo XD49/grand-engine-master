@@ -21,6 +21,7 @@ namespace GrandEngine
             PileScrap = Mathf.Max(0, Knobs.GetI("ring1_pile_scrap", 30));
             PileCoal = Mathf.Max(0, Knobs.GetI("ring1_pile_coal", 8));
             PileClips = Mathf.Max(0, Knobs.GetI("ring1_pile_clips", 2));
+            if (Start1.On) PileScrap = PileCoal = PileClips = 0; // START-1: no scrap pile
         }
 
         // a recipe shows under ring 1 once any of its materials has been held (no materials: always)
@@ -30,6 +31,7 @@ namespace GrandEngine
             if (r.id == Turret1.RecipeId) return Turret1.Unlocked; // TUR-1: the ring 1 turret only once raid 2 has come (and ring1_turret_on)
             if (Turret1.Shows(r) is bool tur) return tur; // TUR-1: the old turret row hidden under the switch
             if (Inv1.RowOff(r)) return false; // INV-1: its rows only under ring1_inv_slots
+            if (Start1.Row(r) is bool zero) return zero; // START-1: the axe, stove and bunk only under ring1_start_zero; the bench needs a standing stove
             if (r.id == "campfire" && !Campfire.On) return false; // GATHER-1: the campfire only under ring1_campfire_on
             if (r.id == "belt") return false; // R14 (Lead call): ring 1 belts are paid in ore per tile (R7), the old bar + gear recipe is hidden
             foreach (var t in r.ins) if (Held.Contains(t)) return true;

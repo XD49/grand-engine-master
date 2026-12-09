@@ -431,6 +431,7 @@ namespace GrandEngine
             else if (atEngine && eng.State == EngineState.Idle && eng.QueueFull && eng.Count > 0) Hint = $"Smelting queue full ({eng.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}): ignite when a batch finishes ({eng.queue[0].Left:0}s)";
             else if (forge != null) Hint = $"Hold E: collect charges ({forge.Catalysts})";
             else if (areaPick) { HintPick = areaFits > 0; Hint = areaFits > 0 ? $"Hold E: pick up {areaN}" : Pack.FullSlots; } // job 2e: icon + count only // PF-4 item 5 (review: below every other E use)
+            else if (oreTile.HasValue && Start1.MineWhy(this) is string noPick) Hint = noPick; // START-1: bare hands cannot break ore
             else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? (Inv1.On ? Inv1.Full : Sack.On ? $"Sack full ({Sack.Cap})" : $"Pack full ({Pack.Cap} slots)") : $"Hold right mouse: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
             else if (Full) Hint = Pack.FullSlots;
             else if (FieldBurner.HintFor(this) is string burnerHint) Hint = burnerHint; // R5
@@ -516,6 +517,7 @@ namespace GrandEngine
         float holdT; int holdFrame; // R3: the hold to mine
         void MineTick(Vector2Int tile, bool tap)
         {
+            if (Start1.MineWhy(this) != null) { mineProgress = 0; return; } // START-1: no pick, no swing
             body.localPosition = new Vector3(0, -Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.12f, 0); // pick swing
             MineFrame = Time.frameCount;
             int swing = Mathf.FloorToInt(Time.time * 14f / Mathf.PI); if (swing != lastSwing) { lastSwing = swing; Sfx.Chip(); }
