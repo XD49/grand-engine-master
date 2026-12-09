@@ -19,7 +19,7 @@ namespace GrandEngine
         [System.Serializable] public class Data
         {
             public int version = CurrentVersion, seed, visits, beltPaid, pileScrap, pileCoal, pileClips, endDrillOre, copperBars, ironBars, labs;
-            public float playT, hp, stormNext = -1f, stormLeft, wxT = -1f; // WX-1: wxT = the weather clock (-1: none saved) public bool endReached;
+            public float playT, hp, stormNext = -1f, stormLeft, wxT = -1f; public bool endReached; // WX-1: wxT = the weather clock (-1: none saved)
             public List<int> stock = new List<int>(), held = new List<int>(), carry = new List<int>();
             public List<string> unlocks = new List<string>();
             public List<PatchS> patches = new List<PatchS>();

@@ -86,7 +86,7 @@ namespace GrandEngine
                 float a = Weather.Cell(s, Weather.C.ambient);
                 amb += (float.IsNaN(a) ? amb0 : AirOf(s, fog0) * a) * w[s];
             }
-            RenderSettings.ambientLight = amb;
+            amb.a = 1f; RenderSettings.ambientLight = amb;
             Shader.SetGlobalVector(idWx, new Vector4(air.r, air.g, air.b, Mathf.Clamp01(Mx(Weather.C.ground, 0f))));
             // the snow
             Snow();
@@ -152,7 +152,7 @@ namespace GrandEngine
             if (k <= 0.001f || cam.orthographic) { if (haze) haze.gameObject.SetActive(false); return; }
             if (!haze)
             {
-                var go = GameObject.CreatePrimitive(PrimitiveType.Quad); go.name = "Weather edge haze"; var c = go.GetComponent<Collider>(); if (c) Destroy(c);
+                var go = GameObject.CreatePrimitive(PrimitiveType.Quad); go.name = "Weather edge haze"; var c = go.GetComponent<Collider>(); if (c) { if (Application.isPlaying) Destroy(c); else DestroyImmediate(c); }
                 go.transform.SetParent(transform, false); haze = go.transform;
                 const int n = 64; var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
                 float low = Mathf.Clamp01(Knobs.Get("ring1_wx_edge_low", 0.35f));
