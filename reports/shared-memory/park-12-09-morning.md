@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: b00e82ad-902f-4cbd-a34b-51e5cce59b34
-  modified: 2026-12-09T02:28:35.352Z
+  modified: 2026-12-09T03:10:32.169Z
 ---
 
 State at 09:30 Wed 9 Dec 2026. Director asleep since about 03:30-04:00. Play 1 is this evening, about 17:00. See [[play-twice-a-day-9-11-dec]], [[coder1-ring1-jobs]], [[camera-reference-squad-shooter]].
@@ -17,6 +17,8 @@ State at 09:30 Wed 9 Dec 2026. Director asleep since about 03:30-04:00. Play 1 i
 **Coders:**
 - Coder 1 `local_34151e61-5289-4f54-851c-2bd3ada03a46` (worktree `D:/Game Dev/GE-c5/GrandEngine`, has Play mode): FUN-1e, branch `coder1/fun-1e` from 9833a4c4, due 13:00, the LAST change before the play, then I freeze the build. Items: gun hits a model-sized box (point-blank misses), eye flare + sound on the bite tell, readable raider edge in the dark (`ring1_enemy_min_lit`), suite on the merged tip, dry run 7 (full 20 min), final page, leave the editor ready. On hand-in: read diff, merge, dupe + CR checks, log, send stills, tell the director the build and page.
 - Coder 3 `local_67ae5f01-1d09-4f34-944e-c2534c75b51e` (worktree `D:/Game Dev/GE-raider`, batch mode only, Remote Control on so it cannot be cleared): LOOK-1, branch `coder3/look-1` from 959a6281, due 14:30, behind knob `ring1_look_v2` (ships 0): horizon fade, snow takes point lights, distance fog on real objects. I judge the stills before switching it on. NO Unity runs from 16:30 until I tell it the play is over.
+
+**Update 10:10:** trunk tip **2d6c3a57** (suite 415/0/1), director may play it this morning. Coder 3 now on Opus (director's yes: Fable meter 34% vs all models 23%; coders move off Fable, Lead stays). Coder 1: TUR-0 report then turret TUR-1 ([[base-defence-turret-ladder]]). Coder 2 (PC1, by mail): WEAK-1 weak-point rule, branch coder2/weak-1, due Thu 10:00. Coder 3: look-1b fixes, WX-0 weather still sheet (director's white day / blizzard idea, photos in ArtSource/Reference/Weather/), TERR-1 on coder3/terr-1-scratch f77ba672 waits for the post-play tip. Art seat `local_996a856d-0055-4774-a566-b2ebbf8b93f2` (Opus): ART-1 pistol, turret + wreck, building queue; it does not commit.
 
 **Held, merge only after Play 1:** `coder3/thu-pack` 94e8c869 (plain start `ring1_start_plain` 0, heavy `ring1_heavy_on` 0).
 
