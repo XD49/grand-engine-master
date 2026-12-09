@@ -95,7 +95,7 @@ namespace GrandEngine.Tests
 
         [Test]
         public void R11_LeadCall_HeatNumberOnlyWhileRunning_DryOrStoppedHides()
-        {
+        { Knobs.Set("ring1_place_cold", 0f); // PLAY3-3: this checks the old placing/running rule (knob 0)
             Patch(OreType.Iron, T);
             var d = BurnerDrill.Make(T, 0);
             Chest.Make(d.OutTile);

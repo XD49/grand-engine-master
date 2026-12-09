@@ -379,11 +379,13 @@ namespace GrandEngine
             if (take != Ring1Take.What.None) openB = null;
             var sledW = SledWin.On && !fix && !sleep && gSpot < 0 && !eat && !sealHere && !Hud.WindowOpen && take == Ring1Take.What.None && openB == null ? SledWin.Faced(this) : null; // SLED-1: E (or a click) opens the sledge window
             bool freeHands = !Fight.On && !Hud.WindowOpen && FreeLook; // PF-2 review: not in the engine's relic / rev view, not seated
+            GunOpenB = Fight.On && openB != null && !Hud.WindowOpen && FreeLook && Fight.ClickOpens(this) ? openB : null; // PLAY3-2: gun out, a click on a building in reach opens it
+            bool openHands = freeHands || GunOpenB != null;
             if (Hud.ClosedByE >= Time.frameCount - 1) eLatch = true; // PF-7 item 3: the E that closed a window is not a held E (no chest store)
             // PF-1: the frame on the tile E would mine; PF-3: or on the building you point at (whole), red and "Too far" out of reach
             if (IsoCamera.Third)
             {
-                if (aimB != null && freeHands) FrameB(aimB, false);
+                if (aimB != null && (freeHands || GunOpenB != null)) FrameB(aimB, false); // PLAY3-2: gun out, the building a click opens
                 else if (FarB != null && freeHands) FrameB(FarB, true);
                 else if (oreTile.HasValue && Pack.Room(oreType) > 0) Frame(oreTile, Vector2Int.one, false);
                 else if (FarTile.HasValue && freeHands && OrePatches.HasOre(FarTile.Value) && Grid.At(FarTile.Value) == null) Frame(FarTile, Vector2Int.one, true);
@@ -444,8 +446,8 @@ namespace GrandEngine
             bool holdingB = Builder.I && Builder.I.InHandB; // PF-3 item 9: a building in hand: left mouse places, R turns the ghost (the Builder)
             if (aimB != null && freeHands && !holdingB && In.Down(K.Rotate) && aimB.CanRotate) Cmds.Send(new Cmd { kind = CmdKind.Rotate, tile = aimB.origin, dir = -1 }); // PF-3: R turns it in place
             if (aimB != null && freeHands && In.RightHeld && Builder.I && !(aimB is Hopper && Hopper.NearWithOre(this, 1e3f))) { Builder.I.HoldRemove(aimB.origin); mineProgress = 0; return; } // PF-2
-            if (openB != null && freeHands && In.Down(K.Interact) && Hud.ClosedByE != Time.frameCount) { Hud.OpenWindow(openB); eLatch = true; mineProgress = 0; actT = 0; return; } // PF-2
-            if (openB != null && freeHands && !holdingB && In.LeftDown) { Hud.OpenWindow(openB); mineProgress = 0; actT = 0; return; } // PF-3 item 9: left mouse with nothing to place opens
+            if (openB != null && openHands && In.Down(K.Interact) && Hud.ClosedByE != Time.frameCount) { Hud.OpenWindow(openB); eLatch = true; mineProgress = 0; actT = 0; return; } // PF-2
+            if (openB != null && openHands && !holdingB && In.LeftDown) { Hud.OpenWindow(openB); mineProgress = 0; actT = 0; return; } // PF-3 item 9: left mouse with nothing to place opens
             if (take != Ring1Take.What.None && In.Down(K.Interact) && Hud.ClosedByE != Time.frameCount) { Ring1Take.Ask(this, take); eLatch = true; mineProgress = 0; actT = 0; return; } // TUNE-1: one press
             if (sledE && In.Down(K.Interact) && Hud.ClosedByE != Time.frameCount) { Hud.OpenSled(sledW); eLatch = true; mineProgress = 0; actT = 0; return; } // SLED-1
             if (sledW != null && sledW.hookedBy < 0 && aimB == null && freeHands && !holdingB && In.LeftDown) { Hud.OpenSled(sledW); mineProgress = 0; actT = 0; return; } // SLED-1: a click on the sledge you face
@@ -555,6 +557,7 @@ namespace GrandEngine
         // top as seen (Pick), else on the ground. In reach (reach_m, the one reach): AimB / AimTile. Out of reach but within 8 m more:
         // FarB / FarTile (the frame turns red and the hint says "Too far").
         public Building AimB, FarB; public Vector2Int? AimTile, FarTile;
+        public Building GunOpenB; // PLAY3-2: with the gun out, the building a left click opens this frame (Fight does not shoot on that click)
         // PF-3 item 9: where the crosshair meets the ground (within reach + 8 m): the held building's ghost goes there in third person
         public static Vector3? CrossGround;
         void ClearAimTick() { AimB = FarB = null; AimTile = FarTile = null; CrossGround = null; } // PF-3 review: also when Update returns before Act

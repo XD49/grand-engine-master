@@ -14,7 +14,7 @@ namespace GrandEngine.Tests
         [SetUp] public void Up()
         {
             Q();
-            FreshStatics.Begin(); Grid.Clear(); Knobs.Reload(); Ring1.OnForTest = 1; Ring1Take.AutoForTest = 0; Inv1.Reload();
+            FreshStatics.Begin(); Grid.Clear(); Knobs.Reload(); Ring1.OnForTest = 1; Knobs.Set("ring1_stacks_v2", 0f); /* PLAY3: these check the INV-1 sizes (2) */ Ring1Take.AutoForTest = 0; Inv1.Reload();
             Cmds.Reset(); Players.Reset(); Sack.Reset(); Sledge.Reset(); Bench.Reset(); Hopper.I = null; Craft.Queue.Clear(); Ring1Make.Held.Clear();
             Knobs.Set("ring1_build_circle", 0); Knobs.Set("ring1_bench_wood", 0); Knobs.Set("ring1_inv_slots", 10); Craft.Reload();
             stock0 = (int[])GameState.Stock.Clone(); System.Array.Clear(GameState.Stock, 0, GameState.Stock.Length);
@@ -48,7 +48,7 @@ namespace GrandEngine.Tests
         [Test]
         public void ShipsOff_SackFullStillRefuses()
         {
-            Q(); SledWin.OnForTest = -1; Knobs.Reload(); Knobs.Set("ring1_inv_slots", 10); Craft.Reload();
+            Q(); SledWin.OnForTest = -1; Knobs.Reload(); Knobs.Set("ring1_stacks_v2", 0f); Knobs.Set("ring1_inv_slots", 10); Craft.Reload();
             Assert.IsFalse(SledRoute.On);
             PutBench(); var s = Sled(1.5f, true); Load(s, OreType.IronBar, 6); Load(s, OreType.Scrap, 4); FillSack();
             Assert.IsFalse(Craft.Add(Drill), "knob 0: the sledge does not pay and nothing routes");

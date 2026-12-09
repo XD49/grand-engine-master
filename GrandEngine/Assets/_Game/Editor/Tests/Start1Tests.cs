@@ -109,7 +109,7 @@ namespace GrandEngine.Tests
 
         [Test]
         public void NoRaid_BeforeTheFirstLitStove_ThenOneRaider()
-        {
+        { Knobs.Set("ring1_place_cold", 0f); // PLAY3-4: the stove at the fixed spot (old rule)
             Zero(true); StandAt(Ring1.PlainStartPos); Start1.Build();
             Assert.IsTrue(Start1.RaidsHeld);
             for (float t = 0f; t < 1800f; t += 0.5f) Ring1Visits.Tick(0.5f); // the fire stays lit (not ticked): a heat site all along

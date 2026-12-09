@@ -56,7 +56,7 @@ namespace GrandEngine
         }
         public static string MineWhy(Engineer en) => On && !HasPick(en) ? NoPickText : null;
 
-        public static void Reset() { BunkBuilt = false; LitT = -1f; Raid1T = -1f; }
+        public static void Reset() { Ring1.BunkAt = null; BunkBuilt = false; LitT = -1f; Raid1T = -1f; }
 
         // ---- START-1b (Lead call 12-09): no death spiral, and a gentler raid ramp
         //   Down under the zero start: the axe and the pick stay with you (the pistol is never in the sack); the rest drops where you
@@ -175,15 +175,17 @@ namespace GrandEngine
         {
             if (!On || !en) return;
             Ring1Make.StepPop(dt); // START-1b: the NEW RECIPE line once a recipe can be made
-            if (en.CountOf(OreType.HomeStove) > 0 && HomeHeat.I == null && Grid.At(HomeHeat.Tile) == null)
+            var stoveT = ColdRule.On ? Grid.ToTile(ColdRule.SetDownAt(en)) : HomeHeat.Tile; // PLAY3-4: anywhere (in front of the player) under the one rule
+            if (en.CountOf(OreType.HomeStove) > 0 && HomeHeat.I == null && Grid.At(stoveT) == null)
             {
                 en.RemoveAt(en.carry.LastIndexOf(OreType.HomeStove));
-                HomeHeat.Make(HomeHeat.Tile);
+                HomeHeat.Make(stoveT);
                 Telemetry.Log("zero_stove_set");
             }
             if (en.CountOf(OreType.Bunk) > 0 && !BunkBuilt)
             {
                 en.RemoveAt(en.carry.LastIndexOf(OreType.Bunk));
+                if (ColdRule.On) Ring1.BunkAt = ColdRule.SetDownAt(en) + Vector3.right * 1.5f; // PLAY3-4: beside the player, not on the stove spot
                 MakeBunk();
             }
         }

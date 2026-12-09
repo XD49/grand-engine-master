@@ -363,8 +363,11 @@ namespace GrandEngine
             else if (GameState.Stock[(int)k] + Inv1.OnSledge(k, from) <= 0) return Tech.Unlocked[(int)k] ? $"No {GameState.BNames[(int)k].Replace(" x2", "")} left: craft more (TAB)" : Tech.LockedText(k);
             int sz = SizeOf(k);
             if (!Tune.InReach(from, origin, k == BKind.Splitter ? new Vector2Int(2, 1) : new Vector2Int(sz, sz))) return Tune.TooFar; // PF-3: the one reach
-            if (BuildCircle.Why(k, origin, sz, notCross ?? Cmds.LastBeltTile(0)) is string outside) return outside; // R13: only inside a build circle (a belt may go on from its end)
-            if (FieldRule.Why(k, origin, sz) is string home) return home; // PLAY-2 item 3: in a mast's circle only drills and belts
+            if (!ColdRule.On) // PLAY3-3: under ring1_place_cold anything goes down anywhere (machines run only in heat)
+            {
+                if (BuildCircle.Why(k, origin, sz, notCross ?? Cmds.LastBeltTile(0)) is string outside) return outside; // R13: only inside a build circle (a belt may go on from its end)
+                if (FieldRule.Why(k, origin, sz) is string home) return home; // PLAY-2 item 3: in a mast's circle only drills and belts
+            }
             {
                 float mh = Layout.MapHalf - SizeOf(k);
                 if (Mathf.Abs(origin.x) > mh || Mathf.Abs(origin.y) > mh) return "Past the edge of the ground";
@@ -381,7 +384,7 @@ namespace GrandEngine
             }
             if (k == BKind.Turret) // turret placing: all 2x2 tiles free, in a build zone and in the heat
             {
-                if (Turret1.PlaceWhy(origin) is string turHome) return turHome; // TUR-1: home build circle only (ring1_turret_on)
+                if (!ColdRule.On && Turret1.PlaceWhy(origin) is string turHome) return turHome; // TUR-1: home build circle only (ring1_turret_on)
                 for (int x = 0; x < Turret.Size; x++)
                     for (int y = 0; y < Turret.Size; y++)
                     {
