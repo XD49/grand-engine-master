@@ -96,7 +96,8 @@
 - [Player character first draft](player-character-first-draft.md) — 12-09: Tripo, masked; concept A picked by the Lead (not judged yet); CHAR-1 bench for Coder 2; long work queue in reports
 - [Play twice a day 9-11 Dec](play-twice-a-day-9-11-dec.md) — 12-09: morning + evening playtests Wed-Fri, never stop, office PC may take work, start base without the engine (later)
 - [Camera reference](camera-reference-squad-shooter.md) — 12-09: match the director's Helldivers 2 shots in framing + stance (CAM-1 brief), not the costume
-- [Park 12-09 morning](park-12-09-morning.md) — READ FIRST after a clear: 09:30 Wed 9 Dec, ring 1 tip 959a6281, FUN-1e due 13:00 then freeze, LOOK-1 due 14:30, thu-pack held, Play 1 ~17:00
+- [Park 12-09 afternoon](park-12-09-afternoon.md) — READ FIRST after a clear: ~14:00 Wed 9 Dec, trunk 6141883b, play 19:00 on a6895a7f (fallback ready), seats, token worry
+- [Park 12-09 morning](park-12-09-morning.md) — superseded by the afternoon park
 - [Base defence turret ladder](base-defence-turret-ladder.md) — 12-09 approved: Factorio-style tower defence, stage 1 turret Thursday (warm area only, hand-loaded, raiders turn on the shooter, wreck at half price, raids to three)
 - [Weather system approved](weather-system-approved.md) — 12-09: white day, white-out blizzard, dark night; in-depth system to explore more; WX-1 Coder 3
 - [Play 1 feedback 12-09](play-1-feedback-12-09.md) — director likes the loop (Subnautica feel), this loop only; haul-home rule, scavenging, sack limits + chest crafting, slow walk + stamina, warmth reach
