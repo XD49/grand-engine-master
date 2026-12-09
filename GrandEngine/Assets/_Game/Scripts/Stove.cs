@@ -25,6 +25,13 @@ namespace GrandEngine
         public abstract int StoveCap { get; }
         public abstract float StoveReachM { get; }
         public virtual Vector3 HeatPos => Centre;
+        // GATHER-1: what it burns. Coal stoves also take wood (Gather.On) at ring1_wood_fuel_k (0.4) of a coal's time; the campfire burns wood only
+        public virtual OreType FuelItem => OreType.Coal;
+        public virtual bool Burns(OreType t) => t == FuelItem || (t == OreType.Wood && Gather.On);
+        public virtual float BurnSOf(OreType t) => t == FuelItem ? StoveBurnS : StoveBurnS * Gather.WoodK;
+        protected virtual float FuelRate => Weather.FuelMult; // STORM-1: x1.5 in a storm (the campfire: x2)
+        protected virtual bool StaysOut => Ring1.On; // R14: a ring 1 stove that ran dry waits for a hold-E relight (the campfire relights on new wood)
+        void Light1() { var t = TakeAt(Coal - 1); burnLeft += BurnSOf(t); }
 
         public bool Lit => on && !wrecked && burnLeft > 0f;
         public override int RawState { get { int b = BaseState; return b > 0 ? b : on && !Lit ? 3 : 0; } } // job 2a: a stove that is out shows the no-fuel icon
@@ -36,8 +43,8 @@ namespace GrandEngine
         {
             Limit = StoveCap;
             Stoves.Add(this);
-            for (int i = 0; i < Mathf.Min(startCoal, StoveCap + 1); i++) items.Add(OreType.Coal);
-            if (Coal > 0) { TakeAt(Coal - 1); burnLeft = StoveBurnS; }
+            for (int i = 0; i < Mathf.Min(startCoal, StoveCap + 1); i++) items.Add(FuelItem);
+            if (Coal > 0) { burnLeft = 0f; Light1(); }
             shownLit = Lit; SyncHeat(PointName);
         }
         // BASE-0: fill it with this many seconds of fuel (whole coals in the box, the rest on the one that burns); 0 = out
@@ -50,15 +57,15 @@ namespace GrandEngine
         public float FuelS => Coal * StoveBurnS + Mathf.Max(0f, burnLeft);
         protected internal override void Removed() { base.Removed(); Stoves.Remove(this); SyncHeat(PointName); }
         public override void OnWreck() { SyncHeat(PointName); }
-        public override bool CanTake(OreType t, Vector2Int from) => t == OreType.Coal && base.CanTake(t, from);
+        public override bool CanTake(OreType t, Vector2Int from) => Burns(t) && base.CanTake(t, from);
 
         public override void Tick(float dt)
         {
             if (!wrecked && on)
             {
-                if (burnLeft <= 0f && Coal > 0 && !burntOut) { TakeAt(Coal - 1); burnLeft = StoveBurnS; }
-                if (burnLeft > 0f) { burnLeft -= dt * Storm.FuelMult; // STORM-1: x1.5 in a storm
-                    if (burnLeft <= 0f && Coal > 0) { TakeAt(Coal - 1); burnLeft += StoveBurnS; } else if (burnLeft <= 0f && Ring1.On) burntOut = true; }
+                if (burnLeft <= 0f && Coal > 0 && !burntOut) { burnLeft = 0f; Light1(); }
+                if (burnLeft > 0f) { burnLeft -= dt * FuelRate; // STORM-1: x1.5 in a storm
+                    if (burnLeft <= 0f && Coal > 0) Light1(); else if (burnLeft <= 0f && StaysOut) burntOut = true; }
             }
             if (shownLit != Lit) { shownLit = Lit; SyncHeat(PointName); Telemetry.Log(Lit ? "stove_lit" : "stove_out", "name", PointName); }
             if (!Lit) Sleep(); // off, wrecked or empty: cold, asleep until coal, a switch or a repair wakes it
@@ -88,12 +95,13 @@ namespace GrandEngine
         {
             var b = NearestStove(en.transform.position);
             if (b == null) return;
-            if (b.Coal >= b.Limit || en.CountOf(OreType.Coal) == 0) { b.feedT = 0f; return; }
+            var f = en.CountOf(b.FuelItem) > 0 ? b.FuelItem : OreType.Wood; // GATHER-1: its own fuel first, then wood
+            if (b.Coal >= b.Limit || !b.Burns(f) || en.CountOf(f) == 0) { b.feedT = 0f; return; }
             b.feedT += dt;
             if (b.feedT < FeedS) return;
             b.feedT = 0f;
-            en.RemoveAt(en.carry.LastIndexOf(OreType.Coal));
-            b.Take(OreType.Coal, b.origin);
+            en.RemoveAt(en.carry.LastIndexOf(f));
+            b.Take(f, b.origin);
             Fed?.Invoke();
         }
         public static System.Action Fed; // the view: a sound

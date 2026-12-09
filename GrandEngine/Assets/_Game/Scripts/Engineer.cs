@@ -256,11 +256,22 @@ namespace GrandEngine
             var dash = dashT > 0f ? dashDir * (Fight.DashM / DashTime) : Vector3.zero;
             float spd = Tune.MoveSpeed * run;
             if (Ring1.On && !Sledge.Pulling(id)) // R6a (sheet section 8): run 6 > enemy 5 > walking while shooting 3 m/s
-                spd = Fight.Aiming || (Fight.On && In.LeftHeld) ? Knobs.Get("ring1_shoot_walk_speed", 3f) : In.Held(K.Run) ? Knobs.Get("ring1_run_speed", 6f) : Knobs.Get("ring1_walk_speed", 4.5f);
+            {
+                bool aimWalk = Fight.Aiming || (Fight.On && In.LeftHeld);
+                if (Ring1Pace.On) // PLAY-2 item 4: slow walk, Shift runs on stamina (it still drains / comes back while aiming)
+                {
+                    float paced = Ring1Pace.Step(!aimWalk && In.Held(K.Run) && m.sqrMagnitude > 0.01f, !Heat.WarmAt(transform.position), Time.deltaTime);
+                    spd = aimWalk ? Mathf.Min(Knobs.Get("ring1_shoot_walk_speed", 3f), Ring1Pace.Walk) : paced;
+                }
+                else spd = aimWalk ? Knobs.Get("ring1_shoot_walk_speed", 3f) : In.Held(K.Run) ? Knobs.Get("ring1_run_speed", 6f) : Knobs.Get("ring1_walk_speed", 4.5f);
+            }
+            if (Ground.On) spd *= Ground.Speed(transform.position, dir); // TERR-1: uphill is slower on ground with hills (ring1_ground_on); after the pace, so it scales walk and run alike
             cc.Move((dir * spd * Mathf.Max(0.6f, slow) + Vector3.up * vy + knock + dash) * Time.deltaTime);
             knock = Vector3.MoveTowards(knock, Vector3.zero, 30f * Time.deltaTime);
             if (Fight.On && (Fight.Aiming || In.LeftHeld))
                 body.rotation = Quaternion.Slerp(body.rotation, Quaternion.Euler(0, Fight.Yaw, 0), 1f - Mathf.Exp(-20f * Time.deltaTime));
+            else if (Fight.On && Knobs.GetI("cam_body_follow_aim", 1) == 1) // FUN-1b (Lead): gun out, the body turns to where the camera aims (95% in cam_body_follow_s)
+                body.rotation = Quaternion.Slerp(body.rotation, Quaternion.Euler(0, Fight.Yaw, 0), 1f - Mathf.Exp(-3f * Time.deltaTime / Mathf.Max(0.01f, Knobs.Get("cam_body_follow_s", 0.15f))));
             else if (dir.sqrMagnitude > 0.01f)
                 body.rotation = Quaternion.Slerp(body.rotation, Quaternion.LookRotation(dir), 1f - Mathf.Exp(-14f * Time.deltaTime));
             body.localPosition = new Vector3(0, dir.sqrMagnitude > 0.01f ? Mathf.Abs(Mathf.Sin(Time.time * 11f)) * 0.06f : 0, 0);
@@ -362,6 +373,8 @@ namespace GrandEngine
             if (fix) openB = null; // E is the hold, not the window
             bool sleep = !fix && unlit == null && ruinAt == null && Ring1Save.AtBed(p); // SAVE-1: hold E at the bunk to sleep (the one save)
             if (sleep) openB = null;
+            int gSpot = !fix && !sleep ? Gather.Near(p) : -1; bool eat = !fix && !sleep && gSpot < 0 && Gather.CanEat(this); // GATHER-1: a pick-up in reach, or a ration by a lit fire
+            if (gSpot >= 0 || eat) openB = null;
             bool freeHands = !Fight.On && !Hud.WindowOpen && FreeLook; // PF-2 review: not in the engine's relic / rev view, not seated
             if (Hud.ClosedByE >= Time.frameCount - 1) eLatch = true; // PF-7 item 3: the E that closed a window is not a held E (no chest store)
             // PF-1: the frame on the tile E would mine; PF-3: or on the building you point at (whole), red and "Too far" out of reach
@@ -376,13 +389,13 @@ namespace GrandEngine
             else
             {
                 var hb = Builder.HoverB; var mo = Builder.MouseOre;
-                if (hb != null && !Hud.WindowOpen && !(Builder.I && Builder.I.on)) FrameB(hb, Builder.HoverFar);
+                if (hb != null && !Hud.WindowOpen && !(Builder.I && Builder.I.InHandB)) FrameB(hb, Builder.HoverFar);
                 else if (mo.HasValue && !Hud.WindowOpen) Frame(mo, Vector2Int.one, Builder.MouseOreFar || Pack.Room(OrePatches.At(mo.Value, out _).type) <= 0);
                 else Frame(null, Vector2Int.one, false);
             }
             var chest = NearestOf<Chest>(p, 1.4f, c => true);
             var turret = chest == null ? NearestOf<Turret>(p, 2.2f, t => true) : null; // turret placing: hold E loads clips
-            if (fix) { chest = null; turret = null; } // R14: the hold wins over storing in a chest (a stove is one)
+            if (fix || gSpot >= 0 || eat) { chest = null; turret = null; } // R14: the hold wins over storing in a chest (a stove is one)
             NearChest = chest;
             // plan 5: with the P2 shelf you take bars at the shelf (front or sides), from the nearest zone with bars, lit or not
             int shelfZone = -1; bool shelfOn = Layout.TraysOn && Layout.HasShelf;
@@ -398,10 +411,13 @@ namespace GrandEngine
             else if (wreck != null) Hint = "Repairing... walk past wrecks to fix them";
             else if (unlit != null || ruinAt != null) Hint = Ring1Hold.Hint(this, unlit, ruinAt); // R14
             else if (sleep) Hint = Ring1Save.Hint(); // SAVE-1
-            else if (Hopper.NearWithOre(this)) Hint = "Empty sack"; // PLAY-0b: the one thing you do at the hopper (standing here empties it)
-            else if (aimB != null && freeHands && !(Builder.I && Builder.I.on)) Hint = AimHint(aimB, openB != null); // PF-2; PF-3 item 9: not while a building is in hand (its ghost talks)
+            else if (gSpot >= 0) Hint = Gather.Hint(gSpot, this); // GATHER-1
+            else if (eat) Hint = "Hold E: eat a ration";
+            else if (Hopper.NearWithOre(this)) Hint = "Empty sack";
+            else if (ClipHint()) Hint = "J: make a clip"; // FUN-1d: under one spare clip with the bars for one in the pockets // PLAY-0b: the one thing you do at the hopper (standing here empties it)
+            else if (aimB != null && freeHands && !(Builder.I && Builder.I.InHandB)) Hint = AimHint(aimB, openB != null); // PF-2; PF-3 item 9: not while a building is in hand (its ghost talks)
             else if (IsoCamera.Third && freeHands && (FarB != null || (FarTile.HasValue && OrePatches.HasOre(FarTile.Value)))) Hint = Tune.TooFar; // PF-3
-            else if (!IsoCamera.Third && freeHands && !(Builder.I && Builder.I.on) && ((Builder.HoverB != null && Builder.HoverFar) || (Builder.HoverB == null && Builder.MouseOre.HasValue && Builder.MouseOreFar))) Hint = Tune.TooFar; // PF-3: the build view's mouse, the same line
+            else if (!IsoCamera.Third && freeHands && !(Builder.I && Builder.I.InHandB) && ((Builder.HoverB != null && Builder.HoverFar) || (Builder.HoverB == null && Builder.MouseOre.HasValue && Builder.MouseOreFar))) Hint = Tune.TooFar; // PF-3: the build view's mouse, the same line
             else if (chest != null) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (turret != null) Hint = turret.Full ? $"Gun turret: full ({turret.rounds}/{Turret.RoundsMax} rounds)" : Turret.TakeHeldClips == null ? $"Gun turret: {turret.rounds}/{Turret.RoundsMax} rounds" : $"Hold E: load clips ({turret.rounds}/{Turret.RoundsMax} rounds)";
             else if (takeOut) Hint = shelfZone >= 0 ? $"Hold E: take {(shelfZone == 0 ? "iron " : shelfZone == 2 ? "copper " : "")}bars ({eng.ShelfCount(shelfZone)} here, {eng.output.Count} on the shelf)" : $"Hold E: take the forged bars ({eng.output.Count} waiting)";
@@ -411,14 +427,14 @@ namespace GrandEngine
             else if (atEngine && eng.CanIgnite) Hint = eng.Smelting ? HF + ": ignite again (the next batch queues, the engine stays hot)" : eng.Warm ? HF + $": ignite within {eng.CoolIn:0}s to keep the engine hot" : HF + ": ignite the engine";
             else if (atEngine && eng.State == EngineState.Idle && eng.QueueFull && eng.Count > 0) Hint = $"Smelting queue full ({eng.queue.Count}/{GameState.QueueCap + EngineTree.QueueBonus}): ignite when a batch finishes ({eng.queue[0].Left:0}s)";
             else if (forge != null) Hint = $"Hold E: collect charges ({forge.Catalysts})";
-            else if (areaPick) { HintPick = areaFits > 0; Hint = areaFits > 0 ? $"Hold E: pick up {areaN}" : $"Pack full ({Pack.Cap} slots)"; } // job 2e: icon + count only // PF-4 item 5 (review: below every other E use)
-            else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? (Sack.On ? $"Sack full ({Sack.Cap})" : $"Pack full ({Pack.Cap} slots)") : $"Hold right mouse: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
-            else if (Full) Hint = $"Pack full ({Pack.Cap} slots)";
+            else if (areaPick) { HintPick = areaFits > 0; Hint = areaFits > 0 ? $"Hold E: pick up {areaN}" : Pack.FullSlots; } // job 2e: icon + count only // PF-4 item 5 (review: below every other E use)
+            else if (oreTile.HasValue) Hint = Pack.Room(oreType) <= 0 ? (Inv1.On ? Inv1.Full : Sack.On ? $"Sack full ({Sack.Cap})" : $"Pack full ({Pack.Cap} slots)") : $"Hold right mouse: mine {Ore.Name(oreType).ToLower()} ({OrePatches.Amount(oreTile.Value)} left)"; // M1 v2 C1-2
+            else if (Full) Hint = Pack.FullSlots;
             else if (FieldBurner.HintFor(this) is string burnerHint) Hint = burnerHint; // R5
             else if (Sledge.HintFor(this) is string sledgeHint) Hint = sledgeHint; // R4
             else Hint = "";
 
-            bool holdingB = Builder.I && Builder.I.on; // PF-3 item 9: a building in hand: left mouse places, R turns the ghost (the Builder)
+            bool holdingB = Builder.I && Builder.I.InHandB; // PF-3 item 9: a building in hand: left mouse places, R turns the ghost (the Builder)
             if (aimB != null && freeHands && !holdingB && In.Down(K.Rotate) && aimB.CanRotate) Cmds.Send(new Cmd { kind = CmdKind.Rotate, tile = aimB.origin, dir = -1 }); // PF-3: R turns it in place
             if (aimB != null && freeHands && In.RightHeld && Builder.I && !(aimB is Hopper && Hopper.NearWithOre(this, 1e3f))) { Builder.I.HoldRemove(aimB.origin); mineProgress = 0; return; } // PF-2
             if (openB != null && freeHands && In.Down(K.Interact) && Hud.ClosedByE != Time.frameCount) { Hud.OpenWindow(openB); eLatch = true; mineProgress = 0; actT = 0; return; } // PF-2
@@ -445,7 +461,15 @@ namespace GrandEngine
             if (sleep && Ring1Save.CanSleep) // SAVE-1: the ring fills, then one command
             {
                 mineProgress = Mathf.Min(1f, actT / Ring1Save.SleepS); FixFrame = Time.frameCount;
-                if (actT >= Ring1Save.SleepS) { actT = 0; mineProgress = 0; Cmds.Send(new Cmd { kind = CmdKind.Sleep }); }
+                if (actT >= Ring1Save.SleepS) { actT = 0; mineProgress = 0; Cmds.Send(new Cmd { kind = CmdKind.Sleep }); if (Ring1Save.FxOn) eLatch = true; } // PLAY-2: let E go before the next sleep
+                return;
+            }
+            if (sleep && Ring1Save.FxOn) { if (In.Down(K.Interact)) Builder.Refuse(Ring1Save.Hint()); return; } // PLAY-2: a raider out there: the loud refusal
+            if ((gSpot >= 0 && Gather.Fits(Gather.Spots[gSpot], this)) || eat) // GATHER-1: the ring fills, then one command
+            {
+                float need = eat ? Gather.EatS : Gather.HoldS(Gather.Spots[gSpot].kind); FixFrame = Time.frameCount;
+                mineProgress = Mathf.Min(1f, actT / need);
+                if (actT >= need) { actT = 0; mineProgress = 0; Cmds.Send(eat ? new Cmd { kind = CmdKind.Eat } : new Cmd { kind = CmdKind.Gather, id = gSpot }); if (eat) eLatch = true; }
                 return;
             }
             if (chest != null)
@@ -507,6 +531,8 @@ namespace GrandEngine
         public static bool FreeLook => (IsoCamera.I == null || IsoCamera.I.Relic == IsoCamera.RelicPhase.Off) && !Seated;
         // PF-2 review: the aim hint is built once per building, not every frame
         int aimHintId = -1; bool aimHintOpen; string aimHint;
+        // FUN-1d (ring1_clip_hint): a player who does not know J runs dry; show it while spare rounds are under one clip and the bars are carried
+        public bool ClipHint() => Knobs.GetI("ring1_clip_hint", 1) == 1 && !Fight.Endless && Fight.ClipOpen && Fight.ClipQueue == 0 && Fight.RoundsCarried < Fight.Mag && CountOf(OreType.IronBar) >= Mathf.Max(1, Fight.ClipBars);
         string AimHint(Building b, bool open)
         {
             if (b.id != aimHintId || open != aimHintOpen) { aimHintId = b.id; aimHintOpen = open; aimHint = (open ? $"Click: open the {BName(b)}   " : "") + (b.CanRotate ? "R: turn   " : "") + $"Hold right mouse: pick up"; } // PF-3 item 9: the new keys

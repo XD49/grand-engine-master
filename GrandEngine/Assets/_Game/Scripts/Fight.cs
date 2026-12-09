@@ -44,7 +44,7 @@ namespace GrandEngine
         public static bool QueueClip()
         {
             var en = Engineer.I;
-            if (!ClipOpen) { Sfx.Deny(); return false; } // PF-6 item 5: the clip recipe decides (start in recipes.csv)
+            if (!ClipOpen || Inv1.ClipWhy(en) != null) { Sfx.Deny(); return false; } // INV-1: at the scrap pile, and a clip needs room // PF-6 item 5: the clip recipe decides (start in recipes.csv)
             if (!en || en.Dead || !en.Take(OreType.IronBar, ClipBars)) { Sfx.Deny(); return false; }
             ClipQueue++; if (clipT <= 0f) clipT = ClipCraftS;
             Telemetry.Log("clip_craft", "queued", ClipQueue, "clips", Clips);
@@ -359,7 +359,7 @@ namespace GrandEngine
             T += dt;
             BreachCool = Mathf.Max(0, BreachCool - dt);
             if (Quiet) return; // Fight Gym: the gun, look and reload run; no director, waves, nests or spawns
-            if (!Ring1.On) Director.Tick(dt); else { Ring1Visits.Tick(dt); Storm.Tick(dt); } // STORM-1; R6b: visits by heat instead // item 2: decides when a raid comes and how big (R6a: the old clock raids are off in ring 1)
+            if (!Ring1.On) Director.Tick(dt); else { Ring1Visits.Tick(dt); Storm.Tick(dt); Weather.Tick(dt); } // STORM-1; R6b: visits by heat instead // item 2: decides when a raid comes and how big (R6a: the old clock raids are off in ring 1)
             TellTick();
             WaveTick();
             Nest.Tick();      // item 7
@@ -1061,7 +1061,14 @@ namespace GrandEngine
             Bloom = Mathf.Min(Bloom + Knobs.Get("fight_bloom_deg", 0.08f), Knobs.Get("fight_bloom_max_deg", 2f));
             o.end = from + dir * range;
             int si = Swarm.Ray(from, dir, range, out float sd); // swarm spike: plain-data Swarmlings have no colliders
-            if (ShotRay(from, dir, si >= 0 ? sd : range, out var hit))
+            bool wh = ShotRay(from, dir, si >= 0 ? sd : range, out var hit);
+            var rg = Ring1Enemy.RayHit(from, dir, wh ? hit.distance : si >= 0 ? sd : range, out float rd); // FUN-1e: the raider as big as it looks
+            if (rg)
+            {
+                o.end = o.at = from + dir * Mathf.Max(rd, Vector3.Dot(rg.transform.position + Vector3.up * 0.8f - from, dir) - Knobs.Get("ring1_enemy_hit_spark_m", 0.45f)); o.normal = -dir; // the spark on the body, not in the air in front of the legs
+                Sides.Hit(rg.r, GunDamage * Falloff(rd), dir, Engineer.I); o.marker = o.hit = o.spark = true; o.who = rg.GetHashCode();
+            }
+            else if (wh)
             {
                 o.end = o.at = hit.point; o.normal = hit.normal;
                 float dmg = GunDamage * Falloff(hit.distance);

@@ -79,7 +79,7 @@ namespace GrandEngine
         void PackSide(Building b, bool reach, float s, Rect a)
         {
             var stacks = Pack.Stacks();
-            GUI.Label(new Rect(a.x + 14 * s, a.y + 8 * s, a.width, 30 * s), $"YOUR PACK  {stacks.Count} / {Pack.SlotsMax}", mid);
+            GUI.Label(new Rect(a.x + 14 * s, a.y + 8 * s, a.width, 30 * s), $"{(Inv1.On ? "YOUR SACK" : "YOUR PACK")}  {(Inv1.On ? Pack.SlotStacks : stacks.Count)} / {Pack.SlotsMax}", mid);
             float slot = 40 * s, gap = 4 * s, x0 = a.x + 14 * s, y0 = a.y + 50 * s;
             var ev = Event.current;
             int shown = Mathf.Max(Pack.SlotsMax, Mathf.Min(stacks.Count, Pack.SlotsMax + 10));

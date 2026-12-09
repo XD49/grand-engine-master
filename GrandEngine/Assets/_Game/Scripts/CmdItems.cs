@@ -111,7 +111,7 @@ namespace GrandEngine
                 default: return No("nothing to take here");
             }
             foreach (var t in got) en.Add(t);
-            if (n == 0) return No(Pack.CapOn && !Pack.FreeSlotOf(en) ? "Pack full" : "empty");
+            if (n == 0) return No(Pack.CapOn && !Pack.FreeSlotOf(en) ? Pack.FullText : "empty");
             if ((Via)c.dir == Via.Window && b is Chest) Telemetry.Log("chest_take", "item", want?.ToString() ?? "any", "n", n);
             if ((Via)c.dir == Via.Window && b is Drill) Telemetry.Log("drill_take", "n", n);
             if ((Via)c.dir == Via.Window && b is EngineDock) Telemetry.Log("engine_take", "item", want?.ToString() ?? "any", "n", n);
@@ -150,7 +150,7 @@ namespace GrandEngine
             var en = Who(c.player);
             if (en == null || en.Dead) return No("no player");
             int n = PickAreaAt(en.transform.position, PickRadius, t => Pack.Room(t, en, 0, null) > 0, en.Add);
-            if (n == 0) return No(AreaItems(en.transform.position, PickRadius) > 0 ? "Pack full" : "nothing here");
+            if (n == 0) return No(AreaItems(en.transform.position, PickRadius) > 0 ? Pack.FullText : "nothing here");
             var ok = Done(); ok.n = n; return ok;
         }
         // the belt tiles whose centre is within r of p (flat), and the piles within r
@@ -215,7 +215,7 @@ namespace GrandEngine
             }
             else pile = Spill.Nearest(en.transform.position, Surges.PileReach);
             if (pile == null || pile.ore.Count == 0) return No("no pile in reach");
-            if (Pack.Room(pile.ore[pile.ore.Count - 1], en, 0, null) <= 0) return No("Pack full"); // C4 P2: the pile stays on the ground
+            if (Pack.Room(pile.ore[pile.ore.Count - 1], en, 0, null) <= 0) return No(Pack.FullText); // C4 P2: the pile stays on the ground
             en.Add(pile.TakeOne());
             return Done();
         }
@@ -233,7 +233,7 @@ namespace GrandEngine
             if (p == null) return No("no ore here");
             if (Grid.At(c.tile) != null) return No("a building stands on it");
             if (!HandMine.InReach(en.transform.position, c.tile)) return No(Tune.TooFar); // review fix 1, PF-3: the one reach
-            if (Pack.Room(p.type, en, 0, null) <= 0) return No("Pack full");
+            if (Pack.Room(p.type, en, 0, null) <= 0) return No(Pack.FullText);
             bool tap = c.b == 1;
             if (!HandMine.Ready(c.player))
             {
@@ -285,9 +285,9 @@ namespace GrandEngine
             if (c.b < 0 || c.b >= arr.Length) return No("no such recipe");
             if (Ring1End.Short(arr[c.b]) is string drillsShort) return No(drillsShort); // job 2d: the drill line comes first
             if (Ring1End.Try(arr[c.b], Who(c.player))) return No("It needs a part you have never seen"); // R8: the end of the slice
-            int n = 0;
+            int n = 0; GrandEngine.Craft.Denied = null;
             for (int j = 0; j < Mathf.Clamp(c.dir, 1, 50); j++) { if (!GrandEngine.Craft.Add(arr[c.b])) break; n++; } // craft_denied is logged by Craft.Add
-            return n > 0 ? Done() : No("missing parts");
+            return n > 0 ? Done() : No(GrandEngine.Craft.Denied ?? "missing parts"); // INV-1: "At the scrap pile" / "Sack full"
         }
         // Lead review fix 3: the clip tile goes through the sim. Fight.QueueClip (Coder 2's) takes the bars from the host's engineer
         // today; when co-op lands it needs the player passed in (one-line ask to the Lead).
@@ -297,7 +297,7 @@ namespace GrandEngine
             if (en == null || en.Dead) return No("no player");
             int want = Mathf.Clamp(c.b, 1, 20), n = 0;
             for (; n < want; n++) if (!Fight.QueueClip()) break;
-            if (n == 0) return No(Fight.ClipOpen ? "needs iron bars" : "locked");
+            if (n == 0) return No(Inv1.ClipWhy(en) ?? (Fight.ClipOpen ? "needs iron bars" : "locked"));
             var ok = Done(); ok.n = n; return ok;
         }
         static CmdResult ApplyTrash(Cmd c)

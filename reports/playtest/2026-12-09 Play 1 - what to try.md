@@ -1,73 +1,61 @@
 # Play 1 (Wed 9 Dec) - what to try
 
-Written by Coder 1 after two test plays this morning (PLAY-0). Plain words, in the order you meet things.
+One page, in the order you meet things. Your play starts fresh (no save on disk).
 
 ## Keys
-
-Bottom left: SACK count, the warmth bar (blue) and the health bar beside it (no numbers).
 
 | Key | Does |
 |---|---|
 | W A S D | walk; Shift = run |
 | Mouse | look (third person) |
-| Hold right mouse | mine ore or coal when you face a seam; aim when the gun is out |
+| Hold right mouse | mine when you face ore or coal; aim when the gun is out |
 | Left mouse | fire (while aiming) |
-| H | put the gun away / take it out |
-| B | build view and back (lands you at the near third-person camera) |
-| Mouse wheel | zoom the third-person camera; wheel out past the last step glides into the build view |
-| Hold E | repair a ruin (6 s), relight the home fire, open/use things |
-| Hold E at the bunk | sleep = save |
+| **S (step back)** | **when a raider rears up and its eye flares, step back: the bite misses** |
+| **J** | **make a clip: 4 iron bars = 10 rounds. "J: make a clip" shows when you run low and carry bars** |
+| H | gun away / out |
+| B, mouse wheel | build view and back; the wheel zooms the camera |
+| Hold E | repair a ruin, relight the home fire, use things; **at the bunk: sleep = save** |
+
+Bottom left: sack count, warmth bar (blue), health bar.
 
 ## Try this, in order
 
-1. **Wake at the bunk.** Look around. Snow, dusk, the home fire next to you.
-2. **Walk out to the iron field** (about 90 m south, straight down). Watch the warmth bar: it lasts about 1.5 min outside. One trip is fine; standing around at the field is not.
-3. **Mine with right mouse** until the sack says 10/10. Walk home.
-4. **Empty the sack into the hopper**: just stand close to it (within about 2.5 m); it says "Empty sack".
-5. **Get coal from the small coal seam** (east of the iron), and put it into the smelter by hand. 10 ore + coal gives 10 bars in about 35 s.
-6. **Wheel out to the build view and back.** Press B in the build view to come back.
-7. **The first raid** comes at minute 12 or later. Twenty seconds before, nothing plays yet (the old far call is muted). The horn sounds from the raid's side **10 s before** they come, and a harder horn when they hit the first building. The raider goes for the home fire first and keeps at a building for about 6 s before it looks again; if you are near, it comes for you. Shoot it: plates fall off first, then it bursts. If you are hit, you heal **only at the bunk**, slowly.
-8. **If a building is lost**, walk to the ruin and hold E for 6 s (the home fire costs 10 scrap, other buildings 2; the scrap pile next to the base has 30). The home comes back cold and needs coal to relight.
-9. **Sleep at the bunk** to save. Stop Play, start Play, and check you wake where you slept with your stuff.
+1. **Wake at the bunk.** Snow, dusk, the home fire beside you.
+2. **Walk to the iron field** (about 90 m south). Warmth lasts about 1.5 min outside: go, mine, come back.
+3. **Mine with right mouse** to 10/10, walk home, stand by the hopper to empty the sack.
+4. **Coal from the small seam** east of the iron into the smelter. Take the bars and **press J** for clips.
+5. **The first raid comes at minute 12 or later.** A low far sound 20 s before, a horn from the raid's side 10 s before. Raid 1 = 1 raider, later raids = 2, about 6 min apart; two raiders go for two different buildings.
+6. **Fight from open ground.** Plates fall off first, then it bursts and leaves 2 scrap (walk over it). **Before each bite its eye flares and it whines: step back.**
+7. **If hit, heal at the bunk** (slow). Dying wakes you at half health and costs home coal.
+8. **A lost building:** hold E on the ruin for 6 s (home fire 10 scrap, others 2; the pile by the base has 30).
+9. **Sleep at the bunk**, stop Play, start Play: you wake where you slept, with your stuff.
 
-## Switched off
+## Switched off tonight
 
-- **Storm**: off. Turn on with `ring1_storm_on` = 1.
+- **Storm** (`ring1_storm_on` 0).
+- **Three raiders**: raids top out at 2 (`ring1_visit_grow_max` 2).
+- **Start**: the plain ring 1 start (small warm base, no Engine yet).
+- **Heavy raider**: not in this build.
 
-## Knobs if something is too hard, too fast or too loud
+## Knobs worth turning
 
-All in `GrandEngine/Assets/_Game/Resources/Data/knobs.csv`.
+In `GrandEngine/Assets/_Game/Resources/Data/knobs.csv`; change them before Play.
 
 | If... | Knob | Now |
 |---|---|---|
-| You want a raid soon (for a quick look) | `ring1_first_visit_min_s` AND `ring1_visit_base_s` AND `ring1_visit_min_s` (all three gate it; set them in the file before Play, a change in Play waits out the old hold) | 720 / 360 / 180 |
-| The warning is too short or long | `ring1_visit_call_s` (far call), `feel_horn_before_s` (horn) | 20 / 10 |
-| The raider is too fast | `ring1_enemy_speed` | 7 m/s |
-| The raider is too hard to kill | `ring1_enemy_hits`, `ring1_enemy_plates` | 5 / 4 |
-| The raider cuts corners / circles you | `ring1_enemy_turn_brake` (lower = slows more in turns) | 0.3 |
-| The base goes cold too soon | `ring1_home_fuel_start` (coal at start, ~2 min each) | 10 |
-| You freeze too fast outside | `ring1_warm_s` | 90 s |
-| Dying costs too much | `ring1_death_drop_pockets` (0 = keep pockets), `ring1_death_fuel_loss` | 1 / 0.5 |
-| Repairs are too cheap or slow | `ring1_repair_s`, `ring1_repair_home_scrap`, `ring1_repair_min_scrap`, `ring1_repair_share` | 6 / 10 / 2 / 0.5 |
-| The raider flips between targets / sticks too long | `ring1_enemy_commit_s` (0 = re-picks every half second) | 6 |
-| Snow blobs near the lens | raise `ring1_snow_near_m` (try 1.5) | 0.8 |
-| Everything from the feel pass too loud | `feel_vol` (first knob to reach for) | 0.8 |
-| One feel effect too strong (sound and look) | `feel_hit_str` (your hits), `feel_hurt_str` (hits on you), `feel_horn_str` (raid horn), `feel_cold_str` (frost + wind), `feel_build_str` (buildings hit/lost), `feel_ore_str` (mining), `feel_make_str` (placing, smelting) | 1 each |
-| The white frost frame is too much | `feel_frost_max` (try 0.5), `feel_frost_clear_mid` | 0.7 / 0.55 |
-| Red edge when hit too weak / strong (the only red on a hit now; the old hard red frame is gone in ring 1) | `feel_hurt_max`, `feel_hurt_flash_s` | 0.8 / 0.35 |
-| Fights too loud (older game sounds) | `snd_new_combat_db` (lower = quieter), `snd_master_db` | -3.7 / 3 |
-| Factory cues too loud | `snd_new_factory_db` | -6.3 |
+| You want a raid soon | `ring1_first_visit_min_s`, `ring1_visit_base_s`, `ring1_visit_min_s` (all three) | 720 / 360 / 180 |
+| The raider is too fast / too hard | `ring1_enemy_speed`, `ring1_enemy_hits` | 7 / 5 |
+| The bite comes too fast to step back | `ring1_enemy_windup_s` | 0.3 |
+| The raider is hard to see in the dark | `ring1_enemy_min_lit` (try 0.3), `ring1_enemy_rim` | 0.22 / 0.25 |
+| The bite warning too strong / weak | `ring1_enemy_tell_eye`, `ring1_enemy_tell_eye_size`, `feel_tell_vol` | 3 / 3 / 0.9 |
+| You freeze too fast / the base goes cold too soon | `ring1_warm_s`, `ring1_home_fuel_start` | 90 / 10 |
+| Raids too big | `ring1_visit_grow` (0 = always 1) | 1 |
+| Everything too loud | `feel_vol` | 0.8 |
 
-## What we know is rough (not fixed for today)
+## Known rough
 
-- The home fire runs out at about minute 20; after that the base is cold.
-- An undefended raider breaks belts in about 2 s and can take the whole base in one raid.
-
-## What nobody could check
-
-- **Sound loudness** - no one has listened to the horn, raider, gun or snow wind at real volume. Please say what is too loud or too quiet.
-- The 0.4 s drop when a building is lost, by eye at real speed.
-- How the camera feels with a real mouse at real speed.
-- One test walk stalled for a minute and then walked on; I could not make it happen again. If you get stuck walking, tell us where.
-
-There is no test save left on disk; your play starts fresh.
+- The home fire runs out at about minute 20 if you never feed it.
+- An undefended raider can take the whole base in one raid.
+- Far from the base lights the raider is dim at 20 m: you see its shape and legs, not detail.
+- A raider's last 20 m takes about 3 s: stand where you can see it coming. Two raiders on you at once bite in turns: about 3 s from full health to down if you stand still.
+- Nobody has listened at real volume: tell us what is too loud or too quiet.

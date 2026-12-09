@@ -55,6 +55,9 @@ namespace GrandEngine
         PickArea,   // PF-4 item 5: E held: every loose item and belt item within pickup_radius_m of the player into the pack (CmdItems.cs)
         Sleep,      // SAVE-1 (Ring1Save.cs): sleep at the bunk, which writes the one save
         Relight,    // R14 (Ring1Hold.cs): id = a stove that went out, held E: light it on its coal or one from the sack
+        SetDown,    // PLAY-2 (Ring1SetDown.cs): tile, a = OreType: set a field burner or mast down from the pockets
+        Gather,     // GATHER-1 (Ring1Gather.cs): id = the spot: take what lies there into the sack
+        Eat,        // GATHER-1: eat a tinned ration by a lit fire
     }
 
     public struct Cmd
@@ -165,6 +168,9 @@ namespace GrandEngine
                 case CmdKind.ClearRuin: { var r = Ruin.At(c.tile); if (r == null) return No("no ruin"); r.Clear(); if (Ring1.On) { var en = Who(c.player); for (int i = 0; en && i < Ring1Hold.RuinScrap && Pack.Room(OreType.Scrap) > 0; i++) en.Add(OreType.Scrap); } return Done(); } // R14: a wreck gives scrap
                 case CmdKind.Relight: return ApplyRelight(c);
                 case CmdKind.Sleep: return ApplySleep(c);
+                case CmdKind.SetDown: return ApplySetDown(c);
+                case CmdKind.Gather: return ApplyGather(c);
+                case CmdKind.Eat: return ApplyEat(c);
                 case CmdKind.Click: { var b = Grid.Get(c.id); if (b == null || b.wrecked) return No("gone"); b.Click(); return Done(); }
                 case CmdKind.SetFilter:
                 {
@@ -234,7 +240,7 @@ namespace GrandEngine
             var why = Builder.Check(k, origin, null, en.transform.position, c.dir, null);
             if (why != null) return No(why);
             if (k == BKind.Belt && Ring1Belt.On) { if (!Ring1Belt.Pay(en, c.player)) return No(Ring1Belt.NoPay(en, c.player)); } // R7: a belt from stock, else 4 ore
-            else if (!(k == BKind.Wall && Gasket.WallIsFree(origin))) GameState.Stock[(int)k]--; // foundation walls: foundation_wall_cost_mult
+            else if (!(k == BKind.Wall && Gasket.WallIsFree(origin))) Inv1.UseBuilt(k, en.transform.position); // INV-1: home stock first, else off a sledge near you // foundation walls: foundation_wall_cost_mult
             Telemetry.Placed(k, origin, true);
             Unlocks.Built(k); // C1-5: the first Lab opens the study pack
             lastBelt.Remove(c.player);
@@ -295,10 +301,11 @@ namespace GrandEngine
             if (b == null || b is EngineDock || en == null) return No("nothing to pick up");
             if (!Tune.InReach(en.transform.position, b)) return No(Tune.TooFar); // PF-3: the one reach
             if (Ring1.On && (b is Hopper || b is HomeHeat)) return No("It is part of the base"); // W2 F1: no Chest in the stock, no dead Hopper.I
+            if (Inv1.PickUpWhy(b, en) is string full) return No(full); // INV-1: no room for it = it stays
             if (!b.wrecked)
             {
-                if (b is FieldMast) en.Add(OreType.FieldMast); else if (b is FieldBurner) en.Add(OreType.FieldBurner); else GameState.Stock[(int)b.kind]++; // wrecks are scrap; R13: a mast goes back to the pockets; W2 F1: so does a burner
-                foreach (var o in b.Drain()) en.Add(o);
+                if (b is FieldMast) en.Add(OreType.FieldMast); else if (b is Campfire) en.Add(OreType.Campfire); else if (b is FieldBurner) en.Add(OreType.FieldBurner); else if (b is Bench) en.Add(OreType.Bench); else GameState.Stock[(int)b.kind]++; // wrecks are scrap; R13: a mast goes back to the pockets; W2 F1: so does a burner
+                foreach (var o in b.Drain()) Inv1.Give(en, o); // INV-1: what it held and does not fit drops at your feet (knob off: en.Add)
             }
             if (b is Drill d) { d.deposit.drill = null; GameState.Catalysts += d.TakeCharges(); }
             Telemetry.Placed(b.kind, c.tile, false);

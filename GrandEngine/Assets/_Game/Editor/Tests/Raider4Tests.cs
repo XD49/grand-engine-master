@@ -100,6 +100,7 @@ namespace GrandEngine.Tests
         [Test]
         public void Death_PiecesEqualParts_NeverOverTheCap()
         {
+            Knobs.Set("ring1_enemy_break_on", 0f); // FUN-1: the RAID-3 rule, every part loose (break on: Fun1Tests)
             Assert.AreEqual(20, rig.Die()); Assert.AreEqual(20, Raider4Pieces.Count);
             Knobs.Set("raider4_piece_cap", 30f);
             var r2 = Raider4Rig.Make(Model, new Vector3(5f, 0f, 0f));
@@ -147,7 +148,7 @@ namespace GrandEngine.Tests
             Assert.Less(Vector3.Distance(b.Rig.Pos, new Vector3(40f, 0f, 0f)), 1e-3f, "a jump snaps"); Assert.AreEqual(0, b.Rig.AirCount, "feet planted after a snap");
             Assert.IsTrue(b.Stab()); for (int f = 0; f < 60; f++) b.Tick(dt);
             Assert.AreEqual(1, hits, "the stab hit comes through the body");
-            Assert.AreEqual(20, b.Die()); Assert.IsTrue(b.Dead); Assert.AreEqual(0, b.Die(), "dies once");
+            Assert.AreEqual(10, b.Die(), "FUN-1: plates and lantern ride on their part (20 with ring1_enemy_break_on 0: Death_PiecesEqualParts)"); Assert.IsTrue(b.Dead); Assert.AreEqual(0, b.Die(), "dies once");
             Object.DestroyImmediate(host);
         }
     }

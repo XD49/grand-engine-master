@@ -95,7 +95,7 @@ namespace GrandEngine
             bool on = SnowOn && cam;
             if (!on) { if (snow.isPlaying) snow.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); return; }
             float fall = Knobs.Get("snow_fall_ms", 1.6f), wx = Knobs.Get("snow_wind_x_ms", 1.2f), wz = Knobs.Get("snow_wind_z_ms", 0.4f);
-            look = Mathf.MoveTowards(look, Storm.Look, Time.deltaTime / Mathf.Max(0.1f, Knobs.Get("ring1_storm_ease_s", 8f))); // STORM-1: the snow goes sideways
+            look = Mathf.MoveTowards(look, Weather.On ? 0f : Storm.Look, Time.deltaTime / Mathf.Max(0.1f, Knobs.Get("ring1_storm_ease_s", 8f))); // STORM-1: the snow goes sideways
             if (look > 0f) { float sw = Knobs.Get("ring1_storm_wind_ms", 14f); var wd = new Vector2(wx, wz); wd = wd.sqrMagnitude > 1e-4f ? wd.normalized : Vector2.right; wx = Mathf.Lerp(wx, wd.x * sw, look); wz = Mathf.Lerp(wz, wd.y * sw, look); }
             float h = Knobs.Get("snow_height_m", 10f), area = Knobs.Get("snow_area_m", 40f);
             var at = cam.transform.position + Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized * area * 0.3f;
@@ -115,7 +115,7 @@ namespace GrandEngine
             if (jump > 0f && hasLast && ((third && !wasThird) || (boxAt - lastBox).sqrMagnitude > jump * jump)) { snow.Simulate(main.startLifetime.constant, true, true); snow.Play(); Refills++; }
             lastBox = boxAt; hasLast = true; wasThird = third;
             if (!snow.isPlaying) snow.Play();
-            FadeFar(cam.transform.position, main.startColor.color);
+            FadeFar(cam.transform.position, WeatherLook.Flake(main.startColor.color)); // WX-1: the weather's flake colour when on
         }
 
         // 12-09: far flakes read as stars against the sky. Past ring1_snow_fade_from_m they fade out by ring1_snow_fade_m, and flakes

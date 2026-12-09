@@ -134,7 +134,7 @@ namespace GrandEngine
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = cam.backgroundColor = FogColor; // the sky is the fog's colour
             DuskSkyOn(Ring1Mood.Dusk && Knobs.Get("ring1_dusk_sky_grad", 1f) > 0f);
-            float sk = Mode == ViewMode.Build ? 0f : StormLook; // STORM-1: sight drops to ring1_storm_sight_m round the player
+            float sk = Mode == ViewMode.Build || Weather.On ? 0f : StormLook; // WX-1: with the weather on, WeatherLook owns the storm look // STORM-1: sight drops to ring1_storm_sight_m round the player
             if (sk > 0f) { e = Mathf.Lerp(e, d + Knobs.Get("ring1_storm_sight_m", 8f), sk); s = Mathf.Min(Mathf.Lerp(s, d * 0.5f, sk), e - 1f); RenderSettings.fogColor = cam.backgroundColor = FogColor * Mathf.Lerp(1f, Knobs.Get("ring1_storm_dark", 0.55f), sk); }
             RenderSettings.fogStartDistance = s;
             RenderSettings.fogEndDistance = e;
@@ -184,7 +184,7 @@ namespace GrandEngine
             {
                 var from = target.position + Vector3.up * Knobs.Get("fight_cam_head_m", 1.6f);
                 var to = pivot + back * dist; var ray = to - from; float len = ray.magnitude;
-                fpos = len > 0.01f && Physics.SphereCast(from, Knobs.Get("fight_cam_cast_r_m", 0.2f), ray / len, out var hit2, len, mask, QueryTriggerInteraction.Ignore) ? from + ray / len * hit2.distance : to;
+                fpos = len > 0.01f && CamCast(from, Knobs.Get("fight_cam_cast_r_m", 0.2f), ray / len, len, mask, out float hd) ? from + ray / len * hd : to;
             }
             else
             {
@@ -193,6 +193,25 @@ namespace GrandEngine
             }
             transform.position = Vector3.Lerp(isoPos, fpos, fk) + transform.rotation * jitter * ShakeFight; // item 12: was 0.15
             transform.rotation = Quaternion.Slerp(isoRot, frot, fk);
+        }
+
+        // FUN-1b: the CAM-1 cast stops at the first solid thing, but not at moving bodies (a raider behind you, its thrown pieces):
+        // those pulled the camera onto your back at close range. cam_cast_skip_mobs 0 = the old cast.
+        static readonly RaycastHit[] camHits = new RaycastHit[16];
+        public static int CamSkipped; // Play checks
+        static bool CamCast(Vector3 from, float r, Vector3 dir, float len, int mask, out float d)
+        {
+            d = len;
+            if (Knobs.GetI("cam_cast_skip_mobs", 1) != 1)
+            { if (Physics.SphereCast(from, r, dir, out var h, len, mask, QueryTriggerInteraction.Ignore)) { d = h.distance; return true; } return false; }
+            int n = Physics.SphereCastNonAlloc(from, r, dir, camHits, len, mask, QueryTriggerInteraction.Ignore); bool any = false;
+            for (int i = 0; i < n; i++)
+            {
+                var c = camHits[i].collider; if (!c) continue;
+                if (c.attachedRigidbody || c.GetComponentInParent<Gleaner>()) { CamSkipped++; continue; }
+                if (camHits[i].distance < d) { d = camHits[i].distance; any = true; }
+            }
+            return any;
         }
 
         // Playtest 1 item 12: shake in the close views, as a share of the iso view's shake (a closer camera needs less to feel the same)

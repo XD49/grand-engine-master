@@ -45,6 +45,15 @@ namespace GrandEngine
 
         // ONE target pick. 1) whoever hit us (grudge) while it is up and within loseM; 2) the nearest fighter of another side within
         // aggroM; 3) the nearest building of another side (tie: the one with more heat). null = nothing to fight.
+        // FUN-1c: the nearest (or smartest) building of another side, skipping the ones in skip (taken by another raider)
+        public static IFighter PickBuilding(IFighter self, bool smart, ICollection<IFighter> skip)
+        {
+            if (smart) return Smart(self, skip);
+            var at = self.At; var me = self.Side; IFighter best = null; float bd = float.MaxValue;
+            foreach (var b in Grid.all) { IFighter f = b; if (f.Down || !Foes(me, f.Side) || (skip != null && skip.Contains(f))) continue; float d = Dist2(f.At, at); if (d < bd) { bd = d; best = f; } }
+            return best;
+        }
+
         public static IFighter Pick(IFighter self, float aggroM, float loseM, IFighter grudge, bool buildings = true, bool smart = false)
         {
             var at = self.At; var me = self.Side;
@@ -68,14 +77,14 @@ namespace GrandEngine
         // (read off the shared field: the burner or stove that keeps a warm field alive), it is the middle tile of a belt run (one
         // bite cuts the run in two), or neither. The pick is the smallest distance / weight, so a heat source 6 times as far as a
         // plain wall still wins; a tie goes to more heat. Weights are knobs; all 1 = the plain nearest building.
-        public static IFighter Smart(IFighter self)
+        public static IFighter Smart(IFighter self, ICollection<IFighter> skip = null)
         {
             var at = self.At; var me = self.Side; IFighter best = null; float bs = float.MaxValue, bh = -1f;
             float wh = Knobs.Get("ring1_enemy_w_heat", 6f), wb = Knobs.Get("ring1_enemy_w_belt", 2.5f), wo = Knobs.Get("ring1_enemy_w_other", 1f);
             Belts.Ensure();
             foreach (var b in Grid.all)
             {
-                IFighter f = b; if (f.Down || !Foes(me, f.Side)) continue;
+                IFighter f = b; if (f.Down || !Foes(me, f.Side) || (skip != null && skip.Contains(f))) continue;
                 float h = HeatAt(f.At), w = h > 0f ? wh : MidOfRun(b) ? wb : wo;
                 float s = (Mathf.Sqrt(Dist2(f.At, at)) + 1f) / Mathf.Max(0.01f, w);
                 if (s < bs - 1e-3f || (s < bs + 1e-3f && h > bh)) { bs = s; bh = h; best = f; }

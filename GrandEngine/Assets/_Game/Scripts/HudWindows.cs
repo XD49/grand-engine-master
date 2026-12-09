@@ -46,7 +46,7 @@ namespace GrandEngine
                 new List<List<MakeTile>> { G(Bk(BKind.Turret), new MakeTile { clip = true }), G(Bk(BKind.Wall)) }, // clip: 1 iron bar (Fight.QueueClip, the J key)
             };
             // R12: the ring 1 tab (tools, heater II, sledge, field burner, belt, drill): first under ring 1, last (and empty) without it
-            var field = new List<List<MakeTile>> { G(Pt(OreType.Pick), Pt(OreType.HeaterII), Pt(OreType.HeaterIII)), G(Pt(OreType.Sledge), Pt(OreType.FieldBurner), Pt(OreType.FieldMast)), G(Bk(BKind.Belt), Bk(BKind.Drill)) };
+            var field = new List<List<MakeTile>> { G(Pt(OreType.Pick), Pt(OreType.Campfire), Pt(OreType.Bench), Pt(OreType.HeaterII), Pt(OreType.HeaterIII)), G(Pt(OreType.Sledge), Pt(OreType.FieldBurner), Pt(OreType.FieldMast)), G(Bk(BKind.Belt), Bk(BKind.Drill)) };
             var all = new List<List<List<MakeTile>>>(makeGroups);
             if (Ring1.On) all.Insert(0, field); // W2 F3: no FIELD tab with ring1_on 0
             makeGroups = all.ToArray();
@@ -264,7 +264,8 @@ namespace GrandEngine
                 case BKind.LongArm: return "Long arm: an arm that reaches two tiles each way, over a belt or a gap. Same speed as the arm. Needs heat.";
                 case BKind.Lab: return $"Lab: holds plugs and cams ({Lab.PerKind} of each). Research needs a lab: each unit eats its keys here as it starts, and every lab runs its own units. Inserters feed it, and pass keys lab to lab.";
                 case BKind.Wall: return "Wall: slows raiders; they will break through. Go where they break in.";
-                case BKind.Turret: return "Gun turret (2x2): shoots raiders in range. Place it in the heat; hold E to load clips (10 clips, 100 rounds).";
+                case BKind.Turret: return Turret1.On ? $"Gun turret (2x2): turns slowly and shoots raiders near it. Only in the warm; it freezes in the cold. Hold E to load clips ({Turret.RoundsMax / Mathf.Max(1, Turret.ClipRounds)} clips)." // TUR-1: ring 1 turret
+                    : "Gun turret (2x2): shoots raiders in range. Place it in the heat; hold E to load clips (10 clips, 100 rounds).";
                 case BKind.Chest: return "Chest: holds 400 items. Hold E to put in everything you carry; click an item on its panel to take it. Inserters put into it and take out of it.";
                 default: return "Inserter: moves one item from the belt behind it into what is in front (engine, smelter, assembler, forge, rack). Belts can't do that on their own.";
             }
@@ -343,7 +344,7 @@ namespace GrandEngine
 
             // ---- the pack (C4 P2, spec 2): one 10 x 4 grid of stacks; past 40 the extra stacks show red under it (the cap is knob pack_cap)
             var stacks = Pack.Stacks();
-            GUI.Label(new Rect(left.x + 12 * s, left.y + 8 * s, pw, 30 * s), $"PACK  {stacks.Count} / {Pack.SlotsMax} slots      embers {GameState.Embers}", mid);
+            GUI.Label(new Rect(left.x + 12 * s, left.y + 8 * s, pw, 30 * s), $"{(Inv1.On ? "SACK" : "PACK")}  {(Inv1.On ? Pack.SlotStacks : stacks.Count)} / {Pack.SlotsMax} slots      embers {GameState.Embers}", mid);
             float x0 = left.x + 12 * s, y0 = left.y + 46 * s;
             var evp = Event.current;
             int shown = Mathf.Max(Pack.SlotsMax, Mathf.Min(stacks.Count, Pack.SlotsMax + 10));
@@ -353,7 +354,7 @@ namespace GrandEngine
                 if (n >= stacks.Count) { Fill(r, new Color(0.14f, 0.14f, 0.16f, 0.9f)); continue; }
                 var st = stacks[n]; int id = st.id;
                 Slot(r, Item.ColorOf(id), ItemLabel(id), Num(st.n), false, false, Item.IsBuilding(id) ? Icon((BKind)id) : null);
-                if (n >= Pack.SlotsMax) Border(r, 2 * s, CDanger);
+                if (n >= Pack.SlotsMax && (!Inv1.On || n < Pack.SlotStacks)) Border(r, 2 * s, CDanger); // INV-1: home stock and worn things are listed after the slots, never red
                 if (!r.Contains(evp.mousePosition)) continue;
                 Hover(r, PackTip(id) + (n >= Pack.SlotsMax ? "\nOver the 40 slots." : ""), id);
                 if (evp.type != EventType.MouseDown) continue;
@@ -430,7 +431,7 @@ namespace GrandEngine
             Color col = t.clip ? new Color(0.7f, 0.6f, 0.3f) : t.r.building ? KindColor(t.r.kind) : Ore.Color(t.r.item);
             Slot(r, col, label, on ? Num(Mathf.Min(n, 999)) : "", !on || n <= 0, false, icon);
             if (on && n > 0 && !t.clip && Through(t.r)) Border(r, 2 * s, A(CBrass, 0.9f)); // PF-2: makes its missing parts on the way (a brass rim, not grey)
-            if (on && n <= 0 && !t.clip) GUI.Label(new Rect(r.x + 2 * s, r.yMax - 14 * s, r.width - 4 * s, 13 * s), Needs(t.r), Txt(9, new Color(1f, 0.55f, 0.45f))); // PF-1: greyed, and what it needs
+            if (on && n <= 0 && !t.clip) GUI.Label(new Rect(r.x + 2 * s, r.yMax - 14 * s, r.width - 4 * s, 13 * s), Inv1.BenchWhy(t.r, Engineer.I) ?? Needs(t.r), Txt(9, new Color(1f, 0.55f, 0.45f))); // PF-1: greyed, and what it needs
             else if (on && n <= 0 && t.clip) GUI.Label(new Rect(r.x + 2 * s, r.yMax - 14 * s, r.width - 4 * s, 13 * s), $"{Fight.ClipBars} iron bar", Txt(9, new Color(1f, 0.55f, 0.45f)));
             if (!r.Contains(Event.current.mousePosition)) return;
             string nm = t.clip ? "Clip (10 rounds)" : t.r.name.Replace(" x2", "");
@@ -443,7 +444,7 @@ namespace GrandEngine
             {
                 string makes = t.r.building ? $"{t.r.amount} {nm.ToLower()} (you have {GameState.Stock[(int)t.r.kind]})" : $"{t.r.amount} {nm.ToLower()} (you carry {(en ? en.CountOf(t.r.item) : 0)})";
                 string desc = t.r.building ? KindDesc(t.r.kind) : $"Used in: {Craft.UsedIn(t.r.item)}";
-                Hover(r, $"{nm}   {t.r.time:0.#}s by hand\nNEEDS  {Craft.Ingredients(t.r, true)}   (what you have in brackets)\nMAKES  {makes}\nYou can make {n}." + (n <= 0 ? "  Not enough." : Through(t.r) ? "  Missing parts are made first." : "") + $"\n{desc}\n\nClick: make 1.   Shift-click: make 5." + (t.r.building ? $"\nPress 1-0: quickbar (now {Quick.KeyFor(t.r.kind)})." : ""), t.r.building ? (int)t.r.kind : -1);
+                Hover(r, $"{nm}   {t.r.time:0.#}s by hand\nNEEDS  {Craft.Ingredients(t.r, true)}   (what you have in brackets)\nMAKES  {makes}\nYou can make {n}." + (n <= 0 && Inv1.BenchWhy(t.r, en) is string pile ? $"  {pile}." : n <= 0 ? "  Not enough." : Through(t.r) ? "  Missing parts are made first." : "") + $"\n{desc}\n\nClick: make 1.   Shift-click: make 5." + (t.r.building ? $"\nPress 1-0: quickbar (now {Quick.KeyFor(t.r.kind)})." : ""), t.r.building ? (int)t.r.kind : -1);
             }
             int click = Clicked(r);
             if (click >= 0 && on) MakeClick(t, click);

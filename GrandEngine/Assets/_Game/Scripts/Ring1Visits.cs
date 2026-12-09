@@ -14,10 +14,12 @@ namespace GrandEngine
     //   fog: fog_far_m + ring1_visit_fog_pad_m from the site, on a random side.
     public static class Ring1Visits
     {
-        public class Site { public Vector3 at; public float heat; public int points; public float t; public bool called; public Vector3 dir; }
+        public class Site { public Vector3 at; public float heat; public int points; public float t; public bool called; public Vector3 dir; public int came; } // came: visits this site has had (FUN-1b)
         public static readonly List<Site> Sites = new List<Site>();
         public const string MachinePoint = "machine";
         public static int Visits;              // tests / telemetry
+        public static int HomeVisits;          // TUR-1 (Lead 12-09): raids on the home site only (the turret unlock counts these, not field-site raids)
+        public static bool IsHome(Site s) { var d = s.at - Ring1.HomeHeatPos; d.y = 0f; return d.sqrMagnitude <= BuildCircle.BaseM * BuildCircle.BaseM; }
         public static float PlayT;             // W2: play seconds since the ring started (the first-visit gate)
         public static float FirstS => Knobs.Get("ring1_first_visit_min_s", 720f);
         public static System.Action<Site> Called, Came; // tests (and a hook for the HUD later: none now, no marker)
@@ -29,9 +31,13 @@ namespace GrandEngine
             Mathf.Max(Knobs.Get("ring1_visit_min_s", 180f),
                 Knobs.Get("ring1_visit_base_s", 360f) - Knobs.Get("ring1_visit_step_s", 60f) * Mathf.Floor(heat / Mathf.Max(1f, Knobs.Get("ring1_visit_heat_step", 25f))));
         public static int Size(float heat) => Knobs.GetI("ring1_visit_base_n", 1) + Mathf.FloorToInt(heat / Mathf.Max(1f, Knobs.Get("ring1_visit_heat_per_n", 15f)));
+        // FUN-1b (Lead): raids grow. With ring1_visit_grow 1 a site's k-th visit brings min(k, ring1_visit_grow_max 3) raiders instead of
+        // ring1_visit_base_n, plus the heat extra as before: 1, 2, 3, 3... They come ring1_visit_spread_m apart so they do not stack.
+        public static bool Grow => Knobs.GetI("ring1_visit_grow", 1) == 1;
+        public static int SizeAt(Site s) => !Grow ? Size(s.heat) : Size(s.heat) - Knobs.GetI("ring1_visit_base_n", 1) + Mathf.Clamp(s.came + 1, 1, Turret1.RaidCap(Mathf.Max(1, Knobs.GetI("ring1_visit_grow_max", 3)))); // TUR-1: ring1_visit_grow_max_turret while a turret stands
         public static float FromM => Knobs.Get("fog_far_m", 60f) + Knobs.Get("ring1_visit_fog_pad_m", 6f);
 
-        public static void Reset() { Sites.Clear(); Visits = 0; Ring1Heavy.HomeVisits = 0; syncT = 0f; PlayT = 0f; }
+        public static void Reset() { Sites.Clear(); Visits = 0; HomeVisits = 0; syncT = 0f; PlayT = 0f; }
 
         // the machines' heat numbers into the shared field (dropped and put back each sync)
         public static void SyncMachines()
@@ -74,7 +80,7 @@ namespace GrandEngine
                 s.at /= s.heat; s.at.y = 0f;
                 Site was = null; float bd = l2;
                 foreach (var o in old) { var d = o.at - s.at; d.y = 0f; if (d.sqrMagnitude <= bd) { bd = d.sqrMagnitude; was = o; } }
-                if (was != null) { s.t = was.t; s.called = was.called; s.dir = was.dir; old.Remove(was); }
+                if (was != null) { s.t = was.t; s.called = was.called; s.dir = was.dir; s.came = was.came; old.Remove(was); }
                 Sites.Add(s);
             }
         }
@@ -107,13 +113,15 @@ namespace GrandEngine
             Called?.Invoke(s);
         }
 
-        static void Come(Site s)
+        public static void Come(Site s) // public for tests (TUR-1)
         {
             if (!s.called) Call(s); // a site that was born less than CallS before its visit still gets its call
-            int n = Size(s.heat);
-            Ring1Enemy.Spawn(n, s.at + s.dir * FromM);
+            int n = SizeAt(s); s.came++;
+            Ring1Enemy.Spawn(n, s.at + s.dir * FromM, Grow ? Knobs.Get("ring1_visit_spread_m", 4f) : 0f, Vector3.Cross(Vector3.up, s.dir)); // FUN-1d: side by side, all at the fog edge
             Visits++;
-            if (Ring1Heavy.Home(s.at) && Ring1Heavy.Due(++Ring1Heavy.HomeVisits)) Ring1Heavy.Spawn(s.at + s.dir * FromM); // HEAVY-1: with every third raid on HOME (a far site sends none)
+            bool home = IsHome(s); if (home) HomeVisits++;
+            if (home) Turret1.OnVisit(); // TUR-1: the turret recipe opens when home raid ring1_turret_unlock_raids comes
+            if (home && Ring1Heavy.Due(HomeVisits)) Ring1Heavy.Spawn(s.at + s.dir * FromM); // HEAVY-1: with every third raid on HOME (a far site sends none)
             Telemetry.Log("ring1_visit", "n", n, "heat", s.heat, "interval_s", IntervalS(s.heat));
             Came?.Invoke(s);
         }

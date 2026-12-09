@@ -67,7 +67,7 @@ namespace GrandEngine
         float HitMult => grown ? Knobs.Get("grown_hit_mult", 1.25f) : 1f;
         public float MaxHp => (grown ? Knobs.Get("grown_hp_mult", 2f) : 1f) * BaseHp;
         float BaseHp => ring1 ? (heavy ? Ring1Heavy.Hp : Ring1Enemy.Hp) : ranged ? Knobs.Get("ranged_hp", 15f) : caller ? Knobs.Get("caller_hp", 12f) : brute ? (v2 ? Knobs.Get("knocker_v2_hp", 60f) : Knobs.Get("fight_knocker_hp", 12f)) : hunter ? Knobs.Get("fight_hunter_hp", 6f) : Knobs.Get("fight_siphon_hp", 3f);
-        float Speed => ring1 ? (heavy ? Ring1Heavy.Speed : Knobs.Get("ring1_enemy_speed", 7f)) : ranged ? (rBack ? Knobs.Get("ranged_back_speed", 1.5f) : Knobs.Get("ranged_speed", 1.5f)) : caller ? Knobs.Get("caller_speed", 3f) : hunter ? Knobs.Get("fight_hunter_speed", 6f) : brute ? (v2 ? V2Speed : chargeT > 0 ? Knobs.Get("fight_knocker_charge_speed", 6f) : Knobs.Get("fight_knocker_speed", 2.4f)) : fleeing && loot.Count > 0 ? 3.4f : Knobs.Get("fight_siphon_speed", 5f);
+        float Speed => ring1 ? (heavy ? Ring1Heavy.Speed : Knobs.Get("ring1_enemy_speed", 7f)) * Ring1Pace.EnemyMult : ranged ? (rBack ? Knobs.Get("ranged_back_speed", 1.5f) : Knobs.Get("ranged_speed", 1.5f)) : caller ? Knobs.Get("caller_speed", 3f) : hunter ? Knobs.Get("fight_hunter_speed", 6f) : brute ? (v2 ? V2Speed : chargeT > 0 ? Knobs.Get("fight_knocker_charge_speed", 6f) : Knobs.Get("fight_knocker_speed", 2.4f)) : fleeing && loot.Count > 0 ? 3.4f : Knobs.Get("fight_siphon_speed", 5f);
         float HitDmg => (brute ? Knobs.Get("fight_knocker_hit", 35f) : Knobs.Get("fight_siphon_hit", 25f)) * HitMult;
         // Knocker size (director 12-05): the model is fight_knocker_model_m tall (5.4) and plays like it. Reach, lunge, the
         // collider and the smash range scale by this over the 2.2 m it was tuned at. 1 for the grey box (fight_knocker_model 0).
@@ -607,7 +607,7 @@ namespace GrandEngine
             // stood still inside it was circled forever and never hit. It brakes while it turns hard: down to ring1_enemy_turn_brake of
             // its speed with the target square to it or behind (1 = no brake). A sidestep still makes it overshoot.
             float brake = Mathf.Clamp01(Knobs.Get("ring1_enemy_turn_brake", 0.3f));
-            pos += h * Speed * DragMult * Mathf.Lerp(brake, 1f, Mathf.Clamp01(Vector3.Dot(fwd, want))) * dt;
+            pos += h * Speed * DragMult * R1FlinchMult * Mathf.Lerp(brake, 1f, Mathf.Clamp01(Vector3.Dot(fwd, want))) * dt; // FUN-1: the flinch
             rot = Quaternion.LookRotation(h);
         }
         void Step(Vector3 dir, float dt, float mult = 1f)

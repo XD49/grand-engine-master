@@ -23,7 +23,7 @@ namespace GrandEngine
         public static float ReachM => Knobs.Get("ring1_heavy_reach_m", 2.6f);
         public static int Every => Mathf.Max(1, Knobs.GetI("ring1_heavy_every", 3));
         public static bool Due(int visit) => On && visit > 0 && visit % Every == 0; // visit = the raid's number, counted from 1
-        public static int HomeVisits; // raids on the home site so far (the every-third count; a far site's raid is not counted)
+        public static int HomeVisits { get => Ring1Visits.HomeVisits; set => Ring1Visits.HomeVisits = value; } // raids on the home site so far (one count with TUR-1's Ring1Visits.HomeVisits; a far site's raid is not counted)
         public static bool Home(Vector3 at) { var v = at - Ring1.Base; v.y = 0f; float m = Knobs.Get("ring1_heavy_home_m", 25f); return v.sqrMagnitude <= m * m; }
         // THU-PACK: a rock on its line (scenery, not a building: found by its collider) stops it like a building does
         public static GameObject RockAhead(Vector3 pos, Vector3 dir)

@@ -64,11 +64,13 @@ namespace GrandEngine.Raider4Bench
             public static float substep_hz;
             public static float walk_bob;
             public static float snap_m;
+            public static float flinch_deg, flinch_back_m; // FUN-1
             public static void Refresh()
             {
                 if (ver == Knobs.Version) return; ver = Knobs.Version;
                 bob_rate = Knobs.Get("raider4_bob_rate", 14f); die_out_max = Knobs.Get("raider4_die_out_max", 2.25f); die_out_min = Knobs.Get("raider4_die_out_min", 0.75f); die_spin_max = Knobs.Get("raider4_die_spin_max", 12f); die_spin_min = Knobs.Get("raider4_die_spin_min", 4f); die_up_max = Knobs.Get("raider4_die_up_max", 2.75f); die_up_min = Knobs.Get("raider4_die_up_min", 1.25f); die_vel_share = Knobs.Get("raider4_die_vel_share", 0.7f); g_bob = Knobs.Get("raider4_g_bob", 0.09f); g_bob_phase = Knobs.Get("raider4_g_bob_phase", 0.2f); g_cycle_per_v = Knobs.Get("raider4_g_cycle_per_v", 0.02f); g_cycle_s = Knobs.Get("raider4_g_cycle_s", 0.5f); g_duty = Knobs.Get("raider4_g_duty", 0.32f); g_lead_back = Knobs.Get("raider4_g_lead_back", 0.12f); g_lift = Knobs.Get("raider4_g_lift", 0.3f); g_pitch = Knobs.Get("raider4_g_pitch", 0.13f); g_pitch_phase = Knobs.Get("raider4_g_pitch_phase", 0.02f); g_window = Knobs.Get("raider4_g_window", 0.12f); gallop_v = Knobs.Get("raider4_gallop_v", 3f); gmix_rate = Knobs.Get("raider4_gmix_rate", 6f); head_turn_dps = Knobs.Get("raider4_head_turn_dps", 120f); home_lead_s = Knobs.Get("raider4_home_lead_s", 0.12f); piece_drag = Knobs.Get("raider4_piece_drag", 2f); piece_spin_drag = Knobs.Get("raider4_piece_spin_drag", 2f); pitch_per_acc = Knobs.Get("raider4_pitch_per_acc", 0.006f); pitch_per_v = Knobs.Get("raider4_pitch_per_v", 0.012f); pitch_rate = Knobs.Get("raider4_pitch_rate", 6f); reach_clamp = Knobs.Get("raider4_reach_clamp", 0.999f); roll_full_v = Knobs.Get("raider4_roll_full_v", 1.5f); roll_per_turn = Knobs.Get("raider4_roll_per_turn", 0.25f); roll_rate = Knobs.Get("raider4_roll_rate", 5f); stab_lift = Knobs.Get("raider4_stab_lift", 0.25f); stab_rear_back_m = Knobs.Get("raider4_stab_rear_back_m", 0.15f); stab_rear_deg = Knobs.Get("raider4_stab_rear_deg", 12f); stab_rear_rate = Knobs.Get("raider4_stab_rear_rate", 12f); stab_return_s = Knobs.Get("raider4_stab_return_s", 0.25f); stab_strike_s = Knobs.Get("raider4_stab_strike_s", 0.12f); stab_windup_s = Knobs.Get("raider4_stab_windup_s", 0.3f); step_lead = Knobs.Get("raider4_step_lead", 0.55f); step_lift = Knobs.Get("raider4_step_lift", 0.16f); step_lift_per_v = Knobs.Get("raider4_step_lift_per_v", 0.02f); step_s = Knobs.Get("raider4_step_s", 0.24f); step_s_min = Knobs.Get("raider4_step_s_min", 0.1f); step_s_per_v = Knobs.Get("raider4_step_s_per_v", 0.028f); step_thr = Knobs.Get("raider4_step_thr", 0.22f); step_thr_per_v = Knobs.Get("raider4_step_thr_per_v", 0.05f); substep_hz = Knobs.Get("raider4_substep_hz", 120f); walk_bob = Knobs.Get("raider4_walk_bob", 0.035f);
                 snap_m = Knobs.Get("raider4_snap_m", 3f);
+                flinch_deg = Knobs.Get("ring1_enemy_flinch_deg", 9f); flinch_back_m = Knobs.Get("ring1_enemy_flinch_back_m", 0.12f);
                 goff[0] = Knobs.Get("raider4_g_off_fl", 0.48f); goff[1] = Knobs.Get("raider4_g_off_fr", 0.56f); goff[2] = Knobs.Get("raider4_g_off_bl", 0f); goff[3] = Knobs.Get("raider4_g_off_br", 0.08f);
             }
         }
@@ -95,6 +97,7 @@ namespace GrandEngine.Raider4Bench
         public int Steps;
         public bool Gallop, Dead;
         public Vector3 Vel;
+        public float Jerk; // FUN-1 flinch: 0..1 set by the host; the body tips back ring1_enemy_flinch_deg and slides back ring1_enemy_flinch_back_m
         public event Action<Vector3> OnStabHit;    // where the tip struck: the real enemy calls Sides.Hit here
         Quaternion bodyRest, headRest; float baseY, bob, pitch, roll, prevV, gph, rear, rearBack;
         float stabT = -1f; Leg stabLeg; Vector3 stabAt; bool stabHit;
@@ -126,7 +129,7 @@ namespace GrandEngine.Raider4Bench
         public void Init(Transform bodyT, Vector3 at, float yaw)
         {
             body = bodyT; head = Find(body, "Head");
-            baseY = body.position.y - GroundY(body.position);
+            baseY = body.position.y - transform.position.y; // TERR-1: the body's rest height over its own root (was: over the ground at the world origin, wrong on hills; the same number on flat ground)
             Quaternion fi = Quaternion.Inverse(Quaternion.Euler(0f, transform.eulerAngles.y, 0f)); Vector3 o = body.position;
             Vector3 F(Vector3 w) => fi * (w - o);
             bodyRest = fi * body.rotation; headRest = Quaternion.Inverse(body.rotation) * head.rotation;
@@ -262,9 +265,9 @@ namespace GrandEngine.Raider4Bench
             float gm = GallopMix;
             float gb = KN.g_bob * Mathf.Sin(2f * Mathf.PI * (gph - KN.g_bob_phase)) * gm;
             float gp = KN.g_pitch * Mathf.Sin(2f * Mathf.PI * (gph - KN.g_pitch_phase)) * gm;
-            float pDeg = (pitch + gp) * Mathf.Rad2Deg - rear * KN.stab_rear_deg;
+            float pDeg = (pitch + gp) * Mathf.Rad2Deg - rear * KN.stab_rear_deg - Jerk * KN.flinch_deg;
             bodyQ = YawQ * Quaternion.Euler(pDeg, 0f, roll * Mathf.Rad2Deg);
-            bodyAt = Pos + Vector3.up * (GroundY(Pos) + baseY + bob + gb) - YawQ * Vector3.forward * (rear * KN.stab_rear_back_m);
+            bodyAt = Pos + Vector3.up * (GroundY(Pos) + baseY + bob + gb) - YawQ * Vector3.forward * (rear * KN.stab_rear_back_m + Jerk * KN.flinch_back_m);
             body.SetPositionAndRotation(bodyAt, bodyQ * bodyRest);
             head.rotation = body.rotation * Quaternion.Inverse(bodyRest) * Quaternion.AngleAxis(HeadYaw, Vector3.up) * bodyRest * headRest;
             foreach (var L in legs) SolveLeg(L);
@@ -295,14 +298,20 @@ namespace GrandEngine.Raider4Bench
         }
 
         // X: every part becomes a loose piece, thrown out with part of the body's speed (half the Blender test's throw)
+        // FUN-1 (ring1_enemy_break_on 1): plates still on and the lantern ride on the part they sit on, so a death is at most
+        // 10 physics pieces (body, head, 8 leg parts), thrown ring1_enemy_break_speed times harder; they sink away at the end of
+        // their life (Raider4Pieces). 0 = RAID-3 as it was: every part loose (up to 20).
+        public static bool BreakOn => Knobs.GetI("ring1_enemy_break_on", 1) == 1;
+        static bool Rides(Transform t) => t.name.StartsWith("Armor_") || t.name == "Lantern";
         public int Die()
         {
             if (Dead) return 0; Dead = true; KN.Refresh();
+            bool brk = BreakOn; float mult = brk ? Mathf.Max(0f, Knobs.Get("ring1_enemy_break_speed", 1.6f)) : 1f;
             var parts = new List<Transform>();
-            foreach (var r in body.GetComponentsInChildren<MeshRenderer>()) parts.Add(r.transform);
+            foreach (var r in body.GetComponentsInChildren<MeshRenderer>()) if (!brk || !Rides(r.transform) || r.transform.parent == null || r.transform == body) parts.Add(r.transform);
             Vector3 c = body.position; int n = 0;
             foreach (var t in parts) t.SetParent(null, true);
-            foreach (var t in parts) { Throw(t, c); n++; }
+            foreach (var t in parts) { Throw(t, c, mult); n++; }
             return n;
         }
 
@@ -323,7 +332,7 @@ namespace GrandEngine.Raider4Bench
             return n;
         }
 
-        void Throw(Transform t, Vector3 c)
+        void Throw(Transform t, Vector3 c, float mult = 1f)
         {
             {
                 var mf = t.GetComponent<MeshFilter>(); var b = mf && mf.sharedMesh ? mf.sharedMesh.bounds : new Bounds(Vector3.zero, Vector3.one * 0.2f);
@@ -331,32 +340,77 @@ namespace GrandEngine.Raider4Bench
                 var rb = t.gameObject.AddComponent<Rigidbody>(); rb.mass = Mathf.Max(0.5f, b.size.x * b.size.y * b.size.z * 40f); rb.linearDamping = KN.piece_drag; rb.angularDamping = KN.piece_spin_drag;
                 var o = t.TransformPoint(b.center) - c; o.y = 0f;
                 o = o.sqrMagnitude > 1e-4f ? o.normalized : Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f) * Vector3.forward;
-                rb.linearVelocity = Vel * KN.die_vel_share + o * UnityEngine.Random.Range(KN.die_out_min, KN.die_out_max)
-                                    + Vector3.up * UnityEngine.Random.Range(KN.die_up_min, KN.die_up_max);
-                rb.angularVelocity = UnityEngine.Random.onUnitSphere * UnityEngine.Random.Range(KN.die_spin_min, KN.die_spin_max);
-                Raider4Pieces.Add(t.gameObject);
+                rb.linearVelocity = Vel * KN.die_vel_share + (o * UnityEngine.Random.Range(KN.die_out_min, KN.die_out_max)
+                                    + Vector3.up * UnityEngine.Random.Range(KN.die_up_min, KN.die_up_max)) * mult;
+                rb.angularVelocity = UnityEngine.Random.onUnitSphere * UnityEngine.Random.Range(KN.die_spin_min, KN.die_spin_max) * Mathf.Max(1f, mult);
+                Raider4Pieces.Add(t.gameObject, rb);
             }
         }
     }
 
-    // the loose pieces of dead raiders: removed after raider4_piece_life_s; at most raider4_piece_cap at once (oldest go first)
+    // the loose pieces of dead raiders: removed after their life; at most raider4_piece_cap at once (oldest go first).
+    // FUN-1 (ring1_enemy_break_on 1): life ring1_enemy_break_life_s; for the last ring1_enemy_break_sink_s the piece stops being
+    // physics and sinks ring1_enemy_break_sink_m into the snow, then it is gone (no pop).
     public static class Raider4Pieces
     {
-        static readonly List<(GameObject g, float born)> all = new List<(GameObject, float)>();
+        sealed class P { public GameObject g; public Rigidbody rb; public float born, offT = -1f; public bool sinking; public Vector3 scale0; }
+        static readonly List<P> all = new List<P>();
         public static int Count { get { Tick(0f); return all.Count; } }
+        public static int Physics { get { int n = 0; foreach (var p in all) if (p.g && p.rb && !p.rb.isKinematic) n++; return n; } }
         static float now;
-        public static void Add(GameObject g)
+        public static void Add(GameObject g, Rigidbody rb = null)
         {
-            all.Add((g, now));
+            all.Add(new P { g = g, rb = rb, born = now });
+            if (Raider4Rig.BreakOn) // FUN-1: at most ring1_enemy_break_phys_max pieces tumble at once; the oldest one still tumbling rests where it is
+            {
+                int max = Mathf.Max(1, Knobs.GetI("ring1_enemy_break_phys_max", 12)), on = Physics;
+                for (int i = 0; i < all.Count && on > max; i++) if (all[i].rb && !all[i].rb.isKinematic) { Rest(all[i]); on--; }
+            }
             int cap = Mathf.Max(0, Knobs.GetI("raider4_piece_cap", 60));
             while (all.Count > cap) { Kill(all[0].g); all.RemoveAt(0); }
         }
         public static void Tick(float dt)
         {
-            now += dt; float life = Knobs.Get("raider4_piece_life_s", 8f);
-            for (int i = all.Count - 1; i >= 0; i--) if (!all[i].g || now - all[i].born > life) { Kill(all[i].g); all.RemoveAt(i); }
+            now += dt; bool brk = Raider4Rig.BreakOn;
+            float life = brk ? Knobs.Get("ring1_enemy_break_life_s", 8f) : Knobs.Get("raider4_piece_life_s", 8f);
+            float sinkS = brk ? Mathf.Clamp(Knobs.Get("ring1_enemy_break_sink_s", 1.5f), 0f, life) : 0f, sinkM = Knobs.Get("ring1_enemy_break_sink_m", 0.6f);
+            for (int i = all.Count - 1; i >= 0; i--)
+            {
+                var p = all[i]; float age = now - p.born;
+                if (!p.g || age > life) { Kill(p.g); all.RemoveAt(i); continue; }
+                if (p.offT >= 0f) // FUN-1b: it came to rest on a building: it shrinks away early
+                {
+                    p.offT += dt; float k = 1f - p.offT / Mathf.Max(0.01f, Knobs.Get("ring1_enemy_break_off_s", 0.4f));
+                    if (k <= 0f) { Kill(p.g); all.RemoveAt(i); continue; }
+                    p.g.transform.localScale = p.scale0 * k; continue;
+                }
+                if (brk && p.rb && !p.rb.isKinematic && age > Knobs.Get("ring1_enemy_break_rest_s", 2.5f)) Rest(p); // FUN-1: landed: no more physics cost
+                if (sinkS <= 0f || age < life - sinkS) continue;
+                if (!p.sinking) { p.sinking = true; if (p.rb) { p.rb.isKinematic = true; } var col = p.g.GetComponent<Collider>(); if (col) col.enabled = false; }
+                p.g.transform.position += Vector3.down * (sinkM / Mathf.Max(0.01f, sinkS)) * dt;
+            }
         }
-        public static void Clear() { foreach (var p in all) Kill(p.g); all.Clear(); now = 0f; }
+        static void Rest(P p) { p.rb.linearVelocity = Vector3.zero; p.rb.angularVelocity = Vector3.zero; p.rb.isKinematic = true; Settle(p); }
+        // FUN-1b: a resting piece lies on the snow. Over a building (something solid more than ring1_enemy_break_roof_m above the snow
+        // under it) it is taken away early; otherwise it is put on the snow: not floating (a capped piece rests mid-air) and not half under.
+        public static int Settled, TakenOff; // tests / Play checks
+        static readonly RaycastHit[] hits = new RaycastHit[8];
+        static void Settle(P p)
+        {
+            if (!p.g || !Raider4Rig.BreakOn) return;
+            var rs = p.g.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) return;
+            var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+            float g = Raider4Rig.GroundY(b.center), roof = Knobs.Get("ring1_enemy_break_roof_m", 0.3f);
+            int n = UnityEngine.Physics.RaycastNonAlloc(new Vector3(b.center.x, b.max.y + 0.05f, b.center.z), Vector3.down, hits, b.size.y + 4f, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var c = hits[i].collider; if (!c || c.attachedRigidbody || c.transform.IsChildOf(p.g.transform)) continue;
+                if (hits[i].point.y > g + roof) { p.offT = 0f; p.scale0 = p.g.transform.localScale; TakenOff++; return; }
+            }
+            float want = g - Knobs.Get("ring1_enemy_break_bed_m", 0.03f); // bedded a little into the snow
+            if (Mathf.Abs(b.min.y - want) > 0.02f) { p.g.transform.position += Vector3.up * (want - b.min.y); Settled++; }
+        }
+        public static void Clear() { foreach (var p in all) Kill(p.g); all.Clear(); now = 0f; Settled = TakenOff = 0; }
         static void Kill(GameObject g) { if (!g) return; if (Application.isPlaying) UnityEngine.Object.Destroy(g); else UnityEngine.Object.DestroyImmediate(g); }
     }
 }

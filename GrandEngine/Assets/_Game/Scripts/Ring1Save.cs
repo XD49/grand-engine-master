@@ -14,12 +14,15 @@ namespace GrandEngine
         [System.Serializable] public class BeltS { public int x, y, side, o; public float f, d; }
         [System.Serializable] public class RuinS { public int kind, x, y, dir; public string stove = ""; }
         [System.Serializable] public class PileS { public Vector3 pos; public int hook = -1; public List<int> items = new List<int>(); }
-        [System.Serializable] public class SiteS { public Vector3 at, dir; public float heat, t; public int points; public bool called; }
+        [System.Serializable] public class SiteS { public Vector3 at, dir; public float heat, t; public int points, came; public bool called; }
         [System.Serializable] public class PatchS { public int[] amt; }
         [System.Serializable] public class Data
         {
-            public int version = CurrentVersion, seed, visits, homeVisits, beltPaid, pileScrap, pileCoal, pileClips, endDrillOre, copperBars, ironBars, labs;
-            public float playT, hp, stormNext = -1f, stormLeft; public bool endReached, plain; // plain (BASE-0b): the world began on plain snow, no engine (an older file has none = the engine stands)
+            public List<int> gatherN = new List<int>(), gatherItems = new List<int>(); public float ration; // GATHER-1: what is left in each spot (empty: an older save), the ration's clock
+            public int clips = -1; // INV-1: the clips you hold take slots, so they are saved (-1: an older save; only read under ring1_inv_slots)
+            public int homeVisits = -1; // TUR-1: home raids (-1: an older save without it, then all its visits count)
+            public int version = CurrentVersion, seed, visits, beltPaid, pileScrap, pileCoal, pileClips, endDrillOre, copperBars, ironBars, labs;
+            public float playT, hp, stormNext = -1f, stormLeft, wxT = -1f; public bool endReached, plain; // WX-1: wxT = the weather clock (-1: none saved) // BASE-0b plain: the world began on plain snow (an older file has none = the engine stands)
             public List<int> stock = new List<int>(), held = new List<int>(), carry = new List<int>();
             public List<string> unlocks = new List<string>();
             public List<PatchS> patches = new List<PatchS>();
@@ -46,6 +49,9 @@ namespace GrandEngine
         public static bool Exists => File.Exists(FilePath);
         public static bool WillLoad => Ring1.On && Knobs.Get("ring1_save_load", 1f) > 0f && Exists;
         public static bool CanSleep => Ring1Enemy.Alive == 0;
+        public static bool FxOn => Ring1.On && Knobs.GetI("ring1_sleep_fx", 1) == 1; // PLAY-2: fade, line, full heal, E let go first
+        public static event System.Action Slept; // PLAY-2: a sleep took (SleepFade)
+        internal static void FireSlept() => Slept?.Invoke();
         public static int Saves, Loads; // tests / telemetry; FEEL-1b: Loads lets the feel layer forget what it watched (no effects for a loaded world)
         public static bool AtBed(Vector3 p) => Ring1.On && Ring1Hold.AtBunk(p);
         public static string Hint() => CanSleep ? "Hold E: sleep (the world is kept)" : "Not while they are out there";
@@ -68,14 +74,14 @@ namespace GrandEngine
             try { var d = JsonUtility.FromJson<Data>(File.ReadAllText(FilePath)); return d == null || d.version != CurrentVersion ? -1 : d.plain ? 1 : 0; } catch { return -1; }
         }
 
-        static string NameOf(Building b) => b is HomeHeat ? HomeHeat.PointNameC : b is FieldBurner ? FieldBurner.PointNameC : b is FieldMast ? FieldMast.PointNameC : b is Hopper ? Hopper.PointNameC : "";
+        static string NameOf(Building b) => b is HomeHeat ? HomeHeat.PointNameC : b is Campfire ? Campfire.PointNameC : b is FieldBurner ? FieldBurner.PointNameC : b is FieldMast ? FieldMast.PointNameC : b is Hopper ? Hopper.PointNameC : b is Bench ? Bench.PointNameC : ""; // INV-1: the bench
         static List<int> Ints(IEnumerable<OreType> l) { var o = new List<int>(); foreach (var t in l) o.Add((int)t); return o; }
 
         public static Data Capture()
         {
-            var d = new Data { seed = OrePatches.Seed, visits = Ring1Visits.Visits, homeVisits = Ring1Heavy.HomeVisits, playT = Ring1Visits.PlayT, beltPaid = Ring1Belt.Paid,
+            var d = new Data { seed = OrePatches.Seed, visits = Ring1Visits.Visits, homeVisits = Ring1Visits.HomeVisits, clips = Fight.Clips, playT = Ring1Visits.PlayT, beltPaid = Ring1Belt.Paid,
                 pileScrap = Ring1Make.PileScrap, pileCoal = Ring1Make.PileCoal, pileClips = Ring1Make.PileClips, endReached = Ring1End.Reached,
-                endDrillOre = Ring1End.DrillOre, plain = Ring1.Plain, stormNext = Storm.ToNext, stormLeft = Storm.Left, copperBars = Unlocks.CopperBarsMade, ironBars = Unlocks.IronBarsMade, labs = Unlocks.LabsBuilt };
+                endDrillOre = Ring1End.DrillOre, plain = Ring1.Plain, stormNext = Storm.ToNext, stormLeft = Storm.Left, wxT = Weather.T, copperBars = Unlocks.CopperBarsMade, ironBars = Unlocks.IronBarsMade, labs = Unlocks.LabsBuilt };
             d.stock.AddRange(GameState.Stock); foreach (var t in Ring1Make.Held) d.held.Add((int)t);
             d.unlocks = Unlocks.OpenList();
             var en = Engineer.I; if (en) d.carry = Ints(en.carry);
@@ -90,13 +96,16 @@ namespace GrandEngine
                 if (b is Smelter m) { s.n0 = m.oreType.HasValue ? (int)m.oreType.Value + 1 : 0; s.n1 = m.oreN; s.n2 = m.fuelN; s.n3 = m.outType.HasValue ? (int)m.outType.Value + 1 : 0; s.n4 = m.outN; s.t = m.t; s.burn = m.burn; }
                 if (b is BurnerDrill dr) { s.n2 = dr.fuelN; s.n3 = dr.outType.HasValue ? (int)dr.outType.Value + 1 : 0; s.n4 = dr.outN; s.n5 = dr.cur; s.t = dr.t; s.burn = dr.burn; }
                 if (b is Inserter ins) { s.n0 = ins.hand.HasValue ? (int)ins.hand.Value + 1 : 0; s.t = ins.t; }
+                if (b is Turret tu) { s.n0 = tu.rounds; s.t = tu.yaw; } // TUR-1: the loaded rounds and the head's turn
                 d.builds.Add(s);
             }
             foreach (var it in Belts.Peek()) d.belts.Add(new BeltS { x = it.tile.origin.x, y = it.tile.origin.y, side = it.side, o = (int)it.o, f = it.f, d = it.d });
             foreach (var r in Ruin.All) if (r) d.ruins.Add(new RuinS { kind = (int)r.kind, x = r.origin.x, y = r.origin.y, dir = r.dir, stove = r.stove ?? "" });
+            foreach (var g in Gather.Spots) { d.gatherN.Add(g.left.Count); d.gatherItems.AddRange(Ints(g.left)); } // GATHER-1
+            d.ration = Gather.RationLeft;
             foreach (var s in Sack.Drops) d.drops.Add(new PileS { pos = s.pos, items = Ints(s.ore) });
             foreach (var s in Sledge.All) d.sleds.Add(new PileS { pos = s.pos, hook = s.hookedBy, items = Ints(s.load) });
-            foreach (var s in Ring1Visits.Sites) d.sites.Add(new SiteS { at = s.at, dir = s.dir, heat = s.heat, t = s.t, points = s.points, called = s.called });
+            foreach (var s in Ring1Visits.Sites) d.sites.Add(new SiteS { at = s.at, dir = s.dir, heat = s.heat, t = s.t, points = s.points, called = s.called, came = s.came });
             return d;
         }
 
@@ -116,7 +125,9 @@ namespace GrandEngine
             var t = new Vector2Int(s.x, s.y); var k = (BKind)s.kind;
             if (s.name == HomeHeat.PointNameC) return HomeHeat.Make(t);
             if (s.name == FieldBurner.PointNameC) return FieldBurner.Make(t);
+            if (s.name == Campfire.PointNameC) return Campfire.Make(t); // GATHER-1
             if (s.name == FieldMast.PointNameC) return FieldMast.Make(t);
+            if (s.name == Bench.PointNameC) return Bench.Make(t); // INV-1
             if (s.name == Hopper.PointNameC) return Hopper.Make(t, s.dir);
             switch (k)
             {
@@ -172,6 +183,7 @@ namespace GrandEngine
                 if (b is Smelter m) { m.oreType = s.n0 > 0 ? (OreType?)(s.n0 - 1) : null; m.oreN = s.n1; m.fuelN = s.n2; m.outType = s.n3 > 0 ? (OreType?)(s.n3 - 1) : null; m.outN = s.n4; m.t = s.t; m.burn = s.burn; }
                 if (b is BurnerDrill dr) { dr.fuelN = s.n2; dr.outType = s.n3 > 0 ? (OreType?)(s.n3 - 1) : null; dr.outN = s.n4; dr.cur = s.n5; dr.t = s.t; dr.burn = s.burn; }
                 if (b is Inserter ins) { ins.hand = s.n0 > 0 ? (OreType?)(s.n0 - 1) : null; ins.t = s.t; }
+                if (b is Turret tu) { tu.rounds = Mathf.Clamp(s.n0, 0, Turret.RoundsMax); tu.yaw = s.t; } // TUR-1
                 b.Touch(); b.Wake();
             }
             foreach (var it in d.belts) if (Grid.At(new Vector2Int(it.x, it.y)) is BeltTile bt) Belts.Restore.Add((bt, it.f, it.d, it.side, (OreType)it.o));
@@ -182,13 +194,21 @@ namespace GrandEngine
                 Ruin.Restore(stand);
                 var made = Ruin.At(new Vector2Int(r.x, r.y)); if (made) made.stove = string.IsNullOrEmpty(r.stove) ? null : r.stove;
             }
-            Stove.SyncHeat(HomeHeat.PointNameC); Stove.SyncHeat(FieldBurner.PointNameC);
+            Stove.SyncHeat(HomeHeat.PointNameC); Stove.SyncHeat(FieldBurner.PointNameC); Stove.SyncHeat(Campfire.PointNameC);
+            if (d.gatherN != null && d.gatherN.Count == Gather.Spots.Count) // GATHER-1: the same seed made the same spots; put back what is left
+            {
+                int k = 0;
+                for (int i = 0; i < d.gatherN.Count; i++) { var l = Gather.Spots[i].left; l.Clear(); for (int j = 0; j < d.gatherN[i] && k < d.gatherItems.Count; j++) l.Add((OreType)d.gatherItems[k++]); }
+                Gather.Version++;
+            }
+            Gather.RationLeft = d.ration;
             foreach (var s in d.drops) { var dp = new Sack.Dropped { pos = s.pos }; foreach (var o in s.items) dp.ore.Add((OreType)o); Sack.Drops.Add(dp); }
             Sack.Version++;
             foreach (var s in d.sleds) { var sl = new Sledge.Sled { pos = s.pos, hookedBy = -1 }; foreach (var o in s.items) sl.load.Add((OreType)o); Sledge.All.Add(sl); }
             Ring1Visits.Sites.Clear();
-            foreach (var s in d.sites) Ring1Visits.Sites.Add(new Ring1Visits.Site { at = s.at, dir = s.dir, heat = s.heat, t = s.t, points = s.points, called = s.called });
-            Ring1Visits.Visits = d.visits; Ring1Heavy.HomeVisits = d.homeVisits; Ring1Visits.PlayT = d.playT; Storm.ToNext = d.stormNext; Storm.Left = d.stormLeft; // THU-PACK-b: homeVisits = the every-third count survives a load (an older file has none: 0)
+            foreach (var s in d.sites) Ring1Visits.Sites.Add(new Ring1Visits.Site { at = s.at, dir = s.dir, heat = s.heat, t = s.t, points = s.points, called = s.called, came = s.came });
+            if (Inv1.On && d.clips >= 0) Fight.Clips = d.clips; // INV-1 (knob off: clips are not loaded, as today)
+            Ring1Visits.Visits = d.visits; Ring1Visits.HomeVisits = d.homeVisits >= 0 ? d.homeVisits : d.visits; Ring1Visits.PlayT = d.playT; Storm.ToNext = d.stormNext; Storm.Left = d.stormLeft; Weather.Loaded(d.wxT);
 
             var en = Engineer.I;
             if (en)
@@ -211,7 +231,10 @@ namespace GrandEngine
             var en = Who(c.player);
             if (!en || !Ring1Save.AtBed(en.transform.position)) return No("Not at the bunk");
             if (!Ring1Save.CanSleep) return No("Not while they are out there");
-            return Ring1Save.Save() ? Done() : No("The sleep did not take");
+            WeatherSleep.Sleep(); // WX-1 part 3: at night (ring1_sleep_night) the night passes before the save; by day it does nothing
+            if (!Ring1Save.Save()) return No("The sleep did not take");
+            if (Ring1Save.FxOn) { var ps = Players.Get(c.player); if (!ps.Dead) ps.hp = Fight.DiverHp; Ring1Save.FireSlept(); } // PLAY-2 (Lead call): sleep heals to full
+            return Done();
         }
     }
 }

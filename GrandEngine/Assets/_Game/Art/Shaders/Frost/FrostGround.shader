@@ -61,6 +61,9 @@ Shader "GrandEngine/FrostGround"
                 float _Gloss, _FrostGloss;
             CBUFFER_END
 
+            // LOOK-1 (Coder 3, knob ring1_look_v2): the nearby point lights as pools on the ground (set by LookV2.cs; all 0 = as before)
+            float4 _GE_Wx; // WX-0: the air colour and how far the snow goes to it (0 = off)
+            float _GE_LookV2; float4 _GE_LookGround; int _GE_LookN; float4 _GE_LookPos[8]; float4 _GE_LookCol[8];
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float3 normalWS : TEXCOORD1; };
 
@@ -107,7 +110,19 @@ Shader "GrandEngine/FrostGround"
                 float3 v = normalize(GetWorldSpaceViewDir(i.positionWS));
                 float3 h = normalize(L.direction + v);
                 float spec = pow(saturate(dot(n, h)), 8.0 + gloss * 64.0) * gloss;
-                float3 c = albedo * (SampleSH(n) + L.color * nl * atten) + L.color * spec * atten;
+                float3 pools = 0;
+                if (_GE_LookV2 > 0.5)
+                {
+                    for (int k = 0; k < 8; k++)
+                    {
+                        if (k >= _GE_LookN) break;
+                        float3 d = _GE_LookPos[k].xyz - i.positionWS; float d2 = dot(d, d);
+                        float f = saturate(1 - d2 * _GE_LookPos[k].w); f *= f;                // a soft pool that ends at the light's range
+                        pools += _GE_LookCol[k].rgb * f * saturate(dot(n, d * rsqrt(d2 + 1e-4)));
+                    }
+                }
+                float3 c = albedo * (SampleSH(n) + L.color * nl * atten + pools) + L.color * spec * atten;
+                if (_GE_Wx.a > 0) c = lerp(c, _GE_Wx.rgb * (0.94 + 0.06 * nl) + albedo * pools, _GE_Wx.a * lerp(_GE_Wx.a * 0.7, 1, smoothstep(0.3, 0.7, dot(albedo, 0.3333)))); // WX-0: white day, snow = the air
 
                 if (_HeatBuild > 0.5)                                             // the orange edge line, just inside s = 0
                 {
@@ -116,7 +131,12 @@ Shader "GrandEngine/FrostGround"
                     c = lerp(c, _LineColor.rgb, edge);
                 }
                 float viewZ = -TransformWorldToView(i.positionWS).z;                   // fog per pixel from the view depth (as URP Lit does)
-                c = MixFog(c, ComputeFogFactorZ0ToFar(max(viewZ - _ProjectionParams.y, 0)));
+                if (_GE_LookV2 > 0.5) // LOOK-1: at eye height the linear fog squeezes the ground's whole fade into a few pixels under the horizon (a ruler line).
+                {                     // So the ground fogs sooner and on a curve: all fog at _GE_LookGround.x of the fog distance, eased by the power .y
+                    float t = saturate((1 - saturate(viewZ * unity_FogParams.z + unity_FogParams.w)) / max(_GE_LookGround.x, 0.05));
+                    c = lerp(c, unity_FogColor.rgb, 1 - pow(1 - t, max(_GE_LookGround.y, 1)));
+                }
+                else c = MixFog(c, ComputeFogFactorZ0ToFar(max(viewZ - _ProjectionParams.y, 0)));
                 return half4(c, 1);
             }
             ENDHLSL

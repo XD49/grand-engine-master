@@ -31,12 +31,20 @@ namespace GrandEngine
         {
             var en = Cmds.Who(player);
             if (!en) return null;
-            var d = new Dropped { pos = new Vector3(at.x, 0f, at.z) };
+            var d = new Dropped { pos = Ground.Snap(new Vector3(at.x, 0f, at.z)) }; /* TERR-1: on the ground (0 on the flat game) */
             for (int i = en.carry.Count - 1; i >= 0; i--) if (pockets || IsSackOre(en.carry[i])) { d.ore.Add(en.carry[i]); en.RemoveAt(i); }
             if (d.ore.Count == 0) return null;
             Drops.Add(d); Version++;
             Telemetry.Log("sack_drop", "player", player, "n", d.ore.Count, "x", Mathf.Round(at.x), "z", Mathf.Round(at.z));
             return d;
+        }
+
+        // FUN-1: n of a kind left lying at a point (a raider's kill scrap); picked up by walking over it like a dropped sack
+        public static Dropped Leave(Vector3 at, OreType kind, int n)
+        {
+            if (n <= 0) return null;
+            var d = new Dropped { pos = Ground.Snap(new Vector3(at.x, 0f, at.z)) }; /* TERR-1: on the ground (0 on the flat game) */ for (int i = 0; i < n; i++) d.ore.Add(kind);
+            Drops.Add(d); Version++; Telemetry.Log("drop_leave", "kind", kind.ToString(), "n", n); return d;
         }
 
         // walking over a dropped sack takes back what fits (a live player only)
@@ -57,7 +65,7 @@ namespace GrandEngine
                 if (v.sqrMagnitude > r2) continue;
                 int took = 0; var kind = OreType.Iron;
                 for (int j = d.ore.Count - 1; j >= 0; j--) // HARD-1: pocket items come back whatever the sack holds
-                { var t = d.ore[j]; if (IsSackOre(t) && Room(en) <= 0) continue; en.Add(t); d.ore.RemoveAt(j); took++; kind = t; }
+                { var t = d.ore[j]; if (Inv1.On ? Inv1.Room(t, en) <= 0 : IsSackOre(t) && Room(en) <= 0) continue; en.Add(t); d.ore.RemoveAt(j); took++; kind = t; } // INV-1: under the knob every item needs a slot
                 if (took == 0) continue;
                 Telemetry.Log("sack_pick", "n", took, "left", d.ore.Count);
                 if (d.ore.Count == 0) Drops.RemoveAt(i);
@@ -97,6 +105,14 @@ namespace GrandEngine
             foreach (var d in Sack.Drops)
             {
                 var root = new GameObject("DroppedSack"); root.transform.SetParent(transform, false); root.transform.position = d.pos;
+                if (d.ore.TrueForAll(t => t == OreType.Scrap)) // FUN-1: kill scrap is a little heap of rusty plates, not a sack with a flag
+                {
+                    root.name = "DroppedScrap"; var rust = Ore.Color(OreType.Scrap);
+                    for (int i = 0; i < Mathf.Min(4, d.ore.Count + 1); i++) { float a = i * 2.1f; var b = Prim.Box("ScrapBit", root.transform, new Vector3(0.45f, 0.06f, 0.3f), new Vector3(Mathf.Cos(a) * 0.2f, 0.03f + 0.06f * i, Mathf.Sin(a) * 0.2f), i % 2 == 0 ? rust : rust * 1.5f, false); b.transform.localRotation = Quaternion.Euler(8f * i, a * 40f, 6f);
+                        float glow = Knobs.Get("ring1_kill_scrap_glow", 1.5f); // FUN-1b: the top plate still glows from the kill, so the heap reads among the dark pieces at dusk
+                        if (glow > 0f && i == Mathf.Min(4, d.ore.Count + 1) - 1 && b.GetComponent<Renderer>() is Renderer rr) { var m = rr.material; m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", new Color(1f, 0.42f, 0.12f) * glow); } }
+                    shown.Add(root); continue;
+                }
                 Prim.Shape(PrimitiveType.Sphere, "Sack", root.transform, new Vector3(0.7f, 0.5f, 0.6f), new Vector3(0f, 0.25f, 0f), new Color(0.45f, 0.36f, 0.22f));
                 Prim.Box("FlagPole", root.transform, new Vector3(0.05f, 1.6f, 0.05f), new Vector3(0.3f, 0f, 0f), new Color(0.2f, 0.2f, 0.2f), false);
                 Prim.Box("Flag", root.transform, new Vector3(0.4f, 0.25f, 0.02f), new Vector3(0.5f, 1.3f, 0f), new Color(0.9f, 0.2f, 0.15f), false);
@@ -113,10 +129,12 @@ namespace GrandEngine
             // PLAY-0b: the group sits above the fight plate (clips, 960..1048 of 1080) so nothing overlaps; health beside warmth, same style, no number
             float s = Screen.height / 1080f;
             var r = new Rect(24f * s, 852f * s, 200f, 30f);
+            if (Inv1.On) { Hud.SackRow(24f * s, 852f * s, s); WarmBar(new Rect(24f * s, 900f * s, 220f, 14f)); HealthBar(new Rect(24f * s + 232f, 900f * s, 220f, 14f)); return; } // INV-1: slots, not a sentence
             GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), "SACK " + n + "/" + Sack.Cap, new GUIStyle(style) { normal = { textColor = Color.black } });
             GUI.Label(r, "SACK " + n + "/" + Sack.Cap, style);
             WarmBar(new Rect(24f * s, 900f * s, 220f, 14f));
             HealthBar(new Rect(24f * s + 232f, 900f * s, 220f, 14f));
+            Ring1Pace.Bar(new Rect(24f * s, 900f * s + 18f, 452f, 5f)); // PLAY-2 item 4: stamina, only while not full
         }
 
         // PLAY-0b: the health bar (bone; brass under half, red and blinking under a quarter), beside the warmth bar

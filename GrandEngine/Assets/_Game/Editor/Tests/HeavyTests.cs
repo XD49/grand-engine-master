@@ -56,7 +56,8 @@ namespace GrandEngine.Tests
                 Assert.AreEqual(v == 3 ? 1 : 0, Heavies, "raid " + v);
                 if (v == 3)
                 {
-                    Raider h = null, w = null; foreach (var r in Raider.All) { if (r.heavy) h = r; else w = r; }
+                    Raider h = null, w = null; foreach (var r in Raider.All) if (r.heavy) h = r;
+                    foreach (var r in Raider.All) if (!r.heavy && (w == null || (r.pos - h.pos).sqrMagnitude < (w.pos - h.pos).sqrMagnitude)) w = r; // FUN-1d: the raid comes side by side; the heavy with the middle one
                     Assert.IsNotNull(w, "the normal raiders come too"); Assert.Less((h.pos - w.pos).magnitude, 3f, "from the same place in the fog");
                     Assert.AreEqual(Ring1Visits.FromM, (h.pos - Ring1.HomeHeatPos).magnitude, 0.5f);
                 }
