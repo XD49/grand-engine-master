@@ -1983,3 +1983,5 @@ ring1_zero_wood_min_m,9,"IMPORT-1: the start trees' band, nearest (m from the dy
 ring1_zero_wood_max_m,26,"IMPORT-1: the start trees' band, farthest (m)"
 ring1_zero_wood_ore_k,0.6,"IMPORT-1: share of the start trees that crowd the side facing the nearest ore patch"
 ring1_zero_wood_ore_deg,35,"IMPORT-1: that side's half-width (degrees each way)"
+ring1_zero_tree_col_r,0.35,"IMPORT-1: with ring1_start_zero, a standing tree's unseen trunk collider radius (m); you cannot walk through it, felled = gone"
+ring1_zero_tree_col_h,2.6,"IMPORT-1: that trunk collider's height (m)"

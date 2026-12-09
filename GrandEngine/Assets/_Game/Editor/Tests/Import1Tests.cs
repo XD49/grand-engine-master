@@ -93,6 +93,20 @@ namespace GrandEngine.Tests
             Assert.IsFalse(f.Lit); Assert.IsFalse(glow.enabled, "out: no light"); Assert.IsFalse(flame.isEmitting, "out: no flame");
         }
 
+        static void Tick(GatherView v) => typeof(GatherView).GetMethod("Update", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(v, null); // SendMessage won't run in edit mode
+
+        [Test] public void StartTreeHasATrunkColliderUntilFelled()
+        {
+            Ring1.OnForTest = 1; Start1.OnForTest = 1; Gather.Seed(31);
+            var v = GatherView.Make(Hold(new GameObject("w")).transform);
+            Tick(v); int i = Gather.Spots.FindIndex(s => s.kind == Gather.Kind.Snag);
+            var col = v.transform.GetChild(i).Find("TrunkCol"); Assert.IsNotNull(col); Assert.IsInstanceOf<CapsuleCollider>(col.GetComponent<Collider>());
+            Assert.IsTrue(col.gameObject.activeInHierarchy, "standing: solid");
+            Gather.Spots[i].left.Clear(); Gather.Version++; Tick(v);
+            Assert.IsFalse(col.gameObject.activeInHierarchy, "felled: gone");
+        }
+
+
         [Test] public void StartTreesStandInTheirBand()
         {
             Ring1.OnForTest = 1; Start1.OnForTest = 1;

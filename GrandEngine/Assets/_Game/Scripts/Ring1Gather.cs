@@ -199,6 +199,11 @@ namespace GrandEngine
             {
                 var root = new GameObject("Spot_" + s.kind).transform; root.SetParent(transform, false); root.position = s.pos;
                 GameObject stump = null;
+                if (s.kind == Gather.Kind.Snag && Start1.On) // IMPORT-1 (Lead 12-09): a standing start tree has an unseen trunk you cannot walk through (gone once felled)
+                {
+                    float cr = Mathf.Max(0.05f, Knobs.Get("ring1_zero_tree_col_r", 0.35f)), ch = Mathf.Max(0.5f, Knobs.Get("ring1_zero_tree_col_h", 2.6f));
+                    BaseArt.Blocker("TrunkCol", root, PrimitiveType.Capsule, new Vector3(cr * 2f, ch * 0.5f, cr * 2f), new Vector3(0f, ch * 0.5f, 0f));
+                }
                 if (PropArt.Use(PropArt.Gather)) // IMPORT-1: Art's props, one variant per spot from its index (stable), turned by its spot
                 {
                     int v = shown.Count; string name = s.kind == Gather.Kind.Scrap ? (v % 3 == 0 ? "ScrapChunkA" : v % 3 == 1 ? "ScrapChunkB" : "ScrapChunkC")
