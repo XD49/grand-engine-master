@@ -89,8 +89,22 @@ namespace GrandEngine
     {
         FieldBurner F => (FieldBurner)b;
         GameObject ember; Transform needle; Light glow;
+        GameObject art; ParticleSystem artFlame; // IMPORT-1: Art's burner; lit = a flame + light at BURN_Fire, out = none (no dial on the model)
         protected override void Build()
         {
+            art = PropArt.Make(PropArt.Burner, "FieldBurnerA", transform);
+            if (art)
+            {
+                PropArt.Face(art, "BURN_Feed", -1f); PropArt.Blocker(art);
+                var fi = BaseArt.Node(art.transform, "BURN_Fire"); var at = fi ? transform.InverseTransformPoint(fi.position) : new Vector3(0f, 0.3f, 0f);
+                ember = Prim.Box("Ember", transform, new Vector3(0.3f, 0.06f, 0.3f), at - Vector3.up * 0.12f, new Color(1f, 0.45f, 0.1f), false);
+                var er = ember.GetComponent<Renderer>();
+                if (er && Application.isPlaying) { er.material.EnableKeyword("_EMISSION"); er.material.SetColor("_EmissionColor", new Color(3f, 1.2f, 0.25f)); }
+                artFlame = PropArt.Flame(transform, at, 0.22f);
+                glow = new GameObject("Glow").AddComponent<Light>(); glow.transform.SetParent(transform, false); glow.transform.localPosition = at + Vector3.up * 0.9f;
+                glow.type = LightType.Point; glow.color = new Color(1f, 0.6f, 0.3f); glow.range = FieldBurner.WarmM * 1.2f; glow.intensity = 1.5f;
+                return;
+            }
             var iron = new Color(0.3f, 0.3f, 0.32f);
             Prim.Box("Drum", transform, new Vector3(0.8f, 0.7f, 0.8f), new Vector3(0f, 0.5f, 0f), iron);
             for (int i = 0; i < 4; i++) Prim.Box("Leg", transform, new Vector3(0.08f, 0.2f, 0.08f), new Vector3(i % 2 == 0 ? -0.3f : 0.3f, 0.1f, i < 2 ? -0.3f : 0.3f), iron, false);
@@ -106,6 +120,7 @@ namespace GrandEngine
             bool lit = F.Lit;
             if (ember.activeSelf != lit) ember.SetActive(lit);
             glow.enabled = lit;
+            if (art) { if (lit != artFlame.isEmitting) { if (lit) artFlame.Play(); else artFlame.Stop(true, ParticleSystemStopBehavior.StopEmitting); } return; }
             Stove.DrawNeedle(needle, F.FuelK); // left = empty, right = full
         }
     }

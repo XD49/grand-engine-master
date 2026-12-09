@@ -122,8 +122,11 @@ namespace GrandEngine
         Transform head, tower; Renderer headR; OreType? shown; bool first = true;
         ParticleSystem dust; float lastProg; Vector3 towerAt; // PF-2: it shakes and throws a dust puff per ore while it works
         BurnerDrill D => (BurnerDrill)b;
+        GameObject art; // IMPORT-1: Art's drill (its out side, Socket_Buffer, on the grey box's out lip side +Z); it shakes as the tower did
         protected override void Build()
         {
+            art = PropArt.Make(PropArt.Drill, "DrillA", transform);
+            if (art) { PropArt.Face(art, "Socket_Buffer", 1f); PropArt.Blocker(art); tower = art.transform; towerAt = tower.localPosition; return; }
             float n = b.size.x; // PF-6 item 3: the heat drill is 3 x 3
             Prim.Box("Frame", transform, new Vector3(n - 0.2f, 0.4f, n - 0.2f), Vector3.zero, new Color(0.38f, 0.4f, 0.44f));
             tower = Prim.Box("Tower", transform, new Vector3(0.9f, 1.2f, 0.9f), new Vector3(0, 0.4f, 0), new Color(0.45f, 0.47f, 0.5f)).transform; towerAt = tower.localPosition;
@@ -136,7 +139,7 @@ namespace GrandEngine
         {
             var d = D;
             bool run = d.Running && !d.wrecked;
-            if (run) head.Rotate(0, 360f * dt, 0);
+            if (run && head) head.Rotate(0, 360f * dt, 0);
             // PF-2: shake while working, still when idle or out of coal; a puff each time an ore comes up (progress wraps)
             tower.localPosition = run ? towerAt + new Vector3(Mathf.Sin(Time.time * 53f), 0f, Mathf.Sin(Time.time * 47f)) * Knobs.Get("drill_shake_m", 0.025f) : towerAt;
             float pr = d.Progress;
@@ -147,7 +150,7 @@ namespace GrandEngine
             }
             lastProg = pr;
             var m = d.Mining;
-            if (first || m != shown) { first = false; shown = m; headR.sharedMaterial = Prim.Mat(m.HasValue ? Ore.Color(m.Value) : Color.gray); }
+            if (headR && (first || m != shown)) { first = false; shown = m; headR.sharedMaterial = Prim.Mat(m.HasValue ? Ore.Color(m.Value) : Color.gray); }
         }
     }
 }

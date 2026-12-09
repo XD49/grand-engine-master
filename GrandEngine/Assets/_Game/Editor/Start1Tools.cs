@@ -11,7 +11,16 @@ namespace GrandEngine.EditorTools
     // Own save path (the real slot is neither loaded nor written). Camera only: no HUD, so no prompts in the shots.
     public static class Start1Tools
     {
-        const string Out = "../reports/playtest/2026-12-09_start1_";
+        // IMPORT-1: -s1out <stem> names the files (default the START-1 set); -s1look adds the look round from the fire first (N/E/S/W
+        // and toward the nearest ore patch), with the weather on at noon and no storm
+        static string Out = "../reports/playtest/2026-12-09_start1_";
+        static bool lookRound; static int look;
+        static void Args()
+        {
+            var a = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length; i++) { if (a[i] == "-s1out" && i + 1 < a.Length) Out = a[i + 1]; if (a[i] == "-s1look") lookRound = true; }
+        }
+        static void Noon() { Weather.Set(300f); Storm.Left = 0f; Storm.ToNext = 9999f; if (WeatherLook.I) WeatherLook.I.Storm = 0f; }
         static int step, frames; static double t0, since;
         static bool Waited(double s) => frames >= 30 && EditorApplication.timeSinceStartup - since >= s;
 
@@ -19,6 +28,7 @@ namespace GrandEngine.EditorTools
         {
             step = 0; frames = 0; t0 = EditorApplication.timeSinceStartup;
             EditorSceneManager.OpenScene("Assets/_Game/Graybox.unity");
+            Args(); look = 0; if (lookRound) Weather.OnForTest = 1;
             Start1.OnForTest = 1; Craft.Reload(); IsoCamera.Mode = ViewMode.Third;
             Ring1Save.PathForTest = Path.Combine(Path.GetFullPath("Temp"), "start1_tool_save.json"); if (File.Exists(Ring1Save.PathForTest)) File.Delete(Ring1Save.PathForTest);
             EditorApplication.update += Tick;
@@ -40,9 +50,19 @@ namespace GrandEngine.EditorTools
         static void Steps()
         {
             var en = En;
+            if (lookRound && step == 0 && look < 8) // IMPORT-1: the look round from the dying fire, before anything is taken
+            {
+                if (look == 0) { if (!Waited(3)) return; Noon(); look = 1; since = EditorApplication.timeSinceStartup; return; }
+                if (EditorApplication.timeSinceStartup - since < 1.5) return;
+                if (look > 1) Shot(LookName(look - 1));
+                if (look == 7) { Debug.Log($"START1 STILLS look round done: weather on {Weather.On} light {Weather.Light:0.00} trees {CountSnags()} art props {PropArt.On}"); look = 8; since = EditorApplication.timeSinceStartup; return; }
+                var fire = Start1.FirePos; float yaw = look <= 4 ? (look - 1) * 90f : look == 5 ? OreYaw(fire) : 200f;
+                Stand(fire - Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * (look == 6 ? 3.5f : 1.5f), yaw, look == 6 ? 28f : 4f); Noon();
+                look++; since = EditorApplication.timeSinceStartup; return;
+            }
             if (step == 0 && Waited(3))
             {
-                Weather.Set(300f); // noon
+                Weather.Set(300f); if (lookRound) Noon(); // noon
                 var f = Campfire.Fires.Count > 0 ? Campfire.Fires[0] : null; var p = en.transform.position;
                 Debug.Log($"START1 STILLS wake: zero {Start1.On} plain {Ring1.Plain} home stove {(HomeHeat.I == null ? "none" : "STANDS")} fire {(f == null ? "none" : $"lit {f.Lit} fuel {f.FuelS:0} s, {(p - f.Centre).magnitude:0.0} m away")} warm here {Heat.WarmAt(p)} sack {en.carry.Count} ammo {Fight.Ammo}/{Fight.Clips} spare, raids held {Start1.RaidsHeld}, spots {Gather.Spots.Count}, bunk {Start1.HasBunk}");
                 Next();
@@ -103,6 +123,15 @@ namespace GrandEngine.EditorTools
             else if (step == 8 && Waited(1)) { Shot("6_first_raider"); Done(0); }
         }
         static Smelter smelter; static int raids0;
+        static string LookName(int i) => i == 1 ? "0a_fire_north" : i == 2 ? "0b_fire_east" : i == 3 ? "0c_fire_south" : i == 4 ? "0d_fire_west" : i == 5 ? "0e_fire_to_ore" : "0f_campfire";
+        static int CountSnags() { int n = 0; foreach (var s in Gather.Spots) if (s.kind == Gather.Kind.Snag) n++; return n; }
+        static float OreYaw(Vector3 fire)
+        {
+            OrePatch near = null; float nd = float.MaxValue; Vector3 at = fire;
+            foreach (var p in OrePatches.All) { var c = new Vector3(p.x0 + p.w * 0.5f, 0f, p.y0 + p.h * 0.5f); var v = c - fire; v.y = 0f; if (v.magnitude < nd) { nd = v.magnitude; near = p; at = c; } }
+            Debug.Log($"START1 STILLS nearest ore patch: {(near == null ? "none" : near.type + $" {nd:0} m from the fire")}");
+            var d = at - fire; return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+        }
 
         // ---- helpers (the same calls as Start1Tests) ----
         static int Nearest(Gather.Kind k, Vector3 p)
@@ -141,6 +170,7 @@ namespace GrandEngine.EditorTools
 
         static void Shot(string view)
         {
+            if (lookRound) Noon(); // IMPORT-1: keep it noon and clear for every shot
             var cam = IsoCamera.I.GetComponent<Camera>(); const int W = 1280, H = 720;
             var rt = new RenderTexture(W, H, 24); var was = cam.targetTexture; cam.targetTexture = rt; cam.Render();
             RenderTexture.active = rt; var tex = new Texture2D(W, H, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply();
@@ -148,6 +178,6 @@ namespace GrandEngine.EditorTools
             File.WriteAllBytes(Out + view + ".png", tex.EncodeToPNG()); Object.DestroyImmediate(tex); rt.Release();
             Debug.Log($"START1 STILLS {view}: camera at {cam.transform.position}, player at {En.transform.position}");
         }
-        static void Done(int code) { EditorApplication.update -= Tick; Time.timeScale = 1f; Start1.OnForTest = -1; Ring1Save.PathForTest = null; EditorApplication.Exit(code); }
+        static void Done(int code) { EditorApplication.update -= Tick; Time.timeScale = 1f; Start1.OnForTest = -1; Weather.OnForTest = -1; Ring1Save.PathForTest = null; EditorApplication.Exit(code); }
     }
 }
