@@ -103,6 +103,8 @@ namespace GrandEngine.Raider4Bench
         float stabT = -1f; Leg stabLeg; Vector3 stabAt; bool stabHit;
 
         public bool Stabbing => stabT >= 0f;
+        public float StabT => stabT;               // RAID-5b: seconds into the stab (the ring spins up over the windup)
+        public Raider5Look R5;                     // RAID-5b: the Raider5 model's ring and eye; null = Raider4
         public Vector3 StabTip => stabLeg != null ? TipWorld(stabLeg) : TipWorld(FL);
         public Vector3 TipWorld(Leg L) => L.l.TransformPoint(TipLocal(L.l));
         public int AirCount { get { int n = 0; foreach (var L in legs) if (L.inAir) n++; return n; } }
@@ -110,6 +112,7 @@ namespace GrandEngine.Raider4Bench
         // the model's root is Body (Unity names it after the file); a lower leg's ground point is its "tip" property, X mirrored by the import
         static Vector3 TipLocal(Transform lower)
         {
+            foreach (Transform c in lower) if (c.name.EndsWith("_Foot")) return c.localPosition; // RAID-5b: Raider5's Leg_*_Foot empty
             var t = lower.GetComponent<Raider4Tip>();
             if (t && t.found) return new Vector3(-t.raw.x, t.raw.y, t.raw.z);
             var mf = lower.GetComponent<MeshFilter>(); var b = mf && mf.sharedMesh ? mf.sharedMesh.bounds : new Bounds();
@@ -118,11 +121,14 @@ namespace GrandEngine.Raider4Bench
 
         public static Raider4Rig Make(GameObject model, Vector3 at, float yaw = 0f)
         {
-            var go = new GameObject("Raider4");
-            var m = Instantiate(model); m.name = "Body";
+            bool r5 = model.name.StartsWith("Raider5"); // RAID-5b: Art's Raider5 model (its root is an empty on the ground; the body is the child "Body")
+            var go = new GameObject(r5 ? "Raider5" : "Raider4");
+            var m = Instantiate(model); m.name = r5 ? "Raider5" : "Body";
             m.transform.SetParent(go.transform, false);
-            if (Raider4Skin.On) Raider4Skin.Apply(m.transform); // RAID-5
-            var r = go.AddComponent<Raider4Rig>(); r.Init(m.transform, at, yaw);
+            Transform bt = m.transform; Raider5Look look = null;
+            if (r5) { bt = Find(m.transform, "Body") ?? m.transform; look = Raider5Look.Make(m.transform); }
+            else if (Raider4Skin.On) Raider4Skin.Apply(m.transform); // RAID-5
+            var r = go.AddComponent<Raider4Rig>(); r.R5 = look; r.Init(bt, at, yaw);
             return r;
         }
 
@@ -173,6 +179,7 @@ namespace GrandEngine.Raider4Bench
             }
             for (int i = 0; i < n; i++) Sub(h, dp, dy);
             Pose();
+            R5?.Tick(dt, this);
         }
 
         // the host owns the position: the rig follows it (sub-steps spread the move); Speed and Turn still pick the gait and lean
@@ -308,7 +315,7 @@ namespace GrandEngine.Raider4Bench
             if (Dead) return 0; Dead = true; KN.Refresh();
             bool brk = BreakOn; float mult = brk ? Mathf.Max(0f, Knobs.Get("ring1_enemy_break_speed", 1.6f)) : 1f;
             var parts = new List<Transform>();
-            foreach (var r in body.GetComponentsInChildren<MeshRenderer>()) if (!brk || !Rides(r.transform) || r.transform.parent == null || r.transform == body) parts.Add(r.transform);
+            foreach (var r in body.GetComponentsInChildren<MeshRenderer>()) if (!brk || !(Rides(r.transform) || (R5 != null && r.name == "Eye")) || r.transform.parent == null || r.transform == body) parts.Add(r.transform); // RAID-5b: the eye rides on the head
             Vector3 c = body.position; int n = 0;
             foreach (var t in parts) t.SetParent(null, true);
             foreach (var t in parts) { Throw(t, c, mult); n++; }
