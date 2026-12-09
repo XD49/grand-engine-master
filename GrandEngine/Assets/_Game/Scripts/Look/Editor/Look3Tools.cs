@@ -47,13 +47,13 @@ namespace GrandEngine.Look
             Weather.Set(s.night ? Weather.DayS + 120f : 300f);
             Storm.Left = 0f; Storm.ToNext = 600f; if (WeatherLook.I) WeatherLook.I.Storm = 0f;
             var h = HomeHeat.I; if (h != null) { h.on = true; h.burnLeft = Mathf.Max(h.burnLeft, 600f); }
-            float d = s.kind == "close" ? 6f : s.kind == "chimney" ? 4.5f : 14f;
+            float d = s.kind == "close" ? 6f : s.kind == "chimney" ? 4.5f : s.kind == "hh2" ? 2f : s.kind == "hh10" ? 10f : 14f;
             var en = Engineer.I; var cc = en.GetComponent<CharacterController>(); if (cc) cc.enabled = false;
             var p = Ring1.HomeHeatPos + dir * d; p.y = en.transform.position.y; en.transform.position = p;
             float yaw = Mathf.Atan2(-dir.x, -dir.z) * Mathf.Rad2Deg;
             if (s.kind == "raider") yaw += 180f; // face away from home, out at the raider
             en.transform.rotation = Quaternion.Euler(0f, yaw, 0f); if (cc) cc.enabled = true;
-            Fight.Yaw = yaw + (s.kind == "close" ? 24f : s.kind == "raider" ? 8f : 18f); Fight.Pitch = s.kind == "chimney" ? -22f : 6f;
+            Fight.Yaw = yaw + (s.kind == "close" ? 24f : s.kind == "raider" ? 8f : s.kind == "hh2" ? 40f : 18f); Fight.Pitch = s.kind == "chimney" ? -22f : 6f;
             // one raider 14 m in front of the player on the raider shot; none otherwise
             if (raider != null) foreach (var r in raider) if (r != null && r.view) Object.Destroy(r.view.gameObject);
             raider = null;
@@ -134,6 +134,8 @@ namespace GrandEngine.Look
                         if (args[a] == "-l3tag") tag = args[a + 1] + "_";
                     }
                     BaseArt.Refilter(); Build();
+                    if (System.Array.IndexOf(args, "-l3hh") >= 0) // the home heat model only: wash 1, the player 2 m and 10 m from it, noon and night
+                        shots = new[] { new Shot { wash = 1f, kind = "hh2" }, new Shot { wash = 1f, kind = "hh10" }, new Shot { wash = 1f, night = true, kind = "hh2" }, new Shot { wash = 1f, night = true, kind = "hh10" } };
                     dir = new Vector3(0.3f, 0f, -1f).normalized; // south of home (WX-2: clear of the Step0 platform)
                     FogReport();
                     Debug.Log($"L3 base: art {BaseArt.On}, home {Ring1.HomeHeatPos:0.0}, wash maker {(LookWash.I != null)}, {shots.Length} shots");
