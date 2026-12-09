@@ -288,7 +288,7 @@ namespace GrandEngine
             if (r4)
             {
                 bool mv = (r.pos - r.prevPos).sqrMagnitude > 1e-6f;
-                r4.SetMove(transform.position, body.rotation.eulerAngles.y, mv ? Knobs.Get("ring1_enemy_speed", 7f) : 0f,
+                r4.SetMove(transform.position, body.rotation.eulerAngles.y, mv ? Knobs.Get("ring1_enemy_speed", 7f) * Ring1Pace.EnemyMult : 0f,
                     Mathf.DeltaAngle(r.prevRot.eulerAngles.y, r.rot.eulerAngles.y) / Mathf.Max(dt, 1e-3f), null);
                 if (r4.Rig) r4.Rig.Jerk = r.FlinchK; // FUN-1
                 return;

@@ -69,11 +69,13 @@ namespace GrandEngine
         // ---- the view: grey boxes at the base ----
         public static void Build(Transform world)
         {
-            SetHeat(); Sack.Reset(); Ring1Make.Reset(); Hopper.I = null; Sledge.Reset(); FieldBurner.Reset(); FieldMast.Reset(); Ring1Visits.Reset(); Ring1End.Reset();
+            SetHeat(); Sack.Reset(); Ring1Make.Reset(); Hopper.I = null; Sledge.Reset(); FieldBurner.Reset(); FieldMast.Reset(); Ring1Pace.Reset(); Ring1Visits.Reset(); Ring1End.Reset();
             if (!On) return;
             SackView.Make(world); // R3
             SledgeView.Make(world); // R4
             FieldBurnerKey.Make(world); // R5
+            WarmRingView.Make(world); // PLAY-2 item 5
+            SleepFade.Make(world); // PLAY-2 item 1
             BuildCircleView.Make(world); // R13
             Ring1EndCard.Make(world); // R8
             if (Grid.At(Hopper.Tile) == null) Hopper.Make(Hopper.Tile, Knobs.GetI("ring1_hopper_dir", 0)); // R10: the way in for ore

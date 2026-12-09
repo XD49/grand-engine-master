@@ -79,6 +79,7 @@ namespace GrandEngine.Tests
         [Test]
         public void R6a_FourHitsKillThePlayer_FivePistolHitsKillIt_Speed5()
         {
+            Knobs.Set("ring1_pace_v2", 0); // PLAY-2: the R6a speed itself (pace v2 multiplies it, Play2Tests)
             Quiet();
             en = Engineer.Make(W(T, 0f, 8f)); Engineer.I = en;
             var site = Chest.Make(T + new Vector2Int(0, -30)); // a site to raid (with none left, they leave)
