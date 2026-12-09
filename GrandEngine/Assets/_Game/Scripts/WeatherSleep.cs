@@ -33,13 +33,27 @@ namespace GrandEngine
         public static bool NightNow => Weather.T >= 0f && Weather.Light < 1f && !InDawn;
         static bool InDawn => Weather.T >= Weather.CycleS - Weather.TurnS;
         public static float ToDawn => Mathf.Max(0f, Weather.CycleS - Weather.TurnS - Weather.T);
+        // WX-2: a dawn wake waits until the light reaches wx_wake_light (ships 0 = the start of the dawn turn, as before; try 0.35):
+        // the seconds into the dawn turn when Weather.Daylight (a smoothstep over the turn) reaches it. The stoves burn them too.
+        public static float WakeLight => Mathf.Clamp(Knobs.Get("wx_wake_light", 0f), 0f, 0.99f);
+        public static float DawnWakeS
+        {
+            get
+            {
+                float L = WakeLight; if (L <= 0f) return 0f;
+                float lo = 0f, hi = 1f; // smoothstep is monotone on 0..1: halve to the light
+                for (int i = 0; i < 30; i++) { float u = (lo + hi) * 0.5f; if (u * u * (3f - 2f * u) < L) lo = u; else hi = u; }
+                return hi * Weather.TurnS;
+            }
+        }
+        public static float ToWake => ToDawn + DawnWakeS;
 
         // Call when a sleep at the bunk takes (before the save, so the save holds the morning). Returns why you woke.
         public static Woke Sleep(int player = -1)
         {
             LastWoke = Woke.None; LastSlept = 0f; LastSteps = 0; LastStepS = 0f; LastWallS = 0f; LastColdS = 0f;
             if (!On || !NightNow) return Woke.None;
-            float w = ToDawn; var why = Woke.Dawn;
+            float w = ToWake; var why = Woke.Dawn; // WX-2: at the wake light, not the first grey
             float r = ToRaidCall(); if (r < w) { w = r; why = Woke.Raid; }
             float s = ToWarning(); if (s < w) { w = s; why = Woke.Warning; }
             bool fac = FactoryOn; var home = HomeHeat.I; bool lit0 = home != null && home.Lit;

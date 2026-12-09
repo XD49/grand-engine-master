@@ -154,6 +154,7 @@ namespace GrandEngine
         public Transform[] Slots; public Transform Coal, CoalEmpty, CoalFull; Renderer[] slotR; Material slotOn, slotOff; Vector3 coal0, coalP0; MaterialPropertyBlock slotMpb;
         public static int SlotsLit(float fuelK, int n) => fuelK <= 0f ? 0 : Mathf.Clamp(Mathf.CeilToInt(fuelK * n - 1e-4f), 1, n);
         public ChimneySmoke Smoke; // ART-IN-2: the model's chimney column (null for the grey box)
+        public FireGlow Glow; // WX-2: the halo seen through the fog (wx_fire_cue_on); model and grey box alike
         public Vector3 SmokeOff = Vector3.up * 1.4f; // where WeatherLights puffs the chimney smoke, in this view's space
         public Transform Needle => needle;
         protected override void Build()
@@ -168,6 +169,7 @@ namespace GrandEngine
             lamp.transform.SetParent(transform, false); lamp.transform.localPosition = Vector3.up * 2f;
             lamp.type = LightType.Point; lamp.color = new Color(1f, 0.6f, 0.3f); lamp.range = Ring1.HomeWarmM * 1.5f; lamp.intensity = 2f;
             needle = Stove.MakeNeedle(transform, new Vector3(0f, 0.75f, -0.83f), 1.5f);
+            Glow = FireGlow.Make(transform, transform.position + Vector3.up * 1.3f, () => H != null && H.Lit, () => H != null ? H.FuelK : 0f); // WX-2
         }
         void BuildArt()
         {
@@ -188,6 +190,7 @@ namespace GrandEngine
             lamp.type = LightType.Point; lamp.color = new Color(1f, 0.6f, 0.3f); lamp.range = Ring1.HomeWarmM * 1.5f; lamp.intensity = 2f;
             var smoke = BaseArt.Node(Art.transform, "HH_Smoke"); if (smoke) SmokeOff = transform.InverseTransformPoint(smoke.position);
             if (smoke) Smoke = ChimneySmoke.Make(smoke, () => H != null && H.Lit, () => H != null ? H.FuelK : 0f); // ART-IN-2: always, weather or not
+            Glow = FireGlow.Make(transform, mouth ? mouth.position : ember.transform.position, () => H != null && H.Lit, () => H != null ? H.FuelK : 0f); // WX-2: at the fire mouth
             FindFuel();
             shownLit = !H.Lit; // forces the first material set
         }
