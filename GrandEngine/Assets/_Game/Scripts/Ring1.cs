@@ -99,7 +99,7 @@ namespace GrandEngine
             if (!zero && Grid.At(HomeHeat.Tile) == null) HomeHeat.Make(HomeHeat.Tile); // R6a: a building the enemy can destroy
             Stove.SyncHeat(HomeHeat.PointNameC); // R11: the home point is there only while it burns
             Start1.Build(); // START-1: the dying fire (before the scatter, which keeps out of its warm circle)
-            Gather.Reset(); GatherView.Make(world); // GATHER-1: the scatter (outside the home's warm circle, so after its heat point)
+            Gather.Reset(); GatherView.Make(world); OreRockView.Make(world); // GATHER-1; IMPORT-1: ore rocks on the patch rims (ring1_art_props): the scatter (outside the home's warm circle, so after its heat point)
             var root = new GameObject("Ring1Base").transform; root.SetParent(world, false); BaseRoot = root;
             var grey = new Color(0.32f, 0.31f, 0.3f);
             BunkUse = ScrapMake = BunkArt = ScrapArt = null;

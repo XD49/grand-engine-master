@@ -176,6 +176,7 @@ namespace GrandEngine
     {
         readonly Dictionary<Sledge.Sled, Transform> shown = new Dictionary<Sledge.Sled, Transform>();
         readonly Dictionary<Sledge.Sled, Transform> heaps = new Dictionary<Sledge.Sled, Transform>();
+        readonly Dictionary<Sledge.Sled, Vector3> load0 = new Dictionary<Sledge.Sled, Vector3>(); // IMPORT-1: SLED_Load's own scale
         LineRenderer tow;
         int seen = -1;
 
@@ -209,6 +210,7 @@ namespace GrandEngine
                     if (!shown.ContainsKey(s)) Build(s);
                     float f = Mathf.Clamp01(Sledge.Used(s) / (float)Sledge.Max); var hp = heaps[s];
                     hp.gameObject.SetActive(s.load.Count > 0);
+                    if (load0.TryGetValue(s, out var l0)) { hp.localScale = new Vector3(l0.x * (0.6f + 0.4f * f), l0.y * (0.6f + 0.4f * f), l0.z * Mathf.Max(0.05f, f)); continue; } // IMPORT-1: SLED_Load (Z = up inside the model)
                     hp.localScale = new Vector3(1.1f, 0.1f + 0.6f * f, 1.7f); hp.localPosition = new Vector3(0f, 0.45f + 0.3f * f, 0f);
                 }
             }
@@ -228,6 +230,10 @@ namespace GrandEngine
         void Build(Sledge.Sled s)
         {
             var root = new GameObject("Sledge").transform; root.SetParent(transform, false);
+            var art = PropArt.Make(PropArt.Sledge, "SledgeA", root); // IMPORT-1: Art's sledge, the hitch toward the puller (+Z); SLED_Load is the heap
+            var ld = art ? BaseArt.Node(art.transform, "SLED_Load") : null;
+            if (ld) { PropArt.Face(art, "SLED_Hitch", 1f); shown[s] = root; heaps[s] = ld; load0[s] = ld.localScale; return; }
+            if (art) Destroy(art);
             var wood = new Color(0.42f, 0.3f, 0.18f); var iron = new Color(0.3f, 0.3f, 0.32f);
             Prim.Box("Bed", root, new Vector3(1.3f, 0.25f, 2.0f), new Vector3(0f, 0.35f, 0f), wood, false);
             Prim.Box("RunnerL", root, new Vector3(0.1f, 0.12f, 2.3f), new Vector3(-0.55f, 0.06f, 0f), iron, false);

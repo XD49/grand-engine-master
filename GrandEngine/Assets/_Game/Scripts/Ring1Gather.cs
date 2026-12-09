@@ -56,9 +56,25 @@ namespace GrandEngine
             Add(rng, Kind.Scrap, Knobs.GetI("ring1_zero_scrap_n", 10), nMin, nMax, at);
             Add(rng, Kind.Snag, Knobs.GetI("ring1_zero_tree_n", 4), fMin, fMax, at);
             Add(rng, Kind.Coal, Knobs.GetI("ring1_zero_coal_n", 6), fMin, fMax, at);
+            // IMPORT-1 (director's play 12-09): dead axe trees scattered loosely round the start, so the ore cannot be seen from the
+            // fire. ring1_zero_wood_n trees between ring1_zero_wood_min_m and _max_m; a share ring1_zero_wood_ore_k of them crowd the
+            // side that faces the nearest ore patch (within ring1_zero_wood_ore_deg each way). Own seeded draw after the rest.
+            int wn = Mathf.Max(0, Knobs.GetI("ring1_zero_wood_n", 0));
+            if (wn == 0) return;
+            float wMin = Mathf.Max(1f, Knobs.Get("ring1_zero_wood_min_m", 9f)), wMax = Mathf.Max(wMin + 1f, Knobs.Get("ring1_zero_wood_max_m", 26f));
+            int toOre = OrePatches.All.Count > 0 ? Mathf.RoundToInt(wn * Mathf.Clamp01(Knobs.Get("ring1_zero_wood_ore_k", 0.6f))) : 0;
+            if (toOre > 0)
+            {
+                OrePatch near = null; float nd = float.MaxValue;
+                foreach (var p in OrePatches.All) { var v = new Vector3(p.x0 + p.w * 0.5f, 0f, p.y0 + p.h * 0.5f) - at; v.y = 0f; if (v.magnitude < nd) { nd = v.magnitude; near = p; } }
+                var d = new Vector3(near.x0 + near.w * 0.5f, 0f, near.y0 + near.h * 0.5f) - at;
+                float a0 = Mathf.Atan2(d.z, d.x), half = Mathf.Max(1f, Knobs.Get("ring1_zero_wood_ore_deg", 35f)) * Mathf.Deg2Rad;
+                Add(rng, Kind.Snag, toOre, wMin, Mathf.Min(wMax, Mathf.Max(wMin + 1f, nd - 4f)), at, a0 - half, a0 + half);
+            }
+            Add(rng, Kind.Snag, wn - toOre, wMin, wMax, at);
         }
 
-        static void Add(System.Random rng, Kind k, int n, float min, float max, Vector3? from = null)
+        static void Add(System.Random rng, Kind k, int n, float min, float max, Vector3? from = null, float a0 = 0f, float a1 = Mathf.PI * 2f)
         {
             var c = from ?? Ring1.Base;
             for (int i = 0; i < n; i++)
@@ -66,7 +82,7 @@ namespace GrandEngine
                 Vector3 p = c;
                 for (int tries = 0; tries < 12; tries++)
                 {
-                    float a = (float)rng.NextDouble() * Mathf.PI * 2f, r = Mathf.Sqrt(Mathf.Lerp(min * min, max * max, (float)rng.NextDouble()));
+                    float a = a0 == 0f && a1 == Mathf.PI * 2f ? (float)rng.NextDouble() * Mathf.PI * 2f : Mathf.Lerp(a0, a1, (float)rng.NextDouble()), r = Mathf.Sqrt(Mathf.Lerp(min * min, max * max, (float)rng.NextDouble()));
                     p = c + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
                     var t = Grid.ToTile(p);
                     if (Grid.At(t) == null && !OrePatches.HasOre(t) && !Heat.WarmAt(p)) break; // never inside the warm circle, never on ore or a building
@@ -183,6 +199,19 @@ namespace GrandEngine
             {
                 var root = new GameObject("Spot_" + s.kind).transform; root.SetParent(transform, false); root.position = s.pos;
                 GameObject stump = null;
+                if (PropArt.Use(PropArt.Gather)) // IMPORT-1: Art's props, one variant per spot from its index (stable), turned by its spot
+                {
+                    int v = shown.Count; string name = s.kind == Gather.Kind.Scrap ? (v % 3 == 0 ? "ScrapChunkA" : v % 3 == 1 ? "ScrapChunkB" : "ScrapChunkC")
+                        : s.kind == Gather.Kind.Coal ? "CoalHeapA" : s.kind == Gather.Kind.Snag ? (v % 2 == 0 ? "DeadTreeA" : "DeadTreeB")
+                        : s.kind == Gather.Kind.Logs ? "LogPileA" : "SupplyCrateA";
+                    var art = PropArt.Make(PropArt.Gather, name, root);
+                    if (art)
+                    {
+                        art.transform.RotateAround(root.position, Vector3.up, (s.pos.x * 37f + s.pos.z * 53f) % 360f);
+                        if (s.kind == Gather.Kind.Snag) stump = Prim.Shape(PrimitiveType.Cylinder, "Stump", root, new Vector3(0.4f, 0.2f, 0.4f), new Vector3(0f, 0.2f, 0f), new Color(0.22f, 0.18f, 0.15f), false);
+                        shown.Add(root.gameObject); stumps.Add(stump); continue;
+                    }
+                }
                 switch (s.kind)
                 {
                     case Gather.Kind.Scrap:

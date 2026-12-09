@@ -43,6 +43,8 @@ namespace GrandEngine
     {
         protected override void Build()
         {
+            var art = PropArt.Make(PropArt.Bench, "BenchA", transform); // IMPORT-1: Art's bench, an unseen collider round it (not the 0.9 m block)
+            if (art) { PropArt.Blocker(art); return; }
             var wood = new Color(0.36f, 0.3f, 0.24f); var iron = new Color(0.32f, 0.32f, 0.34f);
             Prim.Box("Block", transform, new Vector3(0.9f, 0.55f, 0.9f), new Vector3(0f, 0.28f, 0f), wood);
             Prim.Box("AnvilFoot", transform, new Vector3(0.3f, 0.18f, 0.24f), new Vector3(0f, 0.64f, 0f), iron, false);
