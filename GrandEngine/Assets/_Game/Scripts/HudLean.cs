@@ -23,7 +23,7 @@ namespace GrandEngine
 
         static readonly char[] WordEnd = { ' ', '(', '.', ',' };
         static readonly string[] Cuts = { " (", ". ", "   " };
-        static readonly string[] FightHidden = { ": Break", ": Open", ": Take", ": Repair", ": Store", ": Pick", ": Collect", ": Mine" };
+        static readonly string[] FightHidden = { ": Break", ": Open", ": Take", ": Repair", ": Rebuild", ": Store", ": Pick", ": Collect", ": Mine" };
 
         // the short form of a prompt: "Hold E: break the snag" -> "E: Break". Pure (tests).
         public static string Prompt(string t)
@@ -38,8 +38,9 @@ namespace GrandEngine
             {
                 string cap = t.Substring(0, colon);
                 if (cap.StartsWith("Hold ")) cap = cap.Substring(5);
+                if (cap == "right mouse") cap = "Right mouse"; // START-1b: "Hold right mouse: mine iron" -> "Right mouse: Mine" (was compared after "Hold " was gone: never cut)
                 bool key = cap.Length <= 5 && cap.ToUpper() == cap;
-                if (key || cap == "Click" || cap == "Hold right mouse")
+                if (key || cap == "Click" || cap == "Right mouse")
                 {
                     string body = t.Substring(colon + 1).TrimStart();
                     int sp = body.IndexOfAny(WordEnd);

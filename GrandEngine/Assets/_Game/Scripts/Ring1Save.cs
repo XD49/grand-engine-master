@@ -20,7 +20,7 @@ namespace GrandEngine
         {
             public List<int> gatherN = new List<int>(), gatherItems = new List<int>(); public float ration; // GATHER-1: what is left in each spot (empty: an older save), the ration's clock
             public int clips = -1; // INV-1: the clips you hold take slots, so they are saved (-1: an older save; only read under ring1_inv_slots)
-            public int zero = -1; public bool bunk; public float litT = -1f; // START-1: a zero-start world (-1: an older save = not), its bunk made, the raid clock since the first lit stove
+            public int zero = -1; public bool bunk; public float litT = -1f, raid1T = -1f; // START-1b: raid1T = LitT when the first raid came (-1: not yet / an older save) // START-1: a zero-start world (-1: an older save = not), its bunk made, the raid clock since the first lit stove
             public int homeVisits = -1; // TUR-1: home raids (-1: an older save without it, then all its visits count)
             public int version = CurrentVersion, seed, visits, beltPaid, pileScrap, pileCoal, pileClips, endDrillOre, copperBars, ironBars, labs;
             public float playT, hp, stormNext = -1f, stormLeft, wxT = -1f; public bool endReached, plain; // WX-1: wxT = the weather clock (-1: none saved) // BASE-0b plain: the world began on plain snow (an older file has none = the engine stands)
@@ -89,7 +89,7 @@ namespace GrandEngine
         {
             var d = new Data { seed = OrePatches.Seed, visits = Ring1Visits.Visits, homeVisits = Ring1Visits.HomeVisits, clips = Fight.Clips, playT = Ring1Visits.PlayT, beltPaid = Ring1Belt.Paid,
                 pileScrap = Ring1Make.PileScrap, pileCoal = Ring1Make.PileCoal, pileClips = Ring1Make.PileClips, endReached = Ring1End.Reached,
-                endDrillOre = Ring1End.DrillOre, plain = Ring1.Plain, zero = Start1.On ? 1 : 0, bunk = Start1.BunkBuilt, litT = Start1.LitT, stormNext = Storm.ToNext, stormLeft = Storm.Left, wxT = Weather.T, copperBars = Unlocks.CopperBarsMade, ironBars = Unlocks.IronBarsMade, labs = Unlocks.LabsBuilt };
+                endDrillOre = Ring1End.DrillOre, plain = Ring1.Plain, zero = Start1.On ? 1 : 0, bunk = Start1.BunkBuilt, litT = Start1.LitT, raid1T = Start1.Raid1T, stormNext = Storm.ToNext, stormLeft = Storm.Left, wxT = Weather.T, copperBars = Unlocks.CopperBarsMade, ironBars = Unlocks.IronBarsMade, labs = Unlocks.LabsBuilt };
             d.stock.AddRange(GameState.Stock); foreach (var t in Ring1Make.Held) d.held.Add((int)t);
             d.unlocks = Unlocks.OpenList();
             var en = Engineer.I; if (en) d.carry = Ints(en.carry);
@@ -216,12 +216,13 @@ namespace GrandEngine
             Ring1Visits.Sites.Clear();
             foreach (var s in d.sites) Ring1Visits.Sites.Add(new Ring1Visits.Site { at = s.at, dir = s.dir, heat = s.heat, t = s.t, points = s.points, called = s.called, came = s.came });
             if (Inv1.On && d.clips >= 0) Fight.Clips = d.clips; // INV-1 (knob off: clips are not loaded, as today)
-            Ring1Visits.Visits = d.visits; Ring1Visits.HomeVisits = d.homeVisits >= 0 ? d.homeVisits : d.visits; Ring1Visits.PlayT = d.playT; if (Start1.On) { Start1.LitT = d.litT; if (d.bunk) Start1.MakeBunk(); } /* START-1 */ Storm.ToNext = d.stormNext; Storm.Left = d.stormLeft; Weather.Loaded(d.wxT);
+            Ring1Visits.Visits = d.visits; Ring1Visits.HomeVisits = d.homeVisits >= 0 ? d.homeVisits : d.visits; Ring1Visits.PlayT = d.playT; if (Start1.On) { Start1.LitT = d.litT; Start1.Raid1T = d.raid1T; if (d.bunk) Start1.MakeBunk(); } /* START-1 */ Storm.ToNext = d.stormNext; Storm.Left = d.stormLeft; Weather.Loaded(d.wxT);
 
             var en = Engineer.I;
             if (en)
             {
                 en.DropAll(); foreach (var o in d.carry) en.Add((OreType)o);
+                Ring1Make.Popped.Clear(); Ring1Make.StepPop(0f, true); // START-1b: what can be made already was called out before the save
                 var cc = en.GetComponent<CharacterController>(); bool was = cc && cc.enabled; if (cc) cc.enabled = false;
                 en.transform.position = Engineer.WakePos; if (cc) cc.enabled = was;
             }

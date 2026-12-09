@@ -237,7 +237,7 @@ namespace GrandEngine
         public static Family FamilyOf(OreType t) => (Family)((int)t % 3);
         public static OreType Process(OreType t) => t == OreType.Stone ? OreType.Brick : Processed(t) ? t : (OreType)((int)t + 3);
         public static string Name(OreType t) => IsBuild(t) ? GameState.BNames[(int)KindOf(t)].Replace(" x2", "") : t == OreType.IronBar ? "Iron bar" : t == OreType.CopperBar ? "Copper bar" : t == OreType.AuriteCut ? "Cut aurite"
-            : t == OreType.HeaterII ? "Heater II" : t == OreType.FieldBurner ? "Field burner" : t == OreType.FieldMast ? "Field mast" : t == OreType.HeaterIII ? "Heater III" : t == OreType.KeyPart ? "???" : t == OreType.Circuit ? "Control plate" : t == OreType.Cam ? "Copper wire" : t == OreType.Plug ? "Study pack" : t == OreType.Ration ? "Tinned ration" : t.ToString(); // C1-5 player names (enum names stay)
+            : t == OreType.HeaterII ? "Heater II" : t == OreType.FieldBurner ? "Field burner" : t == OreType.FieldMast ? "Field mast" : t == OreType.HeaterIII ? "Heater III" : t == OreType.KeyPart ? "???" : t == OreType.Circuit ? "Control plate" : t == OreType.Cam ? "Copper wire" : t == OreType.Plug ? "Study pack" : t == OreType.Ration ? "Tinned ration" : t == OreType.HomeStove ? "Stove" : t.ToString(); // C1-5 player names (enum names stay)
         // v7.1: coal sits apart from the metal families (combos treat it as no family)
 
         public static Color Color(OreType t)

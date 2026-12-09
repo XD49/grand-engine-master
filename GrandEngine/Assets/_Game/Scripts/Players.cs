@@ -19,6 +19,7 @@ namespace GrandEngine
         public float mineCredit = 1f, mineAt; // M1 v2 C1-2 review: the hand-mining beat (HandMine), in sim time
         public bool mineNoRoll;               // C1-5b: an off-beat tap: the next strike can't roll
         public float warm = -1f;  // Ring 1 R2: seconds of warmth left (WarmthMeter; -1 = full on the next tick)
+        public Vector3? wakeAt;   // START-1b: where the last wake put you (the view's respawn goes there; null = Engineer.WakePos)
         public bool Dead => deadT > 0;
     }
 

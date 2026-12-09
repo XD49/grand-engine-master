@@ -20,8 +20,8 @@ namespace GrandEngine
     //   One door for other jobs (GATHER-1): Inv1.Room / Inv1.Fits / Inv1.Give.
     public static class Inv1
     {
-        public static bool On => Ring1.On && Knobs.GetI("ring1_inv_slots", 0) > 0;
-        public static int Slots => Mathf.Max(1, Knobs.GetI("ring1_inv_slots", 0));
+        public static bool On => Ring1.On && (Knobs.GetI("ring1_inv_slots", 0) > 0 || Start1.On); // START-1b: the zero start turns the slots on (it has no start stock to eat them)
+        public static int Slots => Mathf.Max(1, Knobs.GetI("ring1_inv_slots", 0) > 0 ? Knobs.GetI("ring1_inv_slots", 0) : Knobs.GetI("ring1_zero_inv_slots", 10));
         public static int SledgeSlots => Mathf.Max(1, Knobs.GetI("inv1_sledge_slots", 20));
         public static float BenchM => Knobs.Get("inv1_bench_m", 4f);
         public static float ChestM => Knobs.Get("inv1_bench_chest_m", 4f);

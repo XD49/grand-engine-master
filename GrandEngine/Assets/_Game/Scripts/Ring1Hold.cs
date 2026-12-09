@@ -77,12 +77,17 @@ namespace GrandEngine
         public const float SlackM = 0.5f;
         public static bool InReach(Ruin r, Vector3 p, float slack = 0f) { var v = Grid.ToWorld(r.origin) - p; v.y = 0f; float m = kReach.V + slack; return v.sqrMagnitude <= m * m; }
         public static bool InReach(Stove s, Vector3 p, float slack = 0f) { var v = s.Centre - p; v.y = 0f; float m = s.StoveReachM + slack; return v.sqrMagnitude <= m * m; }
-        public static string RuinName(Ruin r) => r.stove == HomeHeat.PointNameC ? "home heat source" : r.stove == FieldBurner.PointNameC ? "field burner" : r.stove == FieldMast.PointNameC ? "field mast" : r.stove == Bench.PointNameC ? "bench" : GameState.BNames[(int)r.kind].Replace(" x2", "").ToLower();
+        public static string RuinName(Ruin r) => r.stove == Campfire.PointNameC ? "dead fire" : r.stove == HomeHeat.PointNameC ? "home heat source" : r.stove == FieldBurner.PointNameC ? "field burner" : r.stove == FieldMast.PointNameC ? "field mast" : r.stove == Bench.PointNameC ? "bench" : GameState.BNames[(int)r.kind].Replace(" x2", "").ToLower();
         public static string Hint(Engineer en, Stove s, Ruin r)
         {
             if (s != null) return HasCoal(s, en) ? "Hold E: relight it" : "Out. It needs coal to relight (in it or in your sack)";
             int have = en ? en.CountOf(OreType.Scrap) : 0, cost = ScrapCostFor(r);
             int bars = BarCostFor(r); // TUR-1
+            if (r != null && r.stove == Campfire.PointNameC) // START-1b: a broken campfire reads as a dead fire, never a ruined chest
+            {
+                if (HudLean.On) HudLean.SetRepair(cost, have, 0, 0);
+                return have >= cost ? $"Hold E: rebuild the dead fire ({cost} scrap, you have {have})" : $"Dead fire. {cost} scrap to rebuild, you have {have}";
+            }
             if (HudLean.On) HudLean.SetRepair(cost, have, bars, bars > 0 && en ? en.CountOf(OreType.IronBar) : 0); // UI-TRIM-1 item 6: the band draws the cost as icons
             if (bars > 0) { int hb = en ? en.CountOf(OreType.IronBar) : 0; return have >= cost && hb >= bars ? $"Hold E: repair the {RuinName(r)} ({bars} bars + {cost} scrap)" : $"Ruined {RuinName(r)}: {bars} bars + {cost} scrap to repair, you have {hb} + {have}"; }
             return have >= cost ? $"Hold E: repair the {RuinName(r)} ({cost} scrap, you have {have})" : $"Ruined {RuinName(r)}: {cost} scrap to repair, you have {have}";
@@ -119,6 +124,7 @@ namespace GrandEngine
             if (!Grid.Free(r.origin)) return No("Tile is taken");
             if (r.stove == FieldMast.PointNameC) FieldMast.Make(r.origin); // R13
             else if (r.stove == Bench.PointNameC) Bench.Make(r.origin); // INV-1b
+            else if (r.stove == Campfire.PointNameC) { var f = Campfire.Make(r.origin); f.items.Clear(); f.SetFuelS(0f); } // START-1b: a campfire comes back as a campfire (was a field burner), cold: feed it wood
             else if (r.stove == Hopper.PointNameC) Hopper.Make(r.origin, r.dir); // W1: the base's hopper again (was a plain chest: no sack or sledge could empty)
             else if (r.stove != null) // a stove comes back cold and empty: feed it, then relight it
             {

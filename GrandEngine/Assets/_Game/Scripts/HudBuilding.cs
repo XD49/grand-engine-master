@@ -13,7 +13,7 @@ namespace GrandEngine
         // PLAY-0: Play starts without a domain reload, so these frame stamps kept the last session's frame numbers; ClosedByE far
         // ahead of the new session's frame count latched every held E (repair, relight, chest) until the frames caught up.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void NewSessionFrames() { openFrame = -1; ClosedByE = -1; bookFrame = -1; }
-        public static bool Openable(Building b) => b is Chest || b is Drill || b is Inserter || b is EngineDock || b is Lab || b is Smelter || b is BurnerDrill || b is Tap || b is GroundShaft || b is Assembler; // C1-4: + Tap, Ground Shaft; PF-4: + the Fitter (its recipe book)
+        public static bool Openable(Building b) => (b is Chest && !(b is Campfire)) || b is Drill || b is Inserter || b is EngineDock || b is Lab || b is Smelter || b is BurnerDrill || b is Tap || b is GroundShaft || b is Assembler; // C1-4: + Tap, Ground Shaft; PF-4: + the Fitter (its recipe book)
         public static void OpenWindow(Building b)
         {
             Open = b; InvOpen = TechOpen = false; Book = null; openFrame = Time.frameCount;

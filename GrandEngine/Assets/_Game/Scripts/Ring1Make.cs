@@ -13,11 +13,12 @@ namespace GrandEngine
     public static class Ring1Make
     {
         public static readonly HashSet<OreType> Held = new HashSet<OreType>();
+        public static readonly HashSet<string> Popped = new HashSet<string>(); // START-1b: recipes the zero start has already called out
         public static int PileScrap, PileCoal, PileClips;
 
         public static void Reset()
         {
-            Held.Clear();
+            Held.Clear(); Popped.Clear(); popT = 0f;
             PileScrap = Mathf.Max(0, Knobs.GetI("ring1_pile_scrap", 30));
             PileCoal = Mathf.Max(0, Knobs.GetI("ring1_pile_coal", 8));
             PileClips = Mathf.Max(0, Knobs.GetI("ring1_pile_clips", 2));
@@ -46,12 +47,39 @@ namespace GrandEngine
             void Look(Craft.Recipe[] rs) { foreach (var r in rs) if (Has(r) && !Shows(r) && r.id != Turret1.RecipeId && System.Array.IndexOf(r.ins, t) >= 0) opened.Add(r.name.Replace(" x2", "")); } // TUR-1: the turret opens by raids, not by a held material (its own line)
             Look(Craft.Parts); Look(Craft.Builds);
             Held.Add(t);
+            if (Start1.On) return; // START-1b: the zero start calls a recipe out once it can be MADE (StepPop), not when a material is first held
             if (opened.Count == 0) return;
             Telemetry.Log("recipe_seen", "item", t.ToString(), "n", opened.Count);
             Unlocks.Opened?.Invoke("NEW RECIPE", string.Join(", ", opened));
             Sfx.Klink(1.5f, true);
         }
         static bool Has(Craft.Recipe r) => Unlocks.Has(r.unlock);
+
+        // START-1b (Lead 12-09): under ring1_start_zero the loud line names a recipe the first time you hold all it takes (its player
+        // name, "x2" cut), never one you cannot make yet. Checked every ring1_zero_pop_s (0.5) of sim time from Start1.Step. The
+        // book still lists rows by the held-material rule (Shows). `quiet` = mark what is makeable now without a line (a loaded save).
+        static float popT;
+        public static List<string> StepPop(float dt, bool quiet = false)
+        {
+            if (!Start1.On) return null;
+            popT -= dt; if (popT > 0f && !quiet) return null;
+            popT = Mathf.Max(0.05f, Knobs.Get("ring1_zero_pop_s", 0.5f));
+            List<string> opened = null;
+            void Look(Craft.Recipe[] rs)
+            {
+                foreach (var r in rs)
+                {
+                    if (Popped.Contains(r.id) || !Has(r) || !r.On || r.id == Turret1.RecipeId || !Shows(r) || !Craft.HasStuff(r)) continue;
+                    Popped.Add(r.id); (opened ??= new List<string>()).Add(r.name.Replace(" x2", ""));
+                }
+            }
+            Look(Craft.Parts); Look(Craft.Builds);
+            if (opened == null || quiet) return opened;
+            Telemetry.Log("recipe_makeable", "n", opened.Count);
+            Unlocks.Opened?.Invoke("NEW RECIPE", string.Join(", ", opened));
+            Sfx.Klink(1.5f, true);
+            return opened;
+        }
 
         // the scrap pile: walking close takes what fits (a live player 0; Sim.Step via Sack.Step)
         public static void StepPile(Engineer en)

@@ -366,6 +366,8 @@ namespace GrandEngine
             return true;
         }
 
+        // START-1b: you hold what it takes (missing parts made on the way); where you stand is not asked (the bench, the sledge)
+        public static bool HasStuff(Recipe r) => Engineer.I && r != null && Plan(r, Inventory(r), Stock(), new List<Recipe>(), 0);
         public static bool CanMake(Recipe r) => Engineer.I && Inv1.BenchWhy(r, Engineer.I) == null && Plan(r, Inventory(r), Stock(), new List<Recipe>(), 0);
         // How many steps a click would queue (1 = you have everything)
         public static int Steps(Recipe r) { var p = new List<Recipe>(); return Engineer.I && Inv1.BenchWhy(r, Engineer.I) == null && Plan(r, Inventory(r), Stock(), p, 0) ? p.Count : 0; }

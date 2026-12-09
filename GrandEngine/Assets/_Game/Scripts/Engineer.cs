@@ -123,7 +123,7 @@ namespace GrandEngine
 
         void Respawn()
         {
-            transform.position = WakePos; // Ring 1 R2: wake at the bunk
+            transform.position = P.wakeAt ?? WakePos; // Ring 1 R2: wake at the bunk; START-1b: or where the sim's wake chose (a lit fire)
             cc.enabled = true;
             shownDead = false; podSent = false;
             body.gameObject.SetActive(true);
@@ -395,7 +395,7 @@ namespace GrandEngine
                 else if (mo.HasValue && !Hud.WindowOpen) Frame(mo, Vector2Int.one, Builder.MouseOreFar || Pack.Room(OrePatches.At(mo.Value, out _).type) <= 0);
                 else Frame(null, Vector2Int.one, false);
             }
-            var chest = NearestOf<Chest>(p, 1.4f, c => true);
+            var chest = NearestOf<Chest>(p, 1.4f, c => !(c is Campfire)); // START-1b: a campfire is a fire, not a chest (fed by E through Ring1Take)
             var turret = chest == null ? NearestOf<Turret>(p, 2.2f, t => true) : null; // turret placing: hold E loads clips
             if (fix || gSpot >= 0 || eat) { chest = null; turret = null; } // R14: the hold wins over storing in a chest (a stove is one)
             NearChest = chest;
@@ -541,6 +541,7 @@ namespace GrandEngine
         public bool ClipHint() => Knobs.GetI("ring1_clip_hint", 1) == 1 && !Fight.Endless && Fight.ClipOpen && Fight.ClipQueue == 0 && Fight.RoundsCarried < Fight.Mag && CountOf(OreType.IronBar) >= Mathf.Max(1, Fight.ClipBars);
         string AimHint(Building b, bool open)
         {
+            if (b is Campfire cf) return Campfire.AimHint(cf); // START-1b: the fire says what it is (changes as it burns: not cached)
             if (b.id != aimHintId || open != aimHintOpen) { aimHintId = b.id; aimHintOpen = open; aimHint = (open ? $"Click: open the {BName(b)}   " : "") + (b.CanRotate ? "R: turn   " : "") + $"Hold right mouse: pick up"; } // PF-3 item 9: the new keys
             return aimHint;
         }

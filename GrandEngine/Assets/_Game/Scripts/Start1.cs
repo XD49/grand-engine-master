@@ -25,6 +25,7 @@ namespace GrandEngine
 
         public static bool BunkBuilt;     // the bunk was made (until then there is no bed, no bunk warmth, no bunk heal)
         public static float LitT = -1f;   // seconds since the first stove was lit (-1 = never lit: no raids)
+        public static float Raid1T = -1f; // START-1b: LitT when the first raid came (-1 = not yet): raid 2 waits ring1_zero_raid2_gap_s after it
         public static bool HasBunk => !On || BunkBuilt;
         public static bool RaidsHeld => On && LitT < 0f;
 
@@ -55,7 +56,72 @@ namespace GrandEngine
         }
         public static string MineWhy(Engineer en) => On && !HasPick(en) ? NoPickText : null;
 
-        public static void Reset() { BunkBuilt = false; LitT = -1f; }
+        public static void Reset() { BunkBuilt = false; LitT = -1f; Raid1T = -1f; }
+
+        // ---- START-1b (Lead call 12-09): no death spiral, and a gentler raid ramp
+        //   Down under the zero start: the axe and the pick stay with you (the pistol is never in the sack); the rest drops where you
+        //   fell, as before. You wake at the nearest LIT fire to where you fell (campfire, field burner or stove; the bunk if it is built
+        //   and the stove is lit); with no lit fire anywhere, at the home spot beside a new dying fire (ring1_zero_fire_s, as the start).
+        //   Raids: the first ring1_zero_one_raids (2) raids are one raider, then ring1_zero_raid_n (2); raid 2 comes
+        //   ring1_zero_raid2_gap_s (480) after raid 1.
+        public static bool KeepOnDown(OreType t) => On && (t == OreType.Axe || t == OreType.Pick);
+        public static float Raid2GapS => Mathf.Max(0f, Knobs.Get("ring1_zero_raid2_gap_s", 480f));
+        public static int RaidSize(int visitsBefore, int usual)
+        {
+            if (visitsBefore < Mathf.Max(0, Knobs.GetI("ring1_zero_one_raids", 2))) return 1;
+            int n = Knobs.GetI("ring1_zero_raid_n", 2);
+            return n > 0 ? n : usual; // 0 = the usual growth
+        }
+        // Ring1Visits.Tick: the clock of a site, so the first raid lands FirstRaidS after the first lit stove and raid 2 Raid2GapS after raid 1
+        public static float HoldClock(int visits, float iv, float t)
+        {
+            if (visits == 0) return iv - (FirstRaidS - LitT);
+            if (visits == 1 && Raid1T >= 0f) return iv - (Raid1T + Raid2GapS - LitT);
+            return t;
+        }
+        public static void OnRaid(int visitsBefore) { if (On && visitsBefore == 0) Raid1T = Mathf.Max(0f, LitT); }
+
+        // WarmthMeter.Wake under the knob: where you wake (the view's respawn follows PlayerState.wakeAt)
+        public static Vector3 WakeAt(Vector3 fell)
+        {
+            fell.y = 0f;
+            if (BunkBuilt && HomeHeat.I != null && HomeHeat.I.Lit) return Ring1.WakePos;
+            Stove best = null; float bd = float.MaxValue;
+            foreach (var s in Stove.Stoves) { if (s == null || !s.Alive || !s.Lit) continue; var v = s.Centre - fell; v.y = 0f; if (v.sqrMagnitude < bd) { bd = v.sqrMagnitude; best = s; } }
+            if (best != null)
+            {
+                var c = best.Centre; c.y = 0f; var d = fell - c; d.y = 0f; d = d.sqrMagnitude > 0.01f ? d.normalized : Vector3.forward;
+                float m = Mathf.Clamp(best.StoveWarmM * 0.45f, 1.4f, 2.2f); // inside its warm circle, clear of it
+                Telemetry.Log("zero_wake", "at", best.PointName, "m", Mathf.Round(Mathf.Sqrt(bd)));
+                return Ground.Snap(c + d * m);
+            }
+            var f = DyingFire();
+            Telemetry.Log("zero_wake", "at", "new_fire");
+            if (f != null && Grid.ToTile(f.Centre) != FireTile) { var c = f.Centre; c.y = 0f; return Ground.Snap(c + Vector3.forward * 1.6f); }
+            return Ground.Snap(Ring1.PlainStartPos);
+        }
+        // a dying fire at the start's fire spot (a cold campfire there is refuelled, a ruin there is cleared), else on a free tile next to it
+        public static Campfire DyingFire()
+        {
+            var t = FireTile;
+            var ru = Ruin.At(t); if (ru) ru.Clear();
+            Campfire f = Grid.At(t) as Campfire;
+            if (f == null || f.wrecked)
+            {
+                if (!Grid.Free(t)) { f = null; foreach (var o in new[] { new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, -1), new Vector2Int(1, -1), new Vector2Int(-1, -1), new Vector2Int(2, 0), new Vector2Int(-2, 0) }) if (Grid.Free(t + o) && t + o != HomeHeat.Tile && !Ruin.At(t + o)) { t += o; break; } }
+                if (!Grid.Free(t)) return null;
+                f = Campfire.Make(t);
+            }
+            Fuel(f);
+            return f;
+        }
+        static void Fuel(Campfire f)
+        {
+            f.items.Clear();
+            f.SetFuelS(Mathf.Min(FireS, Campfire.BurnS)); // seconds on the wood that is burning (no wood waiting)
+            if (FireS > Campfire.BurnS) for (int i = 0; i < Mathf.Min(Campfire.Cap, Mathf.CeilToInt(FireS / Campfire.BurnS) - 1); i++) f.items.Add(OreType.Wood);
+            f.burntOut = false; Stove.SyncHeat(f.PointName);
+        }
 
         // Ring1Make.Shows: null = the usual rules; false = hidden
         public static bool? Row(Craft.Recipe r)
@@ -73,9 +139,7 @@ namespace GrandEngine
             if (!On) return;
             var t = FireTile;
             if (Grid.At(t) != null) return;
-            var f = Campfire.Make(t);
-            f.SetFuelS(Mathf.Min(FireS, Campfire.BurnS)); // seconds on the wood that is burning (no wood waiting)
-            if (FireS > Campfire.BurnS) for (int i = 0; i < Mathf.Min(Campfire.Cap, Mathf.CeilToInt(FireS / Campfire.BurnS) - 1); i++) f.items.Add(OreType.Wood);
+            Fuel(Campfire.Make(t));
             Telemetry.Log("zero_start", "fire_s", FireS);
         }
 
@@ -83,6 +147,7 @@ namespace GrandEngine
         public static void Step(Engineer en, float dt)
         {
             if (!On || !en) return;
+            Ring1Make.StepPop(dt); // START-1b: the NEW RECIPE line once a recipe can be made
             if (en.CountOf(OreType.HomeStove) > 0 && HomeHeat.I == null && Grid.At(HomeHeat.Tile) == null)
             {
                 en.RemoveAt(en.carry.LastIndexOf(OreType.HomeStove));
