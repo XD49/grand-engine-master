@@ -8,7 +8,7 @@ namespace GE.Survival.Core
     public sealed class Walker : MonoBehaviour
     {
         public WalkerSettings Settings;
-        public GroundData Ground;
+        public IGroundQuery Ground;
 
         [Header("Asked for (input)")]
         public Vector2 Move;   // x = right, y = forward, length <= 1
@@ -43,6 +43,7 @@ namespace GE.Survival.Core
         {
             var c = Controller; c.enabled = false;
             transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f)); Yaw = yaw;
+            Physics.SyncTransforms(); // else the controller moves on from where physics last saw it
             c.enabled = true; flatVel = Vector3.zero; vy = 0f;
         }
 

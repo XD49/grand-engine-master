@@ -1,24 +1,17 @@
 # PLAY NOW
 
-Updated Thu 10 Dec 2026 by the Lead.
+Updated Thu 10 Dec 2026 by the Lead. Everything below is on the trunk tip (`origin/explore/frontier-ring1`). Nothing here has been played by hand yet.
 
-## 1. The fire-only build (the last build of the old game)
+## The new game: stage 0 tests (scenes in `Assets/_Survival/Scenes/`)
 
-Commit: the trunk tip (`origin/explore/frontier-ring1`), which holds coder3/zero-1 27bd1067.
-In `GrandEngine/Assets/_Game/Resources/Data/knobs.csv` set ONE line to 1 (local only, do not commit):
+All: WASD, Shift to sprint, click to lock the mouse, Esc to free it.
 
-    ring1_fire_only 1
+1. **`Survival_Dig`**: digging and first pieces. 1 dig, 2 raise, 3 level, 4 wall, 5 floor, 6 roof. Hold left mouse to swing. Wheel = brush size or turn a piece. X removes the piece you aim at. Try a snow trench: dig a pit in deep snow, put a roof over it.
+2. **`Survival_World`**: a 2 km world in pieces. E fell a tree or break a rock, B break the lake ice, G dig, F5 save, F9 load, N new world. Walk far, change things, stop Play, press Play again.
+3. **`Survival_Valley`**: only the valley and the walker.
+4. The snow test (tracks, drifts, the "feels like" number): not in yet.
 
-Delete the old save first. Open the Graybox scene and press Play.
-You wake by a dying fire. Sticks come from log piles and trees, by hand. There are no enemies, no ore, no crafting and no build view.
-Passed the test suite (634 passed, 0 failed, 1 skipped) and one scripted run of 8 game minutes with no errors. Not played by hand.
-Not proven: the far shapes in the fog (wreck, mast, tower, night lamp) may not be visible; look for them.
+## The old game
 
-## 2. The new clean valley (start of the rebuild)
-
-Same commit. Open the scene `Assets/_Survival/Scenes/Survival_Valley` and press Play.
-WASD, Shift to sprint, click to lock the mouse, Esc to free it. It is only the ground and a walker so far.
-
-## 3. The old full game
-
-Tag `old-game-ring1`. Knob set as before: ring1_start_zero, ring1_hud_lean, ring1_art_props, ring1_art_base, ring1_sled_window, ring1_gather_on, ring1_campfire_on, ring1_weather_on, ring1_look_v2, ring1_sleep_night, ring1_sleep_factory, ring1_turret_on.
+- **Fire-only build:** in `GrandEngine/Assets/_Game/Resources/Data/knobs.csv` set `ring1_fire_only 1` (local only), delete the old save, open Graybox, Play.
+- **Full old game:** tag `old-game-ring1`.

@@ -7,6 +7,16 @@ namespace GE.Survival.Core
     // What the hard ground is made of. Snow is NOT a kind: it is its own layer on top.
     public enum GroundKind : byte { FrozenSoil = 0, Rock = 1, Rubble = 2, Ice = 3 }
 
+    // What the walker and other movers ask of the ground: one grid (GroundData) or a streamed world answers it.
+    public interface IGroundQuery
+    {
+        bool Contains(float x, float z);
+        float GroundHeight(float x, float z);
+        float SurfaceHeight(float x, float z);
+        float SnowDepth(float x, float z);
+        GroundKind Kind(float x, float z);
+    }
+
     // The player's change to one cell, kept apart from what the generator made (saves store only these).
     [Serializable]
     public struct CellEdit
@@ -19,14 +29,18 @@ namespace GE.Survival.Core
 
     // A grid of ground cells. Each sample point (i, j) sits at Origin + (i, j) * Cell in world x, z and carries:
     // ground height, snow depth, ground kind and ice thickness from the generator, plus a separate sparse layer of the player's edits.
+    // A point may also hold still water (a lake) at a level above its ground: with ice at least MinWalkIce thick the walked surface
+    // is the ice top (the water level); without it the surface is the lake bed (you fall in).
     // Heights are real world y. Between sample points the heights are bilinear; kind is the nearest point.
-    public sealed class GroundData
+    public sealed class GroundData : IGroundQuery
     {
+        public const float MinWalkIce = 0.05f;
+        public const float NoWater = -1e6f;
         public readonly float Cell;
         public readonly int Nx, Nz;
         public readonly Vector2 Origin;
 
-        readonly float[] ground, snow, ice;
+        readonly float[] ground, snow, ice, water;
         readonly GroundKind[] kind;
         readonly Dictionary<int, CellEdit> edits = new Dictionary<int, CellEdit>();
 
@@ -39,6 +53,7 @@ namespace GE.Survival.Core
             if (cell <= 0f) throw new ArgumentException("cell size must be positive");
             Origin = origin; Nx = nx; Nz = nz; Cell = cell;
             ground = new float[nx * nz]; snow = new float[nx * nz]; ice = new float[nx * nz]; kind = new GroundKind[nx * nz];
+            water = new float[nx * nz]; for (int n = 0; n < water.Length; n++) water[n] = NoWater;
         }
 
         public float SizeX => (Nx - 1) * Cell;
@@ -57,10 +72,20 @@ namespace GE.Survival.Core
         public float GroundAt(int i, int j) { int n = Index(i, j); return edits.TryGetValue(n, out var e) ? ground[n] + e.Ground : ground[n]; }
         public float SnowAt(int i, int j) { int n = Index(i, j); return Mathf.Max(0f, edits.TryGetValue(n, out var e) ? snow[n] + e.Snow : snow[n]); }
         public float IceAt(int i, int j) { int n = Index(i, j); return Mathf.Max(0f, edits.TryGetValue(n, out var e) ? ice[n] + e.Ice : ice[n]); }
-        public float SurfaceAt(int i, int j) => GroundAt(i, j) + SnowAt(i, j);
+        public void SetWater(int i, int j, float level) => water[Index(i, j)] = level;
+        public float WaterAt(int i, int j) => water[Index(i, j)];
+        public bool HasWater(int i, int j) { float w = water[Index(i, j)]; return w > GroundAt(i, j); }
+        // the walked top: ice top over water when the ice holds, the lake bed when it is open, else ground + snow
+        public float SurfaceAt(int i, int j)
+        {
+            float g = GroundAt(i, j), w = water[Index(i, j)];
+            if (w > g) return IceAt(i, j) >= MinWalkIce ? w + SnowAt(i, j) : g;
+            return g + SnowAt(i, j);
+        }
         public GroundKind KindAt(int i, int j) => kind[Index(i, j)];
         public float BaseGroundAt(int i, int j) => ground[Index(i, j)];
         public float BaseSnowAt(int i, int j) => snow[Index(i, j)];
+        public float BaseIceAt(int i, int j) => ice[Index(i, j)];
 
         // ---- the player's changes (a separate layer) ----
         public IReadOnlyDictionary<int, CellEdit> Edits => edits;
