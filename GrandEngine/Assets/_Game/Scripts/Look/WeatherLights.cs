@@ -88,6 +88,7 @@ namespace GrandEngine
             {
                 float d = Vector3.Distance(cam.transform.position, f.at.position + f.off), s0 = RenderSettings.fogStartDistance, e0 = Mathf.Max(s0 + 0.1f, RenderSettings.fogEndDistance);
                 fogK = Mathf.Clamp01((d - s0) / (e0 - s0));
+                if (FireCue.On) fogK = Mathf.Min(fogK, FireCue.SmokeFog(FireCue.Dist(f.at.position + f.off), Storm.On)); // WX-2: the fire cue's see distance
             }
             var m = f.ps.main; float g = K("ring1_wx_smoke_grey", 0.38f);
             var sc = Color.Lerp(new Color(g, g, g * 1.03f), RenderSettings.fogColor, fogK); sc.a = Mathf.Clamp01(K("ring1_wx_smoke_alpha", 0.45f)) * (1f - fogK);
