@@ -41,9 +41,9 @@ namespace GrandEngine
             bool warm = en && Heat.WarmAt(en.transform.position);
             float was = p.warm;
             bool hold = warm && BunkCold && !Heat.HotAt(en.transform.position); // HARD-1: warm but no heat: just above freezing
-            if (hold) { float f = Mathf.Min(BunkFloor, max); p.warm = p.warm < f ? Mathf.Min(f, p.warm + max / RefillS * dt) : Mathf.Max(f, Mathf.Min(p.warm, max) - dt * Storm.ColdMult); }
+            if (hold) { float f = Mathf.Min(BunkFloor, max); p.warm = p.warm < f ? Mathf.Min(f, p.warm + max / RefillS * dt) : Mathf.Max(f, Mathf.Min(p.warm, max) - dt * Weather.ColdMult); }
             else if (warm) p.warm = Mathf.Min(max, p.warm + max / RefillS * dt);
-            else p.warm = Mathf.Max(0f, Mathf.Min(p.warm, max) - dt * Storm.ColdMult); // STORM-1: x2 in a storm
+            else p.warm = Mathf.Max(0f, Mathf.Min(p.warm, max) - dt * Weather.ColdMult); // STORM-1: x2 in a storm
             if (!warm || hold) { Cross(p, was, Warn1); Cross(p, was, Warn2); }
             if (was > 0f && p.warm <= 0f) Telemetry.Log("warm_empty", "player", p.id);
             return p.warm <= 0f ? Fight.DiverHp / DeadS * dt : 0f;
