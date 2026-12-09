@@ -81,7 +81,17 @@ namespace GrandEngine
             var v = f.ps.velocityOverLifetime; float lean = K("ring1_wx_smoke_wind", 0.35f);
             v.x = new ParticleSystem.MinMaxCurve(wind.x * lean * 0.8f, wind.x * lean * 1.2f); v.z = new ParticleSystem.MinMaxCurve(wind.y * lean * 0.8f, wind.y * lean * 1.2f);
             v.y = new ParticleSystem.MinMaxCurve(0f, 0f);
-            var m = f.ps.main; float g = K("ring1_wx_smoke_grey", 0.38f); m.startColor = new Color(g, g, g * 1.03f, Mathf.Clamp01(K("ring1_wx_smoke_alpha", 0.45f)));
+            // the smoke's material takes no fog, so fade it here by the fog at the fire's distance: in a blizzard a fire past the
+            // sight is gone, smoke and all (it showed through as dark blobs in the first stills)
+            float fogK = 0f; var cam = Camera.main;
+            if (cam && RenderSettings.fog)
+            {
+                float d = Vector3.Distance(cam.transform.position, f.at.position + f.off), s0 = RenderSettings.fogStartDistance, e0 = Mathf.Max(s0 + 0.1f, RenderSettings.fogEndDistance);
+                fogK = Mathf.Clamp01((d - s0) / (e0 - s0));
+            }
+            var m = f.ps.main; float g = K("ring1_wx_smoke_grey", 0.38f);
+            var sc = Color.Lerp(new Color(g, g, g * 1.03f), RenderSettings.fogColor, fogK); sc.a = Mathf.Clamp01(K("ring1_wx_smoke_alpha", 0.45f)) * (1f - fogK);
+            m.startColor = sc;
             if (!f.ps.isPlaying) f.ps.Play();
         }
         static ParticleSystem Make(Transform at, Vector3 off)

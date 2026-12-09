@@ -15,6 +15,7 @@ namespace GrandEngine
         const string Flag = "wx1_mode", Stem = "../reports/playtest/2026-12-10_wx1_";
         const int W = 1280, H = 720;
         static readonly string[] Names = { "noon", "evening", "night", "day_blizzard" };
+        static string stem2 = "";
         static int frames, phase, errors, spot, si; static string firstError = ""; static double t0;
         static readonly Vector3[] at = new Vector3[2]; static readonly float[] yaw = new float[2], pitch = new float[2];
 
@@ -58,6 +59,9 @@ namespace GrandEngine
         {
             if (!Ring1Mood.I) return; var t = Ring1Mood.I.transform.Find("Snow"); var ps = t ? t.GetComponent<ParticleSystem>() : null; if (!ps) return;
             ps.Clear(true); ps.Simulate(ps.main.startLifetime.constant, true, true, false); ps.Play();
+            // time is frozen for the stills: run each smoke column (WX-1 part 2) through its life so the plume stands
+            foreach (var sp in Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None))
+                if (sp.name == "Wx smoke") { sp.Clear(true); if (sp.emission.rateOverTime.constant > 0f) { sp.Simulate(sp.main.startLifetime.constant, true, true, false); sp.Play(); } }
         }
         static Color Mean(Texture2D t, int x0, int y0, int w, int h) { var px = t.GetPixels(x0, y0, w, h); Color s = Color.black; foreach (var p in px) s += p; return s / px.Length; }
         static void Shoot(string name)
@@ -67,7 +71,7 @@ namespace GrandEngine
             cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
             var tex = new Texture2D(W, H, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply();
             RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
-            System.IO.File.WriteAllBytes(Stem + name + ".png", tex.EncodeToPNG());
+            System.IO.File.WriteAllBytes(Stem + stem2 + name + ".png", tex.EncodeToPNG());
             Color sky = Mean(tex, 40, H - 60, 200, 40), gnd = Mean(tex, 40, 30, 200, 60);
             var wl = WeatherLook.I;
             Debug.Log($"WX1 still {name}: T {Weather.T:0} s daylight {Weather.Light:0.00} storm {(wl ? wl.Storm : -1f):0.00}, fog {RenderSettings.fogStartDistance:0.0}..{RenderSettings.fogEndDistance:0.0} m colour {RenderSettings.fogColor}, ambient {RenderSettings.ambientLight}, sky px {sky.r:0.00} {sky.g:0.00} {sky.b:0.00}, ground px {gnd.r:0.00} {gnd.g:0.00} {gnd.b:0.00}, cold x{Weather.ColdMult:0.0}, wind {WeatherLook.WindSound:0.00}");
@@ -83,10 +87,12 @@ namespace GrandEngine
                 if (phase == 0 && frames > 90)
                 {
                     if (!Engineer.I || !IsoCamera.I) { Debug.Log("WX1 FAILED: no player or camera"); Done(1); return; }
-                    Knobs.Set("ring1_weather_on", 1f);
+                    bool off = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-wx1off") >= 0; // a control run: the same frames with the weather off
+                    Knobs.Set("ring1_weather_on", off ? 0f : 1f); if (off) stem2 = "off_";
                     var home = Ring1.HomeHeatPos; var dir = new Vector3(-0.6f, 0f, -0.8f); // the side LOOK-1 and WX-0 looked in from
                     float y = Mathf.Atan2(-dir.x, -dir.z) * Mathf.Rad2Deg;
                     at[0] = home + dir * 20f; yaw[0] = y; pitch[0] = 8f; at[1] = home + dir * 60f; yaw[1] = y; pitch[1] = 6f;
+                    if (HomeHeat.I != null) { HomeHeat.I.on = true; HomeHeat.I.burnLeft = Mathf.Max(HomeHeat.I.burnLeft, 600f); } // lit: smoke by day, fire by night
                     var t = Grid.ToTile(home);
                     foreach (var d in new[] { new Vector2Int(-5, -4), new Vector2Int(6, 3) }) if (Grid.At(t + d) == null) FieldMast.Make(t + d);
                     var r = Ring1Enemy.Spawn(1, at[0] - dir * 8f + new Vector3(1.6f, 0f, -1.2f))[0]; r.rot = r.prevRot = r.rootRot = Quaternion.Euler(0f, y + 180f + 25f, 0f);
@@ -95,7 +101,7 @@ namespace GrandEngine
                 }
                 else if (phase == 1 && frames > 4) { Time.timeScale = 0f; phase = 2; frames = 0; spot = 0; si = 0; State(si); Put(at[0], yaw[0], pitch[0]); }
                 else if (phase == 2 && frames == 3) Refill();
-                else if (phase == 2 && frames > 14)
+                else if (phase == 2 && frames > (spot == 0 && si == 0 ? 200 : 14)) // the first shot waits: relighting the fire flashes the warm area for a moment
                 {
                     Shoot("A" + (spot + 1) + "_" + Names[si]);
                     si++; if (si >= Names.Length) { si = 0; spot++; }
