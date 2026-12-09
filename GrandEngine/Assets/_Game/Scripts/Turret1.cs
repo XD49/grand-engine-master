@@ -22,13 +22,14 @@ namespace GrandEngine
 
         public static float Hp => Mathf.Max(0.1f, Knobs.Get("ring1_turret_hp", 8f));
         public static int UnlockRaids => Mathf.Max(0, Knobs.GetI("ring1_turret_unlock_raids", 2));
-        public static bool Unlocked => On && Ring1Visits.Visits >= UnlockRaids;
+        public static bool Unlocked => On && Ring1Visits.HomeVisits >= UnlockRaids; // home raids only (Lead 12-09), survived or died
         public static bool NeedsWarm => Knobs.GetI("ring1_turret_needs_warm", 1) == 1;
         // is this turret frozen (outside the warm field)? Only under the switch; the old rule is TurretFire's turret_needs_heat
         public static bool Cold(Turret t) => On && NeedsWarm && t != null && !Heat.WarmAt(t.Centre);
 
         // is any turret standing (not wrecked)? The raid cap reads this.
         public static bool Standing { get { if (!On) return false; foreach (var t in Turret.All) if (t != null && t.Alive && !t.wrecked) return true; return false; } }
+        // Lead 12-09: a standing turret = alive and not wrecked; out of rounds or cold still counts
         public static int RaidCap(int plain) => Standing ? Mathf.Max(1, Knobs.GetI("ring1_visit_grow_max_turret", 3)) : plain;
 
         // home only (director 12-09: factory machines only in the HOME build circle, never at a field mast)
@@ -38,6 +39,33 @@ namespace GrandEngine
             var c = Grid.ToWorld(origin) + new Vector3((Turret.Size - 1) * 0.5f, 0f, (Turret.Size - 1) * 0.5f) - BuildCircle.BaseAt; c.y = 0f;
             return c.sqrMagnitude <= BuildCircle.BaseM * BuildCircle.BaseM;
         }
+        // ---- the look: Art's approved s1 model (Resources/Turret, copied from ArtSource/Buildings/Turret/s1_v01d) ----
+        // knob ring1_turret_grey 1 = keep the LD grey box (ships 0: with the switch on you get the real model)
+        public const string ModelRes = "Turret/Turret_s1_v01d", AtlasRes = "Turret/Turret_s1_v01d_atlas_512";
+        static GameObject model; static Material skin;
+        public static GameObject Model()
+        {
+            if (!On || Knobs.GetI("ring1_turret_grey", 0) == 1) return null;
+            if (!model) model = Resources.Load<GameObject>(ModelRes);
+            return model;
+        }
+        // one lit material with the 512 atlas for every part (the FBX's own material import is not trusted)
+        public static void Skin(GameObject go)
+        {
+            if (!skin)
+            {
+                var sh = Shader.Find("Universal Render Pipeline/Lit"); var tex = Resources.Load<Texture2D>(AtlasRes);
+                if (!sh || !tex) return;
+                skin = new Material(sh) { name = "TUR_s1_atlas" };
+                skin.SetTexture("_BaseMap", tex); skin.SetColor("_BaseColor", Color.white);
+                skin.SetFloat("_Metallic", 0.35f); skin.SetFloat("_Smoothness", 0.3f);
+            }
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = skin; r.sharedMaterials = ms;
+            }
+        }
+
         public static string PlaceWhy(Vector2Int origin) => On && BuildCircle.On && !AtHome(origin) ? HomeOnly : null; // with the build circle off (tests, old layouts) no home rule
 
         // a new turret under the switch: its own building hp (raider-seconds, like the other ring 1 buildings)
@@ -56,9 +84,9 @@ namespace GrandEngine
         public static int OpenedLines; // tests
         public static void OnVisit()
         {
-            if (!On || Ring1Visits.Visits != UnlockRaids) return;
+            if (!On || Ring1Visits.HomeVisits != UnlockRaids) return;
             OpenedLines++;
-            Telemetry.Log("turret_unlocked", "visits", Ring1Visits.Visits);
+            Telemetry.Log("turret_unlocked", "home_visits", Ring1Visits.HomeVisits);
             Unlocks.Opened?.Invoke("NEW RECIPE", "Turret");
             if (Application.isPlaying) Sfx.Klink(1.5f, true);
         }
