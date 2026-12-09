@@ -16,6 +16,7 @@ namespace GrandEngine.Explore
         public ExploreWorld W; public Terrain Ter; public Transform Walker; public ParticleSystem Snow, SnowNear; public GrandEngine.MasterBody.MasterBody Body;
         public float Yaw, Pitch = 8f, GenMs, BuildMs, SweepT, T, FogEnd; // T: the bench's clock (blinks, the far fog's swell); FogEnd: the ground fog's end just now
         public ExploreColossus Col; public Shader glow;
+        public ExploreCold Cold; public int Groans; GameObject sack; AudioSource voice; static AudioClip groan; bool thinWas; // EXP-5: the cold, the dropped pockets, the colossus's far sound
         public bool RadarOn;
         public readonly List<RadarThing> Things = new();
         public readonly List<Blip> Blips = new();
@@ -92,6 +93,7 @@ namespace GrandEngine.Explore
                 }
             }
             foreach (var l in W.Lands) MakeLand(l);
+            MakeFire(); Cold = new ExploreCold(); sack = null; thinWas = false;
             var wg = new GameObject("Walker"); wg.transform.SetParent(transform); Walker = wg.transform;
             Mood();
             var kit = K("master") > 0.5f ? MasterKitLink.Load() : null; Body = null; // EXP-2: the character (CHAR-2 kit) in place of the capsule
@@ -125,16 +127,25 @@ namespace GrandEngine.Explore
             if (kb.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
             if (ms != null && ms.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
             var lk = ms != null && Cursor.lockState == CursorLockMode.Locked ? ms.delta.ReadValue() * K("mouse_deg") : Vector2.zero;
-            Tick(Time.deltaTime, mv, lk, kb.tabKey.isPressed, kb.lKey.isPressed, kb.nKey.wasPressedThisFrame);
+            Tick(Time.deltaTime, mv, lk, kb.tabKey.isPressed, kb.lKey.isPressed, kb.nKey.wasPressedThisFrame, ms != null && ms.rightButton.isPressed);
+            if (Cold != null) GrandEngine.Feel.FeelSound.WindLevel(!ExploreCold.On ? 0f : Cold.Losing ? Mathf.Clamp01(0.15f + 0.85f * Cold.Frost) : Cold.Frost * 0.5f); // the feel layer's wind, by the frost
         }
 
-        public void Tick(float dt, Vector2 move, Vector2 look, bool tab, bool level, bool plant)
+        public void Tick(float dt, Vector2 move, Vector2 look, bool tab, bool level, bool plant, bool mine = false)
         {
             Yaw += look.x; Pitch = Mathf.Clamp(Pitch - look.y, -30f, 60f); T += dt;
             if (tab && !RadarOn) { SweepT = 0f; Sweep(); }
             RadarOn = tab;
             if (tab && (SweepT += dt) >= K("radar_sweep_s")) { SweepT -= K("radar_sweep_s"); Sweep(); }
             var v = Quaternion.Euler(0f, Yaw, 0f) * Vector3.ClampMagnitude(new Vector3(move.x, 0f, move.y), 1f) * K("run_v") * (tab ? K("radar_slow") : 1f);
+            if (Cold != null) // EXP-5: the cold; down = no walking, then you wake at the start fire
+            {
+                var cp = Walker.position; bool up = Cold.Tick(W, ref cp, dt, mine); if (!up) v = Vector3.zero;
+                if (Cold.Woke) Put(cp);
+                if (Cold.HasDrop != (sack != null)) { if (sack) { Kill(sack); sack = null; } else sack = Prim(PrimitiveType.Cube, Cold.DropAt + Vector3.up * 0.25f, new Vector3(0.6f, 0.5f, 0.45f), Std(new Color(0.5f, 0.36f, 0.2f), 0.15f), false); }
+            }
+            bool thin = Col != null && Thin(T) > 0.02f; // EXP-5: as the far fog opens, a low sound from where the colossus is
+            if (thin && !thinWas) Groan(); thinWas = thin;
             var f = Walker.position = W.Walk(Walker.position, v * dt, K("walk_slope_deg"), K("walker_r_m")); // EXP-1b: glued to the ground, no falling
             camK = 1f - Mathf.Exp(-dt / Mathf.Max(1e-3f, K("cam_smooth_s")));
             if (Snow && !Application.isPlaying) { Snow.Simulate(dt, true, false, false); if (SnowNear) SnowNear.Simulate(dt, true, false, false); }
@@ -196,10 +207,10 @@ namespace GrandEngine.Explore
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
                 if (l.type == LightType.Directional) { l.intensity = K("sun"); l.color = new Color(0.62f, 0.72f, 1f); l.shadows = LightShadows.None; l.transform.rotation = Quaternion.Euler(K("sun_up_deg"), 215f, 0f); }
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = Sky * K("ambient");
-            Snow = MakeSnow("Snow", K("snow_box_m"), (int)K("snow_count"));
-            SnowNear = K("snow_near_count") >= 1f ? MakeSnow("Snow near", K("snow_near_box_m"), (int)K("snow_near_count")) : null; // EXP-3: a dense layer right round the camera
+            Snow = MakeSnow("Snow", K("snow_box_m"), (int)K("snow_count"), K("snow_streak_s"));
+            SnowNear = K("snow_near_count") >= 1f ? MakeSnow("Snow near", K("snow_near_box_m"), (int)K("snow_near_count"), K("snow_near_streak_s")) : null; // EXP-3: a dense layer right round the camera
         }
-        ParticleSystem MakeSnow(string name, float box, int count)
+        ParticleSystem MakeSnow(string name, float box, int count, float streak)
         {
             float fall = K("snow_fall_v"), life = box / fall;
             var Snow = new GameObject(name).AddComponent<ParticleSystem>(); Snow.transform.SetParent(transform);
@@ -215,7 +226,7 @@ namespace GrandEngine.Explore
             var pm = new Material(fs ? fs : Shader.Find("Universal Render Pipeline/Particles/Unlit")); pm.SetColor("_BaseColor", Color.white);
             var pr = Snow.GetComponent<ParticleSystemRenderer>(); pr.sharedMaterial = pm;
             pr.maxParticleSize = K("snow_max_screen"); // EXP-2: round points; perspective makes far ones small
-            if (K("snow_streak_s") > 0f) { pr.renderMode = ParticleSystemRenderMode.Stretch; pr.lengthScale = 1f; pr.velocityScale = K("snow_streak_s"); pr.cameraVelocityScale = 0f; } // EXP-3: a slight streak along the fall
+            if (streak > 0f) { pr.renderMode = ParticleSystemRenderMode.Stretch; pr.lengthScale = 1f; pr.velocityScale = streak; pr.cameraVelocityScale = 0f; } // EXP-5: the near layer streaks longer (falling snow, not stars) // EXP-3: a slight streak along the fall
             else pr.renderMode = ParticleSystemRenderMode.Billboard;
             Snow.Play(); return Snow;
         }
@@ -249,7 +260,7 @@ namespace GrandEngine.Explore
             float s = K("fog_start_m"), e = FogEnd = Mathf.Max(s + 1f, K("fog_end_m")) * FogMult(p.y); // EXP-4: the fog thins with the camera's height (x explore_fog_high_mult on the big hill's top)
             Shader.SetGlobalFloat("_ExpFogEase", K("fog_ease")); Shader.SetGlobalFloat("_ExpT", T); Shader.SetGlobalFloat("_ExpThin", Col != null ? Thin(T) : 0f);
             // EXP-2: the bench's own fog: gone by about 80 m, near shapes clear (the curve)
-            Shader.SetGlobalFloat("_ExpFogCurve", K("fog_curve")); Shader.SetGlobalVector("_ExpFlake", new Vector4(K("snow_near_m"), K("snow_bright"), K("snow_soft"), Mathf.Max(1f, K("snow_far_m"))));
+            Shader.SetGlobalFloat("_ExpFogCurve", K("fog_curve")); Shader.SetGlobalVector("_ExpFlake2", new Vector4(Mathf.Clamp(K("snow_fade_from"), 0.01f, 0.99f), Mathf.Clamp01(K("snow_far_dim")), 0f, 0f)); Shader.SetGlobalVector("_ExpFlake", new Vector4(K("snow_near_m"), K("snow_bright"), K("snow_soft"), Mathf.Max(1f, K("snow_far_m"))));
             Shader.SetGlobalVector("_ExpFog", new Vector4(s, e, K("fog_tall_m"), feet.y));
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogEndDistance = e;
             // EXP-3: things on Unity's own material (the character, raiders, lamps' glow) only know a straight-line fog: start it later, so the line
@@ -288,8 +299,7 @@ namespace GrandEngine.Explore
                 float h = K("lmast_h_m"), w = K("lmast_w_m"); var lean = new Vector3(2.5f, 0f, 1.5f);
                 for (int i = 0; i < 3; i++) Box(Quaternion.Euler(lean) * Vector3.up * h * (i + 0.5f) / 3f, new Vector3(w * (1f - 0.28f * i), h / 3f + 0.2f, w * (1f - 0.28f * i)), lean);
                 foreach (float f in new[] { 0.55f, 0.72f, 0.88f }) Box(Quaternion.Euler(lean) * Vector3.up * h * f, new Vector3(w * (4.5f - 3f * f), w * 0.25f, w * 0.25f), lean + Vector3.up * f * 70f);
-                var top = new GameObject("Top").transform; top.SetParent(root, false); top.localPosition = Quaternion.Euler(lean) * Vector3.up * (h + 0.5f);
-                Glow(top, Vector3.zero, new Color(1f, 0.55f, 0.22f) * K("lmast_light"), K("lmast_light_m"), K("glow_reach"), K("lmast_blink_s"), (l.p.x * 0.37f) % 1f);
+                Glow(Mark(l.light), Vector3.zero, Color.Lerp(new Color(1f, 0.55f, 0.22f), new Color(0.8f, 0.86f, 1f), l.warm || K("route_on") < 0.5f ? 0f : K("liar_tint")) * K("lmast_light"), K("lmast_light_m"), K("glow_reach"), K("lmast_blink_s"), (l.p.x * 0.37f) % 1f); // the one light that blinks
             }
             if (l.kind == LRing) // a broken halo standing out of the snow: most of a ring, its foot buried, a piece of it lying beside
             {
@@ -297,6 +307,7 @@ namespace GrandEngine.Explore
                 Arc(r, tb, -25f, 150f, Vector3.up * r * 0.25f, new Vector3(0f, 90f, 0f) + Vector3.right * 7f);
                 Arc(r, tb, 172f, 205f, Vector3.up * r * 0.25f, new Vector3(0f, 90f, 0f) + Vector3.right * 7f);
                 Arc(r, tb, 0f, 38f, new Vector3(r * 0.7f, tb * 0.2f, -r * 0.5f), new Vector3(84f, 40f, 0f));
+                Glow(Mark(l.light), Vector3.zero, new Color(1f, 0.62f, 0.3f) * K("ring_light"), K("ring_light_m"), K("glow_reach"), 0f, 0f); // EXP-5: a steady light hanging in the halo
             }
             if (l.kind == LWreck) // a dark hull, nose down in the snow, ribs open to the sky, one dim light still on low in it
             {
@@ -305,10 +316,53 @@ namespace GrandEngine.Explore
                 Box(new Vector3(w * 0.15f, hh * 0.55f, -n * 0.27f), new Vector3(w * 0.85f, hh * 0.85f, n * 0.34f), new Vector3(-12f, 9f, -6f));
                 Box(new Vector3(w * 0.15f, hh * 1.7f, -n * 0.38f), new Vector3(w * 0.1f, hh * 1.6f, n * 0.14f), new Vector3(-30f, 9f, -6f)); // the fin
                 for (int i = 0; i < 5; i++) Arc(w * 0.6f, n * 0.018f, 15f - i * 5f, 180f + i * 3f, new Vector3(0f, hh * 0.15f, -n * 0.02f - n * 0.03f * i), new Vector3(-4f * i, i * 3f, 4f * i)); // bare ribs where it broke
-                var lamp = new GameObject("Lamp").transform; lamp.SetParent(root, false); lamp.localPosition = new Vector3(w * 0.52f, hh * 0.75f, n * 0.12f);
-                Glow(lamp, Vector3.zero, new Color(1f, 0.3f, 0.14f) * K("wreck_light"), K("wreck_light_m"), K("glow_reach"), K("wreck_blink_s"), 0.3f);
+                Box(new Vector3(0f, K("wreck_light_up_m") * 0.5f, 0f), new Vector3(0.5f, K("wreck_light_up_m"), 0.5f), new Vector3(3f, 0f, -4f)); // EXP-5: a bent spar carries its light up where you can see it
+                Glow(Mark(l.light), Vector3.zero, new Color(1f, 0.42f, 0.2f) * K("wreck_light"), K("wreck_light_m"), K("glow_reach"), 0f, 0f); // EXP-5: steady (only the mast blinks)
+            }
+            if (l.warm) Lamp(Mark(l.seam != 0 ? Vector3.Lerp(l.p, l.seamAt, 0.75f) + Vector3.up * 3f : l.p + Vector3.up * 3f + Quaternion.Euler(0f, l.yaw, 0f) * Vector3.right * 4f), Vector3.zero, K("spot_warm_m") * 1.6f, K("spot_lamp")); // EXP-5: a real warm spot: its snow glows as far as the warmth goes
+            if (l.seam != 0) // EXP-5: a seam to mine: a low heap of dark lumps (coal black, ore rust)
+            {
+                var sm = Tall(l.seam == 1 ? new Color(0.012f, 0.012f, 0.014f) : new Color(0.3f, 0.13f, 0.07f)); var r5 = new System.Random(W.Seed + 91 + l.seam);
+                for (int i = 0; i < 9; i++)
+                {
+                    float a = i * 0.7f, d = 0.25f + 0.2f * i, sz = Mathf.Lerp(0.5f, 1.1f, (float)r5.NextDouble());
+                    var c = Prim(PrimitiveType.Cube, l.seamAt + new Vector3(Mathf.Cos(a) * d, sz * 0.25f, Mathf.Sin(a) * d), new Vector3(sz, sz * 0.7f, sz * 0.85f), sm, false);
+                    c.transform.rotation = Quaternion.Euler((float)r5.NextDouble() * 30f, (float)r5.NextDouble() * 360f, (float)r5.NextDouble() * 30f);
+                }
             }
         }
+        Transform Mark(Vector3 at) { var g = new GameObject("Mark").transform; g.SetParent(transform); g.position = at; return g; }
+
+        // EXP-5: the start fire (the plain-start fire is on the held thu-pack branch, so this is a bench fire with the same warm glow):
+        // a ring of dark stones, a glowing heap, a lamp, and a light you can find through the fog on the way home
+        void MakeFire()
+        {
+            var at = W.Fire; var stone = Tall(new Color(0.07f, 0.07f, 0.08f)); var ember = Std(new Color(1f, 0.36f, 0.08f), 1.1f);
+            for (int i = 0; i < 8; i++) { float a = i * 0.785f; Prim(PrimitiveType.Cube, at + new Vector3(Mathf.Cos(a) * 0.8f, 0.12f, Mathf.Sin(a) * 0.8f), new Vector3(0.4f, 0.3f, 0.35f), stone, false).transform.rotation = Quaternion.Euler(0f, a * 57f, 8f); }
+            var h = Prim(PrimitiveType.Cube, at, Vector3.one, ember, false); h.GetComponent<MeshFilter>().sharedMesh = Cone(); h.transform.localScale = new Vector3(0.9f, 0.45f, 0.9f);
+            var m = Mark(at + Vector3.up * 1.2f); Lamp(m, Vector3.zero, K("fire_warm_m") * 2f, K("fire_lamp"));
+            Glow(m, Vector3.zero, new Color(1f, 0.5f, 0.18f) * K("fire_light"), K("fire_light_m"), K("glow_reach"), 0f, 0f);
+        }
+        void Groan()
+        {
+            Groans++; if (!Application.isPlaying || K("colossus_groan") <= 0f) return;
+            if (!groan) { float lp = 0f; uint sd = 88172645; groan = GrandEngine.Feel.FeelSound.Make("explore groan", 6f, (t, k) => { sd ^= sd << 13; sd ^= sd >> 17; sd ^= sd << 5; lp += ((sd / 4294967296f * 2f - 1f) - lp) * 0.004f; float sw = Mathf.Sin(k * Mathf.PI); return (Mathf.Sin(6.2832f * (41f - 6f * k) * t) * 0.5f + Mathf.Sin(6.2832f * (61.5f - 9f * k) * t) * 0.3f + lp * 6f) * sw * sw * 0.8f; }); }
+            if (!voice) { voice = gameObject.AddComponent<AudioSource>(); voice.playOnAwake = false; voice.spatialBlend = 0f; }
+            var d = Col.Pos - cam.transform.position; voice.panStereo = Mathf.Clamp(Vector3.Dot(cam.transform.right, d.normalized), -1f, 1f) * 0.8f;
+            voice.volume = Sfx.Volume * K("colossus_groan"); voice.clip = groan; voice.Play();
+        }
+        // EXP-5: the ring 1 bars in their ring 1 place (Sack.WarmBar and HealthBar: same rects, same colours), and the feel layer's frost
+        public void DrawCold(Action<Rect, Color> box, float sw, float sh)
+        {
+            if (Cold == null || !ExploreCold.On) return; float s = sh / 1080f, w1 = Knobs.Get("ring1_warm_warn1_s", 30f), w2 = Knobs.Get("ring1_warm_warn2_s", 10f);
+            void Bar(Rect r, float fill, Color c) { box(r, new Color(0f, 0f, 0f, 0.6f)); box(new Rect(r.x + 2, r.y + 2, (r.width - 4) * Mathf.Clamp01(fill), r.height - 4), c); }
+            bool blink = Mathf.Repeat(T, 0.6f) < 0.3f; float v = Cold.Warm, hp = Cold.Down > 0f ? 0f : Cold.Hp / ExploreCold.MaxHp;
+            var c1 = v <= w2 ? new Color(1f, 0.25f, 0.2f) : v <= w1 ? new Color(1f, 0.6f, 0.2f) : new Color(0.6f, 0.85f, 1f);
+            Bar(new Rect(24f * s, 900f * s, 220f, 14f), Cold.Share, v <= w2 && blink ? c1 * 0.5f : c1);
+            var c2 = hp < 0.25f ? new Color(1f, 0.25f, 0.2f) : hp < 0.5f ? new Color(0.85f, 0.65f, 0.3f) : new Color(0.9f, 0.88f, 0.8f);
+            Bar(new Rect(24f * s + 232f, 900f * s, 220f, 14f), hp, hp < 0.25f && blink ? c2 * 0.5f : c2);
+        }
+        public float FrostK => Cold == null ? 0f : Cold.Frost * Knobs.Get("feel_cold_str", 1f);
         // part of a ring in the XY plane (angles in degrees, 0 = +x), square in section, flat shaded, seen from both sides
         static Mesh ArcMesh(float r, float tube, float a0, float a1)
         {
@@ -385,8 +439,11 @@ namespace GrandEngine.Explore
         void OnGUI()
         {
             if (W == null) return;
-            GUI.Label(new Rect(12, 12, 900, 22), $"EXPLORE BENCH seed {W.Seed}  WASD walk  mouse look  hold Tab radar  N mast ({Masts.Count})  hold L level  Esc frees the mouse");
+            GUI.Label(new Rect(12, 12, 900, 22), $"EXPLORE BENCH seed {W.Seed}  WASD walk  mouse look  hold right mouse mine  hold Tab radar  N mast ({Masts.Count})  hold L level  Esc frees the mouse");
             if (RadarOn) DrawRadar((r, c) => { GUI.color = c; GUI.DrawTexture(r, Texture2D.whiteTexture); GUI.color = Color.white; }, Screen.width);
+            if (Event.current.type != EventType.Repaint) return;
+            if (FrostK > 0.002f) { GUI.color = GrandEngine.Feel.Feel.FrostTint; GUI.DrawTexture(GrandEngine.Feel.Feel.FrostRect(Screen.width, Screen.height, FrostK), GrandEngine.Feel.Feel.EdgeTex(true)); GUI.color = Color.white; }
+            DrawCold((r, c) => { GUI.color = c; GUI.DrawTexture(r, Texture2D.whiteTexture); GUI.color = Color.white; }, Screen.width, Screen.height);
         }
 
         float[,] Norm(int x0, int z0, int w, int h)
