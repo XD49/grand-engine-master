@@ -15,3 +15,21 @@
 13. Suite baseline on 2d6c3a57: 415 passed, 0 failed, 1 skipped.
 14. Damage chain: Raider.Hit -> Sides.Hit -> Ring1Enemy.TakeHit (aggro only when by.Mobile). Coder 2 owns WEAK-1 in that path.
 15. Replies to the Lead (local_02a763ff-...) start with my context %; commits end with Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>.
+
+## 13:30 update (Coder 1, after PLAY-2, the play checks and GATHER-1)
+- Trunk explore/frontier-ring1: 2ea7e485 = PLAY-2 + my compile fix; a6895a7f = INV-1 on top (tonight's tip, suite 483/0/1); f14c935f = ART-IN-1 on top.
+- GATHER-1 pushed: branch coder1/gather-1, 88d084f3 (from a6895a7f). Suite on it 491/0/1 (8 new GatherTests). Knobs ship 0: ring1_gather_on, ring1_campfire_on.
+  New files Ring1Gather.cs (scatter, Gather/Eat commands, GatherView + ration icon), Campfire.cs (Stove subclass + view).
+  Touched: Stove.cs (FuelItem/Burns/BurnSOf/FuelRate/StaysOut virtuals; wood in coal stoves at ring1_wood_fuel_k 0.4), Ring1Hold (relight with wood),
+  Engineer (gSpot/eat hold-E block after sleep), Cmd.cs (CmdKind Gather, Eat appended), Ring1Save (campfire + gatherN/gatherItems/ration), Ring1SetDown
+  (campfire = pocket building), WarmthMeter (x Gather.DrainK), Ring1.cs (Gather.Reset after the home heat point), GameState (Wood, Ration, Campfire after Bench),
+  Coder 4 files, one line each: Inv1.cs (bench + pick wood only when gather is on; campfire pick-up), HudWindows.cs (campfire make tile).
+  Ring1SleepFade: Coder 3's two items (full black first, then fade out; wake-reason line).
+- Not done in GATHER-1: no bot/telemetry pass of the scatter in a long run; a crate whose things do not fit keeps the rest (no drop);
+  WeatherSleep's night coal sum counts wood stoves at coal time (small error); the snag/crate/chunk are grey boxes, no art.
+- Open (Lead, later): the night jump before the fade (now fixed on gather-1: black first); EngineCore.R (static, 15) stays 23 after Play -> reset it in FreshStatics
+  next time tests are touched; colour flash parked: the build ghost's three materials (Builder okMat/badMat/coldMat) are exactly red/green/teal.
+- Blizzard at 30 m: home invisible and lethal (Lead -> Coder 3). Waking at the very start of dawn = dark for ~40 s (Lead -> Coder 3).
+- Gotchas: `unity recompile` after a git ff does not import new files -> AssetDatabase.Refresh(ForceSynchronousImport) first; if it says
+  "No Pipeline instance", wait for `unity status --until-ready` and run it again. Knobs.Set before Play is wiped at Play start: set dev knobs in the
+  knobs.csv working copy (Python bytes edit + ImportAsset), then `git checkout` it. Never edit a .cs right before or during Play.
