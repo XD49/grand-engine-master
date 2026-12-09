@@ -98,6 +98,63 @@ namespace GrandEngine.Explore
             }
         }
         // EXP-6: the route (uneven legs, where the coal is, the light that lies) and the stand-in's trips on seeds 1 to 5
+        // EXP-7 numbers: per seed the route (legs, coal, the poor seam, the ice crossing, the lair), then each plan by the stand-in:
+        // the best plan with health untouched, the best alive, feed every stop; and for the far ore: never feed on the way back,
+        // never feed, a first-timer. Seeds from the environment variable EXP_SEEDS ("1,2"), else 1 to 5. One line each, "EXP7 s<seed>".
+        // EXP-7: only the routes of seeds 1 to 5 (fast): legs, coal, the ice crossing
+        public static void Exp7Routes()
+        {
+            Knobs.Reload(); Vector2 XZ(Vector3 p) => new Vector2(p.x, p.z);
+            for (int seed = 1; seed <= 5; seed++)
+            {
+                var sw = System.Diagnostics.Stopwatch.StartNew(); var w = Make(seed); var chain = w.Lands.FindAll(l => l.warm); string s = ""; var prev = XZ(w.Fire);
+                foreach (var l in chain) { s += $" {(XZ(l.p) - prev).magnitude:0}{(l.seam == 1 ? "C" : "")}"; prev = XZ(l.p); }
+                Debug.Log($"EXP7 route s{seed}: tier {w.RouteTier} go {w.RouteGo}, {sw.Elapsed.TotalSeconds:0.0} s to make, legs{s}, lake {(w.Lake - XZ(w.Fire)).magnitude:0} m from the fire, " + (w.IceA < 0 ? "NO ICE CROSSING" : $"ice crossing light {w.IceA + 1} to {w.IceA + 3}: {w.IceM:0} m, {w.Chord(XZ(chain[w.IceA].p), XZ(chain[w.IceA + 2].p)):0} m on ice, {w.IceShare * 100f:0}% of a meter, round {(XZ(chain[w.IceA + 1].p) - XZ(chain[w.IceA].p)).magnitude + (XZ(chain[w.IceA + 2].p) - XZ(chain[w.IceA + 1].p)).magnitude:0} m{(chain[w.IceA + 1].seam == 1 ? ", skips the COAL light" : "")}"));
+                if (w.IceA < 0 && w.RouteDiag != "") Debug.Log($"EXP7 route s{seed} failed goes:{w.RouteDiag}");
+            }
+        }
+        public static void Exp7Numbers()
+        {
+            Knobs.Reload(); Vector2 XZ(Vector3 p) => new Vector2(p.x, p.z);
+            var env = System.Environment.GetEnvironmentVariable("EXP_SEEDS"); var seeds = new System.Collections.Generic.List<int>();
+            if (!string.IsNullOrEmpty(env)) foreach (var t in env.Split(',')) { if (int.TryParse(t.Trim(), out int v)) seeds.Add(v); }
+            if (seeds.Count == 0) seeds.AddRange(new[] { 1, 2, 3, 4, 5 });
+            foreach (int seed in seeds)
+            {
+                var w = Make(seed); var fire = XZ(w.Fire); var chain = w.Lands.FindAll(l => l.warm); string P = "EXP7 s" + seed + " ";
+                Debug.Log($"{P}ROUTE tier {w.RouteTier}, dice go {w.RouteGo}; lake {(w.Lake - fire).magnitude:0} m from the fire; poor seam {(w.HasPoor ? "at light 2" : "NONE")}; lair {ExploreCold.Flat(w.Lair, chain[chain.Count - 1].seamAt):0} m beyond the ore");
+                Vector2 prev = fire; int i = 0;
+                foreach (var l in chain) { i++; Debug.Log($"{P}light {i}{(l.seam == 1 ? " COAL" : l.seam == 2 ? " RICH ORE" : "")}{(i == 2 && w.HasPoor ? " +poor ore" : "")}: leg {(XZ(l.p) - prev).magnitude:0} m (ice under it {w.Chord(prev, XZ(l.p)):0} m), {(XZ(l.p) - fire).magnitude:0} m from the fire"); prev = XZ(l.p); }
+                if (w.IceA >= 0) { Vector2 a = XZ(chain[w.IceA].p), b = XZ(chain[w.IceA + 1].p), c = XZ(chain[w.IceA + 2].p); Debug.Log($"{P}ICE CROSSING light {w.IceA + 1} to light {w.IceA + 3}, skipping light {w.IceA + 2}{(chain[w.IceA + 1].seam == 1 ? " (THE COAL LIGHT)" : "")}: {w.IceM:0} m straight with {w.Chord(a, c):0} m on the ice, costs {w.IceShare * 100f:0}% of a meter; round by the light {(b - a).magnitude + (c - b).magnitude:0} m"); }
+                else Debug.Log($"{P}ICE CROSSING: none in this world");
+                string R(ExploreCold c) => c == null ? "NONE GETS HOME" : $"deaths {c.Deaths}, ore home {c.HomeOre}, coal fed {c.Feeds}, time {c.Clock:0} s, worst warmth {c.MinShare * 100f:0}%, health left {c.Hp:0}, hunter woke {c.Hunter.Wakes}, came within {(c.Hunter.Wakes > 0 ? c.Hunter.Nearest.ToString("0") + " m" : "-")}, strikes {c.Hunter.Strikes}";
+                void Steps(string tag, System.Collections.Generic.List<ExploreTrip.Stop> log) { foreach (var st in log) Debug.Log($"{P}{tag}   {st.name}{(st.fed ? " FED" : "")}: t {st.t:0} s, walked {st.walked:0} m, warmth in {st.share * 100f:0}%, out {st.leftShare * 100f:0}%, sack {st.coal} coal {st.ore} ore"); }
+                for (int plan = 0; plan <= 3; plan++)
+                {
+                    string tag = "[" + ExploreTrip.PlanName[plan] + "] "; var vis = ExploreTrip.Visits(w, plan, out int outN); if (vis.Count == 0) { Debug.Log($"{P}{tag}not in this world"); continue; }
+                    var sw = System.Diagnostics.Stopwatch.StartNew();
+                    var ls = new System.Collections.Generic.List<ExploreTrip.Stop>(); var safe = ExploreTrip.Best(w, true, out int ms, ls, out int ts, plan);
+                    Debug.Log($"{P}{tag}BEST, health untouched (feed mask {System.Convert.ToString(ms, 2)}, {ts} tried, {sw.Elapsed.TotalSeconds:0} s): {R(safe)}"); if (safe != null && plan != 4) Steps(tag, ls);
+                    if (safe == null) { var la = new System.Collections.Generic.List<ExploreTrip.Stop>(); var alive = ExploreTrip.Best(w, false, out int ma, la, out int ta, plan); Debug.Log($"{P}{tag}BEST ALIVE (feed mask {System.Convert.ToString(ma, 2)}, {ta} tried): {R(alive)}"); if (alive != null) Steps(tag, la); }
+                    var lf = new System.Collections.Generic.List<ExploreTrip.Stop>(); var all = ExploreTrip.Run(w, true, lf, 1500f, -1, false, false, plan); Debug.Log($"{P}{tag}FEED EVERY STOP: {R(all)}"); if (plan == 0) Steps(tag, lf);
+                    int outAll = (1 << outN) - 1; Debug.Log($"{P}{tag}FEED ON THE WAY OUT, NEVER ON THE WAY BACK: {R(ExploreTrip.Run(w, true, null, 1500f, outAll, false, false, plan))}");
+                    if (plan == 0)
+                    {
+                        Debug.Log($"{P}{tag}NEVER FEED: {R(ExploreTrip.Run(w, true, null, 1500f, 0))}");
+                        Debug.Log($"{P}{tag}FIRST-TIMER (feeds while it has coal, mines no coal): {R(ExploreTrip.Run(w, true, null, 1500f, -1, true))}");
+                        Knobs.Set("explore_hunter_on", 0f); Debug.Log($"{P}{tag}FEED EVERY STOP, hunter knob off: {R(ExploreTrip.Run(w, true, null, 1500f, -1))}");
+                        Debug.Log($"{P}{tag}FEED ON THE WAY OUT ONLY, hunter knob off: {R(ExploreTrip.Run(w, true, null, 1500f, outAll))}");
+                        Knobs.Set("explore_pilot_cap", 1f); Debug.Log($"{P}{tag}FEED ON THE WAY OUT ONLY, a pilot that warms you fully (cap 1), hunter OFF: {R(ExploreTrip.Run(w, true, null, 1500f, outAll))}");
+                        Knobs.Set("explore_hunter_on", 1f); Debug.Log($"{P}{tag}FEED ON THE WAY OUT ONLY, a pilot that warms you fully (cap 1), hunter ON: {R(ExploreTrip.Run(w, true, null, 1500f, outAll))}");
+                        Knobs.Set("explore_hunter_on", 0f); Knobs.Set("explore_pilot_cap", 0.4f);
+                        Knobs.Set("explore_hunter_on", 1f); Knobs.Set("explore_pilot_cap", 0.6f); var b6 = ExploreTrip.Best(w, true, out int m6, null, out _); Debug.Log($"{P}{tag}BEST with the EXP-6 pilot (cap 0.6), hunter ON (feed mask {System.Convert.ToString(m6, 2)}): {R(b6)}");
+                        Knobs.Set("explore_hunter_on", 0f); var b7 = ExploreTrip.Best(w, true, out int m7, null, out _); Debug.Log($"{P}{tag}BEST with the EXP-6 pilot (cap 0.6), hunter OFF (feed mask {System.Convert.ToString(m7, 2)}): {R(b7)}"); Knobs.Set("explore_pilot_cap", 0.4f);
+                        Knobs.Set("explore_slope_on", 0f); Debug.Log($"{P}{tag}FEED EVERY STOP, hunter off and slopes off (the EXP-6 trip): {R(ExploreTrip.Run(w, true, null, 1500f, -1))}"); Knobs.Reload();
+                    }
+                }
+            }
+            Debug.Log("EXP7 numbers done");
+        }
         public static void Exp6Numbers()
         {
             Knobs.Reload(); Vector2 XZ(Vector3 p) => new Vector2(p.x, p.z); float need = K("glow_seen");
@@ -128,8 +185,86 @@ namespace GrandEngine.Explore
                 Debug.Log($"EXP6 seed {seed}: {w.Lands.Count} far things (route tier {w.RouteTier}, dice go {w.RouteGo}){s}\n  BEST SAFE PLAN (health never touched; feed mask {System.Convert.ToString(mask, 2)}, plan {tried} tried, {sw.Elapsed.TotalSeconds:0.0} s to search both): {R(best)}{T(lb)}\n  BEST GAMBLE (spends health; feed mask {System.Convert.ToString(gmask, 2)}, plan {gtried} tried): {R(gam)}{T(lg)}\n  FEED EVERY STOP: {R(c2)}{T(l2)}\n  NEVER FEED: {R(c0)}{T(l0)}\n  FIRST-TIMER (feeds while it has coal, mines no coal): {R(c1)}{T(l1)}\n  STRAIGHT to the ore, no stops: {R(c3)}{T(l3)}");
             }
         }
+        // EXP-7 stills (seed 1): the new flame and smoke, the hunter asleep, at the edge of a fed light and behind you in the fog,
+        // the ice shortcut, the poor seam, the dropped sack's glow.
+        public static void Exp7()
+        {
+            Knobs.Reload(); EditorSceneManager.OpenScene(ScenePath);
+            var b = Object.FindAnyObjectByType<ExploreBench>(); b.Build(); var W = b.W; int Wd = 1280, Ht = 720;
+            var rt = new RenderTexture(Wd, Ht, 24); var tex = new Texture2D(Wd, Ht, TextureFormat.RGBA32, false);
+            void Shot(string name, bool hud = true)
+            {
+                b.Follow(); b.cam.targetTexture = rt; b.cam.Render(); RenderTexture.active = rt;
+                if (hud)
+                {
+                    GL.PushMatrix(); GL.LoadPixelMatrix(0, Wd, Ht, 0);
+                    if (b.FrostK > 0.002f) { var c = GrandEngine.Feel.Feel.FrostTint; Graphics.DrawTexture(GrandEngine.Feel.Feel.FrostRect(Wd, Ht, b.FrostK), GrandEngine.Feel.Feel.EdgeTex(true), new Rect(0, 0, 1, 1), 0, 0, 0, 0, c * 0.5f); }
+                    b.DrawCold((r, c) => Graphics.DrawTexture(r, Texture2D.whiteTexture, new Rect(0, 0, 1, 1), 0, 0, 0, 0, c * 0.5f), Wd, Ht);
+                    GL.PopMatrix();
+                }
+                tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; b.cam.targetTexture = null;
+                if (name == null) return; System.IO.File.WriteAllBytes("../reports/playtest/2026-12-10_exp7_" + name + ".png", tex.EncodeToPNG());
+                var f = b.Walker.position; Debug.Log($"EXP7 still {name}: at {f}, warmth {b.Cold.Share * 100f:0}%, health {b.Cold.Hp:0}, frost {b.Cold.Frost:0.00}, sack {b.Cold.Coal} coal {b.Cold.Ore} ore");
+            }
+            Vector2 XZ(Vector3 p) => new Vector2(p.x, p.z);
+            float Bear(Vector2 from, Vector2 to) => Radar.Bearing(new Vector3(to.x - from.x, 0f, to.y - from.y));
+            void Still(int n = 3) { for (int i = 0; i < n; i++) b.Tick(1f / 30f, Vector2.zero, Vector2.zero, false, false, false); }
+            // the walker at `at`, the camera behind it looking at `look`
+            void At(Vector2 at, Vector2 look, float pitch, bool fresh = true)
+            {
+                float yaw = Bear(at, look); b.Put(new Vector3(at.x, 0f, at.y)); b.Yaw = yaw; b.Pitch = pitch; b.T = 20f; if (fresh) b.Cold = new ExploreCold(); Still(4);
+            }
+            void Feed(Land l, bool on) { Still(1); int i = W.Lands.FindIndex(x => x.p == l.p); b.Cold.Burn[i] = on ? K("brazier_burn_s") : 0f; Still(2); }
+            void Steady(Land l) { if (l.kind != LMast) return; float per = K("lmast_blink_s"), t = (0.25f - (l.p.x * 0.37f) % 1f + 1f) * per; for (int i = 0; i < 80 && Thin(t) > 0.01f; i++) t += per; b.T = t; }
+            void Hunt(Vector2 at) { var h = b.Cold.Hunter; h.Placed = true; h.State = 1; h.At = new Vector3(at.x, W.Sample(at.x, at.y), at.y); b.Cold.RichMined = 99; }
+            var fire = XZ(W.Fire); var chain = W.Lands.FindAll(l => l.warm); var ore = chain[chain.Count - 1]; var before = chain[chain.Count - 2];
+            At(fire, fire + Vector2.up, 2f); Shot(null, false);
+            // 1, 2: the new flame and smoke, close, and the unfed pilot beside it for scale
+            { var bw = XZ(ore.fireAt); var from = bw + (XZ(ore.fireAt) - XZ(ore.p)).normalized * 14f; At(from, bw, 12f); Shot("01_pilot_unfed"); Feed(ore, true); Shot("02_fed_flame_and_smoke_14m"); b.T += 0.4f; Still(1); Feed(ore, true); Shot("03_fed_flame_a_moment_later"); }
+            // 4, 5: the smoke from a leg away, and from half way
+            { Vector2 a = XZ(before.fireAt), c = XZ(ore.fireAt); At(a + (c - a).normalized * 9f, c, 6f); Feed(ore, true); Steady(ore); Shot($"04_smoke_from_{(c - a).magnitude - 9f:0}m"); var mid = Vector2.Lerp(a, c, 0.5f); At(mid, c, 8f); Feed(ore, true); Steady(ore); Shot($"05_smoke_from_{(c - mid).magnitude:0}m"); }
+            // 6: the hunter asleep at its lair, seen from the ore seam
+            { var s = XZ(ore.seamAt); At(s + (s - XZ(W.Lair)).normalized * 4f, XZ(W.Lair), 4f); Shot($"06_hunter_asleep_{ExploreCold.Flat(W.Lair, ore.seamAt):0}m_from_the_seam"); }
+            // 7: the hunter at the edge of a fed light: it came for you and the fire stops it
+            {
+                var bw = XZ(ore.fireAt); var lair = XZ(W.Lair); var me = bw + (lair - bw).normalized * 7f; At(me, lair, 5f); Feed(ore, true); b.Cold.RichMined = 99;
+                for (int i = 0; i < 900 && !b.Cold.Hunter.AtEdge; i++) Still(1); Still(20); Feed(ore, true);
+                var h = b.Cold.Hunter; b.Yaw = Bear(XZ(b.Walker.position), XZ(h.At)); Still(2); Shot($"07_hunter_at_the_edge_of_the_fed_light_{ExploreCold.Flat(h.At, b.Walker.position):0}m");
+                Debug.Log($"EXP7 the hunter woke, came {ExploreCold.Flat(W.Lair, h.At):0} m and stands {ExploreCold.Flat(h.At, ore.fireAt):0} m from the bowl (pool {K("brazier_fed_m"):0} m), at edge {h.AtEdge}, strikes {h.Strikes}, health {b.Cold.Hp:0}");
+            }
+            // 8, 9, 10: on the way back, the hunter behind you in the fog at 85, 60 and 30 m: the eye first, then the body
+            {
+                Vector2 a = XZ(ore.fireAt), c = XZ(before.fireAt); var me = Vector2.Lerp(a, c, 0.45f); var back = (a - c).normalized; int n = 8;
+                foreach (float far in new[] { 85f, 60f, 30f })
+                {
+                    At(me, me + back * 50f, 3f); Hunt(me + back * far); Still(2); Hunt(me + back * far); b.Cold.Hunter.Yaw = Bear(a, c); Still(1);
+                    Shot($"{n:00}_hunter_behind_{far:0}m"); n++;
+                }
+            }
+            // 11, 12: the ice shortcut: from the light it starts at, looking across; and out on the ice
+            if (W.IceA >= 0)
+            {
+                var A = chain[W.IceA]; var C = chain[W.IceA + 2]; Vector2 a = XZ(A.fireAt), c = XZ(C.p);
+                At(a + (c - a).normalized * 9f, c, 5f); Feed(A, true); Steady(C); Shot($"11_ice_shortcut_{W.IceM:0}m_from_light_{W.IceA + 1}");
+                var mid = new Vector2(W.Lake.x, W.Lake.y); var on = a + (c - a).normalized * Vector2.Dot(mid - a, (c - a).normalized); At(on, c, 4f); b.Cold.Warm = ExploreCold.Max * 0.35f; Still(30); Steady(C); Shot("12_on_the_ice");
+                Debug.Log($"EXP7 ice: light {W.IceA + 3} seen {W.LightSeen(A.fireAt + Vector3.up * 1.7f, C.light):0.00} from light {W.IceA + 1}, {W.LightSeen(b.cam.transform.position, C.light):0.00} from the ice; on ice {W.OnIce(b.Walker.position)}");
+            }
+            // 13: the near poor ore seam beside the second light
+            if (W.HasPoor) { var s = XZ(W.PoorAt); var away = (s - XZ(chain[1].p)).normalized; var from = s + away * 10f + new Vector2(-away.y, away.x) * 3f; At(from, s, 7f); Shot("13_poor_ore_seam_light_2"); }
+            // 14, 15: the dropped sack's glow, 60 m and 30 m
+            {
+                var mid = Vector2.Lerp(XZ(chain[0].p), XZ(chain[1].p), 0.5f); At(mid, XZ(chain[1].p), 4f);
+                b.Cold.Coal = 1; b.Cold.Ore = 6; b.Cold.Warm = 0f; b.Cold.Hp = 1f; for (int i = 0; i < 400 && b.Cold.Deaths == 0; i++) Still(1);
+                var drop = XZ(b.Cold.DropAt); for (int i = 0; i < 300 && b.Cold.Down > 0f; i++) Still(1);
+                int n = 14; foreach (float far in new[] { 60f, 30f })
+                {
+                    var at = drop + (XZ(chain[0].p) - drop).normalized * far; b.Put(new Vector3(at.x, 0f, at.y)); b.Yaw = Bear(at, drop); b.Pitch = 5f; b.T = K("sack_glow_pulse_s") * 20.25f; b.Cold.Warm = ExploreCold.Max * 0.3f; Still(1); b.T = K("sack_glow_pulse_s") * 20.25f; Shot($"{n}_dropped_sack_{far:0}m"); n++;
+                }
+            }
+            Debug.Log("EXP7 stills done");
+        }
         // EXP-6 stills (seed 1): a brazier unfed and fed, the fed column from a leg away, two lights to choose between, the dropped
-        // sack's glow, the sack pips. No raider: the ring 1 raider cannot be put on this bench by calling existing code (see the note).
+        // sack's glow, the sack pips.
         public static void Exp6()
         {
             Knobs.Reload(); EditorSceneManager.OpenScene(ScenePath);

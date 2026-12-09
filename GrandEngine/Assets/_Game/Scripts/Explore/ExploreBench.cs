@@ -25,6 +25,7 @@ namespace GrandEngine.Explore
         public readonly List<Vector3> Masts = new();
         class Foe { public Transform host; public Raider4Body body; public Vector3 nest, goal; public float yaw, pause, v; public RadarThing rt; }
         readonly List<Foe> foes = new();
+        public Transform HunterHost; Raider4Body hunterBody; static Mesh flameMesh; // EXP-7: the hunter's body (its rules are ExploreHunter, in Cold)
         System.Random rnd; Transform skin; float baseY, span, camY, camK = 1f, lvT, lvTarget; bool leveling, camSnap = true;
         static Mesh cone, quad;
 
@@ -95,6 +96,18 @@ namespace GrandEngine.Explore
                 }
             }
             Bowls.Clear(); foreach (var l in W.Lands) MakeLand(l);
+            HunterHost = null; hunterBody = null;
+            if (ExploreHunter.On && K("route_on") > 0.5f) // EXP-7: the hunter: one Raider4Body with a bench brain, asleep at its lair by the far ore
+            {
+                HunterHost = new GameObject("Hunter").transform; HunterHost.SetParent(transform); HunterHost.position = W.Lair;
+                hunterBody = Raider4Body.Attach(HunterHost.gameObject);
+                if (K("hunter_eye") > 0f) Glow(HunterHost, new Vector3(0f, K("hunter_eye_up_m"), 0.5f), new Color(1f, 0.16f, 0.08f) * K("hunter_eye"), K("hunter_eye_m"), K("hunter_eye_reach"), 0f, 0f); // its eye shows in the fog before its body does
+            }
+            if (W.HasPoor) // EXP-7: the near poor ore seam: a small heap of rust lumps beside the second light
+            {
+                var sm = Tall(new Color(0.3f, 0.13f, 0.07f));
+                for (int i = 0; i < 4; i++) { float a = i * 1.6f; var c = Prim(PrimitiveType.Cube, W.PoorAt + new Vector3(Mathf.Cos(a) * 0.45f, 0.18f, Mathf.Sin(a) * 0.45f), new Vector3(0.55f, 0.4f, 0.5f), sm, false); c.transform.rotation = Quaternion.Euler(i * 11f, i * 77f, i * 7f); }
+            }
             MakeFire(); Cold = new ExploreCold(); sack = null; thinWas = false;
             var wg = new GameObject("Walker"); wg.transform.SetParent(transform); Walker = wg.transform;
             Mood();
@@ -140,12 +153,19 @@ namespace GrandEngine.Explore
             RadarOn = tab;
             if (tab && (SweepT += dt) >= K("radar_sweep_s")) { SweepT -= K("radar_sweep_s"); Sweep(); }
             var v = Quaternion.Euler(0f, Yaw, 0f) * Vector3.ClampMagnitude(new Vector3(move.x, 0f, move.y), 1f) * K("run_v") * (tab ? K("radar_slow") : 1f);
+            v *= W.SpeedOn(Walker.position, v); // EXP-7: uphill is slower
             if (Cold != null) // EXP-5: the cold; down = no walking, then you wake at the start fire
             {
                 var cp = Walker.position; bool up = Cold.Tick(W, ref cp, dt, mine, feed); if (!up) v = Vector3.zero;
                 if (Cold.Woke) Put(cp);
-                if (Cold.HasDrop != (sack != null)) { if (sack) { Kill(sack); sack = null; } else sack = Prim(PrimitiveType.Cube, Cold.DropAt + Vector3.up * 0.25f, new Vector3(0.6f, 0.5f, 0.45f), Std(new Color(0.5f, 0.36f, 0.2f), 0.15f), false); if (sack && K("sack_glow") > 0f) Glow(sack.transform, Vector3.up * 1.2f, new Color(0.55f, 0.8f, 1f) * K("sack_glow"), K("sack_glow_m"), K("sack_glow_reach"), 0f, 0f); } // EXP-6: a small cold-blue glow so you can find it
+                if (Cold.HasDrop != (sack != null)) { if (sack) { Kill(sack); sack = null; } else sack = Prim(PrimitiveType.Cube, Cold.DropAt + Vector3.up * 0.25f, new Vector3(0.6f, 0.5f, 0.45f), Std(new Color(0.5f, 0.36f, 0.2f), 0.15f), false); if (sack && K("sack_glow") > 0f) { var sg = Glow(sack.transform, Vector3.up * 1.2f, new Color(0.55f, 0.8f, 1f) * K("sack_glow"), K("sack_glow_m"), K("sack_glow_reach"), K("sack_glow_pulse_s"), 0f); if (sg) sg.GetComponent<MeshRenderer>().sharedMaterial.SetVector("_Blink", new Vector4(K("sack_glow_pulse_s"), 0f, K("sack_glow_floor"), 1f)); } } // EXP-7: bigger, with a slow pulse // EXP-6: a small cold-blue glow so you can find it
                 foreach (var b in Bowls) if (b.on != Cold.Burning(b.i)) SetBowl(b, !b.on);
+                if (HunterHost) // EXP-7: the body follows the hunter's rules
+                {
+                    var h = Cold.Hunter; var hp = h.Placed ? h.At : W.Lair; hp.y = W.Sample(hp.x, hp.z); if (!h.Placed) h.Yaw = HunterHost.eulerAngles.y;
+                    HunterHost.SetPositionAndRotation(hp, Quaternion.Euler(0f, h.Yaw, 0f));
+                    if (hunterBody) { hunterBody.SetMove(hp, h.Yaw, h.Speed, 0f, null); if (!Application.isPlaying) hunterBody.Tick(dt); }
+                }
             }
             bool thin = Col != null && Thin(T) > 0.02f; // EXP-5: as the far fog opens, a low sound from where the colossus is
             if (thin && !thinWas) Groan(); thinWas = thin;
@@ -349,13 +369,32 @@ namespace GrandEngine.Explore
             b.ember = Glow(m, Vector3.up * 1.35f, new Color(1f, 0.4f, 0.12f) * K("pilot_glow"), K("pilot_glow_m"), 1f, 0f, 0f);
             b.lamp = new GameObject("Lamp").AddComponent<Light>(); b.lamp.transform.SetParent(m, false); b.lamp.transform.localPosition = Vector3.up * 2.2f;
             b.lamp.type = LightType.Point; b.lamp.color = new Color(1f, 0.62f, 0.3f); b.lamp.shadows = LightShadows.None;
-            b.flame = Prim(PrimitiveType.Cube, l.fireAt + Vector3.up * 1.3f, Vector3.one, Std(new Color(1f, 0.5f, 0.12f), 2.2f), false); b.flame.GetComponent<MeshFilter>().sharedMesh = Cone(); b.flame.transform.localScale = new Vector3(1f, 1.5f, 1f);
+            var fsh = Resources.Load<Shader>("Explore/ExploreFlame"); // EXP-7: the flame: three crossed planes that lick and flicker
+            if (fsh)
+            {
+                if (!flameMesh)
+                {
+                    flameMesh = new Mesh(); var vs = new List<Vector3>(); var uv = new List<Vector2>(); var tr = new List<int>();
+                    for (int k = 0; k < 3; k++)
+                    {
+                        float a = k * Mathf.PI / 3f, cx = Mathf.Cos(a) * 0.5f, cz = Mathf.Sin(a) * 0.5f; int o = vs.Count;
+                        vs.Add(new Vector3(-cx, 0f, -cz)); vs.Add(new Vector3(cx, 0f, cz)); vs.Add(new Vector3(cx, 1f, cz)); vs.Add(new Vector3(-cx, 1f, -cz));
+                        uv.Add(new Vector2(0f, k / 3f)); uv.Add(new Vector2(1f, k / 3f)); uv.Add(new Vector2(1f, k / 3f)); uv.Add(new Vector2(0f, k / 3f)); // uv.y: this plane's own flicker phase
+                        tr.AddRange(new[] { o, o + 2, o + 1, o, o + 3, o + 2 });
+                    }
+                    flameMesh.SetVertices(vs); flameMesh.SetUVs(0, uv); flameMesh.SetTriangles(tr, 0); flameMesh.bounds = new Bounds(Vector3.up, Vector3.one * 4f);
+                }
+                b.flame = new GameObject("Flame", typeof(MeshFilter), typeof(MeshRenderer)); b.flame.transform.SetParent(m, false); b.flame.transform.localPosition = Vector3.up * 1.2f;
+                var fm = new Material(fsh); fm.SetColor("_BaseColor", new Color(1f, 0.5f, 0.16f) * K("flame_light")); fm.SetVector("_Size", new Vector4(K("flame_h_m"), K("flame_w_m"), 1f, (l.p.x * 0.13f) % 6f));
+                b.flame.GetComponent<MeshFilter>().sharedMesh = flameMesh; b.flame.GetComponent<MeshRenderer>().sharedMaterial = fm;
+            }
             var sh = Resources.Load<Shader>("Explore/ExploreColumn");
             if (sh && K("column_light") > 0f)
             {
                 if (!colMesh) { colMesh = new Mesh(); colMesh.SetVertices(new[] { new Vector3(-0.5f, -0.5f), new Vector3(0.5f, -0.5f), new Vector3(0.5f, 0.5f), new Vector3(-0.5f, 0.5f) }); colMesh.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0); colMesh.bounds = new Bounds(Vector3.zero, Vector3.one * 400f); }
                 b.column = new GameObject("Column", typeof(MeshFilter), typeof(MeshRenderer)); b.column.transform.SetParent(m, false); b.column.transform.localPosition = Vector3.up * 1.6f;
-                var cm = new Material(sh); cm.SetColor("_BaseColor", new Color(1f, 0.55f, 0.25f) * K("column_light")); cm.SetVector("_Size", new Vector4(K("column_h_m"), K("column_w_m"), K("column_reach"), 1f)); cm.SetFloat("_Min", K("column_min_screen"));
+                var cm = new Material(sh); cm.SetColor("_BaseColor", new Color(1f, 0.55f, 0.25f) * K("column_light")); cm.SetVector("_Size", new Vector4(K("column_h_m"), K("column_w_m"), K("column_reach"), K("column_rise"))); cm.SetFloat("_Min", K("column_min_screen"));
+                cm.SetVector("_Wind", new Vector4(1f, 0.35f, K("column_lean_m"), K("column_widen"))); // EXP-7: slow lit smoke that leans downwind and widens
                 b.column.GetComponent<MeshFilter>().sharedMesh = colMesh; b.column.GetComponent<MeshRenderer>().sharedMaterial = cm;
             }
             b.on = true; SetBowl(b, false);
@@ -479,7 +518,7 @@ namespace GrandEngine.Explore
         void OnGUI()
         {
             if (W == null) return;
-            GUI.Label(new Rect(12, 12, 900, 22), $"EXPLORE BENCH seed {W.Seed}  WASD walk  mouse look  hold right mouse mine  hold E feed a brazier 1 coal  hold Tab radar  N mast ({Masts.Count})  hold L level  Esc frees the mouse");
+            GUI.Label(new Rect(12, 12, 900, 22), $"EXPLORE BENCH seed {W.Seed}  WASD walk  mouse look  hold right mouse mine  hold E feed a brazier 1 coal (the hunter will not enter a fed light)  hold Tab radar  N mast ({Masts.Count})  hold L level  Esc frees the mouse");
             if (RadarOn) DrawRadar((r, c) => { GUI.color = c; GUI.DrawTexture(r, Texture2D.whiteTexture); GUI.color = Color.white; }, Screen.width);
             if (Event.current.type != EventType.Repaint) return;
             if (FrostK > 0.002f) { GUI.color = GrandEngine.Feel.Feel.FrostTint; GUI.DrawTexture(GrandEngine.Feel.Feel.FrostRect(Screen.width, Screen.height, FrostK), GrandEngine.Feel.Feel.EdgeTex(true)); GUI.color = Color.white; }
