@@ -49,6 +49,7 @@ namespace GrandEngine.Tests
         [Test]
         public void R13_AFieldMast_GivesItsOwnCircle_GoneWhenItIs_PickUpGivesItBack()
         {
+            Knobs.Set("ring1_place_as_building", 0); Knobs.Set("ring1_field_build_only", 0); // PLAY-2: the old N set-down and any-circle building (knobs 0)
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // rubble Destroy in edit mode
             var at = BaseTile + new Vector2Int(0, -80); // the field, 80 m out
             en = Engineer.Make(Grid.ToWorld(at)); Engineer.I = en;
