@@ -363,7 +363,8 @@ namespace GrandEngine
     // Rebuild day 3: machines are sim data; MachineView (and one view per kind) draws the body and the glowing window.
     public abstract class Machine : Building
     {
-        public bool Running { get; protected set; } // the window glows while it works (Lab.Working is the lab count)
+        bool run; // PLAY3-3: stopped by the cold = not running (no glow, no heat number) though its work stays where it was
+        public bool Running { get => run && !ColdRule.Stopped(this); protected set => run = value; } // the window glows while it works (Lab.Working is the lab count)
     }
 
     // Raw ore in from any side but the front, processed ore out of the front.

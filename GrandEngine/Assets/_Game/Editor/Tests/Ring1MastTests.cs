@@ -37,7 +37,7 @@ namespace GrandEngine.Tests
 
         [Test]
         public void R13_OnlyInsideABuildCircle_TheSimRefusesOutside_WithTheViewsLine()
-        {
+        { Knobs.Set("ring1_place_cold", 0f); // PLAY3-3: this checks the old placing/running rule (knob 0)
             int r = Mathf.CeilToInt(BuildCircle.BaseM);
             Assert.IsTrue(Place(BKind.Chest, BaseTile + new Vector2Int(r - 2, 0)), "inside the base's circle");
             var far = BaseTile + new Vector2Int(r + 3, 0);
@@ -48,7 +48,7 @@ namespace GrandEngine.Tests
 
         [Test]
         public void R13_AFieldMast_GivesItsOwnCircle_GoneWhenItIs_PickUpGivesItBack()
-        {
+        { Knobs.Set("ring1_place_cold", 0f); // PLAY3-3: this checks the old placing/running rule (knob 0)
             Knobs.Set("ring1_place_as_building", 0); Knobs.Set("ring1_field_build_only", 0); // PLAY-2: the old N set-down and any-circle building (knobs 0)
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // rubble Destroy in edit mode
             var at = BaseTile + new Vector2Int(0, -80); // the field, 80 m out
@@ -73,7 +73,7 @@ namespace GrandEngine.Tests
 
         [Test]
         public void R13_LongBelt_GoesOnFromItsOwnEnd_PastTheCircle_NothingElseDoes()
-        {
+        { Knobs.Set("ring1_place_cold", 0f); // PLAY3-3: this checks the old placing/running rule (knob 0)
             int r = Mathf.CeilToInt(BuildCircle.BaseM);
             var t = BaseTile + new Vector2Int(r - 2, 0);
             for (int i = 0; i < 10; i++) Assert.IsTrue(Place(BKind.Belt, t + new Vector2Int(i, 0), 1), $"belt tile {i}: the circle moves with the end");

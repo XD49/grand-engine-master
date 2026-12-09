@@ -24,7 +24,8 @@ namespace GrandEngine
         public static int Every => Mathf.Max(1, Knobs.GetI("ring1_heavy_every", 3));
         public static bool Due(int visit) => On && visit > 0 && visit % Every == 0; // visit = the raid's number, counted from 1
         public static int HomeVisits { get => Ring1Visits.HomeVisits; set => Ring1Visits.HomeVisits = value; } // raids on the home site so far (one count with TUR-1's Ring1Visits.HomeVisits; a far site's raid is not counted)
-        public static bool Home(Vector3 at) { var v = at - Ring1.Base; v.y = 0f; float m = Knobs.Get("ring1_heavy_home_m", 25f); return v.sqrMagnitude <= m * m; }
+        public static bool Home(Vector3 at) { var v = at - (ColdRule.On ? ColdRule.HomePos : Ring1.Base); // PLAY3-4
+            v.y = 0f; float m = Knobs.Get("ring1_heavy_home_m", 25f); return v.sqrMagnitude <= m * m; }
         // THU-PACK: a rock on its line (scenery, not a building: found by its collider) stops it like a building does
         public static GameObject RockAhead(Vector3 pos, Vector3 dir)
         {
@@ -47,11 +48,11 @@ namespace GrandEngine
         // (a tie: the nearer one). false = no heat there (the fire is out or gone).
         public static bool Goal(out Vector3 goal)
         {
-            goal = Ring1.HomeHeatPos; bool any = false; float bh = 0f, bd = 0f, m = Knobs.Get("ring1_heavy_home_m", 25f);
+            var home = ColdRule.HomePos; goal = home; bool any = false; float bh = 0f, bd = 0f, m = Knobs.Get("ring1_heavy_home_m", 25f);
             foreach (var p in Heat.Points)
             {
                 if (p.heat <= 0f) continue;
-                var v = p.pos - Ring1.Base; v.y = 0f; float d = v.sqrMagnitude; if (d > m * m) continue;
+                var v = p.pos - (ColdRule.On ? home : Ring1.Base); v.y = 0f; float d = v.sqrMagnitude; if (d > m * m) continue; // PLAY3-4: around the base
                 if (!any || p.heat > bh + 1e-4f || (Mathf.Abs(p.heat - bh) <= 1e-4f && d < bd)) { any = true; bh = p.heat; bd = d; goal = p.pos; }
             }
             goal.y = 0f; return any;

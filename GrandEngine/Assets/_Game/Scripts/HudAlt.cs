@@ -125,7 +125,7 @@ namespace GrandEngine
                 int st = StateIcons.Shown(b);
                 if (st == 0 || (Fight.On && st != 1)) continue;
                 var tx = StateIcons.Tex(st); if (!tx) continue;
-                var w = StateIcons.Anchor(b);
+                var w = StateIcons.Anchor(b); if (BuildSight.Hidden(w)) continue; // PLAY3-1: none past third person's sight
                 var p = cam.WorldToScreenPoint(w); if (p.z <= 0) continue;
                 float px = Mathf.Max(32f * s, Mathf.Abs(cam.WorldToScreenPoint(w + cam.transform.right * 0.5f).x - p.x));
                 var r = new Rect(p.x - px * 0.5f, Screen.height - p.y - px, px, px);
@@ -170,7 +170,7 @@ namespace GrandEngine
                 }
                 else if (b.AltRoute != null) { name = ""; value = b.AltRoute; }
                 else continue;
-                var w = StateIcons.Anchor(b);
+                var w = StateIcons.Anchor(b); if (BuildSight.Hidden(w)) continue; // PLAY3-1
                 altList.Add(new AltLabel { w = w, name = name, value = value, vc = vc, st = StateIcons.Shown(b), dist = (w - cp).sqrMagnitude });
             }
             EngineAltLabels(cp);

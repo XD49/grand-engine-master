@@ -75,6 +75,11 @@ namespace GrandEngine
             if (s != null)
             {
                 s.AltInfo(out var name, out _, out _);
+                if (HudLean.On) // START-1b: short under the lean HUD, and never "0/20" while it burns (that read as empty)
+                {
+                    string nm = s is HomeHeat ? "Stove" : s is Campfire ? "Fire" : char.ToUpper(name[0]) + name.Substring(1);
+                    return s.Lit ? nm + ": burning" : s.on ? $"{nm}: no {(s.FuelItem == OreType.Wood ? "wood" : "coal")}" : nm + ": off";
+                }
                 string state = s.Lit ? "burning" : s.on ? "no coal" : "off";
                 string key = s is FieldBurner ? $"   N: switch {(s.on ? "off" : "on")}" : "";
                 return $"{char.ToUpper(name[0])}{name.Substring(1)}: {state}, {s.Coal}/{s.Limit} {(s.FuelItem == OreType.Wood ? "wood" : "coal")}{key}";

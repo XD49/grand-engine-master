@@ -20,8 +20,8 @@ namespace GrandEngine
     //   One door for other jobs (GATHER-1): Inv1.Room / Inv1.Fits / Inv1.Give.
     public static class Inv1
     {
-        public static bool On => Ring1.On && Knobs.GetI("ring1_inv_slots", 0) > 0;
-        public static int Slots => Mathf.Max(1, Knobs.GetI("ring1_inv_slots", 0));
+        public static bool On => Ring1.On && (Knobs.GetI("ring1_inv_slots", 0) > 0 || Start1.On); // START-1b: the zero start turns the slots on (it has no start stock to eat them)
+        public static int Slots => Mathf.Max(1, Knobs.GetI("ring1_inv_slots", 0) > 0 ? Knobs.GetI("ring1_inv_slots", 0) : Knobs.GetI("ring1_zero_inv_slots", 10));
         public static int SledgeSlots => Mathf.Max(1, Knobs.GetI("inv1_sledge_slots", 20));
         public static float BenchM => Knobs.Get("inv1_bench_m", 4f);
         public static float ChestM => Knobs.Get("inv1_bench_chest_m", 4f);
@@ -65,16 +65,19 @@ namespace GrandEngine
         public static bool IsHand(Craft.Recipe r) { Load(); return r != null && hand.Contains(r.id); }
         // the stack size of a slot; 0 = takes no slot (worn on the body, or a big machine)
         public static bool IsHand(string id) { Load(); return hand.Contains(id); }
+        // PLAY3-4 (Coder 3 proposal, Lead's start): ring1_stacks_v2 1 = the bigger stacks (inv1_stack_<group>_v2: raw 10, bar 20,
+        // belt 20, clip 5, small 1, other 10), so 10 slots carry a real load; 0 = the INV-1 sizes exactly
+        static string SK(string g) => Knobs.Get("ring1_stacks_v2", 0f) > 0.5f ? "inv1_stack_" + g + "_v2" : "inv1_stack_" + g;
         public static int Stack(int id)
         {
             switch (GroupOf(id))
             {
-                case Group.Raw: return Mathf.Max(1, Knobs.GetI("inv1_stack_raw", 2));
-                case Group.Bar: return Mathf.Max(1, Knobs.GetI("inv1_stack_bar", 5));
-                case Group.Belt: return Mathf.Max(1, Knobs.GetI("inv1_stack_belt", 10));
-                case Group.Clip: return Mathf.Max(1, Knobs.GetI("inv1_stack_clip", 5));
-                case Group.Small: return Mathf.Max(1, Knobs.GetI("inv1_stack_small", 1));
-                case Group.Other: return Mathf.Max(1, Knobs.GetI("inv1_stack_other", 5));
+                case Group.Raw: return Mathf.Max(1, Knobs.GetI(SK("raw"), 2));
+                case Group.Bar: return Mathf.Max(1, Knobs.GetI(SK("bar"), 5));
+                case Group.Belt: return Mathf.Max(1, Knobs.GetI(SK("belt"), 10));
+                case Group.Clip: return Mathf.Max(1, Knobs.GetI(SK("clip"), 5));
+                case Group.Small: return Mathf.Max(1, Knobs.GetI(SK("small"), 1));
+                case Group.Other: return Mathf.Max(1, Knobs.GetI(SK("other"), 5));
                 default: return 0;
             }
         }
@@ -128,7 +131,9 @@ namespace GrandEngine
         public static bool Give(Engineer en, OreType t)
         {
             if (!en) return false;
-            if (!On || Room(t, en) > 0) { en.Add(t); return true; }
+            // play 12-09 (a picked-up drill gave SACK 24/10): with the slots off, the old sack cap holds too
+            bool fits = On ? Room(t, en) > 0 : !(Sack.On && Sack.IsSackOre(t) && Sack.Count(en) >= Sack.Cap);
+            if (fits) { en.Add(t); return true; }
             Spill.MakeAt(en.transform.position, t, 1);
             Telemetry.Log("inv1_spill", "item", t.ToString());
             return false;

@@ -32,7 +32,7 @@ namespace GrandEngine
             var en = Cmds.Who(player);
             if (!en) return null;
             var d = new Dropped { pos = Ground.Snap(new Vector3(at.x, 0f, at.z)) }; /* TERR-1: on the ground (0 on the flat game) */
-            for (int i = en.carry.Count - 1; i >= 0; i--) if (pockets || IsSackOre(en.carry[i])) { d.ore.Add(en.carry[i]); en.RemoveAt(i); }
+            for (int i = en.carry.Count - 1; i >= 0; i--) if ((pockets || IsSackOre(en.carry[i])) && !Start1.KeepOnDown(en.carry[i])) { d.ore.Add(en.carry[i]); en.RemoveAt(i); } // START-1b: the axe and pick stay
             if (d.ore.Count == 0) return null;
             Drops.Add(d); Version++;
             Telemetry.Log("sack_drop", "player", player, "n", d.ore.Count, "x", Mathf.Round(at.x), "z", Mathf.Round(at.z));

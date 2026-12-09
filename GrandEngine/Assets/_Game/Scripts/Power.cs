@@ -114,6 +114,7 @@ namespace GrandEngine
         static bool Keeps(Building b) => b is Wall || b is Chest || b is Rack || b is EngineDock; // storage, walls and the engine never stop
         public static float At(Building b)
         {
+            if (ColdRule.Stopped(b)) return 0f; // PLAY3-3: under ring1_place_cold a machine runs only in heat (cold = speed 0, not broken)
             return Heat.On ? Heat.At(b) : 1f; // C1-4: heat as an amount (the network's share). DEL-1: the old warm-ring rules are gone
         }
 

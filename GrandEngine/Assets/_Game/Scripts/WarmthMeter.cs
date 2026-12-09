@@ -84,6 +84,8 @@ namespace GrandEngine
         public static void Wake(PlayerState p)
         {
             var en = Cmds.Who(p.id); if (!en) return;
+            if (Start1.On) { var w = Start1.WakeAt(en.transform.position); p.wakeAt = w; en.transform.position = w; return; } // START-1b: the nearest lit fire, else a new dying fire at home (no free stove, no wake coal)
+            p.wakeAt = null;
             en.transform.position = Engineer.WakePos;
             // THU-PACK (Lead): a plain start's death loop, softened not removed: wake with the fire out = a few coal in hand
             int n = Ring1.Plain ? Knobs.GetI("ring1_wake_coal", 2) : 0; var h = HomeHeat.I;

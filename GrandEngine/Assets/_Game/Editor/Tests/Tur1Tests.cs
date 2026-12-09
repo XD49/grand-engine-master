@@ -251,7 +251,7 @@ namespace GrandEngine.Tests
         // 12 (director 12-09): factory machines only in the home build circle, never at a field mast
         [Test]
         public void Tur1_HomeCircleOnly_NotAtAMast()
-        {
+        { Knobs.Set("ring1_place_cold", 0f); // PLAY3-3: this checks the old placing/running rule (knob 0)
             Q();
             Knobs.Set("ring1_build_circle", 1);
             var home = Grid.ToTile(BuildCircle.BaseAt) + new Vector2Int(3, 3);

@@ -39,7 +39,7 @@ namespace GrandEngine.Tests
 
         [Test]
         public void R6b_MachinesGiveHeatIntoTheField_SitesSumIt_Formula()
-        {
+        { Knobs.Set("ring1_place_cold", 0f); // PLAY3-3: this checks the old placing/running rule (knob 0)
             Home(W(T));
             var drill = Running(BurnerDrill.Make(T + new Vector2Int(5, 0), 0));
             var sm = Running(Smelter.Make(T + new Vector2Int(40, 0), 0));
