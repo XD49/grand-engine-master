@@ -1,0 +1,119 @@
+BTHU [0.00 min] [boot] TEXT SleepFade.Shows: "Slept. The world is kept."
+BTHU [0.00 min] [boot] TEXT prompt: "Fire: burning"
+BTHU [0.05 min] [boot] ZERO AUDIT: fire_only True; gather spots: Scrap 24, Snag 40, Logs 9; buildings: Campfire; ore patches 0; raiders 0; ruins 0; sledges 0; fight False ammo 10 clips 0; slots 0/10 wood 0 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [0.05 min] [boot] ZERO AUDIT: far shapes on True at ~80 m; white-day fog sight 85 m; warmth full 90 s, drain k 1.20
+BTHU [0.05 min] [boot]   ZERO SEEN 108 m  World/AncientCrater  size 16.0x0.0x16.0
+BTHU [0.05 min] [boot]   ZERO SEEN 100 m  World/Rock  size 1.0x1.0x1.0
+BTHU [0.05 min] [boot]   ZERO SEEN 96 m  Sump/Sump mouth  size 3.9x2.6x3.9
+BTHU [0.05 min] [boot]   ZERO SEEN 96 m  Sump  size 7.0x2.4x7.0
+BTHU [0.05 min] [boot]   ZERO SEEN 103 m  World/Rock  size 1.6x1.0x1.6
+BTHU [0.05 min] [boot]   ZERO SEEN 103 m  World/AncientCrater  size 16.0x0.0x16.0
+BTHU [0.05 min] [boot]   ZERO SEEN 111 m  World/Rock  size 1.2x1.0x1.2
+BTHU [0.05 min] [boot]   ZERO SEEN 109 m  World/AncientCrater  size 16.0x0.0x16.0
+BTHU [0.05 min] [boot]   ZERO SEEN 110 m  World/Rock  size 1.0x0.6x1.1
+BTHU [0.05 min] [boot]   ZERO SEEN 3 m  Mine mark/edge  size 1.0x0.0x0.1
+BTHU [0.05 min] [boot]   ZERO SEEN 117 m  World/Rock  size 0.9x0.9x1.0
+BTHU [0.05 min] [boot]   ZERO SEEN 117 m  World/Rock  size 1.7x0.7x1.6
+BTHU [0.05 min] [boot]   ZERO SEEN 111 m  World/Rock  size 1.6x0.5x1.0
+BTHU [0.05 min] [boot]   ZERO SEEN 3 m  World/WarmRings/WarmRing  size 6.6x0.0x6.6
+BTHU [0.05 min] [boot]   ZERO SEEN 113 m  World/Rock  size 1.5x1.2x1.2
+BTHU [0.05 min] [boot]   ZERO SEEN 3 m  Mine mark/edge  size 0.1x0.0x1.0
+BTHU [0.05 min] [boot]   ZERO SEEN 117 m  World/Rock  size 1.6x0.9x1.1
+BTHU [0.05 min] [boot]   ZERO SEEN 113 m  World/Rock  size 1.4x1.1x1.4
+BTHU [0.05 min] [boot]   ZERO SEEN 4 m  Mine mark/edge  size 1.0x0.0x0.1
+BTHU [0.05 min] [boot]   ZERO SEEN 3 m  Mine mark/edge  size 0.1x0.0x1.0
+BTHU [0.05 min] [boot]   ZERO SEEN 114 m  World/Rock  size 0.8x1.0x0.9
+BTHU [0.05 min] [boot]   ZERO SEEN 100 m  World/Rock  size 2.0x0.5x1.9
+BTHU [0.05 min] [boot] ZERO AUDIT: 22 other drawn things within 120 m
+BTHU [0.05 min] [boot] STILL z01_wake: prompt "Fire: burning" warmth 86 s, slots 0/10 wood 0 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [0.05 min] [boot] ZERO AUDIT: fire_only True; gather spots: Scrap 24, Snag 40, Logs 9; buildings: Campfire; ore patches 0; raiders 0; ruins 0; sledges 0; fight False ammo 10 clips 0; slots 0/10 wood 0 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [0.05 min] [boot] ZERO AUDIT: far shapes on True at ~80 m; white-day fog sight 85 m; warmth full 90 s, drain k 1.20
+BTHU [0.05 min] [boot]   ZERO SEEN 108 m  World/AncientCrater  size 16.0x0.0x16.0
+BTHU [0.05 min] [boot]   ZERO SEEN 100 m  World/Rock  size 1.0x1.0x1.0
+BTHU [0.05 min] [boot]   ZERO SEEN 96 m  Sump/Sump mouth  size 3.9x2.6x3.9
+BTHU [0.05 min] [boot]   ZERO SEEN 96 m  Sump  size 7.0x2.4x7.0
+BTHU [0.05 min] [boot]   ZERO SEEN 103 m  World/Rock  size 1.6x1.0x1.6
+BTHU [0.05 min] [boot]   ZERO SEEN 103 m  World/AncientCrater  size 16.0x0.0x16.0
+BTHU [0.05 min] [boot]   ZERO SEEN 111 m  World/Rock  size 1.2x1.0x1.2
+BTHU [0.05 min] [boot]   ZERO SEEN 109 m  World/AncientCrater  size 16.0x0.0x16.0
+BTHU [0.05 min] [boot]   ZERO SEEN 110 m  World/Rock  size 1.0x0.6x1.1
+BTHU [0.05 min] [boot]   ZERO SEEN 3 m  Mine mark/edge  size 1.0x0.0x0.1
+BTHU [0.05 min] [boot]   ZERO SEEN 117 m  World/Rock  size 0.9x0.9x1.0
+BTHU [0.05 min] [boot]   ZERO SEEN 117 m  World/Rock  size 1.7x0.7x1.6
+BTHU [0.05 min] [boot]   ZERO SEEN 111 m  World/Rock  size 1.6x0.5x1.0
+BTHU [0.05 min] [boot]   ZERO SEEN 3 m  World/WarmRings/WarmRing  size 6.6x0.0x6.6
+BTHU [0.05 min] [boot]   ZERO SEEN 113 m  World/Rock  size 1.5x1.2x1.2
+BTHU [0.05 min] [boot]   ZERO SEEN 3 m  Mine mark/edge  size 0.1x0.0x1.0
+BTHU [0.05 min] [boot]   ZERO SEEN 117 m  World/Rock  size 1.6x0.9x1.1
+BTHU [0.05 min] [boot]   ZERO SEEN 113 m  World/Rock  size 1.4x1.1x1.4
+BTHU [0.05 min] [boot]   ZERO SEEN 4 m  Mine mark/edge  size 1.0x0.0x0.1
+BTHU [0.05 min] [boot]   ZERO SEEN 3 m  Mine mark/edge  size 0.1x0.0x1.0
+BTHU [0.05 min] [boot]   ZERO SEEN 114 m  World/Rock  size 0.8x1.0x0.9
+BTHU [0.05 min] [boot]   ZERO SEEN 100 m  World/Rock  size 2.0x0.5x1.9
+BTHU [0.05 min] [boot] ZERO AUDIT: 22 other drawn things within 120 m
+BTHU [0.05 min] [sticks] ---- sticks
+BTHU [0.05 min] [sticks]   -> Logs 10 m away (8 m from home)
+BTHU [0.10 min] [sticks] TEXT prompt: "E: Take"   (full: "Hold E: take logs")
+BTHU [0.11 min] [sticks]   took Logs (3.7 s): slots 1/10 wood 1 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10; warmth 88
+BTHU [0.11 min] [sticks]   -> Snag 4 m away (10 m from home)
+BTHU [0.12 min] [sticks] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [0.19 min] [feed] ---- feed
+BTHU [0.23 min] [feed] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [0.24 min] [feed] TEXT prompt: "Fire: burning"
+BTHU [0.24 min] [feed] ZERO fire fed: fuel 435 s (share 0.97), sticks left 3, warmth 89
+BTHU [0.24 min] [feed] STILL z02_fire_full: prompt "Fire: burning" warmth 89 s, slots 1/10 wood 3 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [0.24 min] [feed] ZERO fire fed: fuel 435 s (share 0.97), sticks left 3, warmth 89
+BTHU [0.24 min] [trip day] ---- trip day
+BTHU [0.27 min] [trip day] STILL z03_day: prompt "Fire: burning" warmth 90 s, slots 1/10 wood 3 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [0.27 min] [trip day] ZERO TRIP day: start, warmth 90 s, cold x1.00 drain x1.20 -> a full meter lasts 75 s; fire fuel 434 s, warm reach 4.0 m, light 1.00, storm False
+BTHU [0.38 min] [trip day] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [0.85 min] [trip day] ZERO TRIP day: TURN at 35 s out, 95 m from the fire, meter 48 (40 s left)
+BTHU [0.87 min] [trip day] STILL z04_day_far_lookback: prompt "" warmth 47 s, slots 1/10 wood 3 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [1.28 min] [trip day] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [1.43 min] [trip day] TEXT prompt: "Fire: burning"
+BTHU [1.43 min] [trip day] ZERO TRIP day: out 35 s / 95 m, round trip 70 s, meter on arrival 9 s, downs so far 0
+BTHU [1.43 min] [fire burns down] ---- fire burns down
+BTHU [1.50 min] [fire burns down] TEXT prompt: "E: Feed"   (full: "E: Feed (3/4)")
+BTHU [3.75 min] [fire burns down] ZERO fire half: fuel 225 s, warm reach 3.2 m, show 0.81
+BTHU [3.75 min] [fire burns down] STILL z05_fire_half: prompt "E: Feed" warmth 90 s, slots 1/10 wood 3 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [6.60 min] [fire burns down] ZERO fire embers: fuel 54 s, lit True, warm reach 2.3 m, show 0.58
+BTHU [6.60 min] [fire burns down] STILL z06_fire_embers: prompt "E: Feed" warmth 90 s, slots 1/10 wood 3 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [6.60 min] [fire burns down] ZERO fire embers: fuel 54 s, lit True, warm reach 2.3 m, show 0.58
+BTHU [6.60 min] [sticks again] ---- sticks again
+BTHU [6.60 min] [sticks again]   -> Logs 12 m away (11 m from home)
+BTHU [6.66 min] [sticks again] TEXT prompt: "E: Take"   (full: "Hold E: take logs")
+BTHU [6.67 min] [sticks again]   took Logs (4.3 s): slots 1/10 wood 4 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10; warmth 86
+BTHU [6.67 min] [sticks again]   -> Logs 6 m away (14 m from home)
+BTHU [6.69 min] [sticks again] TEXT prompt: "E: Take"   (full: "Hold E: take logs")
+BTHU [6.71 min] [feed again] ---- feed again
+BTHU [6.77 min] [feed again] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [6.78 min] [feed again] TEXT prompt: "Fire: burning"
+BTHU [6.79 min] [feed again] ZERO fire fed again: fuel 403 s
+BTHU [6.79 min] [trip blizzard] ---- trip blizzard
+BTHU [6.82 min] [trip blizzard] STILL z07_blizzard: prompt "Fire: burning" warmth 90 s, slots 1/10 wood 1 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [6.82 min] [trip blizzard] ZERO TRIP blizzard: start, warmth 90 s, cold x2.00 drain x2.40 -> a full meter lasts 38 s; fire fuel 400 s, warm reach 3.8 m, light 1.00, storm True
+BTHU [6.85 min] [trip blizzard] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [6.89 min] [trip blizzard] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [7.09 min] [trip blizzard] ZERO TRIP blizzard: TURN at 16 s out, 46 m from the fire, meter 51 (21 s left)
+BTHU [7.11 min] [trip blizzard] STILL z08_blizzard_far_lookback: prompt "" warmth 48 s, slots 1/10 wood 1 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [7.28 min] [trip blizzard] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [7.32 min] [trip blizzard] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [7.36 min] [trip blizzard] TEXT prompt: "E: Feed"   (full: "E: Feed (3/4)")
+BTHU [7.36 min] [trip blizzard] ZERO TRIP blizzard: out 16 s / 46 m, round trip 33 s, meter on arrival 15 s, downs so far 0
+BTHU [7.36 min] [trip night] ---- trip night
+BTHU [7.50 min] [trip night] STILL z09_night: prompt "E: Feed" warmth 89 s, slots 1/10 wood 1 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [7.50 min] [trip night] ZERO TRIP night: start, warmth 89 s, cold x1.60 drain x1.92 -> a full meter lasts 46 s; fire fuel 326 s, warm reach 3.6 m, light 0.00, storm False
+BTHU [7.56 min] [trip night] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [7.62 min] [trip night] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [7.80 min] [trip night] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [7.86 min] [trip night] ZERO TRIP night: TURN at 21 s out, 57 m from the fire, meter 51 (26 s left)
+BTHU [7.92 min] [trip night] STILL z10_night_far_lookback: prompt "" warmth 43 s, slots 1/10 wood 1 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [8.03 min] [trip night] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [8.19 min] [trip night] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [8.20 min] [trip night] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [8.25 min] [trip night] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [8.32 min] [trip night] TEXT prompt: "E: Feed"   (full: "E: Feed (3/4)")
+BTHU [8.33 min] [trip night] ZERO TRIP night: out 21 s / 57 m, round trip 50 s, meter on arrival 3 s, downs so far 0
+BTHU [8.33 min] [end] ---- end
+BTHU [8.33 min] [end] ZERO TRIPS: day: out 35 s / 95 m, round trip 70 s, meter on arrival 9 s, downs so far 0 | blizzard: out 16 s / 46 m, round trip 33 s, meter on arrival 15 s, downs so far 0 | night: out 21 s / 57 m, round trip 50 s, meter on arrival 3 s, downs so far 0
+BTHU [8.33 min] [end] END at 8.3 game min: clip at never min, raids 0, deaths 0, shots fired 0 (bot-sent 0), min hp 91, min warmth 0 s, errors 0

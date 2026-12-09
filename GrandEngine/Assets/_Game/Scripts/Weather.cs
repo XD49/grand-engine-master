@@ -98,6 +98,7 @@ namespace GrandEngine
         public static float RaidChance => Mathf.Clamp01(Knobs.Get("ring1_storm_raid_chance", 0.35f));
         public static bool StormRaid()
         {
+            if (Ring1FireOnly.On) return false; // ZERO-1: no raids
             if (Ring1Visits.PlayT < Ring1Visits.FirstS) return false;
             Ring1Visits.Site best = null; float left = float.MaxValue;
             foreach (var s in Ring1Visits.Sites)

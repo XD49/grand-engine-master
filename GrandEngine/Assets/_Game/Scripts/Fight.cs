@@ -300,7 +300,7 @@ namespace GrandEngine
             float dt = Time.deltaTime;
             var en = Engineer.I; var sh = Shift.I;
             bool modal = (sh && sh.Modal) || Hud.Typing;
-            if (!modal && en && In.Down(K.Fight))
+            if (!modal && en && !Ring1FireOnly.On && In.Down(K.Fight)) // ZERO-1: no pistol
             {
                 On = !On; swoopPending = false; // third person part 2: the fight key is only the gun; holstering stays in Third
                 if (On && !IsoCamera.Third) { IsoCamera.Mode = ViewMode.Third; Yaw = IsoCamera.I ? IsoCamera.I.Yaw : 45f; Pitch = RestPitch; if (Builder.I) Builder.I.on = false; } // drawing in Build: no gun in iso
@@ -345,7 +345,7 @@ namespace GrandEngine
             }
             if (ReloadT > 0f && (ReloadT -= dt) <= 0f) { ReloadT = 0f; FinishReload(); }
             ClipTick(dt); bashT -= dt;
-            if (!modal && en && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.jKey.wasPressedThisFrame) // J: make a clip (M1's real key; audit C6)
+            if (!modal && en && !Ring1FireOnly.On && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.jKey.wasPressedThisFrame) // J: make a clip (M1's real key; audit C6)
             {
                 if (QueueClip()) Flash($"CLIP MADE (bars {en.CountOf(OreType.IronBar)})", Gold);
                 else Flash("NO BARS", Red);

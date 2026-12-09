@@ -28,6 +28,7 @@ namespace GrandEngine
         // a recipe shows under ring 1 once any of its materials has been held (no materials: always)
         public static bool Shows(Craft.Recipe r)
         {
+            if (Ring1FireOnly.On) return false; // ZERO-1: nothing is made in the fire-only build (no rows, no NEW RECIPE pops)
             if (!Ring1.On || r.ins == null || r.ins.Length == 0) return true;
             if (r.id == Turret1.RecipeId) return Turret1.Unlocked; // TUR-1: the ring 1 turret only once raid 2 has come (and ring1_turret_on)
             if (Turret1.Shows(r) is bool tur) return tur; // TUR-1: the old turret row hidden under the switch

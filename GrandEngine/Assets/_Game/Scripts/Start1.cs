@@ -27,7 +27,7 @@ namespace GrandEngine
         public static float LitT = -1f;   // seconds since the first stove was lit (-1 = never lit: no raids)
         public static float Raid1T = -1f; // START-1b: LitT when the first raid came (-1 = not yet): raid 2 waits ring1_zero_raid2_gap_s after it
         public static bool HasBunk => !On || BunkBuilt;
-        public static bool RaidsHeld => On && LitT < 0f;
+        public static bool RaidsHeld => On && (LitT < 0f || Ring1FireOnly.On); // ZERO-1: no raids at all in the fire-only build
 
         public static float FireS => Mathf.Max(1f, Knobs.Get("ring1_zero_fire_s", 90f));
         public static float StoveBurnS => Mathf.Max(1f, Knobs.Get("ring1_zero_stove_burn_s", 120f));
@@ -50,7 +50,7 @@ namespace GrandEngine
         public static string ToolWhy(Gather.Kind k, Engineer en)
         {
             if (!On) return null;
-            if (k == Gather.Kind.Snag) return HasAxe(en) ? null : NoAxeText;
+            if (k == Gather.Kind.Snag) return HasAxe(en) || Ring1FireOnly.On ? null : NoAxeText; // ZERO-1: nothing can be made, so trees give sticks by hand
             if (k == Gather.Kind.Coal) return HasPick(en) ? null : NoPickText;
             return null;
         }
@@ -86,7 +86,7 @@ namespace GrandEngine
         // ring1_zero_wake_clips - 1 spare clips; a top-up, never an add (no ammo farm by going down)
         public static void WakeAmmo()
         {
-            if (!On) return;
+            if (!On || Ring1FireOnly.On) return;
             int k = Mathf.Max(0, Knobs.GetI("ring1_zero_wake_clips", 2)); if (k == 0) return;
             if (Fight.Ammo < Fight.Mag) Fight.Ammo = Fight.Mag;
             Fight.Clips = Mathf.Max(Fight.Clips, k - 1);
@@ -167,6 +167,7 @@ namespace GrandEngine
             var t = FireTile;
             if (Grid.At(t) != null) return;
             Fuel(Campfire.Make(t));
+            Ring1FarShapes.Build(Grid.ToWorld(t)); // ZERO-1 polish 3
             Telemetry.Log("zero_start", "fire_s", FireS);
         }
 
@@ -194,6 +195,7 @@ namespace GrandEngine
         // Ring1Visits.Tick: the clock starts the first time a stove is lit
         public static void Tick(float dt)
         {
+            Ring1FarShapes.Draw(); // ZERO-1 polish 3: the far lamp by night
             if (!On) return;
             if (LitT >= 0f) { LitT += dt; return; }
             if (HomeHeat.I != null && HomeHeat.I.Lit) { LitT = 0f; Telemetry.Log("zero_stove_lit"); }
