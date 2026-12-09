@@ -14,7 +14,7 @@ namespace GrandEngine.Tests
         {
             if (en) Object.DestroyImmediate(en.gameObject);
             Engineer.I = null; en = null;
-            Grid.Clear(); Cmds.Reset(); Players.Reset(); Sack.Reset(); FieldBurner.Reset(); Heat.Points.Clear(); FreshStatics.End();
+            Grid.Clear(); Cmds.Reset(); Players.Reset(); Sack.Reset(); FieldBurner.Reset(); Heat.Points.Clear(); Knobs.Reload(); FreshStatics.End();
         }
         static void Run(FieldBurner b, float secs, float dt = 0.5f) { int n = Mathf.RoundToInt(secs / dt); for (int i = 0; i < n; i++) if (!b.asleep) b.Tick(dt); }
         static Vector3 W(Vector2Int t, float dx) => Grid.ToWorld(t) + new Vector3(dx, 0f, 0f);
@@ -22,6 +22,7 @@ namespace GrandEngine.Tests
         [Test]
         public void R5_SetDownFeedCoal_WarmsEightMetresInTheSharedField_HeatNumberOnThePoint()
         {
+            Knobs.Set("ring1_place_as_building", 0); // PLAY-2: this checks the old N set-down (knob 0)
             en = Engineer.Make(W(T, 6f)); Engineer.I = en;
             Assert.IsNull(FieldBurner.Press(en, T), "no burner item: nothing");
             en.Add(OreType.FieldBurner);

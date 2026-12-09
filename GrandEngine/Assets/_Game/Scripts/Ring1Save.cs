@@ -18,6 +18,7 @@ namespace GrandEngine
         [System.Serializable] public class PatchS { public int[] amt; }
         [System.Serializable] public class Data
         {
+            public int homeVisits = -1; // TUR-1: home raids (-1: an older save without it, then all its visits count)
             public int version = CurrentVersion, seed, visits, beltPaid, pileScrap, pileCoal, pileClips, endDrillOre, copperBars, ironBars, labs;
             public float playT, hp, stormNext = -1f, stormLeft, wxT = -1f; public bool endReached; // WX-1: wxT = the weather clock (-1: none saved)
             public List<int> stock = new List<int>(), held = new List<int>(), carry = new List<int>();
@@ -46,6 +47,9 @@ namespace GrandEngine
         public static bool Exists => File.Exists(FilePath);
         public static bool WillLoad => Ring1.On && Knobs.Get("ring1_save_load", 1f) > 0f && Exists;
         public static bool CanSleep => Ring1Enemy.Alive == 0;
+        public static bool FxOn => Ring1.On && Knobs.GetI("ring1_sleep_fx", 1) == 1; // PLAY-2: fade, line, full heal, E let go first
+        public static event System.Action Slept; // PLAY-2: a sleep took (SleepFade)
+        internal static void FireSlept() => Slept?.Invoke();
         public static int Saves, Loads; // tests / telemetry; FEEL-1b: Loads lets the feel layer forget what it watched (no effects for a loaded world)
         public static bool AtBed(Vector3 p) => Ring1.On && Ring1Hold.AtBunk(p);
         public static string Hint() => CanSleep ? "Hold E: sleep (the world is kept)" : "Not while they are out there";
@@ -65,7 +69,7 @@ namespace GrandEngine
 
         public static Data Capture()
         {
-            var d = new Data { seed = OrePatches.Seed, visits = Ring1Visits.Visits, playT = Ring1Visits.PlayT, beltPaid = Ring1Belt.Paid,
+            var d = new Data { seed = OrePatches.Seed, visits = Ring1Visits.Visits, homeVisits = Ring1Visits.HomeVisits, playT = Ring1Visits.PlayT, beltPaid = Ring1Belt.Paid,
                 pileScrap = Ring1Make.PileScrap, pileCoal = Ring1Make.PileCoal, pileClips = Ring1Make.PileClips, endReached = Ring1End.Reached,
                 endDrillOre = Ring1End.DrillOre, stormNext = Storm.ToNext, stormLeft = Storm.Left, wxT = Weather.T, copperBars = Unlocks.CopperBarsMade, ironBars = Unlocks.IronBarsMade, labs = Unlocks.LabsBuilt };
             d.stock.AddRange(GameState.Stock); foreach (var t in Ring1Make.Held) d.held.Add((int)t);
@@ -182,7 +186,7 @@ namespace GrandEngine
             foreach (var s in d.sleds) { var sl = new Sledge.Sled { pos = s.pos, hookedBy = -1 }; foreach (var o in s.items) sl.load.Add((OreType)o); Sledge.All.Add(sl); }
             Ring1Visits.Sites.Clear();
             foreach (var s in d.sites) Ring1Visits.Sites.Add(new Ring1Visits.Site { at = s.at, dir = s.dir, heat = s.heat, t = s.t, points = s.points, called = s.called, came = s.came });
-            Ring1Visits.Visits = d.visits; Ring1Visits.PlayT = d.playT; Storm.ToNext = d.stormNext; Storm.Left = d.stormLeft; Weather.Loaded(d.wxT);
+            Ring1Visits.Visits = d.visits; Ring1Visits.HomeVisits = d.homeVisits >= 0 ? d.homeVisits : d.visits; Ring1Visits.PlayT = d.playT; Storm.ToNext = d.stormNext; Storm.Left = d.stormLeft; Weather.Loaded(d.wxT);
 
             var en = Engineer.I;
             if (en)
@@ -206,7 +210,9 @@ namespace GrandEngine
             if (!en || !Ring1Save.AtBed(en.transform.position)) return No("Not at the bunk");
             if (!Ring1Save.CanSleep) return No("Not while they are out there");
             WeatherSleep.Sleep(); // WX-1 part 3: at night (ring1_sleep_night) the night passes before the save; by day it does nothing
-            return Ring1Save.Save() ? Done() : No("The sleep did not take");
+            if (!Ring1Save.Save()) return No("The sleep did not take");
+            if (Ring1Save.FxOn) { var ps = Players.Get(c.player); if (!ps.Dead) ps.hp = Fight.DiverHp; Ring1Save.FireSlept(); } // PLAY-2 (Lead call): sleep heals to full
+            return Done();
         }
     }
 }

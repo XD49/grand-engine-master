@@ -97,8 +97,23 @@ namespace GrandEngine
 
         protected override void Build()
         {
-            var src = LayoutModels.Source("PH_Turret_s0");
-            if (src)
+            var art = Turret1.Model(); // TUR-1: Art's approved s1 model (Resources/Turret), only with the turret switch on
+            var src = art ? null : LayoutModels.Source("PH_Turret_s0");
+            if (art)
+            {
+                var go = Instantiate(art, transform);
+                go.name = art.name;
+                go.transform.localPosition = Vector3.zero;
+                go.transform.localRotation = art.transform.localRotation;
+                Turret1.Skin(go);
+                pivot = Find(go.transform, "TUR_Pivot");
+                Muzzle = Find(go.transform, "TUR_Muzzle");
+                AmmoIn = Find(go.transform, "TUR_AmmoIn");
+                FindArtNodes(go.transform);
+                foreach (var col in go.GetComponentsInChildren<Collider>(true)) Destroy(col);
+                if (pivot) FixMuzzle();
+            }
+            else if (src)
             {
                 var go = Instantiate(src, transform);
                 go.name = src.name;
@@ -140,7 +155,7 @@ namespace GrandEngine
         }
 
         // ---- TUR-1: the empty and cold signs (icons, no text), the frost tint, and Art's optional nodes ----
-        Transform pinion, emptyFlag; Transform[] clipNodes; Quaternion pinionRest;
+        Transform pinion, emptyFlag; Transform[] clipNodes, frostNodes; Quaternion pinionRest;
         SpriteRenderer emptySign, coldSign; bool tinted; static Sprite clipSprite, frostSprite;
         static readonly Color Ember = new Color(1f, 0.32f, 0.12f), Frost = new Color(0.7f, 0.86f, 1f);
         void FindArtNodes(Transform root)
@@ -150,12 +165,16 @@ namespace GrandEngine
             var cl = new System.Collections.Generic.List<Transform>();
             for (int i = 1; i <= 3; i++) { var c = Find(root, "TUR_Clip_" + i); if (c) cl.Add(c); }
             clipNodes = cl.Count > 0 ? cl.ToArray() : null;
+            var fr = new System.Collections.Generic.List<Transform>();
+            foreach (var n in new[] { "TUR_Frost_Base", "TUR_Frost_Yaw", "TUR_Frost_Gun" }) { var f = Find(root, n); if (f) { fr.Add(f); f.gameObject.SetActive(false); } }
+            frostNodes = fr.Count > 0 ? fr.ToArray() : null; // Art s1: frost shells, shown when the turret stands in the cold
         }
         void DrawTur1()
         {
             bool cold = Turret1.Cold(T), empty = T.Empty && !b.wrecked;
             if (pinion) pinion.localRotation = pinionRest * Quaternion.Euler(0f, -T.yaw * 6f, 0f); // Art s1: 6 pinion turns per head turn, the opposite way
             if (emptyFlag) emptyFlag.gameObject.SetActive(empty);
+            if (frostNodes != null) foreach (var f in frostNodes) f.gameObject.SetActive(cold && !b.wrecked);
             if (clipNodes != null) { int shown = Mathf.CeilToInt(T.rounds * clipNodes.Length / (float)Mathf.Max(1, Turret.RoundsMax) - 1e-4f); for (int i = 0; i < clipNodes.Length; i++) clipNodes[i].gameObject.SetActive(i < shown); } // Art s1: rounds left by thirds
             if (!Application.isPlaying) return;
             if (empty && !emptySign) emptySign = Sign("TUR1_EmptySign", ClipSprite(), Ember);
@@ -164,7 +183,7 @@ namespace GrandEngine
             if (coldSign) coldSign.gameObject.SetActive(cold && !b.wrecked);
             var cam = Camera.main;
             foreach (var s in new[] { emptySign, coldSign }) if (s && s.gameObject.activeSelf && cam) s.transform.rotation = cam.transform.rotation; // face the camera
-            if (cold != tinted) { tinted = cold; Tint(cold); }
+            if (frostNodes == null && cold != tinted) { tinted = cold; Tint(cold); } // the grey box has no frost shells: tint it instead
         }
         SpriteRenderer Sign(string name, Sprite sp, Color c)
         {

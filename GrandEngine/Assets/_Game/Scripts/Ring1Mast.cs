@@ -17,7 +17,7 @@ namespace GrandEngine
         public static bool On => Ring1.On && Knobs.GetI("ring1_build_circle", 1) == 1;
         public static float BaseM => Knobs.Get("ring1_base_build_m", 20f);
         public static Vector3 BaseAt => Ring1.HomeHeatPos;
-        public const string Outside = "Outside the build circle: set down a field mast (N), or lay belt on from a belt's end";
+        public static string Outside => SetDown.On ? "Outside the build circle: set down a field mast, or lay belt on from a belt's end" : "Outside the build circle: set down a field mast (N), or lay belt on from a belt's end";
 
         public static bool Inside(Vector3 p)
         {
@@ -59,7 +59,7 @@ namespace GrandEngine
         // N with a mast in the pockets (and no burner to set down or switch): the mast goes down on `tile`
         public static FieldMast Press(Engineer en, Vector2Int tile)
         {
-            if (!Ring1.On || !en || en.Dead) return null;
+            if (!Ring1.On || !en || en.Dead || SetDown.On) return null; // PLAY-2 item 2: through the Builder instead
             int i = en.carry.LastIndexOf(OreType.FieldMast);
             if (i < 0 || Grid.At(tile) != null) return null;
             en.RemoveAt(i);

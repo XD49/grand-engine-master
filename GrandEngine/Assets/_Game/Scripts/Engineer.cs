@@ -256,8 +256,16 @@ namespace GrandEngine
             var dash = dashT > 0f ? dashDir * (Fight.DashM / DashTime) : Vector3.zero;
             float spd = Tune.MoveSpeed * run;
             if (Ring1.On && !Sledge.Pulling(id)) // R6a (sheet section 8): run 6 > enemy 5 > walking while shooting 3 m/s
-                spd = Fight.Aiming || (Fight.On && In.LeftHeld) ? Knobs.Get("ring1_shoot_walk_speed", 3f) : In.Held(K.Run) ? Knobs.Get("ring1_run_speed", 6f) : Knobs.Get("ring1_walk_speed", 4.5f);
-            if (Ground.On) spd *= Ground.Speed(transform.position, dir); // TERR-1: uphill is slower on ground with hills (ring1_ground_on)
+            {
+                bool aimWalk = Fight.Aiming || (Fight.On && In.LeftHeld);
+                if (Ring1Pace.On) // PLAY-2 item 4: slow walk, Shift runs on stamina (it still drains / comes back while aiming)
+                {
+                    float paced = Ring1Pace.Step(!aimWalk && In.Held(K.Run) && m.sqrMagnitude > 0.01f, !Heat.WarmAt(transform.position), Time.deltaTime);
+                    spd = aimWalk ? Mathf.Min(Knobs.Get("ring1_shoot_walk_speed", 3f), Ring1Pace.Walk) : paced;
+                }
+                else spd = aimWalk ? Knobs.Get("ring1_shoot_walk_speed", 3f) : In.Held(K.Run) ? Knobs.Get("ring1_run_speed", 6f) : Knobs.Get("ring1_walk_speed", 4.5f);
+            }
+            if (Ground.On) spd *= Ground.Speed(transform.position, dir); // TERR-1: uphill is slower on ground with hills (ring1_ground_on); after the pace, so it scales walk and run alike
             cc.Move((dir * spd * Mathf.Max(0.6f, slow) + Vector3.up * vy + knock + dash) * Time.deltaTime);
             knock = Vector3.MoveTowards(knock, Vector3.zero, 30f * Time.deltaTime);
             if (Fight.On && (Fight.Aiming || In.LeftHeld))
@@ -379,7 +387,7 @@ namespace GrandEngine
             else
             {
                 var hb = Builder.HoverB; var mo = Builder.MouseOre;
-                if (hb != null && !Hud.WindowOpen && !(Builder.I && Builder.I.on)) FrameB(hb, Builder.HoverFar);
+                if (hb != null && !Hud.WindowOpen && !(Builder.I && Builder.I.InHandB)) FrameB(hb, Builder.HoverFar);
                 else if (mo.HasValue && !Hud.WindowOpen) Frame(mo, Vector2Int.one, Builder.MouseOreFar || Pack.Room(OrePatches.At(mo.Value, out _).type) <= 0);
                 else Frame(null, Vector2Int.one, false);
             }
@@ -403,9 +411,9 @@ namespace GrandEngine
             else if (sleep) Hint = Ring1Save.Hint(); // SAVE-1
             else if (Hopper.NearWithOre(this)) Hint = "Empty sack";
             else if (ClipHint()) Hint = "J: make a clip"; // FUN-1d: under one spare clip with the bars for one in the pockets // PLAY-0b: the one thing you do at the hopper (standing here empties it)
-            else if (aimB != null && freeHands && !(Builder.I && Builder.I.on)) Hint = AimHint(aimB, openB != null); // PF-2; PF-3 item 9: not while a building is in hand (its ghost talks)
+            else if (aimB != null && freeHands && !(Builder.I && Builder.I.InHandB)) Hint = AimHint(aimB, openB != null); // PF-2; PF-3 item 9: not while a building is in hand (its ghost talks)
             else if (IsoCamera.Third && freeHands && (FarB != null || (FarTile.HasValue && OrePatches.HasOre(FarTile.Value)))) Hint = Tune.TooFar; // PF-3
-            else if (!IsoCamera.Third && freeHands && !(Builder.I && Builder.I.on) && ((Builder.HoverB != null && Builder.HoverFar) || (Builder.HoverB == null && Builder.MouseOre.HasValue && Builder.MouseOreFar))) Hint = Tune.TooFar; // PF-3: the build view's mouse, the same line
+            else if (!IsoCamera.Third && freeHands && !(Builder.I && Builder.I.InHandB) && ((Builder.HoverB != null && Builder.HoverFar) || (Builder.HoverB == null && Builder.MouseOre.HasValue && Builder.MouseOreFar))) Hint = Tune.TooFar; // PF-3: the build view's mouse, the same line
             else if (chest != null) Hint = carry.Count > 0 ? $"Hold E: store what this chest accepts ({chest.items.Count} inside).   Click the chest to open it" : $"Chest: {chest.items.Count} inside. Click the chest to open it";
             else if (turret != null) Hint = turret.Full ? $"Gun turret: full ({turret.rounds}/{Turret.RoundsMax} rounds)" : Turret.TakeHeldClips == null ? $"Gun turret: {turret.rounds}/{Turret.RoundsMax} rounds" : $"Hold E: load clips ({turret.rounds}/{Turret.RoundsMax} rounds)";
             else if (takeOut) Hint = shelfZone >= 0 ? $"Hold E: take {(shelfZone == 0 ? "iron " : shelfZone == 2 ? "copper " : "")}bars ({eng.ShelfCount(shelfZone)} here, {eng.output.Count} on the shelf)" : $"Hold E: take the forged bars ({eng.output.Count} waiting)";
@@ -422,7 +430,7 @@ namespace GrandEngine
             else if (Sledge.HintFor(this) is string sledgeHint) Hint = sledgeHint; // R4
             else Hint = "";
 
-            bool holdingB = Builder.I && Builder.I.on; // PF-3 item 9: a building in hand: left mouse places, R turns the ghost (the Builder)
+            bool holdingB = Builder.I && Builder.I.InHandB; // PF-3 item 9: a building in hand: left mouse places, R turns the ghost (the Builder)
             if (aimB != null && freeHands && !holdingB && In.Down(K.Rotate) && aimB.CanRotate) Cmds.Send(new Cmd { kind = CmdKind.Rotate, tile = aimB.origin, dir = -1 }); // PF-3: R turns it in place
             if (aimB != null && freeHands && In.RightHeld && Builder.I && !(aimB is Hopper && Hopper.NearWithOre(this, 1e3f))) { Builder.I.HoldRemove(aimB.origin); mineProgress = 0; return; } // PF-2
             if (openB != null && freeHands && In.Down(K.Interact) && Hud.ClosedByE != Time.frameCount) { Hud.OpenWindow(openB); eLatch = true; mineProgress = 0; actT = 0; return; } // PF-2
@@ -449,9 +457,10 @@ namespace GrandEngine
             if (sleep && Ring1Save.CanSleep) // SAVE-1: the ring fills, then one command
             {
                 mineProgress = Mathf.Min(1f, actT / Ring1Save.SleepS); FixFrame = Time.frameCount;
-                if (actT >= Ring1Save.SleepS) { actT = 0; mineProgress = 0; Cmds.Send(new Cmd { kind = CmdKind.Sleep }); }
+                if (actT >= Ring1Save.SleepS) { actT = 0; mineProgress = 0; Cmds.Send(new Cmd { kind = CmdKind.Sleep }); if (Ring1Save.FxOn) eLatch = true; } // PLAY-2: let E go before the next sleep
                 return;
             }
+            if (sleep && Ring1Save.FxOn) { if (In.Down(K.Interact)) Builder.Refuse(Ring1Save.Hint()); return; } // PLAY-2: a raider out there: the loud refusal
             if (chest != null)
             {
                 if (actT >= Tune.PickupInterval * 0.5f) { actT = 0; if (!Cmds.IsPending(CmdKind.Put)) Cmds.Put(chest.id, null, 4); } // day 10: up to 4 of what it accepts

@@ -13,6 +13,13 @@ namespace GrandEngine
     //   - the raid sites' clocks, the play clock and the storm clock move on by the slept time.
     // By day (and in the dawn turn) sleep is what it was: a save (and Coder 1's heal and fade under ring1_sleep_fx).
     // Not paid (frank): belts, drills and machines do not run in the skipped time; the factory waits for morning.
+    // WX-1 part 4 (ring1_sleep_factory, ships 0, needs ring1_sleep_night): the factory RUNS through the night. The factory part of
+    // the sim step (the warm ring, the heat networks, every building in Grid order) is stepped for the slept seconds in fixed steps
+    // of ring1_sleep_factory_step_s (a whole number of sim steps), coarsened up to ring1_sleep_factory_max_step_s when the jump
+    // would take more than ring1_sleep_factory_wall_s of real time. Stoves burn inside that step (not twice). The home fire going
+    // out is found by the steps themselves (an arm feeding it keeps it lit), and you wake at that step. Raiders, players, hand
+    // crafting and research do not step. Waking with the home fire out: your warmth is what that many seconds without fire leave
+    // (refilled while it burned), never under ring1_sleep_warm_floor of the meter.
     public static class WeatherSleep
     {
         public enum Woke { None, Dawn, Raid, Warning, FireOut }
@@ -20,24 +27,30 @@ namespace GrandEngine
         public static System.Action<Woke, float> Slept; // the view (Coder 1's fade) may listen: why you woke and how long you slept
 
         public static bool On => Weather.On && Knobs.Get("ring1_sleep_night", 0f) > 0.5f;
+        public static bool FactoryOn => On && Knobs.Get("ring1_sleep_factory", 0f) > 0.5f;
+        public static int LastSteps; public static float LastStepS, LastWallS, LastColdS; // tests / telemetry: the factory jump
         // night, or the evening turn (the day is ending); not the dawn turn (it is morning already)
         public static bool NightNow => Weather.T >= 0f && Weather.Light < 1f && !InDawn;
         static bool InDawn => Weather.T >= Weather.CycleS - Weather.TurnS;
         public static float ToDawn => Mathf.Max(0f, Weather.CycleS - Weather.TurnS - Weather.T);
 
         // Call when a sleep at the bunk takes (before the save, so the save holds the morning). Returns why you woke.
-        public static Woke Sleep()
+        public static Woke Sleep(int player = -1)
         {
-            LastWoke = Woke.None; LastSlept = 0f;
+            LastWoke = Woke.None; LastSlept = 0f; LastSteps = 0; LastStepS = 0f; LastWallS = 0f; LastColdS = 0f;
             if (!On || !NightNow) return Woke.None;
             float w = ToDawn; var why = Woke.Dawn;
             float r = ToRaidCall(); if (r < w) { w = r; why = Woke.Raid; }
             float s = ToWarning(); if (s < w) { w = s; why = Woke.Warning; }
-            float f = ToHomeOut(); if (f < w) { w = f; why = Woke.FireOut; }
+            bool fac = FactoryOn; var home = HomeHeat.I; bool lit0 = home != null && home.Lit;
+            if (!fac) { float f = ToHomeOut(); if (f < w) { w = f; why = Woke.FireOut; } }
             w = Mathf.Max(0f, w);
-            Pass(w, why);
+            float outAt = -1f; // part 4: seconds into the night the home fire went out (-1: it did not)
+            if (fac) { outAt = RunFactory(w, lit0); if (outAt >= 0f) { w = outAt; why = Woke.FireOut; } }
+            Pass(w, why, fac);
             LastWoke = why; LastSlept = w;
-            Telemetry.Log("wx_sleep", "slept_s", Mathf.Round(w), "woke", why.ToString(), "t", Mathf.Round(Weather.T));
+            if (fac) WakeWarm(player, home, lit0, w, why == Woke.FireOut ? w : outAt);
+            Telemetry.Log("wx_sleep", "slept_s", Mathf.Round(w), "woke", why.ToString(), "t", Mathf.Round(Weather.T), "steps", LastSteps, "step_s", LastStepS, "wall_ms", Mathf.Round(LastWallS * 1000f));
             Slept?.Invoke(why, w);
             return why;
         }
@@ -68,14 +81,60 @@ namespace GrandEngine
             return (h.Coal * h.StoveBurnS + h.burnLeft) / Mathf.Max(0.01f, Weather.FuelMult);
         }
 
-        static void Pass(float w, Woke why)
+        // part 4: step the factory for up to w seconds; stops early at the step the home fire goes out (if it was lit).
+        // Returns the seconds into the night it went out, or -1.
+        public static float RunFactory(float w, bool homeLit)
+        {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            float sd = Sim.Dt;
+            int k = Mathf.Max(1, Mathf.RoundToInt(Knobs.Get("ring1_sleep_factory_step_s", 0.05f) / sd));
+            int kMax = Mathf.Max(k, Mathf.RoundToInt(Knobs.Get("ring1_sleep_factory_max_step_s", 0.25f) / sd));
+            float wall = Mathf.Max(0.001f, Knobs.Get("ring1_sleep_factory_wall_s", 2f));
+            float t = 0f, outAt = -1f; int n = 0; var h = HomeHeat.I;
+            while (w - t > 1e-4f)
+            {
+                // the time cap: after a few steps, if the rest at this step size would pass the wall budget, take bigger steps
+                if (n >= 8 && k < kMax)
+                {
+                    double per = sw.Elapsed.TotalSeconds / n, rest = (w - t) / (k * sd) * per, left = wall - sw.Elapsed.TotalSeconds;
+                    if (rest > left) { float need = left > 1e-3 ? (float)(rest / left) : kMax; k = Mathf.Min(kMax, Mathf.CeilToInt(k * need)); }
+                }
+                int kk = Mathf.Min(k, Mathf.Max(1, Mathf.CeilToInt((w - t) / sd - 1e-3f)));
+                float dt = Mathf.Min(kk * sd, w - t);
+                Power.SimTick(dt);
+                Building.SleepOn = Knobs.Get("sim_sleep", 1f) > 0.5f;
+                Sim.TickBuildings(dt, true);
+                Sim.Skip(kk);
+                t += dt; n++;
+                if (homeLit && h != null && !h.Lit) { outAt = t; break; }
+            }
+            LastSteps = n; LastStepS = k * sd; LastWallS = (float)sw.Elapsed.TotalSeconds;
+            return outAt;
+        }
+
+        // part 4: waking with the home fire out: the meter as `cold` seconds without fire leave it (full while it burned),
+        // never under ring1_sleep_warm_floor of the meter. `outAt` = when it went out in the night (-1 = it burned all night).
+        static void WakeWarm(int player, HomeHeat h, bool lit0, float slept, float outAt)
+        {
+            if (!WarmthMeter.On || h == null || h.Lit) return; // the fire is lit as you wake: the meter is the game's as usual
+            if (player < 0) { if (!Engineer.I) return; player = Engineer.I.id; }
+            var p = Players.Get(player); float max = WarmthMeter.Max(player);
+            float cold = lit0 ? Mathf.Max(0f, slept - Mathf.Max(0f, outAt)) : slept;
+            float from = lit0 ? max : (p.warm < 0f ? max : Mathf.Min(p.warm, max));
+            float floor = max * Mathf.Clamp01(Knobs.Get("ring1_sleep_warm_floor", 0.2f));
+            p.warm = Mathf.Max(floor, from - cold * Weather.ColdMult);
+            LastColdS = cold;
+        }
+
+        static void Pass(float w, Woke why, bool fac = false)
         {
             if (w <= 0f) return;
             // the stoves burn through the night, one second at a time through their own Tick (coal taken, out = burnt out)
+            // (part 4: with the factory on, they burnt inside its steps)
             const float step = 1f;
-            foreach (var b in Grid.all.ToArray())
+            if (!fac) foreach (var b in Grid.all.ToArray())
                 if (b is Stove st) for (float left = w; left > 1e-4f; left -= step) st.Tick(Mathf.Min(step, left));
-            if (why == Woke.FireOut && HomeHeat.I != null && HomeHeat.I.burnLeft > 0f && HomeHeat.I.Coal == 0)
+            if (!fac && why == Woke.FireOut && HomeHeat.I != null && HomeHeat.I.burnLeft > 0f && HomeHeat.I.Coal == 0)
                 HomeHeat.I.Tick(HomeHeat.I.burnLeft / Mathf.Max(0.01f, Weather.FuelMult) + 0.01f); // the last sliver: it is out as you wake
             // the raid clocks (stopping at a call: the next Ring1Visits tick sounds it), the play clock
             foreach (var s in Ring1Visits.Sites) s.t += w;

@@ -51,7 +51,7 @@ namespace GrandEngine.Tests
         {
             Q();
             Knobs.Set("ring1_turret_on", 0);
-            Ring1Visits.Visits = 5;
+            Ring1Visits.Visits = 5; Ring1Visits.HomeVisits = 5;
             var r1 = Row(Turret1.RecipeId); Assert.IsNotNull(r1, "recipes.csv row turret_r1");
             Assert.IsFalse(r1.On, "switch 0: the ring 1 turret never shows, whatever the raids");
             Turret1.OnVisit(); Assert.AreEqual(0, Turret1.OpenedLines, "no unlock line");
@@ -78,16 +78,16 @@ namespace GrandEngine.Tests
             var opened0 = Unlocks.Opened; Unlocks.Opened = (System.Action<string, string>)System.Delegate.Combine(opened0, seen);
             try
             {
-                Ring1Visits.Visits = 1; Turret1.OnVisit();
+                Ring1Visits.HomeVisits = 1; Turret1.OnVisit();
                 Assert.IsFalse(r1.On, "after raid 1: hidden"); Assert.AreEqual(0, lines);
-                Ring1Visits.Visits = 2; Turret1.OnVisit();
+                Ring1Visits.HomeVisits = 2; Turret1.OnVisit();
                 Assert.IsTrue(r1.On, "raid 2 has come: it shows"); Assert.AreEqual(1, lines, "one loud line, one word");
-                Ring1Visits.Visits = 3; Turret1.OnVisit(); Assert.AreEqual(1, lines, "said once");
+                Ring1Visits.HomeVisits = 3; Turret1.OnVisit(); Assert.AreEqual(1, lines, "said once");
                 Assert.IsFalse(Row("turret").On, "the old copper turret row stays hidden under the switch");
             }
             finally { Unlocks.Opened = opened0; }
             Ring1Make.Held.Clear();
-            Ring1Visits.Visits = 0; Hud.ClearMakeCache();
+            Ring1Visits.HomeVisits = 0; Hud.ClearMakeCache();
             // holding iron bars must not announce the turret (it opens by raids, not by a material)
             string said = null; var o0 = Unlocks.Opened; Unlocks.Opened = (a, b) => said = b;
             try { Ring1Make.OnHeld(OreType.IronBar); } finally { Unlocks.Opened = o0; }
@@ -265,6 +265,59 @@ namespace GrandEngine.Tests
             Knobs.Set("ring1_turret_on", 0);
             Assert.AreNotEqual(Turret1.HomeOnly, Builder.Check(BKind.Turret, o, null, en.transform.position, 0, null), "switch 0: no home rule");
             GameState.Stock[(int)BKind.Turret] = 0;
+        }
+
+        // 14 (Lead 12-09): only HOME raids open the recipe; field-site raids do not. The ring 1 tooltip says 3 clips.
+        [Test]
+        public void Tur1_Unlock_CountsHomeRaidsOnly_TooltipThreeClips()
+        {
+            Q();
+            var field = new Ring1Visits.Site { at = Ring1.HomeHeatPos + new Vector3(80f, 0f, 0f), dir = Vector3.forward };
+            var home = new Ring1Visits.Site { at = Ring1.HomeHeatPos + new Vector3(3f, 0f, -2f), dir = Vector3.forward };
+            Assert.IsFalse(Ring1Visits.IsHome(field)); Assert.IsTrue(Ring1Visits.IsHome(home));
+            int ol0 = Turret1.OpenedLines;
+            Ring1Visits.Come(field); Ring1Visits.Come(field); Ring1Visits.Come(field);
+            Assert.AreEqual(3, Ring1Visits.Visits); Assert.AreEqual(0, Ring1Visits.HomeVisits);
+            Assert.IsFalse(Turret1.Unlocked, "three field raids: still locked"); Assert.AreEqual(ol0, Turret1.OpenedLines);
+            Ring1Visits.Come(home); Assert.IsFalse(Turret1.Unlocked, "one home raid");
+            Ring1Visits.Come(home); Assert.IsTrue(Turret1.Unlocked, "home raid 2: open"); Assert.AreEqual(ol0 + 1, Turret1.OpenedLines);
+            StringAssert.Contains("3 clips", Hud.KindDesc(BKind.Turret));
+            Knobs.Set("ring1_turret_on", 0);
+            StringAssert.Contains("10 clips, 100 rounds", Hud.KindDesc(BKind.Turret), "switch 0: today's text");
+        }
+
+        // 13 (director 12-09 "I approve turret 3D model"): Art's s1 model with the switch on; the grey box with ring1_turret_grey 1
+        [Test]
+        public void Tur1_Model_ArtS1_AimsByYaw_GreyBoxByKnob()
+        {
+            Q();
+            Assert.IsNotNull(Resources.Load<GameObject>(Turret1.ModelRes), "the s1 FBX is in Resources/Turret");
+            var t = Turret.Make(T, 0);
+            var v = Views.Get(t.id) as TurretView; Assert.IsNotNull(v);
+            var root = v.transform.Find("Turret_s1_v01d"); Assert.IsNotNull(root, "the s1 model is the look");
+            var all = root.GetComponentsInChildren<Transform>(true);
+            Transform N(string n) { foreach (var x in all) if (x.name == n) return x; return null; }
+            foreach (var n in new[] { "TUR_Pivot", "TUR_YawPinion", "TUR_EmptyFlag", "TUR_Clip_1", "TUR_Clip_2", "TUR_Clip_3", "TUR_Frost_Base" }) Assert.IsNotNull(N(n), n);
+            var bounds = new Bounds(v.transform.position, Vector3.zero);
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true)) bounds.Encapsulate(r.bounds);
+            Debug.Log($"TUR-1 model bounds {bounds.size} at {bounds.center - v.transform.position}");
+            Assert.That(bounds.size.y, Is.InRange(1.5f, 2.8f), "about 2.1 m tall (numbers.json), not cm or sideways");
+            Assert.That(bounds.size.x, Is.InRange(1.2f, 2.6f)); Assert.That(bounds.size.z, Is.InRange(1.2f, 2.6f));
+            Assert.Greater(bounds.min.y - v.transform.position.y, -0.3f, "stands on the ground");
+            Assert.IsFalse(N("TUR_Frost_Base").gameObject.activeSelf, "frost shells hidden in the warm");
+            var piv = N("TUR_Pivot");
+            foreach (var yaw in new[] { 0f, 90f, 200f })
+            {
+                t.yaw = yaw; Views.DrawAll(0.02f);
+                var d = v.Muzzle.position - piv.position; d.y = 0;
+                Assert.Less(Mathf.Abs(Mathf.DeltaAngle(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, yaw)), 3f, $"the barrel points along yaw {yaw}");
+            }
+            Assert.IsTrue(N("TUR_EmptyFlag").gameObject.activeSelf, "empty: the flag is up"); Assert.IsFalse(N("TUR_Clip_1").gameObject.activeSelf, "no clips shown");
+            t.Load(3); Views.DrawAll(0.02f);
+            Assert.IsFalse(N("TUR_EmptyFlag").gameObject.activeSelf); Assert.IsTrue(N("TUR_Clip_3").gameObject.activeSelf, "full: three clips");
+            Knobs.Set("ring1_turret_grey", 1);
+            var g = Turret.Make(T + new Vector2Int(6, 0), 0);
+            Assert.IsNull(Views.Get(g.id).transform.Find("Turret_s1_v01d"), "grey knob: the LD grey box");
         }
     }
 }

@@ -44,6 +44,7 @@ namespace GrandEngine
             if (!Ring1.On || !en || en.Dead) return null;
             var near = Nearest(en.transform.position);
             if (near != null) { near.Switch(!near.on); return near; }
+            if (SetDown.On) return null; // PLAY-2 item 2: N is the switch only; it goes down through the Builder
             int i = en.carry.LastIndexOf(OreType.FieldBurner);
             if (i < 0 || Grid.At(tile) != null) return null;
             en.RemoveAt(i);
@@ -78,6 +79,7 @@ namespace GrandEngine
                 string key = s is FieldBurner ? $"   N: switch {(s.on ? "off" : "on")}" : "";
                 return $"{char.ToUpper(name[0])}{name.Substring(1)}: {state}, {s.Coal}/{s.Limit} coal{key}";
             }
+            if (SetDown.On) return null; // PLAY-2 item 2: the build bar shows it; in hand, its ghost talks
             return en.CountOf(OreType.FieldBurner) > 0 ? "N: set down the field burner" : en.CountOf(OreType.FieldMast) > 0 ? "N: set down the field mast" : null; // R13
         }
     }
