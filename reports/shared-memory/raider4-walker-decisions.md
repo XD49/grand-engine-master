@@ -23,3 +23,5 @@ Director, Wed 9 Dec 2026, on the four-legged raider (his own model, `ArtSource/C
 **12-09 13:00:** director asked Art to REDO the raider model with Tripo ("mine doesn't look that good"), keeping procedural animation; concepts first, his pick, then the model. The decisions above still hold.
 
 **12-09 ~13:30, concepts round 1:** director: "I don't like Bell for head, same as monitor for head ... I like it to be more like A [tick: hub body, X legs, dome head] however we need to find a way to make it unique to our game." Rule: no object-as-head designs. Round 2 = A's body plan plus one idea from our world (halo ring gear, radial-engine body, stolen ember core).
+
+**12-09 ~13:20, round 2 pick:** director: "I like B1 Ring bearer. But make the gear full circle. This one. Looks crookeed. And can it rotate the gear really fast to attack us ?" Lead read it as A1 (ring-bearer tick; B1 was the wolf) and told him. So: tick body + a true full-circle, level gear ring that spins fast as its attack (ring saw). Concept revision first, then the ~100 credit model. The snow wolf stays an idea for a later enemy.
