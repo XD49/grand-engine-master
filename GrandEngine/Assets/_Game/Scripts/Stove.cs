@@ -96,7 +96,7 @@ namespace GrandEngine
             var b = NearestStove(en.transform.position);
             if (b == null) return;
             var f = en.CountOf(b.FuelItem) > 0 ? b.FuelItem : OreType.Wood; // GATHER-1: its own fuel first, then wood
-            if (b.Coal >= b.Limit || !b.Burns(f) || en.CountOf(f) == 0) { b.feedT = 0f; return; }
+            if (!Ring1Take.Go(Ring1Take.What.Stove) || b.Coal >= b.Limit || !b.Burns(f) || en.CountOf(f) == 0) { b.feedT = 0f; return; } // TUNE-1: only after E
             b.feedT += dt;
             if (b.feedT < FeedS) return;
             b.feedT = 0f;

@@ -22,6 +22,9 @@ namespace GrandEngine
         public static int Count;          // storms so far (tests / telemetry)
 
         public static bool On => Enabled && Left > 0f;
+        // TUNE-1 (c): in a blizzard the HUD gives nothing away about where things are (building state icons, Alt labels, spill counts,
+        // wreck pins, enemy markers and edge arrows); bars, ammo and prompts stay. ring1_blizzard_hud_blind 0 = shown as before.
+        public static bool HudBlind => On && K("ring1_blizzard_hud_blind", 1f) > 0.5f;
         public static bool Warning => Enabled && !On && ToNext >= 0f && ToNext <= WarnS;
         public static float ColdMult => On ? Mathf.Max(1f, K("ring1_storm_cold_mult", 2f)) : 1f;
         public static float FuelMult => On ? Mathf.Max(1f, K("ring1_storm_fuel_mult", 1.5f)) : 1f;
