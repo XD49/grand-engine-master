@@ -137,7 +137,7 @@ namespace GrandEngine
         // ---------- drawing ----------
         void Windows(float s, float W, float H)
         {
-            tipNext = ""; hoverNext = -1;
+            tipNext = ""; hoverNext = -1; leanTipName = null;
             // PF-5 item 1: right click with an item on the cursor puts it back, anywhere (before a pack slot can read the click)
             if (CursorK >= 0 && Event.current.type == EventType.MouseDown && Event.current.button == 1) { CursorK = -1; Event.current.Use(); Telemetry.Log("cursor", "back", "right"); }
             if (InvOpen) Inventory(s, W, H);
@@ -145,7 +145,8 @@ namespace GrandEngine
             if (TreeOpen) TreeWindow(s, W, H);
             if (Building.Live(Book)) RecipeBook(Book, s, W, H);
             if (Open != null) BuildingWindow(s, W, H);
-            if (tipNext.Length > 0)
+            if (leanTipName != null) LeanTip(s, W, H); // UI-TRIM-1 item 13
+            else if (tipNext.Length > 0)
             {
                 var m = Event.current.mousePosition;
                 var st = GS(small, wordWrap: true);
@@ -344,7 +345,12 @@ namespace GrandEngine
 
             // ---- the pack (C4 P2, spec 2): one 10 x 4 grid of stacks; past 40 the extra stacks show red under it (the cap is knob pack_cap)
             var stacks = Pack.Stacks();
-            GUI.Label(new Rect(left.x + 12 * s, left.y + 8 * s, pw, 30 * s), $"{(Inv1.On ? "SACK" : "PACK")}  {(Inv1.On ? Pack.SlotStacks : stacks.Count)} / {Pack.SlotsMax} slots      embers {GameState.Embers}", mid);
+            if (HudLean.On) // UI-TRIM-1 item 15: a sack icon + "7 / 8"
+            {
+                HudLean.SackIcon(new Rect(left.x + 12 * s, left.y + 10 * s, 22 * s, 24 * s), CBone);
+                GUI.Label(new Rect(left.x + 42 * s, left.y + 8 * s, pw, 30 * s), $"{(Inv1.On ? Pack.SlotStacks : stacks.Count)} / {Pack.SlotsMax}", mid);
+            }
+            else GUI.Label(new Rect(left.x + 12 * s, left.y + 8 * s, pw, 30 * s), $"{(Inv1.On ? "SACK" : "PACK")}  {(Inv1.On ? Pack.SlotStacks : stacks.Count)} / {Pack.SlotsMax} slots      embers {GameState.Embers}", mid);
             float x0 = left.x + 12 * s, y0 = left.y + 46 * s;
             var evp = Event.current;
             int shown = Mathf.Max(Pack.SlotsMax, Mathf.Min(stacks.Count, Pack.SlotsMax + 10));
@@ -363,15 +369,19 @@ namespace GrandEngine
                 else if (evp.button == 1) { if (!Item.IsBuilding(id)) Quick.Hold(id, (st.n + 1) / 2); evp.Use(); } // C4 P3: half the stack in hand
             }
             if (stacks.Count > Pack.SlotsMax + 10) GUI.Label(new Rect(x0, y0 + 5 * (slot + gap), pw, 24 * s), $"+{stacks.Count - Pack.SlotsMax - 10} more", small);
-            GUI.Label(new Rect(x0, left.yMax - 84 * s, pw - 24 * s, 80 * s), "Click: pick it up, then click a hotbar slot   Right-click: half\nA building picked up: move it out to place (R rotate, Q or right-click: back)   Ctrl + right-click ore: throw away 10\nTAB close   T tech tree   ESC close all", small);
+            if (!HudLean.On) GUI.Label(new Rect(x0, left.yMax - 84 * s, pw - 24 * s, 80 * s), "Click: pick it up, then click a hotbar slot   Right-click: half\nA building picked up: move it out to place (R rotate, Q or right-click: back)   Ctrl + right-click ore: throw away 10\nTAB close   T tech tree   ESC close all", small);
 
             // ---- MAKE (C4 P1, v04): big tabs, then a top bar, then a packed grid (10 tiles of 50 px, 6 lines, wheel scroll)
             float rx = right.x + 12 * s, ry = right.y + 10 * s, rw = right.width - 24 * s;
             var groups = MakeGroups(); int nt = groups.Length; craftTab = Mathf.Clamp(craftTab, 0, nt - 1);
-            float tw = rw / nt;
-            for (int i = 0; i < nt; i++)
+            // UI-TRIM-1 item 16: only the tabs with at least one tile to show
+            var tabs = new List<int>(); for (int i = 0; i < nt; i++) if (!HudLean.On || TabHas(groups[i])) tabs.Add(i);
+            if (tabs.Count == 0) tabs.Add(craftTab); else if (!tabs.Contains(craftTab)) { craftTab = tabs[0]; makeScroll = 0; }
+            float tw = rw / tabs.Count;
+            for (int ti = 0; ti < tabs.Count; ti++)
             {
-                var r = new Rect(rx + i * tw, ry, tw - 4 * s, 40 * s);
+                int i = tabs[ti];
+                var r = new Rect(rx + ti * tw, ry, tw - 4 * s, 40 * s);
                 Fill(r, i == craftTab ? A(CBrass, 0.55f) : new Color(0.2f, 0.2f, 0.23f, 0.9f));
                 if (i == craftTab) Fill(new Rect(r.x, r.yMax - 3 * s, r.width, 3 * s), CBrass);
                 GUI.Label(r, TabNames[i], Txt(16, i == craftTab ? CBone : CSteelHi, true, TextAnchor.MiddleCenter));
@@ -380,8 +390,8 @@ namespace GrandEngine
             ry += 48 * s;
             // top bar: room for a search box (later), and the C toggle
             var sr = new Rect(rx, ry, rw * 0.45f, 28 * s);
-            DashedBox(sr, 1 * s, A(CSteelHi, 0.5f)); GUI.Label(new Rect(sr.x + 8 * s, sr.y, sr.width, sr.height), "search (later)", Txt(14, A(CSteelHi, 0.6f)));
-            var tr = new Rect(rx + rw * 0.45f + 10 * s, ry, rw * 0.55f - 10 * s, 28 * s);
+            if (!HudLean.On) { DashedBox(sr, 1 * s, A(CSteelHi, 0.5f)); GUI.Label(new Rect(sr.x + 8 * s, sr.y, sr.width, sr.height), "search (later)", Txt(14, A(CSteelHi, 0.6f))); } // UI-TRIM-1 item 15
+            var tr = HudLean.On ? new Rect(rx, ry, rw * 0.55f - 10 * s, 28 * s) : new Rect(rx + rw * 0.45f + 10 * s, ry, rw * 0.55f - 10 * s, 28 * s);
             var box = new Rect(tr.x, tr.y + 6 * s, 16 * s, 16 * s);
             Border(box, 2 * s, CSteelHi); if (onlyCan) Fill(new Rect(box.x + 4 * s, box.y + 4 * s, 8 * s, 8 * s), CBrass);
             GUI.Label(new Rect(box.xMax + 8 * s, tr.y, tr.width, tr.height), "Only what I can make [C]", Txt(14, onlyCan ? CBone : CSteelHi));
@@ -420,7 +430,7 @@ namespace GrandEngine
                 var r = new Rect(rx + c.col * (ts + tg), ry + (c.line - sc) * (ts + tg), ts, ts);
                 MakeTileDraw(c.t, r, s);
             }
-            GUI.Label(new Rect(rx, right.yMax - 52 * s, rw, 46 * s), "Click: make 1.   Shift-click: make 5.   Missing gears and bars are made for you.", small);
+            if (!HudLean.On) GUI.Label(new Rect(rx, right.yMax - 52 * s, rw, 46 * s), "Click: make 1.   Shift-click: make 5.   Missing gears and bars are made for you.", small);
         }
 
         void MakeTileDraw(MakeTile t, Rect r, float s)
@@ -429,6 +439,19 @@ namespace GrandEngine
             Texture icon = on && !t.clip && t.r.building ? Icon(t.r.kind) : null;
             string label = !on ? "?" : t.clip ? "CLIP" : t.r.building ? Abbrev(t.r.kind) : Short(t.r.item);
             Color col = t.clip ? new Color(0.7f, 0.6f, 0.3f) : t.r.building ? KindColor(t.r.kind) : Ore.Color(t.r.item);
+            if (HudLean.On) // UI-TRIM-1 items 13, 14: icon + count, no name, no need-line; a tile you cannot make at 40%
+            {
+                bool cant = !on || n <= 0; var gc = GUI.color;
+                if (cant) { fillA = 0.4f; GUI.color = new Color(gc.r, gc.g, gc.b, gc.a * 0.4f); }
+                Slot(r, col, "", on ? Num(Mathf.Min(n, 999)) : "", false, false, icon);
+                if (on && n > 0 && !t.clip && Through(t.r)) Border(r, 2 * s, A(CBrass, 0.9f));
+                fillA = 1f; GUI.color = gc;
+                if (r.Contains(Event.current.mousePosition) && on) { Hover(r, "", t.r != null && t.r.building ? (int)t.r.kind : -1); LeanTipFor(t); }
+                else if (r.Contains(Event.current.mousePosition)) Hover(r, $"{t.r.name.Replace(" x2", "")}: {Unlocks.Why(t.r.unlock).Replace("Locked: ", "locked." + "\n")}", t.r.building ? (int)t.r.kind : -1);
+                int lc = Clicked(r);
+                if (lc >= 0 && on) MakeClick(t, lc);
+                return;
+            }
             Slot(r, col, label, on ? Num(Mathf.Min(n, 999)) : "", !on || n <= 0, false, icon);
             if (on && n > 0 && !t.clip && Through(t.r)) Border(r, 2 * s, A(CBrass, 0.9f)); // PF-2: makes its missing parts on the way (a brass rim, not grey)
             if (on && n <= 0 && !t.clip) GUI.Label(new Rect(r.x + 2 * s, r.yMax - 14 * s, r.width - 4 * s, 13 * s), Inv1.BenchWhy(t.r, Engineer.I) ?? Needs(t.r), Txt(9, new Color(1f, 0.55f, 0.45f))); // PF-1: greyed, and what it needs
@@ -448,6 +471,61 @@ namespace GrandEngine
             }
             int click = Clicked(r);
             if (click >= 0 && on) MakeClick(t, click);
+        }
+
+        // ---- UI-TRIM-1 items 13, 16: the lean MAKE tooltip (name, then each need as icon + have/need, red when short) and the tab test
+        string leanTipName; readonly List<(Color c, Texture icon, int have, int need)> leanTipNeeds = new List<(Color, Texture, int, int)>();
+        bool TabHas(List<List<MakeTile>> tab)
+        {
+            foreach (var g in tab) foreach (var t in g)
+            {
+                bool locked = t.clip ? !Fight.ClipOpen : t.r == null || !t.r.On;
+                if (!locked && (!onlyCan || CanMakeNow(t) > 0)) return true;
+            }
+            return false;
+        }
+        void LeanTipFor(MakeTile t)
+        {
+            var en = Engineer.I; leanTipNeeds.Clear();
+            if (t.clip)
+            {
+                leanTipName = "Clip";
+                leanTipNeeds.Add((Ore.Color(OreType.IronBar), null, en ? en.CountOf(OreType.IronBar) : 0, Fight.ClipBars));
+                return;
+            }
+            leanTipName = t.r.name.Replace(" x2", "");
+            var seen = new List<OreType>();
+            foreach (var o in t.r.ins)
+            {
+                if (seen.Contains(o)) continue; seen.Add(o);
+                int need = 0; foreach (var u in t.r.ins) if (u == o) need++;
+                leanTipNeeds.Add((Ore.Color(o), null, en ? en.CountOf(o) : 0, need));
+            }
+            var bins = t.r.Bins; var seenK = new List<BKind>();
+            if (bins != null) foreach (var k in bins)
+            {
+                if (seenK.Contains(k)) continue; seenK.Add(k);
+                int need = 0; foreach (var u in bins) if (u == k) need++;
+                leanTipNeeds.Add((KindColor(k), Icon(k), GameState.Stock[(int)k], need));
+            }
+        }
+        void LeanTip(float s, float W, float H)
+        {
+            var m = Event.current.mousePosition;
+            var ns = Txt(18, CBone, true); var cs = Txt(17, CBone, true);
+            float row = 26 * s, tw = Mathf.Max(170 * s, ns.CalcSize(new GUIContent(leanTipName)).x + 20 * s), th = row * (1 + leanTipNeeds.Count) + 12 * s;
+            var r = new Rect(Mathf.Min(m.x + 18, W - tw - 4), Mathf.Min(m.y + 18, H - th - 4), tw, th);
+            Fill(r, new Color(0.05f, 0.05f, 0.07f, 0.95f));
+            GUI.Label(new Rect(r.x + 10 * s, r.y + 6 * s, tw, row), leanTipName, ns);
+            float y = r.y + 6 * s + row;
+            foreach (var nd in leanTipNeeds)
+            {
+                var ir = new Rect(r.x + 10 * s, y + 4 * s, 18 * s, 18 * s);
+                if (nd.icon) GUI.DrawTexture(ir, nd.icon, ScaleMode.ScaleToFit, true); else Fill(ir, nd.c); // a colour square: ART PLACEHOLDER for the item icons
+                cs.normal.textColor = nd.have < nd.need ? CDanger : CBone;
+                GUI.Label(new Rect(ir.xMax + 10 * s, y, tw, row), $"{nd.have}/{nd.need}", cs);
+                y += row;
+            }
         }
 
         // PF-1: the short "needs" line on a greyed tile: "5 stone", "3 gear 3 iron bar"
@@ -543,7 +621,11 @@ namespace GrandEngine
                 var keyR = new Rect(r.x + 5 * s, r.y + 2 * s, 30 * s, 18 * s);
                 int sled = bld && ki >= 0 ? Inv1.OnSledgeNear((BKind)ki) : 0; // INV-1b: big machines on a sledge near you count
                 bool on = ki >= 0 && (!bld || Tech.Unlocked[ki] || GameState.Stock[ki] + sled > 0);
-                if (ki < 0 || !on) { Fill(r, A(CHaze, 0.8f)); GUI.Label(keyR, KeyDigits[i], nl); continue; } // C1-5: locked = empty
+                if (ki < 0 || !on) // C1-5: locked = empty; UI-TRIM-1 item 3: empty slots at half the opacity
+                {
+                    float ea = HudLean.On ? 0.5f : 1f; var gc = GUI.color; GUI.color = new Color(gc.r, gc.g, gc.b, gc.a * ea);
+                    Fill(r, A(CHaze, 0.8f * ea)); GUI.Label(keyR, KeyDigits[i], nl); GUI.color = gc; continue;
+                }
                 int cnt = Item.Count(ki) + sled;
                 if (!on) Fill(r, A(CHaze, 0.8f));
                 else Slot(r, Item.ColorOf(ki), ItemLabel(ki), Num(cnt), cnt == 0, selK, bld ? Icon((BKind)ki) : null);
@@ -556,11 +638,23 @@ namespace GrandEngine
                 else if (c == 1) Quick.Slot[i] = -1;
             }
             row1Shown = hotbarK > 0.01f;
-            row2Shown = iso && hotbarK > 0.01f;
+            row2Shown = iso && hotbarK > 0.01f && (!HudLean.On || WindowOpen || Row2Adds()); // UI-TRIM-1 item 11: the keys work either way
             if (row2Shown) Row2(s, W, H, x0, slot, gap, bw, drop, nl);
             GUI.color = oc;
             HeldLine(b, s, W, H, iso, drop);
             // the help line moved to the Esc / help page (HUD v1)
+        }
+
+        // UI-TRIM-1 item 11: row 2 holds a building row 1 lacks
+        static bool Row2Adds()
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                int ki = Quick.Row2[i]; if (ki < 0 || !Quick.InM1((BKind)ki) || !(Tech.Unlocked[ki] || GameState.Stock[ki] > 0)) continue;
+                bool inRow1 = false; for (int j = 0; j < 10; j++) if (Quick.Slot[j] == ki) inRow1 = true;
+                if (!inRow1) return true;
+            }
+            return false;
         }
 
         void Row2(float s, float W, float H, float x0, float slot, float gap, float bw, float drop, GUIStyle nl)
@@ -640,7 +734,7 @@ namespace GrandEngine
         {
             if (pickKind < 0) return;
             float age = Time.unscaledTime - pickT, keep = Knobs.Get("held_line_s", 3f);
-            bool always = Sim.Time < Knobs.Get("held_line_always_min", 15f) * 60f || altK > 0.5f;
+            bool always = !HudLean.On && (Sim.Time < Knobs.Get("held_line_always_min", 15f) * 60f || altK > 0.5f); // UI-TRIM-1 item 4: 3 s after a switch only
             float a = always ? 1f : Mathf.Clamp01((keep - age) / 0.3f);
             a *= hotbarK; if (a <= 0.01f) return;
             var nameSt = Txt(18, A(CAccent, a), true, TextAnchor.MiddleLeft);

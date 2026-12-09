@@ -130,11 +130,33 @@ namespace GrandEngine
             float s = Screen.height / 1080f;
             var r = new Rect(24f * s, 852f * s, 200f, 30f);
             if (Inv1.On) { Hud.SackRow(24f * s, 852f * s, s); WarmBar(new Rect(24f * s, 900f * s, 220f, 14f)); HealthBar(new Rect(24f * s + 232f, 900f * s, 220f, 14f)); return; } // INV-1: slots, not a sentence
+            if (HudLean.On) { LeanGroup(n, s); return; } // UI-TRIM-1
             GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), "SACK " + n + "/" + Sack.Cap, new GUIStyle(style) { normal = { textColor = Color.black } });
             GUI.Label(r, "SACK " + n + "/" + Sack.Cap, style);
             WarmBar(new Rect(24f * s, 900f * s, 220f, 14f));
             HealthBar(new Rect(24f * s + 232f, 900f * s, 220f, 14f));
             Ring1Pace.Bar(new Rect(24f * s, 900f * s + 18f, 452f, 5f)); // PLAY-2 item 4: stamina, only while not full
+        }
+
+        // UI-TRIM-1 items 1, 2, 10: a flake left of the warmth bar, a cross left of the health bar; the sack is an icon + the count,
+        // only when it holds something (orange at full), never in a fight
+        void LeanGroup(int n, float s)
+        {
+            float ic = 16f, x = 24f * s;
+            if (n > 0 && !HudLean.Fighting)
+            {
+                var c = n >= Sack.Cap ? new Color(1f, 0.55f, 0.3f) : new Color(0.92f, 0.88f, 0.8f);
+                HudLean.SackIcon(new Rect(x, 852f * s + 2f, 24f, 26f), c);
+                style.normal.textColor = Color.black; GUI.Label(new Rect(x + 31f, 852f * s + 1f, 80f, 30f), n.ToString(), style);
+                style.normal.textColor = c; GUI.Label(new Rect(x + 30f, 852f * s, 80f, 30f), n.ToString(), style);
+            }
+            style.normal.textColor = Color.white;
+            HudLean.Flake(new Rect(x, 900f * s - 1f, ic, ic), new Color(0.6f, 0.85f, 1f));
+            WarmBar(new Rect(x + ic + 6f, 900f * s, 220f, 14f));
+            float hx = x + ic + 6f + 232f + 14f;
+            HudLean.Cross(new Rect(hx, 900f * s - 1f, ic, ic), new Color(0.9f, 0.88f, 0.8f));
+            HealthBar(new Rect(hx + ic + 6f, 900f * s, 220f, 14f));
+            Ring1Pace.Bar(new Rect(x + ic + 6f, 900f * s + 18f, hx + ic + 6f + 220f - (x + ic + 6f), 5f));
         }
 
         // PLAY-0b: the health bar (bone; brass under half, red and blinking under a quarter), beside the warmth bar

@@ -83,6 +83,7 @@ namespace GrandEngine
             if (s != null) return HasCoal(s, en) ? "Hold E: relight it" : "Out. It needs coal to relight (in it or in your sack)";
             int have = en ? en.CountOf(OreType.Scrap) : 0, cost = ScrapCostFor(r);
             int bars = BarCostFor(r); // TUR-1
+            if (HudLean.On) HudLean.SetRepair(cost, have, bars, bars > 0 && en ? en.CountOf(OreType.IronBar) : 0); // UI-TRIM-1 item 6: the band draws the cost as icons
             if (bars > 0) { int hb = en ? en.CountOf(OreType.IronBar) : 0; return have >= cost && hb >= bars ? $"Hold E: repair the {RuinName(r)} ({bars} bars + {cost} scrap)" : $"Ruined {RuinName(r)}: {bars} bars + {cost} scrap to repair, you have {hb} + {have}"; }
             return have >= cost ? $"Hold E: repair the {RuinName(r)} ({cost} scrap, you have {have})" : $"Ruined {RuinName(r)}: {cost} scrap to repair, you have {have}";
         }
