@@ -147,24 +147,89 @@ namespace GrandEngine.Tests
 
         // EXP-4: far things worth walking to, placed by the world's dice
         [Test]
-        public void FarThings_SameSeedSamePlaces_TwoInViewOfTheHill()
+        public void FarThings_SameSeedSamePlaces_ARouteOfWarmLightsFromTheFire()
         {
             ExploreWorld a = One, b = Make(1), c = Make(2);
-            Assert.AreEqual((int)K("land_count"), a.Lands.Count); Assert.GreaterOrEqual(a.Lands.Count, 3);
+            Assert.AreEqual((int)K("land_count"), a.Lands.Count); Assert.GreaterOrEqual(a.Lands.Count, 4);
             for (int i = 0; i < a.Lands.Count; i++) { Assert.AreEqual(a.Lands[i].p, b.Lands[i].p); Assert.AreEqual(a.Lands[i].kind, b.Lands[i].kind); }
             Assert.AreNotEqual(a.Lands[0].p, c.Lands[0].p);
-            var kinds = new HashSet<int>(); int seen = 0; float reach = K("fog_end_m") * K("fog_high_mult") * (1f + K("lmast_h_m") / K("fog_tall_m"));
-            foreach (var l in a.Lands)
+            for (int seed = 1; seed <= 5; seed++) // EXP-5: every seed gets the whole route: no far thing hides, no leg is impossible
             {
-                kinds.Add(l.kind); var q = new Vector2(l.p.x, l.p.z);
-                Assert.IsTrue(a.Open(q, 0f), "not in the lake, not on the ridge");
-                if ((q - a.HillTop).magnitude <= K("land_view_max_m")) seen++;
-                foreach (var m in a.Lands) if (!l.Equals(m)) Assert.GreaterOrEqual((q - new Vector2(m.p.x, m.p.z)).magnitude, K("land_gap_m"));
+                var w = seed == 1 ? a : Make(seed); var kinds = new HashSet<int>(); Assert.AreEqual((int)K("land_count"), w.Lands.Count, "seed " + seed);
+                Vector2 XZ(Vector3 p) => new Vector2(p.x, p.z); Vector2 fire = XZ(w.Fire), prev = fire; int cold = 0; float far = 0f;
+                foreach (var l in w.Lands)
+                {
+                    kinds.Add(l.kind); var q = XZ(l.p); Assert.IsTrue(w.Open(q, 0f), "not in the lake, not on the ridge");
+                    foreach (var m in w.Lands) if (!l.Equals(m)) Assert.GreaterOrEqual((q - XZ(m.p)).magnitude, l.warm && m.warm ? K("land_gap_m") : K("leg_m") * K("liar_leg") * 0.8f);
+                    if (!l.warm) { cold++; Assert.AreEqual(LMast, l.kind, "the light that lies is a mast"); Assert.AreEqual(0, l.seam); Assert.AreEqual(0f, ExploreCold.RefillAt(w, l.p), "and it is cold"); continue; }
+                    float leg = (q - prev).magnitude; Assert.LessOrEqual(leg, K("leg_m") + 0.5f, "seed " + seed + ": no leg longer than the dial"); Assert.GreaterOrEqual(leg, K("leg_m") * 0.65f);
+                    Assert.IsTrue(w.Straight(prev, q), "a straight line you can walk"); Assert.Greater(ExploreCold.RefillAt(w, l.p + new Vector3(3f, 0f, 3f)), 0f, "its light is a warm spot");
+                    if (l.seam != 0) { Assert.LessOrEqual(ExploreCold.Flat(l.seamAt, l.p), K("spot_warm_m"), "the seam is inside the warm circle"); Assert.IsTrue(w.Free(l.seamAt.x, l.seamAt.z, 1f)); }
+                    if (w.RouteTier < 3) { Assert.Greater((q - fire).magnitude, far, "each link is further out"); far = (q - fire).magnitude; }
+                    prev = q;
+                }
+                var chain = w.Lands.FindAll(l => l.warm);
+                Assert.AreEqual(3, kinds.Count, "a mast, a ring and a wreck"); Assert.AreEqual(1, cold, "one light that lies per world");
+                Assert.AreEqual(2, chain[chain.Count - 1].seam, "ore at the furthest"); Assert.AreEqual(1, chain[(chain.Count - 1) / 2].seam, "coal at a middle one");
+                // from the ground at the start, a true light is findable in a look round (fog, ground and trees all counted)
+                Assert.GreaterOrEqual(w.LightSeen(w.Fire + Vector3.up * 1.7f, chain[0].light), K("glow_seen"), "seed " + seed + ": the first light shows from the start");
             }
-            Assert.AreEqual(3, kinds.Count, "a mast, a ring and a wreck");
-            Assert.GreaterOrEqual(seen, 2, "two of them are near enough to see from the hill top");
-            Assert.Less(K("land_view_max_m"), K("fog_end_m") * K("fog_high_mult") * 1.2f, "and inside the thin fog up there");
-            Assert.Greater(reach, K("land_view_max_m"));
+        }
+
+        // EXP-5: the cold. Away from heat the meter runs down, the fire and the warm lights fill it, empty it kills;
+        // down: the pockets stay where you fell and you wake at the start fire
+        [Test]
+        public void Cold_Drains_Refills_Kills_AndYouWakeAtTheFireWithoutYourSack()
+        {
+            var w = One; var c = new ExploreCold(); var chain = w.Lands.FindAll(l => l.warm); float max = ExploreCold.Max, mult = K("cold_mult"), dt = 0.05f;
+            var mid = Vector3.Lerp(w.Fire, chain[0].p, 0.5f); var pos = mid; Assert.AreEqual(0f, ExploreCold.RefillAt(w, mid), "half way down a leg there is no heat");
+            for (float t = 0f; t < 10f - 1e-3f; t += dt) c.Tick(w, ref pos, dt, false);
+            Assert.AreEqual(max - 10f * mult, c.Warm, 0.2f, "ring1_warm_s runs down explore_cold_mult times as fast"); Assert.IsTrue(c.Losing); Assert.AreEqual(ExploreCold.MaxHp, c.Hp);
+            c.Coal = 2; c.Ore = 1; float until = 0f; bool up = true;
+            for (; until < 400f && c.Deaths == 0; until += dt) up = c.Tick(w, ref pos, dt, false);
+            Assert.AreEqual(max / mult + Knobs.Get("ring1_cold_dead_s", 20f), until + 10f, 0.5f, "empty meter, then ring1_cold_dead_s of health");
+            Assert.IsFalse(up); Assert.IsTrue(c.HasDrop); Assert.AreEqual(0, c.Load, "the pockets stay where you fell"); Assert.AreEqual(mid, c.DropAt);
+            for (float t = 0f; t < Knobs.Get("ring1_wake_s", 5f) + 0.1f; t += dt) c.Tick(w, ref pos, dt, false);
+            Assert.Less(ExploreCold.Flat(pos, w.Fire), K("fire_warm_m"), "you wake at the start fire"); Assert.AreEqual(max, c.Warm, 0.5f); Assert.AreEqual(ExploreCold.MaxHp, c.Hp, 0.5f); Assert.IsTrue(c.HasDrop);
+            pos = mid; c.Tick(w, ref pos, dt, false); Assert.IsFalse(c.HasDrop, "walk back to it: it is yours again"); Assert.AreEqual(2, c.Coal); Assert.AreEqual(1, c.Ore);
+            // heat: the fire fills an empty meter in ring1_warm_refill_s, a far warm light in explore_spot_refill_s
+            var f = new ExploreCold { Warm = 0f }; pos = w.Fire + new Vector3(1f, 0f, 0f); for (float t = 0f; t < Knobs.Get("ring1_warm_refill_s", 10f) + 0.2f; t += dt) f.Tick(w, ref pos, dt, false);
+            Assert.AreEqual(max, f.Warm, 0.5f);
+            var s = new ExploreCold { Warm = 0f }; pos = chain[0].p + new Vector3(3f, 0f, 3f); for (float t = 0f; t < K("spot_refill_s") * 0.5f - 1e-3f; t += dt) s.Tick(w, ref pos, dt, false);
+            Assert.AreEqual(max * 0.5f, s.Warm, 1.5f, "slowly"); Assert.Greater(K("spot_refill_s"), Knobs.Get("ring1_warm_refill_s", 10f) * 2f);
+            Assert.AreEqual(ExploreCold.MaxHp, s.Hp, 1.5f, "one empty tick at most");
+            Knobs.Set("explore_cold_on", 0f); var off = new ExploreCold(); pos = mid; for (float t = 0f; t < 200f; t += 0.5f) off.Tick(w, ref pos, 0.5f, false);
+            Assert.AreEqual(max, off.Warm, "knob off: no cold at all"); Assert.AreEqual(0, off.Deaths);
+        }
+
+        // EXP-5: a reason to go. Hold right mouse at a seam: one lump per ring1_mine_s, into the ring1_sack_cap sack
+        [Test]
+        public void Seams_AreMinedByHolding_UpToTheSack()
+        {
+            var w = One; var chain = w.Lands.FindAll(l => l.warm); var ore = chain[chain.Count - 1]; var coal = chain.Find(l => l.seam == 1); float dt = 0.05f, one = Knobs.Get("ring1_mine_s", 3f);
+            var c = new ExploreCold(); var pos = coal.seamAt + new Vector3(1f, 0f, 0f);
+            for (float t = 0f; t < one * 2f + 0.2f; t += dt) c.Tick(w, ref pos, dt, true);
+            Assert.AreEqual(2, c.Coal); Assert.AreEqual(0, c.Ore);
+            for (float t = 0f; t < one + 0.2f; t += dt) c.Tick(w, ref pos, dt, false);
+            Assert.AreEqual(2, c.Coal, "not holding: nothing");
+            pos = ore.seamAt + new Vector3(0f, 0f, 1f); c.Warm = ExploreCold.Max;
+            for (float t = 0f; t < one * (ExploreCold.Cap + 3); t += dt) { c.Tick(w, ref pos, dt, true); c.Warm = ExploreCold.Max; }
+            Assert.AreEqual(ExploreCold.Cap, c.Load, "the sack is full"); Assert.AreEqual(ExploreCold.Cap - 2, c.Ore);
+            pos = ore.seamAt + new Vector3(K("seam_reach_m") + 2f, 0f, 0f); Assert.AreEqual(0, ExploreCold.SeamAt(w, pos), "out of reach");
+        }
+
+        // EXP-5: the whole trip on seed 1 by the stand-in. Warming at each light it comes home with a full sack and a thin margin;
+        // straight out to the ore and back without warming it dies
+        [Test]
+        public void Trip_Seed1_LightToLightIsSurvivedThinly_StraightOutAndBackKills()
+        {
+            var log = new List<ExploreTrip.Stop>(); var c = ExploreTrip.Run(One, true, log);
+            Assert.AreEqual(0, c.Deaths, ExploreTrip.Why); Assert.Greater(c.FullAt, 0f, "a full sack back at the fire"); Assert.AreEqual(ExploreCold.Cap, c.Load);
+            Assert.Greater(c.Coal, 0); Assert.Greater(c.Ore, 0);
+            Assert.That(c.MinShare, Is.InRange(0.1f, 0.3f), "about 20% warmth left at the worst point");
+            Assert.That(c.FullAt, Is.InRange(240f, 480f), "a trip of some minutes");
+            var d = ExploreTrip.Run(One, false, null);
+            Assert.GreaterOrEqual(d.Deaths, 1, "no warming: the cold kills"); Assert.Less(d.FullAt, 0f);
         }
 
         // EXP-4: the far fog opens now and then, and is shut most of the time

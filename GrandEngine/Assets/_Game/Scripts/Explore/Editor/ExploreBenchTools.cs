@@ -73,6 +73,92 @@ namespace GrandEngine.Explore
             Debug.Log($"EXP3 world: relief off the ridge {hi - lo:0.0} m ({lo:0.0} to {hi:0.0}); lake {W.LakeY:0.0} m; hill top {W.Sample(W.HillTop.x, W.HillTop.y):0.0} m, radius {hill.r:0} m; view point {W.Sample(W.View.x, W.View.y):0.0} m, {(W.View - W.Lake).magnitude - W.LakeR:0} m from the ice; bowl {W.Sample(W.Valley.x, W.Valley.y):0.0} m; bumps {W.Bumps.Count}; flake shader {(Resources.Load<Shader>("Explore/ExploreFlake") ? "found in Resources" : "MISSING")}");
         }
 
+        // EXP-5: the walk out is a game. Numbers: seeds 1 to 5 (the route, what the start and the hill top can see, the whole trip by
+        // the stand-in with and without warming up). Stills on the bench seed: the start looking out, each warm spot, the seam, the
+        // worst-cold moment with the frost and the bars, the colossus from the top
+        public static void Exp5Numbers()
+        {
+            Knobs.Reload(); Vector2 XZ(Vector3 p) => new Vector2(p.x, p.z); float need = K("glow_seen");
+            for (int seed = 1; seed <= 5; seed++)
+            {
+                var w = Make(seed); var fire = XZ(w.Fire); Vector3 eye = w.Fire + Vector3.up * 1.7f, top = new Vector3(w.HillTop.x, w.Sample(w.HillTop.x, w.HillTop.y) + 1.7f, w.HillTop.y);
+                int fromStart = 0, fromTop = 0; string s = ""; Vector2 prev = fire; int i = 0;
+                foreach (var l in w.Lands)
+                {
+                    float a = w.LightSeen(eye, l.light), b2 = w.LightSeen(top, l.light); if (a >= need) fromStart++; if (b2 >= need) fromTop++;
+                    var from = l.warm ? prev : fire; float near = float.MaxValue; if (!l.warm) { foreach (var m in w.Lands) if (m.warm) near = Mathf.Min(near, (XZ(m.p) - XZ(l.p)).magnitude); near = Mathf.Min(near, (fire - XZ(l.p)).magnitude); }
+                    s += $"\n   {i++} {(l.kind == LMast ? "mast" : l.kind == LRing ? "ring" : "wreck")}{(l.warm ? "" : " (LIES, cold)")}{(l.seam == 1 ? " +coal" : l.seam == 2 ? " +ore" : "")}: {(XZ(l.p) - fire).magnitude:0} m from the fire, {(l.warm ? $"leg {(XZ(l.p) - prev).magnitude:0} m" : $"nearest heat {near:0} m")}, light seen from the start {a:0.00}, from the hill top {b2:0.00}, walkable {w.Walkable(fire, XZ(l.p))}";
+                    if (l.warm) prev = XZ(l.p);
+                }
+                var log = new System.Collections.Generic.List<ExploreTrip.Stop>(); var c = ExploreTrip.Run(w, true, log); string t = "";
+                foreach (var st in log) t += $"\n   {st.name}: t {st.t:0} s, walked {st.walked:0} m, warmth on arrival {st.share * 100f:0}%, on leaving {st.leftShare * 100f:0}%";
+                var log2 = new System.Collections.Generic.List<ExploreTrip.Stop>(); var c2 = ExploreTrip.Run(w, false, log2); string t2 = "";
+                foreach (var st in log2) t2 += $"\n   {st.name}: t {st.t:0} s, walked {st.walked:0} m, warmth {st.share * 100f:0}%";
+                Debug.Log($"EXP5 seed {seed}: {w.Lands.Count} far things (route tier {w.RouteTier}, dice go {w.RouteGo}); lights findable from the start {fromStart}, from the hill top {fromTop} (hill top {(w.HillTop - fire).magnitude:0} m from the fire){s}\n  TRIP with warming: deaths {c.Deaths}, sack {c.Coal} coal + {c.Ore} ore, full sack home at {c.FullAt:0} s, lowest warmth {c.MinShare * 100f:0}%{(c.FullAt < 0f ? " WHY " + ExploreTrip.Why : "")}{t}\n  TRIP straight to the ore and back, no warming: deaths {c2.Deaths}{(c2.Deaths > 0 ? $", fell {(XZ(c2.DiedAt) - fire).magnitude:0} m from the fire at {c2.Clock:0} s" : "")}, lowest warmth {c2.MinShare * 100f:0}%{t2}");
+            }
+        }
+        public static void Exp5()
+        {
+            Exp5Numbers();
+            EditorSceneManager.OpenScene(ScenePath);
+            var b = Object.FindAnyObjectByType<ExploreBench>(); b.Build(); var W = b.W; int Wd = 1280, Ht = 720;
+            var rt = new RenderTexture(Wd, Ht, 24); var tex = new Texture2D(Wd, Ht, TextureFormat.RGBA32, false);
+            void Shot(string name, bool hud = true)
+            {
+                b.Follow(); b.cam.targetTexture = rt; b.cam.Render(); RenderTexture.active = rt;
+                if (hud) // the frost and the two bars are drawn by OnGUI in play; here the same calls onto the still
+                {
+                    GL.PushMatrix(); GL.LoadPixelMatrix(0, Wd, Ht, 0);
+                    if (b.FrostK > 0.002f) { var c = GrandEngine.Feel.Feel.FrostTint; Graphics.DrawTexture(GrandEngine.Feel.Feel.FrostRect(Wd, Ht, b.FrostK), GrandEngine.Feel.Feel.EdgeTex(true), new Rect(0, 0, 1, 1), 0, 0, 0, 0, c * 0.5f); }
+                    b.DrawCold((r, c) => Graphics.DrawTexture(r, Texture2D.whiteTexture, new Rect(0, 0, 1, 1), 0, 0, 0, 0, c * 0.5f), Wd, Ht);
+                    GL.PopMatrix();
+                }
+                tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; b.cam.targetTexture = null;
+                if (name != null) System.IO.File.WriteAllBytes("../reports/playtest/2026-12-10_exp5_" + name + ".png", tex.EncodeToPNG());
+                var f = b.Walker.position; Debug.Log($"EXP5 still {name}: at {f}, warmth {b.Cold.Share * 100f:0}%, health {b.Cold.Hp:0}, frost {b.Cold.Frost:0.00}, sack {b.Cold.Coal} coal {b.Cold.Ore} ore, far fog thin {Thin(b.T):0.00}");
+            }
+            Vector2 XZ(Vector3 p) => new Vector2(p.x, p.z);
+            float Bear(Vector2 from, Vector2 to) => Radar.Bearing(new Vector3(to.x - from.x, 0f, to.y - from.y));
+            void Go(Vector2 to, float yaw, float pitch, float t = 20f)
+            {
+                var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; b.Put(new Vector3(to.x, 0f, to.y) - fwd * 9f); b.Yaw = yaw; b.Pitch = pitch; b.T = t; // T 20: the far fog is closed
+                b.Cold = new ExploreCold(); for (int i = 0; i < 45; i++) b.Tick(1f / 30f, Vector2.up, Vector2.zero, false, false, false);
+            }
+            Vector2 Off(Vector2 from, Vector2 to, float back) => to + (from - to).normalized * back; // a place `back` metres short of `to`, on the way from `from`
+            void Steady(Land l) { if (l.kind != LMast) return; float per = K("lmast_blink_s"), t = (0.25f - (l.p.x * 0.37f) % 1f + 1f) * per; for (int i = 0; i < 80 && Thin(t) > 0.01f; i++) t += per; b.T = t; } // the mast's blink at its brightest, the far fog closed
+            var fire = XZ(W.Fire); var chain = W.Lands.FindAll(l => l.warm); var liar = W.Lands.Find(l => !l.warm);
+            Go(fire, 0f, 2f); Shot(null);
+            if (chain.Count > 0) { var l0 = XZ(chain[0].p); Go(fire + (l0 - fire).normalized * 4f, Bear(fire, l0), 3f); Steady(chain[0]); Shot("01_start_out"); }
+            Go(fire + new Vector2(-6f, -9f), Bear(fire + new Vector2(-6f, -9f), fire), 10f); Shot("02_start_fire");
+            Vector2 prev = fire; int n = 0;
+            foreach (var l in chain)
+            {
+                var p = XZ(l.p); var at = Off(prev, p, l.kind == LMast ? 60f : 48f); Go(at, Bear(at, p), l.kind == LMast ? -8f : -2f); Steady(l); Shot($"0{3 + n}_warm_spot_{n + 1}"); n++;
+                if (l.seam != 0) { var sp = XZ(l.seamAt); var a2 = Off(p, sp, -1.5f); Go(a2, Bear(a2, sp), 16f); for (int i = 0; i < 150; i++) b.Tick(1f / 30f, Vector2.zero, Vector2.zero, false, false, false, true); Shot(l.seam == 1 ? "06_seam_coal" : "07_seam_ore"); }
+                prev = p;
+            }
+            if (liar.p != Vector3.zero) { var p = XZ(liar.p); float best = float.MaxValue; Vector2 from = fire; foreach (var m in chain) if ((XZ(m.p) - p).magnitude < best) { best = (XZ(m.p) - p).magnitude; from = XZ(m.p); } if ((fire - p).magnitude < best) from = fire; var at = Off(from, p, 60f); Go(at, Bear(at, p), -8f); Steady(liar); Shot("08_the_light_that_lies"); }
+            if (chain.Count > 1) // the worst cold: the last of the longest leg, walked for real from the light before it
+            {
+                int worst = 1; for (int i = 1; i < chain.Count; i++) if ((XZ(chain[i].p) - XZ(chain[i - 1].p)).magnitude > (XZ(chain[worst].p) - XZ(chain[worst - 1].p)).magnitude) worst = i;
+                Vector2 a = XZ(chain[worst - 1].p), c = XZ(chain[worst].p); float yaw = Bear(a, c);
+                var a1 = a + (c - a).normalized * 11f; b.Put(new Vector3(a1.x, 0f, a1.y)); b.Yaw = yaw; b.Pitch = 3f; b.T = 20f; b.Cold = new ExploreCold(); for (int i = 0; i < 6; i++) b.Tick(1f / 30f, Vector2.up, Vector2.zero, false, false, false);
+                Shot("09_leg_light_ahead"); Debug.Log($"EXP5 leg {worst}: {(c - a).magnitude:0} m; the light ahead seen {W.LightSeen(b.cam.transform.position, chain[worst].light):0.00}");
+                for (int i = 0; i < 4000 && (XZ(b.Walker.position) - c).magnitude > K("spot_warm_m") + 14f; i++) { b.Yaw = Bear(XZ(b.Walker.position), c); b.Tick(1f / 30f, Vector2.up, Vector2.zero, false, false, false); }
+                Steady(chain[worst]); Shot("10_worst_cold");
+                for (int i = 0; i < 4000 && b.Cold.Deaths == 0; i++) b.Tick(1f / 30f, Vector2.zero, Vector2.zero, false, false, false); // stand in the cold till you fall (not the light's circle): the sack and the wake
+                Debug.Log($"EXP5 stood still short of the light: fell after {b.Cold.Clock:0} s in all, deaths {b.Cold.Deaths}");
+            }
+            var top = W.HillTop; float away = W.HillTop.y < W.RidgeZ(W.HillTop.x) ? 180f : 0f;
+            Go(top, away + 60f, 2f); if (b.Col != null) { var f = b.Walker.position; var dir = Quaternion.Euler(0f, away + 60f, 0f) * Vector3.forward; b.Col.Place(f + dir * K("colossus_far_m"), away + 150f); float t0 = b.T; for (float t = 0f; t < 6f; t += 1f / 30f) b.Col.Tick(1f / 30f, f); b.T = t0; }
+            Shot("11_colossus_top_closed"); int g0 = b.Groans;
+            for (int i = 0; i < 4; i++) { b.T = K("colossus_show_s") * (0.1f + 0.1f * i); b.Tick(1f / 30f, Vector2.zero, Vector2.zero, false, false, false); }
+            b.T = K("colossus_show_s") * 0.5f; Shot("12_colossus_top_open"); Debug.Log($"EXP5 the far sound played {b.Groans - g0} time(s) as the fog opened");
+            float bl = chain.Count > 0 ? Bear(top, XZ(chain[0].p)) : 0f; Go(top, bl, 6f); if (chain.Count > 0) Steady(chain[0]); Shot("13_top_snow_and_lights");
+            Go(top, Bear(top, W.Lake), 10f); Shot("14_top_lake_snow");
+            Debug.Log("EXP5 stills done");
+        }
+
         // EXP-4: a reason to climb, a reason to be afraid. Stills: the hill top three ways, a far light with no shape from the ground,
         // the colossus from the top and from the ground (fog closed, fog thinned), the horizon, the rock in beds
         public static void Exp4()

@@ -33,7 +33,8 @@ namespace GrandEngine.Explore
         // explore_land_view_count stand where the big hill's top can see them (explore_land_view_min_m..max_m from it, on its side
         // of the ridge); the rest anywhere open. Solid = circles (x, z, radius) the walker cannot step into.
         public const int LMast = 0, LRing = 1, LWreck = 2;
-        public struct Land { public int kind; public Vector3 p; public float yaw; }
+        public struct Land { public int kind; public Vector3 p; public float yaw; public Vector3 light, seamAt; public bool warm; public int seam; } // EXP-5: its light, is it a real warm spot, its seam (0 none, 1 coal, 2 ore)
+        public Vector3 Fire; public int RouteTier, RouteGo; // EXP-5: the start fire; how far the route dice had to give way (0 = the full rule)
         public readonly List<Land> Lands = new();
         public readonly List<Vector3> Solid = new();
         // EXP-4: the fog thins with the camera's height: x1 up to explore_fog_high_from_m, x explore_fog_high_mult from explore_fog_high_full_m, eased
@@ -144,8 +145,104 @@ namespace GrandEngine.Explore
             return false;
         }
 
+        // EXP-5: can you stand here: not too steep, and pad clear of every trunk, big rock and far thing
+        public bool Free(float x, float z, float pad)
+        {
+            if (x < 1f || z < 1f || x > Size - 1f || z > Size - 1f || Slope(x, z) > Mathf.Tan(K("walk_slope_deg") * Mathf.Deg2Rad)) return false;
+            bool In(Vector3 c, float cr) => (x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) < cr * cr;
+            foreach (var t in Trees) if (In(t.p, t.w * 0.5f + pad)) return false;
+            foreach (var t in Rocks) if (t.h >= K("rock_block_m") && In(t.p, t.h * 0.5f + pad)) return false;
+            foreach (var c in Solid) if (In(new Vector3(c.x, 0f, c.y), c.z + pad)) return false;
+            return true;
+        }
+
+        // EXP-5: the walk out is a game. The far things stand as a chain from the start fire, each one explore_leg_m from the one
+        // before it along a straight walkable line and further out: a mast, then the wreck (a coal seam), then the ring (an ore seam).
+        // Each one's light is a warm spot. The last far thing is a second mast whose light lies: it hangs off the start or a chain
+        // link (the dice pick), one leg away, and is cold.
+        void MakeRoute(int seed)
+        {
+            int n = (int)K("land_count"); if (n <= 0) return;
+            System.Random d = null; float F() => (float)d.NextDouble(); int maxTier = 1;
+            float leg = K("leg_m"), jit = Mathf.Clamp01(K("leg_jitter")), gap = K("land_gap_m"), edge = K("land_edge_m"), clear = K("spot_clear_m") * 2f;
+            var s0 = new Vector2(Fire.x, Fire.z);
+            int chain = n >= 3 ? n - 1 : n; var nodes = new List<Vector2>();
+            // the dice try hard for the full rule (a full leg, well further out, its light in plain sight from the light before it),
+            // then give way a step at a time (tier 1: only a little further out; tier 2: a shorter leg, and the light may hide) so a
+            // rough seed still gets its route. RouteTier says how far it had to give.
+            bool Place(Vector2 from, float outFrom, int kind, bool warm, int seam, float legMul = 1f)
+            {
+                var eye = At(from) + Vector3.up * 1.7f;
+                for (int t = 0; t < 3000 * (maxTier + 1); t++)
+                {
+                    int tier = t / 3000; float j = tier >= 2 ? Mathf.Max(jit, 0.3f) : jit, outMin = outFrom < 0f ? 0f : tier == 3 ? leg * 0.6f : outFrom + leg * (tier == 0 ? K("leg_out") : 0.1f);
+                    float a = F() * 6.2832f, r = leg * legMul * Mathf.Lerp(1f - j, 1f, F()), yaw = F() * 360f; var p = from + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                    if (p.x < edge || p.y < edge || p.x > Size - edge || p.y > Size - edge || !Open(p, 25f) || (p - s0).magnitude < outMin) continue;
+                    if (Near(p, clear, true) || Near(p, 14f, false) || Slope(p.x, p.y) > 0.25f || !Straight(from, p)) continue;
+                    bool close = false; foreach (var l in Lands) close |= (new Vector2(l.p.x, l.p.z) - p).magnitude < Mathf.Min(gap, r * 0.9f); // (the light that lies hangs nearer its link than the gap)
+                    if (close) continue;
+                    if (tier < 2 && LightSeen(eye, At(p) + Vector3.up * LightUp(kind)) < K("glow_seen")) continue;
+                    RouteTier = Mathf.Max(RouteTier, tier);
+                    var ax = new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad)); var q3 = At(p); // ax: the thing's long axis on the ground
+                    var sm = p + new Vector2(ax.y, -ax.x) * K("seam_off_m"); if (seam != 0 && !Free(sm.x, sm.y, 3f)) continue; // the seam lies on open ground beside it
+                    Lands.Add(new Land { kind = kind, p = q3, yaw = yaw, warm = warm, seam = seam, light = q3 + Vector3.up * LightUp(kind), seamAt = At(sm) });
+                    AddSolid(kind, p, ax); nodes.Add(p); return true;
+                }
+                return false;
+            }
+            // a cornered chain (no room for the next link) throws the lot away and rolls again with fresh dice; after 8 goes it takes
+            // what the loosest rule gives (tier 3: the next link need not be further out)
+            int solid0 = Solid.Count;
+            for (int go = 0; go < 12; go++)
+            {
+                d = new System.Random(seed + 43 + go * 101); maxTier = go < 8 ? 1 : 3; RouteTier = 0; RouteGo = go;
+                Lands.Clear(); Solid.RemoveRange(solid0, Solid.Count - solid0); nodes.Clear(); nodes.Add(s0); bool ok = true;
+                for (int i = 0; ok && i < chain; i++)
+                {
+                    bool last = i == chain - 1; int kind = last ? LRing : i % 2 == 0 ? LMast : LWreck, seam = last ? 2 : chain > 1 && i == (chain - 1) / 2 ? 1 : 0;
+                    ok = Place(nodes[nodes.Count - 1], (nodes[nodes.Count - 1] - s0).magnitude, kind, true, seam);
+                }
+                if (ok && n >= 3) { maxTier = 3; var from = nodes[d.Next(Mathf.Max(1, nodes.Count - 1))]; ok = Place(from, -1f, LMast, false, 0, Mathf.Clamp(K("liar_leg"), 0.2f, 1f)); } // the light that lies: off the start or a link, never off the last
+                if (ok) return;
+            }
+        }
+        static float LightUp(int kind) => kind == LMast ? K("lmast_h_m") + 0.5f : kind == LRing ? K("ring_light_up_m") : K("wreck_light_up_m");
+        void AddSolid(int kind, Vector2 p, Vector2 ax)
+        {
+            if (kind == LMast) Solid.Add(new Vector3(p.x, p.y, K("lmast_w_m") * 0.6f));
+            if (kind == LRing) foreach (float sg in new[] { -1f, 1f }) { var q = p + ax * sg * K("ring_r_m") * 0.92f; Solid.Add(new Vector3(q.x, q.y, K("ring_tube_m"))); }
+            if (kind == LWreck) foreach (float sg in new[] { -0.3f, 0f, 0.3f }) { var q = p + ax * sg * K("wreck_len_m"); Solid.Add(new Vector3(q.x, q.y, K("wreck_len_m") * 0.14f)); }
+        }
+        // a straight line you can walk: inside the world, and no step of it near the walk limit
+        public bool Straight(Vector2 a, Vector2 b)
+        {
+            float max = Mathf.Tan(K("walk_slope_deg") * Mathf.Deg2Rad) * 0.85f; int n = Mathf.Max(2, Mathf.CeilToInt((b - a).magnitude / 2f));
+            for (int i = 0; i <= n; i++) { var q = Vector2.Lerp(a, b, i / (float)n); if (q.x < 2f || q.y < 2f || q.x > Size - 2f || q.y > Size - 2f || Slope(q.x, q.y) > max) return false; }
+            return true;
+        }
+        // EXP-5: how bright a light looks from an eye, 0..1: nothing if ground or a giant tree stands in the line, else what the bench's fog
+        // leaves of it (ExploreGlow: its fog end = the ground fog's end at the eye's height x explore_glow_reach)
+        public float LightSeen(Vector3 eye, Vector3 light)
+        {
+            float d = (light - eye).magnitude, s = K("fog_start_m"), end = Mathf.Max(s + 1f, K("fog_end_m")) * FogMult(eye.y) * K("glow_reach");
+            float k = Mathf.Pow(Mathf.Clamp01((d - s) / Mathf.Max(1f, end - s)), Mathf.Max(0.1f, K("fog_curve"))); if (k >= 1f) return 0f;
+            int n = Mathf.Max(8, Mathf.CeilToInt(d / 3f));
+            for (int i = 1; i < n; i++) { var q = Vector3.Lerp(eye, light, i / (float)n); if (Ground(q.x, q.z) > q.y) return 0f; }
+            float cs = K("crown_share"), cr = K("crown_r_share"); Vector2 a = new Vector2(eye.x, eye.z), ab = new Vector2(light.x - eye.x, light.z - eye.z);
+            foreach (var t in Trees)
+            {
+                var c = new Vector2(t.p.x, t.p.z); float u = Mathf.Clamp01(Vector2.Dot(c - a, ab) / Mathf.Max(1e-3f, ab.sqrMagnitude)), hd = (a + ab * u - c).magnitude, y = Mathf.Lerp(eye.y, light.y, u) - t.p.y;
+                if (y < 0f || y > t.h) continue;
+                float baseY = t.h * (1f - cs), rad = y < baseY ? t.w * 0.5f : Mathf.Max(t.w * 0.5f, cr * t.h * (1f - (y - baseY) / (cs * t.h)));
+                if (hd < rad) return 0f;
+            }
+            return 1f - k;
+        }
+
         void MakeLands(int seed)
         {
+            var st = Spots.Find(s => s.kind == Start).p; Fire = At(new Vector2(st.x + 3f, st.z + 2f));
+            if (K("route_on") > 0.5f) { MakeRoute(seed); return; }
             int n = (int)K("land_count"), inView = (int)K("land_view_count"); if (n <= 0) return;
             var d = new System.Random(seed + 43); float F() => (float)d.NextDouble();
             float gap = K("land_gap_m"), edge = K("land_edge_m"), v0 = K("land_view_min_m"), v1 = K("land_view_max_m"), clear = K("spot_clear_m") * 2f;
@@ -162,7 +259,7 @@ namespace GrandEngine.Explore
                     if (Near(p, clear, true) || Near(p, 14f, false)) continue;
                     bool close = false; foreach (var l in Lands) close |= (new Vector2(l.p.x, l.p.z) - p).magnitude < gap;
                     if (close) continue;
-                    int kind = i % 4 == 3 ? LRing : i % 4; Lands.Add(new Land { kind = kind, p = At(p), yaw = yaw });
+                    int kind = i % 4 == 3 ? LRing : i % 4; var p3 = At(p); Lands.Add(new Land { kind = kind, p = p3, yaw = yaw, light = p3 + Vector3.up * LightUp(kind) });
                     var ax = new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad)); // the thing's long axis on the ground
                     if (kind == LMast) Solid.Add(new Vector3(p.x, p.y, K("lmast_w_m") * 0.6f));
                     if (kind == LRing) foreach (float sg in new[] { -1f, 1f }) { var q = p + ax * sg * K("ring_r_m") * 0.92f; Solid.Add(new Vector3(q.x, q.y, K("ring_tube_m"))); }

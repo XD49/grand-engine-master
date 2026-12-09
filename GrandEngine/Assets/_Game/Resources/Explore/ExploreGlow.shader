@@ -1,6 +1,6 @@
 // EXP-4: a light that shows through the fog further than its shape. A quad turned to the camera at the object's origin, drawn additive.
 // It is never smaller on screen than _Size.y (share of the screen's height), so a far light stays a point you can see; its own fog end is the
-// bench's fog end, with the tall things' height gain, x _Size.z (x (1 + _Size.w x _ExpThin) when the far fog thins). _Blink = (period s, phase 0..1, floor 0..1, sharpness); period 0 = steady.
+// bench's fog end x _Size.z (x (1 + _Size.w x _ExpThin) when the far fog thins). _Blink = (period s, phase 0..1, floor 0..1, sharpness); period 0 = steady.
 // _ExpFog = (start, end, ..), _ExpFogCurve, _ExpT (the bench's clock), _ExpThin, set by ExploreBench.
 Shader "GrandEngine/ExploreGlow"
 {
@@ -28,8 +28,8 @@ Shader "GrandEngine/ExploreGlow"
             }
             half4 f (v2f i) : SV_Target
             {
-                float r = length(i.uv); float a = (exp(-r * r * 9) + 0.22 * exp(-r * r * 2.2)) * saturate(1 - r);
-                float end = _ExpFog.y * (1 + max(0, i.y - _ExpFog.w) / max(0.01, _ExpFog.z)) * _Size.z * (1 + _Size.w * _ExpThin);
+                float r = length(i.uv); float a = (exp(-r * r * 9) + 0.34 * exp(-r * r * 1.6)) * saturate(1.15 - 1.15 * r); // EXP-5: a wider, softer halo round the core
+                float end = _ExpFog.y * _Size.z * (1 + _Size.w * _ExpThin); // EXP-5: the same reach for a low light as for a high one (ExploreWorld.LightSeen is this rule)
                 float k = pow(saturate((i.d - _ExpFog.x) / max(1, end - _ExpFog.x)), max(0.1, _ExpFogCurve));
                 float b = _Blink.x > 0 ? lerp(_Blink.z, 1, pow(0.5 + 0.5 * sin(6.2832 * (_ExpT / _Blink.x + _Blink.y)), max(0.1, _Blink.w))) : 1;
                 return half4(_BaseColor.rgb * a * b * (1 - k), 1);
