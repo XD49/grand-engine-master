@@ -24,3 +24,5 @@ Art for Grand Engine is low poly with low-resolution realistic PBR textures (abo
 See [[engine-camera-cutaway]], [[cards-need-visuals]].
 
 **12-09 ~14:30, director:** our hard square pixels (nearest filter) are not the PS2 look; PS2 textures are smooth-filtered (bilinear), hard pixels are PS1. Painting by hand onto Tripo auto-UVs gives jagged, misplaced paint: fix the art workflow before more fixes ("or else they will waste a lot of token"). Lead stopped the paint fixes and proposed a one-model workflow test; not approved yet.
+
+**12-09 ~15:15, director: "Agree with new art workflow."** Approved recipe for Tripo models: bilinear filtering (no hard pixels), re-unwrap into clean even-density islands and bake the Tripo texture across before any painting, details as separate hand-built parts with their own UVs, no 16-colour step. First test = home heat source (WF-1); nothing else is painted until he has seen that sheet.
