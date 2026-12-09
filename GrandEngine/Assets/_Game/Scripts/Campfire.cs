@@ -75,6 +75,7 @@ namespace GrandEngine
             if (r && Application.isPlaying) { r.material.EnableKeyword("_EMISSION"); r.material.SetColor("_EmissionColor", new Color(4f, 1.6f, 0.3f)); }
             glow = new GameObject("Glow").AddComponent<Light>(); glow.transform.SetParent(transform, false); glow.transform.localPosition = Vector3.up * 1.2f;
             glow.type = LightType.Point; glow.color = new Color(1f, 0.55f, 0.25f); glow.range = Campfire.WarmM * 1.5f; glow.intensity = 1.8f;
+            FireGlow.Make(transform, transform.position + Vector3.up * 0.5f, () => F != null && F.Lit, () => F != null ? F.FuelK : 0f); // WX-2 (Coder 3): the halo through the fog, behind wx_fire_cue_on
         }
         protected override void Draw(float dt)
         {

@@ -44,6 +44,15 @@ namespace GrandEngine.Tests
             CamAt(Vector3.zero, 20f); g.Tick(); Assert.IsFalse(g.Shown, "off: no glow"); Assert.IsFalse(g.R.enabled);
         }
 
+        [Test] public void Campfire_has_the_glow_too()
+        {
+            Knobs.Set("wx_fire_cue_on", 1f); Knobs.Set("wx_glow_flicker", 0f);
+            var f = Campfire.Make(new Vector2Int(O.x + 30, O.y + 30)); var v = Views.Get(f.id);
+            Assert.IsNotNull(v, "the campfire has a view"); var g = v.GetComponentInChildren<FireGlow>(true); Assert.IsNotNull(g, "and a fire glow");
+            f.on = true; f.burnLeft = Campfire.BurnS; CamAt(g.transform.position, 25f); g.Tick(); Assert.IsTrue(g.Shown, "lit at 25 m: seen");
+            f.on = false; f.burnLeft = 0f; g.Tick(); Assert.IsFalse(g.Shown, "out: none");
+        }
+
         [Test] public void Glow_by_distance_fuel_and_fire()
         {
             Knobs.Set("wx_fire_cue_on", 1f); Knobs.Set("wx_glow_flicker", 0f);
