@@ -1,0 +1,459 @@
+BTHU [0.00 min] [boot] TEXT SleepFade.Shows: "Slept. The world is kept."
+BTHU [0.00 min] [boot] TEXT prompt: "Fire: burning"
+BTHU [0.05 min] [boot] knobs: start_zero 1 art_props 1 hud_lean 1 weather 1 look_v2 1 sleep_night 1 sleep_factory 1 | auto_take 0 raider5 0 inv 0 turret 0 storm 0 save_load 1
+BTHU [0.05 min] [boot] start: zero True, fire lit True fuel 87 s 3.4 m away, warm here True, warmth 90 s, slots 0/10 wood 0 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10, spots 103, weather t 3 s (day 1200 s), light 1.00
+BTHU [0.05 min] [1_wake] ---- 1_wake
+BTHU [0.08 min] [1_wake] STILL 1_wake: prompt "Fire: burning" warmth 90 s, slots 0/10 wood 0 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [0.08 min] [2_bare_hands] ---- 2_bare_hands
+BTHU [0.08 min] [2_bare_hands]   -> Logs 5 m away (7 m from home)
+BTHU [0.10 min] [2_bare_hands] TEXT prompt: "E: Take"   (full: "Hold E: take logs")
+BTHU [0.10 min] [2_bare_hands] STILL 2a_log_pile: prompt "E: Take" warmth 89 s, slots 0/10 wood 0 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [0.11 min] [2_bare_hands] TEXT prompt: "Fire: burning"
+BTHU [0.11 min] [2_bare_hands]   took Logs (1.7 s): slots 1/10 wood 1 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10; warmth 88
+BTHU [0.11 min] [2_bare_hands]   -> Logs 11 m away (9 m from home)
+BTHU [0.16 min] [2_bare_hands] TEXT prompt: "E: Take"   (full: "Hold E: take logs")
+BTHU [0.18 min] [2_bare_hands]   took Logs (3.9 s): slots 1/10 wood 2 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10; warmth 82
+BTHU [0.18 min] [2_bare_hands]   -> Logs 11 m away (10 m from home)
+BTHU [0.23 min] [2_bare_hands] TEXT prompt: "E: Take"   (full: "Hold E: take logs")
+BTHU [0.25 min] [2_bare_hands]   took Logs (4.1 s): slots 1/10 wood 3 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10; warmth 76
+BTHU [0.25 min] [2_bare_hands]   -> Logs 10 m away (18 m from home)
+BTHU [0.25 min] [2_bare_hands] TEXT Hud.pop: "NEW RECIPE"
+BTHU [0.25 min] [2_bare_hands] TEXT Hud.popSub: "Campfire"
+BTHU [0.26 min] [2_bare_hands] TEXT prompt: "Needs a pick"
+BTHU [0.29 min] [2_bare_hands] TEXT prompt: "Needs an axe"
+BTHU [0.75 min] [2_bare_hands] WARM UP: warmth 30 s at 17 m from home
+BTHU [0.76 min] [2_bare_hands] TEXT prompt: "Needs a pick"
+BTHU [0.79 min] [2_bare_hands] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [0.84 min] [2_bare_hands] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [0.94 min] [2_bare_hands]   warmed in 11 s: warmth 85
+BTHU [0.96 min] [2_bare_hands] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [0.99 min] [2_bare_hands] TEXT prompt: "Needs a pick"
+BTHU [1.02 min] [2_bare_hands] TEXT prompt: "Needs an axe"
+BTHU [1.61 min] [2_bare_hands]   STUCK at Logs: hint "Needs an axe", fits True, tool : skip
+BTHU [1.61 min] [2_bare_hands]   -> Logs 12 m away (13 m from home)
+BTHU [1.62 min] [2_bare_hands] WARM UP: warmth 30 s at 15 m from home
+BTHU [1.63 min] [2_bare_hands] TEXT prompt: "Needs a pick"
+BTHU [1.65 min] [2_bare_hands] TEXT prompt: "Needs an axe"
+BTHU [1.65 min] [2_bare_hands] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [1.69 min] [2_bare_hands] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [1.70 min] [2_bare_hands]   fed a fire 1 wood: lit False fuel 0 s
+BTHU [1.82 min] [2_bare_hands]   warmed in 12 s: warmth 85
+BTHU [1.86 min] [2_bare_hands] TEXT prompt: "E: Take"   (full: "Hold E: take logs")
+BTHU [1.89 min] [2_bare_hands]   took Logs (4.6 s): slots 1/10 wood 4 scrap 0 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10; warmth 85
+BTHU [1.89 min] [2_bare_hands]   -> Logs 10 m away (11 m from home)
+BTHU [1.89 min] [2_bare_hands] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [1.93 min] [2_bare_hands] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [2.02 min] [2_bare_hands] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [2.02 min] [2_bare_hands] fire before: lit True fuel 71 s
+BTHU [2.02 min] [2_bare_hands] fed the fire 2 wood: lit True fuel 71 s; slots 2/10 wood 5 scrap 1 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [2.02 min] [2_bare_hands]   -> Scrap 7 m away (8 m from home)
+BTHU [2.05 min] [2_bare_hands] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [2.06 min] [2_bare_hands]   took Scrap (2.7 s): slots 2/10 wood 3 scrap 2 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10; warmth 88
+BTHU [2.06 min] [2_bare_hands]   -> Scrap 4 m away (9 m from home)
+BTHU [2.07 min] [2_bare_hands] TEXT Hud.popSub: "Axe"
+BTHU [2.07 min] [2_bare_hands] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [2.09 min] [2_bare_hands]   took Scrap (1.4 s): slots 2/10 wood 3 scrap 3 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10; warmth 86
+BTHU [2.09 min] [2_bare_hands]   -> Scrap 8 m away (12 m from home)
+BTHU [2.09 min] [2_bare_hands] TEXT Hud.popSub: "Pick"
+BTHU [2.12 min] [2_bare_hands] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [2.14 min] [2_bare_hands]   took Scrap (3.1 s): slots 2/10 wood 3 scrap 4 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10; warmth 81
+BTHU [2.14 min] [2_bare_hands]   -> Scrap 12 m away (21 m from home)
+BTHU [2.20 min] [2_bare_hands] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [2.21 min] [2_bare_hands] TEXT prompt: "Needs an axe"
+BTHU [2.23 min] [2_bare_hands] STILL 2b_tree_no_axe: prompt "Needs an axe" warmth 73 s, slots 2/10 wood 3 scrap 5 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [2.23 min] [2_bare_hands] tree without the axe: hint "Needs an axe" tool why "Needs an axe"
+BTHU [2.23 min] [3_campfire] ---- 3_campfire
+BTHU [2.23 min] [3_campfire] MAKE campfire: Wood+Wood+Wood; shows True; can make True; bench why ""; slots 2/10 wood 3 scrap 5 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [2.25 min] [3_campfire]   made campfire in 1.0 s
+BTHU [2.25 min] [3_campfire] SET DOWN Campfire at 17 m from home
+BTHU [2.25 min] [3_campfire] my campfire: lit False fuel 0 s, warm by it False
+BTHU [2.27 min] [3_campfire] STILL 3_campfire: prompt "Needs an axe" warmth 70 s, slots 1/10 wood 0 scrap 5 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [2.27 min] [4_tools] ---- 4_tools
+BTHU [2.27 min] [4_tools]   -> Logs 9 m away (14 m from home)
+BTHU [2.31 min] [4_tools] TEXT prompt: "E: Take"   (full: "Hold E: take logs")
+BTHU [2.32 min] [4_tools]   took Logs (3.3 s): slots 2/10 wood 1 scrap 5 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10; warmth 65
+BTHU [2.32 min] [4_tools]   -> Logs 5 m away (16 m from home)
+BTHU [2.34 min] [4_tools] TEXT prompt: "E: Take"   (full: "Hold E: take logs")
+BTHU [2.36 min] [4_tools] MAKE axe_r1: Scrap+Scrap+Wood+Wood; shows True; can make True; bench why ""; slots 2/10 wood 2 scrap 5 coal 0 iron 0 bars 0 axe 0 pick 0 clips 0 ammo 10
+BTHU [2.37 min] [4_tools]   made axe_r1 in 1.0 s
+BTHU [2.37 min] [4_tools]   -> Snag 8 m away (19 m from home)
+BTHU [2.41 min] [4_tools] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [2.42 min] [4_tools] STILL 4a_chopping: prompt "E: Chop" warmth 56 s, slots 1/10 wood 0 scrap 3 coal 0 iron 0 bars 0 axe 1 pick 0 clips 0 ammo 10
+BTHU [2.49 min] [4_tools] STILL 4b_tree_felled: prompt "" warmth 50 s, slots 2/10 wood 6 scrap 3 coal 0 iron 0 bars 0 axe 1 pick 0 clips 0 ammo 10
+BTHU [2.49 min] [4_tools] MAKE pick: Scrap+Scrap+Scrap+Wood+Wood; shows True; can make True; bench why ""; slots 2/10 wood 6 scrap 3 coal 0 iron 0 bars 0 axe 1 pick 0 clips 0 ammo 10
+BTHU [2.50 min] [4_tools]   made pick in 1.0 s
+BTHU [2.50 min] [5_stove] ---- 5_stove
+BTHU [2.50 min] [5_stove]   -> Coal 8 m away (20 m from home)
+BTHU [2.54 min] [5_stove] TEXT prompt: "E: Take"   (full: "Hold E: take coal")
+BTHU [2.55 min] [5_stove] STILL 5a_coal: prompt "E: Take" warmth 44 s, slots 1/10 wood 4 scrap 0 coal 0 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10
+BTHU [2.56 min] [5_stove]   took Coal (3.1 s): slots 2/10 wood 4 scrap 0 coal 1 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 44
+BTHU [2.56 min] [5_stove]   -> Coal 15 m away (12 m from home)
+BTHU [2.62 min] [5_stove] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [2.67 min] [5_stove]   took Coal (6.7 s): slots 3/10 wood 4 scrap 2 coal 2 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 34
+BTHU [2.67 min] [5_stove]   -> Coal 24 m away (16 m from home)
+BTHU [2.68 min] [5_stove] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [2.71 min] [5_stove] WARM UP: warmth 30 s at 9 m from home
+BTHU [2.75 min] [5_stove] TEXT prompt: "E: Feed"   (full: "E: Feed (2/4)")
+BTHU [2.85 min] [5_stove]   warmed in 9 s: warmth 85
+BTHU [2.94 min] [5_stove] TEXT prompt: "E: Take"   (full: "Hold E: take coal")
+BTHU [2.95 min] [5_stove]   took Coal (5.9 s): slots 3/10 wood 4 scrap 2 coal 3 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 83
+BTHU [2.95 min] [5_stove]   -> Coal 12 m away (22 m from home)
+BTHU [3.01 min] [5_stove] TEXT prompt: "E: Take"   (full: "Hold E: take coal")
+BTHU [3.03 min] [5_stove]   took Coal (4.6 s): slots 3/10 wood 4 scrap 2 coal 4 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 76
+BTHU [3.03 min] [5_stove]   -> Coal 16 m away (36 m from home)
+BTHU [3.11 min] [5_stove] TEXT prompt: "E: Take"   (full: "Hold E: take coal")
+BTHU [3.12 min] [5_stove]   -> Scrap 17 m away (42 m from home)
+BTHU [3.22 min] [5_stove] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [3.23 min] [5_stove]   took Scrap (6.4 s): slots 3/10 wood 4 scrap 3 coal 5 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 58
+BTHU [3.23 min] [5_stove]   -> Scrap 17 m away (58 m from home)
+BTHU [3.32 min] [5_stove] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [3.34 min] [5_stove]   took Scrap (6.3 s): slots 3/10 wood 4 scrap 4 coal 5 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 48
+BTHU [3.34 min] [5_stove]   -> Scrap 11 m away (56 m from home)
+BTHU [3.39 min] [5_stove] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [3.39 min] [5_stove] WARM UP: warmth 43 s at 56 m from home
+BTHU [3.73 min] [5_stove] TEXT prompt: "E: Feed"   (full: "E: Feed (1/4)")
+BTHU [3.85 min] [5_stove]   warmed in 27 s: warmth 85
+BTHU [4.17 min] [5_stove] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [4.19 min] [5_stove]   took Scrap (20.4 s): slots 3/10 wood 4 scrap 5 coal 5 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 61
+BTHU [4.19 min] [5_stove]   -> Scrap 32 m away (56 m from home)
+BTHU [4.37 min] [5_stove] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [4.39 min] [5_stove] WARM UP: warmth 43 s at 55 m from home
+BTHU [4.39 min] [5_stove] TEXT Hud.popSub: "Stove"
+BTHU [4.54 min] [5_stove] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [4.65 min] [5_stove] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [4.72 min] [5_stove] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [4.84 min] [5_stove]   warmed in 27 s: warmth 85
+BTHU [4.84 min] [5_stove] MAKE stove_r1: Scrap+Scrap+Scrap+Scrap+Scrap+Scrap+Coal+Coal+Coal; shows True; can make True; bench why ""; slots 3/10 wood 4 scrap 6 coal 5 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10
+BTHU [4.91 min] [5_stove]   made stove_r1 in 4.0 s
+BTHU [4.91 min] [5_stove] stove in the sack: prompt "E: Feed" (set-down prompt "4: Stove")
+BTHU [4.91 min] [5_stove] SET DOWN HomeStove at 4 m from home
+BTHU [4.91 min] [5_stove] at the stove: hint "E: Feed (0/20)"
+BTHU [4.91 min] [5_stove] TEXT prompt: "Feeding"   (full: "Feeding (0/20)")
+BTHU [4.92 min] [5_stove] stove: lit True fuel 120 s, LitT 0.0, slots 2/10 wood 4 scrap 0 coal 1 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; bench row shows True
+BTHU [4.94 min] [5_stove] STILL 5b_stove_lit: prompt "Feeding" warmth 90 s, slots 1/10 wood 3 scrap 0 coal 0 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10
+BTHU [4.94 min] [5_stove]   -> Scrap 8 m away (10 m from home)
+BTHU [4.95 min] [5_stove] TEXT prompt: "E: Feed"   (full: "E: Feed (3/20)")
+BTHU [4.96 min] [5_stove] TEXT prompt: "Click: Open"   (full: "Click: open the chest   Hold right mouse: pick up")
+BTHU [4.98 min] [5_stove] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [4.99 min] [5_stove]   took Scrap (3.1 s): slots 2/10 wood 2 scrap 1 coal 0 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 90
+BTHU [4.99 min] [5_stove]   -> Scrap 11 m away (11 m from home)
+BTHU [5.04 min] [5_stove] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [5.06 min] [5_stove]   took Scrap (4.0 s): slots 2/10 wood 2 scrap 2 coal 0 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 90
+BTHU [5.06 min] [5_stove]   -> Scrap 13 m away (19 m from home)
+BTHU [5.10 min] [5_stove] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [5.19 min] [5_stove] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [5.20 min] [5_stove]   took Scrap (8.7 s): slots 2/10 wood 8 scrap 3 coal 0 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 80
+BTHU [5.20 min] [5_stove]   -> Scrap 14 m away (28 m from home)
+BTHU [5.27 min] [5_stove] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [5.29 min] [5_stove]   took Scrap (5.0 s): slots 2/10 wood 8 scrap 4 coal 0 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 72
+BTHU [5.29 min] [5_stove]   -> Crate 12 m away (37 m from home)
+BTHU [5.29 min] [5_stove] TEXT Hud.popSub: "Bunk"
+BTHU [5.35 min] [5_stove] TEXT prompt: "E: Open"   (full: "Hold E: open the crate")
+BTHU [5.39 min] [5_stove]   took Crate (6.0 s): slots 3/10 wood 8 scrap 5 coal 2 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 63
+BTHU [5.39 min] [5_stove]   -> Scrap 15 m away (50 m from home)
+BTHU [5.47 min] [5_stove] TEXT prompt: "E: Take"   (full: "Hold E: take coal")
+BTHU [5.48 min] [5_stove] MAKE bench_r1: Scrap+Scrap+Scrap+Scrap+Scrap+Scrap+Wood+Wood; shows True; can make True; bench why ""; slots 3/10 wood 8 scrap 6 coal 2 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10
+BTHU [5.51 min] [5_stove]   made bench_r1 in 2.0 s
+BTHU [5.78 min] [5_stove] TEXT prompt: "E: Feed"   (full: "E: Feed (3/20)")
+BTHU [5.78 min] [5_stove] SET DOWN Bench at 8 m from home
+BTHU [5.78 min] [6_raid_and_ore] ---- 6_raid_and_ore
+BTHU [5.78 min] [6_raid_and_ore]   -> Scrap 16 m away (12 m from home)
+BTHU [5.83 min] [6_raid_and_ore] TEXT prompt: "Fire: burning"
+BTHU [5.87 min] [6_raid_and_ore] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [5.88 min] [6_raid_and_ore]   took Scrap (6.1 s): slots 3/10 wood 6 scrap 1 coal 2 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 88
+BTHU [5.88 min] [6_raid_and_ore]   -> Scrap 16 m away (26 m from home)
+BTHU [5.94 min] [6_raid_and_ore] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [5.97 min] [6_raid_and_ore] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [5.99 min] [6_raid_and_ore]   took Scrap (6.1 s): slots 3/10 wood 6 scrap 2 coal 2 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 79
+BTHU [5.99 min] [6_raid_and_ore]   -> Scrap 13 m away (33 m from home)
+BTHU [6.05 min] [6_raid_and_ore] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [6.07 min] [6_raid_and_ore]   took Scrap (4.9 s): slots 3/10 wood 6 scrap 3 coal 2 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 71
+BTHU [6.07 min] [6_raid_and_ore]   -> Scrap 10 m away (39 m from home)
+BTHU [6.11 min] [6_raid_and_ore] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [6.13 min] [6_raid_and_ore]   took Scrap (3.6 s): slots 3/10 wood 6 scrap 4 coal 2 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 66
+BTHU [6.13 min] [6_raid_and_ore]   -> Scrap 19 m away (42 m from home)
+BTHU [6.23 min] [6_raid_and_ore] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [6.25 min] [6_raid_and_ore]   took Scrap (7.2 s): slots 3/10 wood 6 scrap 5 coal 2 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 55
+BTHU [6.25 min] [6_raid_and_ore]   -> Crate 21 m away (40 m from home)
+BTHU [6.36 min] [6_raid_and_ore] TEXT prompt: "E: Open"   (full: "Hold E: open the crate")
+BTHU [6.41 min] [6_raid_and_ore] TEXT Hud.popSub: "Bench"
+BTHU [6.50 min] [6_raid_and_ore] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [6.53 min] [6_raid_and_ore] WARM UP: warmth 30 s at 19 m from home
+BTHU [6.54 min] [6_raid_and_ore] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [6.60 min] [6_raid_and_ore] TEXT prompt: "Click: Open"   (full: "Click: open the chest   Hold right mouse: pick up")
+BTHU [6.62 min] [6_raid_and_ore] TEXT prompt: "E: Feed"   (full: "E: Feed (3/20)")
+BTHU [6.69 min] [6_raid_and_ore]   warmed in 10 s: warmth 85
+BTHU [6.69 min] [6_raid_and_ore] PACK at the stove: hint "E: Feed (3/20)" (lean "E: Feed"); slots 3/10 wood 9 scrap 6 coal 2 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10
+BTHU [6.69 min] [6_raid_and_ore] TEXT prompt: "Feeding"   (full: "Feeding (3/20)")
+BTHU [6.78 min] [6_raid_and_ore] TEXT prompt: "Click: Open"   (full: "Click: open the chest   Hold right mouse: pick up")
+BTHU [6.83 min] [6_raid_and_ore]   E at the stove for 8 s: slots 1/10 wood 0 scrap 6 coal 0 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; stove fuel 1686 s (14/20)
+BTHU [6.83 min] [6_raid_and_ore]   dropped wood with G (kept 0 for an ore camp): slots 1/10 wood 0 scrap 6 coal 0 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; piles on the ground 0
+BTHU [6.83 min] [6_raid_and_ore]   -> Snag 10 m away (8 m from home)
+BTHU [6.83 min] [6_raid_and_ore] TEXT prompt: "Stove: burning"
+BTHU [6.85 min] [6_raid_and_ore] TEXT prompt: "Fire out"   (full: "Fire out. Feed it wood")
+BTHU [6.87 min] [6_raid_and_ore] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [6.94 min] [6_raid_and_ore]   -> iron field 71 m from home; LitT 121
+BTHU [6.99 min] [6_raid_and_ore] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [7.08 min] [6_raid_and_ore] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [7.13 min] [6_raid_and_ore] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [7.37 min] [6_raid_and_ore] MAKE campfire: Wood+Wood+Wood; shows True; can make True; bench why ""; slots 2/10 wood 6 scrap 6 coal 0 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10
+BTHU [7.37 min] [6_raid_and_ore] TEXT prompt: "Right mouse: Mine"   (full: "Hold right mouse: mine iron (300 left)")
+BTHU [7.39 min] [6_raid_and_ore]   made campfire in 1.0 s
+BTHU [7.39 min] [6_raid_and_ore] SET DOWN Campfire at 66 m from home
+BTHU [7.39 min] [6_raid_and_ore] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [7.40 min] [6_raid_and_ore] ORE CAMP: campfire lit True fuel 90 s 6 m from the ore; slots 2/10 wood 2 scrap 6 coal 0 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10
+BTHU [7.40 min] [6_raid_and_ore] STILL 6c_ore_camp: prompt "E: Feed" warmth 57 s, slots 2/10 wood 2 scrap 6 coal 0 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10
+BTHU [7.41 min] [6_raid_and_ore] TEXT prompt: "Right mouse: Mine"   (full: "Hold right mouse: mine iron (300 left)")
+BTHU [7.44 min] [6_raid_and_ore] STILL 6a_mining_iron: prompt "Right mouse: Mine" warmth 66 s, slots 2/10 wood 2 scrap 6 coal 0 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10
+BTHU [7.84 min] [6_raid_and_ore] WARM UP: warmth 30 s at 70 m from home
+BTHU [7.86 min] [6_raid_and_ore] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [7.95 min] [6_raid_and_ore]   warmed in 6 s: warmth 85
+BTHU [7.96 min] [6_raid_and_ore] TEXT prompt: "Right mouse: Mine"   (full: "Hold right mouse: mine iron (300 left)")
+BTHU [8.07 min] [6_raid_and_ore] iron done (10): slots 3/10 wood 2 scrap 6 coal 0 iron 10 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 81
+BTHU [8.08 min] [6_raid_and_ore] TEXT Hud.popSub: "Sledge, Smelter"
+BTHU [8.09 min] [6_raid_and_ore] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [8.33 min] [6_raid_and_ore] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [8.39 min] [6_raid_and_ore] TEXT prompt: "E: Take"   (full: "Hold E: take logs")
+BTHU [8.40 min] [6_raid_and_ore] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [8.42 min] [6_raid_and_ore] TEXT prompt: "E: Take"   (full: "Hold E: take coal")
+BTHU [8.49 min] [6_raid_and_ore] TEXT prompt: "E: Feed"   (full: "E: Feed (12/20)")
+BTHU [8.49 min] [6_raid_and_ore] home with ore: slots 3/10 wood 2 scrap 6 coal 0 iron 10 bars 0 axe 1 pick 1 clips 0 ammo 10, warmth 84, LitT 214, raids 0
+BTHU [8.49 min] [7_smelter] ---- 7_smelter
+BTHU [8.51 min] [7_smelter] MAKE smelter_r1: Scrap+Scrap+Scrap+Scrap+Scrap+Scrap+Iron+Iron+Iron+Iron+Iron+Iron+Iron+Iron+Iron+Iron; shows True; can make True; bench why ""; slots 3/10 wood 2 scrap 6 coal 0 iron 10 bars 0 axe 1 pick 1 clips 0 ammo 10
+BTHU [8.54 min] [7_smelter]   made smelter_r1 in 2.0 s
+BTHU [8.54 min] [7_smelter] placed the smelter at (-5, 0)
+BTHU [8.54 min] [7_smelter]   -> Coal 11 m away (13 m from home)
+BTHU [8.59 min] [7_smelter] TEXT prompt: "E: Take"   (full: "Hold E: take coal")
+BTHU [8.61 min] [7_smelter]   took Coal (3.9 s): slots 2/10 wood 2 scrap 0 coal 1 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 88
+BTHU [8.61 min] [7_smelter]   -> Coal 18 m away (28 m from home)
+BTHU [8.62 min] [7_smelter] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [8.66 min] [7_smelter] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [8.70 min] [7_smelter] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [8.73 min] [7_smelter]   -> iron field 71 m from home; LitT 228
+BTHU [8.96 min] [7_smelter] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [8.96 min] [7_smelter]   ORE CAMP refuel: lit False fuel 0 s; slots 3/10 wood 2 scrap 1 coal 2 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10
+BTHU [8.99 min] [7_smelter] TEXT prompt: "Right mouse: Mine"   (full: "Hold right mouse: mine iron (300 left)")
+BTHU [9.20 min] [7_smelter] iron done (4): slots 4/10 wood 1 scrap 1 coal 2 iron 4 bars 0 axe 1 pick 1 clips 0 ammo 10; warmth 55
+BTHU [9.49 min] [7_smelter] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [9.53 min] [7_smelter] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [9.56 min] [7_smelter] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [9.62 min] [7_smelter] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [9.63 min] [7_smelter] fed the smelter iron 4 + coal 2: slots 4/10 wood 1 scrap 1 coal 2 iron 4 bars 0 axe 1 pick 1 clips 0 ammo 10
+BTHU [9.65 min] [7_smelter]   smelter: ore 4 coal 1 out 0 burn 0.94; bars in hand 0
+BTHU [9.66 min] [7_smelter] STILL 7a_smelter: prompt "E: Feed" warmth 87 s, slots 2/10 wood 1 scrap 1 coal 0 iron 0 bars 0 axe 1 pick 1 clips 0 ammo 10
+BTHU [9.68 min] [7_smelter] TEXT Hud.popSub: "Belt"
+BTHU [9.68 min] [7_smelter]   smelter: ore 3 coal 1 out 0 burn 0.84; bars in hand 1
+BTHU [9.72 min] [7_smelter]   smelter: ore 3 coal 1 out 0 burn 0.73; bars in hand 1
+BTHU [9.74 min] [7_smelter] TEXT Hud.popSub: "Gear"
+BTHU [9.76 min] [7_smelter]   smelter: ore 2 coal 1 out 0 burn 0.63; bars in hand 2
+BTHU [9.79 min] [7_smelter] TEXT Hud.popSub: "Burner arm"
+BTHU [9.80 min] [7_smelter]   smelter: ore 1 coal 1 out 0 burn 0.52; bars in hand 3
+BTHU [9.84 min] [7_smelter]   smelter: ore 0 coal 1 out 1 burn 0.42; bars in hand 3
+BTHU [9.84 min] [7_smelter] bars: 4 (smelter out 0); slots 3/10 wood 1 scrap 1 coal 0 iron 0 bars 4 axe 1 pick 1 clips 0 ammo 10
+BTHU [9.84 min] [7_smelter] TEXT Hud.popSub: "Clip"
+BTHU [9.88 min] [7_smelter] MAKE clip: IronBar+IronBar+IronBar+IronBar; shows True; can make True; bench why ""; slots 3/10 wood 1 scrap 1 coal 0 iron 0 bars 4 axe 1 pick 1 clips 0 ammo 10
+BTHU [9.90 min] [7_smelter]   made clip in 1.0 s
+BTHU [9.90 min] [7_smelter] CLIP MADE at game min 9.9: clips 1, ammo 10
+BTHU [9.91 min] [7_smelter] STILL 7b_clip: prompt "E: Feed" warmth 90 s, slots 3/10 wood 1 scrap 1 coal 0 iron 0 bars 0 axe 1 pick 1 clips 1 ammo 10
+BTHU [9.91 min] [8_drill] ---- 8_drill
+BTHU [9.91 min] [8_drill]   -> Scrap 25 m away (24 m from home)
+BTHU [9.96 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [10.00 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [10.12 min] [8_drill] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [10.13 min] [8_drill]   took Scrap (13.5 s): slots 3/10 wood 7 scrap 2 coal 0 iron 0 bars 0 axe 1 pick 1 clips 1 ammo 10; warmth 75
+BTHU [10.13 min] [8_drill]   -> Crate 15 m away (30 m from home)
+BTHU [10.20 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [10.21 min] [8_drill] TEXT prompt: "E: Open"   (full: "Hold E: open the crate")
+BTHU [10.25 min] [8_drill]   took Crate (6.9 s): slots 4/10 wood 8 scrap 2 coal 2 iron 0 bars 0 axe 1 pick 1 clips 1 ammo 10; warmth 64
+BTHU [10.25 min] [8_drill]   -> Scrap 13 m away (42 m from home)
+BTHU [10.32 min] [8_drill] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [10.33 min] [8_drill]   took Scrap (5.0 s): slots 4/10 wood 8 scrap 3 coal 2 iron 0 bars 0 axe 1 pick 1 clips 1 ammo 10; warmth 57
+BTHU [10.33 min] [8_drill]   -> Scrap 6 m away (46 m from home)
+BTHU [10.35 min] [8_drill] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [10.36 min] [8_drill]   took Scrap (2.0 s): slots 4/10 wood 8 scrap 4 coal 2 iron 0 bars 0 axe 1 pick 1 clips 1 ammo 10; warmth 54
+BTHU [10.36 min] [8_drill]   -> Scrap 19 m away (50 m from home)
+BTHU [10.47 min] [8_drill] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [10.48 min] [8_drill]   took Scrap (6.8 s): slots 4/10 wood 8 scrap 5 coal 2 iron 0 bars 0 axe 1 pick 1 clips 1 ammo 10; warmth 44
+BTHU [10.48 min] [8_drill]   -> Scrap 23 m away (50 m from home)
+BTHU [10.52 min] [8_drill] WARM UP: warmth 40 s at 48 m from home
+BTHU [10.70 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [10.75 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [10.81 min] [8_drill] TEXT prompt: "E: Feed"   (full: "E: Feed (9/20)")
+BTHU [10.89 min] [8_drill]   warmed in 22 s: warmth 85
+BTHU [10.98 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [11.19 min] [8_drill] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [11.21 min] [8_drill]   took Scrap (19.0 s): slots 4/10 wood 8 scrap 6 coal 2 iron 0 bars 0 axe 1 pick 1 clips 1 ammo 10; warmth 66
+BTHU [11.21 min] [8_drill]   -> Crate 10 m away (57 m from home)
+BTHU [11.25 min] [8_drill] TEXT prompt: "E: Open"   (full: "Hold E: open the crate")
+BTHU [11.29 min] [8_drill]   took Crate (5.0 s): slots 4/10 wood 9 scrap 6 coal 3 iron 0 bars 0 axe 1 pick 1 clips 1 ammo 10; warmth 59
+BTHU [11.29 min] [8_drill]   -> Crate 5 m away (55 m from home)
+BTHU [11.31 min] [8_drill] TEXT prompt: "E: Open"   (full: "Hold E: open the crate")
+BTHU [11.34 min] [8_drill]   took Crate (3.1 s): slots 4/10 wood 10 scrap 7 coal 3 iron 0 bars 0 axe 1 pick 1 clips 1 ammo 10; warmth 54
+BTHU [11.34 min] [8_drill]   -> Crate 18 m away (53 m from home)
+BTHU [11.44 min] [8_drill] TEXT prompt: "E: Open"   (full: "Hold E: open the crate")
+BTHU [11.46 min] [8_drill] WARM UP: warmth 43 s at 53 m from home
+BTHU [11.65 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [11.68 min] [8_drill] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [11.70 min] [8_drill] TEXT prompt: "Fire out"   (full: "Fire out. Feed it wood")
+BTHU [11.77 min] [8_drill] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [11.88 min] [8_drill]   warmed in 25 s: warmth 85
+BTHU [11.99 min] [8_drill] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [12.00 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [12.21 min] [8_drill] TEXT prompt: "E: Open"   (full: "Hold E: open the crate")
+BTHU [12.24 min] [8_drill]   took Crate (22.0 s): slots 6/10 wood 11 scrap 8 coal 4 iron 0 bars 0 axe 1 pick 1 clips 1 ammo 10; warmth 62
+BTHU [12.24 min] [8_drill]   -> Scrap 42 m away (52 m from home)
+BTHU [12.46 min] [8_drill] WARM UP: warmth 42 s at 50 m from home
+BTHU [12.77 min] [8_drill]   BLOCKED walking (6.1 m short): Furnace@Smelter, Ground@World; side-stepping
+BTHU [12.79 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [12.81 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [12.86 min] [8_drill]   warmed in 24 s: warmth 85
+BTHU [12.87 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [13.18 min] [8_drill] TEXT prompt: "E: Take"   (full: "Hold E: take scrap")
+BTHU [13.19 min] [8_drill]   -> Coal 4 m away (52 m from home)
+BTHU [13.21 min] [8_drill] TEXT prompt: "E: Take"   (full: "Hold E: take coal")
+BTHU [13.22 min] [8_drill]   took Coal (1.4 s): slots 6/10 wood 11 scrap 9 coal 5 iron 0 bars 0 axe 1 pick 1 clips 1 ammo 10; warmth 62
+BTHU [13.22 min] [8_drill]   -> Coal 29 m away (46 m from home)
+BTHU [13.32 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [13.39 min] [8_drill] TEXT prompt: "E: Take"   (full: "Hold E: take coal")
+BTHU [13.40 min] [8_drill]   took Coal (10.9 s): slots 6/10 wood 11 scrap 9 coal 6 iron 0 bars 0 axe 1 pick 1 clips 1 ammo 10; warmth 46
+BTHU [13.40 min] [8_drill]   -> Crate 16 m away (61 m from home)
+BTHU [13.44 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [13.44 min] [8_drill] WARM UP: warmth 42 s at 52 m from home
+BTHU [13.75 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [13.76 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [13.84 min] [8_drill]   warmed in 24 s: warmth 85
+BTHU [13.85 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [14.21 min] [8_drill] WARM UP: warmth 62 s at 58 m from home
+BTHU [14.55 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [14.56 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [14.67 min] [8_drill]   warmed in 28 s: warmth 85
+BTHU [14.68 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [14.91 min] [8_drill] WARM UP: warmth 56 s at 38 m from home
+BTHU [15.13 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [15.14 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [15.22 min] [8_drill]   warmed in 19 s: warmth 85
+BTHU [15.23 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [15.46 min] [8_drill] WARM UP: warmth 56 s at 38 m from home
+BTHU [15.69 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [15.70 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [15.77 min] [8_drill]   warmed in 19 s: warmth 85
+BTHU [15.78 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [16.01 min] [8_drill] WARM UP: warmth 56 s at 38 m from home
+BTHU [16.24 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [16.25 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [16.32 min] [8_drill]   warmed in 18 s: warmth 85
+BTHU [16.33 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [16.56 min] [8_drill] WARM UP: warmth 56 s at 38 m from home
+BTHU [16.79 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [16.80 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [16.87 min] [8_drill]   warmed in 19 s: warmth 85
+BTHU [16.88 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [17.11 min] [8_drill] WARM UP: warmth 56 s at 38 m from home
+BTHU [17.34 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [17.35 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [17.42 min] [8_drill]   warmed in 19 s: warmth 85
+BTHU [17.43 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [17.66 min] [8_drill] WARM UP: warmth 56 s at 38 m from home
+BTHU [17.89 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [17.90 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [17.97 min] [8_drill]   warmed in 19 s: warmth 85
+BTHU [17.99 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [18.22 min] [8_drill] WARM UP: warmth 56 s at 38 m from home
+BTHU [18.44 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [18.45 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [18.52 min] [8_drill]   warmed in 18 s: warmth 85
+BTHU [18.53 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [18.77 min] [8_drill] WARM UP: warmth 56 s at 38 m from home
+BTHU [18.99 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [19.00 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [19.07 min] [8_drill]   warmed in 18 s: warmth 85
+BTHU [19.08 min] [8_drill] TEXT prompt: "Click: Open"   (full: "Click: open the smelter   Hold right mouse: pick up")
+BTHU [19.44 min] [8_drill] TEXT prompt: "E: Open"   (full: "Hold E: open the crate")
+BTHU [19.48 min] [8_drill]   -> iron field 71 m from home; LitT 874
+BTHU [19.56 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [19.79 min] [8_drill] WARM UP: warmth 30 s at 24 m from home
+BTHU [19.83 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [19.85 min] [8_drill] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [19.86 min] [8_drill]   fed a fire 1 wood: lit False fuel 0 s
+BTHU [19.86 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [19.97 min] [8_drill]   warmed in 11 s: warmth 85
+BTHU [20.00 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [20.05 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [20.07 min] [8_drill]   BLOCKED walking (49.9 m short): Ground@World, TrunkCol@Spot_Snag; side-stepping
+BTHU [20.36 min] [8_drill] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [20.37 min] [8_drill]   ORE CAMP refuel: lit False fuel 0 s; slots 6/10 wood 10 scrap 11 coal 8 iron 0 bars 0 axe 1 pick 1 clips 1 ammo 10
+BTHU [20.37 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [20.40 min] [8_drill] TEXT prompt: "Right mouse: Mine"   (full: "Hold right mouse: mine iron (300 left)")
+BTHU [20.81 min] [8_drill] iron done (8): slots 7/10 wood 9 scrap 11 coal 8 iron 8 bars 0 axe 1 pick 1 clips 1 ammo 10; warmth 35
+BTHU [21.05 min] [8_drill] WARM UP: warmth 30 s at 31 m from home
+BTHU [21.13 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [21.18 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [21.19 min] [8_drill]   fed a fire 1 wood: lit True fuel 10 s
+BTHU [21.30 min] [8_drill]   warmed in 15 s: warmth 85
+BTHU [21.39 min] [8_drill] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [21.39 min] [8_drill] fed the smelter iron 8 + coal 4 (the drill and burner bars): slots 7/10 wood 8 scrap 11 coal 8 iron 8 bars 0 axe 1 pick 1 clips 1 ammo 10
+BTHU [21.99 min] [8_drill] WARM UP: warmth 30 s at 2 m from home
+BTHU [22.06 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [22.17 min] [8_drill]   warmed in 11 s: warmth 85
+BTHU [22.25 min] [8_drill] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [22.85 min] [8_drill] WARM UP: warmth 30 s at 2 m from home
+BTHU [22.86 min] [8_drill] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [22.87 min] [8_drill]   fed a fire 1 wood: lit False fuel 0 s
+BTHU [22.87 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [22.98 min] [8_drill]   warmed in 8 s: warmth 85
+BTHU [22.98 min] [8_drill] TEXT Hud.popSub: "Field burner"
+BTHU [23.14 min] [8_drill] TEXT Hud.popSub: "Field mast"
+BTHU [23.20 min] [8_drill] TEXT Hud.popSub: "Burner drill"
+BTHU [23.30 min] [8_drill] bars for the drill: 8; slots 7/10 wood 7 scrap 11 coal 4 iron 0 bars 8 axe 1 pick 1 clips 1 ammo 10
+BTHU [23.30 min] [8_drill] TEXT Hud.popSub: "Chest"
+BTHU [23.32 min] [8_drill] TEXT prompt: "E: Relight"   (full: "Hold E: relight it")
+BTHU [23.35 min] [8_drill] MAKE drill_r1: IronBar+IronBar+IronBar+IronBar+IronBar+IronBar+Scrap+Scrap+Scrap+Scrap; shows True; can make True; bench why ""; slots 7/10 wood 7 scrap 11 coal 4 iron 0 bars 8 axe 1 pick 1 clips 1 ammo 10
+BTHU [23.38 min] [8_drill]   made drill_r1 in 2.0 s
+BTHU [23.38 min] [8_drill] MAKE field_burner: Scrap+Scrap+Scrap+Scrap+Scrap+IronBar+IronBar; shows True; can make True; bench why ""; slots 7/10 wood 7 scrap 7 coal 4 iron 0 bars 2 axe 1 pick 1 clips 1 ammo 10
+BTHU [23.41 min] [8_drill]   made field_burner in 2.0 s
+BTHU [23.49 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [23.50 min] [8_drill] TEXT prompt: "E: Take"   (full: "Hold E: take logs")
+BTHU [23.55 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [23.80 min] [8_drill] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [23.81 min] [8_drill] WARM UP: warmth 47 s at 65 m from home
+BTHU [24.07 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [24.10 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [24.13 min] [8_drill]   BLOCKED walking (15.2 m short): TrunkCol@Spot_Snag, Ground@World; side-stepping
+BTHU [24.17 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [24.22 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [24.23 min] [8_drill]   fed a fire 1 wood: lit True fuel 8 s
+BTHU [24.35 min] [8_drill]   warmed in 32 s: warmth 85
+BTHU [24.39 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [24.42 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [24.45 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [24.73 min] [8_drill] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [24.76 min] [8_drill] DRILL at the field 71 m from home: stopped True, hot here False, a lit fire already covers it False; slots 6/10 wood 6 scrap 2 coal 4 iron 0 bars 0 axe 1 pick 1 clips 1 ammo 10
+BTHU [24.82 min] [8_drill] WARM UP: warmth 49 s at 69 m from home
+BTHU [24.82 min] [8_drill] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [25.11 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [25.14 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [25.17 min] [8_drill] TEXT prompt: "E: Chop"   (full: "Hold E: chop the tree (0/5)")
+BTHU [25.23 min] [8_drill] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [25.36 min] [8_drill]   warmed in 32 s: warmth 85
+BTHU [25.52 min] [8_drill]   10 s on: drill stopped True, out 0 (cold = nothing mined unless a fire covers it)
+BTHU [25.52 min] [8_drill]   set down FieldBurner at (7, -102): REFUSED "Too far"
+BTHU [25.52 min] [8_drill]   set down FieldBurner at (1, -102): REFUSED "Too far"
+BTHU [25.52 min] [8_drill]   set down FieldBurner at (4, -99): REFUSED "Too far"
+BTHU [25.52 min] [8_drill]   set down FieldBurner at (4, -105): REFUSED "Too far"
+BTHU [25.52 min] [8_drill]   set down FieldBurner at (7, -99): REFUSED "Too far"
+BTHU [25.52 min] [8_drill]   set down FieldBurner at (1, -99): REFUSED "Too far"
+BTHU [25.52 min] [8_drill]   set down FieldBurner at (8, -104): REFUSED "Too far"
+BTHU [25.52 min] [8_drill] the field burner would not go down
+BTHU [25.87 min] [8_drill] TEXT prompt: "E: Feed"   (full: "E: Feed (0/4)")
+BTHU [26.27 min] [8_drill] DRILL after 45 s by the burner: running False, stopped True, out 0
+BTHU [26.27 min] [8_drill] STILL 8_drill_burner: prompt "E: Feed" warmth 54 s, slots 6/10 wood 6 scrap 2 coal 2 iron 0 bars 0 axe 1 pick 1 clips 1 ammo 10
+BTHU [26.27 min] [8_drill] DRILL after 45 s by the burner: running False, stopped True, out 0
+BTHU [26.30 min] [8_drill] STILL 9_build_view: prompt "E: Feed" warmth 51 s, slots 6/10 wood 6 scrap 2 coal 2 iron 0 bars 0 axe 1 pick 1 clips 1 ammo 10
+BTHU [26.30 min] [soak] ---- soak
+BTHU [26.32 min] [soak] TEXT prompt: "E: Relight"   (full: "Hold E: relight it")
+BTHU [26.32 min] [soak] soak: warmth 49, hp 100, stove OUT, raiders 0, raids 0, deaths 0, ruins 0, wx t 1579, light 0.00, slots 6/10 wood 6 scrap 2 coal 2 iron 0 bars 0 axe 1 pick 1 clips 1 ammo 10, errors 0
+BTHU [26.36 min] [soak] TEXT prompt: "E: Eat"   (full: "Hold E: eat a ration")
+BTHU [27.87 min] [soak] TEXT prompt: "E: Feed"   (full: "E: Feed (0/20)")
+BTHU [27.87 min] [soak] TEXT prompt: "Feeding"   (full: "Feeding (0/20)")
+BTHU [27.93 min] [soak] TEXT prompt: "Stove: burning"
+BTHU [28.30 min] [soak] END at 28.3 game min: clip at 9.9 min, raids 0, deaths 0, shots fired 0 (bot-sent 0), min hp 100, min warmth 5 s, errors 0

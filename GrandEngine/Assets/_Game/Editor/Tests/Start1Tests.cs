@@ -115,7 +115,7 @@ namespace GrandEngine.Tests
             for (float t = 0f; t < 1800f; t += 0.5f) Ring1Visits.Tick(0.5f); // the fire stays lit (not ticked): a heat site all along
             Assert.Greater(Ring1Visits.Sites.Count, 0, "the fire is a site"); Assert.AreEqual(0, Ring1Visits.Visits, "30 minutes, no raid: no stove lit");
             // the stove is made: set down at the home spot, cold
-            en.Add(OreType.HomeStove); Start1.Step(en, 0.1f);
+            Knobs.Set("ring1_place_as_building", 0f); /* SET-1: the old drop-on-make */ en.Add(OreType.HomeStove); Start1.Step(en, 0.1f);
             Assert.IsNotNull(HomeHeat.I); Assert.AreEqual(HomeHeat.Tile, HomeHeat.I.origin); Assert.IsFalse(HomeHeat.I.Lit, "made cold");
             for (float t = 0f; t < 600f; t += 0.5f) Ring1Visits.Tick(0.5f);
             Assert.AreEqual(0, Ring1Visits.Visits, "standing but never lit: still no raid");
@@ -181,7 +181,7 @@ namespace GrandEngine.Tests
             // 5. the stove: coal + scrap by hand; it is set down at the home spot; fed coal it lights; then the bench shows
             Assert.IsFalse(Ring1Make.Shows(Row("bench_r1")), "no bench before a stove");
             while (en.CountOf(OreType.Scrap) < 6) Take(Gather.Kind.Scrap, en.transform.position);
-            Make("stove_r1"); Sack.Step(); Assert.IsNotNull(HomeHeat.I, "the stove stands"); Assert.AreEqual(0, en.CountOf(OreType.HomeStove));
+            Knobs.Set("ring1_place_as_building", 0f); /* SET-1: the old drop-on-make */ Make("stove_r1"); Sack.Step(); Assert.IsNotNull(HomeHeat.I, "the stove stands"); Assert.AreEqual(0, en.CountOf(OreType.HomeStove));
             StandAt(HomeHeat.I.Centre); Assert.AreEqual(2, en.CountOf(OreType.Coal)); for (int i = 0; i < 2; i++) Stove.StepSack(en, 0.5f); Assert.AreEqual(0, en.CountOf(OreType.Coal), "two coal in"); HomeHeat.I.Tick(0.1f);
             Assert.IsTrue(HomeHeat.I.Lit, "fed and lit"); Ring1Visits.Tick(0.1f); Assert.IsFalse(Start1.RaidsHeld, "the raid clock runs");
             Assert.IsFalse(Ring1Make.Shows(Row("stove_r1")), "one stove");
