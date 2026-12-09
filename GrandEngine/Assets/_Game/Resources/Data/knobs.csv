@@ -1523,7 +1523,6 @@ ring1_enemy_flinch_deg,9,"FUN-1: in a flinch the raider body tips back this many
 ring1_enemy_flinch_back_m,0.12,"FUN-1: and slides back this far, m (the look only; the hit push is fight_hit_push_m)"
 feel_farcall_on,1,"FUN-1 raid warning: the far call, the first of two warnings (low, distant, quiet, from the raid's side) at ring1_visit_call_s before a raid; the horn at feel_horn_before_s stays (1 on, 0 off)"
 feel_farcall_vol,0.45,"FUN-1 raid warning: the far call's loudness (x feel_horn_str)"
-ring1_enemy_kill_scrap,0,"FUN-1: scrap a dead raider leaves on the ground (a small rusty heap among the pieces, walk over it to pick up). 0 = none, the amount as before FUN-1"
 explore_cold_on,1,"EXP-5: 1 = the cold is on in the explore bench (the ring 1 warmth rule on the ring 1 knobs: ring1_warm_s, ring1_warm_refill_s, ring1_cold_dead_s, ring1_wake_s); 0 = a place to look at, as before"
 explore_cold_mult,2,"EXP-5: the bench is a blizzard: away from heat the meter runs down this many seconds a second (the storm's x2)"
 explore_fire_warm_m,6,"EXP-5: the start fire warms you within this far (m); it fills the meter in ring1_warm_refill_s"
