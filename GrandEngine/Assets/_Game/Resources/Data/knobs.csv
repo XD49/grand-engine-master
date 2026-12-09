@@ -1650,7 +1650,7 @@ ring1_enemy_tell_eye,3,"FUN-1e: on the strike tell the raider's eye glows this m
 ring1_enemy_tell_eye_size,3,"FUN-1e: and a glowing ball this many times the eye's size sits over it for the tell"
 feel_tell_on,1,"FUN-1e: a short rising whine from the raider on its strike tell (1 on, 0 off)"
 feel_tell_vol,0.9,"FUN-1e: loudness of that whine (fades with distance like the other feel sounds)"
-ring1_enemy_min_lit,0.15,"FUN-1e: the raider's steel is never darker than this share of its own colour, so it separates from the snow in the dark (0 = off)"
+ring1_enemy_min_lit,0.22,"FUN-1e: the raider's steel is never darker than this share of its own colour, so it separates from the snow in the dark (0 = off)"
 ring1_enemy_rim,0.25,"FUN-1e: strength of a faint cold rim on the raider's outline (0 = off)"
 ring1_enemy_rim_pow,3,"FUN-1e: how thin that rim is (higher = only the very edge)"
 ring1_enemy_hit_spark_m,0.45,"FUN-1e: a hit on that gun box shows its spark this far in front of the raider's middle at most (so it lands on the body, not in the air before the legs)"
