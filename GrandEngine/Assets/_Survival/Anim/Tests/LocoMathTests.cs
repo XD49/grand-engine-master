@@ -84,5 +84,18 @@ namespace GE.Survival.Anim.Tests
             Assert.AreEqual(0f, LocoMath.WarpDrop(0.9f, 0.3f, 1f), 1e-5f);
             Assert.Greater(LocoMath.WarpDrop(0.9f, 0.3f, 1.4f), 0.03f);
         }
-    }
+
+        [Test]
+        public void Torso_InsideIsDepthUnderTheEllipse_OutsideIsZero()
+        {
+            var t = new TorsoShape { Valid = true, Left = 0.2f, Right = 0.25f, Front = 0.15f, Back = 0.1f, Lo = 0f, Hi = 0.5f };
+            Vector3 hips = new Vector3(1f, 2f, 3f), up = Vector3.up, right = Vector3.right; // forward = +z
+            Assert.AreEqual(0.05f, t.Inside(hips + new Vector3(-0.15f, 0.2f, 0f), hips, up, right), 1e-4f, "left side, 5 cm in");
+            Assert.AreEqual(0.10f, t.Inside(hips + new Vector3(0.15f, 0.2f, 0f), hips, up, right), 1e-4f, "right side is wider");
+            Assert.AreEqual(0.05f, t.Inside(hips + new Vector3(0f, 0.2f, 0.10f), hips, up, right), 1e-4f, "front");
+            Assert.AreEqual(0f, t.Inside(hips + new Vector3(-0.3f, 0.2f, 0f), hips, up, right), "outside");
+            Assert.AreEqual(0f, t.Inside(hips + new Vector3(0f, 0.8f, 0f), hips, up, right), "above the band");
+            Assert.AreEqual(0f, default(TorsoShape).Inside(hips, hips, up, right), "not measured");
+        }
+}
 }

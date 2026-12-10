@@ -167,6 +167,22 @@ namespace GE.Survival.Anim.EditorTools
             }
         }
 
+        // takes all the snow off a strip along a line; returns the most it took
+        static float ClearSnow(GroundData g, Line line, float width)
+        {
+            var dir = line.Dir; var side = new Vector2(dir.y, -dir.x); float len = line.Len, most = 0f;
+            var lo = Vector2.Min(line.A, line.B) - Vector2.one * (width + 2f); var hi = Vector2.Max(line.A, line.B) + Vector2.one * (width + 2f);
+            g.Nearest(lo.x, lo.y, out int i0, out int j0); g.Nearest(hi.x, hi.y, out int i1, out int j1);
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
+            {
+                var p = new Vector2(g.Origin.x + i * g.Cell, g.Origin.y + j * g.Cell) - line.A;
+                float along = Vector2.Dot(p, dir), across = Mathf.Abs(Vector2.Dot(p, side));
+                if (along < -2f || along > len + 2f || across > width * 0.5f) continue;
+                float snow = g.SnowAt(i, j); if (snow > 0f) { g.ChangeSnow(i, j, -snow); most = Mathf.Max(most, snow); }
+            }
+            return most;
+        }
+
         // a knee-deep strip of snow along a line: `depth` m in the middle, tapering to what was there over `taper` m at each end
         static void LaySnow(GroundData g, Line line, float width, float depth, float taper)
         {
@@ -254,7 +270,11 @@ namespace GE.Survival.Anim.EditorTools
             var flat = FindFlat(v, 32f, 0.45f); var slope = FindSlope(g, 14f, 14f, 24f, 0.3f); var snow = flat.HasValue ? FindFlat(v, 12f, 0.45f, flat.Value.B.y + 12f) : null;
             if (!flat.HasValue || !slope.HasValue || !snow.HasValue) { Fail($"spots: flat {flat.HasValue}, slope {slope.HasValue}, deep snow {snow.HasValue}"); yield break; }
             var F = flat.Value; var S = slope.Value; var N = snow.Value;
+            // the flat and the slope are measured on bare ground: with Core's sinking (S0-MOVE-2) the walker would stand in their
+            // natural loose snow and every line would be a wade. Clear a strip along each (the knee-deep strip is laid on purpose)
+            float clearedF = ClearSnow(g, F, 3f), clearedS = ClearSnow(g, S, 3f);
             LaySnow(g, N, 3.5f, 0.5f, 2.5f); yield return null; yield return null;
+            Log($"bare strips: cleared up to {clearedF:0.00} m of snow along the flat and {clearedS:0.00} m along the slope (3 m wide); the walker stands on {(rig.Body.CoreFirm ? "Core's firm support and sinks into its loose snow" : "the snow surface (old way)")}");
             N = new Line { A = Vector2.Lerp(N.A, N.B, 0.1f), B = Vector2.Lerp(N.A, N.B, 0.9f), Deg = 0.5f };
             Log($"spots: flat {F.A:0}->{F.B:0} (steepest {F.Deg:0.0} deg), slope {S.A:0}->{S.B:0} ({S.Len:0} m at {S.Deg:0.0} deg), knee-deep snow laid at {N.A:0}->{N.B:0} ({g.SnowDepth((N.A.x + N.B.x) / 2f, (N.A.y + N.B.y) / 2f):0.00} m in the middle)");
             // the pit: 1 m past the flat line's middle, across it
@@ -432,7 +452,7 @@ namespace GE.Survival.Anim.EditorTools
         {
             var v = V; var rig = R; var g = v.Ground; var an = rig.Body.Anim;
             var tt = new[] { an.GetBoneTransform(HumanBodyBones.LeftToes), an.GetBoneTransform(HumanBodyBones.RightToes) };
-            float H(Vector3 p) => p.y - g.SurfaceHeight(p.x, p.z) - rig.Meter.ToeBase;
+            float H(Vector3 p) => p.y - rig.SoleGround(p.x, p.z) - rig.Meter.ToeBase;
             foreach (bool down in new[] { true, false })
             {
                 AllLayers(rig, true); rig.Settings.layers.snow = false;
@@ -470,6 +490,14 @@ namespace GE.Survival.Anim.EditorTools
 
         }
 
+        // a hand moved out by `spread` m, as the arm's angle out from the shoulder (arm length shoulder -> elbow -> hand)
+        static float ArmDeg(Animator an, bool left, float spread)
+        {
+            var u = an.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm); var l = an.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm); var h = an.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+            if (!u || !l || !h) return 0f; float len = Vector3.Distance(u.position, l.position) + Vector3.Distance(l.position, h.position);
+            return Mathf.Atan2(spread, Mathf.Max(0.1f, len)) * Mathf.Rad2Deg;
+        }
+
         static float walkReach, walkHip, walkSunk, runReach, runHip, slopeReach;
         static float[] offSlide, onSlide, calibrated, lockOff, lockOn; static float downGap, downGap0; static float offGap, onGap;
 
@@ -481,7 +509,7 @@ namespace GE.Survival.Anim.EditorTools
         {
             var v = V; var rig = R; var g = v.Ground; string dir = Out + "bodies/"; System.IO.Directory.CreateDirectory(dir);
             rig.Settings.snow.pressPrints = false; // every body wades the same fresh snow
-            var table = new List<string> { "body\twalk flat\trun flat\twalk down\trun up\ttoe walking down\tIK miss walk/run/slope\thip drop walk/run\ttoes in ground (walk)\tsnow: slide, hip drop, ankles under surface\thand-to-spine min L/R\telbow-to-spine min L/R\tshoulder height share\tbiggest pop (bone m/s, which)" };
+            var table = new List<string> { "body\twalk flat\trun flat\twalk down\trun up\ttoe walking down\tIK miss walk/run/slope\thip drop walk/run\ttoes in ground (walk)\tsnow: slide, hip drop, ankles under surface\thand-to-spine min L/R\telbow-to-spine min L/R\tshoulder height share\tbiggest pop (bone m/s, which)\ttorso half width L/R, depth front/back (m)\thands out L/R (m)\tforearm into the torso, arms layer off -> on: deepest (m), share of frames" };
             for (int b = 0; b < rig.BodyCount; b++)
             {
                 rig.SetBody(b); yield return null; yield return null; string name = rig.BodyName;
@@ -489,13 +517,16 @@ namespace GE.Survival.Anim.EditorTools
                 if (!rig.Body.IkRan) { Fail($"body {name}: the IK pass never ran"); yield break; }
                 rig.Meter.ToeBase = 0f; rig.Meter.ToeBase = rig.Meter.ToeHeightOver(rig.SoleGround); rig.Settings.layers.snow = true;
                 var an = rig.Body.Anim;
+                var to = rig.Body.Torso;
+                Log($"body {name} torso (from the mesh, rest pose): {(to.Valid ? $"half width {to.Left:0.000} / {to.Right:0.000} m (L/R), depth {to.Front:0.000} front / {to.Back:0.000} back, band {to.Lo:0.00}..{to.Hi:0.00} m over the hips, {to.Verts} verts" : "NOT MEASURED")}; hands move out {rig.Body.SpreadL:0.000} / {rig.Body.SpreadR:0.000} m = arms {ArmDeg(rig.Body.Anim, true, rig.Body.SpreadL):0.0} / {ArmDeg(rig.Body.Anim, false, rig.Body.SpreadR):0.0} deg wider (Art's Blender test: 10 deg)");
                 Log($"---- body {name}: human scale {an.humanScale:0.000}, leg {rig.Body.LegLength:0.00} m, feet bottom {an.leftFeetBottomHeight:0.000} m, toe bone {rig.Meter.ToeBase:0.000} m over the ground standing, toes bone {(an.GetBoneTransform(HumanBodyBones.LeftToes) ? "yes" : "NO")}");
                 yield return LockBlock(flatWalk, S); var on = lockOn;
                 yield return SlopeToes(S); float toeDown = downToe;
                 AllLayers(rig, true); yield return Measure("walk, knee-deep snow", N, false, false, 1.0f, 2.4f); float snowSlide = lastSlide, snowHip = lastHip;
                 float ankL = 0f, ankR = 0f; { var fl = an.GetBoneTransform(HumanBodyBones.LeftFoot).position; var fr = an.GetBoneTransform(HumanBodyBones.RightFoot).position; ankL = g.SurfaceHeight(fl.x, fl.z) - fl.y; ankR = g.SurfaceHeight(fr.x, fr.z) - fr.y; }
                 // faults read from the bones over a walk and a run on the flat
-                float[] hand = { 9f, 9f }, elbow = { 9f, 9f }; float shSum = 0f; int shN = 0, popN = 0; float pop = 0f; string popWhat = ""; 
+                float[] hand = { 9f, 9f }, elbow = { 9f, 9f }; float shSum = 0f; int shN = 0, popN = 0; float pop = 0f; string popWhat = ""; float pen = 0f; int penN = 0, penF = 0;
+                float[] penMax = new float[2], penShare = new float[2];
                 var bones = new[] { HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.Head };
                 var prev = new Vector3[bones.Length]; bool havePrev = false;
                 var hips = an.GetBoneTransform(HumanBodyBones.Hips); var top = an.GetBoneTransform(HumanBodyBones.Neck) ?? an.GetBoneTransform(HumanBodyBones.Head);
@@ -510,6 +541,15 @@ namespace GE.Survival.Anim.EditorTools
                     var pt = v.Player.transform;
                     hand[0] = Mathf.Min(hand[0], SpineDist(an.GetBoneTransform(HumanBodyBones.LeftHand).position)); hand[1] = Mathf.Min(hand[1], SpineDist(an.GetBoneTransform(HumanBodyBones.RightHand).position));
                     elbow[0] = Mathf.Min(elbow[0], SpineDist(an.GetBoneTransform(HumanBodyBones.LeftLowerArm).position)); elbow[1] = Mathf.Min(elbow[1], SpineDist(an.GetBoneTransform(HumanBodyBones.RightLowerArm).position));
+                    {   // the forearm (elbow, middle, hand) against the torso measured from the mesh
+                        var up = (top.position - hips.position).normalized; var rt = pt.right; float deep = 0f;
+                        foreach (var side in new[] { (HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand), (HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand) })
+                        {
+                            var e = an.GetBoneTransform(side.Item1).position; var hd = an.GetBoneTransform(side.Item2).position;
+                            foreach (var q in new[] { e, Vector3.Lerp(e, hd, 0.5f), hd }) deep = Mathf.Max(deep, rig.Body.Torso.Inside(q, hips.position, up, rt));
+                        }
+                        pen = Mathf.Max(pen, deep); penN++; if (deep > 0.01f) penF++;
+                    }
                     float hy = hips.position.y, span = head.position.y - hy; if (span > 0.1f) { shSum += ((ual.position.y + uar.position.y) * 0.5f - hy) / span; shN++; }
                     for (int k = 0; k < bones.Length; k++)
                     {
@@ -519,19 +559,26 @@ namespace GE.Survival.Anim.EditorTools
                     }
                     havePrev = true; popN++;
                 };
-                AllLayers(rig, true); rig.Settings.layers.snow = false;
-                v.Player.Place(W(g, F.A), YawOf(F.Dir)); yield return Stand(0.3f); havePrev = false;
-                yield return Drive(_ => YawOf(F.Dir), 3f, false); havePrev = false; yield return Drive(_ => YawOf(F.Dir), 3f, true); perFrame = null;
-                rig.Settings.layers.snow = true;
+                for (int armsOn = 0; armsOn < 2; armsOn++)
+                {   // arms layer off, then on (the bone numbers above are kept from the second pass, all layers on)
+                    hand = new[] { 9f, 9f }; elbow = new[] { 9f, 9f }; shSum = 0f; shN = 0; pop = 0f; pen = 0f; penN = penF = 0;
+                    AllLayers(rig, true); rig.Settings.layers.snow = false; rig.Settings.layers.arms = armsOn == 1;
+                    v.Player.Place(W(g, F.A), YawOf(F.Dir)); yield return Stand(0.3f); havePrev = false;
+                    yield return Drive(_ => YawOf(F.Dir), 3f, false); havePrev = false; yield return Drive(_ => YawOf(F.Dir), 3f, true);
+                    penMax[armsOn] = pen; penShare[armsOn] = penN > 0 ? (float)penF / penN : 0f;
+                }
+                perFrame = null; rig.Settings.layers.snow = true; rig.Settings.layers.arms = true;
+                Log($"body {name} arms against the torso (walk + run, flat), arms layer off -> on: forearm goes in up to {penMax[0]:0.000} -> {penMax[1]:0.000} m, in more than 1 cm on {penShare[0] * 100f:0}% -> {penShare[1] * 100f:0}% of the frames");
                 float sh = shN > 0 ? shSum / shN : 0f;
                 Log($"body {name} faults: hand to the spine line, closest {hand[0]:0.000} / {hand[1]:0.000} m (L/R), elbow {elbow[0]:0.000} / {elbow[1]:0.000} m; shoulders at {sh:0.000} of hips-to-head; biggest bone speed against the body {pop:0.0} m/s ({popWhat}); knee-deep snow: slide {snowSlide:0.000} m/s, hips -{snowHip:0.00}, ankles {ankL:+0.00;-0.00} / {ankR:+0.00;-0.00} m under the surface");
-                table.Add($"{name}\t{on[0]:0.000}\t{on[1]:0.000}\t{on[2]:0.000}\t{on[3]:0.000}\t{toeDown:+0.000;-0.000}\t{walkReach:0.000} / {runReach:0.000} / {slopeReach:0.000}\t{walkHip:0.00} / {runHip:0.00}\t{walkSunk:0.000}\t{snowSlide:0.000}, {snowHip:0.00}, {ankL:0.00}/{ankR:0.00}\t{hand[0]:0.000} / {hand[1]:0.000}\t{elbow[0]:0.000} / {elbow[1]:0.000}\t{sh:0.000}\t{pop:0.0} ({popWhat})");
+                table.Add($"{name}\t{on[0]:0.000}\t{on[1]:0.000}\t{on[2]:0.000}\t{on[3]:0.000}\t{toeDown:+0.000;-0.000}\t{walkReach:0.000} / {runReach:0.000} / {slopeReach:0.000}\t{walkHip:0.00} / {runHip:0.00}\t{walkSunk:0.000}\t{snowSlide:0.000}, {snowHip:0.00}, {ankL:0.00}/{ankR:0.00}\t{hand[0]:0.000} / {hand[1]:0.000}\t{elbow[0]:0.000} / {elbow[1]:0.000}\t{sh:0.000}\t{pop:0.0} ({popWhat})\t{to.Left:0.000} / {to.Right:0.000}, {to.Front:0.000} / {to.Back:0.000}\t{rig.Body.SpreadL:0.000} / {rig.Body.SpreadR:0.000}\t{penMax[0]:0.000} -> {penMax[1]:0.000}, {penShare[0] * 100f:0}% -> {penShare[1] * 100f:0}%");
             }
             System.IO.File.WriteAllLines(dir + "table.tsv", table);
             foreach (var row in table) Log("body table | " + row.Replace("\t", " | "));
 
             // stills and the video: four passes in a row, the same camera and the same lines for every body
             if (!grab) { grab = v.Camera.gameObject.AddComponent<FrameGrabber>(); grab.Cam = v.Camera.Cam; v.Camera.gameObject.AddComponent<CamDriver>().Aim = AimCamera; v.Camera.Cam.fieldOfView = 40f; }
+            rig.SetReviewLight(true); // judge the bodies in a neutral light (F8)
             captions.Clear(); if (recordMain) grab.Begin(Out + "frames_bodies");
             float h0 = YawOf(F.Dir), up = YawOf(S.Dir), nh = YawOf(N.Dir);
             for (int b = 0; b < rig.BodyCount; b++)
@@ -541,12 +588,23 @@ namespace GE.Survival.Anim.EditorTools
                 Caption($"Body {name}: walk"); yield return Drive(_ => h0, 1.6f, false); Still($"bodies/{tag}_1_walk"); yield return Drive(_ => h0, 1.4f, false);
                 Caption($"Body {name}: run"); yield return Drive(_ => h0, 1.2f, true); Still($"bodies/{tag}_2_run");
                 CamPreset(15f, 2.6f, 1.2f, 1.0f); yield return Drive(_ => h0, 0.6f, true); Still($"bodies/{tag}_3_run_front"); yield return Drive(_ => h0, 0.7f, true);
+                if (rig.Body.SpreadL > 0f || rig.Body.SpreadR > 0f)
+                {   // arms clear the coat: the same run from the front, layer off then on
+                    foreach (bool armsOn in new[] { false, true })
+                    {
+                        rig.Settings.layers.arms = armsOn; v.Player.Place(W(g, F.A), h0); CamPreset(15f, 2.6f, 1.2f, 1.0f); yield return Stand(0.3f);
+                        Caption($"Body {name}: run, arms clear the coat {(armsOn ? "ON" : "OFF")} (hands out {rig.Body.SpreadL:0.00} / {rig.Body.SpreadR:0.00} m)"); yield return Drive(_ => h0, 1.4f, true);
+                        Still($"bodies/{tag}_6_run_front_arms_{(armsOn ? "ON" : "OFF")}"); yield return Drive(_ => h0, 0.6f, true);
+                    }
+                    rig.Settings.layers.arms = true;
+                }
                 v.Player.Place(W(g, S.A), up); CamPreset(80f, 3.6f, 1.0f, 0.9f); yield return Stand(0.3f);
                 Caption($"Body {name}: up a slope ({S.Deg:0} deg)"); yield return Drive(_ => up, 1.6f, false); Still($"bodies/{tag}_4_slope"); yield return Drive(_ => up, 1.4f, false);
                 var na = Vector2.Lerp(N.A, N.B, 0.2f); v.Player.Place(W(g, na), nh); CamPreset(70f, 3.2f, 1.0f, 0.7f); yield return Stand(0.3f);
                 Caption($"Body {name}: knee-deep snow"); yield return Drive(_ => nh, 1.8f, false); Still($"bodies/{tag}_5_snow"); yield return Drive(_ => nh, 1.7f, false);
             }
             if (recordMain) { grab.End(); System.IO.File.WriteAllText(Out + "frames_bodies/captions.txt", captions.ToString()); Log($"bodies video: {grab.Count} frames = {grab.Count / Fps:0.0} s"); }
+            rig.SetReviewLight(false);
         }
 
         static string Hash(SurvivalValley v)

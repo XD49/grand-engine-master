@@ -180,3 +180,68 @@ Our code did the same job on all four. Foot slide, IK miss, hip drop and wading 
 ## Next (not done)
 - Snow sink from Core's firm-height / loose-snow query (landed with S0-MOVE-2 in 82fa57d7) in place of the snow layer's own share of the depth. This is the Lead's "later" item; it is not done yet.
 - UAL 2 (trudge, tool swing) waits for the director's yes on the download.
+
+# Step 2b (review light, Core snow, arms clear the coat): Coder 3, Thu 10 Dec 2026
+
+## Watch first
+- `ANIM-1_bodies.mp4` (73 s, redone): all four bodies in the **review light**. For A, B and C2 a front run with **arms clear the coat OFF, then ON** follows each body's run.
+- `bodies/<body>_6_run_front_arms_OFF.png` / `_ON.png`: before and after for the arms. All `bodies/*.png` stills are now in the review light.
+
+## How to play (new keys)
+- **F8** review light: bright overcast, light grey ground tint, no fog. Press again for the valley's dusk look.
+- **F9** arms clear the coat. The HUD shows how far each hand moves out on this body.
+- The other keys are unchanged.
+
+## 1. Review light
+- `AnimSettings.reviewLook` (a Core `LookSettings`) settings: grey sky 0.70, fog pushed to 400-600 m (none in view), a near-white sun at 1.0, ambient 0.75, bloom 0.15, exposure 0, snow tint 0.62 grey.
+- Switching rebuilds the ground chunks, because the ground's colours are stored in its vertices. The edits (prints, pit, strips) stay.
+- The body stills and the bodies video use it, and the check turns it off again afterwards. The step 1 videos keep the dusk look.
+- Known gap: if the valley rebuilds itself while the review light is on, the ground goes back to dusk colours until you press F8 twice.
+
+## 2. Snow sink from Core
+- With `snow.coreFirm` on (the default), the scene sets `Walker.SinkInLooseSnow` and the chunks' `CollideOnFirm`.
+- The mover stands on `FirmHeight`. The body puts the soles there too and reads its wading depth from `LooseDepth`, so body and mover agree.
+- No hip drop for snow in this mode, because the mover itself is already down in the snow.
+- The old own-share code stays behind the switch (`coreFirm` off).
+- **Prints:** `AnimRig.Press(point, depth)` is the one small function to swap for Coder 4's trench / packing layer. For now it takes the loose snow out of the nearest grid point (`ChangeSnow`). The surface drops and the firm support stays, so the mover does not step up onto its own prints.
+- **Side effect worth knowing:** with Core sinking, *all* natural snow is loose. The valley floor's 30-45 cm means the player wades everywhere until paths are packed. That is Core's rule, not ours, but it changes how every walk looks. The check now clears a 3 m strip along the flat and the slope test lines so those stay bare-ground measures (log line "bare strips"). The knee-deep strip is laid on purpose as before.
+- The step 1 and step 2 numbers for "walk flat" were partly a wade in natural snow. That is why their IK miss was 0.03 and their hip drop 0.10. On the cleared strip the IK miss is 0.000 and the hip drop is 0.06 for the walk and 0.04 for the run.
+
+## 3. Arms clear the coat
+- **Measured, not typed:** each body's torso is measured from its own mesh in the rest pose (`TorsoShape`). It takes the vertices bound to hips, spine, chest or upper legs, in a band from the hips up to 0.65 of hips-to-neck, and uses the 97th percentile half-width per side plus front and back depth.
+- Each hand moves out by how much wider that torso is than the reference's (+1 cm margin, at most 15 cm), on top of the hip drop and lean. The bodies were re-imported readable for this.
+
+| body | torso half width L/R (m) | depth front/back (m) | hands out L/R (m) | forearm into torso, OFF → ON: deepest, frames >1 cm |
+|---|---|---|---|---|
+| reference | 0.151 / 0.151 | 0.154 / 0.071 | 0 / 0 | 0 → 0, 0% → 0% |
+| A | 0.267 / 0.264 | 0.218 / 0.391 | 0.126 / 0.123 | **0.024 → 0.000, 36% → 0%** |
+| B | 0.264 / 0.260 | 0.242 / 0.358 | 0.123 / 0.119 | 0 → 0 (by this measure) |
+| C2 | 0.327 / 0.373 | 0.275 / 0.326 | 0.150 / 0.150 (capped) | 0.083 → 0.041, 63% → 51% |
+
+- **A:** fixed. Its forearm no longer enters the coat.
+- **B:** the torso measure never caught B's forearm going in, because it is an ellipse around the spine and the pouches on B's belt stick out of it. In the stills, ON still moves B's hands clear of the belt pouches (`B_6_*`). Judge it by eye.
+- **C2:** halved, but not solved. Its blocky hip and shoulder parts are wider than 15 cm, the cap. Raising the cap makes the arms look ape-like, so I left it at 15 cm.
+- **Frank view:** ON reads slightly wide-armed on A and B, about like a man in a thick parka. That is plausible, but it is a cheap global push and not a pose. The real fix is a clip made for a bulky body, or arm IK with collision against a torso capsule (about a day).
+
+## Numbers after this round (`AnimCheck.CheckBodies`, then the full `CheckNoVideo`; all layers on, slide in m/s)
+| body | walk flat | run flat | walk down | run up | toe walking down | IK miss walk/run/slope | hip drop walk/run | knee-deep snow: slide, hips, ankles under the surface |
+|---|---|---|---|---|---|---|---|---|
+| reference | 0.000 | 0.000 | 0.000 | 0.000 | +0.013 | 0 / 0 / 0 | 0.06 / 0.04 | 0.000, 0.04, 0.38 / 0.17 |
+| A | 0.001 | 0.000 | 0.000 | 0.000 | +0.009 | 0 / 0 / 0 | 0.06 / 0.04 | 0.000, 0.04, 0.37 / 0.15 |
+| B | 0.000 | 0.000 | 0.000 | 0.000 | +0.011 | 0 / 0 / 0 | 0.06 / 0.04 | 0.000, 0.04, 0.39 / 0.25 |
+| C2 | 0.000 | 0.000 | 0.000 | 0.000 | +0.011 | 0 / 0 / 0 | 0.06 / 0.04 | 0.000, 0.04, 0.39 / 0.26 |
+
+- In snow, the ankles sit 0.4 m under the surface: the legs stand on the firm ground inside the loose snow, as Core says. One number per foot; the lower one is the foot in its swing.
+- Full check: foot locking walk 0.277 → 0.000 and run 0.280 → 0.000 on the flat. Layers summary: walk flat 1.053 → 0.000. Play twice is SAME with 0 edits. **PASSED.**
+- EditMode: 695 = 694 passed / 0 failed / 1 skipped (+1 new test, the torso inside/outside measure).
+
+## Textures
+Not here yet. When Art sends textured B (with the hose weights fixed), the swap is to drop the FBX at `Bodies/B/BodyB.fbx` and run `Survival/Import ANIM-1 test bodies`.
+
+# Step 2c (Art's fixed exports, textures, arm spread in degrees): Coder 3, Thu 10 Dec 2026
+- **New exports in:** Art's fixed A, B (hoses and side cables now rigid on UpperChest) and C2 were copied from `ArtSource/Characters/AnimCheck`. All three are valid Humanoids again, with no per-body numbers (A 52/55, B 34/55, C2 34/55 bones).
+- **Textures:** the import now builds one URP Lit material per body from the `_basecolor.png` beside the FBX and remaps the FBX's material to it (`Body*_mat.mat`). A and B are textured. C2 has no texture and stays grey. A and B use the same 2048 map.
+- **Arm spread, in degrees:** our measured spread (hands out by the torso width over the reference's) works out to **A 12.6 / 12.5°, B 12.8 / 12.6°, C2 15.3 / 15.5° (capped)**. Art's Blender test found 10° fixed the jog and sprint. So it is the same fix, derived from each avatar's chest width, done in code (F9) rather than in the Avatar muscle range. The muscle-range route would change the clip's whole arm swing, not just push it out.
+- **Before/after on B in the review light:** `bodies/B_6_run_front_arms_OFF.png` → `_ON.png`. With OFF, the right forearm and fist tuck against the belt pouches. With ON, both hands swing clear of the coat.
+- **Numbers (rerun on the new exports):** slide 0.000 on all four bodies, IK miss 0, toe walking down +0.009 to +0.012. Forearm into torso: A 0.031 → 0.000 (33% → 0% of frames), C2 0.083 → 0.041, B 0 → 0 by the ellipse measure. CheckBodies and the full check both PASSED, Play twice SAME. EditMode 695 = 694/0/1.
+- **Frank:** textured B reads very dark in the review light (black gear, the near-white sun at 1.0). That is fine for judging shape. For the dusk look, Art may want a lighter base colour, per the washed-out-look rule.
