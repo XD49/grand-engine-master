@@ -58,6 +58,21 @@ The same in every scene:
 - **F8** bright review light, or the real foggy look.
 - **H** show or hide the help.
 
+## 3b. Survival_Dig3: digging follow-up (S0-DIG-3)
+- **1, 2, 3, 4** shovel, pick, raise, level.
+- **Left click** swing. With the shovel: hold to scoop and keep scooping, let go to throw the snow to where the crosshair points.
+- **G** old or new tool sizes.
+- **T** level mode: stake, or the height of the first hit.
+- **E** drive a stake into the ground at the crosshair. Press again to move it.
+- **Mouse wheel** on the stake: raise or lower its height 5 cm. Elsewhere: brush size.
+- **B** large level brush (8 m).
+- **F1, F2, F3** ground options A, B and C (A is the default).
+- **F5 / F9** save / load the stake and all the digging.
+- **R** start over (clears the stake too).
+- **F8** bright review light, or the real foggy look.
+- **H** show or hide the help.
+- **Click** locks the cursor, **Esc** frees it.
+
 ## 4. Survival_Snow: weather, snow and fire
 - **1** calm.
 - **2** snowfall.
