@@ -18,8 +18,8 @@ namespace GE.Survival.Move
     {
         public string name = "player";
         [Tooltip("Hip height (walkers) or ground clearance (box), m: snow depth is measured against this")] public float leg = 0.85f;
-        public float walkSpeed = 2.6f;
-        public float sprintSpeed = 4.6f;
+        [Tooltip("Firm-ground walk, m/s (people walk 1.4-1.6)")] public float walkSpeed = 1.5f;
+        [Tooltip("Firm-ground run, m/s (people run 4-4.6; stamina-limited)")] public float sprintSpeed = 4.0f;
         public bool canSprint = true;
         public float height = 1.8f;
         public float radius = 0.35f;

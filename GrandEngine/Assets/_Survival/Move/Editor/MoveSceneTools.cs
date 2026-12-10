@@ -207,6 +207,8 @@ namespace GE.Survival.Move.EditorTools
             Log($"  B round over the scoured side ({lb:0} m, {climb:0.0} m up, {MoveCourse.ScourDepth * 100f:0} cm snow): {Row(rb)}");
             string win = ra.Time < rb.Time ? "A" : "B"; float ratio = Mathf.Max(ra.Time, rb.Time) / Mathf.Max(0.01f, Mathf.Min(ra.Time, rb.Time));
             Log($"  faster: route {win} by {Mathf.Abs(ra.Time - rb.Time):0} s ({ratio:0.0}x); stamina A {ra.Spent:0} vs B {rb.Spent:0}");
+            yield return Walk("route B run", B[0], 0f, B.Skip(1).ToArray(), true);
+            Log($"  B running (Shift held; the deep snow and the bar decide when you can): {Row(last)}");
             yield return Walk("route A again", A[0], 0f, A.Skip(1).ToArray());
             Log($"  A again, on its own packed path: {Row(last)}");
 
