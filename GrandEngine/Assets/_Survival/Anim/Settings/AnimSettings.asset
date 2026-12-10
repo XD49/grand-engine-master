@@ -19,9 +19,9 @@ MonoBehaviour:
     lean: 1
     lockFeet: 1
   stride:
-    walkClipSpeed: 0.9071475
-    runClipSpeed: 5.9379416
-    sprintClipSpeed: 8.536718
+    walkClipSpeed: 0.89941657
+    runClipSpeed: 5.9435844
+    sprintClipSpeed: 8.544831
     idleFadeShare: 0.5
     minRate: 0.6
     maxRate: 1.5
@@ -64,3 +64,10 @@ MonoBehaviour:
     span: 0.6
   bodyPrefab: {fileID: 919132149155446097, guid: e3ab12c6f3af5cf4c9fa8bd07a97ecb6, type: 3}
   controller: {fileID: 9100000, guid: 84c963a980bb20148accfec8f3911cc9, type: 2}
+  bodies:
+  - name: A
+    prefab: {fileID: 919132149155446097, guid: 757d0ea82190cf742a9c8a11988dd06d, type: 3}
+  - name: B
+    prefab: {fileID: 919132149155446097, guid: 5635d7f6cdc86d84e8ded395bd754e5a, type: 3}
+  - name: C2
+    prefab: {fileID: 919132149155446097, guid: 94b007b2912f74845abc092e8be30804, type: 3}

@@ -14,6 +14,15 @@ namespace GE.Survival.Anim
         public LeanSettings lean = new LeanSettings();
         [Tooltip("The reference body (a Humanoid model with an Animator); made by the scene tool")] public GameObject bodyPrefab;
         [Tooltip("Idle / walk / run blend tree with an IK pass; made by the scene tool")] public RuntimeAnimatorController controller;
+        [Tooltip("Other test bodies F7 cycles through after the reference body: the same controller, clips, layers and code")] public BodyChoice[] bodies = new BodyChoice[0];
+    }
+
+    // a test body: a Humanoid model. Per-body numbers only where a body cannot do without them (listed in the ANIM-1 report)
+    [Serializable]
+    public sealed class BodyChoice
+    {
+        public string name;
+        public GameObject prefab;
     }
 
     [Serializable]
