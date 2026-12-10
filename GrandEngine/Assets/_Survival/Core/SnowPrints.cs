@@ -73,8 +73,8 @@ namespace GE.Survival.Core
 
         // ---- queries ----
         // the snow top as if nothing had pressed it (the packing in the ground grid squeezed the surface down; this undoes that)
-        public float UntouchedTop(float x, float z) => Data.SurfaceHeight(x, z) + Data.PackedDepth(x, z) * SqueezePerPacked;
-        float UntouchedTopAt(int i, int j) => Data.SurfaceAt(i, j) + Data.PackedAt(i, j) * SqueezePerPacked;
+        public float UntouchedTop(float x, float z) => Data.SurfaceHeight(x, z) + Data.PressedDepth(x, z) * SqueezePerPacked;
+        float UntouchedTopAt(int i, int j) => Data.SurfaceAt(i, j) + Data.PressedAt(i, j) * SqueezePerPacked;
         // the drawn snow top here: the ground's surface where nothing pressed, else the untouched top minus the press
         public float TopHeight(float x, float z)
         {
@@ -150,7 +150,7 @@ namespace GE.Survival.Core
         // the ground changed (packing, digging, new snow): a packed point is drawn fine (its untouched top is above its surface)
         void OnCellChanged(int i, int j)
         {
-            if (Data.PackedAt(i, j) > 0f) Hide(i, j);
+            if (Data.PressedAt(i, j) > 0f) Hide(i, j); // PACKED-BASE: pressed over the born crust, not the crust itself
             if (hidden.Contains(Data.Index(i, j))) MarkTiles(i, j);
         }
 

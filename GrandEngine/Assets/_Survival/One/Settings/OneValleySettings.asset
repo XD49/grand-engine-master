@@ -43,6 +43,14 @@ MonoBehaviour:
       feedUpwindEdge: 0
       pointPasses: 4
       pointPassesMax: 30
+      packedBase:
+        depth: 0.15
+        crestRadius: 16
+        crestRise: 4
+        windward: 1
+        thinFrom: 0.3
+        thinTo: 0.6
+        bareUnder: 0.02
   walker:
     walkSpeed: 2.6
     sprintSpeed: 4.6

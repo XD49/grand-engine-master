@@ -479,7 +479,7 @@ namespace GE.Survival.One.EditorTools
         static IEnumerator Second(OneRig o)
         {
             yield return Frames(10);
-            var g = o.Valley.Ground; double packed = 0; foreach (var p in g.PackedLayer) packed += p;
+            var g = o.Valley.Ground; double packed = 0; var gen = g.BasePackedLayer; for (int n = 0; n < gen.Length; n++) packed += System.Math.Abs(g.PackedLayer[n] - gen[n]); // pressed snow over the born crust
             Expect(o.Dig.Ops.Count == 0 && o.Move.Prints.PressedPoints == 0 && packed == 0 && o.Snow.Weather.Kind == o.Snow.Settings.weather.start,
                 $"second Play starts clean (swings {o.Dig.Ops.Count}, footprint points {o.Move.Prints.PressedPoints}, packed {packed:0.000}, weather {o.Snow.Weather.Kind})");
             EditorApplication.isPlaying = false;

@@ -28,19 +28,24 @@ namespace GE.Survival.World
 
         string builtKey; Transform worldRoot; float messageUntil;
 
-        // ---- born-drifted snow (S0-SNOW-MERGE step 2): made once on a worker for the current settings, J flips it ----
-        public bool BornOn { get; private set; }
+        // ---- born-drifted snow (S0-SNOW-MERGE step 2): made once on a worker for the current settings, J cycles it ----
+        // PACKED-BASE: born with a packed base (the default) -> born all loose (BORN-DRIFT, to compare) -> flat (as generated before)
+        public enum BornMode { Packed, AllLoose, Flat }
+        public BornMode Mode { get; private set; }
+        public bool BornOn => Mode != BornMode.Flat;
         public BornSnowMap BornMap { get; private set; }
         public bool BornBusy => bornTask != null && !bornTask.IsCompleted;
         System.Threading.Tasks.Task<BornSnowMap> bornTask; string bornKey, bornTaskKey;
-        string BornKey() => $"{settings.generation.seed}|{JsonUtility.ToJson(settings.generation)}|{JsonUtility.ToJson(settings.shape)}|{JsonUtility.ToJson(settings.snow)}|{LakeKey()}|{JsonUtility.ToJson(settings.bornSnow)}";
+        readonly System.Collections.Generic.Dictionary<string, BornSnowMap> bornMade = new System.Collections.Generic.Dictionary<string, BornSnowMap>(); // both modes' maps, so J back is instant
+        string BornKey() => $"{settings.generation.seed}|{JsonUtility.ToJson(settings.generation)}|{JsonUtility.ToJson(settings.shape)}|{JsonUtility.ToJson(settings.snow)}|{LakeKey()}|{JsonUtility.ToJson(settings.bornSnow)}|{(Mode == BornMode.AllLoose ? "all loose" : "packed")}";
         void StartBorn()
         {
             string key = BornKey(); if (key == bornKey || key == bornTaskKey) return;
+            if (bornMade.TryGetValue(key, out var made)) { BornMap = made; bornKey = key; return; }
             var g = settings.generation; var gen = new WorldGen(g.seed, g, settings.shape, settings.snow, settings.things, settings.lake);
             var b = JsonUtility.FromJson<BornSnowSettings>(JsonUtility.ToJson(settings.bornSnow)); // own copy for the worker
-            bornTaskKey = key;
-            bornTask = System.Threading.Tasks.Task.Run(() => gen.MakeBornSnow(b, DriftParams.Default));
+            bornTaskKey = key; bool allLoose = Mode == BornMode.AllLoose;
+            bornTask = System.Threading.Tasks.Task.Run(() => gen.MakeBornSnow(b, DriftParams.Default, allLoose));
         }
         void PollBorn()
         {
@@ -49,11 +54,19 @@ namespace GE.Survival.World
             if (t.IsFaulted) { Debug.LogError("SURV born snow failed: " + t.Exception); bornTaskKey = null; return; }
             if (bornTaskKey != BornKey()) { bornTaskKey = null; return; } // the settings moved on: StartBorn makes a new one
             BornMap = t.Result; bornKey = bornTaskKey; bornTaskKey = null;
+            if (bornMade.Count > 4) bornMade.Clear(); bornMade[bornKey] = BornMap;
             var r = BornMap.Report;
             Debug.Log($"SURV born snow ready: {settings.bornSnow.size:0} m square + {settings.bornSnow.margin:0} m margin ({BornMap.N}x{BornMap.N} points), heights {BornMap.HeightsMs:0} ms, {r}");
-            if (BornOn) Say("snow: born drifted");
+            if (BornOn) Say("snow: " + ModeName());
         }
-        public void SetBorn(bool on) { BornOn = on; Say(on ? (BornMap != null ? "snow: born drifted" : "snow: born drifted (still being made)") : "snow: flat (as generated before)"); }
+        public void SetBorn(bool on) => SetMode(on ? BornMode.Packed : BornMode.Flat);
+        public void SetMode(BornMode m)
+        {
+            Mode = m;
+            if (m != BornMode.Flat && BornKey() != bornKey) { BornMap = null; StartBorn(); } // the map for this mode is made on the worker
+            Say("snow: " + ModeName() + (BornOn && BornMap == null ? " (still being made)" : ""));
+        }
+        public string ModeName() => Mode == BornMode.Packed ? "born drifted, packed base" : Mode == BornMode.AllLoose ? "born drifted, all loose" : "flat (as generated before)";
 
         void Awake()
         {
@@ -75,7 +88,7 @@ namespace GE.Survival.World
             if (settings.bodyMaterial) shape.GetComponent<Renderer>().sharedMaterial = settings.bodyMaterial;
             Camera.Target = Player;
             Input = gameObject.AddComponent<WalkerInput>(); Input.Walker = Player; Input.Cam = Camera;
-            BornOn = settings.bornSnow.on; StartBorn();
+            Mode = settings.bornSnow.on ? BornMode.Packed : BornMode.Flat; StartBorn();
             Build(settings.save.loadOnStart);
         }
 
@@ -137,7 +150,7 @@ namespace GE.Survival.World
             if (kb.f5Key.wasPressedThisFrame) Save();
             if (kb.f9Key.wasPressedThisFrame) Build(true);
             if (kb.nKey.wasPressedThisFrame) NewWorld();
-            if (kb.jKey.wasPressedThisFrame) SetBorn(!BornOn);
+            if (kb.jKey.wasPressedThisFrame) SetMode((BornMode)(((int)Mode + 1) % 3));
         }
 
         Vector3 Forward() { var f = Quaternion.Euler(0f, Camera ? Camera.Yaw : Player.transform.eulerAngles.y, 0f) * Vector3.forward; return f; }
@@ -220,7 +233,7 @@ namespace GE.Survival.World
         {
             if (!Ready) return;
             var p = Player.transform.position;
-            GUI.Label(new Rect(10, 10, 900, 22), $"E fell   B break ice   G dig   F5 save   F9 load   N new world   J snow: {(BornOn ? (BornMap != null && Gen.Born != null ? "born drifted" : "born drifted (making...)") : "flat")}      x {p.x:0} z {p.z:0} y {p.y:0.0}   pieces {Stream.LoadedCount}");
+            GUI.Label(new Rect(10, 10, 900, 22), $"E fell   B break ice   G dig   F5 save   F9 load   N new world   J snow: {ModeName()}{(BornOn && (BornMap == null || Gen.Born == null) ? " (making...)" : "")}      x {p.x:0} z {p.z:0} y {p.y:0.0}   pieces {Stream.LoadedCount}");
             if (Time.unscaledTime < messageUntil) GUI.Label(new Rect(10, 32, 600, 22), LastMessage);
         }
 

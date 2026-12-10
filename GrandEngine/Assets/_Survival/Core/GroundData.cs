@@ -69,6 +69,7 @@ namespace GE.Survival.Core
         public readonly Vector2 Origin;
 
         readonly float[] ground, snowGen, ice, water;
+        readonly float[] packedGen; // the generator's packed base (PACKED-BASE: born snow's wind-packed crust); part of snowGen, not an edit
         readonly float[] loose, packed; // the one snow layer (S0-SNOW-MERGE)
         readonly GroundKind[] kind;
         readonly Dictionary<int, CellEdit> groundEdits = new Dictionary<int, CellEdit>(); // Ground and Ice only
@@ -83,7 +84,7 @@ namespace GE.Survival.Core
             if (cell <= 0f) throw new ArgumentException("cell size must be positive");
             Origin = origin; Nx = nx; Nz = nz; Cell = cell;
             int n = nx * nz;
-            ground = new float[n]; snowGen = new float[n]; ice = new float[n]; kind = new GroundKind[n];
+            ground = new float[n]; snowGen = new float[n]; packedGen = new float[n]; ice = new float[n]; kind = new GroundKind[n];
             loose = new float[n]; packed = new float[n];
             water = new float[n]; for (int k = 0; k < n; k++) water[k] = NoWater;
             view = new EditView(this);
@@ -99,7 +100,14 @@ namespace GE.Survival.Core
         public void SetGenerated(int i, int j, float groundY, float snowDepth, GroundKind k, float iceThickness = 0f)
         {
             int n = Index(i, j); ground[n] = groundY; kind[n] = k; ice[n] = Mathf.Max(0f, iceThickness);
-            float s = Mathf.Max(0f, snowDepth); snowGen[n] = s; loose[n] = s; packed[n] = 0f;
+            float s = Mathf.Max(0f, snowDepth); snowGen[n] = s; loose[n] = s; packed[n] = 0f; packedGen[n] = 0f;
+        }
+        // PACKED-BASE: after SetGenerated, this much of the generated snow is a packed base (clamped to the snow); it is what the
+        // generator made, so it is not an edit, and ClearEdits / an empty snow edit go back to it
+        public void SetGeneratedPacked(int i, int j, float packedDepth)
+        {
+            int n = Index(i, j); float p = Mathf.Clamp(packedDepth, 0f, snowGen[n]);
+            packedGen[n] = p; packed[n] = p; loose[n] = snowGen[n] - p;
         }
 
         // ---- per point ----
@@ -129,6 +137,9 @@ namespace GE.Survival.Core
         public GroundKind KindAt(int i, int j) => kind[Index(i, j)];
         public float BaseGroundAt(int i, int j) => ground[Index(i, j)];
         public float BaseSnowAt(int i, int j) => snowGen[Index(i, j)];
+        public float BasePackedAt(int i, int j) => packedGen[Index(i, j)];
+        // packing over the generated crust: what feet (or a shovel) pressed. The born crust is not a print, so its surface is not squeezed
+        public float PressedAt(int i, int j) { int n = Index(i, j); return Mathf.Max(0f, packed[n] - packedGen[n]); }
         public float BaseIceAt(int i, int j) => ice[Index(i, j)];
 
         // ---- the snow layer: every write goes through here (one event per point) ----
@@ -160,6 +171,7 @@ namespace GE.Survival.Core
         // the raw layer, for bulk rules on a region (drift, born-drifted). Whoever writes it calls MarkSnowChanged on the area.
         public float[] LooseLayer => loose;
         public float[] PackedLayer => packed;
+        public float[] BasePackedLayer => packedGen; // the generated crust (read only): packed snow that is not an edit
         // A box changed at once: RegionChanged once (listeners that handle boxes), then CellChanged per point with InRegionMark set
         // (a box-aware listener skips those). Cheap for the chunks even when a drift step marks thousands of points.
         public void MarkSnowChanged(int i0, int j0, int i1, int j1)
@@ -205,7 +217,7 @@ namespace GE.Survival.Core
             int n = Index(i, j);
             var ge = new CellEdit { Ground = e.Ground, Ice = e.Ice };
             if (ge.IsEmpty) groundEdits.Remove(n); else groundEdits[n] = ge;
-            float total = Mathf.Max(0f, snowGen[n] + e.Snow), p = Mathf.Clamp(e.Packed, 0f, total);
+            float total = Mathf.Max(0f, snowGen[n] + e.Snow), p = Mathf.Clamp(e.Snow == 0f && e.Packed == 0f ? packedGen[n] : e.Packed, 0f, total); // no snow edit: the generated packed base
             packed[n] = p; loose[n] = total - p;
             CellChanged?.Invoke(i, j);
         }
@@ -215,7 +227,7 @@ namespace GE.Survival.Core
             var keys = new List<int>(groundEdits.Keys); groundEdits.Clear();
             var hit = new HashSet<int>(keys);
             for (int n = 0; n < loose.Length; n++)
-                if (packed[n] != 0f || loose[n] != snowGen[n]) { loose[n] = snowGen[n]; packed[n] = 0f; hit.Add(n); }
+                if (packed[n] != packedGen[n] || loose[n] != snowGen[n] - packedGen[n]) { loose[n] = snowGen[n] - packedGen[n]; packed[n] = packedGen[n]; hit.Add(n); }
             foreach (var n in hit) CellChanged?.Invoke(n % Nx, n / Nx);
         }
         void EditGround(int i, int j, Func<CellEdit, CellEdit> f)
@@ -230,10 +242,11 @@ namespace GE.Survival.Core
             groundEdits.TryGetValue(n, out var e);
             float ds = loose[n] + packed[n] - snowGen[n];
             e.Snow = Mathf.Abs(ds) < SnowEps ? 0f : ds;
-            e.Packed = packed[n] < SnowEps ? 0f : packed[n];
+            e.Packed = packed[n] < SnowEps || !SnowEdited(n) ? 0f : packed[n]; // absolute packed, when the snow here was changed
             return e;
         }
-        bool Edited(int n) => groundEdits.ContainsKey(n) || packed[n] >= SnowEps || Mathf.Abs(loose[n] + packed[n] - snowGen[n]) >= SnowEps;
+        bool Edited(int n) => groundEdits.ContainsKey(n) || SnowEdited(n);
+        bool SnowEdited(int n) => Mathf.Abs(packed[n] - packedGen[n]) >= SnowEps || Mathf.Abs(loose[n] + packed[n] - snowGen[n]) >= SnowEps;
 
         sealed class EditView : IReadOnlyDictionary<int, CellEdit>
         {
@@ -267,6 +280,7 @@ namespace GE.Survival.Core
         public float FirmHeight(float x, float z) => Bilinear(x, z, FirmAt);
         public float LooseDepth(float x, float z) => Bilinear(x, z, LooseAt);
         public float PackedDepth(float x, float z) => Bilinear(x, z, PackedAt);
+        public float PressedDepth(float x, float z) => Bilinear(x, z, PressedAt);
         // IPointGround: the grid's own indices
         float IPointGround.PointCell => Cell;
         bool IPointGround.NearestPoint(float x, float z, out int gx, out int gz) { Nearest(x, z, out gx, out gz); return Contains(x, z); }

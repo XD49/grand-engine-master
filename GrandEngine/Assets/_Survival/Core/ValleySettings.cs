@@ -42,7 +42,7 @@ namespace GE.Survival.Core
         [Tooltip("Start with born-drifted snow (BornDrift); off = the hand-made hollows and drift banks")] public bool born = false;
         [Tooltip("Born snow: the prevailing wind blows TOWARD this compass yaw, deg (0 = +z, up the valley; 90 = +x)")] public float bornWindTowardDeg = 90f;
         [Tooltip("Born snow: the prevailing wind over open ground, m/s")] public float bornWindMs = 12f;
-        public BornDriftSettings bornDrift = new BornDriftSettings { hours = 4f };
+        public BornDriftSettings bornDrift = new BornDriftSettings { hours = 4f, packedBase = new PackedBaseSettings { depth = 0.15f } };
     }
 
     [Serializable]

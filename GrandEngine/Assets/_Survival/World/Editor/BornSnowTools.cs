@@ -7,13 +7,15 @@ using UnityEngine;
 
 namespace GE.Survival.World.EditorTools
 {
-    // S0-SNOW-MERGE step 2 stills: Survival_World from a ridge, born-drifted snow and then the old flat snow (key J), same cameras.
+    // S0-SNOW-MERGE step 2 stills: Survival_World from a ridge, the three snow states J cycles, same cameras: born with a packed base
+    // (packed_*), born all loose as BORN-DRIFT was (loose_*), and the old flat snow (flat_*).
     // Plays on the "check" save slot (never the director's). In the open editor it stops Play when done; in batch it quits.
     //   menu Survival/Check born snow (stills)  or  -executeMethod GE.Survival.World.EditorTools.BornSnowTools.Check
-    // Also writes a depth map of the born square (2 m a pixel): bare ground dark, deep snow blue-white.
+    // Also writes depth maps of the born square (2 m a pixel): bare ground dark, deep snow blue-white; and a map of what lies on
+    // top (PACKED-BASE): bare ground, the packed crust showing (a debug amber tint), loose snow.
     public static class BornSnowTools
     {
-        const string Dir = "../reports/playtest/2026-12-10_borndrift/";
+        const string Dir = "../reports/playtest/2026-12-11_packedbase/";
         static bool running; static int phase, frames; static double t0; static string slotBefore; static WorldSettings asset;
         static Vector3 ridge; static readonly List<(string name, Vector3 at, Vector3 look)> views = new List<(string, Vector3, Vector3)>();
 
@@ -58,22 +60,28 @@ namespace GE.Survival.World.EditorTools
             switch (phase)
             {
                 case 0: // the born map is made on a worker; the world rebuilds with it by itself
-                    if (w.BornBusy || w.BornMap == null || w.Gen.Born == null) return;
+                    if (w.Mode != SurvivalWorld.BornMode.Packed) { w.SetMode(SurvivalWorld.BornMode.Packed); return; }
+                    if (w.BornBusy || w.BornMap == null || w.Gen.Born != w.BornMap) return;
                     w.Input.enabled = false;
-                    PickViews(w); DepthMap(w);
-                    var r = w.BornMap.Report;
-                    Debug.Log($"SURV born map: {r}; heights {w.BornMap.HeightsMs:0} ms; ridge {ridge:0}");
+                    PickViews(w); DepthMap(w, "0_depth_map.png"); LayerMap(w, "0_loose_packed_bare.png");
+                    Debug.Log($"SURV born map (packed base): {w.BornMap.Report}; heights {w.BornMap.HeightsMs:0} ms; ridge {ridge:0}");
                     w.Player.Teleport(ridge + Vector3.up * 0.2f, 90f); w.Stream.Focus = w.Player.transform.position;
                     phase = 1; frames = 0; return;
-                case 1: // born shots
+                case 1: // born with a packed base
                     if (frames < 30 || w.Stream.PendingCount > 0) return;
-                    foreach (var v in views) Shot(w, "born_" + v.name, v.at, v.look);
-                    w.SetBorn(false); phase = 2; frames = 0; return; // the world rebuilds (Save + Build) next frame
-                case 2: // flat shots, same cameras
+                    foreach (var v in views) Shot(w, "packed_" + v.name, v.at, v.look);
+                    w.SetMode(SurvivalWorld.BornMode.AllLoose); phase = 2; frames = 0; return; // made on the worker, then the world rebuilds
+                case 2: // born all loose (BORN-DRIFT as it was), same cameras
+                    if (w.BornBusy || w.BornMap == null || w.Gen.Born != w.BornMap || frames < 30 || w.Stream.PendingCount > 0) return;
+                    DepthMap(w, "0_depth_map_all_loose.png");
+                    Debug.Log($"SURV born map (all loose): {w.BornMap.Report}");
+                    foreach (var v in views) Shot(w, "loose_" + v.name, v.at, v.look);
+                    w.SetMode(SurvivalWorld.BornMode.Flat); phase = 3; frames = 0; return;
+                case 3: // flat shots, same cameras
                     if (w.Gen.Born != null || frames < 30 || w.Stream.PendingCount > 0) return;
                     foreach (var v in views) Shot(w, "flat_" + v.name, v.at, v.look);
-                    w.SetBorn(true);
-                    Done($"done: {views.Count * 2} stills + depth map in {Dir}");
+                    w.SetMode(SurvivalWorld.BornMode.Packed);
+                    Done($"done: {views.Count * 3} stills + 3 maps in {Dir}");
                     return;
             }
         }
@@ -112,7 +120,29 @@ namespace GE.Survival.World.EditorTools
         }
 
         // depth of the born square, 2 m a pixel, north up, with hill shade; red = the ridge the cameras stand on
-        static void DepthMap(SurvivalWorld w)
+        static void DepthMap(SurvivalWorld w, string file) => Map(w, file, (m, i, j) =>
+        {
+            float d = m.Depth[i, j];
+            return d < 0.02f ? new Color(0.25f, 0.24f, 0.23f) : Color.Lerp(new Color(0.85f, 0.86f, 0.88f), new Color(0.25f, 0.45f, 0.95f), Mathf.Clamp01((d - 0.3f) / 2.5f));
+        });
+
+        // what lies on top (PACKED-BASE): bare ground dark, the packed crust showing (no loose snow on it) amber, loose snow white to
+        // blue by its depth; the counts go to the console
+        static void LayerMap(SurvivalWorld w, string file)
+        {
+            long bare = 0, crust = 0, loose = 0;
+            Map(w, file, (m, i, j) =>
+            {
+                float d = m.Depth[i, j], p = m.Packed != null ? m.Packed[i, j] : 0f, l = d - p;
+                if (d < 0.02f) { bare++; return new Color(0.25f, 0.24f, 0.23f); }
+                if (l < 0.02f) { crust++; return new Color(0.95f, 0.62f, 0.25f); }
+                loose++; return Color.Lerp(new Color(0.88f, 0.89f, 0.91f), new Color(0.25f, 0.45f, 0.95f), Mathf.Clamp01((l - 0.3f) / 2.5f));
+            });
+            double all = bare + crust + loose;
+            Debug.Log($"SURV born layers (2 m pixels of the square): bare {100.0 * bare / all:0.0}%, packed crust showing {100.0 * crust / all:0.0}%, loose snow {100.0 * loose / all:0.0}%");
+        }
+
+        static void Map(SurvivalWorld w, string file, System.Func<BornSnowMap, int, int, Color> colour)
         {
             var m = w.BornMap; var g = w.Gen; int step = Mathf.Max(1, Mathf.RoundToInt(2f / g.Cell));
             int n = (m.Inner1 - m.Inner0) / step; var px = new Color[n * n];
@@ -122,14 +152,12 @@ namespace GE.Survival.World.EditorTools
                 float h = g.Raw(x, z), hx = g.Raw(x + 2f, z), hz = g.Raw(x, z + 2f);
                 var nn = new Vector3(h - hx, 2f, h - hz).normalized;
                 float shade = 0.55f + 0.45f * Mathf.Clamp01(Vector3.Dot(nn, new Vector3(-0.5f, 0.7f, 0.5f).normalized));
-                float d = m.Depth[i, j];
-                Color c = d < 0.02f ? new Color(0.25f, 0.24f, 0.23f) : Color.Lerp(new Color(0.85f, 0.86f, 0.88f), new Color(0.25f, 0.45f, 0.95f), Mathf.Clamp01((d - 0.3f) / 2.5f));
-                px[b * n + a] = c * shade;
+                px[b * n + a] = colour(m, i, j) * shade;
             }
             int ri = Mathf.RoundToInt(((ridge.x - g.Min) / g.Cell - m.Gx0 - m.Inner0) / step), rj = Mathf.RoundToInt(((ridge.z - g.Min) / g.Cell - m.Gz0 - m.Inner0) / step);
             for (int dj = -3; dj <= 3; dj++) for (int di = -3; di <= 3; di++) { int a = ri + di, b = rj + dj; if (a >= 0 && b >= 0 && a < n && b < n) px[b * n + a] = Color.red; }
             var tex = new Texture2D(n, n, TextureFormat.RGB24, false); tex.SetPixels(px); tex.Apply();
-            File.WriteAllBytes(Dir + "0_depth_map.png", tex.EncodeToPNG()); Object.DestroyImmediate(tex);
+            File.WriteAllBytes(Dir + file, tex.EncodeToPNG()); Object.DestroyImmediate(tex);
         }
     }
 }
