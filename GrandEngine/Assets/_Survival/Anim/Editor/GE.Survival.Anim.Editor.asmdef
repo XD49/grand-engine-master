@@ -3,7 +3,8 @@
     "rootNamespace": "GE.Survival.Anim.EditorTools",
     "references": [
         "GE.Survival.Core",
-        "GE.Survival.Anim"
+        "GE.Survival.Anim",
+        "GE.Survival.Move"
     ],
     "includePlatforms": [
         "Editor"

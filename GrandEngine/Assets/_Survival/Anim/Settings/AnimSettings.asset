@@ -23,9 +23,9 @@ MonoBehaviour:
     heavyRun: 1
     ploughClip: 0
   stride:
-    walkClipSpeed: 0.88264483
-    runClipSpeed: 6.0661945
-    sprintClipSpeed: 8.721103
+    walkClipSpeed: 0.83373624
+    runClipSpeed: 6.1286364
+    sprintClipSpeed: 8.810873
     ploughClipSpeed: 0.9530597
     idleFadeShare: 0.5
     minRate: 0.6
@@ -75,6 +75,9 @@ MonoBehaviour:
     ploughFootShare: 0.6
     ploughLeanDeg: 10
     ploughTwistDeg: 7
+    ploughTrench: 1
+    ploughWidthShare: 0.8
+    moveRules: 1
   lean:
     perSlopeDeg: 0.35
     downhillShare: 0.5
@@ -82,10 +85,15 @@ MonoBehaviour:
     damp: 0.25
     span: 0.6
   feel:
-    runBounceKeep: 0.45
-    runStride: 0.85
+    runBounceKeep: 0.15
+    runStride: 0.72
     runHipShare: 0.05
     runLeanDeg: 7
+    runLeanCapDeg: 12
+    runFootFreeShare: 0.15
+    runFootLift: 0.45
+    runFootCapShare: 0.4
+    headUpShare: 0.8
     runArmSwing: 0.6
     load: 0.5
     loadLeanDeg: 12
@@ -103,6 +111,7 @@ MonoBehaviour:
     bandTop: 0.65
     bandBottom: 0.15
     percentile: 0.97
+  move: {fileID: 11400000, guid: 4825caef674435747855c473926e4602, type: 2}
   reviewLook:
     sky: {r: 0.7, g: 0.72, b: 0.75, a: 1}
     fogStart: 400
