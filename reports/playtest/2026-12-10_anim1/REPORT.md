@@ -98,7 +98,7 @@ All OFF/ON pairs below are measured with the same meter.
 ## Checks
 - `AnimCheck.Check`: **PASSED**, with new rules: locking walk and run on the flat under 0.1 m/s, toe walking down a slope within 3 cm of the ground. Play twice: same valley, layers as the asset (lock on), no edits.
 - GE.Survival tests 59/59. Full EditMode suite on `knobs.csv` as committed: **677 passed, 0 failed, 1 skipped** (`PlayerText_HasNoCasinoWords`, skipped before too).
-- Trunk tip `explore/frontier-ring1` (083c4800) was already in the branch; nothing to merge.
+- **After merging the trunk at fa67c50e (S0-MOVE)**: suite 685 passed, 0 failed, 1 skipped; GE.Survival 67/67; AnimCheck PASSED again, locking off → on: walk flat 0.200 → 0.043, run flat 0.332 → 0.000, walk down 0.301 → 0.000, run up 0.310 → 0.037; toe walking down +0.012 m. Videos and stills are from this run. The Anim scene's Walker has no `IWalkRules` (old movement).
 - Core changes: **none**. Everything is in `_Survival/Anim` (+ `tools/anim/make_video.py`: absolute paths, Blender 5.1 crashed on relative frame paths).
 
 ## What still looks wrong
