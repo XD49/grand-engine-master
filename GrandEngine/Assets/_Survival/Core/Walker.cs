@@ -4,11 +4,26 @@ namespace GE.Survival.Core
 {
     // A minimal third-person walker on a CharacterController. It is told where to go (Move, relative to Yaw) and whether to
     // sprint; WalkerInput fills those from the keyboard, the play checks fill them by hand. Snow deeper than a knee slows it.
+    // Optional movement rules (S0-MOVE). When a walker has Rules, they turn the asked-for direction into the flat velocity to reach
+    // and how fast to get there (snow by leg length, slopes, ice, stamina). Without Rules the walker moves exactly as before.
+    public interface IWalkRules
+    {
+        void Step(Walker w, Vector3 wantDir, bool sprintAsked, float dt, ref WalkStep step);
+    }
+    public struct WalkStep
+    {
+        public Vector3 Target;  // the flat velocity to move toward, m/s (may include a slide)
+        public float Rate;      // how fast the velocity may change toward Target, m/s per s
+        public float TurnDeg;   // how fast the body turns to face the movement, deg/s
+        public bool Sprinting;  // read by the camera (SprintShare)
+    }
+
     [RequireComponent(typeof(CharacterController))]
     public sealed class Walker : MonoBehaviour
     {
         public WalkerSettings Settings;
         public IGroundQuery Ground;
+        public IWalkRules Rules; // optional (S0-MOVE); null = the plain walk below
 
         [Header("Asked for (input)")]
         public Vector2 Move;   // x = right, y = forward, length <= 1
@@ -22,6 +37,7 @@ namespace GE.Survival.Core
         public float SprintShare; // 0..1 how much of a sprint we are in (the camera reads it)
 
         CharacterController cc; Vector3 flatVel; float vy;
+        public Vector3 FlatVelocity => flatVel; // the walked velocity before gravity
         public CharacterController Controller => cc ? cc : cc = GetComponent<CharacterController>();
         public bool Grounded => Controller.isGrounded;
 
@@ -67,6 +83,14 @@ namespace GE.Survival.Core
             float top = (sprinting ? s.sprintSpeed : s.walkSpeed) * SpeedFactor;
             var want = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(m.x, 0f, m.y) * top;
             float rate = Mathf.Max(s.walkSpeed, s.sprintSpeed) / Mathf.Max(0.01f, s.accelTime);
+            float turn = s.turnSpeedDeg;
+            if (Rules != null)
+            {
+                var dir = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(m.x, 0f, m.y);
+                var st = new WalkStep { Target = want, Rate = rate, TurnDeg = turn, Sprinting = sprinting };
+                Rules.Step(this, dir, Sprint && m.y > 0.1f, Time.deltaTime, ref st);
+                want = st.Target; rate = st.Rate; turn = st.TurnDeg; sprinting = st.Sprinting;
+            }
             flatVel = Vector3.MoveTowards(flatVel, want, rate * Time.deltaTime);
             SprintShare = Mathf.MoveTowards(SprintShare, sprinting ? 1f : 0f, Time.deltaTime * 3f);
 
@@ -80,7 +104,7 @@ namespace GE.Survival.Core
             if (flatVel.sqrMagnitude > 0.04f)
             {
                 var face = Quaternion.LookRotation(new Vector3(flatVel.x, 0f, flatVel.z));
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, face, s.turnSpeedDeg * Time.deltaTime);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, face, turn * Time.deltaTime);
             }
             // never below the ground (a rebuilt chunk can leave the feet under it for a frame)
             if (Ground != null && Ground.Contains(transform.position.x, transform.position.z))
