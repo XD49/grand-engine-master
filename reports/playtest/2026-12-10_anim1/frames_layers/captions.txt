@@ -1,0 +1,8 @@
+0	Layer 1 stride matched to speed: OFF
+94	Layer 1 stride matched to speed: ON
+188	Layer 2 feet on the ground, hips drop: OFF
+282	Layer 2 feet on the ground, hips drop: ON
+376	Layer 3 feet sink into snow, knees lift: OFF
+470	Layer 3 feet sink into snow, knees lift: ON
+565	Layer 4 lean with the slope: OFF
+659	Layer 4 lean with the slope: ON
