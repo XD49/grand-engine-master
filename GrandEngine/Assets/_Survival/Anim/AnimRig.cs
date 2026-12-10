@@ -50,22 +50,14 @@ namespace GE.Survival.Anim
             a.runtimeAnimatorController = settings.controller; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             Body = body.AddComponent<BodyRig>(); Body.Settings = settings; Body.Walker = player; Body.Ground = valley.Ground;
             Body.Pressed = Pressed; Body.Press = Press;
-            // the torso from this body's own mesh, before the Animator first runs (the rest pose); the hands move out by how much
-            // wider it is than the reference's, per side (no typed per-body number)
-            Body.Torso = TorsoShape.Measure(a, settings.arms.bandTop, settings.arms.percentile);
-            if (i == 0) RefTorso = Body.Torso;
-            Body.SpreadL = Spread(Body.Torso.Left, RefTorso.Left); Body.SpreadR = Spread(Body.Torso.Right, RefTorso.Right);
-            if (!Body.Torso.Valid) Debug.LogWarning($"AnimRig: body {BodyName}: torso not measured (mesh not readable or no torso weights): no arm spread");
+            // the torso from this body's own mesh, before the Animator first runs (the rest pose): the arms clear it (no typed
+            // per-body number)
+            Body.Torso = TorsoShape.Measure(a, settings.arms.bandTop, settings.arms.bandBottom, settings.arms.percentile);
+            if (!Body.Torso.Valid) Debug.LogWarning($"AnimRig: body {BodyName}: torso not measured (mesh not readable or no torso weights): arms not cleared");
             float toeBase = Meter != null ? Meter.ToeBase : 0.03f;
             Meter = new FootSlideMeter(a) { ToeBase = toeBase };
         }
 
-        public TorsoShape RefTorso { get; private set; }
-        float Spread(float body, float reference)
-        {
-            if (!RefTorso.Valid || BodyIndex == 0) return 0f;
-            float d = body - reference; return d > 0f ? Mathf.Min(d + settings.arms.margin, settings.arms.maxSpread) : 0f;
-        }
 
         // S0-MOVE-2: the mover stands on Core's firm support and sinks into the loose snow (its collider on the firm heights)
         void SyncFirm()
@@ -125,6 +117,13 @@ namespace GE.Survival.Anim
 
         void LateUpdate()
         {
+            // review light: the sun from over the camera's shoulder, so the side we look at is lit (the look sets the sun every
+            // frame before this runs)
+            if (ReviewLight && settings.reviewSunFromCamera && look && look.Sun && valley.Camera)
+            {
+                var f = Vector3.ProjectOnPlane(valley.Camera.Cam.transform.forward, Vector3.up); if (f.sqrMagnitude < 1e-4f) f = Vector3.forward;
+                look.Sun.transform.rotation = Quaternion.Euler(settings.reviewSunPitch, Quaternion.LookRotation(f).eulerAngles.y + settings.reviewSunYaw, 0f);
+            }
             if (Body && valley.Ready && valley.Player.Speed > 0.3f) { Meter.Forward = valley.Player.transform.forward; Meter.Sample(SoleGround, Time.deltaTime); }
         }
 
@@ -134,7 +133,7 @@ namespace GE.Survival.Anim
             var L = settings.layers;
             string On(bool b) => b ? "on" : "off";
             GUI.Label(new Rect(12, 10, 1300, 22), $"F1 stride {On(L.stride)}   F2 feet {On(L.feet)}   F3 snow {On(L.snow)}   F4 lean {On(L.lean)}   F5 stride length {On(settings.stride.strideLength)} (off = cadence only)   F6 foot lock {On(L.lockFeet)}");
-            GUI.Label(new Rect(12, 30, 1300, 22), $"F7 body: {BodyName}   F8 review light {On(ReviewLight)}   F9 arms clear the coat {On(L.arms)} (out {Body.SpreadL:0.00} / {Body.SpreadR:0.00} m)   H hides this");
+            GUI.Label(new Rect(12, 30, 1300, 22), $"F7 body: {BodyName}   F8 review light {On(ReviewLight)}   F9 arms clear the coat {On(L.arms)} (upper arms out {Body.ArmL:0} / {Body.ArmR:0}°)   H hides this");
             GUI.Label(new Rect(12, 50, 1100, 22), $"speed {valley.Player.Speed:0.0} m/s   gait {Body.GaitParam:0.00}   cadence x{Body.Rate:0.00}   stride x{Body.Warp:0.00}   hips -{Body.HipDrop:0.00} m   sink {Body.SinkHere:0.00} m{(Body.CoreFirm ? " (Core loose snow)" : "")}   lean {Body.LeanDeg:0}°   foot slide {Meter.MeanSlide:0.00} m/s");
         }
     }

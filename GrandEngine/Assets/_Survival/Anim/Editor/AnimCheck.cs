@@ -33,6 +33,11 @@ namespace GE.Survival.Anim.EditorTools
         // ANIM-1 step 2: only the test bodies (the same numbers per body, stills, the four-body video)
         public static void CheckBodies() { bodiesOnly = true; Begin(true); }
         static bool bodiesOnly;
+        // arms against the coat: front contact sheets (walk, run; arms layer off / on) for every body, plus the look check of
+        // the textured bodies. Stills go to bodies/arms_<tag>/ (tag from the command line: -animTag before|after)
+        public static void CheckArms() { armsOnly = true; Begin(true); }
+        static bool armsOnly;
+        static string ArgTag() { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-animTag"); return i >= 0 && i + 1 < a.Length ? a[i + 1] : "after"; }
 
         static void Begin(bool video)
         {
@@ -282,6 +287,7 @@ namespace GE.Survival.Anim.EditorTools
             var pitCentre = Vector2.Lerp(pitLine.A, pitLine.B, 0.5f);
             CutPit(g, pitCentre, F.Dir, 3f, 3f, 0.28f); yield return null; yield return null;
             Log($"pit: 3 x 3 m, the surface drops 0.28 m with a sharp edge, at {pitCentre:0.0}");
+            if (armsOnly) { armsOnly = false; yield return ArmsSheets(F, ArgTag()); Done(errors > 0 ? 1 : 0); yield break; }
             if (bodiesOnly) { bodiesOnly = false; yield return Bodies(F, S, N, new Line { A = F.A, B = Vector2.Lerp(F.A, F.B, 0.55f) }); Done(errors > 0 ? 1 : 0); yield break; }
             if (lockOnly) { lockOnly = false; yield return LockBlock(new Line { A = F.A, B = Vector2.Lerp(F.A, F.B, 0.55f) }, S); yield return SlopeToes(S); Done(errors > 0 ? 1 : 0); yield break; }
 
@@ -490,13 +496,6 @@ namespace GE.Survival.Anim.EditorTools
 
         }
 
-        // a hand moved out by `spread` m, as the arm's angle out from the shoulder (arm length shoulder -> elbow -> hand)
-        static float ArmDeg(Animator an, bool left, float spread)
-        {
-            var u = an.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm); var l = an.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm); var h = an.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
-            if (!u || !l || !h) return 0f; float len = Vector3.Distance(u.position, l.position) + Vector3.Distance(l.position, h.position);
-            return Mathf.Atan2(spread, Mathf.Max(0.1f, len)) * Mathf.Rad2Deg;
-        }
 
         static float walkReach, walkHip, walkSunk, runReach, runHip, slopeReach;
         static float[] offSlide, onSlide, calibrated, lockOff, lockOn; static float downGap, downGap0; static float offGap, onGap;
@@ -509,7 +508,7 @@ namespace GE.Survival.Anim.EditorTools
         {
             var v = V; var rig = R; var g = v.Ground; string dir = Out + "bodies/"; System.IO.Directory.CreateDirectory(dir);
             rig.Settings.snow.pressPrints = false; // every body wades the same fresh snow
-            var table = new List<string> { "body\twalk flat\trun flat\twalk down\trun up\ttoe walking down\tIK miss walk/run/slope\thip drop walk/run\ttoes in ground (walk)\tsnow: slide, hip drop, ankles under surface\thand-to-spine min L/R\telbow-to-spine min L/R\tshoulder height share\tbiggest pop (bone m/s, which)\ttorso half width L/R, depth front/back (m)\thands out L/R (m)\tforearm into the torso, arms layer off -> on: deepest (m), share of frames" };
+            var table = new List<string> { "body\twalk flat\trun flat\twalk down\trun up\ttoe walking down\tIK miss walk/run/slope\thip drop walk/run\ttoes in ground (walk)\tsnow: slide, hip drop, ankles under surface\thand-to-spine min L/R\telbow-to-spine min L/R\tshoulder height share\tbiggest pop (bone m/s, which)\ttorso half width L/R, depth front/back (m)\tupper arms turned out, most L/R (deg)\tforearm into the torso, arms layer off -> on: deepest (m), share of frames" };
             for (int b = 0; b < rig.BodyCount; b++)
             {
                 rig.SetBody(b); yield return null; yield return null; string name = rig.BodyName;
@@ -518,7 +517,7 @@ namespace GE.Survival.Anim.EditorTools
                 rig.Meter.ToeBase = 0f; rig.Meter.ToeBase = rig.Meter.ToeHeightOver(rig.SoleGround); rig.Settings.layers.snow = true;
                 var an = rig.Body.Anim;
                 var to = rig.Body.Torso;
-                Log($"body {name} torso (from the mesh, rest pose): {(to.Valid ? $"half width {to.Left:0.000} / {to.Right:0.000} m (L/R), depth {to.Front:0.000} front / {to.Back:0.000} back, band {to.Lo:0.00}..{to.Hi:0.00} m over the hips, {to.Verts} verts" : "NOT MEASURED")}; hands move out {rig.Body.SpreadL:0.000} / {rig.Body.SpreadR:0.000} m = arms {ArmDeg(rig.Body.Anim, true, rig.Body.SpreadL):0.0} / {ArmDeg(rig.Body.Anim, false, rig.Body.SpreadR):0.0} deg wider (Art's Blender test: 10 deg)");
+                Log($"body {name} torso (from the mesh, rest pose): {(to.Valid ? $"half width {to.Left:0.000} / {to.Right:0.000} m (L/R), depth {to.Front:0.000} front / {to.Back:0.000} back, band {to.Lo:0.00}..{to.Hi:0.00} m over the hips, {to.Verts} verts" : "NOT MEASURED")}; rim per {360 / TorsoShape.Sectors} deg {(to.Rim != null ? string.Join(" ", to.Rim.Select(r => r.ToString("0.00"))) : "-")} (from the right, toward the front)");
                 Log($"---- body {name}: human scale {an.humanScale:0.000}, leg {rig.Body.LegLength:0.00} m, feet bottom {an.leftFeetBottomHeight:0.000} m, toe bone {rig.Meter.ToeBase:0.000} m over the ground standing, toes bone {(an.GetBoneTransform(HumanBodyBones.LeftToes) ? "yes" : "NO")}");
                 yield return LockBlock(flatWalk, S); var on = lockOn;
                 yield return SlopeToes(S); float toeDown = downToe;
@@ -526,7 +525,7 @@ namespace GE.Survival.Anim.EditorTools
                 float ankL = 0f, ankR = 0f; { var fl = an.GetBoneTransform(HumanBodyBones.LeftFoot).position; var fr = an.GetBoneTransform(HumanBodyBones.RightFoot).position; ankL = g.SurfaceHeight(fl.x, fl.z) - fl.y; ankR = g.SurfaceHeight(fr.x, fr.z) - fr.y; }
                 // faults read from the bones over a walk and a run on the flat
                 float[] hand = { 9f, 9f }, elbow = { 9f, 9f }; float shSum = 0f; int shN = 0, popN = 0; float pop = 0f; string popWhat = ""; float pen = 0f; int penN = 0, penF = 0;
-                float[] penMax = new float[2], penShare = new float[2];
+                float[] penMax = new float[2], penShare = new float[2], armMax = new float[2];
                 var bones = new[] { HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.Head };
                 var prev = new Vector3[bones.Length]; bool havePrev = false;
                 var hips = an.GetBoneTransform(HumanBodyBones.Hips); var top = an.GetBoneTransform(HumanBodyBones.Neck) ?? an.GetBoneTransform(HumanBodyBones.Head);
@@ -563,15 +562,16 @@ namespace GE.Survival.Anim.EditorTools
                 {   // arms layer off, then on (the bone numbers above are kept from the second pass, all layers on)
                     hand = new[] { 9f, 9f }; elbow = new[] { 9f, 9f }; shSum = 0f; shN = 0; pop = 0f; pen = 0f; penN = penF = 0;
                     AllLayers(rig, true); rig.Settings.layers.snow = false; rig.Settings.layers.arms = armsOn == 1;
-                    v.Player.Place(W(g, F.A), YawOf(F.Dir)); yield return Stand(0.3f); havePrev = false;
+                    v.Player.Place(W(g, F.A), YawOf(F.Dir)); yield return Stand(0.3f); havePrev = false; rig.Body.ArmMaxL = rig.Body.ArmMaxR = 0f;
                     yield return Drive(_ => YawOf(F.Dir), 3f, false); havePrev = false; yield return Drive(_ => YawOf(F.Dir), 3f, true);
                     penMax[armsOn] = pen; penShare[armsOn] = penN > 0 ? (float)penF / penN : 0f;
+                    if (armsOn == 1) { armMax[0] = rig.Body.ArmMaxL; armMax[1] = rig.Body.ArmMaxR; }
                 }
                 perFrame = null; rig.Settings.layers.snow = true; rig.Settings.layers.arms = true;
-                Log($"body {name} arms against the torso (walk + run, flat), arms layer off -> on: forearm goes in up to {penMax[0]:0.000} -> {penMax[1]:0.000} m, in more than 1 cm on {penShare[0] * 100f:0}% -> {penShare[1] * 100f:0}% of the frames");
+                Log($"body {name} arms against the torso (walk + run, flat), arms layer off -> on: forearm goes in up to {penMax[0]:0.000} -> {penMax[1]:0.000} m, in more than 1 cm on {penShare[0] * 100f:0}% -> {penShare[1] * 100f:0}% of the frames; upper arms turned out at most {armMax[0]:0.0} / {armMax[1]:0.0} deg (L/R)");
                 float sh = shN > 0 ? shSum / shN : 0f;
                 Log($"body {name} faults: hand to the spine line, closest {hand[0]:0.000} / {hand[1]:0.000} m (L/R), elbow {elbow[0]:0.000} / {elbow[1]:0.000} m; shoulders at {sh:0.000} of hips-to-head; biggest bone speed against the body {pop:0.0} m/s ({popWhat}); knee-deep snow: slide {snowSlide:0.000} m/s, hips -{snowHip:0.00}, ankles {ankL:+0.00;-0.00} / {ankR:+0.00;-0.00} m under the surface");
-                table.Add($"{name}\t{on[0]:0.000}\t{on[1]:0.000}\t{on[2]:0.000}\t{on[3]:0.000}\t{toeDown:+0.000;-0.000}\t{walkReach:0.000} / {runReach:0.000} / {slopeReach:0.000}\t{walkHip:0.00} / {runHip:0.00}\t{walkSunk:0.000}\t{snowSlide:0.000}, {snowHip:0.00}, {ankL:0.00}/{ankR:0.00}\t{hand[0]:0.000} / {hand[1]:0.000}\t{elbow[0]:0.000} / {elbow[1]:0.000}\t{sh:0.000}\t{pop:0.0} ({popWhat})\t{to.Left:0.000} / {to.Right:0.000}, {to.Front:0.000} / {to.Back:0.000}\t{rig.Body.SpreadL:0.000} / {rig.Body.SpreadR:0.000}\t{penMax[0]:0.000} -> {penMax[1]:0.000}, {penShare[0] * 100f:0}% -> {penShare[1] * 100f:0}%");
+                table.Add($"{name}\t{on[0]:0.000}\t{on[1]:0.000}\t{on[2]:0.000}\t{on[3]:0.000}\t{toeDown:+0.000;-0.000}\t{walkReach:0.000} / {runReach:0.000} / {slopeReach:0.000}\t{walkHip:0.00} / {runHip:0.00}\t{walkSunk:0.000}\t{snowSlide:0.000}, {snowHip:0.00}, {ankL:0.00}/{ankR:0.00}\t{hand[0]:0.000} / {hand[1]:0.000}\t{elbow[0]:0.000} / {elbow[1]:0.000}\t{sh:0.000}\t{pop:0.0} ({popWhat})\t{to.Left:0.000} / {to.Right:0.000}, {to.Front:0.000} / {to.Back:0.000}\t{armMax[0]:0.0} / {armMax[1]:0.0}\t{penMax[0]:0.000} -> {penMax[1]:0.000}, {penShare[0] * 100f:0}% -> {penShare[1] * 100f:0}%");
             }
             System.IO.File.WriteAllLines(dir + "table.tsv", table);
             foreach (var row in table) Log("body table | " + row.Replace("\t", " | "));
@@ -588,12 +588,11 @@ namespace GE.Survival.Anim.EditorTools
                 Caption($"Body {name}: walk"); yield return Drive(_ => h0, 1.6f, false); Still($"bodies/{tag}_1_walk"); yield return Drive(_ => h0, 1.4f, false);
                 Caption($"Body {name}: run"); yield return Drive(_ => h0, 1.2f, true); Still($"bodies/{tag}_2_run");
                 CamPreset(15f, 2.6f, 1.2f, 1.0f); yield return Drive(_ => h0, 0.6f, true); Still($"bodies/{tag}_3_run_front"); yield return Drive(_ => h0, 0.7f, true);
-                if (rig.Body.SpreadL > 0f || rig.Body.SpreadR > 0f)
                 {   // arms clear the coat: the same run from the front, layer off then on
                     foreach (bool armsOn in new[] { false, true })
                     {
                         rig.Settings.layers.arms = armsOn; v.Player.Place(W(g, F.A), h0); CamPreset(15f, 2.6f, 1.2f, 1.0f); yield return Stand(0.3f);
-                        Caption($"Body {name}: run, arms clear the coat {(armsOn ? "ON" : "OFF")} (hands out {rig.Body.SpreadL:0.00} / {rig.Body.SpreadR:0.00} m)"); yield return Drive(_ => h0, 1.4f, true);
+                        Caption($"Body {name}: run, arms clear the coat {(armsOn ? "ON" : "OFF")} (upper arms turn out only while the hand passes the hips)"); yield return Drive(_ => h0, 1.4f, true);
                         Still($"bodies/{tag}_6_run_front_arms_{(armsOn ? "ON" : "OFF")}"); yield return Drive(_ => h0, 0.6f, true);
                     }
                     rig.Settings.layers.arms = true;
@@ -605,6 +604,114 @@ namespace GE.Survival.Anim.EditorTools
             }
             if (recordMain) { grab.End(); System.IO.File.WriteAllText(Out + "frames_bodies/captions.txt", captions.ToString()); Log($"bodies video: {grab.Count} frames = {grab.Count / Fps:0.0} s"); }
             rig.SetReviewLight(false);
+        }
+
+        // ---------------- arms against the coat: front contact sheets ----------------
+        // six moments over one stride, from straight in front, arms layer off then on, walk and run, every body; one sheet each
+        static IEnumerator ArmsSheets(Line F, string tag)
+        {
+            var v = V; var rig = R; var g = v.Ground; string dir = Out + "bodies/arms_" + tag + "/"; System.IO.Directory.CreateDirectory(dir);
+            if (!grab) { grab = v.Camera.gameObject.AddComponent<FrameGrabber>(); grab.Cam = v.Camera.Cam; v.Camera.gameObject.AddComponent<CamDriver>().Aim = AimCamera; v.Camera.Cam.fieldOfView = 40f; }
+            rig.SetReviewLight(true); captions.Clear(); if (recordMain) grab.Begin(Out + "frames_arms_" + tag);
+            float h0 = YawOf(F.Dir);
+            for (int b = 0; b < rig.BodyCount; b++)
+            {
+                rig.SetBody(b); AllLayers(rig, true); yield return null; string name = rig.BodyName, btag = b == 0 ? "ref" : rig.Settings.bodies[b - 1].name;
+                foreach (bool run in new[] { false, true })
+                    foreach (bool armsOn in new[] { false, true })
+                    {
+                        rig.Settings.layers.arms = armsOn; rig.Body.ArmMaxL = rig.Body.ArmMaxR = 0f;
+                        v.Player.Place(W(g, F.A), h0); CamPreset(0f, 2.9f, 1.15f, 1.0f); yield return Stand(0.3f);
+                        if (recordMain) Caption($"Body {name}: {(run ? "run" : "walk")} from the front, arms clear the coat {(armsOn ? "ON" : "OFF")} ({tag})");
+                        yield return Drive(_ => h0, 1.4f, run);
+                        var sheet = new Texture2D(3 * 640, 2 * 360, TextureFormat.RGB24, false);
+                        float step = run ? 0.11f : 0.19f; // six moments over about one stride
+                        for (int k = 0; k < 6; k++) { yield return Drive(_ => h0, step, run); Grab(sheet, (k % 3) * 640, (1 - k / 3) * 360); }
+                        sheet.Apply(); string file = $"{btag}_{(run ? "run" : "walk")}_front_arms_{(armsOn ? "ON" : "OFF")}";
+                        System.IO.File.WriteAllBytes(dir + file + ".png", sheet.EncodeToPNG()); Object.DestroyImmediate(sheet);
+                        Log($"arms {tag} | body {name} | {(run ? "run" : "walk")} | arms {(armsOn ? "ON" : "OFF")} | upper arm turned out at most {rig.Body.ArmMaxL:0.0} / {rig.Body.ArmMaxR:0.0} deg (L/R) | sheet {file}");
+                    }
+                rig.Settings.layers.arms = true;
+            }
+            if (recordMain) { grab.End(); System.IO.File.WriteAllText(Out + "frames_arms_" + tag + "/captions.txt", captions.ToString()); Log($"arms video {tag}: {grab.Count} frames = {grab.Count / Fps:0.0} s"); }
+            yield return LookCheck(F);
+            rig.SetReviewLight(false);
+        }
+        static void Grab(Texture2D sheet, int x, int y)
+        {
+            var cam = V.Camera.Cam; AimCamera();
+            var rt = RenderTexture.GetTemporary(640, 360, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            sheet.ReadPixels(new Rect(0, 0, 640, 360), x, y); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+        }
+
+        // why textured bodies read dark: the body's pixels in the review light, textured vs the same light on a white body,
+        // with the sun where the look puts it and with it from over the camera's shoulder; the mesh's normals; the map's albedo
+        static IEnumerator LookCheck(Line F)
+        {
+            var v = V; var rig = R; var g = v.Ground; float h0 = YawOf(F.Dir);
+            for (int b = 0; b < rig.BodyCount; b++)
+            {
+                rig.SetBody(b); AllLayers(rig, true); yield return null; string name = rig.BodyName;
+                v.Player.Place(W(g, F.A), h0); CamPreset(0f, 2.9f, 1.15f, 1.0f); yield return Stand(0.6f);
+                var rends = rig.Body.GetComponentsInChildren<Renderer>();
+                var mats = rends.Select(r => r.sharedMaterials).ToArray();
+                var tex = mats.SelectMany(m => m).Where(m => m && m.HasProperty("_BaseMap")).Select(m => m.GetTexture("_BaseMap") as Texture2D).FirstOrDefault(t => t);
+                string albedo = tex ? Albedo(tex) : "no base map";
+                // the normals: share of vertices whose normal points away from the body's vertical axis
+                float outShare = NormalsOut(rig.Body.GetComponentsInChildren<SkinnedMeshRenderer>());
+                var white = new Material(mats.SelectMany(m => m).First(m => m).shader); if (white.HasProperty("_BaseColor")) white.SetColor("_BaseColor", Color.white); if (white.HasProperty("_Smoothness")) white.SetFloat("_Smoothness", 0.15f);
+                var (asIs, mask) = BodyLuma(rends, null); float onWhite;
+                // the sun where the look puts it, then from over the camera's shoulder (the review light's default now)
+                rig.Settings.reviewSunFromCamera = false; yield return null; yield return null;
+                (asIs, _) = BodyLuma(rends, null, mask); (onWhite, _) = BodyLuma(rends, white, mask);
+                rig.Settings.reviewSunFromCamera = true; yield return null; yield return null;
+                var (asIsFront, _) = BodyLuma(rends, null, mask); var (whiteFront, _) = BodyLuma(rends, white, mask);
+                Object.DestroyImmediate(white);
+                var shaders = string.Join(", ", mats.SelectMany(m => m).Where(m => m).Select(m => $"{m.name}:{m.shader.name} smooth {(m.HasProperty("_Smoothness") ? m.GetFloat("_Smoothness") : -1f):0.00} metal {(m.HasProperty("_Metallic") ? m.GetFloat("_Metallic") : -1f):0.00} normal map {(m.HasProperty("_BumpMap") && m.GetTexture("_BumpMap") ? "yes" : "no")}").Distinct());
+                Log($"look | body {name} | {mask.Count} body pixels | screen brightness (0-1, after tonemapping), sun at the look's angle: as is {asIs:0.000}, same light on a white body {onWhite:0.000} -> the map keeps {(onWhite > 0f ? asIs / onWhite : 0f):0.00} of the light | sun over the camera's shoulder: as is {asIsFront:0.000}, white {whiteFront:0.000} | normals pointing out {outShare * 100f:0}% | map {albedo} | {shaders} | colour space {QualitySettings.activeColorSpace}");
+            }
+        }
+        static (float, List<int>) BodyLuma(Renderer[] rends, Material over, List<int> mask = null)
+        {
+            var cam = V.Camera.Cam; AimCamera();
+            Color32[] Shot()
+            {
+                var rt = RenderTexture.GetTemporary(640, 360, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+                var t = new Texture2D(640, 360, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 640, 360), 0, 0); t.Apply();
+                RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt); var px = t.GetPixels32(); Object.DestroyImmediate(t); return px;
+            }
+            if (mask == null)
+            {   // the body's pixels: those that change when the body is hidden
+                foreach (var r in rends) r.enabled = false; var bg = Shot(); foreach (var r in rends) r.enabled = true; var fg = Shot();
+                mask = new List<int>(); for (int i = 0; i < fg.Length; i++) if (Mathf.Abs(fg[i].r - bg[i].r) + Mathf.Abs(fg[i].g - bg[i].g) + Mathf.Abs(fg[i].b - bg[i].b) > 12) mask.Add(i);
+            }
+            Material[][] keep = null;
+            if (over) { keep = rends.Select(r => r.sharedMaterials).ToArray(); foreach (var r in rends) r.sharedMaterials = Enumerable.Repeat(over, r.sharedMaterials.Length).ToArray(); }
+            var px2 = Shot();
+            if (over) for (int i = 0; i < rends.Length; i++) rends[i].sharedMaterials = keep[i];
+            double sum = 0; foreach (int i in mask) sum += (0.2126 * px2[i].r + 0.7152 * px2[i].g + 0.0722 * px2[i].b) / 255.0;
+            return (mask.Count > 0 ? (float)(sum / mask.Count) : 0f, mask);
+        }
+        static string Albedo(Texture2D t)
+        {
+            var path = AssetDatabase.GetAssetPath(t); if (string.IsNullOrEmpty(path)) return t.name;
+            var copy = new Texture2D(2, 2); copy.LoadImage(System.IO.File.ReadAllBytes(path)); var px = copy.GetPixels32(); Object.DestroyImmediate(copy);
+            var lin = new List<float>(px.Length / 16 + 1); for (int i = 0; i < px.Length; i += 16) { var c = px[i]; lin.Add(0.2126f * Mathf.GammaToLinearSpace(c.r / 255f) + 0.7152f * Mathf.GammaToLinearSpace(c.g / 255f) + 0.0722f * Mathf.GammaToLinearSpace(c.b / 255f)); }
+            lin.Sort(); var imp = (TextureImporter)AssetImporter.GetAtPath(path);
+            return $"{t.name} {t.width}x{t.height} sRGB {(imp ? imp.sRGBTexture : false)}, linear albedo median {lin[lin.Count / 2]:0.000}, mean {lin.Average():0.000}, 90% {lin[(int)(lin.Count * 0.9f)]:0.000}";
+        }
+        static float NormalsOut(SkinnedMeshRenderer[] smrs)
+        {
+            int n = 0, outN = 0;
+            foreach (var smr in smrs)
+            {
+                var m = smr.sharedMesh; if (!m || !m.isReadable) continue; var vs = m.vertices; var ns = m.normals; if (ns.Length != vs.Length) continue;
+                var c = m.bounds.center; var up = Vector3.up; // the mesh's own up (bind space); the axis through the bounds centre
+                // the long axis of the bounds is the body's height
+                var e = m.bounds.extents; up = e.y >= e.x && e.y >= e.z ? Vector3.up : e.z >= e.x ? Vector3.forward : Vector3.right;
+                for (int i = 0; i < vs.Length; i++) { var d = vs[i] - c; d -= Vector3.Project(d, up); if (d.sqrMagnitude < 1e-4f) continue; n++; if (Vector3.Dot(d, ns[i]) > 0f) outN++; }
+            }
+            return n > 0 ? (float)outN / n : 0f;
         }
 
         static string Hash(SurvivalValley v)

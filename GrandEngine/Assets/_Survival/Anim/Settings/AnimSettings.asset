@@ -65,9 +65,14 @@ MonoBehaviour:
     damp: 0.25
     span: 0.6
   arms:
-    margin: 0.01
-    maxSpread: 0.15
+    margin: 0.015
+    maxDeg: 20
+    maxPush: 0.2
+    fade: 0.35
+    fistShare: 0.3
+    release: 0.08
     bandTop: 0.65
+    bandBottom: 0.15
     percentile: 0.97
   reviewLook:
     sky: {r: 0.7, g: 0.72, b: 0.75, a: 1}
@@ -85,6 +90,9 @@ MonoBehaviour:
     rock: {r: 0.42, g: 0.42, b: 0.44, a: 1}
     ice: {r: 0.66, g: 0.69, b: 0.72, a: 1}
     snowCoverDepth: 0.2
+  reviewSunFromCamera: 1
+  reviewSunPitch: 40
+  reviewSunYaw: 35
   bodyPrefab: {fileID: 919132149155446097, guid: e3ab12c6f3af5cf4c9fa8bd07a97ecb6, type: 3}
   controller: {fileID: 9100000, guid: 84c963a980bb20148accfec8f3911cc9, type: 2}
   bodies:

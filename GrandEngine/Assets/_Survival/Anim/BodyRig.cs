@@ -16,7 +16,7 @@ namespace GE.Survival.Anim
         public System.Func<float, float, bool> Pressed;   // is there a foot print here already (no more sinking)
         public System.Action<Vector3, float> Press;        // press a print this deep at a planted foot
         public TorsoShape Torso;                           // this body's torso, measured from its mesh (AnimRig)
-        public float SpreadL, SpreadR;                     // how far each hand moves out to clear the coat, m (AnimRig, from the torso)
+        public float ArmL, ArmR, ArmMaxL, ArmMaxR;         // read only: how far each upper arm is turned out now / at most (degrees)
 
         public static readonly int GaitId = Animator.StringToHash("Gait");
 
@@ -59,6 +59,7 @@ namespace GE.Survival.Anim
             if (!haveToeOff) { toeOffL = ol; toeOffR = or; haveToeOff = true; }
             else { toeOffL = Vector3.Lerp(toeOffL, ol, 0.05f); toeOffR = Vector3.Lerp(toeOffR, or, 0.05f); }
             ReachErrL = Vector3.Distance(fl.position, setPosL); ReachErrR = Vector3.Distance(fr.position, setPosR); ReachSum += Mathf.Max(ReachErrL, ReachErrR); ReachN++;
+            ArmsClear();
         }
 
         void Update()
@@ -155,7 +156,6 @@ namespace GE.Survival.Anim
             a.bodyPosition = body0 + Vector3.down * hip;
             var leanRot = Quaternion.AngleAxis(lean, Vector3.Cross(Vector3.up, fwd));
             a.bodyRotation = leanRot * a.bodyRotation;
-            Arms(a, body0, a.bodyPosition, leanRot);
 
             setPosL = Foot(a, AvatarIKGoal.LeftFoot, pl, ref ql, ref wl, toeOffL, minToeL, lockL.Planted, gl, rootY, swingL, ref liftL); setRotL = wl > 0f ? ql : rl;
             setPosR = Foot(a, AvatarIKGoal.RightFoot, pr, ref qr, ref wr, toeOffR, minToeR, lockR.Planted, gr, rootY, swingR, ref liftR); setRotR = wr > 0f ? qr : rr;
@@ -206,18 +206,46 @@ namespace GE.Survival.Anim
             return animated + k.Off * e;
         }
 
-        // layer 5: the clips' arm swing was made for the slim reference body; on a bulkier coat the hands move out by how much
-        // wider this torso is (SpreadL/R, measured from the mesh). The hand goals follow the hip drop and the lean (body0 -> body1, q)
-        void Arms(Animator a, Vector3 body0, Vector3 body1, Quaternion q)
+        // layer 5: arms clear the coat. The clips' arm swing was made for the slim reference body; on a bulky coat the hand and
+        // forearm pass through the torso at the hips. After the animation (and the IK) each upper arm turns out at the shoulder
+        // only as far as needed for the elbow, forearm, wrist and fist to clear this body's torso (measured from its own mesh),
+        // and only while the hand passes beside it: in front of or behind the body the turn fades to 0. The elbow stays
+        // bent as the clip has it (no IK push of the hand, which flared the elbow). Rises at once, eases back after the pass.
+        Transform hipsB, neckB, uaL, uaR, laL, laR, hL, hR; bool armBones; float holdL, holdR;
+        void ArmsClear()
         {
-            if (!Settings.layers.arms || (SpreadL <= 0f && SpreadR <= 0f)) return;
-            var right = Walker.transform.right;
-            Hand(a, AvatarIKGoal.LeftHand, -right, SpreadL, body0, body1, q); Hand(a, AvatarIKGoal.RightHand, right, SpreadR, body0, body1, q);
+            var a = Anim; var s = Settings;
+            if (!armBones)
+            {
+                hipsB = a.GetBoneTransform(HumanBodyBones.Hips); neckB = a.GetBoneTransform(HumanBodyBones.Neck) ?? a.GetBoneTransform(HumanBodyBones.Head);
+                uaL = a.GetBoneTransform(HumanBodyBones.LeftUpperArm); uaR = a.GetBoneTransform(HumanBodyBones.RightUpperArm);
+                laL = a.GetBoneTransform(HumanBodyBones.LeftLowerArm); laR = a.GetBoneTransform(HumanBodyBones.RightLowerArm);
+                hL = a.GetBoneTransform(HumanBodyBones.LeftHand); hR = a.GetBoneTransform(HumanBodyBones.RightHand); armBones = true;
+            }
+            if (!s.layers.arms || !Torso.Valid || !hipsB || !neckB || !uaL || !uaR || !laL || !laR || !hL || !hR || !Walker) { ArmL = ArmR = holdL = holdR = 0f; return; }
+            var up = (neckB.position - hipsB.position).normalized; var right = Vector3.ProjectOnPlane(Walker.transform.right, up).normalized;
+            ArmL = Arm(uaL, laL, hL, -1f, ref holdL, up, right); ArmR = Arm(uaR, laR, hR, 1f, ref holdR, up, right);
+            ArmMaxL = Mathf.Max(ArmMaxL, ArmL); ArmMaxR = Mathf.Max(ArmMaxR, ArmR);
         }
-        static void Hand(Animator a, AvatarIKGoal goal, Vector3 outward, float spread, Vector3 body0, Vector3 body1, Quaternion q)
+        float Arm(Transform upper, Transform lower, Transform hand, float side, ref float hold, Vector3 up, Vector3 right)
         {
-            if (spread <= 0f) return;
-            a.SetIKPosition(goal, body1 + q * (a.GetIKPosition(goal) - body0) + outward * spread); a.SetIKPositionWeight(goal, 1f);
+            var A = Settings.arms; Vector3 sh = upper.position, el = lower.position, wr = hand.position, outward = right * side;
+            var fist = wr + (wr - el) * A.fistShare;
+            float need = 0f;
+            foreach (var q in new[] { el, Vector3.Lerp(el, wr, 0.5f), wr, fist })
+            {
+                float push = Torso.Clearance(q, hipsB.position, up, right, side, A.margin, A.fade, A.maxPush); if (push <= 0f) continue;
+                var v = q - sh; float lever = (v - Vector3.Project(v, outward)).magnitude; // how far the point hangs from the shoulder, across the push
+                need = Mathf.Max(need, Mathf.Atan2(push, Mathf.Max(0.1f, lever)) * Mathf.Rad2Deg);
+            }
+            need = Mathf.Min(need, A.maxDeg);
+            hold = need >= hold ? need : LocoMath.Damp(hold, need, A.release, Time.deltaTime);
+            if (hold > 0.01f)
+            {
+                var axis = Vector3.Cross(wr - sh, outward); // turning about it takes the hand toward the outside
+                if (axis.sqrMagnitude > 1e-6f) upper.rotation = Quaternion.AngleAxis(hold, axis.normalized) * upper.rotation;
+            }
+            return hold;
         }
 
         // a foot lands: press its print into fresh snow (the leg then stands in a hole that stays)
