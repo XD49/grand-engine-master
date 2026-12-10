@@ -21,7 +21,7 @@ namespace GE.Survival.Snow
         [Tooltip("Falling snow (URP Particles/Unlit)")] public Material flakeMaterial;
     }
 
-    public enum WeatherKind { Calm = 0, Snowfall = 1, Blizzard = 2 }
+    public enum WeatherKind { Calm = 0, Snowfall = 1, Blizzard = 2, Clear = 3 }
 
     [Serializable]
     public sealed class WeatherPreset
@@ -32,7 +32,9 @@ namespace GE.Survival.Snow
         [Tooltip("New snow, cm per hour of game time")] public float fallCmPerHour;
         [Tooltip("Fog clear to / full at, m")] public Vector2 fog;
         [Tooltip("Falling flakes per second")] public float flakes;
-        public WeatherPreset(string n, float air, float wind, float fall, Vector2 fog, float flakes) { name = n; airC = air; windMs = wind; fallCmPerHour = fall; this.fog = fog; this.flakes = flakes; }
+        [Tooltip("S0-SNOW-MERGE CLEAR: the day clock's night cooling x this (cloud holds the heat in; a clear sky lets it go). Survival_One only")] public float nightSwing = 1f;
+        [Tooltip("S0-SNOW-MERGE CLEAR: share of the clear-sky look (moving sun, blue sky, stars). Survival_One only")] [Range(0f, 1f)] public float clearSky;
+        public WeatherPreset(string n, float air, float wind, float fall, Vector2 fog, float flakes, float swing = 1f, float clear = 0f) { name = n; airC = air; windMs = wind; fallCmPerHour = fall; this.fog = fog; this.flakes = flakes; nightSwing = swing; clearSky = clear; }
     }
 
     [Serializable]
@@ -44,7 +46,9 @@ namespace GE.Survival.Snow
         public WeatherPreset calm = new WeatherPreset("calm", -12f, 1f, 0f, new Vector2(11f, 77f), 0f);
         public WeatherPreset snowfall = new WeatherPreset("snowfall", -15f, 5f, 3f, new Vector2(6f, 45f), 900f);
         public WeatherPreset blizzard = new WeatherPreset("blizzard", -22f, 15f, 8f, new Vector2(1f, 14f), 3500f);
-        public WeatherPreset Get(WeatherKind k) => k == WeatherKind.Calm ? calm : k == WeatherKind.Snowfall ? snowfall : blizzard;
+        [Tooltip("S0-SNOW-MERGE (director 2026-12-11): rare, the coldest weather, no snowfall, almost no wind, the fog far back (Survival_One key 8)")]
+        public WeatherPreset clear = new WeatherPreset("clear", -24f, 0.5f, 0f, new Vector2(80f, 650f), 0f, 1.5f, 1f);
+        public WeatherPreset Get(WeatherKind k) => k == WeatherKind.Calm ? calm : k == WeatherKind.Snowfall ? snowfall : k == WeatherKind.Clear ? clear : blizzard;
     }
 
     [Serializable]
@@ -60,8 +64,12 @@ namespace GE.Survival.Snow
         [Tooltip("Snow slides when its surface is steeper than this, deg (S0-DIG: 40 refills pits)")] public float reposeDeg = DriftParams.Default.reposeDeg;
         [Tooltip("Falling snow lands only where the ground is under this slope, deg")] public float fallHoldDeg = DriftParams.Default.fallHoldDeg;
         [Tooltip("Share of the snow blown at the wall that stops in front of it; the rest goes over and drops in the lee")] public float wallStayShare = DriftParams.Default.wallStayShare;
-        [Tooltip("Ground cells written to the mesh per frame at most (the rest wait; a chunk rebuild costs a few ms)")] [Min(1)] public int chunksPerFrame = 2;
-        [Tooltip("A cell is written to the ground only once its snow changed this much, m")] public float writeStep = 0.01f;
+        [Tooltip("Ground chunks rebuilt per frame at most, nearest the player first (the rest wait; a chunk rebuild costs a few ms)")] [Min(1)] public int chunksPerFrame = 2;
+        [Tooltip("A drift cell's change is redrawn only once it adds up to this, m (the layer itself is always current)")] public float writeStep = 0.01f;
+        [Tooltip("S0-SNOW-MERGE: the drift runs on a window this far around the player, m (0 = the whole valley, as Survival_Snow)")] [Min(0f)] public float windowRadius = 0f;
+        [Tooltip("S0-SNOW-MERGE: drift cells outside the window looked at per frame to catch up with the snowfall")] [Min(0)] public int catchUpCellsPerFrame = 256;
+        [Tooltip("S0-SNOW-MERGE: snow blown over the window's open edges is taken from / given to this far of snow beyond the edge, m")] [Min(1f)] public float edgeBandM = 60f;
+        [Tooltip("S0-SNOW-MERGE: spread each drift step over frames, at most this many ms of it a frame (0 = the whole step at once, as Survival_Snow)")] [Min(0f)] public float sliceBudgetMs = 0f;
     }
 
     [Serializable]

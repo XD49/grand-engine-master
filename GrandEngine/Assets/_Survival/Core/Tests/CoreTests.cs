@@ -37,12 +37,15 @@ namespace GE.Survival.Core.Tests
         [Test] public void EditsAreASeparateLayer()
         {
             var d = Plane(); int changed = 0; d.CellChanged += (i, j) => changed++;
-            d.ChangeGround(3, 3, -1f); d.ChangeSnow(3, 3, -1f);
+            // S0-SNOW-MERGE: the snow is one layer, so taking more than is there leaves no "debt": put back what was taken
+            d.ChangeGround(3, 3, -1f); float took = -d.AddSnow(3, 3, -1f);
             Assert.AreEqual(1f, d.GroundAt(3, 3), 1e-5f);
             Assert.AreEqual(2f, d.BaseGroundAt(3, 3), 1e-5f, "the generated layer is untouched");
+            Assert.AreEqual(0.3f, d.BaseSnowAt(3, 3), 1e-5f, "the generated snow is untouched");
             Assert.AreEqual(0f, d.SnowAt(3, 3), 1e-5f, "snow never goes below zero");
+            Assert.AreEqual(0.3f, took, 1e-5f, "only what was there is taken");
             Assert.AreEqual(1, d.Edits.Count); Assert.AreEqual(2, changed);
-            d.ChangeGround(3, 3, 1f); d.ChangeSnow(3, 3, 1f);
+            d.ChangeGround(3, 3, 1f); d.ChangeSnow(3, 3, took);
             Assert.AreEqual(0, d.Edits.Count, "an edit that returns to zero is dropped");
             d.ChangeIce(1, 1, 0.2f); d.ClearEdits();
             Assert.AreEqual(0, d.Edits.Count); Assert.AreEqual(0f, d.IceAt(1, 1), 1e-5f);

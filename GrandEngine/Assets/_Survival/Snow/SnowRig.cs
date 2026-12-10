@@ -29,9 +29,19 @@ namespace GE.Survival.Snow
         public float GameSeconds { get; private set; }
         public float LastStepMs { get; private set; }
         public float WorstStepMs { get; private set; }
+        // S0-SNOW-MERGE: with drift.sliceBudgetMs > 0 a step is spread over frames; these are the drift's ms in ONE frame
+        public float FrameDriftMs { get; private set; }
+        public float WorstFrameDriftMs { get; private set; }
+        public int StepsDone { get; private set; }
         public int Footprints { get; private set; }
         public BoxCollider WallCollider { get; private set; }
         public bool InputOn = true;                           // the play check turns the keys off
+        public bool OwnTracks = true;                         // S0-SNOW-MERGE: Survival_One leaves the footprints to Move's packing
+        public bool OwnWall = true;                           // S0-SNOW-MERGE: Survival_One has no test wall unless asked
+        // S0-SNOW-MERGE last stage: Survival_One's day and night clock moves the air by this much (deg C, added to the weather's air;
+        // "feels like" reads it) and adds a line to the info text
+        public float AirOffsetC; public string ExtraInfo = "";
+        public float AirC => Weather.AirC + AirOffsetC;
         // the keys change these copies, not the asset; an Inspector edit of the asset still comes through
         public float TimeScale, WindDeg; float seenTime = float.NaN, seenWind = float.NaN;
 
@@ -43,6 +53,10 @@ namespace GE.Survival.Snow
         public string HudBig => big ? big.text : ""; public string HudSigns => signs ? signs.text : ""; public string HudInfo => info ? info.text : "";
 
         public Vector2 WindToward => WeatherState.Toward(WindDeg);
+        // S0-SNOW-MERGE: Survival_One's rig owns the keys and writes its own help line here
+        public bool HelpReady => help;
+        public void SetHelp(string text) { if (help) help.text = text; }
+        public bool HelpShown { get => help && help.enabled; set { if (help) help.enabled = value; } }
 
         void Start()
         {
@@ -63,14 +77,15 @@ namespace GE.Survival.Snow
         {
             bound = valley.Ground;
             bound.ClearEdits();
-            Field = new SnowField(bound, settings.drift.cellsPerDrift);
-            PlaceWall();
+            Field = new SnowField(bound, settings.drift.cellsPerDrift, settings.drift.windowRadius);
+            Field.SetFocus(valley.Player.transform.position);
+            if (OwnWall) PlaceWall();
             var s = valley.StartPoint; PlaceFire(new Vector3(s.x + 4f, 0f, s.z + 6f));
             lastPos = valley.Player.transform.position; walked = 0f; Footprints = 0; GameSeconds = 0f;
             Field.WriteAll(0.001f);
         }
         public void SetWeatherNow(WeatherKind k) => Weather.Force(settings.weather, k);
-        public void ResetWorst() => WorstStepMs = 0f;
+        public void ResetWorst() { WorstStepMs = 0f; WorstFrameDriftMs = 0f; }
         public void FreshSnow() { if (valley.Ready) Bind(); }
 
         void Update()
@@ -85,11 +100,20 @@ namespace GE.Survival.Snow
             float gdt = rdt * TimeScale; GameSeconds += gdt;
 
             // the drift, a few steps a second
+            FrameDriftMs = 0f;
             stepAcc += rdt; float interval = 1f / Mathf.Max(1f, settings.drift.stepsPerSecond);
-            if (stepAcc >= interval) { StepSnow(stepAcc * TimeScale); stepAcc = 0f; }
+            if (settings.drift.sliceBudgetMs > 0f) SlicedDrift(gdt, interval);
+            else if (stepAcc >= interval) { StepSnow(stepAcc * TimeScale); stepAcc = 0f; }
 
-            Tracks();
-            Field.WriteSome(valley.Chunks.CellsPerChunk, settings.drift.chunksPerFrame, settings.drift.writeStep);
+            if (OwnTracks) Tracks();
+            // S0-SNOW-MERGE: the drift window follows the player; far snow catches up slowly (the layer is written directly)
+            Field.SetFocus(valley.Player.transform.position);
+            valley.Chunks.MaxRebuildsPerFrame = settings.drift.chunksPerFrame; valley.Chunks.Focus = valley.Player.transform.position;
+            if (!Field.WholeGrid)
+            {
+                sw.Restart(); Field.CatchUpSome(settings.drift.catchUpCellsPerFrame, settings.drift.writeStep);
+                FrameDriftMs += (float)sw.Elapsed.TotalMilliseconds; WorstFrameDriftMs = Mathf.Max(WorstFrameDriftMs, FrameDriftMs);
+            }
 
             // the number at the player's chest
             var p = valley.Player.transform.position;
@@ -107,14 +131,43 @@ namespace GE.Survival.Snow
         {
             if (gameDt <= 0f || Field == null) return;
             float t0 = Time.realtimeSinceStartup;
-            Field.Step(settings.drift, settings.tracks, gameDt, WindToward, Weather.WindMs, Weather.FallCmPerHour / 100f / 3600f);
+            Field.Step(settings.drift, settings.tracks, gameDt, WindToward, Weather.WindMs, Weather.FallCmPerHour / 100f / 3600f, settings.drift.writeStep);
             if (FireLit)
             {
                 BurnSeconds += gameDt; float r = Felt.MeltRadius(settings.fire, BurnSeconds);
                 Field.Melt(FirePos.x, FirePos.z, r, settings.fire.meltPerMinute / 60f * gameDt);
                 Field.WriteAround(FirePos.x, FirePos.z, r);
             }
-            LastStepMs = (Time.realtimeSinceStartup - t0) * 1000f; WorstStepMs = Mathf.Max(WorstStepMs, LastStepMs);
+            LastStepMs = (Time.realtimeSinceStartup - t0) * 1000f; WorstStepMs = Mathf.Max(WorstStepMs, LastStepMs); StepsDone++;
+            FrameDriftMs = LastStepMs; WorstFrameDriftMs = Mathf.Max(WorstFrameDriftMs, LastStepMs);
+        }
+
+        // S0-SNOW-MERGE: one drift step spread over frames, at most sliceBudgetMs of it a frame. A new step starts once the last is
+        // done and the interval has passed; it covers all the game time since the last one began (a dropped step's time included).
+        float gameAcc, stepMsAcc; readonly System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
+        void SlicedDrift(float gdt, float interval)
+        {
+            gameAcc += gdt;
+            if (!Field.Stepping && stepAcc >= interval)
+            {
+                float g = gameAcc + Field.TakeAbortedDt(); gameAcc = 0f; stepAcc = 0f; stepMsAcc = 0f;
+                if (g > 0f) Field.BeginStep(settings.drift, g, WindToward, Weather.WindMs, Weather.FallCmPerHour / 100f / 3600f, settings.drift.writeStep);
+            }
+            if (!Field.Stepping) return;
+            sw.Restart(); double budget = settings.drift.sliceBudgetMs; bool done = false;
+            while (!done && sw.Elapsed.TotalMilliseconds < budget) done = Field.WorkStep(2);
+            float ms = (float)sw.Elapsed.TotalMilliseconds;
+            if (done) ms += FireMelt(Field.StepDt);
+            FrameDriftMs = ms; WorstFrameDriftMs = Mathf.Max(WorstFrameDriftMs, ms); stepMsAcc += ms;
+            if (done) { LastStepMs = stepMsAcc; WorstStepMs = Mathf.Max(WorstStepMs, LastStepMs); StepsDone++; }
+        }
+        float FireMelt(float gameDt)
+        {
+            if (!FireLit) return 0f;
+            float t0 = Time.realtimeSinceStartup;
+            BurnSeconds += gameDt; float r = Felt.MeltRadius(settings.fire, BurnSeconds);
+            Field.Melt(FirePos.x, FirePos.z, r, settings.fire.meltPerMinute / 60f * gameDt);
+            return (Time.realtimeSinceStartup - t0) * 1000f;
         }
 
         // ---- feet ----
@@ -186,7 +239,7 @@ namespace GE.Survival.Snow
         }
 
         // ---- the cold ----
-        public Felt.Reading ReadingAt(Vector3 feet) => Felt.At(settings.felt, Weather.AirC, Weather.WindMs, feet.y, ShelterAt(feet), HeatAt(feet + Vector3.up * 1.2f));
+        public Felt.Reading ReadingAt(Vector3 feet) => Felt.At(settings.felt, AirC, Weather.WindMs, feet.y, ShelterAt(feet), HeatAt(feet + Vector3.up * 1.2f));
 
         // 0..1: how much of the wind is blocked upwind of a body standing here (rays against the ground and the wall)
         public float ShelterAt(Vector3 feet)
@@ -316,7 +369,7 @@ namespace GE.Survival.Snow
             if (r.ChillC > 1f) s.Append("wind chill −").Append(Mathf.RoundToInt(r.ChillC)).Append("°   ");
             if (r.HeatC > 0.5f) s.Append("fire +").Append(Mathf.RoundToInt(r.HeatC)).Append("°   ");
             signs.text = s.ToString();
-            info.text = $"{Weather.Kind.ToString().ToLower()}  air {Deg(r.AirC)}\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm";
+            info.text = $"{Weather.Kind.ToString().ToLower()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm";
         }
     }
 }

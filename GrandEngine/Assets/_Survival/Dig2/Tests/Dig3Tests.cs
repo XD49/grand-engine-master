@@ -181,5 +181,31 @@ namespace GE.Survival.Dig2.Tests
             Assert.AreEqual(2, back.Ops.Count); Assert.AreEqual(DigAct.Throw, back.Ops[0].Act); Assert.AreEqual(1.35f, back.Ops[1].Target, 1e-5f);
             Assert.True(back.Big); Assert.AreEqual(GroundOption.A, back.Option);
         }
+
+        // S0-SNOW-MERGE: Survival_One digs the one grid. The shovel's snow is the land grid's own snow layer (loose first, then
+        // packed), there is no second copy and no fine point, and a scoop and throw still keeps every bit of snow.
+        [Test]
+        public void OnTheOneGridTheShovelMovesTheLayersOwnSnow()
+        {
+            const float cell = 0.5f; int n = 41; var d = new GroundData(Vector2.zero, n, n, cell);
+            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) d.SetGenerated(i, j, 0f, 0.4f, GroundKind.FrozenSoil);
+            int ci = 20, cj = 20; d.PackSnow(ci, cj, 0.2f, 0.5f); // a footprint at the centre: 0.1 m packed under 0.2 m loose
+            float looseC = d.LooseLayer[d.Index(ci, cj)], packedC = d.PackedLayer[d.Index(ci, cj)];
+            Assert.Greater(packedC, 0f);
+            var f = FineGround.OnTheGrid(d); var s = new ShovelSettings();
+            Assert.True(f.OnGrid); Assert.AreEqual(cell, f.SnowField.Spacing, 1e-6f, "the tools work on the 0.5 m grid");
+            float before = Dig2Rules.SnowVolume(f.SnowField, C, 6f);
+            var scoop = Dig2Rules.Scoop(f.SnowField, C, s.radius, 0.1f, s.bowl, float.MaxValue); scoop.Apply();
+            Assert.Greater(scoop.SnowTaken, 0f);
+            Assert.Less(d.LooseLayer[d.Index(ci, cj)], looseC, "the scoop took the layer's loose snow");
+            Assert.AreEqual(packedC, d.PackedLayer[d.Index(ci, cj)], 1e-5f, "loose first: the packed print is still there");
+            var aim = C + new Vector2(2f, 0f);
+            var t = Dig2Rules.Throw(f.SnowField, aim, scoop.SnowTaken, s.pileRadius); t.Apply();
+            Assert.AreEqual(0, f.Commit(), "nothing to summarise: the grid is the record");
+            Assert.AreEqual(0, f.Points); Assert.AreEqual(0, f.HiddenCount, "no fine layer, no hidden land");
+            Assert.AreEqual(before, Dig2Rules.SnowVolume(f.SnowField, C, 6f), 2e-3f, "snow is moved, never made or lost");
+            Assert.Greater(d.SnowAt(40 / 2 + 4, 20), 0.4f, "the heap is in the land grid's own snow");
+            Assert.AreEqual(d.SurfaceHeight(aim.x, aim.y), f.SurfaceHeight(aim.x, aim.y), 1e-5f, "the walker reads the grid");
+        }
     }
 }

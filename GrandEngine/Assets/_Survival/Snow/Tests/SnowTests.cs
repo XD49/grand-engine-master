@@ -76,18 +76,25 @@ namespace GE.Survival.Snow.Tests
             Assert.AreEqual(5f, (float)d.TotalSnow(), 1e-3f);
         }
 
+        // S0-SNOW-MERGE: one footprint model (Move's): the foot packs the loose snow; new snow lands loose on top and fills the track,
+        // so the loose depth (what slows you) comes back while the packed floor stays under it.
         [Test]
-        public void FootprintsPressAndNewSnowFillsThem()
+        public void FootprintsPackAndNewSnowFillsThemLoose()
         {
             var g = Flat(41, 0.5f, 0.4f); var f = new SnowField(g, 2); var t = new TrackSettings();
             float pressed = f.Press(t, 10f, 10f);
             Assert.Greater(pressed, 0.15f, "a footprint in 40 cm of snow");
-            float inTrack = f.DepthAt(10f, 10f);
+            g.Nearest(10f, 10f, out int i, out int j);
+            float packed0 = g.PackedAt(i, j), loose0 = g.LooseAt(i, j);
+            Assert.Greater(packed0, 0.1f, "the print's floor is packed snow");
+            Assert.Less(loose0, 0.05f, "little loose snow left in the print");
             // an hour of light snow, no wind
             var s = new DriftSettings();
             for (int k = 0; k < 20; k++) f.Step(s, t, 180f, Vector2.right, 0f, 0.05f / 3600f);
-            float fresh = f.DepthAt(4f, 4f) - 0.4f, filled = f.DepthAt(10f, 10f) - inTrack;
-            Assert.Greater(filled, fresh * 1.5f, "the track fills faster than open snow rises");
+            float fresh = f.DepthAt(4f, 4f) - 0.4f;
+            Assert.AreEqual(0.05f, fresh, 0.005f, "an hour at 5 cm/h");
+            Assert.AreEqual(packed0, g.PackedAt(i, j), 1e-5f, "the packed floor stays");
+            Assert.AreEqual(loose0 + fresh, g.LooseAt(i, j), 0.01f, "the new snow lies loose in the track");
         }
 
         [Test]
@@ -110,6 +117,83 @@ namespace GE.Survival.Snow.Tests
             Assert.AreEqual(0f, g.SnowAt(i, j), 1e-4f, "melted to the ground");
             Assert.AreEqual(0.5f, g.BaseSnowAt(i, j), 1e-4f, "the generated snow is untouched");
             Assert.IsTrue(g.Edits.Count > 0);
+        }
+        // S0-SNOW-MERGE: the drift runs on a window; snowfall outside it catches up, so a far place has the same snow when reached
+        [Test]
+        public void SnowfallOutsideTheWindowCatchesUp()
+        {
+            var g = Flat(161, 0.5f, 0.3f); var f = new SnowField(g, 2, 10f); var t = new TrackSettings(); var s = new DriftSettings();
+            f.SetFocus(new Vector3(5f, 0f, 5f));
+            Assert.Less(f.Drift.Nx, f.LatticeX, "the window is smaller than the grid");
+            Assert.IsFalse(f.InWindow(70f, 70f));
+            for (int k = 0; k < 10; k++) f.Step(s, t, 360f, Vector2.right, 0f, 0.03f / 3600f); // an hour at 3 cm/h, no wind
+            Assert.AreEqual(0.33f, f.DepthAt(5f, 5f), 0.002f, "in the window: it fell");
+            Assert.AreEqual(0.3f, f.DepthAt(70f, 70f), 1e-5f, "far away: not yet");
+            f.SetFocus(new Vector3(70f, 0f, 70f));
+            Assert.IsTrue(f.InWindow(70f, 70f));
+            Assert.AreEqual(0.33f, f.DepthAt(70f, 70f), 0.002f, "caught up when the window came");
+            Assert.AreEqual(0.33f, f.DepthAt(5f, 5f), 0.002f, "the old place keeps its snow");
+            f.CatchUpSome(f.LatticeX * f.LatticeZ, 0.001f);
+            Assert.AreEqual(0.33f, f.DepthAt(5f, 75f), 0.002f, "the slow pass reaches the rest");
+        }
+
+        [Test]
+        public void AWindowsUpwindEdgeIsNotScoured()
+        {
+            // the same wind over a long flat strip: a window in the middle should look like the open snow, not scoured at its edge
+            var g = new GroundData(Vector2.zero, 241, 21, 0.5f);
+            for (int j = 0; j < 21; j++) for (int i = 0; i < 241; i++) g.SetGenerated(i, j, 0f, 0.3f, GroundKind.FrozenSoil);
+            var f = new SnowField(g, 2, 15f); f.SetFocus(new Vector3(60f, 0f, 5f));
+            Assert.IsTrue(f.Drift.OpenXMin && f.Drift.OpenXMax, "a window inside the strip is open on both ends");
+            var s = new DriftSettings { carryPerMs3 = 1e-5f }; var t = new TrackSettings();
+            for (int k = 0; k < 40; k++) f.Step(s, t, 30f, Vector2.right, 12f, 0f);
+            float edge = f.DepthAt(f.WinX0 * 1f + 1.5f, 5f);
+            Assert.Greater(edge, 0.2f, "the upwind edge of the window keeps its snow (air from beyond carries snow in)");
+            Assert.Greater(f.Drift.CameInOverEdge, 0f);
+        }
+
+        // S0-SNOW-MERGE: snow blown over a window's edge is not lost: what leaves downwind lands just outside, what comes in upwind
+        // is taken from just outside. The whole grid keeps its snow (nothing reaches the grid's own edge here).
+        [Test]
+        public void AWindowKeepsTheSnowThatCrossesItsEdges()
+        {
+            var g = Flat(161, 0.5f, 0.3f); var f = new SnowField(g, 2, 10f); f.SetFocus(new Vector3(40f, 0f, 40f));
+            Assert.IsTrue(f.Drift.OpenXMin && f.Drift.OpenXMax && f.Drift.OpenZMin && f.Drift.OpenZMax);
+            var s = new DriftSettings { carryPerMs3 = 1e-5f }; var t = new TrackSettings();
+            double before = f.Total(); var wind = new Vector2(1f, 0.5f).normalized;
+            for (int k = 0; k < 40; k++) f.Step(s, t, 30f, wind, 12f, 0f);
+            Assert.Greater(f.Drift.WentOutOverEdge, 0.05f, "snow went out over the downwind edges");
+            Assert.Greater(f.Drift.CameInOverEdge, 0.05f, "snow came in over the upwind edges");
+            Assert.AreEqual(0f, f.Drift.LostOffEdge, "nothing reached the grid's edge");
+            Assert.AreEqual(before, f.Total(), before * 1e-5, "the grid keeps its snow");
+            float lee = f.DepthAt((f.WinX0 + f.Drift.Nx) * 1f + 0.5f, 40f);
+            Assert.Greater(lee, 0.3f, "what left the window lies just downwind of it");
+            Assert.Less(f.DepthAt((f.WinX0 - 1) * 1f + 0.5f, 40f), 0.3f, "what came in was taken from just upwind of it");
+        }
+
+        // the window's step spread over frames gives exactly the snow of one whole step; a window move drops it and keeps its time
+        [Test]
+        public void ASlicedStepIsTheSameAsOneStep()
+        {
+            GroundData Hilly() { var g = Flat(121, 0.5f, 0.3f); for (int j = 0; j < 121; j++) for (int i = 0; i < 121; i++) g.SetGenerated(i, j, 1.5f * Mathf.Sin(i * 0.11f) * Mathf.Cos(j * 0.07f), 0.3f, GroundKind.FrozenSoil); return g; }
+            var ga = Hilly(); var gb = Hilly();
+            var fa = new SnowField(ga, 2, 12f); var fb = new SnowField(gb, 2, 12f);
+            fa.SetFocus(new Vector3(30f, 0f, 30f)); fb.SetFocus(new Vector3(30f, 0f, 30f));
+            var s = new DriftSettings { carryPerMs3 = 1e-5f }; var t = new TrackSettings(); var wind = new Vector2(-0.6f, 0.8f);
+            for (int k = 0; k < 5; k++)
+            {
+                fa.Step(s, t, 30f, wind, 12f, 0.02f / 3600f);
+                fb.BeginStep(s, 30f, wind, 12f, 0.02f / 3600f); int frames = 1; while (!fb.WorkStep(3)) frames++;
+                Assert.Greater(frames, 10, "the step took several slices");
+            }
+            for (int n = 0; n < ga.LooseLayer.Length; n++) Assert.AreEqual(ga.LooseLayer[n], gb.LooseLayer[n], 1e-6f, "point " + n);
+            Assert.AreEqual(fa.Fallen, fb.Fallen, 1e-9);
+            // dropped by a window move: no snow written, the time kept for the next step
+            fb.CatchUpSome(fb.LatticeX * fb.LatticeZ, 0f); double before = fb.Total(); // (a moved window catches up the snowfall)
+            fb.BeginStep(s, 30f, wind, 12f, 0f); fb.WorkStep(5);
+            fb.SetFocus(new Vector3(5f, 0f, 55f));
+            Assert.IsFalse(fb.Stepping); Assert.AreEqual(30f, fb.TakeAbortedDt(), 1e-5f); Assert.AreEqual(0f, fb.TakeAbortedDt());
+            Assert.AreEqual(before, fb.Total(), before * 1e-6, "a dropped step changes nothing");
         }
     }
 }

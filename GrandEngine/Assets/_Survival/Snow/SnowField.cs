@@ -4,119 +4,389 @@ using UnityEngine;
 
 namespace GE.Survival.Snow
 {
-    // The snow layer of one GroundData, kept live here at full resolution and written into the ground's edit layer a few chunks a
-    // frame (each written chunk is a mesh + collider rebuild). The coarse DriftSim moves snow with the wind; feet, the shovel and the
-    // fire work on the fine cells. Pure data apart from GroundData (the tests drive it by hand).
+    // S0-SNOW-MERGE step 1: the snow rules on the ONE snow layer of a GroundData (loose on packed, per point). No copy of its own:
+    // the drift, snowfall, footprints, the shovel and the fire all read and write GroundData directly.
+    //  - The drift (DriftSim, coarse: K x K ground points a cell) runs on a WINDOW around a focus point (the player). It moves only
+    //    LOOSE snow; packed snow is part of the ground it blows over. Each step copies the window's loose snow in, steps, and puts the
+    //    change back exactly (no blend), so no snow is made. The upwind edge of a window that is not the grid's edge lets in what the
+    //    wind there can carry, so the window's edge is not scoured.
+    //  - Snowfall inside the window comes with the drift step. Outside it, each coarse cell remembers how much had fallen when it was
+    //    last brought up to date, and catches up when the window reaches it or the slow round robin (CatchUpSome) passes.
+    //  - Footprints are Move's packing (S0-MOVE): loose snow under the foot is pressed into packed snow. New snow lands loose on top,
+    //    so a track fills up again.
+    //  - The mesh: every layer write fires GroundData.CellChanged (the chunks rebuild, budgeted); the drift's tiny changes are only
+    //    shown once a coarse cell has changed by writeStep.
+    // Window radius 0 = the whole grid (the Survival_Snow scene, the tests).
     public sealed class SnowField
     {
-        public readonly GroundData Data; public readonly DriftSim Drift; public readonly int K; // ground cells per drift cell
-        public readonly float[] Depth;   // live snow depth per ground point, m
-        public readonly float[] Pressed; // how much feet pressed out here and new snow has not yet filled, m
-        readonly float[] old; readonly float[] wallFine; readonly int[] count; int writeCursor;
+        public readonly GroundData Data; public readonly int K; // ground points per drift cell (per side)
+        public readonly float WindowRadius;
+        public readonly int LatticeX, LatticeZ;                // drift cells over the whole grid
+        public DriftSim Drift { get; private set; }             // the window's drift grid
+        public int WinX0 { get; private set; }                  // the window's first drift cell in the lattice
+        public int WinZ0 { get; private set; }
+        public int WindowMoves { get; private set; }
+        public int CaughtUp { get; private set; }               // cells brought up to date outside the window so far
+        public double Fallen { get; private set; }              // m of snow fallen on open ground since the start
+        public float HoldDeg = 50f;                             // snowfall only lands where the ground is under this slope
 
-        public SnowField(GroundData data, int cellsPerDrift)
+        readonly bool[] wallPoint;                               // ground points under a wall: no snow
+        readonly float[] clock;                                  // per lattice cell: Fallen when it was last up to date
+        readonly List<Wall> walls = new List<Wall>();
+        float[] old, unshown; int[] count; int catchCursor; bool haveWindow;
+        struct Wall { public Vector3 Centre; public float Yaw, Length, Thick, Top; }
+
+        public SnowField(GroundData data, int cellsPerDrift, float windowRadius = 0f)
         {
-            Data = data; K = Mathf.Max(1, cellsPerDrift);
-            int n = data.Nx * data.Nz; Depth = new float[n]; Pressed = new float[n]; wallFine = new float[n];
-            for (int j = 0; j < data.Nz; j++) for (int i = 0; i < data.Nx; i++) Depth[data.Index(i, j)] = data.SnowAt(i, j);
-            Drift = new DriftSim((data.Nx + K - 1) / K, (data.Nz + K - 1) / K, data.Cell * K);
-            for (int k = 0; k < Drift.Ground.Length; k++) Drift.Ground[k] = 0f;
-            var cnt = new int[Drift.Ground.Length];
-            for (int j = 0; j < data.Nz; j++) for (int i = 0; i < data.Nx; i++) { int c = C(i, j); Drift.Ground[c] += data.GroundAt(i, j); cnt[c]++; }
-            for (int k = 0; k < cnt.Length; k++) Drift.Ground[k] /= Mathf.Max(1, cnt[k]);
-            Drift.FinishGround();
-            old = new float[Drift.Snow.Length]; count = cnt;
+            Data = data; K = Mathf.Max(1, cellsPerDrift); WindowRadius = Mathf.Max(0f, windowRadius);
+            LatticeX = (data.Nx + K - 1) / K; LatticeZ = (data.Nz + K - 1) / K;
+            wallPoint = new bool[data.Nx * data.Nz]; clock = new float[LatticeX * LatticeZ];
+            SetFocus(new Vector3(data.Origin.x + data.SizeX * 0.5f, 0f, data.Origin.y + data.SizeZ * 0.5f));
         }
 
-        public int C(int i, int j) => (j / K) * Drift.Nx + (i / K);
-        public float DepthAt(float x, float z) { Data.Nearest(x, z, out int i, out int j); return Depth[Data.Index(i, j)]; }
-        public double Total() { double s = 0; foreach (var d in Depth) s += d; return s; }
+        public int C(int i, int j) => (j / K) * LatticeX + (i / K);
+        public float DepthAt(float x, float z) { Data.Nearest(x, z, out int i, out int j); return Data.SnowAt(i, j); }
+        public float DepthOf(int n) => Data.LooseLayer[n] + Data.PackedLayer[n];
+        public float[] DepthSnapshot() { var a = new float[Data.Nx * Data.Nz]; for (int n = 0; n < a.Length; n++) a[n] = DepthOf(n); return a; }
+        public double Total() { double s = 0; for (int n = 0; n < wallPoint.Length; n++) s += DepthOf(n); return s; } // tests / checks only
+        public bool WholeGrid => WindowRadius <= 0f;
+
+        // ---- the window ----
+        // move the window to cover `p` (re-made only once the focus has left its middle half)
+        public void SetFocus(Vector3 p)
+        {
+            float dc = Data.Cell * K;
+            int wx = WholeGrid ? LatticeX : Mathf.Min(LatticeX, Mathf.Max(2, 2 * Mathf.CeilToInt(WindowRadius / dc)));
+            int wz = WholeGrid ? LatticeZ : Mathf.Min(LatticeZ, Mathf.Max(2, 2 * Mathf.CeilToInt(WindowRadius / dc)));
+            int cx = Mathf.FloorToInt((p.x - Data.Origin.x) / dc), cz = Mathf.FloorToInt((p.z - Data.Origin.y) / dc);
+            int x0 = Mathf.Clamp(cx - wx / 2, 0, LatticeX - wx), z0 = Mathf.Clamp(cz - wz / 2, 0, LatticeZ - wz);
+            if (haveWindow && Drift.Nx == wx && Drift.Nz == wz)
+            {
+                if (x0 == WinX0 && z0 == WinZ0) return;
+                if (Mathf.Abs(cx - (WinX0 + wx / 2)) <= wx / 4 && Mathf.Abs(cz - (WinZ0 + wz / 2)) <= wz / 4) return;
+            }
+            if (!haveWindow || Drift.Nx != wx || Drift.Nz != wz)
+            {
+                Drift = new DriftSim(wx, wz, dc); old = new float[wx * wz]; unshown = new float[wx * wz]; count = new int[wx * wz];
+            }
+            else { System.Array.Clear(unshown, 0, unshown.Length); for (int k = 0; k < Drift.Blocked.Length; k++) { Drift.Blocked[k] = false; Drift.ObstacleTop[k] = float.NaN; } }
+            if (Stepping) AbortStep();
+            WinX0 = x0; WinZ0 = z0; haveWindow = true; WindowMoves++;
+            Drift.OpenXMin = x0 > 0; Drift.OpenXMax = x0 + wx < LatticeX; Drift.OpenZMin = z0 > 0; Drift.OpenZMax = z0 + wz < LatticeZ;
+            for (int z = 0; z < wz; z++) for (int x = 0; x < wx; x++) CatchUp(x0 + x, z0 + z, 0f);
+            foreach (var w in walls) RasterWall(w);
+        }
+
+        // the window cell (x, z) -> its ground points [i0, i1) x [j0, j1)
+        void Points(int lx, int lz, out int i0, out int j0, out int i1, out int j1)
+        {
+            i0 = lx * K; j0 = lz * K; i1 = Mathf.Min(i0 + K, Data.Nx); j1 = Mathf.Min(j0 + K, Data.Nz);
+        }
+
+        // ---- snowfall outside the window: catch up ----
+        // bring lattice cell (lx, lz) up to date if it is at least `min` m behind. Returns true if it changed.
+        bool CatchUp(int lx, int lz, float min)
+        {
+            int c = lz * LatticeX + lx; float add = (float)(Fallen - clock[c]);
+            if (add <= 0f) return false;
+            if (add < min) return false;
+            clock[c] = (float)Fallen;
+            Points(lx, lz, out int i0, out int j0, out int i1, out int j1);
+            float holdTan = Mathf.Tan(Mathf.Clamp(HoldDeg, 1f, 89f) * Mathf.Deg2Rad);
+            var loose = Data.LooseLayer;
+            for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++)
+            {
+                int n = Data.Index(i, j); if (wallPoint[n] || PointSlopeTan(i, j) >= holdTan) continue;
+                loose[n] += add;
+            }
+            Data.MarkSnowChanged(i0, j0, i1 - 1, j1 - 1); CaughtUp++;
+            return true;
+        }
+        float PointSlopeTan(int i, int j)
+        {
+            int l = Mathf.Max(i - 1, 0), r = Mathf.Min(i + 1, Data.Nx - 1), b = Mathf.Max(j - 1, 0), f = Mathf.Min(j + 1, Data.Nz - 1);
+            float gx = (Data.GroundAt(r, j) - Data.GroundAt(l, j)) / ((r - l) * Data.Cell), gz = (Data.GroundAt(i, f) - Data.GroundAt(i, b)) / ((f - b) * Data.Cell);
+            return Mathf.Sqrt(gx * gx + gz * gz);
+        }
+        // the slow pass over the cells outside the window: up to `cells` looked at, those at least `min` m behind brought up to date
+        public int CatchUpSome(int cells, float min)
+        {
+            int done = 0, total = LatticeX * LatticeZ;
+            for (int k = 0; k < cells; k++)
+            {
+                int c = catchCursor++ % total; int lx = c % LatticeX, lz = c / LatticeX;
+                if (InWindow(lx, lz)) continue;
+                if (CatchUp(lx, lz, min)) done++;
+            }
+            return done;
+        }
+        public bool InWindow(int lx, int lz) => lx >= WinX0 && lz >= WinZ0 && lx < WinX0 + Drift.Nx && lz < WinZ0 + Drift.Nz;
+        public bool InWindow(float x, float z)
+        {
+            float dc = Data.Cell * K; return InWindow(Mathf.FloorToInt((x - Data.Origin.x) / dc), Mathf.FloorToInt((z - Data.Origin.y) / dc));
+        }
 
         // ---- the wall: its drift cells are blocked, the ground under it holds no snow ----
         public void SetWall(Vector3 centre, float yawDeg, float length, float thick, float top)
         {
-            var rot = Quaternion.Euler(0f, -yawDeg, 0f); float hl = length * 0.5f, ht = thick * 0.5f;
-            for (int cj = 0; cj < Drift.Nz; cj++) for (int ci = 0; ci < Drift.Nx; ci++)
+            if (Stepping) AbortStep();
+            var w = new Wall { Centre = centre, Yaw = yawDeg, Length = length, Thick = thick, Top = top }; walls.Add(w);
+            var rot = Quaternion.Euler(0f, -yawDeg, 0f); float hl = length * 0.5f, ht = Mathf.Max(thick * 0.5f, Data.Cell * K * 0.5f), reach = hl + ht + Data.Cell * K;
+            Data.Nearest(centre.x - reach, centre.z - reach, out int ia, out int ja); Data.Nearest(centre.x + reach, centre.z + reach, out int ib, out int jb);
+            for (int j = ja; j <= jb; j++) for (int i = ia; i <= ib; i++)
             {
-                var p = new Vector3(Data.Origin.x + (ci + 0.5f) * K * Data.Cell - Data.Cell * 0.5f, 0f, Data.Origin.y + (cj + 0.5f) * K * Data.Cell - Data.Cell * 0.5f);
-                var l = rot * (p - new Vector3(centre.x, 0f, centre.z));
-                if (Mathf.Abs(l.x) <= hl && Mathf.Abs(l.z) <= Mathf.Max(ht, Drift.Cell * 0.5f)) { int c = cj * Drift.Nx + ci; Drift.Blocked[c] = true; Drift.ObstacleTop[c] = top; }
+                // the same test as the drift cells: the centre of the point's drift cell
+                var p = CellCentre(i / K, j / K); var l = rot * (p - new Vector3(centre.x, 0f, centre.z));
+                if (Mathf.Abs(l.x) > hl || Mathf.Abs(l.z) > ht) continue;
+                int n = Data.Index(i, j); wallPoint[n] = true; Data.SetSnow(i, j, 0f, 0f);
             }
-            for (int j = 0; j < Data.Nz; j++) for (int i = 0; i < Data.Nx; i++) if (Drift.Blocked[C(i, j)]) { Depth[Data.Index(i, j)] = 0f; wallFine[Data.Index(i, j)] = 1f; }
+            RasterWall(w);
+        }
+        Vector3 CellCentre(int lx, int lz) => new Vector3(Data.Origin.x + (lx + 0.5f) * K * Data.Cell - Data.Cell * 0.5f, 0f, Data.Origin.y + (lz + 0.5f) * K * Data.Cell - Data.Cell * 0.5f);
+        void RasterWall(Wall w)
+        {
+            var rot = Quaternion.Euler(0f, -w.Yaw, 0f); float hl = w.Length * 0.5f, ht = Mathf.Max(w.Thick * 0.5f, Drift.Cell * 0.5f);
+            for (int z = 0; z < Drift.Nz; z++) for (int x = 0; x < Drift.Nx; x++)
+            {
+                var l = rot * (CellCentre(WinX0 + x, WinZ0 + z) - new Vector3(w.Centre.x, 0f, w.Centre.z));
+                if (Mathf.Abs(l.x) <= hl && Mathf.Abs(l.z) <= ht) { int c = Drift.Index(x, z); Drift.Blocked[c] = true; Drift.ObstacleTop[c] = w.Top; }
+            }
         }
 
-        // ---- one drift step: fine -> coarse, step, the change back onto the fine cells ----
-        public void Step(DriftSettings s, TrackSettings tr, float dt, Vector2 windToward, float windMs, float fallMs)
+        // ---- one drift step on the window: layer -> coarse, step, the change back exactly ----
+        // writeStep: a coarse cell's change is shown (mesh) once it adds up to this, m
+        public void Step(DriftSettings s, TrackSettings tr, float dt, Vector2 windToward, float windMs, float fallMs, float writeStep = 0.01f)
         {
-            var snow = Drift.Snow; System.Array.Clear(snow, 0, snow.Length);
-            for (int j = 0; j < Data.Nz; j++) for (int i = 0; i < Data.Nx; i++) snow[C(i, j)] += Depth[Data.Index(i, j)];
-            for (int c = 0; c < snow.Length; c++) { snow[c] /= Mathf.Max(1, count[c]); old[c] = snow[c]; }
-            Drift.Step(s, dt, windToward, windMs, fallMs);
-            for (int j = 0; j < Data.Nz; j++) for (int i = 0; i < Data.Nx; i++)
+            if (dt <= 0f) return;
+            if (Stepping) AbortStep();
+            BeginStep(s, dt, windToward, windMs, fallMs, writeStep);
+            while (!WorkStep(int.MaxValue)) { }
+        }
+
+        // ---- the same step spread over frames (S0-SNOW-MERGE: the 60 m window in under 2 ms a frame) ----
+        // BeginStep, then WorkStep(rows) each frame until it returns true: gather the window's rows from the layer, the drift's
+        // own phases (DriftSim.Work), then put each row's change back. The layer may change in between (feet, shovel): the step
+        // adds or takes only its own change, so those edits stay. A window move or a new wall drops the step (AbortedDt says how
+        // much game time it held, so the caller can give it to the next step).
+        public bool Stepping => stage != Stage.Idle;
+        public float AbortedDt { get; private set; }
+        public float StepDt => sdt;
+        public float Shortfall { get; private set; }            // m3-ish: snow the step wanted to take but was no longer there
+        enum Stage { Idle, Gather, Drift, Write }
+        Stage stage; int srow; DriftSettings sset; float sdt, swind, sfall, swrite; Vector2 sdir;
+
+        public void BeginStep(DriftSettings s, float dt, Vector2 windToward, float windMs, float fallMs, float writeStep = 0.01f)
+        {
+            if (Stepping) AbortStep();
+            sset = s; sdt = dt; sdir = windToward; swind = windMs; sfall = fallMs; swrite = writeStep;
+            HoldDeg = s.fallHoldDeg; stage = Stage.Gather; srow = 0;
+            var d = Drift; var dir = windToward.sqrMagnitude > 1e-6f ? windToward.normalized : Vector2.up;
+            ssx = dir.x > 0f ? 1 : -1; ssz = dir.y > 0f ? 1 : -1;
+            upX = dir.x != 0f && (ssx > 0 ? d.OpenXMin : d.OpenXMax); upZ = dir.y != 0f && (ssz > 0 ? d.OpenZMin : d.OpenZMax);
+            band = Mathf.Max(1, Mathf.CeilToInt(s.edgeBandM / (Data.Cell * K)));
+            if (supX == null || supX.Length != d.Nz) supX = new float[d.Nz];
+            if (supZ == null || supZ.Length != d.Nx) supZ = new float[d.Nx];
+        }
+        public void AbortStep()
+        {
+            if (!Stepping) return;
+            AbortedDt += sdt; stage = Stage.Idle; Drift.Abort();
+        }
+        // the layer was put back from a save: every cell counts as up to date, no step in flight
+        public void ResetClocks()
+        {
+            if (Stepping) AbortStep(); AbortedDt = 0f; Fallen = 0; System.Array.Clear(clock, 0, clock.Length); System.Array.Clear(unshown, 0, unshown.Length);
+        }
+        public float TakeAbortedDt() { float t = AbortedDt; AbortedDt = 0f; return t; }
+
+        // up to `units` rows of work (a unit is one row of the window); true = the step is done (or there was none)
+        public bool WorkStep(int units)
+        {
+            var d = Drift;
+            while (units > 0 && stage != Stage.Idle)
             {
-                int n = Data.Index(i, j); if (wallFine[n] > 0f) continue;
-                float d = Delta(i, j);
-                if (d > 0f)
+                if (stage == Stage.Gather)
                 {
-                    Depth[n] += d;
-                    if (Pressed[n] > 0f) { float fill = Mathf.Min(Pressed[n], d * tr.fillFactor); Depth[n] += fill; Pressed[n] -= fill; }
+                    GatherRow(srow); SupplyLine(srow, srow == d.Nz - 1); units--;
+                    if (++srow >= d.Nz) { d.FinishGround(); d.SupplyX = upX ? supX : null; d.SupplyZ = upZ ? supZ : null; d.Begin(sset, sdt, sdir, swind, sfall); stage = Stage.Drift; }
                 }
-                else if (d < 0f) { Depth[n] = Mathf.Max(0f, Depth[n] + d); Pressed[n] = Mathf.Min(Pressed[n], Depth[n]); }
+                else if (stage == Stage.Drift)
+                {
+                    int u = Mathf.Min(units, 1 << 20); bool done = d.Work(u); units -= u;
+                    if (done) { stage = Stage.Write; srow = 0; Fallen += sfall * sdt; }
+                }
+                else
+                {
+                    WriteRow(srow); EdgeLine(srow, srow == d.Nz - 1); units--;
+                    if (++srow >= d.Nz) stage = Stage.Idle;
+                }
+            }
+            return stage == Stage.Idle;
+        }
+
+        void GatherRow(int z)
+        {
+            var d = Drift; var snow = d.Snow; var loose = Data.LooseLayer; var packed = Data.PackedLayer;
+            for (int x = 0; x < d.Nx; x++)
+            {
+                int c = d.Index(x, z); Points(WinX0 + x, WinZ0 + z, out int i0, out int j0, out int i1, out int j1);
+                float sn = 0f, gr = 0f; int cnt = 0, all = 0;
+                for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++)
+                {
+                    int n = Data.Index(i, j); gr += Data.GroundAt(i, j) + packed[n]; all++;
+                    if (wallPoint[n]) continue; sn += loose[n]; cnt++;
+                }
+                count[c] = cnt; d.Ground[c] = gr / Mathf.Max(1, all);
+                snow[c] = cnt > 0 ? sn / cnt : 0f; old[c] = snow[c];
             }
         }
 
-        // the coarse change at a fine point, bilinear between coarse cell centres (so drifts come out as slopes, not 1 m steps)
-        float Delta(int i, int j)
+        void WriteRow(int z)
         {
-            var d = Drift; float fx = (i - (K - 1) * 0.5f) / K, fz = (j - (K - 1) * 0.5f) / K;
-            int x0 = Mathf.Clamp(Mathf.FloorToInt(fx), 0, d.Nx - 1), z0 = Mathf.Clamp(Mathf.FloorToInt(fz), 0, d.Nz - 1);
-            int x1 = Mathf.Min(x0 + 1, d.Nx - 1), z1 = Mathf.Min(z0 + 1, d.Nz - 1);
-            float tx = Mathf.Clamp01(fx - x0), tz = Mathf.Clamp01(fz - z0);
-            float a = D(x0, z0), b = D(x1, z0), c = D(x0, z1), e = D(x1, z1);
-            return Mathf.Lerp(Mathf.Lerp(a, b, tx), Mathf.Lerp(c, e, tx), tz);
+            var d = Drift; var snow = d.Snow;
+            for (int x = 0; x < d.Nx; x++)
+            {
+                int c = d.Index(x, z); clock[(WinZ0 + z) * LatticeX + WinX0 + x] = (float)Fallen;
+                if (d.Blocked[c] || count[c] == 0) continue;
+                float delta = Mathf.Max(0f, snow[c]) - old[c];
+                if (delta == 0f) continue;
+                AddToCell(WinX0 + x, WinZ0 + z, delta, false);
+                unshown[c] += Mathf.Abs(delta);
+                if (unshown[c] >= swrite) { unshown[c] = 0f; Points(WinX0 + x, WinZ0 + z, out int i0, out int j0, out int i1, out int j1); Data.MarkSnowChanged(i0, j0, i1 - 1, j1 - 1); }
+            }
         }
-        float D(int x, int z) { int c = Drift.Index(x, z); return Drift.Blocked[c] ? 0f : Drift.Snow[c] - old[c]; }
 
-        // ---- feet, shovel, fire (fine cells; the caller writes the area to the ground at once) ----
-        // a footprint: the snow under it packs down to keepShare of its depth (never more than maxPress). Returns m pressed at the centre.
+        // add (or take, delta < 0) `delta` m of loose snow on each open point of lattice cell (lx, lz). Taking scales the cell's loose
+        // snow down so its sum drops by exactly that much (or all of it, if less is there now: the rest is Shortfall).
+        // Returns the depth actually moved (per point).
+        float AddToCell(int lx, int lz, float delta, bool mark)
+        {
+            Points(lx, lz, out int i0, out int j0, out int i1, out int j1);
+            var loose = Data.LooseLayer; int cnt = 0; float sum = 0f;
+            for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (wallPoint[n]) continue; cnt++; sum += loose[n]; }
+            if (cnt == 0) { Shortfall += Mathf.Abs(delta); return 0f; }
+            float moved = delta;
+            if (delta > 0f) { for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (!wallPoint[n]) loose[n] += delta; } }
+            else
+            {
+                float want = -delta * cnt, take = Mathf.Min(want, sum);
+                if (take < want) { Shortfall += (want - take) / cnt; moved = -take / cnt; }
+                float ratio = sum > 0f ? (sum - take) / sum : 0f;
+                for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (!wallPoint[n]) loose[n] *= ratio; }
+            }
+            if (mark) Data.MarkSnowChanged(i0, j0, i1 - 1, j1 - 1);
+            return moved;
+        }
+        // the loose snow of lattice cell (lx, lz): its sum over the open points (m x points) and how many open points
+        float LooseSum(int lx, int lz, out int cnt)
+        {
+            Points(lx, lz, out int i0, out int j0, out int i1, out int j1);
+            var loose = Data.LooseLayer; cnt = 0; float sum = 0f;
+            for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (wallPoint[n]) continue; cnt++; sum += loose[n]; }
+            return sum;
+        }
+
+        // ---- the window's open edges: snow is kept ----
+        // Snow carried in over an upwind open edge is taken from the BAND of cells beyond it (edgeBandM, along the wind's axis), each
+        // giving its share of what it holds, so the air arrives loaded without scouring one cell; snow blown out over a downwind open
+        // edge is spread evenly over the band beyond that edge. The band work is done one window row (and column) per slice.
+        int ssx = 1, ssz = 1, band = 1; bool upX, upZ; float[] supX, supZ;
+
+        // the lattice cells of the band beyond the window's edge on the X axis at window row z (side -1 = x min, +1 = x max)
+        void BandX(int z, int side, System.Action<int, int> f)
+        {
+            int lz = WinZ0 + z;
+            if (side < 0) for (int lx = WinX0 - 1; lx >= 0 && lx >= WinX0 - band; lx--) f(lx, lz);
+            else for (int lx = WinX0 + Drift.Nx; lx < LatticeX && lx < WinX0 + Drift.Nx + band; lx++) f(lx, lz);
+        }
+        void BandZ(int x, int side, System.Action<int, int> f)
+        {
+            int lx = WinX0 + x;
+            if (side < 0) for (int lz = WinZ0 - 1; lz >= 0 && lz >= WinZ0 - band; lz--) f(lx, lz);
+            else for (int lz = WinZ0 + Drift.Nz; lz < LatticeZ && lz < WinZ0 + Drift.Nz + band; lz++) f(lx, lz);
+        }
+        // (the drift counts in m of depth of one whole drift cell, K x K points; the band in m x points, so part cells at the grid's
+        // edge get their fair share)
+        float bandSum; int bandPoints;
+        void SumBand(int lx, int lz) { CatchUp(lx, lz, 0f); bandSum += LooseSum(lx, lz, out int c); bandPoints += c; }
+
+        // gather: how much the band upwind of edge row / column `k` holds (the most that edge cell can draw in this step)
+        void SupplyLine(int z, bool last)
+        {
+            var d = Drift;
+            if (upX) { bandSum = 0f; bandPoints = 0; BandX(z, -ssx, SumBand); supX[z] = bandSum / (K * K); }
+            if (upZ) for (int x = z; x < d.Nx && (x == z || last); x++) { bandSum = 0f; bandPoints = 0; BandZ(x, -ssz, SumBand); supZ[x] = bandSum / (K * K); }
+        }
+
+        // write: take what came in from the upwind band (by shares of what each cell holds), spread what went out over the downwind band
+        void EdgeLine(int z, bool last)
+        {
+            var d = Drift;
+            if (d.StepInX && d.InX[z] > 0f) Take(d.InX[z], f => BandX(z, -ssx, f));
+            if (d.OutX[z] > 0f) Give(d.OutX[z], f => BandX(z, ssx, f));
+            for (int x = z; x < d.Nx && (x == z || last); x++)
+            {
+                if (d.StepInZ && d.InZ[x] > 0f) Take(d.InZ[x], f => BandZ(x, -ssz, f));
+                if (d.OutZ[x] > 0f) Give(d.OutZ[x], f => BandZ(x, ssz, f));
+            }
+        }
+        // amount: m of depth of one drift cell (x K x K points of snow)
+        void Take(float amount, System.Action<System.Action<int, int>> cells)
+        {
+            float mass = amount * K * K;
+            bandSum = 0f; bandPoints = 0; cells(SumBand);
+            if (bandSum <= 0f) { Shortfall += amount; return; }
+            float share = Mathf.Min(1f, mass / bandSum); if (mass > bandSum) Shortfall += (mass - bandSum) / (K * K);
+            cells((lx, lz) => { float m = LooseSum(lx, lz, out int c); if (m > 0f && c > 0) AddToCell(lx, lz, -m / c * share, true); });
+        }
+        void Give(float amount, System.Action<System.Action<int, int>> cells)
+        {
+            bandSum = 0f; bandPoints = 0; cells(SumBand);
+            if (bandPoints == 0) { Shortfall += amount; return; }
+            float each = amount * K * K / bandPoints; cells((lx, lz) => AddToCell(lx, lz, each, true));
+        }
+
+        // ---- feet, shovel, fire (the layer, at once) ----
+        // a footprint: the loose snow under it is pressed into packed snow keepShare as thick (never a deeper print than maxPress).
+        // Returns m the surface dropped at the centre.
         public float Press(TrackSettings t, float x, float z)
         {
-            float centre = 0f;
-            ForDisc(x, z, t.radiusM, (n, w) =>
+            float centre = 0f, keep = Mathf.Clamp01(t.keepShare), maxTake = t.maxPressM / Mathf.Max(0.01f, 1f - keep);
+            ForDisc(x, z, t.radiusM, (i, j, n, w) =>
             {
-                float press = Mathf.Min(t.maxPressM, Depth[n] * (1f - t.keepShare)) * w;
-                if (press <= 0.002f) return;
-                Depth[n] -= press; Pressed[n] += press; centre = Mathf.Max(centre, press);
+                float take = Mathf.Min(Data.LooseLayer[n], maxTake) * w;
+                if (take * (1f - keep) <= 0.002f) return;
+                Data.PackSnow(i, j, take, keep); centre = Mathf.Max(centre, take * (1f - keep));
             });
             return centre;
         }
 
-        // scoop snow off a disc; returns the volume taken (m3)
+        // scoop snow off a disc (loose first, then packed); returns the volume taken (m3)
         public float Scoop(float x, float z, float r, float share)
         {
             float vol = 0f, a = Data.Cell * Data.Cell;
-            ForDisc(x, z, r, (n, w) => { float take = Depth[n] * share * Mathf.Clamp01(w * 1.5f); Depth[n] -= take; Pressed[n] = Mathf.Min(Pressed[n], Depth[n]); vol += take * a; });
+            ForDisc(x, z, r, (i, j, n, w) => { float take = DepthOf(n) * share * Mathf.Clamp01(w * 1.5f); if (take > 0f) vol -= Data.AddSnow(i, j, -take) * a; });
             return vol;
         }
 
-        // put a volume (m3) down as a round heap
+        // put a volume (m3) down as a round heap (loose)
         public void Pile(float x, float z, float r, float vol)
         {
-            float sum = 0f; ForDisc(x, z, r, (n, w) => sum += w);
+            float sum = 0f; ForDisc(x, z, r, (i, j, n, w) => { if (!wallPoint[n]) sum += w; });
             if (sum <= 0f) return; float a = Data.Cell * Data.Cell;
-            ForDisc(x, z, r, (n, w) => { if (wallFine[n] == 0f) Depth[n] += vol / a * w / sum; });
+            ForDisc(x, z, r, (i, j, n, w) => { if (!wallPoint[n]) Data.AddSnow(i, j, vol / a * w / sum); });
         }
 
         // melt `m` of snow inside radius r (soft over the last 30 %); returns m3 melted
         public float Melt(float x, float z, float r, float m)
         {
             float vol = 0f, a = Data.Cell * Data.Cell;
-            ForDisc(x, z, r, (n, w) => { float t = Mathf.Min(Depth[n], m * Mathf.Clamp01(w / 0.3f)); Depth[n] -= t; Pressed[n] = Mathf.Min(Pressed[n], Depth[n]); vol += t * a; });
+            ForDisc(x, z, r, (i, j, n, w) => { float t = Mathf.Min(DepthOf(n), m * Mathf.Clamp01(w / 0.3f)); if (t > 0f) vol -= Data.AddSnow(i, j, -t) * a; });
             return vol;
         }
 
         // the ground points within r of (x, z), with a weight 1 at the centre falling to 0 at the edge
-        void ForDisc(float x, float z, float r, System.Action<int, float> f)
+        void ForDisc(float x, float z, float r, System.Action<int, int, int, float> f)
         {
             int i0 = Mathf.Max(0, Mathf.FloorToInt((x - r - Data.Origin.x) / Data.Cell)), i1 = Mathf.Min(Data.Nx - 1, Mathf.CeilToInt((x + r - Data.Origin.x) / Data.Cell));
             int j0 = Mathf.Max(0, Mathf.FloorToInt((z - r - Data.Origin.y) / Data.Cell)), j1 = Mathf.Min(Data.Nz - 1, Mathf.CeilToInt((z + r - Data.Origin.y) / Data.Cell));
@@ -124,38 +394,14 @@ namespace GE.Survival.Snow
             {
                 float dx = Data.Origin.x + i * Data.Cell - x, dz = Data.Origin.y + j * Data.Cell - z, d = Mathf.Sqrt(dx * dx + dz * dz);
                 if (d > r) continue;
-                f(Data.Index(i, j), Mathf.SmoothStep(0f, 1f, 1f - d / r));
+                f(i, j, Data.Index(i, j), Mathf.SmoothStep(0f, 1f, 1f - d / r));
             }
         }
 
-        // ---- writing into the ground's edit layer ----
-        // every point in the box whose live depth moved at least `step` from what the ground holds
-        public int WriteBox(int i0, int j0, int i1, int j1, float step)
-        {
-            int written = 0;
-            i0 = Mathf.Max(0, i0); j0 = Mathf.Max(0, j0); i1 = Mathf.Min(Data.Nx - 1, i1); j1 = Mathf.Min(Data.Nz - 1, j1);
-            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
-            {
-                int n = Data.Index(i, j); float want = Depth[n];
-                if (Mathf.Abs(Data.SnowAt(i, j) - want) < step) continue;
-                Data.Edits.TryGetValue(n, out var e); e.Snow = want - Data.BaseSnowAt(i, j);
-                Data.SetEdit(i, j, e); written++;
-            }
-            return written;
-        }
-        public int WriteAround(float x, float z, float r) { Data.Nearest(x, z, out int i, out int j); int c = Mathf.CeilToInt(r / Data.Cell) + 1; return WriteBox(i - c, j - c, i + c, j + c, 0.001f); }
-
-        // the next `chunks` blocks of chunkCells x chunkCells points, round robin over the whole grid
-        public int WriteSome(int chunkCells, int chunks, float step)
-        {
-            int cx = (Data.Nx + chunkCells - 1) / chunkCells, cz = (Data.Nz + chunkCells - 1) / chunkCells, total = cx * cz, written = 0;
-            for (int c = 0; c < chunks; c++)
-            {
-                int b = writeCursor++ % total; int bx = b % cx, bz = b / cx;
-                written += WriteBox(bx * chunkCells, bz * chunkCells, bx * chunkCells + chunkCells - 1, bz * chunkCells + chunkCells - 1, step);
-            }
-            return written;
-        }
-        public void WriteAll(float step) => WriteBox(0, 0, Data.Nx - 1, Data.Nz - 1, step);
+        // ---- showing it (the layer is always current; these only redraw) ----
+        // every point of the grid redrawn now (Play start, stills): O(grid)
+        public void WriteAll(float step = 0f) { Data.MarkSnowChanged(0, 0, Data.Nx - 1, Data.Nz - 1); System.Array.Clear(unshown, 0, unshown.Length); }
+        // kept for old callers: the layer writes redraw themselves now
+        public int WriteAround(float x, float z, float r) => 0;
     }
 }

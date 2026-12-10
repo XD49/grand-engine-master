@@ -26,6 +26,7 @@ namespace GE.Survival.Dig2
             Fine = fine; chunks = groundChunks; look = lookSettings; mat = material; CoverDepth = coverDepth;
             TileCells = Mathf.Max(1, Mathf.RoundToInt(1f / fine.Data.Cell));
             tilesX = Mathf.CeilToInt((fine.Data.Nx - 1) / (float)TileCells);
+            if (fine.OnGrid) { Fine = null; return; } // the one grid: no fine layer to draw, and the chunks' HideUnder stays the footprints'
             Fine.HiddenAdded += OnHidden;
             Fine.Changed += OnChanged;
             Fine.Data.CellChanged += OnCell;
@@ -40,7 +41,7 @@ namespace GE.Survival.Dig2
 
         public void SetLook(LookSettings l, float coverDepth) { look = l; CoverDepth = coverDepth; foreach (var k in tiles.Keys) dirty.Add(k); }
         // the land chunks were rebuilt (a new look): hand them the hide rule again
-        public void Rehook(GroundChunks c) { chunks = c; if (chunks) chunks.HideUnder = Fine.IsHidden; }
+        public void Rehook(GroundChunks c) { chunks = c; if (chunks && Fine != null) chunks.HideUnder = Fine.IsHidden; }
 
         void OnHidden(int i, int j) { if (chunks) chunks.Touch(i, j); Mark(i, j); }
         void OnCell(int i, int j) { Mark(i, j); }
