@@ -139,7 +139,7 @@ namespace GE.Survival.Move
         {
             sky = new Color(0.70f, 0.72f, 0.75f), fogStart = 400f, fogEnd = 600f,
             sunColor = new Color(1f, 0.98f, 0.95f), sunIntensity = 1.0f, sunAngles = new Vector2(55f, -35f), ambient = 0.75f, bloom = 0.15f, exposure = 0f,
-            snow = new Color(0.86f, 0.87f, 0.89f), frozenSoil = new Color(0.36f, 0.35f, 0.34f), rubble = new Color(0.45f, 0.45f, 0.46f), rock = new Color(0.32f, 0.32f, 0.34f), ice = new Color(0.62f, 0.68f, 0.74f), snowCoverDepth = 0.05f,
+            snow = new Color(0.86f, 0.87f, 0.89f), frozenSoil = new Color(0.66f, 0.6f, 0.53f), rubble = new Color(0.67f, 0.64f, 0.6f), rock = new Color(0.6f, 0.58f, 0.55f), ice = new Color(0.62f, 0.68f, 0.74f), snowCoverDepth = 0.05f,
         };
 
         public MoverSpec tallWalker = new MoverSpec { name = "tall walker", leg = 1.6f, walkSpeed = 2.4f, sprintSpeed = 4f, canSprint = false, height = 3.2f, radius = 0.5f, refuseUpDeg = 34f, usesStamina = false , footHalfWidth = 0.3f, footHalfLength = 0.25f };

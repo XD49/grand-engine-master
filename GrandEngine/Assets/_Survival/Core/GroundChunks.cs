@@ -40,6 +40,7 @@ namespace GE.Survival.Core
         public void Touch(int i, int j) { if (Data != null && filters != null) OnCellChanged(i, j); }
 
         LookSettings look; Material material;
+        public LookSettings Look => look; // the look the chunks are drawn in now (a rig's review light may swap it)
         static readonly int SnowColorId = Shader.PropertyToID("_SnowColor");
         Mesh[] firmMeshes;
         MeshFilter[] filters; MeshCollider[] colliders; readonly HashSet<int> dirty = new HashSet<int>();
@@ -51,7 +52,7 @@ namespace GE.Survival.Core
             CellsPerChunk = Mathf.Clamp(Mathf.RoundToInt(chunkSize / data.Cell), 2, 250);
             ChunksX = Mathf.CeilToInt((data.Nx - 1) / (float)CellsPerChunk); ChunksZ = Mathf.CeilToInt((data.Nz - 1) / (float)CellsPerChunk);
             filters = new MeshFilter[ChunksX * ChunksZ]; colliders = new MeshCollider[ChunksX * ChunksZ]; firmMeshes = new Mesh[ChunksX * ChunksZ];
-            var block = new MaterialPropertyBlock(); if (look != null) block.SetColor(SnowColorId, ToLinear(look.snow));
+            var block = new MaterialPropertyBlock(); if (look != null) block.SetColor(SnowColorId, look.snow); // SetColor takes sRGB and makes it linear itself
             for (int cz = 0; cz < ChunksZ; cz++) for (int cx = 0; cx < ChunksX; cx++)
             {
                 var g = new GameObject($"Chunk {cx},{cz}"); g.transform.SetParent(transform, false);
@@ -169,6 +170,9 @@ namespace GE.Survival.Core
 
         // SMOOTH-1: each quad split on the diagonal whose corners are closest in (drawn surface) height; the firm collider mesh
         // uses the same split, so the two meshes keep the same triangles. Clockwise from above, as before.
+        // SMOOTH-1 A/B only (the before/after stills): draw as before SMOOTH-1 (whole colour per vertex, one fixed diagonal)
+        public static bool OldDrawing;
+
         public static int[] Triangles(GroundData d, int i0, int j0, int w, int h)
         {
             var tris = new int[(w - 1) * (h - 1) * 6]; int t = 0;
@@ -176,7 +180,7 @@ namespace GE.Survival.Core
             {
                 int a = j * w + i, gi = i0 + i, gj = j0 + j;
                 float h00 = d.SurfaceAt(gi, gj), h10 = d.SurfaceAt(gi + 1, gj), h01 = d.SurfaceAt(gi, gj + 1), h11 = d.SurfaceAt(gi + 1, gj + 1);
-                if (Mathf.Abs(h00 - h11) < Mathf.Abs(h10 - h01) - 1e-4f)
+                if (!OldDrawing && Mathf.Abs(h00 - h11) < Mathf.Abs(h10 - h01) - 1e-4f)
                 {
                     tris[t++] = a; tris[t++] = a + w; tris[t++] = a + w + 1;
                     tris[t++] = a; tris[t++] = a + w + 1; tris[t++] = a + 1;
@@ -215,7 +219,8 @@ namespace GE.Survival.Core
                 float sx = (Mathf.Min(gi + 1, d.Nx - 1) - Mathf.Max(gi - 1, 0)) * d.Cell, sz = (Mathf.Min(gj + 1, d.Nz - 1) - Mathf.Max(gj - 1, 0)) * d.Cell;
                 ns[v] = new Vector3(-(r - l) / sx, 1f, -(f - b) / sz).normalized;
                 // the shader reads vertex colour as linear; the bare ground here, the snow cover in uv0 (the shader cuts the edge)
-                if (look != null) { cs[v] = ToLinear(GroundColourAt(d, look, gi, gj)); uv[v] = new Vector2(CoverAt(d, look, gi, gj), 1f); }
+                if (look != null && OldDrawing) cs[v] = ToLinear(ColourAt(d, look, gi, gj));
+                else if (look != null) { cs[v] = ToLinear(GroundColourAt(d, look, gi, gj)); uv[v] = new Vector2(CoverAt(d, look, gi, gj), 1f); }
                 else cs[v] = Color.white;
             }
             return new MeshArrays { Vertices = vs, Normals = ns, Colors = cs, Cover = uv, Triangles = Triangles(d, i0, j0, w, h) };

@@ -17,8 +17,10 @@ namespace GE.Survival.Smooth.EditorTools
         const string Stills = "../reports/playtest/2026-12-11_smooth/";
         static string tag = "after"; static bool running; static int errors; static double t0; static IEnumerator job;
 
+        // Before = the pre-SMOOTH-1 drawing (and colours) on today's world; After = the new drawing; Both = one run, both sets
         public static void Before() { tag = "before"; Start(); }
         public static void After() { tag = "after"; Start(); }
+        public static void Both() { tag = "both"; Start(); }
         static void Start()
         {
             running = true; errors = 0; System.IO.Directory.CreateDirectory(Stills);
@@ -88,8 +90,24 @@ namespace GE.Survival.Smooth.EditorTools
             var v = o.Valley; var g = v.Ground; var ch = v.Chunks; var snow = o.Snow; var clk = o.Clock; var ds = o.DaySettings.clock;
             o.InputOn = false; v.Input.enabled = false; snow.TimeScale = 1f; clk.Paused = true;
 
+            var look = v.Chunks.Look; // the look the chunks are drawn in (Survival_One starts in the review light)
+            var newCols = (look.frozenSoil, look.rubble, look.rock);
+            foreach (var pass in tag == "both" ? new[] { "before", "after" } : new[] { tag })
+            {
+                bool old = pass == "before"; GroundChunks.OldDrawing = old;
+                if (old) { look.frozenSoil = new Color(0.36f, 0.35f, 0.34f); look.rubble = new Color(0.45f, 0.45f, 0.46f); look.rock = new Color(0.32f, 0.32f, 0.34f); }
+                else (look.frozenSoil, look.rubble, look.rock) = newCols;
+                yield return Pass(o, pass);
+            }
+            (look.frozenSoil, look.rubble, look.rock) = newCols; GroundChunks.OldDrawing = false;
+            snow.SetWeatherNow(WeatherKind.Calm); clk.Paused = false;
+        }
+
+        static IEnumerator Pass(OneRig o, string tag)
+        {
+            var v = o.Valley; var g = v.Ground; var ch = v.Chunks; var snow = o.Snow; var clk = o.Clock; var ds = o.DaySettings.clock;
             // ---- cost: every chunk, the mesh arrays alone and the whole rebuild (mesh + collider) ----
-            int nch = ch.ChunksX * ch.ChunksZ, cpc = ch.CellsPerChunk; var look = v.Settings.look; var tmp = new Mesh();
+            int nch = ch.ChunksX * ch.ChunksZ, cpc = ch.CellsPerChunk; var look = ch.Look; var tmp = new Mesh();
             var arr = new List<float>(); var whole = new List<float>();
             for (int rep = 0; rep < 3; rep++)
             {
@@ -119,7 +137,16 @@ namespace GE.Survival.Smooth.EditorTools
                 Shot(o, $"{tag}_{wname}_close", E + toS * 3.5f + Vector3.up * 1.8f, E);
                 Shot(o, $"{tag}_{wname}_far", E + toS * 22f + Vector3.up * 7f, E);
             }
-            snow.SetWeatherNow(WeatherKind.Calm); clk.Paused = false;
+            // diagnostic: what the bare ground near the spot is made of, and what draws it
+            var kinds = new Dictionary<GroundKind, int>(); int bare = 0; Vector2Int bp = e;
+            for (int dj = -20; dj <= 20; dj++) for (int di = -20; di <= 20; di++)
+            {
+                int i = e.x + di, j = e.y + dj; if (!g.InRange(i, j) || g.SnowAt(i, j) > 0.01f || g.PackedAt(i, j) > 0f) continue;
+                bare++; bp = new Vector2Int(i, j); var k = g.KindAt(i, j); kinds[k] = kinds.TryGetValue(k, out int c0) ? c0 + 1 : 1;
+            }
+            var mr = ch.GetComponentInChildren<MeshRenderer>();
+            var kl = new List<string>(); foreach (var kv in kinds) kl.Add($"{kv.Key} {kv.Value}");
+            Debug.Log($"SMOOTH {tag} bare points within 10 m: {bare} ({string.Join(", ", kl)}); one: ground colour {GroundChunks.GroundColourAt(g, look, bp.x, bp.y)}, cover {GroundChunks.CoverAt(g, look, bp.x, bp.y):0.00}, ice {g.IceAt(bp.x, bp.y):0.00}; chunk shader {(mr ? mr.sharedMaterial.shader.name : "none")}, Tint {(mr ? mr.sharedMaterial.GetColor("_Tint").ToString() : "")}");
         }
     }
 }
