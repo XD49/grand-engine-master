@@ -354,7 +354,7 @@ namespace GE.Survival.FireScene.EditorTools
             }
             Log($"wall: {scoops} loads, {dig.SnowMoved - moved0:0.00} m3 moved; wall top {g.SurfaceHeight(wallAt.x, wallAt.y) - fireTop:0.00} m over the fire's ground; shelter {shelter0:0.00} -> {fire.Shelter:0.00}; wind at the fire {windAt0:0.0} -> {fire.B.WindAtFire:0.0} m/s");
             yield return Watch(fireXZ, side, 3.0f, "step round to see the flame");
-            yield return Wait(5f, "behind the wall: the flame stands up");
+            yield return Wait(5f, fire.Shelter > shelter0 + 0.15f ? "behind the wall: the flame stands up" : "behind the wall: the flame STILL LEANS (NOT REACHED: the wall is under the shelter rays)");
             float open1 = snow.Weather.WindMs; // the wind is still rising: compare the share of the open wind that reaches the fire
             Expect(fire.Shelter > shelter0 + 0.15f, $"the snow wall shelters the fire: shelter {shelter0:0.00} -> {fire.Shelter:0.00}; wind at the fire {windAt0:0.0} -> {fire.B.WindAtFire:0.0} m/s with the open wind at {open1:0.0}");
             yield return FullGrab("hud_06_wall");

@@ -1,0 +1,51 @@
+[     1s] start: Ember 1.0 kW, 0/1 lit, flame 0.00 m, steam 0.31, wind at fire 0.9 m/s, losing to Wind; coals 0.35 kg; matches 4; wind 1.0 m/s toward (1.00,0.00), rising +7 m/s over 360 s; snow under the fire 0.00 m; tree 40 m off; light 1.00
+[     1s] screen grab hud_00_start.png
+[    15s] OK   damp branch on embers does not catch: Ember 0.6 kW, 0/2 lit, flame 0.00 m, steam 0.20, wind at fire 1.1 m/s, losing to Wind (steam 0.20, drying 0.22 of 1.13 kW)
+[    15s] screen grab hud_01_damp_on_embers.png
+[    19s] OK   match with nothing dry: 'the match burned down, nothing dry to catch  (3 left)'
+[    19s] screen grab hud_02_match_failed.png
+[    57s] OK   the tree is down after 6 blows: 13 dry pieces lying about
+[    57s] screen grab hud_03_tree_down.png
+[    59s] F took the nearer log, not a dry branch: laid down again
+[    60s] F took the nearer log, not a dry branch: laid down again
+[    63s] in hands: branch, twig, twig, twig
+[    92s] home: Ember 0.2 kW, 0/2 lit, flame 0.00 m, steam 0.05, wind at fire 2.4 m/s, losing to Wind, coals 0.32 kg, open wind 2.8 m/s
+[    97s] OK   dry twigs catch from the embers (no match, 0 s): Ember 1.1 kW, 3/5 lit, flame 0.32 m, steam 0.07, wind at fire 2.5 m/s, losing to None
+[   107s] OK   the branch catches (0 s): Small 3.0 kW, 4/6 lit, flame 0.52 m, steam 0.12, wind at fire 2.6 m/s, losing to None
+[   111s] screen grab hud_04_caught.png
+[   145s] F took the nearer log, not a dry branch: laid down again
+[   145s] F took the nearer log, not a dry branch: laid down again
+[   147s] F took the nearer log, not a dry branch: laid down again
+[   148s] F took the nearer log, not a dry branch: laid down again
+[   149s] F took the nearer log, not a dry branch: laid down again
+[   150s] F took the nearer log, not a dry branch: laid down again
+[   151s] in hands: branch, branch, branch, log
+[   247s] fed: Big 23.1 kW, 8/10 lit, flame 1.44 m, steam 0.24, wind at fire 4.9 m/s, losing to None, best 23.2 kW in a minute
+[   247s] screen grab hud_05_fed_wind.png
+[   247s] OK   the wind has risen at the fire: 4.9 m/s (lean full at 8), open 5.8
+[   250s] OK   key 1 picks the shovel in Survival_Fire
+[   339s] wall: 26 loads, 2.46 m3 moved; wall top 0.71 m over the fire's ground; shelter 0.15 -> 0.14; wind at the fire 4.9 -> 6.5 m/s
+[   348s] NOT REACHED the snow wall shelters the fire: shelter 0.15 -> 0.14; wind at the fire 4.9 -> 6.6 m/s with the open wind at 7.8
+[   348s] screen grab hud_06_wall.png
+[   354s] OK   pick: 2 strikes, the ground 0.15 -> -0.62 m, soil carried 0.00 -> 1.86 m3
+[   356s] OK   raise: soil carried 1.86 -> 0.00 m3, ground -0.09 -> 0.24 m
+[   362s] OK   level: packed under the patch 0.051 -> 0.210 m3
+[   362s] screen grab hud_07_tools.png
+[   370s] laid on the lee side: 2 damp branches at 2.0 m, 2.0 m, wet 0.31, 0.31; Big 25.5 kW, 10/10 lit, flame 1.51 m, steam 0.24, wind at fire 6.8 m/s, losing to None
+[   385s] drying beside after 12 s: 0.25, 0.25; Big 26.0 kW, 10/10 lit, flame 1.53 m, steam 0.17, wind at fire 6.8 m/s, losing to None
+[   385s] OK   damp wood beside the fire dries to burnable (12 game s)
+[   385s] screen grab hud_08_dried.png
+[   385s] night: light 0.00, ambient RGBA(0.272, 0.318, 0.408, 2.200)
+[   389s] screen grab night_01_fire.png
+[   393s] screen grab night_02_away.png
+[   400s] spill 2.0 l, radius 0.56 m, 1.2 m from the plate
+[   405s] OK   a shot off the metal plate sparks the oil: 2 shots, 'a spark off the metal  - the oil caught'
+[   409s] screen grab hud_09_oil.png
+[   412s] screen grab hud_10_burning_cue.png
+[   412s] OK   standing in the burning oil shows the burning cue and its line
+[   418s] OK   out of the flame, no cue
+[   426s] screen grab hud_11_readout.png
+[   427s] snow on the fire: 1 shovels, Ember 0.0 kW, 0/10 lit, flame 0.00 m, steam 0.67, wind at fire 7.3 m/s, losing to None; wettest piece 3.71 (smothers at 0.70)
+[   439s] OK   snow on the fire drowns it (27.0 kW before): Ember 0.0 kW, 0/10 lit, flame 0.00 m, steam 0.64, wind at fire 7.3 m/s, losing to None, coals 0.02 kg
+[   439s] screen grab hud_12_drowned.png
+[   441s] video frames: 4980 in Logs/drive_fire_frames/; matches left 3; hurt total 67; scene 441 game s

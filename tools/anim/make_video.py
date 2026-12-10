@@ -20,6 +20,11 @@ if os.path.exists(cp):
     for line in open(cp, encoding="utf-8"):
         if "\t" in line:
             a, b = line.rstrip("\n").split("\t", 1); caps.append((int(a), b))
+# a part: the caption showing at its first frame starts it, the rest shift down
+before = [c for c in caps if c[0] <= first]
+caps = ([(0, before[-1][1])] if before else []) + [(a - first, b) for a, b in caps if first < a <= last]
+im0 = bpy.data.images.load(os.path.join(folder, frames[0])); W, H = im0.size; bpy.data.images.remove(im0)
+band = H - W * 9 // 16 if H > W * 9 // 16 else 0  # a game grab on top of a black band: the captions go in the band
 
 sc = bpy.context.scene
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = W, H, 100
