@@ -22,14 +22,20 @@ namespace GE.Survival.Anim
         public float BodySpeed, GaitParam, Rate, Warp = 1f, HipDrop, SinkHere, LeanDeg, SlopeAlong, LegLength, BodyLift;
         public float GroundL, GroundR;   // the ground each foot was put on, world y
         public bool LockedL, LockedR, IkRan;
-        public int LockFrames, LockedFrames; // per foot-frame, how often a foot was held (check numbers)
+        public int LockFrames, LockedFrames, Releases, PullReleases; public float ReleaseOffSum, ReleaseOffMax; // per foot-frame, how often a foot was held (check numbers)
 
-        struct FootLock { public bool Planted; public Vector3 Pos; public float W; }
+        // a held foot: the toe (ball of the foot) stays where it came down; the ankle is put back from it along the foot,
+        // so at heel-off the foot rolls over the toe instead of the toe sweeping back. Plant = the clip's own toe is low and
+        // hardly moving over the ground (the clip's contact, read from its foot curves as they play); release = it lifts or
+        // moves off. After release the held offset fades while the foot follows its swing (no drag back, no pop).
+        struct FootLock { public bool Planted, HavePrev; public Vector3 Toe, Prev, Off; public float W, Speed; }
         FootLock lockL, lockR;
+        Vector3 toeOffL, toeOffR; bool haveToeOff; float minToeL = float.MaxValue, minToeR = float.MaxValue; // the clip's lowest toe over its plane (the toe on the ground) // toe from the ankle, in the IK goal's frame (measured from the bones)
+        Quaternion setRotL = Quaternion.identity, setRotR = Quaternion.identity; Vector3 setPosL, setPosR; public float ReachErrL, ReachErrR, ReachSum; public int ReachN;
         Animator anim; float rate = 1f, warp = 1f, hip, sink, lean, liftL, liftR, smoothY; bool haveY; Vector3 lastWalker;
         public Animator Anim => anim ? anim : anim = GetComponent<Animator>();
 
-        void OnEnable() { Anim.applyRootMotion = false; hip = sink = lean = 0f; rate = warp = 1f; haveY = false; lockL = lockR = default; }
+        void OnEnable() { Anim.applyRootMotion = false; hip = sink = lean = 0f; rate = warp = 1f; haveY = false; lockL = lockR = default; minToeL = minToeR = float.MaxValue; }
 
         void Start()
         {
@@ -39,6 +45,19 @@ namespace GE.Survival.Anim
 
         // a placed walker jumps: the body jumps with it (no smoothing across a teleport)
         public void Snap() { haveY = false; hip = 0f; lockL = lockR = default; }
+
+        // after the IK: the toe's place relative to the ankle goal (fixed by the skeleton), and how far the ankle missed its goal
+        void LateUpdate()
+        {
+            var a = Anim; if (!IkRan) return;
+            var fl = a.GetBoneTransform(HumanBodyBones.LeftFoot); var fr = a.GetBoneTransform(HumanBodyBones.RightFoot);
+            var tl = a.GetBoneTransform(HumanBodyBones.LeftToes); var tr = a.GetBoneTransform(HumanBodyBones.RightToes);
+            if (!fl || !fr || !tl || !tr) return;
+            var ol = Quaternion.Inverse(setRotL) * (tl.position - fl.position); var or = Quaternion.Inverse(setRotR) * (tr.position - fr.position);
+            if (!haveToeOff) { toeOffL = ol; toeOffR = or; haveToeOff = true; }
+            else { toeOffL = Vector3.Lerp(toeOffL, ol, 0.05f); toeOffR = Vector3.Lerp(toeOffR, or, 0.05f); }
+            ReachErrL = Vector3.Distance(fl.position, setPosL); ReachErrR = Vector3.Distance(fr.position, setPosR); ReachSum += Mathf.Max(ReachErrL, ReachErrR); ReachN++;
+        }
 
         void Update()
         {
@@ -105,8 +124,12 @@ namespace GE.Survival.Anim
             pl += fwd * alongL * (warp - 1f); pr += fwd * alongR * (warp - 1f);
             float warpDrop = Mathf.Max(LocoMath.WarpDrop(LegLength, alongL, warp) * (1f - swingL), LocoMath.WarpDrop(LegLength, alongR, warp) * (1f - swingR));
 
-            // layer 1b: foot locking. A planted foot stays where it landed (in the world) until it lifts or is pulled too far
-            if (L.lockFeet) { pl = Lock(ref lockL, pl, swingL, swingR, dt); pr = Lock(ref lockR, pr, swingR, swingL, dt); }
+            // the soles' turn (tilt to the ground while down): the lock puts the ankle back from the held toe along it
+            var ql = SoleRot(pl, rl, swingL, out float wl); var qr = SoleRot(pr, rr, swingR, out float wr);
+            // the clip's own lowest toe height (its toe on the ground), slowly forgotten so a new gait finds its own
+            minToeL = Mathf.Min(minToeL + dt * 0.02f, (pl + rl * toeOffL).y - rootY); minToeR = Mathf.Min(minToeR + dt * 0.02f, (pr + rr * toeOffR).y - rootY);
+            // layer 1b: foot locking. A planted toe stays where it came down (in the world) until it lifts or moves off
+            if (L.lockFeet) { pl = Lock(ref lockL, pl, rl, ql, toeOffL, minToeL, rootY, dt); pr = Lock(ref lockR, pr, rr, qr, toeOffR, minToeR, rootY, dt); }
             else { lockL = lockR = default; }
             LockedL = lockL.Planted; LockedR = lockR.Planted;
 
@@ -129,26 +152,45 @@ namespace GE.Survival.Anim
             a.bodyPosition = body0 + Vector3.down * hip;
             a.bodyRotation = Quaternion.AngleAxis(lean, Vector3.Cross(Vector3.up, fwd)) * a.bodyRotation;
 
-            Foot(a, AvatarIKGoal.LeftFoot, pl, rl, gl, rootY, swingL, ref liftL);
-            Foot(a, AvatarIKGoal.RightFoot, pr, rr, gr, rootY, swingR, ref liftR);
+            setPosL = Foot(a, AvatarIKGoal.LeftFoot, pl, ref ql, ref wl, toeOffL, minToeL, lockL.Planted, gl, rootY, swingL, ref liftL); setRotL = wl > 0f ? ql : rl;
+            setPosR = Foot(a, AvatarIKGoal.RightFoot, pr, ref qr, ref wr, toeOffR, minToeR, lockR.Planted, gr, rootY, swingR, ref liftR); setRotR = wr > 0f ? qr : rr;
         }
 
         float SnowHip() => Settings.layers.snow ? Mathf.Min(sink * Settings.snow.hipShare, Settings.snow.maxHipForSnow) : 0f;
         float FreshSink(float x, float z) => Pressed != null && Pressed(x, z) ? 0f : LocoMath.Sink(Ground.SnowDepth(x, z), Settings.snow);
         float FootSink(Vector3 p) => Settings.layers.snow ? FreshSink(p.x, p.z) : 0f;
 
-        // planted = low (under plantSwing of the 0.15 m swing scale) and not clearly higher than the other foot
-        Vector3 Lock(ref FootLock k, Vector3 animated, float swing, float otherSwing, float dt)
+        // animated = the ankle goal from the clip (after the stride layer); toe = its toe in the world. Returns the ankle goal.
+        Vector3 Lock(ref FootLock k, Vector3 animated, Quaternion animRot, Quaternion rot, Vector3 toeOff, float minToe, float rootY, float dt)
         {
             var f = Settings.feet;
-            bool down = swing < f.plantSwing && swing <= otherSwing + 0.1f && Walker.Speed > 0.05f;
-            LockFrames++; if (k.Planted) LockedFrames++;
-            if (down && !k.Planted) { k.Planted = true; k.Pos = animated; k.W = 1f; OnPlant(animated); }
-            var flat = k.Pos - animated; flat.y = 0f;
-            if (k.Planted && (!down || flat.magnitude > f.lockReleaseDist)) k.Planted = false;
-            if (!k.Planted) k.W = Mathf.MoveTowards(k.W, 0f, dt / Mathf.Max(0.01f, f.lockBlendOut));
+            var toe = animated + animRot * toeOff;            // where the clip puts the toe now
+            float h = toe.y - rootY;                           // its height over the body's plane (the clip's own height)
+            var v = k.HavePrev ? toe - k.Prev : Vector3.zero; v.y = 0f; k.Speed = dt > 0f ? v.magnitude / dt : 0f;
+            k.Prev = toe; bool had = k.HavePrev; k.HavePrev = true;
+            float body = Walker.Speed, slow = Mathf.Max(f.plantSpeedMin, f.plantSpeedShare * body);
+            bool moving = body > 0.05f && had;
+            // plant: low and slow; stay planted with a little give (hysteresis) so a noisy frame does not drop it
+            bool low = h < minToe + f.plantBand, lowHeld = h < minToe + f.plantBand * 1.6f;
+            LockFrames++;
+            if (!k.Planted && moving && low && k.Speed < slow) { k.Planted = true; k.Toe = toe; k.W = 1f; OnPlant(animated); }
+            var pull = k.Toe - toe; pull.y = 0f;
+            if (k.Planted && (!moving || !lowHeld || k.Speed > slow * 2.5f || pull.magnitude > f.lockReleaseDist))
+            {   // release: keep the offset held -> animated, fade it while the foot follows the clip
+                k.Planted = false; k.Off = pull; k.W = 1f;
+                Releases++; if (pull.magnitude > f.lockReleaseDist) PullReleases++; ReleaseOffSum += pull.magnitude; ReleaseOffMax = Mathf.Max(ReleaseOffMax, pull.magnitude);
+            }
+            if (k.Planted)
+            {
+                LockedFrames++;
+                // the ankle back from the held toe along the foot as it is turned now (rolls over the toe at heel-off)
+                var heldToe = new Vector3(k.Toe.x, toe.y, k.Toe.z); var ankle = heldToe - rot * toeOff;
+                return new Vector3(ankle.x, animated.y, ankle.z);
+            }
             if (k.W <= 0f) return animated;
-            return Vector3.Lerp(animated, new Vector3(k.Pos.x, animated.y, k.Pos.z), k.W);
+            k.W = Mathf.MoveTowards(k.W, 0f, dt / Mathf.Max(0.01f, f.lockBlendOut));
+            float e = Mathf.SmoothStep(0f, 1f, k.W);
+            return animated + k.Off * e;
         }
 
         // a foot lands: press its print into fresh snow (the leg then stands in a hole that stays)
@@ -158,19 +200,42 @@ namespace GE.Survival.Anim
             float d = FreshSink(p.x, p.z); if (d > 0.02f) Press(p, d);
         }
 
-        void Foot(Animator a, AvatarIKGoal goal, Vector3 animated, Quaternion animRot, float groundY, float rootY, float swing, ref float lift)
+        // the sole's turn: the clip's, tilted to the ground while the foot is down (in snow the sole sits in a flat print)
+        Quaternion SoleRot(Vector3 animated, Quaternion animRot, float swing, out float weight)
+        {
+            var s = Settings; weight = 0f;
+            if (!s.layers.feet) return animRot;
+            var n = LocoMath.Normal(Ground, animated.x, animated.z, s.feet.normalSpan);
+            float tiltShare = s.feet.soleTilt * (1f - swing) * (s.layers.snow ? 1f - Mathf.Clamp01(sink / 0.15f) : 1f);
+            weight = 1f; return LocoMath.SoleTilt(n, s.feet.maxSoleDeg, tiltShare) * animRot;
+        }
+
+        Vector3 Foot(Animator a, AvatarIKGoal goal, Vector3 animated, ref Quaternion rot, ref float rotWeight, Vector3 toeOff, float minToe, bool held, float groundY, float rootY, float swing, ref float lift)
         {
             var s = Settings;
             // layer 3: a swinging foot comes up high to clear the fresh snow (high knees)
             float liftTarget = s.layers.snow ? s.snow.kneeLiftPerSink * sink * swing : 0f;
             lift = LocoMath.Damp(lift, liftTarget, 0.05f, Time.deltaTime);
             float y = LocoMath.FootY(rootY, animated.y, groundY, lift, s.feet.maxFootLift + (s.layers.snow ? sink : 0f));
-            a.SetIKPosition(goal, new Vector3(animated.x, y, animated.z)); a.SetIKPositionWeight(goal, 1f);
-            if (!s.layers.feet) { a.SetIKRotationWeight(goal, 0f); return; }
-            // tilt the sole to the ground while it is down (in snow the sole sits in a flat-bottomed print: no tilt)
-            var n = LocoMath.Normal(Ground, animated.x, animated.z, s.feet.normalSpan);
-            float tiltShare = s.feet.soleTilt * (1f - swing) * (s.layers.snow ? 1f - Mathf.Clamp01(sink / 0.15f) : 1f);
-            a.SetIKRotation(goal, LocoMath.SoleTilt(n, s.feet.maxSoleDeg, tiltShare) * animRot); a.SetIKRotationWeight(goal, 1f);
+            var p = new Vector3(animated.x, y, animated.z);
+            // a foot that is down may not push its toe into the ground (on slopes the clip's foot turn does): pitch it up about
+            // the ankle until the toe sits on its ground at the clip's own toe height (the heel stays, the sole lies on the slope)
+            if (s.layers.feet && swing < 0.6f && haveToeOff)
+            {
+                var v = rot * toeOff; var toe = p + v;
+                float want = Ground.SurfaceHeight(toe.x, toe.z) - FootSink(toe) + minToe, dy = want - toe.y, len = v.magnitude;
+                var axis = Vector3.Cross(v, Vector3.up);
+                if (dy > 0.002f && len > 0.02f && axis.sqrMagnitude > 1e-6f)
+                {
+                    float ang = (Mathf.Asin(Mathf.Clamp((v.y + dy) / len, -1f, 1f)) - Mathf.Asin(Mathf.Clamp(v.y / len, -1f, 1f))) * Mathf.Rad2Deg;
+                    rot = Quaternion.AngleAxis(Mathf.Min(ang, s.feet.maxSoleDeg), axis.normalized) * rot; rotWeight = 1f;
+                    // a held foot keeps its toe where it is: the ankle moves instead
+                    if (held) { var moved = toe - (p + rot * toeOff); p.x += moved.x; p.z += moved.z; }
+                }
+            }
+            a.SetIKPosition(goal, p); a.SetIKPositionWeight(goal, 1f);
+            a.SetIKRotation(goal, rot); a.SetIKRotationWeight(goal, rotWeight);
+            return p;
         }
     }
 }

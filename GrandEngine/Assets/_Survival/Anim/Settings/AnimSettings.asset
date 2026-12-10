@@ -17,7 +17,7 @@ MonoBehaviour:
     feet: 1
     snow: 1
     lean: 1
-    lockFeet: 0
+    lockFeet: 1
   stride:
     walkClipSpeed: 0.90057474
     runClipSpeed: 6.086535
@@ -39,9 +39,11 @@ MonoBehaviour:
     soleTilt: 0.8
     maxSoleDeg: 35
     normalSpan: 0.25
-    plantSwing: 0.4
-    lockReleaseDist: 0.3
-    lockBlendOut: 0.1
+    plantBand: 0.035
+    plantSpeedShare: 0.45
+    plantSpeedMin: 0.35
+    lockReleaseDist: 0.25
+    lockBlendOut: 0.12
   snow:
     thinDepth: 0.12
     sinkShare: 0.85

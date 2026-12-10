@@ -27,6 +27,9 @@ namespace GE.Survival.Anim.EditorTools
 
         public static void Check() => Begin(true);
         public static void CheckNoVideo() => Begin(false);
+        // quick: only the foot locking numbers (no calibration, no video, no Play twice)
+        public static void CheckLock() { lockOnly = true; Begin(false); }
+        static bool lockOnly;
 
         static void Begin(bool video)
         {
@@ -213,10 +216,10 @@ namespace GE.Survival.Anim.EditorTools
             v.Player.Place(W(g, a), YawOf(dir)); yield return Stand(0.3f);
             float heading = YawOf(dir);
             yield return Drive(_ => heading, settle, run);
-            rig.Meter.Reset(); rig.Body.LockFrames = rig.Body.LockedFrames = 0;
+            rig.Meter.Reset(); rig.Body.LockFrames = rig.Body.LockedFrames = 0; rig.Body.ReachSum = 0f; rig.Body.ReachN = 0; rig.Body.Releases = rig.Body.PullReleases = 0; rig.Body.ReleaseOffSum = rig.Body.ReleaseOffMax = 0f;
             yield return Drive(_ => heading, seconds, run);
             var m = rig.Meter; float sp = v.Player.Speed;
-            Log($"slide {label,-22} [{LayerText(rig)}]: speed {sp:0.00} m/s, planted foot slides {m.MeanSlide:0.000} m/s (max {m.SlideMax:0.00}), planted sole off its ground {m.MeanAbsGap:0.000} m (mean {m.MeanGap:+0.000;-0.000}), toes in the ground {m.MeanSunk:0.000} m, contact {m.ContactFrames}/{m.Frames} frames, gait {rig.Body.GaitParam:0.00}, rate {rig.Body.Rate:0.00}, stride x{rig.Body.Warp:0.00}, hips -{rig.Body.HipDrop:0.00}, feet held {(rig.Body.LockFrames > 0 ? 100f * rig.Body.LockedFrames / rig.Body.LockFrames : 0f):0}% of the time");
+            Log($"slide {label,-22} [{LayerText(rig)}]: speed {sp:0.00} m/s, planted foot slides {m.MeanSlide:0.000} m/s (max {m.SlideMax:0.00}), planted sole off its ground {m.MeanAbsGap:0.000} m (mean {m.MeanGap:+0.000;-0.000}), toes in the ground {m.MeanSunk:0.000} m, contact {m.ContactFrames}/{m.Frames} frames, gait {rig.Body.GaitParam:0.00}, rate {rig.Body.Rate:0.00}, stride x{rig.Body.Warp:0.00}, hips -{rig.Body.HipDrop:0.00}, feet held {(rig.Body.LockFrames > 0 ? 100f * rig.Body.LockedFrames / rig.Body.LockFrames : 0f):0}% of the time, IK misses its ankle goal by {(rig.Body.ReachN > 0 ? rig.Body.ReachSum / rig.Body.ReachN : 0f):0.000} m" + (rig.Body.Releases > 0 ? $", {rig.Body.Releases} releases ({rig.Body.PullReleases} pulled off), held-to-clip offset at release {rig.Body.ReleaseOffSum / rig.Body.Releases:0.000} m (max {rig.Body.ReleaseOffMax:0.000}), faded over {rig.Settings.feet.lockBlendOut:0.00} s" : ""));
             lastSlide = m.MeanSlide; lastGap = m.MeanSunk + m.MeanAbsGap; lastSpeed = sp; lastRate = rig.Body.Rate; lastWarp = rig.Body.Warp; lastParam = rig.Body.GaitParam; lastFwd = m.MeanSlideForward;
             yield return Stand(0.2f);
         }
@@ -236,8 +239,11 @@ namespace GE.Survival.Anim.EditorTools
             v.Player.Place(v.StartPoint, 0f); yield return Stand(0.5f);
             if (!rig.Body.IkRan) { Fail("the IK pass never ran (controller IK pass off?)"); yield break; }
             // the toe bone's height over the sole: standing still on the start point with the feet layer on
+            // on bare ground (snow layer off): in snow the legs stand in the snow and the toe would read high
+            rig.Settings.layers.snow = false; yield return Stand(0.5f);
             rig.Meter.ToeBase = 0f; rig.Meter.ToeBase = rig.Meter.ToeHeightOver(rig.SoleGround);
-            Log($"standing: toe bone {rig.Meter.ToeBase:0.000} m over the ground (taken as the sole), hips -{rig.Body.HipDrop:0.00} m, sink {rig.Body.SinkHere:0.00} m");
+            rig.Settings.layers.snow = true; yield return Stand(0.3f);
+            Log($"standing on bare ground: toe bone {rig.Meter.ToeBase:0.000} m over the ground (taken as the sole), hips -{rig.Body.HipDrop:0.00} m, sink {rig.Body.SinkHere:0.00} m");
 
             var flat = FindFlat(v, 32f, 0.45f); var slope = FindSlope(g, 14f, 14f, 24f, 0.3f); var snow = flat.HasValue ? FindFlat(v, 12f, 0.45f, flat.Value.B.y + 12f) : null;
             if (!flat.HasValue || !slope.HasValue || !snow.HasValue) { Fail($"spots: flat {flat.HasValue}, slope {slope.HasValue}, deep snow {snow.HasValue}"); yield break; }
@@ -250,6 +256,7 @@ namespace GE.Survival.Anim.EditorTools
             var pitCentre = Vector2.Lerp(pitLine.A, pitLine.B, 0.5f);
             CutPit(g, pitCentre, F.Dir, 3f, 3f, 0.28f); yield return null; yield return null;
             Log($"pit: 3 x 3 m, the surface drops 0.28 m with a sharp edge, at {pitCentre:0.0}");
+            if (lockOnly) { lockOnly = false; yield return LockBlock(new Line { A = F.A, B = Vector2.Lerp(F.A, F.B, 0.55f) }, S); yield return SlopeToes(S); Done(errors > 0 ? 1 : 0); yield break; }
 
             // ---- 0. calibrate: the speed the planted foot really moves back in each clip (the clip's root average is not it) ----
             var flatCal = new Line { A = F.A, B = Vector2.Lerp(F.A, F.B, 0.55f) };
@@ -285,10 +292,10 @@ namespace GE.Survival.Anim.EditorTools
             {
                 AllLayers(rig, on);
                 yield return Measure("walk, flat", flatWalk, false, false); float wf = lastSlide;
-                yield return Measure("run, flat", flatWalk, true, false, 0.6f, 1.6f); float rf = lastSlide;
+                yield return Measure("run, flat", flatWalk, true, false, 0.6f, 3.5f); float rf = lastSlide;
                 yield return Measure("walk, up the slope", S, false, false); float wu = lastSlide; float wuGap = lastGap;
                 yield return Measure("walk, down the slope", S, false, true); float wd = lastSlide;
-                yield return Measure("run, up the slope", S, true, false, 0.6f, 1.6f); float ru = lastSlide;
+                yield return Measure("run, up the slope", S, true, false, 0.4f, 2.4f); float ru = lastSlide;
                 if (on) { onSlide = new[] { wf, rf, wu, wd, ru }; onGap = wuGap; } else { offSlide = new[] { wf, rf, wu, wd, ru }; offGap = wuGap; }
             }
             // stride alone (the layer that fixes the slide)
@@ -314,20 +321,8 @@ namespace GE.Survival.Anim.EditorTools
             }
             Log($"slide summary (m/s; off -> on): walk flat {offSlide[0]:0.000} -> {onSlide[0]:0.000}, run flat {offSlide[1]:0.000} -> {onSlide[1]:0.000}, walk up {offSlide[2]:0.000} -> {onSlide[2]:0.000}, walk down {offSlide[3]:0.000} -> {onSlide[3]:0.000}, run up {offSlide[4]:0.000} -> {onSlide[4]:0.000}; feet off the slope walking up (toes in the ground + planted sole gap) {offGap:0.000} -> {onGap:0.000} m; stride layer alone, walk flat {strideOffWalk:0.000} -> {strideOnWalk:0.000}");
 
-            // layer 1b: foot locking off vs on (everything else on)
-            {
-                var names = new[] { "walk, flat", "run, flat", "walk, down the slope", "run, up the slope" }; var a0 = new float[4]; var a1 = new float[4];
-                for (int lk = 0; lk < 2; lk++)
-                {
-                    AllLayers(rig, true); rig.Settings.layers.lockFeet = lk == 1;
-                    yield return Measure(names[0], flatWalk, false, false); (lk == 0 ? a0 : a1)[0] = lastSlide;
-                    yield return Measure(names[1], flatWalk, true, false, 0.6f, 1.6f); (lk == 0 ? a0 : a1)[1] = lastSlide;
-                    rig.Settings.layers.snow = false; yield return Measure(names[2], S, false, true); rig.Settings.layers.snow = true; (lk == 0 ? a0 : a1)[2] = lastSlide; if (lk == 1) downGap = lastGap; else downGap0 = lastGap;
-                    yield return Measure(names[3], S, true, false, 0.6f, 1.6f); (lk == 0 ? a0 : a1)[3] = lastSlide;
-                }
-                lockOff = a0; lockOn = a1;
-                Log($"foot locking (m/s; off -> on): walk flat {a0[0]:0.000} -> {a1[0]:0.000}, run flat {a0[1]:0.000} -> {a1[1]:0.000}, walk down {a0[2]:0.000} -> {a1[2]:0.000}, run up {a0[3]:0.000} -> {a1[3]:0.000}; walking down, the planted sole off its ground {downGap0:0.000} -> {downGap:0.000} m");
-            }
+            yield return LockBlock(flatWalk, S);
+            yield return SlopeToes(S);
 
             // ---- 2. stills: feet on the slope, close up, feet layer off / on ----
             AllLayers(rig, true);
@@ -402,6 +397,8 @@ namespace GE.Survival.Anim.EditorTools
 
             // ---- 5. pass rules ----
             if (!(lockOn[1] < lockOff[1])) { Fail("running on the flat, foot locking did not cut the slide"); yield break; }
+            if (!(lockOn[0] < 0.1f && lockOn[1] < 0.1f)) { Fail($"foot locking: walk {lockOn[0]:0.000} / run {lockOn[1]:0.000} m/s on the flat, target under 0.1"); yield break; }
+            if (!(Mathf.Abs(downToe) < 0.03f)) { Fail($"walking down the slope the toe sits {downToe:+0.000;-0.000} m off the ground"); yield break; }
             if (!(onSlide[0] < offSlide[0])) { Fail("walking on the flat, the layers did not cut the foot slide"); yield break; }
             if (!(onSlide[1] < offSlide[1])) { Fail("running on the flat, the layers did not cut the foot slide"); yield break; }
             if (!(onSlide[2] < offSlide[2])) { Fail("walking up the slope, the layers did not cut the foot slide"); yield break; }
@@ -420,6 +417,49 @@ namespace GE.Survival.Anim.EditorTools
             if (!same || !layersBack || v.Ground.Edits.Count != 0) { Fail("Play twice did not start clean"); yield break; }
             Done(errors > 0 ? 1 : 0);
         }
+        // the support toe against the ground walking down and up the slope (bare ground): the sole should lie on it
+        static IEnumerator SlopeToes(Line S)
+        {
+            var v = V; var rig = R; var g = v.Ground; var an = rig.Body.Anim;
+            var tt = new[] { an.GetBoneTransform(HumanBodyBones.LeftToes), an.GetBoneTransform(HumanBodyBones.RightToes) };
+            float H(Vector3 p) => p.y - g.SurfaceHeight(p.x, p.z) - rig.Meter.ToeBase;
+            foreach (bool down in new[] { true, false })
+            {
+                AllLayers(rig, true); rig.Settings.layers.snow = false;
+                var a = down ? S.B : S.A; var dir = ((down ? S.A : S.B) - a).normalized; v.Player.Place(W(g, a), YawOf(dir)); yield return Stand(0.3f);
+                yield return Drive(_ => YawOf(dir), 1.0f, false);
+                float sum = 0f, lo = float.MaxValue; int n = 0;
+                for (int f = 0; f < 60; f++)
+                {
+                    v.Player.Move = Vector2.up; v.Player.Yaw = YawOf(dir); yield return null;
+                    float h = Mathf.Min(H(tt[0].position), H(tt[1].position)); sum += h; lo = Mathf.Min(lo, h); n++;
+                }
+                Log($"walking {(down ? "down" : "up")} the slope ({S.Deg:0} deg, bare): the lower toe sits {sum / n:+0.000;-0.000} m over the ground on average (lowest {lo:+0.000;-0.000})");
+                if (down) downToe = sum / n;
+            }
+        }
+        static float downToe;
+
+        // layer 1b: foot locking off vs on (everything else on)
+        static IEnumerator LockBlock(Line flatWalk, Line S)
+        {
+            var rig = R;
+            {
+                var names = new[] { "walk, flat", "run, flat", "walk, down the slope", "run, up the slope" }; var a0 = new float[4]; var a1 = new float[4];
+                for (int lk = 0; lk < 2; lk++)
+                {
+                    AllLayers(rig, true); rig.Settings.layers.lockFeet = lk == 1;
+                    yield return Measure(names[0], flatWalk, false, false); (lk == 0 ? a0 : a1)[0] = lastSlide;
+                    yield return Measure(names[1], flatWalk, true, false, 0.6f, 3.5f); (lk == 0 ? a0 : a1)[1] = lastSlide;
+                    rig.Settings.layers.snow = false; yield return Measure(names[2], S, false, true); rig.Settings.layers.snow = true; (lk == 0 ? a0 : a1)[2] = lastSlide; if (lk == 1) downGap = lastGap; else downGap0 = lastGap;
+                    rig.Settings.layers.snow = false; yield return Measure(names[3], S, true, false, 0.4f, 2.4f); rig.Settings.layers.snow = true; (lk == 0 ? a0 : a1)[3] = lastSlide;
+                }
+                lockOff = a0; lockOn = a1;
+                Log($"foot locking (m/s; off -> on): walk flat {a0[0]:0.000} -> {a1[0]:0.000}, run flat {a0[1]:0.000} -> {a1[1]:0.000}, walk down {a0[2]:0.000} -> {a1[2]:0.000}, run up {a0[3]:0.000} -> {a1[3]:0.000}; walking down, the planted sole off its ground {downGap0:0.000} -> {downGap:0.000} m");
+            }
+
+        }
+
         static float[] offSlide, onSlide, calibrated, lockOff, lockOn; static float downGap, downGap0; static float offGap, onGap;
 
         static string Hash(SurvivalValley v)

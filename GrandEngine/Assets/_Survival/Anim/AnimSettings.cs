@@ -49,9 +49,11 @@ namespace GE.Survival.Anim
         [Tooltip("Tilt the sole to the ground, share")] [Range(0f, 1f)] public float soleTilt = 0.8f;
         [Tooltip("Steepest ground the sole follows, degrees")] public float maxSoleDeg = 35f;
         [Tooltip("Ground normal is sampled this far apart, m")] public float normalSpan = 0.25f;
-        [Tooltip("Locking: a foot counts as planted while its swing share (height over its plant / 0.15 m) is under this")] [Range(0.01f, 0.6f)] public float plantSwing = 0.4f;
-        [Tooltip("Locking: release if the animated foot gets this far from the locked one, m")] public float lockReleaseDist = 0.3f;
-        [Tooltip("Locking: seconds to blend a released foot back to the animation")] public float lockBlendOut = 0.1f;
+        [Tooltip("Locking: the toe counts as down while it is within this of its lowest height in the clip, m")] public float plantBand = 0.035f;
+        [Tooltip("Locking: ...and while the animated toe moves over the ground slower than this share of the body's speed")] [Range(0.05f, 1f)] public float plantSpeedShare = 0.45f;
+        [Tooltip("Locking: ...or slower than this, m/s (slow walks)")] public float plantSpeedMin = 0.35f;
+        [Tooltip("Locking: release if the animated toe gets this far from the held one, m (no over-stretched leg)")] public float lockReleaseDist = 0.25f;
+        [Tooltip("Locking: seconds to blend a released foot back onto the animation (the offset fades while the foot swings)")] public float lockBlendOut = 0.12f;
     }
 
     [Serializable]
