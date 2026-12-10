@@ -25,6 +25,20 @@ namespace GE.Survival.Core
         float LooseDepth(float x, float z);
     }
 
+    // S0-MOVE-3: a ground whose grid points can be read and changed one by one: one grid (local indices) or a streamed world
+    // (global indices, the change kept for its save). The movers' packing (MovePack) writes through this, so a path packed in
+    // the world is in the world's save.
+    public interface IPointGround : IFirmGround
+    {
+        float PointCell { get; }
+        bool NearestPoint(float x, float z, out int gx, out int gz);
+        Vector2 PointPosition(int gx, int gz);
+        float PointLoose(int gx, int gz);
+        float PointPacked(int gx, int gz);
+        CellEdit PointEdit(int gx, int gz);
+        void SetPointEdit(int gx, int gz, CellEdit e);
+    }
+
     // The player's change to one cell, kept apart from what the generator made (saves store only these).
     [Serializable]
     public struct CellEdit
@@ -32,7 +46,7 @@ namespace GE.Survival.Core
         public float Ground; // metres added to the ground height (negative = dug)
         public float Snow;   // metres added to the snow depth (negative = cleared)
         public float Ice;    // metres added to the ice thickness (negative = broken)
-        public float Packed; // metres of the snow here that are packed firm (trodden); never more than the snow (S0-MOVE-2; not in saves yet)
+        public float Packed; // metres of the snow here that are packed firm (trodden); never more than the snow (S0-MOVE-2; in world saves since S0-MOVE-3)
         public bool IsEmpty => Ground == 0f && Snow == 0f && Ice == 0f && Packed == 0f;
     }
 
@@ -41,7 +55,7 @@ namespace GE.Survival.Core
     // A point may also hold still water (a lake) at a level above its ground: with ice at least MinWalkIce thick the walked surface
     // is the ice top (the water level); without it the surface is the lake bed (you fall in).
     // Heights are real world y. Between sample points the heights are bilinear; kind is the nearest point.
-    public sealed class GroundData : IFirmGround
+    public sealed class GroundData : IPointGround
     {
         public const float MinWalkIce = 0.05f;
         public const float NoWater = -1e6f;
@@ -142,6 +156,14 @@ namespace GE.Survival.Core
         public float FirmHeight(float x, float z) => Bilinear(x, z, FirmAt);
         public float LooseDepth(float x, float z) => Bilinear(x, z, LooseAt);
         public float PackedDepth(float x, float z) => Bilinear(x, z, PackedAt);
+        // IPointGround: the grid's own indices
+        float IPointGround.PointCell => Cell;
+        bool IPointGround.NearestPoint(float x, float z, out int gx, out int gz) { Nearest(x, z, out gx, out gz); return Contains(x, z); }
+        Vector2 IPointGround.PointPosition(int gx, int gz) => new Vector2(Origin.x + gx * Cell, Origin.y + gz * Cell);
+        float IPointGround.PointLoose(int gx, int gz) => InRange(gx, gz) ? LooseAt(gx, gz) : 0f;
+        float IPointGround.PointPacked(int gx, int gz) => InRange(gx, gz) ? PackedAt(gx, gz) : 0f;
+        CellEdit IPointGround.PointEdit(int gx, int gz) => EditAt(gx, gz);
+        void IPointGround.SetPointEdit(int gx, int gz, CellEdit e) { if (InRange(gx, gz)) SetEdit(gx, gz, e); }
         public GroundKind Kind(float x, float z) { Nearest(x, z, out int i, out int j); return KindAt(i, j); }
 
         // slope of the walked surface at a world point, degrees from level

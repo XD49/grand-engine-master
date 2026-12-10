@@ -12,7 +12,7 @@ namespace GE.Survival.World
     public static class WorldSave
     {
         public const uint Magic = 0x57534547; // "GESW"
-        public const int Version = 1;
+        public const int Version = 2; // 2 = CellEdit.Packed (S0-MOVE-3); version 1 saves still load
 
         public struct Edit { public int Gx, Gz; public CellEdit Value; }
         public sealed class Data
@@ -31,7 +31,7 @@ namespace GE.Survival.World
                     w.Write(Magic); w.Write(Version); w.Write(d.Seed); w.Write(d.Cell); w.Write(d.PieceSize);
                     w.Write(d.Player.x); w.Write(d.Player.y); w.Write(d.Player.z); w.Write(d.Yaw);
                     w.Write(d.Edits.Count);
-                    foreach (var e in d.Edits) { w.Write(e.Gx); w.Write(e.Gz); w.Write(e.Value.Ground); w.Write(e.Value.Snow); w.Write(e.Value.Ice); }
+                    foreach (var e in d.Edits) { w.Write(e.Gx); w.Write(e.Gz); w.Write(e.Value.Ground); w.Write(e.Value.Snow); w.Write(e.Value.Ice); w.Write(e.Value.Packed); }
                     w.Write(d.Removed.Count);
                     foreach (var id in d.Removed) w.Write(id);
                 }
@@ -46,11 +46,11 @@ namespace GE.Survival.World
             using (var r = new BinaryReader(z))
             {
                 if (r.ReadUInt32() != Magic) throw new InvalidDataException("not a survival world save");
-                int v = r.ReadInt32(); if (v != Version) throw new InvalidDataException($"save version {v}, this build reads {Version}");
+                int v = r.ReadInt32(); if (v < 1 || v > Version) throw new InvalidDataException($"save version {v}, this build reads {Version}");
                 var d = new Data { Seed = r.ReadInt32(), Cell = r.ReadSingle(), PieceSize = r.ReadSingle() };
                 d.Player = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); d.Yaw = r.ReadSingle();
                 int n = r.ReadInt32();
-                for (int i = 0; i < n; i++) d.Edits.Add(new Edit { Gx = r.ReadInt32(), Gz = r.ReadInt32(), Value = new CellEdit { Ground = r.ReadSingle(), Snow = r.ReadSingle(), Ice = r.ReadSingle() } });
+                for (int i = 0; i < n; i++) d.Edits.Add(new Edit { Gx = r.ReadInt32(), Gz = r.ReadInt32(), Value = new CellEdit { Ground = r.ReadSingle(), Snow = r.ReadSingle(), Ice = r.ReadSingle(), Packed = v >= 2 ? r.ReadSingle() : 0f } });
                 n = r.ReadInt32();
                 for (int i = 0; i < n; i++) d.Removed.Add(r.ReadInt64());
                 return d;

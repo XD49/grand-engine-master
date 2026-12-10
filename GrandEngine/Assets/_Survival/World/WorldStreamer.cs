@@ -12,7 +12,7 @@ namespace GE.Survival.World
     // arrays), its meshes are made on the main thread, their colliders are baked on a worker, then the colliders and things go
     // in. It also holds the player's changes (cells changed, things removed) for the whole world, loaded or not, and answers
     // ground questions (IGroundQuery) from the loaded pieces.
-    public sealed class WorldStreamer : MonoBehaviour, IGroundQuery
+    public sealed class WorldStreamer : MonoBehaviour, IPointGround
     {
         public WorldGen Gen { get; private set; }
         public WorldSettings Settings { get; private set; }
@@ -391,6 +391,17 @@ namespace GE.Survival.World
         public float GroundHeight(float x, float z) => Piece(x, z, out var d) ? d.GroundHeight(x, z) : Gen.Raw(x, z);
         public float SurfaceHeight(float x, float z) => Piece(x, z, out var d) ? d.SurfaceHeight(x, z) : Gen.Raw(x, z);
         public float SnowDepth(float x, float z) => Piece(x, z, out var d) ? d.SnowDepth(x, z) : 0f;
+        // S0-MOVE-3: firm support (ground + packed snow + ice) and the loose snow on it, from the loaded pieces
+        public float FirmHeight(float x, float z) => Piece(x, z, out var d) ? d.FirmHeight(x, z) : Gen.Raw(x, z);
+        public float LooseDepth(float x, float z) => Piece(x, z, out var d) ? d.LooseDepth(x, z) : 0f;
+        // IPointGround (S0-MOVE-3): global points; a change goes into the edits (saved) and every loaded piece holding the point
+        float IPointGround.PointCell => Gen.Cell;
+        bool IPointGround.NearestPoint(float x, float z, out int gx, out int gz) => GlobalPoint(x, z, out gx, out gz);
+        Vector2 IPointGround.PointPosition(int gx, int gz) => PointXZ(gx, gz);
+        float IPointGround.PointLoose(int gx, int gz) => TryPoint(gx, gz, out var d, out int i, out int j) ? d.LooseAt(i, j) : 0f;
+        float IPointGround.PointPacked(int gx, int gz) => TryPoint(gx, gz, out var d, out int i, out int j) ? d.PackedAt(i, j) : 0f;
+        CellEdit IPointGround.PointEdit(int gx, int gz) => EditAt(gx, gz);
+        void IPointGround.SetPointEdit(int gx, int gz, CellEdit e) => SetEdit(gx, gz, e);
         public GroundKind Kind(float x, float z) => Piece(x, z, out var d) ? d.Kind(x, z) : GroundKind.FrozenSoil;
         public float IceThickness(float x, float z) => Piece(x, z, out var d) ? d.IceThickness(x, z) : 0f;
         public bool HasWater(float x, float z) { if (!Piece(x, z, out var d)) return false; d.Nearest(x, z, out int i, out int j); return d.HasWater(i, j); }

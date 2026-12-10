@@ -20,7 +20,7 @@ namespace GE.Survival.Move.EditorTools
         const string Dir = Root + "/Move/Settings";
         const string SettingsPath = Dir + "/MoveSettings.asset", ValleyPath = Dir + "/MoveValleySettings.asset";
         const string CoreValley = Root + "/Settings/ValleySettings.asset";
-        const string Stills = "../reports/playtest/2026-12-10_s0move2/";
+        const string Stills = "../reports/playtest/2026-12-10_s0move3/";
 
         [MenuItem("Survival/Make S0-MOVE assets and scene")]
         public static void MakeAssets()
@@ -123,7 +123,7 @@ namespace GE.Survival.Move.EditorTools
             Debug.Log($"MOVE still {name}");
         }
 
-        const float PerMetre = 0.3f; // the by-the-metre drain measured against the asset's per-s drain
+        const float PerSecond = 0.35f; // the old per-s drain (S0-MOVE-2), measured against the asset's per-metre drain
 
         // put the player at (u, z) on the course and let it settle (standing still does not pack)
         static IEnumerator StandAt(float u, float z)
@@ -156,7 +156,7 @@ namespace GE.Survival.Move.EditorTools
             yield return Until(() => R && R.Ready); plays++;
             Time.captureFramerate = 60;
             var r = R; var c = r.Course; firstHash = r.CourseHash;
-            r.Tall.gameObject.SetActive(false); r.Box.gameObject.SetActive(false); // they shuttle later
+            r.Tall.gameObject.SetActive(false); r.Box.gameObject.SetActive(false); r.Sledge.gameObject.SetActive(false); // they shuttle later
             Log($"course hash {r.CourseHash:X8}; game time fixed at 60 frames a s; player leg {r.Settings.player.leg} m, walk {r.Settings.player.walkSpeed} m/s");
             Shot("01_lanes", c.At(0f, MoveCourse.LaneZ0 - 14f) + Vector3.up * 7f, c.At(0f, MoveCourse.LaneZ0 + 30f));
 
@@ -188,16 +188,21 @@ namespace GE.Survival.Move.EditorTools
                 if (L.Name.StartsWith("thigh")) Shot("02_thigh_lane_track", c.At(L.U, MoveCourse.LaneZ0 + 40f) + new Vector3(-3f, 2.2f, -5f), c.At(L.U, MoveCourse.LaneZ0 + 52f));
             }
             Shot("03_lanes_packed", c.At(0f, MoveCourse.LaneZ0 + 2f) + Vector3.up * 5f, c.At(0f, MoveCourse.LaneZ0 + 25f));
-            // eye height in the thigh lane's trench (three passes), on the surface (before) and sinking (after)
+            // the thigh lane's trench (three passes): before = the 0.5 m ground grid only (S0-MOVE-2), after = the fine layer drawn
             var thigh = MoveCourse.Lanes[4];
-            foreach (bool sink in new[] { false, true })
+            r.SetSink(true); yield return Frames(2);
+            yield return StandAt(thigh.U, MoveCourse.LaneZ0 + 50f);
+            Log($"  thigh lane trench after 3 passes: {Stance(thigh.U)}; drawn top beside {r.Prints.TopHeight(r.Valley.Player.transform.position.x + 1.1f, r.Valley.Player.transform.position.z) - r.Valley.Player.transform.position.y:0.00} m over the feet");
+            foreach (bool fine in new[] { false, true })
             {
-                r.SetSink(sink); yield return Frames(2);
-                yield return StandAt(thigh.U, MoveCourse.LaneZ0 + 50f);
-                Log($"  thigh lane trench after 3 passes, {(sink ? "after " : "before")}: {Stance(thigh.U)}");
-                SideShot($"09_trench_{(sink ? "after" : "before")}", thigh.U, MoveCourse.LaneZ0 + 50f);
-                if (sink) Shot("11_trench_from_above", c.At(thigh.U - 2.2f, MoveCourse.LaneZ0 + 44f) + Vector3.up * 2.8f, r.Valley.Player.transform.position + Vector3.up * 0.4f);
+                r.Prints.SetDrawn(fine); yield return Frames(2);
+                string tag = fine ? "after" : "before";
+                SideShot($"09_trench_side_{tag}", thigh.U, MoveCourse.LaneZ0 + 50f);
+                var pp = r.Valley.Player.transform.position; var eyeAt = pp + Vector3.up * (EyeShare * r.Valley.Player.Settings.height) + new Vector3(0f, 0f, -0.3f);
+                Shot($"13_trench_at_eye_height_{tag}", eyeAt, new Vector3(pp.x, r.Prints.TopHeight(pp.x, pp.z + 5f), pp.z + 5f));
+                Shot($"11_trench_from_above_{tag}", c.At(thigh.U - 2.2f, MoveCourse.LaneZ0 + 44f) + Vector3.up * 2.8f, r.Valley.Player.transform.position + Vector3.up * 0.4f);
             }
+            Log($"  fine snow layer: {r.Prints.PressedPoints} pressed points, {r.Prints.HiddenPoints} ground points drawn fine, {r.Prints.Tiles} tiles, worst tile rebuild {r.WorstPrintsMs:0.0} ms");
             r.SetSink(r.Settings.sinkIntoLooseSnow); yield return Frames(2);
             yield return Walk("firm sprint", c.At(MoveCourse.Lanes[0].U, MoveCourse.LaneZ0), 0f, Line(c, MoveCourse.Lanes[0].U, MoveCourse.LaneZ0, MoveCourse.LaneZ1), true);
             Log($"  firm, sprinting: {Row(last)}");
@@ -228,13 +233,22 @@ namespace GE.Survival.Move.EditorTools
             SideShot("10_drift_edge", MoveCourse.PlayerPatchU + 3f, MoveCourse.PatchZ0 + 0.8f, true);
             yield return Walk("player across the patch", c.At(MoveCourse.PlayerPatchU, MoveCourse.PatchZ0 - 2f), 0f, Line(c, MoveCourse.PlayerPatchU, MoveCourse.PatchZ0 - 2f, MoveCourse.PatchZ1 + 2f));
             Log($"  player (29 m incl. 2 m each side): {Row(last)}");
-            r.Tall.gameObject.SetActive(true); r.Box.gameObject.SetActive(true); r.Tall.Restart(); r.Box.Restart();
+            r.Tall.gameObject.SetActive(true); r.Box.gameObject.SetActive(true); r.Sledge.gameObject.SetActive(true); r.Tall.Restart(); r.Box.Restart(); r.Sledge.Restart();
             float start = Time.time;
-            yield return Until(() => Time.time - start > 360f || (r.Tall.Crossings.Count >= 3 && (r.Box.Crossings.Count >= 3 || r.Box.Stuck != "")));
+            yield return Until(() => Time.time - start > 360f || (r.Tall.Crossings.Count >= 3 && r.Sledge.Crossings.Count >= 3 && (r.Box.Crossings.Count >= 3 || r.Box.Stuck != "")));
+            {   // sledge and box side by side in the patch
+                r.Sledge.Walker.Place(c.At(MoveCourse.SledgeU, MoveCourse.PatchZ0 + 10f), 0f); r.Box.Walker.Place(c.At(MoveCourse.BoxU, MoveCourse.PatchZ0 + 10f), 0f);
+                r.Tall.gameObject.SetActive(false); r.Box.enabled = false; r.Sledge.enabled = false; r.Box.Walker.Move = Vector2.zero; r.Sledge.Walker.Move = Vector2.zero; yield return Frames(30);
+                var sp = r.Sledge.Walker.transform.position; var bp = r.Box.Walker.transform.position; var g = r.Valley.Ground;
+                Log($"  in the patch: sledge base {sp.y - g.FirmHeight(sp.x, sp.z):0.00} m over the firm snow ({(g.SurfaceHeight(sp.x, sp.z) - sp.y) * 100f:0} cm under the top); box {bp.y - g.FirmHeight(bp.x, bp.z):0.00} m over the firm snow ({(g.SurfaceHeight(bp.x, bp.z) - bp.y) * 100f:0} cm under the top)");
+                Shot("12_sledge_vs_box", c.At(-7.5f, MoveCourse.PatchZ0 + 6.5f) + Vector3.up * 1.6f, c.At(-7.5f, MoveCourse.PatchZ0 + 10f) + Vector3.up * 0.2f);
+                r.Box.enabled = true; r.Sledge.enabled = true;
+            }
             Shot("04_deep_patch_movers", c.At(-20f, MoveCourse.PatchZ0 - 10f) + Vector3.up * 6f, c.At(-8f, (MoveCourse.PatchZ0 + MoveCourse.PatchZ1) * 0.5f));
             Log($"  tall walker crossings: {string.Join(", ", r.Tall.Crossings.Select(x => x.ToString("0.0") + " s"))} (25 m)");
-            Log($"  box crossings: {(r.Box.Crossings.Count > 0 ? string.Join(", ", r.Box.Crossings.Select(x => x.ToString("0.0") + " s")) : "none")} {r.Box.Stuck}");
-            r.Tall.gameObject.SetActive(false); r.Box.gameObject.SetActive(false);
+            Log($"  box crossings: {(r.Box.Crossings.Count > 0 ? string.Join(", ", r.Box.Crossings.Select(x => x.ToString("0.0") + " s")) : "none")} {r.Box.Stuck} ({MoveRules.KPa(r.Settings.box):0} kPa: sinks {MoveRules.SinkShare(r.Settings.bearing, r.Settings.box) * 100f:0}% of the loose snow)");
+            Log($"  sledge crossings: {(r.Sledge.Crossings.Count > 0 ? string.Join(", ", r.Sledge.Crossings.Select(x => x.ToString("0.0") + " s")) : "none")} {r.Sledge.Stuck} ({r.Settings.sledge.massKg:0} kg on {r.Settings.sledge.contactM2} m2 = {MoveRules.KPa(r.Settings.sledge):0.00} kPa: sinks {MoveRules.SinkShare(r.Settings.bearing, r.Settings.sledge) * 100f:0}% = {MoveRules.SinkShare(r.Settings.bearing, r.Settings.sledge) * MoveCourse.PatchDepth * 100f:0} cm; walk {r.Settings.sledge.walkSpeed} m/s, 25 m on firm = {25f / r.Settings.sledge.walkSpeed:0.0} s)");
+            r.Tall.gameObject.SetActive(false); r.Box.gameObject.SetActive(false); r.Sledge.gameObject.SetActive(false);
 
             // ---- ramps: up, then down the far side ----
             Log($"ramps: {MoveCourse.RampUp} m up, {MoveCourse.RampTop} m top, {MoveCourse.RampUp} m down; {MoveCourse.RampSnow * 100f:0} cm snow (ice ramp bare)");
@@ -270,31 +284,31 @@ namespace GE.Survival.Move.EditorTools
             yield return Walk("route A again", A[0], 0f, A.Skip(1).ToArray());
             Log($"  A again, on its own packed path: {Row(last)}");
 
-            // ---- stamina by the metre instead of by the second (fresh course) ----
+            // ---- the old stamina by the second, for comparison (fresh course) ----
             var st = r.Settings.stamina; float oldDrain = st.drain, oldPerM = st.drainPerMetre;
-            st.drain = 0f; st.drainPerMetre = PerMetre;
+            st.drain = PerSecond; st.drainPerMetre = 0f;
             try
             {
                 float bound0 = r.BoundAt; r.Valley.Rebuild();
                 yield return Until(() => R && R.Ready && R.BoundAt != bound0); r = R; c = r.Course;
-                r.Tall.gameObject.SetActive(false); r.Box.gameObject.SetActive(false);
-                Log($"stamina by the metre: drain 0 per s, {PerMetre} per m per effort over sustain (fresh course; per s was {oldDrain}):");
+                r.Tall.gameObject.SetActive(false); r.Box.gameObject.SetActive(false); r.Sledge.gameObject.SetActive(false);
+                Log($"for comparison, the old stamina by the second: drain {PerSecond} per s, 0 per m (fresh course; the asset is {oldDrain} per s, {oldPerM} per m):");
                 foreach (int li in new[] { 2, 3, 4 })
                 {
                     var L = MoveCourse.Lanes[li];
-                    yield return Walk(L.Name + " per m", c.At(L.U, MoveCourse.LaneZ0), 0f, Line(c, L.U, MoveCourse.LaneZ0, MoveCourse.LaneZ1));
+                    yield return Walk(L.Name + " per s", c.At(L.U, MoveCourse.LaneZ0), 0f, Line(c, L.U, MoveCourse.LaneZ0, MoveCourse.LaneZ1));
                     Log($"  {L.Name,-12} pass 1: {Row(last)}");
                 }
-                yield return Walk("patch per m", c.At(MoveCourse.PlayerPatchU, MoveCourse.PatchZ0 - 2f), 0f, Line(c, MoveCourse.PlayerPatchU, MoveCourse.PatchZ0 - 2f, MoveCourse.PatchZ1 + 2f));
+                yield return Walk("patch per s", c.At(MoveCourse.PlayerPatchU, MoveCourse.PatchZ0 - 2f), 0f, Line(c, MoveCourse.PlayerPatchU, MoveCourse.PatchZ0 - 2f, MoveCourse.PatchZ1 + 2f));
                 Log($"  deep patch (29 m): {Row(last)}");
                 var A2 = c.RouteA(); var B2 = c.RouteB();
-                yield return Walk("route A per m", A2[0], 0f, A2.Skip(1).ToArray()); Log($"  route A: {Row(last)}");
-                yield return Walk("route B per m", B2[0], 0f, B2.Skip(1).ToArray()); Log($"  route B: {Row(last)}");
+                yield return Walk("route A per s", A2[0], 0f, A2.Skip(1).ToArray()); Log($"  route A: {Row(last)}");
+                yield return Walk("route B per s", B2[0], 0f, B2.Skip(1).ToArray()); Log($"  route B: {Row(last)}");
             }
             finally { st.drain = oldDrain; st.drainPerMetre = oldPerM; }
 
             // ---- cost ----
-            Log($"frame: worst chunk rebuild {r.WorstRebuildMs:0.0} ms (paths redraw their chunks); packed points {r.Pack.Points}");
+            Log($"frame: worst chunk rebuild {r.WorstRebuildMs:0.0} ms (paths redraw their chunks), worst fine-tile rebuild {r.WorstPrintsMs:0.0} ms; packed points {r.Pack.Points}; camera never lower than {r.MinCamClear:0.00} m over the drawn snow");
             r.StopDriving();
 
             // ---- Play twice ----

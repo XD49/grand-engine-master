@@ -41,10 +41,20 @@ namespace GE.Survival.Core
         CharacterController cc; Vector3 flatVel; float vy;
         public Vector3 FlatVelocity => flatVel; // the walked velocity before gravity
         public CharacterController Controller => cc ? cc : cc = GetComponent<CharacterController>();
-        public bool Grounded => Controller.isGrounded;
+        public bool Grounded => Controller.isGrounded || riding;
         bool Sinks => SinkInLooseSnow && Ground is IFirmGround;
-        // the height the feet stand on at (x, z): the firm support when sinking, else the snow surface
-        public float SupportHeight(float x, float z) => Ground == null ? 0f : Sinks ? ((IFirmGround)Ground).FirmHeight(x, z) : Ground.SurfaceHeight(x, z);
+        // S0-MOVE-3: the share of the loose snow this body sinks through when it sinks. 1 (default) = down to the firm support, as
+        // before; under 1 the loose snow holds it up (a wide low load: a sledge rides on top up to its bearing limit).
+        public float SinkShare = 1f;
+        bool riding; // held up by loose snow this frame (no collider under it there)
+        // the height the feet stand on at (x, z): the firm support when sinking (less what the loose snow bears), else the snow surface
+        public float SupportHeight(float x, float z)
+        {
+            if (Ground == null) return 0f;
+            if (!Sinks) return Ground.SurfaceHeight(x, z);
+            var f = (IFirmGround)Ground; float h = f.FirmHeight(x, z);
+            return SinkShare < 1f ? h + f.LooseDepth(x, z) * (1f - Mathf.Clamp01(SinkShare)) : h;
+        }
         // how deep the feet are in loose snow here (0 when not sinking)
         public float SunkDepth => Sinks && Ground != null ? Mathf.Max(0f, Ground.SurfaceHeight(transform.position.x, transform.position.z) - transform.position.y) : 0f;
 
@@ -107,6 +117,13 @@ namespace GE.Survival.Core
             vy -= s.gravity * Time.deltaTime;
             c.Move((flatVel + Vector3.up * vy) * Time.deltaTime);
             var v = c.velocity; v.y = 0f; Speed = v.magnitude;
+            // riding on loose snow: the collider is the firm support below, so the snow's bearing holds the body here instead
+            riding = false;
+            if (Sinks && SinkShare < 1f && Ground.Contains(transform.position.x, transform.position.z))
+            {
+                var q = transform.position; float hold = SupportHeight(q.x, q.z);
+                if (q.y <= hold + 0.02f) { q.y = hold; transform.position = q; Physics.SyncTransforms(); if (vy < 0f) vy = 0f; riding = true; }
+            }
 
             if (flatVel.sqrMagnitude > 0.04f)
             {
