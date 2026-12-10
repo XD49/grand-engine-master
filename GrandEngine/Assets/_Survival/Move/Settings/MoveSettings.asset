@@ -47,7 +47,7 @@ MonoBehaviour:
   slope:
     toblerK: 3.5
     downBonus: 0.15
-    upEffortPerGrade: 8
+    upEffortPerGrade: 5
     downEffort: 0.8
     scrambleFromDeg: 32
     scrambleSpeed: 0.14
@@ -65,8 +65,8 @@ MonoBehaviour:
   stamina:
     max: 100
     sustain: 1.6
-    drain: 0.35
-    drainPerMetre: 0
+    drain: 0
+    drainPerMetre: 0.3
     refillRest: 10
     refillMoving: 4
     sprintEffort: 3

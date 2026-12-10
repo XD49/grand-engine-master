@@ -61,7 +61,7 @@ namespace GE.Survival.Move
     {
         [Tooltip("Tobler's hiking function strength (3.5 = Tobler): uphill speed share = exp(-k |g + 0.05|) / exp(-k 0.05)")] public float toblerK = 3.5f;
         [Tooltip("Downhill a little faster: up to this share more")] public float downBonus = 0.15f;
-        [Tooltip("Uphill effort per unit of grade (10% grade = +this x 0.1)")] public float upEffortPerGrade = 8f;
+        [Tooltip("Uphill effort per unit of grade (10% grade = +this x 0.1)")] public float upEffortPerGrade = 5f;
         [Tooltip("Downhill effort share")] public float downEffort = 0.8f;
         [Tooltip("Uphill from here it is a scramble, deg")] public float scrambleFromDeg = 32f;
         public float scrambleSpeed = 0.14f, scrambleEffortMul = 1.8f;
@@ -81,8 +81,8 @@ namespace GE.Survival.Move
     {
         public float max = 100f;
         [Tooltip("Effort you can keep up for ever (a firm walk = 1, ankle snow = 1.5)")] public float sustain = 1.6f;
-        [Tooltip("Stamina spent per s per unit of effort over sustain")] public float drain = 0.35f;
-        [Tooltip("Stamina spent per m moved per unit of effort over sustain (added to the per-s drain; 0 = off)")] public float drainPerMetre = 0f;
+        [Tooltip("Stamina spent per s per unit of effort over sustain")] public float drain = 0f;
+        [Tooltip("Stamina spent per m moved per unit of effort over sustain (added to the per-s drain; 0 = off)")] public float drainPerMetre = 0.3f;
         [Tooltip("Refill per s standing still")] public float refillRest = 10f;
         [Tooltip("Refill per s while moving at or under sustain")] public float refillMoving = 4f;
         [Tooltip("Sprint effort multiplier")] public float sprintEffort = 3f;
