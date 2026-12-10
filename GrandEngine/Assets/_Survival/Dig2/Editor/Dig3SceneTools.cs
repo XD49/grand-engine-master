@@ -109,6 +109,23 @@ namespace GE.Survival.Dig2.EditorTools
             }
             width = x1 > x0 ? x1 - x0 : 0f;
         }
+        // a spot within [r0, r1] of `from` (walked in rings) whose frozen-soil ground is within `tol` of `height` (or any height if
+        // tol < 0) and whose snow is at least minSnow; nearest first
+        static Vector2? Near(GroundData g, Vector2 from, float r0, float r1, float height, float tol, float minSnow, float maxSlope = 14f)
+        {
+            for (float r = r0; r <= r1; r += 1f) for (int k = 0; k < 72; k++)
+            {
+                float a = k * Mathf.PI * 2f / 72f; var c = from + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                if (c.x < g.Origin.x + 8f || c.y < g.Origin.y + 8f || c.x > g.Origin.x + g.SizeX - 8f || c.y > g.Origin.y + g.SizeZ - 8f) continue;
+                bool ok = true;
+                for (float dz = -2f; dz <= 2f && ok; dz += 1f) for (float dx = -2f; dx <= 2f && ok; dx += 1f)
+                    if (g.Kind(c.x + dx, c.y + dz) != GroundKind.FrozenSoil || g.Slope(c.x + dx, c.y + dz) > maxSlope) ok = false;
+                if (!ok || g.SnowDepth(c.x, c.y) < minSnow) continue;
+                if (tol >= 0f && Mathf.Abs(g.GroundHeight(c.x, c.y) - height) > tol) continue;
+                return c;
+            }
+            return null;
+        }
         static float SnowAround(Dig2Rig rig, Vector2 c, float r) => Dig2Rules.SnowVolume(rig.Fine.SnowField, c, r);
 
         // hold the button with the crosshair on `aim` (moved by `aimAt(t)` while held) until n strikes landed
@@ -151,7 +168,9 @@ namespace GE.Survival.Dig2.EditorTools
             yield return WaitSec(0.6f);
 
             // 2. SHOVEL: press = scoop, release = throw to the crosshair (at most 3 m)
-            var q = p + new Vector2(0f, 12f); var body = q + new Vector2(0f, -1.6f);
+            var Q = Near(rig.Fine.Data, p + new Vector2(0f, 12f), 0f, 60f, 0f, -1f, 0.3f, 10f);
+            if (!Q.HasValue) { Fail("no spot with 0.3 m of snow found"); yield break; }
+            var q = Q.Value; var body = q + new Vector2(0f, -1.6f);
             Stand(body, q); yield return Wait(5); rig.SelectTool(Dig2Tool.Shovel);
             float snowQ = rig.Fine.SnowDepth(q.x, q.y);
             var land = q + new Vector2(1.6f, 0.6f);                               // 2.6 m from the body
@@ -204,7 +223,9 @@ namespace GE.Survival.Dig2.EditorTools
 
             // 4. THE STAKE: driven into the ground under the snow; on a platform it reads the platform; never the feet
             yield return Fresh(rig); rig.SetBig(true);
-            var k = sp + new Vector2(0f, 0f); Stand(k + new Vector2(0f, -2f), k); yield return Wait(5);
+            var K = Near(rig.Fine.Data, sp, 0f, 40f, 0f, -1f, 0.25f, 10f);
+            if (!K.HasValue) { Fail("no snowy spot for the stake"); yield break; }
+            var k = K.Value; Stand(k + new Vector2(0f, -2f), k); yield return Wait(5);
             float snowK = rig.Fine.SnowDepth(k.x, k.y), feet = v.Player.transform.position.y;
             rig.AimOverride = On(rig, k); yield return null; rig.PlantStake();
             Expect(rig.Stake.Planted && Mathf.Abs(rig.Stake.Target - rig.Fine.GroundHeight(k.x, k.y)) < 1e-3f, $"stake on {snowK:0.00} m of snow: height {rig.Stake.Target:0.00} = the ground under the snow (snow top {rig.Fine.SurfaceHeight(k.x, k.y):0.00}, feet {feet:0.00})");
@@ -221,23 +242,30 @@ namespace GE.Survival.Dig2.EditorTools
             rig.NudgeStake(-2f);
 
             // 5. LEVEL to the stake 20 m away, through the snow (the real swing path, held), and refused 30 m away
+            Stand(k + new Vector2(0f, -2f), k); yield return Wait(5);
             rig.AimOverride = On(rig, k); yield return null; rig.PlantStake(); float target = rig.Stake.Target;
-            var lv = k + new Vector2(14f, 14f); Stand(lv + new Vector2(0f, -2.2f), lv); yield return Wait(5);
+            Expect(Vector2.Distance(rig.Stake.At, k) < 0.01f && rig.Stake.Offset == 0f, "the stake moved back to the snowy spot");
+            var LV = Near(rig.Fine.Data, k, 19f, 22f, target, 0.4f, 0f, 10f);
+            if (!LV.HasValue) { Fail("no spot 19-22 m from the stake within 0.4 m of its height"); yield break; }
+            var lv = LV.Value; Stand(lv + new Vector2(0f, -2.2f), lv); yield return Wait(5);
             float snowLv = rig.Fine.SnowDepth(lv.x, lv.y); rig.Soil = 6f; rig.LargeBrush = false;
             rig.SelectTool(Dig2Tool.Level); rig.AimOverride = On(rig, lv); yield return null; rig.SendMessage("LateUpdate");
             Dig2SceneTools.Shot("level_preview", On(rig, lv) + new Vector3(-2.5f, 2.6f, -3.2f), On(rig, lv), Stills);
             float cutP = rig.LevelCut, fillP = rig.LevelFill;
             yield return HoldFor(rig, Dig2Tool.Level, _ => lv, 14, 20f);
             float off = 0f; for (float dz = -0.5f; dz <= 0.5f; dz += 0.1f) for (float dx = -0.5f; dx <= 0.5f; dx += 0.1f) off = Mathf.Max(off, Mathf.Abs(rig.Fine.GroundHeight(lv.x + dx, lv.y + dz) - target));
-            Expect(off < 0.04f && rig.Fine.SnowDepth(lv.x, lv.y) < 0.02f, $"level 20 m from the stake, under {snowLv:0.00} m of snow: 14 swings -> the ground within 0.5 m is {off:0.000} m off the stake; the preview said cut {cutP:0.00} / fill {fillP:0.00} m3");
-            var outP = k + new Vector2(25f, 15f); Stand(outP + new Vector2(0f, -2f), outP); yield return Wait(5);
+            Expect(off < 0.04f && rig.Fine.SnowDepth(lv.x, lv.y) < 0.02f, $"level {Vector2.Distance(lv, k):0} m from the stake, under {snowLv:0.00} m of snow: 14 swings -> the ground within 0.5 m is {off:0.000} m off the stake; the preview said cut {cutP:0.00} / fill {fillP:0.00} m3");
+            var OUT = Near(rig.Fine.Data, k, 28f, 34f, 0f, -1f, 0f, 20f);
+            if (!OUT.HasValue) { Fail("no spot 28-34 m from the stake"); yield break; }
+            var outP = OUT.Value; Stand(outP + new Vector2(0f, -2f), outP); yield return Wait(5);
             int opsOut = rig.Ops.Count; yield return HoldFor(rig, Dig2Tool.Level, _ => outP, 1, 3f); yield return WaitSec(0.8f);
-            Expect(rig.Ops.Count == opsOut, $"29 m from the stake: no swing lands ({rig.Status})");
+            Expect(rig.Ops.Count == opsOut, $"{Vector2.Distance(outP, k):0} m from the stake: no swing lands ({rig.Status})");
 
             // 6. FLATTEN A BASE BY HAND: the large brush on a 12 x 12 m sloped patch, to the stake at its middle, soil from the cut only
             yield return Fresh(rig); rig.SetBig(true);
-            var bc = sp; Stand(bc + new Vector2(0f, -3f), bc); yield return Wait(5);
-            rig.AimOverride = On(rig, bc); yield return null; rig.PlantStake(); target = rig.Stake.Target; rig.LargeBrush = true; rig.SelectTool(Dig2Tool.Level);
+            var bc = sp; Stand(bc + new Vector2(0f, -2f), bc); yield return Wait(5);
+            rig.AimOverride = On(rig, bc); yield return null; rig.PlantStake(); target = rig.Stake.Target; rig.LargeBrush = true;
+            if (!rig.Stake.Planted) { Fail("the base stake was not planted"); yield break; } rig.SelectTool(Dig2Tool.Level);
             float bigR = s.level.largeRadius; Dig2Rules.CutFill(rig.Fine.GroundField, bc, 6f, target, out float needCut, out float needFill, out float flat0);
             float worstL = 0f; int swings = 0; float flat = flat0; var pts = new List<Vector2>();
             for (float dz = -4f; dz <= 4.01f; dz += 4f) for (float dx = -4f; dx <= 4.01f; dx += 4f) pts.Add(bc + new Vector2(dx, dz));
@@ -247,8 +275,7 @@ namespace GE.Survival.Dig2.EditorTools
                 Dig2Rules.CutFill(rig.Fine.GroundField, bc, 6f, target, out _, out _, out flat);
                 yield return null;
             }
-            float walk = 9 * 3f / 1.5f * (swings / 9f) * 0.3f; // a rough guess: ~30% of the 3 m hops between points walked
-            Log($"flatten a 12 m patch ({g0.Slope(bc.x, bc.y):0} deg, needs cut {needCut:0.0} / fill {needFill:0.0} m3) with the {bigR * 2f:0} m brush: {swings} swings -> {flat * 100f:0}% within 3 cm (from {flat0 * 100f:0}%), soil left {rig.Soil:0.0} m3; at {rig.SwingSeconds(Dig2Tool.Level):0.00} s a swing = {swings * rig.SwingSeconds(Dig2Tool.Level):0} s of swinging (+ ~{walk:0} s walking); worst strike {worstL:0.0} ms");
+            Log($"flatten a 12 m patch ({g0.Slope(bc.x, bc.y):0} deg, needs cut {needCut:0.0} / fill {needFill:0.0} m3) with the {bigR * 2f:0} m brush: {swings} swings -> {flat * 100f:0}% within 3 cm (from {flat0 * 100f:0}%), soil left {rig.Soil:0.0} m3; at {rig.SwingSeconds(Dig2Tool.Level):0.00} s a swing = {swings * rig.SwingSeconds(Dig2Tool.Level):0} s of swinging (plus walking between 9 spots 4 m apart); worst strike {worstL:0.0} ms");
             Dig2SceneTools.Shot("flatten_base", On(rig, bc) + new Vector3(-9f, 6f, -8f), On(rig, bc), Stills);
             rig.LargeBrush = false;
 

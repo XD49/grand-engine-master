@@ -637,7 +637,7 @@ namespace GE.Survival.Dig2
         void CutFillPreview(Vector2 c, float R, float target)
         {
             rv.Clear(); rc.Clear(); rt.Clear();
-            float sp = Mathf.Max(settings.level.previewSpacing, R / 18f), h = sp * 0.42f;
+            float sp = Mathf.Max(settings.level.previewSpacing, R / 12f), h = sp * 0.42f;
             for (float z = -R; z <= R; z += sp) for (float x = -R; x <= R; x += sp)
             {
                 if (x * x + z * z > R * R) continue;
