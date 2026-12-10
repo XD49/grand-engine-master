@@ -184,6 +184,8 @@ namespace GE.Survival.FireScene
             if (!helpSet && Snow.HelpReady) { Snow.SetHelp(OneRig.Help.Replace("F fire here", "") + "\n" + FireHelp); helpSet = true; }
             float rdt = Time.deltaTime, gdt = rdt * Snow.TimeScale;
             if (InputOn) Keys(rdt);
+            float handKg = 0f; foreach (var l in Hands) handKg += l.P.Kg + Mathf.Max(0f, l.P.Water);
+            one.Valley.Player.SetLoad(this, handKg); // MOVE-LOAD: the pieces in the hands (wood + the water in it)
             Step(gdt);
             Show(rdt);
             Hud();
