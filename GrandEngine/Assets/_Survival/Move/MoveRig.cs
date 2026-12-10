@@ -129,6 +129,15 @@ namespace GE.Survival.Move
 
         Shuttle MakeMover(MoverSpec spec, int id, float u, Material mat)
         {
+            var w = MakeBody(spec, id, mat, out var b);
+            var s = w.gameObject.AddComponent<Shuttle>(); s.Init(this, w, b, u);
+            return s;
+        }
+        // ENV-ALL: a walker that is not the player (an enemy or an animal stand-in): its own body and MoveBody rules from `spec`,
+        // on this ground, fed by the same world as everyone (WalkerEnv). It goes nowhere unless told (Walker.Move / Yaw)
+        public Walker MakeWalker(MoverSpec spec, Material mat = null) => MakeBody(spec, 1, mat ? mat : settings.tallMaterial, out _);
+        Walker MakeBody(MoverSpec spec, int id, Material mat, out MoveBody b)
+        {
             var go = new GameObject(spec.name); go.transform.SetParent(root, false);
             go.AddComponent<CharacterController>();
             var w = go.AddComponent<Walker>();
@@ -140,9 +149,8 @@ namespace GE.Survival.Move
             shape.transform.localScale = id == 3 ? new Vector3(spec.radius * 2f, spec.height, spec.radius * 3.2f) : id == 2 ? new Vector3(spec.radius * 2f, spec.height - spec.leg, spec.radius * 2.6f) : new Vector3(spec.radius * 2f, spec.height * 0.5f, spec.radius * 2f);
             if (id == 2) shape.transform.localPosition = new Vector3(0f, spec.leg + (spec.height - spec.leg) * 0.5f, 0f);
             if (mat) shape.GetComponent<Renderer>().sharedMaterial = mat;
-            var b = go.AddComponent<MoveBody>(); Plug(b, w, spec, id);
-            var s = go.AddComponent<Shuttle>(); s.Init(this, w, b, u);
-            return s;
+            b = go.AddComponent<MoveBody>(); Plug(b, w, spec, id);
+            return w;
         }
 
         // ---------------- sinking (S0-MOVE-2) ----------------

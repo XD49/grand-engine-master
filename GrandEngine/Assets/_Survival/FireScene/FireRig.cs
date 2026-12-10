@@ -56,6 +56,7 @@ namespace GE.Survival.FireScene
             if (!one || !settings) { Debug.LogError("FireRig: needs the OneRig and its settings"); enabled = false; return; }
             one.OwnFireKey = false;
             if (one.Snow) { one.Snow.OwnFire = false; one.Snow.ExtraHeat = HeatAtChest; }
+            WalkerEnv.Add(env = new FireEnv(this)); // ENV-ALL: fire hurt for every walker, not only the player
             root = new GameObject("Fire scene").transform; root.SetParent(transform, false);
             var lit = Shader.Find("Universal Render Pipeline/Lit");
             woodLit = new Material(lit) { color = settings.wetWood }; stoneMat = new Material(lit) { color = new Color(0.32f, 0.32f, 0.33f) };
@@ -64,7 +65,8 @@ namespace GE.Survival.FireScene
             MakeHud();
         }
 
-        void OnDestroy() { foreach (var m in new[] { woodLit, stoneMat, plateMat, oilMat }) if (m) Destroy(m); if (edgeTex) Destroy(edgeTex); }
+        FireEnv env;
+        void OnDestroy() { WalkerEnv.Remove(env); foreach (var m in new[] { woodLit, stoneMat, plateMat, oilMat }) if (m) Destroy(m); if (edgeTex) Destroy(edgeTex); }
 
         // ---------------- the start ----------------
         public void Setup()
@@ -231,10 +233,16 @@ namespace GE.Survival.FireScene
             if (Time.unscaledTime >= spreadAt) { spreadAt = Time.unscaledTime + settings.spreadEveryS; Spread_(); }
 
             // rule 8: standing in a flame or a burning spill
-            var pp = PlayerXZ; HurtNow = 0f;
-            foreach (var f in Fires) HurtNow += f.B.HurtPerS(B, Vector2.Distance(pp, f.B.At));
-            foreach (var sp in Spills) if (sp.S.Lit && sp.S.Covers(pp)) HurtNow += B.hurtPerKw * 10f;
+            HurtNow = HurtAt(PlayerXZ);
             Hurt += HurtNow * gdt;
+        }
+        // rule 8 at any point (ENV-ALL: every walker reads it through FireEnv)
+        public float HurtAt(Vector2 pp)
+        {
+            float h = 0f;
+            foreach (var f in Fires) h += f.B.HurtPerS(B, Vector2.Distance(pp, f.B.At));
+            foreach (var sp in Spills) if (sp.S.Lit && sp.S.Covers(pp)) h += B.hurtPerKw * 10f;
+            return h;
         }
 
         void Spread_()
