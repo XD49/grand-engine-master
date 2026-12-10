@@ -15,6 +15,8 @@ namespace GE.Survival.Anim
         public LeanSettings lean = new LeanSettings();
         public ArmSettings arms = new ArmSettings();
         [Tooltip("F8: a neutral light for judging bodies (bright overcast, light grey ground, no fog); the valley's dusk look is the other state")] public LookSettings reviewLook = ReviewLookDefaults();
+        [Tooltip("Review light: the sun comes from over the camera's shoulder (else from the look's own angle, which leaves the side we look at in shade)")] public bool reviewSunFromCamera = true;
+        [Tooltip("Review light: the sun's height and its turn from the camera's view, degrees")] public float reviewSunPitch = 40f, reviewSunYaw = 35f;
         [Tooltip("The reference body (a Humanoid model with an Animator); made by the scene tool")] public GameObject bodyPrefab;
         [Tooltip("Idle / walk / run blend tree with an IK pass; made by the scene tool")] public RuntimeAnimatorController controller;
         [Tooltip("Other test bodies F7 cycles through after the reference body: the same controller, clips, layers and code")] public BodyChoice[] bodies = new BodyChoice[0];
@@ -43,7 +45,7 @@ namespace GE.Survival.Anim
         [Tooltip("3: feet sink into snow, knees lift higher in deep snow")] public bool snow = true;
         [Tooltip("4: body leans with the slope")] public bool lean = true;
         [Tooltip("1b: foot locking: a planted foot is held where it landed until it lifts (kills the rest of the slide)")] public bool lockFeet = true;
-        [Tooltip("5: arms clear the coat: hands move out by how much wider this body's torso is than the reference's (measured from the mesh, F9)")] public bool arms = true;
+        [Tooltip("5: arms clear the coat: each upper arm turns out only while the hand passes beside the torso, only as far as clears it (measured from the mesh, F9)")] public bool arms = true;
     }
 
     [Serializable]
@@ -89,7 +91,12 @@ namespace GE.Survival.Anim
         [Tooltip("Steps shorten by this share per metre of sink (cadence makes up the speed)")] public float strideShortPerSink = 0.9f;
         [Tooltip("Lean forward per metre of sink, degrees")] public float leanPerSink = 8f;
         [Tooltip("Snow depth for the knees is read this far ahead (the fresh snow the next step goes into), m")] public float lookAhead = 0.6f;
-        [Tooltip("Press a print into the snow (Core GroundData) under each planted foot")] public bool pressPrints = true;
+        [Tooltip("Press a print into the snow under each planted foot")] public bool pressPrints = true;
+        [Tooltip("Prints go into Core's fine snow layer (SnowPrints.PressBox: a sole-shaped cut with walls, draw only); off = the old way, the nearest 0.5 m ground point loses its loose snow")] public bool finePrints = true;
+        [Tooltip("Fine layer points per ground cell (5 = 0.1 m)")] public int printDiv = 5;
+        [Tooltip("The fine layer's surface drop per metre of packed snow (Core's (1 - density) / density)")] public float printSqueeze = 1.5f;
+        [Tooltip("The print reaches behind the ankle (the heel) by this share of ankle-to-ball, and past the ball (the toes) by this share")] public float printHeelShare = 0.35f, printTipShare = 0.45f;
+        [Tooltip("The print's half width, as a share of ankle-to-ball")] public float printWidthShare = 0.45f;
         [Tooltip("Seconds to follow a new snow depth")] public float damp = 0.15f;
     }
 
@@ -97,10 +104,15 @@ namespace GE.Survival.Anim
     [Serializable]
     public sealed class ArmSettings
     {
-        [Tooltip("Extra room past the measured torso difference, m")] public float margin = 0.01f;
-        [Tooltip("The most a hand moves out, m")] public float maxSpread = 0.15f;
+        [Tooltip("Room left between the arm and the torso's edge, m")] public float margin = 0.015f;
+        [Tooltip("The most an upper arm turns out, degrees")] public float maxDeg = 20f;
+        [Tooltip("The most a point is pushed out when searching for the edge, m")] public float maxPush = 0.2f;
+        [Tooltip("In front of / behind the torso the turn fades out over this last share of its depth")] [Range(0.05f, 1f)] public float fade = 0.35f;
+        [Tooltip("The fist's middle past the wrist, as a share of the forearm")] [Range(0f, 0.6f)] public float fistShare = 0.3f;
+        [Tooltip("Seconds to ease the arm back in after the hand has passed (it turns out at once)")] public float release = 0.08f;
         [Tooltip("Torso vertices: the band from the hips up this share of hips-to-neck")] [Range(0.2f, 1f)] public float bandTop = 0.65f;
-        [Tooltip("Torso width per side = this percentile of the vertices' distance out (drops stray verts)")] [Range(0.8f, 1f)] public float percentile = 0.97f;
+        [Tooltip("... and down this share below the hips (the belt and pouches the hand passes)")] [Range(0f, 0.5f)] public float bandBottom = 0.15f;
+        [Tooltip("Torso edge = this percentile of the vertices' distance out, per sector (drops stray verts)")] [Range(0.8f, 1f)] public float percentile = 0.97f;
     }
 
     [Serializable]

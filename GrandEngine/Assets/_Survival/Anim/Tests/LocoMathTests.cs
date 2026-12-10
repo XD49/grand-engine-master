@@ -97,5 +97,34 @@ namespace GE.Survival.Anim.Tests
             Assert.AreEqual(0f, t.Inside(hips + new Vector3(0f, 0.8f, 0f), hips, up, right), "above the band");
             Assert.AreEqual(0f, default(TorsoShape).Inside(hips, hips, up, right), "not measured");
         }
-}
+        [Test]
+        public void Torso_ClearanceOnlyBesideTheTorso_AndOnlyAsMuchAsNeeded()
+        {
+            var t = new TorsoShape { Valid = true, Left = 0.2f, Right = 0.25f, Front = 0.15f, Back = 0.1f, Lo = -0.1f, Hi = 0.5f };
+            Vector3 hips = new Vector3(1f, 2f, 3f), up = Vector3.up, right = Vector3.right; // forward = +z
+            const float m = 0.01f, fade = 0.35f, max = 0.2f;
+            Assert.AreEqual(0.08f, t.Clearance(hips + new Vector3(0.18f, 0.1f, 0f), hips, up, right, 1f, m, fade, max), 0.003f, "right side, 7 cm in: out to the edge + margin");
+            Assert.AreEqual(0.06f, t.Clearance(hips + new Vector3(-0.15f, 0.1f, 0f), hips, up, right, -1f, m, fade, max), 0.003f, "left side");
+            Assert.AreEqual(0f, t.Clearance(hips + new Vector3(0.3f, 0.1f, 0f), hips, up, right, 1f, m, fade, max), "already clear");
+            Assert.AreEqual(0f, t.Clearance(hips + new Vector3(0.05f, 0.1f, 0.2f), hips, up, right, 1f, m, fade, max), "in front of the body");
+            Assert.AreEqual(0f, t.Clearance(hips + new Vector3(0.05f, 0.1f, -0.12f), hips, up, right, 1f, m, fade, max), "behind the body");
+            Assert.AreEqual(0f, t.Clearance(hips + new Vector3(-0.1f, 0.1f, 0f), hips, up, right, 1f, m, fade, max), "across the spine line: not the right arm's business");
+            Assert.AreEqual(0f, t.Clearance(hips + new Vector3(0.18f, 0.8f, 0f), hips, up, right, 1f, m, fade, max), "above the band");
+            float side = t.Clearance(hips + new Vector3(0.18f, 0.1f, 0.0f), hips, up, right, 1f, m, fade, max), forward = t.Clearance(hips + new Vector3(0.18f, 0.1f, 0.12f), hips, up, right, 1f, m, fade, max);
+            Assert.Less(forward, side, "fades as the hand goes forward");
+        }
+
+        [Test]
+        public void Torso_RimCatchesWhatStickOutOfTheEllipse()
+        {
+            var t = new TorsoShape { Valid = true, Left = 0.2f, Right = 0.2f, Front = 0.15f, Back = 0.15f, Lo = -0.1f, Hi = 0.5f };
+            Vector3 hips = Vector3.zero, up = Vector3.up, right = Vector3.right;
+            var p = new Vector3(0.17f, 0.1f, 0.1f); // front right, where a belt pouch sits
+            Assert.AreEqual(0f, t.Inside(p, hips, up, right), 1e-4f, "the ellipse misses it");
+            t.Rim = new float[TorsoShape.Sectors]; for (int k = 0; k < TorsoShape.Sectors; k++) t.Rim[k] = 0.17f;
+            t.Rim[1] = t.Rim[2] = t.Rim[3] = 0.26f; // the pouch: 15-60 deg from the right toward the front
+            Assert.Greater(t.Inside(p, hips, up, right), 0.04f, "the rim catches it");
+            Assert.Greater(t.Clearance(p, hips, up, right, 1f, 0.01f, 0.35f, 0.2f), 0.03f, "and the arm is pushed out past it");
+        }
+    }
 }

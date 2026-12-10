@@ -245,3 +245,49 @@ Not here yet. When Art sends textured B (with the hose weights fixed), the swap 
 - **Before/after on B in the review light:** `bodies/B_6_run_front_arms_OFF.png` → `_ON.png`. With OFF, the right forearm and fist tuck against the belt pouches. With ON, both hands swing clear of the coat.
 - **Numbers (rerun on the new exports):** slide 0.000 on all four bodies, IK miss 0, toe walking down +0.009 to +0.012. Forearm into torso: A 0.031 → 0.000 (33% → 0% of frames), C2 0.083 → 0.041, B 0 → 0 by the ellipse measure. CheckBodies and the full check both PASSED, Play twice SAME. EditMode 695 = 694/0/1.
 - **Frank:** textured B reads very dark in the review light (black gear, the near-white sun at 1.0). That is fine for judging shape. For the dusk look, Art may want a lighter base colour, per the washed-out-look rule.
+
+# Step 2d (arms turn out only beside the hip, why B reads black, prints on Core SnowPrints): Coder 3, Thu 10 Dec 2026
+
+## Watch first
+- `ANIM-1_arms_before.mp4` → `ANIM-1_arms_after.mp4`: front view, walk then run, on the mannequin, A, B and C2. Before = the old constant hand push (elbows out like carrying buckets). After = the new upper-arm turn.
+- Stills, front view, 3x2 frames per sheet, layer OFF vs ON: `bodies/arms_before/` and `bodies/arms_after/`, `<body>_{walk|run}_front_arms_{OFF|ON}.png`.
+- `06_prints_trench.png`: the snow trench made by the new fine prints.
+
+## 1. Arm spread, redone
+- The torso is now measured per side: a 24-sector rim (97th percentile of the mesh in the band 15-65% up the torso), instead of one ellipse. Thin sectors fall back to the ellipse.
+- Each frame, after the animation: the elbow, mid forearm, wrist and fist are tested against that rim. Only if one is inside it, the **upper arm turns out** just enough to clear it plus 1.5 cm (elbow stays close, the arm turns from the shoulder). It turns out at once and eases back in.
+- The push fades to 0 over the last 35% of the torso depth, front and back, so a hand in front of or behind the body is left alone. The old hand-IK push is gone.
+- Cap 20°. Settings in `AnimSettings.asset` → Arms. No per-body numbers.
+- **Mannequin: 0.0° on every frame, so it is unchanged.**
+- Forearm into the torso, layer off → on (walk + run, flat):
+
+| body | deepest in (m) | frames > 1 cm in | most turned out L/R |
+|---|---|---|---|
+| mannequin | 0.000 → 0.000 | 0% → 0% | 0.0 / 0.0° |
+| A | 0.151 → 0.051 | 94% → 51% | 20 / 20° (cap) |
+| B | 0.087 → 0.024 | 52% → 1% | 20 / 16.8° |
+| C2 | 0.182 → 0.085 | 98% → 59% | 20 / 20° (cap) |
+
+- **Frank:** B is fixed. A and C2 hit the 20° cap and still clip on about half the frames: their coats are wider than an arm swing allows. Raising the cap brings back the bucket look. The real fix for these is an arm-swing clip that keeps the hands further out (UAL 2, item 3) or a slimmer coat at the hip.
+
+## 2. Why textured B reads almost black
+- **Ours, checked and correct:** the map is sRGB, the project is linear, the shader is URP Lit, smoothness 0.15, metallic 0. Tripo gave only a colour map, so there is no normal map to get wrong.
+- **Ours, fixed:** the review sun sat behind the body, so the front was in shade. It now sits over the camera's shoulder (`reviewSunFromCamera`, pitch 40°, yaw 35°). B's screen brightness went from 0.059 to 0.125 (a white body in the same light: 0.38 → 0.60).
+- **The texture itself (Art):** B's base colour has a linear albedo median of **0.021** (mean 0.064, 90th percentile 0.162). That is close to coal. It keeps only 16-30% of the light a white body gets. No light setting fixes that. Suggest a base colour around 0.15-0.25 linear for the gear, per the washed-out-look rule. A uses the same map, so it has the same issue.
+
+## 3. UAL 2 (trudge + tool swing)
+- **Not started.** It needs the director's yes to download (about 17 MB, CC0, from itch.io). I asked in my chat and there is no answer yet.
+
+## 4. Prints on Core SnowPrints (move3 merged)
+- Trunk `2c544c11` (S0-MOVE-3) is merged in.
+- `AnimRig.Press(ankle, ball of foot)` now presses a heel-to-tip box through `SnowPrints.PressBox` down to the sole height (with `finePrints` on; the old `ChangeSnow` path stays behind the setting). The box shape comes from the foot bones (heel 35%, tip 45%, width 45% of the foot length). No body numbers.
+- Snow ON run: 31 prints, 103 fine points pressed.
+- **Frank:** at 0.1 m cells the prints read as wedge-shaped cuts, not boot shapes (`06_prints_trench.png`). That is the grid size, not the press. A soft edge (press falloff) would help. That is a Core call, so I left it.
+
+## Numbers and checks
+- Full `AnimCheck.Check` with videos: **PASSED, 0 errors.** Slide 0.000 on all bodies. Foot lock 0.000. Play twice: SAME, 0 edits. Main video 28.7 s, bodies 77.9 s.
+- Anim tests 12/12 (two new: clearance only beside the torso and only as much as needed; the rim catches what sticks out of the ellipse).
+- Full EditMode suite on knobs.csv as committed (`_Game/Resources/Data/knobs.csv`, unchanged): **701 = 700 passed / 0 failed / 1 ignored.**
+
+## Core changes
+- None. SnowPrints is used as move3 left it.

@@ -20,9 +20,9 @@ MonoBehaviour:
     lockFeet: 1
     arms: 1
   stride:
-    walkClipSpeed: 0.8993742
-    runClipSpeed: 5.9318433
-    sprintClipSpeed: 8.527951
+    walkClipSpeed: 0.9022492
+    runClipSpeed: 5.918444
+    sprintClipSpeed: 8.508688
     idleFadeShare: 0.5
     minRate: 0.6
     maxRate: 1.5
@@ -57,6 +57,12 @@ MonoBehaviour:
     leanPerSink: 8
     lookAhead: 0.6
     pressPrints: 1
+    finePrints: 1
+    printDiv: 5
+    printSqueeze: 1.5
+    printHeelShare: 0.35
+    printTipShare: 0.45
+    printWidthShare: 0.45
     damp: 0.15
   lean:
     perSlopeDeg: 0.35
@@ -65,9 +71,14 @@ MonoBehaviour:
     damp: 0.25
     span: 0.6
   arms:
-    margin: 0.01
-    maxSpread: 0.15
+    margin: 0.015
+    maxDeg: 20
+    maxPush: 0.2
+    fade: 0.35
+    fistShare: 0.3
+    release: 0.08
     bandTop: 0.65
+    bandBottom: 0.15
     percentile: 0.97
   reviewLook:
     sky: {r: 0.7, g: 0.72, b: 0.75, a: 1}
@@ -85,6 +96,9 @@ MonoBehaviour:
     rock: {r: 0.42, g: 0.42, b: 0.44, a: 1}
     ice: {r: 0.66, g: 0.69, b: 0.72, a: 1}
     snowCoverDepth: 0.2
+  reviewSunFromCamera: 1
+  reviewSunPitch: 40
+  reviewSunYaw: 35
   bodyPrefab: {fileID: 919132149155446097, guid: e3ab12c6f3af5cf4c9fa8bd07a97ecb6, type: 3}
   controller: {fileID: 9100000, guid: 84c963a980bb20148accfec8f3911cc9, type: 2}
   bodies:
