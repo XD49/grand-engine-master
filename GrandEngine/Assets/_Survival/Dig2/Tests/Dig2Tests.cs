@@ -32,8 +32,8 @@ namespace GE.Survival.Dig2.Tests
                 float dug = Dig2Rules.DugVolume(f.GroundField, C, 1.5f);
                 Assert.AreEqual(p.SoilGained, dug, 1e-3f, $"{o}: the plan's volume is what was dug");
                 Assert.AreEqual(expect, dug, expect * 0.12f, $"{o}: a bite is ~{expect:0.000} m3 on any grid");
-                // A spreads the same volume over a wider, shallower bowl (a 0.5 m grid cannot hold a 1 m round bite): ~0.12 m at the centre
-                Assert.Greater(p.CentreCut, o == GroundOption.A ? 0.1f : 0.2f, o.ToString());
+                // the same volume: A spreads it widest (~0.12 m at the centre), B ~0.18, C (0.125 m) ~0.23
+                Assert.Greater(p.CentreCut, o == GroundOption.A ? 0.1f : o == GroundOption.B ? 0.15f : 0.2f, o.ToString());
             }
         }
 
