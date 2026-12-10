@@ -33,6 +33,87 @@ namespace GE.Survival.Core.Tests
             Assert.That(w.GameSeconds, Is.EqualTo(24 * 3600.0).Within(1.0));
         }
 
+        static DriftParams World() { var p = DriftParams.Default; p.windwardBoost = 0f; p.shelterMinDeg = 2f; return p; } // the world's own
+
+        // the stripe question: on flat ground a centimetre of noise must not grow ripples (it did: 32 cm rms in a day, about 9 cells
+        // apart whatever the cell, so a grid artefact); with no shelter from rises under 2 deg it stays smooth
+        static float Ripples(float minDeg)
+        {
+            int n = 96; var w = new WorldDrift(Vector2.zero, n, n, 4f); var rng = new System.Random(7);
+            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { int k = w.Index(i, j); w.Grid.Ground[k] = 0.002f * i; w.Grid.Snow[k] = 0.5f + 0.02f * (float)(rng.NextDouble() - 0.5); }
+            w.Ready(); w.Calm = 0.2f; var dir = new Vector2(0.966f, -0.259f); var p = World(); p.shelterMinDeg = minDeg;
+            for (int q = 0; q < 24; q++) w.Pass(p, 3600f, dir, 14f, 0f);
+            // the ripples: the change less its mean over 9 x 9 cells (the slow scour from the bare upwind edge is not a ripple)
+            float D(int i, int j) => w.Grid.Snow[w.Index(i, j)] - w.Born[w.Index(i, j)];
+            double ss = 0; int m = 0;
+            for (int j = n / 5; j < n - n / 5; j++) for (int i = n / 5; i < n - n / 5; i++)
+            {
+                float mean = 0f; for (int b = -4; b <= 4; b++) for (int a = -4; a <= 4; a++) mean += D(i + a, j + b); mean /= 81f;
+                float d = D(i, j) - mean; ss += d * d; m++;
+            }
+            return Mathf.Sqrt((float)(ss / m));
+        }
+
+        // the stripe question: on flat ground 2 cm of noise grew ripples about 9 cells apart whatever the cell (a grid artefact:
+        // a cm-high bump sheltered the next cell). With no shelter from rises under 2 deg they mostly go.
+        [Test]
+        public void FlatNoisySnowGrowsNoRipples()
+        {
+            float before = Ripples(0f), now = Ripples(2f);
+            Assert.That(now, Is.LessThan(0.05f), $"ripples on flat ground after a day of 14 m/s: rms {now * 100f:0.0} cm (every rise sheltering: {before * 100f:0.0} cm)");
+            Assert.That(now, Is.LessThan(before * 0.3f), $"{now * 100f:0.0} cm against {before * 100f:0.0} cm with every rise sheltering");
+        }
+
+        // CALM per game hour: a day at x1 (10 s passes), x60 (600 s) and x1440 (the 30 min cap) must end alike, as must the total
+        static float DayRipples(float passDt, out double t0, out double t1)
+        {
+            int n = 48; var w = new WorldDrift(Vector2.zero, n, n, 4f); var rng = new System.Random(11);
+            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { int k = w.Index(i, j); w.Grid.Ground[k] = 0.002f * i + 0.05f * (float)(rng.NextDouble() - 0.5); w.Grid.Snow[k] = 0.5f + 0.02f * (float)(rng.NextDouble() - 0.5); }
+            w.Ready(); w.Calm = 1f; t0 = w.Grid.TotalSnow(); var dir = new Vector2(0.966f, -0.259f); var p = World();
+            int passes = Mathf.RoundToInt(86400f / passDt); for (int q = 0; q < passes; q++) w.Pass(p, passDt, dir, 14f, 0f);
+            t1 = w.Grid.TotalSnow();
+            float D(int i, int j) => w.Grid.Snow[w.Index(i, j)] - w.Born[w.Index(i, j)];
+            double ss = 0; int m = 0;
+            for (int j = n / 5; j < n - n / 5; j++) for (int i = n / 5; i < n - n / 5; i++)
+            {
+                float mean = 0f; for (int b = -4; b <= 4; b++) for (int a = -4; a <= 4; a++) mean += D(i + a, j + b); mean /= 81f;
+                float d = D(i, j) - mean; ss += d * d; m++;
+            }
+            return Mathf.Sqrt((float)(ss / m));
+        }
+
+        [Test]
+        public void ADayGivesTheSameRipplesAtAnyTimeScale()
+        {
+            float x1 = DayRipples(10f, out double a0, out double a1), x60 = DayRipples(600f, out _, out _), x1440 = DayRipples(1800f, out double c0, out double c1);
+            string all = $"ripples rms x1 {x1 * 100f:0.00} cm, x60 {x60 * 100f:0.00} cm, x1440 {x1440 * 100f:0.00} cm";
+            Assert.That(Mathf.Abs(x60 - x1), Is.LessThan(Mathf.Max(0.005f, 0.25f * x1)), all);
+            Assert.That(Mathf.Abs(x1440 - x1), Is.LessThan(Mathf.Max(0.005f, 0.25f * x1)), all);
+            Assert.That(System.Math.Abs(a1 - a0) / a0, Is.LessThan(1e-3), "total kept at x1");
+            Assert.That(System.Math.Abs(c1 - c0) / c0, Is.LessThan(1e-3), "total kept at x1440");
+            UnityEngine.Debug.Log("CALM TIMESCALE " + all);
+        }
+
+        [Test]
+        public void CalmShareIsPerGameHour()
+        {
+            float one = DriftGrid.CalmShare(1f, 3600f, out int r1), half = DriftGrid.CalmShare(1f, 1800f, out int r2), tiny = DriftGrid.CalmShare(1f, 10f, out int r3);
+            Assert.That(one * r1, Is.EqualTo(1f).Within(1e-5f)); Assert.That(one, Is.LessThanOrEqualTo(0.2f + 1e-6f));
+            Assert.That(half * r2, Is.EqualTo(0.5f).Within(1e-5f)); Assert.That(tiny * r3, Is.EqualTo(10f / 3600f).Within(1e-6f));
+            Assert.That(DriftGrid.CalmShare(0f, 3600f, out int r0), Is.EqualTo(0f)); Assert.That(r0, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void WithTheWorldsShelterRuleTheLeeStillGains()
+        {
+            var w = Ridge(); int n = w.Nx, j = n / 2;
+            for (int p = 0; p < 24; p++) w.Pass(World(), 3600f, East, 14f, 0f);
+            float crest = w.Grid.Snow[w.Index(n / 2, j)], lee = 0f;
+            for (int i = n / 2 + 2; i < n / 2 + 10; i++) lee = Mathf.Max(lee, w.Grid.Snow[w.Index(i, j)]);
+            Assert.That(lee, Is.GreaterThan(0.6f), $"the lee holds more ({lee:0.00} m; crest {crest:0.00} m)");
+            Assert.That(lee, Is.GreaterThan(crest + 0.1f), $"more in the lee than on the crest ({lee:0.00} against {crest:0.00} m)");
+        }
+
         [Test]
         public void TheLeeOfTheRidgeGainsAndTheCrestLoses()
         {

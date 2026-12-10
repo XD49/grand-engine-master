@@ -7,6 +7,8 @@ namespace GE.Survival.Core
     public struct DriftParams
     {
         public float thresholdMs, carryPerMs3, shelterReach, shelterFullDeg, windwardBoost, reposeDeg, fallHoldDeg, wallStayShare;
+        public float shelterMinDeg; // WORLD-DRIFT: rises seen under this angle give no shelter (0 = every rise counts, the fine window)
+        public int shelterSmooth;   // WORLD-DRIFT: shelter sees the snow averaged over (2r+1)^2 cells (0 = each cell's own snow, the fine window)
 
         // the tuned numbers (S0-SNOW); Snow's DriftSettings starts from these, and places that cannot see Snow (the world) use them
         public static readonly DriftParams Default = new DriftParams
@@ -39,6 +41,7 @@ namespace GE.Survival.Core
         // edge cells (the snow beyond the window is moving too), so the window's edge is not scoured; what reaches an open DOWNWIND
         // side goes out to the snow beyond instead of being lost. All false = a closed grid (the generator, Survival_Snow).
         public bool OpenXMin, OpenXMax, OpenZMin, OpenZMax;
+        public bool[] Hole;                 // WORLD-DRIFT SEAM: cells (also Blocked) that take no snow at all: the fine window
         public float CameInOverEdge, WentOutOverEdge;   // snow let in / passed out over open edges (m of depth x cells), for the checks
         // per edge cell, m of depth of one cell, the last step: In* came in over the UPWIND open edge (index j for the X edge, i for
         // the Z edge), Out* went out over the DOWNWIND open edge. SnowField takes In from the snow beyond upwind and gives Out to the
@@ -61,6 +64,64 @@ namespace GE.Survival.Core
 
         public int Index(int i, int j) => j * Nx + i;
         public float Top(int k) => float.IsNaN(ObstacleTop[k]) ? Ground[k] + Snow[k] : ObstacleTop[k];
+        // CALM (WORLD-DRIFT): evening out the drift's change between neighbour cells, per GAME HOUR, so a day gives the same result
+        // whatever the time scale or the pass length. It is a diffusion: perHour x (dt / 1 h) of trading over dt seconds, split into
+        // rounds of at most `most` each (0.2 both ways: under 0.25 keeps a round stable, a cell trades with 4 neighbours; 0.35
+        // downwind: a cell gives to at most 2, with shares summing to at most 1.41 x 0.35, under a half)
+        public static float CalmShare(float perHour, float dt, out int rounds, float most = 0.2f)
+        {
+            rounds = 0; if (perHour <= 0f || dt <= 0f) return 0f;
+            float total = perHour * dt / 3600f;
+            rounds = Mathf.Max(1, Mathf.CeilToInt(total / Mathf.Clamp(most, 0.01f, 0.35f)));
+            return total / rounds;
+        }
+        // calm only on open flat ground: a trade's share x the flatness of both cells (1 where the ground around is under flatDeg,
+        // 0 over steepDeg), so the terrain's real drifts (a lee bank, a scoured crest) keep their shape. null = everywhere
+        public float[] CalmWeight;
+        public void SetCalmSlopes(float flatDeg, float steepDeg)
+        {
+            if (steepDeg <= 0f) { CalmWeight = null; return; }
+            CalmWeight ??= new float[Nx * Nz];
+            float t0 = Mathf.Tan(Mathf.Clamp(flatDeg, 0f, 80f) * Mathf.Deg2Rad), t1 = Mathf.Tan(Mathf.Clamp(Mathf.Max(steepDeg, flatDeg + 0.5f), 0f, 85f) * Mathf.Deg2Rad);
+            for (int j = 0; j < Nz; j++) for (int i = 0; i < Nx; i++)
+            {
+                float s = 0f;
+                for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++)
+                {
+                    int x = i + a, z = j + b; if (x < 0 || z < 0 || x >= Nx || z >= Nz) continue;
+                    s = Mathf.Max(s, GroundSlope[Index(x, z)]);
+                }
+                CalmWeight[Index(i, j)] = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(t0, t1, s));
+            }
+        }
+        // one round over rows j0..j1-1: each cell trades with its east and north neighbour share x the difference of their change
+        // (snow - start), never more than the giver holds; exact total
+        // DOWNWIND (windToward not zero): snow only moves with the wind, from a cell whose change is higher to its downwind
+        // neighbour, share x the wind's part along that side. A ripple fills its downwind trough and dies; a scoured crest upwind of
+        // its lee bank gets nothing back (an even trade both ways would smear the bank over the crest)
+        public void CalmRows(float[] start, float share, int j0, int j1, Vector2 windToward = default)
+        {
+            if (share <= 0f) return;
+            float m = windToward.magnitude; bool down = m > 1e-4f;
+            float wx = down ? windToward.x / m : 0f, wz = down ? windToward.y / m : 0f;
+            for (int j = j0; j < j1; j++) for (int i = 0; i < Nx; i++)
+            {
+                int k = Index(i, j); if (Blocked[k]) continue;
+                if (i + 1 < Nx) CalmTrade(start, k, k + 1, down ? share * Mathf.Abs(wx) : share, down ? (wx > 0f ? 1 : -1) : 0);
+                if (j + 1 < Nz) CalmTrade(start, k, k + Nx, down ? share * Mathf.Abs(wz) : share, down ? (wz > 0f ? 1 : -1) : 0);
+            }
+        }
+        // only: +1 = snow may go a -> b only, -1 = b -> a only, 0 = both ways
+        void CalmTrade(float[] start, int a, int b, float c, int only)
+        {
+            if (Blocked[b] || c <= 0f) return;
+            if (CalmWeight != null) { c *= Mathf.Min(CalmWeight[a], CalmWeight[b]); if (c <= 0f) return; }
+            float f = c * ((Snow[a] - start[a]) - (Snow[b] - start[b]));
+            if ((only > 0 && f < 0f) || (only < 0 && f > 0f)) return;
+            f = f > 0f ? Mathf.Min(f, Mathf.Max(0f, Snow[a])) : Mathf.Max(f, -Mathf.Max(0f, Snow[b]));
+            Snow[a] -= f; Snow[b] += f;
+        }
+
         public double TotalSnow() { double s = 0; for (int k = 0; k < Snow.Length; k++) s += Snow[k]; return s; }
 
         // call once the ground is filled in
@@ -88,7 +149,8 @@ namespace GE.Survival.Core
         // Begin, then Work(units) every frame until it returns true. A unit is one row (or one row's worth of the sweep). The phases
         // run in the order of one Step (Fall, ShelterAndCarry, Sweep, Slide), so a sliced step gives exactly the same snow.
         public bool Busy => phase != Phase.Idle;
-        enum Phase { Idle, Fall, Shelter, SweepStart, Sweep, Relax1, Relax2 }
+        enum Phase { Idle, Fall, Smooth, Shelter, SweepStart, Sweep, Relax1, Relax2 }
+        public float[] SnowSm; // WORLD-DRIFT: the snow as the shelter sees it (shelterSmooth > 0)
         Phase phase; int row, col; DriftParams ps;
         // WORLD-DRIFT: cells of shelter work per unit (it is the dearest phase: each cell looks upwind). 0 = a whole row (the fine window)
         public int ShelterCellsPerUnit; float pdt, pwind, pfall; Vector2 pdir;
@@ -96,9 +158,23 @@ namespace GE.Survival.Core
         public void Begin(in DriftParams s, float dt, Vector2 windToward, float windMs, float fallMs)
         {
             ps = s; pdt = dt; pwind = windMs; pfall = fallMs; pdir = WindDir(windToward);
-            phase = dt <= 0f ? Phase.Idle : fallMs > 0f ? Phase.Fall : Phase.Shelter; row = 0; col = 0;
+            phase = dt <= 0f ? Phase.Idle : fallMs > 0f ? Phase.Fall : AfterFall; row = 0; col = 0;
         }
         public void Abort() { phase = Phase.Idle; }
+        Phase AfterFall => ps.shelterSmooth > 0 ? Phase.Smooth : Phase.Shelter;
+
+        // WORLD-DRIFT: rows j0..j1-1 of the snow averaged over (2r+1)^2 cells (blocked cells and the edge left out)
+        public void SmoothSnowRows(int r, int j0, int j1)
+        {
+            if (SnowSm == null || SnowSm.Length != Snow.Length) SnowSm = new float[Snow.Length];
+            for (int j = j0; j < j1; j++) for (int i = 0; i < Nx; i++)
+            {
+                float s = 0f; int m = 0;
+                for (int b = Mathf.Max(0, j - r); b <= Mathf.Min(Nz - 1, j + r); b++) for (int a = Mathf.Max(0, i - r); a <= Mathf.Min(Nx - 1, i + r); a++)
+                { int q = Index(a, b); if (Blocked[q]) continue; s += Snow[q]; m++; }
+                SnowSm[Index(i, j)] = m > 0 ? s / m : Snow[Index(i, j)];
+            }
+        }
 
         // do up to `units` rows of work; true = the step is done
         public bool Work(int units)
@@ -107,7 +183,8 @@ namespace GE.Survival.Core
             {
                 switch (phase)
                 {
-                    case Phase.Fall: FallRow(ps, pdt, pfall, row); if (++row >= Nz) { phase = Phase.Shelter; row = 0; } break;
+                    case Phase.Fall: FallRow(ps, pdt, pfall, row); if (++row >= Nz) { phase = AfterFall; row = 0; } break;
+                    case Phase.Smooth: SmoothSnowRows(ps.shelterSmooth, row, row + 1); if (++row >= Nz) { phase = Phase.Shelter; row = 0; } break;
                     case Phase.Shelter:
                         {
                             int c1 = ShelterCellsPerUnit > 0 ? Mathf.Min(Nx, col + ShelterCellsPerUnit) : Nx;
@@ -149,19 +226,20 @@ namespace GE.Survival.Core
         public void ShelterAndCarry(in DriftParams s, Vector2 dir, float windMs, int j0, int j1) => ShelterAndCarry(s, dir, windMs, j0, j1, 0, Nx);
         public void ShelterAndCarry(in DriftParams s, Vector2 dir, float windMs, int j0, int j1, int i0, int i1)
         {
-            float fullTan = Mathf.Tan(Mathf.Clamp(s.shelterFullDeg, 0.5f, 80f) * Mathf.Deg2Rad);
+            float fullTan = Mathf.Tan(Mathf.Clamp(s.shelterFullDeg, 0.5f, 80f) * Mathf.Deg2Rad), minTan = Mathf.Tan(Mathf.Clamp(s.shelterMinDeg, 0f, s.shelterFullDeg * 0.9f) * Mathf.Deg2Rad);
             for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++)
             {
                 int k = Index(i, j);
                 if (Blocked[k]) { Shelter[k] = 1f; Carry[k] = 0f; continue; }
-                float h = Ground[k] + Snow[k], best = 0f;
+                bool sm = s.shelterSmooth > 0 && SnowSm != null && SnowSm.Length == Snow.Length;
+                float h = Ground[k] + (sm ? SnowSm[k] : Snow[k]), best = 0f;
                 for (int r = 0; r < Reach.Length && Reach[r] <= s.shelterReach; r++)
                 {
-                    float d = Reach[r]; float hu = TopAt(i - dir.x * d / Cell, j - dir.y * d / Cell, out bool inside);
+                    float d = Reach[r]; float hu = sm ? ShelterTopAt(i - dir.x * d / Cell, j - dir.y * d / Cell, out bool inside) : TopAt(i - dir.x * d / Cell, j - dir.y * d / Cell, out inside);
                     if (!inside) break;
                     float t = (hu - h) / d; if (t > best) best = t;
                 }
-                float shelter = Mathf.Clamp01(best / fullTan);
+                float shelter = Mathf.Clamp01((best - minTan) / (fullTan - minTan));
                 float up = (TopAt(i + dir.x, j + dir.y, out _) - TopAt(i - dir.x, j - dir.y, out _)) / (2f * Cell); // rise along the wind
                 float u = windMs * (1f - shelter) * (1f + s.windwardBoost * Mathf.Max(0f, up));
                 float over = Mathf.Max(0f, u - s.thresholdMs);
@@ -223,6 +301,22 @@ namespace GE.Survival.Core
             float stay = 0f;
             if (wx > 0f && tx >= 0 && tx < Nx && Blocked[Index(tx, j)]) stay += wx * skeep;
             if (wz > 0f && tz >= 0 && tz < Nz && Blocked[Index(i, tz)]) stay += wz * skeep;
+            // WORLD-DRIFT SEAM: a HOLE (the fine window, inside the coarse valley drift) takes nothing: what heads into it stops here
+            if (Hole != null)
+            {
+                bool hx = wx > 0f && tx >= 0 && tx < Nx && Hole[Index(tx, j)], hz = wz > 0f && tz >= 0 && tz < Nz && Hole[Index(i, tz)];
+                if (hx || hz)
+                {
+                    float px = hx ? 0f : wx, pz = hz ? 0f : wz, w = px + pz;
+                    stay = 0f; // a hole side keeps all; the other side's wall share still applies
+                    if (hx) stay += wx; else if (tx >= 0 && tx < Nx && Blocked[Index(tx, j)]) stay += wx * skeep;
+                    if (hz) stay += wz; else if (tz >= 0 && tz < Nz && Blocked[Index(i, tz)]) stay += wz * skeep;
+                    float sentH = qout * Mathf.Max(0f, 1f - stay);
+                    Snow[k] = Mathf.Max(0f, Snow[k] + (qin - sentH) * dt / Cell);
+                    if (w > 0f) Pass(k, i, j, tx, tz, sentH, px / w, pz / w, dt);
+                    return;
+                }
+            }
             float sent = qout * (1f - stay);
             Snow[k] = Mathf.Max(0f, Snow[k] + (qin - sent) * dt / Cell);
             Pass(k, i, j, tx, tz, sent, wx, wz, dt);
@@ -283,6 +377,15 @@ namespace GE.Survival.Core
             if (d > maxRise && Snow[a] > 0f) { float m = Mathf.Min(Snow[a], (d - maxRise) * 0.5f); Snow[a] -= m; Snow[b] += m; return m; }
             if (-d > maxRise && Snow[b] > 0f) { float m = Mathf.Min(Snow[b], (-d - maxRise) * 0.5f); Snow[b] -= m; Snow[a] += m; return m; }
             return 0f;
+        }
+
+        // as TopAt, with the averaged snow (WORLD-DRIFT shelterSmooth)
+        float ShelterTopAt(float fi, float fj, out bool inside)
+        {
+            int i = Mathf.RoundToInt(fi), j = Mathf.RoundToInt(fj);
+            inside = i >= 0 && j >= 0 && i < Nx && j < Nz;
+            int k = Index(Mathf.Clamp(i, 0, Nx - 1), Mathf.Clamp(j, 0, Nz - 1));
+            return float.IsNaN(ObstacleTop[k]) ? Ground[k] + SnowSm[k] : ObstacleTop[k];
         }
 
         // nearest-cell top (ground + snow, or the wall's top) at fractional cell coords

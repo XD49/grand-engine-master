@@ -70,6 +70,17 @@ MonoBehaviour:
     catchUpCellsPerFrame: 256
     edgeBandM: 60
     sliceBudgetMs: 1.5
+  valley:
+    on: 1
+    cell: 4
+    bandM: 10
+    budgetMs: 0.3
+    maxPassGameS: 1800
+    minPassGameS: 120
+    windwardBoost: 0
+    calm: 6
+    calmFlatDeg: 8
+    calmSteepDeg: 20
   tracks:
     strideM: 0.75
     sideM: 0.16

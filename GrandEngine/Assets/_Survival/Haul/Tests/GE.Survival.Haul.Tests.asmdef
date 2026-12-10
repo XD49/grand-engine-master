@@ -1,0 +1,26 @@
+{
+    "name": "GE.Survival.Haul.Tests",
+    "rootNamespace": "GE.Survival.Haul.Tests",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Snow",
+        "GE.Survival.Haul",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

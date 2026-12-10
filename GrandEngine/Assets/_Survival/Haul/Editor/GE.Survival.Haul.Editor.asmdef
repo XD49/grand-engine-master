@@ -1,0 +1,24 @@
+{
+    "name": "GE.Survival.Haul.Editor",
+    "rootNamespace": "GE.Survival.Haul.EditorTools",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Move",
+        "GE.Survival.Snow",
+        "GE.Survival.One",
+        "GE.Survival.One.Editor",
+        "GE.Survival.Haul",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

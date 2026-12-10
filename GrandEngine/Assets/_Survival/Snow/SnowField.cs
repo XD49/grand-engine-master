@@ -50,6 +50,7 @@ namespace GE.Survival.Snow
         public float[] DepthSnapshot() { var a = new float[Data.Nx * Data.Nz]; for (int n = 0; n < a.Length; n++) a[n] = DepthOf(n); return a; }
         public double Total() { double s = 0; for (int n = 0; n < wallPoint.Length; n++) s += DepthOf(n); return s; } // tests / checks only
         public bool WholeGrid => WindowRadius <= 0f;
+        public bool WallAt(int n) => wallPoint[n];                // WORLD-DRIFT SEAM: the valley drift keeps off the wall's points too
 
         // ---- the window ----
         // move the window to cover `p` (re-made only once the focus has left its middle half)
@@ -183,7 +184,7 @@ namespace GE.Survival.Snow
             var d = Drift; var dir = windToward.sqrMagnitude > 1e-6f ? windToward.normalized : Vector2.up;
             ssx = dir.x > 0f ? 1 : -1; ssz = dir.y > 0f ? 1 : -1;
             upX = dir.x != 0f && (ssx > 0 ? d.OpenXMin : d.OpenXMax); upZ = dir.y != 0f && (ssz > 0 ? d.OpenZMin : d.OpenZMax);
-            band = Mathf.Max(1, Mathf.CeilToInt(s.edgeBandM / (Data.Cell * K)));
+            band = Mathf.Max(1, Mathf.CeilToInt((BandM > 0f ? BandM : s.edgeBandM) / (Data.Cell * K)));
             if (supX == null || supX.Length != d.Nz) supX = new float[d.Nz];
             if (supZ == null || supZ.Length != d.Nx) supZ = new float[d.Nx];
         }
@@ -291,6 +292,7 @@ namespace GE.Survival.Snow
         // giving its share of what it holds, so the air arrives loaded without scouring one cell; snow blown out over a downwind open
         // edge is spread evenly over the band beyond that edge. The band work is done one window row (and column) per slice.
         int ssx = 1, ssz = 1, band = 1; bool upX, upZ; float[] supX, supZ;
+        public float BandM;   // WORLD-DRIFT SEAM: with the valley drift on, its band (the coarse field piles and scours right at the window); 0 = edgeBandM
 
         // the lattice cells of the band beyond the window's edge on the X axis at window row z (side -1 = x min, +1 = x max)
         void BandX(int z, int side, System.Action<int, int> f)
