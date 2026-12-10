@@ -1,0 +1,117 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: faff6508868c6e546b1d14568ec39e62, type: 3}
+  m_Name: MoveSettings
+  m_EditorClassIdentifier: GE.Survival.Move::GE.Survival.Move.MoveSettings
+  ground:
+    runMaxRatio: 0.6
+    snow:
+    - ratio: 0
+      speed: 1
+      effort: 1
+    - ratio: 0.18
+      speed: 0.8
+      effort: 1.5
+    - ratio: 0.53
+      speed: 0.5
+      effort: 4
+    - ratio: 0.88
+      speed: 0.22
+      effort: 6.5
+    - ratio: 1.2
+      speed: 0.1
+      effort: 9
+    - ratio: 1.6
+      speed: 0
+      effort: 10
+    rubbleSpeed: 0.85
+    rubbleEffort: 1.3
+    rockSpeed: 1
+    rockEffort: 1.05
+    bareUnder: 0.03
+    accelTime: 0.18
+    iceAccelTime: 1.6
+    iceStopTime: 2.4
+    iceTurnDeg: 120
+    deepAccelTime: 0.6
+  slope:
+    toblerK: 3.5
+    downBonus: 0.15
+    upEffortPerGrade: 8
+    downEffort: 0.8
+    scrambleFromDeg: 28
+    scrambleSpeed: 0.14
+    scrambleEffortMul: 2.5
+    slideSnowDeg: 33
+    slideRubbleDeg: 30
+    slideRockDeg: 42
+    slideIceDeg: 9
+    slideHoldPer10cm: 3
+    slideAccel: 6
+    slideTop: 9
+    slideControl: 0.25
+    probe: 0.75
+    fallProbe: 1
+  stamina:
+    max: 100
+    sustain: 1.6
+    drain: 0.5
+    refillRest: 10
+    refillMoving: 4
+    sprintEffort: 3
+    exhaustedSpeed: 0.5
+    recoverAt: 30
+  pack:
+    passShare: 0.55
+    density: 0.4
+    passGap: 4
+    fallCmPerHour: 3
+  player:
+    name: player
+    leg: 0.85
+    walkSpeed: 1.5
+    sprintSpeed: 4
+    canSprint: 1
+    height: 1.8
+    radius: 0.35
+    refuseUpDeg: 38
+    slopeLossMul: 1
+    trackShare: 1.25
+    usesStamina: 1
+  tallWalker:
+    name: tall walker
+    leg: 1.6
+    walkSpeed: 2.4
+    sprintSpeed: 4
+    canSprint: 0
+    height: 3.2
+    radius: 0.5
+    refuseUpDeg: 34
+    slopeLossMul: 1
+    trackShare: 1.25
+    usesStamina: 0
+  box:
+    name: wheeled box
+    leg: 0.28
+    walkSpeed: 2.5
+    sprintSpeed: 2.5
+    canSprint: 0
+    height: 1
+    radius: 0.5
+    refuseUpDeg: 22
+    slopeLossMul: 1.6
+    trackShare: 1
+    usesStamina: 0
+  timeScale: 1
+  tallMaterial: {fileID: 2100000, guid: 25ab08577c4363546a27b1ea33007b03, type: 2}
+  boxMaterial: {fileID: 2100000, guid: 63da1cf97e54e084988dc4092838c92e, type: 2}
+  trackMaterial: {fileID: 0}

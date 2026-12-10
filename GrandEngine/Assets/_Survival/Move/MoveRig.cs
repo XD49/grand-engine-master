@@ -1,0 +1,261 @@
+using System.Collections.Generic;
+using GE.Survival.Core;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.Move
+{
+    // S0-MOVE: movement rules on the S0-CORE valley (SurvivalValley in the same scene), with the test course stamped in.
+    // Three movers use the same rules: the player, a tall walker and a wheeled box; the two shuttle across the deep patch.
+    // Keys: 1 lanes, 2 deep patch, 3 ramps, 4 route start, 5 ice lane, 6 scoured side; P snowfall on/off; T game time x1/x60/x600;
+    // R fresh course (forgets the paths); H help. WASD/Shift/mouse as S0-CORE. An autopilot (Drive) walks the checks.
+    [DefaultExecutionOrder(-50)]
+    public sealed class MoveRig : MonoBehaviour
+    {
+        [SerializeField] MoveSettings settings;
+        [SerializeField] SurvivalValley valley;
+        public MoveSettings Settings => settings;
+        public SurvivalValley Valley => valley;
+#if UNITY_EDITOR
+        public void EditorSet(MoveSettings s, SurvivalValley v) { settings = s; valley = v; } // the scene maker only
+#endif
+
+        public MoveCourse Course { get; private set; }
+        public MovePack Pack { get; private set; }
+        public MoveBody PlayerBody { get; private set; }
+        public Shuttle Tall { get; private set; }
+        public Shuttle Box { get; private set; }
+        public uint CourseHash { get; private set; }
+        public float BoundAt { get; private set; } // real time of the last bind (the checks tell Plays apart by it)
+        public bool Ready { get; private set; }
+        public bool Snowing; public bool ShowHelp = true; public float TimeScale = 1f;
+        public float GameHours { get; private set; }
+        public float WorstFrameMs, WorstRebuildMs;
+
+        GroundData bound; Transform root; float fallAcc, fallTimer;
+
+        // ---------------- binding ----------------
+        void Update()
+        {
+            if (!settings || !valley || !valley.Ready) return;
+            if (valley.Ground != bound) Bind();
+            ReadKeys();
+            Autopilot();
+            Weather();
+            if (Tall && Tall.isActiveAndEnabled) Tall.Tick(); if (Box && Box.isActiveAndEnabled) Box.Tick();
+            WorstFrameMs = Mathf.Max(WorstFrameMs, Time.unscaledDeltaTime * 1000f);
+            WorstRebuildMs = Mathf.Max(WorstRebuildMs, valley.Chunks ? valley.Chunks.LastRebuildMs : 0f);
+        }
+
+        void Bind()
+        {
+            Ready = false; bound = valley.Ground; BoundAt = Time.realtimeSinceStartup;
+            if (root) Destroy(root.gameObject);
+            root = new GameObject("Move").transform; root.SetParent(transform, false);
+            Course = new MoveCourse(valley.Gen, valley.Ground);
+            CourseHash = Course.Stamp();
+            var g = valley.Settings.generation;
+            valley.Chunks.Build(valley.Ground, g.chunkSize, valley.Settings.look, valley.Settings.groundMaterial);
+            Pack = new MovePack(valley.Ground);
+
+            var w = valley.Player;
+            PlayerBody = w.GetComponent<MoveBody>() ? w.GetComponent<MoveBody>() : w.gameObject.AddComponent<MoveBody>();
+            Plug(PlayerBody, w, settings.player, 0); // the player's walk/sprint/body come from the valley's walker settings (same numbers)
+            Tall = MakeMover(settings.tallWalker, 1, MoveCourse.TallU, settings.tallMaterial);
+            Box = MakeMover(settings.box, 2, MoveCourse.BoxU, settings.boxMaterial);
+            GameHours = 0f; Snowing = false; WorstFrameMs = 0f; WorstRebuildMs = 0f;
+            Spot(1);
+            Ready = true;
+            Debug.Log($"MOVE course stamped: hash {CourseHash:X8}; lanes z {MoveCourse.LaneZ0}..{MoveCourse.LaneZ1}, ramps from z {MoveCourse.RampZ0}, deep patch z {MoveCourse.PatchZ0}..{MoveCourse.PatchZ1}");
+        }
+
+        void Plug(MoveBody b, Walker w, MoverSpec spec, int id)
+        {
+            b.Settings = settings; b.Spec = spec; b.Pack = Pack; b.Data = valley.Ground; b.Id = id; b.ResetStamina();
+            w.Rules = b;
+        }
+
+        Shuttle MakeMover(MoverSpec spec, int id, float u, Material mat)
+        {
+            var go = new GameObject(spec.name); go.transform.SetParent(root, false);
+            go.AddComponent<CharacterController>();
+            var w = go.AddComponent<Walker>();
+            w.Settings = new WalkerSettings { walkSpeed = spec.walkSpeed, sprintSpeed = spec.sprintSpeed, height = spec.height, radius = spec.radius, slopeLimitDeg = 50f, stepOffset = Mathf.Min(0.4f, spec.height * 0.3f) };
+            w.ApplyBody(); w.Ground = valley.Ground;
+            var shape = GameObject.CreatePrimitive(id == 2 ? PrimitiveType.Cube : PrimitiveType.Capsule); shape.name = "Body";
+            Destroy(shape.GetComponent<Collider>()); shape.transform.SetParent(go.transform, false);
+            shape.transform.localPosition = new Vector3(0f, spec.height * 0.5f, 0f);
+            shape.transform.localScale = id == 2 ? new Vector3(spec.radius * 2f, spec.height - spec.leg, spec.radius * 2.6f) : new Vector3(spec.radius * 2f, spec.height * 0.5f, spec.radius * 2f);
+            if (id == 2) shape.transform.localPosition = new Vector3(0f, spec.leg + (spec.height - spec.leg) * 0.5f, 0f);
+            if (mat) shape.GetComponent<Renderer>().sharedMaterial = mat;
+            var b = go.AddComponent<MoveBody>(); Plug(b, w, spec, id);
+            var s = go.AddComponent<Shuttle>(); s.Init(this, w, b, u);
+            return s;
+        }
+
+        // ---------------- test spots ----------------
+        public void Spot(int k)
+        {
+            var c = Course; Vector3 p; float yaw = 0f;
+            switch (k)
+            {
+                case 2: p = c.At(MoveCourse.PlayerPatchU, MoveCourse.PatchZ0 - 6f); break;
+                case 3: p = c.At(MoveCourse.Ramps[0].U, MoveCourse.RampZ0 - 4f); break;
+                case 4: p = c.RouteA()[0]; break;
+                case 5: p = c.At(MoveCourse.Lanes[5].U, MoveCourse.LaneZ0); break;
+                case 6: p = c.RouteB()[4]; break;
+                default: p = c.At(MoveCourse.Lanes[0].U, MoveCourse.LaneZ0); break;
+            }
+            Place(p, yaw);
+        }
+        public void Place(Vector3 p, float yaw)
+        {
+            valley.Player.Place(p, yaw); valley.Camera.ResetView(yaw); PlayerBody.ResetStamina();
+        }
+
+        void ReadKeys()
+        {
+            var kb = Keyboard.current; if (kb == null || Driving) return;
+            if (kb.digit1Key.wasPressedThisFrame) Spot(1); if (kb.digit2Key.wasPressedThisFrame) Spot(2); if (kb.digit3Key.wasPressedThisFrame) Spot(3);
+            if (kb.digit4Key.wasPressedThisFrame) Spot(4); if (kb.digit5Key.wasPressedThisFrame) Spot(5); if (kb.digit6Key.wasPressedThisFrame) Spot(6);
+            if (kb.pKey.wasPressedThisFrame) Snowing = !Snowing;
+            if (kb.tKey.wasPressedThisFrame) TimeScale = TimeScale < 2f ? 60f : TimeScale < 100f ? 600f : 1f;
+            if (kb.rKey.wasPressedThisFrame) valley.Rebuild();
+            if (kb.hKey.wasPressedThisFrame) ShowHelp = !ShowHelp;
+        }
+
+        // ---------------- snowfall on the paths ----------------
+        void Weather()
+        {
+            float gameDt = Time.deltaTime * TimeScale; GameHours += gameDt / 3600f;
+            if (!Snowing) return;
+            fallAcc += settings.pack.fallCmPerHour / 100f * gameDt / 3600f;
+            if ((fallTimer += Time.deltaTime) < 1f) return; // in steps, not every frame (each step redraws the paths' chunks)
+            fallTimer = 0f; Pack.Fall(fallAcc); fallAcc = 0f;
+        }
+        public void SnowFor(float hours) { Pack.Fall(settings.pack.fallCmPerHour / 100f * hours); GameHours += hours; }
+
+        // ---------------- autopilot (the checks; also handy to watch) ----------------
+        public sealed class Run
+        {
+            public string Name; public float Time, Dist, Spent, MinStamina = float.MaxValue, ExhaustedTime, T95 = -1f, MaxSpeed, MaxSlide, StopDist = -1f;
+            public bool Refused, Scramble, Slid, TimedOut, Done; public float TopSpeed; public Vector3 From, EndAt;
+        }
+        public Run Current { get; private set; }
+        public bool Driving => Current != null && !Current.Done;
+        Vector3[] route; int next; bool sprintRun, stopPhase; float limit; Vector3 lastPos; float topWanted;
+
+        public Run Drive(string name, Vector3[] points, bool sprint = false, float maxSeconds = 600f, bool measureStop = false)
+        {
+            route = points; next = 0; sprintRun = sprint; limit = maxSeconds; stopPhase = false; measuringStop = measureStop;
+            var w = valley.Player; valley.Input.enabled = false; PlayerBody.ResetStamina();
+            lastPos = w.transform.position; topWanted = (sprint ? settings.player.sprintSpeed : settings.player.walkSpeed);
+            Current = new Run { Name = name, From = lastPos };
+            return Current;
+        }
+        bool measuringStop; Vector3 stopFrom;
+
+        void Autopilot()
+        {
+            var r = Current; if (r == null || r.Done) return;
+            var w = valley.Player; var p = w.transform.position; var b = PlayerBody;
+            float dt = Time.deltaTime; r.Time += dt;
+            var d = p - lastPos; d.y = 0f; if (d.magnitude < 3f) r.Dist += d.magnitude; lastPos = p;
+            float sp = w.FlatVelocity.magnitude; r.MaxSpeed = Mathf.Max(r.MaxSpeed, sp);
+            if (r.T95 < 0f && sp >= 0.95f * topWanted * Mathf.Max(0.05f, b.SpeedShare) && !stopPhase) r.T95 = r.Time;
+            r.MinStamina = Mathf.Min(r.MinStamina, b.Stamina); if (b.Exhausted) r.ExhaustedTime += dt;
+            r.Refused |= b.Refused; r.Scramble |= b.Scramble; if (b.Sliding) { r.Slid = true; r.MaxSlide = Mathf.Max(r.MaxSlide, sp); }
+            r.Spent = b.StaminaSpent;
+            if (stopPhase)
+            {
+                w.Move = Vector2.zero; w.Sprint = false;
+                if (sp < 0.05f) { var e = p - stopFrom; e.y = 0f; r.StopDist = e.magnitude; Finish(r, p); }
+                else if (r.Time > limit) { r.TimedOut = true; Finish(r, p); }
+                return;
+            }
+            while (next < route.Length)
+            {
+                var to = route[next] - p; to.y = 0f;
+                if (to.magnitude > 0.8f) break;
+                next++;
+            }
+            if (next >= route.Length || r.Time > limit)
+            {
+                r.TimedOut = next < route.Length;
+                if (measuringStop && !r.TimedOut) { stopPhase = true; stopFrom = p; r.TopSpeed = sp; return; }
+                w.Move = Vector2.zero; Finish(r, p); return;
+            }
+            var t = route[next] - p; t.y = 0f;
+            w.Yaw = Mathf.Atan2(t.x, t.z) * Mathf.Rad2Deg; w.Move = new Vector2(0f, 1f); w.Sprint = sprintRun;
+            valley.Camera.Yaw = Mathf.LerpAngle(valley.Camera.Yaw, w.Yaw, 0.1f);
+        }
+        void Finish(Run r, Vector3 p) { r.Done = true; r.EndAt = p; var w = valley.Player; w.Move = Vector2.zero; w.Sprint = false; }
+        public void StopDriving() { if (Current != null) Current.Done = true; valley.Player.Move = Vector2.zero; valley.Input.enabled = true; }
+
+        // ---------------- HUD (test only) ----------------
+        void OnGUI()
+        {
+            if (!Ready || PlayerBody == null) return;
+            var b = PlayerBody; var w = valley.Player;
+            GUI.color = Color.white;
+            var box = new Rect(12, 12, 360, ShowHelp ? 280 : 170);
+            GUI.Box(box, GUIContent.none);
+            float y = 18;
+            void Line(string s) { GUI.Label(new Rect(20, y, 350, 22), s); y += 19; }
+            Line($"speed {w.FlatVelocity.magnitude:0.00} m/s   ({b.SpeedShare * 100f:0}% of a walk)");
+            Line($"snow under the feet: loose {b.Loose * 100f:0} cm, packed {b.Packed * 100f:0} cm  (x{b.Ratio:0.00} leg)");
+            Line($"ground {b.Kind}{(b.OnIce ? " - ICE" : "")}   slope {b.SlopeDeg:0} deg  fall line {b.FallDeg:0} deg");
+            Line($"effort {b.Effort:0.0}{(b.Sprinting ? "  SPRINT" : "")}{(b.Scramble ? "  SCRAMBLE" : "")}{(b.Refused ? "  TOO STEEP" : "")}{(b.Sliding ? "  SLIDING" : "")}");
+            GUI.Label(new Rect(20, y, 80, 22), "stamina");
+            GUI.Box(new Rect(90, y + 3, 250, 14), GUIContent.none);
+            GUI.color = b.Exhausted ? new Color(1f, 0.35f, 0.3f) : new Color(0.85f, 0.9f, 1f);
+            GUI.DrawTexture(new Rect(91, y + 4, 248 * b.Stamina / settings.stamina.max, 12), Texture2D.whiteTexture);
+            GUI.color = Color.white; y += 19;
+            if (b.Exhausted) Line("EXHAUSTED: slow walk until the bar is back to 30%");
+            Line($"snowfall {(Snowing ? "ON" : "off")}  time x{TimeScale:0}  game {GameHours:0.00} h   path points {Pack.Points}");
+            if (Tall && Box) Line($"deep patch crossings: tall walker {Tall.LastCrossing}   box {Box.LastCrossing}");
+            if (ShowHelp)
+            {
+                y += 6;
+                Line("1 lanes  2 deep patch  3 ramps  4 routes  5 ice  6 scoured side");
+                Line("P snowfall   T time x1/x60/x600   R fresh course   H help");
+                Line("lanes, left to right: firm, rock, 15, 45, 75 cm, ice");
+                Line("ramps: 10, 20, 30, 40 deg (10 cm snow), 10 deg ice");
+            }
+        }
+    }
+
+    // A mover that walks back and forth across the deep patch on its own line and times each crossing (25 m).
+    public sealed class Shuttle : MonoBehaviour
+    {
+        public Walker Walker; public MoveBody Body; MoveRig rig; float u; bool north = true; float enterT = -1f, stuckT; Vector3 lastP;
+        public string LastCrossing = "-"; public readonly List<float> Crossings = new List<float>(); public string Stuck = "";
+        public float A => MoveCourse.PatchZ0 - 8f; public float B => MoveCourse.PatchZ1 + 8f;
+
+        public void Init(MoveRig r, Walker w, MoveBody b, float line) { rig = r; Walker = w; Body = b; u = line; Restart(); }
+        public void Restart()
+        {
+            north = true; enterT = -1f; stuckT = 0f; Crossings.Clear(); LastCrossing = "-"; Stuck = "";
+            Walker.Place(rig.Course.At(u, A), 0f); lastP = Walker.transform.position;
+        }
+        public void Tick()
+        {
+            var p = Walker.transform.position; float goal = north ? B : A;
+            var to = rig.Course.At(u, goal) - p; to.y = 0f;
+            if (to.magnitude < 1.2f) { north = !north; return; }
+            // aim at the line a few m ahead, so it stays on it
+            float z = Mathf.MoveTowards(p.z, goal, 3f); var aim = rig.Course.At(u, z) - p; aim.y = 0f;
+            Walker.Yaw = Mathf.Atan2(aim.x, aim.z) * Mathf.Rad2Deg; Walker.Move = new Vector2(0f, 1f);
+            bool inside = p.z > MoveCourse.PatchZ0 && p.z < MoveCourse.PatchZ1;
+            if (inside && enterT < 0f) enterT = Time.time;
+            if (!inside && enterT >= 0f)
+            {
+                float t = Time.time - enterT; enterT = -1f;
+                if (t > 1f) { Crossings.Add(t); LastCrossing = $"{t:0.0} s (#{Crossings.Count})"; }
+            }
+            // stuck: no progress for 12 s -> turn back (a box in deep snow)
+            if ((p - lastP).sqrMagnitude > 1f) { lastP = p; stuckT = 0f; }
+            else if ((stuckT += Time.deltaTime) > 12f) { Stuck = $"stuck at z {p.z - MoveCourse.PatchZ0:0.0} m into the patch (loose {Body.Loose * 100f:0} cm = x{Body.Ratio:0.0} its clearance)"; LastCrossing = "STUCK"; north = !north; stuckT = 0f; enterT = -1f; }
+        }
+    }
+}
