@@ -36,6 +36,7 @@ namespace GE.Survival.Anim.EditorTools
             if (mi == null) { Debug.LogError("ANIM no reference body at " + Model); return; }
             mi.bakeAxisConversion = true; mi.animationType = ModelImporterAnimationType.Human; mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             mi.importAnimation = true; mi.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            mi.isReadable = true; // the torso is measured from the mesh (arms clear the coat)
             mi.SaveAndReimport();
             mi = (ModelImporter)AssetImporter.GetAtPath(Model);
             var clips = mi.defaultClipAnimations;
@@ -124,6 +125,8 @@ namespace GE.Survival.Anim.EditorTools
                     mi.importAnimation = false; mi.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
                     mi.SaveAndReimport(); mi = (ModelImporter)AssetImporter.GetAtPath(path);
                 }
+                // the torso is measured from the mesh at run time (arms clear the coat): the mesh must stay readable
+                if (!mi.isReadable) { mi.isReadable = true; mi.SaveAndReimport(); mi = (ModelImporter)AssetImporter.GetAtPath(path); }
                 // C2's automatic map left out bones it has (its rigid parts weight no part to them, so Unity skips them): the
                 // hand fix = B's map (the same skeleton and names), only bones C2 really has. Logged, it is a result.
                 if (n == "C2" && bMap != null)
