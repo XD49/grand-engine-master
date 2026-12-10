@@ -17,7 +17,7 @@ namespace GE.Survival.Move
 
         public const float LaneZ0 = 57.5f, LaneZ1 = 157.5f, LaneHalf = 1.5f, Shoulder = 1f;
         public const float RampZ0 = 165f, RampUp = 12f, RampTop = 3f, RampSnow = 0.1f;
-        public const float PatchZ0 = 22f, PatchZ1 = 47f, PatchDepth = 0.75f, ScourDepth = 0.05f, EdgeRamp = 3f;
+        public const float PatchZ0 = 22f, PatchZ1 = 47f, PatchDepth = 0.75f, ScourDepth = 0.05f;
         public static readonly Lane[] Lanes =
         {
             new Lane { Name = "firm", U = -12.5f, Depth = 0f, Kind = GroundKind.FrozenSoil },
@@ -108,8 +108,8 @@ namespace GE.Survival.Move
                     {
                         g = Mathf.Lerp(p0, p1, Mathf.InverseLerp(PatchZ0 - 3f, PatchZ1 + 3f, z)); hit = true;
                         if (k == GroundKind.Rock) k = GroundKind.FrozenSoil;
-                        // a drift: full depth over the patch, its edges ramped over EdgeRamp m (you wade in; a wall of snow would stop the capsule)
-                        sn = Mathf.Max(sn, PatchDepth * Mathf.SmoothStep(0f, 1f, Mathf.Min(Mathf.InverseLerp(PatchZ0 - EdgeRamp, PatchZ0, z), Mathf.InverseLerp(PatchZ1 + EdgeRamp, PatchZ1, z))));
+                        // a drift: full depth over the patch with a sharp edge (S0-MOVE-2: movers sink, so you walk INTO it, no ramp)
+                        if (z >= PatchZ0 && z <= PatchZ1) sn = Mathf.Max(sn, PatchDepth);
                     }
                     if (z >= 8f && z <= 62f)
                     {

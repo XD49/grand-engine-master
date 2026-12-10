@@ -24,6 +24,8 @@ namespace GE.Survival.Core
         public WalkerSettings Settings;
         public IGroundQuery Ground;
         public IWalkRules Rules; // optional (S0-MOVE); null = the plain walk below
+        [Tooltip("S0-MOVE-2: stand on firm support (ground + packed snow) and sink into loose snow. Needs an IFirmGround and the chunks' CollideOnFirm. Off = as before (stand on the snow surface).")]
+        public bool SinkInLooseSnow;
 
         [Header("Asked for (input)")]
         public Vector2 Move;   // x = right, y = forward, length <= 1
@@ -40,6 +42,11 @@ namespace GE.Survival.Core
         public Vector3 FlatVelocity => flatVel; // the walked velocity before gravity
         public CharacterController Controller => cc ? cc : cc = GetComponent<CharacterController>();
         public bool Grounded => Controller.isGrounded;
+        bool Sinks => SinkInLooseSnow && Ground is IFirmGround;
+        // the height the feet stand on at (x, z): the firm support when sinking, else the snow surface
+        public float SupportHeight(float x, float z) => Ground == null ? 0f : Sinks ? ((IFirmGround)Ground).FirmHeight(x, z) : Ground.SurfaceHeight(x, z);
+        // how deep the feet are in loose snow here (0 when not sinking)
+        public float SunkDepth => Sinks && Ground != null ? Mathf.Max(0f, Ground.SurfaceHeight(transform.position.x, transform.position.z) - transform.position.y) : 0f;
 
         public void ApplyBody()
         {
@@ -51,7 +58,7 @@ namespace GE.Survival.Core
         // put the feet on the surface at (x, z), facing yaw
         public void Place(Vector3 p, float yaw)
         {
-            if (Ground != null) p.y = Ground.SurfaceHeight(p.x, p.z) + 0.05f;
+            if (Ground != null) p.y = SupportHeight(p.x, p.z) + 0.05f;
             Teleport(p, yaw);
         }
         // put it exactly there (it falls from there)
@@ -109,7 +116,7 @@ namespace GE.Survival.Core
             // never below the ground (a rebuilt chunk can leave the feet under it for a frame)
             if (Ground != null && Ground.Contains(transform.position.x, transform.position.z))
             {
-                float floor = Ground.SurfaceHeight(transform.position.x, transform.position.z);
+                float floor = SupportHeight(transform.position.x, transform.position.z);
                 if (transform.position.y < floor - 0.3f) Place(transform.position, transform.eulerAngles.y);
             }
         }

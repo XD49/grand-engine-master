@@ -80,8 +80,11 @@ namespace GE.Survival.Move
         // stamina for one step: spent by effort over the sustainable, refilled under it (faster standing still).
         // Empty = exhausted until it is back to recoverAt. Returns the new stamina.
         public static float Stamina(StaminaRules r, float stamina, float effort, bool moving, float dt, ref bool exhausted)
+            => Stamina(r, stamina, effort, moving, dt, 0f, ref exhausted);
+        // the same, with the metres moved in this step (drainPerMetre: effort spent by the way gone, not the time it took)
+        public static float Stamina(StaminaRules r, float stamina, float effort, bool moving, float dt, float metres, ref bool exhausted)
         {
-            if (effort > r.sustain) stamina -= (effort - r.sustain) * r.drain * dt;
+            if (effort > r.sustain) stamina -= (effort - r.sustain) * (r.drain * dt + r.drainPerMetre * Mathf.Max(0f, metres));
             else stamina += (moving ? r.refillMoving : r.refillRest) * dt;
             stamina = Mathf.Clamp(stamina, 0f, r.max);
             if (stamina <= 0f) exhausted = true;

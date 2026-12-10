@@ -6,6 +6,8 @@ namespace GE.Survival.Core
     // Draws a GroundData as square chunks (one mesh + MeshCollider each) and rebuilds only the chunks whose cells changed.
     // The mesh is the walked SURFACE (ground + snow). Colour is per vertex: the ground kind (blended over the neighbours, so rock
     // edges are smooth, not stepped per quad) covered by white as the snow deepens.
+    // S0-MOVE-2 (opt-in): with CollideOnFirm the collider is a second mesh on the FIRM heights (ground + packed snow), so walkers
+    // sink into loose snow while the drawn surface stays the loose snow top. Off (default) = the collider is the drawn mesh, as before.
     public sealed class GroundChunks : MonoBehaviour
     {
         public GroundData Data { get; private set; }
@@ -15,7 +17,19 @@ namespace GE.Survival.Core
         public int Rebuilds { get; private set; }  // chunk rebuilds after the first build (checks read it)
         public float LastRebuildMs { get; private set; }
 
+        public bool CollideOnFirm { get; private set; }
+        // switch the collider between the drawn surface and the firm support; rebuilds every chunk now (or at the next Flush/Build)
+        public void SetCollideOnFirm(bool on, bool rebuildNow = true)
+        {
+            if (on == CollideOnFirm) return;
+            CollideOnFirm = on;
+            if (filters == null) return;
+            for (int n = 0; n < filters.Length; n++) dirty.Add(n);
+            if (rebuildNow) Flush();
+        }
+
         LookSettings look; Material material;
+        Mesh[] firmMeshes;
         MeshFilter[] filters; MeshCollider[] colliders; readonly HashSet<int> dirty = new HashSet<int>();
 
         public void Build(GroundData data, float chunkSize, LookSettings lookSettings, Material mat)
@@ -24,7 +38,7 @@ namespace GE.Survival.Core
             Data = data; look = lookSettings; material = mat;
             CellsPerChunk = Mathf.Clamp(Mathf.RoundToInt(chunkSize / data.Cell), 2, 250);
             ChunksX = Mathf.CeilToInt((data.Nx - 1) / (float)CellsPerChunk); ChunksZ = Mathf.CeilToInt((data.Nz - 1) / (float)CellsPerChunk);
-            filters = new MeshFilter[ChunksX * ChunksZ]; colliders = new MeshCollider[ChunksX * ChunksZ];
+            filters = new MeshFilter[ChunksX * ChunksZ]; colliders = new MeshCollider[ChunksX * ChunksZ]; firmMeshes = new Mesh[ChunksX * ChunksZ];
             for (int cz = 0; cz < ChunksZ; cz++) for (int cx = 0; cx < ChunksX; cx++)
             {
                 var g = new GameObject($"Chunk {cx},{cz}"); g.transform.SetParent(transform, false);
@@ -68,7 +82,14 @@ namespace GE.Survival.Core
             var mesh = filters[n].sharedMesh;
             if (!mesh) { mesh = new Mesh { name = $"Ground {cx},{cz}" }; filters[n].sharedMesh = mesh; }
             BuildChunkMesh(Data, look, cx * CellsPerChunk, cz * CellsPerChunk, CellsPerChunk, mesh);
-            colliders[n].sharedMesh = null; colliders[n].sharedMesh = mesh;
+            colliders[n].sharedMesh = null;
+            if (CollideOnFirm)
+            {
+                var fm = firmMeshes[n]; if (!fm) { fm = new Mesh { name = $"Firm {cx},{cz}" }; firmMeshes[n] = fm; }
+                BuildFirmMesh(Data, cx * CellsPerChunk, cz * CellsPerChunk, CellsPerChunk, fm);
+                colliders[n].sharedMesh = fm;
+            }
+            else colliders[n].sharedMesh = mesh;
         }
 
         // Pure: fills `mesh` with the surface points [i0..i0+n] x [j0..j0+n] (clamped to the data). Normals come from the whole
@@ -77,6 +98,30 @@ namespace GE.Survival.Core
         {
             var a = ChunkArrays(d, look, i0, j0, n);
             a.ApplyTo(mesh);
+        }
+
+        // Pure: the collider mesh on the firm heights (FirmAt) of the same points, same triangles; no normals or colours.
+        public static void BuildFirmMesh(GroundData d, int i0, int j0, int n, Mesh mesh)
+        {
+            int i1 = Mathf.Min(i0 + n, d.Nx - 1), j1 = Mathf.Min(j0 + n, d.Nz - 1), w = i1 - i0 + 1, h = j1 - j0 + 1;
+            var vs = new Vector3[w * h];
+            for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
+                vs[j * w + i] = new Vector3(d.Origin.x + (i0 + i) * d.Cell, d.FirmAt(i0 + i, j0 + j), d.Origin.y + (j0 + j) * d.Cell);
+            mesh.Clear();
+            mesh.indexFormat = vs.Length > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+            mesh.vertices = vs; mesh.triangles = Triangles(w, h); mesh.RecalculateBounds();
+        }
+
+        static int[] Triangles(int w, int h)
+        {
+            var tris = new int[(w - 1) * (h - 1) * 6]; int t = 0;
+            for (int j = 0; j < h - 1; j++) for (int i = 0; i < w - 1; i++)
+            {
+                int a = j * w + i;
+                tris[t++] = a; tris[t++] = a + w; tris[t++] = a + 1;
+                tris[t++] = a + 1; tris[t++] = a + w; tris[t++] = a + w + 1;
+            }
+            return tris;
         }
 
         // The mesh as plain arrays: no engine calls, so a worker thread may build it.
@@ -140,6 +185,8 @@ namespace GE.Survival.Core
             if (Data != null) Data.CellChanged -= OnCellChanged;
             dirty.Clear();
             if (filters != null) foreach (var f in filters) if (f && f.sharedMesh) Destroy(f.sharedMesh);
+            if (firmMeshes != null) foreach (var m in firmMeshes) if (m) Destroy(m);
+            firmMeshes = null;
             for (int c = transform.childCount - 1; c >= 0; c--) Destroy(transform.GetChild(c).gameObject);
             filters = null; colliders = null; Data = null;
         }

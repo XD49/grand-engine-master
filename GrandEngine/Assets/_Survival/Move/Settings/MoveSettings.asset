@@ -43,14 +43,15 @@ MonoBehaviour:
     iceStopTime: 2.4
     iceTurnDeg: 120
     deepAccelTime: 0.6
+    stepAhead: 0.4
   slope:
     toblerK: 3.5
     downBonus: 0.15
     upEffortPerGrade: 8
     downEffort: 0.8
-    scrambleFromDeg: 28
+    scrambleFromDeg: 32
     scrambleSpeed: 0.14
-    scrambleEffortMul: 2.5
+    scrambleEffortMul: 1.8
     slideSnowDeg: 33
     slideRubbleDeg: 30
     slideRockDeg: 42
@@ -64,7 +65,8 @@ MonoBehaviour:
   stamina:
     max: 100
     sustain: 1.6
-    drain: 0.5
+    drain: 0.35
+    drainPerMetre: 0
     refillRest: 10
     refillMoving: 4
     sprintEffort: 3
@@ -112,6 +114,8 @@ MonoBehaviour:
     trackShare: 1
     usesStamina: 0
   timeScale: 1
+  sinkIntoLooseSnow: 1
   tallMaterial: {fileID: 2100000, guid: 25ab08577c4363546a27b1ea33007b03, type: 2}
   boxMaterial: {fileID: 2100000, guid: 63da1cf97e54e084988dc4092838c92e, type: 2}
   trackMaterial: {fileID: 0}
+  iceSheenMaterial: {fileID: 2100000, guid: 455fe28f01f761646bcd250354eede41, type: 2}
