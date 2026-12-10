@@ -378,7 +378,7 @@ namespace GE.Survival.Snow
             if (r.ChillC > 1f) s.Append("wind chill −").Append(Mathf.RoundToInt(r.ChillC)).Append("°   ");
             if (r.HeatC > 0.5f) s.Append("fire +").Append(Mathf.RoundToInt(r.HeatC)).Append("°   ");
             signs.text = s.ToString();
-            info.text = $"{Weather.Kind.ToString().ToLower()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm";
+            info.text = $"{Weather.Kind.ToString().ToLower()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm" + (valley.Player.CrustHere >= 0.01f ? $" on {valley.Player.CrustHere * 100f:0} cm crust" : "");
         }
     }
 }
