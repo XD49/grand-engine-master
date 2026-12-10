@@ -378,7 +378,18 @@ namespace GE.Survival.Snow
             if (r.ChillC > 1f) s.Append("wind chill −").Append(Mathf.RoundToInt(r.ChillC)).Append("°   ");
             if (r.HeatC > 0.5f) s.Append("fire +").Append(Mathf.RoundToInt(r.HeatC)).Append("°   ");
             signs.text = s.ToString();
-            info.text = $"{Weather.Kind.ToString().ToLower()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm" + (valley.Player.CrustHere >= 0.01f ? $" on {valley.Player.CrustHere * 100f:0} cm crust" : "");
+            info.text = $"{WeatherLabel()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm" + (valley.Player.CrustHere >= 0.01f ? $" on {valley.Player.CrustHere * 100f:0} cm crust" : "");
+        }
+
+        // S0-FIRE JOB 3: the weather line tells the truth. A scene can add wind on top of the preset (Survival_Fire's rising wind),
+        // so a "calm" preset with 6 m/s added is not called calm: the name follows the wind blowing now, and the wind is said in m/s.
+        public string WeatherLabel()
+        {
+            var k = Weather.Kind; string name = k.ToString().ToLower();
+            if (Mathf.Abs(Weather.WindAdd) < 0.05f) return name;
+            float w = Weather.WindMs;
+            if (k == WeatherKind.Calm || k == WeatherKind.Clear) name = w >= 8f ? "strong wind" : w >= 4f ? "windy" : w >= 1.5f ? "light wind" : name;
+            return $"{name}, wind {w:0} m/s";
         }
     }
 }

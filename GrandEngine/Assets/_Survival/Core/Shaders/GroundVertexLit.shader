@@ -1,6 +1,6 @@
 // S0-CORE: the ground. Vertex colour (linear) lit by the main light with its shadows, flat/SH ambient and the scene fog.
 // S0-FIRE: plus the point lights (firelight), diffuse only, Forward+ cluster loop or the per-object list.
-// SMOOTH-1: where a mesh carries snow cover in uv0 (y = 1), the snow is drawn here per pixel: the ground colour (vertex) under
+// SMOOTH-1: where a mesh carries snow cover in uv0 (y >= 1; LEVEL-PACK: y - 1 = packed share of the top), the snow is drawn here per pixel: the ground colour (vertex) under
 // the snow colour, cut on a soft line that wanders with a world-space noise, so the edge sits inside the cell, not on its border.
 // Meshes without uv0 (y = 0) keep their vertex colour as before.
 // One material for all chunks; the colour (kind blend, snow cover) is baked into the vertices by GroundChunks.
@@ -13,6 +13,7 @@ Shader "GE/Survival/GroundVertexLit"
         _EdgeNoise ("Snow edge: noise in cover units", Float) = 0.7
         _EdgeScale ("Snow edge: noise cycles per metre", Float) = 1.3
         _EdgeSoft ("Snow edge: softness in cover units", Float) = 0.1
+        _PackedTint ("LEVEL-PACK: packed snow on top = the snow colour times this", Color) = (0.8, 0.83, 0.88, 1)
         _BareShadeFloor ("Bare ground in shade: at least this share of the light on flat open ground", Float) = 0.6
     }
     SubShader
@@ -35,7 +36,7 @@ Shader "GE/Survival/GroundVertexLit"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-                half4 _Tint; half4 _SnowColor; float _EdgeNoise; float _EdgeScale; float _EdgeSoft; float _BareShadeFloor;
+                half4 _Tint; half4 _SnowColor; half4 _PackedTint; float _EdgeNoise; float _EdgeScale; float _EdgeSoft; float _BareShadeFloor;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; };
@@ -77,7 +78,10 @@ Shader "GE/Survival/GroundVertexLit"
                     float nz = ValueNoise(q) * 0.65 + ValueNoise(q * 3.1 + 17.3) * 0.35;           // 0..1, two octaves
                     float c = i.cover.x + (nz - 0.5) * _EdgeNoise;
                     half t = smoothstep(0.5 - _EdgeSoft, 0.5 + _EdgeSoft, c);
-                    baseCol = lerp(baseCol, _SnowColor.rgb * _Tint.rgb, t); bare = 1 - t;
+                    // LEVEL-PACK: uv0.y - 1 = how much the top is packed snow (levelled, trodden, scoured crust): a duller, cooler white,
+                    // its edge on the same noise so it is not cut on the cells
+                    half pk = smoothstep(0.3, 0.7, saturate(i.cover.y - 1.0) + (nz - 0.5) * 0.35);
+                    baseCol = lerp(baseCol, _SnowColor.rgb * _Tint.rgb * lerp(half3(1, 1, 1), _PackedTint.rgb, pk), t); bare = 1 - t;
                 }
                 float3 n = normalize(i.normalWS);
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.positionWS));

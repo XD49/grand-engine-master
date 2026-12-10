@@ -217,7 +217,7 @@ namespace GE.Survival.Dig2
         void ReadInput()
         {
             var kb = Keyboard.current; var mouse = Mouse.current;
-            bool locked = Cursor.lockState == CursorLockMode.Locked;
+            bool locked = GE.Survival.Core.CursorGate.Locked;
             if (kb != null)
             {
                 if (kb.digit1Key.wasPressedThisFrame) SelectTool(Dig2Tool.Shovel);

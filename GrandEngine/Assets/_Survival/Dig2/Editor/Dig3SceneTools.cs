@@ -194,13 +194,26 @@ namespace GE.Survival.Dig2.EditorTools
             int ops0 = rig.Ops.Count; give2 = Time.time + 3f; while (rig.Ops.Count == ops0 || rig.Throwing) { if (Time.time > give2) break; yield return null; }
             var lastThrow = rig.Ops[rig.Ops.Count - 1];
             Expect(lastThrow.Act == DigAct.Throw && Mathf.Abs(Vector2.Distance(lastThrow.At, body) - s.shovel.throwMaxDistance) < 0.15f, $"shovel: a throw at a crosshair 6.4 m away lands {Vector2.Distance(lastThrow.At, body):0.00} m away");
-            // hold and sweep: the crosshair moves along a line while held; scoops until the blade is full; one throw
-            int sc0 = rig.Strikes; float tSweep = Time.time; var lineA = q + new Vector2(-1.5f, 1f);
-            yield return HoldFor(rig, Dig2Tool.Shovel, t => lineA + new Vector2(Mathf.Min(3f, t * 2f), 0f), 20, 2.5f);
-            int scoops = rig.Strikes - sc0; float held = rig.Load;
-            rig.AimOverride = On(rig, body + new Vector2(2.5f, 0f)); rig.Hold = false;
-            give2 = Time.time + 3f; while ((rig.Load > 0f || rig.Throwing) && Time.time < give2) yield return null;
-            Log($"shovel hold-and-sweep: {scoops} scoops in {Time.time - tSweep:0.0} s filled the blade to {held:0.00} of {rig.BladeCapacity:0.00} m3, then one throw (scoop {rig.SwingSeconds(Dig2Tool.Shovel):0.00} s + pause {s.shovel.rescoopPause:0.00} s, throw {s.shovel.throwTime:0.00} s)");
+            // LEVEL-PACK press, hold and carry: one scoop at the press; holding grows that load from the press spot only, while the
+            // crosshair sweeps onto the heap; release throws there. The heap under the crosshair is never dug: it only grows.
+            {
+                var pressAt = q + new Vector2(-1.5f, 1f); var heap = top; float heap0 = rig.Fine.SnowDepth(heap.x, heap.y);
+                int hsw0 = rig.Swings, hst0 = rig.Strikes; float tSweep = Time.time, heapMin = heap0;
+                rig.AimOverride = On(rig, pressAt); rig.Hold = true;
+                while (Time.time - tSweep < 1.6f)
+                {
+                    float hk = Mathf.Clamp01((Time.time - tSweep) / 1.0f);
+                    rig.AimOverride = On(rig, Vector2.Lerp(pressAt, heap, hk)); heapMin = Mathf.Min(heapMin, rig.Fine.SnowDepth(heap.x, heap.y));
+                    yield return null;
+                }
+                float held = rig.Load; int hswings = rig.Swings - hsw0;
+                rig.Hold = false;
+                give2 = Time.time + 3f; while ((rig.Load > 0f || rig.Throwing) && Time.time < give2) yield return null;
+                yield return Wait(2);
+                float heap1 = rig.Fine.SnowDepth(heap.x, heap.y);
+                Expect(hswings == 1 && held > rig.ScoopVolume * 1.2f && held <= rig.BladeCapacity + 1e-3f && heapMin >= heap0 - 0.01f && heap1 > heap0,
+                    $"shovel press-hold-carry: {hswings} swing, {rig.Strikes - hst0} edits, load grew to {held:0.00} of {rig.BladeCapacity:0.00} m3 (one scoop {rig.ScoopVolume:0.00}); heap under the swept crosshair {heap0:0.00} -> lowest {heapMin:0.00} -> {heap1:0.00} m after the throw");
+            }
             Dig2SceneTools.Shot("shovel_heap", On(rig, body) + new Vector3(-2.5f, 2.2f, -1.5f), On(rig, q + new Vector2(0.5f, 0.5f)), Stills);
 
             // 3. SIZES: old and new pick and raise side by side (G flips)

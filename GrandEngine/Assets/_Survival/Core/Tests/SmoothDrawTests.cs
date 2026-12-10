@@ -19,13 +19,25 @@ namespace GE.Survival.Core.Tests
             var look = new LookSettings(); var g = Flat(6, 0f);
             for (int j = 0; j < 6; j++) for (int i = 3; i < 6; i++) g.SetGenerated(i, j, 0f, 0.5f, GroundKind.FrozenSoil);
             var a = GroundChunks.ChunkArrays(g, look, 0, 0, 5);
-            Assert.AreEqual(0f, a.Cover[0].x, 1e-5f, "bare: no cover"); Assert.AreEqual(1f, a.Cover[0].y, "the shader cuts the edge");
+            Assert.AreEqual(0f, a.Cover[0].x, 1e-5f, "bare: no cover"); Assert.GreaterOrEqual(a.Cover[0].y, 1f, "the shader cuts the edge");
             Assert.AreEqual(1f, a.Cover[4].x, 1e-5f, "deep snow: full cover");
             var soil = GroundChunks.ToLinear(look.frozenSoil);
             Assert.AreEqual(soil.r, a.Colors[4].r, 1e-4f, "under deep snow the vertex colour is still the ground: the shader lays the snow on");
             Assert.AreEqual(g.SurfaceAt(4, 0), a.Vertices[4].y, 1e-5f, "the heights are the data's surface");
             var whole = GroundChunks.ColourAt(g, look, 4, 0);
             Assert.AreEqual(look.snow.r, whole.r, 1e-4f, "ColourAt (SnowPrints) still gives the snow-covered colour");
+        }
+
+        // LEVEL-PACK: the top's packed share rides in uv0.y - 1 (packed with no loose on it = 1; loose over it hides it)
+        [Test] public void PackedTopRidesInUvY()
+        {
+            var look = new LookSettings(); var g = Flat(4, 0.3f);
+            g.SetGeneratedPacked(0, 0, 0.3f);                       // all of it packed: a levelled patch
+            g.SetGeneratedPacked(1, 0, 0.1f);                       // 0.2 m loose over a crust: reads as loose snow
+            var a = GroundChunks.ChunkArrays(g, look, 0, 0, 3);
+            Assert.AreEqual(2f, a.Cover[0].y, 1e-4f, "packed on top");
+            Assert.AreEqual(1f, a.Cover[1].y, 1e-4f, "loose over packed: loose");
+            Assert.AreEqual(1f, a.Cover[2].y, 1e-4f, "no packed snow: loose");
         }
 
         [Test] public void QuadsSplitAlongADiagonalStep()
