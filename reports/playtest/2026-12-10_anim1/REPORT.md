@@ -392,3 +392,82 @@ Put the extra drag into the movement rule over this same depth / leg band. I did
 
 ## Trunk issue, not ours
 - `_Survival/World/WorldStreamer.cs:122` has `void Start(long k)`. Unity logs "Script error (WorldStreamer): Start() can not take parameters" on every import.
+
+# Step 2f (heavy run cap + shuffle, the trench made visible, S0-MOVE-4's real deep-snow rule, plough quality): Coder 3, Thu 10 Dec 2026
+Trunk 65b1aee0 (S0-MOVE-4) merged in, no conflicts. The full EditMode suite is **708 tests: 707 passed, 0 failed, 1 skipped**. GE.Survival is **89/89**. AnimCheck.Check **PASSED** with 0 errors, and AnimCheck.CheckDeep **PASSED** with 0 errors. `knobs.csv` is as committed.
+
+## 1. Videos under 25 MB
+- `tools/anim/make_video.py` takes a size cap, with a default of 22 MB. It encodes 1280x720 and picks the bitrate from the length.
+- All four videos are re-made with it: main, layers, bodies, feel.
+
+## 2a. Heavy run (F11)
+- **Lean cap:** the torso (hips to neck) leans at most `runLeanCapDeg` 12° forward of this body's own rest pose, measured from the bind pose, so there is no per-body number.
+  - A clip that dives further is taken back.
+  - The head and neck turn back up by `headUpShare` 0.8 of the over-lean, so the eyes stay level.
+- **Shuffle:** bounce kept 0.45 → 0.15 and run stride 0.85 → 0.72.
+  - The feet rise only `runFootLift` 0.45 of the clip's rise, and never more than `runFootCapShare` 0.4 of the knee height.
+  - The lowest `runFootFreeShare` 0.15 of the knee height stays exactly as the clip has it. Without that, lowering the whole swing broke the foot lock: run flat with the lock on slid 0.29 m/s and the check failed. With it, the plant and the release are the clip's own.
+
+| A2b, 4 m/s | heavy run off | heavy run on |
+|---|---|---|
+| hip bounce | 0.227 m | **0.066 m** |
+| highest sole (of the knee height) | 0.95 | **0.40** |
+| torso lean, mean / max over the rest pose | 10° / 13° | 11° / **12° (cap)** |
+| head turned back up | 8° | 10° |
+| cadence / stride | x0.82 / x0.82 | x1.19 / x0.57 |
+
+- Foot lock with the lock on, per body:
+  - walk flat 0.000;
+  - run flat 0.019-0.031 m/s, against 0.36-0.57 with the lock off;
+  - walk down 0.000;
+  - run up 0.000.
+- **Frank:** the "both soles off the ground" count reads 100% with the heavy run both off and on, so that meter is not trustworthy, and I did not use it. The sole height and the bounce above are the real numbers. The still is `feel/A2b_run_heavy_side`.
+
+## 2b. Why there was no trench, and the fix
+- **Cause:** AnimCheck switched `pressPrints` off for the stills and the video passes, so nothing was ever cut.
+- **Fix:** prints are now on in those passes and cleared per body.
+- While ploughing (Plough > 0.05), each foot also cuts the fine layer every 4 cm of travel, down to its sole (`ploughTrench`, width `ploughWidthShare` 0.8 of the foot length).
+- The new stills are `bodies/<body>_7_trench` (behind and above, 0.5 m of snow) and `feel/A2b_trench_thigh`.
+- **Frank:** the cut is clearly visible now, but it reads as a row of deep post-holes, one per step, not a continuous ploughed furrow. The swing between plants cuts too little. Linking the holes into a furrow is the next job if the director wants that look.
+
+## 3. Deep-snow speed: S0-MOVE-4's real rule (the stand-in is deleted)
+- Following Coder 4's list:
+  - the player Walker gets a `MoveBody` with `MoveSettings.asset` (AnimSettings.move);
+  - `Spec = player.Copy()`, with `leg` = **this body's own hip height** (leg length + ankle height, 0.76-0.83 m);
+  - `Data` = the valley ground; `Pack` = a new `MovePack`;
+  - `Walker.Rules = MoveBody`;
+  - switch: `snow.moveRules` (on).
+- `SnowDragStandIn` and its test are removed.
+- **Not given to Move:** Anim's `SnowPrints`. Move's disc cut would wipe the foot prints, so the trench is cut by the feet instead (2b).
+- **Two fixes this needed:**
+  1. **The gait read the snow the mover had just packed.** Move packs its own path into the ground (CellEdit.Packed), so the snow under the body read only 0.08 m at 0.5 m of snow, and the plough gait switched off while Move was fully ploughing.
+     - Now the body also reads `MoveBody.Loose`: the footprint read under the feet and ahead, the same number that slows it (`BodyRig.PushLoose`).
+     - At 0.5 m, A2b's plough went 0.01 → 1.00.
+  2. **The checks reused packed snow.** Packing stays in the ground between passes, so later bodies walked on the first body's path.
+     - `SetSnowStrip` now unpacks the strip, so every pass starts on fresh snow.
+- The HUD shows the S0-MOVE speed share, the plough drag and stamina.
+
+## 4. Plough quality: knee and thigh, A2b, side view, 4 moments across one stride
+- The sheets are `feel/A2b_plough_knee_side.png` and `feel/A2b_plough_thigh_side.png`.
+- Top row: as seen. Bottom row: the snow hidden, with an orange line at the **untouched** snow's top (read 1 m to the side, because the body packs its own path) and a grey line at the firm ground.
+
+| depth | loose / leg | speed | S0-MOVE share | plough drag | effort | cadence | stride | swinging sole under the snow top | shin leads |
+|---|---|---|---|---|---|---|---|---|---|
+| knee 0.45 m | 0.59 | **0.68 m/s** | x0.46 | 1.00 | 3.9 | **x2.10** | x0.32 | at least **0.01 m** (just under) | 100% |
+| thigh 0.64 m | 0.84 | **0.44 m/s** | x0.30 | 1.00 | 5.5 | **x2.10** | x0.21 | at least **0.11 m** | 100% |
+
+- Deep strips, all bodies, with the gait on:
+  - 0.30 m: 1.06-1.14 m/s;
+  - 0.50 m: 0.65-0.72 m/s, plough drag 1.00;
+  - 0.75 m: 0.30-0.40 m/s.
+- **Frank:**
+  - At both depths the cadence sits at its cap, x2.10, with very short strides. At 0.3-0.4 m/s that is quick little steps, not the slow exhausted drag the director described.
+  - The next tuning is to bring the plough cadence down with speed (raise `ploughStride` 0.6, or cap the cadence by speed) so the steps get slower and longer as the snow deepens.
+  - At knee depth the foot only just stays under the surface (0.01 m).
+
+## Core changes
+None. Anim's three asmdefs reference `GE.Survival.Move`.
+
+## For Coder 4
+- In Anim the plough band now reads `MoveBody.Loose` and `Plough`.
+- Packing lives in the ground's edit layer, so a fresh `MovePack` does not clear a path. A tool that resets passes has to unpack the points itself, as `SetSnowStrip` now does.

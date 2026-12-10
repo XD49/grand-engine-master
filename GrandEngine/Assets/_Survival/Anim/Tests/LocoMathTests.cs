@@ -153,20 +153,5 @@ namespace GE.Survival.Anim.Tests
             Assert.AreEqual(0.6f, LocoMath.RunFoot(0.6f, knee, free, 0.5f, 0.4f, 0f), 1e-4f, "walking: the clip as it is");
             Assert.AreEqual(-0.02f, LocoMath.RunFoot(-0.02f, knee, free, 0.5f, 0.4f, 1f), 1e-4f, "on the ground: left alone");
         }
-
-        [Test]
-        public void DragStandIn_FollowsMoveSettingsCurve()
-        {
-            var m = ScriptableObject.CreateInstance<GE.Survival.Move.MoveSettings>();
-            try
-            {
-                float leg = m.player.leg; var c = m.ground.snow;
-                Assert.AreEqual(1f, SnowDragStandIn.ShareAt(m, 0f), 1e-4f, "no snow: full speed");
-                for (int k = 0; k < c.Length; k++) Assert.AreEqual(c[k].speed, SnowDragStandIn.ShareAt(m, c[k].ratio * leg), 1e-4f, $"curve point {k}");
-                Assert.Less(SnowDragStandIn.ShareAt(m, 0.75f), SnowDragStandIn.ShareAt(m, 0.45f), "deeper is slower");
-                Assert.AreEqual(1f, SnowDragStandIn.ShareAt(null, 0.75f), 1e-4f, "no settings: no drag");
-            }
-            finally { Object.DestroyImmediate(m); }
-        }
     }
 }

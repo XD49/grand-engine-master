@@ -28,6 +28,7 @@ namespace GE.Survival.Anim
         public float KneeHeight, AnkleHeight;
         // 3b deep snow: plough share now (0 = step over, 1 = plough), the share of running now (6), and for the check: the most
         // a knee rose over its hip (m), the most a swinging sole rose over its ground (share of the knee height)
+        public System.Func<float> PushLoose; // S0-MOVE: the loose snow the mover pushes through (null without its rules)
         public float Plough, RunShare, KneeOverHipMax = -9f, SoleOverKneeMax;
         public void ResetLegMeasure() { KneeOverHipMax = -9f; SoleOverKneeMax = 0f; RunFrames = FlightFrames = 0; RunSoleMax = 0f; PitchSum = 0f; PitchMax = -90f; PitchN = 0; }
         // 6, for the check: the torso's lean (hips to neck) forward of the rest pose, degrees, now / summed / most; running frames,
@@ -137,6 +138,9 @@ namespace GE.Survival.Anim
             {
                 var ahead = root + fwd * s.snow.lookAhead;
                 sinkTarget = Mathf.Max(SnowSink(root.x, root.z), SnowSink(ahead.x, ahead.z));
+                // with S0-MOVE's rules on the mover, the snow under the body is already packed by its own pass: the legs wade
+                // through what the mover pushes into (its loose read under the footprint and ahead), the same number that slows it
+                if (PushLoose != null) sinkTarget = Mathf.Max(sinkTarget, PushLoose());
             }
             sink = LocoMath.Damp(sink, sinkTarget, s.snow.damp, dt); SinkHere = sink;
             // 3b: deeper than the foot can clear (loose depth over the knee height): plough instead of stepping over

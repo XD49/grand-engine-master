@@ -19,7 +19,7 @@ namespace GE.Survival.Anim
         public SurvivalValley Valley => valley;
         public BodyRig Body { get; private set; }
         public FootSlideMeter Meter { get; private set; }
-        public SnowDragStandIn Drag { get; private set; } // the deep-snow speed stand-in (null when the walker has its own rules)
+        public GE.Survival.Move.MoveBody Move { get; private set; } // S0-MOVE's rules on the walker (null when off or it has its own)
         public bool ShowHud = true;
 
         // the bodies F7 cycles through: the reference body first, then the settings' test bodies (same controller, same code)
@@ -38,7 +38,7 @@ namespace GE.Survival.Anim
             look = valley.GetComponentInChildren<SurvivalLook>();
             SyncFirm();
             BindPrints();
-            SyncDrag();
+            SyncMove();
             SetBody(DefaultIndex);
         }
 
@@ -73,12 +73,29 @@ namespace GE.Survival.Anim
             if (valley.Chunks && valley.Chunks.CollideOnFirm != on) valley.Chunks.SetCollideOnFirm(on);
         }
 
-        // until Core's walker slows in deep snow: S0-MOVE's snow speed on a walker that has no rules of its own
-        void SyncDrag()
+        // S0-MOVE-4's rules on the walker (Coder 4's list): the speed in loose snow under the footprint, the plough drag, effort and
+        // stamina, packing the path. The player's spec is a copy of MoveSettings' with this body's own hip height as its leg (no
+        // typed number). The fine layer is Anim's own: Move does not get it (its disc cut would wipe the foot prints; the plough
+        // trench is cut by the feet here)
+        GE.Survival.Move.MovePack movePack;
+        void SyncMove()
         {
-            if (Drag == null && settings.snow.dragStandIn && settings.move && valley.Player.Rules == null && valley.Ground is IFirmGround fg)
-                valley.Player.Rules = Drag = new SnowDragStandIn { Move = settings.move, Ground = fg };
-            if (Drag != null) Drag.Ground = valley.Ground as IFirmGround; // a rebuilt valley is a new ground
+            if (Move == null && settings.snow.moveRules && settings.move && valley.Player.Rules == null)
+            {
+                Move = valley.Player.GetComponent<GE.Survival.Move.MoveBody>(); if (!Move) Move = valley.Player.gameObject.AddComponent<GE.Survival.Move.MoveBody>();
+                Move.Settings = settings.move; Move.Spec = settings.move.player.Copy(); Move.ResetStamina();
+                valley.Player.Rules = Move;
+            }
+            if (Move == null) return;
+            if (Move.Data != valley.Ground) { Move.Data = valley.Ground; Move.Pack = movePack = new GE.Survival.Move.MovePack(valley.Ground); } // a rebuilt valley is a new ground
+            if (Body && Body.LegLength > 0f) Move.Spec.leg = Body.LegLength + Body.AnkleHeight;
+            if (Body && Body.PushLoose == null) { var m = Move; Body.PushLoose = () => m && m.enabled ? m.Loose : 0f; }
+        }
+        // a fresh pass for the checks: no packed path, full stamina
+        public void ResetMove()
+        {
+            if (Move == null) return;
+            Move.Pack = movePack = new GE.Survival.Move.MovePack(valley.Ground); Move.ResetStamina();
         }
 
         // F8: the neutral review light (bright overcast, light grey ground, no fog) or the valley's own dusk look
@@ -136,7 +153,7 @@ namespace GE.Survival.Anim
         public void ClearPrints()
         {
             if (Prints) Prints.SetDrawn(false);
-            pressed.Clear(); PrintCount = 0; TrenchPresses = 0; BindPrints();
+            pressed.Clear(); PrintCount = 0; TrenchPresses = 0; BindPrints(); ResetMove();
             if (Prints) Prints.SetDrawn(true);
         }
         // the fine layer on the valley's ground, in the look shown now (a new ground or a new look starts it empty)
@@ -155,7 +172,7 @@ namespace GE.Survival.Anim
             if (!Body) return;
             Body.Ground = valley.Ground; // a rebuilt valley is a new ground
             if (settings.snow.finePrints && (!Prints || Prints.Data != valley.Ground)) { pressed.Clear(); PrintCount = 0; BindPrints(); }
-            SyncFirm(); SyncDrag();
+            SyncFirm(); SyncMove();
             var k = Keyboard.current; if (k == null) return;
             var L = settings.layers;
             if (k.f1Key.wasPressedThisFrame) L.stride = !L.stride;
@@ -204,7 +221,7 @@ namespace GE.Survival.Anim
             string On(bool b) => b ? "on" : "off";
             GUI.Label(new Rect(12, 10, 1300, 22), $"F1 stride {On(L.stride)}   F2 feet {On(L.feet)}   F3 snow {On(L.snow)}   F4 lean {On(L.lean)}   F5 stride length {On(settings.stride.strideLength)} (off = cadence only)   F6 foot lock {On(L.lockFeet)}");
             GUI.Label(new Rect(12, 30, 1300, 22), $"F7 body: {BodyName}   F8 review light {On(ReviewLight)}   F9 arms clear the coat {On(L.arms)} (upper arms out {Body.ArmL:0} / {Body.ArmR:0}°)   H hides this");
-            GUI.Label(new Rect(12, 70, 1300, 22), $"F10 deep snow gait {On(L.plough)} (plough {Body.Plough:0.00}, loose {Body.SinkHere / Mathf.Max(0.01f, Body.LegLength):0.00} of the leg)   F11 heavy run {On(L.heavyRun)}   - / = load {settings.feel.load:0.00}   F12 plough clip (UAL 2 zombie walk) {On(L.ploughClip)}   T texture: {TextureName}{(Drag != null ? $"   deep-snow speed (S0-MOVE curve stand-in) x{Drag.Share:0.00}" : "")}");
+            GUI.Label(new Rect(12, 70, 1300, 22), $"F10 deep snow gait {On(L.plough)} (plough {Body.Plough:0.00}, loose {Body.SinkHere / Mathf.Max(0.01f, Body.LegLength):0.00} of the leg)   F11 heavy run {On(L.heavyRun)}   - / = load {settings.feel.load:0.00}   F12 plough clip (UAL 2 zombie walk) {On(L.ploughClip)}   T texture: {TextureName}{(Move != null ? $"   S0-MOVE speed x{Move.SpeedShare:0.00}, plough drag {Move.Plough:0.00}, stamina {Move.Stamina:0}" : "")}");
             GUI.Label(new Rect(12, 50, 1100, 22), $"speed {valley.Player.Speed:0.0} m/s   gait {Body.GaitParam:0.00}   cadence x{Body.Rate:0.00}   stride x{Body.Warp:0.00}   hips -{Body.HipDrop:0.00} m   sink {Body.SinkHere:0.00} m{(Body.CoreFirm ? " (Core loose snow)" : "")}   lean {Body.LeanDeg:0}°   foot slide {Meter.MeanSlide:0.00} m/s");
         }
     }

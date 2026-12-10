@@ -114,7 +114,7 @@ namespace GE.Survival.Anim
         [Tooltip("3b: at full plough the body leans this much more forward, degrees, and the shoulders twist with the stride this much, degrees (the torso works)")] public float ploughLeanDeg = 10f, ploughTwistDeg = 7f;
         [Tooltip("3b: ploughing feet cut a trench as they drag through the snow (Core's fine layer, down to the sole), not only prints where they plant")] public bool ploughTrench = true;
         [Tooltip("3b: the trench a ploughing leg cuts: half width as a share of ankle-to-ball (the shin and the knee push the snow aside, wider than the boot)")] public float ploughWidthShare = 0.8f;
-        [Tooltip("Stand-in until Core slows the walker in deep snow (Coder 4, survival/move4): when the walker has no movement rules, its speed follows S0-MOVE's snow curve (MoveSettings.ground.snow, by loose depth / the player's leg), so the plough plays at a true speed. Off = the walker keeps its own (barely slowed) speed")] public bool dragStandIn = true;
+        [Tooltip("S0-MOVE-4's rules on the walker (MoveBody with `move`: loose snow under the footprint, plough drag, stamina, packing), so the deep-snow gait plays at the game's true speed. Off = Core's old walker slowdown (none under 0.5 m)")] public bool moveRules = true;
     }
 
     // 6 and the load: how heavy the body moves. The game may drive `load` later (pack weight, fatigue)

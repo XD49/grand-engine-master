@@ -23,9 +23,9 @@ MonoBehaviour:
     heavyRun: 1
     ploughClip: 0
   stride:
-    walkClipSpeed: 0.88706774
-    runClipSpeed: 6.0999694
-    sprintClipSpeed: 8.76966
+    walkClipSpeed: 0.83373624
+    runClipSpeed: 6.1286364
+    sprintClipSpeed: 8.810873
     ploughClipSpeed: 0.9530597
     idleFadeShare: 0.5
     minRate: 0.6
@@ -77,7 +77,7 @@ MonoBehaviour:
     ploughTwistDeg: 7
     ploughTrench: 1
     ploughWidthShare: 0.8
-    dragStandIn: 1
+    moveRules: 1
   lean:
     perSlopeDeg: 0.35
     downhillShare: 0.5
