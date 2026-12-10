@@ -7,7 +7,9 @@
         "GE.Survival.Dig",
         "GE.Survival.Dig2",
         "GE.Survival.Snow",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
