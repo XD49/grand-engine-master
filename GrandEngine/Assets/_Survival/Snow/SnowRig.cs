@@ -122,6 +122,7 @@ namespace GE.Survival.Snow
             // the number at the player's chest
             var p = valley.Player.transform.position;
             Now = ReadingAt(p);
+            valley.Player.Wind = WindToward * Now.WindMs; // MOVE-LOAD: the wind the body walks in (shelter counted)
             // SNOW-UI-1: the HUD shows a few seconds' average, not the raw number every frame
             float now = Time.unscaledTime; avgFelt.Window = avgOpen.Window = avgHere.Window = settings.hud.averageSeconds;
             float prev = float.IsNaN(smoothFelt) ? Now.FeltC : smoothFelt;
@@ -350,7 +351,7 @@ namespace GE.Survival.Snow
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             big = Label(cv.transform, font, 40, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -18f), new Vector2(600f, 60f)); big.supportRichText = true;
             signs = Label(cv.transform, font, 20, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(700f, 30f));
-            info = Label(cv.transform, font, 16, TextAnchor.UpperRight, new Vector2(1f, 1f), new Vector2(-16f, -14f), new Vector2(520f, 60f));
+            info = Label(cv.transform, font, 16, TextAnchor.UpperRight, new Vector2(1f, 1f), new Vector2(-16f, -14f), new Vector2(520f, 84f)); // MOVE-LOAD: a third line, the move factors
             help = Label(cv.transform, font, 15, TextAnchor.LowerLeft, new Vector2(0f, 0f), new Vector2(16f, 14f), new Vector2(760f, 60f));
             help.text = "WASD walk  Shift sprint  mouse look  |  1 calm  2 snowfall  3 blizzard  [ ] turn wind  T time x1/x10/x60\nQ shovel (hold)  F light the fire here  R fresh snow  H hide this";
         }
@@ -378,7 +379,8 @@ namespace GE.Survival.Snow
             if (r.ChillC > 1f) s.Append("wind chill −").Append(Mathf.RoundToInt(r.ChillC)).Append("°   ");
             if (r.HeatC > 0.5f) s.Append("fire +").Append(Mathf.RoundToInt(r.HeatC)).Append("°   ");
             signs.text = s.ToString();
-            info.text = $"{WeatherLabel()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm" + (valley.Player.CrustHere >= 0.01f ? $" on {valley.Player.CrustHere * 100f:0} cm crust" : "");
+            info.text = $"{WeatherLabel()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm" + (valley.Player.CrustHere >= 0.01f ? $" on {valley.Player.CrustHere * 100f:0} cm crust" : "")
+                + (string.IsNullOrEmpty(valley.Player.MoveNote) ? "" : "\n" + valley.Player.MoveNote); // MOVE-LOAD: why you are slow, its own line
         }
 
         // S0-FIRE JOB 3: the weather line tells the truth. A scene can add wind on top of the preset (Survival_Fire's rising wind),
