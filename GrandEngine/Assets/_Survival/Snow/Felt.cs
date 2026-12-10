@@ -32,11 +32,12 @@ namespace GE.Survival.Snow
         public struct Reading
         {
             public float AirC, WindMs, Shelter, ChillC, HeatC, FeltC;
+            public float OpenWindMs; // the wind at this height with no shelter (shown only: SNOW-UI-1)
         }
         public static Reading At(FeltSettings s, float floorAirC, float openWindMs, float y, float shelter, float heatC)
         {
             var r = new Reading { Shelter = Mathf.Clamp01(shelter), HeatC = heatC };
-            r.AirC = Air(s, floorAirC, y); r.WindMs = Wind(s, openWindMs, y, shelter);
+            r.AirC = Air(s, floorAirC, y); r.WindMs = Wind(s, openWindMs, y, shelter); r.OpenWindMs = Wind(s, openWindMs, y, 0f);
             float wc = WindChill(r.AirC, r.WindMs); r.ChillC = r.AirC - wc;
             r.FeltC = wc + heatC;
             return r;

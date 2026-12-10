@@ -38,6 +38,9 @@ namespace GE.Survival.Snow
         GroundData bound; Transform root, fireGo; Light fireLight; ParticleSystem flakes; ParticleSystem.EmissionModule flakeEm;
         ParticleSystem.VelocityOverLifetimeModule flakeVel; Material flakeMat; Texture2D flakeTex;
         Text big, signs, info, help; Canvas hud; float stepAcc, walked, scoopAt, smoothFelt = float.NaN; int foot; Vector3 lastPos;
+        readonly TimeAverage avgFelt = new TimeAverage(3f), avgOpen = new TimeAverage(3f), avgHere = new TimeAverage(3f); int shownFelt = int.MinValue;
+        public float ShownFeltC => smoothFelt; public float ShownOpenMs => avgOpen.Value; public float ShownHereMs => avgHere.Value; // the HUD's averages (SNOW-UI-1)
+        public string HudBig => big ? big.text : ""; public string HudSigns => signs ? signs.text : ""; public string HudInfo => info ? info.text : "";
 
         public Vector2 WindToward => WeatherState.Toward(WindDeg);
 
@@ -91,8 +94,10 @@ namespace GE.Survival.Snow
             // the number at the player's chest
             var p = valley.Player.transform.position;
             Now = ReadingAt(p);
-            if (float.IsNaN(smoothFelt)) smoothFelt = Now.FeltC;
-            float prev = smoothFelt; smoothFelt = Mathf.Lerp(smoothFelt, Now.FeltC, 1f - Mathf.Exp(-rdt / 0.6f));
+            // SNOW-UI-1: the HUD shows a few seconds' average, not the raw number every frame
+            float now = Time.unscaledTime; avgFelt.Window = avgOpen.Window = avgHere.Window = settings.hud.averageSeconds;
+            float prev = float.IsNaN(smoothFelt) ? Now.FeltC : smoothFelt;
+            smoothFelt = avgFelt.Add(now, Now.FeltC, rdt); avgOpen.Add(now, Now.OpenWindMs, rdt); avgHere.Add(now, Now.WindMs, rdt);
             if (rdt > 0f) Trend = Mathf.Lerp(Trend, (smoothFelt - prev) / rdt, 1f - Mathf.Exp(-rdt / 0.8f));
             Hud();
         }
@@ -281,7 +286,7 @@ namespace GE.Survival.Snow
             hud.renderMode = RenderMode.ScreenSpaceCamera; hud.planeDistance = 0.5f; var cv = hud;
             var sc = cv.gameObject.AddComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1280f, 720f);
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            big = Label(cv.transform, font, 40, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -18f), new Vector2(600f, 60f));
+            big = Label(cv.transform, font, 40, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -18f), new Vector2(600f, 60f)); big.supportRichText = true;
             signs = Label(cv.transform, font, 20, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(700f, 30f));
             info = Label(cv.transform, font, 16, TextAnchor.UpperRight, new Vector2(1f, 1f), new Vector2(-16f, -14f), new Vector2(520f, 60f));
             help = Label(cv.transform, font, 15, TextAnchor.LowerLeft, new Vector2(0f, 0f), new Vector2(16f, 14f), new Vector2(760f, 60f));
@@ -300,14 +305,18 @@ namespace GE.Survival.Snow
         void Hud()
         {
             if (!big) return;
-            var r = Now; float tr = Trend, th = settings.felt.trendPerSecond;
-            big.text = "feels like " + Deg(r.FeltC) + (tr > th ? "  ↑" : tr < -th ? "  ↓" : "");
+            var r = Now; float tr = Trend, th = settings.felt.trendPerSecond; var hs = settings.hud;
+            // SNOW-UI-1: the shown number is the few seconds' average, held against flicker at the half degree
+            shownFelt = shownFelt == int.MinValue ? Mathf.RoundToInt(smoothFelt) : SnowHud.Hold(shownFelt, smoothFelt, hs.holdBand);
+            var cam = valley.Camera ? valley.Camera.Cam : null; float view = cam ? cam.transform.eulerAngles.y : valley.Player.transform.eulerAngles.y;
+            string wind = hs.showWind ? "   <size=20>" + SnowHud.Wind(hs, avgOpen.Value, avgHere.Value, SnowHud.From(WindDeg, view)) + "</size>" : "";
+            big.text = "feels like " + Deg(shownFelt) + (tr > th ? "  ↑" : tr < -th ? "  ↓" : "") + wind;
             var s = new System.Text.StringBuilder();
-            if (r.ChillC > 1f) s.Append("wind −").Append(Mathf.RoundToInt(r.ChillC)).Append("°   ");
-            if (r.Shelter > 0.25f) s.Append("shelter ").Append(Mathf.RoundToInt(r.Shelter * 100f)).Append("%   ");
+            // ° is only ever a temperature now; the wind's way is said in words, and shelter shows as wind before -> after
+            if (r.ChillC > 1f) s.Append("wind chill −").Append(Mathf.RoundToInt(r.ChillC)).Append("°   ");
             if (r.HeatC > 0.5f) s.Append("fire +").Append(Mathf.RoundToInt(r.HeatC)).Append("°   ");
             signs.text = s.ToString();
-            info.text = $"{Weather.Kind.ToString().ToLower()}  air {Deg(r.AirC)}  wind {r.WindMs:0} m/s toward {WindDeg:0}°\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm";
+            info.text = $"{Weather.Kind.ToString().ToLower()}  air {Deg(r.AirC)}\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm";
         }
     }
 }
