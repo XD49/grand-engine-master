@@ -20,7 +20,7 @@ namespace GE.Survival.Core
         [Tooltip("The slow drift over the whole world is on")] public bool on = true;
         [Tooltip("Coarse cell, m (rounded to whole ground points)")] public float cell = 4f;
         [Tooltip("One full pass is spread over about this many real seconds")] public float passSeconds = 10f;
-        [Tooltip("The most the drift may take of one frame, ms (redrawing the loaded pieces gets the same again)")] public float budgetMs = 0.12f;
+        [Tooltip("The most the drift may take of one frame, ms (redrawing the loaded pieces gets the same again)")] public float budgetMs = 0.08f;
         [Tooltip("A pass covers at most this much game time, s (more waits for the next pass)")] public float maxPassGameS = 7200f;
         [Tooltip("A loaded ground point is redrawn once its loose snow moved this much, m")] public float writeStep = 0.01f;
         [Tooltip("The wind's speed-up up a windward slope on this coarse grid (the fine drift's is 1.6): above about 0.5 it grows 8 m ripples here")] public float windwardBoost = 0f;
@@ -62,6 +62,7 @@ namespace GE.Survival.Core
         public float LastPassMs { get; private set; }     // the work of the last whole pass, ms
         public float FrameMs { get; private set; }        // this frame's work, ms
         public float WorstFrameMs;                        // the checks reset it
+        public float WorstUnitMs; public string WorstUnitWhat = ""; // the slowest single unit of work (the checks reset it)
         public float PutBack { get; private set; }        // snow blown out over the downwind edge and put back, all passes (m x cells)
         public float Waiting => acc;                       // game time not yet in a pass, s
 
@@ -69,7 +70,7 @@ namespace GE.Survival.Core
 
         public WorldDrift(Vector2 origin, int nx, int nz, float cell)
         {
-            Origin = origin; Nx = nx; Nz = nz; Cell = cell; Grid = new DriftGrid(nx, nz, cell); Born = new float[nx * nz];
+            Origin = origin; Nx = nx; Nz = nz; Cell = cell; Grid = new DriftGrid(nx, nz, cell) { ShelterCellsPerUnit = ShelterCells }; Born = new float[nx * nz];
         }
         public int Index(int i, int j) => j * Nx + i;
 
@@ -88,7 +89,8 @@ namespace GE.Survival.Core
         public double Total() => Grid.TotalSnow();
         public double BornTotal() { double s = 0; foreach (var b in Born) s += b; return s; }
         public bool Busy => Grid.Busy || publishRow >= 0;
-        int Units => 7 * Nz + 2; // rows of one pass: fall, shelter, sweep start, sweep, two relax, then the view (two rows each)
+        const int ShelterCells = 48; // shelter work per unit: a 250-cell row is ~0.1 ms in the editor, 48 cells ~0.02
+        int Units => Nz * (6 + (Nx + ShelterCells - 1) / ShelterCells) + 2; // units of one pass: fall, shelter (pieces of rows), sweep start, sweep, two relax, the view (two rows)
         int publishRow = -1; float[] pubScale, pubAdd, pubD, pubDx; public bool SmoothView = true;
 
         // every frame. gameDt: game seconds this frame (time-scaled). realDt: real seconds (paces the pass).
@@ -105,11 +107,14 @@ namespace GE.Survival.Core
             int want = Mathf.Max(1, (int)quota); quota = Mathf.Max(0f, quota - want);
             if (acc > s.maxPassGameS) want = int.MaxValue; // behind (a fast time scale): the whole budget every frame
             sw.Restart(); bool done = false;
+            double t0 = 0;
             for (int u = 0; u < want && !done; u++)
             {
-                if (publishRow < 0) { if (Grid.Work(1)) Finish(false); }
+                string what = publishRow < 0 ? "work" : "publish";
+                if (publishRow < 0) { if (Grid.Work(1)) { Finish(false); what = "finish"; } }
                 else done = PublishRow();
-                if (sw.Elapsed.TotalMilliseconds >= s.budgetMs) break;
+                double t1 = sw.Elapsed.TotalMilliseconds; if (t1 - t0 > WorstUnitMs) { WorstUnitMs = (float)(t1 - t0); WorstUnitWhat = what; } t0 = t1;
+                if (t1 >= s.budgetMs) break;
             }
             FrameMs = (float)sw.Elapsed.TotalMilliseconds; passMs += FrameMs; WorstFrameMs = Mathf.Max(WorstFrameMs, FrameMs);
             if (done) LastPassMs = passMs;

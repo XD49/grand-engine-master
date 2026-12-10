@@ -18,7 +18,7 @@ namespace GE.Survival.World.EditorTools
         const string Dir = "../reports/playtest/2026-12-11_worlddrift/", Frames = "Logs/worlddrift_frames/";
         const double Day = 24 * 3600.0, FrameEvery = 20 * 60.0; // a time-lapse frame every 20 game minutes
         static bool running; static int phase, frames, shot; static double t0, nextFrame; static string slotBefore; static WorldSettings asset;
-        static Vector3 ridge, camAt, camLook; static readonly List<float> cost = new List<float>(), frameMs = new List<float>();
+        static Vector3 ridge, camAt, camLook; static readonly List<float> cost = new List<float>(), frameMs = new List<float>(), drift = new List<float>(), redraw = new List<float>(); static int gc0;
         static float[] before; static readonly List<string> captions = new List<string>();
 
         [MenuItem("Survival/Check world drift (a day of wind)")]
@@ -72,9 +72,9 @@ namespace GE.Survival.World.EditorTools
                     before = Depths(w); Map(w, "0_depth_before.png", before, null);
                     Shot(w, Dir + "before_lee.png", 1600, 900);
                     Debug.Log($"SURV drift start: {w.WorldDrift.Nx}x{w.WorldDrift.Nz} cells of {w.WorldDrift.Cell} m, loose {w.WorldDrift.Total() * w.WorldDrift.Cell * w.WorldDrift.Cell:0} m3");
-                    w.SetTimeScale(1440f); w.WorldDrift.WorstFrameMs = 0f; w.WorstRefreshMs = 0f; nextFrame = 0; phase = 2; return;
+                    w.SetTimeScale(1440f); w.WorldDrift.WorstFrameMs = 0f; w.WorstRefreshMs = 0f; w.WorldDrift.WorstUnitMs = 0f; w.WorstRowMs = 0f; gc0 = System.GC.CollectionCount(0); drift.Clear(); redraw.Clear(); nextFrame = 0; phase = 2; return;
                 case 2: // a day of wind
-                    cost.Add(w.WorldDrift.FrameMs + w.RefreshMs); frameMs.Add(Time.unscaledDeltaTime * 1000f);
+                    cost.Add(w.WorldDrift.FrameMs + w.RefreshMs); drift.Add(w.WorldDrift.FrameMs); redraw.Add(w.RefreshMs); frameMs.Add(Time.unscaledDeltaTime * 1000f);
                     if (w.WorldDrift.GameSeconds >= nextFrame)
                     {
                         Shot(w, Frames + $"f{shot:00000}.jpg", 1280, 720);
@@ -96,12 +96,13 @@ namespace GE.Survival.World.EditorTools
 
         static void Report(SurvivalWorld w)
         {
-            var d = w.WorldDrift; cost.Sort(); frameMs.Sort();
+            var d = w.WorldDrift; cost.Sort(); frameMs.Sort(); drift.Sort(); redraw.Sort();
             float P(List<float> l, float q) => l.Count == 0 ? 0f : l[Mathf.Min(l.Count - 1, (int)(q * (l.Count - 1)))];
             double born = d.BornTotal(), now = d.Total(); float a = d.Cell * d.Cell;
             Debug.Log($"SURV drift result: {d.GameSeconds / 3600.0:0.0} game h in {d.Passes} passes ({cost.Count} frames, {cost.Count / 60f:0} s at 60 fps); " +
                 $"cost per frame (drift + redraw) p50 {P(cost, 0.5f):0.000} p99 {P(cost, 0.99f):0.000} max {P(cost, 1f):0.000} ms; drift worst {d.WorstFrameMs:0.000}, redraw worst {w.WorstRefreshMs:0.000}; " +
                 $"a whole pass {d.LastPassMs:0.0} ms; game frame p50 {P(frameMs, 0.5f):0.0} p99 {P(frameMs, 0.99f):0.0} ms; " +
+                $"drift p99 {P(drift, 0.99f):0.000}, redraw p99 {P(redraw, 0.99f):0.000} ms; slowest unit {d.WorstUnitMs:0.000} ms ({d.WorstUnitWhat}), slowest redraw row {w.WorstRowMs:0.000} ms ({w.WorstRowWhat}); GC gen0 collections {System.GC.CollectionCount(0) - gc0}; " +
                 $"loose snow {born * a:0.0} -> {now * a:0.0} m3 (put back at the downwind edge {d.PutBack * a:0.0} m3); pieces redrawn {w.RefreshedPieces}");
         }
 

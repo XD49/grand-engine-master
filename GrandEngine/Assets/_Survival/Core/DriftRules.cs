@@ -89,12 +89,14 @@ namespace GE.Survival.Core
         // run in the order of one Step (Fall, ShelterAndCarry, Sweep, Slide), so a sliced step gives exactly the same snow.
         public bool Busy => phase != Phase.Idle;
         enum Phase { Idle, Fall, Shelter, SweepStart, Sweep, Relax1, Relax2 }
-        Phase phase; int row; DriftParams ps; float pdt, pwind, pfall; Vector2 pdir;
+        Phase phase; int row, col; DriftParams ps;
+        // WORLD-DRIFT: cells of shelter work per unit (it is the dearest phase: each cell looks upwind). 0 = a whole row (the fine window)
+        public int ShelterCellsPerUnit; float pdt, pwind, pfall; Vector2 pdir;
 
         public void Begin(in DriftParams s, float dt, Vector2 windToward, float windMs, float fallMs)
         {
             ps = s; pdt = dt; pwind = windMs; pfall = fallMs; pdir = WindDir(windToward);
-            phase = dt <= 0f ? Phase.Idle : fallMs > 0f ? Phase.Fall : Phase.Shelter; row = 0;
+            phase = dt <= 0f ? Phase.Idle : fallMs > 0f ? Phase.Fall : Phase.Shelter; row = 0; col = 0;
         }
         public void Abort() { phase = Phase.Idle; }
 
@@ -106,7 +108,13 @@ namespace GE.Survival.Core
                 switch (phase)
                 {
                     case Phase.Fall: FallRow(ps, pdt, pfall, row); if (++row >= Nz) { phase = Phase.Shelter; row = 0; } break;
-                    case Phase.Shelter: ShelterAndCarry(ps, pdir, pwind, row, row + 1); if (++row >= Nz) { phase = Phase.SweepStart; row = 0; } break;
+                    case Phase.Shelter:
+                        {
+                            int c1 = ShelterCellsPerUnit > 0 ? Mathf.Min(Nx, col + ShelterCellsPerUnit) : Nx;
+                            ShelterAndCarry(ps, pdir, pwind, row, row + 1, col, c1);
+                            col = c1; if (col >= Nx) { col = 0; if (++row >= Nz) { phase = Phase.SweepStart; row = 0; } }
+                        }
+                        break;
                     case Phase.SweepStart: SweepBegin(ps, pdt, pdir, false); phase = Phase.Sweep; row = 0; break;
                     case Phase.Sweep:
                         {
@@ -138,10 +146,11 @@ namespace GE.Survival.Core
         }
 
         // 1 + 2. shelter and what the wind can carry, rows j0..j1-1 (each cell reads only, so rows may run on several threads)
-        public void ShelterAndCarry(in DriftParams s, Vector2 dir, float windMs, int j0, int j1)
+        public void ShelterAndCarry(in DriftParams s, Vector2 dir, float windMs, int j0, int j1) => ShelterAndCarry(s, dir, windMs, j0, j1, 0, Nx);
+        public void ShelterAndCarry(in DriftParams s, Vector2 dir, float windMs, int j0, int j1, int i0, int i1)
         {
             float fullTan = Mathf.Tan(Mathf.Clamp(s.shelterFullDeg, 0.5f, 80f) * Mathf.Deg2Rad);
-            for (int j = j0; j < j1; j++) for (int i = 0; i < Nx; i++)
+            for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++)
             {
                 int k = Index(i, j);
                 if (Blocked[k]) { Shelter[k] = 1f; Carry[k] = 0f; continue; }

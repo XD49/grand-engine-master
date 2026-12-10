@@ -161,6 +161,7 @@ namespace GE.Survival.World
         public float TimeScale { get; private set; } = 1f;
         public float RefreshMs { get; private set; }    // this frame's redraw of loaded pieces, ms
         public float WorstRefreshMs;                    // the checks reset it
+        public float WorstRowMs; public string WorstRowWhat = "";
         public int RefreshedPieces { get; private set; }
         BornSnowMap driftMap; int scaleIx; PieceView refreshing; int refreshRow, refreshVersion;
         readonly System.Diagnostics.Stopwatch refreshSw = new System.Diagnostics.Stopwatch();
@@ -191,13 +192,14 @@ namespace GE.Survival.World
         public void RefreshPieces(float budgetMs)
         {
             var v = Gen.Drift; RefreshMs = 0f; if (v == null) return;
-            refreshSw.Restart(); float step = settings.worldDrift.writeStep;
+            refreshSw.Restart(); float step = settings.worldDrift.writeStep; double rowT0 = 0;
             while (refreshSw.Elapsed.TotalMilliseconds < budgetMs)
             {
                 if (refreshing == null || !refreshing.Live)
                 {
                     refreshing = null;
                     foreach (var p in Stream.Loaded) if (p.Live && p.Data.DriftVersion != v.Version) { refreshing = p; break; }
+                    rowT0 = refreshSw.Elapsed.TotalMilliseconds;
                     if (refreshing == null) break;
                     refreshRow = 0; refreshVersion = v.Version;
                 }
@@ -209,7 +211,11 @@ namespace GE.Survival.World
                     int n = g.Index(i, j);
                     if (g.RegenerateLoose(n, v.Loose(x, z, d.BaseLoose[n]), step)) { if (i < i0) i0 = i; i1 = i; }
                 }
+                double tm = refreshSw.Elapsed.TotalMilliseconds;
                 if (i1 >= 0) g.MarkSnowChanged(i0, j, i1, j);
+                double te = refreshSw.Elapsed.TotalMilliseconds;
+                if (te - rowT0 > WorstRowMs) { WorstRowMs = (float)(te - rowT0); WorstRowWhat = $"row {(tm - rowT0):0.000} + mark {(te - tm):0.000} ms, {(i1 >= 0 ? i1 - i0 + 1 : 0)} points changed"; }
+                rowT0 = te;
                 if (refreshRow >= g.Nz) { d.DriftVersion = refreshVersion; refreshing = null; RefreshedPieces++; }
             }
             RefreshMs = (float)refreshSw.Elapsed.TotalMilliseconds; WorstRefreshMs = Mathf.Max(WorstRefreshMs, RefreshMs);
