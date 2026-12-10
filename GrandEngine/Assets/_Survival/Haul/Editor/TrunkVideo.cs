@@ -20,11 +20,12 @@ namespace GE.Survival.Haul.EditorTools
         public const string Frames = "Logs/trunk_frames/";
         public const string Stills = "../reports/playtest/2026-12-11_trunk/";
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, hooked; static double t0;
-        static readonly List<string> results = new List<string>(); static InputSettings oldSettings; static int errors;
+        static readonly List<string> results = new List<string>(); static InputSettings oldSettings, editSettings; static int errors;
 
         public static void Run()
         {
             if (EditorApplication.isPlaying) { Debug.LogError("TRUNKV: stop Play first"); return; }
+            editSettings = InputSystem.settings; // the project's settings, taken in edit mode (a play-mode copy dies with Play)
             running = true; results.Clear(); keys.Clear(); look = Vector2.zero; recording = false; errors = 0;
             System.IO.Directory.CreateDirectory(Stills); System.IO.Directory.CreateDirectory(Frames);
             foreach (var f in System.IO.Directory.GetFiles(Frames)) System.IO.File.Delete(f);
@@ -41,9 +42,19 @@ namespace GE.Survival.Haul.EditorTools
             Time.captureDeltaTime = 0f; recording = false;
             foreach (var r in results) Debug.Log("TRUNKV result " + r);
             Debug.Log($"TRUNKV done ({why}), errors {errors}, frames {frameN}");
+            EditorApplication.playModeStateChanged += HealInput;
             EditorApplication.isPlaying = false;
         }
         static void Log(string s) { results.Add(s); Debug.Log("TRUNKV " + s); }
+        // the project has no Input Settings asset: its settings are an in-memory object that does not outlive Play. Back in edit
+        // mode, give the Input System fresh default settings (else the next Play asserts "InputSettings has lost its native object").
+        static void HealInput(PlayModeStateChange c)
+        {
+            if (c != PlayModeStateChange.EnteredEditMode) return; EditorApplication.playModeStateChanged -= HealInput;
+            var cur = InputSystem.settings; if (cur && EditorUtility.IsPersistent(cur)) return;
+            var fresh = ScriptableObject.CreateInstance<InputSettings>(); fresh.hideFlags = HideFlags.HideAndDontSave; InputSystem.settings = fresh;
+            Debug.Log("TRUNKV input settings put back (fresh defaults)");
+        }
 
         struct TvEarly { } struct TvLate { }
         static void Hook(bool on)
@@ -184,7 +195,7 @@ namespace GE.Survival.Haul.EditorTools
             var v = o.Valley; var g = o.Snow.Field.Data;
             kb = Keyboard.current ?? InputSystem.AddDevice<Keyboard>(); mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
             InputSystem.EnableDevice(kb); InputSystem.EnableDevice(mouse); kb.MakeCurrent(); mouse.MakeCurrent();
-            oldSettings = InputSystem.settings; var mine = Object.Instantiate(oldSettings);
+            oldSettings = editSettings ? editSettings : InputSystem.settings; var mine = Object.Instantiate(oldSettings);
             mine.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             mine.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             mine.updateMode = InputSettings.UpdateMode.ProcessEventsManually; InputSystem.settings = mine;
