@@ -237,3 +237,11 @@ Our code did the same job on all four. Foot slide, IK miss, hip drop and wading 
 
 ## Textures
 Not here yet. When Art sends textured B (with the hose weights fixed), the swap is to drop the FBX at `Bodies/B/BodyB.fbx` and run `Survival/Import ANIM-1 test bodies`.
+
+# Step 2c (Art's fixed exports, textures, arm spread in degrees): Coder 3, Thu 10 Dec 2026
+- **New exports in:** Art's fixed A, B (hoses and side cables now rigid on UpperChest) and C2 were copied from `ArtSource/Characters/AnimCheck`. All three are valid Humanoids again, with no per-body numbers (A 52/55, B 34/55, C2 34/55 bones).
+- **Textures:** the import now builds one URP Lit material per body from the `_basecolor.png` beside the FBX and remaps the FBX's material to it (`Body*_mat.mat`). A and B are textured. C2 has no texture and stays grey. A and B use the same 2048 map.
+- **Arm spread, in degrees:** our measured spread (hands out by the torso width over the reference's) works out to **A 12.6 / 12.5°, B 12.8 / 12.6°, C2 15.3 / 15.5° (capped)**. Art's Blender test found 10° fixed the jog and sprint. So it is the same fix, derived from each avatar's chest width, done in code (F9) rather than in the Avatar muscle range. The muscle-range route would change the clip's whole arm swing, not just push it out.
+- **Before/after on B in the review light:** `bodies/B_6_run_front_arms_OFF.png` → `_ON.png`. With OFF, the right forearm and fist tuck against the belt pouches. With ON, both hands swing clear of the coat.
+- **Numbers (rerun on the new exports):** slide 0.000 on all four bodies, IK miss 0, toe walking down +0.009 to +0.012. Forearm into torso: A 0.031 → 0.000 (33% → 0% of frames), C2 0.083 → 0.041, B 0 → 0 by the ellipse measure. CheckBodies and the full check both PASSED, Play twice SAME. EditMode 695 = 694/0/1.
+- **Frank:** textured B reads very dark in the review light (black gear, the near-white sun at 1.0). That is fine for judging shape. For the dusk look, Art may want a lighter base colour, per the washed-out-look rule.

@@ -125,6 +125,24 @@ namespace GE.Survival.Anim.EditorTools
                     mi.importAnimation = false; mi.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
                     mi.SaveAndReimport(); mi = (ModelImporter)AssetImporter.GetAtPath(path);
                 }
+                // Art's exports carry the base colour only as a PNG beside the FBX (embedded textures come in grey): one URP Lit
+                // material per body with that map, every material of the FBX remapped to it
+                if (n != "reference")
+                {
+                    string png = path.Substring(0, path.Length - 4) + "_basecolor.png";
+                    var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(png);
+                    if (tex)
+                    {
+                        string matPath = path.Substring(0, path.Length - 4) + "_mat.mat";
+                        var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+                        if (!mat) { mat = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(mat, matPath); }
+                        mat.SetTexture("_BaseMap", tex); mat.SetColor("_BaseColor", Color.white); mat.SetFloat("_Smoothness", 0.15f); mat.SetFloat("_Metallic", 0f); EditorUtility.SetDirty(mat);
+                        var names = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Material>().Select(m => m.name).Concat(mi.GetExternalObjectMap().Keys.Where(k => k.type == typeof(Material)).Select(k => k.name)).Distinct().ToList();
+                        foreach (var mn in names) mi.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), mn), mat);
+                        mi.SaveAndReimport(); mi = (ModelImporter)AssetImporter.GetAtPath(path);
+                        Debug.Log($"ANIM body {n}: base colour {tex.name} ({tex.width}x{tex.height}) on {matPath}, remapped {names.Count} material(s): {string.Join(", ", names)}");
+                    }
+                }
                 // the torso is measured from the mesh at run time (arms clear the coat): the mesh must stay readable
                 if (!mi.isReadable) { mi.isReadable = true; mi.SaveAndReimport(); mi = (ModelImporter)AssetImporter.GetAtPath(path); }
                 // C2's automatic map left out bones it has (its rigid parts weight no part to them, so Unity skips them): the
