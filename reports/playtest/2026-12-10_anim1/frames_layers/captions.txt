@@ -1,14 +1,14 @@
 0	Walk 0.7 m/s (slowed, e.g. by snow): cadence only
-104	Walk 0.7 m/s (slowed, e.g. by snow): cadence + stride length
-207	Walk 2.6 m/s (Core's walk): cadence only
-310	Walk 2.6 m/s (Core's walk): cadence + stride length
-413	Layer 1 stride matched to speed: OFF
-507	Layer 1 stride matched to speed: ON
-601	Layer 2 feet on the ground, hips drop: OFF
-695	Layer 2 feet on the ground, hips drop: ON
-789	Layer 3 wading: feet in snow prints, high knees, short steps: OFF
+103	Walk 0.7 m/s (slowed, e.g. by snow): cadence + stride length
+206	Walk 2.6 m/s (Core's walk): cadence only
+309	Walk 2.6 m/s (Core's walk): cadence + stride length
+412	Layer 1 stride matched to speed: OFF
+506	Layer 1 stride matched to speed: ON
+600	Layer 2 feet on the ground, hips drop: OFF
+694	Layer 2 feet on the ground, hips drop: ON
+788	Layer 3 wading: feet in snow prints, high knees, short steps: OFF
 883	Layer 3 wading: feet in snow prints, high knees, short steps: ON
-978	Layer 4 lean with the slope: OFF
-1072	Layer 4 lean with the slope: ON
-1166	Layer 1b foot locking (running): OFF
-1260	Layer 1b foot locking (running): ON
+977	Layer 4 lean with the slope: OFF
+1071	Layer 4 lean with the slope: ON
+1165	Layer 1b foot locking (running): OFF
+1259	Layer 1b foot locking (running): ON
