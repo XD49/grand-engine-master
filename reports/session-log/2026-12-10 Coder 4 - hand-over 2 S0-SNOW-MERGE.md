@@ -11,7 +11,7 @@ Worktree: D:/Game Dev/Dopamine Factory/.claude/worktrees/coder4-tur-1-77b5c4, br
 ## Done since (2026-12-11)
 - 1acb2f21 stages 3+4 Dig A + World (pushed): FineGround.OnTheGrid (tools on the 0.5 m grid, the shovel moves the one layer's snow), Dig2Rig.OneGrid (no rebuild/options/replay, keeps the walker ground + camera snow top, only tool keys), FineMesh hooks nothing on the grid. Suite 748/747/1 skip; Dig3 check PASSED. World tests 10/10 on the layer, no change.
 - WIP commit (stage 5, NOT yet verified): new assembly _Survival/One - OneRig.cs (owns keys 5/6/7 weather, [ ] wind, Y time, F fire, R start over, H help; sets the rig flags), One/Editor/OneSceneTools.cs (MakeAssets done -> Scenes/Survival_One.unity + One/Settings copies, windowRadius 60; Check written: walk/pack/tracks, shovel kept, pick + level, snowfall in/out of the window, 3 presets at x60 with ms, start over, Play twice). SnowRig.SetHelp/HelpShown; Dig2Rig shows "one grid".
-- The first OneSceneTools.Check run was still going at the clear: RUN IT AGAIN first (log lines start ONE; stills in reports/playtest/2026-12-11_s0one/).
+- The first OneSceneTools.Check run was STOPPED unfinished at the clear (only line logged: "ONE OK one grid: Dig on the grid, Move packing + prints on it, Snow drift in a 60 m window, cell 0.5 m (389x489)"); RUN IT AGAIN first (log lines start ONE; stills in reports/playtest/2026-12-11_s0one/).
 - Trunk had no new commits at 2026-12-11 ~00:30; Coder 3's survival/borndrift not pushed yet.
 
 ## Next (order)
