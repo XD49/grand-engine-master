@@ -291,3 +291,104 @@ Not here yet. When Art sends textured B (with the hose weights fixed), the swap 
 
 ## Core changes
 - None. SnowPrints is used as move3 left it.
+
+# Step 2e (the director's notes on the bodies video): Coder 3, Thu 10 Dec 2026
+
+## Watch first
+- `ANIM-1_feel.mp4` (default body A2b, review light). It covers deep snow at 0.30 / 0.50 / 0.75 m with the gait OFF then ON, the code-made plough against the UAL 2 clip, the dark texture against the light one, the run with heavy OFF then ON, and the walk at load 0 / 0.5 / 1.
+- Contact sheets (6 moments per stride) in `feel/`:
+  - `A_deep_<cm>_gait_{OFF|ON}` and `A2_...` for deep snow.
+  - `A2b_plough_{code|clip}_{side|front}` for the plough.
+  - `A2b_run_heavy_{OFF|ON}` and `A_run_heavy_...` for the run.
+  - `A2b_walk_load_{0|50|100}` for the load.
+  - `A2b_texture_{dark|light}` for the texture.
+- `ANIM-1_main.mp4` and `ANIM-1_bodies.mp4` are re-made, and the main one now uses A2b.
+
+## How to play (new keys)
+| Key | What it does |
+|---|---|
+| F7 | Cycles reference, A, A2, A2b, B, C2. Play starts on **A2b** (`defaultBody`). |
+| F10 | Deep snow gait (capped lift + plough). Off = the old high knees. |
+| F11 | Heavy run. |
+| - / = | Pack load / fatigue, 0..1 in quarters (`feel.load`, default 0.5; the game can drive it later). |
+| F12 | UAL 2 plough clip. |
+| T | Light / Art's own texture. |
+
+## (a) Deep snow: "the foot rises too high to be physically possible"
+**Cause:** the old high knees lifted the swinging foot 1.3 × the sink on top of the clip's own swing. In 0.5 m of loose snow the sole rose to **1.9 knee heights** and the knee came **0.37 m over the hip**.
+
+**Fix:**
+- A swinging sole never rises above the standing leg's knee height. The knee bone over the sole is measured from each body's own leg bones in the rest pose.
+- When the loose snow is deeper than the foot can clear, the walk blends into a **plough**:
+  - no lift, and the sole stays under the snow's surface (at most 0.6 of the loose depth over the firm ground);
+  - steps 0.6 of their length;
+  - the body leans 10° more forward, and the shoulders twist up to 7° against the leading leg.
+- The blend is by loose depth over the knee height, from 0.55 (start) to 0.9 (full). No per-body numbers.
+
+**Numbers, 0.5 m loose snow, OFF → ON:**
+
+| body | swinging sole (knee heights) | knee over hip (m) | slide |
+|---|---|---|---|
+| A2 | 1.92 → 0.57 | +0.37 → −0.24 | 0.000 |
+| B | 1.97 → 0.59 | +0.37 → −0.29 | 0.000 |
+| mannequin | 1.68 → 0.50 | +0.32 → −0.26 | 0.000 |
+
+At 0.75 m the same holds: sole 0.56, knee −0.25.
+
+**For Coder 4: where the switch happens.**
+
+| | loose depth / leg length | A2 (leg 0.76 m, knee 0.45 m) |
+|---|---|---|
+| plough starts | **0.31-0.34** | 0.25 m |
+| plough full | **0.51-0.56** | 0.40 m |
+
+Put the extra drag into the movement rule over this same depth / leg band. I did not change Core.
+
+**Frank:**
+- The mover still walks 1.5 m/s in deep snow, so the short plough steps run at the cadence cap (×2.1). It looks busy, not heavy. Once Core slows the walker in deep snow (about 0.5-0.7 m/s at full plough would read right), the cadence drops on its own.
+- Side view in deep snow hides the legs under the snow surface. That is correct, but it is hard to judge. The front sheets show more.
+
+## (b1) Heavy run (F11)
+- Hips bounce **0.23 → 0.12 m**; hips sit lower (0.65-0.77 m over the root instead of 0.64-0.87 m).
+- Steps are 0.85 of their length (shorter flight), and the upper body leans 7° forward.
+- Arms swing 0.6 of the clip's swing.
+- "No foot held" frames: 67% → 58%.
+- **Frank:** the clip's high heel kick behind is still there (`A2b_run_heavy_ON`), and that is most of what still reads as floaty. The next step would be to cap the back foot's height when running, like the deep-snow cap. Not done this round.
+
+## (b2) Walk under a load (- / =)
+- `feel.load` 0..1: the upper body leans forward from the spine (up to 12°), the hips sit up to 3% of the leg lower, steps are up to 8% shorter, and the arms swing up to 35% less.
+- It applies walking and running, and the game can drive it later (pack weight, fatigue).
+
+## Bodies
+- **A2** (A's weights, B's foot joints): Humanoid 52/55, the same foot numbers as A and B. Slide 0.000, toe walking down +0.011, IK miss 0, toes in the ground 0.000.
+- **A2b** (cables cut free): the same. It is the default.
+- Arms on A2b: forearm into the torso 0.145 → 0.061 m, 94% → 46% of frames, at the 20° cap. The coat is wider than an arm swing allows.
+- **Textures:** Art's new real PNGs were re-copied for A, A2, A2b and B. A2/A2b wear `BodyA2_basecolor_light.png` by default; T switches to Art's own dark map. The light map reads grey and sits in the scene (`A2b_texture_light`).
+
+## Item 3: UAL 2 (downloaded by the Lead on the director's yes)
+- `Reference/UAL2_Standard_RM.fbx` and `UAL2_License_CC0.txt` (CC0).
+- 43 clips. The ones that fit:
+
+| want | clip |
+|---|---|
+| trudge / wade | `Zombie_Walk_Fwd_Loop` (0.95 m/s) |
+| loaded walk | `Walk_Carry_Loop` (0.56 m/s, arms carry in front) |
+| tired walk | none made for it; Walk_Carry or the zombie walk come closest |
+| tool swing | `TreeChopping_Loop` (0.97 s); also `Farm_Harvest`, `Melee_Hook`, `Sword_Regular_A/B/C`, `OverhandThrow` |
+| heavy run | none (so the heavy run stays code-made) |
+
+- The zombie walk is now blended into the walk slot by a `Plough` parameter (`AnimSceneTools.AddUal2`, F12).
+- **Side by side** (`A2b_plough_clip_*` against `A2b_plough_code_*`): the clip hunches the whole body forward like a zombie, and its feet **slide 0.42-0.58 m/s**. Its contact does not match our plant detection, because its feet hardly lift.
+- The code-made plough slides **0.000** and keeps the person upright.
+- **My call:** keep the code-made plough as default. The zombie walk is off on F12 for the director to compare. The tool swing (TreeChopping) is for the gathering work, not wired yet.
+
+## Checks
+- Full `AnimCheck.Check` with videos: **PASSED**, 0 errors, Play twice SAME.
+- `CheckDeep`: **PASSED**.
+- EditMode suite on knobs.csv as committed: **701 = 700 passed / 0 failed / 1 ignored.**
+
+## Core changes
+- None.
+
+## Trunk issue, not ours
+- `_Survival/World/WorldStreamer.cs:122` has `void Start(long k)`. Unity logs "Script error (WorldStreamer): Start() can not take parameters" on every import.

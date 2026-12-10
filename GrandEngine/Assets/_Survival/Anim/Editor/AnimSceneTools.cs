@@ -98,7 +98,7 @@ namespace GE.Survival.Anim.EditorTools
 
         // ---- ANIM-1 step 2: Art's three test bodies, Humanoid, the same controller ----
         //   -executeMethod GE.Survival.Anim.EditorTools.AnimSceneTools.ImportBodies -quit
-        public static readonly string[] BodyNames = { "A", "B", "C2" };
+        public static readonly string[] BodyNames = { "A", "A2", "A2b", "B", "C2" };
         public static string BodyPath(string n) => $"{Root}/Anim/Bodies/{n}/Body{n}.fbx";
 
         [MenuItem("Survival/Import ANIM-1 test bodies")]
@@ -106,7 +106,7 @@ namespace GE.Survival.Anim.EditorTools
         {
             var s = AssetDatabase.LoadAssetAtPath<AnimSettings>(SettingsPath);
             if (!s) { Debug.LogError("ANIM no settings: run MakeAssets first"); return; }
-            var list = new System.Collections.Generic.List<BodyChoice>(); HumanBone[] bMap = null;
+            var list = new System.Collections.Generic.List<BodyChoice>(); HumanBone[] bMap = null; Texture2D darkTex = null, lightTex = null;
             foreach (var n in new[] { "reference" }.Concat(BodyNames))
             {
                 string path = n == "reference" ? Model : BodyPath(n);
@@ -127,6 +127,7 @@ namespace GE.Survival.Anim.EditorTools
                 }
                 // Art's exports carry the base colour only as a PNG beside the FBX (embedded textures come in grey): one URP Lit
                 // material per body with that map, every material of the FBX remapped to it
+                darkTex = lightTex = null;
                 if (n != "reference")
                 {
                     string png = path.Substring(0, path.Length - 4) + "_basecolor.png";
@@ -140,6 +141,8 @@ namespace GE.Survival.Anim.EditorTools
                         var names = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Material>().Select(m => m.name).Concat(mi.GetExternalObjectMap().Keys.Where(k => k.type == typeof(Material)).Select(k => k.name)).Distinct().ToList();
                         foreach (var mn in names) mi.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), mn), mat);
                         mi.SaveAndReimport(); mi = (ModelImporter)AssetImporter.GetAtPath(path);
+                        darkTex = tex; lightTex = AssetDatabase.LoadAssetAtPath<Texture2D>(path.Substring(0, path.Length - 4) + "_basecolor_light.png");
+                        Debug.Log($"ANIM body {n}: light map {(lightTex ? lightTex.name : "none")}");
                         Debug.Log($"ANIM body {n}: base colour {tex.name} ({tex.width}x{tex.height}) on {matPath}, remapped {names.Count} material(s): {string.Join(", ", names)}");
                     }
                 }
@@ -182,10 +185,37 @@ namespace GE.Survival.Anim.EditorTools
                           $"import messages {msgs.Count}" + (msgs.Count > 0 ? ": " + string.Join(" | ", msgs.Distinct().Take(12)) : ""));
                 Debug.Log($"ANIM body {n} map: " + string.Join(", ", map.Select(h => h.humanName + "=" + h.boneName)));
                 Object.DestroyImmediate(inst);
-                if (n != "reference" && av && av.isValid && av.isHuman) list.Add(new BodyChoice { name = n, prefab = go });
+                if (n != "reference" && av && av.isValid && av.isHuman) list.Add(new BodyChoice { name = n, prefab = go, dark = darkTex, light = lightTex });
             }
             s.bodies = list.ToArray(); EditorUtility.SetDirty(s); AssetDatabase.SaveAssets();
             Debug.Log($"ANIM bodies on F7: reference, {string.Join(", ", list.Select(b => b.name))}");
+        }
+
+        // ---- UAL 2 (Quaternius, CC0): the zombie walk as the plough clip, blended into the walk by the Plough parameter ----
+        //   -executeMethod GE.Survival.Anim.EditorTools.AnimSceneTools.AddUal2 -quit
+        public const string Ual2 = Root + "/Anim/Reference/UAL2_Standard_RM.fbx";
+        [MenuItem("Survival/Add UAL 2 plough clip")]
+        public static void AddUal2()
+        {
+            var mi = (ModelImporter)AssetImporter.GetAtPath(Ual2); if (mi == null) { Debug.LogError("ANIM no UAL 2 at " + Ual2); return; }
+            mi.bakeAxisConversion = true; mi.animationType = ModelImporterAnimationType.Human; mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            mi.importAnimation = true; mi.materialImportMode = ModelImporterMaterialImportMode.None; mi.SaveAndReimport(); mi = (ModelImporter)AssetImporter.GetAtPath(Ual2);
+            var clips = mi.defaultClipAnimations;
+            foreach (var c in clips) { c.loopTime = c.name.EndsWith("_Loop"); c.loopPose = false; c.lockRootRotation = true; c.keepOriginalOrientation = true; c.lockRootHeightY = true; c.keepOriginalPositionY = true; c.lockRootPositionXZ = false; }
+            mi.clipAnimations = clips; mi.SaveAndReimport();
+            var all = AssetDatabase.LoadAllAssetsAtPath(Ual2).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview__")).ToList();
+            Debug.Log($"ANIM UAL 2 clips ({all.Count}): " + string.Join(", ", all.Select(c => $"{Short(c.name)} {Flat(c.averageSpeed):0.00}m/s {c.length:0.00}s")));
+            var plough = all.FirstOrDefault(c => Short(c.name) == "Zombie_Walk_Fwd_Loop"); if (!plough) { Debug.LogError("ANIM no Zombie_Walk_Fwd_Loop"); return; }
+            var s = AssetDatabase.LoadAssetAtPath<AnimSettings>(SettingsPath); var ac = s.controller as AnimatorController;
+            var tree = ac.layers[0].stateMachine.states.Select(st => st.state.motion).OfType<BlendTree>().First();
+            if (!ac.parameters.Any(p => p.name == "Plough")) ac.AddParameter("Plough", AnimatorControllerParameterType.Float);
+            var kids = tree.children; int wi = System.Array.FindIndex(kids, k => Mathf.Approximately(k.threshold, 1f));
+            var walk = kids[wi].motion as AnimationClip ?? ((kids[wi].motion as BlendTree)?.children[0].motion as AnimationClip);
+            var sub = new BlendTree { name = "Walk or plough", blendType = BlendTreeType.Simple1D, blendParameter = "Plough", useAutomaticThresholds = false, hideFlags = HideFlags.HideInHierarchy };
+            AssetDatabase.AddObjectToAsset(sub, ac); sub.AddChild(walk, 0f); sub.AddChild(plough, 1f);
+            kids[wi].motion = sub; tree.children = kids;
+            s.stride.ploughClipSpeed = Flat(plough.averageSpeed); EditorUtility.SetDirty(tree); EditorUtility.SetDirty(ac); EditorUtility.SetDirty(s); AssetDatabase.SaveAssets();
+            Debug.Log($"ANIM UAL 2: walk slot = {walk.name} (Plough 0) / {plough.name} (Plough 1), plough clip speed {s.stride.ploughClipSpeed:0.00} m/s vs walk {s.stride.walkClipSpeed:0.00}");
         }
 
         static string Short(string n) => n.Substring(n.LastIndexOf('|') + 1); // "Armature|Walk_Loop" -> "Walk_Loop"

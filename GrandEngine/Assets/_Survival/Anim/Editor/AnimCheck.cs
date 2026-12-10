@@ -37,6 +37,10 @@ namespace GE.Survival.Anim.EditorTools
         // the textured bodies. Stills go to bodies/arms_<tag>/ (tag from the command line: -animTag before|after)
         public static void CheckArms() { armsOnly = true; Begin(true); }
         static bool armsOnly;
+        // the director's round of 10 Dec: deep snow (step over vs plough, at three depths), the heavy run, the walk under a load.
+        // Side-view contact sheets of the default body (A) in the review light, numbers for every body, a video
+        public static void CheckDeep() { deepOnly = true; Begin(true); }
+        static bool deepOnly;
         static string ArgTag() { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-animTag"); return i >= 0 && i + 1 < a.Length ? a[i + 1] : "after"; }
 
         static void Begin(bool video)
@@ -82,8 +86,8 @@ namespace GE.Survival.Anim.EditorTools
         static float YawOf(Vector2 d) => Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg;
         static IEnumerator Wait(float seconds) { float end = Time.time + seconds; while (Time.time < end) yield return null; }
 
-        static void SetLayers(AnimRig rig, bool stride, bool feet, bool snow, bool lean, bool lockFeet = false) { var L = rig.Settings.layers; L.stride = stride; L.feet = feet; L.snow = snow; L.lean = lean; L.lockFeet = lockFeet; }
-        static void AllLayers(AnimRig rig, bool on) => SetLayers(rig, on, on, on, on, on);
+        static void SetLayers(AnimRig rig, bool stride, bool feet, bool snow, bool lean, bool lockFeet = false) { var L = rig.Settings.layers; L.stride = stride; L.feet = feet; L.snow = snow; L.lean = lean; L.lockFeet = lockFeet; L.plough = snow; }
+        static void AllLayers(AnimRig rig, bool on) { SetLayers(rig, on, on, on, on, on); rig.Settings.layers.heavyRun = on; }
         static string LayerText(AnimRig rig) { var L = rig.Settings.layers; return $"stride {(L.stride ? "on" : "off")}, feet {(L.feet ? "on" : "off")}, snow {(L.snow ? "on" : "off")}, lean {(L.lean ? "on" : "off")}, lock {(L.lockFeet ? "on" : "off")}"; }
 
         // walk/run toward a heading (degrees) for `seconds`; heading can change over time
@@ -287,6 +291,7 @@ namespace GE.Survival.Anim.EditorTools
             var pitCentre = Vector2.Lerp(pitLine.A, pitLine.B, 0.5f);
             CutPit(g, pitCentre, F.Dir, 3f, 3f, 0.28f); yield return null; yield return null;
             Log($"pit: 3 x 3 m, the surface drops 0.28 m with a sharp edge, at {pitCentre:0.0}");
+            if (deepOnly) { deepOnly = false; yield return DeepSheets(F, N); Done(errors > 0 ? 1 : 0); yield break; }
             if (armsOnly) { armsOnly = false; yield return ArmsSheets(F, ArgTag()); Done(errors > 0 ? 1 : 0); yield break; }
             if (bodiesOnly) { bodiesOnly = false; yield return Bodies(F, S, N, new Line { A = F.A, B = Vector2.Lerp(F.A, F.B, 0.55f) }); Done(errors > 0 ? 1 : 0); yield break; }
             if (lockOnly) { lockOnly = false; yield return LockBlock(new Line { A = F.A, B = Vector2.Lerp(F.A, F.B, 0.55f) }, S); yield return SlopeToes(S); Done(errors > 0 ? 1 : 0); yield break; }
@@ -429,7 +434,7 @@ namespace GE.Survival.Anim.EditorTools
             }
 
             // ---- 4b. the test bodies: the same numbers per body, stills, the four-body video ----
-            if (rig.BodyCount > 1) { yield return Bodies(F, S, N, flatWalk); rig.SetBody(0); yield return Stand(0.5f); }
+            if (rig.BodyCount > 1) { yield return Bodies(F, S, N, flatWalk); rig.SetBody(rig.DefaultIndex); yield return Stand(0.5f); }
 
             // ---- 5. pass rules ----
             if (!(lockOn[1] < lockOff[1])) { Fail("running on the flat, foot locking did not cut the slide"); yield break; }
@@ -636,6 +641,102 @@ namespace GE.Survival.Anim.EditorTools
             if (recordMain) { grab.End(); System.IO.File.WriteAllText(Out + "frames_arms_" + tag + "/captions.txt", captions.ToString()); Log($"arms video {tag}: {grab.Count} frames = {grab.Count / Fps:0.0} s"); }
             yield return LookCheck(F);
             rig.SetReviewLight(false);
+        }
+        static IEnumerator Sheet(string file, float h0, float step, bool run)
+        {
+            var sheet = new Texture2D(3 * 640, 2 * 360, TextureFormat.RGB24, false);
+            for (int k = 0; k < 6; k++) { yield return Drive(_ => h0, step, run); Grab(sheet, (k % 3) * 640, (1 - k / 3) * 360); }
+            sheet.Apply(); System.IO.File.WriteAllBytes(file + ".png", sheet.EncodeToPNG()); Object.DestroyImmediate(sheet);
+        }
+        static IEnumerator DeepSheets(Line F, Line N)
+        {
+            var v = V; var rig = R; var g = v.Ground; string dir = Out + "feel/"; System.IO.Directory.CreateDirectory(dir);
+            if (!grab) { grab = v.Camera.gameObject.AddComponent<FrameGrabber>(); grab.Cam = v.Camera.Cam; v.Camera.gameObject.AddComponent<CamDriver>().Aim = AimCamera; v.Camera.Cam.fieldOfView = 40f; }
+            rig.SetReviewLight(true); captions.Clear(); if (recordMain) grab.Begin(Out + "frames_feel");
+            int def = rig.DefaultIndex; float hn = YawOf(N.Dir), hf = YawOf(F.Dir);
+            var order = new List<int> { def }; for (int b = 0; b < rig.BodyCount; b++) if (b != def) order.Add(b);
+            foreach (float depth in new[] { 0.3f, 0.5f, 0.75f })
+            {
+                SetSnowStrip(g, N, 3.5f, depth, 2.5f); yield return null; yield return null;
+                foreach (int b in order)
+                {
+                    rig.SetBody(b); AllLayers(rig, true); yield return null; string name = rig.BodyName, btag = b == 0 ? "ref" : rig.Settings.bodies[b - 1].name; var B = rig.Body;
+                    foreach (bool on in new[] { false, true })
+                    {
+                        rig.Settings.layers.plough = on;
+                        v.Player.Place(W(g, N.A + N.Dir * 2.6f), hn); CamPreset(90f, 3.2f, 0.9f, 0.55f); yield return Stand(0.3f);
+                        yield return Drive(_ => hn, 1.2f, false);
+                        B.ResetLegMeasure(); rig.Meter.Reset(); float pSum = 0f, sSum = 0f; int n = 0; perFrame = () => { pSum += B.Plough; sSum += B.SinkHere; n++; };
+                        bool still = b == def;
+                        if (still && recordMain) Caption($"Body {name}: walk in {depth:0.00} m of loose snow, deep snow gait {(on ? "ON (capped, plough)" : "OFF (old high knees)")}");
+                        if (still) yield return Sheet($"{dir}{btag}_deep_{depth * 100:0}cm_gait_{(on ? "ON" : "OFF")}", hn, 0.2f, false); else yield return Drive(_ => hn, 1.2f, false);
+                        perFrame = null; float sink = n > 0 ? sSum / n : 0f;
+                        Log($"deep | body {name} | snow {depth:0.00} m | gait {(on ? "ON" : "OFF")} | loose under the body {sink:0.00} m = {sink / B.LegLength:0.00} of the leg ({B.LegLength:0.00} m), {sink / Mathf.Max(0.01f, B.KneeHeight):0.00} of the knee height ({B.KneeHeight:0.00} m) | plough {(n > 0 ? pSum / n : 0f):0.00} | swinging sole at most {B.SoleOverKneeMax:0.00} of the knee height over its ground | knee over its hip at most {B.KneeOverHipMax:+0.00;-0.00} m | speed {v.Player.Speed:0.00} m/s, cadence x{B.Rate:0.00}, stride x{B.Warp:0.00}, slide {rig.Meter.MeanSlide:0.000} m/s");
+                    }
+                    if (depth == 0.3f) Log($"deep switch | body {name} | plough starts at loose {rig.Settings.snow.ploughStart * B.KneeHeight:0.00} m = {rig.Settings.snow.ploughStart * B.KneeHeight / B.LegLength:0.00} of the leg, full at {rig.Settings.snow.ploughFull * B.KneeHeight:0.00} m = {rig.Settings.snow.ploughFull * B.KneeHeight / B.LegLength:0.00} of the leg (knee {B.KneeHeight:0.00}, ankle {B.AnkleHeight:0.00}, leg {B.LegLength:0.00} m)");
+                }
+            }
+            SetSnowStrip(g, N, 3.5f, 0.5f, 2.5f); yield return null; yield return null;
+            // 3c: in 0.5 m, the code-made plough against the UAL 2 zombie walk blended in (default body, side and front)
+            rig.SetBody(def); AllLayers(rig, true); yield return null; { var P = rig.Body; string t = def == 0 ? "ref" : rig.Settings.bodies[def - 1].name;
+                foreach (bool clip in new[] { false, true })
+                    foreach (bool front in new[] { false, true })
+                    {
+                        rig.Settings.layers.ploughClip = clip; v.Player.Place(W(g, N.A + N.Dir * 2.6f), hn); CamPreset(front ? 0f : 90f, 3.2f, 0.9f, 0.55f); yield return Stand(0.3f); yield return Drive(_ => hn, 1.2f, false);
+                        P.ResetLegMeasure(); rig.Meter.Reset();
+                        if (recordMain) Caption($"Body {rig.BodyName}: 0.50 m of loose snow, plough {(clip ? "with the UAL 2 zombie walk blended in" : "code-made (the walk clip, capped and shortened)")}, {(front ? "front" : "side")}");
+                        yield return Sheet($"{dir}{t}_plough_{(clip ? "clip" : "code")}_{(front ? "front" : "side")}", hn, 0.2f, false);
+                        Log($"plough clip {(clip ? "ON" : "OFF")} {(front ? "front" : "side")} | body {rig.BodyName} | plough {P.Plough:0.00} | sole at most {P.SoleOverKneeMax:0.00} of the knee height | knee over hip at most {P.KneeOverHipMax:+0.00;-0.00} m | cadence x{P.Rate:0.00}, stride x{P.Warp:0.00}, slide {rig.Meter.MeanSlide:0.000} m/s");
+                    }
+                rig.Settings.layers.ploughClip = false; }
+            // the base colour: Art's own against the lighter map (default body, front, review light, standing then walking)
+            foreach (bool lightOn in new[] { false, true })
+            {
+                rig.Settings.lightTexture = lightOn; rig.SetBody(def); AllLayers(rig, true); yield return null;
+                v.Player.Place(W(g, F.A), hf); CamPreset(0f, 2.9f, 1.15f, 1.0f); yield return Stand(0.6f);
+                if (recordMain) Caption($"Body {rig.BodyName}: base colour {rig.TextureName}");
+                yield return Sheet($"{dir}{(def == 0 ? "ref" : rig.Settings.bodies[def - 1].name)}_texture_{(lightOn ? "light" : "dark")}", hf, 0.19f, false);
+            }
+            rig.Settings.lightTexture = true; rig.SetBody(def);
+            // the heavy run and the load, default body, on the flat (side view)
+            rig.SetBody(def); AllLayers(rig, true); yield return null; var D = rig.Body; string dtag = def == 0 ? "ref" : rig.Settings.bodies[def - 1].name; float load0 = rig.Settings.feel.load;
+            foreach (bool heavy in new[] { false, true })
+            {
+                rig.Settings.layers.heavyRun = heavy; rig.Settings.feel.load = heavy ? load0 : 0f;
+                v.Player.Place(W(g, F.A), hf); CamPreset(90f, 3.6f, 1.0f, 0.9f); yield return Stand(0.3f); yield return Drive(_ => hf, 1.2f, true);
+                var hips = D.Anim.GetBoneTransform(HumanBodyBones.Hips); float lo = 9f, hi = -9f, air = 0f; int fr = 0;
+                perFrame = () => { float y = hips.position.y - v.Player.transform.position.y; lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); fr++; if (!D.LockedL && !D.LockedR) air++; };
+                if (recordMain) Caption($"Body {rig.BodyName}: run, heavy run {(heavy ? $"ON, load {load0:0.00}" : "OFF, load 0")}");
+                yield return Sheet($"{dir}{dtag}_run_heavy_{(heavy ? "ON" : "OFF")}", hf, 0.11f, true); perFrame = null;
+                Log($"heavy run {(heavy ? "ON" : "OFF")} | hips bounce {hi - lo:0.000} m, hips over the root {lo:0.00}..{hi:0.00} m, no foot held {100f * air / Mathf.Max(1, fr):0}% of the frames, cadence x{D.Rate:0.00}, stride x{D.Warp:0.00}, speed {v.Player.Speed:0.00} m/s");
+            }
+            foreach (float load in new[] { 0f, 0.5f, 1f })
+            {
+                rig.Settings.feel.load = load;
+                v.Player.Place(W(g, F.A), hf); CamPreset(90f, 3.4f, 1.0f, 0.9f); yield return Stand(0.3f); yield return Drive(_ => hf, 1.2f, false);
+                if (recordMain) Caption($"Body {rig.BodyName}: walk, pack load / fatigue {load:0.0}");
+                yield return Sheet($"{dir}{dtag}_walk_load_{load * 100:0}", hf, 0.19f, false);
+                Log($"load {load:0.0} | walk, hips -{D.HipDrop:0.00} m, cadence x{D.Rate:0.00}, stride x{D.Warp:0.00}");
+            }
+            rig.Settings.feel.load = load0;
+            if (recordMain) { grab.End(); System.IO.File.WriteAllText(Out + "frames_feel/captions.txt", captions.ToString()); Log($"feel video: {grab.Count} frames = {grab.Count / Fps:0.0} s"); }
+            rig.SetReviewLight(false);
+        }
+        // a strip of exactly `depth` m of snow along a line (tapering to none at the ends and sides)
+        static void SetSnowStrip(GroundData g, Line line, float width, float depth, float taper)
+        {
+            var dir = line.Dir; var side = new Vector2(dir.y, -dir.x); float len = line.Len;
+            var lo = Vector2.Min(line.A, line.B) - Vector2.one * (width + 1f); var hi = Vector2.Max(line.A, line.B) + Vector2.one * (width + 1f);
+            g.Nearest(lo.x, lo.y, out int i0, out int j0); g.Nearest(hi.x, hi.y, out int i1, out int j1);
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
+            {
+                var p = new Vector2(g.Origin.x + i * g.Cell, g.Origin.y + j * g.Cell) - line.A;
+                float along = Vector2.Dot(p, dir), across = Mathf.Abs(Vector2.Dot(p, side));
+                if (along < 0f || along > len || across > width * 0.5f) continue;
+                float k = Mathf.Min(1f, Mathf.Min(along, len - along) / taper) * Mathf.Min(1f, (width * 0.5f - across) / 0.75f);
+                float now = g.SnowAt(i, j), want = depth * Mathf.SmoothStep(0f, 1f, k);
+                if (Mathf.Abs(want - now) > 1e-4f) g.ChangeSnow(i, j, want - now);
+            }
         }
         static void Grab(Texture2D sheet, int x, int y)
         {
