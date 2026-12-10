@@ -1,11 +1,19 @@
 // S0-CORE: the ground. Vertex colour (linear) lit by the main light with its shadows, flat/SH ambient and the scene fog.
 // S0-FIRE: plus the point lights (firelight), diffuse only, Forward+ cluster loop or the per-object list.
+// SMOOTH-1: where a mesh carries snow cover in uv0 (y = 1), the snow is drawn here per pixel: the ground colour (vertex) under
+// the snow colour, cut on a soft line that wanders with a world-space noise, so the edge sits inside the cell, not on its border.
+// Meshes without uv0 (y = 0) keep their vertex colour as before.
 // One material for all chunks; the colour (kind blend, snow cover) is baked into the vertices by GroundChunks.
 Shader "GE/Survival/GroundVertexLit"
 {
     Properties
     {
         _Tint ("Tint", Color) = (1,1,1,1)
+        _SnowColor ("Snow colour (the chunks set it from the look)", Color) = (0.9, 0.91, 0.94, 1)
+        _EdgeNoise ("Snow edge: noise in cover units", Float) = 0.7
+        _EdgeScale ("Snow edge: noise cycles per metre", Float) = 1.3
+        _EdgeSoft ("Snow edge: softness in cover units", Float) = 0.1
+        _BareShadeFloor ("Bare ground in shade: at least this share of the light on flat open ground", Float) = 0.6
     }
     SubShader
     {
@@ -27,10 +35,10 @@ Shader "GE/Survival/GroundVertexLit"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-                half4 _Tint;
+                half4 _Tint; half4 _SnowColor; float _EdgeNoise; float _EdgeScale; float _EdgeSoft; float _BareShadeFloor;
             CBUFFER_END
 
-            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; };
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; };
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
@@ -38,6 +46,7 @@ Shader "GE/Survival/GroundVertexLit"
                 float3 normalWS   : TEXCOORD1;
                 half4  color      : COLOR;
                 float  fog        : TEXCOORD2;
+                float2 cover      : TEXCOORD3;
             };
 
             Varyings vert (Attributes a)
@@ -48,11 +57,28 @@ Shader "GE/Survival/GroundVertexLit"
                 o.normalWS = TransformObjectToWorldNormal(a.normalOS);
                 o.color = a.color * _Tint;
                 o.fog = ComputeFogFactor(p.positionCS.z);
+                o.cover = a.uv;
                 return o;
+            }
+
+            float Hash21(float2 p) { p = frac(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return frac(p.x * p.y); }
+            float ValueNoise(float2 p)
+            {
+                float2 c = floor(p), f = frac(p), u = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(Hash21(c), Hash21(c + float2(1, 0)), u.x), lerp(Hash21(c + float2(0, 1)), Hash21(c + 1), u.x), u.y);
             }
 
             half4 frag (Varyings i) : SV_Target
             {
+                half3 baseCol = i.color.rgb; half bare = 0;
+                if (i.cover.y > 0.5)
+                {
+                    float2 q = i.positionWS.xz * _EdgeScale;
+                    float nz = ValueNoise(q) * 0.65 + ValueNoise(q * 3.1 + 17.3) * 0.35;           // 0..1, two octaves
+                    float c = i.cover.x + (nz - 0.5) * _EdgeNoise;
+                    half t = smoothstep(0.5 - _EdgeSoft, 0.5 + _EdgeSoft, c);
+                    baseCol = lerp(baseCol, _SnowColor.rgb * _Tint.rgb, t); bare = 1 - t;
+                }
                 float3 n = normalize(i.normalWS);
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 half ndl = saturate(dot(n, l.direction));
@@ -66,7 +92,11 @@ Shader "GE/Survival/GroundVertexLit"
                     lit += a.color * a.distanceAttenuation * saturate(dot(n, a.direction));
                 LIGHT_LOOP_END
             #endif
-                half3 col = i.color.rgb * lit;
+                // SMOOTH-1: bare ground facing away from the sun and sky went near-black; it keeps a share of what flat open ground
+                // gets now (so it follows day and night). Snow is shaded as before.
+                half3 litUp = l.color * saturate(l.direction.y) * l.shadowAttenuation + SampleSH(half3(0, 1, 0));
+                lit = lerp(lit, max(lit, litUp * _BareShadeFloor), bare);
+                half3 col = baseCol * lit;
                 return half4(MixFog(col, i.fog), 1);
             }
             ENDHLSL
