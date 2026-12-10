@@ -96,7 +96,7 @@
 - [Player character first draft](player-character-first-draft.md) — 12-09: Tripo, masked; concept A picked by the Lead (not judged yet); CHAR-1 bench for Coder 2; long work queue in reports
 - [Play twice a day 9-11 Dec](play-twice-a-day-9-11-dec.md) — 12-09: morning + evening playtests Wed-Fri, never stop, office PC may take work, start base without the engine (later)
 - [Camera reference](camera-reference-squad-shooter.md) — 12-09: match the director's Helldivers 2 shots in framing + stance (CAM-1 brief), not the costume
-- [Park 12-11 night](park-12-11-night.md) — READ FIRST after a clear: stage 0 passed, snow merge + fire approved, seats and branches, what waits on the director
+- [Park 12-11 night](park-12-11-night.md) — READ FIRST after a clear: latest block at the bottom (05:35: trunk 2a200663, seam merged; trunk-drag, fire drive, PERF-1 in flight; evening play gate)
 - [Park 12-09 morning](park-12-09-morning.md) — superseded by the afternoon park
 - [Base defence turret ladder](base-defence-turret-ladder.md) — 12-09 approved: Factorio-style tower defence, stage 1 turret Thursday (warm area only, hand-loaded, raiders turn on the shooter, wreck at half price, raids to three)
 - [Weather system approved](weather-system-approved.md) — 12-09: white day, white-out blizzard, dark night; in-depth system to explore more; WX-1 Coder 3
@@ -130,3 +130,4 @@
 - [First 30 minutes plan](first-30-minutes-plan.md) — 12-10 late: 30 min = one day+night (20/10); play Survival_One first, then decide; fire next; Cascadeur parked; 5 foundations left (Lead's list)
 - [Sleep vs blizzard (open)](sleep-and-blizzard-open.md) — 12-11 not decided: sleeping away a blizzard; wake-up causes (fire low, enemy, weather) or no sleep; ask after the night playtests
 - [Proper before the director plays](proper-before-director-plays.md) — 12-11: Lead gates every scene (full play-through video watched, tools work, rules visible) before asking him to judge
+- [Avalanche idea](avalanche-idea.md) — 12-11 noted, not started: sluffing after the drift seam, slab avalanche with the map stage; fairness = warning signs
