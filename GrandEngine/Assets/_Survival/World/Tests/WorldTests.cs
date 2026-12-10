@@ -130,6 +130,32 @@ namespace GE.Survival.World.Tests
             TestContext.WriteLine($"2 cells + 2 things = {bytes.Length} bytes");
         }
 
+        [Test] public void PackedSnowIsSavedAndVersion1StillLoads()
+        {
+            var s = new WorldSave.Data { Seed = 3, Cell = 0.5f, PieceSize = 64f };
+            s.Edits.Add(new WorldSave.Edit { Gx = 10, Gz = 11, Value = new CellEdit { Snow = -0.2f, Packed = 0.15f } });
+            var r = WorldSave.FromBytes(WorldSave.ToBytes(s));
+            Assert.AreEqual(0.15f, r.Edits[0].Value.Packed); Assert.AreEqual(-0.2f, r.Edits[0].Value.Snow);
+            uint magic;
+            using (var hm = new System.IO.MemoryStream(WorldSave.ToBytes(new WorldSave.Data())))
+            using (var hz = new System.IO.Compression.GZipStream(hm, System.IO.Compression.CompressionMode.Decompress))
+            using (var hr = new System.IO.BinaryReader(hz)) magic = hr.ReadUInt32();
+            byte[] v1; // a version 1 save (no packed field), as the S0-WORLD build wrote it
+            using (var mem = new System.IO.MemoryStream())
+            {
+                using (var z = new System.IO.Compression.GZipStream(mem, System.IO.Compression.CompressionLevel.Optimal, true))
+                using (var w = new System.IO.BinaryWriter(z))
+                {
+                    w.Write(magic); w.Write(1); w.Write(5); w.Write(0.5f); w.Write(64f); w.Write(1f); w.Write(2f); w.Write(3f); w.Write(90f);
+                    w.Write(1); w.Write(7); w.Write(8); w.Write(-0.1f); w.Write(-0.3f); w.Write(0f);
+                    w.Write(0);
+                }
+                v1 = mem.ToArray();
+            }
+            var o = WorldSave.FromBytes(v1);
+            Assert.AreEqual(5, o.Seed); Assert.AreEqual(1, o.Edits.Count); Assert.AreEqual(-0.3f, o.Edits[0].Value.Snow); Assert.AreEqual(0f, o.Edits[0].Value.Packed);
+        }
+
         [Test] public void ThingIdsAreDistinct()
         {
             Assert.AreNotEqual(Thing.MakeId(ThingType.Tree, 1, 2), Thing.MakeId(ThingType.Tree, 2, 1));

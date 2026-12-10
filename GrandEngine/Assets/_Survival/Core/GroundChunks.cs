@@ -28,6 +28,13 @@ namespace GE.Survival.Core
             if (rebuildNow) Flush();
         }
 
+        // S0-MOVE-3 (opt-in): points a finer layer draws instead (SnowPrints). Their drawn vertex drops under the firm support,
+        // so the chunk hides beneath the fine mesh there; the collider is not touched. Null (default) = everything drawn as before.
+        public System.Func<int, int, bool> HideUnder;
+        public const float HiddenDrop = 0.3f;
+        // mark the chunks around a point for a rebuild (a hidden point changed)
+        public void Touch(int i, int j) { if (Data != null && filters != null) OnCellChanged(i, j); }
+
         LookSettings look; Material material;
         Mesh[] firmMeshes;
         MeshFilter[] filters; MeshCollider[] colliders; readonly HashSet<int> dirty = new HashSet<int>();
@@ -81,7 +88,18 @@ namespace GE.Survival.Core
             int n = cz * ChunksX + cx;
             var mesh = filters[n].sharedMesh;
             if (!mesh) { mesh = new Mesh { name = $"Ground {cx},{cz}" }; filters[n].sharedMesh = mesh; }
-            BuildChunkMesh(Data, look, cx * CellsPerChunk, cz * CellsPerChunk, CellsPerChunk, mesh);
+            if (HideUnder == null) BuildChunkMesh(Data, look, cx * CellsPerChunk, cz * CellsPerChunk, CellsPerChunk, mesh);
+            else
+            {
+                int i0 = cx * CellsPerChunk, j0 = cz * CellsPerChunk, w = Mathf.Min(i0 + CellsPerChunk, Data.Nx - 1) - i0 + 1;
+                var a = ChunkArrays(Data, look, i0, j0, CellsPerChunk);
+                for (int v = 0; v < a.Vertices.Length; v++)
+                {
+                    int gi = i0 + v % w, gj = j0 + v / w;
+                    if (HideUnder(gi, gj)) a.Vertices[v].y = Mathf.Min(Data.FirmAt(gi, gj), Data.GroundAt(gi, gj)) - HiddenDrop;
+                }
+                a.ApplyTo(mesh);
+            }
             colliders[n].sharedMesh = null;
             if (CollideOnFirm)
             {

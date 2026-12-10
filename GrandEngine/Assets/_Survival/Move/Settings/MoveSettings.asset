@@ -77,6 +77,59 @@ MonoBehaviour:
     density: 0.4
     passGap: 4
     fallCmPerHour: 3
+    fineDiv: 5
+  bearing:
+    sinkByKPa:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1
+        value: 0.05
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 3
+        value: 0.3
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 8
+        value: 0.75
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 15
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
   player:
     name: player
     leg: 0.85
@@ -89,6 +142,8 @@ MonoBehaviour:
     slopeLossMul: 1
     trackShare: 1.25
     usesStamina: 1
+    massKg: 0
+    contactM2: 0
   tallWalker:
     name: tall walker
     leg: 1.6
@@ -101,6 +156,8 @@ MonoBehaviour:
     slopeLossMul: 1
     trackShare: 1.25
     usesStamina: 0
+    massKg: 0
+    contactM2: 0
   box:
     name: wheeled box
     leg: 0.28
@@ -113,6 +170,22 @@ MonoBehaviour:
     slopeLossMul: 1.6
     trackShare: 1
     usesStamina: 0
+    massKg: 150
+    contactM2: 0.04
+  sledge:
+    name: sledge
+    leg: 0.3
+    walkSpeed: 1.4
+    sprintSpeed: 1.4
+    canSprint: 0
+    height: 0.45
+    radius: 0.45
+    refuseUpDeg: 25
+    slopeLossMul: 1.6
+    trackShare: 1
+    usesStamina: 0
+    massKg: 60
+    contactM2: 0.8
   timeScale: 1
   sinkIntoLooseSnow: 1
   tallMaterial: {fileID: 2100000, guid: 25ab08577c4363546a27b1ea33007b03, type: 2}

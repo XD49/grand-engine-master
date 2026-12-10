@@ -27,8 +27,20 @@ namespace GE.Survival.Move
         [Tooltip("Wheels/runners: slope speed loss multiplied by this (1 = like legs)")] public float slopeLossMul = 1f;
         [Tooltip("Track packed: share of the body radius (over 1: the trench is wider than the body, as feet go out to the sides)")] public float trackShare = 1.25f;
         public bool usesStamina = true;
+        [Tooltip("S0-MOVE-3 bearing: mass on the snow, kg (0 = not used: sinks to the firm support, as walkers do)")] public float massKg = 0f;
+        [Tooltip("S0-MOVE-3 bearing: area it rests on, m2 (runners/base for a sledge, tyre patches for wheels)")] public float contactM2 = 0f;
 
         public MoverSpec Copy() => (MoverSpec)MemberwiseClone();
+    }
+
+    // S0-MOVE-3: how far a load sinks into loose snow by its ground pressure (one curve). Fresh loose snow bears about 1 kPa
+    // before it gives much: a loaded pulk (60 kg on 0.8 m2, ~0.7 kPa) rides on top, snowshoes (~4 kPa) sink part way,
+    // boots (~15-25 kPa) and small wheels (30+ kPa) go through to firm snow. Walkers keep sinking fully (no mass set).
+    [Serializable]
+    public sealed class BearingRules
+    {
+        [Tooltip("Share of the loose snow a load sinks through (0 = rides on top, 1 = down to the firm support) by ground pressure in kPa")]
+        public AnimationCurve sinkByKPa = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(1f, 0.05f), new Keyframe(3f, 0.3f), new Keyframe(8f, 0.75f), new Keyframe(15f, 1f));
     }
 
     [Serializable]
@@ -97,6 +109,7 @@ namespace GE.Survival.Move
         [Tooltip("Packed snow thickness per m of loose snow pressed (density ratio)")] [Range(0.1f, 1f)] public float density = 0.4f;
         [Tooltip("The same mover packs the same point again only after this many s (one pass)")] public float passGap = 4f;
         [Tooltip("Snowfall in the test, cm per game hour (falls as loose snow on the packed paths)")] public float fallCmPerHour = 3f;
+        [Tooltip("S0-MOVE-3: fine snow points per ground cell for the drawn trench and prints (5 = 0.1 m on the 0.5 m grid)")] [Range(1, 10)] public int fineDiv = 5;
     }
 
     // S0-MOVE tunables. All numbers here; nothing in code.
@@ -107,9 +120,12 @@ namespace GE.Survival.Move
         public SlopeRules slope = new SlopeRules();
         public StaminaRules stamina = new StaminaRules();
         public PackRules pack = new PackRules();
+        public BearingRules bearing = new BearingRules();
         public MoverSpec player = new MoverSpec();
         public MoverSpec tallWalker = new MoverSpec { name = "tall walker", leg = 1.6f, walkSpeed = 2.4f, sprintSpeed = 4f, canSprint = false, height = 3.2f, radius = 0.5f, refuseUpDeg = 34f, usesStamina = false };
-        public MoverSpec box = new MoverSpec { name = "wheeled box", leg = 0.28f, walkSpeed = 2.5f, sprintSpeed = 2.5f, canSprint = false, height = 1.0f, radius = 0.5f, refuseUpDeg = 22f, slopeLossMul = 1.6f, trackShare = 1f, usesStamina = false };
+        public MoverSpec box = new MoverSpec { name = "wheeled box", leg = 0.28f, walkSpeed = 2.5f, sprintSpeed = 2.5f, canSprint = false, height = 1.0f, radius = 0.5f, refuseUpDeg = 22f, slopeLossMul = 1.6f, trackShare = 1f, usesStamina = false, massKg = 150f, contactM2 = 0.04f };
+        [Tooltip("S0-MOVE-3: a pulled sledge (pulk): wide and low, rides on loose snow up to its bearing limit")]
+        public MoverSpec sledge = new MoverSpec { name = "sledge", leg = 0.3f, walkSpeed = 1.4f, sprintSpeed = 1.4f, canSprint = false, height = 0.45f, radius = 0.45f, refuseUpDeg = 25f, slopeLossMul = 1.6f, trackShare = 1f, usesStamina = false, massKg = 60f, contactM2 = 0.8f };
         [Tooltip("Game time per real second for the snowfall (T cycles x1, x60, x600)")] public float timeScale = 1f;
         [Tooltip("S0-MOVE-2: movers stand on ground + packed snow and sink into loose snow (off = stand on the snow surface, as S0-MOVE)")] public bool sinkIntoLooseSnow = true;
         public Material tallMaterial, boxMaterial, trackMaterial;
