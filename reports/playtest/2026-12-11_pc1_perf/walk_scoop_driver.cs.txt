@@ -1,0 +1,79 @@
+var dir = "C:/Users/tansk/AppData/Local/Temp/claude/b2c6b37b01a235d9/1281c8c0-6db3-4a63-ba01-fefc28e1f780/scratchpad/perf/";
+System.IO.Directory.CreateDirectory(dir);
+var tag = "@TAG@"; double dur = @DUR@; bool prof = @PROF@;
+if (!UnityEditor.EditorApplication.isPlaying) return "not playing";
+var o = UnityEngine.Object.FindAnyObjectByType<GE.Survival.One.OneRig>();
+if (o == null || !o.Ready) return "scene not ready";
+var v = o.Valley; var dig = o.Dig; var snow = o.Snow; var w = v.Player;
+o.InputOn = false; dig.UseInput = false; dig.HasAimOverride = true; v.Input.enabled = false;
+var kinds = new[] { GE.Survival.Snow.WeatherKind.Calm, GE.Survival.Snow.WeatherKind.Snowfall, GE.Survival.Snow.WeatherKind.Blizzard, GE.Survival.Snow.WeatherKind.Clear };
+var frames = new System.IO.StreamWriter(dir + tag + "_frames.csv", false) { AutoFlush = true };
+var spikes = new System.IO.StreamWriter(dir + tag + "_spikes.txt", false) { AutoFlush = true };
+var log = new System.IO.StreamWriter(dir + tag + "_log.txt", false) { AutoFlush = true };
+if (prof) { UnityEditorInternal.ProfilerDriver.ClearAllFrames(); UnityEngine.Profiling.Profiler.enabled = true; UnityEditorInternal.ProfilerDriver.enabled = true; }
+int last = -1, k = -1, scoops = 0, strikesAt = 0, lastProf = -1, saved = 0; bool holding = false;
+double t0 = UnityEngine.Time.realtimeSinceStartupAsDouble, nextScoop = t0 + 5, holdStart = 0;
+UnityEditor.EditorApplication.CallbackFunction f = null;
+var agg = new System.Collections.Generic.Dictionary<string, float>(); var aggGc = new System.Collections.Generic.Dictionary<string, float>(); var aggMs = new System.Collections.Generic.Dictionary<string, float>(); var aggN = new System.Collections.Generic.Dictionary<string, int>();
+System.Action<string> stop = why => {
+  if (prof) { var a = new System.Text.StringBuilder(); foreach (var wk in aggN.Keys) { a.AppendLine("## " + wk + " sampled " + aggN[wk] + " frames, mean " + (aggMs[wk] / aggN[wk]).ToString("0.0") + " ms PlayerLoop (profiled)"); var ks = new System.Collections.Generic.List<string>(); foreach (var q in agg.Keys) if (q.StartsWith(wk + "|")) ks.Add(q); ks.Sort((x, y) => agg[y].CompareTo(agg[x])); for (int n = 0; n < ks.Count && n < 12; n++) a.AppendLine((agg[ks[n]] / aggN[wk]).ToString("0.00") + " ms/frame  GC " + (aggGc[ks[n]] / aggN[wk] / 1024f).ToString("0.0") + " KB/frame  " + ks[n].Substring(wk.Length + 1)); } var gks = new System.Collections.Generic.List<string>(aggGc.Keys); gks.Sort((x, y) => aggGc[y].CompareTo(aggGc[x])); a.AppendLine("## GC allocators (KB per sampled frame)"); for (int n = 0; n < gks.Count && n < 30; n++) { var wk = gks[n].Split('|')[0]; a.AppendLine((aggGc[gks[n]] / aggN[wk] / 1024f).ToString("0.0") + "  " + gks[n]); } System.IO.File.WriteAllText(dir + tag + "_agg.txt", a.ToString()); }
+  UnityEditor.EditorApplication.update -= f;
+  if (prof) { UnityEditorInternal.ProfilerDriver.enabled = false; UnityEngine.Profiling.Profiler.enabled = false; }
+  if (v && w) { w.Move = UnityEngine.Vector2.zero; v.Input.enabled = true; dig.Hold = false; dig.UseInput = true; dig.HasAimOverride = false; o.InputOn = true; }
+  log.WriteLine("DONE " + why + " scoops=" + scoops + " strikes=" + dig.Strikes);
+  frames.Dispose(); spikes.Dispose(); log.Dispose();
+};
+f = () => {
+  try {
+    if (!UnityEditor.EditorApplication.isPlaying || !o) { stop("play ended"); return; }
+    if (prof) {
+      int end = UnityEditorInternal.ProfilerDriver.lastFrameIndex;
+      if (lastProf < 0) lastProf = UnityEditorInternal.ProfilerDriver.firstFrameIndex - 1;
+      for (int i = System.Math.Max(lastProf + 1, UnityEditorInternal.ProfilerDriver.firstFrameIndex); i >= 0 && i <= end; i++) {
+        lastProf = i;
+        float ms = 0f; using (var raw = UnityEditorInternal.ProfilerDriver.GetRawFrameDataView(i, 0)) { if (!raw.valid) continue; for (int q = 0; q < raw.sampleCount; q++) if (raw.GetSampleName(q) == "PlayerLoop") ms += raw.GetSampleTimeMs(q); }
+        bool samp = i % 10 == 0; if (ms < 33f && !samp) continue;
+        using (var h = UnityEditorInternal.ProfilerDriver.GetHierarchyFrameDataView(i, 0, UnityEditor.Profiling.HierarchyFrameDataView.ViewModes.Default, UnityEditor.Profiling.HierarchyFrameDataView.columnSelfTime, false)) {
+          var self = new System.Collections.Generic.Dictionary<string, float>(); var gc = new System.Collections.Generic.Dictionary<string, float>();
+          var stack = new System.Collections.Generic.Stack<int>(); stack.Push(h.GetRootItemID()); var kids = new System.Collections.Generic.List<int>();
+          while (stack.Count > 0) {
+            int id = stack.Pop(); kids.Clear(); h.GetItemChildren(id, kids);
+            foreach (var c in kids) stack.Push(c);
+            if (id == h.GetRootItemID()) continue;
+            var path = h.GetItemPath(id); var parts = path.Split('/'); var key = parts.Length > 1 ? parts[parts.Length - 2] + " / " + parts[parts.Length - 1] : path;
+            float s = h.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnSelfTime);
+            float a = h.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnGcMemory);
+            if (!self.ContainsKey(key)) { self[key] = 0; gc[key] = 0; }
+            self[key] += s; if (kids.Count == 0) gc[key] += a;
+          }
+          self.Remove("EditorLoop"); gc.Remove("EditorLoop"); var names = new System.Collections.Generic.List<string>(self.Keys); names.Sort((x, y) => self[y].CompareTo(self[x]));
+          if (samp) { var wk = kinds[System.Math.Max(0, k)].ToString(); aggN[wk] = (aggN.ContainsKey(wk) ? aggN[wk] : 0) + 1; aggMs[wk] = (aggMs.ContainsKey(wk) ? aggMs[wk] : 0) + ms; foreach (var nm in names) { var key2 = wk + "|" + nm; agg[key2] = (agg.ContainsKey(key2) ? agg[key2] : 0) + self[nm]; var gk = wk + "|" + nm; aggGc[gk] = (aggGc.ContainsKey(gk) ? aggGc[gk] : 0) + gc[nm]; } }
+          if (ms < 33f) continue;
+          var sb = new System.Text.StringBuilder(); sb.Append(kinds[System.Math.Max(0, k)] + " frame " + i + " " + ms.ToString("0.0") + " ms scoopHeld=" + holding + " |");
+          for (int n = 0; n < names.Count && n < 7; n++) sb.Append(" [" + names[n] + " = " + self[names[n]].ToString("0.0") + "]");
+          var g = new System.Collections.Generic.List<string>(gc.Keys); g.Sort((x, y) => gc[y].CompareTo(gc[x]));
+          sb.Append(" GC:"); for (int n = 0; n < g.Count && n < 3; n++) sb.Append(" [" + g[n] + " = " + (gc[g[n]] / 1024f).ToString("0") + " KB]");
+          spikes.WriteLine(sb.ToString());
+          if (ms > 80f && i > 100 && saved < 3) { saved++; UnityEditorInternal.ProfilerDriver.SaveProfile(dir + tag + "_spike" + saved + ".data"); log.WriteLine("saved profile spike" + saved + " frame " + i); }
+        }
+      }
+    }
+    if (UnityEngine.Time.frameCount == last) return;
+    last = UnityEngine.Time.frameCount;
+    double now = UnityEngine.Time.realtimeSinceStartupAsDouble, t = now - t0;
+    int want = (int)(t / dur);
+    if (want >= kinds.Length) { stop("complete"); return; }
+    if (want != k) { k = want; snow.SetWeatherNow(kinds[k]); log.WriteLine(t.ToString("0") + "s " + kinds[k] + " scoops so far " + scoops + " strikes " + dig.Strikes); }
+    else frames.WriteLine(kinds[k] + "," + (UnityEngine.Time.unscaledDeltaTime * 1000f).ToString("0.0") + "," + (UnityEngine.Application.isFocused ? 1 : 0) + "," + (holding ? 1 : 0));
+    float yaw = (float)(t * 12.0 + 40.0 * System.Math.Sin(t / 17.0));
+    w.Yaw = yaw; w.Move = new UnityEngine.Vector2(0f, 1f); v.Camera.Yaw = yaw;
+    var fwd = UnityEngine.Quaternion.Euler(0f, yaw, 0f) * UnityEngine.Vector3.forward;
+    var aim = w.transform.position + fwd * 1.2f;
+    UnityEngine.RaycastHit hit; if (UnityEngine.Physics.Raycast(aim + UnityEngine.Vector3.up * 3f, UnityEngine.Vector3.down, out hit, 8f)) aim = hit.point;
+    dig.AimOverride = aim;
+    if (!holding && now >= nextScoop) { holding = true; holdStart = now; strikesAt = dig.Strikes; dig.Hold = true; nextScoop = now + 9; }
+    else if (holding && (dig.Strikes > strikesAt || now - holdStart > 3)) { holding = false; dig.Hold = false; if (dig.Strikes > strikesAt) scoops++; }
+  } catch (System.Exception e) { log.WriteLine("ERR " + e); stop("error"); }
+};
+UnityEditor.EditorApplication.update += f;
+return "driving " + tag + " screen=" + UnityEngine.Screen.width + "x" + UnityEngine.Screen.height;

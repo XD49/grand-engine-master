@@ -1,0 +1,83 @@
+## Calm sampled 243 frames, mean 18.4 ms PlayerLoop (profiled)
+7.22 ms/frame  GC 0.0 KB/frame  LateBehaviourUpdate / GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke]
+3.95 ms/frame  GC 0.0 KB/frame  GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke] / Physics.BakePhysXCollisionMeshData
+1.69 ms/frame  GC 0.0 KB/frame  BehaviourUpdate / GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]
+0.41 ms/frame  GC 0.0 KB/frame  UpdateScene / PostLateUpdate.MemoryFrameMaintenance
+0.36 ms/frame  GC 0.0 KB/frame  Profiler.FlushCounters / Profiler.FlushMemoryCounters
+0.26 ms/frame  GC 0.0 KB/frame  LateBehaviourUpdate / GE.Survival.Core.dll!GE.Survival.Core::SnowPrints.LateUpdate() [Invoke]
+0.24 ms/frame  GC 0.0 KB/frame  Inl_RecordRenderGraph / Inl_On Record Render Graph
+0.22 ms/frame  GC 0.0 KB/frame  TimeUpdate.WaitForLastPresentationAndUpdateTime / GarbageCollector.CollectIncremental
+0.20 ms/frame  GC 0.0 KB/frame  GUI.Repaint / GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.OnGUI() [Invoke]
+0.17 ms/frame  GC 0.0 KB/frame  BehaviourUpdate / GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]
+0.15 ms/frame  GC 0.0 KB/frame  GarbageCollector.CollectIncremental / GC.Collect
+0.11 ms/frame  GC 0.0 KB/frame  GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke] / GC.Collect
+## Snowfall sampled 207 frames, mean 22.1 ms PlayerLoop (profiled)
+9.71 ms/frame  GC 0.0 KB/frame  LateBehaviourUpdate / GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke]
+5.11 ms/frame  GC 0.0 KB/frame  GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke] / Physics.BakePhysXCollisionMeshData
+1.78 ms/frame  GC 0.0 KB/frame  BehaviourUpdate / GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]
+0.62 ms/frame  GC 0.0 KB/frame  LateBehaviourUpdate / GE.Survival.Core.dll!GE.Survival.Core::SnowPrints.LateUpdate() [Invoke]
+0.37 ms/frame  GC 0.0 KB/frame  Profiler.FlushCounters / Profiler.FlushMemoryCounters
+0.26 ms/frame  GC 0.0 KB/frame  Inl_RecordRenderGraph / Inl_On Record Render Graph
+0.20 ms/frame  GC 0.0 KB/frame  GUI.Repaint / GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.OnGUI() [Invoke]
+0.17 ms/frame  GC 0.0 KB/frame  BehaviourUpdate / GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]
+0.12 ms/frame  GC 0.0 KB/frame  GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke] / GC.Collect
+0.12 ms/frame  GC 0.0 KB/frame  Physics.Simulate / PxScene.simulate
+0.11 ms/frame  GC 0.0 KB/frame  LateBehaviourUpdate / GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]
+0.10 ms/frame  GC 0.0 KB/frame  TimeUpdate.WaitForLastPresentationAndUpdateTime / GarbageCollector.CollectIncremental
+## Blizzard sampled 198 frames, mean 22.7 ms PlayerLoop (profiled)
+9.62 ms/frame  GC 0.0 KB/frame  LateBehaviourUpdate / GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke]
+5.14 ms/frame  GC 0.0 KB/frame  GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke] / Physics.BakePhysXCollisionMeshData
+1.73 ms/frame  GC 0.0 KB/frame  BehaviourUpdate / GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]
+0.92 ms/frame  GC 0.0 KB/frame  LateBehaviourUpdate / GE.Survival.Core.dll!GE.Survival.Core::SnowPrints.LateUpdate() [Invoke]
+0.56 ms/frame  GC 0.0 KB/frame  GfxDeviceD3D12.ReserveScratchMemory / CreateCommittedResourceWithTag
+0.40 ms/frame  GC 0.0 KB/frame  Profiler.FlushCounters / Profiler.FlushMemoryCounters
+0.26 ms/frame  GC 0.0 KB/frame  Inl_RecordRenderGraph / Inl_On Record Render Graph
+0.22 ms/frame  GC 0.0 KB/frame  GUI.Repaint / GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.OnGUI() [Invoke]
+0.17 ms/frame  GC 0.0 KB/frame  BehaviourUpdate / GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]
+0.12 ms/frame  GC 0.0 KB/frame  Physics.Simulate / PxScene.simulate
+0.11 ms/frame  GC 0.0 KB/frame  LateBehaviourUpdate / GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]
+0.11 ms/frame  GC 0.0 KB/frame  BehaviourUpdate / GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.Update() [Invoke]
+## Clear sampled 202 frames, mean 22.3 ms PlayerLoop (profiled)
+9.65 ms/frame  GC 0.0 KB/frame  LateBehaviourUpdate / GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke]
+5.04 ms/frame  GC 0.0 KB/frame  GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke] / Physics.BakePhysXCollisionMeshData
+1.76 ms/frame  GC 0.0 KB/frame  BehaviourUpdate / GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]
+1.01 ms/frame  GC 0.0 KB/frame  LateBehaviourUpdate / GE.Survival.Core.dll!GE.Survival.Core::SnowPrints.LateUpdate() [Invoke]
+0.38 ms/frame  GC 0.0 KB/frame  Profiler.FlushCounters / Profiler.FlushMemoryCounters
+0.25 ms/frame  GC 0.0 KB/frame  Inl_RecordRenderGraph / Inl_On Record Render Graph
+0.20 ms/frame  GC 0.0 KB/frame  GUI.Repaint / GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.OnGUI() [Invoke]
+0.18 ms/frame  GC 0.0 KB/frame  BehaviourUpdate / GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]
+0.12 ms/frame  GC 0.0 KB/frame  GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke] / GC.Collect
+0.11 ms/frame  GC 0.0 KB/frame  Physics.Simulate / PxScene.simulate
+0.10 ms/frame  GC 0.0 KB/frame  LateBehaviourUpdate / GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]
+0.09 ms/frame  GC 0.0 KB/frame  EndRenderQueueExtraction / WaitForJobGroupID
+## GC allocators (KB per sampled frame)
+879.8  Snowfall|GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke] / GC.Alloc
+879.8  Clear|GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke] / GC.Alloc
+879.8  Blizzard|GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke] / GC.Alloc
+668.0  Calm|GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke] / GC.Alloc
+65.7  Calm|GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] / GC.Alloc
+66.0  Snowfall|GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] / GC.Alloc
+64.8  Clear|GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] / GC.Alloc
+65.5  Blizzard|GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] / GC.Alloc
+23.9  Calm|GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] / GC.Alloc
+24.0  Snowfall|GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] / GC.Alloc
+24.3  Clear|GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] / GC.Alloc
+23.7  Blizzard|GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] / GC.Alloc
+14.2  Calm|GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke] / GC.Alloc
+14.2  Snowfall|GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke] / GC.Alloc
+14.2  Clear|GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke] / GC.Alloc
+14.2  Blizzard|GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke] / GC.Alloc
+7.7  Calm|GE.Survival.FireScene.dll!GE.Survival.FireScene::FireRig.Update() [Invoke] / GC.Alloc
+5.5  Calm|GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.OnGUI() [Invoke] / GC.Alloc
+5.5  Snowfall|GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.OnGUI() [Invoke] / GC.Alloc
+5.6  Clear|GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.OnGUI() [Invoke] / GC.Alloc
+5.5  Blizzard|GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.OnGUI() [Invoke] / GC.Alloc
+5.4  Clear|GE.Survival.FireScene.dll!GE.Survival.FireScene::FireRig.Update() [Invoke] / GC.Alloc
+4.4  Calm|GE.Survival.Core.dll!GE.Survival.Core::SurvivalValley.Update() [Invoke] / GC.Alloc
+4.6  Blizzard|GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.Update() [Invoke] / GC.Alloc
+4.4  Snowfall|GE.Survival.Core.dll!GE.Survival.Core::SurvivalValley.Update() [Invoke] / GC.Alloc
+4.4  Clear|GE.Survival.Core.dll!GE.Survival.Core::SurvivalValley.Update() [Invoke] / GC.Alloc
+4.4  Blizzard|GE.Survival.Core.dll!GE.Survival.Core::SurvivalValley.Update() [Invoke] / GC.Alloc
+3.1  Blizzard|GE.Survival.FireScene.dll!GE.Survival.FireScene::FireRig.Update() [Invoke] / GC.Alloc
+2.7  Snowfall|GE.Survival.FireScene.dll!GE.Survival.FireScene::FireRig.Update() [Invoke] / GC.Alloc
+2.3  Snowfall|GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.Update() [Invoke] / GC.Alloc
