@@ -20,9 +20,9 @@ MonoBehaviour:
     lockFeet: 1
     arms: 1
   stride:
-    walkClipSpeed: 0.89933115
-    runClipSpeed: 5.9108305
-    sprintClipSpeed: 8.497743
+    walkClipSpeed: 0.8993742
+    runClipSpeed: 5.9318433
+    sprintClipSpeed: 8.527951
     idleFadeShare: 0.5
     minRate: 0.6
     maxRate: 1.5

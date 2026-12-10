@@ -490,6 +490,14 @@ namespace GE.Survival.Anim.EditorTools
 
         }
 
+        // a hand moved out by `spread` m, as the arm's angle out from the shoulder (arm length shoulder -> elbow -> hand)
+        static float ArmDeg(Animator an, bool left, float spread)
+        {
+            var u = an.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm); var l = an.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm); var h = an.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+            if (!u || !l || !h) return 0f; float len = Vector3.Distance(u.position, l.position) + Vector3.Distance(l.position, h.position);
+            return Mathf.Atan2(spread, Mathf.Max(0.1f, len)) * Mathf.Rad2Deg;
+        }
+
         static float walkReach, walkHip, walkSunk, runReach, runHip, slopeReach;
         static float[] offSlide, onSlide, calibrated, lockOff, lockOn; static float downGap, downGap0; static float offGap, onGap;
 
@@ -510,7 +518,7 @@ namespace GE.Survival.Anim.EditorTools
                 rig.Meter.ToeBase = 0f; rig.Meter.ToeBase = rig.Meter.ToeHeightOver(rig.SoleGround); rig.Settings.layers.snow = true;
                 var an = rig.Body.Anim;
                 var to = rig.Body.Torso;
-                Log($"body {name} torso (from the mesh, rest pose): {(to.Valid ? $"half width {to.Left:0.000} / {to.Right:0.000} m (L/R), depth {to.Front:0.000} front / {to.Back:0.000} back, band {to.Lo:0.00}..{to.Hi:0.00} m over the hips, {to.Verts} verts" : "NOT MEASURED")}; hands move out {rig.Body.SpreadL:0.000} / {rig.Body.SpreadR:0.000} m");
+                Log($"body {name} torso (from the mesh, rest pose): {(to.Valid ? $"half width {to.Left:0.000} / {to.Right:0.000} m (L/R), depth {to.Front:0.000} front / {to.Back:0.000} back, band {to.Lo:0.00}..{to.Hi:0.00} m over the hips, {to.Verts} verts" : "NOT MEASURED")}; hands move out {rig.Body.SpreadL:0.000} / {rig.Body.SpreadR:0.000} m = arms {ArmDeg(rig.Body.Anim, true, rig.Body.SpreadL):0.0} / {ArmDeg(rig.Body.Anim, false, rig.Body.SpreadR):0.0} deg wider (Art's Blender test: 10 deg)");
                 Log($"---- body {name}: human scale {an.humanScale:0.000}, leg {rig.Body.LegLength:0.00} m, feet bottom {an.leftFeetBottomHeight:0.000} m, toe bone {rig.Meter.ToeBase:0.000} m over the ground standing, toes bone {(an.GetBoneTransform(HumanBodyBones.LeftToes) ? "yes" : "NO")}");
                 yield return LockBlock(flatWalk, S); var on = lockOn;
                 yield return SlopeToes(S); float toeDown = downToe;
