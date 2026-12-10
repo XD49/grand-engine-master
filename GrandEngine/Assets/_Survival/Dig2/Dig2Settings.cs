@@ -144,6 +144,7 @@ namespace GE.Survival.Dig2
         public float shapeWindUp = 0.3f, shapeStrike = 0.06f, shapeRecover = 0.3f;
 
         [Tooltip("Reach of the tools from the chest, m")] public float reach = 4f;
+        [Tooltip("LEVEL-PACK2: with a dig tool the camera looks down at most this far, deg (keeps the over-the-shoulder framing; the nearest aim is then ~1.6 m ahead)")] public float camPitchCapDeg = 48f;
         [Tooltip("The body turns to face the swing at this speed, deg/s")] public float faceTurnDeg = 540f;
     }
 }
