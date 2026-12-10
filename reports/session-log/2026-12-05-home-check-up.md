@@ -1077,3 +1077,4 @@ aacd0073 Ring 1: old hurt flash and hard red frame muted under the feel layer (L
 - 00:16 Director (2 reference photos, saved ArtSource/Board/Reference/clear_weather/): rare clear weather may have a real blue sky and orange first/last light as the player's reward; exception to the washed-out look. Lead agreed; Coder 4 told.
 - 00:21 Open question logged (sleep vs blizzard; memory sleep-and-blizzard-open). Coder 4: Survival_One check PASSED, window edges conserve snow, drift sliced to 1.5 ms/frame (p99 1.64, max 3.7), pushed 04bf0ee3; next the clock, save, then the CLEAR preset.
 - 00:24 Director: sleep question to be tested in play (agreed). Park memory written: park-12-11-night.
+- 00:24 Lead hand-over: park memory park-12-11-night is the READ FIRST; Lead self-clears and is woken by grand-engine-wake. Coder 4 (clock, save, CLEAR weather) and Coder 3 (BORN-DRIFT) keep working; their reports land in the fresh chat.

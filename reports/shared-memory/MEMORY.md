@@ -96,7 +96,7 @@
 - [Player character first draft](player-character-first-draft.md) — 12-09: Tripo, masked; concept A picked by the Lead (not judged yet); CHAR-1 bench for Coder 2; long work queue in reports
 - [Play twice a day 9-11 Dec](play-twice-a-day-9-11-dec.md) — 12-09: morning + evening playtests Wed-Fri, never stop, office PC may take work, start base without the engine (later)
 - [Camera reference](camera-reference-squad-shooter.md) — 12-09: match the director's Helldivers 2 shots in framing + stance (CAM-1 brief), not the costume
-- [Park 12-09 afternoon](park-12-09-afternoon.md) — READ FIRST after a clear: ~14:00 Wed 9 Dec, trunk 6141883b, play 19:00 on a6895a7f (fallback ready), seats, token worry
+- [Park 12-11 night](park-12-11-night.md) — READ FIRST after a clear: stage 0 passed, snow merge + fire approved, seats and branches, what waits on the director
 - [Park 12-09 morning](park-12-09-morning.md) — superseded by the afternoon park
 - [Base defence turret ladder](base-defence-turret-ladder.md) — 12-09 approved: Factorio-style tower defence, stage 1 turret Thursday (warm area only, hand-loaded, raiders turn on the shooter, wreck at half price, raids to three)
 - [Weather system approved](weather-system-approved.md) — 12-09: white day, white-out blizzard, dark night; in-depth system to explore more; WX-1 Coder 3
@@ -104,3 +104,28 @@
 - [Inventory + campfire](inventory-and-campfire.md) — 12-09 approved to try: 10 slots with stacks, big machines sledge only, bench uses chests; campfire (wood) before the field burner
 - [No comic gauges](no-comic-gauges.md) — 12-09: dial with needle rejected as comicky; show state by the machine itself (glow, pile, fire), no object-heads
 - [Washed-out look](washed-out-look.md) — 12-09: models + character must sit in the scene, all grey and washed out, only fire saturated; LOOK-3
+- [Tripo: two wallets](tripo-two-wallets.md) — API wallet (50 left) and MCP/Studio are separate accounts under the same email; MCP has no balance tool, loads only in new chats
+- [Map: procedural ground, hand-made places](map-procedural-ground-handmade-places.md) — 12-09 director likes it: seed-made terrain/biomes/resources + hand-built landmarks placed by rules; plan it next week, nothing started
+- [First minutes: zero start](first-minutes-zero-start.md) — 12-09: start by a dying fire with a pistol only; need-by-need list locked before more content; stove before smelter, no raid before the stove; enemy actions must make sense + have character
+- [Play 2 feedback 12-09](play-2-feedback-12-09.md) — evening office play: no danger, no planning; wants ore-finding device, blizzard hides markers, scarier night (raids at night?), drop key, sledge rethink; discussion open
+- [Enemy AI method](enemy-ai-method.md) — 12-09: build enemy AI on weighed hidden drives (not fear/anger), but ecosystem + story motive first; only when agreed as the next thing; RAID-FIX-1 fixes the line-up and flipped attack now
+- [Swarm boss idea](swarm-boss-idea.md) — 12-09 not decided: boss of many small pieces forming a snake, scatters to attack, re-forms, shrinks as pieces are shot; keep for the enemy ecosystem talk
+- [Narrative idea: dieselpunk war zone](narrative-idea-dieselpunk-warzone.md) — 12-09 NOT decided: lost mechanic, fuel-hungry army robots, alien invasion deeper in; holes: the Engine, the cold, why we stay
+- [Engine is found, second base](engine-found-second-base.md) — 12-09 agreed: no Engine at the start; find it later, waking it = next goal, around a second bigger base (Factorio starter -> main base)
+- [Play 3 feedback 12-09](play-3-feedback-12-09.md) — late laptop play: outposts without heat (maybe no heat limit), sack overfill bug, build view = third-person visibility, buildings die x2-3 slower, respawn with ammo; first progression talk open
+- [Progression board](progression-board.md) — director's drag-and-drop whiteboard for the first two hours (link inside); read it back before any progression brief
+- [Survival progression principles](survival-progression-principles.md) — 12-10 director's reference: gate places with capabilities, loop evolves scarcity -> efficiency -> automation, difficulty as a wave, no time-tax; each unlock = opens a place + removes a chore
+- [Heat dilemma](heat-dilemma.md) — 12-10 open: why would the player want MORE heat if heat draws robots; Lead proposals: heat strength vs growing cold, hotter = faster, aliens repelled by heat / robots drawn to it, heat thaws
+- [Need loop, automation late](need-loop-automation-late.md) — 12-10: Home safe -> need -> explore -> gather -> craft; survival first, automation only after a need for it; heat = machine count per fire
+- [Code health check 12-10](code-health-check-12-10.md) — numbers + verdict: carve a clean Survival assembly in the same repo (6-9 days); survival rules ~2,500 lines inside factory plumbing
+- [Direction v4: survival first](direction-v4-survival-first.md) — 12-10 READ FIRST: start over; Valheim-scope 'Subnautica in the snow' + fighting; no factory/automation/Engine commitment; clean rebuild in the same project
+- [Foundation: terrain decisions](foundation-terrain-decisions.md) — 12-10 agreed: height-surface terrain with dig/level + snow as its own layer; Lead's generation checklist and support ideas (wind/shelter, ice, tracks)
+- [Director has never seen snow](director-never-seen-snow.md) — supply real-world cold/snow facts and references; do not assume
+- [Realistic movement, grey-box body](realistic-movement-greybox-body.md) — 12-10: snow slows player/enemy/vehicle realistically, gameplay from that; feel-check on a plain grey mannequin; S0-MOVE draft brief
+- [Character motion: heavy and loaded](character-motion-heavy-loaded.md) — 12-10: director picked body A; run too floaty, walk leans forward, deep snow = capped foot lift then dragging gait
+- [Fire: realistic, oil as weapon](fire-realistic-oil-weapon.md) — 12-10: fire in the foundation, realistic (hard to keep alive when wet); oil as weapon/trap; test after the snow grid merge; brief needs approval
+- [Modular character equipment](modular-character-equipment.md) — 12-10: swappable pack/tank/clothes/armour on a locked skeleton; A2b is a mock-up; discuss before building
+- [Dig feedback 12-10](dig-feedback-12-10.md) — official Dig2 notes: tools x2 area/depth, aim follows during the swing, control where snow lands, explore levelling (Valheim feet height)
+- [Snow drift: three layers](snow-drift-three-layers.md) — 12-10 agreed: born drifted, fine near player, slow coarse whole world; checkpoint after each; Survival_Snow passed
+- [First 30 minutes plan](first-30-minutes-plan.md) — 12-10 late: 30 min = one day+night (20/10); play Survival_One first, then decide; fire next; Cascadeur parked; 5 foundations left (Lead's list)
+- [Sleep vs blizzard (open)](sleep-and-blizzard-open.md) — 12-11 not decided: sleeping away a blizzard; wake-up causes (fire low, enemy, weather) or no sleep; ask after the night playtests

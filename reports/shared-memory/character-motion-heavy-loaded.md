@@ -1,0 +1,22 @@
+---
+name: character-motion-heavy-loaded
+description: "12-10 director's notes on the character check - body A picked by eye; motion must feel heavy and loaded, not cartoony; forward lean; deep snow = capped foot lift then dragging gait"
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: fbdc3e53-c488-491d-a4bb-0098d222fd33
+  modified: 2026-12-10T05:27:47.128Z
+---
+
+Director watched the ANIM-1 four-body video (Thu 10 Dec 2026) and said:
+- Body A (the generator's own rig) looks best to him. The Lead, Art and Coder 3 had ranked B first; his eye decides the look.
+- The run is too cartoony, "like floating". For us it must feel heavy and loaded.
+- The walk: upper body leans forward a bit, like carrying a backpack or exhausted.
+- Knee-deep snow: the foot rose impossibly high and the legs went buggy. Cap how high the foot can lift; past the depth where the foot can leave the snow, it is a different walk: dragging the foot through the snow, with more friction.
+- He said these can be fixed later in fine tuning.
+
+**Why:** the game is a hard, cold survival game; a light, bouncy character breaks the mood (see [[dream-game-vision]], [[realistic-movement-greybox-body]]).
+
+**How to apply:** judge any locomotion clip or procedural layer against "heavy and loaded" before showing it. Stock mannequin clips are too light as they come. Deep-snow gait = step over while the foot can clear, then plough; the movement rule's drag should change at the same depth.
+
+**12-10 evening (official play of Survival_Anim):** lean ON = liked; heavy run = on the right track. Base animation rotates the shoulders too much and too fast, "reads like a comic": cut shoulder twist amplitude and speed. (Real-world support: a loaded pack locks the torso, shoulders barely counter-rotate.)

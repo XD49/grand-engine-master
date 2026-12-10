@@ -1,0 +1,23 @@
+---
+name: enemy-ai-method
+description: "12-09 director - enemy AI will be built on weighed hidden drives (The Forest logic, not fear/anger), but only after the whole enemy ecosystem + story motive is designed; ranger idea liked, not locked"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: fbdc3e53-c488-491d-a4bb-0098d222fd33
+  modified: 2026-12-09T11:49:25.859Z
+---
+
+Director, Wed 9 Dec 2026 ~21:00, after the Lead's research on The Forest's enemy AI and a "ranger" proposal (patrolling heat seeker that notices, weighs, calls a pack; killing it in time prevents that night's raid).
+
+**Decided as the METHOD:** "this will be the method that we are going to build the AI": enemies act from a few hidden values weighed against each other, so behaviour reads as intent, not script. The complexity of the ranger proposal "matched what I want".
+
+**Not decided / his corrections:**
+- The values are NOT fear and anger. Machines do not fear a robot corpse. Same logic, different drives that fit what these machines are and want.
+- Before designing any of it we go back to the big picture: the motive of the AI and the world, tied to the story. "We have to think of the whole ecosystem of the enemy first."
+- Spawning needs no visible nests (the player has no map): a spawn rule tied to progression is fine.
+- Do the redesign only when we agree it is the next thing. Do not start it on our own.
+
+**Why:** his standing objective is that everything an enemy does makes sense and has character ([[first-minutes-zero-start]], [[enemy-must-be-aggressive]], [[enemy-redo]], [[two-sides-war]], [[systemic-game]]).
+
+**How to apply:** when the enemy redesign comes up, start from the ecosystem and motives (who they are, what each wants, how they relate to each other and to the story), then pick the drives, then behaviours. Bring it with pictures. Until then only fix what is broken in the current raid (12-09: raiders arrive in a single line, overlap each other, and the attack animation flips the body; fix job RAID-FIX-1). Research summary is in the session log of 2026-12-09 (scout "report back" in The Forest is folklore, not documented).
