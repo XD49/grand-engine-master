@@ -79,9 +79,9 @@ MonoBehaviour:
     bloom: 1.2
     exposure: 0.55
     snow: {r: 0.9, g: 0.91, b: 0.94, a: 1}
-    frozenSoil: {r: 0.34, g: 0.33, b: 0.32, a: 1}
-    rubble: {r: 0.42, g: 0.42, b: 0.44, a: 1}
-    rock: {r: 0.2, g: 0.2, b: 0.22, a: 1}
+    frozenSoil: {r: 0.5, g: 0.45, b: 0.4, a: 1}
+    rubble: {r: 0.53, g: 0.5, b: 0.47, a: 1}
+    rock: {r: 0.43, g: 0.41, b: 0.39, a: 1}
     ice: {r: 0.6, g: 0.66, b: 0.72, a: 1}
     snowCoverDepth: 0.2
   groundMaterial: {fileID: 2100000, guid: 6ec9e2fa33a03534ba3e4189837d6e07, type: 2}

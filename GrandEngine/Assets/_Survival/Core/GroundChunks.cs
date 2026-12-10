@@ -6,6 +6,10 @@ namespace GE.Survival.Core
     // Draws a GroundData as square chunks (one mesh + MeshCollider each) and rebuilds only the chunks whose cells changed.
     // The mesh is the walked SURFACE (ground + snow). Colour is per vertex: the ground kind (blended over the neighbours, so rock
     // edges are smooth, not stepped per quad) covered by white as the snow deepens.
+    // SMOOTH-1 (drawing only): the vertex colour is the bare ground's; the snow cover rides in uv0 (x = cover 0..1, y = 1 "cut the
+    // snow edge in the shader"), so GroundVertexLit draws the snow edge per pixel on a soft, noisy line inside the cell, not
+    // per 0.5 m vertex. Each quad is split on the diagonal whose two corners are closest in height, so ridges and drift edges
+    // running across the grid do not saw-tooth. The data, the walker (bilinear on the data) and the rules are untouched.
     // S0-MOVE-2 (opt-in): with CollideOnFirm the collider is a second mesh on the FIRM heights (ground + packed snow), so walkers
     // sink into loose snow while the drawn surface stays the loose snow top. Off (default) = the collider is the drawn mesh, as before.
     public sealed class GroundChunks : MonoBehaviour
@@ -36,6 +40,7 @@ namespace GE.Survival.Core
         public void Touch(int i, int j) { if (Data != null && filters != null) OnCellChanged(i, j); }
 
         LookSettings look; Material material;
+        static readonly int SnowColorId = Shader.PropertyToID("_SnowColor");
         Mesh[] firmMeshes;
         MeshFilter[] filters; MeshCollider[] colliders; readonly HashSet<int> dirty = new HashSet<int>();
 
@@ -46,11 +51,12 @@ namespace GE.Survival.Core
             CellsPerChunk = Mathf.Clamp(Mathf.RoundToInt(chunkSize / data.Cell), 2, 250);
             ChunksX = Mathf.CeilToInt((data.Nx - 1) / (float)CellsPerChunk); ChunksZ = Mathf.CeilToInt((data.Nz - 1) / (float)CellsPerChunk);
             filters = new MeshFilter[ChunksX * ChunksZ]; colliders = new MeshCollider[ChunksX * ChunksZ]; firmMeshes = new Mesh[ChunksX * ChunksZ];
+            var block = new MaterialPropertyBlock(); if (look != null) block.SetColor(SnowColorId, ToLinear(look.snow));
             for (int cz = 0; cz < ChunksZ; cz++) for (int cx = 0; cx < ChunksX; cx++)
             {
                 var g = new GameObject($"Chunk {cx},{cz}"); g.transform.SetParent(transform, false);
                 int n = cz * ChunksX + cx;
-                filters[n] = g.AddComponent<MeshFilter>(); g.AddComponent<MeshRenderer>().sharedMaterial = material;
+                filters[n] = g.AddComponent<MeshFilter>(); var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = material; mr.SetPropertyBlock(block);
                 colliders[n] = g.AddComponent<MeshCollider>();
                 Rebuild(cx, cz);
             }
@@ -158,17 +164,28 @@ namespace GE.Survival.Core
                 vs[j * w + i] = new Vector3(d.Origin.x + (i0 + i) * d.Cell, d.FirmAt(i0 + i, j0 + j), d.Origin.y + (j0 + j) * d.Cell);
             mesh.Clear();
             mesh.indexFormat = vs.Length > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
-            mesh.vertices = vs; mesh.triangles = Triangles(w, h); mesh.RecalculateBounds();
+            mesh.vertices = vs; mesh.triangles = Triangles(d, i0, j0, w, h); mesh.RecalculateBounds();
         }
 
-        static int[] Triangles(int w, int h)
+        // SMOOTH-1: each quad split on the diagonal whose corners are closest in (drawn surface) height; the firm collider mesh
+        // uses the same split, so the two meshes keep the same triangles. Clockwise from above, as before.
+        public static int[] Triangles(GroundData d, int i0, int j0, int w, int h)
         {
             var tris = new int[(w - 1) * (h - 1) * 6]; int t = 0;
             for (int j = 0; j < h - 1; j++) for (int i = 0; i < w - 1; i++)
             {
-                int a = j * w + i;
-                tris[t++] = a; tris[t++] = a + w; tris[t++] = a + 1;
-                tris[t++] = a + 1; tris[t++] = a + w; tris[t++] = a + w + 1;
+                int a = j * w + i, gi = i0 + i, gj = j0 + j;
+                float h00 = d.SurfaceAt(gi, gj), h10 = d.SurfaceAt(gi + 1, gj), h01 = d.SurfaceAt(gi, gj + 1), h11 = d.SurfaceAt(gi + 1, gj + 1);
+                if (Mathf.Abs(h00 - h11) < Mathf.Abs(h10 - h01) - 1e-4f)
+                {
+                    tris[t++] = a; tris[t++] = a + w; tris[t++] = a + w + 1;
+                    tris[t++] = a; tris[t++] = a + w + 1; tris[t++] = a + 1;
+                }
+                else
+                {
+                    tris[t++] = a; tris[t++] = a + w; tris[t++] = a + 1;
+                    tris[t++] = a + 1; tris[t++] = a + w; tris[t++] = a + w + 1;
+                }
             }
             return tris;
         }
@@ -176,19 +193,19 @@ namespace GE.Survival.Core
         // The mesh as plain arrays: no engine calls, so a worker thread may build it.
         public sealed class MeshArrays
         {
-            public Vector3[] Vertices, Normals; public Color[] Colors; public int[] Triangles;
+            public Vector3[] Vertices, Normals; public Color[] Colors; public Vector2[] Cover; public int[] Triangles;
             public void ApplyTo(Mesh mesh)
             {
                 mesh.Clear();
                 mesh.indexFormat = Vertices.Length > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
-                mesh.vertices = Vertices; mesh.normals = Normals; mesh.colors = Colors; mesh.triangles = Triangles; mesh.RecalculateBounds();
+                mesh.vertices = Vertices; mesh.normals = Normals; mesh.colors = Colors; mesh.uv = Cover; mesh.triangles = Triangles; mesh.RecalculateBounds();
             }
         }
 
         public static MeshArrays ChunkArrays(GroundData d, LookSettings look, int i0, int j0, int n)
         {
             int i1 = Mathf.Min(i0 + n, d.Nx - 1), j1 = Mathf.Min(j0 + n, d.Nz - 1), w = i1 - i0 + 1, h = j1 - j0 + 1;
-            var vs = new Vector3[w * h]; var ns = new Vector3[w * h]; var cs = new Color[w * h]; var tris = new int[(w - 1) * (h - 1) * 6];
+            var vs = new Vector3[w * h]; var ns = new Vector3[w * h]; var cs = new Color[w * h]; var uv = new Vector2[w * h];
             for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
             {
                 int gi = i0 + i, gj = j0 + j, v = j * w + i;
@@ -197,16 +214,11 @@ namespace GE.Survival.Core
                 float b = d.SurfaceAt(gi, Mathf.Max(gj - 1, 0)), f = d.SurfaceAt(gi, Mathf.Min(gj + 1, d.Nz - 1));
                 float sx = (Mathf.Min(gi + 1, d.Nx - 1) - Mathf.Max(gi - 1, 0)) * d.Cell, sz = (Mathf.Min(gj + 1, d.Nz - 1) - Mathf.Max(gj - 1, 0)) * d.Cell;
                 ns[v] = new Vector3(-(r - l) / sx, 1f, -(f - b) / sz).normalized;
-                cs[v] = look != null ? ToLinear(ColourAt(d, look, gi, gj)) : Color.white; // the shader reads vertex colour as linear
+                // the shader reads vertex colour as linear; the bare ground here, the snow cover in uv0 (the shader cuts the edge)
+                if (look != null) { cs[v] = ToLinear(GroundColourAt(d, look, gi, gj)); uv[v] = new Vector2(CoverAt(d, look, gi, gj), 1f); }
+                else cs[v] = Color.white;
             }
-            int t = 0;
-            for (int j = 0; j < h - 1; j++) for (int i = 0; i < w - 1; i++)
-            {
-                int a = j * w + i;
-                tris[t++] = a; tris[t++] = a + w; tris[t++] = a + 1;
-                tris[t++] = a + 1; tris[t++] = a + w; tris[t++] = a + w + 1;
-            }
-            return new MeshArrays { Vertices = vs, Normals = ns, Colors = cs, Triangles = tris };
+            return new MeshArrays { Vertices = vs, Normals = ns, Colors = cs, Cover = uv, Triangles = Triangles(d, i0, j0, w, h) };
         }
 
         // sRGB to linear in plain C# (Color.linear calls into the engine; this runs on any thread)
@@ -217,8 +229,12 @@ namespace GE.Survival.Core
             k == GroundKind.Rock ? look.rock : k == GroundKind.Rubble ? look.rubble : k == GroundKind.Ice ? look.ice : look.frozenSoil;
 
         public const float PackedCoverDepth = 0.02f; // packed snow this thick hides the ground's colour fully
-        // the ground colour averaged over the 3 x 3 neighbours, then covered by snow
-        public static Color ColourAt(GroundData d, LookSettings look, int i, int j)
+        // the ground colour averaged over the 3 x 3 neighbours, then covered by snow (the whole colour, per vertex: SnowPrints)
+        public static Color ColourAt(GroundData d, LookSettings look, int i, int j) =>
+            Color.Lerp(GroundColourAt(d, look, i, j), look.snow, Mathf.SmoothStep(0f, 1f, CoverAt(d, look, i, j)));
+
+        // the bare ground colour: the kinds averaged over the 3 x 3 neighbours
+        public static Color GroundColourAt(GroundData d, LookSettings look, int i, int j)
         {
             Color sum = Color.clear; int c = 0;
             for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++)
@@ -226,11 +242,17 @@ namespace GE.Survival.Core
                 int ii = i + di, jj = j + dj; if (!d.InRange(ii, jj)) continue;
                 sum += KindColour(look, d.KindAt(ii, jj)); c++;
             }
-            float cover = Mathf.SmoothStep(0f, 1f, d.SnowAt(i, j) / Mathf.Max(0.01f, look.snowCoverDepth));
+            return sum / c;
+        }
+
+        // how much snow covers the ground here, 0..1 (1 = the ground colour is hidden)
+        public static float CoverAt(GroundData d, LookSettings look, int i, int j)
+        {
+            float cover = d.SnowAt(i, j) / Mathf.Max(0.01f, look.snowCoverDepth);
             // S0-MOVE-4: packed snow is still snow: a trodden path stays white even when packing left it thinner than the cover
             // depth (it let the dark ground colour through: the "black" paths). Only bare ground or ice shows its own colour.
-            float packed = d.PackedAt(i, j); if (packed > 0f) cover = Mathf.Max(cover, Mathf.SmoothStep(0f, 1f, packed / PackedCoverDepth));
-            return Color.Lerp(sum / c, look.snow, cover);
+            float packed = d.PackedAt(i, j); if (packed > 0f) cover = Mathf.Max(cover, packed / PackedCoverDepth);
+            return Mathf.Clamp01(cover);
         }
 
         void Clear()

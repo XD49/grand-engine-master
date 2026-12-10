@@ -93,9 +93,9 @@ namespace GE.Survival.Core
         public float bloom = 1.2f;
         public float exposure = 0.55f;
         public Color snow = new Color(0.9f, 0.91f, 0.94f);
-        public Color frozenSoil = new Color(0.34f, 0.33f, 0.32f);
-        public Color rubble = new Color(0.42f, 0.42f, 0.44f);
-        public Color rock = new Color(0.2f, 0.2f, 0.22f);
+        public Color frozenSoil = new Color(0.5f, 0.45f, 0.4f);   // SMOOTH-1: grey-brown frozen earth, not near-black
+        public Color rubble = new Color(0.53f, 0.5f, 0.47f);
+        public Color rock = new Color(0.43f, 0.41f, 0.39f);
         public Color ice = new Color(0.6f, 0.66f, 0.72f);
         [Tooltip("Snow covers the ground colour fully at this depth, m")] public float snowCoverDepth = 0.2f;
     }
