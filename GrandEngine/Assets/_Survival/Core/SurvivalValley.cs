@@ -12,6 +12,9 @@ namespace GE.Survival.Core
 #if UNITY_EDITOR
         public void EditorSetSettings(ValleySettings s) => settings = s; // the scene maker only
 #endif
+        // S0-DIG-2: a scene rig swaps in its own runtime copy (to change the cell size live without writing the asset); the next
+        // Rebuild (or the Update key check) uses it. Camera/walker settings stay as made in Awake.
+        public void UseSettings(ValleySettings s) { if (s) settings = s; }
 
         public ValleyGen Gen { get; private set; }
         public GroundData Ground { get; private set; }

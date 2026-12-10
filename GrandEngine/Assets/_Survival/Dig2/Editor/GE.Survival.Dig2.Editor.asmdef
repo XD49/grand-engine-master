@@ -1,0 +1,21 @@
+{
+    "name": "GE.Survival.Dig2.Editor",
+    "rootNamespace": "GE.Survival.Dig2.EditorTools",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Dig",
+        "GE.Survival.Dig2",
+        "GE.Survival.Anim"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

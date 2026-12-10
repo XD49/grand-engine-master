@@ -1,0 +1,114 @@
+using System;
+using GE.Survival.Core;
+using UnityEngine;
+
+namespace GE.Survival.Dig2
+{
+    // The three ground options of S0-DIG-2, switched live on F1/F2/F3 (same spot, same tools).
+    //  A: the 0.5 m grid as today, the tools use a rounded brush whose edge slopes over one cell.
+    //  B: a 0.25 m grid everywhere.
+    //  C: the 0.5 m grid for the land + a fine edit layer (FineGround) that exists only where the ground was edited.
+    public enum GroundOption { A = 0, B = 1, C = 2 }
+
+    public enum Dig2Tool { Shovel = 0, Pick = 1, Raise = 2, Level = 3 }
+
+    // Every tunable of the S0-DIG-2 test. Change it in the Inspector while playing: the rig reads it every frame.
+    [CreateAssetMenu(menuName = "Survival/Dig2 Settings", fileName = "Dig2Settings")]
+    public sealed class Dig2Settings : ScriptableObject
+    {
+        [Header("Options")]
+        public GroundOption startOption = GroundOption.C;
+        [Tooltip("Cell size of the land grid in A and C, m")] public float coarseCell = 0.5f;
+        [Tooltip("Cell size of the land grid in B, m")] public float fineCellB = 0.25f;
+        [Tooltip("Spacing of the fine layer (snow cuts in all options, the ground too in C), m. 0.125 = 4 per 0.5 m cell")] public float fineSpacing = 0.125f;
+        [Tooltip("Snow hides the ground colour fully at this depth, m (Move-4 used 0.05)")] public float snowCoverDepth = 0.05f;
+
+        public PickSettings pick = new PickSettings();
+        public ShovelSettings shovel = new ShovelSettings();
+        public ShapeSettings shape = new ShapeSettings();
+        public FeelSettings feel = new FeelSettings();
+
+        [Header("Review light (F8)")]
+        public bool reviewLightOnStart = true;
+        public LookSettings reviewLook = ReviewLookDefaults();
+        [Tooltip("Review light: sun height and its turn from the camera's view, deg")] public float reviewSunPitch = 40f, reviewSunYaw = 35f;
+
+        [Header("Materials")]
+        [Tooltip("See-through, vertex-coloured (GE/Survival/Ghost): the aim ring")] public Material ghostMaterial;
+        [Tooltip("URP Lit grey: tools, debris cubes")] public Material toolMaterial;
+
+        // the same review light as Survival_Move (S0-MOVE-4), by value
+        public static LookSettings ReviewLookDefaults() => new LookSettings
+        {
+            sky = new Color(0.70f, 0.72f, 0.75f), fogStart = 400f, fogEnd = 600f,
+            sunColor = new Color(1f, 0.98f, 0.95f), sunIntensity = 1.0f, sunAngles = new Vector2(55f, -35f), ambient = 0.75f, bloom = 0.15f, exposure = 0f,
+            snow = new Color(0.86f, 0.87f, 0.89f), frozenSoil = new Color(0.36f, 0.35f, 0.34f), rubble = new Color(0.45f, 0.45f, 0.46f), rock = new Color(0.32f, 0.32f, 0.34f), ice = new Color(0.62f, 0.68f, 0.74f), snowCoverDepth = 0.05f,
+        };
+
+        public float CellFor(GroundOption o) => o == GroundOption.B ? fineCellB : coarseCell;
+        public int DivFor(GroundOption o) => Mathf.Max(1, Mathf.RoundToInt(CellFor(o) / Mathf.Max(0.01f, fineSpacing)));
+    }
+
+    // GROUND: the pick / mattock. One slow heavy swing takes a rounded chunk.
+    [Serializable]
+    public sealed class PickSettings
+    {
+        [Tooltip("Radius of the bite, m (0.45-0.5 = a chunk 0.9-1.0 m wide)")] public float radius = 0.48f;
+        [Tooltip("Depth of the bite at its centre on frozen soil, m")] public float depth = 0.3f;
+        [Tooltip("Bowl shape: 0.5 = a round (spherical) bite, 1 = a softer dish")] [Range(0.2f, 2f)] public float bowl = 0.6f;
+        [Tooltip("Snow this deep at the aim takes the whole swing (only snow is thrown aside); thinner snow takes its share of the swing, then the pick bites the ground")] public float snowEatsBite = 0.6f;
+        [Tooltip("How hard each ground is (share of a full bite)")] [Range(0f, 2f)] public float frozenSoil = 1f, rubble = 1.3f, ice = 0.6f, rock = 0f;
+        [Tooltip("Deepest the ground can be dug below where the world made it, m")] public float maxDepth = 2f;
+        [Tooltip("Highest it can be raised above where the world made it, m")] public float maxRaise = 2f;
+        [Tooltip("Dug ground steeper than this slumps, deg")] [Range(20f, 85f)] public float slumpDeg = 55f;
+        [Tooltip("Share of the excess that moves per slump pass")] [Range(0.05f, 0.5f)] public float slumpRate = 0.35f;
+        public float Hardness(GroundKind k) => k == GroundKind.Rock ? rock : k == GroundKind.Rubble ? rubble : k == GroundKind.Ice ? ice : frozenSoil;
+    }
+
+    // SNOW: the shovel. Fast, light, many small scoops; the snow lands in a pile beside the cut.
+    [Serializable]
+    public sealed class ShovelSettings
+    {
+        [Tooltip("Radius of one scoop, m")] public float radius = 0.3f;
+        [Tooltip("Snow taken at the scoop centre, m")] public float depth = 0.22f;
+        [Tooltip("Scoop shape (smaller = a flatter, square-ish cut)")] [Range(0.1f, 2f)] public float bowl = 0.25f;
+        [Tooltip("The snow is thrown this far to the side (the player's right), m")] public float throwDistance = 1.15f;
+        [Tooltip("Radius of the heap one scoop makes, m")] public float pileRadius = 0.55f;
+    }
+
+    // RAISE and LEVEL (carried over from S0-DIG), with what the pick dug (the carried soil).
+    [Serializable]
+    public sealed class ShapeSettings
+    {
+        [Tooltip("Brush radius of raise / level at the start, m (wheel changes it)")] public float radius = 0.8f;
+        public float minRadius = 0.4f, maxRadius = 1.6f;
+        [Tooltip("Soil put down per raise swing, m3")] public float raiseVolume = 0.12f;
+        [Tooltip("Most a point moves toward the level height per swing, m")] public float levelPerSwing = 0.15f;
+        [Tooltip("Share of the radius cut at full strength by level")] [Range(0f, 0.95f)] public float levelFlatCore = 0.55f;
+    }
+
+    // Swing timing and impact feel.
+    [Serializable]
+    public sealed class FeelSettings
+    {
+        [Header("Pick (slow, heavy)")]
+        [Tooltip("Lift the pick over the shoulder, s")] public float pickWindUp = 1.0f;
+        [Tooltip("The fall into the ground, s")] public float pickStrike = 0.08f;
+        [Tooltip("Pull it out and get ready, s (wind-up + strike + recover = one swing, about 1.2-1.5 s)")] public float pickRecover = 0.34f;
+        [Tooltip("Hit-stop at the impact (the world freezes), real s")] public float hitStop = 0.07f;
+        [Tooltip("Camera nudge at the impact, m")] public float pickNudge = 0.09f;
+        public float nudgeTime = 0.2f;
+        [Tooltip("Debris cubes thrown by a pick bite")] public int pickDebris = 16;
+
+        [Header("Shovel (fast, light)")]
+        public float shovelWindUp = 0.12f, shovelStrike = 0.05f, shovelRecover = 0.18f;
+        public float shovelNudge = 0.015f;
+        public int shovelDebris = 6;
+
+        [Header("Raise / level")]
+        public float shapeWindUp = 0.3f, shapeStrike = 0.06f, shapeRecover = 0.3f;
+
+        [Tooltip("Reach of the tools from the chest, m")] public float reach = 4f;
+        [Tooltip("The body turns to face the swing at this speed, deg/s")] public float faceTurnDeg = 540f;
+    }
+}
