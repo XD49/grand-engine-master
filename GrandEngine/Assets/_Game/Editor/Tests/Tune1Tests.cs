@@ -10,7 +10,7 @@ namespace GrandEngine.Tests
         Engineer en;
         static readonly Vector2Int T = new Vector2Int(0, -90);
 
-        [SetUp] public void Up() { Grid.Clear(); FreshStatics.Begin(); Ring1.OnForTest = 1; Ring1Take.AutoForTest = 0; Cmds.Reset(); Players.Reset(); Sack.Reset(); Sledge.Reset(); Hopper.I = null; }
+        [SetUp] public void Up() { Grid.Clear(); FreshStatics.Begin(); Ring1.OnForTest = 1; Ring1Take.AutoForTest = 0; Ring1Take.DropFrame = -1; Cmds.Reset(); Players.Reset(); Sack.Reset(); Sledge.Reset(); Hopper.I = null; }
         [TearDown] public void Down()
         {
             if (en) Object.DestroyImmediate(en.gameObject);
