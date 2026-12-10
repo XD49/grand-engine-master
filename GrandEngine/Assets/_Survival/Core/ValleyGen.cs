@@ -163,17 +163,18 @@ namespace GE.Survival.Core
             // the smoothing may only THIN the snow toward a rock edge, never carry snow onto the rock
             var soft = Blur(depth, Cells(0.5f), 2);
             for (int j = 0; j < Nz; j++) for (int i = 0; i < Nx; i++) depth[i, j] = Mathf.Min(depth[i, j], soft[i, j] + 0.03f);
-            Born = snowS.born;
+            Born = snowS.born; float[,] bornPacked = null;
             if (Born)
             {   // S0-SNOW-MERGE: born-drifted (Core/BornDrift: the live drift's rules over hours of one wind; total snow kept)
                 float a = snowS.bornWindTowardDeg * Mathf.Deg2Rad;
-                depth = BornDrift.Make(V, Cell, new Vector2(Mathf.Sin(a), Mathf.Cos(a)), snowS.bornWindMs, depth, DriftParams.Default, snowS.bornDrift, out BornReport);
+                depth = BornDrift.Make(V, Cell, new Vector2(Mathf.Sin(a), Mathf.Cos(a)), snowS.bornWindMs, depth, DriftParams.Default, snowS.bornDrift, out bornPacked, out BornReport); // PACKED-BASE: and the packed base under it
             }
             var data = new GroundData(new Vector2(X0, Z0), Nx, Nz, Cell);
             for (int j = 0; j < Nz; j++) for (int i = 0; i < Nx; i++)
             {
                 var kind = k[i, j] == 2 ? GroundKind.Rock : k[i, j] == 0 ? GroundKind.FrozenSoil : GroundKind.Rubble;
                 data.SetGenerated(i, j, V[i, j], depth[i, j], kind);
+                if (bornPacked != null && bornPacked[i, j] > 0f) data.SetGeneratedPacked(i, j, bornPacked[i, j]);
             }
             return data;
         }

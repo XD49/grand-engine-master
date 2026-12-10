@@ -238,8 +238,11 @@ namespace GE.Survival.World
             {
                 int a = i + M, b = j + M;
                 float snow = water[a, b] ? depth[a, b] : Mathf.Min(depth[a, b], soft[a, b] + 0.03f);
-                if (Born != null && !water[a, b] && Born.TryGet(gx0 + a, gz0 + b, out float born, out float w)) snow = Mathf.Lerp(snow, born, w);
+                float bornPacked = 0f;
+                if (Born != null && !water[a, b] && Born.TryGet(gx0 + a, gz0 + b, out float born, out float w))
+                { snow = Mathf.Lerp(snow, born, w); bornPacked = Born.PackedAt(gx0 + a, gz0 + b) * w; }
                 data.SetGenerated(i, j, H[a, b], snow, kind[a, b], iceT[a, b]);
+                if (bornPacked > 0f) data.SetGeneratedPacked(i, j, bornPacked); // PACKED-BASE: the born crust is firm snow
                 if (water[a, b]) { data.SetWater(i, j, LakeLevel); piece.HasWater = true; }
             }
             PlaceThings(piece, H, kind, reg, smooth, M, gx0, gz0, n);

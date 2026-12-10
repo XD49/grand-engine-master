@@ -1,12 +1,15 @@
 # 2026-12-11 Coder 3: PACKED-BASE, born snow on a packed base
 
-Branch `survival/packedbase`, off the trunk 4cbf7a2e. Code commit f5949151. Stills are in `reports/playtest/2026-12-11_packedbase/`.
+Branch `survival/packedbase`, off the trunk 4cbf7a2e, then merged with the trunk tip 5a2b3624 (one grid, Survival_One). First code commit f5949151; the Survival_One commit is listed at the end. Stills are in `reports/playtest/2026-12-11_packedbase/`.
 
 ## Cons first
-- **The packed base is only in the born map, not yet in the world's ground data.**
-  - In play, the crust is ordinary snow: you sink into it, and footprints form, as in loose snow.
-  - In the 3D stills it looks the same as the loose snow. Only the map tints it (amber).
-  - Putting it in the ground data needs a generated packed layer in `GroundData`. Today packed snow lives only in the player's edit layer, which is saved, so millions of born points would bloat the saves. That belongs to the one-grid merge (Coder 4) or the snow look step, not to this job.
+- **I changed a shared Core file, `GroundData.cs`** (after the trunk merge, so Survival_One gets the packed base).
+  - It now has a generated packed layer (`packedGen`), next to the generated snow total. Born crust is firm snow, but NOT an edit, so saves stay small.
+  - Clear edits goes back to the crust; an edit that changes the packed snow saves the absolute packed depth, as before.
+  - Survival_World's pieces (`WorldGen`) and Survival_One's valley (`ValleyGen`) both fill it.
+- **I changed one rule in Coder 4's `One/Editor/OneSceneTools.cs`:** "second Play starts clean" expected zero packed snow. It now expects the packed layer to equal the born crust (no pressed snow on top).
+- **I changed `Core/SnowPrints.cs` (the footprint mesh):** it treated ANY packed snow as a print. With a born crust everywhere, every point the drift touched was moved to the fine print mesh: Survival_One frames went from ~12 ms to ~30 ms, and the drawn top was raised. Prints now count only packing over the born crust (`GroundData.PressedAt`). After the fix: frames p50 11-14 ms, drift p99 under 2 ms, ONE CHECK PASSED.
+- **In the 3D views the crust still looks like loose snow.** Only the debug map tints it (amber). A crust look belongs to the snow look step.
 - **"5-10% bare" holds inside the playable walls (7.9%), not over the whole drifted square (21.5%).**
   - About 16% of the 1 km square lies outside the edge walls. Its rising edge ground is steep and bare.
   - My first numbers (17% of the square over 45°) came from that edge ground. Inside the walls only 3.6% is over 45°.
@@ -35,7 +38,8 @@ Branch `survival/packedbase`, off the trunk 4cbf7a2e. Code commit f5949151. Stil
    - the share scoured to the crust;
    - the crust stripped.
 3. **Settings** (`BornDriftSettings.packedBase`, set in `WorldSettings.bornSnow.drift.packedBase`): `depth` 0.15 m, `crestRadius` 16 m, `crestRise` 4 m, `windward` 1, `thinFrom` 0.3, `thinTo` 0.6, `bareUnder` 0.02 m.
-4. **World:** `BornSnowMap.Packed` holds the base. J cycles: born with a packed base → born all loose (BORN-DRIFT) → flat. The HUD line says which is on.
+4. **Ground data:** `GroundData.SetGeneratedPacked` / `BasePackedAt` / `BasePackedLayer`. The born crust is walkable firm snow in both scenes.
+5. **World:** `BornSnowMap.Packed` holds the base. J cycles: born with a packed base → born all loose (BORN-DRIFT) → flat. The HUD line says which is on.
 
 ## Numbers (Survival_World, the 1 km square)
 | | inside the walls: bare | bare on the walkable ground (<45°) | packed crust showing | snow |
@@ -50,7 +54,11 @@ Branch `survival/packedbase`, off the trunk 4cbf7a2e. Code commit f5949151. Stil
   - the crest is bare, and the lower windward face keeps its crust;
   - fixed-point ratio 0.25 (BORN-DRIFT's was 0.21; the limit is 0.35).
 
-## Tests (`Snow/Tests/PackedBaseTests.cs`, 5 new; the 7 BORN-DRIFT tests unchanged and green)
+## Survival_One (the valley)
+- bare 7.9% (all loose 27.7%); walkable bare 6.2%; crust showing 34.9%; ground edits at start 0.
+- `OneValleySettings.asset` has `bornDrift.packedBase.depth` 0.15.
+
+## Tests (`Core/Tests/GeneratedPackedTests.cs`, 3 new: the crust is firm but not an edit; edits round-trip and clear goes back to the crust; the born valley starts on a packed base. `Snow/Tests/PackedBaseTests.cs`, 5 new; the 7 BORN-DRIFT tests unchanged and green)
 - The bare share is inside the target: 2-10% of the walkable test ground, under half of the all-loose share, the crest bare, and the lower windward face crusted.
 - The drift never moves the packed base:
   - with no stripping, the packed base out equals the base in at every point, and the total keeps the snow;
@@ -76,4 +84,5 @@ Branch `survival/packedbase`, off the trunk 4cbf7a2e. Code commit f5949151. Stil
   - `World/Editor/BornSnowTools.cs`
   - `Settings/WorldSettings.asset`
 - New: `Snow/Tests/PackedBaseTests.cs`.
-- Not touched: `DriftSim.cs`, `SnowTestSettings.cs`, Dig/Dig2, Survival_One, `DriftRules.cs`.
+- After the merge: `Core/GroundData.cs`, `Core/ValleyGen.cs`, `Core/ValleySettings.cs`, `One/Settings/OneValleySettings.asset`, `One/Editor/OneSceneTools.cs` (one rule), `Core/SnowPrints.cs` (prints over the crust only), `World/BornSnow.cs` (`PackedAt`), `World/WorldGen.cs`; new `Core/Tests/GeneratedPackedTests.cs`.
+- Not touched: `DriftSim.cs`, `SnowTestSettings.cs`, `DriftRules.cs`, Dig/Dig2, OneRig.

@@ -39,5 +39,12 @@ namespace GE.Survival.World
             float t = Mathf.Clamp01(edge / (float)Blend); weight = t * t * (3f - 2f * t);
             depth = Depth[i, j]; return true;
         }
+        // the packed base at a global point (0 outside the square or on the all-loose map)
+        public float PackedAt(int gx, int gz)
+        {
+            int i = gx - Gx0, j = gz - Gz0;
+            if (Packed == null || i < Inner0 || j < Inner0 || i > Inner1 || j > Inner1) return 0f;
+            return Packed[i, j];
+        }
     }
 }
