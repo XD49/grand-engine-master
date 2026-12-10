@@ -38,6 +38,9 @@ namespace GE.Survival.Snow
         public bool InputOn = true;                           // the play check turns the keys off
         public bool OwnTracks = true;                         // S0-SNOW-MERGE: Survival_One leaves the footprints to Move's packing
         public bool OwnWall = true;                           // S0-SNOW-MERGE: Survival_One has no test wall unless asked
+        public bool OwnFire = true;                           // S0-FIRE stage 2: Survival_Fire's fires are the fire rules' own, not this test fire
+        // S0-FIRE stage 2: more heat at a chest point (deg C felt), from fires this rig does not own; "feels like" adds it
+        public System.Func<Vector3, float> ExtraHeat;
         // S0-SNOW-MERGE last stage: Survival_One's day and night clock moves the air by this much (deg C, added to the weather's air;
         // "feels like" reads it) and adds a line to the info text
         public float AirOffsetC; public string ExtraInfo = "";
@@ -80,7 +83,8 @@ namespace GE.Survival.Snow
             Field = new SnowField(bound, settings.drift.cellsPerDrift, settings.drift.windowRadius);
             Field.SetFocus(valley.Player.transform.position);
             if (OwnWall) PlaceWall();
-            var s = valley.StartPoint; PlaceFire(new Vector3(s.x + 4f, 0f, s.z + 6f));
+            var s = valley.StartPoint;
+            if (OwnFire) PlaceFire(new Vector3(s.x + 4f, 0f, s.z + 6f)); else { FireLit = false; if (fireGo) fireGo.gameObject.SetActive(false); }
             lastPos = valley.Player.transform.position; walked = 0f; Footprints = 0; GameSeconds = 0f;
             Field.WriteAll(0.001f);
         }
@@ -268,6 +272,11 @@ namespace GE.Survival.Snow
         }
 
         public float HeatAt(Vector3 chest)
+        {
+            float extra = ExtraHeat != null ? ExtraHeat(chest) : 0f;
+            return extra + OwnHeatAt(chest);
+        }
+        float OwnHeatAt(Vector3 chest)
         {
             if (!FireLit) return 0f;
             var src = FirePos + Vector3.up * 0.5f; float d = Vector3.Distance(src, chest);

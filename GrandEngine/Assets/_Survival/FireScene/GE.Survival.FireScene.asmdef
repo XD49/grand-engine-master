@@ -1,0 +1,26 @@
+{
+    "name": "GE.Survival.FireScene",
+    "rootNamespace": "GE.Survival.FireScene",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Move",
+        "GE.Survival.Dig",
+        "GE.Survival.Dig2",
+        "GE.Survival.Snow",
+        "GE.Survival.One",
+        "GE.Survival.Fire",
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

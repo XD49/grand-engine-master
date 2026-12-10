@@ -1,0 +1,27 @@
+{
+    "name": "GE.Survival.FireScene.Tests",
+    "rootNamespace": "GE.Survival.FireScene.Tests",
+    "references": [
+        "GE.Survival.FireScene",
+        "GE.Survival.Core",
+        "GE.Survival.Snow",
+        "GE.Survival.Fire",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
