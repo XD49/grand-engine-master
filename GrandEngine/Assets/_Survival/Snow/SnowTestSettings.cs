@@ -1,3 +1,4 @@
+using GE.Survival.Core;
 using System;
 using UnityEngine;
 
@@ -51,14 +52,14 @@ namespace GE.Survival.Snow
     {
         [Tooltip("Drift grid: this many ground cells per side make one drift cell (2 = 1 m at 0.5 m cells)")] [Range(1, 4)] public int cellsPerDrift = 2;
         [Tooltip("Drift steps per real second (each step covers timeScale x its real time)")] [Range(1f, 30f)] public float stepsPerSecond = 6f;
-        [Tooltip("Wind under this speed moves no snow, m/s")] public float thresholdMs = 4f;
-        [Tooltip("Snow the wind can carry: depth-m x m per s, per (m/s over the threshold) cubed")] public float carryPerMs3 = 0.00000075f;
-        [Tooltip("Upwind reach that can shelter a cell, m")] public float shelterReach = 22f;
-        [Tooltip("Upwind horizon angle at which a cell is fully sheltered, deg")] public float shelterFullDeg = 12f;
-        [Tooltip("Wind speeds up on slopes facing it: share per unit rise/run")] public float windwardBoost = 1.6f;
-        [Tooltip("Snow slides when its surface is steeper than this, deg (S0-DIG: 40 refills pits)")] public float reposeDeg = 38f;
-        [Tooltip("Falling snow lands only where the ground is under this slope, deg")] public float fallHoldDeg = 50f;
-        [Tooltip("Share of the snow blown at the wall that stops in front of it; the rest goes over and drops in the lee")] public float wallStayShare = 0.25f;
+        [Tooltip("Wind under this speed moves no snow, m/s")] public float thresholdMs = DriftParams.Default.thresholdMs;
+        [Tooltip("Snow the wind can carry: depth-m x m per s, per (m/s over the threshold) cubed")] public float carryPerMs3 = DriftParams.Default.carryPerMs3;
+        [Tooltip("Upwind reach that can shelter a cell, m")] public float shelterReach = DriftParams.Default.shelterReach;
+        [Tooltip("Upwind horizon angle at which a cell is fully sheltered, deg")] public float shelterFullDeg = DriftParams.Default.shelterFullDeg;
+        [Tooltip("Wind speeds up on slopes facing it: share per unit rise/run")] public float windwardBoost = DriftParams.Default.windwardBoost;
+        [Tooltip("Snow slides when its surface is steeper than this, deg (S0-DIG: 40 refills pits)")] public float reposeDeg = DriftParams.Default.reposeDeg;
+        [Tooltip("Falling snow lands only where the ground is under this slope, deg")] public float fallHoldDeg = DriftParams.Default.fallHoldDeg;
+        [Tooltip("Share of the snow blown at the wall that stops in front of it; the rest goes over and drops in the lee")] public float wallStayShare = DriftParams.Default.wallStayShare;
         [Tooltip("Ground cells written to the mesh per frame at most (the rest wait; a chunk rebuild costs a few ms)")] [Min(1)] public int chunksPerFrame = 2;
         [Tooltip("A cell is written to the ground only once its snow changed this much, m")] public float writeStep = 0.01f;
     }

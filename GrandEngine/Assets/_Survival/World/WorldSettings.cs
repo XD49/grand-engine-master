@@ -14,6 +14,7 @@ namespace GE.Survival.World
         public SnowSettings snow = new SnowSettings();
         public ThingSettings things = new ThingSettings();
         public LakeSettings lake = new LakeSettings();
+        public BornSnowSettings bornSnow = new BornSnowSettings();
         public StreamSettings stream = new StreamSettings();
         public SaveSettings save = new SaveSettings();
         public WalkerSettings walker = new WalkerSettings();
