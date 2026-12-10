@@ -23,6 +23,12 @@ namespace GE.Survival.Anim
         [Header("Read only")]
         public float BodySpeed, GaitParam, Rate, Warp = 1f, HipDrop, SinkHere, LeanDeg, SlopeAlong, LegLength, BodyLift;
         public float GroundL, GroundR;   // the ground each foot was put on, world y
+        // measured from this body's legs (rest pose): the knee bone and the ankle over the sole (no typed per-body numbers)
+        public float KneeHeight, AnkleHeight;
+        // 3b deep snow: plough share now (0 = step over, 1 = plough), the share of running now (6), and for the check: the most
+        // a knee rose over its hip (m), the most a swinging sole rose over its ground (share of the knee height)
+        public float Plough, RunShare, KneeOverHipMax = -9f, SoleOverKneeMax;
+        public void ResetLegMeasure() { KneeOverHipMax = -9f; SoleOverKneeMax = 0f; }
         public bool LockedL, LockedR, IkRan;
         public int LockFrames, LockedFrames, Releases, PullReleases; public float ReleaseOffSum, ReleaseOffMax; // per foot-frame, how often a foot was held (check numbers)
 
@@ -34,6 +40,7 @@ namespace GE.Survival.Anim
         FootLock lockL, lockR;
         Vector3 toeOffL, toeOffR; bool haveToeOff; float minToeL = float.MaxValue, minToeR = float.MaxValue; // the clip's lowest toe over its plane (the toe on the ground) // toe from the ankle, in the IK goal's frame (measured from the bones)
         Quaternion setRotL = Quaternion.identity, setRotR = Quaternion.identity; Vector3 setPosL, setPosR; public float ReachErrL, ReachErrR, ReachSum; public int ReachN;
+        float bobMid, lead; bool haveBob;
         Animator anim; float rate = 1f, warp = 1f, hip, sink, lean, liftL, liftR, smoothY; bool haveY; Vector3 lastWalker;
         public Animator Anim => anim ? anim : anim = GetComponent<Animator>();
 
@@ -43,6 +50,10 @@ namespace GE.Survival.Anim
         {
             var a = Anim; var ul = a.GetBoneTransform(HumanBodyBones.LeftUpperLeg); var ll = a.GetBoneTransform(HumanBodyBones.LeftLowerLeg); var f = a.GetBoneTransform(HumanBodyBones.LeftFoot);
             LegLength = ul && ll && f ? Vector3.Distance(ul.position, ll.position) + Vector3.Distance(ll.position, f.position) : 0.9f;
+            // the sole: the lowest of the foot and toe bones in the rest pose (the toe bone sits at the ball, near the floor)
+            var t = a.GetBoneTransform(HumanBodyBones.LeftToes); float sole = f ? (t ? Mathf.Min(f.position.y, t.position.y) : f.position.y - 0.08f) : 0f;
+            KneeHeight = ll && f ? ll.position.y - sole : LegLength * 0.5f; AnkleHeight = f ? f.position.y - sole : 0.08f;
+            if (KneeHeight < LegLength * 0.3f) KneeHeight = LegLength * 0.5f; // a rest pose that is not standing: fall back on the leg's half
         }
 
         // a placed walker jumps: the body jumps with it (no smoothing across a teleport)
@@ -59,6 +70,8 @@ namespace GE.Survival.Anim
             if (!haveToeOff) { toeOffL = ol; toeOffR = or; haveToeOff = true; }
             else { toeOffL = Vector3.Lerp(toeOffL, ol, 0.05f); toeOffR = Vector3.Lerp(toeOffR, or, 0.05f); }
             ReachErrL = Vector3.Distance(fl.position, setPosL); ReachErrR = Vector3.Distance(fr.position, setPosR); ReachSum += Mathf.Max(ReachErrL, ReachErrR); ReachN++;
+            LegMeasure(fl, fr);
+            UpperBody();
             ArmsClear();
         }
 
@@ -87,6 +100,13 @@ namespace GE.Survival.Anim
                 float k = Mathf.Clamp(1f - Settings.snow.strideShortPerSink * SinkHere, 0.5f, 1f);
                 now.Warp *= k; now.Rate = Mathf.Min(now.Rate / k, st.maxRate * 1.4f);
             }
+            // 3b plough, 6 heavy run, the load: shorter steps, the cadence makes up the speed (stride x cadence = speed)
+            if (on)
+            {
+                var L = Settings.layers; var fe = Settings.feel; RunShare = Mathf.Clamp01(GaitParam - 1f);
+                float k = (L.plough && L.snow ? Mathf.Lerp(1f, Settings.snow.ploughStride, Plough) : 1f) * (L.heavyRun ? Mathf.Lerp(1f, fe.runStride, RunShare) : 1f) * (1f - fe.load * fe.loadStrideShort);
+                now.Warp *= k; now.Rate = Mathf.Min(now.Rate / k, st.maxRate * 1.4f);
+            }
             if (speed < 0.05f) { now.Rate = 1f; now.Warp = 1f; } // standing: the idle at its own pace
             rate = LocoMath.Damp(rate, now.Rate, 0.06f, Time.deltaTime); warp = LocoMath.Damp(warp, now.Warp, 0.06f, Time.deltaTime);
             a.speed = rate; Rate = rate; Warp = warp;
@@ -109,13 +129,18 @@ namespace GE.Survival.Anim
                 sinkTarget = Mathf.Max(SnowSink(root.x, root.z), SnowSink(ahead.x, ahead.z));
             }
             sink = LocoMath.Damp(sink, sinkTarget, s.snow.damp, dt); SinkHere = sink;
+            // 3b: deeper than the foot can clear (loose depth over the knee height): plough instead of stepping over
+            Plough = L.plough && L.snow && KneeHeight > 0.05f ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(s.snow.ploughStart, s.snow.ploughFull, sink / KneeHeight)) : 0f;
             // layer 4: lean with the slope along the way we go; layer 3: a little forward in deep snow
             SlopeAlong = LocoMath.SlopeAlong(Ground, root, fwd, s.lean.span);
-            float leanTarget = (L.lean ? LocoMath.Lean(SlopeAlong, s.lean) : 0f) + (L.snow ? sink * s.snow.leanPerSink : 0f);
+            float leanTarget = (L.lean ? LocoMath.Lean(SlopeAlong, s.lean) : 0f) + (L.snow ? sink * s.snow.leanPerSink : 0f) + Plough * s.snow.ploughLeanDeg;
             lean = LocoMath.Damp(lean, leanTarget, s.lean.damp, dt); LeanDeg = lean;
 
             // the animated pose: feet goals and the body (centre of mass)
             var body0 = a.bodyPosition;
+            // 6: heavy run: the clip's up-down bounce is scaled about its middle (less air time)
+            float bob = body0.y - rootY; bobMid = haveBob ? LocoMath.Damp(bobMid, bob, 0.35f, dt) : bob; haveBob = true;
+            if (L.heavyRun) body0.y -= (bob - bobMid) * (1f - s.feel.runBounceKeep) * RunShare;
             var pl = a.GetIKPosition(AvatarIKGoal.LeftFoot); var pr = a.GetIKPosition(AvatarIKGoal.RightFoot);
             var rl = a.GetIKRotation(AvatarIKGoal.LeftFoot); var rr = a.GetIKRotation(AvatarIKGoal.RightFoot);
             float plantL = a.leftFeetBottomHeight, plantR = a.rightFeetBottomHeight;
@@ -123,7 +148,7 @@ namespace GE.Survival.Anim
 
             // layer 1: stride length. Each foot moves along the way we go by (warp - 1) x its distance ahead of the body;
             // the hips drop so the planted leg still reaches the longer step
-            float alongL = Vector3.Dot(pl - body0, fwd), alongR = Vector3.Dot(pr - body0, fwd);
+            float alongL = Vector3.Dot(pl - body0, fwd), alongR = Vector3.Dot(pr - body0, fwd); lead = alongL - alongR;
             pl += fwd * alongL * (warp - 1f); pr += fwd * alongR * (warp - 1f);
             float warpDrop = Mathf.Max(LocoMath.WarpDrop(LegLength, alongL, warp) * (1f - swingL), LocoMath.WarpDrop(LegLength, alongR, warp) * (1f - swingR));
 
@@ -151,6 +176,8 @@ namespace GE.Survival.Anim
                 float under = CoreFirm ? 0f : sink; // on Core's firm ground the mover itself is already down in the snow
                 gl = gr = rootY - under; hipTarget = under + warpDrop;
             }
+            // 6 + load: hips lower running and under a load
+            hipTarget += LegLength * ((L.heavyRun ? s.feel.runHipShare * RunShare : 0f) + s.feel.load * s.feel.loadHipShare);
             GroundL = gl; GroundR = gr;
             hip = LocoMath.Damp(hip, hipTarget, s.feet.hipDamp, dt); HipDrop = hip;
             a.bodyPosition = body0 + Vector3.down * hip;
@@ -248,6 +275,40 @@ namespace GE.Survival.Anim
             return hold;
         }
 
+        // for the check: how high each knee came over its hip, how high a swinging sole came over its ground (share of knee)
+        void LegMeasure(Transform fl, Transform fr)
+        {
+            var a = Anim;
+            var ul = a.GetBoneTransform(HumanBodyBones.LeftUpperLeg); var ur = a.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            var kl = a.GetBoneTransform(HumanBodyBones.LeftLowerLeg); var kr = a.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+            if (!ul || !ur || !kl || !kr || KneeHeight <= 0f) return;
+            KneeOverHipMax = Mathf.Max(KneeOverHipMax, kl.position.y - ul.position.y, kr.position.y - ur.position.y);
+            SoleOverKneeMax = Mathf.Max(SoleOverKneeMax, (fl.position.y - AnkleHeight - GroundL) / KneeHeight, (fr.position.y - AnkleHeight - GroundR) / KneeHeight);
+        }
+
+        // 6, the load and 3b: the upper body. Leans forward from the spine (running, under a load), the shoulders twist
+        // against the leading leg while ploughing, and the arms swing less (scaled about the middle of their swing)
+        Transform spineB, chestB; bool spineBones; Quaternion midL = Quaternion.identity, midR = Quaternion.identity; bool haveMid;
+        void UpperBody()
+        {
+            var a = Anim; var s = Settings; var fe = s.feel; var L = s.layers; if (!Walker) return;
+            if (!spineBones) { spineB = a.GetBoneTransform(HumanBodyBones.Spine); chestB = a.GetBoneTransform(HumanBodyBones.Chest); spineBones = true; }
+            float leanDeg = (L.heavyRun ? fe.runLeanDeg * RunShare : 0f) + fe.load * fe.loadLeanDeg;
+            float twist = Plough * s.snow.ploughTwistDeg * Mathf.Clamp(lead / Mathf.Max(0.1f, 0.4f * LegLength), -1f, 1f);
+            var right = Walker.transform.right; right.y = 0f; right.Normalize();
+            if (spineB && (Mathf.Abs(leanDeg) > 0.01f || Mathf.Abs(twist) > 0.01f))
+            {
+                var turn = Quaternion.AngleAxis(twist * 0.5f, Vector3.up) * Quaternion.AngleAxis(leanDeg * 0.5f, right);
+                spineB.rotation = turn * spineB.rotation; if (chestB) chestB.rotation = turn * chestB.rotation; else spineB.rotation = turn * spineB.rotation;
+            }
+            if (!armBones) return; // bones found by ArmsClear (first frame: next frame)
+            float k = (L.heavyRun ? Mathf.Lerp(1f, fe.runArmSwing, RunShare) : 1f) * (1f - fe.load * fe.loadArmCalm);
+            float m = 1f - Mathf.Exp(-Time.deltaTime / Mathf.Max(0.05f, fe.armMidSeconds));
+            if (!haveMid) { midL = uaL.localRotation; midR = uaR.localRotation; haveMid = true; }
+            midL = Quaternion.Slerp(midL, uaL.localRotation, m); midR = Quaternion.Slerp(midR, uaR.localRotation, m);
+            if (k < 0.999f) { uaL.localRotation = Quaternion.Slerp(midL, uaL.localRotation, k); uaR.localRotation = Quaternion.Slerp(midR, uaR.localRotation, k); }
+        }
+
         // a foot lands: press its print into fresh snow (the leg then stands in a hole that stays)
         void OnPlant(Vector3 ankle, Vector3 toe)
         {
@@ -269,9 +330,12 @@ namespace GE.Survival.Anim
         {
             var s = Settings;
             // layer 3: a swinging foot comes up high to clear the fresh snow (high knees)
-            float liftTarget = s.layers.snow ? s.snow.kneeLiftPerSink * sink * swing : 0f;
+            bool cap = s.layers.plough && s.layers.snow;
+            float liftTarget = s.layers.snow ? s.snow.kneeLiftPerSink * sink * swing * (cap ? 1f - Plough : 1f) : 0f;
             lift = LocoMath.Damp(lift, liftTarget, 0.05f, Time.deltaTime);
             float y = LocoMath.FootY(rootY, animated.y, groundY, lift, s.feet.maxFootLift + (s.layers.snow ? sink : 0f));
+            // 3b: the sole never rises over the standing leg's knee height; ploughing, it stays under the snow's surface
+            if (cap) y = Mathf.Min(y, groundY + AnkleHeight + Mathf.Lerp(KneeHeight * s.snow.footCapShare, sink * s.snow.ploughFootShare, Plough));
             var p = new Vector3(animated.x, y, animated.z);
             // a foot that is down may not push its toe into the ground (on slopes the clip's foot turn does): pitch it up about
             // the ankle until the toe sits on its ground at the clip's own toe height (the heel stays, the sole lies on the slope)

@@ -19,10 +19,12 @@ MonoBehaviour:
     lean: 1
     lockFeet: 1
     arms: 1
+    plough: 1
+    heavyRun: 1
   stride:
-    walkClipSpeed: 0.9022492
-    runClipSpeed: 5.918444
-    sprintClipSpeed: 8.508688
+    walkClipSpeed: 0.88722926
+    runClipSpeed: 5.9893665
+    sprintClipSpeed: 8.61065
     idleFadeShare: 0.5
     minRate: 0.6
     maxRate: 1.5
@@ -64,12 +66,31 @@ MonoBehaviour:
     printTipShare: 0.45
     printWidthShare: 0.45
     damp: 0.15
+    footCapShare: 1
+    ploughStart: 0.55
+    ploughFull: 0.9
+    ploughStride: 0.6
+    ploughFootShare: 0.6
+    ploughLeanDeg: 10
+    ploughTwistDeg: 7
   lean:
     perSlopeDeg: 0.35
     downhillShare: 0.5
     maxDeg: 12
     damp: 0.25
     span: 0.6
+  feel:
+    runBounceKeep: 0.45
+    runStride: 0.85
+    runHipShare: 0.05
+    runLeanDeg: 7
+    runArmSwing: 0.6
+    load: 0.5
+    loadLeanDeg: 12
+    loadHipShare: 0.03
+    loadStrideShort: 0.08
+    loadArmCalm: 0.35
+    armMidSeconds: 0.5
   arms:
     margin: 0.015
     maxDeg: 20
@@ -104,7 +125,10 @@ MonoBehaviour:
   bodies:
   - name: A
     prefab: {fileID: 919132149155446097, guid: 757d0ea82190cf742a9c8a11988dd06d, type: 3}
+  - name: A2
+    prefab: {fileID: 919132149155446097, guid: 3a51ac59b7ebead47a819b1a5d8f6f2e, type: 3}
   - name: B
     prefab: {fileID: 919132149155446097, guid: 5635d7f6cdc86d84e8ded395bd754e5a, type: 3}
   - name: C2
     prefab: {fileID: 919132149155446097, guid: 94b007b2912f74845abc092e8be30804, type: 3}
+  defaultBody: A2

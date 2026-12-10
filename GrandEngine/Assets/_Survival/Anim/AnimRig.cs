@@ -25,6 +25,8 @@ namespace GE.Survival.Anim
         public int BodyCount => 1 + (settings && settings.bodies != null ? settings.bodies.Length : 0);
         public int BodyIndex { get; private set; }
         public string BodyName => BodyIndex == 0 ? "reference (UAL1 mannequin)" : settings.bodies[BodyIndex - 1].name;
+        // the body Play starts with: the settings' default by name (the director's pick), else the reference body
+        public int DefaultIndex { get { if (settings && settings.bodies != null) for (int i = 0; i < settings.bodies.Length; i++) if (settings.bodies[i].name == settings.defaultBody && settings.bodies[i].prefab) return i + 1; return 0; } }
         GameObject BodyPrefab(int i) => i == 0 ? settings.bodyPrefab : settings.bodies[i - 1].prefab;
 
         void Start()
@@ -35,7 +37,7 @@ namespace GE.Survival.Anim
             look = valley.GetComponentInChildren<SurvivalLook>();
             SyncFirm();
             BindPrints();
-            SetBody(0);
+            SetBody(DefaultIndex);
         }
 
         // puts body i on the Walker in place of the one there (the mover is not touched)
@@ -136,6 +138,10 @@ namespace GE.Survival.Anim
             if (k.f7Key.wasPressedThisFrame) SetBody((BodyIndex + 1) % BodyCount);
             if (k.f8Key.wasPressedThisFrame) SetReviewLight(!ReviewLight);
             if (k.f9Key.wasPressedThisFrame) L.arms = !L.arms;
+            if (k.f10Key.wasPressedThisFrame) L.plough = !L.plough;
+            if (k.f11Key.wasPressedThisFrame) L.heavyRun = !L.heavyRun;
+            if (k.minusKey.wasPressedThisFrame) settings.feel.load = Mathf.Clamp01(Mathf.Round(settings.feel.load * 4f - 1f) / 4f);
+            if (k.equalsKey.wasPressedThisFrame) settings.feel.load = Mathf.Clamp01(Mathf.Round(settings.feel.load * 4f + 1f) / 4f);
             if (k.hKey.wasPressedThisFrame) ShowHud = !ShowHud;
         }
 
@@ -158,6 +164,7 @@ namespace GE.Survival.Anim
             string On(bool b) => b ? "on" : "off";
             GUI.Label(new Rect(12, 10, 1300, 22), $"F1 stride {On(L.stride)}   F2 feet {On(L.feet)}   F3 snow {On(L.snow)}   F4 lean {On(L.lean)}   F5 stride length {On(settings.stride.strideLength)} (off = cadence only)   F6 foot lock {On(L.lockFeet)}");
             GUI.Label(new Rect(12, 30, 1300, 22), $"F7 body: {BodyName}   F8 review light {On(ReviewLight)}   F9 arms clear the coat {On(L.arms)} (upper arms out {Body.ArmL:0} / {Body.ArmR:0}°)   H hides this");
+            GUI.Label(new Rect(12, 70, 1300, 22), $"F10 deep snow gait {On(L.plough)} (plough {Body.Plough:0.00}, loose {Body.SinkHere / Mathf.Max(0.01f, Body.LegLength):0.00} of the leg)   F11 heavy run {On(L.heavyRun)}   - / = load {settings.feel.load:0.00}");
             GUI.Label(new Rect(12, 50, 1100, 22), $"speed {valley.Player.Speed:0.0} m/s   gait {Body.GaitParam:0.00}   cadence x{Body.Rate:0.00}   stride x{Body.Warp:0.00}   hips -{Body.HipDrop:0.00} m   sink {Body.SinkHere:0.00} m{(Body.CoreFirm ? " (Core loose snow)" : "")}   lean {Body.LeanDeg:0}°   foot slide {Meter.MeanSlide:0.00} m/s");
         }
     }

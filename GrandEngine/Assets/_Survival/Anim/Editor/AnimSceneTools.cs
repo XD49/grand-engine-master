@@ -98,7 +98,7 @@ namespace GE.Survival.Anim.EditorTools
 
         // ---- ANIM-1 step 2: Art's three test bodies, Humanoid, the same controller ----
         //   -executeMethod GE.Survival.Anim.EditorTools.AnimSceneTools.ImportBodies -quit
-        public static readonly string[] BodyNames = { "A", "B", "C2" };
+        public static readonly string[] BodyNames = { "A", "A2", "B", "C2" };
         public static string BodyPath(string n) => $"{Root}/Anim/Bodies/{n}/Body{n}.fbx";
 
         [MenuItem("Survival/Import ANIM-1 test bodies")]
