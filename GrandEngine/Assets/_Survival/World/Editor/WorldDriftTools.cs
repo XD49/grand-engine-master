@@ -71,7 +71,7 @@ namespace GE.Survival.World.EditorTools
                     if (frames < 30 || w.Stream.PendingCount > 0) return;
                     before = Depths(w); Map(w, "0_depth_before.png", before, null);
                     Shot(w, Dir + "before_lee.png", 1600, 900);
-                    Debug.Log($"SURV drift start: {w.WorldDrift.Nx}x{w.WorldDrift.Nz} cells of {w.WorldDrift.Cell} m, loose {w.WorldDrift.Total() * w.WorldDrift.Cell * w.WorldDrift.Cell:0} m3");
+                    Stripes(w, "before any pass"); Debug.Log($"SURV drift start: {w.WorldDrift.Nx}x{w.WorldDrift.Nz} cells of {w.WorldDrift.Cell} m, loose {w.WorldDrift.Total() * w.WorldDrift.Cell * w.WorldDrift.Cell:0} m3");
                     w.SetTimeScale(1440f); w.WorldDrift.WorstFrameMs = 0f; w.WorstRefreshMs = 0f; w.WorldDrift.WorstUnitMs = 0f; w.WorstRowMs = 0f; gc0 = System.GC.CollectionCount(0); drift.Clear(); redraw.Clear(); nextFrame = 0; phase = 2; return;
                 case 2: // a day of wind
                     cost.Add(w.WorldDrift.FrameMs + w.RefreshMs); drift.Add(w.WorldDrift.FrameMs); redraw.Add(w.RefreshMs); frameMs.Add(Time.unscaledDeltaTime * 1000f);
@@ -99,12 +99,34 @@ namespace GE.Survival.World.EditorTools
             var d = w.WorldDrift; cost.Sort(); frameMs.Sort(); drift.Sort(); redraw.Sort();
             float P(List<float> l, float q) => l.Count == 0 ? 0f : l[Mathf.Min(l.Count - 1, (int)(q * (l.Count - 1)))];
             double born = d.BornTotal(), now = d.Total(); float a = d.Cell * d.Cell;
+            Stripes(w, "after");
             Debug.Log($"SURV drift result: {d.GameSeconds / 3600.0:0.0} game h in {d.Passes} passes ({cost.Count} frames, {cost.Count / 60f:0} s at 60 fps); " +
                 $"cost per frame (drift + redraw) p50 {P(cost, 0.5f):0.000} p99 {P(cost, 0.99f):0.000} max {P(cost, 1f):0.000} ms; drift worst {d.WorstFrameMs:0.000}, redraw worst {w.WorstRefreshMs:0.000}; " +
                 $"a whole pass {d.LastPassMs:0.0} ms; game frame p50 {P(frameMs, 0.5f):0.0} p99 {P(frameMs, 0.99f):0.0} ms; " +
                 $"drift p99 {P(drift, 0.99f):0.000}, redraw p99 {P(redraw, 0.99f):0.000} ms; slowest unit {d.WorstUnitMs:0.000} ms ({d.WorstUnitWhat}), slowest redraw row {w.WorstRowMs:0.000} ms ({w.WorstRowWhat}); GC gen0 collections {System.GC.CollectionCount(0) - gc0}; " +
                 $"loose snow {born * a:0.0} -> {now * a:0.0} m3 (put back at the downwind edge {d.PutBack * a:0.0} m3); pieces redrawn {w.RefreshedPieces}");
         }
+
+        static void Stripes(SurvivalWorld w, string when)
+        {
+            var d = w.WorldDrift;
+            // the stripe question: is the change the hollows of the ground filling (physics) or ripples of its own (the grid)?
+            // corr of the change with the ground's bumps (ground less its 9 x 9 mean): strongly negative = the hollows fill, the bumps scour
+                var gr = d.Grid; int nx = d.Nx, nz = d.Nz; double sxy = 0, sxx = 0, syy = 0, sx = 0, sy = 0; int m = 0; double rip = 0, ripG = 0; double lx = 0, lxx = 0, lxy = 0;
+                var wd = w.Settings.bornSnow.WindToward().normalized; int di = Mathf.RoundToInt(wd.x * 2f), dj = Mathf.RoundToInt(wd.y * 2f);
+                for (int j = 4; j < nz - 4; j += 2) for (int i = 4; i < nx - 4; i += 2)
+                {
+                    int k = d.Index(i, j); if (gr.Blocked[k] || d.Born[k] <= 0.01f) continue;
+                    float gm = 0f, cm = 0f; for (int y = -4; y <= 4; y++) for (int x = -4; x <= 4; x++) { int q = d.Index(i + x, j + y); gm += gr.Ground[q]; cm += gr.Snow[q] - d.Born[q]; }
+                    float bump = gr.Ground[k] - gm / 81f, ch = gr.Snow[k] - d.Born[k] - cm / 81f;
+                    sx += bump; sy += ch; sxx += bump * bump; syy += ch * ch; sxy += bump * ch; m++; rip += ch * ch; ripG += bump * bump;
+                    float lee = gr.Ground[d.Index(i - di, j - dj)] - gr.Ground[d.Index(i + di, j + dj)]; // the ground falls downwind here: a lee
+                    lx += lee; lxx += lee * lee; lxy += lee * ch;
+                }
+                double cov = sxy / m - sx / m * sy / m, vx = sxx / m - sx / m * sx / m, vy = syy / m - sy / m * sy / m;
+                double lcov = lxy / m - lx / m * sy / m, lv = lxx / m - lx / m * lx / m;
+                Debug.Log($"SURV drift stripes {when}: change ripples rms {System.Math.Sqrt(rip / m) * 100:0.0} cm, ground bumps rms {System.Math.Sqrt(ripG / m) * 100:0.0} cm, corr(change, ground bump) {cov / System.Math.Sqrt(vx * vy + 1e-12):+0.00;-0.00}, corr(change, lee slope of the ground) {lcov / System.Math.Sqrt(lv * vy + 1e-12):+0.00;-0.00} over {m} cells (shelter from {w.Settings.worldDrift.shelterMinDeg:0.0} deg, born from {w.Settings.worldDrift.bornShelterMinDeg:0.0} deg, snow seen over {2 * w.Settings.worldDrift.shelterSmooth + 1} cells, calm {w.Settings.worldDrift.calm:0.00})");
+                    }
 
         // the highest ridge point within 300 m of the start; the camera looks down on its lee side
         static void PickView(SurvivalWorld w)

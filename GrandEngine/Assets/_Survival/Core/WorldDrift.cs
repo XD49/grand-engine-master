@@ -25,6 +25,9 @@ namespace GE.Survival.Core
         [Tooltip("A loaded ground point is redrawn once its loose snow moved this much, m")] public float writeStep = 0.01f;
         [Tooltip("The wind's speed-up up a windward slope on this coarse grid (the fine drift's is 1.6): above about 0.5 it grows 8 m ripples here")] public float windwardBoost = 0f;
         [Tooltip("After each pass the drift's change is evened out between neighbour cells by this share of the difference (0..0.25), as snow moved from cell to cell (the total stays exact). A 4 m grid cannot hold dunes; without it the change grows 8-20 m stripes across the wind")] [Range(0f, 0.25f)] public float calm = 0.2f;
+        [Tooltip("Rises seen upwind under this angle give no shelter, deg. On a 4 m grid a cm-high bump would shelter the next cell and grow ripples of about 9 cells (a grid artefact: they halve with a 2 m cell); real flow needs a real slope to break away. 0 = every rise counts")] [Range(0f, 8f)] public float shelterMinDeg = 0f;
+        [Tooltip("The same for the born snow made at load, deg (0 = as before: the born snow has the grid ripples). Changes the world's starting snow")] [Range(0f, 8f)] public float bornShelterMinDeg = 0f;
+        [Tooltip("The shelter sees the snow averaged over (2r+1) x (2r+1) cells (0 = each cell's own): a bump of snow one cell wide cannot shelter the next cell and grow ripples")] [Range(0, 4)] public int shelterSmooth = 0;
         [Tooltip("The view smooths the coarse change once (1-2-1 each way): no 4-8 m ripples or steps on the ground points")] public bool smoothView = true;
         [Tooltip("The time-scale key cycles these (1 = real time; 1440 = a day in a minute)")] public float[] timeScales = { 1f, 60f, 1440f };
     }
