@@ -1,0 +1,16 @@
+{
+    "name": "GE.Survival.Fire",
+    "rootNamespace": "GE.Survival.Fire",
+    "references": [
+        "GE.Survival.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

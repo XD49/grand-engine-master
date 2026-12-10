@@ -1,0 +1,305 @@
+using NUnit.Framework;
+using UnityEngine;
+
+namespace GE.Survival.Fire.Tests
+{
+    // S0-FIRE stage 1: the eight rules as pure functions. Game minutes are stepped 60 s at a time.
+    public class FireTests
+    {
+        static readonly BurnSettings S = new BurnSettings();
+        static readonly FireWeather Calm = new FireWeather(0f);
+
+        // a snow grid stand-in: one even depth that the fire can melt
+        sealed class EvenSnow : IFireSnow
+        {
+            public float Depth; public EvenSnow(float d) { Depth = d; }
+            public float DepthAt(Vector2 xz) => Depth;
+            public float Melt(Vector2 xz, float r, float m) { float got = Mathf.Min(Depth, m); Depth -= got; return got; }
+        }
+
+        static FuelPiece Tinder => FuelPiece.Wood(0.1f, 0.3f, 0.05f);
+        static FuelPiece Twig(float wet = 0.1f) => FuelPiece.Wood(0.2f, 1f, wet);
+        static FuelPiece Branch(float wet = 0.15f) => FuelPiece.Wood(0.8f, 3f, wet);
+        static FuelPiece Log(float wet = 0.2f) => FuelPiece.Wood(2.5f, 8f, wet);
+
+        // the campfire of most tests: tinder, 3 twigs, 2 branches, 2 logs
+        static Burn Campfire(bool hasBase = true, float logWet = 0.2f)
+        {
+            var f = new Burn(Vector2.zero, hasBase);
+            f.Add(Tinder); for (int i = 0; i < 3; i++) f.Add(Twig()); for (int i = 0; i < 2; i++) f.Add(Branch()); for (int i = 0; i < 2; i++) f.Add(Log(logWet));
+            return f;
+        }
+
+        // a small fire: tinder and 4 thick twigs, lit and burning for 5 minutes
+        static Burn SmallFire()
+        {
+            var f = new Burn(Vector2.zero, true);
+            f.Add(Tinder); for (int i = 0; i < 4; i++) f.Add(FuelPiece.Wood(0.3f, 1.5f, 0.1f));
+            int m = 1; Assert.AreEqual(Burn.LightResult.Lit, f.Strike(S, ref m, Calm));
+            Minutes(f, 5, Calm);
+            return f;
+        }
+
+        static void Minutes(Burn f, int min, FireWeather w, IFireSnow snow = null) { for (int i = 0; i < min; i++) f.Step(S, 60f, w, snow); }
+
+        static float WoodPlusBurned(Burn f) => f.WoodKg + f.BurnedKg;
+
+        // ---------------- lighting: matches you can count ----------------
+        [Test]
+        public void AMatchIsCountedAndLightsOnlyDryTinderOutOfTheWind()
+        {
+            int matches = S.startMatches;
+            var f = Campfire();
+            Assert.AreEqual(Burn.LightResult.BlownOut, f.Strike(S, ref matches, new FireWeather(10f)), "10 m/s blows the match out");
+            Assert.AreEqual(S.startMatches - 1, matches, "a blown-out match is still used up");
+            Assert.AreEqual(Burn.LightResult.Lit, f.Strike(S, ref matches, new FireWeather(10f, 0.75f)), "behind shelter the same wind is fine");
+            Assert.AreEqual(S.startMatches - 2, matches);
+
+            var wet = new Burn(Vector2.zero); wet.Add(FuelPiece.Wood(0.1f, 0.3f, 0.6f)); wet.Add(Log());
+            Assert.AreEqual(Burn.LightResult.NoDryTinder, wet.Strike(S, ref matches, Calm), "wet tinder and a log do not take a match");
+            Assert.AreEqual(S.startMatches - 3, matches);
+
+            int none = 0;
+            Assert.AreEqual(Burn.LightResult.NoMatches, Campfire().Strike(S, ref none, Calm));
+            Assert.AreEqual(0, none);
+        }
+
+        [Test]
+        public void ALitCampfireGrowsThenBurnsDownAndKeepsItsWood()
+        {
+            var f = Campfire(); float start = f.WoodKg; int m = 1;
+            f.Strike(S, ref m, Calm);
+            Assert.AreEqual(FireSize.Ember, f.Size, "a fresh match flame is an ember-sized fire");
+            Minutes(f, 10, Calm);
+            Assert.GreaterOrEqual((int)f.Size, (int)FireSize.Steady, $"it grows to steady or big in 10 min ({f.Kw:0.0} kW)");
+            Assert.AreEqual(start, WoodPlusBurned(f), 1e-3f, "burned + left = the wood put in");
+            Minutes(f, 240, Calm);
+            Assert.LessOrEqual((int)f.Size, (int)FireSize.Small, $"4 h later it has burned down ({f.Kw:0.0} kW)");
+            Assert.AreEqual(start, WoodPlusBurned(f), 1e-3f);
+        }
+
+        // ---------------- rule 1: fuel and wetness ----------------
+        [Test]
+        public void WetWoodStealsHeatAndSteamsUntilItIsDry()
+        {
+            var dry = Campfire(logWet: 0.2f); var wet = Campfire(logWet: 0.6f); int m = 2;
+            dry.Strike(S, ref m, Calm); wet.Strike(S, ref m, Calm);
+            float dryHeat = 0f, wetHeat = 0f, steam = 0f;
+            for (int i = 0; i < 30; i++) { dry.Step(S, 60f, Calm); wet.Step(S, 60f, Calm); dryHeat += dry.Kw; wetHeat += wet.Kw; steam = Mathf.Max(steam, wet.Looks(S).Steam); }
+            Debug.Log($"FIRE wet logs: heat over 30 min {wetHeat / 30f:0.0} kW vs dry {dryHeat / 30f:0.0} kW, steam {steam:0.00}");
+            Assert.Less(wetHeat, 0.75f * dryHeat, "wet logs give clearly less heat");
+            Assert.Greater(steam, 0.1f, "and it steams");
+        }
+
+        [Test]
+        public void WoodDriedBesideTheFireBurnsLikeDryWood()
+        {
+            var log = Log(0.6f);
+            for (int i = 0; i < 60; i++) Burn.DryBeside(S, ref log, 15f, 60f); // 1 h at 15 deg C felt (about 2 m from a steady fire)
+            Debug.Log($"FIRE a log dried beside the fire: wet 0.60 -> {log.Wet:0.00}");
+            Assert.LessOrEqual(log.Wet, S.burnWet, "1 h beside a steady fire dries a soaked log");
+            var cold = Log(0.6f); Burn.DryBeside(S, ref cold, 0f, 3600f);
+            Assert.AreEqual(0.6f, cold.Wet, 1e-5f, "no heat, no drying");
+            Assert.IsTrue(Spread.Catches(S, 15f, 0.2f, log), "and now it catches like dry wood");
+        }
+
+        // ---------------- rule 3: size, embers, dead ----------------
+        [Test]
+        public void EmbersReviveWithDryTinderButADeadFireNeedsAMatch()
+        {
+            var f = SmallFire(); Minutes(f, 40, Calm);
+            Assert.AreEqual(FireSize.Ember, f.Size, $"the small fire is down to embers after 40 min ({f.Kw:0.0} kW, coals {f.CoalsKg:0.00})");
+            f.Add(Tinder); f.Add(Twig()); f.Add(Twig());
+            Minutes(f, 5, Calm);
+            Assert.GreaterOrEqual((int)f.Size, (int)FireSize.Small, $"dry tinder on embers revives it without a match ({f.Kw:0.0} kW)");
+
+            var d = SmallFire(); int min = 0;
+            while (d.Alive && min < 1000) { d.Step(S, 60f, Calm); min++; }
+            Debug.Log($"FIRE the small fire was dead after {min} min");
+            Assert.IsFalse(d.Alive, "left alone it dies");
+            d.Add(Tinder); d.Add(Twig()); Minutes(d, 10, Calm);
+            Assert.IsFalse(d.Alive, "a dead fire does not light by itself");
+            int m = 1; Assert.AreEqual(Burn.LightResult.Lit, d.Strike(S, ref m, Calm), "it takes a match");
+        }
+
+        // ---------------- rule 4: wind ----------------
+        [Test]
+        public void WindBlowsOutASmallFireUnlessItIsSheltered()
+        {
+            var open = SmallFire(); var lee = SmallFire();
+            Assert.GreaterOrEqual((int)open.Size, (int)FireSize.Small);
+            Minutes(open, 6, new FireWeather(10f)); Minutes(lee, 6, new FireWeather(10f, 0.8f));
+            Debug.Log($"FIRE small fire in 10 m/s for 6 min: open {open.Kw:0.0} kW {open.Size} ({open.Fading}), sheltered {lee.Kw:0.0} kW {lee.Size}");
+            Assert.LessOrEqual((int)open.Size, (int)FireSize.Ember, "open: blown down to embers");
+            Assert.AreEqual(Fading.Wind, open.Fading, "and the reason is the wind");
+            Assert.GreaterOrEqual((int)lee.Size, (int)FireSize.Small, "sheltered: still burning");
+        }
+
+        [Test]
+        public void WindFeedsABigFireAndItEatsItsFuelFaster()
+        {
+            var calm = Campfire(); var windy = Campfire(); int m = 2;
+            calm.Strike(S, ref m, Calm); windy.Strike(S, ref m, Calm);
+            Minutes(calm, 5, Calm); Minutes(windy, 5, Calm);
+            Assert.GreaterOrEqual((int)calm.Size, (int)FireSize.Steady);
+            float c0 = calm.BurnedKg, w0 = windy.BurnedKg;
+            Minutes(calm, 10, Calm); Minutes(windy, 10, new FireWeather(10f));
+            Debug.Log($"FIRE big fire 10 min: calm burned {calm.BurnedKg - c0:0.00} kg at {calm.Kw:0.0} kW, 10 m/s burned {windy.BurnedKg - w0:0.00} kg at {windy.Kw:0.0} kW");
+            Assert.Greater(windy.BurnedKg - w0, 1.1f * (calm.BurnedKg - c0), "the wind makes a big fire eat its wood faster");
+            Assert.GreaterOrEqual((int)windy.Size, (int)FireSize.Steady, "and does not blow it out");
+        }
+
+        // ---------------- rule 5: snow and water ----------------
+        [Test]
+        public void OnDeepSnowItSinksAndDrownsUnlessItHasABase()
+        {
+            var snowA = new EvenSnow(1f); var snowB = new EvenSnow(1f);
+            var bare = Campfire(hasBase: false); var based = Campfire(hasBase: true); int m = 2;
+            bare.Strike(S, ref m, Calm); based.Strike(S, ref m, Calm);
+            float poolMax = 0f;
+            for (int i = 0; i < 45; i++) { bare.Step(S, 60f, Calm, snowA); based.Step(S, 60f, Calm, snowB); poolMax = Mathf.Max(poolMax, bare.PoolKg); }
+            Debug.Log($"FIRE 45 min on 1 m of snow: no base {bare.Kw:0.0} kW {bare.Size}, sunk {bare.SinkM:0.00} m, pool max {poolMax:0.0} kg; base {based.Kw:0.0} kW {based.Size}, pit {1f - snowB.Depth:0.00} m");
+            Assert.Greater(bare.SinkM, 0.05f, "it sinks into its own pit");
+            Assert.Greater(poolMax, 1f, "meltwater pools at it");
+            Assert.LessOrEqual((int)bare.Size, (int)FireSize.Ember, "and it drowns");
+            Assert.GreaterOrEqual((int)based.Size, (int)FireSize.Steady, "on a base it keeps burning");
+            Assert.Greater(1f - snowB.Depth, 0.01f, "a based fire still melts a pit");
+            Assert.AreEqual(0f, based.SinkM, "but does not sink");
+        }
+
+        [Test]
+        public void OnThinSnowTheMeltwaterDrainsAway()
+        {
+            var snow = new EvenSnow(0.05f); var f = Campfire(hasBase: false); int m = 1;
+            f.Strike(S, ref m, Calm); Minutes(f, 45, Calm, snow);
+            Assert.GreaterOrEqual((int)f.Size, (int)FireSize.Steady, $"5 cm of snow melts to bare ground and drains ({f.Kw:0.0} kW)");
+            Assert.AreEqual(0f, snow.Depth, 1e-4f);
+        }
+
+        [Test]
+        public void ThrownSnowAndHeavySnowfallKillASmallFire()
+        {
+            var thrown = SmallFire(); thrown.ThrowSnow(S, 4f); Minutes(thrown, 3, Calm);
+            Assert.LessOrEqual((int)thrown.Size, (int)FireSize.Ember, $"4 kg of snow thrown on it puts it out ({thrown.Kw:0.0} kW)");
+
+            var falling = SmallFire(); var clear = SmallFire();
+            var heavy = new FireWeather(0f, 0f, FireWeather.SnowfallFromMmPerHour(5f));
+            Minutes(falling, 20, heavy); Minutes(clear, 20, Calm);
+            Debug.Log($"FIRE small fire 20 min: heavy snowfall {falling.Kw:0.0} kW {falling.Size}, clear {clear.Kw:0.0} kW {clear.Size}");
+            Assert.Less(falling.Kw, 0.5f * clear.Kw, "heavy snowfall slowly kills an unsheltered small fire");
+        }
+
+        // ---------------- rule 2: one heat field ----------------
+        [Test]
+        public void HeatIsOneNumberThatGrowsWithTheFireAndLeansDownwind()
+        {
+            var f = Campfire(); int m = 1; f.Strike(S, ref m, Calm); Minutes(f, 30, Calm);
+            float h = f.HeatC(S);
+            Debug.Log($"FIRE steady fire {f.Kw:0.0} kW: heat at 1 m {h:0.0} C, reach {f.Reach(S):0.0} m");
+            Assert.That(h, Is.InRange(20f, 70f), "a steady campfire feels like the Snow scene's fire (30 C at 1 m)");
+            var ember = SmallFire(); Minutes(ember, 40, Calm);
+            Assert.Less(ember.HeatC(S), 0.3f * h, "embers warm far less");
+
+            Vector2 wind = Vector2.right;
+            float lee = f.HeatAt(S, new Vector2(2f, 0f), wind, 10f), up = f.HeatAt(S, new Vector2(-2f, 0f), wind, 10f), calm = f.HeatAt(S, new Vector2(2f, 0f), wind, 0f);
+            Assert.Greater(lee, calm, "the lee side is warmer in wind");
+            Assert.Less(up, calm, "the windward side is colder");
+            Assert.Greater(f.HeatAt(S, new Vector2(0f, 2f), wind, 0f, wallBehind: 1f), calm, "a wall behind you reflects heat");
+            Assert.Less(f.HeatAt(S, new Vector2(0f, 2f), wind, 0f, blockedShare: 0.25f), calm, "a wall in between blocks it");
+            Assert.AreEqual(0f, f.HeatAt(S, new Vector2(f.Reach(S) + 0.1f, 0f), wind, 0f), "nothing beyond the reach");
+        }
+
+        // ---------------- rule 6: spread to dry neighbours only ----------------
+        [Test]
+        public void FireSpreadsOnlyToDryNeighboursCloseBy()
+        {
+            float kw = 15f;
+            Assert.IsTrue(Spread.Catches(S, kw, 0.3f, Branch(0.15f)), "a dry branch at 30 cm catches");
+            Assert.IsFalse(Spread.Catches(S, kw, 0.3f, Branch(0.5f)), "a wet one does not");
+            Assert.IsFalse(Spread.Catches(S, kw, 3f, Branch(0.15f)), "a dry one 3 m away does not");
+            Assert.IsTrue(Spread.Catches(S, 3f, 0.3f, Branch(0.15f)), "a small fire lights a branch beside it");
+            Assert.IsFalse(Spread.Catches(S, 3f, 0.3f, Log(0.15f)), "but not a log: thick wood needs more fire");
+            var oiled = Branch(0.5f); oiled.OilL = 0.1f;
+            Assert.IsTrue(Spread.Catches(S, kw, 0.3f, oiled), "oil makes even wet wood catch");
+        }
+
+        // ---------------- rule 7: oil ----------------
+        [Test]
+        public void OilSoaksIntoSnowAndASparkLightsOnlyWhatIsOnTop()
+        {
+            var spill = new OilSpill(S, Vector2.zero, 2f, onSnow: true);
+            Assert.AreEqual(1f, spill.AreaM2, 1e-4f, "it spreads with its volume");
+            for (int i = 0; i < 10; i++) spill.Step(S, 60f);
+            Assert.AreEqual(2f, spill.Litres, 1e-4f, "soaking keeps the oil");
+            Assert.Greater(spill.SoakedL, 1.5f, "most of it is in the snow after 10 min");
+            for (int i = 0; i < 50; i++) spill.Step(S, 60f);
+            Assert.IsFalse(spill.LightBySpark(S), "a spark cannot light oil soaked into snow");
+            Assert.IsTrue(spill.LightByFlame(), "a flame can");
+
+            var water = new OilSpill(S, Vector2.zero, 2f, onSnow: true, onWater: true);
+            for (int i = 0; i < 60; i++) water.Step(S, 60f);
+            Assert.AreEqual(2f, water.TopL, 1e-4f, "on meltwater it floats and stays on top");
+            Assert.IsTrue(water.LightBySpark(S));
+        }
+
+        [Test]
+        public void ABulletNeverLightsOilButASparkFromMetalOrStoneCan()
+        {
+            foreach (Surface hit in System.Enum.GetValues(typeof(Surface)))
+            {
+                bool any = false;
+                for (float roll = 0f; roll < 1f; roll += 0.01f) any |= Spread.ShotSparks(S, hit, roll);
+                Assert.AreEqual(hit == Surface.Metal || hit == Surface.Stone, any, $"{hit}: sparks only off metal or stone");
+            }
+            Assert.IsTrue(Spread.ShotSparks(S, Surface.Metal, 0.1f)); Assert.IsFalse(Spread.ShotSparks(S, Surface.Metal, 0.9f));
+        }
+
+        [Test]
+        public void BurningOilIsHotFastAndSooty()
+        {
+            var spill = new OilSpill(S, Vector2.zero, 2f, onSnow: false); spill.LightByFlame();
+            spill.Step(S, 1f);
+            Debug.Log($"FIRE 2 litres of oil alight: {spill.Kw:0} kW");
+            Assert.Greater(spill.Kw, 5f * S.bigKw, "a burning spill is far hotter than a campfire");
+            int sec = 1; while (spill.Lit && sec < 3600) { spill.Step(S, 1f); sec++; }
+            Assert.Less(sec, 600, $"and it is gone in minutes ({sec} s)");
+            Assert.AreEqual(2f, spill.BurnedL, 1e-3f, "all of it burned");
+
+            var f = SmallFire(); Minutes(f, 40, Calm); f.Add(Log(0.6f)); f.PourOil(0.3f);
+            Minutes(f, 1, Calm);
+            Assert.Greater(f.Looks(S).Soot, 0f, "oil on the fire smokes black");
+            Assert.Greater(f.OilBurnedL, 0f);
+        }
+
+        // ---------------- rule 8: it burns you ----------------
+        [Test]
+        public void StandingInTheFlameHurtsAndEmbersDoNot()
+        {
+            var f = Campfire(); int m = 1; f.Strike(S, ref m, Calm); Minutes(f, 10, Calm);
+            Assert.Greater(f.HurtPerS(S, 0.1f), 0f, "in the flame");
+            Assert.AreEqual(0f, f.HurtPerS(S, f.FlameRadius(S) + 0.5f), "beside it");
+            var e = SmallFire(); Minutes(e, 40, Calm);
+            Assert.AreEqual(0f, e.HurtPerS(S, 0f), "embers do not (first test: damage from flame only)");
+        }
+
+        // ---------------- looks and repeatability ----------------
+        [Test]
+        public void TheFireShowsItsStateItself()
+        {
+            var f = Campfire(); int m = 1; f.Strike(S, ref m, Calm); Minutes(f, 10, Calm);
+            var big = f.Looks(S);
+            var e = SmallFire(); Minutes(e, 40, Calm); var small = e.Looks(S);
+            Assert.Greater(big.FlameM, small.FlameM + 0.3f, "a steady fire stands taller than embers");
+            Assert.Greater(small.Glow, 0f, "embers glow");
+            Assert.AreEqual(FireSize.Ember, small.Size);
+        }
+
+        [Test]
+        public void SameInputSameFire()
+        {
+            Burn Run() { var f = Campfire(false); int m = 1; f.Strike(S, ref m, Calm); var snow = new EvenSnow(0.5f); for (int i = 0; i < 90; i++) f.Step(S, 37f, new FireWeather(6f, 0.3f, 0.0005f), snow); return f; }
+            var a = Run(); var b = Run();
+            Assert.AreEqual(a.Kw, b.Kw); Assert.AreEqual(a.CoalsKg, b.CoalsKg); Assert.AreEqual(a.WoodKg, b.WoodKg); Assert.AreEqual(a.SinkM, b.SinkM);
+        }
+    }
+}
