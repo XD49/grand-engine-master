@@ -1,6 +1,6 @@
-# S0-SNOW-MERGE: one snow for the whole game (DRAFT, needs the director's yes)
+# S0-SNOW-MERGE: one snow for the whole game (APPROVED by the director, Thu 10 Dec late)
 
-Written Thu 10 Dec, after the official stage 0 playtest. Nothing here is built.
+Written Thu 10 Dec after the official stage 0 playtest. Approved the same night: five steps in this order, fine drift window 60 m, realistic blue-shadow snow under the washed-out grade.
 
 ## Why
 

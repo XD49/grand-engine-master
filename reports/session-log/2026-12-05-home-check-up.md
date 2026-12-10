@@ -1064,3 +1064,4 @@ aacd0073 Ring 1: old hurt flash and hard red frame muted under the feel layer (L
 - 23:24 Merged survival/anim2 b9249c48 (ANIM-FIX-1 + TEX-2 part 2, suite 735 pass / 0 fail / 1 skip) into the trunk: e72a0ddb.
 - 23:29 Director asked whether snow has subsurface scattering: real snow yes, ours no. Approved ('Yes'): add a faked-SSS snow look step (blue shade/holes, backlit edge glow, sparkle) to the one-snow-grid brief with a before/after.
 - 23:32 Merged SNOW-UI-1 (survival/snowui, suite 740 pass / 0 fail / 1 skip) into the trunk: f5680018. Coder 3 has no next job until the snow merge brief is approved. Draft written: reports/Lead - S0-SNOW-MERGE brief (DRAFT).md (5 steps, 3 decisions).
+- 23:33 Director APPROVED S0-SNOW-MERGE: five steps in order, fine drift window 60 m, realistic blue-shadow snow. Coder 4 leads step 1 (after its study), Coder 3 prepares step 2 (born drifted) as a grid-independent function.
