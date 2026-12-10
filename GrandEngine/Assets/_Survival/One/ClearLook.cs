@@ -25,7 +25,7 @@ namespace GE.Survival.One
         [Tooltip("The air colour far terrain fades into")] public Color noonFog = new Color(0.62f, 0.73f, 0.88f);
         public Color noonSun = new Color(1f, 0.97f, 0.92f);
         public float noonSunIntensity = 1.15f;
-        [Tooltip("Shadow fill: blue sky light")] public Color noonAmbient = new Color(0.36f, 0.46f, 0.68f);
+        [Tooltip("Shadow fill: soft grey-blue sky light (director 12-11: 'soften the shadow blue a bit', was 0.36 0.46 0.68)")] public Color noonAmbient = new Color(0.47f, 0.52f, 0.62f);
 
         [Header("First and last light (the sun under goldenDeg)")]
         public Color goldZenith = new Color(0.09f, 0.2f, 0.44f);
@@ -33,7 +33,7 @@ namespace GE.Survival.One
         public Color goldFog = new Color(0.42f, 0.47f, 0.64f);
         public Color goldSun = new Color(1f, 0.66f, 0.3f);
         public float goldSunIntensity = 1.7f;
-        [Tooltip("Deep blue shadow")] public Color goldAmbient = new Color(0.3f, 0.4f, 0.68f);
+        [Tooltip("Cool grey-blue shadow against the orange (softened 12-11, was 0.3 0.4 0.68)")] public Color goldAmbient = new Color(0.42f, 0.47f, 0.6f);
 
         [Header("Clear night")]
         public Color nightZenith = new Color(0.004f, 0.008f, 0.022f);
@@ -43,6 +43,9 @@ namespace GE.Survival.One
         public float moonIntensity = 0.12f;
         public Vector2 moonAngles = new Vector2(55f, 200f);
         [Range(0f, 1f)] public float stars = 1f;
+
+        [Header("Shadows (CLEAR only; the other weathers keep the pipeline's own)")]
+        [Tooltip("How far cast shadows reach in CLEAR, m (the pipeline's own is 50 m). 0 = leave it")] [Range(0f, 400f)] public float shadowDistance = 150f;
     }
 
     public struct ClearLight
@@ -70,6 +73,19 @@ namespace GE.Survival.One
             if (u < up) return c.riseYaw + span * u / up;
             return c.setYaw + (360f - span) * (u - up) / (cyc - up);
         }
+        // how coloured a colour is, 0 (grey) .. 1 (pure hue): (max - min) / max
+        public static float Saturation(Color c) { float mx = Mathf.Max(c.r, Mathf.Max(c.g, c.b)), mn = Mathf.Min(c.r, Mathf.Min(c.g, c.b)); return mx <= 0f ? 0f : (mx - mn) / mx; }
+
+        // the CLEAR shadow distance blended in by the clear share, and the four cascade splits re-cut so the near cascades keep
+        // their size in metres (the player's own shadow stays as sharp as at the base distance); the far cascade takes the rest
+        public static float ShadowDistance(ClearLookSettings c, float baseDist, float clear) =>
+            c.shadowDistance <= 0f ? baseDist : Mathf.Lerp(baseDist, Mathf.Max(baseDist, c.shadowDistance), Mathf.Clamp01(clear));
+        public static Vector3 Cascade4(Vector3 baseSplit, float baseDist, float dist)
+        {
+            if (dist <= baseDist + 0.01f) return baseSplit;
+            float k = baseDist / dist; return new Vector3(baseSplit.x * k, baseSplit.y * k, baseSplit.z * k);
+        }
+
         // orange share 0..1: 1 with the sun just over the horizon, 0 above goldenDeg
         public static float Golden(ClearLookSettings c, float sunDeg) => sunDeg < -1f ? 0f : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.5f, c.goldenDeg, sunDeg));
 

@@ -45,13 +45,13 @@ MonoBehaviour:
     noonFog: {r: 0.62, g: 0.73, b: 0.88, a: 1}
     noonSun: {r: 1, g: 0.97, b: 0.92, a: 1}
     noonSunIntensity: 1.15
-    noonAmbient: {r: 0.36, g: 0.46, b: 0.68, a: 1}
+    noonAmbient: {r: 0.47, g: 0.52, b: 0.62, a: 1}
     goldZenith: {r: 0.09, g: 0.2, b: 0.44, a: 1}
     goldHorizon: {r: 0.9, g: 0.64, b: 0.46, a: 1}
     goldFog: {r: 0.42, g: 0.47, b: 0.64, a: 1}
     goldSun: {r: 1, g: 0.66, b: 0.3, a: 1}
     goldSunIntensity: 1.7
-    goldAmbient: {r: 0.3, g: 0.4, b: 0.68, a: 1}
+    goldAmbient: {r: 0.42, g: 0.47, b: 0.6, a: 1}
     nightZenith: {r: 0.004, g: 0.008, b: 0.022, a: 1}
     nightHorizon: {r: 0.02, g: 0.03, b: 0.06, a: 1}
     nightAmbient: {r: 0.035, g: 0.045, b: 0.08, a: 1}
@@ -59,3 +59,4 @@ MonoBehaviour:
     moonIntensity: 0.12
     moonAngles: {x: 55, y: 200}
     stars: 1
+    shadowDistance: 150
