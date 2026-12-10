@@ -4,6 +4,8 @@ using GE.Survival.Move;
 using GE.Survival.Snow;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace GE.Survival.One
 {
@@ -110,6 +112,7 @@ namespace GE.Survival.One
                 }
             }
             else if (look.Cam) { look.Cam.clearFlags = CameraClearFlags.SolidColor; RenderSettings.skybox = null; }
+            ClearShadows(c);
             fog.a = 1f; RenderSettings.fogColor = fog; RenderSettings.ambientLight = amb;
             if (look.Cam) look.Cam.backgroundColor = fog;
             if (look.Sun) { look.Sun.color = sunCol; look.Sun.intensity = sunI; look.Sun.shadowStrength = shadow; look.Sun.transform.rotation = sunRot; }
@@ -117,7 +120,29 @@ namespace GE.Survival.One
         }
         public ClearLight LastClear { get; private set; }
         Material skyInst;
-        void OnDestroy() { if (skyInst) Destroy(skyInst); }
+        void OnDestroy() { if (skyInst) Destroy(skyInst); RestoreShadows(); }
+        void OnDisable() => RestoreShadows();
+
+        // CLEAR only: cast shadows reach further (ClearLookSettings.shadowDistance) so the long low-sun shadows do not stop at the
+        // pipeline's 50 m. The pipeline asset is shared, so its own values are kept and put back the moment CLEAR goes or the rig ends.
+        UniversalRenderPipelineAsset urp; float baseShadowDist; Vector3 baseSplit; bool shadowsTaken;
+        public float ShadowDistanceNow => urp ? urp.shadowDistance : QualitySettings.shadowDistance;
+        void ClearShadows(float clear)
+        {
+            if (!shadowsTaken)
+            {
+                urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset; if (!urp) return;
+                baseShadowDist = urp.shadowDistance; baseSplit = urp.cascade4Split; shadowsTaken = true;
+            }
+            if (!urp) return;
+            float d = ClearLook.ShadowDistance(day.clear, baseShadowDist, clear);
+            if (Mathf.Abs(urp.shadowDistance - d) > 0.05f) { urp.shadowDistance = d; urp.cascade4Split = ClearLook.Cascade4(baseSplit, baseShadowDist, d); }
+        }
+        void RestoreShadows()
+        {
+            if (!shadowsTaken || !urp) return;
+            urp.shadowDistance = baseShadowDist; urp.cascade4Split = baseSplit; shadowsTaken = false;
+        }
         public Color LastAir { get; private set; }
 
 
