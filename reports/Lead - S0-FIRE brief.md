@@ -1,6 +1,6 @@
-# S0-FIRE: keeping a fire alive (DRAFT, needs the director's yes)
+# S0-FIRE: keeping a fire alive (APPROVED by the director, Thu 10 Dec late)
 
-Written Thu 10 Dec late. Nothing here is built. Fire is the next foundation after the snow merge (director, 12-10: "fire next is the right choice").
+Written Thu 10 Dec late. Approved the same night: the eight rules; lighting = a few matches you can count; wood = bare hands for branches plus the axe for the dead tree. Not built yet; starts after step 1 of S0-SNOW-MERGE. Fire is the next foundation after the snow merge (director, 12-10: "fire next is the right choice").
 
 ## What the test must answer
 
