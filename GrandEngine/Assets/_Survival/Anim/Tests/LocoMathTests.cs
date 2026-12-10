@@ -1,0 +1,87 @@
+using NUnit.Framework;
+using UnityEngine;
+
+namespace GE.Survival.Anim.Tests
+{
+    public class LocoMathTests
+    {
+        static StrideSettings S() => new StrideSettings { walkClipSpeed = 0.9f, runClipSpeed = 6.0f, sprintClipSpeed = 8.6f };
+
+        [Test]
+        public void StrideOn_CadenceTimesStrideCoversTheSpeed()
+        {
+            var s = S();
+            foreach (float speed in new[] { 0.7f, 0.9f, 1.4f, 3.0f, 4.5f, 6.0f, 7.5f })
+            {
+                var g = LocoMath.GaitFor(speed, s, true);
+                float shown = LocoMath.ClipSpeedAt(g.Param, s) * g.Rate * g.Warp;
+                Assert.AreEqual(speed, shown, speed * 0.02f, $"speed {speed}: param {g.Param}, rate {g.Rate}, warp {g.Warp}");
+            }
+        }
+
+        [Test]
+        public void StrideOn_PicksTheNearestGait()
+        {
+            var s = S();
+            Assert.AreEqual(1f, LocoMath.GaitFor(1.2f, s, true).Param, 1e-4f); // a walk
+            Assert.AreEqual(2f, LocoMath.GaitFor(4.5f, s, true).Param, 1e-4f); // a run
+            Assert.AreEqual(3f, LocoMath.GaitFor(9f, s, true).Param, 1e-4f);   // a sprint
+            Assert.Less(LocoMath.GaitFor(0.2f, s, true).Param, 1f);            // fading in from the idle
+        }
+
+        [Test]
+        public void StrideOff_PlaysAtOneWithNoWarp()
+        {
+            var g = LocoMath.GaitFor(2.6f, S(), false);
+            Assert.AreEqual(1f, g.Rate); Assert.AreEqual(1f, g.Warp);
+        }
+
+        [Test]
+        public void Sink_FollowsDepthAndCaps()
+        {
+            var s = new SnowStepSettings { sinkShare = 0.75f, maxSink = 0.6f };
+            Assert.AreEqual(0f, LocoMath.Sink(0f, s), 1e-5f);
+            Assert.AreEqual(0.3f, LocoMath.Sink(0.4f, s), 1e-5f);
+            Assert.AreEqual(0.6f, LocoMath.Sink(2f, s), 1e-5f);
+        }
+
+        [Test]
+        public void HipDrop_LowerFootSetsIt_Capped()
+        {
+            Assert.AreEqual(0.2f, LocoMath.HipDrop(10f, 9.8f, 9.95f, 0.45f), 1e-4f);
+            Assert.AreEqual(0f, LocoMath.HipDrop(10f, 10.1f, 10.2f, 0.45f), 1e-4f);
+            Assert.AreEqual(0.45f, LocoMath.HipDrop(10f, 9f, 10f, 0.45f), 1e-4f);
+        }
+
+        [Test]
+        public void FootY_KeepsTheSwingOverItsOwnGround()
+        {
+            Assert.AreEqual(9.8f, LocoMath.FootY(10f, 10f, 9.8f, 0f, 0.45f), 1e-4f);   // planted foot goes down to a lower ground
+            Assert.AreEqual(10.3f, LocoMath.FootY(10f, 10.1f, 10.2f, 0f, 0.45f), 1e-4f); // swinging foot keeps its 0.1 over a higher ground
+        }
+
+        [Test]
+        public void Lean_ForwardUphill_LessDownhill_Capped()
+        {
+            var s = new LeanSettings { perSlopeDeg = 0.35f, downhillShare = 0.5f, maxDeg = 12f };
+            Assert.AreEqual(7f, LocoMath.Lean(20f, s), 1e-4f);
+            Assert.AreEqual(-3.5f, LocoMath.Lean(-20f, s), 1e-4f);
+            Assert.AreEqual(12f, LocoMath.Lean(60f, s), 1e-4f);
+        }
+
+        [Test]
+        public void SoleTilt_FlatIsNone_SlopeIsCapped()
+        {
+            Assert.AreEqual(0f, Quaternion.Angle(Quaternion.identity, LocoMath.SoleTilt(Vector3.up, 35f, 1f)), 1e-3f);
+            var n = Quaternion.Euler(50f, 0f, 0f) * Vector3.up;
+            Assert.AreEqual(35f, Quaternion.Angle(Quaternion.identity, LocoMath.SoleTilt(n, 35f, 1f)), 0.1f);
+        }
+
+        [Test]
+        public void WarpDrop_LongerStepLowersTheHips()
+        {
+            Assert.AreEqual(0f, LocoMath.WarpDrop(0.9f, 0.3f, 1f), 1e-5f);
+            Assert.Greater(LocoMath.WarpDrop(0.9f, 0.3f, 1.4f), 0.03f);
+        }
+    }
+}

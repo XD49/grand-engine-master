@@ -1,0 +1,71 @@
+using GE.Survival.Core;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.Anim
+{
+    // The ANIM-1 scene glue: puts the reference body on the valley's Walker (in place of the grey capsule), keeps it fed with
+    // the ground, switches the layers (F1 stride, F2 feet, F3 snow, F4 lean) and measures foot slide while you walk.
+    [DefaultExecutionOrder(100)]
+    public sealed class AnimRig : MonoBehaviour
+    {
+        [SerializeField] AnimSettings settings;
+        [SerializeField] SurvivalValley valley;
+        public void EditorSet(AnimSettings s, SurvivalValley v) { settings = s; valley = v; }
+
+        public AnimSettings Settings => settings;
+        public SurvivalValley Valley => valley;
+        public BodyRig Body { get; private set; }
+        public FootSlideMeter Meter { get; private set; }
+        public bool ShowHud = true;
+
+        void Start()
+        {
+            if (!settings || !valley || !settings.bodyPrefab) { Debug.LogError("AnimRig: settings, valley or body prefab missing"); enabled = false; return; }
+            settings = Instantiate(settings); // a Play copy: the F-key switches never write into the asset (Play twice = same)
+            var player = valley.Player;
+            var capsule = player.transform.Find("Body"); if (capsule) capsule.gameObject.SetActive(false);
+            var body = Instantiate(settings.bodyPrefab, player.transform, false); body.name = "Reference body";
+            body.transform.localPosition = Vector3.zero; body.transform.localRotation = Quaternion.identity;
+            var a = body.GetComponent<Animator>(); if (!a) a = body.AddComponent<Animator>();
+            a.runtimeAnimatorController = settings.controller; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            Body = body.AddComponent<BodyRig>(); Body.Settings = settings; Body.Walker = player; Body.Ground = valley.Ground;
+            Meter = new FootSlideMeter(a);
+        }
+
+        // the height a sole should be at here: the surface, minus the snow a foot sinks into (when the snow layer is on)
+        public float SoleGround(float x, float z)
+        {
+            var g = valley.Ground; float y = g.SurfaceHeight(x, z);
+            if (settings.layers.snow) y -= LocoMath.Sink(g.SnowDepth(x, z), settings.snow);
+            return y;
+        }
+
+        void Update()
+        {
+            if (!Body) return;
+            Body.Ground = valley.Ground; // a rebuilt valley is a new ground
+            var k = Keyboard.current; if (k == null) return;
+            var L = settings.layers;
+            if (k.f1Key.wasPressedThisFrame) L.stride = !L.stride;
+            if (k.f2Key.wasPressedThisFrame) L.feet = !L.feet;
+            if (k.f3Key.wasPressedThisFrame) L.snow = !L.snow;
+            if (k.f4Key.wasPressedThisFrame) L.lean = !L.lean;
+            if (k.hKey.wasPressedThisFrame) ShowHud = !ShowHud;
+        }
+
+        void LateUpdate()
+        {
+            if (Body && valley.Ready && valley.Player.Speed > 0.3f) { Meter.Forward = valley.Player.transform.forward; Meter.Sample(SoleGround, Time.deltaTime); }
+        }
+
+        void OnGUI()
+        {
+            if (!ShowHud || !Body) return;
+            var L = settings.layers;
+            string On(bool b) => b ? "on" : "off";
+            GUI.Label(new Rect(12, 10, 900, 22), $"F1 stride {On(L.stride)}   F2 feet {On(L.feet)}   F3 snow {On(L.snow)}   F4 lean {On(L.lean)}   H hides this");
+            GUI.Label(new Rect(12, 30, 900, 22), $"speed {valley.Player.Speed:0.0} m/s   gait {Body.GaitParam:0.00}   rate {Body.Rate:0.00}   hips -{Body.HipDrop:0.00} m   sink {Body.SinkHere:0.00} m   lean {Body.LeanDeg:0}°   foot slide {Meter.MeanSlide:0.00} m/s");
+        }
+    }
+}
