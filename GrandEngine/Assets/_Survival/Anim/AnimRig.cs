@@ -34,6 +34,7 @@ namespace GE.Survival.Anim
             var capsule = valley.Player.transform.Find("Body"); if (capsule) capsule.gameObject.SetActive(false);
             look = valley.GetComponentInChildren<SurvivalLook>();
             SyncFirm();
+            BindPrints();
             SetBody(0);
         }
 
@@ -73,25 +74,47 @@ namespace GE.Survival.Anim
         {
             ReviewLight = on; if (!look) return;
             look.Settings = on ? settings.reviewLook : valley.Settings.look; look.Apply();
+            pressed.Clear(); PrintCount = 0; BindPrints(); // the prints are drawn in the look's snow colour: start them again
             // the ground's colours are in its vertices: rebuild the chunks with the new tints
             if (valley.Chunks) valley.Chunks.Build(valley.Ground, valley.Settings.generation.chunkSize, look.Settings, valley.Settings.groundMaterial);
             Physics.SyncTransforms();
         }
 
-        // foot prints: the loose snow at the grid vertex nearest a planted foot is pressed out once (Core GroundData.ChangeSnow:
-        // the surface drops, the firm support stays). The grid is 0.5 m, so a print is a 1 m wide dip around the leg.
-        // One small function, so it can call Coder 4's trench / packing layer later.
+        // Foot prints (S0-MOVE-3): each planted sole presses a box into Core's fine snow layer (SnowPrints.PressBox), from the
+        // heel to past the ball of the foot, down to the ground the sole stands on (Core's firm support). The legs then stand in
+        // a real trench with walls; the layer only draws (the ground's snow and the mover's support are not changed). Sizes
+        // come from this body's own foot (ankle -> ball), not typed numbers. Without the layer: the old way, the nearest 0.5 m
+        // grid point's loose snow is taken out (GroundData.ChangeSnow), which reads as a dip, not a print.
+        public SnowPrints Prints { get; private set; }
         readonly System.Collections.Generic.HashSet<long> pressed = new System.Collections.Generic.HashSet<long>();
-        public int Prints => pressed.Count;
+        public int PrintCount { get; private set; }
         long Key(float x, float z) { valley.Ground.Nearest(x, z, out int i, out int j); return ((long)i << 32) | (uint)j; }
         public bool Pressed(float x, float z) => pressed.Contains(Key(x, z));
-        public void Press(Vector3 p, float depth)
+        public void Press(Vector3 ankle, Vector3 toe)
         {
-            var g = valley.Ground; g.Nearest(p.x, p.z, out int i, out int j); long k = ((long)i << 32) | (uint)j;
+            var s = settings.snow; var g = valley.Ground;
+            if (s.finePrints && Prints && Prints.Data == g)
+            {
+                var along = toe - ankle; along.y = 0f; float len = along.magnitude;
+                if (len < 0.03f) { along = valley.Player.transform.forward; along.y = 0f; along.Normalize(); len = 0.12f; } else along /= len;
+                var heel = ankle - along * len * s.printHeelShare; var tip = toe + along * len * s.printTipShare;
+                var centre = (heel + tip) * 0.5f; var h = tip - heel; h.y = 0f;
+                if (Prints.PressBox(centre, along, h.magnitude * 0.5f, len * s.printWidthShare, SoleGround(centre.x, centre.z)) > 0) PrintCount++;
+                pressed.Add(Key(ankle.x, ankle.z));
+                return;
+            }
+            g.Nearest(ankle.x, ankle.z, out int i, out int j); long k = ((long)i << 32) | (uint)j;
             if (!pressed.Add(k)) return;
-            float take = Mathf.Min(depth, g.LooseAt(i, j)); if (take > 0.005f) g.ChangeSnow(i, j, -take);
+            float take = Mathf.Min(Body ? Body.SnowSink(ankle.x, ankle.z) : 0f, g.LooseAt(i, j)); if (take > 0.005f) { g.ChangeSnow(i, j, -take); PrintCount++; }
         }
-        public void ClearPrints() => pressed.Clear();
+        public void ClearPrints() { pressed.Clear(); PrintCount = 0; BindPrints(); }
+        // the fine layer on the valley's ground, in the look shown now (a new ground or a new look starts it empty)
+        void BindPrints()
+        {
+            if (!settings.snow.finePrints) { if (Prints) Prints.Clear(); return; }
+            if (!Prints) Prints = valley.gameObject.AddComponent<SnowPrints>();
+            Prints.Bind(valley.Ground, valley.Chunks, look ? look.Settings : valley.Settings.look, valley.Settings.groundMaterial, settings.snow.printDiv, settings.snow.printSqueeze);
+        }
 
         // the height a sole should be at here (the body's rule: Core's firm support, or the surface minus its own sink)
         public float SoleGround(float x, float z) => Body ? Body.SoleY(x, z) : valley.Ground.SurfaceHeight(x, z);
@@ -100,6 +123,7 @@ namespace GE.Survival.Anim
         {
             if (!Body) return;
             Body.Ground = valley.Ground; // a rebuilt valley is a new ground
+            if (settings.snow.finePrints && (!Prints || Prints.Data != valley.Ground)) { pressed.Clear(); PrintCount = 0; BindPrints(); }
             SyncFirm();
             var k = Keyboard.current; if (k == null) return;
             var L = settings.layers;

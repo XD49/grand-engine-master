@@ -91,7 +91,12 @@ namespace GE.Survival.Anim
         [Tooltip("Steps shorten by this share per metre of sink (cadence makes up the speed)")] public float strideShortPerSink = 0.9f;
         [Tooltip("Lean forward per metre of sink, degrees")] public float leanPerSink = 8f;
         [Tooltip("Snow depth for the knees is read this far ahead (the fresh snow the next step goes into), m")] public float lookAhead = 0.6f;
-        [Tooltip("Press a print into the snow (Core GroundData) under each planted foot")] public bool pressPrints = true;
+        [Tooltip("Press a print into the snow under each planted foot")] public bool pressPrints = true;
+        [Tooltip("Prints go into Core's fine snow layer (SnowPrints.PressBox: a sole-shaped cut with walls, draw only); off = the old way, the nearest 0.5 m ground point loses its loose snow")] public bool finePrints = true;
+        [Tooltip("Fine layer points per ground cell (5 = 0.1 m)")] public int printDiv = 5;
+        [Tooltip("The fine layer's surface drop per metre of packed snow (Core's (1 - density) / density)")] public float printSqueeze = 1.5f;
+        [Tooltip("The print reaches behind the ankle (the heel) by this share of ankle-to-ball, and past the ball (the toes) by this share")] public float printHeelShare = 0.35f, printTipShare = 0.45f;
+        [Tooltip("The print's half width, as a share of ankle-to-ball")] public float printWidthShare = 0.45f;
         [Tooltip("Seconds to follow a new snow depth")] public float damp = 0.15f;
     }
 

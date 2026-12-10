@@ -20,9 +20,9 @@ MonoBehaviour:
     lockFeet: 1
     arms: 1
   stride:
-    walkClipSpeed: 0.8993742
-    runClipSpeed: 5.9318433
-    sprintClipSpeed: 8.527951
+    walkClipSpeed: 0.9022492
+    runClipSpeed: 5.918444
+    sprintClipSpeed: 8.508688
     idleFadeShare: 0.5
     minRate: 0.6
     maxRate: 1.5
@@ -57,6 +57,12 @@ MonoBehaviour:
     leanPerSink: 8
     lookAhead: 0.6
     pressPrints: 1
+    finePrints: 1
+    printDiv: 5
+    printSqueeze: 1.5
+    printHeelShare: 0.35
+    printTipShare: 0.45
+    printWidthShare: 0.45
     damp: 0.15
   lean:
     perSlopeDeg: 0.35

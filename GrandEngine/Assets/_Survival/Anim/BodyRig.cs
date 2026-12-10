@@ -14,7 +14,7 @@ namespace GE.Survival.Anim
         public Walker Walker;
         public IGroundQuery Ground;
         public System.Func<float, float, bool> Pressed;   // is there a foot print here already (no more sinking)
-        public System.Action<Vector3, float> Press;        // press a print this deep at a planted foot
+        public System.Action<Vector3, Vector3> Press;      // press a sole's print at a planted foot (ankle, ball of the foot)
         public TorsoShape Torso;                           // this body's torso, measured from its mesh (AnimRig)
         public float ArmL, ArmR, ArmMaxL, ArmMaxR;         // read only: how far each upper arm is turned out now / at most (degrees)
 
@@ -186,7 +186,7 @@ namespace GE.Survival.Anim
             // plant: low and slow; stay planted with a little give (hysteresis) so a noisy frame does not drop it
             bool low = h < minToe + f.plantBand, lowHeld = h < minToe + f.plantBand * 1.6f;
             LockFrames++;
-            if (!k.Planted && moving && low && k.Speed < slow) { k.Planted = true; k.Toe = toe; k.W = 1f; OnPlant(animated); }
+            if (!k.Planted && moving && low && k.Speed < slow) { k.Planted = true; k.Toe = toe; k.W = 1f; OnPlant(animated, toe); }
             var pull = k.Toe - toe; pull.y = 0f;
             if (k.Planted && (!moving || !lowHeld || k.Speed > slow * 2.5f || pull.magnitude > f.lockReleaseDist))
             {   // release: keep the offset held -> animated, fade it while the foot follows the clip
@@ -249,10 +249,10 @@ namespace GE.Survival.Anim
         }
 
         // a foot lands: press its print into fresh snow (the leg then stands in a hole that stays)
-        void OnPlant(Vector3 p)
+        void OnPlant(Vector3 ankle, Vector3 toe)
         {
             if (!Settings.layers.snow || !Settings.snow.pressPrints || Press == null) return;
-            float d = SnowSink(p.x, p.z); if (d > 0.02f) Press(p, d);
+            if (SnowSink(ankle.x, ankle.z) > 0.02f) Press(ankle, toe);
         }
 
         // the sole's turn: the clip's, tilted to the ground while the foot is down (in snow the sole sits in a flat print)
