@@ -29,7 +29,8 @@ namespace GE.Survival.FireScene
             woodMat = new Material(lit) { color = s.wetWood };
             wood = new GameObject("Wood").transform; wood.SetParent(transform, false);
             lamp = new GameObject("Firelight").AddComponent<Light>(); lamp.transform.SetParent(transform, false);
-            lamp.type = LightType.Point; lamp.range = 10f; lamp.color = new Color(1f, 0.62f, 0.3f); lamp.shadows = LightShadows.None;
+            lamp.type = LightType.Point; lamp.range = 3f; lamp.color = s.emberLightColor; lamp.shadows = LightShadows.None;
+            lamp.renderMode = LightRenderMode.ForcePixel; // URP: never dropped to vertex/off by the per-object limit
             lamp.transform.localPosition = new Vector3(0f, 0.6f, 0f);
             smoke = Puffs("Smoke", s.smokeColor, 6f, 0.5f, 2.4f, 1.2f, out smokeEm, out smokeVel); smokeMain = smoke.main;
             steam = Puffs("Steam", s.steamColor, 2.2f, 0.25f, 1.1f, 2.2f, out steamEm, out steamVel);
@@ -91,7 +92,7 @@ namespace GE.Survival.FireScene
             if (h > 0.03f) { flame.localScale = new Vector3(Mathf.Max(0.08f, h * 0.55f), h, Mathf.Max(0.08f, h * 0.55f)); flame.localPosition = new Vector3(0f, 0.1f + h * 0.45f, 0f); }
             var hot = Color.Lerp(s.coalCold, s.coalHot, look.Glow * (0.85f + 0.15f * flick));
             coalMat.color = hot; coals.gameObject.SetActive(look.Glow > 0.01f || pieces > 0);
-            lamp.intensity = s.lightPerSqrtKw * Mathf.Sqrt(Mathf.Max(0f, kw)) * flick; lamp.range = 3f + 2.2f * Mathf.Sqrt(Mathf.Max(0f, kw));
+            ShowLight(look, kw);
 
             if (pieces != shownPieces) { Restack(pieces, woodKg); shownPieces = pieces; }
             woodMat.color = Color.Lerp(s.dryWood, s.wetWood, Mathf.Clamp01(wet / 0.6f));
@@ -102,6 +103,22 @@ namespace GE.Survival.FireScene
             smokeVel.x = wind.x; smokeVel.z = wind.z;
             steamEm.rateOverTime = s.steamRate * look.Steam;
             steamVel.x = wind.x * 0.5f; steamVel.z = wind.z * 0.5f;
+        }
+
+        // firelight: a warm light that follows the fire's output, a gentle flicker, a faint red glow at ember. One point light, no shadows.
+        public Light Lamp => lamp;
+        void ShowLight(Burn.Look look, float kw)
+        {
+            float rootKw = Mathf.Sqrt(Mathf.Max(0f, kw)), flameShare = Mathf.Clamp01(look.FlameM / Mathf.Max(0.01f, s.lightFullFlameM));
+            float wave = (Mathf.PerlinNoise(Time.time * 5f, seed + 3f) - 0.5f) * 2f;   // -1..1, slow-ish
+            float flicker = 1f + s.lightFlicker * wave * (0.3f + 0.7f * flameShare);   // the embers barely waver
+            float ember = s.emberLightIntensity * Mathf.Clamp01(look.Glow), flame = s.lightPerSqrtKw * rootKw;
+            float i = Mathf.Lerp(ember, flame, flameShare) * flicker;
+            lamp.enabled = i > 0.01f;
+            lamp.intensity = i;
+            lamp.range = Mathf.Lerp(s.emberLightRange, s.lightRange.x + s.lightRange.y * rootKw, flameShare);
+            lamp.color = Color.Lerp(s.emberLightColor, s.lightColor, flameShare);
+            lamp.transform.localPosition = new Vector3(0f, Mathf.Lerp(0.15f, 0.6f, flameShare), 0f);
         }
 
         void Restack(int pieces, float kg)

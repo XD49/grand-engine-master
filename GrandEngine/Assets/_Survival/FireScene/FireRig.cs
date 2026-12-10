@@ -284,7 +284,14 @@ namespace GE.Survival.FireScene
                 h += f.B.HeatAt(B, xz, toward, wind, 0f, Open(src, chest) ? 1f : blocked);
             }
             foreach (var sp in Spills) if (sp.S.Lit) h += SpillHeat(sp.S, xz);
-            return h;
+            return FeltCap(h, settings.feltFireMaxC);
+        }
+        // Lead call 12-11: the felt fire heat stays as it is up to half the cap, then eases toward the cap (never past it)
+        public static float FeltCap(float h, float cap)
+        {
+            if (cap <= 0f || h <= 0f) return Mathf.Max(0f, h);
+            float knee = cap * 0.5f; if (h <= knee) return h;
+            float room = cap - knee; return knee + room * (1f - Mathf.Exp(-(h - knee) / room));
         }
         bool Open(Vector3 a, Vector3 b)
         {

@@ -40,6 +40,10 @@ namespace GE.Survival.FireScene
         [Tooltip("What the felled tree gives: twigs, branches, logs")] public Vector3Int treeGives = new Vector3Int(4, 4, 3);
         [Tooltip("Each of the first blows knocks down one dry twig")] public int twigBlows = 2;
 
+        [Header("Feels like (Lead call 12-11)")]
+        [Tooltip("The fire's felt heat at the chest eases toward this cap, deg C (linear up to half of it). Only 'feels like': drying, melting and spread use the fire's real output")]
+        public float feltFireMaxC = 35f;
+
         [Header("Oil and the metal plate")]
         [Tooltip("Oil in the can, litres")] public float canL = 3f;
         [Tooltip("Litres poured per press of O")] public float pourL = 1f;
@@ -65,7 +69,15 @@ namespace GE.Survival.FireScene
         public Color steamColor = new Color(0.95f, 0.96f, 1f, 0.55f);
         public Color wetWood = new Color(0.22f, 0.18f, 0.15f);
         public Color dryWood = new Color(0.5f, 0.4f, 0.3f);
-        [Tooltip("Point light per kW^0.5")] public float lightPerSqrtKw = 0.9f;
+        [Header("Firelight (one unshadowed point light per fire)")]
+        [Tooltip("Flame light intensity per kW^0.5")] public float lightPerSqrtKw = 0.9f;
+        [Tooltip("Flame light range: base m + m per kW^0.5")] public Vector2 lightRange = new Vector2(3f, 2.2f);
+        [Tooltip("Flame light colour")] public Color lightColor = new Color(1f, 0.62f, 0.3f);
+        [Tooltip("Ember light colour (no flame: a faint red glow)")] public Color emberLightColor = new Color(0.9f, 0.2f, 0.05f);
+        [Tooltip("Ember light intensity at full coal glow")] public float emberLightIntensity = 0.35f;
+        [Tooltip("Ember light range, m")] public float emberLightRange = 2.5f;
+        [Tooltip("Flame height (m) at which the light is all flame light")] public float lightFullFlameM = 0.5f;
+        [Tooltip("Flicker: share of the intensity that wavers (range does not flicker)")] public float lightFlicker = 0.12f;
         public float smokeRate = 18f, steamRate = 40f;
         [Tooltip("Real seconds between spread checks")] public float spreadEveryS = 0.5f;
     }

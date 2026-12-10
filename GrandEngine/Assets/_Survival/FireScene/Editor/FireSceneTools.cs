@@ -204,8 +204,8 @@ namespace GE.Survival.FireScene.EditorTools
             Stand(r, fireAt - tw * 1.5f, fireAt); yield return Frames(6); float upwind = snow.Now.HeatC, feltUp = snow.Now.FeltC;
             Stand(r, fireAt + tw * 1.5f, fireAt); yield return Frames(6); float lee = snow.Now.HeatC, feltLee = snow.Now.FeltC;
             Stand(r, fireAt + tw * 20f, fireAt); yield return Frames(6); float far = snow.Now.HeatC, feltFar = snow.Now.FeltC;
-            Expect(lee > 8f && lee > upwind * 1.3f && far < 0.5f,
-                $"feels like: lee side {feltLee:0} C (fire +{lee:0}), windward {feltUp:0} C (+{upwind:0}), 20 m off {feltFar:0} C (+{far:0})");
+            Expect(lee > 8f && lee > upwind * 1.2f && far < 0.5f && lee <= set.feltFireMaxC + 0.01f,
+                $"feels like (cap +{set.feltFireMaxC:0}): lee side {feltLee:0} C (fire +{lee:0}), windward {feltUp:0} C (+{upwind:0}), 20 m off {feltFar:0} C (+{far:0})");
 
             // 7. DRYING BESIDE: a damp branch laid 1 m from the fire dries; one left out does not
             var wet = Nearest(r, fireAt, l => l.Kind == "branch" && l.P.Wet > b.burnWet); Carry(r, wet);
@@ -304,6 +304,28 @@ namespace GE.Survival.FireScene.EditorTools
             one.StartOver(); give = Time.realtimeSinceStartup + 60f;
             yield return Frames(3); while (!r.Ready && Time.realtimeSinceStartup < give) yield return null; yield return Frames(3);
             Expect(r.Fires.Count == 1 && r.Fires[0].B.Size == FireSize.Ember && r.Matches == b.startMatches && !r.TreeDown, "start over: one fire in embers, four matches, the tree standing");
+
+            // 15. FIRELIGHT AT NIGHT: ember, small, steady, big; the light grows with the fire and is red at ember
+            var f0 = r.Fires[0]; fireAt = r.FirePos(f0); one.Clock.Set(day + 4f * 60f); Stand(r, fireAt - tw * 2.2f, fireAt);
+            r.SceneS = 0f; snow.Weather.WindAdd = set.windStartMs;
+            var camAt = fireAt - tw * 4.5f + side * 2f + Vector3.up * 1.8f; var lookAt = fireAt + Vector3.up * 0.3f;
+            var lights = new List<string>(); float lastI = -1f; bool grows = true; Color emberCol = Color.white;
+            foreach (var (name, add, mins, want) in new (string, string[], float, FireSize)[] {
+                ("09_night_ember", new string[0], 0f, FireSize.Ember),
+                ("10_night_small", new[] { "twig", "twig", "twig", "branch" }, 1f, FireSize.Small),
+                ("11_night_steady", new[] { "branch", "branch", "branch" }, 3f, FireSize.Steady),
+                ("12_night_big", new[] { "log", "log", "log" }, 10f, FireSize.Big) })
+            {
+                foreach (var k in add) { var sz = k == "twig" ? set.twig : k == "branch" ? set.branch : set.log; f0.B.Add(FuelPiece.Wood(sz.x, sz.y, set.deadWet)); }
+                Game(r, mins * 60f); one.Clock.Set(day + 4f * 60f); yield return Settle(1.5f);
+                var lamp = f0.V.Lamp; float li = lamp.enabled ? lamp.intensity : 0f;
+                if (want == FireSize.Ember) emberCol = lamp.color;
+                if (li <= lastI) grows = false; lastI = li;
+                lights.Add($"{name.Substring(9)} {f0.B.Size} {f0.B.Kw:0.0} kW: light {li:0.00} range {lamp.range:0.0} m");
+                Expect(f0.B.Size == want, $"{name}: {Info(f0, b)}");
+                Shot(name, camAt, lookAt);
+            }
+            Expect(grows && emberCol.r > emberCol.g * 2.5f, "firelight follows the fire (" + string.Join("; ", lights) + $"), ember light red ({emberCol.r:0.00},{emberCol.g:0.00},{emberCol.b:0.00})");
             Done(0);
         }
     }

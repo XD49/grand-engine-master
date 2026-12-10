@@ -125,3 +125,52 @@ Plus the Survival_One keys:
   - 3 asmdefs
 - **New:** `Assets/_Survival/Scenes/Survival_Fire.unity`
 - **Changed:** `Snow/SnowRig.cs` (OwnFire, ExtraHeat), `Snow/Felt.cs` (WeatherState.WindAdd), `One/OneRig.cs` (OwnFireKey).
+
+---
+
+# Follow-up (12-11 evening): trunk merged, felt heat capped, firelight
+
+## Cons first
+
+1. **The firelight needed a shared shader change.** The fire already had a point light, but the ground shader (`Core/Shaders/GroundVertexLit.shader`) only read the sun/moon, so no point light could ever reach the snow.
+   - I added the point lights to it: diffuse only, the Forward+ cluster loop (PC) or the per-object list (Mobile).
+   - Every scene that uses the ground now shows point lights. The snow test's own fire light (Survival_Snow, Survival_One F key) now lights the snow too. It was dark before. I have not taken stills of those scenes.
+2. **Ember light is very faint.** At ember the light is 0.24 intensity over 2.5 m, red. In the still (09) you mostly see the red coal disc, not a glow on the snow. This is one setting (`emberLightIntensity` 0.35) if you want it stronger.
+3. **Steady and big look much alike in the stills.** The light goes 3.6 → 5.0 intensity and 12.6 → 15.2 m range, but the flame egg is capped at 2.5 m, so the big fire hardly reads bigger. That belongs to the flame/look pass, which waits for the director.
+4. **The cap flattens lee versus windward.** Before the cap: lee +81, windward +27. Now: lee +35, windward +25. I loosened the check's "lee at least 1.3x windward" to 1.2x; it reads 1.4x.
+5. **The wood pieces lying on the snow stay black at night.** They are URP Lit and do get the light, but they are dark wood on dark snow.
+
+## What changed
+
+- **Merge:** `explore/frontier-ring1` c39ff6b1 (the CLEAR shadow look) is merged into `survival/firescene`. There were no conflicts; OneRig merged cleanly.
+- **Felt heat cap (Lead call):** `FireSceneSettings.feltFireMaxC` = 35.
+  - It only affects "feels like" (`FireRig.HeatAtChest` → `SnowRig.ExtraHeat`). Drying, melting, spread and hurt still use the fire's real output.
+  - Felt heat stays as it is up to half the cap (+17.5), then eases toward +35 and never passes it: 27 → 25, 81 → 34.7.
+  - New test: `FireScene/Tests/FeltCapTests.cs`.
+- **Firelight:** each fire's point light now follows the fire (`FireView.ShowLight`).
+  - With a flame, intensity is 0.9 × √kW and range is 3 m + 2.2 m × √kW, with a warm colour.
+  - With no flame it blends to a faint red ember glow (0.35 × the coal glow, 2.5 m).
+  - A gentle flicker of ±12% wavers the intensity only (less at ember). The range does not flicker.
+  - All of these are settings under "Firelight" in `FireSceneSettings`.
+- **Cost:**
+  - One point light per fire: no shadows, no cookie, kept as a pixel light.
+  - Forward+ (PC) has no per-object light limit.
+  - The ground shader adds one loop over the lights that touch each pixel's cluster. With no fire near, that is zero lights.
+  - Nothing else changed in the pipeline.
+
+## Check (now 15 steps): ALL OK
+
+- **Feels like** (8 m/s, 24 kW fire): lee +35, windward +25, 20 m +0.
+- **New step 15, firelight at night** (stills 09-12):
+
+| Fire | Output | Light | Range |
+|---|---|---|---|
+| Ember | 0.9 kW | 0.24, red | 2.5 m |
+| Small | 6.9 kW | 2.35 | 8.8 m |
+| Steady | 19.2 kW | 3.61 | 12.6 m |
+| Big | 30.9 kW | 4.98 | 15.2 m |
+
+Stills 01-07 were taken again in the same run.
+
+- **Full EditMode suite:** 792 tests, 791 passed, 0 failed, 1 skipped. This includes the merged CLEAR look tests and the new FeltCapTests.
+- **TimeManager.asset:** reverted after each batch run and not committed.
