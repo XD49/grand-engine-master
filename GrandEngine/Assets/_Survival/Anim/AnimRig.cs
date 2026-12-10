@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 namespace GE.Survival.Anim
 {
     // The ANIM-1 scene glue: puts the reference body on the valley's Walker (in place of the grey capsule), keeps it fed with
-    // the ground, switches the layers (F1 stride, F2 feet, F3 snow, F4 lean) and measures foot slide while you walk.
+    // the ground, switches the layers (F1 stride, F2 feet, F3 snow, F4 lean, F5 stride length vs cadence only) and measures foot slide while you walk.
     [DefaultExecutionOrder(100)]
     public sealed class AnimRig : MonoBehaviour
     {
@@ -51,6 +51,7 @@ namespace GE.Survival.Anim
             if (k.f2Key.wasPressedThisFrame) L.feet = !L.feet;
             if (k.f3Key.wasPressedThisFrame) L.snow = !L.snow;
             if (k.f4Key.wasPressedThisFrame) L.lean = !L.lean;
+            if (k.f5Key.wasPressedThisFrame) settings.stride.strideLength = !settings.stride.strideLength;
             if (k.hKey.wasPressedThisFrame) ShowHud = !ShowHud;
         }
 
@@ -64,8 +65,8 @@ namespace GE.Survival.Anim
             if (!ShowHud || !Body) return;
             var L = settings.layers;
             string On(bool b) => b ? "on" : "off";
-            GUI.Label(new Rect(12, 10, 900, 22), $"F1 stride {On(L.stride)}   F2 feet {On(L.feet)}   F3 snow {On(L.snow)}   F4 lean {On(L.lean)}   H hides this");
-            GUI.Label(new Rect(12, 30, 900, 22), $"speed {valley.Player.Speed:0.0} m/s   gait {Body.GaitParam:0.00}   rate {Body.Rate:0.00}   hips -{Body.HipDrop:0.00} m   sink {Body.SinkHere:0.00} m   lean {Body.LeanDeg:0}°   foot slide {Meter.MeanSlide:0.00} m/s");
+            GUI.Label(new Rect(12, 10, 900, 22), $"F1 stride {On(L.stride)}   F2 feet {On(L.feet)}   F3 snow {On(L.snow)}   F4 lean {On(L.lean)}   F5 stride length {On(settings.stride.strideLength)} (off = cadence only)   H hides this");
+            GUI.Label(new Rect(12, 30, 900, 22), $"speed {valley.Player.Speed:0.0} m/s   gait {Body.GaitParam:0.00}   cadence x{Body.Rate:0.00}   stride x{Body.Warp:0.00}   hips -{Body.HipDrop:0.00} m   sink {Body.SinkHere:0.00} m   lean {Body.LeanDeg:0}°   foot slide {Meter.MeanSlide:0.00} m/s");
         }
     }
 }

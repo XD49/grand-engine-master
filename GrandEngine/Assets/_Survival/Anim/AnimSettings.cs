@@ -31,6 +31,7 @@ namespace GE.Survival.Anim
         [Tooltip("Ground speed of each clip, in body units (m/s / human scale); the scene tool measures them")] public float walkClipSpeed = 1.4f, runClipSpeed = 3.5f, sprintClipSpeed = 5.5f;
         [Tooltip("Under this share of the walk speed the walk fades into the idle")] [Range(0.1f, 1f)] public float idleFadeShare = 0.5f;
         [Tooltip("Playback rate limits (cadence)")] public float minRate = 0.7f, maxRate = 1.4f;
+        [Tooltip("Cover the speed with longer / shorter steps as well as cadence (off = cadence only: slow motion or fast shuffling)")] public bool strideLength = true;
         [Tooltip("Stride length limits (feet placed further along / closer in)")] public float minWarp = 0.6f, maxWarp = 1.6f;
         [Tooltip("Gaits switch over this share either side of the switch speed")] [Range(0.02f, 0.4f)] public float switchBand = 0.12f;
         [Tooltip("Seconds to settle the gait (start / stop / change)")] public float gaitDamp = 0.12f;

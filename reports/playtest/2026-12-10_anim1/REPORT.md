@@ -4,12 +4,12 @@ Branch `survival/anim`. Folder `GrandEngine/Assets/_Survival/Anim` (own asmdef, 
 
 ## Watch first
 - `ANIM-1_main.mp4` — 28.7 s, captioned: idle, walk, stop, run, turn, stop, up a 19° slope, down it, across a 0.28 m pit edge, through 0.5 m (knee-deep) snow. All layers on.
-- `ANIM-1_layers.mp4` — 25 s: each layer 3 s OFF then 3 s ON (1 stride while running, 2 feet walking across the slope, 3 snow in knee-deep snow, 4 lean running uphill).
+- `ANIM-1_layers.mp4` — 39 s. First, layer 1 two ways for the director to judge: **cadence only** vs **cadence + stride length**, at a slowed walk (0.7 m/s, as snow would slow you) and at Core's walk (2.6 m/s); stills `layer1_slow_*` / `layer1_core_*`. Then each layer 3 s OFF, 3 s ON (1 stride while running, 2 feet walking across the slope, 3 snow in knee-deep snow, 4 lean running uphill).
 - Still pairs `layer1_OFF/ON.png` … `layer4_OFF/ON.png`.
 - Feet close-up on the slope: `03_feet_on_slope_closeup_feet_OFF.png` / `04_..._feet_ON.png` (camera in front, slope falls left-right; OFF = downhill foot floats in the air, ON = both soles on the slope, uphill knee bent, hips down 0.10 m).
 
 ## How to play
-Open `Survival_Anim` and press Play. WASD + Shift as in the valley. **F1** stride, **F2** feet, **F3** snow, **F4** lean (on/off), **H** HUD (layer states, speed, gait, cadence, stride length, hip drop, sink, lean, live foot slide). The F-keys change a Play copy only; the asset is never written by playing.
+Open `Survival_Anim` and press Play. WASD + Shift as in the valley. **F1** stride, **F2** feet, **F3** snow, **F4** lean (on/off), **F5** stride length (off = cadence only), **H** HUD (layer states, speed, gait, cadence, stride length, hip drop, sink, lean, live foot slide). The F-keys change a Play copy only; the asset is never written by playing.
 Batch check (exits by itself): `-executeMethod GE.Survival.Anim.EditorTools.AnimCheck.Check` (with video frames) or `.CheckNoVideo`. Encode: `blender -b --factory-startup -P tools/anim/make_video.py -- <frames folder> <out.mp4> 30`.
 
 ## How it works
@@ -29,7 +29,9 @@ Batch check (exits by itself): `-executeMethod GE.Survival.Anim.EditorTools.Anim
 | Walk down 19° | 1.16 | 0.26 |
 | Run up 19° | 1.51 | 0.41 |
 | Core's walk 2.6 m/s, flat | 1.57 | 0.26 |
-Stride layer alone, walk flat: 1.06 → 0.31. Feet layer: standing across the slope, OFF the downhill foot hangs in the air; ON both feet reach (hips −0.10 m). Knee-deep (0.5 m) snow: planted ankle 0.25 m under the snow top, hips −0.44 m. Play twice: same valley, layers as the asset has them, no edits. Tests: GE.Survival 59/59.
+Stride layer alone, walk flat: 1.06 → 0.31.
+
+**Cadence only vs cadence + stride length** (snow layer off): at 0.7 m/s, cadence ×0.76 slides 0.13 m/s, vs cadence ×0.87 + steps ×0.87 slides 0.14. At 2.6 m/s (a jog), cadence ×0.44 slides 0.23, vs cadence ×0.66 + steps ×0.66 slides 0.24. **Both remove the slide equally**; the difference is only how it looks. Cadence only at 2.6 m/s plays the jog at 44% speed (slow motion). With stride length the steps shorten and the cadence stays at 0.7–1.4. **Stride scaling works with Humanoid IK**: no knee pops or foot flips in these clips. Its limits: longer steps (×1.2 and up) drop the hips so the leg reaches, which reads as a slight crouch, and the arm swing does not scale with the steps. Default: cadence + stride length (F5 to compare live). Feet layer: standing across the slope, OFF the downhill foot hangs in the air; ON both feet reach (hips −0.10 m). Knee-deep (0.5 m) snow: planted ankle 0.25 m under the snow top, hips −0.44 m. Play twice: same valley, layers as the asset has them, no edits. Tests: GE.Survival 59/59.
 Full numbers: `numbers.txt`.
 
 ## What still looks wrong

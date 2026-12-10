@@ -300,6 +300,18 @@ namespace GE.Survival.Anim.EditorTools
             AllLayers(rig, true); yield return Measure("walk 2.6 m/s, flat", flatWalk, false, false); float core1 = lastSlide;
             v.Settings.walker.walkSpeed = keepWalk;
             Log($"at Core's walk speed 2.6 m/s: slide {core0:0.000} -> {core1:0.000} m/s (gait {lastParam:0.00}, rate {lastRate:0.00}, stride x{lastWarp:0.00})");
+            // layer 1 two ways: cadence only vs cadence + stride length (a snow-slowed walk and Core's walk)
+            {
+                float keep = v.Settings.walker.walkSpeed; AllLayers(rig, true); rig.Settings.layers.snow = false;
+                foreach (float sp in new[] { 0.7f, 2.6f })
+                {
+                    v.Settings.walker.walkSpeed = sp;
+                    rig.Settings.stride.strideLength = false; yield return Measure($"walk {sp} cadence only", flatWalk, false, false); float a = lastSlide, ar = lastRate;
+                    rig.Settings.stride.strideLength = true; yield return Measure($"walk {sp} cadence+stride", flatWalk, false, false); float b = lastSlide, br = lastRate, bw = lastWarp;
+                    Log($"walk {sp} m/s: cadence only x{ar:0.00} slides {a:0.000} m/s; cadence x{br:0.00} + stride x{bw:0.00} slides {b:0.000} m/s");
+                }
+                v.Settings.walker.walkSpeed = keep;
+            }
             Log($"slide summary (m/s; off -> on): walk flat {offSlide[0]:0.000} -> {onSlide[0]:0.000}, run flat {offSlide[1]:0.000} -> {onSlide[1]:0.000}, walk up {offSlide[2]:0.000} -> {onSlide[2]:0.000}, walk down {offSlide[3]:0.000} -> {onSlide[3]:0.000}, run up {offSlide[4]:0.000} -> {onSlide[4]:0.000}; feet off the slope walking up (toes in the ground + planted sole gap) {offGap:0.000} -> {onGap:0.000} m; stride layer alone, walk flat {strideOffWalk:0.000} -> {strideOnWalk:0.000}");
 
             // ---- 2. stills: feet on the slope, close up, feet layer off / on ----
@@ -340,6 +352,17 @@ namespace GE.Survival.Anim.EditorTools
 
                 // ---- 4. before / after per layer ----
                 captions.Clear(); grab.Begin(Out + "frames_layers");
+                {   // layer 1 two ways, the director judges: cadence only vs cadence + stride length
+                    float keep = v.Settings.walker.walkSpeed; int n = 0;
+                    foreach (float sp in new[] { 0.7f, 2.6f }) foreach (bool len in new[] { false, true })
+                    {
+                        AllLayers(rig, true); rig.Settings.layers.snow = false; rig.Settings.stride.strideLength = len; v.Settings.walker.walkSpeed = sp;
+                        Caption($"Walk {sp} m/s{(sp < 1f ? " (slowed, e.g. by snow)" : " (Core's walk)")}: {(len ? "cadence + stride length" : "cadence only")}");
+                        v.Player.Place(W(g, F.A), h0); CamPreset(90f, 3.4f, 0.8f, 0.7f); yield return Drive(_ => h0, 1.5f, false);
+                        Still($"layer1_{(sp < 1f ? "slow" : "core")}_{(len ? "cadence_plus_stride" : "cadence_only")}"); yield return Drive(_ => h0, 1.8f, false); n++;
+                    }
+                    v.Settings.walker.walkSpeed = keep; rig.Settings.stride.strideLength = true;
+                }
                 for (int layer = 1; layer <= 4; layer++)
                 {
                     foreach (bool on in new[] { false, true })

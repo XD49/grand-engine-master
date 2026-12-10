@@ -52,6 +52,7 @@ namespace GE.Survival.Anim
             if (param < 1f) clip = s.walkClipSpeed; // fading in from idle: the walk part plays at the walk's own measure
             float ratio = clip > 0.01f ? speed / clip : 1f;
             if (param < 1f) ratio = Mathf.Max(ratio, s.idleFadeShare);
+            if (!s.strideLength) return new Gait { Param = param, Rate = Mathf.Clamp(ratio, 0.3f, 3f), Warp = 1f }; // cadence only
             float rate = Mathf.Clamp(Mathf.Sqrt(ratio), s.minRate, s.maxRate);
             float warp = Mathf.Clamp(ratio / rate, s.minWarp, s.maxWarp);
             return new Gait { Param = param, Rate = rate, Warp = warp };

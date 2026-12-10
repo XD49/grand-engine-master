@@ -18,12 +18,13 @@ MonoBehaviour:
     snow: 1
     lean: 1
   stride:
-    walkClipSpeed: 0.9073806
-    runClipSpeed: 6.0596776
-    sprintClipSpeed: 8.711732
+    walkClipSpeed: 0.8999059
+    runClipSpeed: 6.051988
+    sprintClipSpeed: 8.700677
     idleFadeShare: 0.5
     minRate: 0.6
     maxRate: 1.5
+    strideLength: 1
     minWarp: 0.6
     maxWarp: 1.6
     switchBand: 0.12
