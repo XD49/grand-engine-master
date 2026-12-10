@@ -21,6 +21,10 @@ namespace GE.Survival.Snow
         public readonly float[] ObstacleTop; // the wall's top (used for shelter), NaN elsewhere
         public readonly float[] GroundSlope; // tan of the ground's slope
         public float LostOffEdge;            // snow blown off the grid (m of depth x cells), for the checks
+        // S0-SNOW-MERGE: a window inside a bigger snow field. An open UPWIND side lets in what the wind can carry at its edge cells
+        // (the snow beyond the window is moving too), so the window's edge is not scoured. All false = a closed grid (as before).
+        public bool OpenXMin, OpenXMax, OpenZMin, OpenZMax;
+        public float CameInOverEdge;         // snow let in over open edges (m of depth x cells), for the checks
         int[] order; Vector2 orderDir = new Vector2(9f, 9f); float[] key;
         static readonly float[] Reach = { 1f, 2f, 3.5f, 5f, 7f, 9.5f, 12.5f, 16f, 20f, 25f, 31f };
 
@@ -85,6 +89,10 @@ namespace GE.Survival.Snow
             float ax = Mathf.Abs(dir.x), az = Mathf.Abs(dir.y), wx = ax / (ax + az), wz = az / (ax + az);
             int sx = dir.x > 0f ? 1 : -1, sz = dir.y > 0f ? 1 : -1;
             float keep = Mathf.Clamp01(s.wallStayShare);
+            // open upwind edges: the air arriving there already carries snow
+            bool inX = sx > 0 ? OpenXMin : OpenXMax, inZ = sz > 0 ? OpenZMin : OpenZMax;
+            if (inX && wx > 0f) { int ei = sx > 0 ? 0 : Nx - 1; for (int j = 0; j < Nz; j++) { int k = Index(ei, j); if (Blocked[k]) continue; float q = Carry[k] * wx; Flow[k] += q; CameInOverEdge += q * dt / Cell; } }
+            if (inZ && wz > 0f) { int ej = sz > 0 ? 0 : Nz - 1; for (int i = 0; i < Nx; i++) { int k = Index(i, ej); if (Blocked[k]) continue; float q = Carry[k] * wz; Flow[k] += q; CameInOverEdge += q * dt / Cell; } }
             for (int o = 0; o < n; o++)
             {
                 int k = order[o];

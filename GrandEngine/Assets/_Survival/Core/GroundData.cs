@@ -160,12 +160,20 @@ namespace GE.Survival.Core
         // the raw layer, for bulk rules on a region (drift, born-drifted). Whoever writes it calls MarkSnowChanged on the area.
         public float[] LooseLayer => loose;
         public float[] PackedLayer => packed;
+        // A box changed at once: RegionChanged once (listeners that handle boxes), then CellChanged per point with InRegionMark set
+        // (a box-aware listener skips those). Cheap for the chunks even when a drift step marks thousands of points.
         public void MarkSnowChanged(int i0, int j0, int i1, int j1)
         {
-            if (CellChanged == null) return;
             i0 = Mathf.Max(0, i0); j0 = Mathf.Max(0, j0); i1 = Mathf.Min(Nx - 1, i1); j1 = Mathf.Min(Nz - 1, j1);
-            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) CellChanged(i, j);
+            if (i1 < i0 || j1 < j0) return;
+            RegionChanged?.Invoke(i0, j0, i1, j1);
+            if (CellChanged == null) return;
+            InRegionMark = true;
+            try { for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) CellChanged(i, j); }
+            finally { InRegionMark = false; }
         }
+        public event Action<int, int, int, int> RegionChanged;
+        public bool InRegionMark { get; private set; }
         void SnowDelta(int n, float delta)
         {
             if (delta > 0f) { loose[n] += delta; return; }

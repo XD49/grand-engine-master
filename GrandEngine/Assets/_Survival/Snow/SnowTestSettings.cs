@@ -59,8 +59,10 @@ namespace GE.Survival.Snow
         [Tooltip("Snow slides when its surface is steeper than this, deg (S0-DIG: 40 refills pits)")] public float reposeDeg = 38f;
         [Tooltip("Falling snow lands only where the ground is under this slope, deg")] public float fallHoldDeg = 50f;
         [Tooltip("Share of the snow blown at the wall that stops in front of it; the rest goes over and drops in the lee")] public float wallStayShare = 0.25f;
-        [Tooltip("Ground cells written to the mesh per frame at most (the rest wait; a chunk rebuild costs a few ms)")] [Min(1)] public int chunksPerFrame = 2;
-        [Tooltip("A cell is written to the ground only once its snow changed this much, m")] public float writeStep = 0.01f;
+        [Tooltip("Ground chunks rebuilt per frame at most, nearest the player first (the rest wait; a chunk rebuild costs a few ms)")] [Min(1)] public int chunksPerFrame = 2;
+        [Tooltip("A drift cell's change is redrawn only once it adds up to this, m (the layer itself is always current)")] public float writeStep = 0.01f;
+        [Tooltip("S0-SNOW-MERGE: the drift runs on a window this far around the player, m (0 = the whole valley, as Survival_Snow)")] [Min(0f)] public float windowRadius = 0f;
+        [Tooltip("S0-SNOW-MERGE: drift cells outside the window looked at per frame to catch up with the snowfall")] [Min(0)] public int catchUpCellsPerFrame = 256;
     }
 
     [Serializable]

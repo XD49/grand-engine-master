@@ -32,6 +32,8 @@ namespace GE.Survival.Snow
         public int Footprints { get; private set; }
         public BoxCollider WallCollider { get; private set; }
         public bool InputOn = true;                           // the play check turns the keys off
+        public bool OwnTracks = true;                         // S0-SNOW-MERGE: Survival_One leaves the footprints to Move's packing
+        public bool OwnWall = true;                           // S0-SNOW-MERGE: Survival_One has no test wall unless asked
         // the keys change these copies, not the asset; an Inspector edit of the asset still comes through
         public float TimeScale, WindDeg; float seenTime = float.NaN, seenWind = float.NaN;
 
@@ -63,8 +65,9 @@ namespace GE.Survival.Snow
         {
             bound = valley.Ground;
             bound.ClearEdits();
-            Field = new SnowField(bound, settings.drift.cellsPerDrift);
-            PlaceWall();
+            Field = new SnowField(bound, settings.drift.cellsPerDrift, settings.drift.windowRadius);
+            Field.SetFocus(valley.Player.transform.position);
+            if (OwnWall) PlaceWall();
             var s = valley.StartPoint; PlaceFire(new Vector3(s.x + 4f, 0f, s.z + 6f));
             lastPos = valley.Player.transform.position; walked = 0f; Footprints = 0; GameSeconds = 0f;
             Field.WriteAll(0.001f);
@@ -88,8 +91,11 @@ namespace GE.Survival.Snow
             stepAcc += rdt; float interval = 1f / Mathf.Max(1f, settings.drift.stepsPerSecond);
             if (stepAcc >= interval) { StepSnow(stepAcc * TimeScale); stepAcc = 0f; }
 
-            Tracks();
-            Field.WriteSome(valley.Chunks.CellsPerChunk, settings.drift.chunksPerFrame, settings.drift.writeStep);
+            if (OwnTracks) Tracks();
+            // S0-SNOW-MERGE: the drift window follows the player; far snow catches up slowly (the layer is written directly)
+            Field.SetFocus(valley.Player.transform.position);
+            valley.Chunks.MaxRebuildsPerFrame = settings.drift.chunksPerFrame; valley.Chunks.Focus = valley.Player.transform.position;
+            if (!Field.WholeGrid) Field.CatchUpSome(settings.drift.catchUpCellsPerFrame, settings.drift.writeStep);
 
             // the number at the player's chest
             var p = valley.Player.transform.position;
@@ -107,7 +113,7 @@ namespace GE.Survival.Snow
         {
             if (gameDt <= 0f || Field == null) return;
             float t0 = Time.realtimeSinceStartup;
-            Field.Step(settings.drift, settings.tracks, gameDt, WindToward, Weather.WindMs, Weather.FallCmPerHour / 100f / 3600f);
+            Field.Step(settings.drift, settings.tracks, gameDt, WindToward, Weather.WindMs, Weather.FallCmPerHour / 100f / 3600f, settings.drift.writeStep);
             if (FireLit)
             {
                 BurnSeconds += gameDt; float r = Felt.MeltRadius(settings.fire, BurnSeconds);
