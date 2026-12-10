@@ -38,6 +38,10 @@ namespace GE.Survival.Snow
         public bool InputOn = true;                           // the play check turns the keys off
         public bool OwnTracks = true;                         // S0-SNOW-MERGE: Survival_One leaves the footprints to Move's packing
         public bool OwnWall = true;                           // S0-SNOW-MERGE: Survival_One has no test wall unless asked
+        // S0-SNOW-MERGE last stage: Survival_One's day and night clock moves the air by this much (deg C, added to the weather's air;
+        // "feels like" reads it) and adds a line to the info text
+        public float AirOffsetC; public string ExtraInfo = "";
+        public float AirC => Weather.AirC + AirOffsetC;
         // the keys change these copies, not the asset; an Inspector edit of the asset still comes through
         public float TimeScale, WindDeg; float seenTime = float.NaN, seenWind = float.NaN;
 
@@ -235,7 +239,7 @@ namespace GE.Survival.Snow
         }
 
         // ---- the cold ----
-        public Felt.Reading ReadingAt(Vector3 feet) => Felt.At(settings.felt, Weather.AirC, Weather.WindMs, feet.y, ShelterAt(feet), HeatAt(feet + Vector3.up * 1.2f));
+        public Felt.Reading ReadingAt(Vector3 feet) => Felt.At(settings.felt, AirC, Weather.WindMs, feet.y, ShelterAt(feet), HeatAt(feet + Vector3.up * 1.2f));
 
         // 0..1: how much of the wind is blocked upwind of a body standing here (rays against the ground and the wall)
         public float ShelterAt(Vector3 feet)
@@ -365,7 +369,7 @@ namespace GE.Survival.Snow
             if (r.ChillC > 1f) s.Append("wind chill −").Append(Mathf.RoundToInt(r.ChillC)).Append("°   ");
             if (r.HeatC > 0.5f) s.Append("fire +").Append(Mathf.RoundToInt(r.HeatC)).Append("°   ");
             signs.text = s.ToString();
-            info.text = $"{Weather.Kind.ToString().ToLower()}  air {Deg(r.AirC)}\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm";
+            info.text = $"{Weather.Kind.ToString().ToLower()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm";
         }
     }
 }

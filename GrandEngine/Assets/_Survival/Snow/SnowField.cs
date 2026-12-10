@@ -192,6 +192,11 @@ namespace GE.Survival.Snow
             if (!Stepping) return;
             AbortedDt += sdt; stage = Stage.Idle; Drift.Abort();
         }
+        // the layer was put back from a save: every cell counts as up to date, no step in flight
+        public void ResetClocks()
+        {
+            if (Stepping) AbortStep(); AbortedDt = 0f; Fallen = 0; System.Array.Clear(clock, 0, clock.Length); System.Array.Clear(unshown, 0, unshown.Length);
+        }
         public float TakeAbortedDt() { float t = AbortedDt; AbortedDt = 0f; return t; }
 
         // up to `units` rows of work (a unit is one row of the window); true = the step is done (or there was none)

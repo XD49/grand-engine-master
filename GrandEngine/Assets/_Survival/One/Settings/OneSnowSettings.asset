@@ -24,6 +24,8 @@ MonoBehaviour:
       fallCmPerHour: 0
       fog: {x: 11, y: 77}
       flakes: 0
+      nightSwing: 1
+      clearSky: 0
     snowfall:
       name: snowfall
       airC: -15
@@ -31,6 +33,8 @@ MonoBehaviour:
       fallCmPerHour: 3
       fog: {x: 6, y: 45}
       flakes: 900
+      nightSwing: 1
+      clearSky: 0
     blizzard:
       name: blizzard
       airC: -22
@@ -38,6 +42,17 @@ MonoBehaviour:
       fallCmPerHour: 8
       fog: {x: 1, y: 14}
       flakes: 3500
+      nightSwing: 1
+      clearSky: 0
+    clear:
+      name: clear
+      airC: -24
+      windMs: 0.5
+      fallCmPerHour: 0
+      fog: {x: 80, y: 650}
+      flakes: 0
+      nightSwing: 1.5
+      clearSky: 1
   drift:
     cellsPerDrift: 2
     stepsPerSecond: 6
@@ -53,6 +68,7 @@ MonoBehaviour:
     writeStep: 0.01
     windowRadius: 60
     catchUpCellsPerFrame: 256
+    edgeBandM: 60
     sliceBudgetMs: 1.5
   tracks:
     strideM: 0.75

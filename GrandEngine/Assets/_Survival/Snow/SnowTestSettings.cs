@@ -20,7 +20,7 @@ namespace GE.Survival.Snow
         [Tooltip("Falling snow (URP Particles/Unlit)")] public Material flakeMaterial;
     }
 
-    public enum WeatherKind { Calm = 0, Snowfall = 1, Blizzard = 2 }
+    public enum WeatherKind { Calm = 0, Snowfall = 1, Blizzard = 2, Clear = 3 }
 
     [Serializable]
     public sealed class WeatherPreset
@@ -31,7 +31,9 @@ namespace GE.Survival.Snow
         [Tooltip("New snow, cm per hour of game time")] public float fallCmPerHour;
         [Tooltip("Fog clear to / full at, m")] public Vector2 fog;
         [Tooltip("Falling flakes per second")] public float flakes;
-        public WeatherPreset(string n, float air, float wind, float fall, Vector2 fog, float flakes) { name = n; airC = air; windMs = wind; fallCmPerHour = fall; this.fog = fog; this.flakes = flakes; }
+        [Tooltip("S0-SNOW-MERGE CLEAR: the day clock's night cooling x this (cloud holds the heat in; a clear sky lets it go). Survival_One only")] public float nightSwing = 1f;
+        [Tooltip("S0-SNOW-MERGE CLEAR: share of the clear-sky look (moving sun, blue sky, stars). Survival_One only")] [Range(0f, 1f)] public float clearSky;
+        public WeatherPreset(string n, float air, float wind, float fall, Vector2 fog, float flakes, float swing = 1f, float clear = 0f) { name = n; airC = air; windMs = wind; fallCmPerHour = fall; this.fog = fog; this.flakes = flakes; nightSwing = swing; clearSky = clear; }
     }
 
     [Serializable]
@@ -43,7 +45,9 @@ namespace GE.Survival.Snow
         public WeatherPreset calm = new WeatherPreset("calm", -12f, 1f, 0f, new Vector2(11f, 77f), 0f);
         public WeatherPreset snowfall = new WeatherPreset("snowfall", -15f, 5f, 3f, new Vector2(6f, 45f), 900f);
         public WeatherPreset blizzard = new WeatherPreset("blizzard", -22f, 15f, 8f, new Vector2(1f, 14f), 3500f);
-        public WeatherPreset Get(WeatherKind k) => k == WeatherKind.Calm ? calm : k == WeatherKind.Snowfall ? snowfall : blizzard;
+        [Tooltip("S0-SNOW-MERGE (director 2026-12-11): rare, the coldest weather, no snowfall, almost no wind, the fog far back (Survival_One key 8)")]
+        public WeatherPreset clear = new WeatherPreset("clear", -24f, 0.5f, 0f, new Vector2(80f, 650f), 0f, 1.5f, 1f);
+        public WeatherPreset Get(WeatherKind k) => k == WeatherKind.Calm ? calm : k == WeatherKind.Snowfall ? snowfall : k == WeatherKind.Clear ? clear : blizzard;
     }
 
     [Serializable]

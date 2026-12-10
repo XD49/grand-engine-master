@@ -14,13 +14,20 @@ namespace GE.Survival.One
     //   WASD + mouse, Shift run (the walker)     1-4 dig tools, G sizes, T level mode, B brush, E stake, mouse (Dig)
     //   5 calm  6 snowfall  7 blizzard           [ ] turn the wind 45 deg        Y time x1 / x10 / x60
     //   F light the fire in front of you         R start over (a fresh valley)   H hide the help
+    //   N clock +3 min  Shift+N to the next dusk/dawn  P pause the clock
+    // The last stage: a 30-minute day and night (DayClock): white day -> dark night light, the air cooling into the night and
+    // feeding "feels like" (display only).
+    [DefaultExecutionOrder(5000)] // after the valley's look and the snow's fog each frame: the day light goes on top
     public sealed class OneRig : MonoBehaviour
     {
         [SerializeField] SurvivalValley valley;
         [SerializeField] MoveRig move;
         [SerializeField] Dig2Rig dig;
         [SerializeField] SnowRig snow;
-        public void EditorSet(SurvivalValley v, MoveRig m, Dig2Rig d, SnowRig s) { valley = v; move = m; dig = d; snow = s; } // the scene maker only
+        [SerializeField] OneDaySettings day;
+        public void EditorSet(SurvivalValley v, MoveRig m, Dig2Rig d, SnowRig s, OneDaySettings ds) { valley = v; move = m; dig = d; snow = s; day = ds; } // the scene maker only
+        public OneDaySettings DaySettings => day;
+        public DayClock Clock { get; private set; }
 
         public SurvivalValley Valley => valley;
         public MoveRig Move => move;
@@ -32,7 +39,8 @@ namespace GE.Survival.One
 
         public const string Help =
             "WASD walk  Shift run  mouse look   |   1 shovel  2 pick  3 raise  4 level  (click = swing; T stake / first hit, E stake, B big brush, G sizes)\n" +
-            "5 calm  6 snowfall  7 blizzard   [ ] turn the wind   Y time x1/x10/x60   F fire here   R start over   H hide this";
+            "5 calm  6 snowfall  7 blizzard  8 clear   [ ] turn the wind   Y time x1/x10/x60   F fire here   R start over   H hide this\n" +
+            "N clock +3 min   Shift+N to the next dusk / dawn   P pause the clock   F5 save  F9 load (debug)";
         bool helpSet; float[] times = { 1f, 10f, 60f };
 
         void Awake()
@@ -41,6 +49,7 @@ namespace GE.Survival.One
             if (move) move.OneScene = true;
             if (dig) { dig.OneGrid = true; dig.ShowHelp = false; }
             if (snow) { snow.InputOn = false; snow.OwnTracks = false; snow.OwnWall = false; }
+            if (day) Clock = new DayClock(day.clock);
         }
 
         void Update()
@@ -48,7 +57,68 @@ namespace GE.Survival.One
             if (!valley || !valley.Ready) return;
             if (!helpSet && snow && snow.HelpReady) { snow.SetHelp(Help); snow.HelpShown = ShowHelp; helpSet = true; }
             if (InputOn) Keys();
+            Tick(Time.deltaTime);
         }
+
+        // ---- the day and night ----
+        // the clock runs at the snow's time scale (Y); the air it gives replaces the calm weather's air, the weather's own chill on top
+        void Tick(float rdt)
+        {
+            if (Clock == null || !snow || snow.Weather == null) return;
+            Clock.S = day.clock;
+            Clock.Advance(rdt * snow.TimeScale);
+            snow.AirOffsetC = DayClock.Offset(snow.Settings.weather.calm.airC, Clock.Air, snow.Weather.NightSwing);
+            snow.ExtraInfo = $"{Clock.Face} {(Clock.Night ? "night" : "day")}{(Clock.Paused ? "  (clock paused)" : "")}" + (Time.unscaledTime < sayUntil ? "   " + LastSay : "");
+        }
+
+        SurvivalLook look;
+        void LateUpdate()
+        {
+            if (Clock == null || !valley || !valley.Ready) return;
+            if (!look) look = valley.GetComponentInChildren<SurvivalLook>();
+            if (!look || look.Settings == null) return;
+            ApplyLight(Clock.Light, snow ? snow.Weather.ClearSky : 0f);
+        }
+
+        // the washed-out rows (all weathers but CLEAR): the dusk row (the trunk's night) blended to the white day row by daylight;
+        // CLEAR's own look (ClearLook: blue sky, moving sun, orange first and last light, stars) blended over it by the weather's clear share
+        public void ApplyLight(float daylight, float clear = 0f)
+        {
+            var dl = day.look; float d = Mathf.Clamp01(daylight), n = 1f - d;
+            float dark = Mathf.Lerp(1f, dl.nightDarken, n);
+            var air = Color.Lerp(dl.nightAir * dark, dl.dayAir, d); air.a = 1f;
+            var amb = Color.Lerp(dl.nightAir * dl.nightAmbient * dark, dl.dayAir * dl.dayAmbient, d);
+            var sunCol = Color.Lerp(dl.nightSunColor, dl.daySunColor, d); float sunI = Mathf.Lerp(dl.nightSun * dark, dl.daySun, d);
+            float shadow = Mathf.Lerp(dl.nightShadow, dl.dayShadow, d);
+            Quaternion sunRot = look.Sun ? look.Sun.transform.rotation : Quaternion.identity;   // the valley look's fixed sun
+            float c = Mathf.Clamp01(clear); Color fog = air;
+            if (c > 0.001f)
+            {
+                var cl = ClearLook.At(day.clock, day.clear, Clock.T); LastClear = cl;
+                fog = Color.Lerp(air, cl.Fog, c); amb = Color.Lerp(amb, cl.Ambient, c);
+                sunCol = Color.Lerp(sunCol, cl.SunColor, c); sunI = Mathf.Lerp(sunI, cl.SunIntensity, c); shadow = Mathf.Lerp(shadow, 1f, c);
+                sunRot = Quaternion.Slerp(sunRot, cl.SunRotation, c);
+                if (!skyInst && day.clear.sky) skyInst = new Material(day.clear.sky) { name = "Clear sky (runtime)" };   // never write the asset
+                var m = skyInst;
+                if (m)
+                {
+                    m.SetColor("_Zenith", Color.Lerp(air, cl.Zenith, c)); m.SetColor("_Horizon", Color.Lerp(air, cl.Horizon, c)); m.SetColor("_Below", fog);
+                    m.SetVector("_SunDir", cl.TowardSun); m.SetColor("_SunColor", cl.SunColor * Mathf.Clamp01(cl.SunIntensity) * c); m.SetFloat("_Stars", cl.Stars * c);
+                    RenderSettings.skybox = m;
+                    if (look.Cam) look.Cam.clearFlags = CameraClearFlags.Skybox;
+                }
+            }
+            else if (look.Cam) { look.Cam.clearFlags = CameraClearFlags.SolidColor; RenderSettings.skybox = null; }
+            fog.a = 1f; RenderSettings.fogColor = fog; RenderSettings.ambientLight = amb;
+            if (look.Cam) look.Cam.backgroundColor = fog;
+            if (look.Sun) { look.Sun.color = sunCol; look.Sun.intensity = sunI; look.Sun.shadowStrength = shadow; look.Sun.transform.rotation = sunRot; }
+            LastAir = fog;
+        }
+        public ClearLight LastClear { get; private set; }
+        Material skyInst;
+        void OnDestroy() { if (skyInst) Destroy(skyInst); }
+        public Color LastAir { get; private set; }
+
 
         void Keys()
         {
@@ -57,12 +127,46 @@ namespace GE.Survival.One
             if (kb.digit5Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Calm);
             if (kb.digit6Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Snowfall);
             if (kb.digit7Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Blizzard);
+            if (kb.digit8Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Clear);
             if (kb.leftBracketKey.wasPressedThisFrame) TurnWind(-45f);
             if (kb.rightBracketKey.wasPressedThisFrame) TurnWind(45f);
             if (kb.yKey.wasPressedThisFrame) NextTime();
             if (kb.fKey.wasPressedThisFrame) { var w = valley.Player.transform; snow.PlaceFire(w.position + w.forward * 1.8f); }
             if (kb.rKey.wasPressedThisFrame) StartOver();
             if (kb.hKey.wasPressedThisFrame) { ShowHelp = !ShowHelp; snow.HelpShown = ShowHelp; }
+            if (Clock != null)
+            {
+                bool shift = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
+                if (kb.nKey.wasPressedThisFrame) { if (shift) Clock.JumpToNextTurn(); else Clock.Jump(day.clock.jumpMin * 60f); }
+                if (kb.pKey.wasPressedThisFrame) Clock.Paused = !Clock.Paused;
+            }
+            if (kb.f5Key.wasPressedThisFrame) Say(SaveDebug(OneSave.Path));
+            if (kb.f9Key.wasPressedThisFrame) Say(LoadDebug(OneSave.Path));
+        }
+
+        // ---- the debug save (F5 / F9): the grid's changes + the snow layer + where things are; see OneSave ----
+        public string LastSay { get; private set; } = ""; float sayUntil;
+        void Say(string m) { LastSay = m; sayUntil = Time.unscaledTime + 4f; Debug.Log("ONE " + m); }
+        public string SaveDebug(string path)
+        {
+            var w = valley.Player.transform;
+            var r = new OneSave.Rest { Player = w.position, Yaw = valley.Player.Yaw, Weather = (int)snow.Weather.Kind, WindDeg = snow.WindDeg, TimeScale = snow.TimeScale,
+                FireLit = snow.FireLit, FirePos = snow.FirePos, ClockT = Clock != null ? Clock.T : 0f, ClockPaused = Clock != null && Clock.Paused };
+            using (var f = System.IO.File.Create(path)) OneSave.Write(f, valley.Ground, r);
+            return $"saved (debug): {new System.IO.FileInfo(path).Length / 1024} KB";
+        }
+        public string LoadDebug(string path)
+        {
+            if (!System.IO.File.Exists(path)) return "no debug save yet (F5)";
+            OneSave.Rest r; string why;
+            using (var f = System.IO.File.OpenRead(path)) r = OneSave.Read(f, valley.Ground, out why);
+            if (r == null) return "not loaded: " + why;
+            snow.Field.ResetClocks();
+            move.Place(r.Player, r.Yaw);
+            snow.SetWeatherNow((WeatherKind)r.Weather); snow.WindDeg = r.WindDeg; snow.TimeScale = r.TimeScale;
+            if (r.FireLit) snow.PlaceFire(r.FirePos);
+            if (Clock != null) { Clock.Set(r.ClockT); Clock.Paused = r.ClockPaused; }
+            return "loaded (debug save)";
         }
 
         public void TurnWind(float deg) => snow.WindDeg = Mathf.Repeat(snow.WindDeg + deg, 360f);
@@ -78,6 +182,7 @@ namespace GE.Survival.One
         {
             if (dig) dig.StartOver(); else valley.Rebuild();
             helpSet = false;
+            Clock?.Restart();
         }
     }
 }

@@ -20,7 +20,7 @@ namespace GE.Survival.One.EditorTools
         const string Root = "Assets/_Survival";
         public const string ScenePath = Root + "/Scenes/Survival_One.unity";
         const string Dir = Root + "/One/Settings";
-        const string SnowPath = Dir + "/OneSnowSettings.asset", ValleyPath = Dir + "/OneValleySettings.asset";
+        const string SnowPath = Dir + "/OneSnowSettings.asset", ValleyPath = Dir + "/OneValleySettings.asset", DayPath = Dir + "/OneDaySettings.asset", SkyPath = Dir + "/OneClearSky.mat";
         const string CoreValley = Root + "/Settings/ValleySettings.asset";
         const string SnowSource = Root + "/Snow/Settings/SnowTestSettings.asset";
         const string MovePath = Root + "/Move/Settings/MoveSettings.asset";
@@ -39,6 +39,14 @@ namespace GE.Survival.One.EditorTools
             ss.drift.windowRadius = WindowRadius; ss.drift.sliceBudgetMs = SliceBudgetMs; EditorUtility.SetDirty(ss);
             var vs = AssetDatabase.LoadAssetAtPath<ValleySettings>(ValleyPath);
             if (!vs) { vs = Object.Instantiate(AssetDatabase.LoadAssetAtPath<ValleySettings>(CoreValley)); AssetDatabase.CreateAsset(vs, ValleyPath); }
+            var day = AssetDatabase.LoadAssetAtPath<OneDaySettings>(DayPath);
+            if (!day) { day = ScriptableObject.CreateInstance<OneDaySettings>(); AssetDatabase.CreateAsset(day, DayPath); }
+            if (!day.clear.sky)
+            {   // CLEAR's sky material (the shader in One/Shaders)
+                var sky = AssetDatabase.LoadAssetAtPath<Material>(SkyPath);
+                if (!sky) { var sh = Shader.Find("GE/Survival/ClearSky"); if (!sh) { Debug.LogError("ONE: GE/Survival/ClearSky shader missing"); return; } sky = new Material(sh) { name = "OneClearSky" }; AssetDatabase.CreateAsset(sky, SkyPath); }
+                day.clear.sky = sky; EditorUtility.SetDirty(day);
+            }
             var ms = AssetDatabase.LoadAssetAtPath<MoveSettings>(MovePath);
             var ds = AssetDatabase.LoadAssetAtPath<Dig2Settings>(DigPath);
             if (!ms || !ds) { Debug.LogError("ONE: Move or Dig settings missing (make their scenes first)"); return; }
@@ -49,7 +57,7 @@ namespace GE.Survival.One.EditorTools
             var move = new GameObject("MoveRig").AddComponent<MoveRig>(); move.EditorSet(ms, valley); move.OneScene = true;
             var dig = new GameObject("Dig2Rig").AddComponent<Dig2Rig>(); dig.EditorSet(ds, valley); dig.OneGrid = true; dig.ShowHelp = false;
             var snow = new GameObject("SnowRig").AddComponent<SnowRig>(); snow.EditorSet(ss, valley); snow.InputOn = false; snow.OwnTracks = false; snow.OwnWall = false;
-            var one = new GameObject("OneRig").AddComponent<OneRig>(); one.EditorSet(valley, move, dig, snow);
+            var one = new GameObject("OneRig").AddComponent<OneRig>(); one.EditorSet(valley, move, dig, snow, day);
             foreach (var o in new Object[] { valley, move, dig, snow, one }) EditorUtility.SetDirty(o);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -115,6 +123,20 @@ namespace GE.Survival.One.EditorTools
             System.IO.File.WriteAllBytes(Stills + name + ".png", tex.EncodeToPNG()); Object.DestroyImmediate(tex);
             v.Camera.enabled = true;
             Debug.Log($"ONE still {name}");
+        }
+
+        // one video frame (JPG) into the frames folder
+        const string VideoFrames = "Logs/one_video_frames/";
+        static int videoN; static readonly List<string> captions = new List<string>(); static string lastCaption = "";
+        static void Grab(string caption)
+        {
+            var cam = O.Valley.Camera.Cam; const int Wd = 1280, Ht = 720;
+            var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply();
+            RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+            System.IO.File.WriteAllBytes($"{VideoFrames}f{videoN:00000}.jpg", tex.EncodeToJPG(88)); Object.DestroyImmediate(tex);
+            if (caption != lastCaption) { captions.Add(videoN + "\t" + caption); lastCaption = caption; }
+            videoN++;
         }
 
         // a flat, frozen-soil spot with at least minSnow of snow, r0..r1 m from `from`
@@ -294,7 +316,127 @@ namespace GE.Survival.One.EditorTools
                 Expect(n > 0 && p99 < 2f, $"the 60 m drift window spread over frames (budget {snow.Settings.drift.sliceBudgetMs:0.0} ms): {n} game frames measured, drift p99 {p99:0.00} ms, max {mx:0.00} ms, {over} frames at 2 ms or more");
             }
 
-            // 6. START OVER (R): a fresh valley, every rig rebinds
+            // 6. DAY AND NIGHT: a 30-minute clock (20 day + 10 night), white day -> dark night, the air cooling into the night
+            {
+                var clk = o.Clock; var ds = o.DaySettings.clock;
+                Expect(clk != null && Mathf.Abs(DayClock.CycleS(ds) - 1800f) < 1f && ds.dayMin == 20f && ds.nightMin == 10f, $"the clock: {ds.dayMin:0} min day + {ds.nightMin:0} min night, starts {ds.startMin:0} min after dawn, {ds.dayC:0} C afternoon .. {ds.nightC:0} C before dawn");
+                snow.SetWeatherNow(WeatherKind.Calm); snow.TimeScale = 1f;
+                var spot = On(g, a + new Vector2(0f, -14f)); v.Player.Place(spot, 0f); yield return Frames(10);
+                clk.Set(10f * 60f); yield return Settle(1.5f);
+                float dayAir = snow.Now.AirC, dayFelt = snow.Now.FeltC; var dayFog = RenderSettings.fogColor; float daySun = o.Valley.GetComponentInChildren<SurvivalLook>().Sun.intensity;
+                Shot("08_day_noon"); string dayHud = snow.HudInfo;
+                clk.Set(24f * 60f); yield return Settle(1.5f);
+                float nightAir = snow.Now.AirC, nightFelt = snow.Now.FeltC; var nightFog = RenderSettings.fogColor;
+                Shot("10_night"); string nightHud = snow.HudInfo;
+                Expect(dayFog.grayscale > 0.6f && nightFog.grayscale < 0.3f && nightFog.grayscale < dayFog.grayscale - 0.3f,
+                    $"light: white day (air colour {dayFog.r:0.00} {dayFog.g:0.00} {dayFog.b:0.00}, sun {daySun:0.00}) -> dark night ({nightFog.r:0.00} {nightFog.g:0.00} {nightFog.b:0.00})");
+                Expect(nightAir < dayAir - 5f && nightFelt < dayFelt - 5f && dayHud.Contains("day") && nightHud.Contains("night"),
+                    $"the air cools into the night and feeds feels-like: noon air {dayAir:0.0} C (feels {dayFelt:0.0}), 01:00 air {nightAir:0.0} C (feels {nightFelt:0.0}); HUD '{dayHud.Split('\n')[0]}' / '{nightHud.Split('\n')[0]}'");
+                clk.Set(18.9f * 60f); yield return Settle(1f); Shot("09_dusk");
+                clk.Paused = true; float tPause = clk.T; yield return Settle(1f);
+                bool held = Mathf.Abs(clk.T - tPause) < 1e-3f; clk.Paused = false;
+                clk.Jump(ds.jumpMin * 60f); bool jumped = Mathf.Abs(clk.T - Mathf.Repeat(tPause + ds.jumpMin * 60f, DayClock.CycleS(ds))) < 0.5f;
+                Expect(held && jumped, $"pause holds the clock ({tPause:0} s -> {clk.T:0} s after a jump of {ds.jumpMin:0} min)");
+
+                // the video: a walk from late afternoon through dusk, night and dawn at x60, then CLEAR first light from a ridge (part 6b).
+                // A fixed game step per frame (1/30 s, so x60 = 2 game s a frame), however slow the batch render is: 30 fps of game time.
+                System.IO.Directory.CreateDirectory(VideoFrames); foreach (var old0 in System.IO.Directory.GetFiles(VideoFrames)) System.IO.File.Delete(old0);
+                videoN = 0; captions.Clear(); lastCaption = "";
+                clk.Set(17.5f * 60f); snow.SetWeatherNow(WeatherKind.Snowfall);
+                v.Player.Place(spot, 0f); yield return Frames(5);
+                move.Drive("day and night walk", new[] { spot, On(g, a + new Vector2(0f, 30f)) }, false, 600f);
+                float oldCap = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+                snow.TimeScale = 60f; float give6 = Time.realtimeSinceStartup + 240f; float tEnd = 30.2f * 60f, t0c = clk.T; float gone = 0f, last = clk.T;
+                while (gone < tEnd - t0c && Time.realtimeSinceStartup < give6)
+                {
+                    yield return null;
+                    gone += Mathf.Repeat(clk.T - last, DayClock.CycleS(ds)); last = clk.T;
+                    Grab($"{clk.Face}  {(clk.Night ? "night" : "day")}   {snow.Weather.Kind.ToString().ToLower()}   air {snow.Now.AirC:0} C   feels like {snow.ShownFeltC:0} C   (time x60)");
+                }
+                Time.captureDeltaTime = oldCap;
+                move.StopDriving(); v.Input.enabled = false; snow.TimeScale = 1f; snow.SetWeatherNow(WeatherKind.Calm);
+                Log($"video part 1: {videoN} frames ({gone / 60f:0.0} game min)");
+                clk.Restart();
+            }
+
+            // 6b. CLEAR (key 8): the coldest weather, a deep blue sky, a low moving sun, orange first and last light with blue shadow,
+            // a dark night with stars; the fog far back. Stills from the highest ground: first light, midday, last light, night.
+            {
+                var clk = o.Clock; var ds = o.DaySettings.clock; var cs = o.DaySettings.clear;
+                float day = DayClock.DayS(ds), cyc = DayClock.CycleS(ds), turn = DayClock.TurnS(ds);
+                Vector2 best = a; float bh = -1e9f;
+                for (float z = g.Origin.y + 20f; z < g.Origin.y + g.SizeZ - 20f; z += 3f)
+                    for (float x = g.Origin.x + 20f; x < g.Origin.x + g.SizeX - 20f; x += 3f) { float h = g.GroundHeight(x, z); if (h > bh) { bh = h; best = new Vector2(x, z); } }
+                var centre = new Vector2(g.Origin.x + g.SizeX / 2f, g.Origin.y + g.SizeZ / 2f);
+                float toCentre = Mathf.Atan2(centre.x - best.x, centre.y - best.y) * Mathf.Rad2Deg;
+                var ridge = On(g, best); move.Place(ridge, toCentre); snow.TimeScale = 1f; yield return Settle(1f);
+                Log($"the ridge: ({best.x:0}, {best.y:0}) at {bh:0.0} m, the valley {g.SizeX:0} x {g.SizeZ:0} m, looking {toCentre:0} deg to its middle");
+
+                // the air: CLEAR colder than every other weather by day and before dawn; a clear night the coldest of all
+                var kinds = new[] { WeatherKind.Calm, WeatherKind.Snowfall, WeatherKind.Blizzard, WeatherKind.Clear };
+                var noonA = new float[4]; var dawnA = new float[4];
+                foreach (var k in kinds)
+                {
+                    snow.SetWeatherNow(k);
+                    clk.Set(day * ds.warmestAtDay); yield return Frames(3); noonA[(int)k] = snow.Now.AirC;
+                    clk.Set(cyc - 1f); yield return Frames(3); dawnA[(int)k] = snow.Now.AirC;
+                }
+                float othersNoon = Mathf.Min(noonA[0], Mathf.Min(noonA[1], noonA[2])), othersDawn = Mathf.Min(dawnA[0], Mathf.Min(dawnA[1], dawnA[2]));
+                Expect(noonA[3] < othersNoon && dawnA[3] < othersDawn - 3f,
+                    $"CLEAR is the coldest: afternoon {noonA[3]:0} C (calm {noonA[0]:0}, snowfall {noonA[1]:0}, blizzard {noonA[2]:0}), before dawn {dawnA[3]:0} C (calm {dawnA[0]:0}, snowfall {dawnA[1]:0}, blizzard {dawnA[2]:0})");
+
+                // the four stills, the clock held
+                snow.SetWeatherNow(WeatherKind.Clear); clk.Paused = true;
+                var cam = o.Valley.Camera.Cam;
+                var moments = new[] { ("11_clear_first_light", cyc - turn / 2f + 45f, cs.riseYaw + 180f), ("12_clear_midday", day / 2f - turn / 2f, toCentre),
+                                      ("13_clear_last_light", day - turn / 2f - 45f, cs.setYaw + 180f), ("14_clear_night", day + 5f * 60f, toCentre) };
+                var got = new ClearLight[4]; var flags = new CameraClearFlags[4]; var fogs = new Color[4]; int mi = 0;
+                foreach (var (name, t, yaw) in moments)
+                {
+                    clk.Set(t); move.Place(ridge, yaw); yield return Settle(2f);
+                    got[mi] = o.LastClear; flags[mi] = cam.clearFlags; fogs[mi] = RenderSettings.fogColor;
+                    Shot(name);
+                    Log($"{name}: {clk.Face}, sun {got[mi].SunDeg:0.0} deg, sun colour {got[mi].SunColor.r:0.00} {got[mi].SunColor.g:0.00} {got[mi].SunColor.b:0.00} x {got[mi].SunIntensity:0.00}, zenith {got[mi].Zenith.r:0.00} {got[mi].Zenith.g:0.00} {got[mi].Zenith.b:0.00}, fog {fogs[mi].r:0.00} {fogs[mi].g:0.00} {fogs[mi].b:0.00} at {RenderSettings.fogStartDistance:0}-{RenderSettings.fogEndDistance:0} m, far clip {cam.farClipPlane:0} m, chunks waiting {o.Valley.Chunks.Waiting}");
+                    mi++;
+                }
+                Expect(flags[1] == CameraClearFlags.Skybox && got[1].Zenith.b > got[1].Zenith.r * 3f && got[1].SunIntensity > 1f && RenderSettings.fogEndDistance > 300f,
+                    "CLEAR midday: a deep blue sky, a strong sun, the fog far back");
+                Expect(got[0].SunColor.r > got[0].SunColor.b * 1.8f && got[0].Ambient.b > got[0].Ambient.r * 2f && got[2].SunColor.r > got[2].SunColor.b * 1.8f,
+                    "CLEAR first and last light: an orange sun, blue shadow");
+                Expect(fogs[3].grayscale < 0.06f && got[3].Stars > 0.9f, $"CLEAR night: dark (air {fogs[3].grayscale:0.000}), stars {got[3].Stars:0.00}");
+                clk.Paused = false;
+
+                // the video's second part: CLEAR first light on the ridge at x60
+                float oldCap = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f; snow.TimeScale = 60f;
+                clk.Set(cyc - turn - 20f); move.Place(ridge, cs.riseYaw + 180f); float give6b = Time.realtimeSinceStartup + 180f, t1 = clk.T, gone = 0f, last = t1;
+                while (gone < 6f * 60f && Time.realtimeSinceStartup < give6b)
+                {
+                    yield return null;
+                    gone += Mathf.Repeat(clk.T - last, cyc); last = clk.T;
+                    Grab($"{clk.Face}  clear, first light   air {snow.Now.AirC:0} C   feels like {snow.ShownFeltC:0} C   (time x60)");
+                }
+                Time.captureDeltaTime = oldCap; snow.TimeScale = 1f;
+                snow.SetWeatherNow(WeatherKind.Calm); yield return Frames(3);
+                Expect(cam.clearFlags == CameraClearFlags.SolidColor, "back to calm: the washed-out air colour again, no sky");
+                System.IO.File.WriteAllLines(VideoFrames + "captions.txt", captions);
+                Log($"video frames: {videoN} in {VideoFrames} (make the mp4 with tools/anim/make_video.py)");
+                clk.Restart();
+            }
+
+            // 7. THE DEBUG SAVE (F5 / F9): the grid's changes and the snow layer come back exactly
+            {
+                string path = System.IO.Path.Combine(Application.temporaryCachePath, "one_check.sav");
+                var looseS = (float[])g.LooseLayer.Clone(); var packedS = (float[])g.PackedLayer.Clone(); float gr0 = g.GroundHeight(L.x, L.y); var pos0 = v.Player.transform.position;
+                string said = o.SaveDebug(path);
+                f.Scoop(a.x, a.y, 1.5f, 0.8f); g.ChangeGround(g.Nx / 2, g.Nz / 2, -0.4f); v.Player.Place(pos0 + new Vector3(5f, 0f, 5f), 0f);
+                string back = o.LoadDebug(path); yield return Frames(3);
+                int diff = 0; for (int n = 0; n < looseS.Length; n++) if (looseS[n] != g.LooseLayer[n] || packedS[n] != g.PackedLayer[n]) diff++;
+                Expect(diff == 0 && Mathf.Abs(g.GroundHeight(L.x, L.y) - gr0) < 1e-5f && g.EditAt(g.Nx / 2, g.Nz / 2).Ground == 0f && Vector3.Distance(v.Player.transform.position, pos0) < 0.3f,
+                    $"debug save: '{said}', changed the snow, the ground and the player, '{back}': {diff} snow points differ, the dug pit {gr0:0.00} m kept, the player back");
+            }
+
+
+            // 8. START OVER (R): a fresh valley, every rig rebinds
             float bound0 = move.BoundAt; o.StartOver();
             give = Time.realtimeSinceStartup + 60f; while ((move.BoundAt == bound0 || !o.Ready) && Time.realtimeSinceStartup < give) yield return null;
             yield return Frames(10);
