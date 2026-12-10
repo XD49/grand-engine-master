@@ -17,7 +17,7 @@ namespace GE.Survival.Dig2
     public sealed class Dig2Settings : ScriptableObject
     {
         [Header("Options")]
-        public GroundOption startOption = GroundOption.C;
+        public GroundOption startOption = GroundOption.A;
         [Tooltip("Cell size of the land grid in A and C, m")] public float coarseCell = 0.5f;
         [Tooltip("Cell size of the land grid in B, m")] public float fineCellB = 0.25f;
         [Tooltip("Spacing of the fine layer (snow cuts in all options, the ground too in C), m. 0.125 = 4 per 0.5 m cell")] public float fineSpacing = 0.125f;
@@ -27,6 +27,8 @@ namespace GE.Survival.Dig2
         public ShovelSettings shovel = new ShovelSettings();
         public ShapeSettings shape = new ShapeSettings();
         public FeelSettings feel = new FeelSettings();
+        [Tooltip("S0-DIG-3: the new tool sizes (G flips old / new)")] public SizeSettings size = new SizeSettings();
+        [Tooltip("S0-DIG-3: the stake and the level modes")] public LevelSettings level = new LevelSettings();
 
         [Header("Review light (F8)")]
         public bool reviewLightOnStart = true;
@@ -74,6 +76,36 @@ namespace GE.Survival.Dig2
         [Tooltip("Scoop shape (smaller = a flatter, square-ish cut)")] [Range(0.1f, 2f)] public float bowl = 0.25f;
         [Tooltip("The snow is thrown this far to the side (the player's right), m")] public float throwDistance = 1.15f;
         [Tooltip("Radius of the heap one scoop makes, m")] public float pileRadius = 0.55f;
+        [Header("S0-DIG-3: press = scoop, release = throw")]
+        [Tooltip("The throw lands at the crosshair, at most this far from the body (flat distance), m")] public float throwMaxDistance = 3f;
+        [Tooltip("The throw takes this long after the release, s")] public float throwTime = 0.22f;
+        [Tooltip("The blade holds this many full scoops: holding the button and sweeping keeps scooping until it is full")] [Range(1f, 4f)] public float bladeScoops = 2f;
+        [Tooltip("While held, the next scoop starts this long after the last one ended, s")] public float rescoopPause = 0.05f;
+    }
+
+    // S0-DIG-3: the new tool sizes. "Big" multiplies the width (radius) and the depth / height of the pick, shovel and raise.
+    // Width x2 and depth x2 = about 8x the volume per swing.
+    [Serializable]
+    public sealed class SizeSettings
+    {
+        [Tooltip("Start with the new (big) sizes")] public bool startBig = true;
+        [Tooltip("Width (radius) multiplier of the big sizes")] public float width = 2f;
+        [Tooltip("Depth (pick, shovel) and height (raise) multiplier of the big sizes")] public float depth = 2f;
+    }
+
+    public enum LevelMode { Stake = 0, FirstHit = 1 }
+
+    // S0-DIG-3: level to a stake, or to the first hit (as in S0-DIG-2); a large brush to try flattening a base by hand.
+    [Serializable]
+    public sealed class LevelSettings
+    {
+        public LevelMode startMode = LevelMode.Stake;
+        [Tooltip("Levelling uses the stake's height anywhere within this flat distance of it, m (a base 50 m across)")] public float stakeReach = 25f;
+        [Tooltip("One wheel click on the stake moves its height by this much, m")] public float stakeNudge = 0.05f;
+        [Tooltip("The stake's height can be moved at most this far from the ground it was driven into, m")] public float stakeNudgeMax = 2f;
+        [Tooltip("Wheel nudges the stake when the crosshair passes this close to it, m")] public float stakeGrab = 0.4f;
+        [Tooltip("Radius of the large level brush (B), m")] public float largeRadius = 4f;
+        [Tooltip("Spacing of the cut-and-fill preview points, m (larger on the large brush)")] public float previewSpacing = 0.25f;
     }
 
     // RAISE and LEVEL (carried over from S0-DIG), with what the pick dug (the carried soil).
