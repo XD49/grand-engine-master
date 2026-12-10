@@ -24,6 +24,7 @@ namespace GE.Survival.Core
         [Tooltip("A pass covers at most this much game time, s (more waits for the next pass)")] public float maxPassGameS = 7200f;
         [Tooltip("A loaded ground point is redrawn once its loose snow moved this much, m")] public float writeStep = 0.01f;
         [Tooltip("The wind's speed-up up a windward slope on this coarse grid (the fine drift's is 1.6): above about 0.5 it grows 8 m ripples here")] public float windwardBoost = 0f;
+        [Tooltip("After each pass the drift's change is evened out between neighbour cells by this share of the difference (0..0.25), as snow moved from cell to cell (the total stays exact). A 4 m grid cannot hold dunes; without it the change grows 8-20 m stripes across the wind")] [Range(0f, 0.25f)] public float calm = 0.2f;
         [Tooltip("The view smooths the coarse change once (1-2-1 each way): no 4-8 m ripples or steps on the ground points")] public bool smoothView = true;
         [Tooltip("The time-scale key cycles these (1 = real time; 1440 = a day in a minute)")] public float[] timeScales = { 1f, 60f, 1440f };
     }
@@ -88,9 +89,10 @@ namespace GE.Survival.Core
         public void Prepare(Vector2 windToward) => Grid.PrepareOrder(windToward);
         public double Total() => Grid.TotalSnow();
         public double BornTotal() { double s = 0; foreach (var b in Born) s += b; return s; }
-        public bool Busy => Grid.Busy || publishRow >= 0;
+        public bool Busy => Grid.Busy || calmRow >= 0 || publishRow >= 0;
+        int calmRow = -1; public float Calm = 0.2f;
         const int ShelterCells = 48; // shelter work per unit: a 250-cell row is ~0.1 ms in the editor, 48 cells ~0.02
-        int Units => Nz * (6 + (Nx + ShelterCells - 1) / ShelterCells) + 2; // units of one pass: fall, shelter (pieces of rows), sweep start, sweep, two relax, the view (two rows)
+        int Units => Nz * (7 + (Nx + ShelterCells - 1) / ShelterCells) + 2; // units of one pass: fall, shelter (pieces of rows), sweep start, sweep, two relax, the view (two rows)
         int publishRow = -1; float[] pubScale, pubAdd, pubD, pubDx; public bool SmoothView = true;
 
         // every frame. gameDt: game seconds this frame (time-scaled). realDt: real seconds (paces the pass).
@@ -110,8 +112,9 @@ namespace GE.Survival.Core
             double t0 = 0;
             for (int u = 0; u < want && !done; u++)
             {
-                string what = publishRow < 0 ? "work" : "publish";
-                if (publishRow < 0) { if (Grid.Work(1)) { Finish(false); what = "finish"; } }
+                string what = calmRow >= 0 ? "calm" : publishRow < 0 ? "work" : "publish";
+                if (calmRow >= 0) CalmRow();
+                else if (publishRow < 0) { if (Grid.Work(1)) { Finish(false); what = "finish"; } }
                 else done = PublishRow();
                 double t1 = sw.Elapsed.TotalMilliseconds; if (t1 - t0 > WorstUnitMs) { WorstUnitMs = (float)(t1 - t0); WorstUnitWhat = what; } t0 = t1;
                 if (t1 >= s.budgetMs) break;
@@ -123,6 +126,7 @@ namespace GE.Survival.Core
         // a whole pass at once (tests, stills, the time-lapse)
         public void Pass(in DriftParams p, float dt, Vector2 windToward, float windMs, float fallMs)
         {
+            while (calmRow >= 0) CalmRow();
             if (publishRow >= 0) while (!PublishRow()) { }
             if (Grid.Busy) Grid.Abort();
             passDt = dt; sw.Restart();
@@ -138,10 +142,33 @@ namespace GE.Survival.Core
             for (int j = 0; j < Nz; j++) if (Grid.OutX[j] > 0f) { Grid.Snow[Index(ex, j)] += Grid.OutX[j]; PutBack += Grid.OutX[j]; }
             for (int i = 0; i < Nx; i++) if (Grid.OutZ[i] > 0f) { Grid.Snow[Index(i, ez)] += Grid.OutZ[i]; PutBack += Grid.OutZ[i]; }
             Passes++; GameSeconds += passDt; LastPassGameS = passDt;
-            pubScale = new float[Nx * Nz]; pubAdd = new float[Nx * Nz]; publishRow = 0;
-            if (publishNow) while (!PublishRow()) { }
+            calmRow = 0;
+            if (publishNow) { while (calmRow >= 0) CalmRow(); while (!PublishRow()) { } }
         }
-        void Publish() { pubScale = new float[Nx * Nz]; pubAdd = new float[Nx * Nz]; publishRow = 0; while (!PublishRow()) { } }
+
+        // one row of evening out: each cell trades with its east and north neighbour a share of the difference in their change
+        // (drifted - born), never more than the giver holds; what one loses the other gains, so the total is exact
+        void CalmRow()
+        {
+            int j = calmRow; var snow = Grid.Snow; var blocked = Grid.Blocked; float c = Mathf.Clamp(Calm, 0f, 0.25f);
+            if (c > 0f)
+                for (int i = 0; i < Nx; i++)
+                {
+                    int k = Index(i, j); if (blocked[k]) continue;
+                    if (i + 1 < Nx) Trade(snow, k, k + 1, c, blocked);
+                    if (j + 1 < Nz) Trade(snow, k, k + Nx, c, blocked);
+                }
+            if (++calmRow < Nz) return;
+            calmRow = -1; pubScale = new float[Nx * Nz]; pubAdd = new float[Nx * Nz]; publishRow = 0;
+        }
+        void Trade(float[] snow, int a, int b, float c, bool[] blocked)
+        {
+            if (blocked[b]) return;
+            float f = c * ((snow[a] - Born[a]) - (snow[b] - Born[b]));
+            f = f > 0f ? Mathf.Min(f, Mathf.Max(0f, snow[a])) : Mathf.Max(f, -Mathf.Max(0f, snow[b]));
+            snow[a] -= f; snow[b] += f;
+        }
+        void Publish() { calmRow = -1; pubScale = new float[Nx * Nz]; pubAdd = new float[Nx * Nz]; publishRow = 0; while (!PublishRow()) { } }
 
         // one row of the next view (the snow does not change meanwhile: the next pass starts after it); true = published.
         // Rows 0..Nz-1: the change per cell, smoothed along x; rows Nz..2Nz-1: smoothed along z, then Scale and Add.
