@@ -29,6 +29,10 @@ namespace GE.Survival.Snow
         public float GameSeconds { get; private set; }
         public float LastStepMs { get; private set; }
         public float WorstStepMs { get; private set; }
+        // S0-SNOW-MERGE: with drift.sliceBudgetMs > 0 a step is spread over frames; these are the drift's ms in ONE frame
+        public float FrameDriftMs { get; private set; }
+        public float WorstFrameDriftMs { get; private set; }
+        public int StepsDone { get; private set; }
         public int Footprints { get; private set; }
         public BoxCollider WallCollider { get; private set; }
         public bool InputOn = true;                           // the play check turns the keys off
@@ -77,7 +81,7 @@ namespace GE.Survival.Snow
             Field.WriteAll(0.001f);
         }
         public void SetWeatherNow(WeatherKind k) => Weather.Force(settings.weather, k);
-        public void ResetWorst() => WorstStepMs = 0f;
+        public void ResetWorst() { WorstStepMs = 0f; WorstFrameDriftMs = 0f; }
         public void FreshSnow() { if (valley.Ready) Bind(); }
 
         void Update()
@@ -92,14 +96,20 @@ namespace GE.Survival.Snow
             float gdt = rdt * TimeScale; GameSeconds += gdt;
 
             // the drift, a few steps a second
+            FrameDriftMs = 0f;
             stepAcc += rdt; float interval = 1f / Mathf.Max(1f, settings.drift.stepsPerSecond);
-            if (stepAcc >= interval) { StepSnow(stepAcc * TimeScale); stepAcc = 0f; }
+            if (settings.drift.sliceBudgetMs > 0f) SlicedDrift(gdt, interval);
+            else if (stepAcc >= interval) { StepSnow(stepAcc * TimeScale); stepAcc = 0f; }
 
             if (OwnTracks) Tracks();
             // S0-SNOW-MERGE: the drift window follows the player; far snow catches up slowly (the layer is written directly)
             Field.SetFocus(valley.Player.transform.position);
             valley.Chunks.MaxRebuildsPerFrame = settings.drift.chunksPerFrame; valley.Chunks.Focus = valley.Player.transform.position;
-            if (!Field.WholeGrid) Field.CatchUpSome(settings.drift.catchUpCellsPerFrame, settings.drift.writeStep);
+            if (!Field.WholeGrid)
+            {
+                sw.Restart(); Field.CatchUpSome(settings.drift.catchUpCellsPerFrame, settings.drift.writeStep);
+                FrameDriftMs += (float)sw.Elapsed.TotalMilliseconds; WorstFrameDriftMs = Mathf.Max(WorstFrameDriftMs, FrameDriftMs);
+            }
 
             // the number at the player's chest
             var p = valley.Player.transform.position;
@@ -124,7 +134,36 @@ namespace GE.Survival.Snow
                 Field.Melt(FirePos.x, FirePos.z, r, settings.fire.meltPerMinute / 60f * gameDt);
                 Field.WriteAround(FirePos.x, FirePos.z, r);
             }
-            LastStepMs = (Time.realtimeSinceStartup - t0) * 1000f; WorstStepMs = Mathf.Max(WorstStepMs, LastStepMs);
+            LastStepMs = (Time.realtimeSinceStartup - t0) * 1000f; WorstStepMs = Mathf.Max(WorstStepMs, LastStepMs); StepsDone++;
+            FrameDriftMs = LastStepMs; WorstFrameDriftMs = Mathf.Max(WorstFrameDriftMs, LastStepMs);
+        }
+
+        // S0-SNOW-MERGE: one drift step spread over frames, at most sliceBudgetMs of it a frame. A new step starts once the last is
+        // done and the interval has passed; it covers all the game time since the last one began (a dropped step's time included).
+        float gameAcc, stepMsAcc; readonly System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
+        void SlicedDrift(float gdt, float interval)
+        {
+            gameAcc += gdt;
+            if (!Field.Stepping && stepAcc >= interval)
+            {
+                float g = gameAcc + Field.TakeAbortedDt(); gameAcc = 0f; stepAcc = 0f; stepMsAcc = 0f;
+                if (g > 0f) Field.BeginStep(settings.drift, g, WindToward, Weather.WindMs, Weather.FallCmPerHour / 100f / 3600f, settings.drift.writeStep);
+            }
+            if (!Field.Stepping) return;
+            sw.Restart(); double budget = settings.drift.sliceBudgetMs; bool done = false;
+            while (!done && sw.Elapsed.TotalMilliseconds < budget) done = Field.WorkStep(2);
+            float ms = (float)sw.Elapsed.TotalMilliseconds;
+            if (done) ms += FireMelt(Field.StepDt);
+            FrameDriftMs = ms; WorstFrameDriftMs = Mathf.Max(WorstFrameDriftMs, ms); stepMsAcc += ms;
+            if (done) { LastStepMs = stepMsAcc; WorstStepMs = Mathf.Max(WorstStepMs, LastStepMs); StepsDone++; }
+        }
+        float FireMelt(float gameDt)
+        {
+            if (!FireLit) return 0f;
+            float t0 = Time.realtimeSinceStartup;
+            BurnSeconds += gameDt; float r = Felt.MeltRadius(settings.fire, BurnSeconds);
+            Field.Melt(FirePos.x, FirePos.z, r, settings.fire.meltPerMinute / 60f * gameDt);
+            return (Time.realtimeSinceStartup - t0) * 1000f;
         }
 
         // ---- feet ----

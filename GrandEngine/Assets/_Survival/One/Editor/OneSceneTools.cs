@@ -26,7 +26,7 @@ namespace GE.Survival.One.EditorTools
         const string MovePath = Root + "/Move/Settings/MoveSettings.asset";
         const string DigPath = Root + "/Dig2/Settings/Dig3Settings.asset";
         const string Stills = "../reports/playtest/2026-12-11_s0one/";
-        public const float WindowRadius = 60f;
+        public const float WindowRadius = 60f, SliceBudgetMs = 1.5f;
 
         [MenuItem("Survival/Make S0-SNOW-MERGE scene Survival_One")]
         public static void MakeAssets()
@@ -36,7 +36,7 @@ namespace GE.Survival.One.EditorTools
             // Move's and Dig's settings are the tuned ones, shared
             var ss = AssetDatabase.LoadAssetAtPath<SnowTestSettings>(SnowPath);
             if (!ss) { ss = Object.Instantiate(AssetDatabase.LoadAssetAtPath<SnowTestSettings>(SnowSource)); AssetDatabase.CreateAsset(ss, SnowPath); }
-            ss.drift.windowRadius = WindowRadius; EditorUtility.SetDirty(ss);
+            ss.drift.windowRadius = WindowRadius; ss.drift.sliceBudgetMs = SliceBudgetMs; EditorUtility.SetDirty(ss);
             var vs = AssetDatabase.LoadAssetAtPath<ValleySettings>(ValleyPath);
             if (!vs) { vs = Object.Instantiate(AssetDatabase.LoadAssetAtPath<ValleySettings>(CoreValley)); AssetDatabase.CreateAsset(vs, ValleyPath); }
             var ms = AssetDatabase.LoadAssetAtPath<MoveSettings>(MovePath);
@@ -62,7 +62,7 @@ namespace GE.Survival.One.EditorTools
 
         public static void Check()
         {
-            running = true; errors = 0; fails = 0; firstError = ""; replay = false; play = 0; results.Clear();
+            running = true; errors = 0; fails = 0; firstError = ""; replay = false; play = 0; results.Clear(); DriftFrameMs.Clear();
             System.IO.Directory.CreateDirectory(Stills);
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(ScenePath);
@@ -147,14 +147,24 @@ namespace GE.Survival.One.EditorTools
             rig.Hold = false; yield return null;
         }
 
-        // frame times (real), the worst drift step, chunk rebuilds over `seconds`
+        // per GAME frame (the editor ticks more often than Play frames in batch): the drift's own ms in that frame (step slices +
+        // the far catch-up), the frame time, drift steps finished, chunk rebuilds over `seconds`
+        public static readonly List<float> DriftFrameMs = new List<float>();
         static IEnumerator Measure(OneRig o, string what, float seconds)
         {
-            var fr = new List<float>(); o.Snow.ResetWorst(); int rb0 = o.Valley.Chunks.Rebuilds, wm0 = o.Snow.Field.WindowMoves;
-            float until = Time.realtimeSinceStartup + seconds;
-            while (Time.realtimeSinceStartup < until) { yield return null; fr.Add(Time.unscaledDeltaTime * 1000f); }
-            fr.Sort(); float P(float q) => fr.Count == 0 ? 0f : fr[Mathf.Clamp(Mathf.RoundToInt(q * (fr.Count - 1)), 0, fr.Count - 1)];
-            Log($"{what}: {fr.Count} frames, frame p50 {P(0.5f):0.0} ms, p99 {P(0.99f):0.0} ms, max {P(1f):0.0} ms; worst drift step {o.Snow.WorstStepMs:0.0} ms; chunk rebuilds {o.Valley.Chunks.Rebuilds - rb0}, waiting {o.Valley.Chunks.Waiting}; window moves {o.Snow.Field.WindowMoves - wm0}");
+            var fr = new List<float>(); var dr = new List<float>(); o.Snow.ResetWorst(); int rb0 = o.Valley.Chunks.Rebuilds, wm0 = o.Snow.Field.WindowMoves, st0 = o.Snow.StepsDone;
+            float until = Time.realtimeSinceStartup + seconds; int seen = Time.frameCount; float gs0 = o.Snow.GameSeconds;
+            while (Time.realtimeSinceStartup < until)
+            {
+                yield return null;
+                if (Time.frameCount == seen) continue; seen = Time.frameCount;
+                fr.Add(Time.unscaledDeltaTime * 1000f); dr.Add(o.Snow.FrameDriftMs);
+            }
+            DriftFrameMs.AddRange(dr);
+            fr.Sort(); dr.Sort();
+            float P(List<float> l, float q) => l.Count == 0 ? 0f : l[Mathf.Clamp(Mathf.RoundToInt(q * (l.Count - 1)), 0, l.Count - 1)];
+            int steps = o.Snow.StepsDone - st0;
+            Log($"{what}: {fr.Count} game frames, frame p50 {P(fr, 0.5f):0.0} ms p99 {P(fr, 0.99f):0.0} max {P(fr, 1f):0.0}; DRIFT per frame p50 {P(dr, 0.5f):0.00} ms p99 {P(dr, 0.99f):0.00} max {P(dr, 1f):0.00} ms; {steps} drift steps ({(o.Snow.GameSeconds - gs0) / Mathf.Max(1, steps):0.0} game s each), a whole step {o.Snow.WorstStepMs:0.0} ms of work at most; chunk rebuilds {o.Valley.Chunks.Rebuilds - rb0}, waiting {o.Valley.Chunks.Waiting}; window moves {o.Snow.Field.WindowMoves - wm0}");
         }
 
         static IEnumerator Run()
@@ -237,24 +247,52 @@ namespace GE.Survival.One.EditorTools
             float fell = (float)f.Fallen - fallen0;
             Expect(fell > 0f && g.LooseDepth(tp.x, tp.y) > looseT0 && Mathf.Abs(g.PackedDepth(tp.x, tp.y) - packT0) < 0.002f,
                 $"snowfall: {fell * 100f:0.00} cm fell; on the track the loose went {looseT0 * 100f:0.00} -> {g.LooseDepth(tp.x, tp.y) * 100f:0.00} cm over a packed floor that stayed {packT0 * 100f:0.00} -> {g.PackedDepth(tp.x, tp.y) * 100f:0.00} cm");
-            if (farOk) Expect(g.LooseDepth(far.x, far.y) > farLoose0 + fell * 0.5f, $"snowfall outside the drift window ({Vector2.Distance(far, new Vector2(v.Player.transform.position.x, v.Player.transform.position.z)):0} m away) caught up: {farLoose0 * 100f:0.00} -> {g.LooseDepth(far.x, far.y) * 100f:0.00} cm");
+            if (farOk)
+            {
+                // far away it lags by less than writeStep (the slow pass only writes a cell once it is that far behind), and is exact
+                // once the pass (or the window) reaches it
+                float lag = farLoose0 + fell - g.LooseDepth(far.x, far.y), dist = Vector2.Distance(far, new Vector2(v.Player.transform.position.x, v.Player.transform.position.z));
+                f.CatchUpSome(f.LatticeX * f.LatticeZ, 0f);
+                float exact = g.LooseDepth(far.x, far.y) - (farLoose0 + fell);
+                Expect(!f.InWindow(far.x, far.y) && lag >= -0.0005f && lag < snow.Settings.drift.writeStep + 0.0005f && Mathf.Abs(exact) < 0.0005f,
+                    $"snowfall outside the drift window ({dist:0} m away): lags {lag * 100f:0.00} cm (under the {snow.Settings.drift.writeStep * 100f:0.0} cm write step), caught up exactly when reached ({farLoose0 * 100f:0.00} -> {g.LooseDepth(far.x, far.y) * 100f:0.00} cm)");
+            }
             Shot("04_tracks_after_snowfall", On(g, a + new Vector2(2.5f, -6f)) + Vector3.up * 2.2f, On(g, a + new Vector2(0f, 2f)));
 
             // 5. THE THREE WEATHER PRESETS at x60, with a walk so the window moves
             snow.SetWeatherNow(WeatherKind.Calm); snow.TimeScale = 60f;
             yield return Measure(o, "calm at x60, 6 s", 6f);
+            double total0 = f.Total(); float lost0 = f.Drift.LostOffEdge, fallen0b = (float)f.Fallen;
             Shot("05_calm");
             var b0 = On(g, a + new Vector2(0f, 10f)); var b1 = On(g, a + new Vector2(0f, 10f + 45f));
             snow.SetWeatherNow(WeatherKind.Blizzard);
-            move.Drive("blizzard walk", new[] { b0, b1 }, true, 40f);
-            yield return Measure(o, "blizzard at x60 while walking 45 m, 10 s", 10f);
+            int moves0 = f.WindowMoves; var from = v.Player.transform.position;
+            move.Drive("blizzard walk", new[] { b0, b1 }, true, 60f);
+            yield return Measure(o, "blizzard at x60 while walking, 20 s", 20f);
             move.StopDriving(); v.Input.enabled = false;
+            float walkedB = Vector3.Distance(from, v.Player.transform.position);
+            {
+                // the window re-centres once the player leaves its middle half (and stays clamped at the grid's edge), so after the
+                // walk it must still hold the player with a quarter of its width (30 m) to spare on every side that is not the grid edge
+                var pp = v.Player.transform.position; float dc = g.Cell * f.K, x0 = g.Origin.x + f.WinX0 * dc, z0 = g.Origin.y + f.WinZ0 * dc, x1 = x0 + f.Drift.Nx * dc, z1 = z0 + f.Drift.Nz * dc;
+                float margin = Mathf.Min(f.Drift.OpenXMin ? pp.x - x0 : 99f, f.Drift.OpenXMax ? x1 - pp.x : 99f, f.Drift.OpenZMin ? pp.z - z0 : 99f, f.Drift.OpenZMax ? z1 - pp.z : 99f);
+                Expect(f.InWindow(pp.x, pp.z) && margin >= f.Drift.Nx * dc / 4f - 1.5f, $"the drift window follows the walk: {walkedB:0} m walked, window moves {f.WindowMoves - moves0}, the player {margin:0} m inside its open edges");
+            }
             Shot("06_blizzard");
             yield return Measure(o, "blizzard at x60 standing, 6 s", 6f);
             snow.SetWeatherNow(WeatherKind.Snowfall);
             yield return Measure(o, "snowfall at x60 standing, 6 s", 6f);
             snow.SetWeatherNow(WeatherKind.Calm); snow.TimeScale = 1f; yield return Frames(30);
+            while (f.Stepping) yield return null;
+            f.CatchUpSome(f.LatticeX * f.LatticeZ, 0f);
+            Log($"snow over the whole grid through the storm: {total0 * g.Cell * g.Cell:0} -> {f.Total() * g.Cell * g.Cell:0} m3 (fell {((float)f.Fallen - fallen0b) * 100f:0.00} cm; blown out over open window edges {f.Drift.WentOutOverEdge:0.0}, came in {f.Drift.CameInOverEdge:0.0}, off the grid's edge {f.Drift.LostOffEdge - lost0:0.0} drift-cell m; short {f.Shortfall:0.000})");
             Shot("07_after_the_blizzard_tracks", On(g, a + new Vector2(2.5f, -6f)) + Vector3.up * 2.2f, On(g, a + new Vector2(0f, 2f)));
+
+            {
+                var all = new List<float>(DriftFrameMs); all.Sort(); int n = all.Count;
+                float p99 = n > 0 ? all[Mathf.Min(n - 1, Mathf.RoundToInt(0.99f * (n - 1)))] : 0f, mx = n > 0 ? all[n - 1] : 0f; int over = 0; foreach (var x in all) if (x >= 2f) over++;
+                Expect(n > 0 && p99 < 2f, $"the 60 m drift window spread over frames (budget {snow.Settings.drift.sliceBudgetMs:0.0} ms): {n} game frames measured, drift p99 {p99:0.00} ms, max {mx:0.00} ms, {over} frames at 2 ms or more");
+            }
 
             // 6. START OVER (R): a fresh valley, every rig rebinds
             float bound0 = move.BoundAt; o.StartOver();

@@ -70,6 +70,7 @@ namespace GE.Survival.Snow
                 Drift = new DriftSim(wx, wz, dc); old = new float[wx * wz]; unshown = new float[wx * wz]; count = new int[wx * wz];
             }
             else { System.Array.Clear(unshown, 0, unshown.Length); for (int k = 0; k < Drift.Blocked.Length; k++) { Drift.Blocked[k] = false; Drift.ObstacleTop[k] = float.NaN; } }
+            if (Stepping) AbortStep();
             WinX0 = x0; WinZ0 = z0; haveWindow = true; WindowMoves++;
             Drift.OpenXMin = x0 > 0; Drift.OpenXMax = x0 + wx < LatticeX; Drift.OpenZMin = z0 > 0; Drift.OpenZMax = z0 + wz < LatticeZ;
             for (int z = 0; z < wz; z++) for (int x = 0; x < wx; x++) CatchUp(x0 + x, z0 + z, 0f);
@@ -128,6 +129,7 @@ namespace GE.Survival.Snow
         // ---- the wall: its drift cells are blocked, the ground under it holds no snow ----
         public void SetWall(Vector3 centre, float yawDeg, float length, float thick, float top)
         {
+            if (Stepping) AbortStep();
             var w = new Wall { Centre = centre, Yaw = yawDeg, Length = length, Thick = thick, Top = top }; walls.Add(w);
             var rot = Quaternion.Euler(0f, -yawDeg, 0f); float hl = length * 0.5f, ht = Mathf.Max(thick * 0.5f, Data.Cell * K * 0.5f), reach = hl + ht + Data.Cell * K;
             Data.Nearest(centre.x - reach, centre.z - reach, out int ia, out int ja); Data.Nearest(centre.x + reach, centre.z + reach, out int ib, out int jb);
@@ -156,9 +158,71 @@ namespace GE.Survival.Snow
         public void Step(DriftSettings s, TrackSettings tr, float dt, Vector2 windToward, float windMs, float fallMs, float writeStep = 0.01f)
         {
             if (dt <= 0f) return;
-            HoldDeg = s.fallHoldDeg;
+            if (Stepping) AbortStep();
+            BeginStep(s, dt, windToward, windMs, fallMs, writeStep);
+            while (!WorkStep(int.MaxValue)) { }
+        }
+
+        // ---- the same step spread over frames (S0-SNOW-MERGE: the 60 m window in under 2 ms a frame) ----
+        // BeginStep, then WorkStep(rows) each frame until it returns true: gather the window's rows from the layer, the drift's
+        // own phases (DriftSim.Work), then put each row's change back. The layer may change in between (feet, shovel): the step
+        // adds or takes only its own change, so those edits stay. A window move or a new wall drops the step (AbortedDt says how
+        // much game time it held, so the caller can give it to the next step).
+        public bool Stepping => stage != Stage.Idle;
+        public float AbortedDt { get; private set; }
+        public float StepDt => sdt;
+        public float Shortfall { get; private set; }            // m3-ish: snow the step wanted to take but was no longer there
+        enum Stage { Idle, Gather, Drift, Write }
+        Stage stage; int srow; DriftSettings sset; float sdt, swind, sfall, swrite; Vector2 sdir;
+
+        public void BeginStep(DriftSettings s, float dt, Vector2 windToward, float windMs, float fallMs, float writeStep = 0.01f)
+        {
+            if (Stepping) AbortStep();
+            sset = s; sdt = dt; sdir = windToward; swind = windMs; sfall = fallMs; swrite = writeStep;
+            HoldDeg = s.fallHoldDeg; stage = Stage.Gather; srow = 0;
+            var d = Drift; var dir = windToward.sqrMagnitude > 1e-6f ? windToward.normalized : Vector2.up;
+            ssx = dir.x > 0f ? 1 : -1; ssz = dir.y > 0f ? 1 : -1;
+            upX = dir.x != 0f && (ssx > 0 ? d.OpenXMin : d.OpenXMax); upZ = dir.y != 0f && (ssz > 0 ? d.OpenZMin : d.OpenZMax);
+            band = Mathf.Max(1, Mathf.CeilToInt(s.edgeBandM / (Data.Cell * K)));
+            if (supX == null || supX.Length != d.Nz) supX = new float[d.Nz];
+            if (supZ == null || supZ.Length != d.Nx) supZ = new float[d.Nx];
+        }
+        public void AbortStep()
+        {
+            if (!Stepping) return;
+            AbortedDt += sdt; stage = Stage.Idle; Drift.Abort();
+        }
+        public float TakeAbortedDt() { float t = AbortedDt; AbortedDt = 0f; return t; }
+
+        // up to `units` rows of work (a unit is one row of the window); true = the step is done (or there was none)
+        public bool WorkStep(int units)
+        {
+            var d = Drift;
+            while (units > 0 && stage != Stage.Idle)
+            {
+                if (stage == Stage.Gather)
+                {
+                    GatherRow(srow); SupplyLine(srow, srow == d.Nz - 1); units--;
+                    if (++srow >= d.Nz) { d.FinishGround(); d.SupplyX = upX ? supX : null; d.SupplyZ = upZ ? supZ : null; d.Begin(sset, sdt, sdir, swind, sfall); stage = Stage.Drift; }
+                }
+                else if (stage == Stage.Drift)
+                {
+                    int u = Mathf.Min(units, 1 << 20); bool done = d.Work(u); units -= u;
+                    if (done) { stage = Stage.Write; srow = 0; Fallen += sfall * sdt; }
+                }
+                else
+                {
+                    WriteRow(srow); EdgeLine(srow, srow == d.Nz - 1); units--;
+                    if (++srow >= d.Nz) stage = Stage.Idle;
+                }
+            }
+            return stage == Stage.Idle;
+        }
+
+        void GatherRow(int z)
+        {
             var d = Drift; var snow = d.Snow; var loose = Data.LooseLayer; var packed = Data.PackedLayer;
-            for (int z = 0; z < d.Nz; z++) for (int x = 0; x < d.Nx; x++)
+            for (int x = 0; x < d.Nx; x++)
             {
                 int c = d.Index(x, z); Points(WinX0 + x, WinZ0 + z, out int i0, out int j0, out int i1, out int j1);
                 float sn = 0f, gr = 0f; int cnt = 0, all = 0;
@@ -170,25 +234,111 @@ namespace GE.Survival.Snow
                 count[c] = cnt; d.Ground[c] = gr / Mathf.Max(1, all);
                 snow[c] = cnt > 0 ? sn / cnt : 0f; old[c] = snow[c];
             }
-            d.FinishGround();
-            d.Step(s, dt, windToward, windMs, fallMs);
-            Fallen += fallMs * dt;
-            for (int z = 0; z < d.Nz; z++) for (int x = 0; x < d.Nx; x++)
+        }
+
+        void WriteRow(int z)
+        {
+            var d = Drift; var snow = d.Snow;
+            for (int x = 0; x < d.Nx; x++)
             {
                 int c = d.Index(x, z); clock[(WinZ0 + z) * LatticeX + WinX0 + x] = (float)Fallen;
                 if (d.Blocked[c] || count[c] == 0) continue;
-                float nw = snow[c], o = old[c], delta = nw - o;
+                float delta = Mathf.Max(0f, snow[c]) - old[c];
                 if (delta == 0f) continue;
-                Points(WinX0 + x, WinZ0 + z, out int i0, out int j0, out int i1, out int j1);
-                float ratio = o > 0f ? Mathf.Max(0f, nw) / o : 0f;
-                for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++)
-                {
-                    int n = Data.Index(i, j); if (wallPoint[n]) continue;
-                    if (delta > 0f) loose[n] += delta; else loose[n] *= ratio;
-                }
+                AddToCell(WinX0 + x, WinZ0 + z, delta, false);
                 unshown[c] += Mathf.Abs(delta);
-                if (unshown[c] >= writeStep) { unshown[c] = 0f; Data.MarkSnowChanged(i0, j0, i1 - 1, j1 - 1); }
+                if (unshown[c] >= swrite) { unshown[c] = 0f; Points(WinX0 + x, WinZ0 + z, out int i0, out int j0, out int i1, out int j1); Data.MarkSnowChanged(i0, j0, i1 - 1, j1 - 1); }
             }
+        }
+
+        // add (or take, delta < 0) `delta` m of loose snow on each open point of lattice cell (lx, lz). Taking scales the cell's loose
+        // snow down so its sum drops by exactly that much (or all of it, if less is there now: the rest is Shortfall).
+        // Returns the depth actually moved (per point).
+        float AddToCell(int lx, int lz, float delta, bool mark)
+        {
+            Points(lx, lz, out int i0, out int j0, out int i1, out int j1);
+            var loose = Data.LooseLayer; int cnt = 0; float sum = 0f;
+            for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (wallPoint[n]) continue; cnt++; sum += loose[n]; }
+            if (cnt == 0) { Shortfall += Mathf.Abs(delta); return 0f; }
+            float moved = delta;
+            if (delta > 0f) { for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (!wallPoint[n]) loose[n] += delta; } }
+            else
+            {
+                float want = -delta * cnt, take = Mathf.Min(want, sum);
+                if (take < want) { Shortfall += (want - take) / cnt; moved = -take / cnt; }
+                float ratio = sum > 0f ? (sum - take) / sum : 0f;
+                for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (!wallPoint[n]) loose[n] *= ratio; }
+            }
+            if (mark) Data.MarkSnowChanged(i0, j0, i1 - 1, j1 - 1);
+            return moved;
+        }
+        // the loose snow of lattice cell (lx, lz): its sum over the open points (m x points) and how many open points
+        float LooseSum(int lx, int lz, out int cnt)
+        {
+            Points(lx, lz, out int i0, out int j0, out int i1, out int j1);
+            var loose = Data.LooseLayer; cnt = 0; float sum = 0f;
+            for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (wallPoint[n]) continue; cnt++; sum += loose[n]; }
+            return sum;
+        }
+
+        // ---- the window's open edges: snow is kept ----
+        // Snow carried in over an upwind open edge is taken from the BAND of cells beyond it (edgeBandM, along the wind's axis), each
+        // giving its share of what it holds, so the air arrives loaded without scouring one cell; snow blown out over a downwind open
+        // edge is spread evenly over the band beyond that edge. The band work is done one window row (and column) per slice.
+        int ssx = 1, ssz = 1, band = 1; bool upX, upZ; float[] supX, supZ;
+
+        // the lattice cells of the band beyond the window's edge on the X axis at window row z (side -1 = x min, +1 = x max)
+        void BandX(int z, int side, System.Action<int, int> f)
+        {
+            int lz = WinZ0 + z;
+            if (side < 0) for (int lx = WinX0 - 1; lx >= 0 && lx >= WinX0 - band; lx--) f(lx, lz);
+            else for (int lx = WinX0 + Drift.Nx; lx < LatticeX && lx < WinX0 + Drift.Nx + band; lx++) f(lx, lz);
+        }
+        void BandZ(int x, int side, System.Action<int, int> f)
+        {
+            int lx = WinX0 + x;
+            if (side < 0) for (int lz = WinZ0 - 1; lz >= 0 && lz >= WinZ0 - band; lz--) f(lx, lz);
+            else for (int lz = WinZ0 + Drift.Nz; lz < LatticeZ && lz < WinZ0 + Drift.Nz + band; lz++) f(lx, lz);
+        }
+        // (the drift counts in m of depth of one whole drift cell, K x K points; the band in m x points, so part cells at the grid's
+        // edge get their fair share)
+        float bandSum; int bandPoints;
+        void SumBand(int lx, int lz) { CatchUp(lx, lz, 0f); bandSum += LooseSum(lx, lz, out int c); bandPoints += c; }
+
+        // gather: how much the band upwind of edge row / column `k` holds (the most that edge cell can draw in this step)
+        void SupplyLine(int z, bool last)
+        {
+            var d = Drift;
+            if (upX) { bandSum = 0f; bandPoints = 0; BandX(z, -ssx, SumBand); supX[z] = bandSum / (K * K); }
+            if (upZ) for (int x = z; x < d.Nx && (x == z || last); x++) { bandSum = 0f; bandPoints = 0; BandZ(x, -ssz, SumBand); supZ[x] = bandSum / (K * K); }
+        }
+
+        // write: take what came in from the upwind band (by shares of what each cell holds), spread what went out over the downwind band
+        void EdgeLine(int z, bool last)
+        {
+            var d = Drift;
+            if (d.StepInX && d.InX[z] > 0f) Take(d.InX[z], f => BandX(z, -ssx, f));
+            if (d.OutX[z] > 0f) Give(d.OutX[z], f => BandX(z, ssx, f));
+            for (int x = z; x < d.Nx && (x == z || last); x++)
+            {
+                if (d.StepInZ && d.InZ[x] > 0f) Take(d.InZ[x], f => BandZ(x, -ssz, f));
+                if (d.OutZ[x] > 0f) Give(d.OutZ[x], f => BandZ(x, ssz, f));
+            }
+        }
+        // amount: m of depth of one drift cell (x K x K points of snow)
+        void Take(float amount, System.Action<System.Action<int, int>> cells)
+        {
+            float mass = amount * K * K;
+            bandSum = 0f; bandPoints = 0; cells(SumBand);
+            if (bandSum <= 0f) { Shortfall += amount; return; }
+            float share = Mathf.Min(1f, mass / bandSum); if (mass > bandSum) Shortfall += (mass - bandSum) / (K * K);
+            cells((lx, lz) => { float m = LooseSum(lx, lz, out int c); if (m > 0f && c > 0) AddToCell(lx, lz, -m / c * share, true); });
+        }
+        void Give(float amount, System.Action<System.Action<int, int>> cells)
+        {
+            bandSum = 0f; bandPoints = 0; cells(SumBand);
+            if (bandPoints == 0) { Shortfall += amount; return; }
+            float each = amount * K * K / bandPoints; cells((lx, lz) => AddToCell(lx, lz, each, true));
         }
 
         // ---- feet, shovel, fire (the layer, at once) ----

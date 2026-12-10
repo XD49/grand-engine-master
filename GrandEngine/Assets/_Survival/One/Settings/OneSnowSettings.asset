@@ -53,6 +53,7 @@ MonoBehaviour:
     writeStep: 0.01
     windowRadius: 60
     catchUpCellsPerFrame: 256
+    sliceBudgetMs: 1.5
   tracks:
     strideM: 0.75
     sideM: 0.16

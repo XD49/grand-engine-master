@@ -34,6 +34,7 @@ namespace GE.Survival.Snow
             Nx = nx; Nz = nz; Cell = cell; int n = nx * nz;
             Ground = new float[n]; Snow = new float[n]; Shelter = new float[n]; Carry = new float[n]; Flow = new float[n];
             Blocked = new bool[n]; ObstacleTop = new float[n]; GroundSlope = new float[n];
+            InX = new float[nz]; OutX = new float[nz]; InZ = new float[nx]; OutZ = new float[nx];
             for (int k = 0; k < n; k++) ObstacleTop[k] = float.NaN;
         }
 
@@ -52,20 +53,84 @@ namespace GE.Survival.Snow
             }
         }
 
+        // S0-SNOW-MERGE step 1 (Survival_One): what crossed the window's open edges in the last step, per edge cell, in m of depth of
+        // one drift cell. In*: came in over the UPWIND open edge (index j for the X edge, i for the Z edge); Out*: went out over the
+        // DOWNWIND open edge. SnowField takes In from the cells just outside upwind and gives Out to the cells just outside downwind,
+        // so a window loses and makes no snow. Supply*: the most the cell just outside upwind can give (m of depth), null = unlimited.
+        public readonly float[] InX, InZ, OutX, OutZ; public float[] SupplyX, SupplyZ;
+        public float WentOutOverEdge;        // snow passed out over open edges (m of depth x cells), for the checks
+        public int StepSX { get; private set; } = 1; public int StepSZ { get; private set; } = 1; // the last step's wind signs
+        public bool StepInX { get; private set; } public bool StepInZ { get; private set; }  // the last step let snow in over X / Z
+
         // dt: game seconds. windToward: unit xz direction the wind blows to. windMs: open-ground wind. fallMs: new snow, m per s.
         public void Step(DriftSettings s, float dt, Vector2 windToward, float windMs, float fallMs)
         {
             if (dt <= 0f) return;
-            int n = Nx * Nz;
-            var dir = windToward.sqrMagnitude > 1e-6f ? windToward.normalized : Vector2.up;
-            float holdTan = Mathf.Tan(Mathf.Clamp(s.fallHoldDeg, 1f, 89f) * Mathf.Deg2Rad);
+            Begin(s, dt, windToward, windMs, fallMs);
+            while (!Work(int.MaxValue)) { }
+        }
 
-            // 0. new snow
-            if (fallMs > 0f) for (int k = 0; k < n; k++) if (!Blocked[k] && GroundSlope[k] < holdTan) Snow[k] += fallMs * dt;
+        // ---- the same step spread over frames (S0-SNOW-MERGE: under 2 ms a frame) ----
+        // Begin, then Work(rows) every frame until it returns true. A unit of work is one row (or one row's worth of the sweep).
+        // The phases run in the same order as one Step, so a sliced step gives exactly the same snow.
+        public bool Busy => phase != Phase.Idle;
+        enum Phase { Idle, Fall, Shelter, SweepStart, Sweep, Relax1, Relax2 }
+        Phase phase; int row; DriftSettings ps; float pdt, pwind, pfall, holdTan, fullTan, keep, wx, wz; Vector2 pdir; int sx, sz;
 
-            // 1 + 2. shelter and what the wind can carry
-            float fullTan = Mathf.Tan(Mathf.Clamp(s.shelterFullDeg, 0.5f, 80f) * Mathf.Deg2Rad);
-            for (int j = 0; j < Nz; j++) for (int i = 0; i < Nx; i++)
+        public void Begin(DriftSettings s, float dt, Vector2 windToward, float windMs, float fallMs)
+        {
+            ps = s; pdt = dt; pwind = windMs; pfall = fallMs;
+            pdir = windToward.sqrMagnitude > 1e-6f ? windToward.normalized : Vector2.up;
+            holdTan = Mathf.Tan(Mathf.Clamp(s.fallHoldDeg, 1f, 89f) * Mathf.Deg2Rad);
+            fullTan = Mathf.Tan(Mathf.Clamp(s.shelterFullDeg, 0.5f, 80f) * Mathf.Deg2Rad);
+            keep = Mathf.Clamp01(s.wallStayShare);
+            float ax = Mathf.Abs(pdir.x), az = Mathf.Abs(pdir.y); wx = ax / (ax + az); wz = az / (ax + az);
+            sx = pdir.x > 0f ? 1 : -1; sz = pdir.y > 0f ? 1 : -1; StepSX = sx; StepSZ = sz;
+            Array.Clear(InX, 0, InX.Length); Array.Clear(InZ, 0, InZ.Length); Array.Clear(OutX, 0, OutX.Length); Array.Clear(OutZ, 0, OutZ.Length);
+            phase = fallMs > 0f ? Phase.Fall : Phase.Shelter; row = 0;
+        }
+        public void Abort() { phase = Phase.Idle; }
+
+        // do up to `units` rows of work; true = the step is done
+        public bool Work(int units)
+        {
+            while (units > 0 && phase != Phase.Idle)
+            {
+                switch (phase)
+                {
+                    case Phase.Fall: // 0. new snow
+                        for (int i = 0; i < Nx; i++) { int k = Index(i, row); if (!Blocked[k] && GroundSlope[k] < holdTan) Snow[k] += pfall * pdt; }
+                        if (++row >= Nz) { phase = Phase.Shelter; row = 0; }
+                        break;
+                    case Phase.Shelter: // 1 + 2. shelter and what the wind can carry
+                        ShelterRow(row);
+                        if (++row >= Nz) { phase = Phase.SweepStart; row = 0; }
+                        break;
+                    case Phase.SweepStart: SweepStart(); phase = Phase.Sweep; row = 0; break;
+                    case Phase.Sweep: // 3. the sweep, upwind to downwind, Nx cells a unit
+                        {
+                            int o1 = Mathf.Min(order.Length, row + Nx);
+                            for (int o = row; o < o1; o++) SweepCell(order[o]);
+                            row = o1; if (row >= order.Length) { phase = Phase.Relax1; row = 0; }
+                        }
+                        break;
+                    case Phase.Relax1: case Phase.Relax2: // 4. slide what is too steep (two relaxing passes)
+                        {
+                            float rise = Mathf.Tan(Mathf.Clamp(ps.reposeDeg, 5f, 85f) * Mathf.Deg2Rad) * Cell;
+                            RelaxRow(row, rise);
+                            if (++row >= Nz) { row = 0; phase = phase == Phase.Relax1 ? Phase.Relax2 : Phase.Idle; }
+                        }
+                        break;
+                }
+                units--;
+            }
+            return phase == Phase.Idle;
+        }
+
+        void ShelterRow(int j)
+        {
+            var s = ps; var dir = pdir;
+            for (int i = 0; i < Nx; i++)
             {
                 int k = Index(i, j);
                 if (Blocked[k]) { Shelter[k] = 1f; Carry[k] = 0f; continue; }
@@ -78,52 +143,75 @@ namespace GE.Survival.Snow
                 }
                 float shelter = Mathf.Clamp01(best / fullTan);
                 float up = (TopAt(i + dir.x, j + dir.y, out _) - TopAt(i - dir.x, j - dir.y, out _)) / (2f * Cell); // rise along the wind
-                float u = windMs * (1f - shelter) * (1f + s.windwardBoost * Mathf.Max(0f, up));
+                float u = pwind * (1f - shelter) * (1f + s.windwardBoost * Mathf.Max(0f, up));
                 float over = Mathf.Max(0f, u - s.thresholdMs);
                 Shelter[k] = shelter; Carry[k] = s.carryPerMs3 * over * over * over;
             }
+        }
 
-            // 3. the sweep, upwind to downwind
-            Order(dir);
-            Array.Clear(Flow, 0, n);
-            float ax = Mathf.Abs(dir.x), az = Mathf.Abs(dir.y), wx = ax / (ax + az), wz = az / (ax + az);
-            int sx = dir.x > 0f ? 1 : -1, sz = dir.y > 0f ? 1 : -1;
-            float keep = Mathf.Clamp01(s.wallStayShare);
-            // open upwind edges: the air arriving there already carries snow
+        void SweepStart()
+        {
+            Order(pdir);
+            Array.Clear(Flow, 0, Flow.Length);
+            // open upwind edges: the air arriving there already carries snow (taken from the snow beyond: Supply, In)
             bool inX = sx > 0 ? OpenXMin : OpenXMax, inZ = sz > 0 ? OpenZMin : OpenZMax;
-            if (inX && wx > 0f) { int ei = sx > 0 ? 0 : Nx - 1; for (int j = 0; j < Nz; j++) { int k = Index(ei, j); if (Blocked[k]) continue; float q = Carry[k] * wx; Flow[k] += q; CameInOverEdge += q * dt / Cell; } }
-            if (inZ && wz > 0f) { int ej = sz > 0 ? 0 : Nz - 1; for (int i = 0; i < Nx; i++) { int k = Index(i, ej); if (Blocked[k]) continue; float q = Carry[k] * wz; Flow[k] += q; CameInOverEdge += q * dt / Cell; } }
-            for (int o = 0; o < n; o++)
+            StepInX = inX && wx > 0f; StepInZ = inZ && wz > 0f;
+            if (StepInX)
             {
-                int k = order[o];
-                int i = k % Nx, j = k / Nx, tx = i + sx, tz = j + sz;
-                if (Blocked[k]) { Pass(k, i, j, tx, tz, Flow[k], wx, wz, dt); continue; } // over the wall: no landing on it
-                float qin = Flow[k], avail = qin + Snow[k] * Cell / dt;
-                float qout = Mathf.Min(Carry[k], avail);
-                // a share of what heads into the wall stops in front of it; the rest is blown over it
-                float stay = 0f;
-                if (wx > 0f && tx >= 0 && tx < Nx && Blocked[Index(tx, j)]) stay += wx * keep;
-                if (wz > 0f && tz >= 0 && tz < Nz && Blocked[Index(i, tz)]) stay += wz * keep;
-                float sent = qout * (1f - stay);
-                Snow[k] = Mathf.Max(0f, Snow[k] + (qin - sent) * dt / Cell);
-                Pass(k, i, j, tx, tz, sent, wx, wz, dt);
+                int ei = sx > 0 ? 0 : Nx - 1;
+                for (int j = 0; j < Nz; j++)
+                {
+                    int k = Index(ei, j); if (Blocked[k]) continue;
+                    float q = Carry[k] * wx; if (SupplyX != null) q = Mathf.Min(q, Mathf.Max(0f, SupplyX[j]) * Cell / pdt);
+                    Flow[k] += q; float m = q * pdt / Cell; InX[j] += m; CameInOverEdge += m;
+                }
             }
+            if (StepInZ)
+            {
+                int ej = sz > 0 ? 0 : Nz - 1;
+                for (int i = 0; i < Nx; i++)
+                {
+                    int k = Index(i, ej); if (Blocked[k]) continue;
+                    float q = Carry[k] * wz; if (SupplyZ != null) q = Mathf.Min(q, Mathf.Max(0f, SupplyZ[i]) * Cell / pdt);
+                    Flow[k] += q; float m = q * pdt / Cell; InZ[i] += m; CameInOverEdge += m;
+                }
+            }
+        }
 
-            // 4. slide what is too steep
-            float rise = Mathf.Tan(Mathf.Clamp(s.reposeDeg, 5f, 85f) * Mathf.Deg2Rad) * Cell;
-            Relax(rise); Relax(rise);
+        void SweepCell(int k)
+        {
+            float dt = pdt;
+            int i = k % Nx, j = k / Nx, tx = i + sx, tz = j + sz;
+            if (Blocked[k]) { Pass(k, i, j, tx, tz, Flow[k], wx, wz, dt); return; } // over the wall: no landing on it
+            float qin = Flow[k], avail = qin + Snow[k] * Cell / dt;
+            float qout = Mathf.Min(Carry[k], avail);
+            // a share of what heads into the wall stops in front of it; the rest is blown over it
+            float stay = 0f;
+            if (wx > 0f && tx >= 0 && tx < Nx && Blocked[Index(tx, j)]) stay += wx * keep;
+            if (wz > 0f && tz >= 0 && tz < Nz && Blocked[Index(i, tz)]) stay += wz * keep;
+            float sent = qout * (1f - stay);
+            Snow[k] = Mathf.Max(0f, Snow[k] + (qin - sent) * dt / Cell);
+            Pass(k, i, j, tx, tz, sent, wx, wz, dt);
         }
 
         void Pass(int k, int i, int j, int tx, int tz, float q, float wx, float wz, float dt)
         {
             if (q <= 0f) return;
-            if (wx > 0f) { if (tx >= 0 && tx < Nx) Flow[Index(tx, j)] += q * wx; else LostOffEdge += q * wx * dt / Cell; }
-            if (wz > 0f) { if (tz >= 0 && tz < Nz) Flow[Index(i, tz)] += q * wz; else LostOffEdge += q * wz * dt / Cell; }
+            if (wx > 0f)
+            {
+                if (tx >= 0 && tx < Nx) Flow[Index(tx, j)] += q * wx;
+                else { float m = q * wx * dt / Cell; if (tx >= Nx ? OpenXMax : OpenXMin) { OutX[j] += m; WentOutOverEdge += m; } else LostOffEdge += m; }
+            }
+            if (wz > 0f)
+            {
+                if (tz >= 0 && tz < Nz) Flow[Index(i, tz)] += q * wz;
+                else { float m = q * wz * dt / Cell; if (tz >= Nz ? OpenZMax : OpenZMin) { OutZ[i] += m; WentOutOverEdge += m; } else LostOffEdge += m; }
+            }
         }
 
-        void Relax(float maxRise)
+        void RelaxRow(int j, float maxRise)
         {
-            for (int j = 0; j < Nz; j++) for (int i = 0; i < Nx; i++)
+            for (int i = 0; i < Nx; i++)
             {
                 int k = Index(i, j); if (Blocked[k]) continue;
                 if (i + 1 < Nx) Slide(k, Index(i + 1, j), maxRise);

@@ -63,6 +63,8 @@ namespace GE.Survival.Snow
         [Tooltip("A drift cell's change is redrawn only once it adds up to this, m (the layer itself is always current)")] public float writeStep = 0.01f;
         [Tooltip("S0-SNOW-MERGE: the drift runs on a window this far around the player, m (0 = the whole valley, as Survival_Snow)")] [Min(0f)] public float windowRadius = 0f;
         [Tooltip("S0-SNOW-MERGE: drift cells outside the window looked at per frame to catch up with the snowfall")] [Min(0)] public int catchUpCellsPerFrame = 256;
+        [Tooltip("S0-SNOW-MERGE: snow blown over the window's open edges is taken from / given to this far of snow beyond the edge, m")] [Min(1f)] public float edgeBandM = 60f;
+        [Tooltip("S0-SNOW-MERGE: spread each drift step over frames, at most this many ms of it a frame (0 = the whole step at once, as Survival_Snow)")] [Min(0f)] public float sliceBudgetMs = 0f;
     }
 
     [Serializable]
