@@ -122,6 +122,7 @@ namespace GE.Survival.Snow
             // the number at the player's chest
             var p = valley.Player.transform.position;
             Now = ReadingAt(p);
+            valley.Player.Wind = WindToward * Now.WindMs; // MOVE-LOAD: the wind the body walks in (shelter counted)
             // SNOW-UI-1: the HUD shows a few seconds' average, not the raw number every frame
             float now = Time.unscaledTime; avgFelt.Window = avgOpen.Window = avgHere.Window = settings.hud.averageSeconds;
             float prev = float.IsNaN(smoothFelt) ? Now.FeltC : smoothFelt;
@@ -378,7 +379,7 @@ namespace GE.Survival.Snow
             if (r.ChillC > 1f) s.Append("wind chill −").Append(Mathf.RoundToInt(r.ChillC)).Append("°   ");
             if (r.HeatC > 0.5f) s.Append("fire +").Append(Mathf.RoundToInt(r.HeatC)).Append("°   ");
             signs.text = s.ToString();
-            info.text = $"{Weather.Kind.ToString().ToLower()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm" + (valley.Player.CrustHere >= 0.01f ? $" on {valley.Player.CrustHere * 100f:0} cm crust" : "");
+            info.text = $"{Weather.Kind.ToString().ToLower()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm" + (valley.Player.CrustHere >= 0.01f ? $" on {valley.Player.CrustHere * 100f:0} cm crust" : "") + (string.IsNullOrEmpty(valley.Player.MoveNote) ? "" : "   " + valley.Player.MoveNote);
         }
     }
 }
