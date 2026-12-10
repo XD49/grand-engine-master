@@ -52,5 +52,27 @@ namespace GE.Survival.Core.Tests
                 Assert.Greater(Vector3.Cross(p1 - p0, p2 - p0).y, 0f, "triangle " + k / 3 + " faces up (clockwise from above)");
             }
         }
+
+        // SMOOTH-1 add-on: a strike rebuilds only the chunks its own edit marked; chunks the drift queued wait for their budget
+        [Test] public void AStrikeRebuildsOnlyTheChunksItChanged()
+        {
+            var g = Flat(41, 0.3f); var go = new GameObject("chunks");
+            try
+            {
+                var ch = go.AddComponent<GroundChunks>();
+                ch.Build(g, 5f, new LookSettings(), new Material(Shader.Find("Hidden/InternalErrorShader"))); // 10 cells a chunk: 4 x 4
+                Assert.AreEqual(16, ch.ChunksX * ch.ChunksZ);
+                for (int q = 0; q < 6; q++) g.SetSnow(35, 2 + q * 6, 0.1f, 0f);    // the drift's queue, far from the strike
+                int queued = ch.Waiting; Assert.Greater(queued, 0);
+                int before = ch.Rebuilds;
+                ch.BeginTrack(); g.SetSnow(5, 5, 0.05f, 0f); int built = ch.FlushTracked();
+                Assert.AreEqual(1, built, "a cell inside one chunk rebuilds that chunk only");
+                Assert.AreEqual(before + 1, ch.Rebuilds);
+                Assert.AreEqual(queued, ch.Waiting, "the queued chunks are still waiting for the per-frame budget");
+                ch.BeginTrack(); g.SetSnow(35, 2, 0.05f, 0f); Assert.AreEqual(1, ch.FlushTracked(), "a queued chunk the strike touches is rebuilt now");
+                Assert.AreEqual(queued - 1, ch.Waiting);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
     }
 }

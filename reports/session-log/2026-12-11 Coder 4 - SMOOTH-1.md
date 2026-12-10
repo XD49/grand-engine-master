@@ -73,3 +73,29 @@ The snow is unchanged: 115 in calm, 193 in CLEAR. The edge saw teeth are gone in
 - all triangles face up
 
 The existing `FirmGroundTests` (drawn and firm meshes share triangles) and `ChunkMeshesMeetWithoutASeam` are still in the suite.
+
+## Add-on: one scoop rebuilt 14 chunks (Lead's defect 4)
+
+### Cons first
+- **A chunk is still 64x64 cells, about 3.5-5 ms to rebuild on this PC.** A scoop on a chunk edge rebuilds 2 chunks, about 7-10 ms. That may be 2x on the laptop. Smaller chunks (32) would cut that to roughly a quarter, but they mean 4x the draws. Not done; I can do it if you want.
+- **Chunks that the drift, snowfall or fire queued now stay on the per-frame budget** of 2 chunks a frame. Under a heavy drift they can trail by a few frames, as before. A strike no longer clears them at once.
+
+### Cause
+`Dig2Rig.StrikeNow` called `GroundChunks.Flush()`, which rebuilds every dirty chunk. That included all the chunks the drift, snowfall and fire had queued for the per-frame budget. On the laptop with drift running there were 14 of them: 14 × 8192 = 114,688 tris, 81 ms.
+
+### Fix
+A strike now tracks the chunks its own edit marks (`BeginTrack` / `FlushTracked`) and rebuilds only those. The queue keeps draining at its budget; checked: 19 queued drain to 0 within 3 s.
+
+### Swing cost in Survival_Fire (`SmoothTools.Swing`, 6 scoops with the drift and fire running; scoops 3-5 with 12 far chunks queued first)
+
+| | per scoop | rebuilt with 3 chunks queued | rebuilt with 19 chunks queued |
+|---|---|---|---|
+| before | median 7.4 ms, worst 23.7 ms | 4 chunks (32,768 tris) | — |
+| after | median 3.9 ms, worst 9.6 ms | — | 1 chunk (8192 tris), 3.5 ms |
+
+The old code would have rebuilt all 20 queued chunks, about 90 ms.
+
+### Test
+`SmoothDrawTests.AStrikeRebuildsOnlyTheChunksItChanged`:
+- 1 chunk is rebuilt and the queue stays.
+- A queued chunk that the strike touches is rebuilt at once.

@@ -481,9 +481,10 @@ namespace GE.Survival.Dig2
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
             int chunkRebuilds = valley.Chunks.Rebuilds;
+            valley.Chunks.BeginTrack(); // SMOOTH-1: rebuild only the chunks this strike changed; the drift's queue keeps its budget
             var p = Do(op); LastPlan = p; Strikes++;
             LastRulesMs = (float)sw.Elapsed.TotalMilliseconds;
-            valley.Chunks.Flush(); LastChunkMs = (float)sw.Elapsed.TotalMilliseconds - LastRulesMs;
+            valley.Chunks.FlushTracked(); LastChunkMs = (float)sw.Elapsed.TotalMilliseconds - LastRulesMs;
             FineMesh.Flush(); LastFineMs = FineMesh.LastFlushMs;
             LastStrikeMs = (float)sw.Elapsed.TotalMilliseconds;
             LastChunksRebuilt = valley.Chunks.Rebuilds - chunkRebuilds;

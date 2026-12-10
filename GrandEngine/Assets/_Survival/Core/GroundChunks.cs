@@ -70,7 +70,7 @@ namespace GE.Survival.Core
         {
             int cx0 = Mathf.Clamp((i0 - 1) / CellsPerChunk, 0, ChunksX - 1), cx1 = Mathf.Clamp((i1 + 1) / CellsPerChunk, 0, ChunksX - 1);
             int cz0 = Mathf.Clamp((j0 - 1) / CellsPerChunk, 0, ChunksZ - 1), cz1 = Mathf.Clamp((j1 + 1) / CellsPerChunk, 0, ChunksZ - 1);
-            for (int cz = cz0; cz <= cz1; cz++) for (int cx = cx0; cx <= cx1; cx++) dirty.Add(cz * ChunksX + cx);
+            for (int cz = cz0; cz <= cz1; cz++) for (int cx = cx0; cx <= cx1; cx++) Mark(cz * ChunksX + cx);
         }
 
         // S0-SNOW-MERGE: the most chunks rebuilt per frame by LateUpdate (0 = all of them, as before), nearest Focus first.
@@ -103,11 +103,25 @@ namespace GE.Survival.Core
             {
                 int ii = i + di, jj = j + dj; if (!Data.InRange(ii, jj)) continue;
                 int cx = Mathf.Min(ii / CellsPerChunk, ChunksX - 1), cz = Mathf.Min(jj / CellsPerChunk, ChunksZ - 1);
-                dirty.Add(cz * ChunksX + cx);
-                if (ii % CellsPerChunk == 0 && cx > 0) dirty.Add(cz * ChunksX + cx - 1);
-                if (jj % CellsPerChunk == 0 && cz > 0) dirty.Add((cz - 1) * ChunksX + cx);
-                if (ii % CellsPerChunk == 0 && jj % CellsPerChunk == 0 && cx > 0 && cz > 0) dirty.Add((cz - 1) * ChunksX + cx - 1);
+                Mark(cz * ChunksX + cx);
+                if (ii % CellsPerChunk == 0 && cx > 0) Mark(cz * ChunksX + cx - 1);
+                if (jj % CellsPerChunk == 0 && cz > 0) Mark((cz - 1) * ChunksX + cx);
+                if (ii % CellsPerChunk == 0 && jj % CellsPerChunk == 0 && cx > 0 && cz > 0) Mark((cz - 1) * ChunksX + cx - 1);
             }
+        }
+
+        // SMOOTH-1: a player's edit (a scoop, a swing) rebuilds only the chunks it marked itself. Before, the strike called Flush()
+        // and paid for every chunk the drift, snowfall or fire had queued for the per-frame budget too (81 ms, 14 chunks, laptop).
+        readonly HashSet<int> tracked = new HashSet<int>(); bool tracking;
+        void Mark(int n) { dirty.Add(n); if (tracking) tracked.Add(n); }
+        public void BeginTrack() { tracked.Clear(); tracking = true; }
+        public int FlushTracked()
+        {
+            tracking = false; int built = 0; float t0 = Time.realtimeSinceStartup;
+            foreach (var n in tracked) if (dirty.Remove(n)) { Rebuild(n % ChunksX, n / ChunksX); Rebuilds++; built++; }
+            tracked.Clear();
+            if (built > 0) LastRebuildMs = (Time.realtimeSinceStartup - t0) * 1000f;
+            return built;
         }
 
         // rebuild what changed now (the checks call it; LateUpdate calls it every frame)

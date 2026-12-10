@@ -21,12 +21,14 @@ namespace GE.Survival.Smooth.EditorTools
         public static void Before() { tag = "before"; Start(); }
         public static void After() { tag = "after"; Start(); }
         public static void Both() { tag = "both"; Start(); }
+        // the cost of one shovel scoop (and its throw) in Survival_Fire, with the drift and the fire running as in play
+        public static void Swing() { tag = "swing"; Start(); }
         static void Start()
         {
             running = true; errors = 0; System.IO.Directory.CreateDirectory(Stills);
             Application.logMessageReceived += OnLog;
-            EditorSceneManager.OpenScene("Assets/_Survival/Scenes/Survival_One.unity");
-            job = Run(); t0 = EditorApplication.timeSinceStartup;
+            EditorSceneManager.OpenScene(tag == "swing" ? "Assets/_Survival/Scenes/Survival_Fire.unity" : "Assets/_Survival/Scenes/Survival_One.unity");
+            job = tag == "swing" ? SwingRun() : Run(); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -147,6 +149,33 @@ namespace GE.Survival.Smooth.EditorTools
             var mr = ch.GetComponentInChildren<MeshRenderer>();
             var kl = new List<string>(); foreach (var kv in kinds) kl.Add($"{kv.Key} {kv.Value}");
             Debug.Log($"SMOOTH {tag} bare points within 10 m: {bare} ({string.Join(", ", kl)}); one: ground colour {GroundChunks.GroundColourAt(g, look, bp.x, bp.y)}, cover {GroundChunks.CoverAt(g, look, bp.x, bp.y):0.00}, ice {g.IceAt(bp.x, bp.y):0.00}; chunk shader {(mr ? mr.sharedMaterial.shader.name : "none")}, Tint {(mr ? mr.sharedMaterial.GetColor("_Tint").ToString() : "")}");
+        }
+
+        static IEnumerator SwingRun()
+        {
+            float give = Time.realtimeSinceStartup + 120f;
+            GE.Survival.Dig2.Dig2Rig rig = null;
+            while ((O == null || !O.Ready || (rig = Object.FindAnyObjectByType<GE.Survival.Dig2.Dig2Rig>()) == null || !rig.Ready) && Time.realtimeSinceStartup < give) yield return null;
+            if (rig == null || !rig.Ready) { Debug.Log("SMOOTH swing: no ready Dig2Rig in Survival_Fire"); Done(false); yield break; }
+            var o = O; var v = o.Valley; var ch = v.Chunks; o.InputOn = false; v.Input.enabled = false;
+            yield return Settle(10f); // the drift, snowfall and the fire run as in play
+            var pl = v.Player.transform; var fwd = new Vector2(pl.forward.x, pl.forward.z).normalized; var at0 = new Vector2(pl.position.x, pl.position.z);
+            var ms = new List<float>(); var chunks = new List<int>(); var tris = new List<int>(); var waiting = new List<int>(); int taken = 0;
+            for (int k = 0; k < 6; k++)
+            {
+                var at = at0 + fwd * 2.5f + new Vector2(-fwd.y, fwd.x) * (k - 2.5f) * 0.8f;
+                // scoops 3-5: queue 12 far chunks first, as the drift and snowfall do on the laptop; a scoop must not pay for them
+                if (k >= 3) for (int q = 0; q < 12; q++) ch.Touch((q % ch.ChunksX) * ch.CellsPerChunk + 1, (ch.ChunksZ - 1 - q / ch.ChunksX) * ch.CellsPerChunk + 1);
+                waiting.Add(ch.Waiting);
+                var p = rig.StrikeOp(new GE.Survival.Dig2.DigOp { Tool = GE.Survival.Dig2.Dig2Tool.Shovel, At = at, Throw = Vector2.right, Radius = rig.ShovelRadius, Depth = rig.ShovelDepth, Target = rig.BladeCapacity });
+                if (!p.Empty) taken++;
+                ms.Add(rig.LastStrikeMs); chunks.Add(rig.LastChunksRebuilt); tris.Add(rig.LastTris);
+                Debug.Log($"SMOOTH swing {k}: {rig.LastStrikeMs:0.0} ms (rules {rig.LastRulesMs:0.0}, land {rig.LastChunkMs:0.0}, fine {rig.LastFineMs:0.0}), {rig.LastChunksRebuilt} chunks / {rig.LastTris} tris rebuilt, {waiting[k]} chunks waiting before, took snow {!p.Empty}");
+                yield return Settle(0.6f);
+            }
+            { int w0 = ch.Waiting, f0 = Time.frameCount; float r0 = Time.realtimeSinceStartup; yield return Settle(3f);
+              Debug.Log($"SMOOTH swing queue: {w0} waiting, after {Time.frameCount - f0} frames / {Time.realtimeSinceStartup - r0:0.0} s: {ch.Waiting} waiting (budget {ch.MaxRebuildsPerFrame} a frame, timeScale {Time.timeScale})"); }
+            Debug.Log($"SMOOTH swing summary: median {Median(new List<float>(ms)):0.0} ms, worst {Mathf.Max(ms.ToArray()):0.0} ms; chunks rebuilt per scoop {string.Join(",", chunks)}; {taken}/6 scoops took snow");
         }
     }
 }
