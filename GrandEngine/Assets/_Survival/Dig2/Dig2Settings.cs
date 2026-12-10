@@ -74,6 +74,7 @@ namespace GE.Survival.Dig2
         [Tooltip("Radius of one scoop, m")] public float radius = 0.3f;
         [Tooltip("Snow taken at the scoop centre, m")] public float depth = 0.22f;
         [Tooltip("Scoop shape (smaller = a flatter, square-ish cut)")] [Range(0.1f, 2f)] public float bowl = 0.25f;
+        [Tooltip("JOB 3: share of the bite that comes away from packed crust (loose snow comes away whole); the pick is for hard ground")] [Range(0.05f, 1f)] public float packedTake = 0.25f;
         [Tooltip("The snow is thrown this far to the side (the player's right), m")] public float throwDistance = 1.15f;
         [Tooltip("Radius of the heap one scoop makes, m")] public float pileRadius = 0.55f;
         [Header("S0-DIG-3: press = scoop, release = throw")]
@@ -144,7 +145,7 @@ namespace GE.Survival.Dig2
         public float shapeWindUp = 0.3f, shapeStrike = 0.06f, shapeRecover = 0.3f;
 
         [Tooltip("Reach of the tools from the chest, m")] public float reach = 4f;
-        [Tooltip("LEVEL-PACK2: with a dig tool the camera looks down at most this far, deg (keeps the over-the-shoulder framing; the nearest aim is then ~1.6 m ahead)")] public float camPitchCapDeg = 48f;
+        [Tooltip("LEVEL-PACK2: with a dig tool the camera looks down at most this far, deg (keeps the over-the-shoulder framing; the nearest aim is then ~1.6 m ahead)")] public float camPitchCapDeg = 40f;
         [Tooltip("The body turns to face the swing at this speed, deg/s")] public float faceTurnDeg = 540f;
     }
 }

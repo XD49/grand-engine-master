@@ -42,7 +42,7 @@ namespace GE.Survival.Snow.Tests
         public void Wind_CalmHidesShelter_ShelterShowsBeforeAndAfter()
         {
             var s = new SnowHudSettings();
-            Assert.AreEqual("calm", SnowHud.Wind(s, 0.4f, 0.1f, "from the left"));             // near calm: no shelter, no number
+            Assert.AreEqual("no wind", SnowHud.Wind(s, 0.4f, 0.1f, "from the left"));             // near calm: no shelter, no number
             Assert.AreEqual("wind 8 m/s from the left", SnowHud.Wind(s, 8.2f, 7.9f, "from the left"));
             Assert.AreEqual("wind 8 → 3 m/s from the left", SnowHud.Wind(s, 8.2f, 2.9f, "from the left"));
             Assert.AreEqual("wind 13 m/s from the right", SnowHud.Wind(s, 15.1f, 12.9f, "from the right")); // a 15% cut is not worth a readout

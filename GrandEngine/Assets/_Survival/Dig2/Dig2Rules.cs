@@ -15,6 +15,7 @@ namespace GE.Survival.Dig2
         public float SnowTaken, SnowPiled;    // m3 of snow
         public readonly List<PackDelta> Packs = new List<PackDelta>();
         public float SnowPacked, PackedGained; // LEVEL-PACK: m3 of loose snow pressed in place, m3 of packed snow it became
+        public float PackedTaken;             // JOB 3: m3 of the snow taken that came off the packed crust
         public float CentreCut;               // metres taken at the deepest point
         public float GroundShare = 1f;        // share of the pick's bite left for the ground after the snow (1 = no snow)
         public int Blocked, Limited;
@@ -67,12 +68,15 @@ namespace GE.Survival.Dig2
 
         // S0-DIG-3, press: one scoop onto the blade. Takes up to `depth` at the centre under a bowl of radius R (volume-true), but
         // never more than `room` m3 (what the blade still holds): then the scoop is shallower. The snow is on the blade (p.SnowTaken).
-        public static Plan Scoop(IDigField snow, Vector2 c, float R, float depth, float bowl, float room)
+        // JOB 3 (Lead): a snow shovel takes loose snow easily and packed crust slowly: of the bite that reaches the packed part,
+        // only `packedTake` of it comes away (0.25 = a quarter per scoop). The pick is the tool for hard ground. Fields that do not
+        // keep a packed part (the fine layer) take it all, as before.
+        public static Plan Scoop(IDigField snow, Vector2 c, float R, float depth, float bowl, float room, float packedTake = 1f)
         {
             var p = new Plan();
             if (room <= 1e-5f) return p;
             float full = depth * BowlVolume(R, bowl);
-            TakeSnow(snow, c, R, depth * Mathf.Min(1f, room / Mathf.Max(1e-6f, full)), bowl, p);
+            TakeSnow(snow, c, R, depth * Mathf.Min(1f, room / Mathf.Max(1e-6f, full)), bowl, p, packedTake);
             return p;
         }
 
@@ -102,8 +106,9 @@ namespace GE.Survival.Dig2
         }
 
         // takes snow under a bowl of the given radius/depth, volume-true; adds to p.SnowTaken
-        static void TakeSnow(IDigField f, Vector2 c, float R, float depth, float bowl, Plan p)
+        static void TakeSnow(IDigField f, Vector2 c, float R, float depth, float bowl, Plan p, float packedTake = 1f)
         {
+            var pf = packedTake < 1f ? f as IPackField : null;
             float a = f.Spacing * f.Spacing, Rs = SampleRadius(R, f.Spacing);
             f.Near(c, Rs, near); float sum = 0f;
             foreach (var q in near) sum += Bowl(Vector2.Distance(new Vector2(q.X, q.Z), c), Rs, bowl);
@@ -114,6 +119,12 @@ namespace GE.Survival.Dig2
                 float w = Bowl(Vector2.Distance(new Vector2(q.X, q.Z), c), Rs, bowl); if (w <= 0f) continue;
                 float take = Mathf.Min(f.Snow(q.Key), Mathf.Min(depth * 1.25f, w * scale));
                 if (take <= 1e-5f) continue;
+                if (pf != null)
+                {
+                    float tl = Mathf.Min(pf.Loose(q.Key), take), tp = Mathf.Min(pf.Packed(q.Key), (take - tl) * Mathf.Clamp01(packedTake));
+                    if (tl + tp > 1e-6f) { p.Packs.Add(new PackDelta { F = pf, K = q.Key, Loose = -tl, Packed = -tp }); p.SnowTaken += (tl + tp) * a; p.PackedTaken += tp * a; }
+                    continue;
+                }
                 p.Add(f, q.Key, 0f, -take); p.SnowTaken += take * a;
             }
         }

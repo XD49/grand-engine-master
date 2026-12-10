@@ -459,7 +459,7 @@ namespace GE.Survival.Dig2
                 case Dig2Tool.Shovel:
                     if (op.Act == DigAct.Throw) return Dig2Rules.Throw(Fine.SnowField, op.At, Load, op.Radius > 0f ? op.Radius : s.shovel.pileRadius);
                     if (op.Radius <= 0f) return Dig2Rules.Shovel(Fine.SnowField, op.At, op.Throw, s.shovel); // S0-DIG-2 one-shot (its checks)
-                    return Dig2Rules.Scoop(Fine.SnowField, op.At, op.Radius, op.Depth, s.shovel.bowl, op.Target - Load);
+                    return Dig2Rules.Scoop(Fine.SnowField, op.At, op.Radius, op.Depth, s.shovel.bowl, op.Target - Load, s.shovel.packedTake);
                 case Dig2Tool.Pick:
                     return Dig2Rules.Pick(Fine.GroundField, Fine.SnowField, op.At, op.Throw, s.pick, op.Radius > 0f ? op.Radius : s.pick.radius, op.Depth > 0f ? op.Depth : s.pick.depth);
                 case Dig2Tool.Raise: return Dig2Rules.Raise(Fine.GroundField, op.At, op.Radius, op.Depth > 0f ? op.Depth : s.shape.raiseVolume, s.pick, Soil);

@@ -61,6 +61,37 @@ namespace GE.Survival.Dig2.Tests
             Assert.AreEqual(looseTaken * Cell * Cell, p.SnowPacked, 1e-4f); Assert.AreEqual(p.SnowPacked * sh.levelPackKeep, p.PackedGained, 1e-5f);
         }
 
+        // ---- JOB 3: the shovel takes loose snow easily, packed crust slowly ----
+        [Test] public void ShovelTakesLooseWholeButOnlyAQuarterOfThePackedCrust()
+        {
+            var sv = new ShovelSettings(); var c = new Vector2(5f, 5f);
+            // 5 cm loose on 15 cm crust: a 22 cm bite would reach 17 cm into the crust if the crust came away like loose snow
+            var gAll = Flat(21, 0.05f, 0.15f); var fAll = new CoarseField(gAll); var all = Dig2Rules.Scoop(fAll, c, sv.radius, sv.depth, sv.bowl, float.MaxValue, 1f); all.Apply();
+            var g = Flat(21, 0.05f, 0.15f); var f = new CoarseField(g); var loose0 = (float[])g.LooseLayer.Clone(); var packed0 = (float[])g.PackedLayer.Clone();
+            var p = Dig2Rules.Scoop(f, c, sv.radius, sv.depth, sv.bowl, float.MaxValue, sv.packedTake); p.Apply();
+            Assert.AreEqual(0.25f, sv.packedTake, 1e-6f, "the setting: a quarter per scoop");
+            float looseTaken = 0f, packedTaken = 0f, looseAll = 0f, packedAll = 0f;
+            for (int n = 0; n < loose0.Length; n++)
+            {
+                looseTaken += loose0[n] - g.LooseLayer[n]; packedTaken += packed0[n] - g.PackedLayer[n];
+                looseAll += loose0[n] - gAll.LooseLayer[n]; packedAll += packed0[n] - gAll.PackedLayer[n];
+            }
+            Assert.Greater(looseTaken, 0f); Assert.Greater(packedAll, 0f);
+            Assert.AreEqual(looseAll, looseTaken, 1e-5f, "the loose snow comes away whole");
+            Assert.AreEqual(packedAll * sv.packedTake, packedTaken, 1e-5f, "only a quarter of the bite into the crust comes away");
+            Assert.AreEqual((looseTaken + packedTaken) * Cell * Cell, p.SnowTaken, 1e-5f, "the load is what left the ground");
+            Assert.AreEqual(packedTaken * Cell * Cell, p.PackedTaken, 1e-5f);
+            for (int n = 0; n < loose0.Length; n++) Assert.GreaterOrEqual(g.PackedLayer[n], 0.15f * 0.75f - 1e-5f, "one scoop never cuts more than a quarter of the crust");
+        }
+
+        [Test] public void ShovelOnAllLooseSnowIsUnchanged()
+        {
+            var sv = new ShovelSettings(); var c = new Vector2(5f, 5f);
+            var g1 = Flat(21, 0.4f, 0f); var a = Dig2Rules.Scoop(new CoarseField(g1), c, sv.radius, sv.depth, sv.bowl, float.MaxValue, 1f);
+            var g2 = Flat(21, 0.4f, 0f); var b = Dig2Rules.Scoop(new CoarseField(g2), c, sv.radius, sv.depth, sv.bowl, float.MaxValue, sv.packedTake);
+            Assert.AreEqual(a.SnowTaken, b.SnowTaken, 1e-6f, "deep loose snow: a full scoop as before"); Assert.AreEqual(0f, b.PackedTaken);
+        }
+
         // ---- the shovel press ----
         static ShovelPress NewPress() => new ShovelPress { Scoop = 0.02f, CapScoops = 2.5f, GrowTime = 0.8f, Steps = 4 };
 
