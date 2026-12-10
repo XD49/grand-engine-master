@@ -10,6 +10,7 @@ namespace GE.Survival.Move
         {
             public float Speed;    // share of the mover's walk speed
             public float Effort;   // 1 = a firm walk
+            public float Plough;   // S0-MOVE-4: 0 stepping over the snow .. 1 pushing through it (ANIM's gait band)
             public bool CanRun;
             public bool Ice;       // slow to start, stop and turn
             public bool Deep;      // pushing through snow (slow to get going)
@@ -44,6 +45,10 @@ namespace GE.Survival.Move
             float ratio = Mathf.Max(0f, looseDepth) / Mathf.Max(0.05f, m.leg);
             if (looseDepth < g.bareUnder && kind == GroundKind.Ice) { t.Speed = 1f; t.Effort = 1f; t.Ice = true; return t; }
             SnowCurve(g.snow, ratio, out t.Speed, out t.Effort);
+            // S0-MOVE-4: the plough. Between stepping over the snow and pushing through it (the depth/leg band where ANIM's
+            // bodies change gait) the legs add drag of their own; walkers only (a load with mass rides or rolls)
+            t.Plough = m.massKg > 0f ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(g.ploughFrom, Mathf.Max(g.ploughFrom + 0.01f, g.ploughFull), ratio));
+            t.Speed *= Mathf.Lerp(1f, g.ploughSpeed, t.Plough); t.Effort *= Mathf.Lerp(1f, g.ploughEffort, t.Plough);
             if (looseDepth < g.bareUnder)
             {
                 if (kind == GroundKind.Rock) { t.Speed = g.rockSpeed; t.Effort = g.rockEffort; }

@@ -100,7 +100,7 @@ namespace GE.Survival.World
         {
             Focus = at;
             var want = Wanted(at, radius);
-            foreach (var k in want) if (!live.ContainsKey(k) && !jobs.ContainsKey(k)) Start(k);
+            foreach (var k in want) if (!live.ContainsKey(k) && !jobs.ContainsKey(k)) StartPiece(k);
             foreach (var k in want)
             {
                 if (!jobs.TryGetValue(k, out var j)) continue;
@@ -119,7 +119,9 @@ namespace GE.Survival.World
             return list;
         }
 
-        void Start(long k)
+        // (S0-MOVE-4: was Start(long): Unity reads any method named Start on a MonoBehaviour as its message and logs a script
+        // error on import because it takes a parameter)
+        void StartPiece(long k)
         {
             Unkey(k, out int px, out int pz);
             var snapshot = EditsAround(px, pz); int version = editVersion;
@@ -155,7 +157,7 @@ namespace GE.Survival.World
                 foreach (var k in Wanted(Focus, s.loadRadius))
                 {
                     if (live.ContainsKey(k) || jobs.ContainsKey(k)) continue;
-                    Start(k); if (++running >= s.workers) break;
+                    StartPiece(k); if (++running >= s.workers) break;
                 }
             // put ready pieces into the scene, a few per frame
             int budget = s.integratePerFrame;

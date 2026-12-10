@@ -18,7 +18,13 @@ namespace GE.Survival.Core
         // the surface drop per metre of packed snow ((1 - density) / density for the pack's density), so the untouched top of a
         // packed point is its surface + packed x this
         public float SqueezePerPacked = 1.5f;
-        public int TileCells = 8;              // ground cells per side of one fine mesh tile
+        public int TileCells = 2;              // ground cells per side of one fine mesh tile (S0-MOVE-4: 1 m, was 4 m)
+        [Tooltip("S0-MOVE-4: the most the fine mesh may spend rebuilding in one frame, ms; the rest waits for the next frames, nearest the focus first")]
+        public float BudgetMs = 3f;
+        public Vector3 Focus;                  // the tiles nearest this rebuild first (the rig sets the camera)
+        public int Waiting => dirty.Count;     // tiles still to rebuild
+        public float LastFlushMs { get; private set; } // the whole of the last frame's (budgeted) flush
+        public float LastFullFlushMs { get; private set; }
         public int Rebuilds { get; private set; }
         public float LastRebuildMs { get; private set; }
         public int PressedPoints => press.Count;
@@ -77,6 +83,8 @@ namespace GE.Survival.Core
             if (!hidden.Contains(Data.Index(i, j))) return Data.SurfaceHeight(x, z);
             return UntouchedTop(x, z) - PressAt(Mathf.RoundToInt((x - Data.Origin.x) / Fine), Mathf.RoundToInt((z - Data.Origin.y) / Fine));
         }
+        // S0-MOVE-4: how far the snow at the nearest fine point was pressed below its untouched top (0 = not trodden)
+        public float PressDepth(float x, float z) => Data == null ? 0f : PressAt(Mathf.RoundToInt((x - Data.Origin.x) / Fine), Mathf.RoundToInt((z - Data.Origin.y) / Fine));
         public float PressAt(int fi, int fj) => press.TryGetValue(Key(fi, fj), out var p) ? p : 0f;
         static long Key(int fi, int fj) => ((long)fi << 32) | (uint)fj;
 
@@ -120,15 +128,15 @@ namespace GE.Survival.Core
             long k = Key(fi, fj);
             if (press.TryGetValue(k, out var had) && had >= want - 0.002f) return false;
             press[k] = want;
-            // every ground point within one cell is drawn by the fine mesh from now on (so a cell holding a press is fully fine)
-            Data.Nearest(px, pz, out int i, out int j);
-            for (int dj = -2; dj <= 2; dj++) for (int di = -2; di <= 2; di++)
-            {
-                int ii = i + di, jj = j + dj; if (!Data.InRange(ii, jj)) continue;
-                float ex = Data.Origin.x + ii * Data.Cell - px, ez = Data.Origin.y + jj * Data.Cell - pz;
-                if (ex * ex + ez * ez <= Data.Cell * Data.Cell * 1.0001f) Hide(ii, jj);
-            }
-            MarkTiles(i, j);
+            // S0-MOVE-4: all four corners of every ground cell the press point touches are drawn by the fine mesh from now on.
+            // (S0-MOVE-3 hid the ground points within one cell, which left a far corner of some cells up: the ground's own
+            // triangle then sloped from that corner through the trench floor, the dark notches every 0.5 m along the walls.)
+            int ci0 = Mathf.FloorToInt(fi / (float)Div), cj0 = Mathf.FloorToInt(fj / (float)Div);
+            int ciA = fi % Div == 0 ? ci0 - 1 : ci0, cjA = fj % Div == 0 ? cj0 - 1 : cj0; // on a cell edge: the cells on both sides
+            for (int cj = cjA; cj <= cj0; cj++) for (int ci = ciA; ci <= ci0; ci++)
+                for (int dj = 0; dj <= 1; dj++) for (int di = 0; di <= 1; di++)
+                    if (Data.InRange(ci + di, cj + dj)) Hide(ci + di, cj + dj);
+            MarkTiles(ci0, cj0);
             return true;
         }
 
@@ -156,15 +164,53 @@ namespace GE.Survival.Core
         }
 
         // ---- the fine mesh ----
+        // every waiting tile now (tests, stills)
         public void Flush()
         {
             if (dirty.Count == 0 || Data == null) return;
-            float t0 = Time.realtimeSinceStartup;
-            foreach (var t in dirty) { BuildTile(t % tilesX, t / tilesX); Rebuilds++; }
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            foreach (var t in dirty) BuildOne(t);
             dirty.Clear();
-            LastRebuildMs = (Time.realtimeSinceStartup - t0) * 1000f;
+            LastFullFlushMs = (float)sw.Elapsed.TotalMilliseconds; // not a frame's cost: the budgeted flush is (LastFlushMs)
         }
-        void LateUpdate() => Flush();
+        // S0-MOVE-4: in Play, at most BudgetMs a frame, the tiles nearest Focus first; at least one tile a frame
+        public void FlushBudget()
+        {
+            if (dirty.Count == 0 || Data == null) { LastFlushMs = 0f; return; }
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            order.Clear(); order.AddRange(dirty);
+            if (order.Count > 1)
+            {
+                float span = TileCells * Data.Cell;
+                order.Sort((a, b) => TileDist(a, span).CompareTo(TileDist(b, span)));
+            }
+            foreach (var t in order)
+            {
+                BuildOne(t); dirty.Remove(t);
+                if (sw.Elapsed.TotalMilliseconds >= BudgetMs) break;
+            }
+            LastFlushMs = (float)sw.Elapsed.TotalMilliseconds;
+        }
+        readonly List<int> order = new List<int>();
+        float TileDist(int t, float span)
+        {
+            float cx = Data.Origin.x + (t % tilesX + 0.5f) * span - Focus.x, cz = Data.Origin.y + (t / tilesX + 0.5f) * span - Focus.z;
+            return cx * cx + cz * cz;
+        }
+        void BuildOne(int t)
+        {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            BuildTile(t % tilesX, t / tilesX); Rebuilds++;
+            LastRebuildMs = (float)sw.Elapsed.TotalMilliseconds;
+        }
+        void LateUpdate() { if (Application.isPlaying) FlushBudget(); else Flush(); }
+
+        // S0-MOVE-4: a new look (the review light): every tile is drawn again in its colours
+        public void SetLook(LookSettings lookSettings)
+        {
+            look = lookSettings; if (Data == null) return;
+            foreach (var k in meshes.Keys) dirty.Add(k);
+        }
 
         float HeightAt(int fi, int fj)
         {
@@ -176,13 +222,21 @@ namespace GE.Survival.Core
             return Mathf.Lerp(Mathf.Lerp(a, b, tx), Mathf.Lerp(c, d, tx), tz) - PressAt(fi, fj);
         }
 
+        float[] heights;
+        readonly List<Vector3> vs = new List<Vector3>(), ns = new List<Vector3>(); readonly List<Color> cs = new List<Color>(); readonly List<int> tris = new List<int>();
+        public float TroddenShade = 0.92f;
         void BuildTile(int tx, int tz)
         {
             int key = tz * tilesX + tx;
-            var vs = new List<Vector3>(); var ns = new List<Vector3>(); var cs = new List<Color>(); var tris = new List<int>();
+            vs.Clear(); ns.Clear(); cs.Clear(); tris.Clear(); // reused: no garbage per tile
             int ci0 = tx * TileCells, cj0 = tz * TileCells, ci1 = Mathf.Min(ci0 + TileCells, Data.Nx - 1), cj1 = Mathf.Min(cj0 + TileCells, Data.Nz - 1);
             float f = Fine; int w = Div + 1;
             Color snow = look != null ? GroundChunks.ToLinear(look.snow) : Color.white;
+            // the heights of the tile's fine points (and a ring of one around them for the normals), worked out once
+            int fx0 = ci0 * Div - 1, fz0 = cj0 * Div - 1, hwid = (ci1 - ci0) * Div + 3, hhei = (cj1 - cj0) * Div + 3;
+            if (heights == null || heights.Length < hwid * hhei) heights = new float[hwid * hhei];
+            for (int b2 = 0; b2 < hhei; b2++) for (int a2 = 0; a2 < hwid; a2++) heights[b2 * hwid + a2] = HeightAt(fx0 + a2, fz0 + b2);
+            float H(int fi, int fj) => heights[(fj - fz0) * hwid + (fi - fx0)];
             for (int cj = cj0; cj < cj1; cj++) for (int ci = ci0; ci < ci1; ci++)
             {
                 if (!IsHidden(ci, cj) && !IsHidden(ci + 1, cj) && !IsHidden(ci, cj + 1) && !IsHidden(ci + 1, cj + 1)) continue;
@@ -191,12 +245,12 @@ namespace GE.Survival.Core
                 for (int sj = 0; sj <= Div; sj++) for (int si = 0; si <= Div; si++)
                 {
                     int fi = ci * Div + si, fj = cj * Div + sj;
-                    float h = HeightAt(fi, fj), p = PressAt(fi, fj);
+                    float h = H(fi, fj), p = PressAt(fi, fj);
                     vs.Add(new Vector3(Data.Origin.x + fi * f, h, Data.Origin.y + fj * f));
-                    float l = HeightAt(fi - 1, fj), r = HeightAt(fi + 1, fj), dn = HeightAt(fi, fj - 1), up = HeightAt(fi, fj + 1);
+                    float l = H(fi - 1, fj), r = H(fi + 1, fj), dn = H(fi, fj - 1), up = H(fi, fj + 1);
                     ns.Add(new Vector3(-(r - l) / (2f * f), 1f, -(up - dn) / (2f * f)).normalized);
-                    // trodden snow is a little greyer than fresh: the floor reads against the walls even in flat light
-                    cs.Add(Color.Lerp(baseCol, baseCol * 0.78f, Mathf.Clamp01(p / 0.3f)));
+                    // trodden snow is a little greyer than fresh (S0-MOVE-4: 8% at most, was 22%: packed snow stays white)
+                    cs.Add(Color.Lerp(baseCol, baseCol * TroddenShade, Mathf.Clamp01(p / 0.3f)));
                 }
                 for (int sj = 0; sj < Div; sj++) for (int si = 0; si < Div; si++)
                 {

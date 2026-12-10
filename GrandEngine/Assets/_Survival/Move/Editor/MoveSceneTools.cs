@@ -20,7 +20,7 @@ namespace GE.Survival.Move.EditorTools
         const string Dir = Root + "/Move/Settings";
         const string SettingsPath = Dir + "/MoveSettings.asset", ValleyPath = Dir + "/MoveValleySettings.asset";
         const string CoreValley = Root + "/Settings/ValleySettings.asset";
-        const string Stills = "../reports/playtest/2026-12-10_s0move3/";
+        const string Stills = "../reports/playtest/2026-12-10_s0move4/";
 
         [MenuItem("Survival/Make S0-MOVE assets and scene")]
         public static void MakeAssets()
@@ -113,6 +113,7 @@ namespace GE.Survival.Move.EditorTools
         static void Shot(string name, Vector3 camAt, Vector3 lookAt)
         {
             var r = R; var fc = r.Valley.Camera; var cam = fc.GetComponent<Camera>();
+            if (r.Prints) r.Prints.Flush(); // every waiting fine tile drawn before the shot
             fc.enabled = false; cam.transform.position = camAt; cam.transform.LookAt(lookAt);
             const int Wd = 1280, Ht = 720;
             var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
@@ -151,12 +152,43 @@ namespace GE.Survival.Move.EditorTools
             Shot(name, cam, look);
         }
 
+        // On the knee lane, beside its centre line: break a fresh 18 m trail, then walk back along it with the body's centre
+        // dead on the trail, 10 cm off, 20 cm off, on the wall (half the footprint in the deep snow) and fully off it.
+        // Before = the S0-MOVE-3 read (one point at the centre, one ahead, on the 0.5 m grid); after = the footprint average.
+        static IEnumerator TrailOffsets(MoveRig r, MoveCourse c)
+        {
+            var knee = MoveCourse.Lanes[3]; var spec = r.Settings.player; var gs = r.Settings.ground; bool was = gs.footprintRead;
+            float track = spec.radius * spec.trackShare, hw = spec.FootHalfWidth;
+            var offs = new[] { ("dead centre", 0f), ("10 cm off", 0.1f), ("20 cm off", 0.2f), ("on the wall (half in)", track), ("fully off", track + hw + 0.06f) };
+            Log($"back along your own trail (knee lane, 45 cm; a fresh 18 m trail each; trail {track * 2f:0.00} m wide, footprint {hw * 2f:0.00} m wide):");
+            Log($"  fresh trail, first pass (breaking it): see each row's 'fresh'");
+            try
+            {
+                for (int mode = 0; mode < 2; mode++)
+                {
+                    gs.footprintRead = mode == 1; float side = mode == 0 ? -1f : 1f; // before on the left half of the lane, after on the right
+                    float u = knee.U + side * 1.25f;
+                    for (int k = 0; k < offs.Length; k++)
+                    {
+                        float z0 = MoveCourse.LaneZ0 + 1f + k * 20f, z1 = z0 + 18f, uo = u + side * offs[k].Item2;
+                        yield return Walk($"trail {k}", c.At(u, z0 - 1f), 0f, Line(c, u, z0 - 1f, z1 + 1f)); var fresh = last;
+                        yield return Walk($"trail {k} back", c.At(uo, z1 + 1f), 180f, Line(c, uo, z1 + 1f, z0 - 1f)); var back = last;
+                        Log($"  {(mode == 0 ? "before" : "after ")} {offs[k].Item1,-22}: {back.Dist / back.Time:0.00} m/s, effort {back.MeanEffort:0.0}, loose read {back.MeanLoose * 100f:0} cm, stamina {back.Spent:0.0}, strayed {back.MaxSide * 100f:0} cm off its line (fresh: {fresh.Dist / fresh.Time:0.00} m/s, effort {fresh.MeanEffort:0.0})");
+                        if (mode == 1 && k == 3) Shot("14_trail_half_on_the_wall", c.At(uo - 1.6f, z0 + 6f) + Vector3.up * 1.7f, c.At(uo, z0 + 9f));
+                    }
+                }
+            }
+            finally { gs.footprintRead = was; }
+        }
+
         static IEnumerator Run()
         {
             yield return Until(() => R && R.Ready); plays++;
             Time.captureFramerate = 60;
             var r = R; var c = r.Course; firstHash = r.CourseHash;
             r.Tall.gameObject.SetActive(false); r.Box.gameObject.SetActive(false); r.Sledge.gameObject.SetActive(false); // they shuttle later
+            if (!r.ReviewLight) { r.SetReviewLight(true); yield return Frames(2); }
+            Log($"review light {(r.Settings.reviewLightOnStart ? "on at start" : "OFF at start")} (F8); stills in it");
             Log($"course hash {r.CourseHash:X8}; game time fixed at 60 frames a s; player leg {r.Settings.player.leg} m, walk {r.Settings.player.walkSpeed} m/s");
             Shot("01_lanes", c.At(0f, MoveCourse.LaneZ0 - 14f) + Vector3.up * 7f, c.At(0f, MoveCourse.LaneZ0 + 30f));
 
@@ -187,6 +219,11 @@ namespace GE.Survival.Move.EditorTools
                 for (int k = 0; k < 3; k++) Log($"  {L.Name,-12} pass {k + 1}: {Row(runs[k])}");
                 if (L.Name.StartsWith("thigh")) Shot("02_thigh_lane_track", c.At(L.U, MoveCourse.LaneZ0 + 40f) + new Vector3(-3f, 2.2f, -5f), c.At(L.U, MoveCourse.LaneZ0 + 52f));
             }
+            // ---- S0-MOVE-4: back along your own trail, a little off its centre (the director's bug) ----
+            yield return TrailOffsets(r, c);
+            r.SetReviewLight(false); yield return Frames(2);
+            Shot("15_packed_lanes_dusk_look", c.At(0f, MoveCourse.LaneZ0 + 2f) + Vector3.up * 5f, c.At(0f, MoveCourse.LaneZ0 + 25f));
+            r.SetReviewLight(true); yield return Frames(2);
             Shot("03_lanes_packed", c.At(0f, MoveCourse.LaneZ0 + 2f) + Vector3.up * 5f, c.At(0f, MoveCourse.LaneZ0 + 25f));
             // the thigh lane's trench (three passes): before = the 0.5 m ground grid only (S0-MOVE-2), after = the fine layer drawn
             var thigh = MoveCourse.Lanes[4];
@@ -198,7 +235,7 @@ namespace GE.Survival.Move.EditorTools
                 r.Prints.SetDrawn(fine); yield return Frames(2);
                 string tag = fine ? "after" : "before";
                 SideShot($"09_trench_side_{tag}", thigh.U, MoveCourse.LaneZ0 + 50f);
-                var pp = r.Valley.Player.transform.position; var eyeAt = pp + Vector3.up * (EyeShare * r.Valley.Player.Settings.height) + new Vector3(0f, 0f, -0.3f);
+                var pp = r.Valley.Player.transform.position; var eyeAt = pp + Vector3.up * (EyeShare * r.Valley.Player.Settings.height) + new Vector3(0f, 0f, 0.4f); // just in front of the body (behind it, the camera was inside the capsule)
                 Shot($"13_trench_at_eye_height_{tag}", eyeAt, new Vector3(pp.x, r.Prints.TopHeight(pp.x, pp.z + 5f), pp.z + 5f));
                 Shot($"11_trench_from_above_{tag}", c.At(thigh.U - 2.2f, MoveCourse.LaneZ0 + 44f) + Vector3.up * 2.8f, r.Valley.Player.transform.position + Vector3.up * 0.4f);
             }
@@ -308,7 +345,7 @@ namespace GE.Survival.Move.EditorTools
             finally { st.drain = oldDrain; st.drainPerMetre = oldPerM; }
 
             // ---- cost ----
-            Log($"frame: worst chunk rebuild {r.WorstRebuildMs:0.0} ms (paths redraw their chunks), worst fine-tile rebuild {r.WorstPrintsMs:0.0} ms; packed points {r.Pack.Points}; camera never lower than {r.MinCamClear:0.00} m over the drawn snow");
+            Log($"frame: worst chunk rebuild {r.WorstRebuildMs:0.0} ms (paths redraw their chunks), worst fine tile {r.WorstPrintsMs:0.0} ms, worst fine flush in one frame {r.WorstFlushMs:0.0} ms (budget {r.Prints.BudgetMs:0} ms); packed points {r.Pack.Points}; camera never lower than {r.MinCamClear:0.00} m over the drawn snow");
             r.StopDriving();
 
             // ---- Play twice ----

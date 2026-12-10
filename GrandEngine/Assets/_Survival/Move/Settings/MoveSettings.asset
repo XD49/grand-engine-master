@@ -44,6 +44,11 @@ MonoBehaviour:
     iceTurnDeg: 120
     deepAccelTime: 0.6
     stepAhead: 0.4
+    ploughFrom: 0.325
+    ploughFull: 0.535
+    ploughSpeed: 0.85
+    ploughEffort: 1.2
+    footprintRead: 1
   slope:
     toblerK: 3.5
     downBonus: 0.15
@@ -144,6 +149,8 @@ MonoBehaviour:
     usesStamina: 1
     massKg: 0
     contactM2: 0
+    footHalfWidth: 0.17
+    footHalfLength: 0.15
   tallWalker:
     name: tall walker
     leg: 1.6
@@ -158,6 +165,8 @@ MonoBehaviour:
     usesStamina: 0
     massKg: 0
     contactM2: 0
+    footHalfWidth: 0.3
+    footHalfLength: 0.25
   box:
     name: wheeled box
     leg: 0.28
@@ -172,6 +181,8 @@ MonoBehaviour:
     usesStamina: 0
     massKg: 150
     contactM2: 0.04
+    footHalfWidth: 0.45
+    footHalfLength: 0.25
   sledge:
     name: sledge
     leg: 0.3
@@ -186,6 +197,8 @@ MonoBehaviour:
     usesStamina: 0
     massKg: 60
     contactM2: 0.8
+    footHalfWidth: 0.4
+    footHalfLength: 0.3
   timeScale: 1
   sinkIntoLooseSnow: 1
   tallMaterial: {fileID: 2100000, guid: 25ab08577c4363546a27b1ea33007b03, type: 2}

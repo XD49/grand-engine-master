@@ -185,6 +185,7 @@ namespace GE.Survival.Core
         public static Color KindColour(LookSettings look, GroundKind k) =>
             k == GroundKind.Rock ? look.rock : k == GroundKind.Rubble ? look.rubble : k == GroundKind.Ice ? look.ice : look.frozenSoil;
 
+        public const float PackedCoverDepth = 0.02f; // packed snow this thick hides the ground's colour fully
         // the ground colour averaged over the 3 x 3 neighbours, then covered by snow
         public static Color ColourAt(GroundData d, LookSettings look, int i, int j)
         {
@@ -195,6 +196,9 @@ namespace GE.Survival.Core
                 sum += KindColour(look, d.KindAt(ii, jj)); c++;
             }
             float cover = Mathf.SmoothStep(0f, 1f, d.SnowAt(i, j) / Mathf.Max(0.01f, look.snowCoverDepth));
+            // S0-MOVE-4: packed snow is still snow: a trodden path stays white even when packing left it thinner than the cover
+            // depth (it let the dark ground colour through: the "black" paths). Only bare ground or ice shows its own colour.
+            float packed = d.PackedAt(i, j); if (packed > 0f) cover = Mathf.Max(cover, Mathf.SmoothStep(0f, 1f, packed / PackedCoverDepth));
             return Color.Lerp(sum / c, look.snow, cover);
         }
 
