@@ -1,0 +1,17 @@
+55	Body A2b: walk in 0.30 m of loose snow, deep snow gait OFF (old high knees)
+156	Body A2b: walk in 0.30 m of loose snow, deep snow gait ON (capped, plough)
+1161	Body A2b: walk in 0.50 m of loose snow, deep snow gait OFF (old high knees)
+1264	Body A2b: walk in 0.50 m of loose snow, deep snow gait ON (capped, plough)
+2263	Body A2b: walk in 0.75 m of loose snow, deep snow gait OFF (old high knees)
+2365	Body A2b: walk in 0.75 m of loose snow, deep snow gait ON (capped, plough)
+3372	Body A2b: 0.50 m of loose snow, plough code-made (the walk clip, capped and shortened), side
+3474	Body A2b: 0.50 m of loose snow, plough code-made (the walk clip, capped and shortened), front
+3576	Body A2b: 0.50 m of loose snow, plough with the UAL 2 zombie walk blended in, side
+3677	Body A2b: 0.50 m of loose snow, plough with the UAL 2 zombie walk blended in, front
+3750	Body A2b: base colour Art's own
+3823	Body A2b: base colour light
+3925	Body A2b: run, heavy run OFF, load 0
+4014	Body A2b: run, heavy run ON, load 0.50
+4103	Body A2b: walk, pack load / fatigue 0.0
+4204	Body A2b: walk, pack load / fatigue 0.5
+4306	Body A2b: walk, pack load / fatigue 1.0

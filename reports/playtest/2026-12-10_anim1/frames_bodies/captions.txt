@@ -1,0 +1,36 @@
+23	Body reference (UAL1 mannequin): walk
+118	Body reference (UAL1 mannequin): run
+212	Body reference (UAL1 mannequin): run, arms clear the coat OFF (upper arms turn out only while the hand passes the hips)
+289	Body reference (UAL1 mannequin): run, arms clear the coat ON (upper arms turn out only while the hand passes the hips)
+367	Body reference (UAL1 mannequin): up a slope (19 deg)
+475	Body reference (UAL1 mannequin): knee-deep snow
+607	Body A: walk
+702	Body A: run
+797	Body A: run, arms clear the coat OFF (upper arms turn out only while the hand passes the hips)
+874	Body A: run, arms clear the coat ON (upper arms turn out only while the hand passes the hips)
+952	Body A: up a slope (19 deg)
+1060	Body A: knee-deep snow
+1192	Body A2: walk
+1287	Body A2: run
+1382	Body A2: run, arms clear the coat OFF (upper arms turn out only while the hand passes the hips)
+1459	Body A2: run, arms clear the coat ON (upper arms turn out only while the hand passes the hips)
+1537	Body A2: up a slope (19 deg)
+1645	Body A2: knee-deep snow
+1777	Body A2b: walk
+1872	Body A2b: run
+1967	Body A2b: run, arms clear the coat OFF (upper arms turn out only while the hand passes the hips)
+2044	Body A2b: run, arms clear the coat ON (upper arms turn out only while the hand passes the hips)
+2122	Body A2b: up a slope (19 deg)
+2230	Body A2b: knee-deep snow
+2362	Body B: walk
+2457	Body B: run
+2552	Body B: run, arms clear the coat OFF (upper arms turn out only while the hand passes the hips)
+2629	Body B: run, arms clear the coat ON (upper arms turn out only while the hand passes the hips)
+2707	Body B: up a slope (19 deg)
+2815	Body B: knee-deep snow
+2947	Body C2: walk
+3042	Body C2: run
+3137	Body C2: run, arms clear the coat OFF (upper arms turn out only while the hand passes the hips)
+3214	Body C2: run, arms clear the coat ON (upper arms turn out only while the hand passes the hips)
+3292	Body C2: up a slope (19 deg)
+3400	Body C2: knee-deep snow
