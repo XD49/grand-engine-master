@@ -14,6 +14,7 @@ namespace GE.Survival.Anim
         public SnowStepSettings snow = new SnowStepSettings();
         public LeanSettings lean = new LeanSettings();
         public FeelSettings feel = new FeelSettings();
+        public ViewSteps view = new ViewSteps();
         public ArmSettings arms = new ArmSettings();
         [Tooltip("S0-MOVE's settings: the snow speed curve (loose depth / leg -> speed share) the deep-snow drag stand-in reads, until Core's walker slows in deep snow itself")] public GE.Survival.Move.MoveSettings move;
         [Tooltip("F8: a neutral light for judging bodies (bright overcast, light grey ground, no fog); the valley's dusk look is the other state")] public LookSettings reviewLook = ReviewLookDefaults();
@@ -40,6 +41,16 @@ namespace GE.Survival.Anim
         public string name;
         public GameObject prefab;
         [Tooltip("Base colour maps: Art's own, and a lifted (lighter) one if Art made it; T swaps them")] public Texture2D dark, light;
+        [Tooltip("TEX-1: the lighter map at smaller sizes, smallest first (real downscaled assets with mips, imported like the original; made by GE/Anim/Make texture sizes). X cycles them and the original")] public Texture2D[] lightSizes;
+    }
+
+    // TEX-1: V steps the camera through three distances (close = the play camera itself, over the shoulder)
+    [Serializable]
+    public sealed class ViewSteps
+    {
+        [Tooltip("Normal third-person play distance, m from the body's chest")] public float normalBack = 4f;
+        [Tooltip("Far, m")] public float farBack = 15f;
+        [Tooltip("The point the normal and far views keep in the middle: this high over the feet, m")] public float aimHeight = 1.1f;
     }
 
     [Serializable]

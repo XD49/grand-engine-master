@@ -185,6 +185,8 @@ namespace GE.Survival.Anim
             if (k.f8Key.wasPressedThisFrame) SetReviewLight(!ReviewLight);
             if (k.f9Key.wasPressedThisFrame) L.arms = !L.arms;
             if (k.tKey.wasPressedThisFrame) { settings.lightTexture = !settings.lightTexture; ApplyTexture(); }
+            if (k.xKey.wasPressedThisFrame) SetTexLevel((TexLevel + 1) % (TexLevels + 1));
+            if (k.vKey.wasPressedThisFrame) ViewStep = (ViewStep + 1) % 3;
             if (k.f12Key.wasPressedThisFrame) L.ploughClip = !L.ploughClip;
             if (k.f10Key.wasPressedThisFrame) L.plough = !L.plough;
             if (k.f11Key.wasPressedThisFrame) L.heavyRun = !L.heavyRun;
@@ -197,9 +199,29 @@ namespace GE.Survival.Anim
         public void ApplyTexture()
         {
             if (!Body || BodyIndex == 0) return; var c = settings.bodies[BodyIndex - 1];
-            var tex = settings.lightTexture && c.light ? c.light : c.dark; if (!tex) return;
+            bool light = settings.lightTexture && c.light; var tex = light ? c.light : c.dark; if (!tex) return;
+            // TEX-1: a smaller size of the lighter map (X); the original at the top level
+            if (light && c.lightSizes != null && TexLevel < c.lightSizes.Length && c.lightSizes[TexLevel]) tex = c.lightSizes[TexLevel];
+            CurrentTexture = tex;
             foreach (var r in Body.GetComponentsInChildren<Renderer>()) foreach (var m in r.materials) if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
         }
+        // TEX-1: X cycles the body's base colour through its sizes, smallest first, then the original (the default)
+        public int TexLevel { get; private set; } = int.MaxValue;
+        public int TexLevels => BodyIndex == 0 ? 0 : settings.bodies[BodyIndex - 1].lightSizes?.Length ?? 0;
+        public Texture2D CurrentTexture { get; private set; }
+        public void SetTexLevel(int level) { TexLevel = Mathf.Clamp(level, 0, TexLevels); ApplyTexture(); }
+        // what the texture takes on the GPU: every mip level in its real (shipped) format
+        public static long GpuBytes(Texture t)
+        {
+            if (!t) return 0; long sum = 0; var f = t.graphicsFormat;
+            for (int m = 0; m < t.mipmapCount; m++) sum += UnityEngine.Experimental.Rendering.GraphicsFormatUtility.ComputeMipmapSize(Mathf.Max(1, t.width >> m), Mathf.Max(1, t.height >> m), f);
+            return sum;
+        }
+        public string TextureSizeText => CurrentTexture ? $"{CurrentTexture.width}px, {GpuBytes(CurrentTexture) / (1024f * 1024f):0.00} MB GPU ({CurrentTexture.graphicsFormat}, {CurrentTexture.mipmapCount} mips)" : "-";
+        // TEX-1: V steps the camera: 0 the play camera (close, over the shoulder), 1 normal third person, 2 far; the same direction
+        public int ViewStep { get; set; }
+        public string ViewName => ViewStep == 0 ? "close (play camera)" : ViewStep == 1 ? $"normal {settings.view.normalBack:0.#} m" : $"far {settings.view.farBack:0.#} m";
+
         public string TextureName => BodyIndex == 0 ? "-" : settings.lightTexture && settings.bodies[BodyIndex - 1].light ? "light" : "Art's own";
 
         void LateUpdate()
@@ -211,6 +233,11 @@ namespace GE.Survival.Anim
                 var f = Vector3.ProjectOnPlane(valley.Camera.Cam.transform.forward, Vector3.up); if (f.sqrMagnitude < 1e-4f) f = Vector3.forward;
                 look.Sun.transform.rotation = Quaternion.Euler(settings.reviewSunPitch, Quaternion.LookRotation(f).eulerAngles.y + settings.reviewSunYaw, 0f);
             }
+            if (ViewStep > 0 && valley.Camera && valley.Player)
+            {
+                var cam = valley.Camera.transform; float d = ViewStep == 1 ? settings.view.normalBack : settings.view.farBack;
+                cam.position = valley.Player.transform.position + Vector3.up * settings.view.aimHeight - cam.forward * d;
+            }
             if (Body && valley.Ready && valley.Player.Speed > 0.3f) { Meter.Forward = valley.Player.transform.forward; Meter.Sample(SoleGround, Time.deltaTime); }
         }
 
@@ -221,6 +248,7 @@ namespace GE.Survival.Anim
             string On(bool b) => b ? "on" : "off";
             GUI.Label(new Rect(12, 10, 1300, 22), $"F1 stride {On(L.stride)}   F2 feet {On(L.feet)}   F3 snow {On(L.snow)}   F4 lean {On(L.lean)}   F5 stride length {On(settings.stride.strideLength)} (off = cadence only)   F6 foot lock {On(L.lockFeet)}");
             GUI.Label(new Rect(12, 30, 1300, 22), $"F7 body: {BodyName}   F8 review light {On(ReviewLight)}   F9 arms clear the coat {On(L.arms)} (upper arms out {Body.ArmL:0} / {Body.ArmR:0}°)   H hides this");
+            GUI.Label(new Rect(12, 90, 1300, 22), $"X texture size: {TextureSizeText}   V view: {ViewName}   (F8 = the play look's fog and grading vs the review light)");
             GUI.Label(new Rect(12, 70, 1300, 22), $"F10 deep snow gait {On(L.plough)} (plough {Body.Plough:0.00}, loose {Body.SinkHere / Mathf.Max(0.01f, Body.LegLength):0.00} of the leg)   F11 heavy run {On(L.heavyRun)}   - / = load {settings.feel.load:0.00}   F12 plough clip (UAL 2 zombie walk) {On(L.ploughClip)}   T texture: {TextureName}{(Move != null ? $"   S0-MOVE speed x{Move.SpeedShare:0.00}, plough drag {Move.Plough:0.00}, stamina {Move.Stamina:0}" : "")}");
             GUI.Label(new Rect(12, 50, 1100, 22), $"speed {valley.Player.Speed:0.0} m/s   gait {Body.GaitParam:0.00}   cadence x{Body.Rate:0.00}   stride x{Body.Warp:0.00}   hips -{Body.HipDrop:0.00} m   sink {Body.SinkHere:0.00} m{(Body.CoreFirm ? " (Core loose snow)" : "")}   lean {Body.LeanDeg:0}°   foot slide {Meter.MeanSlide:0.00} m/s");
         }

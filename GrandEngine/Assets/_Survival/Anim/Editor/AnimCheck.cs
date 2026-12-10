@@ -40,6 +40,9 @@ namespace GE.Survival.Anim.EditorTools
         // the director's round of 10 Dec: deep snow (step over vs plough, at three depths), the heavy run, the walk under a load.
         // Side-view contact sheets of the default body (A) in the review light, numbers for every body, a video
         public static void CheckDeep() { deepOnly = true; Begin(true); }
+        // TEX-1: the body's base colour at 128 / 512 / 1024 / 2048 at three camera distances, 1080p and 1440p, one frozen frame
+        public static void CheckTex() { texOnly = true; Begin(false); }
+        static bool texOnly;
         static bool deepOnly;
         static string ArgTag() { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-animTag"); return i >= 0 && i + 1 < a.Length ? a[i + 1] : "after"; }
 
@@ -292,6 +295,7 @@ namespace GE.Survival.Anim.EditorTools
             CutPit(g, pitCentre, F.Dir, 3f, 3f, 0.28f); yield return null; yield return null;
             Log($"pit: 3 x 3 m, the surface drops 0.28 m with a sharp edge, at {pitCentre:0.0}");
             if (deepOnly) { deepOnly = false; yield return DeepSheets(F, N); Done(errors > 0 ? 1 : 0); yield break; }
+            if (texOnly) { texOnly = false; yield return TexSheets(F); Done(errors > 0 ? 1 : 0); yield break; }
             if (armsOnly) { armsOnly = false; yield return ArmsSheets(F, ArgTag()); Done(errors > 0 ? 1 : 0); yield break; }
             if (bodiesOnly) { bodiesOnly = false; yield return Bodies(F, S, N, new Line { A = F.A, B = Vector2.Lerp(F.A, F.B, 0.55f) }); Done(errors > 0 ? 1 : 0); yield break; }
             if (lockOnly) { lockOnly = false; yield return LockBlock(new Line { A = F.A, B = Vector2.Lerp(F.A, F.B, 0.55f) }, S); yield return SlopeToes(S); Done(errors > 0 ? 1 : 0); yield break; }
@@ -830,6 +834,80 @@ namespace GE.Survival.Anim.EditorTools
 
         // why textured bodies read dark: the body's pixels in the review light, textured vs the same light on a white body,
         // with the sun where the look puts it and with it from over the camera's shoulder; the mesh's normals; the map's albedo
+        // TEX-1: raw frames for the size sheets (tools/anim/tex_sheets.py lays them out with labels). The default body stands on
+        // the flat, frozen in one pose, three-quarter front to the play camera; per look, view and screen size the four texture
+        // levels are rendered in the same frame and cropped to the same rect around the body
+        public const string TexOut = "../reports/playtest/2026-12-10_tex1/";
+        static IEnumerator TexSheets(Line F)
+        {
+            var v = V; var rig = R; rig.SetBody(rig.DefaultIndex); rig.ApplyTexture(); yield return null;
+            if (rig.TexLevels == 0) { Fail("TEX-1: the default body has no texture sizes (GE/Anim/Make texture sizes)"); yield break; }
+            string raw = TexOut + "raw/"; System.IO.Directory.CreateDirectory(raw);
+            float h = Mathf.Atan2(F.Dir.x, F.Dir.y) * Mathf.Rad2Deg;
+            v.Player.Place(W(v.Ground, Vector2.Lerp(F.A, F.B, 0.5f)), h); yield return Stand(1.2f);
+            var an = rig.Body.Anim; an.speed = 0f; // one pose for every frame
+            var cam = v.Camera; cam.enabled = true; cam.Yaw = h + 180f - 35f; cam.Pitch = 8f;
+            var tex = new System.Text.StringBuilder("level\tpx\tformat\tmips\tgpu_bytes\n");
+            for (int l = 0; l <= rig.TexLevels; l++) { rig.SetTexLevel(l); var t = rig.CurrentTexture; tex.AppendLine($"{l}\t{t.width}\t{t.graphicsFormat}\t{t.mipmapCount}\t{AnimRig.GpuBytes(t)}"); Log($"TEX-1 level {l}: {t.name} {t.width}x{t.height}, {t.graphicsFormat}, {t.mipmapCount} mips, GPU {AnimRig.GpuBytes(t) / 1048576.0:0.000} MB (with mips)"); }
+            System.IO.File.WriteAllText(TexOut + "levels.tsv", tex.ToString());
+            var shots = new System.Text.StringBuilder("file\tlook\tview\tres\n");
+            foreach (bool review in new[] { true, false })
+            {
+                rig.SetReviewLight(review); for (int f = 0; f < 4; f++) yield return null;
+                for (int view = 0; view < 3; view++)
+                {
+                    if (!review && view != 1) continue; // the play look: the normal distance only
+                    rig.ViewStep = view; for (int f = 0; f < 3; f++) yield return null;
+                    foreach (var (W0, H0) in new[] { (1920, 1080), (2560, 1440) })
+                    {
+                        if (!review && W0 != 1920) continue;
+                        var rt = RenderTexture.GetTemporary(W0, H0, 24); var old = cam.Cam.targetTexture; cam.Cam.targetTexture = rt;
+                        var box = TexBox(cam.Cam, rig.Body, W0, H0, 0.12f);
+                        RectInt chest = default; if (review && view == 0 && W0 == 2560) chest = TexChest(cam.Cam, an, W0, H0);
+                        for (int l = 0; l <= rig.TexLevels; l++)
+                        {
+                            rig.SetTexLevel(l); cam.Cam.Render();
+                            string name = $"{(review ? "review" : "play")}_{view}_{H0}p_{l}";
+                            SaveCrop(rt, box, raw + name + ".png"); shots.AppendLine($"{name}\t{(review ? "review" : "play")}\t{view}\t{H0}");
+                            if (chest.width > 0) SaveCrop(rt, chest, raw + $"chest_{l}.png");
+                        }
+                        cam.Cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+                    }
+                }
+            }
+            System.IO.File.WriteAllText(TexOut + "shots.tsv", shots.ToString());
+            rig.ViewStep = 0; an.speed = 1f; rig.SetTexLevel(rig.TexLevels); rig.SetReviewLight(true);
+            Log($"TEX-1: views close (play camera, {v.Settings.camera.back:0.00} m back, fov {v.Settings.camera.fov:0}), normal {rig.Settings.view.normalBack:0.#} m, far {rig.Settings.view.farBack:0.#} m; body {rig.BodyName}");
+        }
+        // the body's screen rect (its renderers' bounds) with a margin, clamped to the frame
+        static RectInt TexBox(Camera c, BodyRig body, int w, int h, float margin)
+        {
+            var rs = body.GetComponentsInChildren<Renderer>(); var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+            float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
+            for (int i = 0; i < 8; i++)
+            {
+                var p = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                var s = c.WorldToScreenPoint(p); s.x *= w / (float)c.pixelWidth; s.y *= h / (float)c.pixelHeight;
+                x0 = Mathf.Min(x0, s.x); y0 = Mathf.Min(y0, s.y); x1 = Mathf.Max(x1, s.x); y1 = Mathf.Max(y1, s.y);
+            }
+            float m = margin * Mathf.Max(x1 - x0, y1 - y0); return Clamp(new RectInt(Mathf.FloorToInt(x0 - m), Mathf.FloorToInt(y0 - m), Mathf.CeilToInt(x1 - x0 + 2 * m), Mathf.CeilToInt(y1 - y0 + 2 * m)), w, h);
+        }
+        // the mask and chest: a square from the hips' height to over the head
+        static RectInt TexChest(Camera c, Animator an, int w, int h)
+        {
+            Vector3 S(HumanBodyBones bone) { var s = c.WorldToScreenPoint(an.GetBoneTransform(bone).position); s.x *= w / (float)c.pixelWidth; s.y *= h / (float)c.pixelHeight; return s; }
+            var head = S(HumanBodyBones.Head); var chest = S(HumanBodyBones.Chest);
+            float size = Mathf.Max(64f, (head.y - chest.y) * 2.2f); var mid = head * 0.6f + chest * 0.4f;
+            return Clamp(new RectInt(Mathf.RoundToInt(mid.x - size / 2), Mathf.RoundToInt(mid.y - size / 2), Mathf.RoundToInt(size), Mathf.RoundToInt(size)), w, h);
+        }
+        static RectInt Clamp(RectInt r, int w, int h) { int x0 = Mathf.Clamp(r.xMin, 0, w - 1), y0 = Mathf.Clamp(r.yMin, 0, h - 1), x1 = Mathf.Clamp(r.xMax, x0 + 1, w), y1 = Mathf.Clamp(r.yMax, y0 + 1, h); return new RectInt(x0, y0, x1 - x0, y1 - y0); }
+        static void SaveCrop(RenderTexture rt, RectInt r, string file)
+        {
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            var t = new Texture2D(r.width, r.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(r.x, r.y, r.width, r.height), 0, 0); t.Apply();
+            RenderTexture.active = prev; System.IO.File.WriteAllBytes(file, t.EncodeToPNG()); Object.DestroyImmediate(t);
+        }
+
         static IEnumerator LookCheck(Line F)
         {
             var v = V; var rig = R; var g = v.Ground; float h0 = YawOf(F.Dir);

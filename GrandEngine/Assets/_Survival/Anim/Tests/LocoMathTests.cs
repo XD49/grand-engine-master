@@ -153,5 +153,19 @@ namespace GE.Survival.Anim.Tests
             Assert.AreEqual(0.6f, LocoMath.RunFoot(0.6f, knee, free, 0.5f, 0.4f, 0f), 1e-4f, "walking: the clip as it is");
             Assert.AreEqual(-0.02f, LocoMath.RunFoot(-0.02f, knee, free, 0.5f, 0.4f, 1f), 1e-4f, "on the ground: left alone");
         }
-    }
+    
+        [Test]
+        public void GpuBytes_CountsEveryMipInItsFormat()
+        {
+            var t = new Texture2D(256, 256, TextureFormat.DXT1, true);
+            try
+            {
+                long want = 0; for (int w = 256; w >= 1; w /= 2) { int blocks = Mathf.Max(1, w / 4); want += blocks * blocks * 8; } // 8 bytes a 4x4 block
+                Assert.AreEqual(9, t.mipmapCount);
+                Assert.AreEqual(want, AnimRig.GpuBytes(t), "BC1, 256 px, full mip chain");
+                Assert.AreEqual(0, AnimRig.GpuBytes(null));
+            }
+            finally { Object.DestroyImmediate(t); }
+        }
+}
 }
