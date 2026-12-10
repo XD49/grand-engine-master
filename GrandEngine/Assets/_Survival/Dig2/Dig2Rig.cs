@@ -191,6 +191,7 @@ namespace GE.Survival.Dig2
             if (!Ready) return;
             ShapeRadius = Mathf.Clamp(ShapeRadius, settings.shape.minRadius * W, settings.shape.maxRadius * W);
             if (UseInput) ReadInput();
+            if (valley && valley.Camera) valley.Camera.PitchCap = UseInput ? settings.feel.camPitchCapDeg : 999f; // LEVEL-PACK2
             Aim();
             SwingUpdate();
             LevelPreview();
@@ -458,7 +459,7 @@ namespace GE.Survival.Dig2
                 case Dig2Tool.Shovel:
                     if (op.Act == DigAct.Throw) return Dig2Rules.Throw(Fine.SnowField, op.At, Load, op.Radius > 0f ? op.Radius : s.shovel.pileRadius);
                     if (op.Radius <= 0f) return Dig2Rules.Shovel(Fine.SnowField, op.At, op.Throw, s.shovel); // S0-DIG-2 one-shot (its checks)
-                    return Dig2Rules.Scoop(Fine.SnowField, op.At, op.Radius, op.Depth, s.shovel.bowl, op.Target - Load);
+                    return Dig2Rules.Scoop(Fine.SnowField, op.At, op.Radius, op.Depth, s.shovel.bowl, op.Target - Load, s.shovel.packedTake);
                 case Dig2Tool.Pick:
                     return Dig2Rules.Pick(Fine.GroundField, Fine.SnowField, op.At, op.Throw, s.pick, op.Radius > 0f ? op.Radius : s.pick.radius, op.Depth > 0f ? op.Depth : s.pick.depth);
                 case Dig2Tool.Raise: return Dig2Rules.Raise(Fine.GroundField, op.At, op.Radius, op.Depth > 0f ? op.Depth : s.shape.raiseVolume, s.pick, Soil);
@@ -728,9 +729,11 @@ namespace GE.Survival.Dig2
             Part(pv, new Vector3(0f, 0f, 0.5f), new Vector3(0.04f, 0.04f, 1.0f));
             Part(pv, new Vector3(0f, 0f, 1.12f), new Vector3(0.26f, 0.03f, 0.3f));
             // the snow on the blade (S0-DIG-3): grows with the load
-            var lump = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(lump.GetComponent<Collider>()); lump.name = "Load";
+            // LEVEL-PACK2: a white mound (not a grey slab) big enough to see over the shoulder from the normal camera
+            var lump = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(lump.GetComponent<Collider>()); lump.name = "Load";
             lump.transform.SetParent(pv, false); lump.transform.localPosition = new Vector3(0f, 0.06f, 1.12f);
-            var lm = new Material(toolMat ? toolMat : lump.GetComponent<Renderer>().sharedMaterial); lm.SetColor("_BaseColor", new Color(0.88f, 0.89f, 0.91f));
+            var lm = new Material(toolMat ? toolMat : lump.GetComponent<Renderer>().sharedMaterial); lm.SetColor("_BaseColor", new Color(0.94f, 0.95f, 0.97f));
+            if (lm.HasProperty("_Smoothness")) lm.SetFloat("_Smoothness", 0.15f);
             lump.GetComponent<Renderer>().sharedMaterial = lm; bladeLoad = lump.transform; lump.SetActive(false);
             return pv;
         }
@@ -748,7 +751,10 @@ namespace GE.Survival.Dig2
             if (bladeLoad)
             {
                 float k = BladeCapacity > 0f ? Mathf.Clamp01(Load / BladeCapacity) : 0f; bladeLoad.gameObject.SetActive(k > 0.01f && throwT < 0f);
-                bladeLoad.localScale = new Vector3(0.24f, 0.04f + 0.14f * k, 0.26f) ;
+                // LEVEL-PACK2: width 0.35 -> 0.9 m, height 0.22 -> 0.6 m with the load; it sits on the blade
+                float wd = 0.35f + 0.55f * k, ht = 0.22f + 0.38f * k;
+                bladeLoad.localScale = new Vector3(wd, ht, wd * 0.95f);
+                bladeLoad.localPosition = new Vector3(0f, 0.015f + ht * 0.4f, 1.12f);
             }
             if (throwT >= 0f) // the toss: the blade comes up and forward
             {
@@ -756,7 +762,7 @@ namespace GE.Survival.Dig2
                 shovel.localRotation = Quaternion.Euler(Mathf.Lerp(25f, -55f, k * k), 0f, 0f); return;
             }
             var t = swingT >= 0f ? swingTool : Tool; Timing(t, out var up, out var strike, out var back);
-            float rest = usePick ? 30f : 25f, top = usePick ? -120f : -20f, hit = usePick ? 75f : 55f, a;
+            float rest = usePick ? 30f : (Load > 1e-4f ? 0f : 25f), top = usePick ? -120f : -20f, hit = usePick ? 75f : 55f, a; // LEVEL-PACK2: a loaded blade is carried level, up where the camera sees it
             if (swingT < 0f) a = rest;
             else if (swingT < up) a = Mathf.Lerp(rest, top, Mathf.SmoothStep(0f, 1f, swingT / Mathf.Max(0.01f, up)));
             else if (swingT < up + strike) { float k = (swingT - up) / Mathf.Max(0.01f, strike); a = Mathf.Lerp(top, hit, k * k); }

@@ -14,6 +14,9 @@ namespace GE.Survival.Core
         // support under the loose snow, so without this the camera can sit inside the snow. Null (default) = as before.
         public System.Func<float, float, float> SnowTop;
         public float SnowClear = 0.15f; // metres between the snow top and the camera's near sphere
+        // LEVEL-PACK2 (opt-in): a lower limit on how far down it may look (a dig tool sets it so aiming close does not tip the
+        // camera top-down); 999 = none. Above it, the pitch eases back down to it.
+        public float PitchCap = 999f;
 
         Camera cam;
         public Camera Cam => cam ? cam : cam = GetComponent<Camera>();
@@ -22,7 +25,7 @@ namespace GE.Survival.Core
         {
             if (Settings == null) return;
             Yaw += mouseDelta.x * Settings.mouseSens;
-            Pitch = Mathf.Clamp(Pitch - mouseDelta.y * Settings.mouseSens, Settings.minPitchDeg, Settings.maxPitchDeg);
+            Pitch = Mathf.Clamp(Pitch - mouseDelta.y * Settings.mouseSens, Settings.minPitchDeg, Mathf.Min(Settings.maxPitchDeg, Mathf.Max(PitchCap, Pitch)));
         }
 
         public void ResetView(float yaw) { Yaw = yaw; Pitch = Settings != null ? Settings.startPitchDeg : 12f; }
@@ -31,6 +34,7 @@ namespace GE.Survival.Core
         {
             var s = Settings; if (s == null || !Target) return;
             float run = Target.SprintShare;
+            if (Pitch > PitchCap) Pitch = Mathf.MoveTowards(Pitch, PitchCap, 120f * Time.deltaTime);
             var rot = Quaternion.Euler(Pitch, Yaw, 0f);
             var pivot = Target.transform.position + Vector3.up * s.up + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * s.right;
             float back = s.back * (1f + s.sprintBack * run);

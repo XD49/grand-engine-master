@@ -62,7 +62,7 @@ namespace GE.Survival.Snow
         // the wind readout: calm / wind 8 m/s from the left / wind 8 -> 3 m/s from the left (the shelter cut it)
         public static string Wind(SnowHudSettings s, float openMs, float hereMs, string from)
         {
-            if (openMs < s.calmMs) return "calm";
+            if (openMs < s.calmMs) return "no wind"; // LEVEL-PACK2/JOB 3: not "calm", which read as the weather preset
             int o = Mathf.RoundToInt(openMs), h = Mathf.RoundToInt(hereMs);
             if (openMs - hereMs >= Mathf.Max(s.shelterShowMs, s.shelterShowShare * openMs) && o != h) return $"wind {o} → {h} m/s {from}";
             return $"wind {h} m/s {from}";

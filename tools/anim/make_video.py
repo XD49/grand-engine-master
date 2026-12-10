@@ -7,6 +7,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 folder, out = os.path.abspath(argv[0]), os.path.abspath(argv[1]);  # Blender 5.1 crashes on relative frame paths
 fps = int(argv[2]) if len(argv) > 2 else 30
 max_mb = float(argv[3]) if len(argv) > 3 else 22.0
+font = int(argv[4]) if len(argv) > 4 else 44  # caption size in px of the frame height (64+ reads on a phone at 720p)
 frames = sorted(f for f in os.listdir(folder) if f.lower().endswith(".jpg"))
 caps = []
 cp = os.path.join(folder, "captions.txt")
@@ -26,8 +27,9 @@ img.frame_final_duration = len(frames)
 for k, (start, text) in enumerate(caps):
     end = caps[k + 1][0] if k + 1 < len(caps) else len(frames)
     t = strips.new_effect(f"cap{k}", "TEXT", channel=2, frame_start=start + 1, length=max(1, end - start)) if bpy.app.version >= (4, 4, 0) else strips.new_effect(f"cap{k}", "TEXT", channel=2, frame_start=start + 1, frame_end=end + 1)
-    t.text = text; t.font_size = 44; t.use_shadow = True; t.location = (0.04, 0.08); t.anchor_x = "LEFT"
+    t.text = text; t.font_size = font; t.use_shadow = True; t.location = (0.04, 0.08); t.anchor_x = "LEFT"
     if hasattr(t, "use_box"): t.use_box = True; t.box_color = (0, 0, 0, 0.55)
+    if hasattr(t, "wrap_width"): t.wrap_width = 0.92  # long captions wrap instead of running off the frame
 r = sc.render
 if hasattr(r.image_settings, "media_type"): r.image_settings.media_type = "VIDEO"  # Blender 5: pick video first, then the container
 r.image_settings.file_format = "FFMPEG"
