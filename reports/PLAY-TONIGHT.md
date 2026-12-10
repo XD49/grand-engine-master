@@ -83,6 +83,7 @@ The same in every scene:
 - **F** light a fire just in front of you.
 - **R** fresh snow.
 - **H** hide or show the help.
+- **Watch (SNOW-UI-1):** "feels like" is now a 3-second average, so it moves smoothly. Beside it is the wind: its speed and where it comes from, said from where you look. Behind the wall in wind it shows "wind 15 → 3 m/s"; with no wind it says "calm". The ° sign now always means a temperature.
 
 ## 5. Survival_World: the big world
 - **E** fell the tree in front of you.

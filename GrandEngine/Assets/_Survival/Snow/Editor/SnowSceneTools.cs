@@ -56,10 +56,16 @@ namespace GE.Survival.Snow.EditorTools
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, replay; static int errors, play; static string firstError = "";
         static double t0; static readonly List<string> results = new List<string>(); static double firstTotal;
 
+        // SNOW-UI-1: the HUD only (stills in the open, behind the wall, in calm; how often the shown number changes while walking)
+        [MenuItem("GE/Snow/Check HUD (SNOW-UI-1)")]
+        public static void CheckHud() { hudOnly = true; stills = HudStills; Check(); }
+        static bool hudOnly; static string stills = Stills;
+        const string HudStills = "../reports/playtest/2026-12-10_snowui/";
+
         public static void Check()
         {
             running = true; errors = 0; firstError = ""; replay = false; play = 0; results.Clear();
-            System.IO.Directory.CreateDirectory(Stills);
+            System.IO.Directory.CreateDirectory(stills);
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(ScenePath);
             jobs.Clear(); jobs.Push(Run()); t0 = EditorApplication.timeSinceStartup;
@@ -77,7 +83,9 @@ namespace GE.Survival.Snow.EditorTools
             foreach (var r in results) Debug.Log("SNOW result " + r);
             Debug.Log($"SNOW errors logged: {errors}" + (errors > 0 ? " (first: " + firstError + ")" : ""));
             Debug.Log(code == 0 && errors == 0 ? "SNOW CHECK PASSED" : "SNOW CHECK FAILED");
-            EditorApplication.Exit(code == 0 && errors == 0 ? 0 : 1);
+            if (hudOnly) System.IO.File.WriteAllLines(stills + "numbers.txt", results);
+            hudOnly = false; stills = Stills;
+            if (Application.isBatchMode) EditorApplication.Exit(code == 0 && errors == 0 ? 0 : 1); else EditorApplication.isPlaying = false; // from an open editor: stop Play, keep the editor
         }
         static void Fail(string why) { Debug.Log("SNOW FAILED: " + why); Done(1); }
         static void Log(string s) { results.Add(s); Debug.Log("SNOW " + s); }
@@ -113,7 +121,7 @@ namespace GE.Survival.Snow.EditorTools
             var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
             var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply();
             RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
-            System.IO.File.WriteAllBytes(Stills + name + ".png", tex.EncodeToPNG()); Object.DestroyImmediate(tex);
+            System.IO.File.WriteAllBytes(stills + name + ".png", tex.EncodeToPNG()); Object.DestroyImmediate(tex);
             v.Camera.enabled = true;
             Debug.Log($"SNOW still {name}");
         }
@@ -125,6 +133,34 @@ namespace GE.Survival.Snow.EditorTools
         }
 
         // mean live depth in a box around a point
+        static IEnumerator Settle(float seconds) { float until = Time.realtimeSinceStartup + seconds; while (Time.realtimeSinceStartup < until) yield return null; }
+        static void HudLog(SnowRig r, string where) => Log($"{where} | HUD: '{r.HudBig}' | signs: '{r.HudSigns}' | info: '{r.HudInfo.Replace('\n', '/')}' | raw now {r.Now.FeltC:0.0}, open wind {r.Now.OpenWindMs:0.0}, wind here {r.Now.WindMs:0.0} m/s, shelter {r.Now.Shelter * 100f:0}%");
+        static IEnumerator HudCheck(SnowRig r, SurvivalValley v, Vector3 floor, Vector3 lee, Vector3 down)
+        {
+            float across = Mathf.Atan2(down.x, down.z) * Mathf.Rad2Deg + 90f; float wait = r.Settings.hud.averageSeconds + 1f;
+            r.SetWeatherNow(WeatherKind.Blizzard); yield return Stand(floor, across); yield return Settle(wait);
+            HudLog(r, "blizzard, open floor"); Shot("1_blizzard_open");
+            yield return Stand(lee, across + 180f); yield return Settle(wait);
+            HudLog(r, "blizzard, behind the wall"); Shot("2_blizzard_behind_the_wall");
+            // walk out of the lee across the wind: how often does the shown number change, against the raw one?
+            int rawFlips = 0, shownFlips = 0, lastRaw = int.MinValue, lastShown = int.MinValue; float until = Time.realtimeSinceStartup + 8f;
+            yield return Stand(lee, across); v.Player.Move = Vector2.up;
+            while (Time.realtimeSinceStartup < until)
+            {
+                int raw = Mathf.RoundToInt(r.Now.FeltC); string big = r.HudBig; int i0 = big.IndexOf("like ") + 5, i1 = big.IndexOf('°');
+                int shown = i1 > i0 ? int.Parse(big.Substring(i0, i1 - i0).Replace("−", "-")) : 0;
+                if (lastRaw != int.MinValue && raw != lastRaw) rawFlips++; if (lastShown != int.MinValue && shown != lastShown) shownFlips++;
+                lastRaw = raw; lastShown = shown; yield return null;
+            }
+            v.Player.Move = Vector2.zero;
+            Log($"walking 8 s out of the lee across the blizzard: the raw whole degree changed {rawFlips} times, the shown one {shownFlips} times (average {r.Settings.hud.averageSeconds:0.#} s, hold {r.Settings.hud.holdBand:0.##})");
+            yield return Settle(1f); HudLog(r, "blizzard, after the walk"); Shot("3_blizzard_after_walk");
+            r.SetWeatherNow(WeatherKind.Calm); yield return Stand(lee, across + 180f); yield return Settle(wait);
+            HudLog(r, "calm, behind the wall"); Shot("4_calm_behind_the_wall");
+            r.SetWeatherNow(WeatherKind.Snowfall); yield return Stand(floor, across); yield return Settle(wait);
+            HudLog(r, "snowfall, open floor"); Shot("5_snowfall_open");
+        }
+
         static float Mean(SnowField f, Vector3 c, float half)
         {
             var g = f.Data; float s = 0f; int n = 0;
@@ -155,6 +191,7 @@ namespace GE.Survival.Snow.EditorTools
             var rimXZ = gen.AtGentle(gen.GentleWidth(S.z + 60f) + 3f, S.z + 60f); var rim = P(new Vector3(rimXZ.x, 0f, rimXZ.y));
             var fire = r.FirePos; var byFire = P(fire + Vector3.right * 1.5f);
             Log($"places: floor {floor:0.0}, rim {rim:0.0}, wall {wallC:0.0} (lee {lee:0.0}, windward {windward:0.0}), fire {fire:0.0}");
+            if (hudOnly) { yield return HudCheck(r, v, floor, lee, down); Done(0); yield break; }
 
             foreach (var k in new[] { WeatherKind.Calm, WeatherKind.Snowfall, WeatherKind.Blizzard })
             {

@@ -1,0 +1,8 @@
+ready: 389x489 points, drift grid 195x245 at 1 m, snow total 76952 m (sum of depths), wind toward 90 deg
+places: floor (1.8, 0.4, 78.0), rim (-57.7, 13.0, 78.0), wall (-2.3, 0.0, 32.0) (lee (-0.7, 0.4, 32.0), windward (-3.9, 0.4, 32.0)), fire (1.7, 0.0, 24.0)
+blizzard, open floor | HUD: 'feels like −38°  ↓   <size=20>wind 15 m/s from the right</size>' | signs: 'wind chill −17°   ' | info: 'blizzard  air −22°/time x1   snow here 35 cm' | raw now -38.8, open wind 15.1, wind here 15.1 m/s, shelter 0%
+blizzard, behind the wall | HUD: 'feels like −30°  ↑   <size=20>wind 15 → 3 m/s from the left</size>' | signs: 'wind chill −8°   ' | info: 'blizzard  air −22°/time x1   snow here 36 cm' | raw now -29.6, open wind 15.1, wind here 2.7 m/s, shelter 96%
+walking 8 s out of the lee across the blizzard: the raw whole degree changed 39 times, the shown one 14 times (average 3 s, hold 0.3)
+blizzard, after the walk | HUD: 'feels like −38°  ↓   <size=20>wind 13 m/s from the right</size>' | signs: 'wind chill −16°   ' | info: 'blizzard  air −22°/time x1   snow here 36 cm' | raw now -37.8, open wind 15.2, wind here 12.9 m/s, shelter 17%
+calm, behind the wall | HUD: 'feels like −12°  ↑   <size=20>calm</size>' | signs: '' | info: 'calm  air −12°/time x1   snow here 37 cm' | raw now -12.1, open wind 1.0, wind here 0.2 m/s, shelter 96%
+snowfall, open floor | HUD: 'feels like −24°  ↓   <size=20>wind 5 m/s from the right</size>' | signs: 'wind chill −9°   ' | info: 'snowfall  air −15°/time x1   snow here 35 cm' | raw now -23.9, open wind 5.0, wind here 5.0 m/s, shelter 0%

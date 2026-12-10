@@ -15,6 +15,7 @@ namespace GE.Survival.Snow
         public FeltSettings felt = new FeltSettings();
         public ShovelSettings shovel = new ShovelSettings();
         public WallSettings wall = new WallSettings();
+        public SnowHudSettings hud = new SnowHudSettings();
         [Tooltip("Grey material for the wall and the fire's logs (URP Lit)")] public Material propMaterial;
         [Tooltip("Falling snow (URP Particles/Unlit)")] public Material flakeMaterial;
     }
