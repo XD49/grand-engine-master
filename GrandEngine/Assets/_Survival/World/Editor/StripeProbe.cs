@@ -10,15 +10,15 @@ namespace GE.Survival.World.EditorTools
         public struct Result { public float Rms, Ripple, WaveAlong, WaveAcross, Aniso; }
 
         // sweepMode 0 steady wind; 1 the wind swings +-3 deg every other pass (a different sweep order and split each pass); 2 a random +-5 deg
-        public static Result Run(float cell, float sizeM, float calm, int passes, Vector2 toward, float windMs, int seed, int sweepMode = 0, float minDeg = 0f, int smooth = 0, float slopeDeg = 0.1f, float noise = 0.02f, float fullDeg = 12f)
+        public static Result Run(float cell, float sizeM, float calm, int passes, Vector2 toward, float windMs, int seed, int sweepMode = 0, float minDeg = 0f, int smooth = 0, float slopeDeg = 0.1f, float noise = 0.02f, float fullDeg = 12f, float passDt = 3600f, float boost = 0f)
         {
             int n = Mathf.RoundToInt(sizeM / cell); var w = new WorldDrift(Vector2.zero, n, n, cell); var rng = new System.Random(seed);
             for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { int k = w.Index(i, j); w.Grid.Ground[k] = -Mathf.Tan(slopeDeg * Mathf.Deg2Rad) * cell * i; w.Grid.Snow[k] = Mathf.Max(0f, 0.5f + noise * (float)(rng.NextDouble() - 0.5)); }
-            w.Ready(); w.Calm = calm; var dp = DriftParams.Default; dp.windwardBoost = 0f; dp.shelterMinDeg = minDeg; dp.shelterSmooth = smooth; dp.shelterFullDeg = fullDeg;
+            w.Ready(); w.Calm = calm; var dp = DriftParams.Default; dp.windwardBoost = boost; dp.shelterMinDeg = minDeg; dp.shelterSmooth = smooth; dp.shelterFullDeg = fullDeg;
             for (int p = 0; p < passes; p++)
             {
                 float turn = sweepMode == 1 ? (p % 2 == 0 ? 3f : -3f) : sweepMode == 2 ? (float)(rng.NextDouble() * 10.0 - 5.0) : 0f;
-                w.Pass(dp, 3600f, (Vector2)(Quaternion.Euler(0f, 0f, turn) * toward), windMs, 0f);
+                w.Pass(dp, passDt, (Vector2)(Quaternion.Euler(0f, 0f, turn) * toward), windMs, 0f);
             }
             // the change, inner 60% only (away from the edges)
             int a = n / 5, b = n - n / 5; double ss = 0; int m = 0; var dir = toward.normalized;
@@ -66,6 +66,12 @@ namespace GE.Survival.World.EditorTools
             return s / m;
         }
 
+        // the fine window's case: small cells, short steps (a live step covers timeScale / stepsPerSecond game seconds), its boost
+        public static void ReportFine(string what, float cell, float sizeM, int passes, float passDt, float minDeg, float boost, Vector2 toward)
+        {
+            var r = Run(cell, sizeM, 0f, passes, toward, 14f, 7, 0, minDeg, 0, 0.1f, 0.02f, 12f, passDt, boost);
+            Debug.Log($"STRIPES {what}: cell {cell} m, {passes} steps of {passDt:0} s, boost {boost:0.0}, shelter from {minDeg:0.0} deg: change rms {r.Rms * 100f:0.0} cm, ripples rms {r.Ripple * 100f:0.0} cm, spacing along the wind {r.WaveAlong:0.0} m = {r.WaveAlong / cell:0.0} cells, across {r.WaveAcross:0.0} m");
+        }
         public static void Report(string what, float cell, float calm, Vector2 toward, int sweepMode = 0, float minDeg = 0f, int smooth = 0, float slopeDeg = 0.1f, float noise = 0.02f, float fullDeg = 12f)
         {
             var r = Run(cell, 512f, calm, 24, toward, 14f, 7, sweepMode, minDeg, smooth, slopeDeg, noise, fullDeg);
