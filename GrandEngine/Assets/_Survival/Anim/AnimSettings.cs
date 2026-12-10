@@ -17,6 +17,7 @@ namespace GE.Survival.Anim
         public ViewSteps view = new ViewSteps();
         public ArmSettings arms = new ArmSettings();
         public TorsoSettings torso = new TorsoSettings();
+        [Tooltip("TEX-2 part 2 (K): the props measured for the texture density comparison (made by GE/Anim/Make density set)")] public TexDensitySet density;
         [Tooltip("S0-MOVE's settings: the snow speed curve (loose depth / leg -> speed share) the deep-snow drag stand-in reads, until Core's walker slows in deep snow itself")] public GE.Survival.Move.MoveSettings move;
         [Tooltip("F8: a neutral light for judging bodies (bright overcast, light grey ground, no fog); the valley's dusk look is the other state")] public LookSettings reviewLook = ReviewLookDefaults();
         [Tooltip("Review light: the sun comes from over the camera's shoulder (else from the look's own angle, which leaves the side we look at in shade)")] public bool reviewSunFromCamera = true;

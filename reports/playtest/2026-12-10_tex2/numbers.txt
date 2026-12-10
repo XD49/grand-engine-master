@@ -1,0 +1,14 @@
+body: human scale 0.969, feet bottom 0.105 m, clips walk 0.83 / run 6.13 / sprint 8.81 (body units) = 0.81 / 5.94 / 8.54 m/s; walker walk 1.5 / sprint 4 m/s
+standing on bare ground: toe bone 0.034 m over the ground (taken as the sole), hips -0.05 m, sink 0.33 m
+bare strips: cleared up to 0.35 m of snow along the flat and 0.47 m along the slope (3 m wide); the walker stands on Core's firm support and sinks into its loose snow
+spots: flat (0, 60)->(3, 92) (steepest 0.0 deg), slope (28, 129)->(42, 131) (14 m at 18.6 deg), knee-deep snow laid at (3, 105)->(2, 115) (0.50 m in the middle)
+pit: 3 x 3 m, the surface drops 0.28 m with a sharp edge, at (2.4, 85.1)
+TEX-2 Pick (hand tool): source 128 px = 159 px/m | (a) 128 px, 159 px/m (needs 256, source has 128) | (b) 128 px, 159 px/m (needs 512, source has 128)
+TEX-2 Supply crate: source 256 px = 73 px/m | (a) 256 px, 73 px/m (needs 1024, source has 256) | (b) 256 px, 73 px/m (needs 512, source has 256)
+TEX-2 Campfire: source 256 px = 407 px/m | (a) 256 px, 407 px/m | (b) 256 px, 407 px/m (needs 512, source has 256)
+TEX-2 Field burner: source 512 px = 214 px/m | (a) 512 px, 214 px/m (needs 1024, source has 512) | (b) 512 px, 214 px/m
+TEX-2 Bench: source 512 px = 161 px/m | (a) 512 px, 161 px/m (needs 1024, source has 512) | (b) 512 px, 161 px/m
+TEX-2 Sledge: source 512 px = 159 px/m | (a) 512 px, 159 px/m (needs 1024, source has 512) | (b) 512 px, 159 px/m
+TEX-2 Scrap pile: source 256 px = 86 px/m | (a) 256 px, 86 px/m (needs 1024, source has 256) | (b) 256 px, 86 px/m (needs 512, source has 256)
+TEX-2 Drill (building): source 512 px = 68 px/m | (a) 512 px, 68 px/m (needs 2048, source has 512) | (b) 512 px, 68 px/m
+TEX-2 character: 1024 px = 328 px/m in both modes (source 2048 px = 655 px/m); target 330; fov 70

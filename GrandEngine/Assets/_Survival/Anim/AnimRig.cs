@@ -40,7 +40,9 @@ namespace GE.Survival.Anim
             BindPrints();
             SyncMove();
             SetBody(DefaultIndex);
+            if (settings.density) { Density = gameObject.AddComponent<DensityRow>(); Density.Set = settings.density; Density.Rig = this; }
         }
+        public DensityRow Density { get; private set; } // TEX-2 part 2 (K)
 
         // puts body i on the Walker in place of the one there (the mover is not touched)
         public void SetBody(int i)
@@ -192,6 +194,7 @@ namespace GE.Survival.Anim
             if (k.f11Key.wasPressedThisFrame) L.heavyRun = !L.heavyRun;
             if (k.minusKey.wasPressedThisFrame) settings.feel.load = Mathf.Clamp01(Mathf.Round(settings.feel.load * 4f - 1f) / 4f);
             if (k.equalsKey.wasPressedThisFrame) settings.feel.load = Mathf.Clamp01(Mathf.Round(settings.feel.load * 4f + 1f) / 4f);
+            if (k.kKey.wasPressedThisFrame && Density) Density.Cycle();
             if (k.yKey.wasPressedThisFrame) { var t = settings.torso; if (!t.on) { t.on = true; t.strong = false; } else if (!t.strong) t.strong = true; else t.on = false; } // off -> calm (about half) -> calmer (about a quarter)
             if (k.hKey.wasPressedThisFrame) ShowHud = !ShowHud;
         }
@@ -211,6 +214,12 @@ namespace GE.Survival.Anim
         public int TexLevels => BodyIndex == 0 ? 0 : settings.bodies[BodyIndex - 1].lightSizes?.Length ?? 0;
         public Texture2D CurrentTexture { get; private set; }
         public void SetTexLevel(int level) { TexLevel = Mathf.Clamp(level, 0, TexLevels); ApplyTexture(); }
+        // the level whose texture is px wide (the original when none is): TEX-2's character at 1024
+        public void SetTexPx(int px)
+        {
+            int lv = TexLevels; if (BodyIndex > 0) { var ls = settings.bodies[BodyIndex - 1].lightSizes; if (ls != null) for (int i = 0; i < ls.Length; i++) if (ls[i] && ls[i].width == px) lv = i; }
+            SetTexLevel(lv);
+        }
         // what the texture takes on the GPU: every mip level in its real (shipped) format
         public static long GpuBytes(Texture t)
         {
@@ -249,6 +258,7 @@ namespace GE.Survival.Anim
             string On(bool b) => b ? "on" : "off";
             GUI.Label(new Rect(12, 10, 1300, 22), $"F1 stride {On(L.stride)}   F2 feet {On(L.feet)}   F3 snow {On(L.snow)}   F4 lean {On(L.lean)}   F5 stride length {On(settings.stride.strideLength)} (off = cadence only)   F6 foot lock {On(L.lockFeet)}");
             GUI.Label(new Rect(12, 30, 1300, 22), $"F7 body: {BodyName}   F8 review light {On(ReviewLight)}   F9 arms clear the coat {On(L.arms)} (upper arms out {Body.ArmL:0} / {Body.ArmR:0}°)   H hides this");
+            if (Density) GUI.Label(new Rect(12, 130, 1300, 22), $"K texture density row: {Density.ModeName}");
             GUI.Label(new Rect(12, 110, 1300, 22), $"Y torso twist: {(!settings.torso.on ? "OFF (the clips' own swing)" : settings.torso.strong ? "CALMER (about a quarter of the swing)" : "CALM (about half the swing)")}, slowed {settings.torso.twistSmooth:0.##} s; twist now {Body.TwistRaw:0} deg as the clip has it, {Body.TwistShown:0} shown)");
             GUI.Label(new Rect(12, 90, 1300, 22), $"X texture size: {TextureSizeText}   V view: {ViewName}   (F8 = the play look's fog and grading vs the review light)");
             GUI.Label(new Rect(12, 70, 1300, 22), $"F10 deep snow gait {On(L.plough)} (plough {Body.Plough:0.00}, loose {Body.SinkHere / Mathf.Max(0.01f, Body.LegLength):0.00} of the leg)   F11 heavy run {On(L.heavyRun)}   - / = load {settings.feel.load:0.00}   F12 plough clip (UAL 2 zombie walk) {On(L.ploughClip)}   T texture: {TextureName}{(Move != null ? $"   S0-MOVE speed x{Move.SpeedShare:0.00}, plough drag {Move.Plough:0.00}, stamina {Move.Stamina:0}" : "")}");

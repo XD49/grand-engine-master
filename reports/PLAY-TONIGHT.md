@@ -39,6 +39,7 @@ The same in every scene:
 - **X** texture sharpness: 128, then 512, 1024 and 2048. The top line shows how much memory each costs.
 - **V** camera: close (the play camera), normal (4 m) or far (15 m).
 - **Y** torso twist (ANIM-FIX-1): calm (about half the clips' shoulder swing, slower; the default), then calmer (about a quarter), then off (the clips' own swing).
+- **K** texture density row (TEX-2): eight props appear in a row on your right (pick, crate, campfire, field burner, bench, sledge, scrap pile, drill), each with its texture size and px/m over it. K again: (a) every prop at the character's density, then (b) the old ladder (props 512), then hidden. Orange label = the prop needs a bigger texture than its source has (nothing is upscaled), so today (a) and (b) look the same.
 - **H** hide or show the text at the top.
 
 ## 3. Survival_Dig2: digging

@@ -48,6 +48,9 @@ namespace GE.Survival.Anim.EditorTools
         public static void CheckTwist() { twistOnly = true; numbersOut = TwistOut; System.IO.Directory.CreateDirectory(TwistOut); Begin(false); }
         static string numbersOut = Out;
         static bool twistOnly;
+        [MenuItem("GE/Anim/Check texture density row (TEX-2)")]
+        public static void CheckDensity() { densOnly = true; numbersOut = DensOut; System.IO.Directory.CreateDirectory(DensOut + "raw/"); Begin(false); }
+        static bool densOnly;
         public const string TwistOut = "../reports/playtest/2026-12-10_animfix1/";
         static bool deepOnly;
         static string ArgTag() { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-animTag"); return i >= 0 && i + 1 < a.Length ? a[i + 1] : "after"; }
@@ -302,6 +305,7 @@ namespace GE.Survival.Anim.EditorTools
             Log($"pit: 3 x 3 m, the surface drops 0.28 m with a sharp edge, at {pitCentre:0.0}");
             if (deepOnly) { deepOnly = false; yield return DeepSheets(F, N); Done(errors > 0 ? 1 : 0); yield break; }
             if (twistOnly) { twistOnly = false; yield return TwistSheets(F); Done(errors > 0 ? 1 : 0); yield break; }
+            if (densOnly) { densOnly = false; yield return DensitySheets(F); Done(errors > 0 ? 1 : 0); yield break; }
             if (texOnly) { texOnly = false; yield return TexSheets(F); Done(errors > 0 ? 1 : 0); yield break; }
             if (armsOnly) { armsOnly = false; yield return ArmsSheets(F, ArgTag()); Done(errors > 0 ? 1 : 0); yield break; }
             if (bodiesOnly) { bodiesOnly = false; yield return Bodies(F, S, N, new Line { A = F.A, B = Vector2.Lerp(F.A, F.B, 0.55f) }); Done(errors > 0 ? 1 : 0); yield break; }
@@ -939,6 +943,71 @@ namespace GE.Survival.Anim.EditorTools
             var prev = RenderTexture.active; RenderTexture.active = rt;
             var t = new Texture2D(r.width, r.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(r.x, r.y, r.width, r.height), 0, 0); t.Apply();
             RenderTexture.active = prev; System.IO.File.WriteAllBytes(file, t.EncodeToPNG()); Object.DestroyImmediate(t);
+        }
+
+        // TEX-2 part 2: the density row on line F; the character stands beside each prop, the camera faces the pair from the side at
+        // 3 m and 5 m (the game's fov), 1080p and 1440p; review light, plus one play-look shot at 5 m 1080p; modes (a) and (b)
+        public const string DensOut = "../reports/playtest/2026-12-10_tex2/";
+        static IEnumerator DensitySheets(Line F)
+        {
+            var v = V; var rig = R; var g = v.Ground; rig.SetBody(rig.DefaultIndex); rig.ApplyTexture(); yield return null;
+            var row = rig.Density; if (!row || !row.Set) { Fail("TEX-2: no density set on the anim settings (GE/Anim/Make density set)"); yield break; }
+            string raw = DensOut + "raw/";
+            var dir = new Vector3(F.Dir.x, 0f, F.Dir.y); var right = Vector3.Cross(Vector3.up, dir); float h = YawOf(F.Dir);
+            var a3 = W(g, F.A); row.Build(a3 + dir * 0.5f, dir, h); row.SetMode(1); yield return null; yield return null;
+            var items = new StringBuilder("item\tsource\tpx_m_at_source\tp10\tp90\tmode\twant\thave\tshort\ttex\tpx_m\n");
+            var shots = new StringBuilder("file\titem\tmode\tlook\tdist\tres\n");
+            var cam = v.Camera.Cam; cam.fieldOfView = v.Settings.camera.fov; var an = rig.Body.Anim;
+            for (int i = 0; i < row.Row.Count; i++)
+            {
+                var r = row.Row[i]; string key = $"{i}_{Safe(r.Item.name)}";
+                // the character beside the prop, turned a little towards the camera
+                var stand = r.Stand; var camSide = -right; // the camera stands on the line's left (the row's near side is the line itself)
+                an.speed = 1f; v.Player.Place(stand, YawOf(new Vector2(camSide.x, camSide.z)) + 35f); yield return Stand(0.8f); an.speed = 0f;
+                var bodyRs = rig.Body.GetComponentsInChildren<Renderer>(); var propRs = r.Go.GetComponentsInChildren<Renderer>();
+                var both = new Bounds(stand + Vector3.up * 0.9f, new Vector3(0.6f, 1.8f, 0.6f)); both.Encapsulate(r.Box);
+                foreach (int mode in new[] { 1, 2 })
+                {
+                    row.SetMode(mode); yield return null;
+                    items.AppendLine($"{r.Item.name}\t{r.Item.SourcePx}\t{r.Item.pxAtSource:0}\t{r.Item.pxP10:0}\t{r.Item.pxP90:0}\t{(mode == 1 ? "a" : "b")}\t{r.Pick.Want}\t{r.Pick.Have}\t{(r.Pick.Short ? 1 : 0)}\t{r.Item.At(r.Pick.Have).width}\t{r.Px:0}");
+                    foreach (bool review in new[] { true, false })
+                    {
+                        rig.SetReviewLight(review); for (int f = 0; f < 3; f++) yield return null;
+                        foreach (float dist in new[] { 3f, 5f })
+                        {
+                            if (!review && dist != 5f) continue;
+                            var look = both.center + Vector3.up * 0.1f; cam.transform.position = look + camSide * dist + Vector3.up * 0.6f; cam.transform.rotation = Quaternion.LookRotation(look - cam.transform.position);
+                            foreach (var (W0, H0) in new[] { (1920, 1080), (2560, 1440) })
+                            {
+                                if (!review && W0 != 1920) continue;
+                                var rt = RenderTexture.GetTemporary(W0, H0, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render();
+                                var box = RendBox(cam, bodyRs.Concat(propRs), W0, H0, 0.08f);
+                                string name = $"{key}_{(mode == 1 ? "a" : "b")}_{(review ? "review" : "play")}_{dist:0}m_{H0}p";
+                                SaveCrop(rt, box, raw + name + ".png"); shots.AppendLine($"{name}\t{r.Item.name}\t{(mode == 1 ? "a" : "b")}\t{(review ? "review" : "play")}\t{dist:0}\t{H0}");
+                                cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+                            }
+                        }
+                    }
+                }
+                Log($"TEX-2 {r.Item.name}: source {r.Item.SourcePx} px = {r.Item.pxAtSource:0} px/m | (a) {Pick(row, r, 1)} | (b) {Pick(row, r, 2)}");
+            }
+            System.IO.File.WriteAllText(DensOut + "items.tsv", items.ToString()); System.IO.File.WriteAllText(DensOut + "shots.tsv", shots.ToString());
+            Log($"TEX-2 character: {row.Set.bodySize} px = {row.BodyPx:0} px/m in both modes (source {row.Set.bodySource} px = {row.Set.bodyPxAtSource:0} px/m); target {row.Set.target:0}; fov {cam.fieldOfView:0}");
+            an.speed = 1f; row.SetMode(0); rig.SetReviewLight(true);
+        }
+        static string Pick(DensityRow row, DensityRow.Placed r, int mode) { row.SetMode(mode); return $"{r.Item.At(r.Pick.Have).width} px, {r.Px:0} px/m" + (r.Pick.Short ? $" (needs {r.Pick.Want}, source has {r.Pick.Have})" : ""); }
+        static string Safe(string s) { var b = new StringBuilder(); foreach (char c in s) b.Append(char.IsLetterOrDigit(c) ? c : '_'); return b.ToString(); }
+        static RectInt RendBox(Camera c, IEnumerable<Renderer> rs, int w, int h, float margin)
+        {
+            bool any = false; var b = new Bounds(); foreach (var r in rs) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
+            float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
+            for (int i = 0; i < 8; i++)
+            {
+                var p = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                var s = c.WorldToScreenPoint(p); s.x *= w / (float)c.pixelWidth; s.y *= h / (float)c.pixelHeight;
+                x0 = Mathf.Min(x0, s.x); y0 = Mathf.Min(y0, s.y); x1 = Mathf.Max(x1, s.x); y1 = Mathf.Max(y1, s.y);
+            }
+            float m = margin * Mathf.Max(x1 - x0, y1 - y0); return Clamp(new RectInt(Mathf.FloorToInt(x0 - m), Mathf.FloorToInt(y0 - m), Mathf.CeilToInt(x1 - x0 + 2 * m), Mathf.CeilToInt(y1 - y0 + 2 * m)), w, h);
         }
 
         static IEnumerator LookCheck(Line F)
