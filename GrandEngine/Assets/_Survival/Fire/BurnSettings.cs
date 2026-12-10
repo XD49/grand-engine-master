@@ -1,0 +1,106 @@
+using System;
+using UnityEngine;
+
+namespace GE.Survival.Fire
+{
+    // S0-FIRE: every number of the fire rules, in one place. Units: kW, kg, m, s (game seconds), deg C.
+    // A campfire is about 10-15 kW (2-3 kg of wood an hour). "Heat" below is the one heat-field number: deg C felt at 1 m,
+    // the same unit as the Snow scene's FireSettings.heatAt1m, so the fire can feed the cold's "feels like" directly.
+    [Serializable]
+    public sealed class BurnSettings
+    {
+        [Header("Size (by the fire's output, kW)")]
+        [Tooltip("Under this, with no live coals, the fire is dead")] public float deadKw = 0.15f;
+        [Tooltip("Ember below this, small above")] public float smallKw = 2.5f;
+        [Tooltip("Small below this, steady above")] public float steadyKw = 8f;
+        [Tooltip("Steady below this, big above")] public float bigKw = 22f;
+        [Tooltip("The output follows the burning with this lag, s")] public float lagS = 15f;
+        [Tooltip("Longest inner step, s (big dt is cut into these)")] public float maxStepS = 1f;
+
+        [Header("Wood")]
+        [Tooltip("Heat in dry wood, kJ/kg")] public float woodKjPerKg = 16000f;
+        [Tooltip("Burn speed: kg/s per kg of wood for a 1 cm thick piece at the reference output or above (thicker burns slower)")] public float burnPerS = 0.0017f;
+        [Tooltip("The reference output for burn speed, kW")] public float refKw = 12f;
+        [Tooltip("Burn speed share a lit piece keeps even in a weak fire (its own flame)")] public float burnFloor = 0.5f;
+        [Tooltip("Burns only when water / dry wood is at or below this")] public float burnWet = 0.25f;
+        [Tooltip("A lit piece is smothered (stops burning) at this water / wood")] public float smotherWet = 0.7f;
+        [Tooltip("Lights when the fire's output reaches this per cm of thickness, kW/cm (a twig lights from embers, a log needs a steady fire)")] public float igniteKwPerCm = 0.6f;
+        [Tooltip("Share of burned wood left as glowing coals")] public float charShare = 0.15f;
+        [Tooltip("A piece lighter than this is gone (the rest drops into the coals), kg")] public float goneKg = 0.005f;
+
+        [Header("Drying (rule 1: wet wood dries before it burns, and drying takes the fire's heat)")]
+        [Tooltip("Heat to dry 1 kg of water out of wood (warm + boil), kJ/kg")] public float dryKjPerKg = 2600f;
+        [Tooltip("Share of the fire's output that goes into drying the wet wood in it, at most")] public float dryShare = 0.35f;
+        [Tooltip("Beside the fire: water dried per second per deg C of felt heat, per kg of wood")] public float besideDryPerC = 0.000016f;
+
+        [Header("Coals (embers)")]
+        [Tooltip("Heat in charcoal, kJ/kg")] public float coalKjPerKg = 28000f;
+        [Tooltip("Coals burned per second per kg of coal")] public float coalBurnPerS = 0.0001f;
+        [Tooltip("Air through the coals per m/s of wind at the fire (blowing on embers)")] public float coalAirPerMs = 0.15f;
+        [Tooltip("With no flame, coals die (cool to ash) at this share per second, plus the wind share below")] public float coalCoolPerS = 0.0007f;
+        [Tooltip("Extra coal cooling per m/s of wind when there is no flame")] public float coalWindCool = 0.08f;
+        [Tooltip("Coals under this are ash, kg")] public float deadCoalsKg = 0.01f;
+
+        [Header("Wind (rule 4: blows out a small fire, feeds a big one)")]
+        [Tooltip("Heat the wind carries away per m/s at the fire, kW")] public float windLossKwPerMs = 0.45f;
+        [Tooltip("The wind starts to feed the fire from this output, kW")] public float feedFromKw = 8f;
+        [Tooltip("...and feeds it fully from this output, kW")] public float feedFullKw = 22f;
+        [Tooltip("Extra burn speed per m/s of wind on a fed fire")] public float windFeedPerMs = 0.06f;
+        [Tooltip("A pit this deep shelters the fire as much as pitShelter")] public float pitFullM = 0.6f;
+        [Tooltip("Shelter a full-depth pit gives")] [Range(0f, 1f)] public float pitShelter = 0.6f;
+
+        [Header("Snow under the fire (rule 5)")]
+        [Tooltip("Radius of the fire's base, m")] public float baseRadius = 0.5f;
+        [Tooltip("Share of the output that goes down into the snow under it")] public float groundShare = 0.2f;
+        [Tooltip("...with a base of stones or green logs")] public float baseGroundShare = 0.12f;
+        [Tooltip("Heat to warm and melt 1 kg of snow, kJ/kg")] public float meltKjPerKg = 360f;
+        [Tooltip("Snow density, kg/m3")] public float snowDensity = 150f;
+        [Tooltip("Meltwater soaks away into the snow below at this share per second")] public float drainPerS = 0.004f;
+        [Tooltip("...and into bare ground at this share per second")] public float drainGroundPerS = 0.03f;
+        [Tooltip("Snow under this depth counts as bare ground, m")] public float bareM = 0.03f;
+        [Tooltip("Meltwater pool that fully soaks the fuel, kg")] public float poolFullKg = 8f;
+        [Tooltip("Water the pool soaks into the fuel, per second per kg of wood at a full pool")] public float poolWetPerS = 0.002f;
+        [Tooltip("Heat the pool takes from the fire per kg of water in it, kW")] public float poolKwPerKg = 0.4f;
+        [Tooltip("Coals quenched per second at a full pool (share)")] public float poolQuenchPerS = 0.01f;
+
+        [Header("Snowfall and thrown snow")]
+        [Tooltip("Heat to melt and boil off 1 kg of snow, kJ/kg")] public float snowOffKjPerKg = 3000f;
+        [Tooltip("Thrown snow is this share water that soaks the fuel (the rest boils off at once)")] [Range(0f, 1f)] public float thrownSoak = 0.5f;
+
+        [Header("Heat out (rule 2: one heat field)")]
+        [Tooltip("Felt heat at 1 m per kW of output, deg C")] public float heatCPerKw = 2.5f;
+        [Tooltip("Felt heat at 1 m never above this, deg C")] public float heatMaxC = 70f;
+        [Tooltip("Heat reach per square root kW, m (12 kW reaches about 7 m)")] public float reachPerSqrtKw = 2f;
+        [Tooltip("Extra heat on the lee side in full wind")] public float leeBoost = 0.5f;
+        [Tooltip("Heat cut on the windward side in full wind")] public float windwardCut = 0.5f;
+        [Tooltip("Wind at which the lee/windward difference is full, m/s")] public float leeFullMs = 8f;
+        [Tooltip("Extra heat with a wall right behind you (it reflects)")] public float wallReflect = 0.4f;
+
+        [Header("Spread (rule 6: dry neighbours only)")]
+        [Tooltip("Distance at which a neighbour gets half the fire's output, m")] public float spreadHalfM = 0.6f;
+
+        [Header("Oil (rule 7)")]
+        [Tooltip("Heat in oil, kJ/litre")] public float oilKjPerL = 36000f;
+        [Tooltip("Spill area per litre, m2")] public float oilM2PerL = 0.5f;
+        [Tooltip("Burn of a lit pool, litres/s per m2")] public float oilBurnLpsPerM2 = 0.04f;
+        [Tooltip("Oil soaking into snow, share per second")] public float oilSoakPerS = 0.01f;
+        [Tooltip("Soaked oil burns this much slower (a wick)")] public float soakedBurnShare = 0.25f;
+        [Tooltip("A spark lights a spill only with this much oil on top, litres")] public float sparkMinL = 0.05f;
+        [Tooltip("Chance a shot that strikes metal makes a spark")] [Range(0f, 1f)] public float sparkMetal = 0.35f;
+        [Tooltip("Chance a shot that strikes stone makes a spark")] [Range(0f, 1f)] public float sparkStone = 0.15f;
+        [Tooltip("Oil poured on wood burns off it at this rate, litres/s")] public float oilOnWoodLps = 0.004f;
+
+        [Header("Lighting (matches you can count)")]
+        [Tooltip("Matches at the start")] public int startMatches = 4;
+        [Tooltip("A match blows out above this wind at the fire, m/s")] public float matchWindMs = 4f;
+        [Tooltip("Tinder: at most this thick, cm")] public float tinderMaxCm = 0.6f;
+        [Tooltip("Output a match gives the tinder it lights, kW")] public float matchKw = 1f;
+
+        [Header("It burns you (rule 8)")]
+        [Tooltip("Flame radius per square root kW, m")] public float flameRPerSqrtKw = 0.15f;
+        [Tooltip("Damage per second per kW standing in the flame")] public float hurtPerKw = 0.8f;
+
+        [Header("Looks (read from the fire, no gauges)")]
+        [Tooltip("Flame height per square root kW, m")] public float flameHPerSqrtKw = 0.3f;
+    }
+}
