@@ -20,3 +20,5 @@ Director watched the ANIM-1 four-body video (Thu 10 Dec 2026) and said:
 **How to apply:** judge any locomotion clip or procedural layer against "heavy and loaded" before showing it. Stock mannequin clips are too light as they come. Deep-snow gait = step over while the foot can clear, then plough; the movement rule's drag should change at the same depth.
 
 **12-10 evening (official play of Survival_Anim):** lean ON = liked; heavy run = on the right track. Base animation rotates the shoulders too much and too fast, "reads like a comic": cut shoulder twist amplitude and speed. (Real-world support: a loaded pack locks the torso, shoulders barely counter-rotate.)
+
+**12-11 approved ("Yes wind and load affect walking speed"):** headwind and carried load slow the walk (MOVE-LOAD, Coder 3, survival/moveload). Lead's starting numbers: headwind free under 5 m/s, x0.90 at 10, x0.70 at 15, x0.45 at 20, floor x0.30; tailwind up to x1.05; load free to 10 kg, x0.75 at 30 kg, x0.50 at 50 kg; multiply with snow, floor x0.12. Before this, no Move rule used wind or load.
