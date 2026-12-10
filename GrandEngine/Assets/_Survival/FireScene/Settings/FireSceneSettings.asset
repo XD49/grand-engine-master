@@ -1,0 +1,129 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6776b2e1185283b48a945451d08aeb97, type: 3}
+  m_Name: FireSceneSettings
+  m_EditorClassIdentifier: GE.Survival.FireScene::GE.Survival.FireScene.FireSceneSettings
+  burn:
+    deadKw: 0.15
+    smallKw: 2.5
+    steadyKw: 8
+    bigKw: 22
+    lagS: 15
+    maxStepS: 1
+    woodKjPerKg: 16000
+    burnPerS: 0.0017
+    refKw: 12
+    burnFloor: 0.5
+    burnWet: 0.25
+    smotherWet: 0.7
+    igniteKwPerCm: 0.6
+    charShare: 0.15
+    goneKg: 0.005
+    dryKjPerKg: 2600
+    dryShare: 0.35
+    besideDryPerC: 0.000016
+    coalKjPerKg: 28000
+    coalBurnPerS: 0.0001
+    coalAirPerMs: 0.15
+    coalCoolPerS: 0.0007
+    coalWindCool: 0.08
+    deadCoalsKg: 0.01
+    windLossKwPerMs: 0.45
+    feedFromKw: 8
+    feedFullKw: 22
+    windFeedPerMs: 0.06
+    pitFullM: 0.6
+    pitShelter: 0.6
+    baseRadius: 0.5
+    groundShare: 0.2
+    baseGroundShare: 0.12
+    meltKjPerKg: 360
+    snowDensity: 150
+    drainPerS: 0.004
+    drainGroundPerS: 0.03
+    bareM: 0.03
+    poolFullKg: 8
+    poolWetPerS: 0.002
+    poolKwPerKg: 0.4
+    poolQuenchPerS: 0.01
+    snowOffKjPerKg: 3000
+    thrownSoak: 0.5
+    heatCPerKw: 2.5
+    heatMaxC: 70
+    reachPerSqrtKw: 2
+    leeBoost: 0.5
+    windwardCut: 0.5
+    leeFullMs: 8
+    wallReflect: 0.4
+    spreadHalfM: 0.6
+    oilKjPerL: 36000
+    oilM2PerL: 0.5
+    oilBurnLpsPerM2: 0.04
+    oilSoakPerS: 0.01
+    soakedBurnShare: 0.25
+    sparkMinL: 0.05
+    sparkMetal: 0.35
+    sparkStone: 0.15
+    oilOnWoodLps: 0.004
+    startMatches: 4
+    matchWindMs: 4
+    tinderMaxCm: 0.6
+    matchKw: 1
+    flameRPerSqrtKw: 0.15
+    hurtPerKw: 0.8
+    flameHPerSqrtKw: 0.3
+  startBeforeDuskS: 60
+  startCoalsKg: 0.35
+  startKw: 1
+  fireAhead: 2.5
+  windStartMs: 0
+  windRiseToMs: 7
+  windRiseS: 360
+  twig: {x: 0.05, y: 0.4, z: 0}
+  branch: {x: 0.4, y: 2.5, z: 0}
+  log: {x: 2, y: 8, z: 0}
+  dampWet: 0.42
+  dampBranches: 5
+  dampTwigs: 3
+  lyingRing: {x: 2.5, y: 7}
+  handsHold: 4
+  reachM: 2
+  fireReachM: 2
+  pieceCatchM2: 0.04
+  treeDistance: 40
+  chopsToFell: 6
+  chopEveryS: 0.9
+  deadWet: 0.12
+  treeGives: {x: 4, y: 4, z: 3}
+  twigBlows: 2
+  canL: 3
+  pourL: 1
+  plateDistance: 10
+  shotRangeM: 60
+  sparkReachM: 1.5
+  seed: 11
+  throwScoopR: 0.5
+  throwShare: 0.6
+  throwDensity: 200
+  newFireAhead: 1.8
+  flameColor: {r: 1, g: 0.55, b: 0.18, a: 1}
+  coalHot: {r: 1, g: 0.35, b: 0.08, a: 1}
+  coalCold: {r: 0.12, g: 0.1, b: 0.09, a: 1}
+  smokeColor: {r: 0.55, g: 0.55, b: 0.56, a: 0.55}
+  sootColor: {r: 0.05, g: 0.05, b: 0.05, a: 0.8}
+  steamColor: {r: 0.95, g: 0.96, b: 1, a: 0.55}
+  wetWood: {r: 0.22, g: 0.18, b: 0.15, a: 1}
+  dryWood: {r: 0.5, g: 0.4, b: 0.3, a: 1}
+  lightPerSqrtKw: 0.9
+  smokeRate: 18
+  steamRate: 40
+  spreadEveryS: 0.5
