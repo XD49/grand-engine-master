@@ -64,10 +64,42 @@ namespace GE.Survival.One.Tests
             Assert.Greater(noon.Zenith.b, noon.Zenith.r * 3f, "deep blue sky"); Assert.AreEqual(0f, noon.Stars, 1e-4f);
             Assert.Greater(noon.SunIntensity, 1f); Assert.Greater(noon.Ambient.b, noon.Ambient.r);
             var first = ClearLook.At(s, c, Mathf.Repeat(cyc - turn / 2f + 50f, cyc));
-            Assert.Greater(first.SunColor.r, first.SunColor.b * 2f, "orange sun"); Assert.Greater(first.Ambient.b, first.Ambient.r * 2f, "blue shadow");
+            Assert.Greater(first.SunColor.r, first.SunColor.b * 2f, "orange sun"); Assert.Greater(first.Ambient.b, first.Ambient.r * 1.2f, "blue shadow");
             Assert.Greater(first.SunIntensity, 0.5f);
             var night = ClearLook.At(s, c, day + 5f * 60f);
             Assert.Less(night.Horizon.grayscale, 0.05f, "dark"); Assert.Greater(night.Stars, 0.9f); Assert.Less(night.SunIntensity, 0.2f);
+        }
+
+        [Test]
+        public void TheShadowIsASoftGreyBlueNotPaint()
+        {   // director 12-11: "soften the shadow blue a bit" - lower saturation, a little lighter, at first light and at midday
+            var s = S(); var c = C(); float day = DayClock.DayS(s), cyc = DayClock.CycleS(s), turn = DayClock.TurnS(s);
+            var old = new[] { new Color(0.3f, 0.4f, 0.68f), new Color(0.36f, 0.46f, 0.68f) };   // the 11 Dec values
+            var now = new[] { ClearLook.At(s, c, Mathf.Repeat(cyc - turn / 2f + 45f, cyc)).Ambient, ClearLook.At(s, c, day / 2f - turn / 2f).Ambient };
+            for (int k = 0; k < 2; k++)
+            {
+                Assert.Greater(now[k].b, now[k].r * 1.15f, "still blue-ish");
+                Assert.Less(ClearLook.Saturation(now[k]), 0.32f, "soft, not paint");
+                Assert.Less(ClearLook.Saturation(now[k]), ClearLook.Saturation(old[k]) * 0.6f, "much less saturated than before");
+                Assert.Greater(now[k].grayscale, old[k].grayscale * 1.05f, "a little lighter");
+                Assert.Less(now[k].grayscale, old[k].grayscale * 1.3f, "only a little");
+            }
+            // the sky and the orange sun are untouched
+            Assert.Greater(ClearLook.At(s, c, day / 2f - turn / 2f).Zenith.b, 0.5f);
+        }
+
+        [Test]
+        public void ClearShadowsReachFurtherAndTheNearCascadesKeepTheirSize()
+        {
+            var c = C(); var split = new Vector3(0.123f, 0.2926f, 0.536f);
+            Assert.AreEqual(50f, ClearLook.ShadowDistance(c, 50f, 0f), 1e-4f, "other weathers: the pipeline's own");
+            Assert.AreEqual(c.shadowDistance, ClearLook.ShadowDistance(c, 50f, 1f), 1e-4f);
+            Assert.Greater(c.shadowDistance, 100f);
+            var cut = ClearLook.Cascade4(split, 50f, 150f);
+            Assert.AreEqual(split.x * 50f, cut.x * 150f, 1e-3f, "first cascade the same metres");
+            Assert.AreEqual(split.z * 50f, cut.z * 150f, 1e-3f);
+            Assert.AreEqual(split, ClearLook.Cascade4(split, 50f, 50f));
+            c.shadowDistance = 0f; Assert.AreEqual(50f, ClearLook.ShadowDistance(c, 50f, 1f), 1e-4f, "0 = leave it");
         }
     }
 }

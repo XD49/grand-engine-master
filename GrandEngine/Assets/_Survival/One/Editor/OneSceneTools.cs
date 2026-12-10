@@ -403,8 +403,34 @@ namespace GE.Survival.One.EditorTools
                 }
                 Expect(flags[1] == CameraClearFlags.Skybox && got[1].Zenith.b > got[1].Zenith.r * 3f && got[1].SunIntensity > 1f && RenderSettings.fogEndDistance > 300f,
                     "CLEAR midday: a deep blue sky, a strong sun, the fog far back");
-                Expect(got[0].SunColor.r > got[0].SunColor.b * 1.8f && got[0].Ambient.b > got[0].Ambient.r * 2f && got[2].SunColor.r > got[2].SunColor.b * 1.8f,
+                Expect(got[0].SunColor.r > got[0].SunColor.b * 1.8f && got[0].Ambient.b > got[0].Ambient.r * 1.15f && got[2].SunColor.r > got[2].SunColor.b * 1.8f,
                     "CLEAR first and last light: an orange sun, blue shadow");
+                Expect(ClearLook.Saturation(got[0].Ambient) < 0.32f && ClearLook.Saturation(got[1].Ambient) < 0.32f,
+                    $"CLEAR shadow fill a soft grey-blue: saturation first light {ClearLook.Saturation(got[0].Ambient):0.00}, midday {ClearLook.Saturation(got[1].Ambient):0.00} (11 Dec: 0.56, 0.47)");
+
+                // what the longer CLEAR shadows cost: the same midday view rendered at the pipeline's own distance and at CLEAR's
+                {
+                    clk.Set(moments[1].Item2); move.Place(ridge, toCentre); yield return Settle(1f);
+                    var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+                    float clearD = o.ShadowDistanceNow;
+                    Expect(clearD > 100f, $"CLEAR shadow distance {clearD:0} m");
+                    if (urp)
+                    {
+                        float keep = urp.shadowDistance; var keepSplit = urp.cascade4Split; var rt = RenderTexture.GetTemporary(1920, 1080, 24); var oldT = cam.targetTexture; cam.targetTexture = rt;
+                        float[] ms = new float[2]; float[] dists = { 50f, clearD };
+                        for (int pass = 0; pass < 2; pass++)
+                            for (int d = 0; d < 2; d++)
+                            {
+                                urp.shadowDistance = dists[d]; urp.cascade4Split = ClearLook.Cascade4(new Vector3(0.123f, 0.2926f, 0.536f), 50f, dists[d]);
+                                for (int w = 0; w < 5; w++) cam.Render();
+                                var sw = System.Diagnostics.Stopwatch.StartNew(); for (int r = 0; r < 40; r++) { cam.Render(); GL.Flush(); } 
+                                var tex = new Texture2D(1, 1); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); RenderTexture.active = null; Object.DestroyImmediate(tex); // wait for the GPU
+                                sw.Stop(); if (pass == 1) ms[d] = (float)sw.Elapsed.TotalMilliseconds / 40f;
+                            }
+                        cam.targetTexture = oldT; RenderTexture.ReleaseTemporary(rt); urp.shadowDistance = keep; urp.cascade4Split = keepSplit;
+                        Log($"CLEAR shadow cost (1920x1080 midday on the ridge, render + GPU wait): {ms[0]:0.00} ms a frame at 50 m, {ms[1]:0.00} ms at {clearD:0} m");
+                    }
+                }
                 Expect(fogs[3].grayscale < 0.06f && got[3].Stars > 0.9f, $"CLEAR night: dark (air {fogs[3].grayscale:0.000}), stars {got[3].Stars:0.00}");
                 clk.Paused = false;
 
@@ -420,6 +446,7 @@ namespace GE.Survival.One.EditorTools
                 Time.captureDeltaTime = oldCap; snow.TimeScale = 1f;
                 snow.SetWeatherNow(WeatherKind.Calm); yield return Frames(3);
                 Expect(cam.clearFlags == CameraClearFlags.SolidColor, "back to calm: the washed-out air colour again, no sky");
+                Expect(Mathf.Abs(o.ShadowDistanceNow - 50f) < 0.1f, $"back to calm: the pipeline's own shadow distance again ({o.ShadowDistanceNow:0} m)");
                 System.IO.File.WriteAllLines(VideoFrames + "captions.txt", captions);
                 Log($"video frames: {videoN} in {VideoFrames} (make the mp4 with tools/anim/make_video.py)");
                 clk.Restart();
