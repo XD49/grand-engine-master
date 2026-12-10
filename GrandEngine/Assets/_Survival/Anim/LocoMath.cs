@@ -114,6 +114,34 @@ namespace GE.Survival.Anim
             return Quaternion.AngleAxis(Mathf.Clamp(ang, -maxDeg, maxDeg) * share, axis);
         }
 
+        // the forward lean of a body line (e.g. hips to neck) in degrees: + = toward fwd, 0 = straight up
+        public static float Pitch(Vector3 line, Vector3 fwd)
+        {
+            fwd.y = 0f; if (fwd.sqrMagnitude < 1e-6f) return 0f; fwd.Normalize();
+            return Mathf.Atan2(Vector3.Dot(line, fwd), Mathf.Max(1e-4f, line.y)) * Mathf.Rad2Deg;
+        }
+
+        // 6: the lean to add to a torso leaning `now` degrees so that it stays at most `cap` (share 0 = no cap, 1 = the full cap).
+        // It may come out negative: the clip itself leans past the cap and is taken back
+        public static float CapLean(float now, float add, float cap, float share)
+        {
+            float want = now + add; if (want <= cap) return add;
+            return add - (want - cap) * Mathf.Clamp01(share);
+        }
+
+        // 6: a running sole's height over its ground. The lowest freeShare of the knee height is kept as the clip has it (the
+        // foot leaves and meets the ground as the clip does, so plants and locking still read it); above that the rise is cut
+        // to `lift` of the clip's, and never over capShare of the knee height (share 0 = the clip as it is). Under the ground
+        // (negative) is left alone
+        public static float RunFoot(float over, float knee, float freeShare, float lift, float capShare, float share)
+        {
+            float free = knee * freeShare; if (over <= free) return over;
+            share = Mathf.Clamp01(share);
+            float h = free + (over - free) * Mathf.Lerp(1f, lift, share);
+            float cap = knee * capShare; if (h > cap) h = Mathf.Lerp(h, cap, share);
+            return h;
+        }
+
         public static float Damp(float current, float target, float seconds, float dt) =>
             seconds <= 0f ? target : Mathf.Lerp(current, target, 1f - Mathf.Exp(-dt / seconds));
     }

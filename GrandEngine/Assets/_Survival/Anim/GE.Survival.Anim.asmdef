@@ -3,6 +3,7 @@
     "rootNamespace": "GE.Survival.Anim",
     "references": [
         "GE.Survival.Core",
+        "GE.Survival.Move",
         "Unity.InputSystem"
     ],
     "includePlatforms": [],

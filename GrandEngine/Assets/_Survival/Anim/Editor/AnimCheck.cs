@@ -584,11 +584,12 @@ namespace GE.Survival.Anim.EditorTools
             // stills and the video: four passes in a row, the same camera and the same lines for every body
             if (!grab) { grab = v.Camera.gameObject.AddComponent<FrameGrabber>(); grab.Cam = v.Camera.Cam; v.Camera.gameObject.AddComponent<CamDriver>().Aim = AimCamera; v.Camera.Cam.fieldOfView = 40f; }
             rig.SetReviewLight(true); // judge the bodies in a neutral light (F8)
+            rig.Settings.snow.pressPrints = true; // the stills and the video show the prints and the trench (the numbers above were taken without)
             captions.Clear(); if (recordMain) grab.Begin(Out + "frames_bodies");
             float h0 = YawOf(F.Dir), up = YawOf(S.Dir), nh = YawOf(N.Dir);
             for (int b = 0; b < rig.BodyCount; b++)
             {
-                rig.SetBody(b); AllLayers(rig, true); yield return null; string name = rig.BodyName, tag = b == 0 ? "ref" : rig.Settings.bodies[b - 1].name;
+                rig.SetBody(b); AllLayers(rig, true); rig.ClearPrints(); yield return null; string name = rig.BodyName, tag = b == 0 ? "ref" : rig.Settings.bodies[b - 1].name;
                 v.Player.Place(W(g, F.A), h0); CamPreset(55f, 4.2f, 1.2f, 0.9f); yield return Stand(0.6f);
                 Caption($"Body {name}: walk"); yield return Drive(_ => h0, 1.6f, false); Still($"bodies/{tag}_1_walk"); yield return Drive(_ => h0, 1.4f, false);
                 Caption($"Body {name}: run"); yield return Drive(_ => h0, 1.2f, true); Still($"bodies/{tag}_2_run");
@@ -605,8 +606,11 @@ namespace GE.Survival.Anim.EditorTools
                 v.Player.Place(W(g, S.A), up); CamPreset(80f, 3.6f, 1.0f, 0.9f); yield return Stand(0.3f);
                 Caption($"Body {name}: up a slope ({S.Deg:0} deg)"); yield return Drive(_ => up, 1.6f, false); Still($"bodies/{tag}_4_slope"); yield return Drive(_ => up, 1.4f, false);
                 var na = Vector2.Lerp(N.A, N.B, 0.2f); v.Player.Place(W(g, na), nh); CamPreset(70f, 3.2f, 1.0f, 0.7f); yield return Stand(0.3f);
-                Caption($"Body {name}: knee-deep snow"); yield return Drive(_ => nh, 1.8f, false); Still($"bodies/{tag}_5_snow"); yield return Drive(_ => nh, 1.7f, false);
+                rig.ClearPrints(); Caption($"Body {name}: knee-deep snow"); yield return Drive(_ => nh, 2.4f, false); Still($"bodies/{tag}_5_snow"); yield return Drive(_ => nh, 1.7f, false);
+                CamPreset(150f, 3.0f, 1.7f, 0.2f); yield return Drive(_ => nh, 0.6f, false); Still($"bodies/{tag}_7_trench");
+                Log($"body {name} snow pass: {rig.PrintCount} prints, {rig.TrenchPresses} trench cuts, {(rig.Prints ? rig.Prints.PressedPoints : 0)} fine points pressed, speed {v.Player.Speed:0.00} m/s (deep-snow speed x{(rig.Drag != null ? rig.Drag.Share : 1f):0.00}), plough {rig.Body.Plough:0.00}");
             }
+            rig.Settings.snow.pressPrints = false;
             if (recordMain) { grab.End(); System.IO.File.WriteAllText(Out + "frames_bodies/captions.txt", captions.ToString()); Log($"bodies video: {grab.Count} frames = {grab.Count / Fps:0.0} s"); }
             rig.SetReviewLight(false);
         }
@@ -653,7 +657,9 @@ namespace GE.Survival.Anim.EditorTools
             var v = V; var rig = R; var g = v.Ground; string dir = Out + "feel/"; System.IO.Directory.CreateDirectory(dir);
             if (!grab) { grab = v.Camera.gameObject.AddComponent<FrameGrabber>(); grab.Cam = v.Camera.Cam; v.Camera.gameObject.AddComponent<CamDriver>().Aim = AimCamera; v.Camera.Cam.fieldOfView = 40f; }
             rig.SetReviewLight(true); captions.Clear(); if (recordMain) grab.Begin(Out + "frames_feel");
+            rig.Settings.snow.pressPrints = true; // the sheets show the prints and the trench (the snow under the feet is read from Core, not from them)
             int def = rig.DefaultIndex; float hn = YawOf(N.Dir), hf = YawOf(F.Dir);
+            Log($"deep-snow speed: {(rig.Drag != null ? "stand-in on, S0-MOVE's curve (MoveSettings.ground.snow) over the player's leg " + rig.Settings.move.player.leg.ToString("0.00") + " m" : "the walker's own (no stand-in)")}");
             var order = new List<int> { def }; for (int b = 0; b < rig.BodyCount; b++) if (b != def) order.Add(b);
             foreach (float depth in new[] { 0.3f, 0.5f, 0.75f })
             {
@@ -663,7 +669,7 @@ namespace GE.Survival.Anim.EditorTools
                     rig.SetBody(b); AllLayers(rig, true); yield return null; string name = rig.BodyName, btag = b == 0 ? "ref" : rig.Settings.bodies[b - 1].name; var B = rig.Body;
                     foreach (bool on in new[] { false, true })
                     {
-                        rig.Settings.layers.plough = on;
+                        rig.Settings.layers.plough = on; rig.ClearPrints();
                         v.Player.Place(W(g, N.A + N.Dir * 2.6f), hn); CamPreset(90f, 3.2f, 0.9f, 0.55f); yield return Stand(0.3f);
                         yield return Drive(_ => hn, 1.2f, false);
                         B.ResetLegMeasure(); rig.Meter.Reset(); float pSum = 0f, sSum = 0f; int n = 0; perFrame = () => { pSum += B.Plough; sSum += B.SinkHere; n++; };
@@ -671,7 +677,7 @@ namespace GE.Survival.Anim.EditorTools
                         if (still && recordMain) Caption($"Body {name}: walk in {depth:0.00} m of loose snow, deep snow gait {(on ? "ON (capped, plough)" : "OFF (old high knees)")}");
                         if (still) yield return Sheet($"{dir}{btag}_deep_{depth * 100:0}cm_gait_{(on ? "ON" : "OFF")}", hn, 0.2f, false); else yield return Drive(_ => hn, 1.2f, false);
                         perFrame = null; float sink = n > 0 ? sSum / n : 0f;
-                        Log($"deep | body {name} | snow {depth:0.00} m | gait {(on ? "ON" : "OFF")} | loose under the body {sink:0.00} m = {sink / B.LegLength:0.00} of the leg ({B.LegLength:0.00} m), {sink / Mathf.Max(0.01f, B.KneeHeight):0.00} of the knee height ({B.KneeHeight:0.00} m) | plough {(n > 0 ? pSum / n : 0f):0.00} | swinging sole at most {B.SoleOverKneeMax:0.00} of the knee height over its ground | knee over its hip at most {B.KneeOverHipMax:+0.00;-0.00} m | speed {v.Player.Speed:0.00} m/s, cadence x{B.Rate:0.00}, stride x{B.Warp:0.00}, slide {rig.Meter.MeanSlide:0.000} m/s");
+                        Log($"deep | body {name} | snow {depth:0.00} m | gait {(on ? "ON" : "OFF")} | loose under the body {sink:0.00} m = {sink / B.LegLength:0.00} of the leg ({B.LegLength:0.00} m), {sink / Mathf.Max(0.01f, B.KneeHeight):0.00} of the knee height ({B.KneeHeight:0.00} m) | plough {(n > 0 ? pSum / n : 0f):0.00} | swinging sole at most {B.SoleOverKneeMax:0.00} of the knee height over its ground | knee over its hip at most {B.KneeOverHipMax:+0.00;-0.00} m | speed {v.Player.Speed:0.00} m/s (deep-snow speed x{(rig.Drag != null ? rig.Drag.Share : 1f):0.00}), cadence x{B.Rate:0.00}, stride x{B.Warp:0.00}, slide {rig.Meter.MeanSlide:0.000} m/s");
                     }
                     if (depth == 0.3f) Log($"deep switch | body {name} | plough starts at loose {rig.Settings.snow.ploughStart * B.KneeHeight:0.00} m = {rig.Settings.snow.ploughStart * B.KneeHeight / B.LegLength:0.00} of the leg, full at {rig.Settings.snow.ploughFull * B.KneeHeight:0.00} m = {rig.Settings.snow.ploughFull * B.KneeHeight / B.LegLength:0.00} of the leg (knee {B.KneeHeight:0.00}, ankle {B.AnkleHeight:0.00}, leg {B.LegLength:0.00} m)");
                 }
@@ -682,13 +688,31 @@ namespace GE.Survival.Anim.EditorTools
                 foreach (bool clip in new[] { false, true })
                     foreach (bool front in new[] { false, true })
                     {
-                        rig.Settings.layers.ploughClip = clip; v.Player.Place(W(g, N.A + N.Dir * 2.6f), hn); CamPreset(front ? 0f : 90f, 3.2f, 0.9f, 0.55f); yield return Stand(0.3f); yield return Drive(_ => hn, 1.2f, false);
+                        rig.Settings.layers.ploughClip = clip; rig.ClearPrints(); v.Player.Place(W(g, N.A + N.Dir * 2.6f), hn); CamPreset(front ? 0f : 90f, 3.2f, 0.9f, 0.55f); yield return Stand(0.3f); yield return Drive(_ => hn, 1.2f, false);
                         P.ResetLegMeasure(); rig.Meter.Reset();
                         if (recordMain) Caption($"Body {rig.BodyName}: 0.50 m of loose snow, plough {(clip ? "with the UAL 2 zombie walk blended in" : "code-made (the walk clip, capped and shortened)")}, {(front ? "front" : "side")}");
                         yield return Sheet($"{dir}{t}_plough_{(clip ? "clip" : "code")}_{(front ? "front" : "side")}", hn, 0.2f, false);
                         Log($"plough clip {(clip ? "ON" : "OFF")} {(front ? "front" : "side")} | body {rig.BodyName} | plough {P.Plough:0.00} | sole at most {P.SoleOverKneeMax:0.00} of the knee height | knee over hip at most {P.KneeOverHipMax:+0.00;-0.00} m | cadence x{P.Rate:0.00}, stride x{P.Warp:0.00}, slide {rig.Meter.MeanSlide:0.000} m/s");
                     }
                 rig.Settings.layers.ploughClip = false; }
+            // 3b at a true speed: knee-deep and thigh-deep, side view, four moments across one stride (top: as seen, the trench;
+            // bottom: the snow hidden, an orange line at its surface and a grey one at the firm ground, so the leg under it shows)
+            rig.SetBody(def); AllLayers(rig, true); yield return null;
+            {
+                var P = rig.Body; string t = def == 0 ? "ref" : rig.Settings.bodies[def - 1].name;
+                float hipH = P.LegLength + P.AnkleHeight;
+                foreach (var (label, depth) in new[] { ("knee", P.KneeHeight), ("thigh", (P.KneeHeight + hipH) * 0.5f) })
+                {
+                    SetSnowStrip(g, N, 3.5f, depth, 2.5f); yield return null; yield return null; rig.ClearPrints();
+                    v.Player.Place(W(g, N.A + N.Dir * 2.4f), hn); CamPreset(90f, 3.0f, 0.75f, 0.45f); yield return Stand(0.3f);
+                    yield return Drive(_ => hn, 2.0f, false);
+                    if (recordMain) Caption($"Body {rig.BodyName}: {label}-deep snow ({depth:0.00} m) at a true speed, plough side view");
+                    yield return StrideSheet($"{dir}{t}_plough_{label}_side", hn);
+                    Log($"plough {label} | body {rig.BodyName} | loose {depth:0.00} m = {depth / P.LegLength:0.00} of the leg | speed {v.Player.Speed:0.00} m/s (deep-snow speed x{(rig.Drag != null ? rig.Drag.Share : 1f):0.00}), cadence x{P.Rate:0.00}, stride x{P.Warp:0.00}, plough {P.Plough:0.00} | swinging sole under the surface by at least {stride4Under:0.00} m (0 or less = it came out) | the knee ahead of its foot on {stride4ShinLead * 100f:0}% of the swing frames (the shin leads) | {rig.TrenchPresses} trench cuts, {rig.PrintCount} prints | sheet {t}_plough_{label}_side");
+                    yield return Drive(_ => hn, 1.0f, false);
+                    if (label == "thigh") { CamPreset(150f, 3.0f, 1.7f, 0.2f); yield return Drive(_ => hn, 0.4f, false); Still($"feel/{t}_trench_{label}"); }
+                }
+            }
             // the base colour: Art's own against the lighter map (default body, front, review light, standing then walking)
             foreach (bool lightOn in new[] { false, true })
             {
@@ -707,8 +731,10 @@ namespace GE.Survival.Anim.EditorTools
                 var hips = D.Anim.GetBoneTransform(HumanBodyBones.Hips); float lo = 9f, hi = -9f, air = 0f; int fr = 0;
                 perFrame = () => { float y = hips.position.y - v.Player.transform.position.y; lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); fr++; if (!D.LockedL && !D.LockedR) air++; };
                 if (recordMain) Caption($"Body {rig.BodyName}: run, heavy run {(heavy ? $"ON, load {load0:0.00}" : "OFF, load 0")}");
+                D.ResetLegMeasure(); D.ReachSum = 0f; D.ReachN = 0;
                 yield return Sheet($"{dir}{dtag}_run_heavy_{(heavy ? "ON" : "OFF")}", hf, 0.11f, true); perFrame = null;
-                Log($"heavy run {(heavy ? "ON" : "OFF")} | hips bounce {hi - lo:0.000} m, hips over the root {lo:0.00}..{hi:0.00} m, no foot held {100f * air / Mathf.Max(1, fr):0}% of the frames, cadence x{D.Rate:0.00}, stride x{D.Warp:0.00}, speed {v.Player.Speed:0.00} m/s");
+                Log($"heavy run {(heavy ? "ON" : "OFF")} | hips bounce {hi - lo:0.000} m, hips over the root {lo:0.00}..{hi:0.00} m, no foot held {100f * air / Mathf.Max(1, fr):0}% of the frames, both soles off the ground (over 3 cm) {100f * D.FlightFrames / Mathf.Max(1, D.RunFrames):0}% of the frames, a sole at most {D.RunSoleMax:0.00} of the knee height up | torso (hips to neck) leans {D.PitchSum / Mathf.Max(1, D.PitchN):0} deg forward of the rest pose on average, {D.PitchMax:0} at most (cap {rig.Settings.feel.runLeanCapDeg:0}), head turned back up {D.HeadUp:0} deg | IK misses its ankle goal by {D.ReachSum / Mathf.Max(1, D.ReachN):0.000} m | cadence x{D.Rate:0.00}, stride x{D.Warp:0.00}, speed {v.Player.Speed:0.00} m/s");
+                if (heavy) { CamPreset(90f, 3.6f, 1.0f, 0.9f); Still($"feel/{dtag}_run_heavy_side"); }
             }
             foreach (float load in new[] { 0f, 0.5f, 1f })
             {
@@ -718,7 +744,7 @@ namespace GE.Survival.Anim.EditorTools
                 yield return Sheet($"{dir}{dtag}_walk_load_{load * 100:0}", hf, 0.19f, false);
                 Log($"load {load:0.0} | walk, hips -{D.HipDrop:0.00} m, cadence x{D.Rate:0.00}, stride x{D.Warp:0.00}");
             }
-            rig.Settings.feel.load = load0;
+            rig.Settings.feel.load = load0; rig.Settings.snow.pressPrints = false;
             if (recordMain) { grab.End(); System.IO.File.WriteAllText(Out + "frames_feel/captions.txt", captions.ToString()); Log($"feel video: {grab.Count} frames = {grab.Count / Fps:0.0} s"); }
             rig.SetReviewLight(false);
         }
@@ -738,11 +764,65 @@ namespace GE.Survival.Anim.EditorTools
                 if (Mathf.Abs(want - now) > 1e-4f) g.ChangeSnow(i, j, want - now);
             }
         }
-        static void Grab(Texture2D sheet, int x, int y)
+        static void Grab(Texture2D sheet, int x, int y, int w = 640, int h = 360)
         {
             var cam = V.Camera.Cam; AimCamera();
-            var rt = RenderTexture.GetTemporary(640, 360, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
-            sheet.ReadPixels(new Rect(0, 0, 640, 360), x, y); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+            var rt = RenderTexture.GetTemporary(w, h, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            sheet.ReadPixels(new Rect(0, 0, w, h), x, y); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+        }
+
+        // four moments across one stride (the walk cycle's quarters, read from the Animator's own clock), side by side: the top
+        // row as seen, the bottom row with the ground and the fine snow hidden and two lines drawn on the far side of the body:
+        // orange at the snow's surface, grey at the firm ground. Measures the swinging sole's depth under the surface and how
+        // often the knee is ahead of its foot while it swings (the shin leads through the snow)
+        static float stride4Under, stride4ShinLead;
+        static IEnumerator StrideSheet(string file, float heading)
+        {
+            var v = V; var rig = R; var g = v.Ground; var B = rig.Body; var an = B.Anim; var w = v.Player;
+            const int Cw = 480, Ch = 270;
+            var sheet = new Texture2D(4 * Cw, 2 * Ch, TextureFormat.RGB24, false);
+            var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            GameObject Bar(Color c) { var o = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(o.GetComponent<Collider>()); var m = new Material(mat); m.SetColor("_BaseColor", c); o.GetComponent<Renderer>().sharedMaterial = m; o.SetActive(false); return o; }
+            var surf = Bar(new Color(1f, 0.45f, 0.05f)); var firm = Bar(new Color(0.25f, 0.25f, 0.25f));
+            var fg = g as IFirmGround;
+            var fl = an.GetBoneTransform(HumanBodyBones.LeftFoot); var fr = an.GetBoneTransform(HumanBodyBones.RightFoot);
+            var kl = an.GetBoneTransform(HumanBodyBones.LeftLowerLeg); var kr = an.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+            float under = 9f; int swing = 0, lead = 0;
+            void Sample()
+            {
+                var fwd = w.transform.forward; fwd.y = 0f; fwd.Normalize();
+                foreach (var (f, k) in new[] { (fl, kl), (fr, kr) })
+                {
+                    float sole = f.position.y - B.AnkleHeight, ground = fg != null ? fg.FirmHeight(f.position.x, f.position.z) : g.SurfaceHeight(f.position.x, f.position.z);
+                    if (sole - ground < 0.04f) continue; // planted: not swinging
+                    swing++; under = Mathf.Min(under, g.SurfaceHeight(f.position.x, f.position.z) - sole);
+                    if (Vector3.Dot(k.position - f.position, fwd) > 0f) lead++;
+                }
+            }
+            float NT() => an.GetCurrentAnimatorStateInfo(0).normalizedTime;
+            float start = Mathf.Floor(NT()) + 1f, give = Time.time + 6f;
+            for (int q = 0; q < 4; q++)
+            {
+                float target = start + q * 0.25f;
+                while (NT() < target && Time.time < give) { w.Yaw = heading; w.Move = Vector2.up; w.Sprint = false; Sample(); yield return null; }
+                Grab(sheet, q * Cw, Ch, Cw, Ch);
+                // the x-ray view: the ground's chunks and the fine snow hidden, the surface and the firm ground drawn as lines
+                var hide = v.Chunks.GetComponentsInChildren<Renderer>().Concat(rig.Prints ? rig.Prints.GetComponentsInChildren<Renderer>().Where(r => r.name.StartsWith("Snow prints")) : new Renderer[0]).Where(r => r.enabled).ToArray();
+                foreach (var r in hide) r.enabled = false;
+                var p = w.transform.position; var fw = w.transform.forward; fw.y = 0f; fw.Normalize(); var side = Vector3.Cross(Vector3.up, fw);
+                var at = p - side * 0.45f; float top = g.SurfaceHeight(p.x, p.z), bot = fg != null ? fg.FirmHeight(p.x, p.z) : top;
+                foreach (var (bar, y) in new[] { (surf, top), (firm, bot) })
+                {
+                    bar.SetActive(true); bar.transform.position = new Vector3(at.x, y, at.z); bar.transform.rotation = Quaternion.LookRotation(fw);
+                    bar.transform.localScale = new Vector3(0.01f, 0.012f, 5f);
+                }
+                Grab(sheet, q * Cw, 0, Cw, Ch);
+                surf.SetActive(false); firm.SetActive(false); foreach (var r in hide) r.enabled = true;
+            }
+            sheet.Apply(); System.IO.File.WriteAllBytes(file + ".png", sheet.EncodeToPNG());
+            Object.DestroyImmediate(sheet); Object.DestroyImmediate(surf.GetComponent<Renderer>().sharedMaterial); Object.DestroyImmediate(firm.GetComponent<Renderer>().sharedMaterial); Object.DestroyImmediate(mat); Object.Destroy(surf); Object.Destroy(firm);
+            stride4Under = under; stride4ShinLead = swing > 0 ? (float)lead / swing : 0f;
+            if (Time.time >= give) Debug.LogWarning("ANIM stride sheet: the walk cycle did not come round in 6 s");
         }
 
         // why textured bodies read dark: the body's pixels in the review light, textured vs the same light on a white body,

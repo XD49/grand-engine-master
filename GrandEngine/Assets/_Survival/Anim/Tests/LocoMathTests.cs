@@ -126,5 +126,47 @@ namespace GE.Survival.Anim.Tests
             Assert.Greater(t.Inside(p, hips, up, right), 0.04f, "the rim catches it");
             Assert.Greater(t.Clearance(p, hips, up, right, 1f, 0.01f, 0.35f, 0.2f), 0.03f, "and the arm is pushed out past it");
         }
+
+        [Test]
+        public void Pitch_ForwardIsPositive()
+        {
+            Assert.AreEqual(0f, LocoMath.Pitch(Vector3.up, Vector3.forward), 1e-3f);
+            Assert.AreEqual(45f, LocoMath.Pitch(new Vector3(0f, 1f, 1f), Vector3.forward), 1e-3f);
+            Assert.AreEqual(-20f, LocoMath.Pitch(new Vector3(0f, Mathf.Cos(20f * Mathf.Deg2Rad), -Mathf.Sin(20f * Mathf.Deg2Rad)), Vector3.forward), 1e-3f);
+        }
+
+        [Test]
+        public void HeavyRun_LeanStaysUnderTheCap()
+        {
+            Assert.AreEqual(7f, LocoMath.CapLean(2f, 7f, 12f, 1f), 1e-4f, "under the cap: the lean as asked");
+            Assert.AreEqual(12f, 30f + LocoMath.CapLean(30f, 7f, 12f, 1f), 1e-4f, "a clip that dives is taken back to the cap");
+            Assert.AreEqual(7f, LocoMath.CapLean(30f, 7f, 12f, 0f), 1e-4f, "walking (share 0): no cap");
+        }
+
+        [Test]
+        public void HeavyRun_FeetBarelyLeaveTheGround()
+        {
+            float knee = 0.5f, free = 0.1f; // the lowest 5 cm stay the clip's
+            Assert.AreEqual(0.04f, LocoMath.RunFoot(0.04f, knee, free, 0.5f, 0.4f, 1f), 1e-4f, "lift-off and landing: the clip's own");
+            Assert.AreEqual(0.05f + 0.025f, LocoMath.RunFoot(0.1f, knee, free, 0.5f, 0.4f, 1f), 1e-4f, "above that: half the clip's rise");
+            Assert.AreEqual(knee * 0.4f, LocoMath.RunFoot(0.6f, knee, free, 0.5f, 0.4f, 1f), 1e-4f, "no high kick: capped at the knee share");
+            Assert.AreEqual(0.6f, LocoMath.RunFoot(0.6f, knee, free, 0.5f, 0.4f, 0f), 1e-4f, "walking: the clip as it is");
+            Assert.AreEqual(-0.02f, LocoMath.RunFoot(-0.02f, knee, free, 0.5f, 0.4f, 1f), 1e-4f, "on the ground: left alone");
+        }
+
+        [Test]
+        public void DragStandIn_FollowsMoveSettingsCurve()
+        {
+            var m = ScriptableObject.CreateInstance<GE.Survival.Move.MoveSettings>();
+            try
+            {
+                float leg = m.player.leg; var c = m.ground.snow;
+                Assert.AreEqual(1f, SnowDragStandIn.ShareAt(m, 0f), 1e-4f, "no snow: full speed");
+                for (int k = 0; k < c.Length; k++) Assert.AreEqual(c[k].speed, SnowDragStandIn.ShareAt(m, c[k].ratio * leg), 1e-4f, $"curve point {k}");
+                Assert.Less(SnowDragStandIn.ShareAt(m, 0.75f), SnowDragStandIn.ShareAt(m, 0.45f), "deeper is slower");
+                Assert.AreEqual(1f, SnowDragStandIn.ShareAt(null, 0.75f), 1e-4f, "no settings: no drag");
+            }
+            finally { Object.DestroyImmediate(m); }
+        }
     }
 }

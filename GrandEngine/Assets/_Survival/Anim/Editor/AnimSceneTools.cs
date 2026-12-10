@@ -58,6 +58,7 @@ namespace GE.Survival.Anim.EditorTools
             // 2. settings, with the clips' measured ground speeds
             var s = AssetDatabase.LoadAssetAtPath<AnimSettings>(SettingsPath);
             if (!s) { s = ScriptableObject.CreateInstance<AnimSettings>(); AssetDatabase.CreateAsset(s, SettingsPath); }
+            if (!s.move) s.move = AssetDatabase.LoadAssetAtPath<GE.Survival.Move.MoveSettings>("Assets/_Survival/Move/Settings/MoveSettings.asset"); // the snow curve the drag stand-in reads
             s.stride.walkClipSpeed = Flat(walk.averageSpeed); s.stride.runClipSpeed = Flat(run.averageSpeed); s.stride.sprintClipSpeed = Flat(sprint.averageSpeed);
             Debug.Log($"ANIM clip speeds: walk {walk.name} {s.stride.walkClipSpeed:0.00}, run {run.name} {s.stride.runClipSpeed:0.00}, sprint {sprint.name} {s.stride.sprintClipSpeed:0.00} m/s");
 

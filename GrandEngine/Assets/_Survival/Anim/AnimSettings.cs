@@ -15,6 +15,7 @@ namespace GE.Survival.Anim
         public LeanSettings lean = new LeanSettings();
         public FeelSettings feel = new FeelSettings();
         public ArmSettings arms = new ArmSettings();
+        [Tooltip("S0-MOVE's settings: the snow speed curve (loose depth / leg -> speed share) the deep-snow drag stand-in reads, until Core's walker slows in deep snow itself")] public GE.Survival.Move.MoveSettings move;
         [Tooltip("F8: a neutral light for judging bodies (bright overcast, light grey ground, no fog); the valley's dusk look is the other state")] public LookSettings reviewLook = ReviewLookDefaults();
         [Tooltip("Review light: the sun comes from over the camera's shoulder (else from the look's own angle, which leaves the side we look at in shade)")] public bool reviewSunFromCamera = true;
         [Tooltip("Review light: the sun's height and its turn from the camera's view, degrees")] public float reviewSunPitch = 40f, reviewSunYaw = 35f;
@@ -111,16 +112,24 @@ namespace GE.Survival.Anim
         [Tooltip("3b: at full plough the steps are this share of the usual length")] [Range(0.2f, 1f)] public float ploughStride = 0.6f;
         [Tooltip("3b: a ploughing sole rises at most this share of the loose depth above its firm ground (stays under the surface)")] [Range(0f, 1f)] public float ploughFootShare = 0.6f;
         [Tooltip("3b: at full plough the body leans this much more forward, degrees, and the shoulders twist with the stride this much, degrees (the torso works)")] public float ploughLeanDeg = 10f, ploughTwistDeg = 7f;
+        [Tooltip("3b: ploughing feet cut a trench as they drag through the snow (Core's fine layer, down to the sole), not only prints where they plant")] public bool ploughTrench = true;
+        [Tooltip("3b: the trench a ploughing leg cuts: half width as a share of ankle-to-ball (the shin and the knee push the snow aside, wider than the boot)")] public float ploughWidthShare = 0.8f;
+        [Tooltip("Stand-in until Core slows the walker in deep snow (Coder 4, survival/move4): when the walker has no movement rules, its speed follows S0-MOVE's snow curve (MoveSettings.ground.snow, by loose depth / the player's leg), so the plough plays at a true speed. Off = the walker keeps its own (barely slowed) speed")] public bool dragStandIn = true;
     }
 
     // 6 and the load: how heavy the body moves. The game may drive `load` later (pack weight, fatigue)
     [Serializable]
     public sealed class FeelSettings
     {
-        [Tooltip("6: the run's up-down bounce keeps this share (the rest is taken out of the hips)")] [Range(0f, 1f)] public float runBounceKeep = 0.45f;
-        [Tooltip("6: running steps are this share of their length (shorter flight; cadence makes up the speed)")] [Range(0.5f, 1f)] public float runStride = 0.85f;
+        [Tooltip("6: the run's up-down bounce keeps this share (the rest is taken out of the hips)")] [Range(0f, 1f)] public float runBounceKeep = 0.15f;
+        [Tooltip("6: running steps are this share of their length (shorter flight; cadence makes up the speed)")] [Range(0.5f, 1f)] public float runStride = 0.72f;
         [Tooltip("6: running hips sit lower by this share of the leg length")] [Range(0f, 0.15f)] public float runHipShare = 0.05f;
         [Tooltip("6: running upper body leans forward this much, degrees")] public float runLeanDeg = 7f;
+        [Tooltip("6: running, the torso (hips to neck) leans at most this far forward of the body's own rest pose, degrees, clip + run + load lean together (a loaded man, not a sprinter's dive). Slope lean comes on top")] public float runLeanCapDeg = 12f;
+        [Tooltip("6: running, the lowest this share of the knee height of a foot's rise is kept as the clip has it (lift-off and landing stay the clip's, so the plant and the foot lock read them)")] [Range(0f, 0.5f)] public float runFootFreeShare = 0.15f;
+        [Tooltip("6: ...above it a running foot rises only this share of the clip's rise (a loaded run is close to a shuffle: the feet barely leave the ground)")] [Range(0.1f, 1f)] public float runFootLift = 0.45f;
+        [Tooltip("6: running, a swinging sole rises at most this share of the knee height over its ground (no high heel kick behind)")] [Range(0.1f, 1f)] public float runFootCapShare = 0.4f;
+        [Tooltip("The head turns back up by this share of the torso's lean over its rest pose (eyes ahead, not on the ground), walking and running")] [Range(0f, 1f)] public float headUpShare = 0.8f;
         [Tooltip("6: running arms swing this share of the clip's swing (closer, calmer)")] [Range(0f, 1f)] public float runArmSwing = 0.6f;
         [Tooltip("Pack load / fatigue, 0..1 (keys - and =): the upper body leans forward and the arms swing less, walking and running")] [Range(0f, 1f)] public float load = 0.5f;
         [Tooltip("At full load the upper body leans forward this much, degrees")] public float loadLeanDeg = 12f;
