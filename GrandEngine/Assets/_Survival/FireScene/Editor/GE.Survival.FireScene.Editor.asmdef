@@ -9,7 +9,8 @@
         "GE.Survival.Snow",
         "GE.Survival.One",
         "GE.Survival.Fire",
-        "GE.Survival.FireScene"
+        "GE.Survival.FireScene",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"

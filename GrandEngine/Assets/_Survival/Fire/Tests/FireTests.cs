@@ -273,13 +273,20 @@ namespace GE.Survival.Fire.Tests
 
         // ---------------- rule 8: it burns you ----------------
         [Test]
-        public void StandingInTheFlameHurtsAndEmbersDoNot()
+        public void StandingInTheFlameHurtsEmbersLessAndDeadNot()
         {
             var f = Campfire(); int m = 1; f.Strike(S, ref m, Calm); Minutes(f, 10, Calm);
-            Assert.Greater(f.HurtPerS(S, 0.1f), 0f, "in the flame");
-            Assert.AreEqual(0f, f.HurtPerS(S, f.FlameRadius(S) + 0.5f), "beside it");
+            float flame = f.HurtPerS(S, 0.1f);
+            Assert.Greater(flame, 0f, "in the flame");
+            Assert.AreEqual(0f, f.HurtPerS(S, f.HurtRadius(S) + 0.5f), "beside it");
             var e = SmallFire(); Minutes(e, 40, Calm);
-            Assert.AreEqual(0f, e.HurtPerS(S, 0f), "embers do not (first test: damage from flame only)");
+            Assert.AreEqual(FireSize.Ember, e.Size, "burned down to embers");
+            float ember = e.HurtPerS(S, 0.2f);
+            Assert.Greater(ember, 0f, "a bed of embers still burns underfoot (the hurt follows the heat)");
+            Assert.Less(ember, flame, "embers burn less than open flame");
+            Assert.AreEqual(0f, e.HurtPerS(S, S.emberBedR + 0.3f), "beside the embers it does not");
+            var d = SmallFire(); Minutes(d, 240, Calm);
+            if (d.Size == FireSize.Dead) Assert.AreEqual(0f, d.HurtPerS(S, 0f), "a dead fire does not hurt");
         }
 
         // ---------------- looks and repeatability ----------------

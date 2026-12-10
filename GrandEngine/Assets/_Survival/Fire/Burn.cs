@@ -243,7 +243,10 @@ namespace GE.Survival.Fire
         }
 
         // Rule 8: standing in the flame hurts (first test: damage only)
-        public float HurtPerS(BurnSettings s, float distance) => Size >= FireSize.Small && distance <= FlameRadius(s) ? s.hurtPerKw * Kw : 0f;
+        // the hurt follows the heat, not the flame state: a bed of glowing embers still burns a boot or a hand put in it (Lead 12-11),
+        // less than open flame because it gives less heat. A dead fire does not hurt.
+        public float HurtPerS(BurnSettings s, float distance) => Size > FireSize.Dead && distance <= HurtRadius(s) ? s.hurtPerKw * Kw : 0f;
+        public float HurtRadius(BurnSettings s) => Mathf.Max(FlameRadius(s), CoalsKg > 0f || LitCount > 0 ? s.emberBedR : 0f);
         public float FlameRadius(BurnSettings s) => s.flameRPerSqrtKw * Mathf.Sqrt(Mathf.Max(0f, Kw));
 
         // Looks: everything the scene needs to show the fire's state with the fire itself

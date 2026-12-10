@@ -813,7 +813,9 @@ namespace GE.Survival.Dig2
                 hi = new GUIStyle(st) { fontStyle = FontStyle.Bold }; big = new GUIStyle(hi) { fontSize = 20 };
                 if (!reviewOn) { st.normal.textColor = new Color(0.9f, 0.9f, 0.93f); hi.normal.textColor = Color.white; big.normal.textColor = Color.white; }
             }
-            float x = 16f, y = 10f;
+            // JOB 3: in the one-grid scenes the centre top holds "feels like" + wind (y 18-100) and the scene messages (to y ~152);
+            // the dig lines run up to ~700 px wide, so they start below that block instead of under it
+            float x = 16f, y = OneGrid ? 160f : 10f;
             GUI.Label(new Rect(x, y, 700f, 28f), "Ground " + (OneGrid ? "one grid (0.5 m)" : OptionName(Option)), big); y += 30f;
             string[] names = { "1 shovel (snow)", "2 pick (ground)", "3 raise", "4 level" };
             for (int k = 0; k < names.Length; k++)
