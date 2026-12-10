@@ -25,6 +25,25 @@ namespace GE.Survival.Core
         public bool feedUpwindEdge = false;
         [Tooltip("Slope passes over all the ground points at the end")] [Min(0)] public int pointPasses = 4;
         [Tooltip("Then passes over only the rows still sliding (cliff edges), at most")] [Min(0)] public int pointPassesMax = 30;
+        [Tooltip("The older wind-packed crust under the loose snow (depth 0 = all the snow is loose, as BORN-DRIFT was)")]
+        public PackedBaseSettings packedBase = new PackedBaseSettings();
+    }
+
+    // PACKED-BASE: real wind strips the loose snow but leaves the older wind-packed crust; truly bare ground is only the sharpest
+    // crests, steep rock and wind funnels. So the start cover is split: a packed base (at most `depth`, never more than the cover)
+    // that the wind cannot move, and the loose rest on top that the drift moves. Where the drift scoured the loose snow away AND
+    // the ground is exposed (standing high over its surroundings, facing the wind), the crust itself thins to bare ground; the
+    // crust taken there joins the loose snow (it lands where the loose snow lies), so the total is kept.
+    [Serializable]
+    public sealed class PackedBaseSettings
+    {
+        [Tooltip("Packed base depth on sheltered and open ground, m (0 = no packed base: all the snow is loose)")] [Min(0f)] public float depth = 0f;
+        [Tooltip("The surroundings a crest is measured against: the ground's mean within this radius, m")] [Min(1f)] public float crestRadius = 16f;
+        [Tooltip("Height over the surroundings that counts as exposure 1, m")] [Min(0.1f)] public float crestRise = 4f;
+        [Tooltip("Exposure added per unit of ground rise along the wind (tan of a windward slope; lee slopes add none)")] [Min(0f)] public float windward = 1f;
+        [Tooltip("Exposure where the crust of a scoured point starts to thin")] public float thinFrom = 0.3f;
+        [Tooltip("Exposure where the crust of a scoured point is gone (bare ground)")] public float thinTo = 0.6f;
+        [Tooltip("Snow under this depth counts as bare ground in the report, m (the ground's colour shows through)")] public float bareUnder = 0.02f;
     }
 
     public struct BornDriftReport
@@ -35,9 +54,15 @@ namespace GE.Survival.Core
         public float MaxOverRepose;         // the worst rise over the angle of repose left between two points, m
         public int OverRepose2cm; public long Points; // neighbour pairs still more than 2 cm over repose (steep cliff edges), of all points
         public float MinDepth, MaxDepth;
+        public double PackedM3, LooseM3;     // m^3 of the packed base and of the loose snow (PACKED-BASE); SnowOut = both
+        public float BareShare, CrustShare;  // shares of all points: bare (under bareUnder), and scoured to the packed crust (no loose, packed shows)
+        public float BareShareStart;         // the bare share of the start cover, before any wind (steep ground that held no snow)
+        public double StrippedM3;            // crust stripped off exposed scoured points (added to the loose snow)
         public override string ToString() =>
             $"born drift {Ms:0} ms (coarse {CoarseMs:0}, fine {FineMs:0}, points {PointMs:0}); {Levels} levels, {DriftCellsFine} fine drift cells, {StepsRun} steps; " +
-            $"snow {SnowIn:0.0} -> {SnowOut:0.0} m3; depth {MinDepth:0.00}..{MaxDepth:0.00} m; worst rise over repose {MaxOverRepose * 100f:0.0} cm ({OverRepose2cm} of {Points} points over by 2+ cm)";
+            $"snow {SnowIn:0.0} -> {SnowOut:0.0} m3 (packed {PackedM3:0.0}, loose {LooseM3:0.0}); depth {MinDepth:0.00}..{MaxDepth:0.00} m; " +
+            $"bare {BareShare * 100f:0.0}% (bare before the wind {BareShareStart * 100f:0.0}%), scoured to the crust {CrustShare * 100f:0.0}%, crust stripped {StrippedM3:0} m3; " +
+            $"worst rise over repose {MaxOverRepose * 100f:0.0} cm ({OverRepose2cm} of {Points} points over by 2+ cm)";
     }
 
     // Born-drifted snow: the snow the world starts with, already shaped by one prevailing wind. Pure, no scene: a ground height
@@ -54,21 +79,125 @@ namespace GE.Survival.Core
         public static float[,] Make(float[,] ground, float cell, Vector2 windToward, float windMs, float snowAmount,
                                     in DriftParams p, BornDriftSettings b, out BornDriftReport rep)
         {
-            int nx = ground.GetLength(0), nz = ground.GetLength(1);
-            var cover = new float[nx, nz];
-            float holdTan = Mathf.Tan(Mathf.Clamp(p.fallHoldDeg, 1f, 89f) * Mathf.Deg2Rad);
-            for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) cover[i, j] = Slope(ground, i, j, cell) < holdTan ? snowAmount : 0f;
-            return Make(ground, cell, windToward, windMs, cover, p, b, out rep);
+            return Make(ground, cell, windToward, windMs, EvenCover(ground, cell, snowAmount, p), p, b, out rep);
         }
 
         // the same, from any starting cover (e.g. deeper snow farther out); the cover's total is what is kept
         public static float[,] Make(float[,] ground, float cell, Vector2 windToward, float windMs, float[,] startCover,
                                     in DriftParams p, BornDriftSettings b, out BornDriftReport rep)
+            => Make(ground, cell, windToward, windMs, startCover, p, b, out _, out rep);
+
+        // the even cover a snowfall of `snowAmount` leaves (none on ground steeper than fallHoldDeg)
+        public static float[,] EvenCover(float[,] ground, float cell, float snowAmount, in DriftParams p)
         {
-            var sw = Stopwatch.StartNew(); rep = default;
+            int nx = ground.GetLength(0), nz = ground.GetLength(1);
+            var cover = new float[nx, nz];
+            float holdTan = Mathf.Tan(Mathf.Clamp(p.fallHoldDeg, 1f, 89f) * Mathf.Deg2Rad);
+            for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) cover[i, j] = Slope(ground, i, j, cell) < holdTan ? snowAmount : 0f;
+            return cover;
+        }
+
+        // PACKED-BASE: returns the total depth (packed + loose) per point; `packed` is the packed base under it (the wind never moved
+        // it; the loose snow is total - packed). With b.packedBase.depth 0 the packed base is all zero and the result is BORN-DRIFT's.
+        // The drift sees the packed base as ground: it runs on the loose snow only, over ground + packed.
+        public static float[,] Make(float[,] ground, float cell, Vector2 windToward, float windMs, float[,] startCover,
+                                    in DriftParams p, BornDriftSettings b, out float[,] packed, out BornDriftReport rep)
+        {
+            var sw = Stopwatch.StartNew();
             int nx = ground.GetLength(0), nz = ground.GetLength(1);
             if (startCover.GetLength(0) != nx || startCover.GetLength(1) != nz) throw new ArgumentException("cover and ground differ in size");
             var dir = DriftGrid.WindDir(windToward);
+            var pb = b.packedBase ?? new PackedBaseSettings();
+            packed = PackedBase(startCover, pb);
+            bool any = pb.depth > 0f;
+            float[,] floor = ground, loose = startCover;
+            if (any)
+            {
+                floor = new float[nx, nz]; loose = new float[nx, nz];
+                for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
+                { floor[i, j] = ground[i, j] + packed[i, j]; loose[i, j] = Mathf.Max(0f, startCover[i, j] - packed[i, j]); }
+            }
+            var outLoose = DriftLoose(floor, cell, dir, windMs, loose, p, b, out rep);
+            if (any)
+            {
+                // exposed points the wind scoured lose their crust too; that snow joins the loose snow where it lies
+                var exp = Exposure(ground, cell, dir, pb);
+                float ta = pb.thinFrom, tb = Mathf.Max(pb.thinFrom + 1e-3f, pb.thinTo); double stripped = 0, looseSum = 0;
+                for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
+                {
+                    looseSum += outLoose[i, j];
+                    if (outLoose[i, j] >= pb.bareUnder || packed[i, j] <= 0f) continue;
+                    float keep = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(ta, tb, exp[i, j]));
+                    float was = packed[i, j]; packed[i, j] = was * keep; stripped += was - packed[i, j];
+                }
+                if (stripped > 0 && looseSum > 1e-9) { float m = (float)((looseSum + stripped) / looseSum); for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) outLoose[i, j] *= m; }
+                rep.StrippedM3 = stripped * cell * cell;
+                for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) floor[i, j] = ground[i, j] + packed[i, j];
+                float riseP = Mathf.Tan(Mathf.Clamp(p.reposeDeg, 5f, 85f) * Mathf.Deg2Rad) * cell;
+                if (stripped > 0) RelaxPoints(floor, outLoose, riseP, b.pointPasses, b.pointPassesMax); // the loose snow beside a stripped crest slides down onto it
+                rep.MaxOverRepose = WorstOverRepose(floor, outLoose, riseP, out rep.OverRepose2cm);
+            }
+
+            // the packed base back under the loose snow; the report is about the whole snow
+            var total = any ? new float[nx, nz] : outLoose;
+            double sIn = 0, sP = 0, sL = 0; float mn = float.MaxValue, mx = 0f; long bare = 0, bare0 = 0, crust = 0;
+            for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
+            {
+                float pk = packed[i, j], lo = outLoose[i, j], d = any ? pk + lo : lo;
+                if (any) total[i, j] = d;
+                sIn += startCover[i, j]; sP += pk; sL += lo;
+                if (d < mn) mn = d; if (d > mx) mx = d;
+                if (d < pb.bareUnder) bare++; else if (lo < pb.bareUnder && pk >= pb.bareUnder) crust++;
+                if (startCover[i, j] < pb.bareUnder) bare0++;
+            }
+            double cc = (double)cell * cell, all = (double)nx * nz;
+            rep.SnowIn = sIn * cc; rep.SnowOut = (sP + sL) * cc; rep.PackedM3 = sP * cc; rep.LooseM3 = sL * cc;
+            rep.MinDepth = mn; rep.MaxDepth = mx;
+            rep.BareShare = (float)(bare / all); rep.CrustShare = (float)(crust / all); rep.BareShareStart = (float)(bare0 / all);
+            rep.Ms = sw.Elapsed.TotalMilliseconds;
+            return total;
+        }
+
+        // the packed base before the wind (all zero when s.depth is 0): s.depth, never more than the start cover
+        public static float[,] PackedBase(float[,] startCover, PackedBaseSettings s)
+        {
+            int nx = startCover.GetLength(0), nz = startCover.GetLength(1);
+            var packed = new float[nx, nz];
+            if (s == null || s.depth <= 0f) return packed;
+            for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) packed[i, j] = Mathf.Min(startCover[i, j], s.depth);
+            return packed;
+        }
+
+        // how exposed each point is to the wind: height over the mean ground within crestRadius / crestRise + windward x the
+        // ground's rise along the wind (lee slopes add none); the mean is a box mean from a summed-area table, so any radius costs the same
+        public static float[,] Exposure(float[,] ground, float cell, Vector2 dir, PackedBaseSettings s)
+        {
+            int nx = ground.GetLength(0), nz = ground.GetLength(1), r = Mathf.Max(1, Mathf.RoundToInt(s.crestRadius / cell));
+            var sat = new double[nx + 1, nz + 1];
+            for (int j = 0; j < nz; j++) { double row = 0; for (int i = 0; i < nx; i++) { row += ground[i, j]; sat[i + 1, j + 1] = sat[i + 1, j] + row; } }
+            var e = new float[nx, nz]; float inv = 1f / Mathf.Max(0.1f, s.crestRise);
+            Parallel.For(0, nz, j =>
+            {
+                int j0 = Math.Max(0, j - r), j1 = Math.Min(nz, j + r + 1);
+                for (int i = 0; i < nx; i++)
+                {
+                    int i0 = Math.Max(0, i - r), i1 = Math.Min(nx, i + r + 1);
+                    double mean = (sat[i1, j1] - sat[i0, j1] - sat[i1, j0] + sat[i0, j0]) / ((double)(i1 - i0) * (j1 - j0));
+                    int il = Math.Max(i - 1, 0), ir = Math.Min(i + 1, nx - 1), jb = Math.Max(j - 1, 0), jf = Math.Min(j + 1, nz - 1);
+                    float gx = (ground[ir, j] - ground[il, j]) / ((ir - il) * cell), gz = (ground[i, jf] - ground[i, jb]) / ((jf - jb) * cell);
+                    float rise = gx * dir.x + gz * dir.y; // ground rising toward where the wind goes = a face the wind hits
+                    e[i, j] = (float)(ground[i, j] - mean) * inv + s.windward * Mathf.Max(0f, rise);
+                }
+            });
+            return e;
+        }
+
+        // BORN-DRIFT's pipeline on the loose snow over `ground` (which holds the packed base when there is one)
+        static float[,] DriftLoose(float[,] ground, float cell, Vector2 dir, float windMs, float[,] startCover,
+                                   in DriftParams p, BornDriftSettings b, out BornDriftReport rep)
+        {
+            var sw = Stopwatch.StartNew(); rep = default;
+            int nx = ground.GetLength(0), nz = ground.GetLength(1);
             double target = 0; for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) target += startCover[i, j];
             rep.SnowIn = target * cell * cell;
 

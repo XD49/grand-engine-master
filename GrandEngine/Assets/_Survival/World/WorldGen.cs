@@ -238,8 +238,11 @@ namespace GE.Survival.World
             {
                 int a = i + M, b = j + M;
                 float snow = water[a, b] ? depth[a, b] : Mathf.Min(depth[a, b], soft[a, b] + 0.03f);
-                if (Born != null && !water[a, b] && Born.TryGet(gx0 + a, gz0 + b, out float born, out float w)) snow = Mathf.Lerp(snow, born, w);
+                float bornPacked = 0f;
+                if (Born != null && !water[a, b] && Born.TryGet(gx0 + a, gz0 + b, out float born, out float w))
+                { snow = Mathf.Lerp(snow, born, w); bornPacked = Born.PackedAt(gx0 + a, gz0 + b) * w; }
                 data.SetGenerated(i, j, H[a, b], snow, kind[a, b], iceT[a, b]);
+                if (bornPacked > 0f) data.SetGeneratedPacked(i, j, bornPacked); // PACKED-BASE: the born crust is firm snow
                 if (water[a, b]) { data.SetWater(i, j, LakeLevel); piece.HasWater = true; }
             }
             PlaceThings(piece, H, kind, reg, smooth, M, gx0, gz0, n);
@@ -250,7 +253,8 @@ namespace GE.Survival.World
         // ---- born-drifted snow over a square around the start (once, on any thread; a few seconds for 1 km) ----
         // The start cover is this generator's flat depth by slope (deeper farther out, thin on rubble and rock, none where too steep);
         // hollows and banks are left to the wind. The lake is flat ice to the wind and keeps its own snow.
-        public BornSnowMap MakeBornSnow(BornSnowSettings b, in DriftParams p)
+        // allLoose: no packed base (BORN-DRIFT as it was), to compare
+        public BornSnowMap MakeBornSnow(BornSnowSettings b, in DriftParams p, bool allLoose = false)
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
             int inner = Cells(b.size), m = Cells(b.margin), n = inner + 1 + 2 * m;
@@ -277,8 +281,10 @@ namespace GE.Survival.World
                 float flat = g > tanRock ? sn.rockDepth : g > tanRub ? sn.rubbleDepth : sn.flatDepth;
                 cover[i, j] = flat * (1f + 0.6f * Cold(X(gx0 + i), X(gz0 + j))) * (1f - S(tanFrom, tanTo, g));
             }
-            var depth = BornDrift.Make(H, Cell, b.WindToward(), b.windMs, cover, p, b.drift, out var rep);
-            var map = new BornSnowMap(gx0, gz0, n, m, m + inner, Cells(b.blend), depth) { Report = rep, HeightsMs = heightsMs };
+            var d = b.drift;
+            if (allLoose) { d = JsonUtility.FromJson<BornDriftSettings>(JsonUtility.ToJson(d)); d.packedBase.depth = 0f; }
+            var depth = BornDrift.Make(H, Cell, b.WindToward(), b.windMs, cover, p, d, out var packed, out var rep);
+            var map = new BornSnowMap(gx0, gz0, n, m, m + inner, Cells(b.blend), depth) { Packed = packed, Report = rep, HeightsMs = heightsMs };
             return map;
         }
 
