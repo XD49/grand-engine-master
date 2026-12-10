@@ -5,7 +5,9 @@ using UnityEngine.InputSystem;
 namespace GE.Survival.Anim
 {
     // The ANIM-1 scene glue: puts the reference body on the valley's Walker (in place of the grey capsule), keeps it fed with
-    // the ground, switches the layers (F1 stride, F2 feet, F3 snow, F4 lean, F5 stride length vs cadence only, F6 foot locking), cycles the test bodies (F7) and measures foot slide while you walk.
+    // the ground, switches the layers (F1 stride, F2 feet, F3 snow, F4 lean, F5 stride length vs cadence only, F6 foot locking, F9 arms
+    // clear the coat), cycles the test bodies (F7), switches the neutral review light (F8) and measures foot slide while you walk.
+    // Snow: the Walker stands on Core's firm support and sinks into its loose snow (S0-MOVE-2) when settings.snow.coreFirm is on.
     [DefaultExecutionOrder(100)]
     public sealed class AnimRig : MonoBehaviour
     {
@@ -30,6 +32,8 @@ namespace GE.Survival.Anim
             if (!settings || !valley || !settings.bodyPrefab) { Debug.LogError("AnimRig: settings, valley or body prefab missing"); enabled = false; return; }
             settings = Instantiate(settings); // a Play copy: the F-key switches never write into the asset (Play twice = same)
             var capsule = valley.Player.transform.Find("Body"); if (capsule) capsule.gameObject.SetActive(false);
+            look = valley.GetComponentInChildren<SurvivalLook>();
+            SyncFirm();
             SetBody(0);
         }
 
@@ -46,12 +50,45 @@ namespace GE.Survival.Anim
             a.runtimeAnimatorController = settings.controller; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             Body = body.AddComponent<BodyRig>(); Body.Settings = settings; Body.Walker = player; Body.Ground = valley.Ground;
             Body.Pressed = Pressed; Body.Press = Press;
+            // the torso from this body's own mesh, before the Animator first runs (the rest pose); the hands move out by how much
+            // wider it is than the reference's, per side (no typed per-body number)
+            Body.Torso = TorsoShape.Measure(a, settings.arms.bandTop, settings.arms.percentile);
+            if (i == 0) RefTorso = Body.Torso;
+            Body.SpreadL = Spread(Body.Torso.Left, RefTorso.Left); Body.SpreadR = Spread(Body.Torso.Right, RefTorso.Right);
+            if (!Body.Torso.Valid) Debug.LogWarning($"AnimRig: body {BodyName}: torso not measured (mesh not readable or no torso weights): no arm spread");
             float toeBase = Meter != null ? Meter.ToeBase : 0.03f;
             Meter = new FootSlideMeter(a) { ToeBase = toeBase };
         }
 
-        // foot prints: the grid vertex nearest a planted foot is pressed down once (Core GroundData.ChangeSnow); a pressed
-        // vertex is packed snow, the foot no longer sinks there. The grid is 0.5 m, so a print is a 1 m wide dip around the leg.
+        public TorsoShape RefTorso { get; private set; }
+        float Spread(float body, float reference)
+        {
+            if (!RefTorso.Valid || BodyIndex == 0) return 0f;
+            float d = body - reference; return d > 0f ? Mathf.Min(d + settings.arms.margin, settings.arms.maxSpread) : 0f;
+        }
+
+        // S0-MOVE-2: the mover stands on Core's firm support and sinks into the loose snow (its collider on the firm heights)
+        void SyncFirm()
+        {
+            bool on = settings.snow.coreFirm;
+            if (valley.Player.SinkInLooseSnow != on) valley.Player.SinkInLooseSnow = on;
+            if (valley.Chunks && valley.Chunks.CollideOnFirm != on) valley.Chunks.SetCollideOnFirm(on);
+        }
+
+        // F8: the neutral review light (bright overcast, light grey ground, no fog) or the valley's own dusk look
+        SurvivalLook look; public bool ReviewLight { get; private set; }
+        public void SetReviewLight(bool on)
+        {
+            ReviewLight = on; if (!look) return;
+            look.Settings = on ? settings.reviewLook : valley.Settings.look; look.Apply();
+            // the ground's colours are in its vertices: rebuild the chunks with the new tints
+            if (valley.Chunks) valley.Chunks.Build(valley.Ground, valley.Settings.generation.chunkSize, look.Settings, valley.Settings.groundMaterial);
+            Physics.SyncTransforms();
+        }
+
+        // foot prints: the loose snow at the grid vertex nearest a planted foot is pressed out once (Core GroundData.ChangeSnow:
+        // the surface drops, the firm support stays). The grid is 0.5 m, so a print is a 1 m wide dip around the leg.
+        // One small function, so it can call Coder 4's trench / packing layer later.
         readonly System.Collections.Generic.HashSet<long> pressed = new System.Collections.Generic.HashSet<long>();
         public int Prints => pressed.Count;
         long Key(float x, float z) { valley.Ground.Nearest(x, z, out int i, out int j); return ((long)i << 32) | (uint)j; }
@@ -60,22 +97,18 @@ namespace GE.Survival.Anim
         {
             var g = valley.Ground; g.Nearest(p.x, p.z, out int i, out int j); long k = ((long)i << 32) | (uint)j;
             if (!pressed.Add(k)) return;
-            float take = Mathf.Min(depth, g.SnowAt(i, j)); if (take > 0.005f) g.ChangeSnow(i, j, -take);
+            float take = Mathf.Min(depth, g.LooseAt(i, j)); if (take > 0.005f) g.ChangeSnow(i, j, -take);
         }
         public void ClearPrints() => pressed.Clear();
 
-        // the height a sole should be at here: the surface, minus the snow a foot sinks into (when the snow layer is on)
-        public float SoleGround(float x, float z)
-        {
-            var g = valley.Ground; float y = g.SurfaceHeight(x, z);
-            if (settings.layers.snow && !Pressed(x, z)) y -= LocoMath.Sink(g.SnowDepth(x, z), settings.snow);
-            return y;
-        }
+        // the height a sole should be at here (the body's rule: Core's firm support, or the surface minus its own sink)
+        public float SoleGround(float x, float z) => Body ? Body.SoleY(x, z) : valley.Ground.SurfaceHeight(x, z);
 
         void Update()
         {
             if (!Body) return;
             Body.Ground = valley.Ground; // a rebuilt valley is a new ground
+            SyncFirm();
             var k = Keyboard.current; if (k == null) return;
             var L = settings.layers;
             if (k.f1Key.wasPressedThisFrame) L.stride = !L.stride;
@@ -85,6 +118,8 @@ namespace GE.Survival.Anim
             if (k.f5Key.wasPressedThisFrame) settings.stride.strideLength = !settings.stride.strideLength;
             if (k.f6Key.wasPressedThisFrame) L.lockFeet = !L.lockFeet;
             if (k.f7Key.wasPressedThisFrame) SetBody((BodyIndex + 1) % BodyCount);
+            if (k.f8Key.wasPressedThisFrame) SetReviewLight(!ReviewLight);
+            if (k.f9Key.wasPressedThisFrame) L.arms = !L.arms;
             if (k.hKey.wasPressedThisFrame) ShowHud = !ShowHud;
         }
 
@@ -98,8 +133,9 @@ namespace GE.Survival.Anim
             if (!ShowHud || !Body) return;
             var L = settings.layers;
             string On(bool b) => b ? "on" : "off";
-            GUI.Label(new Rect(12, 10, 1300, 22), $"F1 stride {On(L.stride)}   F2 feet {On(L.feet)}   F3 snow {On(L.snow)}   F4 lean {On(L.lean)}   F5 stride length {On(settings.stride.strideLength)} (off = cadence only)   F6 foot lock {On(L.lockFeet)}   F7 body: {BodyName}   H hides this");
-            GUI.Label(new Rect(12, 30, 900, 22), $"speed {valley.Player.Speed:0.0} m/s   gait {Body.GaitParam:0.00}   cadence x{Body.Rate:0.00}   stride x{Body.Warp:0.00}   hips -{Body.HipDrop:0.00} m   sink {Body.SinkHere:0.00} m   lean {Body.LeanDeg:0}°   foot slide {Meter.MeanSlide:0.00} m/s");
+            GUI.Label(new Rect(12, 10, 1300, 22), $"F1 stride {On(L.stride)}   F2 feet {On(L.feet)}   F3 snow {On(L.snow)}   F4 lean {On(L.lean)}   F5 stride length {On(settings.stride.strideLength)} (off = cadence only)   F6 foot lock {On(L.lockFeet)}");
+            GUI.Label(new Rect(12, 30, 1300, 22), $"F7 body: {BodyName}   F8 review light {On(ReviewLight)}   F9 arms clear the coat {On(L.arms)} (out {Body.SpreadL:0.00} / {Body.SpreadR:0.00} m)   H hides this");
+            GUI.Label(new Rect(12, 50, 1100, 22), $"speed {valley.Player.Speed:0.0} m/s   gait {Body.GaitParam:0.00}   cadence x{Body.Rate:0.00}   stride x{Body.Warp:0.00}   hips -{Body.HipDrop:0.00} m   sink {Body.SinkHere:0.00} m{(Body.CoreFirm ? " (Core loose snow)" : "")}   lean {Body.LeanDeg:0}°   foot slide {Meter.MeanSlide:0.00} m/s");
         }
     }
 }

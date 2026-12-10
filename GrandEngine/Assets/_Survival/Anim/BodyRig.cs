@@ -15,6 +15,8 @@ namespace GE.Survival.Anim
         public IGroundQuery Ground;
         public System.Func<float, float, bool> Pressed;   // is there a foot print here already (no more sinking)
         public System.Action<Vector3, float> Press;        // press a print this deep at a planted foot
+        public TorsoShape Torso;                           // this body's torso, measured from its mesh (AnimRig)
+        public float SpreadL, SpreadR;                     // how far each hand moves out to clear the coat, m (AnimRig, from the torso)
 
         public static readonly int GaitId = Animator.StringToHash("Gait");
 
@@ -103,7 +105,7 @@ namespace GE.Survival.Anim
             if (L.snow)
             {
                 var ahead = root + fwd * s.snow.lookAhead;
-                sinkTarget = Mathf.Max(FreshSink(root.x, root.z), FreshSink(ahead.x, ahead.z));
+                sinkTarget = Mathf.Max(SnowSink(root.x, root.z), SnowSink(ahead.x, ahead.z));
             }
             sink = LocoMath.Damp(sink, sinkTarget, s.snow.damp, dt); SinkHere = sink;
             // layer 4: lean with the slope along the way we go; layer 3: a little forward in deep snow
@@ -138,27 +140,38 @@ namespace GE.Survival.Anim
             {
                 // layer 2: each foot on its own ground; the hips drop so the lower foot's bare ground reaches (in snow the
                 // body stays up and the legs stand in the snow: only a share of the sink goes to the hips)
-                float bareL = Ground.SurfaceHeight(pl.x, pl.z), bareR = Ground.SurfaceHeight(pr.x, pr.z);
-                gl = bareL - FootSink(pl); gr = bareR - FootSink(pr);
+                float bareL = StandY(pl.x, pl.z), bareR = StandY(pr.x, pr.z);
+                gl = SoleY(pl.x, pl.z); gr = SoleY(pr.x, pr.z);
                 hipTarget = LocoMath.HipDrop(rootY, bareL, bareR, s.feet.maxHipDrop) + SnowHip() + warpDrop;
             }
             else
             {
                 // no foot placement: the feet stay on the flat plane under the body (sunk with it into snow)
-                gl = gr = rootY - sink; hipTarget = sink + warpDrop;
+                float under = CoreFirm ? 0f : sink; // on Core's firm ground the mover itself is already down in the snow
+                gl = gr = rootY - under; hipTarget = under + warpDrop;
             }
             GroundL = gl; GroundR = gr;
             hip = LocoMath.Damp(hip, hipTarget, s.feet.hipDamp, dt); HipDrop = hip;
             a.bodyPosition = body0 + Vector3.down * hip;
-            a.bodyRotation = Quaternion.AngleAxis(lean, Vector3.Cross(Vector3.up, fwd)) * a.bodyRotation;
+            var leanRot = Quaternion.AngleAxis(lean, Vector3.Cross(Vector3.up, fwd));
+            a.bodyRotation = leanRot * a.bodyRotation;
+            Arms(a, body0, a.bodyPosition, leanRot);
 
             setPosL = Foot(a, AvatarIKGoal.LeftFoot, pl, ref ql, ref wl, toeOffL, minToeL, lockL.Planted, gl, rootY, swingL, ref liftL); setRotL = wl > 0f ? ql : rl;
             setPosR = Foot(a, AvatarIKGoal.RightFoot, pr, ref qr, ref wr, toeOffR, minToeR, lockR.Planted, gr, rootY, swingR, ref liftR); setRotR = wr > 0f ? qr : rr;
         }
 
-        float SnowHip() => Settings.layers.snow ? Mathf.Min(sink * Settings.snow.hipShare, Settings.snow.maxHipForSnow) : 0f;
-        float FreshSink(float x, float z) => Pressed != null && Pressed(x, z) ? 0f : LocoMath.Sink(Ground.SnowDepth(x, z), Settings.snow);
-        float FootSink(Vector3 p) => Settings.layers.snow ? FreshSink(p.x, p.z) : 0f;
+        // Snow (S0-MOVE-2): on Core's firm ground the mover already stands on the firm support (ground + packed snow) and the
+        // legs stand in the loose snow on top, as deep as Core says; the hips need no snow drop. Off (or a ground without firm
+        // heights): the old way, the body on the snow surface and a foot sinking its own share of the snow depth.
+        public bool CoreFirm => Settings.snow.coreFirm && Walker && Walker.SinkInLooseSnow && Ground is IFirmGround;
+        // how deep a foot goes into snow here, m
+        public float SnowSink(float x, float z) => CoreFirm ? ((IFirmGround)Ground).LooseDepth(x, z) : Pressed != null && Pressed(x, z) ? 0f : LocoMath.Sink(Ground.SnowDepth(x, z), Settings.snow);
+        // the ground the mover stands on here
+        float StandY(float x, float z) => CoreFirm ? ((IFirmGround)Ground).FirmHeight(x, z) : Ground.SurfaceHeight(x, z);
+        // the height a sole stands on here
+        public float SoleY(float x, float z) => CoreFirm ? StandY(x, z) : Ground.SurfaceHeight(x, z) - (Settings.layers.snow ? SnowSink(x, z) : 0f);
+        float SnowHip() => Settings.layers.snow && !CoreFirm ? Mathf.Min(sink * Settings.snow.hipShare, Settings.snow.maxHipForSnow) : 0f;
 
         // animated = the ankle goal from the clip (after the stride layer); toe = its toe in the world. Returns the ankle goal.
         Vector3 Lock(ref FootLock k, Vector3 animated, Quaternion animRot, Quaternion rot, Vector3 toeOff, float minToe, float rootY, float dt)
@@ -193,11 +206,25 @@ namespace GE.Survival.Anim
             return animated + k.Off * e;
         }
 
+        // layer 5: the clips' arm swing was made for the slim reference body; on a bulkier coat the hands move out by how much
+        // wider this torso is (SpreadL/R, measured from the mesh). The hand goals follow the hip drop and the lean (body0 -> body1, q)
+        void Arms(Animator a, Vector3 body0, Vector3 body1, Quaternion q)
+        {
+            if (!Settings.layers.arms || (SpreadL <= 0f && SpreadR <= 0f)) return;
+            var right = Walker.transform.right;
+            Hand(a, AvatarIKGoal.LeftHand, -right, SpreadL, body0, body1, q); Hand(a, AvatarIKGoal.RightHand, right, SpreadR, body0, body1, q);
+        }
+        static void Hand(Animator a, AvatarIKGoal goal, Vector3 outward, float spread, Vector3 body0, Vector3 body1, Quaternion q)
+        {
+            if (spread <= 0f) return;
+            a.SetIKPosition(goal, body1 + q * (a.GetIKPosition(goal) - body0) + outward * spread); a.SetIKPositionWeight(goal, 1f);
+        }
+
         // a foot lands: press its print into fresh snow (the leg then stands in a hole that stays)
         void OnPlant(Vector3 p)
         {
             if (!Settings.layers.snow || !Settings.snow.pressPrints || Press == null) return;
-            float d = FreshSink(p.x, p.z); if (d > 0.02f) Press(p, d);
+            float d = SnowSink(p.x, p.z); if (d > 0.02f) Press(p, d);
         }
 
         // the sole's turn: the clip's, tilted to the ground while the foot is down (in snow the sole sits in a flat print)
@@ -223,7 +250,7 @@ namespace GE.Survival.Anim
             if (s.layers.feet && swing < 0.6f && haveToeOff)
             {
                 var v = rot * toeOff; var toe = p + v;
-                float want = Ground.SurfaceHeight(toe.x, toe.z) - FootSink(toe) + minToe, dy = want - toe.y, len = v.magnitude;
+                float want = SoleY(toe.x, toe.z) + minToe, dy = want - toe.y, len = v.magnitude;
                 var axis = Vector3.Cross(v, Vector3.up);
                 if (dy > 0.002f && len > 0.02f && axis.sqrMagnitude > 1e-6f)
                 {

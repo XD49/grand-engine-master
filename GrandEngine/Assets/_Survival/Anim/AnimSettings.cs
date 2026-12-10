@@ -1,4 +1,5 @@
 using System;
+using GE.Survival.Core;
 using UnityEngine;
 
 namespace GE.Survival.Anim
@@ -12,9 +13,18 @@ namespace GE.Survival.Anim
         public FeetSettings feet = new FeetSettings();
         public SnowStepSettings snow = new SnowStepSettings();
         public LeanSettings lean = new LeanSettings();
+        public ArmSettings arms = new ArmSettings();
+        [Tooltip("F8: a neutral light for judging bodies (bright overcast, light grey ground, no fog); the valley's dusk look is the other state")] public LookSettings reviewLook = ReviewLookDefaults();
         [Tooltip("The reference body (a Humanoid model with an Animator); made by the scene tool")] public GameObject bodyPrefab;
         [Tooltip("Idle / walk / run blend tree with an IK pass; made by the scene tool")] public RuntimeAnimatorController controller;
         [Tooltip("Other test bodies F7 cycles through after the reference body: the same controller, clips, layers and code")] public BodyChoice[] bodies = new BodyChoice[0];
+
+        public static LookSettings ReviewLookDefaults() => new LookSettings
+        {
+            sky = new Color(0.70f, 0.72f, 0.75f), fogStart = 400f, fogEnd = 600f,
+            sunColor = new Color(1f, 0.98f, 0.95f), sunIntensity = 1.0f, sunAngles = new Vector2(55f, -35f), ambient = 0.75f, bloom = 0.15f, exposure = 0f,
+            snow = new Color(0.62f, 0.63f, 0.64f), frozenSoil = new Color(0.50f, 0.49f, 0.48f), rubble = new Color(0.55f, 0.55f, 0.56f), rock = new Color(0.42f, 0.42f, 0.44f), ice = new Color(0.66f, 0.69f, 0.72f), snowCoverDepth = 0.2f,
+        };
     }
 
     // a test body: a Humanoid model. Per-body numbers only where a body cannot do without them (listed in the ANIM-1 report)
@@ -33,6 +43,7 @@ namespace GE.Survival.Anim
         [Tooltip("3: feet sink into snow, knees lift higher in deep snow")] public bool snow = true;
         [Tooltip("4: body leans with the slope")] public bool lean = true;
         [Tooltip("1b: foot locking: a planted foot is held where it landed until it lifts (kills the rest of the slide)")] public bool lockFeet = true;
+        [Tooltip("5: arms clear the coat: hands move out by how much wider this body's torso is than the reference's (measured from the mesh, F9)")] public bool arms = true;
     }
 
     [Serializable]
@@ -68,6 +79,7 @@ namespace GE.Survival.Anim
     [Serializable]
     public sealed class SnowStepSettings
     {
+        [Tooltip("Stand on Core's firm support and sink into its loose snow (Walker.SinkInLooseSnow, GroundData.FirmHeight / LooseDepth): the body and the mover agree. Off = the old own share of the snow depth below")] public bool coreFirm = true;
         [Tooltip("Snow thinner than this barely changes the walk, m (the sink counts only the snow above it)")] public float thinDepth = 0.12f;
         [Tooltip("A foot sinks this share of the snow above the thin depth (the rest is packed under it)")] [Range(0f, 1f)] public float sinkShare = 0.85f;
         [Tooltip("The deepest a foot sinks, m")] public float maxSink = 0.6f;
@@ -81,6 +93,15 @@ namespace GE.Survival.Anim
         [Tooltip("Seconds to follow a new snow depth")] public float damp = 0.15f;
     }
 
+
+    [Serializable]
+    public sealed class ArmSettings
+    {
+        [Tooltip("Extra room past the measured torso difference, m")] public float margin = 0.01f;
+        [Tooltip("The most a hand moves out, m")] public float maxSpread = 0.15f;
+        [Tooltip("Torso vertices: the band from the hips up this share of hips-to-neck")] [Range(0.2f, 1f)] public float bandTop = 0.65f;
+        [Tooltip("Torso width per side = this percentile of the vertices' distance out (drops stray verts)")] [Range(0.8f, 1f)] public float percentile = 0.97f;
+    }
 
     [Serializable]
     public sealed class LeanSettings
