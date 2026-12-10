@@ -33,7 +33,7 @@ namespace GE.Survival.Move
             new Ramp { U = 2.5f, Deg = 40f }, new Ramp { U = 7.5f, Deg = 10f, Ice = true },
         };
         // the movers' lines across the patch (u), and the player's own crossing line
-        public const float TallU = -12f, BoxU = -6f, PlayerPatchU = 6f, RouteU = 0f;
+        public const float TallU = -12f, SledgeU = -9f, BoxU = -6f, PlayerPatchU = 6f, RouteU = 0f;
 
         public readonly ValleyGen Gen; public readonly GroundData Data;
         public MoveCourse(ValleyGen gen, GroundData data) { Gen = gen; Data = data; }

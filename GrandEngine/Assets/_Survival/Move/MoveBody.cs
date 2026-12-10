@@ -10,6 +10,7 @@ namespace GE.Survival.Move
         public MoveSettings Settings;
         public MoverSpec Spec;
         public MovePack Pack;
+        public SnowPrints Prints; // S0-MOVE-3: draws the trench as a cut (fine layer); optional
         public GroundData Data;
         public int Id;
         public System.Func<float> Clock; // game time for the packing (the rig's)
@@ -17,7 +18,7 @@ namespace GE.Survival.Move
         [Header("Read only")]
         public float Stamina = 100f;
         public bool Exhausted;
-        public float Loose, Packed, Ratio, Effort, SlopeDeg, FallDeg, SpeedShare, Sunk;
+        public float Loose, Packed, Ratio, Effort, SlopeDeg, FallDeg, SpeedShare, Sunk, SinkShare = 1f;
         public GroundKind Kind;
         public bool OnIce, Refused, Scramble, Sliding, Sprinting;
         public float StaminaSpent; // since the last reset (the checks)
@@ -37,7 +38,8 @@ namespace GE.Survival.Move
             float lead = Spec.radius * Spec.trackShare + gs.stepAhead;
             float here = Pack != null ? Pack.LooseDepth(p.x, p.z) : Data.SnowDepth(p.x, p.z);
             float next = !going ? here : Pack != null ? Pack.LooseDepth(p.x + dir.x * lead, p.z + dir.z * lead) : Data.SnowDepth(p.x + dir.x * lead, p.z + dir.z * lead);
-            Loose = Mathf.Max(here, next);
+            SinkShare = MoveRules.SinkShare(Settings.bearing, Spec); w.SinkShare = SinkShare;
+            Loose = Mathf.Max(here, next) * SinkShare; // what the body pushes through: all of it for walkers and wheels, a skin for a sledge
             Packed = Pack != null ? Pack.PackedDepth(p.x, p.z) : 0f;
             Ratio = Loose / Mathf.Max(0.05f, Spec.leg);
             var g = MoveRules.Ground(gs, Spec, Loose, Kind); OnIce = g.Ice;
@@ -95,7 +97,10 @@ namespace GE.Survival.Move
 
             // pack the path under us
             if (Pack != null && speedNow > 0.05f && w.Grounded) // an exhausted crawl in thigh snow is ~0.1 m/s and still packs
-                Pack.Pass(Settings.pack, Id, p.x, p.z, Spec.radius * Spec.trackShare, Clock != null ? Clock() : Time.time);
+                Pack.Pass(Settings.pack, Id, p.x, p.z, Spec.radius * Spec.trackShare, Clock != null ? Clock() : Time.time, SinkShare);
+            // the drawn cut: down to where the body stands, as wide as the packed track
+            if (Prints && Prints.Data != null && w.Grounded && speedNow > 0.05f)
+                Prints.PressDisc(p.x, p.z, Spec.radius * Spec.trackShare, w.SupportHeight(p.x, p.z));
         }
     }
 }

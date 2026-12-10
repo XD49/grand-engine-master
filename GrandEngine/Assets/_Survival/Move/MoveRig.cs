@@ -7,7 +7,7 @@ namespace GE.Survival.Move
 {
     // S0-MOVE: movement rules on the S0-CORE valley (SurvivalValley in the same scene), with the test course stamped in.
     // Three movers use the same rules: the player, a tall walker and a wheeled box; the two shuttle across the deep patch.
-    // Keys: 1 lanes, 2 deep patch, 3 ramps, 4 route start, 5 ice lane, 6 scoured side; P snowfall on/off; T game time x1/x60/x600;
+    // Keys: 1 lanes, 2 deep patch (wakes the shuttles), 3 ramps, 4 route start, 5 ice lane, 6 scoured side; P snowfall on/off; T game time x1/x60/x600;
     // R fresh course (forgets the paths); H help. WASD/Shift/mouse as S0-CORE. An autopilot (Drive) walks the checks.
     [DefaultExecutionOrder(-50)]
     public sealed class MoveRig : MonoBehaviour
@@ -22,9 +22,13 @@ namespace GE.Survival.Move
 
         public MoveCourse Course { get; private set; }
         public MovePack Pack { get; private set; }
+        public SnowPrints Prints { get; private set; }
+        public float WorstPrintsMs;
+        public float MinCamClear = float.PositiveInfinity; // lowest camera height over the drawn snow top while bound (the checks)
         public MoveBody PlayerBody { get; private set; }
         public Shuttle Tall { get; private set; }
         public Shuttle Box { get; private set; }
+        public Shuttle Sledge { get; private set; }
         public uint CourseHash { get; private set; }
         public float BoundAt { get; private set; } // real time of the last bind (the checks tell Plays apart by it)
         public bool Ready { get; private set; }
@@ -32,7 +36,7 @@ namespace GE.Survival.Move
         public float GameHours { get; private set; }
         public float WorstFrameMs, WorstRebuildMs;
 
-        GroundData bound; Transform root; float fallAcc, fallTimer; int seenRebuilds;
+        GroundData bound; Transform root; float fallAcc, fallTimer; int seenRebuilds, seenPrints;
 
         // ---------------- binding ----------------
         void Update()
@@ -42,8 +46,10 @@ namespace GE.Survival.Move
             ReadKeys();
             Autopilot();
             Weather();
-            if (Tall && Tall.isActiveAndEnabled) Tall.Tick(); if (Box && Box.isActiveAndEnabled) Box.Tick();
+            if (Tall && Tall.isActiveAndEnabled) Tall.Tick(); if (Box && Box.isActiveAndEnabled) Box.Tick(); if (Sledge && Sledge.isActiveAndEnabled) Sledge.Tick();
             WorstFrameMs = Mathf.Max(WorstFrameMs, Time.unscaledDeltaTime * 1000f);
+            if (Prints && valley.Camera && valley.Camera.enabled) { var cp = valley.Camera.transform.position; MinCamClear = Mathf.Min(MinCamClear, cp.y - Prints.TopHeight(cp.x, cp.z)); }
+            if (Prints && Prints.Rebuilds != seenPrints) { seenPrints = Prints.Rebuilds; WorstPrintsMs = Mathf.Max(WorstPrintsMs, Prints.LastRebuildMs); }
             if (valley.Chunks && valley.Chunks.Rebuilds != seenRebuilds) { seenRebuilds = valley.Chunks.Rebuilds; WorstRebuildMs = Mathf.Max(WorstRebuildMs, valley.Chunks.LastRebuildMs); }
         }
 
@@ -60,13 +66,19 @@ namespace GE.Survival.Move
             valley.Chunks.Build(valley.Ground, g.chunkSize, valley.Settings.look, valley.Settings.groundMaterial);
             IceSheen.Build(root, valley.Ground, settings.ground.bareUnder, settings.iceSheenMaterial);
             Pack = new MovePack(valley.Ground);
+            Prints = root.gameObject.AddComponent<SnowPrints>();
+            Prints.Bind(valley.Ground, valley.Chunks, valley.Settings.look, valley.Settings.groundMaterial, settings.pack.fineDiv, (1f - settings.pack.density) / settings.pack.density);
+            valley.Camera.SnowTop = Prints.TopHeight;
 
             var w = valley.Player;
             PlayerBody = w.GetComponent<MoveBody>() ? w.GetComponent<MoveBody>() : w.gameObject.AddComponent<MoveBody>();
             Plug(PlayerBody, w, settings.player, 0); // the player's walk/sprint/body come from the valley's walker settings (same numbers)
             Tall = MakeMover(settings.tallWalker, 1, MoveCourse.TallU, settings.tallMaterial);
             Box = MakeMover(settings.box, 2, MoveCourse.BoxU, settings.boxMaterial);
-            GameHours = 0f; Snowing = false; WorstFrameMs = 0f; WorstRebuildMs = 0f; seenRebuilds = valley.Chunks.Rebuilds;
+            Sledge = MakeMover(settings.sledge, 3, MoveCourse.SledgeU, settings.boxMaterial);
+            // the shuttles wait at the patch until it is visited (key 2, or the checks), so a fresh Play has packed nothing
+            foreach (var sh in new[] { Tall, Box, Sledge }) sh.gameObject.SetActive(false);
+            GameHours = 0f; Snowing = false; WorstFrameMs = 0f; WorstRebuildMs = 0f; WorstPrintsMs = 0f; seenPrints = 0; MinCamClear = float.PositiveInfinity; seenRebuilds = valley.Chunks.Rebuilds;
             Spot(1);
             Ready = true;
             Debug.Log($"MOVE course stamped: hash {CourseHash:X8}; lanes z {MoveCourse.LaneZ0}..{MoveCourse.LaneZ1}, ramps from z {MoveCourse.RampZ0}, deep patch z {MoveCourse.PatchZ0}..{MoveCourse.PatchZ1}");
@@ -74,7 +86,7 @@ namespace GE.Survival.Move
 
         void Plug(MoveBody b, Walker w, MoverSpec spec, int id)
         {
-            b.Settings = settings; b.Spec = spec; b.Pack = Pack; b.Data = valley.Ground; b.Id = id; b.ResetStamina();
+            b.Settings = settings; b.Spec = spec; b.Pack = Pack; b.Prints = Prints; b.Data = valley.Ground; b.Id = id; b.ResetStamina();
             w.Rules = b; w.SinkInLooseSnow = Sink;
         }
 
@@ -85,10 +97,10 @@ namespace GE.Survival.Move
             var w = go.AddComponent<Walker>();
             w.Settings = new WalkerSettings { walkSpeed = spec.walkSpeed, sprintSpeed = spec.sprintSpeed, height = spec.height, radius = spec.radius, slopeLimitDeg = 50f, stepOffset = Mathf.Min(0.4f, spec.height * 0.3f) };
             w.ApplyBody(); w.Ground = valley.Ground;
-            var shape = GameObject.CreatePrimitive(id == 2 ? PrimitiveType.Cube : PrimitiveType.Capsule); shape.name = "Body";
+            var shape = GameObject.CreatePrimitive(id >= 2 ? PrimitiveType.Cube : PrimitiveType.Capsule); shape.name = "Body";
             Destroy(shape.GetComponent<Collider>()); shape.transform.SetParent(go.transform, false);
             shape.transform.localPosition = new Vector3(0f, spec.height * 0.5f, 0f);
-            shape.transform.localScale = id == 2 ? new Vector3(spec.radius * 2f, spec.height - spec.leg, spec.radius * 2.6f) : new Vector3(spec.radius * 2f, spec.height * 0.5f, spec.radius * 2f);
+            shape.transform.localScale = id == 3 ? new Vector3(spec.radius * 2f, spec.height, spec.radius * 3.2f) : id == 2 ? new Vector3(spec.radius * 2f, spec.height - spec.leg, spec.radius * 2.6f) : new Vector3(spec.radius * 2f, spec.height * 0.5f, spec.radius * 2f);
             if (id == 2) shape.transform.localPosition = new Vector3(0f, spec.leg + (spec.height - spec.leg) * 0.5f, 0f);
             if (mat) shape.GetComponent<Renderer>().sharedMaterial = mat;
             var b = go.AddComponent<MoveBody>(); Plug(b, w, spec, id);
@@ -103,7 +115,7 @@ namespace GE.Survival.Move
         {
             Sink = on; valley.Chunks.SetCollideOnFirm(on);
             WorstRebuildMs = 0f; seenRebuilds = valley.Chunks.Rebuilds; // a full switch is not a path rebuild; measure paths from here
-            foreach (var w in new[] { valley.Player, Tall ? Tall.Walker : null, Box ? Box.Walker : null }) if (w) w.SinkInLooseSnow = on;
+            foreach (var w in new[] { valley.Player, Tall ? Tall.Walker : null, Box ? Box.Walker : null, Sledge ? Sledge.Walker : null }) if (w) w.SinkInLooseSnow = on;
             Physics.SyncTransforms();
         }
 
@@ -113,7 +125,7 @@ namespace GE.Survival.Move
             var c = Course; Vector3 p; float yaw = 0f;
             switch (k)
             {
-                case 2: p = c.At(MoveCourse.PlayerPatchU, MoveCourse.PatchZ0 - 6f); break;
+                case 2: p = c.At(MoveCourse.PlayerPatchU, MoveCourse.PatchZ0 - 6f); foreach (var sh in new[] { Tall, Box, Sledge }) if (sh && !sh.gameObject.activeSelf) { sh.gameObject.SetActive(true); sh.Restart(); } break;
                 case 3: p = c.At(MoveCourse.Ramps[0].U, MoveCourse.RampZ0 - 4f); break;
                 case 4: p = c.RouteA()[0]; break;
                 case 5: p = c.At(MoveCourse.Lanes[5].U, MoveCourse.LaneZ0); break;
@@ -228,7 +240,7 @@ namespace GE.Survival.Move
             GUI.color = Color.white; y += 19;
             if (b.Exhausted) Line("EXHAUSTED: slow walk until 30% - standing still refills fastest");
             Line($"snowfall {(Snowing ? "ON" : "off")}  time x{TimeScale:0}  game {GameHours:0.00} h   path points {Pack.Points}");
-            if (Tall && Box) Line($"deep patch crossings: tall walker {Tall.LastCrossing}   box {Box.LastCrossing}");
+            if (Tall && Box) Line($"deep patch crossings: tall walker {Tall.LastCrossing}   box {Box.LastCrossing}{(Sledge ? $"   sledge {Sledge.LastCrossing}" : "")}");
             if (ShowHelp)
             {
                 y += 6;

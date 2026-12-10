@@ -10,6 +10,10 @@ namespace GE.Survival.Core
         public CameraSettings Settings;
         public Walker Target;
         public float Yaw, Pitch;
+        // S0-MOVE-3 (opt-in): the drawn snow top. The sphere casts hit colliders only, and a sinking walker's collider is the firm
+        // support under the loose snow, so without this the camera can sit inside the snow. Null (default) = as before.
+        public System.Func<float, float, float> SnowTop;
+        public float SnowClear = 0.15f; // metres between the snow top and the camera's near sphere
 
         Camera cam;
         public Camera Cam => cam ? cam : cam = GetComponent<Camera>();
@@ -39,6 +43,7 @@ namespace GE.Survival.Core
             var bdir = want - pivot;
             if (Physics.SphereCast(pivot, s.castRadius, bdir.normalized, out hit, back, ~0, QueryTriggerInteraction.Ignore) && hit.transform != Target.transform)
                 want = pivot + bdir.normalized * Mathf.Max(0.2f, hit.distance - 0.05f);
+            if (SnowTop != null) want.y = Mathf.Max(want.y, SnowTop(want.x, want.z) + s.castRadius + SnowClear);
             transform.SetPositionAndRotation(want, rot);
             Cam.fieldOfView = s.fov + s.sprintFov * run;
         }
