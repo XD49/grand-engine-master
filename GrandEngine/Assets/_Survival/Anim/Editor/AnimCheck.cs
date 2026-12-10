@@ -1,0 +1,394 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using GE.Survival.Core;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace GE.Survival.Anim.EditorTools
+{
+    // The ANIM-1 batch Play check (no -quit; it exits by itself):
+    //   -executeMethod GE.Survival.Anim.EditorTools.AnimCheck.Check
+    // 1. finds a flat run, a slope, a knee-deep snow patch; cuts a shallow pit with a sharp edge
+    // 2. measures foot slide (planted foot speed along the ground) and sole gap, all layers off vs on, walk/run, flat/slope
+    // 3. records the 30 s video frames, a before/after clip per layer, the stills; writes the numbers to the playtest folder
+    // 4. Play twice: the same valley, the layer switches back as the asset has them
+    public static class AnimCheck
+    {
+        public const string Out = "../reports/playtest/2026-12-10_anim1/";
+        const float Fps = 30f;
+
+        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, replay; static int errors; static string firstError = "", firstHash;
+        static double t0; static readonly List<string> results = new List<string>();
+        static readonly StringBuilder captions = new StringBuilder();
+        static bool recordMain = true;
+
+        public static void Check() => Begin(true);
+        public static void CheckNoVideo() => Begin(false);
+
+        static void Begin(bool video)
+        {
+            recordMain = video; running = true; errors = 0; firstError = ""; firstHash = null; replay = false; results.Clear(); captions.Clear();
+            System.IO.Directory.CreateDirectory(Out);
+            Application.logMessageReceived += OnLog;
+            EditorSceneManager.OpenScene(AnimSceneTools.ScenePath);
+            jobs.Clear(); jobs.Push(Run()); t0 = EditorApplication.timeSinceStartup;
+            EditorApplication.update += Step;
+            EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+        }
+        static void OnLog(string msg, string stack, LogType type)
+        {
+            if (type != LogType.Error && type != LogType.Exception && type != LogType.Assert) return;
+            errors++; if (firstError == "") firstError = msg + " | " + (stack ?? "").Split('\n')[0];
+        }
+        static void Done(int code)
+        {
+            running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureFramerate = 0;
+            foreach (var r in results) Debug.Log("ANIM result " + r);
+            System.IO.File.WriteAllLines(Out + "numbers.txt", results);
+            Debug.Log($"ANIM errors logged: {errors}" + (errors > 0 ? " (first: " + firstError + ")" : ""));
+            Debug.Log(code == 0 ? "ANIM CHECK PASSED" : "ANIM CHECK FAILED");
+            EditorApplication.Exit(code);
+        }
+        static void Fail(string why) { Debug.Log("ANIM FAILED: " + why); Done(1); }
+        static void Log(string s) { results.Add(s); Debug.Log("ANIM " + s); }
+
+        static void Step()
+        {
+            if (!running) return;
+            if (EditorApplication.timeSinceStartup - t0 > 3000) { Fail("timeout"); return; }
+            if (!EditorApplication.isPlaying) { if (replay) { replay = false; EditorApplication.isPlaying = true; } return; }
+            if (jobs.Count == 0) return;
+            try { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); }
+            catch (System.Exception e) { Fail("exception: " + e); }
+        }
+
+        static SurvivalValley V => Object.FindAnyObjectByType<SurvivalValley>();
+        static AnimRig R => Object.FindAnyObjectByType<AnimRig>();
+        static Vector3 W(GroundData g, Vector2 xz) => new Vector3(xz.x, g.SurfaceHeight(xz.x, xz.y), xz.y);
+        static float YawOf(Vector2 d) => Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg;
+        static IEnumerator Wait(float seconds) { float end = Time.time + seconds; while (Time.time < end) yield return null; }
+
+        static void SetLayers(AnimRig rig, bool stride, bool feet, bool snow, bool lean) { var L = rig.Settings.layers; L.stride = stride; L.feet = feet; L.snow = snow; L.lean = lean; }
+        static void AllLayers(AnimRig rig, bool on) => SetLayers(rig, on, on, on, on);
+        static string LayerText(AnimRig rig) { var L = rig.Settings.layers; return $"stride {(L.stride ? "on" : "off")}, feet {(L.feet ? "on" : "off")}, snow {(L.snow ? "on" : "off")}, lean {(L.lean ? "on" : "off")}"; }
+
+        // walk/run toward a heading (degrees) for `seconds`; heading can change over time
+        static IEnumerator Drive(System.Func<float, float> headingAt, float seconds, bool run)
+        {
+            var w = V.Player; float start = Time.time, end = start + seconds;
+            while (Time.time < end) { w.Yaw = headingAt(Time.time - start); w.Move = Vector2.up; w.Sprint = run; yield return null; }
+        }
+        static IEnumerator Stand(float seconds) { var w = V.Player; w.Move = Vector2.zero; w.Sprint = false; yield return Wait(seconds); }
+
+        // ---------------- spots ----------------
+        struct Line { public Vector2 A, B; public float Deg; public Vector2 Dir => (B - A).normalized; public float Len => Vector2.Distance(A, B); }
+
+        // a straight line of `len` m whose ground keeps a slope between lo and hi degrees all along (uphill from A to B)
+        static Line? FindSlope(GroundData g, float len, float lo, float hi, float maxSnow)
+        {
+            Line? best = null; float bestScore = float.MaxValue;
+            for (float z = 25f; z < g.Origin.y + g.SizeZ - 25f; z += 3f) for (float x = g.Origin.x + 12f; x < g.Origin.x + g.SizeX - 12f; x += 3f)
+            {
+                float sl = g.Slope(x, z); if (sl < lo || sl > hi) continue;
+                float hx = g.SurfaceHeight(x + 0.5f, z) - g.SurfaceHeight(x - 0.5f, z), hz = g.SurfaceHeight(x, z + 0.5f) - g.SurfaceHeight(x, z - 0.5f);
+                var dir = new Vector2(hx, hz); if (dir.sqrMagnitude < 1e-6f) continue; dir.Normalize();
+                var a = new Vector2(x, z) - dir * len * 0.5f; var b = new Vector2(x, z) + dir * len * 0.5f;
+                if (!g.Contains(a.x, a.y) || !g.Contains(b.x, b.y)) continue;
+                bool ok = true; float sum = 0f; int n = 0;
+                for (float t = 0f; t < len - 0.99f && ok; t += 1f)
+                {
+                    var p = a + dir * t; var q = a + dir * (t + 1f);
+                    float deg = Mathf.Atan2(g.SurfaceHeight(q.x, q.y) - g.SurfaceHeight(p.x, p.y), 1f) * Mathf.Rad2Deg;
+                    // across the line the ground must not tip much (else the walker slides sideways)
+                    var side = new Vector2(dir.y, -dir.x); float cross = Mathf.Abs(Mathf.Atan2(g.SurfaceHeight(p.x + side.x, p.y + side.y) - g.SurfaceHeight(p.x - side.x, p.y - side.y), 2f) * Mathf.Rad2Deg);
+                    if (deg < lo - 3f || deg > hi + 3f || cross > 10f || g.SnowDepth(p.x, p.y) > maxSnow) ok = false;
+                    sum += deg; n++;
+                }
+                if (!ok || n == 0) continue;
+                float mean = sum / n, score = Mathf.Abs(mean - (lo + hi) * 0.5f);
+                if (score < bestScore) { bestScore = score; best = new Line { A = a, B = b, Deg = mean }; }
+            }
+            return best;
+        }
+
+        // the flattest straight line of `len` m along the valley floor near its centre line, snow under maxSnow
+        static Line? FindFlat(SurvivalValley v, float len, float maxSnow, float zFrom = 20f)
+        {
+            var g = v.Ground; Line? best = null; float bestMax = float.MaxValue;
+            for (float z = zFrom; z < g.Origin.y + g.SizeZ - len - 20f; z += 4f)
+            {
+                var a = new Vector2(v.Gen.Centre(z), z); var b = new Vector2(v.Gen.Centre(z + len), z + len);
+                float worst = 0f; bool ok = true;
+                for (float t = 0f; t <= 1.001f && ok; t += 0.05f) { var p = Vector2.Lerp(a, b, t); worst = Mathf.Max(worst, g.Slope(p.x, p.y)); if (g.SnowDepth(p.x, p.y) > maxSnow) ok = false; }
+                if (ok && worst < bestMax) { bestMax = worst; best = new Line { A = a, B = b, Deg = worst }; }
+            }
+            return best;
+        }
+
+        // the deepest snow on gentle ground, with a straight 8 m walk through it
+        static Line? FindDeepSnow(GroundData g, float len, float minDepth)
+        {
+            Line? best = null; float bestDepth = 0f;
+            for (float z = 20f; z < g.Origin.y + g.SizeZ - 20f; z += 2f) for (float x = g.Origin.x + 10f; x < g.Origin.x + g.SizeX - 10f; x += 2f)
+            {
+                float d = g.SnowDepth(x, z); if (d < minDepth || d <= bestDepth || g.Slope(x, z) > 12f) continue;
+                foreach (var dir in new[] { Vector2.up, Vector2.right, new Vector2(0.7071f, 0.7071f), new Vector2(0.7071f, -0.7071f) })
+                {
+                    var a = new Vector2(x, z) - dir * len * 0.5f; var b = new Vector2(x, z) + dir * len * 0.5f;
+                    bool ok = true; float minD = float.MaxValue;
+                    for (float t = 0.25f; t <= 0.751f; t += 0.05f) { var p = Vector2.Lerp(a, b, t); minD = Mathf.Min(minD, g.SnowDepth(p.x, p.y)); if (g.Slope(p.x, p.y) > 15f) ok = false; }
+                    if (ok && minD >= minDepth * 0.8f) { bestDepth = d; best = new Line { A = a, B = b, Deg = minD }; break; }
+                }
+            }
+            return best;
+        }
+
+        // a shallow pit across the line: the surface drops `depth` m with a sharp edge, `length` m long, `width` m wide
+        static void CutPit(GroundData g, Vector2 centre, Vector2 dir, float length, float width, float depth)
+        {
+            var side = new Vector2(dir.y, -dir.x);
+            g.Nearest(centre.x - 4f, centre.y - 4f, out int i0, out int j0); g.Nearest(centre.x + 4f, centre.y + 4f, out int i1, out int j1);
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
+            {
+                var p = new Vector2(g.Origin.x + i * g.Cell, g.Origin.y + j * g.Cell) - centre;
+                if (Mathf.Abs(Vector2.Dot(p, dir)) > length * 0.5f || Mathf.Abs(Vector2.Dot(p, side)) > width * 0.5f) continue;
+                float snow = g.SnowAt(i, j), take = Mathf.Min(snow, depth);
+                g.ChangeSnow(i, j, -take); if (depth > take) g.ChangeGround(i, j, -(depth - take));
+            }
+        }
+
+        // a knee-deep strip of snow along a line: `depth` m in the middle, tapering to what was there over `taper` m at each end
+        static void LaySnow(GroundData g, Line line, float width, float depth, float taper)
+        {
+            var dir = line.Dir; var side = new Vector2(dir.y, -dir.x); float len = line.Len;
+            var lo = Vector2.Min(line.A, line.B) - Vector2.one * (width + 1f); var hi = Vector2.Max(line.A, line.B) + Vector2.one * (width + 1f);
+            g.Nearest(lo.x, lo.y, out int i0, out int j0); g.Nearest(hi.x, hi.y, out int i1, out int j1);
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
+            {
+                var p = new Vector2(g.Origin.x + i * g.Cell, g.Origin.y + j * g.Cell) - line.A;
+                float along = Vector2.Dot(p, dir), across = Mathf.Abs(Vector2.Dot(p, side));
+                if (along < 0f || along > len || across > width * 0.5f) continue;
+                float k = Mathf.Min(1f, Mathf.Min(along, len - along) / taper) * Mathf.Min(1f, (width * 0.5f - across) / 0.75f);
+                float now = g.SnowAt(i, j), want = Mathf.Lerp(now, depth, Mathf.SmoothStep(0f, 1f, k));
+                if (want > now) g.ChangeSnow(i, j, want - now);
+            }
+        }
+
+        // ---------------- the camera ----------------
+        static float camSide = 60f, camDist = 3.4f, camHeight = 1.2f, camLook = 0.95f; static bool camSnap;
+        static Vector3 camPos;
+        static void AimCamera()
+        {
+            var v = V; if (!v) return; var cam = v.Camera.Cam; var p = v.Player.transform.position;
+            float yaw = v.Player.transform.eulerAngles.y + camSide;
+            var want = p + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 0f, camDist) + Vector3.up * camHeight;
+            float floor = v.Ground.SurfaceHeight(want.x, want.z) + 0.3f; if (want.y < floor) want.y = floor;
+            camPos = camSnap ? want : Vector3.Lerp(camPos, want, 1f - Mathf.Exp(-Time.deltaTime / 0.25f)); camSnap = false;
+            cam.transform.position = camPos; cam.transform.LookAt(p + Vector3.up * camLook);
+        }
+        static void CamPreset(float side, float dist, float height, float look) { camSide = side; camDist = dist; camHeight = height; camLook = look; camSnap = true; }
+
+        static FrameGrabber grab; static int clipStart;
+        static void Caption(string text) { captions.AppendLine($"{grab.Count}\t{text}"); }
+
+        static void Still(string name)
+        {
+            var v = V; var cam = v.Camera.Cam; AimCamera();
+            const int Wd = 1280, Ht = 720;
+            var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply();
+            RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+            System.IO.File.WriteAllBytes(Out + name + ".png", tex.EncodeToPNG()); Object.DestroyImmediate(tex);
+            Debug.Log("ANIM still " + name);
+        }
+
+        // ---------------- measuring ----------------
+        static IEnumerator Measure(string label, Line line, bool run, bool reverse, float settle = 1.0f, float seconds = 2.4f)
+        {
+            var v = V; var rig = R; var g = v.Ground;
+            var a = reverse ? line.B : line.A; var b = reverse ? line.A : line.B; var dir = (b - a).normalized;
+            v.Player.Place(W(g, a), YawOf(dir)); yield return Stand(0.3f);
+            float heading = YawOf(dir);
+            yield return Drive(_ => heading, settle, run);
+            rig.Meter.Reset();
+            yield return Drive(_ => heading, seconds, run);
+            var m = rig.Meter; float sp = v.Player.Speed;
+            Log($"slide {label,-22} [{LayerText(rig)}]: speed {sp:0.00} m/s, planted foot slides {m.MeanSlide:0.000} m/s (max {m.SlideMax:0.00}), planted sole off its ground {m.MeanAbsGap:0.000} m (mean {m.MeanGap:+0.000;-0.000}), toes in the ground {m.MeanSunk:0.000} m, contact {m.ContactFrames}/{m.Frames} frames, gait {rig.Body.GaitParam:0.00}, rate {rig.Body.Rate:0.00}, stride x{rig.Body.Warp:0.00}, hips -{rig.Body.HipDrop:0.00}");
+            lastSlide = m.MeanSlide; lastGap = m.MeanSunk + m.MeanAbsGap; lastSpeed = sp; lastRate = rig.Body.Rate; lastWarp = rig.Body.Warp; lastParam = rig.Body.GaitParam; lastFwd = m.MeanSlideForward;
+            yield return Stand(0.2f);
+        }
+        static float lastSlide, lastGap, lastSpeed, lastRate, lastWarp, lastParam, lastFwd;
+
+        static IEnumerator Run()
+        {
+            yield return Wait(0.5f);
+            var v = V; var rig = R;
+            if (!v || !v.Ready || !rig || !rig.Body) { Fail("valley, rig or body not ready"); yield break; }
+            v.Input.enabled = false; v.Camera.enabled = false; v.Camera.Cam.fieldOfView = 40f; Time.captureFramerate = (int)Fps;
+            firstHash = Hash(v);
+            var g = v.Ground; var anim = rig.Body.Anim;
+            Log($"body: human scale {anim.humanScale:0.000}, feet bottom {anim.leftFeetBottomHeight:0.000} m, clips walk {rig.Settings.stride.walkClipSpeed:0.00} / run {rig.Settings.stride.runClipSpeed:0.00} / sprint {rig.Settings.stride.sprintClipSpeed:0.00} (body units) = {rig.Settings.stride.walkClipSpeed * anim.humanScale:0.00} / {rig.Settings.stride.runClipSpeed * anim.humanScale:0.00} / {rig.Settings.stride.sprintClipSpeed * anim.humanScale:0.00} m/s; walker walk {v.Settings.walker.walkSpeed} / sprint {v.Settings.walker.sprintSpeed} m/s");
+
+            // the IK pass runs and the feet goals come from the animation
+            v.Player.Place(v.StartPoint, 0f); yield return Stand(0.5f);
+            if (!rig.Body.IkRan) { Fail("the IK pass never ran (controller IK pass off?)"); yield break; }
+            // the toe bone's height over the sole: standing still on the start point with the feet layer on
+            rig.Meter.ToeBase = 0f; rig.Meter.ToeBase = rig.Meter.ToeHeightOver(rig.SoleGround);
+            Log($"standing: toe bone {rig.Meter.ToeBase:0.000} m over the ground (taken as the sole), hips -{rig.Body.HipDrop:0.00} m, sink {rig.Body.SinkHere:0.00} m");
+
+            var flat = FindFlat(v, 32f, 0.45f); var slope = FindSlope(g, 14f, 14f, 24f, 0.3f); var snow = flat.HasValue ? FindFlat(v, 12f, 0.45f, flat.Value.B.y + 12f) : null;
+            if (!flat.HasValue || !slope.HasValue || !snow.HasValue) { Fail($"spots: flat {flat.HasValue}, slope {slope.HasValue}, deep snow {snow.HasValue}"); yield break; }
+            var F = flat.Value; var S = slope.Value; var N = snow.Value;
+            LaySnow(g, N, 3.5f, 0.5f, 2.5f); yield return null; yield return null;
+            N = new Line { A = Vector2.Lerp(N.A, N.B, 0.1f), B = Vector2.Lerp(N.A, N.B, 0.9f), Deg = 0.5f };
+            Log($"spots: flat {F.A:0}->{F.B:0} (steepest {F.Deg:0.0} deg), slope {S.A:0}->{S.B:0} ({S.Len:0} m at {S.Deg:0.0} deg), knee-deep snow laid at {N.A:0}->{N.B:0} ({g.SnowDepth((N.A.x + N.B.x) / 2f, (N.A.y + N.B.y) / 2f):0.00} m in the middle)");
+            // the pit: 1 m past the flat line's middle, across it
+            var pitLine = new Line { A = Vector2.Lerp(F.A, F.B, 0.62f), B = Vector2.Lerp(F.A, F.B, 0.95f) };
+            var pitCentre = Vector2.Lerp(pitLine.A, pitLine.B, 0.5f);
+            CutPit(g, pitCentre, F.Dir, 3f, 3f, 0.28f); yield return null; yield return null;
+            Log($"pit: 3 x 3 m, the surface drops 0.28 m with a sharp edge, at {pitCentre:0.0}");
+
+            // ---- 0. calibrate: the speed the planted foot really moves back in each clip (the clip's root average is not it) ----
+            var flatCal = new Line { A = F.A, B = Vector2.Lerp(F.A, F.B, 0.55f) };
+            {
+                var st = rig.Settings.stride; float keep = v.Settings.walker.walkSpeed; float hs = anim.humanScale;
+                SetLayers(rig, true, false, false, false);
+                float[] at = { st.walkClipSpeed * hs, v.Settings.walker.sprintSpeed };
+                bool[] runs = { false, true }; float[] got = new float[2];
+                for (int k = 0; k < 2; k++)
+                {
+                    v.Settings.walker.walkSpeed = at[0];
+                    yield return Measure(k == 0 ? "calibrate walk" : "calibrate run", flatCal, runs[k], false, 0.8f, 2.0f);
+                    float vb = lastSpeed / hs;
+                    // the planted foot moved back at (vb - forward drift) in body units, while the clip played at rate x stride
+                    float clipNow = LocoMath.ClipSpeedAt(lastParam, st);
+                    got[k] = (vb - lastFwd / hs) / Mathf.Max(0.1f, lastRate * lastWarp);
+                    Log($"calibrate {(k == 0 ? "walk" : "run")}: clip root average {clipNow:0.00}, planted foot really moves back at {got[k]:0.00} (body units), drift {lastFwd:+0.00;-0.00} m/s");
+                }
+                v.Settings.walker.walkSpeed = keep;
+                float walkScale = got[0] / st.walkClipSpeed, runScale = got[1] / st.runClipSpeed;
+                st.walkClipSpeed = got[0]; st.runClipSpeed = got[1]; st.sprintClipSpeed *= runScale;
+                Log($"calibrated clip speeds (body units): walk {st.walkClipSpeed:0.00}, run {st.runClipSpeed:0.00}, sprint {st.sprintClipSpeed:0.00} (x{walkScale:0.00} / x{runScale:0.00} of the root averages)");
+                calibrated = new[] { st.walkClipSpeed, st.runClipSpeed, st.sprintClipSpeed };
+                // keep it: the asset gets the planted-foot speeds (normal Play and the F-key HUD use them)
+                var saved = AssetDatabase.LoadAssetAtPath<AnimSettings>(AnimSceneTools.SettingsPath);
+                saved.stride.walkClipSpeed = st.walkClipSpeed; saved.stride.runClipSpeed = st.runClipSpeed; saved.stride.sprintClipSpeed = st.sprintClipSpeed;
+                EditorUtility.SetDirty(saved); AssetDatabase.SaveAssets();
+            }
+
+            // ---- 1. foot slide numbers: all layers off vs all on ----
+            var flatWalk = new Line { A = F.A, B = Vector2.Lerp(F.A, F.B, 0.55f) };
+            foreach (bool on in new[] { false, true })
+            {
+                AllLayers(rig, on);
+                yield return Measure("walk, flat", flatWalk, false, false); float wf = lastSlide;
+                yield return Measure("run, flat", flatWalk, true, false, 0.6f, 1.6f); float rf = lastSlide;
+                yield return Measure("walk, up the slope", S, false, false); float wu = lastSlide; float wuGap = lastGap;
+                yield return Measure("walk, down the slope", S, false, true); float wd = lastSlide;
+                yield return Measure("run, up the slope", S, true, false, 0.6f, 1.6f); float ru = lastSlide;
+                if (on) { onSlide = new[] { wf, rf, wu, wd, ru }; onGap = wuGap; } else { offSlide = new[] { wf, rf, wu, wd, ru }; offGap = wuGap; }
+            }
+            // stride alone (the layer that fixes the slide)
+            SetLayers(rig, false, false, false, false); yield return Measure("walk, flat", flatWalk, false, false); float strideOffWalk = lastSlide;
+            SetLayers(rig, true, false, false, false); yield return Measure("walk, flat", flatWalk, false, false); float strideOnWalk = lastSlide;
+            // the same walk at Core's own walk speed (2.6 m/s, between the walk and the run clips)
+            float keepWalk = v.Settings.walker.walkSpeed; v.Settings.walker.walkSpeed = 2.6f;
+            AllLayers(rig, false); yield return Measure("walk 2.6 m/s, flat", flatWalk, false, false); float core0 = lastSlide;
+            AllLayers(rig, true); yield return Measure("walk 2.6 m/s, flat", flatWalk, false, false); float core1 = lastSlide;
+            v.Settings.walker.walkSpeed = keepWalk;
+            Log($"at Core's walk speed 2.6 m/s: slide {core0:0.000} -> {core1:0.000} m/s (gait {lastParam:0.00}, rate {lastRate:0.00}, stride x{lastWarp:0.00})");
+            Log($"slide summary (m/s; off -> on): walk flat {offSlide[0]:0.000} -> {onSlide[0]:0.000}, run flat {offSlide[1]:0.000} -> {onSlide[1]:0.000}, walk up {offSlide[2]:0.000} -> {onSlide[2]:0.000}, walk down {offSlide[3]:0.000} -> {onSlide[3]:0.000}, run up {offSlide[4]:0.000} -> {onSlide[4]:0.000}; feet off the slope walking up (toes in the ground + planted sole gap) {offGap:0.000} -> {onGap:0.000} m; stride layer alone, walk flat {strideOffWalk:0.000} -> {strideOnWalk:0.000}");
+
+            // ---- 2. stills: feet on the slope, close up, feet layer off / on ----
+            AllLayers(rig, true);
+            var mid = Vector2.Lerp(S.A, S.B, 0.5f); float across = YawOf(new Vector2(S.Dir.y, -S.Dir.x));
+            foreach (bool feetOn in new[] { false, true })
+            {
+                rig.Settings.layers.feet = feetOn; rig.Settings.layers.snow = false; v.Player.Place(W(g, mid), across); yield return Stand(1.5f);
+                Log($"close-up {(feetOn ? "feet ON" : "feet OFF")}: speed {v.Player.Speed:0.00}, gait {rig.Body.GaitParam:0.00}, hips -{rig.Body.HipDrop:0.00}");
+                CamPreset(0f, 2.3f, 0.45f, 0.4f); Still(feetOn ? "04_feet_on_slope_closeup_feet_ON" : "03_feet_on_slope_closeup_feet_OFF");
+            }
+            Log($"standing across the slope: hips -{rig.Body.HipDrop:0.00} m, the feet's grounds {rig.Body.GroundL:0.00} / {rig.Body.GroundR:0.00} m");
+
+            // ---- 3. the 30 s video ----
+            grab = v.Camera.gameObject.AddComponent<FrameGrabber>(); grab.Cam = v.Camera.Cam;
+            var preAim = v.Camera.gameObject.AddComponent<CamDriver>(); preAim.Aim = AimCamera; v.Camera.Cam.fieldOfView = 40f;
+            if (recordMain)
+            {
+                AllLayers(rig, true); captions.Clear();
+                grab.Begin(Out + "frames_main");
+                float h0 = YawOf(F.Dir);
+                v.Player.Place(W(g, F.A), h0); CamPreset(55f, 4.2f, 1.2f, 0.9f);
+                Caption("Idle"); yield return Stand(1.0f);
+                Caption("Walk"); yield return Drive(_ => h0, 4.0f, false);
+                Caption("Stop"); yield return Stand(1.5f);
+                Caption("Run"); yield return Drive(_ => h0, 2.6f, true);
+                Caption("Turn"); yield return Drive(t => h0 + Mathf.Sin(t / 3f * Mathf.PI * 2f) * 110f, 3.0f, true);
+                Caption("Stop"); yield return Stand(1.2f);
+                v.Player.Place(W(g, S.A), YawOf(S.Dir)); CamPreset(80f, 3.6f, 1.0f, 0.9f); float up = YawOf(S.Dir);
+                Caption($"Up a slope ({S.Deg:0} deg)"); yield return Drive(_ => up, 3.5f, false);
+                Caption($"Down a slope ({S.Deg:0} deg)"); yield return Drive(t => t < 0.8f ? up + 180f * (t / 0.8f) : up + 180f, 3.5f, false);
+                var pa = pitCentre - F.Dir * 3.2f; v.Player.Place(W(g, pa), h0); CamPreset(75f, 3.2f, 0.9f, 0.7f);
+                Caption("Across a pit edge (0.28 m step)"); yield return Drive(_ => h0, 3.5f, false);
+                var na = Vector2.Lerp(N.A, N.B, 0.2f); float nh = YawOf(N.Dir); v.Player.Place(W(g, na), nh); CamPreset(70f, 3.2f, 1.0f, 0.7f);
+                Caption($"Knee-deep snow ({g.SnowDepth((N.A.x + N.B.x) / 2f, (N.A.y + N.B.y) / 2f):0.00} m)"); yield return Drive(_ => nh, 4.0f, false);
+                grab.End(); System.IO.File.WriteAllText(Out + "frames_main/captions.txt", captions.ToString());
+                Log($"video: {grab.Count} frames at {Fps} fps = {grab.Count / Fps:0.0} s");
+
+                // ---- 4. before / after per layer ----
+                captions.Clear(); grab.Begin(Out + "frames_layers");
+                for (int layer = 1; layer <= 4; layer++)
+                {
+                    foreach (bool on in new[] { false, true })
+                    {
+                        AllLayers(rig, true);
+                        var L = rig.Settings.layers;
+                        string name = layer == 1 ? "1 stride matched to speed" : layer == 2 ? "2 feet on the ground, hips drop" : layer == 3 ? "3 feet sink into snow, knees lift" : "4 lean with the slope";
+                        if (layer == 1) L.stride = on; else if (layer == 2) L.feet = on; else if (layer == 3) L.snow = on; else L.lean = on;
+                        Caption($"Layer {name}: {(on ? "ON" : "OFF")}");
+                        string still = $"layer{layer}_{(on ? "ON" : "OFF")}";
+                        if (layer == 1) { v.Player.Place(W(g, F.A), h0); CamPreset(90f, 3.4f, 0.6f, 0.6f); yield return Drive(_ => h0, 1.5f, true); Still(still); yield return Drive(_ => h0, 1.5f, true); }
+                        else if (layer == 2) { var p0 = Vector2.Lerp(S.A, S.B, 0.5f) - new Vector2(S.Dir.y, -S.Dir.x) * 3f; v.Player.Place(W(g, p0), across); CamPreset(0f, 3.0f, 0.5f, 0.5f); yield return Drive(_ => across, 1.6f, false); Still(still); yield return Drive(_ => across, 1.4f, false); }
+                        else if (layer == 3) { var p0 = Vector2.Lerp(N.A, N.B, 0.25f); v.Player.Place(W(g, p0), nh); CamPreset(90f, 3.2f, 0.7f, 0.6f); yield return Drive(_ => nh, 1.6f, false); Still(still); { var an = rig.Body.Anim; var fl = an.GetBoneTransform(HumanBodyBones.LeftFoot).position; var fr = an.GetBoneTransform(HumanBodyBones.RightFoot).position; var hp = an.GetBoneTransform(HumanBodyBones.Hips).position; var rp = v.Player.transform.position;
+                            Log($"snow {(on ? "ON" : "OFF")}: root {rp.y - g.SurfaceHeight(rp.x, rp.z):+0.00;-0.00} over the surface, snow {g.SnowDepth(rp.x, rp.z):0.00}, ankles {fl.y - g.SurfaceHeight(fl.x, fl.z):+0.00;-0.00} / {fr.y - g.SurfaceHeight(fr.x, fr.z):+0.00;-0.00}, hips over root {hp.y - rp.y:0.00}, drop {rig.Body.HipDrop:0.00}, sink {rig.Body.SinkHere:0.00}, grounds {rig.Body.GroundL - rp.y:+0.00;-0.00} / {rig.Body.GroundR - rp.y:+0.00;-0.00}"); } yield return Drive(_ => nh, 1.4f, false); }
+                        else { v.Player.Place(W(g, S.A), YawOf(S.Dir)); CamPreset(90f, 3.6f, 1.0f, 0.9f); yield return Drive(_ => YawOf(S.Dir), 1.6f, true); Still(still); yield return Drive(_ => YawOf(S.Dir), 1.4f, true); }
+                    }
+                }
+                grab.End(); System.IO.File.WriteAllText(Out + "frames_layers/captions.txt", captions.ToString());
+                Log($"layer clips: {grab.Count} frames = {grab.Count / Fps:0.0} s");
+            }
+
+            // ---- 5. pass rules ----
+            if (!(onSlide[0] < offSlide[0])) { Fail("walking on the flat, the layers did not cut the foot slide"); yield break; }
+            if (!(onSlide[1] < offSlide[1])) { Fail("running on the flat, the layers did not cut the foot slide"); yield break; }
+            if (!(onSlide[2] < offSlide[2])) { Fail("walking up the slope, the layers did not cut the foot slide"); yield break; }
+
+            // ---- 6. Play twice ----
+            Log($"first Play: layers in the Play copy [{LayerText(rig)}]");
+            AllLayers(rig, false);
+            replay = true; EditorApplication.isPlaying = false;
+            yield return null; yield return Wait(0.5f);
+            v = V; rig = R;
+            if (!v || !v.Ready || !rig || !rig.Body) { Fail("second Play: not ready"); yield break; }
+            var asset = AssetDatabase.LoadAssetAtPath<AnimSettings>(AnimSceneTools.SettingsPath).layers;
+            var L2 = rig.Settings.layers;
+            bool same = Hash(v) == firstHash, layersBack = L2.stride == asset.stride && L2.feet == asset.feet && L2.snow == asset.snow && L2.lean == asset.lean && asset.stride && asset.feet && asset.snow && asset.lean;
+            Log($"second Play: valley {(same ? "SAME" : "DIFFERENT")}, layers [{LayerText(rig)}] as the asset has them {layersBack}, edits {v.Ground.Edits.Count}");
+            if (!same || !layersBack || v.Ground.Edits.Count != 0) { Fail("Play twice did not start clean"); yield break; }
+            Done(errors > 0 ? 1 : 0);
+        }
+        static float[] offSlide, onSlide, calibrated; static float offGap, onGap;
+
+        static string Hash(SurvivalValley v)
+        {
+            var g = v.Ground; unchecked
+            {
+                int h = 17; for (int j = 0; j < g.Nz; j += 7) for (int i = 0; i < g.Nx; i += 7) h = h * 31 + Mathf.RoundToInt(g.SurfaceAt(i, j) * 1000f) + (int)g.KindAt(i, j);
+                return $"{h:X8}";
+            }
+        }
+    }
+}

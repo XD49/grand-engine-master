@@ -1,0 +1,34 @@
+# Turns a folder of JPG frames (f00000.jpg ...) + captions.txt ("frame<TAB>text" lines) into an H.264 mp4 with the captions
+# burnt in. Blender's sequence editor does the encoding (no ffmpeg on the machine).
+#   blender -b --factory-startup -P tools/anim/make_video.py -- <frames folder> <out.mp4> [fps]
+import bpy, os, sys
+argv = sys.argv[sys.argv.index("--") + 1:]
+folder, out = argv[0], argv[1]; fps = int(argv[2]) if len(argv) > 2 else 30
+frames = sorted(f for f in os.listdir(folder) if f.lower().endswith(".jpg"))
+caps = []
+cp = os.path.join(folder, "captions.txt")
+if os.path.exists(cp):
+    for line in open(cp, encoding="utf-8"):
+        if "\t" in line:
+            a, b = line.rstrip("\n").split("\t", 1); caps.append((int(a), b))
+
+sc = bpy.context.scene
+sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1280, 720, 100
+sc.render.fps = fps; sc.frame_start = 1; sc.frame_end = len(frames)
+sc.sequence_editor_create(); ed = sc.sequence_editor
+strips = ed.strips if hasattr(ed, "strips") else ed.sequences
+img = strips.new_image("frames", os.path.join(folder, frames[0]), channel=1, frame_start=1)
+for f in frames[1:]: img.elements.append(f)
+img.frame_final_duration = len(frames)
+for k, (start, text) in enumerate(caps):
+    end = caps[k + 1][0] if k + 1 < len(caps) else len(frames)
+    t = strips.new_effect(f"cap{k}", "TEXT", channel=2, frame_start=start + 1, length=max(1, end - start)) if bpy.app.version >= (4, 4, 0) else strips.new_effect(f"cap{k}", "TEXT", channel=2, frame_start=start + 1, frame_end=end + 1)
+    t.text = text; t.font_size = 44; t.use_shadow = True; t.location = (0.04, 0.08); t.anchor_x = "LEFT"
+    if hasattr(t, "use_box"): t.use_box = True; t.box_color = (0, 0, 0, 0.55)
+r = sc.render
+if hasattr(r.image_settings, "media_type"): r.image_settings.media_type = "VIDEO"  # Blender 5: pick video first, then the container
+r.image_settings.file_format = "FFMPEG"
+r.ffmpeg.format = "MPEG4"; r.ffmpeg.codec = "H264"; r.ffmpeg.constant_rate_factor = "HIGH"; r.ffmpeg.ffmpeg_preset = "GOOD"
+r.filepath = out; sc.render.use_sequencer = True
+bpy.ops.render.render(animation=True)
+print("VIDEO written", out, len(frames), "frames")

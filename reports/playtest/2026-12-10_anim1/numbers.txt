@@ -1,0 +1,30 @@
+body: human scale 1.027, feet bottom 0.104 m, clips walk 0.90 / run 6.03 / sprint 8.68 (body units) = 0.92 / 6.20 / 8.91 m/s; walker walk 1.5 / sprint 4.6 m/s
+standing: toe bone 0.014 m over the ground (taken as the sole), hips -0.30 m, sink 0.26 m
+spots: flat (0, 60)->(3, 92) (steepest 0.0 deg), slope (28, 129)->(42, 131) (14 m at 18.6 deg), knee-deep snow laid at (3, 105)->(2, 115) (0.50 m in the middle)
+pit: 3 x 3 m, the surface drops 0.28 m with a sharp edge, at (2.4, 85.1)
+slide calibrate walk         [stride on, feet off, snow off, lean off]: speed 0.92 m/s, planted foot slides 0.187 m/s (max 0.62), planted sole off its ground 0.042 m (mean +0.042), toes in the ground 0.000 m, contact 61/61 frames, gait 1.00, rate 1.00, stride x1.00, hips -0.00
+calibrate walk: clip root average 0.90, planted foot really moves back at 0.91 (body units), drift -0.01 m/s
+slide calibrate run          [stride on, feet off, snow off, lean off]: speed 4.60 m/s, planted foot slides 0.322 m/s (max 1.06), planted sole off its ground 0.042 m (mean +0.042), toes in the ground 0.000 m, contact 20/61 frames, gait 2.00, rate 0.86, stride x0.86, hips -0.00
+calibrate run: clip root average 6.03, planted foot really moves back at 6.06 (body units), drift -0.02 m/s
+calibrated clip speeds (body units): walk 0.91, run 6.06, sprint 8.71 (x1.01 / x1.00 of the root averages)
+slide walk, flat             [stride off, feet off, snow off, lean off]: speed 1.50 m/s, planted foot slides 1.052 m/s (max 1.43), planted sole off its ground 0.035 m (mean +0.035), toes in the ground 0.000 m, contact 74/74 frames, gait 0.63, rate 1.00, stride x1.00, hips -0.00
+slide run, flat              [stride off, feet off, snow off, lean off]: speed 4.60 m/s, planted foot slides 1.247 m/s (max 2.21), planted sole off its ground 0.040 m (mean +0.040), toes in the ground 0.000 m, contact 14/49 frames, gait 1.95, rate 1.00, stride x1.00, hips -0.00
+slide walk, up the slope     [stride off, feet off, snow off, lean off]: speed 1.50 m/s, planted foot slides 1.228 m/s (max 2.35), planted sole off its ground 0.010 m (mean -0.002), toes in the ground 0.003 m, contact 42/73 frames, gait 0.63, rate 1.00, stride x1.00, hips -0.00
+slide walk, down the slope   [stride off, feet off, snow off, lean off]: speed 1.50 m/s, planted foot slides 1.161 m/s (max 1.42), planted sole off its ground 0.012 m (mean +0.005), toes in the ground 0.001 m, contact 23/73 frames, gait 0.63, rate 1.00, stride x1.00, hips -0.00
+slide run, up the slope      [stride off, feet off, snow off, lean off]: speed 4.60 m/s, planted foot slides 1.566 m/s (max 2.58), planted sole off its ground 0.027 m (mean -0.027), toes in the ground 0.003 m, contact 5/49 frames, gait 1.95, rate 1.00, stride x1.00, hips -0.00
+slide walk, flat             [stride on, feet on, snow on, lean on]: speed 1.50 m/s, planted foot slides 0.218 m/s (max 0.41), planted sole off its ground 0.018 m (mean +0.018), toes in the ground 0.000 m, contact 38/73 frames, gait 1.00, rate 1.27, stride x1.27, hips -0.31
+slide run, flat              [stride on, feet on, snow on, lean on]: speed 4.60 m/s, planted foot slides 0.419 m/s (max 1.30), planted sole off its ground 0.083 m (mean +0.083), toes in the ground 0.000 m, contact 14/49 frames, gait 2.00, rate 0.86, stride x0.86, hips -0.30
+slide walk, up the slope     [stride on, feet on, snow on, lean on]: speed 1.50 m/s, planted foot slides 0.171 m/s (max 0.37), planted sole off its ground 0.024 m (mean -0.024), toes in the ground 0.019 m, contact 58/73 frames, gait 1.00, rate 1.27, stride x1.27, hips -0.29
+slide walk, down the slope   [stride on, feet on, snow on, lean on]: speed 1.50 m/s, planted foot slides 0.262 m/s (max 1.16), planted sole off its ground 0.055 m (mean +0.055), toes in the ground 0.000 m, contact 70/73 frames, gait 1.00, rate 1.27, stride x1.27, hips -0.25
+slide run, up the slope      [stride on, feet on, snow on, lean on]: speed 4.60 m/s, planted foot slides 0.393 m/s (max 1.12), planted sole off its ground 0.010 m (mean +0.009), toes in the ground 0.000 m, contact 15/49 frames, gait 2.00, rate 0.86, stride x0.86, hips -0.27
+slide walk, flat             [stride off, feet off, snow off, lean off]: speed 1.50 m/s, planted foot slides 1.062 m/s (max 1.44), planted sole off its ground 0.034 m (mean +0.034), toes in the ground 0.000 m, contact 74/74 frames, gait 0.63, rate 1.00, stride x1.00, hips -0.00
+slide walk, flat             [stride on, feet off, snow off, lean off]: speed 1.50 m/s, planted foot slides 0.305 m/s (max 1.11), planted sole off its ground 0.037 m (mean +0.037), toes in the ground 0.000 m, contact 73/73 frames, gait 1.00, rate 1.27, stride x1.27, hips -0.01
+slide walk 2.6 m/s, flat     [stride off, feet off, snow off, lean off]: speed 2.60 m/s, planted foot slides 1.569 m/s (max 2.67), planted sole off its ground 0.052 m (mean +0.052), toes in the ground 0.000 m, contact 74/74 frames, gait 1.10, rate 1.00, stride x1.00, hips -0.00
+slide walk 2.6 m/s, flat     [stride on, feet on, snow on, lean on]: speed 2.60 m/s, planted foot slides 0.250 m/s (max 0.75), planted sole off its ground 0.077 m (mean +0.077), toes in the ground 0.000 m, contact 25/73 frames, gait 1.92, rate 0.67, stride x0.67, hips -0.30
+at Core's walk speed 2.6 m/s: slide 1.569 -> 0.250 m/s (gait 1.92, rate 0.67, stride x0.67)
+slide summary (m/s; off -> on): walk flat 1.052 -> 0.218, run flat 1.247 -> 0.419, walk up 1.228 -> 0.171, walk down 1.161 -> 0.262, run up 1.566 -> 0.393; feet off the slope walking up (toes in the ground + planted sole gap) 0.014 -> 0.044 m; stride layer alone, walk flat 1.062 -> 0.305
+close-up feet OFF: speed 0.00, gait 0.00, hips -0.00
+close-up feet ON: speed 0.00, gait 0.00, hips -0.10
+standing across the slope: hips -0.10 m, the feet's grounds 4.52 / 4.41 m
+first Play: layers in the Play copy [stride on, feet on, snow off, lean on]
+second Play: valley SAME, layers [stride on, feet on, snow on, lean on] as the asset has them True, edits 0

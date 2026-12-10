@@ -1,0 +1,10 @@
+0	Idle
+34	Walk
+156	Stop
+205	Run
+285	Turn
+377	Stop
+417	Up a slope (19 deg)
+524	Down a slope (19 deg)
+631	Across a pit edge (0.28 m step)
+738	Knee-deep snow (0.50 m)
