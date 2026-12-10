@@ -21,7 +21,7 @@ namespace GE.Survival.Dig2
     // crosshair; G old/new sizes; level to a stake (E, wheel nudges) or the first hit (T); B large level brush; F5/F9 save/load.
     // S0-DIG-2: snow (shovel) and ground (pick) on three ground options, switched live. On the S0-CORE valley (SurvivalValley in
     // the same scene). Keys: 1 shovel, 2 pick, 3 raise, 4 level; F1/F2/F3 ground option A/B/C (your work is done again on the new
-    // grid); R start over; F8 review light; H help. Hold the left mouse to keep swinging; wheel = raise/level brush size.
+    // grid); R start over; F8 review light; H help. Hold the left mouse to keep swinging (shovel: one scoop a press, hold grows it); wheel = raise/level brush size.
     [DefaultExecutionOrder(-50)]
     public sealed class Dig2Rig : MonoBehaviour
     {
@@ -71,7 +71,9 @@ namespace GE.Survival.Dig2
         public float ShovelRadius => settings.shovel.radius * W;
         public float ShovelDepth => settings.shovel.depth * D;
         public float PileRadius => settings.shovel.pileRadius * W;
-        public float BladeCapacity => settings.shovel.bladeScoops * ShovelDepth * Dig2Rules.BowlVolume(ShovelRadius, settings.shovel.bowl);
+        public float ScoopVolume => ShovelDepth * Dig2Rules.BowlVolume(ShovelRadius, settings.shovel.bowl); // one normal scoop (G scales it)
+        public float BladeCapacity => Mathf.Max(1f, settings.shovel.holdMaxScoops) * ScoopVolume;            // LEVEL-PACK: the most a hold grows to
+        public readonly ShovelPress Press = new ShovelPress();
         public float RaiseVolume => settings.shape.raiseVolume * W * W * D;
         public float BrushRadius => Tool == Dig2Tool.Level && LargeBrush ? settings.level.largeRadius : ShapeRadius;
         public void SetBig(bool on)
@@ -155,7 +157,7 @@ namespace GE.Survival.Dig2
             if (!OneGrid) { player.Ground = new Dig2Ground(Fine); valley.Camera.SnowTop = Fine.SurfaceHeight; }
             if (!kick) kick = valley.Camera.gameObject.AddComponent<Dig.CameraKick>();
             if (!pick) { pick = MakePick(player.transform); shovel = MakeShovel(player.transform); }
-            Soil = 0f; SnowMoved = 0f; Load = 0f; swingT = -1f; throwT = -1f; LevelSet = false; WorstStrikeMs = 0f; WorstFrameMs = 0f;
+            Soil = 0f; SnowMoved = 0f; Load = 0f; swingT = -1f; throwT = -1f; Press.Reset(); LevelSet = false; WorstStrikeMs = 0f; WorstFrameMs = 0f;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             if (OneGrid) Ops.Clear(); // the grid is the record here: nothing is done again
             foreach (var op in Ops) Do(op);
@@ -215,7 +217,7 @@ namespace GE.Survival.Dig2
         void ReadInput()
         {
             var kb = Keyboard.current; var mouse = Mouse.current;
-            bool locked = Cursor.lockState == CursorLockMode.Locked;
+            bool locked = GE.Survival.Core.CursorGate.Locked;
             if (kb != null)
             {
                 if (kb.digit1Key.wasPressedThisFrame) SelectTool(Dig2Tool.Shovel);
@@ -264,7 +266,7 @@ namespace GE.Survival.Dig2
         public void SelectTool(Dig2Tool t)
         {
             if (t != Dig2Tool.Shovel && Load > 1e-4f && Ready) { throwT = -1f; StrikeNow(ThrowOp(ThrowTarget())); } // the blade is emptied first
-            Tool = t; LevelSet = false; Hold = false;
+            Tool = t; LevelSet = false; Hold = false; Press.Reset();
         }
 
         // ---------------- the stake ----------------
@@ -381,7 +383,7 @@ namespace GE.Survival.Dig2
             StrikeNow(OpHere(swingTool, at, CameraRight()));
         }
 
-        // ---------------- the shovel: press = scoop, keep holding = more scoops until the blade is full, release = throw ----------------
+        // ---------------- the shovel (LEVEL-PACK): press = one scoop, hold = that load grows and is carried, release = throw ----------------
         float throwT = -1f, rescoopWait; Vector2 throwAt;
         public bool Throwing => throwT >= 0f;
         public Vector2 ThrowTarget()
@@ -389,11 +391,15 @@ namespace GE.Survival.Dig2
             var pos = player.transform.position; var fwd = valley.Camera.transform.forward;
             return Dig2Rules.ThrowPoint(new Vector2(pos.x, pos.z), HasAim, new Vector2(AimPoint.x, AimPoint.z), new Vector2(fwd.x, fwd.z), settings.shovel.throwMaxDistance);
         }
+        // LEVEL-PACK: the held load grows to `target` m3 from the press's spot: a wider bowl of the same depth (its rim, as the
+        // centre is already empty), never more than target in all
+        public DigOp GrowOp(float target) => new DigOp { Tool = Dig2Tool.Shovel, At = Press.At, Throw = CameraRight(), Radius = ShovelRadius * Mathf.Sqrt(Mathf.Max(1f, target / Mathf.Max(1e-6f, ScoopVolume))), Depth = ShovelDepth, Target = target };
         DigOp ThrowOp(Vector2 at) => new DigOp { Tool = Dig2Tool.Shovel, Act = DigAct.Throw, At = at, Radius = PileRadius, Depth = -1f };
 
         void ShovelUpdate()
         {
             var f = settings.feel; float dt = Time.deltaTime;
+            if (throwT >= 0f || swingT >= 0f || rescoopWait > 0f) Press.Step(Hold, true, false, dt, out _); // track presses/releases meanwhile
             if (throwT >= 0f)
             {
                 var to = new Vector3(throwAt.x, 0f, throwAt.y) - player.transform.position; to.y = 0f;
@@ -408,23 +414,26 @@ namespace GE.Survival.Dig2
                 if (!struck && swingT >= f.shovelWindUp + f.shovelStrike)
                 {
                     struck = true;
-                    if (!Dig2Rules.ImpactPoint(Chest, HasAim, AimPoint, f.reach, out var at)) Say("nothing in reach");
-                    else { LastImpact = at; var p = StrikeNow(OpHere(Dig2Tool.Shovel, at, CameraRight())); if (p.Empty) Say("no snow here"); }
+                    if (!Dig2Rules.ImpactPoint(Chest, HasAim, AimPoint, f.reach, out var at)) { Say("nothing in reach"); Press.Struck(Vector2.zero, false); }
+                    else
+                    {
+                        LastImpact = at; var op = OpHere(Dig2Tool.Shovel, at, CameraRight()); op.Target = ScoopVolume; // the press: one normal scoop
+                        var p = StrikeNow(op); Press.Struck(op.At, !p.Empty); if (p.Empty) Say("no snow here");
+                    }
                 }
                 if (swingT >= f.shovelWindUp + f.shovelStrike + f.shovelRecover) { swingT = -1f; rescoopWait = settings.shovel.rescoopPause; }
                 return;
             }
-            if (rescoopWait > 0f) rescoopWait -= dt;
-            bool full = Load >= BladeCapacity * 0.97f;
-            if (Hold)
+            if (rescoopWait > 0f) { rescoopWait -= dt; return; }
+            // LEVEL-PACK: press = one scoop; hold = that load grows (from the press's spot) and is carried; release = throw
+            Press.Scoop = ScoopVolume; Press.CapScoops = settings.shovel.holdMaxScoops; Press.GrowTime = settings.shovel.holdGrowTime; Press.Steps = settings.shovel.holdGrowSteps;
+            switch (Press.Step(Hold, false, HasAim && AimInReach, dt, out float target))
             {
-                if (full) { if (statusLeft <= 0f) Say("the blade is full: let go to throw"); return; }
-                if (rescoopWait > 0f) return;
-                if (!HasAim || !AimInReach) { if (HasAim && Load <= 0f) Say("too far"); return; }
-                swingT = 0f; struck = false; swingTool = Dig2Tool.Shovel; Swings++;
-                return;
+                case ShovelPress.Act.Swing: swingT = 0f; struck = false; swingTool = Dig2Tool.Shovel; Swings++; break;
+                case ShovelPress.Act.TooFar: if (HasAim) Say("too far"); break;
+                case ShovelPress.Act.Grow: StrikeNow(GrowOp(target)); break;
+                case ShovelPress.Act.Throw: if (Load > 1e-4f) { throwAt = ThrowTarget(); throwT = 0f; } break; // lands at the crosshair NOW (at most 3 m away)
             }
-            if (Load > 1e-4f) { throwAt = ThrowTarget(); throwT = 0f; } // released: the throw lands at the crosshair NOW (at most 3 m away)
         }
 
         public DigOp OpHere(Dig2Tool t, Vector3 at, Vector2 throwDir, float levelTarget = 0f)
@@ -820,10 +829,10 @@ namespace GE.Survival.Dig2
             if (ShowHelp)
             {
                 string help = "H help    WASD + mouse, Shift run, click to lock the cursor (Esc frees it).  Every swing lands where the crosshair is AT THE HIT\n" +
-                              "1 shovel: press = scoop, keep holding and sweep = more scoops till the blade is full, let go = throw to the crosshair (3 m max)\n" +
+                              "1 shovel: press = one scoop, hold = a bigger load (up to 2-3 scoops) you carry, let go = throw to the crosshair (3 m max)\n" +
                               "2 pick: slow heavy swing, a round chunk of ground (thin snow is thrown aside, deep snow eats the swing)\n" +
                               "3 raise: put the dug soil down    wheel: raise/level brush size\n" +
-                              "4 level (ground only, cut gives soil, fill uses it):  T stake / first hit    E drive the stake in at the crosshair\n" +
+                              "4 level (cut gives soil, fill uses it; loose snow is packed flat in place):  T stake / first hit    E drive the stake in at the crosshair\n" +
                               "      wheel while looking at the stake: its height +-5 cm    B large brush (8 m)\n" +
                               "G old / new tool sizes    F1 / F2 / F3 ground A / B / C    F5 save  F9 load    R start over    F8 review light";
                 GUI.Box(new Rect(12f, Screen.height - 176f, 940f, 164f), GUIContent.none);

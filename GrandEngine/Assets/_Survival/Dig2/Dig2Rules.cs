@@ -5,6 +5,7 @@ using UnityEngine;
 namespace GE.Survival.Dig2
 {
     public struct FieldDelta { public IDigField F; public long K; public float G, S; }
+    public struct PackDelta { public IPackField F; public long K; public float Loose, Packed; } // LEVEL-PACK
 
     // What one swing will do, worked out first (the aim ring and the tests read it), then applied.
     public sealed class Plan
@@ -12,16 +13,18 @@ namespace GE.Survival.Dig2
         public readonly List<FieldDelta> Deltas = new List<FieldDelta>();
         public float SoilGained, SoilSpent;   // m3 of ground taken / put down
         public float SnowTaken, SnowPiled;    // m3 of snow
+        public readonly List<PackDelta> Packs = new List<PackDelta>();
+        public float SnowPacked, PackedGained; // LEVEL-PACK: m3 of loose snow pressed in place, m3 of packed snow it became
         public float CentreCut;               // metres taken at the deepest point
         public float GroundShare = 1f;        // share of the pick's bite left for the ground after the snow (1 = no snow)
         public int Blocked, Limited;
         public bool HitRock, NoSoil, SnowOnly;
         public GroundKind Softest = GroundKind.Rock;
         public Vector2 PileAt;
-        public bool Empty => Deltas.Count == 0;
+        public bool Empty => Deltas.Count == 0 && Packs.Count == 0;
         public float NetSoil => SoilGained - SoilSpent;
         public void Add(IDigField f, long k, float g, float s) { if (g != 0f || s != 0f) Deltas.Add(new FieldDelta { F = f, K = k, G = g, S = s }); }
-        public void Apply() { foreach (var d in Deltas) { if (d.G != 0f) d.F.AddGround(d.K, d.G); if (d.S != 0f) d.F.AddSnow(d.K, d.S); } }
+        public void Apply() { foreach (var d in Deltas) { if (d.G != 0f) d.F.AddGround(d.K, d.G); if (d.S != 0f) d.F.AddSnow(d.K, d.S); } foreach (var q in Packs) q.F.ShiftSnow(q.K, q.Loose, q.Packed); }
     }
 
     // The S0-DIG-2 tools as pure rules on fields (EditMode tested). Every bite has a set VOLUME (what the shape would hold on an
@@ -202,11 +205,14 @@ namespace GE.Survival.Dig2
             return p;
         }
 
-        // moves the ground toward `target` (cut and fill), clears the snow off the patch first (thrown aside)
+        // moves the ground toward `target` (cut and fill). LEVEL-PACK: on a field that knows packed snow, the loose snow on the patch
+        // is pressed in place into packed snow (levelPackKeep of its depth) and the packed snow is evened across the patch, so the
+        // patch ends flat and firm; nothing is thrown. Older fields: the snow is cleared off the patch first (thrown aside).
         public static Plan Level(IDigField ground, IDigField snow, Vector2 c, float R, float target, Vector2 throwDir, ShapeSettings s, PickSettings lim, float soil)
         {
             var p = new Plan();
-            if (SnowAt(snow, c) > 0.005f || SnowVolume(snow, c, R + 0.1f) > 0.002f)
+            if (snow is IPackField pf && s.levelPackKeep > 0f) PackPatch(snow, pf, c, R, s.levelPackKeep, p);
+            else if (SnowAt(snow, c) > 0.005f || SnowVolume(snow, c, R + 0.1f) > 0.002f)
             {
                 TakeSnow(snow, c, R + 0.1f, 1.5f, 0.15f, p);
                 float pileR = Mathf.Max(0.7f, R * 0.6f); // a big patch throws its snow clear of the brush
@@ -244,6 +250,23 @@ namespace GE.Survival.Dig2
                 p.SoilSpent = fillTotal * k; p.NoSoil = k < 1f;
             }
             return p;
+        }
+
+        // LEVEL-PACK: every point within R of c: its loose snow becomes packed snow `keep` as thick (the same mass, denser), then
+        // the packed snow is shared out evenly over those points (none leaves the patch). Points outside R are not touched.
+        public static void PackPatch(IDigField snow, IPackField pf, Vector2 c, float R, float keep, Plan p)
+        {
+            snow.Near(c, R, near); if (near.Count == 0) return;
+            float a = snow.Spacing * snow.Spacing, loose = 0f, packed = 0f, lo = float.MaxValue, hi = float.MinValue;
+            foreach (var q in near) { float l = pf.Loose(q.Key), k = pf.Packed(q.Key); loose += l; packed += k; float after = k + l * keep; lo = Mathf.Min(lo, after); hi = Mathf.Max(hi, after); }
+            if (loose < 1e-4f && hi - lo < 1e-3f) return; // already packed and even
+            float mean = (packed + loose * keep) / near.Count;
+            foreach (var q in near)
+            {
+                float l = pf.Loose(q.Key), k = pf.Packed(q.Key);
+                if (l > 0f || Mathf.Abs(mean - k) > 1e-6f) p.Packs.Add(new PackDelta { F = pf, K = q.Key, Loose = -l, Packed = mean - k });
+            }
+            p.SnowPacked = loose * a; p.PackedGained = loose * keep * a;
         }
 
         // S0-DIG-3: the height a level swing aims for. Stake mode: the stake's height, if the swing is within its reach (never the

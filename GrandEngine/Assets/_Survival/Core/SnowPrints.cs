@@ -223,12 +223,13 @@ namespace GE.Survival.Core
         }
 
         float[] heights;
-        readonly List<Vector3> vs = new List<Vector3>(), ns = new List<Vector3>(); readonly List<Color> cs = new List<Color>(); readonly List<int> tris = new List<int>();
-        public float TroddenShade = 0.92f;
+        readonly List<Vector3> vs = new List<Vector3>(), ns = new List<Vector3>(); readonly List<Color> cs = new List<Color>(); readonly List<Vector2> uvs = new List<Vector2>(); readonly List<int> tris = new List<int>();
+        public float TroddenShade = 0.92f;      // the old drawing only (GroundChunks.OldDrawing)
+        public float PressShowsPacked = 0.06f;  // LEVEL-PACK: pressed this deep, the fine mesh shows the snow as packed
         void BuildTile(int tx, int tz)
         {
             int key = tz * tilesX + tx;
-            vs.Clear(); ns.Clear(); cs.Clear(); tris.Clear(); // reused: no garbage per tile
+            vs.Clear(); ns.Clear(); cs.Clear(); uvs.Clear(); tris.Clear(); // reused: no garbage per tile
             int ci0 = tx * TileCells, cj0 = tz * TileCells, ci1 = Mathf.Min(ci0 + TileCells, Data.Nx - 1), cj1 = Mathf.Min(cj0 + TileCells, Data.Nz - 1);
             float f = Fine; int w = Div + 1;
             Color snow = look != null ? GroundChunks.ToLinear(look.snow) : Color.white;
@@ -241,6 +242,20 @@ namespace GE.Survival.Core
             {
                 if (!IsHidden(ci, cj) && !IsHidden(ci + 1, cj) && !IsHidden(ci, cj + 1) && !IsHidden(ci + 1, cj + 1)) continue;
                 int b = vs.Count;
+                // LEVEL-PACK: as the chunks draw (SMOOTH-1): the ground colour per vertex, the snow cover and the packed share of the
+                // top in uv0, all bilinear over the cell's four ground points, so the shader cuts the snow edge per pixel and nothing
+                // is coloured cell by cell (the old way took one corner's whole colour for the cell: 0.5 m colour blocks)
+                bool smooth = look != null && !GroundChunks.OldDrawing;
+                Color g00 = default, g10 = default, g01 = default, g11 = default; float c00 = 0, c10 = 0, c01 = 0, c11 = 0, k00 = 0, k10 = 0, k01 = 0, k11 = 0;
+                if (smooth)
+                {
+                    g00 = GroundChunks.GroundColourAt(Data, look, ci, cj); g10 = GroundChunks.GroundColourAt(Data, look, ci + 1, cj);
+                    g01 = GroundChunks.GroundColourAt(Data, look, ci, cj + 1); g11 = GroundChunks.GroundColourAt(Data, look, ci + 1, cj + 1);
+                    c00 = GroundChunks.CoverAt(Data, look, ci, cj); c10 = GroundChunks.CoverAt(Data, look, ci + 1, cj);
+                    c01 = GroundChunks.CoverAt(Data, look, ci, cj + 1); c11 = GroundChunks.CoverAt(Data, look, ci + 1, cj + 1);
+                    k00 = GroundChunks.PackedTopAt(Data, ci, cj); k10 = GroundChunks.PackedTopAt(Data, ci + 1, cj);
+                    k01 = GroundChunks.PackedTopAt(Data, ci, cj + 1); k11 = GroundChunks.PackedTopAt(Data, ci + 1, cj + 1);
+                }
                 Color baseCol = look != null ? GroundChunks.ToLinear(GroundChunks.ColourAt(Data, look, ci, cj)) : snow;
                 for (int sj = 0; sj <= Div; sj++) for (int si = 0; si <= Div; si++)
                 {
@@ -250,7 +265,16 @@ namespace GE.Survival.Core
                     float l = H(fi - 1, fj), r = H(fi + 1, fj), dn = H(fi, fj - 1), up = H(fi, fj + 1);
                     ns.Add(new Vector3(-(r - l) / (2f * f), 1f, -(up - dn) / (2f * f)).normalized);
                     // trodden snow is a little greyer than fresh (S0-MOVE-4: 8% at most, was 22%: packed snow stays white)
-                    cs.Add(Color.Lerp(baseCol, baseCol * TroddenShade, Mathf.Clamp01(p / 0.3f)));
+                    if (smooth)
+                    {
+                        float u = si / (float)Div, t = sj / (float)Div;
+                        cs.Add(GroundChunks.ToLinear(Color.Lerp(Color.Lerp(g00, g10, u), Color.Lerp(g01, g11, u), t)));
+                        float cov = Mathf.Lerp(Mathf.Lerp(c00, c10, u), Mathf.Lerp(c01, c11, u), t);
+                        // pressed snow (a footprint, a trench floor) is packed snow: it shows as packed
+                        float pk = Mathf.Max(Mathf.Lerp(Mathf.Lerp(k00, k10, u), Mathf.Lerp(k01, k11, u), t), Mathf.Clamp01(p / PressShowsPacked));
+                        uvs.Add(new Vector2(cov, 1f + pk));
+                    }
+                    else cs.Add(Color.Lerp(baseCol, baseCol * TroddenShade, Mathf.Clamp01(p / 0.3f)));
                 }
                 for (int sj = 0; sj < Div; sj++) for (int si = 0; si < Div; si++)
                 {
@@ -265,12 +289,13 @@ namespace GE.Survival.Core
             {
                 var g = new GameObject($"Snow prints {tx},{tz}"); g.transform.SetParent(transform, false);
                 mf = g.AddComponent<MeshFilter>(); mf.sharedMesh = new Mesh { name = $"Snow prints {tx},{tz}" };
-                g.AddComponent<MeshRenderer>().sharedMaterial = material; meshes[key] = mf;
+                var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = material; meshes[key] = mf;
+                if (look != null) { var block = new MaterialPropertyBlock(); block.SetColor("_SnowColor", look.snow); mr.SetPropertyBlock(block); } // as the chunks: the look's snow
             }
             mf.gameObject.SetActive(Drawn);
             var m = mf.sharedMesh; m.Clear();
             m.indexFormat = vs.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
-            m.SetVertices(vs); m.SetNormals(ns); m.SetColors(cs); m.SetTriangles(tris, 0); m.RecalculateBounds();
+            m.SetVertices(vs); m.SetNormals(ns); m.SetColors(cs); if (uvs.Count == vs.Count) m.SetUVs(0, uvs); m.SetTriangles(tris, 0); m.RecalculateBounds();
         }
     }
 }

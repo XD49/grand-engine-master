@@ -162,6 +162,14 @@ namespace GE.Survival.Core
             CellChanged?.Invoke(i, j);
             return take;
         }
+        // LEVEL-PACK: change both parts at once by deltas (the level tool packs loose snow in place and evens the packed snow
+        // across its patch); each part is kept >= 0. One event.
+        public void ShiftSnow(int i, int j, float dLoose, float dPacked)
+        {
+            if (!InRange(i, j) || (dLoose == 0f && dPacked == 0f)) return;
+            int n = Index(i, j); loose[n] = Mathf.Max(0f, loose[n] + dLoose); packed[n] = Mathf.Max(0f, packed[n] + dPacked);
+            CellChanged?.Invoke(i, j);
+        }
         // set both parts at once (the saves, the debug tools)
         public void SetSnow(int i, int j, float looseM, float packedM)
         {

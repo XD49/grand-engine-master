@@ -49,7 +49,7 @@ namespace GE.Survival.FireScene
 
         SnowRig Snow => one.Snow;
         GroundData bound; GridFireSnow gsnow; Transform root, tree, plate; System.Random rng; float chopAt, spreadAt, sayUntil, shelterAt;
-        Text sayText, handsText, debugText; Image hurtFlash; bool helpSet; Material woodLit, stoneMat, plateMat, oilMat;
+        Text sayText, handsText, debugText, burnText; Image hurtFlash; Texture2D edgeTex; float burnShow; bool helpSet; Material woodLit, stoneMat, plateMat, oilMat;
 
         void Start()
         {
@@ -64,7 +64,7 @@ namespace GE.Survival.FireScene
             MakeHud();
         }
 
-        void OnDestroy() { foreach (var m in new[] { woodLit, stoneMat, plateMat, oilMat }) if (m) Destroy(m); }
+        void OnDestroy() { foreach (var m in new[] { woodLit, stoneMat, plateMat, oilMat }) if (m) Destroy(m); if (edgeTex) Destroy(edgeTex); }
 
         // ---------------- the start ----------------
         public void Setup()
@@ -483,11 +483,21 @@ namespace GE.Survival.FireScene
             var c = new GameObject("Fire HUD").AddComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 50; c.transform.SetParent(root.parent, false);
             var cs = c.gameObject.AddComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(1280, 720);
             hurtFlash = new GameObject("Hurt").AddComponent<Image>(); hurtFlash.transform.SetParent(c.transform, false);
-            var hr = hurtFlash.rectTransform; hr.anchorMin = Vector2.zero; hr.anchorMax = Vector2.one; hr.offsetMin = hr.offsetMax = Vector2.zero; hurtFlash.color = new Color(0.8f, 0.1f, 0.05f, 0f); hurtFlash.raycastTarget = false;
+            var hr = hurtFlash.rectTransform; hr.anchorMin = Vector2.zero; hr.anchorMax = Vector2.one; hr.offsetMin = hr.offsetMax = Vector2.zero; hurtFlash.color = new Color(1f, 0.35f, 0.08f, 0f); hurtFlash.raycastTarget = false;
+            // JOB 3: the burn shows at the screen's sides (clear in the middle, so the fire and the way out stay visible)
+            edgeTex = new Texture2D(64, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
+            {
+                float dx = Mathf.Abs(x - 31.5f) / 31.5f, dy = Mathf.Abs(y - 31.5f) / 31.5f, e = Mathf.Max(dx * 1.0f, dy * 0.8f);
+                edgeTex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, e))));
+            }
+            edgeTex.Apply(); hurtFlash.sprite = Sprite.Create(edgeTex, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f));
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             sayText = Label(c.transform, font, 22, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -78f), new Vector2(900f, 40f));
             handsText = Label(c.transform, font, 16, TextAnchor.LowerRight, new Vector2(1f, 0f), new Vector2(-16f, 70f), new Vector2(600f, 60f));
             debugText = Label(c.transform, font, 15, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(16f, -16f), new Vector2(560f, 300f));
+            burnText = Label(c.transform, font, 26, TextAnchor.LowerCenter, new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(900f, 40f));
+            burnText.color = new Color(1f, 0.62f, 0.3f, 1f);
         }
         Text Label(Transform parent, Font font, int size, TextAnchor anchor, Vector2 pivot, Vector2 pos, Vector2 box)
         {
@@ -507,7 +517,10 @@ namespace GE.Survival.FireScene
             if (Hands.Count > 0) { h.Append("in hands: "); for (int k = 0; k < Hands.Count; k++) h.Append(k > 0 ? ", " : "").Append(Describe(Hands[k])); h.Append('\n'); }
             h.Append($"matches {Matches}   oil {OilL:0.#} l");
             handsText.text = h.ToString();
-            hurtFlash.color = new Color(0.8f, 0.1f, 0.05f, Mathf.Clamp01(HurtNow * 0.04f));
+            // JOB 3: only while standing in a flame or a lit spill (HurtNow > 0); strong at once, fades over half a second after
+            burnShow = HurtNow > 0f ? Mathf.Clamp(0.55f + HurtNow * 0.01f, 0.55f, 0.9f) : Mathf.MoveTowards(burnShow, 0f, Time.unscaledDeltaTime * 1.8f);
+            hurtFlash.color = new Color(1f, 0.35f, 0.08f, burnShow);
+            burnText.text = HurtNow > 0f ? "burning: step out of the fire" : "";
             debugText.enabled = DebugShown;
             if (!DebugShown) return;
             var f = NearestFire(PlayerXZ, 50f); var d = new System.Text.StringBuilder("FIRE READOUT (debug, I)\n");
