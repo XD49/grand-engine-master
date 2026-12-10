@@ -14,7 +14,7 @@ namespace GE.Survival.World
         [Tooltip("The drifted square around the start, m (outside it the snow stays as before)")] public float size = 1000f;
         [Tooltip("Extra ground worked around the square and then thrown away, m (the drift's upwind edge is always scoured)")] public float margin = 96f;
         [Tooltip("Inside the square's edge, born snow blends into the old snow over this width, m")] public float blend = 32f;
-        public BornDriftSettings drift = new BornDriftSettings { hours = 4f };
+        public BornDriftSettings drift = new BornDriftSettings { hours = 4f, packedBase = new PackedBaseSettings { depth = 0.15f } };
 
         public Vector2 WindToward() { float a = windFromDeg * Mathf.Deg2Rad; return -new Vector2(Mathf.Sin(a), Mathf.Cos(a)); }
     }
@@ -23,7 +23,8 @@ namespace GE.Survival.World
     public sealed class BornSnowMap
     {
         public readonly int Gx0, Gz0, N, Inner0, Inner1, Blend; // Inner0..Inner1: the square without the margin (local indices)
-        public readonly float[,] Depth;
+        public readonly float[,] Depth;  // all the snow, m
+        public float[,] Packed;            // the packed base under it (PACKED-BASE; all zero for the all-loose map), m
         public BornDriftReport Report; public double HeightsMs;
 
         public BornSnowMap(int gx0, int gz0, int n, int inner0, int inner1, int blend, float[,] depth)
