@@ -21,7 +21,8 @@ namespace GE.Survival.Anim
         [Tooltip("The reference body (a Humanoid model with an Animator); made by the scene tool")] public GameObject bodyPrefab;
         [Tooltip("Idle / walk / run blend tree with an IK pass; made by the scene tool")] public RuntimeAnimatorController controller;
         [Tooltip("Other test bodies F7 cycles through after the reference body: the same controller, clips, layers and code")] public BodyChoice[] bodies = new BodyChoice[0];
-        [Tooltip("The body Play starts with (and the main check's stills use): a name from the bodies list; empty or unknown = the reference body")] public string defaultBody = "A2";
+        [Tooltip("The body Play starts with (and the main check's stills use): a name from the bodies list; empty or unknown = the reference body")] public string defaultBody = "A2b";
+        [Tooltip("T: bodies wear the lighter base colour when they have one (else their own)")] public bool lightTexture = true;
 
         public static LookSettings ReviewLookDefaults() => new LookSettings
         {
@@ -37,6 +38,7 @@ namespace GE.Survival.Anim
     {
         public string name;
         public GameObject prefab;
+        [Tooltip("Base colour maps: Art's own, and a lifted (lighter) one if Art made it; T swaps them")] public Texture2D dark, light;
     }
 
     [Serializable]
@@ -50,12 +52,14 @@ namespace GE.Survival.Anim
         [Tooltip("5: arms clear the coat: each upper arm turns out only while the hand passes beside the torso, only as far as clears it (measured from the mesh, F9)")] public bool arms = true;
         [Tooltip("3b: deep snow gait (F10): a swinging foot never rises above the standing leg's knee height and the knee stays under the hip; snow deeper than the foot can clear is ploughed (the leg drags through it) instead of stepped over. Off = the old high knees")] public bool plough = true;
         [Tooltip("6: heavy run (F11): less bounce and air time, shorter flight, harder plant, hips lower, torso a little forward, arms closer and calmer")] public bool heavyRun = true;
+        [Tooltip("3c: ploughing, the walk blends into the UAL 2 zombie walk (F12) on top of the code-made plough")] public bool ploughClip = false;
     }
 
     [Serializable]
     public sealed class StrideSettings
     {
         [Tooltip("Ground speed of each clip, in body units (m/s / human scale); the scene tool measures them")] public float walkClipSpeed = 1.4f, runClipSpeed = 3.5f, sprintClipSpeed = 5.5f;
+        [Tooltip("Ground speed of the plough clip (UAL 2 zombie walk) blended into the walk, body units; the tool measures it")] public float ploughClipSpeed = 0.8f;
         [Tooltip("Under this share of the walk speed the walk fades into the idle")] [Range(0.1f, 1f)] public float idleFadeShare = 0.5f;
         [Tooltip("Playback rate limits (cadence)")] public float minRate = 0.7f, maxRate = 1.4f;
         [Tooltip("Cover the speed with longer / shorter steps as well as cadence (off = cadence only: slow motion or fast shuffling)")] public bool strideLength = true;

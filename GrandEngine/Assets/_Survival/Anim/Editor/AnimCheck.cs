@@ -676,7 +676,28 @@ namespace GE.Survival.Anim.EditorTools
                     if (depth == 0.3f) Log($"deep switch | body {name} | plough starts at loose {rig.Settings.snow.ploughStart * B.KneeHeight:0.00} m = {rig.Settings.snow.ploughStart * B.KneeHeight / B.LegLength:0.00} of the leg, full at {rig.Settings.snow.ploughFull * B.KneeHeight:0.00} m = {rig.Settings.snow.ploughFull * B.KneeHeight / B.LegLength:0.00} of the leg (knee {B.KneeHeight:0.00}, ankle {B.AnkleHeight:0.00}, leg {B.LegLength:0.00} m)");
                 }
             }
-            SetSnowStrip(g, N, 3.5f, 0.5f, 2.5f);
+            SetSnowStrip(g, N, 3.5f, 0.5f, 2.5f); yield return null; yield return null;
+            // 3c: in 0.5 m, the code-made plough against the UAL 2 zombie walk blended in (default body, side and front)
+            rig.SetBody(def); AllLayers(rig, true); yield return null; { var P = rig.Body; string t = def == 0 ? "ref" : rig.Settings.bodies[def - 1].name;
+                foreach (bool clip in new[] { false, true })
+                    foreach (bool front in new[] { false, true })
+                    {
+                        rig.Settings.layers.ploughClip = clip; v.Player.Place(W(g, N.A + N.Dir * 2.6f), hn); CamPreset(front ? 0f : 90f, 3.2f, 0.9f, 0.55f); yield return Stand(0.3f); yield return Drive(_ => hn, 1.2f, false);
+                        P.ResetLegMeasure(); rig.Meter.Reset();
+                        if (recordMain) Caption($"Body {rig.BodyName}: 0.50 m of loose snow, plough {(clip ? "with the UAL 2 zombie walk blended in" : "code-made (the walk clip, capped and shortened)")}, {(front ? "front" : "side")}");
+                        yield return Sheet($"{dir}{t}_plough_{(clip ? "clip" : "code")}_{(front ? "front" : "side")}", hn, 0.2f, false);
+                        Log($"plough clip {(clip ? "ON" : "OFF")} {(front ? "front" : "side")} | body {rig.BodyName} | plough {P.Plough:0.00} | sole at most {P.SoleOverKneeMax:0.00} of the knee height | knee over hip at most {P.KneeOverHipMax:+0.00;-0.00} m | cadence x{P.Rate:0.00}, stride x{P.Warp:0.00}, slide {rig.Meter.MeanSlide:0.000} m/s");
+                    }
+                rig.Settings.layers.ploughClip = false; }
+            // the base colour: Art's own against the lighter map (default body, front, review light, standing then walking)
+            foreach (bool lightOn in new[] { false, true })
+            {
+                rig.Settings.lightTexture = lightOn; rig.SetBody(def); AllLayers(rig, true); yield return null;
+                v.Player.Place(W(g, F.A), hf); CamPreset(0f, 2.9f, 1.15f, 1.0f); yield return Stand(0.6f);
+                if (recordMain) Caption($"Body {rig.BodyName}: base colour {rig.TextureName}");
+                yield return Sheet($"{dir}{(def == 0 ? "ref" : rig.Settings.bodies[def - 1].name)}_texture_{(lightOn ? "light" : "dark")}", hf, 0.19f, false);
+            }
+            rig.Settings.lightTexture = true; rig.SetBody(def);
             // the heavy run and the load, default body, on the flat (side view)
             rig.SetBody(def); AllLayers(rig, true); yield return null; var D = rig.Body; string dtag = def == 0 ? "ref" : rig.Settings.bodies[def - 1].name; float load0 = rig.Settings.feel.load;
             foreach (bool heavy in new[] { false, true })

@@ -18,7 +18,7 @@ namespace GE.Survival.Anim
         public TorsoShape Torso;                           // this body's torso, measured from its mesh (AnimRig)
         public float ArmL, ArmR, ArmMaxL, ArmMaxR;         // read only: how far each upper arm is turned out now / at most (degrees)
 
-        public static readonly int GaitId = Animator.StringToHash("Gait");
+        public static readonly int GaitId = Animator.StringToHash("Gait"), PloughId = Animator.StringToHash("Plough");
 
         [Header("Read only")]
         public float BodySpeed, GaitParam, Rate, Warp = 1f, HipDrop, SinkHere, LeanDeg, SlopeAlong, LegLength, BodyLift;
@@ -100,6 +100,9 @@ namespace GE.Survival.Anim
                 float k = Mathf.Clamp(1f - Settings.snow.strideShortPerSink * SinkHere, 0.5f, 1f);
                 now.Warp *= k; now.Rate = Mathf.Min(now.Rate / k, st.maxRate * 1.4f);
             }
+            // 3c: ploughing, the walk blends into the plough clip; it covers less ground per cycle, so the steps are placed further
+            float clipShare = Settings.layers.ploughClip && Settings.layers.snow ? Plough : 0f; a.SetFloat(PloughId, clipShare);
+            if (on && clipShare > 0f) { float w = Mathf.Clamp01(1f - Mathf.Abs(GaitParam - 1f)); now.Warp *= st.walkClipSpeed / Mathf.Max(0.1f, Mathf.Lerp(st.walkClipSpeed, st.ploughClipSpeed, clipShare * w)); }
             // 3b plough, 6 heavy run, the load: shorter steps, the cadence makes up the speed (stride x cadence = speed)
             if (on)
             {

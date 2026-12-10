@@ -21,10 +21,12 @@ MonoBehaviour:
     arms: 1
     plough: 1
     heavyRun: 1
+    ploughClip: 0
   stride:
-    walkClipSpeed: 0.88722926
-    runClipSpeed: 5.9893665
-    sprintClipSpeed: 8.61065
+    walkClipSpeed: 0.88264483
+    runClipSpeed: 6.0661945
+    sprintClipSpeed: 8.721103
+    ploughClipSpeed: 0.9530597
     idleFadeShare: 0.5
     minRate: 0.6
     maxRate: 1.5
@@ -125,10 +127,23 @@ MonoBehaviour:
   bodies:
   - name: A
     prefab: {fileID: 919132149155446097, guid: 757d0ea82190cf742a9c8a11988dd06d, type: 3}
+    dark: {fileID: 2800000, guid: 4a42d7f61c9c3d44093bdc3711ee4227, type: 3}
+    light: {fileID: 0}
   - name: A2
     prefab: {fileID: 919132149155446097, guid: 3a51ac59b7ebead47a819b1a5d8f6f2e, type: 3}
+    dark: {fileID: 2800000, guid: 3e05fc901bbe7c84a9bdde919b1af646, type: 3}
+    light: {fileID: 2800000, guid: 05a921fcdaf535541b9333b2ba8b4c23, type: 3}
+  - name: A2b
+    prefab: {fileID: 919132149155446097, guid: 017d964fd5a007b40ab97f1cc607650e, type: 3}
+    dark: {fileID: 2800000, guid: c0aeef2d2f2530f4a9b1fa9c1041de5e, type: 3}
+    light: {fileID: 2800000, guid: 4c572fb1bfb39fe429cf0d21f9a4ee65, type: 3}
   - name: B
     prefab: {fileID: 919132149155446097, guid: 5635d7f6cdc86d84e8ded395bd754e5a, type: 3}
+    dark: {fileID: 2800000, guid: a413059e9a3bebf4d996315f50c9c22a, type: 3}
+    light: {fileID: 0}
   - name: C2
     prefab: {fileID: 919132149155446097, guid: 94b007b2912f74845abc092e8be30804, type: 3}
-  defaultBody: A2
+    dark: {fileID: 0}
+    light: {fileID: 0}
+  defaultBody: A2b
+  lightTexture: 1
