@@ -40,6 +40,10 @@ namespace GE.Survival.FireScene
         [Tooltip("What the felled tree gives: twigs, branches, logs")] public Vector3Int treeGives = new Vector3Int(4, 4, 3);
         [Tooltip("Each of the first blows knocks down one dry twig")] public int twigBlows = 2;
 
+        [Header("Night (JOB 3)")]
+        [Tooltip("Sky fill added to the ambient at night (x how dark it is), so the snow's shape shows a few metres past the firelight")]
+        public Color nightSkyFill = new Color(0.08f, 0.09f, 0.12f);
+
         [Header("Feels like (Lead call 12-11)")]
         [Tooltip("The fire's felt heat at the chest eases toward this cap, deg C (linear up to half of it). Only 'feels like': drying, melting and spread use the fire's real output")]
         public float feltFireMaxC = 35f;

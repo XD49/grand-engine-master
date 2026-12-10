@@ -35,6 +35,16 @@ namespace GE.Survival.Core
         [Header("Read only")]
         public float SnowHere; // loose snow the legs go into (with a firm ground); the packed crust under it is in CrustHere
         public float CrustHere;
+        // MOVE-LOAD: the air at the body, m/s toward where it blows (the weather sets it each frame, shelter counted; zero = still)
+        public Vector2 Wind;
+        // ENV-ALL: the world at this body this frame (air, wind, shelter, felt cold, heat, fire hurt), fed by WalkerEnv like every walker
+        public EnvReading Env;
+        // MOVE-LOAD: what the body carries, kg. Each system sets its own share by a key (0 removes it); CarriedKg is the sum.
+        readonly System.Collections.Generic.Dictionary<object, float> loads = new System.Collections.Generic.Dictionary<object, float>();
+        public void SetLoad(object who, float kg) { if (who == null) return; if (kg > 0f) loads[who] = kg; else loads.Remove(who); }
+        public float CarriedKg { get { float s = 0f; foreach (var v in loads.Values) s += v; return s; } }
+        // MOVE-LOAD: why the body is slow, for the HUD ("snow x0.84 wind x0.70 load x0.90"); empty when the rules do not say
+        public string MoveNote = "";
         public float SpeedFactor = 1f;
         public float Speed;    // current flat speed, m/s
         public float SprintShare; // 0..1 how much of a sprint we are in (the camera reads it)
@@ -89,9 +99,13 @@ namespace GE.Survival.Core
             return Mathf.Lerp(1f, deepFactor, Mathf.SmoothStep(0f, 1f, t));
         }
 
+        void OnEnable() { WalkerEnv.Join(this); }
+        void OnDisable() { WalkerEnv.Leave(this); }
+
         void Update()
         {
             var s = Settings; if (s == null) return;
+            WalkerEnv.Feed(this); // ENV-ALL: the same world for every body, first
             ApplyBody();
             var p = transform.position;
             // CRUSTWALK: the packed crust is firm, walked on at full speed: only the loose snow above it slows you

@@ -56,6 +56,7 @@ namespace GE.Survival.FireScene
             if (!one || !settings) { Debug.LogError("FireRig: needs the OneRig and its settings"); enabled = false; return; }
             one.OwnFireKey = false;
             if (one.Snow) { one.Snow.OwnFire = false; one.Snow.ExtraHeat = HeatAtChest; }
+            WalkerEnv.Add(env = new FireEnv(this)); // ENV-ALL: fire hurt for every walker, not only the player
             root = new GameObject("Fire scene").transform; root.SetParent(transform, false);
             var lit = Shader.Find("Universal Render Pipeline/Lit");
             woodLit = new Material(lit) { color = settings.wetWood }; stoneMat = new Material(lit) { color = new Color(0.32f, 0.32f, 0.33f) };
@@ -64,7 +65,8 @@ namespace GE.Survival.FireScene
             MakeHud();
         }
 
-        void OnDestroy() { foreach (var m in new[] { woodLit, stoneMat, plateMat, oilMat }) if (m) Destroy(m); if (edgeTex) Destroy(edgeTex); }
+        FireEnv env;
+        void OnDestroy() { WalkerEnv.Remove(env); foreach (var m in new[] { woodLit, stoneMat, plateMat, oilMat }) if (m) Destroy(m); if (edgeTex) Destroy(edgeTex); }
 
         // ---------------- the start ----------------
         public void Setup()
@@ -169,6 +171,14 @@ namespace GE.Survival.FireScene
         }
 
         // ---------------- the frame ----------------
+        // JOB 3: OneRig sets the ambient in its LateUpdate; this runs after it (execution order) and adds the night sky fill
+        void LateUpdate()
+        {
+            if (!one || !one.Ready || one.Clock == null || !settings) return;
+            float dark = 1f - Mathf.Clamp01(one.Clock.Light);
+            if (dark > 0.001f) RenderSettings.ambientLight += settings.nightSkyFill * dark;
+        }
+
         void Update()
         {
             if (!one || !one.Ready || one.Clock == null) return;
@@ -176,6 +186,8 @@ namespace GE.Survival.FireScene
             if (!helpSet && Snow.HelpReady) { Snow.SetHelp(OneRig.Help.Replace("F fire here", "") + "\n" + FireHelp); helpSet = true; }
             float rdt = Time.deltaTime, gdt = rdt * Snow.TimeScale;
             if (InputOn) Keys(rdt);
+            float handKg = 0f; foreach (var l in Hands) handKg += l.P.Kg + Mathf.Max(0f, l.P.Water);
+            one.Valley.Player.SetLoad(this, handKg); // MOVE-LOAD: the pieces in the hands (wood + the water in it)
             Step(gdt);
             Show(rdt);
             Hud();
@@ -218,10 +230,16 @@ namespace GE.Survival.FireScene
             if (Time.unscaledTime >= spreadAt) { spreadAt = Time.unscaledTime + settings.spreadEveryS; Spread_(); }
 
             // rule 8: standing in a flame or a burning spill
-            var pp = PlayerXZ; HurtNow = 0f;
-            foreach (var f in Fires) HurtNow += f.B.HurtPerS(B, Vector2.Distance(pp, f.B.At));
-            foreach (var sp in Spills) if (sp.S.Lit && sp.S.Covers(pp)) HurtNow += B.hurtPerKw * 10f;
+            HurtNow = HurtAt(PlayerXZ);
             Hurt += HurtNow * gdt;
+        }
+        // rule 8 at any point (ENV-ALL: every walker reads it through FireEnv)
+        public float HurtAt(Vector2 pp)
+        {
+            float h = 0f;
+            foreach (var f in Fires) h += f.B.HurtPerS(B, Vector2.Distance(pp, f.B.At));
+            foreach (var sp in Spills) if (sp.S.Lit && sp.S.Covers(pp)) h += B.hurtPerKw * 10f;
+            return h;
         }
 
         void Spread_()
@@ -461,10 +479,11 @@ namespace GE.Survival.FireScene
         void Show(float rdt)
         {
             float wind = Snow.Weather.WindMs; var toward = Snow.WindToward;
+            if (one.Valley.Camera) FireView.Eye = one.Valley.Camera.Cam; // JOB 4: the flame tongues face the player's camera
             foreach (var f in Fires)
             {
                 float wet = 0f, kg = f.B.WoodKg; foreach (var p in f.B.Pieces) wet += p.Wet * p.Kg; wet = kg > 0f ? wet / kg : 0f;
-                f.V.Show(f.B.Looks(B), f.B.Kw, f.B.Pieces.Count, wet, kg, FirePos(f), toward, f.B.WindAtFire, rdt);
+                f.V.Show(f.B.Looks(B), f.B.Kw, f.B.Pieces.Count, wet, kg, FirePos(f), toward, f.B.WindAtFire, rdt, f.B.LitCount, f.B.Fading, f.B.WaterKg);
             }
             foreach (var sp in Spills)
             {
@@ -493,9 +512,9 @@ namespace GE.Survival.FireScene
             }
             edgeTex.Apply(); hurtFlash.sprite = Sprite.Create(edgeTex, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f));
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            sayText = Label(c.transform, font, 22, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -78f), new Vector2(900f, 40f));
+            sayText = Label(c.transform, font, 22, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -112f), new Vector2(900f, 40f)); // JOB 3: below the "wind chill / fire" line
             handsText = Label(c.transform, font, 16, TextAnchor.LowerRight, new Vector2(1f, 0f), new Vector2(-16f, 70f), new Vector2(600f, 60f));
-            debugText = Label(c.transform, font, 15, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(16f, -16f), new Vector2(560f, 300f));
+            debugText = Label(c.transform, font, 15, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(16f, -190f), new Vector2(560f, 300f)); // JOB 3: under the dig HUD (OnGUI, top-left, ~170 px)
             burnText = Label(c.transform, font, 26, TextAnchor.LowerCenter, new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(900f, 40f));
             burnText.color = new Color(1f, 0.62f, 0.3f, 1f);
         }

@@ -16,6 +16,42 @@ namespace GE.Survival.Move
             public bool Deep;      // pushing through snow (slow to get going)
         }
 
+        // ---- MOVE-LOAD ----
+        // the share at x on a curve of (x, share) points: straight lines, or a smooth monotone curve (no overshoot) through them;
+        // flat past both ends
+        public static float Curve(Vector2[] p, float x, bool smooth)
+        {
+            if (p == null || p.Length == 0) return 1f;
+            if (x <= p[0].x) return p[0].y;
+            int n = p.Length; if (x >= p[n - 1].x) return p[n - 1].y;
+            int k = 0; while (k < n - 2 && x > p[k + 1].x) k++;
+            float h = p[k + 1].x - p[k].x, t = (x - p[k].x) / h;
+            if (!smooth) return Mathf.Lerp(p[k].y, p[k + 1].y, t);
+            float m0 = Tangent(p, k), m1 = Tangent(p, k + 1), t2 = t * t, t3 = t2 * t;
+            return (2f * t3 - 3f * t2 + 1f) * p[k].y + (t3 - 2f * t2 + t) * h * m0 + (-2f * t3 + 3f * t2) * p[k + 1].y + (t3 - t2) * h * m1;
+        }
+        static float Slope(Vector2[] p, int k) => (p[k + 1].y - p[k].y) / Mathf.Max(1e-5f, p[k + 1].x - p[k].x);
+        // Fritsch-Carlson: flat at the ends and where the curve turns, else limited so it never overshoots a point
+        static float Tangent(Vector2[] p, int k)
+        {
+            int n = p.Length; if (k == 0 || k == n - 1) return 0f;
+            float a = Slope(p, k - 1), b = Slope(p, k); if (a * b <= 0f) return 0f;
+            float h0 = p[k].x - p[k - 1].x, h1 = p[k + 1].x - p[k].x, w1 = 2f * h1 + h0, w2 = h1 + 2f * h0;
+            return (w1 + w2) / (w1 / a + w2 / b);
+        }
+        // the wind's part against the way you walk, m/s (+ headwind, - tailwind; a crosswind is 0)
+        public static float Headwind(Vector2 wind, Vector3 dir)
+        {
+            var d = new Vector2(dir.x, dir.z); if (d.sqrMagnitude < 1e-6f) return 0f;
+            return -Vector2.Dot(wind, d.normalized);
+        }
+        // a cutoff with a way back: off at "off" or more (over "off" for the load), back on only under "on"
+        public static bool Blocked(bool was, float x, float off, float on, bool offAtEqual) => was ? x >= on : (offAtEqual ? x >= off : x > off);
+        public static float WindShare(WindLoadRules r, float headwind) => headwind >= 0f ? Curve(r.headwind, headwind, true) : Curve(r.tailwind, -headwind, true);
+        public static float LoadShare(WindLoadRules r, float kg) => Curve(r.load, Mathf.Max(0f, kg), false);
+        // snow x wind x load with the floor; the floor never lifts you over the snow's own share (still air and no load = as before)
+        public static float Combine(WindLoadRules r, float snow, float wind, float load) => Mathf.Max(snow * wind * load, Mathf.Min(snow, r.floor));
+
         // snow: one curve for every mover, by loose depth against the leg
         public static void SnowCurve(SnowPoint[] curve, float ratio, out float speed, out float effort)
         {

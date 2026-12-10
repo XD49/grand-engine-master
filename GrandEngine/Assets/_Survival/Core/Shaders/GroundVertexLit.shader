@@ -13,7 +13,10 @@ Shader "GE/Survival/GroundVertexLit"
         _EdgeNoise ("Snow edge: noise in cover units", Float) = 0.7
         _EdgeScale ("Snow edge: noise cycles per metre", Float) = 1.3
         _EdgeSoft ("Snow edge: softness in cover units", Float) = 0.1
-        _PackedTint ("LEVEL-PACK: packed snow on top = the snow colour times this", Color) = (0.8, 0.83, 0.88, 1)
+        _PackedTint ("LEVEL-PACK: packed snow on top = the snow colour times this (a value step, almost no hue)", Color) = (0.885, 0.885, 0.895, 1)
+        _PackedGloss ("LEVEL-PACK2: packed snow sheen (sun highlight strength)", Float) = 0.22
+        _PackedNear ("LEVEL-PACK2: packed look full out to this distance, m", Float) = 14
+        _PackedFar ("LEVEL-PACK2: packed look gone at this distance (far scoured crust stays plain snow), m", Float) = 40
         _BareShadeFloor ("Bare ground in shade: at least this share of the light on flat open ground", Float) = 0.6
     }
     SubShader
@@ -36,7 +39,7 @@ Shader "GE/Survival/GroundVertexLit"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-                half4 _Tint; half4 _SnowColor; half4 _PackedTint; float _EdgeNoise; float _EdgeScale; float _EdgeSoft; float _BareShadeFloor;
+                half4 _Tint; half4 _SnowColor; half4 _PackedTint; float _PackedGloss; float _PackedNear; float _PackedFar; float _EdgeNoise; float _EdgeScale; float _EdgeSoft; float _BareShadeFloor;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; };
@@ -71,7 +74,7 @@ Shader "GE/Survival/GroundVertexLit"
 
             half4 frag (Varyings i) : SV_Target
             {
-                half3 baseCol = i.color.rgb; half bare = 0;
+                half3 baseCol = i.color.rgb; half bare = 0; half pkShow = 0;
                 if (i.cover.y > 0.5)
                 {
                     float2 q = i.positionWS.xz * _EdgeScale;
@@ -81,6 +84,9 @@ Shader "GE/Survival/GroundVertexLit"
                     // LEVEL-PACK: uv0.y - 1 = how much the top is packed snow (levelled, trodden, scoured crust): a duller, cooler white,
                     // its edge on the same noise so it is not cut on the cells
                     half pk = smoothstep(0.3, 0.7, saturate(i.cover.y - 1.0) + (nz - 0.5) * 0.35);
+                    // LEVEL-PACK2: near the player only (a levelled patch reads at 5 m; scoured crust far off stays plain snow, no 'lakes')
+                    pk *= 1.0 - smoothstep(_PackedNear, _PackedFar, distance(i.positionWS, _WorldSpaceCameraPos));
+                    pkShow = pk * t;
                     baseCol = lerp(baseCol, _SnowColor.rgb * _Tint.rgb * lerp(half3(1, 1, 1), _PackedTint.rgb, pk), t); bare = 1 - t;
                 }
                 float3 n = normalize(i.normalWS);
@@ -101,6 +107,9 @@ Shader "GE/Survival/GroundVertexLit"
                 half3 litUp = l.color * saturate(l.direction.y) * l.shadowAttenuation + SampleSH(half3(0, 1, 0));
                 lit = lerp(lit, max(lit, litUp * _BareShadeFloor), bare);
                 half3 col = baseCol * lit;
+                // LEVEL-PACK2: packed snow is a little glossier: a soft sun sheen (shadowed like the sun)
+                half3 h = normalize(l.direction + normalize(_WorldSpaceCameraPos - i.positionWS));
+                col += l.color * l.shadowAttenuation * pow(saturate(dot(n, h)), 24.0) * _PackedGloss * pkShow;
                 return half4(MixFog(col, i.fog), 1);
             }
             ENDHLSL

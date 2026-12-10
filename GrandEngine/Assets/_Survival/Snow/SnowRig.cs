@@ -10,7 +10,7 @@ namespace GE.Survival.Snow
     // Keys: 1 calm, 2 snowfall, 3 blizzard; [ and ] turn the wind 45 deg; T time x1 / x10 / x60; Q (hold) shovel;
     // F light the fire in front of you (moves it); R fresh snow; H hide the help.
     [DefaultExecutionOrder(100)] // after the valley's look, so the weather's fog wins
-    public sealed class SnowRig : MonoBehaviour
+    public sealed class SnowRig : MonoBehaviour, IEnvSource
     {
         [SerializeField] SnowTestSettings settings;
         [SerializeField] SurvivalValley valley;
@@ -70,6 +70,8 @@ namespace GE.Survival.Snow
             MakeFlakes(); MakeHud();
         }
 
+        void OnEnable() { WalkerEnv.Add(this); }
+        void OnDisable() { WalkerEnv.Remove(this); }
         void OnDestroy()
         {
             if (flakeMat) Destroy(flakeMat); if (flakeTex) Destroy(flakeTex);
@@ -121,7 +123,8 @@ namespace GE.Survival.Snow
 
             // the number at the player's chest
             var p = valley.Player.transform.position;
-            Now = ReadingAt(p);
+            // ENV-ALL: the player's reading is the one WalkerEnv fed it (the same rule as every walker); read it here only if not fed
+            if (nowFrame < Time.frameCount - 1 || !valley.Player.isActiveAndEnabled) Now = ReadingAt(p);
             // SNOW-UI-1: the HUD shows a few seconds' average, not the raw number every frame
             float now = Time.unscaledTime; avgFelt.Window = avgOpen.Window = avgHere.Window = settings.hud.averageSeconds;
             float prev = float.IsNaN(smoothFelt) ? Now.FeltC : smoothFelt;
@@ -243,10 +246,25 @@ namespace GE.Survival.Snow
         }
 
         // ---- the cold ----
-        public Felt.Reading ReadingAt(Vector3 feet) => Felt.At(settings.felt, AirC, Weather.WindMs, feet.y, ShelterAt(feet), HeatAt(feet + Vector3.up * 1.2f));
+        public Felt.Reading ReadingAt(Vector3 feet) => ReadingAt(feet, 1f);
+        // `tall` = the body's height / 1.8 m: a short body's shelter rays and chest sit lower (its own wind profile, same rule)
+        public Felt.Reading ReadingAt(Vector3 feet, float tall) => Felt.At(settings.felt, AirC, Weather.WindMs, feet.y, ShelterAt(feet, tall), HeatAt(feet + Vector3.up * (1.2f * tall)));
+
+        // ENV-ALL: what the air, the wind and the heat are at any walker on this valley's ground (IEnvSource)
+        int nowFrame = -10;
+        public void Read(Walker w, Vector3 feet, ref EnvReading e)
+        {
+            if (Weather == null || bound == null || !valley || !ReferenceEquals(w.Ground, bound)) return;
+            float tall = w.Settings != null && w.Settings.height > 0.1f ? w.Settings.height / 1.8f : 1f;
+            var r = ReadingAt(feet, tall);
+            e.Fed = true; e.Wind = WindToward * r.WindMs; e.WindMs = r.WindMs; e.OpenWindMs = r.OpenWindMs; e.Shelter = r.Shelter;
+            e.AirC = r.AirC; e.ChillC = r.ChillC; e.HeatC = r.HeatC; e.FeltC = r.FeltC;
+            if (w == valley.Player) { Now = r; nowFrame = Time.frameCount; }
+        }
 
         // 0..1: how much of the wind is blocked upwind of a body standing here (rays against the ground and the wall)
-        public float ShelterAt(Vector3 feet)
+        public float ShelterAt(Vector3 feet) => ShelterAt(feet, 1f);
+        public float ShelterAt(Vector3 feet, float tall)
         {
             var f = settings.felt; var g = bound; if (g == null) return 0f;
             var up = WindToward; var back = new Vector3(-up.x, 0f, -up.y); float sum = 0f; int n = Mathf.Max(1, f.rays);
@@ -255,8 +273,9 @@ namespace GE.Survival.Snow
                 float a = n == 1 ? 0f : Mathf.Lerp(-f.raySpreadDeg, f.raySpreadDeg, r / (float)(n - 1));
                 var dir = Quaternion.Euler(0f, a, 0f) * back;
                 float best = 0f;
-                foreach (float h in new[] { 0.5f, 1.3f })
+                for (int hi = 0; hi < 2; hi++)
                 {
+                    float h = (hi == 0 ? 0.5f : 1.3f) * tall;
                     var o = feet + Vector3.up * h; float hit = -1f;
                     for (float d = 0.5f; d <= f.rayReach; d += 0.5f)
                     {
@@ -264,7 +283,7 @@ namespace GE.Survival.Snow
                         if (g.SurfaceHeight(q.x, q.z) > q.y) { hit = d; break; }
                     }
                     if (WallCollider && WallCollider.Raycast(new Ray(o, dir), out var rh, f.rayReach) && (hit < 0f || rh.distance < hit)) hit = rh.distance;
-                    if (hit >= 0f) best = Mathf.Max(best, Mathf.Sqrt(1f - hit / f.rayReach) * (h > 1f ? 1f : 0.6f));
+                    if (hit >= 0f) best = Mathf.Max(best, Mathf.Sqrt(1f - hit / f.rayReach) * (hi == 1 ? 1f : 0.6f));
                 }
                 sum += best;
             }
@@ -350,7 +369,7 @@ namespace GE.Survival.Snow
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             big = Label(cv.transform, font, 40, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -18f), new Vector2(600f, 60f)); big.supportRichText = true;
             signs = Label(cv.transform, font, 20, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(700f, 30f));
-            info = Label(cv.transform, font, 16, TextAnchor.UpperRight, new Vector2(1f, 1f), new Vector2(-16f, -14f), new Vector2(520f, 60f));
+            info = Label(cv.transform, font, 16, TextAnchor.UpperRight, new Vector2(1f, 1f), new Vector2(-16f, -14f), new Vector2(520f, 84f)); // MOVE-LOAD: a third line, the move factors
             help = Label(cv.transform, font, 15, TextAnchor.LowerLeft, new Vector2(0f, 0f), new Vector2(16f, 14f), new Vector2(760f, 60f));
             help.text = "WASD walk  Shift sprint  mouse look  |  1 calm  2 snowfall  3 blizzard  [ ] turn wind  T time x1/x10/x60\nQ shovel (hold)  F light the fire here  R fresh snow  H hide this";
         }
@@ -378,7 +397,8 @@ namespace GE.Survival.Snow
             if (r.ChillC > 1f) s.Append("wind chill −").Append(Mathf.RoundToInt(r.ChillC)).Append("°   ");
             if (r.HeatC > 0.5f) s.Append("fire +").Append(Mathf.RoundToInt(r.HeatC)).Append("°   ");
             signs.text = s.ToString();
-            info.text = $"{WeatherLabel()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm" + (valley.Player.CrustHere >= 0.01f ? $" on {valley.Player.CrustHere * 100f:0} cm crust" : "");
+            info.text = $"{WeatherLabel()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm" + (valley.Player.CrustHere >= 0.01f ? $" on {valley.Player.CrustHere * 100f:0} cm crust" : "")
+                + (string.IsNullOrEmpty(valley.Player.MoveNote) ? "" : "\n" + valley.Player.MoveNote); // MOVE-LOAD: why you are slow, its own line
         }
 
         // S0-FIRE JOB 3: the weather line tells the truth. A scene can add wind on top of the preset (Survival_Fire's rising wind),

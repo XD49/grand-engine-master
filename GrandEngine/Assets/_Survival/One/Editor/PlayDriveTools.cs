@@ -155,11 +155,16 @@ namespace GE.Survival.One.EditorTools
         {
             var v = O.Valley; var cam = v.Camera.Cam;
             v.Camera.enabled = false; cam.transform.position = at; cam.transform.LookAt(lookAt);
+            // LEVEL-PACK2: no ghost rings in the stills (aim ring, level disc, stake reach)
+            var hidden = new List<GameObject>();
+            foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                if (r.gameObject.activeSelf && (r.name == "Aim ring" || r.name == "Level cut and fill" || r.name == "Stake reach")) { r.gameObject.SetActive(false); hidden.Add(r.gameObject); }
             const int Wd = 1280, Ht = 720;
             var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
             var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply();
             RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
             System.IO.File.WriteAllBytes(Stills + name + ".png", tex.EncodeToPNG()); Object.DestroyImmediate(tex);
+            foreach (var h in hidden) h.SetActive(true);
             v.Camera.enabled = true;
             Debug.Log($"DRIVE still {name}");
         }
@@ -222,29 +227,36 @@ namespace GE.Survival.One.EditorTools
             var pile = stand + right * 2.3f + fwd * 0.4f;
             float pileVol0 = Sum(g, pile, 1.0f, g.SnowDepth), pilePeak0 = g.SnowDepth(pile.x, pile.y);
             extra = () => $"blade {dig.Load:0.000}/{dig.BladeCapacity:0.000} m3    pile {Sum(g, pile, 1.0f, g.SnowDepth) - pileVol0:+0.000;-0.000} m3";
-            var pileVols = new List<float> { pileVol0 }; bool pileDug = false; int swingsBad = 0;
+            var pileVols = new List<float> { pileVol0 }; bool pileDug = false; int swingsBad = 0; var massRounds = new List<(float load, float net)>();
             for (int r = 0; r < 3; r++)
             {
                 var scoop = stand + fwd * 1.9f + right * (-0.9f + 0.6f * r);
                 doing = "aim at the snow"; yield return AimAt(On(g, scoop), 0.9f);
                 float miss = AimMiss(On(g, scoop));
                 int sw0 = dig.Swings; float lv0 = Sum(g, pile, 1.0f, g.SnowDepth);
+                float wide0 = Sum(g, stand, 7f, g.SnowDepth), spot0 = g.SnowDepth(scoop.x, scoop.y), spotLoose0 = g.LooseDepth(scoop.x, scoop.y);
                 doing = "press and hold: one scoop, then the load grows on the blade"; lmb = true;
                 for (int k = 0; k < 30; k++) { LookToward(On(g, scoop)); yield return Tick(); }
                 float grown = dig.Load;
                 doing = "still holding: carry it, turn to the pile";
                 float lowest = float.MaxValue;
                 for (int k = 0; k < 27; k++) { LookToward(On(g, pile), 0.22f, 5f); yield return Tick(); lowest = Mathf.Min(lowest, Sum(g, pile, 1.0f, g.SnowDepth)); }
-                float missPile = AimMiss(On(g, pile)); float carried = dig.Load;
+                float missPile = AimMiss(On(g, pile)); float carried = dig.Load; float wideHeld = Sum(g, stand, 7f, g.SnowDepth);
+                var landAt = dig.ThrowTarget(); float land0 = Sum(g, landAt, 2.5f, g.SnowDepth);
                 doing = "release: throw onto the pile"; lmb = false;
                 for (int k = 0; k < 20; k++) { LookToward(On(g, pile)); yield return Tick(); }
                 float after = Sum(g, pile, 1.0f, g.SnowDepth); pileVols.Add(after);
+                float wide1 = Sum(g, stand, 7f, g.SnowDepth), land1 = Sum(g, landAt, 2.5f, g.SnowDepth);
+                Log($"round {r + 1} mass: snow at the press spot {spot0:0.000} m ({spotLoose0:0.000} loose); within 7 m: {wide0:0.000} -> {wideHeld:0.000} while held (taken {wide0 - wideHeld:0.000}, blade {carried:0.000}) -> {wide1:0.000} after the throw (net {wide1 - wide0:+0.000;-0.000}); landed {Vector2.Distance(landAt, pile):0.00} m from the pile centre, gain within 2.5 m of the landing {land1 - land0:0.000} vs within 1 m of the pile centre {after - lv0:0.000}");
+                massRounds.Add((carried, wide1 - wide0));
                 if (lowest < lv0 - 0.005f) pileDug = true; // drift and settling move a few litres; a scoop takes hundreds
                 if (dig.Swings - sw0 != 1) swingsBad++;
                 Log($"round {r + 1}: aim miss {miss:0.00} m at the press, {dig.Swings - sw0} swing, load {grown:0.000} after the hold, {carried:0.000} carried to the pile (aim miss {missPile:0.00} m); pile volume {lv0:0.000} -> lowest while held {lowest:0.000} -> {after:0.000} m3");
                 doing = "turn back"; yield return AimAt(On(g, stand + fwd * 2f), 0.6f);
             }
             extra = null; lastExtra = "";
+            bool massKept = massRounds.TrueForAll(m => Mathf.Abs(m.net) < 0.02f + 0.02f * m.load);
+            Expect(massKept, $"thrown snow is all kept: the snow within 7 m is the same after each scoop-carry-throw (net {string.Join(", ", massRounds.ConvertAll(m => m.net.ToString("+0.000;-0.000")))} m3)");
             bool growing = true; for (int k = 1; k < pileVols.Count; k++) if (pileVols[k] <= pileVols[k - 1] + 0.005f) growing = false;
             Expect(growing && !pileDug && swingsBad == 0, $"three scoop-carry-throws: one swing a press ({swingsBad} rounds with more), the pile only grows ({string.Join(" -> ", pileVols.ConvertAll(x => x.ToString("0.000")))} m3), never dug while the crosshair crossed it ({!pileDug})");
 
@@ -299,6 +311,12 @@ namespace GE.Survival.One.EditorTools
             Shot("04_loose_beside_packed", pa + new Vector3(0f, 2.4f, -2.6f), pa + new Vector3(0f, 0f, 0.3f));
             Shot("05_scoops", sc + new Vector3(-1.4f, 1.2f, -1.5f), sc);
             Shot("06_overview", On(g, stand) + new Vector3(-3.5f, 3.5f, -4f), On(g, stand + fwd * 1.5f));
+            // LEVEL-PACK2: the packed patch at 5 m and from far (scoured crust out there must not read as water), calm then clear
+            var eye5 = pa + new Vector3(-3.5f, 1.7f, -3.5f); var eyeFar = pa + new Vector3(-6f, 3f, -12f);
+            Shot("08_packed_5m_calm", eye5, pa); Shot("09_packed_far_calm", eyeFar, pa + new Vector3(4f, 0f, 20f));
+            o.Snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Clear); yield return Tick(20);
+            Shot("10_packed_5m_clear", eye5, pa); Shot("11_packed_far_clear", eyeFar, pa + new Vector3(4f, 0f, 20f));
+            o.Snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Calm); yield return Tick(5);
             {   // debug: where the drawing thinks the top is packed (red), then back
                 var mats = new HashSet<Material>(); foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) if (r.sharedMaterial && r.sharedMaterial.HasProperty("_PackedTint")) mats.Add(r.sharedMaterial);
                 var keep = new Dictionary<Material, Color>(); foreach (var m in mats) { keep[m] = m.GetColor("_PackedTint"); m.SetColor("_PackedTint", new Color(1f, 0f, 0f)); }
