@@ -29,6 +29,10 @@ namespace GE.Survival.Move
         public bool usesStamina = true;
         [Tooltip("S0-MOVE-3 bearing: mass on the snow, kg (0 = not used: sinks to the firm support, as walkers do)")] public float massKg = 0f;
         [Tooltip("S0-MOVE-3 bearing: area it rests on, m2 (runners/base for a sledge, tyre patches for wheels)")] public float contactM2 = 0f;
+        [Tooltip("S0-MOVE-4: half the width of what touches the snow (feet apart for walkers, wheel track, runner spread), m. The snow that slows the mover is averaged over this footprint, so brushing a trench wall costs only the share that is in it (0 = half the radius)")] public float footHalfWidth = 0.17f;
+        [Tooltip("S0-MOVE-4: half the length of the footprint along the way it goes, m (0 = the half width)")] public float footHalfLength = 0.15f;
+        public float FootHalfWidth => footHalfWidth > 0f ? footHalfWidth : radius * 0.5f;
+        public float FootHalfLength => footHalfLength > 0f ? footHalfLength : FootHalfWidth;
 
         public MoverSpec Copy() => (MoverSpec)MemberwiseClone();
     }
@@ -66,6 +70,10 @@ namespace GE.Survival.Move
         [Tooltip("Bare ice: body turn, deg/s (firm: the walker's own)")] public float iceTurnDeg = 120f;
         [Tooltip("Deep snow: seconds to reach speed (you push through it)")] public float deepAccelTime = 0.6f;
         [Tooltip("The snow that slows you is read this far past the edge of your own track, m (the next step: breaking trail)")] public float stepAhead = 0.4f;
+        [Tooltip("S0-MOVE-4 plough: from this loose depth / leg the body stops stepping over the snow and starts pushing through it (Coder 3's ANIM bodies: 0.31-0.34)")] public float ploughFrom = 0.325f;
+        [Tooltip("S0-MOVE-4 plough: fully ploughing from this depth / leg (ANIM: 0.51-0.56)")] public float ploughFull = 0.535f;
+        [Tooltip("S0-MOVE-4 plough: extra speed share and effort when fully ploughing, on top of the snow curve (walkers only: legs plough, runners and wheels do not)")] public float ploughSpeed = 0.85f, ploughEffort = 1.2f;
+        [Tooltip("S0-MOVE-4: read the loose snow as the average under the mover's footprint (feet width), at the fine layer's 0.1 m where it has a trail; off = one point at the centre and one ahead on the 0.5 m grid (S0-MOVE-3)")] public bool footprintRead = true;
     }
 
     [Serializable]
@@ -122,10 +130,22 @@ namespace GE.Survival.Move
         public PackRules pack = new PackRules();
         public BearingRules bearing = new BearingRules();
         public MoverSpec player = new MoverSpec();
-        public MoverSpec tallWalker = new MoverSpec { name = "tall walker", leg = 1.6f, walkSpeed = 2.4f, sprintSpeed = 4f, canSprint = false, height = 3.2f, radius = 0.5f, refuseUpDeg = 34f, usesStamina = false };
-        public MoverSpec box = new MoverSpec { name = "wheeled box", leg = 0.28f, walkSpeed = 2.5f, sprintSpeed = 2.5f, canSprint = false, height = 1.0f, radius = 0.5f, refuseUpDeg = 22f, slopeLossMul = 1.6f, trackShare = 1f, usesStamina = false, massKg = 150f, contactM2 = 0.04f };
+        [Header("S0-MOVE-4: review light")]
+        [Tooltip("F8: a bright overcast light with no fog for judging the snow (as Survival_Anim's), else the valley's dusk look")] public bool reviewLightOnStart = true;
+        public LookSettings reviewLook = ReviewLookDefaults();
+        [Tooltip("Review light: the sun's height and its turn from the camera's view, deg (the sun comes from over the camera's shoulder)")] public float reviewSunPitch = 40f, reviewSunYaw = 35f;
+        // Survival_Anim's review light (bright overcast, no fog), with the snow white: snow is white, a little greyer when trodden
+        public static LookSettings ReviewLookDefaults() => new LookSettings
+        {
+            sky = new Color(0.70f, 0.72f, 0.75f), fogStart = 400f, fogEnd = 600f,
+            sunColor = new Color(1f, 0.98f, 0.95f), sunIntensity = 1.0f, sunAngles = new Vector2(55f, -35f), ambient = 0.75f, bloom = 0.15f, exposure = 0f,
+            snow = new Color(0.86f, 0.87f, 0.89f), frozenSoil = new Color(0.36f, 0.35f, 0.34f), rubble = new Color(0.45f, 0.45f, 0.46f), rock = new Color(0.32f, 0.32f, 0.34f), ice = new Color(0.62f, 0.68f, 0.74f), snowCoverDepth = 0.05f,
+        };
+
+        public MoverSpec tallWalker = new MoverSpec { name = "tall walker", leg = 1.6f, walkSpeed = 2.4f, sprintSpeed = 4f, canSprint = false, height = 3.2f, radius = 0.5f, refuseUpDeg = 34f, usesStamina = false , footHalfWidth = 0.3f, footHalfLength = 0.25f };
+        public MoverSpec box = new MoverSpec { name = "wheeled box", leg = 0.28f, walkSpeed = 2.5f, sprintSpeed = 2.5f, canSprint = false, height = 1.0f, radius = 0.5f, refuseUpDeg = 22f, slopeLossMul = 1.6f, trackShare = 1f, usesStamina = false, massKg = 150f, contactM2 = 0.04f , footHalfWidth = 0.45f, footHalfLength = 0.25f };
         [Tooltip("S0-MOVE-3: a pulled sledge (pulk): wide and low, rides on loose snow up to its bearing limit")]
-        public MoverSpec sledge = new MoverSpec { name = "sledge", leg = 0.3f, walkSpeed = 1.4f, sprintSpeed = 1.4f, canSprint = false, height = 0.45f, radius = 0.45f, refuseUpDeg = 25f, slopeLossMul = 1.6f, trackShare = 1f, usesStamina = false, massKg = 60f, contactM2 = 0.8f };
+        public MoverSpec sledge = new MoverSpec { name = "sledge", leg = 0.3f, walkSpeed = 1.4f, sprintSpeed = 1.4f, canSprint = false, height = 0.45f, radius = 0.45f, refuseUpDeg = 25f, slopeLossMul = 1.6f, trackShare = 1f, usesStamina = false, massKg = 60f, contactM2 = 0.8f , footHalfWidth = 0.4f, footHalfLength = 0.3f };
         [Tooltip("Game time per real second for the snowfall (T cycles x1, x60, x600)")] public float timeScale = 1f;
         [Tooltip("S0-MOVE-2: movers stand on ground + packed snow and sink into loose snow (off = stand on the snow surface, as S0-MOVE)")] public bool sinkIntoLooseSnow = true;
         public Material tallMaterial, boxMaterial, trackMaterial;

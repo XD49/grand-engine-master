@@ -18,6 +18,7 @@ namespace GE.Survival.Move
         [Header("Read only")]
         public float Stamina = 100f;
         public bool Exhausted;
+        public float Plough; // S0-MOVE-4: 0 stepping over .. 1 ploughing through the snow (for ANIM's gait too)
         public float Loose, Packed, Ratio, Effort, SlopeDeg, FallDeg, SpeedShare, Sunk, SinkShare = 1f;
         public GroundKind Kind;
         public bool OnIce, Refused, Scramble, Sliding, Sprinting;
@@ -36,13 +37,22 @@ namespace GE.Survival.Move
             // does not help you: breaking trail is wading the untouched snow ahead); standing, it is the snow where you stand
             bool going = wantDir.sqrMagnitude > 0.01f || w.FlatVelocity.sqrMagnitude > 0.01f;
             float lead = Spec.radius * Spec.trackShare + gs.stepAhead;
-            float here = Pack != null ? Pack.LooseDepth(p.x, p.z) : Data.SnowDepth(p.x, p.z);
-            float next = !going ? here : Pack != null ? Pack.LooseDepth(p.x + dir.x * lead, p.z + dir.z * lead) : Data.SnowDepth(p.x + dir.x * lead, p.z + dir.z * lead);
+            float here, next;
+            if (gs.footprintRead) // S0-MOVE-4: the average under the footprint, so brushing a trench wall costs only the share in it
+            {
+                here = FootLoose(p, dir);
+                next = going ? FootLoose(p + dir * lead, dir) : here;
+            }
+            else
+            {
+                here = Pack != null ? Pack.LooseDepth(p.x, p.z) : Data.SnowDepth(p.x, p.z);
+                next = !going ? here : Pack != null ? Pack.LooseDepth(p.x + dir.x * lead, p.z + dir.z * lead) : Data.SnowDepth(p.x + dir.x * lead, p.z + dir.z * lead);
+            }
             SinkShare = MoveRules.SinkShare(Settings.bearing, Spec); w.SinkShare = SinkShare;
             Loose = Mathf.Max(here, next) * SinkShare; // what the body pushes through: all of it for walkers and wheels, a skin for a sledge
             Packed = Pack != null ? Pack.PackedDepth(p.x, p.z) : 0f;
             Ratio = Loose / Mathf.Max(0.05f, Spec.leg);
-            var g = MoveRules.Ground(gs, Spec, Loose, Kind); OnIce = g.Ice;
+            var g = MoveRules.Ground(gs, Spec, Loose, Kind); OnIce = g.Ice; Plough = g.Plough;
             // heights are what the feet stand on: the firm support when the walker sinks (a drift edge is not a slope), else the surface
             System.Func<float, float, float> H = w.SupportHeight;
             float ahead = H(p.x + dir.x * ss.probe, p.z + dir.z * ss.probe), behind = H(p.x - dir.x * ss.probe, p.z - dir.z * ss.probe);
@@ -102,5 +112,49 @@ namespace GE.Survival.Move
             if (Prints && Prints.Data != null && w.Grounded && speedNow > 0.05f)
                 Prints.PressDisc(p.x, p.z, Spec.radius * Spec.trackShare, w.SupportHeight(p.x, p.z));
         }
+
+        // ---- S0-MOVE-4: the loose snow under a footprint ----
+        public const int FootAcross = 7, FootAlong = 3;
+        // the average loose snow over the footprint centred at c, facing f (FootAcross x FootAlong points over the feet's width and length)
+        public float FootLoose(Vector3 c, Vector3 f)
+        {
+            f.y = 0f; if (f.sqrMagnitude < 1e-6f) f = Vector3.forward; f.Normalize();
+            var side = new Vector3(f.z, 0f, -f.x);
+            float hw = Spec.FootHalfWidth, hl = Spec.FootHalfLength, sum = 0f;
+            for (int a = 0; a < FootAlong; a++) for (int k = 0; k < FootAcross; k++)
+            {
+                float u = (k / (FootAcross - 1f) * 2f - 1f) * hw, v = (a / (FootAlong - 1f) * 2f - 1f) * hl;
+                sum += LooseUnder(c.x + side.x * u + f.x * v, c.z + side.z * u + f.z * v);
+            }
+            return sum / (FootAcross * FootAlong);
+        }
+
+        // the loose snow at one point of a footprint. The 0.5 m grid alone blurs a trail's edge over a whole cell (a point 10 cm
+        // off a trail's centre already read 20% of the deep snow beside it). Where the fine layer (0.1 m) knows the ground was
+        // trodden, the point reads the trail: the loose snow of the packed grid points around it. Where it was not, the point
+        // reads the snow as if no trail were there (each grid point's loose snow plus what packing took from it), so the wall
+        // starts where it is drawn.
+        public float LooseUnder(float x, float z)
+        {
+            if (Pack == null) return Data.SnowDepth(x, z);
+            var g = Pack.Ground;
+            if (!Prints || Prints.Data == null || !g.NearestPoint(x, z, out int ni, out int nj)) return Pack.LooseDepth(x, z);
+            float cell = g.PointCell; var at = g.PointPosition(ni, nj);
+            int i0 = x < at.x ? ni - 1 : ni, j0 = z < at.y ? nj - 1 : nj;
+            var o = g.PointPosition(i0, j0);
+            float tx = Mathf.Clamp01((x - o.x) / cell), tz = Mathf.Clamp01((z - o.y) / cell);
+            bool trodden = Prints.PressDepth(x, z) > TroddenOver;
+            float sum = 0f, wsum = 0f, untouched = 0f, inv = 1f / Mathf.Max(0.05f, Settings.pack.density);
+            for (int dj = 0; dj <= 1; dj++) for (int di = 0; di <= 1; di++)
+            {
+                float wgt = (di == 0 ? 1f - tx : tx) * (dj == 0 ? 1f - tz : tz);
+                float loose = g.PointLoose(i0 + di, j0 + dj), packed = g.PointPacked(i0 + di, j0 + dj);
+                untouched += wgt * (loose + packed * inv);
+                if (packed > 0.001f) { sum += wgt * loose; wsum += wgt; }
+            }
+            if (!trodden) return untouched;
+            return wsum > 1e-4f ? sum / wsum : Pack.LooseDepth(x, z); // trodden but not packed on the grid (a print only): the grid as it is
+        }
+        const float TroddenOver = 0.01f; // a fine point pressed deeper than this is trail
     }
 }

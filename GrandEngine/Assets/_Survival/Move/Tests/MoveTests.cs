@@ -25,8 +25,9 @@ namespace GE.Survival.Move.Tests
             var f = MoveRules.Ground(s.ground, p, 0f, GroundKind.FrozenSoil);
             Assert.AreEqual(1f, f.Speed, 1e-4f); Assert.AreEqual(1f, f.Effort, 1e-4f);
             Assert.AreEqual(0.8f, a.Speed, 0.03f); Assert.AreEqual(1.5f, a.Effort, 0.15f); Assert.IsTrue(a.CanRun);
-            Assert.AreEqual(0.5f, k.Speed, 0.03f); Assert.That(k.Effort, Is.InRange(3f, 5f)); Assert.IsTrue(k.CanRun);
-            Assert.That(t.Speed, Is.InRange(0.2f, 0.25f)); Assert.That(t.Effort, Is.GreaterThanOrEqualTo(6f)); Assert.IsFalse(t.CanRun);
+            // S0-MOVE-4: knee and thigh are past the plough band, so the snow curve's numbers x the full plough (speed 0.85, effort 1.2)
+            Assert.AreEqual(0.5f * 0.85f, k.Speed, 0.03f); Assert.That(k.Effort, Is.InRange(3.6f, 6f)); Assert.IsTrue(k.CanRun);
+            Assert.That(t.Speed, Is.InRange(0.2f * 0.85f, 0.25f * 0.85f)); Assert.That(t.Effort, Is.GreaterThanOrEqualTo(7.2f)); Assert.IsFalse(t.CanRun);
         }
 
         [Test]
