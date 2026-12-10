@@ -1,0 +1,313 @@
+using GE.Survival.Core;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace GE.Survival.Snow
+{
+    // The S0-SNOW scene root, next to a SurvivalValley. It keeps the snow layer live (drift, tracks, the fire's melt, the shovel), runs
+    // the weather and shows the one cold number. Everything it makes hangs under it; nothing is static, so Play twice is the same.
+    // Keys: 1 calm, 2 snowfall, 3 blizzard; [ and ] turn the wind 45 deg; T time x1 / x10 / x60; Q (hold) shovel;
+    // F light the fire in front of you (moves it); R fresh snow; H hide the help.
+    [DefaultExecutionOrder(100)] // after the valley's look, so the weather's fog wins
+    public sealed class SnowRig : MonoBehaviour
+    {
+        [SerializeField] SnowTestSettings settings;
+        [SerializeField] SurvivalValley valley;
+#if UNITY_EDITOR
+        public void EditorSet(SnowTestSettings s, SurvivalValley v) { settings = s; valley = v; } // the scene maker only
+#endif
+        public SnowTestSettings Settings => settings;
+        public SurvivalValley Valley => valley;
+        public SnowField Field { get; private set; }
+        public WeatherState Weather { get; private set; }
+        public Felt.Reading Now { get; private set; }
+        public float Trend { get; private set; }            // deg per real s, smoothed
+        public Vector3 FirePos { get; private set; }
+        public bool FireLit { get; private set; }
+        public float BurnSeconds { get; private set; }      // game seconds
+        public float GameSeconds { get; private set; }
+        public float LastStepMs { get; private set; }
+        public float WorstStepMs { get; private set; }
+        public int Footprints { get; private set; }
+        public BoxCollider WallCollider { get; private set; }
+        public bool InputOn = true;                           // the play check turns the keys off
+        // the keys change these copies, not the asset; an Inspector edit of the asset still comes through
+        public float TimeScale, WindDeg; float seenTime = float.NaN, seenWind = float.NaN;
+
+        GroundData bound; Transform root, fireGo; Light fireLight; ParticleSystem flakes; ParticleSystem.EmissionModule flakeEm;
+        ParticleSystem.VelocityOverLifetimeModule flakeVel; Material flakeMat; Texture2D flakeTex;
+        Text big, signs, info, help; Canvas hud; float stepAcc, walked, scoopAt, smoothFelt = float.NaN; int foot; Vector3 lastPos;
+
+        public Vector2 WindToward => WeatherState.Toward(WindDeg);
+
+        void Start()
+        {
+            if (!settings || !valley) { Debug.LogError("SnowRig: needs its settings and the valley"); enabled = false; return; }
+            root = new GameObject("Snow").transform; root.SetParent(transform, false);
+            Weather = new WeatherState(settings.weather, settings.weather.start);
+            TimeScale = seenTime = settings.timeScale; WindDeg = seenWind = settings.weather.windTowardDeg;
+            MakeFlakes(); MakeHud();
+        }
+
+        void OnDestroy()
+        {
+            if (flakeMat) Destroy(flakeMat); if (flakeTex) Destroy(flakeTex);
+        }
+
+        // (re)bind to the valley's ground: fresh snow from the generator, the wall, the fire
+        void Bind()
+        {
+            bound = valley.Ground;
+            bound.ClearEdits();
+            Field = new SnowField(bound, settings.drift.cellsPerDrift);
+            PlaceWall();
+            var s = valley.StartPoint; PlaceFire(new Vector3(s.x + 4f, 0f, s.z + 6f));
+            lastPos = valley.Player.transform.position; walked = 0f; Footprints = 0; GameSeconds = 0f;
+            Field.WriteAll(0.001f);
+        }
+        public void SetWeatherNow(WeatherKind k) => Weather.Force(settings.weather, k);
+        public void ResetWorst() => WorstStepMs = 0f;
+        public void FreshSnow() { if (valley.Ready) Bind(); }
+
+        void Update()
+        {
+            if (!valley || !valley.Ready || valley.Ground == null) return;
+            if (bound != valley.Ground) Bind();
+            float rdt = Time.deltaTime;
+            if (InputOn) Keys(rdt);
+            if (settings.timeScale != seenTime) TimeScale = seenTime = settings.timeScale;
+            if (settings.weather.windTowardDeg != seenWind) WindDeg = seenWind = settings.weather.windTowardDeg;
+            Weather.Update(settings.weather, rdt);
+            float gdt = rdt * TimeScale; GameSeconds += gdt;
+
+            // the drift, a few steps a second
+            stepAcc += rdt; float interval = 1f / Mathf.Max(1f, settings.drift.stepsPerSecond);
+            if (stepAcc >= interval) { StepSnow(stepAcc * TimeScale); stepAcc = 0f; }
+
+            Tracks();
+            Field.WriteSome(valley.Chunks.CellsPerChunk, settings.drift.chunksPerFrame, settings.drift.writeStep);
+
+            // the number at the player's chest
+            var p = valley.Player.transform.position;
+            Now = ReadingAt(p);
+            if (float.IsNaN(smoothFelt)) smoothFelt = Now.FeltC;
+            float prev = smoothFelt; smoothFelt = Mathf.Lerp(smoothFelt, Now.FeltC, 1f - Mathf.Exp(-rdt / 0.6f));
+            if (rdt > 0f) Trend = Mathf.Lerp(Trend, (smoothFelt - prev) / rdt, 1f - Mathf.Exp(-rdt / 0.8f));
+            Hud();
+        }
+
+        // one drift step of `gameDt` seconds, plus the fire's melt over the same time
+        public void StepSnow(float gameDt)
+        {
+            if (gameDt <= 0f || Field == null) return;
+            float t0 = Time.realtimeSinceStartup;
+            Field.Step(settings.drift, settings.tracks, gameDt, WindToward, Weather.WindMs, Weather.FallCmPerHour / 100f / 3600f);
+            if (FireLit)
+            {
+                BurnSeconds += gameDt; float r = Felt.MeltRadius(settings.fire, BurnSeconds);
+                Field.Melt(FirePos.x, FirePos.z, r, settings.fire.meltPerMinute / 60f * gameDt);
+                Field.WriteAround(FirePos.x, FirePos.z, r);
+            }
+            LastStepMs = (Time.realtimeSinceStartup - t0) * 1000f; WorstStepMs = Mathf.Max(WorstStepMs, LastStepMs);
+        }
+
+        // ---- feet ----
+        void Tracks()
+        {
+            var w = valley.Player; var p = w.transform.position; var d = p - lastPos; d.y = 0f; lastPos = p;
+            if (d.magnitude > 3f) return; // a teleport
+            walked += d.magnitude;
+            var t = settings.tracks;
+            if (walked < t.strideM || d.sqrMagnitude < 1e-8f) return;
+            walked -= t.strideM; foot ^= 1;
+            var right = Vector3.Cross(Vector3.up, d.normalized);
+            var at = p + right * (foot == 0 ? t.sideM : -t.sideM);
+            Footprint(at);
+        }
+        public void Footprint(Vector3 at)
+        {
+            if (Field.Press(settings.tracks, at.x, at.z) > 0f) Footprints++;
+            Field.WriteAround(at.x, at.z, settings.tracks.radiusM);
+        }
+
+        // ---- the shovel: clear where you stand, heap it to your right ----
+        public void Scoop()
+        {
+            var w = valley.Player.transform; var s = settings.shovel;
+            float vol = Field.Scoop(w.position.x, w.position.z, s.radius, s.scoopShare);
+            var pile = w.position + w.right * s.pileDistance;
+            Field.Pile(pile.x, pile.z, s.pileRadius, vol);
+            Field.WriteAround(w.position.x, w.position.z, s.radius); Field.WriteAround(pile.x, pile.z, s.pileRadius);
+        }
+
+        // ---- the fire ----
+        public void PlaceFire(Vector3 at)
+        {
+            if (!fireGo) MakeFire();
+            at.y = bound.GroundHeight(at.x, at.z);
+            FirePos = at; FireLit = true; BurnSeconds = 0f; fireGo.position = at;
+        }
+        void MakeFire()
+        {
+            fireGo = new GameObject("Fire").transform; fireGo.SetParent(root, false);
+            for (int k = 0; k < 3; k++)
+            {
+                var log = GameObject.CreatePrimitive(PrimitiveType.Cylinder); log.name = "Log"; Destroy(log.GetComponent<Collider>());
+                log.transform.SetParent(fireGo, false); log.transform.localScale = new Vector3(0.12f, 0.45f, 0.12f);
+                log.transform.localRotation = Quaternion.Euler(70f, k * 120f, 0f); log.transform.localPosition = new Vector3(0f, 0.18f, 0f);
+                if (settings.propMaterial) log.GetComponent<Renderer>().sharedMaterial = settings.propMaterial;
+            }
+            fireLight = new GameObject("Fire light").AddComponent<Light>(); fireLight.transform.SetParent(fireGo, false);
+            fireLight.transform.localPosition = new Vector3(0f, 0.6f, 0f); fireLight.type = LightType.Point; fireLight.range = 9f;
+            fireLight.color = new Color(1f, 0.93f, 0.85f); fireLight.shadows = LightShadows.None;
+        }
+
+        // ---- the test wall, across the wind, up the valley from the start ----
+        void PlaceWall()
+        {
+            var w = settings.wall; var s = valley.StartPoint;
+            var c = new Vector3(s.x, 0f, s.z + w.ahead); float yaw = WindDeg;
+            var rot = Quaternion.Euler(0f, yaw, 0f); float lo = float.MaxValue, top = bound.GroundHeight(c.x, c.z) + w.height;
+            for (float t = -0.5f; t <= 0.5f; t += 0.1f) { var q = c + rot * new Vector3(t * w.length, 0f, 0f); lo = Mathf.Min(lo, bound.GroundHeight(q.x, q.z)); }
+            lo -= 0.3f;
+            var wall = WallCollider ? WallCollider.gameObject : GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.name = "Test wall"; wall.transform.SetParent(root, false);
+            wall.transform.SetPositionAndRotation(new Vector3(c.x, (lo + top) * 0.5f, c.z), rot);
+            wall.transform.localScale = new Vector3(w.length, top - lo, w.thickness);
+            if (settings.propMaterial) wall.GetComponent<Renderer>().sharedMaterial = settings.propMaterial;
+            WallCollider = wall.GetComponent<BoxCollider>();
+            Field.SetWall(c, yaw, w.length, w.thickness, top);
+        }
+
+        // ---- the cold ----
+        public Felt.Reading ReadingAt(Vector3 feet) => Felt.At(settings.felt, Weather.AirC, Weather.WindMs, feet.y, ShelterAt(feet), HeatAt(feet + Vector3.up * 1.2f));
+
+        // 0..1: how much of the wind is blocked upwind of a body standing here (rays against the ground and the wall)
+        public float ShelterAt(Vector3 feet)
+        {
+            var f = settings.felt; var g = bound; if (g == null) return 0f;
+            var up = WindToward; var back = new Vector3(-up.x, 0f, -up.y); float sum = 0f; int n = Mathf.Max(1, f.rays);
+            for (int r = 0; r < n; r++)
+            {
+                float a = n == 1 ? 0f : Mathf.Lerp(-f.raySpreadDeg, f.raySpreadDeg, r / (float)(n - 1));
+                var dir = Quaternion.Euler(0f, a, 0f) * back;
+                float best = 0f;
+                foreach (float h in new[] { 0.5f, 1.3f })
+                {
+                    var o = feet + Vector3.up * h; float hit = -1f;
+                    for (float d = 0.5f; d <= f.rayReach; d += 0.5f)
+                    {
+                        var q = o + dir * d; if (!g.Contains(q.x, q.z)) break;
+                        if (g.SurfaceHeight(q.x, q.z) > q.y) { hit = d; break; }
+                    }
+                    if (WallCollider && WallCollider.Raycast(new Ray(o, dir), out var rh, f.rayReach) && (hit < 0f || rh.distance < hit)) hit = rh.distance;
+                    if (hit >= 0f) best = Mathf.Max(best, Mathf.Sqrt(1f - hit / f.rayReach) * (h > 1f ? 1f : 0.6f));
+                }
+                sum += best;
+            }
+            return Mathf.Clamp01(sum / n);
+        }
+
+        public float HeatAt(Vector3 chest)
+        {
+            if (!FireLit) return 0f;
+            var src = FirePos + Vector3.up * 0.5f; float d = Vector3.Distance(src, chest);
+            float h = Felt.FireHeat(settings.fire, d); if (h <= 0f) return 0f;
+            bool blocked = false; var dir = (chest - src).normalized;
+            for (float s = 0.5f; s < d; s += 0.4f) { var q = src + dir * s; if (bound.SurfaceHeight(q.x, q.z) > q.y + 0.05f) { blocked = true; break; } }
+            if (!blocked && WallCollider && WallCollider.Raycast(new Ray(src, dir), out _, d)) blocked = true;
+            return blocked ? h * settings.fire.blockedShare : h;
+        }
+
+        // ---- keys ----
+        void Keys(float rdt)
+        {
+            var kb = Keyboard.current; if (kb == null) return;
+            if (kb.digit1Key.wasPressedThisFrame) Weather.Set(settings.weather, WeatherKind.Calm);
+            if (kb.digit2Key.wasPressedThisFrame) Weather.Set(settings.weather, WeatherKind.Snowfall);
+            if (kb.digit3Key.wasPressedThisFrame) Weather.Set(settings.weather, WeatherKind.Blizzard);
+            if (kb.leftBracketKey.wasPressedThisFrame) WindDeg = Mathf.Repeat(WindDeg - 45f, 360f);
+            if (kb.rightBracketKey.wasPressedThisFrame) WindDeg = Mathf.Repeat(WindDeg + 45f, 360f);
+            if (kb.tKey.wasPressedThisFrame) TimeScale = TimeScale < 5f ? 10f : TimeScale < 30f ? 60f : 1f;
+            if (kb.rKey.wasPressedThisFrame) FreshSnow();
+            if (kb.hKey.wasPressedThisFrame && help) help.enabled = !help.enabled;
+            if (kb.fKey.wasPressedThisFrame) { var w = valley.Player.transform; PlaceFire(w.position + w.forward * 1.8f); }
+            if (kb.qKey.isPressed) { scoopAt -= rdt; if (scoopAt <= 0f) { Scoop(); scoopAt = settings.shovel.scoopSeconds; } } else scoopAt = 0f;
+        }
+
+        // ---- falling snow (the old game's flakes, by value), the weather's fog ----
+        void MakeFlakes()
+        {
+            var g = new GameObject("Falling snow"); g.transform.SetParent(root, false);
+            flakes = g.AddComponent<ParticleSystem>(); flakes.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = flakes.main; main.loop = true; main.playOnAwake = false; main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = 6f; main.startSpeed = 0f; main.maxParticles = 8000;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.14f); main.startColor = new Color(0.92f, 0.94f, 1f, 0.85f);
+            flakeEm = flakes.emission; var sh = flakes.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(40f, 1f, 40f);
+            flakeVel = flakes.velocityOverLifetime; flakeVel.enabled = true; flakeVel.space = ParticleSystemSimulationSpace.World;
+            var r = g.GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.05f; r.lengthScale = 1f;
+            flakeTex = new Texture2D(16, 16, TextureFormat.RGBA32, false);
+            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) { float d = new Vector2(x - 7.5f, y - 7.5f).magnitude / 7.5f; flakeTex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(1f - d * d))); }
+            flakeTex.Apply();
+            flakeMat = settings.flakeMaterial ? new Material(settings.flakeMaterial) : new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            flakeMat.SetTexture("_BaseMap", flakeTex); flakeMat.mainTexture = flakeTex; r.sharedMaterial = flakeMat;
+            flakes.Play();
+        }
+
+        void LateUpdate()
+        {
+            if (Weather == null || !valley || !valley.Ready) return;
+            RenderSettings.fogStartDistance = Weather.Fog.x; RenderSettings.fogEndDistance = Mathf.Max(Weather.Fog.x + 1f, Weather.Fog.y);
+            var cam = valley.Camera ? valley.Camera.Cam : null;
+            if (cam) cam.farClipPlane = Mathf.Max(RenderSettings.fogEndDistance + 5f, 30f);
+            if (hud && cam && hud.worldCamera != cam) hud.worldCamera = cam; // the HUD draws with the view camera (and into the stills)
+            if (flakes)
+            {
+                var p = cam ? cam.transform.position : valley.Player.transform.position;
+                var wind = WindToward * Weather.WindMs * 0.8f;
+                flakes.transform.position = p + Vector3.up * 8f - new Vector3(wind.x, 0f, wind.y) * 2.5f;
+                flakeEm.rateOverTime = Weather.Flakes;
+                flakeVel.x = new ParticleSystem.MinMaxCurve(wind.x - 0.4f, wind.x + 0.4f); flakeVel.z = new ParticleSystem.MinMaxCurve(wind.y - 0.4f, wind.y + 0.4f);
+                flakeVel.y = new ParticleSystem.MinMaxCurve(-1.9f, -1.3f);
+            }
+            if (fireLight) fireLight.intensity = FireLit ? 2.2f + 0.35f * Mathf.PerlinNoise(Time.time * 6f, 0.3f) : 0f;
+        }
+
+        // ---- the screen: one number, its signs, the state ----
+        void MakeHud()
+        {
+            hud = new GameObject("Snow HUD").AddComponent<Canvas>(); hud.transform.SetParent(root, false);
+            hud.renderMode = RenderMode.ScreenSpaceCamera; hud.planeDistance = 0.5f; var cv = hud;
+            var sc = cv.gameObject.AddComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1280f, 720f);
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            big = Label(cv.transform, font, 40, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -18f), new Vector2(600f, 60f));
+            signs = Label(cv.transform, font, 20, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(700f, 30f));
+            info = Label(cv.transform, font, 16, TextAnchor.UpperRight, new Vector2(1f, 1f), new Vector2(-16f, -14f), new Vector2(520f, 60f));
+            help = Label(cv.transform, font, 15, TextAnchor.LowerLeft, new Vector2(0f, 0f), new Vector2(16f, 14f), new Vector2(760f, 60f));
+            help.text = "WASD walk  Shift sprint  mouse look  |  1 calm  2 snowfall  3 blizzard  [ ] turn wind  T time x1/x10/x60\nQ shovel (hold)  F light the fire here  R fresh snow  H hide this";
+        }
+        Text Label(Transform parent, Font font, int size, TextAnchor anchor, Vector2 pivot, Vector2 pos, Vector2 box)
+        {
+            var go = new GameObject("Label"); go.transform.SetParent(parent, false);
+            var t = go.AddComponent<Text>(); t.font = font; t.fontSize = size; t.alignment = anchor; t.color = new Color(0.94f, 0.95f, 0.97f);
+            t.horizontalOverflow = HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow;
+            go.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.6f);
+            var rt = t.rectTransform; rt.anchorMin = rt.anchorMax = pivot; rt.pivot = pivot; rt.anchoredPosition = pos; rt.sizeDelta = box;
+            return t;
+        }
+        static string Deg(float c) => (c < -0.5f ? "−" : "") + Mathf.Abs(Mathf.RoundToInt(c)) + "°";
+        void Hud()
+        {
+            if (!big) return;
+            var r = Now; float tr = Trend, th = settings.felt.trendPerSecond;
+            big.text = "feels like " + Deg(r.FeltC) + (tr > th ? "  ↑" : tr < -th ? "  ↓" : "");
+            var s = new System.Text.StringBuilder();
+            if (r.ChillC > 1f) s.Append("wind −").Append(Mathf.RoundToInt(r.ChillC)).Append("°   ");
+            if (r.Shelter > 0.25f) s.Append("shelter ").Append(Mathf.RoundToInt(r.Shelter * 100f)).Append("%   ");
+            if (r.HeatC > 0.5f) s.Append("fire +").Append(Mathf.RoundToInt(r.HeatC)).Append("°   ");
+            signs.text = s.ToString();
+            info.text = $"{Weather.Kind.ToString().ToLower()}  air {Deg(r.AirC)}  wind {r.WindMs:0} m/s toward {WindDeg:0}°\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm";
+        }
+    }
+}

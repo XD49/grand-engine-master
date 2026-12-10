@@ -1,0 +1,119 @@
+using System;
+using UnityEngine;
+
+namespace GE.Survival.Snow
+{
+    // Every tunable of the S0-SNOW test in one asset. Change it in the Inspector while playing: everything reads it every frame.
+    [CreateAssetMenu(menuName = "Survival/Snow Test Settings", fileName = "SnowTestSettings")]
+    public sealed class SnowTestSettings : ScriptableObject
+    {
+        [Tooltip("Game seconds per real second for the snow, the weather and the fire (T cycles 1, 10, 60)")] [Min(0f)] public float timeScale = 1f;
+        public WeatherSettings weather = new WeatherSettings();
+        public DriftSettings drift = new DriftSettings();
+        public TrackSettings tracks = new TrackSettings();
+        public FireSettings fire = new FireSettings();
+        public FeltSettings felt = new FeltSettings();
+        public ShovelSettings shovel = new ShovelSettings();
+        public WallSettings wall = new WallSettings();
+        [Tooltip("Grey material for the wall and the fire's logs (URP Lit)")] public Material propMaterial;
+        [Tooltip("Falling snow (URP Particles/Unlit)")] public Material flakeMaterial;
+    }
+
+    public enum WeatherKind { Calm = 0, Snowfall = 1, Blizzard = 2 }
+
+    [Serializable]
+    public sealed class WeatherPreset
+    {
+        public string name;
+        [Tooltip("Air temperature on the valley floor, deg C")] public float airC;
+        [Tooltip("Wind speed in the open on the valley floor, m/s")] public float windMs;
+        [Tooltip("New snow, cm per hour of game time")] public float fallCmPerHour;
+        [Tooltip("Fog clear to / full at, m")] public Vector2 fog;
+        [Tooltip("Falling flakes per second")] public float flakes;
+        public WeatherPreset(string n, float air, float wind, float fall, Vector2 fog, float flakes) { name = n; airC = air; windMs = wind; fallCmPerHour = fall; this.fog = fog; this.flakes = flakes; }
+    }
+
+    [Serializable]
+    public sealed class WeatherSettings
+    {
+        public WeatherKind start = WeatherKind.Snowfall;
+        [Tooltip("Real seconds to blend from one weather to the next")] public float blendSeconds = 6f;
+        [Tooltip("The wind blows TOWARD this compass yaw, deg (0 = +z, up the valley; 90 = +x)")] public float windTowardDeg = 90f;
+        public WeatherPreset calm = new WeatherPreset("calm", -12f, 1f, 0f, new Vector2(11f, 77f), 0f);
+        public WeatherPreset snowfall = new WeatherPreset("snowfall", -15f, 5f, 3f, new Vector2(6f, 45f), 900f);
+        public WeatherPreset blizzard = new WeatherPreset("blizzard", -22f, 15f, 8f, new Vector2(1f, 14f), 3500f);
+        public WeatherPreset Get(WeatherKind k) => k == WeatherKind.Calm ? calm : k == WeatherKind.Snowfall ? snowfall : blizzard;
+    }
+
+    [Serializable]
+    public sealed class DriftSettings
+    {
+        [Tooltip("Drift grid: this many ground cells per side make one drift cell (2 = 1 m at 0.5 m cells)")] [Range(1, 4)] public int cellsPerDrift = 2;
+        [Tooltip("Drift steps per real second (each step covers timeScale x its real time)")] [Range(1f, 30f)] public float stepsPerSecond = 6f;
+        [Tooltip("Wind under this speed moves no snow, m/s")] public float thresholdMs = 4f;
+        [Tooltip("Snow the wind can carry: depth-m x m per s, per (m/s over the threshold) cubed")] public float carryPerMs3 = 0.00000075f;
+        [Tooltip("Upwind reach that can shelter a cell, m")] public float shelterReach = 22f;
+        [Tooltip("Upwind horizon angle at which a cell is fully sheltered, deg")] public float shelterFullDeg = 12f;
+        [Tooltip("Wind speeds up on slopes facing it: share per unit rise/run")] public float windwardBoost = 1.6f;
+        [Tooltip("Snow slides when its surface is steeper than this, deg (S0-DIG: 40 refills pits)")] public float reposeDeg = 38f;
+        [Tooltip("Falling snow lands only where the ground is under this slope, deg")] public float fallHoldDeg = 50f;
+        [Tooltip("Share of the snow blown at the wall that stops in front of it; the rest goes over and drops in the lee")] public float wallStayShare = 0.25f;
+        [Tooltip("Ground cells written to the mesh per frame at most (the rest wait; a chunk rebuild costs a few ms)")] [Min(1)] public int chunksPerFrame = 2;
+        [Tooltip("A cell is written to the ground only once its snow changed this much, m")] public float writeStep = 0.01f;
+    }
+
+    [Serializable]
+    public sealed class TrackSettings
+    {
+        [Tooltip("One footprint every this many m walked")] public float strideM = 0.75f;
+        [Tooltip("Footprints sit this far left/right of the path, m")] public float sideM = 0.16f;
+        [Tooltip("Footprint radius, m")] public float radiusM = 0.24f;
+        [Tooltip("Share of the snow depth left under a footprint")] [Range(0f, 1f)] public float keepShare = 0.4f;
+        [Tooltip("A footprint never presses deeper than this, m")] public float maxPressM = 0.45f;
+        [Tooltip("New snow fills a track this many times faster than it lands on open snow")] public float fillFactor = 3f;
+    }
+
+    [Serializable]
+    public sealed class FireSettings
+    {
+        [Tooltip("Melt ring radius when lit, m")] public float startRadius = 0.7f;
+        [Tooltip("The ring grows by this x sqrt(burn minutes), m")] public float growth = 0.5f;
+        public float maxRadius = 3.5f;
+        [Tooltip("Snow melted inside the ring per game minute, m")] public float meltPerMinute = 0.12f;
+        [Tooltip("Heat felt at 1 m from the fire, deg C")] public float heatAt1m = 30f;
+        [Tooltip("No heat felt beyond this, m")] public float heatReach = 7f;
+        [Tooltip("Heat share left when rock or the wall stands between you and the fire")] [Range(0f, 1f)] public float blockedShare = 0.25f;
+    }
+
+    [Serializable]
+    public sealed class FeltSettings
+    {
+        [Tooltip("Air cools this much per m above the valley floor, deg C (a game number, not the real lapse rate)")] public float coolPerM = 0.25f;
+        [Tooltip("Wind grows this share per 10 m above the floor")] public float windPer10m = 0.25f;
+        [Tooltip("Valley floor height, m")] public float floorY = 0f;
+        [Tooltip("Rays cast upwind for shelter")] [Range(1, 9)] public int rays = 5;
+        [Tooltip("Their spread, deg")] public float raySpreadDeg = 40f;
+        [Tooltip("How far a shelter ray looks, m")] public float rayReach = 24f;
+        [Tooltip("Full shelter takes this share of the wind away")] [Range(0f, 1f)] public float shelterCut = 0.85f;
+        [Tooltip("Shown as rising / falling when it moves faster than this, deg per real s")] public float trendPerSecond = 0.05f;
+    }
+
+    [Serializable]
+    public sealed class ShovelSettings
+    {
+        [Tooltip("Cleared radius at your feet, m")] public float radius = 0.6f;
+        [Tooltip("The pile goes this far to your right, m")] public float pileDistance = 1.4f;
+        public float pileRadius = 0.8f;
+        [Tooltip("Real seconds between scoops while Q is held")] public float scoopSeconds = 0.35f;
+        [Tooltip("Share of the snow under the blade taken in one scoop")] [Range(0.1f, 1f)] public float scoopShare = 0.6f;
+    }
+
+    [Serializable]
+    public sealed class WallSettings
+    {
+        public float length = 6f;
+        public float height = 2.2f;
+        public float thickness = 0.3f;
+        [Tooltip("Placed this far up the valley from the start, across the wind")] public float ahead = 14f;
+    }
+}
