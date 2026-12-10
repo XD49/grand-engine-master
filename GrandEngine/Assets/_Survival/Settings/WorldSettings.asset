@@ -61,6 +61,27 @@ MonoBehaviour:
     holeRadius: 1.4
     refreezePerMinute: 0.04
     refreezeSpeed: 1
+  bornSnow:
+    on: 1
+    windFromDeg: 285
+    windMs: 12
+    size: 1000
+    margin: 96
+    blend: 32
+    drift:
+      hours: 4
+      pointsPerCell: 2
+      coarsestCell: 4
+      coarseSteps: 40
+      fineSteps: 4
+      polishHours: 0.05
+      maxDropShare: 0.2
+      maxSteps: 240
+      relaxPasses: 6
+      threads: 1
+      feedUpwindEdge: 0
+      pointPasses: 4
+      pointPassesMax: 30
   stream:
     loadRadius: 128
     unloadRadius: 200
