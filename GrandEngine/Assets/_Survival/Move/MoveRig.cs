@@ -33,6 +33,9 @@ namespace GE.Survival.Move
         public float BoundAt { get; private set; } // real time of the last bind (the checks tell Plays apart by it)
         public bool Ready { get; private set; }
         public bool Snowing; public bool ShowHelp = true; public float TimeScale = 1f;
+        // S0-SNOW-MERGE: Survival_One uses only the body (sinking, packing, prints): no test course, no shuttles, no keys and no
+        // path snowfall of its own (the snow rig's weather falls on the one layer). The scene maker sets it.
+        public bool OneScene;
         public float GameHours { get; private set; }
         public float WorstFrameMs, WorstRebuildMs;
 
@@ -43,9 +46,9 @@ namespace GE.Survival.Move
         {
             if (!settings || !valley || !valley.Ready) return;
             if (valley.Ground != bound) Bind();
-            ReadKeys();
+            if (!OneScene) ReadKeys();
             Autopilot();
-            Weather();
+            if (!OneScene) Weather();
             if (Tall && Tall.isActiveAndEnabled) Tall.Tick(); if (Box && Box.isActiveAndEnabled) Box.Tick(); if (Sledge && Sledge.isActiveAndEnabled) Sledge.Tick();
             WorstFrameMs = Mathf.Max(WorstFrameMs, Time.unscaledDeltaTime * 1000f);
             if (Prints && valley.Camera && valley.Camera.enabled) { var cp = valley.Camera.transform.position; MinCamClear = Mathf.Min(MinCamClear, cp.y - Prints.TopHeight(cp.x, cp.z)); }
@@ -59,8 +62,8 @@ namespace GE.Survival.Move
             Ready = false; bound = valley.Ground; BoundAt = Time.realtimeSinceStartup;
             if (root) Destroy(root.gameObject);
             root = new GameObject("Move").transform; root.SetParent(transform, false);
-            Course = new MoveCourse(valley.Gen, valley.Ground);
-            CourseHash = Course.Stamp();
+            Course = OneScene ? null : new MoveCourse(valley.Gen, valley.Ground);
+            CourseHash = OneScene ? 0u : Course.Stamp();
             var g = valley.Settings.generation;
             Sink = settings.sinkIntoLooseSnow;
             valley.Chunks.SetCollideOnFirm(Sink, false); // Build below rebuilds every chunk anyway
@@ -74,14 +77,18 @@ namespace GE.Survival.Move
             var w = valley.Player;
             PlayerBody = w.GetComponent<MoveBody>() ? w.GetComponent<MoveBody>() : w.gameObject.AddComponent<MoveBody>();
             Plug(PlayerBody, w, settings.player, 0); // the player's walk/sprint/body come from the valley's walker settings (same numbers)
-            Tall = MakeMover(settings.tallWalker, 1, MoveCourse.TallU, settings.tallMaterial);
-            Box = MakeMover(settings.box, 2, MoveCourse.BoxU, settings.boxMaterial);
-            Sledge = MakeMover(settings.sledge, 3, MoveCourse.SledgeU, settings.boxMaterial);
-            // the shuttles wait at the patch until it is visited (key 2, or the checks), so a fresh Play has packed nothing
-            foreach (var sh in new[] { Tall, Box, Sledge }) sh.gameObject.SetActive(false);
+            if (!OneScene)
+            {
+                Tall = MakeMover(settings.tallWalker, 1, MoveCourse.TallU, settings.tallMaterial);
+                Box = MakeMover(settings.box, 2, MoveCourse.BoxU, settings.boxMaterial);
+                Sledge = MakeMover(settings.sledge, 3, MoveCourse.SledgeU, settings.boxMaterial);
+                // the shuttles wait at the patch until it is visited (key 2, or the checks), so a fresh Play has packed nothing
+                foreach (var sh in new[] { Tall, Box, Sledge }) sh.gameObject.SetActive(false);
+            }
             GameHours = 0f; Snowing = false; WorstFrameMs = 0f; WorstRebuildMs = 0f; WorstPrintsMs = 0f; WorstFlushMs = 0f; seenPrints = 0; MinCamClear = float.PositiveInfinity; seenRebuilds = valley.Chunks.Rebuilds;
             look = valley.GetComponentInChildren<SurvivalLook>();
             SetReviewLight(reviewWanted);
+            if (OneScene) { var sp = valley.StartPoint; Place(sp, 0f); Ready = true; Debug.Log("MOVE bound for the one scene (no course)"); return; }
             Spot(1);
             Ready = true;
             Debug.Log($"MOVE course stamped: hash {CourseHash:X8}; lanes z {MoveCourse.LaneZ0}..{MoveCourse.LaneZ1}, ramps from z {MoveCourse.RampZ0}, deep patch z {MoveCourse.PatchZ0}..{MoveCourse.PatchZ1}");
@@ -260,7 +267,7 @@ namespace GE.Survival.Move
         // ---------------- HUD (test only) ----------------
         void OnGUI()
         {
-            if (!Ready || PlayerBody == null) return;
+            if (!Ready || PlayerBody == null || OneScene) return; // Survival_One draws its own help
             var b = PlayerBody; var w = valley.Player;
             GUI.color = Color.white;
             var box = new Rect(12, 12, 470, ShowHelp ? 300 : 190);

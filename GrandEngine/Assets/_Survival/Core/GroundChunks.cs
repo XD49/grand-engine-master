@@ -55,11 +55,42 @@ namespace GE.Survival.Core
                 Rebuild(cx, cz);
             }
             Rebuilds = 0;
-            Data.CellChanged += OnCellChanged;
+            Data.CellChanged += OnCellChanged; Data.RegionChanged += OnRegionChanged;
+        }
+
+        // S0-SNOW-MERGE: a box of points changed at once (the drift, snowfall): mark its chunks (+ one cell around) in one go
+        void OnRegionChanged(int i0, int j0, int i1, int j1)
+        {
+            int cx0 = Mathf.Clamp((i0 - 1) / CellsPerChunk, 0, ChunksX - 1), cx1 = Mathf.Clamp((i1 + 1) / CellsPerChunk, 0, ChunksX - 1);
+            int cz0 = Mathf.Clamp((j0 - 1) / CellsPerChunk, 0, ChunksZ - 1), cz1 = Mathf.Clamp((j1 + 1) / CellsPerChunk, 0, ChunksZ - 1);
+            for (int cz = cz0; cz <= cz1; cz++) for (int cx = cx0; cx <= cx1; cx++) dirty.Add(cz * ChunksX + cx);
+        }
+
+        // S0-SNOW-MERGE: the most chunks rebuilt per frame by LateUpdate (0 = all of them, as before), nearest Focus first.
+        // Flush() (the checks) still rebuilds everything waiting.
+        public int MaxRebuildsPerFrame;
+        public Vector3 Focus;
+        public int Waiting => dirty.Count;
+        readonly List<int> order = new List<int>();
+        public void FlushBudget()
+        {
+            if (MaxRebuildsPerFrame <= 0 || dirty.Count <= MaxRebuildsPerFrame) { Flush(); return; }
+            float t0 = Time.realtimeSinceStartup;
+            order.Clear(); order.AddRange(dirty);
+            float cs = CellsPerChunk * Data.Cell;
+            order.Sort((a, b) => Dist(a, cs).CompareTo(Dist(b, cs)));
+            for (int k = 0; k < MaxRebuildsPerFrame; k++) { int n = order[k]; Rebuild(n % ChunksX, n / ChunksX); Rebuilds++; dirty.Remove(n); }
+            LastRebuildMs = (Time.realtimeSinceStartup - t0) * 1000f;
+        }
+        float Dist(int n, float cs)
+        {
+            float x = Data.Origin.x + (n % ChunksX + 0.5f) * cs - Focus.x, z = Data.Origin.y + (n / ChunksX + 0.5f) * cs - Focus.z;
+            return x * x + z * z;
         }
 
         void OnCellChanged(int i, int j)
         {
+            if (Data.InRegionMark) return; // OnRegionChanged has it
             // a point on a chunk edge belongs to both chunks; its neighbours' normals change too, so mark every chunk within one cell
             for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++)
             {
@@ -81,7 +112,7 @@ namespace GE.Survival.Core
             dirty.Clear();
             LastRebuildMs = (Time.realtimeSinceStartup - t0) * 1000f;
         }
-        void LateUpdate() => Flush();
+        void LateUpdate() => FlushBudget();
 
         void Rebuild(int cx, int cz)
         {
@@ -204,7 +235,7 @@ namespace GE.Survival.Core
 
         void Clear()
         {
-            if (Data != null) Data.CellChanged -= OnCellChanged;
+            if (Data != null) { Data.CellChanged -= OnCellChanged; Data.RegionChanged -= OnRegionChanged; }
             dirty.Clear();
             if (filters != null) foreach (var f in filters) if (f && f.sharedMesh) Destroy(f.sharedMesh);
             if (firmMeshes != null) foreach (var m in firmMeshes) if (m) Destroy(m);

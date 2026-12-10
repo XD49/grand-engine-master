@@ -81,7 +81,7 @@ namespace GE.Survival.Core
             StartPoint = new Vector3(s.x, Ground.SurfaceHeight(s.x, s.y), s.y);
             Player.Place(StartPoint, 0f); Camera.ResetView(0f);
             builtKey = Key(); Ready = true;
-            Debug.Log($"SURV valley seed {g.seed}, cell {g.cellSize} m: {Ground.Nx}x{Ground.Nz} points, generated in {GenerateMs:0} ms, {Chunks.ChunksX * Chunks.ChunksZ} chunks meshed in {MeshMs:0} ms");
+            Debug.Log($"SURV valley seed {g.seed}, cell {g.cellSize} m: {Ground.Nx}x{Ground.Nz} points, generated in {GenerateMs:0} ms, {Chunks.ChunksX * Chunks.ChunksZ} chunks meshed in {MeshMs:0} ms" + (Gen.Born ? $"; snow born drifted: {Gen.BornReport}" : ""));
         }
 
         // the valley ends at the data edge: tall invisible walls a little inside it

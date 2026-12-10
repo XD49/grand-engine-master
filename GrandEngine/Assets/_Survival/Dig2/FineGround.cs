@@ -95,6 +95,18 @@ namespace GE.Survival.Dig2
             SnowField = view; GroundField = ownsGround ? (IDigField)view : new CoarseField(data);
         }
 
+        // S0-SNOW-MERGE (Survival_One): no fine layer at all. Both tools work on the land grid itself, so the snow they move is the
+        // one snow layer in GroundData (loose first, then packed) and there is no second copy. Nothing is ever stored here, so no
+        // land point is hidden, the queries fall through to the grid and Commit() writes nothing.
+        public readonly bool OnGrid;
+        public static FineGround OnTheGrid(GroundData data) => new FineGround(data);
+        FineGround(GroundData data)
+        {
+            Data = data; Div = 1; OwnsGround = false; OnGrid = true;
+            var coarse = new CoarseField(data);
+            SnowField = coarse; GroundField = coarse;
+        }
+
         public static long Key(int fi, int fj) => FieldKey.Of(fi, fj);
         public int MaxFi => (Data.Nx - 1) * Div;
         public int MaxFj => (Data.Nz - 1) * Div;

@@ -38,6 +38,10 @@ namespace GE.Survival.Dig2
         public Dig2Tool Tool = Dig2Tool.Pick;
         public float ShapeRadius;
         public bool UseInput = true, Hold, ShowHelp = true;
+        // S0-SNOW-MERGE (Survival_One): dig the one grid as it is. The valley is not made again (no options, its own settings),
+        // the tools work on the land grid's own snow and ground (FineGround.OnTheGrid), nothing is replayed, the walker's ground
+        // and the camera's snow top stay the scene's, and only the tool keys are read (the scene's rig owns R, H, F-keys, saves).
+        public bool OneGrid;
         public bool HasAimOverride; public Vector3 AimOverride;
         public float Soil, SnowMoved;
         public int Swings, Strikes;
@@ -96,8 +100,12 @@ namespace GE.Survival.Dig2
             if (!settings || !valley) { Debug.LogError("Dig2Rig: settings or valley missing"); enabled = false; return; }
             Big = settings.size.startBig; Mode = settings.level.startMode;
             ShapeRadius = settings.shape.radius * W; reviewOn = settings.reviewLightOnStart;
-            runtimeValley = Instantiate(valley.Settings); // a copy: the cell size changes live, the asset is never written
-            valley.UseSettings(runtimeValley);
+            if (OneGrid) { Option = GroundOption.A; runtimeValley = valley.Settings; } // the scene's own valley, never copied or written
+            else
+            {
+                runtimeValley = Instantiate(valley.Settings); // a copy: the cell size changes live, the asset is never written
+                valley.UseSettings(runtimeValley);
+            }
             root = new GameObject("Dig2").transform; root.SetParent(transform, false);
             toolMat = settings.toolMaterial;
             ringMesh = new Mesh { name = "Aim ring" }; ringMesh.MarkDynamic(); discMesh = new Mesh { name = "Level disc" }; discMesh.MarkDynamic();
@@ -105,7 +113,7 @@ namespace GE.Survival.Dig2
             ring = MeshObject("Aim ring", ringMesh, ringMat); disc = MeshObject("Level cut and fill", discMesh, discMat);
             reachMesh = new Mesh { name = "Stake reach" }; reachMesh.MarkDynamic(); reachMat = new Material(settings.ghostMaterial);
             reach = MeshObject("Stake reach", reachMesh, reachMat);
-            SetOption(settings.startOption);
+            if (!OneGrid) SetOption(settings.startOption);
         }
 
         GameObject MeshObject(string n, Mesh m, Material mat)
@@ -118,13 +126,14 @@ namespace GE.Survival.Dig2
         void OnDestroy()
         {
             if (Time.timeScale == 0f) Time.timeScale = 1f;
-            foreach (var o in new UnityEngine.Object[] { ringMesh, discMesh, ringMat, discMat, reachMesh, reachMat, runtimeValley }) if (o) Destroy(o);
+            foreach (var o in new UnityEngine.Object[] { ringMesh, discMesh, ringMat, discMat, reachMesh, reachMat, OneGrid ? null : runtimeValley }) if (o) Destroy(o);
         }
         void OnDisable() { if (Time.timeScale == 0f) Time.timeScale = 1f; }
 
         // switch the ground option: the valley is made again with that grid and everything done so far is done again on it
         public void SetOption(GroundOption o)
         {
+            if (OneGrid) { Say("one grid: no ground options here"); return; }
             if (Ready && player) { havePose = true; keepPos = player.transform.position; keepYaw = player.transform.eulerAngles.y; keepCamYaw = valley.Camera.Yaw; keepCamPitch = valley.Camera.Pitch; }
             Option = o; Ready = false;
             runtimeValley.generation.cellSize = settings.CellFor(o);
@@ -132,23 +141,23 @@ namespace GE.Survival.Dig2
             valley.Rebuild();
         }
 
-        public void StartOver() { Ops.Clear(); Stake = default; havePose = Ready; if (Ready) { keepPos = player.transform.position; keepYaw = player.transform.eulerAngles.y; keepCamYaw = valley.Camera.Yaw; keepCamPitch = valley.Camera.Pitch; } SetOption(Option); }
+        public void StartOver() { if (OneGrid) { Ops.Clear(); Stake = default; Ready = false; valley.Rebuild(); return; } Ops.Clear(); Stake = default; havePose = Ready; if (Ready) { keepPos = player.transform.position; keepYaw = player.transform.eulerAngles.y; keepCamYaw = valley.Camera.Yaw; keepCamPitch = valley.Camera.Pitch; } SetOption(Option); }
 
         void Bind()
         {
             bound = valley.Ground; BoundAt = Time.realtimeSinceStartup; player = valley.Player;
             if (FineMesh) Destroy(FineMesh.gameObject);
-            Fine = new FineGround(bound, settings.DivFor(Option), Option == GroundOption.C);
+            Fine = OneGrid ? FineGround.OnTheGrid(bound) : new FineGround(bound, settings.DivFor(Option), Option == GroundOption.C);
             var fm = new GameObject("Fine layer"); fm.transform.SetParent(root, false);
             FineMesh = fm.AddComponent<FineMesh>();
-            ApplyLook(false);
+            if (!OneGrid) ApplyLook(false);
             FineMesh.Bind(Fine, valley.Chunks, CurrentLook(), runtimeValley.groundMaterial, settings.snowCoverDepth);
-            player.Ground = new Dig2Ground(Fine);
-            valley.Camera.SnowTop = Fine.SurfaceHeight;
+            if (!OneGrid) { player.Ground = new Dig2Ground(Fine); valley.Camera.SnowTop = Fine.SurfaceHeight; }
             if (!kick) kick = valley.Camera.gameObject.AddComponent<Dig.CameraKick>();
             if (!pick) { pick = MakePick(player.transform); shovel = MakeShovel(player.transform); }
             Soil = 0f; SnowMoved = 0f; Load = 0f; swingT = -1f; throwT = -1f; LevelSet = false; WorstStrikeMs = 0f; WorstFrameMs = 0f;
             var sw = System.Diagnostics.Stopwatch.StartNew();
+            if (OneGrid) Ops.Clear(); // the grid is the record here: nothing is done again
             foreach (var op in Ops) Do(op);
             valley.Chunks.Flush(); FineMesh.Flush();
             ReplayMs = (float)sw.Elapsed.TotalMilliseconds;
@@ -161,7 +170,7 @@ namespace GE.Survival.Dig2
         // ---------------- review light ----------------
         LookSettings CurrentLook() => reviewOn ? (reviewCopy ??= JsonUtility.FromJson<LookSettings>(JsonUtility.ToJson(settings.reviewLook))) : runtimeValley.look;
         public bool ReviewLight => reviewOn;
-        public void SetReviewLight(bool on) { reviewOn = on; if (Ready) ApplyLook(true); }
+        public void SetReviewLight(bool on) { if (OneGrid) return; reviewOn = on; if (Ready) ApplyLook(true); }
         void ApplyLook(bool rehook)
         {
             var ls = CurrentLook(); ls.snowCoverDepth = settings.snowCoverDepth;
@@ -213,19 +222,30 @@ namespace GE.Survival.Dig2
                 if (kb.digit2Key.wasPressedThisFrame) SelectTool(Dig2Tool.Pick);
                 if (kb.digit3Key.wasPressedThisFrame) SelectTool(Dig2Tool.Raise);
                 if (kb.digit4Key.wasPressedThisFrame) SelectTool(Dig2Tool.Level);
-                if (kb.f1Key.wasPressedThisFrame) SetOption(GroundOption.A);
-                if (kb.f2Key.wasPressedThisFrame) SetOption(GroundOption.B);
-                if (kb.f3Key.wasPressedThisFrame) SetOption(GroundOption.C);
                 if (kb.gKey.wasPressedThisFrame) SetBig(!Big);
                 if (kb.tKey.wasPressedThisFrame) { Mode = Mode == LevelMode.Stake ? LevelMode.FirstHit : LevelMode.Stake; LevelSet = false; Say(Mode == LevelMode.Stake ? "level to the stake" : "level to the first hit"); }
                 if (kb.bKey.wasPressedThisFrame) { LargeBrush = !LargeBrush; Say(LargeBrush ? $"large level brush ({settings.level.largeRadius * 2f:0} m)" : "normal level brush"); }
                 if (kb.eKey.wasPressedThisFrame) PlantStake();
-                if (kb.f5Key.wasPressedThisFrame) SaveTo(SavePath);
-                if (kb.f9Key.wasPressedThisFrame) LoadFrom(SavePath);
-                if (kb.rKey.wasPressedThisFrame) StartOver();
-                if (kb.f8Key.wasPressedThisFrame) SetReviewLight(!reviewOn);
-                if (kb.hKey.wasPressedThisFrame) ShowHelp = !ShowHelp;
+                if (!OneGrid) SceneKeys(kb);
             }
+            ReadMouse(mouse, locked);
+        }
+
+        // the Dig scenes' own keys (Survival_One's rig owns these)
+        void SceneKeys(Keyboard kb)
+        {
+            if (kb.f1Key.wasPressedThisFrame) SetOption(GroundOption.A);
+            if (kb.f2Key.wasPressedThisFrame) SetOption(GroundOption.B);
+            if (kb.f3Key.wasPressedThisFrame) SetOption(GroundOption.C);
+            if (kb.f5Key.wasPressedThisFrame) SaveTo(SavePath);
+            if (kb.f9Key.wasPressedThisFrame) LoadFrom(SavePath);
+            if (kb.rKey.wasPressedThisFrame) StartOver();
+            if (kb.f8Key.wasPressedThisFrame) SetReviewLight(!reviewOn);
+            if (kb.hKey.wasPressedThisFrame) ShowHelp = !ShowHelp;
+        }
+
+        void ReadMouse(Mouse mouse, bool locked)
+        {
             if (mouse == null) return;
             float wheel = mouse.scroll.ReadValue().y;
             if (Mathf.Abs(wheel) > 0.01f && locked)
@@ -778,7 +798,7 @@ namespace GE.Survival.Dig2
                 if (!reviewOn) { st.normal.textColor = new Color(0.9f, 0.9f, 0.93f); hi.normal.textColor = Color.white; big.normal.textColor = Color.white; }
             }
             float x = 16f, y = 10f;
-            GUI.Label(new Rect(x, y, 700f, 28f), "Ground " + OptionName(Option), big); y += 30f;
+            GUI.Label(new Rect(x, y, 700f, 28f), "Ground " + (OneGrid ? "one grid (0.5 m)" : OptionName(Option)), big); y += 30f;
             string[] names = { "1 shovel (snow)", "2 pick (ground)", "3 raise", "4 level" };
             for (int k = 0; k < names.Length; k++)
             {

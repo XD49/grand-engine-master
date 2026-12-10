@@ -208,13 +208,13 @@ namespace GE.Survival.Snow.EditorTools
             // ---- tracks: walk 8 s on the floor ----
             r.SetWeatherNow(WeatherKind.Calm);
             var walkFrom = P(new Vector3(gen.Centre(S.z + 30f) - 6f, 0f, S.z + 30f));
-            var before = (float[])f.Depth.Clone();
+            var before = f.DepthSnapshot();
             yield return Stand(walkFrom, 0f);
             int fp0 = r.Footprints; v.Player.Move = new Vector2(0f, 1f); v.Player.Yaw = 0f;
             float until = Time.time + 8f; while (Time.time < until) yield return null;
             v.Player.Move = Vector2.zero; yield return Frames(10);
             float deepest = 0f, avgBefore = 0f; int cnt = 0;
-            for (int n = 0; n < before.Length; n++) { float d = before[n] - f.Depth[n]; if (d > 0.005f) { deepest = Mathf.Max(deepest, d); avgBefore += before[n]; cnt++; } }
+            for (int n = 0; n < before.Length; n++) { float d = before[n] - f.DepthOf(n); if (d > 0.005f) { deepest = Mathf.Max(deepest, d); avgBefore += before[n]; cnt++; } }
             var walkTo = v.Player.transform.position;
             Log($"tracks: walked {Vector3.Distance(walkFrom, walkTo):0.0} m, {r.Footprints - fp0} footprints, {cnt} points pressed, deepest {deepest * 100f:0} cm into snow {avgBefore / Mathf.Max(1, cnt) * 100f:0} cm deep");
             var mid = (walkFrom + walkTo) * 0.5f;
@@ -290,8 +290,8 @@ namespace GE.Survival.Snow.EditorTools
                 if (slope < 8f || slope > 40f) continue;
                 float facing = -(nrm.x * dir.x + nrm.z * dir.y) / Mathf.Max(1e-4f, new Vector2(nrm.x, nrm.z).magnitude); // +1 = faces the wind
                 int n = g.Index(i, j);
-                if (facing > 0.5f) { faceWind += f.Depth[n]; faceWind0 += g.BaseSnowAt(i, j); nw++; }
-                else if (facing < -0.5f) { faceLee += f.Depth[n]; faceLee0 += g.BaseSnowAt(i, j); nl++; }
+                if (facing > 0.5f) { faceWind += f.DepthOf(n); faceWind0 += g.BaseSnowAt(i, j); nw++; }
+                else if (facing < -0.5f) { faceLee += f.DepthOf(n); faceLee0 += g.BaseSnowAt(i, j); nl++; }
             }
             Log($"  slopes 8..40 deg facing the wind ({nw} points): {faceWind0 / Mathf.Max(1, nw) * 100:0} -> {faceWind / Mathf.Max(1, nw) * 100:0} cm; facing away ({nl}): {faceLee0 / Mathf.Max(1, nl) * 100:0} -> {faceLee / Mathf.Max(1, nl) * 100:0} cm");
         }

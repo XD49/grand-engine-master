@@ -48,15 +48,15 @@ namespace GE.Survival.Snow
     public sealed class WeatherState
     {
         public WeatherKind Kind { get; private set; }
-        public float AirC, WindMs, FallCmPerHour, Flakes; public Vector2 Fog;
+        public float AirC, WindMs, FallCmPerHour, Flakes, NightSwing = 1f, ClearSky; public Vector2 Fog;
         WeatherPreset from; float t = 1f;
 
         public WeatherState(WeatherSettings s, WeatherKind k) { Kind = k; Snap(s.Get(k)); }
-        void Snap(WeatherPreset p) { AirC = p.airC; WindMs = p.windMs; FallCmPerHour = p.fallCmPerHour; Fog = p.fog; Flakes = p.flakes; }
+        void Snap(WeatherPreset p) { AirC = p.airC; WindMs = p.windMs; FallCmPerHour = p.fallCmPerHour; Fog = p.fog; Flakes = p.flakes; NightSwing = p.nightSwing; ClearSky = p.clearSky; }
         public void Set(WeatherSettings s, WeatherKind k)
         {
             if (k == Kind) return;
-            from = new WeatherPreset("now", AirC, WindMs, FallCmPerHour, Fog, Flakes); Kind = k; t = 0f;
+            from = new WeatherPreset("now", AirC, WindMs, FallCmPerHour, Fog, Flakes, NightSwing, ClearSky); Kind = k; t = 0f;
         }
         public void Force(WeatherSettings s, WeatherKind k) { Kind = k; from = null; t = 1f; Snap(s.Get(k)); }
         public void Update(WeatherSettings s, float realDt)
@@ -66,6 +66,7 @@ namespace GE.Survival.Snow
             t = Mathf.Min(1f, t + realDt / Mathf.Max(0.01f, s.blendSeconds)); float e = Mathf.SmoothStep(0f, 1f, t);
             AirC = Mathf.Lerp(from.airC, to.airC, e); WindMs = Mathf.Lerp(from.windMs, to.windMs, e);
             FallCmPerHour = Mathf.Lerp(from.fallCmPerHour, to.fallCmPerHour, e); Fog = Vector2.Lerp(from.fog, to.fog, e); Flakes = Mathf.Lerp(from.flakes, to.flakes, e);
+            NightSwing = Mathf.Lerp(from.nightSwing, to.nightSwing, e); ClearSky = Mathf.Lerp(from.clearSky, to.clearSky, e);
         }
         public static Vector2 Toward(float yawDeg) { float r = yawDeg * Mathf.Deg2Rad; return new Vector2(Mathf.Sin(r), Mathf.Cos(r)); }
     }
