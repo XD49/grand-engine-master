@@ -41,6 +41,7 @@ namespace GE.Survival.Core
         // edge cells (the snow beyond the window is moving too), so the window's edge is not scoured; what reaches an open DOWNWIND
         // side goes out to the snow beyond instead of being lost. All false = a closed grid (the generator, Survival_Snow).
         public bool OpenXMin, OpenXMax, OpenZMin, OpenZMax;
+        public bool[] Hole;                 // WORLD-DRIFT SEAM: cells (also Blocked) that take no snow at all: the fine window
         public float CameInOverEdge, WentOutOverEdge;   // snow let in / passed out over open edges (m of depth x cells), for the checks
         // per edge cell, m of depth of one cell, the last step: In* came in over the UPWIND open edge (index j for the X edge, i for
         // the Z edge), Out* went out over the DOWNWIND open edge. SnowField takes In from the snow beyond upwind and gives Out to the
@@ -300,6 +301,22 @@ namespace GE.Survival.Core
             float stay = 0f;
             if (wx > 0f && tx >= 0 && tx < Nx && Blocked[Index(tx, j)]) stay += wx * skeep;
             if (wz > 0f && tz >= 0 && tz < Nz && Blocked[Index(i, tz)]) stay += wz * skeep;
+            // WORLD-DRIFT SEAM: a HOLE (the fine window, inside the coarse valley drift) takes nothing: what heads into it stops here
+            if (Hole != null)
+            {
+                bool hx = wx > 0f && tx >= 0 && tx < Nx && Hole[Index(tx, j)], hz = wz > 0f && tz >= 0 && tz < Nz && Hole[Index(i, tz)];
+                if (hx || hz)
+                {
+                    float px = hx ? 0f : wx, pz = hz ? 0f : wz, w = px + pz;
+                    stay = 0f; // a hole side keeps all; the other side's wall share still applies
+                    if (hx) stay += wx; else if (tx >= 0 && tx < Nx && Blocked[Index(tx, j)]) stay += wx * skeep;
+                    if (hz) stay += wz; else if (tz >= 0 && tz < Nz && Blocked[Index(i, tz)]) stay += wz * skeep;
+                    float sentH = qout * Mathf.Max(0f, 1f - stay);
+                    Snow[k] = Mathf.Max(0f, Snow[k] + (qin - sentH) * dt / Cell);
+                    if (w > 0f) Pass(k, i, j, tx, tz, sentH, px / w, pz / w, dt);
+                    return;
+                }
+            }
             float sent = qout * (1f - stay);
             Snow[k] = Mathf.Max(0f, Snow[k] + (qin - sent) * dt / Cell);
             Pass(k, i, j, tx, tz, sent, wx, wz, dt);

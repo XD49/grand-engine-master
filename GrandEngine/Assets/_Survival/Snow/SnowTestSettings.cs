@@ -11,6 +11,7 @@ namespace GE.Survival.Snow
         [Tooltip("Game seconds per real second for the snow, the weather and the fire (T cycles 1, 10, 60)")] [Min(0f)] public float timeScale = 1f;
         public WeatherSettings weather = new WeatherSettings();
         public DriftSettings drift = new DriftSettings();
+        public ValleyDriftSettings valley = new ValleyDriftSettings(); // WORLD-DRIFT SEAM
         public TrackSettings tracks = new TrackSettings();
         public FireSettings fire = new FireSettings();
         public FeltSettings felt = new FeltSettings();
