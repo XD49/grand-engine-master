@@ -1,0 +1,521 @@
+using System.Collections.Generic;
+using GE.Survival.Core;
+using GE.Survival.Fire;
+using GE.Survival.One;
+using GE.Survival.Snow;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace GE.Survival.FireScene
+{
+    // S0-FIRE stage 2: the scene Survival_Fire. Survival_One (one valley, one grid, Move + Dig + Snow, the day clock) plus the fire
+    // rules of stage 1 (Burn, OilSpill, Spread), wired to the world:
+    //   the snow under a fire is the one snow grid (GridFireSnow): its melt pit shows, the walker and the drift see the same snow;
+    //   the fire's heat goes into "feels like" through SnowRig.ExtraHeat (lee side, windward side, ground in between);
+    //   the wind at a fire is the weather's wind, its shelter the same ground rays the body's shelter uses (dig a pit, raise a wall);
+    //   snowfall wets the fire and the wood lying in the open; spread is Spread.Catches between every burning thing and every piece;
+    //   the fire shows its state itself (FireView: flame, coals' glow, smoke, steam, soot, dark wet wood). No gauges; I = debug only.
+    // The start: dusk, beside a fire in embers, a few damp branches round it, a dead tree 40 m off, the wind rising.
+    [DefaultExecutionOrder(5100)] // after OneRig: the light, the clock and the help line are set; this goes on top
+    public sealed class FireRig : MonoBehaviour
+    {
+        [SerializeField] OneRig one;
+        [SerializeField] FireSceneSettings settings;
+        public void EditorSet(OneRig o, FireSceneSettings s) { one = o; settings = s; } // the scene maker only
+
+        public sealed class Lying { public FuelPiece P; public Transform T; public string Kind; }
+        public sealed class WorldFire { public Burn B; public FireView V; public float Shelter; public bool Spot; public Transform Stones; }
+        public sealed class WorldSpill { public OilSpill S; public Transform Pool; public FireView V; }
+
+        public readonly List<WorldFire> Fires = new List<WorldFire>();
+        public readonly List<Lying> Wood = new List<Lying>();
+        public readonly List<WorldSpill> Spills = new List<WorldSpill>();
+        public readonly List<Lying> Hands = new List<Lying>();
+        public int Matches; public float OilL, Hurt, HurtNow, SceneS; public int Chops; public bool TreeDown;
+        public Vector3 TreeAt { get; private set; }
+        public Vector3 PlateAt { get; private set; }
+        public Vector3 FireAt { get; private set; }
+        public string LastSay { get; private set; } = "";
+        public bool InputOn = true, DebugShown;
+        public FireSceneSettings Settings => settings;
+        public BurnSettings B => settings.burn;
+        public OneRig One => one;
+        public bool Ready => one && one.Ready && bound != null && bound == one.Valley.Ground;
+
+        public const string FireHelp =
+            "FIRE   F pick up a piece / chop the dead tree (hold)   X put one in the fire   Q lay one down here   C strike a match\n" +
+            "V throw a shovel of snow on the fire   L lay a new fire place (Shift+L on stones)   O pour oil   K shoot   I fire readout";
+
+        SnowRig Snow => one.Snow;
+        GroundData bound; GridFireSnow gsnow; Transform root, tree, plate; System.Random rng; float chopAt, spreadAt, sayUntil, shelterAt;
+        Text sayText, handsText, debugText; Image hurtFlash; bool helpSet; Material woodLit, stoneMat, plateMat, oilMat;
+
+        void Start()
+        {
+            if (!one || !settings) { Debug.LogError("FireRig: needs the OneRig and its settings"); enabled = false; return; }
+            one.OwnFireKey = false;
+            if (one.Snow) { one.Snow.OwnFire = false; one.Snow.ExtraHeat = HeatAtChest; }
+            root = new GameObject("Fire scene").transform; root.SetParent(transform, false);
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            woodLit = new Material(lit) { color = settings.wetWood }; stoneMat = new Material(lit) { color = new Color(0.32f, 0.32f, 0.33f) };
+            plateMat = new Material(lit) { color = new Color(0.45f, 0.47f, 0.5f) }; plateMat.SetFloat("_Metallic", 0.8f);
+            oilMat = new Material(lit) { color = new Color(0.03f, 0.03f, 0.03f) }; oilMat.SetFloat("_Smoothness", 0.9f);
+            MakeHud();
+        }
+
+        void OnDestroy() { foreach (var m in new[] { woodLit, stoneMat, plateMat, oilMat }) if (m) Destroy(m); }
+
+        // ---------------- the start ----------------
+        public void Setup()
+        {
+            bound = one.Valley.Ground; gsnow = new GridFireSnow(Snow.Field); rng = new System.Random(settings.seed);
+            for (int k = root.childCount - 1; k >= 0; k--) Destroy(root.GetChild(k).gameObject);
+            Fires.Clear(); Wood.Clear(); Spills.Clear(); Hands.Clear();
+            Matches = B.startMatches; OilL = settings.canL; Hurt = HurtNow = 0f; Chops = 0; TreeDown = false; SceneS = 0f;
+
+            var ds = one.DaySettings.clock;
+            one.Clock.Set(DayClock.DayS(ds) - DayClock.TurnS(ds) - settings.startBeforeDuskS);
+            Snow.SetWeatherNow(WeatherKind.Calm); Snow.Weather.WindAdd = settings.windStartMs;
+
+            // the fire in embers ahead of the player, on the nearest grid point (its pit is centred on the grid)
+            var p = one.Valley.Player.transform; var fwd = p.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 0.01f ? fwd.normalized : Vector3.forward;
+            var fa = Snap(p.position + fwd * settings.fireAhead);
+            var f = AddFire(fa, false, true);
+            f.B.CoalsKg = settings.startCoalsKg; f.B.Kw = settings.startKw;
+            f.B.Add(FuelPiece.Wood(settings.branch.x * 0.4f, settings.branch.y, settings.dampWet)); // a half-burned damp stub
+            f.B.Step(B, 0.02f, new FireWeather(Snow.Weather.WindMs), gsnow);
+            FireAt = f.V.transform.position;
+
+            // damp branches and twigs lying round it
+            for (int k = 0; k < settings.dampBranches + settings.dampTwigs; k++)
+            {
+                float a = (float)rng.NextDouble() * Mathf.PI * 2f, r = Mathf.Lerp(settings.lyingRing.x, settings.lyingRing.y, (float)rng.NextDouble());
+                bool twig = k >= settings.dampBranches; var size = twig ? settings.twig : settings.branch;
+                Drop(new Vector3(fa.x + Mathf.Cos(a) * r, 0f, fa.z + Mathf.Sin(a) * r), FuelPiece.Wood(size.x, size.y, settings.dampWet * (0.85f + 0.3f * (float)rng.NextDouble())), twig ? "twig" : "branch");
+            }
+
+            // the dead tree, toward the middle of the valley, and the metal plate across from it
+            var g = bound; var mid = new Vector3(g.Origin.x + g.SizeX / 2f, 0f, g.Origin.y + g.SizeZ / 2f);
+            var dir = mid - fa; dir.y = 0f; dir = dir.sqrMagnitude > 1f ? dir.normalized : fwd;
+            TreeAt = Inside(fa + dir * settings.treeDistance, 8f); MakeTree(TreeAt);
+            var side = Vector3.Cross(Vector3.up, dir);
+            PlateAt = Inside(fa + side * settings.plateDistance, 5f); MakePlate(PlateAt);
+
+            // the player beside the fire, facing it
+            var stand = fa - fwd * 1.5f;
+            one.Move.Place(new Vector3(stand.x, g.SurfaceHeight(stand.x, stand.z), stand.z), Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg);
+            Say("a fire in embers. night is coming.");
+        }
+
+        Vector3 Snap(Vector3 at) { bound.Nearest(at.x, at.z, out int i, out int j); var q = bound.PointAt(i, j); return q; }
+        Vector3 Inside(Vector3 at, float margin)
+        {
+            var g = bound; at.x = Mathf.Clamp(at.x, g.Origin.x + margin, g.Origin.x + g.SizeX - margin); at.z = Mathf.Clamp(at.z, g.Origin.y + margin, g.Origin.y + g.SizeZ - margin);
+            at.y = g.SurfaceHeight(at.x, at.z); return at;
+        }
+        Vector3 OnSurface(Vector3 at) { at.y = bound.SurfaceHeight(at.x, at.z); return at; }
+
+        public WorldFire AddFire(Vector3 at, bool stones, bool spot)
+        {
+            at = Snap(at);
+            var f = new WorldFire { B = new Burn(new Vector2(at.x, at.z), stones), Spot = spot };
+            f.V = FireView.Make(root, settings, "Fire " + Fires.Count); f.V.transform.position = at;
+            if (stones)
+            {
+                f.Stones = new GameObject("Stones").transform; f.Stones.SetParent(f.V.transform, false);
+                for (int k = 0; k < 8; k++)
+                {
+                    var s = GameObject.CreatePrimitive(PrimitiveType.Sphere); s.name = "Stone"; Destroy(s.GetComponent<Collider>());
+                    s.GetComponent<Renderer>().sharedMaterial = stoneMat; s.transform.SetParent(f.Stones, false);
+                    float a = k * Mathf.PI / 4f; s.transform.localPosition = new Vector3(Mathf.Cos(a) * 0.55f, 0.05f, Mathf.Sin(a) * 0.55f);
+                    s.transform.localScale = new Vector3(0.28f, 0.18f, 0.24f);
+                }
+            }
+            Fires.Add(f); return f;
+        }
+
+        public Lying Drop(Vector3 at, FuelPiece p, string kind)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder); go.name = kind; Destroy(go.GetComponent<Collider>());
+            go.GetComponent<Renderer>().material = woodLit; go.transform.SetParent(root, false);
+            float len = kind == "log" ? 0.9f : kind == "branch" ? 0.55f : 0.25f, th = Mathf.Max(0.02f, p.Cm / 100f * 1.4f);
+            go.transform.localScale = new Vector3(th, len * 0.5f, th);
+            go.transform.rotation = Quaternion.Euler(90f, (float)rng.NextDouble() * 360f, 0f);
+            at = OnSurface(at); go.transform.position = at + Vector3.up * th * 0.5f;
+            var l = new Lying { P = p, T = go.transform, Kind = kind }; Wood.Add(l); Tint(l); return l;
+        }
+        void Tint(Lying l) => l.T.GetComponent<Renderer>().material.color = Color.Lerp(settings.dryWood, settings.wetWood, Mathf.Clamp01(l.P.Wet / 0.6f));
+
+        void MakeTree(Vector3 at)
+        {
+            tree = GameObject.CreatePrimitive(PrimitiveType.Cylinder).transform; tree.name = "Dead tree"; tree.SetParent(root, false);
+            tree.GetComponent<Renderer>().sharedMaterial = woodLit; tree.localScale = new Vector3(0.4f, 3.5f, 0.4f); tree.position = at + Vector3.up * 3.2f;
+            for (int k = 0; k < 4; k++)
+            {
+                var b = GameObject.CreatePrimitive(PrimitiveType.Cylinder).transform; b.name = "Dead branch"; Destroy(b.GetComponent<Collider>());
+                b.GetComponent<Renderer>().sharedMaterial = woodLit; b.SetParent(tree, false);
+                b.localScale = new Vector3(0.25f, 0.18f, 0.25f); b.localPosition = new Vector3(0f, 0.1f + 0.18f * k, 0f);
+                b.localRotation = Quaternion.Euler(55f, k * 97f, 0f); b.localPosition += b.localRotation * Vector3.up * 0.15f;
+            }
+        }
+        void MakePlate(Vector3 at)
+        {
+            var post = GameObject.CreatePrimitive(PrimitiveType.Cylinder).transform; post.name = "Post"; post.SetParent(root, false);
+            post.GetComponent<Renderer>().sharedMaterial = woodLit; post.localScale = new Vector3(0.08f, 0.7f, 0.08f); post.position = at + Vector3.up * 0.7f;
+            plate = GameObject.CreatePrimitive(PrimitiveType.Cube).transform; plate.name = "Metal plate"; plate.SetParent(root, false);
+            plate.GetComponent<Renderer>().sharedMaterial = plateMat; plate.localScale = new Vector3(0.7f, 0.5f, 0.03f);
+            plate.position = at + Vector3.up * 1.55f; var to = FireAt - at; to.y = 0f; plate.rotation = Quaternion.LookRotation(to.sqrMagnitude > 0.01f ? to : Vector3.forward);
+        }
+
+        // ---------------- the frame ----------------
+        void Update()
+        {
+            if (!one || !one.Ready || one.Clock == null) return;
+            if (bound != one.Valley.Ground) Setup();
+            if (!helpSet && Snow.HelpReady) { Snow.SetHelp(OneRig.Help.Replace("F fire here", "") + "\n" + FireHelp); helpSet = true; }
+            float rdt = Time.deltaTime, gdt = rdt * Snow.TimeScale;
+            if (InputOn) Keys(rdt);
+            Step(gdt);
+            Show(rdt);
+            Hud();
+        }
+
+        // one world step of gdt game seconds (the play check calls it too)
+        public void Step(float gdt)
+        {
+            if (gdt <= 0f || bound == null) return;
+            SceneS += gdt;
+            Snow.Weather.WindAdd = Mathf.Lerp(settings.windStartMs, settings.windRiseToMs, Mathf.Clamp01(SceneS / Mathf.Max(1f, settings.windRiseS)));
+            float wind = Snow.Weather.WindMs, fall = Snow.Weather.FallCmPerHour / 3600f; // fresh snow ~100 kg/m3: 1 cm = 1 kg/m2 of water
+            var toward = Snow.WindToward;
+            bool rays = Time.unscaledTime >= shelterAt; if (rays) shelterAt = Time.unscaledTime + 0.25f;
+
+            for (int k = Fires.Count - 1; k >= 0; k--)
+            {
+                var f = Fires[k];
+                if (rays) f.Shelter = Snow.ShelterAt(FirePos(f));
+                f.B.Step(B, gdt, new FireWeather(wind, f.Shelter, fall), gsnow);
+                // a spread-made fire that has burned out goes; the fire places the player made stay
+                if (!f.Spot && !f.B.Alive && f.B.Pieces.Count == 0) { Destroy(f.V.gameObject); Fires.RemoveAt(k); }
+            }
+            foreach (var sp in Spills)
+            {
+                foreach (var f in Fires) if (!sp.S.Lit && f.B.Size >= FireSize.Small && Vector2.Distance(f.B.At, sp.S.At) <= sp.S.Radius + 0.3f) sp.S.LightByFlame();
+                sp.S.Step(B, gdt);
+            }
+
+            // the wood lying about: snowfall wets it in the open; the heat at its spot dries it (Burn.DryBeside)
+            foreach (var l in Wood)
+            {
+                var xz = new Vector2(l.T.position.x, l.T.position.z); float heat = HeatAt(xz, 1f);
+                if (fall > 0f) l.P.Water += fall * settings.pieceCatchM2 * gdt;
+                Burn.DryBeside(B, ref l.P, heat, gdt);
+            }
+            foreach (var h in Hands) Burn.DryBeside(B, ref h.P, HeatAt(PlayerXZ, 1f), gdt);
+
+            // spread (rule 6): every burning thing against every piece lying near it, and a burning spill under a fire's wood
+            if (Time.unscaledTime >= spreadAt) { spreadAt = Time.unscaledTime + settings.spreadEveryS; Spread_(); }
+
+            // rule 8: standing in a flame or a burning spill
+            var pp = PlayerXZ; HurtNow = 0f;
+            foreach (var f in Fires) HurtNow += f.B.HurtPerS(B, Vector2.Distance(pp, f.B.At));
+            foreach (var sp in Spills) if (sp.S.Lit && sp.S.Covers(pp)) HurtNow += B.hurtPerKw * 10f;
+            Hurt += HurtNow * gdt;
+        }
+
+        void Spread_()
+        {
+            for (int k = Wood.Count - 1; k >= 0; k--)
+            {
+                var l = Wood[k]; var xz = new Vector2(l.T.position.x, l.T.position.z);
+                float best = 0f; WorldFire into = null;
+                foreach (var f in Fires)
+                {
+                    if (!f.B.Alive || f.B.Kw <= 0f) continue; float d = Vector2.Distance(xz, f.B.At);
+                    if (d < 4f && Spread.Catches(B, f.B.Kw, d, l.P)) { best = Mathf.Max(best, f.B.Kw); if (d <= B.baseRadius + 0.3f) into = f; }
+                }
+                foreach (var sp in Spills)
+                {
+                    if (!sp.S.Lit) continue; float d = Mathf.Max(0f, Vector2.Distance(xz, sp.S.At) - sp.S.Radius);
+                    if (d < 4f && Spread.Catches(B, sp.S.Kw, d, l.P)) best = Mathf.Max(best, sp.S.Kw);
+                }
+                if (best <= 0f) continue;
+                Wood.RemoveAt(k); Destroy(l.T.gameObject);
+                if (into != null) { into.B.Add(l.P); continue; }
+                var nf = AddFire(l.T.position, false, false); nf.B.Add(l.P);
+                var q = nf.B.Pieces[0]; q.Lit = true; nf.B.Pieces[0] = q; nf.B.Kw = B.matchKw;
+                Say($"the {l.Kind} caught");
+            }
+            foreach (var sp in Spills)
+            {
+                if (!sp.S.Lit) continue;
+                foreach (var f in Fires)
+                {
+                    float d = Mathf.Max(0f, Vector2.Distance(f.B.At, sp.S.At) - sp.S.Radius); if (d > 3f) continue;
+                    for (int i = 0; i < f.B.Pieces.Count; i++) { var p = f.B.Pieces[i]; if (!p.Lit && Spread.Catches(B, sp.S.Kw, d, p)) { p.Lit = true; f.B.Pieces[i] = p; } }
+                }
+            }
+        }
+
+        // ---------------- heat: the one heat field ----------------
+        // felt heat (deg C) at a point from every fire and burning spill; openShare < 1 when ground stands between
+        public float HeatAt(Vector2 xz, float openShare)
+        {
+            float h = 0f, wind = Snow.Weather.WindMs; var toward = Snow.WindToward;
+            foreach (var f in Fires) if (f.B.Kw > 0f) h += f.B.HeatAt(B, xz, toward, wind, 0f, openShare);
+            foreach (var sp in Spills) if (sp.S.Lit && sp.S.Kw > 0f) h += SpillHeat(sp.S, xz);
+            return h;
+        }
+        float SpillHeat(OilSpill s, Vector2 xz)
+        {
+            float kw = s.Kw, reach = B.reachPerSqrtKw * Mathf.Sqrt(kw), d = Mathf.Max(0f, Vector2.Distance(xz, s.At) - s.Radius);
+            if (d >= reach) return 0f; float t = 1f - d / reach; return Mathf.Min(B.heatMaxC, kw * B.heatCPerKw) * t * t;
+        }
+        // SnowRig.ExtraHeat: the heat at the player's chest, ground between the fire and the chest cuts it
+        float HeatAtChest(Vector3 chest)
+        {
+            if (bound == null) return 0f;
+            float h = 0f, wind = Snow.Weather.WindMs; var toward = Snow.WindToward; var xz = new Vector2(chest.x, chest.z);
+            float blocked = Snow.Settings.fire.blockedShare;
+            foreach (var f in Fires)
+            {
+                if (f.B.Kw <= 0f) continue; var src = FirePos(f) + Vector3.up * 0.5f;
+                h += f.B.HeatAt(B, xz, toward, wind, 0f, Open(src, chest) ? 1f : blocked);
+            }
+            foreach (var sp in Spills) if (sp.S.Lit) h += SpillHeat(sp.S, xz);
+            return h;
+        }
+        bool Open(Vector3 a, Vector3 b)
+        {
+            var d = b - a; float len = d.magnitude; if (len < 0.5f) return true; d /= len;
+            for (float s = 0.5f; s < len; s += 0.4f) { var q = a + d * s; if (bound.SurfaceHeight(q.x, q.z) > q.y + 0.05f) return false; }
+            return true;
+        }
+
+        public Vector3 FirePos(WorldFire f) => new Vector3(f.B.At.x, bound.SurfaceHeight(f.B.At.x, f.B.At.y), f.B.At.y);
+        Vector2 PlayerXZ { get { var p = one.Valley.Player.transform.position; return new Vector2(p.x, p.z); } }
+
+        // ---------------- what the player does (the keys, and the play check) ----------------
+        public WorldFire NearestFire(Vector2 xz, float within)
+        {
+            WorldFire best = null; float bd = within;
+            foreach (var f in Fires) { float d = Vector2.Distance(xz, f.B.At); if (d <= bd) { bd = d; best = f; } }
+            return best;
+        }
+
+        public bool PickUp()
+        {
+            if (Hands.Count >= settings.handsHold) { Say("hands full"); return false; }
+            var pp = PlayerXZ; Lying best = null; float bd = settings.reachM;
+            foreach (var l in Wood) { float d = Vector2.Distance(pp, new Vector2(l.T.position.x, l.T.position.z)); if (d <= bd) { bd = d; best = l; } }
+            if (best == null) return false;
+            Wood.Remove(best); best.T.gameObject.SetActive(false); Hands.Add(best); Say(Describe(best)); return true;
+        }
+
+        public bool IntoFire()
+        {
+            if (Hands.Count == 0) { Say("nothing in your hands"); return false; }
+            var f = NearestFire(PlayerXZ, settings.fireReachM); if (f == null) { Say("no fire in reach"); return false; }
+            var l = Hands[Hands.Count - 1]; Hands.RemoveAt(Hands.Count - 1); f.B.Add(l.P); Destroy(l.T.gameObject); return true;
+        }
+
+        public bool LayDown()
+        {
+            if (Hands.Count == 0) return false;
+            var p = one.Valley.Player.transform; var l = Hands[Hands.Count - 1]; Hands.RemoveAt(Hands.Count - 1);
+            var at = OnSurface(p.position + p.forward * 0.7f); l.T.gameObject.SetActive(true);
+            l.T.position = at + Vector3.up * l.T.localScale.x * 0.5f; Wood.Add(l); return true;
+        }
+
+        public Burn.LightResult StrikeMatch()
+        {
+            var f = NearestFire(PlayerXZ, settings.fireReachM);
+            if (f == null) { Say("no fire place in reach"); return Burn.LightResult.NoDryTinder; }
+            var r = f.B.Strike(B, ref Matches, new FireWeather(Snow.Weather.WindMs, f.Shelter));
+            Say(r == Burn.LightResult.Lit ? $"the match took  ({Matches} left)" : r == Burn.LightResult.BlownOut ? $"the wind took the match  ({Matches} left)" :
+                r == Burn.LightResult.NoDryTinder ? $"the match burned down, nothing dry to catch  ({Matches} left)" : r == Burn.LightResult.NoMatches ? "no matches left" : "it is burning");
+            return r;
+        }
+
+        public float ThrowSnow()
+        {
+            var p = one.Valley.Player.transform; var f = NearestFire(PlayerXZ, 3f);
+            // the shovel takes from the deepest snow in reach, not only under the boots (the ground by a fire is often scoured or melted bare)
+            float bx = p.position.x, bz = p.position.z, bd = Snow.Field.DepthAt(bx, bz), c = Snow.Field.Data.Cell;
+            for (float dz = -settings.reachM; dz <= settings.reachM; dz += c)
+                for (float dx = -settings.reachM; dx <= settings.reachM; dx += c)
+                {
+                    if (dx * dx + dz * dz > settings.reachM * settings.reachM) continue;
+                    float x = p.position.x + dx, z = p.position.z + dz;
+                    if (f != null && Vector2.Distance(new Vector2(x, z), f.B.At) < B.baseRadius + 0.5f) continue; // not out of the fire's own pit
+                    float d = Snow.Field.DepthAt(x, z); if (d > bd + 0.02f) { bd = d; bx = x; bz = z; }
+                }
+            float vol = Snow.Field.Scoop(bx, bz, settings.throwScoopR, settings.throwShare), kg = vol * settings.throwDensity;
+            if (vol <= 0f) { Say("no snow here"); return 0f; }
+            if (f != null) { f.B.ThrowSnow(B, kg); Say("hiss"); }
+            else { var at = p.position + p.forward * 1.5f; Snow.Field.Pile(at.x, at.z, 0.6f, vol); }
+            return kg;
+        }
+
+        public WorldFire NewFirePlace(bool stones)
+        {
+            var p = one.Valley.Player.transform; var f = AddFire(p.position + p.forward * settings.newFireAhead, stones, true);
+            Say(stones ? "a fire place on stones" : "a fire place"); return f;
+        }
+
+        public void PourOil()
+        {
+            if (OilL <= 0f) { Say("the can is empty"); return; }
+            float l = Mathf.Min(OilL, settings.pourL); OilL -= l;
+            var p = one.Valley.Player.transform; var at = OnSurface(p.position + p.forward * 1.2f); var xz = new Vector2(at.x, at.z);
+            var f = NearestFire(xz, B.baseRadius + 0.4f);
+            if (f != null) { f.B.PourOil(l); Say($"oil on the fire  ({OilL:0.#} l left)"); return; }
+            PourOilAt(at, l);
+            Say($"oil on the ground  ({OilL:0.#} l left)");
+        }
+        public WorldSpill PourOilAt(Vector3 at, float litres)
+        {
+            var xz = new Vector2(at.x, at.z);
+            foreach (var sp in Spills) if (sp.S.Covers(xz)) { sp.S.Pour(B, litres); return sp; }
+            var fire = NearestFire(xz, 1.2f);
+            var s = new OilSpill(B, xz, litres, Snow.Field.DepthAt(at.x, at.z) > B.bareM, fire != null && fire.B.PoolKg > 0.5f);
+            var pool = GameObject.CreatePrimitive(PrimitiveType.Cylinder).transform; pool.name = "Oil"; Destroy(pool.GetComponent<Collider>());
+            pool.GetComponent<Renderer>().sharedMaterial = oilMat; pool.SetParent(root, false);
+            var w = new WorldSpill { S = s, Pool = pool, V = FireView.Make(root, settings, "Oil fire") }; Spills.Add(w); return w;
+        }
+
+        // K: one shot where the camera looks. A bullet never lights oil itself; off metal or stone it may throw a spark (rule 7)
+        public bool Shoot(Ray ray, out string what)
+        {
+            what = "nothing";
+            Vector3 hit; Surface surf;
+            if (Physics.Raycast(ray, out var rh, settings.shotRangeM, ~0, QueryTriggerInteraction.Ignore))
+            {
+                hit = rh.point; var n = rh.collider.name;
+                surf = n == "Metal plate" ? Surface.Metal : n == "Dead tree" || n == "Post" ? Surface.Wood : Surface.Snow;
+                if (rh.collider.transform == one.Valley.Player.transform) return false;
+            }
+            else if (!GroundHit(ray, out hit)) return false;
+            else surf = Snow.Field.DepthAt(hit.x, hit.z) > B.bareM ? Surface.Snow : Surface.Ground;
+            what = surf.ToString().ToLower();
+            bool spark = Spread.ShotSparks(B, surf, (float)rng.NextDouble());
+            if (!spark) { Say($"the shot hit {what}"); return false; }
+            int litN = 0; var xz = new Vector2(hit.x, hit.z);
+            foreach (var sp in Spills)
+                if (hit.y - bound.SurfaceHeight(hit.x, hit.z) < 2.5f && Vector2.Distance(xz, sp.S.At) <= sp.S.Radius + settings.sparkReachM && sp.S.LightBySpark(B)) litN++;
+            Say(litN > 0 ? "a spark off the " + what + "  - the oil caught" : "a spark off the " + what);
+            return litN > 0;
+        }
+        bool GroundHit(Ray r, out Vector3 at)
+        {
+            for (float d = 0.5f; d < settings.shotRangeM; d += 0.25f) { at = r.GetPoint(d); if (!bound.Contains(at.x, at.z)) break; if (bound.SurfaceHeight(at.x, at.z) >= at.y) return true; }
+            at = default; return false;
+        }
+
+        // F by the dead tree: one blow of the axe. The first blows knock down dry twigs; the last fells it into dry wood
+        public bool Chop()
+        {
+            if (TreeDown) return false;
+            var pp = PlayerXZ; if (Vector2.Distance(pp, new Vector2(TreeAt.x, TreeAt.z)) > 2.6f) return false;
+            Chops++;
+            var dry = settings.deadWet; float a0 = (float)rng.NextDouble() * 6.28f;
+            Vector3 Around(float r) { float a = a0 + (float)rng.NextDouble() * 6.28f; return TreeAt + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r); }
+            if (Chops <= settings.twigBlows) { Drop(Around(1.2f), FuelPiece.Wood(settings.twig.x, settings.twig.y, dry), "twig"); Say("a dry twig fell"); }
+            else Say("chop");
+            if (Chops < settings.chopsToFell) return true;
+            TreeDown = true;
+            var down = (new Vector3(pp.x, TreeAt.y, pp.y) - TreeAt); down.y = 0f; down = down.sqrMagnitude > 0.01f ? -down.normalized : Vector3.forward;
+            tree.position = TreeAt + down * 3.3f + Vector3.up * 0.25f; tree.rotation = Quaternion.FromToRotation(Vector3.up, down);
+            var gives = settings.treeGives;
+            for (int k = 0; k < gives.x; k++) Drop(Around(1.5f + k * 0.4f), FuelPiece.Wood(settings.twig.x, settings.twig.y, dry), "twig");
+            for (int k = 0; k < gives.y; k++) Drop(TreeAt + down * (1.5f + k * 1.2f) + Vector3.Cross(Vector3.up, down) * 0.8f, FuelPiece.Wood(settings.branch.x, settings.branch.y, dry), "branch");
+            for (int k = 0; k < gives.z; k++) Drop(TreeAt + down * (1f + k * 1.6f), FuelPiece.Wood(settings.log.x, settings.log.y, dry), "log");
+            Say("the dead tree is down: dry wood");
+            return true;
+        }
+
+        void Keys(float rdt)
+        {
+            var kb = Keyboard.current; if (kb == null) return;
+            if (kb.fKey.wasPressedThisFrame) { chopAt = settings.chopEveryS; if (!Chop()) PickUp(); }
+            else if (kb.fKey.isPressed && !TreeDown) { chopAt -= rdt; if (chopAt <= 0f) { chopAt = settings.chopEveryS; Chop(); } }
+            if (kb.xKey.wasPressedThisFrame) IntoFire();
+            if (kb.qKey.wasPressedThisFrame) LayDown();
+            if (kb.cKey.wasPressedThisFrame) StrikeMatch();
+            if (kb.vKey.wasPressedThisFrame) ThrowSnow();
+            if (kb.lKey.wasPressedThisFrame) NewFirePlace(kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed);
+            if (kb.oKey.wasPressedThisFrame) PourOil();
+            if (kb.kKey.wasPressedThisFrame) { var c = one.Valley.Camera.Cam.transform; Shoot(new Ray(c.position, c.forward), out _); }
+            if (kb.iKey.wasPressedThisFrame) DebugShown = !DebugShown;
+        }
+
+        // ---------------- showing it ----------------
+        void Show(float rdt)
+        {
+            float wind = Snow.Weather.WindMs; var toward = Snow.WindToward;
+            foreach (var f in Fires)
+            {
+                float wet = 0f, kg = f.B.WoodKg; foreach (var p in f.B.Pieces) wet += p.Wet * p.Kg; wet = kg > 0f ? wet / kg : 0f;
+                f.V.Show(f.B.Looks(B), f.B.Kw, f.B.Pieces.Count, wet, kg, FirePos(f), toward, f.B.WindAtFire, rdt);
+            }
+            foreach (var sp in Spills)
+            {
+                var at = OnSurface(new Vector3(sp.S.At.x, 0f, sp.S.At.y)); float r = sp.S.Radius;
+                sp.Pool.gameObject.SetActive(sp.S.Litres > 0.01f); sp.Pool.position = at + Vector3.up * 0.01f; sp.Pool.localScale = new Vector3(r * 2f, 0.005f, r * 2f);
+                var look = new Burn.Look { FlameM = sp.S.Lit ? B.flameHPerSqrtKw * Mathf.Sqrt(Mathf.Min(sp.S.Kw, 400f)) : 0f, Smoke = sp.S.Lit ? 1f : 0f, Soot = 1f };
+                sp.V.Show(look, sp.S.Lit ? Mathf.Min(sp.S.Kw, 200f) : 0f, 0, 0f, 0f, at, toward, wind, rdt);
+            }
+            if (Time.frameCount % 15 == 0) foreach (var l in Wood) Tint(l);
+        }
+
+        public void Say(string m) { LastSay = m; sayUntil = Time.unscaledTime + 4f; Debug.Log("FIRE " + m); }
+
+        void MakeHud()
+        {
+            var c = new GameObject("Fire HUD").AddComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 50; c.transform.SetParent(root.parent, false);
+            var cs = c.gameObject.AddComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(1280, 720);
+            hurtFlash = new GameObject("Hurt").AddComponent<Image>(); hurtFlash.transform.SetParent(c.transform, false);
+            var hr = hurtFlash.rectTransform; hr.anchorMin = Vector2.zero; hr.anchorMax = Vector2.one; hr.offsetMin = hr.offsetMax = Vector2.zero; hurtFlash.color = new Color(0.8f, 0.1f, 0.05f, 0f); hurtFlash.raycastTarget = false;
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            sayText = Label(c.transform, font, 22, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -78f), new Vector2(900f, 40f));
+            handsText = Label(c.transform, font, 16, TextAnchor.LowerRight, new Vector2(1f, 0f), new Vector2(-16f, 70f), new Vector2(600f, 60f));
+            debugText = Label(c.transform, font, 15, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(16f, -16f), new Vector2(560f, 300f));
+        }
+        Text Label(Transform parent, Font font, int size, TextAnchor anchor, Vector2 pivot, Vector2 pos, Vector2 box)
+        {
+            var t = new GameObject("Text").AddComponent<Text>(); t.transform.SetParent(parent, false); t.font = font; t.fontSize = size; t.alignment = anchor;
+            t.color = new Color(0.92f, 0.92f, 0.92f, 0.95f); t.raycastTarget = false; t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var sh = t.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0f, 0f, 0f, 0.6f);
+            var r = t.rectTransform; r.anchorMin = r.anchorMax = pivot; r.pivot = pivot; r.anchoredPosition = pos; r.sizeDelta = box; return t;
+        }
+
+        string Describe(Lying l) => $"{l.Kind}, {(l.P.Wet > B.burnWet ? (l.P.Wet > 0.4f ? "wet" : "damp") : "dry")}";
+
+        void Hud()
+        {
+            if (!sayText) return;
+            sayText.text = Time.unscaledTime < sayUntil ? LastSay : "";
+            var h = new System.Text.StringBuilder();
+            if (Hands.Count > 0) { h.Append("in hands: "); for (int k = 0; k < Hands.Count; k++) h.Append(k > 0 ? ", " : "").Append(Describe(Hands[k])); h.Append('\n'); }
+            h.Append($"matches {Matches}   oil {OilL:0.#} l");
+            handsText.text = h.ToString();
+            hurtFlash.color = new Color(0.8f, 0.1f, 0.05f, Mathf.Clamp01(HurtNow * 0.04f));
+            debugText.enabled = DebugShown;
+            if (!DebugShown) return;
+            var f = NearestFire(PlayerXZ, 50f); var d = new System.Text.StringBuilder("FIRE READOUT (debug, I)\n");
+            if (f != null)
+            {
+                var b = f.B;
+                d.Append($"size {b.Size}  {b.Kw:0.0} kW  losing to: {b.Fading}\n");
+                d.Append($"gross {b.GrossKw:0.0}  drying -{b.DryKw:0.0}  snow -{b.SnowKw:0.0}  wind -{b.WindLossKw:0.0}  pool -{b.PoolLossKw:0.0} kW\n");
+                d.Append($"wind at fire {b.WindAtFire:0.0} m/s (open {Snow.Weather.WindMs:0.0}, shelter {f.Shelter:0.00})\n");
+                d.Append($"wood {b.WoodKg:0.00} kg in {b.Pieces.Count} pieces, {b.LitCount} lit, water {b.WaterKg:0.00} kg\n");
+                d.Append($"coals {b.CoalsKg:0.000} kg  pool {b.PoolKg:0.0} kg  sunk {b.SinkM * 100f:0} cm  snow under {Snow.Field.DepthAt(b.At.x, b.At.y) * 100f:0} cm  base {(b.HasBase ? "stones" : "none")}\n");
+                d.Append($"heat at 1 m {b.HeatC(B):0} C, reach {b.Reach(B):0.0} m\n");
+            }
+            d.Append($"fires {Fires.Count}  spills {Spills.Count}  hurt {Hurt:0}  wind added {Snow.Weather.WindAdd:0.0} m/s");
+            debugText.text = d.ToString();
+        }
+    }
+}

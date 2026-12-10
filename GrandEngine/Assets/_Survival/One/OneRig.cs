@@ -35,6 +35,7 @@ namespace GE.Survival.One
         public SnowRig Snow => snow;
         public bool InputOn = true;      // the play check turns the keys off
         public bool ShowHelp = true;
+        public bool OwnFireKey = true;   // S0-FIRE stage 2: Survival_Fire's rig takes F
         public bool Ready => valley && valley.Ready && move && move.Ready && dig && dig.Ready && snow && snow.Field != null;
 
         public const string Help =
@@ -131,7 +132,7 @@ namespace GE.Survival.One
             if (kb.leftBracketKey.wasPressedThisFrame) TurnWind(-45f);
             if (kb.rightBracketKey.wasPressedThisFrame) TurnWind(45f);
             if (kb.yKey.wasPressedThisFrame) NextTime();
-            if (kb.fKey.wasPressedThisFrame) { var w = valley.Player.transform; snow.PlaceFire(w.position + w.forward * 1.8f); }
+            if (OwnFireKey && kb.fKey.wasPressedThisFrame) { var w = valley.Player.transform; snow.PlaceFire(w.position + w.forward * 1.8f); }
             if (kb.rKey.wasPressedThisFrame) StartOver();
             if (kb.hKey.wasPressedThisFrame) { ShowHelp = !ShowHelp; snow.HelpShown = ShowHelp; }
             if (Clock != null)
@@ -164,7 +165,7 @@ namespace GE.Survival.One
             snow.Field.ResetClocks();
             move.Place(r.Player, r.Yaw);
             snow.SetWeatherNow((WeatherKind)r.Weather); snow.WindDeg = r.WindDeg; snow.TimeScale = r.TimeScale;
-            if (r.FireLit) snow.PlaceFire(r.FirePos);
+            if (r.FireLit && snow.OwnFire) snow.PlaceFire(r.FirePos);
             if (Clock != null) { Clock.Set(r.ClockT); Clock.Paused = r.ClockPaused; }
             return "loaded (debug save)";
         }

@@ -1,0 +1,72 @@
+using GE.Survival.Fire;
+using UnityEngine;
+
+namespace GE.Survival.FireScene
+{
+    // S0-FIRE stage 2: the numbers of the Survival_Fire scene. The fire's own rules are BurnSettings (stage 1, Coder 3);
+    // everything here is the scene around them: the start, the wood lying about, the dead tree, the oil, the grey-box looks.
+    [CreateAssetMenu(menuName = "Survival/Fire scene settings")]
+    public sealed class FireSceneSettings : ScriptableObject
+    {
+        public BurnSettings burn = new BurnSettings();
+
+        [Header("The start: dusk, beside a fire in embers, wind rising")]
+        [Tooltip("Game seconds before the evening turn the scene starts at")] public float startBeforeDuskS = 60f;
+        [Tooltip("Glowing coals in the dying fire, kg")] public float startCoalsKg = 0.35f;
+        [Tooltip("The fire's output at the start, kW (embers)")] public float startKw = 1f;
+        [Tooltip("The fire from the player's start, m")] public float fireAhead = 2.5f;
+        [Tooltip("The wind at the start, m/s (on top of the calm weather's own)")] public float windStartMs = 0f;
+        [Tooltip("The wind it rises to, m/s (on top of the weather's own)")] public float windRiseToMs = 7f;
+        [Tooltip("Game seconds the wind takes to rise")] public float windRiseS = 360f;
+
+        [Header("Wood (kg, cm thick, water / wood)")]
+        public Vector3 twig = new Vector3(0.05f, 0.4f, 0f);
+        public Vector3 branch = new Vector3(0.4f, 2.5f, 0f);
+        public Vector3 log = new Vector3(2f, 8f, 0f);
+        [Tooltip("Wetness of the branches lying round the fire (damp: over the burn limit, they must dry first)")] public float dampWet = 0.42f;
+        [Tooltip("Damp branches round the fire")] public int dampBranches = 5;
+        [Tooltip("Damp twigs round the fire")] public int dampTwigs = 3;
+        [Tooltip("Lying wood is spread this far from the fire, m")] public Vector2 lyingRing = new Vector2(2.5f, 7f);
+        [Tooltip("Pieces the hands carry at once")] public int handsHold = 4;
+        [Tooltip("Pick up within this, m")] public float reachM = 2f;
+        [Tooltip("Put into the fire within this of its middle, m")] public float fireReachM = 2f;
+        [Tooltip("Snowfall caught by a piece lying in the open, m2")] public float pieceCatchM2 = 0.04f;
+
+        [Header("The dead tree (the axe)")]
+        [Tooltip("From the fire, m")] public float treeDistance = 40f;
+        [Tooltip("Axe blows to fell it")] public int chopsToFell = 6;
+        [Tooltip("Real seconds between blows (holding F)")] public float chopEveryS = 0.9f;
+        [Tooltip("Dead standing wood is dry: water / wood")] public float deadWet = 0.12f;
+        [Tooltip("What the felled tree gives: twigs, branches, logs")] public Vector3Int treeGives = new Vector3Int(4, 4, 3);
+        [Tooltip("Each of the first blows knocks down one dry twig")] public int twigBlows = 2;
+
+        [Header("Oil and the metal plate")]
+        [Tooltip("Oil in the can, litres")] public float canL = 3f;
+        [Tooltip("Litres poured per press of O")] public float pourL = 1f;
+        [Tooltip("The plate from the fire, m")] public float plateDistance = 10f;
+        [Tooltip("A shot reaches this far, m")] public float shotRangeM = 60f;
+        [Tooltip("A spark lights oil within this of where the shot struck, m (beyond the spill's edge)")] public float sparkReachM = 1.5f;
+        public int seed = 11;
+
+        [Header("Snow on the fire (V)")]
+        [Tooltip("Scoop radius, m")] public float throwScoopR = 0.5f;
+        [Tooltip("Share of the snow in the scoop taken")] public float throwShare = 0.6f;
+        [Tooltip("Snow density for the thrown snow, kg/m3")] public float throwDensity = 200f;
+
+        [Header("New fire place (L; Shift+L with a base of stones)")]
+        [Tooltip("Lay a new fire this far ahead, m")] public float newFireAhead = 1.8f;
+
+        [Header("Looks (grey box: the fire shows its state, no gauges)")]
+        public Color flameColor = new Color(1f, 0.55f, 0.18f);
+        public Color coalHot = new Color(1f, 0.35f, 0.08f);
+        public Color coalCold = new Color(0.12f, 0.1f, 0.09f);
+        public Color smokeColor = new Color(0.55f, 0.55f, 0.56f, 0.55f);
+        public Color sootColor = new Color(0.05f, 0.05f, 0.05f, 0.8f);
+        public Color steamColor = new Color(0.95f, 0.96f, 1f, 0.55f);
+        public Color wetWood = new Color(0.22f, 0.18f, 0.15f);
+        public Color dryWood = new Color(0.5f, 0.4f, 0.3f);
+        [Tooltip("Point light per kW^0.5")] public float lightPerSqrtKw = 0.9f;
+        public float smokeRate = 18f, steamRate = 40f;
+        [Tooltip("Real seconds between spread checks")] public float spreadEveryS = 0.5f;
+    }
+}
