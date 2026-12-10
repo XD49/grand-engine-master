@@ -33,7 +33,16 @@ namespace GE.Survival.Dig2
     }
 
     // The land grid as a field (options A and B dig it directly).
-    public sealed class CoarseField : IDigField
+    // LEVEL-PACK: a snow field that knows loose from packed snow (the one grid). Fields without it (the old fine benches) keep the
+    // old level rule (the snow is thrown aside).
+    public interface IPackField
+    {
+        float Loose(long k);
+        float Packed(long k);
+        void ShiftSnow(long k, float dLoose, float dPacked);
+    }
+
+    public sealed class CoarseField : IDigField, IPackField
     {
         readonly GroundData d;
         public CoarseField(GroundData data) { d = data; }
@@ -59,6 +68,9 @@ namespace GE.Survival.Dig2
         public void AddGround(long k, float v) => d.ChangeGround(FieldKey.A(k), FieldKey.B(k), v);
         public void AddSnow(long k, float v) => d.ChangeSnow(FieldKey.A(k), FieldKey.B(k), v);
         public bool Edited(long k) => d.EditAt(FieldKey.A(k), FieldKey.B(k)).Ground != 0f;
+        public float Loose(long k) => d.LooseAt(FieldKey.A(k), FieldKey.B(k));
+        public float Packed(long k) => d.PackedAt(FieldKey.A(k), FieldKey.B(k));
+        public void ShiftSnow(long k, float dLoose, float dPacked) => d.ShiftSnow(FieldKey.A(k), FieldKey.B(k), dLoose, dPacked);
     }
 
     // The fine edit layer: a grid Div times finer than the land grid that exists only where something was edited (a sparse
