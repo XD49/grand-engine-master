@@ -86,8 +86,8 @@ namespace GE.Survival.Dig2.EditorTools
 
         static SurvivalValley V => Object.FindAnyObjectByType<SurvivalValley>();
         static Dig2Rig R => Object.FindAnyObjectByType<Dig2Rig>();
-        static IEnumerator Wait(int n) { for (int k = 0; k < n; k++) yield return null; }
-        static IEnumerator WaitSec(float s) { float t = Time.realtimeSinceStartup + s; while (Time.realtimeSinceStartup < t) yield return null; }
+        internal static IEnumerator Wait(int n) { for (int k = 0; k < n; k++) yield return null; }
+        internal static IEnumerator WaitSec(float s) { float t = Time.realtimeSinceStartup + s; while (Time.realtimeSinceStartup < t) yield return null; }
 
         static IEnumerator Switch(GroundOption o, bool keepOps = false)
         {
@@ -99,14 +99,15 @@ namespace GE.Survival.Dig2.EditorTools
         }
 
         // test prep only (not an op): no snow within r of c
-        static void Bare(Dig2Rig rig, Vector2 c, float r)
+        internal static void Bare(Dig2Rig rig, Vector2 c, float r)
         {
             var f = rig.Fine.SnowField; var pts = new List<FieldPoint>(); f.Near(c, r, pts);
             foreach (var p in pts) { float s = f.Snow(p.Key); if (s > 0f) f.AddSnow(p.Key, -s - 0.01f); }
             rig.Fine.Commit(); rig.Valley.Chunks.Flush(); rig.FineMesh.Flush(); Physics.SyncTransforms();
         }
 
-        static void Shot(string name, Vector3 at, Vector3 lookAt)
+        static void Shot(string name, Vector3 at, Vector3 lookAt) => Shot(name, at, lookAt, Stills);
+        internal static void Shot(string name, Vector3 at, Vector3 lookAt, string dir)
         {
             var v = V; var cam = v.Camera.Cam;
             v.Camera.enabled = false; cam.transform.position = at; cam.transform.LookAt(lookAt);
@@ -116,12 +117,12 @@ namespace GE.Survival.Dig2.EditorTools
             var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
             var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply();
             RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
-            File.WriteAllBytes(Stills + name + ".png", tex.EncodeToPNG()); Object.DestroyImmediate(tex);
+            File.WriteAllBytes(dir + name + ".png", tex.EncodeToPNG()); Object.DestroyImmediate(tex);
             v.Camera.enabled = true;
             Debug.Log($"DIG2 still {name}");
         }
 
-        static string Hash(SurvivalValley v)
+        internal static string Hash(SurvivalValley v)
         {
             var g = v.Ground; unchecked
             {
@@ -130,7 +131,7 @@ namespace GE.Survival.Dig2.EditorTools
             }
         }
 
-        static Vector2? Find(GroundData g, float r, float minSlope, float maxSlope, Vector2? awayFrom = null, float minAway = 0f, float zFrom = 20f)
+        internal static Vector2? Find(GroundData g, float r, float minSlope, float maxSlope, Vector2? awayFrom = null, float minAway = 0f, float zFrom = 20f)
         {
             for (float z = zFrom; z < 180f; z += 2f) for (float x = g.Origin.x + 10f; x < g.Origin.x + g.SizeX - 10f; x += 2f)
             {
@@ -145,7 +146,7 @@ namespace GE.Survival.Dig2.EditorTools
         }
 
         // the ground's profile along x through c: centre depth below the made ground, and the width where it is 5 cm or more dug
-        static void Profile(Dig2Rig rig, Vector2 c, out float depth, out float width)
+        internal static void Profile(Dig2Rig rig, Vector2 c, out float depth, out float width)
         {
             var f = rig.Fine; depth = 0f; float x0 = float.MaxValue, x1 = float.MinValue;
             for (float dx = -1.2f; dx <= 1.2f; dx += 0.02f)
@@ -155,7 +156,7 @@ namespace GE.Survival.Dig2.EditorTools
             }
             width = x1 > x0 ? x1 - x0 : 0f;
         }
-        static float MadeGround(Dig2Rig rig, float x, float z)
+        internal static float MadeGround(Dig2Rig rig, float x, float z)
         {
             var d = rig.Fine.Data; float fx = Mathf.Clamp((x - d.Origin.x) / d.Cell, 0f, d.Nx - 1.0001f), fz = Mathf.Clamp((z - d.Origin.y) / d.Cell, 0f, d.Nz - 1.0001f);
             int i = (int)fx, j = (int)fz; float u = fx - i, v = fz - j;

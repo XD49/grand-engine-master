@@ -53,14 +53,49 @@ namespace GE.Survival.Dig2
         }
 
         // ---------------- SNOW: the shovel ----------------
-        // One scoop: takes up to `depth` of snow at the centre (bowl `bowl`, volume-true), throws it to `throwDir` (a heap).
+        // S0-DIG-2: one scoop thrown to `throwDir` at throwDistance (kept for the S0-DIG-2 checks and tests).
         public static Plan Shovel(IDigField snow, Vector2 c, Vector2 throwDir, ShovelSettings s)
         {
-            var p = new Plan();
-            TakeSnow(snow, c, s.radius, s.depth, s.bowl, p);
-            p.PileAt = c + throwDir.normalized * s.throwDistance;
-            Pile(snow, p.PileAt, s.pileRadius, p.SnowTaken, p);
+            var p = Scoop(snow, c, s.radius, s.depth, s.bowl, float.MaxValue);
+            var t = Throw(snow, c + throwDir.normalized * s.throwDistance, p.SnowTaken, s.pileRadius);
+            p.Deltas.AddRange(t.Deltas); p.SnowPiled = t.SnowPiled; p.PileAt = t.PileAt;
             return p;
+        }
+
+        // S0-DIG-3, press: one scoop onto the blade. Takes up to `depth` at the centre under a bowl of radius R (volume-true), but
+        // never more than `room` m3 (what the blade still holds): then the scoop is shallower. The snow is on the blade (p.SnowTaken).
+        public static Plan Scoop(IDigField snow, Vector2 c, float R, float depth, float bowl, float room)
+        {
+            var p = new Plan();
+            if (room <= 1e-5f) return p;
+            float full = depth * BowlVolume(R, bowl);
+            TakeSnow(snow, c, R, depth * Mathf.Min(1f, room / Mathf.Max(1e-6f, full)), bowl, p);
+            return p;
+        }
+
+        // S0-DIG-3, release: what is on the blade lands as a heap at `at` (ThrowPoint gives it: the crosshair, at most 3 m away).
+        public static Plan Throw(IDigField snow, Vector2 at, float volume, float pileRadius)
+        {
+            var p = new Plan { PileAt = at };
+            Pile(snow, at, pileRadius, volume, p);
+            return p;
+        }
+
+        // where a throw lands: the aim point if it is within maxDist (flat) of the body, else maxDist along the way to it;
+        // no aim (sky, nothing hit) = maxDist straight ahead
+        public static Vector2 ThrowPoint(Vector2 body, bool hasAim, Vector2 aim, Vector2 forward, float maxDist)
+        {
+            var d = hasAim ? aim - body : forward.normalized * maxDist;
+            if (d.sqrMagnitude < 1e-6f) d = forward.normalized * 0.5f;
+            return body + Vector2.ClampMagnitude(d, maxDist);
+        }
+
+        // S0-DIG-3: the hit point of a swing is the crosshair AT THE IMPACT (the player turns during the swing). False = nothing in
+        // reach then (the swing whiffs).
+        public static bool ImpactPoint(Vector3 chest, bool hasAim, Vector3 aimNow, float reach, out Vector3 at)
+        {
+            at = aimNow;
+            return hasAim && Vector3.Distance(chest, aimNow) <= reach;
         }
 
         // takes snow under a bowl of the given radius/depth, volume-true; adds to p.SnowTaken
@@ -100,6 +135,10 @@ namespace GE.Survival.Dig2
         // One heavy swing. The snow at the aim takes its share of the swing first (thrown aside, a heap); what is left bites the
         // ground: a rounded chunk of `depth` x hardness at the centre, volume-true on any grid. depthOverride > 0 replaces depth.
         public static Plan Pick(IDigField ground, IDigField snow, Vector2 c, Vector2 throwDir, PickSettings s, float depthOverride = -1f)
+            => Pick(ground, snow, c, throwDir, s, s.radius, depthOverride > 0f ? depthOverride : s.depth);
+
+        // S0-DIG-3: the same with the bite's radius and depth given (the big sizes: x2 wide, x2 deep = ~8x the volume)
+        public static Plan Pick(IDigField ground, IDigField snow, Vector2 c, Vector2 throwDir, PickSettings s, float radius, float biteDepth)
         {
             var p = new Plan();
             float snowHere = SnowAt(snow, c);
@@ -107,14 +146,14 @@ namespace GE.Survival.Dig2
             if (snowHere > 0.005f)
             {
                 // the swing bursts the snow over the whole bite (up to what it can move) and throws it aside
-                TakeSnow(snow, c, s.radius + 0.1f, Mathf.Min(s.snowEatsBite, snowHere + 0.05f), 0.35f, p);
-                p.PileAt = c + throwDir.normalized * (s.radius + 0.75f);
-                Pile(snow, p.PileAt, 0.6f, p.SnowTaken, p);
+                TakeSnow(snow, c, radius + 0.1f, Mathf.Min(s.snowEatsBite, snowHere + 0.05f), 0.35f, p);
+                p.PileAt = c + throwDir.normalized * (radius + 0.75f);
+                Pile(snow, p.PileAt, Mathf.Max(0.6f, radius * 1.1f), p.SnowTaken, p);
             }
             if (p.GroundShare <= 0.02f) { p.SnowOnly = true; return p; }
 
-            float depth = (depthOverride > 0f ? depthOverride : s.depth) * p.GroundShare;
-            float a = ground.Spacing * ground.Spacing, Rs = SampleRadius(s.radius, ground.Spacing);
+            float depth = biteDepth * p.GroundShare;
+            float a = ground.Spacing * ground.Spacing, Rs = SampleRadius(radius, ground.Spacing);
             ground.Near(c, Rs, near); float sum = 0f, wRock = 0f;
             foreach (var q in near)
             {
@@ -122,7 +161,7 @@ namespace GE.Survival.Dig2
                 if (s.Hardness(ground.Kind(q.Key)) <= 0f) wRock += w;
             }
             if (sum <= 0f) return p;
-            float scale = BowlVolume(s.radius, s.bowl) / (sum * a);
+            float scale = BowlVolume(radius, s.bowl) / (sum * a);
             foreach (var q in near)
             {
                 float w = Bowl(Vector2.Distance(new Vector2(q.X, q.Z), c), Rs, s.bowl); if (w <= 0f) continue;
@@ -140,9 +179,13 @@ namespace GE.Survival.Dig2
 
         // ---------------- RAISE and LEVEL (with the carried soil) ----------------
         public static Plan Raise(IDigField ground, Vector2 c, float R, ShapeSettings s, PickSettings lim, float soil)
+            => Raise(ground, c, R, s.raiseVolume, lim, soil);
+
+        // S0-DIG-3: the same with the volume per swing given (the big sizes: x2 wide, x2 high = 8x)
+        public static Plan Raise(IDigField ground, Vector2 c, float R, float volume, PickSettings lim, float soil)
         {
             var p = new Plan();
-            float a = ground.Spacing * ground.Spacing, Rs = SampleRadius(R, ground.Spacing), want = Mathf.Min(s.raiseVolume, soil);
+            float a = ground.Spacing * ground.Spacing, Rs = SampleRadius(R, ground.Spacing), want = Mathf.Min(volume, soil);
             if (soil <= 1e-6f) { p.NoSoil = true; return p; }
             ground.Near(c, Rs, near); float sum = 0f;
             foreach (var q in near) if (lim.Hardness(ground.Kind(q.Key)) > 0f) sum += Bowl(Vector2.Distance(new Vector2(q.X, q.Z), c), Rs, 1f);
@@ -155,7 +198,7 @@ namespace GE.Survival.Dig2
                 if (add <= 1e-5f) { p.Limited++; continue; }
                 p.Add(ground, q.Key, add, 0f); p.SoilSpent += add * a;
             }
-            p.NoSoil = soil < s.raiseVolume;
+            p.NoSoil = soil < volume;
             return p;
         }
 
@@ -163,11 +206,12 @@ namespace GE.Survival.Dig2
         public static Plan Level(IDigField ground, IDigField snow, Vector2 c, float R, float target, Vector2 throwDir, ShapeSettings s, PickSettings lim, float soil)
         {
             var p = new Plan();
-            if (SnowAt(snow, c) > 0.005f || SnowAt(snow, c + new Vector2(R * 0.7f, 0f)) > 0.005f)
+            if (SnowAt(snow, c) > 0.005f || SnowVolume(snow, c, R + 0.1f) > 0.002f)
             {
                 TakeSnow(snow, c, R + 0.1f, 1.5f, 0.15f, p);
-                p.PileAt = c + throwDir.normalized * (R + 0.9f);
-                Pile(snow, p.PileAt, 0.7f, p.SnowTaken, p);
+                float pileR = Mathf.Max(0.7f, R * 0.6f); // a big patch throws its snow clear of the brush
+                p.PileAt = c + throwDir.normalized * (R + 0.9f + (R > 1.5f ? pileR : 0f));
+                Pile(snow, p.PileAt, pileR, p.SnowTaken, p);
             }
             float a = ground.Spacing * ground.Spacing, Rs = SampleRadius(R, ground.Spacing), fillTotal = 0f;
             var fills = new List<(long k, float v)>();
@@ -200,6 +244,34 @@ namespace GE.Survival.Dig2
                 p.SoilSpent = fillTotal * k; p.NoSoil = k < 1f;
             }
             return p;
+        }
+
+        // S0-DIG-3: the height a level swing aims for. Stake mode: the stake's height, if the swing is within its reach (never the
+        // player's feet: he may stand on snow or a platform). First hit: the ground where the first swing of a hold landed.
+        public static bool LevelTarget(LevelMode mode, Stake stake, float reach, Vector2 at, bool firstSet, float firstTarget, float groundHere, out float target, out string why)
+        {
+            why = ""; target = 0f;
+            if (mode == LevelMode.Stake)
+            {
+                if (!stake.Planted) { why = "plant a stake first (E)"; return false; }
+                if (!stake.Covers(at, reach)) { why = $"outside the stake's reach ({reach:0} m)"; return false; }
+                target = stake.Target; return true;
+            }
+            target = firstSet ? firstTarget : groundHere; return true;
+        }
+
+        // the whole cut and fill a patch needs to reach `target` (the preview's numbers), m3; also the share already within 3 cm
+        public static void CutFill(IDigField ground, Vector2 c, float R, float target, out float cut, out float fill, out float flatShare)
+        {
+            cut = 0f; fill = 0f; int n = 0, flat = 0; float a = ground.Spacing * ground.Spacing;
+            ground.Near(c, R, near);
+            foreach (var q in near)
+            {
+                float d = ground.Ground(q.Key) - target; n++;
+                if (d > 0f) cut += d * a; else fill -= d * a;
+                if (Mathf.Abs(d) <= 0.03f) flat++;
+            }
+            flatShare = n > 0 ? flat / (float)n : 0f;
         }
 
         // ---------------- slump: dug or piled ground steeper than slumpDeg slides down (volume kept) ----------------

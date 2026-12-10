@@ -7,12 +7,18 @@ using UnityEngine.InputSystem;
 namespace GE.Survival.Dig2
 {
     // One thing the player did, kept so a switch of the ground option can do it all again on the new grid (same spot, same tools).
+    // Act: a swing (pick, raise, level, a shovel scoop) or the shovel's throw (S0-DIG-3). Radius/Depth are the sizes used then
+    // (0 / -1 = the settings' own, as S0-DIG-2 wrote them); a scoop keeps the blade's capacity in Target; a throw lands at At.
+    public enum DigAct { Swing = 0, Throw = 1 }
+
     [Serializable]
     public struct DigOp
     {
-        public Dig2Tool Tool; public Vector2 At; public Vector2 Throw; public float Radius, Target, Depth;
+        public Dig2Tool Tool; public Vector2 At; public Vector2 Throw; public float Radius, Target, Depth; public DigAct Act;
     }
 
+    // S0-DIG-3 (on the S0-DIG-2 rig): the hit lands at the crosshair at the impact; shovel press = scoop, release = throw to the
+    // crosshair; G old/new sizes; level to a stake (E, wheel nudges) or the first hit (T); B large level brush; F5/F9 save/load.
     // S0-DIG-2: snow (shovel) and ground (pick) on three ground options, switched live. On the S0-CORE valley (SurvivalValley in
     // the same scene). Keys: 1 shovel, 2 pick, 3 raise, 4 level; F1/F2/F3 ground option A/B/C (your work is done again on the new
     // grid); R start over; F8 review light; H help. Hold the left mouse to keep swinging; wheel = raise/level brush size.
@@ -37,6 +43,14 @@ namespace GE.Survival.Dig2
         public int Swings, Strikes;
         public bool HasAim, AimInReach; public Vector3 AimPoint;
         public bool LevelSet; public float LevelTarget;
+        [Header("S0-DIG-3")]
+        public bool Big;                  // the new sizes (G flips)
+        public LevelMode Mode;            // stake / first hit (T flips)
+        public bool LargeBrush;           // the large level brush (B)
+        public Stake Stake;               // E plants it at the crosshair; wheel on it nudges its height
+        public float Load;                // snow on the shovel's blade, m3
+        public Vector3 LastImpact;        // where the last swing landed (the crosshair at the impact)
+        public float LevelCut, LevelFill, LevelFlat; public bool LevelOk; public string LevelWhy = "";
         public string Status = ""; float statusLeft;
         public bool Ready { get; private set; }
         public float BoundAt { get; private set; }
@@ -45,30 +59,52 @@ namespace GE.Survival.Dig2
         public Plan LastPlan { get; private set; }
         public readonly List<DigOp> Ops = new List<DigOp>();
 
+        // ---------------- S0-DIG-3 sizes: G flips the old and the new (x2 wide, x2 deep) ----------------
+        public float W => Big ? settings.size.width : 1f;
+        public float D => Big ? settings.size.depth : 1f;
+        public float PickRadius => settings.pick.radius * W;
+        public float PickDepth => settings.pick.depth * D;
+        public float ShovelRadius => settings.shovel.radius * W;
+        public float ShovelDepth => settings.shovel.depth * D;
+        public float PileRadius => settings.shovel.pileRadius * W;
+        public float BladeCapacity => settings.shovel.bladeScoops * ShovelDepth * Dig2Rules.BowlVolume(ShovelRadius, settings.shovel.bowl);
+        public float RaiseVolume => settings.shape.raiseVolume * W * W * D;
+        public float BrushRadius => Tool == Dig2Tool.Level && LargeBrush ? settings.level.largeRadius : ShapeRadius;
+        public void SetBig(bool on)
+        {
+            if (on == Big) return;
+            float w0 = W; Big = on; ShapeRadius *= W / w0;
+            Say(Big ? $"new sizes: x{settings.size.width:0.#} wide, x{settings.size.depth:0.#} deep" : "old sizes (S0-DIG-2)");
+        }
+
         // the cost of the last strike, all in its frame (measures)
         public float LastRulesMs, LastChunkMs, LastFineMs, LastStrikeMs, WorstStrikeMs; public int LastTris, LastChunksRebuilt;
         public float ReplayMs { get; private set; }
         public float WorstFrameMs;
 
         GroundData bound; Transform root; ValleySettings runtimeValley; GE.Survival.Dig.CameraKick kick; Walker player;
-        float swingT = -1f; bool struck; Vector3 swingAt; Vector2 swingThrow; Dig2Tool swingTool;
+        float swingT = -1f; bool struck; Dig2Tool swingTool;
         float hitStopLeft; bool reviewOn; LookSettings reviewCopy;
         bool havePose; Vector3 keepPos; float keepYaw, keepCamYaw, keepCamPitch;
         Transform pick, shovel; Material toolMat;
-        Mesh ringMesh, discMesh; GameObject ring, disc; Material ringMat, discMat;
+        Mesh ringMesh, discMesh, reachMesh; GameObject ring, disc, reach; Material ringMat, discMat, reachMat;
+        Transform stakeT, stakeBand, bladeLoad;
 
         // ---------------- start, options ----------------
         void Start()
         {
             if (!settings || !valley) { Debug.LogError("Dig2Rig: settings or valley missing"); enabled = false; return; }
-            ShapeRadius = settings.shape.radius; reviewOn = settings.reviewLightOnStart;
+            Big = settings.size.startBig; Mode = settings.level.startMode;
+            ShapeRadius = settings.shape.radius * W; reviewOn = settings.reviewLightOnStart;
             runtimeValley = Instantiate(valley.Settings); // a copy: the cell size changes live, the asset is never written
             valley.UseSettings(runtimeValley);
             root = new GameObject("Dig2").transform; root.SetParent(transform, false);
             toolMat = settings.toolMaterial;
             ringMesh = new Mesh { name = "Aim ring" }; ringMesh.MarkDynamic(); discMesh = new Mesh { name = "Level disc" }; discMesh.MarkDynamic();
             ringMat = new Material(settings.ghostMaterial); discMat = new Material(settings.ghostMaterial);
-            ring = MeshObject("Aim ring", ringMesh, ringMat); disc = MeshObject("Level height", discMesh, discMat);
+            ring = MeshObject("Aim ring", ringMesh, ringMat); disc = MeshObject("Level cut and fill", discMesh, discMat);
+            reachMesh = new Mesh { name = "Stake reach" }; reachMesh.MarkDynamic(); reachMat = new Material(settings.ghostMaterial);
+            reach = MeshObject("Stake reach", reachMesh, reachMat);
             SetOption(settings.startOption);
         }
 
@@ -82,7 +118,7 @@ namespace GE.Survival.Dig2
         void OnDestroy()
         {
             if (Time.timeScale == 0f) Time.timeScale = 1f;
-            foreach (var o in new UnityEngine.Object[] { ringMesh, discMesh, ringMat, discMat, runtimeValley }) if (o) Destroy(o);
+            foreach (var o in new UnityEngine.Object[] { ringMesh, discMesh, ringMat, discMat, reachMesh, reachMat, runtimeValley }) if (o) Destroy(o);
         }
         void OnDisable() { if (Time.timeScale == 0f) Time.timeScale = 1f; }
 
@@ -96,7 +132,7 @@ namespace GE.Survival.Dig2
             valley.Rebuild();
         }
 
-        public void StartOver() { Ops.Clear(); havePose = Ready; if (Ready) { keepPos = player.transform.position; keepYaw = player.transform.eulerAngles.y; keepCamYaw = valley.Camera.Yaw; keepCamPitch = valley.Camera.Pitch; } SetOption(Option); }
+        public void StartOver() { Ops.Clear(); Stake = default; havePose = Ready; if (Ready) { keepPos = player.transform.position; keepYaw = player.transform.eulerAngles.y; keepCamYaw = valley.Camera.Yaw; keepCamPitch = valley.Camera.Pitch; } SetOption(Option); }
 
         void Bind()
         {
@@ -111,7 +147,7 @@ namespace GE.Survival.Dig2
             valley.Camera.SnowTop = Fine.SurfaceHeight;
             if (!kick) kick = valley.Camera.gameObject.AddComponent<Dig.CameraKick>();
             if (!pick) { pick = MakePick(player.transform); shovel = MakeShovel(player.transform); }
-            Soil = 0f; SnowMoved = 0f; swingT = -1f; LevelSet = false; WorstStrikeMs = 0f; WorstFrameMs = 0f;
+            Soil = 0f; SnowMoved = 0f; Load = 0f; swingT = -1f; throwT = -1f; LevelSet = false; WorstStrikeMs = 0f; WorstFrameMs = 0f;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             foreach (var op in Ops) Do(op);
             valley.Chunks.Flush(); FineMesh.Flush();
@@ -142,10 +178,11 @@ namespace GE.Survival.Dig2
             if (!valley || !valley.Ready) return;
             if (valley.Ground != bound) Bind();
             if (!Ready) return;
-            ShapeRadius = Mathf.Clamp(ShapeRadius, settings.shape.minRadius, settings.shape.maxRadius);
+            ShapeRadius = Mathf.Clamp(ShapeRadius, settings.shape.minRadius * W, settings.shape.maxRadius * W);
             if (UseInput) ReadInput();
             Aim();
             SwingUpdate();
+            LevelPreview();
             Debris();
             Mantle();
             if (statusLeft > 0f && (statusLeft -= Time.unscaledDeltaTime) <= 0f) Status = "";
@@ -179,27 +216,80 @@ namespace GE.Survival.Dig2
                 if (kb.f1Key.wasPressedThisFrame) SetOption(GroundOption.A);
                 if (kb.f2Key.wasPressedThisFrame) SetOption(GroundOption.B);
                 if (kb.f3Key.wasPressedThisFrame) SetOption(GroundOption.C);
+                if (kb.gKey.wasPressedThisFrame) SetBig(!Big);
+                if (kb.tKey.wasPressedThisFrame) { Mode = Mode == LevelMode.Stake ? LevelMode.FirstHit : LevelMode.Stake; LevelSet = false; Say(Mode == LevelMode.Stake ? "level to the stake" : "level to the first hit"); }
+                if (kb.bKey.wasPressedThisFrame) { LargeBrush = !LargeBrush; Say(LargeBrush ? $"large level brush ({settings.level.largeRadius * 2f:0} m)" : "normal level brush"); }
+                if (kb.eKey.wasPressedThisFrame) PlantStake();
+                if (kb.f5Key.wasPressedThisFrame) SaveTo(SavePath);
+                if (kb.f9Key.wasPressedThisFrame) LoadFrom(SavePath);
                 if (kb.rKey.wasPressedThisFrame) StartOver();
                 if (kb.f8Key.wasPressedThisFrame) SetReviewLight(!reviewOn);
                 if (kb.hKey.wasPressedThisFrame) ShowHelp = !ShowHelp;
             }
             if (mouse == null) return;
             float wheel = mouse.scroll.ReadValue().y;
-            if (Mathf.Abs(wheel) > 0.01f && locked && Tool >= Dig2Tool.Raise)
-                ShapeRadius = Mathf.Clamp(ShapeRadius + 0.1f * Mathf.Sign(wheel), settings.shape.minRadius, settings.shape.maxRadius);
+            if (Mathf.Abs(wheel) > 0.01f && locked)
+            {
+                if (Tool == Dig2Tool.Level && Stake.Planted && LookingAtStake()) NudgeStake(Mathf.Sign(wheel));
+                else if (Tool == Dig2Tool.Raise || (Tool == Dig2Tool.Level && !LargeBrush))
+                    ShapeRadius = Mathf.Clamp(ShapeRadius + 0.1f * W * Mathf.Sign(wheel), settings.shape.minRadius * W, settings.shape.maxRadius * W);
+            }
             bool down = mouse.leftButton.isPressed && locked;
             if (mouse.leftButton.wasPressedThisFrame && !locked) pressed = false;
-            bool clicked = down && !pressed; pressed = down;
-            if (Tool == Dig2Tool.Level && clicked) SetLevelHere();
+            pressed = down;
             if (!down) LevelSet = false;
             Hold = down;
         }
 
-        public void SelectTool(Dig2Tool t) { Tool = t; LevelSet = false; Hold = false; }
-        public void SetLevelHere()
+        public void SelectTool(Dig2Tool t)
         {
-            if (!HasAim) return;
-            LevelTarget = Fine.GroundHeight(AimPoint.x, AimPoint.z); LevelSet = true; Say($"level to {LevelTarget:0.00} m");
+            if (t != Dig2Tool.Shovel && Load > 1e-4f && Ready) { throwT = -1f; StrikeNow(ThrowOp(ThrowTarget())); } // the blade is emptied first
+            Tool = t; LevelSet = false; Hold = false;
+        }
+
+        // ---------------- the stake ----------------
+        public void PlantStake()
+        {
+            if (!HasAim || !AimInReach) { Say("aim at the ground within reach to drive the stake in"); return; }
+            Stake = Stake.Plant(Fine, new Vector2(AimPoint.x, AimPoint.z));
+            Say($"stake in: level to {Stake.Target:0.00} m within {settings.level.stakeReach:0} m");
+        }
+        public void NudgeStake(float clicks)
+        {
+            Stake = Stake.Nudged(clicks * settings.level.stakeNudge, settings.level.stakeNudgeMax);
+            Say($"stake height {Stake.Offset * 100f:+0;-0;0} cm ({Stake.Target:0.00} m)");
+        }
+        // the crosshair's ray passes within stakeGrab of the post (from 0.5 m under its base to 2 m over it)
+        public bool LookingAtStake()
+        {
+            if (!Stake.Planted || !valley.Camera) return false;
+            var ray = valley.Camera.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            float g = settings.level.stakeGrab;
+            for (float t = 0f; t < 30f; t += 0.05f)
+            {
+                var q = ray.GetPoint(t);
+                if (q.y < Stake.Base - 0.5f || q.y > Stake.Base + 2f) continue;
+                if ((new Vector2(q.x, q.z) - Stake.At).sqrMagnitude <= g * g) return true;
+            }
+            return false;
+        }
+
+        // ---------------- save (F5) / load (F9): the op log and the stake ----------------
+        public static string SavePath => System.IO.Path.Combine(Application.persistentDataPath, "dig3_save.json");
+        public DigSave MakeSave() => new DigSave { Option = Option, Big = Big, Mode = Mode, Stake = Stake, Ops = new List<DigOp>(Ops) };
+        public void SaveTo(string path) { System.IO.File.WriteAllText(path, MakeSave().ToJson()); Say($"saved: {Ops.Count} swings and the stake"); }
+        public void LoadFrom(string path)
+        {
+            if (!System.IO.File.Exists(path)) { Say("no save yet (F5)"); return; }
+            Restore(DigSave.FromJson(System.IO.File.ReadAllText(path)));
+            Say("loaded");
+        }
+        public void Restore(DigSave sv)
+        {
+            Ops.Clear(); Ops.AddRange(sv.Ops); Stake = sv.Stake; Mode = sv.Mode;
+            float w0 = W; Big = sv.Big; ShapeRadius *= W / w0;
+            if (Ready && player) { havePose = true; keepPos = player.transform.position; keepYaw = player.transform.eulerAngles.y; keepCamYaw = valley.Camera.Yaw; keepCamPitch = valley.Camera.Pitch; }
+            SetOption(sv.Option);
         }
 
         // ---------------- aim ----------------
@@ -232,28 +322,103 @@ namespace GE.Survival.Dig2
 
         void SwingUpdate()
         {
+            if (Tool == Dig2Tool.Shovel || throwT >= 0f || (swingT >= 0f && swingTool == Dig2Tool.Shovel)) { ShovelUpdate(); return; }
             if (swingT < 0f)
             {
                 if (!Hold) return;
                 if (!HasAim || !AimInReach) { if (HasAim) Say("too far"); return; }
-                if (Tool == Dig2Tool.Level && !LevelSet) SetLevelHere();
-                swingT = 0f; struck = false; swingAt = AimPoint; swingTool = Tool; Swings++;
-                var right = valley.Camera.transform.right; swingThrow = new Vector2(right.x, right.z).normalized;
-                if (swingThrow.sqrMagnitude < 0.5f) swingThrow = Vector2.right;
+                swingT = 0f; struck = false; swingTool = Tool; Swings++;
             }
-            var to = swingAt - player.transform.position; to.y = 0f;
-            if (to.sqrMagnitude > 0.01f) player.transform.rotation = Quaternion.RotateTowards(player.transform.rotation, Quaternion.LookRotation(to), settings.feel.faceTurnDeg * Time.deltaTime);
+            FaceAim();
             Timing(swingTool, out var up, out var strike, out var back);
             swingT += Time.deltaTime;
             if (!struck && swingT >= up + strike) { struck = true; Strike(); }
             if (swingT >= up + strike + back) swingT = -1f;
         }
 
-        public DigOp OpHere(Dig2Tool t, Vector3 at, Vector2 throwDir) => new DigOp
+        // the body turns to the crosshair as it is NOW (S0-DIG-3: the player turns with the mouse during the swing)
+        void FaceAim()
         {
-            Tool = t, At = new Vector2(at.x, at.z), Throw = throwDir, Radius = t >= Dig2Tool.Raise ? ShapeRadius : 0f,
-            Target = t == Dig2Tool.Level ? (LevelSet ? LevelTarget : Fine.GroundHeight(at.x, at.z)) : 0f, Depth = -1f
-        };
+            if (!HasAim) return;
+            var to = AimPoint - player.transform.position; to.y = 0f;
+            if (to.sqrMagnitude > 0.01f) player.transform.rotation = Quaternion.RotateTowards(player.transform.rotation, Quaternion.LookRotation(to), settings.feel.faceTurnDeg * Time.deltaTime);
+        }
+        Vector2 CameraRight() { var r = valley.Camera.transform.right; var v = new Vector2(r.x, r.z); return v.sqrMagnitude < 1e-4f ? Vector2.right : v.normalized; }
+        Vector3 Chest => player.transform.position + Vector3.up * 1.2f;
+
+        // the hit point is the crosshair at the impact, not at the click
+        void Strike()
+        {
+            if (!Dig2Rules.ImpactPoint(Chest, HasAim, AimPoint, settings.feel.reach, out var at)) { Say("nothing in reach: the swing misses"); return; }
+            LastImpact = at; var at2 = new Vector2(at.x, at.z);
+            if (swingTool == Dig2Tool.Level)
+            {
+                if (!Dig2Rules.LevelTarget(Mode, Stake, settings.level.stakeReach, at2, LevelSet, LevelTarget, Fine.GroundHeight(at.x, at.z), out float target, out string why)) { Say(why); return; }
+                if (Mode == LevelMode.FirstHit && !LevelSet) { LevelSet = true; LevelTarget = target; Say($"level to {target:0.00} m"); }
+                StrikeNow(OpHere(swingTool, at, CameraRight(), target));
+                return;
+            }
+            StrikeNow(OpHere(swingTool, at, CameraRight()));
+        }
+
+        // ---------------- the shovel: press = scoop, keep holding = more scoops until the blade is full, release = throw ----------------
+        float throwT = -1f, rescoopWait; Vector2 throwAt;
+        public bool Throwing => throwT >= 0f;
+        public Vector2 ThrowTarget()
+        {
+            var pos = player.transform.position; var fwd = valley.Camera.transform.forward;
+            return Dig2Rules.ThrowPoint(new Vector2(pos.x, pos.z), HasAim, new Vector2(AimPoint.x, AimPoint.z), new Vector2(fwd.x, fwd.z), settings.shovel.throwMaxDistance);
+        }
+        DigOp ThrowOp(Vector2 at) => new DigOp { Tool = Dig2Tool.Shovel, Act = DigAct.Throw, At = at, Radius = PileRadius, Depth = -1f };
+
+        void ShovelUpdate()
+        {
+            var f = settings.feel; float dt = Time.deltaTime;
+            if (throwT >= 0f)
+            {
+                var to = new Vector3(throwAt.x, 0f, throwAt.y) - player.transform.position; to.y = 0f;
+                if (to.sqrMagnitude > 0.01f) player.transform.rotation = Quaternion.RotateTowards(player.transform.rotation, Quaternion.LookRotation(to), settings.feel.faceTurnDeg * dt);
+                throwT += dt;
+                if (throwT >= settings.shovel.throwTime) { throwT = -1f; StrikeNow(ThrowOp(throwAt)); rescoopWait = settings.shovel.rescoopPause; }
+                return;
+            }
+            if (swingT >= 0f)
+            {
+                FaceAim(); swingT += dt;
+                if (!struck && swingT >= f.shovelWindUp + f.shovelStrike)
+                {
+                    struck = true;
+                    if (!Dig2Rules.ImpactPoint(Chest, HasAim, AimPoint, f.reach, out var at)) Say("nothing in reach");
+                    else { LastImpact = at; var p = StrikeNow(OpHere(Dig2Tool.Shovel, at, CameraRight())); if (p.Empty) Say("no snow here"); }
+                }
+                if (swingT >= f.shovelWindUp + f.shovelStrike + f.shovelRecover) { swingT = -1f; rescoopWait = settings.shovel.rescoopPause; }
+                return;
+            }
+            if (rescoopWait > 0f) rescoopWait -= dt;
+            bool full = Load >= BladeCapacity * 0.97f;
+            if (Hold)
+            {
+                if (full) { if (statusLeft <= 0f) Say("the blade is full: let go to throw"); return; }
+                if (rescoopWait > 0f) return;
+                if (!HasAim || !AimInReach) { if (HasAim && Load <= 0f) Say("too far"); return; }
+                swingT = 0f; struck = false; swingTool = Dig2Tool.Shovel; Swings++;
+                return;
+            }
+            if (Load > 1e-4f) { throwAt = ThrowTarget(); throwT = 0f; } // released: the throw lands at the crosshair NOW (at most 3 m away)
+        }
+
+        public DigOp OpHere(Dig2Tool t, Vector3 at, Vector2 throwDir, float levelTarget = 0f)
+        {
+            var op = new DigOp { Tool = t, At = new Vector2(at.x, at.z), Throw = throwDir, Depth = -1f };
+            switch (t)
+            {
+                case Dig2Tool.Pick: op.Radius = PickRadius; op.Depth = PickDepth; break;
+                case Dig2Tool.Shovel: op.Radius = ShovelRadius; op.Depth = ShovelDepth; op.Target = BladeCapacity; break;
+                case Dig2Tool.Raise: op.Radius = ShapeRadius; op.Depth = RaiseVolume; break;
+                default: op.Radius = BrushRadius; op.Target = levelTarget; break;
+            }
+            return op;
+        }
 
         // what an op would do on the current ground (the ghost, and Do)
         public Plan PlanFor(DigOp op)
@@ -261,9 +426,13 @@ namespace GE.Survival.Dig2
             var s = settings;
             switch (op.Tool)
             {
-                case Dig2Tool.Shovel: return Dig2Rules.Shovel(Fine.SnowField, op.At, op.Throw, s.shovel);
-                case Dig2Tool.Pick: return Dig2Rules.Pick(Fine.GroundField, Fine.SnowField, op.At, op.Throw, s.pick, op.Depth);
-                case Dig2Tool.Raise: return Dig2Rules.Raise(Fine.GroundField, op.At, op.Radius, s.shape, s.pick, Soil);
+                case Dig2Tool.Shovel:
+                    if (op.Act == DigAct.Throw) return Dig2Rules.Throw(Fine.SnowField, op.At, Load, op.Radius > 0f ? op.Radius : s.shovel.pileRadius);
+                    if (op.Radius <= 0f) return Dig2Rules.Shovel(Fine.SnowField, op.At, op.Throw, s.shovel); // S0-DIG-2 one-shot (its checks)
+                    return Dig2Rules.Scoop(Fine.SnowField, op.At, op.Radius, op.Depth, s.shovel.bowl, op.Target - Load);
+                case Dig2Tool.Pick:
+                    return Dig2Rules.Pick(Fine.GroundField, Fine.SnowField, op.At, op.Throw, s.pick, op.Radius > 0f ? op.Radius : s.pick.radius, op.Depth > 0f ? op.Depth : s.pick.depth);
+                case Dig2Tool.Raise: return Dig2Rules.Raise(Fine.GroundField, op.At, op.Radius, op.Depth > 0f ? op.Depth : s.shape.raiseVolume, s.pick, Soil);
                 default: return Dig2Rules.Level(Fine.GroundField, Fine.SnowField, op.At, op.Radius, op.Target, op.Throw, s.shape, s.pick, Soil);
             }
         }
@@ -276,23 +445,17 @@ namespace GE.Survival.Dig2
             p.Apply();
             if (op.Tool != Dig2Tool.Shovel && p.SoilGained + p.SoilSpent > 0f)
             {
-                float r = (op.Tool == Dig2Tool.Pick ? settings.pick.radius : op.Radius) + 1.2f;
+                float r = (op.Tool == Dig2Tool.Pick ? (op.Radius > 0f ? op.Radius : settings.pick.radius) : op.Radius) + 1.2f;
                 Dig2Rules.SlumpUntilStable(Fine.GroundField, op.At, r, settings.pick);
             }
             Fine.Commit();
             Soil = Mathf.Max(0f, Soil + p.NetSoil); SnowMoved += p.SnowTaken;
+            if (op.Tool == Dig2Tool.Shovel && op.Radius > 0f) { if (op.Act == DigAct.Throw) Load = 0f; else Load += p.SnowTaken; }
             return p;
         }
 
         // the checks: do an op as a player strike (recorded, measured, with the feel)
         public Plan StrikeOp(DigOp op) => StrikeNow(op);
-
-        void Strike()
-        {
-            var at = swingAt;
-            if (swingTool == Dig2Tool.Level && LevelSet == false) SetLevelHere();
-            StrikeNow(OpHere(swingTool, at, swingThrow));
-        }
 
         Plan StrikeNow(DigOp op)
         {
@@ -318,6 +481,7 @@ namespace GE.Survival.Dig2
             var toCam = (valley.Camera.transform.position - at).normalized; var look = CurrentLook();
             if (p.Empty)
             {
+                if (op.Tool == Dig2Tool.Level && p.Blocked == 0 && p.Limited == 0) { Say(p.NoSoil ? "no soil to fill with: dig with the pick first" : "flat here"); return; }
                 if (p.HitRock || p.Blocked > 0) { Say("rock: the pick rings off it"); kick.Kick(f.pickNudge, f.nudgeTime, toCam); Throw(at, 4, look.rock, 3f, 0.06f); }
                 else if (p.NoSoil) Say("no soil to put down: dig with the pick first");
                 else if (p.Limited > 0) Say(op.Tool == Dig2Tool.Raise ? "as high as it goes here" : "as deep as it goes here");
@@ -335,10 +499,17 @@ namespace GE.Survival.Dig2
                 if (p.SnowOnly) Say("deep snow: the pick only throws snow (the shovel is quicker)");
                 else if (p.HitRock) Say("mostly rock here");
             }
+            else if (op.Tool == Dig2Tool.Shovel && op.Act == DigAct.Throw)
+            {
+                var blade = player.transform.position + player.transform.forward * 0.9f + Vector3.up * 0.9f;
+                kick.Kick(f.shovelNudge, 0.1f, Vector3.down);
+                Throw(blade, f.shovelDebris + 4, look.snow, 2f, 0.06f, p.PileAt);
+            }
             else if (op.Tool == Dig2Tool.Shovel)
             {
                 kick.Kick(f.shovelNudge, 0.1f, Vector3.down);
-                Throw(at, f.shovelDebris, look.snow, 2f, 0.05f, p.PileAt);
+                if (op.Radius <= 0f) Throw(at, f.shovelDebris, look.snow, 2f, 0.05f, p.PileAt);
+                else Throw(at, 3, look.snow, 1.2f, 0.04f);
             }
             else
             {
@@ -351,7 +522,7 @@ namespace GE.Survival.Dig2
         // ---------------- debris: plain cubes, thrown and fallen on the ground (no physics) ----------------
         sealed class Bit { public Transform T; public Renderer R; public Vector3 V; public float Life, Size; public bool Rest; }
         readonly List<Bit> bits = new List<Bit>(); int nextBit; MaterialPropertyBlock mpb;
-        void Throw(Vector3 at, int n, Color col, float speed, float size, Vector2? toward = null)
+        void Throw(Vector3 at, int n, Color col, float speed, float size, Vector2? toward = null, float flight = 0.55f)
         {
             mpb ??= new MaterialPropertyBlock();
             for (int k = 0; k < n; k++)
@@ -367,8 +538,10 @@ namespace GE.Survival.Dig2
                 var v = UnityEngine.Random.insideUnitSphere; v.y = Mathf.Abs(v.y) + 0.9f; v *= speed * UnityEngine.Random.Range(0.45f, 1f);
                 if (toward.HasValue)
                 {
+                    // a lob that lands at `toward` after `flight` s: v = d/t + g t/2 (up), the drop from `at` to the ground there folded in
                     var d = new Vector3(toward.Value.x - at.x, 0f, toward.Value.y - at.z);
-                    v = d / 0.55f + Vector3.up * (2.7f + UnityEngine.Random.Range(-0.4f, 0.4f)) + UnityEngine.Random.insideUnitSphere * 0.5f;
+                    float drop = at.y - Fine.SurfaceHeight(toward.Value.x, toward.Value.y);
+                    v = d / flight + Vector3.up * (7f * flight - drop / flight + UnityEngine.Random.Range(-0.4f, 0.4f)) + UnityEngine.Random.insideUnitSphere * 0.4f;
                 }
                 b.Size = size * UnityEngine.Random.Range(0.6f, 1.5f); b.Life = 1.4f; b.Rest = false; b.V = v;
                 b.T.position = at + UnityEngine.Random.insideUnitSphere * 0.15f + Vector3.up * 0.06f;
@@ -394,37 +567,120 @@ namespace GE.Survival.Dig2
             }
         }
 
-        // ---------------- the aim ring ----------------
+        // ---------------- the aim ring, the throw spot, the level's cut-and-fill preview, the stake ----------------
         readonly List<Vector3> rv = new List<Vector3>(); readonly List<Color> rc = new List<Color>(); readonly List<int> rt = new List<int>();
+        static readonly Color CutCol = new Color(1f, 0.55f, 0.2f), FillCol = new Color(0.35f, 0.65f, 1f), FlatCol = new Color(0.55f, 1f, 0.6f);
+
+        // the level's target and what the patch under the brush needs (the HUD reads it; the preview draws it)
+        public float PreviewTarget { get; private set; }
+        void LevelPreview()
+        {
+            LevelOk = false; LevelWhy = ""; LevelCut = LevelFill = LevelFlat = 0f;
+            if (Tool != Dig2Tool.Level || !HasAim) return;
+            var at2 = new Vector2(AimPoint.x, AimPoint.z);
+            LevelOk = Dig2Rules.LevelTarget(Mode, Stake, settings.level.stakeReach, at2, LevelSet, LevelTarget, Fine.GroundHeight(AimPoint.x, AimPoint.z), out float t, out LevelWhy);
+            if (!LevelOk) return;
+            PreviewTarget = t;
+            Dig2Rules.CutFill(Fine.GroundField, at2, BrushRadius, t, out LevelCut, out LevelFill, out LevelFlat);
+        }
+
         void Ghost()
         {
-            ring.SetActive(HasAim); disc.SetActive(HasAim && Tool == Dig2Tool.Level);
-            if (!HasAim) return;
-            float R = Tool == Dig2Tool.Pick ? settings.pick.radius : Tool == Dig2Tool.Shovel ? settings.shovel.radius : ShapeRadius;
-            Color col = Tool == Dig2Tool.Pick ? new Color(1f, 0.62f, 0.25f) : Tool == Dig2Tool.Shovel ? new Color(0.85f, 0.92f, 1f) : Tool == Dig2Tool.Raise ? new Color(0.55f, 0.8f, 1f) : new Color(0.55f, 1f, 0.6f);
-            if (Tool == Dig2Tool.Pick && settings.pick.Hardness(Fine.Data.Kind(AimPoint.x, AimPoint.z)) <= 0f) col = new Color(1f, 0.25f, 0.2f);
+            bool shovelThrow = Tool == Dig2Tool.Shovel && (Load > 1e-4f || throwT >= 0f);
+            ring.SetActive(HasAim || shovelThrow); disc.SetActive(HasAim && Tool == Dig2Tool.Level && LevelOk);
+            StakeView();
+            if (!HasAim && !shovelThrow) return;
+            float R = Tool == Dig2Tool.Pick ? PickRadius : Tool == Dig2Tool.Shovel ? ShovelRadius : BrushRadius;
+            Color col = Tool == Dig2Tool.Pick ? new Color(1f, 0.62f, 0.25f) : Tool == Dig2Tool.Shovel ? new Color(0.85f, 0.92f, 1f) : Tool == Dig2Tool.Raise ? new Color(0.55f, 0.8f, 1f) : FlatCol;
+            if (Tool == Dig2Tool.Pick && HasAim && settings.pick.Hardness(Fine.Data.Kind(AimPoint.x, AimPoint.z)) <= 0f) col = new Color(1f, 0.25f, 0.2f);
+            if (Tool == Dig2Tool.Level && !LevelOk) col = new Color(1f, 0.35f, 0.3f);
             if (!AimInReach) col = new Color(0.6f, 0.6f, 0.6f);
             col.a = AimInReach ? 0.8f : 0.4f;
-            rv.Clear(); rc.Clear(); rt.Clear(); const int seg = 48;
+            var c = new Vector2(AimPoint.x, AimPoint.z);
+            if (shovelThrow) { c = throwT >= 0f ? throwAt : ThrowTarget(); R = PileRadius; col = new Color(1f, 1f, 1f, 0.85f); } // where the throw lands
+            rv.Clear(); rc.Clear(); rt.Clear();
+            RingOnSurface(c, R, 0.035f, col, 48);
+            if (shovelThrow && HasAim && AimInReach) RingOnSurface(new Vector2(AimPoint.x, AimPoint.z), ShovelRadius, 0.025f, new Color(0.85f, 0.92f, 1f, 0.45f), 32);
+            SetMesh(ringMesh);
+            if (Tool == Dig2Tool.Level && LevelOk) CutFillPreview(new Vector2(AimPoint.x, AimPoint.z), BrushRadius, PreviewTarget);
+        }
+
+        void RingOnSurface(Vector2 c, float R, float half, Color col, int seg)
+        {
+            int b0 = rv.Count;
             for (int k = 0; k <= seg; k++)
             {
                 float a = k * Mathf.PI * 2f / seg; var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-                foreach (float rr in new[] { R - 0.035f, R + 0.035f })
+                foreach (float rr in new[] { R - half, R + half })
                 {
-                    var q = new Vector2(AimPoint.x, AimPoint.z) + d * rr;
+                    var q = c + d * rr;
                     rv.Add(new Vector3(q.x, Fine.SurfaceHeight(q.x, q.y) + 0.03f, q.y)); rc.Add(col);
                 }
-                if (k < seg) { int b = k * 2; rt.Add(b); rt.Add(b + 1); rt.Add(b + 2); rt.Add(b + 1); rt.Add(b + 3); rt.Add(b + 2); }
+                if (k < seg) { int b = b0 + k * 2; rt.Add(b); rt.Add(b + 1); rt.Add(b + 2); rt.Add(b + 1); rt.Add(b + 3); rt.Add(b + 2); }
             }
-            ringMesh.Clear(); ringMesh.SetVertices(rv); ringMesh.SetColors(rc); ringMesh.SetTriangles(rt, 0); ringMesh.RecalculateBounds();
-            if (Tool == Dig2Tool.Level)
+        }
+        void SetMesh(Mesh m)
+        {
+            m.Clear(); m.indexFormat = rv.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+            m.SetVertices(rv); m.SetColors(rc); m.SetTriangles(rt, 0); m.RecalculateBounds();
+        }
+        void Quad(Vector3 c, float h, Color col)
+        {
+            int b = rv.Count;
+            rv.Add(c + new Vector3(-h, 0f, -h)); rv.Add(c + new Vector3(h, 0f, -h)); rv.Add(c + new Vector3(h, 0f, h)); rv.Add(c + new Vector3(-h, 0f, h));
+            for (int k = 0; k < 4; k++) rc.Add(col);
+            rt.Add(b); rt.Add(b + 2); rt.Add(b + 1); rt.Add(b); rt.Add(b + 3); rt.Add(b + 2);
+        }
+
+        // a flat sheet at the target height: orange where the ground stands above it (cut, drawn on the surface), blue where it
+        // lies below (fill, drawn at the target height, floating), green where it is already flat; a white outline at the target
+        void CutFillPreview(Vector2 c, float R, float target)
+        {
+            rv.Clear(); rc.Clear(); rt.Clear();
+            float sp = Mathf.Max(settings.level.previewSpacing, R / 12f), h = sp * 0.42f;
+            for (float z = -R; z <= R; z += sp) for (float x = -R; x <= R; x += sp)
             {
-                float y = LevelSet ? LevelTarget : Fine.GroundHeight(AimPoint.x, AimPoint.z);
-                rv.Clear(); rc.Clear(); rt.Clear(); rv.Add(new Vector3(AimPoint.x, y + 0.01f, AimPoint.z)); rc.Add(new Color(0.55f, 1f, 0.6f, 0.15f));
-                for (int k = 0; k <= seg; k++) { float a = k * Mathf.PI * 2f / seg; rv.Add(new Vector3(AimPoint.x + Mathf.Cos(a) * R, y + 0.01f, AimPoint.z + Mathf.Sin(a) * R)); rc.Add(new Color(0.55f, 1f, 0.6f, LevelSet ? 0.55f : 0.3f)); }
-                for (int k = 1; k <= seg; k++) { rt.Add(0); rt.Add(k + 1); rt.Add(k); }
-                discMesh.Clear(); discMesh.SetVertices(rv); discMesh.SetColors(rc); discMesh.SetTriangles(rt, 0); discMesh.RecalculateBounds();
+                if (x * x + z * z > R * R) continue;
+                float wx = c.x + x, wz = c.y + z, g = Fine.GroundHeight(wx, wz), d = g - target;
+                if (d > 0.03f) { var k = CutCol; k.a = Mathf.Lerp(0.35f, 0.75f, Mathf.Clamp01(d / 0.5f)); Quad(new Vector3(wx, Fine.SurfaceHeight(wx, wz) + 0.03f, wz), h, k); }
+                else if (d < -0.03f) { var k = FillCol; k.a = Mathf.Lerp(0.3f, 0.7f, Mathf.Clamp01(-d / 0.5f)); Quad(new Vector3(wx, target + 0.01f, wz), h, k); }
+                else { var k = FlatCol; k.a = 0.35f; Quad(new Vector3(wx, target + 0.02f, wz), h, k); }
             }
+            int seg = Mathf.Clamp(Mathf.RoundToInt(R * 24f), 48, 160), b0 = rv.Count; var w = new Color(1f, 1f, 1f, 0.85f);
+            for (int k = 0; k <= seg; k++)
+            {
+                float a = k * Mathf.PI * 2f / seg; var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                rv.Add(new Vector3(c.x, target + 0.02f, c.y) + d * (R - 0.03f)); rc.Add(w);
+                rv.Add(new Vector3(c.x, target + 0.02f, c.y) + d * (R + 0.03f)); rc.Add(w);
+                if (k < seg) { int b = b0 + k * 2; rt.Add(b); rt.Add(b + 1); rt.Add(b + 2); rt.Add(b + 1); rt.Add(b + 3); rt.Add(b + 2); }
+            }
+            SetMesh(discMesh);
+        }
+
+        // the stake: a grey post driven into the ground with an orange band at its height; its reach drawn on the ground while levelling
+        void StakeView()
+        {
+            if (!Stake.Planted) { if (stakeT) stakeT.gameObject.SetActive(false); reach.SetActive(false); return; }
+            if (!stakeT)
+            {
+                stakeT = new GameObject("Stake").transform; stakeT.SetParent(root, false);
+                Part(stakeT, new Vector3(0f, 0.6f, 0f), new Vector3(0.07f, 2.0f, 0.07f));          // the post, 1.6 m out of the ground
+                var tip = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(tip.GetComponent<Collider>()); tip.transform.SetParent(stakeT, false);
+                tip.transform.localPosition = new Vector3(0f, 1.65f, 0.1f); tip.transform.localScale = new Vector3(0.02f, 0.18f, 0.22f); // a flag to see it from afar
+                stakeBand = GameObject.CreatePrimitive(PrimitiveType.Cube).transform; Destroy(stakeBand.GetComponent<Collider>()); stakeBand.SetParent(stakeT, false);
+                stakeBand.localScale = new Vector3(0.22f, 0.035f, 0.22f);
+                var bandMat = new Material(toolMat ? toolMat : stakeBand.GetComponent<Renderer>().sharedMaterial); bandMat.SetColor("_BaseColor", new Color(1f, 0.45f, 0.1f));
+                stakeBand.GetComponent<Renderer>().sharedMaterial = bandMat; tip.GetComponent<Renderer>().sharedMaterial = bandMat;
+                if (toolMat) foreach (var r in stakeT.GetComponentsInChildren<Renderer>()) if (r.transform != stakeBand && r.transform != tip.transform) r.sharedMaterial = toolMat;
+            }
+            stakeT.gameObject.SetActive(true);
+            stakeT.position = new Vector3(Stake.At.x, Stake.Base, Stake.At.y);
+            stakeBand.localPosition = new Vector3(0f, Stake.Offset, 0f);
+            bool show = Tool == Dig2Tool.Level && Mode == LevelMode.Stake; reach.SetActive(show);
+            if (!show) return;
+            rv.Clear(); rc.Clear(); rt.Clear();
+            RingOnSurface(Stake.At, settings.level.stakeReach, 0.08f, new Color(1f, 0.55f, 0.2f, 0.5f), 160);
+            SetMesh(reachMesh);
         }
 
         // ---------------- tools in the hand (grey boxes) ----------------
@@ -441,6 +697,11 @@ namespace GE.Survival.Dig2
             var pv = new GameObject("Shovel").transform; pv.SetParent(body, false); pv.localPosition = new Vector3(0.28f, 1.05f, 0.1f);
             Part(pv, new Vector3(0f, 0f, 0.5f), new Vector3(0.04f, 0.04f, 1.0f));
             Part(pv, new Vector3(0f, 0f, 1.12f), new Vector3(0.26f, 0.03f, 0.3f));
+            // the snow on the blade (S0-DIG-3): grows with the load
+            var lump = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(lump.GetComponent<Collider>()); lump.name = "Load";
+            lump.transform.SetParent(pv, false); lump.transform.localPosition = new Vector3(0f, 0.06f, 1.12f);
+            var lm = new Material(toolMat ? toolMat : lump.GetComponent<Renderer>().sharedMaterial); lm.SetColor("_BaseColor", new Color(0.88f, 0.89f, 0.91f));
+            lump.GetComponent<Renderer>().sharedMaterial = lm; bladeLoad = lump.transform; lump.SetActive(false);
             return pv;
         }
         void Part(Transform parent, Vector3 at, Vector3 size)
@@ -452,8 +713,18 @@ namespace GE.Survival.Dig2
         void ToolPose()
         {
             if (!pick) return;
-            bool usePick = (swingT >= 0f ? swingTool : Tool) != Dig2Tool.Shovel;
+            bool usePick = (swingT >= 0f ? swingTool : Tool) != Dig2Tool.Shovel && throwT < 0f;
             pick.gameObject.SetActive(usePick); shovel.gameObject.SetActive(!usePick);
+            if (bladeLoad)
+            {
+                float k = BladeCapacity > 0f ? Mathf.Clamp01(Load / BladeCapacity) : 0f; bladeLoad.gameObject.SetActive(k > 0.01f && throwT < 0f);
+                bladeLoad.localScale = new Vector3(0.24f, 0.04f + 0.14f * k, 0.26f) ;
+            }
+            if (throwT >= 0f) // the toss: the blade comes up and forward
+            {
+                float k = Mathf.Clamp01(throwT / Mathf.Max(0.01f, settings.shovel.throwTime));
+                shovel.localRotation = Quaternion.Euler(Mathf.Lerp(25f, -55f, k * k), 0f, 0f); return;
+            }
             var t = swingT >= 0f ? swingTool : Tool; Timing(t, out var up, out var strike, out var back);
             float rest = usePick ? 30f : 25f, top = usePick ? -120f : -20f, hit = usePick ? 75f : 55f, a;
             if (swingT < 0f) a = rest;
@@ -516,20 +787,27 @@ namespace GE.Survival.Dig2
                 GUI.Label(new Rect(x, y, size.x + 4f, size.y), names[k], s); x += size.x + 16f;
             }
             y += 24f;
-            GUI.Label(new Rect(16f, y, 900f, 22f), $"soil carried {Soil:0.00} m³    snow moved {SnowMoved:0.00} m³" + (Tool >= Dig2Tool.Raise ? $"    brush {ShapeRadius * 2f:0.0} m" : ""), st); y += 22f;
-            GUI.Label(new Rect(16f, y, 900f, 22f), $"last swing: {LastStrikeMs:0.0} ms (rules {LastRulesMs:0.0}, land {LastChunkMs:0.0}, fine {LastFineMs:0.0}), {LastTris} tris rebuilt    worst {WorstStrikeMs:0.0} ms", st); y += 22f;
-            if (!string.IsNullOrEmpty(Status)) GUI.Label(new Rect(16f, y, 700f, 24f), Status, hi);
+            string sizes = Big ? $"NEW sizes (x{settings.size.width:0.#} wide, x{settings.size.depth:0.#} deep)" : "OLD sizes";
+            GUI.Label(new Rect(16f, y, 1100f, 22f), $"{sizes}    soil carried {Soil:0.00} m³    snow moved {SnowMoved:0.00} m³" + (Tool == Dig2Tool.Shovel ? $"    on the blade {Load:0.00}/{BladeCapacity:0.00} m³" : "") + (Tool >= Dig2Tool.Raise ? $"    brush {BrushRadius * 2f:0.0} m" : ""), st); y += 22f;
+            if (Tool == Dig2Tool.Level)
+            {
+                string mode = Mode == LevelMode.Stake ? (Stake.Planted ? $"to the STAKE {Stake.Target:0.00} m ({Stake.Offset * 100f:+0;-0;0} cm), {(HasAim ? Vector2.Distance(Stake.At, new Vector2(AimPoint.x, AimPoint.z)) : 0f):0} of {settings.level.stakeReach:0} m" : "to the STAKE: none yet (E)") : (LevelSet ? $"to the FIRST HIT {LevelTarget:0.00} m" : "to the FIRST HIT (the first swing sets it)");
+                GUI.Label(new Rect(16f, y, 1100f, 22f), "level " + mode + (LevelOk ? $"    this patch: cut {LevelCut:0.00} m³, fill {LevelFill:0.00} m³, {LevelFlat * 100f:0}% flat" : (LevelWhy != "" ? "    " + LevelWhy : "")), st); y += 22f;
+            }
+            GUI.Label(new Rect(16f, y, 1100f, 22f), $"last swing: {LastStrikeMs:0.0} ms (rules {LastRulesMs:0.0}, land {LastChunkMs:0.0}, fine {LastFineMs:0.0}), {LastTris} tris rebuilt    worst {WorstStrikeMs:0.0} ms", st); y += 22f;
+            if (!string.IsNullOrEmpty(Status)) GUI.Label(new Rect(16f, y, 900f, 24f), Status, hi);
             if (ShowHelp)
             {
-                string help = "H help    WASD + mouse, Shift run, click to lock the cursor (Esc frees it)\n" +
-                              "1 shovel: fast scoops of snow, thrown to your right in a heap\n" +
-                              "2 pick: slow heavy swing, takes a round chunk of ground (thin snow is thrown aside, deep snow eats the swing)\n" +
-                              "3 raise: put the dug soil down    4 level: hold, the first swing sets the height    wheel: raise/level size\n" +
-                              "F1 / F2 / F3: ground option A / B / C (everything you did is done again on the new grid)\n" +
-                              "R start over    F8 review light";
-                GUI.Box(new Rect(12f, Screen.height - 140f, 820f, 128f), GUIContent.none);
+                string help = "H help    WASD + mouse, Shift run, click to lock the cursor (Esc frees it).  Every swing lands where the crosshair is AT THE HIT\n" +
+                              "1 shovel: press = scoop, keep holding and sweep = more scoops till the blade is full, let go = throw to the crosshair (3 m max)\n" +
+                              "2 pick: slow heavy swing, a round chunk of ground (thin snow is thrown aside, deep snow eats the swing)\n" +
+                              "3 raise: put the dug soil down    wheel: raise/level brush size\n" +
+                              "4 level (ground only, cut gives soil, fill uses it):  T stake / first hit    E drive the stake in at the crosshair\n" +
+                              "      wheel while looking at the stake: its height +-5 cm    B large brush (8 m)\n" +
+                              "G old / new tool sizes    F1 / F2 / F3 ground A / B / C    F5 save  F9 load    R start over    F8 review light";
+                GUI.Box(new Rect(12f, Screen.height - 176f, 940f, 164f), GUIContent.none);
                 var hs = new GUIStyle(st); hs.normal.textColor = Color.white;
-                GUI.Label(new Rect(20f, Screen.height - 134f, 810f, 124f), help, hs);
+                GUI.Label(new Rect(20f, Screen.height - 170f, 930f, 160f), help, hs);
             }
             float cx = Screen.width * 0.5f, cy = Screen.height * 0.5f;
             GUI.Label(new Rect(cx - 6f, cy - 11f, 14f, 22f), "+", AimInReach ? hi : st);
