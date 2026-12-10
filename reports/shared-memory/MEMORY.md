@@ -129,3 +129,4 @@
 - [Snow drift: three layers](snow-drift-three-layers.md) — 12-10 agreed: born drifted, fine near player, slow coarse whole world; checkpoint after each; Survival_Snow passed
 - [First 30 minutes plan](first-30-minutes-plan.md) — 12-10 late: 30 min = one day+night (20/10); play Survival_One first, then decide; fire next; Cascadeur parked; 5 foundations left (Lead's list)
 - [Sleep vs blizzard (open)](sleep-and-blizzard-open.md) — 12-11 not decided: sleeping away a blizzard; wake-up causes (fire low, enemy, weather) or no sleep; ask after the night playtests
+- [Proper before the director plays](proper-before-director-plays.md) — 12-11: Lead gates every scene (full play-through video watched, tools work, rules visible) before asking him to judge

@@ -18,3 +18,5 @@ Other notes from the same play: smooth the "feels like" number (few-second movin
 **Why:** he found the whole idea "so cool" but doubted it could be done; the Lead's estimate was 1-2 coder weeks with the coarse/fine join as the main risk. **How to apply:** build in that order with a checkpoint each; don't promise layer 3 quality before layer 1 is seen. Related: [[weather-system-approved]], [[foundation-terrain-decisions]], [[snow-approved]].
 
 **12-10 late, approved:** snow look step goes into the one-snow-grid brief as its own step with a before/after: faked subsurface scattering (blue in shade and holes, glow on backlit edges, sparkle), done once on the final snow surface after the merge. Today's snow has none (plain lit surface).
+
+**12-11 approved (PACKED-BASE):** director asked if born-drifted snow should show dirt; a third bare was too much. Born field gets a packed base under the loose snow (wind moves only loose), so scoured ground shows thin hard walkable snow; true bare only ~5-10% (sharp crests, steep rock). Coder 3, branch survival/packedbase. Lead's play idea he did not object to: scoured ridges = fast firm routes, lee drifts = slow traps.
