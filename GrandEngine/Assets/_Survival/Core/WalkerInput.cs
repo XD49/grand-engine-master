@@ -23,8 +23,8 @@ namespace GE.Survival.Core
             }
             if (mouse != null)
             {
-                if (mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
-                if (Cam && Cursor.lockState == CursorLockMode.Locked) Cam.Look(mouse.delta.ReadValue());
+                if (mouse.leftButton.wasPressedThisFrame && !CursorGate.Locked) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+                if (Cam && CursorGate.Locked) Cam.Look(mouse.delta.ReadValue());
             }
             if (Walker)
             {

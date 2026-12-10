@@ -9,7 +9,8 @@
         "GE.Survival.Dig",
         "GE.Survival.Dig2",
         "GE.Survival.Snow",
-        "GE.Survival.One"
+        "GE.Survival.One",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"

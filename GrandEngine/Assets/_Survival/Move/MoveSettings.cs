@@ -129,9 +129,11 @@ namespace GE.Survival.Move
         [Tooltip("Tailwind (m/s, the part blowing the way you walk) -> speed share; never more than the last point")]
         public Vector2[] tailwind = { new Vector2(5f, 1f), new Vector2(15f, 1.05f) };
         [Tooltip("No running into a headwind this strong or stronger, m/s")] public float noRunHeadwindMs = 18f;
+        [Tooltip("...and the run comes back only when the headwind drops under this, m/s (no flicker in gusts)")] public float runBackHeadwindMs = 16f;
         [Tooltip("Carried kg -> speed share; straight lines between the points, flat past the ends")]
         public Vector2[] load = { new Vector2(10f, 1f), new Vector2(30f, 0.75f), new Vector2(50f, 0.5f) };
         [Tooltip("No running when carrying more than this, kg")] public float noRunKg = 30f;
+        [Tooltip("...and the run comes back only under this, kg")] public float runBackKg = 27f;
         [Tooltip("Snow x wind x load never goes under this share (the body never stops dead); it never makes you faster than the snow alone")] [Range(0.01f, 1f)] public float floor = 0.12f;
     }
 

@@ -234,7 +234,7 @@ namespace GE.Survival.Core
                 ns[v] = new Vector3(-(r - l) / sx, 1f, -(f - b) / sz).normalized;
                 // the shader reads vertex colour as linear; the bare ground here, the snow cover in uv0 (the shader cuts the edge)
                 if (look != null && OldDrawing) cs[v] = ToLinear(ColourAt(d, look, gi, gj));
-                else if (look != null) { cs[v] = ToLinear(GroundColourAt(d, look, gi, gj)); uv[v] = new Vector2(CoverAt(d, look, gi, gj), 1f); }
+                else if (look != null) { cs[v] = ToLinear(GroundColourAt(d, look, gi, gj)); uv[v] = new Vector2(CoverAt(d, look, gi, gj), 1f + PackedTopAt(d, gi, gj)); }
                 else cs[v] = Color.white;
             }
             return new MeshArrays { Vertices = vs, Normals = ns, Colors = cs, Cover = uv, Triangles = Triangles(d, i0, j0, w, h) };
@@ -273,6 +273,11 @@ namespace GE.Survival.Core
             float packed = d.PackedAt(i, j); if (packed > 0f) cover = Mathf.Max(cover, packed / PackedCoverDepth);
             return Mathf.Clamp01(cover);
         }
+
+        // LEVEL-PACK: how much of the top here is packed snow, 0..1 (rides in uv0.y - 1): packed snow with no loose snow on it
+        // shows as packed (a levelled patch, a trodden path, wind-scoured crust); LooseHidesPacked of loose snow over it hides it
+        public const float LooseHidesPacked = 0.04f;
+        public static float PackedTopAt(GroundData d, int i, int j) => d.PackedAt(i, j) > 0.005f ? 1f - Mathf.Clamp01(d.LooseAt(i, j) / LooseHidesPacked) : 0f;
 
         void Clear()
         {

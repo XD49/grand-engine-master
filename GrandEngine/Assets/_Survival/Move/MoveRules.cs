@@ -45,6 +45,8 @@ namespace GE.Survival.Move
             var d = new Vector2(dir.x, dir.z); if (d.sqrMagnitude < 1e-6f) return 0f;
             return -Vector2.Dot(wind, d.normalized);
         }
+        // a cutoff with a way back: off at "off" or more (over "off" for the load), back on only under "on"
+        public static bool Blocked(bool was, float x, float off, float on, bool offAtEqual) => was ? x >= on : (offAtEqual ? x >= off : x > off);
         public static float WindShare(WindLoadRules r, float headwind) => headwind >= 0f ? Curve(r.headwind, headwind, true) : Curve(r.tailwind, -headwind, true);
         public static float LoadShare(WindLoadRules r, float kg) => Curve(r.load, Mathf.Max(0f, kg), false);
         // snow x wind x load with the floor; the floor never lifts you over the snow's own share (still air and no load = as before)

@@ -351,7 +351,7 @@ namespace GE.Survival.Snow
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             big = Label(cv.transform, font, 40, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -18f), new Vector2(600f, 60f)); big.supportRichText = true;
             signs = Label(cv.transform, font, 20, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(700f, 30f));
-            info = Label(cv.transform, font, 16, TextAnchor.UpperRight, new Vector2(1f, 1f), new Vector2(-16f, -14f), new Vector2(520f, 60f));
+            info = Label(cv.transform, font, 16, TextAnchor.UpperRight, new Vector2(1f, 1f), new Vector2(-16f, -14f), new Vector2(520f, 84f)); // MOVE-LOAD: a third line, the move factors
             help = Label(cv.transform, font, 15, TextAnchor.LowerLeft, new Vector2(0f, 0f), new Vector2(16f, 14f), new Vector2(760f, 60f));
             help.text = "WASD walk  Shift sprint  mouse look  |  1 calm  2 snowfall  3 blizzard  [ ] turn wind  T time x1/x10/x60\nQ shovel (hold)  F light the fire here  R fresh snow  H hide this";
         }
@@ -379,7 +379,19 @@ namespace GE.Survival.Snow
             if (r.ChillC > 1f) s.Append("wind chill −").Append(Mathf.RoundToInt(r.ChillC)).Append("°   ");
             if (r.HeatC > 0.5f) s.Append("fire +").Append(Mathf.RoundToInt(r.HeatC)).Append("°   ");
             signs.text = s.ToString();
-            info.text = $"{Weather.Kind.ToString().ToLower()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm" + (valley.Player.CrustHere >= 0.01f ? $" on {valley.Player.CrustHere * 100f:0} cm crust" : "") + (string.IsNullOrEmpty(valley.Player.MoveNote) ? "" : "   " + valley.Player.MoveNote);
+            info.text = $"{WeatherLabel()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm" + (valley.Player.CrustHere >= 0.01f ? $" on {valley.Player.CrustHere * 100f:0} cm crust" : "")
+                + (string.IsNullOrEmpty(valley.Player.MoveNote) ? "" : "\n" + valley.Player.MoveNote); // MOVE-LOAD: why you are slow, its own line
+        }
+
+        // S0-FIRE JOB 3: the weather line tells the truth. A scene can add wind on top of the preset (Survival_Fire's rising wind),
+        // so a "calm" preset with 6 m/s added is not called calm: the name follows the wind blowing now, and the wind is said in m/s.
+        public string WeatherLabel()
+        {
+            var k = Weather.Kind; string name = k.ToString().ToLower();
+            if (Mathf.Abs(Weather.WindAdd) < 0.05f) return name;
+            float w = Weather.WindMs;
+            if (k == WeatherKind.Calm || k == WeatherKind.Clear) name = w >= 8f ? "strong wind" : w >= 4f ? "windy" : w >= 1.5f ? "light wind" : name;
+            return $"{name}, wind {w:0} m/s";
         }
     }
 }

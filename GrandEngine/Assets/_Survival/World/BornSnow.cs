@@ -25,6 +25,9 @@ namespace GE.Survival.World
         public readonly int Gx0, Gz0, N, Inner0, Inner1, Blend; // Inner0..Inner1: the square without the margin (local indices)
         public readonly float[,] Depth;  // all the snow, m
         public float[,] Packed;            // the packed base under it (PACKED-BASE; all zero for the all-loose map), m
+        public float[,] Ground;            // the ground it lay on (WORLD-DRIFT builds its coarse ground from it), m
+        public bool[,] Water;              // the lake (its snow is the lake's own, not born)
+        public float Cell; public Vector2 Origin; // the point grid: point (i, j) stands at Origin + (i, j) x Cell
         public BornDriftReport Report; public double HeightsMs;
 
         public BornSnowMap(int gx0, int gz0, int n, int inner0, int inner1, int blend, float[,] depth)
@@ -45,6 +48,26 @@ namespace GE.Survival.World
             int i = gx - Gx0, j = gz - Gz0;
             if (Packed == null || i < Inner0 || j < Inner0 || i > Inner1 || j > Inner1) return 0f;
             return Packed[i, j];
+        }
+
+        // WORLD-DRIFT: the slow coarse drift over the square (without its margin), cells of about `cell` m (whole points)
+        public WorldDrift MakeWorldDrift(float cell)
+        {
+            int K = Mathf.Max(1, Mathf.RoundToInt(cell / Cell)), n = (Inner1 - Inner0 + 1) / K;
+            var o = Origin + new Vector2(Inner0, Inner0) * Cell - new Vector2(Cell, Cell) * 0.5f;
+            var w = new WorldDrift(o, n, n, K * Cell);
+            for (int cj = 0; cj < n; cj++) for (int ci = 0; ci < n; ci++)
+            {
+                double g = 0, s = 0; int c = 0;
+                for (int b = 0; b < K; b++) for (int a = 0; a < K; a++)
+                {
+                    int i = Inner0 + ci * K + a, j = Inner0 + cj * K + b; float p = Packed != null ? Packed[i, j] : 0f;
+                    g += Ground[i, j] + p; c++;
+                    if (Water == null || !Water[i, j]) s += Depth[i, j] - p;
+                }
+                int k = w.Index(ci, cj); w.Grid.Ground[k] = (float)(g / c); w.Grid.Snow[k] = (float)(s / c);
+            }
+            w.Ready(); return w;
         }
     }
 }

@@ -162,6 +162,14 @@ namespace GE.Survival.Core
             CellChanged?.Invoke(i, j);
             return take;
         }
+        // LEVEL-PACK: change both parts at once by deltas (the level tool packs loose snow in place and evens the packed snow
+        // across its patch); each part is kept >= 0. One event.
+        public void ShiftSnow(int i, int j, float dLoose, float dPacked)
+        {
+            if (!InRange(i, j) || (dLoose == 0f && dPacked == 0f)) return;
+            int n = Index(i, j); loose[n] = Mathf.Max(0f, loose[n] + dLoose); packed[n] = Mathf.Max(0f, packed[n] + dPacked);
+            CellChanged?.Invoke(i, j);
+        }
         // set both parts at once (the saves, the debug tools)
         public void SetSnow(int i, int j, float looseM, float packedM)
         {
@@ -169,6 +177,15 @@ namespace GE.Survival.Core
             int n = Index(i, j); loose[n] = Mathf.Max(0f, looseM); packed[n] = Mathf.Max(0f, packedM);
             CellChanged?.Invoke(i, j);
         }
+        // WORLD-DRIFT: the generated LOOSE snow at point n is now genLoose (the slow world drift moved it). The packed crust stays;
+        // a player's change here is kept (it moves by the same amount). No event: the caller marks the area. True if it changed.
+        public bool RegenerateLoose(int n, float genLoose, float minStep = 0f)
+        {
+            float d = Mathf.Max(0f, genLoose) - (snowGen[n] - packedGen[n]);
+            if (d == 0f || Mathf.Abs(d) < minStep) return false;
+            snowGen[n] += d; loose[n] = Mathf.Max(0f, loose[n] + d); return true;
+        }
+        public float GeneratedLooseAt(int n) => snowGen[n] - packedGen[n];
         // the raw layer, for bulk rules on a region (drift, born-drifted). Whoever writes it calls MarkSnowChanged on the area.
         public float[] LooseLayer => loose;
         public float[] PackedLayer => packed;

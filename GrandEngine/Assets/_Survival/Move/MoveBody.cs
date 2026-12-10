@@ -20,7 +20,8 @@ namespace GE.Survival.Move
         public bool Exhausted;
         public float Plough; // S0-MOVE-4: 0 stepping over .. 1 ploughing through the snow (for ANIM's gait too)
         public float Loose, Packed, Ratio, Effort, SlopeDeg, FallDeg, SpeedShare, Sunk, SinkShare = 1f;
-        public float SnowShare = 1f, WindShare = 1f, LoadShare = 1f, Headwind; // MOVE-LOAD: the three factors (the HUD)
+        public float SnowShare = 1f, WindShare = 1f, LoadShare = 1f, Headwind;
+        public bool WindNoRun, LoadNoRun; // MOVE-LOAD: the run cutoffs, held until the wind or the load drops back (hysteresis) // MOVE-LOAD: the three factors (the HUD)
         public GroundKind Kind;
         public bool OnIce, Refused, Scramble, Sliding, Sprinting;
         public float StaminaSpent; // since the last reset (the checks)
@@ -64,8 +65,10 @@ namespace GE.Survival.Move
             var wl = Settings.windLoad; float kg = w.CarriedKg;
             Headwind = MoveRules.Headwind(w.Wind, dir); SnowShare = g.Speed; WindShare = MoveRules.WindShare(wl, Headwind); LoadShare = MoveRules.LoadShare(wl, kg);
             float share = MoveRules.Combine(wl, SnowShare, WindShare, LoadShare);
-            w.MoveNote = $"snow x{SnowShare:0.00} wind x{WindShare:0.00} load x{LoadShare:0.00}";
-            bool wantsSprint = sprintAsked && Spec.canSprint && g.CanRun && !Exhausted && !Scramble && Headwind < wl.noRunHeadwindMs && kg <= wl.noRunKg;
+            w.MoveNote = $"snow x{SnowShare:0.00}  wind x{WindShare:0.00}  load x{LoadShare:0.00}";
+            WindNoRun = MoveRules.Blocked(WindNoRun, Headwind, wl.noRunHeadwindMs, wl.runBackHeadwindMs, true);
+            LoadNoRun = MoveRules.Blocked(LoadNoRun, kg, wl.noRunKg, wl.runBackKg, false);
+            bool wantsSprint = sprintAsked && Spec.canSprint && g.CanRun && !Exhausted && !Scramble && !WindNoRun && !LoadNoRun;
             float top = (wantsSprint ? Spec.sprintSpeed : Spec.walkSpeed) * share * slopeSpeed * (Exhausted ? Settings.stamina.exhaustedSpeed : 1f);
             var target = wantDir * top;
             if (Refused) // no way up: keep only the part of the move across the slope

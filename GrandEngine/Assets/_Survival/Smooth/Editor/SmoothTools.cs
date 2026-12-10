@@ -167,7 +167,7 @@ namespace GE.Survival.Smooth.EditorTools
                 // scoops 3-5: queue 12 far chunks first, as the drift and snowfall do on the laptop; a scoop must not pay for them
                 if (k >= 3) for (int q = 0; q < 12; q++) ch.Touch((q % ch.ChunksX) * ch.CellsPerChunk + 1, (ch.ChunksZ - 1 - q / ch.ChunksX) * ch.CellsPerChunk + 1);
                 waiting.Add(ch.Waiting);
-                var p = rig.StrikeOp(new GE.Survival.Dig2.DigOp { Tool = GE.Survival.Dig2.Dig2Tool.Shovel, At = at, Throw = Vector2.right, Radius = rig.ShovelRadius, Depth = rig.ShovelDepth, Target = rig.BladeCapacity });
+                var p = rig.StrikeOp(new GE.Survival.Dig2.DigOp { Tool = GE.Survival.Dig2.Dig2Tool.Shovel, At = at, Throw = Vector2.right, Radius = rig.ShovelRadius, Depth = rig.ShovelDepth, Target = rig.ScoopVolume }); // one press = one scoop (LEVEL-PACK)
                 if (!p.Empty) taken++;
                 ms.Add(rig.LastStrikeMs); chunks.Add(rig.LastChunksRebuilt); tris.Add(rig.LastTris);
                 Debug.Log($"SMOOTH swing {k}: {rig.LastStrikeMs:0.0} ms (rules {rig.LastRulesMs:0.0}, land {rig.LastChunkMs:0.0}, fine {rig.LastFineMs:0.0}), {rig.LastChunksRebuilt} chunks / {rig.LastTris} tris rebuilt, {waiting[k]} chunks waiting before, took snow {!p.Empty}");

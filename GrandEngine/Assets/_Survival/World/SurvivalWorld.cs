@@ -106,6 +106,7 @@ namespace GE.Survival.World
             var g = settings.generation;
             Gen = new WorldGen(g.seed, g, settings.shape, settings.snow, settings.things, settings.lake);
             if (BornOn && BornMap != null && bornKey == BornKey()) Gen.Born = BornMap;
+            MakeWorldDrift();
             Stream = worldRoot.gameObject.AddComponent<WorldStreamer>(); Stream.Init(Gen, settings);
             EdgeWalls();
             Player.Ground = Stream;
@@ -143,7 +144,9 @@ namespace GE.Survival.World
             PollBorn(); StartBorn();
             if (Key() != builtKey) { Save(); Build(true); return; }
             Stream.Focus = Player.transform.position;
+            TickWorldDrift();
             var kb = Keyboard.current; if (kb == null || !Input.enabled) return;
+            if (kb.tKey.wasPressedThisFrame) NextTimeScale();
             if (kb.eKey.wasPressedThisFrame) Fell();
             if (kb.bKey.wasPressedThisFrame) BreakIce();
             if (kb.gKey.wasPressedThisFrame) Dig();
@@ -151,6 +154,76 @@ namespace GE.Survival.World
             if (kb.f9Key.wasPressedThisFrame) Build(true);
             if (kb.nKey.wasPressedThisFrame) NewWorld();
             if (kb.jKey.wasPressedThisFrame) SetMode((BornMode)(((int)Mode + 1) % 3));
+        }
+
+        // ---- WORLD-DRIFT: the slow coarse drift over the born square (T: time scale) ----
+        public WorldDrift WorldDrift { get; private set; }
+        public float TimeScale { get; private set; } = 1f;
+        public float RefreshMs { get; private set; }    // this frame's redraw of loaded pieces, ms
+        public float WorstRefreshMs;                    // the checks reset it
+        public float WorstRowMs; public string WorstRowWhat = "";
+        public int RefreshedPieces { get; private set; }
+        BornSnowMap driftMap; int scaleIx; PieceView refreshing; int refreshRow, refreshVersion;
+        readonly System.Diagnostics.Stopwatch refreshSw = new System.Diagnostics.Stopwatch();
+
+        void MakeWorldDrift()
+        {
+            var map = Gen.Born;
+            if (map == null || !settings.worldDrift.on) { WorldDrift = null; driftMap = null; Gen.Drift = null; return; }
+            if (map != driftMap || WorldDrift == null) { WorldDrift = map.MakeWorldDrift(settings.worldDrift.cell); WorldDrift.Prepare(settings.bornSnow.WindToward()); driftMap = map; }
+            Gen.Drift = WorldDrift.View; refreshing = null;
+        }
+        public void SetTimeScale(float s) { TimeScale = Mathf.Max(0f, s); }
+        void NextTimeScale()
+        {
+            var t = settings.worldDrift.timeScales; if (t == null || t.Length == 0) return;
+            scaleIx = (scaleIx + 1) % t.Length; SetTimeScale(t[scaleIx]); Say($"wind time x{TimeScale:0}");
+        }
+        void TickWorldDrift()
+        {
+            if (WorldDrift == null) return;
+            var b = settings.bornSnow;
+            var dp = DriftParams.Default; dp.windwardBoost = settings.worldDrift.windwardBoost; WorldDrift.SmoothView = settings.worldDrift.smoothView; WorldDrift.Calm = settings.worldDrift.calm;
+            WorldDrift.Tick(dp, settings.worldDrift, Time.deltaTime * TimeScale, Time.unscaledDeltaTime, b.WindToward(), b.windMs, 0f);
+            if (Gen.Drift != WorldDrift.View) Gen.Drift = WorldDrift.View;
+            RefreshPieces(settings.worldDrift.budgetMs);
+        }
+        // the loaded pieces follow the latest view, a row at a time, inside the budget
+        public void RefreshPieces(float budgetMs)
+        {
+            var v = Gen.Drift; RefreshMs = 0f; if (v == null) return;
+            refreshSw.Restart(); float step = settings.worldDrift.writeStep; double rowT0 = 0;
+            while (refreshSw.Elapsed.TotalMilliseconds < budgetMs)
+            {
+                if (refreshing == null || !refreshing.Live)
+                {
+                    refreshing = null;
+                    foreach (var p in Stream.Loaded) if (p.Live && p.Data.DriftVersion != v.Version) { refreshing = p; break; }
+                    rowT0 = refreshSw.Elapsed.TotalMilliseconds;
+                    if (refreshing == null) break;
+                    refreshRow = 0; refreshVersion = v.Version;
+                }
+                var d = refreshing.Data; var g = d.Ground; int j = refreshRow++, i0 = int.MaxValue, i1 = -1;
+                for (int i = 0; i < g.Nx; i++)
+                {
+                    if (g.HasWater(i, j)) continue;
+                    float x = g.Origin.x + i * g.Cell, z = g.Origin.y + j * g.Cell; if (!v.Covers(x, z)) continue;
+                    int n = g.Index(i, j);
+                    if (g.RegenerateLoose(n, v.Loose(x, z, d.BaseLoose[n]), step)) { if (i < i0) i0 = i; i1 = i; }
+                }
+                double tm = refreshSw.Elapsed.TotalMilliseconds;
+                if (i1 >= 0) g.MarkSnowChanged(i0, j, i1, j);
+                double te = refreshSw.Elapsed.TotalMilliseconds;
+                if (te - rowT0 > WorstRowMs) { WorstRowMs = (float)(te - rowT0); WorstRowWhat = $"row {(tm - rowT0):0.000} + mark {(te - tm):0.000} ms, {(i1 >= 0 ? i1 - i0 + 1 : 0)} points changed"; }
+                rowT0 = te;
+                if (refreshRow >= g.Nz) { d.DriftVersion = refreshVersion; refreshing = null; RefreshedPieces++; }
+            }
+            RefreshMs = (float)refreshSw.Elapsed.TotalMilliseconds; WorstRefreshMs = Mathf.Max(WorstRefreshMs, RefreshMs);
+        }
+        public string DriftLine()
+        {
+            var w = WorldDrift; if (w == null) return "world drift off";
+            return $"T wind x{TimeScale:0}: {w.GameSeconds / 3600.0:0.0} game h in {w.Passes} passes, {w.FrameMs + RefreshMs:0.00} ms this frame";
         }
 
         Vector3 Forward() { var f = Quaternion.Euler(0f, Camera ? Camera.Yaw : Player.transform.eulerAngles.y, 0f) * Vector3.forward; return f; }
@@ -235,6 +308,7 @@ namespace GE.Survival.World
             var p = Player.transform.position;
             GUI.Label(new Rect(10, 10, 900, 22), $"E fell   B break ice   G dig   F5 save   F9 load   N new world   J snow: {ModeName()}{(BornOn && (BornMap == null || Gen.Born == null) ? " (making...)" : "")}      x {p.x:0} z {p.z:0} y {p.y:0.0}   pieces {Stream.LoadedCount}");
             if (Time.unscaledTime < messageUntil) GUI.Label(new Rect(10, 32, 600, 22), LastMessage);
+            GUI.Label(new Rect(10, 54, 900, 22), DriftLine());
         }
 
         void OnDisable()

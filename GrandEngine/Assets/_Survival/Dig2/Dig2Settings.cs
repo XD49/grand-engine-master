@@ -79,8 +79,10 @@ namespace GE.Survival.Dig2
         [Header("S0-DIG-3: press = scoop, release = throw")]
         [Tooltip("The throw lands at the crosshair, at most this far from the body (flat distance), m")] public float throwMaxDistance = 3f;
         [Tooltip("The throw takes this long after the release, s")] public float throwTime = 0.22f;
-        [Tooltip("The blade holds this many full scoops: holding the button and sweeping keeps scooping until it is full")] [Range(1f, 4f)] public float bladeScoops = 2f;
-        [Tooltip("While held, the next scoop starts this long after the last one ended, s")] public float rescoopPause = 0.05f;
+        [Tooltip("LEVEL-PACK: holding after the press grows the one scoop up to this many normal scoops (taken from where the press started)")] [Range(1f, 4f)] public float holdMaxScoops = 2.5f;
+        [Tooltip("LEVEL-PACK: a hold this long grows the load to the most, s")] public float holdGrowTime = 0.8f;
+        [Tooltip("LEVEL-PACK: the load grows in this many steps (each step is one edit of the ground)")] [Range(1, 8)] public int holdGrowSteps = 4;
+        [Tooltip("After a scoop or a throw, the next press waits this long, s")] public float rescoopPause = 0.05f;
     }
 
     // S0-DIG-3: the new tool sizes. "Big" multiplies the width (radius) and the depth / height of the pick, shovel and raise.
@@ -117,6 +119,7 @@ namespace GE.Survival.Dig2
         [Tooltip("Soil put down per raise swing, m3")] public float raiseVolume = 0.12f;
         [Tooltip("Most a point moves toward the level height per swing, m")] public float levelPerSwing = 0.15f;
         [Tooltip("Share of the radius cut at full strength by level")] [Range(0f, 0.95f)] public float levelFlatCore = 0.55f;
+        [Tooltip("LEVEL-PACK: level presses the loose snow on its patch into packed snow this share of the loose depth (the same snow, denser), flat; 0 = the old rule (thrown aside)")] [Range(0f, 1f)] public float levelPackKeep = 0.33f;
     }
 
     // Swing timing and impact feel.

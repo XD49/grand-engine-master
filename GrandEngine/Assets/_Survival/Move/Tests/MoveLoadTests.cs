@@ -98,9 +98,14 @@ namespace GE.Survival.Move.Tests
                 Assert.IsTrue(Runs(), "bare ground, still air: you can run");
                 w.Wind = new Vector2(0f, -17.5f); Assert.IsTrue(Runs(), "17.5 m/s headwind: still a run");
                 w.Wind = new Vector2(0f, -18f); Assert.IsFalse(Runs(), "18 m/s headwind: walk only");
+                w.Wind = new Vector2(0f, -17f); Assert.IsFalse(Runs(), "a gust drops to 17 m/s: still walk only (back on under 16)");
+                w.Wind = new Vector2(0f, -15.9f); Assert.IsTrue(Runs(), "under 16 m/s: the run is back");
+                w.Wind = new Vector2(0f, -17f); Assert.IsTrue(Runs(), "rising to 17 m/s: still a run (off only at 18)");
                 w.Wind = new Vector2(0f, 18f); Assert.IsTrue(Runs(), "18 m/s behind you: run");
                 w.Wind = Vector2.zero; w.SetLoad(this, 30f); Assert.IsTrue(Runs(), "30 kg: still a run");
                 w.SetLoad(this, 31f); Assert.IsFalse(Runs(), "over 30 kg: walk only");
+                w.SetLoad(this, 28f); Assert.IsFalse(Runs(), "down to 28 kg: still walk only (back on under 27)");
+                w.SetLoad(this, 26.5f); Assert.IsTrue(Runs(), "under 27 kg: the run is back");
             }
             finally { Object.DestroyImmediate(go); Object.DestroyImmediate(s); }
         }
