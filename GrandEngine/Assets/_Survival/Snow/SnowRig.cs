@@ -84,12 +84,15 @@ namespace GE.Survival.Snow
             bound.ClearEdits();
             Field = new SnowField(bound, settings.drift.cellsPerDrift, settings.drift.windowRadius);
             Field.SetFocus(valley.Player.transform.position);
+            var vs = settings.valley; Coarse = vs != null && vs.on && !Field.WholeGrid ? new ValleyDrift(Field, vs.cell) { Calm = vs.calm, CalmFlatDeg = vs.calmFlatDeg, CalmSteepDeg = vs.calmSteepDeg } : null;
+            Field.BandM = Coarse != null ? vs.bandM : 0f;
             if (OwnWall) PlaceWall();
             var s = valley.StartPoint;
             if (OwnFire) PlaceFire(new Vector3(s.x + 4f, 0f, s.z + 6f)); else { FireLit = false; if (fireGo) fireGo.gameObject.SetActive(false); }
             lastPos = valley.Player.transform.position; walked = 0f; Footprints = 0; GameSeconds = 0f;
             Field.WriteAll(0.001f);
         }
+        public ValleyDrift Coarse { get; private set; } // WORLD-DRIFT SEAM: the coarse drift outside the window (null = off)
         public void SetWeatherNow(WeatherKind k) => Weather.Force(settings.weather, k);
         public void ResetWorst() { WorstStepMs = 0f; WorstFrameDriftMs = 0f; }
         public void FreshSnow() { if (valley.Ready) Bind(); }
@@ -118,6 +121,7 @@ namespace GE.Survival.Snow
             if (!Field.WholeGrid)
             {
                 sw.Restart(); Field.CatchUpSome(settings.drift.catchUpCellsPerFrame, settings.drift.writeStep);
+                if (Coarse != null) Coarse.Tick(ValleyDrift.Params(settings.drift, settings.valley), gdt, settings.valley.budgetMs, settings.valley.maxPassGameS, WindToward, Weather.WindMs, settings.valley.minPassGameS);
                 FrameDriftMs += (float)sw.Elapsed.TotalMilliseconds; WorstFrameDriftMs = Mathf.Max(WorstFrameDriftMs, FrameDriftMs);
             }
 
