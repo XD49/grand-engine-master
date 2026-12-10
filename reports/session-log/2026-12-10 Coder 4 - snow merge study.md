@@ -152,3 +152,25 @@ So the brief's "2-3 days" is low. If the director wants it in 2-3 days:
 - move the world/per-piece part into step 4.
 
 That cuts about 1 day and moves no risk out of the job, only later.
+
+## Cell layout for step 2 (Coder 3: target this)
+
+Approved 10 Dec. Step 1 builds this. It is the same indexing `GroundData` uses today, so a function written against plain arrays works on a valley, a world piece or a test grid.
+
+- **Points, not cells.** Point (i, j) sits at `Origin + (i, j) * Cell` in world x, z.
+  - `Cell` = 0.5 m.
+  - Arrays are row-major: `n = j * Nx + i`, with `0 <= i < Nx`, `0 <= j < Nz`.
+  - A world piece is 64 m = 129 x 129 points; neighbouring pieces share their edge points.
+- **Per point, the snow is two floats in metres:**
+  - `Loose[n]`: soft snow on top.
+  - `Packed[n]`: firm snow under it.
+  - The snow depth is `Loose + Packed`, and the snow top is `ground + Loose + Packed`.
+  - New snow is always loose. Removing snow takes loose first, then packed.
+- **Ground:** `float Ground[n]` (world y) and `GroundKind Kind[n]`. Rock and ice hold snow like soil; lakes have `Water[n] > Ground[n]`.
+- **Born-drifted (step 2) proposed signature, grid-independent, in Core:**
+  `static void BornDrift(float[] ground, float[] loose, int nx, int nz, float cell, Vector2 windToward, BornDriftSettings s)`
+  - It reshapes `loose` in place.
+  - It keeps the total: the sum of `loose` stays the same within 1e-4 relative.
+  - It is deterministic for the same inputs. A world piece calls it on its own arrays with a margin, so edges match their neighbours.
+  - It never touches `Packed`; at generation nothing is packed.
+- **Step 1 keeps the existing `GroundData` API** (`SnowAt`, `PackedAt`, `LooseAt`, `FirmAt`, `ChangeSnow`, `EditAt`). Only the storage behind it becomes the two dense arrays, so step 2 can also just call `GroundData.SetGenerated` with the drifted depth.
