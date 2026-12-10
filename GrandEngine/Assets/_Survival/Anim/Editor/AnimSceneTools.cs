@@ -95,6 +95,78 @@ namespace GE.Survival.Anim.EditorTools
             Debug.Log("ANIM assets and scene written: " + ScenePath);
         }
 
+        // ---- ANIM-1 step 2: Art's three test bodies, Humanoid, the same controller ----
+        //   -executeMethod GE.Survival.Anim.EditorTools.AnimSceneTools.ImportBodies -quit
+        public static readonly string[] BodyNames = { "A", "B", "C2" };
+        public static string BodyPath(string n) => $"{Root}/Anim/Bodies/{n}/Body{n}.fbx";
+
+        [MenuItem("Survival/Import ANIM-1 test bodies")]
+        public static void ImportBodies()
+        {
+            var s = AssetDatabase.LoadAssetAtPath<AnimSettings>(SettingsPath);
+            if (!s) { Debug.LogError("ANIM no settings: run MakeAssets first"); return; }
+            var list = new System.Collections.Generic.List<BodyChoice>(); HumanBone[] bMap = null;
+            foreach (var n in new[] { "reference" }.Concat(BodyNames))
+            {
+                string path = n == "reference" ? Model : BodyPath(n);
+                var mi = (ModelImporter)AssetImporter.GetAtPath(path);
+                if (mi == null) { Debug.LogError("ANIM no body at " + path); continue; }
+                var msgs = new System.Collections.Generic.List<string>();
+                Application.LogCallback grab = (m, st, t) => { if (t != LogType.Log) msgs.Add($"{t}: {m.Split('\n')[0]}"); };
+                Application.logMessageReceived += grab;
+                if (n != "reference")
+                {
+                    // start from the file each time: the avatar's stored skeleton pose would carry over from the last import
+                    var clean = new HumanDescription { upperArmTwist = 0.5f, lowerArmTwist = 0.5f, upperLegTwist = 0.5f, lowerLegTwist = 0.5f, armStretch = 0.05f, legStretch = 0.05f, feetSpacing = 0f, hasTranslationDoF = false };
+                    mi.humanDescription = clean; mi.animationType = ModelImporterAnimationType.Generic; mi.SaveAndReimport(); mi = (ModelImporter)AssetImporter.GetAtPath(path);
+                    // the same import as the reference body: Humanoid from this model, axis conversion baked, no clips of its own
+                    mi.bakeAxisConversion = true; mi.animationType = ModelImporterAnimationType.Human; mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                    mi.importAnimation = false; mi.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+                    mi.SaveAndReimport(); mi = (ModelImporter)AssetImporter.GetAtPath(path);
+                }
+                // C2's automatic map left out bones it has (its rigid parts weight no part to them, so Unity skips them): the
+                // hand fix = B's map (the same skeleton and names), only bones C2 really has. Logged, it is a result.
+                if (n == "C2" && bMap != null)
+                {
+                    var names = new System.Collections.Generic.HashSet<string>(AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<Transform>(true).Select(t => t.name));
+                    var auto = mi.humanDescription.human ?? new HumanBone[0];
+                    var fix = bMap.Where(h => names.Contains(h.boneName)).ToArray();
+                    Debug.Log($"ANIM body C2: automatic map {auto.Length} bones; hand fix: B's map, {fix.Length} bones C2 has (added {string.Join(" ", fix.Select(h => h.humanName).Except(auto.Select(h => h.humanName)))}); bones in the file: {string.Join(" ", names)}");
+                    var hd = mi.humanDescription; hd.human = fix; mi.humanDescription = hd; mi.SaveAndReimport(); mi = (ModelImporter)AssetImporter.GetAtPath(path);
+                }
+                Application.logMessageReceived -= grab;
+                if (n == "B") bMap = mi.humanDescription.human;
+                var subs = AssetDatabase.LoadAllAssetsAtPath(path);
+                var av = subs.OfType<Avatar>().FirstOrDefault();
+                var map = mi.humanDescription.human ?? new HumanBone[0];
+                var mapped = new System.Collections.Generic.HashSet<string>(map.Select(h => h.humanName));
+                var missing = HumanTrait.BoneName.Where(b => !mapped.Contains(b)).ToList();
+                var missingRequired = missing.Where(b => HumanTrait.RequiredBone(System.Array.IndexOf(HumanTrait.BoneName, b))).ToList();
+                var go = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(go);
+                var rs = inst.GetComponentsInChildren<Renderer>(); var b0 = new Bounds(inst.transform.position, Vector3.zero); bool first = true;
+                foreach (var r in rs)
+                {
+                    var mesh = new Mesh(); if (r is SkinnedMeshRenderer sk) sk.BakeMesh(mesh, true); else if (r.GetComponent<MeshFilter>()) mesh = r.GetComponent<MeshFilter>().sharedMesh; else continue;
+                    foreach (var vtx in mesh.vertices) { var w = r.transform.TransformPoint(vtx); if (first) { b0 = new Bounds(w, Vector3.zero); first = false; } else b0.Encapsulate(w); }
+                }
+                var mats = rs.SelectMany(r => r.sharedMaterials).Where(m => m).Distinct().ToList();
+                int textured = mats.Count(m => m.mainTexture);
+                var an = inst.GetComponent<Animator>(); var hips = an && an.isHuman ? an.GetBoneTransform(HumanBodyBones.Hips) : null;
+                var skinned = inst.GetComponentsInChildren<SkinnedMeshRenderer>(); int bones = inst.GetComponentsInChildren<Transform>().Length;
+                Debug.Log($"ANIM body {n}: avatar {(av ? "made" : "NONE")}, valid {(av && av.isValid)}, human {(av && av.isHuman)}, bones mapped {map.Length}/{HumanTrait.BoneCount} " +
+                          $"(required missing: {(missingRequired.Count == 0 ? "none" : string.Join(" ", missingRequired))}; optional not mapped: {string.Join(" ", missing.Except(missingRequired))}); " +
+                          $"height {b0.size.y:0.00} m, hips at {(hips ? hips.position.y : 0f):0.00} m, forward {(hips ? hips.forward : Vector3.zero)}, renderers {rs.Length} ({skinned.Length} skinned), transforms {bones}, " +
+                          $"materials {mats.Count} ({textured} textured: {string.Join(", ", mats.Select(m => m.name + (m.mainTexture ? "[" + m.mainTexture.name + "]" : "")))}), textures in the file {subs.OfType<Texture2D>().Count()}; " +
+                          $"import messages {msgs.Count}" + (msgs.Count > 0 ? ": " + string.Join(" | ", msgs.Distinct().Take(12)) : ""));
+                Debug.Log($"ANIM body {n} map: " + string.Join(", ", map.Select(h => h.humanName + "=" + h.boneName)));
+                Object.DestroyImmediate(inst);
+                if (n != "reference" && av && av.isValid && av.isHuman) list.Add(new BodyChoice { name = n, prefab = go });
+            }
+            s.bodies = list.ToArray(); EditorUtility.SetDirty(s); AssetDatabase.SaveAssets();
+            Debug.Log($"ANIM bodies on F7: reference, {string.Join(", ", list.Select(b => b.name))}");
+        }
+
         static string Short(string n) => n.Substring(n.LastIndexOf('|') + 1); // "Armature|Walk_Loop" -> "Walk_Loop"
         static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
     }

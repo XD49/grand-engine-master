@@ -30,6 +30,9 @@ namespace GE.Survival.Anim.EditorTools
         // quick: only the foot locking numbers (no calibration, no video, no Play twice)
         public static void CheckLock() { lockOnly = true; Begin(false); }
         static bool lockOnly;
+        // ANIM-1 step 2: only the test bodies (the same numbers per body, stills, the four-body video)
+        public static void CheckBodies() { bodiesOnly = true; Begin(true); }
+        static bool bodiesOnly;
 
         static void Begin(bool video)
         {
@@ -82,8 +85,9 @@ namespace GE.Survival.Anim.EditorTools
         static IEnumerator Drive(System.Func<float, float> headingAt, float seconds, bool run)
         {
             var w = V.Player; float start = Time.time, end = start + seconds;
-            while (Time.time < end) { w.Yaw = headingAt(Time.time - start); w.Move = Vector2.up; w.Sprint = run; yield return null; }
+            while (Time.time < end) { w.Yaw = headingAt(Time.time - start); w.Move = Vector2.up; w.Sprint = run; perFrame?.Invoke(); yield return null; }
         }
+        static System.Action perFrame; // called every driven frame (the measures sample with it)
         static IEnumerator Stand(float seconds) { var w = V.Player; w.Move = Vector2.zero; w.Sprint = false; yield return Wait(seconds); }
 
         // ---------------- spots ----------------
@@ -217,13 +221,15 @@ namespace GE.Survival.Anim.EditorTools
             float heading = YawOf(dir);
             yield return Drive(_ => heading, settle, run);
             rig.Meter.Reset(); rig.Body.LockFrames = rig.Body.LockedFrames = 0; rig.Body.ReachSum = 0f; rig.Body.ReachN = 0; rig.Body.Releases = rig.Body.PullReleases = 0; rig.Body.ReleaseOffSum = rig.Body.ReleaseOffMax = 0f;
-            yield return Drive(_ => heading, seconds, run);
+            float hipSum = 0f; int hipN = 0; perFrame = () => { hipSum += rig.Body.HipDrop; hipN++; };
+            yield return Drive(_ => heading, seconds, run); perFrame = null;
+            lastHip = hipN > 0 ? hipSum / hipN : 0f; lastReach = rig.Body.ReachN > 0 ? rig.Body.ReachSum / rig.Body.ReachN : 0f; lastSunk = rig.Meter.MeanSunk;
             var m = rig.Meter; float sp = v.Player.Speed;
             Log($"slide {label,-22} [{LayerText(rig)}]: speed {sp:0.00} m/s, planted foot slides {m.MeanSlide:0.000} m/s (max {m.SlideMax:0.00}), planted sole off its ground {m.MeanAbsGap:0.000} m (mean {m.MeanGap:+0.000;-0.000}), toes in the ground {m.MeanSunk:0.000} m, contact {m.ContactFrames}/{m.Frames} frames, gait {rig.Body.GaitParam:0.00}, rate {rig.Body.Rate:0.00}, stride x{rig.Body.Warp:0.00}, hips -{rig.Body.HipDrop:0.00}, feet held {(rig.Body.LockFrames > 0 ? 100f * rig.Body.LockedFrames / rig.Body.LockFrames : 0f):0}% of the time, IK misses its ankle goal by {(rig.Body.ReachN > 0 ? rig.Body.ReachSum / rig.Body.ReachN : 0f):0.000} m" + (rig.Body.Releases > 0 ? $", {rig.Body.Releases} releases ({rig.Body.PullReleases} pulled off), held-to-clip offset at release {rig.Body.ReleaseOffSum / rig.Body.Releases:0.000} m (max {rig.Body.ReleaseOffMax:0.000}), faded over {rig.Settings.feet.lockBlendOut:0.00} s" : ""));
             lastSlide = m.MeanSlide; lastGap = m.MeanSunk + m.MeanAbsGap; lastSpeed = sp; lastRate = rig.Body.Rate; lastWarp = rig.Body.Warp; lastParam = rig.Body.GaitParam; lastFwd = m.MeanSlideForward;
             yield return Stand(0.2f);
         }
-        static float lastSlide, lastGap, lastSpeed, lastRate, lastWarp, lastParam, lastFwd;
+        static float lastSlide, lastGap, lastSpeed, lastRate, lastWarp, lastParam, lastFwd, lastHip, lastReach, lastSunk;
 
         static IEnumerator Run()
         {
@@ -256,6 +262,7 @@ namespace GE.Survival.Anim.EditorTools
             var pitCentre = Vector2.Lerp(pitLine.A, pitLine.B, 0.5f);
             CutPit(g, pitCentre, F.Dir, 3f, 3f, 0.28f); yield return null; yield return null;
             Log($"pit: 3 x 3 m, the surface drops 0.28 m with a sharp edge, at {pitCentre:0.0}");
+            if (bodiesOnly) { bodiesOnly = false; yield return Bodies(F, S, N, new Line { A = F.A, B = Vector2.Lerp(F.A, F.B, 0.55f) }); Done(errors > 0 ? 1 : 0); yield break; }
             if (lockOnly) { lockOnly = false; yield return LockBlock(new Line { A = F.A, B = Vector2.Lerp(F.A, F.B, 0.55f) }, S); yield return SlopeToes(S); Done(errors > 0 ? 1 : 0); yield break; }
 
             // ---- 0. calibrate: the speed the planted foot really moves back in each clip (the clip's root average is not it) ----
@@ -395,6 +402,9 @@ namespace GE.Survival.Anim.EditorTools
                 Log($"layer clips: {grab.Count} frames = {grab.Count / Fps:0.0} s");
             }
 
+            // ---- 4b. the test bodies: the same numbers per body, stills, the four-body video ----
+            if (rig.BodyCount > 1) { yield return Bodies(F, S, N, flatWalk); rig.SetBody(0); yield return Stand(0.5f); }
+
             // ---- 5. pass rules ----
             if (!(lockOn[1] < lockOff[1])) { Fail("running on the flat, foot locking did not cut the slide"); yield break; }
             if (!(lockOn[0] < 0.1f && lockOn[1] < 0.1f)) { Fail($"foot locking: walk {lockOn[0]:0.000} / run {lockOn[1]:0.000} m/s on the flat, target under 0.1"); yield break; }
@@ -449,10 +459,10 @@ namespace GE.Survival.Anim.EditorTools
                 for (int lk = 0; lk < 2; lk++)
                 {
                     AllLayers(rig, true); rig.Settings.layers.lockFeet = lk == 1;
-                    yield return Measure(names[0], flatWalk, false, false); (lk == 0 ? a0 : a1)[0] = lastSlide;
-                    yield return Measure(names[1], flatWalk, true, false, 0.6f, 3.5f); (lk == 0 ? a0 : a1)[1] = lastSlide;
+                    yield return Measure(names[0], flatWalk, false, false); (lk == 0 ? a0 : a1)[0] = lastSlide; if (lk == 1) { walkReach = lastReach; walkHip = lastHip; walkSunk = lastSunk; }
+                    yield return Measure(names[1], flatWalk, true, false, 0.6f, 3.5f); (lk == 0 ? a0 : a1)[1] = lastSlide; if (lk == 1) { runReach = lastReach; runHip = lastHip; }
                     rig.Settings.layers.snow = false; yield return Measure(names[2], S, false, true); rig.Settings.layers.snow = true; (lk == 0 ? a0 : a1)[2] = lastSlide; if (lk == 1) downGap = lastGap; else downGap0 = lastGap;
-                    rig.Settings.layers.snow = false; yield return Measure(names[3], S, true, false, 0.4f, 2.4f); rig.Settings.layers.snow = true; (lk == 0 ? a0 : a1)[3] = lastSlide;
+                    rig.Settings.layers.snow = false; yield return Measure(names[3], S, true, false, 0.4f, 2.4f); rig.Settings.layers.snow = true; (lk == 0 ? a0 : a1)[3] = lastSlide; if (lk == 1) slopeReach = lastReach;
                 }
                 lockOff = a0; lockOn = a1;
                 Log($"foot locking (m/s; off -> on): walk flat {a0[0]:0.000} -> {a1[0]:0.000}, run flat {a0[1]:0.000} -> {a1[1]:0.000}, walk down {a0[2]:0.000} -> {a1[2]:0.000}, run up {a0[3]:0.000} -> {a1[3]:0.000}; walking down, the planted sole off its ground {downGap0:0.000} -> {downGap:0.000} m");
@@ -460,7 +470,84 @@ namespace GE.Survival.Anim.EditorTools
 
         }
 
+        static float walkReach, walkHip, walkSunk, runReach, runHip, slopeReach;
         static float[] offSlide, onSlide, calibrated, lockOff, lockOn; static float downGap, downGap0; static float offGap, onGap;
+
+        // ---------------- ANIM-1 step 2: the test bodies ----------------
+        // Each body in turn on the same Walker, same controller, clips, layers and code: foot slide with locking (flat, slope),
+        // the toe walking down, IK miss, hip drop, knee-deep snow, and fault numbers read from the bones (arms against the
+        // body, shoulders up, pops); then the stills and the four passes of video.
+        static IEnumerator Bodies(Line F, Line S, Line N, Line flatWalk)
+        {
+            var v = V; var rig = R; var g = v.Ground; string dir = Out + "bodies/"; System.IO.Directory.CreateDirectory(dir);
+            rig.Settings.snow.pressPrints = false; // every body wades the same fresh snow
+            var table = new List<string> { "body\twalk flat\trun flat\twalk down\trun up\ttoe walking down\tIK miss walk/run/slope\thip drop walk/run\ttoes in ground (walk)\tsnow: slide, hip drop, ankles under surface\thand-to-spine min L/R\telbow-to-spine min L/R\tshoulder height share\tbiggest pop (bone m/s, which)" };
+            for (int b = 0; b < rig.BodyCount; b++)
+            {
+                rig.SetBody(b); yield return null; yield return null; string name = rig.BodyName;
+                AllLayers(rig, true); rig.Settings.layers.snow = false; v.Player.Place(v.StartPoint, 0f); yield return Stand(0.8f);
+                if (!rig.Body.IkRan) { Fail($"body {name}: the IK pass never ran"); yield break; }
+                rig.Meter.ToeBase = 0f; rig.Meter.ToeBase = rig.Meter.ToeHeightOver(rig.SoleGround); rig.Settings.layers.snow = true;
+                var an = rig.Body.Anim;
+                Log($"---- body {name}: human scale {an.humanScale:0.000}, leg {rig.Body.LegLength:0.00} m, feet bottom {an.leftFeetBottomHeight:0.000} m, toe bone {rig.Meter.ToeBase:0.000} m over the ground standing, toes bone {(an.GetBoneTransform(HumanBodyBones.LeftToes) ? "yes" : "NO")}");
+                yield return LockBlock(flatWalk, S); var on = lockOn;
+                yield return SlopeToes(S); float toeDown = downToe;
+                AllLayers(rig, true); yield return Measure("walk, knee-deep snow", N, false, false, 1.0f, 2.4f); float snowSlide = lastSlide, snowHip = lastHip;
+                float ankL = 0f, ankR = 0f; { var fl = an.GetBoneTransform(HumanBodyBones.LeftFoot).position; var fr = an.GetBoneTransform(HumanBodyBones.RightFoot).position; ankL = g.SurfaceHeight(fl.x, fl.z) - fl.y; ankR = g.SurfaceHeight(fr.x, fr.z) - fr.y; }
+                // faults read from the bones over a walk and a run on the flat
+                float[] hand = { 9f, 9f }, elbow = { 9f, 9f }; float shSum = 0f; int shN = 0, popN = 0; float pop = 0f; string popWhat = ""; 
+                var bones = new[] { HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.Head };
+                var prev = new Vector3[bones.Length]; bool havePrev = false;
+                var hips = an.GetBoneTransform(HumanBodyBones.Hips); var top = an.GetBoneTransform(HumanBodyBones.Neck) ?? an.GetBoneTransform(HumanBodyBones.Head);
+                var head = an.GetBoneTransform(HumanBodyBones.Head); var ual = an.GetBoneTransform(HumanBodyBones.LeftUpperArm); var uar = an.GetBoneTransform(HumanBodyBones.RightUpperArm);
+                float SpineDist(Vector3 p)
+                {
+                    Vector3 a = hips.position, c = top.position; var ab = c - a; float t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude);
+                    var q = a + ab * t; var d = p - q; d -= Vector3.Project(d, ab.normalized); return d.magnitude;
+                }
+                perFrame = () =>
+                {
+                    var pt = v.Player.transform;
+                    hand[0] = Mathf.Min(hand[0], SpineDist(an.GetBoneTransform(HumanBodyBones.LeftHand).position)); hand[1] = Mathf.Min(hand[1], SpineDist(an.GetBoneTransform(HumanBodyBones.RightHand).position));
+                    elbow[0] = Mathf.Min(elbow[0], SpineDist(an.GetBoneTransform(HumanBodyBones.LeftLowerArm).position)); elbow[1] = Mathf.Min(elbow[1], SpineDist(an.GetBoneTransform(HumanBodyBones.RightLowerArm).position));
+                    float hy = hips.position.y, span = head.position.y - hy; if (span > 0.1f) { shSum += ((ual.position.y + uar.position.y) * 0.5f - hy) / span; shN++; }
+                    for (int k = 0; k < bones.Length; k++)
+                    {
+                        var lp = pt.InverseTransformPoint(an.GetBoneTransform(bones[k]).position);
+                        if (havePrev && Time.deltaTime > 0f) { float sp = (lp - prev[k]).magnitude / Time.deltaTime; if (sp > pop) { pop = sp; popWhat = bones[k].ToString(); } }
+                        prev[k] = lp;
+                    }
+                    havePrev = true; popN++;
+                };
+                AllLayers(rig, true); rig.Settings.layers.snow = false;
+                v.Player.Place(W(g, F.A), YawOf(F.Dir)); yield return Stand(0.3f); havePrev = false;
+                yield return Drive(_ => YawOf(F.Dir), 3f, false); havePrev = false; yield return Drive(_ => YawOf(F.Dir), 3f, true); perFrame = null;
+                rig.Settings.layers.snow = true;
+                float sh = shN > 0 ? shSum / shN : 0f;
+                Log($"body {name} faults: hand to the spine line, closest {hand[0]:0.000} / {hand[1]:0.000} m (L/R), elbow {elbow[0]:0.000} / {elbow[1]:0.000} m; shoulders at {sh:0.000} of hips-to-head; biggest bone speed against the body {pop:0.0} m/s ({popWhat}); knee-deep snow: slide {snowSlide:0.000} m/s, hips -{snowHip:0.00}, ankles {ankL:+0.00;-0.00} / {ankR:+0.00;-0.00} m under the surface");
+                table.Add($"{name}\t{on[0]:0.000}\t{on[1]:0.000}\t{on[2]:0.000}\t{on[3]:0.000}\t{toeDown:+0.000;-0.000}\t{walkReach:0.000} / {runReach:0.000} / {slopeReach:0.000}\t{walkHip:0.00} / {runHip:0.00}\t{walkSunk:0.000}\t{snowSlide:0.000}, {snowHip:0.00}, {ankL:0.00}/{ankR:0.00}\t{hand[0]:0.000} / {hand[1]:0.000}\t{elbow[0]:0.000} / {elbow[1]:0.000}\t{sh:0.000}\t{pop:0.0} ({popWhat})");
+            }
+            System.IO.File.WriteAllLines(dir + "table.tsv", table);
+            foreach (var row in table) Log("body table | " + row.Replace("\t", " | "));
+
+            // stills and the video: four passes in a row, the same camera and the same lines for every body
+            if (!grab) { grab = v.Camera.gameObject.AddComponent<FrameGrabber>(); grab.Cam = v.Camera.Cam; v.Camera.gameObject.AddComponent<CamDriver>().Aim = AimCamera; v.Camera.Cam.fieldOfView = 40f; }
+            captions.Clear(); if (recordMain) grab.Begin(Out + "frames_bodies");
+            float h0 = YawOf(F.Dir), up = YawOf(S.Dir), nh = YawOf(N.Dir);
+            for (int b = 0; b < rig.BodyCount; b++)
+            {
+                rig.SetBody(b); AllLayers(rig, true); yield return null; string name = rig.BodyName, tag = b == 0 ? "ref" : rig.Settings.bodies[b - 1].name;
+                v.Player.Place(W(g, F.A), h0); CamPreset(55f, 4.2f, 1.2f, 0.9f); yield return Stand(0.6f);
+                Caption($"Body {name}: walk"); yield return Drive(_ => h0, 1.6f, false); Still($"bodies/{tag}_1_walk"); yield return Drive(_ => h0, 1.4f, false);
+                Caption($"Body {name}: run"); yield return Drive(_ => h0, 1.2f, true); Still($"bodies/{tag}_2_run");
+                CamPreset(15f, 2.6f, 1.2f, 1.0f); yield return Drive(_ => h0, 0.6f, true); Still($"bodies/{tag}_3_run_front"); yield return Drive(_ => h0, 0.7f, true);
+                v.Player.Place(W(g, S.A), up); CamPreset(80f, 3.6f, 1.0f, 0.9f); yield return Stand(0.3f);
+                Caption($"Body {name}: up a slope ({S.Deg:0} deg)"); yield return Drive(_ => up, 1.6f, false); Still($"bodies/{tag}_4_slope"); yield return Drive(_ => up, 1.4f, false);
+                var na = Vector2.Lerp(N.A, N.B, 0.2f); v.Player.Place(W(g, na), nh); CamPreset(70f, 3.2f, 1.0f, 0.7f); yield return Stand(0.3f);
+                Caption($"Body {name}: knee-deep snow"); yield return Drive(_ => nh, 1.8f, false); Still($"bodies/{tag}_5_snow"); yield return Drive(_ => nh, 1.7f, false);
+            }
+            if (recordMain) { grab.End(); System.IO.File.WriteAllText(Out + "frames_bodies/captions.txt", captions.ToString()); Log($"bodies video: {grab.Count} frames = {grab.Count / Fps:0.0} s"); }
+        }
 
         static string Hash(SurvivalValley v)
         {

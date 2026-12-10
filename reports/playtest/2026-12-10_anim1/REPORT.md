@@ -114,3 +114,69 @@ All OFF/ON pairs below are measured with the same meter.
 - Proper clips (walk, jog, run, wade, start/stop, turn-in-place, slope variants) with contact curves: 1-2 weeks as a tree with sync markers, mocap or a paid pack.
 - Animation Rigging (two-bone IK with hints, aim for the head): 2 days + Burst. Not needed for the feet now; worth it for hands on tools.
 - Motion matching: 3-6 weeks, only with a big clip set.
+
+# Step 2 (Art's three test bodies on the same code) — Coder 3, Thu 10 Dec 2026
+
+## Watch first
+- `ANIM-1_bodies.mp4` (57 s): the reference mannequin, then A, B, C2, each with the same camera on the same lines: walk, run (side, then front), up the 19° slope, knee-deep snow. The caption names the body.
+- `bodies/worst_<body>.png` is the worst pose I found for each body. `bodies/<body>_1..5_*.png` are the same five moments for every body. `bodies/table.tsv` is the table below.
+
+## How to play
+Open `Survival_Anim`, press Play. **F7** cycles reference → A → B → C2 on the same Walker, with the same controller, clips and layers. F1-F6 and H work as before. The HUD shows the body's name.
+
+## Import (step 1 of the brief)
+All three bodies were imported the same way as the mannequin: Humanoid, avatar from this model, axis conversion baked. Tool: `Survival/Import ANIM-1 test bodies` (`AnimSceneTools.ImportBodies`). Each import starts from the file, so no old avatar pose carries over.
+
+| body | avatar valid | bones mapped | not mapped (all optional) | hand work |
+|---|---|---|---|---|
+| A | yes, automatic | 52/55 | eyes, jaw | none |
+| B | yes, automatic | 34/55 | eyes, jaw, middle/ring/little fingers (B has only thumb + index) | none |
+| C2 | yes, automatic, but only 17/55 | 34/55 after the fix | eyes, jaw, middle/ring/little fingers | **yes, about 5 min:** the automatic map left out Chest, UpperChest, Neck, both toes and all fingers, even though C2 has those bones. Probably Unity skips bones that no mesh part is bound to. Fix: copy B's map, which uses the same skeleton and names. It is done in the import code, so it repeats. |
+
+- **No T-pose enforcing was needed.** Sampling the walk clip, the automatic avatars put the hands at hip height and the head over the hips, within 2-6 cm of the mannequin. Art's Blender rest-pose corrections (22-33° on shoulders and upper arms) are not needed on the Unity side, because Humanoid maps the rest pose itself.
+- I did try enforcing a T-pose in code (about 25 min). It turned the arms the wrong way (my bug), so I dropped it. Nothing of it is left in the code.
+- **Untextured:** none of the three FBX files has embedded textures (A and B use material `tripo_mat_…`, C2 uses `c2_coat/hood/metal/boot/pad/pants`). All three come in grey. C2's materials are near-black in our light, which makes it hard to read.
+- Heights from the mesh: A 1.81 m, B 1.81 m, C2 1.80 m, mannequin 1.83 m. All face the same way once Humanoid has them (the files face -Z in Unity; that makes no difference).
+
+## Per-body numbers in code: none
+The same code, controller, clips and settings run every body. The bodies list on the settings asset holds only a name and a model, with no numbers. Leg length, feet height and the toe offset are read from each body's own bones at run time.
+
+## Numbers (`AnimCheck.CheckBodies`; also part of the full check). All layers and foot locking on; slide = planted-foot speed in m/s
+| body | walk flat | run flat | walk down 19° | run up 19° | toe walking down | IK miss walk / run / slope (m) | hip drop walk / run | knee-deep snow: slide, hip drop, ankles under the snow | toe bone over the ground standing |
+|---|---|---|---|---|---|---|---|---|---|
+| reference | 0.045 | 0.000 | 0.000 | 0.000 | +0.013 | 0.034 / 0 / 0 | 0.10 / 0.10 | 0.104, 0.14, 0.06 | 0.014 |
+| A | 0.048 | 0.000 | 0.000 | 0.000 | +0.009 | 0.028 / 0 / 0 | 0.10 / 0.10 | 0.134, 0.14, 0.05 | **0.045** |
+| B | 0.048 | 0.000 | 0.000 | 0.000 | +0.012 | 0.030 / 0 / 0 | 0.10 / 0.10 | 0.124, 0.14, 0.07 | 0.034 |
+| C2 | 0.045 | 0.000 | 0.000 | 0.000 | +0.012 | 0.030 / 0 / 0 | 0.10 / 0.10 | 0.125, 0.14, 0.07 | 0.034 |
+
+Fault numbers read from the bones over a walk and a run on the flat:
+- **Hand to the spine line, closest:** reference 0.27, A 0.27, B 0.29, C2 0.29 m. The bones never come near the body; where an arm goes into the coat, that is the coat's thickness.
+- **Shoulders' height as a share of hips-to-head:** reference 0.86, A 0.73, B 0.79, C2 0.79. On A, B and C2 the shoulders are *lower*, not raised: the necks are longer.
+- **Biggest bone speed against the body:** 4.7-8.5 m/s in all four. It is the running foot swing, and no body pops more than the reference.
+- **Toes in bare ground:** 0.000 for all four.
+
+After the trunk merge (82fa57d7, S0-MOVE-2) the post-merge rerun gave the same numbers within ±0.01. The full suite is 694 = 693/0/1; GE.Survival 75/75. The full AnimCheck PASSED; Play twice is clean.
+
+## Visible faults, and whose they are
+| body | what you see | whose |
+|---|---|---|
+| A | In the run, the coat's front panel tears into a stiff flap with hard edges between the legs (`worst_A.png`). The hood rim is thin and creases. | **Body (weights):** the automatic rig binds the coat panel to the legs. |
+| A | Feet stand 3 cm higher on their toe bone than the others (toe 0.045 m over the ground), and the leg chain is short (0.74 m vs 0.78). | **Body (skeleton):** the toe and ankle joints sit high in the foot. The code copes (the toe offset is measured), but the sole is less exact. |
+| B | The hose loop is pulled by the hand like a rigid stick when the arm swings back (`worst_B.png`). | **Body (weights):** the hose end is weighted to the hand. |
+| B, C2 | The hands are mittens: thumb and index only. | **Body (skeleton):** fine under gloves; worth knowing before hand poses. |
+| A, B | In the run, the elbow and forearm sink into the coat front and the belt pouches (`B_3_run_front.png`). | **Retarget / proportions:** the clip's arm swing was made for the slim mannequin, and the coat adds about 10 cm. Ours to fix if wanted: an arm-out offset in the IK pass, or a wider arm spread on the avatar. Either is one per-body number. |
+| A, B, C2 | The hood and collar sit over the shoulder line, so the body reads as shrugged and stooped. | **Body (mesh):** the bones say the shoulders are not raised (above). |
+| C2 | Rigid parts overlap at every joint in the run: shoulder pads into the hood, thigh into the hip block (`worst_C2.png`). Nothing ever stretches or tears. | **Body (by design):** closed rigid parts. Joints would need gap or ball shapes. |
+| all | In knee-deep snow the ankles are 4-7 cm under the snow surface. | **Ours, on purpose:** wading. |
+| all | No feet through bare ground, no pops beyond the reference. | — |
+
+## Frank ranking
+1. **B.** Its faults are all in the weights (hose, a little coat at the hip) and Art can fix them in Blender. The clean skeleton gives the most exact feet after the mannequin. Best base for the real character.
+2. **A.** The same look, but the automatic rig tears the coat in the run, and its high toe joint and short leg make the feet less exact. Good enough for a quick look, not for the hero.
+3. **C2.** As an animation test it is identical to B (same skeleton, same numbers), and it never tears. As a character it reads as a dark blob with overlapping joints, and its automatic map needed a hand fix. The method looks right for machines and robots, not for the player.
+
+Our code did the same job on all four. Foot slide, IK miss, hip drop and wading match within 0.01 m/s, with no per-body numbers. The one fault on our side worth doing something about is arms against a bulky coat.
+
+## Next (not done)
+- Snow sink from Core's firm-height / loose-snow query (landed with S0-MOVE-2 in 82fa57d7) in place of the snow layer's own share of the depth. This is the Lead's "later" item; it is not done yet.
+- UAL 2 (trudge, tool swing) waits for the director's yes on the download.
