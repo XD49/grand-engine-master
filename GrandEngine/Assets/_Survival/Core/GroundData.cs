@@ -168,6 +168,15 @@ namespace GE.Survival.Core
             int n = Index(i, j); loose[n] = Mathf.Max(0f, looseM); packed[n] = Mathf.Max(0f, packedM);
             CellChanged?.Invoke(i, j);
         }
+        // WORLD-DRIFT: the generated LOOSE snow at point n is now genLoose (the slow world drift moved it). The packed crust stays;
+        // a player's change here is kept (it moves by the same amount). No event: the caller marks the area. True if it changed.
+        public bool RegenerateLoose(int n, float genLoose, float minStep = 0f)
+        {
+            float d = Mathf.Max(0f, genLoose) - (snowGen[n] - packedGen[n]);
+            if (d == 0f || Mathf.Abs(d) < minStep) return false;
+            snowGen[n] += d; loose[n] = Mathf.Max(0f, loose[n] + d); return true;
+        }
+        public float GeneratedLooseAt(int n) => snowGen[n] - packedGen[n];
         // the raw layer, for bulk rules on a region (drift, born-drifted). Whoever writes it calls MarkSnowChanged on the area.
         public float[] LooseLayer => loose;
         public float[] PackedLayer => packed;

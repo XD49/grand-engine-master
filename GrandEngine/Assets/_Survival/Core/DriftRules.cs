@@ -285,6 +285,8 @@ namespace GE.Survival.Core
         }
 
         // cells sorted from upwind to downwind (rebuilt when the wind turns)
+        // WORLD-DRIFT: sort the sweep order for this wind now (a big grid's sort is several ms: do it at load, not in a frame)
+        public void PrepareOrder(Vector2 windToward) => Order(WindDir(windToward));
         void Order(Vector2 dir)
         {
             if (order != null && Vector2.Dot(dir, orderDir) > 0.99985f) return;

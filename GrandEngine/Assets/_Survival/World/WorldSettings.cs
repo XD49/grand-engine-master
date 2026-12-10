@@ -15,6 +15,7 @@ namespace GE.Survival.World
         public ThingSettings things = new ThingSettings();
         public LakeSettings lake = new LakeSettings();
         public BornSnowSettings bornSnow = new BornSnowSettings();
+        public WorldDriftSettings worldDrift = new WorldDriftSettings(); // WORLD-DRIFT: the slow coarse drift over the born square
         public StreamSettings stream = new StreamSettings();
         public SaveSettings save = new SaveSettings();
         public WalkerSettings walker = new WalkerSettings();

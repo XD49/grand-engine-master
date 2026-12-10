@@ -23,6 +23,8 @@ namespace GE.Survival.World
         public List<Thing> Things = new List<Thing>();
         public bool HasWater;
         public float GenerateMs;
+        public float[] BaseLoose;   // WORLD-DRIFT: each point's loose snow without the slow world drift (the drift view applies to it)
+        public int DriftVersion;    // the drift view it shows
     }
 
     // The S0-WORLD generator. Pure and pointwise: any piece comes from (seed, settings, piece index) alone, on any thread.
@@ -39,6 +41,7 @@ namespace GE.Survival.World
         readonly float[] baseX; readonly int[] gentle;
         public readonly int LakeValley; public readonly float LakeZ, LakeLevel, LakeHalfWidth;
         public Vector2 Start { get; }
+        public volatile WorldDriftView Drift; // WORLD-DRIFT: the slow world drift's latest view (null = none); pieces show it
         public BornSnowMap Born; // set before pieces are made: their snow comes from it inside its square (S0-SNOW-MERGE step 2)
 
         public WorldGen(int seed, WorldGenSettings g, ShapeSettings shape, SnowSettings snow, ThingSettings things, LakeSettings lake)
@@ -233,7 +236,8 @@ namespace GE.Survival.World
             var soft = Blur(depth, softR, 2, n);
             int np = cpp + 3;
             var data = new GroundData(new Vector2(X(gx0 + M), X(gz0 + M)), np, np, Cell);
-            var piece = new PieceData { Px = px, Pz = pz, Ground = data };
+            var piece = new PieceData { Px = px, Pz = pz, Ground = data, BaseLoose = new float[np * np] };
+            var wdView = Drift; piece.DriftVersion = wdView != null ? wdView.Version : 0;
             for (int j = 0; j < np; j++) for (int i = 0; i < np; i++)
             {
                 int a = i + M, b = j + M;
@@ -243,6 +247,8 @@ namespace GE.Survival.World
                 { snow = Mathf.Lerp(snow, born, w); bornPacked = Born.PackedAt(gx0 + a, gz0 + b) * w; }
                 data.SetGenerated(i, j, H[a, b], snow, kind[a, b], iceT[a, b]);
                 if (bornPacked > 0f) data.SetGeneratedPacked(i, j, bornPacked); // PACKED-BASE: the born crust is firm snow
+                int pn = data.Index(i, j); float baseLoose = data.GeneratedLooseAt(pn); piece.BaseLoose[pn] = baseLoose;
+                if (wdView != null && !water[a, b]) { float x = X(gx0 + a), z = X(gz0 + b); if (wdView.Covers(x, z)) data.RegenerateLoose(pn, wdView.Loose(x, z, baseLoose)); }
                 if (water[a, b]) { data.SetWater(i, j, LakeLevel); piece.HasWater = true; }
             }
             PlaceThings(piece, H, kind, reg, smooth, M, gx0, gz0, n);
@@ -284,7 +290,7 @@ namespace GE.Survival.World
             var d = b.drift;
             if (allLoose) { d = JsonUtility.FromJson<BornDriftSettings>(JsonUtility.ToJson(d)); d.packedBase.depth = 0f; }
             var depth = BornDrift.Make(H, Cell, b.WindToward(), b.windMs, cover, p, d, out var packed, out var rep);
-            var map = new BornSnowMap(gx0, gz0, n, m, m + inner, Cells(b.blend), depth) { Packed = packed, Report = rep, HeightsMs = heightsMs };
+            var map = new BornSnowMap(gx0, gz0, n, m, m + inner, Cells(b.blend), depth) { Packed = packed, Report = rep, HeightsMs = heightsMs, Ground = H, Water = water, Cell = Cell, Origin = new Vector2(X(gx0), X(gz0)) };
             return map;
         }
 
