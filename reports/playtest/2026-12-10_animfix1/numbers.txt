@@ -1,0 +1,12 @@
+body: human scale 0.969, feet bottom 0.105 m, clips walk 0.83 / run 6.13 / sprint 8.81 (body units) = 0.81 / 5.94 / 8.54 m/s; walker walk 1.5 / sprint 4 m/s
+standing on bare ground: toe bone 0.034 m over the ground (taken as the sole), hips -0.05 m, sink 0.33 m
+bare strips: cleared up to 0.35 m of snow along the flat and 0.47 m along the slope (3 m wide); the walker stands on Core's firm support and sinks into its loose snow
+spots: flat (0, 60)->(3, 92) (steepest 0.0 deg), slope (28, 129)->(42, 131) (14 m at 18.6 deg), knee-deep snow laid at (3, 105)->(2, 115) (0.50 m in the middle)
+pit: 3 x 3 m, the surface drops 0.28 m with a sharp edge, at (2.4, 85.1)
+torso twist: body A2b, keep 1.00 (calm) / 0.50 (calmer), smooth 0.20 s, middle 1.0 s, head counter 1.00, load 0.50, heavy run on
+twist walk | Y OFF | shoulders over hips swing 14.4 deg peak to peak as shown (the clip's own 14.4) | head gaze swing 6.0 deg peak to peak | speed 1.50 m/s | sheet walk_twist_OFF
+twist walk | Y CALM | shoulders over hips swing 6.6 deg peak to peak as shown (the clip's own 14.0) = 0.45 of the clip's | head gaze swing 5.9 deg peak to peak | speed 1.50 m/s | sheet walk_twist_CALM
+twist walk | Y CALMER | shoulders over hips swing 3.3 deg peak to peak as shown (the clip's own 13.9) = 0.23 of the clip's | head gaze swing 5.9 deg peak to peak | speed 1.50 m/s | sheet walk_twist_CALMER
+twist run | Y OFF | shoulders over hips swing 82.3 deg peak to peak as shown (the clip's own 82.3) | head gaze swing 7.8 deg peak to peak | speed 4.00 m/s | sheet run_twist_OFF
+twist run | Y CALM | shoulders over hips swing 41.2 deg peak to peak as shown (the clip's own 83.5) = 0.50 of the clip's | head gaze swing 8.5 deg peak to peak | speed 4.00 m/s | sheet run_twist_CALM
+twist run | Y CALMER | shoulders over hips swing 20.6 deg peak to peak as shown (the clip's own 82.7) = 0.25 of the clip's | head gaze swing 7.9 deg peak to peak | speed 4.00 m/s | sheet run_twist_CALMER

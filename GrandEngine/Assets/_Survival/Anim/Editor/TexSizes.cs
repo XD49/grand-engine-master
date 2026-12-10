@@ -26,7 +26,17 @@ namespace GE.Survival.Anim.EditorTools
             EditorUtility.SetDirty(s); AssetDatabase.SaveAssets();
         }
 
+        // TEX-1: the body's sizes, beside the source (Sizes/)
         public static Texture2D[] MakeFor(Texture2D src)
+        {
+            string path = AssetDatabase.GetAssetPath(src);
+            return MakeSizes(src, Sizes, Path.GetDirectoryName(path).Replace('\\', '/') + "/Sizes");
+        }
+
+        // TEX-2: any texture, any list of sizes (px, the longer side), into dir. Only sizes SMALLER than the source are made (never
+        // upscaled); the array has null where a size was not made. Halved again and again with a 2x2 box in linear light from
+        // the source file, saved as PNG, imported with the source's own settings and its own max size.
+        public static Texture2D[] MakeSizes(Texture2D src, int[] sizes, string dir)
         {
             string path = AssetDatabase.GetAssetPath(src);
             var srcImp = (TextureImporter)AssetImporter.GetAtPath(path);
@@ -35,12 +45,16 @@ namespace GE.Survival.Anim.EditorTools
             // linear light, so halving does not darken the detail
             var lin = new Vector4[px.Length];
             for (int i = 0; i < px.Length; i++) lin[i] = new Vector4(Mathf.GammaToLinearSpace(px[i].r / 255f), Mathf.GammaToLinearSpace(px[i].g / 255f), Mathf.GammaToLinearSpace(px[i].b / 255f), px[i].a / 255f);
-            string dir = Path.GetDirectoryName(path).Replace('\\', '/') + "/Sizes"; Directory.CreateDirectory(dir);
-            var outs = new Texture2D[Sizes.Length];
-            for (int k = Sizes.Length - 1; k >= 0; k--) // largest first: each size is halved down from the one above
+            Directory.CreateDirectory(dir);
+            var order = new int[sizes.Length]; for (int i = 0; i < order.Length; i++) order[i] = i;
+            System.Array.Sort(order, (a, b) => sizes[b].CompareTo(sizes[a])); // largest first: each size is halved down from the one above
+            var outs = new Texture2D[sizes.Length]; int full = Mathf.Max(w, h);
+            foreach (int k in order)
             {
-                int n = Sizes[k];
-                while (w > n || h > n) Halve(ref lin, ref w, ref h);
+                int n = sizes[k];
+                if (n >= full) continue; // not smaller than the source: no copy (never upscaled)
+                while (Mathf.Max(w, h) > n) Halve(ref lin, ref w, ref h);
+                if (Mathf.Max(w, h) != n) continue;
                 var o = new Texture2D(w, h, TextureFormat.RGBA32, false, true); var op = new Color32[w * h];
                 for (int i = 0; i < op.Length; i++) { var c = lin[i]; op[i] = new Color32(G(c.x), G(c.y), G(c.z), (byte)Mathf.RoundToInt(Mathf.Clamp01(c.w) * 255f)); }
                 o.SetPixels32(op); o.Apply(false);

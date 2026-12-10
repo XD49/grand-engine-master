@@ -49,7 +49,7 @@ namespace GE.Survival.Anim
         Animator anim; float rate = 1f, warp = 1f, hip, sink, lean, liftL, liftR, smoothY; bool haveY; Vector3 lastWalker;
         public Animator Anim => anim ? anim : anim = GetComponent<Animator>();
 
-        void OnEnable() { Anim.applyRootMotion = false; hip = sink = lean = 0f; rate = warp = 1f; haveY = false; lockL = lockR = default; minToeL = minToeR = float.MaxValue; }
+        void OnEnable() { Anim.applyRootMotion = false; hip = sink = lean = 0f; rate = warp = 1f; haveY = false; lockL = lockR = default; minToeL = minToeR = float.MaxValue; twistF.Reset(); ResetTwistMeasure(); }
 
         void Start()
         {
@@ -322,6 +322,7 @@ namespace GE.Survival.Anim
                 spineB = a.GetBoneTransform(HumanBodyBones.Spine); chestB = a.GetBoneTransform(HumanBodyBones.Chest);
                 neckB2 = a.GetBoneTransform(HumanBodyBones.Neck); headB = a.GetBoneTransform(HumanBodyBones.Head); hipsB2 = a.GetBoneTransform(HumanBodyBones.Hips); spineBones = true;
             }
+            TorsoTwist();
             float leanDeg = (L.heavyRun ? fe.runLeanDeg * RunShare : 0f) + fe.load * fe.loadLeanDeg;
             // 6: running, the torso (clip + run + load lean) stays within the cap over its rest pose; the slope's lean comes on top.
             // The cap can take back the clip's own lean too (a sprint clip dives far more than a loaded man runs)
@@ -352,6 +353,39 @@ namespace GE.Survival.Anim
             if (!haveMid) { midL = uaL.localRotation; midR = uaR.localRotation; haveMid = true; }
             midL = Quaternion.Slerp(midL, uaL.localRotation, m); midR = Quaternion.Slerp(midR, uaR.localRotation, m);
             if (k < 0.999f) { uaL.localRotation = Quaternion.Slerp(midL, uaL.localRotation, k); uaR.localRotation = Quaternion.Slerp(midR, uaR.localRotation, k); }
+        }
+
+        // ANIM-FIX-1: the clips' shoulder swing, cut and slowed (Y). The twist is the shoulder line's turn over the hip line
+        // (both flattened, so no bone axes are assumed). After the Animator the spine and chest turn back about the up axis by
+        // the difference to what the filter shows; the neck turns the other way, so the head keeps the clip's gaze. Read only:
+        // the twist now as the clip has it / as shown, and for the check each one's swing about the slow middle (min / max)
+        public float TwistRaw, TwistShown, TwistRawLo, TwistRawHi, TwistShownLo, TwistShownHi;
+        public void ResetTwistMeasure() { TwistRawLo = TwistShownLo = 999f; TwistRawHi = TwistShownHi = -999f; }
+        LocoMath.TwistFilter twistF; Transform legL, legR, armL, armR; bool twistBones;
+        void TorsoTwist()
+        {
+            var a = Anim; var t = Settings.torso;
+            if (!twistBones)
+            {
+                legL = a.GetBoneTransform(HumanBodyBones.LeftUpperLeg); legR = a.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+                armL = a.GetBoneTransform(HumanBodyBones.LeftUpperArm); armR = a.GetBoneTransform(HumanBodyBones.RightUpperArm); twistBones = true;
+            }
+            if (!legL || !legR || !armL || !armR || !spineB) return;
+            float dt = Time.deltaTime;
+            TwistRaw = LocoMath.YawBetween(legR.position - legL.position, armR.position - armL.position);
+            TwistShown = twistF.Step(TwistRaw, dt, t.strong ? t.strongKeep : t.twistKeep, t.twistSmooth, t.twistMidSeconds);
+            if (!t.on) TwistShown = TwistRaw; // off: measured and filtered on, shown as the clip has it (the switch does not jump)
+            float mid = twistF.Mid;
+            if (Walker && Walker.Speed > 0.3f)
+            {
+                TwistRawLo = Mathf.Min(TwistRawLo, TwistRaw - mid); TwistRawHi = Mathf.Max(TwistRawHi, TwistRaw - mid);
+                TwistShownLo = Mathf.Min(TwistShownLo, TwistShown - mid); TwistShownHi = Mathf.Max(TwistShownHi, TwistShown - mid);
+            }
+            float cut = TwistShown - TwistRaw; if (Mathf.Abs(cut) < 0.01f) return;
+            var turn = Quaternion.AngleAxis(cut * 0.5f, Vector3.up);
+            spineB.rotation = turn * spineB.rotation; if (chestB) chestB.rotation = turn * chestB.rotation; else spineB.rotation = turn * spineB.rotation;
+            var back = Quaternion.AngleAxis(-cut * t.headCounter, Vector3.up);
+            if (neckB2) neckB2.rotation = back * neckB2.rotation; else if (headB) headB.rotation = back * headB.rotation;
         }
 
         Vector3 trenchL = Vector3.one * 1e6f, trenchR = Vector3.one * 1e6f;

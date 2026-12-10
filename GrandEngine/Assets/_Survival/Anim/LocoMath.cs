@@ -142,6 +142,28 @@ namespace GE.Survival.Anim
             return h;
         }
 
+        // ANIM-FIX-1: the torso's twist (chest yaw over the hips) as it should be shown. The clips swing the shoulders too far
+        // and too fast (a loaded pack locks the torso): the swing about its slow middle is low-passed (smooth, seconds: slower)
+        // and kept at `keep` (smaller). The middle itself (a lasting turn, the rest pose's own offset) is kept as it is.
+        public struct TwistFilter
+        {
+            public float Mid, Slow; bool have;
+            public float Step(float raw, float dt, float keep, float smooth, float midSeconds)
+            {
+                if (!have) { Mid = Slow = raw; have = true; }
+                Mid = Damp(Mid, raw, midSeconds, dt); Slow = Damp(Slow, raw, smooth, dt);
+                return Mid + (Slow - Mid) * keep;
+            }
+            public void Reset() { have = false; }
+        }
+
+        // the signed turn (degrees, about the up axis as Quaternion.AngleAxis(x, up) turns) of line b against line a, both flattened to the ground
+        public static float YawBetween(Vector3 a, Vector3 b)
+        {
+            a.y = 0f; b.y = 0f; if (a.sqrMagnitude < 1e-8f || b.sqrMagnitude < 1e-8f) return 0f;
+            return Vector3.SignedAngle(a, b, Vector3.up);
+        }
+
         public static float Damp(float current, float target, float seconds, float dt) =>
             seconds <= 0f ? target : Mathf.Lerp(current, target, 1f - Mathf.Exp(-dt / seconds));
     }

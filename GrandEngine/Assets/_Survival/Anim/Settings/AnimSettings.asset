@@ -115,6 +115,15 @@ MonoBehaviour:
     bandTop: 0.65
     bandBottom: 0.15
     percentile: 0.97
+  torso:
+    on: 1
+    strong: 0
+    twistKeep: 1
+    strongKeep: 0.5
+    twistSmooth: 0.2
+    twistMidSeconds: 1
+    headCounter: 1
+  density: {fileID: 11400000, guid: b401bb73584683d4186ff47406f18ec5, type: 2}
   move: {fileID: 11400000, guid: 4825caef674435747855c473926e4602, type: 2}
   reviewLook:
     sky: {r: 0.7, g: 0.72, b: 0.75, a: 1}

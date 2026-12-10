@@ -29,6 +29,34 @@ namespace GE.Survival.Anim.Tests
             Assert.Less(LocoMath.GaitFor(0.2f, s, true).Param, 1f);            // fading in from the idle
         }
 
+        // ANIM-FIX-1: a 1 Hz twist swing about a fixed offset: the shown swing is smaller and later; the offset is kept
+        [Test]
+        public void TwistFilter_CutsAndSlowsTheSwing_KeepsTheMiddle()
+        {
+            var f = new LocoMath.TwistFilter(); float dt = 1f / 60f, lo = 999f, hi = -999f, peakRawT = 0f, peakShownT = 0f, best = -999f, bestRaw = -999f;
+            for (int i = 0; i < 600; i++)
+            {
+                float t = i * dt, raw = 5f + 10f * Mathf.Sin(2f * Mathf.PI * t);
+                float shown = f.Step(raw, dt, 0.5f, 0.2f, 1f);
+                if (t < 6f) continue; // settled
+                lo = Mathf.Min(lo, shown); hi = Mathf.Max(hi, shown);
+                if (t < 7f) { if (raw > bestRaw) { bestRaw = raw; peakRawT = t; } if (shown > best) { best = shown; peakShownT = t; } }
+            }
+            float amp = (hi - lo) * 0.5f;
+            Assert.Less(amp, 10f * 0.5f + 0.01f, "at most half the swing");
+            Assert.Greater(amp, 10f * 0.2f, "still a swing");
+            Assert.AreEqual(5f, (hi + lo) * 0.5f, 0.6f, "the middle stays");
+            Assert.Greater(peakShownT, peakRawT, "slower: it peaks later");
+        }
+
+        [Test]
+        public void TwistFilter_KeepAllNoSmooth_IsTheClip()
+        {
+            var f = new LocoMath.TwistFilter();
+            for (int i = 0; i < 100; i++) { float raw = 8f * Mathf.Sin(i * 0.3f); Assert.AreEqual(raw, f.Step(raw, 1f / 60f, 1f, 0f, 1f), 1e-4f); }
+            Assert.AreEqual(30f, LocoMath.YawBetween(Vector3.right, Quaternion.AngleAxis(30f, Vector3.up) * Vector3.right), 1e-3f);
+        }
+
         [Test]
         public void StrideOff_PlaysAtOneWithNoWarp()
         {

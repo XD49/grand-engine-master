@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff29b78e335963840b48e75886c27b23, type: 3}
+  m_Name: TexDensitySet
+  m_EditorClassIdentifier: GE.Survival.Anim::GE.Survival.Anim.TexDensitySet
+  target: 330
+  ladderProp: 512
+  bodySize: 1024
+  bodyPxAtSource: 655.1097
+  bodySource: 2048
+  items:
+  - name: Pick (hand tool)
+    model: {fileID: 919132149155446097, guid: 21721731ed0914942a2b3f45954e457e, type: 3}
+    source: {fileID: 2800000, guid: 6c0efd127412864499fecdbda13e869c, type: 3}
+    sizes:
+    - {fileID: 2800000, guid: 68d52f52ba8aa444787e52e459de1983, type: 3}
+    - {fileID: 2800000, guid: d8466e8246d9d36419d4a6fd26552e3c, type: 3}
+    pxAtSource: 159.10356
+    pxP10: 128.45749
+    pxP90: 181.71315
+    sizeM: {x: 0.13679875, y: 0.5938211, z: 0.60513663}
+    skipNode: 
+    skipTexture: {fileID: 0}
+  - name: Supply crate
+    model: {fileID: 919132149155446097, guid: bef077bf966932d43b0d7468bf5bc401, type: 3}
+    source: {fileID: 2800000, guid: 3222a8dbad3ed08469036b9f057bc393, type: 3}
+    sizes:
+    - {fileID: 2800000, guid: 45a0daca97538554380308f986aeb4ef, type: 3}
+    - {fileID: 2800000, guid: 6ea201fb6a2eb4642be591ed998b37a9, type: 3}
+    - {fileID: 2800000, guid: 90807bfca58845b49833e73eef71d9aa, type: 3}
+    pxAtSource: 72.89992
+    pxP10: 73.00028
+    pxP90: 73.30418
+    sizeM: {x: 0.92825025, y: 0.8000002, z: 1.600782}
+    skipNode: 
+    skipTexture: {fileID: 0}
+  - name: Campfire
+    model: {fileID: 919132149155446097, guid: ac67252fdfefffb47b0d56e3ecf2cd3c, type: 3}
+    source: {fileID: 2800000, guid: fdf3c0cda6563ad419d39f12e346c208, type: 3}
+    sizes:
+    - {fileID: 2800000, guid: 49edc8314985ca349a9f198556542412, type: 3}
+    - {fileID: 2800000, guid: e3cec114996a19240bfe9e6844cc433f, type: 3}
+    - {fileID: 2800000, guid: b6ae39cbecfff7747aaf2d087b815150, type: 3}
+    pxAtSource: 406.96222
+    pxP10: 362.92557
+    pxP90: 470.80606
+    sizeM: {x: 1.4085582, y: 0.364958, z: 1.2386284}
+    skipNode: Ember
+    skipTexture: {fileID: 2800000, guid: 2b4f43ee4d3628e42a8f4564cb79d140, type: 3}
+  - name: Field burner
+    model: {fileID: 919132149155446097, guid: f4fc7ee2fc4834a4b8f3fe894d26a0d9, type: 3}
+    source: {fileID: 2800000, guid: 446e2d1eac16d4349be138dad4333773, type: 3}
+    sizes:
+    - {fileID: 2800000, guid: be510ddce8a866645886af06b6aaee6e, type: 3}
+    - {fileID: 2800000, guid: defd8e93ff634514baf38ed57a26fb31, type: 3}
+    - {fileID: 2800000, guid: 14b181de31b134542bb797b592e886d3, type: 3}
+    - {fileID: 2800000, guid: 98ba96c8117653a46accbc1fc93ddf90, type: 3}
+    pxAtSource: 213.79826
+    pxP10: 211.95999
+    pxP90: 215.47986
+    sizeM: {x: 0.7338056, y: 0.9, z: 0.6502686}
+    skipNode: 
+    skipTexture: {fileID: 0}
+  - name: Bench
+    model: {fileID: 919132149155446097, guid: aabb0218c4e426a4094fbeea33764847, type: 3}
+    source: {fileID: 2800000, guid: 5353afc37b355f8489a43d7f2ccd03ba, type: 3}
+    sizes:
+    - {fileID: 2800000, guid: 41a163ac47859ce478c5d404122f4b0b, type: 3}
+    - {fileID: 2800000, guid: 0aedc6fe456523c43a67f9c94c2005e6, type: 3}
+    - {fileID: 2800000, guid: b8c8129f2e0e24c47ad4a6f6dfac79cc, type: 3}
+    - {fileID: 2800000, guid: 01a2b6b1074a5d042ab5760f607f90e7, type: 3}
+    pxAtSource: 160.92264
+    pxP10: 157.89662
+    pxP90: 162.43207
+    sizeM: {x: 0.67992455, y: 1.0999999, z: 1.6993961}
+    skipNode: 
+    skipTexture: {fileID: 0}
+  - name: Sledge
+    model: {fileID: 919132149155446097, guid: c652db8eeba3be1449b480d9ded403da, type: 3}
+    source: {fileID: 2800000, guid: 8997e09f7ca06ee4a8932b4377912a04, type: 3}
+    sizes:
+    - {fileID: 2800000, guid: 0f0135e0b3e1df44898941e112f91b45, type: 3}
+    - {fileID: 2800000, guid: c4812833ad400fb4db0ed997a5141c3d, type: 3}
+    - {fileID: 2800000, guid: fcb276d49fb95854b8f27608712f65ea, type: 3}
+    - {fileID: 2800000, guid: 3a907f5452d90584a88baf6d11c35685, type: 3}
+    pxAtSource: 159.36412
+    pxP10: 152.7305
+    pxP90: 162.85208
+    sizeM: {x: 0.88835496, y: 0.6, z: 2.2702403}
+    skipNode: 
+    skipTexture: {fileID: 0}
+  - name: Scrap pile
+    model: {fileID: 919132149155446097, guid: 14cdc85547cab264ca1a2bfdf8a218f1, type: 3}
+    source: {fileID: 2800000, guid: d9eb9ae86008da745a4bed45273bdf46, type: 3}
+    sizes:
+    - {fileID: 2800000, guid: 6a659d228babcbb4a9ae0b438cd6acfe, type: 3}
+    - {fileID: 2800000, guid: 119a50af427f7bb4f8998730354b9922, type: 3}
+    - {fileID: 2800000, guid: 7e956dd92f308734fb067ddcff3f764e, type: 3}
+    pxAtSource: 85.680145
+    pxP10: 32.387024
+    pxP90: 207.18767
+    sizeM: {x: 2.4932942, y: 0.99673533, z: 2.185151}
+    skipNode: 
+    skipTexture: {fileID: 0}
+  - name: Drill (building)
+    model: {fileID: 919132149155446097, guid: 83c68bd4626df344f9e3c6d79520b94b, type: 3}
+    source: {fileID: 2800000, guid: 1ab334b07530abc4c87465aeabb00fd8, type: 3}
+    sizes:
+    - {fileID: 2800000, guid: 3f72d52459c961f4bbd7a569276153a1, type: 3}
+    - {fileID: 2800000, guid: 526564b2d39f49b4ab54557c57cb4c0e, type: 3}
+    - {fileID: 2800000, guid: 31f5827a2e8ce3a47ae48b68b858967b, type: 3}
+    - {fileID: 2800000, guid: 91713ea4239cae04a9c7f1cf8cba1ddc, type: 3}
+    pxAtSource: 68.02458
+    pxP10: 67.6979
+    pxP90: 68.48107
+    sizeM: {x: 2.4298, y: 2.6, z: 2.5390325}
+    skipNode: 
+    skipTexture: {fileID: 0}
+  gap: 1.6
