@@ -17,13 +17,15 @@ MonoBehaviour:
     feet: 1
     snow: 1
     lean: 1
+    lockFeet: 1
   stride:
-    walkClipSpeed: 0.9073806
-    runClipSpeed: 6.0596776
-    sprintClipSpeed: 8.711732
+    walkClipSpeed: 0.9071475
+    runClipSpeed: 5.9379416
+    sprintClipSpeed: 8.536718
     idleFadeShare: 0.5
     minRate: 0.6
     maxRate: 1.5
+    strideLength: 1
     minWarp: 0.6
     maxWarp: 1.6
     switchBand: 0.12
@@ -32,16 +34,27 @@ MonoBehaviour:
   feet:
     maxHipDrop: 0.45
     maxFootLift: 0.45
-    hipDamp: 0.08
+    hipDamp: 0.05
     footDamp: 0.04
     soleTilt: 0.8
     maxSoleDeg: 35
     normalSpan: 0.25
+    plantBand: 0.035
+    plantSpeedShare: 0.45
+    plantSpeedMin: 0.35
+    lockReleaseDist: 0.25
+    lockBlendOut: 0.12
   snow:
-    sinkShare: 0.75
+    thinDepth: 0.12
+    sinkShare: 0.85
     maxSink: 0.6
-    kneeLiftPerSink: 0.9
-    leanPerSink: 12
+    hipShare: 0.3
+    maxHipForSnow: 0.15
+    kneeLiftPerSink: 1.3
+    strideShortPerSink: 0.9
+    leanPerSink: 8
+    lookAhead: 0.6
+    pressPrints: 1
     damp: 0.15
   lean:
     perSlopeDeg: 0.35

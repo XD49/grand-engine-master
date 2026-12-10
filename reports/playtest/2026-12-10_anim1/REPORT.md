@@ -4,12 +4,12 @@ Branch `survival/anim`. Folder `GrandEngine/Assets/_Survival/Anim` (own asmdef, 
 
 ## Watch first
 - `ANIM-1_main.mp4` — 28.7 s, captioned: idle, walk, stop, run, turn, stop, up a 19° slope, down it, across a 0.28 m pit edge, through 0.5 m (knee-deep) snow. All layers on.
-- `ANIM-1_layers.mp4` — 25 s: each layer 3 s OFF then 3 s ON (1 stride while running, 2 feet walking across the slope, 3 snow in knee-deep snow, 4 lean running uphill).
+- `ANIM-1_layers.mp4` — 39 s. First, layer 1 two ways for the director to judge: **cadence only** vs **cadence + stride length**, at a slowed walk (0.7 m/s, as snow would slow you) and at Core's walk (2.6 m/s); stills `layer1_slow_*` / `layer1_core_*`. Then each layer 3 s OFF, 3 s ON (1 stride while running, 2 feet walking across the slope, 3 snow in knee-deep snow, 4 lean running uphill).
 - Still pairs `layer1_OFF/ON.png` … `layer4_OFF/ON.png`.
 - Feet close-up on the slope: `03_feet_on_slope_closeup_feet_OFF.png` / `04_..._feet_ON.png` (camera in front, slope falls left-right; OFF = downhill foot floats in the air, ON = both soles on the slope, uphill knee bent, hips down 0.10 m).
 
 ## How to play
-Open `Survival_Anim` and press Play. WASD + Shift as in the valley. **F1** stride, **F2** feet, **F3** snow, **F4** lean (on/off), **H** HUD (layer states, speed, gait, cadence, stride length, hip drop, sink, lean, live foot slide). The F-keys change a Play copy only; the asset is never written by playing.
+Open `Survival_Anim` and press Play. WASD + Shift as in the valley. **F1** stride, **F2** feet, **F3** snow, **F4** lean (on/off), **F5** stride length (off = cadence only), **H** HUD (layer states, speed, gait, cadence, stride length, hip drop, sink, lean, live foot slide). The F-keys change a Play copy only; the asset is never written by playing.
 Batch check (exits by itself): `-executeMethod GE.Survival.Anim.EditorTools.AnimCheck.Check` (with video frames) or `.CheckNoVideo`. Encode: `blender -b --factory-startup -P tools/anim/make_video.py -- <frames folder> <out.mp4> 30`.
 
 ## How it works
@@ -29,7 +29,9 @@ Batch check (exits by itself): `-executeMethod GE.Survival.Anim.EditorTools.Anim
 | Walk down 19° | 1.16 | 0.26 |
 | Run up 19° | 1.51 | 0.41 |
 | Core's walk 2.6 m/s, flat | 1.57 | 0.26 |
-Stride layer alone, walk flat: 1.06 → 0.31. Feet layer: standing across the slope, OFF the downhill foot hangs in the air; ON both feet reach (hips −0.10 m). Knee-deep (0.5 m) snow: planted ankle 0.25 m under the snow top, hips −0.44 m. Play twice: same valley, layers as the asset has them, no edits. Tests: GE.Survival 59/59.
+Stride layer alone, walk flat: 1.06 → 0.31.
+
+**Cadence only vs cadence + stride length** (snow layer off): at 0.7 m/s, cadence ×0.76 slides 0.13 m/s, vs cadence ×0.87 + steps ×0.87 slides 0.14. At 2.6 m/s (a jog), cadence ×0.44 slides 0.23, vs cadence ×0.66 + steps ×0.66 slides 0.24. **Both remove the slide equally**; the difference is only how it looks. Cadence only at 2.6 m/s plays the jog at 44% speed (slow motion). With stride length the steps shorten and the cadence stays at 0.7–1.4. **Stride scaling works with Humanoid IK**: no knee pops or foot flips in these clips. Its limits: longer steps (×1.2 and up) drop the hips so the leg reaches, which reads as a slight crouch, and the arm swing does not scale with the steps. Default: cadence + stride length (F5 to compare live). Feet layer: standing across the slope, OFF the downhill foot hangs in the air; ON both feet reach (hips −0.10 m). Knee-deep (0.5 m) snow: planted ankle 0.25 m under the snow top, hips −0.44 m. Play twice: same valley, layers as the asset has them, no edits. Tests: GE.Survival 59/59.
 Full numbers: `numbers.txt`.
 
 ## What still looks wrong
@@ -49,3 +51,66 @@ Full numbers: `numbers.txt`.
 
 ## Reference body and licence
 Quaternius **Universal Animation Library [Standard]**, `Anim/Reference/UAL1_Standard_RM.fbx` (with its Mannequin mesh), from quaternius.itch.io, free download without an account. Licence **CC0 1.0** (`Anim/Reference/UAL1_License_CC0.txt`). Clips used: Idle_Loop, Walk_Loop, Jog_Fwd_Loop, Sprint_Loop.
+
+---
+
+# Step 1b (wading snow, foot locking) — done, Coder 3, Thu 10 Dec 2026
+
+Videos and stills in this folder are from the 1b code with **all layers on, foot locking included** (`ANIM-1_main.mp4` 28.7 s, `ANIM-1_layers.mp4` 45 s: layer 1 two ways, then 1, 2, 3 wading, 4, and 1b locking OFF/ON while running). Snow before/after: `layer3_ON_step1_before.png` (kneeling) vs `layer3_ON.png` and `05_wading_closeup.png`. Locking still: `layer5_OFF/ON.png`.
+
+## How to play
+Open `Survival_Anim`, press Play. WASD + Shift. F1 stride, F2 feet, F3 snow, F4 lean, F5 stride length, **F6 foot locking** (now ON by default), H the HUD. Batch: `AnimCheck.Check` (everything + video frames), `.CheckNoVideo`, and new **`.CheckLock`** (only the locking numbers and the slope toes, about 1 min). Encode: `blender -b --factory-startup -P tools/anim/make_video.py -- <frames folder> <out.mp4> 30`.
+
+## Speeds, wading snow, prints (unchanged from the hand-over)
+- The Anim scene walks at 1.5 m/s and runs at 4.0 m/s (`AnimValleySettings`).
+- Wading (`SnowStepSettings`): sink counts only snow above 0.12 m, share 0.85; hips drop only 30% of the sink (max 0.15 m) so the body stays upright and the legs stand in the snow; swing foot lifted 1.3 × sink (high knees); steps shorten 0.9/m of sink, cadence makes up the speed; lean 8°/m.
+- Prints: a foot landing in fresh snow presses the nearest 0.5 m grid vertex down (Core `GroundData.ChangeSnow`, existing API). It reads as a trench, not separate prints: real prints need a finer snow grid or a print decal.
+- No trudge clip in UAL Standard. (UAL 2 is the next task, after the director's download yes.)
+
+## Foot locking: how it works now
+`BodyRig.Lock` (F6). The old lock held the **ankle**, detected plant from height only and released at 0.3 m pull; it made the run worse (0.39 → 0.62 m/s). Now:
+1. **The toe is held, not the ankle.** The toe's offset from the ankle goal is measured from the bones after each IK pass. While planted, the ankle goal is put back from the held toe along the foot as it is turned now, so at heel-off the foot rolls over the toe instead of the toe sweeping back.
+2. **Plant comes from the clip's own foot curve as it plays:** the animated toe is within 3.5 cm of the clip's lowest toe height (tracked per foot) **and** it moves over the ground slower than 45% of the body speed (min 0.35 m/s). That finds the 4-frame running stance (held 16% of the time running, 57-59% walking).
+3. **Release on lift** (toe leaves the band ×1.6, or moves faster than 2.5 × the plant speed), or at 0.25 m pull (never reached in the check). The held-to-clip offset at release (mean 2-6 cm, max 7 cm) **fades while the foot swings** over 0.12 s; the foot follows its swing, it is never dragged back. No visible snap in the stills or the layer clip.
+4. **No over-stretch:** the IK reaches its ankle goal exactly in every bare-ground case (miss 0.000 m); in snow the miss is 0.03 m because the wading rule keeps the hips up (the foot sits a little above its sunk ground, hidden in the snow; same with locking off).
+5. **Toe kept out of slopes:** a foot that is down may not push its toe into the ground; if it would, it pitches up about the ankle (the held toe stays put).
+
+## Downhill sole gap: it was the meter
+The "5 cm / 13 cm off the ground" was a **measuring error**: the meter took its toe reference standing on the start point *in snow* (0.091 m) instead of on bare ground (**0.015 m**). On bare slopes that made every planted toe read 7 cm too low. Re-measured on bare ground at 19°: walking down, the lower toe sits **+0.012 m** over the ground on average (lowest +0.003); walking up **+0.002 m**. The close-up still `04_..._feet_ON.png` shows both soles on the slope. Nothing to fix in the feet.
+
+## Meter changes (read before comparing with older numbers)
+1. Toe reference measured on bare ground (above).
+2. Slide counts only frames where the support foot was down **on this frame and the one before**: the frame a foot comes down in is its landing (it arrives at ~3 m/s), not a slide. With the old rule the landing frame alone made run flat swing between 0.07 and 0.22 m/s from run to run.
+3. Runs measured for 3.5 s on the flat (was 1.6 s; ~22 contact frames instead of ~12).
+4. Slope cases in the locking block are measured with snow off (snow hides the feet).
+All OFF/ON pairs below are measured with the same meter.
+
+## Numbers (planted-foot slide, m/s; all other layers on)
+| Case | Lock OFF | Lock ON | Target |
+|---|---|---|---|
+| Walk 1.5, flat (shin-deep snow) | 0.205 | **0.047** | < 0.1 ✔ |
+| Run 4.0, flat (shin-deep snow) | 0.333 | **0.000** | < 0.1 ✔ |
+| Walk down 19° (bare) | 0.304 | **0.000** | |
+| Run up 19° (bare) | 0.279 | **0.000** | |
+| Core's walk 2.6, flat (all layers vs none) | 1.592 (none) | **0.000** | |
+"0.000" means the held toe does not move between two planted frames: that is what locking does, by construction. The walk in snow keeps 0.05 m/s because the feet sit up to 3 cm above their sunk ground and some planted frames are before the lock catches. Stable over three runs (walk flat 0.043-0.047, run flat 0.000). All layers off → on: walk flat 1.052 → 0.044, run flat 0.189 → 0.000, walk up 1.140 → 0.000, walk down 1.191 → 0.000, run up 0.693 → 0.000. Full lines in `numbers.txt`.
+
+## Checks
+- `AnimCheck.Check`: **PASSED**, with new rules: locking walk and run on the flat under 0.1 m/s, toe walking down a slope within 3 cm of the ground. Play twice: same valley, layers as the asset (lock on), no edits.
+- GE.Survival tests 59/59. Full EditMode suite on `knobs.csv` as committed: **677 passed, 0 failed, 1 skipped** (`PlayerText_HasNoCasinoWords`, skipped before too).
+- **After merging the trunk at fa67c50e (S0-MOVE)**: suite 685 passed, 0 failed, 1 skipped; GE.Survival 67/67; AnimCheck PASSED again, locking off → on: walk flat 0.200 → 0.043, run flat 0.332 → 0.000, walk down 0.301 → 0.000, run up 0.310 → 0.037; toe walking down +0.012 m. Videos and stills are from this run. The Anim scene's Walker has no `IWalkRules` (old movement).
+- Core changes: **none**. Everything is in `_Survival/Anim` (+ `tools/anim/make_video.py`: absolute paths, Blender 5.1 crashed on relative frame paths).
+
+## What still looks wrong
+1. **Prints read as a trench** (0.5 m grid), not separate footprints.
+2. **Deep snow is code-made high knees on a walk clip**: better than kneeling, still not a real wade (arms and torso swing like a normal walk). UAL 2 check is next.
+3. **Core's walk 2.6 m/s** still plays the jog at 0.8 cadence and 0.54 stride: no slide now, but it reads as a short shuffle-jog. Recommend Core walk ~1.5, run ~4 (S0-MOVE's call).
+4. **Turns**: the body turns with the capsule; locked feet release when the toe moves off, so a fast turn does not twist the leg, but there is no turn-in-place step yet (not in this step).
+5. The arm swing does not scale with the stride length.
+6. The mannequin is 1.94 m against a 1.8 m capsule.
+
+## What the real version costs (estimate, updated)
+- Foot locking on Humanoid IK: **done here** (about 0.5 day). It holds up on these clips; with different clips the plant band and speed share may need a retune (they are on the settings asset).
+- Proper clips (walk, jog, run, wade, start/stop, turn-in-place, slope variants) with contact curves: 1-2 weeks as a tree with sync markers, mocap or a paid pack.
+- Animation Rigging (two-bone IK with hints, aim for the head): 2 days + Burst. Not needed for the feet now; worth it for hands on tools.
+- Motion matching: 3-6 weeks, only with a big clip set.

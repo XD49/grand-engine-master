@@ -3,7 +3,8 @@
 #   blender -b --factory-startup -P tools/anim/make_video.py -- <frames folder> <out.mp4> [fps]
 import bpy, os, sys
 argv = sys.argv[sys.argv.index("--") + 1:]
-folder, out = argv[0], argv[1]; fps = int(argv[2]) if len(argv) > 2 else 30
+folder, out = os.path.abspath(argv[0]), os.path.abspath(argv[1]);  # Blender 5.1 crashes on relative frame paths
+fps = int(argv[2]) if len(argv) > 2 else 30
 frames = sorted(f for f in os.listdir(folder) if f.lower().endswith(".jpg"))
 caps = []
 cp = os.path.join(folder, "captions.txt")
