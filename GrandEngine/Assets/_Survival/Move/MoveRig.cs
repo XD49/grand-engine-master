@@ -8,7 +8,7 @@ namespace GE.Survival.Move
     // S0-MOVE: movement rules on the S0-CORE valley (SurvivalValley in the same scene), with the test course stamped in.
     // Three movers use the same rules: the player, a tall walker and a wheeled box; the two shuttle across the deep patch.
     // Keys: 1 lanes, 2 deep patch (wakes the shuttles), 3 ramps, 4 route start, 5 ice lane, 6 scoured side; P snowfall on/off; T game time x1/x60/x600;
-    // R fresh course (forgets the paths); H help. WASD/Shift/mouse as S0-CORE. An autopilot (Drive) walks the checks.
+    // R fresh course (forgets the paths); F8 review light (on at start); H help. WASD/Shift/mouse as S0-CORE. An autopilot (Drive) walks the checks.
     [DefaultExecutionOrder(-50)]
     public sealed class MoveRig : MonoBehaviour
     {
@@ -23,7 +23,7 @@ namespace GE.Survival.Move
         public MoveCourse Course { get; private set; }
         public MovePack Pack { get; private set; }
         public SnowPrints Prints { get; private set; }
-        public float WorstPrintsMs;
+        public float WorstPrintsMs, WorstFlushMs; // one fine tile / the whole fine flush in one frame (S0-MOVE-4: budgeted)
         public float MinCamClear = float.PositiveInfinity; // lowest camera height over the drawn snow top while bound (the checks)
         public MoveBody PlayerBody { get; private set; }
         public Shuttle Tall { get; private set; }
@@ -50,6 +50,7 @@ namespace GE.Survival.Move
             WorstFrameMs = Mathf.Max(WorstFrameMs, Time.unscaledDeltaTime * 1000f);
             if (Prints && valley.Camera && valley.Camera.enabled) { var cp = valley.Camera.transform.position; MinCamClear = Mathf.Min(MinCamClear, cp.y - Prints.TopHeight(cp.x, cp.z)); }
             if (Prints && Prints.Rebuilds != seenPrints) { seenPrints = Prints.Rebuilds; WorstPrintsMs = Mathf.Max(WorstPrintsMs, Prints.LastRebuildMs); }
+            if (Prints) { WorstFlushMs = Mathf.Max(WorstFlushMs, Prints.LastFlushMs); if (valley.Camera) Prints.Focus = valley.Camera.transform.position; }
             if (valley.Chunks && valley.Chunks.Rebuilds != seenRebuilds) { seenRebuilds = valley.Chunks.Rebuilds; WorstRebuildMs = Mathf.Max(WorstRebuildMs, valley.Chunks.LastRebuildMs); }
         }
 
@@ -78,10 +79,39 @@ namespace GE.Survival.Move
             Sledge = MakeMover(settings.sledge, 3, MoveCourse.SledgeU, settings.boxMaterial);
             // the shuttles wait at the patch until it is visited (key 2, or the checks), so a fresh Play has packed nothing
             foreach (var sh in new[] { Tall, Box, Sledge }) sh.gameObject.SetActive(false);
-            GameHours = 0f; Snowing = false; WorstFrameMs = 0f; WorstRebuildMs = 0f; WorstPrintsMs = 0f; seenPrints = 0; MinCamClear = float.PositiveInfinity; seenRebuilds = valley.Chunks.Rebuilds;
+            GameHours = 0f; Snowing = false; WorstFrameMs = 0f; WorstRebuildMs = 0f; WorstPrintsMs = 0f; WorstFlushMs = 0f; seenPrints = 0; MinCamClear = float.PositiveInfinity; seenRebuilds = valley.Chunks.Rebuilds;
+            look = valley.GetComponentInChildren<SurvivalLook>();
+            SetReviewLight(reviewWanted);
             Spot(1);
             Ready = true;
             Debug.Log($"MOVE course stamped: hash {CourseHash:X8}; lanes z {MoveCourse.LaneZ0}..{MoveCourse.LaneZ1}, ramps from z {MoveCourse.RampZ0}, deep patch z {MoveCourse.PatchZ0}..{MoveCourse.PatchZ1}");
+        }
+
+        // ---------------- S0-MOVE-4: the review light (F8) ----------------
+        SurvivalLook look; LookSettings reviewCopy; bool reviewWanted = true;
+        public bool ReviewLight { get; private set; }
+        void OnEnable() { if (settings) reviewWanted = settings.reviewLightOnStart; }
+        public void SetReviewLight(bool on)
+        {
+            reviewWanted = on; ReviewLight = on;
+            if (!look || !valley || valley.Ground == null) return;
+            // a copy, so turning the sun with the camera never writes into the asset
+            if (on && reviewCopy == null) reviewCopy = JsonUtility.FromJson<LookSettings>(JsonUtility.ToJson(settings.reviewLook));
+            var ls = on ? reviewCopy : valley.Settings.look;
+            look.Settings = ls; look.Apply();
+            // the ground's and the fine layer's colours are in their vertices: draw them again in this look
+            valley.Chunks.Build(valley.Ground, valley.Settings.generation.chunkSize, ls, valley.Settings.groundMaterial);
+            if (Prints) Prints.SetLook(ls);
+            Physics.SyncTransforms();
+        }
+        void LateUpdate()
+        {
+            // the sun from over the camera's shoulder, so the side we look at is lit (the look applies these after us)
+            if (ReviewLight && reviewCopy != null && valley && valley.Camera)
+            {
+                var f = Vector3.ProjectOnPlane(valley.Camera.transform.forward, Vector3.up); if (f.sqrMagnitude < 1e-4f) f = Vector3.forward;
+                reviewCopy.sunAngles = new Vector2(settings.reviewSunPitch, Quaternion.LookRotation(f).eulerAngles.y + settings.reviewSunYaw);
+            }
         }
 
         void Plug(MoveBody b, Walker w, MoverSpec spec, int id)
@@ -148,6 +178,7 @@ namespace GE.Survival.Move
             if (kb.tKey.wasPressedThisFrame) TimeScale = TimeScale < 2f ? 60f : TimeScale < 100f ? 600f : 1f;
             if (kb.rKey.wasPressedThisFrame) valley.Rebuild();
             if (kb.hKey.wasPressedThisFrame) ShowHelp = !ShowHelp;
+            if (kb.f8Key.wasPressedThisFrame) SetReviewLight(!ReviewLight);
         }
 
         // ---------------- snowfall on the paths ----------------
@@ -165,6 +196,8 @@ namespace GE.Survival.Move
         public sealed class Run
         {
             public string Name; public float Time, Dist, Spent, MinStamina = float.MaxValue, ExhaustedTime, T95 = -1f, MaxSpeed, MaxSlide, StopDist = -1f;
+            public float LooseSum, EffortSum, MaxSide; public int Frames; // S0-MOVE-4: mean loose read and effort; most it strayed off its line, m
+            public float MeanLoose => Frames > 0 ? LooseSum / Frames : 0f; public float MeanEffort => Frames > 0 ? EffortSum / Frames : 0f;
             public bool Refused, Scramble, Slid, TimedOut, Done; public float TopSpeed; public Vector3 From, EndAt;
         }
         public Run Current { get; private set; }
@@ -192,6 +225,12 @@ namespace GE.Survival.Move
             r.MinStamina = Mathf.Min(r.MinStamina, b.Stamina); if (b.Exhausted) r.ExhaustedTime += dt;
             r.Refused |= b.Refused; r.Scramble |= b.Scramble; if (b.Sliding) { r.Slid = true; r.MaxSlide = Mathf.Max(r.MaxSlide, sp); }
             r.Spent = b.StaminaSpent;
+            if (!stopPhase && next < route.Length)
+            {
+                r.Frames++; r.LooseSum += b.Loose; r.EffortSum += b.Effort;
+                var a = next > 0 ? route[next - 1] : r.From; var e = route[next] - a; e.y = 0f; var q = p - a; q.y = 0f;
+                if (e.sqrMagnitude > 1e-4f) r.MaxSide = Mathf.Max(r.MaxSide, Vector3.Cross(e.normalized, q).magnitude);
+            }
             if (stopPhase)
             {
                 w.Move = Vector2.zero; w.Sprint = false;
@@ -224,12 +263,12 @@ namespace GE.Survival.Move
             if (!Ready || PlayerBody == null) return;
             var b = PlayerBody; var w = valley.Player;
             GUI.color = Color.white;
-            var box = new Rect(12, 12, 380, ShowHelp ? 300 : 190);
+            var box = new Rect(12, 12, 470, ShowHelp ? 300 : 190);
             GUI.Box(box, GUIContent.none);
             float y = 18;
             void Line(string s) { GUI.Label(new Rect(20, y, 350, 22), s); y += 19; }
             Line($"speed {w.FlatVelocity.magnitude:0.00} m/s   ({b.SpeedShare * 100f:0}% of a walk)");
-            Line($"snow under the feet: loose {b.Loose * 100f:0} cm, packed {b.Packed * 100f:0} cm  (x{b.Ratio:0.00} leg)");
+            Line($"snow under the feet: loose {b.Loose * 100f:0} cm, packed {b.Packed * 100f:0} cm  (x{b.Ratio:0.00} leg){(b.Plough > 0.01f ? $"  plough {b.Plough * 100f:0}%" : "")}");
             Line($"sunk {b.Sunk * 100f:0} cm into loose snow{(Sink ? "" : "  (sinking OFF)")}   ground {b.Kind}{(b.OnIce ? " - ICE" : "")}");
             Line($"slope {b.SlopeDeg:0} deg  fall line {b.FallDeg:0} deg");
             Line($"effort {b.Effort:0.0}{(b.Sprinting ? "  SPRINT" : "")}{(b.Scramble ? "  SCRAMBLE" : "")}{(b.Refused ? "  TOO STEEP" : "")}{(b.Sliding ? "  SLIDING" : "")}");
@@ -245,7 +284,7 @@ namespace GE.Survival.Move
             {
                 y += 6;
                 Line("1 lanes  2 deep patch  3 ramps  4 routes  5 ice  6 scoured side");
-                Line("P snowfall   T time x1/x60/x600   R fresh course   H help");
+                Line($"P snowfall   T time x1/x60/x600   R fresh course   F8 review light {(ReviewLight ? "ON" : "off")}   H help");
                 Line("lanes, left to right: firm, rock, 15, 45, 75 cm, ice");
                 Line("ramps: 10, 20, 30, 40 deg (10 cm snow), 10 deg ice (glossy = bare ice)");
             }
