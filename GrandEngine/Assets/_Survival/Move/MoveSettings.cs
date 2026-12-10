@@ -53,6 +53,7 @@ namespace GE.Survival.Move
         [Tooltip("Bare ice: seconds to stop from full speed")] public float iceStopTime = 2.4f;
         [Tooltip("Bare ice: body turn, deg/s (firm: the walker's own)")] public float iceTurnDeg = 120f;
         [Tooltip("Deep snow: seconds to reach speed (you push through it)")] public float deepAccelTime = 0.6f;
+        [Tooltip("The snow that slows you is read this far past the edge of your own track, m (the next step: breaking trail)")] public float stepAhead = 0.4f;
     }
 
     [Serializable]
@@ -62,8 +63,8 @@ namespace GE.Survival.Move
         [Tooltip("Downhill a little faster: up to this share more")] public float downBonus = 0.15f;
         [Tooltip("Uphill effort per unit of grade (10% grade = +this x 0.1)")] public float upEffortPerGrade = 8f;
         [Tooltip("Downhill effort share")] public float downEffort = 0.8f;
-        [Tooltip("Uphill from here it is a scramble, deg")] public float scrambleFromDeg = 28f;
-        public float scrambleSpeed = 0.14f, scrambleEffortMul = 2.5f;
+        [Tooltip("Uphill from here it is a scramble, deg")] public float scrambleFromDeg = 32f;
+        public float scrambleSpeed = 0.14f, scrambleEffortMul = 1.8f;
         [Tooltip("Slopes steeper than this make you slide (snow and soil), deg")] public float slideSnowDeg = 33f;
         public float slideRubbleDeg = 30f, slideRockDeg = 42f;
         [Tooltip("Bare ice slides from here, deg")] public float slideIceDeg = 9f;
@@ -80,7 +81,8 @@ namespace GE.Survival.Move
     {
         public float max = 100f;
         [Tooltip("Effort you can keep up for ever (a firm walk = 1, ankle snow = 1.5)")] public float sustain = 1.6f;
-        [Tooltip("Stamina spent per s per unit of effort over sustain")] public float drain = 0.5f;
+        [Tooltip("Stamina spent per s per unit of effort over sustain")] public float drain = 0.35f;
+        [Tooltip("Stamina spent per m moved per unit of effort over sustain (added to the per-s drain; 0 = off)")] public float drainPerMetre = 0f;
         [Tooltip("Refill per s standing still")] public float refillRest = 10f;
         [Tooltip("Refill per s while moving at or under sustain")] public float refillMoving = 4f;
         [Tooltip("Sprint effort multiplier")] public float sprintEffort = 3f;
@@ -109,6 +111,8 @@ namespace GE.Survival.Move
         public MoverSpec tallWalker = new MoverSpec { name = "tall walker", leg = 1.6f, walkSpeed = 2.4f, sprintSpeed = 4f, canSprint = false, height = 3.2f, radius = 0.5f, refuseUpDeg = 34f, usesStamina = false };
         public MoverSpec box = new MoverSpec { name = "wheeled box", leg = 0.28f, walkSpeed = 2.5f, sprintSpeed = 2.5f, canSprint = false, height = 1.0f, radius = 0.5f, refuseUpDeg = 22f, slopeLossMul = 1.6f, trackShare = 1f, usesStamina = false };
         [Tooltip("Game time per real second for the snowfall (T cycles x1, x60, x600)")] public float timeScale = 1f;
+        [Tooltip("S0-MOVE-2: movers stand on ground + packed snow and sink into loose snow (off = stand on the snow surface, as S0-MOVE)")] public bool sinkIntoLooseSnow = true;
         public Material tallMaterial, boxMaterial, trackMaterial;
+        [Tooltip("Drawn over bare ice so it reads before you step on it (glossy, a little darker)")] public Material iceSheenMaterial;
     }
 }

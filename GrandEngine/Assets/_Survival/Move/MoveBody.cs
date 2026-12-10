@@ -17,7 +17,7 @@ namespace GE.Survival.Move
         [Header("Read only")]
         public float Stamina = 100f;
         public bool Exhausted;
-        public float Loose, Packed, Ratio, Effort, SlopeDeg, FallDeg, SpeedShare;
+        public float Loose, Packed, Ratio, Effort, SlopeDeg, FallDeg, SpeedShare, Sunk;
         public GroundKind Kind;
         public bool OnIce, Refused, Scramble, Sliding, Sprinting;
         public float StaminaSpent; // since the last reset (the checks)
@@ -29,14 +29,21 @@ namespace GE.Survival.Move
             if (!Settings || Data == null || Spec == null) return;
             var gs = Settings.ground; var ss = Settings.slope; var p = w.transform.position;
             Data.Nearest(p.x, p.z, out int i, out int j); Kind = Data.KindAt(i, j);
-            Loose = Pack != null ? Pack.LooseDepth(p.x, p.z) : Data.SnowDepth(p.x, p.z);
+            // slope along the asked-for way (or the way we already go)
+            var dir = wantDir.sqrMagnitude > 0.01f ? wantDir.normalized : (w.FlatVelocity.sqrMagnitude > 0.01f ? w.FlatVelocity.normalized : w.transform.forward);
+            // the snow you push into is where the next step goes, past the track you are pressing now (your own pass this moment
+            // does not help you: breaking trail is wading the untouched snow ahead); standing, it is the snow where you stand
+            bool going = wantDir.sqrMagnitude > 0.01f || w.FlatVelocity.sqrMagnitude > 0.01f;
+            float lead = Spec.radius * Spec.trackShare + gs.stepAhead;
+            float here = Pack != null ? Pack.LooseDepth(p.x, p.z) : Data.SnowDepth(p.x, p.z);
+            float next = !going ? here : Pack != null ? Pack.LooseDepth(p.x + dir.x * lead, p.z + dir.z * lead) : Data.SnowDepth(p.x + dir.x * lead, p.z + dir.z * lead);
+            Loose = Mathf.Max(here, next);
             Packed = Pack != null ? Pack.PackedDepth(p.x, p.z) : 0f;
             Ratio = Loose / Mathf.Max(0.05f, Spec.leg);
             var g = MoveRules.Ground(gs, Spec, Loose, Kind); OnIce = g.Ice;
-
-            // slope along the asked-for way (or the way we already go)
-            var dir = wantDir.sqrMagnitude > 0.01f ? wantDir.normalized : (w.FlatVelocity.sqrMagnitude > 0.01f ? w.FlatVelocity.normalized : w.transform.forward);
-            float ahead = Data.SurfaceHeight(p.x + dir.x * ss.probe, p.z + dir.z * ss.probe), behind = Data.SurfaceHeight(p.x - dir.x * ss.probe, p.z - dir.z * ss.probe);
+            // heights are what the feet stand on: the firm support when the walker sinks (a drift edge is not a slope), else the surface
+            System.Func<float, float, float> H = w.SupportHeight;
+            float ahead = H(p.x + dir.x * ss.probe, p.z + dir.z * ss.probe), behind = H(p.x - dir.x * ss.probe, p.z - dir.z * ss.probe);
             SlopeDeg = Mathf.Atan2(ahead - behind, 2f * ss.probe) * Mathf.Rad2Deg;
             MoveRules.Slope(ss, Spec, SlopeDeg, out float slopeSpeed, out float slopeEffort, out Refused, out Scramble);
 
@@ -45,12 +52,12 @@ namespace GE.Survival.Move
             var target = wantDir * top;
             if (Refused) // no way up: keep only the part of the move across the slope
             {
-                var n = Data.SurfaceNormal(p.x, p.z); var up = -new Vector3(n.x, 0f, n.z); if (up.sqrMagnitude > 1e-6f) { up.Normalize(); float u = Vector3.Dot(target, up); if (u > 0f) target -= up * u; }
+                float q = ss.probe; var n = new Vector3(H(p.x - q, p.z) - H(p.x + q, p.z), 2f * q, H(p.x, p.z - q) - H(p.x, p.z + q)).normalized; var up = -new Vector3(n.x, 0f, n.z); if (up.sqrMagnitude > 1e-6f) { up.Normalize(); float u = Vector3.Dot(target, up); if (u > 0f) target -= up * u; }
             }
 
             // the fall line: slide when it is too steep for this ground
             float fp = ss.fallProbe;
-            var nn = new Vector3(Data.SurfaceHeight(p.x - fp, p.z) - Data.SurfaceHeight(p.x + fp, p.z), 2f * fp, Data.SurfaceHeight(p.x, p.z - fp) - Data.SurfaceHeight(p.x, p.z + fp)).normalized; FallDeg = Mathf.Acos(Mathf.Clamp01(nn.y)) * Mathf.Rad2Deg;
+            var nn = new Vector3(H(p.x - fp, p.z) - H(p.x + fp, p.z), 2f * fp, H(p.x, p.z - fp) - H(p.x, p.z + fp)).normalized; FallDeg = Mathf.Acos(Mathf.Clamp01(nn.y)) * Mathf.Rad2Deg;
             float slideFrom = MoveRules.SlideFrom(ss, Kind, Loose, gs.bareUnder);
             Sliding = FallDeg >= slideFrom && w.Grounded;
             float rate;
@@ -81,13 +88,13 @@ namespace GE.Survival.Move
             if (Spec.usesStamina)
             {
                 float before = Stamina;
-                Stamina = MoveRules.Stamina(Settings.stamina, Stamina, Effort, moving, dt, ref Exhausted);
+                Stamina = MoveRules.Stamina(Settings.stamina, Stamina, Effort, moving, dt, moving ? speedNow * dt : 0f, ref Exhausted);
                 if (Stamina < before) StaminaSpent += before - Stamina;
             }
-            w.SnowHere = Loose; w.SpeedFactor = SpeedShare;
+            w.SnowHere = Loose; w.SpeedFactor = SpeedShare; Sunk = w.SunkDepth;
 
             // pack the path under us
-            if (Pack != null && speedNow > 0.2f && w.Grounded)
+            if (Pack != null && speedNow > 0.05f && w.Grounded) // an exhausted crawl in thigh snow is ~0.1 m/s and still packs
                 Pack.Pass(Settings.pack, Id, p.x, p.z, Spec.radius * Spec.trackShare, Clock != null ? Clock() : Time.time);
         }
     }

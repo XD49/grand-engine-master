@@ -17,6 +17,14 @@ namespace GE.Survival.Core
         GroundKind Kind(float x, float z);
     }
 
+    // S0-MOVE-2: a ground that also knows what will hold a body up. Firm = ground + packed snow (+ walkable lake ice);
+    // loose = the snow on top of that, which legs sink into. A walker that opts in (Walker.SinkInLooseSnow) stands on FirmHeight.
+    public interface IFirmGround : IGroundQuery
+    {
+        float FirmHeight(float x, float z);
+        float LooseDepth(float x, float z);
+    }
+
     // The player's change to one cell, kept apart from what the generator made (saves store only these).
     [Serializable]
     public struct CellEdit
@@ -24,7 +32,8 @@ namespace GE.Survival.Core
         public float Ground; // metres added to the ground height (negative = dug)
         public float Snow;   // metres added to the snow depth (negative = cleared)
         public float Ice;    // metres added to the ice thickness (negative = broken)
-        public bool IsEmpty => Ground == 0f && Snow == 0f && Ice == 0f;
+        public float Packed; // metres of the snow here that are packed firm (trodden); never more than the snow (S0-MOVE-2; not in saves yet)
+        public bool IsEmpty => Ground == 0f && Snow == 0f && Ice == 0f && Packed == 0f;
     }
 
     // A grid of ground cells. Each sample point (i, j) sits at Origin + (i, j) * Cell in world x, z and carries:
@@ -32,7 +41,7 @@ namespace GE.Survival.Core
     // A point may also hold still water (a lake) at a level above its ground: with ice at least MinWalkIce thick the walked surface
     // is the ice top (the water level); without it the surface is the lake bed (you fall in).
     // Heights are real world y. Between sample points the heights are bilinear; kind is the nearest point.
-    public sealed class GroundData : IGroundQuery
+    public sealed class GroundData : IFirmGround
     {
         public const float MinWalkIce = 0.05f;
         public const float NoWater = -1e6f;
@@ -82,6 +91,16 @@ namespace GE.Survival.Core
             if (w > g) return IceAt(i, j) >= MinWalkIce ? w + SnowAt(i, j) : g;
             return g + SnowAt(i, j);
         }
+        // packed (firm) and loose snow (S0-MOVE-2): packed is the bottom part of the snow, loose the rest on top
+        public float PackedAt(int i, int j) { int n = Index(i, j); return edits.TryGetValue(n, out var e) && e.Packed > 0f ? Mathf.Min(e.Packed, SnowAt(i, j)) : 0f; }
+        public float LooseAt(int i, int j) => Mathf.Max(0f, SnowAt(i, j) - PackedAt(i, j));
+        // what holds a body up: the surface minus the loose snow (open water: the lake bed, as SurfaceAt)
+        public float FirmAt(int i, int j)
+        {
+            float g = GroundAt(i, j), w = water[Index(i, j)];
+            if (w > g && IceAt(i, j) < MinWalkIce) return g;
+            return SurfaceAt(i, j) - LooseAt(i, j);
+        }
         public GroundKind KindAt(int i, int j) => kind[Index(i, j)];
         public float BaseGroundAt(int i, int j) => ground[Index(i, j)];
         public float BaseSnowAt(int i, int j) => snow[Index(i, j)];
@@ -92,6 +111,9 @@ namespace GE.Survival.Core
         public void ChangeGround(int i, int j, float delta) => Edit(i, j, e => { e.Ground += delta; return e; });
         public void ChangeSnow(int i, int j, float delta) => Edit(i, j, e => { e.Snow += delta; return e; });
         public void ChangeIce(int i, int j, float delta) => Edit(i, j, e => { e.Ice += delta; return e; });
+        public void ChangePacked(int i, int j, float delta) => Edit(i, j, e => { e.Packed = Mathf.Max(0f, e.Packed + delta); return e; });
+        // the player's edit at a point (empty if none)
+        public CellEdit EditAt(int i, int j) => InRange(i, j) && edits.TryGetValue(Index(i, j), out var e) ? e : default;
         public void SetEdit(int i, int j, CellEdit e) => Edit(i, j, _ => e);
         public void ClearEdits()
         {
@@ -117,6 +139,9 @@ namespace GE.Survival.Core
         public float SurfaceHeight(float x, float z) => Bilinear(x, z, SurfaceAt);
         public float SnowDepth(float x, float z) => Bilinear(x, z, SnowAt);
         public float IceThickness(float x, float z) => Bilinear(x, z, IceAt);
+        public float FirmHeight(float x, float z) => Bilinear(x, z, FirmAt);
+        public float LooseDepth(float x, float z) => Bilinear(x, z, LooseAt);
+        public float PackedDepth(float x, float z) => Bilinear(x, z, PackedAt);
         public GroundKind Kind(float x, float z) { Nearest(x, z, out int i, out int j); return KindAt(i, j); }
 
         // slope of the walked surface at a world point, degrees from level

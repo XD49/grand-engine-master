@@ -61,7 +61,7 @@ namespace GE.Survival.Move.Tests
             var s = S(); var p = s.player;
             MoveRules.Slope(s.slope, p, 0f, out float flat, out float e0, out bool r0, out _);
             MoveRules.Slope(s.slope, p, 10f, out float up10, out float e10, out _, out bool sc10);
-            MoveRules.Slope(s.slope, p, 30f, out float up30, out float e30, out bool r30, out bool sc30);
+            MoveRules.Slope(s.slope, p, 34f, out float up30, out float e30, out bool r30, out bool sc30); // a scramble from 32 deg
             MoveRules.Slope(s.slope, p, 40f, out float up40, out _, out bool r40, out _);
             MoveRules.Slope(s.slope, p, -4f, out float down4, out float ed, out _, out _);
             Assert.AreEqual(1f, flat, 1e-4f); Assert.IsFalse(r0);
@@ -143,6 +143,46 @@ namespace GE.Survival.Move.Tests
             Assert.Less(Mathf.Abs(h1 - h0), 1f);
             Assert.AreEqual(12f * Mathf.Tan(40f * Mathf.Deg2Rad), c1.RampHeight(40f), 1e-4f);
             Assert.Greater(Length(c1.RouteB()), Length(c1.RouteA()) * 1.1f, "route B is the long way round");
+        }
+
+        [Test]
+        public void StartValuesAreTheS0Move2Ones()
+        {
+            var s = S();
+            Assert.AreEqual(0.35f, s.stamina.drain, 1e-6f); Assert.AreEqual(0f, s.stamina.drainPerMetre, 1e-6f);
+            Assert.AreEqual(32f, s.slope.scrambleFromDeg, 1e-6f); Assert.AreEqual(1.8f, s.slope.scrambleEffortMul, 1e-6f);
+            Assert.IsTrue(s.sinkIntoLooseSnow);
+            MoveRules.Slope(s.slope, s.player, 30f, out _, out _, out _, out bool sc30);
+            Assert.IsFalse(sc30, "30 deg is a steep walk now, not a scramble");
+#if UNITY_EDITOR
+            var asset = UnityEditor.AssetDatabase.LoadAssetAtPath<MoveSettings>("Assets/_Survival/Move/Settings/MoveSettings.asset");
+            Assert.IsNotNull(asset);
+            Assert.AreEqual(0.35f, asset.stamina.drain, 1e-6f); Assert.AreEqual(32f, asset.slope.scrambleFromDeg, 1e-6f); Assert.AreEqual(1.8f, asset.slope.scrambleEffortMul, 1e-6f);
+            Assert.IsTrue(asset.sinkIntoLooseSnow); Assert.AreEqual(1.5f, asset.player.walkSpeed, 1e-6f); Assert.AreEqual(4f, asset.player.sprintSpeed, 1e-6f);
+#endif
+        }
+
+        [Test]
+        public void StaminaByTheMetreCostsTheWayGoneNotTheTime()
+        {
+            var r = S().stamina; r.drain = 0f; r.drainPerMetre = 0.3f; bool ex = false;
+            // knee-deep wading 10 m, fast or slow: the same cost
+            float fast = r.max, slow = r.max;
+            for (int k = 0; k < 10; k++) fast = MoveRules.Stamina(r, fast, 4f, true, 1f, 1f, ref ex);
+            for (int k = 0; k < 40; k++) slow = MoveRules.Stamina(r, slow, 4f, true, 1f, 0.25f, ref ex);
+            Assert.AreEqual(r.max - 10f * 2.4f * 0.3f, fast, 1e-3f); Assert.AreEqual(fast, slow, 1e-3f);
+            // standing in the snow costs nothing by the metre (and the per-s form still works alone)
+            Assert.AreEqual(r.max, MoveRules.Stamina(r, r.max, 4f, true, 5f, 0f, ref ex), 1e-4f);
+        }
+
+        [Test]
+        public void TheDriftHasASharpEdgeNoRamp()
+        {
+            var gen = new ValleyGen(1, 0.5f); var d = gen.Build(new SnowSettings()); var c = new MoveCourse(gen, d); c.Stamp();
+            float u = MoveCourse.PlayerPatchU;
+            Assert.AreEqual(MoveCourse.PatchDepth, d.SnowDepth(c.X(u, MoveCourse.PatchZ0 + 0.5f), MoveCourse.PatchZ0 + 0.5f), 1e-3f, "full depth half a metre in");
+            var plain = new ValleyGen(1, 0.5f).Build(new SnowSettings()); float zo = MoveCourse.PatchZ0 - 1f, xo = c.X(u, zo);
+            Assert.AreEqual(plain.SnowDepth(xo, zo), d.SnowDepth(xo, zo), 1e-4f, "a metre outside the edge: the valley's own snow, no ramp of drift snow");
         }
 
         static float Length(Vector3[] r) { float s = 0f; for (int k = 1; k < r.Length; k++) { var d = r[k] - r[k - 1]; d.y = 0f; s += d.magnitude; } return s; }

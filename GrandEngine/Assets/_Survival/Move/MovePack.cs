@@ -4,30 +4,24 @@ using UnityEngine;
 
 namespace GE.Survival.Move
 {
-    // Packed paths. The snow at a point is loose snow on top of packed snow: Packed[n] is the packed part, m; loose = snow - packed.
+    // Packed paths. The snow at a point is loose snow on top of packed snow; the packed part lives in the ground's edit layer
+    // (CellEdit.Packed, S0-MOVE-2), so Core knows the firm support (GroundData.FirmAt) a sinking walker stands on; loose = snow - packed.
     // A pass presses passShare of the loose snow down; it becomes density x as thick (the surface drops, the snow is kept, as mass).
     // New snow falls as loose snow on top, so a path fades as it fills. Only the loose snow slows you.
     // Written to the ground's edit layer (ChangeSnow), so the chunks redraw the path and Dig/World saves would see it.
     public sealed class MovePack
     {
         public readonly GroundData Data;
-        readonly Dictionary<int, float> packed = new Dictionary<int, float>();
+        readonly HashSet<int> packed = new HashSet<int>(); // the points this test has packed (for Fall and the HUD)
         readonly Dictionary<long, float> lastPass = new Dictionary<long, float>(); // (mover, point) -> time of its last pass
         public int Points => packed.Count;
         public double PressedVolume; // m of loose snow x cell area pressed so far (for the HUD/report)
 
         public MovePack(GroundData data) { Data = data; }
 
-        public float PackedAt(int i, int j) => packed.TryGetValue(Data.Index(i, j), out var p) ? Mathf.Min(p, Data.SnowAt(i, j)) : 0f;
-        public float LooseAt(int i, int j) => Mathf.Max(0f, Data.SnowAt(i, j) - PackedAt(i, j));
-
-        public float LooseDepth(float x, float z)
-        {
-            float fx = Mathf.Clamp((x - Data.Origin.x) / Data.Cell, 0f, Data.Nx - 1.0001f), fz = Mathf.Clamp((z - Data.Origin.y) / Data.Cell, 0f, Data.Nz - 1.0001f);
-            int i = (int)fx, j = (int)fz; float tx = fx - i, tz = fz - j;
-            float a = Mathf.Lerp(LooseAt(i, j), LooseAt(i + 1, j), tx), b = Mathf.Lerp(LooseAt(i, j + 1), LooseAt(i + 1, j + 1), tx);
-            return Mathf.Lerp(a, b, tz);
-        }
+        public float PackedAt(int i, int j) => Data.PackedAt(i, j);
+        public float LooseAt(int i, int j) => Data.LooseAt(i, j);
+        public float LooseDepth(float x, float z) => Data.LooseDepth(x, z);
         public float PackedDepth(float x, float z) { Data.Nearest(x, z, out int i, out int j); return PackedAt(i, j); }
 
         // one pass of mover `who` over the points within r of (x, z), at game time `now`. Returns the points pressed.
@@ -52,9 +46,11 @@ namespace GE.Survival.Move
         {
             float loose = LooseAt(i, j); if (loose <= 0.002f) return false;
             float take = loose * s.passShare; int n = Data.Index(i, j);
-            packed[n] = PackedAt(i, j) + take * s.density;
+            var e = Data.EditAt(i, j);
+            e.Packed = PackedAt(i, j) + take * s.density; // the snow under the loose part, pressed to density x its thickness
+            e.Snow -= take * (1f - s.density);            // the surface drops by what the pressing squeezed out
+            Data.SetEdit(i, j, e); packed.Add(n);          // one edit, one redraw
             PressedVolume += take * Data.Cell * Data.Cell;
-            Data.ChangeSnow(i, j, -take * (1f - s.density));
             return true;
         }
 
@@ -62,7 +58,7 @@ namespace GE.Survival.Move
         public void Fall(float metres)
         {
             if (metres <= 0f || packed.Count == 0) return;
-            var keys = new List<int>(packed.Keys);
+            var keys = new List<int>(packed);
             foreach (var n in keys) Data.ChangeSnow(n % Data.Nx, n / Data.Nx, metres);
         }
 

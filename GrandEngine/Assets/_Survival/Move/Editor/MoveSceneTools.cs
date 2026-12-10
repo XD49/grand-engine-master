@@ -20,7 +20,7 @@ namespace GE.Survival.Move.EditorTools
         const string Dir = Root + "/Move/Settings";
         const string SettingsPath = Dir + "/MoveSettings.asset", ValleyPath = Dir + "/MoveValleySettings.asset";
         const string CoreValley = Root + "/Settings/ValleySettings.asset";
-        const string Stills = "../reports/playtest/2026-12-10_s0move/";
+        const string Stills = "../reports/playtest/2026-12-10_s0move2/";
 
         [MenuItem("Survival/Make S0-MOVE assets and scene")]
         public static void MakeAssets()
@@ -35,6 +35,8 @@ namespace GE.Survival.Move.EditorTools
             var s = AssetDatabase.LoadAssetAtPath<MoveSettings>(SettingsPath);
             if (!s) { s = ScriptableObject.CreateInstance<MoveSettings>(); AssetDatabase.CreateAsset(s, SettingsPath); }
             s.tallMaterial = Mat("MoveTall", new Color(0.42f, 0.42f, 0.44f)); s.boxMaterial = Mat("MoveBox", new Color(0.36f, 0.34f, 0.32f));
+            // bare ice: a little darker and blue, and glossy (the one honest sign before you step on it; no art)
+            s.iceSheenMaterial = Mat("MoveIceSheen", new Color(0.46f, 0.53f, 0.6f)); s.iceSheenMaterial.SetFloat("_Smoothness", 0.93f); s.iceSheenMaterial.SetFloat("_Metallic", 0f);
             EditorUtility.SetDirty(s);
             var vs = AssetDatabase.LoadAssetAtPath<ValleySettings>(ValleyPath);
             if (!vs) { vs = Object.Instantiate(AssetDatabase.LoadAssetAtPath<ValleySettings>(CoreValley)); AssetDatabase.CreateAsset(vs, ValleyPath); }
@@ -80,7 +82,7 @@ namespace GE.Survival.Move.EditorTools
         static void Step()
         {
             if (!running) return;
-            if (EditorApplication.timeSinceStartup - t0 > 2400) { Fail("timeout"); return; }
+            if (EditorApplication.timeSinceStartup - t0 > 3600) { Fail("timeout"); return; }
             if (!EditorApplication.isPlaying) { if (replay) { replay = false; EditorApplication.isPlaying = true; } return; }
             if (jobs.Count == 0) return;
             try { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); }
@@ -121,6 +123,34 @@ namespace GE.Survival.Move.EditorTools
             Debug.Log($"MOVE still {name}");
         }
 
+        const float PerMetre = 0.3f; // the by-the-metre drain measured against the asset's per-s drain
+
+        // put the player at (u, z) on the course and let it settle (standing still does not pack)
+        static IEnumerator StandAt(float u, float z)
+        {
+            var r = R; r.StopDriving(); r.Place(r.Course.At(u, z), 90f); yield return Frames(40);
+        }
+        // where the feet and the eye are against the floor under the feet and the untouched snow beside
+        static string Stance(float u)
+        {
+            var r = R; var w = r.Valley.Player; var g = r.Valley.Ground; var p = w.transform.position;
+            float eye = p.y + EyeShare * w.Settings.height;
+            float firm = g.FirmHeight(p.x, p.z), surf = g.SurfaceHeight(p.x, p.z), ground = g.GroundHeight(p.x, p.z);
+            float bx = p.x + 1.1f; float beside = g.SurfaceHeight(bx, p.z);
+            return $"feet {p.y - ground:+0.00;-0.00} m over the ground, sunk {Mathf.Max(0f, surf - p.y) * 100f:0} cm; eye over the trench floor {eye - firm:0.00} m, over the snow beside {eye - beside:0.00} m (snow beside {g.SnowDepth(bx, p.z) * 100f:0} cm, loose here {g.LooseDepth(p.x, p.z) * 100f:0} cm, packed {g.PackedDepth(p.x, p.z) * 100f:0} cm)";
+        }
+        const float EyeShare = 0.94f; // eye height / body height
+        // a side view of the player at (u, z): from 3.4 m to the -x side, at about knee height over the snow
+        static void SideShot(string name, float u, float z, bool alongZ = false)
+        {
+            var r = R; var g = r.Valley.Ground; var p = r.Valley.Player.transform.position;
+            var off = alongZ ? new Vector3(0f, 0f, -3.4f) : new Vector3(-3.4f, 0f, 0f);
+            var cam = p + off; cam.y = Mathf.Max(g.SurfaceHeight(cam.x, cam.z), g.SurfaceHeight(p.x, p.z)) + 0.55f;
+            var look = new Vector3(p.x, g.SurfaceHeight(p.x, p.z) + 0.25f, p.z);
+            if (alongZ) look.z -= 0.2f;
+            Shot(name, cam, look);
+        }
+
         static IEnumerator Run()
         {
             yield return Until(() => R && R.Ready); plays++;
@@ -129,6 +159,20 @@ namespace GE.Survival.Move.EditorTools
             r.Tall.gameObject.SetActive(false); r.Box.gameObject.SetActive(false); // they shuttle later
             Log($"course hash {r.CourseHash:X8}; game time fixed at 60 frames a s; player leg {r.Settings.player.leg} m, walk {r.Settings.player.walkSpeed} m/s");
             Shot("01_lanes", c.At(0f, MoveCourse.LaneZ0 - 14f) + Vector3.up * 7f, c.At(0f, MoveCourse.LaneZ0 + 30f));
+
+            // ---- S0-MOVE-2: the capsule in ankle, knee and thigh snow, standing on the surface (before) and sinking (after) ----
+            Log($"sinking: before = stand on the snow surface (S0-MOVE), after = stand on ground + packed snow, sink into loose snow (asset: {(r.Settings.sinkIntoLooseSnow ? "on" : "off")})");
+            foreach (bool sink in new[] { false, true })
+            {
+                r.SetSink(sink); yield return Frames(2);
+                foreach (int li in new[] { 2, 3, 4 })
+                {
+                    yield return StandAt(MoveCourse.Lanes[li].U, MoveCourse.LaneZ0 + 50f);
+                    Log($"  {(sink ? "after " : "before")} {MoveCourse.Lanes[li].Name,-12}: {Stance(MoveCourse.Lanes[li].U)}");
+                    SideShot($"0{(sink ? 8 : 7)}_{(sink ? "after" : "before")}_{li - 1}_{MoveCourse.Lanes[li].Name.Split(' ')[0]}", MoveCourse.Lanes[li].U, MoveCourse.LaneZ0 + 50f);
+                }
+            }
+            r.SetSink(r.Settings.sinkIntoLooseSnow); yield return Frames(2);
 
             // ---- 100 m of each ground: three passes on the same line (2 and 3 walk the packed path), plus a sprint ----
             Log("100 m per ground, walking (pass 1 fresh, pass 2 back on its own path, pass 3 again):");
@@ -144,6 +188,17 @@ namespace GE.Survival.Move.EditorTools
                 if (L.Name.StartsWith("thigh")) Shot("02_thigh_lane_track", c.At(L.U, MoveCourse.LaneZ0 + 40f) + new Vector3(-3f, 2.2f, -5f), c.At(L.U, MoveCourse.LaneZ0 + 52f));
             }
             Shot("03_lanes_packed", c.At(0f, MoveCourse.LaneZ0 + 2f) + Vector3.up * 5f, c.At(0f, MoveCourse.LaneZ0 + 25f));
+            // eye height in the thigh lane's trench (three passes), on the surface (before) and sinking (after)
+            var thigh = MoveCourse.Lanes[4];
+            foreach (bool sink in new[] { false, true })
+            {
+                r.SetSink(sink); yield return Frames(2);
+                yield return StandAt(thigh.U, MoveCourse.LaneZ0 + 50f);
+                Log($"  thigh lane trench after 3 passes, {(sink ? "after " : "before")}: {Stance(thigh.U)}");
+                SideShot($"09_trench_{(sink ? "after" : "before")}", thigh.U, MoveCourse.LaneZ0 + 50f);
+                if (sink) Shot("11_trench_from_above", c.At(thigh.U - 2.2f, MoveCourse.LaneZ0 + 44f) + Vector3.up * 2.8f, r.Valley.Player.transform.position + Vector3.up * 0.4f);
+            }
+            r.SetSink(r.Settings.sinkIntoLooseSnow); yield return Frames(2);
             yield return Walk("firm sprint", c.At(MoveCourse.Lanes[0].U, MoveCourse.LaneZ0), 0f, Line(c, MoveCourse.Lanes[0].U, MoveCourse.LaneZ0, MoveCourse.LaneZ1), true);
             Log($"  firm, sprinting: {Row(last)}");
             yield return Walk("ankle sprint", c.At(MoveCourse.Lanes[2].U, MoveCourse.LaneZ1), 180f, Line(c, MoveCourse.Lanes[2].U, MoveCourse.LaneZ1, MoveCourse.LaneZ0), true);
@@ -168,6 +223,9 @@ namespace GE.Survival.Move.EditorTools
 
             // ---- the deep patch: player, tall walker, box ----
             Log($"deep patch: {MoveCourse.PatchZ1 - MoveCourse.PatchZ0:0} m of {MoveCourse.PatchDepth * 100f:0} cm snow; tall walker leg {r.Settings.tallWalker.leg} m, box clearance {r.Settings.box.leg} m");
+            yield return StandAt(MoveCourse.PlayerPatchU + 3f, MoveCourse.PatchZ0 + 0.8f);
+            Log($"  standing just inside the drift edge: {Stance(MoveCourse.PlayerPatchU + 3f)}");
+            SideShot("10_drift_edge", MoveCourse.PlayerPatchU + 3f, MoveCourse.PatchZ0 + 0.8f, true);
             yield return Walk("player across the patch", c.At(MoveCourse.PlayerPatchU, MoveCourse.PatchZ0 - 2f), 0f, Line(c, MoveCourse.PlayerPatchU, MoveCourse.PatchZ0 - 2f, MoveCourse.PatchZ1 + 2f));
             Log($"  player (29 m incl. 2 m each side): {Row(last)}");
             r.Tall.gameObject.SetActive(true); r.Box.gameObject.SetActive(true); r.Tall.Restart(); r.Box.Restart();
@@ -211,6 +269,29 @@ namespace GE.Survival.Move.EditorTools
             Log($"  B running (Shift held; the deep snow and the bar decide when you can): {Row(last)}");
             yield return Walk("route A again", A[0], 0f, A.Skip(1).ToArray());
             Log($"  A again, on its own packed path: {Row(last)}");
+
+            // ---- stamina by the metre instead of by the second (fresh course) ----
+            var st = r.Settings.stamina; float oldDrain = st.drain, oldPerM = st.drainPerMetre;
+            st.drain = 0f; st.drainPerMetre = PerMetre;
+            try
+            {
+                float bound0 = r.BoundAt; r.Valley.Rebuild();
+                yield return Until(() => R && R.Ready && R.BoundAt != bound0); r = R; c = r.Course;
+                r.Tall.gameObject.SetActive(false); r.Box.gameObject.SetActive(false);
+                Log($"stamina by the metre: drain 0 per s, {PerMetre} per m per effort over sustain (fresh course; per s was {oldDrain}):");
+                foreach (int li in new[] { 2, 3, 4 })
+                {
+                    var L = MoveCourse.Lanes[li];
+                    yield return Walk(L.Name + " per m", c.At(L.U, MoveCourse.LaneZ0), 0f, Line(c, L.U, MoveCourse.LaneZ0, MoveCourse.LaneZ1));
+                    Log($"  {L.Name,-12} pass 1: {Row(last)}");
+                }
+                yield return Walk("patch per m", c.At(MoveCourse.PlayerPatchU, MoveCourse.PatchZ0 - 2f), 0f, Line(c, MoveCourse.PlayerPatchU, MoveCourse.PatchZ0 - 2f, MoveCourse.PatchZ1 + 2f));
+                Log($"  deep patch (29 m): {Row(last)}");
+                var A2 = c.RouteA(); var B2 = c.RouteB();
+                yield return Walk("route A per m", A2[0], 0f, A2.Skip(1).ToArray()); Log($"  route A: {Row(last)}");
+                yield return Walk("route B per m", B2[0], 0f, B2.Skip(1).ToArray()); Log($"  route B: {Row(last)}");
+            }
+            finally { st.drain = oldDrain; st.drainPerMetre = oldPerM; }
 
             // ---- cost ----
             Log($"frame: worst chunk rebuild {r.WorstRebuildMs:0.0} ms (paths redraw their chunks); packed points {r.Pack.Points}");

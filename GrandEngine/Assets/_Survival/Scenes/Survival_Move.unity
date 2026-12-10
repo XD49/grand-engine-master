@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &354877202
+--- !u!1 &630253230
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,8 +127,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 354877204}
-  - component: {fileID: 354877203}
+  - component: {fileID: 630253232}
+  - component: {fileID: 630253231}
   m_Layer: 0
   m_Name: SurvivalValley
   m_TagString: Untagged
@@ -136,26 +136,26 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &354877203
+--- !u!114 &630253231
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 354877202}
+  m_GameObject: {fileID: 630253230}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 053fc45030c120949813b076c7b9a65e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GE.Survival.Core::GE.Survival.Core.SurvivalValley
   settings: {fileID: 11400000, guid: 467dc741fa053ed4b85afc6cce81afb2, type: 2}
---- !u!4 &354877204
+--- !u!4 &630253232
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 354877202}
+  m_GameObject: {fileID: 630253230}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -164,7 +164,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1038365525
+--- !u!1 &973128649
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -172,8 +172,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1038365527}
-  - component: {fileID: 1038365526}
+  - component: {fileID: 973128651}
+  - component: {fileID: 973128650}
   m_Layer: 0
   m_Name: MoveRig
   m_TagString: Untagged
@@ -181,32 +181,32 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1038365526
+--- !u!114 &973128650
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1038365525}
+  m_GameObject: {fileID: 973128649}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d5c4785b51395554697a695c804759ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GE.Survival.Move::GE.Survival.Move.MoveRig
   settings: {fileID: 11400000, guid: 4825caef674435747855c473926e4602, type: 2}
-  valley: {fileID: 354877203}
+  valley: {fileID: 630253231}
   Snowing: 0
   ShowHelp: 1
   TimeScale: 1
   WorstFrameMs: 0
   WorstRebuildMs: 0
---- !u!4 &1038365527
+--- !u!4 &973128651
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1038365525}
+  m_GameObject: {fileID: 973128649}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -219,5 +219,5 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 354877204}
-  - {fileID: 1038365527}
+  - {fileID: 630253232}
+  - {fileID: 973128651}

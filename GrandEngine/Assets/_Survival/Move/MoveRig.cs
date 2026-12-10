@@ -32,7 +32,7 @@ namespace GE.Survival.Move
         public float GameHours { get; private set; }
         public float WorstFrameMs, WorstRebuildMs;
 
-        GroundData bound; Transform root; float fallAcc, fallTimer;
+        GroundData bound; Transform root; float fallAcc, fallTimer; int seenRebuilds;
 
         // ---------------- binding ----------------
         void Update()
@@ -44,7 +44,7 @@ namespace GE.Survival.Move
             Weather();
             if (Tall && Tall.isActiveAndEnabled) Tall.Tick(); if (Box && Box.isActiveAndEnabled) Box.Tick();
             WorstFrameMs = Mathf.Max(WorstFrameMs, Time.unscaledDeltaTime * 1000f);
-            WorstRebuildMs = Mathf.Max(WorstRebuildMs, valley.Chunks ? valley.Chunks.LastRebuildMs : 0f);
+            if (valley.Chunks && valley.Chunks.Rebuilds != seenRebuilds) { seenRebuilds = valley.Chunks.Rebuilds; WorstRebuildMs = Mathf.Max(WorstRebuildMs, valley.Chunks.LastRebuildMs); }
         }
 
         void Bind()
@@ -55,7 +55,10 @@ namespace GE.Survival.Move
             Course = new MoveCourse(valley.Gen, valley.Ground);
             CourseHash = Course.Stamp();
             var g = valley.Settings.generation;
+            Sink = settings.sinkIntoLooseSnow;
+            valley.Chunks.SetCollideOnFirm(Sink, false); // Build below rebuilds every chunk anyway
             valley.Chunks.Build(valley.Ground, g.chunkSize, valley.Settings.look, valley.Settings.groundMaterial);
+            IceSheen.Build(root, valley.Ground, settings.ground.bareUnder, settings.iceSheenMaterial);
             Pack = new MovePack(valley.Ground);
 
             var w = valley.Player;
@@ -63,7 +66,7 @@ namespace GE.Survival.Move
             Plug(PlayerBody, w, settings.player, 0); // the player's walk/sprint/body come from the valley's walker settings (same numbers)
             Tall = MakeMover(settings.tallWalker, 1, MoveCourse.TallU, settings.tallMaterial);
             Box = MakeMover(settings.box, 2, MoveCourse.BoxU, settings.boxMaterial);
-            GameHours = 0f; Snowing = false; WorstFrameMs = 0f; WorstRebuildMs = 0f;
+            GameHours = 0f; Snowing = false; WorstFrameMs = 0f; WorstRebuildMs = 0f; seenRebuilds = valley.Chunks.Rebuilds;
             Spot(1);
             Ready = true;
             Debug.Log($"MOVE course stamped: hash {CourseHash:X8}; lanes z {MoveCourse.LaneZ0}..{MoveCourse.LaneZ1}, ramps from z {MoveCourse.RampZ0}, deep patch z {MoveCourse.PatchZ0}..{MoveCourse.PatchZ1}");
@@ -72,7 +75,7 @@ namespace GE.Survival.Move
         void Plug(MoveBody b, Walker w, MoverSpec spec, int id)
         {
             b.Settings = settings; b.Spec = spec; b.Pack = Pack; b.Data = valley.Ground; b.Id = id; b.ResetStamina();
-            w.Rules = b;
+            w.Rules = b; w.SinkInLooseSnow = Sink;
         }
 
         Shuttle MakeMover(MoverSpec spec, int id, float u, Material mat)
@@ -91,6 +94,17 @@ namespace GE.Survival.Move
             var b = go.AddComponent<MoveBody>(); Plug(b, w, spec, id);
             var s = go.AddComponent<Shuttle>(); s.Init(this, w, b, u);
             return s;
+        }
+
+        // ---------------- sinking (S0-MOVE-2) ----------------
+        public bool Sink { get; private set; }
+        // stand on firm support and sink into loose snow (on), or stand on the snow surface as S0-MOVE did (off); the checks flip it
+        public void SetSink(bool on)
+        {
+            Sink = on; valley.Chunks.SetCollideOnFirm(on);
+            WorstRebuildMs = 0f; seenRebuilds = valley.Chunks.Rebuilds; // a full switch is not a path rebuild; measure paths from here
+            foreach (var w in new[] { valley.Player, Tall ? Tall.Walker : null, Box ? Box.Walker : null }) if (w) w.SinkInLooseSnow = on;
+            Physics.SyncTransforms();
         }
 
         // ---------------- test spots ----------------
@@ -198,20 +212,21 @@ namespace GE.Survival.Move
             if (!Ready || PlayerBody == null) return;
             var b = PlayerBody; var w = valley.Player;
             GUI.color = Color.white;
-            var box = new Rect(12, 12, 360, ShowHelp ? 280 : 170);
+            var box = new Rect(12, 12, 380, ShowHelp ? 300 : 190);
             GUI.Box(box, GUIContent.none);
             float y = 18;
             void Line(string s) { GUI.Label(new Rect(20, y, 350, 22), s); y += 19; }
             Line($"speed {w.FlatVelocity.magnitude:0.00} m/s   ({b.SpeedShare * 100f:0}% of a walk)");
             Line($"snow under the feet: loose {b.Loose * 100f:0} cm, packed {b.Packed * 100f:0} cm  (x{b.Ratio:0.00} leg)");
-            Line($"ground {b.Kind}{(b.OnIce ? " - ICE" : "")}   slope {b.SlopeDeg:0} deg  fall line {b.FallDeg:0} deg");
+            Line($"sunk {b.Sunk * 100f:0} cm into loose snow{(Sink ? "" : "  (sinking OFF)")}   ground {b.Kind}{(b.OnIce ? " - ICE" : "")}");
+            Line($"slope {b.SlopeDeg:0} deg  fall line {b.FallDeg:0} deg");
             Line($"effort {b.Effort:0.0}{(b.Sprinting ? "  SPRINT" : "")}{(b.Scramble ? "  SCRAMBLE" : "")}{(b.Refused ? "  TOO STEEP" : "")}{(b.Sliding ? "  SLIDING" : "")}");
             GUI.Label(new Rect(20, y, 80, 22), "stamina");
             GUI.Box(new Rect(90, y + 3, 250, 14), GUIContent.none);
             GUI.color = b.Exhausted ? new Color(1f, 0.35f, 0.3f) : new Color(0.85f, 0.9f, 1f);
             GUI.DrawTexture(new Rect(91, y + 4, 248 * b.Stamina / settings.stamina.max, 12), Texture2D.whiteTexture);
             GUI.color = Color.white; y += 19;
-            if (b.Exhausted) Line("EXHAUSTED: slow walk until the bar is back to 30%");
+            if (b.Exhausted) Line("EXHAUSTED: slow walk until 30% - standing still refills fastest");
             Line($"snowfall {(Snowing ? "ON" : "off")}  time x{TimeScale:0}  game {GameHours:0.00} h   path points {Pack.Points}");
             if (Tall && Box) Line($"deep patch crossings: tall walker {Tall.LastCrossing}   box {Box.LastCrossing}");
             if (ShowHelp)
@@ -220,7 +235,7 @@ namespace GE.Survival.Move
                 Line("1 lanes  2 deep patch  3 ramps  4 routes  5 ice  6 scoured side");
                 Line("P snowfall   T time x1/x60/x600   R fresh course   H help");
                 Line("lanes, left to right: firm, rock, 15, 45, 75 cm, ice");
-                Line("ramps: 10, 20, 30, 40 deg (10 cm snow), 10 deg ice");
+                Line("ramps: 10, 20, 30, 40 deg (10 cm snow), 10 deg ice (glossy = bare ice)");
             }
         }
     }
@@ -258,4 +273,34 @@ namespace GE.Survival.Move
             else if ((stuckT += Time.deltaTime) > 12f) { Stuck = $"stuck at z {p.z - MoveCourse.PatchZ0:0.0} m into the patch (loose {Body.Loose * 100f:0} cm = x{Body.Ratio:0.0} its clearance)"; LastCrossing = "STUCK"; north = !north; stuckT = 0f; enterT = -1f; }
         }
     }
+
+    // Bare ice reads before you step on it: a glossy, slightly darker sheet drawn just over every cell whose four corners are bare ice
+    // (no snow on it). Plain mesh, no collider, built once per course (the test never changes ice).
+    public static class IceSheen
+    {
+        public static int Build(Transform parent, GroundData d, float bareUnder, Material mat)
+        {
+            if (!mat) return 0;
+            var vs = new List<Vector3>(); var ns = new List<Vector3>(); var tris = new List<int>(); int cells = 0;
+            bool Bare(int i, int j) => d.KindAt(i, j) == GroundKind.Ice && d.LooseAt(i, j) < bareUnder;
+            for (int j = 0; j < d.Nz - 1; j++) for (int i = 0; i < d.Nx - 1; i++)
+            {
+                if (!Bare(i, j) || !Bare(i + 1, j) || !Bare(i, j + 1) || !Bare(i + 1, j + 1)) continue;
+                int a = vs.Count;
+                foreach (var (ii, jj) in new[] { (i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1) })
+                { var p = d.PointAt(ii, jj); p.y += 0.012f; vs.Add(p); ns.Add(d.SurfaceNormal(p.x, p.z)); }
+                tris.Add(a); tris.Add(a + 2); tris.Add(a + 1); tris.Add(a + 1); tris.Add(a + 2); tris.Add(a + 3); cells++;
+            }
+            if (cells == 0) return 0;
+            var mesh = new Mesh { name = "Ice sheen", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(vs); mesh.SetNormals(ns); mesh.SetTriangles(tris, 0); mesh.RecalculateBounds();
+            var go = new GameObject("Ice sheen"); go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.AddComponent<MeshOwner>().Mesh = mesh;
+            return cells;
+        }
+    }
+    // destroys a runtime mesh with its object (leaving Play leaves nothing behind)
+    public sealed class MeshOwner : MonoBehaviour { public Mesh Mesh; void OnDestroy() { if (Mesh) Destroy(Mesh); } }
 }
