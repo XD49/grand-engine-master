@@ -1,0 +1,5 @@
+body	walk flat	run flat	walk down	run up	toe walking down	IK miss walk/run/slope	hip drop walk/run	toes in ground (walk)	snow: slide, hip drop, ankles under surface	hand-to-spine min L/R	elbow-to-spine min L/R	shoulder height share	biggest pop (bone m/s, which)
+reference (UAL1 mannequin)	0.042	0.000	0.000	0.000	+0.012	0.034 / 0.000 / 0.000	0.10 / 0.10	0.000	0.107, 0.14, 0.06/0.06	0.276 / 0.270	0.267 / 0.262	0.864	8.5 (LeftFoot)
+A	0.050	0.000	0.000	0.000	+0.009	0.028 / 0.000 / 0.000	0.10 / 0.10	0.000	0.138, 0.14, 0.05/0.04	0.269 / 0.270	0.279 / 0.278	0.731	4.7 (LeftFoot)
+B	0.046	0.000	0.000	0.034	+0.012	0.030 / 0.000 / 0.000	0.10 / 0.10	0.000	0.125, 0.14, 0.07/0.06	0.293 / 0.295	0.302 / 0.300	0.795	6.8 (LeftFoot)
+C2	0.044	0.000	0.000	0.000	+0.012	0.030 / 0.000 / 0.000	0.10 / 0.10	0.000	0.124, 0.14, 0.07/0.06	0.293 / 0.295	0.302 / 0.300	0.795	6.8 (LeftFoot)
