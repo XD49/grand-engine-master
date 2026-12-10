@@ -1,0 +1,18 @@
+{
+    "name": "GE.Survival.Snow",
+    "rootNamespace": "GE.Survival.Snow",
+    "references": [
+        "GE.Survival.Core",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

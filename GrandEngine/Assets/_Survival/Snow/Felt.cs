@@ -1,0 +1,71 @@
+using UnityEngine;
+
+namespace GE.Survival.Snow
+{
+    // The one cold number. Felt = wind chill of (air, wind) + nearby heat, where
+    //   air  = the weather's floor temperature - coolPerM x height above the floor,
+    //   wind = the weather's wind x (1 + windPer10m per 10 m up) x (1 - shelterCut x shelter).
+    // Wind chill is the North American index (Environment Canada / US NWS, 2001): real numbers, so the readings make sense to anyone
+    // who has lived through a winter. Pure; the tests read it.
+    public static class Felt
+    {
+        // deg C felt on bare skin at air T (deg C) in wind v (m/s at about face height)
+        public static float WindChill(float airC, float windMs)
+        {
+            float v = windMs * 3.6f;
+            if (v < 4.8f || airC > 10f) return airC;
+            float p = Mathf.Pow(v, 0.16f);
+            return 13.12f + 0.6215f * airC - 11.37f * p + 0.3965f * airC * p;
+        }
+        public static float Air(FeltSettings s, float floorAirC, float y) => floorAirC - s.coolPerM * Mathf.Max(0f, y - s.floorY);
+        public static float Wind(FeltSettings s, float openWindMs, float y, float shelter) =>
+            Mathf.Max(0f, openWindMs * (1f + s.windPer10m * Mathf.Max(0f, y - s.floorY) / 10f) * (1f - s.shelterCut * Mathf.Clamp01(shelter)));
+        // heat from one fire at distance d (m): heatAt1m at 1 m, a little more closer in, falling to 0 at heatReach
+        public static float FireHeat(FireSettings f, float d)
+        {
+            if (d >= f.heatReach) return 0f;
+            if (d <= 1f) return f.heatAt1m * (1f + 0.4f * (1f - Mathf.Max(0f, d)));
+            float t = 1f - (d - 1f) / Mathf.Max(0.01f, f.heatReach - 1f); return f.heatAt1m * t * t;
+        }
+        public static float MeltRadius(FireSettings f, float burnSeconds) => Mathf.Min(f.maxRadius, f.startRadius + f.growth * Mathf.Sqrt(Mathf.Max(0f, burnSeconds) / 60f));
+
+        public struct Reading
+        {
+            public float AirC, WindMs, Shelter, ChillC, HeatC, FeltC;
+        }
+        public static Reading At(FeltSettings s, float floorAirC, float openWindMs, float y, float shelter, float heatC)
+        {
+            var r = new Reading { Shelter = Mathf.Clamp01(shelter), HeatC = heatC };
+            r.AirC = Air(s, floorAirC, y); r.WindMs = Wind(s, openWindMs, y, shelter);
+            float wc = WindChill(r.AirC, r.WindMs); r.ChillC = r.AirC - wc;
+            r.FeltC = wc + heatC;
+            return r;
+        }
+    }
+
+    // The weather now: a blend toward the chosen kind over blendSeconds (real time).
+    public sealed class WeatherState
+    {
+        public WeatherKind Kind { get; private set; }
+        public float AirC, WindMs, FallCmPerHour, Flakes; public Vector2 Fog;
+        WeatherPreset from; float t = 1f;
+
+        public WeatherState(WeatherSettings s, WeatherKind k) { Kind = k; Snap(s.Get(k)); }
+        void Snap(WeatherPreset p) { AirC = p.airC; WindMs = p.windMs; FallCmPerHour = p.fallCmPerHour; Fog = p.fog; Flakes = p.flakes; }
+        public void Set(WeatherSettings s, WeatherKind k)
+        {
+            if (k == Kind) return;
+            from = new WeatherPreset("now", AirC, WindMs, FallCmPerHour, Fog, Flakes); Kind = k; t = 0f;
+        }
+        public void Force(WeatherSettings s, WeatherKind k) { Kind = k; from = null; t = 1f; Snap(s.Get(k)); }
+        public void Update(WeatherSettings s, float realDt)
+        {
+            var to = s.Get(Kind);
+            if (from == null || t >= 1f) { Snap(to); return; }
+            t = Mathf.Min(1f, t + realDt / Mathf.Max(0.01f, s.blendSeconds)); float e = Mathf.SmoothStep(0f, 1f, t);
+            AirC = Mathf.Lerp(from.airC, to.airC, e); WindMs = Mathf.Lerp(from.windMs, to.windMs, e);
+            FallCmPerHour = Mathf.Lerp(from.fallCmPerHour, to.fallCmPerHour, e); Fog = Vector2.Lerp(from.fog, to.fog, e); Flakes = Mathf.Lerp(from.flakes, to.flakes, e);
+        }
+        public static Vector2 Toward(float yawDeg) { float r = yawDeg * Mathf.Deg2Rad; return new Vector2(Mathf.Sin(r), Mathf.Cos(r)); }
+    }
+}

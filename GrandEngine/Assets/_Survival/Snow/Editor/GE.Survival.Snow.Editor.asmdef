@@ -1,0 +1,19 @@
+{
+    "name": "GE.Survival.Snow.Editor",
+    "rootNamespace": "GE.Survival.Snow.EditorTools",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Snow"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

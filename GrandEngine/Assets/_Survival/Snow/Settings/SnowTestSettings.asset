@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47849514cca59014f830eaa8c4d7d973, type: 3}
+  m_Name: SnowTestSettings
+  m_EditorClassIdentifier: GE.Survival.Snow::GE.Survival.Snow.SnowTestSettings
+  timeScale: 1
+  weather:
+    start: 1
+    blendSeconds: 6
+    windTowardDeg: 90
+    calm:
+      name: calm
+      airC: -12
+      windMs: 1
+      fallCmPerHour: 0
+      fog: {x: 11, y: 77}
+      flakes: 0
+    snowfall:
+      name: snowfall
+      airC: -15
+      windMs: 5
+      fallCmPerHour: 3
+      fog: {x: 6, y: 45}
+      flakes: 900
+    blizzard:
+      name: blizzard
+      airC: -22
+      windMs: 15
+      fallCmPerHour: 8
+      fog: {x: 1, y: 14}
+      flakes: 3500
+  drift:
+    cellsPerDrift: 2
+    stepsPerSecond: 6
+    thresholdMs: 4
+    carryPerMs3: 0.00000075
+    shelterReach: 22
+    shelterFullDeg: 12
+    windwardBoost: 1.6
+    reposeDeg: 38
+    fallHoldDeg: 50
+    chunksPerFrame: 2
+    writeStep: 0.01
+  tracks:
+    strideM: 0.75
+    sideM: 0.16
+    radiusM: 0.24
+    keepShare: 0.4
+    maxPressM: 0.45
+    fillFactor: 3
+  fire:
+    startRadius: 0.7
+    growth: 0.5
+    maxRadius: 3.5
+    meltPerMinute: 0.12
+    heatAt1m: 30
+    heatReach: 7
+    blockedShare: 0.25
+  felt:
+    coolPerM: 0.25
+    windPer10m: 0.25
+    floorY: 0
+    rays: 5
+    raySpreadDeg: 40
+    rayReach: 24
+    shelterCut: 0.85
+    trendPerSecond: 0.05
+  shovel:
+    radius: 0.6
+    pileDistance: 1.4
+    pileRadius: 0.8
+    scoopSeconds: 0.35
+    scoopShare: 0.6
+  wall:
+    length: 6
+    height: 2.2
+    thickness: 0.3
+    ahead: 14
+  propMaterial: {fileID: 2100000, guid: b82ca55faee371648889be7ea049139a, type: 2}
+  flakeMaterial: {fileID: 2100000, guid: 1868cfa1b2b4c1f419fd83ecef739640, type: 2}
