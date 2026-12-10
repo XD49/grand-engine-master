@@ -28,6 +28,33 @@ namespace GE.Survival.World
 
         string builtKey; Transform worldRoot; float messageUntil;
 
+        // ---- born-drifted snow (S0-SNOW-MERGE step 2): made once on a worker for the current settings, J flips it ----
+        public bool BornOn { get; private set; }
+        public BornSnowMap BornMap { get; private set; }
+        public bool BornBusy => bornTask != null && !bornTask.IsCompleted;
+        System.Threading.Tasks.Task<BornSnowMap> bornTask; string bornKey, bornTaskKey;
+        string BornKey() => $"{settings.generation.seed}|{JsonUtility.ToJson(settings.generation)}|{JsonUtility.ToJson(settings.shape)}|{JsonUtility.ToJson(settings.snow)}|{LakeKey()}|{JsonUtility.ToJson(settings.bornSnow)}";
+        void StartBorn()
+        {
+            string key = BornKey(); if (key == bornKey || key == bornTaskKey) return;
+            var g = settings.generation; var gen = new WorldGen(g.seed, g, settings.shape, settings.snow, settings.things, settings.lake);
+            var b = JsonUtility.FromJson<BornSnowSettings>(JsonUtility.ToJson(settings.bornSnow)); // own copy for the worker
+            bornTaskKey = key;
+            bornTask = System.Threading.Tasks.Task.Run(() => gen.MakeBornSnow(b, DriftParams.Default));
+        }
+        void PollBorn()
+        {
+            if (bornTask == null || !bornTask.IsCompleted) return;
+            var t = bornTask; bornTask = null;
+            if (t.IsFaulted) { Debug.LogError("SURV born snow failed: " + t.Exception); bornTaskKey = null; return; }
+            if (bornTaskKey != BornKey()) { bornTaskKey = null; return; } // the settings moved on: StartBorn makes a new one
+            BornMap = t.Result; bornKey = bornTaskKey; bornTaskKey = null;
+            var r = BornMap.Report;
+            Debug.Log($"SURV born snow ready: {settings.bornSnow.size:0} m square + {settings.bornSnow.margin:0} m margin ({BornMap.N}x{BornMap.N} points), heights {BornMap.HeightsMs:0} ms, {r}");
+            if (BornOn) Say("snow: born drifted");
+        }
+        public void SetBorn(bool on) { BornOn = on; Say(on ? (BornMap != null ? "snow: born drifted" : "snow: born drifted (still being made)") : "snow: flat (as generated before)"); }
+
         void Awake()
         {
             if (!settings) { Debug.LogError("SurvivalWorld: no WorldSettings asset"); enabled = false; return; }
@@ -48,10 +75,11 @@ namespace GE.Survival.World
             if (settings.bodyMaterial) shape.GetComponent<Renderer>().sharedMaterial = settings.bodyMaterial;
             Camera.Target = Player;
             Input = gameObject.AddComponent<WalkerInput>(); Input.Walker = Player; Input.Cam = Camera;
+            BornOn = settings.bornSnow.on; StartBorn();
             Build(settings.save.loadOnStart);
         }
 
-        string Key() => $"{settings.generation.seed}|{JsonUtility.ToJson(settings.generation)}|{JsonUtility.ToJson(settings.shape)}|{JsonUtility.ToJson(settings.snow)}|{JsonUtility.ToJson(settings.things)}|{LakeKey()}|{settings.stream.farCell}|{settings.stream.farDrop}";
+        string Key() => $"{settings.generation.seed}|{JsonUtility.ToJson(settings.generation)}|{JsonUtility.ToJson(settings.shape)}|{JsonUtility.ToJson(settings.snow)}|{JsonUtility.ToJson(settings.things)}|{LakeKey()}|{settings.stream.farCell}|{settings.stream.farDrop}|born {(BornOn && BornMap != null ? bornKey : "off")}";
 
         string LakeKey() { var l = settings.lake; return $"{l.halfLength}|{l.level}|{l.depth}|{l.iceMin}|{l.iceMax}|{l.snowOnIce}"; } // not the refreeze numbers
 
@@ -64,6 +92,7 @@ namespace GE.Survival.World
             worldRoot = new GameObject("World").transform; worldRoot.SetParent(transform, false);
             var g = settings.generation;
             Gen = new WorldGen(g.seed, g, settings.shape, settings.snow, settings.things, settings.lake);
+            if (BornOn && BornMap != null && bornKey == BornKey()) Gen.Born = BornMap;
             Stream = worldRoot.gameObject.AddComponent<WorldStreamer>(); Stream.Init(Gen, settings);
             EdgeWalls();
             Player.Ground = Stream;
@@ -98,6 +127,7 @@ namespace GE.Survival.World
         void Update()
         {
             if (!Ready) return;
+            PollBorn(); StartBorn();
             if (Key() != builtKey) { Save(); Build(true); return; }
             Stream.Focus = Player.transform.position;
             var kb = Keyboard.current; if (kb == null || !Input.enabled) return;
@@ -107,6 +137,7 @@ namespace GE.Survival.World
             if (kb.f5Key.wasPressedThisFrame) Save();
             if (kb.f9Key.wasPressedThisFrame) Build(true);
             if (kb.nKey.wasPressedThisFrame) NewWorld();
+            if (kb.jKey.wasPressedThisFrame) SetBorn(!BornOn);
         }
 
         Vector3 Forward() { var f = Quaternion.Euler(0f, Camera ? Camera.Yaw : Player.transform.eulerAngles.y, 0f) * Vector3.forward; return f; }
@@ -189,7 +220,7 @@ namespace GE.Survival.World
         {
             if (!Ready) return;
             var p = Player.transform.position;
-            GUI.Label(new Rect(10, 10, 900, 22), $"E fell   B break ice   G dig   F5 save   F9 load   N new world      x {p.x:0} z {p.z:0} y {p.y:0.0}   pieces {Stream.LoadedCount}");
+            GUI.Label(new Rect(10, 10, 900, 22), $"E fell   B break ice   G dig   F5 save   F9 load   N new world   J snow: {(BornOn ? (BornMap != null && Gen.Born != null ? "born drifted" : "born drifted (making...)") : "flat")}      x {p.x:0} z {p.z:0} y {p.y:0.0}   pieces {Stream.LoadedCount}");
             if (Time.unscaledTime < messageUntil) GUI.Label(new Rect(10, 32, 600, 22), LastMessage);
         }
 

@@ -39,6 +39,8 @@ namespace GE.Survival.One.EditorTools
             ss.drift.windowRadius = WindowRadius; ss.drift.sliceBudgetMs = SliceBudgetMs; EditorUtility.SetDirty(ss);
             var vs = AssetDatabase.LoadAssetAtPath<ValleySettings>(ValleyPath);
             if (!vs) { vs = Object.Instantiate(AssetDatabase.LoadAssetAtPath<ValleySettings>(CoreValley)); AssetDatabase.CreateAsset(vs, ValleyPath); }
+            // Survival_One starts with born-drifted snow (Lead 2026-12-11), blown by the same wind the live drift starts with
+            vs.snow.born = true; vs.snow.bornWindTowardDeg = ss.weather.windTowardDeg; EditorUtility.SetDirty(vs);
             var day = AssetDatabase.LoadAssetAtPath<OneDaySettings>(DayPath);
             if (!day) { day = ScriptableObject.CreateInstance<OneDaySettings>(); AssetDatabase.CreateAsset(day, DayPath); }
             if (!day.clear.sky)

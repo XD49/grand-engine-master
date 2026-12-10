@@ -105,6 +105,8 @@ namespace GE.Survival.Core
 
         int Cells(float metres) => Mathf.Max(1, Mathf.RoundToInt(metres / Cell));
 
+        public BornDriftReport BornReport; public bool Born; // the born drift's report, when the snow was born drifted
+
         public GroundData Build(SnowSettings snowS)
         {
             var H = new float[Nx, Nz]; var S = new float[Nx, Nz]; var m = new float[Nx, Nz]; var V = new float[Nx, Nz];
@@ -156,15 +158,22 @@ namespace GE.Survival.Core
                 float hold = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(tanFrom, tanTo, Grad(V, i, j)));
                 float flat = k[i, j] == 2 ? snowS.rockDepth : k[i, j] == 0 ? snowS.flatDepth : snowS.rubbleDepth;
                 float hollow = Mathf.Min(snowS.hollowMax, Mathf.Max(0f, smooth[i, j] - V[i, j]) * snowS.hollowFill);
-                depth[i, j] = (flat + hollow + drift[i, j]) * hold;
+                depth[i, j] = snowS.born ? flat * hold : (flat + hollow + drift[i, j]) * hold; // born: the wind makes the hollows and banks
             }
             // the smoothing may only THIN the snow toward a rock edge, never carry snow onto the rock
             var soft = Blur(depth, Cells(0.5f), 2);
+            for (int j = 0; j < Nz; j++) for (int i = 0; i < Nx; i++) depth[i, j] = Mathf.Min(depth[i, j], soft[i, j] + 0.03f);
+            Born = snowS.born;
+            if (Born)
+            {   // S0-SNOW-MERGE: born-drifted (Core/BornDrift: the live drift's rules over hours of one wind; total snow kept)
+                float a = snowS.bornWindTowardDeg * Mathf.Deg2Rad;
+                depth = BornDrift.Make(V, Cell, new Vector2(Mathf.Sin(a), Mathf.Cos(a)), snowS.bornWindMs, depth, DriftParams.Default, snowS.bornDrift, out BornReport);
+            }
             var data = new GroundData(new Vector2(X0, Z0), Nx, Nz, Cell);
             for (int j = 0; j < Nz; j++) for (int i = 0; i < Nx; i++)
             {
                 var kind = k[i, j] == 2 ? GroundKind.Rock : k[i, j] == 0 ? GroundKind.FrozenSoil : GroundKind.Rubble;
-                data.SetGenerated(i, j, V[i, j], Mathf.Min(depth[i, j], soft[i, j] + 0.03f), kind);
+                data.SetGenerated(i, j, V[i, j], depth[i, j], kind);
             }
             return data;
         }

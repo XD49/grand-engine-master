@@ -26,6 +26,23 @@ MonoBehaviour:
     hollowRadius: 4
     hollowMax: 1.2
     driftMax: 0.6
+    born: 1
+    bornWindTowardDeg: 90
+    bornWindMs: 12
+    bornDrift:
+      hours: 4
+      pointsPerCell: 2
+      coarsestCell: 4
+      coarseSteps: 40
+      fineSteps: 4
+      polishHours: 0.05
+      maxDropShare: 0.2
+      maxSteps: 240
+      relaxPasses: 6
+      threads: 1
+      feedUpwindEdge: 0
+      pointPasses: 4
+      pointPassesMax: 30
   walker:
     walkSpeed: 2.6
     sprintSpeed: 4.6

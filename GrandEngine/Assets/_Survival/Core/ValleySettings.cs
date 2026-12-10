@@ -37,6 +37,12 @@ namespace GE.Survival.Core
         [Tooltip("How wide the land is smoothed to find hollows, m")] public float hollowRadius = 4f;
         [Tooltip("The most snow a hollow adds, m")] public float hollowMax = 1.2f;
         [Tooltip("Drift banks on the gentle side, m at most")] public float driftMax = 0.6f;
+        // S0-SNOW-MERGE: born-drifted snow (Coder 3's BornDrift on this valley). On: the even cover by kind and slope is blown by
+        // one prevailing wind for some hours before the player arrives, instead of the hand-made hollows and banks above.
+        [Tooltip("Start with born-drifted snow (BornDrift); off = the hand-made hollows and drift banks")] public bool born = false;
+        [Tooltip("Born snow: the prevailing wind blows TOWARD this compass yaw, deg (0 = +z, up the valley; 90 = +x)")] public float bornWindTowardDeg = 90f;
+        [Tooltip("Born snow: the prevailing wind over open ground, m/s")] public float bornWindMs = 12f;
+        public BornDriftSettings bornDrift = new BornDriftSettings { hours = 4f };
     }
 
     [Serializable]
