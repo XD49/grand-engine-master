@@ -1,10 +1,12 @@
 # Turns a folder of JPG frames (f00000.jpg ...) + captions.txt ("frame<TAB>text" lines) into an H.264 mp4 with the captions
 # burnt in. Blender's sequence editor does the encoding (no ffmpeg on the machine).
-#   blender -b --factory-startup -P tools/anim/make_video.py -- <frames folder> <out.mp4> [fps]
+#   blender -b --factory-startup -P tools/anim/make_video.py -- <frames folder> <out.mp4> [fps] [max MB]
+# The file is kept under max MB (default 22; the director's phone takes 25 MB at most): the bitrate is set from the length.
 import bpy, os, sys
 argv = sys.argv[sys.argv.index("--") + 1:]
 folder, out = os.path.abspath(argv[0]), os.path.abspath(argv[1]);  # Blender 5.1 crashes on relative frame paths
 fps = int(argv[2]) if len(argv) > 2 else 30
+max_mb = float(argv[3]) if len(argv) > 3 else 22.0
 frames = sorted(f for f in os.listdir(folder) if f.lower().endswith(".jpg"))
 caps = []
 cp = os.path.join(folder, "captions.txt")
@@ -29,7 +31,13 @@ for k, (start, text) in enumerate(caps):
 r = sc.render
 if hasattr(r.image_settings, "media_type"): r.image_settings.media_type = "VIDEO"  # Blender 5: pick video first, then the container
 r.image_settings.file_format = "FFMPEG"
-r.ffmpeg.format = "MPEG4"; r.ffmpeg.codec = "H264"; r.ffmpeg.constant_rate_factor = "HIGH"; r.ffmpeg.ffmpeg_preset = "GOOD"
+r.ffmpeg.format = "MPEG4"; r.ffmpeg.codec = "H264"; r.ffmpeg.ffmpeg_preset = "GOOD"
+# a bitrate that fits max MB over the clip's length (with a little room for the container), at most 6 Mbit/s
+seconds = max(1.0, len(frames) / fps)
+kbps = int(min(6000, max_mb * 8 * 1000 * 0.92 / seconds))
+r.ffmpeg.constant_rate_factor = "NONE"; r.ffmpeg.video_bitrate = kbps; r.ffmpeg.maxrate = int(kbps * 1.5); r.ffmpeg.minrate = 0
+r.ffmpeg.buffersize = int(kbps * 2); r.ffmpeg.gopsize = fps * 2
+print("VIDEO bitrate", kbps, "kbit/s for", round(seconds, 1), "s, under", max_mb, "MB")
 r.filepath = out; sc.render.use_sequencer = True
 bpy.ops.render.render(animation=True)
 print("VIDEO written", out, len(frames), "frames")
