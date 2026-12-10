@@ -45,6 +45,10 @@ namespace GE.Survival.Snow
         public string HudBig => big ? big.text : ""; public string HudSigns => signs ? signs.text : ""; public string HudInfo => info ? info.text : "";
 
         public Vector2 WindToward => WeatherState.Toward(WindDeg);
+        // S0-SNOW-MERGE: Survival_One's rig owns the keys and writes its own help line here
+        public bool HelpReady => help;
+        public void SetHelp(string text) { if (help) help.text = text; }
+        public bool HelpShown { get => help && help.enabled; set { if (help) help.enabled = value; } }
 
         void Start()
         {

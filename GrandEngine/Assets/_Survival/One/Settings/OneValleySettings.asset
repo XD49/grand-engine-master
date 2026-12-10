@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 076a1aff61c05fe44ac257dbf8f78347, type: 3}
+  m_Name: OneValleySettings
+  m_EditorClassIdentifier: GE.Survival.Core::GE.Survival.Core.ValleySettings
+  generation:
+    seed: 1
+    cellSize: 0.5
+    chunkSize: 32
+  snow:
+    flatDepth: 0.35
+    rubbleDepth: 0.15
+    rockDepth: 0.03
+    holdFromDeg: 25
+    holdToDeg: 50
+    hollowFill: 0.8
+    hollowRadius: 4
+    hollowMax: 1.2
+    driftMax: 0.6
+  walker:
+    walkSpeed: 2.6
+    sprintSpeed: 4.6
+    accelTime: 0.18
+    gravity: 20
+    turnSpeedDeg: 540
+    kneeDepth: 0.5
+    waistDepth: 1
+    deepSnowFactor: 0.4
+    height: 1.8
+    radius: 0.35
+    slopeLimitDeg: 45
+    stepOffset: 0.3
+  camera:
+    back: 1.85
+    right: 0.4
+    up: 1.8
+    fov: 70
+    startPitchDeg: 12
+    minPitchDeg: -40
+    maxPitchDeg: 70
+    mouseSens: 0.12
+    sprintBack: 0.1
+    sprintFov: 5
+    castRadius: 0.2
+  look:
+    sky: {r: 0.16, g: 0.19, b: 0.24, a: 1}
+    fogStart: 11
+    fogEnd: 77
+    sunColor: {r: 0.72, g: 0.8, b: 1, a: 1}
+    sunIntensity: 0.35
+    sunAngles: {x: 40, y: -30}
+    ambient: 1.2
+    bloom: 1.2
+    exposure: 0.55
+    snow: {r: 0.9, g: 0.91, b: 0.94, a: 1}
+    frozenSoil: {r: 0.34, g: 0.33, b: 0.32, a: 1}
+    rubble: {r: 0.42, g: 0.42, b: 0.44, a: 1}
+    rock: {r: 0.2, g: 0.2, b: 0.22, a: 1}
+    ice: {r: 0.6, g: 0.66, b: 0.72, a: 1}
+    snowCoverDepth: 0.2
+  groundMaterial: {fileID: 2100000, guid: 6ec9e2fa33a03534ba3e4189837d6e07, type: 2}
+  bodyMaterial: {fileID: 2100000, guid: 9b32fc7eb3a9f4646a36a38762b27b86, type: 2}

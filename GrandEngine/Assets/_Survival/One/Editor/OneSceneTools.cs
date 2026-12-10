@@ -1,0 +1,280 @@
+using System.Collections;
+using System.Collections.Generic;
+using GE.Survival.Core;
+using GE.Survival.Dig2;
+using GE.Survival.Move;
+using GE.Survival.Snow;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace GE.Survival.One.EditorTools
+{
+    // S0-SNOW-MERGE step 1: the scene Survival_One (one fixed valley, one grid, Move + Dig + Snow at once).
+    //   -executeMethod GE.Survival.One.EditorTools.OneSceneTools.MakeAssets   settings copies + scene Survival_One (add -quit)
+    //   -executeMethod GE.Survival.One.EditorTools.OneSceneTools.Check        walk, pack, tracks, scoop, throw, level, snowfall,
+    //                                                                         the three weather presets (ms), stills, Play twice
+    // Every line logged starts ONE.
+    public static class OneSceneTools
+    {
+        const string Root = "Assets/_Survival";
+        public const string ScenePath = Root + "/Scenes/Survival_One.unity";
+        const string Dir = Root + "/One/Settings";
+        const string SnowPath = Dir + "/OneSnowSettings.asset", ValleyPath = Dir + "/OneValleySettings.asset";
+        const string CoreValley = Root + "/Settings/ValleySettings.asset";
+        const string SnowSource = Root + "/Snow/Settings/SnowTestSettings.asset";
+        const string MovePath = Root + "/Move/Settings/MoveSettings.asset";
+        const string DigPath = Root + "/Dig2/Settings/Dig3Settings.asset";
+        const string Stills = "../reports/playtest/2026-12-11_s0one/";
+        public const float WindowRadius = 60f;
+
+        [MenuItem("Survival/Make S0-SNOW-MERGE scene Survival_One")]
+        public static void MakeAssets()
+        {
+            if (!AssetDatabase.IsValidFolder(Dir)) AssetDatabase.CreateFolder(Root + "/One", "Settings");
+            // our own copies of the snow and valley settings (the drift window is ours; the other scenes keep theirs);
+            // Move's and Dig's settings are the tuned ones, shared
+            var ss = AssetDatabase.LoadAssetAtPath<SnowTestSettings>(SnowPath);
+            if (!ss) { ss = Object.Instantiate(AssetDatabase.LoadAssetAtPath<SnowTestSettings>(SnowSource)); AssetDatabase.CreateAsset(ss, SnowPath); }
+            ss.drift.windowRadius = WindowRadius; EditorUtility.SetDirty(ss);
+            var vs = AssetDatabase.LoadAssetAtPath<ValleySettings>(ValleyPath);
+            if (!vs) { vs = Object.Instantiate(AssetDatabase.LoadAssetAtPath<ValleySettings>(CoreValley)); AssetDatabase.CreateAsset(vs, ValleyPath); }
+            var ms = AssetDatabase.LoadAssetAtPath<MoveSettings>(MovePath);
+            var ds = AssetDatabase.LoadAssetAtPath<Dig2Settings>(DigPath);
+            if (!ms || !ds) { Debug.LogError("ONE: Move or Dig settings missing (make their scenes first)"); return; }
+            AssetDatabase.SaveAssets();
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var valley = new GameObject("SurvivalValley").AddComponent<SurvivalValley>(); valley.EditorSetSettings(vs);
+            var move = new GameObject("MoveRig").AddComponent<MoveRig>(); move.EditorSet(ms, valley); move.OneScene = true;
+            var dig = new GameObject("Dig2Rig").AddComponent<Dig2Rig>(); dig.EditorSet(ds, valley); dig.OneGrid = true; dig.ShowHelp = false;
+            var snow = new GameObject("SnowRig").AddComponent<SnowRig>(); snow.EditorSet(ss, valley); snow.InputOn = false; snow.OwnTracks = false; snow.OwnWall = false;
+            var one = new GameObject("OneRig").AddComponent<OneRig>(); one.EditorSet(valley, move, dig, snow);
+            foreach (var o in new Object[] { valley, move, dig, snow, one }) EditorUtility.SetDirty(o);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            Debug.Log("ONE assets and scene written: " + ScenePath);
+        }
+
+        // ---------------- the batch Play check ----------------
+        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, replay; static int errors, fails, play; static string firstError = "";
+        static double t0; static readonly List<string> results = new List<string>();
+
+        public static void Check()
+        {
+            running = true; errors = 0; fails = 0; firstError = ""; replay = false; play = 0; results.Clear();
+            System.IO.Directory.CreateDirectory(Stills);
+            Application.logMessageReceived += OnLog;
+            EditorSceneManager.OpenScene(ScenePath);
+            jobs.Clear(); jobs.Push(Run()); t0 = EditorApplication.timeSinceStartup;
+            EditorApplication.update += Step;
+            EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+        }
+        static void OnLog(string msg, string stack, LogType type)
+        {
+            if (type != LogType.Error && type != LogType.Exception && type != LogType.Assert) return;
+            errors++; if (firstError == "") firstError = msg + " | " + (stack ?? "").Split('\n')[0];
+        }
+        static void Done(int code)
+        {
+            running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
+            foreach (var r in results) Debug.Log("ONE result " + r);
+            bool ok = code == 0 && errors == 0 && fails == 0;
+            Debug.Log($"ONE errors logged: {errors}, rule fails: {fails}" + (errors > 0 ? " (first: " + firstError + ")" : ""));
+            Debug.Log(ok ? "ONE CHECK PASSED" : "ONE CHECK FAILED");
+            if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1); else EditorApplication.isPlaying = false;
+        }
+        static void Fail(string why) { Debug.Log("ONE FAILED: " + why); Done(1); }
+        static void Log(string s) { results.Add(s); Debug.Log("ONE " + s); }
+        static void Expect(bool ok, string what) { Log((ok ? "OK   " : "FAIL ") + what); if (!ok) fails++; }
+
+        static void Step()
+        {
+            if (!running) return;
+            if (EditorApplication.timeSinceStartup - t0 > 1500) { Fail("timeout"); return; }
+            if (!EditorApplication.isPlaying) { if (replay) { replay = false; EditorApplication.isPlaying = true; } return; }
+            if (jobs.Count == 0) return;
+            try { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); }
+            catch (System.Exception e) { Fail("exception: " + e); }
+        }
+
+        static OneRig O => Object.FindAnyObjectByType<OneRig>();
+        static IEnumerator Frames(int n) { for (int k = 0; k < n; k++) yield return null; }
+        static IEnumerator Settle(float seconds) { float until = Time.realtimeSinceStartup + seconds; while (Time.realtimeSinceStartup < until) yield return null; }
+        static Vector3 On(GroundData g, Vector2 p) => new Vector3(p.x, g.SurfaceHeight(p.x, p.y), p.y);
+
+        static void Shot(string name, Vector3? at = null, Vector3? lookAt = null)
+        {
+            var v = O.Valley; var cam = v.Camera.Cam;
+            if (at.HasValue) { v.Camera.enabled = false; cam.transform.position = at.Value; cam.transform.LookAt(lookAt.Value); }
+            else v.Camera.SendMessage("LateUpdate");
+            const int Wd = 1280, Ht = 720;
+            var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply();
+            RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+            System.IO.File.WriteAllBytes(Stills + name + ".png", tex.EncodeToPNG()); Object.DestroyImmediate(tex);
+            v.Camera.enabled = true;
+            Debug.Log($"ONE still {name}");
+        }
+
+        // a flat, frozen-soil spot with at least minSnow of snow, r0..r1 m from `from`
+        static Vector2? Near(GroundData g, Vector2 from, float r0, float r1, float minSnow, float maxSlope = 8f)
+        {
+            for (float r = r0; r <= r1; r += 1f) for (int k = 0; k < 72; k++)
+            {
+                float a = k * Mathf.PI * 2f / 72f; var c = from + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                if (c.x < g.Origin.x + 15f || c.y < g.Origin.y + 15f || c.x > g.Origin.x + g.SizeX - 15f || c.y > g.Origin.y + g.SizeZ - 15f) continue;
+                bool ok = true;
+                for (float dz = -12f; dz <= 12f && ok; dz += 2f) for (float dx = -3f; dx <= 3f && ok; dx += 1.5f)
+                    if (g.Kind(c.x + dx, c.y + dz) != GroundKind.FrozenSoil || g.Slope(c.x + dx, c.y + dz) > maxSlope || g.SnowDepth(c.x + dx, c.y + dz) < minSnow) ok = false;
+                if (ok) return c;
+            }
+            return null;
+        }
+        static float SumAlong(float[] layer, GroundData g, Vector2 a, Vector2 b, float half)
+        {
+            float s = 0f; int i0 = Mathf.FloorToInt((Mathf.Min(a.x, b.x) - half - g.Origin.x) / g.Cell), i1 = Mathf.CeilToInt((Mathf.Max(a.x, b.x) + half - g.Origin.x) / g.Cell);
+            int j0 = Mathf.FloorToInt((Mathf.Min(a.y, b.y) - g.Origin.y) / g.Cell), j1 = Mathf.CeilToInt((Mathf.Max(a.y, b.y) - g.Origin.y) / g.Cell);
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) if (g.InRange(i, j)) s += layer[g.Index(i, j)];
+            return s;
+        }
+
+        static IEnumerator HoldFor(Dig2Rig rig, Dig2Tool t, GroundData g, Vector2 aim, int n, float maxSec = 15f)
+        {
+            if (rig.Tool != t) rig.SelectTool(t);
+            int target = rig.Strikes + n; float s0 = Time.time; rig.Hold = true;
+            while (rig.Strikes < target && Time.time - s0 < maxSec) { rig.AimOverride = On(g, aim); yield return null; }
+            rig.Hold = false; yield return null;
+        }
+
+        // frame times (real), the worst drift step, chunk rebuilds over `seconds`
+        static IEnumerator Measure(OneRig o, string what, float seconds)
+        {
+            var fr = new List<float>(); o.Snow.ResetWorst(); int rb0 = o.Valley.Chunks.Rebuilds, wm0 = o.Snow.Field.WindowMoves;
+            float until = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < until) { yield return null; fr.Add(Time.unscaledDeltaTime * 1000f); }
+            fr.Sort(); float P(float q) => fr.Count == 0 ? 0f : fr[Mathf.Clamp(Mathf.RoundToInt(q * (fr.Count - 1)), 0, fr.Count - 1)];
+            Log($"{what}: {fr.Count} frames, frame p50 {P(0.5f):0.0} ms, p99 {P(0.99f):0.0} ms, max {P(1f):0.0} ms; worst drift step {o.Snow.WorstStepMs:0.0} ms; chunk rebuilds {o.Valley.Chunks.Rebuilds - rb0}, waiting {o.Valley.Chunks.Waiting}; window moves {o.Snow.Field.WindowMoves - wm0}");
+        }
+
+        static IEnumerator Run()
+        {
+            float give = Time.realtimeSinceStartup + 90f;
+            while ((O == null || !O.Ready) && Time.realtimeSinceStartup < give) yield return null;
+            var o = O; if (o == null || !o.Ready) { Fail("scene never got ready"); yield break; }
+            play++;
+            if (play == 2) { yield return Second(o); yield break; }
+            yield return Frames(10);
+            var v = o.Valley; var g = v.Ground; var move = o.Move; var dig = o.Dig; var snow = o.Snow; var f = snow.Field;
+            o.InputOn = false; dig.UseInput = false; dig.HasAimOverride = true; v.Input.enabled = false;
+            snow.SetWeatherNow(WeatherKind.Calm); snow.TimeScale = 1f;
+
+            // 0. ONE GRID: every rig reads and writes the same ground
+            Expect(dig.Fine.OnGrid && dig.Fine.Data == g && move.Pack.Data == g && move.Prints.Data == g && !f.WholeGrid && g.Cell == 0.5f,
+                $"one grid: Dig on the grid {dig.Fine.OnGrid}, Move's packing and prints on it, Snow's drift in a {snow.Settings.drift.windowRadius:0} m window, cell {g.Cell} m ({g.Nx}x{g.Nz})");
+            var S = new Vector2(v.StartPoint.x, v.StartPoint.z);
+            var A = Near(g, S, 6f, 80f, 0.25f);
+            if (!A.HasValue) { Fail("no flat snowy spot found"); yield break; }
+            var a = A.Value; Log($"spot {a} (snow {g.SnowDepth(a.x, a.y):0.00} m, {Vector2.Distance(a, S):0} m from the start)");
+
+            // 1. WALK, PACK, TRACKS (Move's body on the one layer)
+            var w0 = a + new Vector2(0f, -10f); var w1 = a + new Vector2(0f, 10f);
+            v.Player.Place(On(g, w0) + Vector3.up * 0.1f, 0f); yield return Frames(10);
+            float packed0 = SumAlong(g.PackedLayer, g, w0, w1, 0.6f); int prints0 = move.Prints.PressedPoints;
+            var run = move.Drive("walk", new[] { On(g, w0), On(g, w1) }, false, 60f);
+            give = Time.realtimeSinceStartup + 60f; while (move.Driving && Time.realtimeSinceStartup < give) yield return null;
+            move.StopDriving(); v.Input.enabled = false; yield return Frames(5);
+            float packed1 = SumAlong(g.PackedLayer, g, w0, w1, 0.6f);
+            Expect(packed1 > packed0 + 0.05f && move.Prints.PressedPoints > prints0 + 20,
+                $"walk 20 m in {run.Time:0.0} s ({run.Dist / Mathf.Max(0.01f, run.Time):0.00} m/s, loose read {run.MeanLoose:0.00} m): packed along the path {packed0:0.00} -> {packed1:0.00} m, footprint points {prints0} -> {move.Prints.PressedPoints}");
+            var mid = a; float looseOff = g.LooseDepth(mid.x + 3f, mid.y);
+            float looseTrack = 0f, packedTrack = 0f; Vector2 tp = mid;
+            for (float dx = -0.75f; dx <= 0.75f; dx += 0.25f) { var c = mid + new Vector2(dx, 0f); float pk = g.PackedDepth(c.x, c.y); if (pk > packedTrack) { packedTrack = pk; tp = c; looseTrack = g.LooseDepth(c.x, c.y); } }
+            Expect(packedTrack > 0.01f && looseTrack < looseOff, $"the track: {packedTrack * 100f:0.0} cm packed under {looseTrack * 100f:0.0} cm loose (beside it {looseOff * 100f:0.0} cm loose)");
+            Shot("01_tracks", On(g, a + new Vector2(2.5f, -6f)) + Vector3.up * 2.2f, On(g, a + new Vector2(0f, 2f)));
+
+            // 2. SHOVEL: scoop and throw on the one layer, the snow kept
+            var Q = a + new Vector2(5f, 0f); var body = Q + new Vector2(0f, -1.6f);
+            v.Player.Place(On(g, body), 0f); yield return Frames(5);
+            dig.SelectTool(Dig2Tool.Shovel);
+            double around0 = Dig2Rules.SnowVolume(dig.Fine.SnowField, Q, 6f);
+            var land = Q + new Vector2(1.6f, 0.6f); float landBefore = g.SnowDepth(land.x, land.y);
+            dig.AimOverride = On(g, Q); dig.Hold = true;
+            give = Time.realtimeSinceStartup + 4f; while (dig.Load <= 0f && Time.realtimeSinceStartup < give) yield return null;
+            float load = dig.Load; dig.AimOverride = On(g, land); dig.Hold = false;
+            give = Time.realtimeSinceStartup + 4f; while ((dig.Load > 0f || dig.Throwing) && Time.realtimeSinceStartup < give) yield return null;
+            yield return Frames(3);
+            double around1 = Dig2Rules.SnowVolume(dig.Fine.SnowField, Q, 6f);
+            Expect(load > 0.03f && g.SnowDepth(land.x, land.y) > landBefore + 0.03f, $"shovel: scooped {load:0.00} m3 at the crosshair, the throw landed (snow there {landBefore:0.00} -> {g.SnowDepth(land.x, land.y):0.00} m)");
+            Expect(System.Math.Abs(around1 - around0) < 0.02 + around0 * 0.003, $"shovel: snow kept on the one layer ({around0:0.00} -> {around1:0.00} m3)");
+            Shot("02_shovel_heap", On(g, body) + new Vector3(-2.5f, 2.2f, -1.5f), On(g, Q + new Vector2(0.5f, 0.5f)));
+
+            // 3. PICK + LEVEL on the grid (level to the first hit)
+            var L = a + new Vector2(-5f, 3f);
+            v.Player.Place(On(g, L + new Vector2(0f, -2.2f)), 0f); yield return Frames(5);
+            float ground0 = g.GroundHeight(L.x, L.y);
+            yield return HoldFor(dig, Dig2Tool.Pick, g, L, 1);
+            yield return Settle(0.4f);
+            float dug = ground0 - g.GroundHeight(L.x, L.y);
+            Expect(dug > 0.05f, $"pick: one swing dug {dug:0.00} m into the grid (soil carried {dig.Soil:0.00} m3)");
+            dig.Mode = LevelMode.FirstHit; dig.LevelSet = false;
+            var lv = L + new Vector2(1.5f, 0f);
+            yield return HoldFor(dig, Dig2Tool.Level, g, lv, 6, 20f);
+            yield return Settle(0.4f);
+            float target = dig.LevelTarget, worst = 0f;
+            for (float dz = -0.5f; dz <= 0.5f; dz += 0.5f) for (float dx = -0.5f; dx <= 0.5f; dx += 0.5f) worst = Mathf.Max(worst, Mathf.Abs(g.GroundHeight(lv.x + dx, lv.y + dz) - target));
+            Expect(worst < 0.08f, $"level to the first hit ({target:0.00} m): 6 swings -> the ground within 0.5 m is at most {worst:0.000} m off");
+            Shot("03_pick_and_level", On(g, L) + new Vector3(-3f, 2.5f, -3f), On(g, L + new Vector2(0.8f, 0f)));
+
+            // 4. SNOWFALL: new snow is loose, in the window and (catching up) outside it; the track's packed floor stays
+            var far = S + new Vector2(0f, 0f); bool farOk = false;
+            for (float r = 120f; r < 400f && !farOk; r += 20f) foreach (var d in new[] { Vector2.up, Vector2.down, Vector2.left, Vector2.right })
+                { var c = new Vector2(v.Player.transform.position.x, v.Player.transform.position.z) + d * r; if (g.Contains(c.x, c.y) && g.Slope(c.x, c.y) < 10f) { far = c; farOk = true; break; } }
+            float fallen0 = (float)f.Fallen, packT0 = g.PackedDepth(tp.x, tp.y), looseT0 = g.LooseDepth(tp.x, tp.y), farLoose0 = farOk ? g.LooseDepth(far.x, far.y) : 0f;
+            snow.SetWeatherNow(WeatherKind.Snowfall); snow.TimeScale = 60f;
+            yield return Measure(o, "snowfall at x60, 8 s", 8f);
+            snow.TimeScale = 1f; snow.SetWeatherNow(WeatherKind.Calm); yield return Settle(4f); // let the round robin pass
+            float fell = (float)f.Fallen - fallen0;
+            Expect(fell > 0f && g.LooseDepth(tp.x, tp.y) > looseT0 && Mathf.Abs(g.PackedDepth(tp.x, tp.y) - packT0) < 0.002f,
+                $"snowfall: {fell * 100f:0.00} cm fell; on the track the loose went {looseT0 * 100f:0.00} -> {g.LooseDepth(tp.x, tp.y) * 100f:0.00} cm over a packed floor that stayed {packT0 * 100f:0.00} -> {g.PackedDepth(tp.x, tp.y) * 100f:0.00} cm");
+            if (farOk) Expect(g.LooseDepth(far.x, far.y) > farLoose0 + fell * 0.5f, $"snowfall outside the drift window ({Vector2.Distance(far, new Vector2(v.Player.transform.position.x, v.Player.transform.position.z)):0} m away) caught up: {farLoose0 * 100f:0.00} -> {g.LooseDepth(far.x, far.y) * 100f:0.00} cm");
+            Shot("04_tracks_after_snowfall", On(g, a + new Vector2(2.5f, -6f)) + Vector3.up * 2.2f, On(g, a + new Vector2(0f, 2f)));
+
+            // 5. THE THREE WEATHER PRESETS at x60, with a walk so the window moves
+            snow.SetWeatherNow(WeatherKind.Calm); snow.TimeScale = 60f;
+            yield return Measure(o, "calm at x60, 6 s", 6f);
+            Shot("05_calm");
+            var b0 = On(g, a + new Vector2(0f, 10f)); var b1 = On(g, a + new Vector2(0f, 10f + 45f));
+            snow.SetWeatherNow(WeatherKind.Blizzard);
+            move.Drive("blizzard walk", new[] { b0, b1 }, true, 40f);
+            yield return Measure(o, "blizzard at x60 while walking 45 m, 10 s", 10f);
+            move.StopDriving(); v.Input.enabled = false;
+            Shot("06_blizzard");
+            yield return Measure(o, "blizzard at x60 standing, 6 s", 6f);
+            snow.SetWeatherNow(WeatherKind.Snowfall);
+            yield return Measure(o, "snowfall at x60 standing, 6 s", 6f);
+            snow.SetWeatherNow(WeatherKind.Calm); snow.TimeScale = 1f; yield return Frames(30);
+            Shot("07_after_the_blizzard_tracks", On(g, a + new Vector2(2.5f, -6f)) + Vector3.up * 2.2f, On(g, a + new Vector2(0f, 2f)));
+
+            // 6. START OVER (R): a fresh valley, every rig rebinds
+            float bound0 = move.BoundAt; o.StartOver();
+            give = Time.realtimeSinceStartup + 60f; while ((move.BoundAt == bound0 || !o.Ready) && Time.realtimeSinceStartup < give) yield return null;
+            yield return Frames(10);
+            Expect(o.Ready && dig.Ops.Count == 0 && move.Prints.PressedPoints == 0 && v.Ground != g, $"start over: a fresh valley (swings {dig.Ops.Count}, footprint points {move.Prints.PressedPoints})");
+
+            // ---- Play twice: a clean start ----
+            replay = true; EditorApplication.isPlaying = false;
+            yield return Run();
+        }
+
+        static IEnumerator Second(OneRig o)
+        {
+            yield return Frames(10);
+            var g = o.Valley.Ground; double packed = 0; foreach (var p in g.PackedLayer) packed += p;
+            Expect(o.Dig.Ops.Count == 0 && o.Move.Prints.PressedPoints == 0 && packed == 0 && o.Snow.Weather.Kind == o.Snow.Settings.weather.start,
+                $"second Play starts clean (swings {o.Dig.Ops.Count}, footprint points {o.Move.Prints.PressedPoints}, packed {packed:0.000}, weather {o.Snow.Weather.Kind})");
+            EditorApplication.isPlaying = false;
+            EditorApplication.delayCall += () => Done(0);
+        }
+    }
+}

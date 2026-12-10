@@ -1,0 +1,23 @@
+{
+    "name": "GE.Survival.One.Editor",
+    "rootNamespace": "GE.Survival.One.EditorTools",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Move",
+        "GE.Survival.Dig",
+        "GE.Survival.Dig2",
+        "GE.Survival.Snow",
+        "GE.Survival.One"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

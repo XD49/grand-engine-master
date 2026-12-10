@@ -798,7 +798,7 @@ namespace GE.Survival.Dig2
                 if (!reviewOn) { st.normal.textColor = new Color(0.9f, 0.9f, 0.93f); hi.normal.textColor = Color.white; big.normal.textColor = Color.white; }
             }
             float x = 16f, y = 10f;
-            GUI.Label(new Rect(x, y, 700f, 28f), "Ground " + OptionName(Option), big); y += 30f;
+            GUI.Label(new Rect(x, y, 700f, 28f), "Ground " + (OneGrid ? "one grid (0.5 m)" : OptionName(Option)), big); y += 30f;
             string[] names = { "1 shovel (snow)", "2 pick (ground)", "3 raise", "4 level" };
             for (int k = 0; k < names.Length; k++)
             {
