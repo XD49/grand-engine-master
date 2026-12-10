@@ -191,6 +191,7 @@ namespace GE.Survival.One.EditorTools
             Log($"{what}: {fr.Count} game frames, frame p50 {P(fr, 0.5f):0.0} ms p99 {P(fr, 0.99f):0.0} max {P(fr, 1f):0.0}; DRIFT per frame p50 {P(dr, 0.5f):0.00} ms p99 {P(dr, 0.99f):0.00} max {P(dr, 1f):0.00} ms; {steps} drift steps ({(o.Snow.GameSeconds - gs0) / Mathf.Max(1, steps):0.0} game s each), a whole step {o.Snow.WorstStepMs:0.0} ms of work at most; chunk rebuilds {o.Valley.Chunks.Rebuilds - rb0}, waiting {o.Valley.Chunks.Waiting}; window moves {o.Snow.Field.WindowMoves - wm0}");
         }
 
+        static readonly object Walkers = new object(); // ENV-ALL: the check's own load key
         static IEnumerator Run()
         {
             float give = Time.realtimeSinceStartup + 90f;
@@ -450,6 +451,39 @@ namespace GE.Survival.One.EditorTools
                 System.IO.File.WriteAllLines(VideoFrames + "captions.txt", captions);
                 Log($"video frames: {videoN} in {VideoFrames} (make the mp4 with tools/anim/make_video.py)");
                 clk.Restart();
+            }
+
+            // 6b. ENV-ALL: the world reaches every walker. A plain capsule (not the player, its own MoveBody) walks beside the player into
+            // a 15 m/s wind, both carrying 20 kg: the same wind, shelter, cold and the same snow/wind/load factors, by the same rule
+            {
+                var sp = v.StartPoint; float into = snow.WindDeg + 180f; var rot = Quaternion.Euler(0f, into, 0f);
+                var spec = move.PlayerBody.Spec.Copy(); spec.name = "ENV-ALL walker";
+                var other = move.MakeWalker(spec); var ob = other.GetComponent<MoveBody>();
+                float keepAdd = snow.Weather.WindAdd; snow.Weather.WindAdd = 15f - snow.Weather.WindMs + keepAdd;
+                move.Place(sp, into); other.Place(sp + rot * new Vector3(2.5f, 0f, 0f), into);
+                v.Player.SetLoad(Walkers, 20f); other.SetLoad(Walkers, 20f);
+                yield return Frames(5);
+                v.Player.Yaw = other.Yaw = into; v.Player.Move = other.Move = new Vector2(0f, 1f);
+                WalkerEnv.WorstFeedMs = 0f;
+                int n = 0; float pw = 0f, ow = 0f, ps = 0f, os = 0f, pl = 0f, ol = 0f, pe = 0f, oe = 0f, pf = 0f, of = 0f, pv = 0f, ov = 0f; float until = Time.realtimeSinceStartup + 5f;
+                while (Time.realtimeSinceStartup < until)
+                {
+                    yield return null; if (Time.realtimeSinceStartup < until - 4f) continue; // a second to get going
+                    n++; pw += move.PlayerBody.WindShare; ow += ob.WindShare; ps += move.PlayerBody.SnowShare; os += ob.SnowShare; pl += move.PlayerBody.LoadShare; ol += ob.LoadShare;
+                    pe += v.Player.Env.WindMs; oe += other.Env.WindMs; pf += v.Player.Env.FeltC; of += other.Env.FeltC; pv += v.Player.Speed; ov += other.Speed;
+                }
+                v.Player.Move = other.Move = Vector2.zero; float k = Mathf.Max(1, n);
+                pw /= k; ow /= k; ps /= k; os /= k; pl /= k; ol /= k; pe /= k; oe /= k; pf /= k; of /= k; pv /= k; ov /= k;
+                Log($"ENV-ALL over {n} frames, player | capsule: wind at the body {pe:0.0} | {oe:0.0} m/s, felt {pf:0.0} | {of:0.0} C, factors snow x{ps:0.00} | x{os:0.00}, wind x{pw:0.00} | x{ow:0.00}, load x{pl:0.00} | x{ol:0.00}, speed {pv:0.00} | {ov:0.00} m/s");
+                Expect(other.Env.Fed && oe > 5f && Mathf.Abs(oe - pe) < 2f && Mathf.Abs(of - pf) < 2f, "ENV-ALL: the capsule is fed the same wind and cold as the player (no hand feeding)");
+                Expect(Mathf.Abs(ow - pw) < 0.06f && ow < 0.95f && Mathf.Abs(ol - pl) < 0.01f && ol < 0.95f && Mathf.Abs(os - ps) < 0.15f, "ENV-ALL: the capsule is slowed by the same wind, load and snow factors");
+                int bare = 0; foreach (var w in WalkerEnv.All) if (w && w.isActiveAndEnabled && w.Rules == null) bare++;
+                Expect(bare == 0 && WalkerEnv.All.Count >= 2, $"ENV-ALL: every walker in the scene walks by the rules ({WalkerEnv.All.Count} walkers, {bare} without)");
+                // the cost: feeding one walker, and 50 of them in one frame (what an enemy wave would ask)
+                var sw = System.Diagnostics.Stopwatch.StartNew(); for (int r = 0; r < 50; r++) WalkerEnv.Feed(other); sw.Stop();
+                float fifty = (float)sw.Elapsed.TotalMilliseconds;
+                Log($"ENV-ALL cost: {fifty / 50f:0.000} ms a walker (worst single feed while walking {WalkerEnv.WorstFeedMs:0.000} ms), 50 walkers {fifty:0.00} ms a frame");
+                v.Player.SetLoad(Walkers, 0f); snow.Weather.WindAdd = keepAdd; Object.Destroy(other.gameObject); yield return Frames(2);
             }
 
             // 7. THE DEBUG SAVE (F5 / F9): the grid's changes and the snow layer come back exactly
