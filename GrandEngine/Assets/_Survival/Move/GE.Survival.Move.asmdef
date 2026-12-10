@@ -1,0 +1,17 @@
+{
+    "name": "GE.Survival.Move",
+    "rootNamespace": "GE.Survival.Move",
+    "references": [
+        "GE.Survival.Core",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
