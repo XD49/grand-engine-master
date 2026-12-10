@@ -16,6 +16,7 @@ namespace GE.Survival.Anim
         public FeelSettings feel = new FeelSettings();
         public ViewSteps view = new ViewSteps();
         public ArmSettings arms = new ArmSettings();
+        public TorsoSettings torso = new TorsoSettings();
         [Tooltip("S0-MOVE's settings: the snow speed curve (loose depth / leg -> speed share) the deep-snow drag stand-in reads, until Core's walker slows in deep snow itself")] public GE.Survival.Move.MoveSettings move;
         [Tooltip("F8: a neutral light for judging bodies (bright overcast, light grey ground, no fog); the valley's dusk look is the other state")] public LookSettings reviewLook = ReviewLookDefaults();
         [Tooltip("Review light: the sun comes from over the camera's shoulder (else from the look's own angle, which leaves the side we look at in shade)")] public bool reviewSunFromCamera = true;
@@ -149,6 +150,21 @@ namespace GE.Survival.Anim
         [Tooltip("Seconds over which the arm swing's middle is found (the swing is scaled about it)")] public float armMidSeconds = 0.5f;
     }
 
+
+    // ANIM-FIX-1: the bought locomotion clips swing the shoulders against the hips too far and too fast (reads like a comic).
+    // A loaded pack locks the torso: after the Animator the chest's twist over the hips is cut and slowed, and the head is
+    // turned back by the same amount so the gaze stays where the clip had it
+    [Serializable]
+    public sealed class TorsoSettings
+    {
+        [Tooltip("Y: calm the torso twist (off = the clips' own swing)")] public bool on = true;
+        [Tooltip("Y's third state: calmer (strongKeep in place of twistKeep)")] public bool strong = false;
+        [Tooltip("The twist swing (chest yaw over the hips, about its slow middle) keeps this share after the low-pass. The low-pass alone already takes the swing to about half at walk and run cadence (measured: AnimCheck.CheckTwist), so 1 = about half of the clip's")] [Range(0f, 1f)] public float twistKeep = 1f;
+        [Tooltip("Calmer (Y's third state): keeps this share after the low-pass (0.5 = about a quarter of the clip's)")] [Range(0f, 1f)] public float strongKeep = 0.5f;
+        [Tooltip("The twist swing is low-passed over this many seconds (slower)")] public float twistSmooth = 0.2f;
+        [Tooltip("The twist's slow middle (a lasting turn, the rest pose's own offset; kept as it is) is found over this many seconds")] public float twistMidSeconds = 1.0f;
+        [Tooltip("The neck and head turn back by this share of the cut (1 = the gaze stays where the clip had it)")] [Range(0f, 1f)] public float headCounter = 1f;
+    }
 
     [Serializable]
     public sealed class ArmSettings

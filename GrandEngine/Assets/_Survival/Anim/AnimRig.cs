@@ -192,6 +192,7 @@ namespace GE.Survival.Anim
             if (k.f11Key.wasPressedThisFrame) L.heavyRun = !L.heavyRun;
             if (k.minusKey.wasPressedThisFrame) settings.feel.load = Mathf.Clamp01(Mathf.Round(settings.feel.load * 4f - 1f) / 4f);
             if (k.equalsKey.wasPressedThisFrame) settings.feel.load = Mathf.Clamp01(Mathf.Round(settings.feel.load * 4f + 1f) / 4f);
+            if (k.yKey.wasPressedThisFrame) { var t = settings.torso; if (!t.on) { t.on = true; t.strong = false; } else if (!t.strong) t.strong = true; else t.on = false; } // off -> calm (about half) -> calmer (about a quarter)
             if (k.hKey.wasPressedThisFrame) ShowHud = !ShowHud;
         }
 
@@ -248,6 +249,7 @@ namespace GE.Survival.Anim
             string On(bool b) => b ? "on" : "off";
             GUI.Label(new Rect(12, 10, 1300, 22), $"F1 stride {On(L.stride)}   F2 feet {On(L.feet)}   F3 snow {On(L.snow)}   F4 lean {On(L.lean)}   F5 stride length {On(settings.stride.strideLength)} (off = cadence only)   F6 foot lock {On(L.lockFeet)}");
             GUI.Label(new Rect(12, 30, 1300, 22), $"F7 body: {BodyName}   F8 review light {On(ReviewLight)}   F9 arms clear the coat {On(L.arms)} (upper arms out {Body.ArmL:0} / {Body.ArmR:0}°)   H hides this");
+            GUI.Label(new Rect(12, 110, 1300, 22), $"Y torso twist: {(!settings.torso.on ? "OFF (the clips' own swing)" : settings.torso.strong ? "CALMER (about a quarter of the swing)" : "CALM (about half the swing)")}, slowed {settings.torso.twistSmooth:0.##} s; twist now {Body.TwistRaw:0} deg as the clip has it, {Body.TwistShown:0} shown)");
             GUI.Label(new Rect(12, 90, 1300, 22), $"X texture size: {TextureSizeText}   V view: {ViewName}   (F8 = the play look's fog and grading vs the review light)");
             GUI.Label(new Rect(12, 70, 1300, 22), $"F10 deep snow gait {On(L.plough)} (plough {Body.Plough:0.00}, loose {Body.SinkHere / Mathf.Max(0.01f, Body.LegLength):0.00} of the leg)   F11 heavy run {On(L.heavyRun)}   - / = load {settings.feel.load:0.00}   F12 plough clip (UAL 2 zombie walk) {On(L.ploughClip)}   T texture: {TextureName}{(Move != null ? $"   S0-MOVE speed x{Move.SpeedShare:0.00}, plough drag {Move.Plough:0.00}, stamina {Move.Stamina:0}" : "")}");
             GUI.Label(new Rect(12, 50, 1100, 22), $"speed {valley.Player.Speed:0.0} m/s   gait {Body.GaitParam:0.00}   cadence x{Body.Rate:0.00}   stride x{Body.Warp:0.00}   hips -{Body.HipDrop:0.00} m   sink {Body.SinkHere:0.00} m{(Body.CoreFirm ? " (Core loose snow)" : "")}   lean {Body.LeanDeg:0}°   foot slide {Meter.MeanSlide:0.00} m/s");

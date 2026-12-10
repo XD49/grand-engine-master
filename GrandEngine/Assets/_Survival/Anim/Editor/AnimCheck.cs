@@ -43,6 +43,12 @@ namespace GE.Survival.Anim.EditorTools
         // TEX-1: the body's base colour at 128 / 512 / 1024 / 2048 at three camera distances, 1080p and 1440p, one frozen frame
         public static void CheckTex() { texOnly = true; Begin(false); }
         static bool texOnly;
+        // ANIM-FIX-1: the torso twist (chest over hips) as the clips have it against the calmed one (Y), walk and run, the
+        // default body: numbers (swing peak to peak, the head's gaze swing) and front contact sheets
+        public static void CheckTwist() { twistOnly = true; numbersOut = TwistOut; System.IO.Directory.CreateDirectory(TwistOut); Begin(false); }
+        static string numbersOut = Out;
+        static bool twistOnly;
+        public const string TwistOut = "../reports/playtest/2026-12-10_animfix1/";
         static bool deepOnly;
         static string ArgTag() { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-animTag"); return i >= 0 && i + 1 < a.Length ? a[i + 1] : "after"; }
 
@@ -65,10 +71,10 @@ namespace GE.Survival.Anim.EditorTools
         {
             running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureFramerate = 0;
             foreach (var r in results) Debug.Log("ANIM result " + r);
-            System.IO.File.WriteAllLines(Out + "numbers.txt", results);
+            System.IO.File.WriteAllLines(numbersOut + "numbers.txt", results); numbersOut = Out;
             Debug.Log($"ANIM errors logged: {errors}" + (errors > 0 ? " (first: " + firstError + ")" : ""));
             Debug.Log(code == 0 ? "ANIM CHECK PASSED" : "ANIM CHECK FAILED");
-            EditorApplication.Exit(code);
+            if (Application.isBatchMode) EditorApplication.Exit(code); else EditorApplication.isPlaying = false; // run from an open editor: stop Play, keep the editor
         }
         static void Fail(string why) { Debug.Log("ANIM FAILED: " + why); Done(1); }
         static void Log(string s) { results.Add(s); Debug.Log("ANIM " + s); }
@@ -295,6 +301,7 @@ namespace GE.Survival.Anim.EditorTools
             CutPit(g, pitCentre, F.Dir, 3f, 3f, 0.28f); yield return null; yield return null;
             Log($"pit: 3 x 3 m, the surface drops 0.28 m with a sharp edge, at {pitCentre:0.0}");
             if (deepOnly) { deepOnly = false; yield return DeepSheets(F, N); Done(errors > 0 ? 1 : 0); yield break; }
+            if (twistOnly) { twistOnly = false; yield return TwistSheets(F); Done(errors > 0 ? 1 : 0); yield break; }
             if (texOnly) { texOnly = false; yield return TexSheets(F); Done(errors > 0 ? 1 : 0); yield break; }
             if (armsOnly) { armsOnly = false; yield return ArmsSheets(F, ArgTag()); Done(errors > 0 ? 1 : 0); yield break; }
             if (bodiesOnly) { bodiesOnly = false; yield return Bodies(F, S, N, new Line { A = F.A, B = Vector2.Lerp(F.A, F.B, 0.55f) }); Done(errors > 0 ? 1 : 0); yield break; }
@@ -655,6 +662,32 @@ namespace GE.Survival.Anim.EditorTools
             var sheet = new Texture2D(3 * 640, 2 * 360, TextureFormat.RGB24, false);
             for (int k = 0; k < 6; k++) { yield return Drive(_ => h0, step, run); Grab(sheet, (k % 3) * 640, (1 - k / 3) * 360); }
             sheet.Apply(); System.IO.File.WriteAllBytes(file + ".png", sheet.EncodeToPNG()); Object.DestroyImmediate(sheet);
+        }
+        static IEnumerator TwistSheets(Line F)
+        {
+            var v = V; var rig = R; var g = v.Ground; string dir = TwistOut; System.IO.Directory.CreateDirectory(dir);
+            if (!grab) { grab = v.Camera.gameObject.AddComponent<FrameGrabber>(); grab.Cam = v.Camera.Cam; v.Camera.gameObject.AddComponent<CamDriver>().Aim = AimCamera; v.Camera.Cam.fieldOfView = 40f; }
+            rig.SetReviewLight(true); rig.SetBody(rig.DefaultIndex); AllLayers(rig, true); yield return null;
+            float hf = YawOf(F.Dir); var T = rig.Settings.torso;
+            Log($"torso twist: body {rig.BodyName}, keep {T.twistKeep:0.00} (calm) / {T.strongKeep:0.00} (calmer), smooth {T.twistSmooth:0.00} s, middle {T.twistMidSeconds:0.0} s, head counter {T.headCounter:0.00}, load {rig.Settings.feel.load:0.00}, heavy run {(rig.Settings.layers.heavyRun ? "on" : "off")}");
+            foreach (bool run in new[] { false, true })
+            {
+                float rawPP = 0f;
+                foreach (int mode in new[] { 0, 1, 2 })
+                {
+                    bool on = mode > 0; T.on = on; T.strong = mode == 2; var B = rig.Body; var head = B.Anim.GetBoneTransform(HumanBodyBones.Head);
+                    v.Player.Place(W(g, F.A), hf); CamPreset(0f, 3.2f, 1.3f, 1.1f); yield return Stand(0.5f);
+                    var headAxis = head ? Quaternion.Inverse(head.rotation) * v.Player.transform.forward : Vector3.forward;
+                    yield return Drive(_ => hf, 1.5f, run);
+                    B.ResetTwistMeasure(); float gLo = 999f, gHi = -999f, gMid = 0f; bool gHave = false;
+                    perFrame = () => { if (!head) return; float y = LocoMath.YawBetween(v.Player.transform.forward, head.rotation * headAxis); gMid = gHave ? LocoMath.Damp(gMid, y, 1f, Time.deltaTime) : y; gHave = true; gLo = Mathf.Min(gLo, y - gMid); gHi = Mathf.Max(gHi, y - gMid); };
+                    string tag = $"{(run ? "run" : "walk")}_twist_{(mode == 0 ? "OFF" : mode == 1 ? "CALM" : "CALMER")}";
+                    yield return Sheet(dir + tag, hf, run ? 0.11f : 0.19f, run); perFrame = null;
+                    float pp = B.TwistShownHi - B.TwistShownLo, rp = B.TwistRawHi - B.TwistRawLo; if (!on) rawPP = pp;
+                    Log($"twist {(run ? "run" : "walk")} | Y {(mode == 0 ? "OFF" : mode == 1 ? "CALM" : "CALMER")} | shoulders over hips swing {pp:0.0} deg peak to peak as shown (the clip's own {rp:0.0}){(on && rawPP > 0f ? $" = {pp / rawPP:0.00} of the clip's" : "")} | head gaze swing {gHi - gLo:0.0} deg peak to peak | speed {v.Player.Speed:0.00} m/s | sheet {tag}");
+                }
+            }
+            T.on = true; T.strong = false;
         }
         static IEnumerator DeepSheets(Line F, Line N)
         {
