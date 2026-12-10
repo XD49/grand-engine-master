@@ -33,7 +33,8 @@ namespace GE.Survival.Core
         public float Yaw;      // the frame Move is in (the camera's yaw)
 
         [Header("Read only")]
-        public float SnowHere;
+        public float SnowHere; // loose snow the legs go into (with a firm ground); the packed crust under it is in CrustHere
+        public float CrustHere;
         public float SpeedFactor = 1f;
         public float Speed;    // current flat speed, m/s
         public float SprintShare; // 0..1 how much of a sprint we are in (the camera reads it)
@@ -93,7 +94,10 @@ namespace GE.Survival.Core
             var s = Settings; if (s == null) return;
             ApplyBody();
             var p = transform.position;
-            SnowHere = Ground != null ? Ground.SnowDepth(p.x, p.z) : 0f;
+            // CRUSTWALK: the packed crust is firm, walked on at full speed: only the loose snow above it slows you
+            float all = Ground != null ? Ground.SnowDepth(p.x, p.z) : 0f;
+            SnowHere = Ground is IFirmGround fg ? fg.LooseDepth(p.x, p.z) : all;
+            CrustHere = Mathf.Max(0f, all - SnowHere); // packed snow (the crust + trodden paths)
             SpeedFactor = SnowSlow(SnowHere, s.kneeDepth, s.waistDepth, s.deepSnowFactor);
             var m = Vector2.ClampMagnitude(Move, 1f);
             bool sprinting = Sprint && m.y > 0.1f;

@@ -35,6 +35,7 @@ namespace GE.Survival.Core
         Vector2 PointPosition(int gx, int gz);
         float PointLoose(int gx, int gz);
         float PointPacked(int gx, int gz);
+        float PointPressed(int gx, int gz); // packed by walking, over the generated crust (CRUSTWALK)
         CellEdit PointEdit(int gx, int gz);
         void SetPointEdit(int gx, int gz, CellEdit e);
     }
@@ -296,6 +297,7 @@ namespace GE.Survival.Core
         Vector2 IPointGround.PointPosition(int gx, int gz) => new Vector2(Origin.x + gx * Cell, Origin.y + gz * Cell);
         float IPointGround.PointLoose(int gx, int gz) => InRange(gx, gz) ? LooseAt(gx, gz) : 0f;
         float IPointGround.PointPacked(int gx, int gz) => InRange(gx, gz) ? PackedAt(gx, gz) : 0f;
+        float IPointGround.PointPressed(int gx, int gz) => InRange(gx, gz) ? PressedAt(gx, gz) : 0f;
         CellEdit IPointGround.PointEdit(int gx, int gz) => EditAt(gx, gz);
         void IPointGround.SetPointEdit(int gx, int gz, CellEdit e) { if (InRange(gx, gz)) SetEdit(gx, gz, e); }
         public GroundKind Kind(float x, float z) { Nearest(x, z, out int i, out int j); return KindAt(i, j); }

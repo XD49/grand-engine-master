@@ -402,6 +402,7 @@ namespace GE.Survival.World
         Vector2 IPointGround.PointPosition(int gx, int gz) => PointXZ(gx, gz);
         float IPointGround.PointLoose(int gx, int gz) => TryPoint(gx, gz, out var d, out int i, out int j) ? d.LooseAt(i, j) : 0f;
         float IPointGround.PointPacked(int gx, int gz) => TryPoint(gx, gz, out var d, out int i, out int j) ? d.PackedAt(i, j) : 0f;
+        float IPointGround.PointPressed(int gx, int gz) => TryPoint(gx, gz, out var d, out int i, out int j) ? d.PressedAt(i, j) : 0f;
         CellEdit IPointGround.PointEdit(int gx, int gz) => EditAt(gx, gz);
         void IPointGround.SetPointEdit(int gx, int gz, CellEdit e) => SetEdit(gx, gz, e);
         public GroundKind Kind(float x, float z) => Piece(x, z, out var d) ? d.Kind(x, z) : GroundKind.FrozenSoil;
