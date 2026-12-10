@@ -21,10 +21,13 @@ namespace GE.Survival.Core
         [Tooltip("Coarse cell, m (rounded to whole ground points)")] public float cell = 4f;
         [Tooltip("One full pass is spread over about this many real seconds")] public float passSeconds = 10f;
         [Tooltip("The most the drift may take of one frame, ms (redrawing the loaded pieces gets the same again)")] public float budgetMs = 0.08f;
-        [Tooltip("A pass covers at most this much game time, s (more waits for the next pass)")] public float maxPassGameS = 7200f;
+        [Tooltip("A pass covers at most this much game time, s (more waits for the next pass). Long passes grow false dunes: 2 h passes made 35 cm stripes where 10-30 min passes make 7")] public float maxPassGameS = 1800f;
         [Tooltip("A loaded ground point is redrawn once its loose snow moved this much, m")] public float writeStep = 0.01f;
         [Tooltip("The wind's speed-up up a windward slope on this coarse grid (the fine drift's is 1.6): above about 0.5 it grows 8 m ripples here")] public float windwardBoost = 0f;
-        [Tooltip("After each pass the drift's change is evened out between neighbour cells by this share of the difference (0..0.25), as snow moved from cell to cell (the total stays exact). A 4 m grid cannot hold dunes; without it the change grows 8-20 m stripes across the wind")] [Range(0f, 0.25f)] public float calm = 0.2f;
+        [Tooltip("The drift's change is evened out between neighbour cells by this share of the difference per GAME HOUR (0..0.25), as snow moved from cell to cell (the total stays exact; the same day at any time scale). A 4 m grid cannot hold dunes; without it the change grows 8-20 m stripes across the wind. 6/h downwind on ground under 8-20 deg: about 10 cm rms on open flat ground, lee banks kept")] [Range(0f, 12f)] public float calm = 6f;
+        [Tooltip("The calm works in full where the ground around is under this slope, deg (open flat ground)")] [Range(0f, 30f)] public float calmFlatDeg = 8f;
+        [Tooltip("...and not at all over this slope, deg, so the terrain's own drifts keep their shape (0 = calm everywhere)")] [Range(0f, 45f)] public float calmSteepDeg = 20f;
+        [Tooltip("The calm moves snow only with the wind (a ripple fills its downwind trough; a scoured crest stays bare)")] public bool calmDownwind = true;
         [Tooltip("Rises seen upwind under this angle give no shelter, deg. On a 4 m grid a cm-high bump would shelter the next cell and grow ripples of about 9 cells (a grid artefact: they halve with a 2 m cell); real flow needs a real slope to break away. 0 = every rise counts")] [Range(0f, 8f)] public float shelterMinDeg = 0f;
         [Tooltip("The same for the born snow made at load, deg (0 = as before: the born snow has the grid ripples). Changes the world's starting snow")] [Range(0f, 8f)] public float bornShelterMinDeg = 0f;
         [Tooltip("The shelter sees the snow averaged over (2r+1) x (2r+1) cells (0 = each cell's own): a bump of snow one cell wide cannot shelter the next cell and grow ripples")] [Range(0, 4)] public int shelterSmooth = 0;
@@ -82,6 +85,7 @@ namespace GE.Survival.Core
         public void Ready()
         {
             Grid.FinishGround();
+            Grid.SetCalmSlopes(CalmFlatDeg, CalmSteepDeg); calmFlatAt = CalmFlatDeg; calmSteepAt = CalmSteepDeg; // at load, not in a frame
             Grid.OpenXMin = Grid.OpenXMax = Grid.OpenZMin = Grid.OpenZMax = true;
             Grid.SupplyX = new float[Nz]; Grid.SupplyZ = new float[Nx]; // nothing comes in over the upwind edge
             Array.Copy(Grid.Snow, Born, Born.Length);
@@ -93,7 +97,7 @@ namespace GE.Survival.Core
         public double Total() => Grid.TotalSnow();
         public double BornTotal() { double s = 0; foreach (var b in Born) s += b; return s; }
         public bool Busy => Grid.Busy || calmRow >= 0 || publishRow >= 0;
-        int calmRow = -1; public float Calm = 0.2f;
+        int calmRow = -1, calmRounds; float calmShare; Vector2 calmDir; bool calmWind; public bool CalmDownwind = true; public float Calm = 6f; public float CalmFlatDeg = 8f, CalmSteepDeg = 20f; float calmFlatAt = -1f, calmSteepAt = -1f; // Calm: share per game hour (DriftGrid.CalmShare)
         const int ShelterCells = 48; // shelter work per unit: a 250-cell row is ~0.1 ms in the editor, 48 cells ~0.02
         int Units => Nz * (7 + (Nx + ShelterCells - 1) / ShelterCells) + 2; // units of one pass: fall, shelter (pieces of rows), sweep start, sweep, two relax, the view (two rows)
         int publishRow = -1; float[] pubScale, pubAdd, pubD, pubDx; public bool SmoothView = true;
@@ -105,7 +109,7 @@ namespace GE.Survival.Core
             if (!Busy)
             {
                 if (acc <= 0f) return;
-                passDt = Mathf.Min(acc, Mathf.Max(1f, s.maxPassGameS)); acc -= passDt; passMs = 0f;
+                passDt = Mathf.Min(acc, Mathf.Max(1f, s.maxPassGameS)); acc -= passDt; passMs = 0f; calmDir = windToward; calmWind = windMs > p.thresholdMs;
                 Grid.Begin(p, passDt, windToward, windMs, fallMs);
             }
             quota += Units * Mathf.Max(0f, realDt) / Mathf.Max(0.1f, s.passSeconds);
@@ -132,7 +136,7 @@ namespace GE.Survival.Core
             while (calmRow >= 0) CalmRow();
             if (publishRow >= 0) while (!PublishRow()) { }
             if (Grid.Busy) Grid.Abort();
-            passDt = dt; sw.Restart();
+            passDt = dt; sw.Restart(); calmDir = windToward; calmWind = windMs > p.thresholdMs;
             Grid.Begin(p, dt, windToward, windMs, fallMs);
             while (!Grid.Work(int.MaxValue)) { }
             Finish(true); LastPassMs = (float)sw.Elapsed.TotalMilliseconds;
@@ -145,7 +149,8 @@ namespace GE.Survival.Core
             for (int j = 0; j < Nz; j++) if (Grid.OutX[j] > 0f) { Grid.Snow[Index(ex, j)] += Grid.OutX[j]; PutBack += Grid.OutX[j]; }
             for (int i = 0; i < Nx; i++) if (Grid.OutZ[i] > 0f) { Grid.Snow[Index(i, ez)] += Grid.OutZ[i]; PutBack += Grid.OutZ[i]; }
             Passes++; GameSeconds += passDt; LastPassGameS = passDt;
-            calmRow = 0;
+            calmShare = DriftGrid.CalmShare(calmWind ? Calm : 0f, passDt, out calmRounds, CalmDownwind ? 0.35f : 0.2f); calmRow = 0; // no drift, no calm
+            if (calmFlatAt != CalmFlatDeg || calmSteepAt != CalmSteepDeg) { Grid.SetCalmSlopes(CalmFlatDeg, CalmSteepDeg); calmFlatAt = CalmFlatDeg; calmSteepAt = CalmSteepDeg; }
             if (publishNow) { while (calmRow >= 0) CalmRow(); while (!PublishRow()) { } }
         }
 
@@ -153,23 +158,10 @@ namespace GE.Survival.Core
         // (drifted - born), never more than the giver holds; what one loses the other gains, so the total is exact
         void CalmRow()
         {
-            int j = calmRow; var snow = Grid.Snow; var blocked = Grid.Blocked; float c = Mathf.Clamp(Calm, 0f, 0.25f);
-            if (c > 0f)
-                for (int i = 0; i < Nx; i++)
-                {
-                    int k = Index(i, j); if (blocked[k]) continue;
-                    if (i + 1 < Nx) Trade(snow, k, k + 1, c, blocked);
-                    if (j + 1 < Nz) Trade(snow, k, k + Nx, c, blocked);
-                }
+            if (calmRounds > 0) Grid.CalmRows(Born, calmShare, calmRow, calmRow + 1, CalmDownwind ? calmDir : Vector2.zero);
             if (++calmRow < Nz) return;
+            if (--calmRounds > 0) { calmRow = 0; return; }
             calmRow = -1; pubScale = new float[Nx * Nz]; pubAdd = new float[Nx * Nz]; publishRow = 0;
-        }
-        void Trade(float[] snow, int a, int b, float c, bool[] blocked)
-        {
-            if (blocked[b]) return;
-            float f = c * ((snow[a] - Born[a]) - (snow[b] - Born[b]));
-            f = f > 0f ? Mathf.Min(f, Mathf.Max(0f, snow[a])) : Mathf.Max(f, -Mathf.Max(0f, snow[b]));
-            snow[a] -= f; snow[b] += f;
         }
         void Publish() { calmRow = -1; pubScale = new float[Nx * Nz]; pubAdd = new float[Nx * Nz]; publishRow = 0; while (!PublishRow()) { } }
 

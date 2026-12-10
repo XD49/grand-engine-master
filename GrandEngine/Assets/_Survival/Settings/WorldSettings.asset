@@ -70,6 +70,10 @@ MonoBehaviour:
     blend: 32
     drift:
       hours: 4
+      calmPerHour: 6
+      calmFlatDeg: 8
+      calmSteepDeg: 20
+      calmDownwind: 1
       pointsPerCell: 2
       coarsestCell: 4
       coarseSteps: 40

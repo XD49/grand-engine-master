@@ -184,7 +184,7 @@ namespace GE.Survival.World
         {
             if (WorldDrift == null) return;
             var b = settings.bornSnow;
-            var dp = DriftParams.Default; dp.windwardBoost = settings.worldDrift.windwardBoost; dp.shelterMinDeg = settings.worldDrift.shelterMinDeg; dp.shelterSmooth = settings.worldDrift.shelterSmooth; WorldDrift.SmoothView = settings.worldDrift.smoothView; WorldDrift.Calm = settings.worldDrift.calm;
+            var dp = DriftParams.Default; dp.windwardBoost = settings.worldDrift.windwardBoost; dp.shelterMinDeg = settings.worldDrift.shelterMinDeg; dp.shelterSmooth = settings.worldDrift.shelterSmooth; WorldDrift.SmoothView = settings.worldDrift.smoothView; WorldDrift.Calm = settings.worldDrift.calm; WorldDrift.CalmFlatDeg = settings.worldDrift.calmFlatDeg; WorldDrift.CalmSteepDeg = settings.worldDrift.calmSteepDeg; WorldDrift.CalmDownwind = settings.worldDrift.calmDownwind;
             WorldDrift.Tick(dp, settings.worldDrift, Time.deltaTime * TimeScale, Time.unscaledDeltaTime, b.WindToward(), b.windMs, 0f);
             if (Gen.Drift != WorldDrift.View) Gen.Drift = WorldDrift.View;
             RefreshPieces(settings.worldDrift.budgetMs);

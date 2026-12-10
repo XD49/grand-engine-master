@@ -63,6 +63,64 @@ namespace GE.Survival.Core
 
         public int Index(int i, int j) => j * Nx + i;
         public float Top(int k) => float.IsNaN(ObstacleTop[k]) ? Ground[k] + Snow[k] : ObstacleTop[k];
+        // CALM (WORLD-DRIFT): evening out the drift's change between neighbour cells, per GAME HOUR, so a day gives the same result
+        // whatever the time scale or the pass length. It is a diffusion: perHour x (dt / 1 h) of trading over dt seconds, split into
+        // rounds of at most `most` each (0.2 both ways: under 0.25 keeps a round stable, a cell trades with 4 neighbours; 0.35
+        // downwind: a cell gives to at most 2, with shares summing to at most 1.41 x 0.35, under a half)
+        public static float CalmShare(float perHour, float dt, out int rounds, float most = 0.2f)
+        {
+            rounds = 0; if (perHour <= 0f || dt <= 0f) return 0f;
+            float total = perHour * dt / 3600f;
+            rounds = Mathf.Max(1, Mathf.CeilToInt(total / Mathf.Clamp(most, 0.01f, 0.35f)));
+            return total / rounds;
+        }
+        // calm only on open flat ground: a trade's share x the flatness of both cells (1 where the ground around is under flatDeg,
+        // 0 over steepDeg), so the terrain's real drifts (a lee bank, a scoured crest) keep their shape. null = everywhere
+        public float[] CalmWeight;
+        public void SetCalmSlopes(float flatDeg, float steepDeg)
+        {
+            if (steepDeg <= 0f) { CalmWeight = null; return; }
+            CalmWeight ??= new float[Nx * Nz];
+            float t0 = Mathf.Tan(Mathf.Clamp(flatDeg, 0f, 80f) * Mathf.Deg2Rad), t1 = Mathf.Tan(Mathf.Clamp(Mathf.Max(steepDeg, flatDeg + 0.5f), 0f, 85f) * Mathf.Deg2Rad);
+            for (int j = 0; j < Nz; j++) for (int i = 0; i < Nx; i++)
+            {
+                float s = 0f;
+                for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++)
+                {
+                    int x = i + a, z = j + b; if (x < 0 || z < 0 || x >= Nx || z >= Nz) continue;
+                    s = Mathf.Max(s, GroundSlope[Index(x, z)]);
+                }
+                CalmWeight[Index(i, j)] = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(t0, t1, s));
+            }
+        }
+        // one round over rows j0..j1-1: each cell trades with its east and north neighbour share x the difference of their change
+        // (snow - start), never more than the giver holds; exact total
+        // DOWNWIND (windToward not zero): snow only moves with the wind, from a cell whose change is higher to its downwind
+        // neighbour, share x the wind's part along that side. A ripple fills its downwind trough and dies; a scoured crest upwind of
+        // its lee bank gets nothing back (an even trade both ways would smear the bank over the crest)
+        public void CalmRows(float[] start, float share, int j0, int j1, Vector2 windToward = default)
+        {
+            if (share <= 0f) return;
+            float m = windToward.magnitude; bool down = m > 1e-4f;
+            float wx = down ? windToward.x / m : 0f, wz = down ? windToward.y / m : 0f;
+            for (int j = j0; j < j1; j++) for (int i = 0; i < Nx; i++)
+            {
+                int k = Index(i, j); if (Blocked[k]) continue;
+                if (i + 1 < Nx) CalmTrade(start, k, k + 1, down ? share * Mathf.Abs(wx) : share, down ? (wx > 0f ? 1 : -1) : 0);
+                if (j + 1 < Nz) CalmTrade(start, k, k + Nx, down ? share * Mathf.Abs(wz) : share, down ? (wz > 0f ? 1 : -1) : 0);
+            }
+        }
+        // only: +1 = snow may go a -> b only, -1 = b -> a only, 0 = both ways
+        void CalmTrade(float[] start, int a, int b, float c, int only)
+        {
+            if (Blocked[b] || c <= 0f) return;
+            if (CalmWeight != null) { c *= Mathf.Min(CalmWeight[a], CalmWeight[b]); if (c <= 0f) return; }
+            float f = c * ((Snow[a] - start[a]) - (Snow[b] - start[b]));
+            if ((only > 0 && f < 0f) || (only < 0 && f > 0f)) return;
+            f = f > 0f ? Mathf.Min(f, Mathf.Max(0f, Snow[a])) : Mathf.Max(f, -Mathf.Max(0f, Snow[b]));
+            Snow[a] -= f; Snow[b] += f;
+        }
+
         public double TotalSnow() { double s = 0; for (int k = 0; k < Snow.Length; k++) s += Snow[k]; return s; }
 
         // call once the ground is filled in

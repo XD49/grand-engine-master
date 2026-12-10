@@ -23,6 +23,10 @@ namespace GE.Survival.Core
         [Tooltip("Run the shelter rows on several threads (same result, faster)")] public bool threads = true;
         [Tooltip("Feed a full load in at the upwind edge (as if open snow lay beyond). Off: the edge scours like the live drift's; give the grid a margin instead. On can pile without end where the edge is a lee")]
         public bool feedUpwindEdge = false;
+        [Tooltip("WORLD-DRIFT: the drift's change evened out between neighbour cells per game hour, as the world drift's calm (0 = none: the born drift as it was, e.g. Survival_One)")] [Range(0f, 4f)] public float calmPerHour = 0f;
+        [Tooltip("The calm works in full on ground under this slope, deg, and not at all over calmSteepDeg (as the world drift's)")] public float calmFlatDeg = 8f;
+        public float calmSteepDeg = 20f;
+        [Tooltip("The calm moves snow only with the wind (keeps scoured crests bare)")] public bool calmDownwind = true;
         [Tooltip("Slope passes over all the ground points at the end")] [Min(0)] public int pointPasses = 4;
         [Tooltip("Then passes over only the rows still sliding (cliff edges), at most")] [Min(0)] public int pointPassesMax = 30;
         [Tooltip("The older wind-packed crust under the loose snow (depth 0 = all the snow is loose, as BORN-DRIFT was)")]
@@ -294,11 +298,14 @@ namespace GE.Survival.Core
             float over = Mathf.Max(0f, windMs * (1f + p.windwardBoost * 0.25f) - p.thresholdMs), load = p.carryPerMs3 * over * over * over;
             if (load > 0f) steps = Mathf.Clamp(Mathf.CeilToInt(seconds * load / (b.maxDropShare * g.Cell * g.Cell)), steps, Mathf.Max(steps, b.maxSteps));
             float dt = seconds / steps, rise = Mathf.Tan(Mathf.Clamp(p.reposeDeg, 5f, 85f) * Mathf.Deg2Rad) * g.Cell;
+            if (b.calmPerHour > 0f) g.SetCalmSlopes(b.calmFlatDeg, b.calmSteepDeg);
+            float[] start = b.calmPerHour > 0f ? (float[])g.Snow.Clone() : null; float calm = DriftGrid.CalmShare(b.calmPerHour, dt, out int calmRounds, b.calmDownwind ? 0.35f : 0.2f);
             for (int s = 0; s < steps; s++)
             {
                 Shelter(g, p, dir, windMs, b.threads);
                 g.Sweep(p, dt, dir, b.feedUpwindEdge);
                 Rescale(g.Snow, keep);
+                if (start != null) for (int r = 0; r < calmRounds; r++) g.CalmRows(start, calm, 0, g.Nz, b.calmDownwind ? dir : Vector2.zero); // the same calm as the world drift
                 for (int r = 0; r < relaxPasses; r++) if (g.Relax(rise) < 1e-4f) break;
                 rep.StepsRun++;
             }

@@ -108,9 +108,10 @@ namespace GE.Survival.World.EditorTools
         }
 
         static void Stripes(SurvivalWorld w, string when) => Stripes(w.WorldDrift, w.Settings.bornSnow.WindToward(), when,
-            $"shelter from {w.Settings.worldDrift.shelterMinDeg:0.0} deg, born from {w.Settings.worldDrift.bornShelterMinDeg:0.0} deg, snow seen over {2 * w.Settings.worldDrift.shelterSmooth + 1} cells, calm {w.Settings.worldDrift.calm:0.00}");
+            $"shelter from {w.Settings.worldDrift.shelterMinDeg:0.0} deg, born from {w.Settings.worldDrift.bornShelterMinDeg:0.0} deg, snow seen over {2 * w.Settings.worldDrift.shelterSmooth + 1} cells, calm {w.Settings.worldDrift.calm:0.0}/h (downwind {w.Settings.worldDrift.calmDownwind}, ground {w.Settings.worldDrift.calmFlatDeg:0}-{w.Settings.worldDrift.calmSteepDeg:0} deg), pass cap {w.Settings.worldDrift.maxPassGameS:0} s, born calm {w.Settings.bornSnow.drift.calmPerHour:0.0}/h");
         // the stripe question: is the change the hollows of the ground filling (physics) or ripples of its own (the grid)?
         // ripples = the change less its 9 x 9 mean, rms; corr of that with the ground's bumps (ground less its 9 x 9 mean) and lee slopes
+        public static float OpenFlatRms; public static int OpenFlatCells;
         static float Stripes(WorldDrift d, Vector2 wind, string when, string tail)
         {
             var gr = d.Grid; int nx = d.Nx, nz = d.Nz; double sxy = 0, sxx = 0, syy = 0, sx = 0, sy = 0; int m = 0; double rip = 0, ripG = 0; double lx = 0, lxx = 0, lxy = 0;
@@ -124,11 +125,22 @@ namespace GE.Survival.World.EditorTools
                 float lee = gr.Ground[d.Index(i - di, j - dj)] - gr.Ground[d.Index(i + di, j + dj)]; // the ground falls downwind here: a lee
                 lx += lee; lxx += lee * lee; lxy += lee * ch;
             }
+            // open flat ground only: ground slope under 3 deg (4 m either way) and no snow-free cell around
+            double fr = 0; int fm = 0;
+            for (int j = 4; j < nz - 4; j += 2) for (int i = 4; i < nx - 4; i += 2)
+            {
+                int k = d.Index(i, j); if (gr.Blocked[k] || d.Born[k] <= 0.05f) continue;
+                float gx = (gr.Ground[d.Index(i + 1, j)] - gr.Ground[d.Index(i - 1, j)]) / (2f * d.Cell), gz = (gr.Ground[d.Index(i, j + 1)] - gr.Ground[d.Index(i, j - 1)]) / (2f * d.Cell);
+                if (gx * gx + gz * gz > 0.0524f * 0.0524f) continue;
+                float cm = 0f; for (int y = -4; y <= 4; y++) for (int x = -4; x <= 4; x++) { int q = d.Index(i + x, j + y); cm += gr.Snow[q] - d.Born[q]; }
+                float ch = gr.Snow[k] - d.Born[k] - cm / 81f; fr += ch * ch; fm++;
+            }
+            OpenFlatRms = fm > 0 ? (float)System.Math.Sqrt(fr / fm) : 0f; OpenFlatCells = fm;
             m = Mathf.Max(1, m);
             double cov = sxy / m - sx / m * sy / m, vx = sxx / m - sx / m * sx / m, vy = syy / m - sy / m * sy / m;
             double lcov = lxy / m - lx / m * sy / m, lv = lxx / m - lx / m * lx / m;
             float r = (float)System.Math.Sqrt(rip / m);
-            Debug.Log($"SURV drift stripes {when}: change ripples rms {r * 100:0.0} cm, ground bumps rms {System.Math.Sqrt(ripG / m) * 100:0.0} cm, corr(change, ground bump) {cov / System.Math.Sqrt(vx * vy + 1e-12):+0.00;-0.00}, corr(change, lee slope of the ground) {lcov / System.Math.Sqrt(lv * vy + 1e-12):+0.00;-0.00} over {m} cells ({tail})");
+            Debug.Log($"SURV drift stripes {when}: change ripples rms {r * 100:0.0} cm, ground bumps rms {System.Math.Sqrt(ripG / m) * 100:0.0} cm, corr(change, ground bump) {cov / System.Math.Sqrt(vx * vy + 1e-12):+0.00;-0.00}, corr(change, lee slope of the ground) {lcov / System.Math.Sqrt(lv * vy + 1e-12):+0.00;-0.00} over {m} cells, open flat ground {OpenFlatRms * 100:0.0} cm over {fm} cells ({tail})");
             return r;
         }
 
@@ -137,22 +149,33 @@ namespace GE.Survival.World.EditorTools
         static void Bisect(SurvivalWorld w)
         {
             var wind = w.Settings.bornSnow.WindToward(); float ms = w.Settings.bornSnow.windMs; var ws = w.Settings.worldDrift;
-            DriftParams Base() { var p = DriftParams.Default; p.windwardBoost = ws.windwardBoost; p.shelterMinDeg = ws.shelterMinDeg; p.shelterSmooth = ws.shelterSmooth; return p; }
-            void Run(string name, System.Func<DriftParams, DriftParams> change, float calm, System.Action<WorldDrift> prep = null, float windMs = -1f, float cell = -1f, int passes = 12)
+            var p = DriftParams.Default; p.windwardBoost = ws.windwardBoost; p.shelterMinDeg = ws.shelterMinDeg; p.shelterSmooth = ws.shelterSmooth;
+            var maps = new Dictionary<string, BornSnowMap>(); float flat = 3f, steep = 8f;
+            BornSnowMap Born(float calm)
             {
-                var d = w.BornMap.MakeWorldDrift(cell > 0f ? cell : ws.cell); d.Prepare(wind); d.Calm = calm; prep?.Invoke(d);
-                var p = change(Base()); float t0 = Time.realtimeSinceStartup;
-                for (int n = 0; n < passes; n++) d.Pass(p, 86400f / passes, wind, windMs >= 0f ? windMs : ms, 0f);
-                double moved = 0; for (int k = 0; k < d.Born.Length; k++) moved += Mathf.Abs(d.Grid.Snow[k] - d.Born[k]);
-                Stripes(d, wind, "BISECT " + name, $"mean change {moved / d.Born.Length * 100:0.0} cm, {Time.realtimeSinceStartup - t0:0.0} s");
+                string key = $"{calm} {flat} {steep}";
+                if (maps.TryGetValue(key, out var m)) return m;
+                var b = JsonUtility.FromJson<BornSnowSettings>(JsonUtility.ToJson(w.Settings.bornSnow)); b.drift.calmPerHour = calm; b.drift.calmFlatDeg = flat; b.drift.calmSteepDeg = steep;
+                var bp = DriftParams.Default; bp.shelterMinDeg = ws.bornShelterMinDeg;
+                return maps[key] = w.Gen.MakeBornSnow(b, bp);
             }
-            System.Action<WorldDrift> even = d => { double a = 0; int n = 0; for (int k = 0; k < d.Born.Length; k++) if (d.Born[k] > 0.01f) { a += d.Born[k]; n++; } float m = (float)(a / System.Math.Max(1, n)); for (int k = 0; k < d.Born.Length; k++) if (d.Born[k] > 0.01f) d.Grid.Snow[k] = d.Born[k] = m; };
-            System.Action<WorldDrift> flat = d => { float a = 0f; foreach (var g in d.Grid.Ground) a += g; a /= d.Grid.Ground.Length; for (int k = 0; k < d.Grid.Ground.Length; k++) d.Grid.Ground[k] = a; d.Grid.FinishGround(); };
-            System.Action<WorldDrift> flatEven = d => { flat(d); even(d); };
-            Run("E0 calm 0, real ground, even born, 144 x 10 min", p => p, 0f, even, -1f, -1f, 144);
-            Run("E1 calm 0, flat ground, born as is, 144 x 10 min", p => p, 0f, flat, -1f, -1f, 144);
-            Run("E2 calm 0, real ground, even born, 144 x 10 min, no shelter", p => { p.shelterReach = 0f; return p; }, 0f, even, -1f, -1f, 144);
-            Run("E3 calm 0, as the world, 144 x 10 min, no shelter", p => { p.shelterReach = 0f; return p; }, 0f, null, -1f, -1f, 144);
+            // a day of the prevailing wind in passes of passDt game seconds (x1 = 10 s, x60 = 600 s, x1440 = the cap)
+            void Run(string name, float bornCalm, float calm, float passDt)
+            {
+                var map = Born(bornCalm); var d = map.MakeWorldDrift(ws.cell); d.Prepare(wind); d.Calm = calm; d.CalmFlatDeg = flat; d.CalmSteepDeg = steep;
+                Stripes(d, wind, "BORN " + name, "the born snow less its 36 m mean, as if it were the change");
+                float t0 = Time.realtimeSinceStartup; int passes = Mathf.RoundToInt(86400f / passDt);
+                var born = (float[])d.Born.Clone(); for (int k = 0; k < born.Length; k++) d.Born[k] = born[k] > 0.05f ? 0.06f : 0f; // ripples of the born snow itself
+                float bornRip = Stripes(d, wind, "BORN-SNOW " + name, "born ripples"); float bornFlat = OpenFlatRms;
+                System.Array.Copy(born, d.Born, born.Length);
+                for (int n = 0; n < passes; n++) d.Pass(p, passDt, wind, ms, 0f);
+                Stripes(d, wind, "CALM " + name, $"born snow itself: ripples {bornRip * 100:0.0} cm, open flat {bornFlat * 100:0.0} cm; {passes} passes of {passDt:0} s, {Time.realtimeSinceStartup - t0:0.0} s");
+            }
+            foreach (var fs in new[] { (0f, 0f), (8f, 20f), (12f, 30f) })
+            {
+                flat = fs.Item1; steep = fs.Item2;
+                Run($"drift+born calm 6/h downwind, gate {flat:0}-{steep:0} deg, passes of 1800 s", 6f, 6f, 1800f);
+            }
         }
 
         // the highest ridge point within 300 m of the start; the camera looks down on its lee side
