@@ -148,7 +148,8 @@ namespace GE.Survival.Move
             for (int dj = 0; dj <= 1; dj++) for (int di = 0; di <= 1; di++)
             {
                 float wgt = (di == 0 ? 1f - tx : tx) * (dj == 0 ? 1f - tz : tz);
-                float loose = g.PointLoose(i0 + di, j0 + dj), packed = g.PointPacked(i0 + di, j0 + dj);
+                // CRUSTWALK: only packing by walking is a trail; the generated crust is firm ground (not trodden-down loose snow)
+                float loose = g.PointLoose(i0 + di, j0 + dj), packed = g.PointPressed(i0 + di, j0 + dj);
                 untouched += wgt * (loose + packed * inv);
                 if (packed > 0.001f) { sum += wgt * loose; wsum += wgt; }
             }
