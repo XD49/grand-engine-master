@@ -23,6 +23,7 @@ namespace GE.Survival.Anim
         [Tooltip("2: feet on the real ground, hips lowered so both feet reach")] public bool feet = true;
         [Tooltip("3: feet sink into snow, knees lift higher in deep snow")] public bool snow = true;
         [Tooltip("4: body leans with the slope")] public bool lean = true;
+        [Tooltip("1b: foot locking: a planted foot is held where it landed until it lifts (kills the rest of the slide)")] public bool lockFeet = true;
     }
 
     [Serializable]
@@ -48,17 +49,27 @@ namespace GE.Survival.Anim
         [Tooltip("Tilt the sole to the ground, share")] [Range(0f, 1f)] public float soleTilt = 0.8f;
         [Tooltip("Steepest ground the sole follows, degrees")] public float maxSoleDeg = 35f;
         [Tooltip("Ground normal is sampled this far apart, m")] public float normalSpan = 0.25f;
+        [Tooltip("Locking: a foot counts as planted while its swing share (height over its plant / 0.15 m) is under this")] [Range(0.01f, 0.6f)] public float plantSwing = 0.4f;
+        [Tooltip("Locking: release if the animated foot gets this far from the locked one, m")] public float lockReleaseDist = 0.3f;
+        [Tooltip("Locking: seconds to blend a released foot back to the animation")] public float lockBlendOut = 0.1f;
     }
 
     [Serializable]
     public sealed class SnowStepSettings
     {
-        [Tooltip("A foot sinks this share of the snow depth (the rest is packed under it)")] [Range(0f, 1f)] public float sinkShare = 0.75f;
+        [Tooltip("Snow thinner than this barely changes the walk, m (the sink counts only the snow above it)")] public float thinDepth = 0.12f;
+        [Tooltip("A foot sinks this share of the snow above the thin depth (the rest is packed under it)")] [Range(0f, 1f)] public float sinkShare = 0.85f;
         [Tooltip("The deepest a foot sinks, m")] public float maxSink = 0.6f;
-        [Tooltip("Extra lift of a swinging foot per metre of sink, m/m (knees come up to clear the snow)")] public float kneeLiftPerSink = 0.9f;
-        [Tooltip("Lean forward per metre of sink, degrees")] public float leanPerSink = 12f;
+        [Tooltip("The hips drop only this share of the sink: the body stays upright, the legs stand in the snow")] [Range(0f, 1f)] public float hipShare = 0.3f;
+        [Tooltip("The most the hips drop for snow, m")] public float maxHipForSnow = 0.15f;
+        [Tooltip("Extra lift of a swinging foot per metre of sink, m/m (high knees to clear the snow)")] public float kneeLiftPerSink = 1.3f;
+        [Tooltip("Steps shorten by this share per metre of sink (cadence makes up the speed)")] public float strideShortPerSink = 0.9f;
+        [Tooltip("Lean forward per metre of sink, degrees")] public float leanPerSink = 8f;
+        [Tooltip("Snow depth for the knees is read this far ahead (the fresh snow the next step goes into), m")] public float lookAhead = 0.6f;
+        [Tooltip("Press a print into the snow (Core GroundData) under each planted foot")] public bool pressPrints = true;
         [Tooltip("Seconds to follow a new snow depth")] public float damp = 0.15f;
     }
+
 
     [Serializable]
     public sealed class LeanSettings

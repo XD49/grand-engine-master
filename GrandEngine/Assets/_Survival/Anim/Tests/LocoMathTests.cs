@@ -39,9 +39,10 @@ namespace GE.Survival.Anim.Tests
         [Test]
         public void Sink_FollowsDepthAndCaps()
         {
-            var s = new SnowStepSettings { sinkShare = 0.75f, maxSink = 0.6f };
+            var s = new SnowStepSettings { thinDepth = 0.1f, sinkShare = 0.75f, maxSink = 0.6f };
             Assert.AreEqual(0f, LocoMath.Sink(0f, s), 1e-5f);
-            Assert.AreEqual(0.3f, LocoMath.Sink(0.4f, s), 1e-5f);
+            Assert.AreEqual(0f, LocoMath.Sink(0.08f, s), 1e-5f);    // thin snow: no sink
+            Assert.AreEqual(0.225f, LocoMath.Sink(0.4f, s), 1e-5f);
             Assert.AreEqual(0.6f, LocoMath.Sink(2f, s), 1e-5f);
         }
 

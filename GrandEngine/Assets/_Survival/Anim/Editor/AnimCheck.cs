@@ -71,9 +71,9 @@ namespace GE.Survival.Anim.EditorTools
         static float YawOf(Vector2 d) => Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg;
         static IEnumerator Wait(float seconds) { float end = Time.time + seconds; while (Time.time < end) yield return null; }
 
-        static void SetLayers(AnimRig rig, bool stride, bool feet, bool snow, bool lean) { var L = rig.Settings.layers; L.stride = stride; L.feet = feet; L.snow = snow; L.lean = lean; }
-        static void AllLayers(AnimRig rig, bool on) => SetLayers(rig, on, on, on, on);
-        static string LayerText(AnimRig rig) { var L = rig.Settings.layers; return $"stride {(L.stride ? "on" : "off")}, feet {(L.feet ? "on" : "off")}, snow {(L.snow ? "on" : "off")}, lean {(L.lean ? "on" : "off")}"; }
+        static void SetLayers(AnimRig rig, bool stride, bool feet, bool snow, bool lean, bool lockFeet = false) { var L = rig.Settings.layers; L.stride = stride; L.feet = feet; L.snow = snow; L.lean = lean; L.lockFeet = lockFeet; }
+        static void AllLayers(AnimRig rig, bool on) => SetLayers(rig, on, on, on, on, on);
+        static string LayerText(AnimRig rig) { var L = rig.Settings.layers; return $"stride {(L.stride ? "on" : "off")}, feet {(L.feet ? "on" : "off")}, snow {(L.snow ? "on" : "off")}, lean {(L.lean ? "on" : "off")}, lock {(L.lockFeet ? "on" : "off")}"; }
 
         // walk/run toward a heading (degrees) for `seconds`; heading can change over time
         static IEnumerator Drive(System.Func<float, float> headingAt, float seconds, bool run)
@@ -213,10 +213,10 @@ namespace GE.Survival.Anim.EditorTools
             v.Player.Place(W(g, a), YawOf(dir)); yield return Stand(0.3f);
             float heading = YawOf(dir);
             yield return Drive(_ => heading, settle, run);
-            rig.Meter.Reset();
+            rig.Meter.Reset(); rig.Body.LockFrames = rig.Body.LockedFrames = 0;
             yield return Drive(_ => heading, seconds, run);
             var m = rig.Meter; float sp = v.Player.Speed;
-            Log($"slide {label,-22} [{LayerText(rig)}]: speed {sp:0.00} m/s, planted foot slides {m.MeanSlide:0.000} m/s (max {m.SlideMax:0.00}), planted sole off its ground {m.MeanAbsGap:0.000} m (mean {m.MeanGap:+0.000;-0.000}), toes in the ground {m.MeanSunk:0.000} m, contact {m.ContactFrames}/{m.Frames} frames, gait {rig.Body.GaitParam:0.00}, rate {rig.Body.Rate:0.00}, stride x{rig.Body.Warp:0.00}, hips -{rig.Body.HipDrop:0.00}");
+            Log($"slide {label,-22} [{LayerText(rig)}]: speed {sp:0.00} m/s, planted foot slides {m.MeanSlide:0.000} m/s (max {m.SlideMax:0.00}), planted sole off its ground {m.MeanAbsGap:0.000} m (mean {m.MeanGap:+0.000;-0.000}), toes in the ground {m.MeanSunk:0.000} m, contact {m.ContactFrames}/{m.Frames} frames, gait {rig.Body.GaitParam:0.00}, rate {rig.Body.Rate:0.00}, stride x{rig.Body.Warp:0.00}, hips -{rig.Body.HipDrop:0.00}, feet held {(rig.Body.LockFrames > 0 ? 100f * rig.Body.LockedFrames / rig.Body.LockFrames : 0f):0}% of the time");
             lastSlide = m.MeanSlide; lastGap = m.MeanSunk + m.MeanAbsGap; lastSpeed = sp; lastRate = rig.Body.Rate; lastWarp = rig.Body.Warp; lastParam = rig.Body.GaitParam; lastFwd = m.MeanSlideForward;
             yield return Stand(0.2f);
         }
@@ -228,7 +228,7 @@ namespace GE.Survival.Anim.EditorTools
             var v = V; var rig = R;
             if (!v || !v.Ready || !rig || !rig.Body) { Fail("valley, rig or body not ready"); yield break; }
             v.Input.enabled = false; v.Camera.enabled = false; v.Camera.Cam.fieldOfView = 40f; Time.captureFramerate = (int)Fps;
-            firstHash = Hash(v);
+            firstHash = Hash(v); rig.Settings.snow.pressPrints = false; // no prints while measuring (the same lines are walked again and again)
             var g = v.Ground; var anim = rig.Body.Anim;
             Log($"body: human scale {anim.humanScale:0.000}, feet bottom {anim.leftFeetBottomHeight:0.000} m, clips walk {rig.Settings.stride.walkClipSpeed:0.00} / run {rig.Settings.stride.runClipSpeed:0.00} / sprint {rig.Settings.stride.sprintClipSpeed:0.00} (body units) = {rig.Settings.stride.walkClipSpeed * anim.humanScale:0.00} / {rig.Settings.stride.runClipSpeed * anim.humanScale:0.00} / {rig.Settings.stride.sprintClipSpeed * anim.humanScale:0.00} m/s; walker walk {v.Settings.walker.walkSpeed} / sprint {v.Settings.walker.sprintSpeed} m/s");
 
@@ -314,6 +314,21 @@ namespace GE.Survival.Anim.EditorTools
             }
             Log($"slide summary (m/s; off -> on): walk flat {offSlide[0]:0.000} -> {onSlide[0]:0.000}, run flat {offSlide[1]:0.000} -> {onSlide[1]:0.000}, walk up {offSlide[2]:0.000} -> {onSlide[2]:0.000}, walk down {offSlide[3]:0.000} -> {onSlide[3]:0.000}, run up {offSlide[4]:0.000} -> {onSlide[4]:0.000}; feet off the slope walking up (toes in the ground + planted sole gap) {offGap:0.000} -> {onGap:0.000} m; stride layer alone, walk flat {strideOffWalk:0.000} -> {strideOnWalk:0.000}");
 
+            // layer 1b: foot locking off vs on (everything else on)
+            {
+                var names = new[] { "walk, flat", "run, flat", "walk, down the slope", "run, up the slope" }; var a0 = new float[4]; var a1 = new float[4];
+                for (int lk = 0; lk < 2; lk++)
+                {
+                    AllLayers(rig, true); rig.Settings.layers.lockFeet = lk == 1;
+                    yield return Measure(names[0], flatWalk, false, false); (lk == 0 ? a0 : a1)[0] = lastSlide;
+                    yield return Measure(names[1], flatWalk, true, false, 0.6f, 1.6f); (lk == 0 ? a0 : a1)[1] = lastSlide;
+                    rig.Settings.layers.snow = false; yield return Measure(names[2], S, false, true); rig.Settings.layers.snow = true; (lk == 0 ? a0 : a1)[2] = lastSlide; if (lk == 1) downGap = lastGap; else downGap0 = lastGap;
+                    yield return Measure(names[3], S, true, false, 0.6f, 1.6f); (lk == 0 ? a0 : a1)[3] = lastSlide;
+                }
+                lockOff = a0; lockOn = a1;
+                Log($"foot locking (m/s; off -> on): walk flat {a0[0]:0.000} -> {a1[0]:0.000}, run flat {a0[1]:0.000} -> {a1[1]:0.000}, walk down {a0[2]:0.000} -> {a1[2]:0.000}, run up {a0[3]:0.000} -> {a1[3]:0.000}; walking down, the planted sole off its ground {downGap0:0.000} -> {downGap:0.000} m");
+            }
+
             // ---- 2. stills: feet on the slope, close up, feet layer off / on ----
             AllLayers(rig, true);
             var mid = Vector2.Lerp(S.A, S.B, 0.5f); float across = YawOf(new Vector2(S.Dir.y, -S.Dir.x));
@@ -331,7 +346,7 @@ namespace GE.Survival.Anim.EditorTools
             if (recordMain)
             {
                 AllLayers(rig, true); captions.Clear();
-                grab.Begin(Out + "frames_main");
+                rig.Settings.snow.pressPrints = true; grab.Begin(Out + "frames_main");
                 float h0 = YawOf(F.Dir);
                 v.Player.Place(W(g, F.A), h0); CamPreset(55f, 4.2f, 1.2f, 0.9f);
                 Caption("Idle"); yield return Stand(1.0f);
@@ -363,20 +378,21 @@ namespace GE.Survival.Anim.EditorTools
                     }
                     v.Settings.walker.walkSpeed = keep; rig.Settings.stride.strideLength = true;
                 }
-                for (int layer = 1; layer <= 4; layer++)
+                for (int layer = 1; layer <= 5; layer++)
                 {
                     foreach (bool on in new[] { false, true })
                     {
                         AllLayers(rig, true);
                         var L = rig.Settings.layers;
-                        string name = layer == 1 ? "1 stride matched to speed" : layer == 2 ? "2 feet on the ground, hips drop" : layer == 3 ? "3 feet sink into snow, knees lift" : "4 lean with the slope";
-                        if (layer == 1) L.stride = on; else if (layer == 2) L.feet = on; else if (layer == 3) L.snow = on; else L.lean = on;
+                        string name = layer == 1 ? "1 stride matched to speed" : layer == 2 ? "2 feet on the ground, hips drop" : layer == 3 ? "3 wading: feet in snow prints, high knees, short steps" : layer == 4 ? "4 lean with the slope" : "1b foot locking (running)";
+                        if (layer == 1) L.stride = on; else if (layer == 2) L.feet = on; else if (layer == 3) L.snow = on; else if (layer == 4) L.lean = on; else L.lockFeet = on;
                         Caption($"Layer {name}: {(on ? "ON" : "OFF")}");
                         string still = $"layer{layer}_{(on ? "ON" : "OFF")}";
                         if (layer == 1) { v.Player.Place(W(g, F.A), h0); CamPreset(90f, 3.4f, 0.6f, 0.6f); yield return Drive(_ => h0, 1.5f, true); Still(still); yield return Drive(_ => h0, 1.5f, true); }
                         else if (layer == 2) { var p0 = Vector2.Lerp(S.A, S.B, 0.5f) - new Vector2(S.Dir.y, -S.Dir.x) * 3f; v.Player.Place(W(g, p0), across); CamPreset(0f, 3.0f, 0.5f, 0.5f); yield return Drive(_ => across, 1.6f, false); Still(still); yield return Drive(_ => across, 1.4f, false); }
                         else if (layer == 3) { var p0 = Vector2.Lerp(N.A, N.B, 0.25f); v.Player.Place(W(g, p0), nh); CamPreset(90f, 3.2f, 0.7f, 0.6f); yield return Drive(_ => nh, 1.6f, false); Still(still); { var an = rig.Body.Anim; var fl = an.GetBoneTransform(HumanBodyBones.LeftFoot).position; var fr = an.GetBoneTransform(HumanBodyBones.RightFoot).position; var hp = an.GetBoneTransform(HumanBodyBones.Hips).position; var rp = v.Player.transform.position;
-                            Log($"snow {(on ? "ON" : "OFF")}: root {rp.y - g.SurfaceHeight(rp.x, rp.z):+0.00;-0.00} over the surface, snow {g.SnowDepth(rp.x, rp.z):0.00}, ankles {fl.y - g.SurfaceHeight(fl.x, fl.z):+0.00;-0.00} / {fr.y - g.SurfaceHeight(fr.x, fr.z):+0.00;-0.00}, hips over root {hp.y - rp.y:0.00}, drop {rig.Body.HipDrop:0.00}, sink {rig.Body.SinkHere:0.00}, grounds {rig.Body.GroundL - rp.y:+0.00;-0.00} / {rig.Body.GroundR - rp.y:+0.00;-0.00}"); } yield return Drive(_ => nh, 1.4f, false); }
+                            if (on) { CamPreset(80f, 2.2f, 0.5f, 0.45f); Still("05_wading_closeup"); } Log($"snow {(on ? "ON" : "OFF")}: prints {rig.Prints}, root {rp.y - g.SurfaceHeight(rp.x, rp.z):+0.00;-0.00} over the surface, snow {g.SnowDepth(rp.x, rp.z):0.00}, ankles {fl.y - g.SurfaceHeight(fl.x, fl.z):+0.00;-0.00} / {fr.y - g.SurfaceHeight(fr.x, fr.z):+0.00;-0.00}, hips over root {hp.y - rp.y:0.00}, drop {rig.Body.HipDrop:0.00}, sink {rig.Body.SinkHere:0.00}, grounds {rig.Body.GroundL - rp.y:+0.00;-0.00} / {rig.Body.GroundR - rp.y:+0.00;-0.00}"); } yield return Drive(_ => nh, 1.4f, false); }
+                        else if (layer == 5) { v.Player.Place(W(g, F.A), h0); CamPreset(90f, 3.0f, 0.4f, 0.4f); yield return Drive(_ => h0, 1.5f, true); Still(still); yield return Drive(_ => h0, 1.5f, true); }
                         else { v.Player.Place(W(g, S.A), YawOf(S.Dir)); CamPreset(90f, 3.6f, 1.0f, 0.9f); yield return Drive(_ => YawOf(S.Dir), 1.6f, true); Still(still); yield return Drive(_ => YawOf(S.Dir), 1.4f, true); }
                     }
                 }
@@ -385,6 +401,7 @@ namespace GE.Survival.Anim.EditorTools
             }
 
             // ---- 5. pass rules ----
+            if (!(lockOn[1] < lockOff[1])) { Fail("running on the flat, foot locking did not cut the slide"); yield break; }
             if (!(onSlide[0] < offSlide[0])) { Fail("walking on the flat, the layers did not cut the foot slide"); yield break; }
             if (!(onSlide[1] < offSlide[1])) { Fail("running on the flat, the layers did not cut the foot slide"); yield break; }
             if (!(onSlide[2] < offSlide[2])) { Fail("walking up the slope, the layers did not cut the foot slide"); yield break; }
@@ -403,7 +420,7 @@ namespace GE.Survival.Anim.EditorTools
             if (!same || !layersBack || v.Ground.Edits.Count != 0) { Fail("Play twice did not start clean"); yield break; }
             Done(errors > 0 ? 1 : 0);
         }
-        static float[] offSlide, onSlide, calibrated; static float offGap, onGap;
+        static float[] offSlide, onSlide, calibrated, lockOff, lockOn; static float downGap, downGap0; static float offGap, onGap;
 
         static string Hash(SurvivalValley v)
         {

@@ -76,7 +76,7 @@ namespace GE.Survival.Anim.EditorTools
             var vs = AssetDatabase.LoadAssetAtPath<ValleySettings>(ValleyPath);
             if (!vs) { vs = Object.Instantiate(AssetDatabase.LoadAssetAtPath<ValleySettings>(CoreValley)); AssetDatabase.CreateAsset(vs, ValleyPath); }
             // a real firm-ground walk (Core's 2.6 m/s is a slow-jog speed that no walk or run clip has); run stays Core's sprint
-            vs.walker.walkSpeed = 1.5f; EditorUtility.SetDirty(vs);
+            vs.walker.walkSpeed = 1.5f; vs.walker.sprintSpeed = 4f; EditorUtility.SetDirty(vs); // the speeds passed to S0-MOVE
             AssetDatabase.SaveAssets();
 
             // the body's size against the walker

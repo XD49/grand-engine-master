@@ -28,7 +28,7 @@ MonoBehaviour:
     driftMax: 0.6
   walker:
     walkSpeed: 1.5
-    sprintSpeed: 4.6
+    sprintSpeed: 4
     accelTime: 0.18
     gravity: 20
     turnSpeedDeg: 540

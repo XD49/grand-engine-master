@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 namespace GE.Survival.Anim
 {
     // The ANIM-1 scene glue: puts the reference body on the valley's Walker (in place of the grey capsule), keeps it fed with
-    // the ground, switches the layers (F1 stride, F2 feet, F3 snow, F4 lean, F5 stride length vs cadence only) and measures foot slide while you walk.
+    // the ground, switches the layers (F1 stride, F2 feet, F3 snow, F4 lean, F5 stride length vs cadence only, F6 foot locking) and measures foot slide while you walk.
     [DefaultExecutionOrder(100)]
     public sealed class AnimRig : MonoBehaviour
     {
@@ -30,14 +30,29 @@ namespace GE.Survival.Anim
             var a = body.GetComponent<Animator>(); if (!a) a = body.AddComponent<Animator>();
             a.runtimeAnimatorController = settings.controller; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             Body = body.AddComponent<BodyRig>(); Body.Settings = settings; Body.Walker = player; Body.Ground = valley.Ground;
+            Body.Pressed = Pressed; Body.Press = Press;
             Meter = new FootSlideMeter(a);
         }
+
+        // foot prints: the grid vertex nearest a planted foot is pressed down once (Core GroundData.ChangeSnow); a pressed
+        // vertex is packed snow, the foot no longer sinks there. The grid is 0.5 m, so a print is a 1 m wide dip around the leg.
+        readonly System.Collections.Generic.HashSet<long> pressed = new System.Collections.Generic.HashSet<long>();
+        public int Prints => pressed.Count;
+        long Key(float x, float z) { valley.Ground.Nearest(x, z, out int i, out int j); return ((long)i << 32) | (uint)j; }
+        public bool Pressed(float x, float z) => pressed.Contains(Key(x, z));
+        public void Press(Vector3 p, float depth)
+        {
+            var g = valley.Ground; g.Nearest(p.x, p.z, out int i, out int j); long k = ((long)i << 32) | (uint)j;
+            if (!pressed.Add(k)) return;
+            float take = Mathf.Min(depth, g.SnowAt(i, j)); if (take > 0.005f) g.ChangeSnow(i, j, -take);
+        }
+        public void ClearPrints() => pressed.Clear();
 
         // the height a sole should be at here: the surface, minus the snow a foot sinks into (when the snow layer is on)
         public float SoleGround(float x, float z)
         {
             var g = valley.Ground; float y = g.SurfaceHeight(x, z);
-            if (settings.layers.snow) y -= LocoMath.Sink(g.SnowDepth(x, z), settings.snow);
+            if (settings.layers.snow && !Pressed(x, z)) y -= LocoMath.Sink(g.SnowDepth(x, z), settings.snow);
             return y;
         }
 
@@ -52,6 +67,7 @@ namespace GE.Survival.Anim
             if (k.f3Key.wasPressedThisFrame) L.snow = !L.snow;
             if (k.f4Key.wasPressedThisFrame) L.lean = !L.lean;
             if (k.f5Key.wasPressedThisFrame) settings.stride.strideLength = !settings.stride.strideLength;
+            if (k.f6Key.wasPressedThisFrame) L.lockFeet = !L.lockFeet;
             if (k.hKey.wasPressedThisFrame) ShowHud = !ShowHud;
         }
 
@@ -65,7 +81,7 @@ namespace GE.Survival.Anim
             if (!ShowHud || !Body) return;
             var L = settings.layers;
             string On(bool b) => b ? "on" : "off";
-            GUI.Label(new Rect(12, 10, 900, 22), $"F1 stride {On(L.stride)}   F2 feet {On(L.feet)}   F3 snow {On(L.snow)}   F4 lean {On(L.lean)}   F5 stride length {On(settings.stride.strideLength)} (off = cadence only)   H hides this");
+            GUI.Label(new Rect(12, 10, 900, 22), $"F1 stride {On(L.stride)}   F2 feet {On(L.feet)}   F3 snow {On(L.snow)}   F4 lean {On(L.lean)}   F5 stride length {On(settings.stride.strideLength)} (off = cadence only)   F6 foot lock {On(L.lockFeet)}   H hides this");
             GUI.Label(new Rect(12, 30, 900, 22), $"speed {valley.Player.Speed:0.0} m/s   gait {Body.GaitParam:0.00}   cadence x{Body.Rate:0.00}   stride x{Body.Warp:0.00}   hips -{Body.HipDrop:0.00} m   sink {Body.SinkHere:0.00} m   lean {Body.LeanDeg:0}°   foot slide {Meter.MeanSlide:0.00} m/s");
         }
     }

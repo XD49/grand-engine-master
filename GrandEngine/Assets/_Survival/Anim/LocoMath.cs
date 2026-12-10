@@ -66,7 +66,7 @@ namespace GE.Survival.Anim
         }
 
         // how deep a foot sinks into snow of this depth
-        public static float Sink(float snowDepth, SnowStepSettings s) => Mathf.Min(Mathf.Max(0f, snowDepth) * s.sinkShare, s.maxSink);
+        public static float Sink(float snowDepth, SnowStepSettings s) => Mathf.Min(Mathf.Max(0f, snowDepth - s.thinDepth) * s.sinkShare, s.maxSink);
 
         // the hips drop so the lower foot reaches its ground: need = how far each foot's ground is under the root plane
         public static float HipDrop(float rootY, float groundL, float groundR, float cap) =>
