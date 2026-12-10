@@ -14,7 +14,7 @@ namespace GE.Survival.World
         [Tooltip("The drifted square around the start, m (outside it the snow stays as before)")] public float size = 1000f;
         [Tooltip("Extra ground worked around the square and then thrown away, m (the drift's upwind edge is always scoured)")] public float margin = 96f;
         [Tooltip("Inside the square's edge, born snow blends into the old snow over this width, m")] public float blend = 32f;
-        public BornDriftSettings drift = new BornDriftSettings { hours = 4f, packedBase = new PackedBaseSettings { depth = 0.15f } };
+        public BornDriftSettings drift = new BornDriftSettings { hours = 4f, calmPerHour = 6f, packedBase = new PackedBaseSettings { depth = 0.15f } }; // calm 6/h: the world drift's own (no born stripes)
 
         public Vector2 WindToward() { float a = windFromDeg * Mathf.Deg2Rad; return -new Vector2(Mathf.Sin(a), Mathf.Cos(a)); }
     }

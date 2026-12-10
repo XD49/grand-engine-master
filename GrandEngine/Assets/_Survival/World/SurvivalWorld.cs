@@ -45,7 +45,8 @@ namespace GE.Survival.World
             var g = settings.generation; var gen = new WorldGen(g.seed, g, settings.shape, settings.snow, settings.things, settings.lake);
             var b = JsonUtility.FromJson<BornSnowSettings>(JsonUtility.ToJson(settings.bornSnow)); // own copy for the worker
             bornTaskKey = key; bool allLoose = Mode == BornMode.AllLoose;
-            bornTask = System.Threading.Tasks.Task.Run(() => gen.MakeBornSnow(b, DriftParams.Default, allLoose));
+            var bp = DriftParams.Default; bp.shelterMinDeg = settings.worldDrift.bornShelterMinDeg; // the born snow sees shelter as the world drift does
+            bornTask = System.Threading.Tasks.Task.Run(() => gen.MakeBornSnow(b, bp, allLoose));
         }
         void PollBorn()
         {
@@ -183,7 +184,7 @@ namespace GE.Survival.World
         {
             if (WorldDrift == null) return;
             var b = settings.bornSnow;
-            var dp = DriftParams.Default; dp.windwardBoost = settings.worldDrift.windwardBoost; WorldDrift.SmoothView = settings.worldDrift.smoothView; WorldDrift.Calm = settings.worldDrift.calm;
+            var dp = DriftParams.Default; dp.windwardBoost = settings.worldDrift.windwardBoost; dp.shelterMinDeg = settings.worldDrift.shelterMinDeg; dp.shelterSmooth = settings.worldDrift.shelterSmooth; WorldDrift.SmoothView = settings.worldDrift.smoothView; WorldDrift.Calm = settings.worldDrift.calm; WorldDrift.CalmFlatDeg = settings.worldDrift.calmFlatDeg; WorldDrift.CalmSteepDeg = settings.worldDrift.calmSteepDeg; WorldDrift.CalmDownwind = settings.worldDrift.calmDownwind;
             WorldDrift.Tick(dp, settings.worldDrift, Time.deltaTime * TimeScale, Time.unscaledDeltaTime, b.WindToward(), b.windMs, 0f);
             if (Gen.Drift != WorldDrift.View) Gen.Drift = WorldDrift.View;
             RefreshPieces(settings.worldDrift.budgetMs);
