@@ -7,8 +7,10 @@ namespace GE.Survival.Haul
     // TRUNK-1: one felled trunk the player drags by one end. Pure rules (no MonoBehaviour, no Rigidbody), so the same inputs
     // give the same end points everywhere (co-op: the host owns the state, clients see the ends).
     //  - mass from the size (wood density x the cylinder);
-    //  - resistance F = kg x g x (mu x cos + sin along the pull); mu by what the front meets (packed trail, loose + ploughing, bare, ice);
-    //  - the person: pulls at most maxPullN (more = stuck: cut it shorter), at most pullPowerW (speed = power / force);
+    //  - held by one end, that end is off the ground: the hands carry (1 - groundShare) of the weight (at most maxLiftKg; that is
+    //    the carried load the walker feels) and the ground bears the rest. Resistance F = ground kg x g x (mu x cos + sin along);
+    //    mu by what the front meets (packed trail / crust, shallow loose, deeper loose ploughs by its depth, bare, ice);
+    //  - the person: pulls at most maxPullN (more = stuck: cut it shorter or stamp a trail), at most pullPowerW (speed = power / force);
     //  - downhill: static friction holds it until the slope passes mu_s; once moving, kinetic friction (lower) is what holds it,
     //    so a trunk dragged across a slope between the two angles keeps creeping. Before it runs, the pull goes SLACK (the force
     //    needed drops to nothing) and it starts slow: readable. The hands brake it up to holdN; past that the grip is lost and a
@@ -18,26 +20,32 @@ namespace GE.Survival.Haul
     {
         [Tooltip("Wood density, kg/m3 (dead spruce, frozen)")] public float woodKgM3 = 500f;
         [Header("Friction (kinetic) by what the front meets")]
-        [Tooltip("Packed snow (a trail)")] public float muPacked = 0.10f;
-        [Tooltip("Loose snow")] public float muLoose = 0.25f;
-        [Tooltip("Ploughing: extra mu when the loose snow ahead is as deep as the trunk is thick (less in shallow snow)")] public float muPlough = 0.35f;
+        [Tooltip("Wood on packed snow or crust (a trail)")] public float muPacked = 0.10f;
+        [Tooltip("Wood on shallow loose snow over crust (up to a third of the trunk's radius deep)")] public float muShallow = 0.13f;
+        [Tooltip("Ploughing: extra mu at ploughFullM of loose snow, growing with the depth past a third of the radius")] public float muPlough = 0.10f;
+        [Tooltip("Loose depth at which the plough is full, m")] public float ploughFullM = 0.5f;
         [Tooltip("Bare frozen ground, rock, rubble")] public float muBare = 0.45f;
         [Tooltip("Bare ice")] public float muIce = 0.05f;
         [Tooltip("Static friction = kinetic x this (a still trunk needs more to start)")] public float staticFactor = 1.3f;
         [Tooltip("Under this loose depth the ground counts as packed / bare, m")] public float thinM = 0.03f;
         [Header("The person")]
-        [Tooltip("The most a person pulls, N (more needed = stuck)")] public float maxPullN = 600f;
-        [Tooltip("Sustained pulling power, W (speed = power / force)")] public float pullPowerW = 220f;
+        [Tooltip("Share of the weight the ground bears with the held end lifted")] [Range(0.3f, 1f)] public float groundShare = 0.58f;
+        [Tooltip("The most the hands lift, kg (a heavier trunk's end drags lower: the ground bears the rest)")] public float maxLiftKg = 70f;
+        [Tooltip("The most a person pulls, N (more needed = stuck)")] public float maxPullN = 270f;
+        [Tooltip("Sustained pulling power, W (speed = power / force)")] public float pullPowerW = 55f;
         [Tooltip("Never faster than this when pulling, m/s")] public float pullTopMs = 1.4f;
         [Tooltip("The most the hands hold back against a sliding trunk, N (more = the grip is lost)")] public float holdN = 350f;
         [Tooltip("Body centre to the held end when the pull is taut, m")] public float reachM = 1.1f;
         [Tooltip("A trunk that comes on by itself stops this close to the body while held, m")] public float nearM = 0.6f;
-        [Tooltip("Share of the pull felt as carried load: load kg = F / (g x share)")] [Range(0.05f, 1f)] public float loadShare = 0.35f;
         [Tooltip("Body radius for the shove, m")] public float bodyR = 0.35f;
         [Header("Reading")]
         [Tooltip("Held and the pull needed is under this share of the flat pull: SLACK (the sign it wants to run)")] public float slackShare = 0.25f;
         [Tooltip("Moving by itself under this speed: CREEPING, m/s")] public float creepMs = 0.6f;
         [Tooltip("The trunk lies this share of its radius into the surface")] [Range(0f, 1f)] public float sink = 0.3f;
+        [Tooltip("An end rises or drops onto a height step at most this fast, m/s (eased, never snapped)")] public float easeYMs = 1.2f;
+        [Tooltip("A held end may run ahead of the body's walk by at most this (plus its own downhill run), m/s")] public float outrunMs = 0.1f;
+        [Tooltip("A taut pull takes up the slack over this long, s (the trunk trails the body, it never snaps after it)")] public float catchUpS = 0.25f;
+        [Tooltip("Stuck stays the one state while the body is still this close to taut, m (no flicker)")] public float stuckKeepM = 0.3f;
     }
 
     public struct Trunk
@@ -46,9 +54,14 @@ namespace GE.Survival.Haul
         public Vector2 Vel;            // the trunk's flat velocity, m/s (free motion)
         public float Kg, Radius;
         public bool Held;
+        public float StuckT;           // seconds it has refused to move (0 = not stuck)
+        public Vector2 BodyPrev; public bool HasBody; // where the puller was last step (its speed paces the pull)
         public float Length => Vector2.Distance(new Vector2(Head.x, Head.z), new Vector2(Tail.x, Tail.z));
         public Vector3 Centre => (Head + Tail) * 0.5f;
         public static float Mass(float length, float radius, float woodKgM3) => Mathf.PI * radius * radius * length * woodKgM3;
+        // the hands lift the held end: what they carry (the walker's load) and what the ground still bears
+        public float LiftKg(TrunkSettings s) => Held ? Mathf.Min(Kg * (1f - s.groundShare), s.maxLiftKg) : 0f;
+        public float GroundKg(TrunkSettings s) => Kg - LiftKg(s);
         public static Trunk Make(Vector3 head, Vector3 tail, float radius, TrunkSettings s)
             => new Trunk { Head = head, Tail = tail, Radius = radius, Kg = Mass(Vector2.Distance(new Vector2(head.x, head.z), new Vector2(tail.x, tail.z)), radius, s.woodKgM3) };
     }
@@ -83,10 +96,12 @@ namespace GE.Survival.Haul
         {
             if (!g.Contains(x, z)) return s.muBare;
             float loose = g.LooseDepth(x, z), snow = g.SnowDepth(x, z);
-            if (loose > s.thinM) return s.muLoose + s.muPlough * Mathf.Clamp01(loose / Mathf.Max(0.05f, 2f * radius));
+            if (loose > s.thinM) { float r3 = radius / 3f; return s.muShallow + s.muPlough * Mathf.Clamp01((loose - r3) / Mathf.Max(0.05f, s.ploughFullM - r3)); }
             if (snow - loose > s.thinM || snow > s.thinM) return s.muPacked;
             return g.Kind(x, z) == GroundKind.Ice ? s.muIce : s.muBare;
         }
+        // the slope is read over most of the trunk's length (a trunk lies across its own groove and small bumps)
+        public static float SlopeSpan(in Trunk t) => Mathf.Max(0.75f, t.Length * 0.4f);
         // the surface's rise per metre (x, z) around a point
         public static Vector2 Gradient(IGroundQuery g, Vector2 p, float d = 0.75f)
             => new Vector2(g.SurfaceHeight(p.x + d, p.y) - g.SurfaceHeight(p.x - d, p.y), g.SurfaceHeight(p.x, p.y + d) - g.SurfaceHeight(p.x, p.y - d)) / (2f * d);
@@ -94,12 +109,12 @@ namespace GE.Survival.Haul
         // the resistance to moving the trunk along u (flat unit vector), N: friction + the climb (negative = it goes by itself)
         public static float Need(TrunkSettings s, IFirmGround g, in Trunk t, Vector2 u, out float mu, out float alongDeg)
         {
-            var c = Flat(t.Centre); var grad = Gradient(g, c); var front = Flat(t.Head) + u * (t.Radius + 0.3f);
+            var c = Flat(t.Centre); var grad = Gradient(g, c, SlopeSpan(t)); var front = Flat(t.Head) + u * (t.Radius + 0.3f);
             mu = Mu(s, g, front.x, front.y, t.Radius);
             float rise = Vector2.Dot(grad, u); float slope = grad.magnitude;
             float cos = 1f / Mathf.Sqrt(1f + slope * slope), sinAlong = rise / Mathf.Sqrt(1f + rise * rise);
             alongDeg = Mathf.Atan(rise) * Mathf.Rad2Deg;
-            return t.Kg * G * (mu * cos + sinAlong);
+            return t.GroundKg(s) * G * (mu * cos + sinAlong);
         }
 
         // one step. body = the body's centre (flat); the walker should then be moved by BodyFix.
@@ -107,10 +122,10 @@ namespace GE.Survival.Haul
         {
             var r = new TrunkStep(); if (dt <= 0f) return r;
             var head = Flat(t.Head); var c = Flat(t.Centre); var b = Flat(body);
-            var grad = Gradient(g, c); float slope = grad.magnitude; var down = slope > 1e-5f ? -grad / slope : Vector2.zero;
+            var grad = Gradient(g, c, SlopeSpan(t)); float slope = grad.magnitude; var down = slope > 1e-5f ? -grad / slope : Vector2.zero;
             float cos = 1f / Mathf.Sqrt(1f + slope * slope), sin = slope * cos;
             r.SlopeDeg = Mathf.Atan(slope) * Mathf.Rad2Deg;
-            float flatNeed = t.Kg * G * s.muPacked;
+            float gkg = t.GroundKg(s), flatNeed = gkg * G * s.muPacked;
 
             // free motion first: what gravity and friction alone would do
             var dirFree = t.Vel.sqrMagnitude > 1e-4f ? t.Vel.normalized : down;
@@ -125,7 +140,7 @@ namespace GE.Survival.Haul
                 float fr = muK * G * cos * dt; float v = vel.magnitude;        // kinetic friction against the motion
                 vel = v > fr ? vel * ((v - fr) / v) : Vector2.zero;
             }
-            float netFree = t.Kg * G * Mathf.Max(0f, sin - muK * cos);         // the pull downhill friction does not hold
+            float netFree = gkg * G * Mathf.Max(0f, sin - muK * cos);          // the pull downhill friction does not hold
 
             Vector2 move = Vector2.zero;
             if (t.Held)
@@ -138,11 +153,13 @@ namespace GE.Survival.Haul
                     // a taut pull: the trunk follows at what the person can give (and keeps any motion of its own across the pull,
                     // so a trunk dragged along a slope steeper than its kinetic angle drifts down while you pull: the creep).
                     // A still trunk first needs its static friction overcome.
-                    float need = moving ? r.NeedN : r.NeedN + t.Kg * G * r.Mu * (s.staticFactor - 1f) * cos;
+                    float need = moving ? r.NeedN : r.NeedN + gkg * G * r.Mu * (s.staticFactor - 1f) * cos;
                     float can = need > s.maxPullN ? 0f : Mathf.Min(s.pullTopMs, s.pullPowerW / Mathf.Max(1f, need));
-                    float closing = Mathf.Max(along, Mathf.Min(can, (dist - s.reachM) / dt));
-                    if (need > s.maxPullN && along <= 0.01f) { r.State = TrunkState.Stuck; r.PullN = s.maxPullN; closing = 0f; }
-                    else if (closing > along + 1e-3f) { r.PullN = Mathf.Max(0f, need); r.State = TrunkState.Pulled; }
+                    // the slack is taken up eased (over catchUpS), never in one step: the trunk does not outrun the body
+                    float bodyAlong = t.HasBody ? Mathf.Max(0f, Vector2.Dot(b - t.BodyPrev, u) / dt) : 0f;
+                    float closing = Mathf.Max(along, Mathf.Min(can, bodyAlong + (dist - s.reachM) / Mathf.Max(dt, s.catchUpS)));
+                    if (need > s.maxPullN && along <= 0.01f) { r.State = TrunkState.Stuck; r.PullN = s.maxPullN; closing = 0f; t.StuckT += dt; }
+                    else if (closing > along + 1e-3f || r.NeedN >= s.slackShare * flatNeed) { r.PullN = Mathf.Max(0f, need); r.State = TrunkState.Pulled; } // keeping it going takes force: pulling
                     else r.State = TrunkState.Slack; // it comes by itself
                     vel = u * closing + (vel - u * along);
                     move = vel * dt;
@@ -156,14 +173,24 @@ namespace GE.Survival.Haul
                     if (netFree > s.holdN) { t.Held = false; r.LostGrip = true; move = vel * dt; r.State = TrunkState.Sliding; }
                     else
                     {
-                        move = vel * dt; var after = head + move; var off = after - b; float od = off.magnitude;
+                        // kept between nearM and reachM of the body, but eased: the head moves at most as fast as it was going or
+                        // as a pull can take it (a body that jumps away is held back instead, never followed by a teleport)
+                        move = vel * dt; var after = head + move; var off = after - b; float od = off.magnitude; bool near = false;
                         if (od > s.reachM) { after = b + off / od * s.reachM; }
-                        else if (od < s.nearM) { after = b + (od > 1e-4f ? off / od : -u) * s.nearM; }
-                        move = after - head; vel = move / dt;
+                        else if (od < s.nearM) { after = b + (od > 1e-4f ? off / od : -u) * s.nearM; near = true; }
+                        // a pull or a push (the body walking into the end) goes at what the person can give, like a pull
+                        float pushNeed = near ? Need(s, g, t, -u, out _, out _) : r.NeedN;
+                        float give = pushNeed > s.maxPullN ? 0f : Mathf.Min(s.pullTopMs, s.pullPowerW / Mathf.Max(1f, pushNeed));
+                        move = Vector2.ClampMagnitude(after - head, Mathf.Max(vel.magnitude, give) * dt);
+                        if (near) { var tb = b - head; float tbl = tb.magnitude; if (tbl > 1e-4f) { float into = Vector2.Dot(vel, tb / tbl); if (into > 0f) vel -= tb / tbl * into; } }
+                        var off2 = b - (head + move); float od2 = off2.magnitude;
+                        if (od2 > s.reachM + 0.05f) r.BodyFix = -off2 / od2 * (od2 - s.reachM - 0.05f);
+                        else if (od2 < s.nearM - 0.02f) r.BodyFix = (od2 > 1e-4f ? off2 / od2 : u) * (s.nearM - 0.02f - od2); // the end stops the body
                         r.PullN = netFree; r.State = netFree > 0f ? TrunkState.Braked : TrunkState.Slack;
                         if (move.magnitude < 0.002f) { vel = Vector2.zero; r.State = netFree > 0f ? TrunkState.Braked : TrunkState.Still; }
                     }
                 }
+                else if (t.StuckT > 0f && dist > s.reachM - s.stuckKeepM && r.NeedN > 0f) { r.State = TrunkState.Stuck; r.PullN = s.maxPullN; t.StuckT += dt; } // still straining: one state, no flicker
                 else r.State = r.NeedN < s.slackShare * flatNeed ? TrunkState.Slack : TrunkState.Still;
             }
             else if (vel.sqrMagnitude > 1e-6f)
@@ -173,6 +200,15 @@ namespace GE.Survival.Haul
             else r.State = TrunkState.Still;
             if (!t.Held && r.State == TrunkState.Still) vel = Vector2.zero;
 
+            // the rule the director asked for: a held end never moves faster than the body walks, plus only what it runs by itself
+            // downhill (past its kinetic angle). Any snap, clamp or catch-up beyond that is spread over the next steps.
+            if (t.Held && t.HasBody && move.sqrMagnitude > 0f)
+            {
+                float bodyV = Vector2.Distance(b, t.BodyPrev) / dt, runs = netFree > 0f ? vel.magnitude : 0f;
+                float most = (bodyV + runs + s.outrunMs) * dt;
+                if (move.magnitude > most) { move = move.normalized * most; vel = Vector2.ClampMagnitude(vel, bodyV + runs + s.outrunMs); }
+            }
+
             // apply: a pull drags the head and the tail follows (a rope of the trunk's length); free motion moves the whole trunk
             float len = t.Length;
             if (move.sqrMagnitude > 0f)
@@ -181,7 +217,10 @@ namespace GE.Survival.Haul
                 var nh = head + move; var tail = Flat(t.Tail);
                 if (!pulled) tail += move;
                 var back = tail - nh; tail = nh + (back.sqrMagnitude > 1e-8f ? back.normalized : -move.normalized) * len;
-                t.Head = new Vector3(nh.x, Lie(s, g, nh, t.Radius), nh.y); t.Tail = new Vector3(tail.x, Lie(s, g, tail, t.Radius), tail.y);
+                // the ends follow the surface eased: a height step is climbed or dropped at most easeYMs, never snapped
+                float ey = s.easeYMs * dt;
+                t.Head = new Vector3(nh.x, Mathf.MoveTowards(t.Head.y, Lie(s, g, nh, t.Radius), ey), nh.y);
+                t.Tail = new Vector3(tail.x, Mathf.MoveTowards(t.Tail.y, Lie(s, g, tail, t.Radius), ey), tail.y);
                 r.Moved = true; r.Speed = move.magnitude / dt;
                 // a trunk running into the body shoves it (the part of its move toward the body)
                 if (!t.Held || r.State == TrunkState.Sliding)
@@ -192,8 +231,10 @@ namespace GE.Survival.Haul
             }
             if (r.State == TrunkState.Pulled && r.NeedN < s.slackShare * flatNeed) r.State = TrunkState.Slack;
             t.Vel = r.State == TrunkState.Stuck ? Vector2.zero : vel;
+            if (r.State != TrunkState.Stuck) t.StuckT = 0f;
+            t.BodyPrev = b + r.BodyFix; t.HasBody = t.Held;
             if (r.State == TrunkState.Creeping && vel.magnitude >= s.creepMs) r.State = TrunkState.Sliding;
-            r.LoadKg = t.Held ? Mathf.Max(0f, r.PullN) / (G * s.loadShare) : 0f;
+            r.LoadKg = t.LiftKg(s); // the lifted end, carried
             return r;
         }
 

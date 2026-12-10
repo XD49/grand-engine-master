@@ -53,16 +53,116 @@ namespace GE.Survival.Haul.Tests
         {
             var g = Plane(0f, 0f, 0.3f); var t = Lying(g, Vector2.zero, Vector2.right);
             var r = Drag(g, ref t, Vector2.right, 1f, 3f, out float went);
-            Assert.AreEqual(t.Kg * TrunkRules.G * S.muPacked, r.PullN, 1f, "flat pull on packed snow");
+            Assert.AreEqual(t.Kg * S.groundShare * TrunkRules.G * S.muPacked, r.PullN, 1f, "flat pull on packed snow, on the ground's share");
             Assert.AreEqual(TrunkState.Pulled, r.State);
-            Assert.Greater(went, 2.5f, "it came along");
-            Assert.AreEqual(r.PullN / (TrunkRules.G * S.loadShare), r.LoadKg, 1e-3f, "the load is the pull / (g x share)");
+            Assert.Greater(went, 1.5f, "it came along");
+            Assert.AreEqual(t.Kg * (1f - S.groundShare), r.LoadKg, 1e-3f, "the hands carry the lifted end");
+        }
+
+        // one end lifted: the hands carry its share (the walker's load), capped; the ground bears the rest, friction acts on that
+        [Test]
+        public void TheHandsCarryTheLiftedEnd()
+        {
+            var s = S; var g = Plane(0f, 0f, 0.3f);
+            var t = Lying(g, Vector2.zero, Vector2.right); // 154 kg
+            Assert.AreEqual(154f * (1f - s.groundShare), t.LiftKg(s), 0.5f);
+            Assert.AreEqual(t.Kg - t.LiftKg(s), t.GroundKg(s), 1e-3f);
+            var heavy = Lying(g, Vector2.zero, Vector2.right, 6f, 0.2f); // 377 kg: the end is too heavy to lift its share
+            Assert.AreEqual(s.maxLiftKg, heavy.LiftKg(s), 1e-3f);
+            t.Held = false; Assert.AreEqual(0f, t.LiftKg(s)); Assert.AreEqual(t.Kg, t.GroundKg(s));
+        }
+
+        // the director's real-world targets for one person dragging by one end (body at the loaded walk, 1.5 m/s x 0.5)
+        static float Feel(float len, float r, float deg, float loose, float packed, Vector2 dir)
+        {
+            var g = Plane(deg, loose, packed); var t = Lying(g, new Vector2(-8f, 0f) + Vector2.zero, dir, len, r);
+            Drag(g, ref t, dir, 0.75f, 6f, out float a); Drag(g, ref t, dir, 0.75f, 6f, out float b);
+            return b / 6f;
+        }
+        [Test]
+        public void TheFeelTableMatchesTheRealWorld()
+        {
+            var right = Vector2.right; var left = Vector2.left;
+            var rows = new (string what, float v, float lo, float hi)[]
+            {
+                ("154 kg, packed trail, flat",             Feel(5f, 0.14f, 0f, 0f, 0.3f, right),  0.6f, 0.8f),
+                ("154 kg, 4 cm loose on crust, flat",      Feel(5f, 0.14f, 0f, 0.04f, 0.2f, right), 0.4f, 0.5f),
+                ("154 kg, 15 cm loose on crust, flat",     Feel(5f, 0.14f, 0f, 0.15f, 0.2f, right), 0.3f, 0.5f),
+                ("154 kg, 40 cm powder, flat",             Feel(5f, 0.14f, 0f, 0.4f, 0f, right),   0.05f, 0.35f),
+                ("154 kg, bare frozen ground, flat",       Feel(5f, 0.14f, 0f, 0f, 0f, right),     0f, 0.02f),
+                ("154 kg, packed, up 8 deg",               Feel(5f, 0.14f, 8f, 0f, 0.3f, right),  0.15f, 0.5f),
+                ("154 kg, packed, up 13 deg",              Feel(5f, 0.14f, 13f, 0f, 0.3f, right), 0f, 0.02f),
+                ("241 kg, packed trail, flat",             Feel(6f, 0.16f, 0f, 0f, 0.3f, right),  0.25f, 0.5f),
+                ("241 kg, 4 cm loose on crust, flat",      Feel(6f, 0.16f, 0f, 0.04f, 0.2f, right), 0f, 0.02f),
+                ("241 kg, 4 cm loose, down 6 deg",         Feel(6f, 0.16f, 6f, 0.04f, 0.2f, left), 0.3f, 0.8f),
+            };
+            var sb = new System.Text.StringBuilder("TRUNK feel table (m/s):\n"); bool ok = true;
+            foreach (var row in rows) { bool inside = row.v >= row.lo && row.v <= row.hi; ok &= inside; sb.AppendLine($"{(inside ? "ok  " : "OFF ")} {row.what,-38} {row.v:0.00}   (target {row.lo:0.00}-{row.hi:0.00})"); }
+            Debug.Log(sb.ToString());
+            Assert.IsTrue(ok, sb.ToString());
+        }
+
+        // an end never outruns the puller: a body jumping 2 m in one step, a 0.5 m height step on the way: the ends move at most
+        // the pull's top speed (flat ground below the friction angle: the slide rule allows nothing more) and climb at most easeYMs
+        [Test]
+        public void TheEndsNeverOutrunThePuller()
+        {
+            var s = S; int n = 121; var g = new GroundData(new Vector2(-30f, -30f), n, n, 0.5f);
+            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { float x = -30f + i * 0.5f; g.SetGenerated(i, j, x >= 3f ? 0.5f : 0f, 0.3f, GroundKind.FrozenSoil); g.SetGeneratedPacked(i, j, 0.3f); }
+            var t = Lying(g, Vector2.zero, Vector2.right); var body = new Vector2(s.reachM, 0f); const float dt = 0.02f;
+            float worstFlat = 0f, worstY = 0f, worstOver = 0f;
+            for (int k = 0; k < 900; k++)
+            {
+                body += new Vector2(1.5f * dt, 0f);
+                if (k == 300) body += new Vector2(0f, 2f);   // the walker is placed 2 m aside
+                if (k == 600) body -= new Vector2(1.5f, 0f); // and walks back into it
+                var h0 = t.Head; var t0 = t.Tail; var bodyWas = t.BodyPrev;
+                var r = TrunkRules.Step(s, g, ref t, new Vector3(body.x, 0f, body.y), dt);
+                if (k > 0) worstOver = Mathf.Max(worstOver, Vector2.Distance(new Vector2(h0.x, h0.z), new Vector2(t.Head.x, t.Head.z)) / dt - Vector2.Distance(body, bodyWas) / dt);
+                body += r.BodyFix;
+                foreach (var (a, b) in new[] { (h0, t.Head), (t0, t.Tail) })
+                {
+                    worstFlat = Mathf.Max(worstFlat, Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z)) / dt);
+                    worstY = Mathf.Max(worstY, Mathf.Abs(b.y - a.y) / dt);
+                }
+            }
+            Assert.LessOrEqual(worstFlat, s.pullTopMs + 0.05f, "no end moved faster than a pull can take it");
+            Assert.LessOrEqual(worstY, s.easeYMs + 1e-3f, "the height step was eased, not snapped");
+            Assert.LessOrEqual(worstOver, s.outrunMs + 1e-3f, "flat, below the friction angle: the held end never outran the body");
+            Assert.Greater(t.Head.x, 3.5f, "and it went up the step");
+            // walking into the held end pushes it no faster than the person can push (the same power as a pull)
+            var g2 = Plane(0f, 0f, 0.3f); var t2 = Lying(g2, Vector2.zero, Vector2.right); var b2 = new Vector2(0.7f, 0f); float fastest = 0f;
+            for (int k = 0; k < 150; k++)
+            {
+                b2.x -= 1.5f * dt; var h0 = t2.Head; var r = TrunkRules.Step(s, g2, ref t2, new Vector3(b2.x, 0f, b2.y), dt); b2 += r.BodyFix;
+                fastest = Mathf.Max(fastest, Vector2.Distance(new Vector2(h0.x, h0.z), new Vector2(t2.Head.x, t2.Head.z)) / dt);
+            }
+            float pushTop = s.pullPowerW / (t2.GroundKg(s) * TrunkRules.G * s.muPacked);
+            Assert.LessOrEqual(fastest, pushTop * 1.05f + 0.02f, "pushed at the person's power, not the walk");
+        }
+
+        // too heavy: one state while the body strains (no stuck/still flicker), until the body really lets the pull go
+        [Test]
+        public void StuckIsOneStateWhileStraining()
+        {
+            var s = S; var g = Plane(0f, 0f, 0f); var t = Lying(g, Vector2.zero, Vector2.right); // bare ground: too heavy
+            var body = new Vector2(s.reachM, 0f); int notStuck = 0;
+            for (int k = 0; k < 300; k++)
+            {
+                // a walker that pushes on and sometimes eases off a little (stamina): the body comes back inside the reach
+                body.x += (k / 40) % 2 == 0 ? 0.02f : -0.006f; // eases off 0.24 m
+                var r = TrunkRules.Step(s, g, ref t, new Vector3(body.x, 0f, body.y), 0.02f); body += r.BodyFix;
+                if (k > 5 && r.State != TrunkState.Stuck) notStuck++;
+            }
+            Assert.AreEqual(0, notStuck, "stuck, the one state, the whole time");
+            body.x -= 0.6f; var still = TrunkRules.Step(s, g, ref t, new Vector3(body.x, 0f, body.y), 0.02f);
+            Assert.AreNotEqual(TrunkState.Stuck, still.State, "stepping back lets the pull go");
         }
 
         [Test]
         public void UpIsHarderThanAcrossWhichIsHarderThanDown()
         {
-            var g = Plane(10f, 0f, 0.3f); var s = S;
+            var g = Plane(10f, 0f, 0.3f); var s = S; // down 10 deg on packed snow (mu 0.10) it goes by itself
             var t = Lying(g, Vector2.zero, Vector2.right);
             float up = TrunkRules.Need(s, g, t, Vector2.right, out _, out float upDeg);
             float across = TrunkRules.Need(s, g, t, Vector2.up, out _, out _);
@@ -153,7 +253,7 @@ namespace GE.Survival.Haul.Tests
         public void TheTailFollowsAtTheTrunksLength()
         {
             var g = Plane(0f, 0f, 0.3f); var t = Lying(g, Vector2.zero, Vector2.right); float len = t.Length;
-            Drag(g, ref t, new Vector2(0.3f, 1f), 1f, 6f, out _);
+            Drag(g, ref t, new Vector2(0.3f, 1f), 1f, 12f, out _);
             Assert.AreEqual(len, t.Length, 1e-3f);
             var d = new Vector2(t.Head.x - t.Tail.x, t.Head.z - t.Tail.z).normalized;
             Assert.Greater(Vector2.Dot(d, new Vector2(0.3f, 1f).normalized), 0.9f, "it swung round to trail behind");

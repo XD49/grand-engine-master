@@ -10,15 +10,19 @@ namespace GE.Survival.Haul
         public static TrunkView Make(Transform parent)
         {
             var go = new GameObject("Trunk view"); go.transform.SetParent(parent, false); var v = go.AddComponent<TrunkView>();
-            v.body = Part(go.transform, PrimitiveType.Cylinder, "Trunk", new Color(0.42f, 0.40f, 0.37f));
-            v.end = Part(go.transform, PrimitiveType.Cylinder, "Held end", new Color(0.22f, 0.20f, 0.18f)); v.endR = v.end.GetComponent<Renderer>();
+            // washed-out grey-brown (the scene's look: everything grey, only fire saturated)
+            v.body = Part(go.transform, PrimitiveType.Cylinder, "Trunk", new Color(0.80f, 0.74f, 0.66f), true);
+            v.end = Part(go.transform, PrimitiveType.Cylinder, "Held end", new Color(0.62f, 0.57f, 0.50f), false); v.endR = v.end.GetComponent<Renderer>();
             return v;
         }
-        static Transform Part(Transform parent, PrimitiveType t, string name, Color c)
+        static Transform Part(Transform parent, PrimitiveType t, string name, Color c, bool solid)
         {
             var go = GameObject.CreatePrimitive(t); go.name = name; go.transform.SetParent(parent, false);
-            var col = go.GetComponent<Collider>(); if (col) Object.Destroy(col);
-            var r = go.GetComponent<Renderer>(); var m = new Material(r.sharedMaterial); if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c); m.color = c; r.sharedMaterial = m;
+            // the trunk is solid: the cylinder's own capsule (along y, scaled to radius r and the trunk's length) stops the walker
+            var col = go.GetComponent<Collider>(); if (col && !solid) Object.Destroy(col);
+            var r = go.GetComponent<Renderer>(); var sh = Shader.Find("Universal Render Pipeline/Lit");
+            var m = sh ? new Material(sh) : new Material(r.sharedMaterial); if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c); m.color = c;
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.08f); r.sharedMaterial = m;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             return go.transform;
         }

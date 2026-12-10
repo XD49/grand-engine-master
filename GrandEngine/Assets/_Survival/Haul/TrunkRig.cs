@@ -54,6 +54,7 @@ namespace GE.Survival.Haul
             T = Trunk.Make(new Vector3(head.x, 0f, head.y), new Vector3(tail.x, 0f, tail.y), Radius, Rules); T.Held = true;
             TrunkRules.Settle(Rules, field.Data, ref T); Snow = new TrunkSnow(field.Data, field.WallAt); Snow.Groove(SnowRules, T, true);
             TrunkRules.Settle(Rules, field.Data, ref T); // into its own groove
+            T.BodyPrev = new Vector2(b.position.x, b.position.z); T.HasBody = true; // the pull is paced by the body from the first step
             Has = true; if (!view) view = TrunkView.Make(transform); view.Show(T);
             Tell($"a {Length:0.0} m trunk, {T.Kg:0} kg, its end in your hands");
         }
@@ -64,7 +65,7 @@ namespace GE.Survival.Haul
             float dh = Vector2.Distance(b, new Vector2(T.Head.x, T.Head.z)), dt = Vector2.Distance(b, new Vector2(T.Tail.x, T.Tail.z));
             if (Mathf.Min(dh, dt) > within) { Tell("too far from an end"); return false; }
             if (dt < dh) { var h = T.Head; T.Head = T.Tail; T.Tail = h; }
-            T.Held = true; T.Vel = Vector2.zero; Tell("picked up the end"); return true;
+            T.Held = true; T.Vel = Vector2.zero; T.BodyPrev = b; T.HasBody = true; Tell("picked up the end"); return true;
         }
         public void Remove() { if (!Has) return; Has = false; if (Snow != null) Snow.ClearShelter(field); if (Body) Body.SetLoad(this, 0f); if (view) view.gameObject.SetActive(false); }
         bool Bind() { field = One && One.Snow ? One.Snow.Field : null; return field != null && Body; }
@@ -80,6 +81,7 @@ namespace GE.Survival.Haul
                 if (r.LostGrip) { LostGrips++; Tell("lost the grip!"); }
                 if (r.BodyFix.sqrMagnitude > 0f) { var cc = body.Controller; var d = new Vector3(r.BodyFix.x, 0f, r.BodyFix.y); if (cc && cc.enabled) cc.Move(d); else body.transform.position += d; }
             }
+            if (r.State == TrunkState.Stuck && Last.State != TrunkState.Stuck) Tell("too heavy here: stamp a trail or cut it shorter"); // said once
             Last = r;
             body.SetLoad(this, T.Held ? r.LoadKg : 0f);
             if (moved) Snow.Groove(SnowRules, T);
@@ -93,8 +95,8 @@ namespace GE.Survival.Haul
         {
             if (!Has) return "9: a trunk (debug)";
             var r = Last; var front = T.Head + new Vector3(0f, 0f, 0f);
-            string what = r.Mu <= Rules.muIce + 1e-3f ? "ice" : r.Mu <= Rules.muPacked + 1e-3f ? "packed" : r.Mu >= Rules.muBare - 1e-3f && r.Mu < Rules.muLoose ? "bare" : "loose";
-            return $"TRUNK {T.Length:0.0} m {T.Kg:0} kg  {(T.Held ? "held" : "lying")}  |  {r.Word.ToUpper()}  |  pull {r.PullN:0} N (needs {r.NeedN:0}), load {r.LoadKg:0} kg  |  front {what} mu {r.Mu:0.00}  slope {r.SlopeDeg:0} deg, {r.AlongDeg:+0;-0} along  |  {r.Speed:0.00} m/s"
+            string what = r.Mu <= Rules.muIce + 1e-3f ? "ice" : r.Mu <= Rules.muPacked + 1e-3f ? "packed" : r.Mu >= Rules.muBare - 1e-3f ? "bare" : r.Mu <= Rules.muShallow + 1e-3f ? "shallow loose" : "deep loose";
+            return $"TRUNK {T.Length:0.0} m {T.Kg:0} kg  {(T.Held ? "held" : "lying")}  |  {r.Word.ToUpper()}  |  pull {r.PullN:0} N (needs {r.NeedN:0}), lifting {r.LoadKg:0} kg  |  front {what} mu {r.Mu:0.00}  slope {r.SlopeDeg:0} deg, {r.AlongDeg:+0;-0} along  |  {r.Speed:0.00} m/s"
                 + (Time.unscaledTime < sayUntil ? "   " + Say : "") + "\n9 drop / pick up an end   Shift+9 remove";
         }
 

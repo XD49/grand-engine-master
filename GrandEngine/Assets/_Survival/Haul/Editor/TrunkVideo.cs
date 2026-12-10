@@ -80,6 +80,8 @@ namespace GE.Survival.Haul.EditorTools
         static OneRig O => Object.FindAnyObjectByType<OneRig>();
         static TrunkRig R => Object.FindAnyObjectByType<TrunkRig>();
         static Keyboard kb; static Mouse mouse; static readonly HashSet<Key> keys = new HashSet<Key>(); static Vector2 look;
+        static Vector3 sideWas = Vector3.right, camAt;
+        static bool hadTrunk; static Vector3 lastHead, lastBody; static float winT, winB, avgTrunk, avgBody, worstOver;
         static bool recording; static int frameN; static readonly List<string> captions = new List<string>(); static string lastCap = "", leg = "";
         static IEnumerator Tick(int n = 1) { for (int k = 0; k < n; k++) yield return null; }
         static IEnumerator Tap(Key key) { keys.Add(key); yield return Tick(2); keys.Remove(key); yield return Tick(2); }
@@ -95,15 +97,33 @@ namespace GE.Survival.Haul.EditorTools
         {
             var r = R; if (!r || !r.Has) return leg;
             var t = r.Last;
-            return $"{leg}   |   {t.Word.ToUpper()}   pull {t.PullN:0} N  load {t.LoadKg:0} kg   {r.T.Kg:0} kg trunk   slope {t.AlongDeg:+0;-0} deg   {t.Speed:0.0} m/s";
+            return $"{leg}   |   {t.Word.ToUpper()}   pull {t.PullN:0} N  lifting {t.LoadKg:0} kg   {r.T.Kg:0} kg trunk   slope {t.AlongDeg:+0;-0} deg   trunk {avgTrunk:0.00} m/s, you {avgBody:0.00} m/s (last 0.4 s)";
         }
         static void Grab()
         {
             var cam = O.Valley.Camera.Cam; const int Wd = 1280, Ht = 720;
+            // a side camera on the body and the trunk (the game camera looks ahead; the trunk trails behind): render only, the
+            // game camera's own place is put back after the grab
+            var ct = cam.transform; var keepP = ct.position; var keepR = ct.rotation; var rg0 = R; var bp0 = O.Valley.Player.transform.position;
+            if (rg0 && rg0.Has)
+            {
+                var mid = (bp0 + rg0.T.Centre) * 0.5f; var along = rg0.T.Head - rg0.T.Tail; along.y = 0f; along = along.sqrMagnitude > 1e-4f ? along.normalized : Vector3.forward;
+                var side = Vector3.Cross(Vector3.up, along); if (Vector3.Dot(side, sideWas) < 0f) side = -side; sideWas = Vector3.Lerp(sideWas, side, 0.05f).normalized;
+                var want = mid + sideWas * 7.5f + Vector3.up * 3.5f; camAt = camAt == Vector3.zero ? want : Vector3.Lerp(camAt, want, 0.08f);
+                ct.position = camAt; ct.LookAt(mid + Vector3.up * 0.3f);
+            }
             var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
             var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply();
-            RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+            RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt); ct.SetPositionAndRotation(keepP, keepR);
             System.IO.File.WriteAllBytes($"{Frames}f{frameN:00000}.jpg", tex.EncodeToJPG(85)); Object.DestroyImmediate(tex);
+            var rg = R; var bp = O.Valley.Player.transform.position;
+            if (rg && rg.Has) { var hp = rg.T.Head; if (frameN > 0 && hadTrunk) { winT += Vector2.Distance(new Vector2(hp.x, hp.z), new Vector2(lastHead.x, lastHead.z)); winB += Vector2.Distance(new Vector2(bp.x, bp.z), new Vector2(lastBody.x, lastBody.z)); } lastHead = hp; }
+            lastBody = bp; hadTrunk = rg && rg.Has;
+            if (frameN % 12 == 0)
+            {
+                avgTrunk = winT / 0.4f; avgBody = winB / 0.4f; worstOver = Mathf.Max(worstOver, avgTrunk - avgBody); winT = winB = 0f;
+                if (rg && rg.Has && avgTrunk > avgBody + 0.25f) Log($"frame {frameN}: trunk {avgTrunk:0.00} m/s, body {avgBody:0.00} m/s, state {rg.Last.Word}, slope {rg.Last.AlongDeg:0}");
+            }
             if (frameN % 12 == 0) { string c = Cap(); if (c != lastCap) { captions.Add(frameN + "\t" + c); lastCap = c; } }
             frameN++;
         }
@@ -179,7 +199,7 @@ namespace GE.Survival.Haul.EditorTools
             float upDeg = Mathf.Atan((g.SurfaceHeight(foot.x + up.x * 16f, foot.y + up.y * 16f) - g.SurfaceHeight(foot.x, foot.y)) / 16f) * Mathf.Rad2Deg;
             Log($"slope at ({foot.x:0.0}, {foot.y:0.0}) up ({up.x:0.00}, {up.y:0.00}): {upDeg:0.0} deg over 16 m, loose {g.LooseDepth(foot.x, foot.y):0.00} m, packed {g.SnowDepth(foot.x, foot.y) - g.LooseDepth(foot.x, foot.y):0.00} m");
 
-            recording = true; frameN = 0; captions.Clear(); lastCap = ""; Time.captureDeltaTime = 1f / 30f;
+            camAt = Vector3.zero; worstOver = 0f; recording = true; frameN = 0; captions.Clear(); lastCap = ""; Time.captureDeltaTime = 1f / 30f;
             yield return Watch(1f, "Survival_One, a slope: 9 lays a felled trunk in the hands (debug)");
             rig.Length = 5f; rig.Radius = 0.14f; yield return Tap(Key.Digit9);
             Log($"trunk: {rig.T.Length:0.0} m, {rig.T.Kg:0} kg");
@@ -197,6 +217,7 @@ namespace GE.Survival.Haul.EditorTools
             yield return Turn(-up, 2f);
             yield return Walk(-up, 12f, 25f, "DOWN the slope (it comes after you)");
             yield return Watch(4f, "stop: does it come on by itself?");
+            Log($"worst 0.4 s window: the trunk ran {worstOver:0.00} m/s faster than the body");
             var t = rig.T; Log($"after: trunk {rig.Last.Word}, lost grips {rig.LostGrips}, groove pushed {rig.Snow.Pushed:0.00} m3, pressed {rig.Snow.Pressed:0.00} m3, shelter cells {rig.Snow.ShelterCells}");
             recording = false; Time.captureDeltaTime = 0f;
             System.IO.File.WriteAllLines(Frames + "captions.txt", captions);
