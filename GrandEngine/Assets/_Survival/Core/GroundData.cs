@@ -44,14 +44,18 @@ namespace GE.Survival.Core
     public struct CellEdit
     {
         public float Ground; // metres added to the ground height (negative = dug)
-        public float Snow;   // metres added to the snow depth (negative = cleared)
+        public float Snow;   // metres added to the snow depth (negative = cleared); GroundData: now - generated, never below zero snow
         public float Ice;    // metres added to the ice thickness (negative = broken)
         public float Packed; // metres of the snow here that are packed firm (trodden); never more than the snow (S0-MOVE-2; in world saves since S0-MOVE-3)
         public bool IsEmpty => Ground == 0f && Snow == 0f && Ice == 0f && Packed == 0f;
     }
 
     // A grid of ground cells. Each sample point (i, j) sits at Origin + (i, j) * Cell in world x, z and carries:
-    // ground height, snow depth, ground kind and ice thickness from the generator, plus a separate sparse layer of the player's edits.
+    // ground height, ground kind and ice thickness from the generator, plus a separate sparse layer of the player's ground/ice edits.
+    // S0-SNOW-MERGE step 1: the snow is ONE dense layer per point, two numbers in metres: Loose (soft, on top) and Packed (firm,
+    // under it). Snow depth = Loose + Packed. New snow is always loose; taking snow away takes loose first, then packed; packing
+    // turns loose into packed. Feet, shovel, snowfall and drift all write this one layer. The generated depth is kept apart
+    // (BaseSnowAt) so EditAt/Edits can still report the snow change as CellEdit.Snow/Packed (saves, tests, debug).
     // A point may also hold still water (a lake) at a level above its ground: with ice at least MinWalkIce thick the walked surface
     // is the ice top (the water level); without it the surface is the lake bed (you fall in).
     // Heights are real world y. Between sample points the heights are bilinear; kind is the nearest point.
@@ -59,13 +63,16 @@ namespace GE.Survival.Core
     {
         public const float MinWalkIce = 0.05f;
         public const float NoWater = -1e6f;
+        const float SnowEps = 1e-5f; // a snow change smaller than this is "no change" in the edit view
         public readonly float Cell;
         public readonly int Nx, Nz;
         public readonly Vector2 Origin;
 
-        readonly float[] ground, snow, ice, water;
+        readonly float[] ground, snowGen, ice, water;
+        readonly float[] loose, packed; // the one snow layer (S0-SNOW-MERGE)
         readonly GroundKind[] kind;
-        readonly Dictionary<int, CellEdit> edits = new Dictionary<int, CellEdit>();
+        readonly Dictionary<int, CellEdit> groundEdits = new Dictionary<int, CellEdit>(); // Ground and Ice only
+        readonly EditView view;
 
         // (i, j) of a cell whose effective values changed through an edit
         public event Action<int, int> CellChanged;
@@ -75,8 +82,11 @@ namespace GE.Survival.Core
             if (nx < 2 || nz < 2) throw new ArgumentException("a ground grid needs at least 2 x 2 points");
             if (cell <= 0f) throw new ArgumentException("cell size must be positive");
             Origin = origin; Nx = nx; Nz = nz; Cell = cell;
-            ground = new float[nx * nz]; snow = new float[nx * nz]; ice = new float[nx * nz]; kind = new GroundKind[nx * nz];
-            water = new float[nx * nz]; for (int n = 0; n < water.Length; n++) water[n] = NoWater;
+            int n = nx * nz;
+            ground = new float[n]; snowGen = new float[n]; ice = new float[n]; kind = new GroundKind[n];
+            loose = new float[n]; packed = new float[n];
+            water = new float[n]; for (int k = 0; k < n; k++) water[k] = NoWater;
+            view = new EditView(this);
         }
 
         public float SizeX => (Nx - 1) * Cell;
@@ -85,16 +95,17 @@ namespace GE.Survival.Core
         public bool InRange(int i, int j) => i >= 0 && j >= 0 && i < Nx && j < Nz;
         public Vector3 PointAt(int i, int j) => new Vector3(Origin.x + i * Cell, SurfaceAt(i, j), Origin.y + j * Cell);
 
-        // ---- the generator writes the base layer ----
+        // ---- the generator writes the base layer (the snow starts all loose) ----
         public void SetGenerated(int i, int j, float groundY, float snowDepth, GroundKind k, float iceThickness = 0f)
         {
-            int n = Index(i, j); ground[n] = groundY; snow[n] = Mathf.Max(0f, snowDepth); kind[n] = k; ice[n] = Mathf.Max(0f, iceThickness);
+            int n = Index(i, j); ground[n] = groundY; kind[n] = k; ice[n] = Mathf.Max(0f, iceThickness);
+            float s = Mathf.Max(0f, snowDepth); snowGen[n] = s; loose[n] = s; packed[n] = 0f;
         }
 
-        // ---- per point, base + edit ----
-        public float GroundAt(int i, int j) { int n = Index(i, j); return edits.TryGetValue(n, out var e) ? ground[n] + e.Ground : ground[n]; }
-        public float SnowAt(int i, int j) { int n = Index(i, j); return Mathf.Max(0f, edits.TryGetValue(n, out var e) ? snow[n] + e.Snow : snow[n]); }
-        public float IceAt(int i, int j) { int n = Index(i, j); return Mathf.Max(0f, edits.TryGetValue(n, out var e) ? ice[n] + e.Ice : ice[n]); }
+        // ---- per point ----
+        public float GroundAt(int i, int j) { int n = Index(i, j); return groundEdits.TryGetValue(n, out var e) ? ground[n] + e.Ground : ground[n]; }
+        public float SnowAt(int i, int j) { int n = Index(i, j); return loose[n] + packed[n]; }
+        public float IceAt(int i, int j) { int n = Index(i, j); return Mathf.Max(0f, groundEdits.TryGetValue(n, out var e) ? ice[n] + e.Ice : ice[n]); }
         public void SetWater(int i, int j, float level) => water[Index(i, j)] = level;
         public float WaterAt(int i, int j) => water[Index(i, j)];
         public bool HasWater(int i, int j) { float w = water[Index(i, j)]; return w > GroundAt(i, j); }
@@ -105,9 +116,9 @@ namespace GE.Survival.Core
             if (w > g) return IceAt(i, j) >= MinWalkIce ? w + SnowAt(i, j) : g;
             return g + SnowAt(i, j);
         }
-        // packed (firm) and loose snow (S0-MOVE-2): packed is the bottom part of the snow, loose the rest on top
-        public float PackedAt(int i, int j) { int n = Index(i, j); return edits.TryGetValue(n, out var e) && e.Packed > 0f ? Mathf.Min(e.Packed, SnowAt(i, j)) : 0f; }
-        public float LooseAt(int i, int j) => Mathf.Max(0f, SnowAt(i, j) - PackedAt(i, j));
+        // packed (firm) and loose snow: packed is the bottom part of the snow, loose the rest on top
+        public float PackedAt(int i, int j) => packed[Index(i, j)];
+        public float LooseAt(int i, int j) => loose[Index(i, j)];
         // what holds a body up: the surface minus the loose snow (open water: the lake bed, as SurfaceAt)
         public float FirmAt(int i, int j)
         {
@@ -117,29 +128,121 @@ namespace GE.Survival.Core
         }
         public GroundKind KindAt(int i, int j) => kind[Index(i, j)];
         public float BaseGroundAt(int i, int j) => ground[Index(i, j)];
-        public float BaseSnowAt(int i, int j) => snow[Index(i, j)];
+        public float BaseSnowAt(int i, int j) => snowGen[Index(i, j)];
         public float BaseIceAt(int i, int j) => ice[Index(i, j)];
 
-        // ---- the player's changes (a separate layer) ----
-        public IReadOnlyDictionary<int, CellEdit> Edits => edits;
-        public void ChangeGround(int i, int j, float delta) => Edit(i, j, e => { e.Ground += delta; return e; });
-        public void ChangeSnow(int i, int j, float delta) => Edit(i, j, e => { e.Snow += delta; return e; });
-        public void ChangeIce(int i, int j, float delta) => Edit(i, j, e => { e.Ice += delta; return e; });
-        public void ChangePacked(int i, int j, float delta) => Edit(i, j, e => { e.Packed = Mathf.Max(0f, e.Packed + delta); return e; });
-        // the player's edit at a point (empty if none)
-        public CellEdit EditAt(int i, int j) => InRange(i, j) && edits.TryGetValue(Index(i, j), out var e) ? e : default;
-        public void SetEdit(int i, int j, CellEdit e) => Edit(i, j, _ => e);
-        public void ClearEdits()
+        // ---- the snow layer: every write goes through here (one event per point) ----
+        // add new snow (loose, on top); negative takes loose first, then packed. Returns metres actually added (< 0 when taken).
+        public float AddSnow(int i, int j, float delta)
         {
-            var keys = new List<int>(edits.Keys); edits.Clear();
-            foreach (var n in keys) CellChanged?.Invoke(n % Nx, n / Nx);
+            if (!InRange(i, j) || delta == 0f) return 0f;
+            int n = Index(i, j); float was = loose[n] + packed[n];
+            SnowDelta(n, delta);
+            CellChanged?.Invoke(i, j);
+            return loose[n] + packed[n] - was;
         }
-        void Edit(int i, int j, Func<CellEdit, CellEdit> f)
+        // press `take` m of loose snow into packed snow `keep` x as thick (0..1; 1 = no squeeze). Returns m of loose pressed.
+        public float PackSnow(int i, int j, float take, float keep)
+        {
+            if (!InRange(i, j) || take <= 0f) return 0f;
+            int n = Index(i, j); take = Mathf.Min(take, loose[n]); if (take <= 0f) return 0f;
+            loose[n] -= take; packed[n] += take * Mathf.Clamp01(keep);
+            CellChanged?.Invoke(i, j);
+            return take;
+        }
+        // set both parts at once (the saves, the debug tools)
+        public void SetSnow(int i, int j, float looseM, float packedM)
         {
             if (!InRange(i, j)) return;
-            int n = Index(i, j); edits.TryGetValue(n, out var e); e = f(e);
-            if (e.IsEmpty) edits.Remove(n); else edits[n] = e;
+            int n = Index(i, j); loose[n] = Mathf.Max(0f, looseM); packed[n] = Mathf.Max(0f, packedM);
             CellChanged?.Invoke(i, j);
+        }
+        // the raw layer, for bulk rules on a region (drift, born-drifted). Whoever writes it calls MarkSnowChanged on the area.
+        public float[] LooseLayer => loose;
+        public float[] PackedLayer => packed;
+        public void MarkSnowChanged(int i0, int j0, int i1, int j1)
+        {
+            if (CellChanged == null) return;
+            i0 = Mathf.Max(0, i0); j0 = Mathf.Max(0, j0); i1 = Mathf.Min(Nx - 1, i1); j1 = Mathf.Min(Nz - 1, j1);
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) CellChanged(i, j);
+        }
+        void SnowDelta(int n, float delta)
+        {
+            if (delta > 0f) { loose[n] += delta; return; }
+            float take = -delta, fromLoose = Mathf.Min(loose[n], take);
+            loose[n] -= fromLoose; take -= fromLoose;
+            if (take > 0f) packed[n] = Mathf.Max(0f, packed[n] - take);
+        }
+
+        // ---- the player's changes, as one CellEdit per point (ground/ice: a sparse layer; snow: now vs generated) ----
+        // Edits is a view: Count and enumeration scan the grid (debug, saves, tests only, never per frame); lookups are O(1).
+        public IReadOnlyDictionary<int, CellEdit> Edits => view;
+        public void ChangeGround(int i, int j, float delta) => EditGround(i, j, e => { e.Ground += delta; return e; });
+        public void ChangeSnow(int i, int j, float delta) => AddSnow(i, j, delta);
+        public void ChangeIce(int i, int j, float delta) => EditGround(i, j, e => { e.Ice += delta; return e; });
+        // more or less of the snow here packed (the snow depth stays): packed is taken from / given back to the loose part
+        public void ChangePacked(int i, int j, float delta)
+        {
+            if (!InRange(i, j) || delta == 0f) return;
+            int n = Index(i, j); float total = loose[n] + packed[n];
+            float p = Mathf.Clamp(packed[n] + delta, 0f, total); packed[n] = p; loose[n] = total - p;
+            CellChanged?.Invoke(i, j);
+        }
+        // the player's edit at a point (empty if none)
+        public CellEdit EditAt(int i, int j) => InRange(i, j) ? EditOf(Index(i, j)) : default;
+        // set a point to base + e: Ground/Ice as before; the snow to max(0, base + e.Snow) with e.Packed of it packed
+        public void SetEdit(int i, int j, CellEdit e)
+        {
+            if (!InRange(i, j)) return;
+            int n = Index(i, j);
+            var ge = new CellEdit { Ground = e.Ground, Ice = e.Ice };
+            if (ge.IsEmpty) groundEdits.Remove(n); else groundEdits[n] = ge;
+            float total = Mathf.Max(0f, snowGen[n] + e.Snow), p = Mathf.Clamp(e.Packed, 0f, total);
+            packed[n] = p; loose[n] = total - p;
+            CellChanged?.Invoke(i, j);
+        }
+        // back to what the generator made (O(grid): Play start, tests)
+        public void ClearEdits()
+        {
+            var keys = new List<int>(groundEdits.Keys); groundEdits.Clear();
+            var hit = new HashSet<int>(keys);
+            for (int n = 0; n < loose.Length; n++)
+                if (packed[n] != 0f || loose[n] != snowGen[n]) { loose[n] = snowGen[n]; packed[n] = 0f; hit.Add(n); }
+            foreach (var n in hit) CellChanged?.Invoke(n % Nx, n / Nx);
+        }
+        void EditGround(int i, int j, Func<CellEdit, CellEdit> f)
+        {
+            if (!InRange(i, j)) return;
+            int n = Index(i, j); groundEdits.TryGetValue(n, out var e); e = f(e); e.Snow = 0f; e.Packed = 0f;
+            if (e.IsEmpty) groundEdits.Remove(n); else groundEdits[n] = e;
+            CellChanged?.Invoke(i, j);
+        }
+        CellEdit EditOf(int n)
+        {
+            groundEdits.TryGetValue(n, out var e);
+            float ds = loose[n] + packed[n] - snowGen[n];
+            e.Snow = Mathf.Abs(ds) < SnowEps ? 0f : ds;
+            e.Packed = packed[n] < SnowEps ? 0f : packed[n];
+            return e;
+        }
+        bool Edited(int n) => groundEdits.ContainsKey(n) || packed[n] >= SnowEps || Mathf.Abs(loose[n] + packed[n] - snowGen[n]) >= SnowEps;
+
+        sealed class EditView : IReadOnlyDictionary<int, CellEdit>
+        {
+            readonly GroundData d;
+            public EditView(GroundData d) { this.d = d; }
+            public CellEdit this[int key] => TryGetValue(key, out var e) ? e : throw new KeyNotFoundException();
+            public IEnumerable<int> Keys { get { for (int n = 0; n < d.loose.Length; n++) if (d.Edited(n)) yield return n; } }
+            public IEnumerable<CellEdit> Values { get { foreach (var n in Keys) yield return d.EditOf(n); } }
+            public int Count { get { int c = 0; for (int n = 0; n < d.loose.Length; n++) if (d.Edited(n)) c++; return c; } }
+            public bool ContainsKey(int key) => key >= 0 && key < d.loose.Length && d.Edited(key);
+            public bool TryGetValue(int key, out CellEdit value)
+            {
+                if (ContainsKey(key)) { value = d.EditOf(key); return true; }
+                value = default; return false;
+            }
+            public IEnumerator<KeyValuePair<int, CellEdit>> GetEnumerator() { foreach (var n in Keys) yield return new KeyValuePair<int, CellEdit>(n, d.EditOf(n)); }
+            System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
         }
 
         // ---- world queries ----
