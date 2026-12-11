@@ -370,9 +370,10 @@ namespace GE.Survival.FireScene.EditorTools
         static void Show(Burn b, FireView v, Vector3 at, OneRig one, float dt)
         {
             float wet = 0f, kg = b.WoodKg; foreach (var p in b.Pieces) wet += p.Wet * p.Kg; wet = kg > 0f ? wet / kg : 0f;
-            v.Show(b.Looks(B0), b.Kw, b.Pieces.Count, wet, kg, at, one.Snow.WindToward, b.WindAtFire, dt, b.LitCount, b.Fading, b.WaterKg);
+            v.Show(b.Looks(B0), b.Kw, b.Pieces.Count, wet, kg, at, windOv >= 0f ? windDirOv : one.Snow.WindToward, windOv >= 0f ? windOv : b.WindAtFire, dt, b.LitCount, b.Fading, b.WaterKg);
         }
         static BurnSettings B0; static bool teepeeSet;
+        static float windOv = -1f; static Vector2 windDirOv;   // the wind the view is shown (stills at set winds; -1 = the fire's own)
 
         // -flameSet teepee (director 12-12, reference teepee_bonfire_in_snow): a small fire in 55 cm of snow, then sticks put on
         // one a second (twig, branch, log, branch) to 30; stills at 5/10/20/30 by dusk, licks on a piece just put on (0.1/0.4/0.8 s),
@@ -438,6 +439,21 @@ namespace GE.Survival.FireScene.EditorTools
                 foreach (var (T, tn) in new[] { (Tdusk, "dusk"), (Tday, "day") })
                 { yield return ShootAt($"teepee_30_{tag}_{tn}_close", T, 0); yield return ShootAt($"teepee_30_{tag}_{tn}_6m", T, 1); yield return ShootAt($"teepee_30_{tag}_{tn}_player3m", T, 2); yield return ShootAt($"teepee_30_{tag}_{tn}_down70", T, 3); }
             }
+            // WIND (director 12-12): 0, 3, 8 m/s at the fire, across the view (from the side) and along it (blowing away from the eye)
+            foreach (float ms in new[] { 0f, 3f, 8f })
+                foreach (var (dir, dn) in new[] { (yaw * Vector3.right, "side"), (yaw * Vector3.forward, "along") })
+                {
+                    windOv = ms; windDirOv = new Vector2(dir.x, dir.z);
+                    yield return ShootAt($"teepee_30_wind{ms:0}_{dn}_dusk", Tdusk, 2);
+                }
+            windOv = -1f;
+            // THE PIT (director 12-12: the player digs it): the snow dug out 1.6 m across down to the ground (the sheet takes it out the
+            // way the shovel does: snow off the grid), the fire on the pit floor
+            { var c = new Vector2(at.x, at.z); field.Melt(c.x, c.y, 1.6f, 1f); Show(b, v, S0(), one, 0f); yield return null;   // 1.6 m radius: the 0.5 m snow grid shows no smaller hole
+              Log("dug_pit"); yield return ShootAt("teepee_30_dugpit_dusk_close", Tdusk, 0); yield return ShootAt("teepee_30_dugpit_dusk_player3m", Tdusk, 2); yield return ShootAt("teepee_30_dugpit_day_player3m", Tday, 2);
+              D.Nearest(at.x, at.z, out int ci, out int cj); int rr = Mathf.CeilToInt(2f / D.Cell);   // the snow back for the run below
+              for (int j = cj - rr; j <= cj + rr; j++) for (int i = ci - rr; i <= ci + rr; i++) { float add = 0.7f - field.DepthOf(D.Index(i, j)); if (add > 0f) D.AddSnow(i, j, add); }
+              field.WriteAll(); }
             // burned on (no more wood) until the snow under it is gone, or 10 minutes
             float waited = 0f; while (Depth(0f) > 0.02f && waited < 600f) { Step(10f); waited += 10f; }
             Show(b, v, S0(), one, 0f); yield return null; Log($"pit_after_{waited:0}s");
