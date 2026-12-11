@@ -75,6 +75,7 @@ namespace GE.Survival.Snow
             WinX0 = x0; WinZ0 = z0; haveWindow = true; WindowMoves++;
             Drift.OpenXMin = x0 > 0; Drift.OpenXMax = x0 + wx < LatticeX; Drift.OpenZMin = z0 > 0; Drift.OpenZMax = z0 + wz < LatticeZ;
             for (int z = 0; z < wz; z++) for (int x = 0; x < wx; x++) CatchUp(x0 + x, z0 + z, 0f);
+            SendMarks();
             foreach (var w in walls) RasterWall(w);
         }
 
@@ -83,6 +84,27 @@ namespace GE.Survival.Snow
         {
             i0 = lx * K; j0 = lz * K; i1 = Mathf.Min(i0 + K, Data.Nx); j1 = Mathf.Min(j0 + K, Data.Nz);
         }
+
+        // ---- PERF-1: the band and catch-up redraws, sent once per step ----
+        // A drift step touches each band cell several times (its catch-up, the supply sum, the take or give); each touch used to
+        // mark its points. Now a touched lattice cell is queued once and the queue is sent when the step is done (or, outside a
+        // step, at the end of the call). The snow itself is written at once, as before: this is the redraw only.
+        bool[] queued; readonly List<int> queue = new List<int>();
+        void MarkLater(int c)
+        {
+            if (queued == null) queued = new bool[LatticeX * LatticeZ];
+            if (queued[c]) return; queued[c] = true; queue.Add(c);
+        }
+        void SendMarks()
+        {
+            for (int k = 0; k < queue.Count; k++)
+            {
+                int c = queue[k]; queued[c] = false;
+                Points(c % LatticeX, c / LatticeX, out int i0, out int j0, out int i1, out int j1); Data.MarkSnowChanged(i0, j0, i1 - 1, j1 - 1);
+            }
+            queue.Clear();
+        }
+        public int MarksWaiting => queue.Count;
 
         // ---- snowfall outside the window: catch up ----
         // bring lattice cell (lx, lz) up to date if it is at least `min` m behind. Returns true if it changed.
@@ -100,7 +122,7 @@ namespace GE.Survival.Snow
                 int n = Data.Index(i, j); if (wallPoint[n] || PointSlopeTan(i, j) >= holdTan) continue;
                 loose[n] += add;
             }
-            Data.MarkSnowChanged(i0, j0, i1 - 1, j1 - 1); CaughtUp++;
+            MarkLater(c); CaughtUp++;
             return true;
         }
         float PointSlopeTan(int i, int j)
@@ -119,6 +141,7 @@ namespace GE.Survival.Snow
                 if (InWindow(lx, lz)) continue;
                 if (CatchUp(lx, lz, min)) done++;
             }
+            if (!Stepping) SendMarks();
             return done;
         }
         public bool InWindow(int lx, int lz) => lx >= WinX0 && lz >= WinZ0 && lx < WinX0 + Drift.Nx && lz < WinZ0 + Drift.Nz;
@@ -219,7 +242,7 @@ namespace GE.Survival.Snow
                 else
                 {
                     WriteRow(srow); EdgeLine(srow, srow == d.Nz - 1); units--;
-                    if (++srow >= d.Nz) stage = Stage.Idle;
+                    if (++srow >= d.Nz) { stage = Stage.Idle; SendMarks(); }
                 }
             }
             return stage == Stage.Idle;
@@ -275,7 +298,7 @@ namespace GE.Survival.Snow
                 float ratio = sum > 0f ? (sum - take) / sum : 0f;
                 for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (!wallPoint[n]) loose[n] *= ratio; }
             }
-            if (mark) Data.MarkSnowChanged(i0, j0, i1 - 1, j1 - 1);
+            if (mark) MarkLater(lz * LatticeX + lx);
             return moved;
         }
         // the loose snow of lattice cell (lx, lz): its sum over the open points (m x points) and how many open points
@@ -316,36 +339,43 @@ namespace GE.Survival.Snow
         void SupplyLine(int z, bool last)
         {
             var d = Drift;
-            if (upX) { bandSum = 0f; bandPoints = 0; BandX(z, -ssx, SumBand); supX[z] = bandSum / (K * K); }
-            if (upZ) for (int x = z; x < d.Nx && (x == z || last); x++) { bandSum = 0f; bandPoints = 0; BandZ(x, -ssz, SumBand); supZ[x] = bandSum / (K * K); }
+            if (upX) { bandSum = 0f; bandPoints = 0; BandX(z, -ssx, SumBandF); supX[z] = bandSum / (K * K); }
+            if (upZ) for (int x = z; x < d.Nx && (x == z || last); x++) { bandSum = 0f; bandPoints = 0; BandZ(x, -ssz, SumBandF); supZ[x] = bandSum / (K * K); }
         }
 
         // write: take what came in from the upwind band (by shares of what each cell holds), spread what went out over the downwind band
         void EdgeLine(int z, bool last)
         {
             var d = Drift;
-            if (d.StepInX && d.InX[z] > 0f) Take(d.InX[z], f => BandX(z, -ssx, f));
-            if (d.OutX[z] > 0f) Give(d.OutX[z], f => BandX(z, ssx, f));
+            if (d.StepInX && d.InX[z] > 0f) Take(d.InX[z], true, z, -ssx);
+            if (d.OutX[z] > 0f) Give(d.OutX[z], true, z, ssx);
             for (int x = z; x < d.Nx && (x == z || last); x++)
             {
-                if (d.StepInZ && d.InZ[x] > 0f) Take(d.InZ[x], f => BandZ(x, -ssz, f));
-                if (d.OutZ[x] > 0f) Give(d.OutZ[x], f => BandZ(x, ssz, f));
+                if (d.StepInZ && d.InZ[x] > 0f) Take(d.InZ[x], false, x, -ssz);
+                if (d.OutZ[x] > 0f) Give(d.OutZ[x], false, x, ssz);
             }
         }
+        // PERF-1 (e): the band walks take cached delegates, not new closures each row (they allocated every frame in wind)
+        System.Action<int, int> sumBandF, takeF, giveF; float takeShare, giveEach;
+        System.Action<int, int> SumBandF => sumBandF ?? (sumBandF = SumBand);
+        void Band(bool xAxis, int k, int side, System.Action<int, int> f) { if (xAxis) BandX(k, side, f); else BandZ(k, side, f); }
         // amount: m of depth of one drift cell (x K x K points of snow)
-        void Take(float amount, System.Action<System.Action<int, int>> cells)
+        void Take(float amount, bool xAxis, int k, int side)
         {
             float mass = amount * K * K;
-            bandSum = 0f; bandPoints = 0; cells(SumBand);
+            bandSum = 0f; bandPoints = 0; Band(xAxis, k, side, SumBandF);
             if (bandSum <= 0f) { Shortfall += amount; return; }
-            float share = Mathf.Min(1f, mass / bandSum); if (mass > bandSum) Shortfall += (mass - bandSum) / (K * K);
-            cells((lx, lz) => { float m = LooseSum(lx, lz, out int c); if (m > 0f && c > 0) AddToCell(lx, lz, -m / c * share, true); });
+            takeShare = Mathf.Min(1f, mass / bandSum); if (mass > bandSum) Shortfall += (mass - bandSum) / (K * K);
+            if (takeF == null) takeF = (lx, lz) => { float m = LooseSum(lx, lz, out int c); if (m > 0f && c > 0) AddToCell(lx, lz, -m / c * takeShare, true); };
+            Band(xAxis, k, side, takeF);
         }
-        void Give(float amount, System.Action<System.Action<int, int>> cells)
+        void Give(float amount, bool xAxis, int k, int side)
         {
-            bandSum = 0f; bandPoints = 0; cells(SumBand);
+            bandSum = 0f; bandPoints = 0; Band(xAxis, k, side, SumBandF);
             if (bandPoints == 0) { Shortfall += amount; return; }
-            float each = amount * K * K / bandPoints; cells((lx, lz) => AddToCell(lx, lz, each, true));
+            giveEach = amount * K * K / bandPoints;
+            if (giveF == null) giveF = (lx, lz) => AddToCell(lx, lz, giveEach, true);
+            Band(xAxis, k, side, giveF);
         }
 
         // ---- feet, shovel, fire (the layer, at once) ----
@@ -380,10 +410,18 @@ namespace GE.Survival.Snow
         }
 
         // melt `m` of snow inside radius r (soft over the last 30 %); returns m3 melted
+        // PERF-1: written quietly, then its box marked once (the chunks redraw it once it has moved past their threshold: fresh
+        // snow landing on the melted patch and melting again every step no longer rebuilds the fire's chunk every step)
         public float Melt(float x, float z, float r, float m)
         {
-            float vol = 0f, a = Data.Cell * Data.Cell;
-            ForDisc(x, z, r, (i, j, n, w) => { float t = Mathf.Min(DepthOf(n), m * Mathf.Clamp01(w / 0.3f)); if (t > 0f) vol -= Data.AddSnow(i, j, -t) * a; });
+            float vol = 0f, a = Data.Cell * Data.Cell; int i0 = int.MaxValue, j0 = int.MaxValue, i1 = -1, j1 = -1;
+            ForDisc(x, z, r, (i, j, n, w) =>
+            {
+                float t = Mathf.Min(DepthOf(n), m * Mathf.Clamp01(w / 0.3f)); if (t <= 0f) return;
+                vol -= Data.AddSnowQuiet(i, j, -t) * a;
+                if (i < i0) i0 = i; if (j < j0) j0 = j; if (i > i1) i1 = i; if (j > j1) j1 = j;
+            });
+            if (i1 >= 0) Data.MarkSnowChanged(i0, j0, i1, j1);
             return vol;
         }
 
