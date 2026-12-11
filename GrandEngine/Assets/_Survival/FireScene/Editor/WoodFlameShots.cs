@@ -94,8 +94,14 @@ namespace GE.Survival.FireScene.EditorTools
                 foreach (var fv in Object.FindObjectsByType<FireView>(FindObjectsInactive.Exclude)) foreach (Transform c in fv.transform)
                 { if (c.name == "Tongue" && c.gameObject.activeSelf) card = Mathf.Max(card, c.localScale.y / 1.4f); if (c.name == "Coals" && c.gameObject.activeSelf) coals = true; }
                 Log(g == null ? $"{name}_{tag}: no fire" :
-                    $"{name}_{tag}: wind {r.WindMs:0.0} m/s, {g.Kw:0.0} kW ({g.EmberKw:0.0} embers), look.FlameM {g.FlameM:0.00} m, tallest flame drawn {card:0.00} m, burning {g.Burning}/{g.Segs} segments, {g.Pieces} pieces, wood {g.WoodKg:0.0} kg, coal disc {(coals ? "SHOWN" : "gone")}");
+                    $"{name}_{tag}: wind {r.WindMs:0.0} m/s, {g.Kw:0.0} kW ({g.EmberKw:0.0} embers), look.FlameM {g.FlameM:0.00} m, tallest flame drawn {card:0.00} m, burning {g.Burning}/{g.Segs} segments, {g.Pieces} pieces, wood {g.WoodKg:0.0} kg, coal disc {(coals ? "SHOWN" : "gone")}, daylight {FireView.WoodDay():0.00}");
                 yield return d.Grab(Dir + name + "_" + tag + ".png");
+            }
+            if (build == Campfire)
+            {   // as the director sees it: the player's own third-person camera, standing 2 m from the fire facing it, day, calm
+                d.Pose = null; Wind(o, 0f); Day(o, false); o.Move.Place(at - fwd * 2f, Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg - 28f);   // turned a little so the fire sits right of the body
+                yield return Frames(45); Log($"{name}_thirdperson_day_calm: the player's camera at {Vector3.Distance(d.Cam.transform.position, at):0.0} m from the fire, {Vector3.Angle(d.Cam.transform.forward, Vector3.down):0} deg from straight down, daylight {FireView.WoodDay():0.00}");
+                yield return d.Grab(Dir + name + "_thirdperson_day_calm.png");
             }
             d.Pose = null; walking = false; r.Hands.Clear();
         }
@@ -148,7 +154,7 @@ namespace GE.Survival.FireScene.EditorTools
         static void Embers(WoodFireRig r, Vector3 at, Vector3 fwd)
         {
             Campfire(r, at, fwd);
-            foreach (var p in r.W.Pieces) { if (Vector3.Distance(p.Mid, at) > 0.6f) continue; for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; g.S = SegState.Ember; g.Heat = 0.9f; g.Kg = 0.12f * g.Kg0; g.Charred = true; p.S[i] = g; } }
+            foreach (var p in r.W.Pieces) { if (Vector3.Distance(p.Mid, at) > 0.6f) continue; for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; g.S = SegState.Ember; g.Heat = 0.9f; g.Kg = 0.12f * g.Kg0; g.Water = 0f; g.Charred = true; p.S[i] = g; } }
         }
         // a torch: a stick lit at one end in the hand
         static void Torch(WoodFireRig r, Vector3 at, Vector3 fwd)

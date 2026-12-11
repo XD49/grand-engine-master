@@ -8,6 +8,22 @@ namespace GE.Survival.FireScene
     // is by gap; this only has to find the same segments again).
     public static class WoodFlames
     {
+        // FIRE-VIEW-W 2 (Lead 12-12): burning wood is dark char with an orange-red glow, brightest where it touches other burning wood
+        // (the heat it takes from other pieces), never yellow-white; by day the glow is turned down so the wood still reads as wood.
+        // Embers a deeper red that breathes with their heat. col comes in as the rig's wood/char/ash colour (charred when burning).
+        static readonly Color Burning = new Color(1f, 0.3f, 0.06f), EmberC = new Color(0.85f, 0.13f, 0.025f), Heating = new Color(0.8f, 0.2f, 0.03f);
+        public static Color Glow(in WoodSeg s, float flick, ref Color col)
+        {
+            float day = Mathf.Lerp(1f, 0.5f, FireView.Dayness());
+            switch (s.S)
+            {
+                case SegState.Burning: { float touch = Mathf.Clamp01(s.QOther / 1.5f); col *= 0.6f; return Burning * (0.22f + 0.55f * touch) * flick * day; }
+                case SegState.Ember: return EmberC * (0.3f + 0.9f * Mathf.Clamp01(s.Heat)) * flick * day;
+                case SegState.Cold: return s.Heat > 0.6f ? Heating * (s.Heat - 0.6f) * 1.5f * day : Color.black;
+                default: return Color.black;
+            }
+        }
+
         public static void FeetOf(WoodFire w, WoodGroup g, FireView v)
         {
             v.OnWood = true; v.Feet.Clear();

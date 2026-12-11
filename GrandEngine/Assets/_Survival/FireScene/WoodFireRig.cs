@@ -306,9 +306,7 @@ namespace GE.Survival.FireScene
                     float scorch = s.S == SegState.Cold ? Mathf.Clamp01(s.Heat) * 0.7f + (s.Charred ? 0.5f : 0f) : 1f;
                     var col = s.S == SegState.Ash ? Ash : Color.Lerp(wood, Char, Mathf.Clamp01(scorch));
                     float flick = 0.75f + 0.5f * Mathf.PerlinNoise(t * 4f, p.Id * 1.7f + i);
-                    var em = s.S == SegState.Burning ? new Color(1f, 0.42f, 0.1f) * 2.2f * flick
-                           : s.S == SegState.Ember ? new Color(0.9f, 0.16f, 0.03f) * (0.6f + 1.2f * Mathf.Clamp01(s.Heat)) * flick
-                           : s.S == SegState.Cold && s.Heat > 0.6f ? new Color(0.8f, 0.2f, 0.03f) * (s.Heat - 0.6f) * 1.5f : Color.black;
+                    var em = WoodFlames.Glow(s, flick, ref col);   // FIRE-VIEW-W 2 (Coder 4): the burning wood's look is the view's
                     mpb.SetColor(BaseId, col); mpb.SetColor(EmisId, em); tr.GetComponent<Renderer>().SetPropertyBlock(mpb);
                 }
             }

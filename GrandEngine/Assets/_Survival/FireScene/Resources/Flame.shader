@@ -14,6 +14,7 @@ Shader "GE/Survival/Flame"
         [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Dst", Float) = 10
         _Add ("Additive (fog fades to black)", Float) = 0
         _Scatter ("Air that eats light (0 clear .. 1 snowfall): no fog let through past 12-37 m", Range(0, 1)) = 0
+        _Soft ("Depth fade where the card meets the wood and snow, m (0 = off)", Float) = 0
     }
     SubShader
     {
@@ -26,17 +27,20 @@ Shader "GE/Survival/Flame"
             #pragma fragment frag
             #pragma multi_compile_fog
             #include "UnityCG.cginc"
-            sampler2D _MainTex; float4 _MainTex_ST; half4 _Color; float _Pierce, _Add, _Scatter;
+            sampler2D _MainTex; float4 _MainTex_ST; half4 _Color; float _Pierce, _Add, _Scatter, _Soft;
+            UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
             struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; };
-            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float dist : TEXCOORD1; };
+            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float dist : TEXCOORD1; float4 sp : TEXCOORD2; };
             v2f vert(appdata v)
             {
                 v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = TRANSFORM_TEX(v.uv, _MainTex);
-                o.dist = length(UnityObjectToViewPos(v.vertex.xyz)); return o;
+                o.dist = length(UnityObjectToViewPos(v.vertex.xyz)); o.sp = ComputeScreenPos(o.pos); COMPUTE_EYEDEPTH(o.sp.z); return o;
             }
             half4 frag(v2f i) : SV_Target
             {
                 half4 c = tex2D(_MainTex, i.uv) * _Color;
+                // FIRE-VIEW-W 2: soft where the card cuts into the wood or the snow (no hard line), as in FlameBody
+                if (_Soft > 0) { float scene = LinearEyeDepth(SAMPLE_DEPTH_TEXTURE_PROJ(_CameraDepthTexture, UNITY_PROJ_COORD(i.sp))); c.a *= saturate((scene - i.sp.z) / _Soft); }
                 float f = 1;
                 #if defined(FOG_LINEAR)
                     f = saturate(i.dist * unity_FogParams.z + unity_FogParams.w);
