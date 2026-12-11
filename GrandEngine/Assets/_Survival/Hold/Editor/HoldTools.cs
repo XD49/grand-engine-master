@@ -24,7 +24,7 @@ namespace GE.Survival.Hold.EditorTools
         public const string ScenePath = Root + "/Scenes/Survival_Hold.unity";
         const string OneDir = Root + "/One/Settings";
         const string Frames = "Logs/hold_frames/";
-        const string Stills = "../reports/playtest/2026-12-12_hold/";
+        const string Stills = "../reports/playtest/2026-12-12_hold2/";
         const int Wd = 1280, Ht = 720, Band = 120;
 
         [MenuItem("Survival/Make HOLD-A scene Survival_Hold")]
@@ -215,17 +215,17 @@ namespace GE.Survival.Hold.EditorTools
 
         // ---- what the take watches every frame while something is held ----
         static float maxGap, maxSpin, walkerPop, lastWalkerY, maxPullLift; static int gapFrames, seenCam;
-        static void ResetWatch() { maxGap = 0f; maxSpin = 0f; walkerPop = 0f; maxPullLift = 0f; gapFrames = 0; seenCam = 0; lastWalkerY = R.Player.transform.position.y; }
+        static void ResetWatch() { maxRoll = 0f; maxGap = 0f; maxSpin = 0f; walkerPop = 0f; maxPullLift = 0f; gapFrames = 0; seenCam = 0; lastWalkerY = R.Player.transform.position.y; }
         static void Watch()
         {
             var r = R; var m = r.Mover; var y = r.Player.transform.position.y;
             walkerPop = Mathf.Max(walkerPop, Mathf.Abs(y - lastWalkerY) - 0.06f); lastWalkerY = y;   // more than a normal step of the feet in one frame
             if (!m.Piece) return;
             float gap = Vector3.Distance(m.GripPoint, r.Hand); maxGap = Mathf.Max(maxGap, gap); gapFrames++;
-            maxSpin = Mathf.Max(maxSpin, Vector3.ProjectOnPlane(m.Piece.Body.angularVelocity, m.Piece.Axis).magnitude); maxPullLift = Mathf.Max(maxPullLift, m.LiftKg);
+            maxSpin = Mathf.Max(maxSpin, Vector3.ProjectOnPlane(m.Piece.Body.angularVelocity, m.Piece.Axis).magnitude); maxRoll = Mathf.Max(maxRoll, Mathf.Abs(Vector3.Dot(m.Piece.Body.angularVelocity, m.Piece.Axis))); maxPullLift = Mathf.Max(maxPullLift, m.LiftKg);
             var eye = r.Cam.transform.position; if (Vector3.Distance(m.Piece.NearestOnAxis(eye), eye) <= m.Piece.RadiusM + 0.35f) seenCam++;
         }
-        static string Watched() => $"grip gap max {maxGap:0.00} m, tumble max {maxSpin:0.0} rad/s (roll about its own axis not counted), lifted max {maxPullLift:0} kg, walker pops {Mathf.Max(0f, walkerPop):0.000} m, camera inside {seenCam} frames";
+        static string Watched() => $"grip gap max {maxGap:0.00} m, tumble max {maxSpin:0.0} rad/s, roll about its own axis max {maxRoll:0.0} rad/s, lifted max {maxPullLift:0} kg, walker pops {Mathf.Max(0f, walkerPop):0.000} m, camera inside {seenCam} frames";
 
         static HoldPiece Piece(string kind) { foreach (var p in R.Pieces) if (p.Kind == kind) return p; return null; }
         static int wrongTakes;
@@ -300,65 +300,81 @@ namespace GE.Survival.Hold.EditorTools
             r.One.SetWeatherNow(WeatherKind.Calm); r.One.Clock.Set(DayClock.DayS(r.One.DaySettings.clock) * 0.45f);
             yield return Tick(30);
             recording = true; frameN = 0; gameFrame = 0; captions.Clear(); Time.captureDeltaTime = 1f / 30f;
-            wrongTakes = 0; Log($"bench ready: {r.Pieces.Count} pieces, mover {r.Mover.Name}, rest {(r.RuleRest ? "b" : "a")}");
+            wrongTakes = 0; Log($"bench ready: {r.Pieces.Count} pieces, mover {r.Mover.Name}, rest {(r.RuleRest ? "b (default)" : "a")}");
             yield return FullGrab("00_bench");
 
-            // 1. each object by its end (walk a circle) and by its middle (swing-throw)
-            foreach (var kind in new[] { "twig", "stick", "branch", "log", "trunk" })
+            // 1. the light pieces: by the end (walk a circle), then by the middle and thrown with G
+            var flights = new List<string>();
+            foreach (var kind in new[] { "twig", "stick", "branch", "log" })
             {
                 var p = Piece(kind); if (!p) { Expect(false, kind + " on the bench"); continue; }
                 float endShare = Mathf.Min(0.08f / p.LengthM, 0.2f);
                 float endAlong = Vector3.Distance(p.A, R.Player.transform.position) < Vector3.Distance(p.B, R.Player.transform.position) ? endShare : 1f - endShare;
+                if (kind == "stick") { yield return ApproachAndAim(p, endAlong, "aim at the stick at the feet"); yield return Idle(0.3f); Log($"lit before F: {(R.Lit ? R.Lit.Kind : "nothing")} (want the stick)"); yield return FullGrab("01_lit_and_grip_mark"); }
                 yield return TakeAt(p, endAlong, "the " + kind + " by its end");
                 if (R.Mover.Piece != p) continue;
                 yield return Idle(0.6f);
-                float lifted0 = R.Mover.LiftKg; var c0 = p.transform.position;
-                if (kind == "trunk")
-                {
-                    // 2. drag the trunk 10 m by its end
-                    // along the pad (away from the ramp), so the drag stays on the flat
-                    var dir = R.At(0f, 0f) - R.At(0f, 1f); dir.y = 0f; dir.Normalize();
-                    var to = Feet + new Vector2(dir.x, dir.z) * 10f; var from = p.transform.position; R.Tethered = 0f; float t0 = Time.time;
-                    yield return WalkTo(to, 0.5f, "drag the trunk 10 m by its end", 40f);
-                    var moved = p.transform.position - from; moved.y = 0f;
-                    Log($"trunk dragged by its end: walker {(arrived ? "arrived" : "did NOT arrive")}, trunk moved {moved.magnitude:0.0} m in {Time.time - t0:0.0} s, still held {(R.Mover.Piece == p ? "yes" : "NO")}, the trunk held the walker back {R.Tethered:0.0} m, lifted {R.Mover.LiftKg:0} of {p.Mass:0} kg; {Watched()}");
-                    Expect(R.Mover.Piece == p && moved.magnitude > 8f, "the trunk dragged 10 m by its end");
-                    yield return FullGrab("10_trunk_dragged");
-                }
-                else
-                {
-                    doing = "walk a circle holding the " + kind + " by its end"; keys.Add(Key.W);
-                    for (int k = 0; k < 150; k++) { Turn(2.4f); Watch(); yield return Tick(); }
-                    keys.Remove(Key.W);
-                    Log($"{kind} by its end, walked a circle: lifted {R.Mover.LiftKg:0.##} of {p.Mass:0.##} kg; {Watched()}");
-                    if (kind == "branch") yield return FullGrab("01_branch_end_circle");
-                }
+                doing = "walk a circle holding the " + kind + " by its end"; keys.Add(Key.W); maxRoll = 0f;
+                for (int k = 0; k < 150; k++) { Turn(2.4f); Watch(); yield return Tick(); }
+                keys.Remove(Key.W);
+                Log($"{kind} by its end, walked a circle: lifted {R.Mover.LiftKg:0.##} of {p.Mass:0.##} kg; {Watched()}");
+                if (kind == "branch") yield return FullGrab("02_branch_end_circle");
                 yield return Tap(Key.F, "F: let go of the " + kind);
                 yield return Idle(1.5f);
 
-                // by the middle, then a swing-throw (quick turn, F half way)
+                // by the middle, then G: thrown down the pad (toward the start, open ground), aimed a little over the horizon
                 yield return TakeAt(p, 0.5f, "the " + kind + " in the middle");
                 if (R.Mover.Piece != p) continue;
-                yield return Idle(0.8f);
-                var cBefore = p.transform.position;
-                if (kind == "trunk")
+                yield return Idle(0.5f);
+                var away = R.At(0f, 0f) - R.At(0f, 1f); away.y = 0f; away.Normalize();
+                var aimPt = R.Player.transform.position + away * 8f + Vector3.up * 2.2f;
+                yield return FaceFromWalker(aimPt); yield return AimAt(aimPt, 1.0f); yield return Idle(0.4f);
+                var hand0 = R.Hand; ResetWatch();
+                yield return Tap(Key.G, "G: throw the " + kind);
+                var v = R.LastThrowV; float up = Mathf.Asin(Mathf.Clamp(v.normalized.y, -1f, 1f)) * Mathf.Rad2Deg;
+                if (kind == "log") yield return FullGrab("03_log_heave");
+                // where it first comes down (its lowest point at the ground), then where it stops
+                float until = Time.time + 6f; float first = -1f; var firm = (IFirmGround)R.One.Valley.Ground; int fr = 0;
+                while (Time.time < until && !p.Asleep)
                 {
-                    float rise = p.transform.position.y - c0.y;
-                    Log($"trunk in the middle: lifted {R.Mover.LiftKg:0} of {p.Mass:0} kg, its centre {(p.transform.position.y - cBefore.y):+0.00;-0.00} m (cannot be lifted there); {Watched()}");
-                    yield return FullGrab("11_trunk_middle");
-                    yield return Tap(Key.F, "F: let go of the trunk");
-                    continue;
+                    fr++; if (first < 0f && fr > 4) { float low = Mathf.Min(p.A.y, p.B.y) - p.RadiusM; var c = p.transform.position; if (low <= firm.FirmHeight(c.x, c.z) + 0.04f) first = Flat(c - hand0).magnitude; }
+                    yield return Tick();
                 }
-                doing = "swing-throw the " + kind; ResetWatch();
-                for (int k = 0; k < 14; k++) { Turn(-6f); Watch(); yield return Tick(); }
-                for (int k = 0; k < 10; k++) { Turn(18f); Watch(); if (k == 7) { keys.Add(Key.F); } yield return Tick(); }
-                keys.Remove(Key.F);
-                var rel = R.HandVelocity.magnitude; var at0 = p.transform.position;
-                if (kind == "log") yield return FullGrab("02_log_thrown");
-                float until = Time.time + 6f; while (Time.time < until && !p.Asleep) yield return Tick();
-                var flew = p.transform.position - at0; flew.y = 0f;
-                Expect(R.Mover.Piece == null, $"the {kind} left the hand in the turn");
-                Log($"{kind} swing-thrown: hand {rel:0.0} m/s at release, landed {flew.magnitude:0.0} m away, asleep after {(p.Asleep ? "yes" : "no")} ; {Watched()}");
+                var flew = p.transform.position - hand0; flew.y = 0f;
+                Expect(R.Mover.Piece == null, $"G threw the {kind}");
+                string row = $"{kind,-7} {p.Mass,6:0.##} kg   leaves at {v.magnitude,4:0.0} m/s, {up,3:0} deg up   comes down {first,4:0.0} m out, stops {flew.magnitude,4:0.0} m from the hand";
+                flights.Add(row); Log("thrown: " + row);
+            }
+            Log("throw table (G, the same arm energy for every piece):"); foreach (var row in flights) Log("   " + row);
+
+            // 2. the trunk: dragged at the side, no tether; 10 m straight, a 90 deg turn, up the 20 deg ramp
+            var tr = Piece("trunk");
+            if (tr)
+            {
+                float endShare = 0.04f; float endAlong = Vector3.Distance(tr.A, R.Player.transform.position) < Vector3.Distance(tr.B, R.Player.transform.position) ? endShare : 1f - endShare;
+                yield return TakeAt(tr, endAlong, "the trunk by its end");
+                if (R.Mover.Piece == tr)
+                {
+                    yield return Idle(1.0f);
+                    Log($"trunk by its end, standing: lifted {R.Mover.LiftKg:0} of {tr.Mass:0} kg, dragging at the side {R.Dragging}");
+                    float u0 = 8.3f;
+                    yield return Drag(tr, new Vector2(R.At(u0, 31.0f).x, 31.0f), "drag the trunk 10 m straight", "10_trunk_drag_straight");
+                    yield return Drag(tr, new Vector2(R.At(1.5f, 31.0f).x, 31.0f), "turn 90 deg and drag it 6.8 m", "11_trunk_drag_turned");
+                    yield return Drag(tr, new Vector2(R.At(1.5f, HoldRig.UpZ0 + 4.5f).x, HoldRig.UpZ0 + 4.5f), "drag it up the 20 deg ramp", "12_trunk_up_ramp");
+                    yield return Tap(Key.F, "F: let go of the trunk"); yield return Idle(1.5f);
+                    // (let go on the ramp it may slide a little: wait for it to stop before going for its middle)
+                    var tr0 = tr.transform.position; float stopBy = Time.time + 8f; while (Time.time < stopBy && !tr.Asleep && !tr.Frozen) yield return Tick();
+                    Log($"trunk let go on the ramp: slid {Vector3.Distance(tr0, tr.transform.position):0.00} m more before it stopped, at rest {tr.Asleep || tr.Frozen}");
+                    // by its middle: too heavy to lift there
+                    yield return TakeAt(tr, 0.5f, "the trunk in the middle");
+                    if (R.Mover.Piece == tr)
+                    {
+                        var c0 = tr.transform.position; yield return Idle(1.0f);
+                        Log($"trunk in the middle: lifted {R.Mover.LiftKg:0} of {tr.Mass:0} kg, its centre {(tr.transform.position.y - c0.y):+0.00;-0.00} m (cannot be lifted there)");
+                        yield return Tap(Key.F, "F: let go of the trunk"); yield return Idle(1f);
+                    }
+                    yield return WalkTo(new Vector2(R.At(0f, HoldRig.PadZ1 - 4f).x, HoldRig.PadZ1 - 4f), 0.8f, "back down to the pad", 40f);
+                }
             }
 
             // 3. the branch up the ramp, over the top, down into the snow
@@ -371,11 +387,10 @@ namespace GE.Survival.Hold.EditorTools
                     ResetWatch();
                     yield return WalkTo(new Vector2(R.At(0f, HoldRig.TopZ0 + 1f).x, HoldRig.TopZ0 + 1f), 0.6f, "up the 20 deg slope with the branch", 40f);
                     Expect(arrived, "up the slope carrying the branch");
-                    yield return FullGrab("03_branch_on_slope_top");
+                    yield return FullGrab("04_branch_on_slope_top");
                     yield return WalkTo(new Vector2(R.At(0f, HoldRig.SnowZ0 + 4f).x, HoldRig.SnowZ0 + 4f), 0.6f, "down and into the knee-deep snow", 40f);
                     Expect(arrived, "into the snow carrying the branch");
                     Log($"branch carried up the slope and into the snow: {Watched()}");
-                    yield return FullGrab("04_branch_in_snow");
                     yield return Tap(Key.F, "F: drop the branch on the snow");
                     yield return Idle(3f);
                     var g = R.One.Valley.Ground; var bp = br.transform.position;
@@ -385,8 +400,8 @@ namespace GE.Survival.Hold.EditorTools
                 }
             }
 
-            // 4. a six-piece pile by hand, in rest (a) and again in rest (b)
-            foreach (bool ruleRest in new[] { false, true }) yield return PileByHand(ruleRest);
+            // 4. a six-piece stack by hand in rest (b): two logs side by side, two branches across them, two sticks across those
+            yield return StackByHand();
             recording = false; doing = "";
 
             // ---------------- the numbers (by script) ----------------
@@ -395,33 +410,104 @@ namespace GE.Survival.Hold.EditorTools
             yield return Perf();
         }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+        static float maxRoll;
 
-        // a 6-piece crib (3 layers of 2, crossed) put down by script, let settle, then shrunk to 70 %
-        static IEnumerator PileByHand(bool ruleRest)
+        // drag the held trunk to a point: speed, pull, the walk's share, whether the walker was ever pulled back, how the trunk trails
+        static IEnumerator Drag(HoldPiece tr, Vector2 to, string what, string still)
         {
-            placed.Clear(); told.Clear(); R.SetRuleRest(ruleRest); var spot = R.PileSpot + (ruleRest ? R.At(0f, 0f) - R.At(-3f, 0f) : Vector3.zero); spot.y = R.PileSpot.y; int n = 0;
-            foreach (var kind in new[] { "pile log", "pile log", "pile branch", "pile branch", "pile stick", "pile stick" })
+            var from = tr.transform.position; float t0 = Time.time; var w0 = Feet; int back = 0, frames = 0; float pullSum = 0f, shareSum = 0f, trailSum = 0f; int trailN = 0; float trailMax = 0f;
+            arrived = false; doing = what; int n = 40 * 30 * 3; var last = Feet; int stuck = 0; Vector2 prev = Feet; float bestGap = 0f;
+            for (int k = 0; k < n; k++)
             {
-                HoldPiece p = null; foreach (var q in R.Pieces) if (q.Kind == kind && Vector3.Distance(q.transform.position, spot) > 0.9f && !q.Held) { p = q; break; }
-                if (!p) continue;
-                yield return TakeAt(p, 0.5f, $"pile piece {n + 1}: the {kind}");
-                if (R.Mover.Piece != p) continue;
-                // stand so the hand is over the pile spot, then let go
-                var face = new Vector3(spot.x, 0f, spot.z) - new Vector3(Feet.x, 0f, Feet.y); face.Normalize();
-                var stand = new Vector3(spot.x, 0f, spot.z) - face * 0.78f;
-                yield return WalkTo(new Vector2(stand.x, stand.z), 0.25f, $"carry the {kind} to the pile", 30f);
-                yield return FaceFromWalker(spot); yield return AimAt(spot + Vector3.up * 0.3f, 0.8f); yield return Idle(0.8f);
-                var handAt = R.Hand; var gripAt = R.Mover.GripPoint;
-                string before = ""; foreach (var q in R.Pieces) if (q.Kind.StartsWith("pile") && q != p) before += $"{Vector3.Distance(Flat(q.transform.position), Flat(spot)):0.0} ";
-                yield return Tap(Key.F, $"F: put the {kind} on the pile"); yield return Idle(1.2f); n++; placed[p] = p.transform.position;
-                { string others = ""; foreach (var q in R.Pieces) if (q.Kind.StartsWith("pile") && q != p) others += $"{Vector3.Distance(Flat(q.transform.position), Flat(spot)):0.0} ";
-                  Log($"  put the {kind}: hand was {Vector3.Distance(Flat(handAt), Flat(spot)):0.00} m from the spot, grip {Vector3.Distance(Flat(gripAt), Flat(spot)):0.00} m; it lies {Vector3.Distance(Flat(p.transform.position), Flat(spot)):0.00} m off; the other pile pieces before {before}/ after {others}(hand height {handAt.y - spot.y:0.00} m)"); }
+                var d = to - Feet; float dist = d.magnitude; if (dist <= 0.5f) { arrived = true; break; }
+                var ahead = Feet + d.normalized * Mathf.Min(6f, Mathf.Max(2.5f, dist));
+                LookToward(On(ahead) + Vector3.up * 0.3f, 0.25f, 5f);
+                var f = R.One.Valley.Camera.transform.forward; float yawErr = Vector3.SignedAngle(new Vector3(f.x, 0f, f.z), new Vector3(d.x, 0f, d.y), Vector3.up);
+                if (Mathf.Abs(yawErr) < 35f) keys.Add(Key.W); else keys.Remove(Key.W);
+                Watch(); yield return Tick();
+                var step = Feet - prev; prev = Feet;
+                // pulled back: the walker went against the way it was walking
+                if (keys.Contains(Key.W) && Vector2.Dot(step, d.normalized) < -0.002f) back++;
+                frames++; pullSum += R.DragN; shareSum += R.DragWalkShare; bestGap = Mathf.Max(bestGap, Vector3.Distance(R.Mover.GripPoint, R.Hand));
+                // trailing: the trunk's line from the grip back, against the way the walker goes (0 = straight behind)
+                var gp = R.Mover.GripPoint; var far = Vector3.Distance(tr.A, gp) > Vector3.Distance(tr.B, gp) ? tr.A : tr.B; var tail = Flat(far - gp);
+                var wv = Flat(R.Player.FlatVelocity);
+                if (wv.magnitude > 0.1f && tail.sqrMagnitude > 0.01f && k > 60) { float a = Vector3.Angle(tail, -wv); trailSum += a; trailN++; trailMax = Mathf.Max(trailMax, a); }
+                if (!R.Mover.Piece) break;
+                if (k % 150 == 149) { if ((Feet - last).magnitude < 0.2f && keys.Contains(Key.W)) stuck++; else stuck = 0; last = Feet; if (stuck >= 3) break; }
             }
-            yield return Idle(3f);
-            yield return FullGrab(ruleRest ? "07_pile_by_hand_rest_b" : "06_pile_by_hand_rest_a");
-            { float top = 0f; int near = 0, awake = 0; foreach (var q in R.Pieces) if (q.Kind.StartsWith("pile")) { if (Vector3.Distance(Flat(q.transform.position), Flat(spot)) < 1.6f) near++; top = Mathf.Max(top, q.transform.position.y + q.RadiusM - spot.y); if (!q.Asleep) awake++; }
-              Expect(near >= 5, $"pile by hand, rest ({(ruleRest ? "b" : "a")}): {near} of {n} put on the spot, top {top:0.00} m, awake {awake}"); }
-            placed.Clear(); R.SetRuleRest(false);
+            keys.Remove(Key.W); yield return Tick(4);
+            var moved = Flat(tr.transform.position - from); float secs = Time.time - t0, walked = (Feet - w0).magnitude;
+            Log($"{what}: walker {(arrived ? "arrived" : "did NOT arrive")}, {walked:0.0} m in {secs:0.0} s = {walked / Mathf.Max(0.1f, secs):0.00} m/s; the trunk moved {moved.magnitude:0.0} m, still held {(R.Mover.Piece == tr ? "yes" : "NO")}, lifted {R.Mover.LiftKg:0} of {tr.Mass:0} kg, pull mean {pullSum / Mathf.Max(1, frames):0} N, walk share mean x{shareSum / Mathf.Max(1, frames):0.00}; frames the walker went backwards {back}; trailing angle mean {trailSum / Mathf.Max(1, trailN):0} deg, max {trailMax:0} deg; grip gap max {bestGap:0.00} m");
+            Expect(arrived && R.Mover.Piece == tr && back == 0, what);
+            yield return FullGrab(still);
+        }
+
+        // hold the piece so the set-down ghost is over a point (as a player watches the ghost), then F. Facing the way given,
+        // looking down at the spot, the walker steps with W/A/S/D (keys held while the miss is over 9 cm, let go under 5 cm).
+        static IEnumerator PutAt(HoldPiece p, Vector3 spot, Vector3 face, string what)
+        {
+            var stand = Flat(spot) - face * 0.8f;
+            yield return WalkTo(new Vector2(stand.x, stand.z), 0.3f, what, 30f);
+            yield return FaceFromWalker(spot + face * 3f);
+            yield return AimAt(spot + face * 0.3f, 0.6f);
+            doing = what; float miss = 9f;
+            for (int k = 0; k < 360; k++)
+            {
+                var at = R.HasGhost ? R.GhostPos : p.transform.position;
+                var err = Flat(spot - at); miss = err.magnitude;
+                var fw = Flat(R.One.Valley.Camera.transform.forward).normalized; var sd = Vector3.Cross(Vector3.up, fw);
+                float ef = Vector3.Dot(err, fw), es = Vector3.Dot(err, sd);
+                void Axis(float e, Key plus, Key minus) { if (Mathf.Abs(e) > 0.09f) { keys.Add(e > 0f ? plus : minus); keys.Remove(e > 0f ? minus : plus); } else if (Mathf.Abs(e) < 0.05f) { keys.Remove(plus); keys.Remove(minus); } }
+                Axis(ef, Key.W, Key.S); Axis(es, Key.D, Key.A);
+                // keep looking at the spot (the hand bends down with the view)
+                if (k % 3 == 0) LookToward(spot + face * 0.3f, 0.15f, 2f);
+                if (miss < 0.06f && k > 20) break;
+                Watch(); yield return Tick();
+            }
+            foreach (var key in new[] { Key.W, Key.A, Key.S, Key.D }) keys.Remove(key);
+            yield return Idle(0.8f);
+            var at2 = R.HasGhost ? R.GhostPos : p.transform.position;
+            Log($"  over the spot: {(R.HasGhost ? "ghost" : "the piece (no ghost: nothing under it, it drops)")} {Vector3.Distance(Flat(at2), Flat(spot)):0.00} m from it");
+            yield return Tap(Key.F, "F: " + what); yield return Idle(1.2f);
+        }
+
+        // six pieces stacked by hand in rest (b): logs side by side, branches across, sticks across the branches
+        static IEnumerator StackByHand()
+        {
+            placed.Clear(); told.Clear(); R.SetRuleRest(true);
+            var spot = R.At(-3f, 27f); var zf = Flat(R.At(0f, 1f) - R.At(0f, 0f)).normalized; var uf = Vector3.Cross(Vector3.up, zf) * -1f; // +z up the pad, +u across
+            // where each goes, and which way the walker faces putting it (the held piece lies across the body)
+            var plan = new (string kind, Vector3 at, Vector3 face)[]
+            {
+                ("pile log",    spot - zf * 0.11f, zf),   // across the body = along u
+                ("pile log",    spot + zf * 0.11f, zf),
+                ("pile branch", spot - uf * 0.25f, -uf),  // along z, across the logs
+                ("pile branch", spot + uf * 0.25f, -uf),
+                ("pile stick",  spot - zf * 0.35f, zf),   // along u, across the branches
+                ("pile stick",  spot + zf * 0.35f, zf),
+            };
+            int n = 0;
+            foreach (var step in plan)
+            {
+                HoldPiece p = null; foreach (var q in R.Pieces) if (q.Kind == step.kind && !placed.ContainsKey(q) && !q.Held) { p = q; break; }
+                if (!p) continue;
+                yield return TakeAt(p, 0.5f, $"stack piece {n + 1}: the {step.kind}");
+                if (R.Mover.Piece != p) continue;
+                yield return PutAt(p, step.at, step.face, $"put the {step.kind} on the stack");
+                n++; placed[p] = p.transform.position;
+                Log($"  put the {step.kind}: {Vector3.Distance(Flat(p.transform.position), Flat(step.at)):0.00} m from where it was meant, bottom {p.transform.position.y - p.RadiusM - spot.y:0.00} m up, level {(90f - Vector3.Angle(p.Axis, Vector3.up)):0.0} deg off, frozen {p.Frozen} ({R.LastSay})");
+                if (n == 4) yield return FullGrab("06_stack_two_layers");
+            }
+            yield return Idle(2f);
+            yield return FullGrab("07_stack_by_hand");
+            // the layers: the pieces' bottoms grouped by height
+            var bottoms = new List<float>(); int near = 0, frozen = 0, moved = 0;
+            foreach (var q in placed.Keys) { bottoms.Add(q.transform.position.y - q.RadiusM - spot.y); if (Vector3.Distance(Flat(q.transform.position), Flat(spot)) < 1.2f) near++; if (q.Frozen) frozen++; }
+            foreach (var kv in placed) if (Vector3.Distance(kv.Key.transform.position, kv.Value) > 0.05f) moved++;
+            bottoms.Sort(); int layers = 0; float lastB = -9f; foreach (var b in bottoms) { if (b > lastB + 0.04f) layers++; lastB = b; }
+            Expect(n == 6 && near == 6 && layers >= 2 && moved == 0, $"stack by hand, rest (b): {n} put, {near} on the spot, {layers} layers (bottoms {string.Join(" ", bottoms.ConvertAll(b => b.ToString("0.00")))} m), frozen {frozen}, moved after being put {moved}");
+            placed.Clear();
         }
 
         static IEnumerator PileShrink(bool ruleRest)
@@ -434,7 +520,8 @@ namespace GE.Survival.Hold.EditorTools
                     var dir = layer % 2 == 0 ? Vector3.right : Vector3.forward; var side = layer % 2 == 0 ? Vector3.forward : Vector3.right;
                     made.Add(r.Lay(layer == 0 ? "crib log" : "crib branch", layer == 0 ? 1f : 1.2f, layer == 0 ? 15f : 4f, at + side * (k == 0 ? -0.3f : 0.3f), dir, layer * 0.26f));
                 }
-            float until = Time.time + 8f; while (Time.time < until) { int aw = 0; foreach (var p in made) if (!p.Asleep) aw++; if (aw == 0) break; yield return Tick(); }
+            // settled: all asleep, and in rest (b) all in their rule pose (frozen)
+            float until = Time.time + 8f; while (Time.time < until) { int aw = 0; foreach (var p in made) if (!p.Asleep || (ruleRest && !p.Frozen)) aw++; if (aw == 0) break; yield return Tick(); }
             int awake0 = 0; foreach (var p in made) if (!p.Asleep) awake0++;
             var before = new Vector3[made.Count]; for (int k = 0; k < made.Count; k++) before[k] = made[k].transform.position;
             // shrink only the crib's pieces
