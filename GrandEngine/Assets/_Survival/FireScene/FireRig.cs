@@ -83,6 +83,9 @@ namespace GE.Survival.FireScene
             // the fire in embers ahead of the player, on the nearest grid point (its pit is centred on the grid)
             var p = one.Valley.Player.transform; var fwd = p.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 0.01f ? fwd.normalized : Vector3.forward;
             var fa = Snap(p.position + fwd * settings.fireAhead);
+            // a fire that has burned down to embers has long melted through the snow under it to the ground (since the valley got its
+            // packed base, 15 cm of crust lay under the start fire and its meltwater soaked every new piece: two logs never made it big)
+            gsnow.Melt(new Vector2(fa.x, fa.z), B.baseRadius, 5f); fa = Snap(fa);
             var f = AddFire(fa, false, true);
             f.B.CoalsKg = settings.startCoalsKg; f.B.Kw = settings.startKw;
             f.B.Add(FuelPiece.Wood(settings.branch.x * 0.4f, settings.branch.y, settings.dampWet)); // a half-burned damp stub
@@ -514,7 +517,7 @@ namespace GE.Survival.FireScene
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             sayText = Label(c.transform, font, 22, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -112f), new Vector2(900f, 40f)); // JOB 3: below the "wind chill / fire" line
             handsText = Label(c.transform, font, 16, TextAnchor.LowerRight, new Vector2(1f, 0f), new Vector2(-16f, 70f), new Vector2(600f, 60f));
-            debugText = Label(c.transform, font, 15, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(16f, -190f), new Vector2(560f, 300f)); // JOB 3: under the dig HUD (OnGUI, top-left, ~170 px)
+            debugText = Label(c.transform, font, 15, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(16f, -318f), new Vector2(560f, 300f)); // JOB 3: under the dig HUD (OnGUI, top-left, from y 160, ~150 px)
             burnText = Label(c.transform, font, 26, TextAnchor.LowerCenter, new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(900f, 40f));
             burnText.color = new Color(1f, 0.62f, 0.3f, 1f);
         }

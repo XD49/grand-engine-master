@@ -98,7 +98,8 @@ namespace GE.Survival.Fire
 
         [Header("It burns you (rule 8)")]
         [Tooltip("Flame radius per square root kW, m")] public float flameRPerSqrtKw = 0.15f;
-        [Tooltip("Damage per second per kW standing in the flame")] public float hurtPerKw = 0.8f;
+        [Tooltip("Damage per second per kW standing in the flame or on the embers (the hurt follows the heat)")] public float hurtPerKw = 0.8f;
+        [Tooltip("Radius of the glowing bed that burns underfoot even with no flame, m")] public float emberBedR = 0.35f;
 
         [Header("Looks (read from the fire, no gauges)")]
         [Tooltip("Flame height per square root kW, m")] public float flameHPerSqrtKw = 0.3f;

@@ -90,6 +90,7 @@ namespace GE.Survival.Haul
             if (r.State == TrunkState.Stuck && Last.State != TrunkState.Stuck) Tell("too heavy here: stamp a trail or cut it shorter"); // said once
             Last = r;
             body.SetLoad(this, T.Held ? r.LoadKg : 0f);
+            if (T.Held) GE.Survival.Core.BodyHold.Mark(body); // DIG2-MANTLE: a held trunk holds the body back: no climbing out while dragging
             if (moved) Snow.Groove(SnowRules, T);
             Snow.Shelter(SnowRules, field, T);
             if (view) { view.gameObject.SetActive(true); view.Show(T, body.transform.position, body.transform.forward); HolderPasses(T.Held); }

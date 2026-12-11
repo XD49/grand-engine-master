@@ -787,16 +787,15 @@ namespace GE.Survival.Dig2
             var move = player.Move; var pos = t.position;
             var dir = Quaternion.Euler(0f, player.Yaw, 0f) * new Vector3(move.x, 0f, move.y).normalized;
             float progress = Time.deltaTime > 0f ? Vector3.Dot(pos - lastPos, dir) / Time.deltaTime : 0f; lastPos = pos;
-            if (move.sqrMagnitude < 0.25f || progress > 0.6f) { stuckT = 0f; return; }
+            // DIG2-MANTLE: blocked against the walker's own wanted speed (snow, slope, wind, load are already in it), not a fixed
+            // 0.6 m/s; never while held back (a taut trunk); and only a real step close ahead, measured on the support, not the powder
+            float wanted = Vector3.Dot(player.FlatVelocity, dir);
+            if (move.sqrMagnitude < 0.25f || !MantleRules.Blocked(wanted, progress, BodyHold.HeldBack(player))) { stuckT = 0f; return; }
             stuckT += Time.deltaTime; if (stuckT < 0.25f) return;
-            for (float k = 0.35f; k <= 2.2f; k += 0.15f)
-            {
-                var ahead = pos + dir * k; float top = Fine.SurfaceHeight(ahead.x, ahead.z), rise = top - pos.y;
-                if (rise > settings.pick.maxDepth + 1f) return;
-                if (rise < 0.2f) continue;
-                mantleFrom = pos; mantleTo = new Vector3(ahead.x, top + 0.05f, ahead.z); mantleT = 0f; mantleTime = 0.25f + 0.22f * rise; player.enabled = false; stuckT = 0f;
-                return;
-            }
+            float here = player.SupportHeight(pos.x, pos.z);
+            if (!MantleRules.FindStep(k => { var a = pos + dir * k; return player.SupportHeight(a.x, a.z) - here; }, player.Controller.slopeLimit, settings.pick.maxDepth + 1f, out float atK, out float rise)) return;
+            var ahead = pos + dir * atK;
+            mantleFrom = pos; mantleTo = new Vector3(ahead.x, here + rise + 0.05f, ahead.z); mantleT = 0f; mantleTime = 0.25f + 0.22f * rise; player.enabled = false; stuckT = 0f;
         }
 
         // ---------------- HUD ----------------
@@ -813,7 +812,9 @@ namespace GE.Survival.Dig2
                 hi = new GUIStyle(st) { fontStyle = FontStyle.Bold }; big = new GUIStyle(hi) { fontSize = 20 };
                 if (!reviewOn) { st.normal.textColor = new Color(0.9f, 0.9f, 0.93f); hi.normal.textColor = Color.white; big.normal.textColor = Color.white; }
             }
-            float x = 16f, y = 10f;
+            // JOB 3: in the one-grid scenes the centre top holds "feels like" + wind (y 18-100) and the scene messages (to y ~152);
+            // the dig lines run up to ~700 px wide, so they start below that block instead of under it
+            float x = 16f, y = OneGrid ? 160f : 10f;
             GUI.Label(new Rect(x, y, 700f, 28f), "Ground " + (OneGrid ? "one grid (0.5 m)" : OptionName(Option)), big); y += 30f;
             string[] names = { "1 shovel (snow)", "2 pick (ground)", "3 raise", "4 level" };
             for (int k = 0; k < names.Length; k++)

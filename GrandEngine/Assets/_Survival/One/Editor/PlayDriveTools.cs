@@ -21,10 +21,11 @@ namespace GE.Survival.One.EditorTools
         const string Stills = "../reports/playtest/2026-12-11_levelpack/";
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running; static int errors, fails; static string firstError = "";
         static double t0; static readonly List<string> results = new List<string>();
-        static InputSettings oldSettings;
+        static InputSettings oldSettings, editSettings;
 
         public static void LevelPack()
         {
+            editSettings = InputSystem.settings; // the project's settings, taken in edit mode (a play-mode copy dies with Play)
             running = true; errors = 0; fails = 0; firstError = ""; results.Clear(); kb = null; mouse = null; keys.Clear(); lmb = false; look = Vector2.zero; recording = false;
             System.IO.Directory.CreateDirectory(Stills); System.IO.Directory.CreateDirectory(Frames);
             foreach (var f in System.IO.Directory.GetFiles(Frames)) System.IO.File.Delete(f);
@@ -48,11 +49,21 @@ namespace GE.Survival.One.EditorTools
             bool ok = code == 0 && errors == 0 && fails == 0;
             Debug.Log($"DRIVE errors logged: {errors}, rule fails: {fails}" + (errors > 0 ? " (first: " + firstError + ")" : ""));
             Debug.Log(ok ? "DRIVE PASSED" : "DRIVE FAILED");
-            if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1); else EditorApplication.isPlaying = false;
+            if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1); else { EditorApplication.playModeStateChanged += HealInput; EditorApplication.isPlaying = false; }
         }
         static void Fail(string why) { Debug.Log("DRIVE FAILED: " + why); Done(1); }
         static void Log(string s) { results.Add(s); Debug.Log("DRIVE " + s); }
         static void Expect(bool ok, string what) { Log((ok ? "OK   " : "FAIL ") + what); if (!ok) fails++; }
+
+        // the project has no Input Settings asset: its settings are an in-memory object that does not outlive Play. Back in edit
+        // mode, give the Input System fresh default settings (else the next Play asserts "InputSettings has lost its native object").
+        static void HealInput(PlayModeStateChange c)
+        {
+            if (c != PlayModeStateChange.EnteredEditMode) return; EditorApplication.playModeStateChanged -= HealInput;
+            var cur = InputSystem.settings; if (cur && EditorUtility.IsPersistent(cur)) return;
+            var fresh = ScriptableObject.CreateInstance<InputSettings>(); fresh.hideFlags = HideFlags.HideAndDontSave; InputSystem.settings = fresh;
+            Debug.Log("input settings put back (fresh defaults)");
+        }
 
         // the hands ride the player loop: Early at the start of Update (before every script's Update), Late after LateUpdate
         struct DriveEarly { } struct DriveLate { }
@@ -198,7 +209,7 @@ namespace GE.Survival.One.EditorTools
             // the hands: a keyboard and a mouse the game reads as its own (batch mode has none), input always to the game
             kb = Keyboard.current ?? InputSystem.AddDevice<Keyboard>(); mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
             InputSystem.EnableDevice(kb); InputSystem.EnableDevice(mouse); kb.MakeCurrent(); mouse.MakeCurrent();
-            oldSettings = InputSystem.settings; var mine = Object.Instantiate(oldSettings);
+            oldSettings = editSettings ? editSettings : InputSystem.settings; var mine = Object.Instantiate(oldSettings);
             mine.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             mine.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             mine.updateMode = InputSettings.UpdateMode.ProcessEventsManually; // the hands run the update at the start of each frame
