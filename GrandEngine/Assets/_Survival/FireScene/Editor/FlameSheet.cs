@@ -25,7 +25,7 @@ namespace GE.Survival.FireScene.EditorTools
             if (EditorApplication.isPlaying) { Debug.LogError("FLAMESHEET: stop Play first"); return; }
             var args = System.Environment.GetCommandLineArgs(); int k = System.Array.IndexOf(args, "-flameTag");
             stills = "../reports/playtest/2026-12-11_flame/" + (k >= 0 && k + 1 < args.Length ? args[k + 1] : "sheet") + "/";
-            int ks = System.Array.IndexOf(args, "-flameSet"); string set = ks >= 0 && ks + 1 < args.Length ? args[ks + 1] : ""; Sizes = set == "pieces" ? PieceSet : SizeSet; clip = set == "clip";
+            int ks = System.Array.IndexOf(args, "-flameSet"); string set = ks >= 0 && ks + 1 < args.Length ? args[ks + 1] : ""; Sizes = set == "pieces" ? PieceSet : set == "night" ? NightSet : SizeSet; clip = set == "clip"; nightSet = set == "night";
             running = true; errors = 0; firstError = "";
             System.IO.Directory.CreateDirectory(stills);
             Application.logMessageReceived += OnLog;
@@ -73,7 +73,7 @@ namespace GE.Survival.FireScene.EditorTools
         static readonly string[] SizeSet = { "1_ember", "2_small", "3_steady", "4_big" };
         // -flameSet pieces: each piece's own state, a 15 kg round (25 cm) on the fire
         static readonly string[] PieceSet = { "5_round_on_steady", "6_catching", "7_burning", "8_nearly_gone", "9_out", "10_wet", "11_snowed_on", "12_warming_by_rule", "13_out_by_rule", "14_round_on_big_by_rule" };
-        static string[] Sizes = SizeSet; static bool clip;
+        static string[] Sizes = SizeSet; static bool clip, nightSet;
         // -flameSet clip: a real fire by the rules, struck with a match on tinder + kindling + split logs, a 15 kg round put on
         // when it is steady; played from lighting to dead in 30 s (900 frames at 30 fps, f00000.jpg + captions.txt) at night
         static Burn ClipFire(Vector2 xz, out bool roundOn)
@@ -135,6 +135,7 @@ namespace GE.Survival.FireScene.EditorTools
             for (int k = 0; k < Sizes.Length; k++) { views[k] = FireView.Make(root, r.Settings, Sizes[k]); fires[k] = Sizes == PieceSet ? PieceFire(Sizes[k], xz) : Fire(Sizes[k], xz); views[k].Source = fires[k]; views[k].gameObject.SetActive(false); }
             FireView.Eye = cam; v.Camera.enabled = false;
             if (clip) { foreach (var x in views) Object.Destroy(x.gameObject); yield return Clip(r, one, cam, at, xz, yaw, root); v.Camera.enabled = true; yield break; }
+            if (nightSet) { yield return Night(r, one, cam, at, views, fires); v.Camera.enabled = true; yield break; }
             float day = DayClock.DayS(one.DaySettings.clock), night = DayClock.NightS(one.DaySettings.clock);
             var sw = new System.Diagnostics.Stopwatch(); long bytes = 0; int calls = 0, timed = 0;
             foreach (var (when, T, kind) in new[] { ("day", day * 0.5f, WeatherKind.Calm), ("night", day + night * 0.5f, WeatherKind.Calm), ("blizzard", day * 0.5f, WeatherKind.Blizzard) })
@@ -253,6 +254,114 @@ namespace GE.Survival.FireScene.EditorTools
                 Debug.Log($"FLAMESHEET {name}: round lit {b.Pieces[0].Lit}, warm {b.Pieces[0].Warm:0}, {b.Pieces[0].Kg:0.0} kg left, fire {b.Size} {b.Kw:0.0} kW");
             }
         }
+        // -flameSet night (NIGHT-GLOW, measure only): Small / Steady / Big at night from 10, 20, 40 m, calm and snowfall, then calm
+        // with a 1 m snow rise across the line 10 m from the fire. Each view is rendered whole and by part (flame = tongues, coals,
+        // wood, sparks; light = the firelight alone; smoke = smoke + steam alone) against the same view with no fire; the lift in
+        // luminance over that bare view is written to night.csv (px lifted by more than 6 / 255, the peak lift)
+        static readonly string[] NightSet = { "2_small", "3_steady", "4_big" };
+        static IEnumerator Night(FireRig r, OneRig one, Camera cam, Vector3 at, FireView[] views, Burn[] fires)
+        {
+            var g = one.Valley.Ground; var B = r.B;
+            float T = DayClock.DayS(one.DaySettings.clock) + DayClock.NightS(one.DaySettings.clock) * 0.5f;
+            // the direction with the flattest line from 40 m (ground under the eye-to-fire line), clear of posts and the tree
+            Quaternion yaw = Quaternion.identity; float bestRise = float.MaxValue;
+            for (int a = 0; a < 24; a++)
+            {
+                var q = Quaternion.Euler(0f, a * 15f, 0f); var e = at + q * new Vector3(0f, 0f, -40f);
+                if (e.x < g.Origin.x + 2f || e.x > g.Origin.x + g.SizeX - 2f || e.z < g.Origin.y + 2f || e.z > g.Origin.y + g.SizeZ - 2f) continue;
+                var eye = Eye(g, at, q, 40f);
+                if (Physics.Linecast(eye, at + Vector3.up * 0.5f)) continue;
+                float rise = Rise(g, eye, at + Vector3.up * 0.3f);
+                if (rise < bestRise) { bestRise = rise; yaw = q; }
+            }
+            Debug.Log($"FLAMESHEET night: yaw {yaw.eulerAngles.y:0}, ground over the 40 m line to the fire base+0.3 m: {bestRise:0.00} m (below 0 = clear)");
+            var csv = new System.Text.StringBuilder("shot,part,px_lifted,peak_lift,mean_lift_in_lifted\n");
+            int ridgeAt = 0;
+            foreach (var (when, kind, ridge) in new[] { ("calm", WeatherKind.Calm, false), ("snowfall", WeatherKind.Snowfall, false), ("rise", WeatherKind.Calm, true) })
+            {
+                one.Snow.SetWeatherNow(kind); one.Clock.Set(T);
+                if (ridge && ridgeAt == 0) { ridgeAt = 1; Ridge(g, at, yaw, 10f, 1f); }
+                for (int k = 0; k < Sizes.Length; k++)
+                {
+                    views[k].gameObject.SetActive(true);
+                    var fw = new FireWeather(one.Snow.Weather.WindMs, 0.3f);
+                    for (int f = 0; f < 240; f++)   // 4 s: the smoke column fills in
+                    {
+                        var b = fires[k]; float kw = b.Kw, coals = b.CoalsKg; b.Step(B, 1e-4f, fw); b.Kw = kw; b.CoalsKg = coals;
+                        Show(b, views[k], at, one, Time.deltaTime);
+                        yield return null;
+                    }
+                    foreach (float d in ridge ? new[] { 20f, 40f } : new[] { 10f, 20f, 40f })
+                    {
+                        var eye = Eye(g, at, yaw, d); cam.transform.position = eye; cam.transform.LookAt(at + new Vector3(0f, 0.8f, 0f));
+                        string name = $"{Sizes[k]}_{when}_{d:00}m";
+                        Parts(views[k], "none"); var bare = Grab(cam);
+                        foreach (var part in new[] { "all", "flame", "light", "smoke" })
+                        {
+                            Parts(views[k], part); var px = Grab(cam);
+                            int n = 0; float peak = 0f, sum = 0f;
+                            for (int i = 0; i < px.Length; i++) { float l = Y(px[i]) - Y(bare[i]); if (l > 6f) { n++; sum += l; } peak = Mathf.Max(peak, l); }
+                            csv.Append($"{name},{part},{n},{peak:0},{(n > 0 ? sum / n : 0f):0.0}\n");
+                            if (part == "all") Save(px, name);
+                        }
+                        Parts(views[k], "all");
+                        Debug.Log($"FLAMESHEET night {name}: eye {eye.y - g.SurfaceHeight(eye.x, eye.z):0.0} m over its ground, rise on the line {Rise(g, eye, at + Vector3.up * 0.3f):0.00} m");
+                    }
+                    views[k].gameObject.SetActive(false);
+                }
+            }
+            System.IO.File.WriteAllText(stills + "night.csv", csv.ToString());
+            Debug.Log("FLAMESHEET night: done");
+        }
+        static Vector3 Eye(GE.Survival.Core.GroundData g, Vector3 at, Quaternion yaw, float d) { var e = at + yaw * new Vector3(0f, 0f, -d); e.y = g.SurfaceHeight(e.x, e.z) + 1.7f; return e; }
+        // the most the ground stands over the straight line from a to b (sampled every 0.25 m, the ends left out)
+        static float Rise(GE.Survival.Core.GroundData g, Vector3 a, Vector3 b)
+        {
+            float most = float.MinValue, len = Vector3.Distance(a, b);
+            for (float t = 1f; t < len - 1f; t += 0.25f) { var p = Vector3.Lerp(a, b, t / len); most = Mathf.Max(most, g.SurfaceHeight(p.x, p.z) - p.y); }
+            return most;
+        }
+        // a smooth snow rise h m tall, 10 m wide, 3 m deep, across the line d m from the fire toward the eye
+        static void Ridge(GE.Survival.Core.GroundData g, Vector3 at, Quaternion yaw, float d, float h)
+        {
+            var c = at + yaw * new Vector3(0f, 0f, -d); var along = yaw * Vector3.forward; var side = yaw * Vector3.right;
+            int i0 = int.MaxValue, j0 = int.MaxValue, i1 = int.MinValue, j1 = int.MinValue;
+            for (int j = 0; j < g.Nz; j++) for (int i = 0; i < g.Nx; i++)
+            {
+                var p = new Vector3(g.Origin.x + i * g.Cell, 0f, g.Origin.y + j * g.Cell) - c; p.y = 0f;
+                float u = Vector3.Dot(p, along), w = Vector3.Dot(p, side);
+                if (Mathf.Abs(u) > 1.5f || Mathf.Abs(w) > 5f) continue;
+                float k = Mathf.Cos(u / 1.5f * Mathf.PI * 0.5f); k *= k; float edge = Mathf.Clamp01((5f - Mathf.Abs(w)) / 1f);
+                g.AddSnowQuiet(i, j, h * k * edge);
+                i0 = Mathf.Min(i0, i); j0 = Mathf.Min(j0, j); i1 = Mathf.Max(i1, i); j1 = Mathf.Max(j1, j);
+            }
+            if (i1 >= i0) g.MarkSnowChanged(i0, j0, i1, j1);
+            Debug.Log($"FLAMESHEET night: a {h:0.0} m snow rise at {c}, points {i0}..{i1} x {j0}..{j1}");
+        }
+        static void Parts(FireView v, string part)
+        {
+            foreach (var rd in v.GetComponentsInChildren<Renderer>(true))
+            {
+                bool smoke = rd.name.Contains("Smoke") || rd.name.Contains("Steam");
+                rd.enabled = part == "all" || (part == "smoke" && smoke) || (part == "flame" && !smoke);
+            }
+            if (v.Lamp) v.Lamp.enabled = (part == "all" || part == "light") && v.Lamp.intensity > 0.01f;
+        }
+        static float Y(Color32 c) => 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+        static Color32[] Grab(Camera cam)
+        {
+            const int Wd = 960, Ht = 540;
+            var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply();
+            RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+            var px = tex.GetPixels32(); Object.DestroyImmediate(tex); return px;
+        }
+        static void Save(Color32[] px, string name)
+        {
+            var tex = new Texture2D(960, 540, TextureFormat.RGB24, false); tex.SetPixels32(px); tex.Apply();
+            System.IO.File.WriteAllBytes(stills + name + ".png", tex.EncodeToPNG()); Object.DestroyImmediate(tex);
+        }
+
         static void Show(Burn b, FireView v, Vector3 at, OneRig one, float dt)
         {
             float wet = 0f, kg = b.WoodKg; foreach (var p in b.Pieces) wet += p.Wet * p.Kg; wet = kg > 0f ? wet / kg : 0f;
