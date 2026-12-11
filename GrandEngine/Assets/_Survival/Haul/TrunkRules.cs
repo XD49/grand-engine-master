@@ -85,6 +85,7 @@ namespace GE.Survival.Haul
         public TrunkState State;
         public float PullN;      // what the hands give (pulling or holding back), N
         public float NeedN;      // what moving it toward the body would take (<= 0: it comes by itself), N
+        public float WantN;      // stuck: what it would take to move it from here (still: with its static friction), N
         public float LoadKg;     // felt as carried load
         public float Mu, SlopeDeg, AlongDeg; // friction at the front, the fall line's slope, the slope along the pull (+ = up)
         public float Speed;      // m/s the trunk moved this step
@@ -170,7 +171,7 @@ namespace GE.Survival.Haul
                     // the slack is taken up eased (over catchUpS), never in one step: the trunk does not outrun the body
                     float bodyAlong = t.HasBody ? Mathf.Max(0f, Vector2.Dot(b - t.BodyPrev, u) / dt) : 0f;
                     float closing = Mathf.Max(along, Mathf.Min(can, bodyAlong + (dist - s.reachM) / Mathf.Max(dt, s.catchUpS)));
-                    if (need > s.maxPullN) { r.State = TrunkState.Stuck; r.PullN = s.maxPullN; closing = 0f; t.StuckT += dt; }
+                    if (need > s.maxPullN) { r.WantN = need; r.State = TrunkState.Stuck; r.PullN = s.maxPullN; closing = 0f; t.StuckT += dt; }
                     else if (closing > along + 1e-3f || r.NeedN >= s.slackShare * flatNeed) { r.PullN = Mathf.Max(0f, need); r.State = TrunkState.Pulled; } // keeping it going takes force: pulling
                     else r.State = TrunkState.Slack; // it comes by itself
                     vel = u * closing + (vel - u * along);
@@ -261,6 +262,16 @@ namespace GE.Survival.Haul
         // The axe on a lying trunk: one round of m off an end (the head or the tail). Mass is kept: the round takes its share of the
         // length, so all the rounds add up to the trunk. A rest shorter than minLengthM goes with this round (whole = nothing left).
         // Returns the round's kg (wood + water); `at` = the middle of the round.
+        // TRUNK6: how near an end the body must stand to take hold: the held reach plus one round, so the end just cut is still in reach
+        // from where the axe stood (the trunk's own collider keeps the body about 1.3 m off a fresh end)
+        public static float GrabReachM(TrunkSettings s) => s.reachM + s.cutM + 0.1f;
+        // TRUNK6: the length that starts from still with the most the hands give, at this spot (the pull scales with the length on the
+        // ground), rounded down to 0.5 m; 0 when not even half a metre would start
+        public static float StartableM(TrunkSettings s, float lengthM, float startN)
+        {
+            if (startN <= s.maxPullN) return lengthM;
+            return Mathf.Floor(lengthM * s.maxPullN / startN * 2f) * 0.5f;
+        }
         public static float CutEnd(TrunkSettings s, ref Trunk t, bool head, float m, out bool whole, out Vector3 at)
         {
             float len = t.Length; m = Mathf.Max(0.01f, m);

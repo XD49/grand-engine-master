@@ -127,7 +127,7 @@ namespace GE.Survival.Haul
                     var at = body.transform.position; T.BodyPrev = new Vector2(at.x, at.z);
                 }
             }
-            if (r.State == TrunkState.Stuck && Last.State != TrunkState.Stuck) Tell("too heavy here: stamp a trail or cut it shorter"); // said once
+            if (r.State == TrunkState.Stuck && Last.State != TrunkState.Stuck) Tell(TooHeavy(r)); // said once
             Last = r;
             body.SetLoad(this, T.Held ? r.LoadKg : 0f);
             if (T.Held) GE.Survival.Core.BodyHold.Mark(body); // DIG2-MANTLE: a held trunk holds the body back: no climbing out while dragging
@@ -144,7 +144,22 @@ namespace GE.Survival.Haul
             var col = view ? view.Solid : null; var cc = Body ? Body.Controller : null; if (!col || !cc || passing == on) return;
             Physics.IgnoreCollision(cc, col, on); passing = on;
         }
-        void Tell(string s) { Say = s; sayUntil = Time.unscaledTime + 3f; }
+        public int SaidN { get; private set; } // counts each Tell: the scene's own message line shows every one, even a repeat
+        void Tell(string s) { Say = s; sayUntil = Time.unscaledTime + 3f; SaidN++; }
+        // TRUNK6: the stall teaches: how much too heavy, in rounds to cut off (the pull scales with the weight on the ground)
+        public int CutHint { get; private set; } // the rounds the last "too heavy" line told the player to cut off
+        string TooHeavy(TrunkStep r)
+        {
+            float ground = T.GroundKg(Rules), startN = Mathf.Max(r.WantN, r.NeedN + ground * TrunkRules.G * r.Mu * (Rules.staticFactor - 1f)); // to get it going again: with its static friction
+            // the steepest rise in the next 10 m along the pull: else he cuts for this spot and sticks again on the rise ahead
+            var head = new Vector2(T.Head.x, T.Head.z); var bp = Body.transform.position; var dir = new Vector2(bp.x, bp.z) - head; dir = dir.sqrMagnitude > 1e-4f ? dir.normalized : Vector2.right;
+            float steep = r.AlongDeg; var g = field.Data;
+            for (int k = 0; k <= 7; k++) { var a = head + dir * k; var b = a + dir * 3f; steep = Mathf.Max(steep, Mathf.Atan((g.SurfaceHeight(b.x, b.y) - g.SurfaceHeight(a.x, a.y)) / 3f) * Mathf.Rad2Deg); } // over 3 m: a trunk rides over a drift bump
+            startN += ground * TrunkRules.G * Mathf.Max(0f, Mathf.Sin(steep * Mathf.Deg2Rad) - Mathf.Sin(r.AlongDeg * Mathf.Deg2Rad));
+            float L = TrunkRules.StartableM(Rules, T.Length, startN); int cut = Mathf.Max(1, Mathf.CeilToInt((T.Length - L) / Rules.cutM - 1e-3f)); CutHint = cut;
+            float left = T.Length - cut * Rules.cutM; // what those rounds really leave
+            return L >= 0.5f && left >= Rules.minLengthM ? $"too heavy here: cut it down to about {left:0.0} m ({cut} round{(cut > 1 ? "s" : "")}), or stamp a trail" : "too heavy here even short: stamp a trail first";
+        }
 
         public string Info()
         {

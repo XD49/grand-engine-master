@@ -440,5 +440,27 @@ namespace GE.Survival.Haul.Tests
             var q = new TapHold(); q.Update(true, dt, s.holdS); int starts = 0; for (int k = 0; k < 100; k++) if (q.Update(true, dt, s.holdS) == Press.HoldStart) starts++;
             Assert.AreEqual(1, starts, "the hold starts once");
         }
+        // TRUNK6: 4 of 13 re-grabs failed at 1.3 m: the body stands where the axe cut, the trunk's collider keeps it off the new end
+        [Test]
+        public void TheEndJustCutIsStillInGrabReach()
+        {
+            var s = S; var g = Plane(0f, 0.3f, 0f); var t = Lying(g, Vector2.zero, Vector2.right, 6f, 0.2f, false);
+            var body = new Vector2(t.Head.x, t.Head.z) + new Vector2(-0.6f, 1.3f); // where the axe stood: 0.6 m in from the end, 1.3 m off it (the play-through: the collider kept the body there)
+            TrunkRules.CutEnd(s, ref t, true, s.cutM, out bool whole, out _); Assert.IsFalse(whole);
+            float d = Vector2.Distance(body, new Vector2(t.Head.x, t.Head.z));
+            Assert.Greater(d, 1.2f, "the old 1.2 m reach would miss it (the bug)");
+            Assert.LessOrEqual(d, TrunkRules.GrabReachM(s), "the new end is in reach from where the axe stood");
+        }
+
+        // TRUNK6: the stuck line names the length that starts here, rounded down to 0.5 m
+        [Test]
+        public void TheStuckLineNamesALengthThatStarts()
+        {
+            var s = S;
+            Assert.AreEqual(6.3f, TrunkRules.StartableM(s, 6.3f, s.maxPullN), 1e-4f, "it starts: keep it all");
+            Assert.AreEqual(2.0f, TrunkRules.StartableM(s, 6.3f, 760f), 1e-4f, "6.3 m x 270 / 760 = 2.24 -> 2.0");
+            Assert.AreEqual(0f, TrunkRules.StartableM(s, 2f, 5000f), 1e-4f, "not even half a metre");
+            Assert.LessOrEqual(TrunkRules.StartableM(s, 6.3f, 760f) * 760f / 6.3f, s.maxPullN, "the named length starts with the hands' most");
+        }
     }
 }
