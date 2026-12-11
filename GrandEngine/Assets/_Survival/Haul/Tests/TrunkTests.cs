@@ -43,9 +43,12 @@ namespace GE.Survival.Haul.Tests
         [Test]
         public void TheMassComesFromTheSize()
         {
-            Assert.AreEqual(Mathf.PI * 0.14f * 0.14f * 5f * 500f, Trunk.Mass(5f, 0.14f, 500f), 1e-3f);
-            Assert.AreEqual(153.9f, Trunk.Mass(5f, 0.14f, 500f), 0.1f);
-            Assert.AreEqual(241.3f, Trunk.Mass(6f, 0.16f, 500f), 0.1f);
+            Assert.AreEqual(Mathf.PI * 0.14f * 0.14f * 5f * 360f * 1.12f, Trunk.Mass(5f, 0.14f, 360f, 0.12f), 1e-3f);
+            Assert.AreEqual(124.1f, Trunk.Mass(5f, 0.14f, 360f, 0.12f), 0.1f);   // dry dead spruce, ~403 kg/m3
+            Assert.AreEqual(194.6f, Trunk.Mass(6f, 0.16f, 360f, 0.12f), 0.1f);
+            Assert.AreEqual(354.6f, Trunk.Mass(7f, 0.20f, 360f, 0.12f), 0.1f);   // the fire scene's dead tree
+            Assert.Greater(Trunk.Mass(5f, 0.14f, 360f, 0.6f), Trunk.Mass(5f, 0.14f, 360f, 0.12f), "wet wood is heavier by rule");
+            var t = Trunk.Make(Vector3.zero, new Vector3(5f, 0f, 0f), 0.14f, S); Assert.AreEqual(S.spawnWet, t.Wet); Assert.AreEqual(124.1f, t.Kg, 0.1f);
         }
 
         [Test]
@@ -64,10 +67,10 @@ namespace GE.Survival.Haul.Tests
         public void TheHandsCarryTheLiftedEnd()
         {
             var s = S; var g = Plane(0f, 0f, 0.3f);
-            var t = Lying(g, Vector2.zero, Vector2.right); // 154 kg
-            Assert.AreEqual(154f * (1f - s.groundShare), t.LiftKg(s), 0.5f);
+            var t = Lying(g, Vector2.zero, Vector2.right); // 124 kg
+            Assert.AreEqual(t.Kg * (1f - s.groundShare), t.LiftKg(s), 0.5f);
             Assert.AreEqual(t.Kg - t.LiftKg(s), t.GroundKg(s), 1e-3f);
-            var heavy = Lying(g, Vector2.zero, Vector2.right, 6f, 0.2f); // 377 kg: the end is too heavy to lift its share
+            var heavy = Lying(g, Vector2.zero, Vector2.right, 6f, 0.2f); // 304 kg: the end is too heavy to lift its share
             Assert.AreEqual(s.maxLiftKg, heavy.LiftKg(s), 1e-3f);
             t.Held = false; Assert.AreEqual(0f, t.LiftKg(s)); Assert.AreEqual(t.Kg, t.GroundKg(s));
         }
@@ -85,16 +88,24 @@ namespace GE.Survival.Haul.Tests
             var right = Vector2.right; var left = Vector2.left;
             var rows = new (string what, float v, float lo, float hi)[]
             {
-                ("154 kg, packed trail, flat",             Feel(5f, 0.14f, 0f, 0f, 0.3f, right),  0.6f, 0.8f),
-                ("154 kg, 4 cm loose on crust, flat",      Feel(5f, 0.14f, 0f, 0.04f, 0.2f, right), 0.4f, 0.5f),
-                ("154 kg, 15 cm loose on crust, flat",     Feel(5f, 0.14f, 0f, 0.15f, 0.2f, right), 0.3f, 0.5f),
-                ("154 kg, 40 cm powder, flat",             Feel(5f, 0.14f, 0f, 0.4f, 0f, right),   0.05f, 0.35f),
-                ("154 kg, bare frozen ground, flat",       Feel(5f, 0.14f, 0f, 0f, 0f, right),     0f, 0.02f),
-                ("154 kg, packed, up 8 deg",               Feel(5f, 0.14f, 8f, 0f, 0.3f, right),  0.15f, 0.5f),
-                ("154 kg, packed, up 13 deg",              Feel(5f, 0.14f, 13f, 0f, 0.3f, right), 0f, 0.02f),
-                ("241 kg, packed trail, flat",             Feel(6f, 0.16f, 0f, 0f, 0.3f, right),  0.25f, 0.5f),
-                ("241 kg, 4 cm loose on crust, flat",      Feel(6f, 0.16f, 0f, 0.04f, 0.2f, right), 0f, 0.02f),
-                ("241 kg, 4 cm loose, down 6 deg",         Feel(6f, 0.16f, 6f, 0.04f, 0.2f, left), 0.3f, 0.8f),
+                // hand sums (lift = min(0.42 kg, 70); ground = the rest; F = ground g (mu cos + sin); v = min(55 W / F, the 0.75 walk);
+                // stuck when the static pull (mu x 1.3) passes 270 N). Dry dead spruce, 403 kg/m3 at 12 % water
+                ("124 kg (5 m x 28 cm), packed trail, flat",   Feel(5f, 0.14f, 0f, 0f, 0.3f, right),   0.70f, 0.78f), // F 71 N -> the walk
+                ("124 kg, 4 cm loose on crust, flat",          Feel(5f, 0.14f, 0f, 0.04f, 0.2f, right), 0.55f, 0.65f), // mu .13: 92 N
+                ("124 kg, 15 cm loose on crust, flat",         Feel(5f, 0.14f, 0f, 0.15f, 0.2f, right), 0.45f, 0.56f), // ploughs: mu .15
+                ("124 kg, 40 cm powder, flat",                 Feel(5f, 0.14f, 0f, 0.4f, 0f, right),    0.30f, 0.42f), // mu .21
+                ("124 kg, bare frozen ground, flat",           Feel(5f, 0.14f, 0f, 0f, 0f, right),      0f, 0.02f),    // mu .45: 413 N static
+                ("124 kg, packed, up 8 deg",                   Feel(5f, 0.14f, 8f, 0f, 0.3f, right),   0.28f, 0.40f), // 168 N
+                ("124 kg, packed, up 13 deg",                  Feel(5f, 0.14f, 13f, 0f, 0.3f, right),  0.18f, 0.30f), // 227 N, static 248
+                ("124 kg, packed, up 16 deg",                  Feel(5f, 0.14f, 16f, 0f, 0.3f, right),  0f, 0.02f),    // static 283 N: stuck
+                ("195 kg (6 m x 32 cm), packed trail, flat",   Feel(6f, 0.16f, 0f, 0f, 0.3f, right),   0.40f, 0.50f), // hands lift 70: 122 N
+                ("195 kg, 4 cm loose on crust, flat",          Feel(6f, 0.16f, 0f, 0.04f, 0.2f, right), 0.30f, 0.40f), // 159 N
+                ("195 kg, 40 cm powder, flat",                 Feel(6f, 0.16f, 0f, 0.4f, 0f, right),    0f, 0.02f),    // static 330 N: stuck
+                ("195 kg, 4 cm loose, down 6 deg",             Feel(6f, 0.16f, 6f, 0.04f, 0.2f, left),  0.30f, 0.80f),
+                ("the dead tree, 355 kg (7 m x 40 cm), packed", Feel(7f, 0.20f, 0f, 0f, 0.3f, right),  0f, 0.02f),    // static 363 N: cut it first
+                ("1.5 m cut off, 279 kg (5.5 m), packed",      Feel(5.5f, 0.20f, 0f, 0f, 0.3f, right), 0.22f, 0.32f), // static 265: just moves
+                ("1.5 m cut off, 279 kg, 4 cm loose",          Feel(5.5f, 0.20f, 0f, 0.04f, 0.2f, right), 0f, 0.02f), // static 345: stuck
+                ("2.5 m cut off, 228 kg (4.5 m), 4 cm loose", Feel(4.5f, 0.20f, 0f, 0.04f, 0.2f, right), 0.25f, 0.36f), // static 261: moves
             };
             var sb = new System.Text.StringBuilder("TRUNK feel table (m/s):\n"); bool ok = true;
             foreach (var row in rows) { bool inside = row.v >= row.lo && row.v <= row.hi; ok &= inside; sb.AppendLine($"{(inside ? "ok  " : "OFF ")} {row.what,-38} {row.v:0.00}   (target {row.lo:0.00}-{row.hi:0.00})"); }
@@ -220,7 +231,7 @@ namespace GE.Survival.Haul.Tests
         [Test]
         public void TooHeavyUphillIsStuck()
         {
-            var g = Plane(15f, 0.3f, 0f); var t = Lying(g, Vector2.zero, Vector2.right, 7f, 0.2f); // about 440 kg
+            var g = Plane(15f, 0.3f, 0f); var t = Lying(g, Vector2.zero, Vector2.right, 7f, 0.2f); // 355 kg: the fire scene's dead tree
             var r = Drag(g, ref t, Vector2.right, 1f, 2f, out float went);
             Assert.AreEqual(TrunkState.Stuck, r.State); Assert.AreEqual(S.maxPullN, r.PullN, 1e-3f);
             Assert.Less(went, 0.05f, "it did not move");
@@ -265,7 +276,7 @@ namespace GE.Survival.Haul.Tests
         public void TooSteepToHoldTheGripGoesAndItShovesTheBody()
         {
             var s = S; var g = Plane(25f, 0f, 0.3f); // down = -x
-            var t = Lying(g, new Vector2(-1.2f, 0f), Vector2.left, 5f, 0.16f, true); // head at x -1.2, the tail uphill at x 3.8
+            var t = Lying(g, new Vector2(-1.2f, 0f), Vector2.left, 6f, 0.18f, true); // 246 kg: head at x -1.2, the tail uphill at x 4.8
             // the body just below the held end
             bool lost = false, shoved = false; var body = new Vector2(-2.0f, 0f);
             for (int k = 0; k < 200; k++)
@@ -367,6 +378,52 @@ namespace GE.Survival.Haul.Tests
             int lx = Mathf.FloorToInt((1.6f - g.Origin.x + g.Cell * 0.5f) / d.Cell) - f.WinX0, lz = Mathf.FloorToInt((-g.Origin.y - 2f + g.Cell * 0.5f) / d.Cell) - f.WinZ0;
             int lee = d.Index(lx, lz), open = d.Index(lx - 6, lz);
             Assert.Greater(d.Shelter[lee], d.Shelter[open], "the lee of the trunk is sheltered");
+        }
+
+        // the axe: every round's kg plus what is left is the trunk; a full round weighs what its own length would; the last rest goes whole
+        [Test]
+        public void CuttingRoundsKeepsTheMass()
+        {
+            var s = S; var g = Plane(4f, 0.1f, 0.2f);
+            var t = Lying(g, Vector2.zero, Vector2.right, 7f, 0.2f, held: false); t.Wet = 0.12f; t.Kg = Trunk.Mass(7f, 0.2f, s.dryKgM3, t.Wet);
+            float before = t.Kg, sum = 0f; int cuts = 0; bool whole = false; bool head = true;
+            while (!whole && cuts < 100)
+            {
+                float len0 = t.Length;
+                float kg = TrunkRules.CutEnd(s, ref t, head, s.cutM, out whole, out var at); sum += kg; cuts++;
+                if (!whole)
+                {
+                    Assert.AreEqual(Trunk.Mass(s.cutM, 0.2f, s.dryKgM3, 0.12f), kg, 1e-2f, "a round weighs what its length does");
+                    Assert.AreEqual(len0 - s.cutM, t.Length, 1e-3f, "the trunk is one round shorter");
+                    TrunkRules.Settle(s, g, ref t);
+                    Assert.AreEqual(TrunkRules.Lie(s, g, new Vector2(t.Head.x, t.Head.z), t.Radius), t.Head.y, 1e-3f, "the cut end lies on the ground");
+                    Assert.AreEqual(t.Kg, Trunk.Mass(t.Length, 0.2f, s.dryKgM3, 0.12f), 0.05f, "what is left still weighs its length");
+                }
+                head = !head; // from both ends
+            }
+            Assert.IsTrue(whole); Assert.AreEqual(0f, t.Kg, 1e-4f);
+            Assert.AreEqual(before, sum, 1e-2f, "every kg of the trunk came off in rounds");
+            Assert.AreEqual(Mathf.CeilToInt((7f - s.minLengthM) / s.cutM), cuts, 1, "about length / cut rounds");
+        }
+
+        // F: a release before 0.3 s is a tap, acted on at the release; past 0.3 s the axe starts and the release does nothing
+        [Test]
+        public void FTapAndHoldSplitAtTheLine()
+        {
+            var s = S; const float dt = 0.02f;
+            Press Run(float heldS, out bool holdStarted)
+            {
+                var p = new TapHold(); holdStarted = false; var last = Press.None;
+                p.Update(true, dt, s.holdS); // the press frame
+                for (float t = 0f; t < heldS - 1e-4f; t += dt) { var r = p.Update(true, dt, s.holdS); if (r == Press.HoldStart) holdStarted = true; Assert.AreNotEqual(Press.Tap, r, "no tap while down"); }
+                last = p.Update(false, dt, s.holdS); return last;
+            }
+            Assert.AreEqual(Press.Tap, Run(0.04f, out bool h1)); Assert.IsFalse(h1, "a quick tap never swings the axe");
+            Assert.AreEqual(Press.Tap, Run(0.28f, out bool h2)); Assert.IsFalse(h2, "0.28 s is still a tap");
+            Assert.AreEqual(Press.None, Run(0.32f, out bool h3)); Assert.IsTrue(h3, "0.32 s is the axe: the release does nothing");
+            Assert.AreEqual(Press.None, Run(2f, out bool h4)); Assert.IsTrue(h4);
+            var q = new TapHold(); q.Update(true, dt, s.holdS); int starts = 0; for (int k = 0; k < 100; k++) if (q.Update(true, dt, s.holdS) == Press.HoldStart) starts++;
+            Assert.AreEqual(1, starts, "the hold starts once");
         }
     }
 }

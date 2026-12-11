@@ -6,7 +6,7 @@ namespace GE.Survival.Haul
 {
     // TRUNK-1: one felled trunk the player drags by one end. Pure rules (no MonoBehaviour, no Rigidbody), so the same inputs
     // give the same end points everywhere (co-op: the host owns the state, clients see the ends).
-    //  - mass from the size (wood density x the cylinder);
+    //  - mass from the size: dry wood per m3 x the cylinder, plus the water in it (wetness = water / dry wood, the fire rules' word);
     //  - held by one end, that end is off the ground: the hands carry (1 - groundShare) of the weight (at most maxLiftKg; that is
     //    the carried load the walker feels) and the ground bears the rest. Resistance F = ground kg x g x (mu x cos + sin along);
     //    mu by what the front meets (packed trail / crust, shallow loose, deeper loose ploughs by its depth, bare, ice);
@@ -18,7 +18,13 @@ namespace GE.Survival.Haul
     [Serializable]
     public sealed class TrunkSettings
     {
-        [Tooltip("Wood density, kg/m3 (dead spruce, frozen)")] public float woodKgM3 = 500f;
+        [Tooltip("Dry wood per m3 of trunk, kg. Spruce: specific gravity 0.35-0.36 (USDA Wood Handbook); its water comes on top by its wetness")] public float dryKgM3 = 360f;
+        [Tooltip("Water / dry wood of the debug trunk (a dead standing tree: the fire scene's deadWet)")] public float spawnWet = 0.12f;
+        [Header("The axe on a lying trunk")]
+        [Tooltip("One round cut off an end, m (0.33 m of the 0.40 m dead tree = about 15 kg dry: one round, one load in the hands)")] public float cutM = 0.33f;
+        [Tooltip("Axe blows per cut")] [Min(1)] public int blowsPerCut = 4;
+        [Tooltip("A rest shorter than this goes with the last round, m")] public float minLengthM = 0.6f;
+        [Tooltip("F: released before this it is a tap (pick up, grab or drop an end); held past it the axe swings, s")] public float holdS = 0.3f;
         [Header("Friction (kinetic) by what the front meets")]
         [Tooltip("Wood on packed snow or crust (a trail)")] public float muPacked = 0.10f;
         [Tooltip("Wood on shallow loose snow over crust (up to a third of the trunk's radius deep)")] public float muShallow = 0.13f;
@@ -53,18 +59,23 @@ namespace GE.Survival.Haul
         public Vector3 Head, Tail;     // the held end and the other; y = the axis height
         public Vector2 Vel;            // the trunk's flat velocity, m/s (free motion)
         public float Kg, Radius;
+        public float Wet;              // water / dry wood (the fire rules' wetness): Kg = dry wood x (1 + Wet)
         public bool Held;
         public float StuckT;           // seconds it has refused to move (0 = not stuck)
         public Vector2 BodyPrev; public bool HasBody;
         public float EaseT;            // seconds left of the settle after a spawn or a pick-up: it follows the body only, no run of its own // where the puller was last step (its speed paces the pull)
         public float Length => Vector2.Distance(new Vector2(Head.x, Head.z), new Vector2(Tail.x, Tail.z));
         public Vector3 Centre => (Head + Tail) * 0.5f;
-        public static float Mass(float length, float radius, float woodKgM3) => Mathf.PI * radius * radius * length * woodKgM3;
+        public static float Mass(float length, float radius, float dryKgM3, float wet) => Mathf.PI * radius * radius * length * dryKgM3 * (1f + Mathf.Max(0f, wet));
+        public float DryKg => Kg / (1f + Mathf.Max(0f, Wet));
         // the hands lift the held end: what they carry (the walker's load) and what the ground still bears
         public float LiftKg(TrunkSettings s) => Held ? Mathf.Min(Kg * (1f - s.groundShare), s.maxLiftKg) : 0f;
         public float GroundKg(TrunkSettings s) => Kg - LiftKg(s);
-        public static Trunk Make(Vector3 head, Vector3 tail, float radius, TrunkSettings s)
-            => new Trunk { Head = head, Tail = tail, Radius = radius, Kg = Mass(Vector2.Distance(new Vector2(head.x, head.z), new Vector2(tail.x, tail.z)), radius, s.woodKgM3) };
+        public static Trunk Make(Vector3 head, Vector3 tail, float radius, TrunkSettings s, float wet = -1f)
+        {
+            if (wet < 0f) wet = s.spawnWet;
+            return new Trunk { Head = head, Tail = tail, Radius = radius, Wet = wet, Kg = Mass(Vector2.Distance(new Vector2(head.x, head.z), new Vector2(tail.x, tail.z)), radius, s.dryKgM3, wet) };
+        }
     }
 
     public enum TrunkState { Still, Pulled, Slack, Stuck, Creeping, Sliding, Braked }
@@ -247,6 +258,20 @@ namespace GE.Survival.Haul
             t.Held = true; t.Vel = Vector2.zero; t.StuckT = 0f; t.BodyPrev = Flat(body); t.HasBody = true; t.EaseT = settleS;
         }
         // lay it on the surface where it is now (after a spawn and its first groove)
+        // The axe on a lying trunk: one round of m off an end (the head or the tail). Mass is kept: the round takes its share of the
+        // length, so all the rounds add up to the trunk. A rest shorter than minLengthM goes with this round (whole = nothing left).
+        // Returns the round's kg (wood + water); `at` = the middle of the round.
+        public static float CutEnd(TrunkSettings s, ref Trunk t, bool head, float m, out bool whole, out Vector3 at)
+        {
+            float len = t.Length; m = Mathf.Max(0.01f, m);
+            whole = len - m < s.minLengthM;
+            if (whole) { at = t.Centre; float all = t.Kg; t.Kg = 0f; t.Vel = Vector2.zero; return all; }
+            var a = head ? t.Head : t.Tail; var b = head ? t.Tail : t.Head; var cut = Vector3.Lerp(a, b, m / len);
+            float kg = t.Kg * m / len; at = Vector3.Lerp(a, cut, 0.5f);
+            if (head) t.Head = cut; else t.Tail = cut;
+            t.Kg -= kg; t.Vel = Vector2.zero; return kg;
+        }
+
         public static void Settle(TrunkSettings s, IGroundQuery g, ref Trunk t)
         {
             t.Head.y = Lie(s, g, new Vector2(t.Head.x, t.Head.z), t.Radius); t.Tail.y = Lie(s, g, new Vector2(t.Tail.x, t.Tail.z), t.Radius);
@@ -257,6 +282,24 @@ namespace GE.Survival.Haul
         {
             var ab = b - a; float l2 = ab.sqrMagnitude; if (l2 < 1e-8f) return a;
             return a + ab * Mathf.Clamp01(Vector2.Dot(p - a, ab) / l2);
+        }
+    }
+
+    // F as two verbs: a tap (released before holdS) acts on the release; held past holdS it is the axe. Pure, so it is tested.
+    public enum Press : byte { None, Tap, HoldStart, Holding }
+    public struct TapHold
+    {
+        public float T; public bool Down;
+        public Press Update(bool down, float dt, float holdS)
+        {
+            if (down)
+            {
+                if (!Down) { Down = true; T = 0f; return Press.None; }
+                float was = T; T += dt;
+                return T >= holdS ? (was < holdS ? Press.HoldStart : Press.Holding) : Press.None;
+            }
+            if (!Down) return Press.None;
+            Down = false; return T < holdS ? Press.Tap : Press.None;
         }
     }
 }

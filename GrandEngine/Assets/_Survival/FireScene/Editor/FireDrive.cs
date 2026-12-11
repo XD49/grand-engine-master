@@ -282,18 +282,23 @@ namespace GE.Survival.FireScene.EditorTools
             yield return FullGrab("hud_00_start");
 
             // ======== 1. damp wood on embers: steam, no catch; a match with nothing dry ========
+            // burn clock (12-11): the match comes first; on x48 the embers dry a damp branch enough to catch within a few real seconds
+            yield return ToFire(fire, 1.4f, "to the fire"); doing = "look at the embers"; yield return AimAt(On(fireXZ), 0.4f);
+            int m0n = r.Matches; yield return Tap(Key.C, "C: strike a match"); yield return Wait(2.5f, "the match: " + r.LastSay);
+            Expect(r.Matches == m0n - 1 && fire.B.LitCount == 0, $"match with nothing dry: '{r.LastSay}'");
             yield return Get(l => l.P.Wet > r.B.burnWet && l.Kind == "branch", "a damp branch");
             yield return ToFire(fire, 1.3f, "carry it to the embers");
             doing = "look at the embers"; yield return AimAt(On(fireXZ), 0.6f);
             yield return Tap(Key.X, "X: the damp branch onto the embers");
             extra = () => Fstate(fire);
             yield return Watch(fireXZ, -side, 2.6f, "step aside to watch");
-            yield return Wait(6f, "embers + damp wood: it steams, it does not catch");
-            Expect(fire.B.LitCount == 0, $"damp branch on embers does not catch: {Fstate(fire)} (steam {fire.B.Looks(r.B).Steam:0.00}, drying {fire.B.DryKw:0.00} of {fire.B.GrossKw:0.00} kW)");
+            yield return Wait(120f / r.B.Clock, "embers + damp wood: it steams, it does not catch (two burn-minutes)"); // burn clock: was 6 s
+            string pcs = string.Join(", ", fire.B.Pieces.ConvertAll(q => $"{q.Kg:0.00} kg wet {q.Wet:0.00} {(q.Lit ? "lit" : "unlit")}"));
+            Log("on the embers: " + pcs);
+            bool dampLit = false; foreach (var q in fire.B.Pieces) if (q.Kg > 0.3f && q.Lit) dampLit = true; // the damp branch (0.4 kg); the start's 0.16 kg stick may catch from its own coals
+            Expect(!dampLit, $"damp branch on embers does not catch: {Fstate(fire)} (steam {fire.B.Looks(r.B).Steam:0.00}, drying {fire.B.DryKw:0.00} of {fire.B.GrossKw:0.00} kW)");
             yield return FullGrab("hud_01_damp_on_embers");
-            yield return ToFire(fire, 1.4f, "back to the fire"); doing = "look at the embers"; yield return AimAt(On(fireXZ), 0.4f);
-            int m0n = r.Matches; yield return Tap(Key.C, "C: strike a match"); yield return Wait(2.5f, "the match: " + r.LastSay);
-            Expect(r.Matches == m0n - 1 && fire.B.LitCount == 0, $"match with nothing dry: '{r.LastSay}'");
+
             yield return FullGrab("hud_02_match_failed");
 
             // ======== 2. the dead tree: chop it ========
@@ -332,6 +337,25 @@ namespace GE.Survival.FireScene.EditorTools
             extra = null; lastExtra = ""; Speed(8);
             yield return WalkTo(treeXZ, 3.0f, "back to the tree for more", 240f); Speed(2);
             for (int k = 0; k < 3; k++) yield return Get(l => Dry(l, "branch"), "a dry branch");
+            var tr = r.TrunkNow; // TRUNK-1 step 4: the stem lies as one trunk; hold F by its end: the axe takes a round off as logs
+            if (tr && tr.Has)
+            {
+                var e = new Vector2(tr.T.Head.x, tr.T.Head.z); var away = (e - new Vector2(tr.T.Tail.x, tr.T.Tail.z)).normalized; var across = new Vector2(-away.y, away.x);
+                yield return WalkTo(e + across * 1.0f, 0.4f, "to the end of the trunk"); doing = "look at the trunk"; yield return AimAt(tr.T.Head, 0.4f);
+                int logs0 = CountWood(r, false); doing = "hold F: cut a round"; keys.Add(Key.F);
+                for (int q = 0; q < 30 * 12 && CountWood(r, false) == logs0; q++) yield return Tick();
+                keys.Remove(Key.F); yield return Tick(20);
+                var rd = r.Wood.Find(l => l.Kind == "round"); // director 12-11: one round comes off; hold F on it to split it into logs
+                Expect(rd != null, $"a round off the trunk: {(rd != null ? rd.P.Kg : 0f):0.0} kg; the trunk {tr.T.Length:0.0} m, {tr.T.Kg:0} kg");
+                if (rd != null)
+                {
+                    var ra = new Vector2(rd.T.position.x, rd.T.position.z); yield return WalkTo(ra + across * 0.9f, 0.3f, "to the round"); yield return AimAt(rd.T.position, 0.4f);
+                    int w0 = CountWood(r, false); doing = "hold F: split the round"; keys.Add(Key.F);
+                    for (int q = 0; q < 30 * 8 && CountWood(r, false) <= w0; q++) yield return Tick();
+                    keys.Remove(Key.F); yield return Tick(20);
+                    Expect(CountWood(r, false) > w0, $"the round split: {CountWood(r, false) - w0 + 1} logs");
+                }
+            }
             yield return Get(l => Dry(l, "log"), "a dry log");
             Log($"in hands: {string.Join(", ", r.Hands.ConvertAll(h => h.Kind))}");
             Speed(8); yield return ToFire(fire, 1.3f, "carry them home", 240f); Speed(2);
@@ -409,9 +433,22 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"laid on the lee side: {laid.Count} damp branches at {string.Join(", ", laid.ConvertAll(l => Vector2.Distance(XZ(l.T), fireXZ).ToString("0.0") + " m"))}, wet {string.Join(", ", laid.ConvertAll(l => l.P.Wet.ToString("0.00")))}; {Fstate(fire)}");
             yield return Watch(fireXZ, side, 3.2f, "step back and wait");
             extra = () => $"{Fstate(fire)}\ndrying beside: {string.Join(", ", laid.ConvertAll(l => l.P.Wet.ToString("0.00")))} water/wood (burns at {r.B.burnWet:0.00}){(laid.Exists(l => !R.Wood.Contains(l)) ? "  - one caught" : "")}";
+            // burn clock: bring the fire up to steady first (logs from the pile), as a player drying wood would
+            for (int k = 0; k < 8 && fire.B.Size < FireSize.Steady; k++)
+            {
+                if (fire.B.Size < FireSize.Small) { foreach (var q in new[] { r.Settings.twig, r.Settings.twig, r.Settings.branch }) fire.B.Add(FuelPiece.Wood(q.x, q.y, r.Settings.deadWet)); int mm = 1; fire.B.Strike(r.B, ref mm, new FireWeather(0f)); }
+                fire.B.Add(FuelPiece.Wood(r.Settings.log.x, r.Settings.log.y, r.Settings.deadWet)); yield return Wait(1.5f, "a log on from the pile: " + Fstate(fire));
+            }
             Speed(32);
             float ts = r.SceneS;
-            while (r.SceneS - ts < 900f && !laid.Exists(l => l.P.Wet <= r.B.burnWet || !R.Wood.Contains(l)) && fire.B.Alive) { yield return Tick(); KeepWatching(fireXZ); }
+            float fedKg = 0f; var lg = r.Settings.log;
+            while (r.SceneS - ts < 900f && !laid.Exists(l => l.P.Wet <= r.B.burnWet || !R.Wood.Contains(l)) && fire.B.Alive)
+            {
+                // burn clock: drying is on real seconds, the wood on the day clock; the fire is kept as a player keeps it (a log from the pile under 4 kg)
+                if (fire.B.WoodKg < 4f) { fire.B.Add(FuelPiece.Wood(lg.x, lg.y, r.Settings.deadWet)); fedKg += lg.x; }
+                yield return Tick(); KeepWatching(fireXZ);
+            }
+            Log($"logs from the pile to keep the fire while the branches dried: {fedKg:0} kg");
             Speed(2);
             bool dried = laid.Exists(l => l.P.Wet <= r.B.burnWet || !R.Wood.Contains(l));
             Log($"drying beside after {r.SceneS - ts:0} s: {string.Join(", ", laid.ConvertAll(l => l.P.Wet.ToString("0.00")))}; {Fstate(fire)}");
@@ -466,6 +503,12 @@ namespace GE.Survival.FireScene.EditorTools
             doing = "look at the fire"; yield return AimAt(On(fireXZ), 0.6f);
             extra = () => Fstate(fire);
             yield return Tap(Key.I, "I: fire readout (debug)"); yield return Wait(1f, "the readout"); yield return FullGrab("hud_11_readout");
+            // burn clock: the fire burns down fast when left; bring it back up to steady (logs from the pile, shown) so the snow has a fire to drown
+            for (int k = 0; k < 8 && fire.B.Size < FireSize.Steady; k++)
+            {
+                if (!fire.B.Alive) { foreach (var q in new[] { r.Settings.twig, r.Settings.twig, r.Settings.branch }) fire.B.Add(FuelPiece.Wood(q.x, q.y, r.Settings.deadWet)); int mm = 1; fire.B.Strike(r.B, ref mm, new FireWeather(0f)); }
+                fire.B.Add(FuelPiece.Wood(r.Settings.log.x, r.Settings.log.y, r.Settings.deadWet)); yield return Wait(1.5f, "a log on from the pile: " + Fstate(fire));
+            }
             float kwBefore = fire.B.Kw;
             int vs = 0; for (; vs < 30 && fire.B.LitCount > 0; vs++) { yield return Tap(Key.V, $"V: a shovel of snow on the fire ({vs + 1})"); yield return Wait(1.0f, r.LastSay); }
             float wmax = 0f; foreach (var pc in fire.B.Pieces) wmax = Mathf.Max(wmax, pc.Wet);

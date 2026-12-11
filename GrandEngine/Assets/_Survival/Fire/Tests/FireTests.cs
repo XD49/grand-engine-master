@@ -189,6 +189,89 @@ namespace GE.Survival.Fire.Tests
             Assert.Less(falling.Kw, 0.5f * clear.Kw, "heavy snowfall slowly kills an unsheltered small fire");
         }
 
+        // burn clock (director 12-11): the same fire on x48 puts out the same kW but its wood goes 48 times faster
+        [Test]
+        public void TheBurnClockSpeedsTheWoodNotTheHeat()
+        {
+            var fast = new BurnSettings { burnClock = 48f }; var day = new BurnSettings { DayS = 1800f };
+            Assert.AreEqual(48f, day.Clock, 1e-3f, "default: 24 h / a 30 min day = x48");
+            Assert.AreEqual(1f, S.Clock, 1e-3f, "no day clock: x1");
+            Burn Lit() { var f = new Burn(Vector2.zero, true); for (int k = 0; k < 3; k++) { var q = FuelPiece.Wood(2f, 8f, 0.12f); f.Add(q); var r = f.Pieces[k]; r.Lit = true; f.Pieces[k] = r; } f.Kw = 15f; f.CoalsKg = 0.4f; return f; }
+            var a = Lit(); var b = Lit(); a.Step(S, 0.5f, Calm); b.Step(fast, 0.5f, Calm); // one short step from the same state
+            Debug.Log($"FIRE burn clock x48, same fire: gross {b.GrossKw:0.0} kW vs x1 {a.GrossKw:0.0} kW; wood {b.BurnedKg / 0.5f * 3600f:0} vs {a.BurnedKg / 0.5f * 3600f:0.0} kg an hour");
+            Assert.AreEqual(a.GrossKw, b.GrossKw, 0.02f * a.GrossKw, "the same fire gives the same heat");
+            Assert.AreEqual(48f, b.BurnedKg / a.BurnedKg, 0.5f, "its wood goes 48x faster");
+
+            var piece = new Burn(Vector2.zero, true); piece.Add(Tinder); piece.Add(FuelPiece.Wood(2f, 8f, 0.12f)); int mm = 1; piece.Strike(fast, ref mm, Calm);
+            float t = 0f; while (piece.Pieces.Count > 0 && t < 3600f) { piece.Step(fast, 5f, new FireWeather(0f)); piece.Kw = Mathf.Max(piece.Kw, 12f); t += 5f; }
+            Debug.Log($"FIRE a 2 kg 8 cm log in a 12 kW fire on x48: gone in {t / 60f:0.0} game min");
+            Assert.Less(t, 3600f, "a log burns through within a game hour on x48");
+        }
+
+        // director 12-11: a big round (15 kg, 40 cm across) catches only in an established fire. The existing rule covers it:
+        // a piece catches when the fire's kW + its coals' kW reach igniteKwPerCm x its thickness (0.6 x 40 = 24 kW: a big fire)
+        [Test]
+        public void ABigRoundCatchesOnlyInAnEstablishedFire()
+        {
+            var round = FuelPiece.Wood(15f, 40f, 0.12f);
+            var bare = new Burn(Vector2.zero, true); bare.Add(round); int m = 2;
+            Assert.AreEqual(Burn.LightResult.NoDryTinder, bare.Strike(S, ref m, Calm), "a match does not light a round");
+            foreach (var (kw, catches) in new[] { (1f, false), (5f, false), (15f, false), (30f, true) })
+            {
+                var f = new Burn(Vector2.zero, true); f.Add(round); f.Kw = kw; f.CoalsKg = 0.3f; f.Step(S, 0.1f, Calm);
+                Assert.AreEqual(catches, f.Pieces[0].Lit, $"a round on a {kw} kW fire {(catches ? "catches" : "does not catch")}");
+            }
+        }
+
+        // a big fire: the campfire with 3 more logs, burning 20 min in calm
+        static Burn BigFire()
+        {
+            var f = Campfire(); for (int i = 0; i < 3; i++) f.Add(FuelPiece.Wood(2f, 8f, 0.12f));
+            int m = 1; Assert.AreEqual(Burn.LightResult.Lit, f.Strike(S, ref m, Calm));
+            for (int i = 0; i < 20 && f.Size < FireSize.Big; i++) Minutes(f, 1, Calm);
+            return f;
+        }
+
+        static void Seconds(Burn f, float s, FireWeather w, System.Action each = null) { for (float t = 0f; t < s; t += 5f) { f.Step(S, 5f, w); each?.Invoke(); } }
+
+        // fix a: one real shovelful (5 kg, FireSceneSettings.throwMaxKg) never drowns a big fire; it lies on it and boils off over minutes
+        [Test]
+        public void OneShovelOfSnowNeverDrownsABigFire()
+        {
+            var f = BigFire(); Assert.AreEqual(FireSize.Big, f.Size, $"the big fire ({f.Kw:0.0} kW)");
+            float kw0 = f.Kw; f.ThrowSnow(S, 5f);
+            Assert.Greater(f.Kw, kw0 * 0.9f, "no sudden drop: the snow lies on it first");
+            float low = f.Kw; Seconds(f, 600f, Calm, () => low = Mathf.Min(low, f.Kw));
+            Debug.Log($"FIRE one 5 kg shovel on a {kw0:0.0} kW big fire: lowest {low:0.0} kW, after 10 min {f.Kw:0.0} kW {f.Size}, snow left on it {f.SnowOnKg:0.00} kg");
+            Assert.GreaterOrEqual((int)f.Size, (int)FireSize.Small, "one shovel only knocks a big fire back");
+            Assert.Greater(low, S.smallKw * 0.5f, "it never goes near dead");
+
+            var g = BigFire(); int n = 0;
+            while (g.Alive && n < 40) { g.ThrowSnow(S, 5f); n++; Seconds(g, 10f, Calm); }
+            Seconds(g, 120f, Calm);
+            Debug.Log($"FIRE shovels of 5 kg, one every 10 s, to drown a big fire: {n} ({g.Size}, {g.Kw:0.0} kW)");
+            Assert.That(n, Is.InRange(3, 20), "a believable number of shovels drowns it");
+        }
+
+        // fix b: a fire never reads Dead while a piece in it is lit; damp lit pieces go out in a fire too cold to keep them
+        [Test]
+        public void ADeadFireHasNothingLit()
+        {
+            foreach (float kg in new[] { 2f, 5f, 10f, 20f })
+            {
+                var f = BigFire(); f.ThrowSnow(S, kg); string bad = null;
+                System.Action look = () => { if (f.Size == FireSize.Dead && f.LitCount > 0 && bad == null) bad = $"Dead {f.Kw:0.0} kW with {f.LitCount}/{f.Pieces.Count} lit"; };
+                look(); for (int k = 0; k < 6; k++) { f.ThrowSnow(S, kg); look(); Seconds(f, 30f, Calm, look); }
+                Seconds(f, 1800f, Calm, look);
+                Assert.IsNull(bad, $"{kg} kg shovels: {bad}");
+            }
+            var damp = new Burn(Vector2.zero, true); var p = FuelPiece.Wood(1f, 3f, 0.6f); p.Lit = true; damp.Add(p);
+            var q = damp.Pieces[0]; q.Lit = true; damp.Pieces[0] = q; damp.Kw = 0f;
+            Minutes(damp, 2, Calm);
+            Assert.AreEqual(0, damp.LitCount, "a damp piece left lit in a cold fire goes out");
+            Assert.AreEqual(FireSize.Dead, damp.Size);
+        }
+
         // ---------------- rule 2: one heat field ----------------
         [Test]
         public void HeatIsOneNumberThatGrowsWithTheFireAndLeansDownwind()
