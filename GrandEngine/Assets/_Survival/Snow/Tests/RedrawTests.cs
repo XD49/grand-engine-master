@@ -104,6 +104,34 @@ namespace GE.Survival.Snow.Tests
             finally { Clean(made); }
         }
 
+        // the fire's melt: the same snow taken as a point-by-point melt, its redraw held until it shows
+        [Test]
+        public void TheFireMeltTakesTheSameSnowAndRedrawsOnceItShows()
+        {
+            var made = new List<GameObject>();
+            try
+            {
+                var g = Ground(41, 0.3f); var h = Ground(41, 0.3f); var ch = Chunks(g, 0.003f, made); ch.Flush();
+                var f = new SnowField(g, 2); var fh = new SnowField(h, 2);
+                float v1 = f.Melt(6f, 6f, 1f, 0.001f);
+                Assert.AreEqual(0, ch.Waiting, "1 mm melted: not redrawn yet");
+                float v2 = f.Melt(6f, 6f, 1f, 0.004f);
+                Assert.Greater(ch.Waiting, 0, "5 mm in all: redrawn");
+                // the same melt done the old way, point by point (AddSnow): the same snow
+                float r = 1f, m = 0.005f, a = h.Cell * h.Cell, vol = 0f;
+                for (int j = 0; j < h.Nz; j++) for (int i = 0; i < h.Nx; i++)
+                {
+                    float dx = i * h.Cell - 6f, dz = j * h.Cell - 6f, d = Mathf.Sqrt(dx * dx + dz * dz); if (d > r) continue;
+                    float w = Mathf.SmoothStep(0f, 1f, 1f - d / r);
+                    float t1 = Mathf.Min(h.SnowAt(i, j), 0.001f * Mathf.Clamp01(w / 0.3f)); if (t1 > 0f) vol -= h.AddSnow(i, j, -t1) * a;
+                    float t2 = Mathf.Min(h.SnowAt(i, j), 0.004f * Mathf.Clamp01(w / 0.3f)); if (t2 > 0f) vol -= h.AddSnow(i, j, -t2) * a;
+                }
+                Assert.AreEqual(vol, v1 + v2, 1e-6f, "melted volume");
+                for (int n = 0; n < g.LooseLayer.Length; n++) Assert.AreEqual(h.LooseLayer[n], g.LooseLayer[n], 0f, "point " + n);
+            }
+            finally { Clean(made); }
+        }
+
         // one drift step marks each box once (the band's catch-up, supply sum and take used to mark it two or three times)
         [Test]
         public void AStepMarksEachBoxOnce()

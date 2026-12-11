@@ -153,6 +153,14 @@ namespace GE.Survival.Core
             CellChanged?.Invoke(i, j);
             return loose[n] + packed[n] - was;
         }
+        // PERF-1: AddSnow without the event, for bulk rules that mark their box once after (the fire's melt). Returns the change.
+        public float AddSnowQuiet(int i, int j, float delta)
+        {
+            if (!InRange(i, j) || delta == 0f) return 0f;
+            int n = Index(i, j); float was = loose[n] + packed[n];
+            SnowDelta(n, delta);
+            return loose[n] + packed[n] - was;
+        }
         // press `take` m of loose snow into packed snow `keep` x as thick (0..1; 1 = no squeeze). Returns m of loose pressed.
         public float PackSnow(int i, int j, float take, float keep)
         {

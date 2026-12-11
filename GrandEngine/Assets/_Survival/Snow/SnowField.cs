@@ -403,10 +403,18 @@ namespace GE.Survival.Snow
         }
 
         // melt `m` of snow inside radius r (soft over the last 30 %); returns m3 melted
+        // PERF-1: written quietly, then its box marked once (the chunks redraw it once it has moved past their threshold: fresh
+        // snow landing on the melted patch and melting again every step no longer rebuilds the fire's chunk every step)
         public float Melt(float x, float z, float r, float m)
         {
-            float vol = 0f, a = Data.Cell * Data.Cell;
-            ForDisc(x, z, r, (i, j, n, w) => { float t = Mathf.Min(DepthOf(n), m * Mathf.Clamp01(w / 0.3f)); if (t > 0f) vol -= Data.AddSnow(i, j, -t) * a; });
+            float vol = 0f, a = Data.Cell * Data.Cell; int i0 = int.MaxValue, j0 = int.MaxValue, i1 = -1, j1 = -1;
+            ForDisc(x, z, r, (i, j, n, w) =>
+            {
+                float t = Mathf.Min(DepthOf(n), m * Mathf.Clamp01(w / 0.3f)); if (t <= 0f) return;
+                vol -= Data.AddSnowQuiet(i, j, -t) * a;
+                if (i < i0) i0 = i; if (j < j0) j0 = j; if (i > i1) i1 = i; if (j > j1) j1 = j;
+            });
+            if (i1 >= 0) Data.MarkSnowChanged(i0, j0, i1, j1);
             return vol;
         }
 
