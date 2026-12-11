@@ -147,7 +147,7 @@ namespace GE.Survival.FireScene
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder); go.name = kind; Destroy(go.GetComponent<Collider>());
             go.GetComponent<Renderer>().material = woodLit; go.transform.SetParent(root, false);
-            float len = kind == "log" ? 0.9f : kind == "branch" ? 0.55f : 0.25f, th = Mathf.Max(0.02f, p.Cm / 100f * 1.4f);
+            float len = kind == "log" ? 0.9f : kind == "branch" ? 0.55f : settings.twigLenM, th = kind == "twig" ? HandfulM(settings.twig, settings.twigLenM, p.Wet) : Mathf.Max(0.02f, p.Cm / 100f * 1.4f);
             go.transform.localScale = new Vector3(th, len * 0.5f, th);
             go.transform.rotation = Quaternion.Euler(90f, (float)rng.NextDouble() * 360f, 0f);
             at = OnSurface(at); go.transform.position = at + Vector3.up * th * 0.5f;
@@ -311,6 +311,11 @@ namespace GE.Survival.FireScene
             return FeltCap(h, settings.feltFireMaxC);
         }
         // Lead call 12-11: the felt fire heat stays as it is up to half the cap, then eases toward the cap (never past it)
+        // fix c: the twigs in one twig piece (a handful), from its mass, one twig's size and dry wood density (TrunkSettings.dryKgM3, with the piece's water)
+        public static int TwigsInHandful(Vector3 twig, float lenM, float wet) => Mathf.Max(1, Mathf.RoundToInt(twig.x * (1f + wet) / GE.Survival.Haul.Trunk.Mass(lenM, twig.y / 200f, new TrunkSettings().dryKgM3, wet)));
+        // the handful's thickness on the ground: the twigs side by side, packed about 60%
+        public static float HandfulM(Vector3 twig, float lenM, float wet) => twig.y / 100f * Mathf.Sqrt(TwigsInHandful(twig, lenM, wet) / 0.6f);
+
         public static float FeltCap(float h, float cap)
         {
             if (cap <= 0f || h <= 0f) return Mathf.Max(0f, h);
@@ -454,7 +459,7 @@ namespace GE.Survival.FireScene
             Chops++;
             var dry = settings.deadWet; float a0 = (float)rng.NextDouble() * 6.28f;
             Vector3 Around(float r) { float a = a0 + (float)rng.NextDouble() * 6.28f; return TreeAt + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r); }
-            if (Chops <= settings.twigBlows) { Drop(Around(1.2f), FuelPiece.Wood(settings.twig.x, settings.twig.y, dry), "twig"); Say("a dry twig fell"); }
+            if (Chops <= settings.twigBlows) { Drop(Around(1.2f), FuelPiece.Wood(settings.twig.x, settings.twig.y, dry), "twig"); Say("dry twigs fell"); }
             else Say("chop");
             if (Chops < settings.chopsToFell) return true;
             TreeDown = true;

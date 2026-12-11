@@ -20,7 +20,9 @@ namespace GE.Survival.FireScene
         [Tooltip("Game seconds the wind takes to rise")] public float windRiseS = 360f;
 
         [Header("Wood (kg, cm thick, water / wood)")]
+        [Tooltip("A twig piece is a handful of thin twigs: the mass of the handful and the thickness of one twig (fix c: one 0.4 cm twig 30 cm long is only about 1.5 g; the count follows from twigLenM and the wood's density)")]
         public Vector3 twig = new Vector3(0.05f, 0.4f, 0f);
+        [Tooltip("Length of one twig in the handful, m")] [Min(0.05f)] public float twigLenM = 0.3f;
         public Vector3 branch = new Vector3(0.4f, 2.5f, 0f);
         public Vector3 log = new Vector3(2f, 8f, 0f);
         [Tooltip("Wetness of the branches lying round the fire (damp: over the burn limit, they must dry first)")] public float dampWet = 0.42f;
