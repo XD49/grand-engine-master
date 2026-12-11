@@ -1,6 +1,62 @@
 # PILE-1: wood on a fire stacks into a pile (Coder 4, 11-12 Dec 2026)
 
-## 12 Dec: PILE-2c/d, flame size, wind, dug pit
+## 12 Dec: FLAME-3 (survival/flame-3 from 5bb23e66)
+
+Stills in `teepee/`:
+- `sbs_flame_dusk.png` / `_day.png`: colour, foot, tongues and 70° down, against both references.
+- `sbs_flame3.png`: wind at 0/3/8 m/s from the side and along the wind, 70° down, the oil flare, the oil trail, and the dug pit.
+
+The crowd stills are in `pile_after/crowd_*`.
+
+### Cons first
+
+1. **8 m/s from the side:** the flame is now a torn, streaked tongue lying downwind, not a ball. But it sits mostly *beside* the wood: little flame is left over the teepee itself.
+2. **Along the wind at 8 m/s** the flame is lower, but narrow rather than wider.
+3. **70° down:** three low cards lie in the pile like a star (tips out and up 35°, slowly turning, faded in only from steep views). It has a shape now, but a stiff three-point one.
+4. **Oil flare on a fire:** a tall sooty flare over the pile (no longer a wide wall of cards). The smoke needs a few seconds to build, so the still shows little of it.
+5. **Oil trail on snow:** a row of small low flames. Each patch is its own fire view, so a long trail costs like many fires (the cheap path helps; see 8). The trail patches use the pool's radius only if the rig passes it: **Coder 3, one line in FireRig's spill loop before `sp.V.Show`: `sp.V.PoolRadius = r;`** (r = SpillShowR). Without it the old kW spread is used.
+6. **A burning trunk: not built.** The flame along the part in the fire needs the trunk's segment in the fire from TrunkRig (two end points + the kW). I can add `FireView.ShowAlong(a, b, kw)` once Coder 3 says what the trunk rig can hand over.
+7. **The dug pit already gets its shelter.**
+   - The shelter rays (SnowRig.Rays over the real surface height) see the pit walls.
+   - Test `A_fire_in_a_dug_pit_is_sheltered_by_its_walls`: 0.55 m snow, pit dug 1/1.5/3 m across, shelter 0.59/0.59/0.58, so 8 m/s open becomes 3.3 m/s at the fire. Laid on the snow in the open: 0.
+   - **No Burn.cs change.**
+   - A fire that *melted* its pit gets both: the rays see the melted walls, and Burn.WindAt adds the SinkM pit term on top (1−(1−rays)(1−pit)). That may count the same pit twice. It is Coder 3's rule; I did not change it.
+8. **Cost** (CPU, FireView.Show, 25 fires of 30 pieces, 5 m apart):
+   - all full: 3.38 ms a frame (worst 4.61), 25 lights;
+   - cheap path past the nearest 4, no light past the nearest 8: 1.27 ms (worst 3.10), 8 lights.
+   - The cheap path places the far fires' wood every 4th frame, uses 2 cards, and has no licks or crown.
+   - GPU is not measured. The steps for PC1 are in `reports/session-log/2026-12-12 Coder 4 - FLAME-3 GPU steps for PC1.md`. Case D (25 fires in play) needs a menu item that does not exist yet.
+
+### Look changes (FlameBody.shader)
+
+- Colour: deep orange-red edges and tips, saturated orange body, and a small white-yellow core low inside (the HDR part only there).
+- Width: wide at the foot, a thin top.
+- The top half breaks into licking fingers (a tall noise), and a faster noise cuts pieces off that ride up.
+- In wind, the streaks lengthen and tear lower down.
+- The body's foot sits inside the pile (5 cm up), and the side tongues are narrower and lick past the body.
+- Oil uses the same shader, darker and redder.
+
+### Finer snow where the player digs (report only, for the dig owner)
+
+- Today the snow surface is one 0.5 m grid. A 1.5 m pit is 3 cells across, so it renders as a dip with no walls.
+- Options:
+  - (a) A local detail patch: a 0.1 m sub-grid (16x16 cells per 1.6 m square) made only where the player digs, holding its own depth and its own mesh piece, with the coarse cell under it taking the patch's mean.
+    - The snow mesh skips the coarse quads under a patch.
+    - Rays, footprints and melt read the patch when present.
+    - Cost: ~250 floats per patch, plus a mesh rebuild of that piece when dug.
+    - Work: about 2-3 days for the snow owner (data, mesh stitch at the patch edge, save/load, tests).
+  - (b) A finer grid everywhere (0.25 m): 4x the memory and mesh, which touches every snow system. Not worth it for pits alone.
+  - (c) A pit as an object: a dug-pit mesh (walls + floor) placed when a pit is dug and the snow cells under it lowered. This is cheapest (about 1 day), but it does not drift in or melt like snow.
+- My pick: (a).
+
+### Checks
+
+- Suite 941/945 passed (4 skipped), 0 failed.
+- Fire check passed.
+
+---
+
+
 
 Stills in `teepee/`: `sbs_flame_dusk/day.png` (size), `sbs_wind.png` (0/3/8 m/s, from the side and along the wind), and `sbs_dugpit.png`.
 

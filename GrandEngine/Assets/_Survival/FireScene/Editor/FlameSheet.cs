@@ -412,6 +412,17 @@ namespace GE.Survival.FireScene.EditorTools
                 for (int f = 0; f < 4; f++) { Show(b, v, S0(), one, 1f / 60f); yield return null; }
                 Show(b, v, S0(), one, 0f); Shot(name, eye, look, cam);
             }
+            // the same, with the shown views supplied by the caller each frame (FLAME-3 oil stills)
+            IEnumerator ShootAtKeep(string name, float T, int view, System.Action showAll)
+            {
+                one.Clock.Set(T);
+                var off = view == 2 ? new Vector3(0f, 1.7f, -3f) : new Vector3(1.6f, 1.6f, -2.4f);
+                var eye = S0() + yaw * off; var look = S0() + Vector3.up * 0.7f;
+                cam.transform.position = eye; cam.transform.LookAt(look);
+                for (int f = 0; f < 4; f++) { showAll(); yield return null; }
+                showAll(); Shot(name, eye, look, cam);
+            }
+            float Surf(Vector3 p) => one.Valley.Ground.SurfaceHeight(p.x, p.z);
             for (int k = 0; k < 6; k++) b.Add(FuelPiece.Wood(set.twig.x, set.twig.y, set.deadWet));
             for (int k = 0; k < 2; k++) b.Add(FuelPiece.Wood(set.branch.x, set.branch.y, set.deadWet));
             { int m = 3; b.Strike(B, ref m, fw); } Step(20f); Show(b, v, S0(), one, 0f); yield return null;
@@ -447,6 +458,18 @@ namespace GE.Survival.FireScene.EditorTools
                     yield return ShootAt($"teepee_30_wind{ms:0}_{dn}_dusk", Tdusk, 2);
                 }
             windOv = -1f;
+            // FLAME-3 OIL: a flare of oil on the fire (the fire's look with soot, a 2 m flame), and a burning trail of 6 oil patches on the
+            // snow 2.5 m to the side (each patch as the rig shows it: a weak, smoky, steaming flame of ~5 kW, pool radius 0.3 m)
+            { var lk = b.Looks(B0); lk.Soot = 1f; lk.Smoke = 1f; lk.FlameM = 2f;
+              for (int f = 0; f < 8; f++) { v.Show(lk, 140f, b.Pieces.Count, 0.1f, b.WoodKg, S0(), one.Snow.WindToward, b.WindAtFire, 1f / 60f, b.LitCount); yield return null; }
+              yield return ShootAtKeep("teepee_30_oilflare_dusk_player3m", Tdusk, 2, () => v.Show(lk, 140f, b.Pieces.Count, 0.1f, b.WoodKg, S0(), one.Snow.WindToward, b.WindAtFire, 0f, b.LitCount));
+              var side = yaw * Vector3.right; var pv = new FireView[6];
+              for (int i = 0; i < 6; i++) { pv[i] = FireView.Make(root, r.Settings, "oiltrail" + i); pv[i].PoolRadius = 0.3f; }
+              var tl = new Burn.Look { FlameM = B0.flameHPerSqrtKw * Mathf.Sqrt(5f), Smoke = 1f, Steam = 0.6f, Soot = 1f };
+              System.Action showTrail = () => { for (int i = 0; i < 6; i++) { var p0 = at + side * 2.5f + yaw * Vector3.forward * (i * 0.5f - 1.25f); p0.y = Surf(p0); pv[i].Show(tl, 5f, 0, 0f, 0f, p0, one.Snow.WindToward, 1f, 1f / 60f); } };
+              for (int f = 0; f < 30; f++) { showTrail(); v.Show(b.Looks(B0), b.Kw, b.Pieces.Count, 0.1f, b.WoodKg, S0(), one.Snow.WindToward, b.WindAtFire, 1f / 60f, b.LitCount); yield return null; }
+              yield return ShootAtKeep("teepee_30_oiltrail_dusk_player3m", Tdusk, 2, () => { showTrail(); v.Show(b.Looks(B0), b.Kw, b.Pieces.Count, 0.1f, b.WoodKg, S0(), one.Snow.WindToward, b.WindAtFire, 1f / 60f, b.LitCount); });
+              foreach (var x in pv) Object.Destroy(x.gameObject); yield return null; }
             // THE PIT (director 12-12: the player digs it): the snow dug out 1.6 m across down to the ground (the sheet takes it out the
             // way the shovel does: snow off the grid), the fire on the pit floor
             { var c = new Vector2(at.x, at.z); field.Melt(c.x, c.y, 1.6f, 1f); Show(b, v, S0(), one, 0f); yield return null;   // 1.6 m radius: the 0.5 m snow grid shows no smaller hole
@@ -526,6 +549,33 @@ namespace GE.Survival.FireScene.EditorTools
                     }
                 }
                 Object.Destroy(v.gameObject); yield return null;
+            }
+            // FLAME-3 cost: 25 fires of 30 fed pieces in a 5 x 5 grid 5 m apart, the eye at one corner: all of them shown each frame,
+            // every fire full (FullNear 99) vs the cheap path past the nearest 4 and no light past the nearest 8
+            {
+                var cb = new Burn(new Vector2(at.x, at.z), true);
+                for (int k = 0; k < 6; k++) cb.Add(FuelPiece.Wood(set.twig.x, set.twig.y, set.deadWet));
+                for (int k = 0; k < set.liveLogs; k++) cb.Add(FuelPiece.Wood(set.log.x, set.log.y, set.deadWet));
+                int cm = 3; cb.Strike(B, ref cm, fw); for (int k = 0; k < 60; k++) cb.Step(B, 1f, fw);
+                for (int i = 6; i < 30; i++) { cb.Add(PieceN(i)); cb.Step(B, 1f, fw); cb.PoolKg = 0f; }
+                for (int k = 0; k < 20; k++) { cb.Step(B, 1f, fw); cb.PoolKg = 0f; }
+                var views = new FireView[25]; var spots = new Vector3[25];
+                for (int i = 0; i < 25; i++) { views[i] = FireView.Make(root, set, "crowd" + i); views[i].Source = cb; spots[i] = at + new Vector3((i % 5) * 5f, 0f, (i / 5) * 5f); }
+                one.Clock.Set(Tnight); cam.transform.position = at + new Vector3(-3f, 1.7f, -3f); cam.transform.LookAt(at + new Vector3(10f, 0.3f, 10f));
+                foreach (var (lab, full, lights) in new[] { ("all_full", 99, 99), ("near4_lights8", 4, 8) })
+                {
+                    FireView.FullNear = full; FireView.LightNear = lights;
+                    for (int f = 0; f < 6; f++) { for (int i = 0; i < 25; i++) Show(cb, views[i], spots[i], one, 1f / 60f); yield return null; }
+                    var sw = new System.Diagnostics.Stopwatch(); double sum = 0, worst = 0;
+                    for (int f = 0; f < 120; f++) { sw.Restart(); for (int i = 0; i < 25; i++) Show(cb, views[i], spots[i], one, 1f / 60f); sw.Stop(); double ms = sw.Elapsed.TotalMilliseconds; sum += ms; if (f > 10) worst = System.Math.Max(worst, ms); }
+                    int lit = 0; foreach (var vv in views) foreach (var l in vv.GetComponentsInChildren<Light>()) if (l.enabled) lit++;
+                    Debug.Log($"FLAMESHEET crowd {lab}: 25 fires x 30 pieces, Show all {sum / 120:0.00} ms a frame mean, {worst:0.00} worst; lights on {lit}");
+                    csv.Append($"25x30,{lab},0,0,0,0,{cb.Kw:0.0},{cb.Size},{sum / 120:0.000},{worst:0.000},{lit}" + "\n");
+                    for (int f = 0; f < 3; f++) { for (int i = 0; i < 25; i++) Show(cb, views[i], spots[i], one, 1f / 60f); yield return null; }
+                    Shot($"crowd_{lab}_night", cam.transform.position, at + new Vector3(10f, 0.3f, 10f), cam);
+                }
+                FireView.FullNear = 4; FireView.LightNear = 8;
+                foreach (var vv in views) Object.Destroy(vv.gameObject); yield return null;
             }
             System.IO.File.WriteAllText(stills + "pile.csv", csv.ToString());
         }
