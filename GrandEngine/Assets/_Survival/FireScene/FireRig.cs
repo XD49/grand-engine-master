@@ -56,6 +56,7 @@ namespace GE.Survival.FireScene
         void Start()
         {
             if (!one || !settings) { Debug.LogError("FireRig: needs the OneRig and its settings"); enabled = false; return; }
+            aimedFn = Trunk; TrunkRig.Aimed = aimedFn; // CUT-1: key 9 acts on the trunk F would act on
             one.OwnFireKey = false;
             if (one.Snow) { one.Snow.OwnFire = false; one.Snow.ExtraHeat = HeatAtChest; }
             WalkerEnv.Add(env = new FireEnv(this)); // ENV-ALL: fire hurt for every walker, not only the player
@@ -68,7 +69,7 @@ namespace GE.Survival.FireScene
         }
 
         FireEnv env;
-        void OnDestroy() { WalkerEnv.Remove(env); foreach (var m in new[] { woodLit, stoneMat, plateMat, oilMat }) if (m) Destroy(m); if (edgeTex) Destroy(edgeTex); }
+        void OnDestroy() { if (TrunkRig.Aimed == aimedFn) TrunkRig.Aimed = null; WalkerEnv.Remove(env); foreach (var m in new[] { woodLit, stoneMat, plateMat, oilMat }) if (m) Destroy(m); if (edgeTex) Destroy(edgeTex); }
 
         // ---------------- the start ----------------
         public void Setup()
@@ -78,6 +79,7 @@ namespace GE.Survival.FireScene
             Fires.Clear(); Wood.Clear(); Spills.Clear(); Hands.Clear();
             Matches = B.startMatches; OilL = settings.canL; Hurt = HurtNow = 0f; Chops = 0; TreeDown = false; SceneS = 0f;
             if (trunk) trunk.Remove(); // TRUNK-1: start over = the tree standing again, no trunk
+            foreach (var r in TrunkRig.All.ToArray()) if (r && r != trunk && r.name.Contains("piece")) { r.Remove(); Destroy(r.gameObject); } // CUT-1: the cut pieces go
 
             var ds = one.DaySettings.clock;
             B.DayS = DayClock.CycleS(ds); // the burn clock follows the day: 24 h of wood in one game day (x48 for 20 + 10 min)
@@ -512,14 +514,24 @@ namespace GE.Survival.FireScene
         }
 
         // ---- TRUNK-1 step 4: the felled trunk ----
+        // CUT-1: a cut in two leaves several trunks (TrunkRig.All). The one F and the HUD act on: the held one, else the one looked
+        // at (the aim cost of its nearest point, within cutting reach), else the nearest; with none lying, the scene's own (the fell).
+        System.Func<TrunkRig> aimedFn;
         TrunkRig Trunk()
         {
-            if (trunk) return trunk;
-            trunk = FindAnyObjectByType<TrunkRig>();
-            if (!trunk && one) { trunk = new GameObject("Trunk").AddComponent<TrunkRig>(); trunk.One = one; }
-            return trunk;
+            if (!trunk) { trunk = FindAnyObjectByType<TrunkRig>(); if (!trunk && one) { trunk = new GameObject("Trunk").AddComponent<TrunkRig>(); trunk.One = one; } }
+            if (!one || one.Valley == null || !one.Valley.Player) return trunk;
+            var me = one.Valley.Player.transform.position; TrunkRig best = null; float bc = float.MaxValue;
+            foreach (var r in TrunkRig.All)
+            {
+                if (!r || !r.Has) continue; if (r.T.Held) return r;
+                float d = r.Distance(me), c = d <= CutReachM && one.Valley.Camera ? AimCost(TrunkRules.Closest(Xz(r.T.Head), Xz(r.T.Tail), Xz(me))) : 1000f + d;
+                if (c < bc) { bc = c; best = r; }
+            }
+            return best ? best : trunk;
         }
-        public TrunkRig TrunkNow => Trunk();
+        public IReadOnlyList<TrunkRig> Trunks => TrunkRig.All;
+        public TrunkRig TrunkNow => Trunk(); public string HandsLine => handsText ? handsText.text : ""; // CUT-1: the HUD hint the gate script reads
         const float CutReachM = 2.6f;
         float EndReachM(TrunkRig tr) => TrunkRules.GrabReachM(tr.Rules);
         // TRUNK6: F goes to what the player looks at. Cost = degrees off the aim (the camera's forward, flat) + 5 per metre away
@@ -633,6 +645,11 @@ namespace GE.Survival.FireScene
         {
             var tr = Trunk(); if (!tr || !tr.Has || tr.T.Held) return 0;
             var me = one.Valley.Player.transform.position; if (tr.Distance(me) > CutReachM) return 0;
+            if (tr.CutKind(me, EndReachM(tr)) == TrunkRules.Cut.InTwo) // CUT-1: at the side, no end in reach: cut in two here
+            {
+                var piece = tr.BlowInTwo(me); if (!piece) { Say("chop"); return 0; }
+                Say($"cut in two: {tr.T.Length:0.0} m + {piece.T.Length:0.0} m"); return 0;
+            }
             float wet = tr.T.Wet, kg = tr.Blow(me, out var at, out bool whole);
             if (kg <= 0f) { Say("chop"); return 0; }
             // director 12-11: a cut drops ONE round (its wood and water kept), whole; split it with the axe for logs
@@ -714,7 +731,7 @@ namespace GE.Survival.FireScene
             edgeTex.Apply(); hurtFlash.sprite = Sprite.Create(edgeTex, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f));
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             sayText = Label(c.transform, font, 22, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -112f), new Vector2(900f, 40f)); // JOB 3: below the "wind chill / fire" line
-            handsText = Label(c.transform, font, 16, TextAnchor.LowerRight, new Vector2(1f, 0f), new Vector2(-16f, 70f), new Vector2(600f, 60f));
+            handsText = Label(c.transform, font, 16, TextAnchor.LowerRight, new Vector2(1f, 0f), new Vector2(-16f, 70f), new Vector2(600f, 60f)); handsText.verticalOverflow = VerticalWrapMode.Overflow; // CUT-1: one more hint line grows up, never cut off
             debugText = Label(c.transform, font, 15, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(16f, -318f), new Vector2(560f, 300f)); // JOB 3: under the dig HUD (OnGUI, top-left, from y 160, ~150 px)
             burnText = Label(c.transform, font, 26, TextAnchor.LowerCenter, new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(900f, 40f));
             burnText.color = new Color(1f, 0.62f, 0.3f, 1f);
@@ -733,13 +750,20 @@ namespace GE.Survival.FireScene
         void Hud()
         {
             if (!sayText) return;
-            if (trunk && trunk.SaidN != trunkSaid) { trunkSaid = trunk.SaidN; Say(trunk.Say); }
+            if (TrunkRig.SaidAllN != trunkSaid) { trunkSaid = TrunkRig.SaidAllN; Say(TrunkRig.SaidAll); } // CUT-1: any trunk's line
             sayText.text = Time.unscaledTime < sayUntil ? LastSay : "";
             var h = new System.Text.StringBuilder();
             if (Hands.Count > 0) { h.Append("in hands: "); for (int k = 0; k < Hands.Count; k++) h.Append(k > 0 ? ", " : "").Append(Describe(Hands[k])); h.Append('\n'); }
             { var tr = Trunk(); float ec = EndCost(tr); float pc = float.MaxValue; var pk = Hands.Count >= settings.handsHold || HoldsRound ? null : Pickable(out pc); // TRUNK6: what F tap takes, before it is taken
               if (ec < float.MaxValue && (pk == null || ec < pc)) h.Append("F: the trunk's end\n"); else if (pk != null) h.Append("F: ").Append(Describe(pk)).Append('\n');
               if (HoldsRound && TreeDown) h.Append("hold F: set it down and split it\n");
+              // CUT-1: what the axe does to the trunk from here
+              else if (TreeDown && tr && tr.Has && !tr.T.Held && tr.Distance(one.Valley.Player.transform.position) <= CutReachM)
+              {
+                  var me = one.Valley.Player.transform.position; var k = tr.CutKind(me, EndReachM(tr));
+                  if (k == TrunkRules.Cut.Round) h.Append("hold F: a round off\n");
+                  else if (k == TrunkRules.Cut.InTwo) { var two = tr.InTwoLengths(me); h.Append($"hold F: cut in two here ({two.x:0.0} m + {two.y:0.0} m)\n"); }
+              }
               // TRUNK8 (gate run 6): full hands never take the trunk's end; say so where the end is in reach
               if (Hands.Count > 0 && tr && tr.Has && !tr.T.Held && tr.EndDistance(one.Valley.Player.transform.position, out _) <= EndReachM(tr)) h.Append("the trunk's end: Q lay down what you carry first\n"); }
             h.Append($"matches {Matches}   oil {OilL:0.#} l");

@@ -78,18 +78,20 @@ namespace GE.Survival.Haul
         }
 
         // ---- shelter: the trunk's top in the window's drift cells under it ----
-        int[] setCells = new int[0]; int setCount; int setMoves = -1;
+        // CUT-1: several trunks share the window's cells: each clears only a cell still holding what it wrote, and writes the higher
+        // of its top and another trunk's (so a piece never wipes its neighbour's shelter where they meet)
+        int[] setCells = new int[0]; float[] setTop = new float[0]; int setCount; int setMoves = -1;
         public int ShelterCells => setCount;
         public void Shelter(TrunkSnowSettings s, SnowField f, in Trunk t)
         {
             if (f == null || f.Drift == null) return;
             var d = f.Drift; bool same = setMoves == f.WindowMoves;
-            if (same) for (int k = 0; k < setCount; k++) { int c = setCells[k]; if (!d.Blocked[c]) d.ObstacleTop[c] = float.NaN; }
+            if (same) for (int k = 0; k < setCount; k++) { int c = setCells[k]; if (!d.Blocked[c] && d.ObstacleTop[c] == setTop[k]) d.ObstacleTop[c] = float.NaN; }
             setCount = 0; setMoves = f.WindowMoves;
             if (!s.shelter) return;
             var a = new Vector2(t.Tail.x, t.Tail.z); var b = new Vector2(t.Head.x, t.Head.z); float len = Vector2.Distance(a, b);
             float dc = d.Cell; int steps = Mathf.Max(1, Mathf.CeilToInt(len / (dc * 0.5f)));
-            if (setCells.Length < steps + 1) setCells = new int[steps + 1];
+            if (setCells.Length < steps + 1) { setCells = new int[steps + 1]; setTop = new float[steps + 1]; }
             for (int k = 0; k <= steps; k++)
             {
                 var p = Vector2.Lerp(a, b, k / (float)steps);
@@ -100,13 +102,14 @@ namespace GE.Survival.Haul
                 hy = Mathf.Max(hy, d.Ground[c] + d.Snow[c]); // buried: the snow over it is the top
                 bool dup = false; for (int q = 0; q < setCount; q++) if (setCells[q] == c) { dup = true; break; }
                 if (dup) { d.ObstacleTop[c] = Mathf.Max(d.ObstacleTop[c], hy); continue; }
-                d.ObstacleTop[c] = hy; setCells[setCount++] = c;
+                float was = d.ObstacleTop[c]; d.ObstacleTop[c] = float.IsNaN(was) ? hy : Mathf.Max(was, hy); setCells[setCount++] = c;
             }
+            for (int k = 0; k < setCount; k++) setTop[k] = d.ObstacleTop[setCells[k]];
         }
         public void ClearShelter(SnowField f)
         {
             if (f == null || f.Drift == null || setMoves != f.WindowMoves) { setCount = 0; return; }
-            for (int k = 0; k < setCount; k++) { int c = setCells[k]; if (!f.Drift.Blocked[c]) f.Drift.ObstacleTop[c] = float.NaN; }
+            for (int k = 0; k < setCount; k++) { int c = setCells[k]; if (!f.Drift.Blocked[c] && f.Drift.ObstacleTop[c] == setTop[k]) f.Drift.ObstacleTop[c] = float.NaN; }
             setCount = 0;
         }
     }
