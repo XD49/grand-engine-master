@@ -62,6 +62,6 @@ Known faults here: felled trees pass through standing ones; a tree can lie acros
 
 ## One thing to know before you start
 
-**Feed the fire while it is still burning well.** A pole round only catches on a fire of about 7 kW or more. Put rounds on a fire that has already dropped to Small and they lie there unlit and smother it. The hands box now says "fire too low for this: twigs or logs first" when the next piece will not catch. If the fire is low, twigs or split logs first, rounds once it flames.
+**Feed the fire while it is still burning well.** A pole round only catches on a fire of about 7 kW or more. Put rounds on a fire that has dropped too far and they lie there unlit and smother it. "Small" on screen is not always too low, because the coals count; trust the warning line. The hands box now says "fire too low for this: twigs or logs first" when the next piece will not catch. If the fire is low, twigs or split logs first, rounds once it flames.
 
 A big fire eats about one pole every 3 game minutes.
