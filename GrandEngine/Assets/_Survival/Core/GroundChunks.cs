@@ -12,6 +12,7 @@ namespace GE.Survival.Core
     // running across the grid do not saw-tooth. The data, the walker (bilinear on the data) and the rules are untouched.
     // S0-MOVE-2 (opt-in): with CollideOnFirm the collider is a second mesh on the FIRM heights (ground + packed snow), so walkers
     // sink into loose snow while the drawn surface stays the loose snow top. Off (default) = the collider is the drawn mesh, as before.
+    [DefaultExecutionOrder(-100)] // PERF-1 (d): Update bakes a waiting collider under a body before any walker moves
     public sealed class GroundChunks : MonoBehaviour
     {
         public GroundData Data { get; private set; }
@@ -28,7 +29,7 @@ namespace GE.Survival.Core
             if (on == CollideOnFirm) return;
             CollideOnFirm = on;
             if (filters == null) return;
-            for (int n = 0; n < filters.Length; n++) dirty.Add(n);
+            for (int n = 0; n < filters.Length; n++) { dirty.Add(n); bakedFirm[n] = null; }
             if (rebuildNow) Flush();
         }
 
@@ -44,6 +45,7 @@ namespace GE.Survival.Core
         static readonly int SnowColorId = Shader.PropertyToID("_SnowColor");
         Mesh[] firmMeshes;
         MeshFilter[] filters; MeshCollider[] colliders; readonly HashSet<int> dirty = new HashSet<int>();
+        readonly MeshArrays buf = new MeshArrays();
 
         public void Build(GroundData data, float chunkSize, LookSettings lookSettings, Material mat)
         {
@@ -52,6 +54,7 @@ namespace GE.Survival.Core
             CellsPerChunk = Mathf.Clamp(Mathf.RoundToInt(chunkSize / data.Cell), 2, 250);
             ChunksX = Mathf.CeilToInt((data.Nx - 1) / (float)CellsPerChunk); ChunksZ = Mathf.CeilToInt((data.Nz - 1) / (float)CellsPerChunk);
             filters = new MeshFilter[ChunksX * ChunksZ]; colliders = new MeshCollider[ChunksX * ChunksZ]; firmMeshes = new Mesh[ChunksX * ChunksZ];
+            bakedFirm = new float[ChunksX * ChunksZ][]; stale.Clear();
             shownTop = new float[ChunksX * ChunksZ][]; shownCover = new float[ChunksX * ChunksZ][]; shownPacked = new float[ChunksX * ChunksZ][];
             var block = new MaterialPropertyBlock(); if (look != null) block.SetColor(SnowColorId, look.snow); // SetColor takes sRGB and makes it linear itself
             for (int cz = 0; cz < ChunksZ; cz++) for (int cx = 0; cx < ChunksX; cx++)
@@ -60,7 +63,7 @@ namespace GE.Survival.Core
                 int n = cz * ChunksX + cx;
                 filters[n] = g.AddComponent<MeshFilter>(); var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = material; mr.SetPropertyBlock(block);
                 colliders[n] = g.AddComponent<MeshCollider>();
-                Rebuild(cx, cz);
+                Rebuild(cx, cz, true);
             }
             Rebuilds = 0;
             Data.CellChanged += OnCellChanged; Data.RegionChanged += OnRegionChanged;
@@ -123,16 +126,18 @@ namespace GE.Survival.Core
         readonly List<int> order = new List<int>();
         public void FlushBudget()
         {
-            if (MaxRebuildsPerFrame <= 0 || dirty.Count <= MaxRebuildsPerFrame) { Flush(); return; }
+            if (MaxRebuildsPerFrame <= 0 || dirty.Count <= MaxRebuildsPerFrame) { RebuildAll(false); return; }
             float t0 = Time.realtimeSinceStartup;
             order.Clear(); order.AddRange(dirty);
-            float cs = CellsPerChunk * Data.Cell;
-            order.Sort((a, b) => Dist(a, cs).CompareTo(Dist(b, cs)));
-            for (int k = 0; k < MaxRebuildsPerFrame; k++) { int n = order[k]; Rebuild(n % ChunksX, n / ChunksX); Rebuilds++; dirty.Remove(n); }
+            if (byDist == null) byDist = (a, b) => Dist(a).CompareTo(Dist(b)); // made once: no new delegate a frame
+            order.Sort(byDist);
+            for (int k = 0; k < MaxRebuildsPerFrame; k++) { int n = order[k]; Rebuild(n % ChunksX, n / ChunksX, false); Rebuilds++; dirty.Remove(n); }
             LastRebuildMs = (Time.realtimeSinceStartup - t0) * 1000f;
         }
-        float Dist(int n, float cs)
+        System.Comparison<int> byDist;
+        float Dist(int n)
         {
+            float cs = CellsPerChunk * Data.Cell;
             float x = Data.Origin.x + (n % ChunksX + 0.5f) * cs - Focus.x, z = Data.Origin.y + (n / ChunksX + 0.5f) * cs - Focus.z;
             return x * x + z * z;
         }
@@ -160,49 +165,117 @@ namespace GE.Survival.Core
         public int FlushTracked()
         {
             tracking = false; int built = 0; float t0 = Time.realtimeSinceStartup;
-            foreach (var n in tracked) if (dirty.Remove(n)) { Rebuild(n % ChunksX, n / ChunksX); Rebuilds++; built++; }
+            foreach (var n in tracked) if (dirty.Remove(n)) { Rebuild(n % ChunksX, n / ChunksX, true); Rebuilds++; built++; }
             tracked.Clear();
             if (built > 0) LastRebuildMs = (Time.realtimeSinceStartup - t0) * 1000f;
             return built;
         }
 
         // rebuild what changed now (the checks call it; LateUpdate calls it every frame)
-        public void Flush()
+        // (a full Flush also bakes every waiting collider: after it, every collider matches the data)
+        public void Flush() { RebuildAll(true); if (filters != null) BakeStale(true); }
+        void RebuildAll(bool bake)
         {
             if (dirty.Count == 0) return;
             float t0 = Time.realtimeSinceStartup;
-            foreach (var n in dirty) { Rebuild(n % ChunksX, n / ChunksX); Rebuilds++; }
+            foreach (var n in dirty) { Rebuild(n % ChunksX, n / ChunksX, bake); Rebuilds++; }
             dirty.Clear();
             LastRebuildMs = (Time.realtimeSinceStartup - t0) * 1000f;
         }
-        void LateUpdate() => FlushBudget();
+        // a body that arrived since the last frame (a teleport, a respawn) finds its collider baked before it moves
+        void Update() { if (filters != null && stale.Count > 0) BakeNear(); }
+        void LateUpdate() => Tick();
+        // one frame's work: the budgeted rebuilds, then the colliders that are due (LateUpdate; tests call it)
+        public void Tick() { FlushBudget(); BakeStale(false); }
 
-        void Rebuild(int cx, int cz)
+        // ---- PERF-1 (d): the collider ----
+        // Baking a MeshCollider costs 4-5 ms a chunk (laptop). The collider is re-baked only when its own shape changed: with
+        // CollideOnFirm, the firm heights (ground + packed); the drift moves only loose snow, so its redraws bake nothing. A
+        // changed collider is baked at once when a body (the Focus, any walker) is within ColliderNearM of the chunk, or the
+        // rebuild came from a player's edit (FlushTracked) or a full Flush; otherwise it waits ColliderDelayS, and a stale chunk
+        // is baked the moment a body comes near it. At most BakesPerFrame waiting chunks a frame are baked by the timer.
+        public float ColliderNearM = 6f, ColliderDelayS = 0.5f; public int BakesPerFrame = 1;
+        public int Bakes { get; private set; }            // colliders baked (checks read it)
+        public int BakesSkipped { get; private set; }     // rebuilds whose collider did not change
+        public int StaleColliders => stale.Count;
+        float[][] bakedFirm;                              // per chunk: the firm heights its collider was baked from (null = unknown)
+        readonly Dictionary<int, float> stale = new Dictionary<int, float>(); readonly List<int> bakeList = new List<int>();
+
+        bool NearBody(int n)
         {
-            int n = cz * ChunksX + cx;
-            var mesh = filters[n].sharedMesh;
-            if (!mesh) { mesh = new Mesh { name = $"Ground {cx},{cz}" }; filters[n].sharedMesh = mesh; }
-            if (HideUnder == null) BuildChunkMesh(Data, look, cx * CellsPerChunk, cz * CellsPerChunk, CellsPerChunk, mesh);
-            else
+            float cs = CellsPerChunk * Data.Cell, x0 = Data.Origin.x + (n % ChunksX) * cs - ColliderNearM, z0 = Data.Origin.y + (n / ChunksX) * cs - ColliderNearM;
+            float x1 = x0 + cs + 2f * ColliderNearM, z1 = z0 + cs + 2f * ColliderNearM;
+            if (Focus.x >= x0 && Focus.x <= x1 && Focus.z >= z0 && Focus.z <= z1) return true;
+            var all = WalkerEnv.All;
+            for (int k = 0; k < all.Count; k++)
             {
-                int i0 = cx * CellsPerChunk, j0 = cz * CellsPerChunk, w = Mathf.Min(i0 + CellsPerChunk, Data.Nx - 1) - i0 + 1;
-                var a = ChunkArrays(Data, look, i0, j0, CellsPerChunk);
-                for (int v = 0; v < a.Vertices.Length; v++)
-                {
-                    int gi = i0 + v % w, gj = j0 + v / w;
-                    if (HideUnder(gi, gj)) a.Vertices[v].y = Mathf.Min(Data.FirmAt(gi, gj), Data.GroundAt(gi, gj)) - HiddenDrop;
-                }
-                a.ApplyTo(mesh);
+                var w = all[k]; if (!w) continue; var p = w.transform.position;
+                if (p.x >= x0 && p.x <= x1 && p.z >= z0 && p.z <= z1) return true;
             }
+            return false;
+        }
+        // the firm heights of chunk n differ from what its collider was baked from?
+        bool FirmChanged(int n)
+        {
+            var b = bakedFirm[n]; if (b == null) return true;
+            int i0 = (n % ChunksX) * CellsPerChunk, j0 = (n / ChunksX) * CellsPerChunk;
+            int i1 = Mathf.Min(i0 + CellsPerChunk, Data.Nx - 1), j1 = Mathf.Min(j0 + CellsPerChunk, Data.Nz - 1), w = i1 - i0 + 1;
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) if (Data.FirmAt(i, j) != b[(j - j0) * w + (i - i0)]) return true;
+            return false;
+        }
+        void Bake(int n)
+        {
+            int cx = n % ChunksX, cz = n / ChunksX;
             colliders[n].sharedMesh = null;
             if (CollideOnFirm)
             {
                 var fm = firmMeshes[n]; if (!fm) { fm = new Mesh { name = $"Firm {cx},{cz}" }; firmMeshes[n] = fm; }
-                BuildFirmMesh(Data, cx * CellsPerChunk, cz * CellsPerChunk, CellsPerChunk, fm);
+                FillFirm(Data, cx * CellsPerChunk, cz * CellsPerChunk, CellsPerChunk, buf, fm);
                 colliders[n].sharedMesh = fm;
+                int len = buf.FirmCount; if (bakedFirm[n] == null || bakedFirm[n].Length != len) bakedFirm[n] = new float[len];
+                for (int k = 0; k < len; k++) bakedFirm[n][k] = buf.Firm[k].y;
             }
-            else colliders[n].sharedMesh = mesh;
+            else colliders[n].sharedMesh = filters[n].sharedMesh;
+            stale.Remove(n); Bakes++;
+        }
+        void BakeNear()
+        {
+            bakeList.Clear();
+            foreach (var kv in stale) if (NearBody(kv.Key)) bakeList.Add(kv.Key);
+            for (int k = 0; k < bakeList.Count; k++) Bake(bakeList[k]);
+        }
+        void BakeStale(bool all)
+        {
+            if (stale.Count == 0) return;
+            bakeList.Clear(); float now = Time.realtimeSinceStartup; int timed = 0;
+            foreach (var kv in stale) if (all || NearBody(kv.Key) || (now - kv.Value >= ColliderDelayS && timed++ < BakesPerFrame)) bakeList.Add(kv.Key);
+            for (int k = 0; k < bakeList.Count; k++) Bake(bakeList[k]);
+        }
+
+        void Rebuild(int cx, int cz, bool bakeNow)
+        {
+            int n = cz * ChunksX + cx;
+            var mesh = filters[n].sharedMesh;
+            if (!mesh) { mesh = new Mesh { name = $"Ground {cx},{cz}" }; filters[n].sharedMesh = mesh; }
+            // PERF-1 (c): one set of arrays reused for every chunk (was ~450 KB of new arrays per chunk)
+            int ci0 = cx * CellsPerChunk, cj0 = cz * CellsPerChunk;
+            var a = FillChunkArrays(Data, look, ci0, cj0, CellsPerChunk, buf);
+            if (HideUnder != null)
+            {
+                int w = Mathf.Min(ci0 + CellsPerChunk, Data.Nx - 1) - ci0 + 1;
+                for (int v = 0; v < a.VertexCount; v++)
+                {
+                    int gi = ci0 + v % w, gj = cj0 + v / w;
+                    if (HideUnder(gi, gj)) a.Vertices[v].y = Mathf.Min(Data.FirmAt(gi, gj), Data.GroundAt(gi, gj)) - HiddenDrop;
+                }
+            }
+            a.ApplyTo(mesh);
             Remember(cx, cz);
+            // the collider (PERF-1 d): the firm collider only if the firm heights moved; the drawn-mesh collider always changed
+            bool changed = !CollideOnFirm || FirmChanged(n);
+            if (!changed && !stale.ContainsKey(n)) { BakesSkipped++; return; }
+            if (bakeNow || NearBody(n)) Bake(n);
+            else if (!stale.ContainsKey(n)) stale[n] = Time.realtimeSinceStartup;
         }
 
         // Pure: fills `mesh` with the surface points [i0..i0+n] x [j0..j0+n] (clamped to the data). Normals come from the whole
@@ -214,15 +287,20 @@ namespace GE.Survival.Core
         }
 
         // Pure: the collider mesh on the firm heights (FirmAt) of the same points, same triangles; no normals or colours.
-        public static void BuildFirmMesh(GroundData d, int i0, int j0, int n, Mesh mesh)
+        public static void BuildFirmMesh(GroundData d, int i0, int j0, int n, Mesh mesh) => FillFirm(d, i0, j0, n, new MeshArrays(), mesh);
+        // the firm mesh into `a`'s firm buffer (reused), then onto the mesh
+        static void FillFirm(GroundData d, int i0, int j0, int n, MeshArrays a, Mesh mesh)
         {
-            int i1 = Mathf.Min(i0 + n, d.Nx - 1), j1 = Mathf.Min(j0 + n, d.Nz - 1), w = i1 - i0 + 1, h = j1 - j0 + 1;
-            var vs = new Vector3[w * h];
+            int i1 = Mathf.Min(i0 + n, d.Nx - 1), j1 = Mathf.Min(j0 + n, d.Nz - 1), w = i1 - i0 + 1, h = j1 - j0 + 1, nv = w * h, ni = (w - 1) * (h - 1) * 6;
+            if (a.Firm == null || a.Firm.Length < nv) a.Firm = new Vector3[nv];
+            if (a.FirmTris == null || a.FirmTris.Length < ni) a.FirmTris = new int[ni];
+            var vs = a.Firm;
             for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
                 vs[j * w + i] = new Vector3(d.Origin.x + (i0 + i) * d.Cell, d.FirmAt(i0 + i, j0 + j), d.Origin.y + (j0 + j) * d.Cell);
+            TrianglesInto(d, i0, j0, w, h, a.FirmTris); a.FirmCount = nv;
             mesh.Clear();
-            mesh.indexFormat = vs.Length > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
-            mesh.vertices = vs; mesh.triangles = Triangles(d, i0, j0, w, h); mesh.RecalculateBounds();
+            mesh.indexFormat = nv > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+            mesh.SetVertices(vs, 0, nv); mesh.SetTriangles(a.FirmTris, 0, ni, 0, false); mesh.RecalculateBounds();
         }
 
         // SMOOTH-1: each quad split on the diagonal whose corners are closest in (drawn surface) height; the firm collider mesh
@@ -232,7 +310,12 @@ namespace GE.Survival.Core
 
         public static int[] Triangles(GroundData d, int i0, int j0, int w, int h)
         {
-            var tris = new int[(w - 1) * (h - 1) * 6]; int t = 0;
+            var tris = new int[(w - 1) * (h - 1) * 6]; TrianglesInto(d, i0, j0, w, h, tris); return tris;
+        }
+        // the same into `tris` (at least (w - 1) (h - 1) 6 long)
+        public static void TrianglesInto(GroundData d, int i0, int j0, int w, int h, int[] tris)
+        {
+            int t = 0;
             for (int j = 0; j < h - 1; j++) for (int i = 0; i < w - 1; i++)
             {
                 int a = j * w + i, gi = i0 + i, gj = j0 + j;
@@ -248,25 +331,33 @@ namespace GE.Survival.Core
                     tris[t++] = a + 1; tris[t++] = a + w; tris[t++] = a + w + 1;
                 }
             }
-            return tris;
         }
 
         // The mesh as plain arrays: no engine calls, so a worker thread may build it.
         public sealed class MeshArrays
         {
             public Vector3[] Vertices, Normals; public Color[] Colors; public Vector2[] Cover; public int[] Triangles;
+            // PERF-1 (c): the arrays may be longer than the chunk (a reused buffer); these say how much is used
+            public int VertexCount, IndexCount;
+            internal Vector3[] Firm; internal int[] FirmTris; internal int FirmCount;   // the firm collider's reused buffer
             public void ApplyTo(Mesh mesh)
             {
                 mesh.Clear();
-                mesh.indexFormat = Vertices.Length > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
-                mesh.vertices = Vertices; mesh.normals = Normals; mesh.colors = Colors; mesh.uv = Cover; mesh.triangles = Triangles; mesh.RecalculateBounds();
+                mesh.indexFormat = VertexCount > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+                mesh.SetVertices(Vertices, 0, VertexCount); mesh.SetNormals(Normals, 0, VertexCount); mesh.SetColors(Colors, 0, VertexCount);
+                mesh.SetUVs(0, Cover, 0, VertexCount); mesh.SetTriangles(Triangles, 0, IndexCount, 0, false); mesh.RecalculateBounds();
             }
         }
 
-        public static MeshArrays ChunkArrays(GroundData d, LookSettings look, int i0, int j0, int n)
+        public static MeshArrays ChunkArrays(GroundData d, LookSettings look, int i0, int j0, int n) => FillChunkArrays(d, look, i0, j0, n, new MeshArrays());
+        // PERF-1 (c): the same into `a`, growing its arrays only when too short (a new MeshArrays gets them exactly sized)
+        public static MeshArrays FillChunkArrays(GroundData d, LookSettings look, int i0, int j0, int n, MeshArrays a)
         {
-            int i1 = Mathf.Min(i0 + n, d.Nx - 1), j1 = Mathf.Min(j0 + n, d.Nz - 1), w = i1 - i0 + 1, h = j1 - j0 + 1;
-            var vs = new Vector3[w * h]; var ns = new Vector3[w * h]; var cs = new Color[w * h]; var uv = new Vector2[w * h];
+            int i1 = Mathf.Min(i0 + n, d.Nx - 1), j1 = Mathf.Min(j0 + n, d.Nz - 1), w = i1 - i0 + 1, h = j1 - j0 + 1, nv = w * h, ni = (w - 1) * (h - 1) * 6;
+            if (a.Vertices == null || a.Vertices.Length < nv) { a.Vertices = new Vector3[nv]; a.Normals = new Vector3[nv]; a.Colors = new Color[nv]; a.Cover = new Vector2[nv]; }
+            if (a.Triangles == null || a.Triangles.Length < ni) a.Triangles = new int[ni];
+            a.VertexCount = nv; a.IndexCount = ni;
+            var vs = a.Vertices; var ns = a.Normals; var cs = a.Colors; var uv = a.Cover;
             for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
             {
                 int gi = i0 + i, gj = j0 + j, v = j * w + i;
@@ -279,8 +370,10 @@ namespace GE.Survival.Core
                 if (look != null && OldDrawing) cs[v] = ToLinear(ColourAt(d, look, gi, gj));
                 else if (look != null) { cs[v] = ToLinear(GroundColourAt(d, look, gi, gj)); uv[v] = new Vector2(CoverAt(d, look, gi, gj), 1f + PackedTopAt(d, gi, gj)); }
                 else cs[v] = Color.white;
+                if (look == null || OldDrawing) uv[v] = default; // a reused buffer: clear what this path does not write
             }
-            return new MeshArrays { Vertices = vs, Normals = ns, Colors = cs, Cover = uv, Triangles = Triangles(d, i0, j0, w, h) };
+            TrianglesInto(d, i0, j0, w, h, a.Triangles);
+            return a;
         }
 
         // sRGB to linear in plain C# (Color.linear calls into the engine; this runs on any thread)
@@ -330,7 +423,7 @@ namespace GE.Survival.Core
             if (firmMeshes != null) foreach (var m in firmMeshes) if (m) Destroy(m);
             firmMeshes = null;
             for (int c = transform.childCount - 1; c >= 0; c--) Destroy(transform.GetChild(c).gameObject);
-            filters = null; colliders = null; Data = null; shownTop = shownCover = shownPacked = null;
+            filters = null; colliders = null; Data = null; shownTop = shownCover = shownPacked = null; bakedFirm = null; stale.Clear();
         }
         void OnDestroy() => Clear();
     }
