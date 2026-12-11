@@ -1,6 +1,6 @@
 # Evening play, Fri 11 Dec: Survival_Fire
 
-Build: `explore/frontier-ring1` at `7e0bf9fc` (sent Sat 12 Dec; the builds before it were `5e53176f` and `f0985a67`). Pull, let Unity compile, open the scene **Survival_Fire**, press Play. **See "Sat 12 Dec build" at the bottom first.**
+Build: `explore/frontier-ring1` at `59fa0508` (sent Sat 12 Dec; the builds before it were `5e53176f` and `f0985a67`). Pull, let Unity compile, open the scene **Survival_Fire**, press Play. **See "Sat 12 Dec build" at the bottom first.**
 
 You start at 08:00 beside a big live fire. A dry pile lies 4.5 m from it: 6 twigs, 6 logs, 1 round.
 
@@ -76,7 +76,7 @@ A big fire eats about one pole every 3 game minutes.
 
 Known: a big fire still lights dry twigs up to 4 m away, so side fires still appear; an emptied side fire keeps a small glowing coal disc until it cools; seen from straight above, the flames look flat.
 
-## Sat 12 Dec build (7e0bf9fc): read this first
+## Sat 12 Dec build (59fa0508): read this first
 
 This build HAS been run by real keys (Coder 3, stills looked at by the Lead). It replaces `5e53176f`.
 
