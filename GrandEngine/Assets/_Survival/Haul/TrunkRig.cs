@@ -26,6 +26,18 @@ namespace GE.Survival.Haul
         public string Say { get; private set; } = ""; float sayUntil;
         public int LostGrips { get; private set; }
         TrunkView view; SnowField field;
+        // CUT-1: a cut in two makes a second trunk; every trunk is one of these. Key 9 acts on the aimed one only (the scene sets
+        // Aimed; else the held one, else the nearest to the body).
+        public static readonly System.Collections.Generic.List<TrunkRig> All = new System.Collections.Generic.List<TrunkRig>();
+        public static System.Func<TrunkRig> Aimed;
+        void OnEnable() { if (!All.Contains(this)) All.Add(this); }
+        void OnDisable() { All.Remove(this); }
+        public static TrunkRig Nearest(Vector3 p)
+        {
+            TrunkRig best = null; float bd = float.MaxValue;
+            foreach (var r in All) { if (!r || !r.Has) continue; if (r.T.Held) return r; float d = r.Distance(p); if (d < bd) { bd = d; best = r; } }
+            if (best) return best; foreach (var r in All) if (r) return r; return null;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Attach()
@@ -40,6 +52,7 @@ namespace GE.Survival.Haul
         {
             if (!One || !One.Ready || !One.InputOn) return;
             var kb = Keyboard.current; if (kb == null || !kb.digit9Key.wasPressedThisFrame) return;
+            var aimed = Aimed != null ? Aimed() : Body ? Nearest(Body.transform.position) : this; if (aimed && aimed != this) return; // CUT-1: one trunk per key
             if (kb.shiftKey.isPressed) { Remove(); return; }
             if (!Has) { SpawnHeld(); return; }
             if (T.Held) { Drop(); return; }
@@ -96,6 +109,31 @@ namespace GE.Survival.Haul
             if (whole) Remove(); else { TrunkRules.Settle(Rules, field.Data, ref T); Tell($"a round off: {kg:0} kg; the trunk {T.Length:0.0} m, {T.Kg:0} kg"); }
             return kg;
         }
+        // CUT-1: what the axe would do from `from`: a round off an end in reach, else cut in two at the side
+        public TrunkRules.Cut CutKind(Vector3 from, float endReach) => !Has || T.Held ? TrunkRules.Cut.None : TrunkRules.CutKind(Rules, EndDistance(from, out _), endReach, T.Length);
+        // the two lengths a cut at the side would leave (head side first)
+        public Vector2 InTwoLengths(Vector3 from) { float m = TrunkRules.CutPointM(Rules, T, from); return new Vector2(m, T.Length - m); }
+        // one axe blow at the side; every blowsPerCut blows the trunk is cut in two at the point nearest `from` (the same blows as a
+        // round). Returns the new trunk (the tail side), else null.
+        public TrunkRig BlowInTwo(Vector3 from)
+        {
+            if (!Has || T.Held || !Bind() || T.Length < 2f * Rules.minPieceM) return null;
+            if (++Blows < Rules.blowsPerCut) return null;
+            Blows = 0; float m = TrunkRules.CutPointM(Rules, T, from);
+            var o = TrunkRules.CutInTwo(Rules, ref T, m); Length = T.Length;
+            TrunkRules.Settle(Rules, field.Data, ref T); TrunkRules.Settle(Rules, field.Data, ref o);
+            var go = new GameObject("Trunk piece (CUT-1)"); var p = go.AddComponent<TrunkRig>();
+            p.Rules = Rules; p.SnowRules = SnowRules; p.ShowInfo = ShowInfo; p.One = One; p.Lay(o);
+            Tell($"cut in two: {T.Length:0.0} m + {o.Length:0.0} m");
+            return p;
+        }
+        // a piece that already lies in its groove (no new stamp)
+        void Lay(Trunk t)
+        {
+            if (!Bind()) return; T = t; Length = t.Length; Radius = t.Radius; Blows = 0;
+            Snow = new TrunkSnow(field.Data, field.WallAt); Has = true;
+            if (!view) view = TrunkView.Make(transform); view.gameObject.SetActive(true); view.Show(T);
+        }
         // F tapped by an end: drop it if held, else take the end in the hands
         public bool TapEnd(float within) { if (!Has) return false; if (T.Held) { Drop(); return true; } return TryGrab(within); }
         public void Drop() { if (!Has) return; T.Held = false; Body.SetLoad(this, 0f); Tell("dropped"); }
@@ -145,8 +183,10 @@ namespace GE.Survival.Haul
             Physics.IgnoreCollision(cc, col, on); passing = on;
         }
         public int SaidN { get; private set; } // counts each Tell: the scene's own message line shows every one, even a repeat
-        void Tell(string s) { Say = s; sayUntil = Time.unscaledTime + 3f; SaidN++; }
+        void Tell(string s) { Say = s; sayUntil = Time.unscaledTime + 3f; SaidN++; SaidAll = s; SaidAllN++; }
+        public static int SaidAllN { get; private set; } public static string SaidAll { get; private set; } = ""; // CUT-1: any trunk's last line
         // TRUNK6: the stall teaches: how much too heavy, in rounds to cut off (the pull scales with the weight on the ground)
+        public float CutToM { get; private set; } // CUT-1: the length the last "too heavy" line told the player to cut it down to (0: none starts)
         public int CutHint { get; private set; } // the rounds the last "too heavy" line told the player to cut off
         string TooHeavy(TrunkStep r)
         {
@@ -157,8 +197,9 @@ namespace GE.Survival.Haul
             for (int k = 0; k <= 7; k++) { var a = head + dir * k; var b = a + dir * 3f; steep = Mathf.Max(steep, Mathf.Atan((g.SurfaceHeight(b.x, b.y) - g.SurfaceHeight(a.x, a.y)) / 3f) * Mathf.Rad2Deg); } // over 3 m: a trunk rides over a drift bump
             startN += ground * TrunkRules.G * Mathf.Max(0f, Mathf.Sin(steep * Mathf.Deg2Rad) - Mathf.Sin(r.AlongDeg * Mathf.Deg2Rad));
             float L = TrunkRules.StartableM(Rules, T.Length, startN); int cut = Mathf.Max(1, Mathf.CeilToInt((T.Length - L) / Rules.cutM - 1e-3f)); CutHint = cut;
-            float left = T.Length - cut * Rules.cutM; // what those rounds really leave
-            return L >= 0.5f && left >= Rules.minLengthM ? $"too heavy here: cut it down to about {left:0.0} m ({cut} round{(cut > 1 ? "s" : "")}), or stamp a trail" : "too heavy here even short: stamp a trail first";
+            CutToM = L >= Rules.minPieceM ? L : 0f;
+            // CUT-1: the axe cuts it in two anywhere along its side, so the line gives the length only (no round count)
+            return L >= Rules.minPieceM ? $"too heavy here: cut it down to about {L:0.0} m, or stamp a trail" : "too heavy here even short: stamp a trail first";
         }
 
         public string Info()

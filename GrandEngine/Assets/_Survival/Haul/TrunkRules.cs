@@ -24,6 +24,7 @@ namespace GE.Survival.Haul
         [Tooltip("One round cut off an end, m (0.33 m of the 0.40 m dead tree = about 15 kg dry: one round, one load in the hands)")] public float cutM = 0.33f;
         [Tooltip("Axe blows per cut")] [Min(1)] public int blowsPerCut = 4;
         [Tooltip("A rest shorter than this goes with the last round, m")] public float minLengthM = 0.6f;
+        [Tooltip("CUT-1: cut in two at the side: no piece shorter than this, m")] public float minPieceM = 0.5f;
         [Tooltip("F: released before this it is a tap (pick up, grab or drop an end); held past it the axe swings, s")] public float holdS = 0.3f;
         [Header("Friction (kinetic) by what the front meets")]
         [Tooltip("Wood on packed snow or crust (a trail)")] public float muPacked = 0.10f;
@@ -153,6 +154,8 @@ namespace GE.Survival.Haul
                 float fr = muK * G * cos * dt; float v = vel.magnitude;        // kinetic friction against the motion
                 vel = v > fr ? vel * ((v - fr) / v) : Vector2.zero;
             }
+            else if (!t.Held) vel = Vector2.zero; // CUT-1: a lying trunk under the moving speed that static friction holds is still (a left-over
+                                                  // 0.01 m/s kept a cut piece "creeping" on the flat for ever)
             float netFree = gkg * G * Mathf.Max(0f, sin - muK * cos);          // the pull downhill friction does not hold
 
             Vector2 move = Vector2.zero;
@@ -281,6 +284,27 @@ namespace GE.Survival.Haul
             float kg = t.Kg * m / len; at = Vector3.Lerp(a, cut, 0.5f);
             if (head) t.Head = cut; else t.Tail = cut;
             t.Kg -= kg; t.Vel = Vector2.zero; return kg;
+        }
+
+        // CUT-1: what one hold of the axe does to a lying trunk from where the body stands: an end in reach = a round off it;
+        // else, at its side, cut in two at the point nearest the body (never a piece under minPieceM; too short for that = nothing)
+        public enum Cut : byte { None, Round, InTwo }
+        public static Cut CutKind(TrunkSettings s, float endDistM, float endReachM, float lengthM)
+            => endDistM <= endReachM ? Cut.Round : lengthM >= 2f * s.minPieceM ? Cut.InTwo : Cut.None;
+        // the cut point nearest p, as metres from the head, kept minPieceM off both ends
+        public static float CutPointM(TrunkSettings s, in Trunk t, Vector3 p)
+        {
+            var h = Flat(t.Head); var ab = Flat(t.Tail) - h; float len = ab.magnitude; if (len < 1e-4f) return 0f;
+            float m = Vector2.Dot(Flat(p) - h, ab / len); return Mathf.Clamp(m, s.minPieceM, Mathf.Max(s.minPieceM, len - s.minPieceM));
+        }
+        // cut the trunk in two at m from the head: t keeps head..cut, the returned trunk is cut..tail (its head at the cut).
+        // Mass is kept: each piece takes its share of the length; both lie still, neither held.
+        public static Trunk CutInTwo(TrunkSettings s, ref Trunk t, float m)
+        {
+            float len = t.Length; m = Mathf.Clamp(m, 0f, len); var cut = Vector3.Lerp(t.Head, t.Tail, len > 1e-4f ? m / len : 0f);
+            var o = t; o.Head = cut; o.Kg = t.Kg * (len > 1e-4f ? (len - m) / len : 0f); o.Held = false; o.Vel = Vector2.zero; o.StuckT = 0f; o.HasBody = false; o.EaseT = 0f;
+            t.Tail = cut; t.Kg -= o.Kg; t.Held = false; t.Vel = Vector2.zero; t.StuckT = 0f; t.HasBody = false; t.EaseT = 0f;
+            return o;
         }
 
         public static void Settle(TrunkSettings s, IGroundQuery g, ref Trunk t)
