@@ -74,6 +74,7 @@ namespace GE.Survival.Snow
         void OnDisable() { WalkerEnv.Remove(this); }
         void OnDestroy()
         {
+            UnityEngine.Rendering.RenderPipelineManager.beginContextRendering -= LightFlakesNow;
             if (flakeMat) Destroy(flakeMat); if (flakeTex) Destroy(flakeTex);
         }
 
@@ -348,7 +349,27 @@ namespace GE.Survival.Snow
             flakeTex.Apply();
             flakeMat = settings.flakeMaterial ? new Material(settings.flakeMaterial) : new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
             flakeMat.SetTexture("_BaseMap", flakeTex); flakeMat.mainTexture = flakeTex; r.sharedMaterial = flakeMat;
+            // NIGHT-FLAKES: a flake nearer the eye than 1.5 m fades out (gone by 0.4 m): no screen-size blobs (URP camera fading)
+            flakeMat.SetFloat("_CameraFadingEnabled", 1f); flakeMat.SetFloat("_CameraNearFadeDistance", FlakeFadeNear); flakeMat.SetFloat("_CameraFarFadeDistance", FlakeFadeFar);
+            flakeMat.SetVector("_CameraFadeParams", new Vector4(FlakeFadeNear, 1f / (FlakeFadeFar - FlakeFadeNear), 0f, 0f)); flakeMat.EnableKeyword("_FADING_ON");
             flakes.Play();
+            UnityEngine.Rendering.RenderPipelineManager.beginContextRendering += LightFlakesNow;
+        }
+        // the tint is set as the frame starts to draw: the day light (OneRig, order 5000) writes the night air after this rig's LateUpdate
+        void LightFlakesNow(UnityEngine.Rendering.ScriptableRenderContext _, System.Collections.Generic.List<Camera> __) { if (flakeMat) LightFlakes(); }
+        public const float FlakeFadeNear = 0.4f, FlakeFadeFar = 1.5f, FlakeNight = 2.2f;
+        // NIGHT-FLAKES: the flakes are unlit; by night their white used to glow by itself. Now they take the air's light: by night
+        // about as bright as the moonlit snow on the ground (2.2x the night air), by day white as before. Day and night are told by the air
+        // colour (the white day's air 0.82, the night's 0.19), not the sun (the valley's moon is stronger than its day sun).
+        // No firelight on the flakes: that needs lit particles or a pass over 8000 flakes a frame (not cheap).
+        Color flakeTint = Color.white;
+        public void LightFlakes()
+        {
+            var a = RenderSettings.fogColor; float day = Mathf.Clamp01((0.2126f * a.r + 0.7152f * a.g + 0.0722f * a.b - 0.19f) / 0.6f);
+            var night = new Color(Mathf.Min(1f, a.r * FlakeNight / 0.92f), Mathf.Min(1f, a.g * FlakeNight / 0.94f), Mathf.Min(1f, a.b * FlakeNight), 1f);
+            var t = Color.Lerp(night, Color.white, day);
+            if (Mathf.Abs(t.r - flakeTint.r) + Mathf.Abs(t.g - flakeTint.g) + Mathf.Abs(t.b - flakeTint.b) < 0.004f) return;
+            flakeTint = t; flakeMat.SetColor("_BaseColor", t);
         }
 
         void LateUpdate()

@@ -25,7 +25,7 @@ namespace GE.Survival.FireScene.EditorTools
             if (EditorApplication.isPlaying) { Debug.LogError("FLAMESHEET: stop Play first"); return; }
             var args = System.Environment.GetCommandLineArgs(); int k = System.Array.IndexOf(args, "-flameTag");
             stills = "../reports/playtest/2026-12-11_flame/" + (k >= 0 && k + 1 < args.Length ? args[k + 1] : "sheet") + "/";
-            int ks = System.Array.IndexOf(args, "-flameSet"); string set = ks >= 0 && ks + 1 < args.Length ? args[ks + 1] : ""; Sizes = set == "pieces" ? PieceSet : SizeSet; clip = set == "clip";
+            int ks = System.Array.IndexOf(args, "-flameSet"); string set = ks >= 0 && ks + 1 < args.Length ? args[ks + 1] : ""; Sizes = set == "pieces" ? PieceSet : set == "flakes" ? new[] { "3_steady" } : SizeSet; clip = set == "clip"; flakeSet = set == "flakes";
             running = true; errors = 0; firstError = "";
             System.IO.Directory.CreateDirectory(stills);
             Application.logMessageReceived += OnLog;
@@ -73,7 +73,7 @@ namespace GE.Survival.FireScene.EditorTools
         static readonly string[] SizeSet = { "1_ember", "2_small", "3_steady", "4_big" };
         // -flameSet pieces: each piece's own state, a 15 kg round (25 cm) on the fire
         static readonly string[] PieceSet = { "5_round_on_steady", "6_catching", "7_burning", "8_nearly_gone", "9_out", "10_wet", "11_snowed_on", "12_warming_by_rule", "13_out_by_rule", "14_round_on_big_by_rule" };
-        static string[] Sizes = SizeSet; static bool clip;
+        static string[] Sizes = SizeSet; static bool clip, flakeSet;
         // -flameSet clip: a real fire by the rules, struck with a match on tinder + kindling + split logs, a 15 kg round put on
         // when it is steady; played from lighting to dead in 30 s (900 frames at 30 fps, f00000.jpg + captions.txt) at night
         static Burn ClipFire(Vector2 xz, out bool roundOn)
@@ -135,6 +135,7 @@ namespace GE.Survival.FireScene.EditorTools
             for (int k = 0; k < Sizes.Length; k++) { views[k] = FireView.Make(root, r.Settings, Sizes[k]); fires[k] = Sizes == PieceSet ? PieceFire(Sizes[k], xz) : Fire(Sizes[k], xz); views[k].Source = fires[k]; views[k].gameObject.SetActive(false); }
             FireView.Eye = cam; v.Camera.enabled = false;
             if (clip) { foreach (var x in views) Object.Destroy(x.gameObject); yield return Clip(r, one, cam, at, xz, yaw, root); v.Camera.enabled = true; yield break; }
+            if (flakeSet) { yield return Flakes(r, one, cam, at, yaw, views[0], fires[0]); v.Camera.enabled = true; yield break; }
             float day = DayClock.DayS(one.DaySettings.clock), night = DayClock.NightS(one.DaySettings.clock);
             var sw = new System.Diagnostics.Stopwatch(); long bytes = 0; int calls = 0, timed = 0;
             foreach (var (when, T, kind) in new[] { ("day", day * 0.5f, WeatherKind.Calm), ("night", day + night * 0.5f, WeatherKind.Calm), ("blizzard", day * 0.5f, WeatherKind.Blizzard) })
@@ -253,6 +254,37 @@ namespace GE.Survival.FireScene.EditorTools
                 Debug.Log($"FLAMESHEET {name}: round lit {b.Pieces[0].Lit}, warm {b.Pieces[0].Warm:0}, {b.Pieces[0].Kg:0.0} kg left, fire {b.Size} {b.Kw:0.0} kW");
             }
         }
+        // -flameSet flakes (NIGHT-FLAKES): the falling snow at night (snowfall, blizzard) and by day (snowfall), from 10 m toward a
+        // Steady fire and the same eye turned away from it; 7 s of snowfall first so the flakes fill the air round the eye
+        static IEnumerator Flakes(FireRig r, OneRig one, Camera cam, Vector3 at, Quaternion yaw, FireView view, Burn fire)
+        {
+            var B = r.B; var g = one.Valley.Ground; float D = DayClock.DayS(one.DaySettings.clock), N = DayClock.NightS(one.DaySettings.clock);
+            var eye = at + yaw * new Vector3(0f, 0f, -10f); eye.y = g.SurfaceHeight(eye.x, eye.z) + 1.7f;
+            view.gameObject.SetActive(true);
+            foreach (var (when, T, kind) in new[] { ("night_snowfall", D + N * 0.5f, WeatherKind.Snowfall), ("night_blizzard", D + N * 0.5f, WeatherKind.Blizzard), ("day_snowfall", D * 0.5f, WeatherKind.Snowfall) })
+            {
+                one.Snow.SetWeatherNow(kind); one.Clock.Set(T);
+                cam.transform.position = eye; cam.transform.LookAt(at + new Vector3(0f, 0.8f, 0f));
+                var fw = new FireWeather(one.Snow.Weather.WindMs, 0.3f);
+                for (int f = 0; f < 420; f++)
+                {
+                    float kw = fire.Kw, coals = fire.CoalsKg; fire.Step(B, 1e-4f, fw); fire.Kw = kw; fire.CoalsKg = coals;
+                    Show(fire, view, at, one, Time.deltaTime); yield return null;
+                }
+                Shot($"flakes_{when}_fire", eye, at + new Vector3(0f, 0.8f, 0f), cam);
+                var away = eye + (eye - at).normalized * 10f; away.y = eye.y - 0.5f;
+                Shot($"flakes_{when}_nofire", eye, away, cam);
+            }
+            view.gameObject.SetActive(false);
+            // the cost of the flakes' light: LightFlakes once a frame
+            var m = typeof(SnowRig).GetMethod("LightFlakes"); if (m == null) { Debug.Log("FLAMESHEET flakes cost: no LightFlakes (before)"); yield break; }
+            var light = (System.Action)System.Delegate.CreateDelegate(typeof(System.Action), one.Snow, m); light();
+            var sw = System.Diagnostics.Stopwatch.StartNew(); long a0 = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 10000; i++) light();
+            sw.Stop(); long b = System.GC.GetAllocatedBytesForCurrentThread() - a0;
+            Debug.Log($"FLAMESHEET flakes cost: LightFlakes {sw.Elapsed.TotalMilliseconds * 1000.0 / 10000:0.00} us a call, {b / 10000f:0} bytes a call");
+        }
+
         static void Show(Burn b, FireView v, Vector3 at, OneRig one, float dt)
         {
             float wet = 0f, kg = b.WoodKg; foreach (var p in b.Pieces) wet += p.Wet * p.Kg; wet = kg > 0f ? wet / kg : 0f;
