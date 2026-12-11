@@ -92,6 +92,26 @@ namespace GE.Survival.FireScene.Tests
             Assert.AreEqual(0, FireRig.PickFeed(new[] { C(1.8f, true, 30f), C(0.6f, false, 150f) }, out _), "none looked at: the Big fire, not the nearer bed of embers");
         }
 
+        // the director 12-11: "I want to be able to carry the fire": a lit piece in the hands is a one-piece fire in the open
+        [Test]
+        public void ABrandBurnsDownInTheHandsOnTheBurnRules()
+        {
+            var s = new BurnSettings(); var msg = "";
+            foreach (var (name, kg, cm) in new[] { ("twig", 0.05f, 0.4f), ("branch", 0.4f, 2.5f), ("log", 2f, 8f) })
+            {
+                foreach (var wind in new[] { 0f, 3f, 6f })
+                {
+                    var p = FuelPiece.Wood(kg, cm, 0.1f); p.Lit = true; p.Charred = true; var b = FireRig.NewBrand(s, p, Vector2.zero);
+                    Assert.IsTrue(b.Alive && b.Pieces[0].Lit, $"{name}: a brand burns from the start");
+                    float t = 0f, kg0 = b.Pieces[0].Kg; string end = "still burning";
+                    for (; t < 1800f; t += 0.5f) { b.Step(s, 0.5f, new FireWeather(wind, ScriptableObject.CreateInstance<FireSceneSettings>().brandShelter)); if (b.Pieces.Count == 0) { end = "burned away"; break; } if (!b.Pieces[0].Lit && !b.Alive) { end = "went out"; break; } }
+                    if (b.Pieces.Count > 0) Assert.Less(b.Pieces[0].Kg, kg0, $"{name}: it loses wood while it burns");
+                    msg += $"{name} wind {wind}: {end} after {t:0} s; ";
+                }
+            }
+            TestContext.WriteLine(msg); Debug.Log("BRAND " + msg);
+        }
+
         // 4. reach grows with the fire, the hurt does not reach the feeder
         [Test]
         public void FeedReachGrowsWithTheFireAndStaysClearOfTheFlame()
