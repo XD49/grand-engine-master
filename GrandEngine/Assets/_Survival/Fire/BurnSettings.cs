@@ -14,7 +14,7 @@ namespace GE.Survival.Fire
         [Tooltip("Ember below this, small above")] public float smallKw = 2.5f;
         [Tooltip("Small below this, steady above")] public float steadyKw = 8f;
         [Tooltip("Steady below this, big above")] public float bigKw = 22f;
-        [Tooltip("The output follows the burning with this lag, s")] public float lagS = 15f;
+        [Tooltip("The output follows the burning with this lag, s (on the burn clock: game s = lagS / clock)")] public float lagS = 15f;
         [Tooltip("Longest inner step, s (big dt is cut into these)")] public float maxStepS = 1f;
 
         [Header("Burn clock (director 12-11: wood burns on the day clock)")]

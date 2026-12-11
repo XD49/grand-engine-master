@@ -126,7 +126,7 @@ namespace GE.Survival.Fire
         // ---------------- the step ----------------
         public void Step(BurnSettings s, float dt, FireWeather w, IFireSnow snow = null)
         {
-            int n = Mathf.Max(1, Mathf.CeilToInt(dt / Mathf.Max(0.01f, s.maxStepS)));
+            int n = Mathf.Max(1, Mathf.CeilToInt(dt / Mathf.Max(0.02f, s.maxStepS / Mathf.Max(1f, s.Clock)))); // the burn clock shortens the inner step with it
             float h = dt / n;
             for (int k = 0; k < n; k++) One(s, h, w, snow);
         }
@@ -149,8 +149,8 @@ namespace GE.Survival.Fire
                 var p = Pieces[i];
                 if (p.Water > 0f && p.OilL <= 0f && wetKg > 0f)
                 {
-                    float evap = Mathf.Min(p.Water, dryBudgetKj * (p.Kg / wetKg) / s.dryKjPerKg);
-                    p.Water -= evap; dryKj += evap * s.dryKjPerKg;
+                    float evap = Mathf.Min(p.Water, dryBudgetKj * clock * (p.Kg / wetKg) / s.dryKjPerKg); // the fire drying its own wood is part of the burn: on the burn clock, its heat (kW) as before
+                    p.Water -= evap; dryKj += evap / clock * s.dryKjPerKg;
                 }
                 if (pool > 0f && !HasBase) p.Water += s.poolWetPerS * pool * p.Kg * dt; // the meltwater soaks it from below
 
@@ -201,7 +201,7 @@ namespace GE.Survival.Fire
             WindLossKw = s.windLossKwPerMs * windAt * (GrossKw > 0f ? 1f : 0f);
             PoolLossKw = HasBase ? 0f : s.poolKwPerKg * PoolKg;
             float target = Mathf.Max(0f, GrossKw - DryKw - SnowKw - WindLossKw - PoolLossKw);
-            Kw += (target - Kw) * (1f - Mathf.Exp(-dt / Mathf.Max(0.01f, s.lagS)));
+            Kw += (target - Kw) * (1f - Mathf.Exp(-dt * clock / Mathf.Max(0.01f, s.lagS))); // the output follows the burning on the burn clock too, or kindling is gone before it can light the next piece
             if (!anyLit && CoalsKg <= 0f && Kw < s.deadKw) Kw = 0f;
 
             Size = SizeNow(s);
