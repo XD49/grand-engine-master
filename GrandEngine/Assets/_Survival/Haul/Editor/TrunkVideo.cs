@@ -590,13 +590,16 @@ namespace GE.Survival.Haul.EditorTools
             int lg0 = 0; foreach (var l in fr.Wood) if (l.Kind == "log") lg0++;
             { var rd = NearestOf(q => q.Kind == "round" && q.P.Kg < 3f, P(body), 5f);
               if (rd == null) Log("PLAY STUCK no pole round lying near");
-              else { bool ok = false; yield return TakeIt(rd, r => ok = r); keys.Add(Key.F); for (int k = 0; k < 30 * 10 && fr.HoldsRound; k++) { Said(); yield return null; } keys.Remove(Key.F); yield return Ticks(10);
+              else { bool ok = false; yield return TakeIt(rd, r => ok = r); keys.Add(Key.F);
+                     int Logs() { int c = 0; foreach (var l in fr.Wood) if (l.Kind == "log") c++; return c; }
+                     for (int k = 0; k < 30 * 12 && Logs() == lg0; k++) { Said(); yield return null; } keys.Remove(Key.F); yield return Ticks(10);
                      int lg1 = 0; foreach (var l in fr.Wood) if (l.Kind == "log") lg1++; Log($"PLAY {T()} 5 split: took {ok}, logs lying {lg0} -> {lg1}, the line said \"{fr.LastSay}\""); } }
 
             PStep("6  feed: pole wood into the fire");
             for (int k = 0; k < 6 && fr.Hands.Count < set.handsHold; k++) { var l = NearestOf(q => (q.Kind == "log" || q.Kind == "round") && q.P.Kg < 3f, P(body), 5f); if (l == null) break; bool ok = false; yield return TakeIt(l, r => ok = r); if (!ok) break; }
             { int n = fr.Hands.Count; yield return PWalk(fireXZ, 1.3f, 20f); yield return AllIn(fire); yield return Ticks(60); Log($"PLAY {T()} 6 fed {n} pieces of pole: {Fire()}"); }
 
+            if (fr.Hands.Count > 0) { Log($"PLAY {T()} 7 hands not empty ({fr.Hands.Count}): X them into the fire first"); yield return PWalk(fireXZ, 1.3f, 30f); yield return AllIn(fire); }
             PStep("7  walk to a thick tree, hold F: fell it");
             var toT = (Flat2(thick.At) - fireXZ).normalized; tFell = Time.time;
             yield return PWalk(Flat2(thick.At) - toT * 1.4f, 0.5f, 60f); yield return PFace(thick.At + Vector3.up, 0.6f);
@@ -619,7 +622,7 @@ namespace GE.Survival.Haul.EditorTools
                 float left = Vector2.Distance(P(body), spotT); Log($"PLAY {T()} 8 drag {th.T.Kg:0} kg / {th.T.Length:0.0} m: {left:0.0} m from the spot, the line said \"{fr.LastSay}\"");
                 float L = th.CutToM; yield return PTap(Key.F);
                 if (left <= 3.5f) { lengthHome = true; Log($"PLAY {T()} 8 one length home: {th.T.Length:0.0} m, {th.T.Kg:0} kg in {Time.time - tLen:0} s"); break; }
-                if (L < th.Rules.minPieceM || TrunkRules.TooShortToCutInTwo(th.T.Length, TrunkRules.GrabReachM(th.Rules))) { Log("PLAY STUCK too heavy and too short to cut in two"); break; }
+                if (L < th.Rules.minPieceM || TrunkRules.TooShortToCutInTwo(th.Rules, th.T.Length)) { Log("PLAY STUCK too heavy and too short to cut in two"); break; }
                 // the held end is the head: cut L from it, standing at the side; then drag the head's piece on
                 var h = Flat2(th.T.Head); var ax = (Flat2(th.T.Tail) - h).normalized; var sd = new Vector2(-ax.y, ax.x); var cutAt = h + ax * L; if (Vector2.Dot(P(body) - cutAt, sd) < 0f) sd = -sd;
                 yield return PWalk(cutAt + sd * 1.0f, 0.15f, 30f); yield return PFace(new Vector3(cutAt.x, th.T.Head.y, cutAt.y), 0.4f);

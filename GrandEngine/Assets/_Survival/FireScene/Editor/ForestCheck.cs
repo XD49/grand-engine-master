@@ -84,19 +84,19 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Frames(30);
 
             // 1. the stand as built
-            int thin = 0, thick = 0; float nearest = 1e9f, farthest = 0f;
+            int thin = 0, thick = 0, snag = 0, lean = 0; float nearest = 1e9f, farthest = 0f;
             for (int k = 1; k < r.Trees.Count; k++)
             {
                 var t = r.Trees[k]; var at = new Vector2(t.At.x, t.At.z); float d = Vector2.Distance(at, fXZ), nb = 1e9f;
                 for (int j = 1; j < r.Trees.Count; j++) if (j != k) nb = Mathf.Min(nb, Vector2.Distance(at, new Vector2(r.Trees[j].At.x, r.Trees[j].At.z)));
-                if (t.Thin) thin++; else thick++; nearest = Mathf.Min(nearest, d); farthest = Mathf.Max(farthest, d);
+                if (t.Snag) snag++; else if (t.Thin) thin++; else thick++; if (t.LeanDeg > 0f) lean++; nearest = Mathf.Min(nearest, d); farthest = Mathf.Max(farthest, d);
                 float kg = GE.Survival.Haul.Trunk.Mass(t.Len, t.Dia * 0.5f, 360f, set.deadWet);
-                Log($"tree {k}: {(t.Thin ? "thin pole" : "thick")} {t.Dia * 100f:0} cm x {t.Len:0.0} m, {d:0.0} m from the fire, nearest tree {nb:0.0} m, {t.Blows} blows, about {kg:0} kg");
+                Log($"tree {k}: {(t.Snag ? "snag" : t.Thin ? "thin pole" : "thick")} {t.Dia * 100f:0} cm x {t.Len:0.0} m{(t.LeanDeg > 0f ? $", leans {t.LeanDeg:0} deg" : "")}, {d:0.0} m from the fire, nearest tree {nb:0.0} m, {t.Blows} blows, about {kg:0} kg");
                 Expect(nb >= set.forestGapM.x - 0.01f && nb <= set.forestGapM.y + 0.01f, $"tree {k}: its nearest neighbour {nb:0.0} m is within {set.forestGapM.x}-{set.forestGapM.y} m");
             }
             float farD = Vector2.Distance(new Vector2(r.TreeAt.x, r.TreeAt.z), fXZ);
-            Expect(r.Trees.Count - 1 == set.forestTrees, $"{r.Trees.Count - 1} trees in the stand ({thin} thin, {thick} thick)");
-            Expect(Mathf.Abs(thin - thick) <= 1, "half thin, half thick");
+            Expect(r.Trees.Count - 1 == set.forestTrees, $"{r.Trees.Count - 1} trees in the stand ({thin} thin, {thick} thick, {snag} snags, {lean} lean)");
+            Expect(thin >= 0.6f * set.forestTrees && thick >= 1 && snag >= 1 && lean >= 2, "about 70% thin, 20% thick, 10% snags; two or three lean");
             Expect(r.Trees.Count > 1 && r.Trees[1].Thin && Mathf.Abs(Vector2.Distance(new Vector2(r.Trees[1].At.x, r.Trees[1].At.z), fXZ) - set.forestNearM) < 0.6f, $"the nearest is a thin pole {set.forestNearM} m from the fire");
             Expect(nearest >= set.forestClearM, $"none within {set.forestClearM} m of the fire (nearest {nearest:0.0} m), the farthest {farthest:0.0} m");
             Expect(farD > 35f, $"today's tree is still there, {farD:0.0} m off");
@@ -105,6 +105,17 @@ namespace GE.Survival.FireScene.EditorTools
             var back = (fire - mid); back.y = 0f; back.Normalize();
             Shot("01_camp_and_stand", fire + back * 6f + Vector3.up * 3f, mid + Vector3.up * 2f);
             Shot("02_stand_from_above", mid + back * 14f + Vector3.up * 16f, mid);
+            // the director's two (reference: misty dead spruce): from the fire into the stand at eye height, and from inside back
+            { var sd = Vector3.Cross(Vector3.up, back); Shot("04_into_the_stand_from_the_fire", fire + back * 1.5f + sd * 2.5f + Vector3.up * 1.7f, mid + Vector3.up * 2.5f);
+              // inside the stand: the spot with the clearest first 8 m of sight back to the fire
+              Vector3 best = mid; float bestGap = -1f;
+              for (int q = 0; q < 40; q++)
+              {
+                  var c = mid + Quaternion.Euler(0f, q * 37f, 0f) * Vector3.forward * (0.5f + 0.1f * q); var toF = fire - c; toF.y = 0f; var dn = toF.normalized; float gap = 9f;
+                  for (int k = 1; k < r.Trees.Count; k++) { var w = r.Trees[k].At - c; w.y = 0f; float al = Vector3.Dot(w, dn); if (al < 0f) { if (w.magnitude < 1f) gap = 0f; continue; } if (al > 8f) continue; gap = Mathf.Min(gap, (w - dn * al).magnitude); }
+                  if (gap > bestGap) { bestGap = gap; best = c; }
+              }
+              Shot("05_from_inside_back_to_the_fire", best + Vector3.up * 1.7f, fire + Vector3.up * 0.8f); }
 
             double m0 = 0, s0 = 0; yield return Cost("all standing", 240, (a, b) => { m0 = a; s0 = b; });
 
@@ -112,10 +123,10 @@ namespace GE.Survival.FireScene.EditorTools
             for (int k = 1; k < r.Trees.Count; k++) yield return Fell(r, k, fire);
             yield return Fell(r, 0, fire);
             int lying = 0; foreach (var t in TrunkRig.All) if (t && t.Has) lying++;
-            Expect(lying >= 11, $"{lying} trunks lying (the stand and today's)");
+            Expect(lying >= set.forestTrees + 1, $"{lying} trunks lying (the stand and today's)");
             yield return Frames(300); // let them settle in their grooves
             double m1 = 0, s1 = 0; yield return Cost("all felled and lying", 240, (a, b) => { m1 = a; s1 = b; });
-            Log($"frame cost of 11 lying trunks: main thread {m1 - m0:+0.00;-0.00} ms, scripts {s1 - s0:+0.00;-0.00} ms");
+            Log($"frame cost of {lying} lying trunks: main thread {m1 - m0:+0.00;-0.00} ms, scripts {s1 - s0:+0.00;-0.00} ms");
             Shot("03_stand_felled", mid + back * 14f + Vector3.up * 16f, mid);
 
             // 3. a thin pole's numbers
@@ -123,7 +134,7 @@ namespace GE.Survival.FireScene.EditorTools
             int rounds = Mathf.CeilToInt(pole.T.Length / rules.cutM - 1e-3f); float roundKg = pole.T.Kg * rules.cutM / pole.T.Length, roundDry = roundKg / (1f + pole.T.Wet);
             int logs = Mathf.Max(1, Mathf.CeilToInt(roundDry / Mathf.Max(0.1f, set.log.x) - 1e-3f));
             Log($"thin pole: {r.Trees[1].Dia * 100f:0} cm x {pole.T.Length:0.0} m, {pole.T.Kg:0.0} kg, {r.Trees[1].Blows} blows to fell; {rounds} rounds of {roundDry:0.00} kg dry ({rules.blowsPerCut} blows each = {rounds * rules.blowsPerCut} blows), a round splits into {logs} log(s)");
-            Expect(TrunkRules.TooShortToCutInTwo(pole.T.Length, TrunkRules.GrabReachM(rules)) || pole.T.Length > 3f, "a pole longer than twice the reach could also be cut in two");
+            Expect(!TrunkRules.TooShortToCutInTwo(rules, pole.T.Length), "a pole can also be cut in two (lengths), not only rounds");
             // one pole round on a Steady fire (the scene's burn rules, calm, no snow under it), the fire tended (a log whenever it drops
             // under Steady), as the live start lights it: the game time until the round is gone; a split log and today's round beside it
             float dayS = Mathf.Max(1f, r.B.DayS);
@@ -149,8 +160,14 @@ namespace GE.Survival.FireScene.EditorTools
         static IEnumerator Fell(FireRig r, int k, Vector3 fire)
         {
             var t = r.Trees[k]; var v = t.At - fire; v.y = 0f; var side = Vector3.Cross(Vector3.up, v.normalized);
-            var at = t.At - v.normalized * 1.4f + side * 0.3f; Stand(r, at, t.At); yield return Frames(3);
-            for (int q = 0; q < 60 && !t.Down; q++) { if (!r.Chop()) { Stand(r, at, t.At); yield return Frames(2); } yield return null; }
+            // a trunk already lying in front of it takes the axe (it is looked at more): step round the tree, as he would
+            for (int w = 0; w < 8 && !t.Down; w++)
+            {
+                var dv = Quaternion.Euler(0f, w * 45f, 0f) * -v.normalized; var at = t.At + dv * 1.4f + Vector3.Cross(Vector3.up, dv) * 0.3f;
+                Stand(r, at, t.At); yield return Frames(3); int miss = 0;
+                for (int q = 0; q < 60 && !t.Down && miss < 3; q++) { if (!r.Chop()) { miss++; Stand(r, at, t.At); yield return Frames(2); } yield return null; }
+                if (w > 0 && t.Down) Log($"tree {k}: felled from the {w * 45} deg side (a lying trunk was in front)");
+            }
             Expect(t.Down && t.Rig && t.Rig.Has, $"tree {k} felled in {t.Chops} blows ({t.Blows} by its size): {(t.Rig ? $"{t.Rig.T.Length:0.0} m, {t.Rig.T.Kg:0} kg" : "no trunk")}");
         }
     }
