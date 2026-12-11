@@ -8,6 +8,9 @@
         "GE.Survival.One",
         "GE.Survival.One.Editor",
         "GE.Survival.Haul",
+        "GE.Survival.FireScene",
+        "GE.Survival.Fire",
+        "GE.Survival.Dig2",
         "Unity.InputSystem"
     ],
     "includePlatforms": [
