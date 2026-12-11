@@ -1,6 +1,6 @@
 # Evening play, Fri 11 Dec: Survival_Fire
 
-Build: `explore/frontier-ring1` at `5e53176f` (sent Sat 12 Dec; the build before it was `f0985a67`). Pull, let Unity compile, open the scene **Survival_Fire**, press Play. **This build has NOT been run by real keys by us: you asked for it early. See "Sat 12 Dec build" at the bottom first.**
+Build: `explore/frontier-ring1` at `7e0bf9fc` (sent Sat 12 Dec; the builds before it were `5e53176f` and `f0985a67`). Pull, let Unity compile, open the scene **Survival_Fire**, press Play. **See "Sat 12 Dec build" at the bottom first.**
 
 You start at 08:00 beside a big live fire. A dry pile lies 4.5 m from it: 6 twigs, 6 logs, 1 round.
 
@@ -76,23 +76,26 @@ A big fire eats about one pole every 3 game minutes.
 
 Known: a big fire still lights dry twigs up to 4 m away, so side fires still appear; an emptied side fire keeps a small glowing coal disc until it cools; seen from straight above, the flames look flat.
 
-## Sat 12 Dec build (5e53176f): read this first
+## Sat 12 Dec build (7e0bf9fc): read this first
 
-Sent early at your request. Tests pass on it; nobody has played it by real keys. Expect rough edges.
+This build HAS been run by real keys (Coder 3, stills looked at by the Lead). It replaces `5e53176f`.
 
-New since your play:
-- **Twigs beside the fire no longer loop.** A piece that cannot stay alight never catches, it only dries. In calm air close pieces catch; in wind they mostly do not.
-- **Wood stacks as a standing pile** with real-size sticks, and the flame grows with it. An upright pile burns faster (more air).
-- **Carry the fire:** take a burning piece out with F. It dies after 30 game seconds; one line warns you. A burning round is too hot to carry.
-- **Trunks burn:** push a trunk end into the fire, or lay a trunk across it; across, it burns through into two.
-- **Oil: hold O.** Aim at the fire, a trunk, a piece of wood, or the ground. Walking while pouring lays a trail; C lights oil in reach.
-- **Look down** further (70 degrees), X is aimed, and the reach grows with the fire.
+Fixed since `5e53176f`:
+- **Oil burns by the litre.** A short pour gives a small flare, a long pour a big one (about 100 s of burning). 1 litre from feeding distance should not burn you; 3 litres on a big fire may.
+- **No more "fire too low".** Any dry piece catches in a living fire: a twig at once, a log slower, a 15 kg round slowest.
+- **Wind never eats a match.** The match always lights the lay; whether a small lay survives the wind is the fire's own rule.
+- **A carried burning piece holds its 30 seconds in any wind.**
+
+How to play (unchanged): wood stacks as a standing pile; F takes a burning piece from a small side fire; push a trunk end in or lay a trunk across; hold O to pour oil (fire, trunk, wood, or a ground trail; C lights it); V throws a shovel of snow on the fire; look down to 70 degrees.
 
 Known faults in this build:
-- **Oil on a big fire is far too strong and will burn you.** One litre makes a fireball. Fixed in the next build. Pour briefly, or from a trail.
+- **The fire still jumps to its new size at once when fed.** Your note; the slow-growth job is next.
 - **The flame look is the one you rejected** (hard edge, not see-through). The soft-edge pass is in work.
-- **"Fire too low" still blocks thick wood, and wind can still eat a match.** Both are removed in the next build.
-- **No flame is drawn along a burning trunk yet.** It chars and burns through, but looks unlit.
-- **Trunks do not catch from a nearby fire or from oil alone,** only where they lie in a fire.
+- **F takes nothing from the main pile.** Taking a burning piece works only from a small side fire.
+- **A lone burning branch laid in the open dies in the scene's 8 m/s wind.** In calm it lights and holds.
+- **Standing straight behind the fire, your body hides it.** Step aside or look down.
+- **With many pieces around, F may pick a twig instead of the log you meant.**
+- **No flame is drawn along a burning trunk yet.**
+- **Oil poured on a trunk away from the fire** passed in tests but was not shown by real keys.
 - **A dug pit under 3 m across shows no walls.** Finer snow is in work.
 - The forest does not burn yet.
