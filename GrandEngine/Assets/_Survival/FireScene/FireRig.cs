@@ -107,7 +107,8 @@ namespace GE.Survival.FireScene
                 for (int k = 0; k < settings.liveLogs; k++) f.B.Add(FuelPiece.Wood(settings.log.x, settings.log.y, settings.deadWet));
                 int m = 1; f.B.Strike(B, ref m, calm); for (int k = 0; k < 60; k++) f.B.Step(B, 1f, calm, gsnow);
                 for (int k = 0; k < settings.liveRounds; k++) f.B.Add(FuelPiece.Wood(settings.round.x, settings.round.y, settings.deadWet));
-                for (int k = 0; k < 30; k++) f.B.Step(B, 1f, calm, gsnow);
+                // FIRE-PLAY-3: rounds now catch on the catch curve (not at once): half a minute more, then on until they have caught (at most 3 min)
+                for (int k = 0; k < 180 && (k < 30 || f.B.LitCount < f.B.Pieces.Count); k++) f.B.Step(B, 1f, calm, gsnow);
             }
             else
             {
@@ -499,8 +500,7 @@ namespace GE.Survival.FireScene
         {
             if (Hands.Count == 0) { Say("nothing in your hands"); return false; }
             var f = FeedTarget(); if (f == null) { if (Hands[Hands.Count - 1].P.Lit) return LayDown(); Say("no fire in reach"); return false; } // FIRE-PLAY-1: the one aimed at; reach grows with the fire
-            var l = Hands[Hands.Count - 1]; bool low = !l.P.Lit && TooLowFor(B, f.B, l.P); Hands.RemoveAt(Hands.Count - 1); f.B.AddKeepLit(B, l.P); GiveBrand(l, f.B); Toss(l, f); // a brand goes in still lit
-            if (low) Say("it will not catch: the fire is too low");
+            var l = Hands[Hands.Count - 1]; Hands.RemoveAt(Hands.Count - 1); f.B.AddKeepLit(B, l.P); GiveBrand(l, f.B); Toss(l, f); // a brand goes in still lit
             return true;
         }
 
@@ -520,7 +520,7 @@ namespace GE.Survival.FireScene
             if (MatchOnOil(f, out var oilR)) return oilR; // FIRE-PLAY-2: oil in reach, nearer than the fire place
             if (f == null) { Say("no fire place in reach"); return Burn.LightResult.NoDryTinder; }
             var r = f.B.Strike(B, ref Matches, new FireWeather(Snow.Weather.WindMs, f.Shelter));
-            Say(r == Burn.LightResult.Lit ? $"the match took  ({Matches} left)" : r == Burn.LightResult.BlownOut ? $"the wind took the match  ({Matches} left)" :
+            Say(r == Burn.LightResult.Lit ? $"the match took  ({Matches} left)" :
                 r == Burn.LightResult.NoDryTinder ? (ThickDryIn(f) ? $"the match burned down: too thick to catch, put dry twigs in  ({Matches} left)" : $"the match burned down, nothing dry to catch  ({Matches} left)") : r == Burn.LightResult.NoMatches ? "no matches left" : "it is burning");
             return r;
         }
@@ -1124,8 +1124,6 @@ namespace GE.Survival.FireScene
             var r = t.rectTransform; r.anchorMin = r.anchorMax = pivot; r.pivot = pivot; r.anchoredPosition = pos; r.sizeDelta = box; return t;
         }
 
-        // FEED-HINT (Lead 12-11): Burn's own catch test against the fire as it is now
-        public static bool TooLowFor(BurnSettings s, Burn fire, FuelPiece p) => Burn.TooLow(s, p, fire.CatchKw(s));
         string Describe(Lying l) => l.P.Lit ? $"{l.Kind}, burning" : $"{l.Kind}, {(l.P.Charred ? "charred, " : "")}{(l.P.Wet > B.burnWet ? "damp" : "dry")}";
 
         int trunkSaid; // TRUNK6: the trunk's messages (too heavy, lost the grip) go on the main message line, not only the debug line
@@ -1139,7 +1137,7 @@ namespace GE.Survival.FireScene
                 float bl = BrandLeftS(); if (bl >= 0f && bl <= settings.brandHintS) h.Append("the flame is dying: put it in a fire\n");
               var nf = FeedTarget(out int fn); // FEED-HINT: the piece X puts in next, against the fire X feeds; FIRE-PLAY-1: named when two are in reach
               if (nf != null && fn > 1) h.Append("X: into ").Append(FireName(nf)).Append('\n');
-              if (nf != null && !Hands[Hands.Count - 1].P.Lit && TooLowFor(B, nf.B, Hands[Hands.Count - 1].P)) h.Append("fire too low for this: twigs or logs first\n"); }
+              }
             { var tr = Trunk(); float ec = EndCost(tr); float pc = float.MaxValue; var pk = Hands.Count >= settings.handsHold || HoldsBigRound ? null : Pickable(out pc); // TRUNK6: what F tap takes, before it is taken
               if (ec < float.MaxValue && (pk == null || ec < pc)) h.Append("F: the trunk's end\n"); else if (pk != null) h.Append("F: ").Append(Describe(pk)).Append('\n');
               var standing = AxeTree(); // FOREST-1: by a standing tree (looked at more than a trunk in reach) the axe fells it

@@ -30,8 +30,11 @@ namespace GE.Survival.Fire
         [Tooltip("Burns only when water / dry wood is at or below this")] public float burnWet = 0.25f;
         [Tooltip("A lit piece is smothered (stops burning) at this water / wood")] public float smotherWet = 0.7f;
         [Tooltip("Lights when the fire's output reaches this per cm of thickness, kW/cm (a twig lights from embers, a log needs a steady fire)")] public float igniteKwPerCm = 0.6f;
-        [Tooltip("Lead call 12-11: a thick piece's need stops here: an established (steady) fire catches a 15 kg round, slowly, kW")] public float thickCatchKw = 8f;
-        [Tooltip("Burn-seconds a thick piece sits in a fire between thickCatchKw and its full need before it catches")] public float thickCatchS = 60f;
+        [Tooltip("The keep test's need stops here (a thick lit piece is kept by an established fire), kW")] public float thickCatchKw = 8f;
+        [Tooltip("FIRE-PLAY-3: real burn-seconds a dry 1 cm piece takes to catch in a catchRefKw fire (twig 0.4 cm: 2 s, split log 8 cm: 3 min, 40 cm round: 34 min real; on the burn clock x48: 0.04 s, 3.8 s, 42 s)")] public float catchS = 8f;
+        [Tooltip("FIRE-PLAY-3: the output the catch time is given at, kW (the time goes as catchRefKw / the fire's output)")] public float catchRefKw = 10f;
+        [Tooltip("FIRE-PLAY-3: the catch time grows as thickness to this power")] public float catchThickPow = 1.5f;
+        [Tooltip("FIRE-PLAY-3: a living fire heats a piece in it at least like this, kW (a flame touching it: a brand on a lay, a bed of embers)")] public float catchFloorKw = 4f;
         [Tooltip("A lit piece goes out (charred, can be relit) when the fire + coals fall under this share of its need")] [Range(0f, 1f)] public float keepShare = 0.3f;
         [Tooltip("Share of burned wood left as glowing coals")] public float charShare = 0.15f;
         [Tooltip("A piece lighter than this is gone (the rest drops into the coals), kg")] public float goneKg = 0.005f;
@@ -99,12 +102,12 @@ namespace GE.Survival.Fire
         [Tooltip("A spark lights a spill only with this much oil on top, litres")] public float sparkMinL = 0.05f;
         [Tooltip("Chance a shot that strikes metal makes a spark")] [Range(0f, 1f)] public float sparkMetal = 0.35f;
         [Tooltip("Chance a shot that strikes stone makes a spark")] [Range(0f, 1f)] public float sparkStone = 0.15f;
-        [Tooltip("Oil poured on wood burns off it at this rate, litres/s")] public float oilOnWoodLps = 0.004f;
+        [Tooltip("FIRE-PLAY-3: oil poured on a fire burns as one soaked bed (oilM2PerL a litre, at most the fire's base) at the pool rate times this (soaked in wood and coals: a wick)")] [Range(0f, 1f)] public float oilOnFireShare = 0.5f;
+        [Tooltip("FIRE-PLAY-3: share of the oil's output that widens the flame (the rest makes it taller)")] [Range(0f, 1f)] public float oilFlameWidthShare = 0.3f;
         [Tooltip("FIRE-PLAY-2: oil on snow burns at this share of its rate (meltwater under it): weak and smoky; once the oil on top is gone it sputters out and the soaked oil stays")] [Range(0f, 1f)] public float oilSnowBurnShare = 0.5f;
 
         [Header("Lighting (matches you can count)")]
         [Tooltip("Matches at the start")] public int startMatches = 4;
-        [Tooltip("A match blows out above this wind at the fire, m/s")] public float matchWindMs = 4f;
         [Tooltip("Tinder: at most this thick, cm")] public float tinderMaxCm = 0.6f;
         [Tooltip("Output a match gives the tinder it lights, kW")] public float matchKw = 1f;
 

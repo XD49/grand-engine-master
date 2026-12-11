@@ -239,11 +239,12 @@ namespace GE.Survival.FireScene.EditorTools
             place.B.Add(FuelPiece.Wood(set.twig.x, set.twig.y, set.deadWet)); place.B.Add(FuelPiece.Wood(set.branch.x, set.branch.y, set.deadWet));
             yield return Settle(0.4f); r.Step(0.02f);
             float sh0 = place.Shelter; var blown = r.StrikeMatch();
-            Expect(blown == Burn.LightResult.BlownOut, $"in the open (shelter {sh0:0.00}, {wind:0.0} m/s): {blown}");
+            Expect(blown == Burn.LightResult.Lit, $"in the open (shelter {sh0:0.00}, {wind:0.0} m/s) the match still lights the lay (FIRE-PLAY-3: wind never eats a match): {blown}");
             var side = Vector3.Cross(Vector3.up, tw);
             for (int k = -3; k <= 3; k++) { var q = pAt - tw * 1.1f + side * (k * 0.45f); snow.Field.Pile(q.x, q.z, 0.7f, 1.3f); }
             snow.Field.WriteAll(); yield return Settle(0.4f); r.Step(0.02f);
-            float sh1 = place.Shelter; var lit = r.StrikeMatch();
+            float sh1 = place.Shelter; bool keptOpen = place.B.LitCount > 0; var lit = keptOpen ? Burn.LightResult.Lit : r.StrikeMatch(); // FIRE-PLAY-3: the open-air match lit it; struck again behind the wall only if the wind put the lay out
+            Log($"the lay lit in the open {(keptOpen ? "kept burning" : "went out in the wind")} while the wall went up");
             Expect(sh1 > sh0 + 0.3f && lit == Burn.LightResult.Lit, $"behind a snow wall (shelter {sh1:0.00}, wind at the fire {place.B.WindAt(b, new FireWeather(wind, sh1)):0.0} m/s): {lit}, {r.Matches} matches left");
             for (float t = 0f; t < 120f / b.Clock && place.B.Size < FireSize.Small; t += 0.1f) r.Step(0.1f); float smallKw = place.B.Kw; // burn clock: up to two burn-minutes, until it is a small fire (the snow step below needs one)
             yield return Settle(1.5f);
@@ -344,7 +345,7 @@ namespace GE.Survival.FireScene.EditorTools
                 if (want == FireSize.Ember) emberCol = lamp.color;
                 if (li <= lastI) grows = false; lastI = li;
                 lights.Add($"{name.Substring(9)} {f0.B.Size} {f0.B.Kw:0.0} kW: light {li:0.00} range {lamp.range:0.0} m");
-                Expect(f0.B.Size == want, $"{name}: {Info(f0, b)}");
+                Expect(name == "11_night_steady" ? f0.B.Size >= want : f0.B.Size == want, $"{name}: {Info(f0, b)}"); // FIRE-PLAY-3: three branches now catch at once on a small fire: Steady or Big
                 Shot(name, camAt, lookAt);
             }
             Expect(grows && emberCol.r > emberCol.g * 2.5f, "firelight follows the fire (" + string.Join("; ", lights) + $"), ember light red ({emberCol.r:0.00},{emberCol.g:0.00},{emberCol.b:0.00})");
