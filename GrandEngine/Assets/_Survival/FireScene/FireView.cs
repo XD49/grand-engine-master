@@ -534,7 +534,8 @@ namespace GE.Survival.FireScene
             { var sc = Color.Lerp(Color.Lerp(s.smokeColor, s.steamColor, 0.45f * wetSmoke), s.sootColor, look.Soot);
               var sun = RenderSettings.sun; float day = sun && sun.enabled ? Mathf.Clamp01(sun.intensity) : 0f;   // by day the smoke reads grey against the white
               sc = Color.Lerp(sc, new Color(0.36f, 0.36f, 0.37f, sc.a), 0.6f * day * (1f - 0.6f * wetSmoke)); sc.a *= 0.42f + 0.2f * day;
-              Honest(ref sc, s.steamColor, dayness, kwp, H, colK);
+              Honest(ref sc, s.steamColor, OnWood ? WoodDay() : dayness, kwp, H, colK);   // a wood fire: the firelit foot only when it is dark
+              if (OnWood) { float wd = WoodDay(); var grey = new Color(0.3f, 0.3f, 0.31f, sc.a * 0.45f); sc = Color.Lerp(sc, grey, 0.85f * wd); }   // day smoke: thin grey, mostly see-through
               if (OnWood && H <= 0.03f) { var pale = Color.Lerp(sc, s.steamColor, 0.75f); pale.a = sc.a * 0.3f; sc = pale; }
               smokeMain.startColor = sc; steamMain.startColor = steamLit; }
             smokeVel.x = wind.x; smokeVel.z = wind.z;

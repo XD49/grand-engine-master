@@ -86,22 +86,36 @@ namespace GE.Survival.FireScene.EditorTools
             while (Time.time - t0 < burnS) { yield return null; var gg = Biggest(r, walking); if (want != null && gg != null) { if (want(gg)) break; Time.captureDeltaTime = gg.Kw > 9f ? 1f / 30f : 1f / 5f; } }
             if (walking) { walkS = 0f; Time.captureDeltaTime = 1f / 30f; for (int k = 0; k < 45; k++) { Walk(o, at, fwd, 1f / 30f); yield return null; } }
             Time.captureDeltaTime = 1f / 30f;
-            foreach (var (tag, dusk, wind) in new[] { ("day_calm", false, 0f), ("day_wind8", false, 8f), ("dusk_wind8", true, 8f), ("dusk_calm", true, 0f) })
+            float deg0 = o.Snow.WindDeg, cross = Mathf.Atan2(-fwd.x, -fwd.z) * Mathf.Rad2Deg;   // across the frame, left to right (the view looks along side)
+            bool crossToo = build == Campfire || build == Pile20;
+            foreach (var (tag, dusk, wind0) in new[] { ("day_calm", false, 0f), ("day_wind8", false, 8f), ("dusk_wind8", true, 8f), ("dusk_calm", true, 0f), ("day_cross8", false, -8f), ("dusk_cross8", true, -8f) })
             {
+                if (wind0 < 0f && !crossToo) continue;
+                o.Snow.WindDeg = wind0 < 0f ? cross : deg0; float wind = Mathf.Abs(wind0);
                 Wind(o, wind); Day(o, dusk);
                 for (int k = 0; k < (wind > 0f || tag == "dusk_calm" ? 60 : 8); k++) { if (walking) Walk(o, at, fwd, 1f / 30f); Look(d, o, at, side); yield return null; }
                 var g = Biggest(r, walking); float card = 0f; bool coals = false;
                 foreach (var fv in Object.FindObjectsByType<FireView>(FindObjectsInactive.Exclude)) foreach (Transform c in fv.transform)
                 { if (c.name == "Tongue" && c.gameObject.activeSelf) card = Mathf.Max(card, c.localScale.y / 1.4f); if (c.name == "Coals" && c.gameObject.activeSelf) coals = true; }
                 Log(g == null ? $"{name}_{tag}: no fire" :
-                    $"{name}_{tag}: wind {r.WindMs:0.0} m/s, {g.Kw:0.0} kW ({g.EmberKw:0.0} embers), look.FlameM {g.FlameM:0.00} m, tallest flame drawn {card:0.00} m, burning {g.Burning}/{g.Segs} segments, {g.Pieces} pieces, wood {g.WoodKg:0.0} kg, coal disc {(coals ? "SHOWN" : "gone")}, daylight {FireView.WoodDay():0.00}");
+                    $"{name}_{tag}: wind {r.WindMs:0.0} m/s, {g.Kw:0.0} kW ({g.EmberKw:0.0} embers), look.FlameM {g.FlameM:0.00} m, tallest flame drawn {card:0.00} m, burning {g.Burning}/{g.Segs} segments, {g.Pieces} pieces, wood {g.WoodKg:0.0} kg, coal disc {(coals ? "SHOWN" : "gone")}, daylight {FireView.WoodDay():0.00}, wind toward {o.Snow.WindToward} (view right {-new Vector2(fwd.x, fwd.z)})");
                 yield return d.Grab(Dir + name + "_" + tag + ".png");
             }
+            o.Snow.WindDeg = deg0;
             if (build == Campfire)
             {   // as the director sees it: the player's own third-person camera, standing 2 m from the fire facing it, day, calm
                 d.Pose = null; Wind(o, 0f); Day(o, false); o.Move.Place(at - fwd * 2f, Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg - 28f);   // turned a little so the fire sits right of the body
                 yield return Frames(45); Log($"{name}_thirdperson_day_calm: the player's camera at {Vector3.Distance(d.Cam.transform.position, at):0.0} m from the fire, {Vector3.Angle(d.Cam.transform.forward, Vector3.down):0} deg from straight down, daylight {FireView.WoodDay():0.00}");
                 yield return d.Grab(Dir + name + "_thirdperson_day_calm.png");
+                // the orange smear hunt: every fire view in the scene, then the still again with one part hidden at a time (Logs only)
+                foreach (var fv in Object.FindObjectsByType<FireView>(FindObjectsInactive.Exclude)) Log($"  fireview {fv.name} at {fv.transform.position} ({Vector3.Distance(fv.transform.position, at):0.0} m), wood {fv.OnWood}");
+                foreach (var part in new[] { "Smoke", "Steam", "Glow", "Sparks" })
+                {
+                    var hid = new System.Collections.Generic.List<GameObject>();
+                    foreach (var fv in Object.FindObjectsByType<FireView>(FindObjectsInactive.Exclude)) foreach (Transform c in fv.transform) if (c.name == part && c.gameObject.activeSelf) { c.gameObject.SetActive(false); hid.Add(c.gameObject); }
+                    yield return Frames(2); yield return d.Grab("Logs/wf_dbg_no" + part + ".png");
+                    foreach (var h in hid) h.SetActive(true);
+                }
             }
             d.Pose = null; walking = false; r.Hands.Clear();
         }
