@@ -307,6 +307,24 @@ namespace GE.Survival.Dig2.EditorTools
                 v.Player.Move = Vector2.zero; var outP = v.Player.transform.position;
                 Log($"{o} walker in the hole: stood {-under:+0.00;-0.00} m from the drawn floor, walked out {Vector2.Distance(new Vector2(outP.x, outP.z), p):0.0} m, rose {outP.y - y0:0.00} m, climbed over a lip {mantled}");
 
+                // 5b. DIG2-MANTLE: a real wall still climbs. A 0.6 m block with sheer sides (written straight into the fine ground: a dug
+                // wall slumps to a walkable slope), walked into head on: the walker must climb over its lip, not stand stuck
+                if (!rig.Fine.OnGrid && rig.Fine.OwnsGround)
+                {
+                    var wc = p + new Vector2(-6f, 0f); float fs = rig.Fine.Data.Cell / rig.Fine.Div;
+                    float wTop = rig.Fine.SurfaceHeight(wc.x, wc.y - 1.6f) + 0.6f; // 0.6 m over the snow the walker stands on
+                    int wi0 = Mathf.RoundToInt((wc.x - 1f - rig.Fine.Data.Origin.x) / fs), wj0 = Mathf.RoundToInt((wc.y - rig.Fine.Data.Origin.y) / fs);
+                    for (int fj = wj0; fj <= wj0 + Mathf.RoundToInt(2f / fs); fj++) for (int fi = wi0; fi <= wi0 + Mathf.RoundToInt(2f / fs); fi++) rig.Fine.AddG(fi, fj, wTop - rig.Fine.SurfaceF(fi, fj));
+                    float gBefore = rig.Fine.GroundHeight(wc.x, wc.y + 1f); rig.Fine.Commit(); float gAfter = rig.Fine.GroundHeight(wc.x, wc.y + 1f); yield return Wait(5);
+                    Log($"{o} wall block: fine step {fs:0.00} m, ground at its centre {gBefore:0.00} -> {gAfter:0.00} -> {rig.Fine.GroundHeight(wc.x, wc.y + 1f):0.00} after 5 frames, outside {rig.Fine.GroundHeight(wc.x, wc.y - 1f):0.00}");
+                    var wFrom = new Vector3(wc.x, 0f, wc.y - 1.6f); v.Player.Place(wFrom, 0f); yield return Wait(5);
+                    float wy0 = v.Player.transform.position.y; bool wallMantled = false; float wPeak = -9f, wPeakZ = 0f, wStuck = 0f;
+                    tEnd = Time.time + 3f; while (Time.time < tEnd || rig.Mantling) { if (rig.Mantling) wallMantled = true; v.Player.Move = Vector2.up; v.Player.Yaw = 0f; var wq = v.Player.transform.position; if (wq.y - wy0 > wPeak) { wPeak = wq.y - wy0; wPeakZ = wq.z - wc.y; } if (wq.z < wc.y + 0.2f) wStuck = wq.z - wc.y; yield return null; }
+                    v.Player.Move = Vector2.zero; var wEnd = v.Player.transform.position;
+                    Log($"{o} walker at a 0.6 m sheer wall: climbed over its lip {wallMantled}, rose {wEnd.y - wy0:0.00} m, stopped {wc.y - wEnd.z:0.00} m before the face, wall top {v.Player.SupportHeight(wc.x, wc.y + 0.5f) - wy0:0.00} m, wanted {v.Player.FlatVelocity.z:0.00} m/s, rules {(v.Player.Rules != null)}, peak {wPeak:0.00} m at {wPeakZ:0.00} m past the face, last z before the face {wStuck:0.00}");
+                    if (!wallMantled) { Fail($"{o}: the walker did not climb a 0.6 m sheer wall"); yield break; }
+                }
+
                 // 6. fine snow on edited ground: shovel a trench that crosses the swing pit and the ramp's foot; then check the colliders
                 var tq = p + new Vector2(5f, 0f); float snow0 = rig.SnowMoved, soilT = rig.Soil;
                 for (int n = 0; n < 3; n++) rig.StrikeOp(new DigOp { Tool = Dig2Tool.Pick, At = tq + new Vector2(0.5f * n, 0f), Throw = Vector2.right, Depth = -1f });

@@ -787,16 +787,15 @@ namespace GE.Survival.Dig2
             var move = player.Move; var pos = t.position;
             var dir = Quaternion.Euler(0f, player.Yaw, 0f) * new Vector3(move.x, 0f, move.y).normalized;
             float progress = Time.deltaTime > 0f ? Vector3.Dot(pos - lastPos, dir) / Time.deltaTime : 0f; lastPos = pos;
-            if (move.sqrMagnitude < 0.25f || progress > 0.6f) { stuckT = 0f; return; }
+            // DIG2-MANTLE: blocked against the walker's own wanted speed (snow, slope, wind, load are already in it), not a fixed
+            // 0.6 m/s; never while held back (a taut trunk); and only a real step close ahead, measured on the support, not the powder
+            float wanted = Vector3.Dot(player.FlatVelocity, dir);
+            if (move.sqrMagnitude < 0.25f || !MantleRules.Blocked(wanted, progress, BodyHold.HeldBack(player))) { stuckT = 0f; return; }
             stuckT += Time.deltaTime; if (stuckT < 0.25f) return;
-            for (float k = 0.35f; k <= 2.2f; k += 0.15f)
-            {
-                var ahead = pos + dir * k; float top = Fine.SurfaceHeight(ahead.x, ahead.z), rise = top - pos.y;
-                if (rise > settings.pick.maxDepth + 1f) return;
-                if (rise < 0.2f) continue;
-                mantleFrom = pos; mantleTo = new Vector3(ahead.x, top + 0.05f, ahead.z); mantleT = 0f; mantleTime = 0.25f + 0.22f * rise; player.enabled = false; stuckT = 0f;
-                return;
-            }
+            float here = player.SupportHeight(pos.x, pos.z);
+            if (!MantleRules.FindStep(k => { var a = pos + dir * k; return player.SupportHeight(a.x, a.z) - here; }, player.Controller.slopeLimit, settings.pick.maxDepth + 1f, out float atK, out float rise)) return;
+            var ahead = pos + dir * atK;
+            mantleFrom = pos; mantleTo = new Vector3(ahead.x, here + rise + 0.05f, ahead.z); mantleT = 0f; mantleTime = 0.25f + 0.22f * rise; player.enabled = false; stuckT = 0f;
         }
 
         // ---------------- HUD ----------------
