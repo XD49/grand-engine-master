@@ -144,5 +144,47 @@ namespace GE.Survival.Snow.Tests
             Assert.AreEqual(0, dup, "no box marked twice in one step");
             Assert.AreEqual(0, f.MarksWaiting, "all sent when the step is done");
         }
+
+        // DRIFT-A: a sliced step sends its redraw marks a slice at a time at its end: every mark arrives, in the same order as the
+        // whole step sends them, none twice, never more than MarksPerUnit in one unit, and the step is done only once all are sent
+        [Test]
+        public void SlicedStepSendsAllMarksInOrderOnce()
+        {
+            var ga = Ground(121, 0.3f); var fa = new SnowField(ga, 2, 10f); fa.SetFocus(new Vector3(30f, 0f, 30f));
+            var gb = Ground(121, 0.3f); var fb = new SnowField(gb, 2, 10f); fb.SetFocus(new Vector3(30f, 0f, 30f));
+            var whole = new List<long>(); var sliced = new List<long>(); int inUnit = 0, mostInUnit = 0;
+            long Key(int a, int b, int c, int d) => ((long)a << 48) | ((long)b << 32) | ((long)c << 16) | (long)d;
+            ga.RegionChanged += (a, b, c, d) => whole.Add(Key(a, b, c, d));
+            gb.RegionChanged += (a, b, c, d) => { sliced.Add(Key(a, b, c, d)); inUnit++; };
+            fa.Step(Drift, new TrackSettings(), 2f, Wind, 14f, 2e-5f, 0.01f);
+            fb.BeginStep(Drift, 2f, Wind, 14f, 2e-5f, 0.01f); int units = 0; bool done = false;
+            while (!done && units < 100000) { inUnit = 0; done = fb.WorkStep(1); units++; mostInUnit = Mathf.Max(mostInUnit, inUnit); if (!done) Assert.IsTrue(fb.Stepping); }
+            Assert.IsTrue(done, "the step ends");
+            Assert.Greater(whole.Count, SnowField.MarksPerUnit, "enough marks to need several slices");
+            CollectionAssert.AreEqual(whole, sliced, "the same marks, in the same order");
+            Assert.AreEqual(sliced.Count, new HashSet<long>(sliced).Count, "none twice");
+            Assert.LessOrEqual(mostInUnit, SnowField.MarksPerUnit, "at most one slice of marks a unit");
+            Assert.AreEqual(0, fb.MarksWaiting);
+            for (int n = 0; n < ga.LooseLayer.Length; n++) Assert.AreEqual(ga.LooseLayer[n], gb.LooseLayer[n], 0f, "the snow itself, point " + n);
+        }
+
+        // DRIFT-A: a step stopped while its marks are going out (the window moved) sends the rest at once and is not counted as
+        // an aborted step (its snow is all written: re-running its time would drift it twice)
+        [Test]
+        public void AbortDuringMarksSendsTheRestAndKeepsTheStep()
+        {
+            var g = Ground(121, 0.3f); var f = new SnowField(g, 2, 10f); f.SetFocus(new Vector3(30f, 0f, 30f));
+            var got = new List<long>(); g.RegionChanged += (a, b, c, d) => got.Add(((long)a << 48) | ((long)b << 32) | ((long)c << 16) | (long)d);
+            f.TakeAbortedDt(); f.BeginStep(Drift, 2f, Wind, 14f, 2e-5f, 0.01f);
+            int guard = 0; while (!f.SendingMarks && f.Stepping && guard++ < 100000) f.WorkStep(1);
+            Assert.IsTrue(f.SendingMarks, "the step reached its marks"); f.WorkStep(1);
+            Assert.IsTrue(f.SendingMarks, "still sending after one slice");
+            int waiting = f.MarksWaiting; Assert.Greater(waiting, 0, "marks left to send");
+            int before = got.Count; f.AbortStep();
+            Assert.IsFalse(f.Stepping); Assert.AreEqual(0, f.MarksWaiting);
+            Assert.AreEqual(before + waiting, got.Count, "the rest sent at once");
+            Assert.AreEqual(got.Count, new HashSet<long>(got).Count, "none twice");
+            Assert.AreEqual(0f, f.TakeAbortedDt(), 0f, "not an aborted step");
+        }
     }
 }

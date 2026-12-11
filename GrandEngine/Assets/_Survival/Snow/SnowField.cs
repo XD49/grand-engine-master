@@ -95,16 +95,25 @@ namespace GE.Survival.Snow
             if (queued == null) queued = new bool[LatticeX * LatticeZ];
             if (queued[c]) return; queued[c] = true; queue.Add(c);
         }
-        void SendMarks()
+        // DRIFT-A: at a step's end the queue is sent a slice at a time (Stage.Marks, MarksPerUnit a unit), not in one lump; a cell
+        // touched again while it waits is not queued twice; one touched after it was sent is queued again at the tail
+        public const int MarksPerUnit = 96;
+        int sendCursor;
+        void SendMarks() { SendSomeMarks(int.MaxValue); }
+        bool SendSomeMarks(int most)   // true = the queue is empty
         {
-            for (int k = 0; k < queue.Count; k++)
+            for (; sendCursor < queue.Count && most > 0; sendCursor++, most--)
             {
-                int c = queue[k]; queued[c] = false;
+                int c = queue[sendCursor]; queued[c] = false;
                 Points(c % LatticeX, c / LatticeX, out int i0, out int j0, out int i1, out int j1); Data.MarkSnowChanged(i0, j0, i1 - 1, j1 - 1);
+                MarksSent++;
             }
-            queue.Clear();
+            if (sendCursor < queue.Count) return false;
+            queue.Clear(); sendCursor = 0; return true;
         }
-        public int MarksWaiting => queue.Count;
+        public int MarksWaiting => queue.Count - sendCursor;
+        public long MarksSent { get; private set; }
+        public bool SendingMarks => stage == Stage.Marks;
 
         // ---- snowfall outside the window: catch up ----
         // bring lattice cell (lx, lz) up to date if it is at least `min` m behind. Returns true if it changed.
@@ -196,7 +205,7 @@ namespace GE.Survival.Snow
         public float AbortedDt { get; private set; }
         public float StepDt => sdt;
         public float Shortfall { get; private set; }            // m3-ish: snow the step wanted to take but was no longer there
-        enum Stage { Idle, Gather, Drift, Write }
+        enum Stage { Idle, Gather, Drift, Write, Marks }
         Stage stage; int srow; DriftSettings sset; float sdt, swind, sfall, swrite; Vector2 sdir;
 
         public void BeginStep(DriftSettings s, float dt, Vector2 windToward, float windMs, float fallMs, float writeStep = 0.01f)
@@ -214,6 +223,7 @@ namespace GE.Survival.Snow
         public void AbortStep()
         {
             if (!Stepping) return;
+            if (stage == Stage.Marks) { SendMarks(); stage = Stage.Idle; return; }   // the step's snow is all written: only its redraw was left
             AbortedDt += sdt; stage = Stage.Idle; Drift.Abort();
         }
         // the layer was put back from a save: every cell counts as up to date, no step in flight
@@ -239,10 +249,14 @@ namespace GE.Survival.Snow
                     int u = Mathf.Min(units, 1 << 20); bool done = d.Work(u); units -= u;
                     if (done) { stage = Stage.Write; srow = 0; Fallen += sfall * sdt; }
                 }
-                else
+                else if (stage == Stage.Write)
                 {
                     WriteRow(srow); EdgeLine(srow, srow == d.Nz - 1); units--;
-                    if (++srow >= d.Nz) { stage = Stage.Idle; SendMarks(); }
+                    if (++srow >= d.Nz) stage = Stage.Marks;
+                }
+                else
+                {
+                    units--; if (SendSomeMarks(MarksPerUnit)) stage = Stage.Idle;   // DRIFT-A: the redraw marks, a slice at a time
                 }
             }
             return stage == Stage.Idle;
