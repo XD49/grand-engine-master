@@ -110,7 +110,8 @@ namespace GE.Survival.Haul
             return kg;
         }
         // CUT-1: what the axe would do from `from`: a round off an end in reach, else cut in two at the side
-        public TrunkRules.Cut CutKind(Vector3 from, float endReach) => !Has || T.Held ? TrunkRules.Cut.None : TrunkRules.CutKind(Rules, EndDistance(from, out _), endReach, T.Length);
+        // TRUNK9 Lead: by where the body stands along it (endReach is no longer used: kept for the callers)
+        public TrunkRules.Cut CutKind(Vector3 from, float endReach) => !Has || T.Held ? TrunkRules.Cut.None : TrunkRules.CutKind(Rules, TrunkRules.AlongM(T, from), T.Length);
         // the two lengths a cut at the side would leave (head side first)
         public Vector2 InTwoLengths(Vector3 from) { float m = TrunkRules.CutPointM(Rules, T, from); return new Vector2(m, T.Length - m); }
         // TRUNK9: would the cut from `from` leave a trunk that slides where it lies (the shortened trunk after a round, or either piece)
@@ -208,8 +209,8 @@ namespace GE.Survival.Haul
             CutToM = L >= Rules.minPieceM ? L : 0f;
             // CUT-1: the axe cuts it in two anywhere along its side, so the line gives the length only (no round count)
             if (L < Rules.minPieceM) return "too heavy here even short: stamp a trail first";
-            // TRUNK9 Lead: too short to cut in two (an end always in reach): say the rounds, never "cut it down" (which reads as in two)
-            return TrunkRules.TooShortToCutInTwo(T.Length, TrunkRules.GrabReachM(Rules)) ? "too heavy here: take rounds off the far end, or stamp a trail" : $"too heavy here: cut it down to about {L:0.0} m, or stamp a trail";
+            // TRUNK9 Lead: too short to cut in two (under 2 x endZoneM): say the rounds; else a cut in two (or two) reaches L
+            return TrunkRules.TooShortToCutInTwo(Rules, T.Length) ? "too heavy here: take rounds off the far end, or stamp a trail" : $"too heavy here: cut it down to about {L:0.0} m, or stamp a trail";
         }
 
         public string Info()

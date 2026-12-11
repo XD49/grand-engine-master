@@ -579,7 +579,7 @@ namespace GE.Survival.Haul.EditorTools
                 // the held end is the head: cut L from it, standing at the side
                 var h = Flat2(tr.T.Head); var ax = (Flat2(tr.T.Tail) - h).normalized; var sd = new Vector2(-ax.y, ax.x); var cutAt = h + ax * L;
                 if (Vector2.Dot(P(body) - cutAt, sd) < 0f) sd = -sd;
-                if (tr.T.Length < 2f * GE.Survival.Haul.TrunkRules.GrabReachM(tr.Rules) && L < tr.T.Length - tr.Rules.cutM * 0.5f)
+                if (GE.Survival.Haul.TrunkRules.TooShortToCutInTwo(tr.Rules, tr.T.Length) && L < tr.T.Length - tr.Rules.cutM * 0.5f)
                 {
                     // TRUNK9: too short to cut in two (an end is always in reach): rounds off the far end, as the HUD offers; they stay behind
                     var tl = Flat2(tr.T.Tail); var outT = (tl - h).normalized; int r0 = 0; float lenR = tr.T.Length;

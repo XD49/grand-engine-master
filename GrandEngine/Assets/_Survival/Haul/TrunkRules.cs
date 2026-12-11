@@ -25,6 +25,7 @@ namespace GE.Survival.Haul
         [Tooltip("Axe blows per cut")] [Min(1)] public int blowsPerCut = 4;
         [Tooltip("A rest shorter than this goes with the last round, m")] public float minLengthM = 0.6f;
         [Tooltip("CUT-1: cut in two at the side: no piece shorter than this, m")] public float minPieceM = 0.5f;
+        [Tooltip("TRUNK9 Lead: standing (along the trunk) within this of an end, the axe takes a round off that end; elsewhere it cuts in two where he stands, m")] public float endZoneM = 0.6f;
         [Tooltip("F: released before this it is a tap (pick up, grab or drop an end); held past it the axe swings, s")] public float holdS = 0.3f;
         [Header("Friction (kinetic) by what the front meets")]
         [Tooltip("Wood on packed snow or crust (a trail)")] public float muPacked = 0.10f;
@@ -286,14 +287,19 @@ namespace GE.Survival.Haul
             t.Kg -= kg; t.Vel = Vector2.zero; return kg;
         }
 
-        // CUT-1: what one hold of the axe does to a lying trunk from where the body stands: an end in reach = a round off it;
-        // else, at its side, cut in two at the point nearest the body (never a piece under minPieceM; too short for that = nothing)
+        // CUT-1, TRUNK9 Lead: what one hold of the axe does to a lying trunk, by where the body stands ALONG it (alongM: the body
+        // projected on the axis, metres from the head): within endZoneM of an end = a round off that end; else cut in two there
+        // (both pieces over endZoneM, so never under minPieceM). A piece up to 2 x endZoneM (1.2 m) only gives rounds.
         public enum Cut : byte { None, Round, InTwo }
-        public static Cut CutKind(TrunkSettings s, float endDistM, float endReachM, float lengthM)
-            => endDistM <= endReachM ? Cut.Round : lengthM >= 2f * s.minPieceM && !TooShortToCutInTwo(lengthM, endReachM) ? Cut.InTwo : Cut.None;
-        // TRUNK9 Lead: every point along it is within end reach of an end (length up to twice the reach): the axe only takes rounds
-        // off its ends, never cuts it in two, from wherever the body stands
-        public static bool TooShortToCutInTwo(float lengthM, float endReachM) => lengthM <= 2f * endReachM;
+        public static Cut CutKind(TrunkSettings s, float alongM, float lengthM)
+            => alongM <= s.endZoneM || alongM >= lengthM - s.endZoneM ? Cut.Round : lengthM >= 2f * s.minPieceM ? Cut.InTwo : Cut.None;
+        // the body projected on the trunk's axis, metres from the head (not clamped: past an end is outside 0..length)
+        public static float AlongM(in Trunk t, Vector3 p)
+        {
+            var h = Flat(t.Head); var ab = Flat(t.Tail) - h; float len = ab.magnitude; return len < 1e-4f ? 0f : Vector2.Dot(Flat(p) - h, ab / len);
+        }
+        // no stance along it is outside both end zones: rounds only
+        public static bool TooShortToCutInTwo(TrunkSettings s, float lengthM) => lengthM <= 2f * s.endZoneM;
         // TRUNK9: would this lying trunk start to slide by itself where it lies (the slope past its static friction, as Step's still
         // test reads it)? The hands box warns before a cut that leaves such a piece.
         public static bool WouldSlide(TrunkSettings s, IFirmGround g, in Trunk t)

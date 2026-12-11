@@ -19,14 +19,30 @@ namespace GE.Survival.Haul.Tests
             var t = Trunk.Make(new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, -len), r, s, wet); TrunkRules.Settle(s, g, ref t); return t;
         }
 
+        // TRUNK9 Lead: the stance sweep: along the trunk, within 0.6 m of an end = a round off it, elsewhere cut in two right there
         [Test]
-        public void AnEndInReachTakesARoundOffElseTheSideCutsInTwo()
+        public void TheStanceAlongTheTrunkPicksARoundOrACutInTwo()
         {
-            var s = new TrunkSettings(); float reach = TrunkRules.GrabReachM(s);
-            Assert.AreEqual(TrunkRules.Cut.Round, TrunkRules.CutKind(s, 1.0f, reach, 7f));
-            Assert.AreEqual(TrunkRules.Cut.Round, TrunkRules.CutKind(s, reach, reach, 7f), "at the reach itself: still the end");
-            Assert.AreEqual(TrunkRules.Cut.InTwo, TrunkRules.CutKind(s, reach + 0.01f, reach, 7f));
-            Assert.AreEqual(TrunkRules.Cut.None, TrunkRules.CutKind(s, 3f, reach, 2f * s.minPieceM - 0.01f), "too short to cut in two");
+            var s = new TrunkSettings(); var g = Flat();
+            foreach (float len in new[] { 1.0f, 2.1f, 3.0f, 6.3f })
+            {
+                var t0 = Lay(s, g, len); float L = t0.Length;
+                for (float along = -0.5f; along <= L + 0.5f; along += 0.05f)
+                    foreach (float side in new[] { 0.6f, 1.0f, 2.0f })
+                    {
+                        if (Mathf.Abs(along - s.endZoneM) < 0.01f || Mathf.Abs(along - (L - s.endZoneM)) < 0.01f) continue; // on the zone's line
+                        var body = new Vector3(side, 0f, -along); var k = TrunkRules.CutKind(s, TrunkRules.AlongM(t0, body), L);
+                        string at = $"{len} m piece, {along:0.00} m along, {side} m off";
+                        if (along < s.endZoneM || along > L - s.endZoneM) { Assert.AreEqual(TrunkRules.Cut.Round, k, at + ": a round off the end"); continue; }
+                        Assert.AreEqual(TrunkRules.Cut.InTwo, k, at + ": cut in two");
+                        var t = t0; var o = TrunkRules.CutInTwo(s, ref t, TrunkRules.CutPointM(s, t0, body));
+                        Assert.AreEqual(along, t.Length, 0.02f, at + ": cut where he stands");
+                        Assert.GreaterOrEqual(t.Length, s.minPieceM); Assert.GreaterOrEqual(o.Length, s.minPieceM);
+                    }
+                Assert.AreEqual(len <= 2f * s.endZoneM, TrunkRules.TooShortToCutInTwo(s, len), $"{len} m: rounds only = {len <= 1.2f}");
+            }
+            var mid = Lay(s, g, 2.1f);
+            Assert.AreEqual(TrunkRules.Cut.InTwo, TrunkRules.CutKind(s, TrunkRules.AlongM(mid, new Vector3(1f, 0f, -1.05f)), mid.Length), "2.1 m: two lengths from its middle");
         }
 
         [Test]
@@ -122,21 +138,6 @@ namespace GE.Survival.Haul.Tests
                 var o = TrunkRules.CutInTwo(s, ref t, TrunkRules.CutPointM(s, t, body));
                 Assert.AreEqual(hud.x, t.Length, 0.1f); Assert.AreEqual(hud.y, o.Length, 0.1f);
             }
-        }
-
-        // TRUNK9 Lead: a piece no longer than twice the end reach is never offered "cut in two" from anywhere (rounds off its ends only)
-        [Test]
-        public void APieceTooShortToCutInTwoOnlyGivesRounds()
-        {
-            var s = new TrunkSettings(); float reach = TrunkRules.GrabReachM(s), shortL = 2f * reach - 0.05f, longL = 2f * reach + 0.3f;
-            Assert.IsTrue(TrunkRules.TooShortToCutInTwo(shortL, reach)); Assert.IsFalse(TrunkRules.TooShortToCutInTwo(longL, reach));
-            for (float along = 0f; along <= 1f; along += 0.05f)
-                for (float side = 0f; side <= 2.6f; side += 0.1f)
-                {
-                    float a = along * shortL, endD = Mathf.Sqrt(Mathf.Min(a, shortL - a) * Mathf.Min(a, shortL - a) + side * side);
-                    Assert.AreNotEqual(TrunkRules.Cut.InTwo, TrunkRules.CutKind(s, endD, reach, shortL), $"{shortL:0.00} m piece, {a:0.0} m along, {side:0.0} m off");
-                }
-            Assert.AreEqual(TrunkRules.Cut.InTwo, TrunkRules.CutKind(s, Mathf.Sqrt(0.25f * longL * longL + 1f), reach, longL), "just longer: cut in two at the middle");
         }
 
         [Test]
