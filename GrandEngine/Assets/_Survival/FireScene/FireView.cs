@@ -120,19 +120,26 @@ namespace GE.Survival.FireScene
             var ps = go.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = ps.main; main.startLifetime = life; main.startSpeed = rise; main.startSize = size0; main.startColor = c;
             main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = max; main.gravityModifier = 0f;
-            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Cone; shape.angle = 8f; shape.radius = 0.2f;
+            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Cone; shape.angle = 12f; shape.radius = 0.2f;
             shape.rotation = new Vector3(-90f, 0f, 0f);
-            var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, size1 / size0));
+            // SMOKE (PC1: "white balls"): many faint, ragged puffs at random turns that overlap; each widens and stretches upward as it
+            // rises (taller than wide), so the column reads as one soft plume, not a string of round sprites
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, 2f * Mathf.PI);
+            var rot = ps.rotationOverLifetime; rot.enabled = true; rot.z = new ParticleSystem.MinMaxCurve(-0.35f, 0.35f);
+            var sz = ps.sizeOverLifetime; sz.enabled = true; sz.separateAxes = true;
+            sz.x = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 1f, 1f, size1 / size0));
+            sz.y = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 1f, 1f, 1.6f * size1 / size0));
+            sz.z = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 1f));
             var col = ps.colorOverLifetime; col.enabled = true;
             var gr = new Gradient(); gr.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                                                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0f, 1f) });
+                                                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0.55f, 0.5f), new GradientAlphaKey(0f, 1f) });
             col.color = gr;
             vel = ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;
             vel.x = 0f; vel.y = 0f; vel.z = 0f;
             em = ps.emission; em.rateOverTime = 0f;
             var r = go.GetComponent<ParticleSystemRenderer>();
-            if (!puff) puff = MakePuff();
-            r.sharedMaterial = ParticleMat(puff, false); r.renderMode = ParticleSystemRenderMode.Billboard;
+            if (!smokeTex) smokeTex = MakeSmoke();
+            r.sharedMaterial = ParticleMat(smokeTex, false); r.renderMode = ParticleSystemRenderMode.Billboard;
             ps.Play();
             return ps;
         }
@@ -157,6 +164,23 @@ namespace GE.Survival.FireScene
             r.sharedMaterial = ParticleMat(puff, true); r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.06f; r.lengthScale = 2f;
             ps.Play();
             return ps;
+        }
+
+        // a ragged smoke wisp: soft noise inside a soft falloff (no round edge), faint at most; many overlap into one plume
+        static Texture2D smokeTex;
+        static Texture2D MakeSmoke()
+        {
+            const int N = 64; var t = new Texture2D(N, N, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, name = "smoke" };
+            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+            {
+                float u = (x + 0.5f) / N, v = (y + 0.5f) / N, dx = u * 2f - 1f, dy = v * 2f - 1f;
+                float n = 0.55f * Mathf.PerlinNoise(u * 3f + 11.3f, v * 3f + 4.1f) + 0.3f * Mathf.PerlinNoise(u * 7f + 2.7f, v * 7f + 8.9f) + 0.15f * Mathf.PerlinNoise(u * 15f + 5.5f, v * 15f + 1.3f);
+                float r = Mathf.Sqrt(dx * dx + dy * dy) + (n - 0.5f) * 0.55f;      // the edge wanders with the noise
+                float fall = Mathf.Clamp01(1f - r); fall = fall * fall * (3f - 2f * fall);
+                float a = fall * Mathf.Clamp01(0.25f + 1.1f * n) * 0.8f;
+                t.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+            t.Apply(true); return t;
         }
 
         static Texture2D MakePuff()
@@ -299,14 +323,16 @@ namespace GE.Survival.FireScene
             float snowOn = Source != null ? Source.SnowOnKg : 0f;
             if (snowOn > snowOnWas + 0.2f && !oil) { this.steam.Emit(Mathf.Clamp(Mathf.RoundToInt(snowOn * 12f), 10, 60)); smoke.Emit(12); }
             snowOnWas = snowOn;
-            smokeEm.rateOverTime = s.smokeRate * (look.Smoke + 0.9f * wetSmoke) * (oil ? 1.6f : 1f);
+            smokeEm.rateOverTime = 2.6f * s.smokeRate * (look.Smoke + 0.9f * wetSmoke) * (oil ? 1.6f : 1f);   // many faint puffs, not a few strong ones
             float colK = Mathf.Sqrt(Mathf.Min(kwp, 40f) / 14f);                                    // the column: taller and thicker with kW (1 at Steady)
-            smokeMain.startSpeed = 1.2f * (0.55f + 0.6f * colK); smokeMain.startSize = 0.5f * (0.6f + 0.55f * colK);
-            smokeMain.startColor = Color.Lerp(Color.Lerp(s.smokeColor, s.steamColor, 0.45f * wetSmoke), s.sootColor, look.Soot);
+            smokeMain.startSpeed = new ParticleSystem.MinMaxCurve(1.0f * (0.55f + 0.6f * colK), 1.4f * (0.55f + 0.6f * colK)); { float sz0 = 0.5f * (0.6f + 0.55f * colK); smokeMain.startSize = new ParticleSystem.MinMaxCurve(0.7f * sz0, 1.3f * sz0); }
+            { var sc = Color.Lerp(Color.Lerp(s.smokeColor, s.steamColor, 0.45f * wetSmoke), s.sootColor, look.Soot);
+              var sun = RenderSettings.sun; float day = sun && sun.enabled ? Mathf.Clamp01(sun.intensity) : 0f;   // by day the smoke reads grey against the white
+              sc = Color.Lerp(sc, new Color(0.36f, 0.36f, 0.37f, sc.a), 0.6f * day * (1f - 0.6f * wetSmoke)); sc.a *= 0.42f + 0.2f * day; smokeMain.startColor = sc; }
             smokeVel.x = wind.x; smokeVel.z = wind.z;
             if (drowned && !wasDrowned && steamBurstWait <= 0f) { this.steam.Emit(60); steamBurstWait = 3f; } // the hiss: a burst of steam
             wasDrowned = drowned; steamBurstWait -= dt;
-            steamEm.rateOverTime = s.steamRate * Mathf.Max(Mathf.Max(steam, Mathf.Clamp01(snowOn * 0.5f)), drowned && look.Glow > 0f ? 0.5f : 0f);
+            steamEm.rateOverTime = 1.5f * s.steamRate * Mathf.Max(Mathf.Max(steam, Mathf.Clamp01(snowOn * 0.5f)), drowned && look.Glow > 0f ? 0.5f : 0f);
             steamVel.x = wind.x * 0.5f; steamVel.z = wind.z * 0.5f;
             float sparkRate = H > 0.03f ? (4f + 2.5f * Mathf.Sqrt(Mathf.Max(0f, kw))) * (1f + 3f * lean) * (1f - sputter) : 0f;
             sparkEm.rateOverTime = sparkRate;
