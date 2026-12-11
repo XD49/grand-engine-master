@@ -227,7 +227,7 @@ namespace GE.Survival.FireScene
 
             bool few = !oil && piecesV.LitN > 0 && piecesV.LitN <= 2;
             var litMid = Vector3.zero;
-            if (!oil && piecesV.LitN > 2) { for (int i = 0; i < piecesV.LitN; i++) litMid += piecesV.LitAt[i]; litMid /= piecesV.LitN; float ly = Mathf.Min(litMid.y * 0.75f, 0.3f); litMid *= 0.6f; litMid.y = ly; }   // the flame stands on the wood (a round lifts it)
+            if (!oil && piecesV.LitN > 2) { for (int i = 0; i < piecesV.LitN; i++) litMid += piecesV.LitAt[i]; litMid /= piecesV.LitN; float top = 0f; for (int i = 0; i < piecesV.LitN; i++) top = Mathf.Max(top, piecesV.LitAt[i].y); float ly = piecesV.RoundLit ? Mathf.Min(top, 0.45f) : Mathf.Min(top * 0.8f, 0.3f); litMid *= 0.6f; litMid.y = ly; }   // the flame stands on the wood (a round lifts it)
 
             // ---- the flame: height, breadth and tongue count from the output; the size class sits on the steps (FLAME LOOK) ----
             float kwp = Mathf.Max(0f, kw); litNow = lit < 0 ? Mathf.Max(1, pieces) : lit;
@@ -260,7 +260,8 @@ namespace GE.Survival.FireScene
                 // face the camera around the bent axis
                 var toEye = eyePos - world; var side = Vector3.Cross(up, toEye).normalized; if (side.sqrMagnitude < 1e-4f) side = Vector3.right;
                 var fwd = Vector3.Cross(side, up);
-                tongue[k].SetPositionAndRotation(world + up * (h * 1.4f * 0.42f), Quaternion.LookRotation(-fwd, up));
+                tongue[k].SetPositionAndRotation(world + up * (h * 1.4f * (piecesV.RoundLit && !few ? 0.5f : 0.42f)),   // on a round: the quad's foot at the round's top, the round shows under it
+                     Quaternion.LookRotation(-fwd, up));
                 tongue[k].localScale = new Vector3(w, h * 1.4f, 1f);   // the quad 1.4x the flame: its base is see-through, its top third wisps
                 var c = tint; c.a = Mathf.Lerp(0.97f, 0.6f, sputter) * (0.88f + 0.12f * n2);
                 mpb.SetColor(ColorId, c); mpb.SetColor(BaseColorId, c); tongueR[k].SetPropertyBlock(mpb);

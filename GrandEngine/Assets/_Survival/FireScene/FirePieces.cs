@@ -21,13 +21,13 @@ namespace GE.Survival.FireScene
         const float Density = 480f;  // kg per m3, dry-ish split wood
         readonly Transform[] t = new Transform[Max]; readonly Renderer[] r = new Renderer[Max];
         readonly float[] fullKg = new float[Max], cm = new float[Max], lastKg = new float[Max], yaw = new float[Max];
-        readonly bool[] lies = new bool[Max];
+        readonly bool[] lies = new bool[Max], everLit = new bool[Max];
         int n; readonly MaterialPropertyBlock mpb = new MaterialPropertyBlock();
         readonly Transform parent; readonly Material mat; readonly FireSceneSettings s; readonly float seed;
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor"), EmissionId = Shader.PropertyToID("_EmissionColor");
 
         // where the lit pieces burn (the flame tongues sit there) and how far each has caught (0 just lit .. 1 burning well)
-        public readonly Vector3[] LitAt = new Vector3[Max]; public readonly float[] LitCaught = new float[Max]; public int LitN;
+        public readonly Vector3[] LitAt = new Vector3[Max]; public readonly float[] LitCaught = new float[Max]; public int LitN; public bool RoundLit;   // a lit round lies in the fire: the flame stands on it, not over it
         public int Shown => n;
 
         public FirePieces(Transform parent, Material woodMat, FireSceneSettings s, float seed)
@@ -73,7 +73,7 @@ namespace GE.Survival.FireScene
                 while (j < n && !(Mathf.Abs(cm[j] - p.Cm) < 0.01f && p.Kg <= lastKg[j] + 1e-4f)) Drop(j);
                 if (j < n) { lastKg[j] = p.Kg; j++; continue; }
                 // a new piece
-                fullKg[n] = Mathf.Max(p.Kg, 0.01f); cm[n] = p.Cm; lastKg[n] = p.Kg; lies[n] = p.Cm >= 12f;
+                fullKg[n] = Mathf.Max(p.Kg, 0.01f); cm[n] = p.Cm; lastKg[n] = p.Kg; lies[n] = p.Cm >= 12f; everLit[n] = p.Lit;
                 yaw[n] = (n * 137.5f + seed * 40f) % 360f; Make(n); n++; j = n;
             }
             while (n > j) Drop(n - 1);
@@ -81,14 +81,14 @@ namespace GE.Survival.FireScene
         void Drop(int k)
         {
             var keep = t[k]; var keepR = r[k];
-            for (int i = k; i < n - 1; i++) { t[i] = t[i + 1]; r[i] = r[i + 1]; fullKg[i] = fullKg[i + 1]; cm[i] = cm[i + 1]; lastKg[i] = lastKg[i + 1]; yaw[i] = yaw[i + 1]; lies[i] = lies[i + 1]; }
+            for (int i = k; i < n - 1; i++) { t[i] = t[i + 1]; r[i] = r[i + 1]; fullKg[i] = fullKg[i + 1]; cm[i] = cm[i + 1]; lastKg[i] = lastKg[i + 1]; yaw[i] = yaw[i + 1]; lies[i] = lies[i + 1]; everLit[i] = everLit[i + 1]; }
             n--; t[n] = keep; r[n] = keepR; if (keep) keep.gameObject.SetActive(false);
         }
 
         // ps: the burn's pieces; glow: the coals' glow (0..1); drowned: black and wet; t: time
         public void Show(List<FuelPiece> ps, float glow, bool drowned, float time)
         {
-            Match(ps); LitN = 0;
+            Match(ps); LitN = 0; RoundLit = false;
             int rounds = 0, sticks = 0;
             for (int k = 0; k < n; k++) { if (lies[k]) rounds++; else sticks++; }
             int ri = 0, si = 0;
@@ -125,13 +125,15 @@ namespace GE.Survival.FireScene
 
                 // the skin: brown, darker when wet; chars toward black with the share burned (lit or gone out); drowned black
                 var c = Color.Lerp(s.dryWood, s.wetWood, Mathf.Clamp01(p.Wet / 0.6f));
-                bool everBurned = burned > 0.02f;
-                c = Color.Lerp(c, new Color(0.06f, 0.05f, 0.045f), drowned ? 1f : everBurned ? Mathf.Clamp01(0.35f + burned * 1.6f) : 0f);
+                if (p.Lit) everLit[k] = true;
+                bool everBurned = burned > 0.02f || everLit[k];   // once lit, its skin is charred even if little mass went (it went out early)
+                c = Color.Lerp(c, new Color(0.06f, 0.05f, 0.045f), drowned ? 1f : everBurned ? Mathf.Clamp01((p.Lit ? 0.35f : 0.75f) + burned * 1.6f) : 0f);   // out: black
                 // glowing seams: only while lit; catching = a weak glow, burning = strong, flickering; out = none
                 float caught = Mathf.Clamp01(burned / 0.06f);
                 float em = !drowned && p.Lit ? (0.25f + 0.75f * caught) * (0.75f + 0.5f * Mathf.PerlinNoise(time * 3f, seed + k * 1.7f)) * (0.6f + 0.4f * glow) : 0f;
                 mpb.SetColor(BaseColorId, c); mpb.SetColor(EmissionId, new Color(1f, 0.32f, 0.06f) * (em * 3f));
                 r[k].SetPropertyBlock(mpb);
+                if (p.Lit && !drowned && lies[k]) RoundLit = true;
                 if (p.Lit && !drowned && LitN < Max) { LitAt[LitN] = top; LitCaught[LitN] = caught; LitN++; }
             }
         }
