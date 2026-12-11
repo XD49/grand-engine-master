@@ -292,7 +292,7 @@ namespace GE.Survival.FireScene
             // TEEPEE: the flame stands on the lit pile: 1.4x its top x the draw (an open teepee ~2x) when enough wood burns in it
             Draw = look.Draw > 0f ? look.Draw : DrawOf(piecesV.LitTop, piecesV.LitRadius);   // PILE-2: the rules' draw (the same number the burn uses)
             bool body = !oil && OneBody && H > 0.03f && piecesV.LitN > 2;   // PILE-2: a lit pile burns as one flame body wrapping it
-            if (body) H = Mathf.Max(0.35f, piecesV.LitTop * Draw * (0.6f + 0.4f * Mathf.Sqrt(Mathf.Clamp01(piecesV.LitKg / 10f))));   // 1x the pile (a heap) to 1.5x (an open teepee)
+            if (body) H = Mathf.Max(0.35f, piecesV.LitTop * (1f + 2f * (Draw - 1f)) * (0.6f + 0.4f * Mathf.Sqrt(Mathf.Clamp01(piecesV.LitKg / 10f))));   // 1x the pile (a heap) to 2x (an open teepee, the director's bonfire)
             else if (!oil && H > 0.03f) H = Mathf.Min(2.6f, Mathf.Max(H, 1.4f * Draw * piecesV.LitTop * Mathf.Sqrt(Mathf.Clamp01(piecesV.LitKg / 10f))));
             int want = H < 0.03f ? 0 : oil ? MaxTongues : Mathf.Clamp(Mathf.Max(Mathf.RoundToInt(TongueCount(kwp)), PileTongues(piecesV.LitRadius)), 1, Mathf.Max(1, Mathf.Min(MaxTongues, litNow + 2)));
             if (body) want = Mathf.Min(want, BodyTongues);
@@ -320,7 +320,7 @@ namespace GE.Survival.FireScene
                 if (body)
                 {   // PILE-2: tongue 0 is the body, as wide as the pile, the full height; the others narrower and lower round it: the tips
                     float rk = k == 0 ? 1f : 0.55f + 0.35f * Mathf.PerlinNoise(tongueSeed[k], 1.3f);
-                    h = H * rk * (0.9f + 0.15f * n1); w = (k == 0 ? 0.15f + 2.8f * piecesV.LitRadius : (0.1f + 1.3f * piecesV.LitRadius)) * (0.9f + 0.2f * n2);   // the texture's flame fills about half the quad
+                    h = H * rk * (0.9f + 0.15f * n1) * (1f - 0.35f * lean); w = (k == 0 ? 0.15f + 2.8f * piecesV.LitRadius : (0.1f + 1.3f * piecesV.LitRadius)) * (0.9f + 0.2f * n2) * (1f + 0.3f * lean);   // WIND: shorter and flatter   // the texture's flame fills about half the quad
                 }
                 // the base: spread over the bed (oil: over the pool), sways a little
                 var b = (onPiece && !body ? piecesV.LitAt[k] - Vector3.up * 0.02f : litMid + new Vector3(tongueAt[k].x, 0f, tongueAt[k].y) * (body ? 2.2f * piecesV.LitRadius : spread)) + new Vector3(n2 - 0.5f, 0f, n1 - 0.5f) * 0.03f;
@@ -341,6 +341,11 @@ namespace GE.Survival.FireScene
                 var c = tint; c.a = Mathf.Lerp(0.97f, 0.6f, sputter) * (0.88f + 0.12f * n2);
                 var mk = body && BodyShader && bodyMat ? bodyMat : flameMat; if (tongueR[k].sharedMaterial != mk) tongueR[k].sharedMaterial = mk;   // PILE-2: the tutorial-2 flame body
                 mpb.SetFloat(SeedId, tongueSeed[k] * 0.37f);
+                // WIND (director 12-12): the body's top sheared downwind (in the card: the wind's share across it; along the view the
+                // bent axis above already moves the card's top downwind in the world), the noise panning sideways with it, faster
+                // flicker as the wind rises (gusts come in through the wind at the fire)
+                float across = Vector3.Dot(down, rot * Vector3.right) * lean;
+                mpb.SetVector(WindId, new Vector4(across * 0.35f, 1f + 1.5f * lean, across, 0f));
                 mpb.SetColor(ColorId, c); mpb.SetColor(BaseColorId, c); tongueR[k].SetPropertyBlock(mpb);
             }
 
@@ -513,7 +518,7 @@ namespace GE.Survival.FireScene
         // PILE-1: one tongue per 0.06 m of lit pile radius beyond the first 0.2 m, on top of the output's own count
         public static int PileTongues(float litRadius) => 2 + Mathf.RoundToInt(Mathf.Max(0f, litRadius - 0.2f) / 0.06f);
         public static float BedRadius(float kw) => Mathf.Min(0.8f, 0.12f + 0.0165f * Mathf.Max(0f, kw));          // 5 kW 0.2 m, 14 kW 0.35 m, 30 kW 0.62 m
-        static readonly int SeedId = Shader.PropertyToID("_Seed");
+        static readonly int SeedId = Shader.PropertyToID("_Seed"), WindId = Shader.PropertyToID("_Wind");
         static readonly int ColorId = Shader.PropertyToID("_Color"), BaseColorId = Shader.PropertyToID("_BaseColor"), ScatterId = Shader.PropertyToID("_Scatter");
         int litNow;
 

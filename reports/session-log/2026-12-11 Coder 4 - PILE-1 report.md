@@ -1,6 +1,35 @@
 # PILE-1: wood on a fire stacks into a pile (Coder 4, 11-12 Dec 2026)
 
-## 12 Dec: PILE-2b, the flame body as tutorial 2 (P2Design "main Flame")
+## 12 Dec: PILE-2c/d, flame size, wind, dug pit
+
+Stills in `teepee/`: `sbs_flame_dusk/day.png` (size), `sbs_wind.png` (0/3/8 m/s, from the side and along the wind), and `sbs_dugpit.png`.
+
+### Cons first
+
+1. **The dug pit has to be 3.2 m across to show.** The snow surface is a 0.5 m grid, so a 1.5 m hole hides the wood but shows no walls (it renders flat). The rim is an octagon. A real dug pit needs a finer surface where the player digs, which is the snow/dig owner's job.
+   - The pit's look works: the fire's own light makes the walls orange and the snow beyond stays blue.
+   - The shelter the rules give comes from SinkM, which only melting sets. A fire laid in a dug pit may not get it; that is not checked. The dig is a sheet stand-in (snow taken off the grid), not the shovel.
+2. **At 8 m/s from the side the body folds into a clump** (shear plus the bent axis). It reads as blown, but softer than a real flame in wind.
+3. **Along the wind,** the card's top moves downwind in the world (the bent axis) and the flame goes shorter and flatter. It cannot lean in depth on screen; it reads as lower and wider.
+4. **Gusts come from the wind at the fire** (the weather). Nothing extra is added.
+
+### What changed
+
+- **Size:** height = lit top x (1 + 2 x (draw - 1)), so 1x the pile for a heap and 2x for an open teepee.
+  - Teardrop r = 2.2 y^0.3 (1-y)^1.3: wide at the foot.
+  - A bigger white-yellow core.
+- **Wind** (body only):
+  - h x (1 - 0.35 lean), w x (1 + 0.3 lean), where lean = wind at the fire / 8.
+  - Shader `_Wind`: the tip sheared downwind (x the wind's share across the card), the noise panning sideways, flicker speed x (1 + 1.5 lean).
+  - Smoke, sparks and steam already lean with the same wind.
+
+### Checks
+
+- Suite as below; Fire check passed.
+
+---
+
+
 
 Rebased on trunk 6fb4cd17. Draw and NearKw: the draw sits in the air term (max with the wind's feed) and NearKw in the heat term; the two multiply.
 
