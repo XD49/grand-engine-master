@@ -16,6 +16,24 @@ namespace GE.Survival.FireScene.EditorTools
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running; static double t0;
         const float Dt = 2f;
 
+        // the snow-wall question (Lead 12-11): which ground the shelter rays read, which the Dig2 shovel writes
+        public static void Grounds() { probe = true; Run(); }
+        static bool probe;
+        static IEnumerator Probe(FireRig r)
+        {
+            var one = r.One; var snow = one.Snow; var dig = one.Dig; var vg = one.Valley.Ground; var main = r.Fires[0]; var at = r.FirePos(main);
+            var toward = snow.WindToward; var tw = new Vector3(toward.x, 0f, toward.y); var wall = at - tw * 1.3f;
+            Log($"grounds: Dig2 OneGrid {dig.OneGrid}; dig.Fine.Data is valley.Ground {ReferenceEquals(dig.Fine.Data, vg)}; snow.Field.Data is valley.Ground {ReferenceEquals(snow.Field.Data, vg)}");
+            float s0 = snow.FireShelterAt(at);
+            float fineH = dig.Fine.SurfaceHeight(wall.x, wall.z), dataH = dig.Fine.Data.SurfaceHeight(wall.x, wall.z), valH = vg.SurfaceHeight(wall.x, wall.z);
+            Log($"at the wall spot (1.3 m upwind): fine surface {fineH:0.00}, fine.Data {dataH:0.00}, valley.Ground {valH:0.00}; shelter {s0:0.00}");
+            // the shovel's way: snow into the fine snow layer (what Dig2's throw writes)
+            for (int k = -3; k <= 3; k++) { var q = wall + Vector3.Cross(Vector3.up, tw) * (k * 0.45f); var pts = new List<GE.Survival.Dig2.FieldPoint>(); dig.Fine.SnowField.Near(new Vector2(q.x, q.z), 0.7f, pts); foreach (var pt in pts) dig.Fine.SnowField.AddSnow(pt.Key, 0.9f * (1f - Vector2.Distance(dig.Fine.SnowField.Position(pt.Key), new Vector2(q.x, q.z)) / 0.7f)); }
+            yield return null; yield return null;
+            float s1 = snow.FireShelterAt(at);
+            Log($"after 7 loads into the fine snow layer: fine surface {dig.Fine.SurfaceHeight(wall.x, wall.z):0.00}, valley.Ground {vg.SurfaceHeight(wall.x, wall.z):0.00}; shelter {s0:0.00} -> {s1:0.00}");
+            End("done");
+        }
         public static void Run()
         {
             if (EditorApplication.isPlaying) { Debug.Log("FIREM stop Play first"); return; }
@@ -65,6 +83,7 @@ namespace GE.Survival.FireScene.EditorTools
             float give = Time.realtimeSinceStartup + 120f;
             while ((R == null || !R.Ready) && Time.realtimeSinceStartup < give) yield return null;
             var r = R; if (r == null || !r.Ready) { End("the scene never got ready"); yield break; }
+            if (probe) { probe = false; yield return Probe(r); yield break; }
             var one = r.One; var snow = one.Snow; var b = r.B; var set = r.Settings;
             snow.TimeScale = 1f; yield return Frames(5);
             var ds = one.DaySettings.clock; float night = DayClock.DayS(ds) + 4f * 60f, nightS = DayClock.CycleS(ds) - DayClock.DayS(ds);
