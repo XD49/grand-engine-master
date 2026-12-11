@@ -207,7 +207,9 @@ namespace GE.Survival.Haul
             float L = TrunkRules.StartableM(Rules, T.Length, startN); int cut = Mathf.Max(1, Mathf.CeilToInt((T.Length - L) / Rules.cutM - 1e-3f)); CutHint = cut;
             CutToM = L >= Rules.minPieceM ? L : 0f;
             // CUT-1: the axe cuts it in two anywhere along its side, so the line gives the length only (no round count)
-            return L >= Rules.minPieceM ? $"too heavy here: cut it down to about {L:0.0} m, or stamp a trail" : "too heavy here even short: stamp a trail first";
+            if (L < Rules.minPieceM) return "too heavy here even short: stamp a trail first";
+            // TRUNK9 Lead: too short to cut in two (an end always in reach): say the rounds, never "cut it down" (which reads as in two)
+            return TrunkRules.TooShortToCutInTwo(T.Length, TrunkRules.GrabReachM(Rules)) ? "too heavy here: take rounds off the far end, or stamp a trail" : $"too heavy here: cut it down to about {L:0.0} m, or stamp a trail";
         }
 
         public string Info()

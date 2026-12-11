@@ -290,7 +290,10 @@ namespace GE.Survival.Haul
         // else, at its side, cut in two at the point nearest the body (never a piece under minPieceM; too short for that = nothing)
         public enum Cut : byte { None, Round, InTwo }
         public static Cut CutKind(TrunkSettings s, float endDistM, float endReachM, float lengthM)
-            => endDistM <= endReachM ? Cut.Round : lengthM >= 2f * s.minPieceM ? Cut.InTwo : Cut.None;
+            => endDistM <= endReachM ? Cut.Round : lengthM >= 2f * s.minPieceM && !TooShortToCutInTwo(lengthM, endReachM) ? Cut.InTwo : Cut.None;
+        // TRUNK9 Lead: every point along it is within end reach of an end (length up to twice the reach): the axe only takes rounds
+        // off its ends, never cuts it in two, from wherever the body stands
+        public static bool TooShortToCutInTwo(float lengthM, float endReachM) => lengthM <= 2f * endReachM;
         // TRUNK9: would this lying trunk start to slide by itself where it lies (the slope past its static friction, as Step's still
         // test reads it)? The hands box warns before a cut that leaves such a piece.
         public static bool WouldSlide(TrunkSettings s, IFirmGround g, in Trunk t)

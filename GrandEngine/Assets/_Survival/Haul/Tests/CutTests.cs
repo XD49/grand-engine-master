@@ -124,6 +124,21 @@ namespace GE.Survival.Haul.Tests
             }
         }
 
+        // TRUNK9 Lead: a piece no longer than twice the end reach is never offered "cut in two" from anywhere (rounds off its ends only)
+        [Test]
+        public void APieceTooShortToCutInTwoOnlyGivesRounds()
+        {
+            var s = new TrunkSettings(); float reach = TrunkRules.GrabReachM(s), shortL = 2f * reach - 0.05f, longL = 2f * reach + 0.3f;
+            Assert.IsTrue(TrunkRules.TooShortToCutInTwo(shortL, reach)); Assert.IsFalse(TrunkRules.TooShortToCutInTwo(longL, reach));
+            for (float along = 0f; along <= 1f; along += 0.05f)
+                for (float side = 0f; side <= 2.6f; side += 0.1f)
+                {
+                    float a = along * shortL, endD = Mathf.Sqrt(Mathf.Min(a, shortL - a) * Mathf.Min(a, shortL - a) + side * side);
+                    Assert.AreNotEqual(TrunkRules.Cut.InTwo, TrunkRules.CutKind(s, endD, reach, shortL), $"{shortL:0.00} m piece, {a:0.0} m along, {side:0.0} m off");
+                }
+            Assert.AreEqual(TrunkRules.Cut.InTwo, TrunkRules.CutKind(s, Mathf.Sqrt(0.25f * longL * longL + 1f), reach, longL), "just longer: cut in two at the middle");
+        }
+
         [Test]
         public void TwoPiecesShareTheShelterCellsWhereTheyMeet()
         {
