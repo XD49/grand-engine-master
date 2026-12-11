@@ -50,12 +50,12 @@ namespace GE.Survival.Haul
             if (!Bind()) return;
             if (length > 0f) Length = length; if (radius > 0f) Radius = radius;
             var b = Body.transform; var fwd = new Vector2(b.forward.x, b.forward.z).normalized; var p = new Vector2(b.position.x, b.position.z);
-            var head = p - fwd * Rules.reachM; var tail = head - fwd * Length;
+            var head = p - fwd * (Rules.reachM + 0.02f); var tail = head - fwd * Length; // the pull just taut
             T = Trunk.Make(new Vector3(head.x, 0f, head.y), new Vector3(tail.x, 0f, tail.y), Radius, Rules); T.Held = true;
             TrunkRules.Settle(Rules, field.Data, ref T); Snow = new TrunkSnow(field.Data, field.WallAt); Snow.Groove(SnowRules, T, true);
             TrunkRules.Settle(Rules, field.Data, ref T); // into its own groove
-            T.BodyPrev = new Vector2(b.position.x, b.position.z); T.HasBody = true; // the pull is paced by the body from the first step
-            Has = true; if (!view) view = TrunkView.Make(transform); view.Show(T);
+            TrunkRules.TakeHold(Rules, ref T, b.position); // at rest, paced by the body from the first step
+            Has = true; if (!view) view = TrunkView.Make(transform); view.Show(T, b.position, b.forward);
             Tell($"a {Length:0.0} m trunk, {T.Kg:0} kg, its end in your hands");
         }
         public void Drop() { if (!Has) return; T.Held = false; Body.SetLoad(this, 0f); Tell("dropped"); }
@@ -65,7 +65,7 @@ namespace GE.Survival.Haul
             float dh = Vector2.Distance(b, new Vector2(T.Head.x, T.Head.z)), dt = Vector2.Distance(b, new Vector2(T.Tail.x, T.Tail.z));
             if (Mathf.Min(dh, dt) > within) { Tell("too far from an end"); return false; }
             if (dt < dh) { var h = T.Head; T.Head = T.Tail; T.Tail = h; }
-            T.Held = true; T.Vel = Vector2.zero; T.BodyPrev = b; T.HasBody = true; Tell("picked up the end"); return true;
+            TrunkRules.TakeHold(Rules, ref T, p); Tell("picked up the end"); return true;
         }
         public void Remove() { if (!Has) return; Has = false; if (Snow != null) Snow.ClearShelter(field); if (Body) Body.SetLoad(this, 0f); if (view) view.gameObject.SetActive(false); }
         bool Bind() { field = One && One.Snow ? One.Snow.Field : null; return field != null && Body; }
@@ -79,16 +79,30 @@ namespace GE.Survival.Haul
             {
                 r = TrunkRules.Step(Rules, field.Data, ref T, body.transform.position, dt / n); moved |= r.Moved;
                 if (r.LostGrip) { LostGrips++; Tell("lost the grip!"); }
-                if (r.BodyFix.sqrMagnitude > 0f) { var cc = body.Controller; var d = new Vector3(r.BodyFix.x, 0f, r.BodyFix.y); if (cc && cc.enabled) cc.Move(d); else body.transform.position += d; }
+                if (r.BodyFix.sqrMagnitude > 0f)
+                {
+                    var cc = body.Controller; var d = new Vector3(r.BodyFix.x, 0f, r.BodyFix.y); if (cc && cc.enabled) cc.Move(d); else body.transform.position += d;
+                    // where the body really ended up (a wall or the trunk itself may stop the fix): else the next step paces from a
+                    // place it never reached and the fix piles up
+                    var at = body.transform.position; T.BodyPrev = new Vector2(at.x, at.z);
+                }
             }
             if (r.State == TrunkState.Stuck && Last.State != TrunkState.Stuck) Tell("too heavy here: stamp a trail or cut it shorter"); // said once
             Last = r;
             body.SetLoad(this, T.Held ? r.LoadKg : 0f);
             if (moved) Snow.Groove(SnowRules, T);
             Snow.Shelter(SnowRules, field, T);
-            if (view) { view.gameObject.SetActive(true); view.Show(T); }
+            if (view) { view.gameObject.SetActive(true); view.Show(T, body.transform.position, body.transform.forward); HolderPasses(T.Held); }
         }
 
+        // the one holding an end does not collide with the trunk (the rules keep the body at the end: a collider would fight them and
+        // the walker would step up onto the trunk it is holding); anyone else, and the holder once it is dropped, are stopped by it
+        bool passing;
+        void HolderPasses(bool on)
+        {
+            var col = view ? view.Solid : null; var cc = Body ? Body.Controller : null; if (!col || !cc || passing == on) return;
+            Physics.IgnoreCollision(cc, col, on); passing = on;
+        }
         void Tell(string s) { Say = s; sayUntil = Time.unscaledTime + 3f; }
 
         public string Info()
@@ -103,7 +117,7 @@ namespace GE.Survival.Haul
         GUIStyle style;
         void OnGUI()
         {
-            if (!ShowInfo || !One || !One.Ready) return;
+            if (!ShowInfo || !Has || !One || !One.Ready) return; // nothing on screen until a trunk exists
             style ??= new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = true };
             var r = Last; bool warn = Has && (r.State == TrunkState.Slack || r.State == TrunkState.Creeping || r.State == TrunkState.Sliding || r.State == TrunkState.Stuck || Time.unscaledTime < sayUntil && Say.StartsWith("lost"));
             style.normal.textColor = warn ? new Color(1f, 0.55f, 0.35f) : new Color(0.9f, 0.92f, 0.95f);
@@ -111,3 +125,4 @@ namespace GE.Survival.Haul
         }
     }
 }
+

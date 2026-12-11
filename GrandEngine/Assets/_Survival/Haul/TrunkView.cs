@@ -5,7 +5,8 @@ namespace GE.Survival.Haul
     // TRUNK-1: the grey box. One cylinder between the two ends (models come later from Art) and a dark ring at the held end.
     public sealed class TrunkView : MonoBehaviour
     {
-        Transform body, end; Renderer endR;
+        Transform body, end; Renderer endR; Transform[] arms = new Transform[2];
+        public Collider Solid => body ? body.GetComponent<Collider>() : null; // the trunk's capsule
 
         public static TrunkView Make(Transform parent)
         {
@@ -13,6 +14,7 @@ namespace GE.Survival.Haul
             // washed-out grey-brown (the scene's look: everything grey, only fire saturated)
             v.body = Part(go.transform, PrimitiveType.Cylinder, "Trunk", new Color(0.80f, 0.74f, 0.66f), true);
             v.end = Part(go.transform, PrimitiveType.Cylinder, "Held end", new Color(0.62f, 0.57f, 0.50f), false); v.endR = v.end.GetComponent<Renderer>();
+            for (int k = 0; k < 2; k++) v.arms[k] = Part(go.transform, PrimitiveType.Cylinder, "Arm (grey box)", new Color(0.78f, 0.78f, 0.79f), false);
             return v;
         }
         static Transform Part(Transform parent, PrimitiveType t, string name, Color c, bool solid)
@@ -27,6 +29,20 @@ namespace GE.Survival.Haul
             return go.transform;
         }
 
+        // the trunk, and while held two plain grey arms from the shoulders to the held end (so the hold reads; no rope, no rule)
+        public void Show(in Trunk t, Vector3 feet, Vector3 facing)
+        {
+            facing.y = 0f; facing = facing.sqrMagnitude > 1e-4f ? facing.normalized : Vector3.forward; var right = Vector3.Cross(Vector3.up, facing);
+            for (int k = 0; k < 2; k++)
+            {
+                var a = arms[k]; a.gameObject.SetActive(t.Held); if (!t.Held) continue;
+                var sh = feet + Vector3.up * 1.35f + right * (k == 0 ? 0.2f : -0.2f);
+                var grip = t.Head + right * (k == 0 ? 0.07f : -0.07f) + Vector3.up * t.Radius * 0.6f;
+                var d = grip - sh; float l = d.magnitude; if (l < 1e-3f) { a.gameObject.SetActive(false); continue; }
+                a.SetPositionAndRotation((sh + grip) * 0.5f, Quaternion.FromToRotation(Vector3.up, d / l)); a.localScale = new Vector3(0.07f, l * 0.5f, 0.07f);
+            }
+            Show(t);
+        }
         public void Show(in Trunk t)
         {
             var axis = t.Head - t.Tail; float len = axis.magnitude; if (len < 1e-3f) return;

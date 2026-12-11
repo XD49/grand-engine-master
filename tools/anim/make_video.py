@@ -19,7 +19,7 @@ cp = os.path.join(folder, "captions.txt")
 if os.path.exists(cp):
     for line in open(cp, encoding="utf-8"):
         if "\t" in line:
-            a, b = line.rstrip("\n").split("\t", 1); caps.append((int(a), b))
+            a, b = line.rstrip("\n").split("\t", 1); caps.append((int(a), b.replace("\\n", "\n")))  # a written \n in a caption = a line break
 # a part: the caption showing at its first frame starts it, the rest shift down
 before = [c for c in caps if c[0] <= first]
 caps = ([(0, before[-1][1])] if before else []) + [(a - first, b) for a, b in caps if first < a <= last]
