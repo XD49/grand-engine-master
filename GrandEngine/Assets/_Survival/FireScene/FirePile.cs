@@ -34,6 +34,13 @@ namespace GE.Survival.FireScene
             return new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (i * Step);
         }
 
+        // the cell nearest a bed point (fire-local, m)
+        public static int Nearest(Vector2 xz)
+        {
+            int ring = Mathf.Min(Rings - 1, Mathf.RoundToInt(xz.magnitude / Step)); int a = FirstOf(ring), n = CellsIn(ring), best = a; float bd = float.MaxValue;
+            for (int c = a; c < a + n; c++) { float d = (CellXZ(c) - xz).sqrMagnitude; if (d < bd) { bd = d; best = c; } }
+            return best;
+        }
         // the highest cell under a footprint of radius r round the cell (r under half a Step: the cell alone)
         public static float Under(float[] h, int cell, float r)
         {

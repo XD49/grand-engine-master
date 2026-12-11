@@ -59,6 +59,29 @@ namespace GE.Survival.FireScene.Tests
             Assert.That(a.cell, Is.EqualTo(b.cell));
         }
 
+        // TEEPEE (director 12-12): long pieces stand up; an upright open pile draws harder than a flat heap
+        [Test]
+        public void BranchesAndLogsAreLongEnoughToStandInATeepee()
+        {
+            Assert.That(FirePieces.StickCap(0.4f), Is.LessThan(0.6f), "kindling short");
+            Assert.That(FirePieces.StickCap(2.5f), Is.GreaterThanOrEqualTo(1.0f), "a branch about a metre");
+            Assert.That(FirePieces.StickCap(8f), Is.LessThanOrEqualTo(1.3f));
+        }
+
+        [Test]
+        public void AnOpenTeepeeDrawsHarderThanAFlatHeap()
+        {
+            Assert.That(FireView.DrawOf(0.3f, 0.6f), Is.EqualTo(1f).Within(1e-4f), "a heap half as high as it is wide: no extra draw");
+            Assert.That(FireView.DrawOf(0.9f, 0.35f), Is.EqualTo(1.5f).Within(1e-4f), "a teepee 2.5x as high as its base radius: the most");
+            Assert.That(FireView.DrawOf(0.5f, 0.5f), Is.InRange(1.1f, 1.3f));
+        }
+
+        [Test]
+        public void TheNearestCellIsTheOneUnderThePoint()
+        {
+            for (int c = 0; c < FirePile.CellCount; c += 7) Assert.That(FirePile.Nearest(FirePile.CellXZ(c)), Is.EqualTo(c));
+        }
+
         [Test]
         public void CellsSitOnTheirRings()
         {

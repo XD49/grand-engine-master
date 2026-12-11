@@ -34,7 +34,12 @@ namespace GE.Survival.FireScene
         readonly float[] tongueSeed = new float[MaxTongues]; readonly Vector2[] tongueAt = new Vector2[MaxTongues];
         MaterialPropertyBlock mpb;
         float seed, maxKg, steamBurstWait, snowOnWas; bool wasDrowned; FirePieces piecesV; FireRig rig; int findWait;
-        public FirePieces Pile => piecesV;   // PILE-1: the pile as drawn (its extent, where each piece is)
+        public FirePieces Pile => piecesV;
+        // TEEPEE: licks of flame on pieces just put on, a jump in light; the draw of the pile (1 a flat heap .. 1.5 an upright
+        // open teepee: its height over its breadth), the one number proposed to the rules; here it only stands the flame taller
+        readonly Transform[] lick = new Transform[FirePieces.MaxLicks]; readonly Renderer[] lickR = new Renderer[FirePieces.MaxLicks];
+        float bump, lastT; public float Draw { get; private set; } = 1f;
+        public static float DrawOf(float top, float radius) => 1f + 0.5f * Mathf.Clamp01((top / Mathf.Max(0.12f, radius) - 0.5f) / 1.5f);   // PILE-1: the pile as drawn (its extent, where each piece is)
         // the burn this view shows (each piece drawn from it); found once in FireRig.Fires by its view, or set by a tool
         public Burn Source;
         readonly System.Collections.Generic.List<FuelPiece> stand = new System.Collections.Generic.List<FuelPiece>(); int standN = -1;
@@ -61,6 +66,12 @@ namespace GE.Survival.FireScene
                 tongueSeed[k] = Random.value * 100f;
                 float a = k * 2.39996f, r = k == 0 ? 0f : 0.06f + 0.05f * Mathf.Sqrt(k); tongueAt[k] = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r; // a sunflower spread
                 q.SetActive(false);
+            }
+            for (int k = 0; k < FirePieces.MaxLicks; k++)
+            {
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "Lick"; Destroy(q.GetComponent<Collider>());
+                q.transform.SetParent(transform, false); lick[k] = q.transform; lickR[k] = q.GetComponent<Renderer>();
+                lickR[k].sharedMaterial = flameMat; lickR[k].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; lickR[k].receiveShadows = false; q.SetActive(false);
             }
             var gq = GameObject.CreatePrimitive(PrimitiveType.Quad); gq.name = "Glow"; Destroy(gq.GetComponent<Collider>());
             gq.transform.SetParent(transform, false); glowQ = gq.transform; glowR = gq.GetComponent<Renderer>(); glowR.sharedMaterial = glowMat;
@@ -261,6 +272,9 @@ namespace GE.Survival.FireScene
             // ---- the flame: height, breadth and tongue count from the output; the size class sits on the steps (FLAME LOOK) ----
             float kwp = Mathf.Max(0f, kw); litNow = lit < 0 ? Mathf.Max(1, pieces) : lit;
             float H = oil ? Mathf.Min(look.FlameM, 2.5f) * 1.25f : FlameHeight(look.Size, kwp, litNow);   // a pool of oil burns about 2 m tall
+            // TEEPEE: the flame stands on the lit pile: 1.4x its top x the draw (an open teepee ~2x) when enough wood burns in it
+            Draw = DrawOf(piecesV.LitTop, piecesV.LitRadius);
+            if (!oil && H > 0.03f) H = Mathf.Min(2.6f, Mathf.Max(H, 1.4f * Draw * piecesV.LitTop * Mathf.Sqrt(Mathf.Clamp01(piecesV.LitKg / 10f))));   // about 2x the pile's top for an open teepee
             int want = H < 0.03f ? 0 : oil ? MaxTongues : Mathf.Clamp(Mathf.Max(Mathf.RoundToInt(TongueCount(kwp)), PileTongues(piecesV.LitRadius)), 1, Mathf.Max(1, Mathf.Min(MaxTongues, litNow + 2)));
             float spread = oil ? 1.6f + 0.25f * Mathf.Sqrt(kwp) : Mathf.Max(BedRadius(kwp) * 0.55f / 0.2f, PileSpread(piecesV.LitRadius));   // the tongues over the inner half of the bed (one flame body); PILE-1: over the lit pile
             float dying = Mathf.Clamp01(1f - H / 0.25f);                                // small flames waver and drop out
@@ -282,6 +296,7 @@ namespace GE.Survival.FireScene
                 bool onPiece = few && k < piecesV.LitN; float caughtK = onPiece ? piecesV.LitCaught[k] : 1f;
                 float h = H * rank * (0.55f + 0.45f * caughtK) * (0.82f + 0.3f * n1) * (1f + 0.18f * (n2 - 0.5f)) * (1f + 0.35f * lean);
                 float w = Mathf.Max(0.07f, h * (oil ? 0.6f : 0.46f) / (1f + 0.35f * lean) * (0.75f + 0.5f * n2) + 0.05f);   // tall, thin and uneven
+                if (!oil && piecesV.LitN > 2) w = Mathf.Min(w, (0.15f + 0.8f * piecesV.LitRadius) * (0.75f + 0.5f * n2));   // TEEPEE: no wider than the lit pile's base (one column, the wood shows round it)
                 // the base: spread over the bed (oil: over the pool), sways a little
                 var b = (onPiece ? piecesV.LitAt[k] - Vector3.up * 0.02f : litMid + new Vector3(tongueAt[k].x, 0f, tongueAt[k].y) * spread) + new Vector3(n2 - 0.5f, 0f, n1 - 0.5f) * 0.03f;
                 // the axis: up, bent downwind by the wind (plus a little sway of its own)
@@ -326,8 +341,26 @@ namespace GE.Survival.FireScene
             coalMat.color = hot; bool bedOn = look.Glow > 0.01f || pieces > 0 || drowned || woodKg > 0f;
             if (coals.gameObject.activeSelf != bedOn) coals.gameObject.SetActive(bedOn);
             float bed = Mathf.Max(0.22f + 0.5f * Mathf.Sqrt(look.Glow), 2f * BedRadius(kwp) * (H > 0.03f ? Mathf.Clamp01(0.3f + 1.4f * look.Glow) : 0f), 0.2f + 0.4f * Mathf.Sqrt(left), 1.9f * piecesV.LitRadius);   // PILE-1: the coals under the lit pile
+            if (piecesV.Shown > 0 && !oil) bed = Mathf.Min(bed, Mathf.Max(0.3f, 2.4f * piecesV.PileRadius));   // TEEPEE: the coals lie under the wood, not as a plate round it
             coals.localScale = new Vector3(bed, 0.05f, bed); coals.localPosition = new Vector3(0f, 0.01f, 0f);
             ShowLight(look, kwp, H, drowned ? 0f : dying, sputter, look.Size == FireSize.Dead && !oil);
+            // TEEPEE: a piece put on answers at once: sparks, a jump in light, a lick of flame climbing it (look only: the rules light it in their own time)
+            { float dtv = Mathf.Clamp(t - lastT, 0f, 0.1f); lastT = t; bump = Mathf.Max(0f, bump - dtv / 0.8f);
+              bool alive = !drowned && !oil && (H > 0.03f || look.Glow > 0.15f);
+              if (alive && piecesV.Landed > 0) { sparks.Emit(6 + 5 * Mathf.Min(4, piecesV.Landed)); bump = 1f; }
+              if (lamp) lamp.intensity *= 1f + 0.35f * bump * bump;
+              for (int k = 0; k < FirePieces.MaxLicks; k++)
+              {
+                  bool on = alive && k < piecesV.LickN; if (lick[k].gameObject.activeSelf != on) lick[k].gameObject.SetActive(on); if (!on) continue;
+                  float age = piecesV.LickAge[k] / FirePieces.LickS, climb = Mathf.Clamp01(age / 0.35f), fade = 1f - Mathf.Clamp01((age - 0.45f) / 0.55f);
+                  Vector3 f0 = at + piecesV.LickFoot[k], f1 = at + piecesV.LickTop[k];
+                  var axis = Vector3.Lerp((f1 - f0).normalized, Vector3.up, 0.5f).normalized;
+                  float lh = (0.12f + 0.4f * climb) * (0.5f + 0.5f * fade), lw = 0.07f + 0.07f * climb;
+                  var b0 = Vector3.Lerp(f0, f1, 0.1f + 0.45f * climb);
+                  var toE = eyePos - b0; var sd = Vector3.Cross(axis, toE).normalized; if (sd.sqrMagnitude < 1e-4f) sd = Vector3.right; var fw = Vector3.Cross(sd, axis);
+                  lick[k].SetPositionAndRotation(b0 + axis * lh * 0.42f, Quaternion.LookRotation(-fw, axis)); lick[k].localScale = new Vector3(lw, lh, 1f);
+                  var lc = tint; lc.a = 0.95f * fade; mpb.SetColor(ColorId, lc); mpb.SetColor(BaseColorId, lc); lickR[k].SetPropertyBlock(mpb);
+              } }
 
             // ---- smoke, steam, sparks: all lean with the wind ----
             var wind = new Vector3(windToward.x, 0f, windToward.y) * windMs * 0.6f;

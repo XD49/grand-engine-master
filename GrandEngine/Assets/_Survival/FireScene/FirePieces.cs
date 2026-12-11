@@ -37,6 +37,14 @@ namespace GE.Survival.FireScene
         public float PileRadius, LitRadius, PileTop;
         // PILE-1: where the burn's piece k is drawn (world), for picking it out of the fire; false past Max
         public bool PieceAt(int k, out Vector3 at) { if (k < 0 || k >= n || !t[k]) { at = default; return false; } at = t[k].position; return true; }
+        // TEEPEE (director 12-12): the lit pile's top and lit wood (the flame stands on them), pieces that landed in the last
+        // LickS (a lick of flame climbs each: foot to top, its age), and how many landed this frame (sparks, a jump in light)
+        public const float LickS = 1.2f; public const int MaxLicks = 4;
+        public float LitTop, LitKg; public int Landed, LickN;
+        public readonly Vector3[] LickFoot = new Vector3[MaxLicks], LickTop = new Vector3[MaxLicks]; public readonly float[] LickAge = new float[MaxLicks];
+        readonly float[] landT = new float[Max];
+        // a stick's length in the fire, m: kindling short, branches and split logs long enough to stand in a teepee
+        public static float StickCap(float cm) => Mathf.Min(1.3f, 0.35f + 0.3f * cm);   // twig 0.47, branch 1.1, log 1.3 m
 
         public FirePieces(Transform parent, Material woodMat, FireSceneSettings s, float seed)
         {
@@ -71,7 +79,7 @@ namespace GE.Survival.FireScene
         }
 
         // match the burn's pieces to the slots (order kept: drop slots whose piece is gone, append new ones)
-        void Match(List<FuelPiece> ps)
+        void Match(List<FuelPiece> ps, float time)
         {
             int j = 0, m = Mathf.Min(ps.Count, Max);
             for (int i = 0; i < m; i++)
@@ -82,18 +90,20 @@ namespace GE.Survival.FireScene
                 if (j < n) { lastKg[j] = p.Kg; j++; continue; }
                 // a new piece
                 fullKg[n] = Mathf.Max(p.Kg, 0.01f); cm[n] = p.Cm; lastKg[n] = p.Kg; lies[n] = p.Cm >= 12f; everLit[n] = p.Lit;
-                yaw[n] = (seq * 137.5f + seed * 40f) % 360f; Make(n);
+                yaw[n] = (seq * 137.5f + seed * 40f) % 360f; Make(n); landT[n] = time; Landed++;
                 // its cell in the pile, from the heights of the pieces already there (PILE-1)
                 System.Array.Clear(h, 0, h.Length); for (int q = 0; q < n; q++) Stack(q, thickNow[q]);
                 float d0 = Mathf.Max(0.02f, p.Cm / 100f); thickNow[n] = Thick(d0, lies[n]); cell[n] = FirePile.Choose(h, thickNow[n], lies[n], seq++, lies[n] ? d0 * 0.5f : 0f);
                 n++; j = n;
             }
             while (n > j) Drop(n - 1);
+            // many at once is a fire made or loaded with its wood, not wood put on: no licks, no sparks
+            if (Landed > 3) { for (int k = n - Landed; k < n; k++) landT[k] = -99f; Landed = 0; }
         }
         void Drop(int k)
         {
             var keep = t[k]; var keepR = r[k];
-            for (int i = k; i < n - 1; i++) { cell[i] = cell[i + 1]; thickNow[i] = thickNow[i + 1]; t[i] = t[i + 1]; r[i] = r[i + 1]; fullKg[i] = fullKg[i + 1]; cm[i] = cm[i + 1]; lastKg[i] = lastKg[i + 1]; yaw[i] = yaw[i + 1]; lies[i] = lies[i + 1]; everLit[i] = everLit[i + 1]; }
+            for (int i = k; i < n - 1; i++) { cell[i] = cell[i + 1]; thickNow[i] = thickNow[i + 1]; landT[i] = landT[i + 1]; t[i] = t[i + 1]; r[i] = r[i + 1]; fullKg[i] = fullKg[i + 1]; cm[i] = cm[i + 1]; lastKg[i] = lastKg[i + 1]; yaw[i] = yaw[i + 1]; lies[i] = lies[i + 1]; everLit[i] = everLit[i + 1]; }
             n--; t[n] = keep; r[n] = keepR; if (keep) keep.gameObject.SetActive(false);
         }
 
@@ -111,17 +121,20 @@ namespace GE.Survival.FireScene
         // ps: the burn's pieces; glow: the coals' glow (0..1); drowned: black and wet; t: time
         public void Show(List<FuelPiece> ps, float glow, bool drowned, float time)
         {
-            Match(ps); LitN = 0; RoundLit = false; PileRadius = 0f; LitRadius = 0f; PileTop = 0f;
+            Landed = 0; Match(ps, time); LitN = 0; RoundLit = false; PileRadius = 0f; LitRadius = 0f; PileTop = 0f; LitTop = 0f; LitKg = 0f; LickN = 0;
             System.Array.Clear(h, 0, h.Length); System.Array.Clear(layers, 0, layers.Length);
+            int sj = 0;   // TEEPEE: a stick's place in the ring of sticks (by order among those still there: the teepee closes in as they burn)
+            for (int pass = 0; pass < 2; pass++)   // rounds first (they lie low on the bed), then the sticks stand round and on them
             for (int k = 0; k < n; k++)
             {
+                if (lies[k] != (pass == 0)) continue;
                 var p = ps[k]; var tr = t[k]; if (!tr.gameObject.activeSelf) tr.gameObject.SetActive(true);
                 float share = Mathf.Clamp01(p.Kg / fullKg[k]), burned = 1f - share, f = Mathf.Max(0.3f, Mathf.Pow(share, 1f / 3f));
                 float d = Mathf.Max(0.02f, cm[k] / 100f), rad = d * 0.5f;
-                float len = Mathf.Clamp(fullKg[k] / (Density * Mathf.PI * rad * rad), 0.12f, lies[k] ? 0.8f : 0.55f);   // sticks: cut to fire length
+                float len = Mathf.Clamp(fullKg[k] / (Density * Mathf.PI * rad * rad), 0.12f, lies[k] ? 0.8f : StickCap(cm[k]));   // sticks: cut to fire length
                 float dd = d * f, ll = len * f;
                 // PILE-1: on top of what is under it in its cell (their burned-down size: the pile settles)
-                int ck = cell[k], layer = layers[ck]++; thickNow[k] = Thick(dd, lies[k]); float y0 = Stack(k, thickNow[k]);
+                int ck = cell[k], layer = layers[ck]++; thickNow[k] = Thick(dd, lies[k]); float y0 = lies[k] ? Stack(k, thickNow[k]) : 0f;
                 var cxz = FirePile.CellXZ(ck); var mid = new Vector3(cxz.x, 0f, cxz.y); int ring = FirePile.RingOf(ck);
                 Vector3 top; Quaternion rot; Vector3 pos; float reach;
                 if (lies[k])
@@ -136,18 +149,24 @@ namespace GE.Survival.FireScene
                 }
                 else
                 {
-                    // a stick leans in toward the middle (ring 0: from its own side), lower and flatter the farther out and the
-                    // higher up it lies (a teepee in the middle, sticks lying on the slope outside)
-                    var inward = ring == 0 ? Quaternion.Euler(0f, yaw[k], 0f) * Vector3.forward : -mid.normalized;
-                    float tilt = Mathf.Clamp(30f + 9f * ring + 60f * y0 + 5f * (k % 2), 30f, 78f);
+                    // TEEPEE: a stick stands round the middle, its foot on a ring that widens as sticks are added (a sunflower
+                    // spread), leaning in 18-28 deg from upright so its top crosses the others over the middle; on a round if
+                    // one lies under its foot
+                    int j = sj++; float ga = (j * 137.5f + seed * 40f) * Mathf.Deg2Rad, R = 0.05f + 0.05f * Mathf.Sqrt(j);
+                    var foot0 = new Vector3(Mathf.Sin(ga), 0f, Mathf.Cos(ga)) * R;
+                    var inward = Quaternion.Euler(0f, (k * 53 % 17) - 8f, 0f) * -foot0.normalized;
+                    float tilt = 18f + 10f * Mathf.PerlinNoise(k * 0.71f, seed);
                     var y = Quaternion.LookRotation(inward, Vector3.up); rot = y * Quaternion.Euler(tilt, 0f, 0f);
-                    var foot = mid - inward * (ring == 0 ? 0.35f * ll * Mathf.Sin(tilt * Mathf.Deg2Rad) : 0.1f * ll) + Vector3.up * (y0 + 0.02f);
+                    float under = h[FirePile.Nearest(new Vector2(foot0.x, foot0.z))];
+                    var foot = foot0 + Vector3.up * (under + 0.02f);
                     pos = foot + rot * Vector3.up * (ll * 0.5f);
                     top = foot + rot * Vector3.up * (ll * 0.85f);
-                    reach = new Vector2(foot.x, foot.z).magnitude + dd;
+                    reach = R + dd;
+                    if (time - landT[k] < LickS && LickN < MaxLicks) { LickFoot[LickN] = foot; LickTop[LickN] = foot + rot * Vector3.up * ll; LickAge[LickN] = time - landT[k]; LickN++; }
                 }
                 PileRadius = Mathf.Max(PileRadius, reach); PileTop = Mathf.Max(PileTop, top.y + dd * 0.5f);
-                if (p.Lit) LitRadius = Mathf.Max(LitRadius, reach);
+                if (p.Lit) { LitRadius = Mathf.Max(LitRadius, reach); LitTop = Mathf.Max(LitTop, top.y); LitKg += p.Kg; }
+                if (lies[k] && time - landT[k] < LickS && LickN < MaxLicks) { LickFoot[LickN] = pos; LickTop[LickN] = top + Vector3.up * 0.1f; LickAge[LickN] = time - landT[k]; LickN++; }
                 tr.localRotation = rot; tr.localPosition = pos;
                 tr.localScale = new Vector3(dd, ll * 0.5f, dd);   // a Unity cylinder is 2 high
 

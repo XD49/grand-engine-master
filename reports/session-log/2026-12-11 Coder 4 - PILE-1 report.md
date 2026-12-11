@@ -1,4 +1,113 @@
-# PILE-1: wood on a fire stacks into a pile (Coder 4, 11 Dec 2026)
+# PILE-1: wood on a fire stacks into a pile (Coder 4, 11-12 Dec 2026)
+
+## 12 Dec: TEEPEE (the director's reference: a teepee bonfire in a snow pit)
+
+Sheet: `reports/playtest/2026-12-11_flame/teepee/` (`teepee.csv`; `sbs_*` = the reference beside ours). Probe: `FireScene/Tests/TeepeeProbe.cs` (Explicit; run it by name).
+
+### Cons first
+
+1. **There is no pit today.** At 55 cm of snow, a 30-piece Big fire (61 kW) melts about 1.7 cm per real minute under it. In the sheet, 10 minutes of burning with no more wood melted 3 cm; the fire was down to Ember by then. The melt rule takes ~30 min of Big fire for a 55 cm pit, and the pit is only 0.75 m wide: `baseRadius` 0.5 m, widened to 1.5 grid cells. So the fire sits on top of the snow, and the reference's glowing pit never forms in normal play.
+   - The pit stills are **forced**: the snow is melted by the sheet.
+     - `rulepit`: the width the rule melts, 0.75 m. A narrow well; the flame pokes out and the wood is hidden.
+     - `widepit`: 1.5 m, like the reference. This is the one that reads.
+   - The 0.5 m snow grid shows as a polygon edge on the wide pit.
+   - The start fire gets its pit only because FireRig pre-melts 5 m under it.
+2. **The look is not the reference yet** (`sbs_ref_vs_widepit_dusk.png`):
+   - The glow halo washes the snow round the fire grey-white, where the reference keeps blue snow with orange only in the pit.
+   - Our flame is separate tall streaks, not one bright body with a white core.
+   - The sticks are thin and pale; the reference's are thick dark silhouettes against the flame.
+   - Our "dusk" (19:53) is grey-purple, not blue.
+
+   These are FireView look jobs; I stopped tuning here for your read.
+3. **The draw factor is in the view only.** It stands the flame taller; the rules don't burn faster yet (the proposal is below). So the look already claims more air than the burn uses.
+4. **Licks are look only, on Time.time.** On a slow frame the 1.2 s lick still runs on real time. A pile of more than 3 pieces arriving in one frame is treated as a load (no licks, no sparks), so dumping 4+ pieces at once gives no answer.
+5. **Twigs vanish fast.** 30 fed leaves 21 in the fire; twigs are gone in about a second at x48. The teepee is the branches and logs.
+6. **Rounds clip.** The heap stress (pile set) still uses the cell pile for rounds; sticks now stand round and on them, and may clip a round's ends.
+
+### 1. Lay = teepee
+
+- Sticks stand on a ring that widens as more are added (a sunflower spread).
+  - They lean in 18–28° from upright, tops crossing over the middle.
+  - Each stands on a round if one lies under its foot.
+  - The ring closes in as sticks burn away.
+- Stick lengths:
+  - kindling 0.47 m;
+  - branch 1.1 m;
+  - log 1.3 m (was 0.55 for all).
+- 30 fed: pile radius 0.34 m, top 0.89 m, the reference's size.
+- Rounds still lie low (log cabin).
+- Stills: `teepee_08_start`, `_10_fed`, `_20_fed`, `_30_fed` (dusk), `_30_fed_dusk_6m`, `_30_fed_day`.
+
+### 2. Every piece answers within a second (look)
+
+- On landing:
+  - sparks (6 + 5 per piece);
+  - the light jumps up to +35% and decays over 0.8 s;
+  - a lick of flame climbs the piece from foot to top over 0.35 s and fades by 1.2 s.
+- Stills: `teepee_13_lick_0.1s / 0.4s / 0.8s_dusk`.
+- **Rule lag today** (x48 clock, calm, `TeepeeProbe`):
+
+| fire | kind | lit after | output +10% after |
+|---|---|---|---|
+| small 1.7 kW | twig / branch | 0 s | 0.2 / 0.1 s |
+| small 1.7 kW | log, pole round, round, damp branch | never (>120 s) | never |
+| steady 7.5 kW | twig / branch / log | 0 s | 0.3 / 1.0 / 0.2 s |
+| steady 7.5 kW | pole round | 0 s | 3.4 s |
+| steady 7.5 kW | damp branch | 2.0 s | 4.3 s |
+| steady 7.5 kW | round 15 kg | never (fire under 8 kW) | never |
+| big 13.9 kW | twig / branch / log / pole round | 0 s | 0.4 / 0.8 / 2.6 / 2.5 s |
+| big 13.9 kW | round 15 kg | 1.2 s | 1.7 s |
+| big 13.9 kW | damp branch | 1.0 s | 2.6 s |
+
+So the rules answer within about 1–4 s. The "not responsive" feel was the look:
+- A new piece only glowed weakly.
+- The flame height stepped with the kW classes.
+- A piece too thick for the fire showed nothing at all. FEED-HINT says it in the hands box, but nothing shows on the fire.
+
+### 3. Flame from the pile; ONE draw number
+
+- Flame height = max(kW height, 1.4 × draw × lit top × √(lit kg / 10, ≤ 1)), at most 2.6 m. 30 fed: lit top 0.88 m → about 1.85 m, about 2x the teepee, like the reference.
+- Tongue width is capped by the lit base (0.15 + 0.8 × lit radius). The coal bed is capped at 2.4 × the pile radius (it was a 1.6 m orange plate).
+- **Draw** = 1 + 0.5 × clamp01((top / base radius − 0.5) / 1.5):
+  - a flat heap (as high as half its width): 1.0;
+  - an open teepee (2x as high as its base radius or more): 1.5.
+- Proposal for the rules: burn rate × draw, the same place as the wind's feed.
+- Draw is never under 1, so a heap burns exactly as today. A wrong pile is never punished; an open upright pile only burns bigger and hotter (the director's 12-12 principle: realistic, the hard part elsewhere). It is a bonus you can see, not a hidden rule.
+- The "never" rows in the lag table (a log or round on a small fire) are what Coder 3's change removes: every dry piece catches, slower when thick.
+- Burn times, 30-piece feed, calm (`TeepeeProbe`, burnPerS × draw):
+
+| draw | 90% burned | mean kW | peak kW |
+|---|---|---|---|
+| 1.0 (today) | 17.4 min | 15.4 | 79 |
+| 1.25 | 13.2 min | 19.9 | 94 |
+| 1.5 (teepee) | 10.6 min | 24.1 | 108 |
+
+- **With wind**, take the larger: air feed = max(windFeed, draw). Both bring air to the same flame, so they do not stack. Today windFeed = 1 + 0.06 × wind at the fire × fed share, so 1.48 at 8 m/s.
+  - In calm, a teepee draws 1.5.
+  - In 8 m/s, a heap and a teepee burn alike.
+  - A pit shelters the wind (it is already in the rules) but not the draw.
+
+  Cost: a teepee eats wood about 1.6x faster. That fits "more air, bigger fire", and the player pays in wood.
+
+### 4. The pit by day and dusk vs the reference
+
+- `sbs_ref_vs_today_nopit_dusk.png`: today, a teepee on 55 cm of snow, no pit.
+- `sbs_ref_vs_rulepit_dusk.png`: the rule's pit, forced.
+- `sbs_ref_vs_widepit_dusk.png` and `_day`: a 1.5 m pit, forced.
+- `teepee_30_after10min_dusk.png`: what 10 minutes of burning really leaves.
+- Log: `pit_after_600s` snow under 0.68 m (was 0.70).
+
+My position: the wide pit is the look to aim for. It needs either a much faster melt under a fire (×5–10, which changes the wet-wood rules), or the player digging the pit with the shovel we have (Dig exists; build the fire in it). I'd go with digging: it is a choice, it costs work, and it is honest.
+
+### Follow-ups (not done)
+
+- Coder 3 draws its own small flame and light at the hand for a carried burning piece (FireRig), because it stayed out of FireView. Once PILE-1 is in, that hand flame should use this flame look (tongue + lick).
+- The look gaps under Cons 2: glow halo vs blue snow, one flame body, dark sticks, dusk colour.
+- If digging is the pit answer: a fire placed in a dug hole should sit on its floor (FirePos already uses the surface, so it does).
+
+---
+
+
 
 Branch `survival/pile-1` from 74bda288. Sheet: `reports/playtest/2026-12-11_flame/pile_after/` (`pile.csv` + stills).
 No FireRig change. The rules (`baseRadius`) are **not** wired to the pile. That is the stop-and-report below.

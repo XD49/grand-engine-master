@@ -25,7 +25,7 @@ namespace GE.Survival.FireScene.EditorTools
             if (EditorApplication.isPlaying) { Debug.LogError("FLAMESHEET: stop Play first"); return; }
             var args = System.Environment.GetCommandLineArgs(); int k = System.Array.IndexOf(args, "-flameTag");
             stills = "../reports/playtest/2026-12-11_flame/" + (k >= 0 && k + 1 < args.Length ? args[k + 1] : "sheet") + "/";
-            int ks = System.Array.IndexOf(args, "-flameSet"); string set = ks >= 0 && ks + 1 < args.Length ? args[ks + 1] : ""; Sizes = set == "pieces" ? PieceSet : set == "night" ? NightSet : SizeSet; clip = set == "clip"; nightSet = set == "night"; pileSet = set == "pile"; if (pileSet) Sizes = NightSet;
+            int ks = System.Array.IndexOf(args, "-flameSet"); string set = ks >= 0 && ks + 1 < args.Length ? args[ks + 1] : ""; Sizes = set == "pieces" ? PieceSet : set == "night" ? NightSet : SizeSet; clip = set == "clip"; nightSet = set == "night"; pileSet = set == "pile"; teepeeSet = set == "teepee"; if (pileSet || teepeeSet) Sizes = NightSet;
             running = true; errors = 0; firstError = "";
             System.IO.Directory.CreateDirectory(stills);
             Application.logMessageReceived += OnLog;
@@ -137,6 +137,7 @@ namespace GE.Survival.FireScene.EditorTools
             if (clip) { foreach (var x in views) Object.Destroy(x.gameObject); yield return Clip(r, one, cam, at, xz, yaw, root); v.Camera.enabled = true; yield break; }
             if (nightSet) { yield return Night(r, one, cam, at, views, fires); v.Camera.enabled = true; yield break; }
             if (pileSet) { foreach (var x in views) x.gameObject.SetActive(false); yield return Pile(r, one, cam, at, root); v.Camera.enabled = true; yield break; }
+            if (teepeeSet) { foreach (var x in views) x.gameObject.SetActive(false); yield return Teepee(r, one, cam, at, root); v.Camera.enabled = true; yield break; }
             float day = DayClock.DayS(one.DaySettings.clock), night = DayClock.NightS(one.DaySettings.clock);
             var sw = new System.Diagnostics.Stopwatch(); long bytes = 0; int calls = 0, timed = 0;
             foreach (var (when, T, kind) in new[] { ("day", day * 0.5f, WeatherKind.Calm), ("night", day + night * 0.5f, WeatherKind.Calm), ("blizzard", day * 0.5f, WeatherKind.Blizzard) })
@@ -371,7 +372,77 @@ namespace GE.Survival.FireScene.EditorTools
             float wet = 0f, kg = b.WoodKg; foreach (var p in b.Pieces) wet += p.Wet * p.Kg; wet = kg > 0f ? wet / kg : 0f;
             v.Show(b.Looks(B0), b.Kw, b.Pieces.Count, wet, kg, at, one.Snow.WindToward, b.WindAtFire, dt, b.LitCount, b.Fading, b.WaterKg);
         }
-        static BurnSettings B0;
+        static BurnSettings B0; static bool teepeeSet;
+
+        // -flameSet teepee (director 12-12, reference teepee_bonfire_in_snow): a small fire in 55 cm of snow, then sticks put on
+        // one a second (twig, branch, log, branch) to 30; stills at 5/10/20/30 by dusk, licks on a piece just put on (0.1/0.4/0.8 s),
+        // then burned on until the snow under it is gone: the pit by day and dusk, close and from 6 m. Logs pile, flame, draw, pit
+        static IEnumerator Teepee(FireRig r, OneRig one, Camera cam, Vector3 at, Transform root)
+        {
+            var B = r.B; var set = r.Settings; one.Snow.SetWeatherNow(WeatherKind.Calm); var fw = new FireWeather(1f, 0.5f);
+            var dc = one.DaySettings.clock; float Tday = DayClock.DayS(dc) * 0.5f, Tdusk = DayClock.DayS(dc) + 45f;
+            var field = one.Snow.Field; var D = field.Data; var gsn = new GridFireSnow(field);
+            { D.Nearest(at.x, at.z, out int ci, out int cj); int rr = Mathf.CeilToInt(8f / D.Cell);
+              for (int j = cj - rr; j <= cj + rr; j++) for (int i = ci - rr; i <= ci + rr; i++)
+              { if (i < 0 || j < 0 || i >= D.Nx || j >= D.Nz) continue; float dx = D.Origin.x + i * D.Cell - at.x, dz = D.Origin.y + j * D.Cell - at.z, d = Mathf.Sqrt(dx * dx + dz * dz);
+                if (d < 8f) D.AddSnow(i, j, 0.55f * Mathf.SmoothStep(0f, 1f, (8f - d) / 2f)); }
+              field.WriteAll(); }
+            var yaw = Quaternion.identity;
+            for (int a = 0; a < 24; a++) { var q = Quaternion.Euler(0f, a * 15f, 0f); if (!Physics.Linecast(at + q * new Vector3(2.5f, 1.7f, -5.5f), at + Vector3.up * 0.5f) && !Physics.Linecast(at + q * new Vector3(1.6f, 1.5f, -2.4f), at + Vector3.up * 0.5f)) { yaw = q; break; } }
+            Vector3 S0() => new Vector3(at.x, one.Valley.Ground.SurfaceHeight(at.x, at.z), at.z);   // on the snow, as the game puts a fire (FireRig.FirePos): it sinks as it melts
+            var v = FireView.Make(root, set, "teepee"); var b = new Burn(new Vector2(at.x, at.z), false); v.Source = b;
+            var csv = new System.Text.StringBuilder("stage,pieces,lit,kw,size,pile_radius_m,pile_top_m,lit_top_m,lit_kg,draw,flame_h_m,snow_under_m,snow_0_5m,snow_1m,snow_1_5m\n");
+            float Depth(float d) => field.DepthAt(at.x + d, at.z);
+            void Step(float sec) { for (float t = 0f; t < sec; t += 0.5f) { b.Step(B, 0.5f, fw, gsn); b.PoolKg = 0f; } }
+            void Log(string stage)
+            {
+                var pv = v.Pile; float H = FireView.FlameHeight(b.Size, b.Kw, b.LitCount);
+                Debug.Log($"FLAMESHEET teepee {stage}: surface {S0().y - at.y:0.00} m over the ground; {b.Pieces.Count} pieces ({b.LitCount} lit), {b.Size} {b.Kw:0.0} kW; pile r {pv.PileRadius:0.00} top {pv.PileTop:0.00}, lit top {pv.LitTop:0.00} m, lit {pv.LitKg:0.0} kg, draw {v.Draw:0.00}; snow under {Depth(0f):0.00} m, at 0.5/1/1.5 m {Depth(0.5f):0.00}/{Depth(1f):0.00}/{Depth(1.5f):0.00}");
+                csv.Append($"{stage},{b.Pieces.Count},{b.LitCount},{b.Kw:0.0},{b.Size},{pv.PileRadius:0.00},{pv.PileTop:0.00},{pv.LitTop:0.00},{pv.LitKg:0.0},{v.Draw:0.00},{H:0.00},{Depth(0f):0.00},{Depth(0.5f):0.00},{Depth(1f):0.00},{Depth(1.5f):0.00}" + "\n");
+            }
+            IEnumerator Shoot(string name, float T, bool far)
+            {
+                one.Clock.Set(T); var eye = S0() + yaw * (far ? new Vector3(2.5f, 1.9f, -5.5f) : new Vector3(1.6f, 1.6f, -2.4f)); var look = S0() + Vector3.up * 0.5f;
+                cam.transform.position = eye; cam.transform.LookAt(look);
+                for (int f = 0; f < 4; f++) { Show(b, v, S0(), one, 1f / 60f); yield return null; }
+                Show(b, v, S0(), one, 0f); Shot(name, eye, look, cam);
+            }
+            for (int k = 0; k < 6; k++) b.Add(FuelPiece.Wood(set.twig.x, set.twig.y, set.deadWet));
+            for (int k = 0; k < 2; k++) b.Add(FuelPiece.Wood(set.branch.x, set.branch.y, set.deadWet));
+            { int m = 3; b.Strike(B, ref m, fw); } Step(20f); Show(b, v, S0(), one, 0f); yield return null;
+            Log("start_8"); yield return Shoot("teepee_08_start_dusk", Tdusk, false);
+            FuelPiece Next(int i) { int k = i % 4; return k == 0 ? FuelPiece.Wood(set.twig.x, set.twig.y, set.deadWet) : k == 2 ? FuelPiece.Wood(set.log.x, set.log.y, set.deadWet) : FuelPiece.Wood(set.branch.x, set.branch.y, set.deadWet); }
+            for (int i = 8; i < 30; i++)
+            {
+                b.Add(Next(i)); Show(b, v, S0(), one, 0f); yield return null;
+                if (i == 12)
+                {
+                    // a lick on the piece just put on: stills by its age (real time: the view's licks run on Time.time)
+                    one.Clock.Set(Tdusk); var eye = S0() + yaw * new Vector3(1.6f, 1.6f, -2.4f); var look = S0() + Vector3.up * 0.5f; cam.transform.position = eye; cam.transform.LookAt(look);
+                    float t0 = Time.time;
+                    foreach (float age in new[] { 0.1f, 0.4f, 0.8f })
+                    { while (Time.time - t0 < age) { Show(b, v, S0(), one, 1f / 60f); yield return null; } Show(b, v, S0(), one, 0f); Shot($"teepee_13_lick_{age:0.0}s_dusk", eye, look, cam); }
+                }
+                Step(1f); Show(b, v, S0(), one, 0f); yield return null;
+                if (i + 1 == 10 || i + 1 == 20 || i + 1 == 30) { Log($"fed_{i + 1}"); yield return Shoot($"teepee_{i + 1:00}_fed_dusk", Tdusk, false); }
+            }
+            yield return Shoot("teepee_30_fed_dusk_6m", Tdusk, true); yield return Shoot("teepee_30_fed_day", Tday, false);
+            // the pit the melt rule makes (0.75 m wide disc on the 0.5 m grid) once it has melted through, with the fire still burning;
+            // then one as wide as the reference's (1.5 m); both forced (the rule takes ~30 min of Big fire for 55 cm: see the log)
+            { var c = new Vector2(at.x, at.z); field.Melt(c.x, c.y, Mathf.Max(B.baseRadius, 1.5f * D.Cell), 1f); Show(b, v, S0(), one, 0f); yield return null;
+              Log("pit_rule_forced"); yield return Shoot("teepee_30_rulepit_dusk", Tdusk, false); yield return Shoot("teepee_30_rulepit_dusk_6m", Tdusk, true); yield return Shoot("teepee_30_rulepit_day", Tday, false);
+              field.Melt(c.x, c.y, 1.6f, 1f); Show(b, v, S0(), one, 0f); yield return null;
+              Log("pit_wide_forced"); yield return Shoot("teepee_30_widepit_dusk", Tdusk, false); yield return Shoot("teepee_30_widepit_dusk_6m", Tdusk, true); yield return Shoot("teepee_30_widepit_day", Tday, false);
+              D.Nearest(at.x, at.z, out int ci, out int cj); int rr = Mathf.CeilToInt(2f / D.Cell);   // the snow back for the honest run below
+              for (int j = cj - rr; j <= cj + rr; j++) for (int i = ci - rr; i <= ci + rr; i++) { float add = 0.7f - field.DepthOf(D.Index(i, j)); if (add > 0f) D.AddSnow(i, j, add); }
+              field.WriteAll(); }
+            // burned on (no more wood) until the snow under it is gone, or 10 minutes
+            float waited = 0f; while (Depth(0f) > 0.02f && waited < 600f) { Step(10f); waited += 10f; }
+            Show(b, v, S0(), one, 0f); yield return null; Log($"pit_after_{waited:0}s");
+            yield return Shoot("teepee_30_after10min_dusk", Tdusk, false);
+            System.IO.File.WriteAllText(stills + "teepee.csv", csv.ToString());
+            Object.Destroy(v.gameObject); yield return null;
+        }
 
         // -flameSet pile (PILE-1): 10, 30, 60 pieces fed one by one into a lit fire (twigs, branches, logs, pole rounds, a big round
         // every 10th), by day and night, close and from 6 m, then the 30 pile burned 5 more minutes (it settles). Logs the pile's
