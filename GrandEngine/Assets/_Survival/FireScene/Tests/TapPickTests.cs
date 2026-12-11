@@ -69,6 +69,22 @@ namespace GE.Survival.FireScene.Tests
             }
         }
 
+        // ARMFUL (Lead 12-11): small rounds stack like logs; a big round needs empty hands
+        [Test]
+        public void SmallRoundsStackInTheHandsBigOnesNeedEmptyHands()
+        {
+            Assert.IsTrue(FireRig.CanTake(0, 4, false, false), "a small round into empty hands");
+            Assert.IsTrue(FireRig.CanTake(3, 4, false, false), "a fourth small round on three: yes");
+            Assert.IsFalse(FireRig.CanTake(4, 4, false, false), "the hands full: no");
+            Assert.IsTrue(FireRig.CanTake(0, 4, false, true), "a big round into empty hands");
+            Assert.IsFalse(FireRig.CanTake(1, 4, false, true), "a big round on a log: no");
+            Assert.IsFalse(FireRig.CanTake(1, 4, true, false), "anything on a big round: no");
+            Assert.IsTrue(FireRig.HeldSplits(1, true, true), "a big round held: F splits it");
+            Assert.IsTrue(FireRig.HeldSplits(1, false, true), "one small round alone: F splits it (the taught way)");
+            Assert.IsFalse(FireRig.HeldSplits(3, false, true), "an armful of small rounds: F cuts the trunk, the round drops at the feet");
+            Assert.IsFalse(FireRig.HeldSplits(2, false, false), "logs: never a split from the hands");
+        }
+
         [Test]
         public void WithPiecesInTheHandsTheTrunkEndIsNeverTaken()
         {

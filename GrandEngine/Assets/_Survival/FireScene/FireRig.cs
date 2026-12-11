@@ -468,7 +468,7 @@ namespace GE.Survival.FireScene
 
         public bool PickUp()
         {
-            if (Hands.Count >= settings.handsHold || HoldsRound) { Say("hands full"); return false; }
+            if (Hands.Count >= settings.handsHold || HoldsBigRound) { Say("hands full"); return false; }
             var best = Pickable(out _); // TRUNK6: the one looked at, not the nearest
             if (best == null) return false;
             Wood.Remove(best); best.T.gameObject.SetActive(false); Hands.Add(best); Say(Describe(best)); return true;
@@ -681,7 +681,7 @@ namespace GE.Survival.FireScene
             var pp = PlayerXZ; Lying best = null; cost = float.MaxValue;
             foreach (var l in Wood)
             {
-                if (l.Kind == "round" && Hands.Count > 0) continue; var at = Xz(l.T.position); if (Vector2.Distance(pp, at) > settings.reachM) continue;
+                if (!CanTake(Hands.Count, settings.handsHold, HoldsBigRound, BigRound(l))) continue; var at = Xz(l.T.position); if (Vector2.Distance(pp, at) > settings.reachM) continue;
                 float c = AimCost(at); if (c < cost) { cost = c; best = l; }
             }
             return best;
@@ -718,7 +718,7 @@ namespace GE.Survival.FireScene
         {
             axeRound = null; splitHold = false;
             var tr = Trunk(); var me = one.Valley.Player.transform.position; var ahead = RoundAhead();
-            LastAxeJob = PickAxe(AxeTree() == null, HoldsRound, tr && tr.Has && !tr.T.Held && tr.Distance(me) <= CutReachM, ahead != null);
+            LastAxeJob = PickAxe(AxeTree() == null, SplitsHeld, tr && tr.Has && !tr.T.Held && tr.Distance(me) <= CutReachM, ahead != null);
             if (LastAxeJob == AxeJob.SplitHeld)
             {
                 while (Hands[Hands.Count - 1].Kind != "round") { var x = Hands[Hands.Count - 1]; Hands.RemoveAt(Hands.Count - 1); Hands.Insert(0, x); }
@@ -728,6 +728,15 @@ namespace GE.Survival.FireScene
         }
         void Axe() { if (LastAxeJob == AxeJob.Tree) Chop(); else if (splitHold) SplitRound(); else CutTrunk(); } // FOREST-1: the job picked at the hold's start
         public bool HoldsRound { get { foreach (var l in Hands) if (l.Kind == "round") return true; return false; } }
+        // ARMFUL (Lead 12-11): a round under armfulRoundKg carries like a log; a big round needs empty hands and fills them
+        public bool BigRound(Lying l) => l.Kind == "round" && l.P.Kg >= settings.armfulRoundKg;
+        public bool CanTakeNow(Lying l) => CanTake(Hands.Count, settings.handsHold, HoldsBigRound, BigRound(l));
+        public bool HoldsBigRound { get { foreach (var l in Hands) if (BigRound(l)) return true; return false; } }
+        public static bool CanTake(int inHands, int handsHold, bool holdsBigRound, bool isBigRound) => !holdsBigRound && inHands < handsHold && (!isBigRound || inHands == 0);
+        // F held with a round in the hands splits it (set down at the feet) when it is a big round, or the only piece held;
+        // an armful (two or more small pieces) by a trunk: the axe cuts the trunk and the new round drops at the feet
+        public bool SplitsHeld => HeldSplits(Hands.Count, HoldsBigRound, HoldsRound);
+        public static bool HeldSplits(int inHands, bool holdsBigRound, bool holdsRound) => holdsBigRound || (inHands == 1 && holdsRound);
         // the nearest lying round within reach and in front (within about 60 deg of where the body faces)
         Lying RoundAhead()
         {
@@ -899,11 +908,11 @@ namespace GE.Survival.FireScene
             sayText.text = Time.unscaledTime < sayUntil ? LastSay : "";
             var h = new System.Text.StringBuilder();
             if (Hands.Count > 0) { h.Append("in hands: "); for (int k = 0; k < Hands.Count; k++) h.Append(k > 0 ? ", " : "").Append(Describe(Hands[k])); h.Append('\n'); }
-            { var tr = Trunk(); float ec = EndCost(tr); float pc = float.MaxValue; var pk = Hands.Count >= settings.handsHold || HoldsRound ? null : Pickable(out pc); // TRUNK6: what F tap takes, before it is taken
+            { var tr = Trunk(); float ec = EndCost(tr); float pc = float.MaxValue; var pk = Hands.Count >= settings.handsHold || HoldsBigRound ? null : Pickable(out pc); // TRUNK6: what F tap takes, before it is taken
               if (ec < float.MaxValue && (pk == null || ec < pc)) h.Append("F: the trunk's end\n"); else if (pk != null) h.Append("F: ").Append(Describe(pk)).Append('\n');
               var standing = AxeTree(); // FOREST-1: by a standing tree (looked at more than a trunk in reach) the axe fells it
               if (standing != null) h.Append(standing.Thin ? "hold F: fell the pole\n" : "hold F: fell the tree\n");
-              else if (HoldsRound) h.Append("hold F: set it down and split it\n");
+              else if (SplitsHeld) h.Append("hold F: set it down and split it\n");
               // CUT-1: what the axe does to the trunk from here
               else if (tr && tr.Has && !tr.T.Held && tr.Distance(one.Valley.Player.transform.position) <= CutReachM)
               {

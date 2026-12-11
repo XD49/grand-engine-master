@@ -37,6 +37,9 @@ namespace GE.Survival.Haul.EditorTools
         // thick one and bring one length home
         public static void RunForest() { fell = true; playTake = true; forestTake = true; Run(); limitS = 3600; }
         static bool forestTake;
+        // ARMFUL (Lead 12-11): a whole pole's rounds into the fire in armfuls; counts the trips; cuts a few with full hands
+        public static void RunArmful() { fell = true; playTake = true; forestTake = true; armfulTake = true; Run(); limitS = 3600; }
+        static bool armfulTake;
         // CUT-1 (Lead 12-11): fell, then the whole trunk home as lengths: drag, stuck = drop, cut it in two at the length the line
         // names (at the side), drag that home, come back for the rest; compare with trunk6's rounds haul (212 s)
         public static void RunCut() { fell = true; cutTake = true; Run(); }
@@ -52,7 +55,7 @@ namespace GE.Survival.Haul.EditorTools
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(fell ? FireScenePath : OneSceneTools.ScenePath);
             cutNow = cutTake; cutTake = false;
-            jobs.Clear(); jobs.Push(fell ? (playTake ? (forestTake ? TakeForest() : TakePlay()) : burnTake ? TakeBurn() : roundTake ? TakeRound() : TakeFell()) : Take()); fell = false; forestTake = false; roundTake = false; burnTake = false; playTake = false; t0 = EditorApplication.timeSinceStartup;
+            jobs.Clear(); jobs.Push(fell ? (playTake ? (forestTake ? (armfulTake ? TakeArmful() : TakeForest()) : TakePlay()) : burnTake ? TakeBurn() : roundTake ? TakeRound() : TakeFell()) : Take()); fell = false; forestTake = false; armfulTake = false; roundTake = false; burnTake = false; playTake = false; t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
         static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception) { errors++; if (errors < 4) results.Add("error: " + msg); } }
@@ -535,6 +538,84 @@ namespace GE.Survival.Haul.EditorTools
               var eye = new Vector3(tree.x, O.Snow.Field.Data.SurfaceHeight(treeXZ.x, treeXZ.y) + 2.4f, tree.z);
               Shot("night_steady_fire_from_tree", eye, fire + Vector3.up * 0.4f);
               Log($"PLAY NIGHT still (hand-framed, eye 2.4 m over the snow where the tree stood): clock {O.Clock.Face}, light {O.Clock.Light:0.00}, {Vector2.Distance(treeXZ, fireXZ):0} m, fire {Fire()}"); }
+            pRec = false; Log($"PLAY done in {(Time.time - t0) / 60f:0.0} game min, {(Time.realtimeSinceStartup - r0s) / 60f:0.0} real min, {pFrame} frames");
+        }
+        // ---- ARMFUL: a whole pole's rounds into the fire in armfuls ----
+        static IEnumerator TakeArmful()
+        {
+            float give = Time.realtimeSinceStartup + 120f; while ((!O || !O.Ready || !F || !F.Ready || F.Trees.Count < 2) && Time.realtimeSinceStartup < give) yield return null;
+            var o = O; var fr = F; if (!o || !o.Ready || !fr || !fr.Ready || fr.Trees.Count < 2) { Log("Survival_Fire not ready (or no stand)"); yield break; }
+            var v = o.Valley; Keys(); var set = fr.Settings; var body = v.Player.transform; sayWas = ""; Time.captureDeltaTime = 1f / 30f;
+            System.IO.Directory.CreateDirectory(PlayFrames); foreach (var f0 in System.IO.Directory.GetFiles(PlayFrames)) System.IO.File.Delete(f0);
+            pTick = 0; pFrame = 0; pStepWas = null; pEvery = 10; pStill = null; if (!pGrab) { pGrab = fr.gameObject.AddComponent<TrunkPlayGrabber>(); pGrab.OnEnd = PlayEndOfFrame; } pRec = true;
+            var main = fr.Fires[0]; var fire = fr.FirePos(main); var fireXZ = new Vector2(fire.x, fire.z);
+            float t0 = Time.time, r0s = Time.realtimeSinceStartup; string T() => $"[{(Time.time - t0) / 60f:0.0} min]";
+            string Fire() => $"{main.B.Size} {main.B.Kw:0.0} kW, {main.B.WoodKg:0.0} kg in it";
+            var pole = fr.Trees[1]; var toP = (Flat2(pole.At) - fireXZ).normalized; var perp = Vector2.Perpendicular(toP);
+            Log($"PLAY start (ARMFUL): fire {Fire()}, the pole {pole.Dia * 100f:0} cm x {pole.Len:0.0} m, the hands hold {set.handsHold}, a round under {set.armfulRoundKg} kg stacks");
+            PStep("1  fell the pole, drag it home whole");
+            yield return PWalk(Flat2(pole.At) - toP * 1.4f, 0.5f, 60f); yield return PFace(pole.At + Vector3.up, 0.6f);
+            keys.Add(Key.F); for (int k = 0; k < 30 * 15 && !pole.Down; k++) { Said(); yield return null; } keys.Remove(Key.F); yield return Ticks(10);
+            if (!pole.Down || !pole.Rig) { Log("PLAY STUCK the pole did not fall"); pRec = false; yield break; }
+            var tr = pole.Rig;
+            { bool headIn = Vector2.Distance(Flat2(tr.T.Head), fireXZ) <= Vector2.Distance(Flat2(tr.T.Tail), fireXZ);
+              var nearE = headIn ? tr.T.Head : tr.T.Tail; var farE = headIn ? tr.T.Tail : tr.T.Head; var outw = (Flat2(nearE) - Flat2(farE)).normalized;
+              yield return PWalk(Flat2(nearE) + outw * 0.7f, 0.45f, 40f); yield return PFace(nearE, 0.4f); yield return PTap(Key.F); yield return Ticks(6); }
+            if (!tr.T.Held) { Log($"PLAY STUCK did not grab the pole; {Cands()}"); pRec = false; yield break; }
+            var spot = fireXZ + perp * 2.2f; keys.Add(Key.W);
+            for (int k = 0; k < 30 * 120 && Vector2.Distance(P(body), spot) > 2f && tr.T.Held; k++) { LookToward(new Vector3(spot.x, body.position.y, spot.y), 0.3f, 6f); Said(); yield return null; }
+            keys.Remove(Key.W); yield return Ticks(10); if (tr.T.Held) yield return PTap(Key.F);
+            float poleKg = tr.T.Kg; Log($"PLAY {T()} 1 the pole home whole: {tr.T.Length:0.0} m, {poleKg:0.0} kg");
+
+            int trips = 0, fed = 0, cutFull = 0; float fedKg = 0f; bool fullTried = false; var lastCut = Flat2(tr.T.Head); // where the rounds lie
+            // cut rounds off the head: re-stand by the head every 3 rounds; rounds fall clear on the player's side
+            IEnumerator CutSome(int n)
+            {
+                for (int g = 0; g < n && tr.Has; )
+                {
+                    // stand on his own side, just past the end along it (within the 0.6 m end zone: a round, never a cut in two)
+                    var a = Flat2(tr.T.Head); lastCut = a; var ax = (Flat2(tr.T.Tail) - a).normalized; var sd = new Vector2(-ax.y, ax.x); if (Vector2.Dot(P(body) - a, sd) < 0f) sd = -sd;
+                    yield return PWalk(a - ax * 0.15f + sd * 0.8f, 0.25f, 30f); yield return PFace(tr.T.Head, 0.4f);
+                    if (tr.CutKind(body.position, 0f) != TrunkRules.Cut.Round) { Log($"PLAY {T()} not in the end zone ({TrunkRules.AlongM(tr.T, body.position):0.00} m along): step again"); yield return PWalk(a - ax * 0.3f + sd * 0.6f, 0.2f, 15f); yield return PFace(tr.T.Head, 0.4f); }
+                    if (tr.CutKind(body.position, 0f) != TrunkRules.Cut.Round) { Log("PLAY STUCK cannot stand in the end zone"); yield break; }
+                    int r0 = Rounds(); keys.Add(Key.F); for (int k = 0; k < 30 * 20 && Rounds() < r0 + Mathf.Min(3, n - g) && tr.Has; k++) { Said(); yield return null; } keys.Remove(Key.F); yield return Ticks(8);
+                    int got = Rounds() - r0; if (got <= 0) { Log($"PLAY STUCK the axe took no round (hands {fr.Hands.Count}); hud \"{fr.HandsLine.Replace("\n", " | ")}\""); yield break; } g += got;
+                }
+            }
+            // one trip: fill the hands with small rounds near the pole, carry them to the fire, X them all in
+            IEnumerator Trip(bool keepFull)
+            {
+                var heap = Flat2(tr.Has ? tr.T.Head : new Vector3(spot.x, 0f, spot.y));
+                for (int k = 0; k < set.handsHold * 2 && fr.Hands.Count < set.handsHold; k++)
+                {
+                    var l = NearestOf(q => q.Kind == "round" && q.P.Cm < 20f && fr.CanTakeNow(q), lastCut, 4f); if (l == null) break; // the pole's rounds (the dry pile's 40 cm round is not one)
+                    bool ok = false; yield return TakeIt(l, r => ok = r); if (!ok) break;
+                }
+                if (keepFull) yield break;
+                int n = fr.Hands.Count; if (n == 0) yield break; float kg = 0f; foreach (var h in fr.Hands) kg += h.P.Kg;
+                yield return PWalk(fireXZ, 1.3f, 20f); yield return AllIn(fire); trips++; fed += n - fr.Hands.Count; fedKg += kg; yield return Ticks(10);
+                Log($"PLAY {T()} trip {trips}: {n} rounds ({kg:0.0} kg{(n == 1 && kg >= set.armfulRoundKg ? ", a big one: alone" : "")}) into the fire: {Fire()}");
+            }
+            PStep("2  hold F at the pole's end: rounds off");
+            yield return CutSome(set.handsHold);
+            PStep("3  F tap each small round: an armful");
+            yield return Trip(true); int handsFull = fr.Hands.Count;
+            PStep("4  hands full: hold F at the end: the new rounds drop at the feet");
+            { int r0 = Rounds(); yield return CutSome(2); cutFull = Rounds() - r0; fullTried = true;
+              Log($"PLAY {T()} 4 cut with {handsFull} rounds in the hands: {cutFull} new rounds lying, still {fr.Hands.Count} in the hands"); }
+            PStep("5  carry the armful to the fire, X");
+            { int n = fr.Hands.Count; float kg = 0f; foreach (var h in fr.Hands) kg += h.P.Kg; yield return PWalk(fireXZ, 1.3f, 20f); yield return AllIn(fire); trips++; fed += n - fr.Hands.Count; fedKg += kg;
+              Log($"PLAY {T()} trip {trips}: {n} rounds ({kg:0.0} kg) into the fire: {Fire()}"); }
+            PStep("6  the rest of the pole: cut, armfuls, into the fire");
+            for (int round = 0; round < 14 && (tr.Has || Rounds() > 0); round++)
+            {
+                if (tr.Has) yield return CutSome(set.handsHold);
+                yield return Trip(false); if (fr.Hands.Count > 0) { Log("PLAY STUCK could not put the armful in"); break; }
+                if (!tr.Has && NearestOf(q => q.Kind == "round" && q.P.Cm < 20f, lastCut, 4f) == null) break;
+            }
+            PStep("the whole pole in the fire"); yield return Ticks(60);
+            int leftN = 0; foreach (var l in fr.Wood) if (l.Kind == "round" && l.P.Cm < 20f) leftN++;
+            Log($"PLAY END {leftN} pole rounds left lying; {fed} rounds = {fedKg:0.0} kg of the pole's {poleKg:0.0} kg into the fire in {trips} trips (hands hold {set.handsHold}); cut with full hands: {cutFull} round(s) dropped at the feet ({fullTried}); pole left {(tr.Has ? $"{tr.T.Length:0.0} m" : "none")}; fire {Fire()}, clock {O.Clock.Face}");
             pRec = false; Log($"PLAY done in {(Time.time - t0) / 60f:0.0} game min, {(Time.realtimeSinceStartup - r0s) / 60f:0.0} real min, {pFrame} frames");
         }
         // ---- FOREST-1: the stand by the camp ----
