@@ -103,7 +103,7 @@ namespace GE.Survival.Haul
         public float Blow(Vector3 from, out Vector3 at, out bool whole)
         {
             at = default; whole = false; if (!Has || T.Held || !Bind()) return 0f;
-            if (++Blows < Rules.blowsPerCut) return 0f;
+            if (++Blows < TrunkRules.BlowsToCut(Rules, T.Radius)) return 0f;
             Blows = 0; EndDistance(from, out bool head);
             float kg = TrunkRules.CutEnd(Rules, ref T, head, Rules.cutM, out whole, out at);
             if (whole) Remove(); else { TrunkRules.Settle(Rules, field.Data, ref T); Tell($"a round off: {kg:0} kg; the trunk {T.Length:0.0} m, {T.Kg:0} kg"); }
@@ -127,7 +127,7 @@ namespace GE.Survival.Haul
         public TrunkRig BlowInTwo(Vector3 from)
         {
             if (!Has || T.Held || !Bind() || T.Length < 2f * Rules.minPieceM) return null;
-            if (++Blows < Rules.blowsPerCut) return null;
+            if (++Blows < TrunkRules.BlowsToCut(Rules, T.Radius)) return null;
             Blows = 0; float m = TrunkRules.CutPointM(Rules, T, from);
             var o = TrunkRules.CutInTwo(Rules, ref T, m); Length = T.Length;
             TrunkRules.Settle(Rules, field.Data, ref T); TrunkRules.Settle(Rules, field.Data, ref o);

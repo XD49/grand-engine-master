@@ -596,8 +596,15 @@ namespace GE.Survival.Haul.EditorTools
                      int lg1 = 0; foreach (var l in fr.Wood) if (l.Kind == "log") lg1++; Log($"PLAY {T()} 5 split: took {ok}, logs lying {lg0} -> {lg1}, the line said \"{fr.LastSay}\""); } }
 
             PStep("6  feed: pole wood into the fire");
-            for (int k = 0; k < 6 && fr.Hands.Count < set.handsHold; k++) { var l = NearestOf(q => (q.Kind == "log" || q.Kind == "round") && q.P.Kg < 3f, P(body), 5f); if (l == null) break; bool ok = false; yield return TakeIt(l, r => ok = r); if (!ok) break; }
-            { int n = fr.Hands.Count; yield return PWalk(fireXZ, 1.3f, 20f); yield return AllIn(fire); yield return Ticks(60); Log($"PLAY {T()} 6 fed {n} pieces of pole: {Fire()}"); }
+            // a round goes only into empty hands: one piece at a time, pick it up, carry it, X it in (as he must)
+            { int fedN = 0; float kg0 = main.B.WoodKg; var heap = P(body);
+              for (int k = 0; k < 4; k++)
+              {
+                  var l = NearestOf(q => (q.Kind == "log" || q.Kind == "round") && q.P.Kg < 3f, heap, 5f); if (l == null) break;
+                  bool ok = false; yield return TakeIt(l, r => ok = r); if (!ok || fr.Hands.Count == 0) { Log($"PLAY {T()} 6 could not take a {l.Kind}"); break; }
+                  int n = fr.Hands.Count; yield return PWalk(fireXZ, 1.3f, 20f); yield return AllIn(fire); fedN += n - fr.Hands.Count; yield return Ticks(10);
+              }
+              yield return Ticks(50); Log($"PLAY {T()} 6 fed {fedN} pieces of pole one by one ({main.B.WoodKg - kg0:+0.0;-0.0} kg in the fire since): {Fire()}"); }
 
             if (fr.Hands.Count > 0) { Log($"PLAY {T()} 7 hands not empty ({fr.Hands.Count}): X them into the fire first"); yield return PWalk(fireXZ, 1.3f, 30f); yield return AllIn(fire); }
             PStep("7  walk to a thick tree, hold F: fell it");

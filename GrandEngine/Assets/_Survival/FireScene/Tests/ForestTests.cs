@@ -49,6 +49,28 @@ namespace GE.Survival.FireScene.Tests
         }
 
         [Test]
+        public void CutBlowsFollowThickness()
+        {
+            var s = new GE.Survival.Haul.TrunkSettings();
+            Assert.AreEqual(1, GE.Survival.Haul.TrunkRules.BlowsToCut(s, 0.055f), "an 11 cm pole: one blow a cut");
+            Assert.AreEqual(1, GE.Survival.Haul.TrunkRules.BlowsToCut(s, 0.074f), "14.8 cm: one");
+            Assert.AreEqual(s.blowsPerCut, GE.Survival.Haul.TrunkRules.BlowsToCut(s, 0.2f), "today's 40 cm trunk keeps 4");
+            Assert.AreEqual(s.blowsPerCut, GE.Survival.Haul.TrunkRules.BlowsToCut(s, 0.21f), "thicker: 4");
+            int last = 1; for (float r = 0.06f; r < 0.21f; r += 0.005f) { int b = GE.Survival.Haul.TrunkRules.BlowsToCut(s, r); Assert.GreaterOrEqual(b, last, "never fewer for thicker"); last = b; }
+            Assert.AreEqual(2, GE.Survival.Haul.TrunkRules.BlowsToCut(s, 0.12f), "a 24 cm snag: 2");
+        }
+
+        // FOREST-1 Lead: a felled tree across a standing one: the standing tree under the crosshair wins
+        [Test]
+        public void TheCrosshairOnAStemPicksThatTree()
+        {
+            var eye = new Vector2(0f, -2.5f); var tree = new Vector2(0.1f, 1.4f);
+            Assert.IsTrue(FireRig.CrosshairOnTree(Vector2.up, eye, tree, 0.05f), "a thin pole straight ahead");
+            Assert.IsFalse(FireRig.CrosshairOnTree(new Vector2(0.5f, 1f), eye, tree, 0.05f), "looking 25 deg off it");
+            Assert.IsTrue(FireRig.CrosshairOnTree(new Vector2(0.12f, 1f), eye, tree, 0.2f), "a thick one is wider");
+        }
+
+        [Test]
         public void FellingBlowsFollowTheCrossSection()
         {
             var s = ScriptableObject.CreateInstance<FireSceneSettings>();

@@ -133,7 +133,7 @@ namespace GE.Survival.FireScene.EditorTools
             var pole = r.Trees[1].Rig; var rules = pole.Rules;
             int rounds = Mathf.CeilToInt(pole.T.Length / rules.cutM - 1e-3f); float roundKg = pole.T.Kg * rules.cutM / pole.T.Length, roundDry = roundKg / (1f + pole.T.Wet);
             int logs = Mathf.Max(1, Mathf.CeilToInt(roundDry / Mathf.Max(0.1f, set.log.x) - 1e-3f));
-            Log($"thin pole: {r.Trees[1].Dia * 100f:0} cm x {pole.T.Length:0.0} m, {pole.T.Kg:0.0} kg, {r.Trees[1].Blows} blows to fell; {rounds} rounds of {roundDry:0.00} kg dry ({rules.blowsPerCut} blows each = {rounds * rules.blowsPerCut} blows), a round splits into {logs} log(s)");
+            Log($"thin pole: {r.Trees[1].Dia * 100f:0} cm x {pole.T.Length:0.0} m, {pole.T.Kg:0.0} kg, {r.Trees[1].Blows} blows to fell; {rounds} rounds of {roundDry:0.00} kg dry ({TrunkRules.BlowsToCut(rules, pole.T.Radius)} blow(s) each = {rounds * TrunkRules.BlowsToCut(rules, pole.T.Radius)} blows), a round splits into {logs} log(s)");
             Expect(!TrunkRules.TooShortToCutInTwo(rules, pole.T.Length), "a pole can also be cut in two (lengths), not only rounds");
             // one pole round on a Steady fire (the scene's burn rules, calm, no snow under it), the fire tended (a log whenever it drops
             // under Steady), as the live start lights it: the game time until the round is gone; a split log and today's round beside it
@@ -155,6 +155,29 @@ namespace GE.Survival.FireScene.EditorTools
             Log(BurnOf("a split log", set.log.x, set.log.y, set.deadWet));
             Log(BurnOf("a round of today's tree", set.round.x, set.round.y, set.deadWet));
             Log($"a whole pole as rounds: about {rounds * roundDry:0.0} kg dry; today's 7 m tree: {r.Trees[0].Rig.T.Kg:0} kg");
+            // FOREST-1 Lead, one plain measure: a fire lit from twigs and logs only (no big rounds), fed only one whole pole: 4 rounds
+            // at first, 4 more whenever it drops under Steady; real (play) seconds at Steady or above, from first Steady to the last
+            // drop under it. A night is the clock's nightMin.
+            {
+                var b = new Burn(Vector2.zero, true); var w = new FireWeather(1f); int m = 1;
+                for (int k = 0; k < 6; k++) b.Add(FuelPiece.Wood(set.twig.x, set.twig.y, set.deadWet));
+                for (int k = 0; k < set.liveLogs; k++) b.Add(FuelPiece.Wood(set.log.x, set.log.y, set.deadWet));
+                var lit = b.Strike(r.B, ref m, w); int left = rounds, fed = 0; float t = 0f, steadyS = 0f, firstS = -1f, lastS = 0f, kgIn = 0f;
+                void Feed() { for (int k = 0; k < 4 && left > 0; k++) { b.Add(FuelPiece.Wood(roundDry, pole.T.Radius * 200f, pole.T.Wet)); left--; fed++; kgIn += roundDry; } }
+                Feed();
+                while (t < 7200f && (b.Alive || left > 0))
+                {
+                    if (b.Size < FireSize.Steady && left > 0 && firstS >= 0f) Feed();
+                    b.Step(r.B, 1f, w); t += 1f;
+                    if (b.Size >= FireSize.Steady) { steadyS += 1f; if (firstS < 0f) firstS = t; lastS = t; }
+                    if (firstS < 0f && t > 300f && left > 0) Feed(); // never got to Steady on the first four: add the next
+                    if (left == 0 && b.Size < FireSize.Steady && t > lastS + 60f) break;
+                }
+                var clock = Object.FindFirstObjectByType<GE.Survival.One.OneRig>(); float nightS = 600f;
+                if (clock && clock.Clock != null) nightS = clock.Clock.S.nightMin * 60f;
+                float poles = steadyS > 0f ? nightS / steadyS : float.PositiveInfinity;
+                Log($"ONE POLE ON A FIRE (lit {lit}, {fed} rounds = {kgIn:0.0} kg dry, 4 at a time): Steady or above {steadyS / 60f:0.0} real min (first Steady at {firstS:0} s, last at {lastS:0} s); a night ({nightS / 60f:0} min) needs about {Mathf.Ceil(poles):0} poles");
+            }
             yield return Frames(10);
         }
         static IEnumerator Fell(FireRig r, int k, Vector3 fire)

@@ -22,7 +22,9 @@ namespace GE.Survival.Haul
         [Tooltip("Water / dry wood of the debug trunk (a dead standing tree: the fire scene's deadWet)")] public float spawnWet = 0.12f;
         [Header("The axe on a lying trunk")]
         [Tooltip("One round cut off an end, m (0.33 m of the 0.40 m dead tree = about 15 kg dry: one round, one load in the hands)")] public float cutM = 0.33f;
-        [Tooltip("Axe blows per cut")] [Min(1)] public int blowsPerCut = 4;
+        [Tooltip("Axe blows per cut, on a trunk fullCutDiaM thick or more")] [Min(1)] public int blowsPerCut = 4;
+        [Tooltip("FOREST-1 Lead: a cut through a stem thinner than this is one blow, m")] public float oneBlowDiaM = 0.15f;
+        [Tooltip("FOREST-1 Lead: from this thickness on, a cut takes blowsPerCut (between: scaled), m")] public float fullCutDiaM = 0.4f;
         [Tooltip("A rest shorter than this goes with the last round, m")] public float minLengthM = 0.6f;
         [Tooltip("CUT-1: cut in two at the side: no piece shorter than this, m")] public float minPieceM = 0.5f;
         [Tooltip("TRUNK9 Lead: standing (along the trunk) within this of an end, the axe takes a round off that end; elsewhere it cuts in two where he stands, m")] public float endZoneM = 0.6f;
@@ -300,6 +302,13 @@ namespace GE.Survival.Haul
         }
         // no stance along it is outside both end zones: rounds only
         public static bool TooShortToCutInTwo(TrunkSettings s, float lengthM) => lengthM <= 2f * s.endZoneM;
+        // FOREST-1 Lead: blows for one cut (a round off or a cut in two) follow the stem's thickness: under oneBlowDiaM 1, from
+        // fullCutDiaM on blowsPerCut, scaled between
+        public static int BlowsToCut(TrunkSettings s, float radiusM)
+        {
+            float d = radiusM * 2f; if (d < s.oneBlowDiaM) return 1; if (d >= s.fullCutDiaM) return s.blowsPerCut;
+            return Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(1f, s.blowsPerCut, (d - s.oneBlowDiaM) / Mathf.Max(1e-4f, s.fullCutDiaM - s.oneBlowDiaM))), 1, s.blowsPerCut);
+        }
         // TRUNK9: would this lying trunk start to slide by itself where it lies (the slope past its static friction, as Step's still
         // test reads it)? The hands box warns before a cut that leaves such a piece.
         public static bool WouldSlide(TrunkSettings s, IFirmGround g, in Trunk t)

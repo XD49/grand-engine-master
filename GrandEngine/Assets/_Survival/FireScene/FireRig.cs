@@ -220,6 +220,8 @@ namespace GE.Survival.FireScene
         // FOREST-1 (director 12-11): the first camp at the edge of a dead-tree stand: forestTrees on the camp's side away from the
         // plate, the nearest forestNearM from the fire, the rest out to about forestFarM, each 2.5-6 m from its nearest neighbour;
         // the nearest is a thin pole, then thin and thick half and half; its own seed, so every run has the same stand
+        // KNOWN FAULTS (FOREST-1, Lead 12-11, left for now): a felled tree passes through standing trees and other lying trunks
+        // (no collision between stems); it can lie across a standing one, and the axe then needs the crosshair on that stem.
         void MakeStand(Vector3 fa, Vector3 dir)
         {
             int n = settings.forestTrees; if (n <= 0) return;
@@ -270,8 +272,17 @@ namespace GE.Survival.FireScene
             var st = TreeInReach(); if (st == null) return null;
             var tr = Trunk(); if (!tr || !tr.Has || tr.T.Held) return st;
             var me = one.Valley.Player.transform.position; if (tr.Distance(me) > CutReachM) return st;
+            var c = one.Valley.Camera.transform; var aim = new Vector2(c.forward.x, c.forward.z); var eye = Xz(c.position);
+            if (CrosshairOnTree(aim, eye, Xz(st.At), st.Dia * 0.5f)) return st; // FOREST-1 Lead: the tree under the crosshair wins
             float tc = AimCost(TrunkRules.Closest(Xz(tr.T.Head), Xz(tr.T.Tail), Xz(me))), sc = AimCost(new Vector2(st.At.x, st.At.z));
             return sc <= tc ? st : null;
+        }
+        // the crosshair (flat aim from the camera) is on a standing stem: within its half-width seen from the eye, plus a little
+        public const float OnTreeSlackDeg = 4f;
+        public static bool CrosshairOnTree(Vector2 aim, Vector2 eye, Vector2 tree, float radius)
+        {
+            var e = tree - eye; float d = e.magnitude; if (d < 1e-3f || aim.sqrMagnitude < 1e-6f) return true;
+            return Vector2.Angle(aim, e) <= Mathf.Atan2(radius, d) * Mathf.Rad2Deg + OnTreeSlackDeg;
         }
         // the standing tree the axe works on: in reach (2.6 m), the one looked at
         public StandTree TreeInReach()
@@ -660,7 +671,9 @@ namespace GE.Survival.FireScene
             return (m < 0.35f ? UnderFeetDeg : Vector2.Angle(aim, d / m)) + m * AimPerM;
         }
         // TRUNK7 (PC1): with anything in the hands F tap never takes the trunk's end (the hands are not free for it)
-        public static bool TapTakesEnd(int inHands, float endCost, float pieceCost) => inHands == 0 && endCost < pieceCost;
+        // FOREST-1 Lead: a loose piece and a trunk end within TapTieDeg of each other: the loose piece wins
+        public static bool TapTakesEnd(int inHands, float endCost, float pieceCost) => inHands == 0 && endCost < pieceCost - TapTieDeg;
+        public const float TapTieDeg = 10f;
         static Vector2 Xz(Vector3 p) => new Vector2(p.x, p.z);
         // the piece F tap would take: within reach, looked at most (a round only into empty hands)
         Lying Pickable(out float cost)
@@ -781,13 +794,19 @@ namespace GE.Survival.FireScene
             // director 12-11: a cut drops ONE round (its wood and water kept), whole; split it with the axe for logs
             float dryKg = kg / (1f + wet), len = whole ? Mathf.Max(tr.Rules.cutM, kg / Mathf.Max(0.01f, GE.Survival.Haul.Trunk.Mass(1f, tr.T.Radius, tr.Rules.dryKgM3, wet))) : tr.Rules.cutM;
             // TRUNK7 Lead: the round rests on the player's side, about a metre off (was: tipped 2 m to the far side, out of reach)
-            var ax = tr.T.Head - tr.T.Tail; var perp = new Vector3(-ax.z, 0f, ax.x).normalized; if (Vector3.Dot(perp, me - at) < 0f) perp = -perp;
-            if (!whole) at += perp * (tr.T.Radius + 0.35f);
+            if (!whole) at = RoundSpot(at, tr.T.Head - tr.T.Tail, me, tr.T.Radius);
             Drop(at, FuelPiece.Wood(dryKg, tr.T.Radius * 200f, wet), "round", len);
             Say(whole ? $"the last of the trunk: a round of {dryKg:0} kg" : $"a round off: {dryKg:0} kg");
             return 1;
         }
 
+        // FOREST-1 Lead: a round off an end lands RoundClearM clear of the trunk (its own side to the trunk's side), on the player's side
+        public const float RoundClearM = 0.5f;
+        public static Vector3 RoundSpot(Vector3 cutAt, Vector3 axis, Vector3 player, float radius)
+        {
+            var perp = new Vector3(-axis.z, 0f, axis.x); perp = perp.sqrMagnitude > 1e-6f ? perp.normalized : Vector3.right; if (Vector3.Dot(perp, player - cutAt) < 0f) perp = -perp;
+            return cutAt + perp * (2f * radius + RoundClearM);
+        }
         void Keys(float rdt)
         {
             var kb = Keyboard.current; if (kb == null) return;
