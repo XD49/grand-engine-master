@@ -61,6 +61,10 @@ namespace GE.Survival.Dig2
         public float BoundAt { get; private set; }
         public FineGround Fine { get; private set; }
         public FineMesh FineMesh { get; private set; }
+        public SnowPatches Patches { get; private set; } // PIT-1 (one grid): the dug snow at 0.1 m
+        public PatchField PatchField { get; private set; }
+        public bool LastScoopFine { get; private set; }
+        public float LastPatchMs { get; private set; }
         public Plan LastPlan { get; private set; }
         public readonly List<DigOp> Ops = new List<DigOp>();
 
@@ -156,6 +160,11 @@ namespace GE.Survival.Dig2
             if (!OneGrid) ApplyLook(false);
             FineMesh.Bind(Fine, valley.Chunks, CurrentLook(), runtimeValley.groundMaterial, settings.snowCoverDepth);
             if (!OneGrid) { player.Ground = new Dig2Ground(Fine); valley.Camera.SnowTop = Fine.SurfaceHeight; }
+            else
+            {
+                Patches = bound.AttachDetail(); Patches.Cap = Mathf.Max(1, settings.shovel.patchCap); Patches.Keep = KeepPatch;
+                PatchField = new PatchField(Patches);
+            }
             if (!kick) kick = valley.Camera.gameObject.AddComponent<Dig.CameraKick>();
             if (!pick) { pick = MakePick(player.transform); shovel = MakeShovel(player.transform); }
             Soil = 0f; SnowMoved = 0f; Load = 0f; swingT = -1f; throwT = -1f; Press.Reset(); LevelSet = false; WorstStrikeMs = 0f; WorstFrameMs = 0f;
@@ -198,6 +207,7 @@ namespace GE.Survival.Dig2
             LevelPreview();
             Debris();
             Mantle();
+            if (Patches != null) Patches.Tick();
             if (statusLeft > 0f && (statusLeft -= Time.unscaledDeltaTime) <= 0f) Status = "";
             if (Time.unscaledDeltaTime < 0.5f) WorstFrameMs = Mathf.Max(WorstFrameMs, Time.unscaledDeltaTime * 1000f);
         }
@@ -460,7 +470,8 @@ namespace GE.Survival.Dig2
                 case Dig2Tool.Shovel:
                     if (op.Act == DigAct.Throw) return Dig2Rules.Throw(Fine.SnowField, op.At, Load, op.Radius > 0f ? op.Radius : s.shovel.pileRadius);
                     if (op.Radius <= 0f) return Dig2Rules.Shovel(Fine.SnowField, op.At, op.Throw, s.shovel); // S0-DIG-2 one-shot (its checks)
-                    return Dig2Rules.Scoop(Fine.SnowField, op.At, op.Radius, op.Depth, s.shovel.bowl, op.Target - Load, s.shovel.packedTake);
+                    LastScoopFine = ScoopsFine(op);
+                    return Dig2Rules.Scoop(LastScoopFine ? PatchField : Fine.SnowField, op.At, op.Radius, op.Depth, s.shovel.bowl, op.Target - Load, s.shovel.packedTake);
                 case Dig2Tool.Pick:
                     return Dig2Rules.Pick(Fine.GroundField, Fine.SnowField, op.At, op.Throw, s.pick, op.Radius > 0f ? op.Radius : s.pick.radius, op.Depth > 0f ? op.Depth : s.pick.depth);
                 case Dig2Tool.Raise: return Dig2Rules.Raise(Fine.GroundField, op.At, op.Radius, op.Depth > 0f ? op.Depth : s.shape.raiseVolume, s.pick, Soil);
@@ -468,12 +479,40 @@ namespace GE.Survival.Dig2
             }
         }
 
+        // PIT-1: a scoop is cut in the 0.1 m patches when dug snow is already within reach of it, or when the wall it would
+        // leave stands patchWallM or more (the highest surface just outside the bite over the floor it cuts)
+        public bool ScoopsFine(DigOp op)
+        {
+            if (PatchField == null || op.Tool != Dig2Tool.Shovel || op.Act == DigAct.Throw || op.Radius <= 0f) return false;
+            var g = bound; float R = op.Radius, c = g.Cell;
+            int i0 = Mathf.FloorToInt((op.At.x - R - c - g.Origin.x) / c), i1 = Mathf.CeilToInt((op.At.x + R + c - g.Origin.x) / c);
+            int j0 = Mathf.FloorToInt((op.At.y - R - c - g.Origin.y) / c), j1 = Mathf.CeilToInt((op.At.y + R + c - g.Origin.y) / c);
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) if (Patches.Has(i, j)) return true;
+            float floor = g.SurfaceHeight(op.At.x, op.At.y) - Mathf.Min(g.SnowDepth(op.At.x, op.At.y), op.Depth > 0f ? op.Depth : ShovelDepth), rim = float.MinValue;
+            for (int k = 0; k < 12; k++)
+            {
+                float a = k * Mathf.PI / 6f; var q = op.At + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (R + 0.25f);
+                rim = Mathf.Max(rim, g.SurfaceHeight(q.x, q.y));
+            }
+            return rim - floor >= settings.shovel.patchWallM;
+        }
+        // the cap never flattens a patch under the player or in the camera's view (a living fire: SnowPatches.Warm)
+        bool KeepPatch(Vector2 at)
+        {
+            if (player && (new Vector2(player.transform.position.x, player.transform.position.z) - at).sqrMagnitude < 4f) return true;
+            var cam = valley && valley.Camera ? valley.Camera.Cam : null; if (!cam) return false;
+            var v = cam.WorldToViewportPoint(new Vector3(at.x, bound.SurfaceHeight(at.x, at.y), at.y));
+            return v.z > 0f && v.z < 60f && v.x > -0.1f && v.x < 1.1f && v.y > -0.1f && v.y < 1.1f;
+        }
+
         // do an op now (a strike, a replay, the checks): plan, apply, slump, write the land grid's summary
         public Plan Do(DigOp op)
         {
             var p = PlanFor(op);
             if (p.Empty) return p;
+            var psw = System.Diagnostics.Stopwatch.StartNew();
             p.Apply();
+            if (PatchField != null) { PatchField.Commit(); LastPatchMs = (float)psw.Elapsed.TotalMilliseconds; }
             if (op.Tool != Dig2Tool.Shovel && p.SoilGained + p.SoilSpent > 0f)
             {
                 float r = (op.Tool == Dig2Tool.Pick ? (op.Radius > 0f ? op.Radius : settings.pick.radius) : op.Radius) + 1.2f;

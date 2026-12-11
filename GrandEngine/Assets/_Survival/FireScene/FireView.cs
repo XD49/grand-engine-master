@@ -289,6 +289,7 @@ namespace GE.Survival.FireScene
                          int lit = -1, Fading fading = Fading.None, float waterKg = 0f)
         {
             transform.position = at;
+            if (kw > 0f) GE.Survival.Core.SnowPatches.MarkWarm(at); // PIT-1: the dug snow under a living fire is never flattened by the cap
             float t = Time.time;
             bool oil = look.Soot > 0.05f;
             bool drowned = fading == Fading.Drowning || (look.Size == FireSize.Dead && (waterKg > 0.05f || look.Steam > 0.3f));

@@ -8,7 +8,8 @@ namespace GE.Survival.One
     // S0-SNOW-MERGE: Survival_One's DEBUG save (F5 save, F9 load). Not the real save file: one binary file next to the Dig3 one.
     // The valley is made from its seed, so the save holds only what changed: the ground edits (dug, raised, ice), the whole snow
     // layer (loose + packed, every point), and the player, weather, wind, time scale, the fire and the clock.
-    // Not kept: Move's fine footprint marks (0.1 m, they redraw flat until walked again), the Dig swing list, a drift step in flight.
+    // PIT-1: the dug 0.1 m patches go at the end (version-numbered; an old save loads with none).
+        // Not kept: Move's fine footprint marks (0.1 m, they redraw flat until walked again), the Dig swing list, a drift step in flight.
     public static class OneSave
     {
         const int Magic = 0x314E4F53, Version = 1; // "SON1"
@@ -45,6 +46,10 @@ namespace GE.Survival.One
             for (int n = 0; n < loose.Length; n++) { w.Write(loose[n]); w.Write(packed[n]); }
             W(w, r.Player); w.Write(r.Yaw); w.Write(r.Weather); w.Write(r.WindDeg); w.Write(r.TimeScale);
             w.Write(r.FireLit); W(w, r.FirePos); w.Write(r.ClockT); w.Write(r.ClockPaused);
+            // PIT-1: the dug patches at the end (an older save simply stops before them and loads with none)
+            var pl = g.Detail != null ? g.Detail.Save() : new List<SnowPatches.Saved>();
+            w.Write(SnowPatches.SaveVersion); w.Write(pl.Count);
+            foreach (var p in pl) { w.Write(p.N); for (int k = 0; k < SnowPatches.Points; k++) w.Write(p.S[k]); }
         }
 
         // onto the same generated valley: the edits cleared, then the saved ones and the snow put back. Returns null (and why) if the
@@ -69,6 +74,13 @@ namespace GE.Survival.One
             var r = new Rest();
             r.Player = V(rd); r.Yaw = rd.ReadSingle(); r.Weather = rd.ReadInt32(); r.WindDeg = rd.ReadSingle(); r.TimeScale = rd.ReadSingle();
             r.FireLit = rd.ReadBoolean(); r.FirePos = V(rd); r.ClockT = rd.ReadSingle(); r.ClockPaused = rd.ReadBoolean();
+            var pl = new List<SnowPatches.Saved>(); int pv = 0;
+            if (s.CanSeek && s.Length - s.Position >= 8)
+            {
+                pv = rd.ReadInt32(); int np = rd.ReadInt32();
+                for (int k = 0; k < np; k++) { var p = new SnowPatches.Saved { N = rd.ReadInt32(), S = new float[SnowPatches.Points] }; for (int q = 0; q < SnowPatches.Points; q++) p.S[q] = rd.ReadSingle(); pl.Add(p); }
+            }
+            if (g.Detail != null || pl.Count > 0) g.AttachDetail().Load(pl, pv);
             return r;
         }
 

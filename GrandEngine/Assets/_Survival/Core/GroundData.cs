@@ -300,8 +300,11 @@ namespace GE.Survival.Core
             j = Mathf.Clamp(Mathf.RoundToInt((z - Origin.y) / Cell), 0, Nz - 1);
         }
         public float GroundHeight(float x, float z) => Bilinear(x, z, GroundAt);
-        public float SurfaceHeight(float x, float z) => Bilinear(x, z, SurfaceAt);
-        public float SnowDepth(float x, float z) => Bilinear(x, z, SnowAt);
+        // PIT-1: where the player dug a wall, the fine patches (SnowPatches) give the surface; the firm and loose heights stay the grid's
+        public SnowPatches Detail;
+        public float SurfaceHeight(float x, float z) => Detail != null && Detail.TryHeight(x, z, out float h) ? h : Bilinear(x, z, SurfaceAt);
+        public float SnowDepth(float x, float z) => Detail != null && Detail.TryHeight(x, z, out float h) ? Mathf.Max(0f, h - GroundHeight(x, z)) : Bilinear(x, z, SnowAt);
+        public SnowPatches AttachDetail() => Detail ??= new SnowPatches(this);
         public float IceThickness(float x, float z) => Bilinear(x, z, IceAt);
         public float FirmHeight(float x, float z) => Bilinear(x, z, FirmAt);
         public float LooseDepth(float x, float z) => Bilinear(x, z, LooseAt);

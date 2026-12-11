@@ -84,6 +84,9 @@ namespace GE.Survival.Dig2
         [Tooltip("LEVEL-PACK: a hold this long grows the load to the most, s")] public float holdGrowTime = 0.8f;
         [Tooltip("LEVEL-PACK: the load grows in this many steps (each step is one edit of the ground)")] [Range(1, 8)] public int holdGrowSteps = 4;
         [Tooltip("After a scoop or a throw, the next press waits this long, s")] public float rescoopPause = 0.05f;
+        [Header("PIT-1: finer snow where you dig")]
+        [Tooltip("A scoop is cut in 0.1 m snow when the wall it leaves would stand this high (rim over the cut floor), m, or when dug snow is already near")] public float patchWallM = 0.25f;
+        [Tooltip("The most dug patches (one per 0.5 m grid point) that live at once")] public int patchCap = 64;
     }
 
     // S0-DIG-3: the new tool sizes. "Big" multiplies the width (radius) and the depth / height of the pick, shovel and raise.

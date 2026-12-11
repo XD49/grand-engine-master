@@ -49,6 +49,7 @@ namespace GE.Survival.Core
 
         public void Clear()
         {
+            WatchDetail(null);
             if (Data != null) Data.CellChanged -= OnCellChanged;
             if (chunks && chunks.HideUnder == (System.Func<int, int, bool>)IsHidden) chunks.HideUnder = null;
             foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
@@ -69,7 +70,28 @@ namespace GE.Survival.Core
             chunks.Flush();
         }
 
-        public bool IsHidden(int i, int j) => Data != null && Data.InRange(i, j) && hidden.Contains(Data.Index(i, j));
+        public bool IsHidden(int i, int j) => Data != null && Data.InRange(i, j) && (hidden.Contains(Data.Index(i, j)) || (Data.Detail != null && Data.Detail.Near(i, j)));
+
+        // PIT-1: the dug patches (GroundData.Detail) are drawn here too: the cells round a patch are drawn fine, the chunks hide under them
+        SnowPatches detail;
+        void WatchDetail(SnowPatches d)
+        {
+            if (d == detail) return;
+            if (detail != null) detail.Changed -= OnPatch;
+            detail = d;
+            if (detail == null) return;
+            detail.Changed += OnPatch;
+            foreach (var n in new List<int>(detail.Keys)) OnPatch(n % Data.Nx, n / Data.Nx);
+        }
+        void OnPatch(int i, int j)
+        {
+            for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++)
+            {
+                if (!Data.InRange(i + di, j + dj)) continue;
+                if (chunks) chunks.Touch(i + di, j + dj);
+                MarkTiles(i + di, j + dj);
+            }
+        }
 
         // ---- queries ----
         // the snow top as if nothing had pressed it (the packing in the ground grid squeezed the surface down; this undoes that)
@@ -167,6 +189,7 @@ namespace GE.Survival.Core
         // every waiting tile now (tests, stills)
         public void Flush()
         {
+            if (Data != null) WatchDetail(Data.Detail);
             if (dirty.Count == 0 || Data == null) return;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             foreach (var t in dirty) BuildOne(t);
@@ -176,6 +199,7 @@ namespace GE.Survival.Core
         // S0-MOVE-4: in Play, at most BudgetMs a frame, the tiles nearest Focus first; at least one tile a frame
         public void FlushBudget()
         {
+            if (Data != null) WatchDetail(Data.Detail);
             if (dirty.Count == 0 || Data == null) { LastFlushMs = 0f; return; }
             var sw = System.Diagnostics.Stopwatch.StartNew();
             order.Clear(); order.AddRange(dirty);
@@ -203,7 +227,7 @@ namespace GE.Survival.Core
             BuildTile(t % tilesX, t / tilesX); Rebuilds++;
             LastRebuildMs = (float)sw.Elapsed.TotalMilliseconds;
         }
-        void LateUpdate() { if (Application.isPlaying) FlushBudget(); else Flush(); }
+        void LateUpdate() { if (Data != null) WatchDetail(Data.Detail); if (Application.isPlaying) FlushBudget(); else Flush(); }
 
         // S0-MOVE-4: a new look (the review light): every tile is drawn again in its colours
         public void SetLook(LookSettings lookSettings)
@@ -214,12 +238,23 @@ namespace GE.Survival.Core
 
         float HeightAt(int fi, int fj)
         {
+            // PIT-1: inside a dug patch the fine snow is the patch's own (the untouched top adds back what packing squeezed, as below)
+            if (detail != null && detail.TryFine(fi, fj, out float top))
+                return top + Bil(fi, fj, Data.PressedAt) * SqueezePerPacked - PressAt(fi, fj);
             // bilinear untouched top on the ground grid, from the points (so a fine edge on a ground edge matches the chunk exactly)
             float u = fi / (float)Div, v = fj / (float)Div;
             int i0 = Mathf.Clamp(Mathf.FloorToInt(u), 0, Data.Nx - 2), j0 = Mathf.Clamp(Mathf.FloorToInt(v), 0, Data.Nz - 2);
             float tx = Mathf.Clamp01(u - i0), tz = Mathf.Clamp01(v - j0);
             float a = UntouchedTopAt(i0, j0), b = UntouchedTopAt(i0 + 1, j0), c = UntouchedTopAt(i0, j0 + 1), d = UntouchedTopAt(i0 + 1, j0 + 1);
             return Mathf.Lerp(Mathf.Lerp(a, b, tx), Mathf.Lerp(c, d, tx), tz) - PressAt(fi, fj);
+        }
+
+        float Bil(int fi, int fj, System.Func<int, int, float> at)
+        {
+            float u = fi / (float)Div, v = fj / (float)Div;
+            int i0 = Mathf.Clamp(Mathf.FloorToInt(u), 0, Data.Nx - 2), j0 = Mathf.Clamp(Mathf.FloorToInt(v), 0, Data.Nz - 2);
+            float tx = Mathf.Clamp01(u - i0), tz = Mathf.Clamp01(v - j0);
+            return Mathf.Lerp(Mathf.Lerp(at(i0, j0), at(i0 + 1, j0), tx), Mathf.Lerp(at(i0, j0 + 1), at(i0 + 1, j0 + 1), tx), tz);
         }
 
         float[] heights;
@@ -270,6 +305,9 @@ namespace GE.Survival.Core
                         float u = si / (float)Div, t = sj / (float)Div;
                         cs.Add(GroundChunks.ToLinear(Color.Lerp(Color.Lerp(g00, g10, u), Color.Lerp(g01, g11, u), t)));
                         float cov = Mathf.Lerp(Mathf.Lerp(c00, c10, u), Mathf.Lerp(c01, c11, u), t);
+                        // PIT-1: in a dug patch the cover follows the fine snow (a pit dug to the ground shows the ground, its walls stay white)
+                        if (detail != null && detail.Has(SnowPatches.Owner(fi), SnowPatches.Owner(fj)))
+                            cov = Mathf.Clamp01(detail.SnowF(fi, fj) / Mathf.Max(0.01f, look.snowCoverDepth));
                         // pressed snow (a footprint, a trench floor) is packed snow: it shows as packed
                         float pk = Mathf.Max(Mathf.Lerp(Mathf.Lerp(k00, k10, u), Mathf.Lerp(k01, k11, u), t), Mathf.Clamp01(p / PressShowsPacked));
                         uvs.Add(new Vector2(cov, 1f + pk));
