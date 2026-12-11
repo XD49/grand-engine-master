@@ -47,6 +47,9 @@ namespace GE.Survival.FireScene
         [Tooltip("FIRE-PLAY-1: feed reach grows past Small by this per square root kW above smallKw (22 kW Big: about 3.75 m), m")] public float feedReachPerSqrtKw = 0.56f;
         [Tooltip("FIRE-PLAY-1: the feed reach never past this, m")] public float feedReachMaxM = 4.5f;
         [Tooltip("FIRE-PLAY-1: the piece flies into the fire for this long, s (looks only; it is in the fire at once)")] public float tossS = 0.35f;
+        [Tooltip("FIRE-PLAY-1 (director 12-11): a burning piece in the hands goes out after this many game seconds, whatever it is")] public float brandMaxS = 30f;
+        [Tooltip("FIRE-PLAY-1: the hands box says the flame is dying this many game seconds before the end")] public float brandHintS = 8f;
+        [Tooltip("FIRE-PLAY-1: how much the carrier's body shields a burning piece in the hands from the wind (0 = open air, 1 = none)")] [Range(0f, 1f)] public float brandShelter = 0.6f;
         [Tooltip("FIRE-PLAY-1: in this scene the camera may look down this far (the valley's maxPitchDeg still caps it), deg")] public float lookDownDeg = 70f;
         [Tooltip("Snowfall caught by a piece lying in the open, m2")] public float pieceCatchM2 = 0.04f;
 

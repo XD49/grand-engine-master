@@ -72,14 +72,14 @@ namespace GE.Survival.FireScene
         }
 
         FireEnv env;
-        void OnDestroy() { if (TrunkRig.Aimed == aimedFn) TrunkRig.Aimed = null; WalkerEnv.Remove(env); foreach (var m in new[] { woodLit, stoneMat, plateMat, oilMat }) if (m) Destroy(m); if (edgeTex) Destroy(edgeTex); }
+        void OnDestroy() { if (TrunkRig.Aimed == aimedFn) TrunkRig.Aimed = null; WalkerEnv.Remove(env); foreach (var m in new[] { woodLit, stoneMat, plateMat, oilMat, handFlameMat }) if (m) Destroy(m); if (edgeTex) Destroy(edgeTex); }
 
         // ---------------- the start ----------------
         public void Setup()
         {
             bound = one.Valley.Ground; gsnow = new GridFireSnow(Snow.Field); rng = new System.Random(settings.seed);
             for (int k = root.childCount - 1; k >= 0; k--) Destroy(root.GetChild(k).gameObject);
-            Fires.Clear(); Wood.Clear(); Spills.Clear(); Hands.Clear(); tosses.Clear();
+            Fires.Clear(); Wood.Clear(); Spills.Clear(); Hands.Clear(); tosses.Clear(); brands.Clear(); brandHeld.Clear();
             Matches = B.startMatches; OilL = settings.canL; Hurt = HurtNow = 0f; Chops = 0; TreeDown = false; SceneS = 0f;
             if (trunk) trunk.Remove(); // TRUNK-1: start over = the tree standing again, no trunk
             foreach (var r in TrunkRig.All.ToArray()) if (r && r != trunk && (r.name.Contains("piece") || r.name.Contains("forest"))) { r.Remove(); Destroy(r.gameObject); } // CUT-1 / FOREST-1: the pieces and the stand's trunks go
@@ -335,6 +335,7 @@ namespace GE.Survival.FireScene
             float wind = Snow.Weather.WindMs, fall = Snow.Weather.FallCmPerHour / 3600f; // fresh snow ~100 kg/m3: 1 cm = 1 kg/m2 of water
             var toward = Snow.WindToward;
             bool rays = Time.unscaledTime >= shelterAt; if (rays) shelterAt = Time.unscaledTime + 0.25f;
+            SetNearKw(wind);
 
             for (int k = Fires.Count - 1; k >= 0; k--)
             {
@@ -359,7 +360,8 @@ namespace GE.Survival.FireScene
                 if (fall > 0f) l.P.Water += fall * settings.pieceCatchM2 * gdt;
                 Burn.DryBeside(B, ref l.P, heat, gdt);
             }
-            foreach (var h in Hands) Burn.DryBeside(B, ref h.P, HeatAt(PlayerXZ, 1f), gdt);
+            foreach (var h in Hands) if (!h.P.Lit) Burn.DryBeside(B, ref h.P, HeatAt(PlayerXZ, 1f), gdt);
+            StepBrands(gdt, wind, fall);
 
             // spread (rule 6): every burning thing against every piece lying near it, and a burning spill under a fire's wood
             if (Time.unscaledTime >= spreadAt) { spreadAt = Time.unscaledTime + settings.spreadEveryS; Spread_(); }
@@ -386,12 +388,12 @@ namespace GE.Survival.FireScene
                 foreach (var f in Fires)
                 {
                     if (!f.B.Alive || f.B.Kw <= 0f) continue; float d = Vector2.Distance(xz, f.B.At);
-                    if (d < 4f && Spread.Catches(B, f.B.Kw, d, l.P)) { best = Mathf.Max(best, f.B.Kw); if (d <= B.baseRadius + 0.3f) into = f; }
+                    if (d < 4f && Spread.Catches(B, f.B.Kw, d, l.P, Snow.Weather.WindMs)) { best = Mathf.Max(best, f.B.Kw); if (d <= B.baseRadius + 0.3f) into = f; }
                 }
                 foreach (var sp in Spills)
                 {
                     if (!sp.S.Lit) continue; float d = Mathf.Max(0f, Vector2.Distance(xz, sp.S.At) - sp.S.Radius);
-                    if (d < 4f && Spread.Catches(B, sp.S.Kw, d, l.P)) best = Mathf.Max(best, sp.S.Kw);
+                    if (d < 4f && Spread.Catches(B, sp.S.Kw, d, l.P, Snow.Weather.WindMs)) best = Mathf.Max(best, sp.S.Kw);
                 }
                 if (best <= 0f) continue;
                 Wood.RemoveAt(k); Destroy(l.T.gameObject);
@@ -406,8 +408,21 @@ namespace GE.Survival.FireScene
                 foreach (var f in Fires)
                 {
                     float d = Mathf.Max(0f, Vector2.Distance(f.B.At, sp.S.At) - sp.S.Radius); if (d > 3f) continue;
-                    for (int i = 0; i < f.B.Pieces.Count; i++) { var p = f.B.Pieces[i]; if (!p.Lit && Spread.Catches(B, sp.S.Kw, d, p)) { p.Lit = true; f.B.Pieces[i] = p; } }
+                    for (int i = 0; i < f.B.Pieces.Count; i++) { var p = f.B.Pieces[i]; if (!p.Lit && Spread.Catches(B, sp.S.Kw, d, p, Snow.Weather.WindMs)) { p.Lit = true; f.B.Pieces[i] = p; } }
                 }
+            }
+        }
+
+        // FIRE-PLAY-1b: each fire's held heat from the other fires and burning spills near by, by the spread rule (Spread.HeldKw): the
+        // same number the spread test lights a lying piece with, so what caught from a neighbour stays alight while it holds
+        void SetNearKw(float wind)
+        {
+            foreach (var f in Fires)
+            {
+                float best = 0f;
+                foreach (var g in Fires) { if (g == f || !g.B.Alive || g.B.Kw <= 0f) continue; float d = Vector2.Distance(f.B.At, g.B.At); if (d < 4f) best = Mathf.Max(best, Spread.HeldKw(B, Spread.Reaching(B, g.B.Kw, d), wind)); }
+                foreach (var sp in Spills) { if (!sp.S.Lit) continue; float d = Mathf.Max(0f, Vector2.Distance(f.B.At, sp.S.At) - sp.S.Radius); if (d < 4f) best = Mathf.Max(best, Spread.HeldKw(B, Spread.Reaching(B, sp.S.Kw, d), wind)); }
+                f.B.NearKw = best;
             }
         }
 
@@ -473,7 +488,7 @@ namespace GE.Survival.FireScene
         {
             if (Hands.Count >= settings.handsHold || HoldsBigRound) { Say("hands full"); return false; }
             var best = Pickable(out _); // TRUNK6: the one looked at, not the nearest
-            if (best == null) return false;
+            if (best == null) { if (HotRoundInReach()) Say("the round is burning: too hot to carry"); return false; }
             if (best.T == null) return TakeFromFire(tapFire, tapIdx); // FIRE-PLAY-1: out of a side fire
             Wood.Remove(best); best.T.gameObject.SetActive(false); Hands.Add(best); Say(Describe(best)); return true;
         }
@@ -481,8 +496,8 @@ namespace GE.Survival.FireScene
         public bool IntoFire()
         {
             if (Hands.Count == 0) { Say("nothing in your hands"); return false; }
-            var f = FeedTarget(); if (f == null) { Say("no fire in reach"); return false; } // FIRE-PLAY-1: the one aimed at; reach grows with the fire
-            var l = Hands[Hands.Count - 1]; bool low = !l.P.Lit && TooLowFor(B, f.B, l.P); Hands.RemoveAt(Hands.Count - 1); f.B.AddKeepLit(B, l.P); Toss(l, f); // a brand goes in still lit
+            var f = FeedTarget(); if (f == null) { if (Hands[Hands.Count - 1].P.Lit) return LayDown(); Say("no fire in reach"); return false; } // FIRE-PLAY-1: the one aimed at; reach grows with the fire
+            var l = Hands[Hands.Count - 1]; bool low = !l.P.Lit && TooLowFor(B, f.B, l.P); Hands.RemoveAt(Hands.Count - 1); f.B.AddKeepLit(B, l.P); GiveBrand(l, f.B); Toss(l, f); // a brand goes in still lit
             if (low) Say("it will not catch: the fire is too low");
             return true;
         }
@@ -492,7 +507,7 @@ namespace GE.Survival.FireScene
             if (Hands.Count == 0) return false;
             var p = one.Valley.Player.transform; var l = Hands[Hands.Count - 1]; Hands.RemoveAt(Hands.Count - 1);
             var at = OnSurface(p.position + p.forward * 0.7f);
-            if (l.P.Lit) { var nf = AddFire(at, false, false); nf.B.AddKeepLit(B, l.P); Destroy(l.T.gameObject); Say($"the burning {l.Kind} laid down"); return true; } // FIRE-PLAY-1: a brand laid down is a small fire
+            if (l.P.Lit) { var nf = AddFire(at, false, false); nf.B.AddKeepLit(B, l.P); GiveBrand(l, nf.B); Destroy(l.T.gameObject); Say($"the burning {l.Kind} laid down"); return true; } // FIRE-PLAY-1: a brand laid down is a small fire
             l.T.gameObject.SetActive(true);
             l.T.position = at + Vector3.up * l.T.localScale.x * 0.5f; Wood.Add(l); return true;
         }
@@ -710,11 +725,14 @@ namespace GE.Survival.FireScene
             int best = -1;
             for (int i = 0; i < pieces.Count; i++)
             {
-                var p = pieces[i]; bool big = KindOf(s, p) == "round" && p.Kg >= s.armfulRoundKg;
+                var p = pieces[i]; if (TooHot(s, p)) continue; bool big = KindOf(s, p) == "round" && p.Kg >= s.armfulRoundKg;
                 if (!CanTake(inHands, s.handsHold, holdsBigRound, big)) continue; if (best < 0 || p.Kg > pieces[best].Kg) best = i;
             }
             return best;
         }
+        // the director 12-11: a burning round is too hot to carry
+        public static bool TooHot(FireSceneSettings s, FuelPiece p) => p.Lit && KindOf(s, p) == "round";
+        bool HotRoundInReach() { foreach (var f in Fires) { if (f.Spot || Vector2.Distance(PlayerXZ, f.B.At) > settings.reachM) continue; foreach (var p in f.B.Pieces) if (TooHot(settings, p)) return true; } return false; }
         bool TakeFromFire(WorldFire f, int i)
         {
             if (f == null || i < 0 || i >= f.B.Pieces.Count) return false;
@@ -752,6 +770,83 @@ namespace GE.Survival.FireScene
                     Join(B, m.B, f.B); Destroy(f.V.gameObject); Fires.RemoveAt(k); Say("it burns into the fire"); break;
                 }
             }
+        }
+        // ---- FIRE-PLAY-1 (director 12-11: "I want to be able to carry the fire"): the brand ----
+        // a burning piece in the hands is a fire of its own (one piece, open air, the burn rules): it burns down, can go out
+        // (charred) or burn away; X or Q gives its flame and coals to the fire it goes into or the small fire it starts
+        readonly Dictionary<Lying, Burn> brands = new Dictionary<Lying, Burn>();
+        public static Burn NewBrand(BurnSettings s, FuelPiece p, Vector2 at) { var b = new Burn(at); b.AddKeepLit(s, p); return b; }
+        public Burn BrandOf(Lying l) => l != null && brands.TryGetValue(l, out var b) ? b : null;
+        void StepBrands(float gdt, float wind, float fall)
+        {
+            for (int k = Hands.Count - 1; k >= 0; k--)
+            {
+                var l = Hands[k]; if (!brands.TryGetValue(l, out var b)) { if (!l.P.Lit) continue; brands[l] = b = NewBrand(B, l.P, PlayerXZ); brandHeld[l] = 0f; }
+                b.At = PlayerXZ; float held = brandHeld.TryGetValue(l, out var hs) ? hs : 0f;
+                int end = BrandStep(B, b, ref held, gdt, new FireWeather(wind, settings.brandShelter, fall), settings.brandMaxS); brandHeld[l] = held; // the body shields the flame it carries
+                if (end == 2) { Hands.RemoveAt(k); brands.Remove(l); brandHeld.Remove(l); Destroy(l.T.gameObject); Say($"the {l.Kind} burned away in your hands"); continue; }
+                l.P = b.Pieces[0];
+                if (end == 1) { brands.Remove(l); brandHeld.Remove(l); Say($"the {l.Kind} went out: charred"); }
+            }
+            if (brands.Count > Hands.Count) { var gone = new List<Lying>(); foreach (var kv in brands) if (!Hands.Contains(kv.Key)) gone.Add(kv.Key); foreach (var g in gone) { brands.Remove(g); brandHeld.Remove(g); } }
+        }
+        readonly Dictionary<Lying, float> brandHeld = new Dictionary<Lying, float>();
+        // the director 12-11: "I want that fire to go out in 30 seconds": the burn rules run (sooner if they end it), and after maxS
+        // game seconds in the hands it goes out whatever the piece. 0 = burning, 1 = out (a charred piece in the hands), 2 = burned away
+        public static int BrandStep(BurnSettings s, Burn b, ref float heldS, float gdt, FireWeather w, float maxS)
+        {
+            b.Step(s, gdt, w); heldS += gdt;
+            if (b.Pieces.Count == 0) return 2;
+            var p = b.Pieces[0];
+            if (p.Lit && heldS < maxS) return 0;
+            p.Lit = false; p.Charred = true; p.LitS = 0f; p.Warm = 0f; b.Pieces[0] = p; b.Kw = 0f; b.CoalsKg = 0f; return 1;
+        }
+        // game seconds of flame left for the burning piece in the hands, or -1
+        public float BrandLeftS() { float left = -1f; foreach (var l in Hands) if (brands.ContainsKey(l) && brandHeld.TryGetValue(l, out var h)) left = Mathf.Max(left, settings.brandMaxS - h); return left; }
+        void GiveBrand(Lying l, Burn into) { if (!brands.TryGetValue(l, out var b)) return; into.Kw = Mathf.Max(into.Kw, b.Kw); into.CoalsKg += b.CoalsKg; brands.Remove(l); brandHeld.Remove(l); }
+        // the flame in the hands (looks only; FireView stays Coder 4's): two crossed quads and a light, sized by the brand's output
+        Transform handFlame, handStick; Light handLight; Material handFlameMat;
+        // a soft additive flame tongue (its own small texture: FireView's are its own)
+        static Material TongueMat()
+        {
+            const int W = 32, H = 64; var t = new Texture2D(W, H, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, name = "brand flame" };
+            for (int y = 0; y < H; y++) for (int x = 0; x < W; x++)
+            {
+                float v = (y + 0.5f) / H, u = Mathf.Abs((x + 0.5f) / W * 2f - 1f);
+                float half = 0.85f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, 0.2f + 0.9f * Mathf.Pow(v, 0.6f))) * (1f - 0.75f * v) + 0.03f;
+                float a = Mathf.Clamp01((half - u) / (0.1f + 0.3f * half)); a = a * a * (3f - 2f * a) * Mathf.Clamp01((1f - v) * 2.2f) * Mathf.Clamp01(v * 8f);
+                var c = Color.Lerp(new Color(1f, 0.9f, 0.6f), new Color(1f, 0.45f, 0.1f), Mathf.Clamp01(v * 1.6f + u * 0.5f)); c.a = a; t.SetPixel(x, y, c);
+            }
+            t.Apply(true);
+            var m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")); m.SetTexture("_BaseMap", t); m.mainTexture = t;
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f); m.SetOverrideTag("RenderType", "Transparent");
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            m.SetFloat("_ZWrite", 0f); m.SetFloat("_Cull", 0f); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = 3000;
+            return m;
+        }
+        void ShowHandFlame()
+        {
+            Burn b = null; Lying held = null; foreach (var l in Hands) if (brands.TryGetValue(l, out var x)) { b = x; held = l; }
+            bool on = b != null && b.LitCount > 0;
+            if (!handFlame)
+            {
+                if (!on) return;
+                handFlameMat = TongueMat();
+                handFlame = new GameObject("Hand flame").transform; handFlame.SetParent(root.parent, false);
+                for (int k = 0; k < 2; k++) { var q = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(q.GetComponent<Collider>()); q.GetComponent<Renderer>().sharedMaterial = handFlameMat; q.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; q.transform.SetParent(handFlame, false); q.transform.localRotation = Quaternion.Euler(0f, k * 90f, 0f); q.transform.localPosition = Vector3.up * 0.5f; }
+                var st = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(st.GetComponent<Collider>()); st.name = "Brand"; handStick = st.transform; handStick.SetParent(root.parent, false); st.GetComponent<Renderer>().sharedMaterial = woodLit;
+                handLight = new GameObject("Hand light").AddComponent<Light>(); handLight.transform.SetParent(handFlame, false); handLight.transform.localPosition = Vector3.up * 0.3f;
+                handLight.type = LightType.Point; handLight.color = new Color(1f, 0.6f, 0.3f); handLight.shadows = LightShadows.None; handLight.renderMode = LightRenderMode.ForcePixel;
+            }
+            handFlame.gameObject.SetActive(on); handStick.gameObject.SetActive(on); if (!on) return;
+            var p = one.Valley.Player.transform; var camT = one.Valley.Camera ? one.Valley.Camera.transform : p; var fwdF = camT.forward; fwdF.y = 0f; fwdF = fwdF.sqrMagnitude > 1e-4f ? fwdF.normalized : p.forward; var rightF = Vector3.Cross(Vector3.up, fwdF);
+            var hand = p.position + Vector3.up * 1.15f + fwdF * 0.3f + rightF * 0.5f;   // held out to the right as the camera sees it, clear of the body
+            float th = Mathf.Clamp(held.P.Cm / 100f, 0.02f, 0.12f); handStick.position = hand; handStick.rotation = Quaternion.LookRotation(fwdF) * Quaternion.Euler(60f, 0f, 0f); handStick.localScale = new Vector3(th, 0.3f, th);
+            var tip = hand + handStick.up * 0.3f; float leftShare = brandHeld.TryGetValue(held, out var hh) ? Mathf.Clamp01(1f - hh / Mathf.Max(1f, settings.brandMaxS)) : 1f;   // the time left shows as the flame shrinking
+            float h = Mathf.Clamp(B.flameHPerSqrtKw * Mathf.Sqrt(Mathf.Max(0f, b.Kw)), 0.2f, 0.6f) * Mathf.Lerp(0.25f, 1f, leftShare) * (0.85f + 0.15f * Mathf.PerlinNoise(Time.time * 7f, 0.3f));
+            handFlame.position = tip; handFlame.localScale = new Vector3(h * 0.5f, h, h * 0.5f);
+            var cam = one.Valley.Camera ? one.Valley.Camera.transform : null; if (cam) { var fw = cam.forward; fw.y = 0f; if (fw.sqrMagnitude > 1e-4f) handFlame.rotation = Quaternion.LookRotation(fw); }
+            handLight.range = 2f + 2f * Mathf.Sqrt(Mathf.Max(0f, b.Kw)); handLight.intensity = (1.2f + 0.5f * Mathf.Sqrt(Mathf.Max(0f, b.Kw))) * Mathf.Lerp(0.3f, 1f, leftShare);
         }
         // ---- FIRE-PLAY-1: X is aimed, its reach grows with the fire ----
         // feed reach (tested): fireReachM up to Small, then + perSqrtKw per square root kW above it, at most maxM
@@ -992,7 +1087,7 @@ namespace GE.Survival.FireScene
                 sp.V.Show(look, sp.S.Lit ? Mathf.Min(sp.S.Kw, 200f) : 0f, 0, 0f, 0f, at, toward, wind, rdt);
             }
             if (Time.frameCount % 15 == 0) foreach (var l in Wood) Tint(l);
-            ShowTosses(rdt);
+            ShowTosses(rdt); ShowHandFlame();
         }
 
         public void Say(string m) { LastSay = m; sayUntil = Time.unscaledTime + 4f; Debug.Log("FIRE " + m); }
@@ -1038,6 +1133,7 @@ namespace GE.Survival.FireScene
             sayText.text = Time.unscaledTime < sayUntil ? LastSay : "";
             var h = new System.Text.StringBuilder();
             if (Hands.Count > 0) { h.Append("in hands: "); for (int k = 0; k < Hands.Count; k++) h.Append(k > 0 ? ", " : "").Append(Describe(Hands[k])); h.Append('\n');
+                float bl = BrandLeftS(); if (bl >= 0f && bl <= settings.brandHintS) h.Append("the flame is dying: put it in a fire\n");
               var nf = FeedTarget(out int fn); // FEED-HINT: the piece X puts in next, against the fire X feeds; FIRE-PLAY-1: named when two are in reach
               if (nf != null && fn > 1) h.Append("X: into ").Append(FireName(nf)).Append('\n');
               if (nf != null && !Hands[Hands.Count - 1].P.Lit && TooLowFor(B, nf.B, Hands[Hands.Count - 1].P)) h.Append("fire too low for this: twigs or logs first\n"); }

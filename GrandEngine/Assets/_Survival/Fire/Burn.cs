@@ -41,6 +41,7 @@ namespace GE.Survival.Fire
         public Vector2 At;
         public readonly List<FuelPiece> Pieces = new List<FuelPiece>();
         public float Kw, CoalsKg, PoolKg, SinkM; // output, glowing coals, meltwater at the base, how far it has sunk into the snow
+        public float NearKw; // FIRE-PLAY-1b: the heat that holds here from the fires near by (Spread.HeldKw), set by the world each step
         public bool HasBase;                     // stones or green logs under it: keeps it out of the meltwater
         public float BurnedKg, OilBurnedL, MeltedM;
         public float SnowOnKg;                   // thrown snow lying on the fire, still to boil off
@@ -141,7 +142,7 @@ namespace GE.Survival.Fire
             float windAt = WindAt(s, w); WindAtFire = windAt;
             float fed = Mathf.Clamp01((Kw - s.feedFromKw) / Mathf.Max(0.01f, s.feedFullKw - s.feedFromKw));
             float windFeed = 1f + s.windFeedPerMs * windAt * fed;
-            float heatFactor = s.burnFloor + (1f - s.burnFloor) * Mathf.Clamp01(Kw / Mathf.Max(0.01f, s.refKw)); // a hotter fire burns its wood faster, up to the reference output
+            float heatFactor = s.burnFloor + (1f - s.burnFloor) * Mathf.Clamp01((Kw + NearKw) / Mathf.Max(0.01f, s.refKw)); // a hotter fire burns its wood faster, up to the reference output (FIRE-PLAY-1b: the heat held from fires near by counts)
             float pool = Mathf.Clamp01(PoolKg / Mathf.Max(0.01f, s.poolFullKg));
 
             // drying: up to dryShare of the output goes into the wet wood in the fire, shared by mass
@@ -159,7 +160,7 @@ namespace GE.Survival.Fire
                 }
                 if (pool > 0f && !HasBase) p.Water += s.poolWetPerS * pool * p.Kg * dt; // the meltwater soaks it from below
 
-                float have = Kw + CoalKw(s, windAt), full = s.igniteKwPerCm * Mathf.Max(0.05f, p.Cm) * (p.OilL > 0f ? 0.25f : 1f), need = Need(s, p);
+                float have = Kw + CoalKw(s, windAt) + NearKw, full = s.igniteKwPerCm * Mathf.Max(0.05f, p.Cm) * (p.OilL > 0f ? 0.25f : 1f), need = Need(s, p);
                 if (!p.Lit && (p.Wet <= s.burnWet || p.OilL > 0f))
                 {
                     if (have >= full) p.Lit = true;
@@ -169,7 +170,7 @@ namespace GE.Survival.Fire
                 // a lit piece goes out when the fire can no longer keep it (after one output lag, so fresh kindling is not put out): a charred piece, it can be lit again
                 if (p.Lit && p.OilL <= 0f && p.LitS > s.lagS && have < s.keepShare * need) { p.Lit = false; p.Warm = 0f; }
                 if (p.Lit && p.Wet >= s.smotherWet && p.OilL <= 0f) p.Lit = false; // smothered
-                if (p.Lit && p.Wet > s.burnWet && p.OilL <= 0f && Kw + CoalKw(s, windAt) < s.deadKw) p.Lit = false; // a damp piece goes out in a fire too cold to keep it
+                if (p.Lit && p.Wet > s.burnWet && p.OilL <= 0f && have < s.deadKw) p.Lit = false; // a damp piece goes out in a fire too cold to keep it
 
                 if (p.Lit) { p.LitS += dt * clock; p.Charred = true; } else p.LitS = 0f;
                 if (p.Lit)

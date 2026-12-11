@@ -92,6 +92,72 @@ namespace GE.Survival.FireScene.Tests
             Assert.AreEqual(0, FireRig.PickFeed(new[] { C(1.8f, true, 30f), C(0.6f, false, 150f) }, out _), "none looked at: the Big fire, not the nearer bed of embers");
         }
 
+        // the director 12-11: "I want that fire to go out in 30 seconds, and a burning round is too hot"
+        [Test]
+        public void ABrandGoesOutAfterThirtySecondsInTheHandsAndABurningRoundIsTooHotToTake()
+        {
+            var s = new BurnSettings(); var fs = S(); var msg = "";
+            foreach (var (name, kg, cm) in new[] { ("twig", 0.05f, 0.4f), ("branch", 0.4f, 2.5f), ("log", 2f, 8f) })
+            {
+                foreach (var wind in new[] { 0f, 3f, 6f })
+                {
+                    var p = FuelPiece.Wood(kg, cm, 0.1f); p.Lit = true; p.Charred = true; var b = FireRig.NewBrand(s, p, Vector2.zero);
+                    float held = 0f; int end = 0; float kg0 = b.Pieces[0].Kg;
+                    while (end == 0 && held < 120f) end = FireRig.BrandStep(s, b, ref held, 0.1f, new FireWeather(wind, fs.brandShelter), fs.brandMaxS);
+                    Assert.LessOrEqual(held, fs.brandMaxS + 0.11f, $"{name} wind {wind}: never longer than 30 s in the hands");
+                    if (end == 1) { Assert.IsFalse(b.Pieces[0].Lit, "out"); Assert.IsTrue(b.Pieces[0].Charred, "a charred piece in the hands"); Assert.Less(b.Pieces[0].Kg, kg0, "it keeps the wood it lost"); }
+                    msg += $"{name} wind {wind}: {(end == 1 ? "out" : "burned away")} at {held:0} s; ";
+                }
+            }
+            TestContext.WriteLine(msg); Debug.Log("BRAND " + msg);
+            var round = FuelPiece.Wood(15f, 40f, 0f); round.Lit = true; var log = FuelPiece.Wood(2f, 8f, 0f);
+            Assert.IsTrue(FireRig.TooHot(fs, round)); Assert.IsFalse(FireRig.TooHot(fs, log));
+            Assert.AreEqual(1, FireRig.SidePiece(fs, new List<FuelPiece> { round, log }, 0, false), "F tap passes over the burning round");
+            Assert.AreEqual(-1, FireRig.SidePiece(fs, new List<FuelPiece> { round }, 0, false), "a side fire with only a burning round: nothing to take");
+        }
+
+        // FIRE-PLAY-1b, the director's loop ("it burns, turns to charcoal, turns to a stick, and repeats"): a twig, a branch and a log
+        // laid at 0.8, 1.5 and 2.5 m from a steady 45 kW fire, calm and in a 5 m/s wind, by the world's spread + side-fire rules:
+        // each catches at most once and ends burned up, still burning, or as one charred piece
+        [Test]
+        public void APieceBesideTheFireCatchesAtMostOnceAndNeverFlipsBackAndForth()
+        {
+            var s = new BurnSettings(); const float mainKw = 45f, tick = 0.5f; var msg = "";
+            foreach (var wind in new[] { 0f, 5f })
+            foreach (var (name, kg, cm) in new[] { ("twig", 0.05f, 0.4f), ("branch", 0.4f, 2.5f), ("log", 2f, 8f) })
+            foreach (var d in new[] { 0.8f, 1.5f, 2.5f })
+            {
+                var piece = FuelPiece.Wood(kg, cm, 0.05f); Burn side = null; bool intoMain = false; int catches = 0, changes = 0; string state = "ground";
+                for (float t = 0f; t < 900f && !intoMain; t += tick)
+                {
+                    if (side == null)
+                    {
+                        float near = Spread.HeldKw(s, Spread.Reaching(s, mainKw, d), wind);
+                        if (Spread.CatchesFrom(s, near, piece))
+                        {
+                            catches++; changes++;
+                            if (d <= s.baseRadius + 0.3f) { intoMain = true; state = "into the fire"; break; }
+                            side = new Burn(Vector2.right * d); side.Add(piece); var q = side.Pieces[0]; q.Lit = true; side.Pieces[0] = q; side.Kw = s.matchKw; state = "fire";
+                        }
+                    }
+                    else
+                    {
+                        side.NearKw = Spread.HeldKw(s, Spread.Reaching(s, mainKw, d), wind); side.Step(s, tick, new FireWeather(wind));
+                        if (!side.Alive)
+                        {
+                            changes++; var left = FireRig.LeftOnGround(side); side = null;
+                            if (left.Count == 0) { state = "burned up"; break; }
+                            Assert.AreEqual(1, left.Count); piece = left[0]; Assert.IsTrue(piece.Charred, "back on the ground: charred"); state = "charred";
+                        }
+                    }
+                }
+                Assert.LessOrEqual(catches, 1, $"{name} at {d} m, wind {wind}: caught {catches} times ({state})");
+                Assert.LessOrEqual(changes, 2, $"{name} at {d} m, wind {wind}: {changes} changes");
+                msg += $"{name} {d} m wind {wind}: {catches} catch, {state}{(side != null ? $" [{side.Pieces.Count} pcs {(side.Pieces.Count > 0 ? side.Pieces[0].Kg : 0f):0.000} kg lit {side.LitCount} kw {side.Kw:0.00} coals {side.CoalsKg:0.000} {side.Size}]" : "")}; ";
+            }
+            TestContext.WriteLine(msg); Debug.Log("LOOP " + msg);
+        }
+
         // 4. reach grows with the fire, the hurt does not reach the feeder
         [Test]
         public void FeedReachGrowsWithTheFireAndStaysClearOfTheFlame()
