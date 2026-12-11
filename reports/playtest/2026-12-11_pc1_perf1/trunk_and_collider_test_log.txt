@@ -1,0 +1,62 @@
+TRUNKV Dig2Rig on: True
+TRUNKV felled: 6 blows, tree down True
+TRUNKV trunk: 7.0 m, 355 kg
+TRUNKV F held: three rounds off: round 1 off, trunk 6.7 m 338 kg
+TRUNKV F held: three rounds off: round 2 off, trunk 6.3 m 321 kg
+TRUNKV F held: three rounds off: round 3 off, trunk 6.0 m 305 kg
+TRUNKV grabbed: True, trunk 6.0 m 305 kg
+TRUNKV drag 305 kg: 1.2 m toward the fire in 5 s, 38.7 m left, trunk stuck: too heavy here
+TRUNKV F held: one more round: round 1 off, trunk 5.7 m 288 kg
+TRUNKV grabbed: True, trunk 5.7 m 288 kg
+TRUNKV drag 288 kg: 1.2 m toward the fire in 5 s, 38.7 m left, trunk stuck: too heavy here
+TRUNKV F held: one more round: round 1 off, trunk 5.4 m 271 kg
+TRUNKV grabbed: True, trunk 5.4 m 271 kg
+TRUNKV drag 271 kg: 10.5 m toward the fire in 150 s, 29.3 m left, trunk pulling
+TRUNKV F held: one more round: round 1 off, trunk 5.0 m 254 kg
+TRUNKV grabbed: True, trunk 5.0 m 254 kg
+TRUNKV drag 254 kg: 1.2 m toward the fire in 6 s, 29.1 m left, trunk stuck: too heavy here
+TRUNKV F held: one more round: round 1 off, trunk 4.7 m 238 kg
+TRUNKV grabbed: True, trunk 4.7 m 238 kg
+TRUNKV drag 238 kg: 2.1 m toward the fire in 7 s, 29.1 m left, trunk stuck: too heavy here
+TRUNKV F held: one more round: round 1 off, trunk 4.4 m 221 kg
+TRUNKV grabbed: True, trunk 4.4 m 221 kg
+TRUNKV drag 221 kg: 2.1 m toward the fire in 7 s, 29.1 m left, trunk stuck: too heavy here
+TRUNKV F held: one more round: round 1 off, trunk 4.0 m 204 kg
+TRUNKV grabbed: True, trunk 4.0 m 204 kg
+TRUNKV drag 204 kg: 3.2 m toward the fire in 13 s, 28.0 m left, trunk stuck: too heavy here
+TRUNKV F held: one more round: round 1 off, trunk 3.7 m 187 kg
+TRUNKV F tap did not grab the end: end 1.83 m away, hands 0 -> 0
+TRUNKV grabbed: False, trunk 3.7 m 187 kg
+TRUNKV drag 187 kg: 0.0 m toward the fire in 0 s, 31.2 m left, trunk still
+TRUNKV F held: one more round: round 1 off, trunk 3.4 m 171 kg
+TRUNKV frame 15420: trunk 8.42 m/s, body 0.00 m/s, state still, slope 4
+TRUNKV rounds cut: 11; worst 0.4 s window: the trunk ran 8.42 m/s faster than the body; fastest body window 1.72 m/s
+TRUNKV done (done), errors 0, frames 15478
+TRUNKV input settings put back (fresh defaults)
+TRUNKV felled: 6 blows; trunk 7.0 m, 355 kg
+TRUNKV F held: a round off (0.33 m, about 15 kg): round 1 off, trunk 6.7 m 338 kg
+TRUNKV F held again: a second round: round 1 off, trunk 6.3 m 321 kg
+TRUNKV rounds lying: 2
+TRUNKV frame 828: trunk 15.85 m/s, body 0.00 m/s, state still, slope 0
+TRUNKV holding a round: True
+TRUNKV carried 45.4 m in 39 s = 1.16 m/s with the round
+TRUNKV fire before the round: Big 28.7 kW after 6 logs
+TRUNKV time-lapse: round caught 4 s; fire below big 1.9 min, embers 7.4 min; round gone or fire out at 111.7 real min (0.0 kg left)
+TRUNKV done (done), errors 0, frames 4252
+TRUNKV input settings put back (fresh defaults)
+PERFCHECK collider rule: bake within 6 m of a body, else after 0.5 s, 1 a frame by the timer; firm collider True
+PERFCHECK OK   0a the walk, every collider baked at once (as before): walked 19.2 m in 16.9 s, 2531 frames, ends 0.8 m from the goal, longest step 0.03 m, jumps 0, feet less support 0.00..0.05 m, bakes +97, longest real-time stall 0.03 s at game 6.0 s; the run says done True, timed out False, ended at (-12.71, 0.24, 33.20), goal (-12.71, 34.00)
+PERFCHECK OK   0b the walk, the near-or-later bake: walked 19.2 m in 14.6 s, 2392 frames, ends 0.8 m from the goal, longest step 0.04 m, jumps 0, feet less support 0.02..0.04 m, bakes +89, longest real-time stall 0.03 s at game 10.3 s; the run says done True, timed out False, ended at (-12.71, 0.26, 33.20), goal (-12.71, 34.00)
+PERFCHECK OK   1 firm collider, fresh pit: far away the collider waits (collider 10.83 m, the shape now 10.08 m, 1 chunk(s) waiting)
+PERFCHECK OK   1 firm collider, fresh pit: the collider is right on the body's first frame there (10.08 m on a 10.08 m shape, was 10.83); the body never sinks through or floats (feet less support: lowest 0.04 m, highest 0.05 m, after 0.5 s 0.04 m, allowed 0.08 on a 4° slope), bakes +2
+PERFCHECK OK   2 firm collider, fresh drift: the loose drift redrew the chunk but left its firm collider alone (collider 0.15 -> 0.15 m, rebuilds with no bake +0)
+PERFCHECK OK   2 firm collider, fresh drift: the collider is right on the body's first frame there (0.15 m on a 0.15 m shape, was 0.15); the body never sinks through or floats (feet less support: lowest 0.04 m, highest 0.05 m, after 0.5 s 0.04 m, allowed 0.08 on a 0° slope), bakes +2
+PERFCHECK OK   3 drawn collider, fresh pit: far away the collider waits (collider 8.78 m, the shape now 7.75 m, 1 chunk(s) waiting)
+PERFCHECK OK   3 drawn collider, fresh pit: the collider is right on the body's first frame there (7.75 m on a 7.75 m shape, was 8.78); the body never sinks through or floats (feet less support: lowest 0.05 m, highest 0.05 m, after 0.5 s 0.05 m, allowed 0.10 on a 18° slope), bakes +3
+PERFCHECK OK   4 drawn collider, fresh drift: far away the collider waits (collider 3.46 m, the shape now 4.06 m, 2 chunk(s) waiting)
+PERFCHECK OK   4 drawn collider, fresh drift: the collider is right on the body's first frame there (4.06 m on a 4.06 m shape, was 3.46); the body never sinks through or floats (feet less support: lowest 0.11 m, highest 0.12 m, after 0.5 s 0.12 m, allowed 0.15 on a 34° slope), bakes +6
+PERFCHECK blizzard at midday: fog 1-14 m, 54 of 56 chunks on a coarser threshold than 3 mm (up to 3 cm)
+PERFCHECK OK   blizzard stills at the feet: the PERF-1 drawing vs a full redraw differ by 0.00 levels on average (of 255), the most 0, 0.000% of pixels by more than 8
+PERFCHECK OK   blizzard stills out to the fog: the PERF-1 drawing vs a full redraw differ by 0.00 levels on average (of 255), the most 0, 0.000% of pixels by more than 8
+PERFCHECK errors logged: 0, rule fails: 0
+PERFCHECK PASSED
