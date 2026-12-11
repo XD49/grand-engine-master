@@ -30,6 +30,9 @@ namespace GE.Survival.Fire
         [Tooltip("Burns only when water / dry wood is at or below this")] public float burnWet = 0.25f;
         [Tooltip("A lit piece is smothered (stops burning) at this water / wood")] public float smotherWet = 0.7f;
         [Tooltip("Lights when the fire's output reaches this per cm of thickness, kW/cm (a twig lights from embers, a log needs a steady fire)")] public float igniteKwPerCm = 0.6f;
+        [Tooltip("Lead call 12-11: a thick piece's need stops here: an established (steady) fire catches a 15 kg round, slowly, kW")] public float thickCatchKw = 8f;
+        [Tooltip("Burn-seconds a thick piece sits in a fire between thickCatchKw and its full need before it catches")] public float thickCatchS = 60f;
+        [Tooltip("A lit piece goes out (charred, can be relit) when the fire + coals fall under this share of its need")] [Range(0f, 1f)] public float keepShare = 0.3f;
         [Tooltip("Share of burned wood left as glowing coals")] public float charShare = 0.15f;
         [Tooltip("A piece lighter than this is gone (the rest drops into the coals), kg")] public float goneKg = 0.005f;
 

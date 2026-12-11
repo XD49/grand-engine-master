@@ -109,46 +109,52 @@ namespace GE.Survival.FireScene.EditorTools
                 if (k < 2) { var keepF = f; keepF.B.Pieces.RemoveAll(p => p.Cm >= 30f); }
             }
 
-            // 3. the round's life: on the big fire it caught; now leave that fire alone and time it
+            // 3. rounds only on a steady fire through a night (Lead 12-11): logs only to get it going, then a round whenever it drops
             {
-                var f = r.Fires[r.Fires.Count - 1]; float t = 0f, roundGone = -1f, toSteady = -1f, toSmall = -1f, toEmber = -1f, toDead = -1f;
-                float round0 = RoundKg(f.B); var trace = new List<string>();
-                while (t < 3f * 3600f && toDead < 0f)
+                var at = fireAt - side * 15f; var f = Light(r, at, at + tw, night); int logs0 = 0;
+                for (float t = 0f; t < 600f && f.B.Kw < 12f; t += Dt) { if (UnlitKg(f.B) < 1f && f.B.Kw > 1.5f) { f.B.Add(FuelPiece.Wood(set.log.x, set.log.y, set.deadWet)); logs0++; } Night(r, night); r.Step(Dt); } // an established fire: 12 kW or more
+                int rounds = 0, n = 0, steadyUp = 0; float kwSum = 0f, firstCatch = -1f, tt = 0f;
+                Run(r, nightS, night, () =>
                 {
-                    Night(r, night); r.Step(Dt); t += Dt;
-                    if (roundGone < 0f && RoundKg(f.B) <= 0.01f) roundGone = t;
-                    if (toSteady < 0f && f.B.Size < FireSize.Big) toSteady = t;
-                    if (toSmall < 0f && f.B.Size < FireSize.Steady) toSmall = t;
-                    if (toEmber < 0f && f.B.Size < FireSize.Small) toEmber = t;
-                    if (toDead < 0f && !f.B.Alive) toDead = t;
-                    if (Mathf.Repeat(t, 300f) < Dt) trace.Add($"{t / 60f:0}m {f.B.Kw:0.0}kW round {RoundKg(f.B):0.0}kg");
-                    if ((int)t % 600 == 0) yield return null;
-                }
-                string M(float s) => s < 0f ? "not in 3 h" : $"{s / 60f:0.0} real min";
-                Log($"the big fire with a round ({round0:0.0} kg left in it when the feeding stopped), left alone: below big {M(toSteady)}, below steady {M(toSmall)}, " +
-                    $"embers {M(toEmber)}, dead {M(toDead)}; the round gone {M(roundGone)}");
-                Log("trace: " + string.Join("; ", trace));
+                    tt += Dt; n++; kwSum += f.B.Kw; if (f.B.Size >= FireSize.Steady) steadyUp++;
+                    if (firstCatch < 0f && RoundLit(f.B)) firstCatch = tt;
+                    bool waiting = false; foreach (var p in f.B.Pieces) if (p.Cm >= 30f && !p.Lit) waiting = true;
+                    if (!waiting && f.B.Kw < 13f) { f.B.Add(FuelPiece.Wood(15f, 40f, set.deadWet)); rounds++; } // the next round goes on while the fire is still well steady
+                });
+                Night(r, night); Stand(r, at - tw * 1.5f, at); yield return Frames(6); float up = snow.Now.FeltC;
+                Stand(r, at + tw * 1.5f, at); yield return Frames(6); float lee = snow.Now.FeltC;
+                Log($"rounds only on a steady fire ({logs0} logs to start it): {rounds} rounds in a {nightS / 60f:0} min night, the first caught after {firstCatch:0} s; " +
+                    $"mean {kwSum / Mathf.Max(1, n):0.0} kW, {100f * steadyUp / Mathf.Max(1, n):0}% of the night at steady or above; feels like {up:0} C windward 1.5 m, {lee:0} C lee 1.5 m");
             }
 
-            // 4. a round on its own once it is going: one round on a fresh big fire of three logs, nothing more
+            // 4. one round on a steady fire, then left alone: how long it holds the fire at steady or above, and how it ends
             {
-                var at = fireAt + side * 60f; var f = Light(r, at, at + tw, night);
-                for (int k = 0; k < 3; k++) f.B.Add(FuelPiece.Wood(set.log.x, set.log.y, set.deadWet));
-                float t = 0f; while (t < 600f && f.B.Size < FireSize.Big) { Night(r, night); r.Step(Dt); t += Dt; }
-                f.B.Add(FuelPiece.Wood(15f, 40f, set.deadWet)); float caught = -1f, gone = -1f, dead = -1f, ember = -1f; t = 0f;
-                float bigS = 0f, steadyS = 0f, smallS = 0f;
-                while (t < 3f * 3600f && dead < 0f)
+                var at = fireAt - side * 30f; var f = Light(r, at, at + tw, night);
+                int logs1 = 0; for (float t = 0f; t < 600f && f.B.Kw < 12f; t += Dt) { if (UnlitKg(f.B) < 1f && f.B.Kw > 1.5f) { f.B.Add(FuelPiece.Wood(set.log.x, set.log.y, set.deadWet)); logs1++; } Night(r, night); r.Step(Dt); }
+                float kw0 = f.B.Kw; f.B.Add(FuelPiece.Wood(15f, 40f, set.deadWet));
+                float t2 = 0f, caught = -1f, steadyEnd = -1f, toEmber = -1f, outAt = -1f, dead = -1f, leftKg = 0f;
+                while (t2 < 3f * 3600f && dead < 0f)
                 {
-                    Night(r, night); r.Step(Dt); t += Dt;
-                    if (caught < 0f && RoundLit(f.B)) caught = t;
-                    if (caught >= 0f && gone < 0f && RoundKg(f.B) <= 0.01f) gone = t;
-                    if (f.B.Size == FireSize.Big) bigS += Dt; else if (f.B.Size == FireSize.Steady) steadyS += Dt; else if (f.B.Size == FireSize.Small) smallS += Dt;
-                    if (ember < 0f && caught >= 0f && f.B.Size < FireSize.Small) ember = t;
-                    if (!f.B.Alive) dead = t;
-                    if ((int)t % 600 == 0) yield return null;
+                    Night(r, night); r.Step(Dt); t2 += Dt;
+                    if (caught < 0f && RoundLit(f.B)) caught = t2;
+                    if (caught >= 0f && steadyEnd < 0f && f.B.Size < FireSize.Steady) steadyEnd = t2;
+                    if (caught >= 0f && toEmber < 0f && f.B.Size < FireSize.Small) toEmber = t2;
+                    if (caught >= 0f && outAt < 0f && !RoundLit(f.B)) { outAt = t2; leftKg = RoundKg(f.B); }
+                    if (!f.B.Alive) dead = t2;
+                    if ((int)t2 % 600 == 0) yield return null;
                 }
-                Log($"three logs + one round, lit and left alone: round caught at {caught:0} s, round gone after {gone / 60f:0.0} real min; " +
-                    $"big {bigS / 60f:0.0} min, steady {steadyS / 60f:0.0} min, small {smallS / 60f:0.0} min; embers at {ember / 60f:0.0} min, dead at {dead / 60f:0.0} real min");
+                Log($"one round on a steady fire ({kw0:0.0} kW after {logs1} logs), left alone: caught after {caught:0} s; steady or above until {steadyEnd / 60f:0.0} real min; " +
+                    $"embers {toEmber / 60f:0.0} min; the round went out at {outAt / 60f:0.0} min with {leftKg:0.0} kg left; dead at {dead / 60f:0.0} real min");
+            }
+
+            // 5. three logs on kindling, lit and left alone (the 19.6 min of the last measure)
+            {
+                var at = fireAt - side * 45f; var f = Light(r, at, at + tw, night);
+                for (int k = 0; k < 3; k++) f.B.Add(FuelPiece.Wood(set.log.x, set.log.y, set.deadWet));
+                float t3 = 0f, small = -1f, dead = -1f; float peak = 0f;
+                while (t3 < 3f * 3600f && dead < 0f) { Night(r, night); r.Step(Dt); t3 += Dt; peak = Mathf.Max(peak, f.B.Kw); if (small < 0f && peak > 2.5f && f.B.Size < FireSize.Small) small = t3; if (!f.B.Alive) dead = t3; if ((int)t3 % 600 == 0) yield return null; }
+                float left = f.B.WoodKg;
+                Log($"three logs on kindling, left alone: peak {peak:0.0} kW, embers at {small / 60f:0.0} min, dead at {dead / 60f:0.0} real min, {left:0.0} kg charred wood left");
             }
             End("done");
         }
