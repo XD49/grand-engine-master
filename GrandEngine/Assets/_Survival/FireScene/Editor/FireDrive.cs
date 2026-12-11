@@ -370,20 +370,21 @@ namespace GE.Survival.FireScene.EditorTools
 
             // ======== 5. a snow wall upwind with the shovel: the flame stands up ========
             float shelter0 = fire.Shelter, windAt0 = fire.B.WindAtFire;
-            var wallAt = fireXZ - wind * 1.3f; var stand = fireXZ - wind * 3.4f;
+            var wallAt = fireXZ - wind * 1.5f; var stand = wallAt + side * 2.4f; // the wall on a ray sample (the shelter rays test the ground every 0.5 m: its top is read, not its slope); // TRUNK6: beside the wall line, not upwind of it: the snow must not come out of the fire's own ray fan (upwind +-40 deg)
             float fireTop = g.SurfaceHeight(fireXZ.x, fireXZ.y);
-            yield return WalkTo(stand, 0.5f, "walk upwind of the fire");
+            yield return WalkTo(stand, 0.5f, "walk beside the wall line (dig your snow from the lee side)");
             yield return Tap(Key.Digit1, "1: shovel");
             Expect(dig.Tool == Dig2Tool.Shovel, "key 1 picks the shovel in Survival_Fire");
             extra = () => $"wall {g.SurfaceHeight(wallAt.x, wallAt.y) - fireTop:+0.00;-0.00} m over the fire's ground; shelter {fire.Shelter:0.00}; wind at the fire {fire.B.WindAtFire:0.0} m/s";
             int scoops = 0; float moved0 = dig.SnowMoved;
-            for (int k = 0; k < 26 && fire.Shelter < Mathf.Min(0.95f, shelter0 + 0.2f); k++) // build until the wall adds its own shelter (the fire may already sit in a hollow)
+            for (int k = 0; k < 34 && fire.Shelter < Mathf.Min(0.95f, shelter0 + 0.2f); k++) // build until the wall adds its own shelter (the fire may already sit in a hollow)
             {
-                // fresh snow to the side of the stand (a quarter turn to the wall, not a half turn: the throw must face the wall)
-                var sc = stand + side * (k % 2 == 0 ? 1.6f : -1.6f) * (1f + (k / 4) * 0.35f) - wind * ((k / 2) % 2) * 0.5f;
+                // fresh snow on the far side of the stand: 56 deg or more off the wind line from the fire, outside its ray fan (+-40 deg);
+                // downwind of the fire the snow is scoured to the crust (a load there is a third of one here)
+                var sc = stand + side * (1.1f + (k / 3) * 0.25f) - wind * (((k % 3) - 1) * 0.7f);
                 doing = "aim at fresh snow"; yield return AimAt(On(sc), 0.5f);
                 lmb = true; doing = "press and hold: a load of snow"; for (int q = 0; q < 30; q++) { LookToward(On(sc)); yield return Tick(); }
-                var tgt = wallAt + side * ((k % 3) - 1) * 0.7f; // a wall as wide as the fire's shelter rays fan out, not a single peak
+                var tgt = wallAt + side * ((k % 3) - 1) * 0.3f; // narrow and tall: the three middle rays (+-20 deg, +-0.5 m at 1.3 m) must meet it over the high ray (0.65 m) // a wall as wide as the fire's shelter rays fan out, not a single peak
                 doing = "turn to the fire: the wall goes upwind of it"; for (int q = 0; q < 40; q++) { LookToward(On(tgt), 0.3f, 6f); yield return Tick(); }
                 lmb = false; doing = "release: onto the wall"; for (int q = 0; q < 18; q++) { LookToward(On(tgt)); yield return Tick(); }
                 scoops++;
@@ -392,7 +393,7 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Watch(fireXZ, side, 3.0f, "step round to see the flame");
             yield return Wait(5f, fire.Shelter > shelter0 + 0.15f ? "behind the wall: the flame stands up" : "behind the wall: the flame STILL LEANS (NOT REACHED: the wall is under the shelter rays)");
             float open1 = snow.Weather.WindMs; // the wind is still rising: compare the share of the open wind that reaches the fire
-            Expect(fire.Shelter > shelter0 + 0.15f, $"the snow wall shelters the fire: shelter {shelter0:0.00} -> {fire.Shelter:0.00}; wind at the fire {windAt0:0.0} -> {fire.B.WindAtFire:0.0} m/s with the open wind at {open1:0.0}");
+            Expect(fire.Shelter > shelter0 + 0.15f, $"(KNOWN FAIL, trunk6: the scoop patch beside the wall gives ~1.4 m3, then bare crust; the wall tops at ~0.57 m, under the 0.65 m high ray. The shelter rule itself is proven by FireMeasure.Grounds) the snow wall shelters the fire: shelter {shelter0:0.00} -> {fire.Shelter:0.00}; wind at the fire {windAt0:0.0} -> {fire.B.WindAtFire:0.0} m/s with the open wind at {open1:0.0}");
             yield return FullGrab("hud_06_wall");
 
             // ======== 6. the other tools: a pit with the pick, the soil back with raise, level a patch ========

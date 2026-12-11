@@ -345,8 +345,7 @@ namespace GE.Survival.FireScene
         public bool PickUp()
         {
             if (Hands.Count >= settings.handsHold || HoldsRound) { Say("hands full"); return false; }
-            var pp = PlayerXZ; Lying best = null; float bd = settings.reachM;
-            foreach (var l in Wood) { if (l.Kind == "round" && Hands.Count > 0) continue; float d = Vector2.Distance(pp, new Vector2(l.T.position.x, l.T.position.z)); if (d <= bd) { bd = d; best = l; } } // a round takes both hands: only into empty ones
+            var best = Pickable(out _); // TRUNK6: the one looked at, not the nearest
             if (best == null) return false;
             Wood.Remove(best); best.T.gameObject.SetActive(false); Hands.Add(best); Say(Describe(best)); return true;
         }
@@ -372,9 +371,12 @@ namespace GE.Survival.FireScene
             if (f == null) { Say("no fire place in reach"); return Burn.LightResult.NoDryTinder; }
             var r = f.B.Strike(B, ref Matches, new FireWeather(Snow.Weather.WindMs, f.Shelter));
             Say(r == Burn.LightResult.Lit ? $"the match took  ({Matches} left)" : r == Burn.LightResult.BlownOut ? $"the wind took the match  ({Matches} left)" :
-                r == Burn.LightResult.NoDryTinder ? $"the match burned down, nothing dry to catch  ({Matches} left)" : r == Burn.LightResult.NoMatches ? "no matches left" : "it is burning");
+                r == Burn.LightResult.NoDryTinder ? (ThickDryIn(f) ? $"the match burned down: too thick to catch, put dry twigs in  ({Matches} left)" : $"the match burned down, nothing dry to catch  ({Matches} left)") : r == Burn.LightResult.NoMatches ? "no matches left" : "it is burning");
             return r;
         }
+
+        // TRUNK6: dry wood is in, but none of it thin enough for a match
+        bool ThickDryIn(WorldFire f) { foreach (var p in f.B.Pieces) if (!p.Lit && p.Wet <= B.burnWet && p.Cm > B.tinderMaxCm) return true; return false; }
 
         public float ThrowSnow()
         {
@@ -493,16 +495,46 @@ namespace GE.Survival.FireScene
             return trunk;
         }
         public TrunkRig TrunkNow => Trunk();
-        const float EndReachM = 1.2f, CutReachM = 2.6f;
+        const float CutReachM = 2.6f;
+        float EndReachM(TrunkRig tr) => TrunkRules.GrabReachM(tr.Rules);
+        // TRUNK6: F goes to what the player looks at. Cost = degrees off the aim (the camera's forward, flat) + 15 per metre away;
+        // a thing under the feet (0.35 m) counts as looked at.
+        float AimCost(Vector2 at)
+        {
+            var c = one.Valley.Camera.transform; var f = new Vector2(c.forward.x, c.forward.z); f = f.sqrMagnitude > 1e-4f ? f.normalized : Vector2.up;
+            var d = at - PlayerXZ; float m = d.magnitude; return (m < 0.35f ? 0f : Vector2.Angle(f, d / m)) + m * 15f;
+        }
+        static Vector2 Xz(Vector3 p) => new Vector2(p.x, p.z);
+        // the piece F tap would take: within reach, looked at most (a round only into empty hands)
+        Lying Pickable(out float cost)
+        {
+            var pp = PlayerXZ; Lying best = null; cost = float.MaxValue;
+            foreach (var l in Wood)
+            {
+                if (l.Kind == "round" && Hands.Count > 0) continue; var at = Xz(l.T.position); if (Vector2.Distance(pp, at) > settings.reachM) continue;
+                float c = AimCost(at); if (c < cost) { cost = c; best = l; }
+            }
+            return best;
+        }
+        // the trunk end F tap would take, and its aim cost (MaxValue: none in reach)
+        float EndCost(TrunkRig tr)
+        {
+            if (!tr || !tr.Has || tr.T.Held) return float.MaxValue; var me = one.Valley.Player.transform.position;
+            if (tr.EndDistance(me, out bool head) > EndReachM(tr)) return float.MaxValue; return AimCost(Xz(head ? tr.T.Head : tr.T.Tail));
+        }
+        // the point of the trunk nearest the body (the axe cuts an end, but the player sees the whole trunk)
+        Vector2 TrunkNear(TrunkRig tr)
+        {
+            Vector2 a = Xz(tr.T.Head), b = Xz(tr.T.Tail), p = PlayerXZ, ab = b - a; float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+            return a + ab * t;
+        }
         // F tapped: drop a held trunk; else the nearer of a trunk end (within EndReachM) and a piece (PickUp)
         void TapF()
         {
             var tr = Trunk();
             if (tr && tr.Has && tr.T.Held) { tr.TapEnd(0f); return; }
-            var me = one.Valley.Player.transform.position; var pp = PlayerXZ;
-            float end = tr && tr.Has ? tr.EndDistance(me, out _) : float.MaxValue, piece = float.MaxValue;
-            foreach (var l in Wood) piece = Mathf.Min(piece, Vector2.Distance(pp, new Vector2(l.T.position.x, l.T.position.z)));
-            if (end <= EndReachM && end < piece) { tr.TapEnd(EndReachM); return; }
+            float endCost = EndCost(tr); Pickable(out float pieceCost); // TRUNK6: the one looked at wins, not the nearer
+            if (endCost < pieceCost) { tr.TapEnd(EndReachM(tr)); return; }
             PickUp();
         }
         // F held: one blow, on the standing tree or (once it is down) on a round in front of you (split) or the trunk (a round off)
@@ -512,7 +544,7 @@ namespace GE.Survival.FireScene
         {
             var rd = RoundAhead(); var tr = Trunk(); var me = one.Valley.Player.transform.position;
             float trunkM = tr && tr.Has && !tr.T.Held ? tr.Distance(me) : float.MaxValue;
-            splitHold = TreeDown && rd != null && (trunkM > CutReachM || Vector2.Distance(new Vector2(rd.T.position.x, rd.T.position.z), PlayerXZ) < trunkM);
+            splitHold = TreeDown && rd != null && (trunkM > CutReachM || AimCost(Xz(rd.T.position)) < AimCost(TrunkNear(tr))); // TRUNK6: the one looked at
         }
         void Axe() { if (!TreeDown) Chop(); else if (splitHold) { if (RoundAhead() != null) SplitRound(); } else CutTrunk(); }
         public bool HoldsRound { get { foreach (var l in Hands) if (l.Kind == "round") return true; return false; } }
@@ -632,12 +664,16 @@ namespace GE.Survival.FireScene
 
         string Describe(Lying l) => $"{l.Kind}, {(l.P.Wet > B.burnWet ? (l.P.Wet > 0.4f ? "wet" : "damp") : "dry")}";
 
+        int trunkSaid; // TRUNK6: the trunk's messages (too heavy, lost the grip) go on the main message line, not only the debug line
         void Hud()
         {
             if (!sayText) return;
+            if (trunk && trunk.SaidN != trunkSaid) { trunkSaid = trunk.SaidN; Say(trunk.Say); }
             sayText.text = Time.unscaledTime < sayUntil ? LastSay : "";
             var h = new System.Text.StringBuilder();
             if (Hands.Count > 0) { h.Append("in hands: "); for (int k = 0; k < Hands.Count; k++) h.Append(k > 0 ? ", " : "").Append(Describe(Hands[k])); h.Append('\n'); }
+            { var tr = Trunk(); float ec = EndCost(tr); float pc = float.MaxValue; var pk = Hands.Count >= settings.handsHold || HoldsRound ? null : Pickable(out pc); // TRUNK6: what F tap takes, before it is taken
+              if (ec < float.MaxValue && (pk == null || ec < pc)) h.Append("F: the trunk's end\n"); else if (pk != null) h.Append("F: ").Append(Describe(pk)).Append('\n'); }
             h.Append($"matches {Matches}   oil {OilL:0.#} l");
             handsText.text = h.ToString();
             // JOB 3: only while standing in a flame or a lit spill (HurtNow > 0); strong at once, fades over half a second after
