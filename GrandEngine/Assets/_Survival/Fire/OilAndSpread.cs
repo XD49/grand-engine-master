@@ -47,11 +47,18 @@ namespace GE.Survival.Fire
         public static float Reaching(BurnSettings s, float kw, float d) => kw / (1f + (d / Mathf.Max(0.01f, s.spreadHalfM)) * (d / Mathf.Max(0.01f, s.spreadHalfM)));
 
         // A neighbour catches only when it is dry (or oiled) and enough of the fire reaches it for its thickness
-        public static bool Catches(BurnSettings s, float sourceKw, float distance, in FuelPiece p)
+        // FIRE-PLAY-1b (director 12-11: "if the twig is going to catch fire and be put out by the wind right away, it should never
+        // catch fire in the first place"): catching by spread and staying alight are ONE test with the same inputs. The heat that
+        // HOLDS at a spot is what reaches it from the fires near by less what the wind there carries away (the same kW per m/s a
+        // fire loses); a burning side fire counts that same held heat as its Burn.NearKw in its keep-alight test. So a piece that
+        // catches from a neighbour stays alight while the neighbour holds, and one the wind would put out never catches (it dries).
+        public static float HeldKw(BurnSettings s, float reachingKw, float windMs) => Mathf.Max(0f, reachingKw - s.windLossKwPerMs * Mathf.Max(0f, windMs));
+        public static bool CatchesFrom(BurnSettings s, float heldKw, in FuelPiece p)
         {
             if (p.Wet > s.burnWet && p.OilL <= 0f) return false;
-            return Reaching(s, sourceKw, distance) >= s.igniteKwPerCm * Mathf.Max(0.05f, p.Cm) * (p.OilL > 0f ? 0.25f : 1f);
+            return heldKw >= s.igniteKwPerCm * Mathf.Max(0.05f, p.Cm) * (p.OilL > 0f ? 0.25f : 1f);
         }
+        public static bool Catches(BurnSettings s, float sourceKw, float distance, in FuelPiece p, float windMs = 0f) => CatchesFrom(s, HeldKw(s, Reaching(s, sourceKw, distance), windMs), p);
 
         // A bullet never lights oil by itself. A shot that strikes metal or stone may throw a spark (roll01 = the caller's random 0..1).
         public static bool ShotSparks(BurnSettings s, Surface hit, float roll01)
