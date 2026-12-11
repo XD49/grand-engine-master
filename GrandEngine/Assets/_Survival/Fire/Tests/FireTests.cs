@@ -208,6 +208,21 @@ namespace GE.Survival.Fire.Tests
             Assert.Less(t, 3600f, "a log burns through within a game hour on x48");
         }
 
+        // director 12-11: a big round (15 kg, 40 cm across) catches only in an established fire. The existing rule covers it:
+        // a piece catches when the fire's kW + its coals' kW reach igniteKwPerCm x its thickness (0.6 x 40 = 24 kW: a big fire)
+        [Test]
+        public void ABigRoundCatchesOnlyInAnEstablishedFire()
+        {
+            var round = FuelPiece.Wood(15f, 40f, 0.12f);
+            var bare = new Burn(Vector2.zero, true); bare.Add(round); int m = 2;
+            Assert.AreEqual(Burn.LightResult.NoDryTinder, bare.Strike(S, ref m, Calm), "a match does not light a round");
+            foreach (var (kw, catches) in new[] { (1f, false), (5f, false), (15f, false), (30f, true) })
+            {
+                var f = new Burn(Vector2.zero, true); f.Add(round); f.Kw = kw; f.CoalsKg = 0.3f; f.Step(S, 0.1f, Calm);
+                Assert.AreEqual(catches, f.Pieces[0].Lit, $"a round on a {kw} kW fire {(catches ? "catches" : "does not catch")}");
+            }
+        }
+
         // a big fire: the campfire with 3 more logs, burning 20 min in calm
         static Burn BigFire()
         {

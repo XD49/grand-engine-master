@@ -103,9 +103,9 @@ namespace GE.Survival.Haul.Tests
                 ("195 kg, 40 cm powder, flat",                 Feel(6f, 0.16f, 0f, 0.4f, 0f, right),    0f, 0.02f),    // static 330 N: stuck
                 ("195 kg, 4 cm loose, down 6 deg",             Feel(6f, 0.16f, 6f, 0.04f, 0.2f, left),  0.30f, 0.80f),
                 ("the dead tree, 355 kg (7 m x 40 cm), packed", Feel(7f, 0.20f, 0f, 0f, 0.3f, right),  0f, 0.02f),    // static 363 N: cut it first
-                ("after 3 rounds, 279 kg (5.5 m), packed",     Feel(5.5f, 0.20f, 0f, 0f, 0.3f, right), 0.22f, 0.32f), // static 265: just moves
-                ("after 3 rounds, 279 kg, 4 cm loose",         Feel(5.5f, 0.20f, 0f, 0.04f, 0.2f, right), 0f, 0.02f), // static 345: stuck
-                ("after 5 rounds, 228 kg (4.5 m), 4 cm loose", Feel(4.5f, 0.20f, 0f, 0.04f, 0.2f, right), 0.25f, 0.36f), // static 261: moves
+                ("1.5 m cut off, 279 kg (5.5 m), packed",      Feel(5.5f, 0.20f, 0f, 0f, 0.3f, right), 0.22f, 0.32f), // static 265: just moves
+                ("1.5 m cut off, 279 kg, 4 cm loose",          Feel(5.5f, 0.20f, 0f, 0.04f, 0.2f, right), 0f, 0.02f), // static 345: stuck
+                ("2.5 m cut off, 228 kg (4.5 m), 4 cm loose", Feel(4.5f, 0.20f, 0f, 0.04f, 0.2f, right), 0.25f, 0.36f), // static 261: moves
             };
             var sb = new System.Text.StringBuilder("TRUNK feel table (m/s):\n"); bool ok = true;
             foreach (var row in rows) { bool inside = row.v >= row.lo && row.v <= row.hi; ok &= inside; sb.AppendLine($"{(inside ? "ok  " : "OFF ")} {row.what,-38} {row.v:0.00}   (target {row.lo:0.00}-{row.hi:0.00})"); }

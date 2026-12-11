@@ -21,7 +21,7 @@ namespace GE.Survival.Haul
         [Tooltip("Dry wood per m3 of trunk, kg. Spruce: specific gravity 0.35-0.36 (USDA Wood Handbook); its water comes on top by its wetness")] public float dryKgM3 = 360f;
         [Tooltip("Water / dry wood of the debug trunk (a dead standing tree: the fire scene's deadWet)")] public float spawnWet = 0.12f;
         [Header("The axe on a lying trunk")]
-        [Tooltip("One round cut off an end, m")] public float cutM = 0.5f;
+        [Tooltip("One round cut off an end, m (0.33 m of the 0.40 m dead tree = about 15 kg dry: one round, one load in the hands)")] public float cutM = 0.33f;
         [Tooltip("Axe blows per cut")] [Min(1)] public int blowsPerCut = 4;
         [Tooltip("A rest shorter than this goes with the last round, m")] public float minLengthM = 0.6f;
         [Tooltip("F: released before this it is a tap (pick up, grab or drop an end); held past it the axe swings, s")] public float holdS = 0.3f;
