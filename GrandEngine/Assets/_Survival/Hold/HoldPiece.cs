@@ -15,6 +15,7 @@ namespace GE.Survival.Hold
         public float ReleasedAt = -99f;    // Time.time of the last release
         public float QuietS;               // seconds below the sleep speeds (rest mode b freezes after a while)
         public int SettleTries;            // HOLD-A2: rule-pose tries since it was last let go
+        public bool Flying;                // HOLD-A3: thrown (or let go fast) and not yet down: its first touch of the ground bites
 
         public Rigidbody Body { get; private set; }
         public CapsuleCollider Col { get; private set; }
@@ -53,7 +54,10 @@ namespace GE.Survival.Hold
         // wood on frozen ground / packed snow: slides at 0.35, starts at 0.5 (PhysX default 0.6 / 0.6 held a dragged trunk too hard)
         static PhysicsMaterial wood;
         public const float FreeAngularDamping = 2f;
-        public static PhysicsMaterial Wood => wood ? wood : wood = new PhysicsMaterial("hold wood") { dynamicFriction = 0.35f, staticFriction = 0.5f, bounciness = 0.05f, frictionCombine = PhysicsMaterialCombine.Average };
+        // HOLD-A3: a held piece slides over others (the hands guide it; at the wood's own grip it snagged on a stack it brushed)
+        static PhysicsMaterial heldWood;
+        public static PhysicsMaterial HeldWood => heldWood ? heldWood : heldWood = new PhysicsMaterial("hold wood (held)") { dynamicFriction = 0.15f, staticFriction = 0.15f, bounciness = 0.05f, frictionCombine = PhysicsMaterialCombine.Minimum };
+        public static PhysicsMaterial Wood => wood ? wood : wood = new PhysicsMaterial("hold wood") { dynamicFriction = 0.6f, staticFriction = 0.8f, bounciness = 0.05f, frictionCombine = PhysicsMaterialCombine.Average };
 
         // the radius a round piece of wood of this length and mass has (pure; tested)
         public static float RadiusFor(float lengthM, float massKg, float woodKgM3) => Mathf.Sqrt(massKg / Mathf.Max(1f, woodKgM3) / (Mathf.PI * Mathf.Max(0.01f, lengthM)));
