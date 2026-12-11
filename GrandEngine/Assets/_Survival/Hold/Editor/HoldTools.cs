@@ -24,7 +24,7 @@ namespace GE.Survival.Hold.EditorTools
         public const string ScenePath = Root + "/Scenes/Survival_Hold.unity";
         const string OneDir = Root + "/One/Settings";
         const string Frames = "Logs/hold_frames/";
-        const string Stills = "../reports/playtest/2026-12-12_hold2/";
+        const string Stills = "../reports/playtest/2026-12-12_hold3/";
         const int Wd = 1280, Ht = 720, Band = 120;
 
         [MenuItem("Survival/Make HOLD-A scene Survival_Hold")]
@@ -224,7 +224,17 @@ namespace GE.Survival.Hold.EditorTools
             float gap = Vector3.Distance(m.GripPoint, r.Hand); maxGap = Mathf.Max(maxGap, gap); gapFrames++;
             maxSpin = Mathf.Max(maxSpin, Vector3.ProjectOnPlane(m.Piece.Body.angularVelocity, m.Piece.Axis).magnitude); maxRoll = Mathf.Max(maxRoll, Mathf.Abs(Vector3.Dot(m.Piece.Body.angularVelocity, m.Piece.Axis))); maxPullLift = Mathf.Max(maxPullLift, m.LiftKg);
             var eye = r.Cam.transform.position; if (Vector3.Distance(m.Piece.NearestOnAxis(eye), eye) <= m.Piece.RadiusM + 0.35f) seenCam++;
+            // HOLD-A3 torch: the angle off the hand's line, how high the far end stays, and frames any part is on the ground
+            var ph = r.PhysicsMover; var pc = m.Piece; var fg = (IFirmGround)r.One.Valley.Ground;
+            float ca = pc.A.y - pc.RadiusM - fg.FirmHeight(pc.A.x, pc.A.z), cb = pc.B.y - pc.RadiusM - fg.FirmHeight(pc.B.x, pc.B.z);
+            bool aFar = Vector3.Distance(pc.A, m.GripPoint) > Vector3.Distance(pc.B, m.GripPoint);
+            farClearMin = Mathf.Min(farClearMin, aFar ? ca : cb); if (Mathf.Min(ca, cb) < 0.03f) groundFrames++;
+            if (ph != null && ph.Torch) { torchErrMax = Mathf.Max(torchErrMax, ph.TorchErrDeg); torchErrSum += ph.TorchErrDeg; torchN++; }
         }
+        static float torchErrMax, torchErrSum, farClearMin = 9f; static int torchN, groundFrames;
+        static void ResetTorch() { torchErrMax = 0f; torchErrSum = 0f; torchN = 0; farClearMin = 9f; groundFrames = 0; }
+        static string TorchStats() => torchN == 0 ? "NOT held as a torch" : $"torch: off the hand's line mean {torchErrSum / torchN:0} deg, max {torchErrMax:0} deg; far end at least {farClearMin:0.00} m above the ground; frames on the ground {groundFrames}";
+        static bool TorchOk() => torchN > 0 && torchErrMax < 25f && groundFrames == 0 && maxSpin < 4f;
         static string Watched() => $"grip gap max {maxGap:0.00} m, tumble max {maxSpin:0.0} rad/s, roll about its own axis max {maxRoll:0.0} rad/s, lifted max {maxPullLift:0} kg, walker pops {Mathf.Max(0f, walkerPop):0.000} m, camera inside {seenCam} frames";
 
         static HoldPiece Piece(string kind) { foreach (var p in R.Pieces) if (p.Kind == kind) return p; return null; }
@@ -259,6 +269,12 @@ namespace GE.Survival.Hold.EditorTools
             doing = what; yield return FaceFromWalker(Vector3.Lerp(p.A, p.B, along)); yield return AimAt(Vector3.Lerp(p.A, p.B, along), 1.2f);
         }
         // take the piece at a share of its length from A (0 = end A, 0.5 = the middle)
+        // walking with something held, a player looks ahead (looking down is how a held piece is set down)
+        static IEnumerator LookAhead()
+        {
+            var f = R.One.Valley.Camera.transform.forward; f.y = 0f; f.Normalize();
+            yield return AimAt(R.Player.transform.position + f * 10f + Vector3.up * 1.6f, 0.5f);
+        }
         static IEnumerator TakeAt(HoldPiece p, float along, string what)
         {
             yield return ApproachAndAim(p, along, what);
@@ -314,10 +330,22 @@ namespace GE.Survival.Hold.EditorTools
                 yield return TakeAt(p, endAlong, "the " + kind + " by its end");
                 if (R.Mover.Piece != p) continue;
                 yield return Idle(0.6f);
-                doing = "walk a circle holding the " + kind + " by its end"; keys.Add(Key.W); maxRoll = 0f;
+                bool torch = kind == "stick" || kind == "branch";
+                if (torch)
+                {
+                    yield return LookAhead();
+                    doing = "walk straight holding the " + kind + " like a torch"; ResetWatch(); ResetTorch(); keys.Add(Key.W);
+                    for (int k = 0; k < 75; k++) { Watch(); yield return Tick(); }
+                    Log($"{kind} by its end, walking straight: {TorchStats()}; {Watched()}");
+                    Expect(TorchOk(), $"the {kind} carried like a torch, walking");
+                    if (kind == "stick") yield return FullGrab("08_stick_torch_walking");
+                    ResetTorch();
+                }
+                doing = "walk a circle holding the " + kind + " by its end"; keys.Add(Key.W); ResetWatch();
                 for (int k = 0; k < 150; k++) { Turn(2.4f); Watch(); yield return Tick(); }
                 keys.Remove(Key.W);
-                Log($"{kind} by its end, walked a circle: lifted {R.Mover.LiftKg:0.##} of {p.Mass:0.##} kg; {Watched()}");
+                Log($"{kind} by its end, walked a circle (72 deg/s): lifted {R.Mover.LiftKg:0.##} of {p.Mass:0.##} kg; {(torch ? TorchStats() + "; " : "")}{Watched()}");
+                if (torch) Expect(TorchOk(), $"the {kind} carried like a torch, turning");
                 if (kind == "branch") yield return FullGrab("02_branch_end_circle");
                 yield return Tap(Key.F, "F: let go of the " + kind);
                 yield return Idle(1.5f);
@@ -342,7 +370,8 @@ namespace GE.Survival.Hold.EditorTools
                 }
                 var flew = p.transform.position - hand0; flew.y = 0f;
                 Expect(R.Mover.Piece == null, $"G threw the {kind}");
-                string row = $"{kind,-7} {p.Mass,6:0.##} kg   leaves at {v.magnitude,4:0.0} m/s, {up,3:0} deg up   comes down {first,4:0.0} m out, stops {flew.magnitude,4:0.0} m from the hand";
+                string row = $"{kind,-7} {p.Mass,6:0.##} kg   leaves at {v.magnitude,4:0.0} m/s, {up,3:0} deg up   comes down {first,4:0.0} m out, stops {flew.magnitude,4:0.0} m from the hand ({flew.magnitude - first:+0.0;-0.0} m after it came down)";
+                Expect(first > 0f && flew.magnitude - first < 1.2f, $"the thrown {kind} stops within about 1 m of where it came down");
                 flights.Add(row); Log("thrown: " + row);
             }
             Log("throw table (G, the same arm energy for every piece):"); foreach (var row in flights) Log("   " + row);
@@ -361,10 +390,13 @@ namespace GE.Survival.Hold.EditorTools
                     yield return Drag(tr, new Vector2(R.At(u0, 31.0f).x, 31.0f), "drag the trunk 10 m straight", "10_trunk_drag_straight");
                     yield return Drag(tr, new Vector2(R.At(1.5f, 31.0f).x, 31.0f), "turn 90 deg and drag it 6.8 m", "11_trunk_drag_turned");
                     yield return Drag(tr, new Vector2(R.At(1.5f, HoldRig.UpZ0 + 4.5f).x, HoldRig.UpZ0 + 4.5f), "drag it up the 20 deg ramp", "12_trunk_up_ramp");
+                    var tr0 = tr.transform.position;
                     yield return Tap(Key.F, "F: let go of the trunk"); yield return Idle(1.5f);
                     // (let go on the ramp it may slide a little: wait for it to stop before going for its middle)
-                    var tr0 = tr.transform.position; float stopBy = Time.time + 8f; while (Time.time < stopBy && !tr.Asleep && !tr.Frozen) yield return Tick();
-                    Log($"trunk let go on the ramp: slid {Vector3.Distance(tr0, tr.transform.position):0.00} m more before it stopped, at rest {tr.Asleep || tr.Frozen}");
+                    float stopBy = Time.time + 8f; while (Time.time < stopBy && !tr.Asleep && !tr.Frozen) yield return Tick();
+                    float slid = Vector3.Distance(tr0, tr.transform.position);
+                    Log($"trunk let go on the ramp: slid {slid:0.00} m more before it stopped, at rest {tr.Asleep || tr.Frozen}");
+                    Expect(slid < 0.5f && (tr.Asleep || tr.Frozen), "the trunk let go on the ramp stays where it was let go");
                     // by its middle: too heavy to lift there
                     yield return TakeAt(tr, 0.5f, "the trunk in the middle");
                     if (R.Mover.Piece == tr)
@@ -377,27 +409,32 @@ namespace GE.Survival.Hold.EditorTools
                 }
             }
 
-            // 3. the branch up the ramp, over the top, down into the snow
-            var br = Piece("branch");
-            if (br)
+            // 3. the stick and the branch carried like torches (by an end) up the ramp, over the top, down into the snow
+            foreach (var kind in new[] { "stick", "branch" })
             {
-                yield return TakeAt(br, 0.5f, "the branch to carry up the slope");
-                if (R.Mover.Piece == br)
-                {
-                    ResetWatch();
-                    yield return WalkTo(new Vector2(R.At(0f, HoldRig.TopZ0 + 1f).x, HoldRig.TopZ0 + 1f), 0.6f, "up the 20 deg slope with the branch", 40f);
-                    Expect(arrived, "up the slope carrying the branch");
-                    yield return FullGrab("04_branch_on_slope_top");
-                    yield return WalkTo(new Vector2(R.At(0f, HoldRig.SnowZ0 + 4f).x, HoldRig.SnowZ0 + 4f), 0.6f, "down and into the knee-deep snow", 40f);
-                    Expect(arrived, "into the snow carrying the branch");
-                    Log($"branch carried up the slope and into the snow: {Watched()}");
-                    yield return Tap(Key.F, "F: drop the branch on the snow");
-                    yield return Idle(3f);
-                    var g = R.One.Valley.Ground; var bp = br.transform.position;
-                    Log($"branch dropped on the snow: its bottom {bp.y - br.RadiusM:0.00}, snow top {g.SurfaceHeight(bp.x, bp.z):0.00}, firm {((IFirmGround)g).FirmHeight(bp.x, bp.z):0.00} (sinks to the firm: the loose snow is not in the collider)");
-                    yield return FullGrab("05_branch_rests_in_snow");
-                    yield return WalkTo(new Vector2(R.At(0f, HoldRig.PadZ1 - 3f).x, HoldRig.PadZ1 - 3f), 0.8f, "back over the ramp to the pad", 60f);
-                }
+                var br = Piece(kind); if (!br) continue;
+                float es = Mathf.Min(0.08f / br.LengthM, 0.2f);
+                float ea = Vector3.Distance(br.A, R.Player.transform.position) < Vector3.Distance(br.B, R.Player.transform.position) ? es : 1f - es;
+                yield return TakeAt(br, ea, $"the {kind} by its end, to carry up the slope");
+                if (R.Mover.Piece != br) continue;
+                yield return Idle(0.6f); yield return LookAhead();
+                ResetWatch(); ResetTorch();
+                yield return WalkTo(new Vector2(R.At(0f, HoldRig.TopZ0 + 1f).x, HoldRig.TopZ0 + 1f), 0.6f, $"up the 20 deg slope with the {kind} like a torch", 40f);
+                Expect(arrived, $"up the slope carrying the {kind}");
+                Log($"{kind} like a torch up the 20 deg slope: {TorchStats()}; {Watched()}");
+                Expect(TorchOk(), $"the {kind} carried like a torch, up the slope");
+                yield return FullGrab($"04_{kind}_torch_slope");
+                ResetWatch(); ResetTorch();
+                yield return WalkTo(new Vector2(R.At(0f, HoldRig.SnowZ0 + 4f).x, HoldRig.SnowZ0 + 4f), 0.6f, $"down and into the knee-deep snow with the {kind}", 40f);
+                Expect(arrived, $"into the snow carrying the {kind}");
+                Log($"{kind} like a torch down and into the knee-deep snow: {TorchStats()}; {Watched()}");
+                Expect(TorchOk(), $"the {kind} carried like a torch, in the snow");
+                yield return FullGrab($"05_{kind}_torch_snow");
+                yield return Tap(Key.F, $"F: drop the {kind} on the snow");
+                yield return Idle(3f);
+                var g = R.One.Valley.Ground; var bp = br.transform.position;
+                Log($"{kind} dropped on the snow: its bottom {bp.y - br.RadiusM:0.00}, snow top {g.SurfaceHeight(bp.x, bp.z):0.00}, firm {((IFirmGround)g).FirmHeight(bp.x, bp.z):0.00} (sinks to the firm: the loose snow is not in the collider)");
+                yield return WalkTo(new Vector2(R.At(0f, HoldRig.PadZ1 - 3f).x, HoldRig.PadZ1 - 3f), 0.8f, "back over the ramp to the pad", 60f);
             }
 
             // 4. a six-piece stack by hand in rest (b): two logs side by side, two branches across them, two sticks across those
@@ -454,7 +491,8 @@ namespace GE.Survival.Hold.EditorTools
             doing = what; float miss = 9f;
             for (int k = 0; k < 360; k++)
             {
-                var at = R.HasGhost ? R.GhostPos : p.transform.position;
+                // (steered by the piece itself: the ghost can jump while it looks for what will hold it)
+                var at = p.transform.position;
                 var err = Flat(spot - at); miss = err.magnitude;
                 var fw = Flat(R.One.Valley.Camera.transform.forward).normalized; var sd = Vector3.Cross(Vector3.up, fw);
                 float ef = Vector3.Dot(err, fw), es = Vector3.Dot(err, sd);
@@ -468,7 +506,7 @@ namespace GE.Survival.Hold.EditorTools
             foreach (var key in new[] { Key.W, Key.A, Key.S, Key.D }) keys.Remove(key);
             yield return Idle(0.8f);
             var at2 = R.HasGhost ? R.GhostPos : p.transform.position;
-            Log($"  over the spot: {(R.HasGhost ? "ghost" : "the piece (no ghost: nothing under it, it drops)")} {Vector3.Distance(Flat(at2), Flat(spot)):0.00} m from it");
+            Log($"  over the spot: {(R.HasGhost ? "ghost" : $"the piece (no ghost: {R.NoGhostWhy}; it drops)")} {Vector3.Distance(Flat(at2), Flat(spot)):0.00} m from it");
             yield return Tap(Key.F, "F: " + what); yield return Idle(1.2f);
         }
 
@@ -487,7 +525,7 @@ namespace GE.Survival.Hold.EditorTools
                 ("pile stick",  spot - zf * 0.35f, zf),   // along u, across the branches
                 ("pile stick",  spot + zf * 0.35f, zf),
             };
-            int n = 0;
+            int n = 0; var meant = new Dictionary<HoldPiece, Vector3>();
             foreach (var step in plan)
             {
                 HoldPiece p = null; foreach (var q in R.Pieces) if (q.Kind == step.kind && !placed.ContainsKey(q) && !q.Held) { p = q; break; }
@@ -495,7 +533,7 @@ namespace GE.Survival.Hold.EditorTools
                 yield return TakeAt(p, 0.5f, $"stack piece {n + 1}: the {step.kind}");
                 if (R.Mover.Piece != p) continue;
                 yield return PutAt(p, step.at, step.face, $"put the {step.kind} on the stack");
-                n++; placed[p] = p.transform.position;
+                n++; placed[p] = p.transform.position; meant[p] = step.at;
                 Log($"  put the {step.kind}: {Vector3.Distance(Flat(p.transform.position), Flat(step.at)):0.00} m from where it was meant, bottom {p.transform.position.y - p.RadiusM - spot.y:0.00} m up, level {(90f - Vector3.Angle(p.Axis, Vector3.up)):0.0} deg off, frozen {p.Frozen} ({R.LastSay})");
                 if (n == 4) yield return FullGrab("06_stack_two_layers");
             }
@@ -503,10 +541,10 @@ namespace GE.Survival.Hold.EditorTools
             yield return FullGrab("07_stack_by_hand");
             // the layers: the pieces' bottoms grouped by height
             var bottoms = new List<float>(); int near = 0, frozen = 0, moved = 0;
-            foreach (var q in placed.Keys) { bottoms.Add(q.transform.position.y - q.RadiusM - spot.y); if (Vector3.Distance(Flat(q.transform.position), Flat(spot)) < 1.2f) near++; if (q.Frozen) frozen++; }
+            foreach (var q in placed.Keys) { bottoms.Add(q.transform.position.y - q.RadiusM - spot.y); if (Vector3.Distance(Flat(q.transform.position), Flat(meant[q])) < 0.3f) near++; if (q.Frozen) frozen++; }
             foreach (var kv in placed) if (Vector3.Distance(kv.Key.transform.position, kv.Value) > 0.05f) moved++;
             bottoms.Sort(); int layers = 0; float lastB = -9f; foreach (var b in bottoms) { if (b > lastB + 0.04f) layers++; lastB = b; }
-            Expect(n == 6 && near == 6 && layers >= 2 && moved == 0, $"stack by hand, rest (b): {n} put, {near} on the spot, {layers} layers (bottoms {string.Join(" ", bottoms.ConvertAll(b => b.ToString("0.00")))} m), frozen {frozen}, moved after being put {moved}");
+            Expect(n == 6 && near == 6 && layers >= 3 && moved == 0, $"stack by hand, rest (b): {n} put, {near} within 0.3 m of where meant, {layers} layers (bottoms {string.Join(" ", bottoms.ConvertAll(b => b.ToString("0.00")))} m), frozen {frozen}, moved after being put {moved}");
             placed.Clear();
         }
 

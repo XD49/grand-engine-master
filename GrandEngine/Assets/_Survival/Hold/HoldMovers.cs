@@ -45,6 +45,14 @@ namespace GE.Survival.Hold
         public float throwJ = 55f;
         [Tooltip("the arms' own moving mass in a throw, kg (why a twig does not leave at 100 m/s)")]
         public float armKg = 2f;
+        [Tooltip("HOLD-A3: a piece lighter than this, taken near an end, is carried like a torch: the hand holds its angle, kg")]
+        public float torchMaxKg = 4f;
+        [Tooltip("torch: the far end this far above level, deg, and this far out from straight ahead, deg")]
+        public float torchUpDeg = 35f, torchOutDeg = 10f;
+        [Tooltip("torch: how stiffly the hand holds the angle, Hz, and the strongest twist, N m")]
+        public float torchHz = 2.5f, torchMaxNm = 45f;
+        [Tooltip("torch: how fast the far end follows a turn of the body, deg/s (it swings a little behind)")]
+        public float torchTurnDeg = 220f;
         [Tooltip("a piece heavier than this is dragged at the side, not carried in front, kg")]
         public float dragFromKg = 40f;
         [Tooltip("drag: the pull at which the walk is halved, N (speed share = 1 / (1 + pull / this))")]
@@ -71,6 +79,15 @@ namespace GE.Survival.Hold
         public float HandYaw = float.NaN;
         public bool Slipped { get; private set; }
         public Vector3 GripPoint => Piece ? Piece.transform.TransformPoint(local) : Vector3.zero;
+        // HOLD-A3: carried like a torch (a light piece taken near an end): the hand holds the angle as well as the point
+        public bool Torch { get; private set; }
+        public float TorchErrDeg { get; private set; }
+        float torchYaw;
+        // looking down to set it down (the rig's bend, 0..1) the torch comes level
+        public float TorchBend;
+        public Vector3 TorchWant => Quaternion.Euler(-s.torchUpDeg * (1f - TorchBend), torchYaw + s.torchOutDeg * (1f - TorchBend), 0f) * Vector3.forward;
+        // taken within 30 % of its length from an end (pure; tested)
+        public static bool IsTorch(float kg, float lengthM, float gripFromNearEnd, float maxKg) => kg < maxKg && lengthM > 0.35f && gripFromNearEnd < lengthM * 0.3f;
 
         public bool Grab(HoldPiece p, Vector3 point)
         {
@@ -82,6 +99,10 @@ namespace GE.Survival.Hold
             // its dragged end, rolling on the ground, spun it at hundreds of rad/s (HOLD-A2 takes 1-4); released, it gets its own back
             var it = p.Body.inertiaTensor; p.Body.inertiaTensor = Vector3.one * Mathf.Max(it.x, Mathf.Max(it.y, it.z));
             yawOff = float.IsNaN(HandYaw) ? 0f : Mathf.DeltaAngle(HandYaw, FlatYaw(p.Axis));
+            p.Col.sharedMaterial = HoldPiece.HeldWood;
+            var gp = p.NearestOnAxis(point);
+            Torch = IsTorch(p.Mass, p.LengthM, Mathf.Min(Vector3.Distance(gp, p.A), Vector3.Distance(gp, p.B)), s.torchMaxKg);
+            torchYaw = float.IsNaN(HandYaw) ? FlatYaw(p.Axis) : HandYaw; TorchErrDeg = 0f;
             return true;
         }
 
@@ -115,6 +136,7 @@ namespace GE.Survival.Hold
             if (Pin) { LiftKg = Mathf.Lerp(LiftKg, PinnedLiftKg(Piece, GripPoint, GroundY), 1f - Mathf.Exp(-dt * 6f)); far = 0f; return; }
             var b = Piece.Body; var g = GripPoint;
             var gap = hand - g; var rel = handVel - b.GetPointVelocity(g);
+            if (Torch && !float.IsNaN(HandYaw)) { CarryTorch(b, g, gap, hand, handVel, dt); return; }
             // the spring sees the whole mass at the grip, plus the weight it has to hold (else a heavy piece sags under the hand)
             var f = Pull(gap, rel, b.mass, s.springHz, s.damping, float.MaxValue) + Vector3.up * (b.mass * -Physics.gravity.y * 0.5f);
             if (f.sqrMagnitude > s.maxPullN * s.maxPullN) f = f.normalized * s.maxPullN;
@@ -133,6 +155,32 @@ namespace GE.Survival.Hold
                 var ax = Piece.Axis; float wa = Vector3.Dot(b.angularVelocity, ax); float kept = wa * Mathf.Pow(s.rollKeptPerS, dt);
                 kept = Mathf.Clamp(kept, -MaxHeldRoll, MaxHeldRoll); b.angularVelocity += ax * (kept - wa);
             }
+            far = gap.magnitude > s.slipM ? far + dt : 0f;
+            if (far > s.slipS) { Slipped = true; Release(handVel); }
+        }
+
+        // HOLD-A3: a torch. Its centre is driven to where it should be (out from the hand along the wanted line), with its whole
+        // weight held, and its line is turned to the wanted line about its centre: the angle is the hand's, not gravity's. It
+        // swings only as the wanted line lags a quick turn of the body.
+        void CarryTorch(Rigidbody b, Vector3 g, Vector3 gap, Vector3 hand, Vector3 handVel, float dt)
+        {
+            torchYaw = Mathf.MoveTowardsAngle(torchYaw, HandYaw, s.torchTurnDeg * dt);
+            var want = TorchWant; var com = b.worldCenterOfMass;
+            float outM = Vector3.Distance(g, com); var comWant = hand + want * outM;
+            var f = Pull(comWant - com, handVel - b.linearVelocity, b.mass, s.springHz, s.damping, float.MaxValue) + Vector3.up * (b.mass * -Physics.gravity.y);
+            if (f.sqrMagnitude > s.maxPullN * s.maxPullN) f = f.normalized * s.maxPullN;
+            b.AddForce(f, ForceMode.Force);
+            LiftKg = Mathf.Lerp(LiftKg, Mathf.Clamp(f.y / -Physics.gravity.y, 0f, b.mass), 1f - Mathf.Exp(-dt * 6f));
+            var cur = com - g; if (cur.sqrMagnitude < 1e-6f) cur = Piece.Axis; cur.Normalize();
+            var c = Vector3.Cross(cur, want); float ang = Mathf.Atan2(c.magnitude, Vector3.Dot(cur, want)); TorchErrDeg = ang * Mathf.Rad2Deg;
+            var err = c.sqrMagnitude > 1e-10f ? c.normalized * ang : Vector3.zero;
+            var wv = b.angularVelocity; wv -= cur * Vector3.Dot(wv, cur);
+            float across = Mathf.Max(b.inertiaTensor.x, Mathf.Max(b.inertiaTensor.y, b.inertiaTensor.z));
+            float w = 2f * Mathf.PI * s.torchHz;
+            var t = across * (w * w * err - 2f * s.damping * w * wv);
+            if (t.sqrMagnitude > s.torchMaxNm * s.torchMaxNm) t = t.normalized * s.torchMaxNm;
+            b.AddTorque(t, ForceMode.Force);
+            { float wa = Vector3.Dot(b.angularVelocity, cur); float kept = Mathf.Clamp(wa * Mathf.Pow(s.rollKeptPerS, dt), -MaxHeldRoll, MaxHeldRoll); b.angularVelocity += cur * (kept - wa); }
             far = gap.magnitude > s.slipM ? far + dt : 0f;
             if (far > s.slipS) { Slipped = true; Release(handVel); }
         }
@@ -168,7 +216,7 @@ namespace GE.Survival.Hold
             var b = Piece.Body; var g = GripPoint;
             // the grabbed point leaves at the hand's speed (a quick turn throws it)
             b.linearVelocity += handVel - b.GetPointVelocity(g);
-            b.angularDamping = angWas; b.ResetInertiaTensor(); Piece.Held = false; Piece.ReleasedAt = Time.time; Piece = null; LiftKg = 0f;
+            b.angularDamping = angWas; b.ResetInertiaTensor(); Piece.Col.sharedMaterial = HoldPiece.Wood; Piece.Held = false; Piece.ReleasedAt = Time.time; Piece = null; LiftKg = 0f;
         }
     }
 

@@ -95,5 +95,15 @@ namespace GE.Survival.Hold.Tests
             Assert.AreEqual(120f, PhysicsHold.LeverLiftKg(120f, 2f, 2f), 1e-3f);
             Assert.AreEqual(0f, PhysicsHold.LeverLiftKg(120f, 2f, 0f), 1e-3f);
         }
+
+        [Test]
+        public void TorchIsALightPieceTakenNearAnEnd()
+        {
+            Assert.IsTrue(PhysicsHold.IsTorch(0.5f, 1.2f, 0.08f, 4f));
+            Assert.IsTrue(PhysicsHold.IsTorch(3f, 1.8f, 0.1f, 4f));
+            Assert.IsFalse(PhysicsHold.IsTorch(3f, 1.8f, 0.9f, 4f), "in the middle: carried level");
+            Assert.IsFalse(PhysicsHold.IsTorch(15f, 1.5f, 0.1f, 4f), "a log by its end: too heavy to hold up");
+            Assert.IsFalse(PhysicsHold.IsTorch(0.05f, 0.3f, 0.02f, 4f), "a twig is too short to have a far end");
+        }
 }
 }
