@@ -266,14 +266,14 @@ namespace GE.Survival.FireScene
                 float mid = 0.18f * Mathf.Sin(v * 5.5f) * v + 0.1f * (Mathf.PerlinNoise(v * 4f, 3.1f) - 0.5f) * v;
                 float u = Mathf.Abs(ux - mid);
                 float half = 0.78f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Min(1f, 0.25f + 0.85f * Mathf.Pow(v, 0.7f))), 1.2f) * (1f - 0.55f * v) + 0.04f;
-                float edge = Mathf.Clamp01((half - u) / (0.08f + 0.22f * half));                        // a soft edge, no outline
+                float edge = Mathf.Clamp01((half - u) / (0.15f + 0.65f * half));                        // FLAME-5: a long soft edge, no outline
                 edge = edge * edge * (3f - 2f * edge);
                 // breaks up toward the tip: noise eats the upper half into wisps
                 float n = Mathf.PerlinNoise(ux * 3.5f + 7f, v * 6f) * 0.65f + Mathf.PerlinNoise(ux * 9f, v * 15f + 2f) * 0.35f;
                 float breakUp = Mathf.Clamp01((n - (1.3f - v * 0.85f)) * 3.5f);
                 float fadeTop = Mathf.Clamp01((1f - v) / 0.3f);
                 float fadeBase = 0.4f + 0.6f * Mathf.Clamp01((v - 0.02f) / 0.16f);                     // thin, see-through at the wood
-                float a = Mathf.Clamp01(edge * fadeTop * fadeBase * (1f - breakUp) * 0.92f);
+                float a = Mathf.Clamp01(edge * edge * fadeTop * fadeBase * (1f - breakUp) * 0.85f);   // FLAME-5: alpha falls off as a gradient
                 // the hot core low and inside, yellow-white; orange body; thin dark red-orange tips
                 float core = Mathf.Clamp01(1f - u / Mathf.Max(0.05f, half * 0.5f)) * Mathf.Clamp01(1f - Mathf.Abs(v - 0.22f) * 3.2f);
                 var body = Color.Lerp(new Color(1f, 0.62f, 0.18f), new Color(0.75f, 0.16f, 0.03f), Mathf.Clamp01((v - 0.15f) * 1.4f));
@@ -329,7 +329,7 @@ namespace GE.Survival.FireScene
                        Color.Lerp(Color.white, new Color(0.9f, 0.45f, 0.3f), Mathf.Max(sputter * 0.8f, dying * 0.5f));
             var eye = Eye ? Eye : Camera.main; var eyePos = eye ? eye.transform.position : at + Vector3.back * 5f; var eyeUp = eye ? eye.transform.up : Vector3.up;
             // NIGHT-GLOW: how much the air (snowfall, fog) eats at 40 m; the flame shader then stops letting the fog through past 12 m
-            float dayness = Dayness(), scatter = Mathf.Clamp01((0.56f - Fog40()) / 0.43f) * (1f - dayness); mpb.SetFloat(ScatterId, scatter);   // calm 0, snowfall and blizzard 1; by day 0 (as before)
+            float dayness = Dayness(), scatter = Mathf.Clamp01((0.56f - Fog40()) / 0.43f) * (1f - dayness); mpb.SetFloat(ScatterId, scatter); mpb.SetFloat(AddShareId, Mathf.Lerp(0.8f, 0.35f, dayness));   // calm 0, snowfall and blizzard 1; by day 0 (as before)
             for (int k = 0; k < MaxTongues; k++)
             {
                 bool on = k < want;
@@ -390,8 +390,8 @@ namespace GE.Survival.FireScene
                   var ax = (outDir.normalized * 0.82f + Vector3.up * 0.57f).normalized;   // 35 degrees up
                   float len = (0.15f + 0.7f * piecesV.LitRadius + 0.15f * H) * (0.5f + 0.6f * Mathf.PerlinNoise(cs, 4.2f)) * (0.8f + 0.4f * fl);   // smaller, uneven
                   var sd = Vector3.Cross(Vector3.up, outDir).normalized; var nrm = Vector3.Cross(sd, ax);
-                  crown[k].SetPositionAndRotation(cAt + ax * len * 0.45f, Quaternion.LookRotation(nrm, ax)); crown[k].localScale = new Vector3(len * 0.45f, len, 1f);
-                  var cc = tint; cc.a = 0.75f * st * Mathf.Clamp01((fl - 0.3f) * 4f); mpb.SetColor(ColorId, cc); mpb.SetColor(BaseColorId, cc); mpb.SetFloat(SeedId, seed + k * 13.7f);
+                  crown[k].SetPositionAndRotation(cAt + ax * len * 0.45f, Quaternion.LookRotation(nrm, ax)); crown[k].localScale = new Vector3(len * 0.7f, len, 1f);   // FLAME-5: wider (the soft edge eats the outer third)
+                  var cc = tint; cc.a = 1.0f * st * Mathf.Clamp01((fl - 0.3f) * 4f); mpb.SetColor(ColorId, cc); mpb.SetColor(BaseColorId, cc); mpb.SetFloat(SeedId, seed + k * 13.7f);
                   mpb.SetVector(WindId, new Vector4(0f, 1f + 1.5f * lean, 0f, lean)); crownR[k].SetPropertyBlock(mpb);
               } }
 
@@ -566,7 +566,7 @@ namespace GE.Survival.FireScene
         public static int PileTongues(float litRadius) => 2 + Mathf.RoundToInt(Mathf.Max(0f, litRadius - 0.2f) / 0.06f);
         public static float BedRadius(float kw) => Mathf.Min(0.8f, 0.12f + 0.0165f * Mathf.Max(0f, kw));          // 5 kW 0.2 m, 14 kW 0.35 m, 30 kW 0.62 m
         static readonly int SeedId = Shader.PropertyToID("_Seed"), WindId = Shader.PropertyToID("_Wind");
-        static readonly int ColorId = Shader.PropertyToID("_Color"), BaseColorId = Shader.PropertyToID("_BaseColor"), ScatterId = Shader.PropertyToID("_Scatter");
+        static readonly int ColorId = Shader.PropertyToID("_Color"), BaseColorId = Shader.PropertyToID("_BaseColor"), ScatterId = Shader.PropertyToID("_Scatter"), AddShareId = Shader.PropertyToID("_AddShare");
         int litNow;
 
         // no burn to read (a tool's fire): stand-in pieces from the totals (rebuilt only when the count changes)

@@ -450,6 +450,18 @@ namespace GE.Survival.FireScene.EditorTools
                 foreach (var (T, tn) in new[] { (Tdusk, "dusk"), (Tday, "day") })
                 { yield return ShootAt($"teepee_30_{tag}_{tn}_close", T, 0); yield return ShootAt($"teepee_30_{tag}_{tn}_6m", T, 1); yield return ShootAt($"teepee_30_{tag}_{tn}_player3m", T, 2); yield return ShootAt($"teepee_30_{tag}_{tn}_down70", T, 3); }
             }
+            // FLAME-5: alpha and motion are judged moving: 4 s at 30 fps of game time (calm, then 8 m/s from the side), close at dusk;
+            // frames in motion/<take>/, made into an mp4 outside git
+            foreach (var (ms, take) in new[] { (0f, "calm"), (8f, "wind8") })
+            {
+                windOv = ms; windDirOv = new Vector2((yaw * Vector3.right).x, (yaw * Vector3.right).z);
+                one.Clock.Set(Tdusk); var meye = S0() + yaw * new Vector3(1.6f, 1.6f, -2.4f); var mlook = S0() + Vector3.up * 0.6f;
+                string md = "motion/" + take + "/"; System.IO.Directory.CreateDirectory(stills + md);
+                Time.captureDeltaTime = 1f / 30f;
+                for (int f = 0; f < 150; f++) { Show(b, v, S0(), one, 1f / 30f); yield return null; if (f >= 30) Shot($"{md}m{f - 30:000}", meye, mlook, cam); }
+                Time.captureDeltaTime = 0f;
+            }
+            windOv = -1f;
             // WIND (director 12-12): 0, 3, 8 m/s at the fire, across the view (from the side) and along it (blowing away from the eye)
             foreach (float ms in new[] { 0f, 3f, 8f })
                 foreach (var (dir, dn) in new[] { (yaw * Vector3.right, "side"), (yaw * Vector3.forward, "along") })
