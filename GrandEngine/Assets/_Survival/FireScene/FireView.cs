@@ -16,7 +16,8 @@ namespace GE.Survival.FireScene
     // GE/Survival/Flame, which lets half the fog through: in a blizzard the fire reads at 10 m while the snow beside it is gone.
     // Wind: leans and stretches downwind with the wind AT THE FIRE (shelter keeps it upright), sparks streak away.
     // Wet: steam, tongues sputter (gaps) and redden. Drowned: a burst of steam, black wet wood, no glow. Oil: wider, yellower, sooty.
-    // Cost a fire: <= 9 tongue quads + 1 glow quad + 1 coal disc + <= 9 wood sticks, 3 particle systems (smoke, steam, sparks),
+    // Each piece of wood is drawn as itself (FirePieces: size, char, glow, shrink); the tongues sit on the lit pieces.
+    // Cost a fire: <= 9 tongue quads + 1 glow quad + 1 coal disc + <= 16 pieces, 3 particle systems (smoke, steam, sparks),
     // one unshadowed point light; no allocation a frame (one shared flame and glow material, colour by property block).
     public sealed class FireView : MonoBehaviour
     {
@@ -29,7 +30,10 @@ namespace GE.Survival.FireScene
         readonly Transform[] tongue = new Transform[MaxTongues]; readonly Renderer[] tongueR = new Renderer[MaxTongues];
         readonly float[] tongueSeed = new float[MaxTongues]; readonly Vector2[] tongueAt = new Vector2[MaxTongues];
         MaterialPropertyBlock mpb;
-        int shownPieces = -1; float seed, maxKg, steamBurstWait; bool wasDrowned;
+        float seed, maxKg, steamBurstWait, snowOnWas; bool wasDrowned; FirePieces piecesV; FireRig rig; int findWait;
+        // the burn this view shows (each piece drawn from it); found once in FireRig.Fires by its view, or set by a tool
+        public Burn Source;
+        readonly System.Collections.Generic.List<FuelPiece> stand = new System.Collections.Generic.List<FuelPiece>(); int standN = -1;
         static Texture2D puff, flameTex, coalTex; static Material flameMat, glowMat;
 
         public static FireView Make(Transform parent, FireSceneSettings s, string name)
@@ -64,6 +68,7 @@ namespace GE.Survival.FireScene
             d.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             woodMat = new Material(lit) { color = s.wetWood };
             wood = new GameObject("Wood").transform; wood.SetParent(transform, false);
+            piecesV = new FirePieces(wood, woodMat, s, seed);
             lamp = new GameObject("Firelight").AddComponent<Light>(); lamp.transform.SetParent(transform, false);
             lamp.type = LightType.Point; lamp.range = 3f; lamp.color = s.emberLightColor; lamp.shadows = LightShadows.None;
             lamp.renderMode = LightRenderMode.ForcePixel; // URP: never dropped to vertex/off by the per-object limit
@@ -167,19 +172,30 @@ namespace GE.Survival.FireScene
 
         // one flame tongue, white: a teardrop that is widest low and tapers to a ragged tip, a brighter core; the colour comes from
         // the renderer's _BaseColor (multiplied). Alpha-blended, not additive, so it still reads on white snow in daylight.
+        // FLAME LOOK (Lead's note: no cartoon teardrop): a soft tongue that breaks into wisps toward the tip; the base thin and
+        // see-through (the wood shows through it), the hottest colour low and inside, the tips thin dark orange fading to nothing.
         static Texture2D MakeFlame()
         {
-            const int W = 32, H = 64; var t = new Texture2D(W, H, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "flame" };
+            const int W = 48, H = 128; var t = new Texture2D(W, H, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, name = "flame" };
             for (int y = 0; y < H; y++) for (int x = 0; x < W; x++)
             {
-                float v = (y + 0.5f) / H, u = Mathf.Abs((x + 0.5f) / W * 2f - 1f);
-                float half = Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Pow(v, 0.55f)), 0.9f) * (1f - 0.35f * v) * (0.92f + 0.08f * Mathf.Sin(v * 23f)); // ragged edge
-                float edge = Mathf.Clamp01((half - u) / 0.18f), fadeTop = Mathf.Clamp01((1f - v) / 0.25f), fadeBase = Mathf.Clamp01(v / 0.06f);
-                float a = edge * fadeTop * fadeBase;
-                float core = Mathf.Clamp01(1f - u / Mathf.Max(0.05f, half * 0.55f)) * Mathf.Clamp01(1f - v * 1.4f);
-                // a yellow-white core low down, orange body, deep red-orange tips (the tint multiplies it)
-                var body = Color.Lerp(new Color(1f, 0.78f, 0.32f), new Color(0.95f, 0.32f, 0.06f), Mathf.Clamp01(v * 1.25f));
-                var c = Color.Lerp(body, new Color(1f, 0.97f, 0.82f), core);
+                float v = (y + 0.5f) / H, ux = (x + 0.5f) / W * 2f - 1f;
+                // the body sways sideways as it rises (a lick, not a cone), and narrows to a thin tip
+                float mid = 0.18f * Mathf.Sin(v * 5.5f) * v + 0.1f * (Mathf.PerlinNoise(v * 4f, 3.1f) - 0.5f) * v;
+                float u = Mathf.Abs(ux - mid);
+                float half = 0.78f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Min(1f, 0.25f + 0.85f * Mathf.Pow(v, 0.7f))), 1.2f) * (1f - 0.55f * v) + 0.04f;
+                float edge = Mathf.Clamp01((half - u) / (0.08f + 0.22f * half));                        // a soft edge, no outline
+                edge = edge * edge * (3f - 2f * edge);
+                // breaks up toward the tip: noise eats the upper half into wisps
+                float n = Mathf.PerlinNoise(ux * 3.5f + 7f, v * 6f) * 0.65f + Mathf.PerlinNoise(ux * 9f, v * 15f + 2f) * 0.35f;
+                float breakUp = Mathf.Clamp01((n - (1.3f - v * 0.85f)) * 3.5f);
+                float fadeTop = Mathf.Clamp01((1f - v) / 0.3f);
+                float fadeBase = 0.4f + 0.6f * Mathf.Clamp01((v - 0.02f) / 0.16f);                     // thin, see-through at the wood
+                float a = Mathf.Clamp01(edge * fadeTop * fadeBase * (1f - breakUp) * 0.92f);
+                // the hot core low and inside, yellow-white; orange body; thin dark red-orange tips
+                float core = Mathf.Clamp01(1f - u / Mathf.Max(0.05f, half * 0.5f)) * Mathf.Clamp01(1f - Mathf.Abs(v - 0.22f) * 3.2f);
+                var body = Color.Lerp(new Color(1f, 0.62f, 0.18f), new Color(0.75f, 0.16f, 0.03f), Mathf.Clamp01((v - 0.15f) * 1.4f));
+                var c = Color.Lerp(body, new Color(1f, 0.93f, 0.7f), core * 0.85f);
                 t.SetPixel(x, y, new Color(c.r, c.g, c.b, a));
             }
             t.Apply(); return t;
@@ -200,11 +216,24 @@ namespace GE.Survival.FireScene
             float lean = Mathf.Clamp01(windMs / 8f);                                     // the wind AT THE FIRE: shelter keeps it upright
             var down = new Vector3(windToward.x, 0f, windToward.y); if (down.sqrMagnitude > 1e-6f) down.Normalize(); else lean = 0f;
 
+            // ---- the wood: each piece as itself (FirePieces) ----
+            if (Source == null && !oil && --findWait <= 0)
+            {
+                findWait = 30; if (!rig) rig = FindAnyObjectByType<FireRig>();
+                if (rig) foreach (var f in rig.Fires) if (f.V == this) { Source = f.B; break; }
+            }
+            var list = Source != null ? Source.Pieces : StandIn(pieces, woodKg, wet, lit);
+            piecesV.Show(list, look.Glow, drowned, t);
+
+            bool few = !oil && piecesV.LitN > 0 && piecesV.LitN <= 2;
+            var litMid = Vector3.zero;
+            if (!oil && piecesV.LitN > 2) { for (int i = 0; i < piecesV.LitN; i++) litMid += piecesV.LitAt[i]; litMid /= piecesV.LitN; float ly = Mathf.Min(litMid.y * 0.75f, 0.3f); litMid *= 0.6f; litMid.y = ly; }   // the flame stands on the wood (a round lifts it)
+
             // ---- the flame: height, breadth and tongue count from the output; the size class sits on the steps (FLAME LOOK) ----
             float kwp = Mathf.Max(0f, kw); litNow = lit < 0 ? Mathf.Max(1, pieces) : lit;
             float H = oil ? Mathf.Min(look.FlameM, 2.5f) * 1.25f : FlameHeight(look.Size, kwp, litNow);   // a pool of oil burns about 2 m tall
             int want = H < 0.03f ? 0 : oil ? MaxTongues : Mathf.Clamp(Mathf.RoundToInt(TongueCount(kwp)), 1, Mathf.Max(1, Mathf.Min(MaxTongues, litNow + 2)));
-            float spread = oil ? 1.6f + 0.25f * Mathf.Sqrt(kwp) : BedRadius(kwp) / 0.2f;                 // over the sunflower's 0.2 m ring
+            float spread = oil ? 1.6f + 0.25f * Mathf.Sqrt(kwp) : BedRadius(kwp) * 0.55f / 0.2f;         // the tongues over the inner half of the bed (one flame body)
             float dying = Mathf.Clamp01(1f - H / 0.25f);                                // small flames waver and drop out
             float sputter = Mathf.Clamp01((steam - 0.2f) / 0.6f);                        // water fights it: gaps
             var tint = oil ? new Color(1f, 0.9f, 0.55f) : Color.Lerp(Color.white, new Color(0.9f, 0.45f, 0.3f), Mathf.Max(sputter * 0.8f, dying * 0.5f));
@@ -217,10 +246,13 @@ namespace GE.Survival.FireScene
                 if (on && k > 0 && gate > 0f && Mathf.PerlinNoise(t * 6f, tongueSeed[k] + 31f) < gate) on = false;
                 if (tongue[k].gameObject.activeSelf != on) tongue[k].gameObject.SetActive(on); if (!on) continue;
                 float rank = k == 0 ? 1f : 0.62f + 0.3f * Mathf.PerlinNoise(tongueSeed[k], 1.3f);    // the middle one is the tallest
-                float h = H * rank * (0.82f + 0.3f * n1) * (1f + 0.18f * (n2 - 0.5f)) * (1f + 0.35f * lean);
-                float w = Mathf.Max(0.07f, h * (oil ? 0.6f : 0.5f) / (1f + 0.35f * lean) * (0.85f + 0.3f * n2) + 0.05f);
+                // one or two pieces lit (a fire catching, the last stick): the tongues sit on them, small while they catch;
+                // more: one flame body over the lit pieces (the ring, centred on them)
+                bool onPiece = few && k < piecesV.LitN; float caughtK = onPiece ? piecesV.LitCaught[k] : 1f;
+                float h = H * rank * (0.55f + 0.45f * caughtK) * (0.82f + 0.3f * n1) * (1f + 0.18f * (n2 - 0.5f)) * (1f + 0.35f * lean);
+                float w = Mathf.Max(0.07f, h * (oil ? 0.6f : 0.46f) / (1f + 0.35f * lean) * (0.75f + 0.5f * n2) + 0.05f);   // tall, thin and uneven
                 // the base: spread over the bed (oil: over the pool), sways a little
-                var b = new Vector3(tongueAt[k].x, 0f, tongueAt[k].y) * spread + new Vector3(n2 - 0.5f, 0f, n1 - 0.5f) * 0.03f;
+                var b = (onPiece ? piecesV.LitAt[k] - Vector3.up * 0.02f : litMid + new Vector3(tongueAt[k].x, 0f, tongueAt[k].y) * spread) + new Vector3(n2 - 0.5f, 0f, n1 - 0.5f) * 0.03f;
                 // the axis: up, bent downwind by the wind (plus a little sway of its own)
                 var sway = new Vector3(Mathf.PerlinNoise(t * 2f, tongueSeed[k] + 3f) - 0.5f, 0f, Mathf.PerlinNoise(t * 2f, tongueSeed[k] + 5f) - 0.5f) * 0.35f;
                 var up = (Vector3.up + down * (lean * 0.75f) + sway * (1f - lean)).normalized;  // full wind: ~37 deg over (its height still reads)
@@ -228,14 +260,14 @@ namespace GE.Survival.FireScene
                 // face the camera around the bent axis
                 var toEye = eyePos - world; var side = Vector3.Cross(up, toEye).normalized; if (side.sqrMagnitude < 1e-4f) side = Vector3.right;
                 var fwd = Vector3.Cross(side, up);
-                tongue[k].SetPositionAndRotation(world + up * (h * 0.45f), Quaternion.LookRotation(-fwd, up));
-                tongue[k].localScale = new Vector3(w, h, 1f);
+                tongue[k].SetPositionAndRotation(world + up * (h * 1.4f * 0.42f), Quaternion.LookRotation(-fwd, up));
+                tongue[k].localScale = new Vector3(w, h * 1.4f, 1f);   // the quad 1.4x the flame: its base is see-through, its top third wisps
                 var c = tint; c.a = Mathf.Lerp(0.97f, 0.6f, sputter) * (0.88f + 0.12f * n2);
                 mpb.SetColor(ColorId, c); mpb.SetColor(BaseColorId, c); tongueR[k].SetPropertyBlock(mpb);
             }
 
             // ---- the glow round the flame (and over an ember bed): additive, lets the fog through, so the fire is found from afar ----
-            float glowSize = H > 0.03f ? 0.9f + 2.4f * H : 0.5f + 0.9f * look.Glow;
+            float glowSize = H > 0.03f ? Mathf.Max(0.9f + 1.6f * H, 0.8f + 0.15f * Mathf.Min(kwp, 40f)) : 0.5f + 0.9f * look.Glow;   // kW sets it: laid over by wind, the glow still tells Steady from Big
             float glowI = drowned ? 0f : H > 0.03f ? 0.22f + 0.28f * Mathf.Sqrt(Mathf.Min(kwp, 40f) / 40f) : 0.28f * look.Glow;
             glowI *= 0.9f + 0.1f * Mathf.PerlinNoise(t * 6f, seed + 11f);
             bool glowOn = glowI > 0.01f; if (glowQ.gameObject.activeSelf != glowOn) glowQ.gameObject.SetActive(glowOn);
@@ -249,32 +281,31 @@ namespace GE.Survival.FireScene
 
             // ---- the bed of coals: lumps with glowing seams; breadth from the coals and the fire, glow breathes; dead = black ----
             float breathe = 0.8f + 0.2f * Mathf.Sin(t * 1.7f + seed) * Mathf.PerlinNoise(t * 0.7f, seed + 5f) + 0.15f * (Mathf.PerlinNoise(t * 7f, seed) - 0.5f);
-            float glow = drowned ? 0f : Mathf.Clamp01(look.Glow * breathe * (1f + 0.3f * dying));
+            float glow = drowned ? 0f : Mathf.Clamp01(Mathf.Max(look.Glow, H > 0.03f && !oil ? 0.55f : 0f) * breathe * (1f + 0.3f * dying));   // flames over it light the bed even before coals build up
             var hot = Color.Lerp(s.coalCold, s.coalHot * 1.6f, glow);
             if (drowned || (look.Size == FireSize.Dead && !oil)) hot = new Color(0.05f, 0.045f, 0.045f);
             coalMat.color = hot; bool bedOn = look.Glow > 0.01f || pieces > 0 || drowned || woodKg > 0f;
             if (coals.gameObject.activeSelf != bedOn) coals.gameObject.SetActive(bedOn);
-            float bed = Mathf.Max(0.22f + 0.5f * Mathf.Sqrt(look.Glow), 2f * BedRadius(kwp) * (H > 0.03f ? 1f : 0f), 0.2f + 0.4f * Mathf.Sqrt(left));
+            float bed = Mathf.Max(0.22f + 0.5f * Mathf.Sqrt(look.Glow), 2f * BedRadius(kwp) * (H > 0.03f ? Mathf.Clamp01(0.3f + 1.4f * look.Glow) : 0f), 0.2f + 0.4f * Mathf.Sqrt(left));
             coals.localScale = new Vector3(bed, 0.05f, bed); coals.localPosition = new Vector3(0f, 0.01f, 0f);
             ShowLight(look, kwp, H, drowned ? 0f : dying, sputter, look.Size == FireSize.Dead && !oil);
 
-            // ---- the wood: wet = dark, dry = brown, burnt = charred toward black; shrinks as it burns; drowned = black and wet ----
-            if (pieces != shownPieces) { Restack(pieces); shownPieces = pieces; }
-            var wc = Color.Lerp(s.dryWood, s.wetWood, Mathf.Clamp01(wet / 0.6f));
-            wc = Color.Lerp(wc, new Color(0.07f, 0.06f, 0.055f), drowned ? 1f : Mathf.Clamp01((1f - left) * 1.3f) * (look.Glow > 0.05f || H > 0.03f ? 1f : 0.6f));
-            woodMat.color = wc;
-            if (woodMat.HasProperty("_Smoothness")) woodMat.SetFloat("_Smoothness", drowned ? 0.65f : 0.15f);   // wet sheen
-            float len = Mathf.Lerp(0.12f, 1f, Mathf.Sqrt(left));
-            for (int k = 0; k < wood.childCount; k++) { var c = wood.GetChild(k); var sc = c.localScale; c.localScale = new Vector3(sc.x, baseLen * len, sc.z); }
-
             // ---- smoke, steam, sparks: all lean with the wind ----
             var wind = new Vector3(windToward.x, 0f, windToward.y) * windMs * 0.6f;
-            smokeEm.rateOverTime = s.smokeRate * look.Smoke * (oil ? 1.6f : 1f);
-            smokeMain.startColor = Color.Lerp(s.smokeColor, s.sootColor, look.Soot);
+            // FLAME LOOK item 3: wet wood smokes more and paler (steam in it); snow thrown on: a burst of steam and smoke, then steam
+            // while it boils off (Burn.SnowOnKg)
+            float wetSmoke = look.Size == FireSize.Dead ? 0f : Mathf.Clamp01((wet - 0.1f) / 0.4f);
+            float snowOn = Source != null ? Source.SnowOnKg : 0f;
+            if (snowOn > snowOnWas + 0.2f && !oil) { this.steam.Emit(Mathf.Clamp(Mathf.RoundToInt(snowOn * 12f), 10, 60)); smoke.Emit(12); }
+            snowOnWas = snowOn;
+            smokeEm.rateOverTime = s.smokeRate * (look.Smoke + 0.9f * wetSmoke) * (oil ? 1.6f : 1f);
+            float colK = Mathf.Sqrt(Mathf.Min(kwp, 40f) / 14f);                                    // the column: taller and thicker with kW (1 at Steady)
+            smokeMain.startSpeed = 1.2f * (0.55f + 0.6f * colK); smokeMain.startSize = 0.5f * (0.6f + 0.55f * colK);
+            smokeMain.startColor = Color.Lerp(Color.Lerp(s.smokeColor, s.steamColor, 0.45f * wetSmoke), s.sootColor, look.Soot);
             smokeVel.x = wind.x; smokeVel.z = wind.z;
             if (drowned && !wasDrowned && steamBurstWait <= 0f) { this.steam.Emit(60); steamBurstWait = 3f; } // the hiss: a burst of steam
             wasDrowned = drowned; steamBurstWait -= dt;
-            steamEm.rateOverTime = s.steamRate * Mathf.Max(steam, drowned && look.Glow > 0f ? 0.5f : 0f);
+            steamEm.rateOverTime = s.steamRate * Mathf.Max(Mathf.Max(steam, Mathf.Clamp01(snowOn * 0.5f)), drowned && look.Glow > 0f ? 0.5f : 0f);
             steamVel.x = wind.x * 0.5f; steamVel.z = wind.z * 0.5f;
             float sparkRate = H > 0.03f ? (4f + 2.5f * Mathf.Sqrt(Mathf.Max(0f, kw))) * (1f + 3f * lean) * (1f - sputter) : 0f;
             sparkEm.rateOverTime = sparkRate;
@@ -283,6 +314,8 @@ namespace GE.Survival.FireScene
 
         // firelight: a warm light that follows the fire's output; it flickers more as the fire dies or sputters; a faint red at ember.
         public Light Lamp => lamp;
+        // by day the pool on the snow is lost in the sun: brighten it with the sun (Lead: the pool must show a little by day too)
+        float DayBoost() { var sun = RenderSettings.sun; return sun && sun.enabled ? 1f + 1.6f * Mathf.Clamp01(sun.intensity) : 1f; }
         void ShowLight(Burn.Look look, float kw, float H, float dying, float sputter, bool dead)
         {
             float rootKw = Mathf.Sqrt(kw), flameShare = Mathf.Clamp01(H / Mathf.Max(0.01f, s.lightFullFlameM));
@@ -293,7 +326,7 @@ namespace GE.Survival.FireScene
             float ember = Mathf.Max(s.emberLightIntensity, 0.9f) * Mathf.Clamp01(look.Glow), flame = s.lightPerSqrtKw * rootKw;
             float i = dead ? 0f : Mathf.Max(0f, Mathf.Lerp(ember, flame, flameShare) * flicker);
             if (lamp.enabled != i > 0.01f) lamp.enabled = i > 0.01f;
-            lamp.intensity = i;
+            lamp.intensity = i * DayBoost();
             lamp.range = Mathf.Lerp(Mathf.Max(s.emberLightRange, 2f + 2f * look.Glow), s.lightRange.x + s.lightRange.y * rootKw, flameShare);
             lamp.color = Color.Lerp(s.emberLightColor, s.lightColor, flameShare);
             lamp.transform.localPosition = new Vector3(0f, Mathf.Lerp(0.15f, Mathf.Clamp(0.5f * H, 0.3f, 0.9f), flameShare), 0f);
@@ -311,28 +344,20 @@ namespace GE.Survival.FireScene
             return hAt[hAt.Length - 1];
         }
         public static float TongueCount(float kw) => kw < kwAt[0] ? 2f : 2.6f + 1.25f * Mathf.Sqrt(kw);          // 5 kW 5, 14 kW 7, 30 kW 9
-        public static float BedRadius(float kw) => 0.1f + 0.095f * Mathf.Sqrt(Mathf.Max(0f, kw));                // 5 kW 0.31 m, 30 kW 0.62 m
+        public static float BedRadius(float kw) => Mathf.Min(0.8f, 0.12f + 0.0165f * Mathf.Max(0f, kw));          // 5 kW 0.2 m, 14 kW 0.35 m, 30 kW 0.62 m
         static readonly int ColorId = Shader.PropertyToID("_Color"), BaseColorId = Shader.PropertyToID("_BaseColor");
         int litNow;
 
-        float baseLen = 0.4f; int stickN; readonly Vector3[] stickAt = new Vector3[MaxTongues];
-        void Restack(int pieces)
+        // no burn to read (a tool's fire): stand-in pieces from the totals (rebuilt only when the count changes)
+        System.Collections.Generic.List<FuelPiece> StandIn(int pieces, float woodKg, float wet, int lit)
         {
-            for (int k = wood.childCount - 1; k >= 0; k--) Destroy(wood.GetChild(k).gameObject);
-            int n = Mathf.Min(pieces, 9); baseLen = 0.24f; stickN = Mathf.Min(n, MaxTongues);
-            for (int k = 0; k < n; k++)
+            if (pieces != standN)
             {
-                var g = GameObject.CreatePrimitive(PrimitiveType.Cylinder); g.name = "Wood"; Destroy(g.GetComponent<Collider>());
-                g.transform.SetParent(wood, false); g.GetComponent<Renderer>().sharedMaterial = woodMat;
-                g.transform.localScale = new Vector3(0.065f, baseLen, 0.065f);
-                // a teepee: each stick leans in, its foot out on the ring, its top over the middle
-                float yaw = k * 360f / Mathf.Max(3, n) + (k / 3) * 20f, tilt = 38f + 6f * (k % 2);
-                var rot = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(tilt, 0f, 0f);
-                g.transform.localRotation = rot;
-                var foot = Quaternion.Euler(0f, yaw, 0f) * Vector3.back * (2f * baseLen * Mathf.Sin(tilt * Mathf.Deg2Rad) * 0.9f); // the top leans in over the middle
-                g.transform.localPosition = foot + rot * Vector3.up * baseLen;
-                if (k < MaxTongues) stickAt[k] = foot * 1.05f + rot * Vector3.up * baseLen * 0.7f;          // where its flame sits: on its outer side
+                stand.Clear(); standN = pieces;
+                for (int k = 0; k < pieces; k++) stand.Add(new FuelPiece { Kg = woodKg / Mathf.Max(1, pieces), Cm = 5f, Water = wet * woodKg / Mathf.Max(1, pieces), Lit = lit < 0 || k < lit });
             }
+            for (int k = 0; k < stand.Count; k++) { var p = stand[k]; p.Kg = woodKg / Mathf.Max(1, pieces); p.Water = wet * p.Kg; stand[k] = p; }
+            return stand;
         }
 
         void OnDestroy()

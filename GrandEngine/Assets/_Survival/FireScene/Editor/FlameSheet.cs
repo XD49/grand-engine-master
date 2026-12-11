@@ -13,7 +13,7 @@ namespace GE.Survival.FireScene.EditorTools
     // real Survival_Fire scene. Each fire is a real Burn (its pieces, coals and kW set, then one tiny rules step so its size class,
     // smoke and steam are the rules' own), shown through FireView exactly as FireRig shows it. One fire on at a time, far from the
     // scene's own fire. Also logs the view's cost: ms per Show and bytes allocated per Show.
-    //   -executeMethod GE.Survival.FireScene.EditorTools.FlameSheet.Run   [-flameTag name]   stills in reports/playtest/2026-12-11_flame/<tag>/
+    //   -executeMethod GE.Survival.FireScene.EditorTools.FlameSheet.Run   [-flameTag name] [-flameSet pieces]   stills in reports/playtest/2026-12-11_flame/<tag>/
     public static class FlameSheet
     {
         static string stills;
@@ -25,6 +25,7 @@ namespace GE.Survival.FireScene.EditorTools
             if (EditorApplication.isPlaying) { Debug.LogError("FLAMESHEET: stop Play first"); return; }
             var args = System.Environment.GetCommandLineArgs(); int k = System.Array.IndexOf(args, "-flameTag");
             stills = "../reports/playtest/2026-12-11_flame/" + (k >= 0 && k + 1 < args.Length ? args[k + 1] : "sheet") + "/";
+            int ks = System.Array.IndexOf(args, "-flameSet"); string set = ks >= 0 && ks + 1 < args.Length ? args[ks + 1] : ""; Sizes = set == "pieces" ? PieceSet : SizeSet; clip = set == "clip";
             running = true; errors = 0; firstError = "";
             System.IO.Directory.CreateDirectory(stills);
             Application.logMessageReceived += OnLog;
@@ -69,7 +70,40 @@ namespace GE.Survival.FireScene.EditorTools
             }
             return b;
         }
-        static readonly string[] Sizes = { "1_ember", "2_small", "3_steady", "4_big" };
+        static readonly string[] SizeSet = { "1_ember", "2_small", "3_steady", "4_big" };
+        // -flameSet pieces: each piece's own state, a 15 kg round (25 cm) on the fire
+        static readonly string[] PieceSet = { "5_round_on_steady", "6_catching", "7_burning", "8_nearly_gone", "9_out", "10_wet", "11_snowed_on" };
+        static string[] Sizes = SizeSet; static bool clip;
+        // -flameSet clip: a real fire by the rules, struck with a match on tinder + kindling + split logs, a 15 kg round put on
+        // when it is steady; played from lighting to dead in 30 s (900 frames at 30 fps, f00000.jpg + captions.txt) at night
+        static Burn ClipFire(Vector2 xz, out bool roundOn)
+        {
+            var b = new Burn(xz); roundOn = false;
+            b.Add(FuelPiece.Wood(0.08f, 0.6f, 0.02f)); b.Add(FuelPiece.Wood(0.08f, 0.6f, 0.02f));         // tinder
+            for (int i = 0; i < 4; i++) b.Add(FuelPiece.Wood(0.25f, 2f, 0.05f));                            // kindling
+            for (int i = 0; i < 4; i++) b.Add(FuelPiece.Wood(1.2f, 7f, 0.08f));                             // split logs
+            return b;
+        }
+        static readonly float RoundKg = 15f, RoundCm = 25f;
+        static float Share(string name) => name == "7_burning" ? 0.6f : name == "8_nearly_gone" ? 0.2f : name == "9_out" ? 0.5f : name == "11_snowed_on" ? 0.7f : 1f;
+        static Burn PieceFire(string name, Vector2 xz)
+        {
+            var b = new Burn(xz);
+            void Stick(int n, bool lit) { for (int i = 0; i < n; i++) b.Pieces.Add(new FuelPiece { Kg = 0.5f, Cm = 4f, Water = 0.02f, Lit = lit }); }
+            var round = new FuelPiece { Kg = RoundKg, Cm = RoundCm, Water = RoundKg * 0.08f, Lit = true };
+            switch (name)
+            {
+                case "5_round_on_steady": b.Kw = 14f; b.CoalsKg = 0.7f; Stick(0, true); for (int i = 0; i < 4; i++) b.Pieces.Add(new FuelPiece { Kg = 1.2f, Cm = 7f, Water = 0.1f, Lit = true }); break; // a fresh round on a Steady fire of split logs
+                case "6_catching": b.Kw = 4f; b.CoalsKg = 0.3f; Stick(2, true); break;          // a round just put on a small fire: lit, hardly burned
+                case "7_burning": b.Kw = 14f; b.CoalsKg = 0.7f; Stick(2, true); break;          // burning well, 40% gone
+                case "8_nearly_gone": b.Kw = 8f; b.CoalsKg = 0.9f; break;                       // 80% gone: a small black-and-glowing lump
+                case "9_out": b.Kw = 0.05f; b.CoalsKg = 0.02f; round.Lit = false; Stick(2, false); break; // gone out half burned: charred, no glow
+                case "10_wet": b.Kw = 3f; b.CoalsKg = 0.3f; round.Lit = false; round.Water = RoundKg * 0.5f; Stick(2, true); break; // a wet round on a small fire: steam
+                default: b.Kw = 10f; b.CoalsKg = 0.6f; Stick(2, true); break;                  // snow thrown on a burning fire
+            }
+            b.Pieces.Insert(0, round);
+            return b;
+        }
 
         static IEnumerator Sheet()
         {
@@ -98,8 +132,9 @@ namespace GE.Survival.FireScene.EditorTools
             for (int a = 0; a < 12; a++) { var q = Quaternion.Euler(0f, a * 30f, 0f); if (!Physics.Linecast(at + q * new Vector3(0f, 1.7f, -10f), at + Vector3.up * 0.5f)) { yaw = q; break; } }
             var root = new GameObject("Flame sheet").transform;
             var views = new FireView[Sizes.Length]; var fires = new Burn[Sizes.Length];
-            for (int k = 0; k < Sizes.Length; k++) { views[k] = FireView.Make(root, r.Settings, Sizes[k]); fires[k] = Fire(Sizes[k], xz); views[k].gameObject.SetActive(false); }
+            for (int k = 0; k < Sizes.Length; k++) { views[k] = FireView.Make(root, r.Settings, Sizes[k]); fires[k] = Sizes == PieceSet ? PieceFire(Sizes[k], xz) : Fire(Sizes[k], xz); views[k].Source = fires[k]; views[k].gameObject.SetActive(false); }
             FireView.Eye = cam; v.Camera.enabled = false;
+            if (clip) { foreach (var x in views) Object.Destroy(x.gameObject); yield return Clip(r, one, cam, at, xz, yaw, root); v.Camera.enabled = true; yield break; }
             float day = DayClock.DayS(one.DaySettings.clock), night = DayClock.NightS(one.DaySettings.clock);
             var sw = new System.Diagnostics.Stopwatch(); long bytes = 0; int calls = 0, timed = 0;
             foreach (var (when, T, kind) in new[] { ("day", day * 0.5f, WeatherKind.Calm), ("night", day + night * 0.5f, WeatherKind.Calm), ("blizzard", day * 0.5f, WeatherKind.Blizzard) })
@@ -116,17 +151,71 @@ namespace GE.Survival.FireScene.EditorTools
                         var look = b.Looks(B);
                         long a0 = System.GC.GetAllocatedBytesForCurrentThread(); sw.Start();
                         views[k].Show(look, b.Kw, b.Pieces.Count, wet, kg, at, one.Snow.WindToward, b.WindAtFire, Time.deltaTime, b.LitCount, b.Fading, b.WaterKg);
-                        sw.Stop(); timed++; if (f > 10) { bytes += System.GC.GetAllocatedBytesForCurrentThread() - a0; calls++; }
+                        sw.Stop();
+                        if (f == 0 && Sizes == PieceSet) { var p0 = b.Pieces[0]; float sh = Share(Sizes[k]); p0.Water *= sh; p0.Kg = RoundKg * sh; b.Pieces[0] = p0; } // first seen whole, then burned down
+                        if (f == 100 && Sizes[k] == "11_snowed_on") b.SnowOnKg += 3f;   // a shovel of snow: the burst shows in the 50 frames left
+                        timed++; if (f > 10) { bytes += System.GC.GetAllocatedBytesForCurrentThread() - a0; calls++; }
                         yield return null;
                     }
                     Shot($"{Sizes[k]}_{when}_03m", at + yaw * new Vector3(0f, 1.6f, -3f), at + new Vector3(0f, 0.55f, 0f), cam);
                     Shot($"{Sizes[k]}_{when}_10m", at + yaw * new Vector3(0f, 1.7f, -10f), at + new Vector3(0f, 0.7f, 0f), cam);
                     Debug.Log($"FLAMESHEET {Sizes[k]} {when}: {fires[k].Size}, {fires[k].Kw:0.0} kW, flame {fires[k].Looks(B).FlameM:0.00} m, wind at the fire {fires[k].WindAtFire:0.0} m/s");
+                    { int on = 0; float hi = 0f; foreach (Transform c in views[k].transform) if (c.name == "Tongue" && c.gameObject.activeSelf) { on++; hi = Mathf.Max(hi, c.localScale.y); }
+                      Debug.Log($"FLAMESHEET {Sizes[k]} {when}: tongues {on}, tallest quad {hi:0.00} m, lit {fires[k].LitCount}"); }
                     views[k].gameObject.SetActive(false);
                 }
             }
             Debug.Log($"FLAMESHEET cost: FireView.Show {sw.Elapsed.TotalMilliseconds / Mathf.Max(1, timed):0.000} ms a call, {bytes / (float)Mathf.Max(1, calls):0} bytes allocated a call after the first 10 frames of each fire ({timed} calls)");
             v.Camera.enabled = true;
+        }
+
+        static IEnumerator Clip(FireRig r, OneRig one, Camera cam, Vector3 at, Vector2 xz, Quaternion yaw, Transform root)
+        {
+            var B = r.B; var fw = new FireWeather(0.8f, 0.3f);
+            float night = DayClock.DayS(one.DaySettings.clock) + DayClock.NightS(one.DaySettings.clock) * 0.5f;
+            one.Snow.SetWeatherNow(WeatherKind.Calm); one.Clock.Set(night);
+            // a dry run of the same fire for its length: lit -> dead (round put on at Steady)
+            float Life()
+            {
+                var t = ClipFire(xz, out _); int m = 3; t.Strike(B, ref m, fw); bool on = false; float s = 0f, emberAt = -1f;
+                for (; s < 7200f; s += 0.5f)
+                {
+                    t.Step(B, 0.5f, fw); t.PoolKg = 0f;
+                    if (!on && t.Size >= FireSize.Steady) { t.Add(FuelPiece.Wood(RoundKg, RoundCm, 0.08f)); on = true; }
+                    if (s > 20f && t.Size == FireSize.Dead && t.CoalsKg < 0.01f) break;
+                    if (on && emberAt < 0f && t.Size <= FireSize.Ember) emberAt = s;
+                    if (emberAt >= 0f && s > emberAt + 240f) break;   // 4 min of embers is enough to show it dying
+                }
+                return s;
+            }
+            float life = Life(), per = (life - 49.5f) / 720f;   // the first 180 frames (6 s) show the first 49.5 s slowly: the strike (0.05 s a frame) and the growth (0.5)
+            Debug.Log($"FLAMESHEET clip: the fire lives {life:0} s of game time; 0.05 then 0.5 s a frame for 6 s, then {per:0.00} s a frame");
+            var b = ClipFire(xz, out _); int mt = 3; var lr = b.Strike(B, ref mt, fw); bool roundOn = false;
+            var view = FireView.Make(root, r.Settings, "clip"); view.Source = b;
+            string dir = stills + "clip/"; System.IO.Directory.CreateDirectory(dir);
+            var caps = new System.Text.StringBuilder(); string lastCap = ""; float gameT = 0f;
+            Time.captureDeltaTime = 1f / 30f;
+            for (int f = 0; f < 900; f++)
+            {
+                float dtf = f < 90 ? 0.05f : f < 180 ? 0.5f : per; gameT += dtf; b.Step(B, dtf, fw);
+                b.PoolKg = 0f;   // the clip's fire stands on bare ground: no snow under it to melt and drown it (the scene's FireRig drains it)
+                if (!roundOn && b.Size >= FireSize.Steady) { b.Add(FuelPiece.Wood(RoundKg, RoundCm, 0.08f)); roundOn = true; }
+                float wet = 0f, kg = b.WoodKg; foreach (var p in b.Pieces) wet += p.Wet * p.Kg; wet = kg > 0f ? wet / kg : 0f;
+                view.Show(b.Looks(B), b.Kw, b.Pieces.Count, wet, kg, at, one.Snow.WindToward, b.WindAtFire, Time.deltaTime, b.LitCount, b.Fading, b.WaterKg);
+                yield return null;
+                float rk = -1f; bool rl = false; foreach (var p in b.Pieces) if (p.Cm >= 12f) { rk = p.Kg; rl = p.Lit; }
+                string cap = $"{b.Size}  {b.Kw:0} kW" + (rk >= 0f ? $"   round {rk:0.0} kg {(rl ? "burning" : "not lit")}" : roundOn ? "   round gone" : "");
+                int mm = Mathf.FloorToInt(gameT / 60f);
+                if (cap != lastCap || f % 30 == 0) { caps.Append(f).Append("\t").Append(gameT < 120f ? $"+{gameT:0} s   " : $"+{mm} min   ").Append(cap).Append("\n"); lastCap = cap; }
+                cam.transform.position = at + yaw * new Vector3(0f, 1.8f, -4.5f); cam.transform.LookAt(at + new Vector3(0f, 0.6f, 0f));
+                const int Wd = 1280, Ht = 720;
+                var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+                var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply();
+                RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+                System.IO.File.WriteAllBytes(dir + $"f{f:00000}.jpg", tex.EncodeToJPG(88)); Object.DestroyImmediate(tex);
+            }
+            System.IO.File.WriteAllText(dir + "captions.txt", caps.ToString());
+            Debug.Log($"FLAMESHEET clip: strike {lr}, round on {roundOn}, end {b.Size} {b.Kw:0.0} kW");
         }
 
         static void Shot(string name, Vector3 at, Vector3 lookAt, Camera cam)
