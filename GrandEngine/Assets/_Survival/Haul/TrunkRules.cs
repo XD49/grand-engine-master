@@ -291,6 +291,14 @@ namespace GE.Survival.Haul
         public enum Cut : byte { None, Round, InTwo }
         public static Cut CutKind(TrunkSettings s, float endDistM, float endReachM, float lengthM)
             => endDistM <= endReachM ? Cut.Round : lengthM >= 2f * s.minPieceM ? Cut.InTwo : Cut.None;
+        // TRUNK9: would this lying trunk start to slide by itself where it lies (the slope past its static friction, as Step's still
+        // test reads it)? The hands box warns before a cut that leaves such a piece.
+        public static bool WouldSlide(TrunkSettings s, IFirmGround g, in Trunk t)
+        {
+            var grad = Gradient(g, Flat(t.Centre), SlopeSpan(t)); float slope = grad.magnitude; if (slope < 1e-5f) return false;
+            var front = Flat(t.Head) - grad / slope * (t.Radius + 0.3f);
+            return slope > Mu(s, g, front.x, front.y, t.Radius) * s.staticFactor;
+        }
         // the cut point nearest p, as metres from the head, kept minPieceM off both ends
         public static float CutPointM(TrunkSettings s, in Trunk t, Vector3 p)
         {

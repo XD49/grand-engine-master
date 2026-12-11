@@ -579,11 +579,25 @@ namespace GE.Survival.Haul.EditorTools
                 // the held end is the head: cut L from it, standing at the side
                 var h = Flat2(tr.T.Head); var ax = (Flat2(tr.T.Tail) - h).normalized; var sd = new Vector2(-ax.y, ax.x); var cutAt = h + ax * L;
                 if (Vector2.Dot(P(body) - cutAt, sd) < 0f) sd = -sd;
-                yield return Go(play, cutAt + sd * 1.0f, 0.3f, 30f); var cut3 = new Vector3(cutAt.x, tr.T.Head.y, cutAt.y); yield return Look(play, cut3, 0.4f);
-                string hud = fr.HandsLine; int n0 = Lying(); float len0 = tr.T.Length; keys.Add(Key.F); leg = "F held: cut it in two";
+                if (tr.T.Length < 2f * GE.Survival.Haul.TrunkRules.GrabReachM(tr.Rules) && L < tr.T.Length - tr.Rules.cutM * 0.5f)
+                {
+                    // TRUNK9: too short to cut in two (an end is always in reach): rounds off the far end, as the HUD offers; they stay behind
+                    var tl = Flat2(tr.T.Tail); var outT = (tl - h).normalized; int r0 = 0; float lenR = tr.T.Length;
+                    yield return Go(play, tl + outT * 0.7f, 0.2f, 30f); yield return Look(play, tr.T.Tail, 0.4f);
+                    string hudR = fr.HandsLine; keys.Add(Key.F); leg = "F held: rounds off the far end";
+                    for (int k = 0; k < 30 * 30 && tr.T.Length > L + 0.05f && !tr.T.Held; k++) { if (Mathf.Abs(tr.T.Length - lenR) > 0.01f) { r0++; lenR = tr.T.Length; } if (play) Said(); yield return null; }
+                    keys.Remove(Key.F); yield return Wait(play, 8); if (tr.T.Held) yield return Press(play, Key.F);
+                    Log($"{tag} rounds off the far end (\"{hudR.Replace("\n", " | ")}\"): now {tr.T.Length:0.0} m {tr.T.Kg:0} kg, the line said \"{fr.LastSay}\"");
+                    if (tr.T.Length > L + 0.4f) { Log($"{tag} STUCK the rounds did not come off"); break; }
+                    continue;
+                }
+                yield return Go(play, cutAt + sd * 1.0f, 0.12f, 30f); var cut3 = new Vector3(cutAt.x, tr.T.Head.y, cutAt.y); yield return Look(play, cut3, 0.4f); // TRUNK9: stand at the length the line named (was 0.3 m loose)
+                string hud = fr.HandsLine; int n0 = Lying(); float len0 = tr.T.Length; var hudL = tr.InTwoLengths(body.position); keys.Add(Key.F); leg = "F held: cut it in two";
                 for (int k = 0; k < 30 * 10 && Lying() == n0 && Mathf.Abs(tr.T.Length - len0) < 0.01f; k++) { if (play) Said(); yield return null; }
                 keys.Remove(Key.F); yield return Wait(play, 8);
                 if (Lying() == n0) { Log($"{tag} STUCK the axe did not cut it in two (hud \"{hud}\", {tr.T.Length:0.0} m)"); if (tr.T.Length < len0 - 0.01f) continue; break; }
+                { TrunkRig other = null; foreach (var q in TrunkRig.All) if (q && q.Has && q != tr && Vector3.Distance(q.T.Head, tr.T.Tail) < 0.05f) other = q;
+                  Log($"{tag} HUD vs cut: said {hudL.x:0.00} + {hudL.y:0.00} m, cut {tr.T.Length:0.00} + {(other ? other.T.Length : -1f):0.00} m; the line said {L:0.0} m"); }
                 inTwo++; Log($"{tag} cut in two as told (\"{hud.Replace("\n", " | ")}\"): {tr.T.Length:0.0} m {tr.T.Kg:0} kg + the rest");
             }
             float allS = tAll < 0f ? 0f : Time.time - tAll, kg1 = 0f; foreach (var r in home) kg1 += r.T.Kg;

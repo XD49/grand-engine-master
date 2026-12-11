@@ -5,7 +5,7 @@
         "GE.Survival.FireScene",
         "GE.Survival.Core",
         "GE.Survival.Snow",
-        "GE.Survival.Fire",
+        "GE.Survival.Fire", "GE.Survival.Haul",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

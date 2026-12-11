@@ -632,13 +632,36 @@ namespace GE.Survival.FireScene
             if (++splitHits < settings.splitBlows) { Say("chop"); return 0; }
             Wood.Remove(r); var at = r.T.position; Destroy(r.T.gameObject); splitting = null;
             int n = Mathf.Max(1, Mathf.CeilToInt(r.P.Kg / Mathf.Max(0.1f, settings.log.x) - 1e-3f));
+            var lay = new List<(Vector2, Vector2, float)>(); foreach (var q in TrunkRig.All) if (q && q.Has && !q.T.Held) lay.Add((Xz(q.T.Head), Xz(q.T.Tail), q.T.Radius));
             for (int k = 0; k < n; k++)
             {
-                float a = (float)rng.NextDouble() * 6.28f, d = 0.3f + 0.4f * (float)rng.NextDouble();
-                Drop(at + new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d), FuelPiece.Wood(r.P.Kg / n, settings.log.y, r.P.Wet), "log");
+                // TRUNK9: on the player's side, never against or under a trunk (gate run 7: logs past the trunk's end were out of reach)
+                var p = LogSpot(Xz(at), PlayerXZ, (float)rng.NextDouble(), (float)rng.NextDouble(), lay);
+                Drop(new Vector3(p.x, at.y, p.y), FuelPiece.Wood(r.P.Kg / n, settings.log.y, r.P.Wet), "log");
             }
             Say($"split: {n} logs"); return n;
         }
+        // TRUNK9: where a split log lands: 0.3-0.7 m from the round, within 60 deg of the way to the player; a spot on a trunk's far
+        // side is mirrored to the player's side, and every spot is kept LogClearM off a trunk's side (never against or under it)
+        public const float LogClearM = 0.25f;
+        public static Vector2 LogSpot(Vector2 at, Vector2 player, float u, float v, IReadOnlyList<(Vector2 a, Vector2 b, float r)> trunks)
+        {
+            var to = player - at; var dir = to.sqrMagnitude > 1e-4f ? to.normalized : Vector2.right;
+            float ang = (u - 0.5f) * 120f * Mathf.Deg2Rad, d = 0.3f + 0.4f * v, c = Mathf.Cos(ang), sn = Mathf.Sin(ang);
+            var p = at + new Vector2(dir.x * c - dir.y * sn, dir.x * sn + dir.y * c) * d;
+            for (int pass = 0; pass < 2; pass++)
+                foreach (var (a, b, r) in trunks)
+                {
+                    var ab = b - a; if (ab.sqrMagnitude < 1e-6f) continue;
+                    float side = Cross(ab, p - a), me = Cross(ab, player - a), k = Vector2.Dot(p - a, ab) / ab.sqrMagnitude;
+                    var n = new Vector2(-ab.y, ab.x).normalized; if (me < 0f) n = -n; // the normal toward the player
+                    if (k > 0f && k < 1f && side * me < 0f) p -= n * (2f * Vector2.Dot(p - a, n)); // far side: mirrored
+                    var q = GE.Survival.Haul.TrunkRules.Closest(a, b, p); var gap = p - q; float clear = r + LogClearM;
+                    if (gap.magnitude < clear) p = q + (gap.sqrMagnitude > 1e-6f && Vector2.Dot(gap, n) >= 0f ? gap.normalized : n) * clear;
+                }
+            return p;
+        }
+        static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
         // one blow of the axe on the lying trunk (never one held); after blowsPerCut a round comes off whole (mass kept).
         // Returns the rounds dropped (0 = a blow only).
         public int CutTrunk()
@@ -763,6 +786,7 @@ namespace GE.Survival.FireScene
                   var me = one.Valley.Player.transform.position; var k = tr.CutKind(me, EndReachM(tr));
                   if (k == TrunkRules.Cut.Round) h.Append("hold F: a round off\n");
                   else if (k == TrunkRules.Cut.InTwo) { var two = tr.InTwoLengths(me); h.Append($"hold F: cut in two here ({two.x:0.0} m + {two.y:0.0} m)\n"); }
+                  if (tr.CutSlides(me, EndReachM(tr))) h.Append("it will slide here\n"); // TRUNK9: the cut leaves a piece on a slope its friction does not hold
               }
               // TRUNK8 (gate run 6): full hands never take the trunk's end; say so where the end is in reach
               if (Hands.Count > 0 && tr && tr.Has && !tr.T.Held && tr.EndDistance(one.Valley.Player.transform.position, out _) <= EndReachM(tr)) h.Append("the trunk's end: Q lay down what you carry first\n"); }

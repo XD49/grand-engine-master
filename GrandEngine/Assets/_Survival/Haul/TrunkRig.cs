@@ -113,6 +113,14 @@ namespace GE.Survival.Haul
         public TrunkRules.Cut CutKind(Vector3 from, float endReach) => !Has || T.Held ? TrunkRules.Cut.None : TrunkRules.CutKind(Rules, EndDistance(from, out _), endReach, T.Length);
         // the two lengths a cut at the side would leave (head side first)
         public Vector2 InTwoLengths(Vector3 from) { float m = TrunkRules.CutPointM(Rules, T, from); return new Vector2(m, T.Length - m); }
+        // TRUNK9: would the cut from `from` leave a trunk that slides where it lies (the shortened trunk after a round, or either piece)
+        public bool CutSlides(Vector3 from, float endReach)
+        {
+            if (!Bind()) return false; var k = CutKind(from, endReach); var a = T;
+            if (k == TrunkRules.Cut.InTwo) { var b = TrunkRules.CutInTwo(Rules, ref a, TrunkRules.CutPointM(Rules, T, from)); TrunkRules.Settle(Rules, field.Data, ref a); TrunkRules.Settle(Rules, field.Data, ref b); return TrunkRules.WouldSlide(Rules, field.Data, a) || TrunkRules.WouldSlide(Rules, field.Data, b); }
+            if (k == TrunkRules.Cut.Round) { EndDistance(from, out bool head); TrunkRules.CutEnd(Rules, ref a, head, Rules.cutM, out bool whole, out _); return !whole && TrunkRules.WouldSlide(Rules, field.Data, a); }
+            return false;
+        }
         // one axe blow at the side; every blowsPerCut blows the trunk is cut in two at the point nearest `from` (the same blows as a
         // round). Returns the new trunk (the tail side), else null.
         public TrunkRig BlowInTwo(Vector3 from)

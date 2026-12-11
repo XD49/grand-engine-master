@@ -93,6 +93,37 @@ namespace GE.Survival.Haul.Tests
             Assert.Less(t.Head.x, h0.x - 0.2f, "it went down the fall line (-x)");
         }
 
+        // TRUNK9: the hands box warns "it will slide here" by the same test Step uses for a still trunk: what it says happens
+        [Test]
+        public void WouldSlideSaysWhatTheStepDoes()
+        {
+            var s = new TrunkSettings();
+            foreach (float deg in new[] { 0f, 4f, 9f, 12f, 16f })
+            {
+                int n = 81; var g = new GroundData(new Vector2(-20f, -20f), n, n, 0.5f); float tan = Mathf.Tan(deg * Mathf.Deg2Rad);
+                for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { g.SetGenerated(i, j, (-20f + i * 0.5f) * tan, 0.1f, GroundKind.FrozenSoil); g.SetGeneratedPacked(i, j, 0.1f); }
+                var t = Trunk.Make(new Vector3(0f, 0f, 1f), new Vector3(0f, 0f, -0.7f), 0.2f, s, 0.12f); TrunkRules.Settle(s, g, ref t);
+                bool says = TrunkRules.WouldSlide(s, g, t); var h0 = t.Head;
+                for (int k = 0; k < 100; k++) TrunkRules.Step(s, g, ref t, new Vector3(15f, 0f, 15f), 0.02f);
+                Assert.AreEqual(says, Vector3.Distance(h0, t.Head) > 0.05f, $"{deg} deg: the warning and the slide agree");
+                if (deg == 0f) Assert.IsFalse(says); if (deg >= 12f) Assert.IsTrue(says, "past packed snow's friction it slides");
+            }
+        }
+
+        // TRUNK9: the lengths the HUD names are the lengths the cut makes, to 0.1 m (from the same place)
+        [Test]
+        public void TheHudLengthsAreTheCut()
+        {
+            var s = new TrunkSettings(); var g = Flat();
+            foreach (float along in new[] { 0.2f, 1.3f, 2.7f, 4.05f, 6.8f })
+            {
+                var t = Lay(s, g, 7f); var body = new Vector3(1.1f, 0f, -along);
+                float m = TrunkRules.CutPointM(s, t, body); var hud = new Vector2(m, t.Length - m);
+                var o = TrunkRules.CutInTwo(s, ref t, TrunkRules.CutPointM(s, t, body));
+                Assert.AreEqual(hud.x, t.Length, 0.1f); Assert.AreEqual(hud.y, o.Length, 0.1f);
+            }
+        }
+
         [Test]
         public void TwoPiecesShareTheShelterCellsWhereTheyMeet()
         {
