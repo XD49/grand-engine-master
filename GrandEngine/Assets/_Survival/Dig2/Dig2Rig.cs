@@ -38,6 +38,7 @@ namespace GE.Survival.Dig2
         public Dig2Tool Tool = Dig2Tool.Pick;
         public float ShapeRadius;
         public bool UseInput = true, Hold, ShowHelp = true;
+        public bool HideHud; // TRUNK8 (Survival_Fire): hides the dig panel and aim ring; false = unchanged
         // S0-SNOW-MERGE (Survival_One): dig the one grid as it is. The valley is not made again (no options, its own settings),
         // the tools work on the land grid's own snow and ground (FineGround.OnTheGrid), nothing is replayed, the walker's ground
         // and the camera's snow top stay the scene's, and only the tool keys are read (the scene's rig owns R, H, F-keys, saves).
@@ -618,7 +619,7 @@ namespace GE.Survival.Dig2
         void Ghost()
         {
             bool shovelThrow = Tool == Dig2Tool.Shovel && (Load > 1e-4f || throwT >= 0f);
-            ring.SetActive(HasAim || shovelThrow); disc.SetActive(HasAim && Tool == Dig2Tool.Level && LevelOk);
+            ring.SetActive(!HideHud && (HasAim || shovelThrow)); disc.SetActive(!HideHud && HasAim && Tool == Dig2Tool.Level && LevelOk);
             StakeView();
             if (!HasAim && !shovelThrow) return;
             float R = Tool == Dig2Tool.Pick ? PickRadius : Tool == Dig2Tool.Shovel ? ShovelRadius : BrushRadius;
@@ -805,7 +806,7 @@ namespace GE.Survival.Dig2
         GUIStyle st, hi, big;
         void OnGUI()
         {
-            if (!Ready) return;
+            if (!Ready || HideHud) return;
             if (st == null)
             {
                 st = new GUIStyle(GUI.skin.label) { fontSize = 15 }; st.normal.textColor = new Color(0.1f, 0.1f, 0.12f);

@@ -60,6 +60,7 @@ namespace GE.Survival.FireScene.EditorTools
         public static void Check()
         {
             running = true; errors = 0; fails = 0; firstError = ""; results.Clear();
+            liveSet = LiveSettings(); if (liveSet) { liveWas = liveSet.liveStart; liveSet.liveStart = false; } // TRUNK8: the check walks the dusk ember start; the live start is step 16
             System.IO.Directory.CreateDirectory(Stills); System.IO.Directory.CreateDirectory(VideoFrames);
             foreach (var f in System.IO.Directory.GetFiles(VideoFrames)) System.IO.File.Delete(f);
             Application.logMessageReceived += OnLog;
@@ -73,8 +74,11 @@ namespace GE.Survival.FireScene.EditorTools
             if (type != LogType.Error && type != LogType.Exception && type != LogType.Assert) return;
             errors++; if (firstError == "") firstError = msg + " | " + (stack ?? "").Split('\n')[0];
         }
+        static FireSceneSettings liveSet; static bool liveWas = true;
+        static FireSceneSettings LiveSettings() { var g = AssetDatabase.FindAssets("t:FireSceneSettings"); return g.Length > 0 ? AssetDatabase.LoadAssetAtPath<FireSceneSettings>(AssetDatabase.GUIDToAssetPath(g[0])) : null; }
         static void Done(int code)
         {
+            if (liveSet) liveSet.liveStart = liveWas;
             running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
             foreach (var r in results) Debug.Log("FIRE result " + r);
             bool ok = code == 0 && errors == 0 && fails == 0;
@@ -154,7 +158,7 @@ namespace GE.Survival.FireScene.EditorTools
             float tree = Vector2.Distance(new Vector2(r.TreeAt.x, r.TreeAt.z), main.B.At);
             int damp = 0, dryPile = 0; foreach (var l in r.Wood) if (l.P.Wet > b.burnWet) damp++; else dryPile++;
             Expect(r.Fires.Count == 1 && main.B.Size == FireSize.Ember && main.B.CoalsKg > 0.1f, "the start: one fire, in embers: " + Info(main, b));
-            Expect(r.Matches == b.startMatches && damp >= 6 && dryPile == set.dryPileTwigs + set.dryPileLogs, $"{r.Matches} matches; {damp} damp pieces round it, {dryPile} dry in the pile beside it");
+            Expect(r.Matches == b.startMatches && damp >= 6 && dryPile == set.dryPileTwigs + set.dryPileLogs + set.dryPileRounds, $"{r.Matches} matches; {damp} damp pieces round it, {dryPile} dry in the pile beside it");
             Expect(tree > 30f && tree < 46f, $"the dead tree {tree:0} m off");
             Expect(Mathf.Abs(one.Clock.T - (day - turn - set.startBeforeDuskS)) < 30f, $"dusk: {one.Clock.Face}");
             Expect(!snow.FireLit, "the snow test's own fire is off (the fire rules own the heat)");
@@ -344,6 +348,16 @@ namespace GE.Survival.FireScene.EditorTools
                 Shot(name, camAt, lookAt);
             }
             Expect(grows && emberCol.r > emberCol.g * 2.5f, "firelight follows the fire (" + string.Join("; ", lights) + $"), ember light red ({emberCol.r:0.00},{emberCol.g:0.00},{emberCol.b:0.00})");
+
+            // 16. TRUNK8 LIVE START (the scene's own start): morning, a live fire safe to leave for one trip, the dry pile with a round
+            set.liveStart = true; one.StartOver(); give = Time.realtimeSinceStartup + 60f;
+            yield return Frames(3); while (!r.Ready && Time.realtimeSinceStartup < give) yield return null; yield return Frames(3);
+            var lf = r.Fires[0]; int dryL = 0, pileRounds = 0; foreach (var l in r.Wood) if (l.P.Wet <= b.burnWet) { dryL++; if (l.Kind == "round") pileRounds++; }
+            Expect(r.Fires.Count == 1 && lf.B.Kw >= b.steadyKw && Mathf.Abs(one.Clock.HourNow - set.liveStartHour) < 0.25f && pileRounds == set.dryPileRounds && dryL == set.dryPileTwigs + set.dryPileLogs + set.dryPileRounds,
+                $"live start {one.Clock.Face}: {Info(lf, b)}; dry pile {dryL} with {pileRounds} round");
+            var curve = new List<string>(); float at4 = 0f; bool alive8 = false;
+            for (int m = 1; m <= 8; m++) { Game(r, 60f, 1f); curve.Add($"{m}m {lf.B.Kw:0}"); if (m == 4) at4 = lf.B.Kw; if (m == 8) alive8 = lf.B.Alive && lf.B.Kw > 0f; }
+            Expect(at4 >= 7f && alive8, "left alone (the scene's wind rising): " + string.Join(", ", curve) + " kW");
             Done(0);
         }
     }
