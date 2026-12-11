@@ -52,6 +52,7 @@ namespace GE.Survival.Core
             CellsPerChunk = Mathf.Clamp(Mathf.RoundToInt(chunkSize / data.Cell), 2, 250);
             ChunksX = Mathf.CeilToInt((data.Nx - 1) / (float)CellsPerChunk); ChunksZ = Mathf.CeilToInt((data.Nz - 1) / (float)CellsPerChunk);
             filters = new MeshFilter[ChunksX * ChunksZ]; colliders = new MeshCollider[ChunksX * ChunksZ]; firmMeshes = new Mesh[ChunksX * ChunksZ];
+            shownTop = new float[ChunksX * ChunksZ][]; shownCover = new float[ChunksX * ChunksZ][]; shownPacked = new float[ChunksX * ChunksZ][];
             var block = new MaterialPropertyBlock(); if (look != null) block.SetColor(SnowColorId, look.snow); // SetColor takes sRGB and makes it linear itself
             for (int cz = 0; cz < ChunksZ; cz++) for (int cx = 0; cx < ChunksX; cx++)
             {
@@ -66,11 +67,52 @@ namespace GE.Survival.Core
         }
 
         // S0-SNOW-MERGE: a box of points changed at once (the drift, snowfall): mark its chunks (+ one cell around) in one go
+        // PERF-1: ...but only the chunks whose drawn look in that box has moved by more than RedrawEps (m of surface) or
+        // RedrawCoverEps (of the snow cover or packed-top share, 0..1) since the chunk was last built. The test is against what the
+        // chunk was BUILT from, so many small changes add up and nothing is lost. Drawing only: the data is not touched. One-point
+        // edits (feet, shovel, fire, dig) still mark at once. RedrawEps 0 = mark every box as before.
+        public float RedrawEps = 0.003f, RedrawCoverEps = 0.05f;
+        float[][] shownTop, shownCover, shownPacked;   // per chunk: what it was built from, on its points plus one ring (normals)
         void OnRegionChanged(int i0, int j0, int i1, int j1)
         {
-            int cx0 = Mathf.Clamp((i0 - 1) / CellsPerChunk, 0, ChunksX - 1), cx1 = Mathf.Clamp((i1 + 1) / CellsPerChunk, 0, ChunksX - 1);
-            int cz0 = Mathf.Clamp((j0 - 1) / CellsPerChunk, 0, ChunksZ - 1), cz1 = Mathf.Clamp((j1 + 1) / CellsPerChunk, 0, ChunksZ - 1);
-            for (int cz = cz0; cz <= cz1; cz++) for (int cx = cx0; cx <= cx1; cx++) Mark(cz * ChunksX + cx);
+            // a point moves the normals of the vertices beside it, and a chunk's last vertex is shared with the next: so -2 / +1
+            int cx0 = Mathf.Clamp((i0 - 2) / CellsPerChunk, 0, ChunksX - 1), cx1 = Mathf.Clamp((i1 + 1) / CellsPerChunk, 0, ChunksX - 1);
+            int cz0 = Mathf.Clamp((j0 - 2) / CellsPerChunk, 0, ChunksZ - 1), cz1 = Mathf.Clamp((j1 + 1) / CellsPerChunk, 0, ChunksZ - 1);
+            for (int cz = cz0; cz <= cz1; cz++) for (int cx = cx0; cx <= cx1; cx++)
+            {
+                int n = cz * ChunksX + cx;
+                if (RedrawEps <= 0f || dirty.Contains(n) || shownTop?[n] == null || Moved(cx, cz, i0, j0, i1, j1)) Mark(n);
+            }
+        }
+        // the chunk's points plus one ring, clamped to the grid
+        void Ring(int cx, int cz, out int ri0, out int rj0, out int ri1, out int rj1)
+        {
+            ri0 = Mathf.Max(0, cx * CellsPerChunk - 1); rj0 = Mathf.Max(0, cz * CellsPerChunk - 1);
+            ri1 = Mathf.Min(Data.Nx - 1, (cx + 1) * CellsPerChunk + 1); rj1 = Mathf.Min(Data.Nz - 1, (cz + 1) * CellsPerChunk + 1);
+        }
+        bool Moved(int cx, int cz, int i0, int j0, int i1, int j1)
+        {
+            Ring(cx, cz, out int ri0, out int rj0, out int ri1, out int rj1); int rw = ri1 - ri0 + 1, n = cz * ChunksX + cx;
+            int a0 = Mathf.Max(i0, ri0), a1 = Mathf.Min(i1, ri1), b0 = Mathf.Max(j0, rj0), b1 = Mathf.Min(j1, rj1);
+            var top = shownTop[n]; var cov = shownCover[n]; var pk = shownPacked[n];
+            for (int j = b0; j <= b1; j++) for (int i = a0; i <= a1; i++)
+            {
+                int k = (j - rj0) * rw + (i - ri0);
+                if (Mathf.Abs(Data.SurfaceAt(i, j) - top[k]) > RedrawEps) return true;
+                if (look != null && (Mathf.Abs(CoverAt(Data, look, i, j) - cov[k]) > RedrawCoverEps || Mathf.Abs(PackedTopAt(Data, i, j) - pk[k]) > RedrawCoverEps)) return true;
+            }
+            return false;
+        }
+        void Remember(int cx, int cz)
+        {
+            Ring(cx, cz, out int ri0, out int rj0, out int ri1, out int rj1); int rw = ri1 - ri0 + 1, len = rw * (rj1 - rj0 + 1), n = cz * ChunksX + cx;
+            if (shownTop[n] == null || shownTop[n].Length != len) { shownTop[n] = new float[len]; shownCover[n] = new float[len]; shownPacked[n] = new float[len]; }
+            var top = shownTop[n]; var cov = shownCover[n]; var pk = shownPacked[n];
+            for (int j = rj0; j <= rj1; j++) for (int i = ri0; i <= ri1; i++)
+            {
+                int k = (j - rj0) * rw + (i - ri0); top[k] = Data.SurfaceAt(i, j);
+                cov[k] = look != null ? CoverAt(Data, look, i, j) : 0f; pk[k] = look != null ? PackedTopAt(Data, i, j) : 0f;
+            }
         }
 
         // S0-SNOW-MERGE: the most chunks rebuilt per frame by LateUpdate (0 = all of them, as before), nearest Focus first.
@@ -160,6 +202,7 @@ namespace GE.Survival.Core
                 colliders[n].sharedMesh = fm;
             }
             else colliders[n].sharedMesh = mesh;
+            Remember(cx, cz);
         }
 
         // Pure: fills `mesh` with the surface points [i0..i0+n] x [j0..j0+n] (clamped to the data). Normals come from the whole
@@ -287,7 +330,7 @@ namespace GE.Survival.Core
             if (firmMeshes != null) foreach (var m in firmMeshes) if (m) Destroy(m);
             firmMeshes = null;
             for (int c = transform.childCount - 1; c >= 0; c--) Destroy(transform.GetChild(c).gameObject);
-            filters = null; colliders = null; Data = null;
+            filters = null; colliders = null; Data = null; shownTop = shownCover = shownPacked = null;
         }
         void OnDestroy() => Clear();
     }

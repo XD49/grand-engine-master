@@ -75,6 +75,7 @@ namespace GE.Survival.Snow
             WinX0 = x0; WinZ0 = z0; haveWindow = true; WindowMoves++;
             Drift.OpenXMin = x0 > 0; Drift.OpenXMax = x0 + wx < LatticeX; Drift.OpenZMin = z0 > 0; Drift.OpenZMax = z0 + wz < LatticeZ;
             for (int z = 0; z < wz; z++) for (int x = 0; x < wx; x++) CatchUp(x0 + x, z0 + z, 0f);
+            SendMarks();
             foreach (var w in walls) RasterWall(w);
         }
 
@@ -83,6 +84,27 @@ namespace GE.Survival.Snow
         {
             i0 = lx * K; j0 = lz * K; i1 = Mathf.Min(i0 + K, Data.Nx); j1 = Mathf.Min(j0 + K, Data.Nz);
         }
+
+        // ---- PERF-1: the band and catch-up redraws, sent once per step ----
+        // A drift step touches each band cell several times (its catch-up, the supply sum, the take or give); each touch used to
+        // mark its points. Now a touched lattice cell is queued once and the queue is sent when the step is done (or, outside a
+        // step, at the end of the call). The snow itself is written at once, as before: this is the redraw only.
+        bool[] queued; readonly List<int> queue = new List<int>();
+        void MarkLater(int c)
+        {
+            if (queued == null) queued = new bool[LatticeX * LatticeZ];
+            if (queued[c]) return; queued[c] = true; queue.Add(c);
+        }
+        void SendMarks()
+        {
+            for (int k = 0; k < queue.Count; k++)
+            {
+                int c = queue[k]; queued[c] = false;
+                Points(c % LatticeX, c / LatticeX, out int i0, out int j0, out int i1, out int j1); Data.MarkSnowChanged(i0, j0, i1 - 1, j1 - 1);
+            }
+            queue.Clear();
+        }
+        public int MarksWaiting => queue.Count;
 
         // ---- snowfall outside the window: catch up ----
         // bring lattice cell (lx, lz) up to date if it is at least `min` m behind. Returns true if it changed.
@@ -100,7 +122,7 @@ namespace GE.Survival.Snow
                 int n = Data.Index(i, j); if (wallPoint[n] || PointSlopeTan(i, j) >= holdTan) continue;
                 loose[n] += add;
             }
-            Data.MarkSnowChanged(i0, j0, i1 - 1, j1 - 1); CaughtUp++;
+            MarkLater(c); CaughtUp++;
             return true;
         }
         float PointSlopeTan(int i, int j)
@@ -119,6 +141,7 @@ namespace GE.Survival.Snow
                 if (InWindow(lx, lz)) continue;
                 if (CatchUp(lx, lz, min)) done++;
             }
+            if (!Stepping) SendMarks();
             return done;
         }
         public bool InWindow(int lx, int lz) => lx >= WinX0 && lz >= WinZ0 && lx < WinX0 + Drift.Nx && lz < WinZ0 + Drift.Nz;
@@ -219,7 +242,7 @@ namespace GE.Survival.Snow
                 else
                 {
                     WriteRow(srow); EdgeLine(srow, srow == d.Nz - 1); units--;
-                    if (++srow >= d.Nz) stage = Stage.Idle;
+                    if (++srow >= d.Nz) { stage = Stage.Idle; SendMarks(); }
                 }
             }
             return stage == Stage.Idle;
@@ -275,7 +298,7 @@ namespace GE.Survival.Snow
                 float ratio = sum > 0f ? (sum - take) / sum : 0f;
                 for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (!wallPoint[n]) loose[n] *= ratio; }
             }
-            if (mark) Data.MarkSnowChanged(i0, j0, i1 - 1, j1 - 1);
+            if (mark) MarkLater(lz * LatticeX + lx);
             return moved;
         }
         // the loose snow of lattice cell (lx, lz): its sum over the open points (m x points) and how many open points
