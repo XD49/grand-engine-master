@@ -1,0 +1,25 @@
+{
+    "name": "GE.Survival.Hold.Tests",
+    "rootNamespace": "GE.Survival.Hold.Tests",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Hold",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
