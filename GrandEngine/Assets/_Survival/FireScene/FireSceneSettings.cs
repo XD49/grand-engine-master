@@ -43,7 +43,11 @@ namespace GE.Survival.FireScene
         [Tooltip("Pieces the hands carry at once")] public int handsHold = 4;
         [Tooltip("ARMFUL (Lead 12-11): a round lighter than this carries like a log (stacks in the hands); heavier needs empty hands, kg")] public float armfulRoundKg = 2f;
         [Tooltip("Pick up within this, m")] public float reachM = 2f;
-        [Tooltip("Put into the fire within this of its middle, m")] public float fireReachM = 2f;
+        [Tooltip("Put into the fire within this of its middle, m (a Small fire and below)")] public float fireReachM = 2f;
+        [Tooltip("FIRE-PLAY-1: feed reach grows past Small by this per square root kW above smallKw (22 kW Big: about 3.75 m), m")] public float feedReachPerSqrtKw = 0.56f;
+        [Tooltip("FIRE-PLAY-1: the feed reach never past this, m")] public float feedReachMaxM = 4.5f;
+        [Tooltip("FIRE-PLAY-1: the piece flies into the fire for this long, s (looks only; it is in the fire at once)")] public float tossS = 0.35f;
+        [Tooltip("FIRE-PLAY-1: in this scene the camera may look down this far (the valley's maxPitchDeg still caps it), deg")] public float lookDownDeg = 70f;
         [Tooltip("Snowfall caught by a piece lying in the open, m2")] public float pieceCatchM2 = 0.04f;
 
         [Header("The dead tree (the axe)")]
@@ -103,6 +107,7 @@ namespace GE.Survival.FireScene
         public Color steamColor = new Color(0.95f, 0.96f, 1f, 0.55f);
         public Color wetWood = new Color(0.22f, 0.18f, 0.15f);
         public Color dryWood = new Color(0.5f, 0.4f, 0.3f);
+        [Tooltip("FIRE-PLAY-1: a piece that has burned, lying out of a fire")] public Color charredWood = new Color(0.08f, 0.07f, 0.065f);
         [Header("Firelight (one unshadowed point light per fire)")]
         [Tooltip("Flame light intensity per kW^0.5")] public float lightPerSqrtKw = 0.9f;
         [Tooltip("Flame light range: base m + m per kW^0.5")] public Vector2 lightRange = new Vector2(3f, 2.2f);
