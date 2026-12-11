@@ -138,6 +138,27 @@ namespace GE.Survival.Fire.Tests
         [Test]
         public void WindFeedsABigFireAndItEatsItsFuelFaster()
         {
+            // PILE-2: on a heap (no draw of its own); an open teepee already draws as much air as a 10 m/s wind brings (the larger
+            // of the two counts, not both): see WindAndDrawDoNotStack
+            float dm = S.drawMax; S.drawMax = 1f;
+            try { WindFeedsAHeap(); } finally { S.drawMax = dm; }
+        }
+
+        [Test]
+        public void WindAndDrawDoNotStack()
+        {
+            var calm = Campfire(); var windy = Campfire(); int m = 2;
+            calm.Strike(S, ref m, Calm); windy.Strike(S, ref m, Calm);
+            Minutes(calm, 5, Calm); Minutes(windy, 5, Calm);
+            float c0 = calm.BurnedKg, w0 = windy.BurnedKg;
+            Minutes(calm, 10, Calm); Minutes(windy, 10, new FireWeather(10f));
+            Debug.Log($"FIRE teepee 10 min: calm burned {calm.BurnedKg - c0:0.00} kg (draw {calm.DrawOf(S):0.00}), 10 m/s burned {windy.BurnedKg - w0:0.00} kg");
+            Assert.Less(windy.BurnedKg - w0, 1.3f * (calm.BurnedKg - c0), "the wind adds little to a fire that already draws");
+            Assert.GreaterOrEqual((int)windy.Size, (int)FireSize.Steady, "and does not blow it out");
+        }
+
+        void WindFeedsAHeap()
+        {
             var calm = Campfire(); var windy = Campfire(); int m = 2;
             calm.Strike(S, ref m, Calm); windy.Strike(S, ref m, Calm);
             Minutes(calm, 5, Calm); Minutes(windy, 5, Calm);

@@ -44,6 +44,7 @@ namespace GE.Survival.FireScene
         public readonly Vector3[] LickFoot = new Vector3[MaxLicks], LickTop = new Vector3[MaxLicks]; public readonly float[] LickAge = new float[MaxLicks];
         readonly float[] landT = new float[Max];
         // a stick's length in the fire, m: kindling short, branches and split logs long enough to stand in a teepee
+        public static float Bark = 0.45f, StickGlow = 0.35f;   // PILE-2: the wood colour's darkness on the fire (1 = the settings' pale split wood)
         public static float StickCap(float cm) => Mathf.Min(1.3f, 0.35f + 0.3f * cm);   // twig 0.47, branch 1.1, log 1.3 m
 
         public FirePieces(Transform parent, Material woodMat, FireSceneSettings s, float seed)
@@ -51,9 +52,21 @@ namespace GE.Survival.FireScene
             this.parent = parent; mat = woodMat; this.s = s; this.seed = seed;
             mat.EnableKeyword("_EMISSION"); mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             if (!cracks) cracks = MakeCracks(); mat.SetTexture("_EmissionMap", cracks);   // char cracks: the glow shows only in them
+            if (!charUp) charUp = MakeCharUp(); mat.SetTexture("_BaseMap", charUp);   // PILE-2: black char from the foot up (moved per piece by the map offset)
         }
 
         static Texture2D cracks;
+        // PILE-2: char from the foot up: black under v 0.5, wood over it, a short soft edge; a cylinder's v runs foot to top, so
+        // offsetting the map by (0.5 - line) puts the char line at 'line' of the length
+        static Texture2D charUp;
+        static Texture2D MakeCharUp()
+        {
+            const int N = 64; var t = new Texture2D(1, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "char up" };
+            for (int y = 0; y < N; y++) { float v = (y + 0.5f) / N, g = Mathf.Lerp(0.1f, 1f, Mathf.SmoothStep(0f, 1f, (v - 0.47f) / 0.06f)); t.SetPixel(0, y, new Color(g, g, g, 1f)); }
+            t.Apply(); return t;
+        }
+        static readonly int BaseMapStId = Shader.PropertyToID("_BaseMap_ST");
+
         // burnt-wood char: blocky cracks (thin bright lines) on dark; tiles round the log
         static Texture2D MakeCracks()
         {
@@ -131,6 +144,7 @@ namespace GE.Survival.FireScene
                 var p = ps[k]; var tr = t[k]; if (!tr.gameObject.activeSelf) tr.gameObject.SetActive(true);
                 float share = Mathf.Clamp01(p.Kg / fullKg[k]), burned = 1f - share, f = Mathf.Max(0.3f, Mathf.Pow(share, 1f / 3f));
                 float d = Mathf.Max(0.02f, cm[k] / 100f), rad = d * 0.5f;
+                if (cm[k] < 1f) d = 0.025f;   // PILE-2: a handful of twigs reads as one 2.5 cm bundle (one 4 mm twig is invisible)
                 float len = Mathf.Clamp(fullKg[k] / (Density * Mathf.PI * rad * rad), 0.12f, lies[k] ? 0.8f : StickCap(cm[k]));   // sticks: cut to fire length
                 float dd = d * f, ll = len * f;
                 // PILE-1: on top of what is under it in its cell (their burned-down size: the pile settles)
@@ -152,10 +166,10 @@ namespace GE.Survival.FireScene
                     // TEEPEE: a stick stands round the middle, its foot on a ring that widens as sticks are added (a sunflower
                     // spread), leaning in 18-28 deg from upright so its top crosses the others over the middle; on a round if
                     // one lies under its foot
-                    int j = sj++; float ga = (j * 137.5f + seed * 40f) * Mathf.Deg2Rad, R = 0.05f + 0.05f * Mathf.Sqrt(j);
+                    int j = sj++; float ga = (j * 137.5f + seed * 40f) * Mathf.Deg2Rad, R = Mathf.Min(0.08f + 0.085f * Mathf.Sqrt(j), 0.42f * ll);   // PILE-2: 30 pieces ~1 m across
                     var foot0 = new Vector3(Mathf.Sin(ga), 0f, Mathf.Cos(ga)) * R;
                     var inward = Quaternion.Euler(0f, (k * 53 % 17) - 8f, 0f) * -foot0.normalized;
-                    float tilt = 18f + 10f * Mathf.PerlinNoise(k * 0.71f, seed);
+                    float tilt = Mathf.Clamp(Mathf.Asin(Mathf.Clamp01(R * 0.95f / Mathf.Max(0.1f, ll * 0.85f))) * Mathf.Rad2Deg, 10f, 32f) + 4f * (Mathf.PerlinNoise(k * 0.71f, seed) - 0.5f);   // tops meet over the middle
                     var y = Quaternion.LookRotation(inward, Vector3.up); rot = y * Quaternion.Euler(tilt, 0f, 0f);
                     float under = h[FirePile.Nearest(new Vector2(foot0.x, foot0.z))];
                     var foot = foot0 + Vector3.up * (under + 0.02f);
@@ -171,13 +185,17 @@ namespace GE.Survival.FireScene
                 tr.localScale = new Vector3(dd, ll * 0.5f, dd);   // a Unity cylinder is 2 high
 
                 // the skin: brown, darker when wet; chars toward black with the share burned (lit or gone out); drowned black
-                var c = Color.Lerp(s.dryWood, s.wetWood, Mathf.Clamp01(p.Wet / 0.6f));
+                var c = Color.Lerp(s.dryWood, s.wetWood, Mathf.Clamp01(p.Wet / 0.6f)) * Bark;   // PILE-2: dark bark (the reference's sticks are dark against the flame)
                 if (p.Lit) everLit[k] = true;
                 bool everBurned = burned > 0.02f || everLit[k];   // once lit, its skin is charred even if little mass went (it went out early)
-                c = Color.Lerp(c, new Color(0.06f, 0.05f, 0.045f), drowned ? 1f : everBurned ? Mathf.Clamp01((p.Lit ? 0.35f : 0.75f) + burned * 1.6f) : 0f);   // out: black
+                c = Color.Lerp(c, new Color(0.06f, 0.05f, 0.045f), drowned ? 1f : everBurned ? Mathf.Clamp01((p.Lit ? 0.1f : 0.75f) + burned * 1.2f) : 0f);   // out: black
+                // PILE-2: lit, the char climbs from the foot (where the flame is) to the top as it burns
+                float line = p.Lit || everBurned ? Mathf.Clamp01(0.2f + burned * 1.6f + (p.Lit ? 0.1f : 0f)) : 0f;
+                mpb.SetVector(BaseMapStId, new Vector4(1f, 1f, 0f, 0.53f - line));
                 // glowing seams: only while lit; catching = a weak glow, burning = strong, flickering; out = none
                 float caught = Mathf.Clamp01(burned / 0.06f);
                 float em = !drowned && p.Lit ? (0.25f + 0.75f * caught) * (0.75f + 0.5f * Mathf.PerlinNoise(time * 3f, seed + k * 1.7f)) * (0.6f + 0.4f * glow) : 0f;
+                if (!lies[k]) em *= StickGlow;   // PILE-2: standing sticks read dark against the flame, glowing only in their cracks
                 mpb.SetColor(BaseColorId, c); mpb.SetColor(EmissionId, new Color(1f, 0.32f, 0.06f) * (em * 3f));
                 r[k].SetPropertyBlock(mpb);
                 if (p.Lit && !drowned && lies[k]) RoundLit = true;

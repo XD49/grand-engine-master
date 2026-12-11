@@ -70,5 +70,36 @@ namespace GE.Survival.FireScene.Tests
                 Debug.Log($"PROBE draw x{draw:0.00}: 30-piece feed ({kg0:0.0} kg in the fire) 90% burned after {(t90 < 0 ? ">3600" : (t90 / 60f).ToString("0.0"))} real min, mean {kwSum / Mathf.Max(1, n):0.0} kW, peak {kwMax:0.0} kW");
             }
         }
+
+        // PILE-2: the draw in the rule (burn x max(windFeed, draw)) for 10/30/60 pieces fed one a second in the teepee order
+        // (twig, branch, log, pole round; every tenth a round) onto 6 twigs + 4 logs; drawMax 1 = before, 1.5 = after; calm and 8 m/s
+        [Test]
+        public void DrawInTheRule()
+        {
+            var s = S;
+            foreach (float wind in new[] { 0f, 8f })
+            foreach (int feed in new[] { 10, 30, 60 })
+            foreach (float dm in new[] { 1f, 1.5f })
+            {
+                var B = new BurnSettings { DayS = 1800f, drawMax = dm }; var b = Lit(B, s, 6, 4, 60f);
+                var wx = wind <= 0f ? Calm : new FireWeather(wind);
+                float drawSum = 0f; int dn = 0;
+                for (int i = 0; i < feed; i++)
+                {
+                    int k = i % 10; var p = k == 9 ? FuelPiece.Wood(s.round.x, s.round.y, s.deadWet) : k % 4 == 0 ? FuelPiece.Wood(s.twig.x, s.twig.y, s.deadWet)
+                        : k % 4 == 1 ? FuelPiece.Wood(s.branch.x, s.branch.y, s.deadWet) : k % 4 == 2 ? FuelPiece.Wood(s.log.x, s.log.y, s.deadWet) : FuelPiece.Wood(1.06f, 11f, s.deadWet);
+                    b.Add(p); for (float t = 0f; t < 1f; t += 1f / 30f) b.Step(B, 1f / 30f, wx, null);
+                }
+                float kg0 = 0f; foreach (var p in b.Pieces) kg0 += p.Kg;
+                float t90 = -1f, kwSum = 0f, kwMax = 0f; int n = 0; float tt = 0f;
+                for (; tt < 3600f; tt += 1f / 30f)
+                {
+                    b.Step(B, 1f / 30f, wx, null); float kg = 0f; foreach (var p in b.Pieces) kg += p.Kg;
+                    kwSum += b.Kw; n++; kwMax = Mathf.Max(kwMax, b.Kw); if (n % 30 == 0) { drawSum += b.DrawOf(B); dn++; }
+                    if (kg <= kg0 * 0.1f) { t90 = tt; break; }
+                }
+                Debug.Log($"PROBE rule wind {wind:0} m/s, {feed} fed, drawMax {dm:0.0}: {kg0:0.0} kg in the fire, 90% burned after {(t90 < 0 ? ">60" : (t90 / 60f).ToString("0.0"))} real min, mean {kwSum / Mathf.Max(1, n):0.0} kW, peak {kwMax:0.0} kW, mean draw {drawSum / Mathf.Max(1, dn):0.00}");
+            }
+        }
     }
 }

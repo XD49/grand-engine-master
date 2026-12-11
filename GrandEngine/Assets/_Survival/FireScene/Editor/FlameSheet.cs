@@ -400,9 +400,13 @@ namespace GE.Survival.FireScene.EditorTools
                 Debug.Log($"FLAMESHEET teepee {stage}: surface {S0().y - at.y:0.00} m over the ground; {b.Pieces.Count} pieces ({b.LitCount} lit), {b.Size} {b.Kw:0.0} kW; pile r {pv.PileRadius:0.00} top {pv.PileTop:0.00}, lit top {pv.LitTop:0.00} m, lit {pv.LitKg:0.0} kg, draw {v.Draw:0.00}; snow under {Depth(0f):0.00} m, at 0.5/1/1.5 m {Depth(0.5f):0.00}/{Depth(1f):0.00}/{Depth(1.5f):0.00}");
                 csv.Append($"{stage},{b.Pieces.Count},{b.LitCount},{b.Kw:0.0},{b.Size},{pv.PileRadius:0.00},{pv.PileTop:0.00},{pv.LitTop:0.00},{pv.LitKg:0.0},{v.Draw:0.00},{H:0.00},{Depth(0f):0.00},{Depth(0.5f):0.00},{Depth(1f):0.00},{Depth(1.5f):0.00}" + "\n");
             }
-            IEnumerator Shoot(string name, float T, bool far)
+            IEnumerator Shoot(string name, float T, bool far) { yield return ShootAt(name, T, far ? 1 : 0); }
+            // PILE-2 views: 0 close, 1 from 6 m, 2 the player's camera at 3 m (eye 1.7 m up), 3 the player looking 70 deg down from 3 m
+            IEnumerator ShootAt(string name, float T, int view)
             {
-                one.Clock.Set(T); var eye = S0() + yaw * (far ? new Vector3(2.5f, 1.9f, -5.5f) : new Vector3(1.6f, 1.6f, -2.4f)); var look = S0() + Vector3.up * 0.5f;
+                one.Clock.Set(T);
+                var off = view == 1 ? new Vector3(2.5f, 1.9f, -5.5f) : view == 2 ? new Vector3(0f, 1.7f, -3f) : view == 3 ? new Vector3(0f, 3f * Mathf.Sin(70f * Mathf.Deg2Rad), -3f * Mathf.Cos(70f * Mathf.Deg2Rad)) : new Vector3(1.6f, 1.6f, -2.4f);
+                var eye = S0() + yaw * off; var look = S0() + Vector3.up * (view == 3 ? 0.2f : view == 2 ? 0.7f : 0.5f);
                 cam.transform.position = eye; cam.transform.LookAt(look);
                 for (int f = 0; f < 4; f++) { Show(b, v, S0(), one, 1f / 60f); yield return null; }
                 Show(b, v, S0(), one, 0f); Shot(name, eye, look, cam);
@@ -427,15 +431,13 @@ namespace GE.Survival.FireScene.EditorTools
                 if (i + 1 == 10 || i + 1 == 20 || i + 1 == 30) { Log($"fed_{i + 1}"); yield return Shoot($"teepee_{i + 1:00}_fed_dusk", Tdusk, false); }
             }
             yield return Shoot("teepee_30_fed_dusk_6m", Tdusk, true); yield return Shoot("teepee_30_fed_day", Tday, false);
-            // the pit the melt rule makes (0.75 m wide disc on the 0.5 m grid) once it has melted through, with the fire still burning;
-            // then one as wide as the reference's (1.5 m); both forced (the rule takes ~30 min of Big fire for 55 cm: see the log)
-            { var c = new Vector2(at.x, at.z); field.Melt(c.x, c.y, Mathf.Max(B.baseRadius, 1.5f * D.Cell), 1f); Show(b, v, S0(), one, 0f); yield return null;
-              Log("pit_rule_forced"); yield return Shoot("teepee_30_rulepit_dusk", Tdusk, false); yield return Shoot("teepee_30_rulepit_dusk_6m", Tdusk, true); yield return Shoot("teepee_30_rulepit_day", Tday, false);
-              field.Melt(c.x, c.y, 1.6f, 1f); Show(b, v, S0(), one, 0f); yield return null;
-              Log("pit_wide_forced"); yield return Shoot("teepee_30_widepit_dusk", Tdusk, false); yield return Shoot("teepee_30_widepit_dusk_6m", Tdusk, true); yield return Shoot("teepee_30_widepit_day", Tday, false);
-              D.Nearest(at.x, at.z, out int ci, out int cj); int rr = Mathf.CeilToInt(2f / D.Cell);   // the snow back for the honest run below
-              for (int j = cj - rr; j <= cj + rr; j++) for (int i = ci - rr; i <= ci + rr; i++) { float add = 0.7f - field.DepthOf(D.Index(i, j)); if (add > 0f) D.AddSnow(i, j, add); }
-              field.WriteAll(); }
+            // PILE-2: the 30 pile before (PILE-1 look: spikes, wide light, pale wood) and after, same fire, day and dusk, four views
+            foreach (int ph in new[] { 1, 2, 3 })   // 1 PILE-1 look, 2 card body, 3 FlameBody shader (tutorial 2)
+            {
+                bool p2 = ph > 1; FireView.OneBody = p2; FireView.TightGlow = p2; FireView.BodyShader = ph == 3; FirePieces.Bark = p2 ? 0.45f : 1f; FirePieces.StickGlow = p2 ? 0.35f : 1f; string tag = "p" + ph;
+                foreach (var (T, tn) in new[] { (Tdusk, "dusk"), (Tday, "day") })
+                { yield return ShootAt($"teepee_30_{tag}_{tn}_close", T, 0); yield return ShootAt($"teepee_30_{tag}_{tn}_6m", T, 1); yield return ShootAt($"teepee_30_{tag}_{tn}_player3m", T, 2); yield return ShootAt($"teepee_30_{tag}_{tn}_down70", T, 3); }
+            }
             // burned on (no more wood) until the snow under it is gone, or 10 minutes
             float waited = 0f; while (Depth(0f) > 0.02f && waited < 600f) { Step(10f); waited += 10f; }
             Show(b, v, S0(), one, 0f); yield return null; Log($"pit_after_{waited:0}s");
