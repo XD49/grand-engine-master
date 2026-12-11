@@ -26,6 +26,26 @@ namespace GE.Survival.FireScene.Tests
         }
 
         [Test]
+        public void APieceUnderTheFeetDoesNotBeatOneLookedAt()
+        {
+            float underFeet = Cost(0.2f, 120f), round = Cost(1.4f, 4f), end = Cost(0.9f, 5f);
+            Assert.Less(round, underFeet, "gate run 6, step 6: the round looked at vs a split log underfoot");
+            Assert.Less(end, underFeet, "gate run 6, step 8: the trunk's end looked at vs a twig underfoot");
+            Assert.Less(underFeet, Cost(1.5f, 60f), "underfoot still beats a piece far off the aim");
+        }
+
+        [Test]
+        public void TheAngleIsSeenFromTheCamera()
+        {
+            // the camera 2.5 m behind and 0.7 m right of the body, looking straight ahead (+z)
+            var eye = new Vector2(0.7f, -2.5f); var body = Vector2.zero;
+            var round = new Vector2(0.6f, 0.3f); var log = new Vector2(-0.5f, 0.8f); // the round under the crosshair 0.7 m off, a log off the aim
+            float r = FireRig.AimCostOf(Vector2.up, eye, body, round), l = FireRig.AimCostOf(Vector2.up, eye, body, log);
+            Assert.Less(r, l, $"round under the crosshair {r:0} vs a log beside {l:0}");
+            Assert.Greater(FireRig.AimCostOf(Vector2.up, body, round), FireRig.AimCostOf(Vector2.up, body, log), "seen from the body (the old way) the log won");
+        }
+
+        [Test]
         public void WithPiecesInTheHandsTheTrunkEndIsNeverTaken()
         {
             Assert.IsFalse(FireRig.TapTakesEnd(1, 0f, float.MaxValue), "a log in the hands, the end right under the aim");

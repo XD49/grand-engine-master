@@ -81,7 +81,8 @@ namespace GE.Survival.FireScene
 
             var ds = one.DaySettings.clock;
             B.DayS = DayClock.CycleS(ds); // the burn clock follows the day: 24 h of wood in one game day (x48 for 20 + 10 min)
-            one.Clock.Set(DayClock.DayS(ds) - DayClock.TurnS(ds) - settings.startBeforeDuskS);
+            if (settings.liveStart) one.Clock.Set(DayClock.DayS(ds) * Mathf.Clamp01((settings.liveStartHour - 7f) / 12f)); // TRUNK8 Lead: the morning, the loop in daylight
+            else one.Clock.Set(DayClock.DayS(ds) - DayClock.TurnS(ds) - settings.startBeforeDuskS);
             Snow.SetWeatherNow(WeatherKind.Calm); Snow.Weather.WindAdd = settings.windStartMs;
 
             // the fire in embers ahead of the player, on the nearest grid point (its pit is centred on the grid)
@@ -91,9 +92,23 @@ namespace GE.Survival.FireScene
             // packed base, 15 cm of crust lay under the start fire and its meltwater soaked every new piece: two logs never made it big)
             gsnow.Melt(new Vector2(fa.x, fa.z), B.baseRadius, 5f); fa = Snap(fa);
             var f = AddFire(fa, false, true);
-            f.B.CoalsKg = settings.startCoalsKg; f.B.Kw = settings.startKw;
-            f.B.Add(FuelPiece.Wood(settings.branch.x * 0.4f, settings.branch.y, settings.dampWet)); // a half-burned damp stub
-            f.B.Step(B, 0.02f, new FireWeather(Snow.Weather.WindMs), gsnow);
+            if (settings.liveStart)
+            {
+                // TRUNK8 Lead: a LIVE fire safe to leave for one trip: twigs + logs lit and burned in for a game minute, then the rounds on
+                // and half a minute more (the same steps as the probe; the burn rules are unchanged)
+                var calm = new FireWeather(2f);
+                for (int k = 0; k < 6; k++) f.B.Add(FuelPiece.Wood(settings.twig.x, settings.twig.y, settings.deadWet));
+                for (int k = 0; k < settings.liveLogs; k++) f.B.Add(FuelPiece.Wood(settings.log.x, settings.log.y, settings.deadWet));
+                int m = 1; f.B.Strike(B, ref m, calm); for (int k = 0; k < 60; k++) f.B.Step(B, 1f, calm, gsnow);
+                for (int k = 0; k < settings.liveRounds; k++) f.B.Add(FuelPiece.Wood(settings.round.x, settings.round.y, settings.deadWet));
+                for (int k = 0; k < 30; k++) f.B.Step(B, 1f, calm, gsnow);
+            }
+            else
+            {
+                f.B.CoalsKg = settings.startCoalsKg; f.B.Kw = settings.startKw;
+                f.B.Add(FuelPiece.Wood(settings.branch.x * 0.4f, settings.branch.y, settings.dampWet)); // a half-burned damp stub
+                f.B.Step(B, 0.02f, new FireWeather(Snow.Weather.WindMs), gsnow);
+            }
             FireAt = f.V.transform.position;
 
             // damp branches and twigs lying round it
@@ -111,8 +126,9 @@ namespace GE.Survival.FireScene
             // TRUNK7 Lead: a small DRY pile beside the fire (twigs + split logs), off to the side away from the tree
             { var away = fa - TreeAt; away.y = 0f; away = away.sqrMagnitude > 1e-3f ? away.normalized : -fwd; var pside = new Vector3(-away.z, 0f, away.x);
               var pile = fa + (away * 0.6f + pside * 0.8f).normalized * settings.dryPileM;
-              for (int k = 0; k < settings.dryPileTwigs + settings.dryPileLogs; k++)
+              for (int k = 0; k < settings.dryPileTwigs + settings.dryPileLogs + settings.dryPileRounds; k++)
               {
+                  if (k >= settings.dryPileTwigs + settings.dryPileLogs) { Drop(pile + new Vector3(0.6f, 0f, -0.4f), FuelPiece.Wood(settings.round.x, settings.round.y, settings.deadWet), "round", 0.4f); continue; }
                   bool twig = k < settings.dryPileTwigs; float a = (float)rng.NextDouble() * Mathf.PI * 2f, r = 0.15f + 0.35f * (float)rng.NextDouble();
                   Drop(pile + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r), twig ? FuelPiece.Wood(settings.twig.x, settings.twig.y, settings.deadWet) : FuelPiece.Wood(settings.log.x, settings.log.y, settings.deadWet), twig ? "twig" : "log");
               } }
@@ -122,7 +138,7 @@ namespace GE.Survival.FireScene
             // the player beside the fire, facing it
             var stand = fa - fwd * 1.5f;
             one.Move.Place(new Vector3(stand.x, g.SurfaceHeight(stand.x, stand.z), stand.z), Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg);
-            Say("a fire in embers. night is coming.");
+            Say(settings.liveStart ? "the fire is burning. morning: get wood before night." : "a fire in embers. night is coming.");
         }
 
         Vector3 Snap(Vector3 at) { bound.Nearest(at.x, at.z, out int i, out int j); var q = bound.PointAt(i, j); return q; }
@@ -507,17 +523,26 @@ namespace GE.Survival.FireScene
         const float CutReachM = 2.6f;
         float EndReachM(TrunkRig tr) => TrunkRules.GrabReachM(tr.Rules);
         // TRUNK6: F goes to what the player looks at. Cost = degrees off the aim (the camera's forward, flat) + 5 per metre away
-        // a thing under the feet (0.35 m) counts as looked at.
+        // a thing under the feet (0.35 m) counts as 30 deg off (TRUNK8).
         float AimCost(Vector2 at)
         {
-            var c = one.Valley.Camera.transform; return AimCostOf(new Vector2(c.forward.x, c.forward.z), PlayerXZ, at);
+            var c = one.Valley.Camera.transform; return AimCostOf(new Vector2(c.forward.x, c.forward.z), new Vector2(c.position.x, c.position.z), PlayerXZ, at);
+        }
+        // TRUNK8 (gate run 6 diagnosis): the angle is seen from the CAMERA (behind and beside the body), the metres from the body.
+        // Measured from the body, a round 0.7 m away under the crosshair read 34 deg off and a log beside it won the tap.
+        public static float AimCostOf(Vector2 aim, Vector2 eye, Vector2 from, Vector2 at)
+        {
+            aim = aim.sqrMagnitude > 1e-4f ? aim.normalized : Vector2.up; var e = at - eye; float m = Vector2.Distance(at, from);
+            return (m < 0.35f ? UnderFeetDeg : (e.sqrMagnitude < 1e-6f ? 0f : Vector2.Angle(aim, e.normalized))) + m * AimPerM;
         }
         public const float AimPerM = 5f; // TRUNK7: was 15/m: a round just past the trunk's end lost to the nearer end even when looked at
-        // the rule alone (tested): degrees off the flat aim + AimPerM per metre; under the feet (0.35 m) counts as looked at
+        // the rule alone (tested): degrees off the flat aim + AimPerM per metre; under the feet (0.35 m) counts as UnderFeetDeg off
+        // (TRUNK8 gate run 6: at 0 a split log or a twig underfoot beat the round or the trunk end looked at, every time)
+        public const float UnderFeetDeg = 30f;
         public static float AimCostOf(Vector2 aim, Vector2 from, Vector2 at)
         {
             aim = aim.sqrMagnitude > 1e-4f ? aim.normalized : Vector2.up; var d = at - from; float m = d.magnitude;
-            return (m < 0.35f ? 0f : Vector2.Angle(aim, d / m)) + m * AimPerM;
+            return (m < 0.35f ? UnderFeetDeg : Vector2.Angle(aim, d / m)) + m * AimPerM;
         }
         // TRUNK7 (PC1): with anything in the hands F tap never takes the trunk's end (the hands are not free for it)
         public static bool TapTakesEnd(int inHands, float endCost, float pieceCost) => inHands == 0 && endCost < pieceCost;
@@ -533,6 +558,8 @@ namespace GE.Survival.FireScene
             }
             return best;
         }
+        // TRUNK8: the piece F tap takes now (null: none), as the HUD names it; for the scripted gate run
+        public Lying TapPiece => Hands.Count >= settings.handsHold ? null : Pickable(out _);
         // the trunk end F tap would take, and its aim cost (MaxValue: none in reach)
         float EndCost(TrunkRig tr)
         {
@@ -646,6 +673,7 @@ namespace GE.Survival.FireScene
             if (!helpSet) return;
             Snow.SetHelp(FullHelp ? OneRig.Help.Replace("F fire here", "") + "\n" + FireHelp : ShortHelp);
             var tr = Trunk(); if (tr) tr.ShowInfo = FullHelp;
+            if (one.Dig) one.Dig.HideHud = !FullHelp; // TRUNK8 Lead: the dig panel and aim ring only with H
         }
 
         // ---------------- showing it ----------------
@@ -711,7 +739,9 @@ namespace GE.Survival.FireScene
             if (Hands.Count > 0) { h.Append("in hands: "); for (int k = 0; k < Hands.Count; k++) h.Append(k > 0 ? ", " : "").Append(Describe(Hands[k])); h.Append('\n'); }
             { var tr = Trunk(); float ec = EndCost(tr); float pc = float.MaxValue; var pk = Hands.Count >= settings.handsHold || HoldsRound ? null : Pickable(out pc); // TRUNK6: what F tap takes, before it is taken
               if (ec < float.MaxValue && (pk == null || ec < pc)) h.Append("F: the trunk's end\n"); else if (pk != null) h.Append("F: ").Append(Describe(pk)).Append('\n');
-              if (HoldsRound && TreeDown) h.Append("hold F: set it down and split it\n"); }
+              if (HoldsRound && TreeDown) h.Append("hold F: set it down and split it\n");
+              // TRUNK8 (gate run 6): full hands never take the trunk's end; say so where the end is in reach
+              if (Hands.Count > 0 && tr && tr.Has && !tr.T.Held && tr.EndDistance(one.Valley.Player.transform.position, out _) <= EndReachM(tr)) h.Append("the trunk's end: Q lay down what you carry first\n"); }
             h.Append($"matches {Matches}   oil {OilL:0.#} l");
             handsText.text = h.ToString();
             // JOB 3: only while standing in a flame or a lit spill (HurtNow > 0); strong at once, fades over half a second after
