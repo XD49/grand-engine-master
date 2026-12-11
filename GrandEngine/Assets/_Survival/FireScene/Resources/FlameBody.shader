@@ -47,17 +47,23 @@ Shader "GE/Survival/FlameBody"
                 float bell = sin(saturate(uv.y) * 3.14159);
                 float2 d = (a + b - 1.0) * _Distort * bell;
                 float2 q = uv + float2(d.x, d.y * 0.6);
-                // teardrop: widest a third up, a rounded root, a point at the top
-                float y = saturate(q.y), dx = abs(q.x - 0.5) * 2.0;
-                float r = 2.2 * pow(y, 0.3) * pow(1.0 - y, 1.3);   // wide at the foot, a sharp tip
-                float shape = saturate((r - dx) / max(0.08, 0.35 * r + 0.05));
-                float grad = saturate(1.05 - y * 0.9);                        // bright at the base
-                float k = shape * grad;
-                float alpha = smoothstep(0.05, 0.45, k) * _Color.a;
-                // the core: white-yellow low in the middle, orange to red at the edges and the tip
-                float core = smoothstep(0.4, 0.9, k);
-                half3 col = lerp(half3(1.0, 0.28, 0.05), half3(1.0, 0.62, 0.22), smoothstep(0.1, 0.5, k));
-                col = lerp(col, half3(1.0, 0.85, 0.55), core);
+                // FLAME-3: wide at the foot (it starts inside the pile), narrowing to a thin top; the top half breaks into licking
+                // fingers (a tall noise), and a faster noise cuts pieces off them that ride up (break-away tongues)
+                float y = q.y, dx = abs(q.x - 0.5) * 2.0;
+                float r = 0.97 * pow(saturate(1.0 - smoothstep(0.2, 1.0, y)), 0.8);   // FLAME-4: full in the lower third (a wall of flame at the foot), then the taper
+                float2 tn = tex2D(_Noise, float2(uv.x * lerp(2.3, 3.6, _Wind.w) + _Seed * 0.31 - t * _Wind.z * 0.3, uv.y * lerp(0.45, 0.22, _Wind.w) - t * _Speed.x * (1.7 + 1.5 * _Wind.w))).rg;   // WIND: long streaks
+                float upper = smoothstep(0.3 - 0.2 * _Wind.w, 0.85 - 0.3 * _Wind.w, y);   // WIND: torn lower down
+                r *= lerp(1.0, 0.3 + 1.15 * tn.x, upper);
+                float shape = saturate((r - dx) / max(0.05, 0.3 * r + 0.04));
+                shape *= lerp(1.0, smoothstep(0.2, 0.45, tn.y + 1.15 * (1.0 - y)), upper);
+                float foot = smoothstep(0.0, 0.12, y);                                  // soft: the foot sits inside the wood
+                float k = shape * saturate(1.1 - y);
+                float alpha = smoothstep(0.03, 0.35, k) * foot * _Color.a;
+                // colour (the photo): deep orange-red at the edges and the tips, orange body, a SMALL white-yellow core low and inside
+                float heat = k * (1.0 - 0.55 * y);
+                half3 col = lerp(half3(0.8, 0.13, 0.02), half3(1.0, 0.42, 0.06), smoothstep(0.05, 0.45, heat));
+                float core = smoothstep(0.62, 0.95, heat);
+                col = lerp(col, half3(1.0, 0.88, 0.55), core);
                 col *= _Color.rgb * lerp(1.0, _Glow, core);
                 float f = 1;
                 #if defined(FOG_LINEAR)

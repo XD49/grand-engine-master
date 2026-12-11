@@ -1,3 +1,4 @@
+using GE.Survival.Core;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -86,6 +87,36 @@ namespace GE.Survival.FireScene.Tests
         public void CellsSitOnTheirRings()
         {
             for (int c = 0; c < FirePile.CellCount; c++) Assert.That(FirePile.CellXZ(c).magnitude, Is.EqualTo(FirePile.RingOf(c) * FirePile.Step).Within(1e-4f));
+        }
+
+        // FLAME-3 (director 12-12: the player digs the pit): a fire laid in a DUG pit gets its shelter from the snow walls, read by
+        // the same shelter rays as any wall (SnowRig.Rays over the real surface height), not from Burn.SinkM (melting only).
+        // 0.55 m of snow on the game's 0.5 m grid, a pit dug to the ground 1.5 m (and 1 m, 3 m) across, the wind toward +x
+        [Test]
+        public void A_fire_in_a_dug_pit_is_sheltered_by_its_walls()
+        {
+            var f = new GE.Survival.Snow.FeltSettings(); var toward = new Vector2(1f, 0f); var c = new Vector3(10f, 0f, 10f);
+            GroundData Pit(float across)
+            {
+                var g = new GroundData(Vector2.zero, 41, 41, 0.5f);
+                for (int j = 0; j < 41; j++) for (int i = 0; i < 41; i++)
+                {
+                    float x = i * 0.5f, z = j * 0.5f; bool dug = (new Vector2(x - c.x, z - c.z)).magnitude <= across * 0.5f + 1e-3f;
+                    g.SetGenerated(i, j, 0f, dug ? 0f : 0.55f, GroundKind.FrozenSoil);
+                }
+                return g;
+            }
+            float open = GE.Survival.Snow.SnowRig.Rays(f, Pit(0f), c + Vector3.up * 0.55f, toward, f.fireRayLowM, f.fireRayHighM, null);   // laid on the snow
+            var B = new GE.Survival.Fire.BurnSettings(); var burn = new GE.Survival.Fire.Burn(new Vector2(c.x, c.z), true);
+            string log = $"open on the snow: shelter {open:0.00}, wind at the fire {burn.WindAt(B, new GE.Survival.Fire.FireWeather(8f, open)):0.0} of 8 m/s";
+            foreach (float across in new[] { 1f, 1.5f, 3f })
+            {
+                float sh = GE.Survival.Snow.SnowRig.Rays(f, Pit(across), c, toward, f.fireRayLowM, f.fireRayHighM, null);
+                log += $"; dug {across:0.0} m: shelter {sh:0.00}, wind at the fire {burn.WindAt(B, new GE.Survival.Fire.FireWeather(8f, sh)):0.0}";
+                if (across <= 1.5f) Assert.Greater(sh, 0.5f, $"a {across} m pit in 0.55 m snow shelters the fire");
+            }
+            Debug.Log("DUGPIT " + log);
+            Assert.AreEqual(0f, open, 1e-3f, "a fire laid on top of the snow in the open has no shelter");
         }
     }
 }
