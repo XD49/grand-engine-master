@@ -66,6 +66,14 @@ namespace GE.Survival.FireScene
         readonly System.Collections.Generic.List<FuelPiece> stand = new System.Collections.Generic.List<FuelPiece>(); int standN = -1;
         static Texture2D puff, flameTex, coalTex, noiseTex; static Material flameMat, glowMat, bodyMat;
 
+        // FIRE-VIEW-W (wood fires, Lead 12-12): the flames stand on the burning segments themselves, the tallest = look.FlameM
+        // (the model's 0.235 x flaming kW^0.4), not one blob at the centre from the old kW table; no coal disc (embers are the
+        // glowing wood). The caller fills Feet (world) every frame and sets OnWood.
+        public struct Foot { public Vector3 At, Axis; public float Kw, R, Len; }
+        public readonly System.Collections.Generic.List<Foot> Feet = new System.Collections.Generic.List<Foot>();
+        public bool OnWood;
+        readonly System.Collections.Generic.List<Foot> feetTop = new System.Collections.Generic.List<Foot>(); readonly float[] nearK = new float[MaxTongues];
+
         public static FireView Make(Transform parent, FireSceneSettings s, string name)
         {
             var go = new GameObject(name); go.transform.SetParent(parent, false);
@@ -283,6 +291,49 @@ namespace GE.Survival.FireScene
             t.Apply(); return t;
         }
 
+        // FIRE-VIEW-W: one tongue per burning segment (the strongest MaxTongues), its foot on the wood's top. The tallest stands
+        // H = look.FlameM over the fire's middle; toward the edge of the fire they stand lower (down to 0.55 H), never under the
+        // segment's own flame (the same law on its own kW). Wider along a lying segment, never wider than 0.55 of its height.
+        void WoodTongues(float H, float t, Vector3 down, float lean, Vector3 eyePos, Vector3 eyeUp, Color tint, float sputter)
+        {
+            feetTop.Clear(); feetTop.AddRange(Feet);
+            if (feetTop.Count > MaxTongues) { feetTop.Sort((a, b) => b.Kw.CompareTo(a.Kw)); feetTop.RemoveRange(MaxTongues, feetTop.Count - MaxTongues); }
+            int n = feetTop.Count; var mid = Vector3.zero; float kwSum = 0f;
+            for (int i = 0; i < n; i++) { mid += feetTop[i].At * feetTop[i].Kw; kwSum += feetTop[i].Kw; }
+            mid = kwSum > 0f ? mid / kwSum : n > 0 ? feetTop[0].At : transform.position;
+            float reach = 0.15f; for (int i = 0; i < n; i++) { var d = feetTop[i].At - mid; reach = Mathf.Max(reach, new Vector2(d.x, d.z).magnitude + 0.15f); }
+            float best = 0f; var near = nearK;
+            for (int i = 0; i < n; i++) { var d = feetTop[i].At - mid; near[i] = 0.55f + 0.45f * (1f - Mathf.Clamp01(new Vector2(d.x, d.z).magnitude / reach)); best = Mathf.Max(best, near[i]); }
+            int tallest = 0; for (int i = 1; i < n; i++) if (near[i] > near[tallest]) tallest = i;
+            for (int k = 0; k < MaxTongues; k++)
+            {
+                bool on = k < n && H > 0.03f;
+                if (tongue[k].gameObject.activeSelf != on) tongue[k].gameObject.SetActive(on); if (!on) continue;
+                var f = feetTop[k];
+                float n1 = Mathf.PerlinNoise(t * 3.1f, tongueSeed[k]), n2 = Mathf.PerlinNoise(t * 9f, tongueSeed[k] + 7f);
+                float own = 0.235f * Mathf.Pow(Mathf.Max(0f, f.Kw), 0.4f);
+                float h = Mathf.Max(own, H * near[k] / Mathf.Max(0.01f, best)) * (0.85f + 0.25f * n1) * (1f + 0.15f * (n2 - 0.5f)) * (1f + 0.35f * lean);
+                // across the view: a lying segment shows its length, a standing one only its thickness
+                var ax = f.Axis.sqrMagnitude > 1e-6f ? f.Axis.normalized : Vector3.right; var toEye0 = eyePos - f.At; toEye0.y = 0f;
+                float lying = 1f - Mathf.Abs(ax.y), across = toEye0.sqrMagnitude > 1e-6f ? Mathf.Abs(Vector3.Dot(Vector3.Cross(Vector3.up, toEye0.normalized), ax)) : 1f;
+                float w = Mathf.Min((2.5f * f.R + 0.06f + 0.8f * f.Len * lying * across) * (0.85f + 0.3f * n2), 0.55f * h) / (1f + 0.35f * lean);
+                var sway = new Vector3(Mathf.PerlinNoise(t * 2f, tongueSeed[k] + 3f) - 0.5f, 0f, Mathf.PerlinNoise(t * 2f, tongueSeed[k] + 5f) - 0.5f) * 0.35f;
+                var up = (Vector3.up + down * (lean * 0.9f) + sway * (1f - lean)).normalized;   // in wind the tongue lies over downwind (~42 deg at 8 m/s)
+                var world = f.At + Vector3.up * (f.R * 0.6f) + new Vector3(n2 - 0.5f, 0f, n1 - 0.5f) * 0.02f;   // its foot in the top of the wood
+                var toEye = eyePos - world; var side = Vector3.Cross(up, toEye).normalized; if (side.sqrMagnitude < 1e-4f) side = Vector3.right;
+                var fwd = Vector3.Cross(side, up); var rot = Quaternion.LookRotation(-fwd, up); float steep = 0f;
+                if (SteepFace) { var te = toEye.normalized; steep = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f, 0.94f, te.y)); if (steep > 0f) rot = Quaternion.Slerp(rot, Quaternion.LookRotation(-te, Vector3.Lerp(up, eyeUp, steep)), steep); }
+                bool isBody = k == tallest && n >= 3 && BodyShader && bodyMat;   // the merged column over the middle: the flame body; the rest painted tongues
+                float qh = h * 1.4f * (1f - 0.45f * steep), qw = w * 1.9f * (isBody ? 1.5f : 1f) * (1f - 0.3f * steep);   // x1.9: the painted flame fills about half its card; from above: thin (the wood shows)
+                tongue[k].SetPositionAndRotation(world + rot * Vector3.up * (qh * (isBody ? 0.47f : 0.42f)), rot); tongue[k].localScale = new Vector3(qw, qh, 1f);
+                var mk = isBody ? bodyMat : flameMat; if (tongueR[k].sharedMaterial != mk) tongueR[k].sharedMaterial = mk;
+                var c = tint; c.a = Mathf.Lerp(0.97f, 0.6f, sputter) * (0.88f + 0.12f * n2);
+                float acrossW = Vector3.Dot(down, rot * Vector3.right) * lean;
+                mpb.SetFloat(SeedId, tongueSeed[k] * 0.37f); mpb.SetVector(WindId, new Vector4(acrossW * 0.2f, 1f + 1.5f * lean, acrossW, lean));
+                mpb.SetColor(ColorId, c); mpb.SetColor(BaseColorId, c); tongueR[k].SetPropertyBlock(mpb);
+            }
+        }
+
         // pieces: the wood in the fire (count, how wet on average, how much); lit = pieces burning (-1 = unknown: all);
         // fading = what the fire is losing to (Drowning = water around the coals); waterKg = water in the wood
         public void Show(Burn.Look look, float kw, int pieces, float wet, float woodKg, Vector3 at, Vector2 windToward, float windMs, float dt,
@@ -314,7 +365,7 @@ namespace GE.Survival.FireScene
 
             // ---- the flame: height, breadth and tongue count from the output; the size class sits on the steps (FLAME LOOK) ----
             float kwp = Mathf.Max(0f, kw); litNow = lit < 0 ? Mathf.Max(1, pieces) : lit;
-            float H = oil ? Mathf.Min(look.FlameM, 2.5f) * 1.25f : FlameHeight(look.Size, kwp, litNow);   // a pool of oil burns about 2 m tall
+            float H = OnWood ? (Feet.Count > 0 ? look.FlameM : 0f) : oil ? Mathf.Min(look.FlameM, 2.5f) * 1.25f : FlameHeight(look.Size, kwp, litNow);   // a pool of oil burns about 2 m tall
             // TEEPEE: the flame stands on the lit pile: 1.4x its top x the draw (an open teepee ~2x) when enough wood burns in it
             Draw = look.Draw > 0f ? look.Draw : DrawOf(piecesV.LitTop, piecesV.LitRadius);   // PILE-2: the rules' draw (the same number the burn uses)
             bool body = !oil && OneBody && H > 0.03f && piecesV.LitN > 2;   // PILE-2: a lit pile burns as one flame body wrapping it
@@ -330,6 +381,8 @@ namespace GE.Survival.FireScene
             var eye = Eye ? Eye : Camera.main; var eyePos = eye ? eye.transform.position : at + Vector3.back * 5f; var eyeUp = eye ? eye.transform.up : Vector3.up;
             // NIGHT-GLOW: how much the air (snowfall, fog) eats at 40 m; the flame shader then stops letting the fog through past 12 m
             float dayness = Dayness(), scatter = Mathf.Clamp01((0.56f - Fog40()) / 0.43f) * (1f - dayness); mpb.SetFloat(ScatterId, scatter); mpb.SetFloat(AddShareId, Mathf.Lerp(0.8f, 0.35f, dayness));   // calm 0, snowfall and blizzard 1; by day 0 (as before)
+            if (OnWood) WoodTongues(H, t, down, lean, eyePos, eyeUp, tint, sputter);
+            else
             for (int k = 0; k < MaxTongues; k++)
             {
                 bool on = k < want;
@@ -419,7 +472,7 @@ namespace GE.Survival.FireScene
             float glow = drowned ? 0f : Mathf.Clamp01(Mathf.Max(look.Glow, H > 0.03f && !oil ? 0.55f : 0f) * breathe * (1f + 0.3f * dying));   // flames over it light the bed even before coals build up
             var hot = Color.Lerp(s.coalCold, s.coalHot * 1.6f, glow);
             if (drowned || (look.Size == FireSize.Dead && !oil)) hot = new Color(0.05f, 0.045f, 0.045f);
-            coalMat.color = hot; bool bedOn = look.Glow > 0.01f || pieces > 0 || drowned || woodKg > 0f;
+            coalMat.color = hot; bool bedOn = !OnWood && (look.Glow > 0.01f || pieces > 0 || drowned || woodKg > 0f);
             if (coals.gameObject.activeSelf != bedOn) coals.gameObject.SetActive(bedOn);
             float bed = Mathf.Max(0.22f + 0.5f * Mathf.Sqrt(look.Glow), 2f * BedRadius(kwp) * (H > 0.03f ? Mathf.Clamp01(0.3f + 1.4f * look.Glow) : 0f), 0.2f + 0.4f * Mathf.Sqrt(left), 1.9f * piecesV.LitRadius);   // PILE-1: the coals under the lit pile
             if (piecesV.Shown > 0 && !oil) bed = Mathf.Min(bed, Mathf.Max(0.3f, (OneBody ? 1.3f : 2.4f) * piecesV.PileRadius));   // PILE-2: inside the teepee's foot   // TEEPEE: the coals lie under the wood, not as a plate round it

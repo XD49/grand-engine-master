@@ -322,6 +322,7 @@ namespace GE.Survival.FireScene
                 var g = W.Groups[k]; if (k == views.Count) views.Add(FireView.Make(root, view, "Wood fire " + k));
                 var v = views[k]; if (!v.gameObject.activeSelf) v.gameObject.SetActive(true);
                 var look = LookOf(g); float wet = g.WoodKg > 0f ? g.WaterKg / g.WoodKg : 0f;
+                WoodFlames.FeetOf(W, g, v);   // FIRE-VIEW-W (Coder 4): the flames on its burning segments
                 v.Show(look, g.Kw, 0, wet, g.WoodKg, g.Held ? g.At : OnSurface(g.At), WindToward, WindMs, dt, g.Burning, Fading.None, g.WaterKg);
             }
             for (int k = W.Groups.Count; k < views.Count; k++) if (views[k].gameObject.activeSelf) views[k].gameObject.SetActive(false);
