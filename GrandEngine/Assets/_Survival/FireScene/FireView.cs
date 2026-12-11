@@ -25,7 +25,7 @@ namespace GE.Survival.FireScene
 
         const int MaxTongues = 9;
         FireSceneSettings s; Transform coals, wood; Light lamp; ParticleSystem smoke, steam, sparks;
-        Material coalMat, woodMat; Transform glowQ; Renderer glowR; ParticleSystem.EmissionModule smokeEm, steamEm, sparkEm; ParticleSystem.MainModule smokeMain, sparkMain;
+        Material coalMat, woodMat; Transform glowQ; Renderer glowR; ParticleSystem.MainModule steamMain; ParticleSystem.ColorOverLifetimeModule smokeCol, steamCol; ParticleSystem.EmissionModule smokeEm, steamEm, sparkEm; ParticleSystem.MainModule smokeMain, sparkMain;
         ParticleSystem.VelocityOverLifetimeModule smokeVel, steamVel, sparkVel;
         readonly Transform[] tongue = new Transform[MaxTongues]; readonly Renderer[] tongueR = new Renderer[MaxTongues];
         readonly float[] tongueSeed = new float[MaxTongues]; readonly Vector2[] tongueAt = new Vector2[MaxTongues];
@@ -74,7 +74,8 @@ namespace GE.Survival.FireScene
             lamp.renderMode = LightRenderMode.ForcePixel; // URP: never dropped to vertex/off by the per-object limit
             lamp.transform.localPosition = new Vector3(0f, 0.6f, 0f);
             smoke = Puffs("Smoke", s.smokeColor, 6f, 0.5f, 2.4f, 1.2f, 400, out smokeEm, out smokeVel); smokeMain = smoke.main;
-            steam = Puffs("Steam", s.steamColor, 2.2f, 0.25f, 1.1f, 2.2f, 300, out steamEm, out steamVel);
+            steam = Puffs("Steam", s.steamColor, 2.2f, 0.25f, 1.1f, 2.2f, 300, out steamEm, out steamVel); steamMain = steam.main;
+            smokeCol = smoke.colorOverLifetime; steamCol = steam.colorOverLifetime;
             sparks = Sparks(out sparkEm, out sparkVel); sparkMain = sparks.main;
         }
 
@@ -262,6 +263,8 @@ namespace GE.Survival.FireScene
             float sputter = Mathf.Clamp01((steam - 0.2f) / 0.6f);                        // water fights it: gaps
             var tint = oil ? new Color(1f, 0.9f, 0.55f) : Color.Lerp(Color.white, new Color(0.9f, 0.45f, 0.3f), Mathf.Max(sputter * 0.8f, dying * 0.5f));
             var eye = Eye ? Eye : Camera.main; var eyePos = eye ? eye.transform.position : at + Vector3.back * 5f;
+            // NIGHT-GLOW: how much the air (snowfall, fog) eats at 40 m; the flame shader then stops letting the fog through past 12 m
+            float dayness = Dayness(), scatter = Mathf.Clamp01((0.56f - Fog40()) / 0.43f) * (1f - dayness); mpb.SetFloat(ScatterId, scatter);   // calm 0, snowfall and blizzard 1; by day 0 (as before)
             for (int k = 0; k < MaxTongues; k++)
             {
                 bool on = k < want;
@@ -299,8 +302,12 @@ namespace GE.Survival.FireScene
             if (glowOn)
             {
                 var gc = at + Vector3.up * (H > 0.03f ? 0.4f * H : 0.08f) + down * (lean * 0.35f * H);
-                glowQ.SetPositionAndRotation(gc, Quaternion.LookRotation(gc - eyePos, Vector3.up)); glowQ.localScale = new Vector3(glowSize, glowSize, 1f);
-                var gcol = H > 0.03f ? new Color(1f, 0.5f, 0.15f, glowI) : new Color(1f, 0.25f, 0.05f, glowI);
+                // NIGHT-GLOW air glow: past 15 m the halo widens (to 1.5x at 40 m) so a fire stays a soft dot, not a point; in snowfall
+                // or fog it spreads wider and dimmer (the light scattered in the air) and the shader lets the fog eat it with distance
+                float far = Mathf.Clamp01((Vector3.Distance(gc, eyePos) - 15f) / 25f);
+                float gs = glowSize * (1f + 0.5f * far) * (1f + 0.6f * scatter), gi = glowI * (1f - 0.3f * scatter);
+                glowQ.SetPositionAndRotation(gc, Quaternion.LookRotation(gc - eyePos, Vector3.up)); glowQ.localScale = new Vector3(gs, gs, 1f);
+                var gcol = H > 0.03f ? new Color(1f, 0.5f, 0.15f, gi) : new Color(1f, 0.25f, 0.05f, gi);
                 mpb.SetColor(ColorId, gcol); mpb.SetColor(BaseColorId, gcol); glowR.SetPropertyBlock(mpb);
             }
 
@@ -328,7 +335,8 @@ namespace GE.Survival.FireScene
             smokeMain.startSpeed = new ParticleSystem.MinMaxCurve(1.0f * (0.55f + 0.6f * colK), 1.4f * (0.55f + 0.6f * colK)); { float sz0 = 0.5f * (0.6f + 0.55f * colK); smokeMain.startSize = new ParticleSystem.MinMaxCurve(0.7f * sz0, 1.3f * sz0); }
             { var sc = Color.Lerp(Color.Lerp(s.smokeColor, s.steamColor, 0.45f * wetSmoke), s.sootColor, look.Soot);
               var sun = RenderSettings.sun; float day = sun && sun.enabled ? Mathf.Clamp01(sun.intensity) : 0f;   // by day the smoke reads grey against the white
-              sc = Color.Lerp(sc, new Color(0.36f, 0.36f, 0.37f, sc.a), 0.6f * day * (1f - 0.6f * wetSmoke)); sc.a *= 0.42f + 0.2f * day; smokeMain.startColor = sc; }
+              sc = Color.Lerp(sc, new Color(0.36f, 0.36f, 0.37f, sc.a), 0.6f * day * (1f - 0.6f * wetSmoke)); sc.a *= 0.42f + 0.2f * day;
+              Honest(ref sc, s.steamColor, dayness, kwp, H, colK); smokeMain.startColor = sc; steamMain.startColor = steamLit; }
             smokeVel.x = wind.x; smokeVel.z = wind.z;
             if (drowned && !wasDrowned && steamBurstWait <= 0f) { this.steam.Emit(60); steamBurstWait = 3f; } // the hiss: a burst of steam
             wasDrowned = drowned; steamBurstWait -= dt;
@@ -337,6 +345,57 @@ namespace GE.Survival.FireScene
             float sparkRate = H > 0.03f ? (4f + 2.5f * Mathf.Sqrt(Mathf.Max(0f, kw))) * (1f + 3f * lean) * (1f - sputter) : 0f;
             sparkEm.rateOverTime = sparkRate;
             sparkVel.x = down.x * windMs * 0.9f; sparkVel.z = down.z * windMs * 0.9f;
+        }
+
+        // ---- NIGHT-GLOW: honest smoke. The puffs are unlit: by night their grey used to glow by itself, a pale column with no light
+        // on it. Now their brightness follows the ambient light (by day: as before), plus the firelight on the column's foot, which
+        // fades with height (a half at about 0.4 m + the flame's height, a fifth at twice that) and grows with the output. Steam the same.
+        static readonly GradientAlphaKey[] puffAlpha = { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0.55f, 0.5f), new GradientAlphaKey(0f, 1f) };
+        readonly GradientColorKey[] smokeKeys = new GradientColorKey[5], steamKeys = new GradientColorKey[5];
+        readonly Gradient smokeGrad = new Gradient(), steamGrad = new Gradient();
+        Color steamLit; Vector4 honestWas = new Vector4(-1f, 0f, 0f, 0f);
+        static readonly Color FireOnSmoke = new Color(1f, 0.55f, 0.25f);
+        void Honest(ref Color sc, Color steamC, float day, float kw, float H, float colK)
+        {
+            // the night grey: smoke lit only by the night sky is a shade darker than the sky behind it (steam about the same);
+            // by day (the white air) the colours as they were
+            var air = RenderSettings.fogColor; float lum = 0.2126f * air.r + 0.7152f * air.g + 0.0722f * air.b;
+            var baseS = Color.Lerp(air * 0.85f, sc, day); var baseT = Color.Lerp(air * 1.0f, steamC, day); baseS.a = sc.a; baseT.a = steamC.a;
+            float fire = (1f - day) * (H > 0.03f ? 0.9f * Mathf.Sqrt(Mathf.Min(kw, 40f) / 14f) : 0f);   // the firelight on the foot
+            float v = 1.2f * (0.55f + 0.6f * colK) * 6f;                                                   // about how high a puff gets in its life, m
+            float t0 = Mathf.Clamp((0.4f + 1.0f * H) / v, 0.04f, 0.35f);
+            sc = Lit(baseS, fire); steamLit = Lit(baseT, fire);
+            var key = new Vector4(fire, t0, lum, day);
+            if ((key - honestWas).sqrMagnitude < 1e-5f) return;   // the gradients only when the light changes
+            honestWas = key;
+            Keys(smokeKeys, baseS, sc, fire, t0); smokeGrad.SetKeys(smokeKeys, puffAlpha); smokeCol.color = smokeGrad;
+            Keys(steamKeys, baseT, steamLit, fire, t0); steamGrad.SetKeys(steamKeys, puffAlpha); steamCol.color = steamGrad;
+        }
+        static readonly float[] keyAt = new float[5];
+        static Color Lit(Color b, float fire) => new Color(Mathf.Min(1f, b.r + FireOnSmoke.r * fire), Mathf.Min(1f, b.g + FireOnSmoke.g * fire), Mathf.Min(1f, b.b + FireOnSmoke.b * fire), b.a);
+        static void Keys(GradientColorKey[] k, Color b, Color top, float fire, float t0)
+        {
+            var at = keyAt; at[0] = 0f; at[1] = t0; at[2] = 2f * t0; at[3] = 4f * t0; at[4] = 1f;
+            for (int n = 0; n < 5; n++)
+            {
+                float u = at[n] / t0, g = 1f / (1f + u * u);
+                var c = Lit(new Color(b.r, b.g, b.b), fire * g);
+                k[n] = new GradientColorKey(new Color(top.r > 1e-4f ? c.r / top.r : 1f, top.g > 1e-4f ? c.g / top.g : 1f, top.b > 1e-4f ? c.b / top.b : 1f), at[n]);
+            }
+        }
+        // 1 by day, 0 by night, from the air colour (the white day's air 0.82, the night's 0.19; the sun is no guide here: the
+        // valley's moon (0.35) is stronger than its white-day sun (0.25))
+        static float Dayness() { var a = RenderSettings.fogColor; return Mathf.Clamp01((0.2126f * a.r + 0.7152f * a.g + 0.0722f * a.b - 0.19f) / 0.6f); }
+        // how much of a thing 40 m away still shows through the scene's fog (1 = clear air)
+        static float Fog40()
+        {
+            if (!RenderSettings.fog) return 1f;
+            switch (RenderSettings.fogMode)
+            {
+                case FogMode.Linear: { float a = RenderSettings.fogStartDistance, b = RenderSettings.fogEndDistance; return b > a ? Mathf.Clamp01((b - 40f) / (b - a)) : 1f; }
+                case FogMode.Exponential: return Mathf.Exp(-RenderSettings.fogDensity * 40f);
+                default: { float x = RenderSettings.fogDensity * 40f; return Mathf.Exp(-x * x); }
+            }
         }
 
         // firelight: a warm light that follows the fire's output; it flickers more as the fire dies or sputters; a faint red at ember.
@@ -372,7 +431,7 @@ namespace GE.Survival.FireScene
         }
         public static float TongueCount(float kw) => kw < kwAt[0] ? 2f : 2.6f + 1.25f * Mathf.Sqrt(kw);          // 5 kW 5, 14 kW 7, 30 kW 9
         public static float BedRadius(float kw) => Mathf.Min(0.8f, 0.12f + 0.0165f * Mathf.Max(0f, kw));          // 5 kW 0.2 m, 14 kW 0.35 m, 30 kW 0.62 m
-        static readonly int ColorId = Shader.PropertyToID("_Color"), BaseColorId = Shader.PropertyToID("_BaseColor");
+        static readonly int ColorId = Shader.PropertyToID("_Color"), BaseColorId = Shader.PropertyToID("_BaseColor"), ScatterId = Shader.PropertyToID("_Scatter");
         int litNow;
 
         // no burn to read (a tool's fire): stand-in pieces from the totals (rebuilt only when the count changes)
