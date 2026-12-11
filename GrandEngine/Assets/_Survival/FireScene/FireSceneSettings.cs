@@ -60,6 +60,7 @@ namespace GE.Survival.FireScene
         [Tooltip("Scoop radius, m")] public float throwScoopR = 0.5f;
         [Tooltip("Share of the snow in the scoop taken")] public float throwShare = 0.6f;
         [Tooltip("Snow density for the thrown snow, kg/m3")] public float throwDensity = 200f;
+        [Tooltip("One throw is at most one real shovelful, kg: a ~25 l blade of 100-200 kg/m3 snow is 3-5 kg (a dry shovelful weighs about 2.7 kg, a wet one up to 12-15 kg)")] [Min(0.1f)] public float throwMaxKg = 5f;
 
         [Header("New fire place (L; Shift+L with a base of stones)")]
         [Tooltip("Lay a new fire this far ahead, m")] public float newFireAhead = 1.8f;

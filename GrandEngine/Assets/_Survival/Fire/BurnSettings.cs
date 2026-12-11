@@ -65,7 +65,8 @@ namespace GE.Survival.Fire
 
         [Header("Snowfall and thrown snow")]
         [Tooltip("Heat to melt and boil off 1 kg of snow, kJ/kg")] public float snowOffKjPerKg = 3000f;
-        [Tooltip("Thrown snow is this share water that soaks the fuel (the rest boils off at once)")] [Range(0f, 1f)] public float thrownSoak = 0.5f;
+        [Tooltip("Thrown snow is this share water that soaks the fuel (the rest lies on the fire and boils off)")] [Range(0f, 1f)] public float thrownSoak = 0.5f;
+        [Tooltip("Thrown snow lying on the fire takes up to this share of the output to boil off; a fire that goes out melts the rest into its wood")] [Range(0f, 1f)] public float thrownBoilShare = 0.8f;
 
         [Header("Heat out (rule 2: one heat field)")]
         [Tooltip("Felt heat at 1 m per kW of output, deg C")] public float heatCPerKw = 2.5f;

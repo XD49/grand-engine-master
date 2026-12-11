@@ -189,6 +189,36 @@ namespace GE.Survival.Fire.Tests
             Assert.Less(falling.Kw, 0.5f * clear.Kw, "heavy snowfall slowly kills an unsheltered small fire");
         }
 
+        // a big fire: the campfire with 3 more logs, burning 20 min in calm
+        static Burn BigFire()
+        {
+            var f = Campfire(); for (int i = 0; i < 3; i++) f.Add(FuelPiece.Wood(2f, 8f, 0.12f));
+            int m = 1; Assert.AreEqual(Burn.LightResult.Lit, f.Strike(S, ref m, Calm));
+            for (int i = 0; i < 20 && f.Size < FireSize.Big; i++) Minutes(f, 1, Calm);
+            return f;
+        }
+
+        static void Seconds(Burn f, float s, FireWeather w, System.Action each = null) { for (float t = 0f; t < s; t += 5f) { f.Step(S, 5f, w); each?.Invoke(); } }
+
+        // fix a: one real shovelful (5 kg, FireSceneSettings.throwMaxKg) never drowns a big fire; it lies on it and boils off over minutes
+        [Test]
+        public void OneShovelOfSnowNeverDrownsABigFire()
+        {
+            var f = BigFire(); Assert.AreEqual(FireSize.Big, f.Size, $"the big fire ({f.Kw:0.0} kW)");
+            float kw0 = f.Kw; f.ThrowSnow(S, 5f);
+            Assert.Greater(f.Kw, kw0 * 0.9f, "no sudden drop: the snow lies on it first");
+            float low = f.Kw; Seconds(f, 600f, Calm, () => low = Mathf.Min(low, f.Kw));
+            Debug.Log($"FIRE one 5 kg shovel on a {kw0:0.0} kW big fire: lowest {low:0.0} kW, after 10 min {f.Kw:0.0} kW {f.Size}, snow left on it {f.SnowOnKg:0.00} kg");
+            Assert.GreaterOrEqual((int)f.Size, (int)FireSize.Small, "one shovel only knocks a big fire back");
+            Assert.Greater(low, S.smallKw * 0.5f, "it never goes near dead");
+
+            var g = BigFire(); int n = 0;
+            while (g.Alive && n < 40) { g.ThrowSnow(S, 5f); n++; Seconds(g, 10f, Calm); }
+            Seconds(g, 120f, Calm);
+            Debug.Log($"FIRE shovels of 5 kg, one every 10 s, to drown a big fire: {n} ({g.Size}, {g.Kw:0.0} kW)");
+            Assert.That(n, Is.InRange(3, 20), "a believable number of shovels drowns it");
+        }
+
         // ---------------- rule 2: one heat field ----------------
         [Test]
         public void HeatIsOneNumberThatGrowsWithTheFireAndLeansDownwind()

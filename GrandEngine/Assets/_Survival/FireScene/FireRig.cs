@@ -384,6 +384,8 @@ namespace GE.Survival.FireScene
                 }
             float vol = Snow.Field.Scoop(bx, bz, settings.throwScoopR, settings.throwShare), kg = vol * settings.throwDensity;
             if (vol <= 0f) { Say("no snow here"); return 0f; }
+            float most = settings.throwMaxKg / Mathf.Max(1f, settings.throwDensity); // one shovelful at most: the rest stays where it was
+            if (vol > most) { Snow.Field.Pile(bx, bz, settings.throwScoopR, vol - most); vol = most; kg = vol * settings.throwDensity; }
             if (f != null) { f.B.ThrowSnow(B, kg); Say("hiss"); }
             else { var at = p.position + p.forward * 1.5f; Snow.Field.Pile(at.x, at.z, 0.6f, vol); }
             return kg;

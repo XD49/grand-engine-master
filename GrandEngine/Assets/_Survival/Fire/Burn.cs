@@ -41,6 +41,7 @@ namespace GE.Survival.Fire
         public float Kw, CoalsKg, PoolKg, SinkM; // output, glowing coals, meltwater at the base, how far it has sunk into the snow
         public bool HasBase;                     // stones or green logs under it: keeps it out of the meltwater
         public float BurnedKg, OilBurnedL, MeltedM;
+        public float SnowOnKg;                   // thrown snow lying on the fire, still to boil off
 
         // what the last step did (for looks, tests and the debug key)
         public float GrossKw, WindLossKw, DryKw, SnowKw, PoolLossKw, WindAtFire;
@@ -92,8 +93,7 @@ namespace GE.Survival.Fire
         public void ThrowSnow(BurnSettings s, float kg)
         {
             if (kg <= 0f) return;
-            float boil = kg * (1f - s.thrownSoak);
-            Kw = Mathf.Max(0f, Kw - boil * s.snowOffKjPerKg / Mathf.Max(1f, s.lagS)); // a sudden drop, spread over one lag
+            SnowOnKg += kg * (1f - s.thrownSoak); // it lies on the fire: the output boils it off over the next minutes (One), not all at once
             CoalsKg *= Mathf.Clamp01(1f - kg / Mathf.Max(0.5f, kg + 2f * CoalsKg + 1f));
             WetPieces(kg * s.thrownSoak);
             Size = SizeOf(s, Kw, CoalsKg);
@@ -185,6 +185,12 @@ namespace GE.Survival.Fire
             float fallKg = Mathf.Max(0f, w.SnowfallKgPerM2S) * area * (1f - Mathf.Clamp01(w.Shelter) * 0.5f) * dt;
             float boilKg = Mathf.Min(fallKg, Kw * 0.5f * dt / s.snowOffKjPerKg);
             WetPieces(fallKg - boilKg);
+            // thrown snow lying on it: boiled off by up to thrownBoilShare of the output; on a fire with nothing lit it melts into the wood
+            if (SnowOnKg > 0f)
+            {
+                if (!anyLit) { WetPieces(SnowOnKg); SnowOnKg = 0f; }
+                else { float b = Mathf.Min(SnowOnKg, Kw * s.thrownBoilShare * dt / s.snowOffKjPerKg); SnowOnKg -= b; boilKg += b; }
+            }
 
             GrossKw = grossKj / dt; DryKw = dryKj / dt; SnowKw = boilKg * s.snowOffKjPerKg / dt;
             WindLossKw = s.windLossKwPerMs * windAt * (GrossKw > 0f ? 1f : 0f);
