@@ -1,6 +1,6 @@
 # Evening play, Fri 11 Dec: Survival_Fire
 
-Build: `explore/frontier-ring1` at `c734038d` (with the Deadtree Forest test; the build without it is `953e2339`). Pull, let Unity compile, open the scene **Survival_Fire**, press Play.
+Build: `explore/frontier-ring1` at `58f4315e` (with the Deadtree Forest test; the build without it is `953e2339`). Pull, let Unity compile, open the scene **Survival_Fire**, press Play.
 
 You start at 08:00 beside a big live fire. A dry pile lies 4.5 m from it: 6 twigs, 6 logs, 1 round.
 
@@ -58,4 +58,4 @@ A stand of 25 dead trees now starts 12 m from the fire. The old tree is still th
 - **Where you stand decides the cut:** within 0.6 m of a trunk's end you take a round off; anywhere else along it you cut it in two there.
 - **Blows follow thickness:** 1 for a thin pole, 4 for a thick trunk.
 
-Known faults here: felled trees pass through standing ones; a tree can lie across the next one; you carry small pole rounds one at a time; no wind shelter or deeper snow among the trees yet.
+Known faults here: felled trees pass through standing ones; a tree can lie across the next one; no wind shelter or deeper snow among the trees yet.
