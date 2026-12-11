@@ -1,6 +1,6 @@
 # Evening play, Fri 11 Dec: Survival_Fire
 
-Build: `explore/frontier-ring1` at `fb03980b`. Pull, let Unity compile, open the scene **Survival_Fire**, press Play.
+Build: `explore/frontier-ring1` at `cdaf6b92`. Pull, let Unity compile, open the scene **Survival_Fire**, press Play.
 
 You start at 08:00 beside a big live fire. A dry pile lies 4.5 m from it: 6 twigs, 6 logs, 1 round.
 
