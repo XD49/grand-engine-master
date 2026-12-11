@@ -23,7 +23,7 @@ namespace GE.Survival.FireScene
     {
         public static Camera Eye; // the camera the tongues face (set by FireRig); null = Camera.main
 
-        const int MaxTongues = 9;
+        const int MaxTongues = 14;   // PILE-1: a wide pile takes more tongues (was 9)
         FireSceneSettings s; Transform coals, wood; Light lamp; ParticleSystem smoke, steam, sparks;
         Material coalMat, woodMat; Transform glowQ; Renderer glowR; ParticleSystem.MainModule steamMain; ParticleSystem.ColorOverLifetimeModule smokeCol, steamCol; ParticleSystem.EmissionModule smokeEm, steamEm, sparkEm; ParticleSystem.MainModule smokeMain, sparkMain;
         ParticleSystem.VelocityOverLifetimeModule smokeVel, steamVel, sparkVel;
@@ -31,6 +31,7 @@ namespace GE.Survival.FireScene
         readonly float[] tongueSeed = new float[MaxTongues]; readonly Vector2[] tongueAt = new Vector2[MaxTongues];
         MaterialPropertyBlock mpb;
         float seed, maxKg, steamBurstWait, snowOnWas; bool wasDrowned; FirePieces piecesV; FireRig rig; int findWait;
+        public FirePieces Pile => piecesV;   // PILE-1: the pile as drawn (its extent, where each piece is)
         // the burn this view shows (each piece drawn from it); found once in FireRig.Fires by its view, or set by a tool
         public Burn Source;
         readonly System.Collections.Generic.List<FuelPiece> stand = new System.Collections.Generic.List<FuelPiece>(); int standN = -1;
@@ -252,13 +253,13 @@ namespace GE.Survival.FireScene
 
             bool few = !oil && piecesV.LitN > 0 && piecesV.LitN <= 2;
             var litMid = Vector3.zero;
-            if (!oil && piecesV.LitN > 2) { for (int i = 0; i < piecesV.LitN; i++) litMid += piecesV.LitAt[i]; litMid /= piecesV.LitN; float top = 0f; for (int i = 0; i < piecesV.LitN; i++) top = Mathf.Max(top, piecesV.LitAt[i].y); float ly = piecesV.RoundLit ? Mathf.Min(top, 0.45f) : Mathf.Min(top * 0.8f, 0.3f); litMid *= 0.6f; litMid.y = ly; }   // the flame stands on the wood (a round lifts it)
+            if (!oil && piecesV.LitN > 2) { for (int i = 0; i < piecesV.LitN; i++) litMid += piecesV.LitAt[i]; litMid /= piecesV.LitN; float top = 0f; for (int i = 0; i < piecesV.LitN; i++) top = Mathf.Max(top, piecesV.LitAt[i].y); float ly = piecesV.RoundLit ? Mathf.Min(top, 0.45f) : Mathf.Min(top * 0.8f, 0.3f); ly = Mathf.Max(ly, Mathf.Min(piecesV.PileTop * 0.55f, 0.9f)); litMid *= 0.6f; litMid.y = ly; }   // PILE-1: a tall pile lifts the flame's foot into it   // the flame stands on the wood (a round lifts it)
 
             // ---- the flame: height, breadth and tongue count from the output; the size class sits on the steps (FLAME LOOK) ----
             float kwp = Mathf.Max(0f, kw); litNow = lit < 0 ? Mathf.Max(1, pieces) : lit;
             float H = oil ? Mathf.Min(look.FlameM, 2.5f) * 1.25f : FlameHeight(look.Size, kwp, litNow);   // a pool of oil burns about 2 m tall
-            int want = H < 0.03f ? 0 : oil ? MaxTongues : Mathf.Clamp(Mathf.RoundToInt(TongueCount(kwp)), 1, Mathf.Max(1, Mathf.Min(MaxTongues, litNow + 2)));
-            float spread = oil ? 1.6f + 0.25f * Mathf.Sqrt(kwp) : BedRadius(kwp) * 0.55f / 0.2f;         // the tongues over the inner half of the bed (one flame body)
+            int want = H < 0.03f ? 0 : oil ? MaxTongues : Mathf.Clamp(Mathf.Max(Mathf.RoundToInt(TongueCount(kwp)), PileTongues(piecesV.LitRadius)), 1, Mathf.Max(1, Mathf.Min(MaxTongues, litNow + 2)));
+            float spread = oil ? 1.6f + 0.25f * Mathf.Sqrt(kwp) : Mathf.Max(BedRadius(kwp) * 0.55f / 0.2f, PileSpread(piecesV.LitRadius));   // the tongues over the inner half of the bed (one flame body); PILE-1: over the lit pile
             float dying = Mathf.Clamp01(1f - H / 0.25f);                                // small flames waver and drop out
             float sputter = Mathf.Clamp01((steam - 0.2f) / 0.6f);                        // water fights it: gaps
             var tint = oil ? new Color(1f, 0.9f, 0.55f) : Color.Lerp(Color.white, new Color(0.9f, 0.45f, 0.3f), Mathf.Max(sputter * 0.8f, dying * 0.5f));
@@ -295,7 +296,7 @@ namespace GE.Survival.FireScene
             }
 
             // ---- the glow round the flame (and over an ember bed): additive, lets the fog through, so the fire is found from afar ----
-            float glowSize = H > 0.03f ? Mathf.Max(0.9f + 1.6f * H, 0.8f + 0.15f * Mathf.Min(kwp, 40f)) : 0.5f + 0.9f * look.Glow;   // kW sets it: laid over by wind, the glow still tells Steady from Big
+            float glowSize = H > 0.03f ? Mathf.Max(0.9f + 1.6f * H, 0.8f + 0.15f * Mathf.Min(kwp, 40f), 1.2f + 2.5f * piecesV.LitRadius) : 0.5f + 0.9f * look.Glow;   // PILE-1: at least the lit pile's breadth   // kW sets it: laid over by wind, the glow still tells Steady from Big
             float glowI = drowned ? 0f : H > 0.03f ? 0.22f + 0.28f * Mathf.Sqrt(Mathf.Min(kwp, 40f) / 40f) : 0.28f * look.Glow;
             glowI *= 0.9f + 0.1f * Mathf.PerlinNoise(t * 6f, seed + 11f);
             bool glowOn = glowI > 0.01f; if (glowQ.gameObject.activeSelf != glowOn) glowQ.gameObject.SetActive(glowOn);
@@ -318,7 +319,7 @@ namespace GE.Survival.FireScene
             if (drowned || (look.Size == FireSize.Dead && !oil)) hot = new Color(0.05f, 0.045f, 0.045f);
             coalMat.color = hot; bool bedOn = look.Glow > 0.01f || pieces > 0 || drowned || woodKg > 0f;
             if (coals.gameObject.activeSelf != bedOn) coals.gameObject.SetActive(bedOn);
-            float bed = Mathf.Max(0.22f + 0.5f * Mathf.Sqrt(look.Glow), 2f * BedRadius(kwp) * (H > 0.03f ? Mathf.Clamp01(0.3f + 1.4f * look.Glow) : 0f), 0.2f + 0.4f * Mathf.Sqrt(left));
+            float bed = Mathf.Max(0.22f + 0.5f * Mathf.Sqrt(look.Glow), 2f * BedRadius(kwp) * (H > 0.03f ? Mathf.Clamp01(0.3f + 1.4f * look.Glow) : 0f), 0.2f + 0.4f * Mathf.Sqrt(left), 1.9f * piecesV.LitRadius);   // PILE-1: the coals under the lit pile
             coals.localScale = new Vector3(bed, 0.05f, bed); coals.localPosition = new Vector3(0f, 0.01f, 0f);
             ShowLight(look, kwp, H, drowned ? 0f : dying, sputter, look.Size == FireSize.Dead && !oil);
 
@@ -430,6 +431,10 @@ namespace GE.Survival.FireScene
             return hAt[hAt.Length - 1];
         }
         public static float TongueCount(float kw) => kw < kwAt[0] ? 2f : 2.6f + 1.25f * Mathf.Sqrt(kw);          // 5 kW 5, 14 kW 7, 30 kW 9
+        // PILE-1: the tongues over a lit pile of this radius (m): the outer ones at about 3/4 of it (tongueAt reaches ~0.24 at 14)
+        public static float PileSpread(float litRadius) => litRadius * 0.75f / 0.24f;
+        // PILE-1: one tongue per 0.06 m of lit pile radius beyond the first 0.2 m, on top of the output's own count
+        public static int PileTongues(float litRadius) => 2 + Mathf.RoundToInt(Mathf.Max(0f, litRadius - 0.2f) / 0.06f);
         public static float BedRadius(float kw) => Mathf.Min(0.8f, 0.12f + 0.0165f * Mathf.Max(0f, kw));          // 5 kW 0.2 m, 14 kW 0.35 m, 30 kW 0.62 m
         static readonly int ColorId = Shader.PropertyToID("_Color"), BaseColorId = Shader.PropertyToID("_BaseColor"), ScatterId = Shader.PropertyToID("_Scatter");
         int litNow;
