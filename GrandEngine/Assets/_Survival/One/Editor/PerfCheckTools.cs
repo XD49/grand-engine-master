@@ -179,6 +179,18 @@ namespace GE.Survival.One.EditorTools
             Debug.Log($"PERFCHECK still {name}");
         }
 
+        static void Compare(string what, Color32[] a, Color32[] b)
+        {
+            long sum = 0; int worst = 0, over8 = 0;
+            for (int k = 0; k < a.Length; k++)
+            {
+                int d = Mathf.Max(Mathf.Abs(a[k].r - b[k].r), Mathf.Abs(a[k].g - b[k].g), Mathf.Abs(a[k].b - b[k].b));
+                sum += d; worst = Mathf.Max(worst, d); if (d > 8) over8++;
+            }
+            float mean = sum / (float)a.Length, share = over8 / (float)a.Length;
+            Expect(mean < 1f && share < 0.005f, $"{what}: the PERF-1 drawing vs a full redraw differ by {mean:0.00} levels on average (of 255), the most {worst}, {share * 100f:0.000}% of pixels by more than 8");
+        }
+
         static IEnumerator Run()
         {
             float give = Time.realtimeSinceStartup + 90f;
@@ -201,28 +213,29 @@ namespace GE.Survival.One.EditorTools
             yield return Case(o, "4 drawn collider, fresh drift", false, false);
             if (o.Move.Sink != sink0) o.Move.SetSink(sink0);
 
-            // the blizzard pair: 20 s of blizzard at x60 drawn by the 3 mm rule, then the same moment redrawn in full
+            // the blizzard pairs: 20 s of blizzard at x60 drawn by the PERF-1 rules (3 mm near, coarser out in the fog), then the same
+            // moment redrawn in full; at midday, one view at the feet and one out to the fog
             var g = v.Ground; var s = new Vector2(v.StartPoint.x, v.StartPoint.z);
             v.Player.Place(new Vector3(s.x, 0f, s.y), 0f);
             snow.SetWeatherNow(WeatherKind.Blizzard); snow.TimeScale = 60f;
             float until = Time.realtimeSinceStartup + 20f; while (Time.realtimeSinceStartup < until) yield return null;
-            snow.TimeScale = 0f; int wait = 0; while (ch.Waiting > 0 && wait++ < 600) yield return null;
-            // both pictures are taken in this one editor step: no frame (no drift, no flakes) passes between them
-            var at = new Vector3(s.x + 6f, g.SurfaceHeight(s.x + 6f, s.y - 8f) + 2.4f, s.y - 8f); var look = new Vector3(s.x, g.SurfaceHeight(s.x, s.y + 6f), s.y + 6f);
-            Shot(o, "perf1_blizzard_a_filtered", at, look, out var a);
-            // how far the drawn surface lags the snow now, over the whole grid (the rule's promise: under 3 mm, or 5 cm of cover)
+            snow.TimeScale = 0f; if (o.Clock != null) o.Clock.Set(10f * 60f);
+            int wait = 0; while ((ch.Waiting > 0 || wait < 10) && wait++ < 600) yield return null;
+            float fogA = RenderSettings.fogStartDistance, fogB = RenderSettings.fogEndDistance;
+            int cpc = ch.CellsPerChunk, coarse = 0;
+            for (int cz = 0; cz < ch.ChunksZ; cz++) for (int cx = 0; cx < ch.ChunksX; cx++) if (ch.RedrawEpsAt(cx, cz) > ch.RedrawEps * 1.5f) coarse++;
+            // both sets of pictures are taken in this one editor step: no frame (no drift, no flakes) passes between them
+            var feetAt = new Vector3(s.x + 6f, g.SurfaceHeight(s.x + 6f, s.y - 8f) + 2.4f, s.y - 8f); var feetLook = new Vector3(s.x, g.SurfaceHeight(s.x, s.y + 6f), s.y + 6f);
+            var farAt = new Vector3(s.x, g.SurfaceHeight(s.x, s.y) + 2.0f, s.y); var farLook = new Vector3(s.x, g.SurfaceHeight(s.x, s.y + 40f) + 0.5f, s.y + 40f);
+            Shot(o, "perf1_blizzard_a_filtered", feetAt, feetLook, out var a1);
+            Shot(o, "perf1_blizzard_far_a_filtered", farAt, farLook, out var a2);
             float keepEps = ch.RedrawEps; ch.RedrawEps = 0f;
-            int cpc = ch.CellsPerChunk; for (int cz = 0; cz < ch.ChunksZ; cz++) for (int cx = 0; cx < ch.ChunksX; cx++) ch.Touch(cx * cpc, cz * cpc);
+            for (int cz = 0; cz < ch.ChunksZ; cz++) for (int cx = 0; cx < ch.ChunksX; cx++) ch.Touch(cx * cpc, cz * cpc);
             ch.Flush(); ch.RedrawEps = keepEps;
-            Shot(o, "perf1_blizzard_b_full_redraw", at, look, out var b);
-            long sum = 0; int worst = 0, over8 = 0;
-            for (int k = 0; k < a.Length; k++)
-            {
-                int d = Mathf.Max(Mathf.Abs(a[k].r - b[k].r), Mathf.Abs(a[k].g - b[k].g), Mathf.Abs(a[k].b - b[k].b));
-                sum += d; worst = Mathf.Max(worst, d); if (d > 8) over8++;
-            }
-            float mean = sum / (float)a.Length, share = over8 / (float)a.Length;
-            Expect(mean < 1f && share < 0.005f, $"blizzard stills: filtered vs full redraw differ by {mean:0.00} levels on average (of 255), the most {worst}, {share * 100f:0.000}% of pixels by more than 8");
+            Shot(o, "perf1_blizzard_b_full_redraw", feetAt, feetLook, out var b1);
+            Shot(o, "perf1_blizzard_far_b_full_redraw", farAt, farLook, out var b2);
+            Log($"blizzard at midday: fog {fogA:0}-{fogB:0} m, {coarse} of {ch.ChunksX * ch.ChunksZ} chunks on a coarser threshold than {ch.RedrawEps * 1000f:0} mm (up to {ch.RedrawFarEps * 100f:0} cm)");
+            Compare("blizzard stills at the feet", a1, b1); Compare("blizzard stills out to the fog", a2, b2);
             v.Camera.enabled = true; snow.SetWeatherNow(WeatherKind.Calm); snow.TimeScale = 1f;
         }
     }

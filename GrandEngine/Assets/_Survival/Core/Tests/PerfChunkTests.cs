@@ -124,5 +124,33 @@ namespace GE.Survival.Core.Tests
             }
             finally { Clean(made); }
         }
+
+        // PERF-1 (f): in a linear fog (5..15 m here), a 1 cm drift change 35 m off is not redrawn, the same change near is; when
+        // the body walks up to the far one, the sweep finds it lagging its now sharper threshold and redraws it exactly
+        [Test]
+        public void FarChunksInTheFogRedrawCoarserAndSharpenWhenNear()
+        {
+            var made = new List<GameObject>();
+            bool fog = RenderSettings.fog; var mode = RenderSettings.fogMode; float f0 = RenderSettings.fogStartDistance, f1 = RenderSettings.fogEndDistance;
+            try
+            {
+                RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 5f; RenderSettings.fogEndDistance = 15f;
+                var g = Flat(81); var ch = Make(g, made, true); ch.MaxRebuildsPerFrame = 0; ch.Focus = new Vector3(2f, 0f, 2f);
+                int cpc = ch.CellsPerChunk, far = 7 * ch.ChunksX + 7;
+                Assert.AreEqual(ch.RedrawFarEps, ch.RedrawEpsAt(7, 7), 1e-6f, "far beyond the fog: the coarse threshold");
+                Assert.AreEqual(ch.RedrawEps, ch.RedrawEpsAt(0, 0), 1e-6f, "under the body: the fine one");
+                System.Action<int, int> drift = (ci, cj) => { for (int j = cj - 1; j <= cj + 1; j++) for (int i = ci - 1; i <= ci + 1; i++) g.AddSnowQuiet(i, j, 0.01f); g.MarkSnowChanged(ci - 1, cj - 1, ci + 1, cj + 1); };
+                int r0 = ch.Rebuilds; drift(75, 75); ch.Tick();
+                Assert.AreEqual(r0, ch.Rebuilds, "1 cm 35 m off in the fog: not redrawn");
+                drift(6, 6); ch.Tick();
+                Assert.Greater(ch.Rebuilds, r0, "1 cm beside the body: redrawn");
+                int r1 = ch.Rebuilds; ch.Focus = g.PointAt(75, 75);
+                for (int k = 0; k < ch.ChunksX * ch.ChunksZ; k++) ch.Tick();   // one whole sweep
+                Assert.Greater(ch.Rebuilds, r1, "walked up to it: the sweep redrew it");
+                int w = Mathf.Min(7 * cpc + cpc, g.Nx - 1) - 7 * cpc + 1, li = 75 - 7 * cpc;
+                Assert.AreEqual(g.SurfaceAt(75, 75), DrawnMesh(ch, far).vertices[li * w + li].y, 1e-5f, "drawn exactly as the snow is");
+            }
+            finally { RenderSettings.fog = fog; RenderSettings.fogMode = mode; RenderSettings.fogStartDistance = f0; RenderSettings.fogEndDistance = f1; Clean(made); }
+        }
     }
 }

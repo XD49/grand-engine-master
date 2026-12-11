@@ -84,7 +84,7 @@ namespace GE.Survival.Core
             for (int cz = cz0; cz <= cz1; cz++) for (int cx = cx0; cx <= cx1; cx++)
             {
                 int n = cz * ChunksX + cx;
-                if (RedrawEps <= 0f || dirty.Contains(n) || shownTop?[n] == null || Moved(cx, cz, i0, j0, i1, j1)) Mark(n);
+                if (RedrawEps <= 0f || dirty.Contains(n) || shownTop?[n] == null || Moved(cx, cz, i0, j0, i1, j1, EpsFor(cx, cz))) Mark(n);
             }
         }
         // the chunk's points plus one ring, clamped to the grid
@@ -93,18 +93,50 @@ namespace GE.Survival.Core
             ri0 = Mathf.Max(0, cx * CellsPerChunk - 1); rj0 = Mathf.Max(0, cz * CellsPerChunk - 1);
             ri1 = Mathf.Min(Data.Nx - 1, (cx + 1) * CellsPerChunk + 1); rj1 = Mathf.Min(Data.Nz - 1, (cz + 1) * CellsPerChunk + 1);
         }
-        bool Moved(int cx, int cz, int i0, int j0, int i1, int j1)
+        bool Moved(int cx, int cz, int i0, int j0, int i1, int j1, float eps)
         {
+            float coverEps = Mathf.Min(0.5f, RedrawCoverEps * eps / Mathf.Max(1e-6f, RedrawEps));
             Ring(cx, cz, out int ri0, out int rj0, out int ri1, out int rj1); int rw = ri1 - ri0 + 1, n = cz * ChunksX + cx;
             int a0 = Mathf.Max(i0, ri0), a1 = Mathf.Min(i1, ri1), b0 = Mathf.Max(j0, rj0), b1 = Mathf.Min(j1, rj1);
             var top = shownTop[n]; var cov = shownCover[n]; var pk = shownPacked[n];
             for (int j = b0; j <= b1; j++) for (int i = a0; i <= a1; i++)
             {
                 int k = (j - rj0) * rw + (i - ri0);
-                if (Mathf.Abs(Data.SurfaceAt(i, j) - top[k]) > RedrawEps) return true;
-                if (look != null && (Mathf.Abs(CoverAt(Data, look, i, j) - cov[k]) > RedrawCoverEps || Mathf.Abs(PackedTopAt(Data, i, j) - pk[k]) > RedrawCoverEps)) return true;
+                if (Mathf.Abs(Data.SurfaceAt(i, j) - top[k]) > eps) return true;
+                if (look != null && (Mathf.Abs(CoverAt(Data, look, i, j) - cov[k]) > coverEps || Mathf.Abs(PackedTopAt(Data, i, j) - pk[k]) > coverEps)) return true;
             }
             return false;
+        }
+        // PERF-1 (f): the eye cannot see far in a blizzard. With the scene's linear fog, the threshold is RedrawEps up to the fog's
+        // start and grows to RedrawFarEps at its end and beyond (the camera's far clip is the fog's end: past it nothing is drawn).
+        // Distance from Focus (the player), less RedrawEyeSlack for the camera behind them. A chunk the player walks up to is
+        // re-checked against its sharper threshold by a slow sweep (RecheckPerFrame chunks a frame), so nothing near stays coarse.
+        // Drawing only; RedrawFarEps <= RedrawEps, or no linear fog, = the 3 mm rule everywhere.
+        public float RedrawFarEps = 0.03f, RedrawEyeSlack = 6f; public int RecheckPerFrame = 2;
+        int sweep = -1;
+        bool FarOn => RedrawFarEps > RedrawEps && RedrawEps > 0f && RenderSettings.fog && RenderSettings.fogMode == FogMode.Linear;
+        float EpsFor(int cx, int cz)
+        {
+            if (!FarOn) return RedrawEps;
+            float cs = CellsPerChunk * Data.Cell, x0 = Data.Origin.x + cx * cs, z0 = Data.Origin.y + cz * cs;
+            float dx = Mathf.Max(0f, Mathf.Max(x0 - Focus.x, Focus.x - (x0 + cs))), dz = Mathf.Max(0f, Mathf.Max(z0 - Focus.z, Focus.z - (z0 + cs)));
+            float d = Mathf.Max(0f, Mathf.Sqrt(dx * dx + dz * dz) - RedrawEyeSlack);
+            float near = RenderSettings.fogStartDistance, far = Mathf.Max(near + 1f, RenderSettings.fogEndDistance);
+            return Mathf.Lerp(RedrawEps, RedrawFarEps, Mathf.InverseLerp(near, far, d));
+        }
+        // the threshold this chunk is drawn to now (checks read it)
+        public float RedrawEpsAt(int cx, int cz) => Data == null ? RedrawEps : EpsFor(cx, cz);
+        void Recheck()
+        {
+            if (RecheckPerFrame <= 0 || shownTop == null || !FarOn) return;
+            int total = ChunksX * ChunksZ;
+            for (int k = 0; k < RecheckPerFrame; k++)
+            {
+                sweep = (sweep + 1) % total; int n = sweep, cx = n % ChunksX, cz = n / ChunksX;
+                if (dirty.Contains(n) || shownTop[n] == null) continue;
+                float eps = EpsFor(cx, cz); if (eps >= RedrawFarEps) continue; // still as coarse as it may be
+                if (Moved(cx, cz, 0, 0, Data.Nx - 1, Data.Nz - 1, eps)) Mark(n);
+            }
         }
         void Remember(int cx, int cz)
         {
@@ -186,7 +218,7 @@ namespace GE.Survival.Core
         void Update() { if (filters != null && stale.Count > 0) BakeNear(); }
         void LateUpdate() => Tick();
         // one frame's work: the budgeted rebuilds, then the colliders that are due (LateUpdate; tests call it)
-        public void Tick() { FlushBudget(); BakeStale(false); }
+        public void Tick() { Recheck(); FlushBudget(); BakeStale(false); }
 
         // ---- PERF-1 (d): the collider ----
         // Baking a MeshCollider costs 4-5 ms a chunk (laptop). The collider is re-baked only when its own shape changed: with
