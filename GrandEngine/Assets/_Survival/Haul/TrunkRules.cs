@@ -55,7 +55,8 @@ namespace GE.Survival.Haul
         public float Kg, Radius;
         public bool Held;
         public float StuckT;           // seconds it has refused to move (0 = not stuck)
-        public Vector2 BodyPrev; public bool HasBody; // where the puller was last step (its speed paces the pull)
+        public Vector2 BodyPrev; public bool HasBody;
+        public float EaseT;            // seconds left of the settle after a spawn or a pick-up: it follows the body only, no run of its own // where the puller was last step (its speed paces the pull)
         public float Length => Vector2.Distance(new Vector2(Head.x, Head.z), new Vector2(Tail.x, Tail.z));
         public Vector3 Centre => (Head + Tail) * 0.5f;
         public static float Mass(float length, float radius, float woodKgM3) => Mathf.PI * radius * radius * length * woodKgM3;
@@ -204,9 +205,10 @@ namespace GE.Survival.Haul
             // downhill (past its kinetic angle). Any snap, clamp or catch-up beyond that is spread over the next steps.
             if (t.Held && t.HasBody && move.sqrMagnitude > 0f)
             {
-                float bodyV = Vector2.Distance(b, t.BodyPrev) / dt, runs = netFree > 0f ? vel.magnitude : 0f;
-                float most = (bodyV + runs + s.outrunMs) * dt;
-                if (move.magnitude > most) { move = move.normalized * most; vel = Vector2.ClampMagnitude(vel, bodyV + runs + s.outrunMs); }
+                float bodyV = Vector2.Distance(b, t.BodyPrev) / dt, runs = netFree > 0f && t.EaseT <= 0f ? vel.magnitude : 0f;
+                float lead = t.EaseT > 0f ? 0f : s.outrunMs; // settling after a spawn or pick-up: only as fast as the body leads it
+                float most = (bodyV + runs + lead) * dt;
+                if (move.magnitude > most) { move = move.normalized * most; vel = Vector2.ClampMagnitude(vel, bodyV + runs + lead); }
             }
 
             // apply: a pull drags the head and the tail follows (a rope of the trunk's length); free motion moves the whole trunk
@@ -232,12 +234,18 @@ namespace GE.Survival.Haul
             if (r.State == TrunkState.Pulled && r.NeedN < s.slackShare * flatNeed) r.State = TrunkState.Slack;
             t.Vel = r.State == TrunkState.Stuck ? Vector2.zero : vel;
             if (r.State != TrunkState.Stuck) t.StuckT = 0f;
-            t.BodyPrev = b + r.BodyFix; t.HasBody = t.Held;
+            t.BodyPrev = b + r.BodyFix; t.HasBody = t.Held; t.EaseT = Mathf.Max(0f, t.EaseT - dt);
+            if (t.EaseT > 0f && !r.Moved) t.Vel = Vector2.zero; // settling: at rest until the body moves it
             if (r.State == TrunkState.Creeping && vel.magnitude >= s.creepMs) r.State = TrunkState.Sliding;
             r.LoadKg = t.LiftKg(s); // the lifted end, carried
             return r;
         }
 
+        // put the end in the hands at rest: the pull just taut, the body's place known, a settle time before it may run by itself
+        public static void TakeHold(TrunkSettings s, ref Trunk t, Vector3 body, float settleS = 1f)
+        {
+            t.Held = true; t.Vel = Vector2.zero; t.StuckT = 0f; t.BodyPrev = Flat(body); t.HasBody = true; t.EaseT = settleS;
+        }
         // lay it on the surface where it is now (after a spawn and its first groove)
         public static void Settle(TrunkSettings s, IGroundQuery g, ref Trunk t)
         {

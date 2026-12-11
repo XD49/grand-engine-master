@@ -14,7 +14,7 @@ cp = os.path.join(folder, "captions.txt")
 if os.path.exists(cp):
     for line in open(cp, encoding="utf-8"):
         if "\t" in line:
-            a, b = line.rstrip("\n").split("\t", 1); caps.append((int(a), b))
+            a, b = line.rstrip("\n").split("\t", 1); caps.append((int(a), b.replace("\\n", "\n")))  # a written \n in a caption = a line break
 
 sc = bpy.context.scene
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1280, 720, 100

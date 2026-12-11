@@ -92,7 +92,7 @@ namespace GE.Survival.Haul.EditorTools
         static TrunkRig R => Object.FindAnyObjectByType<TrunkRig>();
         static Keyboard kb; static Mouse mouse; static readonly HashSet<Key> keys = new HashSet<Key>(); static Vector2 look;
         static Vector3 sideWas = Vector3.right, camAt;
-        static bool hadTrunk; static Vector3 lastHead, lastBody; static float winT, winB, avgTrunk, avgBody, worstOver;
+        static bool hadTrunk; static Vector3 lastHead, lastBody; static float winT, winB, avgTrunk, avgBody, worstOver, worstBody;
         static bool recording; static int frameN; static readonly List<string> captions = new List<string>(); static string lastCap = "", leg = "";
         static IEnumerator Tick(int n = 1) { for (int k = 0; k < n; k++) yield return null; }
         static IEnumerator Tap(Key key) { keys.Add(key); yield return Tick(2); keys.Remove(key); yield return Tick(2); }
@@ -106,9 +106,10 @@ namespace GE.Survival.Haul.EditorTools
         }
         static string Cap()
         {
-            var r = R; if (!r || !r.Has) return leg;
+            // two short lines that fit a 1280 frame at the video's font: what is happening, then the numbers
+            var r = R; if (!r || !r.Has) return leg + "\nno trunk yet";
             var t = r.Last;
-            return $"{leg}   |   {t.Word.ToUpper()}   pull {t.PullN:0} N  lifting {t.LoadKg:0} kg   {r.T.Kg:0} kg trunk   slope {t.AlongDeg:+0;-0} deg   trunk {avgTrunk:0.00} m/s, you {avgBody:0.00} m/s (last 0.4 s)";
+            return $"{leg}:  {t.Word.ToUpper()}\npull {t.PullN:0} N   lift {t.LoadKg:0} kg   slope {t.AlongDeg:+0;-0}\u00b0   trunk {avgTrunk:0.0} / you {avgBody:0.0} m/s";
         }
         static void Grab()
         {
@@ -132,10 +133,10 @@ namespace GE.Survival.Haul.EditorTools
             lastBody = bp; hadTrunk = rg && rg.Has;
             if (frameN % 12 == 0)
             {
-                avgTrunk = winT / 0.4f; avgBody = winB / 0.4f; worstOver = Mathf.Max(worstOver, avgTrunk - avgBody); winT = winB = 0f;
+                avgTrunk = winT / 0.4f; avgBody = winB / 0.4f; worstOver = Mathf.Max(worstOver, avgTrunk - avgBody); if (rg && rg.Has) worstBody = Mathf.Max(worstBody, avgBody); winT = winB = 0f;
                 if (rg && rg.Has && avgTrunk > avgBody + 0.25f) Log($"frame {frameN}: trunk {avgTrunk:0.00} m/s, body {avgBody:0.00} m/s, state {rg.Last.Word}, slope {rg.Last.AlongDeg:0}");
             }
-            if (frameN % 12 == 0) { string c = Cap(); if (c != lastCap) { captions.Add(frameN + "\t" + c); lastCap = c; } }
+            if (frameN % 12 == 0) { string c = Cap(); if (c != lastCap) { captions.Add(frameN + "\t" + c.Replace("\n", "\\n")); lastCap = c; } } // one caption per line in the file: make_video.py turns \n back into a line break
             frameN++;
         }
         static void Shot(string name, Vector3 at, Vector3 lookAt)
@@ -210,8 +211,15 @@ namespace GE.Survival.Haul.EditorTools
             float upDeg = Mathf.Atan((g.SurfaceHeight(foot.x + up.x * 16f, foot.y + up.y * 16f) - g.SurfaceHeight(foot.x, foot.y)) / 16f) * Mathf.Rad2Deg;
             Log($"slope at ({foot.x:0.0}, {foot.y:0.0}) up ({up.x:0.00}, {up.y:0.00}): {upDeg:0.0} deg over 16 m, loose {g.LooseDepth(foot.x, foot.y):0.00} m, packed {g.SnowDepth(foot.x, foot.y) - g.LooseDepth(foot.x, foot.y):0.00} m");
 
-            camAt = Vector3.zero; worstOver = 0f; recording = true; frameN = 0; captions.Clear(); lastCap = ""; Time.captureDeltaTime = 1f / 30f;
-            yield return Watch(1f, "Survival_One, a slope: 9 lays a felled trunk in the hands (debug)");
+            camAt = Vector3.zero; worstOver = 0f; worstBody = 0f; recording = true; frameN = 0; captions.Clear(); lastCap = ""; Time.captureDeltaTime = 1f / 30f;
+            yield return Watch(1f, "a felled trunk in the hands (debug key 9)");
+            // face up the slope first (a step), so the trunk is laid behind, downhill: you pick up the end and walk away from it
+            yield return Turn(up, 0.5f); yield return Walk(up, 0.3f, 1f, "a felled trunk in the hands (debug key 9)");
+            var upRot = Quaternion.LookRotation(new Vector3(up.x, 0f, up.y)); O.Valley.Player.transform.rotation = upRot; // facing up: the trunk is laid downhill, behind
+            // Dig2's mantle climbs whenever a walk is slow toward a rise (a trunk pulled uphill always is) and moves the body on its
+            // own line: off for this take (no digging in it), so the take shows the trunk's rules; the bug is reported, not hidden
+            MonoBehaviour dig = null; foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (mb.GetType().Name == "Dig2Rig") dig = mb; // by name: no assembly link to Dig2
+            bool digWas = dig && dig.enabled; if (dig) dig.enabled = false;
             rig.Length = 5f; rig.Radius = 0.14f; yield return Tap(Key.Digit9);
             Log($"trunk: {rig.T.Length:0.0} m, {rig.T.Kg:0} kg");
             yield return Watch(1.5f, $"a {rig.T.Length:0} m trunk, {rig.T.Kg:0} kg");
@@ -228,7 +236,8 @@ namespace GE.Survival.Haul.EditorTools
             yield return Turn(-up, 2f);
             yield return Walk(-up, 12f, 25f, "DOWN the slope (it comes after you)");
             yield return Watch(4f, "stop: does it come on by itself?");
-            Log($"worst 0.4 s window: the trunk ran {worstOver:0.00} m/s faster than the body");
+            Log($"worst 0.4 s window: the trunk ran {worstOver:0.00} m/s faster than the body; fastest body window {worstBody:0.00} m/s");
+            if (dig) dig.enabled = digWas;
             var t = rig.T; Log($"after: trunk {rig.Last.Word}, lost grips {rig.LostGrips}, groove pushed {rig.Snow.Pushed:0.00} m3, pressed {rig.Snow.Pressed:0.00} m3, shelter cells {rig.Snow.ShelterCells}");
             recording = false; Time.captureDeltaTime = 0f;
             System.IO.File.WriteAllLines(Frames + "captions.txt", captions);
