@@ -1,0 +1,22 @@
+{
+    "name": "GE.Survival.Hold",
+    "rootNamespace": "GE.Survival.Hold",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Move",
+        "GE.Survival.Dig",
+        "GE.Survival.Dig2",
+        "GE.Survival.Snow",
+        "GE.Survival.One",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -229,6 +229,8 @@ namespace GE.Survival.Core
         public float ColliderNearM = 6f, ColliderDelayS = 0.5f; public int BakesPerFrame = 1;
         public int Bakes { get; private set; }            // colliders baked (checks read it)
         public int BakesSkipped { get; private set; }     // rebuilds whose collider did not change
+        // a chunk's collider was just baked: its world box x0, z0, x1, z1 (bodies resting there may now sit inside it)
+        public event System.Action<float, float, float, float> Baked;
         public int StaleColliders => stale.Count;
         float[][] bakedFirm;                              // per chunk: the firm heights its collider was baked from (null = unknown)
         readonly Dictionary<int, float> stale = new Dictionary<int, float>(); readonly List<int> bakeList = new List<int>();
@@ -269,6 +271,7 @@ namespace GE.Survival.Core
             }
             else colliders[n].sharedMesh = filters[n].sharedMesh;
             stale.Remove(n); Bakes++;
+            if (Baked != null) { float cs = CellsPerChunk * Data.Cell, bx = Data.Origin.x + cx * cs, bz = Data.Origin.y + cz * cs; Baked(bx, bz, bx + cs, bz + cs); }
         }
         void BakeNear()
         {

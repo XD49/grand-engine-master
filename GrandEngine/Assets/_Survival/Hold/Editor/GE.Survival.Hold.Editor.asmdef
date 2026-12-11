@@ -1,0 +1,25 @@
+{
+    "name": "GE.Survival.Hold.Editor",
+    "rootNamespace": "GE.Survival.Hold.EditorTools",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Move",
+        "GE.Survival.Dig",
+        "GE.Survival.Dig2",
+        "GE.Survival.Snow",
+        "GE.Survival.One",
+        "GE.Survival.Hold",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
