@@ -159,7 +159,7 @@ namespace GE.Survival.Fire
                 if (!p.Lit && (p.Wet <= s.burnWet || p.OilL > 0f))
                 {
                     if (have >= full) p.Lit = true;
-                    else if (have >= need) { p.Warm += dt * clock; if (p.Warm >= s.thickCatchS) p.Lit = true; } // a thick piece on an established fire: it catches, slowly
+                    else if (CanCatch(s, p, have)) { p.Warm += dt * clock; if (p.Warm >= s.thickCatchS) p.Lit = true; } // a thick piece on an established fire: it catches, slowly
                     else p.Warm = 0f;
                 }
                 // a lit piece goes out when the fire can no longer keep it (after one output lag, so fresh kindling is not put out): a charred piece, it can be lit again
@@ -221,6 +221,12 @@ namespace GE.Survival.Fire
         // the output a piece needs to catch: grows with thickness, but stops at an established fire (a round on a good bed of coals catches, slowly)
         public static float Need(BurnSettings s, FuelPiece p) =>
             p.OilL > 0f ? s.igniteKwPerCm * Mathf.Max(0.05f, p.Cm) * 0.25f : Mathf.Min(s.igniteKwPerCm * Mathf.Max(0.05f, p.Cm), s.thickCatchKw);
+        // FEED-HINT (Lead 12-11): the catch test itself, shared with the HUD: a dry piece catches (now or slowly) when the fire gives its Need
+        public static bool CanCatch(BurnSettings s, FuelPiece p, float haveKw) => (p.Wet <= s.burnWet || p.OilL > 0f) && haveKw >= Need(s, p);
+        // dry enough, but the fire is too low for it: it will lie there and not catch
+        public static bool TooLow(BurnSettings s, FuelPiece p, float haveKw) => (p.Wet <= s.burnWet || p.OilL > 0f) && !CanCatch(s, p, haveKw);
+        // what the fire offers a piece now: its output and its coals at the last step's wind
+        public float CatchKw(BurnSettings s) => Kw + CoalKw(s, WindAtFire);
         float CoalKw(BurnSettings s, float windAt) => CoalsKg * s.coalBurnPerS * (1f + s.coalAirPerMs * windAt) * s.coalKjPerKg;
 
         void MeltSnow(BurnSettings s, float dt, IFireSnow snow, float area, float depth)
