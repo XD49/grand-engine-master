@@ -41,6 +41,7 @@ namespace GE.Survival.FireScene
         [Tooltip("The dry pile lies this far from the fire, m (outside the 4 m where lying dry wood catches from the fire by itself)")] public float dryPileM = 4.5f;
         [Tooltip("Lying wood is spread this far from the fire, m")] public Vector2 lyingRing = new Vector2(2.5f, 7f);
         [Tooltip("Pieces the hands carry at once")] public int handsHold = 4;
+        [Tooltip("ARMFUL (Lead 12-11): a round lighter than this carries like a log (stacks in the hands); heavier needs empty hands, kg")] public float armfulRoundKg = 2f;
         [Tooltip("Pick up within this, m")] public float reachM = 2f;
         [Tooltip("Put into the fire within this of its middle, m")] public float fireReachM = 2f;
         [Tooltip("Snowfall caught by a piece lying in the open, m2")] public float pieceCatchM2 = 0.04f;
