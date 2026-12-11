@@ -1,6 +1,43 @@
 # PILE-1: wood on a fire stacks into a pile (Coder 4, 11-12 Dec 2026)
 
-## 12 Dec: FLAME-3 (survival/flame-3 from 5bb23e66)
+## 12 Dec: FLAME-4 (survival/flame-4 from 682cfed6)
+
+Stills: `teepee/sbs_flame4.png`.
+- Top row: reference, calm, 3 m/s side, 8 m/s side.
+- Bottom row: 8 m/s along, 70° down, oil trail, oil flare.
+
+### Cons first
+
+1. **8 m/s side-on:** the body now stays low and whole (no tearing) over the lee half of the pile, and only the side tongues stream off it.
+   - The windward half of the teepee shows bare wood.
+   - I think that is right for a real fire in strong wind, but it is not a flame wrapping the whole pile.
+2. **Calm:** the body is now a full wall at the foot (as wide as the pile, sized from the pile radius and no longer the lit radius). It hides more of the wood low down.
+3. **70° down:** 7 smaller cards of uneven length, each turning at its own pace and flickering out and back. There is no visible symmetry now; it reads as a clump of flames.
+4. **Oil trail:** one cheap flame per patch (2 cards, no licks, no crown, wood every 4th frame). Patches still count in the light budget: the 8 nearest fires or patches have lights.
+5. **Burning trunk:** still waiting for Coder 3's segment.
+6. **A FLAME-3 bug found and fixed here:** a comment had swallowed the body's width line, so since FLAME-3 the body had been as wide as the lit radius only (0.5 m). That is why it went thin in calm.
+7. **The suite once failed a timing test** (WorldDriftTests, a 4.6 ms editor hiccup). On rerun it passed 9/9.
+
+### Done
+
+- Wind: body k0 h x (1 − 0.45 lean), bent ~22°, untorn; the tongues are h x (1 + 0.25 lean), bent ~62°, leaving from the lee half.
+- The shader keeps the full width to 20% of the height, then tapers.
+- `PoolRadius > 0` makes a view always cheap.
+- **PC1 menu (in Play):**
+  - GE > Survival > Fire > Crowd 25 - far fires cheap (defaults)
+  - GE > Survival > Fire > Crowd 25 - all full, 25 lights
+  - GE > Survival > Fire > Crowd 25 - remove
+
+  It makes 24 copies of the first fire with wood, in a 5x5 grid 5 m apart, 4 m in front of the camera (FireCrowd.cs, Editor/FireCrowdMenu.cs).
+
+### Checks
+
+- Suite 940/945 passed (4 skipped), 1 timing fail that passed on rerun.
+- Fire check passed.
+
+---
+
+
 
 Stills in `teepee/`:
 - `sbs_flame_dusk.png` / `_day.png`: colour, foot, tongues and 70° down, against both references.

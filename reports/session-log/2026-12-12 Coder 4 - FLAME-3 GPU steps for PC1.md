@@ -23,9 +23,7 @@ Cases, using the fire scene's own keys:
 - **A: no fire.** Stand 3 m from the fire spot with nothing lit. This is the baseline.
 - **B: one fire of 30 pieces.** Light the fire and feed it 30 pieces until it is Big. Stand 3 m away at the player camera.
 - **C: one fire of 30 pieces, 70° down.** The same fire with the camera pitched down.
-- **D: 25 fires.** Run the menu item `GE > Survival > Fire > Crowd 25` if it is there. If not, ask the Coder: the sheet's crowd test makes 25 fires in a 5 x 5 grid 5 m apart, and it can be put on a menu item. Measure it twice:
-  - D1 with `FireView.FullNear = 99`, `LightNear = 99` (all full, 25 lights);
-  - D2 with the defaults `FullNear = 4`, `LightNear = 8`.
+- **D: 25 fires.** With the fire lit and fed, use the menu **GE > Survival > Fire > Crowd 25 - all full, 25 lights** (D1). Measure, then choose **Crowd 25 - far fires cheap (defaults)** (D2) and measure again. Use **Crowd 25 - remove** at the end.
 
 ## Frame Debugger route (if the GPU profiler is not supported)
 Window > Analysis > Frame Debugger > Enable. Count the draw calls under DrawTransparentObjects for cases A, B and D, and send screenshots. Then use RenderDoc (Load RenderDoc in the Game view's menu, capture a frame, Event Browser > timings) to get the ms.
