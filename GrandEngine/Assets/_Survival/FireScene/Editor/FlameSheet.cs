@@ -432,9 +432,9 @@ namespace GE.Survival.FireScene.EditorTools
             }
             yield return Shoot("teepee_30_fed_dusk_6m", Tdusk, true); yield return Shoot("teepee_30_fed_day", Tday, false);
             // PILE-2: the 30 pile before (PILE-1 look: spikes, wide light, pale wood) and after, same fire, day and dusk, four views
-            foreach (bool p2 in new[] { false, true })
+            foreach (int ph in new[] { 1, 2, 3 })   // 1 PILE-1 look, 2 card body, 3 FlameBody shader (tutorial 2)
             {
-                FireView.OneBody = p2; FireView.TightGlow = p2; FirePieces.Bark = p2 ? 0.45f : 1f; FirePieces.StickGlow = p2 ? 0.35f : 1f; string tag = p2 ? "p2" : "p1";
+                bool p2 = ph > 1; FireView.OneBody = p2; FireView.TightGlow = p2; FireView.BodyShader = ph == 3; FirePieces.Bark = p2 ? 0.45f : 1f; FirePieces.StickGlow = p2 ? 0.35f : 1f; string tag = "p" + ph;
                 foreach (var (T, tn) in new[] { (Tdusk, "dusk"), (Tday, "day") })
                 { yield return ShootAt($"teepee_30_{tag}_{tn}_close", T, 0); yield return ShootAt($"teepee_30_{tag}_{tn}_6m", T, 1); yield return ShootAt($"teepee_30_{tag}_{tn}_player3m", T, 2); yield return ShootAt($"teepee_30_{tag}_{tn}_down70", T, 3); }
             }

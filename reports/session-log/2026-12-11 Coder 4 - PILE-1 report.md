@@ -1,6 +1,47 @@
 # PILE-1: wood on a fire stacks into a pile (Coder 4, 11-12 Dec 2026)
 
-## 12 Dec: PILE-2 (wood reads, one flame body, tight glow, draw in the rule)
+## 12 Dec: PILE-2b, the flame body as tutorial 2 (P2Design "main Flame")
+
+Rebased on trunk 6fb4cd17. Draw and NearKw: the draw sits in the air term (max with the wind's feed) and NearKw in the heat term; the two multiply.
+
+Side-by-sides: `teepee/sbs_flame_dusk.png` and `sbs_flame_day.png`.
+- The first column is a reference: the bonfire photo, then the tutorial-2 frame, then the photo again.
+- Then three columns: PILE-1 card spikes, the PILE-2 card body, and the FlameBody shader.
+- Rows: player's camera 3 m, 70 degrees down, close.
+
+### Cons first
+
+1. **It is a shader on cards, not particles.** One body plus 4 smaller cards over the lit pile, each with its own noise phase. Seen from 70 degrees down it is a soft glow over the wood: no flat cards, but no shape either.
+2. **The VFX Graph package (com.unity.visualeffectgraph) is not in the project.** I did not add it. Tutorial 2 needs only a shader. If tutorial 1's particles are ever wanted, ask Coder 1 for the version that matches URP 17.6.0 (Unity 6000.6): com.unity.visualeffectgraph 17.6.0.
+3. **The tutorial's small flames, embers and smoke layers are our existing particles** (sparks, smoke, the per-piece lick card). I did not move the lick to a particle burst.
+4. **Bloom:** SurvivalLook already has bloom at threshold 0.95. The body's HDR core (glow x2) is the only thing over it, so the scene's look is unchanged; there is no with/without pair because nothing else changes. Vignette: none added.
+5. **Cost.**
+   - CPU (FireView.Show, pile sheet): 10 pieces 0.08 ms, 30 pieces 0.16 ms (worst 0.20), 60 pieces 0.29 ms (worst 0.47).
+   - 25 fires at 30 pieces is about 4 ms of CPU, which is too much for side fires. They should take the PILE-1 path (fewer cards, no per-piece work) beyond the nearest 4.
+   - GPU is not measured: batch mode has no GPU timer, so it needs a run on PC1. Per fire: 5 body cards with two noise reads each (overdraw ~0.3 m2 x 5), a halo card, the coal disc, up to 42 piece renderers (not batched: property blocks), 3 particle systems.
+6. **Lights:** the PC renderer is Forward+ (no per-object limit; visible lights to 256), so 25 point lights fit the count. Shadows from them: none. Beyond about 8 near fires I'd drop the light and leave the halo card plus emissive coals; that is not built.
+7. **At 60 pieces, 12 sticks are drawn within 3 cm of another.** The teepee ring is capped by stick length, so a big pile crowds.
+
+### What it is
+
+- `Resources/FlameBody.shader`, unlit and alpha-blended:
+  - a vertical gradient, bright at the base;
+  - UVs pushed by two tiling noises panning up at 0.52 and 0.24, added, x0.2, x a bell over the height;
+  - a teardrop mask with a sharp tip;
+  - the colour from orange edges to a yellow core, x the tint, x HDR glow 2 on the core;
+  - the same fog let-through as Flame.shader.
+- Noise: a 64 px tiling texture made in code.
+- `FireView.BodyShader` switches it: on = shader, off = the painted card.
+- Still driven by the rules: size, height (draw), wind lean and the camera-facing turn from above are unchanged.
+
+### Checks
+
+- Suite 936/940 passed (4 skipped), 0 failed.
+- Fire check passed.
+
+---
+
+
 
 Branch survival/pile-2 from f6ab3610.
 - Side-by-sides: `reports/playtest/2026-12-11_flame/teepee/sbs_pile2_dusk.png` and `sbs_pile2_day.png`. Each row shows the reference, then PILE-1 (before), then PILE-2 (after), on the same fire at 30 pieces. Rows: close, 6 m, the player's camera at 3 m, and 70 degrees down.

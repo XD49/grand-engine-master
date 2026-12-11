@@ -26,6 +26,7 @@ namespace GE.Survival.FireScene
         // (which shows it edge-on, a flat card lying sideways), a little shorter and wider; false = the old look (sheets)
         public static bool SteepFace = true;
         public static bool TightGlow = true;   // PILE-2: a tight pool of light, the snow round it stays blue (off = PILE-1's wide light)
+        public static bool BodyShader = true;   // PILE-2: the body's cards use GE/Survival/FlameBody (noise-distorted gradient + teardrop + HDR glow); off = the painted card
         public static bool OneBody = true; public static int BodyTongues = 5;   // PILE-2: one flame body + a few tongues over a lit pile (off = PILE-1's spikes)
 
         const int MaxTongues = 14;   // PILE-1: a wide pile takes more tongues (was 9)
@@ -45,7 +46,7 @@ namespace GE.Survival.FireScene
         // the burn this view shows (each piece drawn from it); found once in FireRig.Fires by its view, or set by a tool
         public Burn Source;
         readonly System.Collections.Generic.List<FuelPiece> stand = new System.Collections.Generic.List<FuelPiece>(); int standN = -1;
-        static Texture2D puff, flameTex, coalTex; static Material flameMat, glowMat;
+        static Texture2D puff, flameTex, coalTex, noiseTex; static Material flameMat, glowMat, bodyMat;
 
         public static FireView Make(Transform parent, FireSceneSettings s, string name)
         {
@@ -58,6 +59,7 @@ namespace GE.Survival.FireScene
             s = set; seed = Random.value * 10f; mpb = new MaterialPropertyBlock();
             var unlit = Shader.Find("Universal Render Pipeline/Unlit"); var lit = Shader.Find("Universal Render Pipeline/Lit");
             if (!flameMat) flameMat = FlameMat(flameTex = MakeFlame(), false, 0.65f);
+            if (!bodyMat) { var bs = Shader.Find("GE/Survival/FlameBody"); if (bs) { bodyMat = new Material(bs) { renderQueue = 3000 }; bodyMat.SetTexture("_Noise", noiseTex = MakeNoise()); bodyMat.SetFloat("_Pierce", 0.65f); } }
             if (!puff) puff = MakePuff();
             if (!glowMat) glowMat = FlameMat(puff, true, 0.85f);
             for (int k = 0; k < MaxTongues; k++)
@@ -216,6 +218,19 @@ namespace GE.Survival.FireScene
         // the renderer's _BaseColor (multiplied). Alpha-blended, not additive, so it still reads on white snow in daylight.
         // FLAME LOOK (Lead's note: no cartoon teardrop): a soft tongue that breaks into wisps toward the tip; the base thin and
         // see-through (the wood shows through it), the hottest colour low and inside, the tips thin dark orange fading to nothing.
+        // PILE-2: a tiling smooth noise (two channels) for the flame body's distortion
+        static Texture2D MakeNoise()
+        {
+            const int N = 64; var t = new Texture2D(N, N, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, name = "flame noise" };
+            float Tile(float x, float y, float f, float o)
+            {   // a periodic value noise: blend four samples so it wraps at N
+                float u = x / N, v = y / N;
+                return (Mathf.PerlinNoise(u * f + o, v * f + o) * (1 - u) * (1 - v) + Mathf.PerlinNoise((u - 1) * f + o + 50, v * f + o) * u * (1 - v)
+                      + Mathf.PerlinNoise(u * f + o, (v - 1) * f + o + 50) * (1 - u) * v + Mathf.PerlinNoise((u - 1) * f + o + 50, (v - 1) * f + o + 50) * u * v);
+            }
+            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) t.SetPixel(x, y, new Color(Tile(x, y, 4f, 3.1f), Tile(x, y, 4f, 17.7f), 0f, 1f));
+            t.Apply(); return t;
+        }
         static Texture2D MakeFlame()
         {
             const int W = 48, H = 128; var t = new Texture2D(W, H, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, name = "flame" };
@@ -324,6 +339,8 @@ namespace GE.Survival.FireScene
                      rot);
                 tongue[k].localScale = new Vector3(qw, qh, 1f);   // the quad 1.4x the flame: its base is see-through, its top third wisps
                 var c = tint; c.a = Mathf.Lerp(0.97f, 0.6f, sputter) * (0.88f + 0.12f * n2);
+                var mk = body && BodyShader && bodyMat ? bodyMat : flameMat; if (tongueR[k].sharedMaterial != mk) tongueR[k].sharedMaterial = mk;   // PILE-2: the tutorial-2 flame body
+                mpb.SetFloat(SeedId, tongueSeed[k] * 0.37f);
                 mpb.SetColor(ColorId, c); mpb.SetColor(BaseColorId, c); tongueR[k].SetPropertyBlock(mpb);
             }
 
@@ -496,6 +513,7 @@ namespace GE.Survival.FireScene
         // PILE-1: one tongue per 0.06 m of lit pile radius beyond the first 0.2 m, on top of the output's own count
         public static int PileTongues(float litRadius) => 2 + Mathf.RoundToInt(Mathf.Max(0f, litRadius - 0.2f) / 0.06f);
         public static float BedRadius(float kw) => Mathf.Min(0.8f, 0.12f + 0.0165f * Mathf.Max(0f, kw));          // 5 kW 0.2 m, 14 kW 0.35 m, 30 kW 0.62 m
+        static readonly int SeedId = Shader.PropertyToID("_Seed");
         static readonly int ColorId = Shader.PropertyToID("_Color"), BaseColorId = Shader.PropertyToID("_BaseColor"), ScatterId = Shader.PropertyToID("_Scatter");
         int litNow;
 
