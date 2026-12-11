@@ -1,0 +1,422 @@
+using System.Collections;
+using System.Collections.Generic;
+using GE.Survival.Core;
+using GE.Survival.Fire;
+using GE.Survival.One;
+using GE.Survival.Snow;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+
+namespace GE.Survival.FireScene.EditorTools
+{
+    // FIRE-WOOD-1 gate: Survival_Fire2 played with real keys only (W walk, mouse look, F X Q C I), stills from the player camera
+    // to reports/playtest/2026-12-12_firewood/. Times are the game's own seconds (what a player waits): Time.captureDeltaTime
+    // fixes each frame to 1/30 s while acting, 1/5 s while only waiting.
+    //   1 light the lay with one match; feed a twig, a branch, a log while it catches; stills 0, 3, 10, 30, 120 s after each
+    //   3 two snow-wet logs put down 0.6 m and 1.0 m from the fire to dry; 5 min
+    //   4 start over: 15 pieces carried, the lay lit, all thrown on within 2 min (20 in); burn-down stills at 5, 10, 20 min
+    //   5 meanwhile a burning stick taken out as a torch (held 3 min)   6 the big fire 40 s in 8 m/s wind
+    //   7 the embers: 30 s of 8 m/s wind, then a blizzard till out     8 / 9 start over at 8 / 12 m/s: the small lay lit, nothing fed
+    // Every other still hides the readout; the view stands a little to the side of the fire.
+    public static class WoodFireGate
+    {
+        const string Dir = "../reports/playtest/2026-12-12_firewood/";
+        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, hooked; static int errors; static double t0; const double limitS = 3000;
+        static readonly List<string> results = new List<string>(); static InputSettings oldSettings, editSettings;
+        static Keyboard kb; static Mouse mouse; static readonly HashSet<Key> keys = new HashSet<Key>(); static Vector2 look; static float pitchSign = 1f;
+        static string still; static WoodGateGrabber grab; static string sayWas = "";
+        static double msSum, msWorst; static int msN, maxPieces;
+
+        [MenuItem("Survival/FIRE-WOOD-1 gate (real keys)")]
+        public static void Run()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogError("WOODGATE: stop Play first"); return; }
+            running = true; errors = 0; results.Clear(); msSum = msWorst = 0; msN = 0; maxPieces = 0;
+            System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, "*.png")) System.IO.File.Delete(f);
+            editSettings = InputSystem.settings;
+            Application.logMessageReceived += OnLog;
+            EditorSceneManager.OpenScene(WoodFireSceneTools.ScenePath);
+            jobs.Clear(); jobs.Push(Gate()); t0 = EditorApplication.timeSinceStartup;
+            EditorApplication.update += Step;
+            EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+        }
+        static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception) { errors++; if (errors < 4) results.Add("error: " + msg); } }
+        static void Log(string s) { results.Add(s); Debug.Log("WOODGATE " + s); }
+        static void Done(string why)
+        {
+            running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
+            if (oldSettings) InputSystem.settings = oldSettings; CursorGate.Driven = false; if (hooked) Hook(false);
+            Time.captureDeltaTime = 0f;
+            Debug.Log($"WOODGATE done ({why}), errors {errors}\n" + string.Join("\n", results));
+            EditorApplication.playModeStateChanged += HealInput;
+            EditorApplication.isPlaying = false;
+        }
+        static void HealInput(PlayModeStateChange c)
+        {
+            if (c != PlayModeStateChange.EnteredEditMode) return; EditorApplication.playModeStateChanged -= HealInput;
+            var cur = InputSystem.settings; if (cur && EditorUtility.IsPersistent(cur)) return;
+            var fresh = ScriptableObject.CreateInstance<InputSettings>(); fresh.hideFlags = HideFlags.HideAndDontSave; InputSystem.settings = fresh;
+        }
+        struct WgEarly { }
+        static void Hook(bool on)
+        {
+            var loop = UnityEngine.LowLevel.PlayerLoop.GetCurrentPlayerLoop();
+            for (int k = 0; k < loop.subSystemList.Length; k++)
+            {
+                var sys = loop.subSystemList[k]; var list = new List<UnityEngine.LowLevel.PlayerLoopSystem>(sys.subSystemList);
+                list.RemoveAll(x => x.type == typeof(WgEarly));
+                if (on && sys.type == typeof(UnityEngine.PlayerLoop.Update)) list.Insert(0, new UnityEngine.LowLevel.PlayerLoopSystem { type = typeof(WgEarly), updateDelegate = Early });
+                sys.subSystemList = list.ToArray(); loop.subSystemList[k] = sys;
+            }
+            UnityEngine.LowLevel.PlayerLoop.SetPlayerLoop(loop); hooked = on;
+        }
+        static void Step()
+        {
+            if (!running) return;
+            if (EditorApplication.timeSinceStartup - t0 > limitS) { Done("timeout"); return; }
+            if (EditorApplication.isPlaying && !hooked) Hook(true);
+        }
+        static void Early()
+        {
+            if (!running || !Application.isPlaying) return;
+            try { while (jobs.Count > 0) { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) { jobs.Push(inner); continue; } break; } jobs.Pop(); } if (jobs.Count == 0) { Done("done"); return; } }
+            catch (System.Exception e) { Log("exception: " + e); Done("exception"); return; }
+            var r = R; if (r && r.Ready) { msSum += r.StepMs; msN++; if (r.StepMs > msWorst && r.SceneS > 2f) msWorst = r.StepMs; maxPieces = Mathf.Max(maxPieces, r.W.Pieces.Count); }
+            if (kb == null || mouse == null) return;
+            if (!kb.enabled) InputSystem.EnableDevice(kb); if (!mouse.enabled) InputSystem.EnableDevice(mouse);
+            var ks = new KeyboardState(); foreach (var key in keys) ks.Set(key, true);
+            InputSystem.QueueStateEvent(kb, ks); InputSystem.QueueStateEvent(mouse, new MouseState { delta = look }); look = Vector2.zero;
+            InputSystem.Update();
+        }
+        static void SetupKeys()
+        {
+            kb = Keyboard.current ?? InputSystem.AddDevice<Keyboard>(); mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
+            InputSystem.EnableDevice(kb); InputSystem.EnableDevice(mouse); kb.MakeCurrent(); mouse.MakeCurrent();
+            oldSettings = editSettings ? editSettings : InputSystem.settings; var mine = Object.Instantiate(oldSettings);
+            mine.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            mine.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            mine.updateMode = InputSettings.UpdateMode.ProcessEventsManually; InputSystem.settings = mine; CursorGate.Driven = true;
+        }
+
+        static OneRig O => Object.FindAnyObjectByType<OneRig>();
+        static WoodFireRig R => Object.FindAnyObjectByType<WoodFireRig>();
+        static Transform Body => O.Valley.Player.transform;
+        static Vector2 Xz(Vector3 v) => new Vector2(v.x, v.z);
+        static void Said() { var r = R; if (r && r.LastSay != sayWas) { sayWas = r.LastSay; Log($"[{r.SceneS:0.0} s] screen: \"{sayWas}\""); } }
+        static IEnumerator Ticks(int n) { for (int k = 0; k < n; k++) { Said(); TakeDue(); yield return null; } }
+        static IEnumerator Tap(Key key) { keys.Add(key); yield return Ticks(2); keys.Remove(key); yield return Ticks(4); }
+        // turn the view (mouse) so the crosshair is on p: yaw and pitch, a few degrees a frame
+        static bool AimStep(Vector3 p, float maxDeg = 5f)
+        {
+            var cam = O.Valley.Camera; var tr = cam.Cam.transform; var s = cam.Settings; if (s == null) return true;
+            var d = p - tr.position; var f = tr.forward;
+            float yawErr = Vector3.SignedAngle(new Vector3(f.x, 0f, f.z), new Vector3(d.x, 0f, d.z), Vector3.up);
+            float pitchErr = Mathf.Asin(Mathf.Clamp(f.y, -1f, 1f)) * Mathf.Rad2Deg - Mathf.Asin(Mathf.Clamp(d.normalized.y, -1f, 1f)) * Mathf.Rad2Deg; // + = look lower
+            look += new Vector2(Mathf.Clamp(yawErr * 0.5f, -maxDeg, maxDeg) / s.mouseSens, -pitchSign * Mathf.Clamp(pitchErr * 0.5f, -maxDeg, maxDeg) / s.mouseSens);
+            return Mathf.Abs(yawErr) < 0.6f && Mathf.Abs(pitchErr) < 0.6f;
+        }
+        static IEnumerator AimAt(Vector3 p, float secs = 1.2f)
+        {
+            int n = Mathf.CeilToInt(secs * 30f); float lastErr = 999f;
+            for (int k = 0; k < n; k++)
+            {
+                if (AimStep(p)) { yield return Ticks(2); yield break; }
+                yield return Ticks(1);
+                var tr = O.Valley.Camera.Cam.transform; float err = Vector3.Angle(tr.forward, p - tr.position);
+                if (k == 3 && err > lastErr + 0.5f) { pitchSign = -pitchSign; Log("aim: pitch sign flipped"); }
+                if (k == 2) lastErr = err;
+            }
+        }
+        static IEnumerator Walk(Vector3 to, float within, float maxS = 20f)
+        {
+            int n = Mathf.CeilToInt(maxS * 30f); keys.Add(Key.W);
+            for (int k = 0; k < n && Vector2.Distance(Xz(Body.position), Xz(to)) > within; k++) { AimStep(new Vector3(to.x, Body.position.y + 0.2f, to.z), 6f); yield return Ticks(1); }
+            keys.Remove(Key.W); yield return Ticks(8);
+            if (Vector2.Distance(Xz(Body.position), Xz(to)) > within + 0.3f) Log($"STUCK walking: {Vector2.Distance(Xz(Body.position), Xz(to)):0.0} m off");
+        }
+        // the game's own seconds pass, the view on p (aim held), stills at the marks (s after `from`)
+        static IEnumerator WaitTill(float from, float s, Vector3 p, bool fast = false)
+        {
+            var r = R; Time.captureDeltaTime = fast ? 0.2f : 1f / 30f;
+            while (r.SceneS - from < s) { AimStep(p, 2f); yield return Ticks(1); }
+            Time.captureDeltaTime = 1f / 30f;
+        }
+        static IEnumerator Still(string name, string note)
+        {
+            var r = R; r.Note = note; yield return Ticks(2); still = name; yield return Ticks(2);
+            Log($"still {name}: {note} | {Fires(r)}");
+        }
+        static IEnumerator Stills(string tag, float from, Vector3 p, string what, params float[] marks)
+        {
+            foreach (var m in marks)
+            {
+                yield return WaitTill(from, m, p, m >= 30f);
+                yield return Still($"{tag}_{m:000}s", $"{what}: +{R.SceneS - from:0} s");
+            }
+        }
+        static string Fires(WoodFireRig r)
+        {
+            var sb = new System.Text.StringBuilder(); foreach (var g in r.W.Groups) sb.Append($"fire {g.Kw:0.0} kW flame {g.FlameM:0.00} m {g.Pieces} pieces {g.Burning}/{g.Segs} burning r {g.Radius:0.00}; ");
+            return sb.Length == 0 ? "no fire" : sb.ToString();
+        }
+        static Vector3 FireMid(WoodFireRig r) { WoodGroup best = null; foreach (var g in r.W.Groups) if (best == null || g.Kw > best.Kw) best = g; return best != null ? best.At : r.CampAt + Vector3.up * 0.05f; }
+        static WoodPiece TopOf(WoodFireRig r, string kind, Vector3 near)
+        {
+            WoodPiece best = null; float bs = -1e9f;
+            foreach (var p in r.W.Pieces) { if (p.Held || p.Kind != kind || p.AnyHot || p.AllAsh) continue; float d = Vector2.Distance(Xz(p.Mid), Xz(near)); if (d > 1.2f) continue; float sc = p.Mid.y * 3f - d; if (sc > bs) { bs = sc; best = p; } }
+            return best;
+        }
+        // walk to a piece of this kind in the store, crosshair on it, F
+        static IEnumerator Fetch(string kind, System.Action<WoodPiece> got)
+        {
+            var r = R; var p = TopOf(r, kind, StoreHeap(r, kind)); if (p == null) { Log($"STUCK no {kind} left in the store"); got(null); yield break; }
+            yield return Walk(p.Mid, 1.1f); yield return AimAt(p.Mid, 1.5f);
+            for (int k = 0; k < 4 && r.Aimed != p; k++) { yield return AimAt(p.Mid + Vector3.up * 0.01f, 0.5f); }
+            if (r.Aimed != p) Log($"KNOW the crosshair named {(r.Aimed != null ? r.Aimed.Kind : "nothing")}, not the {kind}");
+            int h = r.Hands.Count; yield return Tap(Key.F); got(r.Hands.Count > h ? r.Hands[r.Hands.Count - 1] : null);
+        }
+        static Vector3 StoreHeap(WoodFireRig r, string kind)
+        {
+            Vector3 sum = Vector3.zero; int n = 0; foreach (var p in r.W.Pieces) if (!p.Held && p.Kind == kind && Vector3.Distance(p.Mid, r.StoreAt) < 2.2f) { sum += p.Mid; n++; }
+            return n > 0 ? sum / n : r.StoreAt;
+        }
+        // stand ~2.3 m off the fire (the camera over the shoulder sees the fire past the body), crosshair on its middle, X
+        static IEnumerator ThrowIn(WoodFireRig r)
+        {
+            var mid = FireMid(r); var me = Body.position; var away = Xz(me) - Xz(mid); away = away.sqrMagnitude > 1e-3f ? away.normalized : Vector2.down;
+            var stand = new Vector3(mid.x + away.x * 2.3f, me.y, mid.z + away.y * 2.3f);
+            if (Vector2.Distance(Xz(me), Xz(stand)) > 0.4f) yield return Walk(stand, 0.35f);
+            yield return AimAt(mid + Vector3.up * 0.05f, 1.2f);
+            int h = r.Hands.Count; yield return Tap(Key.X); if (r.Hands.Count == h) Log("STUCK X threw nothing");
+        }
+        static float Overlap(WoodFireRig r)
+        {
+            float worst = 0f; var ps = r.W.Pieces;
+            for (int a = 0; a < ps.Count; a++) for (int b = a + 1; b < ps.Count; b++)
+            {
+                if (ps[a].Held || ps[b].Held) continue; WoodFire.Closest(ps[a].A, ps[a].B, ps[b].A, ps[b].B, out var c1, out var c2);
+                float pen = WoodFireRig.VisR(ps[a]) + WoodFireRig.VisR(ps[b]) - Vector3.Distance(c1, c2); worst = Mathf.Max(worst, pen);
+            }
+            return worst;
+        }
+        static void Wind(float ms) { var s = O.Snow; s.Weather.WindAdd = 0f; float baseMs = s.Weather.WindMs; s.Weather.WindAdd = ms - baseMs; }
+
+        // stills on a timeline: (game s, name, what, since); taken by Ticks when they fall due. Every other still hides the readout
+        // (what the director will see); the view stands a little to the side of the fire so the body does not cover it
+        static readonly List<(float t, string name, string what, float since)> due = new List<(float, string, string, float)>();
+        static string armed; static int armedWait, shotN;
+        static void Plan(string tag, string what, float since, params float[] marks) { foreach (var m in marks) due.Add((since + m, $"{tag}_{m:000}s", what, since)); due.Sort((a, b) => a.t.CompareTo(b.t)); }
+        static void TakeDue()
+        {
+            var r = R; if (!r) return;
+            if (armed != null) { if (--armedWait <= 0 && still == null) { still = armed; armed = null; } return; }
+            if (due.Count == 0 || still != null || r.SceneS < due[0].t) return;
+            var d = due[0]; due.RemoveAt(0); Arm(r, d.name, $"{d.what}: +{r.SceneS - d.since:0} s");
+        }
+        static void Arm(WoodFireRig r, string name, string note)
+        {
+            r.Note = note; r.DebugShown = shotN++ % 2 == 0; armed = name; armedWait = 2;
+            Log($"still {name}{(r.DebugShown ? "" : " (no readout)")}: {note} | {Fires(r)} | {Pile(r)}");
+        }
+        static IEnumerator Shot(string name, string note) { var r = R; yield return Ticks(1); while (armed != null || still != null) yield return Ticks(1); Arm(r, name, note); while (armed != null || still != null) yield return Ticks(1); }
+        static Vector3 Side(Vector3 p) { var c = O.Valley.Camera.Cam.transform.right; c.y = 0f; return p + Vector3.up * 0.4f - c.normalized * 1.3f; }
+        static IEnumerator Hold(Vector3 p, float till, bool fast = false, bool side = true)
+        {
+            var r = R; Time.captureDeltaTime = fast ? 0.2f : 1f / 30f;
+            do { AimStep(side ? Side(p) : p, 2f); yield return Ticks(1); } while (r.SceneS < till || armed != null || still != null);
+            Time.captureDeltaTime = 1f / 30f;
+        }
+        // stand ~2.3 m off the fire on the store's far side, facing it
+        static Vector3 StandOff(WoodFireRig r, Vector3 mid, float m = 2.3f) { var away = Xz(mid) - Xz(r.StoreAt); away = away.sqrMagnitude > 1e-3f ? away.normalized : Vector2.down; var a3 = new Vector3(away.y, 0f, -away.x); return new Vector3(mid.x, Body.position.y, mid.z) + a3 * m; }
+        static IEnumerator ThrowHere(WoodFireRig r, string kind, Vector3 at)
+        {
+            yield return AimAt(at, 0.6f);
+            int h = r.Hands.Count; yield return Tap(Key.X); if (r.Hands.Count == h) Log($"STUCK X threw no {kind}");
+        }
+        static IEnumerator FetchAll(params string[] kinds) { foreach (var k in kinds) { WoodPiece p = null; yield return Fetch(k, x => p = x); if (p == null) Log($"STUCK fetching a {k}"); } }
+        static WoodPiece Top(WoodFireRig r) => r.Hands.Count > 0 ? r.Hands[r.Hands.Count - 1] : null;
+        // the pile at the camp: pieces resting within 0.8 m of its middle, their wood, the top
+        static string Pile(WoodFireRig r)
+        {
+            int n = 0; float kg = 0f, top = 0f; foreach (var p in r.W.Pieces) { if (p.Held || p.AllAsh || Vector2.Distance(Xz(p.Mid), Xz(r.CampAt)) > 0.8f) continue; n++; kg += p.Kg; top = Mathf.Max(top, p.Mid.y - r.CampAt.y + p.R); }
+            return $"pile {n} pieces {kg:0.0} kg top {top:0.00} m";
+        }
+        static WoodGroup Biggest(WoodFireRig r) { WoodGroup b = null; foreach (var g in r.W.Groups) if (!g.Held && (b == null || g.Kw > b.Kw)) b = g; return b; }
+        static bool Flaming(WoodFireRig r) { foreach (var g in r.W.Groups) if (!g.Held && g.Burning > 0) return true; return false; }
+
+        static IEnumerator Gate()
+        {
+            float give = Time.realtimeSinceStartup + 120f; while ((!O || !O.Ready || !R || !R.Ready) && Time.realtimeSinceStartup < give) yield return null;
+            var r = R; if (!r || !r.Ready) { Log("Survival_Fire2 not ready"); yield break; }
+            SetupKeys(); Time.captureDeltaTime = 1f / 30f; due.Clear(); armed = null; shotN = 0;
+            if (!grab) { grab = r.gameObject.AddComponent<WoodGateGrabber>(); grab.OnEnd = EndOfFrame; }
+            yield return Ticks(10); var startSky = O.Snow.Weather.Kind; Wind(0f); yield return Ticks(5);
+            Log($"start: {startSky}, wind {r.WindMs:0.0} m/s, matches {r.Matches}, pieces {r.W.Pieces.Count}, camp {r.CampAt}, store {r.StoreAt}");
+
+            // 1 + 2: light the lay; feed a twig, a branch, a log while it catches; stills on the clock
+            yield return Feed(r, "", new[] { 0f, 3f, 10f, 30f, 120f });
+            // 3: two snow-wet logs (35% water) put down beside the fire to dry, 0.6 m and 1.0 m from its middle, 5 minutes
+            {
+                yield return FetchAll("log", "log"); var near = r.Hands.Count > 1 ? r.Hands[r.Hands.Count - 1] : null; var far = r.Hands.Count > 1 ? r.Hands[r.Hands.Count - 2] : null;
+                if (near == null || far == null) Log("STUCK drying: not two logs in the hands");
+                else
+                {
+                    foreach (var lg in new[] { near, far }) for (int i = 0; i < lg.S.Length; i++) { var sg = lg.S[i]; sg.Water = 0.35f * sg.Kg; lg.S[i] = sg; }
+                    var mid = FireMid(r); var stand = StandOff(r, mid, 1.9f); yield return Walk(stand, 0.3f);
+                    var toMe = (Xz(stand) - Xz(mid)).normalized; var side = new Vector2(toMe.y, -toMe.x);
+                    foreach (var (lg, m, dir) in new[] { (near, 0.6f, toMe), (far, 1.0f, (toMe * 0.5f + side).normalized) })
+                    {
+                        var spot = new Vector3(mid.x + dir.x * m, r.CampAt.y, mid.z + dir.y * m);
+                        for (int k = 0; k < 3 && Top(r) == lg; k++) { yield return AimAt(spot, 1.2f); yield return Tap(Key.Q); }
+                    }
+                    float dn = Vector2.Distance(Xz(near.Mid), Xz(FireMid(r))), df = Vector2.Distance(Xz(far.Mid), Xz(FireMid(r)));
+                    Log($"drying: wet logs at {dn:0.00} m and {df:0.00} m from the fire's middle; water {near.Wet * 100f:0}% / {far.Wet * 100f:0}%");
+                    yield return Walk(StandOff(r, mid, 2.4f), 0.3f); float at = r.SceneS;
+                    foreach (var m in new[] { 0f, 60f, 150f, 300f })
+                    {
+                        yield return Hold(mid, at + m, true); yield return Shot($"3_dry_{m / 60f:0.0}min", $"drying beside: +{(r.SceneS - at) / 60f:0.0} min");
+                        Log($"dry +{m / 60f:0.0} min: log at {dn:0.0} m water {near.Wet * 100f:0}% ({WoodFireRig.State(near)}), log at {df:0.0} m water {far.Wet * 100f:0}% ({WoodFireRig.State(far)}) | {Fires(r)}");
+                    }
+                    Log($"drying verdict: 0.6 m log 35% -> {near.Wet * 100f:0}%{(near.AnyHot ? " CAUGHT" : "")}, 1.0 m log 35% -> {far.Wet * 100f:0}%{(far.AnyHot ? " CAUGHT" : "")}");
+                }
+            }
+            // 4: start over; 15 pieces carried at once, the lay lit, all thrown on within 2 minutes (20 in), then left to burn down;
+            //    meanwhile a burning stick taken out as a torch (3 min), and 40 s of 8 m/s wind on the big fire
+            {
+                r.Setup(); yield return Ticks(10); Wind(0f);
+                yield return FetchAll("stick", "stick", "log", "log", "log", "log", "log", "log", "branch", "branch", "branch", "branch", "branch", "stick", "stick");
+                Log($"in the hands: {r.Hands.Count} pieces, {HandsKg(r):0.0} kg");
+                var mid = r.CampAt + Vector3.up * 0.05f; yield return Walk(StandOff(r, mid), 0.3f);
+                WoodPiece twig = LayTwig(r); if (twig == null) { Log("STUCK no twig in the lay"); yield break; }
+                yield return AimAt(twig.Mid, 1.5f); yield return Tap(Key.C); float lit = r.SceneS; Log($"pile: lay lit, {Pile(r)}");
+                yield return Shot("4_pile_lit", "lit, 15 pieces in the hands");
+                int k = 0; var rng = new System.Random(5);
+                while (r.Hands.Count > 0 && k < 20)
+                {
+                    yield return Hold(mid, lit + 8f + k * 5.5f, false, false); var p = Top(r); var j = new Vector3(((float)rng.NextDouble() - 0.5f) * 0.25f, 0f, ((float)rng.NextDouble() - 0.5f) * 0.25f);
+                    yield return ThrowHere(r, p.Kind, mid + j); k++;
+                    if (k == 5 || k == 10) yield return Shot($"4_pile_{k + 5:00}in", $"{k + 5} pieces in: +{r.SceneS - lit:0} s");
+                }
+                float allIn = r.SceneS; yield return Hold(mid, allIn + 4f); yield return Shot("4_pile_20in", $"20 pieces in: +{allIn - lit:0} s");
+                Log($"pile: all in after {allIn - lit:0} s; {Pile(r)}; worst overlap {Overlap(r) * 100f:0.0} cm | {Fires(r)}");
+                Plan("4_burn", "left to burn", allIn, 300f, 600f, 1200f);
+                // the torch: a burning stick out of the fire, 2.5 m away, held 3 min
+                {
+                    WoodPiece brand = null; foreach (var p in r.W.Pieces) if (!p.Held && p.AnyBurning && p.Cm <= r.brandMaxCm && (brand == null || p.Kg > brand.Kg)) brand = p;
+                    if (brand == null) Log("STUCK no burning stick to take");
+                    else
+                    {
+                        // aim at the burning sticks, fullest first, until the crosshair holds one F can take
+                        var sticks = new List<WoodPiece>(); foreach (var p in r.W.Pieces) if (!p.Held && p.AnyBurning && p.Cm <= r.brandMaxCm) sticks.Add(p); sticks.Sort((x, y) => y.Kg.CompareTo(x.Kg));
+                        foreach (var c in sticks) { yield return AimAt(c.Mid, 0.5f); if (r.Aimed != null && r.Aimed.AnyBurning && r.Aimed.Cm <= r.brandMaxCm) break; }
+                        int h = r.Hands.Count; yield return Tap(Key.F); var torch = r.Hands.Count > h ? Top(r) : null;
+                        if (torch == null) Log($"STUCK F took no burning stick (aimed {(r.Aimed != null ? r.Aimed.Kind : "nothing")})");
+                        else
+                        {
+                            var away = StandOff(r, mid, 4.8f); yield return Walk(away, 0.4f); float t0 = r.SceneS, outAt = -1f; int m = 0;
+                            Log($"torch: a {torch.Kind} out of the fire, {WoodFireRig.State(torch)}, {torch.Kg:0.00} kg left");
+                            while (r.SceneS - t0 < 200f && outAt < 0f)
+                            {
+                                if (r.SceneS - t0 >= m * 60f) { yield return Shot($"5_torch_{m}min", $"a torch: +{r.SceneS - t0:0} s"); m++; }
+                                var ahead = Body.position + Body.forward * 2f + Vector3.up * 1.2f; AimStep(ahead, 2f); Time.captureDeltaTime = 0.1f; yield return Ticks(1);
+                                if (!torch.AnyBurning) outAt = r.SceneS - t0;
+                            }
+                            Time.captureDeltaTime = 1f / 30f; Log($"torch: flame out after {(outAt < 0f ? ">200" : outAt.ToString("0"))} s, then {WoodFireRig.State(torch)}");
+                            yield return Shot("5_torch_out", "the torch out"); yield return Walk(StandOff(r, mid), 0.3f); yield return ThrowHere(r, "torch", mid);
+                        }
+                    }
+                }
+                // wind on the big fire: 40 s at 8 m/s, then calm again
+                {
+                    yield return Hold(mid, r.SceneS + 2f); var g0 = Biggest(r); float kc = g0 != null ? g0.Kw : 0f, hc = g0 != null ? g0.FlameM : 0f;
+                    yield return Shot("6_bigfire_calm", "the big fire, calm"); Wind(8f); yield return Hold(mid, r.SceneS + 40f);
+                    var g1 = Biggest(r); yield return Shot("6_bigfire_8ms", "the big fire, 8 m/s for 40 s");
+                    Log($"wind on the big fire: calm {kc:0} kW flame {hc:0.00} m -> 8 m/s {(g1 != null ? g1.Kw : 0f):0} kW flame {(g1 != null ? g1.FlameM : 0f):0.00} m"); Wind(0f);
+                }
+                // burn down; when the flames are gone (and after the 20-min still): 30 s of wind on the embers, then a blizzard till out
+                float flamesOut = -1f;
+                while ((Flaming(r) || due.Count > 0) && r.SceneS - allIn < 3600f)
+                {
+                    if (flamesOut < 0f && !Flaming(r)) { flamesOut = r.SceneS - allIn; yield return Shot("7_embers", $"no flame after {flamesOut / 60f:0.0} min"); Log($"flames out after {flamesOut / 60f:0.0} real min | {Pile(r)}"); }
+                    yield return Hold(mid, Mathf.Min(r.SceneS + 5f, due.Count > 0 ? due[0].t + 0.01f : r.SceneS + 5f), true, true);
+                }
+                if (flamesOut < 0f) flamesOut = r.SceneS - allIn;
+                Log($"left alone: flames out after {flamesOut / 60f:0.0} real min ({Fires(r)})");
+                if (r.W.Groups.Count > 0)
+                {
+                    var e0 = Biggest(r); float ek = e0 != null ? e0.Kw : 0f; yield return Shot("7_embers_calm", "embers, calm");
+                    Wind(8f); yield return Hold(mid, r.SceneS + 30f); var e1 = Biggest(r); yield return Shot("7_embers_8ms", "embers, 8 m/s for 30 s");
+                    Log($"embers: calm {ek:0.0} kW -> 8 m/s {(e1 != null ? e1.Kw : 0f):0.0} kW");
+                    O.Snow.SetWeatherNow(WeatherKind.Blizzard); float b0 = r.SceneS; int bm = 0; Log($"blizzard: wind {r.WindMs:0} m/s, snow {r.FallCmH:0} cm/h");
+                    while (r.W.Groups.Count > 0 && r.SceneS - b0 < 1800f)
+                    {
+                        if (r.SceneS - b0 >= bm * 60f) { yield return Shot($"7_blizzard_{bm}min", $"embers in a blizzard: +{(r.SceneS - b0) / 60f:0} min"); bm++; }
+                        yield return Hold(mid, r.SceneS + 2f, true);
+                    }
+                    Log($"embers in a blizzard: out after {(r.SceneS - b0) / 60f:0.0} real min"); yield return Shot("7_out", "out");
+                }
+            }
+            // 8: start over at 8 m/s: the small lay lit, nothing fed: does it take?
+            {
+                O.Snow.SetWeatherNow(startSky); r.Setup(); yield return Ticks(10); Wind(8f); yield return Ticks(5); Log($"start over: {O.Snow.Weather.Kind}, wind {r.WindMs:0.0} m/s");
+                var mid = r.CampAt + Vector3.up * 0.05f; yield return Walk(StandOff(r, mid), 0.3f);
+                var twig = LayTwig(r); int m0 = r.Matches;
+                for (int a = 0; a < 4 && r.Matches == m0; a++) { if (a > 0) yield return Walk(StandOff(r, mid, 2.3f - 0.3f * a), 0.3f); yield return AimAt(twig.Mid, 1.5f); yield return Tap(Key.C); if (r.Matches == m0) Log($"match try {a + 1} at 8 m/s: not struck (aimed {(r.Aimed != null ? r.Aimed.Kind : "nothing")}; said \"{r.LastSay}\")"); }
+                float lit = r.SceneS; Log($"match at 8 m/s: {(r.Matches < m0 ? "struck" : "not struck")}, twig {WoodFireRig.State(twig)}");
+                Plan("8_lay_8ms", "the lay lit at 8 m/s", lit, 0f, 10f, 30f, 60f); while (due.Count > 0) yield return Hold(mid, due[0].t + 0.01f);
+                int sticks = 0; foreach (var p in r.W.Pieces) if (p.Kind == "stick" && Vector3.Distance(p.Mid, r.CampAt) < 0.4f && p.S[0].Charred) sticks++;
+                Log($"8 m/s lay after 60 s: sticks caught {sticks}/2 | {Fires(r)}");
+                Wind(0f);
+            }
+            // 9: start over at 12 m/s: the small lay is stripped
+            {
+                r.Setup(); yield return Ticks(10); Wind(12f); yield return Ticks(5); Log($"start over: wind {r.WindMs:0.0} m/s");
+                var mid = r.CampAt + Vector3.up * 0.05f; yield return Walk(StandOff(r, mid), 0.3f);
+                var twig = LayTwig(r); int m0 = r.Matches;
+                for (int a = 0; a < 4 && r.Matches == m0; a++) { if (a > 0) yield return Walk(StandOff(r, mid, 2.3f - 0.3f * a), 0.3f); yield return AimAt(twig.Mid, 1.5f); yield return Tap(Key.C); }
+                float lit = r.SceneS; Log($"match at 12 m/s: {(r.Matches < m0 ? "struck" : "not struck")}");
+                Plan("9_lay_12ms", "the lay lit at 12 m/s", lit, 0f, 30f, 60f); while (due.Count > 0) yield return Hold(mid, due[0].t + 0.01f);
+                int sticks = 0; foreach (var p in r.W.Pieces) if (p.Kind == "stick" && Vector3.Distance(p.Mid, r.CampAt) < 0.4f && p.S[0].Charred) sticks++;
+                Log($"12 m/s lay after 60 s: sticks caught {sticks}/2 | {Fires(r)}");
+                Wind(0f);
+            }
+            Log($"cost: {r.CostMs / Mathf.Max(1, r.CostSteps):0.000} ms a step (every {WoodFireRig.StepS:0.0} s), {r.CostMs / Mathf.Max(1, r.CostFrames):0.000} ms a frame on average, worst step {r.CostWorstMs:0.000} ms, at most {maxPieces} pieces, the whole gate");
+        }
+        static float HandsKg(WoodFireRig r) { float k = 0f; foreach (var h in r.Hands) k += h.Kg; return k; }
+        static WoodPiece LayTwig(WoodFireRig r) { WoodPiece twig = null; foreach (var p in r.W.Pieces) if (p.Kind == "twig" && !p.Held && Vector3.Distance(p.Mid, r.CampAt) < 0.3f && (twig == null || p.Mid.y < twig.Mid.y)) twig = p; return twig; }
+        // carry the wood, light the lay, feed it on a clock (twig at +12 s, two sticks, the branch at +30 s, the log at +50 s, a second log at +60 s)
+        static IEnumerator Feed(WoodFireRig r, string pre, float[] marks)
+        {
+            yield return FetchAll("log", "log", "branch", "stick", "stick", "twig");
+            yield return Walk(StandOff(r, r.CampAt), 0.3f);
+            var twig = LayTwig(r); if (twig == null) { Log("STUCK no twig in the lay"); yield break; }
+            yield return AimAt(twig.Mid, 1.5f);
+            int m0 = r.Matches; yield return Tap(Key.C); float lit = r.SceneS; Log($"match: {(r.Matches < m0 ? "struck" : "not struck")} (aimed {(r.Aimed != null ? r.Aimed.Kind : "nothing")})");
+            Plan(pre + "1_lay", "the lay lit", lit, marks);
+            var mid = r.CampAt + Vector3.up * 0.05f; var at = new Dictionary<int, (string kind, float t)>();
+            foreach (var (kind, t, withStills) in new[] { ("twig", 12f, true), ("stick", 18f, false), ("stick", 22f, false), ("branch", 30f, true), ("log", 50f, true), ("log", 60f, false) })
+            {
+                yield return Hold(mid, lit + t); var p = Top(r); if (p == null || p.Kind != kind) { Log($"STUCK hands top is {(p != null ? p.Kind : "none")}, wanted {kind}"); continue; }
+                yield return ThrowHere(r, kind, FireMid(r) + Vector3.up * 0.05f); float tIn = r.SceneS; if (withStills) { Plan($"{pre}2_{kind}", $"a {kind} in", tIn, marks); at[p.Id] = (kind, tIn); }
+            }
+            while (due.Count > 0) yield return Hold(mid, due[0].t + 0.01f, due[0].t - r.SceneS > 20f);
+            foreach (var p in r.W.Pieces) if (at.TryGetValue(p.Id, out var a)) Log($"{pre}{a.kind}: caught after {(r.CaughtAfter.TryGetValue(p.Id, out var c) ? c.ToString("0.0") + " s" : "never")} ({WoodFireRig.State(p)})");
+            Log($"{pre}fed: {Fires(r)}");
+        }
+        static void EndOfFrame()
+        {
+            if (!running || still == null || !Application.isPlaying) return;
+            var shot = ScreenCapture.CaptureScreenshotAsTexture(); if (!shot) return;
+            System.IO.File.WriteAllBytes(Dir + still + ".png", shot.EncodeToPNG()); Object.DestroyImmediate(shot); still = null;
+        }
+    }
+    public sealed class WoodGateGrabber : MonoBehaviour
+    {
+        public System.Action OnEnd;
+        void OnEnable() => StartCoroutine(Loop());
+        IEnumerator Loop() { var w = new WaitForEndOfFrame(); while (true) { yield return w; OnEnd?.Invoke(); } }
+    }
+}
