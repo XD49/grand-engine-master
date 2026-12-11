@@ -17,6 +17,10 @@ namespace GE.Survival.Core
         // LEVEL-PACK2 (opt-in): a lower limit on how far down it may look (a dig tool sets it so aiming close does not tip the
         // camera top-down); 999 = none. Above it, the pitch eases back down to it.
         public float PitchCap = 999f;
+        // FIRE-PLAY-1 (opt-in): a scene may let it look down at least this far whatever PitchCap says (the fire scene: aim at the
+        // ground at the feet); -999 = none
+        public float LookDownMin = -999f;
+        float Cap => Mathf.Max(PitchCap, LookDownMin);
 
         Camera cam;
         public Camera Cam => cam ? cam : cam = GetComponent<Camera>();
@@ -25,7 +29,7 @@ namespace GE.Survival.Core
         {
             if (Settings == null) return;
             Yaw += mouseDelta.x * Settings.mouseSens;
-            Pitch = Mathf.Clamp(Pitch - mouseDelta.y * Settings.mouseSens, Settings.minPitchDeg, Mathf.Min(Settings.maxPitchDeg, Mathf.Max(PitchCap, Pitch)));
+            Pitch = Mathf.Clamp(Pitch - mouseDelta.y * Settings.mouseSens, Settings.minPitchDeg, Mathf.Min(Settings.maxPitchDeg, Mathf.Max(Cap, Pitch)));
         }
 
         public void ResetView(float yaw) { Yaw = yaw; Pitch = Settings != null ? Settings.startPitchDeg : 12f; }
@@ -34,7 +38,7 @@ namespace GE.Survival.Core
         {
             var s = Settings; if (s == null || !Target) return;
             float run = Target.SprintShare;
-            if (Pitch > PitchCap) Pitch = Mathf.MoveTowards(Pitch, PitchCap, 120f * Time.deltaTime);
+            if (Pitch > Cap) Pitch = Mathf.MoveTowards(Pitch, Cap, 120f * Time.deltaTime);
             var rot = Quaternion.Euler(Pitch, Yaw, 0f);
             var pivot = Target.transform.position + Vector3.up * s.up + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * s.right;
             float back = s.back * (1f + s.sprintBack * run);

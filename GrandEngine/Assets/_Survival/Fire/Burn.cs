@@ -13,6 +13,7 @@ namespace GE.Survival.Fire
     {
         public float Kg, Water, Cm, OilL; public bool Lit;
         public float Warm, LitS; // burn-seconds a thick piece has sat in a fire hot enough to catch it slowly; burn-seconds since it caught
+        public bool Charred;     // FIRE-PLAY-1: it has burned (lit once); shows dark when it lies out of a fire
         public float Wet => Kg > 0f ? Water / Kg : 0f;
         public static FuelPiece Wood(float kg, float cm, float wet) => new FuelPiece { Kg = kg, Cm = cm, Water = kg * wet };
     }
@@ -57,6 +58,9 @@ namespace GE.Survival.Fire
         public int LitCount { get { int n = 0; foreach (var p in Pieces) if (p.Lit) n++; return n; } }
 
         public void Add(FuelPiece p) { p.Lit = false; Pieces.Add(p); }
+        // FIRE-PLAY-1: a piece that may be burning (a brand from the hands, a side fire joining): it keeps its flame, gets one output
+        // lag in this fire before the keep test (LitS from 0), and a lit one gives at least a match's output
+        public void AddKeepLit(BurnSettings s, FuelPiece p) { p.LitS = 0f; Pieces.Add(p); if (p.Lit) { Kw = Mathf.Max(Kw, s.matchKw); if (Size == FireSize.Dead) Size = FireSize.Ember; } }
 
         // the size now: a fire with a lit piece is never Dead (it shows at least Ember)
         FireSize SizeNow(BurnSettings s) { var z = SizeOf(s, Kw, CoalsKg); return z == FireSize.Dead && LitCount > 0 ? FireSize.Ember : z; }
@@ -167,7 +171,7 @@ namespace GE.Survival.Fire
                 if (p.Lit && p.Wet >= s.smotherWet && p.OilL <= 0f) p.Lit = false; // smothered
                 if (p.Lit && p.Wet > s.burnWet && p.OilL <= 0f && Kw + CoalKw(s, windAt) < s.deadKw) p.Lit = false; // a damp piece goes out in a fire too cold to keep it
 
-                if (p.Lit) p.LitS += dt * clock; else p.LitS = 0f;
+                if (p.Lit) { p.LitS += dt * clock; p.Charred = true; } else p.LitS = 0f;
                 if (p.Lit)
                 {
                     anyLit = true;

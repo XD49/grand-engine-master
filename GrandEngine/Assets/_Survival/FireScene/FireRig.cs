@@ -79,7 +79,7 @@ namespace GE.Survival.FireScene
         {
             bound = one.Valley.Ground; gsnow = new GridFireSnow(Snow.Field); rng = new System.Random(settings.seed);
             for (int k = root.childCount - 1; k >= 0; k--) Destroy(root.GetChild(k).gameObject);
-            Fires.Clear(); Wood.Clear(); Spills.Clear(); Hands.Clear();
+            Fires.Clear(); Wood.Clear(); Spills.Clear(); Hands.Clear(); tosses.Clear();
             Matches = B.startMatches; OilL = settings.canL; Hurt = HurtNow = 0f; Chops = 0; TreeDown = false; SceneS = 0f;
             if (trunk) trunk.Remove(); // TRUNK-1: start over = the tree standing again, no trunk
             foreach (var r in TrunkRig.All.ToArray()) if (r && r != trunk && (r.name.Contains("piece") || r.name.Contains("forest"))) { r.Remove(); Destroy(r.gameObject); } // CUT-1 / FOREST-1: the pieces and the stand's trunks go
@@ -179,14 +179,14 @@ namespace GE.Survival.FireScene
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder); go.name = kind; Destroy(go.GetComponent<Collider>());
             go.GetComponent<Renderer>().material = woodLit; go.transform.SetParent(root, false);
-            float len = lenM > 0f ? lenM : kind == "log" ? 0.9f : kind == "branch" ? 0.55f : settings.twigLenM;
+            float len = lenM > 0f ? lenM : kind == "round" ? 0.4f : kind == "log" ? 0.9f : kind == "branch" ? 0.55f : settings.twigLenM;
             float th = kind == "twig" ? HandfulM(settings.twig, settings.twigLenM, p.Wet) : kind == "round" ? p.Cm / 100f : Mathf.Max(0.02f, p.Cm / 100f * 1.4f);
             go.transform.localScale = new Vector3(th, len * 0.5f, th);
             go.transform.rotation = Quaternion.Euler(90f, (float)rng.NextDouble() * 360f, 0f);
             at = OnSurface(at); go.transform.position = at + Vector3.up * th * 0.5f;
             var l = new Lying { P = p, T = go.transform, Kind = kind }; Wood.Add(l); Tint(l); return l;
         }
-        void Tint(Lying l) => l.T.GetComponent<Renderer>().material.color = Color.Lerp(settings.dryWood, settings.wetWood, Mathf.Clamp01(l.P.Wet / 0.6f));
+        void Tint(Lying l) { var c = Color.Lerp(settings.dryWood, settings.wetWood, Mathf.Clamp01(l.P.Wet / 0.6f)); l.T.GetComponent<Renderer>().material.color = l.P.Charred ? Color.Lerp(c, settings.charredWood, 0.8f) : c; }
 
         // a standing dead tree of its size (today's: 0.4 m thick, 7 m tall, 0.3 m of it in the snow); FOREST-1: any size
         // FOREST-1 ref: a broken snag has no stubs and a slanted broken top; a leaner tips from its foot by leanDeg
@@ -316,6 +316,7 @@ namespace GE.Survival.FireScene
             if (!one || !one.Ready || one.Clock == null) return;
             if (bound != one.Valley.Ground) Setup();
             if (!helpSet && Snow.HelpReady) { helpSet = true; ApplyHelp(); }
+            if (one.Valley.Camera) one.Valley.Camera.LookDownMin = settings.lookDownDeg; // FIRE-PLAY-1: look down at the ground at the feet
             float rdt = Time.deltaTime, gdt = rdt * Snow.TimeScale;
             if (InputOn) Keys(rdt);
             float handKg = 0f; foreach (var l in Hands) handKg += l.P.Kg + Mathf.Max(0f, l.P.Water);
@@ -340,9 +341,11 @@ namespace GE.Survival.FireScene
                 var f = Fires[k];
                 if (rays) f.Shelter = Snow.FireShelterAt(FirePos(f));
                 f.B.Step(B, gdt, new FireWeather(wind, f.Shelter, fall), gsnow);
-                // a spread-made fire that has burned out goes; the fire places the player made stay
-                if (!f.Spot && !f.B.Alive && f.B.Pieces.Count == 0) { Destroy(f.V.gameObject); Fires.RemoveAt(k); }
+                // FIRE-PLAY-1: a spread-made fire that has burned out goes and leaves its charred pieces on the ground (no plate);
+                // the fire places the player made stay
+                if (!f.Spot && !f.B.Alive) { foreach (var p in LeftOnGround(f.B)) Drop(OnSurface(new Vector3(f.B.At.x + ((float)rng.NextDouble() - 0.5f) * 0.4f, 0f, f.B.At.y + ((float)rng.NextDouble() - 0.5f) * 0.4f)), p, KindOf(settings, p)); Destroy(f.V.gameObject); Fires.RemoveAt(k); }
             }
+            JoinSideFires();
             foreach (var sp in Spills)
             {
                 foreach (var f in Fires) if (!sp.S.Lit && f.B.Size >= FireSize.Small && Vector2.Distance(f.B.At, sp.S.At) <= sp.S.Radius + 0.3f) sp.S.LightByFlame();
@@ -471,14 +474,15 @@ namespace GE.Survival.FireScene
             if (Hands.Count >= settings.handsHold || HoldsBigRound) { Say("hands full"); return false; }
             var best = Pickable(out _); // TRUNK6: the one looked at, not the nearest
             if (best == null) return false;
+            if (best.T == null) return TakeFromFire(tapFire, tapIdx); // FIRE-PLAY-1: out of a side fire
             Wood.Remove(best); best.T.gameObject.SetActive(false); Hands.Add(best); Say(Describe(best)); return true;
         }
 
         public bool IntoFire()
         {
             if (Hands.Count == 0) { Say("nothing in your hands"); return false; }
-            var f = NearestFire(PlayerXZ, settings.fireReachM); if (f == null) { Say("no fire in reach"); return false; }
-            var l = Hands[Hands.Count - 1]; bool low = TooLowFor(B, f.B, l.P); Hands.RemoveAt(Hands.Count - 1); f.B.Add(l.P); Destroy(l.T.gameObject);
+            var f = FeedTarget(); if (f == null) { Say("no fire in reach"); return false; } // FIRE-PLAY-1: the one aimed at; reach grows with the fire
+            var l = Hands[Hands.Count - 1]; bool low = !l.P.Lit && TooLowFor(B, f.B, l.P); Hands.RemoveAt(Hands.Count - 1); f.B.AddKeepLit(B, l.P); Toss(l, f); // a brand goes in still lit
             if (low) Say("it will not catch: the fire is too low");
             return true;
         }
@@ -487,7 +491,9 @@ namespace GE.Survival.FireScene
         {
             if (Hands.Count == 0) return false;
             var p = one.Valley.Player.transform; var l = Hands[Hands.Count - 1]; Hands.RemoveAt(Hands.Count - 1);
-            var at = OnSurface(p.position + p.forward * 0.7f); l.T.gameObject.SetActive(true);
+            var at = OnSurface(p.position + p.forward * 0.7f);
+            if (l.P.Lit) { var nf = AddFire(at, false, false); nf.B.AddKeepLit(B, l.P); Destroy(l.T.gameObject); Say($"the burning {l.Kind} laid down"); return true; } // FIRE-PLAY-1: a brand laid down is a small fire
+            l.T.gameObject.SetActive(true);
             l.T.position = at + Vector3.up * l.T.localScale.x * 0.5f; Wood.Add(l); return true;
         }
 
@@ -678,15 +684,133 @@ namespace GE.Survival.FireScene
         public const float TapTieDeg = 10f;
         static Vector2 Xz(Vector3 p) => new Vector2(p.x, p.z);
         // the piece F tap would take: within reach, looked at most (a round only into empty hands)
+        // FIRE-PLAY-1: a spread-made side fire in reach offers its heaviest piece the hands can take (lit, charred or unlit) as a
+        // Lying with no transform (tapFire / tapIdx say where it is)
+        WorldFire tapFire; int tapIdx;
         Lying Pickable(out float cost)
         {
-            var pp = PlayerXZ; Lying best = null; cost = float.MaxValue;
+            var pp = PlayerXZ; Lying best = null; cost = float.MaxValue; tapFire = null; tapIdx = -1;
             foreach (var l in Wood)
             {
                 if (!CanTake(Hands.Count, settings.handsHold, HoldsBigRound, BigRound(l))) continue; var at = Xz(l.T.position); if (Vector2.Distance(pp, at) > settings.reachM) continue;
                 float c = AimCost(at); if (c < cost) { cost = c; best = l; }
             }
+            foreach (var f in Fires)
+            {
+                if (f.Spot || Vector2.Distance(pp, f.B.At) > settings.reachM) continue;
+                int i = SidePiece(settings, f.B.Pieces, Hands.Count, HoldsBigRound); if (i < 0) continue;
+                float c = AimCost(f.B.At); if (c < cost) { cost = c; tapFire = f; tapIdx = i; best = new Lying { P = f.B.Pieces[i], Kind = KindOf(settings, f.B.Pieces[i]) }; }
+            }
+            if (best != null && best.T != null) { tapFire = null; tapIdx = -1; }
             return best;
+        }
+        // the piece F tap takes out of a side fire (tested): the heaviest the hands can take; -1 none
+        public static int SidePiece(FireSceneSettings s, IReadOnlyList<FuelPiece> pieces, int inHands, bool holdsBigRound)
+        {
+            int best = -1;
+            for (int i = 0; i < pieces.Count; i++)
+            {
+                var p = pieces[i]; bool big = KindOf(s, p) == "round" && p.Kg >= s.armfulRoundKg;
+                if (!CanTake(inHands, s.handsHold, holdsBigRound, big)) continue; if (best < 0 || p.Kg > pieces[best].Kg) best = i;
+            }
+            return best;
+        }
+        bool TakeFromFire(WorldFire f, int i)
+        {
+            if (f == null || i < 0 || i >= f.B.Pieces.Count) return false;
+            var p = f.B.Pieces[i]; f.B.Pieces.RemoveAt(i);
+            var l = Drop(OnSurface(new Vector3(f.B.At.x, 0f, f.B.At.y)), p, KindOf(settings, p)); Wood.Remove(l); l.T.gameObject.SetActive(false); Hands.Add(l);
+            Say(p.Lit ? $"a burning {l.Kind} out of the fire" : Describe(l)); return true;
+        }
+        // what a piece is, from its thickness (a piece in a fire has lost its kind): twig, branch, log, round
+        public static string KindOf(FireSceneSettings s, FuelPiece p) => p.Cm <= s.twig.y * 2.5f ? "twig" : p.Cm <= s.branch.y * 1.6f ? "branch" : p.Cm <= s.log.y * 1.2f ? "log" : "round";
+        // a burned-out fire's pieces, out on the ground (tested): unlit, not warming, charred if they burned
+        public static List<FuelPiece> LeftOnGround(Burn b)
+        {
+            var o = new List<FuelPiece>(); foreach (var p0 in b.Pieces) { var p = p0; p.Lit = false; p.Warm = 0f; p.LitS = 0f; o.Add(p); }
+            b.Pieces.Clear(); return o;
+        }
+        // ---- FIRE-PLAY-1: side fires join the fire they touch ----
+        // the fire's edge: a fire place at least its base; a spread-made one its flame, at least SideEdgeM
+        public const float SideEdgeM = 0.15f;
+        public static float EdgeR(BurnSettings s, Burn b, bool spot) => Mathf.Max(spot ? s.baseRadius : SideEdgeM, b.FlameRadius(s));
+        public static bool Touches(Vector2 a, float ra, Vector2 b, float rb) => Vector2.Distance(a, b) <= ra + rb;
+        // the side fire's pieces (lit ones still lit), coals and output move into the fire place
+        public static void Join(BurnSettings s, Burn into, Burn from)
+        {
+            foreach (var p in from.Pieces) into.AddKeepLit(s, p);
+            from.Pieces.Clear(); into.CoalsKg += from.CoalsKg; into.Kw += from.Kw; from.CoalsKg = 0f; from.Kw = 0f;
+        }
+        void JoinSideFires()
+        {
+            for (int k = Fires.Count - 1; k >= 0; k--)
+            {
+                var f = Fires[k]; if (f.Spot) continue;
+                foreach (var m in Fires)
+                {
+                    if (!m.Spot || !Touches(f.B.At, EdgeR(B, f.B, false), m.B.At, EdgeR(B, m.B, true))) continue;
+                    Join(B, m.B, f.B); Destroy(f.V.gameObject); Fires.RemoveAt(k); Say("it burns into the fire"); break;
+                }
+            }
+        }
+        // ---- FIRE-PLAY-1: X is aimed, its reach grows with the fire ----
+        // feed reach (tested): fireReachM up to Small, then + perSqrtKw per square root kW above it, at most maxM
+        public static float FeedReachM(float baseM, float perSqrtKw, float maxM, float smallKw, float kw) =>
+            Mathf.Min(Mathf.Max(baseM, maxM), baseM + perSqrtKw * Mathf.Max(0f, Mathf.Sqrt(Mathf.Max(0f, kw)) - Mathf.Sqrt(Mathf.Max(0f, smallKw))));
+        public float FeedReach(WorldFire f) => FeedReachM(settings.fireReachM, settings.feedReachPerSqrtKw, settings.feedReachMaxM, B.smallKw, f.B.Kw);
+        public struct FeedCand { public float Dist, Reach, OffDeg, RadiusDeg; public bool Burning; public FeedCand(float dist, float reach, bool burning, float offDeg, float radiusDeg) { Dist = dist; Reach = reach; Burning = burning; OffDeg = offDeg; RadiusDeg = radiusDeg; } }
+        // the fire X feeds (tested): of those in reach, the one under the crosshair (its edge seen from the camera, + OnTreeSlackDeg);
+        // none looked at: the burning one before an unlit one, then the nearest. -1: none in reach
+        public static int PickFeed(IReadOnlyList<FeedCand> c, out int inReach)
+        {
+            inReach = 0; int look = -1, burn = -1, near = -1;
+            for (int i = 0; i < c.Count; i++)
+            {
+                var x = c[i]; if (x.Dist > x.Reach) continue; inReach++;
+                if (x.OffDeg <= x.RadiusDeg + OnTreeSlackDeg && (look < 0 || x.OffDeg < c[look].OffDeg)) look = i;
+                if (x.Burning && (burn < 0 || x.Dist < c[burn].Dist)) burn = i;
+                if (near < 0 || x.Dist < c[near].Dist) near = i;
+            }
+            return look >= 0 ? look : burn >= 0 ? burn : near;
+        }
+        readonly List<FeedCand> feedC = new List<FeedCand>();
+        public WorldFire FeedTarget() => FeedTarget(out _);
+        public WorldFire FeedTarget(out int inReach)
+        {
+            inReach = 0; if (one == null || one.Valley == null || !one.Valley.Player) return null;
+            var cam = one.Valley.Camera ? one.Valley.Camera.transform : null; var pp = PlayerXZ; feedC.Clear();
+            foreach (var f in Fires)
+            {
+                float off = 180f, rad = 0f;
+                if (cam) { float fh = f.B.LitCount > 0 ? B.flameHPerSqrtKw * Mathf.Sqrt(Mathf.Max(0f, f.B.Kw)) : 0f; off = OffFlameDeg(cam.position, cam.forward, FirePos(f), fh, out float dm); rad = Mathf.Atan2(EdgeR(B, f.B, true), Mathf.Max(0.1f, dm)) * Mathf.Rad2Deg; }
+                feedC.Add(new FeedCand(Vector2.Distance(pp, f.B.At), FeedReach(f), f.B.Size >= FireSize.Small, off, rad)); // burning = a flame (Small and up), not a bed of embers
+            }
+            int i = PickFeed(feedC, out inReach); return i < 0 ? null : Fires[i];
+        }
+        // degrees between the crosshair and the nearest point of the fire's column (its base + 0.1 m up to its flame top, at least
+        // 0.3 m) seen from the eye, and that point's distance (tested). A big fire close by is looked at anywhere on its flame.
+        public static float OffFlameDeg(Vector3 eye, Vector3 fwd, Vector3 baseP, float flameH, out float dist)
+        {
+            float best = 180f; dist = 1f; float top = Mathf.Max(0.3f, flameH);
+            for (int k = 0; k <= 8; k++) { var q = baseP + Vector3.up * Mathf.Lerp(0.1f, top, k / 8f); var to = q - eye; float a = Vector3.Angle(fwd, to); if (a < best) { best = a; dist = to.magnitude; } }
+            return best;
+        }
+        public string FireName(WorldFire f) => (f.Spot ? "the fire" : "the side fire") + " (" + (f.B.Alive ? f.B.Size.ToString().ToLower() : "unlit") + ")";
+        // the piece flies from the hands into the fire (looks only: it is in the fire already)
+        readonly List<(Transform t, Vector3 a, Vector3 b, float s)> tosses = new List<(Transform, Vector3, Vector3, float)>();
+        void Toss(Lying l, WorldFire f)
+        {
+            var p = one.Valley.Player.transform; l.T.gameObject.SetActive(true);
+            tosses.Add((l.T, p.position + Vector3.up * 1.2f + p.forward * 0.3f, FirePos(f) + Vector3.up * 0.15f, 0f));
+        }
+        void ShowTosses(float rdt)
+        {
+            for (int k = tosses.Count - 1; k >= 0; k--)
+            {
+                var x = tosses[k]; x.s += rdt; float u = x.s / Mathf.Max(0.01f, settings.tossS);
+                if (!x.t || u >= 1f) { if (x.t) Destroy(x.t.gameObject); tosses.RemoveAt(k); continue; }
+                float arc = 0.25f + 0.15f * Vector3.Distance(x.a, x.b); x.t.position = Vector3.Lerp(x.a, x.b, u) + Vector3.up * (4f * u * (1f - u) * arc); tosses[k] = x;
+            }
         }
         // TRUNK8: the piece F tap takes now (null: none), as the HUD names it; for the scripted gate run
         public Lying TapPiece => Hands.Count >= settings.handsHold ? null : Pickable(out _);
@@ -721,6 +845,7 @@ namespace GE.Survival.FireScene
             axeRound = null; splitHold = false;
             var tr = Trunk(); var me = one.Valley.Player.transform.position; var ahead = RoundAhead();
             LastAxeJob = PickAxe(AxeTree() == null, SplitsHeld, tr && tr.Has && !tr.T.Held && tr.Distance(me) <= CutReachM, ahead != null);
+            if (LastAxeJob == AxeJob.SplitHeld && Hands[Hands.Count - 1].P.Lit) { LastAxeJob = AxeJob.Nothing; Say("it is burning: put it in the fire"); return; } // FIRE-PLAY-1
             if (LastAxeJob == AxeJob.SplitHeld)
             {
                 while (Hands[Hands.Count - 1].Kind != "round") { var x = Hands[Hands.Count - 1]; Hands.RemoveAt(Hands.Count - 1); Hands.Insert(0, x); }
@@ -867,6 +992,7 @@ namespace GE.Survival.FireScene
                 sp.V.Show(look, sp.S.Lit ? Mathf.Min(sp.S.Kw, 200f) : 0f, 0, 0f, 0f, at, toward, wind, rdt);
             }
             if (Time.frameCount % 15 == 0) foreach (var l in Wood) Tint(l);
+            ShowTosses(rdt);
         }
 
         public void Say(string m) { LastSay = m; sayUntil = Time.unscaledTime + 4f; Debug.Log("FIRE " + m); }
@@ -902,7 +1028,7 @@ namespace GE.Survival.FireScene
 
         // FEED-HINT (Lead 12-11): Burn's own catch test against the fire as it is now
         public static bool TooLowFor(BurnSettings s, Burn fire, FuelPiece p) => Burn.TooLow(s, p, fire.CatchKw(s));
-        string Describe(Lying l) => $"{l.Kind}, {(l.P.Wet > B.burnWet ? "damp" : "dry")}";
+        string Describe(Lying l) => l.P.Lit ? $"{l.Kind}, burning" : $"{l.Kind}, {(l.P.Charred ? "charred, " : "")}{(l.P.Wet > B.burnWet ? "damp" : "dry")}";
 
         int trunkSaid; // TRUNK6: the trunk's messages (too heavy, lost the grip) go on the main message line, not only the debug line
         void Hud()
@@ -912,8 +1038,9 @@ namespace GE.Survival.FireScene
             sayText.text = Time.unscaledTime < sayUntil ? LastSay : "";
             var h = new System.Text.StringBuilder();
             if (Hands.Count > 0) { h.Append("in hands: "); for (int k = 0; k < Hands.Count; k++) h.Append(k > 0 ? ", " : "").Append(Describe(Hands[k])); h.Append('\n');
-              var nf = NearestFire(PlayerXZ, settings.fireReachM); // FEED-HINT: the piece X puts in next, against the fire in reach
-              if (nf != null && TooLowFor(B, nf.B, Hands[Hands.Count - 1].P)) h.Append("fire too low for this: twigs or logs first\n"); }
+              var nf = FeedTarget(out int fn); // FEED-HINT: the piece X puts in next, against the fire X feeds; FIRE-PLAY-1: named when two are in reach
+              if (nf != null && fn > 1) h.Append("X: into ").Append(FireName(nf)).Append('\n');
+              if (nf != null && !Hands[Hands.Count - 1].P.Lit && TooLowFor(B, nf.B, Hands[Hands.Count - 1].P)) h.Append("fire too low for this: twigs or logs first\n"); }
             { var tr = Trunk(); float ec = EndCost(tr); float pc = float.MaxValue; var pk = Hands.Count >= settings.handsHold || HoldsBigRound ? null : Pickable(out pc); // TRUNK6: what F tap takes, before it is taken
               if (ec < float.MaxValue && (pk == null || ec < pc)) h.Append("F: the trunk's end\n"); else if (pk != null) h.Append("F: ").Append(Describe(pk)).Append('\n');
               var standing = AxeTree(); // FOREST-1: by a standing tree (looked at more than a trunk in reach) the axe fells it
