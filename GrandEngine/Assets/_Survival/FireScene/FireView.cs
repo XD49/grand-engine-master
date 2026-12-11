@@ -292,7 +292,7 @@ namespace GE.Survival.FireScene
             // TEEPEE: the flame stands on the lit pile: 1.4x its top x the draw (an open teepee ~2x) when enough wood burns in it
             Draw = look.Draw > 0f ? look.Draw : DrawOf(piecesV.LitTop, piecesV.LitRadius);   // PILE-2: the rules' draw (the same number the burn uses)
             bool body = !oil && OneBody && H > 0.03f && piecesV.LitN > 2;   // PILE-2: a lit pile burns as one flame body wrapping it
-            if (body) H = Mathf.Max(0.35f, piecesV.LitTop * Draw * (0.6f + 0.4f * Mathf.Sqrt(Mathf.Clamp01(piecesV.LitKg / 10f))));   // 1x the pile (a heap) to 1.5x (an open teepee)
+            if (body) H = Mathf.Max(0.35f, piecesV.LitTop * (1f + 2f * (Draw - 1f)) * (0.6f + 0.4f * Mathf.Sqrt(Mathf.Clamp01(piecesV.LitKg / 10f))));   // 1x the pile (a heap) to 2x (an open teepee, the director's bonfire)
             else if (!oil && H > 0.03f) H = Mathf.Min(2.6f, Mathf.Max(H, 1.4f * Draw * piecesV.LitTop * Mathf.Sqrt(Mathf.Clamp01(piecesV.LitKg / 10f))));
             int want = H < 0.03f ? 0 : oil ? MaxTongues : Mathf.Clamp(Mathf.Max(Mathf.RoundToInt(TongueCount(kwp)), PileTongues(piecesV.LitRadius)), 1, Mathf.Max(1, Mathf.Min(MaxTongues, litNow + 2)));
             if (body) want = Mathf.Min(want, BodyTongues);

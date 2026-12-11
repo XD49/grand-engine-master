@@ -47,13 +47,13 @@ Shader "GE/Survival/FlameBody"
                 float2 q = uv + float2(d.x, d.y * 0.6);
                 // teardrop: widest a third up, a rounded root, a point at the top
                 float y = saturate(q.y), dx = abs(q.x - 0.5) * 2.0;
-                float r = 3.1 * sqrt(y) * pow(1.0 - y, 1.5);   // a sharper tip than a plain drop
+                float r = 2.2 * pow(y, 0.3) * pow(1.0 - y, 1.3);   // wide at the foot, a sharp tip
                 float shape = saturate((r - dx) / max(0.08, 0.35 * r + 0.05));
-                float grad = saturate(1.0 - y * 0.95);                        // bright at the base
+                float grad = saturate(1.05 - y * 0.9);                        // bright at the base
                 float k = shape * grad;
                 float alpha = smoothstep(0.05, 0.45, k) * _Color.a;
                 // the core: white-yellow low in the middle, orange to red at the edges and the tip
-                float core = smoothstep(0.55, 0.95, k);
+                float core = smoothstep(0.4, 0.9, k);
                 half3 col = lerp(half3(1.0, 0.28, 0.05), half3(1.0, 0.62, 0.22), smoothstep(0.1, 0.5, k));
                 col = lerp(col, half3(1.0, 0.85, 0.55), core);
                 col *= _Color.rgb * lerp(1.0, _Glow, core);
