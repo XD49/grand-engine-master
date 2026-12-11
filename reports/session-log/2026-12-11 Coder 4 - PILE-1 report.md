@@ -11,7 +11,9 @@ No FireRig change. The rules (`baseRadius`) are **not** wired to the pile. That 
 4. **Some pieces are drawn within 3 cm of another**: 0 of 7 at 10 pieces, 3 of 21 at 30, 5 of 42 at 60. These are sticks leaning in the same ring, crossing. They are not one inside another, but picking one there may hit its neighbour.
 5. **There are no "before" stills at 30/60.** The old code drew at most 16 pieces, so the 17th piece on was invisible: 30 pieces looked like 16. The old layout drew rounds side by side with every stick in one teepee in the middle.
 6. **Rounds are big (40 cm), so they spread the pile most.** At 10 pieces fed (7 left), the pile is already 0.57 m across because of one round. Twigs alone stay in the middle.
-7. **Coder 3's join rule is not on any commit I can see.** `survival/fire-play-1` has no `baseRadius` use, so I can't give its numbers. It will need `FireView.Pile.PileRadius` as the fire's edge.
+7. **Rebased on f0985a67** (Coder 3's fire-play-1) with no conflicts. Coder 3's side-fire edge uses base/flame radius, not the drawn pile. To make a wide pile join sooner, `FireView.Pile.PileRadius` is the number to feed it (not done).
+8. **TOP-1 (flames seen from above) is a blend, not a real top-down flame.** From 70° at 4 m the old cards were already passable; the fault shows close and steep (85° at 2.2 m), where the cards splayed out like a starburst. The cards now turn to face the eye and stand along the camera's up, so the flame reads as one body rising toward the top of the screen. Straight above, that is still a 2D sprite, not a ring of fire. No added cost: same quads, two more vector ops per tongue.
+9. **The coal bed reads as a big orange ball from above** (a squashed sphere, wide on a big pile). This was there before and is not fixed here.
 
 ## What it does
 
@@ -58,7 +60,15 @@ My position:
 - Hold snowfall and the melt area. ×3 more snow onto a big fire changes blizzard balance. It helps the "hard" goal, but it needs a WOOD-BUDGET re-run before anyone decides.
 - Measure Catches from the pile's edge, not its centre, once the Lead says yes. This is a one-line change in FireRig (Coder 3's file).
 
+## TOP-1: flames from above (Lead's add-on)
+
+- `FireView.SteepFace` (on). Between 30° and 70° of eye elevation over each tongue, the card blends from "turns round its upright" to "faces the eye". It is 30% shorter and 35% wider when fully steep. Its up is the camera's up, so it is steady even straight above.
+- Before/after in the sheet, every pile and phase, day and night:
+  - `pile_*_top70_before/after.png`: camera pitched 70°, 4 m off.
+  - `pile_*_top85_before/after.png`: 85°, 2.2 m off (standing at the fire, looking down).
+- Cost: 0 new objects. Show was 0.26 ms mean at 60 pieces, the same as without it.
+
 ## Checks
 
 - `PileTests`: 6/6 pass (stacks before it spreads; cone no steeper than its slope; no two pieces in one place; rounds go low; same pieces, same pile; cells on their rings).
-- Suite: 923/924 pass, 1 skipped (as before), 0 failed. Fire check: PASSED, 0 errors, 0 rule fails.
+- Suite on f0985a67: 930/931 pass, 1 skipped (as before), 0 failed. Fire check: PASSED, 0 errors, 0 rule fails.

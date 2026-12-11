@@ -22,6 +22,9 @@ namespace GE.Survival.FireScene
     public sealed class FireView : MonoBehaviour
     {
         public static Camera Eye; // the camera the tongues face (set by FireRig); null = Camera.main
+        // TOP-1: seen from above (30-70 deg down) a tongue turns to face the eye instead of only turning round its upright
+        // (which shows it edge-on, a flat card lying sideways), a little shorter and wider; false = the old look (sheets)
+        public static bool SteepFace = true;
 
         const int MaxTongues = 14;   // PILE-1: a wide pile takes more tongues (was 9)
         FireSceneSettings s; Transform coals, wood; Light lamp; ParticleSystem smoke, steam, sparks;
@@ -263,7 +266,7 @@ namespace GE.Survival.FireScene
             float dying = Mathf.Clamp01(1f - H / 0.25f);                                // small flames waver and drop out
             float sputter = Mathf.Clamp01((steam - 0.2f) / 0.6f);                        // water fights it: gaps
             var tint = oil ? new Color(1f, 0.9f, 0.55f) : Color.Lerp(Color.white, new Color(0.9f, 0.45f, 0.3f), Mathf.Max(sputter * 0.8f, dying * 0.5f));
-            var eye = Eye ? Eye : Camera.main; var eyePos = eye ? eye.transform.position : at + Vector3.back * 5f;
+            var eye = Eye ? Eye : Camera.main; var eyePos = eye ? eye.transform.position : at + Vector3.back * 5f; var eyeUp = eye ? eye.transform.up : Vector3.up;
             // NIGHT-GLOW: how much the air (snowfall, fog) eats at 40 m; the flame shader then stops letting the fog through past 12 m
             float dayness = Dayness(), scatter = Mathf.Clamp01((0.56f - Fog40()) / 0.43f) * (1f - dayness); mpb.SetFloat(ScatterId, scatter);   // calm 0, snowfall and blizzard 1; by day 0 (as before)
             for (int k = 0; k < MaxTongues; k++)
@@ -288,9 +291,12 @@ namespace GE.Survival.FireScene
                 // face the camera around the bent axis
                 var toEye = eyePos - world; var side = Vector3.Cross(up, toEye).normalized; if (side.sqrMagnitude < 1e-4f) side = Vector3.right;
                 var fwd = Vector3.Cross(side, up);
-                tongue[k].SetPositionAndRotation(world + up * (h * 1.4f * (piecesV.RoundLit && !few ? 0.5f : 0.42f)),   // on a round: the quad's foot at the round's top, the round shows under it
-                     Quaternion.LookRotation(-fwd, up));
-                tongue[k].localScale = new Vector3(w, h * 1.4f, 1f);   // the quad 1.4x the flame: its base is see-through, its top third wisps
+                var rot = Quaternion.LookRotation(-fwd, up); float steep = 0f;
+                if (SteepFace) { var te = toEye.normalized; steep = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f, 0.94f, te.y)); if (steep > 0f) rot = Quaternion.Slerp(rot, Quaternion.LookRotation(-te, Vector3.Lerp(up, eyeUp, steep)), steep); }   // the eye's up: steady even straight above
+                float qh = h * 1.4f * (1f - 0.3f * steep), qw = w * (1f + 0.35f * steep);
+                tongue[k].SetPositionAndRotation(world + rot * Vector3.up * (qh * (piecesV.RoundLit && !few ? 0.5f : 0.42f) / 1f),   // on a round: the quad's foot at the round's top, the round shows under it
+                     rot);
+                tongue[k].localScale = new Vector3(qw, qh, 1f);   // the quad 1.4x the flame: its base is see-through, its top third wisps
                 var c = tint; c.a = Mathf.Lerp(0.97f, 0.6f, sputter) * (0.88f + 0.12f * n2);
                 mpb.SetColor(ColorId, c); mpb.SetColor(BaseColorId, c); tongueR[k].SetPropertyBlock(mpb);
             }

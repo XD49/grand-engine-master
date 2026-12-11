@@ -426,6 +426,14 @@ namespace GE.Survival.FireScene.EditorTools
                             for (int f = 0; f < 3; f++) { Show(b, v, at, one, 1f / 60f); yield return null; }
                             Show(b, v, at, one, 0f); Shot($"pile_{tag}_{when}_{lab}", eye, at + Vector3.up * 0.3f, cam);
                         }
+                        // TOP-1: the player's camera pitched down 70 degrees, 4 m off: the tongues before (edge-on cards) and after
+                        foreach (var (vw, pitch, dist) in new[] { ("top70", 70f, 4f), ("top85", 85f, 2.2f) })
+                        { var eye = at + Vector3.up * 0.3f + yaw * (Quaternion.Euler(pitch, 0f, 0f) * new Vector3(0f, 0f, -dist));
+                          cam.transform.position = eye; cam.transform.LookAt(at + Vector3.up * 0.3f);
+                          foreach (var (ba, on) in new[] { ("before", false), ("after", true) })
+                          { FireView.SteepFace = on; for (int f = 0; f < 3; f++) { Show(b, v, at, one, 1f / 60f); yield return null; }
+                            Show(b, v, at, one, 0f); Shot($"pile_{tag}_{when}_{vw}_{ba}", eye, at + Vector3.up * 0.3f, cam); }
+                          FireView.SteepFace = true; }
                     }
                 }
                 Object.Destroy(v.gameObject); yield return null;
