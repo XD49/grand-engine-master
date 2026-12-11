@@ -14,6 +14,7 @@ namespace GE.Survival.Hold
         public bool Held;                  // a mover has it
         public float ReleasedAt = -99f;    // Time.time of the last release
         public float QuietS;               // seconds below the sleep speeds (rest mode b freezes after a while)
+        public int SettleTries;            // HOLD-A2: rule-pose tries since it was last let go
 
         public Rigidbody Body { get; private set; }
         public CapsuleCollider Col { get; private set; }
@@ -89,6 +90,15 @@ namespace GE.Survival.Hold
         {
             if (!Frozen) return;
             Body.isKinematic = false; Frozen = false; QuietS = 0f; Body.WakeUp();
+        }
+
+        // HOLD-A2: what F will take is shown lighter (a property block on the look; null colour = as made)
+        static MaterialPropertyBlock mpb; bool lit;
+        public void SetHighlight(bool on)
+        {
+            if (!look || lit == on) return; lit = on; var r = look.GetComponent<Renderer>();
+            if (mpb == null) mpb = new MaterialPropertyBlock();
+            if (on) { mpb.Clear(); mpb.SetColor("_BaseColor", new Color(0.95f, 0.85f, 0.55f)); r.SetPropertyBlock(mpb); } else r.SetPropertyBlock(null);
         }
 
         // camera keep-out: drawn as a shadow only while the camera is inside or near it

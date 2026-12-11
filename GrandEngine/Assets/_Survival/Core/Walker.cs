@@ -43,6 +43,11 @@ namespace GE.Survival.Core
         readonly System.Collections.Generic.Dictionary<object, float> loads = new System.Collections.Generic.Dictionary<object, float>();
         public void SetLoad(object who, float kg) { if (who == null) return; if (kg > 0f) loads[who] = kg; else loads.Remove(who); }
         public float CarriedKg { get { float s = 0f; foreach (var v in loads.Values) s += v; return s; } }
+        // HOLD-A2: a share of the walked speed another system holds the body to (a dragged trunk: how hard the drag is), by key
+        // like the loads (1 or less removes it); the lowest share wins. None = 1 (as before).
+        readonly System.Collections.Generic.Dictionary<object, float> speedShares = new System.Collections.Generic.Dictionary<object, float>();
+        public void SetSpeedShare(object who, float share) { if (who == null) return; if (share < 1f) speedShares[who] = Mathf.Max(0f, share); else speedShares.Remove(who); }
+        public float HeldSpeedShare { get { float m = 1f; foreach (var v in speedShares.Values) m = Mathf.Min(m, v); return m; } }
         // MOVE-LOAD: why the body is slow, for the HUD ("snow x0.84 wind x0.70 load x0.90"); empty when the rules do not say
         public string MoveNote = "";
         public float SpeedFactor = 1f;
@@ -126,6 +131,7 @@ namespace GE.Survival.Core
                 Rules.Step(this, dir, Sprint && m.y > 0.1f, Time.deltaTime, ref st);
                 want = st.Target; rate = st.Rate; turn = st.TurnDeg; sprinting = st.Sprinting;
             }
+            if (speedShares.Count > 0) want *= HeldSpeedShare;
             flatVel = Vector3.MoveTowards(flatVel, want, rate * Time.deltaTime);
             SprintShare = Mathf.MoveTowards(SprintShare, sprinting ? 1f : 0f, Time.deltaTime * 3f);
 

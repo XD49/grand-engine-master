@@ -47,5 +47,53 @@ namespace GE.Survival.Hold.Tests
             var t = PhysicsHold.Level(tip, Vector3.zero, 0.5f, 1.5f, 0.9f, 60f);
             Assert.Greater(t.z, 0f);
         }
+
+        [Test]
+        public void ThrowSpeedFallsWithMass()
+        {
+            var s = new HoldSettings();
+            float twig = HoldRules.ThrowSpeed(s, 0.05f), stick = HoldRules.ThrowSpeed(s, 0.5f), branch = HoldRules.ThrowSpeed(s, 3f), log = HoldRules.ThrowSpeed(s, 15f);
+            Assert.Greater(twig, stick); Assert.Greater(stick, branch); Assert.Greater(branch, log);
+            // a 15 kg log is a heave: ~2.5 m/s, which from the hands' height lands 1-2 m out
+            Assert.That(log, Is.InRange(2f, 3.5f));
+            Assert.That(twig, Is.InRange(6f, 12f));
+        }
+
+        [Test]
+        public void DragIsSlowerInSnowAndUphill()
+        {
+            var s = new HoldSettings();
+            float flat = HoldRules.DragPullN(s, 65f, 0f, 0f), snow = HoldRules.DragPullN(s, 65f, 0.45f, 0f), up = HoldRules.DragPullN(s, 65f, 0f, Mathf.Sin(20f * Mathf.Deg2Rad));
+            Assert.Greater(snow, flat * 2f); Assert.Greater(up, flat * 1.5f);
+            Assert.Greater(HoldRules.DragShare(s, flat), HoldRules.DragShare(s, up));
+            Assert.Greater(HoldRules.DragShare(s, up), HoldRules.DragShare(s, snow));
+            Assert.AreEqual(1f, HoldRules.DragShare(s, 0f), 1e-4f);
+            Assert.GreaterOrEqual(HoldRules.DragShare(s, 1e6f), s.dragFloor);
+        }
+
+        [Test]
+        public void TurnTakesTheShortWayAlongALine()
+        {
+            // a line at 170 deg wanted at 0 deg is 10 deg away (the other end), not 170
+            float t = PhysicsHold.Turn(170f, 0f, 0f, 1f, 1.5f, 0.9f, 1000f);
+            Assert.Greater(t, 0f); Assert.Less(Mathf.Abs(t), 1f * Mathf.Pow(2f * Mathf.PI * 1.5f, 2f) * 11f * Mathf.Deg2Rad);
+            Assert.AreEqual(60f, Mathf.Abs(PhysicsHold.Turn(90f, 0f, 0f, 100f, 1.5f, 0.9f, 60f)), 1e-3f);
+        }
+
+        [Test]
+        public void SegmentsClosestPoints()
+        {
+            HoldRig.SegSeg(new Vector3(-1f, 0f, 0f), new Vector3(1f, 0f, 0f), new Vector3(0f, 1f, -1f), new Vector3(0f, 1f, 1f), out var a, out var b);
+            Assert.Less((a - Vector3.zero).magnitude, 1e-4f); Assert.Less((b - Vector3.up).magnitude, 1e-4f);
+        }
+
+        [Test]
+        public void PinnedEndLiftsByTheLever()
+        {
+            // a uniform trunk held at one end, the other on the ground: half its weight; held at its middle: all of it
+            Assert.AreEqual(60f, PhysicsHold.LeverLiftKg(120f, 2f, 4f), 1e-3f);
+            Assert.AreEqual(120f, PhysicsHold.LeverLiftKg(120f, 2f, 2f), 1e-3f);
+            Assert.AreEqual(0f, PhysicsHold.LeverLiftKg(120f, 2f, 0f), 1e-3f);
+        }
 }
 }
