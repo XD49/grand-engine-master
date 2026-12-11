@@ -332,6 +332,16 @@ namespace GE.Survival.FireScene.EditorTools
             extra = null; lastExtra = ""; Speed(8);
             yield return WalkTo(treeXZ, 3.0f, "back to the tree for more", 240f); Speed(2);
             for (int k = 0; k < 3; k++) yield return Get(l => Dry(l, "branch"), "a dry branch");
+            var tr = r.TrunkNow; // TRUNK-1 step 4: the stem lies as one trunk; hold F by its end: the axe takes a round off as logs
+            if (tr && tr.Has)
+            {
+                var e = new Vector2(tr.T.Head.x, tr.T.Head.z); var away = (e - new Vector2(tr.T.Tail.x, tr.T.Tail.z)).normalized; var across = new Vector2(-away.y, away.x);
+                yield return WalkTo(e + across * 1.0f, 0.4f, "to the end of the trunk"); doing = "look at the trunk"; yield return AimAt(tr.T.Head, 0.4f);
+                int logs0 = CountWood(r, false); doing = "hold F: cut a round"; keys.Add(Key.F);
+                for (int q = 0; q < 30 * 12 && CountWood(r, false) == logs0; q++) yield return Tick();
+                keys.Remove(Key.F); yield return Tick(20);
+                Expect(CountWood(r, false) > logs0, $"a round off the trunk: {CountWood(r, false) - logs0} logs; the trunk {tr.T.Length:0.0} m, {tr.T.Kg:0} kg");
+            }
             yield return Get(l => Dry(l, "log"), "a dry log");
             Log($"in hands: {string.Join(", ", r.Hands.ConvertAll(h => h.Kind))}");
             Speed(8); yield return ToFire(fire, 1.3f, "carry them home", 240f); Speed(2);

@@ -9,6 +9,7 @@
         "GE.Survival.Snow",
         "GE.Survival.One",
         "GE.Survival.Fire",
+        "GE.Survival.Haul",
         "Unity.InputSystem",
         "UnityEngine.UI",
         "Unity.RenderPipelines.Core.Runtime",

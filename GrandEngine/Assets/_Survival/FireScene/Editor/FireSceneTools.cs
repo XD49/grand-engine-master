@@ -178,7 +178,8 @@ namespace GE.Survival.FireScene.EditorTools
             Stand(r, Ahead(r, fireAt, r.TreeAt, 1.6f), r.TreeAt);
             for (int k = 0; k < set.chopsToFell; k++) r.Chop();
             int dry = 0; foreach (var l in r.Wood) if (l.P.Wet <= b.burnWet) dry++;
-            Expect(r.TreeDown && dry >= set.treeGives.x + set.treeGives.y + set.treeGives.z, $"the dead tree is down after {r.Chops} blows: {dry} dry pieces");
+            var tr = r.TrunkNow; bool trunk = tr && tr.Has; // TRUNK-1 step 4: the stem lies as one trunk; its logs come off with the axe (below)
+            Expect(r.TreeDown && dry >= set.treeGives.x + set.treeGives.y + (trunk ? 0 : set.treeGives.z), $"the dead tree is down after {r.Chops} blows: {dry} dry pieces" + (trunk ? $", a {tr.T.Length:0.0} m trunk of {tr.T.Kg:0} kg" : ""));
             yield return Frames(3);
             Shot("03_dead_tree_down", r.TreeAt + new Vector3(4f, 3f, -4f), r.TreeAt);
 
@@ -191,6 +192,7 @@ namespace GE.Survival.FireScene.EditorTools
             int put = 0; while (r.Hands.Count > 0 && r.IntoFire()) put++;
             Game(r, 60f);
             Expect(main.B.Size >= FireSize.Small, $"embers revived by {put} dry pieces, no match: " + Info(main, b));
+            if (trunk) { var e = tr.T.Head; var across = Vector3.Cross(Vector3.up, (tr.T.Tail - e).normalized); Stand(r, e + across * 1f, e); int logs = 0; for (int k = 0; k < tr.Rules.blowsPerCut; k++) logs += r.CutTrunk(); Expect(logs > 0, $"one round off the trunk: {logs} logs; the trunk {tr.T.Length:0.0} m, {tr.T.Kg:0} kg"); }
             var log = Nearest(r, r.TreeAt, x => x.Kind == "log"); Carry(r, log); Stand(r, Ahead(r, r.TreeAt, fireAt, 1.4f), fireAt); r.IntoFire();
             var log2 = Nearest(r, r.TreeAt, x => x.Kind == "log"); Carry(r, log2); Stand(r, Ahead(r, r.TreeAt, fireAt, 1.4f), fireAt); r.IntoFire();
             Game(r, 600f);

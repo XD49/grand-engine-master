@@ -216,10 +216,6 @@ namespace GE.Survival.Haul.EditorTools
             // face up the slope first (a step), so the trunk is laid behind, downhill: you pick up the end and walk away from it
             yield return Turn(up, 0.5f); yield return Walk(up, 0.3f, 1f, "a felled trunk in the hands (debug key 9)");
             var upRot = Quaternion.LookRotation(new Vector3(up.x, 0f, up.y)); O.Valley.Player.transform.rotation = upRot; // facing up: the trunk is laid downhill, behind
-            // Dig2's mantle climbs whenever a walk is slow toward a rise (a trunk pulled uphill always is) and moves the body on its
-            // own line: off for this take (no digging in it), so the take shows the trunk's rules; the bug is reported, not hidden
-            MonoBehaviour dig = null; foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (mb.GetType().Name == "Dig2Rig") dig = mb; // by name: no assembly link to Dig2
-            bool digWas = dig && dig.enabled; if (dig) dig.enabled = false;
             rig.Length = 5f; rig.Radius = 0.14f; yield return Tap(Key.Digit9);
             Log($"trunk: {rig.T.Length:0.0} m, {rig.T.Kg:0} kg");
             yield return Watch(1.5f, $"a {rig.T.Length:0} m trunk, {rig.T.Kg:0} kg");
@@ -237,7 +233,6 @@ namespace GE.Survival.Haul.EditorTools
             yield return Walk(-up, 12f, 25f, "DOWN the slope (it comes after you)");
             yield return Watch(4f, "stop: does it come on by itself?");
             Log($"worst 0.4 s window: the trunk ran {worstOver:0.00} m/s faster than the body; fastest body window {worstBody:0.00} m/s");
-            if (dig) dig.enabled = digWas;
             var t = rig.T; Log($"after: trunk {rig.Last.Word}, lost grips {rig.LostGrips}, groove pushed {rig.Snow.Pushed:0.00} m3, pressed {rig.Snow.Pressed:0.00} m3, shelter cells {rig.Snow.ShelterCells}");
             recording = false; Time.captureDeltaTime = 0f;
             System.IO.File.WriteAllLines(Frames + "captions.txt", captions);

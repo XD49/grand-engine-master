@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GE.Survival.Core;
 using GE.Survival.Fire;
+using GE.Survival.Haul;
 using GE.Survival.One;
 using GE.Survival.Snow;
 using UnityEngine;
@@ -44,11 +45,12 @@ namespace GE.Survival.FireScene
         public bool Ready => one && one.Ready && bound != null && bound == one.Valley.Ground;
 
         public const string FireHelp =
-            "FIRE   F pick up a piece / chop the dead tree (hold)   X put one in the fire   Q lay one down here   C strike a match\n" +
+            "FIRE   F tap: pick up a piece, grab / drop the trunk's end   F hold: the axe (the dead tree, then rounds off the trunk)   X put one in the fire   Q lay one down here   C strike a match\n" +
             "V throw a shovel of snow on the fire   L lay a new fire place (Shift+L on stones)   O pour oil   K shoot   I fire readout";
 
         SnowRig Snow => one.Snow;
         GroundData bound; GridFireSnow gsnow; Transform root, tree, plate; System.Random rng; float chopAt, spreadAt, sayUntil, shelterAt;
+        TrunkRig trunk; TapHold fPress; // TRUNK-1 step 4: the felled tree is one trunk; F tap / hold
         Text sayText, handsText, debugText, burnText; Image hurtFlash; Texture2D edgeTex; float burnShow; bool helpSet; Material woodLit, stoneMat, plateMat, oilMat;
 
         void Start()
@@ -75,6 +77,7 @@ namespace GE.Survival.FireScene
             for (int k = root.childCount - 1; k >= 0; k--) Destroy(root.GetChild(k).gameObject);
             Fires.Clear(); Wood.Clear(); Spills.Clear(); Hands.Clear();
             Matches = B.startMatches; OilL = settings.canL; Hurt = HurtNow = 0f; Chops = 0; TreeDown = false; SceneS = 0f;
+            if (trunk) trunk.Remove(); // TRUNK-1: start over = the tree standing again, no trunk
 
             var ds = one.DaySettings.clock;
             one.Clock.Set(DayClock.DayS(ds) - DayClock.TurnS(ds) - settings.startBeforeDuskS);
@@ -458,16 +461,69 @@ namespace GE.Survival.FireScene
             var gives = settings.treeGives;
             for (int k = 0; k < gives.x; k++) Drop(Around(1.5f + k * 0.4f), FuelPiece.Wood(settings.twig.x, settings.twig.y, dry), "twig");
             for (int k = 0; k < gives.y; k++) Drop(TreeAt + down * (1.5f + k * 1.2f) + Vector3.Cross(Vector3.up, down) * 0.8f, FuelPiece.Wood(settings.branch.x, settings.branch.y, dry), "branch");
+            var tr = Trunk(); // TRUNK-1: the stem is one trunk of its real size; the logs come off it with the axe
+            if (tr)
+            {
+                float r = tree.localScale.x * 0.5f, len = tree.localScale.y * 2f, lift = r - 0.05f;
+                tr.Felled(TreeAt - down * 0.2f + Vector3.up * lift, TreeAt + down * (len - 0.2f) + Vector3.up * lift, r, dry);
+                tree.gameObject.SetActive(false);
+                Say($"the dead tree is down: {tr.T.Kg:0} kg of trunk. Hold F by it to cut rounds");
+                return true;
+            }
             for (int k = 0; k < gives.z; k++) Drop(TreeAt + down * (1f + k * 1.6f), FuelPiece.Wood(settings.log.x, settings.log.y, dry), "log");
             Say("the dead tree is down: dry wood");
             return true;
         }
 
+        // ---- TRUNK-1 step 4: the felled trunk ----
+        TrunkRig Trunk()
+        {
+            if (trunk) return trunk;
+            trunk = FindAnyObjectByType<TrunkRig>();
+            if (!trunk && one) { trunk = new GameObject("Trunk").AddComponent<TrunkRig>(); trunk.One = one; }
+            return trunk;
+        }
+        public TrunkRig TrunkNow => Trunk();
+        const float EndReachM = 1.2f, CutReachM = 2.6f;
+        // F tapped: drop a held trunk; else the nearer of a trunk end (within EndReachM) and a piece (PickUp)
+        void TapF()
+        {
+            var tr = Trunk();
+            if (tr && tr.Has && tr.T.Held) { tr.TapEnd(0f); return; }
+            var me = one.Valley.Player.transform.position; var pp = PlayerXZ;
+            float end = tr && tr.Has ? tr.EndDistance(me, out _) : float.MaxValue, piece = float.MaxValue;
+            foreach (var l in Wood) piece = Mathf.Min(piece, Vector2.Distance(pp, new Vector2(l.T.position.x, l.T.position.z)));
+            if (end <= EndReachM && end < piece) { tr.TapEnd(EndReachM); return; }
+            PickUp();
+        }
+        // F held: one blow, on the standing tree or (once it is down) on the trunk
+        void Axe() { if (!TreeDown) Chop(); else CutTrunk(); }
+        // one blow of the axe on the lying trunk (never one held); when a round comes off it drops as logs of settings.log size,
+        // the round's wood and water shared out exactly (mass kept). Returns the logs dropped (0 = a blow only).
+        public int CutTrunk()
+        {
+            var tr = Trunk(); if (!tr || !tr.Has || tr.T.Held) return 0;
+            var me = one.Valley.Player.transform.position; if (tr.Distance(me) > CutReachM) return 0;
+            float wet = tr.T.Wet, kg = tr.Blow(me, out var at, out bool whole);
+            if (kg <= 0f) { Say("chop"); return 0; }
+            float dryKg = kg / (1f + wet); int n = Mathf.Max(1, Mathf.CeilToInt(dryKg / Mathf.Max(0.1f, settings.log.x) - 1e-3f));
+            for (int k = 0; k < n; k++)
+            {
+                float a = (float)rng.NextDouble() * 6.28f, d = 0.5f + 0.4f * (float)rng.NextDouble();
+                Drop(at + new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d), FuelPiece.Wood(dryKg / n, settings.log.y, wet), "log");
+            }
+            Say(whole ? $"the last of the trunk: {n} logs" : $"a round off: {n} logs ({dryKg:0} kg)");
+            return n;
+        }
+
         void Keys(float rdt)
         {
             var kb = Keyboard.current; if (kb == null) return;
-            if (kb.fKey.wasPressedThisFrame) { chopAt = settings.chopEveryS; if (!Chop()) PickUp(); }
-            else if (kb.fKey.isPressed && !TreeDown) { chopAt -= rdt; if (chopAt <= 0f) { chopAt = settings.chopEveryS; Chop(); } }
+            // F: a tap (released before holdS) picks up / grabs / drops on the release; held past holdS the axe swings, the first blow at once
+            var tr = Trunk(); var press = fPress.Update(kb.fKey.isPressed, rdt, tr ? tr.Rules.holdS : 0.3f);
+            if (press == Press.Tap) TapF();
+            if (press == Press.HoldStart) chopAt = 0f;
+            if (press == Press.HoldStart || press == Press.Holding) { chopAt -= rdt; if (chopAt <= 0f) { chopAt = settings.chopEveryS; Axe(); } }
             if (kb.xKey.wasPressedThisFrame) IntoFire();
             if (kb.qKey.wasPressedThisFrame) LayDown();
             if (kb.cKey.wasPressedThisFrame) StrikeMatch();
