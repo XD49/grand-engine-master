@@ -103,7 +103,7 @@ namespace GE.Survival.Fire
         [Tooltip("Chance a shot that strikes metal makes a spark")] [Range(0f, 1f)] public float sparkMetal = 0.35f;
         [Tooltip("Chance a shot that strikes stone makes a spark")] [Range(0f, 1f)] public float sparkStone = 0.15f;
         [Tooltip("FIRE-PLAY-3: oil poured on a fire burns as one soaked bed (oilM2PerL a litre, at most the fire's base) at the pool rate times this (soaked in wood and coals: a wick)")] [Range(0f, 1f)] public float oilOnFireShare = 0.5f;
-        [Tooltip("FIRE-PLAY-3: share of the oil's output that widens the flame (the rest makes it taller)")] [Range(0f, 1f)] public float oilFlameWidthShare = 0.3f;
+        [Tooltip("FIRE-PLAY-3: share of the oil's output that widens the flame (the rest makes it taller)")] [Range(0f, 1f)] public float oilFlameWidthShare = 0.25f;
         [Tooltip("FIRE-PLAY-2: oil on snow burns at this share of its rate (meltwater under it): weak and smoky; once the oil on top is gone it sputters out and the soaked oil stays")] [Range(0f, 1f)] public float oilSnowBurnShare = 0.5f;
 
         [Header("Lighting (matches you can count)")]

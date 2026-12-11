@@ -801,6 +801,9 @@ namespace GE.Survival.FireScene
             b.Step(s, gdt, w); heldS += gdt;
             if (b.Pieces.Count == 0) return 2;
             var p = b.Pieces[0];
+            // FIRE-PLAY-3 (gate 12-12): a lone branch's own output is under the keep line, so the fire rule put it out in a third of a
+            // second of wind; the hands' rule is the one that holds: it burns till brandMaxS (or burns away, or is soaked)
+            if (!p.Lit && heldS < maxS && p.Wet < s.smotherWet) { p.Lit = true; b.Pieces[0] = p; b.Kw = Mathf.Max(b.Kw, s.matchKw); }
             if (p.Lit && heldS < maxS) return 0;
             p.Lit = false; p.Charred = true; p.LitS = 0f; p.Warm = 0f; b.Pieces[0] = p; b.Kw = 0f; b.CoalsKg = 0f; return 1;
         }
