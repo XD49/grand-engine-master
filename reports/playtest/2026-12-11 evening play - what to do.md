@@ -1,6 +1,6 @@
 # Evening play, Fri 11 Dec: Survival_Fire
 
-Build: `explore/frontier-ring1` at `953e2339`. Pull, let Unity compile, open the scene **Survival_Fire**, press Play.
+Build: `explore/frontier-ring1` at `c734038d` (with the Deadtree Forest test; the build without it is `953e2339`). Pull, let Unity compile, open the scene **Survival_Fire**, press Play.
 
 You start at 08:00 beside a big live fire. A dry pile lies 4.5 m from it: 6 twigs, 6 logs, 1 round.
 
@@ -47,3 +47,15 @@ In the scripted run this took about 10 real minutes, 6 of them dragging.
 - Nobody has played this build by hand. One scripted run with real key presses got through it.
 - Whether the fire's glow shows from the tree at night.
 - The "fire low, twigs first" case did not come up in the run.
+
+## Deadtree Forest test (new in this build)
+
+A stand of 25 dead trees now starts 12 m from the fire. The old tree is still there at 40 m.
+
+- **Thin poles** fall in 2 blows and drag home whole. One pole keeps a steady fire for about 8.6 real minutes; a night needs about two.
+- **Thick trunks** need cutting into lengths, as before.
+- **Broken snags** fall fast and give one short length.
+- **Where you stand decides the cut:** within 0.6 m of a trunk's end you take a round off; anywhere else along it you cut it in two there.
+- **Blows follow thickness:** 1 for a thin pole, 4 for a thick trunk.
+
+Known faults here: felled trees pass through standing ones; a tree can lie across the next one; you carry small pole rounds one at a time; no wind shelter or deeper snow among the trees yet.
