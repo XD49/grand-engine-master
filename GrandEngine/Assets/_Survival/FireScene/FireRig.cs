@@ -341,7 +341,7 @@ namespace GE.Survival.FireScene
             for (int k = Fires.Count - 1; k >= 0; k--)
             {
                 var f = Fires[k];
-                if (rays) f.Shelter = Snow.FireShelterAt(FirePos(f));
+                if (rays) f.Shelter = Snow.FireShelterAt(FirePos(f)); f.B.PitInShelter = true; // FIRE-PLAY-3: the rays read the snow surface, its own melted pit included: Burn must not add the pit again
                 f.B.Step(B, gdt, new FireWeather(wind, f.Shelter, fall), gsnow);
                 // FIRE-PLAY-1: a spread-made fire that has burned out goes and leaves its charred pieces on the ground (no plate);
                 // the fire places the player made stay
@@ -1087,6 +1087,7 @@ namespace GE.Survival.FireScene
                 var at = SpillAt(sp); float r = SpillShowR(sp); sp.SputterS = Mathf.Max(0f, sp.SputterS - rdt);
                 sp.Pool.gameObject.SetActive(sp.S.Litres > 0.01f); sp.Pool.position = at + Vector3.up * 0.01f; sp.Pool.localScale = new Vector3(r * 2f, 0.005f, r * 2f);
                 var look = new Burn.Look { FlameM = sp.S.Lit ? B.flameHPerSqrtKw * Mathf.Sqrt(Mathf.Min(sp.S.Kw, 400f)) : 0f, Smoke = sp.S.Lit ? (sp.S.OnSnow ? 1f : 0.5f) : 0f, Steam = sp.S.Lit && sp.S.OnSnow ? 0.6f : sp.SputterS > 0f ? 1f : 0f, Soot = 1f }; // FIRE-PLAY-2: on snow weak, smoky, steaming; a white puff when it sputters out
+                sp.V.PoolRadius = r; // FLAME-4 (Coder 4): a trail patch's flame is its own pool, not the kW spread
                 sp.V.Show(look, sp.S.Lit ? Mathf.Min(sp.S.Kw, 200f) : 0f, 0, 0f, 0f, at, toward, wind, rdt);
             }
             if (Time.frameCount % 15 == 0) foreach (var l in Wood) Tint(l);

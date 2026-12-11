@@ -41,6 +41,7 @@ namespace GE.Survival.Fire
     {
         public Vector2 At;
         public readonly List<FuelPiece> Pieces = new List<FuelPiece>();
+        public bool PitInShelter; // FIRE-PLAY-3: the shelter given already counts the fire's pit (the world's rays read the snow surface): no SinkM term
         public float Kw, CoalsKg, PoolKg, SinkM; // output, glowing coals, meltwater at the base, how far it has sunk into the snow
         public float OilKw, OilBedM2; // OilBedM2: the soaked bed's area: it spreads as oil is poured and stays until the oil is gone (the burn is by area: linear, no tail)  // FIRE-PLAY-3: the share of Kw that is poured oil burning (it stands tall, not wide: see FlameRadius)
         public float NearKw; // FIRE-PLAY-1b: the heat that holds here from the fires near by (Spread.HeldKw), set by the world each step
@@ -126,7 +127,7 @@ namespace GE.Survival.Fire
 
         public float WindAt(BurnSettings s, FireWeather w)
         {
-            float pit = Mathf.Clamp01(SinkM / Mathf.Max(0.01f, s.pitFullM)) * s.pitShelter;
+            float pit = PitInShelter ? 0f : Mathf.Clamp01(SinkM / Mathf.Max(0.01f, s.pitFullM)) * s.pitShelter;
             float shelter = 1f - (1f - Mathf.Clamp01(w.Shelter)) * (1f - pit);
             return Mathf.Max(0f, w.WindMs) * (1f - shelter);
         }

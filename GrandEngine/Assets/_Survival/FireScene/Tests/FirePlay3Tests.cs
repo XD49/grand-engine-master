@@ -78,6 +78,14 @@ namespace GE.Survival.FireScene.Tests
         }
 
         [Test]
+        public void APitIsCountedOnceWhenTheShelterAlreadyReadsIt()
+        {
+            var s = new BurnSettings(); var f = new Burn(Vector2.zero, false) { SinkM = s.pitFullM }; var w = new FireWeather(8f, 0.59f);
+            float both = f.WindAt(s, w); f.PitInShelter = true; float once = f.WindAt(s, w);
+            Assert.AreEqual(8f * (1f - 0.59f), once, 0.01f, "the rays' 0.59 alone"); Assert.Less(both, once, "the old double count sheltered it more");
+        }
+
+        [Test]
         public void ALitPieceLaidOnADryLayLightsIt()
         {
             var s = X48(); var lay = new Burn(Vector2.zero, false);
