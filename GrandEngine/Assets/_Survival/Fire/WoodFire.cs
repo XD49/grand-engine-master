@@ -20,6 +20,7 @@ namespace GE.Survival.Fire
         public float Q;              // the heat reaching it from the others (kW)
         public float QOther;         // of that, from other pieces (a piece alone does not keep its own flame going)
         public float DryKgS;         // water leaving now (kg/s): steam
+        public float Rate;           // burn speed against a piece in a steady fire (alone slower, wind-fed faster); embers: the wind's fanning
         public SegState S;
         public bool Charred;
         public float Wet => Kg > 1e-6f ? Water / Kg : 0f;
@@ -28,6 +29,7 @@ namespace GE.Survival.Fire
     public sealed class WoodPiece
     {
         public string Kind; public float Cm, Len; public Vector3 A, B; public WoodSeg[] S; public bool Held; public int Id;
+        internal Vector3 QAt = new Vector3(1e9f, 0f, 0f); // where its heat was last worked out (pieces far from flame redo it every few steps)
         public float R => Cm / 200f;
         public float Kg { get { float k = 0f; foreach (var s in S) k += s.Kg; return k; } }
         public bool AnyBurning { get { foreach (var s in S) if (s.S == SegState.Burning) return true; return false; } }
@@ -62,18 +64,36 @@ namespace GE.Survival.Fire
         [Tooltip("The wind cools wood: x (1 + this x m/s)")] public float windCool = 0.05f;
         [Tooltip("A burning segment needs this x cm^keepPow of heat (its own + the others') to keep its flame, kW")] public float keepKw = 0.04f;
         [Tooltip("Thicker needs more to keep burning (a log alone goes out, three logs keep each other going)")] public float keepPow = 1.5f;
+        [Tooltip("Past this thickness a piece needs no more to keep its flame, cm (a round burns on in a campfire)")] public float keepCapCm = 12f;
         [Tooltip("Heat to drive off 1 kg of water, kJ")] public float dryKjPerKg = 2600f;
         [Tooltip("Wet wood is slower to catch: heat needed x (1 + this x water/wood)")] public float wetSlow = 4f;
         [Tooltip("Above this water/wood it cannot burn")] public float smotherWet = 0.7f;
         [Tooltip("A match lights wood up to this thick, cm")] public float tinderCm = 1.5f;
         [Tooltip("Burning segments closer than this are one fire, m")] public float groupM = 0.5f;
         [Tooltip("Felt warmth: degrees per kW at 1 m")] public float feltCPerKw = 2.75f;
+        [Header("1b: flame height, catching by fire size")]
+        [Tooltip("Flame height = this x kW^flamePow, m (Heskestad's 0.235 Q^0.4 without the bed term: 16 kW 0.7 m, 25 kW 0.85 m, 60 kW 1.2 m)")] public float flameK = 0.235f;
+        [Tooltip("Flame height grows as kW to this")] public float flamePow = 0.4f;
+        [Tooltip("A fire of this many kW heats the wood on it at takeMaxKw (a log catches in about 12 s)")] public float sizeRefKw = 15f;
+        [Tooltip("A bigger fire heats faster: x (kW / sizeRefKw)^this (40 kW about twice as fast, 2.5 kW about a third)")] public float sizePow = 0.6f;
+        [Tooltip("The size factor stays between this ..")] public float sizeMin = 0.25f;
+        [Tooltip(".. and this")] public float sizeMax = 2.5f;
+        [Tooltip("Embers count as this share of their kW for the fire's size (a round on embers alone may never catch)")] public float emberSizeShare = 0.5f;
+        [Tooltip("Pieces farther than 0.5 m from any flame work out their heat every this many steps (cold stored wood costs next to nothing)")] public int farEvery = 8;
+        [Header("2: alone, wind, snow")]
+        [Tooltip("A burning piece with no fire around it (a torch) burns at this speed: a stick about 3 min")] public float aloneBurn = 0.4f;
+        [Tooltip("Wind feeds a fire bigger than sizeRefKw: up to this much more heat taken and wood burned (full at 8 m/s, at 2x sizeRefKw)")] public float windFeed = 0.6f;
+        [Tooltip("Wind strips a fire smaller than sizeRefKw: up to this much less heat reaches the wood beside its flames (full at 8 m/s)")] public float windStrip = 0.7f;
+        [Tooltip("Wind blows a flame off its wood: a burning segment needs x (1 + this x m/s) to keep it (a torch goes out in a gale)")] public float windKeep = 0.15f;
+        [Tooltip("Wind fans embers: they glow and burn up to this much more (full at 8 m/s)")] public float emberFan = 0.8f;
+        [Tooltip("Falling snow lands on the wood: water per m2 per s = snow cm/h / 3600 x this (on hot wood it costs heat instead)")] public float snowWet = 3f;
+        [Tooltip("Heat to melt and boil off 1 kg of snow on hot wood, kJ")] public float snowKjPerKg = 2950f;
     }
 
     public sealed class WoodGroup
     {
-        public Vector3 At; public float Kw, Radius, FlameM, EmberKw, DryKgS, WaterKg, WoodKg; public int Segs, Burning, Pieces; internal int LastPiece;
-        internal void Reset() { At = default; Kw = Radius = FlameM = EmberKw = DryKgS = WaterKg = WoodKg = 0f; Segs = Burning = Pieces = 0; LastPiece = -1; }
+        public Vector3 At; public float Kw, Radius, FlameM, EmberKw, DryKgS, WaterKg, WoodKg; public int Segs, Burning, Pieces; public bool Held; internal int LastPiece;
+        internal void Reset() { At = default; Kw = Radius = FlameM = EmberKw = DryKgS = WaterKg = WoodKg = 0f; Segs = Burning = Pieces = 0; Held = false; LastPiece = -1; }
     }
 
     public sealed class WoodFire
@@ -104,7 +124,7 @@ namespace GE.Survival.Fire
         // real-life seconds the piece burns away in (from full)
         public float LifeS(float cm) => Set.lifeS * Mathf.Pow(Mathf.Max(0.2f, cm), Set.lifePow);
         float CatchCap(float cm, float wet) => Set.catchKjPerCm * Mathf.Min(cm, Set.catchCapCm) * (1f + Set.wetSlow * Mathf.Max(0f, wet));
-        public float KeepNeed(float cm) => Set.keepKw * Mathf.Pow(Mathf.Min(cm, Set.catchCapCm), Set.keepPow);
+        public float KeepNeed(float cm) => Set.keepKw * Mathf.Pow(Mathf.Min(cm, Set.keepCapCm), Set.keepPow);
 
         // a match (or a flame) on this piece: its segment nearest the point lights if it is thin enough and dry
         public enum LightResult { Lit, TooThick, TooWet, Nothing }
@@ -117,77 +137,92 @@ namespace GE.Survival.Fire
             s.S = SegState.Burning; s.Heat = 1f; s.Charred = true; p.S[bi] = s; return LightResult.Lit;
         }
 
-        readonly List<(WoodPiece p, int i)> live = new List<(WoodPiece, int)>();
-        // dt in real seconds; wind toward (xz, unit) and m/s
-        public void Step(float dt, Vector2 windToward, float windMs)
+        readonly List<(WoodPiece p, int i)> live = new List<(WoodPiece, int)>(); int stepN;
+        // dt in real seconds; wind toward (xz, unit) and m/s; falling snow in cm an hour
+        public void Step(float dt, Vector2 windToward, float windMs, float fallCmH = 0f)
         {
-            if (dt <= 0f) return; var sw = System.Diagnostics.Stopwatch.StartNew();
-            var s = Set; float windF = Mathf.Clamp01(windMs / 8f), coolW = s.coolKw * (1f + s.windCool * windMs);
-            // 1: what each gives off (the segments are laid from the piece's ends every step: whatever moves a piece only sets A and B)
+            if (dt <= 0f) return; var sw = System.Diagnostics.Stopwatch.StartNew(); stepN++;
+            var s = Set; float windF = Mathf.Clamp01(windMs / 8f), coolW = s.coolKw * (1f + s.windCool * windMs), keepW = 1f + s.windKeep * windMs;
+            // 1: what each gives off (the segments are laid from the piece's ends every step: whatever moves a piece only sets A and B).
+            // A burning segment burns at its Rate: slower with no fire around it (a torch), faster when the wind feeds a well-fed fire
             live.Clear();
             foreach (var p in Pieces)
             {
                 p.Layout();
-                float life = LifeS(p.Cm), emberLife = Mathf.Max(1f, life * s.emberLifeShare);
-                for (int i = 0; i < p.S.Length; i++)
-                {
-                    var g = p.S[i]; g.Q = 0f; g.QOther = 0f; g.DryKgS = 0f;
-                    if (g.S == SegState.Burning) g.Kw = s.kjPerKg * 2f * Mathf.Sqrt(g.Kg0 * g.Kg) / life;
-                    else if (g.S == SegState.Ember) g.Kw = s.kjPerKg * g.Kg / emberLife * Mathf.Clamp01(g.Heat);
-                    else g.Kw = 0f;
-                    p.S[i] = g; if (g.Kw > 0f) live.Add((p, i));
-                }
-            }
-            // 2: the heat reaching each (only from what gives off; held pieces neither give to nor take from the pile)
-            if (live.Count > 0)
-                foreach (var p in Pieces)
-                {
-                    for (int i = 0; i < p.S.Length; i++)
-                    {
-                        var g = p.S[i]; if (g.S == SegState.Ash) continue; float q = 0f, qo = 0f;
-                        foreach (var (lp, li) in live)
-                        {
-                            if (lp == p && li == i) continue; if (lp.Held != p.Held) continue;
-                            var src = lp.S[li]; if ((g.At - src.At).sqrMagnitude > (s.reachM + 1f) * (s.reachM + 1f)) continue;
-                            SegEnds(lp, li, out var a0, out var a1); SegEnds(p, i, out var b0, out var b1); Closest(a0, a1, b0, b1, out var ca, out var cb);
-                            var d3 = cb - ca; float dist = d3.magnitude, gap = Mathf.Max(0f, dist - p.R - lp.R);
-                            if (gap > s.reachM) continue;
-                            float up = dist > 1e-4f ? Mathf.Clamp01(d3.y / dist) : 0f, reach = s.flameM * (1f + s.upReach * up);
-                            float wind = 1f; if (windF > 0f && dist > 1e-3f) { var h = new Vector2(d3.x, d3.z); float hm = h.magnitude; if (hm > 1e-3f) wind = Mathf.Max(0.2f, 1f + s.windPush * windF * Vector2.Dot(h / hm, windToward)); }
-                            float touch = s.contactShare / (1f + (gap / reach) * (gap / reach));
-                            float side = p.Cm / 100f * p.Len / p.S.Length, d = Mathf.Max(0.1f, dist), rad = s.radShare * side / (4f * Mathf.PI * d * d);
-                            float add = src.Kw * (touch + rad) * wind; q += add; if (lp != p) qo += add;
-                        }
-                        g.Q = s.takeMaxKw * Tanh(q / s.takeMaxKw); g.QOther = s.takeMaxKw * Tanh(qo / s.takeMaxKw); p.S[i] = g;
-                    }
-                }
-            // 3: each segment moves on
-            foreach (var p in Pieces)
-            {
                 float life = LifeS(p.Cm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.Cm);
                 for (int i = 0; i < p.S.Length; i++)
                 {
+                    var g = p.S[i]; g.DryKgS = 0f;
+                    if (g.S == SegState.Burning)
+                    {
+                        float fed = Mathf.Clamp01(g.QOther / s.takeMaxKw), alone = Mathf.Lerp(s.aloneBurn, 1f, Mathf.Clamp01(g.QOther / (2f * need)));
+                        g.Rate = alone * (1f + s.windFeed * windF * fed); g.Kw = s.kjPerKg * 2f * Mathf.Sqrt(g.Kg0 * g.Kg) / life * g.Rate;
+                    }
+                    else if (g.S == SegState.Ember) { g.Rate = 1f + s.emberFan * windF; g.Kw = s.kjPerKg * Mathf.Min(g.Kg, s.emberShare * g.Kg0) / emberLife * Mathf.Clamp01(g.Heat) * g.Rate; } // only the outer glowing share: a log that went out early smoulders
+                    else { g.Rate = 0f; g.Kw = 0f; }
+                    p.S[i] = g; if (g.Kw > 0f) live.Add((p, i));
+                }
+            }
+            // 2: the heat reaching each (only from what gives off; held pieces neither give to nor take from the pile). The heat a piece
+            // can take is capped by the size of the fire it sits in (last step's fires); pieces far from any flame redo it every few steps
+            foreach (var p in Pieces)
+            {
+                if (live.Count == 0) { for (int i = 0; i < p.S.Length; i++) { var z = p.S[i]; z.Q = z.QOther = 0f; p.S[i] = z; } p.QAt = new Vector3(1e9f, 0f, 0f); continue; }
+                var mid = p.Mid; float near = 1e9f; foreach (var (lp, li) in live) if (lp.Held == p.Held) near = Mathf.Min(near, (lp.S[li].At - mid).sqrMagnitude);
+                bool far = Mathf.Sqrt(near) - p.Len * 0.5f - 0.35f > 0.5f, moved = (mid - p.QAt).sqrMagnitude > 0.0025f;
+                if (far && !moved && s.farEvery > 1 && (stepN + p.Id) % s.farEvery != 0) continue;
+                p.QAt = mid;
+                for (int i = 0; i < p.S.Length; i++)
+                {
+                    var g = p.S[i]; g.Q = g.QOther = 0f; if (g.S == SegState.Ash) { p.S[i] = g; continue; }
+                    float q = 0f, qo = 0f; SegEnds(p, i, out var b0, out var b1); float side = p.Cm / 100f * p.Len / p.S.Length;
+                    foreach (var (lp, li) in live)
+                    {
+                        if (lp == p && li == i) continue; if (lp.Held != p.Held) continue;
+                        var src = lp.S[li]; if ((g.At - src.At).sqrMagnitude > (s.reachM + 0.5f) * (s.reachM + 0.5f)) continue;
+                        SegEnds(lp, li, out var a0, out var a1); Closest(a0, a1, b0, b1, out var ca, out var cb);
+                        var d3 = cb - ca; float dist = d3.magnitude, gap = Mathf.Max(0f, dist - p.R - lp.R);
+                        if (gap > s.reachM) continue;
+                        float up = dist > 1e-4f ? Mathf.Clamp01(d3.y / dist) : 0f, reach = s.flameM * (1f + s.upReach * up);
+                        float wind = 1f; if (windF > 0f && dist > 1e-3f) { var h = new Vector2(d3.x, d3.z); float hm = h.magnitude; if (hm > 1e-3f) wind = Mathf.Max(0.2f, 1f + s.windPush * windF * Vector2.Dot(h / hm, windToward)); }
+                        float touch = s.contactShare / (1f + (gap / reach) * (gap / reach));
+                        float d = Mathf.Max(0.1f, dist), rad = s.radShare * side / (4f * Mathf.PI * d * d);
+                        float add = src.Kw * (touch + rad) * wind; q += add; if (lp != p) qo += add;
+                    }
+                    float cap = s.takeMaxKw * FireSizeAt(g.At, p.Held, windMs);
+                    g.Q = cap * Tanh(q / cap); g.QOther = cap * Tanh(qo / cap); p.S[i] = g;
+                }
+            }
+            // 3: each segment moves on (falling snow wets cold wood; on hot wood it costs heat)
+            float snowM2 = Mathf.Max(0f, fallCmH) / 3600f * s.snowWet;
+            foreach (var p in Pieces)
+            {
+                float life = LifeS(p.Cm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.Cm) * keepW;
+                float snowKgS = p.Held ? 0f : snowM2 * p.Cm / 100f * p.Len / p.S.Length, snowKw = snowKgS * s.snowKjPerKg;
+                for (int i = 0; i < p.S.Length; i++)
+                {
                     var g = p.S[i]; if (g.S == SegState.Ash) continue;
-                    float wet = g.Wet, self = s.selfShare * g.Kw, cap = CatchCap(p.Cm, wet), cool = coolW * Mathf.Pow(Mathf.Min(p.Cm, s.catchCapCm), 0.6f);
+                    float wet = g.Wet, rate = Mathf.Max(1e-3f, g.Rate), self = s.selfShare * (g.S == SegState.Burning ? g.Kw / rate : g.Kw), cap = CatchCap(p.Cm, wet), cool = coolW * Mathf.Pow(Mathf.Min(p.Cm, s.catchCapCm), 0.6f);
                     // heat dries the wood first
                     if (g.Water > 0f && g.Q > 0f) { float dk = Mathf.Min(g.Water, g.Q * dt / s.dryKjPerKg); g.Water -= dk; g.DryKgS = dk / dt; }
                     switch (g.S)
                     {
                         case SegState.Cold:
+                            g.Water += snowKgS * dt;
                             g.Heat = Mathf.Max(0f, g.Heat + (g.Q - cool * g.Heat) * dt / cap);
                             if (g.Heat >= 1f && g.Wet < s.smotherWet) { g.S = SegState.Burning; g.Heat = 1f; g.Charred = true; }
                             break;
                         case SegState.Burning:
                             g.Heat = 1f;
-                            { float c = 2f * Mathf.Sqrt(g.Kg0) / life, was = g.Kg; g.Kg = Mathf.Max(0f, g.Kg - c * Mathf.Sqrt(g.Kg) * dt * s.burnSpeed); if (was > 0f) { float lost = g.Water * (1f - g.Kg / was); g.Water -= lost; g.DryKgS += lost / dt; } } // the water leaves with the wood
-                            if (g.Kg <= s.emberShare * g.Kg0 || g.QOther + self < need || g.Wet >= s.smotherWet) g.S = SegState.Ember;
+                            { float c = 2f * Mathf.Sqrt(g.Kg0) / life, was = g.Kg; g.Kg = Mathf.Max(0f, g.Kg - c * Mathf.Sqrt(g.Kg) * dt * s.burnSpeed * rate); if (was > 0f) { float lost = g.Water * (1f - g.Kg / was); g.Water -= lost; g.DryKgS += lost / dt; } }
+                            if (g.Kg <= s.emberShare * g.Kg0 || g.QOther + self - snowKw < need || g.Wet >= s.smotherWet) g.S = SegState.Ember;
                             break;
                         case SegState.Ember:
-                            g.Heat = Mathf.Max(0f, g.Heat + (g.Q + self - cool * g.Heat) * dt / cap);
-                            g.Kg = Mathf.Max(0f, g.Kg - g.Kg / emberLife * dt * s.burnSpeed);
+                            g.Heat = Mathf.Max(0f, g.Heat + (g.Q + self - cool * g.Heat - snowKw) * dt / cap);
+                            g.Kg = Mathf.Max(0f, g.Kg - Mathf.Min(g.Kg, s.emberShare * g.Kg0) / emberLife * dt * s.burnSpeed * rate);
                             if (g.Kg <= 0.02f * g.Kg0) { g.S = SegState.Ash; g.Kg = 0f; g.Kw = 0f; }
                             else if (g.Heat < 0.3f) g.S = SegState.Cold; // out: charred wood, it can catch again
-                            else if (g.Kg > s.emberShare * g.Kg0 && g.QOther + self >= need * 1.2f && g.Wet < s.smotherWet) g.S = SegState.Burning;
+                            else if (g.Kg > s.emberShare * g.Kg0 && g.QOther + self - snowKw >= need * 1.2f && g.Wet < s.smotherWet) g.S = SegState.Burning;
                             break;
                     }
                     p.S[i] = g;
@@ -196,6 +231,13 @@ namespace GE.Survival.Fire
             for (int k = Pieces.Count - 1; k >= 0; k--) if (Pieces[k].AllAsh && !Pieces[k].Held) Pieces.RemoveAt(k);
             MakeGroups();
             StepMs = sw.Elapsed.TotalMilliseconds;
+        }
+        // the size factor of the fire this point sits in (last step's fires; none near: 1)
+        float FireSizeAt(Vector3 at, bool held, float windMs)
+        {
+            WoodGroup best = null; float bd = 0.4f;
+            foreach (var g in Groups) { if (g.Held != held) continue; float d = Vector3.Distance(at, g.At) - g.Radius; if (d < bd) { bd = d; best = g; } }
+            return best == null ? 1f : SizeFactor(best.Kw - best.EmberKw * (1f - Set.emberSizeShare), windMs);
         }
 
         static float Tanh(float x) { float e = Mathf.Exp(-2f * Mathf.Abs(x)); return Mathf.Sign(x) * (1f - e) / (1f + e); }
@@ -227,18 +269,19 @@ namespace GE.Survival.Fire
         void MakeGroups()
         {
             Groups.Clear(); hot.Clear(); parent.Clear();
-            foreach (var p in Pieces) { if (p.Held) continue; for (int i = 0; i < p.S.Length; i++) if (p.S[i].Kw > 0f && p.S[i].S != SegState.Ash) { hot.Add((p, i)); parent.Add(parent.Count); } }
+            foreach (var p in Pieces) { for (int i = 0; i < p.S.Length; i++) if (p.S[i].Kw > 0f && p.S[i].S != SegState.Ash) { hot.Add((p, i)); parent.Add(parent.Count); } }
             for (int a = 0; a < hot.Count; a++)
                 for (int b = a + 1; b < hot.Count; b++)
                 {
                     if (hot[a].p == hot[b].p) { parent[Find(a)] = Find(b); continue; }
+                    if (hot[a].p.Held != hot[b].p.Held) continue;
                     float gap = Vector3.Distance(hot[a].p.S[hot[a].i].At, hot[b].p.S[hot[b].i].At) - hot[a].p.R - hot[b].p.R;
                     if (gap < Set.groupM) parent[Find(a)] = Find(b);
                 }
             byRoot.Clear(); int used = 0;
             for (int a = 0; a < hot.Count; a++)
             {
-                int r = Find(a); if (!byRoot.TryGetValue(r, out var g)) { if (used == pool.Count) pool.Add(new WoodGroup()); g = pool[used++]; g.Reset(); byRoot[r] = g; Groups.Add(g); }
+                int r = Find(a); if (!byRoot.TryGetValue(r, out var g)) { if (used == pool.Count) pool.Add(new WoodGroup()); g = pool[used++]; g.Reset(); byRoot[r] = g; g.Held = hot[a].p.Held; Groups.Add(g); }
                 var s = hot[a].p.S[hot[a].i]; g.Kw += s.Kw; g.At += s.At * s.Kw; g.Segs++; if (s.S == SegState.Burning) g.Burning++; else g.EmberKw += s.Kw;
                 if (g.LastPiece != hot[a].p.Id) { g.Pieces++; g.LastPiece = hot[a].p.Id; } // a piece's segments are listed together
             }
@@ -247,12 +290,19 @@ namespace GE.Survival.Fire
             // wood and water near each fire (for the view: steam, how much is in it)
             foreach (var g in Groups)
             {
-                foreach (var p in Pieces) { if (p.Held) continue; foreach (var s in p.S) { var d = s.At - g.At; if (new Vector2(d.x, d.z).magnitude > g.Radius + 0.2f) continue; g.WoodKg += s.Kg; g.WaterKg += s.Water; g.DryKgS += s.DryKgS; } }
-                float flamingKw = g.Kw - g.EmberKw, D = Mathf.Max(0.2f, g.Radius * 2f);
-                g.FlameM = flamingKw > 0f ? Mathf.Max(0.1f, 0.235f * Mathf.Pow(flamingKw, 0.4f) - 1.02f * D * 0.5f) : 0f; // Heskestad, the bed half open
+                foreach (var p in Pieces) { if (p.Held != g.Held) continue; foreach (var s in p.S) { var d = s.At - g.At; if (new Vector2(d.x, d.z).magnitude > g.Radius + 0.2f) continue; g.WoodKg += s.Kg; g.WaterKg += s.Water; g.DryKgS += s.DryKgS; } }
+                g.FlameM = FlameHeight(g.Kw - g.EmberKw);
             }
         }
 
+        // the flame over burning wood: Heskestad's height for a fire of this many kW (the bed's own term left out: wood, not a pool)
+        public float FlameHeight(float flamingKw) => flamingKw > 0f ? Mathf.Max(0.08f, Set.flameK * Mathf.Pow(flamingKw, Set.flamePow)) : 0f;
+        // how fast a fire of this size heats the wood on it, x takeMaxKw; the wind feeds a big fire and strips a small one
+        public float SizeFactor(float kw, float windMs)
+        {
+            var s = Set; float f = Mathf.Clamp(Mathf.Pow(Mathf.Max(1e-3f, kw) / s.sizeRefKw, s.sizePow), s.sizeMin, s.sizeMax), wf = Mathf.Clamp01(windMs / 8f);
+            return f * (1f + wf * (s.windFeed * Mathf.Clamp01(kw / s.sizeRefKw - 1f) - s.windStrip * Mathf.Clamp01(1f - kw / s.sizeRefKw)));
+        }
         // felt warmth at a point, degrees (falls off as 1/d^2 past 1 m)
         public float FeltC(Vector3 at)
         {

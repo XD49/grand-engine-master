@@ -44,8 +44,12 @@ namespace GE.Survival.FireScene
         public string Note = ""; // a line at the top right (the gate writes the time since a piece went in)
         public float SceneS { get; private set; }
         public double StepMs => W != null ? W.StepMs : 0;
+        public const float StepS = 0.1f; float stepAcc;
+        // what the fire costs: total ms, frames, steps, the worst step (the gate reads these)
+        public double CostMs, CostWorstMs; public int CostFrames, CostSteps;
         public float WindMs => one && one.Snow && one.Snow.Weather != null ? one.Snow.Weather.WindMs : 0f;
         public Vector2 WindToward => one && one.Snow ? one.Snow.WindToward : Vector2.right;
+        public float FallCmH => one && one.Snow && one.Snow.Weather != null ? one.Snow.Weather.FallCmPerHour : 0f;
         // when each piece first burned (s since it was put where it lies), for the readout and the gate
         public readonly Dictionary<int, float> PlacedAt = new Dictionary<int, float>(), CaughtAfter = new Dictionary<int, float>();
 
@@ -163,7 +167,9 @@ namespace GE.Survival.FireScene
             HoldInHands();
             float handKg = 0f; foreach (var h in Hands) handKg += h.Kg + h.S[0].Water * h.S.Length;
             one.Valley.Player.SetLoad(this, handKg);
-            W.Step(dt, WindToward, WindMs);
+            // the model steps at a fixed 0.1 s (what its tests are tuned on), at most 5 steps a frame
+            stepAcc = Mathf.Min(stepAcc + dt, 0.5f); CostFrames++;
+            while (stepAcc >= StepS) { stepAcc -= StepS; W.Step(StepS, WindToward, WindMs, FallCmH); CostMs += W.StepMs; CostSteps++; if (W.StepMs > CostWorstMs && SceneS > 2f) CostWorstMs = W.StepMs; }
             foreach (var p in W.Pieces) if (!CaughtAfter.ContainsKey(p.Id) && p.AnyBurning && PlacedAt.TryGetValue(p.Id, out var t0)) { CaughtAfter[p.Id] = SceneS - t0; Debug.Log($"WOODFIRE caught: {p.Kind} {p.Cm:0} cm after {SceneS - t0:0.0} s"); }
             settleT -= dt; if (settleT <= 0f) { settleT = 0.25f; Settle(); }
             ShowWood(); ShowFires(dt); Hud();
@@ -253,11 +259,20 @@ namespace GE.Survival.FireScene
             var t = one.Valley.Player.transform; var fwd = Flat(t.forward).normalized;
             for (int k = 0; k < Hands.Count; k++)
             {
-                var p = Hands[k]; var mid = t.position + Vector3.up * (0.95f + 0.06f * k) + fwd * 0.45f;
+                var p = Hands[k];
+                if (p.AnyHot)
+                {
+                    // a torch: held by its cold end in the right hand, up and out, the burning end away from the body
+                    var hand = t.position + Vector3.up * 1.0f + fwd * 0.3f + t.right * 0.28f; var tip = hand + (fwd * 0.55f + Vector3.up * 0.8f).normalized * p.Len;
+                    if (Hot(p.S[0]) >= Hot(p.S[p.S.Length - 1])) { p.A = tip; p.B = hand; } else { p.A = hand; p.B = tip; }
+                    p.Layout(); continue;
+                }
+                var mid = t.position + Vector3.up * (0.95f + 0.06f * k) + fwd * 0.45f;
                 p.A = mid - t.right * (p.Len * 0.5f); p.B = mid + t.right * (p.Len * 0.5f); p.Layout();
             }
         }
 
+        static float Hot(WoodSeg s) => s.S == SegState.Burning ? 2f : s.S == SegState.Ember ? 1f + s.Heat * 0.5f : s.Heat;
         // the warmth the fire gives the body (the snow rig adds it to the air)
         float HeatAtChest(Vector3 chest) => W == null ? 0f : FireRig.FeltCap(W.FeltC(chest), view.feltFireMaxC);
 
@@ -307,7 +322,7 @@ namespace GE.Survival.FireScene
                 var g = W.Groups[k]; if (k == views.Count) views.Add(FireView.Make(root, view, "Wood fire " + k));
                 var v = views[k]; if (!v.gameObject.activeSelf) v.gameObject.SetActive(true);
                 var look = LookOf(g); float wet = g.WoodKg > 0f ? g.WaterKg / g.WoodKg : 0f;
-                v.Show(look, g.Kw, 0, wet, g.WoodKg, OnSurface(g.At), WindToward, WindMs, dt, g.Burning, Fading.None, g.WaterKg);
+                v.Show(look, g.Kw, 0, wet, g.WoodKg, g.Held ? g.At : OnSurface(g.At), WindToward, WindMs, dt, g.Burning, Fading.None, g.WaterKg);
             }
             for (int k = W.Groups.Count; k < views.Count; k++) if (views[k].gameObject.activeSelf) views[k].gameObject.SetActive(false);
         }
@@ -318,7 +333,7 @@ namespace GE.Survival.FireScene
             return new Burn.Look { Size = size, FlameM = g.FlameM, Glow = Mathf.Clamp01(g.EmberKw / 2f + (g.Burning > 0 ? 0.3f : 0f)), Steam = steam, Smoke = Mathf.Clamp01(0.15f + steam), Soot = 0f, Draw = 1f };
         }
 
-        public const string ShortHelp = "F take (a burning stick out too)     X throw it where you aim     Q put it down there     C match     I readout     H all keys";
+        public const string ShortHelp = "F take (a burning stick out: a torch)     X throw it where you aim     Q put it down there     C match     I readout     H all keys";
         void ApplyHelp()
         {
             if (!helpSet) return;
@@ -359,8 +374,8 @@ namespace GE.Survival.FireScene
             if (Hands.Count == 0) handsText.text = $"matches {Matches}";
             else { var sb = new System.Text.StringBuilder(); foreach (var h in Hands) sb.Append(h.Kind).Append(h.AnyBurning ? " (burning)" : "").Append(", "); handsText.text = $"hands: {sb.ToString().TrimEnd(' ', ',')}  {HandsKg:0.0} kg     matches {Matches}"; }
             if (!DebugShown) { debugText.text = ""; return; }
-            var o = new System.Text.StringBuilder($"FIRE-WOOD-1  {SceneS:0} s real   wind {WindMs:0.0} m/s   step {StepMs:0.000} ms   pieces {W.Pieces.Count}\n");
-            foreach (var g in W.Groups) o.Append($"fire: {g.Kw:0.0} kW  flame {g.FlameM:0.00} m  {g.Pieces} pieces, {g.Burning}/{g.Segs} burning  wood {g.WoodKg:0.0} kg  r {g.Radius:0.00} m\n");
+            var o = new System.Text.StringBuilder($"FIRE-WOOD-1  {SceneS:0} s real   wind {WindMs:0.0} m/s   snow {FallCmH:0} cm/h   step {StepMs:0.000} ms   pieces {W.Pieces.Count}\n");
+            foreach (var g in W.Groups) o.Append(g.Held ? "torch: " : "fire: ").Append($"{g.Kw:0.0} kW  flame {g.FlameM:0.00} m  {g.Pieces} pieces, {g.Burning}/{g.Segs} burning  wood {g.WoodKg:0.0} kg  r {g.Radius:0.00} m\n");
             if (a != null)
             {
                 o.Append($"aimed: {a.Kind} {a.Cm:0} cm {a.Kg:0.00} kg  water {a.Wet * 100f:0}%"); if (CaughtAfter.TryGetValue(a.Id, out var ca)) o.Append($"  caught after {ca:0.0} s"); o.Append('\n');
