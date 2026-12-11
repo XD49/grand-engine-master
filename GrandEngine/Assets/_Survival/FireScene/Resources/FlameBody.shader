@@ -51,8 +51,8 @@ Shader "GE/Survival/FlameBody"
                 // fingers (a tall noise), and a faster noise cuts pieces off them that ride up (break-away tongues)
                 float y = q.y, dx = abs(q.x - 0.5) * 2.0;
                 float r = 0.95 * pow(saturate(1.0 - y), 0.85);
-                float2 tn = tex2D(_Noise, float2(uv.x * 2.3 + _Seed * 0.31 - t * _Wind.z * 0.3, uv.y * 0.45 - t * _Speed.x * 1.7)).rg;
-                float upper = smoothstep(0.3, 0.85, y);
+                float2 tn = tex2D(_Noise, float2(uv.x * lerp(2.3, 3.6, _Wind.w) + _Seed * 0.31 - t * _Wind.z * 0.3, uv.y * lerp(0.45, 0.22, _Wind.w) - t * _Speed.x * (1.7 + 1.5 * _Wind.w))).rg;   // WIND: long streaks
+                float upper = smoothstep(0.3 - 0.2 * _Wind.w, 0.85 - 0.3 * _Wind.w, y);   // WIND: torn lower down
                 r *= lerp(1.0, 0.3 + 1.15 * tn.x, upper);
                 float shape = saturate((r - dx) / max(0.05, 0.3 * r + 0.04));
                 shape *= lerp(1.0, smoothstep(0.2, 0.45, tn.y + 1.15 * (1.0 - y)), upper);
