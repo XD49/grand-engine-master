@@ -1,6 +1,83 @@
 # PILE-1: wood on a fire stacks into a pile (Coder 4, 11-12 Dec 2026)
 
-## 12 Dec: TEEPEE (the director's reference: a teepee bonfire in a snow pit)
+## 12 Dec: PILE-2 (wood reads, one flame body, tight glow, draw in the rule)
+
+Branch survival/pile-2 from f6ab3610.
+- Side-by-sides: `reports/playtest/2026-12-11_flame/teepee/sbs_pile2_dusk.png` and `sbs_pile2_day.png`. Each row shows the reference, then PILE-1 (before), then PILE-2 (after), on the same fire at 30 pieces. Rows: close, 6 m, the player's camera at 3 m, and 70 degrees down.
+- No pit is forced.
+
+### Cons first
+
+1. **Still not the reference.**
+   - The flame body is one teardrop through the middle; it does not wrap the whole pile. It is one flame texture on a quad, and wrapping the pile needs a mesh or several layered cards (a bigger job).
+   - The pool is tighter but still a soft round halo. The reference has a hard-edged orange pool on the snow and blue snow right beside it, a contrast we only get with the pit.
+   - The dusk sky and far snow are grey-blue, not the reference's deep blue. That is the day clock's colour (sky and ambient), not the fire; I left it alone.
+2. **At 70 degrees down** the wood shows but the flame is a blob. It is far better than PILE-1's sheet of spikes, but still a card seen from above.
+3. **The draw changes a test meaning.**
+   - "Wind feeds a big fire" now holds only for a heap: a teepee already draws as much air as 10 m/s brings (calm 1.52 kg vs windy 1.60 kg in 10 min).
+   - I made that test run with the draw off and added `WindAndDrawDoNotStack`.
+   - These are Coder 3's test files (Fire/Tests/FireTests.cs, one test split in two).
+4. **The draw comes from the pieces, not from how they are laid.** Every stick stands in our teepee, so "an open pile" means "lit sticks (1-12 cm), at least 2", and full draw is 5 sticks. Rounds and twigs add none. The player shapes it by what they feed, not by arranging; a flat heap of sticks does not exist in the game.
+5. **The draw needs heat:** it starts at 8 kW and is full at 22 kW, the same gate as the wind's feed. Without the gate a small stick fire got the draw and no longer blew out in 10 m/s (the test caught it). So a small fire gets no bonus.
+6. **Char from the foot up uses a 1x64 base-map texture on the shared wood material,** offset per piece. The emission cracks shift with it (same UV transform). It is not visible as a problem, but the cracks slide up as a piece burns.
+
+### 1. Wood
+
+- Thickness is the real piece's: log 8 cm, pole round 11 cm, branch 2.5 cm. A handful of twigs draws as one 2.5 cm bundle, because a 4 mm twig is invisible.
+- Length comes from mass at wood density: log 0.83 m, branch 1.1 m (cut).
+- The foot ring widens to about 1 m across at 30 pieces (pile r 0.48 m, top 0.84 m). The lean follows from the ring so the tops meet over the middle.
+- Bark is 0.45x the old pale wood. Standing sticks glow at 0.35x, so they read dark against the flame, with glow only in the cracks.
+- Char climbs black from the foot as the piece burns.
+
+### 2. One flame body
+
+- Over 3+ lit pieces: one body as wide as the pile (2.8 x the lit radius on the quad; the texture's flame fills about half of it) plus 4 narrower, lower tongues round it.
+- Height = lit top x draw x (0.6..1 by lit mass): 1x the pile for a heap, 1.5x for a full teepee. It replaces the kW height while a pile burns.
+- From above, the body is 35% shorter and 40% narrower so the wood shows.
+- The coal bed is 1.3x the pile radius (it was a 1.15 m plate).
+- Switch: `FireView.OneBody`.
+
+### 3. Glow
+
+- Light reach = 1.8 + 2.2 x pile radius + 0.6 x flame height (about 4 m at 30 pieces), instead of 3 + 2.2 x sqrt(kW) (20 m at 80 kW).
+- Intensity is capped; the light sits low in the pile and is more orange.
+- The halo card hugs the flame at 0.6x its brightness.
+- Switch: `FireView.TightGlow`.
+
+### 4. Draw in the rule
+
+Burn rate x max(wind feed, draw); draw is never under 1.
+
+`BurnSettings.drawMax` 1.5 (1 = off), `drawStandBelowCm` 12. `Burn.DrawOf(s)`, `Look.Draw`; the view uses the same number.
+
+`TeepeeProbe.DrawInTheRule`: fed one a second onto 6 twigs + 4 logs, every tenth piece a 15 kg round, x48 clock:
+
+| feed | wind | before: 90% burned / mean kW / peak | after | mean draw |
+|---|---|---|---|---|
+| 10 | calm | >60 min / 2.2 / 41 | >60 min / 2.2 / 53 | 1.02 |
+| 30 | calm | 17.0 min / 21.3 / 93 | 13.6 min / 25.9 / 122 | 1.26 |
+| 60 | calm | 15.9 min / 42.0 / 158 | 12.5 min / 50.9 / 202 | 1.31 |
+| 10 | 8 m/s | >60 min / 1.5 / 54 | >60 min / 1.4 / 53 | 1.02 |
+| 30 | 8 m/s | >60 min / 5.0 / 124 | >60 min / 4.9 / 124 | 1.05 |
+| 60 | 8 m/s | 13.2 min / 45.6 / 208 | 13.1 min / 45.7 / 208 | 1.30 |
+
+- ">60 min" = the round is left smouldering after the sticks are gone (it is 60% of the mass).
+- In wind, nothing changes: the wind's feed is already the larger.
+- Fire check: passed, 0 rule fails (it has no teepee of sticks in it).
+
+### 5. Pit
+
+Not forced. The rule melt leaves 0.67 m of snow from 0.70 after 10 minutes. The director is being asked about digging.
+
+### Checks
+
+- Suite 934/938 passed (4 skipped), 0 failed.
+- Fire check passed.
+- Frame cost: one more loop over the pieces per burn step (DrawOf) and per-piece map offsets; no new objects.
+
+---
+
+
 
 Sheet: `reports/playtest/2026-12-11_flame/teepee/` (`teepee.csv`; `sbs_*` = the reference beside ours). Probe: `FireScene/Tests/TeepeeProbe.cs` (Explicit; run it by name).
 

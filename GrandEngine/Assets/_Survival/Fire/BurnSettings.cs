@@ -54,6 +54,8 @@ namespace GE.Survival.Fire
         [Tooltip("The wind starts to feed the fire from this output, kW")] public float feedFromKw = 8f;
         [Tooltip("...and feeds it fully from this output, kW")] public float feedFullKw = 22f;
         [Tooltip("Extra burn speed per m/s of wind on a fed fire")] public float windFeedPerMs = 0.06f;
+        [Tooltip("PILE-2: an open upright pile's draw: burn speed x this at most (with the wind: the larger of the two); 1 = off")] public float drawMax = 1.5f;
+        [Tooltip("PILE-2: pieces thinner than this (cm) stand in the pile (rounds lie flat)")] public float drawStandBelowCm = 12f;
         [Tooltip("A pit this deep shelters the fire as much as pitShelter")] public float pitFullM = 0.6f;
         [Tooltip("Shelter a full-depth pit gives")] [Range(0f, 1f)] public float pitShelter = 0.6f;
 

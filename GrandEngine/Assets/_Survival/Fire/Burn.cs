@@ -141,7 +141,7 @@ namespace GE.Survival.Fire
         {
             float windAt = WindAt(s, w); WindAtFire = windAt;
             float fed = Mathf.Clamp01((Kw - s.feedFromKw) / Mathf.Max(0.01f, s.feedFullKw - s.feedFromKw));
-            float windFeed = 1f + s.windFeedPerMs * windAt * fed;
+            float windFeed = Mathf.Max(1f + s.windFeedPerMs * windAt * fed, DrawOf(s));   // PILE-2: the air the fire gets: wind or its own draw, the larger (no double count); NearKw (heat from fires near by) stays in heatFactor, apart: the two multiply
             float heatFactor = s.burnFloor + (1f - s.burnFloor) * Mathf.Clamp01((Kw + NearKw) / Mathf.Max(0.01f, s.refKw)); // a hotter fire burns its wood faster, up to the reference output (FIRE-PLAY-1b: the heat held from fires near by counts)
             float pool = Mathf.Clamp01(PoolKg / Mathf.Max(0.01f, s.poolFullKg));
 
@@ -285,7 +285,21 @@ namespace GE.Survival.Fire
         public float FlameRadius(BurnSettings s) => s.flameRPerSqrtKw * Mathf.Sqrt(Mathf.Max(0f, Kw));
 
         // Looks: everything the scene needs to show the fire's state with the fire itself
-        public struct Look { public float FlameM, Glow, Smoke, Steam, Soot; public FireSize Size; }
+        public struct Look { public float FlameM, Glow, Smoke, Steam, Soot, Draw; public FireSize Size; }
+
+        // PILE-2 DRAW (director 12-12: "more air means bigger fire"): an upright open pile draws air through it and burns bigger than
+        // a flat heap. Standing pieces (thinner than a round: they stand in a teepee) are the open part; the draw rises with how
+        // many lit ones stand (one stick is no chimney, five are). Never under 1: a heap burns as
+        // before, nothing is punished. Rounds lying flat and twigs (kindling, gone in seconds) add mass but no draw.
+        public float DrawOf(BurnSettings s)
+        {
+            if (s.drawMax <= 1f) return 1f;
+            float all = 0f, up = 0f; int n = 0;
+            foreach (var p in Pieces) { if (!p.Lit || p.OilL > 0f) continue; all += p.Kg; if (p.Cm < s.drawStandBelowCm && p.Cm >= 1f) { up += p.Kg; n++; } }
+            if (all <= 0f || n < 2) return 1f;
+            float hot = Mathf.Clamp01((Kw - s.feedFromKw) / Mathf.Max(0.01f, s.feedFullKw - s.feedFromKw));   // a chimney needs heat: from 8 kW, full at 22 (as the wind's feed)
+            return 1f + (s.drawMax - 1f) * Mathf.Clamp01((n - 1) / 4f) * hot;   // by count: rounds under a teepee do not shut its draw (the probe: weighting by mass left a 30-piece teepee at 1.02)
+        }
         public Look Looks(BurnSettings s)
         {
             float flame = LitCount > 0 ? s.flameHPerSqrtKw * Mathf.Sqrt(Kw) : 0f;
@@ -298,6 +312,7 @@ namespace GE.Survival.Fire
                 Steam = Mathf.Clamp01(wetLoss / Mathf.Max(1f, GrossKw)),
                 Smoke = Mathf.Clamp01(0.15f + DryKw / Mathf.Max(1f, GrossKw)) * (Size == FireSize.Dead ? 0f : 1f),
                 Soot = Mathf.Clamp01(oil * 4f),
+                Draw = DrawOf(s),
             };
         }
 
