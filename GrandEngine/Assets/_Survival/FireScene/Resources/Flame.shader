@@ -13,6 +13,7 @@ Shader "GE/Survival/Flame"
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Src", Float) = 5
         [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Dst", Float) = 10
         _Add ("Additive (fog fades to black)", Float) = 0
+        _Scatter ("Air that eats light (0 clear .. 1 snowfall): no fog let through past 12-37 m", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -25,7 +26,7 @@ Shader "GE/Survival/Flame"
             #pragma fragment frag
             #pragma multi_compile_fog
             #include "UnityCG.cginc"
-            sampler2D _MainTex; float4 _MainTex_ST; half4 _Color; float _Pierce, _Add;
+            sampler2D _MainTex; float4 _MainTex_ST; half4 _Color; float _Pierce, _Add, _Scatter;
             struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; };
             struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float dist : TEXCOORD1; };
             v2f vert(appdata v)
@@ -42,7 +43,8 @@ Shader "GE/Survival/Flame"
                 #elif defined(FOG_EXP) || defined(FOG_EXP2)
                     f = saturate(exp2(-i.dist * unity_FogParams.y));
                 #endif
-                f = lerp(f, 1, _Pierce);
+                // NIGHT-GLOW: in snowfall or fog the let-through fades from 12 m to 37 m, so the air hides a far fire (near: as before)
+                f = lerp(f, 1, _Pierce * lerp(1, saturate(1 - (i.dist - 12) / 25), _Scatter));
                 c.rgb = _Add > 0.5 ? c.rgb * c.a * f : lerp(unity_FogColor.rgb, c.rgb, f);
                 return c;
             }
