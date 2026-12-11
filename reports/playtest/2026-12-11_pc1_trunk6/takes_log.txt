@@ -1,0 +1,81 @@
+  screen: "a fire in embers. night is coming."
+A label at a damp twig: [F: twig, wet | matches 4   oil 3 l] wet 0.41
+  screen: "the trunk: 7.0 m, 355 kg"
+B fell: down True, trunk 355 kg 7.0 m
+  screen: "twig, dry"
+C twig 0 (0.8 m): label before [F: twig, dry | matches 4   oil 3 l] hands 0 -> 1
+C twig 1 (0.8 m): label before [in hands: twig, dry | F: twig, dry | matches 4   oil 3 l] hands 1 -> 2
+C twig 2 (0.8 m): label before [in hands: twig, dry, twig, dry | F: twig, dry | matches 4   oil 3 l] hands 2 -> 3
+  screen: "branch, dry"
+C twig 3 (0.8 m): label before [in hands: twig, dry, twig, dry, twig, dry | F: branch, dry | matches 4   oil 3 l] hands 3 -> 4
+C at fire before: Ember 0.4 kW, wood 0.04 kg, matches 4
+C fire 5 s later: Small 5.3 kW, wood 0.43 kg, matches 4
+  screen: "a round off: 17 kg; the trunk 6.7 m, 338 kg"
+D cut: rounds 0 -> 1, trunk 338 kg 6.7 m
+D looking at the round 1.9 m: [F: the trunk's end | matches 4   oil 3 l] trunk 1.3 m
+  screen: "a round off: 17 kg; the trunk 6.3 m, 321 kg"
+D hold F on the round: logs 0 -> 0, rounds 1 -> 2, trunk 338 -> 321 kg
+E logs on (trip 1): Ember 0.0 kW, wood 0.04 kg, matches 4
+E logs on (trip 2): Ember 0.0 kW, wood 0.02 kg, matches 4
+  screen: "a round off: 17 kg; the trunk 6.0 m, 305 kg"
+F looking at the new round 1.2 m: [F: branch, dry | matches 4   oil 3 l] trunk end 0.8 m
+  screen: "branch, dry"
+F tap: holds round False, trunk held False
+G at the butt: [in hands: branch, dry | F: the trunk's end | matches 4   oil 3 l]
+  screen: "picked up the end"
+G grab: held True (305 kg, 6.0 m)
+  screen: "too heavy here: cut it down to about 4.7 m (4 rounds), or stamp a trail"
+G drag 20 s: 1.7 m, trunk stuck: too heavy here
+  screen: "dropped"
+END Ember 0.0 kW, wood 0.02 kg, matches 4
+  screen: "twig, dry"
+H in hands: twig 0.05kg; twig 0.05kg; twig 0.05kg; twig 0.05kg; 
+H twigs on the cold place: Dead 0.0 kW, wood 0.20 kg, matches 4
+  screen: "the match took  (3 left)"
+H match 1: Small 5.9 kW, wood 0.15 kg, matches 3
+H 5 s after: Ember 2.0 kW, wood 0.07 kg, matches 3
+  screen: "a round off: 17 kg; the trunk 6.7 m, 338 kg"
+I look at the round 1.2 m, trunk 5.2 m: [F: round, dry | matches 3   oil 3 l]
+  screen: "split: 8 logs"
+I hold F: logs 0 -> 8, rounds 1 -> 0
+  screen: "a round off: 17 kg; the trunk 6.3 m, 321 kg"
+I look at the round 1.2 m, trunk 5.2 m: [F: log, dry | matches 3   oil 3 l]
+J fire built: Steady 8.3 kW, wood 2.83 kg, matches 3
+  screen: "log, dry"
+J F tap: holds round False
+J X: Steady 15.0 kW, wood 4.50 kg, matches 3
+J 20 s after X: round in fire False, lit False; Steady 12.3 kW, wood 3.37 kg, matches 3
+END Steady 12.2 kW, wood 3.37 kg, matches 3
+  screen: "a fire in embers. night is coming."
+J fire built: Steady 8.0 kW, wood 1.02 kg, matches 4
+J looking at the round: [F: round, dry | matches 4   oil 3 l]
+  screen: "round, dry"
+J F tap: holds round True
+J X: Small 6.7 kW, wood 15.89 kg, matches 4
+J 20 s after X: round in fire True, lit False; Small 3.0 kW, wood 15.54 kg, matches 4
+K calm ember: Ember 0.7 kW, wood 0.00 kg, matches 4
+K calm small: Small 3.5 kW, wood 0.44 kg, matches 4
+K calm steady: Ember 0.0 kW, wood 2.01 kg, matches 4
+K calm round on: Ember 0.0 kW, wood 17.01 kg, matches 4
+K calm big: Ember 0.0 kW, wood 19.01 kg, matches 4
+K bliz ember: Ember 0.0 kW, wood 0.00 kg, matches 4
+K bliz small: Ember 0.0 kW, wood 0.40 kg, matches 4
+K bliz steady: Ember 0.0 kW, wood 0.20 kg, matches 4
+K bliz round on: Ember 0.0 kW, wood 15.20 kg, matches 4
+K bliz big: Dead 0.0 kW, wood 19.20 kg, matches 4
+L blizzard night by the fire: frames 7163, avg 119 fps, 1% low 40 fps, worst 32.5 ms, focused True, screen 1101x506; Dead 0.0 kW, wood 19.20 kg, matches 4
+M done: strikes 5
+END Dead 0.0 kW, wood 19.20 kg, matches 4
+  screen: "a fire in embers. night is coming."
+K calm 1ember: Ember 0.9 kW, wood 0.00 kg, matches 4
+K calm 2small: Small 5.1 kW, wood 0.45 kg, matches 4
+K calm 3steady: Steady 14.6 kW, wood 4.85 kg, matches 4
+K calm 4round: Steady 15.5 kW, wood 19.85 kg, matches 4
+K calm 5big: Big 35.2 kW, wood 12.84 kg, matches 4
+K bliz 1ember: Ember 0.8 kW, wood 0.00 kg, matches 4
+K bliz 2small: Small 4.8 kW, wood 0.45 kg, matches 4
+K bliz 3steady: Steady 14.6 kW, wood 4.85 kg, matches 4
+K bliz 4round: Steady 15.7 kW, wood 19.85 kg, matches 4
+K bliz 5big: Big 36.7 kW, wood 12.84 kg, matches 4
+L blizzard night by the fire: frames 5299, avg 132 fps, 1% low 52 fps, worst 28.9 ms, focused True, screen 1101x506; Big 30.9 kW, wood 27.85 kg, matches 4
+END Big 37.1 kW, wood 27.83 kg, matches 4

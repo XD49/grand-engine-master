@@ -1,0 +1,97 @@
+FIRE a fire in embers. night is coming.
+TRUNKV PLAY start: fire Ember 0.9 kW, matches 4, 8 pieces lying, tree 40 m from the fire, wind 1.0 m/s
+TRUNKV PLAY screen: "a fire in embers. night is coming."
+FIRE dry twigs fell
+TRUNKV PLAY screen: "dry twigs fell"
+FIRE dry twigs fell
+FIRE chop
+TRUNKV PLAY screen: "chop"
+FIRE chop
+FIRE chop
+FIRE chop
+FIRE the dead tree is down: 355 kg of trunk. Hold F by it to cut rounds
+FIRE the trunk: 7.0 m, 355 kg
+TRUNKV PLAY screen: "the trunk: 7.0 m, 355 kg"
+TRUNKV PLAY [0.7 min, real 0.2] 1 fell: down True after 6 blows
+FIRE chop
+TRUNKV PLAY screen: "chop"
+FIRE chop
+FIRE chop
+FIRE a round off: 15 kg
+FIRE a round off: 17 kg; the trunk 6.7 m, 338 kg
+TRUNKV PLAY screen: "a round off: 17 kg; the trunk 6.7 m, 338 kg"
+TRUNKV PLAY [0.9 min, real 0.3] 2 cut a round: rounds lying 1
+TRUNKV PLAY [0.9 min, real 0.3] 2b the fire meanwhile: Ember 0.8 kW
+TRUNKV PLAY STUCK walking: still 1.4 m off after 30 s
+FIRE branch, dry
+TRUNKV PLAY screen: "branch, dry"
+TRUNKV PLAY STUCK walking: still 1.4 m off after 30 s
+FIRE branch, dry
+TRUNKV PLAY STUCK walking: still 1.4 m off after 30 s
+FIRE branch, dry
+FIRE branch, dry
+TRUNKV PLAY [2.4 min, real 0.7] 2b kindling in hands: 4 of 4
+TRUNKV PLAY [3.0 min, real 0.8] walked 40.7 m to the fire in 32 s
+TRUNKV PLAY [3.0 min, real 0.8] 5 at the fire: Ember 01 kW, wood in it 0.01 kg
+FIRE the match burned down: too thick to catch, put dry twigs in  (3 left)
+TRUNKV PLAY screen: "the match burned down: too thick to catch, put dry twigs in  (3 left)"
+FIRE the match burned down: too thick to catch, put dry twigs in  (2 left)
+TRUNKV PLAY screen: "the match burned down: too thick to catch, put dry twigs in  (2 left)"
+FIRE the match burned down: too thick to catch, put dry twigs in  (1 left)
+TRUNKV PLAY screen: "the match burned down: too thick to catch, put dry twigs in  (1 left)"
+FIRE the match burned down: too thick to catch, put dry twigs in  (0 left)
+TRUNKV PLAY screen: "the match burned down: too thick to catch, put dry twigs in  (0 left)"
+TRUNKV PLAY [3.2 min, real 0.9] 5 fed 4 pieces, matches left 0: Ember 0.0 kW
+TRUNKV PLAY STUCK walking: still 1.5 m off after 70 s
+TRUNKV PLAY STUCK walking: still 0.8 m off after 10 s
+FIRE round, dry
+TRUNKV PLAY screen: "round, dry"
+TRUNKV PLAY STUCK walking: still 0.8 m off after 10 s
+FIRE chop
+TRUNKV PLAY screen: "chop"
+FIRE split: 8 logs
+TRUNKV PLAY screen: "split: 8 logs"
+TRUNKV PLAY [4.8 min, real 1.3] 3 split (laid clear of the trunk): logs 0 -> 8, rounds 1 -> 0
+FIRE log, dry
+TRUNKV PLAY screen: "log, dry"
+FIRE log, dry
+FIRE log, dry
+FIRE log, dry
+TRUNKV PLAY [4.9 min, real 1.4] 4 logs in hands: 4
+TRUNKV PLAY [5.4 min, real 1.5] 4 carry logs: 46.6 m in 35 s
+TRUNKV PLAY [6.5 min, real 1.8] 6 to steady: Ember 0.0 kW
+TRUNKV PLAY STUCK walking: still 1.5 m off after 70 s
+FIRE chop
+TRUNKV PLAY screen: "chop"
+FIRE chop
+FIRE chop
+FIRE a round off: 15 kg
+FIRE a round off: 17 kg; the trunk 6.3 m, 321 kg
+TRUNKV PLAY screen: "a round off: 17 kg; the trunk 6.3 m, 321 kg"
+FIRE log, dry
+TRUNKV PLAY screen: "log, dry"
+FIRE log, dry
+FIRE log, dry
+FIRE picked up the end
+TRUNKV PLAY screen: "picked up the end"
+TRUNKV PLAY STUCK (again) F tap took the trunk's end, not the round (try 4)
+FIRE dropped
+TRUNKV PLAY screen: "dropped"
+FIRE picked up the end
+TRUNKV PLAY screen: "picked up the end"
+TRUNKV PLAY STUCK (again) F tap took the trunk's end, not the round (try 5)
+FIRE dropped
+TRUNKV PLAY screen: "dropped"
+TRUNKV PLAY [8.5 min, real 2.4] 4 carry a round: holding False, 45.3 m in 34 s
+TRUNKV PLAY STUCK walking: still 19.0 m off after 20 s
+TRUNKV PLAY [9.2 min, real 2.6] 7 round on: in the fire False, lit False; Dead 0.0 kW
+TRUNKV PLAY STUCK walking: still 2.5 m off after 60 s
+TRUNKV PLAY [12.5 min, real 3.3] 8 back after 2 min away: Dead 0.0 kW, round gone
+FIRE picked up the end
+TRUNKV PLAY screen: "picked up the end"
+TRUNKV PLAY [13.1 min, real 3.5] 9 grab: held True (321 kg, 6.3 m)
+FIRE too heavy here: cut it down to about 4.7 m (5 rounds), or stamp a trail
+TRUNKV PLAY screen: "too heavy here: cut it down to about 4.7 m (5 rounds), or stamp a trail"
+TRUNKV PLAY STUCK walking: still 44.8 m off after 60 s
+TRUNKV PLAY [14.1 min, real 3.8] 9 drag: 0.4 m toward the fire, trunk stuck: too heavy here
+TRUNKV PLAY done in 14.1 real min
