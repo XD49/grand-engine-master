@@ -1,6 +1,6 @@
 # Evening play, Fri 11 Dec: Survival_Fire
 
-Build: `explore/frontier-ring1` at `74bda288` (the build that had the whole real-keys run is `58f4315e`; this one only adds the warning below) (with the Deadtree Forest test; the build without it is `953e2339`). Pull, let Unity compile, open the scene **Survival_Fire**, press Play.
+Build: `explore/frontier-ring1` at `f0985a67` (the build you played first tonight was `74bda288`) (with the Deadtree Forest test; the build without it is `953e2339`). Pull, let Unity compile, open the scene **Survival_Fire**, press Play.
 
 You start at 08:00 beside a big live fire. A dry pile lies 4.5 m from it: 6 twigs, 6 logs, 1 round.
 
@@ -65,3 +65,13 @@ Known faults here: felled trees pass through standing ones; a tree can lie acros
 **Feed the fire while it is still burning well.** A pole round only catches on a fire of about 7 kW or more. Put rounds on a fire that has dropped too far and they lie there unlit and smother it. "Small" on screen is not always too low, because the coals count; trust the warning line. The hands box now says "fire too low for this: twigs or logs first" when the next piece will not catch. If the fire is low, twigs or split logs first, rounds once it flames.
 
 A big fire eats about one pole every 3 game minutes.
+
+## After your first play (new in this build)
+
+- **Take pieces back:** tap F on a side fire to take a piece out, burning, charred or unlit. A burning piece stays lit in your hands; X puts it into the fire still lit.
+- **Side fires join:** one that touches the main fire burns into it. A burned-out one leaves only charred pieces, no black plate.
+- **X is aimed:** it feeds the fire you look at. With two in reach the hands box says which.
+- **Reach grows:** you toss wood into a big fire from up to 4.5 m.
+- **Look down** goes to 70 degrees.
+
+Known: a big fire still lights dry twigs up to 4 m away, so side fires still appear; an emptied side fire keeps a small glowing coal disc until it cools; seen from straight above, the flames look flat.
