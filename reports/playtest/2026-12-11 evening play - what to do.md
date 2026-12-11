@@ -59,3 +59,9 @@ A stand of 25 dead trees now starts 12 m from the fire. The old tree is still th
 - **Blows follow thickness:** 1 for a thin pole, 4 for a thick trunk.
 
 Known faults here: felled trees pass through standing ones; a tree can lie across the next one; no wind shelter or deeper snow among the trees yet.
+
+## One thing to know before you start
+
+**Feed the fire while it is still burning well.** A pole round only catches on a fire of about 7 kW or more. Put rounds on a fire that has already dropped to Small and they lie there unlit and smother it; nothing on screen warns you yet. If the fire is low, twigs or split logs first, rounds once it flames.
+
+A big fire eats about one pole every 3 game minutes.
