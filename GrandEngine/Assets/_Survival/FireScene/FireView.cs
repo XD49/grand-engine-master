@@ -37,7 +37,7 @@ namespace GE.Survival.FireScene
         readonly Transform[] tongue = new Transform[MaxTongues]; readonly Renderer[] tongueR = new Renderer[MaxTongues];
         // FLAME-3: from steep above a camera-facing card is a blob: three low cards lie in the pile like a star, their tips out and
         // up 35 degrees, faded in as the view steepens (from the side they are gone)
-        public static bool Crown = true; const int CrownN = 3; readonly Transform[] crown = new Transform[CrownN]; readonly Renderer[] crownR = new Renderer[CrownN];
+        public static bool Crown = true; const int CrownN = 7; readonly Transform[] crown = new Transform[CrownN]; readonly Renderer[] crownR = new Renderer[CrownN];
         // FLAME-3 cost: the fires ranked by distance to the eye; past the nearest FullNear the cheap path (the pieces placed every 4th
         // call, two cards, no licks); past the nearest LightNear no light (the halo and the coals stay)
         public static int FullNear = 4, LightNear = 8;
@@ -46,7 +46,7 @@ namespace GE.Survival.FireScene
         static readonly List<FireView> all = new List<FireView>(); static int shows; static Vector3 rankEye;
         static readonly System.Comparison<FireView> byNear = (a, b) => (a.transform.position - rankEye).sqrMagnitude.CompareTo((b.transform.position - rankEye).sqrMagnitude);
         public int NearRank { get; private set; } int cheapTick;
-        public bool Cheap => NearRank >= FullNear;
+        public bool Cheap => NearRank >= FullNear || PoolRadius > 0f;   // FLAME-4: an oil trail patch is always one cheap flame (an 8 m trail is ~29 patches)
         static void RankAll(Vector3 eye)
         {
             if (++shows < all.Count) return; shows = 0; rankEye = eye;
@@ -320,7 +320,7 @@ namespace GE.Survival.FireScene
             bool body = !oil && OneBody && H > 0.03f && piecesV.LitN > 2;   // PILE-2: a lit pile burns as one flame body wrapping it
             if (body) H = Mathf.Max(0.35f, piecesV.LitTop * (1f + 2f * (Draw - 1f)) * (0.6f + 0.4f * Mathf.Sqrt(Mathf.Clamp01(piecesV.LitKg / 10f))));   // 1x the pile (a heap) to 2x (an open teepee, the director's bonfire)
             else if (!oil && H > 0.03f) H = Mathf.Min(2.6f, Mathf.Max(H, 1.4f * Draw * piecesV.LitTop * Mathf.Sqrt(Mathf.Clamp01(piecesV.LitKg / 10f))));
-            int want = H < 0.03f ? 0 : oil ? (PoolRadius > 0f ? Mathf.Clamp(Mathf.RoundToInt(3f + 6f * PoolRadius), 3, Cheap ? 3 : MaxTongues) : Cheap ? 4 : MaxTongues) : Mathf.Clamp(Mathf.Max(Mathf.RoundToInt(TongueCount(kwp)), PileTongues(piecesV.LitRadius)), 1, Mathf.Max(1, Mathf.Min(MaxTongues, litNow + 2)));
+            int want = H < 0.03f ? 0 : oil ? (PoolRadius > 0f ? 1 : Cheap ? 4 : MaxTongues) : Mathf.Clamp(Mathf.Max(Mathf.RoundToInt(TongueCount(kwp)), PileTongues(piecesV.LitRadius)), 1, Mathf.Max(1, Mathf.Min(MaxTongues, litNow + 2)));
             if (body) want = Mathf.Min(want, Cheap ? 2 : BodyTongues);
             float spread = oil ? (PoolRadius > 0f ? PoolRadius * 0.8f : piecesV.Shown > 0 ? 0.3f + 1.2f * piecesV.PileRadius : 1.6f + 0.25f * Mathf.Sqrt(kwp)) :   /* FLAME-3: oil on a fire flares over the pile, not a wall */ Mathf.Max(BedRadius(kwp) * 0.55f / 0.2f, PileSpread(piecesV.LitRadius));   // the tongues over the inner half of the bed (one flame body); PILE-1: over the lit pile
             float dying = Mathf.Clamp01(1f - H / 0.25f);                                // small flames waver and drop out
@@ -347,14 +347,15 @@ namespace GE.Survival.FireScene
                 if (body)
                 {   // PILE-2: tongue 0 is the body, as wide as the pile, the full height; the others narrower and lower round it: the tips
                     float rk = k == 0 ? 1f : 0.7f + 0.35f * Mathf.PerlinNoise(tongueSeed[k], 1.3f);   // FLAME-3: the side tongues lick up past the body
-                    h = H * rk * (0.9f + 0.15f * n1) * (1f - 0.15f * lean); w = (k == 0 ? 0.15f + 2.6f * piecesV.LitRadius : (0.08f + 0.8f * piecesV.LitRadius)) * (0.9f + 0.2f * n2) * (1f - 0.2f * lean * lean);   // FLAME-3 WIND: long and narrow, lying downwind (not a ball)   // WIND: shorter and flatter   // the texture's flame fills about half the quad
+                    h = H * rk * (0.9f + 0.15f * n1) * (k == 0 ? 1f - 0.45f * lean : 1f + 0.25f * lean);   /* FLAME-4: the body low and hot on the wood in wind, the tongues long */ w = (k == 0 ? 0.25f + 1.6f * Mathf.Max(piecesV.PileRadius, piecesV.LitRadius) :   /* FLAME-4: fuller at the foot */ (0.08f + 0.8f * piecesV.LitRadius)) * (0.9f + 0.2f * n2) * (1f - 0.2f * lean * lean);   // FLAME-3 WIND: long and narrow, lying downwind (not a ball)   // WIND: shorter and flatter   // the texture's flame fills about half the quad
                 }
                 // the base: spread over the bed (oil: over the pool), sways a little
                 var b = (onPiece && !body ? piecesV.LitAt[k] - Vector3.up * 0.02f : litMid + new Vector3(tongueAt[k].x, 0f, tongueAt[k].y) * (body ? 2.2f * piecesV.LitRadius : spread)) + new Vector3(n2 - 0.5f, 0f, n1 - 0.5f) * 0.03f;
-                if (body) b.y = Mathf.Min(b.y, 0.05f);   // FLAME-3: the body starts inside the pile, at its foot (no gap under the flame)
+                if (body) b.y = Mathf.Min(b.y, 0.05f);
+                if (body && k > 0) b += down * (lean * 0.6f * piecesV.LitRadius);   // FLAME-4: the streaming tongues leave from the lee half of the pile   // FLAME-3: the body starts inside the pile, at its foot (no gap under the flame)
                 // the axis: up, bent downwind by the wind (plus a little sway of its own)
                 var sway = new Vector3(Mathf.PerlinNoise(t * 2f, tongueSeed[k] + 3f) - 0.5f, 0f, Mathf.PerlinNoise(t * 2f, tongueSeed[k] + 5f) - 0.5f) * 0.35f;
-                var up = (Vector3.up + down * (lean * (body ? 0.75f + 0.9f * lean : 0.75f)) + sway * (1f - lean)).normalized;   // FLAME-3: the body lies over ~59 deg at 8 m/s, low over the wood  // full wind: ~37 deg over (its height still reads)
+                var up = (Vector3.up + down * (lean * (body ? (k == 0 ? 0.4f : 0.75f + 1.1f * lean) : 0.75f)) + sway * (1f - lean)).normalized;   // FLAME-4: the body bends ~29 deg and stays on the wood; the tongues lie over ~62 deg   // FLAME-3: the body lies over ~59 deg at 8 m/s, low over the wood  // full wind: ~37 deg over (its height still reads)
                 var world = at + b + Vector3.up * 0.02f;
                 // face the camera around the bent axis
                 var toEye = eyePos - world; var side = Vector3.Cross(up, toEye).normalized; if (side.sqrMagnitude < 1e-4f) side = Vector3.right;
@@ -373,7 +374,7 @@ namespace GE.Survival.FireScene
                 // bent axis above already moves the card's top downwind in the world), the noise panning sideways with it, faster
                 // flicker as the wind rises (gusts come in through the wind at the fire)
                 float across = Vector3.Dot(down, rot * Vector3.right) * lean;
-                mpb.SetVector(WindId, new Vector4(across * 0.2f, 1f + 1.5f * lean, across, lean));   // w: the wind's strength: torn, streaked tongues
+                mpb.SetVector(WindId, new Vector4(across * (body && k == 0 ? 0.1f : 0.2f), 1f + 1.5f * lean, across, body && k == 0 ? 0f : lean));   // FLAME-4: the body over the wood stays whole; only the tongues tear   // w: the wind's strength: torn, streaked tongues
                 mpb.SetColor(ColorId, c); mpb.SetColor(BaseColorId, c); tongueR[k].SetPropertyBlock(mpb);
             }
 
@@ -382,14 +383,15 @@ namespace GE.Survival.FireScene
               if (Crown && body && BodyShader && bodyMat && !Cheap) { var te = (eyePos - cAt).normalized; st = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 0.9f, te.y)); }
               for (int k = 0; k < CrownN; k++)
               {
-                  bool on = st > 0.02f; if (crown[k].gameObject.activeSelf != on) crown[k].gameObject.SetActive(on); if (!on) continue;
-                  float ang = (k * 120f + 25f * Mathf.Sin(t * 0.7f + k * 2.1f) + seed * 30f) * Mathf.Deg2Rad;
+                  float cs = seed * 7.3f + k * 13.1f, fl = Mathf.PerlinNoise(t * (2.5f + 0.4f * k), cs);   // FLAME-4: each card its own phase
+                  bool on = st > 0.02f && fl > 0.3f; if (crown[k].gameObject.activeSelf != on) crown[k].gameObject.SetActive(on); if (!on) continue;
+                  float ang = (cs * 47f % 360f + (8f + 5f * (k % 3)) * t * (k % 2 == 0 ? 1f : -1f) + 40f * (Mathf.PerlinNoise(t * 0.3f, cs + 2f) - 0.5f)) * Mathf.Deg2Rad;
                   var outDir = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) + down * lean * 0.8f;
                   var ax = (outDir.normalized * 0.82f + Vector3.up * 0.57f).normalized;   // 35 degrees up
-                  float len = (0.25f + 1.1f * piecesV.LitRadius + 0.25f * H) * (0.85f + 0.3f * Mathf.PerlinNoise(t * 3f, seed + k * 5f));
+                  float len = (0.15f + 0.7f * piecesV.LitRadius + 0.15f * H) * (0.5f + 0.6f * Mathf.PerlinNoise(cs, 4.2f)) * (0.8f + 0.4f * fl);   // smaller, uneven
                   var sd = Vector3.Cross(Vector3.up, outDir).normalized; var nrm = Vector3.Cross(sd, ax);
                   crown[k].SetPositionAndRotation(cAt + ax * len * 0.45f, Quaternion.LookRotation(nrm, ax)); crown[k].localScale = new Vector3(len * 0.45f, len, 1f);
-                  var cc = tint; cc.a = 0.75f * st; mpb.SetColor(ColorId, cc); mpb.SetColor(BaseColorId, cc); mpb.SetFloat(SeedId, seed + k * 13.7f);
+                  var cc = tint; cc.a = 0.75f * st * Mathf.Clamp01((fl - 0.3f) * 4f); mpb.SetColor(ColorId, cc); mpb.SetColor(BaseColorId, cc); mpb.SetFloat(SeedId, seed + k * 13.7f);
                   mpb.SetVector(WindId, new Vector4(0f, 1f + 1.5f * lean, 0f, lean)); crownR[k].SetPropertyBlock(mpb);
               } }
 

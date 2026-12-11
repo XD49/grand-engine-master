@@ -456,6 +456,7 @@ namespace GE.Survival.FireScene.EditorTools
                 {
                     windOv = ms; windDirOv = new Vector2(dir.x, dir.z);
                     yield return ShootAt($"teepee_30_wind{ms:0}_{dn}_dusk", Tdusk, 2);
+                    { var tq = v.transform.Find("Tongue"); if (tq) Debug.Log($"FLAMESHEET wind {ms} {dn}: body card at {tq.position - S0()} scale {tq.localScale} up {tq.up} active {tq.gameObject.activeSelf}"); }
                 }
             windOv = -1f;
             // FLAME-3 OIL: a flare of oil on the fire (the fire's look with soot, a 2 m flame), and a burning trail of 6 oil patches on the
