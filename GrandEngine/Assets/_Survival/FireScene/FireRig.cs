@@ -19,7 +19,7 @@ namespace GE.Survival.FireScene
     //   the fire shows its state itself (FireView: flame, coals' glow, smoke, steam, soot, dark wet wood). No gauges; I = debug only.
     // The start: dusk, beside a fire in embers, a few damp branches round it, a dead tree 40 m off, the wind rising.
     [DefaultExecutionOrder(5100)] // after OneRig: the light, the clock and the help line are set; this goes on top
-    public sealed class FireRig : MonoBehaviour
+    public sealed partial class FireRig : MonoBehaviour
     {
         [SerializeField] OneRig one;
         [SerializeField] FireSceneSettings settings;
@@ -27,7 +27,7 @@ namespace GE.Survival.FireScene
 
         public sealed class Lying { public FuelPiece P; public Transform T; public string Kind; }
         public sealed class WorldFire { public Burn B; public FireView V; public float Shelter; public bool Spot; public Transform Stones; }
-        public sealed class WorldSpill { public OilSpill S; public Transform Pool; public FireView V; }
+        public sealed class WorldSpill { public OilSpill S; public Transform Pool; public FireView V; public float LitT, SputterS; public bool SputterSaid; public TrunkRig OnTrunk; } // FIRE-PLAY-2: how long lit (the flame runs on from it), the sputter sign, oil on a trunk
 
         public readonly List<WorldFire> Fires = new List<WorldFire>();
         public readonly List<Lying> Wood = new List<Lying>();
@@ -349,9 +349,11 @@ namespace GE.Survival.FireScene
             JoinSideFires();
             foreach (var sp in Spills)
             {
-                foreach (var f in Fires) if (!sp.S.Lit && f.B.Size >= FireSize.Small && Vector2.Distance(f.B.At, sp.S.At) <= sp.S.Radius + 0.3f) sp.S.LightByFlame();
+                foreach (var f in Fires) if (!sp.S.Lit && (f.B.Size >= FireSize.Small || f.B.LitCount > 0) && Vector2.Distance(f.B.At, sp.S.At) <= sp.S.Radius + 0.3f) sp.S.LightByFlame(); // FIRE-PLAY-2: any flame, a brand's too
                 sp.S.Step(B, gdt);
             }
+            StepOil(gdt);
+            StepTrunks();
 
             // the wood lying about: snowfall wets it in the open; the heat at its spot dries it (Burn.DryBeside)
             foreach (var l in Wood)
@@ -507,7 +509,7 @@ namespace GE.Survival.FireScene
             if (Hands.Count == 0) return false;
             var p = one.Valley.Player.transform; var l = Hands[Hands.Count - 1]; Hands.RemoveAt(Hands.Count - 1);
             var at = OnSurface(p.position + p.forward * 0.7f);
-            if (l.P.Lit) { var nf = AddFire(at, false, false); nf.B.AddKeepLit(B, l.P); GiveBrand(l, nf.B); Destroy(l.T.gameObject); Say($"the burning {l.Kind} laid down"); return true; } // FIRE-PLAY-1: a brand laid down is a small fire
+            if (l.P.Lit) { LayBrand(l, at); return true; } // FIRE-PLAY-1: a brand laid down is a small fire; FIRE-PLAY-2: in a fire lay it lights the lay, by dry wood it lights it, on oil it lights the oil
             l.T.gameObject.SetActive(true);
             l.T.position = at + Vector3.up * l.T.localScale.x * 0.5f; Wood.Add(l); return true;
         }
@@ -515,6 +517,7 @@ namespace GE.Survival.FireScene
         public Burn.LightResult StrikeMatch()
         {
             var f = NearestFire(PlayerXZ, settings.fireReachM);
+            if (MatchOnOil(f, out var oilR)) return oilR; // FIRE-PLAY-2: oil in reach, nearer than the fire place
             if (f == null) { Say("no fire place in reach"); return Burn.LightResult.NoDryTinder; }
             var r = f.B.Strike(B, ref Matches, new FireWeather(Snow.Weather.WindMs, f.Shelter));
             Say(r == Burn.LightResult.Lit ? $"the match took  ({Matches} left)" : r == Burn.LightResult.BlownOut ? $"the wind took the match  ({Matches} left)" :
@@ -725,7 +728,7 @@ namespace GE.Survival.FireScene
             int best = -1;
             for (int i = 0; i < pieces.Count; i++)
             {
-                var p = pieces[i]; if (TooHot(s, p)) continue; bool big = KindOf(s, p) == "round" && p.Kg >= s.armfulRoundKg;
+                var p = pieces[i]; if (TooHot(s, p) || p.Tag != 0) continue; bool big = KindOf(s, p) == "round" && p.Kg >= s.armfulRoundKg;
                 if (!CanTake(inHands, s.handsHold, holdsBigRound, big)) continue; if (best < 0 || p.Kg > pieces[best].Kg) best = i;
             }
             return best;
@@ -1051,7 +1054,7 @@ namespace GE.Survival.FireScene
             if (kb.cKey.wasPressedThisFrame) StrikeMatch();
             if (kb.vKey.wasPressedThisFrame) ThrowSnow();
             if (kb.lKey.wasPressedThisFrame) NewFirePlace(kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed);
-            if (kb.oKey.wasPressedThisFrame) PourOil();
+            Pour(kb.oKey.isPressed, rdt); // FIRE-PLAY-2: held, where the crosshair points
             if (kb.kKey.wasPressedThisFrame) { var c = one.Valley.Camera.Cam.transform; Shoot(new Ray(c.position, c.forward), out _); }
             if (kb.iKey.wasPressedThisFrame) DebugShown = !DebugShown;
             if (kb.hKey.wasPressedThisFrame) { FullHelp = !FullHelp; ApplyHelp(); }
@@ -1081,9 +1084,9 @@ namespace GE.Survival.FireScene
             }
             foreach (var sp in Spills)
             {
-                var at = OnSurface(new Vector3(sp.S.At.x, 0f, sp.S.At.y)); float r = sp.S.Radius;
+                var at = SpillAt(sp); float r = SpillShowR(sp); sp.SputterS = Mathf.Max(0f, sp.SputterS - rdt);
                 sp.Pool.gameObject.SetActive(sp.S.Litres > 0.01f); sp.Pool.position = at + Vector3.up * 0.01f; sp.Pool.localScale = new Vector3(r * 2f, 0.005f, r * 2f);
-                var look = new Burn.Look { FlameM = sp.S.Lit ? B.flameHPerSqrtKw * Mathf.Sqrt(Mathf.Min(sp.S.Kw, 400f)) : 0f, Smoke = sp.S.Lit ? 1f : 0f, Soot = 1f };
+                var look = new Burn.Look { FlameM = sp.S.Lit ? B.flameHPerSqrtKw * Mathf.Sqrt(Mathf.Min(sp.S.Kw, 400f)) : 0f, Smoke = sp.S.Lit ? (sp.S.OnSnow ? 1f : 0.5f) : 0f, Steam = sp.S.Lit && sp.S.OnSnow ? 0.6f : sp.SputterS > 0f ? 1f : 0f, Soot = 1f }; // FIRE-PLAY-2: on snow weak, smoky, steaming; a white puff when it sputters out
                 sp.V.Show(look, sp.S.Lit ? Mathf.Min(sp.S.Kw, 200f) : 0f, 0, 0f, 0f, at, toward, wind, rdt);
             }
             if (Time.frameCount % 15 == 0) foreach (var l in Wood) Tint(l);

@@ -14,6 +14,7 @@ namespace GE.Survival.Fire
         public float Kg, Water, Cm, OilL; public bool Lit;
         public float Warm, LitS; // burn-seconds a thick piece has sat in a fire hot enough to catch it slowly; burn-seconds since it caught
         public bool Charred;     // FIRE-PLAY-1: it has burned (lit once); shows dark when it lies out of a fire
+        public int Tag;          // FIRE-PLAY-2: the world's mark on a piece (the part of a lying trunk inside a fire); the rules never read it
         public float Wet => Kg > 0f ? Water / Kg : 0f;
         public static FuelPiece Wood(float kg, float cm, float wet) => new FuelPiece { Kg = kg, Cm = cm, Water = kg * wet };
     }

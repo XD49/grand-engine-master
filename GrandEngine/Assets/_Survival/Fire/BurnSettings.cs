@@ -98,6 +98,7 @@ namespace GE.Survival.Fire
         [Tooltip("Chance a shot that strikes metal makes a spark")] [Range(0f, 1f)] public float sparkMetal = 0.35f;
         [Tooltip("Chance a shot that strikes stone makes a spark")] [Range(0f, 1f)] public float sparkStone = 0.15f;
         [Tooltip("Oil poured on wood burns off it at this rate, litres/s")] public float oilOnWoodLps = 0.004f;
+        [Tooltip("FIRE-PLAY-2: oil on snow burns at this share of its rate (meltwater under it): weak and smoky; once the oil on top is gone it sputters out and the soaked oil stays")] [Range(0f, 1f)] public float oilSnowBurnShare = 0.5f;
 
         [Header("Lighting (matches you can count)")]
         [Tooltip("Matches at the start")] public int startMatches = 4;
