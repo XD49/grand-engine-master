@@ -1,0 +1,740 @@
+FIRE the fire is burning. morning: get wood before night.
+FIRE branch, damp
+FIRE branch, damp
+FIRE twig, damp
+FIRE twig, damp
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE twig, damp
+FIRE branch, damp
+FIRE branch, damp
+FIRE twig, damp
+FIRE hands full
+FIRE branch, damp
+FIRE branch, damp
+FIRE twig, damp
+FIRE log, dry
+FIRE log, dry
+FIRE twig, dry
+FIRE twig, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE the twig caught
+FIRE the log caught
+FIRE the log caught
+FIRE the twig caught
+FIRE twig, dry
+FIRE twig, dry
+FIRE log, dry
+FIRE log, dry
+FIRE hands full
+FIRE twig, dry
+FIRE log, dry
+FIRE twig, dry
+FIRE log, dry
+FIRE hands full
+FIRE hands full
+FIRE round, dry
+FIRE hands full
+FIRE the twig caught
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 19 kg, 5.0 m. F by an end to drag it home
+FIRE the trunk: 5.0 m, 19 kg
+FIRE picked up the end
+FIRE dropped
+FIRE twig, dry
+FIRE twig, dry
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.6 m, 18 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.3 m, 16 kg
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE the branch caught
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE the branch caught
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE the branch caught
+FIRE picked up the end
+FIRE dropped
+FIRE cut in two: 1.7 m + 2.6 m
+FIRE cut in two: 1.7 m + 2.6 m
+FIRE picked up the end
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE cut in two: 1.0 m + 1.6 m
+FIRE cut in two: 1.0 m + 1.6 m
+FIRE picked up the end
+FIRE the branch caught
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE nothing in your hands
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.7 m, 3 kg
+FIRE the round caught
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.4 m, 5 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.2 m, 5 kg
+FIRE the round caught
+FIRE picked up the end
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE dropped
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.1 m, 4 kg
+FIRE the round caught
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.9 m, 3 kg
+FIRE the last of the trunk: a round of 3 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.8 m, 3 kg
+FIRE the last of the trunk: a round of 2 kg
+FIRE round, dry
+FIRE the round set down: split it
+FIRE chop
+FIRE picked up the end
+FIRE split: 8 logs
+FIRE the log caught
+FIRE the log caught
+FIRE the log caught
+FIRE the log caught
+FIRE the log caught
+FIRE the log caught
+FIRE the log caught
+FIRE the log caught
+FIRE dropped
+FIRE the last of the trunk: a round of 3 kg
+FIRE the round caught
+FIRE the wind took the match  (3 left)
+FIRE branch, dry
+FIRE it will not catch: the fire is too low
+FIRE log, dry
+FIRE log, dry
+FIRE log, dry
+FIRE log, dry
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE oil on the fire  (2 l left)
+FIRE oil on the fire  (1 l left)
+FIRE oil on the fire  (0 l left)
+FIRE the branch caught
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 23 kg, 5.0 m. F by an end to drag it home
+FIRE the trunk: 5.0 m, 23 kg
+FIRE twig, dry
+FIRE twig, dry
+FIRE it will not catch: the fire is too low
+FIRE no fire in reach
+FIRE it will not catch: the fire is too low
+FIRE picked up the end
+FIRE dropped
+FIRE cut in two: 1.2 m + 3.8 m
+FIRE cut in two: 1.2 m + 3.8 m
+FIRE cut in two: 1.4 m + 2.4 m
+FIRE cut in two: 1.4 m + 2.4 m
+FIRE picked up the end
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE cut in two: 0.7 m + 1.7 m
+FIRE cut in two: 0.7 m + 1.7 m
+FIRE the last of the trunk: a round of 3 kg
+FIRE round, dry
+FIRE hands full
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 0.9 m, 4 kg
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 1.0 m, 5 kg
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 0.7 m, 3 kg
+FIRE the last of the trunk: a round of 3 kg
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 1.4 m, 6 kg
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 1.0 m, 5 kg
+FIRE round, dry
+FIRE round, dry
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE the can is empty
+FIRE picked up the end
+FIRE dropped
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 14 kg, 4.7 m. F by an end to drag it home
+FIRE the trunk: 4.7 m, 14 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.4 m, 13 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.0 m, 12 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.7 m, 11 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.4 m, 10 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.0 m, 9 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.7 m, 8 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE branch, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE picked up the end
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE the last of the trunk: a round of 4 kg
+FIRE round, dry
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE twig, dry
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.4 m, 7 kg
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE picked up the end
+FIRE dropped
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 0.7 m, 3 kg
+FIRE the last of the trunk: a round of 3 kg
+FIRE round, dry
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE hands full
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE the match burned down: too thick to catch, put dry twigs in  (2 left)
+FIRE the match burned down: too thick to catch, put dry twigs in  (1 left)
+FIRE the match took  (0 left)
+FIRE the fire is burning. morning: get wood before night.
+FIRE branch, damp
+FIRE branch, damp
+FIRE branch, damp
+FIRE branch, damp
+FIRE branch, damp
+FIRE branch, damp
+FIRE log, dry
+FIRE log, dry
+FIRE twig, dry
+FIRE twig, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE log, dry
+FIRE twig, dry
+FIRE twig, dry
+FIRE twig, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE log, dry
+FIRE log, dry
+FIRE twig, dry
+FIRE log, dry
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE nothing in your hands
+FIRE twig, damp
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE twig, damp
+FIRE branch, damp
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE twig, damp
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 19 kg, 5.0 m. F by an end to drag it home
+FIRE the trunk: 5.0 m, 19 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.6 m, 18 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.3 m, 16 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.0 m, 15 kg
+FIRE twig, dry
+FIRE round, dry
+FIRE twig, dry
+FIRE branch, dry
+FIRE hands full
+FIRE hands full
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.7 m, 14 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.3 m, 13 kg
+FIRE hands full
+FIRE hands full
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.0 m, 11 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.7 m, 10 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.3 m, 9 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.0 m, 8 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.7 m, 6 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.3 m, 5 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE round, dry
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 14 kg, 4.7 m. F by an end to drag it home
+FIRE the trunk: 4.7 m, 14 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.4 m, 13 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.0 m, 12 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.7 m, 11 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.4 m, 10 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.0 m, 9 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.7 m, 8 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.4 m, 7 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.0 m, 6 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.7 m, 5 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.4 m, 4 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.1 m, 3 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.7 m, 2 kg
+FIRE the last of the trunk: a round of 2 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE twig, dry
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE twig, dry
+FIRE round, dry
+FIRE branch, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 15 kg, 5.6 m. F by an end to drag it home
+FIRE the trunk: 5.6 m, 15 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.0 m, 4 kg
+FIRE picked up the end
+FIRE chop
+FIRE split: 1 logs
+FIRE dropped
+FIRE log, dry
+FIRE twig, dry
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.7 m, 3 kg
+FIRE round, dry
+FIRE the last of the trunk: a round of 2 kg
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE picked up the end
+FIRE dropped
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 5.2 m, 14 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.9 m, 13 kg
+FIRE the round caught
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.6 m, 12 kg
+FIRE the round caught
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.2 m, 12 kg
+FIRE the round caught
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.9 m, 11 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.6 m, 10 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.2 m, 9 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.9 m, 8 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.6 m, 7 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.3 m, 6 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.9 m, 5 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE the round set down: split it
+FIRE chop
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.6 m, 4 kg
+FIRE cut in two: 1.0 m + 0.6 m
+FIRE cut in two: 1.0 m + 0.6 m
+FIRE round, dry
+FIRE the round set down: split it
+FIRE split: 1 logs
+FIRE round, dry
+FIRE log, dry
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.6 m, 2 kg
+FIRE the last of the trunk: a round of 2 kg
+FIRE the last of the trunk: a round of 2 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE dry twigs fell
+FIRE dry twigs fell
+FIRE chop
+FIRE chop
+FIRE chop
+FIRE chop
+FIRE chop
+FIRE the dead tree is down: 405 kg of trunk. Hold F by it to cut rounds
+FIRE the trunk: 7.2 m, 405 kg
+FIRE picked up the end
+FIRE too heavy here: cut it down to about 2.5 m, or stamp a trail
+FIRE dropped
+FIRE chop
+FIRE chop
+FIRE chop
+FIRE cut in two: 1.8 m + 5.4 m
+FIRE cut in two: 1.8 m + 5.4 m
+FIRE twig, dry
+FIRE twig, dry
+FIRE branch, dry
+FIRE chop
+FIRE twig, dry
+FIRE chop
+FIRE chop
+FIRE a round off: 17 kg
+FIRE a round off: 19 kg; the trunk 1.5 m, 85 kg
+FIRE hands full
+FIRE chop
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE hands full
+FIRE the round set down: split it
+FIRE chop
+FIRE chop
+FIRE chop
+FIRE round, dry
+FIRE the round set down: split it
+FIRE split: 9 logs
+FIRE log, dry
+FIRE log, dry
+FIRE log, dry
+FIRE log, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE log, dry
+FIRE log, dry
+FIRE log, dry
+FIRE log, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE log, dry
+FIRE log, dry
+FIRE log, dry
+FIRE log, dry
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
