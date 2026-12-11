@@ -330,7 +330,7 @@ namespace GE.Survival.Haul.EditorTools
             var camXZ = fireXZ - away * 1.7f; fireCamAt = new Vector3(camXZ.x, g.SurfaceHeight(camXZ.x, camXZ.y) + 0.55f, camXZ.y); fireCamLook = fire + Vector3.up * 0.3f;
             string Fire() => $"fire {main.B.Size.ToString().ToUpper()} {main.B.Kw:0} kW";
             FuelPiece? Round() { FuelPiece? last = null; foreach (var q in main.B.Pieces) if (q.Cm >= 30f) last = q; return last; } // the newest round
-            string RoundSay() { var qq = Round(); if (qq == null) return "no round"; var q = qq.Value; return $"round {q.Kg:0.0} kg " + (q.Lit ? "BURNING" : q.Warm > 0f ? $"heating {q.Warm:0}/{b.thickCatchS:0} burn-s" : q.Kg < 14.9f ? "OUT (charred, can be relit)" : "not caught"); }
+            string RoundSay() { var qq = Round(); if (qq == null) return "no round"; var q = qq.Value; return $"round {q.Kg:0.0} kg " + (q.Lit ? "BURNING" : q.Warm > 0f ? $"heating {q.Warm:0}/{b.catchS:0} burn-s" : q.Kg < 14.9f ? "OUT (charred, can be relit)" : "not caught"); }
 
             camAt = Vector3.zero; worstOver = 0f; worstBody = 0f; recording = true; frameN = 0; captions.Clear(); lastCap = ""; Time.captureDeltaTime = 1f / 30f;
             // a steady fire, not a big one: kindling, then logs till 12 kW (an established steady fire)
