@@ -43,7 +43,9 @@ namespace GE.Survival.Haul
         {
             var a = new Vector2(t.Tail.x, t.Tail.z); var b = new Vector2(t.Head.x, t.Head.z); var ab = b - a; float len = ab.magnitude;
             if (len < 1e-3f) return; var along = ab / len; var side = new Vector2(-along.y, along.x);
-            float r = t.Radius, reach = r + s.bermOutM + data.Cell, cellA = data.Cell * data.Cell;
+            // the furrow's half width: the trunk's radius, but never narrower than the grid can draw as one unbroken line (a band
+            // of half width cell x 0.71 holds at least one point at every step along any direction: a furrow, not a row of pits)
+            float r = Mathf.Max(t.Radius, data.Cell * 0.71f), reach = r + s.bermOutM + data.Cell, cellA = data.Cell * data.Cell;
             data.Nearest(Mathf.Min(a.x, b.x) - reach, Mathf.Min(a.y, b.y) - reach, out int i0, out int j0);
             data.Nearest(Mathf.Max(a.x, b.x) + reach, Mathf.Max(a.y, b.y) + reach, out int i1, out int j1);
             for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)

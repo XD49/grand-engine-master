@@ -139,6 +139,42 @@ namespace GE.Survival.Haul.Tests
             }
             float pushTop = s.pullPowerW / (t2.GroundKg(s) * TrunkRules.G * s.muPacked);
             Assert.LessOrEqual(fastest, pushTop * 1.05f + 0.02f, "pushed at the person's power, not the walk");
+            // put in the hands on a slope steep enough to slide by itself: it settles at rest and, for the settle time, comes
+            // only as fast as the body leads it (the spawn overshoot); standing still, it does not move at all
+            foreach (float walk in new[] { 0f, 0.75f })
+            {
+                var g3 = Plane(8f, 0f, 0.3f); var t3 = Lying(g3, Vector2.zero, Vector2.left); var b3 = new Vector2(-s.reachM - 0.02f, 0f);
+                TrunkRules.TakeHold(s, ref t3, new Vector3(b3.x, 0f, b3.y)); float over = 0f, moved = 0f; var start = t3.Head;
+                for (int k = 0; k < Mathf.RoundToInt(0.95f / dt); k++)
+                {
+                    var bw = b3; b3.x -= walk * dt; var h0 = t3.Head;
+                    var r = TrunkRules.Step(s, g3, ref t3, new Vector3(b3.x, 0f, b3.y), dt); b3 += r.BodyFix;
+                    over = Mathf.Max(over, Vector2.Distance(new Vector2(h0.x, h0.z), new Vector2(t3.Head.x, t3.Head.z)) / dt - Vector2.Distance(bw, b3) / dt);
+                }
+                moved = Vector2.Distance(new Vector2(start.x, start.z), new Vector2(t3.Head.x, t3.Head.z));
+                Assert.LessOrEqual(over, s.outrunMs + 1e-3f, $"settling after the spawn (walk {walk}): never ahead of the body");
+                if (walk == 0f) Assert.Less(moved, 0.01f, "put in still hands on a slope: it stays put");
+            }
+        }
+
+        // walking into the held end at any angle: the body is never thrown (each step's fix is small), it only goes round or pushes
+        [Test]
+        public void WalkingIntoTheEndNeverThrowsTheBody()
+        {
+            var s = S; const float dt = 0.02f; string worstAt = ""; float worst = 0f;
+            foreach (float slope in new[] { 0f, 5f })
+            for (int a = 0; a < 360; a += 15)
+            {
+                var g = Plane(slope, 0f, 0.3f); var t = Lying(g, Vector2.zero, Vector2.left); var body = new Vector2(s.reachM, 0f);
+                TrunkRules.TakeHold(s, ref t, new Vector3(body.x, 0f, body.y));
+                var dir = new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad));
+                for (int k = 0; k < 300; k++)
+                {
+                    body += dir * 0.75f * dt; var r = TrunkRules.Step(s, g, ref t, new Vector3(body.x, 0f, body.y), dt); body += r.BodyFix;
+                    if (r.BodyFix.magnitude > worst) { worst = r.BodyFix.magnitude; worstAt = $"slope {slope} walk {a} deg step {k} {r.State}"; }
+                }
+            }
+            Assert.LessOrEqual(worst, 0.05f, "largest fix in one step: " + worstAt);
         }
 
         // too heavy: one state while the body strains (no stuck/still flicker), until the body really lets the pull go
@@ -280,6 +316,23 @@ namespace GE.Survival.Haul.Tests
             var t2 = Lying(g2, Vector2.zero, Vector2.right); snow2.Stamp(ts2, t2);
             Assert.AreEqual(b2 - snow2.Squeezed, Total(), b2 * 1e-6);
             Assert.Greater(snow2.Squeezed, 0.0);
+        }
+
+        // dragged at an angle to the grid, the groove is one unbroken furrow along the path, not a row of pits
+        [Test]
+        public void TheGrooveIsAFurrowNotPits()
+        {
+            var g = Plane(0f, 0.4f, 0.1f); var ts = new TrunkSnowSettings { pressShare = 0f }; var snow = new TrunkSnow(g);
+            var dir = new Vector2(Mathf.Cos(0.5f), Mathf.Sin(0.5f)); var t = Lying(g, Vector2.zero, dir); var s = S; var body = dir * s.reachM;
+            for (int k = 0; k < 400; k++) { body += dir * 0.02f; var r = TrunkRules.Step(s, g, ref t, new Vector3(body.x, 0f, body.y), 0.02f); body += r.BodyFix; snow.Groove(ts, t); }
+            int pits = 0, n = 0;
+            float headAt = Vector2.Dot(new Vector2(t.Head.x, t.Head.z), dir); Assert.Greater(headAt, 1.5f, "it was dragged");
+            for (float d = -4.5f; d <= headAt - 0.2f; d += 0.1f) // the path the trunk has covered
+            {
+                var p = dir * d; g.Nearest(p.x, p.y, out int i, out int j); n++;
+                if (g.LooseAt(i, j) > ts.leaveM + 0.05f) pits++;
+            }
+            Assert.AreEqual(0, pits, $"{pits} of {n} points along the path still hold the snow: the groove has gaps");
         }
 
         // lying still it is an obstacle: snow falls onto it and does not lift it (buried), and its top shelters the window drift
