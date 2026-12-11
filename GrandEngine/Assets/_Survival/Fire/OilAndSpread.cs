@@ -11,6 +11,7 @@ namespace GE.Survival.Fire
         public Vector2 At;
         public float TopL, SoakedL, AreaM2; // on top, soaked into the snow, spread area
         public bool OnSnow, OnWater, Lit;
+        public bool Sputtered; // FIRE-PLAY-2: on snow, the flame went out with the top oil gone; the soaked oil stays and will not take a flame
         public float Kw, BurnedL;
 
         public OilSpill(BurnSettings s, Vector2 at, float litres, bool onSnow, bool onWater = false)
@@ -20,20 +21,22 @@ namespace GE.Survival.Fire
         public float Radius => Mathf.Sqrt(AreaM2 / Mathf.PI);
         public bool Covers(Vector2 p) => Vector2.Distance(p, At) <= Radius;
 
-        public void Pour(BurnSettings s, float litres) { TopL += Mathf.Max(0f, litres); AreaM2 = Mathf.Max(AreaM2, Litres * s.oilM2PerL); }
+        public void Pour(BurnSettings s, float litres) { TopL += Mathf.Max(0f, litres); AreaM2 = Mathf.Max(AreaM2, Litres * s.oilM2PerL); if (litres > 0f) Sputtered = false; }
 
-        public bool LightByFlame() { if (Litres <= 0f) return false; Lit = true; return true; }
+        public bool LightByFlame() { if (Litres <= 0f || Sputtered) return false; Lit = true; return true; }
 
         // A spark lights only oil lying on top (soaked oil needs a flame)
         public bool LightBySpark(BurnSettings s) { if (TopL < s.sparkMinL) return false; Lit = true; return true; }
 
         public void Step(BurnSettings s, float dt)
         {
-            if (!Lit && OnSnow && !OnWater && TopL > 0f) { float soak = TopL * Mathf.Min(1f, s.oilSoakPerS * dt); TopL -= soak; SoakedL += soak; }
+            if (OnSnow && !OnWater && TopL > 0f) { float soak = TopL * Mathf.Min(1f, s.oilSoakPerS * dt); TopL -= soak; SoakedL += soak; }
             Kw = 0f;
             if (!Lit) return;
-            float top = Mathf.Min(TopL, s.oilBurnLpsPerM2 * AreaM2 * dt);
-            float wick = Mathf.Min(SoakedL, s.oilBurnLpsPerM2 * s.soakedBurnShare * AreaM2 * dt);
+            float snow = OnSnow && !OnWater ? s.oilSnowBurnShare : 1f; // FIRE-PLAY-2: meltwater under it; it keeps soaking in while it burns (the flame melts the snow)
+            if (OnSnow && !OnWater && TopL <= 1e-4f) { Lit = false; Sputtered = true; return; } // the top oil gone: the soaked oil sputters out in the wet
+            float top = Mathf.Min(TopL, s.oilBurnLpsPerM2 * snow * AreaM2 * dt);
+            float wick = Mathf.Min(SoakedL, s.oilBurnLpsPerM2 * snow * s.soakedBurnShare * AreaM2 * dt);
             TopL -= top; SoakedL -= wick; BurnedL += top + wick;
             Kw = (top + wick) * s.oilKjPerL / dt;
             if (Litres <= 1e-4f) { TopL = SoakedL = 0f; Lit = false; Kw = 0f; }

@@ -87,6 +87,13 @@ namespace GE.Survival.FireScene
         [Header("Oil and the metal plate")]
         [Tooltip("Oil in the can, litres")] public float canL = 3f;
         [Tooltip("Litres poured per press of O")] public float pourL = 1f;
+        [Tooltip("FIRE-PLAY-2: O held pours this many litres a second where the crosshair points")] public float pourLps = 0.25f;
+        [Tooltip("The pour lands at most this far from the player, m")] public float pourReachM = 3f;
+        [Tooltip("A trail: a new patch of oil each time the aim moves this far, m")] public float trailStepM = 0.25f;
+        [Tooltip("A flame jumps a gap between two patches up to this wide, m")] public float trailJumpM = 0.2f;
+        [Tooltip("The flame runs along oil on bare ground or wood this fast, m/s")] public float runMs = 1f;
+        [Tooltip("The flame runs along oil on snow this fast (soaked in, wet), m/s")] public float runSnowMs = 0.3f;
+        [Tooltip("A lying trunk feeds a fire with its part inside the fire place when that part is at least this long, m")] public float trunkMinChordM = 0.15f;
         [Tooltip("The plate from the fire, m")] public float plateDistance = 10f;
         [Tooltip("A shot reaches this far, m")] public float shotRangeM = 60f;
         [Tooltip("A spark lights oil within this of where the shot struck, m (beyond the spill's edge)")] public float sparkReachM = 1.5f;

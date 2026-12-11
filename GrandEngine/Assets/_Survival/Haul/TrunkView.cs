@@ -29,6 +29,8 @@ namespace GE.Survival.Haul
             return go.transform;
         }
 
+        // FIRE-PLAY-2: burned in a fire or under burning oil: the grey box turns charcoal dark
+        public void Char() { var r = body ? body.GetComponent<Renderer>() : null; if (!r) return; var c = new Color(0.30f, 0.27f, 0.25f); var m = r.material; if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c); m.color = c; }
         // the trunk, and while held two plain grey arms from the shoulders to the held end (so the hold reads; no rope, no rule)
         public void Show(in Trunk t, Vector3 feet, Vector3 facing)
         {

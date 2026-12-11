@@ -136,6 +136,25 @@ namespace GE.Survival.Haul
             Tell($"cut in two: {T.Length:0.0} m + {o.Length:0.0} m");
             return p;
         }
+        // FIRE-PLAY-2: a fire burned through it between m0 and m1 from the head: this keeps head..m0, the returned trunk is m1..tail
+        // (null: too short to stay a trunk). Mass follows the length.
+        public bool Charred { get; private set; } // FIRE-PLAY-2: it has burned somewhere (in a fire, under burning oil)
+        public void Char() { if (Charred) return; Charred = true; if (view) view.Char(); }
+        public TrunkRig BurnInTwo(float m0, float m1)
+        {
+            if (!Has || T.Held || !Bind()) return null; m1 = Mathf.Clamp(m1, 0f, T.Length); m0 = Mathf.Clamp(m0, 0f, m1);
+            var o = TrunkRules.CutInTwo(Rules, ref T, m1);
+            T.Tail = Vector3.Lerp(T.Head, T.Tail, m1 > 1e-4f ? m0 / m1 : 0f); T.Kg = Trunk.Mass(T.Length, T.Radius, Rules.dryKgM3, T.Wet); Length = T.Length;
+            TrunkRig p = null;
+            if (o.Length >= Rules.minPieceM)
+            {
+                o.Kg = Trunk.Mass(o.Length, o.Radius, Rules.dryKgM3, o.Wet); TrunkRules.Settle(Rules, field.Data, ref o);
+                p = new GameObject("Trunk piece (burned through)").AddComponent<TrunkRig>(); p.Rules = Rules; p.SnowRules = SnowRules; p.ShowInfo = ShowInfo; p.One = One; p.Lay(o); p.Char();
+            }
+            if (T.Length < Rules.minPieceM) Remove(); else TrunkRules.Settle(Rules, field.Data, ref T);
+            Char(); Tell("burned through");
+            return p;
+        }
         // a piece that already lies in its groove (no new stamp)
         void Lay(Trunk t)
         {
