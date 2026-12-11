@@ -1,6 +1,6 @@
 # Evening play, Fri 11 Dec: Survival_Fire
 
-Build: `explore/frontier-ring1` at `58f4315e` (with the Deadtree Forest test; the build without it is `953e2339`). Pull, let Unity compile, open the scene **Survival_Fire**, press Play.
+Build: `explore/frontier-ring1` at `74bda288` (the build that had the whole real-keys run is `58f4315e`; this one only adds the warning below) (with the Deadtree Forest test; the build without it is `953e2339`). Pull, let Unity compile, open the scene **Survival_Fire**, press Play.
 
 You start at 08:00 beside a big live fire. A dry pile lies 4.5 m from it: 6 twigs, 6 logs, 1 round.
 
@@ -62,6 +62,6 @@ Known faults here: felled trees pass through standing ones; a tree can lie acros
 
 ## One thing to know before you start
 
-**Feed the fire while it is still burning well.** A pole round only catches on a fire of about 7 kW or more. Put rounds on a fire that has already dropped to Small and they lie there unlit and smother it; nothing on screen warns you yet. If the fire is low, twigs or split logs first, rounds once it flames.
+**Feed the fire while it is still burning well.** A pole round only catches on a fire of about 7 kW or more. Put rounds on a fire that has already dropped to Small and they lie there unlit and smother it. The hands box now says "fire too low for this: twigs or logs first" when the next piece will not catch. If the fire is low, twigs or split logs first, rounds once it flames.
 
 A big fire eats about one pole every 3 game minutes.
