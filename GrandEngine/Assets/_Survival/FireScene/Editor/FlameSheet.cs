@@ -277,9 +277,10 @@ namespace GE.Survival.FireScene.EditorTools
             Debug.Log($"FLAMESHEET night: yaw {yaw.eulerAngles.y:0}, ground over the 40 m line to the fire base+0.3 m: {bestRise:0.00} m (below 0 = clear)");
             var csv = new System.Text.StringBuilder("shot,part,px_lifted,peak_lift,mean_lift_in_lifted\n");
             int ridgeAt = 0;
-            foreach (var (when, kind, ridge) in new[] { ("calm", WeatherKind.Calm, false), ("snowfall", WeatherKind.Snowfall, false), ("rise", WeatherKind.Calm, true) })
+            float Tday = DayClock.DayS(one.DaySettings.clock) * 0.5f;
+            foreach (var (when, kind, ridge) in new[] { ("day", WeatherKind.Calm, false), ("calm", WeatherKind.Calm, false), ("snowfall", WeatherKind.Snowfall, false), ("rise", WeatherKind.Calm, true) })
             {
-                one.Snow.SetWeatherNow(kind); one.Clock.Set(T);
+                one.Snow.SetWeatherNow(kind); one.Clock.Set(when == "day" ? Tday : T);
                 if (ridge && ridgeAt == 0) { ridgeAt = 1; Ridge(g, at, yaw, 10f, 1f); }
                 for (int k = 0; k < Sizes.Length; k++)
                 {
@@ -291,12 +292,13 @@ namespace GE.Survival.FireScene.EditorTools
                         Show(b, views[k], at, one, Time.deltaTime);
                         yield return null;
                     }
-                    foreach (float d in ridge ? new[] { 20f, 40f } : new[] { 10f, 20f, 40f })
+                    foreach (float d in ridge ? new[] { 20f, 40f } : when == "day" ? new[] { 10f } : new[] { 10f, 20f, 40f })
                     {
                         var eye = Eye(g, at, yaw, d); cam.transform.position = eye; cam.transform.LookAt(at + new Vector3(0f, 0.8f, 0f));
+                        Show(fires[k], views[k], at, one, 0f);   // the fire faces and sizes itself for this eye (the warm-up ran with the camera elsewhere)
                         string name = $"{Sizes[k]}_{when}_{d:00}m";
                         Parts(views[k], "none"); var bare = Grab(cam);
-                        foreach (var part in new[] { "all", "flame", "light", "smoke" })
+                        foreach (var part in new[] { "all", "flame", "glow", "light", "smoke" })
                         {
                             Parts(views[k], part); var px = Grab(cam);
                             int n = 0; float peak = 0f, sum = 0f;
@@ -305,6 +307,7 @@ namespace GE.Survival.FireScene.EditorTools
                             if (part == "all") Save(px, name);
                         }
                         Parts(views[k], "all");
+                        { var fc = RenderSettings.fogColor; Debug.Log($"FLAMESHEET night {name}: air lum {0.2126f * fc.r + 0.7152f * fc.g + 0.0722f * fc.b:0.000}, fog {RenderSettings.fogStartDistance:0}-{RenderSettings.fogEndDistance:0} m"); }
                         Debug.Log($"FLAMESHEET night {name}: eye {eye.y - g.SurfaceHeight(eye.x, eye.z):0.0} m over its ground, rise on the line {Rise(g, eye, at + Vector3.up * 0.3f):0.00} m");
                     }
                     views[k].gameObject.SetActive(false);
@@ -342,8 +345,8 @@ namespace GE.Survival.FireScene.EditorTools
         {
             foreach (var rd in v.GetComponentsInChildren<Renderer>(true))
             {
-                bool smoke = rd.name.Contains("Smoke") || rd.name.Contains("Steam");
-                rd.enabled = part == "all" || (part == "smoke" && smoke) || (part == "flame" && !smoke);
+                bool smoke = rd.name.Contains("Smoke") || rd.name.Contains("Steam"), glow = rd.name == "Glow";
+                rd.enabled = part == "all" || (part == "smoke" && smoke) || (part == "glow" && glow) || (part == "flame" && !smoke && !glow);
             }
             if (v.Lamp) v.Lamp.enabled = (part == "all" || part == "light") && v.Lamp.intensity > 0.01f;
         }
