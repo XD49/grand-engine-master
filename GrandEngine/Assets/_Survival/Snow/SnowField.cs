@@ -339,36 +339,43 @@ namespace GE.Survival.Snow
         void SupplyLine(int z, bool last)
         {
             var d = Drift;
-            if (upX) { bandSum = 0f; bandPoints = 0; BandX(z, -ssx, SumBand); supX[z] = bandSum / (K * K); }
-            if (upZ) for (int x = z; x < d.Nx && (x == z || last); x++) { bandSum = 0f; bandPoints = 0; BandZ(x, -ssz, SumBand); supZ[x] = bandSum / (K * K); }
+            if (upX) { bandSum = 0f; bandPoints = 0; BandX(z, -ssx, SumBandF); supX[z] = bandSum / (K * K); }
+            if (upZ) for (int x = z; x < d.Nx && (x == z || last); x++) { bandSum = 0f; bandPoints = 0; BandZ(x, -ssz, SumBandF); supZ[x] = bandSum / (K * K); }
         }
 
         // write: take what came in from the upwind band (by shares of what each cell holds), spread what went out over the downwind band
         void EdgeLine(int z, bool last)
         {
             var d = Drift;
-            if (d.StepInX && d.InX[z] > 0f) Take(d.InX[z], f => BandX(z, -ssx, f));
-            if (d.OutX[z] > 0f) Give(d.OutX[z], f => BandX(z, ssx, f));
+            if (d.StepInX && d.InX[z] > 0f) Take(d.InX[z], true, z, -ssx);
+            if (d.OutX[z] > 0f) Give(d.OutX[z], true, z, ssx);
             for (int x = z; x < d.Nx && (x == z || last); x++)
             {
-                if (d.StepInZ && d.InZ[x] > 0f) Take(d.InZ[x], f => BandZ(x, -ssz, f));
-                if (d.OutZ[x] > 0f) Give(d.OutZ[x], f => BandZ(x, ssz, f));
+                if (d.StepInZ && d.InZ[x] > 0f) Take(d.InZ[x], false, x, -ssz);
+                if (d.OutZ[x] > 0f) Give(d.OutZ[x], false, x, ssz);
             }
         }
+        // PERF-1 (e): the band walks take cached delegates, not new closures each row (they allocated every frame in wind)
+        System.Action<int, int> sumBandF, takeF, giveF; float takeShare, giveEach;
+        System.Action<int, int> SumBandF => sumBandF ?? (sumBandF = SumBand);
+        void Band(bool xAxis, int k, int side, System.Action<int, int> f) { if (xAxis) BandX(k, side, f); else BandZ(k, side, f); }
         // amount: m of depth of one drift cell (x K x K points of snow)
-        void Take(float amount, System.Action<System.Action<int, int>> cells)
+        void Take(float amount, bool xAxis, int k, int side)
         {
             float mass = amount * K * K;
-            bandSum = 0f; bandPoints = 0; cells(SumBand);
+            bandSum = 0f; bandPoints = 0; Band(xAxis, k, side, SumBandF);
             if (bandSum <= 0f) { Shortfall += amount; return; }
-            float share = Mathf.Min(1f, mass / bandSum); if (mass > bandSum) Shortfall += (mass - bandSum) / (K * K);
-            cells((lx, lz) => { float m = LooseSum(lx, lz, out int c); if (m > 0f && c > 0) AddToCell(lx, lz, -m / c * share, true); });
+            takeShare = Mathf.Min(1f, mass / bandSum); if (mass > bandSum) Shortfall += (mass - bandSum) / (K * K);
+            if (takeF == null) takeF = (lx, lz) => { float m = LooseSum(lx, lz, out int c); if (m > 0f && c > 0) AddToCell(lx, lz, -m / c * takeShare, true); };
+            Band(xAxis, k, side, takeF);
         }
-        void Give(float amount, System.Action<System.Action<int, int>> cells)
+        void Give(float amount, bool xAxis, int k, int side)
         {
-            bandSum = 0f; bandPoints = 0; cells(SumBand);
+            bandSum = 0f; bandPoints = 0; Band(xAxis, k, side, SumBandF);
             if (bandPoints == 0) { Shortfall += amount; return; }
-            float each = amount * K * K / bandPoints; cells((lx, lz) => AddToCell(lx, lz, each, true));
+            giveEach = amount * K * K / bandPoints;
+            if (giveF == null) giveF = (lx, lz) => AddToCell(lx, lz, giveEach, true);
+            Band(xAxis, k, side, giveF);
         }
 
         // ---- feet, shovel, fire (the layer, at once) ----

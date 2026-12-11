@@ -393,6 +393,11 @@ namespace GE.Survival.Snow
             return t;
         }
         static string Deg(float c) => (c < -0.5f ? "−" : "") + Mathf.Abs(Mathf.RoundToInt(c)) + "°";
+        // PERF-1 (e): each line is rebuilt only when something it shows has changed (it allocated ~62 KB a frame). The keys are
+        // conservative: a number shown rounded to whole units keys on floor(x * 2), which steps at every point where any
+        // rounding could flip, so the text is always what the old code would have written this frame.
+        (int, int, bool, int, int, bool, string) bigKey; (int, int) signsKey; (int, bool, int, int, string, float, int, int, string) infoKey;
+        bool hudBuilt; static int K2(float x) => Mathf.FloorToInt(x * 2f);
         void Hud()
         {
             if (!big) return;
@@ -400,15 +405,36 @@ namespace GE.Survival.Snow
             // SNOW-UI-1: the shown number is the few seconds' average, held against flicker at the half degree
             shownFelt = shownFelt == int.MinValue ? Mathf.RoundToInt(smoothFelt) : SnowHud.Hold(shownFelt, smoothFelt, hs.holdBand);
             var cam = valley.Camera ? valley.Camera.Cam : null; float view = cam ? cam.transform.eulerAngles.y : valley.Player.transform.eulerAngles.y;
-            string wind = hs.showWind ? "   <size=20>" + SnowHud.Wind(hs, avgOpen.Value, avgHere.Value, SnowHud.From(WindDeg, view)) + "</size>" : "";
-            big.text = "feels like " + Deg(shownFelt) + (tr > th ? "  ↑" : tr < -th ? "  ↓" : "") + wind;
-            var s = new System.Text.StringBuilder();
-            // ° is only ever a temperature now; the wind's way is said in words, and shelter shows as wind before -> after
-            if (r.ChillC > 1f) s.Append("wind chill −").Append(Mathf.RoundToInt(r.ChillC)).Append("°   ");
-            if (r.HeatC > 0.5f) s.Append("fire +").Append(Mathf.RoundToInt(r.HeatC)).Append("°   ");
-            signs.text = s.ToString();
-            info.text = $"{WeatherLabel()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {valley.Player.SnowHere * 100f:0} cm" + (valley.Player.CrustHere >= 0.01f ? $" on {valley.Player.CrustHere * 100f:0} cm crust" : "")
-                + (string.IsNullOrEmpty(valley.Player.MoveNote) ? "" : "\n" + valley.Player.MoveNote); // MOVE-LOAD: why you are slow, its own line
+            float open = avgOpen.Value, here = avgHere.Value; string from = hs.showWind ? SnowHud.From(WindDeg, view) : null; // From returns literals
+            var bk = (shownFelt, tr > th ? 1 : tr < -th ? -1 : 0, hs.showWind, open < hs.calmMs ? int.MinValue : K2(open), K2(here),
+                      open - here >= Mathf.Max(hs.shelterShowMs, hs.shelterShowShare * open), from);
+            if (!hudBuilt || !bk.Equals(bigKey))
+            {
+                bigKey = bk;
+                string wind = hs.showWind ? "   <size=20>" + SnowHud.Wind(hs, open, here, from) + "</size>" : "";
+                big.text = "feels like " + Deg(shownFelt) + (tr > th ? "  ↑" : tr < -th ? "  ↓" : "") + wind;
+            }
+            var sk = (r.ChillC > 1f ? K2(r.ChillC) : int.MinValue, r.HeatC > 0.5f ? K2(r.HeatC) : int.MinValue);
+            if (!hudBuilt || !sk.Equals(signsKey))
+            {
+                signsKey = sk;
+                var s = new System.Text.StringBuilder();
+                // ° is only ever a temperature now; the wind's way is said in words, and shelter shows as wind before -> after
+                if (r.ChillC > 1f) s.Append("wind chill −").Append(Mathf.RoundToInt(r.ChillC)).Append("°   ");
+                if (r.HeatC > 0.5f) s.Append("fire +").Append(Mathf.RoundToInt(r.HeatC)).Append("°   ");
+                signs.text = s.ToString();
+            }
+            var pl = valley.Player; float wms = Weather.WindMs;
+            var ik = ((int)Weather.Kind, Mathf.Abs(Weather.WindAdd) < 0.05f, K2(wms) * 4 + (wms >= 8f ? 3 : wms >= 4f ? 2 : wms >= 1.5f ? 1 : 0), K2(r.AirC), ExtraInfo,
+                      TimeScale, K2(pl.SnowHere * 100f), pl.CrustHere >= 0.01f ? K2(pl.CrustHere * 100f) : int.MinValue, pl.MoveNote);
+            if (!hudBuilt || !ik.Equals(infoKey))
+            {
+                infoKey = ik;
+                info.text = $"{WeatherLabel()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {pl.SnowHere * 100f:0} cm"
+                    + (pl.CrustHere >= 0.01f ? $" on {pl.CrustHere * 100f:0} cm crust" : "")
+                    + (string.IsNullOrEmpty(pl.MoveNote) ? "" : "\n" + pl.MoveNote); // MOVE-LOAD: why you are slow, its own line
+            }
+            hudBuilt = true;
         }
 
         // S0-FIRE JOB 3: the weather line tells the truth. A scene can add wind on top of the preset (Survival_Fire's rising wind),
