@@ -267,11 +267,18 @@ namespace GE.Survival.Snow
         }
 
         // 0..1: how much of the wind is blocked upwind of a body standing here (rays against the ground and the wall)
-        public float ShelterAt(Vector3 feet) => ShelterAt(feet, 1f);
-        public float ShelterAt(Vector3 feet, float tall)
+        // FIRESHELTER: the one-point form is the FIRE's (its only caller): rays at campfire height, so a knee-high wall shelters it.
+        public float ShelterAt(Vector3 fireGround) => FireShelterAt(fireGround);
+        public float FireShelterAt(Vector3 fireGround) => Rays(settings.felt, bound, fireGround, WindToward, settings.felt.fireRayLowM, settings.felt.fireRayHighM, WallCollider);
+        // a body: rays at its knee and chest (x tall = its height / 1.8 m), as the felt cold has always read them
+        public float ShelterAt(Vector3 feet, float tall) => Rays(settings.felt, bound, feet, WindToward, settings.felt.bodyRayLowM * tall, settings.felt.bodyRayHighM * tall, WallCollider);
+
+        // the shelter rule (pure; tested): a fan of rays upwind at two heights; a ray that meets the ground (snow) or the wall
+        // close by shelters more; the high ray counts fully, the low one 0.6
+        public static float Rays(FeltSettings f, GroundData g, Vector3 at, Vector2 windToward, float lowH, float highH, Collider wall)
         {
-            var f = settings.felt; var g = bound; if (g == null) return 0f;
-            var up = WindToward; var back = new Vector3(-up.x, 0f, -up.y); float sum = 0f; int n = Mathf.Max(1, f.rays);
+            if (g == null) return 0f;
+            var back = new Vector3(-windToward.x, 0f, -windToward.y); float sum = 0f; int n = Mathf.Max(1, f.rays);
             for (int r = 0; r < n; r++)
             {
                 float a = n == 1 ? 0f : Mathf.Lerp(-f.raySpreadDeg, f.raySpreadDeg, r / (float)(n - 1));
@@ -279,14 +286,13 @@ namespace GE.Survival.Snow
                 float best = 0f;
                 for (int hi = 0; hi < 2; hi++)
                 {
-                    float h = (hi == 0 ? 0.5f : 1.3f) * tall;
-                    var o = feet + Vector3.up * h; float hit = -1f;
+                    var o = at + Vector3.up * (hi == 0 ? lowH : highH); float hit = -1f;
                     for (float d = 0.5f; d <= f.rayReach; d += 0.5f)
                     {
                         var q = o + dir * d; if (!g.Contains(q.x, q.z)) break;
                         if (g.SurfaceHeight(q.x, q.z) > q.y) { hit = d; break; }
                     }
-                    if (WallCollider && WallCollider.Raycast(new Ray(o, dir), out var rh, f.rayReach) && (hit < 0f || rh.distance < hit)) hit = rh.distance;
+                    if (wall && wall.Raycast(new Ray(o, dir), out var rh, f.rayReach) && (hit < 0f || rh.distance < hit)) hit = rh.distance;
                     if (hit >= 0f) best = Mathf.Max(best, Mathf.Sqrt(1f - hit / f.rayReach) * (hi == 1 ? 1f : 0.6f));
                 }
                 sum += best;
