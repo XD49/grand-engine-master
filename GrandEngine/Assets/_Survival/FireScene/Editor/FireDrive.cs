@@ -377,7 +377,7 @@ namespace GE.Survival.FireScene.EditorTools
             Expect(dig.Tool == Dig2Tool.Shovel, "key 1 picks the shovel in Survival_Fire");
             extra = () => $"wall {g.SurfaceHeight(wallAt.x, wallAt.y) - fireTop:+0.00;-0.00} m over the fire's ground; shelter {fire.Shelter:0.00}; wind at the fire {fire.B.WindAtFire:0.0} m/s";
             int scoops = 0; float moved0 = dig.SnowMoved;
-            for (int k = 0; k < 26 && fire.Shelter < 0.45f; k++)
+            for (int k = 0; k < 26 && fire.Shelter < Mathf.Min(0.95f, shelter0 + 0.2f); k++) // build until the wall adds its own shelter (the fire may already sit in a hollow)
             {
                 // fresh snow to the side of the stand (a quarter turn to the wall, not a half turn: the throw must face the wall)
                 var sc = stand + side * (k % 2 == 0 ? 1.6f : -1.6f) * (1f + (k / 4) * 0.35f) - wind * ((k / 2) % 2) * 0.5f;

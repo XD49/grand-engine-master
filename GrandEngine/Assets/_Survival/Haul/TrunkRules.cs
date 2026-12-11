@@ -164,13 +164,13 @@ namespace GE.Survival.Haul
                 {
                     // a taut pull: the trunk follows at what the person can give (and keeps any motion of its own across the pull,
                     // so a trunk dragged along a slope steeper than its kinetic angle drifts down while you pull: the creep).
-                    // A still trunk first needs its static friction overcome.
+                    // A still trunk first needs its static friction overcome; a moving one stops where its pull passes maxPullN (TRUNK5).
                     float need = moving ? r.NeedN : r.NeedN + gkg * G * r.Mu * (s.staticFactor - 1f) * cos;
                     float can = need > s.maxPullN ? 0f : Mathf.Min(s.pullTopMs, s.pullPowerW / Mathf.Max(1f, need));
                     // the slack is taken up eased (over catchUpS), never in one step: the trunk does not outrun the body
                     float bodyAlong = t.HasBody ? Mathf.Max(0f, Vector2.Dot(b - t.BodyPrev, u) / dt) : 0f;
                     float closing = Mathf.Max(along, Mathf.Min(can, bodyAlong + (dist - s.reachM) / Mathf.Max(dt, s.catchUpS)));
-                    if (need > s.maxPullN && along <= 0.01f) { r.State = TrunkState.Stuck; r.PullN = s.maxPullN; closing = 0f; t.StuckT += dt; }
+                    if (need > s.maxPullN) { r.State = TrunkState.Stuck; r.PullN = s.maxPullN; closing = 0f; t.StuckT += dt; }
                     else if (closing > along + 1e-3f || r.NeedN >= s.slackShare * flatNeed) { r.PullN = Mathf.Max(0f, need); r.State = TrunkState.Pulled; } // keeping it going takes force: pulling
                     else r.State = TrunkState.Slack; // it comes by itself
                     vel = u * closing + (vel - u * along);

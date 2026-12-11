@@ -113,6 +113,21 @@ namespace GE.Survival.Haul.Tests
             Assert.IsTrue(ok, sb.ToString());
         }
 
+        // TRUNK5: a trunk already moving still needs no more than the person can pull. 228 kg comes along a packed trail
+        // (155 N) and then meets 40 cm powder (321 N kinetic, more than 270 N): it stops there, it does not plough on at 321 N.
+        [Test]
+        public void AMovingTrunkStopsWhereThePullPassesTheMost()
+        {
+            var s = S; int n = 121; var g = new GroundData(new Vector2(-30f, -30f), n, n, 0.5f);
+            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { float x = -30f + i * 0.5f; bool powder = x >= 2f; g.SetGenerated(i, j, 0f, powder ? 0.4f : 0.3f, GroundKind.FrozenSoil); g.SetGeneratedPacked(i, j, powder ? 0f : 0.3f); }
+            var t = Lying(g, new Vector2(-4f, 0f), Vector2.right, 4.5f, 0.2f);
+            var r = Drag(g, ref t, Vector2.right, 0.75f, 4f, out float went);
+            Assert.AreEqual(TrunkState.Pulled, r.State, "it comes along the trail"); Assert.Greater(went, 1.0f);
+            r = Drag(g, ref t, Vector2.right, 0.75f, 20f, out _);
+            Assert.AreEqual(TrunkState.Stuck, r.State, $"in the powder it needs {r.NeedN:0} N: stuck");
+            Assert.Less(t.Head.x, 3.5f, "it stopped near the powder's edge");
+        }
+
         // an end never outruns the puller: a body jumping 2 m in one step, a 0.5 m height step on the way: the ends move at most
         // the pull's top speed (flat ground below the friction angle: the slide rule allows nothing more) and climb at most easeYMs
         [Test]

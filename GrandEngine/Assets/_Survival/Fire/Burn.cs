@@ -12,6 +12,7 @@ namespace GE.Survival.Fire
     public struct FuelPiece
     {
         public float Kg, Water, Cm, OilL; public bool Lit;
+        public float Warm, LitS; // burn-seconds a thick piece has sat in a fire hot enough to catch it slowly; burn-seconds since it caught
         public float Wet => Kg > 0f ? Water / Kg : 0f;
         public static FuelPiece Wood(float kg, float cm, float wet) => new FuelPiece { Kg = kg, Cm = cm, Water = kg * wet };
     }
@@ -154,10 +155,19 @@ namespace GE.Survival.Fire
                 }
                 if (pool > 0f && !HasBase) p.Water += s.poolWetPerS * pool * p.Kg * dt; // the meltwater soaks it from below
 
-                if (!p.Lit && (p.Wet <= s.burnWet || p.OilL > 0f) && Kw + CoalKw(s, windAt) >= s.igniteKwPerCm * Mathf.Max(0.05f, p.Cm) * (p.OilL > 0f ? 0.25f : 1f)) p.Lit = true;
+                float have = Kw + CoalKw(s, windAt), full = s.igniteKwPerCm * Mathf.Max(0.05f, p.Cm) * (p.OilL > 0f ? 0.25f : 1f), need = Need(s, p);
+                if (!p.Lit && (p.Wet <= s.burnWet || p.OilL > 0f))
+                {
+                    if (have >= full) p.Lit = true;
+                    else if (have >= need) { p.Warm += dt * clock; if (p.Warm >= s.thickCatchS) p.Lit = true; } // a thick piece on an established fire: it catches, slowly
+                    else p.Warm = 0f;
+                }
+                // a lit piece goes out when the fire can no longer keep it (after one output lag, so fresh kindling is not put out): a charred piece, it can be lit again
+                if (p.Lit && p.OilL <= 0f && p.LitS > s.lagS && have < s.keepShare * need) { p.Lit = false; p.Warm = 0f; }
                 if (p.Lit && p.Wet >= s.smotherWet && p.OilL <= 0f) p.Lit = false; // smothered
                 if (p.Lit && p.Wet > s.burnWet && p.OilL <= 0f && Kw + CoalKw(s, windAt) < s.deadKw) p.Lit = false; // a damp piece goes out in a fire too cold to keep it
 
+                if (p.Lit) p.LitS += dt * clock; else p.LitS = 0f;
                 if (p.Lit)
                 {
                     anyLit = true;
@@ -208,6 +218,9 @@ namespace GE.Survival.Fire
             Fading = WhyFading(s, target);
         }
 
+        // the output a piece needs to catch: grows with thickness, but stops at an established fire (a round on a good bed of coals catches, slowly)
+        public static float Need(BurnSettings s, FuelPiece p) =>
+            p.OilL > 0f ? s.igniteKwPerCm * Mathf.Max(0.05f, p.Cm) * 0.25f : Mathf.Min(s.igniteKwPerCm * Mathf.Max(0.05f, p.Cm), s.thickCatchKw);
         float CoalKw(BurnSettings s, float windAt) => CoalsKg * s.coalBurnPerS * (1f + s.coalAirPerMs * windAt) * s.coalKjPerKg;
 
         void MeltSnow(BurnSettings s, float dt, IFireSnow snow, float area, float depth)

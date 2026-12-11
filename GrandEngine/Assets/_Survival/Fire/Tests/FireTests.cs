@@ -203,7 +203,8 @@ namespace GE.Survival.Fire.Tests
             Assert.AreEqual(48f, b.BurnedKg / a.BurnedKg, 0.5f, "its wood goes 48x faster");
 
             var piece = new Burn(Vector2.zero, true); piece.Add(Tinder); piece.Add(FuelPiece.Wood(2f, 8f, 0.12f)); int mm = 1; piece.Strike(fast, ref mm, Calm);
-            float t = 0f; while (piece.Pieces.Count > 0 && t < 3600f) { piece.Step(fast, 5f, new FireWeather(0f)); piece.Kw = Mathf.Max(piece.Kw, 12f); t += 5f; }
+            // the fire held at 12 kW (every 0.1 s: on x48 a 5 s step lets the output fall to what the lone log gives, and it would go out)
+            float t = 0f; while (piece.Pieces.Count > 0 && t < 3600f) { piece.Kw = Mathf.Max(piece.Kw, 12f); piece.Step(fast, 0.1f, new FireWeather(0f)); t += 0.1f; }
             Debug.Log($"FIRE a 2 kg 8 cm log in a 12 kW fire on x48: gone in {t / 60f:0.0} game min");
             Assert.Less(t, 3600f, "a log burns through within a game hour on x48");
         }
@@ -216,11 +217,30 @@ namespace GE.Survival.Fire.Tests
             var round = FuelPiece.Wood(15f, 40f, 0.12f);
             var bare = new Burn(Vector2.zero, true); bare.Add(round); int m = 2;
             Assert.AreEqual(Burn.LightResult.NoDryTinder, bare.Strike(S, ref m, Calm), "a match does not light a round");
-            foreach (var (kw, catches) in new[] { (1f, false), (5f, false), (15f, false), (30f, true) })
+            // Lead call 12-11: embers and a small fire never; a steady fire catches it after a while (thickCatchS); a big one at once
+            foreach (var (kw, minS, maxS) in new[] { (1f, -1f, -1f), (5f, -1f, -1f), (7f, -1f, -1f), (12f, 30f, 120f), (30f, 0f, 1f) })
             {
-                var f = new Burn(Vector2.zero, true); f.Add(round); f.Kw = kw; f.CoalsKg = 0.3f; f.Step(S, 0.1f, Calm);
-                Assert.AreEqual(catches, f.Pieces[0].Lit, $"a round on a {kw} kW fire {(catches ? "catches" : "does not catch")}");
+                var f = new Burn(Vector2.zero, true); f.Add(round); float t = 0f, caught = -1f;
+                for (; t < 600f && caught < 0f; t += 0.5f) { f.Kw = kw; f.CoalsKg = 0.3f; f.Step(S, 0.5f, Calm); if (f.Pieces[0].Lit) caught = t + 0.5f; }
+                if (minS < 0f) Assert.Less(caught, 0f, $"a round on a {kw} kW fire does not catch in 10 min");
+                else Assert.That(caught, Is.InRange(minS, maxS), $"a round on a {kw} kW fire catches after {caught} s");
             }
+        }
+
+        // Lead call 12-11: a lit piece goes out when the fire can no longer keep it; it stays as charred wood that can be lit again,
+        // and a fire with nothing lit and no coals is Dead (no "Ember 0 kW, round burning" for an hour)
+        [Test]
+        public void ARoundGoesOutWhenTheFireCannotKeepIt()
+        {
+            var f = new Burn(Vector2.zero, true); var r = FuelPiece.Wood(15f, 40f, 0.12f); r.Lit = true; r.LitS = 999f; f.Add(r);
+            var q = f.Pieces[0]; q.Lit = true; q.LitS = 999f; f.Pieces[0] = q; f.Kw = 1f;
+            Seconds(f, 120f, Calm);
+            Assert.AreEqual(1, f.Pieces.Count); Assert.IsFalse(f.Pieces[0].Lit, "the round went out");
+            Assert.Greater(f.Pieces[0].Kg, 14f, "with its wood left");
+            for (int k = 0; k < 600 && f.Alive; k++) f.Step(S, 5f, Calm);
+            Assert.AreEqual(FireSize.Dead, f.Size, "nothing lit, no coals: Dead");
+            f.Kw = 30f; f.CoalsKg = 0.5f; f.Step(S, 0.5f, Calm);
+            Assert.IsTrue(f.Pieces[0].Lit, "the charred round lights again in a big fire");
         }
 
         // a big fire: the campfire with 3 more logs, burning 20 min in calm
