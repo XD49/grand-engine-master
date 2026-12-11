@@ -265,6 +265,7 @@ namespace GE.Survival.FireScene
             var eye = Eye ? Eye : Camera.main; var eyePos = eye ? eye.transform.position : at + Vector3.back * 5f;
             // NIGHT-GLOW: how much the air (snowfall, fog) eats at 40 m; the flame shader then stops letting the fog through past 12 m
             float dayness = Dayness(), scatter = Mathf.Clamp01((0.56f - Fog40()) / 0.43f) * (1f - dayness); mpb.SetFloat(ScatterId, scatter);   // calm 0, snowfall and blizzard 1; by day 0 (as before)
+            FlakeFire(at, eyePos, dayness, kwp, H, look.Glow);
             for (int k = 0; k < MaxTongues; k++)
             {
                 bool on = k < want;
@@ -445,6 +446,24 @@ namespace GE.Survival.FireScene
             for (int k = 0; k < stand.Count; k++) { var p = stand[k]; p.Kg = woodKg / Mathf.Max(1, pieces); p.Water = wet * p.Kg; stand[k] = p; }
             return stand;
         }
+
+        // NIGHT-FLAKES: the nearest fire to the eye lights the falling snow round it (Flake.shader reads these globals). One fire a
+        // frame: the first Show of a frame takes it, a nearer fire's Show takes it over. By night only; reach 3 m (embers) to 8 m (Big).
+        static readonly int FlakeFireId = Shader.PropertyToID("_GE_FlakeFire"), FlakeFireColorId = Shader.PropertyToID("_GE_FlakeFireColor");
+        static readonly Color FireOnFlake = new Color(1f, 0.55f, 0.25f);
+        static FireView flakeOwner; static int flakeFrame = -1; static float flakeD;
+        void FlakeFire(Vector3 at, Vector3 eyePos, float day, float kw, float H, float glow)
+        {
+            float d = Vector3.Distance(at, eyePos);
+            if (Time.frameCount != flakeFrame) { flakeFrame = Time.frameCount; flakeD = float.MaxValue; }
+            if (d > flakeD) return;
+            flakeD = d; flakeOwner = this;
+            float k = Mathf.Min(kw, 40f), s = (1f - day) * (H > 0.03f ? Mathf.Sqrt(k / 14f) : 0.3f * Mathf.Clamp01(glow));
+            float reach = H > 0.03f ? 3f + 5f * Mathf.Sqrt(k / 40f) : 3f;
+            Shader.SetGlobalVector(FlakeFireId, new Vector4(at.x, at.y + 0.5f, at.z, s > 0.001f ? reach : 0f));
+            Shader.SetGlobalColor(FlakeFireColorId, FireOnFlake * (0.9f * s));
+        }
+        void OnDisable() { if (flakeOwner == this) { flakeOwner = null; Shader.SetGlobalVector(FlakeFireId, Vector4.zero); } }
 
         void OnDestroy()
         {

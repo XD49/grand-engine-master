@@ -22,3 +22,26 @@ Only `SnowRig.MakeFlakes` and the flake light, plus the FlameSheet `-flameSet fl
 - **Day near blobs are gone too.** That is a day look change, but only for flakes within 1.5 m of the eye. The far day look is unchanged.
 - **Soft blobs between 1.5 and about 3 m are still there**, smaller, and at night now dim.
 - **The tint changes for all cameras in a frame** (one material), which is fine with one view camera.
+
+## Pass 2 (Lead: firelight on flakes the cheap way, blizzard a step up)
+- **Flake.shader (new, Snow/Resources).**
+  - Unlit, alpha-blended and fogged. The near fade (1.5 m to 0.4 m) is now in the shader.
+  - It adds orange to a flake by its distance from one fire: (1 - d/reach)^2.
+  - Inputs are two shader globals, `_GE_FlakeFire` (position and reach) and `_GE_FlakeFireColor`.
+- **FireView** sets those globals for the fire nearest the eye, once a frame (a nearer fire's Show takes over).
+  - Reach is 3 m (embers) to 8 m (Big): Steady about 6 m.
+  - The colour is (1, 0.55, 0.25) x 0.9 x sqrt(kW/14), at night only.
+  - A fire that turns off gives the light up.
+- **Blizzard at night:** 3x the air (FlakeNightBlizzard). Snowfall stays at 2.2x.
+- **The fog trap:** one comment line where the fog colour is read.
+- **Two fires would cost** one more pair of globals, plus one more distance and add per flake pixel (a few ALU). On the CPU it is the same one-a-frame set. N fires would be a small array.
+- **Cost:** FireView.Show 0.032 ms a call (0.035 before; within noise), 0 bytes. LightFlakes 0.09 us.
+- **Checks:** suite 895 of 896 passed (0 failed), ONE check PASSED (p99 1.87 ms), PerfCheck PASSED.
+- **Sheet rows:** night snowfall Steady at 10 m and at 3 m, snowfall without a fire, blizzard with and without a fire, and day with and without a fire. Each is before and after.
+
+### Cons (pass 2)
+- **The firelit flakes are subtle.** Within about 6 m of a Steady fire, flakes turn warm cream-orange. But the flake box (40 x 40 m round the eye) puts few flakes in that sphere, so at 10 m it is a scatter of warm specks, not a lit curtain. It does not yet "carry a night storm near home".
+  - Next steps would be a stronger add, a linear fall-off, a longer reach, or more flakes near the eye.
+- **The blizzard at 3x still reads as faint grey streaks**, far quieter than before. In the stills it is barely different from 2.2x.
+- **One fire only.** A second fire nearer the eye takes the light, so the farther fire's flakes go dark.
+- **My sheet tool had a bug, now fixed.** The scene's own home fire took the light in the frame of each shot, so the first pass-2 stills showed no firelight. In the game, rendering happens after every fire has updated, so the game code was not affected.

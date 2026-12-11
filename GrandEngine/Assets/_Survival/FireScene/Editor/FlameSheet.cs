@@ -272,9 +272,20 @@ namespace GE.Survival.FireScene.EditorTools
                     float kw = fire.Kw, coals = fire.CoalsKg; fire.Step(B, 1e-4f, fw); fire.Kw = kw; fire.CoalsKg = coals;
                     Show(fire, view, at, one, Time.deltaTime); yield return null;
                 }
+                Show(fire, view, at, one, 0f);   // this fire lights the flakes in this shot (the scene's own fire may have taken this frame first)
                 Shot($"flakes_{when}_fire", eye, at + new Vector3(0f, 0.8f, 0f), cam);
                 var away = eye + (eye - at).normalized * 10f; away.y = eye.y - 0.5f;
+                Show(fire, view, at, one, 0f);   // this fire lights the flakes in this shot (the scene's own fire may have taken this frame first)
                 Shot($"flakes_{when}_nofire", eye, away, cam);
+                if (when == "night_snowfall")   // the Steady fire from 3 m: the flakes round it in its light
+                {
+                    var near = at + yaw * new Vector3(0f, 0f, -3f); near.y = g.SurfaceHeight(near.x, near.z) + 1.7f;
+                    cam.transform.position = near; cam.transform.LookAt(at + new Vector3(0f, 0.8f, 0f));
+                    for (int f = 0; f < 30; f++) { Show(fire, view, at, one, Time.deltaTime); yield return null; }
+                    Show(fire, view, at, one, 0f);   // this fire lights the flakes in this shot (the scene's own fire may have taken this frame first)
+                    Shot($"flakes_{when}_fire_3m", near, at + new Vector3(0f, 0.8f, 0f), cam);
+                    cam.transform.position = eye;
+                }
             }
             view.gameObject.SetActive(false);
             // the cost of the flakes' light: LightFlakes once a frame
