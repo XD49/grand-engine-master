@@ -369,124 +369,155 @@ namespace GE.Survival.Haul.EditorTools
             if (Vector2.Distance(P(b), to) > within + 0.3f) Log($"PLAY STUCK walking: still {Vector2.Distance(P(b), to):0.0} m off after {maxS:0} s");
         }
         static IEnumerator PFace(Vector3 p, float secs) { int n = Mathf.CeilToInt(secs * 30f); for (int k = 0; k < n; k++) { LookToward(p, 0.3f, 6f); Said(); yield return null; } }
+        // ---- GATE RUN (trunk7): the what-to-do list line by line, real keys only, recorded from the Game view (HUD in) ----
+        public const string PlayFrames = "Logs/play_frames/";
+        const int PW = 1280, PH = 720, PBand = 160;
+        static int pEvery = 10, pTick, pFrame; static string pStep = "", pStepWas = null; static Texture2D pCanvas; static Color32[] pBandPx; static TrunkPlayGrabber pGrab;
+        static bool pRec; static string pStill; // pStill: save the next grab full size as reports/playtest/2026-12-11_gate/<name>.png
+        static void PStep(string s) { var c = O && O.Clock != null ? O.Clock.Face : "?"; pStep = s + "   (" + c + ")"; Log($"PLAY step {s}  clock {c}"); }
+        static void PlayEndOfFrame()
+        {
+            if (!running || !pRec || !Application.isPlaying) return;
+            pTick++; if (pTick % pEvery != 0 && pStill == null) return;
+            var shot = ScreenCapture.CaptureScreenshotAsTexture(); if (!shot) return;
+            if (shot.width != PW || shot.height != PH)
+            {
+                if (pFrame == 0) Log($"game view is {shot.width}x{shot.height}, scaled to {PW}x{PH}");
+                var rt = RenderTexture.GetTemporary(PW, PH); Graphics.Blit(shot, rt); RenderTexture.active = rt;
+                var s2 = new Texture2D(PW, PH, TextureFormat.RGB24, false); s2.ReadPixels(new Rect(0, 0, PW, PH), 0, 0); s2.Apply(); RenderTexture.active = null; RenderTexture.ReleaseTemporary(rt);
+                Object.DestroyImmediate(shot); shot = s2;
+            }
+            if (pStill != null) { var dir = "../reports/playtest/2026-12-11_gate/"; System.IO.Directory.CreateDirectory(dir); System.IO.File.WriteAllBytes(dir + pStill + ".png", shot.EncodeToPNG()); Log($"still {pStill}.png"); pStill = null; }
+            if (pTick % pEvery != 0) { Object.DestroyImmediate(shot); return; }
+            if (!pCanvas) { pCanvas = new Texture2D(PW, PH + PBand, TextureFormat.RGB24, false); pBandPx = new Color32[PW * PBand]; for (int k = 0; k < pBandPx.Length; k++) pBandPx[k] = new Color32(0, 0, 0, 255); }
+            pCanvas.SetPixels32(0, 0, PW, PBand, pBandPx); pCanvas.SetPixels32(0, PBand, PW, PH, shot.GetPixels32()); pCanvas.Apply(false); Object.DestroyImmediate(shot);
+            System.IO.File.WriteAllBytes($"{PlayFrames}f{pFrame:00000}.jpg", pCanvas.EncodeToJPG(85));
+            string cap = pStep + (pEvery > 10 ? $"   (time x{pEvery / 10 * 10 / 10}0 faster)" : "");
+            if (cap != pStepWas) { System.IO.File.AppendAllText(PlayFrames + "captions.txt", pFrame + "\t" + cap + "\n"); pStepWas = cap; }
+            pFrame++;
+        }
+        static GE.Survival.FireScene.FireRig.Lying NearestOf(System.Func<GE.Survival.FireScene.FireRig.Lying, bool> ok, Vector2 from, float within = 1e9f)
+        {
+            GE.Survival.FireScene.FireRig.Lying best = null; float bd = within; foreach (var l in F.Wood) if (ok(l)) { float d = Vector2.Distance(new Vector2(l.T.position.x, l.T.position.z), from); if (d < bd) { bd = d; best = l; } }
+            return best;
+        }
+        // walk to a lying piece, look at it, F tap: true if the hands took it
+        static IEnumerator TakeIt(GE.Survival.FireScene.FireRig.Lying l, System.Action<bool> done)
+        {
+            var at = new Vector2(l.T.position.x, l.T.position.z); yield return PWalk(at, 0.8f, 25f); yield return PFace(l.T.position, 0.35f);
+            int h0 = F.Hands.Count; yield return PTap(Key.F); bool ok = F.Hands.Count > h0;
+            if (!ok) { var tr = F.TrunkNow; if (tr && tr.Has && tr.T.Held) { Log($"PLAY STUCK F tap on a {l.Kind} took the trunk's end"); yield return PTap(Key.F); } else Log($"PLAY STUCK F tap on a {l.Kind} ({Vector2.Distance(at, P(O.Valley.Player.transform)):0.0} m) took nothing"); }
+            done(ok);
+        }
+        static IEnumerator AllIn(Vector3 fire) { yield return PFace(fire, 0.3f); while (F.Hands.Count > 0) { int h = F.Hands.Count; yield return PTap(Key.X); if (F.Hands.Count == h) { Log("PLAY STUCK X put nothing in"); break; } yield return Ticks(8); } }
         static IEnumerator TakePlay()
         {
             float give = Time.realtimeSinceStartup + 120f; while ((!O || !O.Ready || !F || !F.Ready) && Time.realtimeSinceStartup < give) yield return null;
             var o = O; var fr = F; if (!o || !o.Ready || !fr || !fr.Ready) { Log("Survival_Fire not ready"); yield break; }
-            var v = o.Valley; Keys(); var set = fr.Settings; var b = fr.B; var body = v.Player.transform; sayWas = ""; Time.captureDeltaTime = 1f / 30f; // the steps count frames: lock game time to 30 a second (no frames saved)
+            var v = o.Valley; Keys(); var set = fr.Settings; var b = fr.B; var body = v.Player.transform; sayWas = ""; Time.captureDeltaTime = 1f / 30f;
+            System.IO.Directory.CreateDirectory(PlayFrames); foreach (var f0 in System.IO.Directory.GetFiles(PlayFrames)) System.IO.File.Delete(f0);
+            pTick = 0; pFrame = 0; pStepWas = null; pEvery = 10; pStill = null; if (!pGrab) { pGrab = fr.gameObject.AddComponent<TrunkPlayGrabber>(); pGrab.OnEnd = PlayEndOfFrame; } pRec = true;
             var main = fr.Fires[0]; var fire = fr.FirePos(main); var fireXZ = new Vector2(fire.x, fire.z); var tree = fr.TreeAt; var treeXZ = new Vector2(tree.x, tree.z);
             Vector2 Xz(Vector3 q) => new Vector2(q.x, q.z);
-            float t0 = Time.time; float r0s = Time.realtimeSinceStartup; string T() => $"[{(Time.time - t0) / 60f:0.0} min, real {(Time.realtimeSinceStartup - r0s) / 60f:0.0}]";
-            Log($"PLAY start: fire {main.B.Size} {main.B.Kw:0.0} kW, matches {fr.Matches}, {fr.Wood.Count} pieces lying, tree {Vector2.Distance(fireXZ, treeXZ):0} m from the fire, wind {o.Snow.Weather.WindMs:0.0} m/s");
-            yield return Ticks(30);
+            float t0 = Time.time, r0s = Time.realtimeSinceStartup; string T() => $"[{(Time.time - t0) / 60f:0.0} min]";
+            string Fire() => $"{main.B.Size} {main.B.Kw:0.0} kW, {main.B.WoodKg:0.0} kg in it";
+            Log($"PLAY start: fire {Fire()}, matches {fr.Matches}, {fr.Wood.Count} pieces lying, tree {Vector2.Distance(fireXZ, treeXZ):0} m, wind {o.Snow.Weather.WindMs:0.0} m/s");
+            PStep("start: a fire in embers"); yield return Ticks(45);
 
-            // 1. fell: walk to the tree, hold F
-            yield return PWalk(treeXZ, 1.6f, 40f); yield return PFace(tree + Vector3.up, 0.6f);
+            // 1. feed the fire from the dry pile before you leave it: twigs, then 2 logs (embers catch dry twigs; C only if it is dead)
+            PStep("1  feed the fire from the dry pile: twigs, then 2 logs");
+            for (int k = 0; k < 6 && fr.Hands.Count < set.handsHold; k++) { var l = NearestOf(q => q.Kind == "twig" && q.P.Wet <= b.burnWet, fireXZ, 6f); if (l == null) break; bool ok = false; yield return TakeIt(l, r => ok = r); if (!ok) break; }
+            int fedTw = fr.Hands.Count; yield return PWalk(fireXZ, 1.3f, 20f); yield return AllIn(fire); yield return Ticks(60);
+            if (main.B.Kw < 0.3f && fr.Matches > 0) { yield return PTap(Key.C); yield return Ticks(60); }
+            for (int k = 0; k < 4 && fr.Hands.Count < 2; k++) { var l = NearestOf(q => q.Kind == "log" && q.P.Wet <= b.burnWet, fireXZ, 6f); if (l == null) break; bool ok = false; yield return TakeIt(l, r => ok = r); if (!ok) break; }
+            int fedLg = fr.Hands.Count; yield return PWalk(fireXZ, 1.3f, 20f); yield return AllIn(fire); yield return Ticks(90);
+            Log($"PLAY {T()} 1 fed {fedTw} dry twigs + {fedLg} logs from the pile: {Fire()}, matches {fr.Matches}");
+
+            // 2. fell
+            PStep("2  walk to the dead tree, hold F: the axe"); yield return PWalk(treeXZ, 1.6f, 60f); yield return PFace(tree + Vector3.up, 0.6f);
             keys.Add(Key.F); for (int k = 0; k < 30 * 20 && !fr.TreeDown; k++) { Said(); yield return null; } keys.Remove(Key.F); yield return Ticks(10);
-            Log($"PLAY {T()} 1 fell: down {fr.TreeDown} after {fr.Chops} blows");
-            if (!fr.TreeDown) { Log("PLAY STUCK the tree did not fall from F held"); yield break; }
+            Log($"PLAY {T()} 2 fell: down {fr.TreeDown} after {fr.Chops} blows; the fire {Fire()}");
+            if (!fr.TreeDown) { Log("PLAY STUCK the tree did not fall"); pRec = false; yield break; }
             var tr = fr.TrunkNow;
-
-            // 2. cut a round: hold F at the top end
             bool headNear = Vector2.Distance(Xz(tr.T.Head), fireXZ) < Vector2.Distance(Xz(tr.T.Tail), fireXZ);
-            Vector3 Top() => headNear ? tr.T.Tail : tr.T.Head;
-            var axis = (Xz(Top()) - Xz(headNear ? tr.T.Head : tr.T.Tail)).normalized; var side = new Vector2(-axis.y, axis.x);
-            yield return PWalk(Xz(Top()) - axis * 0.6f + side * 0.9f, 0.4f, 25f); yield return PFace(Top(), 0.6f);
-            int r0 = Rounds(); keys.Add(Key.F); for (int k = 0; k < 30 * 10 && Rounds() == r0; k++) { Said(); yield return null; } keys.Remove(Key.F); yield return Ticks(10);
-            Log($"PLAY {T()} 2 cut a round: rounds lying {Rounds()}");
-            if (Rounds() == r0) Log("PLAY STUCK no round came off from F held at the top end");
+            Vector3 Top() => headNear ? tr.T.Tail : tr.T.Head; Vector3 Butt() => headNear ? tr.T.Head : tr.T.Tail;
 
-            // 2b. the ember dies while you fell (no wood on it): dry kindling first. The dry twigs and branches fell by the tree.
-            Log($"PLAY {T()} 2b the fire meanwhile: {main.B.Size} {main.B.Kw:0.0} kW");
-            int fed = 0; GE.Survival.FireScene.FireRig.Lying rd = null; float bd;
-            for (int pass = 0; pass < 8 && fr.Hands.Count < set.handsHold; pass++)
+            // 3. cut a round at the thin end (empty hands at the trunk: always a round off)
+            PStep("3  at the trunk's thin end, hold F: a round off");
+            var axis = (Xz(Top()) - Xz(Butt())).normalized; var side = new Vector2(-axis.y, axis.x);
+            int r0 = Rounds(); yield return PWalk(Xz(Top()) - axis * 0.6f + side * 1.4f, 0.6f, 40f); yield return PFace(Top(), 0.5f);
+            keys.Add(Key.F); for (int k = 0; k < 30 * 10 && Rounds() == r0; k++) { Said(); yield return null; } keys.Remove(Key.F); yield return Ticks(15);
+            var rd = NearestOf(q => q.Kind == "round", P(body), 4f);
+            Log($"PLAY {T()} 3 rounds lying {Rounds()}, the new one {(rd != null ? Vector2.Distance(Xz(rd.T.position), P(body)).ToString("0.0") + " m from the player" : "not found")}");
+
+            // 4. tap F on the round to lift it, hold F: set down and split
+            PStep("4  tap F on the round to lift it, then hold F: split into logs");
+            if (rd != null)
             {
-                GE.Survival.FireScene.FireRig.Lying best = null; bd = 1e9f;
-                foreach (var l in fr.Wood) if ((l.Kind == "twig" || l.Kind == "branch") && l.P.Wet <= b.burnWet) { float d = Vector2.Distance(Xz(l.T.position), P(body)); if (d < bd) { bd = d; best = l; } }
-                if (best == null) { Log("PLAY KNOW no dry twig or branch lying (the damp ones round the fire say 'damp' only once picked up)"); break; }
-                yield return PWalk(Xz(best.T.position), 0.8f, 30f); yield return PFace(best.T.position, 0.3f);
-                int h0 = fr.Hands.Count; yield return PTap(Key.F);
-                if (fr.Hands.Count == h0) Log($"PLAY STUCK F tap did not pick up a {best.Kind} {Vector2.Distance(Xz(best.T.position), P(body)):0.0} m away (trunk end {(tr.Has ? tr.EndDistance(body.position, out _) : -1f):0.0} m)");
+                bool ok = false; yield return TakeIt(rd, r => ok = r); Log($"PLAY {T()} 4 lift: holding a round {fr.HoldsRound}");
+                int l0 = Logs(); float len0 = tr.T.Length;
+                keys.Add(Key.F); for (int k = 0; k < 30 * 8 && Logs() == l0 && Mathf.Abs(tr.T.Length - len0) < 0.01f; k++) { Said(); yield return null; } keys.Remove(Key.F); yield return Ticks(15);
+                Log($"PLAY {T()} 4 hold F with the round: job {fr.LastAxeJob}, logs {l0} -> {Logs()}, trunk {len0:0.00} -> {tr.T.Length:0.00} m");
+                if (Logs() == l0) Log("PLAY STUCK line 4: lift + hold F did not split the round");
             }
-            Log($"PLAY {T()} 2b kindling in hands: {fr.Hands.Count} of {set.handsHold}");
-            { var c1 = P(body); float tw = Time.time; yield return PWalk(fireXZ, 1.4f, 70f); Log($"PLAY {T()} walked {Vector2.Distance(c1, P(body)):0.0} m to the fire in {Time.time - tw:0} s"); }
-            yield return PFace(fire, 0.3f); Log($"PLAY {T()} 5 at the fire: {main.B.Size} {main.B.Kw:0.1} kW, wood in it {main.B.WoodKg:0.00} kg");
-            while (fr.Hands.Count > 0) { int h = fr.Hands.Count; yield return PTap(Key.X); if (fr.Hands.Count == h) { Log("PLAY STUCK X did not put a piece in"); break; } fed++; }
-            yield return Ticks(30);
-            for (int k = 0; k < 4 && main.B.Size < FireSize.Small && fr.Matches > 0; k++) { if (main.B.Kw > 0.5f) { yield return Ticks(60); continue; } yield return PTap(Key.C); yield return Ticks(60); }
-            yield return Ticks(150);
-            Log($"PLAY {T()} 5 fed {fed} pieces, matches left {fr.Matches}: {main.B.Size} {main.B.Kw:0.0} kW");
 
-            // 3. split one: the round lies at the trunk's end, where F tap and F held both take the trunk. Pick it up, lay it down clear, split it.
-            yield return PWalk(Xz(Top()) - axis * 0.6f + side * 0.9f, 0.6f, 70f);
-            for (int tries = 0; tries < 5 && !fr.HoldsRound; tries++)
+            // 5. carry 4 logs home, feed to Steady
+            PStep("5  F tap 4 logs, carry them home, X them in until Steady");
+            for (int trip = 0; trip < 3 && main.B.Size < FireSize.Steady; trip++)
             {
-                rd = null; bd = 1e9f; foreach (var l in fr.Wood) if (l.Kind == "round") { float d = Vector2.Distance(Xz(l.T.position), P(body)); if (d < bd) { bd = d; rd = l; } }
-                if (rd == null) break; var off = (Xz(rd.T.position) - Xz(tr.T.Centre)).normalized;
-                yield return PWalk(Xz(rd.T.position) + off * (0.7f - tries * 0.1f), 0.3f, 10f); yield return PFace(rd.T.position, 0.4f); yield return PTap(Key.F); yield return Ticks(6);
-                if (tr.T.Held) { Log($"PLAY STUCK F tap by the round grabbed the trunk's end instead (try {tries + 1})"); yield return PTap(Key.F); }
-                else if (!fr.HoldsRound) Log($"PLAY STUCK F tap by the round did nothing (try {tries + 1}, round {Vector2.Distance(Xz(rd.T.position), P(body)):0.0} m, trunk end {tr.EndDistance(body.position, out _):0.0} m)");
+                if (trip > 0) { var lg0 = NearestOf(q => q.Kind == "log", Xz(Top()), 10f); if (lg0 == null) { Log("PLAY KNOW no logs left by the trunk"); break; } yield return PWalk(Xz(lg0.T.position), 1f, 60f); }
+                for (int k = 0; k < 6 && fr.Hands.Count < set.handsHold; k++) { var lg = NearestOf(q => q.Kind == "log", P(body), 8f); if (lg == null) break; bool ok = false; yield return TakeIt(lg, r => ok = r); if (!ok) break; }
+                int n = fr.Hands.Count; yield return PWalk(fireXZ, 1.3f, 60f); Log($"PLAY {T()} 5 trip {trip + 1} at the fire: {Fire()}");
+                yield return AllIn(fire); yield return Ticks(30);
+                if (main.B.Kw < 0.3f && fr.Matches > 0) { yield return PTap(Key.C); Log($"PLAY {T()} 5 fire was dead: a match, {fr.Matches} left"); }
+                for (int k = 0; k < 6 && main.B.Size < FireSize.Steady; k++) yield return Ticks(150);
+                Log($"PLAY {T()} 5 trip {trip + 1}: {n} logs in: {Fire()}");
             }
-            if (fr.HoldsRound)
-            {
-                yield return PWalk(P(body) + side * 2.5f, 0.4f, 10f); yield return PTap(Key.Q); yield return Ticks(10);
-                rd = null; bd = 1e9f; foreach (var l in fr.Wood) if (l.Kind == "round") { float d = Vector2.Distance(Xz(l.T.position), P(body)); if (d < bd) { bd = d; rd = l; } }
-                if (rd != null)
-                {
-                    yield return PFace(rd.T.position, 0.6f);
-                    int l0 = Logs(), r1 = Rounds(); keys.Add(Key.F); for (int k = 0; k < 30 * 8 && Logs() == l0; k++) { Said(); yield return null; } keys.Remove(Key.F); yield return Ticks(10);
-                    Log($"PLAY {T()} 3 split (laid clear of the trunk): logs {l0} -> {Logs()}, rounds {r1} -> {Rounds()}");
-                    if (Logs() == l0) Log("PLAY STUCK the round did not split from F held in front of it");
-                }
-            }
-            else Log("PLAY STUCK could not pick the round up to move it clear of the trunk");
+            Log($"PLAY {T()} 5 to steady: {Fire()}");
 
-            // 4. carry: logs first (hands), then a round (both hands) to the fire
-            for (int pass = 0; pass < 6 && fr.Hands.Count < set.handsHold; pass++)
-            {
-                GE.Survival.FireScene.FireRig.Lying lg = null; bd = 1e9f; foreach (var l in fr.Wood) if (l.Kind == "log") { float d = Vector2.Distance(Xz(l.T.position), P(body)); if (d < bd) { bd = d; lg = l; } }
-                if (lg == null || bd > 6f) break; yield return PWalk(Xz(lg.T.position), 0.7f, 10f); yield return PFace(lg.T.position, 0.3f); int h0 = fr.Hands.Count; yield return PTap(Key.F);
-                if (fr.Hands.Count == h0) { Log("PLAY STUCK F tap did not pick up a log"); break; }
-            }
-            Log($"PLAY {T()} 4 logs in hands: {fr.Hands.Count}");
-            { var c0 = P(body); float tc = Time.time; yield return PWalk(fireXZ, 1.4f, 70f); Log($"PLAY {T()} 4 carry logs: {Vector2.Distance(c0, P(body)):0.0} m in {Time.time - tc:0} s"); }
-
-            // 6. to Steady: the logs in
-            yield return PFace(fire, 0.3f); while (fr.Hands.Count > 0) { int h = fr.Hands.Count; yield return PTap(Key.X); if (fr.Hands.Count == h) break; yield return Ticks(20); }
-            for (int k = 0; k < 6 && main.B.Size < FireSize.Steady; k++) yield return Ticks(300);
-            Log($"PLAY {T()} 6 to steady: {main.B.Size} {main.B.Kw:0.0} kW");
-
-            // 4b. the round: cut one more, carry it in both hands
-            r0 = Rounds(); yield return PWalk(Xz(Top()) - axis * 0.6f + side * 0.9f, 0.6f, 70f); yield return PFace(Top(), 0.5f);
-            keys.Add(Key.F); for (int k = 0; k < 30 * 10 && Rounds() == r0; k++) { Said(); yield return null; } keys.Remove(Key.F); yield return Ticks(10);
-            for (int tries = 0; tries < 5 && !fr.HoldsRound; tries++)
-            {
-                rd = null; bd = 1e9f; foreach (var l in fr.Wood) if (l.Kind == "round") { float d = Vector2.Distance(Xz(l.T.position), P(body)); if (d < bd) { bd = d; rd = l; } }
-                if (rd == null) break; var off = (Xz(rd.T.position) - Xz(tr.T.Centre)).normalized;
-                yield return PWalk(Xz(rd.T.position) + off * (0.7f - tries * 0.1f), 0.3f, 10f); yield return PFace(rd.T.position, 0.4f); yield return PTap(Key.F); yield return Ticks(6);
-                if (tr.T.Held) { Log($"PLAY STUCK (again) F tap took the trunk's end, not the round (try {tries + 1})"); yield return PTap(Key.F); }
-            }
-            { var c0 = P(body); float tc = Time.time; yield return PWalk(fireXZ, 1.5f, 90f); Log($"PLAY {T()} 4 carry a round: holding {fr.HoldsRound}, {Vector2.Distance(c0, P(body)):0.0} m in {Time.time - tc:0} s"); }
-            yield return PFace(fire, 0.3f);
-
-            // 7. the round on: F tap it up beside the fire, X
-            rd = null; bd = 1e9f; foreach (var l in fr.Wood) if (l.Kind == "round") { float d = Vector2.Distance(Xz(l.T.position), fireXZ); if (d < bd) { bd = d; rd = l; } }
-            if (fr.HoldsRound) yield return PTap(Key.X);
-            else if (rd != null) { yield return PWalk(Xz(rd.T.position), 0.6f, 20f); yield return PFace(rd.T.position, 0.3f); yield return PTap(Key.F); yield return PWalk(fireXZ, 1.4f, 20f); yield return PFace(fire, 0.3f); yield return PTap(Key.X); }
-            yield return Ticks(150);
+            // 6. a round on the Steady fire
+            PStep("6  cut a round, F tap to lift it, carry it, X it onto the fire");
+            r0 = Rounds(); yield return PWalk(Xz(Top()) - axis * 0.6f + side * 1.4f, 0.6f, 40f); yield return PFace(Top(), 0.5f);
+            keys.Add(Key.F); for (int k = 0; k < 30 * 10 && Rounds() == r0; k++) { Said(); yield return null; } keys.Remove(Key.F); yield return Ticks(15);
+            rd = NearestOf(q => q.Kind == "round", P(body), 4f);
+            if (rd != null) { bool ok = false; yield return TakeIt(rd, r => ok = r); Log($"PLAY {T()} 6 AIM TEST, F tap looking at the round by the trunk's end: holding a round {fr.HoldsRound}"); }
+            { var c0 = P(body); float tc = Time.time; yield return PWalk(fireXZ, 1.4f, 90f); Log($"PLAY {T()} 6 carried the round {Vector2.Distance(c0, P(body)):0} m in {Time.time - tc:0} s"); }
+            yield return PFace(fire, 0.3f); if (fr.HoldsRound) yield return PTap(Key.X);
             FuelPiece? Round() { foreach (var q in main.B.Pieces) if (q.Cm >= 30f) return q; return null; }
-            Log($"PLAY {T()} 7 round on: in the fire {Round() != null}, lit {(Round() is FuelPiece rp && rp.Lit)}; {main.B.Size} {main.B.Kw:0.0} kW");
+            for (int k = 0; k < 4; k++) { yield return Ticks(450); var rq = Round(); Log($"PLAY {T()} 6 round on +{(k + 1) * 15} s: {(rq is FuelPiece x ? $"{x.Kg:0.0} kg, lit {x.Lit}" : "none")}; {Fire()}"); }
 
-            // 8. leave and come back: walk 25 m away, wait 2 real min, come back
-            var outXZ = fireXZ + (fireXZ - treeXZ).normalized * 25f; yield return PWalk(outXZ, 1.5f, 60f); yield return Ticks(30 * 120);
-            yield return PWalk(fireXZ, 1.5f, 60f); Log($"PLAY {T()} 8 back after 2 min away: {main.B.Size} {main.B.Kw:0.0} kW, round {(Round() is FuelPiece rq ? $"{rq.Kg:0.0} kg lit {rq.Lit}" : "gone")}");
+            // 7. walk away, come back
+            PStep("7  walk away, come back after 2 minutes"); var outXZ = fireXZ + (fireXZ - treeXZ).normalized * 25f; yield return PWalk(outXZ, 1.5f, 60f);
+            pEvery = 60; yield return Ticks(30 * 120); pEvery = 10; yield return PWalk(fireXZ, 1.5f, 60f);
+            Log($"PLAY {T()} 7 back after 2 min: {Fire()}, round {(Round() is FuelPiece rz ? $"{rz.Kg:0.0} kg lit {rz.Lit}" : "gone")}");
 
-            // 9. drag a trunk length: F tap at the trunk's butt end, walk to the fire
-            var butt = headNear ? tr.T.Head : tr.T.Tail; yield return PWalk(Xz(butt), 0.9f, 90f); yield return PFace(butt, 0.4f); yield return PTap(Key.F); yield return Ticks(6);
-            Log($"PLAY {T()} 9 grab: held {tr.T.Held} ({tr.T.Kg:0} kg, {tr.T.Length:0.0} m)");
-            if (tr.T.Held) { var d0 = Vector2.Distance(P(body), fireXZ); yield return PWalk(fireXZ, 3f, 60f); Log($"PLAY {T()} 9 drag: {d0 - Vector2.Distance(P(body), fireXZ):0.0} m toward the fire, trunk {tr.Last.Word}"); }
-            else Log("PLAY STUCK F tap at the butt end did not grab the trunk");
-            Log($"PLAY done in {(Time.time - t0) / 60f:0.0} real min");
+            // 8. drag home, obeying the stuck line
+            PStep("8  F tap the trunk's thick end, walk home; 'too heavy' names the length");
+            bool home = false; float tDrag = Time.time; bool still = false;
+            { yield return PWalk(Xz(Butt()), 1.0f, 90f); yield return PFace(fire + Vector3.up * 0.5f, 0.3f); yield return Ticks(20); pStill = "night_fire_from_tree"; yield return Ticks(3);
+              Log($"PLAY {T()} 8 NIGHT still from the trunk toward the fire: clock {O.Clock.Face}, light {O.Clock.Light:0.00}, {Vector2.Distance(P(body), fireXZ):0} m, fire {Fire()}"); }
+            for (int tries = 0; tries < 8 && !home; tries++)
+            {
+                yield return PWalk(Xz(Butt()), 1.0f, 90f); yield return PFace(Butt(), 0.4f); yield return PTap(Key.F); yield return Ticks(6);
+                if (!tr.T.Held) { Log($"PLAY STUCK F tap at the thick end did not grab it (end {tr.EndDistance(body.position, out _):0.0} m)"); yield return PWalk(Xz(Butt()), 0.6f, 20f); yield return PFace(Butt(), 0.4f); yield return PTap(Key.F); yield return Ticks(6); if (!tr.T.Held) break; }
+                keys.Add(Key.W); int stuck = 0;
+                for (int k = 0; k < 30 * 150 && Vector2.Distance(P(body), fireXZ) > 3f && tr.T.Held; k++)
+                {
+                    LookToward(new Vector3(fireXZ.x, body.position.y, fireXZ.y), 0.3f, 6f); Said(); yield return null;
+                    if (tr.Last.State == TrunkState.Stuck) { if (++stuck == 20 && !still) { pStill = "stuck_line"; still = true; } if (stuck > 75) break; } else stuck = 0;
+                }
+                keys.Remove(Key.W); yield return Ticks(10);
+                float left = Vector2.Distance(P(body), fireXZ); Log($"PLAY {T()} 8 drag {tr.T.Kg:0} kg / {tr.T.Length:0.0} m: {left:0.0} m left, trunk {tr.Last.Word}; the line said \"{fr.LastSay}\"");
+                if (left <= 3.5f) { home = true; break; }
+                int want = Mathf.Max(1, tr.CutHint); yield return PTap(Key.F); // drop it
+                axis = (Xz(Top()) - Xz(Butt())).normalized; side = new Vector2(-axis.y, axis.x);
+                yield return PWalk(Xz(Top()) - axis * 0.6f + side * 1.4f, 0.6f, 40f); yield return PFace(Top(), 0.5f);
+                for (int c = 0; c < want; c++) { r0 = Rounds(); float len = tr.T.Length; keys.Add(Key.F); for (int k = 0; k < 30 * 8 && Mathf.Abs(tr.T.Length - len) < 0.01f; k++) { Said(); yield return null; } keys.Remove(Key.F); yield return Ticks(8); }
+                Log($"PLAY {T()} 8 cut {want} rounds as told: trunk {tr.T.Length:0.0} m {tr.T.Kg:0} kg");
+            }
+            Log($"PLAY {T()} 8 HOME {home}: {tr.T.Kg:0} kg / {tr.T.Length:0.0} m in {(Time.time - tDrag):0} s; fire {Fire()}");
+            PStep(home ? "home: the trunk by the fire" : "not home"); yield return Ticks(60);
+            pRec = false; Log($"PLAY done in {(Time.time - t0) / 60f:0.0} game min, {(Time.realtimeSinceStartup - r0s) / 60f:0.0} real min, {pFrame} frames");
         }
         static IEnumerator TakeFell()
         {
@@ -606,5 +637,12 @@ namespace GE.Survival.Haul.EditorTools
             Shot("trunk_close", t.Centre + new Vector3(across.x, 0f, across.y) * 3f + Vector3.up * 1.4f, t.Centre);
             yield return Tick(3);
         }
+    }
+    // the end-of-frame hook for the gate run's screen grabs (added at run time)
+    public sealed class TrunkPlayGrabber : MonoBehaviour
+    {
+        public System.Action OnEnd;
+        void OnEnable() => StartCoroutine(Loop());
+        System.Collections.IEnumerator Loop() { var w = new WaitForEndOfFrame(); while (true) { yield return w; OnEnd?.Invoke(); } }
     }
 }
