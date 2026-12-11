@@ -28,7 +28,10 @@ namespace GE.Survival.Haul.EditorTools
         public static void RunFell() { fell = true; Run(); }
         // director 12-11 (burn clock + rounds): fell, two rounds off, carry one home, onto an established fire, time-lapse till it is gone
         public static void RunRound() { fell = true; roundTake = true; Run(); }
-        static bool fell, roundTake;
+        // TRUNK5 (Lead 12-11): only the burn: a round on a steady fire catching, time-lapse to embers, the round going out with wood left
+        public static void RunBurn() { fell = true; burnTake = true; Run(); }
+        static bool fell, roundTake, burnTake;
+        static Vector3 fireCamAt, fireCamLook; // set: a fixed camera low and close on the fire
         public static void Run()
         {
             if (EditorApplication.isPlaying) { Debug.LogError("TRUNKV: stop Play first"); return; }
@@ -38,7 +41,7 @@ namespace GE.Survival.Haul.EditorTools
             foreach (var f in System.IO.Directory.GetFiles(Frames)) System.IO.File.Delete(f);
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(fell ? FireScenePath : OneSceneTools.ScenePath);
-            jobs.Clear(); jobs.Push(fell ? (roundTake ? TakeRound() : TakeFell()) : Take()); fell = false; roundTake = false; t0 = EditorApplication.timeSinceStartup;
+            jobs.Clear(); jobs.Push(fell ? (burnTake ? TakeBurn() : roundTake ? TakeRound() : TakeFell()) : Take()); fell = false; roundTake = false; burnTake = false; t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
         static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception) { errors++; if (errors < 4) results.Add("error: " + msg); } }
@@ -100,6 +103,7 @@ namespace GE.Survival.Haul.EditorTools
         static Keyboard kb; static Mouse mouse; static readonly HashSet<Key> keys = new HashSet<Key>(); static Vector2 look;
         static Vector3 sideWas = Vector3.right, camAt;
         static bool hadTrunk; static Vector3 lastHead, lastBody; static float winT, winB, avgTrunk, avgBody, worstOver, worstBody;
+        static float lastLen; // the readout follows the centre (a grab swaps which end is the head); a cut shifts the centre in one frame: skipped
         static bool recording; static int frameN; static readonly List<string> captions = new List<string>(); static string lastCap = "", leg = "";
         static IEnumerator Tick(int n = 1) { for (int k = 0; k < n; k++) yield return null; }
         static IEnumerator Tap(Key key) { keys.Add(key); yield return Tick(2); keys.Remove(key); yield return Tick(2); }
@@ -114,6 +118,7 @@ namespace GE.Survival.Haul.EditorTools
         static string Cap()
         {
             // two short lines that fit a 1280 frame at the video's font: what is happening, then the numbers
+            if (fireCamAt != Vector3.zero) return leg;
             var r = R; if (!r || !r.Has) return leg + "\nno trunk yet";
             var t = r.Last;
             return $"{leg}:  {t.Word.ToUpper()}\npull {t.PullN:0} N   lift {t.LoadKg:0} kg   slope {t.AlongDeg:+0;-0}\u00b0   trunk {avgTrunk:0.0} / you {avgBody:0.0} m/s";
@@ -124,7 +129,8 @@ namespace GE.Survival.Haul.EditorTools
             // a side camera on the body and the trunk (the game camera looks ahead; the trunk trails behind): render only, the
             // game camera's own place is put back after the grab
             var ct = cam.transform; var keepP = ct.position; var keepR = ct.rotation; var rg0 = R; var bp0 = O.Valley.Player.transform.position;
-            if (rg0 && rg0.Has)
+            if (fireCamAt != Vector3.zero) ct.SetPositionAndRotation(fireCamAt, Quaternion.LookRotation(fireCamLook - fireCamAt));
+            else if (rg0 && rg0.Has)
             {
                 var mid = (bp0 + rg0.T.Centre) * 0.5f; var along = rg0.T.Head - rg0.T.Tail; along.y = 0f; along = along.sqrMagnitude > 1e-4f ? along.normalized : Vector3.forward;
                 var side = Vector3.Cross(Vector3.up, along); if (Vector3.Dot(side, sideWas) < 0f) side = -side; sideWas = Vector3.Lerp(sideWas, side, 0.05f).normalized;
@@ -136,7 +142,7 @@ namespace GE.Survival.Haul.EditorTools
             RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt); ct.SetPositionAndRotation(keepP, keepR);
             System.IO.File.WriteAllBytes($"{Frames}f{frameN:00000}.jpg", tex.EncodeToJPG(85)); Object.DestroyImmediate(tex);
             var rg = R; var bp = O.Valley.Player.transform.position;
-            if (rg && rg.Has) { var hp = rg.T.Head; if (frameN > 0 && hadTrunk) { winT += Vector2.Distance(new Vector2(hp.x, hp.z), new Vector2(lastHead.x, lastHead.z)); winB += Vector2.Distance(new Vector2(bp.x, bp.z), new Vector2(lastBody.x, lastBody.z)); } lastHead = hp; }
+            if (rg && rg.Has) { var hp = rg.T.Centre; bool cutNow = Mathf.Abs(rg.T.Length - lastLen) > 0.01f; lastLen = rg.T.Length; if (frameN > 0 && hadTrunk && !cutNow) { winT += Vector2.Distance(new Vector2(hp.x, hp.z), new Vector2(lastHead.x, lastHead.z)); winB += Vector2.Distance(new Vector2(bp.x, bp.z), new Vector2(lastBody.x, lastBody.z)); } lastHead = hp; }
             lastBody = bp; hadTrunk = rg && rg.Has;
             if (frameN % 12 == 0)
             {
@@ -298,6 +304,56 @@ namespace GE.Survival.Haul.EditorTools
             recording = false; Time.captureDeltaTime = 0f;
             System.IO.File.WriteAllLines(Frames + "captions.txt", captions);
         }
+        static IEnumerator TakeBurn()
+        {
+            float give = Time.realtimeSinceStartup + 120f; while ((!O || !O.Ready || !F || !F.Ready) && Time.realtimeSinceStartup < give) yield return null;
+            var o = O; var fr = F; if (!o || !o.Ready || !fr || !fr.Ready) { Log("Survival_Fire not ready"); yield break; }
+            var g = o.Snow.Field.Data; Keys(); var set = fr.Settings; var b = fr.B;
+            o.Snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Calm);
+            var main = fr.Fires[0]; var fire = fr.FirePos(main); var fireXZ = new Vector2(fire.x, fire.z);
+            // the camera sits low and close: 1.7 m off, 0.55 m up, looking at the fire's foot
+            var away = new Vector2(0.6f, 0.8f); o.Move.Place(On(g, fireXZ + new Vector2(away.y, -away.x) * 8f), 0f); yield return Tick(20); // the player to the side, out of the shot
+            var camXZ = fireXZ - away * 1.7f; fireCamAt = new Vector3(camXZ.x, g.SurfaceHeight(camXZ.x, camXZ.y) + 0.55f, camXZ.y); fireCamLook = fire + Vector3.up * 0.3f;
+            string Fire() => $"fire {main.B.Size.ToString().ToUpper()} {main.B.Kw:0} kW";
+            FuelPiece? Round() { foreach (var q in main.B.Pieces) if (q.Cm >= 30f) return q; return null; }
+            string RoundSay() { var qq = Round(); if (qq == null) return "no round"; var q = qq.Value; return $"round {q.Kg:0.0} kg " + (q.Lit ? "BURNING" : q.Warm > 0f ? $"heating {q.Warm:0}/{b.thickCatchS:0} burn-s" : q.Kg < 14.9f ? "OUT (charred, can be relit)" : "not caught"); }
+
+            camAt = Vector3.zero; worstOver = 0f; worstBody = 0f; recording = true; frameN = 0; captions.Clear(); lastCap = ""; Time.captureDeltaTime = 1f / 30f;
+            // a steady fire, not a big one: kindling, then logs till 12 kW (an established steady fire)
+            int logs = 0;
+            if (main.B.Size < FireSize.Small) { foreach (var q in new[] { set.twig, set.twig, set.branch, set.branch }) main.B.Add(FuelPiece.Wood(q.x, q.y, set.deadWet)); int mm = 1; main.B.Strike(b, ref mm, new FireWeather(0f)); }
+            for (int k = 0; k < 30 * 120 && main.B.Kw < 12f; k++)
+            {
+                if (k % 30 == 0 && main.B.Kw > 1.5f && UnlitKg(main.B) < 1f) { main.B.Add(FuelPiece.Wood(set.log.x, set.log.y, set.deadWet)); logs++; }
+                fr.Step(1f / 30f); leg = $"a steady fire first: {logs} logs on   {Fire()}"; yield return Tick();
+            }
+            Log($"fire before the round: {main.B.Size} {main.B.Kw:0.0} kW after {logs} logs");
+            main.B.Add(FuelPiece.Wood(15f, 40f, set.deadWet)); // the round, 15 kg / 40 cm, onto the fire
+            // the catch at normal speed (the burn clock: tens of burn-seconds = a few real seconds)
+            float t = 0f, caught = -1f;
+            for (int k = 0; k < 30 * 20; k++)
+            {
+                fr.Step(1f / 30f); t += 1f / 30f; var q = Round(); if (caught < 0f && q != null && q.Value.Lit) caught = t;
+                leg = $"the round on a steady fire: {t:0.0} s   {Fire()}\n{RoundSay()}"; yield return Tick();
+                if (caught >= 0f && t > caught + 4f) break;
+            }
+            Log($"round on steady: caught after {caught:0.0} real s");
+            // time-lapse x120 (4 real s a frame) to embers and on until the round goes out with wood left, or the fire is dead
+            float ember = -1f, outAt = -1f, outKg = 0f, tl = 0f;
+            while (tl < 60f * 60f && main.B.Alive)
+            {
+                o.Snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Calm); fr.Step(4f); tl += 4f; var q = Round(); // calm held: the same air as the measure
+                if (ember < 0f && main.B.Size < FireSize.Small) ember = tl;
+                if (outAt < 0f && q != null && !q.Value.Lit) { outAt = tl; outKg = q.Value.Kg; }
+                leg = $"time-lapse x120, left alone: {tl / 60f:0.0} real min   {Fire()}\n{RoundSay()}"; yield return Tick();
+                if (outAt >= 0f && tl > outAt + 60f) break;
+            }
+            Log($"burn: embers at {ember / 60f:0.0} real min; the round went out at {outAt / 60f:0.0} min with {outKg:0.0} kg left; fire {main.B.Size}");
+            for (int k = 0; k < 60; k++) { leg = $"left alone: {Fire()}\n{RoundSay()}"; yield return Tick(); }
+            recording = false; Time.captureDeltaTime = 0f; fireCamAt = Vector3.zero;
+            System.IO.File.WriteAllLines(Frames + "captions.txt", captions);
+        }
+        static float UnlitKg(Burn f) { float kg = 0f; foreach (var q in f.Pieces) if (!q.Lit) kg += q.Kg; return kg; }
         static IEnumerator TakeFell()
         {
             float give = Time.realtimeSinceStartup + 120f; while ((!O || !O.Ready || !F || !F.Ready) && Time.realtimeSinceStartup < give) yield return null;
@@ -342,7 +398,7 @@ namespace GE.Survival.Haul.EditorTools
                     if (tr.Last.State == TrunkState.Stuck) { if (++stuck > 75) break; } else stuck = 0;
                 }
                 keys.Remove(Key.W); yield return Tick(10);
-                float left = Vector2.Distance(P(b), fireXZ); Log($"drag {tr.T.Kg:0} kg: {d0 - left:0.0} m toward the fire in {Time.time - t0d:0} s, {left:0.0} m left, trunk {tr.Last.Word}");
+                float left = Vector2.Distance(P(b), fireXZ); Log($"drag {tr.T.Kg:0} kg: {d0 - left:0.0} m toward the fire in {Time.time - t0d:0} s, {left:0.0} m left, trunk {tr.Last.Word}; need {tr.Last.NeedN:0} N of {tr.Rules.maxPullN:0} (mu {tr.Last.Mu:0.00} at the head, {tr.Last.AlongDeg:+0.0;-0.0} deg along the pull, ground {tr.T.GroundKg(tr.Rules):0} of {tr.T.Kg:0} kg)");
                 if (left <= 3.5f) break;
                 yield return Watch(1f, "stuck: drop it, one more round off"); yield return Tap(Key.F);
                 axis = (Xz(Top()) - Xz(Butt())).normalized; side = new Vector2(-axis.y, axis.x);
