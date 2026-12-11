@@ -80,6 +80,7 @@ namespace GE.Survival.FireScene
             if (trunk) trunk.Remove(); // TRUNK-1: start over = the tree standing again, no trunk
 
             var ds = one.DaySettings.clock;
+            B.DayS = DayClock.CycleS(ds); // the burn clock follows the day: 24 h of wood in one game day (x48 for 20 + 10 min)
             one.Clock.Set(DayClock.DayS(ds) - DayClock.TurnS(ds) - settings.startBeforeDuskS);
             Snow.SetWeatherNow(WeatherKind.Calm); Snow.Weather.WindAdd = settings.windStartMs;
 
@@ -212,7 +213,7 @@ namespace GE.Survival.FireScene
             for (int k = Fires.Count - 1; k >= 0; k--)
             {
                 var f = Fires[k];
-                if (rays) f.Shelter = Snow.ShelterAt(FirePos(f));
+                if (rays) f.Shelter = Snow.FireShelterAt(FirePos(f));
                 f.B.Step(B, gdt, new FireWeather(wind, f.Shelter, fall), gsnow);
                 // a spread-made fire that has burned out goes; the fire places the player made stay
                 if (!f.Spot && !f.B.Alive && f.B.Pieces.Count == 0) { Destroy(f.V.gameObject); Fires.RemoveAt(k); }

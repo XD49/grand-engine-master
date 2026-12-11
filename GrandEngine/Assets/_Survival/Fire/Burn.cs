@@ -143,7 +143,7 @@ namespace GE.Survival.Fire
             float wetKg = 0f; foreach (var p in Pieces) if (p.Water > 0f && p.OilL <= 0f) wetKg += p.Kg;
             float dryBudgetKj = Kw * s.dryShare * dt, dryKj = 0f;
 
-            float grossKj = 0f; bool anyLit = false;
+            float grossKj = 0f, clock = Mathf.Max(0.01f, s.Clock); bool anyLit = false;
             for (int i = Pieces.Count - 1; i >= 0; i--)
             {
                 var p = Pieces[i];
@@ -163,8 +163,9 @@ namespace GE.Survival.Fire
                     anyLit = true;
                     if (p.OilL > 0f) { float l = Mathf.Min(p.OilL, s.oilOnWoodLps * dt); p.OilL -= l; OilBurnedL += l; grossKj += l * s.oilKjPerL; }
                     float wetF = Mathf.Clamp01(1f - Mathf.Max(0f, p.Wet - s.burnWet) / Mathf.Max(0.01f, s.smotherWet - s.burnWet));
-                    float kg = Mathf.Min(p.Kg, p.Kg * s.burnPerS / Mathf.Max(0.05f, p.Cm) * heatFactor * windFeed * wetF * dt);
-                    p.Kg -= kg; BurnedKg += kg; CoalsKg += kg * s.charShare; grossKj += kg * (1f - s.charShare) * s.woodKjPerKg;
+                    // burn clock: the mass goes clock times faster; the heat is that of the real-rate burn (the kW stay as they were)
+                    float kg = Mathf.Min(p.Kg, p.Kg * s.burnPerS / Mathf.Max(0.05f, p.Cm) * heatFactor * windFeed * wetF * dt * clock);
+                    p.Kg -= kg; BurnedKg += kg; CoalsKg += kg * s.charShare; grossKj += kg / clock * (1f - s.charShare) * s.woodKjPerKg;
                     p.Water = Mathf.Min(p.Water, p.Kg * s.smotherWet * 2f);
                 }
                 if (p.Kg < s.goneKg) { CoalsKg += p.Kg; BurnedKg += p.Kg; Pieces.RemoveAt(i); continue; }
@@ -172,8 +173,8 @@ namespace GE.Survival.Fire
             }
 
             // coals: burn with air (wind fans them); with no flame they cool to ash, faster in wind; a pool quenches them
-            float coalBurn = Mathf.Min(CoalsKg, CoalsKg * s.coalBurnPerS * (1f + s.coalAirPerMs * windAt) * dt);
-            CoalsKg -= coalBurn; grossKj += coalBurn * s.coalKjPerKg;
+            float coalBurn = Mathf.Min(CoalsKg, CoalsKg * s.coalBurnPerS * (1f + s.coalAirPerMs * windAt) * dt * clock); // coals are fuel: on the burn clock too
+            CoalsKg -= coalBurn; grossKj += coalBurn / clock * s.coalKjPerKg;
             if (!anyLit) CoalsKg -= CoalsKg * Mathf.Min(1f, (s.coalCoolPerS * (1f + s.coalWindCool * windAt)) * dt);
             if (!HasBase && pool > 0f) CoalsKg -= CoalsKg * Mathf.Min(1f, s.poolQuenchPerS * pool * dt);
             if (CoalsKg < s.deadCoalsKg && !anyLit) CoalsKg = 0f;

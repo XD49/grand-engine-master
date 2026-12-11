@@ -189,6 +189,25 @@ namespace GE.Survival.Fire.Tests
             Assert.Less(falling.Kw, 0.5f * clear.Kw, "heavy snowfall slowly kills an unsheltered small fire");
         }
 
+        // burn clock (director 12-11): the same fire on x48 puts out the same kW but its wood goes 48 times faster
+        [Test]
+        public void TheBurnClockSpeedsTheWoodNotTheHeat()
+        {
+            var fast = new BurnSettings { burnClock = 48f }; var day = new BurnSettings { DayS = 1800f };
+            Assert.AreEqual(48f, day.Clock, 1e-3f, "default: 24 h / a 30 min day = x48");
+            Assert.AreEqual(1f, S.Clock, 1e-3f, "no day clock: x1");
+            Burn Lit() { var f = new Burn(Vector2.zero, true); for (int k = 0; k < 3; k++) { var q = FuelPiece.Wood(2f, 8f, 0.12f); f.Add(q); var r = f.Pieces[k]; r.Lit = true; f.Pieces[k] = r; } f.Kw = 15f; f.CoalsKg = 0.4f; return f; }
+            var a = Lit(); var b = Lit(); a.Step(S, 0.5f, Calm); b.Step(fast, 0.5f, Calm); // one short step from the same state
+            Debug.Log($"FIRE burn clock x48, same fire: gross {b.GrossKw:0.0} kW vs x1 {a.GrossKw:0.0} kW; wood {b.BurnedKg / 0.5f * 3600f:0} vs {a.BurnedKg / 0.5f * 3600f:0.0} kg an hour");
+            Assert.AreEqual(a.GrossKw, b.GrossKw, 0.02f * a.GrossKw, "the same fire gives the same heat");
+            Assert.AreEqual(48f, b.BurnedKg / a.BurnedKg, 0.5f, "its wood goes 48x faster");
+
+            var piece = new Burn(Vector2.zero, true); piece.Add(Tinder); piece.Add(FuelPiece.Wood(2f, 8f, 0.12f)); int mm = 1; piece.Strike(fast, ref mm, Calm);
+            float t = 0f; while (piece.Pieces.Count > 0 && t < 3600f) { piece.Step(fast, 5f, new FireWeather(0f)); piece.Kw = Mathf.Max(piece.Kw, 12f); t += 5f; }
+            Debug.Log($"FIRE a 2 kg 8 cm log in a 12 kW fire on x48: gone in {t / 60f:0.0} game min");
+            Assert.Less(t, 3600f, "a log burns through within a game hour on x48");
+        }
+
         // a big fire: the campfire with 3 more logs, burning 20 min in calm
         static Burn BigFire()
         {

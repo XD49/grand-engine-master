@@ -17,6 +17,11 @@ namespace GE.Survival.Fire
         [Tooltip("The output follows the burning with this lag, s")] public float lagS = 15f;
         [Tooltip("Longest inner step, s (big dt is cut into these)")] public float maxStepS = 1f;
 
+        [Header("Burn clock (director 12-11: wood burns on the day clock)")]
+        [Tooltip("Wood and coal MASS burns this many times faster than game seconds; the heat out (kW) at a given fire is unchanged. 0 = from the day clock: 24 h / the game day's length (x48 for the 30 min day)")] [Min(0f)] public float burnClock = 0f;
+        [NonSerialized] public float DayS = 86400f; // the game day's length in game seconds, set by the world (FireRig) from the day clock; 86400 = no day clock = x1
+        public float Clock => burnClock > 0f ? burnClock : 86400f / Mathf.Max(1f, DayS);
+
         [Header("Wood")]
         [Tooltip("Heat in dry wood, kJ/kg")] public float woodKjPerKg = 16000f;
         [Tooltip("Burn speed: kg/s per kg of wood for a 1 cm thick piece at the reference output or above (thicker burns slower)")] public float burnPerS = 0.0017f;
