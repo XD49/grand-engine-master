@@ -57,6 +57,9 @@ namespace GE.Survival.Fire
 
         public void Add(FuelPiece p) { p.Lit = false; Pieces.Add(p); }
 
+        // the size now: a fire with a lit piece is never Dead (it shows at least Ember)
+        FireSize SizeNow(BurnSettings s) { var z = SizeOf(s, Kw, CoalsKg); return z == FireSize.Dead && LitCount > 0 ? FireSize.Ember : z; }
+
         public static FireSize SizeOf(BurnSettings s, float kw, float coalsKg)
         {
             if (kw >= s.bigKw) return FireSize.Big;
@@ -96,7 +99,7 @@ namespace GE.Survival.Fire
             SnowOnKg += kg * (1f - s.thrownSoak); // it lies on the fire: the output boils it off over the next minutes (One), not all at once
             CoalsKg *= Mathf.Clamp01(1f - kg / Mathf.Max(0.5f, kg + 2f * CoalsKg + 1f));
             WetPieces(kg * s.thrownSoak);
-            Size = SizeOf(s, Kw, CoalsKg);
+            Size = SizeNow(s);
         }
 
         // Oil poured on the fire or its wood: it coats the pieces (lit or not) and burns off first, wet or not.
@@ -153,6 +156,7 @@ namespace GE.Survival.Fire
 
                 if (!p.Lit && (p.Wet <= s.burnWet || p.OilL > 0f) && Kw + CoalKw(s, windAt) >= s.igniteKwPerCm * Mathf.Max(0.05f, p.Cm) * (p.OilL > 0f ? 0.25f : 1f)) p.Lit = true;
                 if (p.Lit && p.Wet >= s.smotherWet && p.OilL <= 0f) p.Lit = false; // smothered
+                if (p.Lit && p.Wet > s.burnWet && p.OilL <= 0f && Kw + CoalKw(s, windAt) < s.deadKw) p.Lit = false; // a damp piece goes out in a fire too cold to keep it
 
                 if (p.Lit)
                 {
@@ -199,7 +203,7 @@ namespace GE.Survival.Fire
             Kw += (target - Kw) * (1f - Mathf.Exp(-dt / Mathf.Max(0.01f, s.lagS)));
             if (!anyLit && CoalsKg <= 0f && Kw < s.deadKw) Kw = 0f;
 
-            Size = SizeOf(s, Kw, CoalsKg);
+            Size = SizeNow(s);
             Fading = WhyFading(s, target);
         }
 

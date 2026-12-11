@@ -219,6 +219,25 @@ namespace GE.Survival.Fire.Tests
             Assert.That(n, Is.InRange(3, 20), "a believable number of shovels drowns it");
         }
 
+        // fix b: a fire never reads Dead while a piece in it is lit; damp lit pieces go out in a fire too cold to keep them
+        [Test]
+        public void ADeadFireHasNothingLit()
+        {
+            foreach (float kg in new[] { 2f, 5f, 10f, 20f })
+            {
+                var f = BigFire(); f.ThrowSnow(S, kg); string bad = null;
+                System.Action look = () => { if (f.Size == FireSize.Dead && f.LitCount > 0 && bad == null) bad = $"Dead {f.Kw:0.0} kW with {f.LitCount}/{f.Pieces.Count} lit"; };
+                look(); for (int k = 0; k < 6; k++) { f.ThrowSnow(S, kg); look(); Seconds(f, 30f, Calm, look); }
+                Seconds(f, 1800f, Calm, look);
+                Assert.IsNull(bad, $"{kg} kg shovels: {bad}");
+            }
+            var damp = new Burn(Vector2.zero, true); var p = FuelPiece.Wood(1f, 3f, 0.6f); p.Lit = true; damp.Add(p);
+            var q = damp.Pieces[0]; q.Lit = true; damp.Pieces[0] = q; damp.Kw = 0f;
+            Minutes(damp, 2, Calm);
+            Assert.AreEqual(0, damp.LitCount, "a damp piece left lit in a cold fire goes out");
+            Assert.AreEqual(FireSize.Dead, damp.Size);
+        }
+
         // ---------------- rule 2: one heat field ----------------
         [Test]
         public void HeatIsOneNumberThatGrowsWithTheFireAndLeansDownwind()
