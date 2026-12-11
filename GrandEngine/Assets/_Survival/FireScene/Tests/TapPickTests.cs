@@ -69,6 +69,27 @@ namespace GE.Survival.FireScene.Tests
             }
         }
 
+        // FEED-HINT (Lead 12-11): the hint says "too low" exactly when Burn's own step leaves the piece unlit
+        [Test]
+        public void TheTooLowHintAgreesWithTheBurnCatch()
+        {
+            var s = new GE.Survival.Fire.BurnSettings();
+            var pieces = new (string name, GE.Survival.Fire.FuelPiece p)[] {
+                ("twig", GE.Survival.Fire.FuelPiece.Wood(0.05f, 1f, 0f)), ("log", GE.Survival.Fire.FuelPiece.Wood(1.5f, 8f, 0f)),
+                ("pole round", GE.Survival.Fire.FuelPiece.Wood(1.12f, 11f, 0f)), ("15 kg round", GE.Survival.Fire.FuelPiece.Wood(15f, 40f, 0f)) };
+            int low = 0;
+            foreach (var kw in new[] { 2f, 5f, 8f, 25f })
+                foreach (var (name, p0) in pieces)
+                {
+                    var b = new GE.Survival.Fire.Burn(Vector2.zero) { Kw = kw };
+                    bool hint = FireRig.TooLowFor(s, b, p0); if (hint) low++;
+                    var p = p0; p.Warm = s.thickCatchS; b.Pieces.Add(p); // warmed through: a piece that would catch slowly catches in this one step
+                    b.Step(s, 0.001f, new GE.Survival.Fire.FireWeather(0f));
+                    Assert.AreEqual(!b.Pieces[0].Lit, hint, $"{name} at {kw} kW: hint 'too low' {hint}, the burn lit it {b.Pieces[0].Lit}");
+                }
+            Assert.AreEqual(5, low, "too low: log, pole round and 15 kg round at 2 kW; the pole round and the 15 kg round at 5 kW");
+        }
+
         // ARMFUL (Lead 12-11): small rounds stack like logs; a big round needs empty hands
         [Test]
         public void SmallRoundsStackInTheHandsBigOnesNeedEmptyHands()
