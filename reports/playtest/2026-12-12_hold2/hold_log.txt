@@ -1,0 +1,91 @@
+[   0.5s] bench ready: 11 pieces, mover A: physics hold (spring at the grip, capped pull), rest b (default)
+[   0.5s] still 00_bench.png
+[   9.4s] OK   F took the twig (the twig by its end)
+[  15.0s] twig by its end, walked a circle: lifted 0.05 of 0.05 kg; grip gap max 0.19 m, tumble max 4.0 rad/s, roll about its own axis max 0.0 rad/s, lifted max 0 kg, walker pops 0.000 m, camera inside 0 frames
+[  20.6s] OK   F took the twig (the twig in the middle)
+[  29.1s] OK   G threw the twig
+[  29.1s] thrown: twig      0.05 kg   leaves at  7.3 m/s,  15 deg up   comes down  4.5 m out, stops  8.2 m from the hand
+[  33.5s] lit before F: stick (want the stick)
+[  33.5s] still 01_lit_and_grip_mark.png
+[  35.9s] OK   F took the stick (the stick by its end)
+[  41.5s] stick by its end, walked a circle: lifted 0.24 of 0.5 kg; grip gap max 1.30 m, tumble max 50.0 rad/s, roll about its own axis max 1.4 rad/s, lifted max 0 kg, walker pops 0.000 m, camera inside 0 frames
+[  47.2s] OK   F took the stick (the stick in the middle)
+[  55.7s] OK   G threw the stick
+[  55.7s] thrown: stick      0.5 kg   leaves at  6.6 m/s,  15 deg up   comes down  3.7 m out, stops  7.6 m from the hand
+[  60.5s] OK   F took the branch (the branch by its end)
+[  66.1s] branch by its end, walked a circle: lifted 1.41 of 3 kg; grip gap max 0.38 m, tumble max 14.1 rad/s, roll about its own axis max 0.2 rad/s, lifted max 2 kg, walker pops 0.000 m, camera inside 0 frames
+[  66.1s] still 02_branch_end_circle.png
+[  71.7s] OK   F took the branch (the branch in the middle)
+[  80.2s] OK   G threw the branch
+[  80.2s] thrown: branch       3 kg   leaves at  4.7 m/s,  15 deg up   comes down  2.3 m out, stops  5.4 m from the hand
+[  85.3s] OK   F took the log (the log by its end)
+[  90.9s] log by its end, walked a circle: lifted 11.4 of 15 kg; grip gap max 0.31 m, tumble max 6.4 rad/s, roll about its own axis max 0.5 rad/s, lifted max 13 kg, walker pops 0.000 m, camera inside 0 frames
+[  96.3s] OK   F took the log (the log in the middle)
+[  98.7s] still 03_log_heave.png
+[ 104.5s] OK   G threw the log
+[ 104.5s] thrown: log         15 kg   leaves at  2.5 m/s,  15 deg up   comes down  1.1 m out, stops  2.7 m from the hand
+[ 104.5s] throw table (G, the same arm energy for every piece):
+[ 104.5s]    twig      0.05 kg   leaves at  7.3 m/s,  15 deg up   comes down  4.5 m out, stops  8.2 m from the hand
+[ 104.5s]    stick      0.5 kg   leaves at  6.6 m/s,  15 deg up   comes down  3.7 m out, stops  7.6 m from the hand
+[ 104.5s]    branch       3 kg   leaves at  4.7 m/s,  15 deg up   comes down  2.3 m out, stops  5.4 m from the hand
+[ 104.5s]    log         15 kg   leaves at  2.5 m/s,  15 deg up   comes down  1.1 m out, stops  2.7 m from the hand
+[ 111.4s] OK   F took the trunk (the trunk by its end)
+[ 112.4s] trunk by its end, standing: lifted 62 of 120 kg, dragging at the side True
+[ 136.9s] drag the trunk 10 m straight: walker arrived, 9.8 m in 24.6 s = 0.40 m/s; the trunk moved 10.2 m, still held yes, lifted 62 of 120 kg, pull mean 199 N, walk share mean x0.56; frames the walker went backwards 0; trailing angle mean 6 deg, max 36 deg; grip gap max 0.04 m
+[ 136.9s] OK   drag the trunk 10 m straight
+[ 136.9s] still 10_trunk_drag_straight.png
+[ 152.5s] turn 90 deg and drag it 6.8 m: walker arrived, 6.1 m in 15.5 s = 0.39 m/s; the trunk moved 3.8 m, still held yes, lifted 62 of 120 kg, pull mean 200 N, walk share mean x0.56; frames the walker went backwards 0; trailing angle mean 45 deg, max 102 deg; grip gap max 0.03 m
+[ 152.5s] OK   turn 90 deg and drag it 6.8 m
+[ 152.5s] still 11_trunk_drag_turned.png
+[ 195.1s] drag it up the 20 deg ramp: walker arrived, 5.6 m in 42.6 s = 0.13 m/s; the trunk moved 5.4 m, still held yes, lifted 62 of 120 kg, pull mean 261 N, walk share mean x0.50; frames the walker went backwards 0; trailing angle mean 42 deg, max 53 deg; grip gap max 0.16 m
+[ 195.1s] OK   drag it up the 20 deg ramp
+[ 195.1s] still 12_trunk_up_ramp.png
+[ 204.9s] trunk let go on the ramp: slid 5.92 m more before it stopped, at rest False
+[ 215.4s]   F missed (arrived): ray meets trunk at 7.91 m; the trunk: ray passes 0.03 m from its axis at 8.05 m (0 deg off, cone 22), that point 5.74 m from the chest (reach 2.4)
+[ 219.7s] OK   F took the trunk (the trunk in the middle)
+[ 220.7s] trunk in the middle: lifted 43 of 120 kg, its centre +0.00 m (cannot be lifted there)
+[ 240.3s] OK   F took the branch (the branch to carry up the slope)
+[ 271.8s] OK   up the slope carrying the branch
+[ 271.8s] still 04_branch_on_slope_top.png
+[ 285.1s] OK   into the snow carrying the branch
+[ 285.1s] branch carried up the slope and into the snow: grip gap max 0.26 m, tumble max 2.7 rad/s, roll about its own axis max 0.0 rad/s, lifted max 3 kg, walker pops 0.000 m, camera inside 0 frames
+[ 288.3s] branch dropped on the snow: its bottom 0.01, snow top 0.44, firm 0.01 (sinks to the firm: the loose snow is not in the collider)
+[ 288.3s] still 05_branch_rests_in_snow.png
+[ 332.0s] OK   F took the pile log (stack piece 1: the pile log)
+[ 339.3s]   over the spot: ghost 0.06 m from it
+[ 340.7s]   put the pile log: 0.06 m from where it was meant, bottom 0.00 m up, level 0.0 deg off, frozen True (set the pile log down into a rule pose (lies on the ground))
+[ 347.4s] OK   F took the pile log (stack piece 2: the pile log)
+[ 354.4s]   over the spot: ghost 0.05 m from it
+[ 355.8s]   put the pile log: 0.05 m from where it was meant, bottom 0.00 m up, level 0.0 deg off, frozen True (set the pile log down into a rule pose (rests on ground))
+[ 362.1s] OK   F took the pile branch (stack piece 3: the pile branch)
+[ 379.2s]   over the spot: ghost 0.07 m from it
+[ 380.6s]   put the pile branch: 0.07 m from where it was meant, bottom 0.20 m up, level 0.0 deg off, frozen True (set the pile branch down into a rule pose (rests on pile log+pile log))
+[ 386.7s] OK   F took the pile branch (stack piece 4: the pile branch)
+[ 403.4s]   over the spot: ghost 0.14 m from it
+[ 404.8s]   put the pile branch: 0.14 m from where it was meant, bottom 0.20 m up, level 0.0 deg off, frozen True (set the pile branch down into a rule pose (rests on pile log+pile log))
+[ 404.8s] still 06_stack_two_layers.png
+[ 410.5s] OK   F took the pile stick (stack piece 5: the pile stick)
+[ 417.6s]   over the spot: ghost 0.20 m from it
+[ 419.0s]   put the pile stick: 0.20 m from where it was meant, bottom 0.26 m up, level 0.0 deg off, frozen True (set the pile stick down into a rule pose (rests on pile branch+pile branch))
+[ 426.3s] OK   F took the pile stick (stack piece 6: the pile stick)
+[ 433.7s]   over the spot: ghost 0.21 m from it
+[ 435.1s]   put the pile stick: 0.21 m from where it was meant, bottom 0.26 m up, level 0.0 deg off, frozen True (set the pile stick down into a rule pose (rests on pile branch+pile branch))
+[ 437.1s] still 07_stack_by_hand.png
+[ 437.2s] OK   stack by hand, rest (b): 6 put, 6 on the spot, 3 layers (bottoms 0.00 0.00 0.20 0.20 0.26 0.26 m), frozen 6, moved after being put 0
+[ 441.0s] shrink 30 % in rest (a): settled awake 0/6 before; after: 0 woke, fastest 0.00 m/s, 6 left floating (worst gap 0.044 m)
+[ 445.7s] shrink 30 % in rest (b): settled awake 0/6 before; after: 0 woke, fastest 0.00 m/s, 0 left floating (worst gap 0.002 m), 6 rule poses dropped to their support
+[ 446.2s] snow lag (player 2 m away, ground-rose lift off): log rests with its bottom at 0.00, snow top 0.45, firm 0.00
+[ 447.3s]   dug 0.3 m under it: collider baked after 1 frames, log started falling at frame 2, now bottom -0.30 (firm -0.30), gap below 0.002 m
+[ 449.3s]   0.25 m packed put under it: collider baked after 1 frames, log bottom -20.47 vs firm -0.05 (FELL THROUGH the ground), fastest pop up 0.00 m/s, asleep False, lifted by the rule 0
+[ 449.9s] snow lag (player 2 m away, ground-rose lift ON): log rests with its bottom at 0.00, snow top 0.45, firm 0.00
+[ 450.9s]   dug 0.3 m under it: collider baked after 1 frames, log started falling at frame 1, now bottom -0.30 (firm -0.30), gap below 0.002 m
+[ 453.0s]   0.25 m packed put under it: collider baked after 1 frames, log bottom -0.05 vs firm -0.05 (on top), fastest pop up 0.00 m/s, asleep True, lifted by the rule 3
+[ 453.5s] snow lag (player far, ground-rose lift ON): log rests with its bottom at 0.00, snow top 0.45, firm 0.00
+[ 458.7s]   dug 0.3 m under it: collider baked after 124 frames, log started falling at frame 125, now bottom -0.30 (firm -0.30), gap below 0.002 m
+[ 465.2s]   0.25 m packed put under it: collider baked after 136 frames, log bottom -0.05 vs firm -0.05 (on top), fastest pop up 0.00 m/s, asleep True, lifted by the rule 1
+[ 466.4s] perf 100 dropped (settling): 123 pieces, awake 80, asleep/frozen 43; Physics.Simulate mean 0.303 ms, worst 0.493 ms (30 frames)
+[ 481.3s] perf 100 resting: 123 pieces, awake 0, asleep/frozen 123; Physics.Simulate mean 0.061 ms, worst 0.115 ms (90 frames)
+[ 500.0s] perf 500 resting (a): 523 pieces, awake 144, asleep/frozen 379; Physics.Simulate mean 0.451 ms, worst 0.699 ms (90 frames)
+[ 506.0s] perf 500 resting (b) frozen rule poses: 523 pieces, awake 0, asleep/frozen 523; Physics.Simulate mean 0.152 ms, worst 0.252 ms (90 frames)
+[ 507.0s] perf 500 all woken (a): 523 pieces, awake 448, asleep/frozen 75; Physics.Simulate mean 0.693 ms, worst 1.111 ms (30 frames)
+[ 509.0s] perf 500 shrunk to 70 % (a): 523 pieces, awake 329, asleep/frozen 194; Physics.Simulate mean 0.680 ms, worst 1.019 ms (60 frames)
