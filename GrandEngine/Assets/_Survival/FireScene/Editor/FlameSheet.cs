@@ -527,6 +527,33 @@ namespace GE.Survival.FireScene.EditorTools
                 }
                 Object.Destroy(v.gameObject); yield return null;
             }
+            // FLAME-3 cost: 25 fires of 30 fed pieces in a 5 x 5 grid 5 m apart, the eye at one corner: all of them shown each frame,
+            // every fire full (FullNear 99) vs the cheap path past the nearest 4 and no light past the nearest 8
+            {
+                var cb = new Burn(new Vector2(at.x, at.z), true);
+                for (int k = 0; k < 6; k++) cb.Add(FuelPiece.Wood(set.twig.x, set.twig.y, set.deadWet));
+                for (int k = 0; k < set.liveLogs; k++) cb.Add(FuelPiece.Wood(set.log.x, set.log.y, set.deadWet));
+                int cm = 3; cb.Strike(B, ref cm, fw); for (int k = 0; k < 60; k++) cb.Step(B, 1f, fw);
+                for (int i = 6; i < 30; i++) { cb.Add(PieceN(i)); cb.Step(B, 1f, fw); cb.PoolKg = 0f; }
+                for (int k = 0; k < 20; k++) { cb.Step(B, 1f, fw); cb.PoolKg = 0f; }
+                var views = new FireView[25]; var spots = new Vector3[25];
+                for (int i = 0; i < 25; i++) { views[i] = FireView.Make(root, set, "crowd" + i); views[i].Source = cb; spots[i] = at + new Vector3((i % 5) * 5f, 0f, (i / 5) * 5f); }
+                one.Clock.Set(Tnight); cam.transform.position = at + new Vector3(-3f, 1.7f, -3f); cam.transform.LookAt(at + new Vector3(10f, 0.3f, 10f));
+                foreach (var (lab, full, lights) in new[] { ("all_full", 99, 99), ("near4_lights8", 4, 8) })
+                {
+                    FireView.FullNear = full; FireView.LightNear = lights;
+                    for (int f = 0; f < 6; f++) { for (int i = 0; i < 25; i++) Show(cb, views[i], spots[i], one, 1f / 60f); yield return null; }
+                    var sw = new System.Diagnostics.Stopwatch(); double sum = 0, worst = 0;
+                    for (int f = 0; f < 120; f++) { sw.Restart(); for (int i = 0; i < 25; i++) Show(cb, views[i], spots[i], one, 1f / 60f); sw.Stop(); double ms = sw.Elapsed.TotalMilliseconds; sum += ms; if (f > 10) worst = System.Math.Max(worst, ms); }
+                    int lit = 0; foreach (var vv in views) foreach (var l in vv.GetComponentsInChildren<Light>()) if (l.enabled) lit++;
+                    Debug.Log($"FLAMESHEET crowd {lab}: 25 fires x 30 pieces, Show all {sum / 120:0.00} ms a frame mean, {worst:0.00} worst; lights on {lit}");
+                    csv.Append($"25x30,{lab},0,0,0,0,{cb.Kw:0.0},{cb.Size},{sum / 120:0.000},{worst:0.000},{lit}" + "\n");
+                    for (int f = 0; f < 3; f++) { for (int i = 0; i < 25; i++) Show(cb, views[i], spots[i], one, 1f / 60f); yield return null; }
+                    Shot($"crowd_{lab}_night", cam.transform.position, at + new Vector3(10f, 0.3f, 10f), cam);
+                }
+                FireView.FullNear = 4; FireView.LightNear = 8;
+                foreach (var vv in views) Object.Destroy(vv.gameObject); yield return null;
+            }
             System.IO.File.WriteAllText(stills + "pile.csv", csv.ToString());
         }
 
