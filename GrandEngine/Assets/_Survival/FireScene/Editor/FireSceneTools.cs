@@ -152,9 +152,9 @@ namespace GE.Survival.FireScene.EditorTools
             var main = r.Fires[0]; var fireAt = r.FirePos(main);
             var ds = one.DaySettings.clock; float day = DayClock.DayS(ds), turn = DayClock.TurnS(ds);
             float tree = Vector2.Distance(new Vector2(r.TreeAt.x, r.TreeAt.z), main.B.At);
-            int damp = 0; foreach (var l in r.Wood) if (l.P.Wet > b.burnWet) damp++;
+            int damp = 0, dryPile = 0; foreach (var l in r.Wood) if (l.P.Wet > b.burnWet) damp++; else dryPile++;
             Expect(r.Fires.Count == 1 && main.B.Size == FireSize.Ember && main.B.CoalsKg > 0.1f, "the start: one fire, in embers: " + Info(main, b));
-            Expect(r.Matches == b.startMatches && damp == r.Wood.Count && damp >= 6, $"{r.Matches} matches; {damp} damp pieces round it, none dry");
+            Expect(r.Matches == b.startMatches && damp >= 6 && dryPile == set.dryPileTwigs + set.dryPileLogs, $"{r.Matches} matches; {damp} damp pieces round it, {dryPile} dry in the pile beside it");
             Expect(tree > 30f && tree < 46f, $"the dead tree {tree:0} m off");
             Expect(Mathf.Abs(one.Clock.T - (day - turn - set.startBeforeDuskS)) < 30f, $"dusk: {one.Clock.Face}");
             Expect(!snow.FireLit, "the snow test's own fire is off (the fire rules own the heat)");

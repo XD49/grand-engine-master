@@ -29,6 +29,9 @@ namespace GE.Survival.FireScene
         [Tooltip("Wetness of the branches lying round the fire (damp: over the burn limit, they must dry first)")] public float dampWet = 0.42f;
         [Tooltip("Damp branches round the fire")] public int dampBranches = 5;
         [Tooltip("Damp twigs round the fire")] public int dampTwigs = 3;
+        [Tooltip("TRUNK7 Lead: dry twigs in a small pile beside the fire at the start (feed it before you leave; one relight)")] public int dryPileTwigs = 6;
+        [Tooltip("TRUNK7 Lead: dry split logs in the same pile")] public int dryPileLogs = 4;
+        [Tooltip("The dry pile lies this far from the fire, m (outside the 4 m where lying dry wood catches from the fire by itself)")] public float dryPileM = 4.5f;
         [Tooltip("Lying wood is spread this far from the fire, m")] public Vector2 lyingRing = new Vector2(2.5f, 7f);
         [Tooltip("Pieces the hands carry at once")] public int handsHold = 4;
         [Tooltip("Pick up within this, m")] public float reachM = 2f;

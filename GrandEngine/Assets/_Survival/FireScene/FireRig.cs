@@ -108,6 +108,14 @@ namespace GE.Survival.FireScene
             var g = bound; var mid = new Vector3(g.Origin.x + g.SizeX / 2f, 0f, g.Origin.y + g.SizeZ / 2f);
             var dir = mid - fa; dir.y = 0f; dir = dir.sqrMagnitude > 1f ? dir.normalized : fwd;
             TreeAt = Inside(fa + dir * settings.treeDistance, 8f); MakeTree(TreeAt);
+            // TRUNK7 Lead: a small DRY pile beside the fire (twigs + split logs), off to the side away from the tree
+            { var away = fa - TreeAt; away.y = 0f; away = away.sqrMagnitude > 1e-3f ? away.normalized : -fwd; var pside = new Vector3(-away.z, 0f, away.x);
+              var pile = fa + (away * 0.6f + pside * 0.8f).normalized * settings.dryPileM;
+              for (int k = 0; k < settings.dryPileTwigs + settings.dryPileLogs; k++)
+              {
+                  bool twig = k < settings.dryPileTwigs; float a = (float)rng.NextDouble() * Mathf.PI * 2f, r = 0.15f + 0.35f * (float)rng.NextDouble();
+                  Drop(pile + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r), twig ? FuelPiece.Wood(settings.twig.x, settings.twig.y, settings.deadWet) : FuelPiece.Wood(settings.log.x, settings.log.y, settings.deadWet), twig ? "twig" : "log");
+              } }
             var side = Vector3.Cross(Vector3.up, dir);
             PlateAt = Inside(fa + side * settings.plateDistance, 5f); MakePlate(PlateAt);
 
@@ -182,6 +190,7 @@ namespace GE.Survival.FireScene
         // JOB 3: OneRig sets the ambient in its LateUpdate; this runs after it (execution order) and adds the night sky fill
         void LateUpdate()
         {
+            if (helpSet && Snow && !Snow.HelpShown) Snow.HelpShown = true; // TRUNK7: H is ours here (OneRig's H would hide the short line)
             if (!one || !one.Ready || one.Clock == null || !settings) return;
             float dark = 1f - Mathf.Clamp01(one.Clock.Light);
             if (dark > 0.001f) RenderSettings.ambientLight += settings.nightSkyFill * dark;
@@ -191,7 +200,7 @@ namespace GE.Survival.FireScene
         {
             if (!one || !one.Ready || one.Clock == null) return;
             if (bound != one.Valley.Ground) Setup();
-            if (!helpSet && Snow.HelpReady) { Snow.SetHelp(OneRig.Help.Replace("F fire here", "") + "\n" + FireHelp); helpSet = true; }
+            if (!helpSet && Snow.HelpReady) { helpSet = true; ApplyHelp(); }
             float rdt = Time.deltaTime, gdt = rdt * Snow.TimeScale;
             if (InputOn) Keys(rdt);
             float handKg = 0f; foreach (var l in Hands) handKg += l.P.Kg + Mathf.Max(0f, l.P.Water);
@@ -497,13 +506,21 @@ namespace GE.Survival.FireScene
         public TrunkRig TrunkNow => Trunk();
         const float CutReachM = 2.6f;
         float EndReachM(TrunkRig tr) => TrunkRules.GrabReachM(tr.Rules);
-        // TRUNK6: F goes to what the player looks at. Cost = degrees off the aim (the camera's forward, flat) + 15 per metre away;
+        // TRUNK6: F goes to what the player looks at. Cost = degrees off the aim (the camera's forward, flat) + 5 per metre away
         // a thing under the feet (0.35 m) counts as looked at.
         float AimCost(Vector2 at)
         {
-            var c = one.Valley.Camera.transform; var f = new Vector2(c.forward.x, c.forward.z); f = f.sqrMagnitude > 1e-4f ? f.normalized : Vector2.up;
-            var d = at - PlayerXZ; float m = d.magnitude; return (m < 0.35f ? 0f : Vector2.Angle(f, d / m)) + m * 15f;
+            var c = one.Valley.Camera.transform; return AimCostOf(new Vector2(c.forward.x, c.forward.z), PlayerXZ, at);
         }
+        public const float AimPerM = 5f; // TRUNK7: was 15/m: a round just past the trunk's end lost to the nearer end even when looked at
+        // the rule alone (tested): degrees off the flat aim + AimPerM per metre; under the feet (0.35 m) counts as looked at
+        public static float AimCostOf(Vector2 aim, Vector2 from, Vector2 at)
+        {
+            aim = aim.sqrMagnitude > 1e-4f ? aim.normalized : Vector2.up; var d = at - from; float m = d.magnitude;
+            return (m < 0.35f ? 0f : Vector2.Angle(aim, d / m)) + m * AimPerM;
+        }
+        // TRUNK7 (PC1): with anything in the hands F tap never takes the trunk's end (the hands are not free for it)
+        public static bool TapTakesEnd(int inHands, float endCost, float pieceCost) => inHands == 0 && endCost < pieceCost;
         static Vector2 Xz(Vector3 p) => new Vector2(p.x, p.z);
         // the piece F tap would take: within reach, looked at most (a round only into empty hands)
         Lying Pickable(out float cost)
@@ -519,14 +536,8 @@ namespace GE.Survival.FireScene
         // the trunk end F tap would take, and its aim cost (MaxValue: none in reach)
         float EndCost(TrunkRig tr)
         {
-            if (!tr || !tr.Has || tr.T.Held) return float.MaxValue; var me = one.Valley.Player.transform.position;
+            if (!tr || !tr.Has || tr.T.Held || Hands.Count > 0) return float.MaxValue; var me = one.Valley.Player.transform.position;
             if (tr.EndDistance(me, out bool head) > EndReachM(tr)) return float.MaxValue; return AimCost(Xz(head ? tr.T.Head : tr.T.Tail));
-        }
-        // the point of the trunk nearest the body (the axe cuts an end, but the player sees the whole trunk)
-        Vector2 TrunkNear(TrunkRig tr)
-        {
-            Vector2 a = Xz(tr.T.Head), b = Xz(tr.T.Tail), p = PlayerXZ, ab = b - a; float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
-            return a + ab * t;
         }
         // F tapped: drop a held trunk; else the nearer of a trunk end (within EndReachM) and a piece (PickUp)
         void TapF()
@@ -534,19 +545,33 @@ namespace GE.Survival.FireScene
             var tr = Trunk();
             if (tr && tr.Has && tr.T.Held) { tr.TapEnd(0f); return; }
             float endCost = EndCost(tr); Pickable(out float pieceCost); // TRUNK6: the one looked at wins, not the nearer
-            if (endCost < pieceCost) { tr.TapEnd(EndReachM(tr)); return; }
+            if (TapTakesEnd(Hands.Count, endCost, pieceCost)) { tr.TapEnd(EndReachM(tr)); return; }
             PickUp();
         }
-        // F held: one blow, on the standing tree or (once it is down) on a round in front of you (split) or the trunk (a round off)
-        // one hold, one job: what the axe works on is picked when F is first held (a round nearer than the trunk = split it; else cut the trunk)
-        bool splitHold;
+        // F held: one blow, on the standing tree or (once it is down) on a round (split) or the trunk (a round off).
+        // TRUNK7 Lead rule, no aim test in the hold; one hold, one job, picked when F is first held:
+        //   1. a round in the hands: set it down at the feet and split it (the taught way: lift the round, hold F)
+        //   2. empty hands, the trunk in cutting reach: cut a round off, whatever lies near
+        //   3. empty hands, no trunk in reach, a loose round in reach: split it
+        bool splitHold; Lying axeRound;
+        public enum AxeJob { Tree, SplitHeld, CutTrunk, SplitLying, Nothing }
+        public AxeJob LastAxeJob { get; private set; }
+        // the rule alone (tested): what one hold of F works on
+        public static AxeJob PickAxe(bool treeDown, bool holdsRound, bool trunkInReach, bool roundInReach) =>
+            !treeDown ? AxeJob.Tree : holdsRound ? AxeJob.SplitHeld : trunkInReach ? AxeJob.CutTrunk : roundInReach ? AxeJob.SplitLying : AxeJob.Nothing;
         void PickAxeJob()
         {
-            var rd = RoundAhead(); var tr = Trunk(); var me = one.Valley.Player.transform.position;
-            float trunkM = tr && tr.Has && !tr.T.Held ? tr.Distance(me) : float.MaxValue;
-            splitHold = TreeDown && rd != null && (trunkM > CutReachM || AimCost(Xz(rd.T.position)) < AimCost(TrunkNear(tr))); // TRUNK6: the one looked at
+            axeRound = null; splitHold = false;
+            var tr = Trunk(); var me = one.Valley.Player.transform.position; var ahead = RoundAhead();
+            LastAxeJob = PickAxe(TreeDown, HoldsRound, tr && tr.Has && !tr.T.Held && tr.Distance(me) <= CutReachM, ahead != null);
+            if (LastAxeJob == AxeJob.SplitHeld)
+            {
+                while (Hands[Hands.Count - 1].Kind != "round") { var x = Hands[Hands.Count - 1]; Hands.RemoveAt(Hands.Count - 1); Hands.Insert(0, x); }
+                if (LayDown()) { axeRound = Wood[Wood.Count - 1]; splitHold = true; Say("the round set down: split it"); }
+            }
+            else if (LastAxeJob == AxeJob.SplitLying) { axeRound = ahead; splitHold = true; }
         }
-        void Axe() { if (!TreeDown) Chop(); else if (splitHold) { if (RoundAhead() != null) SplitRound(); } else CutTrunk(); }
+        void Axe() { if (!TreeDown) Chop(); else if (splitHold) SplitRound(); else CutTrunk(); }
         public bool HoldsRound { get { foreach (var l in Hands) if (l.Kind == "round") return true; return false; } }
         // the nearest lying round within reach and in front (within about 60 deg of where the body faces)
         Lying RoundAhead()
@@ -563,7 +588,7 @@ namespace GE.Survival.FireScene
         // one blow on the round ahead; after splitBlows it splits into logs of settings.log size (its wood and water shared out). Returns the logs.
         public int SplitRound()
         {
-            var r = RoundAhead(); if (r == null) return 0;
+            var r = axeRound != null && Wood.Contains(axeRound) ? axeRound : RoundAhead(); if (r == null) return 0; // TRUNK7: the hold's round first
             if (r != splitting) { splitting = r; splitHits = 0; }
             if (++splitHits < settings.splitBlows) { Say("chop"); return 0; }
             Wood.Remove(r); var at = r.T.position; Destroy(r.T.gameObject); splitting = null;
@@ -585,8 +610,8 @@ namespace GE.Survival.FireScene
             if (kg <= 0f) { Say("chop"); return 0; }
             // director 12-11: a cut drops ONE round (its wood and water kept), whole; split it with the axe for logs
             float dryKg = kg / (1f + wet), len = whole ? Mathf.Max(tr.Rules.cutM, kg / Mathf.Max(0.01f, GE.Survival.Haul.Trunk.Mass(1f, tr.T.Radius, tr.Rules.dryKgM3, wet))) : tr.Rules.cutM;
-            // the round tips off the cut end to the far side of the trunk, out of the way of the next cut
-            var ax = tr.T.Head - tr.T.Tail; var perp = new Vector3(-ax.z, 0f, ax.x).normalized; if (Vector3.Dot(perp, me - at) > 0f) perp = -perp;
+            // TRUNK7 Lead: the round rests on the player's side, about a metre off (was: tipped 2 m to the far side, out of reach)
+            var ax = tr.T.Head - tr.T.Tail; var perp = new Vector3(-ax.z, 0f, ax.x).normalized; if (Vector3.Dot(perp, me - at) < 0f) perp = -perp;
             if (!whole) at += perp * (tr.T.Radius + 0.35f);
             Drop(at, FuelPiece.Wood(dryKg, tr.T.Radius * 200f, wet), "round", len);
             Say(whole ? $"the last of the trunk: a round of {dryKg:0} kg" : $"a round off: {dryKg:0} kg");
@@ -609,6 +634,18 @@ namespace GE.Survival.FireScene
             if (kb.oKey.wasPressedThisFrame) PourOil();
             if (kb.kKey.wasPressedThisFrame) { var c = one.Valley.Camera.Cam.transform; Shoot(new Ray(c.position, c.forward), out _); }
             if (kb.iKey.wasPressedThisFrame) DebugShown = !DebugShown;
+            if (kb.hKey.wasPressedThisFrame) { FullHelp = !FullHelp; ApplyHelp(); }
+        }
+
+        // TRUNK7 Lead HUD trim: by default one short key line for the fire loop; H shows all the keys and the trunk's debug line.
+        // The dig panel and aim ring stay: they have no switch outside Dig2Rig (disabling the dig rig stalls OneRig.Ready, so R start over hangs).
+        public const string ShortHelp = "F tap: pick up / grab the trunk's end     F hold: the axe     X into the fire     Q lay down     C match     I readout     H all keys";
+        public bool FullHelp;
+        void ApplyHelp()
+        {
+            if (!helpSet) return;
+            Snow.SetHelp(FullHelp ? OneRig.Help.Replace("F fire here", "") + "\n" + FireHelp : ShortHelp);
+            var tr = Trunk(); if (tr) tr.ShowInfo = FullHelp;
         }
 
         // ---------------- showing it ----------------
@@ -662,7 +699,7 @@ namespace GE.Survival.FireScene
             var r = t.rectTransform; r.anchorMin = r.anchorMax = pivot; r.pivot = pivot; r.anchoredPosition = pos; r.sizeDelta = box; return t;
         }
 
-        string Describe(Lying l) => $"{l.Kind}, {(l.P.Wet > B.burnWet ? (l.P.Wet > 0.4f ? "wet" : "damp") : "dry")}";
+        string Describe(Lying l) => $"{l.Kind}, {(l.P.Wet > B.burnWet ? "damp" : "dry")}";
 
         int trunkSaid; // TRUNK6: the trunk's messages (too heavy, lost the grip) go on the main message line, not only the debug line
         void Hud()
@@ -673,7 +710,8 @@ namespace GE.Survival.FireScene
             var h = new System.Text.StringBuilder();
             if (Hands.Count > 0) { h.Append("in hands: "); for (int k = 0; k < Hands.Count; k++) h.Append(k > 0 ? ", " : "").Append(Describe(Hands[k])); h.Append('\n'); }
             { var tr = Trunk(); float ec = EndCost(tr); float pc = float.MaxValue; var pk = Hands.Count >= settings.handsHold || HoldsRound ? null : Pickable(out pc); // TRUNK6: what F tap takes, before it is taken
-              if (ec < float.MaxValue && (pk == null || ec < pc)) h.Append("F: the trunk's end\n"); else if (pk != null) h.Append("F: ").Append(Describe(pk)).Append('\n'); }
+              if (ec < float.MaxValue && (pk == null || ec < pc)) h.Append("F: the trunk's end\n"); else if (pk != null) h.Append("F: ").Append(Describe(pk)).Append('\n');
+              if (HoldsRound && TreeDown) h.Append("hold F: set it down and split it\n"); }
             h.Append($"matches {Matches}   oil {OilL:0.#} l");
             handsText.text = h.ToString();
             // JOB 3: only while standing in a flame or a lit spill (HurtNow > 0); strong at once, fades over half a second after
