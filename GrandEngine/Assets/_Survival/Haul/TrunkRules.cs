@@ -22,9 +22,12 @@ namespace GE.Survival.Haul
         [Tooltip("Water / dry wood of the debug trunk (a dead standing tree: the fire scene's deadWet)")] public float spawnWet = 0.12f;
         [Header("The axe on a lying trunk")]
         [Tooltip("One round cut off an end, m (0.33 m of the 0.40 m dead tree = about 15 kg dry: one round, one load in the hands)")] public float cutM = 0.33f;
-        [Tooltip("Axe blows per cut")] [Min(1)] public int blowsPerCut = 4;
+        [Tooltip("Axe blows per cut, on a trunk fullCutDiaM thick or more")] [Min(1)] public int blowsPerCut = 4;
+        [Tooltip("FOREST-1 Lead: a cut through a stem thinner than this is one blow, m")] public float oneBlowDiaM = 0.15f;
+        [Tooltip("FOREST-1 Lead: from this thickness on, a cut takes blowsPerCut (between: scaled), m")] public float fullCutDiaM = 0.4f;
         [Tooltip("A rest shorter than this goes with the last round, m")] public float minLengthM = 0.6f;
         [Tooltip("CUT-1: cut in two at the side: no piece shorter than this, m")] public float minPieceM = 0.5f;
+        [Tooltip("TRUNK9 Lead: standing (along the trunk) within this of an end, the axe takes a round off that end; elsewhere it cuts in two where he stands, m")] public float endZoneM = 0.6f;
         [Tooltip("F: released before this it is a tap (pick up, grab or drop an end); held past it the axe swings, s")] public float holdS = 0.3f;
         [Header("Friction (kinetic) by what the front meets")]
         [Tooltip("Wood on packed snow or crust (a trail)")] public float muPacked = 0.10f;
@@ -286,11 +289,34 @@ namespace GE.Survival.Haul
             t.Kg -= kg; t.Vel = Vector2.zero; return kg;
         }
 
-        // CUT-1: what one hold of the axe does to a lying trunk from where the body stands: an end in reach = a round off it;
-        // else, at its side, cut in two at the point nearest the body (never a piece under minPieceM; too short for that = nothing)
+        // CUT-1, TRUNK9 Lead: what one hold of the axe does to a lying trunk, by where the body stands ALONG it (alongM: the body
+        // projected on the axis, metres from the head): within endZoneM of an end = a round off that end; else cut in two there
+        // (both pieces over endZoneM, so never under minPieceM). A piece up to 2 x endZoneM (1.2 m) only gives rounds.
         public enum Cut : byte { None, Round, InTwo }
-        public static Cut CutKind(TrunkSettings s, float endDistM, float endReachM, float lengthM)
-            => endDistM <= endReachM ? Cut.Round : lengthM >= 2f * s.minPieceM ? Cut.InTwo : Cut.None;
+        public static Cut CutKind(TrunkSettings s, float alongM, float lengthM)
+            => alongM <= s.endZoneM || alongM >= lengthM - s.endZoneM ? Cut.Round : lengthM >= 2f * s.minPieceM ? Cut.InTwo : Cut.None;
+        // the body projected on the trunk's axis, metres from the head (not clamped: past an end is outside 0..length)
+        public static float AlongM(in Trunk t, Vector3 p)
+        {
+            var h = Flat(t.Head); var ab = Flat(t.Tail) - h; float len = ab.magnitude; return len < 1e-4f ? 0f : Vector2.Dot(Flat(p) - h, ab / len);
+        }
+        // no stance along it is outside both end zones: rounds only
+        public static bool TooShortToCutInTwo(TrunkSettings s, float lengthM) => lengthM <= 2f * s.endZoneM;
+        // FOREST-1 Lead: blows for one cut (a round off or a cut in two) follow the stem's thickness: under oneBlowDiaM 1, from
+        // fullCutDiaM on blowsPerCut, scaled between
+        public static int BlowsToCut(TrunkSettings s, float radiusM)
+        {
+            float d = radiusM * 2f; if (d < s.oneBlowDiaM) return 1; if (d >= s.fullCutDiaM) return s.blowsPerCut;
+            return Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(1f, s.blowsPerCut, (d - s.oneBlowDiaM) / Mathf.Max(1e-4f, s.fullCutDiaM - s.oneBlowDiaM))), 1, s.blowsPerCut);
+        }
+        // TRUNK9: would this lying trunk start to slide by itself where it lies (the slope past its static friction, as Step's still
+        // test reads it)? The hands box warns before a cut that leaves such a piece.
+        public static bool WouldSlide(TrunkSettings s, IFirmGround g, in Trunk t)
+        {
+            var grad = Gradient(g, Flat(t.Centre), SlopeSpan(t)); float slope = grad.magnitude; if (slope < 1e-5f) return false;
+            var front = Flat(t.Head) - grad / slope * (t.Radius + 0.3f);
+            return slope > Mu(s, g, front.x, front.y, t.Radius) * s.staticFactor;
+        }
         // the cut point nearest p, as metres from the head, kept minPieceM off both ends
         public static float CutPointM(TrunkSettings s, in Trunk t, Vector3 p)
         {

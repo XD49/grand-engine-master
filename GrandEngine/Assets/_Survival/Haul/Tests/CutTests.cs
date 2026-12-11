@@ -19,14 +19,30 @@ namespace GE.Survival.Haul.Tests
             var t = Trunk.Make(new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, -len), r, s, wet); TrunkRules.Settle(s, g, ref t); return t;
         }
 
+        // TRUNK9 Lead: the stance sweep: along the trunk, within 0.6 m of an end = a round off it, elsewhere cut in two right there
         [Test]
-        public void AnEndInReachTakesARoundOffElseTheSideCutsInTwo()
+        public void TheStanceAlongTheTrunkPicksARoundOrACutInTwo()
         {
-            var s = new TrunkSettings(); float reach = TrunkRules.GrabReachM(s);
-            Assert.AreEqual(TrunkRules.Cut.Round, TrunkRules.CutKind(s, 1.0f, reach, 7f));
-            Assert.AreEqual(TrunkRules.Cut.Round, TrunkRules.CutKind(s, reach, reach, 7f), "at the reach itself: still the end");
-            Assert.AreEqual(TrunkRules.Cut.InTwo, TrunkRules.CutKind(s, reach + 0.01f, reach, 7f));
-            Assert.AreEqual(TrunkRules.Cut.None, TrunkRules.CutKind(s, 3f, reach, 2f * s.minPieceM - 0.01f), "too short to cut in two");
+            var s = new TrunkSettings(); var g = Flat();
+            foreach (float len in new[] { 1.0f, 2.1f, 3.0f, 6.3f })
+            {
+                var t0 = Lay(s, g, len); float L = t0.Length;
+                for (float along = -0.5f; along <= L + 0.5f; along += 0.05f)
+                    foreach (float side in new[] { 0.6f, 1.0f, 2.0f })
+                    {
+                        if (Mathf.Abs(along - s.endZoneM) < 0.01f || Mathf.Abs(along - (L - s.endZoneM)) < 0.01f) continue; // on the zone's line
+                        var body = new Vector3(side, 0f, -along); var k = TrunkRules.CutKind(s, TrunkRules.AlongM(t0, body), L);
+                        string at = $"{len} m piece, {along:0.00} m along, {side} m off";
+                        if (along < s.endZoneM || along > L - s.endZoneM) { Assert.AreEqual(TrunkRules.Cut.Round, k, at + ": a round off the end"); continue; }
+                        Assert.AreEqual(TrunkRules.Cut.InTwo, k, at + ": cut in two");
+                        var t = t0; var o = TrunkRules.CutInTwo(s, ref t, TrunkRules.CutPointM(s, t0, body));
+                        Assert.AreEqual(along, t.Length, 0.02f, at + ": cut where he stands");
+                        Assert.GreaterOrEqual(t.Length, s.minPieceM); Assert.GreaterOrEqual(o.Length, s.minPieceM);
+                    }
+                Assert.AreEqual(len <= 2f * s.endZoneM, TrunkRules.TooShortToCutInTwo(s, len), $"{len} m: rounds only = {len <= 1.2f}");
+            }
+            var mid = Lay(s, g, 2.1f);
+            Assert.AreEqual(TrunkRules.Cut.InTwo, TrunkRules.CutKind(s, TrunkRules.AlongM(mid, new Vector3(1f, 0f, -1.05f)), mid.Length), "2.1 m: two lengths from its middle");
         }
 
         [Test]
@@ -91,6 +107,37 @@ namespace GE.Survival.Haul.Tests
             var t = Trunk.Make(new Vector3(0f, 0f, 1f), new Vector3(0f, 0f, -0.7f), 0.2f, s, 0.12f); TrunkRules.Settle(s, g, ref t); var h0 = t.Head;
             for (int k = 0; k < 100; k++) TrunkRules.Step(s, g, ref t, new Vector3(15f, 0f, 15f), 0.02f);
             Assert.Less(t.Head.x, h0.x - 0.2f, "it went down the fall line (-x)");
+        }
+
+        // TRUNK9: the hands box warns "it will slide here" by the same test Step uses for a still trunk: what it says happens
+        [Test]
+        public void WouldSlideSaysWhatTheStepDoes()
+        {
+            var s = new TrunkSettings();
+            foreach (float deg in new[] { 0f, 4f, 9f, 12f, 16f })
+            {
+                int n = 81; var g = new GroundData(new Vector2(-20f, -20f), n, n, 0.5f); float tan = Mathf.Tan(deg * Mathf.Deg2Rad);
+                for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { g.SetGenerated(i, j, (-20f + i * 0.5f) * tan, 0.1f, GroundKind.FrozenSoil); g.SetGeneratedPacked(i, j, 0.1f); }
+                var t = Trunk.Make(new Vector3(0f, 0f, 1f), new Vector3(0f, 0f, -0.7f), 0.2f, s, 0.12f); TrunkRules.Settle(s, g, ref t);
+                bool says = TrunkRules.WouldSlide(s, g, t); var h0 = t.Head;
+                for (int k = 0; k < 100; k++) TrunkRules.Step(s, g, ref t, new Vector3(15f, 0f, 15f), 0.02f);
+                Assert.AreEqual(says, Vector3.Distance(h0, t.Head) > 0.05f, $"{deg} deg: the warning and the slide agree");
+                if (deg == 0f) Assert.IsFalse(says); if (deg >= 12f) Assert.IsTrue(says, "past packed snow's friction it slides");
+            }
+        }
+
+        // TRUNK9: the lengths the HUD names are the lengths the cut makes, to 0.1 m (from the same place)
+        [Test]
+        public void TheHudLengthsAreTheCut()
+        {
+            var s = new TrunkSettings(); var g = Flat();
+            foreach (float along in new[] { 0.2f, 1.3f, 2.7f, 4.05f, 6.8f })
+            {
+                var t = Lay(s, g, 7f); var body = new Vector3(1.1f, 0f, -along);
+                float m = TrunkRules.CutPointM(s, t, body); var hud = new Vector2(m, t.Length - m);
+                var o = TrunkRules.CutInTwo(s, ref t, TrunkRules.CutPointM(s, t, body));
+                Assert.AreEqual(hud.x, t.Length, 0.1f); Assert.AreEqual(hud.y, o.Length, 0.1f);
+            }
         }
 
         [Test]

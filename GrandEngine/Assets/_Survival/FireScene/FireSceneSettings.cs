@@ -48,6 +48,21 @@ namespace GE.Survival.FireScene
         [Header("The dead tree (the axe)")]
         [Tooltip("From the fire, m")] public float treeDistance = 40f;
         [Tooltip("Axe blows to fell it")] public int chopsToFell = 6;
+        [Tooltip("FOREST-1: today's dead tree: thickness, m (chopsToFell is for this; other trees by their cross-section)")] public float treeDiaM = 0.4f;
+        [Header("FOREST-1: the camp at the edge of a dead-tree stand (director 12-11)")]
+        [Tooltip("Standing dead trees on one side of the camp (director's misty dead-spruce reference: 25)")] public int forestTrees = 25;
+        [Tooltip("The nearest one from the fire, m")] public float forestNearM = 12f;
+        [Tooltip("The farthest from the fire, about, m")] public float forestFarM = 30f;
+        [Tooltip("Each tree this far from its nearest neighbour, m (min, max)")] public Vector2 forestGapM = new Vector2(2.5f, 6f);
+        [Tooltip("None nearer the fire than this, m")] public float forestClearM = 8f;
+        [Tooltip("Of the stand: thick ones and broken snags (shares); the rest thin poles")] public float thickShare = 0.2f, snagShare = 0.1f;
+        [Tooltip("Broken snags: a standing stump, thickness and height, m")] public Vector2 snagDiaM = new Vector2(0.2f, 0.3f), snagLenM = new Vector2(1.5f, 3f);
+        [Tooltip("This many stand trees lean, by these degrees (min, max)")] public int leaners = 3; public Vector2 leanDeg = new Vector2(5f, 15f);
+        [Tooltip("Thin poles: thickness, m (min, max)")] public Vector2 poleDiaM = new Vector2(0.08f, 0.12f);
+        [Tooltip("Thin poles: height, m")] public Vector2 poleLenM = new Vector2(4f, 6f);
+        [Tooltip("Half thick like today's: thickness, m")] public Vector2 thickDiaM = new Vector2(0.34f, 0.44f);
+        [Tooltip("Thick: height, m")] public Vector2 thickLenM = new Vector2(6f, 7.5f);
+        [Tooltip("The stand's own seed: every run the same stand")] public int forestSeed = 5;
         [Tooltip("Real seconds between blows (holding F)")] public float chopEveryS = 0.9f;
         [Tooltip("Dead standing wood is dry: water / wood")] public float deadWet = 0.12f;
         [Tooltip("What the felled tree gives: twigs, branches, logs")] public Vector3Int treeGives = new Vector3Int(4, 4, 3);

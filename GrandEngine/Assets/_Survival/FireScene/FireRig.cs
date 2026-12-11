@@ -34,7 +34,10 @@ namespace GE.Survival.FireScene
         public readonly List<WorldSpill> Spills = new List<WorldSpill>();
         public readonly List<Lying> Hands = new List<Lying>();
         public int Matches; public float OilL, Hurt, HurtNow, SceneS; public int Chops; public bool TreeDown;
-        public Vector3 TreeAt { get; private set; }
+        public Vector3 TreeAt { get; private set; } // today's far tree (Trees[0])
+        // FOREST-1: the standing dead trees: [0] today's far tree, then the stand at the camp's side
+        public sealed class StandTree { public Transform T; public Vector3 At; public float Dia, Len; public int Chops, Blows; public bool Down, Thin, Snag; public float LeanDeg; public Vector2Int Gives; public TrunkRig Rig; }
+        public readonly List<StandTree> Trees = new List<StandTree>();
         public Vector3 PlateAt { get; private set; }
         public Vector3 FireAt { get; private set; }
         public string LastSay { get; private set; } = "";
@@ -79,7 +82,8 @@ namespace GE.Survival.FireScene
             Fires.Clear(); Wood.Clear(); Spills.Clear(); Hands.Clear();
             Matches = B.startMatches; OilL = settings.canL; Hurt = HurtNow = 0f; Chops = 0; TreeDown = false; SceneS = 0f;
             if (trunk) trunk.Remove(); // TRUNK-1: start over = the tree standing again, no trunk
-            foreach (var r in TrunkRig.All.ToArray()) if (r && r != trunk && r.name.Contains("piece")) { r.Remove(); Destroy(r.gameObject); } // CUT-1: the cut pieces go
+            foreach (var r in TrunkRig.All.ToArray()) if (r && r != trunk && (r.name.Contains("piece") || r.name.Contains("forest"))) { r.Remove(); Destroy(r.gameObject); } // CUT-1 / FOREST-1: the pieces and the stand's trunks go
+            Trees.Clear();
 
             var ds = one.DaySettings.clock;
             B.DayS = DayClock.CycleS(ds); // the burn clock follows the day: 24 h of wood in one game day (x48 for 20 + 10 min)
@@ -124,7 +128,8 @@ namespace GE.Survival.FireScene
             // the dead tree, toward the middle of the valley, and the metal plate across from it
             var g = bound; var mid = new Vector3(g.Origin.x + g.SizeX / 2f, 0f, g.Origin.y + g.SizeZ / 2f);
             var dir = mid - fa; dir.y = 0f; dir = dir.sqrMagnitude > 1f ? dir.normalized : fwd;
-            TreeAt = Inside(fa + dir * settings.treeDistance, 8f); MakeTree(TreeAt);
+            TreeAt = Inside(fa + dir * settings.treeDistance, 8f); AddTree(TreeAt, settings.treeDiaM, 7f, false);
+            MakeStand(fa, dir); // FOREST-1
             // TRUNK7 Lead: a small DRY pile beside the fire (twigs + split logs), off to the side away from the tree
             { var away = fa - TreeAt; away.y = 0f; away = away.sqrMagnitude > 1e-3f ? away.normalized : -fwd; var pside = new Vector3(-away.z, 0f, away.x);
               var pile = fa + (away * 0.6f + pside * 0.8f).normalized * settings.dryPileM;
@@ -183,17 +188,109 @@ namespace GE.Survival.FireScene
         }
         void Tint(Lying l) => l.T.GetComponent<Renderer>().material.color = Color.Lerp(settings.dryWood, settings.wetWood, Mathf.Clamp01(l.P.Wet / 0.6f));
 
-        void MakeTree(Vector3 at)
+        // a standing dead tree of its size (today's: 0.4 m thick, 7 m tall, 0.3 m of it in the snow); FOREST-1: any size
+        // FOREST-1 ref: a broken snag has no stubs and a slanted broken top; a leaner tips from its foot by leanDeg
+        StandTree AddTree(Vector3 at, float dia, float len, bool thin, bool snag = false, float leanDeg = 0f, float leanYaw = 0f)
         {
-            tree = GameObject.CreatePrimitive(PrimitiveType.Cylinder).transform; tree.name = "Dead tree"; tree.SetParent(root, false);
-            tree.GetComponent<Renderer>().sharedMaterial = woodLit; tree.localScale = new Vector3(0.4f, 3.5f, 0.4f); tree.position = at + Vector3.up * 3.2f;
-            for (int k = 0; k < 4; k++)
+            // an unscaled holder at the stem's middle (so stubs are not sheared by the stem's scale); the stem keeps the name
+            // "Dead tree" (its collider reads as wood)
+            var tree = new GameObject(snag ? "Dead snag" : "Standing tree").transform; tree.SetParent(root, false); tree.position = at + Vector3.up * (len * 0.5f - 0.3f);
+            Transform Part(PrimitiveType pt, string name, Vector3 scale, Vector3 pos, Quaternion rot, bool collide)
             {
-                var b = GameObject.CreatePrimitive(PrimitiveType.Cylinder).transform; b.name = "Dead branch"; Destroy(b.GetComponent<Collider>());
-                b.GetComponent<Renderer>().sharedMaterial = woodLit; b.SetParent(tree, false);
-                b.localScale = new Vector3(0.25f, 0.18f, 0.25f); b.localPosition = new Vector3(0f, 0.1f + 0.18f * k, 0f);
-                b.localRotation = Quaternion.Euler(55f, k * 97f, 0f); b.localPosition += b.localRotation * Vector3.up * 0.15f;
+                var c = GameObject.CreatePrimitive(pt).transform; c.name = name; if (!collide) Destroy(c.GetComponent<Collider>());
+                c.GetComponent<Renderer>().sharedMaterial = woodLit; c.SetParent(tree, false); c.localScale = scale; c.localPosition = pos; c.localRotation = rot; return c;
             }
+            Part(PrimitiveType.Cylinder, "Dead tree", new Vector3(dia, len * 0.5f, dia), Vector3.zero, Quaternion.identity, true);
+            // short stubs up the stem (thin: six little ones from low on, like dead spruce; thick: four heavier ones up top)
+            int stubs = snag ? 0 : thin ? 6 : 4; float bw = thin ? 0.035f : 0.09f, bl = thin ? 0.4f : 0.7f;
+            for (int k = 0; k < stubs; k++)
+            {
+                float h = thin ? Mathf.Lerp(-0.25f, 0.42f, k / (float)Mathf.Max(1, stubs - 1)) * len : (0.08f + 0.09f * k) * len;
+                var q = Quaternion.Euler(thin ? 72f : 58f, k * 97f + leanYaw, 0f);
+                Part(PrimitiveType.Cylinder, "Dead branch", new Vector3(bw, bl * 0.5f, bw), new Vector3(0f, h, 0f) + q * Vector3.up * (bl * 0.5f + dia * 0.3f), q, false);
+            }
+            if (snag) Part(PrimitiveType.Cube, "Broken top", new Vector3(dia * 0.8f, 0.5f, dia * 0.45f), new Vector3(dia * 0.2f, len * 0.5f + 0.2f, 0f), Quaternion.Euler(0f, 0f, 16f), false);
+            if (leanDeg > 0f) { var foot = at + Vector3.up * -0.3f; var lq = Quaternion.AngleAxis(leanDeg, Quaternion.Euler(0f, leanYaw, 0f) * Vector3.right); tree.position = foot + lq * (tree.position - foot); tree.rotation = lq; }
+            var g = settings.treeGives; float f = Mathf.Clamp01(dia / settings.treeDiaM);
+            var st = new StandTree { T = tree, At = at, Dia = dia, Len = len, Thin = thin, Snag = snag, LeanDeg = leanDeg, Blows = FellBlows(settings, dia), Gives = new Vector2Int(Mathf.Max(1, Mathf.RoundToInt(g.x * f)), Mathf.Max(thin ? 0 : 1, Mathf.RoundToInt(g.y * f))) };
+            Trees.Add(st); return st;
+        }
+        // FOREST-1: axe blows to fell a tree: the notch goes through its cross-section (today's 0.4 m tree = chopsToFell); never under 2
+        public static int FellBlows(FireSceneSettings s, float dia) => Mathf.Max(2, Mathf.RoundToInt(s.chopsToFell * (dia / s.treeDiaM) * (dia / s.treeDiaM)));
+        // FOREST-1 (director 12-11): the first camp at the edge of a dead-tree stand: forestTrees on the camp's side away from the
+        // plate, the nearest forestNearM from the fire, the rest out to about forestFarM, each 2.5-6 m from its nearest neighbour;
+        // the nearest is a thin pole, then thin and thick half and half; its own seed, so every run has the same stand
+        // KNOWN FAULTS (FOREST-1, Lead 12-11, left for now): a felled tree passes through standing trees and other lying trunks
+        // (no collision between stems); it can lie across a standing one, and the axe then needs the crosshair on that stem.
+        void MakeStand(Vector3 fa, Vector3 dir)
+        {
+            int n = settings.forestTrees; if (n <= 0) return;
+            var side = -Vector3.Cross(Vector3.up, dir); var r = new System.Random(settings.forestSeed);
+            var spots = StandSpots(new Vector2(fa.x, fa.z), new Vector2(side.x, side.z), n, settings.forestNearM, settings.forestFarM, settings.forestGapM, settings.forestClearM, r);
+            var kind = StandKinds(spots.Count, settings.thickShare, settings.snagShare, settings.leaners, r, out var lean);
+            for (int k = 0; k < spots.Count; k++)
+            {
+                float u = (float)r.NextDouble(), v = (float)r.NextDouble(), lw = (float)r.NextDouble();
+                var dz = kind[k] == 0 ? settings.poleDiaM : kind[k] == 1 ? settings.thickDiaM : settings.snagDiaM;
+                var lz = kind[k] == 0 ? settings.poleLenM : kind[k] == 1 ? settings.thickLenM : settings.snagLenM;
+                float ld = lean[k] ? Mathf.Lerp(settings.leanDeg.x, settings.leanDeg.y, lw) : 0f;
+                AddTree(Inside(new Vector3(spots[k].x, 0f, spots[k].y), 8f), Mathf.Lerp(dz.x, dz.y, u), Mathf.Lerp(lz.x, lz.y, v), kind[k] == 0, kind[k] == 2, ld, lw * 360f);
+            }
+        }
+        // the stand's mix (tested): 0 thin pole, 1 thick, 2 broken snag; the first (nearest) is always a thin pole and never leans;
+        // thick and snag counts are their shares of n rounded half up, the rest thin; `leaners` standing (not snag) trees lean
+        public static int[] StandKinds(int n, float thickShare, float snagShare, int leaners, System.Random r, out bool[] lean)
+        {
+            var kind = new int[n]; lean = new bool[n]; if (n == 0) return kind;
+            int thick = Mathf.FloorToInt(n * thickShare + 0.5f), snag = Mathf.FloorToInt(n * snagShare + 0.5f);
+            var order = new List<int>(); for (int k = 1; k < n; k++) order.Add(k);
+            for (int k = order.Count - 1; k > 0; k--) { int j = r.Next(k + 1); (order[k], order[j]) = (order[j], order[k]); }
+            int c = 0; for (int k = 0; k < thick && c < order.Count; k++) kind[order[c++]] = 1; for (int k = 0; k < snag && c < order.Count; k++) kind[order[c++]] = 2;
+            int l = 0; for (int k = order.Count - 1; k >= 0 && l < leaners; k--) if (kind[order[k]] != 2) { lean[order[k]] = true; l++; }
+            return kind;
+        }
+        // the stand's spots (tested): the first on `dir` at `near`; each next one 2.5-6 m from a tree already placed, within 45 deg of
+        // `dir`, between near and far from the fire, never nearer than gap.x to another (so its nearest neighbour is gap.x..gap.y)
+        public static List<Vector2> StandSpots(Vector2 fire, Vector2 dir, int n, float near, float far, Vector2 gap, float clear, System.Random r)
+        {
+            dir = dir.normalized; var o = new List<Vector2> { fire + dir * Mathf.Max(near, clear) };
+            for (int k = 1; k < n; k++)
+                for (int t = 0; t < 2000; t++)
+                {
+                    var from = o[r.Next(o.Count)]; float a = (float)r.NextDouble() * Mathf.PI * 2f, d = Mathf.Lerp(gap.x, gap.y, (float)r.NextDouble());
+                    var c = from + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d; float fd = Vector2.Distance(c, fire);
+                    if (fd < Mathf.Max(near, clear) || fd > far || Vector2.Angle(c - fire, dir) > 45f) continue;
+                    bool ok = true; foreach (var q in o) if (Vector2.Distance(q, c) < gap.x) { ok = false; break; }
+                    if (ok) { o.Add(c); break; }
+                }
+            return o;
+        }
+        // FOREST-1 gate run: the standing tree the axe fells, only if it is looked at more than a lying trunk in cutting reach
+        // (at a cut stance in the stand a tree 2 m off took the blows meant for the trunk)
+        public StandTree AxeTree()
+        {
+            var st = TreeInReach(); if (st == null) return null;
+            var tr = Trunk(); if (!tr || !tr.Has || tr.T.Held) return st;
+            var me = one.Valley.Player.transform.position; if (tr.Distance(me) > CutReachM) return st;
+            var c = one.Valley.Camera.transform; var aim = new Vector2(c.forward.x, c.forward.z); var eye = Xz(c.position);
+            if (CrosshairOnTree(aim, eye, Xz(st.At), st.Dia * 0.5f)) return st; // FOREST-1 Lead: the tree under the crosshair wins
+            float tc = AimCost(TrunkRules.Closest(Xz(tr.T.Head), Xz(tr.T.Tail), Xz(me))), sc = AimCost(new Vector2(st.At.x, st.At.z));
+            return sc <= tc ? st : null;
+        }
+        // the crosshair (flat aim from the camera) is on a standing stem: within its half-width seen from the eye, plus a little
+        public const float OnTreeSlackDeg = 4f;
+        public static bool CrosshairOnTree(Vector2 aim, Vector2 eye, Vector2 tree, float radius)
+        {
+            var e = tree - eye; float d = e.magnitude; if (d < 1e-3f || aim.sqrMagnitude < 1e-6f) return true;
+            return Vector2.Angle(aim, e) <= Mathf.Atan2(radius, d) * Mathf.Rad2Deg + OnTreeSlackDeg;
+        }
+        // the standing tree the axe works on: in reach (2.6 m), the one looked at
+        public StandTree TreeInReach()
+        {
+            if (one == null || one.Valley == null || !one.Valley.Player) return null;
+            var pp = PlayerXZ; StandTree best = null; float bc = float.MaxValue;
+            foreach (var t in Trees) { if (t.Down) continue; var at = new Vector2(t.At.x, t.At.z); if (Vector2.Distance(pp, at) > 2.6f) continue; float c = AimCost(at); if (c < bc) { bc = c; best = t; } }
+            return best;
         }
         void MakePlate(Vector3 at)
         {
@@ -483,34 +580,51 @@ namespace GE.Survival.FireScene
         }
 
         // F by the dead tree: one blow of the axe. The first blows knock down dry twigs; the last fells it into dry wood
+        // FOREST-1: any standing tree in reach (the one looked at); blows by its size (FellBlows), twigs and branches by its thickness
         public bool Chop()
         {
-            if (TreeDown) return false;
-            var pp = PlayerXZ; if (Vector2.Distance(pp, new Vector2(TreeAt.x, TreeAt.z)) > 2.6f) return false;
-            Chops++;
+            var st = AxeTree(); if (st == null) return false;
+            var pp = PlayerXZ; var at0 = st.At; bool far = Trees.Count > 0 && st == Trees[0];
+            st.Chops++; if (far) Chops = st.Chops;
             var dry = settings.deadWet; float a0 = (float)rng.NextDouble() * 6.28f;
-            Vector3 Around(float r) { float a = a0 + (float)rng.NextDouble() * 6.28f; return TreeAt + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r); }
-            if (Chops <= settings.twigBlows) { Drop(Around(1.2f), FuelPiece.Wood(settings.twig.x, settings.twig.y, dry), "twig"); Say("dry twigs fell"); }
+            Vector3 Around(float r) { float a = a0 + (float)rng.NextDouble() * 6.28f; return at0 + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r); }
+            if (st.Chops <= Mathf.Min(settings.twigBlows, st.Blows - 1)) { Drop(Around(1.2f), FuelPiece.Wood(settings.twig.x, settings.twig.y, dry), "twig"); Say("dry twigs fell"); }
             else Say("chop");
-            if (Chops < settings.chopsToFell) return true;
-            TreeDown = true;
-            var down = (new Vector3(pp.x, TreeAt.y, pp.y) - TreeAt); down.y = 0f; down = down.sqrMagnitude > 0.01f ? -down.normalized : Vector3.forward;
-            tree.position = TreeAt + down * 3.3f + Vector3.up * 0.25f; tree.rotation = Quaternion.FromToRotation(Vector3.up, down);
-            var gives = settings.treeGives;
+            if (st.Chops < st.Blows) return true;
+            st.Down = true; if (far) TreeDown = true;
+            var tree = st.T; float rad = st.Dia * 0.5f, len = st.Len;
+            var down = (new Vector3(pp.x, at0.y, pp.y) - at0); down.y = 0f; down = down.sqrMagnitude > 0.01f ? -down.normalized : Vector3.forward;
+            tree.position = at0 + down * (len * 0.5f - 0.2f) + Vector3.up * (rad + 0.05f); tree.rotation = Quaternion.FromToRotation(Vector3.up, down);
+            var gives = st.Gives;
             for (int k = 0; k < gives.x; k++) Drop(Around(1.5f + k * 0.4f), FuelPiece.Wood(settings.twig.x, settings.twig.y, dry), "twig");
-            for (int k = 0; k < gives.y; k++) Drop(TreeAt + down * (1.5f + k * 1.2f) + Vector3.Cross(Vector3.up, down) * 0.8f, FuelPiece.Wood(settings.branch.x, settings.branch.y, dry), "branch");
-            var tr = Trunk(); // TRUNK-1: the stem is one trunk of its real size; the logs come off it with the axe
+            for (int k = 0; k < gives.y; k++) Drop(at0 + down * (1.5f + k * 1.2f) + Vector3.Cross(Vector3.up, down) * 0.8f, FuelPiece.Wood(settings.branch.x, settings.branch.y, dry), "branch");
+            var tr = far ? SceneTrunk() : StandRig(Trees.IndexOf(st)); // TRUNK-1: the stem is one trunk of its real size; the logs come off it with the axe
             if (tr)
             {
-                float r = tree.localScale.x * 0.5f, len = tree.localScale.y * 2f, lift = r - 0.05f;
-                tr.Felled(TreeAt - down * 0.2f + Vector3.up * lift, TreeAt + down * (len - 0.2f) + Vector3.up * lift, r, dry);
+                float lift = rad - 0.05f;
+                tr.Felled(at0 - down * 0.2f + Vector3.up * lift, at0 + down * (len - 0.2f) + Vector3.up * lift, rad, dry); st.Rig = tr;
                 tree.gameObject.SetActive(false);
-                Say($"the dead tree is down: {tr.T.Kg:0} kg of trunk. Hold F by it to cut rounds");
+                Say(st.Snag ? $"the snag is down: one short length, {tr.T.Kg:0} kg, {tr.T.Length:0.0} m" : st.Thin ? $"the pole is down: {tr.T.Kg:0} kg, {tr.T.Length:0.0} m. F by an end to drag it home" : $"the dead tree is down: {tr.T.Kg:0} kg of trunk. Hold F by it to cut rounds");
                 return true;
             }
-            for (int k = 0; k < gives.z; k++) Drop(TreeAt + down * (1f + k * 1.6f), FuelPiece.Wood(settings.log.x, settings.log.y, dry), "log");
+            for (int k = 0; k < settings.treeGives.z; k++) Drop(at0 + down * (1f + k * 1.6f), FuelPiece.Wood(settings.log.x, settings.log.y, dry), "log");
             Say("the dead tree is down: dry wood");
             return true;
+        }
+        // the scene's own trunk (today's far tree), never one of the stand's or a cut piece
+        TrunkRig SceneTrunk()
+        {
+            if (trunk) return trunk;
+            foreach (var r in TrunkRig.All) if (r && !r.name.Contains("piece") && !r.name.Contains("forest")) { trunk = r; return trunk; }
+            if (one) { trunk = new GameObject("Trunk").AddComponent<TrunkRig>(); trunk.One = one; }
+            return trunk;
+        }
+        // FOREST-1: a trunk of its own for a stand tree (the scene trunk's rules)
+        TrunkRig StandRig(int k)
+        {
+            var src = SceneTrunk(); if (!src) return null;
+            var p = new GameObject($"Trunk forest {k}").AddComponent<TrunkRig>(); p.Rules = src.Rules; p.SnowRules = src.SnowRules; p.ShowInfo = src.ShowInfo; p.One = one ? one : src.One;
+            return p;
         }
 
         // ---- TRUNK-1 step 4: the felled trunk ----
@@ -519,7 +633,7 @@ namespace GE.Survival.FireScene
         System.Func<TrunkRig> aimedFn;
         TrunkRig Trunk()
         {
-            if (!trunk) { trunk = FindAnyObjectByType<TrunkRig>(); if (!trunk && one) { trunk = new GameObject("Trunk").AddComponent<TrunkRig>(); trunk.One = one; } }
+            SceneTrunk();
             if (!one || one.Valley == null || !one.Valley.Player) return trunk;
             var me = one.Valley.Player.transform.position; TrunkRig best = null; float bc = float.MaxValue;
             foreach (var r in TrunkRig.All)
@@ -557,7 +671,9 @@ namespace GE.Survival.FireScene
             return (m < 0.35f ? UnderFeetDeg : Vector2.Angle(aim, d / m)) + m * AimPerM;
         }
         // TRUNK7 (PC1): with anything in the hands F tap never takes the trunk's end (the hands are not free for it)
-        public static bool TapTakesEnd(int inHands, float endCost, float pieceCost) => inHands == 0 && endCost < pieceCost;
+        // FOREST-1 Lead: a loose piece and a trunk end within TapTieDeg of each other: the loose piece wins
+        public static bool TapTakesEnd(int inHands, float endCost, float pieceCost) => inHands == 0 && endCost < pieceCost - TapTieDeg;
+        public const float TapTieDeg = 10f;
         static Vector2 Xz(Vector3 p) => new Vector2(p.x, p.z);
         // the piece F tap would take: within reach, looked at most (a round only into empty hands)
         Lying Pickable(out float cost)
@@ -602,7 +718,7 @@ namespace GE.Survival.FireScene
         {
             axeRound = null; splitHold = false;
             var tr = Trunk(); var me = one.Valley.Player.transform.position; var ahead = RoundAhead();
-            LastAxeJob = PickAxe(TreeDown, HoldsRound, tr && tr.Has && !tr.T.Held && tr.Distance(me) <= CutReachM, ahead != null);
+            LastAxeJob = PickAxe(AxeTree() == null, HoldsRound, tr && tr.Has && !tr.T.Held && tr.Distance(me) <= CutReachM, ahead != null);
             if (LastAxeJob == AxeJob.SplitHeld)
             {
                 while (Hands[Hands.Count - 1].Kind != "round") { var x = Hands[Hands.Count - 1]; Hands.RemoveAt(Hands.Count - 1); Hands.Insert(0, x); }
@@ -610,7 +726,7 @@ namespace GE.Survival.FireScene
             }
             else if (LastAxeJob == AxeJob.SplitLying) { axeRound = ahead; splitHold = true; }
         }
-        void Axe() { if (!TreeDown) Chop(); else if (splitHold) SplitRound(); else CutTrunk(); }
+        void Axe() { if (LastAxeJob == AxeJob.Tree) Chop(); else if (splitHold) SplitRound(); else CutTrunk(); } // FOREST-1: the job picked at the hold's start
         public bool HoldsRound { get { foreach (var l in Hands) if (l.Kind == "round") return true; return false; } }
         // the nearest lying round within reach and in front (within about 60 deg of where the body faces)
         Lying RoundAhead()
@@ -632,13 +748,36 @@ namespace GE.Survival.FireScene
             if (++splitHits < settings.splitBlows) { Say("chop"); return 0; }
             Wood.Remove(r); var at = r.T.position; Destroy(r.T.gameObject); splitting = null;
             int n = Mathf.Max(1, Mathf.CeilToInt(r.P.Kg / Mathf.Max(0.1f, settings.log.x) - 1e-3f));
+            var lay = new List<(Vector2, Vector2, float)>(); foreach (var q in TrunkRig.All) if (q && q.Has && !q.T.Held) lay.Add((Xz(q.T.Head), Xz(q.T.Tail), q.T.Radius));
             for (int k = 0; k < n; k++)
             {
-                float a = (float)rng.NextDouble() * 6.28f, d = 0.3f + 0.4f * (float)rng.NextDouble();
-                Drop(at + new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d), FuelPiece.Wood(r.P.Kg / n, settings.log.y, r.P.Wet), "log");
+                // TRUNK9: on the player's side, never against or under a trunk (gate run 7: logs past the trunk's end were out of reach)
+                var p = LogSpot(Xz(at), PlayerXZ, (float)rng.NextDouble(), (float)rng.NextDouble(), lay);
+                Drop(new Vector3(p.x, at.y, p.y), FuelPiece.Wood(r.P.Kg / n, settings.log.y, r.P.Wet), "log");
             }
             Say($"split: {n} logs"); return n;
         }
+        // TRUNK9: where a split log lands: 0.3-0.7 m from the round, within 60 deg of the way to the player; a spot on a trunk's far
+        // side is mirrored to the player's side, and every spot is kept LogClearM off a trunk's side (never against or under it)
+        public const float LogClearM = 0.25f;
+        public static Vector2 LogSpot(Vector2 at, Vector2 player, float u, float v, IReadOnlyList<(Vector2 a, Vector2 b, float r)> trunks)
+        {
+            var to = player - at; var dir = to.sqrMagnitude > 1e-4f ? to.normalized : Vector2.right;
+            float ang = (u - 0.5f) * 120f * Mathf.Deg2Rad, d = 0.3f + 0.4f * v, c = Mathf.Cos(ang), sn = Mathf.Sin(ang);
+            var p = at + new Vector2(dir.x * c - dir.y * sn, dir.x * sn + dir.y * c) * d;
+            for (int pass = 0; pass < 2; pass++)
+                foreach (var (a, b, r) in trunks)
+                {
+                    var ab = b - a; if (ab.sqrMagnitude < 1e-6f) continue;
+                    float side = Cross(ab, p - a), me = Cross(ab, player - a), k = Vector2.Dot(p - a, ab) / ab.sqrMagnitude;
+                    var n = new Vector2(-ab.y, ab.x).normalized; if (me < 0f) n = -n; // the normal toward the player
+                    if (k > 0f && k < 1f && side * me < 0f) p -= n * (2f * Vector2.Dot(p - a, n)); // far side: mirrored
+                    var q = GE.Survival.Haul.TrunkRules.Closest(a, b, p); var gap = p - q; float clear = r + LogClearM;
+                    if (gap.magnitude < clear) p = q + (gap.sqrMagnitude > 1e-6f && Vector2.Dot(gap, n) >= 0f ? gap.normalized : n) * clear;
+                }
+            return p;
+        }
+        static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
         // one blow of the axe on the lying trunk (never one held); after blowsPerCut a round comes off whole (mass kept).
         // Returns the rounds dropped (0 = a blow only).
         public int CutTrunk()
@@ -655,13 +794,19 @@ namespace GE.Survival.FireScene
             // director 12-11: a cut drops ONE round (its wood and water kept), whole; split it with the axe for logs
             float dryKg = kg / (1f + wet), len = whole ? Mathf.Max(tr.Rules.cutM, kg / Mathf.Max(0.01f, GE.Survival.Haul.Trunk.Mass(1f, tr.T.Radius, tr.Rules.dryKgM3, wet))) : tr.Rules.cutM;
             // TRUNK7 Lead: the round rests on the player's side, about a metre off (was: tipped 2 m to the far side, out of reach)
-            var ax = tr.T.Head - tr.T.Tail; var perp = new Vector3(-ax.z, 0f, ax.x).normalized; if (Vector3.Dot(perp, me - at) < 0f) perp = -perp;
-            if (!whole) at += perp * (tr.T.Radius + 0.35f);
+            if (!whole) at = RoundSpot(at, tr.T.Head - tr.T.Tail, me, tr.T.Radius);
             Drop(at, FuelPiece.Wood(dryKg, tr.T.Radius * 200f, wet), "round", len);
             Say(whole ? $"the last of the trunk: a round of {dryKg:0} kg" : $"a round off: {dryKg:0} kg");
             return 1;
         }
 
+        // FOREST-1 Lead: a round off an end lands RoundClearM clear of the trunk (its own side to the trunk's side), on the player's side
+        public const float RoundClearM = 0.5f;
+        public static Vector3 RoundSpot(Vector3 cutAt, Vector3 axis, Vector3 player, float radius)
+        {
+            var perp = new Vector3(-axis.z, 0f, axis.x); perp = perp.sqrMagnitude > 1e-6f ? perp.normalized : Vector3.right; if (Vector3.Dot(perp, player - cutAt) < 0f) perp = -perp;
+            return cutAt + perp * (2f * radius + RoundClearM);
+        }
         void Keys(float rdt)
         {
             var kb = Keyboard.current; if (kb == null) return;
@@ -756,13 +901,16 @@ namespace GE.Survival.FireScene
             if (Hands.Count > 0) { h.Append("in hands: "); for (int k = 0; k < Hands.Count; k++) h.Append(k > 0 ? ", " : "").Append(Describe(Hands[k])); h.Append('\n'); }
             { var tr = Trunk(); float ec = EndCost(tr); float pc = float.MaxValue; var pk = Hands.Count >= settings.handsHold || HoldsRound ? null : Pickable(out pc); // TRUNK6: what F tap takes, before it is taken
               if (ec < float.MaxValue && (pk == null || ec < pc)) h.Append("F: the trunk's end\n"); else if (pk != null) h.Append("F: ").Append(Describe(pk)).Append('\n');
-              if (HoldsRound && TreeDown) h.Append("hold F: set it down and split it\n");
+              var standing = AxeTree(); // FOREST-1: by a standing tree (looked at more than a trunk in reach) the axe fells it
+              if (standing != null) h.Append(standing.Thin ? "hold F: fell the pole\n" : "hold F: fell the tree\n");
+              else if (HoldsRound) h.Append("hold F: set it down and split it\n");
               // CUT-1: what the axe does to the trunk from here
-              else if (TreeDown && tr && tr.Has && !tr.T.Held && tr.Distance(one.Valley.Player.transform.position) <= CutReachM)
+              else if (tr && tr.Has && !tr.T.Held && tr.Distance(one.Valley.Player.transform.position) <= CutReachM)
               {
                   var me = one.Valley.Player.transform.position; var k = tr.CutKind(me, EndReachM(tr));
                   if (k == TrunkRules.Cut.Round) h.Append("hold F: a round off\n");
                   else if (k == TrunkRules.Cut.InTwo) { var two = tr.InTwoLengths(me); h.Append($"hold F: cut in two here ({two.x:0.0} m + {two.y:0.0} m)\n"); }
+                  if (tr.CutSlides(me, EndReachM(tr))) h.Append("it will slide here\n"); // TRUNK9: the cut leaves a piece on a slope its friction does not hold
               }
               // TRUNK8 (gate run 6): full hands never take the trunk's end; say so where the end is in reach
               if (Hands.Count > 0 && tr && tr.Has && !tr.T.Held && tr.EndDistance(one.Valley.Player.transform.position, out _) <= EndReachM(tr)) h.Append("the trunk's end: Q lay down what you carry first\n"); }

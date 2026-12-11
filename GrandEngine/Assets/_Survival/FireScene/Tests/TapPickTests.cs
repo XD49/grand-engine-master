@@ -45,6 +45,30 @@ namespace GE.Survival.FireScene.Tests
             Assert.Greater(FireRig.AimCostOf(Vector2.up, body, round), FireRig.AimCostOf(Vector2.up, body, log), "seen from the body (the old way) the log won");
         }
 
+        // FOREST-1 Lead (gate run step 6: a fresh round on the pole's end lost the tap to the end)
+        [Test]
+        public void ALoosePieceWithinTenDegreesOfAnEndWinsTheTap()
+        {
+            Assert.IsFalse(FireRig.TapTakesEnd(0, 20f, 29f), "the end 9 better: the piece");
+            Assert.IsFalse(FireRig.TapTakesEnd(0, 20f, 30f), "10 better: still the piece");
+            Assert.IsTrue(FireRig.TapTakesEnd(0, 20f, 30.5f), "more than 10 better: the end");
+            Assert.IsTrue(FireRig.TapTakesEnd(0, 20f, float.MaxValue), "no piece: the end");
+        }
+
+        [Test]
+        public void ARoundOffAnEndLandsHalfAMetreClearOnThePlayersSide()
+        {
+            foreach (float r in new[] { 0.05f, 0.2f })
+            {
+                var cut = new Vector3(2f, 0f, 3f); var axis = new Vector3(0f, 0f, -4f); var player = new Vector3(3.2f, 0f, 2.5f);
+                var at = FireRig.RoundSpot(cut, axis, player, r);
+                float gap = Mathf.Abs(at.x - cut.x) - r - r; // round centre to its edge, the trunk's axis to its side
+                Assert.AreEqual(FireRig.RoundClearM, gap, 1e-4f, $"r {r}: 0.5 m clear of the trunk");
+                Assert.Greater(Vector3.Dot(at - cut, player - cut), 0f, "on the player's side");
+                var left = FireRig.RoundSpot(cut, axis, new Vector3(0.5f, 0f, 3f), r); Assert.Less(left.x, cut.x, "player on the other side: that side");
+            }
+        }
+
         [Test]
         public void WithPiecesInTheHandsTheTrunkEndIsNeverTaken()
         {
