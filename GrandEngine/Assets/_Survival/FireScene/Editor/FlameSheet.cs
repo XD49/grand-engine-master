@@ -25,7 +25,7 @@ namespace GE.Survival.FireScene.EditorTools
             if (EditorApplication.isPlaying) { Debug.LogError("FLAMESHEET: stop Play first"); return; }
             var args = System.Environment.GetCommandLineArgs(); int k = System.Array.IndexOf(args, "-flameTag");
             stills = "../reports/playtest/2026-12-11_flame/" + (k >= 0 && k + 1 < args.Length ? args[k + 1] : "sheet") + "/";
-            int ks = System.Array.IndexOf(args, "-flameSet"); string set = ks >= 0 && ks + 1 < args.Length ? args[ks + 1] : ""; Sizes = set == "pieces" ? PieceSet : set == "night" ? NightSet : SizeSet; clip = set == "clip"; nightSet = set == "night";
+            int ks = System.Array.IndexOf(args, "-flameSet"); string set = ks >= 0 && ks + 1 < args.Length ? args[ks + 1] : ""; Sizes = set == "pieces" ? PieceSet : set == "night" ? NightSet : SizeSet; clip = set == "clip"; nightSet = set == "night"; pileSet = set == "pile"; teepeeSet = set == "teepee"; if (pileSet || teepeeSet) Sizes = NightSet;
             running = true; errors = 0; firstError = "";
             System.IO.Directory.CreateDirectory(stills);
             Application.logMessageReceived += OnLog;
@@ -73,7 +73,7 @@ namespace GE.Survival.FireScene.EditorTools
         static readonly string[] SizeSet = { "1_ember", "2_small", "3_steady", "4_big" };
         // -flameSet pieces: each piece's own state, a 15 kg round (25 cm) on the fire
         static readonly string[] PieceSet = { "5_round_on_steady", "6_catching", "7_burning", "8_nearly_gone", "9_out", "10_wet", "11_snowed_on", "12_warming_by_rule", "13_out_by_rule", "14_round_on_big_by_rule" };
-        static string[] Sizes = SizeSet; static bool clip, nightSet;
+        static string[] Sizes = SizeSet; static bool clip, nightSet, pileSet;
         // -flameSet clip: a real fire by the rules, struck with a match on tinder + kindling + split logs, a 15 kg round put on
         // when it is steady; played from lighting to dead in 30 s (900 frames at 30 fps, f00000.jpg + captions.txt) at night
         static Burn ClipFire(Vector2 xz, out bool roundOn)
@@ -136,6 +136,8 @@ namespace GE.Survival.FireScene.EditorTools
             FireView.Eye = cam; v.Camera.enabled = false;
             if (clip) { foreach (var x in views) Object.Destroy(x.gameObject); yield return Clip(r, one, cam, at, xz, yaw, root); v.Camera.enabled = true; yield break; }
             if (nightSet) { yield return Night(r, one, cam, at, views, fires); v.Camera.enabled = true; yield break; }
+            if (pileSet) { foreach (var x in views) x.gameObject.SetActive(false); yield return Pile(r, one, cam, at, root); v.Camera.enabled = true; yield break; }
+            if (teepeeSet) { foreach (var x in views) x.gameObject.SetActive(false); yield return Teepee(r, one, cam, at, root); v.Camera.enabled = true; yield break; }
             float day = DayClock.DayS(one.DaySettings.clock), night = DayClock.NightS(one.DaySettings.clock);
             var sw = new System.Diagnostics.Stopwatch(); long bytes = 0; int calls = 0, timed = 0;
             foreach (var (when, T, kind) in new[] { ("day", day * 0.5f, WeatherKind.Calm), ("night", day + night * 0.5f, WeatherKind.Calm), ("blizzard", day * 0.5f, WeatherKind.Blizzard) })
@@ -370,7 +372,145 @@ namespace GE.Survival.FireScene.EditorTools
             float wet = 0f, kg = b.WoodKg; foreach (var p in b.Pieces) wet += p.Wet * p.Kg; wet = kg > 0f ? wet / kg : 0f;
             v.Show(b.Looks(B0), b.Kw, b.Pieces.Count, wet, kg, at, one.Snow.WindToward, b.WindAtFire, dt, b.LitCount, b.Fading, b.WaterKg);
         }
-        static BurnSettings B0;
+        static BurnSettings B0; static bool teepeeSet;
+
+        // -flameSet teepee (director 12-12, reference teepee_bonfire_in_snow): a small fire in 55 cm of snow, then sticks put on
+        // one a second (twig, branch, log, branch) to 30; stills at 5/10/20/30 by dusk, licks on a piece just put on (0.1/0.4/0.8 s),
+        // then burned on until the snow under it is gone: the pit by day and dusk, close and from 6 m. Logs pile, flame, draw, pit
+        static IEnumerator Teepee(FireRig r, OneRig one, Camera cam, Vector3 at, Transform root)
+        {
+            var B = r.B; var set = r.Settings; one.Snow.SetWeatherNow(WeatherKind.Calm); var fw = new FireWeather(1f, 0.5f);
+            var dc = one.DaySettings.clock; float Tday = DayClock.DayS(dc) * 0.5f, Tdusk = DayClock.DayS(dc) + 45f;
+            var field = one.Snow.Field; var D = field.Data; var gsn = new GridFireSnow(field);
+            { D.Nearest(at.x, at.z, out int ci, out int cj); int rr = Mathf.CeilToInt(8f / D.Cell);
+              for (int j = cj - rr; j <= cj + rr; j++) for (int i = ci - rr; i <= ci + rr; i++)
+              { if (i < 0 || j < 0 || i >= D.Nx || j >= D.Nz) continue; float dx = D.Origin.x + i * D.Cell - at.x, dz = D.Origin.y + j * D.Cell - at.z, d = Mathf.Sqrt(dx * dx + dz * dz);
+                if (d < 8f) D.AddSnow(i, j, 0.55f * Mathf.SmoothStep(0f, 1f, (8f - d) / 2f)); }
+              field.WriteAll(); }
+            var yaw = Quaternion.identity;
+            for (int a = 0; a < 24; a++) { var q = Quaternion.Euler(0f, a * 15f, 0f); if (!Physics.Linecast(at + q * new Vector3(2.5f, 1.7f, -5.5f), at + Vector3.up * 0.5f) && !Physics.Linecast(at + q * new Vector3(1.6f, 1.5f, -2.4f), at + Vector3.up * 0.5f)) { yaw = q; break; } }
+            Vector3 S0() => new Vector3(at.x, one.Valley.Ground.SurfaceHeight(at.x, at.z), at.z);   // on the snow, as the game puts a fire (FireRig.FirePos): it sinks as it melts
+            var v = FireView.Make(root, set, "teepee"); var b = new Burn(new Vector2(at.x, at.z), false); v.Source = b;
+            var csv = new System.Text.StringBuilder("stage,pieces,lit,kw,size,pile_radius_m,pile_top_m,lit_top_m,lit_kg,draw,flame_h_m,snow_under_m,snow_0_5m,snow_1m,snow_1_5m\n");
+            float Depth(float d) => field.DepthAt(at.x + d, at.z);
+            void Step(float sec) { for (float t = 0f; t < sec; t += 0.5f) { b.Step(B, 0.5f, fw, gsn); b.PoolKg = 0f; } }
+            void Log(string stage)
+            {
+                var pv = v.Pile; float H = FireView.FlameHeight(b.Size, b.Kw, b.LitCount);
+                Debug.Log($"FLAMESHEET teepee {stage}: surface {S0().y - at.y:0.00} m over the ground; {b.Pieces.Count} pieces ({b.LitCount} lit), {b.Size} {b.Kw:0.0} kW; pile r {pv.PileRadius:0.00} top {pv.PileTop:0.00}, lit top {pv.LitTop:0.00} m, lit {pv.LitKg:0.0} kg, draw {v.Draw:0.00}; snow under {Depth(0f):0.00} m, at 0.5/1/1.5 m {Depth(0.5f):0.00}/{Depth(1f):0.00}/{Depth(1.5f):0.00}");
+                csv.Append($"{stage},{b.Pieces.Count},{b.LitCount},{b.Kw:0.0},{b.Size},{pv.PileRadius:0.00},{pv.PileTop:0.00},{pv.LitTop:0.00},{pv.LitKg:0.0},{v.Draw:0.00},{H:0.00},{Depth(0f):0.00},{Depth(0.5f):0.00},{Depth(1f):0.00},{Depth(1.5f):0.00}" + "\n");
+            }
+            IEnumerator Shoot(string name, float T, bool far)
+            {
+                one.Clock.Set(T); var eye = S0() + yaw * (far ? new Vector3(2.5f, 1.9f, -5.5f) : new Vector3(1.6f, 1.6f, -2.4f)); var look = S0() + Vector3.up * 0.5f;
+                cam.transform.position = eye; cam.transform.LookAt(look);
+                for (int f = 0; f < 4; f++) { Show(b, v, S0(), one, 1f / 60f); yield return null; }
+                Show(b, v, S0(), one, 0f); Shot(name, eye, look, cam);
+            }
+            for (int k = 0; k < 6; k++) b.Add(FuelPiece.Wood(set.twig.x, set.twig.y, set.deadWet));
+            for (int k = 0; k < 2; k++) b.Add(FuelPiece.Wood(set.branch.x, set.branch.y, set.deadWet));
+            { int m = 3; b.Strike(B, ref m, fw); } Step(20f); Show(b, v, S0(), one, 0f); yield return null;
+            Log("start_8"); yield return Shoot("teepee_08_start_dusk", Tdusk, false);
+            FuelPiece Next(int i) { int k = i % 4; return k == 0 ? FuelPiece.Wood(set.twig.x, set.twig.y, set.deadWet) : k == 2 ? FuelPiece.Wood(set.log.x, set.log.y, set.deadWet) : FuelPiece.Wood(set.branch.x, set.branch.y, set.deadWet); }
+            for (int i = 8; i < 30; i++)
+            {
+                b.Add(Next(i)); Show(b, v, S0(), one, 0f); yield return null;
+                if (i == 12)
+                {
+                    // a lick on the piece just put on: stills by its age (real time: the view's licks run on Time.time)
+                    one.Clock.Set(Tdusk); var eye = S0() + yaw * new Vector3(1.6f, 1.6f, -2.4f); var look = S0() + Vector3.up * 0.5f; cam.transform.position = eye; cam.transform.LookAt(look);
+                    float t0 = Time.time;
+                    foreach (float age in new[] { 0.1f, 0.4f, 0.8f })
+                    { while (Time.time - t0 < age) { Show(b, v, S0(), one, 1f / 60f); yield return null; } Show(b, v, S0(), one, 0f); Shot($"teepee_13_lick_{age:0.0}s_dusk", eye, look, cam); }
+                }
+                Step(1f); Show(b, v, S0(), one, 0f); yield return null;
+                if (i + 1 == 10 || i + 1 == 20 || i + 1 == 30) { Log($"fed_{i + 1}"); yield return Shoot($"teepee_{i + 1:00}_fed_dusk", Tdusk, false); }
+            }
+            yield return Shoot("teepee_30_fed_dusk_6m", Tdusk, true); yield return Shoot("teepee_30_fed_day", Tday, false);
+            // the pit the melt rule makes (0.75 m wide disc on the 0.5 m grid) once it has melted through, with the fire still burning;
+            // then one as wide as the reference's (1.5 m); both forced (the rule takes ~30 min of Big fire for 55 cm: see the log)
+            { var c = new Vector2(at.x, at.z); field.Melt(c.x, c.y, Mathf.Max(B.baseRadius, 1.5f * D.Cell), 1f); Show(b, v, S0(), one, 0f); yield return null;
+              Log("pit_rule_forced"); yield return Shoot("teepee_30_rulepit_dusk", Tdusk, false); yield return Shoot("teepee_30_rulepit_dusk_6m", Tdusk, true); yield return Shoot("teepee_30_rulepit_day", Tday, false);
+              field.Melt(c.x, c.y, 1.6f, 1f); Show(b, v, S0(), one, 0f); yield return null;
+              Log("pit_wide_forced"); yield return Shoot("teepee_30_widepit_dusk", Tdusk, false); yield return Shoot("teepee_30_widepit_dusk_6m", Tdusk, true); yield return Shoot("teepee_30_widepit_day", Tday, false);
+              D.Nearest(at.x, at.z, out int ci, out int cj); int rr = Mathf.CeilToInt(2f / D.Cell);   // the snow back for the honest run below
+              for (int j = cj - rr; j <= cj + rr; j++) for (int i = ci - rr; i <= ci + rr; i++) { float add = 0.7f - field.DepthOf(D.Index(i, j)); if (add > 0f) D.AddSnow(i, j, add); }
+              field.WriteAll(); }
+            // burned on (no more wood) until the snow under it is gone, or 10 minutes
+            float waited = 0f; while (Depth(0f) > 0.02f && waited < 600f) { Step(10f); waited += 10f; }
+            Show(b, v, S0(), one, 0f); yield return null; Log($"pit_after_{waited:0}s");
+            yield return Shoot("teepee_30_after10min_dusk", Tdusk, false);
+            System.IO.File.WriteAllText(stills + "teepee.csv", csv.ToString());
+            Object.Destroy(v.gameObject); yield return null;
+        }
+
+        // -flameSet pile (PILE-1): 10, 30, 60 pieces fed one by one into a lit fire (twigs, branches, logs, pole rounds, a big round
+        // every 10th), by day and night, close and from 6 m, then the 30 pile burned 5 more minutes (it settles). Logs the pile's
+        // extent, the fire, FireView.Show's cost and pieces drawn on top of each other (should be none)
+        static IEnumerator Pile(FireRig r, OneRig one, Camera cam, Vector3 at, Transform root)
+        {
+            var B = r.B; var set = r.Settings; one.Snow.SetWeatherNow(WeatherKind.Calm); var fw = new FireWeather(1f, 0.5f);
+            float Tday = DayClock.DayS(one.DaySettings.clock) * 0.5f, Tnight = DayClock.DayS(one.DaySettings.clock) + DayClock.NightS(one.DaySettings.clock) * 0.5f;
+            FuelPiece PieceN(int i)
+            {
+                int k = i % 10; float w = set.deadWet;
+                return k == 9 ? FuelPiece.Wood(set.round.x, set.round.y, w) : k % 4 == 0 ? FuelPiece.Wood(set.twig.x, set.twig.y, w) : k % 4 == 1 ? FuelPiece.Wood(set.branch.x, set.branch.y, w)
+                     : k % 4 == 2 ? FuelPiece.Wood(set.log.x, set.log.y, w) : FuelPiece.Wood(1.06f, 11f, w);
+            }
+            var csv = new System.Text.StringBuilder("pieces,phase,shown,pile_radius_m,lit_radius_m,pile_top_m,kw,size,show_ms_mean,show_ms_max,overlaps\n");
+            // a view with nothing between the eye and the fire (the stand's poles stand round the sheet's spot)
+            var yaw = Quaternion.identity;
+            for (int a = 0; a < 24; a++) { var q = Quaternion.Euler(0f, a * 15f, 0f); if (!Physics.Linecast(at + q * new Vector3(2.5f, 1.7f, -5.5f), at + Vector3.up * 0.3f) && !Physics.Linecast(at + q * new Vector3(1.6f, 1.5f, -1.9f), at + Vector3.up * 0.3f)) { yaw = q; break; } }
+            foreach (int N in new[] { 10, 30, 60 })
+            {
+                var v = FireView.Make(root, set, "pile" + N); var b = new Burn(new Vector2(at.x, at.z), true); v.Source = b;
+                // first the same pieces laid on a fire that is not lit: the pile's shape plain to see
+                for (int i = 0; i < N; i++) b.Add(PieceN(i));
+                for (int f = 0; f < 3; f++) { Show(b, v, at, one, 1f / 60f); yield return null; }
+                { var pv0 = v.Pile; Debug.Log($"FLAMESHEET pile {N:00}_unlit: {b.Pieces.Count} pieces, {pv0.Shown} drawn, pile radius {pv0.PileRadius:0.00} m, top {pv0.PileTop:0.00} m");
+                  csv.Append($"{N},unlit,{pv0.Shown},{pv0.PileRadius:0.00},0,{pv0.PileTop:0.00},0,Dead,0,0,0" + "\n");
+                  one.Clock.Set(Tday); for (int f = 0; f < 4; f++) yield return null; foreach (var (lab, e) in new[] { ("close", new Vector3(1.6f, 1.5f, -1.9f)), ("top", new Vector3(0.3f, 2.6f, -0.9f)) }) { var eye = at + yaw * e; cam.transform.position = eye; cam.transform.LookAt(at + Vector3.up * 0.2f); Show(b, v, at, one, 0f); Shot($"pile_{N:00}_unlit_day_{lab}", eye, at + Vector3.up * 0.2f, cam); yield return null; } }
+                Object.Destroy(v.gameObject); yield return null;
+                v = FireView.Make(root, set, "pile" + N); b = new Burn(new Vector2(at.x, at.z), true); v.Source = b;
+                for (int k = 0; k < 6; k++) b.Add(FuelPiece.Wood(set.twig.x, set.twig.y, set.deadWet));
+                for (int k = 0; k < set.liveLogs; k++) b.Add(FuelPiece.Wood(set.log.x, set.log.y, set.deadWet));   // lit as the live start lights it
+                int m = 3; b.Strike(B, ref m, fw); for (int k = 0; k < 60; k++) { b.Step(B, 1f, fw); Show(b, v, at, one, 0f); }
+                for (int i = 6; i < N; i++) { b.Add(PieceN(i)); for (int k = 0; k < 1; k++) { b.Step(B, 1f, fw); b.PoolKg = 0f; } Show(b, v, at, one, 0f); yield return null; }
+                for (int k = 0; k < 20; k++) { b.Step(B, 1f, fw); b.PoolKg = 0f; }
+                foreach (var phase in N == 30 ? new[] { "fed", "burned5min" } : new[] { "fed" })
+                {
+                    if (phase == "burned5min") for (int k = 0; k < 300; k++) { b.Step(B, 1f, fw); b.PoolKg = 0f; Show(b, v, at, one, 0f); }
+                    // the cost of FireView.Show (pieces, tongues, glow, smoke) over 120 frames
+                    var sw = new System.Diagnostics.Stopwatch(); double sum = 0, worst = 0;
+                    for (int f = 0; f < 120; f++) { float kw = b.Kw, co = b.CoalsKg; b.Step(B, 1e-4f, fw); b.Kw = kw; b.CoalsKg = co; sw.Restart(); Show(b, v, at, one, Time.deltaTime); sw.Stop(); double ms = sw.Elapsed.TotalMilliseconds; sum += ms; if (f > 10) worst = System.Math.Max(worst, ms); yield return null; }
+                    var pv = v.Pile; int over = 0, shown = pv.Shown;
+                    for (int i = 0; i < shown; i++) for (int j = i + 1; j < shown; j++) if (pv.PieceAt(i, out var pi) && pv.PieceAt(j, out var pj) && Vector3.Distance(pi, pj) < 0.03f) over++;
+                    string tag = $"{N:00}_{phase}";
+                    Debug.Log($"FLAMESHEET pile {tag}: {b.Pieces.Count} pieces in the fire, {shown} drawn, pile radius {pv.PileRadius:0.00} m (lit {pv.LitRadius:0.00}), top {pv.PileTop:0.00} m; fire {b.Size} {b.Kw:0.0} kW; Show {sum / 120:0.000} ms mean, {worst:0.000} ms worst; {over} pieces drawn within 3 cm of another");
+                    csv.Append($"{N},{phase},{shown},{pv.PileRadius:0.00},{pv.LitRadius:0.00},{pv.PileTop:0.00},{b.Kw:0.0},{b.Size},{sum / 120:0.000},{worst:0.000},{over}\n");
+                    foreach (var (when, T) in new[] { ("day", Tday), ("night", Tnight) })
+                    {
+                        one.Clock.Set(T); for (int f = 0; f < 4; f++) { Show(b, v, at, one, 1f / 60f); yield return null; } var close = at + yaw * new Vector3(1.6f, 1.5f, -1.9f); var far = at + yaw * new Vector3(2.5f, 1.7f, -5.5f);
+                        foreach (var (lab, eye) in new[] { ("close", close), ("6m", far) })
+                        {
+                            cam.transform.position = eye; cam.transform.LookAt(at + Vector3.up * 0.3f);
+                            for (int f = 0; f < 3; f++) { Show(b, v, at, one, 1f / 60f); yield return null; }
+                            Show(b, v, at, one, 0f); Shot($"pile_{tag}_{when}_{lab}", eye, at + Vector3.up * 0.3f, cam);
+                        }
+                        // TOP-1: the player's camera pitched down 70 degrees, 4 m off: the tongues before (edge-on cards) and after
+                        foreach (var (vw, pitch, dist) in new[] { ("top70", 70f, 4f), ("top85", 85f, 2.2f) })
+                        { var eye = at + Vector3.up * 0.3f + yaw * (Quaternion.Euler(pitch, 0f, 0f) * new Vector3(0f, 0f, -dist));
+                          cam.transform.position = eye; cam.transform.LookAt(at + Vector3.up * 0.3f);
+                          foreach (var (ba, on) in new[] { ("before", false), ("after", true) })
+                          { FireView.SteepFace = on; for (int f = 0; f < 3; f++) { Show(b, v, at, one, 1f / 60f); yield return null; }
+                            Show(b, v, at, one, 0f); Shot($"pile_{tag}_{when}_{vw}_{ba}", eye, at + Vector3.up * 0.3f, cam); }
+                          FireView.SteepFace = true; }
+                    }
+                }
+                Object.Destroy(v.gameObject); yield return null;
+            }
+            System.IO.File.WriteAllText(stills + "pile.csv", csv.ToString());
+        }
 
         static void Shot(string name, Vector3 at, Vector3 lookAt, Camera cam)
         {

@@ -1,0 +1,183 @@
+# PILE-1: wood on a fire stacks into a pile (Coder 4, 11-12 Dec 2026)
+
+## 12 Dec: TEEPEE (the director's reference: a teepee bonfire in a snow pit)
+
+Sheet: `reports/playtest/2026-12-11_flame/teepee/` (`teepee.csv`; `sbs_*` = the reference beside ours). Probe: `FireScene/Tests/TeepeeProbe.cs` (Explicit; run it by name).
+
+### Cons first
+
+1. **There is no pit today.** At 55 cm of snow, a 30-piece Big fire (61 kW) melts about 1.7 cm per real minute under it. In the sheet, 10 minutes of burning with no more wood melted 3 cm; the fire was down to Ember by then. The melt rule takes ~30 min of Big fire for a 55 cm pit, and the pit is only 0.75 m wide: `baseRadius` 0.5 m, widened to 1.5 grid cells. So the fire sits on top of the snow, and the reference's glowing pit never forms in normal play.
+   - The pit stills are **forced**: the snow is melted by the sheet.
+     - `rulepit`: the width the rule melts, 0.75 m. A narrow well; the flame pokes out and the wood is hidden.
+     - `widepit`: 1.5 m, like the reference. This is the one that reads.
+   - The 0.5 m snow grid shows as a polygon edge on the wide pit.
+   - The start fire gets its pit only because FireRig pre-melts 5 m under it.
+2. **The look is not the reference yet** (`sbs_ref_vs_widepit_dusk.png`):
+   - The glow halo washes the snow round the fire grey-white, where the reference keeps blue snow with orange only in the pit.
+   - Our flame is separate tall streaks, not one bright body with a white core.
+   - The sticks are thin and pale; the reference's are thick dark silhouettes against the flame.
+   - Our "dusk" (19:53) is grey-purple, not blue.
+
+   These are FireView look jobs; I stopped tuning here for your read.
+3. **The draw factor is in the view only.** It stands the flame taller; the rules don't burn faster yet (the proposal is below). So the look already claims more air than the burn uses.
+4. **Licks are look only, on Time.time.** On a slow frame the 1.2 s lick still runs on real time. A pile of more than 3 pieces arriving in one frame is treated as a load (no licks, no sparks), so dumping 4+ pieces at once gives no answer.
+5. **Twigs vanish fast.** 30 fed leaves 21 in the fire; twigs are gone in about a second at x48. The teepee is the branches and logs.
+6. **Rounds clip.** The heap stress (pile set) still uses the cell pile for rounds; sticks now stand round and on them, and may clip a round's ends.
+
+### 1. Lay = teepee
+
+- Sticks stand on a ring that widens as more are added (a sunflower spread).
+  - They lean in 18–28° from upright, tops crossing over the middle.
+  - Each stands on a round if one lies under its foot.
+  - The ring closes in as sticks burn away.
+- Stick lengths:
+  - kindling 0.47 m;
+  - branch 1.1 m;
+  - log 1.3 m (was 0.55 for all).
+- 30 fed: pile radius 0.34 m, top 0.89 m, the reference's size.
+- Rounds still lie low (log cabin).
+- Stills: `teepee_08_start`, `_10_fed`, `_20_fed`, `_30_fed` (dusk), `_30_fed_dusk_6m`, `_30_fed_day`.
+
+### 2. Every piece answers within a second (look)
+
+- On landing:
+  - sparks (6 + 5 per piece);
+  - the light jumps up to +35% and decays over 0.8 s;
+  - a lick of flame climbs the piece from foot to top over 0.35 s and fades by 1.2 s.
+- Stills: `teepee_13_lick_0.1s / 0.4s / 0.8s_dusk`.
+- **Rule lag today** (x48 clock, calm, `TeepeeProbe`):
+
+| fire | kind | lit after | output +10% after |
+|---|---|---|---|
+| small 1.7 kW | twig / branch | 0 s | 0.2 / 0.1 s |
+| small 1.7 kW | log, pole round, round, damp branch | never (>120 s) | never |
+| steady 7.5 kW | twig / branch / log | 0 s | 0.3 / 1.0 / 0.2 s |
+| steady 7.5 kW | pole round | 0 s | 3.4 s |
+| steady 7.5 kW | damp branch | 2.0 s | 4.3 s |
+| steady 7.5 kW | round 15 kg | never (fire under 8 kW) | never |
+| big 13.9 kW | twig / branch / log / pole round | 0 s | 0.4 / 0.8 / 2.6 / 2.5 s |
+| big 13.9 kW | round 15 kg | 1.2 s | 1.7 s |
+| big 13.9 kW | damp branch | 1.0 s | 2.6 s |
+
+So the rules answer within about 1–4 s. The "not responsive" feel was the look:
+- A new piece only glowed weakly.
+- The flame height stepped with the kW classes.
+- A piece too thick for the fire showed nothing at all. FEED-HINT says it in the hands box, but nothing shows on the fire.
+
+### 3. Flame from the pile; ONE draw number
+
+- Flame height = max(kW height, 1.4 × draw × lit top × √(lit kg / 10, ≤ 1)), at most 2.6 m. 30 fed: lit top 0.88 m → about 1.85 m, about 2x the teepee, like the reference.
+- Tongue width is capped by the lit base (0.15 + 0.8 × lit radius). The coal bed is capped at 2.4 × the pile radius (it was a 1.6 m orange plate).
+- **Draw** = 1 + 0.5 × clamp01((top / base radius − 0.5) / 1.5):
+  - a flat heap (as high as half its width): 1.0;
+  - an open teepee (2x as high as its base radius or more): 1.5.
+- Proposal for the rules: burn rate × draw, the same place as the wind's feed.
+- Draw is never under 1, so a heap burns exactly as today. A wrong pile is never punished; an open upright pile only burns bigger and hotter (the director's 12-12 principle: realistic, the hard part elsewhere). It is a bonus you can see, not a hidden rule.
+- The "never" rows in the lag table (a log or round on a small fire) are what Coder 3's change removes: every dry piece catches, slower when thick.
+- Burn times, 30-piece feed, calm (`TeepeeProbe`, burnPerS × draw):
+
+| draw | 90% burned | mean kW | peak kW |
+|---|---|---|---|
+| 1.0 (today) | 17.4 min | 15.4 | 79 |
+| 1.25 | 13.2 min | 19.9 | 94 |
+| 1.5 (teepee) | 10.6 min | 24.1 | 108 |
+
+- **With wind**, take the larger: air feed = max(windFeed, draw). Both bring air to the same flame, so they do not stack. Today windFeed = 1 + 0.06 × wind at the fire × fed share, so 1.48 at 8 m/s.
+  - In calm, a teepee draws 1.5.
+  - In 8 m/s, a heap and a teepee burn alike.
+  - A pit shelters the wind (it is already in the rules) but not the draw.
+
+  Cost: a teepee eats wood about 1.6x faster. That fits "more air, bigger fire", and the player pays in wood.
+
+### 4. The pit by day and dusk vs the reference
+
+- `sbs_ref_vs_today_nopit_dusk.png`: today, a teepee on 55 cm of snow, no pit.
+- `sbs_ref_vs_rulepit_dusk.png`: the rule's pit, forced.
+- `sbs_ref_vs_widepit_dusk.png` and `_day`: a 1.5 m pit, forced.
+- `teepee_30_after10min_dusk.png`: what 10 minutes of burning really leaves.
+- Log: `pit_after_600s` snow under 0.68 m (was 0.70).
+
+My position: the wide pit is the look to aim for. It needs either a much faster melt under a fire (×5–10, which changes the wet-wood rules), or the player digging the pit with the shovel we have (Dig exists; build the fire in it). I'd go with digging: it is a choice, it costs work, and it is honest.
+
+### Follow-ups (not done)
+
+- Coder 3 draws its own small flame and light at the hand for a carried burning piece (FireRig), because it stayed out of FireView. Once PILE-1 is in, that hand flame should use this flame look (tongue + lick).
+- The look gaps under Cons 2: glow halo vs blue snow, one flame body, dark sticks, dusk colour.
+- If digging is the pit answer: a fire placed in a dug hole should sit on its floor (FirePos already uses the surface, so it does).
+
+---
+
+
+
+Branch `survival/pile-1` from 74bda288. Sheet: `reports/playtest/2026-12-11_flame/pile_after/` (`pile.csv` + stills).
+No FireRig change. The rules (`baseRadius`) are **not** wired to the pile. That is the stop-and-report below.
+
+## Cons first
+
+1. **The rules still use the fixed 0.5 m fire.** The drawn pile reaches 0.87 m radius at 60 pieces, but these do not follow it yet: snow on the fire, the melt pit, "falls into the fire", the snow-throw skip, and the put-in reach. Wiring them is a large change (table below), so I stopped as ordered.
+2. **Show costs about 0.28 ms per frame at 42 lit pieces** (0.48 ms worst). It was about 0.05 ms before. A round's footprint scans all 217 cells, once per round per frame. That is fine for one big fire; ten big fires would cost about 3 ms. The cheap fix, if needed: cache the cells under each footprint once per piece.
+3. **A big fire is wide, not tall.** The pile top is 0.6–0.7 m for 10 to 60 pieces. Rounds (40 cm) lie low on the bed by design, and sticks lean on them. Flame height still comes from kW only, as before.
+4. **Some pieces are drawn within 3 cm of another**: 0 of 7 at 10 pieces, 3 of 21 at 30, 5 of 42 at 60. These are sticks leaning in the same ring, crossing. They are not one inside another, but picking one there may hit its neighbour.
+5. **There are no "before" stills at 30/60.** The old code drew at most 16 pieces, so the 17th piece on was invisible: 30 pieces looked like 16. The old layout drew rounds side by side with every stick in one teepee in the middle.
+6. **Rounds are big (40 cm), so they spread the pile most.** At 10 pieces fed (7 left), the pile is already 0.57 m across because of one round. Twigs alone stay in the middle.
+7. **Rebased on f0985a67** (Coder 3's fire-play-1) with no conflicts. Coder 3's side-fire edge uses base/flame radius, not the drawn pile. To make a wide pile join sooner, `FireView.Pile.PileRadius` is the number to feed it (not done).
+8. **TOP-1 (flames seen from above) is a blend, not a real top-down flame.** From 70° at 4 m the old cards were already passable; the fault shows close and steep (85° at 2.2 m), where the cards splayed out like a starburst. The cards now turn to face the eye and stand along the camera's up, so the flame reads as one body rising toward the top of the screen. Straight above, that is still a 2D sprite, not a ring of fire. No added cost: same quads, two more vector ops per tongue.
+9. **The coal bed reads as a big orange ball from above** (a squashed sphere, wide on a big pile). This was there before and is not fixed here.
+
+## What it does
+
+- `FirePile` (pure):
+  - The bed is 9 hex-like rings, 0.15 m apart (217 cells).
+  - A stick goes to the innermost ring that is not steeper than 35° against the next ring out, on the lowest cell there. So twigs stack up in the middle first, then the pile spreads outward like a cone.
+  - A round lies flat on the bed (≤ 6 cm high where it goes). It covers every cell under its footprint and lifts them to its top, so rounds lie beside each other, never through each other, and sticks put there rest on them.
+- `FirePieces`:
+  - Up to 96 pieces drawn (was 16).
+  - Each piece keeps its cell for life. Heights are redone every frame from the pieces' burned-down sizes, so the pile settles as wood burns (30 pieces: top 0.59 → 0.48 m after 5 minutes).
+  - Sticks lean inward, steeper higher up (a teepee in the middle). Rounds criss-cross by layer, like a log cabin.
+  - New members: `PileRadius`, `LitRadius`, `PileTop`, and `PieceAt(k)` (world spot of piece k, for picking it back out).
+- `FireView`: tongue count, flame spread, glow size and bed size grow from `LitRadius`. They never shrink below what kW gave before.
+
+## Stress (sheet, calm, stones base)
+
+| fed | in fire | drawn | pile r | top | kW | size | Show mean / worst |
+|---|---|---|---|---|---|---|---|
+| 10 unlit | 10 | 10 | 0.42 m | 0.63 m | – | – | – |
+| 10 lit | 7 | 7 | 0.57 m | 0.59 m | 27 | Big | 0.08 / 0.13 ms |
+| 30 unlit | 30 | 30 | 0.57 m | 0.67 m | – | – | – |
+| 30 lit | 21 | 21 | 0.57 m | 0.59 m | 74 | Big | 0.16 / 0.25 ms |
+| 30, +5 min | 17 | 17 | 0.55 m | 0.48 m | 23 | Big | 0.15 / 0.38 ms |
+| 60 unlit | 60 | 60 | 0.87 m | 0.73 m | – | – | – |
+| 60 lit | 42 | 42 | 0.87 m | 0.59 m | 133 | Big | 0.28 / 0.48 ms |
+
+"in fire" is less than "fed" on a lit fire because twigs burn out during the feed (one piece a second). Every piece in the fire is drawn as its own thing.
+
+## Rules that change if the fire's radius follows the pile (not done; numbers for the call)
+
+| rule (where) | uses | now (0.5 m) | 30 pcs (0.57 m) | 60 pcs (0.87 m) |
+|---|---|---|---|---|
+| snowfall onto the fire (Burn.cs:193) | πr² | 0.79 m² | 1.02 m² (×1.3) | 2.38 m² (×3.0) |
+| melt pit area / sink speed (Burn.cs:193, 238) | πr² | 1× | sinks ÷1.3 | sinks ÷3.0, pit 0.87 m wide |
+| start melt (FireRig.cs:99) | r | 0.5 m | 0.57 m | 0.87 m |
+| lying wood falls into the fire (FireRig.cs:386) | r + 0.3 | 0.80 m | 0.87 m | 1.17 m |
+| snow throw skips the fire's pit (FireRig.cs:517) | r + 0.5 | 1.00 m | 1.07 m | 1.37 m |
+| put-in reach, NearestFire (FireRig.cs:540) | r + 0.4 | 0.90 m | 0.97 m | 1.27 m |
+| catches from the fire (Spread.Catches) | centre distance | – | – | a log 1.0 m from the centre is 0.13 m from a 60-piece pile's edge, but is judged at 1.0 m |
+| heat ring (Burn.Reach) | 2·√kW, no radius | unchanged | 17 m at 74 kW | 23 m at 133 kW |
+
+My position:
+- Wire the four distance rules (into, throw skip, put-in, start melt) to the pile radius. They are small and fix real faults: wood lying against a wide pile but "not in it", and the put-in reach falling short of a wide pile.
+- Hold snowfall and the melt area. ×3 more snow onto a big fire changes blizzard balance. It helps the "hard" goal, but it needs a WOOD-BUDGET re-run before anyone decides.
+- Measure Catches from the pile's edge, not its centre, once the Lead says yes. This is a one-line change in FireRig (Coder 3's file).
+
+## TOP-1: flames from above (Lead's add-on)
+
+- `FireView.SteepFace` (on). Between 30° and 70° of eye elevation over each tongue, the card blends from "turns round its upright" to "faces the eye". It is 30% shorter and 35% wider when fully steep. Its up is the camera's up, so it is steady even straight above.
+- Before/after in the sheet, every pile and phase, day and night:
+  - `pile_*_top70_before/after.png`: camera pitched 70°, 4 m off.
+  - `pile_*_top85_before/after.png`: 85°, 2.2 m off (standing at the fire, looking down).
+- Cost: 0 new objects. Show was 0.26 ms mean at 60 pieces, the same as without it.
+
+## Checks
+
+- `PileTests`: 6/6 pass (stacks before it spreads; cone no steeper than its slope; no two pieces in one place; rounds go low; same pieces, same pile; cells on their rings).
+- Suite on f0985a67: 930/931 pass, 1 skipped (as before), 0 failed. Fire check: PASSED, 0 errors, 0 rule fails.
