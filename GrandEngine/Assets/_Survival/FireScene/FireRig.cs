@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GE.Survival.Core;
 using GE.Survival.Fire;
+using GE.Survival.Haul;
 using GE.Survival.One;
 using GE.Survival.Snow;
 using UnityEngine;
@@ -44,11 +45,12 @@ namespace GE.Survival.FireScene
         public bool Ready => one && one.Ready && bound != null && bound == one.Valley.Ground;
 
         public const string FireHelp =
-            "FIRE   F pick up a piece / chop the dead tree (hold)   X put one in the fire   Q lay one down here   C strike a match\n" +
+            "FIRE   F tap: pick up a piece, grab / drop the trunk's end   F hold: the axe (the dead tree, rounds off the trunk, a round in front splits into logs)   X put one in the fire   Q lay one down here   C strike a match\n" +
             "V throw a shovel of snow on the fire   L lay a new fire place (Shift+L on stones)   O pour oil   K shoot   I fire readout";
 
         SnowRig Snow => one.Snow;
         GroundData bound; GridFireSnow gsnow; Transform root, tree, plate; System.Random rng; float chopAt, spreadAt, sayUntil, shelterAt;
+        TrunkRig trunk; TapHold fPress; // TRUNK-1 step 4: the felled tree is one trunk; F tap / hold
         Text sayText, handsText, debugText, burnText; Image hurtFlash; Texture2D edgeTex; float burnShow; bool helpSet; Material woodLit, stoneMat, plateMat, oilMat;
 
         void Start()
@@ -75,8 +77,10 @@ namespace GE.Survival.FireScene
             for (int k = root.childCount - 1; k >= 0; k--) Destroy(root.GetChild(k).gameObject);
             Fires.Clear(); Wood.Clear(); Spills.Clear(); Hands.Clear();
             Matches = B.startMatches; OilL = settings.canL; Hurt = HurtNow = 0f; Chops = 0; TreeDown = false; SceneS = 0f;
+            if (trunk) trunk.Remove(); // TRUNK-1: start over = the tree standing again, no trunk
 
             var ds = one.DaySettings.clock;
+            B.DayS = DayClock.CycleS(ds); // the burn clock follows the day: 24 h of wood in one game day (x48 for 20 + 10 min)
             one.Clock.Set(DayClock.DayS(ds) - DayClock.TurnS(ds) - settings.startBeforeDuskS);
             Snow.SetWeatherNow(WeatherKind.Calm); Snow.Weather.WindAdd = settings.windStartMs;
 
@@ -140,11 +144,12 @@ namespace GE.Survival.FireScene
             Fires.Add(f); return f;
         }
 
-        public Lying Drop(Vector3 at, FuelPiece p, string kind)
+        public Lying Drop(Vector3 at, FuelPiece p, string kind, float lenM = 0f)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder); go.name = kind; Destroy(go.GetComponent<Collider>());
             go.GetComponent<Renderer>().material = woodLit; go.transform.SetParent(root, false);
-            float len = kind == "log" ? 0.9f : kind == "branch" ? 0.55f : 0.25f, th = Mathf.Max(0.02f, p.Cm / 100f * 1.4f);
+            float len = lenM > 0f ? lenM : kind == "log" ? 0.9f : kind == "branch" ? 0.55f : settings.twigLenM;
+            float th = kind == "twig" ? HandfulM(settings.twig, settings.twigLenM, p.Wet) : kind == "round" ? p.Cm / 100f : Mathf.Max(0.02f, p.Cm / 100f * 1.4f);
             go.transform.localScale = new Vector3(th, len * 0.5f, th);
             go.transform.rotation = Quaternion.Euler(90f, (float)rng.NextDouble() * 360f, 0f);
             at = OnSurface(at); go.transform.position = at + Vector3.up * th * 0.5f;
@@ -209,7 +214,7 @@ namespace GE.Survival.FireScene
             for (int k = Fires.Count - 1; k >= 0; k--)
             {
                 var f = Fires[k];
-                if (rays) f.Shelter = Snow.ShelterAt(FirePos(f));
+                if (rays) f.Shelter = Snow.FireShelterAt(FirePos(f));
                 f.B.Step(B, gdt, new FireWeather(wind, f.Shelter, fall), gsnow);
                 // a spread-made fire that has burned out goes; the fire places the player made stay
                 if (!f.Spot && !f.B.Alive && f.B.Pieces.Count == 0) { Destroy(f.V.gameObject); Fires.RemoveAt(k); }
@@ -308,6 +313,11 @@ namespace GE.Survival.FireScene
             return FeltCap(h, settings.feltFireMaxC);
         }
         // Lead call 12-11: the felt fire heat stays as it is up to half the cap, then eases toward the cap (never past it)
+        // fix c: the twigs in one twig piece (a handful), from its mass, one twig's size and dry wood density (TrunkSettings.dryKgM3, with the piece's water)
+        public static int TwigsInHandful(Vector3 twig, float lenM, float wet) => Mathf.Max(1, Mathf.RoundToInt(twig.x * (1f + wet) / GE.Survival.Haul.Trunk.Mass(lenM, twig.y / 200f, new TrunkSettings().dryKgM3, wet)));
+        // the handful's thickness on the ground: the twigs side by side, packed about 60%
+        public static float HandfulM(Vector3 twig, float lenM, float wet) => twig.y / 100f * Mathf.Sqrt(TwigsInHandful(twig, lenM, wet) / 0.6f);
+
         public static float FeltCap(float h, float cap)
         {
             if (cap <= 0f || h <= 0f) return Mathf.Max(0f, h);
@@ -334,9 +344,9 @@ namespace GE.Survival.FireScene
 
         public bool PickUp()
         {
-            if (Hands.Count >= settings.handsHold) { Say("hands full"); return false; }
+            if (Hands.Count >= settings.handsHold || HoldsRound) { Say("hands full"); return false; }
             var pp = PlayerXZ; Lying best = null; float bd = settings.reachM;
-            foreach (var l in Wood) { float d = Vector2.Distance(pp, new Vector2(l.T.position.x, l.T.position.z)); if (d <= bd) { bd = d; best = l; } }
+            foreach (var l in Wood) { if (l.Kind == "round" && Hands.Count > 0) continue; float d = Vector2.Distance(pp, new Vector2(l.T.position.x, l.T.position.z)); if (d <= bd) { bd = d; best = l; } } // a round takes both hands: only into empty ones
             if (best == null) return false;
             Wood.Remove(best); best.T.gameObject.SetActive(false); Hands.Add(best); Say(Describe(best)); return true;
         }
@@ -381,6 +391,8 @@ namespace GE.Survival.FireScene
                 }
             float vol = Snow.Field.Scoop(bx, bz, settings.throwScoopR, settings.throwShare), kg = vol * settings.throwDensity;
             if (vol <= 0f) { Say("no snow here"); return 0f; }
+            float most = settings.throwMaxKg / Mathf.Max(1f, settings.throwDensity); // one shovelful at most: the rest stays where it was
+            if (vol > most) { Snow.Field.Pile(bx, bz, settings.throwScoopR, vol - most); vol = most; kg = vol * settings.throwDensity; }
             if (f != null) { f.B.ThrowSnow(B, kg); Say("hiss"); }
             else { var at = p.position + p.forward * 1.5f; Snow.Field.Pile(at.x, at.z, 0.6f, vol); }
             return kg;
@@ -449,7 +461,7 @@ namespace GE.Survival.FireScene
             Chops++;
             var dry = settings.deadWet; float a0 = (float)rng.NextDouble() * 6.28f;
             Vector3 Around(float r) { float a = a0 + (float)rng.NextDouble() * 6.28f; return TreeAt + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r); }
-            if (Chops <= settings.twigBlows) { Drop(Around(1.2f), FuelPiece.Wood(settings.twig.x, settings.twig.y, dry), "twig"); Say("a dry twig fell"); }
+            if (Chops <= settings.twigBlows) { Drop(Around(1.2f), FuelPiece.Wood(settings.twig.x, settings.twig.y, dry), "twig"); Say("dry twigs fell"); }
             else Say("chop");
             if (Chops < settings.chopsToFell) return true;
             TreeDown = true;
@@ -458,16 +470,105 @@ namespace GE.Survival.FireScene
             var gives = settings.treeGives;
             for (int k = 0; k < gives.x; k++) Drop(Around(1.5f + k * 0.4f), FuelPiece.Wood(settings.twig.x, settings.twig.y, dry), "twig");
             for (int k = 0; k < gives.y; k++) Drop(TreeAt + down * (1.5f + k * 1.2f) + Vector3.Cross(Vector3.up, down) * 0.8f, FuelPiece.Wood(settings.branch.x, settings.branch.y, dry), "branch");
+            var tr = Trunk(); // TRUNK-1: the stem is one trunk of its real size; the logs come off it with the axe
+            if (tr)
+            {
+                float r = tree.localScale.x * 0.5f, len = tree.localScale.y * 2f, lift = r - 0.05f;
+                tr.Felled(TreeAt - down * 0.2f + Vector3.up * lift, TreeAt + down * (len - 0.2f) + Vector3.up * lift, r, dry);
+                tree.gameObject.SetActive(false);
+                Say($"the dead tree is down: {tr.T.Kg:0} kg of trunk. Hold F by it to cut rounds");
+                return true;
+            }
             for (int k = 0; k < gives.z; k++) Drop(TreeAt + down * (1f + k * 1.6f), FuelPiece.Wood(settings.log.x, settings.log.y, dry), "log");
             Say("the dead tree is down: dry wood");
             return true;
         }
 
+        // ---- TRUNK-1 step 4: the felled trunk ----
+        TrunkRig Trunk()
+        {
+            if (trunk) return trunk;
+            trunk = FindAnyObjectByType<TrunkRig>();
+            if (!trunk && one) { trunk = new GameObject("Trunk").AddComponent<TrunkRig>(); trunk.One = one; }
+            return trunk;
+        }
+        public TrunkRig TrunkNow => Trunk();
+        const float EndReachM = 1.2f, CutReachM = 2.6f;
+        // F tapped: drop a held trunk; else the nearer of a trunk end (within EndReachM) and a piece (PickUp)
+        void TapF()
+        {
+            var tr = Trunk();
+            if (tr && tr.Has && tr.T.Held) { tr.TapEnd(0f); return; }
+            var me = one.Valley.Player.transform.position; var pp = PlayerXZ;
+            float end = tr && tr.Has ? tr.EndDistance(me, out _) : float.MaxValue, piece = float.MaxValue;
+            foreach (var l in Wood) piece = Mathf.Min(piece, Vector2.Distance(pp, new Vector2(l.T.position.x, l.T.position.z)));
+            if (end <= EndReachM && end < piece) { tr.TapEnd(EndReachM); return; }
+            PickUp();
+        }
+        // F held: one blow, on the standing tree or (once it is down) on a round in front of you (split) or the trunk (a round off)
+        // one hold, one job: what the axe works on is picked when F is first held (a round nearer than the trunk = split it; else cut the trunk)
+        bool splitHold;
+        void PickAxeJob()
+        {
+            var rd = RoundAhead(); var tr = Trunk(); var me = one.Valley.Player.transform.position;
+            float trunkM = tr && tr.Has && !tr.T.Held ? tr.Distance(me) : float.MaxValue;
+            splitHold = TreeDown && rd != null && (trunkM > CutReachM || Vector2.Distance(new Vector2(rd.T.position.x, rd.T.position.z), PlayerXZ) < trunkM);
+        }
+        void Axe() { if (!TreeDown) Chop(); else if (splitHold) { if (RoundAhead() != null) SplitRound(); } else CutTrunk(); }
+        public bool HoldsRound { get { foreach (var l in Hands) if (l.Kind == "round") return true; return false; } }
+        // the nearest lying round within reach and in front (within about 60 deg of where the body faces)
+        Lying RoundAhead()
+        {
+            var t = one.Valley.Player.transform; var f = new Vector2(t.forward.x, t.forward.z).normalized; var pp = PlayerXZ; Lying best = null; float bd = settings.reachM;
+            foreach (var l in Wood)
+            {
+                if (l.Kind != "round") continue; var d = new Vector2(l.T.position.x, l.T.position.z) - pp; float m = d.magnitude;
+                if (m <= bd && (m < 0.4f || Vector2.Dot(d / m, f) > 0.5f)) { bd = m; best = l; }
+            }
+            return best;
+        }
+        Lying splitting; int splitHits;
+        // one blow on the round ahead; after splitBlows it splits into logs of settings.log size (its wood and water shared out). Returns the logs.
+        public int SplitRound()
+        {
+            var r = RoundAhead(); if (r == null) return 0;
+            if (r != splitting) { splitting = r; splitHits = 0; }
+            if (++splitHits < settings.splitBlows) { Say("chop"); return 0; }
+            Wood.Remove(r); var at = r.T.position; Destroy(r.T.gameObject); splitting = null;
+            int n = Mathf.Max(1, Mathf.CeilToInt(r.P.Kg / Mathf.Max(0.1f, settings.log.x) - 1e-3f));
+            for (int k = 0; k < n; k++)
+            {
+                float a = (float)rng.NextDouble() * 6.28f, d = 0.3f + 0.4f * (float)rng.NextDouble();
+                Drop(at + new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d), FuelPiece.Wood(r.P.Kg / n, settings.log.y, r.P.Wet), "log");
+            }
+            Say($"split: {n} logs"); return n;
+        }
+        // one blow of the axe on the lying trunk (never one held); after blowsPerCut a round comes off whole (mass kept).
+        // Returns the rounds dropped (0 = a blow only).
+        public int CutTrunk()
+        {
+            var tr = Trunk(); if (!tr || !tr.Has || tr.T.Held) return 0;
+            var me = one.Valley.Player.transform.position; if (tr.Distance(me) > CutReachM) return 0;
+            float wet = tr.T.Wet, kg = tr.Blow(me, out var at, out bool whole);
+            if (kg <= 0f) { Say("chop"); return 0; }
+            // director 12-11: a cut drops ONE round (its wood and water kept), whole; split it with the axe for logs
+            float dryKg = kg / (1f + wet), len = whole ? Mathf.Max(tr.Rules.cutM, kg / Mathf.Max(0.01f, GE.Survival.Haul.Trunk.Mass(1f, tr.T.Radius, tr.Rules.dryKgM3, wet))) : tr.Rules.cutM;
+            // the round tips off the cut end to the far side of the trunk, out of the way of the next cut
+            var ax = tr.T.Head - tr.T.Tail; var perp = new Vector3(-ax.z, 0f, ax.x).normalized; if (Vector3.Dot(perp, me - at) > 0f) perp = -perp;
+            if (!whole) at += perp * (tr.T.Radius + 0.35f);
+            Drop(at, FuelPiece.Wood(dryKg, tr.T.Radius * 200f, wet), "round", len);
+            Say(whole ? $"the last of the trunk: a round of {dryKg:0} kg" : $"a round off: {dryKg:0} kg");
+            return 1;
+        }
+
         void Keys(float rdt)
         {
             var kb = Keyboard.current; if (kb == null) return;
-            if (kb.fKey.wasPressedThisFrame) { chopAt = settings.chopEveryS; if (!Chop()) PickUp(); }
-            else if (kb.fKey.isPressed && !TreeDown) { chopAt -= rdt; if (chopAt <= 0f) { chopAt = settings.chopEveryS; Chop(); } }
+            // F: a tap (released before holdS) picks up / grabs / drops on the release; held past holdS the axe swings, the first blow at once
+            var tr = Trunk(); var press = fPress.Update(kb.fKey.isPressed, rdt, tr ? tr.Rules.holdS : 0.3f);
+            if (press == Press.Tap) TapF();
+            if (press == Press.HoldStart) { chopAt = 0f; PickAxeJob(); }
+            if (press == Press.HoldStart || press == Press.Holding) { chopAt -= rdt; if (chopAt <= 0f) { chopAt = settings.chopEveryS; Axe(); } }
             if (kb.xKey.wasPressedThisFrame) IntoFire();
             if (kb.qKey.wasPressedThisFrame) LayDown();
             if (kb.cKey.wasPressedThisFrame) StrikeMatch();

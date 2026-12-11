@@ -14,8 +14,13 @@ namespace GE.Survival.Fire
         [Tooltip("Ember below this, small above")] public float smallKw = 2.5f;
         [Tooltip("Small below this, steady above")] public float steadyKw = 8f;
         [Tooltip("Steady below this, big above")] public float bigKw = 22f;
-        [Tooltip("The output follows the burning with this lag, s")] public float lagS = 15f;
+        [Tooltip("The output follows the burning with this lag, s (on the burn clock: game s = lagS / clock)")] public float lagS = 15f;
         [Tooltip("Longest inner step, s (big dt is cut into these)")] public float maxStepS = 1f;
+
+        [Header("Burn clock (director 12-11: wood burns on the day clock)")]
+        [Tooltip("Wood and coal MASS burns this many times faster than game seconds; the heat out (kW) at a given fire is unchanged. 0 = from the day clock: 24 h / the game day's length (x48 for the 30 min day)")] [Min(0f)] public float burnClock = 0f;
+        [NonSerialized] public float DayS = 86400f; // the game day's length in game seconds, set by the world (FireRig) from the day clock; 86400 = no day clock = x1
+        public float Clock => burnClock > 0f ? burnClock : 86400f / Mathf.Max(1f, DayS);
 
         [Header("Wood")]
         [Tooltip("Heat in dry wood, kJ/kg")] public float woodKjPerKg = 16000f;
@@ -65,7 +70,8 @@ namespace GE.Survival.Fire
 
         [Header("Snowfall and thrown snow")]
         [Tooltip("Heat to melt and boil off 1 kg of snow, kJ/kg")] public float snowOffKjPerKg = 3000f;
-        [Tooltip("Thrown snow is this share water that soaks the fuel (the rest boils off at once)")] [Range(0f, 1f)] public float thrownSoak = 0.5f;
+        [Tooltip("Thrown snow is this share water that soaks the fuel (the rest lies on the fire and boils off)")] [Range(0f, 1f)] public float thrownSoak = 0.5f;
+        [Tooltip("Thrown snow lying on the fire takes up to this share of the output to boil off; a fire that goes out melts the rest into its wood")] [Range(0f, 1f)] public float thrownBoilShare = 0.8f;
 
         [Header("Heat out (rule 2: one heat field)")]
         [Tooltip("Felt heat at 1 m per kW of output, deg C")] public float heatCPerKw = 2.5f;

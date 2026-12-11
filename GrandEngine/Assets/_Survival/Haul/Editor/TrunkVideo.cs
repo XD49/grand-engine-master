@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using GE.Survival.Core;
+using GE.Survival.Fire;
 using GE.Survival.One;
 using GE.Survival.One.EditorTools;
 using UnityEditor;
@@ -22,6 +23,12 @@ namespace GE.Survival.Haul.EditorTools
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, hooked; static double t0;
         static readonly List<string> results = new List<string>(); static InputSettings oldSettings, editSettings; static int errors;
 
+        // TRUNK-1 step 4: the whole job in Survival_Fire with Dig2 on and real keys: fell the dead tree (F held), three rounds off
+        // the top end (F held), then F tap on the butt end and drag it home toward the fire; stuck = drop, one more round, again
+        public static void RunFell() { fell = true; Run(); }
+        // director 12-11 (burn clock + rounds): fell, two rounds off, carry one home, onto an established fire, time-lapse till it is gone
+        public static void RunRound() { fell = true; roundTake = true; Run(); }
+        static bool fell, roundTake;
         public static void Run()
         {
             if (EditorApplication.isPlaying) { Debug.LogError("TRUNKV: stop Play first"); return; }
@@ -30,8 +37,8 @@ namespace GE.Survival.Haul.EditorTools
             System.IO.Directory.CreateDirectory(Stills); System.IO.Directory.CreateDirectory(Frames);
             foreach (var f in System.IO.Directory.GetFiles(Frames)) System.IO.File.Delete(f);
             Application.logMessageReceived += OnLog;
-            EditorSceneManager.OpenScene(OneSceneTools.ScenePath);
-            jobs.Clear(); jobs.Push(Take()); t0 = EditorApplication.timeSinceStartup;
+            EditorSceneManager.OpenScene(fell ? FireScenePath : OneSceneTools.ScenePath);
+            jobs.Clear(); jobs.Push(fell ? (roundTake ? TakeRound() : TakeFell()) : Take()); fell = false; roundTake = false; t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
         static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception) { errors++; if (errors < 4) results.Add("error: " + msg); } }
@@ -189,6 +196,168 @@ namespace GE.Survival.Haul.EditorTools
         }
         static IEnumerator Watch(float secs, string what) { leg = what; yield return Tick(Mathf.CeilToInt(secs * 30f)); }
 
+        const string FireScenePath = "Assets/_Survival/Scenes/Survival_Fire.unity";
+        static GE.Survival.FireScene.FireRig F => Object.FindAnyObjectByType<GE.Survival.FireScene.FireRig>();
+        static int Logs() { int n = 0; foreach (var l in F.Wood) if (l.Kind == "log") n++; return n; }
+        static int Rounds() { int n = 0; foreach (var l in F.Wood) if (l.Kind == "round") n++; return n; }
+        static void Keys()
+        {
+            var o = O; var v = o.Valley;
+            kb = Keyboard.current ?? InputSystem.AddDevice<Keyboard>(); mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
+            InputSystem.EnableDevice(kb); InputSystem.EnableDevice(mouse); kb.MakeCurrent(); mouse.MakeCurrent();
+            oldSettings = editSettings ? editSettings : InputSystem.settings; var mine = Object.Instantiate(oldSettings);
+            mine.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            mine.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            mine.updateMode = InputSettings.UpdateMode.ProcessEventsManually; InputSystem.settings = mine;
+            o.InputOn = true; v.Input.enabled = true; CursorGate.Driven = true;
+        }
+        // walk (W, steering with the mouse) until within `within` m of a point
+        static IEnumerator WalkTo(Vector2 to, float within, float maxS, string what)
+        {
+            leg = what; var b = O.Valley.Player.transform; int n = Mathf.CeilToInt(maxS * 30f); keys.Add(Key.W);
+            for (int k = 0; k < n && Vector2.Distance(P(b), to) > within; k++) { LookToward(new Vector3(to.x, b.position.y, to.y), 0.3f, 6f); yield return Tick(); }
+            keys.Remove(Key.W); yield return Tick(6);
+        }
+        static IEnumerator Face(Vector3 p, float secs) { int n = Mathf.CeilToInt(secs * 30f); for (int k = 0; k < n; k++) { LookToward(p, 0.3f, 6f); yield return Tick(); } }
+        // hold F until `rounds` rounds are off the trunk (or the time runs out)
+        static IEnumerator HoldCut(int rounds, string what)
+        {
+            leg = what; int got = 0, logs = Rounds(); keys.Add(Key.F);
+            for (int k = 0; k < 30 * 8 * rounds && got < rounds; k++) { yield return Tick(); int now = Rounds(); if (now > logs) { got++; logs = now; Log($"{what}: round {got} off, trunk {F.TrunkNow.T.Length:0.0} m {F.TrunkNow.T.Kg:0} kg"); } }
+            keys.Remove(Key.F); yield return Tick(8);
+        }
+        static IEnumerator TakeRound()
+        {
+            float give = Time.realtimeSinceStartup + 120f; while ((!O || !O.Ready || !F || !F.Ready) && Time.realtimeSinceStartup < give) yield return null;
+            var o = O; var fr = F; if (!o || !o.Ready || !fr || !fr.Ready) { Log("Survival_Fire not ready"); yield break; }
+            var v = o.Valley; var g = o.Snow.Field.Data; Keys(); var set = fr.Settings; var b = fr.B;
+            o.Snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Calm);
+            var main = fr.Fires[0]; var fire = fr.FirePos(main); var fireXZ = new Vector2(fire.x, fire.z); var tree = fr.TreeAt; var treeXZ = new Vector2(tree.x, tree.z);
+            var toFire = (fireXZ - treeXZ).normalized; var standXZ = treeXZ + toFire * 1.6f;
+            o.Move.Place(On(g, standXZ), Mathf.Atan2(-toFire.x, -toFire.y) * Mathf.Rad2Deg); yield return Tick(40);
+            Vector2 Xz(Vector3 q) => new Vector2(q.x, q.z);
+
+            camAt = Vector3.zero; worstOver = 0f; worstBody = 0f; recording = true; frameN = 0; captions.Clear(); lastCap = ""; Time.captureDeltaTime = 1f / 30f;
+            yield return Face(tree + Vector3.up, 0.6f);
+            leg = $"F held: fell the dead tree (burn clock x{b.Clock:0}: one real minute burns {b.Clock:0} minutes of wood)"; keys.Add(Key.F);
+            for (int k = 0; k < 30 * 15 && !fr.TreeDown; k++) yield return Tick();
+            keys.Remove(Key.F); var tr = fr.TrunkNow; if (!tr || !tr.Has) { Log("no trunk after the fell"); yield break; }
+            Log($"felled: {fr.Chops} blows; trunk {tr.T.Length:0.0} m, {tr.T.Kg:0} kg"); yield return Watch(1.5f, $"down: a {tr.T.Length:0} m trunk, {tr.T.Kg:0} kg");
+
+            bool headNear = Vector2.Distance(Xz(tr.T.Head), fireXZ) < Vector2.Distance(Xz(tr.T.Tail), fireXZ);
+            Vector3 Top() => headNear ? tr.T.Tail : tr.T.Head; Vector3 Butt() => headNear ? tr.T.Head : tr.T.Tail;
+            var axis = (Xz(Top()) - Xz(Butt())).normalized; var side = new Vector2(-axis.y, axis.x);
+            yield return WalkTo(Xz(Top()) - axis * 0.6f + side * 0.9f, 0.35f, 25f, "to the top end of the trunk");
+            yield return Face(Top(), 0.6f); yield return HoldCut(1, "F held: a round off (0.33 m, about 15 kg)");
+            yield return Face(Top(), 0.4f); yield return HoldCut(1, "F held again: a second round");
+            Log($"rounds lying: {Rounds()}");
+
+            // pick one up (F tap) and carry it home: 15 kg in the hands is a load
+            GE.Survival.FireScene.FireRig.Lying rd = null;
+            for (int tries = 0; tries < 4 && !fr.HoldsRound; tries++)
+            {
+                float bd = 1e9f; foreach (var l in fr.Wood) if (l.Kind == "round") { float d = Vector2.Distance(P(l.T), P(v.Player.transform)); if (d < bd) { bd = d; rd = l; } }
+                if (rd == null) break;
+                yield return WalkTo(P(rd.T), 0.7f - tries * 0.12f, 10f, "to a round");
+                yield return Face(rd.T.position, 0.4f); leg = "F tap: pick the round up"; yield return Tap(Key.F); yield return Tick(6);
+            }
+            Log($"holding a round: {fr.HoldsRound}"); if (!fr.HoldsRound) { recording = false; Time.captureDeltaTime = 0f; yield break; }
+            var body = v.Player.transform; var c0 = P(body); float tc = Time.time;
+            yield return WalkTo(fireXZ, 1.5f, 120f, "carry the round home (15 kg: a load, slower)");
+            float carryM = Vector2.Distance(c0, P(body)), carryS = Time.time - tc;
+            Log($"carried {carryM:0.0} m in {carryS:0} s = {carryM / Mathf.Max(0.1f, carryS):0.00} m/s with the round");
+
+            // an established fire: a big round catches only at 24 kW (0.6 kW per cm x 40 cm); top the fire up with logs from the pile till it is big
+            int added = 0;
+            for (int k = 0; k < 8 && main.B.Kw < 26f; k++)
+            {
+                if (main.B.Size < FireSize.Small) { foreach (var q in new[] { set.twig, set.twig, set.branch }) main.B.Add(FuelPiece.Wood(q.x, q.y, set.deadWet)); int mm = 1; main.B.Strike(b, ref mm, new FireWeather(0f)); }
+                main.B.Add(FuelPiece.Wood(set.log.x, set.log.y, set.deadWet)); added++;
+                leg = $"the fire: {main.B.Size} {main.B.Kw:0} kW: a log on from the pile ({added})"; yield return Watch(2f, leg);
+            }
+            Log($"fire before the round: {main.B.Size} {main.B.Kw:0.0} kW after {added} logs");
+            yield return Face(fire, 0.5f); leg = "X: the round onto the fire"; keys.Add(Key.X); yield return Tick(3); keys.Remove(Key.X); yield return Tick(6);
+            float roundKg() { foreach (var q in main.B.Pieces) if (q.Cm >= 30f) return q.Kg; return 0f; }
+            bool roundLit() { foreach (var q in main.B.Pieces) if (q.Cm >= 30f) return q.Lit; return false; }
+            Log($"round on the fire: {roundKg():0.0} kg");
+            yield return Watch(2f, $"on: {main.B.Size} {main.B.Kw:0} kW");
+
+            // time-lapse: 4 real seconds of the fire per frame (x120), left alone
+            float t = 0f, caught = -1f, belowBig = -1f, ember = -1f, gone = -1f;
+            while (t < 120f * 60f && main.B.Alive && roundKg() > 0.01f)
+            {
+                fr.Step(4f); t += 4f;
+                if (caught < 0f && roundLit()) caught = t; if (belowBig < 0f && main.B.Size < FireSize.Big) belowBig = t;
+                if (ember < 0f && main.B.Size < FireSize.Small) ember = t;
+                leg = $"time-lapse x120, left alone: {t / 60f:0.0} real min ({t * b.Clock / 3600f:0.0} game h)  fire {main.B.Size} {main.B.Kw:0} kW  round {roundKg():0.0} kg" + (roundLit() ? " burning" : "");
+                yield return Tick();
+            }
+            gone = t;
+            Log($"time-lapse: round caught {caught:0} s; fire below big {belowBig / 60f:0.0} min, embers {ember / 60f:0.0} min; round gone or fire out at {gone / 60f:0.0} real min ({roundKg():0.0} kg left)");
+            yield return Watch(2f, $"after {gone / 60f:0} real min: {main.B.Size}, round {roundKg():0.0} kg left");
+            recording = false; Time.captureDeltaTime = 0f;
+            System.IO.File.WriteAllLines(Frames + "captions.txt", captions);
+        }
+        static IEnumerator TakeFell()
+        {
+            float give = Time.realtimeSinceStartup + 120f; while ((!O || !O.Ready || !F || !F.Ready) && Time.realtimeSinceStartup < give) yield return null;
+            var o = O; var fr = F; if (!o || !o.Ready || !fr || !fr.Ready) { Log("Survival_Fire not ready"); yield break; }
+            var v = o.Valley; var g = o.Snow.Field.Data; Keys();
+            o.Snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Calm);
+            Log($"Dig2Rig on: {(Object.FindAnyObjectByType<GE.Survival.Dig2.Dig2Rig>() is var d && d && d.isActiveAndEnabled)}");
+            var fire = fr.FirePos(fr.Fires[0]); var fireXZ = new Vector2(fire.x, fire.z); var tree = fr.TreeAt; var treeXZ = new Vector2(tree.x, tree.z);
+            var toFire = (fireXZ - treeXZ).normalized; var standXZ = treeXZ + toFire * 1.6f;
+            o.Move.Place(On(g, standXZ), Mathf.Atan2(-toFire.x, -toFire.y) * Mathf.Rad2Deg); yield return Tick(40);
+
+            camAt = Vector3.zero; worstOver = 0f; worstBody = 0f; recording = true; frameN = 0; captions.Clear(); lastCap = ""; Time.captureDeltaTime = 1f / 30f;
+            yield return Face(tree + Vector3.up, 0.6f);
+            leg = "F held: the axe on the dead tree"; keys.Add(Key.F);
+            for (int k = 0; k < 30 * 15 && !fr.TreeDown; k++) yield return Tick();
+            keys.Remove(Key.F); Log($"felled: {fr.Chops} blows, tree down {fr.TreeDown}");
+            var tr = fr.TrunkNow; if (!tr || !tr.Has) { Log("no trunk after the fell"); yield break; }
+            Log($"trunk: {tr.T.Length:0.0} m, {tr.T.Kg:0} kg"); yield return Watch(1.5f, $"down: a {tr.T.Length:0} m trunk, {tr.T.Kg:0} kg");
+
+            // three rounds off the top end (away from the fire), so the butt end by the fire stays clear of logs
+            Vector2 Xz(Vector3 q) => new Vector2(q.x, q.z);
+            bool headNear = Vector2.Distance(Xz(tr.T.Head), fireXZ) < Vector2.Distance(Xz(tr.T.Tail), fireXZ);
+            Vector3 Top() => headNear ? tr.T.Tail : tr.T.Head; Vector3 Butt() => headNear ? tr.T.Head : tr.T.Tail;
+            var axis = (Xz(Top()) - Xz(Butt())).normalized; var side = new Vector2(-axis.y, axis.x);
+            yield return WalkTo(Xz(Top()) - axis * 0.6f + side * 0.9f, 0.35f, 25f, "to the top end of the trunk");
+            yield return Face(Top(), 0.6f);
+            yield return HoldCut(3, "F held: three rounds off");
+            int cuts = 3;
+            for (int tries = 0; tries < 8; tries++)
+            {
+                yield return WalkTo(Xz(Butt()) - axis * 0.2f + side * 0.5f, 0.3f, 25f, "to the butt end");
+                if (tr.EndDistance(v.Player.transform.position, out _) > 0.8f) yield return WalkTo(Xz(Butt()), 0.5f, 10f, "closer to the butt end");
+                yield return Face(Butt(), 0.5f); leg = "F tap: grab the end"; int hands0 = fr.Hands.Count; yield return Tap(Key.F);
+                if (!tr.T.Held) { Log($"F tap did not grab the end: end {tr.EndDistance(v.Player.transform.position, out _):0.00} m away, hands {hands0} -> {fr.Hands.Count}"); while (fr.Hands.Count > 0 && fr.LayDown()) { } yield return Tick(4); yield return Tap(Key.F); }
+                Log($"grabbed: {tr.T.Held}, trunk {tr.T.Length:0.0} m {tr.T.Kg:0} kg");
+                var b = v.Player.transform; float d0 = Vector2.Distance(P(b), fireXZ); int stuck = 0; leg = $"drag home ({tr.T.Kg:0} kg, {tr.T.Length:0.0} m)";
+                keys.Add(Key.W);
+                float t0d = Time.time;
+                for (int k = 0; k < 30 * 150 && Vector2.Distance(P(b), fireXZ) > 3f && tr.T.Held; k++)
+                {
+                    LookToward(new Vector3(fireXZ.x, b.position.y, fireXZ.y), 0.3f, 6f); yield return Tick();
+                    if (tr.Last.State == TrunkState.Stuck) { if (++stuck > 75) break; } else stuck = 0;
+                }
+                keys.Remove(Key.W); yield return Tick(10);
+                float left = Vector2.Distance(P(b), fireXZ); Log($"drag {tr.T.Kg:0} kg: {d0 - left:0.0} m toward the fire in {Time.time - t0d:0} s, {left:0.0} m left, trunk {tr.Last.Word}");
+                if (left <= 3.5f) break;
+                yield return Watch(1f, "stuck: drop it, one more round off"); yield return Tap(Key.F);
+                axis = (Xz(Top()) - Xz(Butt())).normalized; side = new Vector2(-axis.y, axis.x);
+                yield return WalkTo(Xz(Top()) - axis * 0.6f + side * 0.9f, 0.35f, 25f, "to the top end again");
+                yield return Face(Top(), 0.5f); yield return HoldCut(1, "F held: one more round"); cuts++;
+            }
+            yield return Tap(Key.F); yield return Watch(2f, "home: dropped by the fire");
+            Log($"rounds cut: {cuts}; worst 0.4 s window: the trunk ran {worstOver:0.00} m/s faster than the body; fastest body window {worstBody:0.00} m/s");
+            recording = false; Time.captureDeltaTime = 0f;
+            System.IO.File.WriteAllLines(Frames + "captions.txt", captions);
+            Shot("trunk4_home", fire + new Vector3(side.x, 0f, side.y) * 6f + Vector3.up * 3f, tr.T.Centre);
+            Shot("trunk4_logs", tree + new Vector3(side.x, 0f, side.y) * 5f + Vector3.up * 3f, tree);
+            yield return Tick(3);
+        }
+
         static IEnumerator Take()
         {
             float give = Time.realtimeSinceStartup + 120f; while ((!O || !O.Ready || !R) && Time.realtimeSinceStartup < give) yield return null;
@@ -216,10 +385,6 @@ namespace GE.Survival.Haul.EditorTools
             // face up the slope first (a step), so the trunk is laid behind, downhill: you pick up the end and walk away from it
             yield return Turn(up, 0.5f); yield return Walk(up, 0.3f, 1f, "a felled trunk in the hands (debug key 9)");
             var upRot = Quaternion.LookRotation(new Vector3(up.x, 0f, up.y)); O.Valley.Player.transform.rotation = upRot; // facing up: the trunk is laid downhill, behind
-            // Dig2's mantle climbs whenever a walk is slow toward a rise (a trunk pulled uphill always is) and moves the body on its
-            // own line: off for this take (no digging in it), so the take shows the trunk's rules; the bug is reported, not hidden
-            MonoBehaviour dig = null; foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (mb.GetType().Name == "Dig2Rig") dig = mb; // by name: no assembly link to Dig2
-            bool digWas = dig && dig.enabled; if (dig) dig.enabled = false;
             rig.Length = 5f; rig.Radius = 0.14f; yield return Tap(Key.Digit9);
             Log($"trunk: {rig.T.Length:0.0} m, {rig.T.Kg:0} kg");
             yield return Watch(1.5f, $"a {rig.T.Length:0} m trunk, {rig.T.Kg:0} kg");
@@ -237,7 +402,6 @@ namespace GE.Survival.Haul.EditorTools
             yield return Walk(-up, 12f, 25f, "DOWN the slope (it comes after you)");
             yield return Watch(4f, "stop: does it come on by itself?");
             Log($"worst 0.4 s window: the trunk ran {worstOver:0.00} m/s faster than the body; fastest body window {worstBody:0.00} m/s");
-            if (dig) dig.enabled = digWas;
             var t = rig.T; Log($"after: trunk {rig.Last.Word}, lost grips {rig.LostGrips}, groove pushed {rig.Snow.Pushed:0.00} m3, pressed {rig.Snow.Pressed:0.00} m3, shelter cells {rig.Snow.ShelterCells}");
             recording = false; Time.captureDeltaTime = 0f;
             System.IO.File.WriteAllLines(Frames + "captions.txt", captions);

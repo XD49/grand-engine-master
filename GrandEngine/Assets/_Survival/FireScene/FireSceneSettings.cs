@@ -20,7 +20,10 @@ namespace GE.Survival.FireScene
         [Tooltip("Game seconds the wind takes to rise")] public float windRiseS = 360f;
 
         [Header("Wood (kg, cm thick, water / wood)")]
+        [Tooltip("A twig piece is a handful of thin twigs: the mass of the handful and the thickness of one twig (fix c: one 0.4 cm twig 30 cm long is only about 1.5 g; the count follows from twigLenM and the wood's density)")]
         public Vector3 twig = new Vector3(0.05f, 0.4f, 0f);
+        [Tooltip("Length of one twig in the handful, m")] [Min(0.05f)] public float twigLenM = 0.3f;
+        [Tooltip("Axe blows to split a lying round into logs (log size above)")] [Min(1)] public int splitBlows = 2;
         public Vector3 branch = new Vector3(0.4f, 2.5f, 0f);
         public Vector3 log = new Vector3(2f, 8f, 0f);
         [Tooltip("Wetness of the branches lying round the fire (damp: over the burn limit, they must dry first)")] public float dampWet = 0.42f;
@@ -60,6 +63,7 @@ namespace GE.Survival.FireScene
         [Tooltip("Scoop radius, m")] public float throwScoopR = 0.5f;
         [Tooltip("Share of the snow in the scoop taken")] public float throwShare = 0.6f;
         [Tooltip("Snow density for the thrown snow, kg/m3")] public float throwDensity = 200f;
+        [Tooltip("One throw is at most one real shovelful, kg: a ~25 l blade of 100-200 kg/m3 snow is 3-5 kg (a dry shovelful weighs about 2.7 kg, a wet one up to 12-15 kg)")] [Min(0.1f)] public float throwMaxKg = 5f;
 
         [Header("New fire place (L; Shift+L with a base of stones)")]
         [Tooltip("Lay a new fire this far ahead, m")] public float newFireAhead = 1.8f;

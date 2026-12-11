@@ -6,7 +6,8 @@ using UnityEngine.InputSystem;
 
 namespace GE.Survival.Haul
 {
-    // TRUNK-1 in Survival_One (debug, no fire hook yet): key 9 lays a felled trunk behind the player with its end in the hands;
+    // TRUNK-1. In the fire scene the felled dead tree becomes this trunk (FireRig: F held = the axe cuts rounds off an end, F tapped by
+    // an end = grab / drop). Debug in any One scene: key 9 lays a felled trunk behind the player with its end in the hands;
     // 9 again drops it, or picks up the nearer end when close; Shift+9 takes it away. Each frame: the drag rules move it against
     // the body (Walker.SetLoad feels the pull; a taut pull holds the body back, a running trunk shoves it), it ploughs its groove,
     // and its top shelters the window drift. Lying still it is an obstacle the snow falls and drifts on (it gets buried).
@@ -58,6 +59,45 @@ namespace GE.Survival.Haul
             Has = true; if (!view) view = TrunkView.Make(transform); view.Show(T, b.position, b.forward);
             Tell($"a {Length:0.0} m trunk, {T.Kg:0} kg, its end in your hands");
         }
+        // the fire scene's dead tree, felled: a lying trunk (not held), mass from its size and wetness
+        public void Felled(Vector3 head, Vector3 tail, float radius, float wet)
+        {
+            if (!Bind()) return;
+            Remove(); Length = Vector3.Distance(head, tail); Radius = radius; Blows = 0;
+            T = Trunk.Make(head, tail, radius, Rules, wet);
+            TrunkRules.Settle(Rules, field.Data, ref T); Snow = new TrunkSnow(field.Data, field.WallAt); Snow.Groove(SnowRules, T, true);
+            TrunkRules.Settle(Rules, field.Data, ref T);
+            Has = true; if (!view) view = TrunkView.Make(transform); view.gameObject.SetActive(true); view.Show(T);
+            Tell($"the trunk: {T.Length:0.0} m, {T.Kg:0} kg");
+        }
+        // distance from p to the nearer end (head = it is the head)
+        public float EndDistance(Vector3 p, out bool head)
+        {
+            var b = new Vector2(p.x, p.z); float dh = Vector2.Distance(b, new Vector2(T.Head.x, T.Head.z)), dt = Vector2.Distance(b, new Vector2(T.Tail.x, T.Tail.z));
+            head = dh <= dt; return Has ? Mathf.Min(dh, dt) : float.MaxValue;
+        }
+        // distance from p to the trunk's axis
+        public float Distance(Vector3 p)
+        {
+            if (!Has) return float.MaxValue;
+            var a = new Vector2(T.Tail.x, T.Tail.z); var ab = new Vector2(T.Head.x, T.Head.z) - a; var q = new Vector2(p.x, p.z);
+            float k = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(q - a, ab) / ab.sqrMagnitude) : 0f;
+            return Vector2.Distance(q, a + ab * k);
+        }
+        public int Blows { get; private set; }
+        // one axe blow at the end nearer `from` (never on a held trunk); every blowsPerCut blows a round comes off.
+        // Returns the round's kg, wood + water (0 = not yet). whole = that was the last of it.
+        public float Blow(Vector3 from, out Vector3 at, out bool whole)
+        {
+            at = default; whole = false; if (!Has || T.Held || !Bind()) return 0f;
+            if (++Blows < Rules.blowsPerCut) return 0f;
+            Blows = 0; EndDistance(from, out bool head);
+            float kg = TrunkRules.CutEnd(Rules, ref T, head, Rules.cutM, out whole, out at);
+            if (whole) Remove(); else { TrunkRules.Settle(Rules, field.Data, ref T); Tell($"a round off: {kg:0} kg; the trunk {T.Length:0.0} m, {T.Kg:0} kg"); }
+            return kg;
+        }
+        // F tapped by an end: drop it if held, else take the end in the hands
+        public bool TapEnd(float within) { if (!Has) return false; if (T.Held) { Drop(); return true; } return TryGrab(within); }
         public void Drop() { if (!Has) return; T.Held = false; Body.SetLoad(this, 0f); Tell("dropped"); }
         public bool TryGrab(float within)
         {
@@ -108,7 +148,7 @@ namespace GE.Survival.Haul
 
         public string Info()
         {
-            if (!Has) return "9: a trunk (debug)";
+            if (!Has) return "";
             var r = Last; var front = T.Head + new Vector3(0f, 0f, 0f);
             string what = r.Mu <= Rules.muIce + 1e-3f ? "ice" : r.Mu <= Rules.muPacked + 1e-3f ? "packed" : r.Mu >= Rules.muBare - 1e-3f ? "bare" : r.Mu <= Rules.muShallow + 1e-3f ? "shallow loose" : "deep loose";
             return $"TRUNK {T.Length:0.0} m {T.Kg:0} kg  {(T.Held ? "held" : "lying")}  |  {r.Word.ToUpper()}  |  pull {r.PullN:0} N (needs {r.NeedN:0}), lifting {r.LoadKg:0} kg  |  front {what} mu {r.Mu:0.00}  slope {r.SlopeDeg:0} deg, {r.AlongDeg:+0;-0} along  |  {r.Speed:0.00} m/s"

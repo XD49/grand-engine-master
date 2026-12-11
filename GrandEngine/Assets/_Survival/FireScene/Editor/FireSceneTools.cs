@@ -164,7 +164,7 @@ namespace GE.Survival.FireScene.EditorTools
             var br = Nearest(r, fireAt, l => l.Kind == "branch"); Carry(r, br);
             Stand(r, Ahead(r, r.One.Valley.Player.transform.position, fireAt, 1.4f), fireAt);
             Expect(r.IntoFire(), "a damp branch put on the embers");
-            Game(r, 120f);
+            Game(r, 120f / b.Clock); // burn clock: the embers drying a piece in the fire is part of the burn; two burn-minutes
             var look = main.B.Looks(b);
             Expect(main.B.LitCount == 0 && look.Steam > 0.05f, $"after 2 min it has not caught and it steams (steam {look.Steam:0.00}): " + Info(main, b));
             yield return Settle(2.5f);
@@ -178,7 +178,8 @@ namespace GE.Survival.FireScene.EditorTools
             Stand(r, Ahead(r, fireAt, r.TreeAt, 1.6f), r.TreeAt);
             for (int k = 0; k < set.chopsToFell; k++) r.Chop();
             int dry = 0; foreach (var l in r.Wood) if (l.P.Wet <= b.burnWet) dry++;
-            Expect(r.TreeDown && dry >= set.treeGives.x + set.treeGives.y + set.treeGives.z, $"the dead tree is down after {r.Chops} blows: {dry} dry pieces");
+            var tr = r.TrunkNow; bool trunk = tr && tr.Has; // TRUNK-1 step 4: the stem lies as one trunk; its logs come off with the axe (below)
+            Expect(r.TreeDown && dry >= set.treeGives.x + set.treeGives.y + (trunk ? 0 : set.treeGives.z), $"the dead tree is down after {r.Chops} blows: {dry} dry pieces" + (trunk ? $", a {tr.T.Length:0.0} m trunk of {tr.T.Kg:0} kg" : ""));
             yield return Frames(3);
             Shot("03_dead_tree_down", r.TreeAt + new Vector3(4f, 3f, -4f), r.TreeAt);
 
@@ -189,12 +190,20 @@ namespace GE.Survival.FireScene.EditorTools
             }
             Stand(r, Ahead(r, r.TreeAt, fireAt, 1.4f), fireAt);
             int put = 0; while (r.Hands.Count > 0 && r.IntoFire()) put++;
-            Game(r, 60f);
+            Game(r, 60f / b.Clock); // burn clock (director 12-11): one burn-minute
             Expect(main.B.Size >= FireSize.Small, $"embers revived by {put} dry pieces, no match: " + Info(main, b));
+            if (trunk) // TRUNK-1 step 4 (director 12-11): a cut drops one round; the axe splits it into logs
+            {
+                var e = tr.T.Head; var across = Vector3.Cross(Vector3.up, (tr.T.Tail - e).normalized); Stand(r, e + across * 1f, e);
+                int rounds = 0; for (int k = 0; k < tr.Rules.blowsPerCut; k++) rounds += r.CutTrunk();
+                var rd = Nearest(r, e, x => x.Kind == "round"); Expect(rounds == 1 && rd != null, $"one round off the trunk: {(rd != null ? rd.P.Kg : 0f):0.0} kg dry, {(rd != null ? rd.P.Cm : 0f):0} cm across; the trunk {tr.T.Length:0.00} m, {tr.T.Kg:0} kg");
+                int logs = 0; if (rd != null) { var at = rd.T.position; Stand(r, at + across * 0.8f, at); for (int k = 0; k < set.splitBlows; k++) logs += r.SplitRound(); }
+                Expect(logs > 0, $"the round split into {logs} logs");
+            }
             var log = Nearest(r, r.TreeAt, x => x.Kind == "log"); Carry(r, log); Stand(r, Ahead(r, r.TreeAt, fireAt, 1.4f), fireAt); r.IntoFire();
             var log2 = Nearest(r, r.TreeAt, x => x.Kind == "log"); Carry(r, log2); Stand(r, Ahead(r, r.TreeAt, fireAt, 1.4f), fireAt); r.IntoFire();
-            Game(r, 600f);
-            Expect(main.B.Size >= FireSize.Steady, "with two dry logs, 10 min on: " + Info(main, b));
+            Game(r, 600f / b.Clock); // burn clock: ten burn-minutes
+            Expect(main.B.Size >= FireSize.Steady, $"with two dry logs, 10 burn-min ({600f / b.Clock:0} game s at x{b.Clock:0}) on: " + Info(main, b));
 
             // 6. FEELS LIKE: near the fire, away from it; the lee side and the windward side
             r.SceneS = set.windRiseS; yield return Frames(4);
@@ -214,7 +223,8 @@ namespace GE.Survival.FireScene.EditorTools
             // a damp branch dropped 15 m upwind, well out of the fire's reach: it must stay as wet
             var outside = r.Drop(fireAt - tw * 15f, FuelPiece.Wood(set.branch.x, set.branch.y, set.dampWet), "branch");
             float out0 = outside != null ? outside.P.Wet : 0f;
-            for (int k = 0; k < 20; k++) { Game(r, 60f); if (main.B.WoodKg < 2f) main.B.Add(FuelPiece.Wood(set.log.x, set.log.y, set.deadWet)); }
+            float fed = 0f; for (int k = 0; k < 240; k++) { Game(r, 5f); if (main.B.WoodKg < 4f) { main.B.Add(FuelPiece.Wood(set.log.x, set.log.y, set.deadWet)); fed += set.log.x; } } // drying is on game seconds: 20 game min, the fire kept fed (a log whenever under 4 kg: two logs, as a player keeps it)
+            Log($"20 game min of drying took {fed:0} kg of logs to keep the fire going (x{b.Clock:0})");
             Expect(laid.P.Wet < wet0 - 0.08f && (outside == null || outside.P.Wet >= out0 - 0.01f),
                 $"20 min beside the fire: {wet0:0.00} -> {laid.P.Wet:0.00}; left out {out0:0.00} -> {(outside != null ? outside.P.Wet : 0f):0.00}");
 
@@ -231,7 +241,7 @@ namespace GE.Survival.FireScene.EditorTools
             snow.Field.WriteAll(); yield return Settle(0.4f); r.Step(0.02f);
             float sh1 = place.Shelter; var lit = r.StrikeMatch();
             Expect(sh1 > sh0 + 0.3f && lit == Burn.LightResult.Lit, $"behind a snow wall (shelter {sh1:0.00}, wind at the fire {place.B.WindAt(b, new FireWeather(wind, sh1)):0.0} m/s): {lit}, {r.Matches} matches left");
-            Game(r, 120f); float smallKw = place.B.Kw;
+            for (float t = 0f; t < 120f / b.Clock && place.B.Size < FireSize.Small; t += 0.1f) r.Step(0.1f); float smallKw = place.B.Kw; // burn clock: up to two burn-minutes, until it is a small fire (the snow step below needs one)
             yield return Settle(1.5f);
             Shot("04_snow_wall_shelters_a_small_fire", pAt + tw * 2.5f + side * 1.5f + Vector3.up * 1.3f, pAt + Vector3.up * 0.2f);
 
@@ -255,7 +265,7 @@ namespace GE.Survival.FireScene.EditorTools
                 f.B.Strike(b, ref r.Matches, new FireWeather(0f));
                 depth0[k] = snow.Field.DepthAt(f.B.At.x, f.B.At.y); surf0[k] = g.SurfaceHeight(f.B.At.x, f.B.At.y);
             }
-            for (int m = 0; m < 45; m++) { r.SceneS = 0f; Game(r, 60f); foreach (var f in fires) if (f.B.WoodKg < 1f && f.B.Alive) f.B.Add(FuelPiece.Wood(set.branch.x, set.branch.y, set.deadWet)); }
+            for (int m = 0; m < 45 * 12; m++) { r.SceneS = 0f; Game(r, 5f); foreach (var f in fires) if (f.B.WoodKg < 1.5f && f.B.Alive) f.B.Add(FuelPiece.Wood(set.branch.x, set.branch.y, set.deadWet)); } // melt is on game seconds: 45 game min, fed every 5 s (was every minute) so the burn clock does not starve it
             snow.Field.WriteAll(); yield return Settle(1.5f);
             float melt0 = depth0[0] - snow.Field.DepthAt(fires[0].B.At.x, fires[0].B.At.y), drop0 = surf0[0] - g.SurfaceHeight(fires[0].B.At.x, fires[0].B.At.y);
             g.Nearest(fires[0].B.At.x, fires[0].B.At.y, out int ii, out int jj);
@@ -283,6 +293,14 @@ namespace GE.Survival.FireScene.EditorTools
             Shot("06_oil_fire_soot", plate - tw * 5f + side * 2f + Vector3.up * 2f, plate + Vector3.up * 0.8f);
 
             // 12. THE FLAME HURTS
+            // burn clock: the main fire was left alone through 45 game min of the pit step (36 burn-hours at x48) and is out; build it up again first
+            if (main.B.Size < FireSize.Steady)
+            {
+                foreach (var p in new[] { set.twig, set.twig, set.twig, set.branch, set.branch, set.log, set.log }) main.B.Add(FuelPiece.Wood(p.x, p.y, set.deadWet));
+                int mm = 1; main.B.Strike(b, ref mm, new FireWeather(0f));
+                for (float t = 0f; t < 600f / b.Clock && main.B.Size < FireSize.Steady; t += 0.1f) r.Step(0.1f);
+                Log("the main fire went out while left alone; built up again: " + Info(main, b));
+            }
             Stand(r, fireAt, fireAt + tw); r.Step(0.5f);
             Expect(r.HurtNow > 0f, $"standing in the main fire hurts: {r.HurtNow:0.0} a second ({Info(main, b)})");
 
@@ -317,7 +335,7 @@ namespace GE.Survival.FireScene.EditorTools
                 ("12_night_big", new[] { "log", "log", "log" }, 10f, FireSize.Big) })
             {
                 foreach (var k in add) { var sz = k == "twig" ? set.twig : k == "branch" ? set.branch : set.log; f0.B.Add(FuelPiece.Wood(sz.x, sz.y, set.deadWet)); }
-                Game(r, mins * 60f); one.Clock.Set(day + 4f * 60f); yield return Settle(1.5f);
+                Game(r, mins * 60f / b.Clock); one.Clock.Set(day + 4f * 60f); yield return Settle(1.5f); // burn clock: burn-minutes
                 var lamp = f0.V.Lamp; float li = lamp.enabled ? lamp.intensity : 0f;
                 if (want == FireSize.Ember) emberCol = lamp.color;
                 if (li <= lastI) grows = false; lastI = li;
