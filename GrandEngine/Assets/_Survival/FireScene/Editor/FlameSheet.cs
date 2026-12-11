@@ -241,9 +241,9 @@ namespace GE.Survival.FireScene.EditorTools
             }
             else if (name.StartsWith("12"))
             {
-                Run(30f, () => b.Pieces[R()].Warm > 0f || b.Pieces[R()].Lit);                // the first step it warms (the fire soon passes its full need)
+                Run(30f, () => b.Pieces[R()].Warm > 0f || b.Pieces[R()].Lit);                // the first step it warms
                 var q = b.Pieces[R()];
-                Debug.Log($"FLAMESHEET {name}: round warm {q.Warm:0} of {B.thickCatchS:0} burn-s, lit {q.Lit}, fire {b.Size} {b.Kw:0} kW (full need {full:0})");
+                Debug.Log($"FLAMESHEET {name}: round caught {q.Warm:0.00} of 1 (catch time {Burn.CatchS(B, q.Cm, b.Kw):0} burn-s), lit {q.Lit}, fire {b.Size} {b.Kw:0} kW (full need {full:0})");
             }
             else
             {

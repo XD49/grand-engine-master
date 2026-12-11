@@ -107,7 +107,8 @@ namespace GE.Survival.FireScene
                 for (int k = 0; k < settings.liveLogs; k++) f.B.Add(FuelPiece.Wood(settings.log.x, settings.log.y, settings.deadWet));
                 int m = 1; f.B.Strike(B, ref m, calm); for (int k = 0; k < 60; k++) f.B.Step(B, 1f, calm, gsnow);
                 for (int k = 0; k < settings.liveRounds; k++) f.B.Add(FuelPiece.Wood(settings.round.x, settings.round.y, settings.deadWet));
-                for (int k = 0; k < 30; k++) f.B.Step(B, 1f, calm, gsnow);
+                // FIRE-PLAY-3: rounds now catch on the catch curve (not at once): half a minute more, then on until they have caught (at most 3 min)
+                for (int k = 0; k < 180 && (k < 30 || f.B.LitCount < f.B.Pieces.Count); k++) f.B.Step(B, 1f, calm, gsnow);
             }
             else
             {
@@ -340,7 +341,7 @@ namespace GE.Survival.FireScene
             for (int k = Fires.Count - 1; k >= 0; k--)
             {
                 var f = Fires[k];
-                if (rays) f.Shelter = Snow.FireShelterAt(FirePos(f));
+                if (rays) f.Shelter = Snow.FireShelterAt(FirePos(f)); f.B.PitInShelter = true; // FIRE-PLAY-3: the rays read the snow surface, its own melted pit included: Burn must not add the pit again
                 f.B.Step(B, gdt, new FireWeather(wind, f.Shelter, fall), gsnow);
                 // FIRE-PLAY-1: a spread-made fire that has burned out goes and leaves its charred pieces on the ground (no plate);
                 // the fire places the player made stay
@@ -499,8 +500,7 @@ namespace GE.Survival.FireScene
         {
             if (Hands.Count == 0) { Say("nothing in your hands"); return false; }
             var f = FeedTarget(); if (f == null) { if (Hands[Hands.Count - 1].P.Lit) return LayDown(); Say("no fire in reach"); return false; } // FIRE-PLAY-1: the one aimed at; reach grows with the fire
-            var l = Hands[Hands.Count - 1]; bool low = !l.P.Lit && TooLowFor(B, f.B, l.P); Hands.RemoveAt(Hands.Count - 1); f.B.AddKeepLit(B, l.P); GiveBrand(l, f.B); Toss(l, f); // a brand goes in still lit
-            if (low) Say("it will not catch: the fire is too low");
+            var l = Hands[Hands.Count - 1]; Hands.RemoveAt(Hands.Count - 1); f.B.AddKeepLit(B, l.P); GiveBrand(l, f.B); Toss(l, f); // a brand goes in still lit
             return true;
         }
 
@@ -520,7 +520,7 @@ namespace GE.Survival.FireScene
             if (MatchOnOil(f, out var oilR)) return oilR; // FIRE-PLAY-2: oil in reach, nearer than the fire place
             if (f == null) { Say("no fire place in reach"); return Burn.LightResult.NoDryTinder; }
             var r = f.B.Strike(B, ref Matches, new FireWeather(Snow.Weather.WindMs, f.Shelter));
-            Say(r == Burn.LightResult.Lit ? $"the match took  ({Matches} left)" : r == Burn.LightResult.BlownOut ? $"the wind took the match  ({Matches} left)" :
+            Say(r == Burn.LightResult.Lit ? $"the match took  ({Matches} left)" :
                 r == Burn.LightResult.NoDryTinder ? (ThickDryIn(f) ? $"the match burned down: too thick to catch, put dry twigs in  ({Matches} left)" : $"the match burned down, nothing dry to catch  ({Matches} left)") : r == Burn.LightResult.NoMatches ? "no matches left" : "it is burning");
             return r;
         }
@@ -801,6 +801,9 @@ namespace GE.Survival.FireScene
             b.Step(s, gdt, w); heldS += gdt;
             if (b.Pieces.Count == 0) return 2;
             var p = b.Pieces[0];
+            // FIRE-PLAY-3 (gate 12-12): a lone branch's own output is under the keep line, so the fire rule put it out in a third of a
+            // second of wind; the hands' rule is the one that holds: it burns till brandMaxS (or burns away, or is soaked)
+            if (!p.Lit && heldS < maxS && p.Wet < s.smotherWet) { p.Lit = true; b.Pieces[0] = p; b.Kw = Mathf.Max(b.Kw, s.matchKw); }
             if (p.Lit && heldS < maxS) return 0;
             p.Lit = false; p.Charred = true; p.LitS = 0f; p.Warm = 0f; b.Pieces[0] = p; b.Kw = 0f; b.CoalsKg = 0f; return 1;
         }
@@ -1087,6 +1090,7 @@ namespace GE.Survival.FireScene
                 var at = SpillAt(sp); float r = SpillShowR(sp); sp.SputterS = Mathf.Max(0f, sp.SputterS - rdt);
                 sp.Pool.gameObject.SetActive(sp.S.Litres > 0.01f); sp.Pool.position = at + Vector3.up * 0.01f; sp.Pool.localScale = new Vector3(r * 2f, 0.005f, r * 2f);
                 var look = new Burn.Look { FlameM = sp.S.Lit ? B.flameHPerSqrtKw * Mathf.Sqrt(Mathf.Min(sp.S.Kw, 400f)) : 0f, Smoke = sp.S.Lit ? (sp.S.OnSnow ? 1f : 0.5f) : 0f, Steam = sp.S.Lit && sp.S.OnSnow ? 0.6f : sp.SputterS > 0f ? 1f : 0f, Soot = 1f }; // FIRE-PLAY-2: on snow weak, smoky, steaming; a white puff when it sputters out
+                sp.V.PoolRadius = r; // FLAME-4 (Coder 4): a trail patch's flame is its own pool, not the kW spread
                 sp.V.Show(look, sp.S.Lit ? Mathf.Min(sp.S.Kw, 200f) : 0f, 0, 0f, 0f, at, toward, wind, rdt);
             }
             if (Time.frameCount % 15 == 0) foreach (var l in Wood) Tint(l);
@@ -1124,8 +1128,6 @@ namespace GE.Survival.FireScene
             var r = t.rectTransform; r.anchorMin = r.anchorMax = pivot; r.pivot = pivot; r.anchoredPosition = pos; r.sizeDelta = box; return t;
         }
 
-        // FEED-HINT (Lead 12-11): Burn's own catch test against the fire as it is now
-        public static bool TooLowFor(BurnSettings s, Burn fire, FuelPiece p) => Burn.TooLow(s, p, fire.CatchKw(s));
         string Describe(Lying l) => l.P.Lit ? $"{l.Kind}, burning" : $"{l.Kind}, {(l.P.Charred ? "charred, " : "")}{(l.P.Wet > B.burnWet ? "damp" : "dry")}";
 
         int trunkSaid; // TRUNK6: the trunk's messages (too heavy, lost the grip) go on the main message line, not only the debug line
@@ -1139,7 +1141,7 @@ namespace GE.Survival.FireScene
                 float bl = BrandLeftS(); if (bl >= 0f && bl <= settings.brandHintS) h.Append("the flame is dying: put it in a fire\n");
               var nf = FeedTarget(out int fn); // FEED-HINT: the piece X puts in next, against the fire X feeds; FIRE-PLAY-1: named when two are in reach
               if (nf != null && fn > 1) h.Append("X: into ").Append(FireName(nf)).Append('\n');
-              if (nf != null && !Hands[Hands.Count - 1].P.Lit && TooLowFor(B, nf.B, Hands[Hands.Count - 1].P)) h.Append("fire too low for this: twigs or logs first\n"); }
+              }
             { var tr = Trunk(); float ec = EndCost(tr); float pc = float.MaxValue; var pk = Hands.Count >= settings.handsHold || HoldsBigRound ? null : Pickable(out pc); // TRUNK6: what F tap takes, before it is taken
               if (ec < float.MaxValue && (pk == null || ec < pc)) h.Append("F: the trunk's end\n"); else if (pk != null) h.Append("F: ").Append(Describe(pk)).Append('\n');
               var standing = AxeTree(); // FOREST-1: by a standing tree (looked at more than a trunk in reach) the axe fells it

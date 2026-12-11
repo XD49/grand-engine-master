@@ -41,7 +41,9 @@ namespace GE.Survival.Fire
     {
         public Vector2 At;
         public readonly List<FuelPiece> Pieces = new List<FuelPiece>();
+        public bool PitInShelter; // FIRE-PLAY-3: the shelter given already counts the fire's pit (the world's rays read the snow surface): no SinkM term
         public float Kw, CoalsKg, PoolKg, SinkM; // output, glowing coals, meltwater at the base, how far it has sunk into the snow
+        public float OilKw, OilBedM2; // OilBedM2: the soaked bed's area: it spreads as oil is poured and stays until the oil is gone (the burn is by area: linear, no tail)  // FIRE-PLAY-3: the share of Kw that is poured oil burning (it stands tall, not wide: see FlameRadius)
         public float NearKw; // FIRE-PLAY-1b: the heat that holds here from the fires near by (Spread.HeldKw), set by the world each step
         public bool HasBase;                     // stones or green logs under it: keeps it out of the meltwater
         public float BurnedKg, OilBurnedL, MeltedM;
@@ -77,15 +79,15 @@ namespace GE.Survival.Fire
         }
 
         // ---------------- lighting: a counted match ----------------
-        public enum LightResult : byte { Lit, NoMatches, NoDryTinder, BlownOut, AlreadyBurning }
+        public enum LightResult : byte { Lit, NoMatches, NoDryTinder, AlreadyBurning }
 
-        // Strikes one match (it is used up whatever happens). Lights the thinnest dry tinder in the fire if the wind at the fire allows.
+        // Strikes one match (it is used up whatever happens). Lights the thinnest dry tinder in the fire, whatever the wind.
         public LightResult Strike(BurnSettings s, ref int matches, FireWeather w)
         {
             if (Kw >= s.smallKw) return LightResult.AlreadyBurning;
             if (matches <= 0) return LightResult.NoMatches;
             matches--;
-            if (WindAt(s, w) > s.matchWindMs) return LightResult.BlownOut;
+            // FIRE-PLAY-3 (director 12-12): wind never eats a match; the flame goes to the lay, and whether the lay takes is the burn rules'
             int best = -1;
             for (int i = 0; i < Pieces.Count; i++)
             {
@@ -125,7 +127,7 @@ namespace GE.Survival.Fire
 
         public float WindAt(BurnSettings s, FireWeather w)
         {
-            float pit = Mathf.Clamp01(SinkM / Mathf.Max(0.01f, s.pitFullM)) * s.pitShelter;
+            float pit = PitInShelter ? 0f : Mathf.Clamp01(SinkM / Mathf.Max(0.01f, s.pitFullM)) * s.pitShelter;
             float shelter = 1f - (1f - Mathf.Clamp01(w.Shelter)) * (1f - pit);
             return Mathf.Max(0f, w.WindMs) * (1f - shelter);
         }
@@ -147,26 +149,33 @@ namespace GE.Survival.Fire
             float pool = Mathf.Clamp01(PoolKg / Mathf.Max(0.01f, s.poolFullKg));
 
             // drying: up to dryShare of the output goes into the wet wood in the fire, shared by mass
-            float wetKg = 0f; foreach (var p in Pieces) if (p.Water > 0f && p.OilL <= 0f) wetKg += p.Kg;
+            float wetKg = 0f; foreach (var p in Pieces) if (p.Water > 0f) wetKg += p.Kg; // FIRE-PLAY-3: oiled wood dries too (it is in the fire)
             float dryBudgetKj = Kw * s.dryShare * dt, dryKj = 0f;
 
             float grossKj = 0f, clock = Mathf.Max(0.01f, s.Clock); bool anyLit = false;
+            // FIRE-PLAY-3 (Lead 12-12): poured oil burns by the litre, not per piece: the oil on the lit wood is one soaked bed over
+            // oilM2PerL a litre (at most the fire's base), burning at the pool rate times oilOnFireShare; shared out by each piece's oil
+            float litOil = 0f; bool alive = CoalsKg > 0f || Kw >= s.deadKw; foreach (var q in Pieces) { if (q.Lit) { litOil += q.OilL; alive = true; } }
+            OilBedM2 = litOil > 1e-4f ? Mathf.Max(OilBedM2, Mathf.Min(litOil * s.oilM2PerL, Mathf.PI * s.baseRadius * s.baseRadius)) : 0f;
+            float oilLps = litOil > 1e-4f ? s.oilBurnLpsPerM2 * s.oilOnFireShare * OilBedM2 : 0f, oilKj = 0f;
             for (int i = Pieces.Count - 1; i >= 0; i--)
             {
                 var p = Pieces[i];
-                if (p.Water > 0f && p.OilL <= 0f && wetKg > 0f)
+                if (p.Water > 0f && wetKg > 0f)
                 {
                     float evap = Mathf.Min(p.Water, dryBudgetKj * clock * (p.Kg / wetKg) / s.dryKjPerKg); // the fire drying its own wood is part of the burn: on the burn clock, its heat (kW) as before
                     p.Water -= evap; dryKj += evap / clock * s.dryKjPerKg;
                 }
                 if (pool > 0f && !HasBase) p.Water += s.poolWetPerS * pool * p.Kg * dt; // the meltwater soaks it from below
 
-                float have = Kw + CoalKw(s, windAt) + NearKw, full = s.igniteKwPerCm * Mathf.Max(0.05f, p.Cm) * (p.OilL > 0f ? 0.25f : 1f), need = Need(s, p);
+                float have = Kw + CoalKw(s, windAt) + NearKw, need = Need(s, p);
+                // FIRE-PLAY-3 (director 12-12): no catch threshold in a living fire: every dry piece catches, a twig at once, thicker
+                // ones slower (CatchS: one smooth curve in thickness and output); oiled wood flashes at once; a dead fire catches nothing
                 if (!p.Lit && (p.Wet <= s.burnWet || p.OilL > 0f))
                 {
-                    if (have >= full) p.Lit = true;
-                    else if (CanCatch(s, p, have)) { p.Warm += dt * clock; if (p.Warm >= s.thickCatchS) p.Lit = true; } // a thick piece on an established fire: it catches, slowly
-                    else p.Warm = 0f;
+                    if (!alive) p.Warm = 0f; // alive: a piece lit, coals, or output (a brand laid on a cold lay makes it alive)
+                    else if (p.OilL > 0f) p.Lit = true;
+                    else { p.Warm += dt * clock / CatchS(s, p.Cm, Mathf.Max(have, s.catchFloorKw)); if (p.Warm >= 1f) p.Lit = true; } // any living flame touching it heats like a small fire (catchFloorKw)
                 }
                 // a lit piece goes out when the fire can no longer keep it (after one output lag, so fresh kindling is not put out): a charred piece, it can be lit again
                 if (p.Lit && p.OilL <= 0f && p.LitS > s.lagS && have < s.keepShare * need) { p.Lit = false; p.Warm = 0f; }
@@ -177,7 +186,7 @@ namespace GE.Survival.Fire
                 if (p.Lit)
                 {
                     anyLit = true;
-                    if (p.OilL > 0f) { float l = Mathf.Min(p.OilL, s.oilOnWoodLps * dt); p.OilL -= l; OilBurnedL += l; grossKj += l * s.oilKjPerL; }
+                    if (p.OilL > 0f && litOil > 0f) { float l = Mathf.Min(p.OilL, oilLps * (p.OilL / litOil) * dt); p.OilL -= l; if (p.OilL < 1e-5f) { l += p.OilL; p.OilL = 0f; } OilBurnedL += l; grossKj += l * s.oilKjPerL; oilKj += l * s.oilKjPerL; }
                     float wetF = Mathf.Clamp01(1f - Mathf.Max(0f, p.Wet - s.burnWet) / Mathf.Max(0.01f, s.smotherWet - s.burnWet));
                     // burn clock: the mass goes clock times faster; the heat is that of the real-rate burn (the kW stay as they were)
                     float kg = Mathf.Min(p.Kg, p.Kg * s.burnPerS / Mathf.Max(0.05f, p.Cm) * heatFactor * windFeed * wetF * dt * clock);
@@ -218,19 +227,22 @@ namespace GE.Survival.Fire
             PoolLossKw = HasBase ? 0f : s.poolKwPerKg * PoolKg;
             float target = Mathf.Max(0f, GrossKw - DryKw - SnowKw - WindLossKw - PoolLossKw);
             Kw += (target - Kw) * (1f - Mathf.Exp(-dt * clock / Mathf.Max(0.01f, s.lagS))); // the output follows the burning on the burn clock too, or kindling is gone before it can light the next piece
-            if (!anyLit && CoalsKg <= 0f && Kw < s.deadKw) Kw = 0f;
+            OilKw = Mathf.Min(Kw, OilKw + (oilKj / dt - OilKw) * (1f - Mathf.Exp(-dt * clock / Mathf.Max(0.01f, s.lagS))));
+            if (!anyLit && CoalsKg <= 0f && Kw < s.deadKw) { Kw = 0f; OilKw = 0f; }
 
             Size = SizeNow(s);
             Fading = WhyFading(s, target);
         }
 
-        // the output a piece needs to catch: grows with thickness, but stops at an established fire (a round on a good bed of coals catches, slowly)
+        // the output a lit piece needs to be kept alight (the keep test, keepShare of it): grows with thickness, capped at an established fire
         public static float Need(BurnSettings s, FuelPiece p) =>
             p.OilL > 0f ? s.igniteKwPerCm * Mathf.Max(0.05f, p.Cm) * 0.25f : Mathf.Min(s.igniteKwPerCm * Mathf.Max(0.05f, p.Cm), s.thickCatchKw);
-        // FEED-HINT (Lead 12-11): the catch test itself, shared with the HUD: a dry piece catches (now or slowly) when the fire gives its Need
-        public static bool CanCatch(BurnSettings s, FuelPiece p, float haveKw) => (p.Wet <= s.burnWet || p.OilL > 0f) && haveKw >= Need(s, p);
-        // dry enough, but the fire is too low for it: it will lie there and not catch
-        public static bool TooLow(BurnSettings s, FuelPiece p, float haveKw) => (p.Wet <= s.burnWet || p.OilL > 0f) && !CanCatch(s, p, haveKw);
+        // FIRE-PLAY-3: burn-seconds a dry piece takes to catch in a living fire giving haveKw: catchS for 1 cm at catchRefKw, times
+        // thickness^catchThickPow, times catchRefKw / output. One curve, no step: a twig at once, a round in minutes of real burning
+        public static float CatchS(BurnSettings s, float cm, float haveKw) =>
+            s.catchS * Mathf.Pow(Mathf.Max(0.05f, cm), s.catchThickPow) * s.catchRefKw / Mathf.Max(s.deadKw, haveKw);
+        // FIRE-PLAY-3: litres of poured oil on the fire's wood
+        public float OilOnWoodL() { float l = 0f; foreach (var p in Pieces) l += p.OilL; return l; }
         // what the fire offers a piece now: its output and its coals at the last step's wind
         public float CatchKw(BurnSettings s) => Kw + CoalKw(s, WindAtFire);
         float CoalKw(BurnSettings s, float windAt) => CoalsKg * s.coalBurnPerS * (1f + s.coalAirPerMs * windAt) * s.coalKjPerKg;
@@ -283,7 +295,8 @@ namespace GE.Survival.Fire
         // less than open flame because it gives less heat. A dead fire does not hurt.
         public float HurtPerS(BurnSettings s, float distance) => Size > FireSize.Dead && distance <= HurtRadius(s) ? s.hurtPerKw * Kw : 0f;
         public float HurtRadius(BurnSettings s) => Mathf.Max(FlameRadius(s), CoalsKg > 0f || LitCount > 0 ? s.emberBedR : 0f);
-        public float FlameRadius(BurnSettings s) => s.flameRPerSqrtKw * Mathf.Sqrt(Mathf.Max(0f, Kw));
+        // FIRE-PLAY-3: an oil flare stands tall more than wide: only oilFlameWidthShare of the oil's output widens the flame
+        public float FlameRadius(BurnSettings s) => s.flameRPerSqrtKw * Mathf.Sqrt(Mathf.Max(0f, Kw - (1f - s.oilFlameWidthShare) * Mathf.Min(OilKw, Kw)));
 
         // Looks: everything the scene needs to show the fire's state with the fire itself
         public struct Look { public float FlameM, Glow, Smoke, Steam, Soot, Draw; public FireSize Size; }

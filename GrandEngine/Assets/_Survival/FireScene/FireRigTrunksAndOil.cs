@@ -45,6 +45,16 @@ namespace GE.Survival.FireScene
             var p = FuelPiece.Wood(GE.Survival.Haul.Trunk.Mass(m, radius, s.dryKgM3, 0f), radius * 200f, wet); p.Tag = tag; return p;
         }
 
+        // FIRE-PLAY-3 (for FireView.ShowAlong, Coder 4): the part of a trunk inside its fire now, end to end, and the output it gives
+        // (the fire's output by the part's share of the burning wood; 0 while it is not alight). False when the part is gone.
+        public bool TrunkSegment(TrunkInFire t, out Vector3 a, out Vector3 b, out float kw)
+        {
+            a = b = Vector3.zero; kw = 0f; if (t == null || !t.Rig || !t.Rig.Has || !FindTag(t.Tag, out var fire, out int i)) return false;
+            var edge0 = Vector3.Lerp(t.Head0, t.Tail0, t.T0); var edge1 = Vector3.Lerp(t.Head0, t.Tail0, t.T1);
+            a = t.AtHead ? t.Rig.T.Head : edge0; b = t.AtTail ? t.Rig.T.Tail : edge1;
+            var p = fire.B.Pieces[i]; float lit = 0f; foreach (var q in fire.B.Pieces) if (q.Lit) lit += q.Kg;
+            kw = p.Lit && lit > 0f ? fire.B.Kw * p.Kg / lit : 0f; return true;
+        }
         bool Linked(TrunkRig r) { foreach (var t in TrunkFires) if (t.Rig == r) return true; return false; }
         bool FindTag(int tag, out WorldFire fire, out int i)
         {

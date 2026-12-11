@@ -107,6 +107,9 @@ namespace GE.Survival.FireScene.Tests
                     Assert.LessOrEqual(held, fs.brandMaxS + 0.11f, $"{name} wind {wind}: never longer than 30 s in the hands");
                     if (end == 1) { Assert.IsFalse(b.Pieces[0].Lit, "out"); Assert.IsTrue(b.Pieces[0].Charred, "a charred piece in the hands"); Assert.Less(b.Pieces[0].Kg, kg0, "it keeps the wood it lost"); }
                     msg += $"{name} wind {wind}: {(end == 1 ? "out" : "burned away")} at {held:0} s; ";
+                    var p48 = FuelPiece.Wood(kg, cm, 0.1f); p48.Lit = true; var b48 = FireRig.NewBrand(new BurnSettings { burnClock = 48f }, p48, Vector2.zero); float h48 = 0f; int e48 = 0;
+                    while (e48 == 0 && h48 < 120f) e48 = FireRig.BrandStep(new BurnSettings { burnClock = 48f }, b48, ref h48, 0.1f, new FireWeather(wind, fs.brandShelter), fs.brandMaxS);
+                    if (e48 == 1) Assert.GreaterOrEqual(h48, fs.brandMaxS - 0.11f, $"FIRE-PLAY-3: a {name} in {wind} m/s on the game clock burns the full 30 s in the hands, not out at once");
                 }
             }
             TestContext.WriteLine(msg); Debug.Log("BRAND " + msg);
