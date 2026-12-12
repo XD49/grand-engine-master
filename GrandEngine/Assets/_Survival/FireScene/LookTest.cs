@@ -66,17 +66,18 @@ namespace GE.Survival.FireScene
             [Tooltip("Beam brightness")] public float beamGain = 0.12f;
             [Tooltip("Blowing snow in the halo and beam (0 smooth .. 1 streaky)")] [Range(0f, 1f)] public float airNoise = 0.7f;
             [Header("Test spotlights")]
-            public float flashIntensity = 70f; public float flashRange = 60f; public float flashAngle = 34f;
-            [Tooltip("COLD-1 fix C: inner cone as a share of the cone (low = a soft edge that fades out over most of the pool)")] [Range(0f, 1f)] public float flashInner = 0.15f;
+            // COLD-1 hand torch (director 12-13): a hot centre about 25 deg with a soft edge, a faint spill out to about 60 deg, reach about 30 m
+            public float flashIntensity = 110f; public float flashRange = 34f; public float flashAngle = 38f;
+            [Tooltip("COLD-1 fix C: inner cone as a share of the cone (low = a soft edge that fades out over most of the pool)")] [Range(0f, 1f)] public float flashInner = 0.66f;
             [Tooltip("COLD-1 fix C: a pool nearer than this, m, gets no brighter than one this far (aimed down at the feet the snow burnt white)")] public float flashFullM = 9f;
             [Tooltip("COLD-1 fix C: the lamp this far ahead of the body, m (at 0.15 its cone lit the body's own side: a white bar by the body)")] public float flashForward = 0.45f;
             [Tooltip("COLD-1 fix C: the beam in the air fades in over this many m from the lamp (from behind, its bright tip drew a white bar by the body)")] public float flashBeamNear = 1.5f;
             [Tooltip("Flashlight pitched down from the crosshair, deg (COLD-1: 3 put the pool ~30 m out on open ground, at the range's end: nothing showed; 8 lands it ~11 m out, beside the body)")] public float flashDown = 0f;
             [Tooltip("COLD-1 motion: the lamp turned this many deg toward the camera's side, so its pool lands beside the body's silhouette, not behind it")] public float flashYaw = 7f;
-            [Tooltip("COLD-1 motion: looking level or up, the pool lands at most this far out, m (far and thin); looking down it comes near")] public float flashFarM = 35f;
+            [Tooltip("COLD-1 motion: looking level or up, the pool lands at most this far out, m (far and thin); looking down it comes near")] public float flashFarM = 30f;
             [Tooltip("COLD-1 motion: a pool nearer than this never gets dimmer than this share (the near cap, from the nearest thing in the cone)")] [Range(0f, 1f)] public float flashNearMin = 0.02f;
             [Tooltip("COLD-1 motion: the wide faint spill around the pool, share of the lamp (near humps read as shapes; keep the night dark)")] [Range(0f, 0.2f)] public float flashSpill = 0.12f;
-            public float flashSpillAngle = 120f; public float flashSpillRange = 15f;
+            public float flashSpillAngle = 60f; public float flashSpillRange = 24f;
             [Tooltip("The torch's light held out from the body: right (camera side), forward, up, m")] public Vector3 torchOut = new Vector3(0.5f, 1.25f, 0.55f);
             [Tooltip("COLD-1 motion: 2500 burnt its ground pool white (3x the flashlight's full pool, and 900 still did as it swept past); the beam in the air and the glare do not use this")] public float lighthouseIntensity = 350f; public float lighthouseRange = 90f; public float lighthouseAngle = 14f;
             [Tooltip("Lighthouse sweep, deg/s (0 = still)")] public float lighthouseSweep = 9f;
@@ -93,6 +94,8 @@ namespace GE.Survival.FireScene
 
         public LookTestSettings settings = new LookTestSettings();
         public static LookTest I { get; private set; }
+        // COLD-1: the flashlight held in a hand (ColdMannequin's HandAim): its pose; null = the old shoulder lamp
+        public static System.Func<Pose?> HandLamp;
         public bool On { get; private set; }
         // the flashlight and the bounce start off inside the look (Ctrl+J, Ctrl+B): the bounce leaks through walls (Lead 12-12)
         public bool Flashlight = false, Lighthouse = true, BounceOn = false;
@@ -309,6 +312,7 @@ namespace GE.Survival.FireScene
                 flash.intensity = s.flashIntensity; flash.range = s.flashRange; flash.spotAngle = s.flashAngle; flash.innerSpotAngle = s.flashAngle * s.flashInner;
                 // pass 3: at the shoulder on the camera's side (the body hid the pool), pointed a little more down
                 float side = CamSide(p, cam); var right = cam.transform.right; flash.transform.position = p.position + Vector3.up * 1.45f + right * (0.42f * side) + p.forward * s.flashForward;
+                var hand = HandLamp?.Invoke();
                 // COLD-1 fix: pointed from the shoulder at what the crosshair is on, so it follows the aim up and down as well as the heading.
                 // COLD-1 motion: looking level or up (no ground within flashFarM) it lands flashFarM out along the heading (far and thin),
                 // looking down it comes near; turned flashYaw toward the camera's side so the pool sits beside the body, not behind it
@@ -317,6 +321,7 @@ namespace GE.Survival.FireScene
                 if (FakeBounce.Hit(ray.origin, ray.direction, 80f, out var aimHit) && Vector3.Distance(flash.transform.position, aimHit) < s.flashFarM) aimAt = aimHit;
                 var aimDir = aimAt - flash.transform.position; if (aimDir.sqrMagnitude < 0.25f) aimDir = ray.direction;
                 flash.transform.rotation = Quaternion.AngleAxis(s.flashYaw * side, Vector3.up) * Quaternion.LookRotation(aimDir.normalized) * Quaternion.Euler(settings.flashDown, 0f, 0f);
+                if (hand is Pose hp) flash.transform.SetPositionAndRotation(hp.position, hp.rotation); // COLD-1: from the hand, along its aim
                 // the light on the snow falls with distance squared: a pool at the feet was many times one at 9 m (blown white). COLD-1 motion:
                 // the nearest thing anywhere in the cone, out to its edge (a hump, a wall, the snow under a low aim) sets it, so nothing burns white
                 float pd = s.flashRange; var fT = flash.transform; float off = Mathf.Tan(s.flashAngle * 0.48f * Mathf.Deg2Rad);

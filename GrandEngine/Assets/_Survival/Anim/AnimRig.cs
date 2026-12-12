@@ -21,12 +21,16 @@ namespace GE.Survival.Anim
         public FootSlideMeter Meter { get; private set; }
         public GE.Survival.Move.MoveBody Move { get; private set; } // S0-MOVE's rules on the walker (null when off or it has its own)
         public bool ShowHud = true;
+        // COLD-1: a guest body on another scene's player (Survival_Cold1): that scene's mover, keys and snow stay its own (no firm
+        // switch, no S0-MOVE add, no F keys, no prints); only the body, its clips and its feet. GuestBody picks the body by name.
+        [System.NonSerialized] public bool Guest; [System.NonSerialized] public string GuestBody;
 
         // the bodies F7 cycles through: the reference body first, then the settings' test bodies (same controller, same code)
         public int BodyCount => 1 + (settings && settings.bodies != null ? settings.bodies.Length : 0);
         public int BodyIndex { get; private set; }
         public string BodyName => BodyIndex == 0 ? "reference (UAL1 mannequin)" : settings.bodies[BodyIndex - 1].name;
         // the body Play starts with: the settings' default by name (the director's pick), else the reference body
+        int GuestIndex() { if (settings.bodies != null && !string.IsNullOrEmpty(GuestBody)) for (int i = 0; i < settings.bodies.Length; i++) if (settings.bodies[i].name == GuestBody && settings.bodies[i].prefab) return i + 1; return DefaultIndex; }
         public int DefaultIndex { get { if (settings && settings.bodies != null) for (int i = 0; i < settings.bodies.Length; i++) if (settings.bodies[i].name == settings.defaultBody && settings.bodies[i].prefab) return i + 1; return 0; } }
         GameObject BodyPrefab(int i) => i == 0 ? settings.bodyPrefab : settings.bodies[i - 1].prefab;
 
@@ -36,6 +40,7 @@ namespace GE.Survival.Anim
             settings = Instantiate(settings); // a Play copy: the F-key switches never write into the asset (Play twice = same)
             var capsule = valley.Player.transform.Find("Body"); if (capsule) capsule.gameObject.SetActive(false);
             look = valley.GetComponentInChildren<SurvivalLook>();
+            if (Guest) { ShowHud = false; SetBody(GuestIndex()); return; }
             SyncFirm();
             BindPrints();
             SyncMove();
@@ -56,7 +61,8 @@ namespace GE.Survival.Anim
             var a = body.GetComponent<Animator>(); if (!a) a = body.AddComponent<Animator>();
             a.runtimeAnimatorController = settings.controller; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             Body = body.AddComponent<BodyRig>(); Body.Settings = settings; Body.Walker = player; Body.Ground = valley.Ground;
-            Body.Pressed = Pressed; Body.Press = Press; Body.PloughPress = PloughPress;
+            if (Guest) { Body.Pressed = (x, z) => false; Body.Press = (p, q) => { }; Body.PloughPress = (p, q, y) => { }; }
+            else { Body.Pressed = Pressed; Body.Press = Press; Body.PloughPress = PloughPress; }
             ApplyTexture();
             // the torso from this body's own mesh, before the Animator first runs (the rest pose): the arms clear it (no typed
             // per-body number)
@@ -173,6 +179,7 @@ namespace GE.Survival.Anim
         {
             if (!Body) return;
             Body.Ground = valley.Ground; // a rebuilt valley is a new ground
+            if (Guest) return;
             if (settings.snow.finePrints && (!Prints || Prints.Data != valley.Ground)) { pressed.Clear(); PrintCount = 0; BindPrints(); }
             SyncFirm(); SyncMove();
             var k = Keyboard.current; if (k == null) return;

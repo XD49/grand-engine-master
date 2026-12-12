@@ -35,7 +35,10 @@ namespace GE.Survival.FireScene.EditorTools
             var one = new GameObject("OneRig").AddComponent<OneRig>(); one.EditorSet(valley, move, dig, snow, day); one.OwnFireKey = false;
             var fire = new GameObject("WoodFireRig").AddComponent<WoodFireRig>(); fire.EditorSet(one, fs);
             var cs = fire.gameObject.AddComponent<ColdScene>(); var cb = fire.gameObject.AddComponent<ColdBody>();
-            foreach (var o in new Object[] { valley, move, dig, snow, one, fire, cs, cb }) EditorUtility.SetDirty(o);
+            // COLD-1 (director 12-13): the grey mannequin (body A) as the player's body, the flashlight in its hand
+            var anim = AssetDatabase.LoadAssetAtPath<GE.Survival.Anim.AnimSettings>(Root + "/Anim/Settings/AnimSettings.asset");
+            var mq = new GameObject("Mannequin").AddComponent<ColdMannequin>(); mq.EditorSet(anim); if (!anim) Debug.LogError("COLD-1: AnimSettings missing");
+            foreach (var o in new Object[] { valley, move, dig, snow, one, fire, cs, cb, mq }) EditorUtility.SetDirty(o);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("COLD-1 scene written: " + ScenePath);
