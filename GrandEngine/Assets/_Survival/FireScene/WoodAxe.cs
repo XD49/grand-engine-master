@@ -10,7 +10,7 @@ namespace GE.Survival.FireScene
     // the crosshair is on); each strike comes here (Dig2Rig.AxeHit). Standing dead trees round the camp: thin poles near (about 5 kg,
     // 2 swings to fell), a few snags farther, two thick 40 cm trees far out (about 180 swings in all, WoodCut). A felled tree lies as
     // one stem (a WoodFire "trunk" piece, butt at A) plus a thin top pole and the snapped-off dead branches, sticks and twigs. On a lying
-    // stem the axe works the NEXT ring from the butt: a dark ring shows where, and it grows deeper and darker with each swing; the last
+    // stem the axe works the NEXT ring from the butt: a pale line shows where, and each swing leaves a wider cut there (Marks); the last
     // swing drops a round (or a 0.7 m length off a thin stem) on the player's side. On a round 20 cm or thicker it splits it into 6
     // logs. Pale chips spit onto the snow with each swing. The crosshair names the thing (tree, pole, trunk, round), no numbers.
     // Grey box: trees are tapered 8-sided cones with a collider, the axe is the pick model. The forest-fire stand (ForestStand) is
@@ -24,7 +24,7 @@ namespace GE.Survival.FireScene
         [Tooltip("A felled tree takes this long to fall, s")] public float fallS = 1.6f;
         public int seed = 31;
 
-        public sealed class Standing { public Vector3 At; public float ButtCm, TopCm, H; public int Swings, Need; public Transform Go; public bool Falling; public float FallT; public Vector3 FallDir; public string Name; }
+        public sealed class Standing { public Vector3 At, Face; public float ButtCm, TopCm, H; public int Swings, Need; public Transform Go; public bool Falling; public float FallT; public Vector3 FallDir; public string Name; }
         public readonly List<Standing> Trees = new List<Standing>();
         public readonly Dictionary<int, Stem> Stems = new Dictionary<int, Stem>(); // lying stems by piece id: their taper, butt at A
         public readonly Dictionary<int, int> Progress = new Dictionary<int, int>(); // swings into the next cut / split, by piece id
@@ -35,7 +35,7 @@ namespace GE.Survival.FireScene
         public WoodPiece LastStem { get; private set; }
         public readonly List<WoodPiece> RoundsCut = new List<WoodPiece>(), LogsMade = new List<WoodPiece>();
 
-        WoodFireRig rig; OneRig one; WoodFire builtFor; Transform root; Material bark, ringMat, chipMat; Transform ring;
+        WoodFireRig rig; OneRig one; WoodFire builtFor; Transform root; Material bark, ringMat, chipMat; Mesh cube;
         readonly List<(Transform t, Vector3 v, float until)> chips = new List<(Transform, Vector3, float)>();
         System.Random rng;
 
@@ -46,6 +46,8 @@ namespace GE.Survival.FireScene
             bark = new Material(lit) { name = "Bark (CUT-1)" }; bark.SetColor("_BaseColor", new Color(0.24f, 0.22f, 0.2f)); bark.SetFloat("_Smoothness", 0.1f);
             ringMat = new Material(lit) { name = "Cut ring (CUT-1)" }; ringMat.SetColor("_BaseColor", new Color(0.08f, 0.07f, 0.06f)); ringMat.SetFloat("_Smoothness", 0f);
             chipMat = new Material(lit) { name = "Chips (CUT-1)" }; chipMat.SetColor("_BaseColor", new Color(0.86f, 0.8f, 0.68f)); chipMat.SetFloat("_Smoothness", 0f);
+            foreach (var m in new[] { ringMat, chipMat }) m.SetFloat("_Cull", 0f);
+            var cb = GameObject.CreatePrimitive(PrimitiveType.Cube); cube = cb.GetComponent<MeshFilter>().sharedMesh; Destroy(cb);
         }
         void OnDestroy() { if (bark) Destroy(bark); if (ringMat) Destroy(ringMat); if (chipMat) Destroy(chipMat); if (root) Destroy(root.gameObject); }
 
@@ -57,20 +59,13 @@ namespace GE.Survival.FireScene
             for (int i = Trees.Count - 1; i >= 0; i--) if (Trees[i].Falling) FallStep(Trees[i], i);
             Chips(Time.deltaTime);
             bool axe = one.Dig && one.Dig.Tool == Dig2Tool.Axe && !one.Dig.Stowed;
-            Label = ""; ShowRing(false, Vector3.zero, Vector3.up, 0f, 0f);
+            Label = ""; Marks(axe);
             if (!axe) return;
             // what the crosshair is on: a standing tree (by its collider), else the aimed lying piece
             var tr = GateTree != null && !GateTree.Falling ? GateTree : GateTarget != null ? null : AimedTree(out _);
-            if (tr != null) { Label = tr.ButtCm < Cut.oneSwingDiaM * 100f ? "pole" : "tree"; ShowRing(true, tr.At + Vector3.up * 0.45f, Vector3.up, tr.ButtCm * 0.01f * 0.5f, (float)tr.Swings / tr.Need); return; }
+            if (tr != null) { Label = tr.ButtCm < Cut.oneSwingDiaM * 100f ? "pole" : "tree"; return; }
             var p = GateTarget ?? rig.Aimed; if (p == null || p.Held || p == rig.Dragged) return;
-            if (p.Kind == "round") { Label = "round"; if (WoodCut.CanSplit(Cut, p.Cm * 0.01f)) ShowRing(true, p.Mid, Vector3.up, p.R, Prog(p) / (float)Mathf.Max(1, WoodCut.SplitSwings(Cut, p.Cm * 0.01f))); return; }
-            var st = StemOf(p); float m = WoodCut.NextCutM(Cut, st);
             Label = p.Kind == "trunk" ? "trunk" : p.Kind;
-            if (m > 0f && st.Len > Cut.roundM)
-            {
-                var axis = (p.B - p.A).normalized; float d = WoodCut.DiaCmAt(st, m) * 0.01f;
-                ShowRing(true, p.A + axis * m, axis, Mathf.Max(d * 0.5f, p.R * 0.9f), Prog(p) / (float)WoodCut.CutSwings(Cut, d));
-            }
         }
 
         // ---------------- the stand ----------------
@@ -78,7 +73,8 @@ namespace GE.Survival.FireScene
         {
             builtFor = rig.W; Trees.Clear(); Stems.Clear(); Progress.Clear(); SwingsAll = Felled = RoundsOff = Splits = SwingsFell = SwingsCut = SwingsSplit = 0; RoundsCut.Clear(); LogsMade.Clear(); LastStem = null;
             if (root) Destroy(root.gameObject); root = new GameObject("Axe stand (CUT-1)").transform; root.SetParent(transform, false);
-            ring = null; foreach (var c in chips) if (c.t) Destroy(c.t.gameObject); chips.Clear();
+            foreach (var mk in treeMarks.Values) DropMark(mk); foreach (var mk in pieceMarks.Values) DropMark(mk); treeMarks.Clear(); pieceMarks.Clear();
+            foreach (var c in chips) if (c.t) Destroy(c.t.gameObject); chips.Clear();
             rng = new System.Random(seed); var g = one.Valley.Ground;
             var keep = new List<Vector3> { rig.CampAt, rig.StoreAt, rig.BoardAt, one.Valley.Player.transform.position };
             void Ring(Vector3 band, float b0, float b1, float t0, float t1, float h0, float h1, string name)
@@ -137,7 +133,8 @@ namespace GE.Survival.FireScene
             if (tr != null && tr.Falling) return true;
             if (tr != null)
             {
-                SwingsAll++; SwingsFell++; tr.Swings++; Spit(th, 3);
+                if (tr.Swings == 0) { var f = Flat(one.Valley.Player.transform.position - tr.At); tr.Face = f.sqrMagnitude > 1e-4f ? f.normalized : Vector3.forward; }
+                SwingsAll++; SwingsFell++; tr.Swings++; Spit(tr.At + Vector3.up * notchY + tr.Face * RadiusAt(tr, notchY), 3);
                 if (tr.Swings >= tr.Need) { tr.Falling = true; tr.FallT = 0f; var away = Flat(tr.At - one.Valley.Player.transform.position); tr.FallDir = away.sqrMagnitude > 1e-3f ? away.normalized : Vector3.forward; rig.Say("timber: it falls away from you"); }
                 return true;
             }
@@ -233,17 +230,99 @@ namespace GE.Survival.FireScene
         }
 
         // ---------------- what it looks like ----------------
-        void ShowRing(bool on, Vector3 at, Vector3 axis, float r, float k)
+        // A cut shows on the wood itself, no text needed: before the first swing a thin pale line where the cut goes (the nearest wood
+        // in reach, or what the crosshair is on); each swing widens a band of fresh pale wood and deepens a dark kerf in it. On a
+        // standing tree it is the felling notch on the side you chop from (knee high), opening round the trunk as it goes; on a
+        // lying stem a ring at the next cut; on a round a split line along the top that runs longer and opens. Marks stay put.
+        sealed class Mark { public Transform Root, Pale, Kerf; public Mesh Band; public float Arc = -1f; public bool Seen; }
+        readonly Dictionary<int, Mark> pieceMarks = new Dictionary<int, Mark>();
+        readonly Dictionary<Standing, Mark> treeMarks = new Dictionary<Standing, Mark>();
+        readonly Dictionary<int, WoodPiece> byId = new Dictionary<int, WoodPiece>();
+        [Tooltip("The felling notch, m above the ground")] public float notchY = 0.5f;
+        static float RadiusAt(Standing t, float y) => Mathf.Lerp(t.ButtCm, t.TopCm, Mathf.Clamp01(y / t.H)) * 0.005f;
+
+        Mark NewMark(Transform parent)
         {
-            if (!on) { if (ring) ring.gameObject.SetActive(false); return; }
-            if (!ring)
+            var mk = new Mark { Root = new GameObject("cut mark").transform }; mk.Root.SetParent(parent, false);
+            Transform Part(string n, Material m) { var go = new GameObject(n); go.transform.SetParent(mk.Root, false); go.AddComponent<MeshFilter>(); go.AddComponent<MeshRenderer>().sharedMaterial = m; return go.transform; }
+            mk.Pale = Part("fresh wood", chipMat); mk.Kerf = Part("kerf", ringMat); return mk;
+        }
+        void DropMark(Mark mk) { if (mk.Band) Destroy(mk.Band); if (mk.Root) Destroy(mk.Root.gameObject); }
+        // a band round local Y (radius 1, height 1), `arc` degrees centred on local +Z
+        static Mesh BandMesh(float arc)
+        {
+            int n = Mathf.Max(4, Mathf.CeilToInt(arc / 10f)); var v = new Vector3[(n + 1) * 2]; var nm = new Vector3[v.Length]; var tri = new List<int>();
+            for (int i = 0; i <= n; i++) { float a = (-arc * 0.5f + arc * i / n) * Mathf.Deg2Rad; var d = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); v[2 * i] = d - Vector3.up * 0.5f; v[2 * i + 1] = d + Vector3.up * 0.5f; nm[2 * i] = nm[2 * i + 1] = d; }
+            for (int i = 0; i < n; i++) { int a = 2 * i; tri.AddRange(new[] { a, a + 2, a + 1, a + 2, a + 3, a + 1 }); }
+            var m = new Mesh { name = "cut band" }; m.vertices = v; m.normals = nm; m.triangles = tri.ToArray(); m.RecalculateBounds(); return m;
+        }
+        // a band (notch / ring) at `at` round `axis`, facing `face`; k = 0 is the guide line, 0..1 the cut so far
+        void BandAt(Mark mk, Vector3 at, Vector3 axis, Vector3 face, float r, float arc, float k, bool guide)
+        {
+            mk.Seen = true; mk.Root.gameObject.SetActive(true); mk.Root.position = at;
+            var f = Vector3.ProjectOnPlane(face, axis); if (f.sqrMagnitude < 1e-4f) f = Vector3.ProjectOnPlane(Vector3.forward, axis); if (f.sqrMagnitude < 1e-4f) f = Vector3.right;
+            mk.Root.rotation = Quaternion.LookRotation(f.normalized, axis);
+            arc = Mathf.Round(arc / 10f) * 10f;
+            if (!mk.Band || Mathf.Abs(arc - mk.Arc) > 1f) { if (mk.Band) Destroy(mk.Band); mk.Band = BandMesh(arc); mk.Arc = arc; mk.Pale.GetComponent<MeshFilter>().sharedMesh = mk.Band; mk.Kerf.GetComponent<MeshFilter>().sharedMesh = mk.Band; }
+            mk.Pale.localPosition = Vector3.zero; mk.Pale.localRotation = Quaternion.identity; mk.Kerf.localPosition = Vector3.zero; mk.Kerf.localRotation = Quaternion.identity;
+            float rp = r + 0.005f, rk = r + 0.009f;
+            mk.Pale.localScale = new Vector3(rp, guide ? 0.008f : Mathf.Lerp(0.025f, 0.11f, k), rp);
+            mk.Kerf.gameObject.SetActive(!guide); mk.Kerf.localScale = new Vector3(rk, Mathf.Lerp(0.006f, 0.035f, k), rk);
+        }
+        // a split line along the top of a round
+        void LineOn(Mark mk, WoodPiece p, float k, bool guide)
+        {
+            mk.Seen = true; mk.Root.gameObject.SetActive(true); var axis = (p.B - p.A).normalized;
+            mk.Root.position = p.Mid + Vector3.up * (p.R + 0.004f); mk.Root.rotation = Quaternion.LookRotation(axis, Vector3.up);
+            var mf = mk.Pale.GetComponent<MeshFilter>(); if (mf.sharedMesh != cube) { mf.sharedMesh = cube; mk.Kerf.GetComponent<MeshFilter>().sharedMesh = cube; }
+            float len = p.Len * (guide ? 0.9f : Mathf.Lerp(0.6f, 1.02f, k));
+            mk.Pale.localPosition = Vector3.zero; mk.Pale.localScale = new Vector3(guide ? 0.01f : Mathf.Lerp(0.025f, 0.07f, k), 0.006f, len);
+            mk.Kerf.gameObject.SetActive(!guide); mk.Kerf.localPosition = Vector3.up * 0.003f; mk.Kerf.localScale = new Vector3(Mathf.Lerp(0.006f, 0.03f, k), 0.006f, len);
+        }
+
+        void Marks(bool axe)
+        {
+            // what the guide line goes on: what the crosshair is on, else the nearest wood in reach (axe out only)
+            Standing ft = null; WoodPiece fp = null;
+            if (axe)
             {
-                var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder); go.name = "cut ring"; Destroy(go.GetComponent<Collider>());
-                go.GetComponent<Renderer>().sharedMaterial = ringMat; ring = go.transform; ring.SetParent(root, false);
+                ft = GateTree != null && !GateTree.Falling ? GateTree : GateTarget != null ? null : AimedTree(out _);
+                if (ft == null) fp = GateTarget ?? rig.Aimed;
+                if (ft == null && fp == null)
+                {
+                    float best = 2.6f; foreach (var t in Trees) { float d = Flat(t.At - Chest).magnitude; if (!t.Falling && d < best) { best = d; ft = t; } }
+                    best = 2.4f; foreach (var p in rig.W.Pieces) { if (p.Kind != "trunk" && p.Kind != "round") continue; float d = Flat(p.Mid - Chest).magnitude - p.Len * 0.5f; if (d < best) { best = d; fp = p; ft = null; } }
+                }
             }
-            ring.gameObject.SetActive(true); k = Mathf.Clamp01(k);
-            ring.position = at; ring.rotation = Quaternion.FromToRotation(Vector3.up, axis);
-            float rr = r + 0.006f; ring.localScale = new Vector3(rr * 2f, Mathf.Lerp(0.01f, 0.045f, k), rr * 2f);
+            foreach (var mk in treeMarks.Values) mk.Seen = false; foreach (var mk in pieceMarks.Values) mk.Seen = false;
+            foreach (var t in Trees)
+            {
+                if (!t.Go || (t.Swings == 0 && t != ft)) continue;
+                if (!treeMarks.TryGetValue(t, out var mk)) treeMarks[t] = mk = NewMark(t.Go);
+                if (t.Falling) { mk.Seen = true; continue; }
+                var face = t.Swings > 0 ? t.Face : Flat(one.Valley.Player.transform.position - t.At); float k = Mathf.Clamp01((float)t.Swings / Mathf.Max(1, t.Need));
+                BandAt(mk, t.At + Vector3.up * notchY, Vector3.up, face, RadiusAt(t, notchY), Mathf.Lerp(130f, 300f, k), k, t.Swings == 0);
+            }
+            byId.Clear(); foreach (var p in rig.W.Pieces) byId[p.Id] = p;
+            void Piece(WoodPiece p)
+            {
+                if (p == null || p.Held || p == rig.Dragged || p.AnyHot) return; int prog = Prog(p);
+                Mark Get() { if (!pieceMarks.TryGetValue(p.Id, out var m)) pieceMarks[p.Id] = m = NewMark(root); return m; }
+                if (p.Kind == "round")
+                {
+                    if (!WoodCut.CanSplit(Cut, p.Cm * 0.01f)) return;
+                    LineOn(Get(), p, prog / (float)Mathf.Max(1, WoodCut.SplitSwings(Cut, p.Cm * 0.01f)), prog == 0); return;
+                }
+                if (p.Kind == "log" || p.Kind == "twig" || p.Kind == "stick") return;
+                var st = StemOf(p); float m = WoodCut.NextCutM(Cut, st); if (m <= 0f || st.Len <= Cut.roundM) return;
+                var axis = (p.B - p.A).normalized; float d = WoodCut.DiaCmAt(st, m) * 0.01f;
+                BandAt(Get(), p.A + axis * m, axis, Vector3.up, Mathf.Max(d * 0.5f, p.R * 0.9f), 360f, prog / (float)Mathf.Max(1, WoodCut.CutSwings(Cut, d)), prog == 0);
+            }
+            foreach (var kv in Progress) if (kv.Value > 0 && byId.TryGetValue(kv.Key, out var pp) && pp != fp) Piece(pp);
+            Piece(fp);
+            // tidy: marks of wood gone (cut through, split, felled) go; marks not shown this frame hide
+            foreach (var t in new List<Standing>(treeMarks.Keys)) { var mk = treeMarks[t]; if (!Trees.Contains(t) || !mk.Root) { DropMark(mk); treeMarks.Remove(t); } else if (!mk.Seen) mk.Root.gameObject.SetActive(false); }
+            foreach (var id in new List<int>(pieceMarks.Keys)) { var mk = pieceMarks[id]; if (!byId.ContainsKey(id) || !mk.Root) { DropMark(mk); pieceMarks.Remove(id); } else if (!mk.Seen) mk.Root.gameObject.SetActive(false); }
         }
         void Spit(Vector3 at, int n)
         {

@@ -118,13 +118,14 @@ namespace GE.Survival.FireScene.EditorTools
             if (big == null) { Log("STUCK no thick tree"); yield break; }
             var toBig = Flat(big.At - c).normalized; var bs = Vector3.Cross(Vector3.up, toBig);
             yield return Stand(big.At - toBig * 1.2f, big.At + Vector3.up * 3f, 8f); yield return Shot("cut_04_thick_standing");
+            { var cam = o.Valley.Camera; cam.Yaw = YawTo(o.Valley.Player.transform.position, big.At) + 55f; cam.Pitch = 22f; yield return Frames(6); yield return Shot("cut_04b_thick_guide_line"); }
             float kg0 = 0f; foreach (var p in rig.W.Pieces) kg0 += p.Kg;
             int bigFell = 0; float bigFellS = 0f; axe.GateTree = big; felled0 = axe.Felled; bool fallShot = false;
             var d0 = o.Dig; d0.UseInput = false; d0.SelectTool(Dig2Tool.Axe); int sw0 = d0.Swings; float tg0 = Time.time;
             while (axe.Felled == felled0 && d0.Swings - sw0 < 40)
             {
                 d0.HasAimOverride = true; d0.AimOverride = big.At + Vector3.up * 0.6f; d0.Hold = !big.Falling; yield return null;
-                if (big.Swings == big.Need / 2 && !fallShot && !d0.Throwing) { fallShot = true; still = "cut_05_thick_notch"; while (still != null) yield return null; }
+                if (big.Swings == big.Need / 2 && !fallShot && !d0.Throwing) { fallShot = true; var cam = o.Valley.Camera; cam.Yaw = YawTo(o.Valley.Player.transform.position, big.At) + 55f; cam.Pitch = 22f; still = "cut_05_thick_notch"; while (still != null) yield return null; }
                 if (big.Falling && big.FallT > 0.9f && still == null && !results.Contains("still cut_06_thick_falling")) { var cam = o.Valley.Camera; cam.Yaw = YawTo(o.Valley.Player.transform.position, big.At) + 50f; still = "cut_06_thick_falling"; while (still != null) yield return null; Log("still cut_06_thick_falling"); }
             }
             d0.Hold = false; yield return Frames(30); d0.HasAimOverride = false; bigFell = d0.Swings - sw0; bigFellS = Time.time - tg0; swings += bigFell; secs += bigFellS;
@@ -141,6 +142,7 @@ namespace GE.Survival.FireScene.EditorTools
                 var ax = (gt.B - gt.A).normalized; var cutAt = gt.A + ax * m;
                 yield return Stand(cutAt - bs * 1.1f - ax * 0.2f, cutAt, 28f);
                 int before = axe.RoundsOff;
+                if (guard == 0) yield return Shot("cut_07b_next_cut_line");
                 if (!ringShot && axe.RoundsOff - r0 == 3)
                 {
                     ringShot = true; yield return Chop(axe, () => axe.Progress.TryGetValue(gt.Id, out var pg) && pg >= 4, () => cutAt + Vector3.up * gt.R, 6, (n, s) => { bigCut += n; bigCutS += s; });
@@ -158,7 +160,9 @@ namespace GE.Survival.FireScene.EditorTools
             {
                 if (!rig.W.Pieces.Contains(rd)) continue; axe.GateTarget = rd;
                 yield return Stand(rd.Mid - bs * 1.0f, rd.Mid, 35f);
-                int before = axe.Splits; yield return Chop(axe, () => axe.Splits > before, () => rd.Mid + Vector3.up * rd.R, 14, (n, s) => { bigSplit += n; bigSplitS += s; });
+                if (axe.Splits == split0) yield return Shot("cut_09b_split_line");
+                int before = axe.Splits;
+                if (axe.Splits == split0) { yield return Chop(axe, () => axe.Progress.TryGetValue(rd.Id, out var pg) && pg >= 2 || axe.Splits > before, () => rd.Mid + Vector3.up * rd.R, 4, (n, s) => { bigSplit += n; bigSplitS += s; }); yield return Shot("cut_09c_split_half"); } yield return Chop(axe, () => axe.Splits > before, () => rd.Mid + Vector3.up * rd.R, 14, (n, s) => { bigSplit += n; bigSplitS += s; });
             }
             axe.GateTarget = null; float logKg = 0f; for (int i = logs0; i < axe.LogsMade.Count; i++) logKg += axe.LogsMade[i].Kg;
             Log($"THICK split: {axe.Splits - split0} rounds into {axe.LogsMade.Count - logs0} logs ({logKg:0} kg, {(axe.LogsMade.Count > logs0 ? logKg / (axe.LogsMade.Count - logs0) : 0f):0.0} kg each) in {bigSplit} swings, {bigSplitS:0.0} s");
