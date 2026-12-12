@@ -66,20 +66,26 @@ namespace GE.Survival.FireScene
             [Tooltip("Beam brightness")] public float beamGain = 0.12f;
             [Tooltip("Blowing snow in the halo and beam (0 smooth .. 1 streaky)")] [Range(0f, 1f)] public float airNoise = 0.7f;
             [Header("Test spotlights")]
-            public float flashIntensity = 70f; public float flashRange = 32f; public float flashAngle = 34f;
+            public float flashIntensity = 70f; public float flashRange = 60f; public float flashAngle = 34f;
             [Tooltip("COLD-1 fix C: inner cone as a share of the cone (low = a soft edge that fades out over most of the pool)")] [Range(0f, 1f)] public float flashInner = 0.15f;
             [Tooltip("COLD-1 fix C: a pool nearer than this, m, gets no brighter than one this far (aimed down at the feet the snow burnt white)")] public float flashFullM = 9f;
             [Tooltip("COLD-1 fix C: the lamp this far ahead of the body, m (at 0.15 its cone lit the body's own side: a white bar by the body)")] public float flashForward = 0.45f;
             [Tooltip("COLD-1 fix C: the beam in the air fades in over this many m from the lamp (from behind, its bright tip drew a white bar by the body)")] public float flashBeamNear = 1.5f;
-            [Tooltip("Flashlight pitched down from the crosshair, deg (COLD-1: 3 put the pool ~30 m out on open ground, at the range's end: nothing showed; 8 lands it ~11 m out, beside the body)")] public float flashDown = 8f;
+            [Tooltip("Flashlight pitched down from the crosshair, deg (COLD-1: 3 put the pool ~30 m out on open ground, at the range's end: nothing showed; 8 lands it ~11 m out, beside the body)")] public float flashDown = 0f;
+            [Tooltip("COLD-1 motion: the lamp turned this many deg toward the camera's side, so its pool lands beside the body's silhouette, not behind it")] public float flashYaw = 7f;
+            [Tooltip("COLD-1 motion: looking level or up, the pool lands at most this far out, m (far and thin); looking down it comes near")] public float flashFarM = 35f;
+            [Tooltip("COLD-1 motion: a pool nearer than this never gets dimmer than this share (the near cap, from the nearest thing in the cone)")] [Range(0f, 1f)] public float flashNearMin = 0.02f;
+            [Tooltip("COLD-1 motion: the wide faint spill around the pool, share of the lamp (near humps read as shapes; keep the night dark)")] [Range(0f, 0.2f)] public float flashSpill = 0.12f;
+            public float flashSpillAngle = 120f; public float flashSpillRange = 15f;
             [Tooltip("The torch's light held out from the body: right (camera side), forward, up, m")] public Vector3 torchOut = new Vector3(0.5f, 1.25f, 0.55f);
-            public float lighthouseIntensity = 2500f; public float lighthouseRange = 90f; public float lighthouseAngle = 14f;
+            [Tooltip("COLD-1 motion: 2500 burnt its ground pool white (3x the flashlight's full pool, and 900 still did as it swept past); the beam in the air and the glare do not use this")] public float lighthouseIntensity = 350f; public float lighthouseRange = 90f; public float lighthouseAngle = 14f;
             [Tooltip("Lighthouse sweep, deg/s (0 = still)")] public float lighthouseSweep = 9f;
             [Tooltip("Pass 2: the lighthouse beam meets the ground this far out, m (a moving pool on the snow)")] public float lighthouseHitM = 30f;
             [Tooltip("Lighthouse place from the camp, m (x right, z ahead of the start view), and its height")] public Vector3 lighthouseAt = new Vector3(-14f, 9f, 22f);
             [Tooltip("COLD-1 D: the lamp's glare, brightness (looking into the beam the cone's walls are edge-on and draw nothing)")] public float houseGlareGain = 1.6f;
             [Tooltip("COLD-1 D: glare size in the beam, m at the lamp (grows with distance like a halo)")] public float houseGlareSize = 2.4f;
             [Tooltip("COLD-1 D: glare seen from the side (out of the beam), share of full: the lamp as a small hot dot")] [Range(0f, 1f)] public float houseGlareSide = 0.06f;
+            [Tooltip("COLD-1 motion: the glare's peak width, share of the beam's half angle (a bell on the angle from the axis: a clear peak as you walk across, not a flat top)")] public float houseGlareWidth = 0.7f;
             [Header("Rim")]
             [Tooltip("Rim light on the body only (rendering layer 2) per unit of nearby light")] public float rimGain = 1.2f;
             public bool rim = true;
@@ -98,7 +104,7 @@ namespace GE.Survival.FireScene
         OneRig one; Volume volume; VolumeProfile profile;
         ParticleSystem streaks; ParticleSystem.EmissionModule streakEm; ParticleSystem.VelocityOverLifetimeModule streakVel; Material streakMat, flakeMat; Texture2D dot; ParticleSystemRenderer streakR;
         readonly Dictionary<ParticleSystemRenderer, Material> smokes = new Dictionary<ParticleSystemRenderer, Material>(); Material smokeMat; WoodFireRig wood;
-        Light flash, house, rim; Transform housePole; MeshRenderer flashBeam, houseBeam, houseGlare; Material beamMatF, beamMatH, haloMat; Mesh cone;
+        Light flash, spill, house, rim; Transform housePole; MeshRenderer flashBeam, houseBeam, houseGlare; Material beamMatF, beamMatH, haloMat; Mesh cone;
         readonly Dictionary<Light, MeshRenderer> halos = new Dictionary<Light, MeshRenderer>();
         readonly List<FakeBounce> bounces = new List<FakeBounce>();
         float scanAt; Renderer flakesR; static readonly int NearId = Shader.PropertyToID("_Near"), LenId = Shader.PropertyToID("_Len"), ColorId = Shader.PropertyToID("_Color"), WindId = Shader.PropertyToID("_Wind"), NoiseId = Shader.PropertyToID("_Noise"), ModeId = Shader.PropertyToID("_Mode"), RadiusId = Shader.PropertyToID("_Radius"), AxisId = Shader.PropertyToID("_Axis");
@@ -121,7 +127,7 @@ namespace GE.Survival.FireScene
             if (flakesR) flakesR.enabled = !on || !settings.hideFlakes;
             foreach (var b in bounces) if (b) b.enabled = on && BounceOn;
             foreach (var h in halos.Values) if (h) h.enabled = on;
-            if (flash) flash.enabled = on && Flashlight; if (flashBeam) flashBeam.enabled = on && Flashlight;
+            if (flash) flash.enabled = on && Flashlight; if (spill) spill.enabled = on && Flashlight; if (flashBeam) flashBeam.enabled = on && Flashlight;
             if (house) house.enabled = on && Lighthouse; if (houseBeam) houseBeam.enabled = on && Lighthouse; if (housePole) housePole.gameObject.SetActive(on && Lighthouse); if (houseGlare) houseGlare.enabled = on && Lighthouse;
             if (rim) rim.enabled = on && settings.rim;
             if (!on) Smokes(false);
@@ -138,7 +144,7 @@ namespace GE.Survival.FireScene
             bool ctrl = k.leftCtrlKey.isPressed || k.rightCtrlKey.isPressed; if (!ctrl) return;
             if (k.lKey.wasPressedThisFrame) Set(!On);
             if (On && k.bKey.wasPressedThisFrame) { BounceOn = !BounceOn; foreach (var b in bounces) if (b) b.enabled = BounceOn; }
-            if (On && k.jKey.wasPressedThisFrame) { Flashlight = !Flashlight; if (flash) flash.enabled = Flashlight; if (flashBeam) flashBeam.enabled = Flashlight; }
+            if (On && k.jKey.wasPressedThisFrame) { Flashlight = !Flashlight; if (flash) flash.enabled = Flashlight; if (spill) spill.enabled = Flashlight; if (flashBeam) flashBeam.enabled = Flashlight; }
         }
 
         void Build()
@@ -161,6 +167,7 @@ namespace GE.Survival.FireScene
             if (!haloMat && air) { haloMat = new Material(air) { name = "Halo (look test)" }; haloMat.SetFloat(ModeId, 0f); }
             if (!cone) cone = MakeCone(24);
             if (!flash) { flash = Spot("Flashlight (look test)"); flashBeam = Beam("Flashlight beam", out beamMatF); }
+            if (!spill) spill = Spot("Flashlight spill (look test)");
             if (!house)
             {
                 house = Spot("Lighthouse (look test)"); houseBeam = Beam("Lighthouse beam", out beamMatH);
@@ -298,21 +305,32 @@ namespace GE.Survival.FireScene
             var p = v.Player ? v.Player.transform : null;
             if (flash && p && cam)
             {
-                flash.enabled = Flashlight; flashBeam.enabled = Flashlight;
+                flash.enabled = Flashlight; flashBeam.enabled = Flashlight; if (spill) spill.enabled = Flashlight;
                 flash.intensity = s.flashIntensity; flash.range = s.flashRange; flash.spotAngle = s.flashAngle; flash.innerSpotAngle = s.flashAngle * s.flashInner;
                 // pass 3: at the shoulder on the camera's side (the body hid the pool), pointed a little more down
-                var right = cam.transform.right; flash.transform.position = p.position + Vector3.up * 1.45f + right * (0.42f * CamSide(p, cam)) + p.forward * s.flashForward;
-                // COLD-1 fix: pointed from the shoulder at what the crosshair is on (the ground hit, else 30 m out), so it follows the
-                // aim up and down as well as the heading; a few deg down. (The camera's own forward looked at the feet.)
-                var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); var aimAt = ray.origin + ray.direction * 30f;
-                if (FakeBounce.Hit(ray.origin, ray.direction, 60f, out var aimHit)) aimAt = aimHit;
+                float side = CamSide(p, cam); var right = cam.transform.right; flash.transform.position = p.position + Vector3.up * 1.45f + right * (0.42f * side) + p.forward * s.flashForward;
+                // COLD-1 fix: pointed from the shoulder at what the crosshair is on, so it follows the aim up and down as well as the heading.
+                // COLD-1 motion: looking level or up (no ground within flashFarM) it lands flashFarM out along the heading (far and thin),
+                // looking down it comes near; turned flashYaw toward the camera's side so the pool sits beside the body, not behind it
+                var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); var head = ray.direction; head.y = 0f; head = head.sqrMagnitude > 1e-4f ? head.normalized : p.forward;
+                var aimAt = flash.transform.position + head * s.flashFarM; aimAt.y = p.position.y;
+                if (FakeBounce.Hit(ray.origin, ray.direction, 80f, out var aimHit) && Vector3.Distance(flash.transform.position, aimHit) < s.flashFarM) aimAt = aimHit;
                 var aimDir = aimAt - flash.transform.position; if (aimDir.sqrMagnitude < 0.25f) aimDir = ray.direction;
-                flash.transform.rotation = Quaternion.LookRotation(aimDir.normalized) * Quaternion.Euler(settings.flashDown, 0f, 0f);
-                // the light on the snow falls with distance squared: a pool at the feet was many times one at 9 m (blown white)
-                if (FakeBounce.Hit(flash.transform.position, flash.transform.forward, s.flashRange, out var poolAt))
+                flash.transform.rotation = Quaternion.AngleAxis(s.flashYaw * side, Vector3.up) * Quaternion.LookRotation(aimDir.normalized) * Quaternion.Euler(settings.flashDown, 0f, 0f);
+                // the light on the snow falls with distance squared: a pool at the feet was many times one at 9 m (blown white). COLD-1 motion:
+                // the nearest thing anywhere in the cone, out to its edge (a hump, a wall, the snow under a low aim) sets it, so nothing burns white
+                float pd = s.flashRange; var fT = flash.transform; float off = Mathf.Tan(s.flashAngle * 0.48f * Mathf.Deg2Rad);
+                foreach (var d in new[] { fT.forward, (fT.forward + fT.right * off).normalized, (fT.forward - fT.right * off).normalized, (fT.forward + fT.up * off).normalized, (fT.forward - fT.up * off).normalized })
+                    if (FakeBounce.Hit(fT.position, d, s.flashRange, out var poolAt)) pd = Mathf.Min(pd, Vector3.Distance(fT.position, poolAt));
+                float full = Mathf.Max(0.5f, s.flashFullM), near = Mathf.Clamp(pd * pd / (full * full), s.flashNearMin, 1f);
+                flash.intensity = s.flashIntensity * near;
+                if (spill)
                 {
-                    float pd = Vector3.Distance(flash.transform.position, poolAt), full = Mathf.Max(0.5f, s.flashFullM);
-                    flash.intensity = s.flashIntensity * Mathf.Clamp(pd * pd / (full * full), 0.04f, 1f);
+                    spill.transform.SetPositionAndRotation(fT.position, fT.rotation); spill.range = s.flashSpillRange; spill.spotAngle = s.flashSpillAngle; spill.innerSpotAngle = s.flashSpillAngle * 0.3f;
+                    // the spill reaches the feet: its own near cap from the ground under its lower edge
+                    float sd = s.flashSpillRange; var sdn = Quaternion.AngleAxis(s.flashSpillAngle * 0.4f, fT.right) * fT.forward;
+                    if (FakeBounce.Hit(fT.position, sdn, s.flashSpillRange, out var spAt)) sd = Vector3.Distance(fT.position, spAt);
+                    spill.intensity = s.flashIntensity * s.flashSpill * Mathf.Min(near, Mathf.Clamp(sd * sd / (full * full), s.flashNearMin, 1f));
                 }
                 BeamOn(flash, flashBeam, beamMatF, cam);
             }
@@ -433,9 +451,11 @@ namespace GE.Survival.FireScene
             if (!l || !cam || !l.enabled) { houseGlare.enabled = false; return; }
             var s = settings; var o = l.transform.position; var e = cam.transform.position; var toEye = e - o; float dist = toEye.magnitude;
             float half = l.spotAngle * 0.5f * Mathf.Deg2Rad, cosA = Vector3.Dot(l.transform.forward, toEye / Mathf.Max(0.01f, dist));
-            // 1 well inside the cone, 0 a cone's width outside it (the air near the edge scatters some)
-            float inBeam = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Mathf.Cos(half * 2.2f), Mathf.Cos(half * 0.5f), cosA));
-            float k = Mathf.Lerp(s.houseGlareSide, 1f, inBeam * inBeam);
+            // COLD-1 motion: a bell on the angle from the beam's axis (it sat at the full cap for 2.6 s across the beam): a clear peak
+            // as you walk across, the same in and out; the side floor stays as the small hot dot
+            float ang = Mathf.Acos(Mathf.Clamp(cosA, -1f, 1f)), w = Mathf.Max(1e-3f, half * s.houseGlareWidth);
+            float inBeam = Mathf.Exp(-(ang / w) * (ang / w));
+            float k = Mathf.Lerp(s.houseGlareSide, 1f, inBeam);
             // a wall (or the ground) between the lamp and the eye hides it; the body itself does not
             var hits = Physics.RaycastAll(o + toEye / Mathf.Max(0.01f, dist) * 0.4f, toEye, Mathf.Max(0f, dist - 0.6f), ~0, QueryTriggerInteraction.Ignore);
             foreach (var h in hits) if (!body || !h.transform.IsChildOf(body)) { k = 0f; break; }
