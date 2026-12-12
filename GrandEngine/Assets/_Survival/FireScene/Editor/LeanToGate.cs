@@ -157,7 +157,35 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"held by rule: the most any end moved in 3 s {moved * 1000f:0.0} mm; awake bodies {rig.Bodies.AwakeN}");
             Expect(moved < 0.001f, "the posts and the ridge stay where they were put");
 
-            // a post out (as if burnt): the ridge comes down as loose wood at rest, no launch
+            // the poles: a 3 cm one refused (too thin); six 2.4 m x 5 cm in, trimmed to 2.2, each lying from the ground behind over the
+            // ridge; the cover offered from the third, the wall from the fourth
+            Give(3f, 2.4f); bool thinPole = build.TryFill(lt, SlotOf(lt, SlotRole.Pole, 0)); var whyThin = build.LastWhy; Drop();
+            bool coverAt2 = false, coverAt3 = false, wallAt3 = false, wallAt4 = false; int polesIn = 0; float poleOff = 0f;
+            for (int k = 0; k < LeanTo.PoleN; k++)
+            {
+                var ps = SlotOf(lt, SlotRole.Pole, k); Give(5f, 2.4f); if (build.TryFill(lt, ps)) polesIn++;
+                var pp = PieceIn(ps); if (pp != null) poleOff = Mathf.Max(poleOff, Mathf.Max(Vector3.Distance(pp.A, ps.A), Vector3.Distance(pp.B, ps.B)));
+                if (k == 1) coverAt2 = lt.Allowed(SlotOf(lt, SlotRole.Cover, 0));
+                if (k == 2) { coverAt3 = lt.Allowed(SlotOf(lt, SlotRole.Cover, 0)); wallAt3 = lt.WallOn; }
+                if (k == 3) wallAt4 = lt.WallOn;
+            }
+            yield return Frames(2);
+            var p0s = SlotOf(lt, SlotRole.Pole, 0); float slopeDeg = Mathf.Atan2(p0s.B.y - p0s.A.y, Vector3.ProjectOnPlane(p0s.B - p0s.A, Vector3.up).magnitude) * Mathf.Rad2Deg;
+            Log($"poles: a 3 cm one {whyThin} (in {thinPole}); in {polesIn} of {LeanTo.PoleN}, each at its slot within {poleOff * 1000f:0} mm, slope {slopeDeg:0} deg; cover offered at 2 poles {coverAt2}, at 3 {coverAt3}; wall at 3 {wallAt3}, at 4 {wallAt4}; rods shown {build.RodsShown}");
+            Expect(!thinPole && whyThin == LeanTo.Why.TooThin && polesIn == LeanTo.PoleN && poleOff < 0.002f && !coverAt2 && coverAt3 && !wallAt3 && wallAt4 && build.RodsShown == 12,
+                "six poles in, leaning from the ground over the ridge; the cover offered from the third, the wall on from the fourth");
+            yield return Frames(2); yield return Shot("07_poles");
+
+            // the cover: twelve 1.2 m x 3 cm branches, trimmed to 1.0
+            int coverIn = 0; for (int k = 0; k < LeanTo.CoverRows * LeanTo.CoverPerRow; k++) { Give(3f, 1.2f); if (build.TryFill(lt, SlotOf(lt, SlotRole.Cover, k))) coverIn++; }
+            yield return Frames(2);
+            Log($"cover: in {coverIn} of {LeanTo.CoverRows * LeanTo.CoverPerRow}; done {lt.Done}; rods shown {build.RodsShown}; fills {build.Fills}, refusals {build.Refusals}; wood pieces in the world {rig.W.Pieces.Count}");
+            Expect(coverIn == 12 && lt.Done && build.RodsShown == 0, "the cover in: the lean-to is whole, no rods left");
+            yield return Shot("08_whole_front");
+            camAt = lt.Origin + lt.Back * 4.2f + side * 1.8f + Vector3.up * 1.6f; yield return Frames(2); yield return Shot("09_whole_back");
+            camAt = lt.Origin - lt.Back * 3.6f + side * 2.2f + Vector3.up * 1.7f;
+
+            // a post out (as if burnt): everything it held comes down as loose wood at rest, no launch
             var watch = new List<WoodPiece>(rig.W.Pieces); var last = new Dictionary<WoodPiece, Vector3>(); foreach (var p in watch) last[p] = p.Mid;
             // (the loosened ridge is put down at rest where it is: that one move is not counted, only what moves after it)
             build.Remove(lt, post0); float fast = 0f; string who = "-"; yield return Frames(2); foreach (var p in watch) last[p] = p.Mid;
@@ -166,8 +194,10 @@ namespace GE.Survival.FireScene.EditorTools
                 yield return null; Keep(); float dt = Mathf.Max(1e-4f, Time.deltaTime);
                 foreach (var p in watch) { if (!last.ContainsKey(p)) continue; float v = Vector3.Distance(p.Mid, last[p]) / dt; if (v > fast) { fast = v; who = $"{p.Kind} {p.Len:0.0} m, frame {f}, from {last[p]} to {p.Mid}"; } last[p] = p.Mid; }
             }
-            Log($"a post out: ridge slot open {ridge.Open}, ridge fixed {rp.Fixed}, ridge at y {rp.Mid.y:0.00} (ground {o.Valley.Ground.SurfaceHeight(rp.Mid.x, rp.Mid.z):0.00}); collapsed {build.Collapsed}; fastest piece over 3 s {fast:0.00} m/s ({who})");
-            Expect(ridge.Open && !rp.Fixed && rp.Mid.y < 0.5f + o.Valley.Ground.SurfaceHeight(rp.Mid.x, rp.Mid.z) && fast < 2f, "a post out: the ridge comes down as loose wood, nothing launched");
+            float high = 0f; int stillFixed = 0;
+            foreach (var p in rig.W.Pieces) { if (p.Held) continue; if (p.Fixed) { stillFixed++; continue; } high = Mathf.Max(high, Mathf.Max(p.A.y, p.B.y) - o.Valley.Ground.SurfaceHeight(p.Mid.x, p.Mid.z)); }
+            Log($"a post out: ridge slot open {ridge.Open}, ridge fixed {rp.Fixed}, ridge at y {rp.Mid.y:0.00} (ground {o.Valley.Ground.SurfaceHeight(rp.Mid.x, rp.Mid.z):0.00}); collapsed {build.Collapsed} (of 19 above the post); still held by rule {stillFixed} (the other post); highest loose wood end {high:0.00} m up; fastest piece over 3 s {fast:0.00} m/s ({who})");
+            Expect(ridge.Open && !rp.Fixed && build.Collapsed == 19 && stillFixed == 1 && high < 0.6f && fast < 2f, "a post out: the ridge, the poles and the cover come down as loose wood on the ground, nothing launched");
             yield return Shot("06_post_out_ridge_down");
         }
     }

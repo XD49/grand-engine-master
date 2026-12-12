@@ -127,26 +127,32 @@ namespace GE.Survival.FireScene.Build
         }
         public void Collapse(LeanTo lt)
         {
+            // all that comes down is found first, then laid top first (the cover, the poles, the ridge): nothing is laid on a
+            // piece that is still to come down (it would drop when that one goes)
+            var down = new List<(Slot s, int id)>();
             for (int k = 0; k < 4; k++)
             {
-                var o = lt.Unsupported(); if (o.Count == 0) return;
-                foreach (var s in o) { Loose(lt, s); Collapsed++; }
+                var o = lt.Unsupported(); if (o.Count == 0) break;
+                foreach (var s in o) { down.Add((s, s.Piece)); s.Piece = -1; }
             }
+            foreach (var role in new[] { SlotRole.Cover, SlotRole.Pole, SlotRole.Ridge, SlotRole.Post })
+                foreach (var (s, id) in down) if (s.Role == role) { Loose(lt, s, id); Collapsed++; }
         }
         // a structure's piece taken out by other means (the gate's burn, a tool): its slot empties, the rest follows the rule
-        public void Remove(LeanTo lt, Slot s) { if (s.Open) return; Loose(lt, s); Collapse(lt); }
+        public void Remove(LeanTo lt, Slot s) { if (s.Open) return; int id = s.Piece; s.Piece = -1; Loose(lt, s, id); Collapse(lt); }
         // LEAN-TO 1 collapse (the Lead: "at rest, no launch"): a piece that loses its hold is laid on the ground where it would
-        // fall, not left in the air: posts and poles along the lean-to's depth at their own place across, falling forward;
-        // the ridge and the cover across, in front of the posts, one behind another (what lands on another rests on it)
+        // fall, not left in the air: posts along the depth falling forward, poles along the depth falling back (where they
+        // leaned, clear of the rest); the ridge and the cover across, in front of the posts, one behind another (what lands on
+        // another rests on it)
         int dropped;
-        void Loose(LeanTo lt, Slot s)
+        void Loose(LeanTo lt, Slot s, int id)
         {
             var mid = (s.A + s.B) * 0.5f; float x = Vector3.Dot(mid - lt.Origin, lt.Across);
             Vector3 at, dir;
             if (s.Role == SlotRole.Post) { dir = -lt.Back; at = lt.Origin + lt.Across * x - lt.Back * (s.LenM * 0.5f + 0.15f); }
-            else if (s.Role == SlotRole.Pole) { dir = lt.Back; at = lt.Origin + lt.Across * x + lt.Back * (Vector3.Dot(mid - lt.Origin, lt.Back) - 0.1f); }
+            else if (s.Role == SlotRole.Pole) { dir = lt.Back; at = lt.Origin + lt.Across * x + lt.Back * (0.12f + s.LenM * 0.5f); }
             else { dir = lt.Across; at = lt.Origin + lt.Across * x - lt.Back * (0.45f + 0.12f * (dropped++ % 6)); }
-            Hands.Loosen(s.Piece, at, dir); s.Piece = -1;
+            Hands.Loosen(id, at, dir);
         }
 
         // the cut guide (Coder 3's ICutGuide on survival/cut-1 wraps this once it merges): open slots near a point

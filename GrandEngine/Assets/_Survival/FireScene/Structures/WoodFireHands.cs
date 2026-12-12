@@ -20,6 +20,7 @@ namespace GE.Survival.FireScene.Build
             w = default; if (rig.Dragged != null || rig.Hands.Count == 0) return false;
             var p = rig.Hands[rig.Hands.Count - 1]; w = new HeldWood { Id = p.Id, LenM = p.Len, Cm = p.Cm, Hot = p.AnyHot }; return true;
         }
+        int offCuts;
         public int Fill(Vector3 a, Vector3 b, float lenM)
         {
             var p = rig.Hands[rig.Hands.Count - 1]; rig.Hands.RemoveAt(rig.Hands.Count - 1);
@@ -31,7 +32,9 @@ namespace GE.Survival.FireScene.Build
                 float wet = p.Wet; W.Pieces.Remove(p);
                 kept = W.MakeOf(p.Kind, p.Cm, lenM, wet, a, b); W.Pieces.Add(kept);
                 var me = body.position; var fwd = body.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 1e-4f ? fwd.normalized : Vector3.forward;
-                var at = me + fwd * 0.7f + Vector3.Cross(Vector3.up, fwd) * 0.4f; var dir = Vector3.Cross(Vector3.up, fwd);
+                // (off-cuts from one standing place go side by side, not into one heap that keeps settling)
+                var side = Vector3.Cross(Vector3.up, fwd); int k = offCuts++ % 12;
+                var at = me + fwd * (0.7f + 0.22f * (k / 4)) + side * (0.4f + 0.3f * (k % 4)); var dir = fwd;
                 var cut = W.MakeOf(WoodFire.KindOf(p.Cm), p.Cm, off, wet, at - dir * off * 0.5f, at + dir * off * 0.5f); W.Pieces.Add(cut);
                 rig.PlaceAt(cut, at, dir);
                 LastOffCut = cut;
