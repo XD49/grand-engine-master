@@ -15,15 +15,15 @@ namespace GE.Survival.FireScene
     // Keys: a small crosshair always on; F takes the piece under it (a burning stick out of any fire too); X throws the piece in
     // the hands to where the crosshair points (reach 3 m); Q lays it at the feet; C strikes a match on the thin piece under it;
     // I the readout; H all keys. Survival_Fire2 only; the old FireRig / Burn stay as they are in Survival_Fire.
-    public sealed class WoodFireRig : MonoBehaviour
+    public sealed partial class WoodFireRig : MonoBehaviour
     {
         [SerializeField] OneRig one; [SerializeField] FireSceneSettings view;
         public void EditorSet(OneRig o, FireSceneSettings s) { one = o; view = s; } // the scene maker only
         public WoodFireSettings Fire = new WoodFireSettings();
         [Header("the camp")]
         [Tooltip("Matches at the start")] public int startMatches = 10;
-        [Tooltip("X throws this far at most, m (from the body)")] public float throwReachM = 3f;
-        [Tooltip("Q puts the piece down where the crosshair points, this far at most, m")] public float layReachM = 1.6f;
+        [Tooltip("(unused since FIRE2-HOLD: G throws by the bench's rule)")] public float throwReachM = 3f;
+        [Tooltip("(unused since FIRE2-HOLD: F sets down by the bench's rule)")] public float layReachM = 1.6f;
         [Tooltip("F / C reach the piece under the crosshair this far from the body, m")] public float pickReachM = 2.6f;
         [Tooltip("F takes a burning piece out of a fire up to this thick, cm (a stick, not a log)")] public float brandMaxCm = 3f;
         [Tooltip("A longer burning piece (3+ parts: a branch, a trunk) is taken by its cold end if that end's heat is under this (0..1)")] public float coldEndMax = 0.4f;
@@ -43,6 +43,7 @@ namespace GE.Survival.FireScene
         public Vector3 CampAt { get; private set; }
         public Vector3 StoreAt { get; private set; }
         public WoodPiece Aimed { get; private set; }
+        public bool AimedDirect { get; private set; } // FIRE2-HOLD: the crosshair is on it (not only the piece nearest the aim line)
         public WoodPiece Dragged { get; private set; } // FIRE-WOOD-1 step 3: a trunk dragged by one end (it stays on the ground, in the fire, Held false)
         bool dragByA;
         public Vector3 AimPoint { get; private set; }
@@ -75,7 +76,7 @@ namespace GE.Survival.FireScene
             root = new GameObject("Wood fire").transform; root.SetParent(transform, false);
             woodMat = new Material(Shader.Find("Universal Render Pipeline/Lit")); woodMat.EnableKeyword("_EMISSION"); woodMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             woodMat.SetFloat("_Smoothness", 0.15f); mpb = new MaterialPropertyBlock();
-            MakeHud();
+            MakeHud(); MakeHold();
         }
         void OnDestroy() { if (woodMat) Destroy(woodMat); }
 
@@ -172,12 +173,12 @@ namespace GE.Survival.FireScene
             if (!helpSet && Snow.HelpReady) { helpSet = true; ApplyHelp(); }
             if (one.Valley.Camera) one.Valley.Camera.LookDownMin = view.lookDownDeg;
             // FIRE2-GATE (Coder 4): the boom drops when looking down at the fire; the tool on the back while the hands hold wood; the debug rows off
-            if (one.Valley.Camera && !boomSet) { boomSet = true; one.Valley.Camera.Boom = new LowBoom(); Snow.InfoRowsShown = false; }
+            if (one.Valley.Camera && !boomSet) { boomSet = true; one.Valley.Camera.Boom = new LowBoom(); if (one.Dig) { one.Dig.StowIdle = true; one.Dig.BigKeyOff = true; } Snow.InfoRowsShown = false; }
             if (one.Dig) one.Dig.Stowed = Hands.Count > 0 || Dragged != null;
             float dt = Time.deltaTime; SceneS += dt;
             Aim();
             if (InputOn) Keys();
-            HoldInHands();
+            HoldInHands(); SyncHold();
             float handKg = DragKg; foreach (var h in Hands) handKg += h.Kg + h.S[0].Water * h.S.Length;
             one.Valley.Player.SetLoad(this, handKg);
             // the model steps at a fixed 0.1 s (what its tests are tuned on), at most 5 steps a frame
@@ -209,16 +210,14 @@ namespace GE.Survival.FireScene
                 float deg = Vector3.Angle(f, c2 - o); if (p == hitP && best < tg) deg = 0f;
                 if (deg < bestDeg) { bestDeg = deg; pick = p; }
             }
-            Aimed = pick;
+            Aimed = pick; AimedDirect = pick != null && pick == hitP && best < tg;
         }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
         void Keys()
         {
             var kb = Keyboard.current; if (kb == null) return;
-            if (kb.fKey.wasPressedThisFrame) Take();
-            if (kb.xKey.wasPressedThisFrame) Throw();
-            if (kb.qKey.wasPressedThisFrame) LayDown();
+            HoldKeys(kb); // FIRE2-HOLD: F / hold F / G / Tab are the bench's (the old X and Q are gone)
             if (kb.cKey.wasPressedThisFrame) Strike();
             if (kb.iKey.wasPressedThisFrame) DebugShown = !DebugShown;
             if (kb.f3Key.wasPressedThisFrame) Snow.InfoRowsShown = !Snow.InfoRowsShown; // FIRE2-GATE: the weather/snow/load rows (debug)
@@ -230,7 +229,9 @@ namespace GE.Survival.FireScene
         public bool CanTake(WoodPiece p, out string why)
         {
             why = ""; if (p == null) { why = "nothing under the crosshair in reach"; return false; }
-            if (Dragged != null) { why = $"dragging the {Dragged.Kind}: Q lets it go"; return false; }
+            if (Dragged != null) { why = $"dragging the {Dragged.Kind}: F lets it go"; return false; }
+            if (Live != null && !ArmOk(Live)) { why = $"the hands hold the {Live.Kind}: F sets it down"; return false; }
+            if (Live != null && !ArmOk(p)) { why = p.AnyHot ? "a burning piece never goes in the arms" : $"the {p.Kind} goes alone in the hands"; return false; }
             if (p.AnyHot && p.Cm > brandMaxCm && ColdEnd(p) < 0) { why = $"the {p.Kind} is burning: no cold end to take it by"; return false; }
             if (Heavy(p)) { if (Hands.Count > 0) { why = $"the {p.Kind} needs both hands: put the rest down"; return false; } return true; }
             if (HandsKg + p.Kg > handsMaxKg) { why = "the hands are full"; return false; }
@@ -253,35 +254,9 @@ namespace GE.Survival.FireScene
             {
                 // dragged by the end nearest the crosshair (by the cold end if it burns)
                 int e = ColdEnd(p); dragByA = hot ? e == 0 : Vector3.Distance(p.A, AimPoint) <= Vector3.Distance(p.B, AimPoint);
-                Dragged = p; PlacedAt.Remove(p.Id); Say(hot ? $"took the {p.Kind} by its cold end" : $"took the {p.Kind} by one end: drag it, walk into the fire to push it in, Q let go"); return true;
+                Dragged = p; PlacedAt.Remove(p.Id); Say(hot ? $"took the {p.Kind} by its cold end" : $"took the {p.Kind} by one end: drag it, walk into the fire to push it in, F let go"); return true;
             }
-            p.Held = true; Hands.Add(p); Say(hot ? $"took the burning {p.Kind} out" : $"took the {p.Kind}"); return true;
-        }
-        // Q / X with a dragged piece: it lies where it is
-        bool LetGo()
-        {
-            var p = Dragged; Dragged = null; var mid = (p.A + p.B) * 0.5f; PlaceAt(p, mid, p.B - p.A);
-            if (p.AnyHot) CaughtAfter[p.Id] = 0f; Say($"let the {p.Kind} go"); return true;
-        }
-        // X: the last piece taken goes where the crosshair points (no farther than throwReachM from the body), across the line of sight
-        public bool Throw()
-        {
-            if (Dragged != null) return LetGo();
-            if (Hands.Count == 0) { Say("nothing in the hands"); return false; }
-            var me = one.Valley.Player.transform.position; var to = AimPoint; var d = Flat(to - me);
-            if (d.magnitude > throwReachM) to = me + d.normalized * throwReachM;
-            var p = Hands[Hands.Count - 1]; Hands.RemoveAt(Hands.Count - 1);
-            var cam = one.Valley.Camera.Cam.transform; var across = Quaternion.Euler(0f, 90f + ((float)rng.NextDouble() - 0.5f) * 70f, 0f) * Flat(cam.forward);
-            PlaceAt(p, OnSurface(to), across); Say($"the {p.Kind} in"); return true;
-        }
-        public bool LayDown()
-        {
-            if (Dragged != null) return LetGo();
-            if (Hands.Count == 0) { Say("nothing in the hands"); return false; }
-            // put down where the crosshair points (no farther than layReachM), across the line of sight
-            var t = one.Valley.Player.transform; var look = Flat(one.Valley.Camera.Cam.transform.forward).normalized; var p = Hands[Hands.Count - 1]; Hands.RemoveAt(Hands.Count - 1);
-            var d = Flat(AimPoint - t.position); var to = d.magnitude <= layReachM ? AimPoint : t.position + d.normalized * layReachM;
-            PlaceAt(p, OnSurface(to), Vector3.Cross(Vector3.up, look)); Say($"laid the {p.Kind} down"); return true;
+            return HoldTake(p, hot);
         }
         // C: the match goes to the thinnest wood within a hand's breadth of the crosshair point (tinder under a lay), else the aimed piece
         public bool Strike()
@@ -306,7 +281,7 @@ namespace GE.Survival.FireScene
             if (Dragged != null) { var ge = Flat((dragByA ? Dragged.A : Dragged.B) - t.position); Drag(t.position + (ge.sqrMagnitude > 1e-4f ? ge.normalized : fwd) * dragReachM); }
             for (int k = 0; k < Hands.Count; k++)
             {
-                var p = Hands[k];
+                var p = Hands[k]; if (p == Live) continue; // FIRE2-HOLD: the top piece is in the mover's hand
                 if (p.AnyHot)
                 {
                     // a torch: held by its cold end in the right hand, up and out, the burning end away from the body
@@ -345,6 +320,7 @@ namespace GE.Survival.FireScene
         // ---------------- showing it ----------------
         static readonly Color Dry = new Color(0.46f, 0.34f, 0.22f), Char = new Color(0.07f, 0.06f, 0.055f), Ash = new Color(0.55f, 0.55f, 0.53f);
         readonly List<WoodPiece> gone = new List<WoodPiece>(); bool boomSet;
+        public const int SliceK = 4; Color[] pc = new Color[16], pe = new Color[16]; float[] pr = new float[16];
         // FIRE2-GATE (Coder 4): the sawn ends of a log or round drawn lighter (end grain), so a round reads as a round from above, not a box
         readonly Dictionary<WoodPiece, Transform[]> caps = new Dictionary<WoodPiece, Transform[]>();
         static readonly Color Grain = new Color(0.82f, 0.68f, 0.48f);
@@ -379,9 +355,13 @@ namespace GE.Survival.FireScene
             float t = Time.time;
             foreach (var p in W.Pieces)
             {
-                if (!shown.TryGetValue(p, out var segs))
+                // FIRE2-HOLD (Coder 4): a piece of 3+ parts is drawn as SliceK slices a part, colour, glow and radius blended into the
+                // next part's, so a trunk's burning parts glow along it, not in hard bands
+                int n = p.S.Length, k = n >= 3 ? SliceK : 1;
+                if (!shown.TryGetValue(p, out var segs) || segs.Length != n * k)
                 {
-                    segs = new Transform[p.S.Length];
+                    if (segs != null) foreach (var o in segs) if (o) Destroy(o.gameObject);
+                    segs = new Transform[n * k];
                     for (int i = 0; i < segs.Length; i++)
                     {
                         var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder); go.name = p.Kind + " " + p.Id + "/" + i; Destroy(go.GetComponent<Collider>());
@@ -389,19 +369,33 @@ namespace GE.Survival.FireScene
                     }
                     shown[p] = segs;
                 }
-                var axis = p.B - p.A; float segLen = axis.magnitude / p.S.Length; var rot = Quaternion.FromToRotation(Vector3.up, axis.sqrMagnitude > 1e-8f ? axis : Vector3.right);
-                for (int i = 0; i < segs.Length; i++)
+                var axis = p.B - p.A; float segLen = axis.magnitude / n; var rot = Quaternion.FromToRotation(Vector3.up, axis.sqrMagnitude > 1e-8f ? axis : Vector3.right);
+                if (pc.Length < n) { pc = new Color[n * 2]; pe = new Color[n * 2]; pr = new float[n * 2]; }
+                for (int i = 0; i < n; i++)
                 {
-                    var s = p.S[i]; var tr = segs[i]; float r = VisR(p, i);
-                    tr.position = s.At; tr.rotation = rot; tr.localScale = new Vector3(r * 2f, segLen * 0.5f * (s.S == SegState.Ash ? 0.6f : 1f), r * 2f);
+                    var s = p.S[i]; float r = VisR(p, i);
                     // the wood: darker wet, scorching dark as it heats, black burning with an orange glow, embers red, ash grey
                     var wood = Color.Lerp(Dry, Dry * 0.55f, Mathf.Clamp01(s.Wet / 0.5f));
                     float scorch = s.S == SegState.Cold ? Mathf.Clamp01(s.Heat) * 0.7f + (s.Charred ? 0.5f : 0f) : 1f;
                     var col = s.S == SegState.Ash ? Ash : Color.Lerp(wood, Char, Mathf.Clamp01(scorch));
                     float flick = 0.75f + 0.5f * Mathf.PerlinNoise(t * 4f, p.Id * 1.7f + i);
                     var em = WoodFlames.Glow(s, flick, ref col);   // FIRE-VIEW-W 2 (Coder 4): the burning wood's look is the view's
-                    mpb.SetColor(BaseId, col); mpb.SetColor(EmisId, em); tr.GetComponent<Renderer>().SetPropertyBlock(mpb);
-                    if (i == 0 || i == segs.Length - 1) EndGrain(p, i, rot, axis, r, s, col, em);
+                    pc[i] = col; pe[i] = em; pr[i] = r;
+                    if (i == 0 || i == n - 1) EndGrain(p, i, rot, axis, r, s, col, em);
+                }
+                var dirN = axis.sqrMagnitude > 1e-8f ? axis.normalized : Vector3.right;
+                for (int i = 0; i < n; i++)
+                {
+                    var s = p.S[i]; float sl = segLen / k * (s.S == SegState.Ash ? 0.6f : 1f);
+                    for (int j = 0; j < k; j++)
+                    {
+                        var tr = segs[i * k + j]; float f = (j + 0.5f) / k;
+                        // blend toward the neighbour on that side: half-way at the joint between two parts
+                        int nb = f < 0.5f ? i - 1 : i + 1; float w = nb >= 0 && nb < n && k > 1 ? Mathf.Abs(f - 0.5f) : 0f;
+                        var col = w > 0f ? Color.Lerp(pc[i], pc[nb], w) : pc[i]; var em = w > 0f ? Color.Lerp(pe[i], pe[nb], w) : pe[i]; float r = w > 0f ? Mathf.Lerp(pr[i], pr[nb], w) : pr[i];
+                        tr.position = s.At + dirN * (segLen * (f - 0.5f)); tr.rotation = rot; tr.localScale = new Vector3(r * 2f, sl * 0.5f, r * 2f);
+                        mpb.SetColor(BaseId, col); mpb.SetColor(EmisId, em); tr.GetComponent<Renderer>().SetPropertyBlock(mpb);
+                    }
                 }
             }
         }
@@ -426,7 +420,7 @@ namespace GE.Survival.FireScene
             return new Burn.Look { Size = size, FlameM = g.FlameM, Glow = Mathf.Clamp01(g.EmberKw / 2f + (g.Burning > 0 ? 0.3f : 0f)), Steam = steam, Smoke = Mathf.Clamp01(0.15f + steam), Soot = 0f, Draw = 1f };
         }
 
-        public const string ShortHelp = "F take (a burning stick out: a torch; a trunk by its cold end, walk it into the fire)     X throw it where you aim     Q put it down there     C match     I readout     H all keys";
+        public const string ShortHelp = "F take / set down (light pieces stack in the arms; a burning stick: a torch; a trunk by its cold end, walk it into the fire)     hold F drop all     G throw     Tab hands A/B     C match     I readout     H all keys";
         void ApplyHelp()
         {
             if (!helpSet) return;
@@ -464,9 +458,9 @@ namespace GE.Survival.FireScene
         void Hud()
         {
             sayText.text = Time.unscaledTime < sayUntil ? LastSay : ""; noteText.text = Note;
-            var a = Aimed; aimText.text = a == null ? "" : $"{a.Kind}, {State(a)}" + (CanTake(a, out _) ? "     F take" : "") + (a.Cm <= Fire.tinderCm && Matches > 0 && !a.AnyHot ? "     C match" : "");
+            var a = Aimed; aimText.text = a == null ? (Live != null ? "F set down     G throw" : "") : $"{a.Kind}, {State(a)}" + (Live == null ? (CanTake(a, out _) ? "     F take" : "") : StackAimed ? "     F take (armful)" : "     F set down     G throw") + (a.Cm <= Fire.tinderCm && Matches > 0 && !a.AnyHot ? "     C match" : "");
             if (Hands.Count == 0) handsText.text = $"matches {Matches}";
-            else { var sb = new System.Text.StringBuilder(); foreach (var h in Hands) sb.Append(h.Kind).Append(h.AnyBurning ? " (burning)" : "").Append(", "); handsText.text = $"hands: {sb.ToString().TrimEnd(' ', ',')}  {KgWords(HandsKg)}     matches {Matches}"; }
+            else { var sb = new System.Text.StringBuilder(); foreach (var h in Hands) sb.Append(h.Kind).Append(h.AnyBurning ? " (burning)" : "").Append(", "); handsText.text = $"hands {Hands.Count}, {KgWords(HandsKg)}: {sb.ToString().TrimEnd(' ', ',')}     {Hold.Mover.Name}     matches {Matches}"; }
             if (!DebugShown) { debugText.text = ""; return; }
             var o = new System.Text.StringBuilder($"FIRE-WOOD-1  {SceneS:0} s real   wind {WindMs:0.0} m/s   snow {FallCmH:0} cm/h   step {StepMs:0.000} ms   pieces {W.Pieces.Count}\n");
             foreach (var g in W.Groups) o.Append(g.Held ? "torch: " : "fire: ").Append($"{g.Kw:0.0} kW  flame {g.FlameM:0.00} m  {g.Pieces} pieces, {g.Burning}/{g.Segs} burning  wood {g.WoodKg:0.0} kg  r {g.Radius:0.00} m\n");

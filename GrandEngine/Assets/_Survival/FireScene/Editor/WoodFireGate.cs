@@ -32,6 +32,11 @@ namespace GE.Survival.FireScene.EditorTools
 
         static bool trunkOnly;
         public static void RunTrunk() { trunkOnly = true; Run(); } // leg 10 alone (the trunk), for quick checks
+        // FIRE2-HOLD (Coder 4): leg 10 alone with the hold's mover A or B, the editor quits when done
+        static bool moverB;
+        public static void RunTrunkAndQuit() { moverB = false; trunkOnly = true; Run(); EditorApplication.update += QuitWhenDone; }
+        public static void RunTrunkBAndQuit() { moverB = true; trunkOnly = true; Run(); EditorApplication.update += QuitWhenDone; }
+        static void QuitWhenDone() { if (running || EditorApplication.isPlaying) return; EditorApplication.update -= QuitWhenDone; EditorApplication.Exit(errors > 0 ? 1 : 0); }
         [MenuItem("Survival/FIRE-WOOD-1 gate (real keys)")]
         public static void Run()
         {
@@ -192,7 +197,7 @@ namespace GE.Survival.FireScene.EditorTools
             var stand = new Vector3(mid.x + away.x * 2.3f, me.y, mid.z + away.y * 2.3f);
             if (Vector2.Distance(Xz(me), Xz(stand)) > 0.4f) yield return Walk(stand, 0.35f);
             yield return AimAt(mid + Vector3.up * 0.05f, 1.2f);
-            int h = r.Hands.Count; yield return Tap(Key.X); if (r.Hands.Count == h) Log("STUCK X threw nothing");
+            int h = r.Hands.Count; yield return Tap(Key.G); if (r.Hands.Count == h) Log("STUCK G threw nothing");
         }
         static float Overlap(WoodFireRig r)
         {
@@ -236,7 +241,7 @@ namespace GE.Survival.FireScene.EditorTools
         static IEnumerator ThrowHere(WoodFireRig r, string kind, Vector3 at)
         {
             yield return AimAt(at, 0.6f);
-            int h = r.Hands.Count; yield return Tap(Key.X); if (r.Hands.Count == h) Log($"STUCK X threw no {kind}");
+            int h = r.Hands.Count; yield return Tap(Key.G); if (r.Hands.Count == h) Log($"STUCK G threw no {kind}");
         }
         static IEnumerator FetchAll(params string[] kinds) { foreach (var k in kinds) { WoodPiece p = null; yield return Fetch(k, x => p = x); if (p == null) Log($"STUCK fetching a {k}"); } }
         static WoodPiece Top(WoodFireRig r) => r.Hands.Count > 0 ? r.Hands[r.Hands.Count - 1] : null;
@@ -256,6 +261,9 @@ namespace GE.Survival.FireScene.EditorTools
             SetupKeys(); Time.captureDeltaTime = 1f / 30f; due.Clear(); armed = null; shotN = 0;
             if (!grab) { grab = r.gameObject.AddComponent<WoodGateGrabber>(); grab.OnEnd = EndOfFrame; }
             yield return Ticks(10); var startSky = O.Snow.Weather.Kind; Wind(0f); yield return Ticks(5);
+            while (!r.Hold || !r.Hold.Ready) yield return Ticks(1);
+            if (moverB) { yield return Tap(Key.Tab); moverB = false; }
+            Log($"hands: {r.Hold.Mover.Name}");
             if (trunkOnly) goto trunk;
             Log($"start: {startSky}, wind {r.WindMs:0.0} m/s, matches {r.Matches}, pieces {r.W.Pieces.Count}, camp {r.CampAt}, store {r.StoreAt}");
 
@@ -273,7 +281,7 @@ namespace GE.Survival.FireScene.EditorTools
                     foreach (var (lg, m, dir) in new[] { (near, 0.6f, toMe), (far, 1.0f, (toMe * 0.5f + side).normalized) })
                     {
                         var spot = new Vector3(mid.x + dir.x * m, r.CampAt.y, mid.z + dir.y * m);
-                        for (int k = 0; k < 3 && Top(r) == lg; k++) { yield return AimAt(spot, 1.2f); yield return Tap(Key.Q); }
+                        for (int k = 0; k < 3 && Top(r) == lg; k++) { yield return AimAt(spot, 1.2f); yield return Tap(Key.F); }
                     }
                     float dn = Vector2.Distance(Xz(near.Mid), Xz(FireMid(r))), df = Vector2.Distance(Xz(far.Mid), Xz(FireMid(r)));
                     Log($"drying: wet logs at {dn:0.00} m and {df:0.00} m from the fire's middle; water {near.Wet * 100f:0}% / {far.Wet * 100f:0}%");
@@ -417,7 +425,7 @@ namespace GE.Survival.FireScene.EditorTools
                             if (k % 20 == 0) Log($"  push walk {k}: body {Vector2.Distance(Xz(Body.position), Xz(mid)):0.00} m, facing in {Vector2.Dot(Xz(Body.forward).normalized, -Xz(u)):0.00}, ends A {Vector2.Distance(Xz(tr.A), Xz(mid)):0.00} B {Vector2.Distance(Xz(tr.B), Xz(mid)):0.00}");
                         }
                         keys.Remove(Key.W); yield return Ticks(8);
-                        yield return Tap(Key.Q); if (r.Dragged != null) Log("STUCK Q did not let the trunk go");
+                        yield return Tap(Key.F); if (r.Dragged != null) Log("STUCK F did not let the trunk go");
                         Log($"{what}: its inner end {Along():0.00} m out from the fire's middle (wanted {endAtM:0.00}), near end {NearM(tr):0.00} m from the fire's middle, {(tr.AnyHot ? "burning" : "cold")} [{Segs(tr)}] | {Fires(r)}");
                     }
                     Log($"trunk: {tr.Kg:0.0} kg, {tr.Len:0.0} m, near end {NearM(tr):0.00} m from the fire | {Fires(r)}");

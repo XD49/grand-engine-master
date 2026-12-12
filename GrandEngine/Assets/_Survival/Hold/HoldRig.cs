@@ -27,6 +27,10 @@ namespace GE.Survival.Hold
         public OneRig One => one;
         public bool Ready { get; private set; }
         public bool InputOn = true;
+        // FIRE2-HOLD (Coder 4): false = hosted in another scene (Survival_Fire2): no bench stamped, no pieces laid, no camera or
+        // place change, no keys, no HUD, no load on the walker (the host reads the keys, sums the load and draws its own strip);
+        // the host makes its own pieces (NewPiece) and drives the hold with GrabAt / LetGo / Throw / Stow / LetFall / SwapMoverKeep
+        public bool Bench = true;
         public readonly List<HoldPiece> Pieces = new List<HoldPiece>();
         public IHoldMover Mover => movers[moverIx];
         public PhysicsHold PhysicsMover { get; private set; }
@@ -72,6 +76,7 @@ namespace GE.Survival.Hold
 
         void Build()
         {
+            if (!Bench) { BuildHosted(); return; }
             var v = one.Valley; var d = v.Ground; var gen = v.Gen;
             // the pad's height: the mean of the floor under it
             double sum = 0; int cnt = 0;
@@ -135,7 +140,30 @@ namespace GE.Survival.Hold
             var cam = one.Valley.Camera; if (cam.Settings != null) { var cs = JsonUtility.FromJson<CameraSettings>(JsonUtility.ToJson(cam.Settings)); cs.right = CameraRight; cs.back = Mathf.Max(cs.back, CameraBack); cam.Settings = cs; }
             if (one.Dig) one.Dig.HideHud = true;
             if (one.Snow) one.Snow.SetHelp("");
-            Player.Place(StartAt, 0f); cam.ResetView(0f); cam.LookDownMin = 70f; cam.Boom = new LowBoom(); // FIRE2-GATE (Coder 4): the boom drops looking down lastHand = HandTarget(); haveHand = false;
+            Player.Place(StartAt, 0f); cam.ResetView(0f); cam.LookDownMin = 70f; cam.Boom = new LowBoom(); if (one.Dig) { one.Dig.StowIdle = true; one.Dig.BigKeyOff = true; } lastHand = HandTarget(); haveHand = false;
+            BuildMarks();
+            Debug.Log($"HOLD bench stamped: pad y {PadY:0.00}, ramp {RampDeg} deg up {RampRise} m over {RampRun:0.0} m, snow {SnowDepth} m over z {SnowZ0:0.0}..{SnowZ1:0.0}; {touched} cells; {Pieces.Count} pieces");
+            one.Valley.Chunks.Baked += OnBaked;
+            Ready = true;
+        }
+        // hosted: only the keep-out, the marks and the ghost (FIRE2-HOLD)
+        void BuildHosted()
+        {
+            root = new GameObject("Hold (hosted)").transform; root.SetParent(transform, false);
+            glow = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = new Color(1f, 0.45f, 0.1f) };
+            var sh = new GameObject("body keep-out"); sh.transform.SetParent(root, false);
+            shield = sh.AddComponent<Rigidbody>(); shield.isKinematic = true; shield.interpolation = RigidbodyInterpolation.None;
+            shieldCol = sh.AddComponent<CapsuleCollider>(); shieldCol.radius = Player.Settings.radius + 0.08f;
+            shieldCol.height = Player.Settings.height - KeepOutFromM; shieldCol.center = Vector3.up * (KeepOutFromM + shieldCol.height * 0.5f);
+            Physics.IgnoreCollision(shieldCol, Player.Controller, true);
+            shield.position = Player.transform.position;
+            lastHand = HandTarget(); haveHand = false;
+            BuildMarks();
+            one.Valley.Chunks.Baked += OnBaked;
+            Ready = true;
+        }
+        void BuildMarks()
+        {
             // what F will take: the piece is lit and a small ball shows the grip; the rule pose a set-down goes to is a ghost
             markMat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = new Color(1f, 0.85f, 0.35f) };
             var gm = GameObject.CreatePrimitive(PrimitiveType.Sphere); gm.name = "grip mark"; Destroy(gm.GetComponent<Collider>()); gm.transform.SetParent(root, false);
@@ -143,9 +171,6 @@ namespace GE.Survival.Hold
             ghostMat = Ghostly(new Color(0.55f, 0.85f, 1f, 0.35f));
             var gh = GameObject.CreatePrimitive(PrimitiveType.Cylinder); gh.name = "set-down ghost"; Destroy(gh.GetComponent<Collider>()); gh.transform.SetParent(root, false);
             gh.GetComponent<Renderer>().sharedMaterial = ghostMat; gh.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; ghost = gh.transform; gh.SetActive(false);
-            Debug.Log($"HOLD bench stamped: pad y {PadY:0.00}, ramp {RampDeg} deg up {RampRise} m over {RampRun:0.0} m, snow {SnowDepth} m over z {SnowZ0:0.0}..{SnowZ1:0.0}; {touched} cells; {Pieces.Count} pieces");
-            one.Valley.Chunks.Baked += OnBaked;
-            Ready = true;
         }
 
         // "the ground rose" rule: a re-baked collider (packed snow, a raised cell) can come up through a resting piece, and a
@@ -187,7 +212,40 @@ namespace GE.Survival.Hold
             Physics.IgnoreCollision(p.Col, shieldCol, true);
             Pieces.Add(p); return p;
         }
-        public void Remove(HoldPiece p) { if (!p) return; Pieces.Remove(p); letGo.Remove(p); Destroy(p.gameObject); }
+        public void Remove(HoldPiece p) { if (!p) return; if (Mover != null && Mover.Piece == p) { Unpin(); Mover.Release(Vector3.zero); } Pieces.Remove(p); letGo.Remove(p); gliding.Remove(p); Destroy(p.gameObject); }
+
+        // ---- FIRE2-HOLD: the host's calls ----
+        // a piece with no look of its own (the host draws it), lying frozen at a..b with this radius and mass; the walker walks through it
+        public HoldPiece NewPiece(string kind, Vector3 a, Vector3 b, float radius, float kg)
+        {
+            float len = Mathf.Max(0.02f, Vector3.Distance(a, b));
+            var p = HoldPiece.Make(kind, len, kg, kg / (Mathf.PI * radius * radius * len), (a + b) * 0.5f, b - a, null, root);
+            p.HideLook(); Physics.IgnoreCollision(p.Col, shieldCol, true); Physics.IgnoreCollision(p.Col, Player.Controller, true);
+            p.Freeze(); Pieces.Add(p); return p;
+        }
+        // into the arms (an armful's lower piece): out of the mover, frozen, no collider; posed by the host
+        public void Stow(HoldPiece p)
+        {
+            if (!p) return; if (Mover.Piece == p) { Unpin(); Mover.Release(Vector3.zero); }
+            letGo.Remove(p); gliding.Remove(p); p.Freeze(); p.Col.enabled = false; p.Held = true;
+        }
+        // out of the arms, all at once: falls as a physics piece from where it is, then rests by the rule (rest b)
+        public void LetFall(HoldPiece p, Vector3 v)
+        {
+            if (!p) return; if (Mover.Piece == p) { Unpin(); Mover.Release(v); }
+            p.Col.enabled = true; p.Held = false; p.Thaw(); p.Body.linearVelocity = v; p.ReleasedAt = Time.time; p.SettleTries = 0; p.Flying = false;
+            Physics.IgnoreCollision(p.Col, shieldCol, true); if (!letGo.Contains(p)) letGo.Add(p);
+        }
+        public bool IsGliding(HoldPiece p) => gliding.ContainsKey(p);
+        public bool IsLetGo(HoldPiece p) => letGo.Contains(p);
+        // Tab with a piece in the hand: the other mover takes it at the same grip (no let-go)
+        public void SwapMoverKeep(Vector3 grip)
+        {
+            var p = Mover.Piece; if (p) { Unpin(); Mover.Release(Vector3.zero); }
+            moverIx = (moverIx + 1) % movers.Length;
+            if (p) { p.Col.enabled = true; GrabAt(p, grip); }
+            Say(Mover.Name);
+        }
 
         static float BenchY(float z, float tan)
         {
@@ -351,10 +409,10 @@ namespace GE.Survival.Hold
 
         void Update()
         {
-            if (one && one.Dig) one.Dig.Stowed = movers != null && Mover != null && Mover.Piece; // FIRE2-GATE (Coder 4): the tool on the back while a hand holds wood
+            if (Bench && one && one.Dig) one.Dig.Stowed = movers != null && Mover != null && Mover.Piece; // FIRE2-GATE (Coder 4): the tool on the back while a hand holds wood
             if (!Ready) { if (one && one.Ready && movers != null) Build(); return; }
             var kb = Keyboard.current;
-            if (InputOn && kb != null)
+            if (Bench && InputOn && kb != null)
             {
                 if (kb.fKey.wasPressedThisFrame) { if (Mover.Piece) LetGo(); else GrabAimed(); }
                 if (kb.gKey.wasPressedThisFrame && Mover.Piece) Throw();
@@ -367,7 +425,7 @@ namespace GE.Survival.Hold
             // what the hands lift is carried (the walker's load rules slow it); a dragged piece also needs a pull along the ground
             // for the part still on it: friction, the loose snow it ploughs, the slope. That pull sets the walk's share (no tether:
             // the walker never goes faster than the piece can follow, so the grip stays at the hands)
-            var hp = Mover.Piece; Player.SetLoad(this, hp ? Mover.LiftKg : 0f);
+            var hp = Mover.Piece; if (Bench) Player.SetLoad(this, hp ? Mover.LiftKg : 0f);
             DragN = 0f; DragWalkShare = 1f;
             if (hp && Dragging)
             {
@@ -386,7 +444,7 @@ namespace GE.Survival.Hold
                 dragYaw = Mathf.MoveTowardsAngle(dragYaw, one.Valley.Camera.Yaw, turn);
             }
             else dragYaw = one.Valley.Camera.Yaw;
-            Player.SetSpeedShare(this, DragWalkShare);
+            if (Bench) Player.SetSpeedShare(this, DragWalkShare);
             UpdateAim();
         }
 
@@ -418,7 +476,7 @@ namespace GE.Survival.Hold
                 var c = Player.transform.position + Vector3.up * (Player.Settings.height * 0.5f);
                 var n = p.NearestOnAxis(c); var flat = n - c; flat.y = 0f;
                 if (flat.magnitude > Player.Settings.radius + p.RadiusM + 0.25f || Time.time - p.ReleasedAt > 3f)
-                { Physics.IgnoreCollision(p.Col, Player.Controller, false); Physics.IgnoreCollision(p.Col, shieldCol, true); letGo.RemoveAt(k); }
+                { if (Bench) Physics.IgnoreCollision(p.Col, Player.Controller, false); Physics.IgnoreCollision(p.Col, shieldCol, true); letGo.RemoveAt(k); }
             }
             Glide(dt);
             if (RuleRest)
@@ -499,7 +557,7 @@ namespace GE.Survival.Hold
         void UpdateAim()
         {
             HoldPiece want = null; Vector3 at = default;
-            if (!Mover.Piece) want = Aimed(out at);
+            if (!Mover.Piece && Bench) want = Aimed(out at);
             if (lit != want) { if (lit) lit.SetHighlight(false); lit = want; if (lit) lit.SetHighlight(true); }
             gripMark.gameObject.SetActive(want); if (want) gripMark.position = at;
             // holding in rest (b): where letting go now would put it (only over other pieces: on bare ground it just drops)
@@ -732,7 +790,7 @@ namespace GE.Survival.Hold
         GUIStyle label;
         void OnGUI()
         {
-            if (!Ready) return;
+            if (!Ready || !Bench) return;
             float cx = Screen.width * 0.5f, cy = Screen.height * 0.5f; var old = GUI.color;
             var aimed = lit;
             GUI.color = Mover.Piece ? new Color(1f, 0.75f, 0.3f) : aimed ? new Color(0.5f, 1f, 0.5f) : new Color(1f, 1f, 1f, 0.8f);
