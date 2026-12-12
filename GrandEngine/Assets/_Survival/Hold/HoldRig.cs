@@ -56,7 +56,7 @@ namespace GE.Survival.Hold
 
         IHoldMover[] movers; int moverIx; Transform root; Material wood, glow, stepMat;
         Rigidbody shield; CapsuleCollider shieldCol; Vector3 lastHand; bool haveHand; Vector3 handVel;
-        Transform gripMark, ghost; Material markMat, ghostMat, fallMat; HoldPiece lit;
+        Transform gripMark, ghost; Material markMat, ghostMat; HoldPiece lit;
         readonly List<HoldPiece> letGo = new List<HoldPiece>();
 
         public Vector3 At(float u, float z) { var v = one.Valley; float x = v.Gen.Centre(z) + u; return new Vector3(x, v.Ground.SurfaceHeight(x, z), z); }
@@ -148,8 +148,7 @@ namespace GE.Survival.Hold
             var gm = GameObject.CreatePrimitive(PrimitiveType.Sphere); gm.name = "grip mark"; Destroy(gm.GetComponent<Collider>()); gm.transform.SetParent(root, false);
             gm.transform.localScale = Vector3.one * 0.07f; gm.GetComponent<Renderer>().sharedMaterial = markMat; gm.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; gripMark = gm.transform; gm.SetActive(false);
             ghostMat = Ghostly(new Color(0.55f, 0.85f, 1f, 0.35f));
-            // HOLD-FEEL 3c: a set-down that would not hold still shows where it would go, dim grey (F drops it, it will fall)
-            fallMat = Ghostly(new Color(0.6f, 0.6f, 0.6f, 0.12f));
+            // the set-down ghost: where F lets it go (HOLD-FEEL 6)
             var gh = GameObject.CreatePrimitive(PrimitiveType.Cylinder); gh.name = "set-down ghost"; Destroy(gh.GetComponent<Collider>()); gh.transform.SetParent(root, false);
             gh.GetComponent<Renderer>().sharedMaterial = ghostMat; gh.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; ghost = gh.transform; gh.SetActive(false);
             Debug.Log($"HOLD bench stamped: pad y {PadY:0.00}, ramp {RampDeg} deg up {RampRise} m over {RampRun:0.0} m, snow {SnowDepth} m over z {SnowZ0:0.0}..{SnowZ1:0.0}; {touched} cells; {Pieces.Count} pieces");
@@ -329,7 +328,7 @@ namespace GE.Survival.Hold
                 PhysicsMover.Pin = j; var fg = one.Valley.Ground as IFirmGround; PhysicsMover.GroundY = fg != null ? (System.Func<float, float, float>)fg.FirmHeight : one.Valley.Ground.SurfaceHeight;
             }
             Physics.IgnoreCollision(p.Col, Player.Controller, true); Physics.IgnoreCollision(p.Col, shieldCol, false);
-            letGo.Remove(p); gliding.Remove(p); p.SettleTries = 0; p.Flying = false; haveHand = false; SetDownYawDeg = 0f; wheelAcc = 0f; snapKeep = Vector3.zero;
+            letGo.Remove(p); gliding.Remove(p); p.StopSettling(); p.Flying = false; haveHand = false; SetDownYawDeg = 0f; wheelAcc = 0f; snapKeep = Vector3.zero;
             Say($"took the {p.Kind} ({p.Mass:0.##} kg) {(Vector3.Distance(at, p.A) < p.LengthM * 0.25f || Vector3.Distance(at, p.B) < p.LengthM * 0.25f ? "by its end" : "in the middle")}");
             return true;
         }
@@ -338,7 +337,9 @@ namespace GE.Survival.Hold
         public void LetGo()
         {
             var p = Mover.Piece; if (!p) return; Unpin();
-            // rest (b): a set-down with a rule pose under it goes there (what the ghost showed)
+            // HOLD-FEEL 6 (the director: "softly toss it onto the ground, so it can roll down if it doesn't hold its place, and when
+            // it stops, that's when it stops simulation"): a set-down over a ghost is let go from the ghost's pose, a few cm up, with
+            // no speed, and left to physics until it is still; then it is frozen exactly where it lies
             bool place = RuleRest && !Dragging && HasGhost;
             var pos = ghostPos; var rot = ghostRot;
             // the keep-out capsule only holds the HELD piece off the body: a piece let go is out of it at once (else the capsule,
@@ -346,10 +347,17 @@ namespace GE.Survival.Hold
             Physics.IgnoreCollision(p.Col, shieldCol, true);
             // a let-go keeps the hand's swing, but no more than half a throw of this piece
             var v = Vector3.ClampMagnitude(handVel, 0.5f * HoldRules.ThrowSpeed(Hold, p.Mass));
-            Mover.Release(v); letGo.Add(p); p.Flying = !place && v.magnitude > 1.5f;
-            if (place) { PlaceInto(p, pos, rot); Say($"set the {p.Kind} down into a rule pose ({ghostWhy}{(GhostSnapped ? ", squared" : ", as aimed")})"); }
+            Mover.Release(place ? Vector3.zero : v); letGo.Add(p); p.Flying = !place && v.magnitude > 1.5f;
+            if (place)
+            {
+                var b = p.Body; b.isKinematic = false; p.transform.SetPositionAndRotation(pos, rot); b.position = pos; b.rotation = rot;
+                b.linearVelocity = Vector3.zero; b.angularVelocity = Vector3.zero; p.Settle(); SoftDrops++;
+                Say($"set the {p.Kind} down: let go {DropM * 100f:0} cm up ({ghostWhy}{(GhostSnapped ? ", squared" : ", as aimed")}), it settles");
+            }
             else Say($"let go of the {p.Kind} at {v.magnitude:0.0} m/s");
         }
+        public const float DropM = 0.03f;
+        public int SoftDrops { get; private set; }
         // G: throw at the crosshair, a little above it, at the speed the arms give this mass; a slow end-over-end turn
         public Vector3 LastThrowV { get; private set; }
         public void Throw()
@@ -504,23 +512,15 @@ namespace GE.Survival.Hold
                     }
                     // HOLD-A3: let go on the ground (or come down there), once it is slow it lies where it is: a log let go on a
                     // slope does not roll away down it (on bare ground only: on other pieces the rule pose below settles it)
-                    if (down && !p.Flying && Time.time - p.ReleasedAt > 0.3f && Time.time - p.ReleasedAt < 30f
+                    if (!p.Settling && down && !p.Flying && Time.time - p.ReleasedAt > 0.3f && Time.time - p.ReleasedAt < 30f
                         && p.Body.linearVelocity.sqrMagnitude < SlowRestMs * SlowRestMs && p.Body.angularVelocity.sqrMagnitude < 9f && !OnPieces(p))
                     { p.Freeze(); SlowRests++; continue; }
                     bool quiet = p.Body.IsSleeping() || (p.Body.linearVelocity.sqrMagnitude < 0.0025f && p.Body.angularVelocity.sqrMagnitude < 0.01f);
                     p.QuietS = quiet ? p.QuietS + dt : 0f;
-                    if (p.QuietS > 0.4f && Time.time - p.ReleasedAt > 0.3f)
-                    {
-                        // come to rest on other pieces (thrown, dropped): settle into the rule pose if it is near; a pose that
-                        // does not hold (it would tip off) is left to physics a second time, then frozen where it lies
-                        // (physics already found it at rest, so a pose the rule calls unstable is simply left as physics put it)
-                        if (p.SettleTries < 1 && RulePose(p, p.transform.position, p.Axis, out var rp, out var rr, out bool stable, out _))
-                        {
-                            p.SettleTries++;
-                            if (stable && Vector3.Distance(rp, p.transform.position) < 0.3f) { PlaceInto(p, rp, rr); continue; }
-                        }
-                        p.Freeze();
-                    }
+                    // the one settle path (a soft set-down, a piece let go or thrown, one woken by the support rule): still for 0.4 s,
+                    // it is frozen where it lies (no snap to a rule pose); one still creeping after 8 s at under 0.15 m/s too
+                    bool creeping = p.Settling && Time.time - p.SettledFrom > 8f && p.Body.linearVelocity.sqrMagnitude < 0.0225f;
+                    if (p.QuietS > 0.4f && Time.time - p.ReleasedAt > 0.3f || creeping) p.Freeze();
                 }
             if (TimePhysics) { sw.Restart(); Physics.Simulate(dt); sw.Stop(); LastSimMs = (float)sw.Elapsed.TotalMilliseconds; }
         }
@@ -534,18 +534,6 @@ namespace GE.Survival.Hold
         {
             float r = p.RadiusM + 0.06f; var c = p.transform.position;
             return p.A.y - r <= GroundAt(p.A.x, p.A.z) || p.B.y - r <= GroundAt(p.B.x, p.B.z) || c.y - r <= GroundAt(c.x, c.z);
-        }
-        // its capsule at that pose clear of every other piece (1 cm of touch allowed)
-        bool FitsAt(HoldPiece p, Vector3 pos, Quaternion rot)
-        {
-            var d = rot * Vector3.up * (p.LengthM * 0.5f);
-            foreach (var q in Pieces)
-            {
-                if (q == p || q.Held) continue;
-                SegSeg(pos - d, pos + d, q.A, q.B, out var a, out var b);
-                if ((a - b).magnitude < p.RadiusM + q.RadiusM - 0.01f) return false;
-            }
-            return true;
         }
         public bool Gliding(HoldPiece p) => gliding.ContainsKey(p);
         public bool OnPieces(HoldPiece p)
@@ -573,9 +561,6 @@ namespace GE.Survival.Hold
         public const float WheelStepDeg = 5f, SnapDeg = 7f;
         public Quaternion GhostRot => ghostRot;
         public bool GhostSnapped { get; private set; }
-        // HOLD-FEEL 3c: the pose shown dim because it would tip off (no rule pose holds there)
-        public bool GhostFalls { get; private set; }
-        Vector3 fallPos; Quaternion fallRot;
         // HOLD-FEEL 3c: the line the ghost last squared to; kept while the aim stays inside its SnapDeg window (no hop between neighbours)
         Vector3 snapKeep;
         Vector3 SetDownAxis(HoldPiece p) => Quaternion.Euler(0f, SetDownYawDeg, 0f) * p.Axis;
@@ -586,43 +571,47 @@ namespace GE.Survival.Hold
             if (lit != want) { if (lit) lit.SetHighlight(false); lit = want; if (lit) lit.SetHighlight(true); }
             gripMark.gameObject.SetActive(want); if (want) gripMark.position = at;
             // holding in rest (b): where letting go now would put it (only over other pieces: on bare ground it just drops)
-            HasGhost = false; GhostFalls = false;
+            HasGhost = false;
             var hp = Mover.Piece;
             // (only when looking down to set it down: walking with it, looking ahead, there is no ghost in the way)
-            if (hp && RuleRest && !Dragging && one.Valley.Camera.Pitch > GhostFromPitch)
+            if (hp && RuleRest && !Dragging && !Pointing && one.Valley.Camera.Pitch > GhostFromPitch)
             {
-                var sax = SetDownAxis(hp); GhostSnapped = false;
-                bool over = RulePose(hp, hp.transform.position, sax, out var pos, out var rot, out bool stable, out string why);
-                // nothing under it but the ground: laid level on it where it is, when the ground is level enough under both ends
-                if (!over) over = GroundPose(hp, sax, out pos, out rot, out stable, out why);
-                // a rule pose that will not hold (it caught the side of a neighbour): laid on the ground beside it, if it fits there
-                else if (!stable && BesidePose(hp, sax, out var gpos, out var grot, out string gwhy))
-                { pos = gpos; rot = grot; stable = true; why = gwhy + ", beside the pile"; }
-                if (over && stable && !Pointing && pos.y < hp.transform.position.y + 0.05f) { HasGhost = true; ghostPos = pos; ghostRot = rot; ghostWhy = why; }
-                else if (over && !stable && !Pointing && pos.y < hp.transform.position.y + 0.05f) { GhostFalls = true; fallPos = pos; fallRot = rot; }
+                GhostSnapped = false;
+                bool any = DropPose(hp, SetDownAxis(hp), out var pos, out var rot, out string why);
+                if (any && pos.y < hp.transform.position.y + 0.05f) { HasGhost = true; ghostPos = pos; ghostRot = rot; ghostWhy = why; }
                 snapKeep = HasGhost && GhostSnapped ? Flat(ghostRot * Vector3.up) : Vector3.zero;
-                NoGhostWhy = HasGhost ? "" : !over ? "nothing under it" : !stable ? why : $"the pose is above the piece ({pos.y - hp.transform.position.y:+0.00} m)";
+                NoGhostWhy = HasGhost ? "" : !any ? why : $"the pose is above the piece ({pos.y - hp.transform.position.y:+0.00} m)";
             }
-            ghost.gameObject.SetActive(HasGhost || GhostFalls);
-            var gr = ghost.GetComponent<Renderer>(); var gm = HasGhost ? ghostMat : fallMat; if (gr.sharedMaterial != gm) gr.sharedMaterial = gm;
-            if (GhostFalls && !HasGhost) { ghost.SetPositionAndRotation(fallPos, fallRot); ghost.localScale = new Vector3(hp.RadiusM * 1.9f, hp.LengthM * 0.5f, hp.RadiusM * 1.9f); }
+            ghost.gameObject.SetActive(HasGhost);
             if (HasGhost) { ghost.SetPositionAndRotation(ghostPos, ghostRot); ghost.localScale = new Vector3(hp.RadiusM * 2.05f, hp.LengthM * 0.5f, hp.RadiusM * 2.05f); }
         }
-
-        public bool GroundPose(HoldPiece p, out Vector3 pos, out Quaternion rot, out bool stable, out string why) => GroundPose(p, p.Axis, out pos, out rot, out stable, out why);
-        // a rule pose that would tip off: laid level on the ground beside the pile where it is, or (HOLD-FEEL 3) nudged sideways up
-        // to BesideNudgeM, nearest first, until it is clear of its neighbours (a log let go just against another lies beside it)
-        public const float BesideNudgeM = 0.15f;
-        bool BesidePose(HoldPiece p, Vector3 axis, out Vector3 pos, out Quaternion rot, out string why)
+        // HOLD-FEEL 6: the let-go pose: level, on the line the wheel aims (squared within SnapDeg of the piece under it or a
+        // neighbour, the only help left), straight under where it is held, DropM above the first thing it would touch coming down
+        public bool DropPose(HoldPiece p, Vector3 axis, out Vector3 pos, out Quaternion rot, out string why)
         {
-            var c0 = p.transform.position; var side = Vector3.Cross(Vector3.up, Flat(axis)).normalized; pos = c0; rot = Quaternion.identity; why = "";
-            for (int k = 0; k <= 10; k++)
+            var c = p.transform.position; float r = p.RadiusM, half = p.LengthM * 0.5f;
+            var flat = Flat(axis); if (flat.sqrMagnitude < 1e-4f) flat = Vector3.right; flat.Normalize();
+            HoldPiece under = null; float underD = float.MaxValue;
+            foreach (var q in Pieces)
             {
-                float off = BesideNudgeM * ((k + 1) / 2) / 5f * (k % 2 == 1 ? 1f : -1f); if (k == 0) off = 0f;
-                if (GroundPoseAt(p, c0 + side * off, axis, out pos, out rot, out bool st, out why) && st && FitsAt(p, pos, rot))
-                { if (off != 0f) why += $", {Mathf.Abs(off) * 100f:0} cm over"; return true; }
+                if (q == p || q.Held) continue;
+                SegSeg(Flat(c - flat * half), Flat(c + flat * half), Flat(q.A), Flat(q.B), out var a, out var b);
+                float d = (a - b).magnitude; if (d > r + q.RadiusM + 0.12f || q.transform.position.y + q.RadiusM > c.y + 0.02f) continue;
+                if (d < underD) { underD = d; under = q; }
             }
-            return false;
+            var dir = SnapDir(p, c, flat, under);
+            rot = Quaternion.FromToRotation(Vector3.up, dir); pos = c; why = "nothing under it";
+            var top = c; top.y += 0.6f; float cr = r * 0.98f; var a0 = top - dir * Mathf.Max(0f, half - cr); var b0 = top + dir * Mathf.Max(0f, half - cr);
+            float best = 4f; HoldPiece hitQ = null; bool hit = false;
+            foreach (var h in Physics.CapsuleCastAll(a0, b0, cr, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (h.collider is CharacterController || h.collider == shieldCol || h.collider == p.Col || h.distance <= 0f) continue;
+                var hq = h.collider.GetComponentInParent<HoldPiece>(); if (hq && hq.Held) continue;
+                if (h.distance < best) { best = h.distance; hitQ = hq; hit = true; }
+            }
+            if (!hit) return false;
+            pos.y = top.y - best + DropM; why = hitQ ? $"onto the {hitQ.Kind}" : "onto the ground";
+            return true;
         }
         // HOLD-FEEL 5b (the director: "the stick push needs its own physics"): pointing hands the stick from the rules hold B to the
         // physics hold A at the same grip, under the soft poke caps; letting the right mouse go hands it back to B's torch carry
@@ -701,17 +690,6 @@ namespace GE.Survival.Hold
             }
             return dir.normalized;
         }
-        public bool GroundPose(HoldPiece p, Vector3 axis, out Vector3 pos, out Quaternion rot, out bool stable, out string why) => GroundPoseAt(p, p.transform.position, axis, out pos, out rot, out stable, out why);
-        public bool GroundPoseAt(HoldPiece p, Vector3 c, Vector3 axis, out Vector3 pos, out Quaternion rot, out bool stable, out string why)
-        {
-            var flat = Flat(axis); if (flat.sqrMagnitude < 1e-4f) flat = Vector3.right; flat.Normalize();
-            flat = SnapDir(p, c, flat, null);
-            var a = c - flat * (p.LengthM * 0.5f); var b = c + flat * (p.LengthM * 0.5f);
-            float ya = GroundAt(a.x, a.z), yb = GroundAt(b.x, b.z), yc = GroundAt(c.x, c.z), top = Mathf.Max(ya, Mathf.Max(yb, yc));
-            pos = new Vector3(c.x, top + p.RadiusM, c.z); rot = Quaternion.FromToRotation(Vector3.up, flat);
-            stable = top - Mathf.Min(ya, Mathf.Min(yb, yc)) < 0.06f; why = stable ? "lies on the ground" : "the ground under it is not level";
-            return true;
-        }
         float GroundAt(float x, float z) => one.Valley.Ground is IFirmGround fg ? fg.FirmHeight(x, z) : one.Valley.Ground.SurfaceHeight(x, z);
 
         // a short kinematic glide into a rule pose, then frozen there
@@ -738,101 +716,6 @@ namespace GE.Survival.Hold
             foreach (var p in glideDone) gliding.Remove(p);
         }
 
-        // The stack rule (pure geometry on what is there; no simulation): a piece let go over other pieces lies level, turned
-        // along or across the piece under it (whichever is nearer), at the height it first touches coming straight down. It
-        // holds if what it touches spans its centre along its length (else it tips: left to physics) and across it (else it
-        // rolls a little to the open side and is tried again: into the groove between two, or down beside). False = nothing
-        // under it but the ground (no rule: it just drops).
-        public bool RulePose(HoldPiece p, Vector3 centre, Vector3 axis, out Vector3 pos, out Quaternion rot, out bool stable, out string why)
-        {
-            pos = centre; rot = Quaternion.identity; stable = false; why = "";
-            float r = p.RadiusM, half = p.LengthM * 0.5f;
-            var flat = new Vector3(axis.x, 0f, axis.z); if (flat.sqrMagnitude < 1e-4f) flat = Vector3.right; flat.Normalize();
-            // the pieces under it: near its line, their top below its centre
-            HoldPiece under = null; float underD = float.MaxValue;
-            foreach (var q in Pieces)
-            {
-                if (q == p || q.Held || gliding.ContainsKey(q) && !q.Frozen) continue;
-                SegSeg(Flat(centre - flat * half), Flat(centre + flat * half), Flat(q.A), Flat(q.B), out var a, out var b);
-                float d = (a - b).magnitude; if (d > r + q.RadiusM + 0.12f) continue;
-                if (q.transform.position.y + q.RadiusM > centre.y + 0.02f) continue;
-                if (d < underD) { underD = d; under = q; }
-            }
-            if (!under) return false;
-            // HOLD-FEEL 3: as aimed, unless within SnapDeg of along or across the piece under it, or of parallel to a piece beside
-            // it that it touches (before: always along or across the piece under it, whichever was nearer)
-            var qf = new Vector3(under.Axis.x, 0f, under.Axis.z); if (qf.sqrMagnitude < 1e-4f) qf = flat; qf.Normalize();
-            var dir = SnapDir(p, centre, flat, under);
-            // (HOLD-A3 tried a set-down that would tip off turned 90 deg the other way; HOLD-FEEL 3 drops that: it was a snap far
-            // outside the window, and the wheel now turns it. A pose that would tip off shows no ghost.)
-            PoseAlong(p, centre, dir, out pos, out rot, out stable, out why);
-            return true;
-        }
-        bool PoseAlong(HoldPiece p, Vector3 centre, Vector3 dir, out Vector3 pos, out Quaternion rot, out bool stable, out string why)
-        {
-            pos = centre; stable = false; why = "";
-            float r = p.RadiusM, half = p.LengthM * 0.5f;
-            var side = Vector3.Cross(Vector3.up, dir);
-            rot = Quaternion.FromToRotation(Vector3.up, dir);
-            var c = centre; bool wasOn = p.Col.enabled; p.Col.enabled = false;
-            try
-            {
-                for (int step = 0; step < 10; step++)
-                {
-                    // straight down from above its centre: where it first touches
-                    var top = c; top.y = centre.y + 0.6f; float cr = r * 0.98f; var a0 = top - dir * Mathf.Max(0f, half - cr); var b0 = top + dir * Mathf.Max(0f, half - cr);
-                    float best = 3f; Vector3 hitAt = default; bool any = false;
-                    foreach (var h in Physics.CapsuleCastAll(a0, b0, cr, Vector3.down, 3f, ~0, QueryTriggerInteraction.Ignore))
-                    {
-                        if (h.collider is CharacterController || h.collider == shieldCol) continue;
-                        var hq = h.collider.GetComponent<HoldPiece>(); if (hq && (hq.Held || hq == p)) continue;
-                        if (h.distance <= 0f) continue;
-                        if (h.distance < best) { best = h.distance; hitAt = h.point; any = true; }
-                    }
-                    if (!any) { why = "nothing under it"; return true; }
-                    c.y = top.y - best + 0.002f;
-                    // what it touches there: pieces (their axes within the two radii), the ground under its axis, what the cast hit
-                    float sMin = float.MaxValue, sMax = float.MinValue, lMin = float.MaxValue, lMax = float.MinValue; int touch = 0; bool cross = false; string on = "";
-                    // a touch at this point (along its length), holding it across between lo and hi (none: a crossing piece)
-                    void Add(Vector3 at, bool holdsAcross, float lo, float hi) { float sa = Vector3.Dot(at - c, dir); sMin = Mathf.Min(sMin, sa); sMax = Mathf.Max(sMax, sa); if (holdsAcross) { lMin = Mathf.Min(lMin, lo); lMax = Mathf.Max(lMax, hi); } touch++; }
-                    Vector3 pa = c - dir * half, pb = c + dir * half;
-                    foreach (var q in Pieces)
-                    {
-                        if (q == p || q.Held) continue;
-                        SegSeg(pa, pb, q.A, q.B, out var x, out var y); if ((x - y).magnitude > r + q.RadiusM + 0.012f) continue;
-                        if (y.y > c.y) continue;
-                        // across a piece: it can roll along that piece's top but not off it (neutral, it stays)
-                        bool across = Mathf.Abs(Vector3.Dot(dir, new Vector3(q.Axis.x, 0f, q.Axis.z).normalized)) < 0.7071f; cross |= across;
-                        float la = Vector3.Dot(y - c, side); Add(x, !across, la, la);
-                        on += (on.Length > 0 ? "+" : "") + q.Kind;
-                    }
-                    var firm = one.Valley.Ground as IFirmGround;
-                    for (int k = 0; k <= 6; k++)
-                    {
-                        var q = Vector3.Lerp(pa, pb, k / 6f); float gy = firm != null ? firm.FirmHeight(q.x, q.z) : one.Valley.Ground.SurfaceHeight(q.x, q.z);
-                        if (q.y - r <= gy + 0.02f) { Add(q, true, -r * 0.6f, r * 0.6f); if (!on.Contains("ground")) on += (on.Length > 0 ? "+" : "") + "ground"; }
-                    }
-                    if (touch == 0) { float la = Vector3.Dot(hitAt - c, side); Add(hitAt, true, la, la); on = "the cast's touch"; }
-                    // along its length: the touches must span its centre (a margin of a twentieth of its length)
-                    // (a hand setting it down centres it over what holds it, when that spans at least 10 cm)
-                    float m = Mathf.Min(0.02f, p.LengthM * 0.05f);
-                    if (!(sMin <= -m && sMax >= m))
-                    {
-                        if (sMax - sMin >= 0.1f && step < 9) { c += dir * ((sMin + sMax) * 0.5f); continue; }
-                        pos = c; why = $"tips off ({on})"; stable = false; return true;
-                    }
-                    // across: crossing pieces hold it (it may roll along them, it stays); on pieces lying the same way the touches
-                    // must be on both sides of its centre, else it rolls toward the open side
-                    float tol = r * 0.25f;
-                    if (cross && lMin > -tol && lMax < tol) { lMin = -1f; lMax = 1f; }
-                    if (lMin <= tol && lMax >= -tol && (lMin < -tol || lMax > tol || cross)) { pos = c; stable = true; why = $"rests on {on}"; return true; }
-                    float sign = lMin > -tol ? -1f : 1f; if (Mathf.Abs(lMin) < tol && Mathf.Abs(lMax) < tol) sign = Vector3.Dot(centre - c, side) >= 0f ? 1f : -1f;
-                    c += side * sign * Mathf.Max(0.02f, r * 0.5f);
-                }
-                pos = c; why = "kept rolling"; stable = false; return true;
-            }
-            finally { p.Col.enabled = wasOn; }
-        }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
         // the closest points of two segments
         public static void SegSeg(Vector3 p1, Vector3 q1, Vector3 p2, Vector3 q2, out Vector3 c1, out Vector3 c2)
@@ -921,7 +804,7 @@ namespace GE.Survival.Hold
             // debug lines, shown only with F3; the player sees what the hands do and the keys for it
             string dbg = DebugOn ? (held ? $"<b>mover {Mover.Name}</b>   " : "") + $"{(MoverOverride >= 0 ? "[Tab] override on" : "by weight   [Tab] override")}\nrest {(RuleRest ? "(b) physics until asleep, then a rule pose" : "(a) full physics")}   [M]      shrink resting [K]\n" : "";
             string s = dbg +
-                       (held ? (Dragging ? $"dragging the {held.Kind} {held.Mass:0} kg: lifting {Mover.LiftKg:0} kg, pulling {DragN:0} N, walk x{DragWalkShare:0.00}   F let go" : $"holding the {held.Kind} {held.Mass:0.##} kg, lifting {Mover.LiftKg:0} kg   F {(HasGhost ? "set it down (ghost)" : GhostFalls ? "drop (it will fall)" : "drop")}   G throw") : aimed ? $"F: take the {aimed.Kind} ({aimed.Mass:0.##} kg)" : "F: take what is lit (nothing in reach)") +
+                       (held ? (Dragging ? $"dragging the {held.Kind} {held.Mass:0} kg: lifting {Mover.LiftKg:0} kg, pulling {DragN:0} N, walk x{DragWalkShare:0.00}   F let go" : $"holding the {held.Kind} {held.Mass:0.##} kg, lifting {Mover.LiftKg:0} kg   F {(HasGhost ? "set it down (ghost)" : "drop")}   G throw") : aimed ? $"F: take the {aimed.Kind} ({aimed.Mass:0.##} kg)" : "F: take what is lit (nothing in reach)") +
                        (held && !Dragging ? "   wheel: turn" : "") +
                        (held && !Dragging && (Pointing || Mover == (IHoldMover)SlideMover && SlideMover.Torch) ? (Pointing ? "   pointing (right mouse)" : "   right mouse point it") : "") +
                        (DebugOn ? $"\npieces {Pieces.Count}: awake {Awake}, frozen {FrozenCount}" + (Time.time < sayUntil ? "\n" + LastSay : "") : "");

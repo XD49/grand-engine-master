@@ -14,7 +14,11 @@ namespace GE.Survival.Hold
         public bool Held;                  // a mover has it
         public float ReleasedAt = -99f;    // Time.time of the last release
         public float QuietS;               // seconds below the sleep speeds (rest mode b freezes after a while)
-        public int SettleTries;            // HOLD-A2: rule-pose tries since it was last let go
+        // HOLD-FEEL 6: let go to settle by physics (a soft set-down, or woken by the support rule): frozen where it lies once still
+        public bool Settling { get; private set; }
+        public float SettledFrom { get; private set; }
+        public void StopSettling() => Settling = false;
+        public void Settle() { if (Frozen) Thaw(); Settling = true; SettledFrom = Time.time; QuietS = 0f; ReleasedAt = Time.time; Body.WakeUp(); }
         public bool Flying;                // HOLD-A3: thrown (or let go fast) and not yet down: its first touch of the ground bites
 
         public Rigidbody Body { get; private set; }
@@ -56,7 +60,7 @@ namespace GE.Survival.Hold
         public const float FreeAngularDamping = 2f;
         // HOLD-FEEL 5b: rolling resistance while it touches something (bark, knots, not quite round): a torque against the roll about
         // its own axis, up to RollMu x weight x radius. A round log no longer rolls off under a light poke; a thin branch still rolls
-        public const float RollMu = 0.1f;
+        public const float RollMu = 0.25f;
         float touchedAt = -9f;
         void OnCollisionEnter(Collision c) { touchedAt = Time.fixedTime; }
         void OnCollisionStay(Collision c) { touchedAt = Time.fixedTime; }
@@ -102,7 +106,7 @@ namespace GE.Survival.Hold
         public void Freeze()
         {
             if (Frozen) return;
-            Body.isKinematic = true; Frozen = true;
+            Body.isKinematic = true; Frozen = true; Settling = false;
         }
         public void Thaw()
         {

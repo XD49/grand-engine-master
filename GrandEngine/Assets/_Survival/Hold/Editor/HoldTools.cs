@@ -684,13 +684,13 @@ namespace GE.Survival.Hold.EditorTools
             if (!R.HasGhost) { Expect(false, $"wheel: a ghost under the {p.Kind} ({R.NoGhostWhy})"); yield break; }
             // the aimed line (the held piece turned by the wheel) against the ghost's line: equal when free, within SnapDeg when squared
             float Aimed() { var a = Quaternion.Euler(0f, R.SetDownYawDeg, 0f) * p.Axis; return Mathf.Repeat(Mathf.Atan2(a.x, a.z) * Mathf.Rad2Deg, 180f); }
-            int bad = 0, free = 0, snapped = 0, none = 0, falls = 0, hops = 0; float worstFree = 0f, worstSnap = 0f, lastSq = float.NaN; bool grabFall = false;
+            int bad = 0, free = 0, snapped = 0, none = 0, hops = 0; float worstFree = 0f, worstSnap = 0f, lastSq = float.NaN;
             void Check(string what)
             {
                 if (!R.HasGhost)
                 {
-                    if (R.GhostFalls) { falls++; if (falls == 1) grabFall = true; } else none++; lastSq = float.NaN;
-                    Log($"  wheel {what}: set-down yaw {R.SetDownYawDeg:+0;-0} deg, aimed line {Aimed():0.0}, {(R.GhostFalls ? "dim ghost: it would fall" : "no ghost")} ({R.NoGhostWhy})"); return;
+                    none++; lastSq = float.NaN;
+                    Log($"  wheel {what}: set-down yaw {R.SetDownYawDeg:+0;-0} deg, aimed line {Aimed():0.0}, no ghost ({R.NoGhostWhy})"); return;
                 }
                 float a = Aimed(), g = GhostLine(), d = Mathf.Abs(LineDiff(a, g));
                 if (R.GhostSnapped) { if (!float.IsNaN(lastSq) && Mathf.Abs(LineDiff(lastSq, g)) > 0.5f && Mathf.Abs(LineDiff(lastSq, Aimed())) <= HoldRig.SnapDeg) hops++; lastSq = g; } else lastSq = float.NaN;
@@ -699,10 +699,10 @@ namespace GE.Survival.Hold.EditorTools
             }
             float a0 = Aimed(); Check("at the start");
             doing = "wheel: notch by notch through 90 deg";
-            for (int k = 0; k < 18; k++) { yield return Wheel(1); yield return Tick(2); Check($"+{k + 1}"); if (grabFall) { grabFall = false; yield return FullGrab("07d_wheel_dim_ghost_would_fall"); } }
+            for (int k = 0; k < 18; k++) { yield return Wheel(1); yield return Tick(2); Check($"+{k + 1}"); }
             float turned = LineDiff(a0, Aimed());
-            Log($"wheel: 18 notches turned the aimed line {turned:+0.0;-0.0} deg (want 90); {free} free, {snapped} squared, {falls} with the dim ghost (that pose would fall), {none} with no ghost at all, {hops} hops to another squared line while the aim was still inside the first one's window; free ghosts off the aim at most {worstFree:0.0} deg, squared at most {worstSnap:0.0} deg (window {HoldRig.SnapDeg})");
-            Expect(none == 0 && hops == 0, "over the pile there is always a ghost (dim where it would fall), and a squared ghost never hops to another neighbour inside the window");
+            Log($"wheel: 18 notches turned the aimed line {turned:+0.0;-0.0} deg (want 90); {free} free, {snapped} squared, {none} with no ghost at all, {hops} hops to another squared line while the aim was still inside the first one's window; free ghosts off the aim at most {worstFree:0.0} deg, squared at most {worstSnap:0.0} deg (window {HoldRig.SnapDeg})");
+            Expect(none == 0 && hops == 0, "over the pile there is always a ghost (where F lets it go), and a squared ghost never hops to another neighbour inside the window");
             Expect(bad == 0 && Mathf.Abs(Mathf.Abs(turned) - 90f) < 1.5f && free > 0, "the wheel turns the set-down 5 deg a notch; the ghost follows it exactly, and snaps only within 7 deg (whether a square line lies in the 90 deg swept depends on how the pile fell; the next check wheels on until one does)");
             doing = "wheel: back to square";
             int n = 0; while (!R.GhostSnapped && n < 40) { yield return Wheel(1); yield return Tick(2); n++; }
@@ -732,12 +732,6 @@ namespace GE.Survival.Hold.EditorTools
             }
             foreach (var key in new[] { Key.W, Key.A, Key.S, Key.D }) keys.Remove(key);
             yield return Idle(0.8f);
-            if (!R.HasGhost && R.NoGhostWhy.StartsWith("tips off"))
-            {
-                int turns = 0; doing = "no ghost (it would tip off): turn it with the wheel until one shows";
-                while (!R.HasGhost && turns < 36) { yield return Wheel(1); yield return Tick(2); turns++; }
-                Log($"  no ghost at first ({R.NoGhostWhy}): wheel {turns} notches until {(R.HasGhost ? (R.GhostSnapped ? "a squared ghost showed" : "a ghost showed") : "still none")}");
-            }
             if (wheel) { yield return FullGrab("07b_wheel_before"); yield return WheelProbe(p); yield return FullGrab("07c_wheel_squared"); }
             var at2 = R.HasGhost ? R.GhostPos : p.transform.position;
             Log($"  over the spot: {(R.HasGhost ? "ghost" : $"the piece (no ghost: {R.NoGhostWhy}; it drops)")} {Vector3.Distance(Flat(at2), Flat(spot)):0.00} m from it");
@@ -745,9 +739,10 @@ namespace GE.Survival.Hold.EditorTools
         }
 
         // six pieces stacked by hand in rest (b): logs side by side, branches across, sticks across the branches
+        static int stackTries;
         static IEnumerator StackByHand()
         {
-            placed.Clear(); told.Clear(); R.SetRuleRest(true);
+            placed.Clear(); told.Clear(); R.SetRuleRest(true); stackTries = 0;
             var spot = R.At(-3f, 27f); var zf = Flat(R.At(0f, 1f) - R.At(0f, 0f)).normalized; var uf = Vector3.Cross(Vector3.up, zf) * -1f; // +z up the pad, +u across
             // where each goes, and which way the walker faces putting it (the held piece lies across the body)
             var plan = new (string kind, Vector3 at, Vector3 face)[]
@@ -764,10 +759,19 @@ namespace GE.Survival.Hold.EditorTools
             {
                 HoldPiece p = null; foreach (var q in R.Pieces) if (q.Kind == step.kind && !placed.ContainsKey(q) && !q.Held) { p = q; break; }
                 if (!p) continue;
-                yield return TakeAt(p, 0.5f, $"stack piece {n + 1}: the {step.kind}");
-                if (R.Mover.Piece != p) continue;
-                yield return PutAt(p, step.at, step.face, $"put the {step.kind} on the stack", n == 5);
-                n++; placed[p] = p.transform.position; meant[p] = step.at;
+                // HOLD-FEEL 6: set down softly, it settles by physics; one that rolled off (over 0.2 m from the spot) is put again
+                int tries = 0; float off = 9f;
+                while (tries < 3 && off > 0.2f)
+                {
+                    yield return TakeAt(p, 0.5f, $"stack piece {n + 1}: the {step.kind}{(tries > 0 ? $" (try {tries + 1})" : "")}");
+                    if (R.Mover.Piece != p) break;
+                    yield return PutAt(p, step.at, step.face, $"put the {step.kind} on the stack", n == 5 && tries == 0);
+                    tries++; float until = Time.time + 10f; while (!p.Frozen && Time.time < until) yield return Tick();
+                    off = Vector3.Distance(Flat(p.transform.position), Flat(step.at));
+                    if (off > 0.2f) Log($"  the {step.kind} rolled off: {off:0.00} m from the spot ({R.LastSay})");
+                }
+                if (tries == 0) continue;
+                stackTries += tries; n++; placed[p] = p.transform.position; meant[p] = step.at;
                 Log($"  put the {step.kind}: {Vector3.Distance(Flat(p.transform.position), Flat(step.at)):0.00} m from where it was meant, bottom {p.transform.position.y - p.RadiusM - spot.y:0.00} m up, level {(90f - Vector3.Angle(p.Axis, Vector3.up)):0.0} deg off, frozen {p.Frozen} ({R.LastSay})");
                 if (n == 4) yield return FullGrab("06_stack_two_layers");
             }
@@ -785,7 +789,8 @@ namespace GE.Survival.Hold.EditorTools
             foreach (var q in placed.Keys) { bottoms.Add(q.transform.position.y - q.RadiusM - spot.y); if (Vector3.Distance(Flat(q.transform.position), Flat(meant[q])) < 0.3f) near++; if (q.Frozen) frozen++; }
             foreach (var kv in placed) if (Vector3.Distance(kv.Key.transform.position, kv.Value) > 0.05f) moved++;
             bottoms.Sort(); int layers = 0; float lastB = -9f; foreach (var b in bottoms) { if (b > lastB + 0.04f) layers++; lastB = b; }
-            Expect(n == 6 && near == 6 && layers >= 3 && moved == 0, $"stack by hand, rest (b): {n} put, {near} within 0.3 m of where meant, {layers} layers (bottoms {string.Join(" ", bottoms.ConvertAll(b => b.ToString("0.00")))} m), frozen {frozen}, moved after being put {moved}");
+            Log($"stack by hand, soft set-down (it settles by physics, a piece that rolls off is put again, up to 3 tries): {n} put in {stackTries} tries, {near} within 0.3 m of where meant, {layers} layers (bottoms {string.Join(" ", bottoms.ConvertAll(b => b.ToString("0.00")))} m), frozen {frozen}, moved after being put {moved}");
+            Expect(n == 6 && frozen == 6, "stack by hand, soft set-down: all six put, and the pile comes to rest (each piece frozen where it lies)");
             placed.Clear();
         }
 
