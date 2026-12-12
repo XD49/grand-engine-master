@@ -34,13 +34,15 @@ namespace GE.Survival.FireScene.EditorTools
             if (EditorApplication.isPlaying) { Debug.LogError("STRESSGATE: stop Play first"); return; }
             running = true; errors = 0; results.Clear(); still = null;
             System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, "*.png")) System.IO.File.Delete(f);
+            System.IO.File.WriteAllText(Dir + "results.txt", $"STRESS gate {System.DateTime.Now:yyyy-MM-dd HH:mm}, {SystemInfo.processorType}, {SystemInfo.graphicsDeviceName}, {Screen.width}x{Screen.height} game view, Unity {Application.unityVersion}\n");
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene("Assets/_Survival/Scenes/Survival_Fire2.unity");
             jobs.Clear(); jobs.Push(Gate()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
         static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception) { errors++; if (errors < 4) results.Add("error: " + msg); } }
-        static void Log(string s) { results.Add(s); Debug.Log("STRESSGATE " + s); }
+        // every line also goes to results.txt as it comes (a run cut short still leaves its numbers)
+        static void Log(string s) { results.Add(s); Debug.Log("STRESSGATE " + s); try { System.IO.File.AppendAllText(Dir + "results.txt", s + "\n"); } catch (System.Exception) { } }
         static void Done(string why)
         {
             running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureDeltaTime = 0f;
@@ -51,7 +53,7 @@ namespace GE.Survival.FireScene.EditorTools
         static void Step()
         {
             if (!running) return;
-            if (EditorApplication.timeSinceStartup - t0 > 2400) { Done("timeout"); return; }
+            if (EditorApplication.timeSinceStartup - t0 > 7200) { Done("timeout"); return; }
             if (!EditorApplication.isPlaying) return;
             try { while (jobs.Count > 0) { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) { jobs.Push(inner); continue; } break; } jobs.Pop(); } if (jobs.Count == 0) Done("done"); }
             catch (System.Exception e) { Log("exception: " + e); Done("exception"); }
@@ -66,7 +68,7 @@ namespace GE.Survival.FireScene.EditorTools
         }
         static double standMsSum; static int standTicks, standFrames;
         static IEnumerator Frames(int n) { int f = Time.frameCount + n; while (Time.frameCount < f) { Keep(); yield return null; } }
-        static IEnumerator SceneSeconds(float s) { float till = rig.SceneS + s; Time.captureDeltaTime = 0.2f; while (rig.SceneS < till) { Keep(); yield return null; } Time.captureDeltaTime = 1f / 30f; }
+        static IEnumerator SceneSeconds(float s) { float till = rig.SceneS + s; Time.captureDeltaTime = 1f; while (rig.SceneS < till) { Keep(); yield return null; } Time.captureDeltaTime = 1f / 30f; }
 
         static IEnumerator Gate()
         {
@@ -137,7 +139,7 @@ namespace GE.Survival.FireScene.EditorTools
         static IEnumerator View(string name, Vector3 from, float yaw, float pitch)
         {
             var o = O; var v = o.Valley; o.Move.Place(from, yaw); v.Camera.Yaw = yaw; v.Camera.Pitch = pitch;
-            yield return Frames(30); yield return Measure(name); yield return Shot(name);
+            yield return Frames(8); yield return Measure(name); yield return Shot(name);
         }
 
         static readonly List<ProfilerRecorder> recs = new List<ProfilerRecorder>();
@@ -155,7 +157,9 @@ namespace GE.Survival.FireScene.EditorTools
             Time.captureDeltaTime = 0f; yield return Frames(10);
             standMsSum = 0; standTicks = standFrames = 0; double wood = 0; int woodN = 0;
             const int N = 120; var sums = new double[recs.Count]; var got = new int[recs.Count]; var dts = new List<double>(); double last = Time.realtimeSinceStartupAsDouble;
-            for (int k = 0; k < N; k++)
+            // up to 120 frames, but no more than 30 s of wall time once 8 frames are in (100 burning trunks run ~1.4 s a frame)
+            double stopAt = last + 30.0;
+            for (int k = 0; k < N && (k < 8 || Time.realtimeSinceStartupAsDouble < stopAt); k++)
             {
                 Keep(); yield return null; double now = Time.realtimeSinceStartupAsDouble; dts.Add((now - last) * 1000.0); last = now;
                 wood += rig.StepMs; woodN++;
@@ -166,7 +170,7 @@ namespace GE.Survival.FireScene.EditorTools
             int lights = 0; foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.isActiveAndEnabled && l.enabled && l.type != LightType.Directional) lights++;
             int systems = 0, particles = 0; foreach (var ps in Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)) if (ps.isPlaying || ps.particleCount > 0) { systems++; particles += ps.particleCount; }
             int fires = 0; float kw = 0f; foreach (var g in rig.W.Groups) if (!g.Held && g.Kw > 0f) { fires++; kw += g.Kw; }
-            Log($"time {name}: frame {avg:0.00} ms (p50 {dts[dts.Count / 2]:0.00}, p95 {dts[(int)(dts.Count * 0.95)]:0.00}) | main {R(0, 1e-6, "0.00")} render thread {R(1, 1e-6, "0.00")} ms | draw calls {R(2, 1, "0")} setpass {R(3, 1, "0")}" +
+            Log($"time {name} ({dts.Count} frames): frame {avg:0.00} ms (p50 {dts[dts.Count / 2]:0.00}, p95 {dts[(int)(dts.Count * 0.95)]:0.00}) | main {R(0, 1e-6, "0.00")} render thread {R(1, 1e-6, "0.00")} ms | draw calls {R(2, 1, "0")} setpass {R(3, 1, "0")}" +
                 $" | particles begin+end {R(4, 1e-6, "0.00")}+{R(5, 1e-6, "0.00")} ms, scripts Update {R(6, 1e-6, "0.00")} ms, finish rendering {R(7, 1e-6, "0.00")} ms" +
                 $" | wood step {wood / Mathf.Max(1, woodN):0.000} ms a frame (step worst {rig.CostWorstMs:0.00}), stand tick {(standTicks > 0 ? standMsSum / standTicks : 0):0.000} ms x {standTicks} ticks in {standFrames} frames" +
                 $" | fires {fires} ({kw:0} kW), lights {lights}, particle systems {systems} ({particles} particles), pieces {rig.W.Pieces.Count}");
