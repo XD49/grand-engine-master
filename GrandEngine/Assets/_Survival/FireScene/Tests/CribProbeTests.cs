@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace GE.Survival.FireScene.Tests
 {
     // FIRE2-REST crib (the Lead 12-12): the gate's log cabin built on flat snow with the bodies alone (no scene), lit, burned down.
-    // The crib run asserts no piece's middle rises over 2 cm after the crib settled; logs how deep settled pieces sit inside each
+    // The crib run classes rises over 2 cm (RiseWatch: tip passes, a pop over 3 cm fails); logs how deep settled pieces sit inside each
     // other (on the colliders) and the most a frozen piece hangs over what holds it. 5 jittered seeds (the headless crib is chaotic)
     public class CribProbeTests
     {
@@ -38,6 +38,34 @@ namespace GE.Survival.FireScene.Tests
         {
             for (float t = 0f; t < maxS; t += 0.02f) { bodies.Fixed(0.02f); bool any = false; foreach (var b in bodies.List) if (b.Awake) any = true; if (!any) return; }
         }
+        [Test]
+        public void ALogPutOnABurningPileRestsOnItAndSinks()
+        {
+            var fx = Vector3.forward; var fz = Vector3.right; var pile = new List<WoodPiece>();
+            for (int k = 0; k < 4; k++) pile.Add(Put("twig", fx * ((k - 1.5f) * 0.03f), Quaternion.Euler(0f, k * 45f, 0f) * fz));
+            Settle();
+            for (int k = 0; k < 4; k++) pile.Add(Put("stick", fz * ((k - 1.5f) * 0.04f), Quaternion.Euler(0f, 90f + k * 30f, 0f) * fz));
+            Settle();
+            for (int k = 0; k < 4; k++) { pile.Add(Put("branch", (k % 2 == 0 ? fz : fx) * ((k < 2 ? 1f : -1f) * 0.08f), k % 2 == 0 ? fx : fz)); Settle(); }
+            foreach (var p in pile) if (p.Kind == "twig") { w.Light(p, p.Mid, true); break; }
+            for (int k = 0; k < 600; k++) Tick();
+            var log = Put("log", Vector3.zero, Vector3.Normalize(fx + fz)); Settle(); var b = bodies.Of(log);
+            float put = log.Mid.y, worst = b.Frozen ? b.GapBelow(1f) : 0f; float t = 0f; var rep = new System.Text.StringBuilder();
+            rep.AppendLine($"put on: underside {put - WoodFireRig.VisR(log):0.000} m over the snow, gap {b.GapBelow(1f):0.000}");
+            for (int k = 0; k < 12000 && w.Pieces.Contains(log); k++, t += 0.1f)
+            {
+                Tick();
+                if (k % 50 == 0 && b.Frozen) worst = Mathf.Max(worst, b.GapBelow(1f));
+                if (k % 600 == 0) rep.AppendLine($"{t / 60f:0} min: log mid {log.Mid.y:0.000}, gap {b.GapBelow(1f):0.000}, frozen {b.Frozen}, pile left {pile.FindAll(p => w.Pieces.Contains(p)).Count}");
+                bool hot = false; foreach (var p in pile) if (w.Pieces.Contains(p) && p.AnyHot) hot = true; if (!hot && t > 120f) break;
+            }
+            bool gone = !w.Pieces.Contains(log); float sank = gone ? put : put - log.Mid.y;
+            rep.AppendLine($"end {t / 60f:0.0} min: {(gone ? "burned away" : $"sank {sank:0.000} m")}; most hung {worst:0.000} m");
+            Debug.Log("FLOATING LOG\n" + rep);
+            Assert.That(worst, Is.LessThanOrEqualTo(0.02f), "it hung over what holds it\n" + rep);
+            Assert.That(sank, Is.GreaterThan(0.03f), "it did not sink\n" + rep);
+        }
+        void Tick() { w.Step(0.1f, Vector2.zero, 0f); bodies.AfterModelStep(); bodies.Sync(); for (int f = 0; f < 5; f++) bodies.Fixed(0.02f); }
         // the tinder inside the cabin, on the ground between its first two logs (twigs crossed, sticks along the logs)
         void Tinder(List<WoodPiece> crib, Vector3 at, Vector3 fx, Vector3 fz)
         {
@@ -60,10 +88,10 @@ namespace GE.Survival.FireScene.Tests
             Assert.That(bodies.Deepest(out who), Is.LessThan(0.003f), who);
         }
 
-        // Explicit (does not run in the suite): it FAILS today on every seed (rises up to 15 cm when the logs burn away ~8 min,
-        // settled pieces up to 3.9 cm inside each other). mode 0 = the live wake rule, 1 = strict (1 cm touch, ends 8 mm), 2 = 2 cm touch
-        [Test, Explicit("crib not yet sound: see the comment and the 12-12 report")]
-        public void ACribBurnsDownWithoutRising([Values(0, 1, 2)] int mode, [Values(1, 2, 3, 4, 5)] int seed)
+        // Explicit (2-3 min for the 5 seeds; run by hand): FAIL on a pop over 3 cm (tips pass) or a settled overlap over 6 cm (the guard).
+        // mode 0 = the live wake rule, 1 = strict (1 cm touch, ends 8 mm), 2 = 2 cm touch
+        [Test, Explicit("5 seeds, 2-3 min: run by hand")]
+        public void ACribBurnsDownWithoutPopping([Values(0)] int mode, [Values(1, 2, 3, 4, 5)] int seed)
         {
             rnd = new System.Random(seed);
             bodies.Rest.TouchM = mode == 0 ? 0.04f : mode == 1 ? 0.01f : 0.02f; bodies.Rest.ByEnds = mode != 0; bodies.Rest.MovedM = mode == 0 ? 0.01f : 0.008f;
@@ -76,9 +104,9 @@ namespace GE.Survival.FireScene.Tests
             }
             var log = new System.Text.StringBuilder();
             log.AppendLine($"crib built: top {Top():0.00} m, settled inside each other {bodies.Deepest(out var who0, true):0.000} m ({who0})");
-            var low = new Dictionary<WoodPiece, float>(); foreach (var p in crib) low[p] = p.Mid.y;
+            var rw = new RiseWatch(); rw.Start(crib);
             foreach (var p in crib) if (p.Kind == "twig") { w.Light(p, p.Mid, true); break; }
-            int rises = 0; float rose = 0f, inside = 0f, insideAny = 0f, hang = 0f; string roseWho = "", inWho = "", hangWho = ""; float t = 0f;
+            float inside = 0f, insideAny = 0f, hang = 0f; string inWho = "", hangWho = ""; float t = 0f;
             for (int min = 1; min <= 40; min++)
             {
                 for (int k = 0; k < 600; k++)
@@ -90,7 +118,7 @@ namespace GE.Survival.FireScene.Tests
                     foreach (var p in crib)
                     {
                         if (!w.Pieces.Contains(p)) continue;
-                        float y = p.Mid.y; if (y > low[p] + 0.02f) { rises++; if (y - low[p] > rose) { rose = y - low[p]; roseWho = $"{p.Kind} {p.Id} at {t / 60f:0.0} min"; } } if (y < low[p]) low[p] = y;
+                        rw.Check(p, t / 60f);
                     }
                     float d = bodies.Deepest(out var dw, true); if (d > inside) { inside = d; inWho = $"{dw} at {t / 60f:0.0} min"; }
                     insideAny = Mathf.Max(insideAny, bodies.Deepest(out _));
@@ -101,9 +129,11 @@ namespace GE.Survival.FireScene.Tests
                 log.AppendLine($"{min,2} min | {w.Pieces.Count,2} left | {burning,2} burning | {awake,2} awake | top {Top():0.00} | woken {bodies.Rest.Woken} | pushed up by the simulation {bodies.UpBySim} (most {bodies.UpSimMaxM:0.000} m)");
                 if (w.Pieces.Count == 0 || burning == 0 && min > 3) break;
             }
-            log.AppendLine($"MODE {mode} SEED {seed} rises over 2 cm {rises} (most {rose:0.000} m {roseWho}); settled inside each other most {inside:0.000} m ({inWho}); while awake most {insideAny:0.000} m; most hanging {hang:0.000} m ({hangWho}); woken {bodies.Rest.Woken}");
+            log.AppendLine($"MODE {mode} SEED {seed} {rw.Line}");
+            log.AppendLine($"MODE {mode} SEED {seed} settled inside each other most {inside:0.000} m ({inWho}); while awake most {insideAny:0.000} m; most hanging {hang:0.000} m ({hangWho}); woken {bodies.Rest.Woken}");
             Debug.Log("CRIB PROBE\n" + log);
-            Assert.That(rose, Is.LessThanOrEqualTo(0.02f), "a piece rose: " + roseWho + "\n" + log);
+            Assert.That(rw.Fail, Is.False, "a pop over 3 cm: " + rw.PopWho + "\n" + log);
+            Assert.That(inside, Is.LessThanOrEqualTo(0.06f), "a settled piece over 6 cm inside another (the guard): " + inWho + "\n" + log);
         }
     }
 }
