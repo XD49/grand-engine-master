@@ -289,7 +289,8 @@ namespace GE.Survival.Hold.EditorTools
             yield return AimAt(bare, 0.4f);
             float drift = Vector3.Distance(before, tg.transform.position);
             // the poke: the aim swept from 12 cm short of the branch to 50 cm past it, along the ground
-            var from = OnGround(mid + side * 0.12f); var to = OnGround(mid - side * 0.5f);
+            // aimed at the branch's own height (its axis), so the tip meets its side and does not ride over it
+            var from = OnGround(mid + side * 0.12f); var to = OnGround(mid - side * 0.5f); from.y += tg.RadiusM - 0.02f; to.y += tg.RadiusM - 0.02f;
             yield return AimAt(from, 0.5f);
             float tipNear = 99f; var at0 = tg.transform.position; int woke0 = R.PokedWoken;
             doing = "sweep the aim through the branch: the tip shoves it";
@@ -650,20 +651,26 @@ namespace GE.Survival.Hold.EditorTools
             if (!R.HasGhost) { Expect(false, $"wheel: a ghost under the {p.Kind} ({R.NoGhostWhy})"); yield break; }
             // the aimed line (the held piece turned by the wheel) against the ghost's line: equal when free, within SnapDeg when squared
             float Aimed() { var a = Quaternion.Euler(0f, R.SetDownYawDeg, 0f) * p.Axis; return Mathf.Repeat(Mathf.Atan2(a.x, a.z) * Mathf.Rad2Deg, 180f); }
-            int bad = 0, free = 0, snapped = 0, none = 0; float worstFree = 0f, worstSnap = 0f;
+            int bad = 0, free = 0, snapped = 0, none = 0, falls = 0, hops = 0; float worstFree = 0f, worstSnap = 0f, lastSq = float.NaN; bool grabFall = false;
             void Check(string what)
             {
-                if (!R.HasGhost) { none++; Log($"  wheel {what}: set-down yaw {R.SetDownYawDeg:+0;-0} deg, aimed line {Aimed():0.0}, no ghost ({R.NoGhostWhy})"); return; }
+                if (!R.HasGhost)
+                {
+                    if (R.GhostFalls) { falls++; if (falls == 1) grabFall = true; } else none++; lastSq = float.NaN;
+                    Log($"  wheel {what}: set-down yaw {R.SetDownYawDeg:+0;-0} deg, aimed line {Aimed():0.0}, {(R.GhostFalls ? "dim ghost: it would fall" : "no ghost")} ({R.NoGhostWhy})"); return;
+                }
                 float a = Aimed(), g = GhostLine(), d = Mathf.Abs(LineDiff(a, g));
+                if (R.GhostSnapped) { if (!float.IsNaN(lastSq) && Mathf.Abs(LineDiff(lastSq, g)) > 0.5f && Mathf.Abs(LineDiff(lastSq, Aimed())) <= HoldRig.SnapDeg) hops++; lastSq = g; } else lastSq = float.NaN;
                 if (R.GhostSnapped) { snapped++; worstSnap = Mathf.Max(worstSnap, d); if (d > SnapTol) bad++; } else { free++; worstFree = Mathf.Max(worstFree, d); if (d > 0.5f) bad++; }
                 Log($"  wheel {what}: set-down yaw {R.SetDownYawDeg:+0;-0} deg, aimed line {a:0.0}, ghost {g:0.0} ({(R.GhostSnapped ? "squared" : "as aimed")}, {d:0.0} deg apart)");
             }
             float a0 = Aimed(); Check("at the start");
             doing = "wheel: notch by notch through 90 deg";
-            for (int k = 0; k < 18; k++) { yield return Wheel(1); yield return Tick(2); Check($"+{k + 1}"); }
+            for (int k = 0; k < 18; k++) { yield return Wheel(1); yield return Tick(2); Check($"+{k + 1}"); if (grabFall) { grabFall = false; yield return FullGrab("07d_wheel_dim_ghost_would_fall"); } }
             float turned = LineDiff(a0, Aimed());
-            Log($"wheel: 18 notches turned the aimed line {turned:+0.0;-0.0} deg (want 90); {free} free, {snapped} squared, {none} with no ghost (that pose would not hold); free ghosts off the aim at most {worstFree:0.0} deg, squared at most {worstSnap:0.0} deg (window {HoldRig.SnapDeg})");
-            Expect(bad == 0 && Mathf.Abs(Mathf.Abs(turned) - 90f) < 1.5f && free > 0 && snapped > 0, "the wheel turns the set-down 5 deg a notch; the ghost follows it exactly, and snaps only within 7 deg");
+            Log($"wheel: 18 notches turned the aimed line {turned:+0.0;-0.0} deg (want 90); {free} free, {snapped} squared, {falls} with the dim ghost (that pose would fall), {none} with no ghost at all, {hops} hops to another squared line while the aim was still inside the first one's window; free ghosts off the aim at most {worstFree:0.0} deg, squared at most {worstSnap:0.0} deg (window {HoldRig.SnapDeg})");
+            Expect(none == 0 && hops == 0, "over the pile there is always a ghost (dim where it would fall), and a squared ghost never hops to another neighbour inside the window");
+            Expect(bad == 0 && Mathf.Abs(Mathf.Abs(turned) - 90f) < 1.5f && free > 0, "the wheel turns the set-down 5 deg a notch; the ghost follows it exactly, and snaps only within 7 deg (whether a square line lies in the 90 deg swept depends on how the pile fell; the next check wheels on until one does)");
             doing = "wheel: back to square";
             int n = 0; while (!R.GhostSnapped && n < 40) { yield return Wheel(1); yield return Tick(2); n++; }
             Expect(R.GhostSnapped, "the wheel reaches a squared set-down (inside the snap window)");
