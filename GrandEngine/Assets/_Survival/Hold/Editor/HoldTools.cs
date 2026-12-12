@@ -28,6 +28,10 @@ namespace GE.Survival.Hold.EditorTools
         // HOLD-B (Coder 3): the same take with Tab pressed first (mover B), stills to 2026-12-12_holdB, the editor left open
         static bool takeB, stayOpen;
         public static void TakeB() { takeB = true; stayOpen = true; Stills = "../reports/playtest/2026-12-12_holdB/"; Take(); }
+        // HOLD-FEEL 2: the camera only: the pitch table (before = the old boom, after = the bench's) and a clip of looking up and
+        // down three times fast and three times slow with each; stills to 2026-12-12_holdcam
+        static bool camOnly;
+        public static void CamSweep() { camOnly = true; Stills = "../reports/playtest/2026-12-12_holdcam/"; Take(); }
         const int Wd = 1280, Ht = 720, Band = 120;
 
         [MenuItem("Survival/Make HOLD-A scene Survival_Hold")]
@@ -323,6 +327,7 @@ namespace GE.Survival.Hold.EditorTools
             recording = true; frameN = 0; gameFrame = 0; captions.Clear(); Time.captureDeltaTime = 1f / 30f;
             if (takeB) { yield return Tap(Key.F3, "F3: debug on"); yield return Tap(Key.Tab, "Tab: override to mover B"); }
             wrongTakes = 0; Log($"bench ready: {r.Pieces.Count} pieces, mover {r.Mover.Name}, rest {(r.RuleRest ? "b (default)" : "a")}");
+            if (camOnly) { camOnly = false; yield return CamRun(); recording = false; doing = ""; yield break; }
             yield return FullGrab("00_bench");
 
             // 1. the light pieces: by the end (walk a circle), then by the middle and thrown with G
@@ -479,6 +484,63 @@ namespace GE.Survival.Hold.EditorTools
         }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
         static float maxRoll;
+
+        static IEnumerator CamRun()
+        {
+            var cam = R.One.Valley.Camera; var sens = cam.Settings.mouseSens;
+            var boom = new[] { ("before", HoldRig.OldBoom()), ("after", HoldRig.BenchBoom(cam.Settings)) };
+            foreach (var (name, b) in boom)
+            {
+                cam.Boom = b; var rows = new List<Vector3>();
+                Log($"camera {name}: boom from {b.fromDeg} to {b.fullDeg} deg, up {cam.Settings.up:0.00} -> {b.up:0.00} m, back {cam.Settings.back:0.00} -> {b.back:0.00} m, right {cam.Settings.right:0.00} -> {b.right:0.00} m, damped {b.smoothS:0.00} s");
+                Log("   pitch | camera: ahead  side  height | crosshair on the ground: ahead  side");
+                for (int pd = 0; pd <= 70; pd += 5)
+                {
+                    cam.Pitch = pd; yield return Idle(1.2f);
+                    var body = R.Player.transform.position; var inv = Quaternion.Inverse(Quaternion.Euler(0f, cam.Yaw, 0f));
+                    var rel = inv * (cam.transform.position - body); string g = "  (none within 60 m)";
+                    float best = 60f; Vector3 hitP = default; bool hit = false;
+                    foreach (var h in Physics.RaycastAll(cam.transform.position, cam.transform.forward, 60f, ~0, QueryTriggerInteraction.Ignore))
+                    { if (h.collider == R.Player.Controller || h.collider.name == "body keep-out" || h.distance >= best) continue; best = h.distance; hitP = h.point; hit = true; }
+                    if (hit) { var rp = inv * (hitP - body); g = $"{rp.z,6:0.00} {rp.x,5:+0.00;-0.00}"; }
+                    rows.Add(rel);
+                    Log($"   {pd,5} | {rel.z,13:+0.00;-0.00} {rel.x,5:+0.00;-0.00} {rel.y,7:0.00} | {g}");
+                    if (pd == 10 || pd == 35 || pd == 60) yield return FullGrab($"cam_{name}_{pd:00}deg");
+                }
+                float maxDy = 0f, maxDz = 0f, maxDx = 0f; int atY = 0, atZ = 0;
+                for (int k = 1; k < rows.Count; k++)
+                {
+                    float dy = Mathf.Abs(rows[k].y - rows[k - 1].y) / 5f, dz = Mathf.Abs(rows[k].z - rows[k - 1].z) / 5f, dx = Mathf.Abs(rows[k].x - rows[k - 1].x) / 5f;
+                    if (dy > maxDy) { maxDy = dy; atY = k * 5; } if (dz > maxDz) { maxDz = dz; atZ = k * 5; } maxDx = Mathf.Max(maxDx, dx);
+                }
+                Log($"   {name}: steepest change of height {maxDy * 100f:0.0} cm/deg (by {atY} deg), of distance {maxDz * 100f:0.0} cm/deg (by {atZ} deg), of side {maxDx * 100f:0.0} cm/deg");
+            }
+            // the clip: each boom, from 10 deg: three fast looks down to 60 and back (0.3 s each way), then three slow (1.5 s)
+            foreach (var (name, b) in boom)
+            {
+                cam.Boom = b; cam.Pitch = 10f; yield return Idle(1.0f);
+                foreach (var (speed, secs) in new[] { ("fast", 0.3f), ("slow", 1.5f) })
+                {
+                    float maxStep = 0f; var last = cam.transform.position - R.Player.transform.position;
+                    doing = $"camera {name}: look down to 60 deg and back up, three times {speed} ({secs} s each way)";
+                    for (int rep = 0; rep < 3; rep++)
+                        for (int dir = 1; dir >= -1; dir -= 2)
+                        {
+                            int n = Mathf.CeilToInt(secs * 30f); float per = 50f / n * dir;
+                            for (int k = 0; k < n; k++)
+                            {
+                                look += new Vector2(0f, -per / sens); yield return Tick();
+                                var now = cam.transform.position - R.Player.transform.position;
+                                // the camera's move a frame that is not the turn of the view about the pivot: what whips
+                                maxStep = Mathf.Max(maxStep, (now - last).magnitude); last = now;
+                            }
+                        }
+                    for (int k = 0; k < 20; k++) { yield return Tick(); var now = cam.transform.position - R.Player.transform.position; maxStep = Mathf.Max(maxStep, (now - last).magnitude); last = now; }
+                    Log($"camera {name}, three {speed} looks down and up: the camera moved at most {maxStep * 100f:0.0} cm in one frame ({maxStep * 30f:0.00} m/s)");
+                }
+            }
+            cam.Boom = HoldRig.BenchBoom(cam.Settings); doing = "";
+        }
 
         // HOLD-FEEL 1: shake = how much the held piece's speed and spin change from one frame to the next (a steady carry or drag
         // changes them a little; a jittery physics hold flips them every frame). RMS and max over the frames watched.

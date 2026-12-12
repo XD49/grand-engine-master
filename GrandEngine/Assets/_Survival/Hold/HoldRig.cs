@@ -135,7 +135,8 @@ namespace GE.Survival.Hold
             var cam = one.Valley.Camera; if (cam.Settings != null) { var cs = JsonUtility.FromJson<CameraSettings>(JsonUtility.ToJson(cam.Settings)); cs.right = CameraRight; cs.back = Mathf.Max(cs.back, CameraBack); cam.Settings = cs; }
             if (one.Dig) one.Dig.HideHud = true;
             if (one.Snow) one.Snow.SetHelp("");
-            Player.Place(StartAt, 0f); cam.ResetView(0f); cam.LookDownMin = 70f; cam.Boom = new LowBoom(); // FIRE2-GATE (Coder 4): the boom drops looking down lastHand = HandTarget(); haveHand = false;
+            Player.Place(StartAt, 0f); cam.ResetView(0f); cam.LookDownMin = 70f; cam.Boom = BenchBoom(cam.Settings); lastHand = HandTarget(); haveHand = false;
+            // (FIRE2-GATE, Coder 4: the boom drops looking down; HOLD-FEEL 2: the bench's own, gentler boom)
             // what F will take: the piece is lit and a small ball shows the grip; the rule pose a set-down goes to is a ghost
             markMat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = new Color(1f, 0.85f, 0.35f) };
             var gm = GameObject.CreatePrimitive(PrimitiveType.Sphere); gm.name = "grip mark"; Destroy(gm.GetComponent<Collider>()); gm.transform.SetParent(root, false);
@@ -170,6 +171,16 @@ namespace GE.Survival.Hold
         }
 
         public float CameraRight = 0.85f, CameraBack = 2.3f;
+        // HOLD-FEEL 2 (the director, 12-12: the low camera made him motion sick): the drop is spread from 10 to 60 deg with an
+        // eased curve (no visible start or end), half of the old drop in height and distance (1.8 -> 1.4 m up, 2.3 -> 1.6 m back;
+        // was 1.0 and 0.9 by 32 deg), the side as it was, and damped in time (0.25 s) so a fast look does not whip it
+        public static LowBoom OldBoom() => new LowBoom();
+        public static LowBoom BenchBoom(CameraSettings s)
+        {
+            float up = s != null ? s.up : 1.8f, back = s != null ? s.back : 2.3f, right = s != null ? s.right : 0.85f;
+            var o = new LowBoom();
+            return new LowBoom { fromDeg = 10f, fullDeg = 60f, up = Mathf.Lerp(up, o.up, 0.5f), back = Mathf.Lerp(back, o.back, 0.5f), right = o.right, smoothS = 0.25f };
+        }
         public const float KeepOutFromM = 0.5f;
         static Material Ghostly(Color c)
         {
