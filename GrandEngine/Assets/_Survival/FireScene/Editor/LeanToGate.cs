@@ -1,0 +1,173 @@
+using System.Collections;
+using System.Collections.Generic;
+using GE.Survival.Fire;
+using GE.Survival.FireScene.Build;
+using GE.Survival.One;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace GE.Survival.FireScene.EditorTools
+{
+    // LEAN-TO 1 gate (Coder 4, the Lead 12-13). Survival_Fire2 in Play, no keys (the build's own calls, the same ones F makes), stills +
+    // results.txt. Checkpoint 1: the ghost placed; the order rule (the ridge before the posts refused); a short post and a thin post
+    // refused (the slot stays open, the piece stays in the hands); two posts in (one trimmed: its off-cut on the ground); the ridge in
+    // (trimmed); 3 s on: the three pieces have not moved; a post taken out: the ridge comes down at rest (no launch).
+    //   Unity -projectPath . -executeMethod GE.Survival.FireScene.EditorTools.LeanToGate.RunAndQuit -logFile Logs/leanto.log
+    public static class LeanToGate
+    {
+        const string Dir = "../reports/playtest/2026-12-13_leanto/";
+        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, quit; static double t0; static int errors, fails;
+        static readonly List<string> results = new List<string>(); static string still; static string firstError = "";
+        static OneRig O => Object.FindAnyObjectByType<OneRig>();
+        static WoodFireRig R => Object.FindAnyObjectByType<WoodFireRig>();
+        static WoodFireRig rig; static BuildRig build; static float day; static Vector3 camAt, camLook; static bool camOn;
+
+        [MenuItem("Survival/LEAN-TO 1 gate")]
+        public static void Run()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogError("LEANTO: stop Play first"); return; }
+            running = true; errors = 0; fails = 0; firstError = ""; results.Clear(); still = null;
+            System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, "*.png")) System.IO.File.Delete(f);
+            System.IO.File.WriteAllText(Dir + "results.txt", $"LEAN-TO 1 gate {System.DateTime.Now:yyyy-MM-dd HH:mm}\n");
+            Application.logMessageReceived += OnLog;
+            EditorSceneManager.OpenScene("Assets/_Survival/Scenes/Survival_Fire2.unity");
+            PlayModeWindow.SetViewType(PlayModeWindow.PlayModeViewTypes.GameView);
+            PlayModeWindow.SetCustomRenderingResolution(1280, 720, "LeanTo 1280x720");
+            jobs.Clear(); jobs.Push(Gate()); t0 = EditorApplication.timeSinceStartup;
+            EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+        }
+        public static void RunAndQuit() { quit = true; Run(); }
+        static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) { errors++; if (firstError == "") firstError = msg + " | " + (stack ?? "").Split('\n')[0]; } }
+        static void Log(string s) { results.Add(s); Debug.Log("LEANTO " + s); try { System.IO.File.AppendAllText(Dir + "results.txt", s + "\n"); } catch (System.Exception) { } }
+        static void Expect(bool ok, string what) { Log((ok ? "OK   " : "NOT REACHED ") + what); if (!ok) fails++; }
+        static void Done(string why)
+        {
+            SideCam(false); running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureDeltaTime = 0f;
+            bool ok = errors == 0 && fails == 0 && why == "done";
+            Log($"done ({why}), errors {errors}{(errors > 0 ? " (first: " + firstError + ")" : "")}, not reached {fails}");
+            Debug.Log(ok ? "LEANTO PASSED" : "LEANTO FAILED");
+            EditorApplication.isPlaying = false;
+            if (quit) { quit = false; EditorApplication.delayCall += () => EditorApplication.Exit(ok ? 0 : 1); }
+        }
+        static void Step()
+        {
+            if (!running) return;
+            if (EditorApplication.timeSinceStartup - t0 > 900) { Done("timeout"); return; }
+            if (!EditorApplication.isPlaying) return;
+            try { while (jobs.Count > 0) { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) { jobs.Push(inner); continue; } break; } jobs.Pop(); } if (jobs.Count == 0) Done("done"); }
+            catch (System.Exception e) { Log("exception: " + e); Done("exception"); }
+        }
+        static void Keep() { var o = O; if (o && o.Clock != null) o.Clock.Set(day); }
+        static IEnumerator Frames(int n) { int f = Time.frameCount + n; while (Time.frameCount < f) { Keep(); yield return null; } }
+        static IEnumerator Seconds(float s) { float till = rig.SceneS + s; Time.captureDeltaTime = 1f / 50f; while (rig.SceneS < till) { Keep(); yield return null; } }
+
+        static void SideCam(bool on)
+        {
+            if (on == camOn) return; camOn = on;
+            if (on) UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += AimCam; else UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= AimCam;
+        }
+        static void AimCam(UnityEngine.Rendering.ScriptableRenderContext ctx, Camera cam) { if (cam == Camera.main) cam.transform.SetPositionAndRotation(camAt, Quaternion.LookRotation(camLook - camAt, Vector3.up)); }
+        static IEnumerator Shot(string name) { still = name; while (still != null) { Keep(); yield return null; } }
+        sealed class Grabber : MonoBehaviour
+        {
+            void OnEnable() => StartCoroutine(Loop());
+            IEnumerator Loop()
+            {
+                var w = new WaitForEndOfFrame();
+                while (true)
+                {
+                    yield return w; if (still == null) continue;
+                    var shot = ScreenCapture.CaptureScreenshotAsTexture(); if (!shot) continue;
+                    System.IO.File.WriteAllBytes(Dir + still + ".png", shot.EncodeToPNG()); Object.Destroy(shot); still = null;
+                }
+            }
+        }
+
+        // a piece into the hands (as if cut and hauled): thickness cm, length m
+        static WoodPiece Give(float cm, float len)
+        {
+            var at = O.Valley.Player.transform.position + Vector3.up; var p = rig.W.MakeOf(WoodFire.KindOf(cm), cm, len, 0.12f, at, at + Vector3.forward * len);
+            rig.W.Pieces.Add(p); p.Held = true; rig.Hands.Add(p); return p;
+        }
+        // the last piece in the hands put down out of the way
+        static void Drop()
+        {
+            var p = rig.Hands[rig.Hands.Count - 1]; rig.Hands.RemoveAt(rig.Hands.Count - 1);
+            var me = O.Valley.Player.transform; rig.PlaceAt(p, me.position - me.right * 1.5f + me.forward * 0.5f * rig.Hands.Count, me.forward);
+        }
+        static Slot SlotOf(LeanTo lt, SlotRole r, int n) { foreach (var s in lt.Slots) if (s.Role == r && n-- == 0) return s; return null; }
+        static WoodPiece PieceIn(Slot s) => (build.Hands as WoodFireHands).Piece(s.Piece);
+
+        static IEnumerator Gate()
+        {
+            float give = Time.realtimeSinceStartup + 120f; while ((!O || !O.Ready || !R || !R.Ready) && Time.realtimeSinceStartup < give) yield return null;
+            var o = O; rig = R; if (!o || !o.Ready || !rig || !rig.Ready) { Log("scene not ready"); fails++; yield break; }
+            rig.gameObject.AddComponent<Grabber>();
+            day = DayClock.DayS(o.DaySettings.clock) * 0.3f;
+            rig.Setup(); yield return Frames(5);
+            build = rig.GetComponent<BuildRig>(); give = Time.realtimeSinceStartup + 10f;
+            while ((!build || build.Hands == null || !build.Hands.Ready) && Time.realtimeSinceStartup < give) yield return null;
+            if (!build || build.Hands == null) { Log("no BuildRig on the wood fire rig"); fails++; yield break; }
+            rig.InputOn = false; yield return Frames(3);
+
+            // the ghost: behind the player (away from the camp), its back away from the player
+            var me = o.Valley.Player.transform; var fwd = me.forward; fwd.y = 0f; fwd.Normalize();
+            var at = me.position - fwd * 3.2f; float yaw = Mathf.Atan2(-fwd.x, -fwd.z) * Mathf.Rad2Deg;
+            build.PlaceGhost(at, yaw); var lt = build.PlacePreview(); yield return Frames(3);
+            var side = Vector3.Cross(Vector3.up, lt.Back);
+            camLook = lt.Origin + Vector3.up * 0.9f + lt.Back * 0.5f; camAt = lt.Origin - lt.Back * 3.6f + side * 2.2f + Vector3.up * 1.7f; SideCam(true);
+            int rods0 = build.RodsShown;
+            Log($"ghost placed at {lt.Origin}, back toward {yaw:0} deg: {lt.Slots.Count} slots (posts {lt.Count(SlotRole.Post)}, ridge {lt.Count(SlotRole.Ridge)}, poles {lt.Count(SlotRole.Pole)}, cover {lt.Count(SlotRole.Cover)}), rods shown {rods0}");
+            Expect(lt.Slots.Count == 21 && rods0 == 21, "the ghost shows all 21 slots");
+            yield return Shot("01_ghost_placed");
+
+            Slot post0 = SlotOf(lt, SlotRole.Post, 0), post1 = SlotOf(lt, SlotRole.Post, 1), ridge = SlotOf(lt, SlotRole.Ridge, 0);
+            // the order rule: the ridge before the posts
+            Give(7f, 2.6f); bool rIn = build.TryFill(lt, ridge); var why0 = build.LastWhy; Drop();
+            // a short post, a thin post
+            Give(9f, 1.2f); bool sIn = build.TryFill(lt, post0); var why1 = build.LastWhy; bool stillHeld = rig.Hands.Count == 1; yield return Frames(2);
+            yield return Shot("02_short_post_refused"); Drop();
+            Give(5f, 1.6f); bool tIn = build.TryFill(lt, post0); var why2 = build.LastWhy; Drop();
+            Log($"refused: the ridge before the posts {(!rIn ? why0.ToString() : "TAKEN")}; a 1.2 m post {(!sIn ? why1.ToString() : "TAKEN")} (still in the hands {stillHeld}); a 5 cm post {(!tIn ? why2.ToString() : "TAKEN")}; refusals {build.Refusals}");
+            Expect(!rIn && why0 == LeanTo.Why.NotYet && !sIn && why1 == LeanTo.Why.TooShort && stillHeld && !tIn && why2 == LeanTo.Why.TooThin && post0.Open && ridge.Open,
+                "the ridge waits for the posts; too short and too thin are refused, the slot stays open, the piece stays in the hands");
+
+            // two posts: a 1.6 m one (trimmed to 1.4, a 0.2 m off-cut drops) and a 1.43 m one (in as it is)
+            int n0 = rig.W.Pieces.Count; Give(9f, 1.6f); bool p0 = build.TryFill(lt, post0); var off = (build.Hands as WoodFireHands).LastOffCut;
+            Give(10f, 1.43f); bool p1 = build.TryFill(lt, post1); var off1 = (build.Hands as WoodFireHands).LastOffCut;
+            var a = PieceIn(post0); var b = PieceIn(post1);
+            Log($"posts: in {p0} / {p1}; lengths {(a != null ? a.Len : -1):0.00} / {(b != null ? b.Len : -1):0.00} m; off-cut {(off != null ? $"{off.Len:0.00} m {off.Cm:0} cm on the ground (held {off.Held}, fixed {off.Fixed})" : "none")}, second {(off1 != null ? "made" : "none")}; fixed {a?.Fixed} / {b?.Fixed}; post tops {a?.B.y:0.00} / {b?.B.y:0.00}");
+            Expect(p0 && p1 && a != null && Mathf.Abs(a.Len - 1.4f) < 0.005f && off != null && Mathf.Abs(off.Len - 0.2f) < 0.005f && !off.Held && !off.Fixed && off1 == null && a.Fixed && b.Fixed,
+                "two posts in: the long one trimmed to 1.4 m, its 0.2 m off-cut on the ground as wood; the near-length one in as it is");
+            yield return Frames(3); yield return Shot("03_two_posts");
+
+            // the ridge: 2.6 m, trimmed to 2.4
+            Give(7f, 2.6f); bool rr = build.TryFill(lt, ridge); var rp = PieceIn(ridge); var roff = (build.Hands as WoodFireHands).LastOffCut;
+            Log($"ridge: in {rr}, {(rp != null ? rp.Len : -1):0.00} m, off-cut {(roff != null ? roff.Len : -1):0.00} m; poles now offered {lt.Allowed(SlotOf(lt, SlotRole.Pole, 0))}; rods shown {build.RodsShown}");
+            Expect(rr && rp != null && Mathf.Abs(rp.Len - 2.4f) < 0.005f && roff != null && Mathf.Abs(roff.Len - 0.2f) < 0.005f && lt.Allowed(SlotOf(lt, SlotRole.Pole, 0)) && build.RodsShown == 18,
+                "the ridge in (trimmed to 2.4 m); the poles are offered next; 18 rods left");
+            yield return Frames(3); yield return Shot("04_posts_and_ridge");
+            camAt = lt.Origin - lt.Back * 2.6f - side * 2.6f + Vector3.up * 1.2f; yield return Frames(2); yield return Shot("05_posts_and_ridge_other_side");
+
+            // 3 s on: the structure's pieces have not moved (held by rule), F would not take them (the crosshair skips them)
+            var s0 = new[] { a.A, a.B, b.A, b.B, rp.A, rp.B }; yield return Seconds(3f);
+            var s1 = new[] { a.A, a.B, b.A, b.B, rp.A, rp.B }; float moved = 0f; for (int k = 0; k < 6; k++) moved = Mathf.Max(moved, Vector3.Distance(s0[k], s1[k]));
+            Log($"held by rule: the most any end moved in 3 s {moved * 1000f:0.0} mm; awake bodies {rig.Bodies.AwakeN}");
+            Expect(moved < 0.001f, "the posts and the ridge stay where they were put");
+
+            // a post out (as if burnt): the ridge comes down as loose wood at rest, no launch
+            var watch = new List<WoodPiece>(rig.W.Pieces); var last = new Dictionary<WoodPiece, Vector3>(); foreach (var p in watch) last[p] = p.Mid;
+            // (the loosened ridge is put down at rest where it is: that one move is not counted, only what moves after it)
+            build.Remove(lt, post0); float fast = 0f; string who = "-"; yield return Frames(2); foreach (var p in watch) last[p] = p.Mid;
+            for (int f = 0; f < 150; f++)
+            {
+                yield return null; Keep(); float dt = Mathf.Max(1e-4f, Time.deltaTime);
+                foreach (var p in watch) { if (!last.ContainsKey(p)) continue; float v = Vector3.Distance(p.Mid, last[p]) / dt; if (v > fast) { fast = v; who = p.Kind + " " + p.Len.ToString("0.0"); } last[p] = p.Mid; }
+            }
+            Log($"a post out: ridge slot open {ridge.Open}, ridge fixed {rp.Fixed}, ridge at y {rp.Mid.y:0.00} (ground {o.Valley.Ground.SurfaceHeight(rp.Mid.x, rp.Mid.z):0.00}); collapsed {build.Collapsed}; fastest piece over 3 s {fast:0.00} m/s ({who})");
+            Expect(ridge.Open && !rp.Fixed && rp.Mid.y < 0.5f + o.Valley.Ground.SurfaceHeight(rp.Mid.x, rp.Mid.z) && fast < 2f, "a post out: the ridge comes down as loose wood, nothing launched");
+            yield return Shot("06_post_out_ridge_down");
+        }
+    }
+}

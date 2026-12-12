@@ -1,0 +1,150 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GE.Survival.FireScene.Build
+{
+    // LEAN-TO 1 (the director 12-13): a structure is a ghost you place, then fill piece by piece with wood you cut and hauled. Each slot
+    // takes any piece at least as long and as thick as it needs (a longer one is trimmed, the off-cut drops); too short is refused.
+    // Pieces in a filled structure are held by rule (fixed), but stay real wood: they burn, and a burnt piece leaves its slot.
+    public enum SlotRole { Post, Ridge, Pole, Cover }
+
+    public sealed class Slot
+    {
+        public SlotRole Role;
+        public Vector3 A, B;   // world: A the foot (the end on the ground or lower), B the other end
+        public float LenM;     // the length it wants (a longer piece is trimmed to this)
+        public float MinCm;    // the thinnest piece it takes, diameter
+        public int Piece = -1; // the piece in it (the hands' id), -1 open
+        public float RefusedAt = -99f;
+        public bool Open => Piece < 0;
+    }
+
+    // what the player holds, for the build: written once against this; Fire2's hands (WoodFireRig) now, the one-key carry (HoldRig)
+    // with the rig merge
+    public struct HeldWood { public int Id; public float LenM, Cm; public bool Hot; }
+    public interface IBuildHands
+    {
+        bool Ready { get; }
+        // the piece the hands would put in (the last one taken); false: nothing that can go in (empty hands, or dragging)
+        bool Offered(out HeldWood w);
+        bool HandsEmpty { get; }
+        // the offered piece goes into a slot from a to b, held by rule, trimmed to lenM (the off-cut drops by the hands); its id
+        int Fill(Vector3 a, Vector3 b, float lenM);
+        // still in the world and not ash
+        bool Alive(int id);
+        // out of the structure: loose wood again, put down at rest where it is (no launch)
+        void Loosen(int id);
+        // the hands' own keys skip this frame (the build used F)
+        void SkipKeysThisFrame();
+        // the world was set up again (the pieces are new): the structures go
+        int World { get; }
+    }
+
+    // LEAN-TO 1 as data: 2 posts 1.4 m, a ridge 2.4 m across them, 6 poles 2.2 m leaned from the ridge to the ground behind, 12 cover
+    // branches 1 m across the poles (the Lead's counts 12-13). Local frame: x across the opening, y up, z back (the opening at z 0).
+    public sealed class LeanTo
+    {
+        public const float PostLen = 1.4f, PostCm = 8f, PostX = 1.1f;
+        public const float RidgeLen = 2.4f, RidgeCm = 6f, RidgeR = 0.04f;
+        public const int PoleN = 6; public const float PoleLen = 2.2f, PoleCm = 4f, PoleR = 0.03f, PoleOverM = 0.2f, PoleSpanX = 1.0f;
+        public const int CoverRows = 4, CoverPerRow = 3; public const float CoverLen = 1.0f, CoverCm = 2f, CoverR = 0.02f;
+        // the wall (wind) turns on with this many poles in; the cover is offered from this many
+        public const int WallFromPoles = 4, CoverFromPoles = 3;
+        public const float LenSlackM = 0.01f, CmSlack = 0.25f;
+
+        public readonly List<Slot> Slots = new List<Slot>();
+        public Vector3 Origin { get; private set; }
+        public float YawDeg { get; private set; }
+        public Vector3 Across => Quaternion.Euler(0f, YawDeg, 0f) * Vector3.right;
+        public Vector3 Back => Quaternion.Euler(0f, YawDeg, 0f) * Vector3.forward;
+
+        // origin: the middle of the opening on the ground; yaw: the way the back faces (deg); ground(x, z): the ground's height
+        public LeanTo(Vector3 origin, float yawDeg, System.Func<float, float, float> ground) { Layout(origin, yawDeg, ground); }
+
+        public void Layout(Vector3 origin, float yawDeg, System.Func<float, float, float> ground)
+        {
+            Origin = origin; YawDeg = yawDeg; var rot = Quaternion.Euler(0f, yawDeg, 0f); float y0 = origin.y;
+            Vector3 W(float x, float y, float z) => origin + rot * new Vector3(x, y, z);
+            Vector3 OnGround(Vector3 p) { p.y = ground != null ? ground(p.x, p.z) : y0; return p; }
+            var old = new List<Slot>(Slots); Slots.Clear();
+            // posts: their foot on the ground, the top at the opening's ground + PostLen
+            for (int s = -1; s <= 1; s += 2) { var foot = OnGround(W(s * PostX, 0f, 0f)); Slots.Add(new Slot { Role = SlotRole.Post, A = foot, B = new Vector3(foot.x, y0 + PostLen, foot.z), LenM = PostLen, MinCm = PostCm }); }
+            // the ridge across the post tops
+            Slots.Add(new Slot { Role = SlotRole.Ridge, A = W(-RidgeLen * 0.5f, PostLen + RidgeR, 0f), B = W(RidgeLen * 0.5f, PostLen + RidgeR, 0f), LenM = RidgeLen, MinCm = RidgeCm });
+            // the poles: the foot on the ground behind, resting on the ridge, PoleOverM past it in front
+            float topY = PostLen + 2f * RidgeR + PoleR, rest = PoleLen - PoleOverM, back = Mathf.Sqrt(Mathf.Max(0.01f, rest * rest - topY * topY));
+            for (int k = 0; k < PoleN; k++)
+            {
+                float x = Mathf.Lerp(-PoleSpanX, PoleSpanX, k / (float)(PoleN - 1));
+                var foot = OnGround(W(x, 0f, back)); var top = W(x, topY, 0f); var d = (top - foot).normalized;
+                Slots.Add(new Slot { Role = SlotRole.Pole, A = foot, B = foot + d * PoleLen, LenM = PoleLen, MinCm = PoleCm });
+            }
+            // the cover: rows across the poles, on their top side
+            for (int r = 0; r < CoverRows; r++)
+            {
+                float t = (r + 0.5f) / CoverRows;
+                for (int c = 0; c < CoverPerRow; c++)
+                {
+                    float x = (c - (CoverPerRow - 1) * 0.5f) * 0.85f;
+                    var foot = W(x, 0f, back); var top = W(x, topY, 0f); var d = (top - foot).normalized; var n = Vector3.Cross(Across, d).normalized; if (n.y < 0f) n = -n;
+                    var mid = Vector3.Lerp(foot, top, t) + n * (PoleR + CoverR); var h = Across * (CoverLen * 0.5f);
+                    Slots.Add(new Slot { Role = SlotRole.Cover, A = mid - h, B = mid + h, LenM = CoverLen, MinCm = CoverCm });
+                }
+            }
+            for (int k = 0; k < old.Count && k < Slots.Count; k++) { Slots[k].Piece = old[k].Piece; Slots[k].RefusedAt = old[k].RefusedAt; }
+        }
+
+        public int Filled(SlotRole r) { int n = 0; foreach (var s in Slots) if (s.Role == r && !s.Open) n++; return n; }
+        public int Count(SlotRole r) { int n = 0; foreach (var s in Slots) if (s.Role == r) n++; return n; }
+        public bool Done { get { foreach (var s in Slots) if (s.Open) return false; return true; } }
+        public bool WallOn => Filled(SlotRole.Post) == 2 && Filled(SlotRole.Ridge) == 1 && Filled(SlotRole.Pole) >= WallFromPoles;
+
+        // the order rule: posts first, the ridge on both posts, poles on the ridge, the cover from CoverFromPoles poles
+        public bool Allowed(Slot s)
+        {
+            if (!s.Open) return false;
+            switch (s.Role)
+            {
+                case SlotRole.Post: return true;
+                case SlotRole.Ridge: return Filled(SlotRole.Post) == 2;
+                case SlotRole.Pole: return Filled(SlotRole.Ridge) == 1;
+                default: return Filled(SlotRole.Pole) >= CoverFromPoles;
+            }
+        }
+        // a piece fits a slot: at least as long and as thick (a hair of slack for the cut's rounding)
+        public static bool Fits(Slot s, float lenM, float cm) => lenM >= s.LenM - LenSlackM && cm >= s.MinCm - CmSlack;
+        public enum Why { Fits, TooShort, TooThin, Hot, NotYet, Full }
+        public Why Check(Slot s, HeldWood w)
+        {
+            if (!s.Open) return Why.Full;
+            if (!Allowed(s)) return Why.NotYet;
+            if (w.Hot) return Why.Hot;
+            if (w.LenM < s.LenM - LenSlackM) return Why.TooShort;
+            if (w.Cm < s.MinCm - CmSlack) return Why.TooThin;
+            return Why.Fits;
+        }
+
+        // what has to come out when a slot empties (the collapse rule): a post gone drops the ridge, the poles and the cover; the ridge
+        // gone drops the poles and the cover; under CoverFromPoles poles the cover drops. Returns the slots to empty now
+        public List<Slot> Unsupported()
+        {
+            var o = new List<Slot>();
+            bool posts = Filled(SlotRole.Post) == 2, ridge = posts && Filled(SlotRole.Ridge) == 1, cover = ridge && Filled(SlotRole.Pole) >= CoverFromPoles;
+            foreach (var s in Slots)
+            {
+                if (s.Open) continue;
+                if (s.Role == SlotRole.Ridge && !posts) o.Add(s);
+                else if (s.Role == SlotRole.Pole && !ridge) o.Add(s);
+                else if (s.Role == SlotRole.Cover && !cover) o.Add(s);
+            }
+            return o;
+        }
+
+        // the open slots near a point (the cut guide): length and thinnest diameter
+        public void Needed(Vector3 near, float radiusM, List<(float lenM, float minCm)> into)
+        {
+            if (Vector3.Distance(new Vector3(near.x, 0f, near.z), new Vector3(Origin.x, 0f, Origin.z)) > radiusM) return;
+            foreach (var s in Slots) if (s.Open) into.Add((s.LenM, s.MinCm));
+        }
+    }
+}
