@@ -28,7 +28,8 @@ namespace GE.Survival.FireScene
         public bool Held => HeldNow;
         public Vector3 Pos => (P.A + P.B) * 0.5f;
         public bool Awake => Rb && !Rb.isKinematic && !HeldNow;
-        public void Settle() { if (HeldNow || !Rb) return; Owner.PoseFromModel(this); Rb.isKinematic = false; Rb.WakeUp(); QuietS = 0f; AwakeS = 0f; }
+        // a piece with any part under the snow is held by it (buried by snowfall or drift): it stays until dug free
+        public void Settle() { if (HeldNow || !Rb || (Rb.isKinematic && Owner.Buried(this))) return; Owner.PoseFromModel(this); Rb.isKinematic = false; Rb.WakeUp(); QuietS = 0f; AwakeS = 0f; }
         public void Lift(float dy) { P.A.y += dy; P.B.y += dy; P.Layout(); Owner.PoseFromModel(this); }
         public float GapBelow(float max) => Owner.GapBelow(this, max);
     }
@@ -55,7 +56,7 @@ namespace GE.Survival.FireScene
         public WoodBodies(WoodFire w, Func<float, float, float> floor, Func<WoodPiece> dragged)
         {
             this.w = w; this.floor = floor; this.dragged = dragged;
-            Rest = new RestRule<WoodBody>(List, floor);
+            Rest = new RestRule<WoodBody>(List, floor) { Bury = true };
         }
         void Make()
         {
@@ -227,6 +228,13 @@ namespace GE.Survival.FireScene
             if (dv.sqrMagnitude > 0f) rb.AddForceAtPosition(dv * rb.mass * 0.5f, at, ForceMode.Impulse);
         }
 
+        // any (unburned) segment's underside more than 1 cm under the snow top
+        public bool Buried(WoodBody b)
+        {
+            var p = b.P;
+            for (int i = 0; i < p.S.Length; i++) { if (p.S[i].S == SegState.Ash) continue; var c = p.S[i].At; if (c.y - WoodFireRig.VisR(p, i) < floor(c.x, c.z) - RestRule<WoodBody>.BuriedM) return true; }
+            return false;
+        }
         // how far a piece is above what holds it: the snow top, or the nearest wood under it (the proof's float check), m
         public float GapBelow(WoodBody b, float max)
         {

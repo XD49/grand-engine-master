@@ -33,12 +33,28 @@ namespace GE.Survival.Core.Tests
             Assert.AreEqual(1, p.Settles); Assert.AreEqual(1, r.Woken);
         }
         [Test]
-        public void GroundRisenLiftsItOutFirst()
+        public void BenchGroundRisenIntoItWakesIt()
         {
             floorY = 0f; var p = Lying(0f); var l = new List<Fake> { p }; var r = Rule(l);
             r.Step(); floorY = 0.08f; r.MarkBox(-1f, -1f, 1f, 1f); r.Step();
-            Assert.AreEqual(1, r.Lifted); Assert.AreEqual(1, p.Settles);
-            Assert.GreaterOrEqual(p.A.y - p.RadiusM, floorY);
+            Assert.AreEqual(1, p.Settles); Assert.AreEqual(0.05f, p.A.y, 1e-5f, "not moved by the rule");
+        }
+        [Test]
+        public void Fire2SnowBuildingUpBuriesIt()
+        {
+            floorY = 0f; var p = Lying(0f); var l = new List<Fake> { p }; var r = Rule(l); r.Bury = true;
+            r.Step(); floorY = 0.15f; r.MarkBox(-1f, -1f, 1f, 1f); r.Step();
+            Assert.AreEqual(0, p.Settles); Assert.AreEqual(0.05f, p.A.y, 1e-5f);
+        }
+        [Test]
+        public void Fire2BuriedPieceStaysTillDugFreeThenDrops()
+        {
+            floorY = 0f; var p = Lying(0f); var l = new List<Fake> { p }; var r = Rule(l); r.Bury = true;
+            r.Step(); floorY = 0.15f; r.MarkBox(-1f, -1f, 1f, 1f); r.Step();
+            floorY = 0.03f; r.MarkBox(-1f, -1f, 1f, 1f); r.Step();
+            Assert.AreEqual(0, p.Settles, "still under the snow: held");
+            floorY = -0.1f; r.MarkBox(-1f, -1f, 1f, 1f); r.Step();
+            Assert.AreEqual(1, p.Settles, "dug free and the snow under it gone: drops");
         }
         [Test]
         public void SmallChangeOrOutsideTheBoxLeavesItFrozen()

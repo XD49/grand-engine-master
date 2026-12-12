@@ -19,8 +19,9 @@ namespace GE.Survival.FireScene.EditorTools
     //     with and without the 100 (the bodies draw nothing: the count is the wood's own cylinders).
     //   3 dig: a log on deep snow, the snow under its middle scooped out (the shovel's own Scoop): it drops, settles and is frozen
     //     again on what is left. Stills before / after.
-    //   4 snow rises: snow piled under a frozen log (and pressed): it is lifted onto the new top, never inside it (the packed-snow
-    //     fall-through).
+    //   4 bury: snow piled over a frozen log leaves it where it lies and covers it (scooped out after: held while under the snow);
+    //     a log put down on pressed snow rests on the top, never in it (the packed-snow fall-through).
+    //   5 slope: a log (across) and a stick (along) put down on a ~20 degree snow ramp: where they stop, any creep in 30 s after.
     //   unity command --project-path . script eval "GE.Survival.FireScene.EditorTools.Fire2RestGate.Run(); 1"
     public static class Fire2RestGate
     {
@@ -31,7 +32,7 @@ namespace GE.Survival.FireScene.EditorTools
         static WoodFireRig R => Object.FindAnyObjectByType<WoodFireRig>();
         static WoodFireRig rig; static float day;
 
-        [MenuItem("Survival/FIRE2-REST gate (crib, cost, dig, snow)")]
+        [MenuItem("Survival/FIRE2-REST gate (crib, cost, dig, bury, slope)")]
         public static void Run()
         {
             if (EditorApplication.isPlaying) { Debug.LogError("FIRE2REST: stop Play first"); return; }
@@ -79,6 +80,7 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Cost();
             yield return Dig();
             yield return Rise();
+            yield return Slope();
             rig.InputOn = true; rig.Setup();
         }
 
@@ -221,20 +223,60 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Shot("06_dig_after");
         }
 
-        // ---- 4: snow put / pressed under a frozen log (the packed-snow fall-through) ----
+        // ---- 4: snow over a lying log buries it; a log put down on packed snow rests on top ----
         static IEnumerator Rise()
         {
             rig.Setup(); yield return Frames(5);
             var o = O; var f = o.Snow.Field; var at = Away(5f) + Vector3.right * 2f; at = Ground(at);
             var log = Put("log", at, Vector3.forward); yield return Settled();
-            var b = rig.Bodies.Of(log); float y0 = log.Mid.y; int lift0 = rig.Bodies.Rest.Lifted;
-            f.Pile(at.x, at.z, 0.6f, 0.12f); yield return Frames(2); yield return Settled();
-            float top = o.Valley.Ground.SurfaceHeight(log.Mid.x, log.Mid.z), bottom = log.Mid.y - WoodFireRig.VisR(log);
-            Log($"rise: snow piled under a log: the top rose {top - at.y:0.000} m; lifted {rig.Bodies.Rest.Lifted - lift0}; its bottom {bottom - top:+0.000;-0.000} m from the new top (never under); frozen {b.Frozen}");
-            var tr = new TrackSettings(); for (int k = 0; k < 4; k++) { f.Press(tr, at.x + (k - 1.5f) * 0.2f, at.z); yield return Frames(2); }
-            yield return Settled(); top = o.Valley.Ground.SurfaceHeight(log.Mid.x, log.Mid.z); bottom = log.Mid.y - WoodFireRig.VisR(log);
-            Log($"rise: the snow pressed: its bottom {bottom - top:+0.000;-0.000} m from the top, gap {b.GapBelow(1f):0.000}, frozen {b.Frozen}");
-            Log($"rise: {(bottom - top > -0.01f && b.GapBelow(1f) < 0.02f && b.Frozen ? "PASS" : "FAIL")}");
+            var b = rig.Bodies.Of(log); float y0 = log.Mid.y; int woke0 = rig.Bodies.Rest.Woken;
+            // snow piled over it (as a drift or a night's fall would): it keeps its height, the snow rises over it
+            for (int k = 0; k < 4; k++) { f.Pile(at.x, at.z, 0.7f, 0.08f); yield return Frames(2); }
+            yield return Settled();
+            float top = o.Valley.Ground.SurfaceHeight(log.Mid.x, log.Mid.z), bottom = log.Mid.y - WoodFireRig.VisR(log), lid = log.Mid.y + WoodFireRig.VisR(log);
+            bool kept = Mathf.Abs(log.Mid.y - y0) < 0.002f;
+            Log($"bury: snow piled over a log: it moved {log.Mid.y - y0:+0.000;-0.000} m; the snow top {top - bottom:0.000} m over its underside ({(top >= lid ? "covered" : "part covered")}); woken {rig.Bodies.Rest.Woken - woke0}, held by the snow {rig.Bodies.Rest.HeldBySnow}; frozen {b.Frozen}");
+            Log($"bury: {(kept && top > bottom + 0.02f && b.Frozen ? "PASS" : "FAIL")}");
+            yield return Look(at, 1.8f, 30f); yield return Shot("07_buried_log");
+            // dug out: the snow scooped off it, then from under it: it stays while any part is under the snow, drops once free
+            for (int k = 0; k < 6; k++) { f.Scoop(at.x, at.z, 0.5f, 0.6f); yield return Frames(2); }
+            yield return Settled();
+            Log($"bury: scooped out: the snow top now {o.Valley.Ground.SurfaceHeight(at.x, at.z) - bottom:+0.000;-0.000} m against its old underside; it moved {log.Mid.y - y0:+0.000;-0.000} m; frozen {b.Frozen}, gap {b.GapBelow(1f):0.000}, buried {rig.Bodies.Buried(b)}");
+            yield return Shot("08_dug_out");
+            // a log put down on pressed (packed) snow: it rests on the top, never in it
+            var at2 = Ground(at + Vector3.right * 1.5f); f.Pile(at2.x, at2.z, 0.6f, 0.15f); yield return Frames(2);
+            var tr = new TrackSettings(); for (int k = 0; k < 6; k++) { f.Press(tr, at2.x + (k - 2.5f) * 0.12f, at2.z); yield return Frames(1); }
+            at2 = Ground(at2); var log2 = Put("log", at2, Vector3.forward); var b2 = rig.Bodies.Of(log2); yield return Settled();
+            float t2 = o.Valley.Ground.SurfaceHeight(log2.Mid.x, log2.Mid.z), u2 = log2.Mid.y - WoodFireRig.VisR(log2);
+            Log($"packed: a log put down on pressed snow: its underside {u2 - t2:+0.000;-0.000} m from the top; gap {b2.GapBelow(1f):0.000}; frozen {b2.Frozen}");
+            Log($"packed: {(u2 - t2 > -0.01f && b2.GapBelow(1f) < 0.02f && b2.Frozen ? "PASS" : "FAIL")}");
+        }
+
+        // ---- 5: a log and a stick put down on a ~20 degree snow slope: where they stop, do they creep after ----
+        static IEnumerator Slope()
+        {
+            rig.Setup(); yield return Frames(5);
+            var o = O; var gd = o.Valley.Ground; var at = Ground(Away(7f));
+            // a snow ramp up along +x: 3 m long, rising tan 20 = 0.36 m a metre, 2 m wide (snow added per ground point)
+            float tan = Mathf.Tan(20f * Mathf.Deg2Rad), baseY = at.y;
+            gd.Nearest(at.x - 1.5f, at.z - 1f, out int i0, out int j0); gd.Nearest(at.x + 1.5f, at.z + 1f, out int i1, out int j1);
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
+            {
+                float x = gd.Origin.x + i * gd.Cell; float want = baseY + (x - (at.x - 1.5f)) * tan; float now = gd.SurfaceAt(i, j);
+                if (want > now) gd.AddSnow(i, j, want - now);
+            }
+            yield return Frames(3);
+            var a = Ground(at + Vector3.left * 0.2f + Vector3.back * 0.4f); var c = Ground(at + Vector3.right * 0.2f + Vector3.forward * 0.4f);
+            float slope = Mathf.Atan((Ground(at + Vector3.right * 0.5f).y - Ground(at - Vector3.right * 0.5f).y) / 1f) * Mathf.Rad2Deg;
+            // the log across the slope (it can roll), the stick along it (it can slide)
+            var log = Put("log", a, Vector3.forward); var stick = Put("stick", c, Vector3.right);
+            Vector3 l0 = log.Mid, s0 = stick.Mid; float t0 = rig.SceneS;
+            yield return Settled(15f);
+            Vector3 l1 = log.Mid, s1 = stick.Mid; float took = rig.SceneS - t0;
+            Log($"slope: {slope:0.0} deg of snow; settled in {took:0.0} s (awake left {rig.Bodies.AwakeN}): log moved {Vector3.Distance(l0, l1):0.00} m (down {l0.y - l1.y:0.00} m), stick {Vector3.Distance(s0, s1):0.00} m (down {s0.y - s1.y:0.00} m)");
+            yield return Look(at, 2.2f, 25f); yield return Shot("09_slope_stopped");
+            yield return SceneSeconds(30f);
+            Log($"slope: 30 s later: log crept {Vector3.Distance(l1, log.Mid):0.000} m, stick {Vector3.Distance(s1, stick.Mid):0.000} m; frozen {rig.Bodies.Of(log).Frozen} / {rig.Bodies.Of(stick).Frozen}; floor hits {rig.Bodies.FloorHits}");
         }
 
         static void EndOfFrame()

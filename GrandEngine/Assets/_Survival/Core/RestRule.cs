@@ -33,6 +33,10 @@ namespace GE.Survival.Core
         readonly IList<T> pieces;
         // the height a piece rests on at a point (the firm ground on the bench; the snow top in Fire2)
         public Func<float, float, float> Floor;
+        // Fire2 (the Lead 12-12): snow that builds up buries a frozen piece: ground risen under or over it leaves it where it lies
+        // (and a piece with any point buried is held by the snow: it wakes only once dug free). false (the bench): ground risen into
+        // it wakes it (the bench's own bake lift puts it on top)
+        public bool Bury;
         // a woken piece (the owner drops its own records of it: a glide, a pose)
         public Action<T> OnWake;
         public RestRule(IList<T> pieces, Func<float, float, float> floor) { this.pieces = pieces; Floor = floor; }
@@ -44,6 +48,9 @@ namespace GE.Survival.Core
         public int Woken { get; private set; }
         public int Checked { get; private set; }
         public int Lifted { get; private set; }
+        public int HeldBySnow { get; private set; }    // Bury: wakes the snow over a piece held back
+        public const float BuriedM = 0.01f;
+        public void CountLift() => Lifted++;
         public float Ms { get; private set; }
         public float MsMax { get; set; }
         public string LastWakeWhy { get; private set; } = "";
@@ -96,15 +103,16 @@ namespace GE.Survival.Core
                     float r = p.RadiusM + 0.05f; var a = p.A; var b = p.B;
                     if (Mathf.Max(a.x, b.x) + r < bx0 || Mathf.Min(a.x, b.x) - r > bx1 || Mathf.Max(a.z, b.z) + r < bz0 || Mathf.Min(a.z, b.z) - r > bz1) continue;
                     Checked++; GapsUnder(p, gapNow);
-                    float rise = 0f; bool wake = false;
+                    bool wake = false, buried = false;
                     for (int k = 0; k < GapN; k++)
                     {
                         if (was[k] < 0.03f && gapNow[k] > was[k] + SupportGapM) wake = true;
-                        if (gapNow[k] < was[k] - SupportGapM) { wake = true; rise = Mathf.Max(rise, -gapNow[k]); }
+                        if (gapNow[k] < was[k] - SupportGapM) { if (Bury) buried = true; else wake = true; }
+                        if (Bury && gapNow[k] < -BuriedM) buried = true;
                     }
                     if (!wake) continue;
-                    if (rise > 0f) { p.Lift(rise + 0.005f); Lifted++; }
-                    Wake(p, rise > 0f ? "the ground rose under it (lifted out)" : "the ground under it changed");
+                    if (buried) { HeldBySnow++; continue; }
+                    Wake(p, "the ground under it changed");
                 }
             }
             // a woken piece that has moved 1 cm wakes what rests on it (again for every further cm), until it is frozen again
