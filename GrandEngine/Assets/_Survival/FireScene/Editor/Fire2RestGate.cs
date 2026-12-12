@@ -317,8 +317,10 @@ namespace GE.Survival.FireScene.EditorTools
             var b = rig.Bodies.Of(log); float y0 = log.Mid.y; int woke0 = rig.Bodies.Rest.Woken;
             Log($"dig: a branch on {depth:0.00} m of snow, frozen {b.Frozen}, its middle {y0 - at.y:+0.000;-0.000} m over the snow top, gap {b.GapBelow(1f):0.000}");
             yield return Look(at, 1.8f, 30f); yield return Shot("05_dig_before");
-            // the shovel's own scoop, three times under its middle
+            // the shovel's own scoop, three times under its middle and once under each end (PC1 run H: a hole only under the middle is
+            // narrower than the 1 m branch, which then rightly lies across it on its ends)
             for (int k = 0; k < 3; k++) { f.Scoop(at.x, at.z, 0.45f, 0.7f); yield return Frames(2); }
+            for (int e = -1; e <= 1; e += 2) { f.Scoop(at.x + e * 0.4f, at.z, 0.45f, 0.7f); yield return Frames(2); }
             float floorNow = o.Valley.Ground.SurfaceHeight(at.x, at.z); bool woke = rig.Bodies.Rest.Woken > woke0;
             yield return Settled();
             Log($"dig: snow under its middle now {f.DepthAt(at.x, at.z):0.00} m (floor down {at.y - floorNow:0.000} m); woken {woke} ({rig.Bodies.Rest.LastWakeWhy}); it dropped {y0 - log.Mid.y:0.000} m; frozen again {b.Frozen}; gap {b.GapBelow(1f):0.000}");
@@ -380,6 +382,9 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Look(at, 2.2f, 25f); yield return Shot("09_slope_stopped");
             yield return SceneSeconds(30f);
             Log($"slope: 30 s later: log crept {Vector3.Distance(l1, log.Mid):0.000} m, stick {Vector3.Distance(s1, stick.Mid):0.000} m; frozen {rig.Bodies.Of(log).Frozen} / {rig.Bodies.Of(stick).Frozen}; floor hits {rig.Bodies.FloorHits}");
+            float creep = Mathf.Max(Vector3.Distance(l1, log.Mid), Vector3.Distance(s1, stick.Mid)), sGap = Mathf.Max(rig.Bodies.Of(log).GapBelow(1f), rig.Bodies.Of(stick).GapBelow(1f));
+            bool slopeOk = rig.Bodies.Of(log).Frozen && rig.Bodies.Of(stick).Frozen && creep < 0.01f && sGap < 0.02f;
+            Log($"slope: {(slopeOk ? "PASS" : "FAIL")} (both stopped and frozen, crept under 1 cm in 30 s: {creep:0.000} m, resting on the snow: gap {sGap:0.000} m; how far they slid or rolled is logged, not judged)");
         }
 
         static void EndOfFrame()

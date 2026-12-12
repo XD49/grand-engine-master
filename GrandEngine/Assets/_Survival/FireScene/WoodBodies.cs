@@ -68,6 +68,8 @@ namespace GE.Survival.FireScene
         readonly List<Rigidbody> pads = new List<Rigidbody>(); int padsUsed;
         public int PadsMax { get; private set; }
         public const float PadNearM = 0.4f, LiftBelowM = 0.015f;
+        // loose snow takes wood a little: a pad's top this far under the snow top (under the 1.5 cm the lift rule allows)
+        public static float BedM = 0.008f;
         // where an awake piece went up in one physics step: by the simulation (pushed out of another, bounced) or by the floor rule
         public int UpBySim, UpByFloor; public float UpSimMaxM, UpFloorMaxM; public string UpWhy = "";
         readonly System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
@@ -255,12 +257,24 @@ namespace GE.Survival.FireScene
                 if (!b.Caps[i].enabled) continue;
                 var c = pos + ax * (-p.Len * 0.5f + (i + 0.5f) * seg); float f = floor(c.x, c.z);
                 if (c.y - b.CapR[i] - f > PadNearM) continue;
-                const float e = 0.1f;
-                var nrm = new Vector3(floor(c.x - e, c.z) - floor(c.x + e, c.z), 2f * e, floor(c.x, c.z - e) - floor(c.x, c.z + e)).normalized;
+                // PC1 run H (dig, packed): the pad's tilt along the piece from its own segment's ends, across it from the broad slope
+                // (25 cm each side: ruts and prints do not tip it); only as long as its own segment (one reaching over its neighbour's
+                // dug hole held it up); lowered until its top is nowhere above the snow under the segment's middle line (a pad tilted on
+                // a bowl's wall poked up out of the snow and lifted the wood)
+                var side = Vector3.Cross(Vector3.up, flat); float r = b.CapR[i], half = seg * 0.5f, ea = Mathf.Max(half, 0.05f), eb = 0.25f;
+                float sAlong = (floor(c.x + flat.x * ea, c.z + flat.z * ea) - floor(c.x - flat.x * ea, c.z - flat.z * ea)) / (2f * ea);
+                float sSide = (floor(c.x + side.x * eb, c.z + side.z * eb) - floor(c.x - side.x * eb, c.z - side.z * eb)) / (2f * eb);
+                var nrm = Vector3.Cross(flat + Vector3.up * sAlong, side + Vector3.up * sSide).normalized; if (nrm.y < 0f) nrm = -nrm;
+                float over = 0f;
+                for (int sa = -2; sa <= 2; sa++)
+                {
+                    var q = c + flat * (sa * half * 0.5f);
+                    over = Mathf.Max(over, f + sAlong * (sa * half * 0.5f) - floor(q.x, q.z));
+                }
                 var pad = Pad(); var t = pad.transform;
                 var rot = Quaternion.FromToRotation(Vector3.up, nrm) * Quaternion.LookRotation(flat, Vector3.up);
-                t.SetPositionAndRotation(new Vector3(c.x, f, c.z), rot); pad.position = t.position; pad.rotation = rot;
-                var box = (BoxCollider)pad.GetComponent<Collider>(); box.size = new Vector3(2f * b.CapR[i] + 0.3f, 0.4f, seg + 2f * b.CapR[i] + 0.2f); box.center = new Vector3(0f, -0.2f, 0f);
+                t.SetPositionAndRotation(new Vector3(c.x, f - over - BedM, c.z), rot); pad.position = t.position; pad.rotation = rot;
+                var box = (BoxCollider)pad.GetComponent<Collider>(); box.size = new Vector3(2f * r + 0.3f, 0.4f, seg + 0.01f); box.center = new Vector3(0f, -0.2f, 0f);
             }
         }
         // the deepest one piece's collider is inside another's (metres), measured on the colliders themselves (exact for the prisms)
@@ -352,6 +366,9 @@ namespace GE.Survival.FireScene
                 if (p.S[i].S == SegState.Ash) continue; var c = p.S[i].At;
                 g = Mathf.Min(g, c.y - WoodFireRig.VisR(p, i) - floor(c.x, c.z));
             }
+            // its two ends too: a straight piece over a dip (a dug bowl, a pressed print) rests on its ends, not on its middles
+            if (p.S[0].S != SegState.Ash) g = Mathf.Min(g, p.A.y - WoodFireRig.VisR(p, 0) - floor(p.A.x, p.A.z));
+            if (p.S[n - 1].S != SegState.Ash) g = Mathf.Min(g, p.B.y - WoodFireRig.VisR(p, n - 1) - floor(p.B.x, p.B.z));
             float my = b.Pos.y, r = b.RadiusM;
             foreach (var o in List)
             {
