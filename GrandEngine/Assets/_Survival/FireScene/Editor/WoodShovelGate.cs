@@ -16,6 +16,8 @@ namespace GE.Survival.FireScene.EditorTools
     {
         static bool shovelOnly;
         public static void RunShovel() { snowOnly = true; shovelOnly = true; Run(); } // leg 14 alone: the shovel at the fire (about 10 min)
+        static bool bankOnly;
+        public static void RunBankAndQuit() { bankOnly = true; RunShovelAndQuit(); } // 14c alone (bank and ring), then quit
         // (D) leg 14 from the command line (windowed): exits 0 on PASS, 1 on FAIL (errors or a leg not reached)
         public static void RunShovelAndQuit() { RunShovel(); UnityEditor.EditorApplication.update += QuitWhenDone; }
 
@@ -66,7 +68,7 @@ namespace GE.Survival.FireScene.EditorTools
         static IEnumerator ShovelLeg(WoodFireRig r)
         {
             var dig = O.Dig; Wind(0f); O.Snow.SetWeatherNow(WeatherKind.Calm); Wind(0f); yield return Ticks(5); yield return CalibratePitch();
-            foreach (var kind in new[] { "campfire", "pile", "embers" })
+            foreach (var kind in bankOnly ? new string[0] : new[] { "campfire", "pile", "embers" })
             {
                 r.Setup(); yield return Ticks(10); Wind(0f);
                 r.W.Pieces.RemoveAll(p => !p.Held && Vector2.Distance(Xz(p.Mid), Xz(r.CampAt)) < 1.3f);
@@ -97,7 +99,7 @@ namespace GE.Survival.FireScene.EditorTools
                 yield return SideStill(r, at, fwd, side, $"14a_{kind}_smothered", $"{kind} after {loads} loads + 60 s");
                 // dig it out with the REAL crosshair (no aim override): back at the stand, 2.2 m off; scoop the dome, throw it aside
                 LegEnd(); LegStart($"14a {kind} dug out with the real crosshair");
-                yield return Walk(at, 1.5f, 30f); Log($"14a {kind} dig-out from {Vector2.Distance(Xz(Body.position), Xz(at)):0.0} m"); int outLoads = 0;
+                yield return WalkRound(at, 2.2f, 30f); Log($"14a {kind} dig-out from {Vector2.Distance(Xz(Body.position), Xz(at)):0.0} m"); int outLoads = 0;
                 for (int k = 0; k < 12; k++)
                 {
                     var tg = at + side * ((k % 3) - 1) * 0.25f - fwd * 0.2f;
@@ -117,15 +119,48 @@ namespace GE.Survival.FireScene.EditorTools
         }
         static float Moved(List<WoodPiece> ps, Vector3 at) { float m = 0f; foreach (var p in ps) m = Mathf.Max(m, Vector2.Distance(Xz(p.Mid), Xz(at))); return m; }
 
+        // the player mover's own reading this frame (MoveBody, read by name: the gate does not reference the Move assembly)
+        static string MoverState()
+        {
+            var mb = Body.GetComponent("MoveBody"); if (!mb) return "no MoveBody";
+            var t = mb.GetType(); string F(string n) { var f = t.GetField(n); return f == null ? "?" : f.GetValue(mb) is float v ? v.ToString("0.00") : f.GetValue(mb).ToString(); }
+            return $"mover: slope {F("SlopeDeg")} deg, refused {F("Refused")}, scramble {F("Scramble")}, fall line {F("FallDeg")} deg, sliding {F("Sliding")}, loose {F("Loose")} m, speed share {F("SpeedShare")}, sink share {F("SinkShare")}";
+        }
+        // walk; held up: log what stops it, side-step 2.5 m (left, then right) round it and go on; STUCK only if still short
+        static IEnumerator WalkRound(Vector3 to, float within, float maxS)
+        {
+            for (int t = 0; t < 3; t++)
+            {
+                yield return Walk(to, within, maxS / 3f, false);
+                if (Vector2.Distance(Xz(Body.position), Xz(to)) <= within + 0.15f) yield break;
+                Log($"held up {Vector2.Distance(Xz(Body.position), Xz(to)):0.0} m short at {Body.position}: {Blocker(to)}");
+                var d = (Xz(to) - Xz(Body.position)).normalized; var sd = new Vector3(-d.y, 0f, d.x) * (t == 0 ? 2.5f : -5f);
+                yield return Walk(Body.position + sd, 0.4f, 6f, false);
+            }
+            yield return Walk(to, within, 10f);
+        }
+        // what the player's capsule meets going on toward p: the collider's name, its surface angle and height; the snow's own slope there
+        static string Blocker(Vector3 p)
+        {
+            var cc = Body.GetComponent<CharacterController>(); var c = Body.position + cc.center; float h = Mathf.Max(0f, cc.height * 0.5f - cc.radius);
+            var dir = Xz(p) - Xz(Body.position); var d3 = new Vector3(dir.x, 0f, dir.y).normalized;
+            string snowSlope = $"snow slope ahead {Mathf.Atan2(Surf(Body.position + d3 * 0.6f) - Surf(Body.position + d3 * 0.2f), 0.4f) * Mathf.Rad2Deg:0} deg";
+            string limits = $"controller slope {cc.slopeLimit:0} deg, step {cc.stepOffset:0.00} m, radius {cc.radius:0.00} m";
+            var hits = Physics.CapsuleCastAll(c - Vector3.up * h, c + Vector3.up * h, cc.radius * 0.95f, d3, 0.6f, ~0, QueryTriggerInteraction.Ignore);
+            var sb = new System.Text.StringBuilder();
+            foreach (var x in hits) { if (x.collider.transform.IsChildOf(Body)) continue; sb.Append($"{x.collider.name} ({x.collider.GetType().Name}) at {x.distance:0.00} m, face {Vector3.Angle(x.normal, Vector3.up):0} deg, {x.point.y - Body.position.y:0.00} m over the feet; "); }
+            return (sb.Length > 0 ? sb.ToString() : "no collider within 0.6 m; ") + snowSlope + "; " + limits + "; " + MoverState();
+        }
         // con 4: walk straight at the dome's middle from 3 m: does the walker climb onto it or stop at its foot?
         static IEnumerator WalkAtDome(WoodFireRig r, Vector3 at, Vector3 fwd, Vector3 side, string when)
         {
             var back = Body.position; var start = OnSnow(at - side * 3f); yield return Walk(start, 0.3f);
             float y0 = Body.position.y, top = Surf(at), best = 99f, yMax = y0;
             keys.Add(Key.W); for (int k = 0; k < 150; k++) { AimStep(new Vector3(at.x, Body.position.y + 0.2f, at.z), 6f); yield return Ticks(1); best = Mathf.Min(best, Vector2.Distance(Xz(Body.position), Xz(at))); yMax = Mathf.Max(yMax, Body.position.y); if (best < 0.25f) break; }
+            Log($"14b what stops it ({when}, W still held): {Blocker(at)}");
             keys.Remove(Key.W); yield return Ticks(6);
             Log($"14b walk at the dome ({when}): came within {best:0.00} m of its middle, feet rose {yMax - y0:0.00} m of the {top - y0:0.00} m to its top -> {(best < 0.5f ? "STEPPED ONTO IT" : "BLOCKED at its foot")}");
-            yield return Walk(back, 0.3f);
+            yield return WalkRound(back, 0.3f, 30f);
         }
         // a side still for the director: 3 m off, 1.2 m over the highest snow between, readout, HUD, body and falling snow hidden
         static IEnumerator SideStill(WoodFireRig r, Vector3 at, Vector3 fwd, Vector3 side, string name, string note)
@@ -140,26 +175,27 @@ namespace GE.Survival.FireScene.EditorTools
         static IEnumerator BankAndRing(WoodFireRig r)
         {
             var snow = O.Snow; r.Setup(); yield return Ticks(10); snow.SetWeatherNow(WeatherKind.Calm); Wind(0f); yield return Ticks(3);
+            ResetSnow(snow.Field, r.CampAt, 9f, 0.3f); yield return Ticks(3); // 14a's domes, dug heaps and throws cleared off the way out
             snow.SetWeatherNow(WeatherKind.Blizzard); var to = snow.WindToward; snow.SetWeatherNow(WeatherKind.Calm); Wind(0f);
             var cross = new Vector3(to.y, 0f, -to.x); var t3 = new Vector3(to.x, 0f, to.y); var camp = r.CampAt;
             Vector3 At(float c, float d) { var q = camp + cross * c + t3 * d; q.y = snow.Field.Data.SurfaceHeight(q.x, q.z); return q; }
-            foreach (var c in new[] { -10f, -22f, -34f }) Level(snow.Field.Data, At(c, 0f), cross, t3);
+            foreach (var c in new[] { -10f, -22f, -34f }) Level(snow.Field.Data, At(c, 0f), cross, t3, true);
             var sites = new List<Site> { new Site { Name = "14c_open", At = At(-34f, 0f) }, new Site { Name = "14c_bank", At = At(-22f, 0f) }, new Site { Name = "14c_ring", At = At(-10f, 0f) } };
             r.W.Pieces.RemoveAll(p => !p.Held && Vector2.Distance(Xz(p.Mid), Xz(r.CampAt)) < 1.3f);
             foreach (var s in sites) { ResetSnow(snow.Field, s.At, 5f, 0.3f); s.At.y = Surf(s.At); s.Mine = BuildFire(r, s.At, "campfire"); }
             yield return Tap(Key.Digit1);
             // the bank: stand 2.2 m to the side of the fire; 6 loads from fresh snow on the far side, thrown 1 m upwind (a 1.2 m wide band)
-            { var s = sites[1]; yield return Walk(OnSnow(s.At + cross * 2.2f), 0.4f, 45f); float sum = 0f;
+            { var s = sites[1]; yield return WalkRound(OnSnow(s.At + cross * 2.2f), 0.4f, 45f); float sum = 0f;
               for (int k = 0; k < 6; k++) { var from = s.At + cross * (3.4f + (k / 3) * 0.5f) + t3 * (((k % 3) - 1) * 0.6f); var tg = s.At - t3 * 1.0f + cross * (((k % 3) - 1) * 0.4f); float l = 0f; yield return Load(from, tg, (x, h) => l = x); sum += l; }
               if (sum < 0.05f) Miss($"14c bank: only {sum:0.00} m3 thrown");
               Log($"14c bank: 6 loads, {sum:0.00} m3; top 1 m upwind {Surf(s.At - t3) - s.At.y:0.00} m over the fire's snow; shelter at the fire {r.W.Snow.ShelterAt(Xz(s.At)):0.00}"); }
             // the ring: stand 2.2 m off; 8 scoops at 0.9 m round the fire, each thrown 2.5 m out on the far side of the stand
-            { var s = sites[2]; var stand = OnSnow(s.At + cross * 2.2f); yield return Walk(stand, 0.4f, 45f); float sum = 0f;
+            { var s = sites[2]; var stand = OnSnow(s.At + cross * 2.2f); yield return WalkRound(stand, 0.4f, 45f); float sum = 0f;
               for (int k = 0; k < 8; k++) { float a = k * Mathf.PI / 4f; var from = s.At + (cross * Mathf.Cos(a) + t3 * Mathf.Sin(a)) * 0.9f; var tg = stand + cross * 1.2f + t3 * ((k % 3) - 1) * 0.8f; float l = 0f; yield return Load(from, tg, (x, h) => l = x); sum += l; }
               float ringDepth = 0f; for (int k = 0; k < 8; k++) { float a = k * Mathf.PI / 4f; ringDepth += snow.Field.DepthAt(s.At.x + Mathf.Cos(a) * 0.9f * cross.x + Mathf.Sin(a) * 0.9f * t3.x, s.At.z + Mathf.Cos(a) * 0.9f * cross.z + Mathf.Sin(a) * 0.9f * t3.z); }
               if (sum < 0.05f) Miss($"14c ring: only {sum:0.00} m3 dug");
               Log($"14c ring: 8 loads, {sum:0.00} m3; snow left in the ring {ringDepth / 8f * 100f:0} cm (was 30)"); }
-            yield return Walk(OnSnow(At(-22f, 0f) + cross * 6f - t3 * 4f), 0.5f);
+            yield return WalkRound(OnSnow(At(-22f, 0f) + cross * 6f - t3 * 4f), 0.5f, 45f);
             foreach (var s in sites) s.W0 = WaterShare(s.Mine);
             snow.SetWeatherNow(WeatherKind.Blizzard); yield return Ticks(3); float t0s = r.SceneS;
             Log($"14c blizzard: wind {r.WindMs:0} m/s, snow {r.FallCmH:0} cm/h; shelter open {r.W.Snow.ShelterAt(Xz(sites[0].At)):0.00}, bank {r.W.Snow.ShelterAt(Xz(sites[1].At)):0.00}, ring {r.W.Snow.ShelterAt(Xz(sites[2].At)):0.00}");
