@@ -1,0 +1,228 @@
+HOLDRUN bench ready: 11 pieces, mover A: physics hold (spring at the grip, capped pull), rest b (default)
+HOLDRUN still 00_bench.png
+HOLDRUN still 00b_bench_f3_debug.png
+HOLDRUN OK   F took the twig (the twig by its end)
+HOLDRUN twig by its end, walked a circle (72 deg/s): lifted 0.05 of 0.05 kg; grip gap max 0.05 m, tumble max 2.1 rad/s, roll about its own axis max 0.0 rad/s, lifted max 0 kg, walker pops 0.000 m, camera inside 0 frames
+HOLDRUN    twig lifted whole, mover B: shake dv rms 0.195 m/s (max 1.08), dw rms 0.00 rad/s (max 0.0) a frame
+HOLDRUN OK   the twig lifted whole is the rules hold B
+HOLDRUN OK   F took the twig (the twig in the middle)
+HOLDRUN OK   F tossed the twig (crosshair 4.4 m from the hands)
+HOLDRUN OK   the thrown twig stops within about 1 m of where it came down
+HOLDRUN thrown: twig      0.05 kg   leaves at  5.9 m/s,  38 deg up   comes down  4.3 m out, stops  4.4 m from the hand (+0.1 m after it came down); reaches the crosshair, stops 0.10 m from the crosshair point, 0.11 m from where the ghost showed
+HOLDRUN lit before F: stick (want the stick)
+HOLDRUN still 01_lit_and_grip_mark.png
+HOLDRUN OK   F took the stick (the stick by its end)
+HOLDRUN stick by its end, walking straight: torch: off the hand's line mean 0 deg, max 0 deg; far end at least 1.60 m above the ground; frames on the ground 0; grip gap max 0.05 m, tumble max 0.0 rad/s, roll about its own axis max 0.0 rad/s, lifted max 1 kg, walker pops 0.000 m, camera inside 0 frames
+HOLDRUN OK   the stick carried like a torch, walking
+HOLDRUN still 08_stick_torch_walking.png
+HOLDRUN stick by its end, walked a circle (72 deg/s): lifted 0.5 of 0.5 kg; torch: off the hand's line mean 0 deg, max 0 deg; far end at least 1.60 m above the ground; frames on the ground 0; grip gap max 0.05 m, tumble max 1.7 rad/s, roll about its own axis max 0.0 rad/s, lifted max 1 kg, walker pops 0.000 m, camera inside 0 frames
+HOLDRUN    stick lifted whole, mover B: shake dv rms 0.179 m/s (max 0.32), dw rms 0.00 rad/s (max 0.0) a frame
+HOLDRUN OK   the stick lifted whole is the rules hold B
+HOLDRUN OK   the stick carried like a torch, turning
+HOLDRUN still 13a_torch_before_point.png
+HOLDRUN still 13b_pointing.png
+HOLDRUN still 13c_poke_branch.png
+HOLDRUN still 13d_poke_log.png
+HOLDRUN point: held by A while pointing True; settled 3.1 deg off the line to the crosshair, tip 0.06 m from the crosshair point; worst 7.3 deg while looking 25 deg round slowly; ghost off True; shake held still dv rms 0.000 m/s (max 0.00), dw rms 0.00 rad/s (max 0.0) a frame; looking round dv rms 0.056 m/s (max 0.29), dw rms 0.06 rad/s (max 0.2) a frame; the branch moved 0.00 m before any poke
+HOLDRUN point into the ground: the tip stayed at least 0.01 m above it, bent up to 26 deg off the aim, 3.1 deg off 0.5 s after the aim came free
+HOLDRUN poke (capped pull: weight + 8 N, twist 4 Nm): the 3 kg branch moved 0.21 m (tip within 0.04 m of its axis, bent up to 21 deg); the 15 kg log moved 0.06 m (tip within 0.11 m, bent up to 44 deg); right mouse let go: back to B's torch carry True after 0.53 s; the log moved 0.00 m meanwhile, fastest 0.02 m/s
+HOLDRUN OK   right mouse hands the stick to the physics hold A, its tip on the crosshair; let go, it is back in B's torch carry
+HOLDRUN OK   pressed into the ground the stick stops on it, bends away and springs back
+HOLDRUN OK   a poke pushes the branch a few tens of cm and the log barely; nothing is flung
+HOLDRUN OK   F took the stick (the stick in the middle)
+HOLDRUN OK   F tossed the stick (crosshair 4.5 m from the hands)
+HOLDRUN OK   the thrown stick stops within about 1 m of where it came down
+HOLDRUN thrown: stick      0.5 kg   leaves at  6.0 m/s,  38 deg up   comes down  4.3 m out, stops  4.4 m from the hand (+0.1 m after it came down); reaches the crosshair, stops 0.08 m from the crosshair point, 0.08 m from where the ghost showed
+HOLDRUN OK   F took the branch (the branch by its end)
+HOLDRUN branch by its end, walking straight: torch: off the hand's line mean 0 deg, max 0 deg; far end at least 2.16 m above the ground; frames on the ground 0; grip gap max 0.06 m, tumble max 0.0 rad/s, roll about its own axis max 0.0 rad/s, lifted max 3 kg, walker pops 0.000 m, camera inside 0 frames
+HOLDRUN OK   the branch carried like a torch, walking
+HOLDRUN branch by its end, walked a circle (72 deg/s): lifted 3 of 3 kg; torch: off the hand's line mean 0 deg, max 0 deg; far end at least 2.19 m above the ground; frames on the ground 0; grip gap max 0.05 m, tumble max 1.7 rad/s, roll about its own axis max 0.0 rad/s, lifted max 3 kg, walker pops 0.000 m, camera inside 0 frames
+HOLDRUN    branch lifted whole, mover B: shake dv rms 0.153 m/s (max 0.44), dw rms 0.00 rad/s (max 0.0) a frame
+HOLDRUN OK   the branch lifted whole is the rules hold B
+HOLDRUN OK   the branch carried like a torch, turning
+HOLDRUN still 02_branch_end_circle.png
+HOLDRUN OK   F took the branch (the branch in the middle)
+HOLDRUN reach line, F up: 53 steps; in reach 26, a ghost at 26; beyond 27, a ghost at 0 (none wanted)
+HOLDRUN OK   F up: the blue set-down ghost in reach, no ghost beyond reach
+HOLDRUN still 16b_reach_line_toss_held.png
+HOLDRUN reach line, F held (reach 1.4 m from the hands, colour blend +-0.15 m): armed True, 53 steps of 4 cm, no ghost at 0; the ghost moved at most 0.01 m between two steps (at 1.40 m); released in reach: set down 0.00 m from the ghost
+HOLDRUN OK   F held: the ghost follows the crosshair across the reach line without a pop
+HOLDRUN OK   F held beyond reach, let go in reach: a set-down where the ghost showed
+HOLDRUN OK   F took the branch (the branch in the middle again)
+HOLDRUN OK   F tossed the branch (crosshair 4.4 m from the hands)
+HOLDRUN OK   the thrown branch stops within about 1 m of where it came down
+HOLDRUN thrown: branch       3 kg   leaves at  4.7 m/s,  38 deg up   comes down  3.0 m out, stops  3.0 m from the hand (+0.1 m after it came down); falls 1.3 m short (capped), stops 1.28 m from the crosshair point, 0.05 m from where the ghost showed
+HOLDRUN OK   F took the log (the log by its end)
+HOLDRUN log by its end, walked a circle (72 deg/s): lifted 15 of 15 kg; grip gap max 0.06 m, tumble max 2.1 rad/s, roll about its own axis max 0.0 rad/s, lifted max 15 kg, walker pops 0.000 m, camera inside 0 frames
+HOLDRUN    log lifted whole, mover B: shake dv rms 0.083 m/s (max 0.55), dw rms 0.00 rad/s (max 0.0) a frame
+HOLDRUN OK   the log lifted whole is the rules hold B
+HOLDRUN OK   F took the log (the log by its end, held by A (override))
+HOLDRUN    log lifted whole, mover A (override, for comparison): shake dv rms 0.675 m/s (max 1.30), dw rms 4.23 rad/s (max 7.6) a frame
+HOLDRUN OK   F took the log (the log by its end again)
+HOLDRUN OK   F took the log (the log in the middle)
+HOLDRUN still 03_log_heave.png
+HOLDRUN OK   F tossed the log (crosshair 4.4 m from the hands)
+HOLDRUN OK   the thrown log stops within about 1 m of where it came down
+HOLDRUN thrown: log         15 kg   leaves at  2.5 m/s,  38 deg up   comes down  1.2 m out, stops  1.2 m from the hand (+0.0 m after it came down); falls 3.1 m short (capped), stops 3.06 m from the crosshair point, 0.00 m from where the ghost showed
+HOLDRUN toss table (F beyond reach, the same arm energy cap for every piece):
+HOLDRUN    twig      0.05 kg   leaves at  5.9 m/s,  38 deg up   comes down  4.3 m out, stops  4.4 m from the hand (+0.1 m after it came down); reaches the crosshair, stops 0.10 m from the crosshair point, 0.11 m from where the ghost showed
+HOLDRUN    stick      0.5 kg   leaves at  6.0 m/s,  38 deg up   comes down  4.3 m out, stops  4.4 m from the hand (+0.1 m after it came down); reaches the crosshair, stops 0.08 m from the crosshair point, 0.08 m from where the ghost showed
+HOLDRUN    branch       3 kg   leaves at  4.7 m/s,  38 deg up   comes down  3.0 m out, stops  3.0 m from the hand (+0.1 m after it came down); falls 1.3 m short (capped), stops 1.28 m from the crosshair point, 0.05 m from where the ghost showed
+HOLDRUN    log         15 kg   leaves at  2.5 m/s,  38 deg up   comes down  1.2 m out, stops  1.2 m from the hand (+0.0 m after it came down); falls 3.1 m short (capped), stops 3.06 m from the crosshair point, 0.00 m from where the ghost showed
+HOLDRUN OK   F took the trunk (the trunk by its end)
+HOLDRUN trunk by its end, standing: lifted 63 of 120 kg, dragging at the side True
+HOLDRUN OK   the trunk dragged by its end is the physics hold A
+HOLDRUN drag the trunk 10 m straight: walker arrived, 9.8 m in 24.6 s = 0.40 m/s; the trunk moved 10.2 m, still held yes, lifted 63 of 120 kg, pull mean 196 N, walk share mean x0.56; frames the walker went backwards 0; trailing angle mean 7 deg, max 34 deg; grip gap max 0.02 m
+HOLDRUN    drag the trunk 10 m straight, mover A: far end off the ground max 0.00 m, 0 of 735 frames over 5 cm; shake dv rms 0.149 m/s (max 0.42), dw rms 0.05 rad/s (max 0.3) a frame
+HOLDRUN OK   drag the trunk 10 m straight
+HOLDRUN still 10_trunk_drag_straight.png
+HOLDRUN turn 90 deg and drag it 6.8 m: walker arrived, 6.1 m in 15.4 s = 0.39 m/s; the trunk moved 3.8 m, still held yes, lifted 63 of 120 kg, pull mean 196 N, walk share mean x0.56; frames the walker went backwards 0; trailing angle mean 46 deg, max 104 deg; grip gap max 0.01 m
+HOLDRUN    turn 90 deg and drag it 6.8 m, mover A: far end off the ground max 0.00 m, 0 of 457 frames over 5 cm; shake dv rms 0.132 m/s (max 0.29), dw rms 0.07 rad/s (max 0.2) a frame
+HOLDRUN OK   turn 90 deg and drag it 6.8 m
+HOLDRUN still 11_trunk_drag_turned.png
+HOLDRUN drag it up the 20 deg ramp: walker arrived, 5.5 m in 42.1 s = 0.13 m/s; the trunk moved 5.5 m, still held yes, lifted 63 of 120 kg, pull mean 255 N, walk share mean x0.51; frames the walker went backwards 0; trailing angle mean 35 deg, max 49 deg; grip gap max 0.09 m
+HOLDRUN    drag it up the 20 deg ramp, mover A: far end off the ground max 0.00 m, 0 of 1260 frames over 5 cm; shake dv rms 0.069 m/s (max 0.45), dw rms 0.05 rad/s (max 0.6) a frame
+HOLDRUN OK   drag it up the 20 deg ramp
+HOLDRUN still 12_trunk_up_ramp.png
+HOLDRUN drag it over the crest onto the top: walker arrived, 7.3 m in 48.8 s = 0.15 m/s; the trunk moved 7.2 m, still held yes, lifted 65 of 120 kg, pull mean 296 N, walk share mean x0.48; frames the walker went backwards 0; trailing angle mean 4 deg, max 28 deg; grip gap max 0.02 m
+HOLDRUN    drag it over the crest onto the top, mover A: far end off the ground max 0.10 m, 48 of 1460 frames over 5 cm; shake dv rms 0.072 m/s (max 0.41), dw rms 0.02 rad/s (max 0.1) a frame
+HOLDRUN OK   drag it over the crest onto the top
+HOLDRUN still 12b_trunk_over_crest.png
+HOLDRUN drag it down the far ramp: walker arrived, 4.0 m in 7.3 s = 0.55 m/s; the trunk moved 3.9 m, still held yes, lifted 68 of 120 kg, pull mean 147 N, walk share mean x0.66; frames the walker went backwards 0; trailing angle mean 8 deg, max 22 deg; grip gap max 0.02 m
+HOLDRUN    drag it down the far ramp, mover A: far end off the ground max 0.09 m, 37 of 214 frames over 5 cm; shake dv rms 0.196 m/s (max 0.43), dw rms 0.05 rad/s (max 0.1) a frame
+HOLDRUN OK   drag it down the far ramp
+HOLDRUN still 12c_trunk_down_ramp.png
+HOLDRUN trunk let go on the ramp: slid 0.32 m more before it stopped, at rest True
+HOLDRUN OK   the trunk let go on the ramp stays where it was let go
+HOLDRUN OK   F took the trunk (the trunk in the middle)
+HOLDRUN OK   the trunk taken in the middle (not dragged by an end) is the rules hold B
+HOLDRUN trunk in the middle: lifted 0 of 120 kg, its centre +0.00 m (cannot be lifted there)
+HOLDRUN OK   F took the stick (the stick by its end, to carry up the slope)
+HOLDRUN OK   up the slope carrying the stick
+HOLDRUN stick like a torch up the 20 deg slope: torch: off the hand's line mean 0 deg, max 0 deg; far end at least 1.09 m above the ground; frames on the ground 0; grip gap max 0.05 m, tumble max 1.3 rad/s, roll about its own axis max 0.0 rad/s, lifted max 1 kg, walker pops 0.000 m, camera inside 0 frames
+HOLDRUN OK   the stick carried like a torch, up the slope
+HOLDRUN still 04_stick_torch_slope.png
+HOLDRUN OK   into the snow carrying the stick
+HOLDRUN stick like a torch down and into the knee-deep snow: torch: off the hand's line mean 0 deg, max 0 deg; far end at least 1.27 m above the ground; frames on the ground 0; grip gap max 0.06 m, tumble max 3.4 rad/s, roll about its own axis max 0.0 rad/s, lifted max 1 kg, walker pops 0.000 m, camera inside 0 frames
+HOLDRUN OK   the stick carried like a torch, in the snow
+HOLDRUN still 05_stick_torch_snow.png
+HOLDRUN stick dropped on the snow: its bottom 0.02, snow top 0.45, firm 0.00 (sinks to the firm: the loose snow is not in the collider)
+HOLDRUN OK   F took the branch (the branch by its end, to carry up the slope)
+HOLDRUN OK   up the slope carrying the branch
+HOLDRUN branch like a torch up the 20 deg slope: torch: off the hand's line mean 0 deg, max 0 deg; far end at least 1.32 m above the ground; frames on the ground 0; grip gap max 0.13 m, tumble max 3.4 rad/s, roll about its own axis max 0.0 rad/s, lifted max 3 kg, walker pops 0.136 m, camera inside 0 frames
+HOLDRUN OK   the branch carried like a torch, up the slope
+HOLDRUN still 04_branch_torch_slope.png
+HOLDRUN OK   into the snow carrying the branch
+HOLDRUN branch like a torch down and into the knee-deep snow: torch: off the hand's line mean 0 deg, max 0 deg; far end at least 1.65 m above the ground; frames on the ground 0; grip gap max 0.06 m, tumble max 2.9 rad/s, roll about its own axis max 0.0 rad/s, lifted max 3 kg, walker pops 0.000 m, camera inside 0 frames
+HOLDRUN OK   the branch carried like a torch, in the snow
+HOLDRUN still 05_branch_torch_snow.png
+HOLDRUN branch dropped on the snow: its bottom 0.00, snow top 0.45, firm 0.00 (sinks to the firm: the loose snow is not in the collider)
+HOLDRUN OK   F took the pile log (stack piece 1: the pile log)
+HOLDRUN     aim 0: aimed 0.00 m off the spot, crosshair point 0.11 m off (+0.00 up), ghost 0.11 m off, 0.83 m from the hands, onto the ground
+HOLDRUN     aim 1: aimed 0.11 m off the spot, crosshair point 0.04 m off (+0.00 up), ghost 0.04 m off, 0.84 m from the hands, onto the ground
+HOLDRUN     aim 2: aimed 0.08 m off the spot, crosshair point 0.06 m off (+0.00 up), ghost 0.06 m off, 0.85 m from the hands, onto the ground
+HOLDRUN     aim 3: aimed 0.02 m off the spot, crosshair point 0.01 m off (+0.00 up), ghost 0.01 m off, 0.83 m from the hands, onto the ground
+HOLDRUN   over the spot: ghost 0.01 m from it
+HOLDRUN   put the pile log: 0.01 m from where it was meant, bottom 0.00 m up, level 0.0 deg off, frozen True (set the pile log down: let go 3 cm up (onto the ground, as aimed), it settles)
+HOLDRUN OK   F took the pile log (stack piece 2: the pile log)
+HOLDRUN     aim 0: aimed 0.00 m off the spot, crosshair point 0.11 m off (+0.00 up), ghost 0.11 m off, 0.83 m from the hands, onto the ground
+HOLDRUN     aim 1: aimed 0.11 m off the spot, crosshair point 0.04 m off (+0.00 up), ghost 0.04 m off, 0.85 m from the hands, onto the pile log
+HOLDRUN     aim 2: aimed 0.08 m off the spot, crosshair point 0.07 m off (+0.00 up), ghost 0.07 m off, 0.85 m from the hands, onto the pile log
+HOLDRUN     aim 3: aimed 0.01 m off the spot, crosshair point 0.01 m off (+0.00 up), ghost 0.01 m off, 0.84 m from the hands, onto the ground
+HOLDRUN   over the spot: ghost 0.01 m from it
+HOLDRUN   put the pile log: 0.01 m from where it was meant, bottom 0.00 m up, level 0.0 deg off, frozen True (set the pile log down: let go 3 cm up (onto the ground, squared), it settles)
+HOLDRUN OK   F took the pile branch (stack piece 3: the pile branch)
+HOLDRUN     aim 0: aimed 0.00 m off the spot, crosshair point 0.06 m off (+0.19 up), ghost 0.06 m off, 0.75 m from the hands, onto the pile log
+HOLDRUN     aim 1: aimed 0.06 m off the spot, crosshair point 0.02 m off (+0.16 up), ghost 0.02 m off, 0.76 m from the hands, onto the pile log
+HOLDRUN   over the spot: ghost 0.03 m from it
+HOLDRUN   put the pile branch: 0.03 m from where it was meant, bottom 0.20 m up, level 0.0 deg off, frozen True (set the pile branch down: let go 3 cm up (onto the pile log, as aimed), it settles)
+HOLDRUN OK   F took the pile branch (stack piece 4: the pile branch)
+HOLDRUN     aim 0: aimed 0.00 m off the spot, crosshair point 0.03 m off (+0.14 up), ghost 0.03 m off, 0.79 m from the hands, onto the pile log
+HOLDRUN     aim 1: aimed 0.03 m off the spot, crosshair point 0.06 m off (+0.17 up), ghost 0.06 m off, 0.76 m from the hands, onto the pile log
+HOLDRUN     aim 2: aimed 0.08 m off the spot, crosshair point 0.02 m off (+0.17 up), ghost 0.02 m off, 0.77 m from the hands, onto the pile log
+HOLDRUN   over the spot: ghost 0.02 m from it
+HOLDRUN   put the pile branch: 0.02 m from where it was meant, bottom 0.20 m up, level 0.0 deg off, frozen True (set the pile branch down: let go 3 cm up (onto the pile log, as aimed), it settles)
+HOLDRUN still 06_stack_two_layers.png
+HOLDRUN OK   F took the pile stick (stack piece 5: the pile stick)
+HOLDRUN     aim 0: aimed 0.00 m off the spot, crosshair point 0.11 m off (+0.00 up), ghost 0.11 m off, 0.83 m from the hands, onto the pile branch
+HOLDRUN     aim 1: aimed 0.11 m off the spot, crosshair point 0.04 m off (+0.00 up), ghost 0.04 m off, 0.84 m from the hands, onto the pile branch
+HOLDRUN     aim 2: aimed 0.08 m off the spot, crosshair point 0.07 m off (+0.00 up), ghost 0.07 m off, 0.85 m from the hands, onto the pile branch
+HOLDRUN     aim 3: aimed 0.01 m off the spot, crosshair point 0.01 m off (+0.00 up), ghost 0.01 m off, 0.83 m from the hands, onto the pile branch
+HOLDRUN   over the spot: ghost 0.01 m from it
+HOLDRUN   put the pile stick: 0.01 m from where it was meant, bottom 0.26 m up, level 0.0 deg off, frozen True (set the pile stick down: let go 3 cm up (onto the pile branch, as aimed), it settles)
+HOLDRUN OK   F took the pile stick (stack piece 6: the pile stick)
+HOLDRUN     aim 0: aimed 0.00 m off the spot, crosshair point 0.09 m off (+0.00 up), ghost 0.09 m off, 0.99 m from the hands, onto the pile branch
+HOLDRUN     aim 1: aimed 0.09 m off the spot, crosshair point 0.04 m off (+0.00 up), ghost 0.04 m off, 0.97 m from the hands, onto the pile branch
+HOLDRUN     aim 2: aimed 0.06 m off the spot, crosshair point 0.04 m off (+0.00 up), ghost 0.04 m off, 0.98 m from the hands, onto the pile branch
+HOLDRUN     aim 3: aimed 0.02 m off the spot, crosshair point 0.00 m off (+0.00 up), ghost 0.00 m off, 0.98 m from the hands, onto the pile branch
+HOLDRUN still 07b_wheel_before.png
+HOLDRUN   wheel at the start: set-down yaw +0 deg, aimed line 108.5, ghost 108.5 (as aimed, 0.0 deg apart)
+HOLDRUN   wheel +1: set-down yaw +5 deg, aimed line 113.5, ghost 113.5 (as aimed, 0.0 deg apart)
+HOLDRUN   wheel +2: set-down yaw +10 deg, aimed line 118.5, ghost 118.5 (as aimed, 0.0 deg apart)
+HOLDRUN   wheel +3: set-down yaw +15 deg, aimed line 123.5, ghost 123.5 (as aimed, 0.0 deg apart)
+HOLDRUN   wheel +4: set-down yaw +20 deg, aimed line 128.5, ghost 128.5 (as aimed, 0.0 deg apart)
+HOLDRUN   wheel +5: set-down yaw +25 deg, aimed line 133.5, ghost 133.5 (as aimed, 0.0 deg apart)
+HOLDRUN   wheel +6: set-down yaw +30 deg, aimed line 138.5, ghost 138.5 (as aimed, 0.0 deg apart)
+HOLDRUN   wheel +7: set-down yaw +35 deg, aimed line 143.5, ghost 143.5 (as aimed, 0.0 deg apart)
+HOLDRUN   wheel +8: set-down yaw +40 deg, aimed line 148.5, ghost 148.5 (as aimed, 0.0 deg apart)
+HOLDRUN   wheel +9: set-down yaw +45 deg, aimed line 153.5, ghost 153.5 (as aimed, 0.0 deg apart)
+HOLDRUN   wheel +10: set-down yaw +50 deg, aimed line 158.5, ghost 158.5 (as aimed, 0.0 deg apart)
+HOLDRUN   wheel +11: set-down yaw +55 deg, aimed line 163.5, ghost 163.5 (as aimed, 0.0 deg apart)
+HOLDRUN   wheel +12: set-down yaw +60 deg, aimed line 168.5, ghost 168.5 (as aimed, 0.0 deg apart)
+HOLDRUN   wheel +13: set-down yaw +65 deg, aimed line 173.5, ghost 175.6 (squared, 2.0 deg apart)
+HOLDRUN   wheel +14: set-down yaw +70 deg, aimed line 178.5, ghost 175.6 (squared, 3.0 deg apart)
+HOLDRUN   wheel +15: set-down yaw +75 deg, aimed line 3.5, ghost 3.5 (as aimed, 0.0 deg apart)
+HOLDRUN   wheel +16: set-down yaw +80 deg, aimed line 8.5, ghost 8.5 (as aimed, 0.0 deg apart)
+HOLDRUN   wheel +17: set-down yaw +85 deg, aimed line 13.5, ghost 13.5 (as aimed, 0.0 deg apart)
+HOLDRUN   wheel +18: set-down yaw +90 deg, aimed line 18.5, ghost 18.5 (as aimed, 0.0 deg apart)
+HOLDRUN wheel: 18 notches turned the aimed line +90.0 deg (want 90); 17 free, 2 squared, 0 with no ghost at all, 0 hops to another squared line while the aim was still inside the first one's window; free ghosts off the aim at most 0.0 deg, squared at most 3.0 deg (window 7)
+HOLDRUN OK   over the pile there is always a ghost (where F lets it go), and a squared ghost never hops to another neighbour inside the window
+HOLDRUN OK   the wheel turns the set-down 5 deg a notch; the ghost follows it exactly, and snaps only within 7 deg (whether a square line lies in the 90 deg swept depends on how the pile fell; the next check wheels on until one does)
+HOLDRUN OK   the wheel reaches a squared set-down (inside the snap window)
+HOLDRUN still 07c_wheel_squared.png
+HOLDRUN   over the spot: ghost 0.00 m from it
+HOLDRUN   put the pile stick: 0.00 m from where it was meant, bottom 0.26 m up, level 0.0 deg off, frozen True (set the pile stick down: let go 3 cm up (onto the pile branch, squared), it settles)
+HOLDRUN still 07_stack_by_hand.png
+HOLDRUN stack by hand, soft set-down (it settles by physics, a piece that rolls off is put again, up to 3 tries): 6 put in 6 tries, 6 within 0.3 m of where meant, 3 layers (bottoms 0.00 0.00 0.20 0.20 0.26 0.26 m), frozen 6, moved after being put 0
+HOLDRUN OK   stack by hand, soft set-down: all six put, and the pile comes to rest (each piece frozen where it lies)
+HOLDRUN still 15a_stack_before_dig.png
+HOLDRUN still 15b_stack_after_dig.png
+HOLDRUN support: dug the stack: the ground under the near log's edge 1.06 m lower; 9 woken (pile branch: the ground under it changed), 6 of 6 moved over 2 cm, frozen again 6/6; worst gap under a frozen piece 0.000 m before, 0.001 m after (pile log); support step at most 0.500 ms
+HOLDRUN OK   dug under the stack: it slumps into the hole, settles and freezes again; nothing left floating
+HOLDRUN     log after the dig +1 s: y -0.55, v 0.00, w 0.02, frozen False, settling True, kinematic False, gap 0.001, ground under it -0.71
+HOLDRUN     log after the dig +2 s: y -0.55, v 0.00, w 0.00, frozen True, settling False, kinematic True, gap 0.001, ground under it -0.71
+HOLDRUN still 15c_log_after_dig.png
+HOLDRUN support: dug under the log: woken 1, it dropped 0.66 m and moved 0.02 m sideways, frozen True, gap under it 0.001 m
+HOLDRUN OK   dug under a single log: it falls into the hole and freezes there
+HOLDRUN     before the take: pile log at (4.05, 0.10, 21.25) frozen True, 0.305 m off the pile log, centre +0.00 m
+HOLDRUN     before the take: pile branch at (3.75, 0.24, 21.00) frozen True, 0.000 m off the pile log, centre +0.14 m
+HOLDRUN     before the take: pile branch at (4.35, 0.24, 21.00) frozen True, 0.000 m off the pile log, centre +0.14 m
+HOLDRUN OK   F took the pile log (take the pile log by its open end (0.04 along, 0.16 m clear) from under 2 piece(s))
+HOLDRUN     moved: pile branch 0.06 m, frozen True
+HOLDRUN     moved: pile branch 0.06 m, frozen True
+HOLDRUN     last wake: pile branch: a piece under it was taken
+HOLDRUN still 15d_stack_bottom_taken.png
+HOLDRUN support: took the pile log from under 2: 2 woken, 2 moved over 2 cm, frozen again 3/3, worst gap 0.001 m (pile branch)
+HOLDRUN OK   the bottom piece taken: what rested on it falls, settles, freezes; nothing left floating
+HOLDRUN shrink 30 % in rest (a): settled awake 0/6 before; after: 0 woke, fastest 0.00 m/s, 6 left floating (worst gap 0.044 m)
+HOLDRUN shrink 30 % in rest (b): settled awake 0/6 before; after: 6 woke, fastest 1.17 m/s, 0 left floating (worst gap 0.001 m), 6 woken by the support rule, frozen again 6/6
+HOLDRUN support cost, 100 frozen pieces (+27 on the bench): a step with no change 0.020 ms (max 0.138); a 1 x 1 m dig box 0.012 ms (6 re-measured); a box over all of them 0.010 ms (100 re-measured)
+HOLDRUN support cost, 500 frozen pieces (+27 on the bench): a step with no change 0.059 ms (max 0.503); a 1 x 1 m dig box 0.035 ms (9 re-measured); a box over all of them 2.469 ms (446 re-measured)
+HOLDRUN snow lag (player 2 m away, ground-rose lift off): log rests with its bottom at 0.00, snow top 0.45, firm 0.00
+HOLDRUN   dug 0.3 m under it: collider baked after 1 frames, log started falling at frame 1, now bottom -0.30 (firm -0.30), gap below 0.002 m
+HOLDRUN   0.25 m packed put under it: collider baked after 1 frames, log bottom -20.72 vs firm -0.05 (FELL THROUGH the ground), fastest pop up 0.00 m/s, asleep False, lifted by the rule 0
+HOLDRUN snow lag (player 2 m away, ground-rose lift ON): log rests with its bottom at 0.00, snow top 0.45, firm 0.00
+HOLDRUN   dug 0.3 m under it: collider baked after 1 frames, log started falling at frame 2, now bottom -0.30 (firm -0.30), gap below 0.002 m
+HOLDRUN   0.25 m packed put under it: collider baked after 1 frames, log bottom -0.05 vs firm -0.05 (on top), fastest pop up 0.00 m/s, asleep True, lifted by the rule 5
+HOLDRUN snow lag (player far, ground-rose lift ON): log rests with its bottom at 0.00, snow top 0.45, firm 0.00
+HOLDRUN   dug 0.3 m under it: collider baked after 66 frames, log started falling at frame 66, now bottom -0.30 (firm -0.30), gap below 0.002 m
+HOLDRUN   0.25 m packed put under it: collider baked after 69 frames, log bottom -0.05 vs firm -0.05 (on top), fastest pop up 0.00 m/s, asleep True, lifted by the rule 1
+HOLDRUN perf 100 dropped (settling): 127 pieces, awake 116, asleep/frozen 11; Physics.Simulate mean 1.070 ms, worst 1.403 ms (30 frames)
+HOLDRUN perf 100 resting: 127 pieces, awake 116, asleep/frozen 11; Physics.Simulate mean 0.971 ms, worst 1.365 ms (90 frames)
+HOLDRUN perf 500 resting (a): 527 pieces, awake 515, asleep/frozen 12; Physics.Simulate mean 2.878 ms, worst 4.131 ms (90 frames)
+HOLDRUN perf 500 resting (b) frozen rule poses: 527 pieces, awake 40, asleep/frozen 487; Physics.Simulate mean 1.185 ms, worst 5.152 ms (90 frames)
+HOLDRUN perf 500 all woken (a): 527 pieces, awake 516, asleep/frozen 11; Physics.Simulate mean 3.092 ms, worst 5.093 ms (30 frames)
+HOLDRUN perf 500 shrunk to 70 % (a): 527 pieces, awake 507, asleep/frozen 20; Physics.Simulate mean 3.282 ms, worst 4.822 ms (60 frames)
+HOLDRUN wrong pieces taken by F (put back at once): 0
+HOLDRUN errors logged: 0, not reached: 0
+HOLDRUN PASSED
