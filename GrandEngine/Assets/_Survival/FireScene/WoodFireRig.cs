@@ -34,6 +34,7 @@ namespace GE.Survival.FireScene
         [Tooltip("Dead wood's water / wood at the start")] public float startWet = 0.12f;
         [Tooltip("The tinder lay this far ahead of the player at the start, m")] public float layAhead = 2f;
         [Tooltip("Wind at the start, m/s (added to the calm preset)")] public float windStartMs = 0f;
+        [Tooltip("WOOD-DRAW: all the wood drawn instanced in one batch (off: a GameObject per segment, the old path, for before/after)")] public bool drawInstanced = true;
 
         public WoodFire W { get; private set; }
         public readonly List<WoodPiece> Hands = new List<WoodPiece>();
@@ -66,6 +67,10 @@ namespace GE.Survival.FireScene
         // FIRE2-REST: the wood's physics bodies (rest on wood and on the snow top, slump as the fire burns them)
         WoodBodies bodies;
         public WoodBodies Bodies => bodies;
+        // WOOD-DRAW: the instanced wood (segments and end discs: kind 0; the snow caps: kind 1)
+        WoodDraw draw; Mesh cylMesh, cubeMesh;
+        public WoodDraw Draw => draw;
+        bool Instanced => drawInstanced && draw != null && draw.Ok;
         Transform root; Material woodMat; MaterialPropertyBlock mpb;
         readonly Dictionary<WoodPiece, Transform[]> shown = new Dictionary<WoodPiece, Transform[]>();
         readonly List<FireView> views = new List<FireView>();
@@ -82,7 +87,7 @@ namespace GE.Survival.FireScene
             woodMat.SetFloat("_Smoothness", 0.15f); mpb = new MaterialPropertyBlock();
             MakeHud();
         }
-        void OnDestroy() { if (woodMat) Destroy(woodMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; }
+        void OnDestroy() { if (woodMat) Destroy(woodMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; draw?.Dispose(); draw = null; }
 
         // ---------------- the start ----------------
         public void Setup()
@@ -90,6 +95,9 @@ namespace GE.Survival.FireScene
             bound = one.Valley.Ground; rng = new System.Random(12);
             for (int k = root.childCount - 1; k >= 0; k--) Destroy(root.GetChild(k).gameObject);
             shown.Clear(); views.Clear(); Hands.Clear(); PlacedAt.Clear(); CaughtAfter.Clear(); Dragged = null; dry?.Destroy(); dry = new WoodDryView(root);
+            caps.Clear(); draw?.Dispose(); draw = null;
+            if (!cylMesh) { var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder); cylMesh = c.GetComponent<MeshFilter>().sharedMesh; Destroy(c); var b = GameObject.CreatePrimitive(PrimitiveType.Cube); cubeMesh = b.GetComponent<MeshFilter>().sharedMesh; Destroy(b); }
+            draw = new WoodDraw(new WoodDraw.Kind { Mesh = cylMesh, Mat = woodMat }, new WoodDraw.Kind { Mesh = cubeMesh, Mat = dry.CapMat });
             W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; Matches = startMatches; SceneS = 0f;
             bodies?.Dispose(); var g = bound; bodies = new WoodBodies(W, (x, z) => g.SurfaceHeight(x, z), () => Dragged); bodies.Rest.Hook(bound);
             var ds = one.DaySettings.clock; one.Clock.Set(DayClock.DayS(ds) * 0.25f); // mid-morning: the stills read in daylight
@@ -364,6 +372,18 @@ namespace GE.Survival.FireScene
         void EndGrain(WoodPiece p, int i, Quaternion rot, Vector3 axis, float r, WoodSeg s, Color col, Color em)
         {
             if (p.Cm < 5f || p.Kind == "trunk") return;
+            if (Instanced)
+            {
+                var ax = axis.sqrMagnitude > 1e-8f ? axis.normalized : Vector3.right;
+                for (int k = 0; k < 2; k++)
+                {
+                    if (p.S.Length > 1 && k != (i == 0 ? 0 : 1)) continue;
+                    if (s.S == SegState.Ash) continue;
+                    var cc = s.S == SegState.Cold && !s.Charred ? Color.Lerp(Grain, col, Mathf.Clamp01(Mathf.Clamp01(s.Heat) * 0.8f + Mathf.Clamp01(s.Wet / 0.5f) * 0.15f)) : col;
+                    draw.Add(0, Matrix4x4.TRS(k == 0 ? p.A - ax * 0.004f : p.B + ax * 0.004f, rot, new Vector3(r * 1.94f, 0.004f, r * 1.94f)), cc, em);
+                }
+                return;
+            }
             if (!caps.TryGetValue(p, out var cp))
             {
                 cp = new Transform[2];
@@ -387,12 +407,15 @@ namespace GE.Survival.FireScene
         }
         void ShowWood()
         {
+            bool inst = Instanced;
+            if (inst) { draw.Begin(); if (shown.Count > 0 || caps.Count > 0) DropObjects(); }
             gone.Clear(); foreach (var kv in shown) if (!W.Pieces.Contains(kv.Key)) gone.Add(kv.Key);
             foreach (var p in gone) { foreach (var tr in shown[p]) if (tr) Destroy(tr.gameObject); shown.Remove(p); if (caps.TryGetValue(p, out var cp)) { foreach (var tr in cp) if (tr) Destroy(tr.gameObject); caps.Remove(p); } }
             float t = Time.time;
             foreach (var p in W.Pieces)
             {
-                if (!shown.TryGetValue(p, out var segs))
+                Transform[] segs = null;
+                if (!inst && !shown.TryGetValue(p, out segs))
                 {
                     segs = new Transform[p.S.Length];
                     for (int i = 0; i < segs.Length; i++)
@@ -403,10 +426,11 @@ namespace GE.Survival.FireScene
                     shown[p] = segs;
                 }
                 var axis = p.B - p.A; float segLen = axis.magnitude / p.S.Length; var rot = Quaternion.FromToRotation(Vector3.up, axis.sqrMagnitude > 1e-8f ? axis : Vector3.right);
-                for (int i = 0; i < segs.Length; i++)
+                for (int i = 0; i < p.S.Length; i++)
                 {
-                    var s = p.S[i]; var tr = segs[i]; float r = VisR(p, i);
-                    tr.position = s.At; tr.rotation = rot; tr.localScale = new Vector3(r * 2f, segLen * 0.5f * (s.S == SegState.Ash ? 0.6f : 1f), r * 2f);
+                    var s = p.S[i]; var tr = inst ? null : segs[i]; float r = VisR(p, i);
+                    var scl = new Vector3(r * 2f, segLen * 0.5f * (s.S == SegState.Ash ? 0.6f : 1f), r * 2f);
+                    if (!inst) { tr.position = s.At; tr.rotation = rot; tr.localScale = scl; }
                     // the wood: darker wet, scorching dark as it heats, black burning with an orange glow, embers red, ash grey
                     // DRY-1: dry wood pale and greyed, wet wood dark (35% wet nearly the darkest)
                     var wood = Color.Lerp(DryPale, Dry * 0.55f, Mathf.Clamp01((s.Wet - 0.1f) / 0.3f));
@@ -414,11 +438,20 @@ namespace GE.Survival.FireScene
                     var col = s.S == SegState.Ash ? Ash : Color.Lerp(wood, Char, Mathf.Clamp01(scorch));
                     float flick = 0.75f + 0.5f * Mathf.PerlinNoise(t * 4f, p.Id * 1.7f + i);
                     var em = WoodFlames.Glow(s, flick, ref col);   // FIRE-VIEW-W 2 (Coder 4): the burning wood's look is the view's
-                    mpb.SetColor(BaseId, col); mpb.SetColor(EmisId, em); tr.GetComponent<Renderer>().SetPropertyBlock(mpb);
-                    if (i == 0 || i == segs.Length - 1) EndGrain(p, i, rot, axis, r, s, col, em);
+                    if (inst) draw.Add(0, Matrix4x4.TRS(s.At, rot, scl), col, em);
+                    else { mpb.SetColor(BaseId, col); mpb.SetColor(EmisId, em); tr.GetComponent<Renderer>().SetPropertyBlock(mpb); }
+                    if (i == 0 || i == p.S.Length - 1) EndGrain(p, i, rot, axis, r, s, col, em);
                 }
             }
-            dry?.Show(W, Time.deltaTime, WindToward, WindMs); // DRY-1: snow caps and drying steam
+            dry?.Show(W, Time.deltaTime, WindToward, WindMs, inst ? draw : null); // DRY-1: snow caps and drying steam
+            if (inst) draw.End();
+        }
+        // WOOD-DRAW: switched to the instanced path: the per-segment objects go
+        void DropObjects()
+        {
+            foreach (var kv in shown) foreach (var tr in kv.Value) if (tr) Destroy(tr.gameObject);
+            foreach (var kv in caps) foreach (var tr in kv.Value) if (tr) Destroy(tr.gameObject);
+            shown.Clear(); caps.Clear();
         }
         // one FireView per fire (a group of burning wood): flame, glow, smoke, steam and light; the wood is drawn above (pieces = 0)
         void ShowFires(float dt)

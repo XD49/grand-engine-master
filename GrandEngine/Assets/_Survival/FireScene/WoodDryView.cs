@@ -24,16 +24,20 @@ namespace GE.Survival.FireScene
             capMat = new Material(Shader.Find("Universal Render Pipeline/Lit")); capMat.SetFloat("_Smoothness", 0.25f); capMat.SetColor(BaseId, SnowCol);
             steam = MakeSteam(root);
         }
+        public Material CapMat => capMat;
         public void Destroy() { if (capMat) Object.Destroy(capMat); if (root) Object.Destroy(root.gameObject); }
 
-        public void Show(WoodFire w, float dt, Vector2 windToward, float windMs)
+        // draw: the instanced wood (WOOD-DRAW): the caps go into it as kind 1, no GameObjects; null = a cube object per segment
+        public void Show(WoodFire w, float dt, Vector2 windToward, float windMs, WoodDraw draw = null)
         {
+            if (draw != null && caps.Count > 0) { foreach (var kv in caps) foreach (var tr in kv.Value) if (tr) Object.Destroy(tr.gameObject); caps.Clear(); }
             gone.Clear(); foreach (var kv in caps) if (!w.Pieces.Contains(kv.Key)) gone.Add(kv.Key);
             foreach (var p in gone) { foreach (var tr in caps[p]) if (tr) Object.Destroy(tr.gameObject); caps.Remove(p); }
             var em = new ParticleSystem.EmitParams();
             foreach (var p in w.Pieces)
             {
-                if (!caps.TryGetValue(p, out var cs))
+                Transform[] cs = null;
+                if (draw == null && !caps.TryGetValue(p, out cs))
                 {
                     cs = new Transform[p.S.Length];
                     for (int i = 0; i < cs.Length; i++)
@@ -45,17 +49,18 @@ namespace GE.Survival.FireScene
                 }
                 var axis = p.B - p.A; float segLen = axis.magnitude / p.S.Length; var flat = new Vector3(axis.x, 0f, axis.z);
                 var rot = flat.sqrMagnitude > 1e-6f ? Quaternion.LookRotation(flat.normalized, Vector3.up) : Quaternion.identity;
-                for (int i = 0; i < cs.Length; i++)
+                for (int i = 0; i < p.S.Length; i++)
                 {
                     var s = p.S[i]; float r = WoodFireRig.VisR(p, i);
                     // the cap: the snow's volume spread over the top of the piece (its width about 1.6 radii), at least a few mm to read
                     float top = 1.6f * r * Mathf.Max(0.05f, segLen), th = s.SnowKg / (capRho * Mathf.Max(1e-4f, top));
-                    bool on = s.SnowKg > 0.002f && s.S == SegState.Cold && !p.Held; if (cs[i].gameObject.activeSelf != on) cs[i].gameObject.SetActive(on);
+                    bool on = s.SnowKg > 0.002f && s.S == SegState.Cold && !p.Held; if (cs != null && cs[i].gameObject.activeSelf != on) cs[i].gameObject.SetActive(on);
                     if (on)
                     {
                         th = Mathf.Clamp(th, 0.006f, 0.2f);
-                        cs[i].SetPositionAndRotation(s.At + Vector3.up * (r * 0.8f + th * 0.5f), rot);
-                        cs[i].localScale = new Vector3(1.6f * r * Mathf.Lerp(0.7f, 1f, Mathf.Clamp01(th / 0.04f)), th, segLen * 0.98f);
+                        var at = s.At + Vector3.up * (r * 0.8f + th * 0.5f); var sc = new Vector3(1.6f * r * Mathf.Lerp(0.7f, 1f, Mathf.Clamp01(th / 0.04f)), th, segLen * 0.98f);
+                        if (cs != null) { cs[i].SetPositionAndRotation(at, rot); cs[i].localScale = sc; }
+                        else draw.Add(1, Matrix4x4.TRS(at, rot, sc), SnowCol, Color.black);
                     }
                     // steam: water leaving a piece that is not burning (the fire's own steam is FireView's)
                     if (s.S != SegState.Cold || s.DryKgS <= 0f || s.Wet < 0.13f) continue; // dry wood barely steams

@@ -21,6 +21,8 @@ namespace GE.Survival.FireScene.EditorTools
     //     again on what is left. Stills before / after.
     //   4 bury: snow piled over a frozen log leaves it where it lies and covers it (scooped out after: held while under the snow);
     //     a log put down on pressed snow rests on the top, never in it (the packed-snow fall-through).
+    //   6 draw (WOOD-DRAW; alone: RunDraw): 100 pieces + the camp, a fire lit, day and night, the old path then instanced:
+    //     draw calls, setpass, main / render thread ms, stills 10_draw_* to compare the look.
     //   5 slope: a log (across) and a stick (along) put down on a ~20 degree snow ramp: where they stop, any creep in 30 s after.
     //   unity command --project-path . script eval "GE.Survival.FireScene.EditorTools.Fire2RestGate.Run(); 1"
     public static class Fire2RestGate
@@ -33,6 +35,10 @@ namespace GE.Survival.FireScene.EditorTools
         static WoodFireRig rig; static float day;
 
         [MenuItem("Survival/FIRE2-REST gate (crib, cost, dig, bury, slope)")]
+        // WOOD-DRAW leg alone (before/after draw calls and frame time, stills of both paths)
+        [MenuItem("Survival/WOOD-DRAW gate (old vs instanced wood)")]
+        public static void RunDraw() { drawOnly = true; Run(); }
+        static bool drawOnly;
         public static void Run()
         {
             if (EditorApplication.isPlaying) { Debug.LogError("FIRE2REST: stop Play first"); return; }
@@ -76,11 +82,13 @@ namespace GE.Survival.FireScene.EditorTools
             var ds = o.DaySettings.clock; day = DayClock.DayS(ds) * 0.3f;
             Log($"snow field on the rig's ground: {ReferenceEquals(o.Snow.Field.Data, o.Valley.Ground)}; fixed step {Time.fixedDeltaTime * 1000f:0} ms");
             rig.InputOn = false;
+            if (drawOnly) { drawOnly = false; yield return DrawLeg(); rig.InputOn = true; rig.Setup(); yield break; }
             yield return Crib();
             yield return Cost();
             yield return Dig();
             yield return Rise();
             yield return Slope();
+            yield return DrawLeg();
             rig.InputOn = true; rig.Setup();
         }
 
@@ -193,13 +201,42 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Shot("04_hundred_lying");
         }
         static readonly List<ProfilerRecorder> recs = new List<ProfilerRecorder>();
+        // ---- 6: WOOD-DRAW: the same camp drawn the old way (a GameObject per segment) and instanced: draw calls, frame time, stills ----
+        static IEnumerator DrawLeg()
+        {
+            rig.Setup(); yield return Frames(5);
+            var at = Away(5f); var rng = new System.Random(5); var kinds = new[] { "twig", "stick", "branch", "log" };
+            for (int k = 0; k < 100; k++)
+            {
+                var off = new Vector3((float)rng.NextDouble() - 0.5f, 0f, (float)rng.NextDouble() - 0.5f) * 7f;
+                Put(kinds[k % 4], Ground(at + off), Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f) * Vector3.forward, 0.1f + 0.3f * (float)rng.NextDouble());
+            }
+            yield return Settled(20f);
+            // the tinder lay lit: a fire, its lamp on the wood, glowing and charred pieces in view
+            foreach (var p in rig.W.Pieces) if (p.Kind == "twig" && Vector3.Distance(p.Mid, rig.CampAt) < 0.3f) { rig.W.Light(p, p.Mid, true); break; }
+            yield return SceneSeconds(60f);
+            foreach (var night in new[] { false, true })
+            {
+                var ds = O.DaySettings.clock; float keep = day; if (night) day = DayClock.DayS(ds) + DayClock.NightS(ds) * 0.5f;
+                yield return Look(rig.CampAt + (at - rig.CampAt) * 0.5f, 4f, 28f);
+                foreach (var inst in new[] { false, true })
+                {
+                    rig.drawInstanced = inst; yield return Frames(10);
+                    string tag = (night ? "night" : "day") + "_" + (inst ? "instanced" : "old");
+                    yield return DrawCalls($"{tag} ({rig.W.Pieces.Count} pieces, {(rig.Draw != null ? rig.Draw.Instances : 0)} instances)");
+                    yield return Shot("10_draw_" + tag);
+                }
+                day = keep;
+            }
+            rig.drawInstanced = true;
+        }
         static IEnumerator DrawCalls(string what)
         {
-            if (recs.Count == 0) { recs.Add(ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count", 8)); recs.Add(ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count", 8)); }
+            if (recs.Count == 0) { recs.Add(ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count", 8)); recs.Add(ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count", 8)); recs.Add(ProfilerRecorder.StartNew(ProfilerCategory.Internal, "CPU Main Thread Frame Time", 8)); recs.Add(ProfilerRecorder.StartNew(ProfilerCategory.Internal, "CPU Render Thread Frame Time", 8)); }
             Time.captureDeltaTime = 0f; yield return Frames(5);
-            double dc = 0, sp = 0; int n = 0;
-            for (int k = 0; k < 60; k++) { Keep(); yield return null; if (recs[0].Valid && recs[0].Count > 0) { dc += recs[0].LastValue; sp += recs[1].LastValue; n++; } }
-            Log($"draw calls, {what}: {(n > 0 ? (dc / n).ToString("0") : "n/a")} (setpass {(n > 0 ? (sp / n).ToString("0") : "n/a")}) over {n} frames");
+            double dc = 0, sp = 0, mt = 0, rt = 0; int n = 0;
+            for (int k = 0; k < 60; k++) { Keep(); yield return null; if (recs[0].Valid && recs[0].Count > 0) { dc += recs[0].LastValue; sp += recs[1].LastValue; mt += recs[2].LastValue; rt += recs[3].LastValue; n++; } }
+            Log($"draw calls, {what}: {(n > 0 ? (dc / n).ToString("0") : "n/a")} (setpass {(n > 0 ? (sp / n).ToString("0") : "n/a")}); main thread {(n > 0 ? (mt / n * 1e-6).ToString("0.00") : "n/a")} ms, render thread {(n > 0 ? (rt / n * 1e-6).ToString("0.00") : "n/a")} ms; over {n} frames");
             Time.captureDeltaTime = 1f / 30f;
         }
 
