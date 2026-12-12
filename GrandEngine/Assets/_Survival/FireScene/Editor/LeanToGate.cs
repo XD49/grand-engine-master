@@ -144,6 +144,7 @@ namespace GE.Survival.FireScene.EditorTools
 
             // the ridge: 2.6 m, trimmed to 2.4
             Give(7f, 2.6f); bool rr = build.TryFill(lt, ridge); var rp = PieceIn(ridge); var roff = (build.Hands as WoodFireHands).LastOffCut;
+            yield return Frames(2);
             Log($"ridge: in {rr}, {(rp != null ? rp.Len : -1):0.00} m, off-cut {(roff != null ? roff.Len : -1):0.00} m; poles now offered {lt.Allowed(SlotOf(lt, SlotRole.Pole, 0))}; rods shown {build.RodsShown}");
             Expect(rr && rp != null && Mathf.Abs(rp.Len - 2.4f) < 0.005f && roff != null && Mathf.Abs(roff.Len - 0.2f) < 0.005f && lt.Allowed(SlotOf(lt, SlotRole.Pole, 0)) && build.RodsShown == 18,
                 "the ridge in (trimmed to 2.4 m); the poles are offered next; 18 rods left");
@@ -163,7 +164,7 @@ namespace GE.Survival.FireScene.EditorTools
             for (int f = 0; f < 150; f++)
             {
                 yield return null; Keep(); float dt = Mathf.Max(1e-4f, Time.deltaTime);
-                foreach (var p in watch) { if (!last.ContainsKey(p)) continue; float v = Vector3.Distance(p.Mid, last[p]) / dt; if (v > fast) { fast = v; who = p.Kind + " " + p.Len.ToString("0.0"); } last[p] = p.Mid; }
+                foreach (var p in watch) { if (!last.ContainsKey(p)) continue; float v = Vector3.Distance(p.Mid, last[p]) / dt; if (v > fast) { fast = v; who = $"{p.Kind} {p.Len:0.0} m, frame {f}, from {last[p]} to {p.Mid}"; } last[p] = p.Mid; }
             }
             Log($"a post out: ridge slot open {ridge.Open}, ridge fixed {rp.Fixed}, ridge at y {rp.Mid.y:0.00} (ground {o.Valley.Ground.SurfaceHeight(rp.Mid.x, rp.Mid.z):0.00}); collapsed {build.Collapsed}; fastest piece over 3 s {fast:0.00} m/s ({who})");
             Expect(ridge.Open && !rp.Fixed && rp.Mid.y < 0.5f + o.Valley.Ground.SurfaceHeight(rp.Mid.x, rp.Mid.z) && fast < 2f, "a post out: the ridge comes down as loose wood, nothing launched");

@@ -33,7 +33,8 @@ namespace GE.Survival.FireScene.Build
         // still in the world and not ash
         bool Alive(int id);
         // out of the structure: loose wood again, put down at rest where it is (no launch)
-        void Loosen(int id);
+        // the piece no longer held by rule: laid at rest on what is under the line at..dir (loose wood again)
+        void Loosen(int id, Vector3 at, Vector3 dir);
         // the hands' own keys skip this frame (the build used F)
         void SkipKeysThisFrame();
         // the world was set up again (the pieces are new): the structures go

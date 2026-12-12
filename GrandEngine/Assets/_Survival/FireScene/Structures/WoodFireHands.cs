@@ -46,13 +46,12 @@ namespace GE.Survival.FireScene.Build
         public WoodPiece LastOffCut { get; private set; }
         public WoodPiece Piece(int id) => byId.TryGetValue(id, out var p) ? p : null;
         public bool Alive(int id) => byId.TryGetValue(id, out var p) && rig.W.Pieces.Contains(p) && !p.AllAsh;
-        public void Loosen(int id)
+        public void Loosen(int id, Vector3 at, Vector3 dir)
         {
             if (!byId.TryGetValue(id, out var p)) return; byId.Remove(id);
             if (!rig.W.Pieces.Contains(p)) return;
-            p.Fixed = false; var d = p.B - p.A; d.y = 0f;
-            // put down at rest where it is: level, on what is under it, dropped the rest rule's few cm (no launch)
-            rig.PlaceAt(p, p.Mid, d.sqrMagnitude > 1e-4f ? d : Vector3.forward);
+            // level, on what is under it, dropped the rest rule's few cm (no launch)
+            p.Fixed = false; rig.PlaceAt(p, at, dir);
         }
         bool skipped, wasOn;
         public void SkipKeysThisFrame() { if (skipped) return; skipped = true; wasOn = rig.InputOn; rig.InputOn = false; }

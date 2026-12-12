@@ -130,11 +130,24 @@ namespace GE.Survival.FireScene.Build
             for (int k = 0; k < 4; k++)
             {
                 var o = lt.Unsupported(); if (o.Count == 0) return;
-                foreach (var s in o) { Hands.Loosen(s.Piece); s.Piece = -1; Collapsed++; }
+                foreach (var s in o) { Loose(lt, s); Collapsed++; }
             }
         }
         // a structure's piece taken out by other means (the gate's burn, a tool): its slot empties, the rest follows the rule
-        public void Remove(LeanTo lt, Slot s) { if (s.Open) return; Hands.Loosen(s.Piece); s.Piece = -1; Collapse(lt); }
+        public void Remove(LeanTo lt, Slot s) { if (s.Open) return; Loose(lt, s); Collapse(lt); }
+        // LEAN-TO 1 collapse (the Lead: "at rest, no launch"): a piece that loses its hold is laid on the ground where it would
+        // fall, not left in the air: posts and poles along the lean-to's depth at their own place across, falling forward;
+        // the ridge and the cover across, in front of the posts, one behind another (what lands on another rests on it)
+        int dropped;
+        void Loose(LeanTo lt, Slot s)
+        {
+            var mid = (s.A + s.B) * 0.5f; float x = Vector3.Dot(mid - lt.Origin, lt.Across);
+            Vector3 at, dir;
+            if (s.Role == SlotRole.Post) { dir = -lt.Back; at = lt.Origin + lt.Across * x - lt.Back * (s.LenM * 0.5f + 0.15f); }
+            else if (s.Role == SlotRole.Pole) { dir = lt.Back; at = lt.Origin + lt.Across * x + lt.Back * (Vector3.Dot(mid - lt.Origin, lt.Back) - 0.1f); }
+            else { dir = lt.Across; at = lt.Origin + lt.Across * x - lt.Back * (0.45f + 0.12f * (dropped++ % 6)); }
+            Hands.Loosen(s.Piece, at, dir); s.Piece = -1;
+        }
 
         // the cut guide (Coder 3's ICutGuide on survival/cut-1 wraps this once it merges): open slots near a point
         public void Needed(Vector3 near, float radiusM, List<(float lenM, float minCm)> into) { foreach (var lt in Built) lt.Needed(near, radiusM, into); }
