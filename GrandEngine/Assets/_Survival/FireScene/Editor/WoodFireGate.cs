@@ -43,7 +43,7 @@ namespace GE.Survival.FireScene.EditorTools
         {
             if (EditorApplication.isPlaying) { Debug.LogError("WOODGATE: stop Play first"); return; }
             running = true; errors = 0; results.Clear(); msSum = msWorst = 0; msN = 0; maxPieces = 0;
-            System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, shovelOnly ? "14_*.png" : forestOnly ? "13_*.png" : stillsOnly ? "12_*.png" : snowOnly ? "11*.png" : "*.png")) System.IO.File.Delete(f);
+            System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, packOnly ? "15*.png" : shovelOnly ? "14_*.png" : forestOnly ? "13_*.png" : stillsOnly ? "12_*.png" : snowOnly ? "11*.png" : "*.png")) System.IO.File.Delete(f);
             editSettings = InputSystem.settings;
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(WoodFireSceneTools.ScenePath);
@@ -55,7 +55,7 @@ namespace GE.Survival.FireScene.EditorTools
         static void Log(string s) { results.Add(s); Debug.Log("WOODGATE " + s); }
         static void Done(string why)
         {
-            running = false; lmb = false; shovelOnly = false; trunkOnly = false; snowOnly = false; stillsOnly = false; forestOnly = false; director = null; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
+            running = false; lmb = false; packOnly = false; shovelOnly = false; trunkOnly = false; snowOnly = false; stillsOnly = false; forestOnly = false; director = null; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
             if (oldSettings) InputSystem.settings = oldSettings; CursorGate.Driven = false; if (hooked) Hook(false);
             Time.captureDeltaTime = 0f;
             Debug.Log($"WOODGATE done ({why}), errors {errors}\n" + string.Join("\n", results));
@@ -263,6 +263,7 @@ namespace GE.Survival.FireScene.EditorTools
             if (!grab) { grab = r.gameObject.AddComponent<WoodGateGrabber>(); grab.OnEnd = EndOfFrame; }
             yield return Ticks(10); var startSky = O.Snow.Weather.Kind; Wind(0f); yield return Ticks(5);
             if (trunkOnly) goto trunk;
+            if (packOnly) { yield return PackLeg(r); yield break; }
             if (shovelOnly) { yield return ShovelLeg(r); yield break; }
             if (snowOnly) { yield return forestOnly ? ForestLeg(r) : stillsOnly ? DirectorStills(r) : SnowLeg(r); yield break; }
             Log($"start: {startSky}, wind {r.WindMs:0.0} m/s, matches {r.Matches}, pieces {r.W.Pieces.Count}, camp {r.CampAt}, store {r.StoreAt}");
