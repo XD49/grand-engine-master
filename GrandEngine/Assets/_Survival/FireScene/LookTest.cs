@@ -77,6 +77,9 @@ namespace GE.Survival.FireScene
             [Tooltip("Lighthouse sweep, deg/s (0 = still)")] public float lighthouseSweep = 9f;
             [Tooltip("Pass 2: the lighthouse beam meets the ground this far out, m (a moving pool on the snow)")] public float lighthouseHitM = 30f;
             [Tooltip("Lighthouse place from the camp, m (x right, z ahead of the start view), and its height")] public Vector3 lighthouseAt = new Vector3(-14f, 9f, 22f);
+            [Tooltip("COLD-1 D: the lamp's glare, brightness (looking into the beam the cone's walls are edge-on and draw nothing)")] public float houseGlareGain = 1.6f;
+            [Tooltip("COLD-1 D: glare size in the beam, m at the lamp (grows with distance like a halo)")] public float houseGlareSize = 2.4f;
+            [Tooltip("COLD-1 D: glare seen from the side (out of the beam), share of full: the lamp as a small hot dot")] [Range(0f, 1f)] public float houseGlareSide = 0.06f;
             [Header("Rim")]
             [Tooltip("Rim light on the body only (rendering layer 2) per unit of nearby light")] public float rimGain = 1.2f;
             public bool rim = true;
@@ -95,7 +98,7 @@ namespace GE.Survival.FireScene
         OneRig one; Volume volume; VolumeProfile profile;
         ParticleSystem streaks; ParticleSystem.EmissionModule streakEm; ParticleSystem.VelocityOverLifetimeModule streakVel; Material streakMat, flakeMat; Texture2D dot; ParticleSystemRenderer streakR;
         readonly Dictionary<ParticleSystemRenderer, Material> smokes = new Dictionary<ParticleSystemRenderer, Material>(); Material smokeMat; WoodFireRig wood;
-        Light flash, house, rim; Transform housePole; MeshRenderer flashBeam, houseBeam; Material beamMatF, beamMatH, haloMat; Mesh cone;
+        Light flash, house, rim; Transform housePole; MeshRenderer flashBeam, houseBeam, houseGlare; Material beamMatF, beamMatH, haloMat; Mesh cone;
         readonly Dictionary<Light, MeshRenderer> halos = new Dictionary<Light, MeshRenderer>();
         readonly List<FakeBounce> bounces = new List<FakeBounce>();
         float scanAt; Renderer flakesR; static readonly int NearId = Shader.PropertyToID("_Near"), LenId = Shader.PropertyToID("_Len"), ColorId = Shader.PropertyToID("_Color"), WindId = Shader.PropertyToID("_Wind"), NoiseId = Shader.PropertyToID("_Noise"), ModeId = Shader.PropertyToID("_Mode"), RadiusId = Shader.PropertyToID("_Radius"), AxisId = Shader.PropertyToID("_Axis");
@@ -119,7 +122,7 @@ namespace GE.Survival.FireScene
             foreach (var b in bounces) if (b) b.enabled = on && BounceOn;
             foreach (var h in halos.Values) if (h) h.enabled = on;
             if (flash) flash.enabled = on && Flashlight; if (flashBeam) flashBeam.enabled = on && Flashlight;
-            if (house) house.enabled = on && Lighthouse; if (houseBeam) houseBeam.enabled = on && Lighthouse; if (housePole) housePole.gameObject.SetActive(on && Lighthouse);
+            if (house) house.enabled = on && Lighthouse; if (houseBeam) houseBeam.enabled = on && Lighthouse; if (housePole) housePole.gameObject.SetActive(on && Lighthouse); if (houseGlare) houseGlare.enabled = on && Lighthouse;
             if (rim) rim.enabled = on && settings.rim;
             if (!on) Smokes(false);
         }
@@ -163,6 +166,11 @@ namespace GE.Survival.FireScene
                 house = Spot("Lighthouse (look test)"); houseBeam = Beam("Lighthouse beam", out beamMatH);
                 housePole = GameObject.CreatePrimitive(PrimitiveType.Cylinder).transform; housePole.name = "Lighthouse pole (look test)"; Destroy(housePole.GetComponent<Collider>());
                 housePole.SetParent(transform, false); PlaceHouse();
+            }
+            if (!houseGlare && haloMat)
+            {
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "Lighthouse glare (look test)"; Destroy(q.GetComponent<Collider>()); q.transform.SetParent(transform, false);
+                houseGlare = q.GetComponent<MeshRenderer>(); houseGlare.sharedMaterial = haloMat; houseGlare.shadowCastingMode = ShadowCastingMode.Off; houseGlare.receiveShadows = false;
             }
             if (!rim)
             {
@@ -317,6 +325,7 @@ namespace GE.Survival.FireScene
                 house.transform.rotation = Quaternion.Euler(tip, float.IsNaN(HouseYaw) ? Time.time * s.lighthouseSweep : HouseYaw, 0f);
                 BeamOn(house, houseBeam, beamMatH, cam);
             }
+            Glare(house && Lighthouse ? house : null, cam, p);
             foreach (var b in bounces) if (b) { b.share = s.bounceShare; b.rangeMul = s.bounceRange; }
             // 5: a rim on the body: a light behind the player (from the camera), on rendering layer 2 only (the body's renderers)
             if (rim && p && cam)
@@ -413,6 +422,27 @@ namespace GE.Survival.FireScene
             beam.transform.SetPositionAndRotation(o, l.transform.rotation); beam.transform.localScale = new Vector3(r, r, Mathf.Max(0.1f, len));
             m.SetColor(ColorId, l.color * settings.beamGain * Mathf.Pow(Mathf.Min(l.intensity, 200f), 0.35f)); m.SetFloat(RadiusId, 1.5f); m.SetVector(AxisId, l.transform.forward);
             m.SetFloat(NearId, l == flash ? settings.flashBeamNear : 0f); m.SetFloat(LenId, Mathf.Max(0.1f, len));
+        }
+
+        // COLD-1 D: the lighthouse lamp's glare. Inside the beam the cone's walls are edge-on and draw nothing, so the lamp itself
+        // flares: a halo quad at the lamp, big and bright when the eye is in the beam, a small hot dot from the side, hidden by walls.
+        [System.NonSerialized] public float GlareK;
+        void Glare(Light l, Camera cam, Transform body)
+        {
+            GlareK = 0f; if (!houseGlare) return;
+            if (!l || !cam || !l.enabled) { houseGlare.enabled = false; return; }
+            var s = settings; var o = l.transform.position; var e = cam.transform.position; var toEye = e - o; float dist = toEye.magnitude;
+            float half = l.spotAngle * 0.5f * Mathf.Deg2Rad, cosA = Vector3.Dot(l.transform.forward, toEye / Mathf.Max(0.01f, dist));
+            // 1 well inside the cone, 0 a cone's width outside it (the air near the edge scatters some)
+            float inBeam = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Mathf.Cos(half * 2.2f), Mathf.Cos(half * 0.5f), cosA));
+            float k = Mathf.Lerp(s.houseGlareSide, 1f, inBeam * inBeam);
+            // a wall (or the ground) between the lamp and the eye hides it; the body itself does not
+            var hits = Physics.RaycastAll(o + toEye / Mathf.Max(0.01f, dist) * 0.4f, toEye, Mathf.Max(0f, dist - 0.6f), ~0, QueryTriggerInteraction.Ignore);
+            foreach (var h in hits) if (!body || !h.transform.IsChildOf(body)) { k = 0f; break; }
+            GlareK = k; houseGlare.enabled = k > 0.001f; if (k <= 0.001f) return;
+            float size = s.houseGlareSize * Mathf.Lerp(0.35f, 1f, inBeam) * (1f + dist / Mathf.Max(1f, s.haloSpread));
+            var t = houseGlare.transform; t.position = o; t.rotation = Quaternion.LookRotation(o - e); t.localScale = Vector3.one * size;
+            mpb.Clear(); mpb.SetColor(ColorId, l.color * s.houseGlareGain * k); mpb.SetFloat(RadiusId, Mathf.Min(size, dist * 0.5f)); houseGlare.SetPropertyBlock(mpb);
         }
 
         void Rim(Transform p, Camera cam)

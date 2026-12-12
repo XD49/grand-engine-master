@@ -145,7 +145,9 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Stand(inBeam, baseP, 4f); var cl = o.Valley.Camera.Cam.transform; var toLamp = h.transform.position - cl.position;
             o.Valley.Camera.Pitch = -Mathf.Atan2(toLamp.y, Flat(toLamp).magnitude) * Mathf.Rad2Deg; yield return Frames(20);
             var vp = o.Valley.Camera.Cam.WorldToViewportPoint(h.transform.position); L($"lighthouse lamp on screen at ({vp.x:0.00}, {vp.y:0.00}), {vp.z:0.0} m away");
-            Shot("house_at_lamp"); look.HouseYaw = float.NaN;
+            L($"glare in the beam: {look.GlareK:0.00}"); Shot("house_at_lamp");
+            look.HouseYaw += 90f; yield return Frames(10); L($"glare from the side: {look.GlareK:0.00}"); Shot("house_side");
+            look.HouseYaw = float.NaN;
         }
     }
 }
