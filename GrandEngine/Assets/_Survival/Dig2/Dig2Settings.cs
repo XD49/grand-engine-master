@@ -10,7 +10,8 @@ namespace GE.Survival.Dig2
     //  C: the 0.5 m grid for the land + a fine edit layer (FineGround) that exists only where the ground was edited.
     public enum GroundOption { A = 0, B = 1, C = 2 }
 
-    public enum Dig2Tool { Shovel = 0, Pick = 1, Raise = 2, Level = 3 }
+    // CUT-1: Axe (key 5) swings like the pick but never digs: each strike goes to Dig2Rig.AxeHit (the wood scene answers it)
+    public enum Dig2Tool { Shovel = 0, Pick = 1, Raise = 2, Level = 3, Axe = 4 }
 
     // Every tunable of the S0-DIG-2 test. Change it in the Inspector while playing: the rig reads it every frame.
     [CreateAssetMenu(menuName = "Survival/Dig2 Settings", fileName = "Dig2Settings")]
@@ -133,6 +134,9 @@ namespace GE.Survival.Dig2
         [Tooltip("Lift the pick over the shoulder, s")] public float pickWindUp = 1.0f;
         [Tooltip("The fall into the ground, s")] public float pickStrike = 0.08f;
         [Tooltip("Pull it out and get ready, s (wind-up + strike + recover = one swing, about 1.2-1.5 s)")] public float pickRecover = 0.34f;
+        [Tooltip("CUT-1: the axe (tool 5): lift, s (one swing about 1 s: a 40 cm tree's ~180 swings is about 3 min)")] public float axeWindUp = 0.62f;
+        [Tooltip("CUT-1: the axe's fall into the wood, s")] public float axeStrike = 0.08f;
+        [Tooltip("CUT-1: pull it free and get ready, s")] public float axeRecover = 0.3f;
         [Tooltip("Hit-stop at the impact (the world freezes), real s")] public float hitStop = 0.07f;
         [Tooltip("Camera nudge at the impact, m")] public float pickNudge = 0.09f;
         public float nudgeTime = 0.2f;

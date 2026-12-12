@@ -78,6 +78,7 @@ namespace GE.Survival.FireScene
             woodMat = new Material(Shader.Find("Universal Render Pipeline/Lit")); woodMat.EnableKeyword("_EMISSION"); woodMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             woodMat.SetFloat("_Smoothness", 0.15f); mpb = new MaterialPropertyBlock();
             MakeHud();
+            if (!GetComponent<WoodAxe>()) gameObject.AddComponent<WoodAxe>(); // CUT-1: the axe (tool 5) and the standing trees
         }
         void OnDestroy() { if (woodMat) Destroy(woodMat); dry?.Destroy(); }
 

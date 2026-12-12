@@ -1,0 +1,274 @@
+using System.Collections.Generic;
+using GE.Survival.Dig2;
+using GE.Survival.Fire;
+using GE.Survival.One;
+using UnityEngine;
+
+namespace GE.Survival.FireScene
+{
+    // CUT-1 (Lead 12-12): the axe in Survival_Fire2. Tool 5 on the dig rig swings it (hold the left mouse: a swing every ~1.4 s on what
+    // the crosshair is on); each strike comes here (Dig2Rig.AxeHit). Standing dead trees round the camp: thin poles near (about 5 kg,
+    // 2 swings to fell), a few snags farther, two thick 40 cm trees far out (about 180 swings in all, WoodCut). A felled tree lies as
+    // one stem (a WoodFire "trunk" piece, butt at A) plus a thin top pole and the snapped-off dead branches, sticks and twigs. On a lying
+    // stem the axe works the NEXT ring from the butt: a dark ring shows where, and it grows deeper and darker with each swing; the last
+    // swing drops a round (or a 0.7 m length off a thin stem) on the player's side. On a round 20 cm or thicker it splits it into 6
+    // logs. Pale chips spit onto the snow with each swing. The crosshair names the thing (tree, pole, trunk, round), no numbers.
+    // Grey box: trees are tapered 8-sided cones with a collider, the axe is the pick model. The forest-fire stand (ForestStand) is
+    // not in this scene; these trees do not burn standing.
+    public sealed class WoodAxe : MonoBehaviour
+    {
+        public WoodCutSettings Cut = new WoodCutSettings();
+        [Tooltip("Thin poles near the camp (count, from, to m)")] public Vector3 poles = new Vector3(10f, 5f, 16f);
+        [Tooltip("Snags, farther (count, from, to m)")] public Vector3 snags = new Vector3(3f, 18f, 26f);
+        [Tooltip("Thick 40 cm trees, far out (count, from, to m)")] public Vector3 thick = new Vector3(2f, 32f, 44f);
+        [Tooltip("A felled tree takes this long to fall, s")] public float fallS = 1.6f;
+        public int seed = 31;
+
+        public sealed class Standing { public Vector3 At; public float ButtCm, TopCm, H; public int Swings, Need; public Transform Go; public bool Falling; public float FallT; public Vector3 FallDir; public string Name; }
+        public readonly List<Standing> Trees = new List<Standing>();
+        public readonly Dictionary<int, Stem> Stems = new Dictionary<int, Stem>(); // lying stems by piece id: their taper, butt at A
+        public readonly Dictionary<int, int> Progress = new Dictionary<int, int>(); // swings into the next cut / split, by piece id
+        public string Label { get; private set; } = "";
+        public int SwingsAll, Felled, RoundsOff, Splits, SwingsFell, SwingsCut, SwingsSplit;
+        // the gate: strikes go to this tree / piece instead of what the crosshair is on; the last stem a fall or a cut left, the rounds cut
+        [System.NonSerialized] public Standing GateTree; [System.NonSerialized] public WoodPiece GateTarget;
+        public WoodPiece LastStem { get; private set; }
+        public readonly List<WoodPiece> RoundsCut = new List<WoodPiece>(), LogsMade = new List<WoodPiece>();
+
+        WoodFireRig rig; OneRig one; WoodFire builtFor; Transform root; Material bark, ringMat, chipMat; Transform ring;
+        readonly List<(Transform t, Vector3 v, float until)> chips = new List<(Transform, Vector3, float)>();
+        System.Random rng;
+
+        void Start()
+        {
+            rig = GetComponent<WoodFireRig>(); one = FindAnyObjectByType<OneRig>();
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            bark = new Material(lit) { name = "Bark (CUT-1)" }; bark.SetColor("_BaseColor", new Color(0.24f, 0.22f, 0.2f)); bark.SetFloat("_Smoothness", 0.1f);
+            ringMat = new Material(lit) { name = "Cut ring (CUT-1)" }; ringMat.SetColor("_BaseColor", new Color(0.08f, 0.07f, 0.06f)); ringMat.SetFloat("_Smoothness", 0f);
+            chipMat = new Material(lit) { name = "Chips (CUT-1)" }; chipMat.SetColor("_BaseColor", new Color(0.86f, 0.8f, 0.68f)); chipMat.SetFloat("_Smoothness", 0f);
+        }
+        void OnDestroy() { if (bark) Destroy(bark); if (ringMat) Destroy(ringMat); if (chipMat) Destroy(chipMat); if (root) Destroy(root.gameObject); }
+
+        void Update()
+        {
+            if (!rig || !rig.Ready || !one || !one.Ready) return;
+            if (builtFor != rig.W) Build();
+            if (one.Dig) one.Dig.AxeHit = Hit;
+            for (int i = Trees.Count - 1; i >= 0; i--) if (Trees[i].Falling) FallStep(Trees[i], i);
+            Chips(Time.deltaTime);
+            bool axe = one.Dig && one.Dig.Tool == Dig2Tool.Axe && !one.Dig.Stowed;
+            Label = ""; ShowRing(false, Vector3.zero, Vector3.up, 0f, 0f);
+            if (!axe) return;
+            // what the crosshair is on: a standing tree (by its collider), else the aimed lying piece
+            var tr = GateTree != null && !GateTree.Falling ? GateTree : GateTarget != null ? null : AimedTree(out _);
+            if (tr != null) { Label = tr.ButtCm < Cut.oneSwingDiaM * 100f ? "pole" : "tree"; ShowRing(true, tr.At + Vector3.up * 0.45f, Vector3.up, tr.ButtCm * 0.01f * 0.5f, (float)tr.Swings / tr.Need); return; }
+            var p = GateTarget ?? rig.Aimed; if (p == null || p.Held || p == rig.Dragged) return;
+            if (p.Kind == "round") { Label = "round"; if (WoodCut.CanSplit(Cut, p.Cm * 0.01f)) ShowRing(true, p.Mid, Vector3.up, p.R, Prog(p) / (float)Mathf.Max(1, WoodCut.SplitSwings(Cut, p.Cm * 0.01f))); return; }
+            var st = StemOf(p); float m = WoodCut.NextCutM(Cut, st);
+            Label = p.Kind == "trunk" ? "trunk" : p.Kind;
+            if (m > 0f && st.Len > Cut.roundM)
+            {
+                var axis = (p.B - p.A).normalized; float d = WoodCut.DiaCmAt(st, m) * 0.01f;
+                ShowRing(true, p.A + axis * m, axis, Mathf.Max(d * 0.5f, p.R * 0.9f), Prog(p) / (float)WoodCut.CutSwings(Cut, d));
+            }
+        }
+
+        // ---------------- the stand ----------------
+        void Build()
+        {
+            builtFor = rig.W; Trees.Clear(); Stems.Clear(); Progress.Clear(); SwingsAll = Felled = RoundsOff = Splits = SwingsFell = SwingsCut = SwingsSplit = 0; RoundsCut.Clear(); LogsMade.Clear(); LastStem = null;
+            if (root) Destroy(root.gameObject); root = new GameObject("Axe stand (CUT-1)").transform; root.SetParent(transform, false);
+            ring = null; foreach (var c in chips) if (c.t) Destroy(c.t.gameObject); chips.Clear();
+            rng = new System.Random(seed); var g = one.Valley.Ground;
+            var keep = new List<Vector3> { rig.CampAt, rig.StoreAt, rig.BoardAt, one.Valley.Player.transform.position };
+            void Ring(Vector3 band, float b0, float b1, float t0, float t1, float h0, float h1, string name)
+            {
+                for (int n = 0, tries = 0; n < (int)band.x && tries < 400; tries++)
+                {
+                    float ang = (float)rng.NextDouble() * Mathf.PI * 2f, rr = Mathf.Lerp(band.y, band.z, (float)rng.NextDouble());
+                    var at = rig.CampAt + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * rr;
+                    if (at.x < g.Origin.x + 6f || at.z < g.Origin.y + 6f || at.x > g.Origin.x + g.Nx * g.Cell - 6f || at.z > g.Origin.y + g.Nz * g.Cell - 6f) continue;
+                    bool clear = true; foreach (var k in keep) if (Flat(k - at).magnitude < 3f) { clear = false; break; }
+                    foreach (var t in Trees) if (Flat(t.At - at).magnitude < 2.5f) { clear = false; break; }
+                    if (!clear) continue;
+                    at.y = g.SurfaceHeight(at.x, at.z);
+                    float k01 = (float)rng.NextDouble();
+                    Plant(at, Mathf.Lerp(b0, b1, k01), Mathf.Lerp(t0, t1, k01), Mathf.Lerp(h0, h1, (float)rng.NextDouble()), name); n++;
+                }
+            }
+            Ring(poles, 6f, 8f, 5f, 6f, 2.3f, 2.9f, "pole");
+            Ring(snags, 22f, 28f, 18f, 20f, 1.8f, 2.6f, "snag");
+            Ring(thick, 38f, 42f, 10f, 10f, 6.5f, 7f, "thick");
+        }
+        void Plant(Vector3 at, float buttCm, float topCm, float h, string name)
+        {
+            var go = new GameObject($"{name} {buttCm:0} cm x {h:0.0} m").transform; go.SetParent(root, false); go.position = at;
+            var mesh = new GameObject("stem").AddComponent<MeshFilter>(); mesh.transform.SetParent(go, false); mesh.sharedMesh = Cone(buttCm * 0.005f, topCm * 0.005f, h);
+            mesh.gameObject.AddComponent<MeshRenderer>().sharedMaterial = bark;
+            var col = go.gameObject.AddComponent<CapsuleCollider>(); col.radius = buttCm * 0.005f * 0.85f; col.height = h; col.center = Vector3.up * h * 0.5f;
+            var t = new Standing { At = at, ButtCm = buttCm, TopCm = topCm, H = h, Need = WoodCut.FellSwings(Cut, buttCm * 0.01f), Go = go, Name = name };
+            Trees.Add(t);
+        }
+        static Mesh Cone(float r0, float r1, float h)
+        {
+            const int n = 8; var v = new Vector3[n * 2 + 2]; var tri = new List<int>();
+            for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2f / n; var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); v[i] = d * r0; v[n + i] = d * r1 + Vector3.up * h; }
+            v[2 * n] = Vector3.zero; v[2 * n + 1] = Vector3.up * h;
+            for (int i = 0; i < n; i++) { int j = (i + 1) % n; tri.AddRange(new[] { i, n + i, j, j, n + i, n + j, 2 * n + 1, n + j, n + i }); }
+            var m = new Mesh { name = "tree cone" }; m.vertices = v; m.triangles = tri.ToArray(); m.RecalculateNormals(); m.RecalculateBounds(); return m;
+        }
+
+        Standing AimedTree(out Vector3 at)
+        {
+            at = Vector3.zero; var cam = one.Valley.Camera.Cam; var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            if (!Physics.Raycast(ray, out var h, 30f, ~0, QueryTriggerInteraction.Ignore)) return null;
+            foreach (var t in Trees) if (!t.Falling && t.Go && h.transform == t.Go) { at = h.point; return Flat(h.point - Chest).magnitude <= 2.6f ? t : null; }
+            return null;
+        }
+        Vector3 Chest => one.Valley.Player.transform.position + Vector3.up * 1.2f;
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+        // ---------------- a strike ----------------
+        public bool Hit(Vector3 at)
+        {
+            if (!rig || !rig.Ready) return false;
+            var tr = GateTree != null ? GateTree : GateTarget != null ? null : AimedTree(out _); var th = at;
+            if (tr == null && GateTarget == null) foreach (var t in Trees) if (!t.Falling && Flat(t.At - at).magnitude <= t.ButtCm * 0.005f + 0.4f && at.y < t.At.y + t.H) { tr = t; th = at; break; }
+            if (tr != null && tr.Falling) return true;
+            if (tr != null)
+            {
+                SwingsAll++; SwingsFell++; tr.Swings++; Spit(th, 3);
+                if (tr.Swings >= tr.Need) { tr.Falling = true; tr.FallT = 0f; var away = Flat(tr.At - one.Valley.Player.transform.position); tr.FallDir = away.sqrMagnitude > 1e-3f ? away.normalized : Vector3.forward; rig.Say("timber: it falls away from you"); }
+                return true;
+            }
+            var p = GateTarget ?? rig.Aimed; if (p == null || p.Held || p == rig.Dragged) return false;
+            if (p.AnyHot) { rig.Say("too hot to cut"); return true; }
+            SwingsAll++;
+            if (p.Kind == "round")
+            {
+                int need = WoodCut.SplitSwings(Cut, p.Cm * 0.01f); if (need <= 0) { rig.Say("a small round: it burns as it is"); return true; }
+                SwingsSplit++; Spit(p.Mid + Vector3.up * p.R, 2); if (Bump(p) < need) return true;
+                SplitRound(p); return true;
+            }
+            var st = StemOf(p); float m = WoodCut.NextCutM(Cut, st);
+            if (m < 0f || p.Kind == "log" || p.Kind == "twig" || p.Kind == "stick") { rig.Say(p.Kind == "trunk" ? "short enough: carry or burn it" : "it is ready to burn"); return true; }
+            var axis = (p.B - p.A).normalized; SwingsCut++; Spit(p.A + axis * m + Vector3.up * p.R, 2);
+            if (Bump(p) < WoodCut.CutSwings(Cut, WoodCut.DiaCmAt(st, m) * 0.01f)) return true;
+            CutOff(p, st, m); return true;
+        }
+        int Prog(WoodPiece p) => Progress.TryGetValue(p.Id, out var n) ? n : 0;
+        int Bump(WoodPiece p) { int n = Prog(p) + 1; Progress[p.Id] = n; return n; }
+        // a piece we did not fell (the store's trunk, a branch): a straight stem of its own thickness, butt at A
+        Stem StemOf(WoodPiece p) => Stems.TryGetValue(p.Id, out var st) ? st : new Stem { ButtCm = p.Cm, TopCm = p.Cm, Len = p.Len };
+
+        void FallStep(Standing t, int i)
+        {
+            t.FallT += Time.deltaTime; float k = Mathf.Clamp01(t.FallT / fallS); k *= k;
+            if (t.Go) t.Go.rotation = Quaternion.AngleAxis(88f * k, Vector3.Cross(Vector3.up, t.FallDir));
+            if (k < 1f) return;
+            if (t.Go) Destroy(t.Go.gameObject); Trees.RemoveAt(i); Felled++;
+            float wet = rig.startWet, stemLen = WoodCut.StemLenM(Cut, t.ButtCm, t.TopCm, t.H);
+            float stemTopCm = Mathf.Lerp(t.ButtCm, t.TopCm, stemLen / t.H);
+            var a = t.At + t.FallDir * 0.15f; var b = a + t.FallDir * stemLen;
+            float kg = WoodCut.FrustumKg(Cut, t.ButtCm, stemTopCm, stemLen), cm = WoodCut.EqCm(Cut, kg, stemLen);
+            var stem = rig.W.MakeOf(t.ButtCm >= Cut.oneSwingDiaM * 100f ? "trunk" : WoodFire.KindOf(cm), cm, stemLen, wet, a, b); rig.W.Pieces.Add(stem); rig.PlaceAt(stem, (a + b) * 0.5f, t.FallDir);
+            Stems[stem.Id] = new Stem { ButtCm = t.ButtCm, TopCm = stemTopCm, Len = stemLen }; LastStem = stem; if (GateTree == t) GateTree = null;
+            float topLen = t.H - stemLen;
+            if (topLen > 0.3f)
+            {
+                float tk = WoodCut.FrustumKg(Cut, stemTopCm, t.TopCm, topLen), tc = WoodCut.EqCm(Cut, tk, topLen); var ta = b + t.FallDir * 0.1f;
+                var top = rig.W.MakeOf(WoodFire.KindOf(tc), tc, topLen, wet, ta, ta + t.FallDir * topLen); rig.W.Pieces.Add(top); rig.PlaceAt(top, ta + t.FallDir * topLen * 0.5f, t.FallDir);
+            }
+            // the dead lower branches snap off along the upper half, either side
+            var cr = WoodCut.CrownOf(Cut, t.ButtCm * 0.01f); var side = Vector3.Cross(Vector3.up, t.FallDir);
+            void Drop(string kind, int n)
+            {
+                for (int q = 0; q < n; q++)
+                {
+                    float along = Mathf.Lerp(0.35f, 0.95f, (float)rng.NextDouble()) * t.H, off = ((float)rng.NextDouble() - 0.5f) * 2.2f;
+                    var at = t.At + t.FallDir * along + side * off; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z);
+                    var dir = Quaternion.Euler(0f, (float)rng.NextDouble() * 180f, 0f) * Vector3.forward; float len = 0.5f; foreach (var kd in WoodFire.Kinds) if (kd.kind == kind) len = kd.len;
+                    var pc = rig.W.Make(kind, wet, at - dir * len * 0.5f, at + dir * len * 0.5f); rig.W.Pieces.Add(pc); rig.PlaceAt(pc, at, dir);
+                }
+            }
+            Drop("branch", cr.x); Drop("stick", cr.y); Drop("twig", cr.z);
+            Spit(t.At + Vector3.up * 0.3f, 8);
+        }
+
+        // the next ring through: a round (or a length) off the butt end, dropped on the player's side; the rest stays a stem
+        void CutOff(WoodPiece p, Stem st, float m)
+        {
+            var axis = (p.B - p.A).normalized; var cut = p.A + axis * m; float wet = p.Wet;
+            float rk = WoodCut.FrustumKg(Cut, st.ButtCm, WoodCut.DiaCmAt(st, m), m), rc = WoodCut.EqCm(Cut, rk, m);
+            var rest = new Stem { ButtCm = WoodCut.DiaCmAt(st, m), TopCm = st.TopCm, Len = st.Len - m };
+            float restKg = WoodCut.FrustumKg(Cut, rest.ButtCm, rest.TopCm, rest.Len), restCm = WoodCut.EqCm(Cut, restKg, rest.Len);
+            bool thick = st.ButtCm >= Cut.oneSwingDiaM * 100f;
+            var piece = rig.W.MakeOf(thick ? "round" : WoodFire.KindOf(rc), rc, m, wet, p.A, cut);
+            var stem = rig.W.MakeOf(rest.ButtCm >= Cut.oneSwingDiaM * 100f ? "trunk" : WoodFire.KindOf(restCm), restCm, rest.Len, wet, cut, p.B);
+            rig.W.Pieces.Remove(p); Stems.Remove(p.Id); Progress.Remove(p.Id);
+            rig.W.Pieces.Add(stem); rig.PlaceAt(stem, (cut + p.B) * 0.5f, axis); Stems[stem.Id] = rest; LastStem = stem; if (GateTarget == p) GateTarget = stem;
+            var me = Flat(one.Valley.Player.transform.position - p.A); var side = Vector3.Cross(Vector3.up, axis); if (Vector3.Dot(side, me) < 0f) side = -side;
+            rig.W.Pieces.Add(piece); var at = p.A + axis * (m * 0.5f) + side * (Mathf.Max(p.R, piece.R) + 0.3f);
+            // a round stands on its end (its axis up is not a lying piece here): it lies along the stem, beside it
+            rig.PlaceAt(piece, at, axis);
+            RoundsOff++; if (thick) RoundsCut.Add(piece); rig.Say(thick ? "a round off" : "a length off");
+        }
+
+        // a round falls into logs: each a share of its wood, laid side by side where it was
+        void SplitRound(WoodPiece p)
+        {
+            int n = Cut.logsPerSplit; float wet = p.Wet, kg = p.Kg, len = p.Len, cm = WoodCut.EqCm(Cut, kg / n, len);
+            var axis = (p.B - p.A).normalized; var side = Vector3.Cross(Vector3.up, axis); var mid = p.Mid;
+            rig.W.Pieces.Remove(p); Progress.Remove(p.Id); RoundsCut.Remove(p); if (GateTarget == p) GateTarget = null;
+            for (int i = 0; i < n; i++)
+            {
+                var at = mid + side * ((i - (n - 1) * 0.5f) * (cm * 0.01f + 0.03f));
+                var lg = rig.W.MakeOf("log", cm, len, wet, at - axis * len * 0.5f, at + axis * len * 0.5f); rig.W.Pieces.Add(lg); rig.PlaceAt(lg, at, axis); LogsMade.Add(lg);
+            }
+            Splits++; Spit(mid + Vector3.up * 0.2f, 5); rig.Say($"it splits into {n} logs");
+        }
+
+        // ---------------- what it looks like ----------------
+        void ShowRing(bool on, Vector3 at, Vector3 axis, float r, float k)
+        {
+            if (!on) { if (ring) ring.gameObject.SetActive(false); return; }
+            if (!ring)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder); go.name = "cut ring"; Destroy(go.GetComponent<Collider>());
+                go.GetComponent<Renderer>().sharedMaterial = ringMat; ring = go.transform; ring.SetParent(root, false);
+            }
+            ring.gameObject.SetActive(true); k = Mathf.Clamp01(k);
+            ring.position = at; ring.rotation = Quaternion.FromToRotation(Vector3.up, axis);
+            float rr = r + 0.006f; ring.localScale = new Vector3(rr * 2f, Mathf.Lerp(0.01f, 0.045f, k), rr * 2f);
+        }
+        void Spit(Vector3 at, int n)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(go.GetComponent<Collider>()); go.name = "chip";
+                go.GetComponent<Renderer>().sharedMaterial = chipMat; go.transform.SetParent(root, false); go.transform.position = at;
+                go.transform.localScale = new Vector3(0.035f, 0.008f, 0.025f); go.transform.rotation = Random.rotation;
+                var v = new Vector3(Random.Range(-1.5f, 1.5f), Random.Range(1f, 2.5f), Random.Range(-1.5f, 1.5f));
+                chips.Add((go.transform, v, Time.time + 8f));
+                if (chips.Count > 120) { if (chips[0].t) Destroy(chips[0].t.gameObject); chips.RemoveAt(0); }
+            }
+        }
+        void Chips(float dt)
+        {
+            var g = one.Valley.Ground;
+            for (int i = chips.Count - 1; i >= 0; i--)
+            {
+                var (t, v, until) = chips[i]; if (!t) { chips.RemoveAt(i); continue; }
+                if (Time.time > until) { Destroy(t.gameObject); chips.RemoveAt(i); continue; }
+                var p = t.position; float gy = g.SurfaceHeight(p.x, p.z);
+                if (p.y > gy + 0.005f) { v += Vector3.down * 9.8f * dt; p += v * dt; if (p.y < gy) { p.y = gy + 0.004f; v = Vector3.zero; } t.position = p; chips[i] = (t, v, until); }
+            }
+        }
+        void OnGUI()
+        {
+            if (string.IsNullOrEmpty(Label)) return;
+            var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, fontSize = 15 }; st.normal.textColor = new Color(0.92f, 0.92f, 0.9f, 0.85f);
+            GUI.Label(new Rect(Screen.width * 0.5f - 100f, Screen.height * 0.5f + 18f, 200f, 24f), Label, st);
+        }
+    }
+}
