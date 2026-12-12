@@ -23,6 +23,8 @@ namespace GE.Survival.FireScene
         [Tooltip("Thick 40 cm trees, far out (count, from, to m)")] public Vector3 thick = new Vector3(2f, 32f, 44f);
         [Tooltip("A felled tree takes this long to fall, s")] public float fallS = 1.6f;
         public int seed = 31;
+        [Tooltip("CUT-1 gate fix: no tree within this of the fire, m")] public float campClear = 6f;
+        [Tooltip("CUT-1 gate fix: no tree within this of the walk from the fire to the store, the board and the start spot, m")] public float laneClear = 4f;
         [Tooltip("CUT-1b director 12-12: the axe's swing time x this (1.5 = each swing 1.5 times slower); change it live")] public float swingTimeMul = 1.5f;
         [Tooltip("CUT-1b: the axe takes the wood nearest the crosshair within this angle (in reach), deg")] public float coneDeg = 6f;
         [Tooltip("CUT-1b: another wood takes the guide line over only when it is this many deg nearer the crosshair")] public float switchDeg = 2f;
@@ -101,6 +103,10 @@ namespace GE.Survival.FireScene
                     var at = rig.CampAt + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * rr;
                     if (at.x < g.Origin.x + 6f || at.z < g.Origin.y + 6f || at.x > g.Origin.x + g.Nx * g.Cell - 6f || at.z > g.Origin.y + g.Nz * g.Cell - 6f) continue;
                     bool clear = true; foreach (var k in keep) if (Flat(k - at).magnitude < 3f) { clear = false; break; }
+                    // CUT-1 gate fix (Lead 12-13): a sane camp: nothing within campClear of the fire, nothing within laneClear of the walks
+                    // from the fire to the store, the board and the start spot (the gate walked and aimed through poles there)
+                    if (Flat(at - rig.CampAt).magnitude < campClear) clear = false;
+                    for (int li = 1; li < keep.Count && clear; li++) if (LaneDist(Flat(at - rig.CampAt), Flat(keep[li] - rig.CampAt)) < laneClear) clear = false;
                     foreach (var t in Trees) if (Flat(t.At - at).magnitude < 2.5f) { clear = false; break; }
                     if (!clear) continue;
                     at.y = g.SurfaceHeight(at.x, at.z);
@@ -112,6 +118,8 @@ namespace GE.Survival.FireScene
             Ring(snags, 22f, 28f, 18f, 20f, 1.8f, 2.6f, "snag");
             Ring(thick, 38f, 42f, 10f, 10f, 6.5f, 7f, "thick");
         }
+        // distance from p to the segment 0..b (flat)
+        static float LaneDist(Vector3 p, Vector3 b) { float L2 = b.sqrMagnitude; float t = L2 > 1e-4f ? Mathf.Clamp01(Vector3.Dot(p, b) / L2) : 0f; return (p - b * t).magnitude; }
         void Plant(Vector3 at, float buttCm, float topCm, float h, string name)
         {
             var go = new GameObject($"{name} {buttCm:0} cm x {h:0.0} m").transform; go.SetParent(root, false); go.position = at;

@@ -24,7 +24,7 @@ namespace GE.Survival.FireScene.EditorTools
     public static partial class WoodFireGate
     {
         const string Dir = "../reports/playtest/2026-12-12_firewood/";
-        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, hooked; static int errors; static double t0; static double limitS => snowOnly ? 6000 : 3000;
+        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, hooked; static int errors, notReached; static double t0; static double limitS => snowOnly ? 6000 : 3000;
         static readonly List<string> results = new List<string>(); static InputSettings oldSettings, editSettings;
         static Keyboard kb; static Mouse mouse; static readonly HashSet<Key> keys = new HashSet<Key>(); static Vector2 look; static float pitchSign = 1f;
         static bool lmb; // the left mouse button held (the shovel: press = scoop, release = throw)
@@ -38,11 +38,14 @@ namespace GE.Survival.FireScene.EditorTools
         public static void RunSnowStills() { snowOnly = true; stillsOnly = true; Run(); } // leg 12 alone: four clean side stills for the director (about 6 min)
         public static void RunForest() { snowOnly = true; forestOnly = true; Run(); } // leg 13 alone: the forest threshold on pole stands (FOREST step 6)
         public static void RunSnow() { snowOnly = true; Run(); } // leg 11 alone (snow buries an untended fire: 12 cases, about 30 min)
+        // CUT-1 gate fix: the whole gate from the command line (windowed: -executeMethod ...RunAndQuit); exits 0 on PASS, 1 on FAIL
+        public static void RunAndQuit() { Run(); EditorApplication.update += QuitWhenDone; }
+        static void QuitWhenDone() { if (running || EditorApplication.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode) return; EditorApplication.update -= QuitWhenDone; EditorApplication.Exit(errors == 0 && notReached == 0 ? 0 : 1); }
         [MenuItem("Survival/FIRE-WOOD-1 gate (real keys)")]
         public static void Run()
         {
             if (EditorApplication.isPlaying) { Debug.LogError("WOODGATE: stop Play first"); return; }
-            running = true; errors = 0; results.Clear(); msSum = msWorst = 0; msN = 0; maxPieces = 0;
+            running = true; errors = 0; notReached = 0; results.Clear(); msSum = msWorst = 0; msN = 0; maxPieces = 0;
             System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, dryOnly ? "17*.png" : fixOnly ? "16*.png" : packOnly ? "15*.png" : shovelOnly ? "14_*.png" : forestOnly ? "13_*.png" : stillsOnly ? "12_*.png" : snowOnly ? "11*.png" : "*.png")) System.IO.File.Delete(f);
             editSettings = InputSystem.settings;
             Application.logMessageReceived += OnLog;
@@ -52,13 +55,14 @@ namespace GE.Survival.FireScene.EditorTools
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
         static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception) { errors++; if (errors < 4) results.Add("error: " + msg); } }
-        static void Log(string s) { results.Add(s); Debug.Log("WOODGATE " + s); }
+        // CUT-1 gate fix (Lead 12-13): a leg that does not get there counts; the gate fails when any did (it used to say errors 0)
+        static void Log(string s) { if (s.StartsWith("STUCK") || s.Contains("not struck") || s.StartsWith("aim: missed")) notReached++; results.Add(s); Debug.Log("WOODGATE " + s); }
         static void Done(string why)
         {
             running = false; lmb = false; dryOnly = false; fixOnly = false; fixOne = false; probe = false; packOnly = false; shovelOnly = false; trunkOnly = false; snowOnly = false; stillsOnly = false; forestOnly = false; director = null; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
             if (oldSettings) InputSystem.settings = oldSettings; CursorGate.Driven = false; if (hooked) Hook(false);
             Time.captureDeltaTime = 0f;
-            Debug.Log($"WOODGATE done ({why}), errors {errors}\n" + string.Join("\n", results));
+            Debug.Log($"WOODGATE done ({why}), errors {errors}, not reached {notReached}: {(errors == 0 && notReached == 0 ? "PASS" : "FAIL")}\n" + string.Join("\n", results));
             EditorApplication.playModeStateChanged += HealInput;
             EditorApplication.isPlaying = false;
         }
@@ -128,15 +132,18 @@ namespace GE.Survival.FireScene.EditorTools
         }
         static IEnumerator AimAt(Vector3 p, float secs = 1.2f)
         {
-            int n = Mathf.CeilToInt(secs * 30f); float lastErr = 999f;
+            // CUT-1 gate fix: every aim starts from the true sign (+1: the camera has no invert) and may flip only for this aim when the
+            // pitch error grows; a flip used to stay for the rest of the run, so a pole pulling the camera in sent every later aim to the sky
+            int n = Mathf.CeilToInt(secs * 30f); float lastErr = 999f; pitchSign = 1f;
             for (int k = 0; k < n; k++)
             {
-                if (AimStep(p)) { yield return Ticks(2); yield break; }
+                if (AimStep(p)) { pitchSign = 1f; yield return Ticks(2); yield break; }
                 yield return Ticks(1);
-                var tr = O.Valley.Camera.Cam.transform; float err = Vector3.Angle(tr.forward, p - tr.position);
-                if (k == 3 && err > lastErr + 0.5f) { pitchSign = -pitchSign; Log("aim: pitch sign flipped"); }
-                if (k == 2) lastErr = err;
+                var tr = O.Valley.Camera.Cam.transform; float err = Mathf.Abs(Mathf.Asin(Mathf.Clamp(tr.forward.y, -1f, 1f)) - Mathf.Asin(Mathf.Clamp((p - tr.position).normalized.y, -1f, 1f))) * Mathf.Rad2Deg;
+                if ((k == 3 || k == 9) && err > lastErr + 0.5f) { pitchSign = -pitchSign; Log("aim: pitch sign flipped (this aim only)"); }
+                if (k == 2 || k == 8) lastErr = err;
             }
+            pitchSign = 1f;
         }
         static IEnumerator Walk(Vector3 to, float within, float maxS = 20f)
         {
