@@ -78,10 +78,11 @@ namespace GE.Survival.Fire.Tests
             var calm = FireOf(4, 3, 2); var windy = FireOf(4, 3, 2); Run(calm, 20f); Run(windy, 20f, 8f);
             float kc = FlamingKw(calm), kw = FlamingKw(windy), hc = 0f, hw = 0f; foreach (var g in calm.Groups) hc = Mathf.Max(hc, g.FlameM); foreach (var g in windy.Groups) hw = Mathf.Max(hw, g.FlameM);
             var a = SmallLay(out _); Run(a, 40f); int litCalm = 0; foreach (var p in a.Pieces) if (p.Kind == "stick" && p.S[0].Charred) litCalm++;
-            var b = SmallLay(out _); Run(b, 40f, 8f); int litWind = 0; foreach (var p in b.Pieces) if (p.Kind == "stick" && p.S[0].Charred) litWind++;
-            string msg = $"big fire calm {kc:0} kW / {hc:0.00} m, 8 m/s {kw:0} kW / {hw:0.00} m; a small lay's sticks caught: calm {litCalm}, 8 m/s {litWind}";
+            int Lit(float wind) { var b = SmallLay(out _); Run(b, 40f, wind); int n = 0; foreach (var p in b.Pieces) if (p.Kind == "stick" && p.S[0].Charred) n++; return n; }
+            int litWind = Lit(8f), litGale = Lit(12f);
+            string msg = $"big fire calm {kc:0} kW / {hc:0.00} m, 8 m/s {kw:0} kW / {hw:0.00} m; a small lay's sticks caught: calm {litCalm}, 8 m/s {litWind}, 12 m/s {litGale}";
             Debug.Log("FIRE-WOOD-1 wind: " + msg);
-            Assert.Greater(kw, kc * 1.25f, msg); Assert.AreEqual(2, litCalm, msg); Assert.Less(litWind, 2, msg);
+            Assert.Greater(kw, kc * 1.25f, msg); Assert.AreEqual(2, litCalm, msg); Assert.AreEqual(2, litWind, msg); Assert.Less(litGale, 2, msg);
         }
 
         [Test]
@@ -92,10 +93,16 @@ namespace GE.Survival.Fire.Tests
                 var f = FireOf(3, 2, 0); EmberAll(f); Run(f, 10f, wind, snow); kw10 = TotalKw(f); float t = 10f;
                 while (TotalKw(f) > 0.3f && t < 3600f) { f.Step(Dt, Vector2.right, wind, snow); t += Dt; } return t;
             }
-            float calm = Out(0f, 0f, out var kc), windy = Out(8f, 0f, out var kw), bliz = Out(15f, 8f, out var kb);
-            string msg = $"an ember bed: calm {kc:0.0} kW, out after {calm / 60f:0.0} min; 8 m/s {kw:0.0} kW, {windy / 60f:0.0} min; blizzard {kb:0.0} kW, {bliz / 60f:0.0} min";
+            // the game's case: a big fire left to burn till its last flame, then calm or a blizzard on the embers (no shelter)
+            float Left(float wind, float snow)
+            {
+                var f = FireOf(4, 3, 2); float t = 0f; while (FlamingKw(f) > 0f && t < 3600f) { f.Step(Dt, Vector2.right, 0f, 0f); t += Dt; }
+                t = 0f; while (f.Groups.Count > 0 && t < 3600f) { f.Step(Dt, Vector2.right, wind, snow); t += Dt; } return t;
+            }
+            float calm = Out(0f, 0f, out var kc), windy = Out(8f, 0f, out var kw), bliz = Out(15f, 8f, out var kb), leftCalm = Left(0f, 0f), leftBliz = Left(15f, 8f);
+            string msg = $"an ember bed: calm {kc:0.0} kW, out after {calm / 60f:0.0} min; 8 m/s {kw:0.0} kW, {windy / 60f:0.0} min; blizzard {kb:0.0} kW, {bliz / 60f:0.0} min; a burned-down fire's embers: calm {leftCalm / 60f:0.0} min, blizzard {leftBliz / 60f:0.0} min";
             Debug.Log("FIRE-WOOD-1 embers: " + msg);
-            Assert.Greater(kw, kc * 1.2f, msg); Assert.Less(bliz, calm * 0.6f, msg);
+            Assert.Greater(kw, kc * 1.2f, msg); Assert.Less(bliz, calm * 0.6f, msg); Assert.That(leftBliz / 60f, Is.InRange(2f, 3.5f), msg); Assert.Greater(leftCalm, leftBliz * 1.5f, msg);
         }
 
         [Test]
@@ -124,7 +131,10 @@ namespace GE.Survival.Fire.Tests
         {
             var f = FireOf(2, 2, 2); float kw = TotalKw(f); Assert.That(kw, Is.InRange(8f, 35f), $"a campfire ({kw:0} kW)");
             var p = Lay(f, "log", new Vector3(0.75f, 0.05f, 0f), 0f, 0.4f); float w0 = p.S[0].Water;
-            Run(f, 300f); Assert.IsFalse(p.AnyHot, "five minutes beside it: never caught"); Assert.Less(p.S[0].Water, w0, "but it dried");
+            var q = Lay(f, "log", new Vector3(-1.0f, 0.05f, 0f), 0f, 0.35f); var n = Lay(f, "log", new Vector3(0f, 0.05f, 0.6f), 90f, 0.35f);
+            Run(f, 300f); Assert.IsFalse(p.AnyHot || q.AnyHot || n.AnyHot, "five minutes beside it: never caught"); Assert.Less(p.S[0].Water, w0, "but it dried");
+            Debug.Log($"FIRE-WOOD-1 drying beside a {kw:0} kW campfire, 5 min: 35% wet log at 0.6 m -> {n.Wet * 100f:0}%, at 1.0 m -> {q.Wet * 100f:0}%");
+            Assert.Less(n.Wet, 0.27f, "at 0.6 m it dries visibly"); Assert.Less(n.Wet, q.Wet, "nearer dries faster");
         }
 
         [Test]
@@ -201,8 +211,9 @@ namespace GE.Survival.Fire.Tests
             foreach (var k in WoodFire.Kinds)
             {
                 var f = FireOf(2, 2, 2); var p = Lay(f, k.kind, new Vector3(0f, 0.3f, 0f), 20f); for (int i = 0; i < p.S.Length; i++) { var s = p.S[i]; s.S = SegState.Burning; s.Heat = 1f; p.S[i] = s; }
-                float kg = p.Kg, t = 0f, fl = -1f; while (f.Pieces.Contains(p) && t < 7200f) { f.Step(Dt, Vector2.right, 0f); t += Dt; if (fl < 0f && !p.AnyBurning) fl = t; }
-                o += $"\n {k.kind} {k.cm:0} cm x {k.len:0.00} m {kg:0.000} kg: flames {fl / 60f:0.0} min, gone {t / 60f:0.0} min";
+                float kg = p.Kg, t = 0f, fl = -1f; while (f.Pieces.Contains(p) && p.AnyHot && t < 7200f) { f.Step(Dt, Vector2.right, 0f); t += Dt; if (fl < 0f && !p.AnyBurning) fl = t; }
+                bool gone = !f.Pieces.Contains(p); string left = gone ? "" : $", {p.Kg:0.00} kg charred left";
+                o += $"\n {k.kind} {k.cm:0} cm x {k.len:0.00} m {kg:0.000} kg: flames {fl / 60f:0.0} min, {(gone ? "ash" : "out")} at {t / 60f:0.0} min{left}";
             }
             o += $"\nwood per kW: {3f * 60f / new WoodFireSettings().kjPerKg:0.000} kg a minute (x burnSpeed / kjPerKg)";
             Debug.Log("FIRE-WOOD-1 READOUT\n" + o);

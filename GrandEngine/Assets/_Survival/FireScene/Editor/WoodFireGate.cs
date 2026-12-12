@@ -16,10 +16,10 @@ namespace GE.Survival.FireScene.EditorTools
     // to reports/playtest/2026-12-12_firewood/. Times are the game's own seconds (what a player waits): Time.captureDeltaTime
     // fixes each frame to 1/30 s while acting, 1/5 s while only waiting.
     //   1 light the lay with one match; feed a twig, a branch, a log while it catches; stills 0, 3, 10, 30, 120 s after each
-    //   3 a log and a branch put down beside the fire to dry; 5 min
+    //   3 two snow-wet logs put down 0.6 m and 1.0 m from the fire to dry; 5 min
     //   4 start over: 15 pieces carried, the lay lit, all thrown on within 2 min (20 in); burn-down stills at 5, 10, 20 min
     //   5 meanwhile a burning stick taken out as a torch (held 3 min)   6 the big fire 40 s in 8 m/s wind
-    //   7 the embers: 30 s of 8 m/s wind, then a blizzard till out     8 start over at 8 m/s: the small lay lit, nothing fed
+    //   7 the embers: 30 s of 8 m/s wind, then a blizzard till out     8 / 9 start over at 8 / 12 m/s: the small lay lit, nothing fed
     // Every other still hides the readout; the view stands a little to the side of the fire.
     public static class WoodFireGate
     {
@@ -258,23 +258,29 @@ namespace GE.Survival.FireScene.EditorTools
 
             // 1 + 2: light the lay; feed a twig, a branch, a log while it catches; stills on the clock
             yield return Feed(r, "", new[] { 0f, 3f, 10f, 30f, 120f });
-            // 3: a log and a branch put down 0.7 m from the fire's middle to dry, 5 minutes
+            // 3: two snow-wet logs (35% water) put down beside the fire to dry, 0.6 m and 1.0 m from its middle, 5 minutes
             {
-                yield return FetchAll("log", "branch"); var lg = r.Hands.Count > 1 ? r.Hands[r.Hands.Count - 2] : null; var br = Top(r);
-                var mid = FireMid(r); var stand = StandOff(r, mid, 2.1f); yield return Walk(stand, 0.3f);
-                var toMe = (Xz(stand) - Xz(mid)).normalized; var spot = new Vector3(mid.x + toMe.x * 0.7f, mid.y, mid.z + toMe.y * 0.7f); spot.y = r.CampAt.y;
-                yield return AimAt(spot, 1f); yield return Tap(Key.Q); yield return AimAt(spot, 0.3f); yield return Tap(Key.Q);
-                if (lg == null || br == null) Log("STUCK drying: not both in the hands");
+                yield return FetchAll("log", "log"); var near = r.Hands.Count > 1 ? r.Hands[r.Hands.Count - 1] : null; var far = r.Hands.Count > 1 ? r.Hands[r.Hands.Count - 2] : null;
+                if (near == null || far == null) Log("STUCK drying: not two logs in the hands");
                 else
                 {
-                    Log($"drying: log {Vector2.Distance(Xz(lg.Mid), Xz(FireMid(r))):0.00} m, branch {Vector2.Distance(Xz(br.Mid), Xz(FireMid(r))):0.00} m from the fire's middle; water log {lg.Wet * 100f:0}%, branch {br.Wet * 100f:0}%");
+                    foreach (var lg in new[] { near, far }) for (int i = 0; i < lg.S.Length; i++) { var sg = lg.S[i]; sg.Water = 0.35f * sg.Kg; lg.S[i] = sg; }
+                    var mid = FireMid(r); var stand = StandOff(r, mid, 1.9f); yield return Walk(stand, 0.3f);
+                    var toMe = (Xz(stand) - Xz(mid)).normalized; var side = new Vector2(toMe.y, -toMe.x);
+                    foreach (var (lg, m, dir) in new[] { (near, 0.6f, toMe), (far, 1.0f, (toMe * 0.5f + side).normalized) })
+                    {
+                        var spot = new Vector3(mid.x + dir.x * m, r.CampAt.y, mid.z + dir.y * m);
+                        for (int k = 0; k < 3 && Top(r) == lg; k++) { yield return AimAt(spot, 1.2f); yield return Tap(Key.Q); }
+                    }
+                    float dn = Vector2.Distance(Xz(near.Mid), Xz(FireMid(r))), df = Vector2.Distance(Xz(far.Mid), Xz(FireMid(r)));
+                    Log($"drying: wet logs at {dn:0.00} m and {df:0.00} m from the fire's middle; water {near.Wet * 100f:0}% / {far.Wet * 100f:0}%");
                     yield return Walk(StandOff(r, mid, 2.4f), 0.3f); float at = r.SceneS;
-                    foreach (var m in new[] { 0f, 150f, 300f })
+                    foreach (var m in new[] { 0f, 60f, 150f, 300f })
                     {
                         yield return Hold(mid, at + m, true); yield return Shot($"3_dry_{m / 60f:0.0}min", $"drying beside: +{(r.SceneS - at) / 60f:0.0} min");
-                        float h = 0f; foreach (var s in lg.S) h = Mathf.Max(h, s.Heat); Log($"dry +{m / 60f:0.0} min: log {WoodFireRig.State(lg)} heat {h * 100f:0}% water {lg.Wet * 100f:0}%, branch {WoodFireRig.State(br)}");
+                        Log($"dry +{m / 60f:0.0} min: log at {dn:0.0} m water {near.Wet * 100f:0}% ({WoodFireRig.State(near)}), log at {df:0.0} m water {far.Wet * 100f:0}% ({WoodFireRig.State(far)}) | {Fires(r)}");
                     }
-                    Log($"drying verdict: log {(lg.AnyHot ? "CAUGHT" : "never caught")}, branch {(br.AnyHot ? "CAUGHT" : "never caught")}");
+                    Log($"drying verdict: 0.6 m log 35% -> {near.Wet * 100f:0}%{(near.AnyHot ? " CAUGHT" : "")}, 1.0 m log 35% -> {far.Wet * 100f:0}%{(far.AnyHot ? " CAUGHT" : "")}");
                 }
             }
             // 4: start over; 15 pieces carried at once, the lay lit, all thrown on within 2 minutes (20 in), then left to burn down;
@@ -363,6 +369,18 @@ namespace GE.Survival.FireScene.EditorTools
                 Plan("8_lay_8ms", "the lay lit at 8 m/s", lit, 0f, 10f, 30f, 60f); while (due.Count > 0) yield return Hold(mid, due[0].t + 0.01f);
                 int sticks = 0; foreach (var p in r.W.Pieces) if (p.Kind == "stick" && Vector3.Distance(p.Mid, r.CampAt) < 0.4f && p.S[0].Charred) sticks++;
                 Log($"8 m/s lay after 60 s: sticks caught {sticks}/2 | {Fires(r)}");
+                Wind(0f);
+            }
+            // 9: start over at 12 m/s: the small lay is stripped
+            {
+                r.Setup(); yield return Ticks(10); Wind(12f); yield return Ticks(5); Log($"start over: wind {r.WindMs:0.0} m/s");
+                var mid = r.CampAt + Vector3.up * 0.05f; yield return Walk(StandOff(r, mid), 0.3f);
+                var twig = LayTwig(r); int m0 = r.Matches;
+                for (int a = 0; a < 4 && r.Matches == m0; a++) { if (a > 0) yield return Walk(StandOff(r, mid, 2.3f - 0.3f * a), 0.3f); yield return AimAt(twig.Mid, 1.5f); yield return Tap(Key.C); }
+                float lit = r.SceneS; Log($"match at 12 m/s: {(r.Matches < m0 ? "struck" : "not struck")}");
+                Plan("9_lay_12ms", "the lay lit at 12 m/s", lit, 0f, 30f, 60f); while (due.Count > 0) yield return Hold(mid, due[0].t + 0.01f);
+                int sticks = 0; foreach (var p in r.W.Pieces) if (p.Kind == "stick" && Vector3.Distance(p.Mid, r.CampAt) < 0.4f && p.S[0].Charred) sticks++;
+                Log($"12 m/s lay after 60 s: sticks caught {sticks}/2 | {Fires(r)}");
                 Wind(0f);
             }
             Log($"cost: {r.CostMs / Mathf.Max(1, r.CostSteps):0.000} ms a step (every {WoodFireRig.StepS:0.0} s), {r.CostMs / Mathf.Max(1, r.CostFrames):0.000} ms a frame on average, worst step {r.CostWorstMs:0.000} ms, at most {maxPieces} pieces, the whole gate");
