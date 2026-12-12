@@ -42,7 +42,7 @@ namespace GE.Survival.FireScene.EditorTools
         // never-sleeps step 0: the crossed grid legs only (100 and 500), with the wake lines
         [MenuItem("Survival/STRESS gate WAKE (crossed forest 100 + 500, grid, wake lines)")]
         public static void RunWake() { wakeOnly = true; Start(true); }
-        static bool wakeOnly;
+        static bool wakeOnly, wakeLegs;
 
         static bool shortRun;
         public static bool Busy => running;
@@ -110,7 +110,7 @@ namespace GE.Survival.FireScene.EditorTools
             var o = O; rig = R; if (!o || !o.Ready || !rig || !rig.Ready) { Log("scene not ready"); yield break; }
             var ds = o.DaySettings.clock; night = DayClock.DayS(ds) + DayClock.NightS(ds) * 0.5f;
             Log("short A/B: calm, inside the stand; scene time 1/30 s a frame (a wood step each 3 frames); 60 frames cold, 30 burning, 2 min cap a leg");
-            if (wakeOnly) { wakeOnly = false; passOld = false; yield return ShortForest(10, 10); yield return ShortForest(25, 20); rig.Setup(); rig.W.OldPass = false; yield break; }
+            if (wakeOnly) { wakeOnly = false; wakeLegs = true; passOld = false; yield return ShortForest(10, 10); yield return ShortForest(25, 20); yield return ShortForest(10, 50, true); wakeLegs = false; rig.Setup(); rig.W.OldPass = false; yield break; }
             foreach (bool old in new[] { true, false })
             {
                 passOld = old;
@@ -147,7 +147,7 @@ namespace GE.Survival.FireScene.EditorTools
             // never-sleeps step 0 (Coder 4, the Lead 12-12): 30 scene-s more, a line every 5 s: bodies awake, wakes by reason, the
             // ground cells written; then the cold reading again (grid pass only: the old pass legs keep their time)
             var ww = new WakeWatch(); ww.Attach(rig.Bodies, O.Valley.Ground);
-            if (!passOld && rig.Bodies != null)
+            if (!passOld && rig.Bodies != null && (wakeLegs || !rows))
             {
                 float t0 = rig.SceneS;
                 for (int w5 = 1; w5 <= 6; w5++)
