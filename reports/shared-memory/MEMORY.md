@@ -138,3 +138,4 @@
 - [Dark world, light is the tool](dark-world-light-is-the-tool.md) — 12-12: darkness OK (mystery); judge lights (held, fire, lighthouse, trees, cliff); night snow is the problem
 - [Cold hurts + back gauge](cold-hurts-and-back-gauge.md) — 12-12: played Cold1, look right, likes shake; wants place-cold and dying-cold as two separate reads; Lead's split proposed, not approved
 - [Forest fire: two rule sets](forest-fire-two-rule-sets.md) — 12-12 agreed direction: coarse per-tree rules far, detailed fire near the player, state carries over as numbers; build with the map stage
+- [Decisions 12-12 night](decisions-12-12-night.md) — director's yes to ten questions: lean-to x5, catch above flame after one-night, standing trees coarse, wood proposal to try, carry merge; body bar place open (not Dead Space)
