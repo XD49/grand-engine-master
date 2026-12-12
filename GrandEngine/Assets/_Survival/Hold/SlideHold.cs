@@ -29,6 +29,7 @@ namespace GE.Survival.Hold
         // the torch's line off the one the hand wants now (the rule follows it exactly unless the ground is in the way), deg
         public float TorchErrDeg { get; private set; }
         public const float DroopMaxDeg = 55f;
+        public const float TrailDegPerM = 45f;
 
         float along, yawOff, torchYaw; Vector3 grip, vel, far; bool drag, shove;
 
@@ -84,6 +85,15 @@ namespace GE.Survival.Hold
             {
                 float reach = p.LengthM * 0.5f + Mathf.Abs(along);
                 var flat = new Vector3(far.x - grip.x, 0f, far.z - grip.z); if (flat.sqrMagnitude < 1e-6f) flat = Flat(-p.transform.up); flat.Normalize();
+                // walking, the hands swing the trunk round to trail straight behind, as fast as its far end can be dragged sideways
+                // (TrailDegPerM of turn per metre walked): walked into, it comes round behind within a few metres
+                var mv = new Vector3(vel.x, 0f, vel.z); float sp = mv.magnitude;
+                if (sp > 0.05f)
+                {
+                    var behind = -mv / sp; float off = Vector3.SignedAngle(flat, behind, Vector3.up);
+                    float turn = Mathf.Min(Mathf.Abs(off), TrailDegPerM * sp * dt) * Mathf.Sign(off);
+                    flat = Quaternion.AngleAxis(turn, Vector3.up) * flat;
+                }
                 for (int k = 0; k < 3; k++)
                 {
                     float fy = Ground(far) + p.RadiusM; float dy = Mathf.Clamp(fy - grip.y, -reach * 0.95f, reach * 0.95f);
