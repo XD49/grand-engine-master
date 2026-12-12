@@ -1,47 +1,70 @@
-[   0.2s] bench ready: 11 pieces, mover A: physics hold (spring at the grip, capped pull), rest b (default)
-[   0.2s] camera before: boom from 18 to 32 deg, up 1.80 -> 1.00 m, back 2.30 -> 0.90 m, right 0.85 -> 0.85 m, damped 0.00 s
-[   0.2s]    pitch | camera: ahead  side  height | crosshair on the ground: ahead  side
-[   1.4s]        0 |         -2.30 +0.85    1.80 |  24.06 +0.85
-[   2.6s]        5 |         -2.29 +0.85    2.00 |  19.39 +0.85
-[   3.8s]       10 |         -2.27 +0.85    2.20 |  10.44 +0.85
-[   3.8s] still cam_before_10deg.png
-[   5.0s]       15 |         -2.22 +0.85    2.40 |   6.87 +0.85
-[   6.2s]       20 |         -2.09 +0.85    2.52 |   4.93 +0.85
-[   7.4s]       25 |         -1.45 +0.85    2.08 |   3.09 +0.85
-[   8.6s]       30 |         -0.85 +0.85    1.53 |   1.88 +0.85
-[   9.8s]       35 |         -0.74 +0.85    1.52 |   1.49 +0.85
-[   9.8s] still cam_before_35deg.png
-[  11.1s]       40 |         -0.69 +0.85    1.58 |   1.24 +0.85
-[  12.3s]       45 |         -0.64 +0.85    1.64 |   1.04 +0.85
-[  13.5s]       50 |         -0.58 +0.85    1.69 |   0.87 +0.85
-[  14.7s]       55 |         -0.52 +0.85    1.74 |   0.73 +0.85
-[  15.9s]       60 |         -0.45 +0.85    1.78 |   0.60 +0.85
-[  15.9s] still cam_before_60deg.png
-[  17.2s]       65 |         -0.38 +0.85    1.82 |   0.48 +0.85
-[  18.4s]       70 |         -0.31 +0.85    1.85 |   0.38 +0.85
-[  18.4s]    before: steepest change of height 10.9 cm/deg (by 30 deg), of distance 12.8 cm/deg (by 25 deg), of side 0.0 cm/deg
-[  18.4s] camera after: boom from 10 to 60 deg, up 1.80 -> 1.40 m, back 2.30 -> 1.60 m, right 0.85 -> 0.85 m, damped 0.25 s
-[  18.4s]    pitch | camera: ahead  side  height | crosshair on the ground: ahead  side
-[  19.6s]        0 |         -2.29 +0.85    1.80 |  24.05 +0.85
-[  20.8s]        5 |         -2.29 +0.85    2.00 |  19.39 +0.85
-[  22.0s]       10 |         -2.27 +0.85    2.20 |  10.44 +0.85
-[  22.0s] still cam_after_10deg.png
-[  23.2s]       15 |         -2.20 +0.85    2.38 |   6.83 +0.85
-[  24.4s]       20 |         -2.09 +0.85    2.52 |   4.94 +0.85
-[  25.6s]       25 |         -1.95 +0.85    2.62 |   3.76 +0.85
-[  26.8s]       30 |         -1.78 +0.85    2.69 |   2.94 +0.85
-[  28.0s]       35 |         -1.60 +0.85    2.72 |   2.34 +0.85
-[  28.0s] still cam_after_35deg.png
-[  29.3s]       40 |         -1.42 +0.85    2.73 |   1.88 +0.85
-[  30.5s]       45 |         -1.24 +0.85    2.73 |   1.53 +0.85
-[  31.7s]       50 |         -1.08 +0.85    2.72 |   1.24 +0.85
-[  32.9s]       55 |         -0.93 +0.85    2.74 |   1.02 +0.85
-[  34.1s]       60 |         -0.80 +0.85    2.79 |   0.83 +0.85
-[  34.1s] still cam_after_60deg.png
-[  35.4s]       65 |         -0.68 +0.85    2.85 |   0.67 +0.85
-[  36.6s]       70 |         -0.55 +0.85    2.90 |   0.52 +0.85
-[  36.6s]    after: steepest change of height 4.1 cm/deg (by 5 deg), of distance 3.7 cm/deg (by 40 deg), of side 0.0 cm/deg
-[  40.0s] camera before, three fast looks down and up: the camera moved at most 97.4 cm in one frame (29.22 m/s)
-[  49.7s] camera before, three slow looks down and up: the camera moved at most 21.4 cm in one frame (6.41 m/s)
-[  53.2s] camera after, three fast looks down and up: the camera moved at most 22.1 cm in one frame (6.63 m/s)
-[  62.8s] camera after, three slow looks down and up: the camera moved at most 4.9 cm in one frame (1.48 m/s)
+[   0.4s] bench ready: 11 pieces, mover A: physics hold (spring at the grip, capped pull), rest b (default)
+[   0.4s] camera before: boom from 18 to 32 deg, up 1.80 -> 1.00 m, back 2.30 -> 0.90 m, right 0.85 -> 0.85 m, damped 0.00 s
+[   0.4s]    pitch | camera: ahead  side  height | crosshair on the ground: ahead  side
+[   1.6s]        0 |         -2.30 +0.85    1.80 |  24.06 +0.85
+[   2.8s]        5 |         -2.29 +0.85    2.00 |  19.39 +0.85
+[   4.0s]       10 |         -2.27 +0.85    2.20 |  10.44 +0.85
+[   4.0s] still cam_before_10deg.png
+[   5.2s]       15 |         -2.22 +0.85    2.40 |   6.87 +0.85
+[   6.4s]       20 |         -2.09 +0.85    2.52 |   4.93 +0.85
+[   7.6s]       25 |         -1.45 +0.85    2.08 |   3.09 +0.85
+[   8.8s]       30 |         -0.85 +0.85    1.53 |   1.88 +0.85
+[  10.0s]       35 |         -0.74 +0.85    1.52 |   1.49 +0.85
+[  10.0s] still cam_before_35deg.png
+[  11.3s]       40 |         -0.69 +0.85    1.58 |   1.24 +0.85
+[  12.5s]       45 |         -0.64 +0.85    1.64 |   1.04 +0.85
+[  13.7s]       50 |         -0.58 +0.85    1.69 |   0.87 +0.85
+[  14.9s]       55 |         -0.52 +0.85    1.74 |   0.73 +0.85
+[  16.1s]       60 |         -0.45 +0.85    1.78 |   0.60 +0.85
+[  16.1s] still cam_before_60deg.png
+[  17.4s]       65 |         -0.38 +0.85    1.82 |   0.48 +0.85
+[  18.6s]       70 |         -0.31 +0.85    1.85 |   0.38 +0.85
+[  18.6s]    before: steepest change of height 10.9 cm/deg (by 30 deg), of distance 12.8 cm/deg (by 25 deg), of side 0.0 cm/deg
+[  18.6s] camera half: boom from 10 to 60 deg, up 1.80 -> 1.40 m, back 2.30 -> 1.60 m, right 0.85 -> 0.85 m, damped 0.25 s
+[  18.6s]    pitch | camera: ahead  side  height | crosshair on the ground: ahead  side
+[  19.8s]        0 |         -2.29 +0.85    1.80 |  24.05 +0.85
+[  21.0s]        5 |         -2.29 +0.85    2.00 |  19.39 +0.85
+[  22.2s]       10 |         -2.27 +0.85    2.20 |  10.44 +0.85
+[  22.2s] still cam_half_10deg.png
+[  23.4s]       15 |         -2.20 +0.85    2.38 |   6.83 +0.85
+[  24.6s]       20 |         -2.09 +0.85    2.52 |   4.94 +0.85
+[  25.8s]       25 |         -1.95 +0.85    2.62 |   3.76 +0.85
+[  27.0s]       30 |         -1.78 +0.85    2.69 |   2.94 +0.85
+[  28.2s]       35 |         -1.60 +0.85    2.72 |   2.34 +0.85
+[  28.2s] still cam_half_35deg.png
+[  29.5s]       40 |         -1.42 +0.85    2.73 |   1.88 +0.85
+[  30.7s]       45 |         -1.24 +0.85    2.73 |   1.53 +0.85
+[  31.9s]       50 |         -1.08 +0.85    2.72 |   1.24 +0.85
+[  33.1s]       55 |         -0.93 +0.85    2.74 |   1.02 +0.85
+[  34.3s]       60 |         -0.80 +0.85    2.79 |   0.83 +0.85
+[  34.3s] still cam_half_60deg.png
+[  35.6s]       65 |         -0.68 +0.85    2.85 |   0.67 +0.85
+[  36.8s]       70 |         -0.55 +0.85    2.90 |   0.52 +0.85
+[  36.8s]    half: steepest change of height 4.1 cm/deg (by 5 deg), of distance 3.7 cm/deg (by 40 deg), of side 0.0 cm/deg
+[  36.8s] camera after: boom from 10 to 60 deg, up 1.80 -> 1.26 m, back 2.30 -> 1.35 m, right 0.85 -> 0.85 m, damped 0.25 s
+[  36.8s]    pitch | camera: ahead  side  height | crosshair on the ground: ahead  side
+[  38.0s]        0 |         -2.29 +0.85    1.80 |  24.04 +0.85
+[  39.2s]        5 |         -2.29 +0.85    2.00 |  19.39 +0.85
+[  40.4s]       10 |         -2.27 +0.85    2.20 |  10.44 +0.85
+[  40.4s] still cam_after_10deg.png
+[  41.6s]       15 |         -2.20 +0.85    2.37 |   6.81 +0.85
+[  42.8s]       20 |         -2.07 +0.85    2.50 |   4.90 +0.85
+[  44.0s]       25 |         -1.90 +0.85    2.57 |   3.69 +0.85
+[  45.2s]       30 |         -1.70 +0.85    2.59 |   2.86 +0.85
+[  46.4s]       35 |         -1.50 +0.85    2.58 |   2.24 +0.85
+[  46.4s] still cam_after_35deg.png
+[  47.7s]       40 |         -1.29 +0.85    2.53 |   1.77 +0.85
+[  48.9s]       45 |         -1.10 +0.85    2.47 |   1.41 +0.85
+[  50.1s]       50 |         -0.93 +0.85    2.42 |   1.14 +0.85
+[  51.3s]       55 |         -0.79 +0.85    2.40 |   0.92 +0.85
+[  52.5s]       60 |         -0.67 +0.85    2.42 |   0.75 +0.85
+[  52.5s] still cam_after_60deg.png
+[  53.8s]       65 |         -0.57 +0.85    2.48 |   0.60 +0.85
+[  55.0s]       70 |         -0.46 +0.85    2.52 |   0.47 +0.85
+[  55.0s]    after: steepest change of height 4.1 cm/deg (by 5 deg), of distance 4.1 cm/deg (by 35 deg), of side 0.0 cm/deg
+[  58.4s] camera before, three fast looks down and up: the camera moved at most 97.4 cm in one frame (29.22 m/s)
+[  68.1s] camera before, three slow looks down and up: the camera moved at most 21.4 cm in one frame (6.41 m/s)
+[  71.6s] camera half, three fast looks down and up: the camera moved at most 22.1 cm in one frame (6.63 m/s)
+[  81.2s] camera half, three slow looks down and up: the camera moved at most 4.9 cm in one frame (1.48 m/s)
+[  84.7s] camera after, three fast looks down and up: the camera moved at most 22.1 cm in one frame (6.62 m/s)
+[  94.4s] camera after, three slow looks down and up: the camera moved at most 5.1 cm in one frame (1.54 m/s)

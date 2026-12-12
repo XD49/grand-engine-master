@@ -22,7 +22,7 @@ namespace GE.Survival.FireScene.EditorTools
     // Stills to reports/playtest/2026-12-12_fire2gate/, the clip frames of legs 1-2 to Logs/fire2gate_frames/ (every 3rd, 10 fps).
     public static class Fire2PlayGate
     {
-        const string Dir = "../reports/playtest/2026-12-12_fire2gate/", Frames = "Logs/fire2gate_frames/";
+        static string Dir = "../reports/playtest/2026-12-12_fire2gate/"; const string Frames = "Logs/fire2gate_frames/";
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, hooked; static int errors; static double t0; const double limitS = 4200;
         static readonly List<string> results = new List<string>(); static InputSettings oldSettings, editSettings;
         static Keyboard kb; static Mouse mouse; static readonly HashSet<Key> keys = new HashSet<Key>(); static Vector2 look; static float pitchSign = 1f;
@@ -45,6 +45,8 @@ namespace GE.Survival.FireScene.EditorTools
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
         public static void RunAndQuit() { Run(); EditorApplication.update += QuitWhenDone; }
+        // CAM-CALM: the whole gate with the calm boom into its own folder (the camera table and whip first)
+        public static void CalmAndQuit() { Dir = "../reports/playtest/2026-12-12_fire2calm/"; RunAndQuit(); }
         static void QuitWhenDone() { if (running || EditorApplication.isPlaying) return; EditorApplication.update -= QuitWhenDone; EditorApplication.Exit(errors > 0 ? 1 : 0); }
         static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception) { errors++; if (errors < 6) results.Add("error: " + msg + " | " + (stack ?? "").Split('\n')[0]); } }
         static void Log(string s) { results.Add(s); Debug.Log("FIRE2GATE " + s); }
@@ -234,6 +236,54 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"{tag}: match {(r.Matches < m0 ? "struck" : "NOT struck")}, twig {WoodFireRig.State(twig)}, crosshair named {(r.Aimed != null ? r.Aimed.Kind : "nothing")}");
         }
 
+        // CAM-CALM: where the camera sits at each pitch (old 18-32 deg boom, the half calm one, the calm one), the steepest change
+        // per degree, and how far it moves in one frame on three fast (0.3 s) and three slow (1.5 s) looks from 10 down to 60 and back
+        static IEnumerator CamLeg()
+        {
+            var cam = O.Valley.Camera; var st = cam.Settings; float sens = st.mouseSens; var keep = cam.Boom; float p0 = cam.Pitch;
+            var cols = new HashSet<Collider>(Body.GetComponentsInChildren<Collider>());
+            var booms = new[] { ("before", new LowBoom()), ("half", CalmBoom.For(st, 0.5f)), ("after", CalmBoom.For(st)) };
+            foreach (var (name, b) in booms)
+            {
+                cam.Boom = b; var rows = new List<Vector3>();
+                Log($"camera {name}: boom from {b.fromDeg} to {b.fullDeg} deg, up {st.up:0.00} -> {b.up:0.00} m, back {st.back:0.00} -> {b.back:0.00} m, right {st.right:0.00} -> {b.right:0.00} m, damped {b.smoothS:0.00} s");
+                Log("   pitch | camera: ahead  side  height | crosshair on the ground: ahead  side");
+                for (int pd = 0; pd <= 70; pd += 5)
+                {
+                    cam.Pitch = pd; yield return Ticks(36);
+                    var body = Body.position; var inv = Quaternion.Inverse(Quaternion.Euler(0f, cam.Yaw, 0f));
+                    var ct = cam.transform; var rel = inv * (ct.position - body); string g = "  (none within 60 m)"; float best = 60f; Vector3 hp = default; bool hit = false;
+                    foreach (var h in Physics.RaycastAll(ct.position, ct.forward, 60f, ~0, QueryTriggerInteraction.Ignore)) { if (cols.Contains(h.collider) || h.distance >= best) continue; best = h.distance; hp = h.point; hit = true; }
+                    if (hit) { var rp = inv * (hp - body); g = $"{rp.z,6:0.00} {rp.x,5:+0.00;-0.00}"; }
+                    rows.Add(rel); Log($"   {pd,5} | {rel.z,13:+0.00;-0.00} {rel.x,5:+0.00;-0.00} {rel.y,7:0.00} | {g}");
+                    if (pd == 10 || pd == 35 || pd == 60) yield return Shot($"cam_{name}_{pd:00}deg", $"camera {name}, pitch {pd} deg");
+                }
+                float my = 0f, mz = 0f, mx = 0f; int ay = 0, az = 0, ax = 0;
+                for (int k = 1; k < rows.Count; k++)
+                {
+                    float dy = Mathf.Abs(rows[k].y - rows[k - 1].y) / 5f, dz = Mathf.Abs(rows[k].z - rows[k - 1].z) / 5f, dx = Mathf.Abs(rows[k].x - rows[k - 1].x) / 5f;
+                    if (dy > my) { my = dy; ay = k * 5; } if (dz > mz) { mz = dz; az = k * 5; } if (dx > mx) { mx = dx; ax = k * 5; }
+                }
+                Log($"   {name}: steepest change of height {my * 100f:0.0} cm/deg (by {ay} deg), of distance {mz * 100f:0.0} cm/deg (by {az} deg), of side {mx * 100f:0.0} cm/deg (by {ax} deg)");
+            }
+            foreach (var (name, b) in booms)
+            {
+                cam.Boom = b; cam.Pitch = 10f; yield return Ticks(30);
+                foreach (var (speed, secs) in new[] { ("fast", 0.3f), ("slow", 1.5f) })
+                {
+                    float maxStep = 0f; var last = cam.transform.position - Body.position;
+                    for (int rep = 0; rep < 3; rep++)
+                        for (int dir = 1; dir >= -1; dir -= 2)
+                        {
+                            int n = Mathf.CeilToInt(secs * 30f); float per = 50f / n * dir;
+                            for (int k = 0; k < n; k++) { look += new Vector2(0f, -pitchSign * per / sens); yield return Ticks(1); var now = cam.transform.position - Body.position; maxStep = Mathf.Max(maxStep, (now - last).magnitude); last = now; }
+                        }
+                    for (int k = 0; k < 20; k++) { yield return Ticks(1); var now = cam.transform.position - Body.position; maxStep = Mathf.Max(maxStep, (now - last).magnitude); last = now; }
+                    Log($"camera {name}, three {speed} looks down and up: the camera moved at most {maxStep * 100f:0.0} cm in one frame ({maxStep * 30f:0.00} m/s)");
+                }
+            }
+            cam.Boom = keep; cam.Pitch = p0; yield return Ticks(30);
+        }
         static IEnumerator Gate()
         {
             float give = Time.realtimeSinceStartup + 120f; while ((!O || !O.Ready || !R || !R.Ready) && Time.realtimeSinceStartup < give) yield return null;
@@ -243,6 +293,7 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Ticks(10); var sky = O.Snow.Weather.Kind; Wind(0f); yield return Ticks(5);
             Log($"start: {sky}, wind {r.WindMs:0.0} m/s, matches {r.Matches}, pieces {r.W.Pieces.Count}, the scene's own lay at {r.CampAt}, store {r.StoreAt}");
             yield return Shot("0_start", "the scene as it opens", true);
+            yield return CamLeg();
 
             // 1: our own lay, 1.6 m from the scene's (on the side away from the store), lit with one match; watch it grow
             var away = Xz(r.CampAt) - Xz(r.StoreAt); away = away.normalized; var spot = r.CampAt + X0z(away, 0f) * 1.6f; spot.y = r.CampAt.y;
