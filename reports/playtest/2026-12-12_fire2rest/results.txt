@@ -1,0 +1,63 @@
+FIRE2-REST gate 2569-12-12 19:52, AMD Ryzen 5 5600H with Radeon Graphics , Unity 6000.6.10f1
+snow field on the rig's ground: True; fixed step 20 ms
+crib: 30 pieces put; settle ms a step worst 21.107; woken 0; top at 0.39 m over the snow
+crib: lit a twig. t | pieces | awake | woken (total) | worst float m | most risen m | on wood / coals / ground | ms a step avg / worst | burning
+  1.0 min | 26 |  3 |  312 | 0.004 | 0.093 | 0 / 13 / 13 | 0.558 / 8.286 | 26
+  2.0 min | 26 |  7 |  494 | 0.010 | 0.093 | 0 / 15 / 11 | 0.435 / 8.286 | 22
+  3.0 min | 22 |  0 |  613 | 0.013 | 0.093 | 0 / 8 / 14 | 0.325 / 8.286 | 22
+  4.0 min | 22 |  0 |  699 | 0.014 | 0.093 | 0 / 9 / 13 | 0.258 / 8.286 | 12
+  5.0 min | 22 |  0 |  714 | 0.019 | 0.093 | 0 / 10 / 12 | 0.211 / 8.286 | 12
+  6.0 min | 22 |  0 |  752 | 0.015 | 0.093 | 0 / 6 / 16 | 0.184 / 8.286 | 12
+  7.0 min | 22 |  0 |  758 | 0.019 | 0.093 | 0 / 6 / 16 | 0.161 / 8.286 | 12
+  8.0 min | 12 |  0 |  815 | 0.015 | 0.093 | 0 / 1 / 11 | 0.146 / 8.286 | 12
+  9.0 min | 12 |  0 |  835 | 0.012 | 0.093 | 0 / 1 / 11 | 0.133 / 8.286 | 12
+ 10.0 min | 12 |  0 |  835 | 0.022 | 0.093 | 0 / 1 / 11 | 0.121 / 8.286 | 12
+ 11.0 min | 12 |  0 |  859 | 0.011 | 0.093 | 0 / 1 / 11 | 0.113 / 8.286 | 12
+ 12.0 min | 12 |  0 |  859 | 0.020 | 0.093 | 0 / 1 / 11 | 0.105 / 8.286 | 12
+ 13.0 min | 12 |  0 |  879 | 0.010 | 0.093 | 0 / 1 / 11 | 0.099 / 8.286 | 12
+ 14.0 min | 12 |  0 |  888 | 0.016 | 0.093 | 0 / 1 / 11 | 0.094 / 8.286 | 12
+ 15.0 min | 12 |  0 |  899 | 0.010 | 0.093 | 0 / 1 / 11 | 0.089 / 8.286 | 12
+ 16.0 min | 12 |  0 |  917 | 0.007 | 0.093 | 0 / 1 / 11 | 0.085 / 8.286 | 12
+ 17.0 min | 12 |  0 |  920 | 0.010 | 0.093 | 0 / 1 / 11 | 0.081 / 8.286 | 12
+ 18.0 min | 12 |  0 |  920 | 0.012 | 0.093 | 0 / 1 / 11 | 0.078 / 8.286 | 12
+ 19.0 min | 12 |  0 |  920 | 0.013 | 0.093 | 0 / 1 / 11 | 0.074 / 8.286 | 0
+ 20.0 min | 12 |  0 |  920 | 0.014 | 0.093 | 0 / 1 / 11 | 0.071 / 8.286 | 0
+ 21.0 min | 12 |  0 |  920 | 0.014 | 0.093 | 0 / 1 / 11 | 0.069 / 8.286 | 0
+ 22.0 min | 12 |  0 |  921 | 0.015 | 0.093 | 0 / 1 / 11 | 0.066 / 8.286 | 0
+ 23.0 min | 12 |  0 |  921 | 0.015 | 0.093 | 0 / 1 / 11 | 0.064 / 8.286 | 0
+ 24.0 min | 12 |  0 |  921 | 0.015 | 0.093 | 0 / 1 / 11 | 0.062 / 8.286 | 0
+ 25.0 min | 12 |  0 |  921 | 0.016 | 0.093 | 0 / 1 / 11 | 0.060 / 8.286 | 0
+ 26.0 min | 12 |  0 |  921 | 0.016 | 0.093 | 0 / 1 / 11 | 0.058 / 8.286 | 0
+ 27.0 min | 12 |  0 |  921 | 0.016 | 0.093 | 0 / 1 / 11 | 0.057 / 8.286 | 0
+ 28.0 min | 12 |  0 |  921 | 0.016 | 0.093 | 0 / 1 / 11 | 0.055 / 8.286 | 0
+ 29.0 min | 12 |  0 |  921 | 0.016 | 0.093 | 0 / 1 / 11 | 0.054 / 8.286 | 0
+ 30.0 min | 12 |  0 |  921 | 0.017 | 0.093 | 0 / 1 / 11 | 0.053 / 8.286 | 0
+ 31.0 min | 12 |  0 |  923 | 0.017 | 0.093 | 0 / 1 / 11 | 0.051 / 8.286 | 0
+ 32.0 min | 12 |  0 |  923 | 0.017 | 0.093 | 0 / 1 / 11 | 0.050 / 8.286 | 0
+ 33.0 min | 12 |  0 |  923 | 0.017 | 0.093 | 0 / 1 / 11 | 0.049 / 8.286 | 0
+ 34.0 min | 12 |  0 |  923 | 0.017 | 0.093 | 0 / 1 / 11 | 0.048 / 8.286 | 0
+ 35.0 min | 12 |  0 |  923 | 0.017 | 0.093 | 0 / 1 / 11 | 0.047 / 8.286 | 0
+ 36.0 min |  9 |  0 |  934 | 0.017 | 0.093 | 0 / 0 / 9 | 0.047 / 8.286 | 0
+ 37.0 min |  3 |  0 |  942 | 0.010 | 0.093 | 0 / 0 / 3 | 0.046 / 8.286 | 0
+ 37.0 min |  3 |  0 |  942 | 0.010 | 0.093 | 0 / 0 / 3 | 0.046 / 8.286 | 0
+crib: rises over 5 mm 654 (most 0.093 m); ms a physics step avg 0.046 worst 8.286 over 111005 steps; shrunk 356, floor hits 73115, lifted 0; last wake: log: it burned thinner
+draw calls, crib end: 140 (setpass 44); main thread 4.97 ms, render thread 2.07 ms; over 60 frames
+draw calls, the camp, before the 100: 123 (setpass 45); main thread 4.76 ms, render thread 2.02 ms; over 60 frames
+cost: 100 put at once and settling: ms a physics step avg 1.357 worst 3.916 over 402 steps; awake left 0
+cost: 100 lying, frozen (142 pieces in all): ms a physics step avg 0.054 worst 0.265 over 334 steps
+draw calls, the camp + the 100 lying: 129 (setpass 45); main thread 5.73 ms, render thread 2.00 ms; over 60 frames
+dig: a branch on 0.67 m of snow, frozen True, its middle +0.020 m over the snow top, gap 0.000
+dig: snow under its middle now 0.02 m (floor down 0.407 m); woken True (branch: the ground under it changed); it dropped 0.162 m; frozen again True; gap 0.000
+dig: PASS
+bury: snow piled over a log: it moved +0.000 m; the snow top 0.578 m over its underside (covered); woken 0, held by the snow 0; frozen True
+bury: PASS
+bury: scooped out: the snow top now -0.092 m against its old underside; it moved -0.044 m; frozen True, gap 0.022, buried False
+packed: a log put down on pressed snow: its underside +0.016 m from the top; gap 0.000; frozen True
+packed: PASS
+slope: 20.0 deg of snow; settled in 0.6 s (awake left 0): log moved 0.03 m (down 0.03 m), stick 0.15 m (down 0.15 m)
+slope: 30 s later: log crept 0.000 m, stick 0.000 m; frozen True / True; floor hits 49
+draw calls, day_old (139 pieces, 387 instances): 2039 (setpass 1252); main thread 8.42 ms, render thread 5.02 ms; over 60 frames
+draw calls, day_instanced (139 pieces, 387 instances): 174 (setpass 53); main thread 5.51 ms, render thread 2.00 ms; over 60 frames
+draw calls, night_old (139 pieces, 387 instances): 2039 (setpass 1252); main thread 7.32 ms, render thread 4.43 ms; over 60 frames
+draw calls, night_instanced (139 pieces, 387 instances): 174 (setpass 53); main thread 6.24 ms, render thread 1.94 ms; over 60 frames
+done (done), errors 0
