@@ -66,9 +66,12 @@ namespace GE.Survival.FireScene
             [Tooltip("Beam brightness")] public float beamGain = 0.12f;
             [Tooltip("Blowing snow in the halo and beam (0 smooth .. 1 streaky)")] [Range(0f, 1f)] public float airNoise = 0.7f;
             [Header("Test spotlights")]
-            // COLD-1 hand torch (director 12-13): a hot centre about 25 deg with a soft edge, a faint spill out to about 60 deg, reach about 30 m
-            public float flashIntensity = 110f; public float flashRange = 34f; public float flashAngle = 38f;
-            [Tooltip("COLD-1 fix C: inner cone as a share of the cone (low = a soft edge that fades out over most of the pool)")] [Range(0f, 1f)] public float flashInner = 0.66f;
+            // COLD-1 hand torch (director 12-13): a hot centre about 25 deg with a soft edge, a faint spill out to about 60 deg, reach about 30 m.
+            // COLD-1 torch fix (Lead 12-13): held level over flat snow it lit one patch ~5 m out and nothing past 10 m: on flat ground the light
+            // falls ~ distance cubed (grazing x distance squared), so the beam is now narrow and strong, its hot core a few deg below the
+            // horizon landing 10-20 m out, its soft edge dimming the near snow; the cap by the light that lands keeps walls and feet from white
+            public float flashIntensity = 2000f; public float flashRange = 42f; public float flashAngle = 24f;
+            [Tooltip("COLD-1 fix C: inner cone as a share of the cone (low = a soft edge that fades out over most of the pool)")] [Range(0f, 1f)] public float flashInner = 0.12f;
             [Tooltip("COLD-1 fix C: a pool nearer than this, m, gets no brighter than one this far (aimed down at the feet the snow burnt white)")] public float flashFullM = 9f;
             [Tooltip("COLD-1 fix C: the lamp this far ahead of the body, m (at 0.15 its cone lit the body's own side: a white bar by the body)")] public float flashForward = 0.45f;
             [Tooltip("COLD-1 fix C: the beam in the air fades in over this many m from the lamp (from behind, its bright tip drew a white bar by the body)")] public float flashBeamNear = 1.5f;
@@ -78,6 +81,9 @@ namespace GE.Survival.FireScene
             [Tooltip("COLD-1 motion: a pool nearer than this never gets dimmer than this share (the near cap, from the nearest thing in the cone)")] [Range(0f, 1f)] public float flashNearMin = 0.02f;
             [Tooltip("COLD-1 motion: the wide faint spill around the pool, share of the lamp (near humps read as shapes; keep the night dark)")] [Range(0f, 0.2f)] public float flashSpill = 0.12f;
             public float flashSpillAngle = 60f; public float flashSpillRange = 24f;
+            [Tooltip("COLD-1 torch fix: the hand torch is carried this many deg below the aim line (held level, its hot centre still lands on the snow a few m ahead, as people carry one)")] public float handCarryDown = 1.5f;
+            [Tooltip("COLD-1 torch fix: the near cap by the light that lands (angle and distance) instead of the distance alone: level over flat snow the cone's lower edge met the snow at ~4 m and the old cap dimmed the whole torch ~6x")] public bool flashCapByLight = true;
+            [Tooltip("COLD-1 torch fix: with the cap by light, the most light any surface gets (intensity x cos / distance^2): 0.9 is bright snow, not white")] public float flashCapE = 1.2f;
             [Tooltip("The torch's light held out from the body: right (camera side), forward, up, m")] public Vector3 torchOut = new Vector3(0.5f, 1.25f, 0.55f);
             [Tooltip("COLD-1 motion: 2500 burnt its ground pool white (3x the flashlight's full pool, and 900 still did as it swept past); the beam in the air and the glare do not use this")] public float lighthouseIntensity = 350f; public float lighthouseRange = 90f; public float lighthouseAngle = 14f;
             [Tooltip("Lighthouse sweep, deg/s (0 = still)")] public float lighthouseSweep = 9f;
@@ -321,13 +327,15 @@ namespace GE.Survival.FireScene
                 if (FakeBounce.Hit(ray.origin, ray.direction, 80f, out var aimHit) && Vector3.Distance(flash.transform.position, aimHit) < s.flashFarM) aimAt = aimHit;
                 var aimDir = aimAt - flash.transform.position; if (aimDir.sqrMagnitude < 0.25f) aimDir = ray.direction;
                 flash.transform.rotation = Quaternion.AngleAxis(s.flashYaw * side, Vector3.up) * Quaternion.LookRotation(aimDir.normalized) * Quaternion.Euler(settings.flashDown, 0f, 0f);
-                if (hand is Pose hp) flash.transform.SetPositionAndRotation(hp.position, hp.rotation); // COLD-1: from the hand, along its aim
+                if (hand is Pose hp) { flash.transform.SetPositionAndRotation(hp.position, hp.rotation); flash.transform.rotation = Quaternion.AngleAxis(s.handCarryDown, flash.transform.right) * flash.transform.rotation; } // COLD-1: from the hand, along its aim, carried a little low
                 // the light on the snow falls with distance squared: a pool at the feet was many times one at 9 m (blown white). COLD-1 motion:
                 // the nearest thing anywhere in the cone, out to its edge (a hump, a wall, the snow under a low aim) sets it, so nothing burns white
                 float pd = s.flashRange; var fT = flash.transform; float off = Mathf.Tan(s.flashAngle * 0.48f * Mathf.Deg2Rad);
                 foreach (var d in new[] { fT.forward, (fT.forward + fT.right * off).normalized, (fT.forward - fT.right * off).normalized, (fT.forward + fT.up * off).normalized, (fT.forward - fT.up * off).normalized })
                     if (FakeBounce.Hit(fT.position, d, s.flashRange, out var poolAt)) pd = Mathf.Min(pd, Vector3.Distance(fT.position, poolAt));
                 float full = Mathf.Max(0.5f, s.flashFullM), near = Mathf.Clamp(pd * pd / (full * full), s.flashNearMin, 1f);
+                if (s.flashCapByLight) near = Mathf.Clamp(s.flashCapE * CapByLight(fT, s.flashAngle, s.flashInner, s.flashRange) / Mathf.Max(1f, s.flashIntensity), s.flashNearMin, 1f);
+                CapNow = near;
                 flash.intensity = s.flashIntensity * near;
                 if (spill)
                 {
@@ -436,6 +444,29 @@ namespace GE.Survival.FireScene
         static float CamSide(Transform p, Camera cam) { float d = Vector3.Dot(cam.transform.position - p.position, cam.transform.right); return Mathf.Abs(d) < 0.05f ? 1f : Mathf.Sign(d); }
         // the gate's small measuring camera renders with the look's grade (URP camera data lives in this assembly)
         public static void PostOn(Camera c) { var ad = c.GetComponent<UniversalAdditionalCameraData>() ?? c.gameObject.AddComponent<UniversalAdditionalCameraData>(); ad.renderPostProcessing = true; ad.antialiasing = AntialiasingMode.None; }
+
+        // COLD-1 torch fix: 1 / the most light any surface in the cone gets (cos of the angle it is hit at / distance squared, times the
+        // cone's falloff at that ray), so the torch is dimmed only as much as its brightest spot needs: a grazing hit on flat snow
+        // gets a small share of the light that a wall square to the beam at the same distance would
+        [System.NonSerialized] public float CapNow = 1f;
+        static float CapByLight(Transform fT, float angle, float inner, float range)
+        {
+            float half = angle * 0.5f, inHalf = angle * inner * 0.5f, worst = 1e-6f;
+            for (int ring = 0; ring < 4; ring++)
+            {
+                float a = ring == 0 ? 0f : Mathf.Lerp(inHalf * 0.5f, half * 0.95f, (ring - 1) / 2f);
+                float fall = Mathf.Clamp01(Mathf.InverseLerp(Mathf.Cos(half * Mathf.Deg2Rad), Mathf.Cos(inHalf * Mathf.Deg2Rad), Mathf.Cos(a * Mathf.Deg2Rad))); fall *= fall;
+                for (int k = 0; k < (ring == 0 ? 1 : 8); k++)
+                {
+                    var d = Quaternion.AngleAxis(k * 45f, fT.forward) * (Quaternion.AngleAxis(a, fT.right) * fT.forward);
+                    if (!FakeBounce.Hit(fT.position, d, range, out var hit)) continue;
+                    float dist = Mathf.Max(0.3f, Vector3.Distance(fT.position, hit)); var n = Vector3.up;
+                    if (FakeBounce.GroundY != null) { float e = 0.5f, hx = FakeBounce.GroundY(hit.x + e, hit.z) - FakeBounce.GroundY(hit.x - e, hit.z), hz = FakeBounce.GroundY(hit.x, hit.z + e) - FakeBounce.GroundY(hit.x, hit.z - e); n = new Vector3(-hx, 2f * e, -hz).normalized; }
+                    worst = Mathf.Max(worst, fall * Mathf.Max(0.05f, Vector3.Dot(-d, n)) / (dist * dist));
+                }
+            }
+            return 1f / worst;
+        }
 
         void BeamOn(Light l, MeshRenderer beam, Material m, Camera cam)
         {
