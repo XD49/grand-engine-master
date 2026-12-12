@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GE.Survival.Core;
+using GE.Survival.Fire;
 using GE.Survival.One;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -37,19 +38,31 @@ namespace GE.Survival.FireScene
             public Vector2 streakSize = new Vector2(0.018f, 0.04f);
             [Range(0f, 1f)] public float streakAlpha = 0.55f;
             [Tooltip("Hide the scene's own falling snow while on")] public bool hideFlakes = true;
+            [Tooltip("Pass 2: the streaks are lit only by local lights (no moon, no ambient): this x the light on them")] public float flakeGain = 3f;
+            [Tooltip("... and this much brighter looking toward the light (forward scattering)")] public float flakeForward = 3f;
+            [Tooltip("Streaks a second in calm air, as a share of the windy rate")] [Range(0f, 1f)] public float calmShare = 0.35f;
+            [Header("Pass 2: fire light")]
+            [Tooltip("The fire's lamp reaches this x sqrt(kW), m (15 kW: 12 m, 100 kW: 30 m); the scene's lamp is kept to the pile")] public float fireRangeK = 3f;
+            [Tooltip("The fire's lamp intensity = this x kW (light given off grows with the fire's output; reach then grows with sqrt(kW))")] public float fireIntensityK = 1f;
+            [Tooltip("A torch (a burning piece in the hands) gives at least this intensity and range: a flame at eye height, close")] public Vector2 torchMin = new Vector2(3f, 9f);
+            [Tooltip("The lamp sits this x the flame's height above the fire (a tall flame lights trunks and walls higher up)")] public float fireLampUp = 0.8f;
+            [Tooltip("Smoke lit only by the lights (alpha), a faint edge so the column is not a hole")] public float smokeGain = 0.6f;
+            public float smokeLift = 0.006f;
+            public Color smokeTint = new Color(0.62f, 0.6f, 0.58f);
             [Header("Bounce")]
             [Tooltip("Share of a light carried by its bounce")] [Range(0f, 1f)] public float bounceShare = 0.5f;
             [Tooltip("Bounce reach = the light's range x this")] public float bounceRange = 2.4f;
             [Header("Halo and beam")]
             [Tooltip("Halo size = (0.6 + 0.9 sqrt(intensity)) x this x (1 + distance / haloSpread), m: the farther, the more air scatters it")] public float haloSize = 1.1f;
             public float haloSpread = 12f;
-            [Tooltip("Halo brightness per unit of light intensity")] public float haloGain = 0.25f;
+            [Tooltip("Halo brightness per unit of light intensity")] public float haloGain = 0.12f;
             [Tooltip("Beam brightness")] public float beamGain = 0.12f;
             [Tooltip("Blowing snow in the halo and beam (0 smooth .. 1 streaky)")] [Range(0f, 1f)] public float airNoise = 0.7f;
             [Header("Test spotlights")]
             public float flashIntensity = 40f; public float flashRange = 32f; public float flashAngle = 26f;
-            public float lighthouseIntensity = 160f; public float lighthouseRange = 70f; public float lighthouseAngle = 14f;
+            public float lighthouseIntensity = 2500f; public float lighthouseRange = 90f; public float lighthouseAngle = 14f;
             [Tooltip("Lighthouse sweep, deg/s (0 = still)")] public float lighthouseSweep = 9f;
+            [Tooltip("Pass 2: the lighthouse beam meets the ground this far out, m (a moving pool on the snow)")] public float lighthouseHitM = 30f;
             [Tooltip("Lighthouse place from the camp, m (x right, z ahead of the start view), and its height")] public Vector3 lighthouseAt = new Vector3(-14f, 9f, 22f);
             [Header("Rim")]
             [Tooltip("Rim light on the body only (rendering layer 2) per unit of nearby light")] public float rimGain = 1.2f;
@@ -61,10 +74,14 @@ namespace GE.Survival.FireScene
         public bool On { get; private set; }
         // the flashlight and the bounce start off inside the look (Ctrl+J, Ctrl+B): the bounce leaks through walls (Lead 12-12)
         public bool Flashlight = false, Lighthouse = true, BounceOn = false;
+        // pass 2 parts, each its own switch for the cost table: lit flakes (else the pass-1 streaks), lit smoke, the fires' longer lamps
+        public bool LitFlakes = true, LitSmoke = true, BigLamps = true;
+        [System.NonSerialized] public float HouseYaw = float.NaN; // the gate's hand on the lighthouse (NaN = it sweeps)
         public int Bounces => bounces.Count;
 
         OneRig one; Volume volume; VolumeProfile profile;
-        ParticleSystem streaks; ParticleSystem.EmissionModule streakEm; ParticleSystem.VelocityOverLifetimeModule streakVel; Material streakMat; Texture2D dot;
+        ParticleSystem streaks; ParticleSystem.EmissionModule streakEm; ParticleSystem.VelocityOverLifetimeModule streakVel; Material streakMat, flakeMat; Texture2D dot; ParticleSystemRenderer streakR;
+        readonly Dictionary<ParticleSystemRenderer, Material> smokes = new Dictionary<ParticleSystemRenderer, Material>(); Material smokeMat; WoodFireRig wood;
         Light flash, house, rim; Transform housePole; MeshRenderer flashBeam, houseBeam; Material beamMatF, beamMatH, haloMat; Mesh cone;
         readonly Dictionary<Light, MeshRenderer> halos = new Dictionary<Light, MeshRenderer>();
         readonly List<FakeBounce> bounces = new List<FakeBounce>();
@@ -77,7 +94,7 @@ namespace GE.Survival.FireScene
             new GameObject("Look test (Ctrl+L)").AddComponent<LookTest>();
         }
         void Awake() { I = this; }
-        void OnDestroy() { if (I == this) I = null; Set(false); if (profile) Destroy(profile); foreach (var o in new Object[] { streakMat, dot, beamMatF, beamMatH, haloMat, cone }) if (o) Destroy(o); }
+        void OnDestroy() { if (I == this) I = null; Set(false); if (profile) Destroy(profile); foreach (var o in new Object[] { streakMat, flakeMat, smokeMat, dot, beamMatF, beamMatH, haloMat, cone }) if (o) Destroy(o); }
 
         public void Set(bool on)
         {
@@ -91,6 +108,12 @@ namespace GE.Survival.FireScene
             if (flash) flash.enabled = on && Flashlight; if (flashBeam) flashBeam.enabled = on && Flashlight;
             if (house) house.enabled = on && Lighthouse; if (houseBeam) houseBeam.enabled = on && Lighthouse; if (housePole) housePole.gameObject.SetActive(on && Lighthouse);
             if (rim) rim.enabled = on && settings.rim;
+            if (!on) Smokes(false);
+        }
+        // the fires' smoke drawn with the lit-air material while on (put back when off)
+        void Smokes(bool lit)
+        {
+            foreach (var kv in smokes) if (kv.Key) kv.Key.sharedMaterial = lit && smokeMat ? smokeMat : kv.Value;
         }
 
         void Update()
@@ -176,7 +199,16 @@ namespace GE.Survival.FireScene
             // faded out within 1.2-3.5 m of the camera (a streak at the lens is a huge smear)
             streakMat.SetFloat("_CameraFadingEnabled", 1f); streakMat.EnableKeyword("_FADING_ON"); streakMat.SetFloat("_CameraNearFadeDistance", 1.2f); streakMat.SetFloat("_CameraFarFadeDistance", 3.5f);
             streakMat.SetVector("_CameraFadeParams", new Vector4(1.2f, 1f / (3.5f - 1.2f), 0f, 0f));
-            streakMat.SetTexture("_BaseMap", dot); streakMat.mainTexture = dot; r.sharedMaterial = streakMat;
+            streakMat.SetTexture("_BaseMap", dot); streakMat.mainTexture = dot; r.sharedMaterial = streakMat; streakR = r;
+            // pass 2: the same streaks lit ONLY by local lights (additive): invisible in the dark, flashing in a beam
+            var la = Shader.Find("GE/Survival/LitAir");
+            if (la)
+            {
+                flakeMat = new Material(la) { name = "Lit flakes (look test)", renderQueue = (int)RenderQueue.Transparent };
+                flakeMat.SetFloat("_Mode", 0f); flakeMat.SetFloat("_SrcBlend", (float)BlendMode.One); flakeMat.SetFloat("_DstBlend", (float)BlendMode.One);
+                smokeMat = new Material(la) { name = "Lit smoke (look test)", renderQueue = (int)RenderQueue.Transparent };
+                smokeMat.SetFloat("_Mode", 1f); smokeMat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); smokeMat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha); smokeMat.SetFloat("_Forward", 1.5f);
+            }
         }
 
         static Mesh MakeCone(int n)
@@ -218,16 +250,24 @@ namespace GE.Survival.FireScene
             var wind3 = new Vector3(tw.x, 0f, tw.y) * windMs;
             if (streaks && cam)
             {
-                streaks.transform.position = cam.transform.position + Vector3.up * 2f - wind3 * 0.8f;
-                streakEm.rateOverTime = s.streakRate * Mathf.Clamp01(windMs / 15f);
+                // the box round the camera (from 5.5 m under the eye to 8.5 m over it), set back upwind by the distance a streak
+                // drifts in half its life, so the view volume is full near, mid and low (the scene's flakes start 8 m up: a band at the top)
+                streaks.transform.position = cam.transform.position + Vector3.up * 1.5f - wind3 * 0.8f;
+                streakEm.rateOverTime = s.streakRate * Mathf.Lerp(s.calmShare, 1f, Mathf.Clamp01(windMs / 15f));
                 streakVel.x = new ParticleSystem.MinMaxCurve(wind3.x * 0.85f - 0.6f, wind3.x * 1.15f + 0.6f); streakVel.z = new ParticleSystem.MinMaxCurve(wind3.z * 0.85f - 0.6f, wind3.z * 1.15f + 0.6f);
-                streakVel.y = new ParticleSystem.MinMaxCurve(-1.6f, 0.4f);
+                streakVel.y = new ParticleSystem.MinMaxCurve(-1.6f, windMs > 4f ? 0.4f : -0.7f);
+                var want = LitFlakes && flakeMat ? flakeMat : streakMat;
+                if (streakR && streakR.sharedMaterial != want) streakR.sharedMaterial = want;
+                if (flakeMat) { flakeMat.SetFloat("_Gain", s.flakeGain); flakeMat.SetFloat("_Forward", s.flakeForward); }
             }
             if (flakesR) flakesR.enabled = !s.hideFlakes;
             Shader.SetGlobalVector(WindId, new Vector4(wind3.x, 0f, wind3.z, s.airNoise));
             // 3+4: the fires' lights get a bounce and a halo (fire views make and drop their lights as fires come and go)
             if (Time.unscaledTime >= scanAt) { scanAt = Time.unscaledTime + 0.5f; Scan(); }
+            if (BigLamps) Lamps();
             foreach (var kv in halos) Halo(kv.Key, kv.Value, cam);
+            if (smokeMat) { smokeMat.SetFloat("_Gain", s.smokeGain); smokeMat.SetFloat("_Lift", s.smokeLift); smokeMat.SetColor("_Tint", s.smokeTint); }
+            Smokes(LitSmoke);
             // the test spotlights
             var p = v.Player ? v.Player.transform : null;
             if (flash && p && cam)
@@ -239,10 +279,13 @@ namespace GE.Survival.FireScene
                 var head = cam.transform.forward; head.y = 0f; flash.transform.rotation = Quaternion.LookRotation(head.sqrMagnitude > 1e-4f ? head : p.forward) * Quaternion.Euler(4f, 0f, 0f);
                 BeamOn(flash, flashBeam, beamMatF, cam);
             }
+            if (house) { house.enabled = Lighthouse; houseBeam.enabled = Lighthouse; housePole.gameObject.SetActive(Lighthouse); }
             if (house && Lighthouse)
             {
                 house.intensity = s.lighthouseIntensity; house.range = s.lighthouseRange; house.spotAngle = s.lighthouseAngle; house.innerSpotAngle = s.lighthouseAngle * 0.5f;
-                house.transform.rotation = Quaternion.Euler(14f, Time.time * s.lighthouseSweep, 0f);
+                // pass 2: tipped down so the beam meets the snow lighthouseHitM out: a pool that sweeps over the ground
+                float tip = Mathf.Atan2(s.lighthouseAt.y + 0.3f, Mathf.Max(1f, s.lighthouseHitM)) * Mathf.Rad2Deg;
+                house.transform.rotation = Quaternion.Euler(tip, float.IsNaN(HouseYaw) ? Time.time * s.lighthouseSweep : HouseYaw, 0f);
                 BeamOn(house, houseBeam, beamMatH, cam);
             }
             foreach (var b in bounces) if (b) { b.share = s.bounceShare; b.rangeMul = s.bounceRange; }
@@ -270,7 +313,13 @@ namespace GE.Survival.FireScene
                 AddBounce(l);
                 var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "Halo (look test)"; Destroy(q.GetComponent<Collider>()); q.transform.SetParent(transform, false);
                 var r = q.GetComponent<MeshRenderer>(); r.sharedMaterial = haloMat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; halos[l] = r;
+                var fv = l.transform.parent;
+                if (fv) foreach (var pr in fv.GetComponentsInChildren<ParticleSystemRenderer>(true)) if (pr.name == "Smoke" && !smokes.ContainsKey(pr))
+                {
+                    smokes[pr] = pr.sharedMaterial; if (smokeMat && pr.sharedMaterial && pr.sharedMaterial.mainTexture) smokeMat.SetTexture("_MainTex", pr.sharedMaterial.mainTexture);
+                }
             }
+            var gone = new List<ParticleSystemRenderer>(); foreach (var kv in smokes) if (!kv.Key) gone.Add(kv.Key); foreach (var g in gone) smokes.Remove(g);
             var dead = new List<Light>(); foreach (var kv in halos) if (!kv.Key) { dead.Add(kv.Key); if (kv.Value) Destroy(kv.Value.gameObject); }
             foreach (var d in dead) halos.Remove(d);
             bounces.RemoveAll(b => !b);
@@ -284,10 +333,42 @@ namespace GE.Survival.FireScene
             bool lit = l.enabled && l.isActiveAndEnabled && l.intensity > 0.01f; r.enabled = lit; if (!lit) return;
             float dist = Vector3.Distance(cam.transform.position, l.transform.position);
             // sized by the light's strength (a fire's lamp is kept short)
-            float size = (0.6f + 0.9f * Mathf.Sqrt(l.intensity)) * settings.haloSize * (1f + dist / Mathf.Max(1f, settings.haloSpread)); var t = r.transform;
+            float size = (0.6f + 0.9f * Mathf.Pow(l.intensity, 0.35f)) * settings.haloSize * (1f + dist / Mathf.Max(1f, settings.haloSpread)); var t = r.transform;
             t.position = l.transform.position + Vector3.up * 0.25f; t.rotation = Quaternion.LookRotation(t.position - cam.transform.position); t.localScale = Vector3.one * size;
-            mpb.Clear(); mpb.SetColor(ColorId, l.color * l.intensity * settings.haloGain * Mathf.Lerp(0.4f, 1f, Mathf.Clamp01(dist / 20f))); // softer up close, where the flame itself is seen mpb.SetFloat(RadiusId, size); r.SetPropertyBlock(mpb);
+            // softer up close, where the flame itself is seen. (12-12 pass 2: this line used to sit after a comment and never ran:
+            // the halo drew with its material's colour and radius, not the light's)
+            mpb.Clear(); mpb.SetColor(ColorId, l.color * Mathf.Pow(l.intensity, 0.6f) * settings.haloGain * Mathf.Lerp(0.4f, 1f, Mathf.Clamp01(dist / 20f)));
+            mpb.SetFloat(RadiusId, size); r.SetPropertyBlock(mpb);
         }
+
+        // pass 2: each fire's lamp reaches by its output (the scene keeps it to the pile): fireRangeK x sqrt(kW) and lifted with the
+        // flame, after the fire view has set it this frame (this runs later). The torch is a fire too (a held group).
+        void Lamps()
+        {
+            if (!wood) wood = FindAnyObjectByType<WoodFireRig>(); if (!wood || wood.W == null) return;
+            var s = settings;
+            foreach (var l in halos.Keys)
+            {
+                if (!l || !l.enabled) continue;
+                WoodGroup best = null; float bd = 2.5f; var at = l.transform.parent ? l.transform.parent.position : l.transform.position;
+                foreach (var g in wood.W.Groups) { if (g.Kw <= 0f) continue; float d = Vector3.Distance(new Vector3(g.At.x, 0f, g.At.z), new Vector3(at.x, 0f, at.z)); if (d < bd) { bd = d; best = g; } }
+                if (best == null) continue;
+                float rk = Mathf.Sqrt(best.Kw), flick = 1f + 0.12f * (Mathf.PerlinNoise(Time.time * 5f, (l.transform.position.x + l.transform.position.z) * 0.37f) - 0.5f) * 2f;
+                float range = s.fireRangeK * rk, inten = s.fireIntensityK * Mathf.Min(best.Kw, 150f);
+                if (best.Held) { range = Mathf.Max(range, s.torchMin.y); inten = Mathf.Max(inten, s.torchMin.x); }
+                l.range = Mathf.Max(l.range, range);
+                l.intensity = Mathf.Max(l.intensity, inten * flick);
+                var lp = l.transform.localPosition; lp.y = Mathf.Max(lp.y, s.fireLampUp * best.FlameM); l.transform.localPosition = lp;
+            }
+        }
+        public Light TorchLamp(Vector3 near, float within = 2.5f)
+        {
+            Light best = null; float bd = within; foreach (var l in halos.Keys) { if (!l) continue; float d = Vector3.Distance(l.transform.position, near); if (d < bd) { bd = d; best = l; } } return best;
+        }
+        public IEnumerable<Light> FireLamps => halos.Keys;
+        public Light FlashLight => flash; public Light HouseLight => house;
+        // the gate's small measuring camera renders with the look's grade (URP camera data lives in this assembly)
+        public static void PostOn(Camera c) { var ad = c.GetComponent<UniversalAdditionalCameraData>() ?? c.gameObject.AddComponent<UniversalAdditionalCameraData>(); ad.renderPostProcessing = true; ad.antialiasing = AntialiasingMode.None; }
 
         void BeamOn(Light l, MeshRenderer beam, Material m, Camera cam)
         {
@@ -295,7 +376,7 @@ namespace GE.Survival.FireScene
             if (FakeBounce.Hit(o, f, l.range, out var hit)) len = Vector3.Distance(o, hit);
             float r = Mathf.Tan(l.spotAngle * 0.5f * Mathf.Deg2Rad) * len;
             beam.transform.SetPositionAndRotation(o, l.transform.rotation); beam.transform.localScale = new Vector3(r, r, Mathf.Max(0.1f, len));
-            m.SetColor(ColorId, l.color * settings.beamGain * Mathf.Pow(l.intensity, 0.35f)); m.SetFloat(RadiusId, 1.5f); m.SetVector(AxisId, l.transform.forward);
+            m.SetColor(ColorId, l.color * settings.beamGain * Mathf.Pow(Mathf.Min(l.intensity, 200f), 0.35f)); m.SetFloat(RadiusId, 1.5f); m.SetVector(AxisId, l.transform.forward);
         }
 
         void Rim(Transform p, Camera cam)

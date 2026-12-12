@@ -16,10 +16,10 @@ namespace GE.Survival.FireScene.EditorTools
     //   the lighthouse beam). Plus 1 again with the bounce off (what the bounce adds). Each state: 120 real frames timed
     //   (main thread, GPU if the editor gives it, batches, draw calls). No keys: the gate places the body and turns the camera.
     //   unity command --project-path . script eval "GE.Survival.FireScene.EditorTools.LookTestGate.Run(); 1"
-    public static class LookTestGate
+    public static partial class LookTestGate
     {
-        const string Dir = "../reports/playtest/2026-12-12_look/";
-        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running; static double t0; static int errors;
+        static string Dir = "../reports/playtest/2026-12-12_look/";
+        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running; static double t0, limit = 1500; static int errors;
         static readonly List<string> results = new List<string>(); static string still; static Grabber grab;
         static OneRig O => Object.FindAnyObjectByType<OneRig>();
         static WoodFireRig R => Object.FindAnyObjectByType<WoodFireRig>();
@@ -28,11 +28,15 @@ namespace GE.Survival.FireScene.EditorTools
         public static void Run()
         {
             if (EditorApplication.isPlaying) { Debug.LogError("LOOKGATE: stop Play first"); return; }
-            running = true; errors = 0; results.Clear(); still = null;
+            Dir = "../reports/playtest/2026-12-12_look/"; limit = 1500; Start(Gate());
+        }
+        static void Start(IEnumerator gate)
+        {
+            running = true; errors = 0; results.Clear(); still = null; targetKw = 15f;
             System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, "*.png")) System.IO.File.Delete(f);
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene("Assets/_Survival/Scenes/Survival_Fire2.unity");
-            jobs.Clear(); jobs.Push(Gate()); t0 = EditorApplication.timeSinceStartup;
+            jobs.Clear(); jobs.Push(gate); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
         static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception) { errors++; if (errors < 4) results.Add("error: " + msg); } }
@@ -47,7 +51,7 @@ namespace GE.Survival.FireScene.EditorTools
         static void Step()
         {
             if (!running) return;
-            if (EditorApplication.timeSinceStartup - t0 > 1500) { Done("timeout"); return; }
+            if (EditorApplication.timeSinceStartup - t0 > limit) { Done("timeout"); return; }
             if (!EditorApplication.isPlaying) return;
             try { while (jobs.Count > 0) { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) { jobs.Push(inner); continue; } break; } jobs.Pop(); } if (jobs.Count == 0) Done("done"); }
             catch (System.Exception e) { Log("exception: " + e); Done("exception"); }
@@ -60,10 +64,17 @@ namespace GE.Survival.FireScene.EditorTools
         static void Keep()
         {
             var o = O; if (o && o.Clock != null) o.Clock.Set(night);
-            if (!rig) return; WoodGroup g = Biggest(rig); if (g == null || g.Kw >= 15f || rig.SceneS - lastStoke < 60f) return; lastStoke = rig.SceneS;
-            var m = g.At + Vector3.up * 0.15f; var d = Quaternion.Euler(0f, 60f * stoked++, 0f) * Vector3.forward * 0.3f;
-            rig.W.Pieces.Add(rig.W.Make(g.Kw < 6f ? "branch" : "log", 0.12f, m - d, m + d));
+            if (!rig) return; WoodGroup g = Biggest(rig); bool big = targetKw > 30f;
+            if (g == null || g.Kw >= targetKw || rig.SceneS - lastStoke < (big ? 6f : 60f)) return; lastStoke = rig.SceneS;
+            for (int n = 0; n < (big ? 3 : 1); n++)
+            {
+                var m = g.At + Vector3.up * (0.15f + 0.08f * n); var d = Quaternion.Euler(0f, 60f * stoked++, 0f) * Vector3.forward * (big ? 0.45f : 0.3f);
+                var pc = rig.W.Make(g.Kw < 6f && !big ? "branch" : "log", 0.12f, m - d, m + d); rig.W.Pieces.Add(pc);
+                if (big) Burn(pc, 1f); // the big fire is fed already burning (a gate shortcut to reach ~100 kW in minutes)
+            }
         }
+        static float targetKw = 15f;
+        static void Burn(WoodPiece p, float share) { int from = Mathf.FloorToInt(p.S.Length * (1f - share)); for (int k = from; k < p.S.Length; k++) { var s = p.S[k]; s.S = SegState.Burning; s.Heat = 1f; s.Charred = true; p.S[k] = s; } }
         static WoodGroup Biggest(WoodFireRig r) { WoodGroup b = null; foreach (var g in r.W.Groups) if (!g.Held && (b == null || g.Kw > b.Kw)) b = g; return b; }
 
         static IEnumerator Gate()
