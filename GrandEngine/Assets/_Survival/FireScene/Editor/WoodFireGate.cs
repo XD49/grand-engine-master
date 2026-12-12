@@ -21,7 +21,7 @@ namespace GE.Survival.FireScene.EditorTools
     //   5 meanwhile a burning stick taken out as a torch (held 3 min)   6 the big fire 40 s in 8 m/s wind
     //   7 the embers: 30 s of 8 m/s wind, then a blizzard till out     8 / 9 start over at 8 / 12 m/s: the small lay lit, nothing fed
     // Every other still hides the readout; the view stands a little to the side of the fire.
-    public static class WoodFireGate
+    public static partial class WoodFireGate
     {
         const string Dir = "../reports/playtest/2026-12-12_firewood/";
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, hooked; static int errors; static double t0; static double limitS => snowOnly ? 6000 : 3000;
@@ -35,13 +35,14 @@ namespace GE.Survival.FireScene.EditorTools
         static bool snowOnly;
         static bool stillsOnly;
         public static void RunSnowStills() { snowOnly = true; stillsOnly = true; Run(); } // leg 12 alone: four clean side stills for the director (about 6 min)
+        public static void RunForest() { snowOnly = true; forestOnly = true; Run(); } // leg 13 alone: the forest threshold on pole stands (FOREST step 6)
         public static void RunSnow() { snowOnly = true; Run(); } // leg 11 alone (snow buries an untended fire: 12 cases, about 30 min)
         [MenuItem("Survival/FIRE-WOOD-1 gate (real keys)")]
         public static void Run()
         {
             if (EditorApplication.isPlaying) { Debug.LogError("WOODGATE: stop Play first"); return; }
             running = true; errors = 0; results.Clear(); msSum = msWorst = 0; msN = 0; maxPieces = 0;
-            System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, stillsOnly ? "12_*.png" : snowOnly ? "11*.png" : "*.png")) System.IO.File.Delete(f);
+            System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, forestOnly ? "13_*.png" : stillsOnly ? "12_*.png" : snowOnly ? "11*.png" : "*.png")) System.IO.File.Delete(f);
             editSettings = InputSystem.settings;
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(WoodFireSceneTools.ScenePath);
@@ -53,7 +54,7 @@ namespace GE.Survival.FireScene.EditorTools
         static void Log(string s) { results.Add(s); Debug.Log("WOODGATE " + s); }
         static void Done(string why)
         {
-            running = false; trunkOnly = false; snowOnly = false; stillsOnly = false; director = null; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
+            running = false; trunkOnly = false; snowOnly = false; stillsOnly = false; forestOnly = false; director = null; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
             if (oldSettings) InputSystem.settings = oldSettings; CursorGate.Driven = false; if (hooked) Hook(false);
             Time.captureDeltaTime = 0f;
             Debug.Log($"WOODGATE done ({why}), errors {errors}\n" + string.Join("\n", results));
@@ -261,7 +262,7 @@ namespace GE.Survival.FireScene.EditorTools
             if (!grab) { grab = r.gameObject.AddComponent<WoodGateGrabber>(); grab.OnEnd = EndOfFrame; }
             yield return Ticks(10); var startSky = O.Snow.Weather.Kind; Wind(0f); yield return Ticks(5);
             if (trunkOnly) goto trunk;
-            if (snowOnly) { yield return stillsOnly ? DirectorStills(r) : SnowLeg(r); yield break; }
+            if (snowOnly) { yield return forestOnly ? ForestLeg(r) : stillsOnly ? DirectorStills(r) : SnowLeg(r); yield break; }
             Log($"start: {startSky}, wind {r.WindMs:0.0} m/s, matches {r.Matches}, pieces {r.W.Pieces.Count}, camp {r.CampAt}, store {r.StoreAt}");
 
             // 1 + 2: light the lay; feed a twig, a branch, a log while it catches; stills on the clock
