@@ -161,12 +161,17 @@ namespace GE.Survival.Core.Tests
         public void APassIsSpreadOverFramesInsideTheBudget()
         {
             var w = Ridge(250); var s = new WorldDriftSettings { budgetMs = 0.2f, passSeconds = 10f }; w.Prepare(East);
-            w.Tick(DriftParams.Default, s, 1f, 1f / 60f, East, 14f, 0f); // the first frame starts the pass (and warms the code)
+            // warm-up: one whole pass first (the JIT and first-touch costs of every path), then a GC, then the measured pass.
+            // The promise is unchanged (p99, mean, worst frame); only the first-run cost, which a game pays once at load, is out.
+            int warm = 0; while (w.View.Version < 2 && warm < 5000) { w.Tick(DriftParams.Default, s, 1f, 1f / 60f, East, 14f, 0f); warm++; }
+            Assert.That(w.Passes, Is.EqualTo(1), "the warm-up pass ran");
+            System.GC.Collect(); System.GC.WaitForPendingFinalizers();
+            w.Tick(DriftParams.Default, s, 1f, 1f / 60f, East, 14f, 0f);
             w.WorstFrameMs = 0f; int frames = 1;
             var ms = new System.Collections.Generic.List<float>();
-            while (w.View.Version < 2 && frames < 5000) { w.Tick(DriftParams.Default, s, 60f / 60f, 1f / 60f, East, 14f, 0f); ms.Add(w.FrameMs); frames++; }
+            while (w.View.Version < 3 && frames < 5000) { w.Tick(DriftParams.Default, s, 60f / 60f, 1f / 60f, East, 14f, 0f); ms.Add(w.FrameMs); frames++; }
             ms.Sort(); float p99 = ms[(int)(0.99f * (ms.Count - 1))], mean = 0f; foreach (var m in ms) mean += m; mean /= ms.Count;
-            Assert.That(w.Passes, Is.EqualTo(1)); Assert.That(w.View.Version, Is.EqualTo(2), "the view is published after the pass");
+            Assert.That(w.Passes, Is.EqualTo(2)); Assert.That(w.View.Version, Is.EqualTo(3), "the view is published after the pass");
             Assert.That(frames, Is.InRange(400, 900), $"one pass took {frames} frames at 60 fps (about 10 s wanted)");
             string said = $"frames p99 {p99:0.000} ms, mean {mean:0.000} ms, worst {w.WorstFrameMs:0.000} ms (the editor's own hiccups); a whole pass {w.LastPassMs:0.0} ms";
             Assert.That(p99, Is.LessThan(0.35f), said); Assert.That(mean, Is.LessThan(0.25f), said); Assert.That(w.WorstFrameMs, Is.LessThan(3f), said);

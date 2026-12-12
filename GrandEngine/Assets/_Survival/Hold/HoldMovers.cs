@@ -55,7 +55,28 @@ namespace GE.Survival.Hold
         public float torchTurnDeg = 220f;
         // HOLD-FEEL 5b: pointing (right mouse held) the stick is held by A with soft caps: the grip's pull over its own weight, N, and
         // the twist that turns it toward the crosshair, Nm. Blocked, it stops and bends away; free, it springs back
-        public float pokePushN = 8f, pokeMaxNm = 4f;
+        // HOLD-FEEL 9 (the director 12-12: pointing "too floaty, I like the old version better"): pointing the stick follows the
+        // crosshair this stiffly, Hz (both where it is and its angle). 2.5 was the floaty one; the old kinematic point turned at
+        // 400 deg/s. The caps stay: it cannot shove a stack harder than its weight + pokePushN, or twist harder than pokeMaxNm
+        [Tooltip("pointing (right mouse): how stiffly the stick follows the crosshair, Hz (it closes the gap in 1/(2 pi Hz) s). 1-2 = soft, 5 = stiff, 10+ = snaps")]
+        public float pointStiffHz = 5f;
+        [Tooltip("pointing: the strongest push over the stick's own weight, N, and the strongest twist, N m (a stiff stick cannot bulldoze)")]
+        public float pokePushN = 12f, pokeMaxNm = 8f;
+        [Tooltip("take: the fastest a piece moves from where it lay to the hands, m/s (fast, it flings what it passes)")]
+        public float takeTravelMS = 2.5f;
+        // HOLD-FEEL 9c (the director 12-12: the nudge from weight): on contact the touched piece gets the held piece's momentum at
+        // the contact (its mass x the contact point's speed along the push), at the contact point, capped; while the player keeps
+        // pushing, a steady lean capped at an arm's force. Neither may take the touched piece past pointMaxPushMS
+        [Tooltip("locked pointing (mode B): the most one contact's knock can be, N s (held mass x contact speed, capped)")]
+        public float pointImpulseCapNs = 2f;
+        [Tooltip("locked pointing (mode B): the steady lean while the player keeps pushing against a piece, N (an arm)")]
+        public float pointLeanN = 150f;
+        [Tooltip("locked pointing (mode B): the fastest the knock or the lean may move the touched piece, m/s")]
+        public float pointMaxPushMS = 1f;
+        [Tooltip("take: the taken piece passes through the wood near it for at least this long, s; only then does it collide again with each piece it has left")]
+        public float takeApartS = 1.5f;
+        [Tooltip("take: the wood near a take is pushed out of overlaps no faster than this, m/s, until it rests again (Unity's default is 10)")]
+        public float takeDepenMS = 0.5f;
         [Tooltip("a piece heavier than this is dragged at the side, not carried in front, kg")]
         public float dragFromKg = 40f;
         [Tooltip("drag: the pull at which the walk is halved, N (speed share = 1 / (1 + pull / this))")]
@@ -177,7 +198,11 @@ namespace GE.Survival.Hold
             var want = TorchWant; var com = b.worldCenterOfMass;
             float capN = Soft ? b.mass * -Physics.gravity.y + s.pokePushN : s.maxPullN, capNm = Soft ? s.pokeMaxNm : s.torchMaxNm;
             float outM = Vector3.Distance(g, com); var comWant = hand + want * outM;
-            var f = Pull(comWant - com, handVel - b.linearVelocity, b.mass, s.springHz, s.damping, float.MaxValue) + Vector3.up * (b.mass * -Physics.gravity.y);
+            // HOLD-FEEL 9: pointing is a velocity servo (it closes the gap within 1 / (2 pi pointStiffHz) s, never overshooting; a
+            // spring that stiff on a half-kilo stick shook at 50 steps a second); the torch carry keeps its spring
+            float tau = Soft ? Mathf.Max(dt, 1f / (2f * Mathf.PI * Mathf.Max(0.1f, s.pointStiffHz))) : 0f;
+            var f = Soft ? b.mass * ((comWant - com) / tau + handVel - b.linearVelocity) / dt + Vector3.up * (b.mass * -Physics.gravity.y)
+                : Pull(comWant - com, handVel - b.linearVelocity, b.mass, s.springHz, s.damping, float.MaxValue) + Vector3.up * (b.mass * -Physics.gravity.y);
             if (f.sqrMagnitude > capN * capN) f = f.normalized * capN;
             b.AddForce(f, ForceMode.Force);
             LiftKg = Mathf.Lerp(LiftKg, Mathf.Clamp(f.y / -Physics.gravity.y, 0f, b.mass), 1f - Mathf.Exp(-dt * 6f));
@@ -187,7 +212,7 @@ namespace GE.Survival.Hold
             var wv = b.angularVelocity; wv -= cur * Vector3.Dot(wv, cur);
             float across = Mathf.Max(b.inertiaTensor.x, Mathf.Max(b.inertiaTensor.y, b.inertiaTensor.z));
             float w = 2f * Mathf.PI * s.torchHz;
-            var t = across * (w * w * err - 2f * s.damping * w * wv);
+            var t = Soft ? across * (err / tau - wv) / dt : across * (w * w * err - 2f * s.damping * w * wv);
             if (t.sqrMagnitude > capNm * capNm) t = t.normalized * capNm;
             b.AddTorque(t, ForceMode.Force);
             { float wa = Vector3.Dot(b.angularVelocity, cur); float kept = Mathf.Clamp(wa * Mathf.Pow(s.rollKeptPerS, dt), -MaxHeldRoll, MaxHeldRoll); b.angularVelocity += cur * (kept - wa); }

@@ -34,6 +34,9 @@ namespace GE.Survival.FireScene
         [Tooltip("Dead wood's water / wood at the start")] public float startWet = 0.12f;
         [Tooltip("The tinder lay this far ahead of the player at the start, m")] public float layAhead = 2f;
         [Tooltip("Wind at the start, m/s (added to the calm preset)")] public float windStartMs = 0f;
+        [Tooltip("WOOD-DRAW: all the wood drawn instanced in one batch (off: a GameObject per segment, the old path, for before/after)")] public bool drawInstanced = true;
+        [Tooltip("WOOD-DRAW b: draw every piece again every frame (off: only pieces that burn, glow or changed), for A/B")] public bool rebuildAllWood = false;
+        [Tooltip("At most this many fire-model steps (0.1 s each) a frame: a slow frame makes the fire run slow instead of spiralling")] public int maxStepsPerFrame = 2;
 
         public WoodFire W { get; private set; }
         public readonly List<WoodPiece> Hands = new List<WoodPiece>();
@@ -63,10 +66,21 @@ namespace GE.Survival.FireScene
 
         SnowRig Snow => one.Snow;
         GroundData bound;
+        // FIRE2-REST: the wood's physics bodies (rest on wood and on the snow top, slump as the fire burns them)
+        WoodBodies bodies;
+        public WoodBodies Bodies => bodies;
+        // WOOD-DRAW: the instanced wood (segments and end discs: kind 0; the snow caps: kind 1)
+        WoodDraw draw; Mesh cylMesh, cubeMesh;
+        // WOOD-DRAW b: each piece's slots (segments, then its two end discs, then a snow cap per segment) and who must be drawn again
+        readonly Dictionary<WoodPiece, int> slotOf = new Dictionary<WoodPiece, int>(); readonly WoodDirty dirtyWood = new WoodDirty(); bool wasInst;
+        static int SlotN(WoodPiece p) => 2 * p.S.Length + 2;
+        public int WoodRebuilt { get; private set; } // pieces drawn again the last frame
+        public WoodDraw Draw => draw;
+        bool Instanced => drawInstanced && draw != null && draw.Ok;
         Transform root; Material woodMat; MaterialPropertyBlock mpb;
         readonly Dictionary<WoodPiece, Transform[]> shown = new Dictionary<WoodPiece, Transform[]>();
         readonly List<FireView> views = new List<FireView>();
-        Text cross, sayText, aimText, handsText, debugText, noteText; float sayUntil; bool helpSet; float settleT; System.Random rng;
+        Text cross, sayText, aimText, handsText, debugText, noteText; float sayUntil; bool helpSet; System.Random rng;
         static readonly int BaseId = Shader.PropertyToID("_BaseColor"), EmisId = Shader.PropertyToID("_EmissionColor");
 
         void Start()
@@ -80,7 +94,7 @@ namespace GE.Survival.FireScene
             MakeHud();
             if (!GetComponent<WoodAxe>()) gameObject.AddComponent<WoodAxe>(); // CUT-1: the axe (tool 5) and the standing trees
         }
-        void OnDestroy() { if (woodMat) Destroy(woodMat); dry?.Destroy(); }
+        void OnDestroy() { if (woodMat) Destroy(woodMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; draw?.Dispose(); draw = null; }
 
         // ---------------- the start ----------------
         public void Setup()
@@ -88,7 +102,11 @@ namespace GE.Survival.FireScene
             bound = one.Valley.Ground; rng = new System.Random(12);
             for (int k = root.childCount - 1; k >= 0; k--) Destroy(root.GetChild(k).gameObject);
             shown.Clear(); views.Clear(); Hands.Clear(); PlacedAt.Clear(); CaughtAfter.Clear(); Dragged = null; dry?.Destroy(); dry = new WoodDryView(root);
+            caps.Clear(); draw?.Dispose(); draw = null; slotOf.Clear(); dirtyWood.Clear(); wasInst = false;
+            if (!cylMesh) { var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder); cylMesh = c.GetComponent<MeshFilter>().sharedMesh; Destroy(c); var b = GameObject.CreatePrimitive(PrimitiveType.Cube); cubeMesh = b.GetComponent<MeshFilter>().sharedMesh; Destroy(b); }
+            draw = new WoodDraw(new WoodDraw.Kind { Mesh = cylMesh, Mat = woodMat }, new WoodDraw.Kind { Mesh = cubeMesh, Mat = dry.CapMat });
             W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; Matches = startMatches; SceneS = 0f;
+            bodies?.Dispose(); var g = bound; bodies = new WoodBodies(W, (x, z) => g.SurfaceHeight(x, z), () => Dragged); bodies.Rest.Hook(bound);
             var ds = one.DaySettings.clock; one.Clock.Set(DayClock.DayS(ds) * 0.25f); // mid-morning: the stills read in daylight
             Snow.SetWeatherNow(WeatherKind.Calm); Snow.Weather.WindAdd = windStartMs;
 
@@ -122,7 +140,7 @@ namespace GE.Survival.FireScene
             float len = 0.5f; foreach (var k in WoodFire.Kinds) if (k.kind == kind) len = k.len;
             var d = Quaternion.Euler(0f, yawDeg, 0f) * Vector3.forward * (len * 0.5f);
             var pc = W.Make(kind, startWet * (0.85f + 0.3f * (float)rng.NextDouble()), at - d, at + d); W.Pieces.Add(pc);
-            PlaceAt(pc, at, d.normalized); return pc;
+            PlaceAt(pc, at, d.normalized, false); return pc;
         }
 
         // ---------------- where a piece rests ----------------
@@ -148,25 +166,17 @@ namespace GE.Survival.FireScene
             }
             return y;
         }
-        public void PlaceAt(WoodPiece p, Vector3 at, Vector3 dir)
+        // FIRE2-REST: put just above where it would rest, then it settles by physics and is frozen where it lies (settle false: frozen
+        // where it is put, the camp's authored lay). Pieces fall when what held them up burns away: the rest rule wakes them (WoodBodies)
+        public void PlaceAt(WoodPiece p, Vector3 at, Vector3 dir, bool settle = true)
         {
             dir.y = 0f; dir = dir.sqrMagnitude > 1e-6f ? dir.normalized : Vector3.forward;
             var a = at - dir * (p.Len * 0.5f); var b = at + dir * (p.Len * 0.5f);
-            float y = RestY(a, b, VisR(p), p); a.y = b.y = y; p.A = a; p.B = b; p.Held = false; p.Layout();
+            float y = RestY(a, b, VisR(p), p) + (settle && bodies != null ? WoodBodies.DropM : 0f); a.y = b.y = y; p.A = a; p.B = b; p.Held = false; p.Layout();
+            bodies?.Put(p, settle);
             PlacedAt[p.Id] = SceneS; CaughtAfter.Remove(p.Id);
         }
-        // pieces fall when what held them up burns away (lowest first; they only ever go down)
-        readonly List<WoodPiece> order = new List<WoodPiece>();
-        void Settle()
-        {
-            order.Clear(); foreach (var p in W.Pieces) if (!p.Held && p != Dragged) order.Add(p);
-            order.Sort((x, y) => (x.A.y + x.B.y).CompareTo(y.A.y + y.B.y));
-            foreach (var p in order)
-            {
-                float cur = (p.A.y + p.B.y) * 0.5f, y = RestY(p.A, p.B, VisR(p), p, cur - 1e-4f);
-                if (y < cur - 0.002f) { p.A.y = p.B.y = y; p.Layout(); }
-            }
-        }
+        void FixedUpdate() { if (bodies != null && W != null) bodies.Fixed(Time.fixedDeltaTime); }
 
         // ---------------- the frame ----------------
         void LateUpdate() { if (helpSet && Snow && !Snow.HelpShown) Snow.HelpShown = true; }
@@ -183,13 +193,13 @@ namespace GE.Survival.FireScene
             Aim();
             if (InputOn) Keys();
             HoldInHands();
+            bodies?.Sync();
             float handKg = DragKg; foreach (var h in Hands) handKg += h.Kg + h.S[0].Water * h.S.Length;
             one.Valley.Player.SetLoad(this, handKg);
-            // the model steps at a fixed 0.1 s (what its tests are tuned on), at most 5 steps a frame
-            stepAcc = Mathf.Min(stepAcc + dt, 0.5f); CostFrames++;
-            while (stepAcc >= StepS) { stepAcc -= StepS; W.Step(StepS, WindToward, WindMs, FallCmH); CostMs += W.StepMs; CostSteps++; if (W.StepGcs > 0) CostGc++; if (W.StepMs > 1.0 && SceneS > 2f) { CostSlow++; if (W.StepGcs > 0) CostSlowGc++; } if (W.StepMs > CostWorstMs && SceneS > 2f) { CostWorstMs = W.StepMs; CostWorstParts = $"give {W.PartMs[0]:0.00} / reach {W.PartMs[1]:0.00} / move {W.PartMs[2]:0.00} / fires {W.PartMs[3]:0.00} ms, {W.Pieces.Count} pieces, {W.LiveSegs} live, {W.HotSegs} hot, {W.StepGcs} GC in it, at {SceneS:0} s, frame {Time.frameCount}"; } }
+            // the model steps at a fixed 0.1 s (what its tests are tuned on), at most maxStepsPerFrame steps a frame (the rest of a slow frame is dropped)
+            stepAcc = Mathf.Min(stepAcc + dt, Mathf.Max(1, maxStepsPerFrame) * StepS + 1e-4f); CostFrames++;
+            while (stepAcc >= StepS) { stepAcc -= StepS; W.Step(StepS, WindToward, WindMs, FallCmH); bodies?.AfterModelStep(); CostMs += W.StepMs; CostSteps++; if (W.StepGcs > 0) CostGc++; if (W.StepMs > 1.0 && SceneS > 2f) { CostSlow++; if (W.StepGcs > 0) CostSlowGc++; } if (W.StepMs > CostWorstMs && SceneS > 2f) { CostWorstMs = W.StepMs; CostWorstParts = $"give {W.PartMs[0]:0.00} / reach {W.PartMs[1]:0.00} / move {W.PartMs[2]:0.00} / fires {W.PartMs[3]:0.00} ms, {W.Pieces.Count} pieces, {W.LiveSegs} live, {W.HotSegs} hot, {W.StepGcs} GC in it, at {SceneS:0} s, frame {Time.frameCount}"; } }
             foreach (var p in W.Pieces) if (!CaughtAfter.ContainsKey(p.Id) && p.AnyBurning && PlacedAt.TryGetValue(p.Id, out var t0)) { CaughtAfter[p.Id] = SceneS - t0; Debug.Log($"WOODFIRE caught: {p.Kind} {p.Cm:0} cm after {SceneS - t0:0.0} s"); }
-            settleT -= dt; if (settleT <= 0f) { settleT = 0.25f; Settle(); }
             ShowWood(); ShowFires(dt); Hud();
         }
 
@@ -205,7 +215,19 @@ namespace GE.Survival.FireScene
             }
             float tg = 14f; for (float t = 0.3f; t < best; t += 0.05f) { var q = o + f * t; if (bound.SurfaceHeight(q.x, q.z) >= q.y) { tg = t; break; } }
             AimPoint = o + f * Mathf.Min(best, tg);
-            // the piece: the one under the crosshair, else the one whose axis passes nearest the aim line (by angle), in reach
+            // the piece: the one under the crosshair, else the one whose axis passes nearest the aim line (by angle), in reach.
+            // HOLD-FEEL 8b: named along the crosshair as the damped boom will rest (FollowCamera.AimRay; the camera moves as before)
+            var ar = one.Valley.Camera.AimRay;
+            if (ar.direction.sqrMagnitude > 0.5f && (ar.origin - o).sqrMagnitude > 1e-8f)
+            {
+                o = ar.origin; f = ar.direction; end = o + f * 14f; best = 14f; hitP = null;
+                foreach (var p in W.Pieces)
+                {
+                    if (p.Held) continue; WoodFire.Closest(o, end, p.A, p.B, out var c1, out var c2);
+                    if (Vector3.Distance(c1, c2) <= Mathf.Max(VisR(p) + 0.02f, PickMinR)) { float t = Vector3.Distance(o, c1); if (t < best) { best = t; hitP = p; } }
+                }
+                tg = 14f; for (float t = 0.3f; t < best; t += 0.05f) { var q = o + f * t; if (bound.SurfaceHeight(q.x, q.z) >= q.y) { tg = t; break; } }
+            }
             var me = one.Valley.Player.transform.position; WoodPiece pick = null; float bestDeg = 9f;
             foreach (var p in W.Pieces)
             {
@@ -354,8 +376,21 @@ namespace GE.Survival.FireScene
         // FIRE2-GATE (Coder 4): the sawn ends of a log or round drawn lighter (end grain), so a round reads as a round from above, not a box
         readonly Dictionary<WoodPiece, Transform[]> caps = new Dictionary<WoodPiece, Transform[]>();
         static readonly Color Grain = new Color(0.82f, 0.68f, 0.48f);
-        void EndGrain(WoodPiece p, int i, Quaternion rot, Vector3 axis, float r, WoodSeg s, Color col, Color em)
+        void EndGrain(WoodPiece p, int i, Quaternion rot, Vector3 axis, float r, WoodSeg s, Color col, Color em, int sl = 0)
         {
+            if (Instanced)
+            {
+                var ax = axis.sqrMagnitude > 1e-8f ? axis.normalized : Vector3.right; bool none = p.Cm < 5f || p.Kind == "trunk";
+                for (int k = 0; k < 2; k++)
+                {
+                    if (p.S.Length > 1 && k != (i == 0 ? 0 : 1)) continue;
+                    int slot = sl + p.S.Length + k;
+                    if (none || s.S == SegState.Ash) { draw.Hide(slot); continue; }
+                    var cc = s.S == SegState.Cold && !s.Charred ? Color.Lerp(Grain, col, Mathf.Clamp01(Mathf.Clamp01(s.Heat) * 0.8f + Mathf.Clamp01(s.Wet / 0.5f) * 0.15f)) : col;
+                    draw.Set(slot, 0, Matrix4x4.TRS(k == 0 ? p.A - ax * 0.004f : p.B + ax * 0.004f, rot, new Vector3(r * 1.94f, 0.004f, r * 1.94f)), cc, em);
+                }
+                return;
+            }
             if (p.Cm < 5f || p.Kind == "trunk") return;
             if (!caps.TryGetValue(p, out var cp))
             {
@@ -380,12 +415,30 @@ namespace GE.Survival.FireScene
         }
         void ShowWood()
         {
+            bool inst = Instanced; WoodRebuilt = 0;
+            if (inst)
+            {
+                if (shown.Count > 0 || caps.Count > 0) DropObjects();
+                if (!wasInst) dirtyWood.Clear();
+                dirtyWood.Sweep(W.Pieces);
+                foreach (var g in dirtyWood.Removed) if (slotOf.TryGetValue(g, out var at0)) { draw.Free(at0, SlotN(g)); slotOf.Remove(g); }
+            }
+            else if (wasInst && draw != null) { foreach (var kv in slotOf) draw.Free(kv.Value, SlotN(kv.Key)); slotOf.Clear(); draw.End(); }
+            wasInst = inst;
             gone.Clear(); foreach (var kv in shown) if (!W.Pieces.Contains(kv.Key)) gone.Add(kv.Key);
             foreach (var p in gone) { foreach (var tr in shown[p]) if (tr) Destroy(tr.gameObject); shown.Remove(p); if (caps.TryGetValue(p, out var cp)) { foreach (var tr in cp) if (tr) Destroy(tr.gameObject); caps.Remove(p); } }
             float t = Time.time;
             foreach (var p in W.Pieces)
             {
-                if (!shown.TryGetValue(p, out var segs))
+                Transform[] segs = null; int sl = 0;
+                if (inst)
+                {
+                    bool fresh = !slotOf.TryGetValue(p, out sl); if (fresh) { sl = draw.Alloc(SlotN(p)); slotOf[p] = sl; }
+                    bool changed = dirtyWood.Changed(p);
+                    if (!fresh && !changed && !rebuildAllWood && !WoodDirty.Live(p)) continue;
+                    WoodRebuilt++;
+                }
+                if (!inst && !shown.TryGetValue(p, out segs))
                 {
                     segs = new Transform[p.S.Length];
                     for (int i = 0; i < segs.Length; i++)
@@ -396,10 +449,11 @@ namespace GE.Survival.FireScene
                     shown[p] = segs;
                 }
                 var axis = p.B - p.A; float segLen = axis.magnitude / p.S.Length; var rot = Quaternion.FromToRotation(Vector3.up, axis.sqrMagnitude > 1e-8f ? axis : Vector3.right);
-                for (int i = 0; i < segs.Length; i++)
+                for (int i = 0; i < p.S.Length; i++)
                 {
-                    var s = p.S[i]; var tr = segs[i]; float r = VisR(p, i);
-                    tr.position = s.At; tr.rotation = rot; tr.localScale = new Vector3(r * 2f, segLen * 0.5f * (s.S == SegState.Ash ? 0.6f : 1f), r * 2f);
+                    var s = p.S[i]; var tr = inst ? null : segs[i]; float r = VisR(p, i);
+                    var scl = new Vector3(r * 2f, segLen * 0.5f * (s.S == SegState.Ash ? 0.6f : 1f), r * 2f);
+                    if (!inst) { tr.position = s.At; tr.rotation = rot; tr.localScale = scl; }
                     // the wood: darker wet, scorching dark as it heats, black burning with an orange glow, embers red, ash grey
                     // DRY-1: dry wood pale and greyed, wet wood dark (35% wet nearly the darkest)
                     var wood = Color.Lerp(DryPale, Dry * 0.55f, Mathf.Clamp01((s.Wet - 0.1f) / 0.3f));
@@ -407,11 +461,25 @@ namespace GE.Survival.FireScene
                     var col = s.S == SegState.Ash ? Ash : Color.Lerp(wood, Char, Mathf.Clamp01(scorch));
                     float flick = 0.75f + 0.5f * Mathf.PerlinNoise(t * 4f, p.Id * 1.7f + i);
                     var em = WoodFlames.Glow(s, flick, ref col);   // FIRE-VIEW-W 2 (Coder 4): the burning wood's look is the view's
-                    mpb.SetColor(BaseId, col); mpb.SetColor(EmisId, em); tr.GetComponent<Renderer>().SetPropertyBlock(mpb);
-                    if (i == 0 || i == segs.Length - 1) EndGrain(p, i, rot, axis, r, s, col, em);
+                    if (inst)
+                    {
+                        draw.Set(sl + i, 0, Matrix4x4.TRS(s.At, rot, scl), col, em);
+                        int cs = sl + p.S.Length + 2 + i;
+                        if (dry != null && dry.CapPose(p, i, out var cm)) draw.Set(cs, 1, cm, WoodDryView.SnowCol, Color.black); else draw.Hide(cs);
+                    }
+                    else { mpb.SetColor(BaseId, col); mpb.SetColor(EmisId, em); tr.GetComponent<Renderer>().SetPropertyBlock(mpb); }
+                    if (i == 0 || i == p.S.Length - 1) EndGrain(p, i, rot, axis, r, s, col, em, sl);
                 }
             }
-            dry?.Show(W, Time.deltaTime, WindToward, WindMs); // DRY-1: snow caps and drying steam
+            dry?.Show(W, Time.deltaTime, WindToward, WindMs, inst ? draw : null); // DRY-1: snow caps and drying steam
+            if (inst) draw.End();
+        }
+        // WOOD-DRAW: switched to the instanced path: the per-segment objects go
+        void DropObjects()
+        {
+            foreach (var kv in shown) foreach (var tr in kv.Value) if (tr) Destroy(tr.gameObject);
+            foreach (var kv in caps) foreach (var tr in kv.Value) if (tr) Destroy(tr.gameObject);
+            shown.Clear(); caps.Clear();
         }
         // one FireView per fire (a group of burning wood): flame, glow, smoke, steam and light; the wood is drawn above (pieces = 0)
         void ShowFires(float dt)
