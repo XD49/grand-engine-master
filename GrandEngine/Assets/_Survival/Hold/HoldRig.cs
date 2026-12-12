@@ -354,6 +354,7 @@ namespace GE.Survival.Hold
         public void LetGo()
         {
             var p = Mover.Piece; if (!p) return; Unpin();
+            EndApart(p);
             // HOLD-FEEL 6 (the director: "softly toss it onto the ground, so it can roll down if it doesn't hold its place, and when
             // it stops, that's when it stops simulation"): a set-down over a ghost is let go from the ghost's pose, a few cm up, with
             // no speed, and left to physics until it is still; then it is frozen exactly where it lies
@@ -374,6 +375,7 @@ namespace GE.Survival.Hold
                 Say($"set the {p.Kind} down: let go {DropM * 100f:0} cm up ({ghostWhy}{(GhostSnapped ? ", squared" : ", as aimed")}), it settles");
             }
             else Say($"let go of the {p.Kind} at {v.magnitude:0.0} m/s");
+            CapOverlaps(p);
         }
         public const float DropM = 0.03f;
         public int SoftDrops { get; private set; }
@@ -716,11 +718,48 @@ namespace GE.Survival.Hold
             {
                 var q = pokeHits[k].GetComponentInParent<HoldPiece>();
                 if (!q || q == held || q.Held || q.Mass > Hold.dragFromKg) continue;
-                var b = q.Body; float cap = PushCapMS(q.Mass);
-                var was = capped.TryGetValue(q, out var e) ? e : (0f, b.maxLinearVelocity, b.maxAngularVelocity);
-                capped[q] = (Time.time + 0.3f, was.Item2, was.Item3);
-                b.maxLinearVelocity = cap; b.maxAngularVelocity = Mathf.Min(was.Item3, cap / Mathf.Max(0.05f, q.LengthM * 0.5f));
+                Cap(q, 0.3f);
             }
+        }
+        void Cap(HoldPiece q, float forS)
+        {
+            var b = q.Body; float cap = PushCapMS(q.Mass);
+            var was = capped.TryGetValue(q, out var e) ? e : (0f, b.maxLinearVelocity, b.maxAngularVelocity);
+            capped[q] = (Mathf.Max(was.Item1, Time.time + forS), was.Item2, was.Item3);
+            b.maxLinearVelocity = cap; b.maxAngularVelocity = Mathf.Min(was.Item3, cap / Mathf.Max(0.05f, q.LengthM * 0.5f));
+        }
+        // HOLD-FEEL 10b (the director 12-13: "the collision always exists right when we drop it"): set down or tossed, the piece
+        // collides with all wood at once (the take's and the release's pass-through end here). Where it overlaps wood at that
+        // instant nothing is flung: it and that wood are pushed apart no faster than Hold.takeDepenMS, and that wood is under its
+        // weight's speed cap for a second
+        public int DropOverlaps { get; private set; }
+        public bool EndApartOnDrop = true;
+        public bool IgnoringWith(HoldPiece p, HoldPiece q) { foreach (var (a, b) in apart) if ((a == p && b == q) || (a == q && b == p)) return true; return false; }
+        void EndApart(HoldPiece p)
+        {
+            if (!EndApartOnDrop) return;
+            for (int k = apart.Count - 1; k >= 0; k--)
+            {
+                var (a, b) = apart[k]; if (a != p && b != p) continue;
+                var q = a == p ? b : a; apart.RemoveAt(k); EndedApart++;
+                if (q && p.Col && q.Col) Physics.IgnoreCollision(p.Col, q.Col, false);
+            }
+        }
+        public int EndedApart { get; private set; }
+        // where it lies when let go (the set-down pose, or the hands' for a drop): the wood it overlaps
+        void CapOverlaps(HoldPiece p)
+        {
+            bool any = false;
+            foreach (var q in Pieces)
+            {
+                if (!q || q == p || q.Held) continue;
+                SegSeg(p.A, p.B, q.A, q.B, out var x, out var y);
+                if ((x - y).magnitude >= p.RadiusM + q.RadiusM + 0.005f) continue;
+                any = true; DropOverlaps++;
+                q.Body.maxDepenetrationVelocity = Hold.takeDepenMS; depenCapped.Add((q, Time.time + 1f));
+                if (q.Mass <= Hold.dragFromKg) Cap(q, 1f);
+            }
+            if (any) { p.Body.maxDepenetrationVelocity = Hold.takeDepenMS; depenCapped.Add((p, Time.time + 1f)); if (p.Mass <= Hold.dragFromKg) Cap(p, 1f); }
         }
         // Rigidbody.maxLinearVelocity is applied before the contacts are solved, so a shove can leave a piece faster for a step:
         // right after each physics step the capped pieces are brought back under their cap

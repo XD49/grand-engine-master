@@ -647,6 +647,7 @@ namespace GE.Survival.Hold.EditorTools
             // 6. HOLD-FEEL 9: take the bottom log of a three-layer pile; nothing may fly (the old take first, for the numbers)
             yield return BottomTake(false, false); yield return BottomTake(true, false); yield return BottomTake(false, true); yield return BottomTake(true, true);
             yield return DumpTakes();
+            yield return QuickDrops();
             recording = false; doing = "";
 
             // ---------------- the numbers (by script) ----------------
@@ -1098,6 +1099,72 @@ namespace GE.Survival.Hold.EditorTools
             Expect(newF.Count == 5 && nMax < 1f, "dumped heap, the lowest stick taken five times: nothing near it goes over 1 m/s sideways or up");
         }
         static float dumpFast; static string dumpRow = "";
+        // HOLD-FEEL 10b (the director 12-13: a stick picked up and put straight down lay through the pile): the lowest stick of a dumped
+        // heap taken and let go again 0.15 s later (still passing through the heap's wood then), 5 heaps. After 1 s: how deep it is
+        // in any wood, and the fastest piece of the heap against its weight's cap
+        static IEnumerator QuickDrops()
+        {
+            // the old way first (pass-through kept after the drop), two heaps: what the director saw
+            R.EndApartOnDrop = false; yield return QuickDropRun(1, 2, false); R.EndApartOnDrop = true;
+            yield return QuickDropRun(1, 5, true);
+        }
+        static IEnumerator QuickDropRun(int from, int to, bool report)
+        {
+            float worstIn = 0f, worstOver = 0f, worstFast = 0f, worstRest = 0f, worstShare = 0f; string whoIn = "-", whyOver = "-"; int ended = 0, overl = 0;
+            float restStick = 0f;
+            for (int seed = from; seed <= to; seed++)
+            {
+                var cs = R.At(-6f, 21f); var heap = new List<HoldPiece>(); PutWalker(cs + Vector3.back * 2.6f); var rnd = new System.Random(seed * 7919);
+                float Rn(float a, float b2) => a + (float)rnd.NextDouble() * (b2 - a);
+                for (int k = 0; k < 13; k++)
+                {
+                    string kind = k % 3 == 0 ? "dump stick" : k % 3 == 1 ? "dump branch" : "dump log";
+                    float len = kind == "dump stick" ? 1.0f : kind == "dump branch" ? 1.2f : 1.0f, kg = kind == "dump stick" ? 0.5f : kind == "dump branch" ? 3f : 15f;
+                    float yaw = Rn(0f, 360f) * Mathf.Deg2Rad; var dir = new Vector3(Mathf.Sin(yaw), Rn(-0.3f, 0.3f), Mathf.Cos(yaw)).normalized;
+                    heap.Add(R.Lay(kind, len, kg, cs + new Vector3(Rn(-0.45f, 0.45f), 0f, Rn(-0.45f, 0.45f)), dir, 0.2f + k * 0.22f));
+                }
+                yield return SettleAll(heap, 15f);
+                // the heap's own resting overlaps (wood at rest sits a little into what holds it): the yardstick
+                foreach (var q in heap) foreach (var o2 in heap) { if (q == o2) continue; SegSeg(q.A, q.B, o2.A, o2.B, out var x0, out var y0); float d0 = Pen(q, o2); worstRest = Mathf.Max(worstRest, d0); if (q.Kind == "dump stick") restStick = Mathf.Max(restStick, d0 / q.RadiusM); }
+                HoldPiece low = null; foreach (var q in heap) if (q.Kind == "dump stick" && (!low || q.transform.position.y < low.transform.position.y)) low = q;
+                var stand = cs + Vector3.back * 1.4f;
+                yield return WalkTo(new Vector2(stand.x, stand.z), 0.3f, "beside the dumped heap (quick drop)", 20f);
+                yield return FaceFromWalker(cs); yield return AimAt(low.transform.position, 0.4f);
+                int e0 = R.EndedApart, o0 = R.DropOverlaps;
+                R.GrabAt(low, Vector3.Lerp(low.A, low.B, 0.1f)); doing = $"heap {seed}: take the lowest stick and set it straight down";
+                // set down at once ON the heap (the director's still: the stick through the crossed logs): the aim swings to the top piece
+                HoldPiece top = null; foreach (var q in heap) if (q != low && (!top || q.transform.position.y > top.transform.position.y)) top = q;
+                float t1 = Time.time + 0.15f; while (Time.time < t1) { LookToward(top.transform.position); yield return Tick(); }
+                var others = heap.FindAll(q => q != low);
+                var touchedAtTake = others.FindAll(q => R.IgnoringWith(low, q));
+                string pose = R.HasGhost ? "set-down pose on the heap" : "no set-down pose (" + R.NoGhostWhy + ")";
+                capOf = others; capFast = 0f; capOver = 0f; capWhy = "";
+                if (R.Mover.Piece == low) R.LetGo();
+                float t2 = Time.time + 1f; while (Time.time < t2) yield return Tick();
+                capOf = null;
+                float deep = 0f; string dw = "-";
+                foreach (var q in others) { float d = Pen(low, q); if (d > deep) { deep = d; dw = q.Kind; } }
+                worstShare = Mathf.Max(worstShare, deep / low.RadiusM);
+                Log($"   heap {seed} {(R.EndApartOnDrop ? "new" : "OLD")}: {pose}, passing through {touchedAtTake.Count} pieces at the drop; after 1 s {deep * 100f:0.0} cm into the {dw}, {low.transform.position.y - R.One.Valley.Ground.SurfaceHeight(low.transform.position.x, low.transform.position.z):0.00} m up");
+                ended += R.EndedApart - e0; overl += R.DropOverlaps - o0;
+                if (deep > worstIn) { worstIn = deep; whoIn = $"heap {seed}, {dw}"; }
+                if (capOver > worstOver) { worstOver = capOver; whyOver = capWhy; }
+                worstFast = Mathf.Max(worstFast, capFast);
+                if (seed == 1) yield return FullGrab(R.EndApartOnDrop ? "19b_quick_drop_new" : "19a_quick_drop_old");
+                foreach (var q in heap) if (q) R.Remove(q);
+                yield return Tick(5);
+            }
+            if (!report) { Log($"quick drop OLD (pass-through kept after the drop), heaps {from}-{to}: after 1 s the stick is up to {worstIn * 100f:0.0} cm into wood ({whoIn}; {worstShare * 100f:0}% of its radius)"); yield break; }
+            Log($"quick drop (taken from under the heap, set down 0.15 s later, 5 heaps): after 1 s the stick is at most {worstIn * 100f:0.0} cm into any wood ({whoIn}; {worstShare * 100f:0}% of its radius, sticks at rest in the heaps up to {restStick * 100f:0}%; the heaps' own pieces at rest (colliders) sit up to {worstRest * 100f:0.0} cm into each other); pass-through pairs ended at the drop {ended}, overlaps capped {overl}; fastest heap piece {worstFast:0.00} m/s, over its weight's cap by at most {Mathf.Max(0f, worstOver):0.00} ({whyOver})");
+            Expect(worstIn <= Mathf.Max(0.01f, worstRest + 0.005f) && worstOver < 0.05f, "quick drop: the stick collides with the heap at once (after 1 s no deeper in wood than the heap's own pieces at rest), nothing over its weight's cap");
+        }
+        // how deep two pieces' colliders are in each other (PhysX), 0 when apart
+        static float Pen(HoldPiece a, HoldPiece b)
+        {
+            if (!a || !b || !a.Col || !b.Col) return 0f;
+            return Physics.ComputePenetration(a.Col, a.Col.transform.position, a.Col.transform.rotation, b.Col, b.Col.transform.position, b.Col.transform.rotation, out _, out float d) ? d : 0f;
+        }
+        static void SegSeg(Vector3 p1, Vector3 q1, Vector3 p2, Vector3 q2, out Vector3 c1, out Vector3 c2) => HoldRig.SegSeg(p1, q1, p2, q2, out c1, out c2);
         static IEnumerator DumpTake(int seed, bool nw)
         {
             float travel0 = R.Hold.takeTravelMS; R.PassThroughOnTake = nw; if (!nw) R.Hold.takeTravelMS = 999f;
