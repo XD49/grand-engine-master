@@ -852,8 +852,13 @@ namespace GE.Survival.Hold.EditorTools
                 Log($"support: dug under the log: woken {R.SupportWoken - w0}, it dropped {drop:0.00} m and moved {Vector3.Distance(Flat(lp0), Flat(lg.transform.position)):0.00} m sideways, frozen {lg.Frozen}, gap under it {gap:0.000} m");
                 Expect(drop > 0.05f && lg.Frozen && gap < 0.03f, "dug under a single log: it falls into the hole and freezes there");
             }
-            // (3) take the bottom piece of what is left of the stack (one with a frozen piece resting on it)
-            pile.RemoveAll(q => !q); HoldPiece bottom = null; int onIt = 0;
+            // (3) take the bottom piece of a stack: a fresh small crib on the flat pad (the dug stack now lies in a 1 m pit, where
+            // the walker's crosshair cannot pick the bottom piece cleanly): two logs, two branches across them
+            var cs = R.At(6f, 21f); pile = new List<HoldPiece>();
+            for (int k = 0; k < 2; k++) pile.Add(R.Lay("pile log", 1.0f, 15f, cs + Vector3.forward * (k == 0 ? -0.25f : 0.25f), Vector3.right));
+            for (int k = 0; k < 2; k++) pile.Add(R.Lay("pile branch", 1.2f, 4f, cs + Vector3.right * (k == 0 ? -0.3f : 0.3f), Vector3.forward, 0.26f));
+            yield return SettleAll(pile, 8f); spot = cs;
+            HoldPiece bottom = null; int onIt = 0;
             foreach (var q in pile)
             {
                 if (q.Kind != "pile log" && q.Kind != "pile branch" || !q.Frozen) continue;
@@ -864,7 +869,15 @@ namespace GE.Survival.Hold.EditorTools
             var others = new List<HoldPiece>(pile); others.Remove(bottom);
             var ob = new Dictionary<HoldPiece, Vector3>(); foreach (var q in others) ob[q] = q.transform.position; int w1 = R.SupportWoken;
             foreach (var q in others) { HoldRig.SegSeg(bottom.A, bottom.B, q.A, q.B, out var x, out var y); Log($"    before the take: {q.Kind} at {q.transform.position} frozen {q.Frozen}, {(x - y).magnitude - bottom.RadiusM - q.RadiusM:0.000} m off the {bottom.Kind}, centre {q.transform.position.y - bottom.transform.position.y:+0.00;-0.00} m"); }
-            yield return TakeAt(bottom, 0.5f, $"take the {bottom.Kind} from under {onIt} piece(s)");
+            // take it by its most open end (its middle is under the others: the crosshair names those)
+            float bestAlong = 0.5f, bestClear = -1f;
+            foreach (var al in new[] { 0.12f, 0.88f, 0.3f, 0.7f })
+            {
+                var pt = Vector3.Lerp(bottom.A, bottom.B, al); float clear = float.MaxValue;
+                foreach (var o in others) { HoldRig.SegSeg(pt, pt + Vector3.up * 0.01f, o.A, o.B, out var x, out var y); clear = Mathf.Min(clear, Flat(x - y).magnitude); }
+                if (clear > bestClear + 0.05f) { bestClear = clear; bestAlong = al; }
+            }
+            yield return TakeAt(bottom, bestAlong, $"take the {bottom.Kind} by its open end ({bestAlong:0.00} along, {bestClear:0.00} m clear) from under {onIt} piece(s)");
             if (R.Mover.Piece != bottom) { Expect(false, "took the bottom piece"); yield break; }
             yield return Idle(0.5f);
             // walk away with it, then drop it there

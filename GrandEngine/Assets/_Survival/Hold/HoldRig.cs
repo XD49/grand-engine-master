@@ -685,7 +685,8 @@ namespace GE.Survival.Hold
             {
                 if (q == p || q == under || q.Held) continue;
                 SegSeg(Flat(centre - flat * half), Flat(centre + flat * half), Flat(q.A), Flat(q.B), out var na0, out var nb0);
-                if ((na0 - nb0).magnitude <= r + q.RadiusM + 0.05f) Keep(q.Axis);
+                // a looser reach than a new neighbour's (0.05 m): the kept line does not drop out at the edge as the line turns
+                if ((na0 - nb0).magnitude <= r + q.RadiusM + 0.25f) Keep(q.Axis);
             }
             if (keepOk) { GhostSnapped = true; return (Vector3.Dot(flat, snapKeep) >= 0f ? snapKeep : -snapKeep).normalized; }
             if (under) { Try(under.Axis); Try(Vector3.Cross(Vector3.up, Flat(under.Axis))); }
