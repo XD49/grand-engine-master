@@ -32,10 +32,21 @@ Shader "Hidden/GE/Survival/ColdFrost"
             v2f vert(appdata_img v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.texcoord; return o; }
             half4 frag(v2f i) : SV_Target
             {
-                // softer: the ice blurred a little (5 taps), its edge wider, the whole thinner
-                float b = _Soften * 0.006; half4 c = tex2D(_MainTex, i.uv);
-                if (b > 0) c = (c * 2 + tex2D(_MainTex, i.uv + float2(b, 0)) + tex2D(_MainTex, i.uv - float2(b, 0)) + tex2D(_MainTex, i.uv + float2(0, b * _Aspect)) + tex2D(_MainTex, i.uv - float2(0, b * _Aspect))) / 6;
-                float g = tex2D(_Growth, i.uv).r;
+                // softer: the fronds melt into a blurred rime (two rings of 8 taps, radius up to 2.2% of the screen at 1), the edge
+                // wider, the whole thinner; only the very outer edge (growth near 1) keeps the sharp crystals
+                half4 sharp = tex2D(_MainTex, i.uv), c = sharp; float g = tex2D(_Growth, i.uv).r;
+                float b = _Soften * _Soften * 0.022;
+                if (b > 0)
+                {
+                    half4 acc = sharp * 2; float wsum = 2;
+                    [unroll] for (int k = 0; k < 8; k++)
+                    {
+                        float an = k * 0.785398 + 0.3; float2 d = float2(cos(an), sin(an) * _Aspect);
+                        acc += tex2D(_MainTex, i.uv + d * b * 0.5) * 1.5 + tex2D(_MainTex, i.uv + d * b); wsum += 2.5;
+                    }
+                    half4 blur = acc / wsum; blur.rgb = lerp(blur.rgb, half3(0.86, 0.9, 0.95), 0.25 * _Soften);
+                    c = lerp(blur, sharp, smoothstep(0.86, 0.98, g));
+                }
                 float lo = 1.0 - _Amount, soft = _Soft + _Soften * 0.25;
                 // g == 0 (the centre) never shows, whatever the amount
                 float live = step(0.001, g) * step(0.001, _Amount);

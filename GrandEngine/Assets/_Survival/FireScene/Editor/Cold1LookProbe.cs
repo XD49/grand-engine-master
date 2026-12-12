@@ -136,7 +136,8 @@ namespace GE.Survival.FireScene.EditorTools
             {
                 cb.Warmth = wv; yield return Stand(view, camp, 8f); yield return Frames(20);
                 cb.overlaySoft = 0f; cb.speckDensity = 0f; yield return Frames(3); yield return Shot($"overlay_{wv:000}_before");
-                cb.overlaySoft = so; cb.speckDensity = sd; yield return Frames(3); yield return Shot($"overlay_{wv:000}_after_soft{so * 100f:0}_specks{sd * 100f:0}");
+                foreach (float sv in new[] { 0.5f, 0.75f, 1f }) { cb.overlaySoft = sv; cb.speckDensity = sd; yield return Frames(3); yield return Shot($"overlay_{wv:000}_soft{sv * 100f:000}"); }
+                cb.overlaySoft = so; cb.speckDensity = sd;
             }
             if (look) look.Set(false);
 

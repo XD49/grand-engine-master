@@ -84,6 +84,10 @@ namespace GE.Survival.FireScene
 
         void Update()
         {
+            // COLD-1 (4): Ctrl+O steps the overlay softness 0 / 25 / 50 / 75 / 100 live, so the director can pick
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && (kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed) && kb.oKey.wasPressedThisFrame)
+            { overlaySoft = Mathf.Repeat(Mathf.Round(overlaySoft * 4f) + 1f, 5f) / 4f; if (rig) rig.Say($"frost overlay softness {overlaySoft * 100f:0}"); }
             if (!one || !one.Ready || !rig || !rig.Ready) return;
             if (!walker) { walker = one.Valley.Player.GetComponent<Walker>(); FindBody(); }
             if (!walker) return;
