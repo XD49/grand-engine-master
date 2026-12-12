@@ -273,6 +273,7 @@ namespace GE.Survival.Fire
                 float life = LifeS(p.Cm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.Cm) * keepW;
                 float side = p.Cm / 100f * p.Len / p.S.Length, snowKgS0 = p.Held ? 0f : snowM2 * side;
                 bool shake = p.Held && !p.WasHeld; p.WasHeld = p.Held;
+                float coolCm = Mathf.Pow(Mathf.Min(p.Cm, s.catchCapCm), 0.6f); // PERF S2: once a piece (was once a segment; same value)
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     var g = p.S[i]; if (g.S == SegState.Ash) continue;
@@ -282,7 +283,6 @@ namespace GE.Survival.Fire
                     float open = 1f - g.Cover, snowKgS = g.Roofed ? 0f : snowKgS0 * open, snowKw = snowKgS * s.snowKjPerKg, coverKw = s.coverKwM2 * side * g.Cover;
                     bool smothered = g.Buried || g.Cover >= s.coverOutShare;
                     if (g.Buried) g.Q = g.QOther = 0f; else { g.Q *= open; g.QOther *= open; }
-                    float wet = g.Wet, rate = Mathf.Max(1e-3f, g.Rate), self = s.selfShare * (g.S == SegState.Burning ? g.Kw / rate : g.Kw), cap = CatchCap(p.Cm, wet), cool = coolW * Mathf.Pow(Mathf.Min(p.Cm, s.catchCapCm), 0.6f);
                     // heat dries the wood first (on the same fast clock as the burning)
                     // DRY-1: wood no flame touches (it cannot catch) dries on the drying clock, dryAwayBoost, from the heat reaching it or,
                     // past the 2 m the heat reaches, the fires' radiant heat out to the drying reach. Wood that can catch keeps dryBoost
@@ -290,6 +290,17 @@ namespace GE.Survival.Fire
                     bool away = g.S == SegState.Cold && !g.CanCatch && g.Wet > s.dryAwayTo;
                     float qa = away && Groups.Count > 0 ? AwayKw(g.At, p.Held, side) * open : 0f;
                     float hj = (away ? Mathf.Max(g.Q, qa) * s.dryAwayBoost : g.Q * s.dryBoost) * s.burnSpeed * dt;
+                    // PERF S2: cold wood with no heat in it, none reaching it and nothing drying it only gathers snow (or soaks, or dries
+                    // under a roof): the rest below leaves it as it is (its heat stays exactly 0), so skip the catch, cooling and state work.
+                    // Same results bit for bit (FastPathSameAsFull); NoFastPath runs the full path for that test.
+                    if (!NoFastPath && g.S == SegState.Cold && g.Heat <= 0f && g.Q == 0f && hj == 0f)
+                    {
+                        if (g.Roofed && g.Wet > s.roofDryTo) g.Water = Mathf.Max(s.roofDryTo * g.Kg, g.Water - s.roofDryPerS * g.Kg * dt);
+                        if (g.Charred && g.Cover > 0.5f) g.Water = Mathf.Max(g.Water, Mathf.Min(g.Water + snowKgS * dt, s.soakMaxWet * g.Kg));
+                        else g.SnowKg = Mathf.Min(g.SnowKg + snowKgS * dt, s.snowCapKgM2 * side);
+                        g.Heat = 0f; p.S[i] = g; continue;
+                    }
+                    float wet = g.Wet, rate = Mathf.Max(1e-3f, g.Rate), self = s.selfShare * (g.S == SegState.Burning ? g.Kw / rate : g.Kw), cap = CatchCap(p.Cm, wet), cool = coolW * coolCm;
                     if (g.SnowKg > 0f && hj > 0f) { float m = Mathf.Min(g.SnowKg, hj / s.meltKjPerKg); g.SnowKg -= m; hj -= m * s.meltKjPerKg; g.Water = Mathf.Max(g.Water, Mathf.Min(g.Water + m * s.meltWetShare, s.soakMaxWet * g.Kg)); }
                     if (g.Water > 0f && hj > 0f) { float dk = Mathf.Min(g.Water, hj / s.dryKjPerKg); g.Water -= dk; g.DryKgS = dk / dt; }
                     else if (g.Roofed && g.S == SegState.Cold && g.Q <= 0f && g.Wet > s.roofDryTo) g.Water = Mathf.Max(s.roofDryTo * g.Kg, g.Water - s.roofDryPerS * g.Kg * dt);
@@ -354,6 +365,7 @@ namespace GE.Survival.Fire
         }
 
         // ---------------- PERF-1: the live-segment grid ----------------
+        [NonSerialized] public bool NoFastPath;              // true: every segment takes the full burn path (the fast-path test)
         [NonSerialized] public bool OldPass;                 // true: the old all-pairs passes (the equivalence test, A/B runs)
         readonly List<int> allIdx = new List<int>(), cand = new List<int>();
         readonly Dictionary<long, List<int>> cells = new Dictionary<long, List<int>>(); readonly List<List<int>> cellPool = new List<List<int>>(); int cellUsed; float cellInv = 1f;

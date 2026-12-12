@@ -109,5 +109,35 @@ namespace GE.Survival.Fire.Tests
                 Assert.AreEqual(near.Count, new HashSet<WoodPiece>(near).Count, "a piece came twice");
             }
         }
+
+        // PERF S2: the cold fast path in the burn pass gives the same wood, bit for bit, as the full path: lays burning, cold wood
+        // around them, falling snow, a roof over part of the bonfire, calm and wind, wet and dry
+        [TestCase(0f), TestCase(6f)]
+        public void FastPathSameAsFull(float windMs)
+        {
+            WoodFire Make(bool full)
+            {
+                var f = Lays(); f.NoFastPath = full; f.Roofs.Add(new Bounds(new Vector3(6f, 1f, 0f), new Vector3(1.2f, 2f, 1.2f)));
+                var rng = new System.Random(11); for (int k = 0; k < 40; k++) Lay(f, "log", 11f, 0.45f, new Vector3(-6f + (float)rng.NextDouble() * 20f, 0.06f, -4f + (float)rng.NextDouble() * 16f), k * 37f, 0.05f + 0.4f * (float)rng.NextDouble());
+                return f;
+            }
+            var a = Make(true); var b = Make(false); int fast = 0, lit = 0;
+            for (int step = 0; step < 600; step++)
+            {
+                float fall = step < 300 ? 4f : 0f;
+                a.Step(Dt, new Vector2(0.6f, 0.8f), windMs, fall); b.Step(Dt, new Vector2(0.6f, 0.8f), windMs, fall);
+                Assert.AreEqual(a.Pieces.Count, b.Pieces.Count, $"pieces at step {step}");
+                for (int k = 0; k < a.Pieces.Count; k++)
+                    for (int i = 0; i < a.Pieces[k].S.Length; i++)
+                    {
+                        var x = a.Pieces[k].S[i]; var y = b.Pieces[k].S[i];
+                        Assert.IsTrue(x.Equals(y), $"{a.Pieces[k].Kind} {k}/{i} step {step}: full {x.S} heat {x.Heat} water {x.Water} snow {x.SnowKg} / fast {y.S} heat {y.Heat} water {y.Water} snow {y.SnowKg}");
+                        if (x.S == SegState.Cold && x.Heat <= 0f && x.Q == 0f) fast++; if (x.S == SegState.Burning) lit++;
+                    }
+                for (int g = 0; g < a.Groups.Count; g++) Assert.AreEqual(a.Groups[g].Kw, b.Groups[g].Kw, $"fire {g} kW at step {step}");
+            }
+            Assert.Greater(fast, 10000, "much of the wood must take the fast path (else the test proves nothing)");
+            Assert.Greater(lit, 100, "the lays must really burn");
+        }
     }
 }
