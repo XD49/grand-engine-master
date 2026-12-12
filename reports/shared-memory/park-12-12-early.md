@@ -205,3 +205,5 @@ State at Sat 12 Dec 2026 ~01:15 (supersedes the last block of [[park-12-11-night
 **21:55:** PERF S2 (perf-1 c5c0af75): cold 500 cost = WoodFireRig.Settle 152 ms/call + ShowWood 8-9 ms + Step 5.5 ms; sketch Coder3-PERF-S2-sketch.md (shared notes). Routed to Coder 4: after dig/packed + tip/pop + floating-log push, merge perf-1 into fire-stepcap, apply sketches where old paths still run, push -> PC1 short stress on the combined sha. So the integration branch = fire-stepcap with perf-1 merged in (Coder 4 does it, not the Lead). Coder 3: cold fast path in WoodFire.Step on perf-1.
 
 **22:05 CORRECTION:** S2 sketches 1/2 DROPPED (Settle/ShowWood already replaced on fire-stepcap by WoodBodies/WoodDraw; 16.5k draw calls = perf-1 only). Coder 3 profiles a LOCAL scratch merge perf-1 + fire-stepcap d8993f40 (not pushed), reports real top 3 + conflicts. Coder 4: dig+packed fix, tip/pop, floating-log leg, push; merge perf-1 in; sha for PC1; then drift flake.
+
+**22:15:** PC1 ENDS on cold-1 d5c1b30a (pc1 dab1defa; ColdGate 0 errors, metas clean, glare + pool seen), Survival_Cold1 open, muted, standing by: READY for the director's cold replay. PC1 queue empty.
