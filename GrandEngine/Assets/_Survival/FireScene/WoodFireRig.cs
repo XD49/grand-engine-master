@@ -198,7 +198,7 @@ namespace GE.Survival.FireScene
             foreach (var p in W.Pieces)
             {
                 if (p.Held) continue; WoodFire.Closest(o, end, p.A, p.B, out var c1, out var c2);
-                if (Vector3.Distance(c1, c2) <= Mathf.Max(VisR(p) + 0.02f, PickMinR)) { float t = Vector3.Distance(o, c1); if (t < best) { best = t; hitP = p; } }
+                if (Vector3.Distance(c1, c2) <= Mathf.Max(VisR(p) + 0.03f, PickMinR)) { float t = Vector3.Distance(o, c1); if (t < best) { best = t; hitP = p; } }
             }
             float tg = 14f; for (float t = 0.3f; t < best; t += 0.05f) { var q = o + f * t; if (bound.SurfaceHeight(q.x, q.z) >= q.y) { tg = t; break; } }
             AimPoint = o + f * Mathf.Min(best, tg);
@@ -460,7 +460,7 @@ namespace GE.Survival.FireScene
         void Hud()
         {
             sayText.text = Time.unscaledTime < sayUntil ? LastSay : ""; noteText.text = Note;
-            var a = Aimed; aimText.text = a == null ? (Live != null ? "F set down     G throw" : "") : $"{a.Kind}, {State(a)}" + (Live == null ? (CanTake(a, out _) ? "     F take" : "") : StackAimed ? "     F take (armful)" : "     F set down     G throw") + (a.Cm <= Fire.tinderCm && Matches > 0 && !a.AnyHot ? "     C match" : "");
+            var a = Aimed; aimText.text = a == null ? (Live != null ? "F set down     G throw" : "") : $"{a.Kind}, {State(a)}" + (Live == null ? (CanTake(a, out _) ? "     F take" : "") : "     F set down     G throw" + (StackAimed ? "     Z add to armful" : "")) + (a.Cm <= Fire.tinderCm && Matches > 0 && !a.AnyHot ? "     C match" : "");
             if (Hands.Count == 0) handsText.text = $"matches {Matches}";
             else { var sb = new System.Text.StringBuilder(); foreach (var h in Hands) sb.Append(h.Kind).Append(h.AnyBurning ? " (burning)" : "").Append(", "); handsText.text = $"hands {Hands.Count}, {KgWords(HandsKg)}: {sb.ToString().TrimEnd(' ', ',')}     {Hold.Mover.Name}     matches {Matches}"; }
             if (!DebugShown) { debugText.text = ""; return; }

@@ -48,6 +48,10 @@ namespace GE.Survival.FireScene.EditorTools
         }
         public static void RunAndQuit() { moverB = false; Run(); EditorApplication.update += QuitWhenDone; }
         public static void RunAndQuitB() { moverB = true; Run(); EditorApplication.update += QuitWhenDone; }
+        static bool pitchSweep; // FIRE2-HOLD: measure only: where the crosshair meets the ground, pitch 0..cap, boom on and off
+        public static void RunPitchSweepAndQuit() { moverB = false; pitchSweep = true; Run(); EditorApplication.update += QuitWhenDone; }
+        static bool layOnly; // FIRE2-HOLD: leg 1 alone (lay + light), for quick checks
+        public static void RunLayAndQuit() { moverB = false; layOnly = true; Run(); EditorApplication.update += QuitWhenDone; }
         static void QuitWhenDone() { if (running || EditorApplication.isPlaying) return; EditorApplication.update -= QuitWhenDone; EditorApplication.Exit(errors > 0 ? 1 : 0); }
         static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception) { errors++; if (errors < 6) results.Add("error: " + msg + " | " + (stack ?? "").Split('\n')[0]); } }
         static void Log(string s) { results.Add(s); Debug.Log("FIRE2GATE " + s); }
@@ -186,15 +190,15 @@ namespace GE.Survival.FireScene.EditorTools
                 var back = Xz(Body.position) - Xz(p.Mid); back = back.sqrMagnitude > 1e-4f ? back.normalized : Vector2.down;
                 yield return Walk(p.Mid + X0z(back, 0f) * 1.2f, 0.25f);
             }
-            yield return AimAt(p.Mid, 1.5f); int tries = 0; fetches++; if (r.Live != null) { stackAims++; if (r.Aimed == p && r.StackAimed) stackFirst++; } if (r.Aimed != p) { firstMiss++; Log($"KNOW first aim at the {kind}'s middle names {(r.Aimed != null ? r.Aimed.Kind : "nothing")}{(r.Aimed != null ? $" ({r.Aimed.Cm:0} cm, {Vector3.Distance(O.Valley.Camera.Cam.transform.position, r.Aimed.Mid):0.00} m from the camera vs {Vector3.Distance(O.Valley.Camera.Cam.transform.position, p.Mid):0.00} m)" : "")}"); }
+            yield return AimAt(p.Mid, 3f); int tries = 0; fetches++; if (r.Live != null) { stackAims++; if (r.Aimed == p && r.StackAimed) stackFirst++; } if (r.Aimed != p) { firstMiss++; Log($"KNOW first aim at the {kind}'s middle names {(r.Aimed != null ? r.Aimed.Kind : "nothing")}{(r.Aimed != null ? $" ({r.Aimed.Cm:0} cm, {Vector3.Distance(O.Valley.Camera.Cam.transform.position, r.Aimed.Mid):0.00} m from the camera vs {Vector3.Distance(O.Valley.Camera.Cam.transform.position, p.Mid):0.00} m)" : "")}"); }
             foreach (var along in new[] { 0.3f, 0.7f, 0.15f, 0.85f }) { if (r.Aimed == p && (r.Live == null || r.StackAimed)) break; tries++; yield return AimAt(Vector3.Lerp(p.A, p.B, along) + Vector3.up * p.R, 0.6f); }
             if (tries > 0) { aimFights++; Log($"KNOW fetching a {kind}: {(r.Aimed == p ? $"the crosshair named it only after {tries} more aims" : $"the crosshair never named it, names {(r.Aimed != null ? r.Aimed.Kind : "nothing")} (crosshair {Vector3.Angle(O.Valley.Camera.Cam.transform.forward, p.Mid - O.Valley.Camera.Cam.transform.position):0.0} deg off it, pitch {-O.Valley.Camera.Pitch:0} deg, cap {O.Valley.Camera.LookDownMin:0}, body {Vector2.Distance(Xz(Body.position), Xz(p.Mid)):0.00} m, camera {O.Valley.Camera.Cam.transform.position.y - Body.position.y:0.00} m over the feet)")}"); }
-            if (r.Live != null && !r.StackAimed) { Log($"STUCK the label never said F take (armful) on the {kind}: \"{(r.Aimed != null ? r.Aimed.Kind : "nothing")}\""); yield break; }
+            if (r.Live != null && !r.StackAimed) { Log($"STUCK the label never said Z add to armful on the {kind}: \"{(r.Aimed != null ? r.Aimed.Kind : "nothing")}\""); yield break; }
             if (r.Aimed != p && r.Aimed != null && r.Aimed.Kind != kind) yield break;
             if (r.Aimed != p && r.Aimed != null) p = r.Aimed; // a player takes the other one of the same kind the crosshair names
-            int h = r.Hands.Count; string why = ""; bool can = r.Live != null ? r.StackAimed : r.CanTake(r.Aimed, out why); yield return Tap(Key.F); if (r.Hands.Count == h) Log($"STUCK F took no {kind}: the screen said \"{r.LastSay}\" (hands {r.Hands.Count}, {HandsKg(r):0.0} kg)");
+            int h = r.Hands.Count; string why = ""; bool can = r.Live != null ? r.StackAimed : r.CanTake(r.Aimed, out why); yield return Tap(r.Live != null ? Key.Z : Key.F); if (r.Hands.Count == h) Log($"STUCK F took no {kind}: the screen said \"{r.LastSay}\" (hands {r.Hands.Count}, {HandsKg(r):0.0} kg)");
             if (r.Hands.Count > h && Top(r) != p) { wrongTakes++; Log($"WRONG TAKE wanted the {kind}, F took a {Top(r).Kind}"); }
-            if (can != (r.Hands.Count > h || r.Dragged != null)) { labelLies++; Log($"LABEL says {(can ? "F take" : "no F")} but F {(r.Hands.Count > h ? "took" : "refused")} ({why})"); }
+            if (can != (r.Hands.Count > h || r.Dragged != null)) { labelLies++; Log($"LABEL says {(can ? "take" : "no take")} but the key {(r.Hands.Count > h ? "took" : "refused")} ({why})"); }
         }
         static IEnumerator FetchAll(params string[] kinds) { foreach (var k in kinds) yield return Fetch(k); }
         // the share of the frame's width the walker's body covers: screen columns whose rays (any row) meet the body's collider, 0..1
@@ -238,31 +242,74 @@ namespace GE.Survival.FireScene.EditorTools
         {
             var sb = new System.Text.StringBuilder(); int n = 0; float top = 0f;
             foreach (var p in r.W.Pieces) { if (p.Held || Vector2.Distance(Xz(p.Mid), Xz(at)) > 0.4f) continue; n++; sb.Append(p.Kind).Append(' '); top = Mathf.Max(top, p.Mid.y + p.R - at.y); }
-            return $"{n} pieces within 0.4 m ({sb.ToString().Trim()}), top {top:0.00} m";
+            // touching: each piece's axis within the two radii + 1 cm of another piece of the lay
+            var lay = new List<WoodPiece>(); foreach (var p in r.W.Pieces) if (!p.Held && Vector2.Distance(Xz(p.Mid), Xz(at)) <= 0.4f) lay.Add(p);
+            int touching = 0; foreach (var p in lay) foreach (var q in lay) { if (p == q) continue; WoodFire.Closest(p.A, p.B, q.A, q.B, out var c1, out var c2); if (Vector3.Distance(c1, c2) <= p.R + q.R + 0.01f) { touching++; break; } }
+            return $"{n} pieces within 0.4 m ({sb.ToString().Trim()}), {touching} touching another, top {top:0.00} m";
         }
         static void Wind(float ms) { var s = O.Snow; s.Weather.WindAdd = 0f; float baseMs = s.Weather.WindMs; s.Weather.WindAdd = ms - baseMs; }
         static void Clock(float share) { var o = O; o.Clock.Set(DayClock.DayS(o.DaySettings.clock) * share); }
 
         // leg 1 (and 6): three twigs put down with Q at the spot, then two sticks from a quarter turn round (so they lie across)
+        // FIRE2-HOLD: what one plain aim at the spot gives from 0.7 / 1.0 / 1.5 / 2.0 m (no set-down: the ghost, the label)
+        static IEnumerator PitchSweep(WoodFireRig r)
+        {
+            var fc = O.Valley.Camera; var boom = fc.Boom; var g = O.Valley.Ground; float yaw = fc.Yaw;
+            float cap = Mathf.Min(fc.Settings.maxPitchDeg, Mathf.Max(fc.PitchCap, fc.LookDownMin));
+            Log($"PITCH SWEEP at {Body.position}, yaw {yaw:0}, cap {cap:0} deg (maxPitch {fc.Settings.maxPitchDeg:0}, LookDownMin {fc.LookDownMin:0}, PitchCap {fc.PitchCap:0}); boom fromDeg {boom?.fromDeg} fullDeg {boom?.fullDeg} up {boom?.up} back {boom?.back} right {boom?.right}");
+            foreach (var on in new[] { true, false })
+            {
+                fc.Boom = on ? boom : null; float prevAhead = float.NaN;
+                Log($"PITCH boom {(on ? "ON" : "OFF")}: pitch deg | ahead m | side m (+ right) | step cm/deg | ground y at the point - body y | camera: height over the body, behind it, sideways");
+                for (int pd = 0; pd <= (int)cap; pd++)
+                {
+                    keys.Clear(); look = Vector2.zero; fc.Yaw = yaw; fc.Pitch = pd; yield return Ticks(2); fc.Yaw = yaw; fc.Pitch = pd; yield return Ticks(1);
+                    var cam = fc.Cam.transform; Vector3 o = cam.position, f = cam.forward; float hitT = -1f;
+                    for (float t = 0.05f; t < 60f; t += 0.01f) { var q = o + f * t; if (g.SurfaceHeight(q.x, q.z) >= q.y) { hitT = t; break; } }
+                    var yq = Quaternion.Euler(0f, yaw, 0f); var me = Body.position;
+                    var camRel = Quaternion.Inverse(yq) * (o - me);
+                    if (hitT < 0f) { Log($"PITCH {pd,3} | sky"); continue; }
+                    var hp = o + f * hitT; var rel = Quaternion.Inverse(yq) * (hp - me);
+                    float step = float.IsNaN(prevAhead) ? 0f : (rel.z - prevAhead) * 100f; prevAhead = rel.z;
+                    Log($"PITCH {pd,3} | {rel.z,6:0.00} | {rel.x,+6:0.00;-0.00} | {step,7:0.0} | {hp.y - me.y,+5:0.00;-0.00} | cam {camRel.y:0.00} up, {-camRel.z:0.00} behind, {camRel.x:+0.00;-0.00} side");
+                }
+            }
+            fc.Boom = boom;
+        }
+        static IEnumerator Measure(WoodFireRig r, Vector3 spot, string what)
+        {
+            foreach (var d in new[] { 0.7f, 1.0f, 1.5f, 2.0f })
+            {
+                yield return Walk(StandAt(r, spot, d, 45f), 0.08f, 10f); yield return AimAt(spot, 1.2f); yield return Ticks(3);
+                var cm = O.Valley.Camera.Cam.transform;
+                Log($"MEASURE {what} from {Vector2.Distance(Xz(Body.position), Xz(spot)):0.00} m: aim error {Vector3.Angle(cm.forward, spot - cm.position):0.0} deg at pitch {O.Valley.Camera.Pitch:0}; crosshair point {Vector3.Distance(r.AimPoint, spot):0.00} m off the spot; ghost {(r.Hold.HasGhost ? $"{Flat0(r.Hold.GhostPos - spot).magnitude:0.00} m off, {r.Hold.GhostPos.y - spot.y:+0.00;-0.00} m up" : "none")}; label \"{r.AimLabel}\"");
+            }
+        }
         static IEnumerator HandOver(WoodFireRig r, Vector3 spot)
         {
             // FIRE2-HOLD (the Lead's pick 1): a set-down goes to the crosshair: within reach, one plain aim at the spot (no shuffling)
-            if (Vector2.Distance(Xz(Body.position), Xz(spot)) > 1.3f) yield return Walk(spot - Flat0(spot - Body.position).normalized * 0.9f, 0.25f);
-            yield return AimAt(spot, 0.8f); yield return Ticks(3); setAims++;
+            // (a player stands where the spot can be aimed at: about 1.5 m off; with the low boom nothing nearer than about 1.1 m can be)
+            { float dd = Vector2.Distance(Xz(Body.position), Xz(spot)); if (dd > 1.8f || dd < 1.3f) yield return Walk(spot - Flat0(spot - Body.position).normalized * 1.5f, 0.15f); }
+            // (the aim iterates to convergence, as a person closes it by eye: the low boom moves the camera as the pitch changes)
+            yield return AimAt(spot, 3f); yield return Ticks(3); setAims++;
+            { var cm = O.Valley.Camera.Cam.transform; Log($"  aim dbg: angle to the spot {Vector3.Angle(cm.forward, spot - cm.position):0.0} deg, camera {Vector3.Distance(cm.position, spot):0.00} m from it, pitch {O.Valley.Camera.Pitch:0}, AimPoint {Vector3.Distance(r.AimPoint, spot):0.00} m off (y {r.AimPoint.y - spot.y:+0.00}), set point {Vector3.Distance(r.Hold.SetPoint(), spot):0.00} m off, named {(r.Aimed != null ? r.Aimed.Kind + (r.AimedDirect ? " direct" : " cone") : "nothing")}, body {Vector2.Distance(Xz(Body.position), Xz(spot)):0.00} m"); }
             float off = r.Hold.HasGhost ? Flat0(spot - r.Hold.GhostPos).magnitude : 9f; if (off < 0.15f) setFirst++;
             Log($"  one aim at the spot: the ghost {(r.Hold.HasGhost ? $"{off:0.00} m off it" : "not shown")}; label \"{r.AimLabel}\"");
         }
         static IEnumerator BuildLay(WoodFireRig r, Vector3 spot, string tag)
         {
             float t0 = r.SceneS; yield return FetchAll("stick", "stick", "twig", "twig", "twig");
-            Log($"{tag}: in the hands {r.Hands.Count} pieces");
-            // (FIRE2-HOLD: a set-down goes under the hand, about 0.75 m ahead: stand that far; the crosshair just past what already lies
-            // there, since F on a light piece with a light piece in the hand takes it into the armful)
-            yield return Walk(StandAt(r, spot, 0.8f), 0.2f);
-            for (int k = 0; k < 3 && Top(r) != null && Top(r).Kind == "twig"; k++) { yield return HandOver(r, spot + Vector3.Cross(Vector3.up, Flat0(spot - Body.position).normalized) * (k - 1) * 0.05f); yield return LogTap(r, "lay twig"); }
-            yield return Walk(StandAt(r, spot, 0.8f, 90f), 0.2f);
-            for (int k = 0; k < 2 && Top(r) != null && Top(r).Kind == "stick"; k++) { yield return HandOver(r, spot); yield return LogTap(r, "lay stick"); }
+            Log($"{tag}: in the hands {r.Hands.Count} pieces ({string.Join(", ", r.Hands.ConvertAll(h => $"{h.Kind} r {h.R * 100f:0.0} cm L {h.Len:0.00} m"))})");
+            if (layOnly && tag == "leg 1") yield return Measure(r, spot, "empty spot");
+            // (FIRE2-HOLD: stand about 1.5 m off; the twigs 12 cm apart and each stick aimed at a gap between them, as a player does:
+            // with a piece held, a crosshair directly on a piece (its radius + 3 cm) takes it, a gap sets down; the rule pose then
+            // lays the stick across the twigs beside it)
+            yield return Walk(StandAt(r, spot, 1.5f), 0.2f);
+            for (int k = 0; k < 3 && Top(r) != null && Top(r).Kind == "twig"; k++) { yield return HandOver(r, spot + Vector3.Cross(Vector3.up, Flat0(spot - Body.position).normalized) * (k - 1) * 0.12f); yield return LogTap(r, "lay twig"); }
+            yield return Walk(StandAt(r, spot, 1.5f, 90f), 0.2f);
+            for (int k = 0; k < 2 && Top(r) != null && Top(r).Kind == "stick"; k++) { yield return HandOver(r, spot + Vector3.Cross(Vector3.up, Flat0(spot - Body.position).normalized) * (k == 0 ? 0.06f : -0.06f)); yield return LogTap(r, "lay stick"); }
             Log($"{tag}: the lay: {Lay(r, spot)}; still in the hands {r.Hands.Count}; fetching + laying took {r.SceneS - t0:0} s");
+            if (layOnly && tag == "leg 1" && r.Hands.Count > 0) yield return Measure(r, spot, "on the lay");
             yield return Walk(StandAt(r, spot, 2.1f, 30f), 0.3f);
         }
         static IEnumerator Light(WoodFireRig r, Vector3 spot, string tag)
@@ -283,6 +330,7 @@ namespace GE.Survival.FireScene.EditorTools
             while (!r.Hold || !r.Hold.Ready) yield return Ticks(1);
             if (moverB) yield return Tap(Key.Tab);
             Log($"hands: {r.Hold.Mover.Name}");
+            if (pitchSweep) { pitchSweep = false; yield return PitchSweep(r); yield break; }
             Log($"start: {sky}, wind {r.WindMs:0.0} m/s, matches {r.Matches}, pieces {r.W.Pieces.Count}, the scene's own lay at {r.CampAt}, store {r.StoreAt}");
             yield return Shot("0_start", "the scene as it opens", true);
 
@@ -297,6 +345,7 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Light(r, spot, "leg 1"); float lit = r.SceneS;
             foreach (var m in new[] { 3f, 10f }) { yield return Hold(spot, lit + m); yield return Shot($"1_lit_{m:00}s", $"lit +{m:0} s", m == 10f); }
             Log($"leg 1 grown after 10 s: {Fires(r)}");
+            if (layOnly) { layOnly = false; yield break; }
 
             // 2: two branches, then two logs; each should step the flame up
             foreach (var (kind, wait) in new[] { ("branch", 15f), ("branch", 25f), ("log", 40f), ("log", 60f) })
@@ -428,7 +477,7 @@ namespace GE.Survival.FireScene.EditorTools
                 Log($"leg 6: after 90 s at 8 m/s: sticks charred {caught}/2 | {Fires(r)}");
                 Wind(0f);
             }
-            yield return Ticks(5); Log($"matches left {r.Matches}; fetches where the crosshair fought the aim: {aimFights}; wrong piece under the crosshair at the first aim: {firstMiss} of {fetches} fetches; label and F disagreed {labelLies} times; WRONG TAKES {wrongTakes} of {fetches}; with a piece held, the first aim offered F take (armful) {stackFirst} of {stackAims}; set-downs with the ghost within 0.15 m of the spot at the first aim {setFirst} of {setAims}");
+            yield return Ticks(5); Log($"matches left {r.Matches}; fetches where the crosshair fought the aim: {aimFights}; wrong piece under the crosshair at the first aim: {firstMiss} of {fetches} fetches; label and F disagreed {labelLies} times; WRONG TAKES {wrongTakes} of {fetches}; with a piece held, the first aim offered Z add to armful {stackFirst} of {stackAims}; set-downs with the ghost within 0.15 m of the spot at the first aim {setFirst} of {setAims}");
         }
         static float HandsKg(WoodFireRig r) { float k = 0f; foreach (var h in r.Hands) k += h.Kg; return k; }
         static void EndOfFrame()

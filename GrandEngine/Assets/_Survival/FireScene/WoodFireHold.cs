@@ -33,12 +33,9 @@ namespace GE.Survival.FireScene
         }
 
         // light, cold, not a log / round / trunk: may go in the arms with others
-        // with a piece in the hand, F takes another whenever the label names a light, unlit piece (else F sets down at the ghost)
-        // (the Lead's pick 2: the piece the label names; a log or a burning piece named: F sets down onto it, the ghost shows where)
-        // (StackDirectOnly: only a direct hit takes into the armful, else a lay of light pieces could never be built: the cone would
-        // always name the twig beside the spot)
-        public bool StackDirectOnly = true;
-        public bool StackAimed => Live != null && Aimed != null && (!StackDirectOnly || AimedDirect) && CanTake(Aimed, out _);
+        // (the Lead's pick a2, 12-12: with a piece in the hand F always sets down at the ghost, on anything; Z on a light, unlit
+        // piece the crosshair names adds it to the armful; with empty hands F takes and Z does nothing)
+        public bool StackAimed => Live != null && Aimed != null && CanTake(Aimed, out _);
         public bool ArmOk(WoodPiece p) => p != null && !p.AnyHot && p.Kg + p.S[0].Water * p.S.Length < ArmMaxKg && p.Kind != "log" && p.Kind != "round" && p.Kind != "trunk";
 
         void HoldKeys(Keyboard kb)
@@ -47,20 +44,23 @@ namespace GE.Survival.FireScene
             if (kb.fKey.isPressed && fDownAt >= 0f && !fDropped && Time.time - fDownAt >= DropAllS && Hands.Count > 0) { fDropped = true; DropAll(); }
             if (kb.fKey.wasReleasedThisFrame) { if (fDownAt >= 0f && !fDropped) FTap(); fDownAt = -1f; }
             if (kb.gKey.wasPressedThisFrame) ThrowTop();
+            if (kb.zKey.wasPressedThisFrame) ZTap();
             if (kb.tabKey.wasPressedThisFrame) SwapHands();
         }
 
-        // F tap: a dragged trunk is let go; with a piece in the hand: a light one under the crosshair goes on the armful, else the
-        // hand sets its piece down; empty hands: take what is under the crosshair
+        // F tap: a dragged trunk is let go; with a piece in the hand: the hand sets its piece down at the ghost; empty hands: take
+        // what is under the crosshair
         public bool FTap()
         {
             if (Hold == null || !Hold.Ready) return false;
             if (Dragged != null) return LetGoDragged();
-            if (Live != null)
-            {
-                if (StackAimed) return Take();
-                return SetDown();
-            }
+            if (Live != null) return SetDown();
+            return Take();
+        }
+        // Z tap: with a piece in the hand, the light, unlit piece the crosshair names goes on the armful; else nothing
+        public bool ZTap()
+        {
+            if (Hold == null || !Hold.Ready || Dragged != null || Live == null || !StackAimed) return false;
             return Take();
         }
 
