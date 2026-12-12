@@ -53,6 +53,8 @@ namespace GE.Survival.Hold
         public float torchHz = 2.5f, torchMaxNm = 45f;
         [Tooltip("torch: how fast the far end follows a turn of the body, deg/s (it swings a little behind)")]
         public float torchTurnDeg = 220f;
+        // HOLD-FEEL 5: a torch-held piece pointed at the crosshair (right mouse held) turns its tip toward it at this rate, deg/s
+        public float pointTurnDeg = 400f;
         [Tooltip("a piece heavier than this is dragged at the side, not carried in front, kg")]
         public float dragFromKg = 40f;
         [Tooltip("drag: the pull at which the walk is halved, N (speed share = 1 / (1 + pull / this))")]

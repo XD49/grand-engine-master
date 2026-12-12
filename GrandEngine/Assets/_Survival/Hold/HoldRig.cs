@@ -31,6 +31,12 @@ namespace GE.Survival.Hold
         public IHoldMover Mover => movers[moverIx];
         public PhysicsHold PhysicsMover { get; private set; }
         public SlideHold SlideMover { get; private set; }   // HOLD-B (Coder 3)
+        // HOLD-FEEL 5: right mouse held with a torch-held stick or branch (mover B): its tip points at the crosshair and shoves
+        // light pieces (a resting piece it touches wakes); the set-down ghost is off while pointing
+        public bool Pointing { get; private set; }
+        public Vector3 PointAt { get; private set; }
+        public int PokedWoken { get; private set; }
+        public const float PointReachM = 0.45f;
         public bool RuleRest { get; private set; } = true;  // rest mode (b), the default since HOLD-A2
         public string LastSay = ""; float sayUntil;
 
@@ -216,7 +222,15 @@ namespace GE.Survival.Hold
             // dragging: both hands low at the left hip, a little behind, so the piece trails beside the walker, not through it
             if (Dragging) return p + Quaternion.Euler(0f, dragYaw, 0f) * DragHand;
             float bend = Mathf.Clamp01((cam.Pitch - 20f) / 35f);
-            return p + rot * new Vector3(0.15f, Mathf.Lerp(1.05f, 0.4f, bend), 0.75f);
+            var h = p + rot * new Vector3(0.15f, Mathf.Lerp(1.05f, 0.4f, bend), 0.75f);
+            // HOLD-FEEL 5: pointing, the arm reaches toward the crosshair (up to PointReachM) so the tip lands on it when it can
+            if (Pointing && Mover.Piece)
+            {
+                var hp = Mover.Piece; var g = Mover.GripPoint; float stick = Mathf.Max(Vector3.Distance(hp.A, g), Vector3.Distance(hp.B, g));
+                var to = PointAt - h; float m = to.magnitude;
+                if (m > 1e-3f) h += to * (Mathf.Clamp(m - stick, 0f, PointReachM) / m);
+            }
+            return h;
         }
         public static readonly Vector3 DragHand = new Vector3(-0.62f, 0.75f, -0.1f);
         // dragging, the hands turn with the view only as fast as the trunk can follow (a 4 m trunk does not swing round in a
@@ -395,6 +409,11 @@ namespace GE.Survival.Hold
                     while (Mathf.Abs(wheelAcc) >= 0.999f) { float n = Mathf.Sign(wheelAcc); wheelAcc -= n; SetDownYawDeg = Mathf.Repeat(SetDownYawDeg + n * WheelStepDeg + 180f, 360f) - 180f; }
                 }
             }
+            {
+                var ms5 = Mouse.current;
+                Pointing = InputOn && ms5 != null && ms5.rightButton.isPressed && Mover == (IHoldMover)SlideMover && SlideMover.Piece && SlideMover.Torch && !Dragging;
+                if (Pointing) PointAt = CrosshairPoint(SlideMover.Piece);
+            }
             // the hand's speed over the last frame (the physics steps of one frame see one move of the view, so it is measured here)
             { var hu = HandTarget(); float fdt = Mathf.Max(1e-4f, Time.deltaTime); var v = haveHand ? (hu - lastHand) / fdt : Vector3.zero; handVel = Vector3.Lerp(handVel, v, 0.6f); lastHand = hu; haveHand = true; }
             // what the hands lift is carried (the walker's load rules slow it); a dragged piece also needs a pull along the ground
@@ -440,9 +459,11 @@ namespace GE.Survival.Hold
                 PhysicsMover.HandYaw = Dragging ? float.NaN : one.Valley.Camera.Yaw;
                 PhysicsMover.TorchBend = Mathf.Clamp01((one.Valley.Camera.Pitch - 20f) / 35f);
                 SlideMover.HandYaw = PhysicsMover.HandYaw; SlideMover.TorchBend = PhysicsMover.TorchBend;
+                SlideMover.Pointing = Pointing; SlideMover.PointAt = PointAt;
                 if (handBody) handBody.MovePosition(h);
                 Mover.Carry(h, handVel, dt);
                 if (!Mover.Piece) { Unpin(); Physics.IgnoreCollision(held.Col, shieldCol, true); letGo.Add(held); Say($"the grip slipped off the {held.Kind}"); }
+                else if (Pointing) Poke(held);
             }
             // pieces let go stay out of the walker until they are clear of the body
             for (int k = letGo.Count - 1; k >= 0; k--)
@@ -556,7 +577,7 @@ namespace GE.Survival.Hold
                 // a rule pose that will not hold (it caught the side of a neighbour): laid on the ground beside it, if it fits there
                 else if (!stable && BesidePose(hp, sax, out var gpos, out var grot, out string gwhy))
                 { pos = gpos; rot = grot; stable = true; why = gwhy + ", beside the pile"; }
-                if (over && stable && pos.y < hp.transform.position.y + 0.05f) { HasGhost = true; ghostPos = pos; ghostRot = rot; ghostWhy = why; }
+                if (over && stable && !Pointing && pos.y < hp.transform.position.y + 0.05f) { HasGhost = true; ghostPos = pos; ghostRot = rot; ghostWhy = why; }
                 NoGhostWhy = HasGhost ? "" : !over ? "nothing under it" : !stable ? why : $"the pose is above the piece ({pos.y - hp.transform.position.y:+0.00} m)";
             }
             ghost.gameObject.SetActive(HasGhost);
@@ -577,6 +598,30 @@ namespace GE.Survival.Hold
                 { if (off != 0f) why += $", {Mathf.Abs(off) * 100f:0} cm over"; return true; }
             }
             return false;
+        }
+        // HOLD-FEEL 5: where the crosshair meets the world (past the held piece itself), or 30 m out
+        Vector3 CrosshairPoint(HoldPiece held)
+        {
+            var ray = Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); float best = 30f; var at = ray.GetPoint(30f);
+            foreach (var h in Physics.RaycastAll(ray, 30f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (h.collider == held.Col || h.collider == Player.Controller || h.collider == shieldCol) continue;
+                if (h.distance < best) { best = h.distance; at = h.point; }
+            }
+            return at;
+        }
+        // the pointed tip wakes a resting piece it touches (up to Hold.dragFromKg) so the kinematic stick can shove it
+        readonly Collider[] pokeHits = new Collider[16];
+        void Poke(HoldPiece held)
+        {
+            var g = Mover.GripPoint; var tip = Vector3.Distance(held.A, g) > Vector3.Distance(held.B, g) ? held.A : held.B;
+            int n = Physics.OverlapSphereNonAlloc(tip, held.RadiusM + 0.06f, pokeHits, ~0, QueryTriggerInteraction.Ignore);
+            for (int k = 0; k < n; k++)
+            {
+                var q = pokeHits[k].GetComponentInParent<HoldPiece>();
+                if (!q || q == held || !q.Frozen || q.Mass > Hold.dragFromKg) continue;
+                gliding.Remove(q); q.Thaw(); PokedWoken++;
+            }
         }
         // HOLD-FEEL 3: the line a set-down takes: as aimed (flat), unless within SnapDeg of along or across the piece under it, or
         // of parallel to a piece it touches (beside it on the ground too: two logs laid side by side)
@@ -816,6 +861,7 @@ namespace GE.Survival.Hold
             string s = dbg +
                        (held ? (Dragging ? $"dragging the {held.Kind} {held.Mass:0} kg: lifting {Mover.LiftKg:0} kg, pulling {DragN:0} N, walk x{DragWalkShare:0.00}   F let go" : $"holding the {held.Kind} {held.Mass:0.##} kg, lifting {Mover.LiftKg:0} kg   F {(HasGhost ? "set it down (ghost)" : "drop")}   G throw") : aimed ? $"F: take the {aimed.Kind} ({aimed.Mass:0.##} kg)" : "F: take what is lit (nothing in reach)") +
                        (held && !Dragging ? "   wheel turn it" : "") +
+                       (held && Mover == (IHoldMover)SlideMover && SlideMover.Torch && !Dragging ? (Pointing ? "   pointing (right mouse)" : "   right mouse point it") : "") +
                        (DebugOn ? $"\npieces {Pieces.Count}: awake {Awake}, frozen {FrozenCount}" + (Time.time < sayUntil ? "\n" + LastSay : "") : "");
             GUI.Label(new Rect(16f, Screen.height - 120f, 900f, 110f), s, label);
         }

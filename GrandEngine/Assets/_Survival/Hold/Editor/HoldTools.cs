@@ -139,7 +139,7 @@ namespace GE.Survival.Hold.EditorTools
             if (!kb.enabled) InputSystem.EnableDevice(kb); if (!mouse.enabled) InputSystem.EnableDevice(mouse);
             var ks = new KeyboardState(); foreach (var key in keys) ks.Set(key, true);
             InputSystem.QueueStateEvent(kb, ks);
-            InputSystem.QueueStateEvent(mouse, new MouseState { delta = look, scroll = new Vector2(0f, scrollQ) });
+            InputSystem.QueueStateEvent(mouse, rmb ? new MouseState { delta = look, scroll = new Vector2(0f, scrollQ) }.WithButton(MouseButton.Right) : new MouseState { delta = look, scroll = new Vector2(0f, scrollQ) });
             look = Vector2.zero; scrollQ = 0f;
             InputSystem.Update();
         }
@@ -263,6 +263,47 @@ namespace GE.Survival.Hold.EditorTools
         static IEnumerator Idle(float s) { int n = Mathf.CeilToInt(s * 30f); for (int k = 0; k < n; k++) { Watch(); yield return Tick(); } }
 
         // walk to stand beside a point on a piece and put the crosshair on it; true if F would take it
+        static IEnumerator PointProbe()
+        {
+            var st = Piece("stick"); var tg = Piece("branch");
+            if (!st || !tg) { Expect(false, "the stick and the branch on the bench, to point with"); yield break; }
+            if (R.Mover.Piece != st || !R.SlideMover.Torch) { Expect(false, "the stick held by its end as a torch (B), to point with"); yield break; }
+            var mid = Vector3.Lerp(tg.A, tg.B, 0.5f); var side = Vector3.Cross(tg.Axis, Vector3.up); side.y = 0f; side.Normalize();
+            if (Vector3.Dot(side, R.Player.transform.position - mid) < 0f) side = -side;
+            Vector3 OnGround(Vector3 a) { a.y = R.One.Valley.Ground.SurfaceHeight(a.x, a.z) + 0.02f; return a; }
+            Vector3 Tip() { var g = R.Mover.GripPoint; return Vector3.Distance(st.A, g) > Vector3.Distance(st.B, g) ? st.A : st.B; }
+            var stand = mid + side * 1.3f;
+            yield return WalkTo(new Vector2(stand.x, stand.z), 0.12f, "stand 1.3 m off the branch's middle", 20f);
+            yield return FaceFromWalker(mid);
+            var bare = OnGround(mid + side * 0.55f);
+            yield return AimAt(bare, 0.6f);
+            yield return FullGrab("13a_torch_before_point");
+            var before = tg.transform.position;
+            rmb = true; doing = "right mouse held: the stick points at the crosshair (bare ground short of the branch)";
+            yield return Tick(20);
+            float settled = R.SlideMover.PointErrDeg, landedBare = Vector3.Distance(Tip(), R.PointAt); bool ghostOff = !R.HasGhost, pointing = R.Pointing;
+            yield return FullGrab("13b_pointing");
+            // a slow look 25 deg round and back while pointing: the tip follows
+            float worst = 0f; var me = R.Player.transform.position; var lookL = me + Quaternion.AngleAxis(25f, Vector3.up) * (bare - me);
+            for (int k = 0; k < 50; k++) { LookToward(k < 25 ? lookL : bare, 0.15f, 2f); yield return Tick(); if (k > 5) worst = Mathf.Max(worst, R.SlideMover.PointErrDeg); }
+            yield return AimAt(bare, 0.4f);
+            float drift = Vector3.Distance(before, tg.transform.position);
+            // the poke: the aim swept from 12 cm short of the branch to 50 cm past it, along the ground
+            var from = OnGround(mid + side * 0.12f); var to = OnGround(mid - side * 0.5f);
+            yield return AimAt(from, 0.5f);
+            float tipNear = 99f; var at0 = tg.transform.position; int woke0 = R.PokedWoken;
+            doing = "sweep the aim through the branch: the tip shoves it";
+            for (int k = 0; k < 40; k++) { LookToward(Vector3.Lerp(from, to, Mathf.Clamp01(k / 30f)), 0.5f, 6f); yield return Tick(); var tp = Tip(); tipNear = Mathf.Min(tipNear, Vector3.Distance(tp, tg.NearestOnAxis(tp))); }
+            yield return Idle(0.6f);
+            float moved = Vector2.Distance(new Vector2(at0.x, at0.z), new Vector2(tg.transform.position.x, tg.transform.position.z));
+            float walkerOff = Vector2.Distance(new Vector2(R.Player.transform.position.x, R.Player.transform.position.z), new Vector2(mid.x, mid.z));
+            yield return FullGrab("13c_tip_shoved_the_branch");
+            rmb = false; yield return Tick(25);
+            Log($"point: settled {settled:0.0} deg off the crosshair line, tip {landedBare:0.00} m from the crosshair point (1.3 m out); worst {worst:0.0} deg while looking 25 deg round slowly; ghost off while pointing {ghostOff}; " +
+                $"the branch moved {drift:0.00} m before the poke; the poke: the branch moved {moved:0.00} m, woken by the tip {R.PokedWoken - woke0}, the tip came within {tipNear:0.00} m of its axis, the walker stayed {walkerOff:0.00} m off its middle; " +
+                $"right mouse let go: back to the torch line, {R.SlideMover.TorchErrDeg:0.0} deg off it");
+            Expect(pointing && settled < 8f && ghostOff && drift < 0.02f && moved > 0.1f && walkerOff > 0.8f, "right mouse points the torch-held stick at the crosshair, and the tip (not the walker) shoves a lying branch");
+        }
         static IEnumerator ApproachAndAim(HoldPiece p, float along, string what)
         {
             // let it come to rest first (a piece just let go may still roll)
@@ -379,6 +420,8 @@ namespace GE.Survival.Hold.EditorTools
                     if (R.Mover.Piece != p) continue;
                 }
                 if (torch) Expect(TorchOk(), $"the {kind} carried like a torch, turning");
+                // HOLD-FEEL 5: right mouse points the torch-held stick's tip at the crosshair; walked in, the tip shoves the branch
+                if (kind == "stick" && !takeB) yield return PointProbe();
                 if (kind == "branch") yield return FullGrab("02_branch_end_circle");
                 yield return Tap(Key.F, "F: let go of the " + kind);
                 yield return Idle(1.5f);
@@ -595,7 +638,7 @@ namespace GE.Survival.Hold.EditorTools
 
         // hold the piece so the set-down ghost is over a point (as a player watches the ghost), then F. Facing the way given,
         // looking down at the spot, the walker steps with W/A/S/D (keys held while the miss is over 9 cm, let go under 5 cm).
-        static float scrollQ; const float SnapTol = HoldRig.SnapDeg + 0.2f;
+        static float scrollQ; static bool rmb; const float SnapTol = HoldRig.SnapDeg + 0.2f;
         static IEnumerator Wheel(int notches) { for (int k = 0; k < Mathf.Abs(notches); k++) { scrollQ = 120f * Mathf.Sign(notches); yield return Tick(); yield return Tick(); } }
         // the ghost's line, deg (0..180: a line has no head)
         static float GhostLine() { var a = R.GhostRot * Vector3.up; return Mathf.Repeat(Mathf.Atan2(a.x, a.z) * Mathf.Rad2Deg, 180f); }
