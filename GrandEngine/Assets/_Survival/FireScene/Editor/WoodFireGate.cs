@@ -26,7 +26,7 @@ namespace GE.Survival.FireScene.EditorTools
         const string Dir = "../reports/playtest/2026-12-12_firewood/";
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, hooked; static int errors, notReached; static double t0; static double limitS => snowOnly ? 6000 : 3000;
         static readonly List<string> results = new List<string>(); static InputSettings oldSettings, editSettings;
-        static Keyboard kb; static Mouse mouse; static readonly HashSet<Key> keys = new HashSet<Key>(); static Vector2 look; static float pitchSign = 1f;
+        static Keyboard kb; static Mouse mouse; static readonly HashSet<Key> keys = new HashSet<Key>(); static Vector2 look;
         static bool lmb; // the left mouse button held (the shovel: press = scoop, release = throw)
         static string still; static WoodGateGrabber grab; static string sayWas = "";
         static double msSum, msWorst; static int msN, maxPieces;
@@ -120,38 +120,74 @@ namespace GE.Survival.FireScene.EditorTools
         static void Said() { var r = R; if (r && r.LastSay != sayWas) { sayWas = r.LastSay; Log($"[{r.SceneS:0.0} s] screen: \"{sayWas}\""); } }
         static IEnumerator Ticks(int n) { for (int k = 0; k < n; k++) { Said(); TakeDue(); yield return null; } }
         static IEnumerator Tap(Key key) { keys.Add(key); yield return Ticks(2); keys.Remove(key); yield return Ticks(4); }
-        // turn the view (mouse) so the crosshair is on p: yaw and pitch, a few degrees a frame
-        static bool AimStep(Vector3 p, float maxDeg = 5f)
+        // GATE-REWORK (Lead 12-13): the view turns on the crosshair's own ray (FollowCamera.AimRay: the ray F / X / C name things
+        // along), not on the camera's angle; looking down drops the boom, so the camera's angle to p moved while it turned and the old
+        // loop "flipped the pitch sign". Mouse up looks up (FollowCamera.Look): no flips. pitch false = turn only left/right.
+        static bool AimStep(Vector3 p, float maxDeg = 5f, bool pitch = true)
         {
-            var cam = O.Valley.Camera; var tr = cam.Cam.transform; var s = cam.Settings; if (s == null) return true;
-            var d = p - tr.position; var f = tr.forward;
+            var cam = O.Valley.Camera; var s = cam.Settings; if (s == null) return true;
+            var ar = cam.AimRay; Vector3 o = ar.origin, f = ar.direction; if (f.sqrMagnitude < 0.5f) { o = cam.Cam.transform.position; f = cam.Cam.transform.forward; }
+            var d = p - o;
             float yawErr = Vector3.SignedAngle(new Vector3(f.x, 0f, f.z), new Vector3(d.x, 0f, d.z), Vector3.up);
-            float pitchErr = Mathf.Asin(Mathf.Clamp(f.y, -1f, 1f)) * Mathf.Rad2Deg - Mathf.Asin(Mathf.Clamp(d.normalized.y, -1f, 1f)) * Mathf.Rad2Deg; // + = look lower
-            look += new Vector2(Mathf.Clamp(yawErr * 0.5f, -maxDeg, maxDeg) / s.mouseSens, -pitchSign * Mathf.Clamp(pitchErr * 0.5f, -maxDeg, maxDeg) / s.mouseSens);
-            return Mathf.Abs(yawErr) < 0.6f && Mathf.Abs(pitchErr) < 0.6f;
+            float pitchErr = pitch ? Mathf.Asin(Mathf.Clamp(f.y, -1f, 1f)) * Mathf.Rad2Deg - Mathf.Asin(Mathf.Clamp(d.normalized.y, -1f, 1f)) * Mathf.Rad2Deg : 0f; // + = look lower
+            look += new Vector2(Mathf.Clamp(yawErr * 0.6f, -maxDeg, maxDeg) / s.mouseSens, -Mathf.Clamp(pitchErr * 0.6f, -maxDeg, maxDeg) / s.mouseSens);
+            return Mathf.Abs(yawErr) < 0.5f && Mathf.Abs(pitchErr) < 0.5f;
         }
+        // the crosshair on a point (a spot to put down or throw at): true once the ray is on it
+        static bool aimOk;
+        /* kept for the dry and shovel gates; AimStep steers on the aim ray and no longer needs it */
+        static float pitchSign = 1f;
         static IEnumerator AimAt(Vector3 p, float secs = 1.2f)
         {
-            // CUT-1 gate fix: every aim starts from the true sign (+1: the camera has no invert) and may flip only for this aim when the
-            // pitch error grows; a flip used to stay for the rest of the run, so a pole pulling the camera in sent every later aim to the sky
-            int n = Mathf.CeilToInt(secs * 30f); float lastErr = 999f; pitchSign = 1f;
+            int n = Mathf.CeilToInt(secs * 30f); aimOk = false;
+            for (int k = 0; k < n; k++) { if (AimStep(p)) { aimOk = true; break; } yield return Ticks(1); }
+            yield return Ticks(2);
+        }
+        // the crosshair on a piece, by id: the rig must NAME this piece (WoodFireRig.Aimed), as a player checks the label before F / C.
+        // Points along it are tried, the top of the wood first; then a step to the side and again. aimOk = named.
+        static IEnumerator AimPiece(WoodPiece p, float secs = 2.5f)
+        {
+            var r = R; aimOk = false; float[] along = { 0.5f, 0.3f, 0.7f, 0.15f, 0.85f };
+            for (int tries = 0; tries < 2 && !aimOk; tries++)
+            {
+                foreach (var t in along)
+                {
+                    var at = Vector3.Lerp(p.A, p.B, t) + Vector3.up * p.R * 0.7f;
+                    int n = Mathf.CeilToInt(secs / along.Length * 30f);
+                    for (int k = 0; k < n && r.Aimed != p; k++) { AimStep(at); yield return Ticks(1); }
+                    yield return Ticks(2); if (r.Aimed == p) { aimOk = true; yield break; }
+                }
+                if (tries == 0) { var side = Xz(Body.position) - Xz(p.Mid); var sd = new Vector2(-side.y, side.x).normalized * 0.7f; yield return Walk(Body.position + new Vector3(sd.x, 0f, sd.y), 0.2f, 4f, false); }
+            }
+        }
+        // stand this far from a piece, on the side the body is on now (inside F's reach, not on top of it: looking down is capped)
+        static Vector3 Near(WoodPiece p, float m = 1.7f) { var away = Xz(Body.position) - Xz(p.Mid); away = away.sqrMagnitude > 1e-3f ? away.normalized : Vector2.down; return new Vector3(p.Mid.x + away.x * m, Body.position.y, p.Mid.z + away.y * m); }
+        // walk to `to`: far off, turn the view and go; near, step with W/A/S/D the way the camera faces (no circling round the spot).
+        // Not there in time: STUCK with the distance left
+        static IEnumerator Walk(Vector3 to, float within, float maxS = 20f, bool counts = true)
+        {
+            int n = Mathf.CeilToInt(maxS * 30f); var mv = new[] { Key.W, Key.A, Key.S, Key.D };
             for (int k = 0; k < n; k++)
             {
-                if (AimStep(p)) { pitchSign = 1f; yield return Ticks(2); yield break; }
+                var to2 = Xz(to) - Xz(Body.position); float d = to2.magnitude; if (d <= within) break;
+                foreach (var key in mv) keys.Remove(key);
+                if (d > 1.5f) { AimStep(new Vector3(to.x, 0f, to.z), 6f, false); keys.Add(Key.W); }
+                else
+                {
+                    var c = O.Valley.Camera.Cam.transform; var fw = Xz(c.forward).normalized; var rt = Xz(c.right).normalized; float a = Vector2.Dot(to2, fw), b = Vector2.Dot(to2, rt);
+                    if (a > 0.35f * d) keys.Add(Key.W); else if (a < -0.35f * d) keys.Add(Key.S);
+                    if (b > 0.35f * d) keys.Add(Key.D); else if (b < -0.35f * d) keys.Add(Key.A);
+                }
                 yield return Ticks(1);
-                var tr = O.Valley.Camera.Cam.transform; float err = Mathf.Abs(Mathf.Asin(Mathf.Clamp(tr.forward.y, -1f, 1f)) - Mathf.Asin(Mathf.Clamp((p - tr.position).normalized.y, -1f, 1f))) * Mathf.Rad2Deg;
-                if ((k == 3 || k == 9) && err > lastErr + 0.5f) { pitchSign = -pitchSign; Log("aim: pitch sign flipped (this aim only)"); }
-                if (k == 2 || k == 8) lastErr = err;
             }
-            pitchSign = 1f;
+            foreach (var key in mv) keys.Remove(key); yield return Ticks(8);
+            float left = Vector2.Distance(Xz(Body.position), Xz(to));
+            if (counts && left > within + 0.15f) Log($"STUCK walking: {left:0.00} m left (wanted within {within:0.00})");
         }
-        static IEnumerator Walk(Vector3 to, float within, float maxS = 20f)
-        {
-            int n = Mathf.CeilToInt(maxS * 30f); keys.Add(Key.W);
-            for (int k = 0; k < n && Vector2.Distance(Xz(Body.position), Xz(to)) > within; k++) { AimStep(new Vector3(to.x, Body.position.y + 0.2f, to.z), 6f); yield return Ticks(1); }
-            keys.Remove(Key.W); yield return Ticks(8);
-            if (Vector2.Distance(Xz(Body.position), Xz(to)) > within + 0.3f) Log($"STUCK walking: {Vector2.Distance(Xz(Body.position), Xz(to)):0.0} m off");
-        }
+        // every leg says whether it got there: the not-reached lines logged inside it
+        static string legName = ""; static int legFrom;
+        static void LegStart(string name) { legName = name; legFrom = notReached; }
+        static void LegEnd() { int n = notReached - legFrom; Log(n == 0 ? $"leg {legName}: reached" : $"leg {legName}: NOT reached ({n} lines)"); }
         // the game's own seconds pass, the view on p (aim held), stills at the marks (s after `from`)
         static IEnumerator WaitTill(float from, float s, Vector3 p, bool fast = false)
         {
@@ -178,20 +214,33 @@ namespace GE.Survival.FireScene.EditorTools
             return sb.Length == 0 ? "no fire" : sb.ToString();
         }
         static Vector3 FireMid(WoodFireRig r) { WoodGroup best = null; foreach (var g in r.W.Groups) if (best == null || g.Kw > best.Kw) best = g; return best != null ? best.At : r.CampAt + Vector3.up * 0.05f; }
-        static WoodPiece TopOf(WoodFireRig r, string kind, Vector3 near)
+        static int faultN;
+        static WoodPiece TopOf(WoodFireRig r, string kind, Vector3 near, HashSet<WoodPiece> skip = null)
         {
             WoodPiece best = null; float bs = -1e9f;
-            foreach (var p in r.W.Pieces) { if (p.Held || p.Kind != kind || p.AnyHot || p.AllAsh) continue; float d = Vector2.Distance(Xz(p.Mid), Xz(near)); if (d > 1.2f) continue; float sc = p.Mid.y * 3f - d; if (sc > bs) { bs = sc; best = p; } }
+            foreach (var p in r.W.Pieces) { if (skip != null && skip.Contains(p)) continue; if (p.Held || p.Kind != kind || p.AnyHot || p.AllAsh) continue; float d = Vector2.Distance(Xz(p.Mid), Xz(near)); if (d > 1.2f) continue; float sc = p.Mid.y * 3f - d; if (sc > bs) { bs = sc; best = p; } }
             return best;
         }
         // walk to a piece of this kind in the store, crosshair on it, F
         static IEnumerator Fetch(string kind, System.Action<WoodPiece> got)
         {
-            var r = R; var p = TopOf(r, kind, StoreHeap(r, kind)); if (p == null) { Log($"STUCK no {kind} left in the store"); got(null); yield break; }
-            yield return Walk(p.Mid, 1.1f); yield return AimAt(p.Mid, 1.5f);
-            for (int k = 0; k < 4 && r.Aimed != p; k++) { yield return AimAt(p.Mid + Vector3.up * 0.01f, 0.5f); }
-            if (r.Aimed != p) Log($"KNOW the crosshair named {(r.Aimed != null ? r.Aimed.Kind : "nothing")}, not the {kind}");
-            int h = r.Hands.Count; yield return Tap(Key.F); got(r.Hands.Count > h ? r.Hands[r.Hands.Count - 1] : null);
+            // GATE-REWORK: stand 1.7 m off the piece, the crosshair on it until the rig names THAT piece, then F; named wrong after the
+            // tries: a still of the crosshair at that moment (a play fault to judge), then the next piece of the kind (up to 3)
+            var r = R; var tried = new HashSet<WoodPiece>();
+            for (int c = 0; c < 3; c++)
+            {
+                var p = TopOf(r, kind, StoreHeap(r, kind), tried); if (p == null) { if (c == 0) Log($"STUCK no {kind} left in the store"); break; }
+                tried.Add(p); yield return Walk(Near(p), 0.3f); yield return AimPiece(p);
+                if (!aimOk)
+                {
+                    string nm = r.Aimed != null ? $"a {r.Aimed.Kind} #{r.Aimed.Id}" : "nothing"; string still = $"fault_store_{kind}_{++faultN:00}";
+                    yield return Shot(still, $"store: wanted the {kind} #{p.Id}, the crosshair names {nm}"); Log($"KNOW store: wanted the {kind} #{p.Id}, the crosshair names {nm} (still {still})");
+                    continue;
+                }
+                int h = r.Hands.Count; yield return Tap(Key.F); if (r.Hands.Count > h) { got(r.Hands[r.Hands.Count - 1]); yield break; }
+                Log($"KNOW store: the {kind} #{p.Id} named, F took nothing: \"{r.LastSay}\"");
+            }
+            got(null);
         }
         static Vector3 StoreHeap(WoodFireRig r, string kind)
         {
@@ -277,8 +326,10 @@ namespace GE.Survival.FireScene.EditorTools
             if (snowOnly) { yield return forestOnly ? ForestLeg(r) : stillsOnly ? DirectorStills(r) : SnowLeg(r); yield break; }
             Log($"start: {startSky}, wind {r.WindMs:0.0} m/s, matches {r.Matches}, pieces {r.W.Pieces.Count}, camp {r.CampAt}, store {r.StoreAt}");
 
+            LegStart("1+2 light and feed");
             // 1 + 2: light the lay; feed a twig, a branch, a log while it catches; stills on the clock
             yield return Feed(r, "", new[] { 0f, 3f, 10f, 30f, 120f });
+            LegEnd(); LegStart("3 drying");
             // 3: two snow-wet logs (35% water) put down beside the fire to dry, 0.6 m and 1.0 m from its middle, 5 minutes
             {
                 yield return FetchAll("log", "log"); var near = r.Hands.Count > 1 ? r.Hands[r.Hands.Count - 1] : null; var far = r.Hands.Count > 1 ? r.Hands[r.Hands.Count - 2] : null;
@@ -304,6 +355,7 @@ namespace GE.Survival.FireScene.EditorTools
                     Log($"drying verdict: 0.6 m log 35% -> {near.Wet * 100f:0}%{(near.AnyHot ? " CAUGHT" : "")}, 1.0 m log 35% -> {far.Wet * 100f:0}%{(far.AnyHot ? " CAUGHT" : "")}");
                 }
             }
+            LegEnd(); LegStart("4-7 big pile, torch, wind, burn down");
             // 4: start over; 15 pieces carried at once, the lay lit, all thrown on within 2 minutes (20 in), then left to burn down;
             //    meanwhile a burning stick taken out as a torch (3 min), and 40 s of 8 m/s wind on the big fire
             {
@@ -312,7 +364,7 @@ namespace GE.Survival.FireScene.EditorTools
                 Log($"in the hands: {r.Hands.Count} pieces, {HandsKg(r):0.0} kg");
                 var mid = r.CampAt + Vector3.up * 0.05f; yield return Walk(StandOff(r, mid), 0.3f);
                 WoodPiece twig = LayTwig(r); if (twig == null) { Log("STUCK no twig in the lay"); yield break; }
-                yield return AimAt(twig.Mid, 1.5f); yield return Tap(Key.C); float lit = r.SceneS; Log($"pile: lay lit, {Pile(r)}");
+                yield return AimPiece(twig); yield return Tap(Key.C); float lit = r.SceneS; Log($"pile: lay lit, {Pile(r)}");
                 yield return Shot("4_pile_lit", "lit, 15 pieces in the hands");
                 int k = 0; var rng = new System.Random(5);
                 while (r.Hands.Count > 0 && k < 20)
@@ -332,7 +384,8 @@ namespace GE.Survival.FireScene.EditorTools
                     {
                         // aim at the burning sticks, fullest first, until the crosshair holds one F can take
                         var sticks = new List<WoodPiece>(); foreach (var p in r.W.Pieces) if (!p.Held && p.AnyBurning && p.Cm <= r.brandMaxCm) sticks.Add(p); sticks.Sort((x, y) => y.Kg.CompareTo(x.Kg));
-                        foreach (var c in sticks) { yield return AimAt(c.Mid, 0.5f); if (r.Aimed != null && r.Aimed.AnyBurning && r.Aimed.Cm <= r.brandMaxCm) break; }
+                        foreach (var c in sticks) { yield return AimPiece(c, 1.2f); if (r.Aimed != null && r.Aimed.AnyBurning && r.Aimed.Cm <= r.brandMaxCm) break; }
+                        if (r.Aimed == null || !r.Aimed.AnyBurning || r.Aimed.Cm > r.brandMaxCm) { string st = $"fault_torch_{++faultN:00}"; yield return Shot(st, $"torch: the crosshair names {(r.Aimed != null ? r.Aimed.Kind : "nothing")}"); Log($"KNOW torch: no burning stick named after {sticks.Count} tried (still {st})"); }
                         int h = r.Hands.Count; yield return Tap(Key.F); var torch = r.Hands.Count > h ? Top(r) : null;
                         if (torch == null) Log($"STUCK F took no burning stick (aimed {(r.Aimed != null ? r.Aimed.Kind : "nothing")})");
                         else
@@ -380,24 +433,26 @@ namespace GE.Survival.FireScene.EditorTools
                     Log($"embers in a blizzard: out after {(r.SceneS - b0) / 60f:0.0} real min"); yield return Shot("7_out", "out");
                 }
             }
+            LegEnd(); LegStart("8 lay at 8 m/s");
             // 8: start over at 8 m/s: the small lay lit, nothing fed: does it take?
             {
                 O.Snow.SetWeatherNow(startSky); r.Setup(); yield return Ticks(10); Wind(8f); yield return Ticks(5); Log($"start over: {O.Snow.Weather.Kind}, wind {r.WindMs:0.0} m/s");
                 var mid = r.CampAt + Vector3.up * 0.05f; yield return Walk(StandOff(r, mid), 0.3f);
                 var twig = LayTwig(r); int m0 = r.Matches;
-                for (int a = 0; a < 4 && r.Matches == m0; a++) { if (a > 0) yield return Walk(StandOff(r, mid, 2.3f - 0.3f * a), 0.3f); yield return AimAt(twig.Mid, 1.5f); yield return Tap(Key.C); if (r.Matches == m0) Log($"match try {a + 1} at 8 m/s: not struck (aimed {(r.Aimed != null ? r.Aimed.Kind : "nothing")}; said \"{r.LastSay}\")"); }
+                for (int a = 0; a < 4 && r.Matches == m0; a++) { if (a > 0) yield return Walk(StandOff(r, mid, 2.3f - 0.3f * a), 0.3f); yield return AimPiece(twig); yield return Tap(Key.C); if (r.Matches == m0) Log($"match try {a + 1} at 8 m/s: not struck (aimed {(r.Aimed != null ? r.Aimed.Kind : "nothing")}; said \"{r.LastSay}\")"); }
                 float lit = r.SceneS; Log($"match at 8 m/s: {(r.Matches < m0 ? "struck" : "not struck")}, twig {WoodFireRig.State(twig)}");
                 Plan("8_lay_8ms", "the lay lit at 8 m/s", lit, 0f, 10f, 30f, 60f); while (due.Count > 0) yield return Hold(mid, due[0].t + 0.01f);
                 int sticks = 0; foreach (var p in r.W.Pieces) if (p.Kind == "stick" && Vector3.Distance(p.Mid, r.CampAt) < 0.4f && p.S[0].Charred) sticks++;
                 Log($"8 m/s lay after 60 s: sticks caught {sticks}/2 | {Fires(r)}");
                 Wind(0f);
             }
+            LegEnd(); LegStart("9 lay at 12 m/s");
             // 9: start over at 12 m/s: the small lay is stripped
             {
                 r.Setup(); yield return Ticks(10); Wind(12f); yield return Ticks(5); Log($"start over: wind {r.WindMs:0.0} m/s");
                 var mid = r.CampAt + Vector3.up * 0.05f; yield return Walk(StandOff(r, mid), 0.3f);
                 var twig = LayTwig(r); int m0 = r.Matches;
-                for (int a = 0; a < 4 && r.Matches == m0; a++) { if (a > 0) yield return Walk(StandOff(r, mid, 2.3f - 0.3f * a), 0.3f); yield return AimAt(twig.Mid, 1.5f); yield return Tap(Key.C); }
+                for (int a = 0; a < 4 && r.Matches == m0; a++) { if (a > 0) yield return Walk(StandOff(r, mid, 2.3f - 0.3f * a), 0.3f); yield return AimPiece(twig); yield return Tap(Key.C); }
                 float lit = r.SceneS; Log($"match at 12 m/s: {(r.Matches < m0 ? "struck" : "not struck")}");
                 Plan("9_lay_12ms", "the lay lit at 12 m/s", lit, 0f, 30f, 60f); while (due.Count > 0) yield return Hold(mid, due[0].t + 0.01f);
                 int sticks = 0; foreach (var p in r.W.Pieces) if (p.Kind == "stick" && Vector3.Distance(p.Mid, r.CampAt) < 0.4f && p.S[0].Charred) sticks++;
@@ -406,7 +461,9 @@ namespace GE.Survival.FireScene.EditorTools
             }
             // 10: start over; a fire fed; the trunk taken by its far end and walked into the fire (pushed); left 10 min: where it burns,
             //     how far along, is the far end still cold; then taken by the cold end again and pushed 0.6 m further in: the fire grows
+            LegEnd();
             trunk:
+            LegStart("10 trunk");
             {
                 r.Setup(); yield return Ticks(10); Wind(0f);
                 yield return Feed(r, "10_", new float[0]); yield return FetchAll("log", "log", "log", "log");
@@ -425,6 +482,8 @@ namespace GE.Survival.FireScene.EditorTools
                         float Along() => Mathf.Min(Vector2.Dot(Xz(tr.A) - Xz(mid), Xz(u)), Vector2.Dot(Xz(tr.B) - Xz(mid), Xz(u)));
                         if (further) endAtM = Along() - endAtM; Log($"{what}: its inner end {Along():0.00} m out from the fire's middle, to {endAtM:0.00} m");
                         yield return Walk(end + u * 0.75f, 0.25f); yield return AimAt(end - u * 0.12f, 1.2f);
+                        if (r.Aimed != tr) { yield return AimPiece(tr); }
+                        if (r.Aimed != tr) { string st = $"fault_trunk_{++faultN:00}"; yield return Shot(st, $"{what}: the crosshair names {(r.Aimed != null ? r.Aimed.Kind : "nothing")}, not the trunk"); Log($"KNOW {what}: the crosshair names {(r.Aimed != null ? r.Aimed.Kind : "nothing")}, not the trunk (still {st})"); }
                         Log($"{what}: aimed {(r.Aimed != null ? r.Aimed.Kind : "nothing")}, can take {r.CanTake(r.Aimed, out var why)} {why}");
                         yield return Tap(Key.F); if (r.Dragged != tr) { Log($"STUCK F did not take the trunk: \"{r.LastSay}\""); yield break; }
                         Log($"{what}: took it, ends {Vector2.Distance(Xz(tr.A), Xz(mid)):0.00} / {Vector2.Distance(Xz(tr.B), Xz(mid)):0.00} m from the fire, by the {(r.Dragged == tr && Vector2.Distance(Xz(tr.A), Xz(Body.position)) < Vector2.Distance(Xz(tr.B), Xz(Body.position)) ? "A" : "B")} end");
@@ -452,6 +511,7 @@ namespace GE.Survival.FireScene.EditorTools
                     var b1 = Biggest(r); Log($"trunk verdict: far end cold after 10 min {r.ColdEnd(tr) >= 0}; fire {kw0:0.0} kW before the push -> {(b1 != null ? b1.Kw : 0f):0.0} kW 3 min after; [{Segs(tr)}]");
                 }
             }
+            LegEnd();
             Log($"worst step parts: {r.CostWorstParts}; steps over 1 ms: {r.CostSlow} of {r.CostSteps}, {r.CostSlowGc} of them with a GC in them (GC in any step: {r.CostGc})");
             Log($"cost: {r.CostMs / Mathf.Max(1, r.CostSteps):0.000} ms a step (every {WoodFireRig.StepS:0.0} s), {r.CostMs / Mathf.Max(1, r.CostFrames):0.000} ms a frame on average, worst step {r.CostWorstMs:0.000} ms, at most {maxPieces} pieces, the whole gate");
         }
@@ -652,7 +712,7 @@ namespace GE.Survival.FireScene.EditorTools
             yield return FetchAll("log", "log", "branch", "stick", "stick", "twig");
             yield return Walk(StandOff(r, r.CampAt), 0.3f);
             var twig = LayTwig(r); if (twig == null) { Log("STUCK no twig in the lay"); yield break; }
-            yield return AimAt(twig.Mid, 1.5f);
+            yield return AimPiece(twig);
             int m0 = r.Matches; yield return Tap(Key.C); float lit = r.SceneS; Log($"match: {(r.Matches < m0 ? "struck" : "not struck")} (aimed {(r.Aimed != null ? r.Aimed.Kind : "nothing")})");
             Plan(pre + "1_lay", "the lay lit", lit, marks);
             var mid = r.CampAt + Vector3.up * 0.05f; var at = new Dictionary<int, (string kind, float t)>();
