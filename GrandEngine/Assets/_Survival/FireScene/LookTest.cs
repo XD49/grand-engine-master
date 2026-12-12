@@ -1,0 +1,311 @@
+using System.Collections.Generic;
+using GE.Survival.Core;
+using GE.Survival.One;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+
+namespace GE.Survival.FireScene
+{
+    // LOOK-TEST (12-12, the director's BioShock night reference): a switch in Survival_Fire2, OFF by default; Ctrl+L turns it on.
+    // When on it goes over the scene's own look every frame (after the day light, OneRig at 5000): a dark blue night, the fire
+    // the only warm colour; exponential-squared fog so shapes go flat at 20-30 m; dense sideways wind streaks lit by the lights
+    // (the snow glows near a fire); a fake bounce on every light (FakeBounce); a halo on each fire seen far off in the snow; a
+    // test spotlight (flashlight in the hand + a lighthouse on a pole) with its beam visible in the air; a rim on the body.
+    // When off it writes nothing: the scene's own rigs put their look back the next frame. Nothing here touches the rules.
+    [DefaultExecutionOrder(6000)]
+    public sealed class LookTest : MonoBehaviour
+    {
+        [System.Serializable]
+        public sealed class LookTestSettings
+        {
+            [Header("Night grade")]
+            [Tooltip("The air / fog colour at night")] public Color air = new Color(0.030f, 0.052f, 0.110f);
+            [Tooltip("Flat ambient")] public Color ambient = new Color(0.040f, 0.065f, 0.140f);
+            [Tooltip("The moon (the scene's sun at night)")] public Color moon = new Color(0.55f, 0.68f, 1f);
+            public float moonIntensity = 0.10f;
+            [Tooltip("Exponential-squared fog density: 0.07 = 90% at 10 m clear, about 5% left at 25 m")] public float fogDensity = 0.07f;
+            [Tooltip("Far clip while the test is on, m (exp2 fog at 0.07 leaves 0.005% at 45 m)")] public float farClip = 45f;
+            [Tooltip("Shadows pulled toward blue (shadows/midtones/highlights)")] public Vector4 shadowsTint = new Vector4(0.88f, 0.96f, 1.18f, 0f);
+            public Vector4 midtonesTint = new Vector4(0.97f, 0.99f, 1.04f, 0f);
+            public float bloom = 0.55f;
+            [Header("Wind streaks")]
+            [Tooltip("Streaks a second at 15 m/s (scaled by wind)")] public float streakRate = 9000f;
+            [Tooltip("Streak length per m/s of speed (stretched billboard velocity scale)")] public float streakStretch = 0.03f;
+            public Vector2 streakSize = new Vector2(0.018f, 0.04f);
+            [Range(0f, 1f)] public float streakAlpha = 0.55f;
+            [Tooltip("Hide the scene's own falling snow while on")] public bool hideFlakes = true;
+            [Header("Bounce")]
+            [Tooltip("Share of a light carried by its bounce")] [Range(0f, 1f)] public float bounceShare = 0.5f;
+            [Tooltip("Bounce reach = the light's range x this")] public float bounceRange = 2.4f;
+            [Header("Halo and beam")]
+            [Tooltip("Halo size = (0.6 + 0.9 sqrt(intensity)) x this x (1 + distance / haloSpread), m: the farther, the more air scatters it")] public float haloSize = 1.1f;
+            public float haloSpread = 12f;
+            [Tooltip("Halo brightness per unit of light intensity")] public float haloGain = 0.25f;
+            [Tooltip("Beam brightness")] public float beamGain = 0.12f;
+            [Tooltip("Blowing snow in the halo and beam (0 smooth .. 1 streaky)")] [Range(0f, 1f)] public float airNoise = 0.7f;
+            [Header("Test spotlights")]
+            public float flashIntensity = 40f; public float flashRange = 32f; public float flashAngle = 26f;
+            public float lighthouseIntensity = 160f; public float lighthouseRange = 70f; public float lighthouseAngle = 14f;
+            [Tooltip("Lighthouse sweep, deg/s (0 = still)")] public float lighthouseSweep = 9f;
+            [Tooltip("Lighthouse place from the camp, m (x right, z ahead of the start view), and its height")] public Vector3 lighthouseAt = new Vector3(-14f, 9f, 22f);
+            [Header("Rim")]
+            [Tooltip("Rim light on the body only (rendering layer 2) per unit of nearby light")] public float rimGain = 1.2f;
+            public bool rim = true;
+        }
+
+        public LookTestSettings settings = new LookTestSettings();
+        public static LookTest I { get; private set; }
+        public bool On { get; private set; }
+        public bool Flashlight = true, Lighthouse = true, BounceOn = true;
+        public int Bounces => bounces.Count;
+
+        OneRig one; Volume volume; VolumeProfile profile;
+        ParticleSystem streaks; ParticleSystem.EmissionModule streakEm; ParticleSystem.VelocityOverLifetimeModule streakVel; Material streakMat; Texture2D dot;
+        Light flash, house, rim; Transform housePole; MeshRenderer flashBeam, houseBeam; Material beamMatF, beamMatH, haloMat; Mesh cone;
+        readonly Dictionary<Light, MeshRenderer> halos = new Dictionary<Light, MeshRenderer>();
+        readonly List<FakeBounce> bounces = new List<FakeBounce>();
+        float scanAt; Renderer flakesR; static readonly int ColorId = Shader.PropertyToID("_Color"), WindId = Shader.PropertyToID("_Wind"), NoiseId = Shader.PropertyToID("_Noise"), ModeId = Shader.PropertyToID("_Mode"), RadiusId = Shader.PropertyToID("_Radius"), AxisId = Shader.PropertyToID("_Axis");
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (SceneManager.GetActiveScene().name != "Survival_Fire2" || I) return;
+            new GameObject("Look test (Ctrl+L)").AddComponent<LookTest>();
+        }
+        void Awake() { I = this; }
+        void OnDestroy() { if (I == this) I = null; Set(false); if (profile) Destroy(profile); foreach (var o in new Object[] { streakMat, dot, beamMatF, beamMatH, haloMat, cone }) if (o) Destroy(o); }
+
+        public void Set(bool on)
+        {
+            if (on == On) return; On = on;
+            if (on) Build();
+            if (volume) volume.enabled = on;
+            if (streaks) { if (on) streaks.Play(); else streaks.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); }
+            if (flakesR) flakesR.enabled = !on || !settings.hideFlakes;
+            foreach (var b in bounces) if (b) b.enabled = on && BounceOn;
+            foreach (var h in halos.Values) if (h) h.enabled = on;
+            if (flash) flash.enabled = on && Flashlight; if (flashBeam) flashBeam.enabled = on && Flashlight;
+            if (house) house.enabled = on && Lighthouse; if (houseBeam) houseBeam.enabled = on && Lighthouse; if (housePole) housePole.gameObject.SetActive(on && Lighthouse);
+            if (rim) rim.enabled = on && settings.rim;
+        }
+
+        void Update()
+        {
+            var k = Keyboard.current; if (k == null) return;
+            bool ctrl = k.leftCtrlKey.isPressed || k.rightCtrlKey.isPressed; if (!ctrl) return;
+            if (k.lKey.wasPressedThisFrame) Set(!On);
+            if (On && k.bKey.wasPressedThisFrame) { BounceOn = !BounceOn; foreach (var b in bounces) if (b) b.enabled = BounceOn; }
+            if (On && k.jKey.wasPressedThisFrame) { Flashlight = !Flashlight; if (flash) flash.enabled = Flashlight; if (flashBeam) flashBeam.enabled = Flashlight; }
+        }
+
+        void Build()
+        {
+            if (!one) one = FindAnyObjectByType<OneRig>();
+            if (!volume)
+            {
+                volume = gameObject.AddComponent<Volume>(); volume.isGlobal = true; volume.priority = 50f;
+                profile = ScriptableObject.CreateInstance<VolumeProfile>(); volume.sharedProfile = profile;
+                profile.Add<ShadowsMidtonesHighlights>(true); profile.Add<Bloom>(true);
+            }
+            if (!dot)
+            {
+                dot = new Texture2D(16, 16, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+                for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) { float d = new Vector2(x - 7.5f, y - 7.5f).magnitude / 7.5f; dot.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(1f - d * d))); }
+                dot.Apply();
+            }
+            if (!streaks) MakeStreaks();
+            var air = Shader.Find("GE/Survival/AirGlow");
+            if (!haloMat && air) { haloMat = new Material(air) { name = "Halo (look test)" }; haloMat.SetFloat(ModeId, 0f); }
+            if (!cone) cone = MakeCone(24);
+            if (!flash) { flash = Spot("Flashlight (look test)"); flashBeam = Beam("Flashlight beam", out beamMatF); }
+            if (!house)
+            {
+                house = Spot("Lighthouse (look test)"); houseBeam = Beam("Lighthouse beam", out beamMatH);
+                housePole = GameObject.CreatePrimitive(PrimitiveType.Cylinder).transform; housePole.name = "Lighthouse pole (look test)"; Destroy(housePole.GetComponent<Collider>());
+                housePole.SetParent(transform, false); PlaceHouse();
+            }
+            if (!rim)
+            {
+                rim = new GameObject("Rim (look test)").AddComponent<Light>(); rim.transform.SetParent(transform, false);
+                rim.type = LightType.Point; rim.shadows = LightShadows.None; rim.renderingLayerMask = 2;
+            }
+            var fl = GameObject.Find("Falling snow"); flakesR = fl ? fl.GetComponent<ParticleSystemRenderer>() : null;
+            if (flash) AddBounce(flash); if (house) AddBounce(house);
+            scanAt = 0f;
+        }
+
+        Light Spot(string name)
+        {
+            var l = new GameObject(name).AddComponent<Light>(); l.transform.SetParent(transform, false);
+            l.type = LightType.Spot; l.shadows = LightShadows.None; l.color = new Color(0.93f, 0.96f, 1f); return l;
+        }
+        MeshRenderer Beam(string name, out Material m)
+        {
+            var g = new GameObject(name); g.transform.SetParent(transform, false);
+            g.AddComponent<MeshFilter>().sharedMesh = cone; var r = g.AddComponent<MeshRenderer>(); r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            m = new Material(Shader.Find("GE/Survival/AirGlow")) { name = name }; m.SetFloat(ModeId, 1f); r.sharedMaterial = m; return r;
+        }
+        void PlaceHouse()
+        {
+            var v = one ? one.Valley : null; if (!v || !v.Player) return;
+            var p = v.Player.transform; var f = p.forward; f.y = 0f; f.Normalize(); var right = new Vector3(f.z, 0f, -f.x);
+            var at = p.position + right * settings.lighthouseAt.x + f * settings.lighthouseAt.z; at.y = v.Ground.SurfaceHeight(at.x, at.z);
+            housePole.position = at + Vector3.up * settings.lighthouseAt.y * 0.5f; housePole.localScale = new Vector3(0.35f, settings.lighthouseAt.y * 0.5f, 0.35f);
+            house.transform.position = at + Vector3.up * (settings.lighthouseAt.y + 0.3f);
+        }
+
+        void MakeStreaks()
+        {
+            var g = new GameObject("Wind streaks (look test)"); g.transform.SetParent(transform, false);
+            streaks = g.AddComponent<ParticleSystem>(); streaks.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = streaks.main; main.loop = true; main.playOnAwake = false; main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.3f, 2.0f); main.startSpeed = 0f; main.maxParticles = 30000;
+            main.startSize = new ParticleSystem.MinMaxCurve(settings.streakSize.x, settings.streakSize.y); main.startColor = new Color(0.95f, 0.97f, 1f, settings.streakAlpha);
+            streakEm = streaks.emission; var sh = streaks.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(34f, 14f, 34f);
+            streakVel = streaks.velocityOverLifetime; streakVel.enabled = true; streakVel.space = ParticleSystemSimulationSpace.World;
+            var r = g.GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = settings.streakStretch; r.lengthScale = 1f; r.maxParticleSize = 0.03f;
+            r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            // lit by every light (Forward+): a streak is only seen where a light is, the moon gives the rest a faint grey
+            streakMat = new Material(Shader.Find("Universal Render Pipeline/Particles/Simple Lit")) { name = "Wind streaks (look test)" };
+            streakMat.SetFloat("_Surface", 1f); streakMat.SetFloat("_Blend", 0f); streakMat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); streakMat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            streakMat.SetFloat("_ZWrite", 0f); streakMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); streakMat.renderQueue = (int)RenderQueue.Transparent;
+            // faded out within 1.2-3.5 m of the camera (a streak at the lens is a huge smear)
+            streakMat.SetFloat("_CameraFadingEnabled", 1f); streakMat.EnableKeyword("_FADING_ON"); streakMat.SetFloat("_CameraNearFadeDistance", 1.2f); streakMat.SetFloat("_CameraFarFadeDistance", 3.5f);
+            streakMat.SetVector("_CameraFadeParams", new Vector4(1.2f, 1f / (3.5f - 1.2f), 0f, 0f));
+            streakMat.SetTexture("_BaseMap", dot); streakMat.mainTexture = dot; r.sharedMaterial = streakMat;
+        }
+
+        static Mesh MakeCone(int n)
+        {
+            // an open cone from the apex (0,0,0) to a ring of radius 1 at z = 1; uv.y = 0 at the apex .. 1 at the end
+            var m = new Mesh { name = "Beam cone" }; var v = new List<Vector3>(); var nr = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            for (int i = 0; i <= n; i++)
+            {
+                float a = i * Mathf.PI * 2f / n; var ring = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 1f); var nm = new Vector3(Mathf.Cos(a), Mathf.Sin(a), -1f).normalized;
+                v.Add(Vector3.zero); nr.Add(nm); uv.Add(new Vector2(i / (float)n, 0f));
+                v.Add(ring); nr.Add(nm); uv.Add(new Vector2(i / (float)n, 1f));
+            }
+            for (int i = 0; i < n; i++) { int a = i * 2; t.Add(a); t.Add(a + 1); t.Add(a + 3); t.Add(a); t.Add(a + 3); t.Add(a + 2); }
+            m.SetVertices(v); m.SetNormals(nr); m.SetUVs(0, uv); m.SetTriangles(t, 0); m.bounds = new Bounds(new Vector3(0f, 0f, 0.5f), new Vector3(2f, 2f, 1f)); return m;
+        }
+
+        void AddBounce(Light l)
+        {
+            var b = l.GetComponent<FakeBounce>(); if (!b) { b = l.gameObject.AddComponent<FakeBounce>(); bounces.Add(b); }
+            b.share = settings.bounceShare; b.rangeMul = settings.bounceRange; b.enabled = On && BounceOn;
+        }
+
+        void LateUpdate()
+        {
+            if (!On) return;
+            if (!one) one = FindAnyObjectByType<OneRig>(); var v = one ? one.Valley : null; if (!v || !v.Ready) return;
+            var s = settings; var cam = v.Camera ? v.Camera.Cam : null; var snow = one.Snow;
+            FakeBounce.GroundY = (x, z) => v.Ground.SurfaceHeight(x, z);
+            // 1: the night grade
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogDensity = s.fogDensity;
+            RenderSettings.fogColor = s.air; RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = s.ambient;
+            if (cam) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = s.air; cam.farClipPlane = s.farClip; }
+            var sun = RenderSettings.sun; if (!sun) { var look = v.GetComponentInChildren<SurvivalLook>(); sun = look ? look.Sun : null; }
+            if (sun) { sun.color = s.moon; sun.intensity = s.moonIntensity; }
+            if (profile.TryGet<ShadowsMidtonesHighlights>(out var smh)) { smh.shadows.Override(s.shadowsTint); smh.midtones.Override(s.midtonesTint); }
+            if (profile.TryGet<Bloom>(out var bl)) bl.intensity.Override(s.bloom);
+            // 2: wind streaks, from the scene's wind
+            float windMs = snow && snow.Weather != null ? snow.Weather.WindMs : 0f; Vector2 tw = snow ? snow.WindToward : Vector2.right;
+            var wind3 = new Vector3(tw.x, 0f, tw.y) * windMs;
+            if (streaks && cam)
+            {
+                streaks.transform.position = cam.transform.position + Vector3.up * 2f - wind3 * 0.8f;
+                streakEm.rateOverTime = s.streakRate * Mathf.Clamp01(windMs / 15f);
+                streakVel.x = new ParticleSystem.MinMaxCurve(wind3.x * 0.85f - 0.6f, wind3.x * 1.15f + 0.6f); streakVel.z = new ParticleSystem.MinMaxCurve(wind3.z * 0.85f - 0.6f, wind3.z * 1.15f + 0.6f);
+                streakVel.y = new ParticleSystem.MinMaxCurve(-1.6f, 0.4f);
+            }
+            if (flakesR) flakesR.enabled = !s.hideFlakes;
+            Shader.SetGlobalVector(WindId, new Vector4(wind3.x, 0f, wind3.z, s.airNoise));
+            // 3+4: the fires' lights get a bounce and a halo (fire views make and drop their lights as fires come and go)
+            if (Time.unscaledTime >= scanAt) { scanAt = Time.unscaledTime + 0.5f; Scan(); }
+            foreach (var kv in halos) Halo(kv.Key, kv.Value, cam);
+            // the test spotlights
+            var p = v.Player ? v.Player.transform : null;
+            if (flash && p && cam)
+            {
+                flash.enabled = Flashlight; flashBeam.enabled = Flashlight;
+                flash.intensity = s.flashIntensity; flash.range = s.flashRange; flash.spotAngle = s.flashAngle; flash.innerSpotAngle = s.flashAngle * 0.6f;
+                var right = cam.transform.right; flash.transform.position = p.position + Vector3.up * 1.25f + right * 0.32f + p.forward * 0.25f;
+                // held level on the camera's heading, 4 deg down (the scene's camera cannot look level: its pitch would point it at the feet)
+                var head = cam.transform.forward; head.y = 0f; flash.transform.rotation = Quaternion.LookRotation(head.sqrMagnitude > 1e-4f ? head : p.forward) * Quaternion.Euler(4f, 0f, 0f);
+                BeamOn(flash, flashBeam, beamMatF, cam);
+            }
+            if (house && Lighthouse)
+            {
+                house.intensity = s.lighthouseIntensity; house.range = s.lighthouseRange; house.spotAngle = s.lighthouseAngle; house.innerSpotAngle = s.lighthouseAngle * 0.5f;
+                house.transform.rotation = Quaternion.Euler(14f, Time.time * s.lighthouseSweep, 0f);
+                BeamOn(house, houseBeam, beamMatH, cam);
+            }
+            foreach (var b in bounces) if (b) { b.share = s.bounceShare; b.rangeMul = s.bounceRange; }
+            // 5: a rim on the body: a light behind the player (from the camera), on rendering layer 2 only (the body's renderers)
+            if (rim && p && cam)
+            {
+                rim.enabled = s.rim; if (s.rim) Rim(p, cam);
+            }
+        }
+
+        public string Report(Camera cam)
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var kv in halos) { var l = kv.Key; if (!l) continue; float d = cam ? Vector3.Distance(cam.transform.position, l.transform.position) : 0f; sb.Append($"halo: light {(l.isActiveAndEnabled && l.enabled ? "on" : "off")} {l.intensity:0.00} range {l.range:0.0} m at {d:0.0} m, quad {(kv.Value && kv.Value.enabled ? "on" : "off")} {(kv.Value ? kv.Value.transform.localScale.x : 0f):0.0} m; "); }
+            foreach (var b in bounces) if (b && b.Bounce) sb.Append($"bounce of {b.name}: {(b.Bounce.enabled ? "on" : "off")} {b.Bounce.intensity:0.00} range {b.Bounce.range:0.0}; ");
+            if (rim) sb.Append($"rim {rim.intensity:0.00}; far clip {(cam ? cam.farClipPlane : 0f):0}");
+            return sb.ToString();
+        }
+
+        void Scan()
+        {
+            foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+            {
+                if (l.name != "Firelight" || halos.ContainsKey(l)) continue;
+                AddBounce(l);
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "Halo (look test)"; Destroy(q.GetComponent<Collider>()); q.transform.SetParent(transform, false);
+                var r = q.GetComponent<MeshRenderer>(); r.sharedMaterial = haloMat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; halos[l] = r;
+            }
+            var dead = new List<Light>(); foreach (var kv in halos) if (!kv.Key) { dead.Add(kv.Key); if (kv.Value) Destroy(kv.Value.gameObject); }
+            foreach (var d in dead) halos.Remove(d);
+            bounces.RemoveAll(b => !b);
+            var v = one.Valley; if (v && v.Player) foreach (var r in v.Player.GetComponentsInChildren<Renderer>()) r.renderingLayerMask |= 2u;
+        }
+
+        static readonly MaterialPropertyBlock mpb = new MaterialPropertyBlock();
+        void Halo(Light l, MeshRenderer r, Camera cam)
+        {
+            if (!l || !r || !cam) return;
+            bool lit = l.enabled && l.isActiveAndEnabled && l.intensity > 0.01f; r.enabled = lit; if (!lit) return;
+            float dist = Vector3.Distance(cam.transform.position, l.transform.position);
+            // sized by the light's strength (a fire's lamp is kept short)
+            float size = (0.6f + 0.9f * Mathf.Sqrt(l.intensity)) * settings.haloSize * (1f + dist / Mathf.Max(1f, settings.haloSpread)); var t = r.transform;
+            t.position = l.transform.position + Vector3.up * 0.25f; t.rotation = Quaternion.LookRotation(t.position - cam.transform.position); t.localScale = Vector3.one * size;
+            mpb.Clear(); mpb.SetColor(ColorId, l.color * l.intensity * settings.haloGain * Mathf.Lerp(0.4f, 1f, Mathf.Clamp01(dist / 20f))); // softer up close, where the flame itself is seen mpb.SetFloat(RadiusId, size); r.SetPropertyBlock(mpb);
+        }
+
+        void BeamOn(Light l, MeshRenderer beam, Material m, Camera cam)
+        {
+            float len = l.range; var o = l.transform.position; var f = l.transform.forward;
+            if (FakeBounce.Hit(o, f, l.range, out var hit)) len = Vector3.Distance(o, hit);
+            float r = Mathf.Tan(l.spotAngle * 0.5f * Mathf.Deg2Rad) * len;
+            beam.transform.SetPositionAndRotation(o, l.transform.rotation); beam.transform.localScale = new Vector3(r, r, Mathf.Max(0.1f, len));
+            m.SetColor(ColorId, l.color * settings.beamGain * Mathf.Pow(l.intensity, 0.35f)); m.SetFloat(RadiusId, 1.5f); m.SetVector(AxisId, l.transform.forward);
+        }
+
+        void Rim(Transform p, Camera cam)
+        {
+            var chest = p.position + Vector3.up * 1.2f; float sum = 0f; Color col = Color.black;
+            foreach (var kv in halos) { var l = kv.Key; if (!l || !l.enabled || l.intensity <= 0f) continue; float d2 = (l.transform.position - chest).sqrMagnitude; float w = l.intensity / (1f + d2); sum += w; col += l.color * w; }
+            if (flash && flash.enabled) { sum += 0.15f; col += flash.color * 0.15f; }
+            col = sum > 1e-4f ? col / sum : Color.white;
+            var back = chest - cam.transform.position; back.y = 0f; back = back.sqrMagnitude > 1e-4f ? back.normalized : p.forward;
+            rim.transform.position = chest + back * 1.1f + Vector3.up * 0.5f; rim.range = 2.6f;
+            rim.color = Color.Lerp(col, new Color(0.85f, 0.9f, 1f), 0.4f); rim.intensity = settings.rimGain * Mathf.Min(sum, 6f) * (BounceOn ? 1f : 0f);
+        }
+    }
+}
