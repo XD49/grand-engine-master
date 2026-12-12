@@ -16,6 +16,8 @@ namespace GE.Survival.FireScene.EditorTools
     {
         static bool shovelOnly;
         public static void RunShovel() { snowOnly = true; shovelOnly = true; Run(); } // leg 14 alone: the shovel at the fire (about 10 min)
+        // (D) leg 14 from the command line (windowed): exits 0 on PASS, 1 on FAIL (errors or a leg not reached)
+        public static void RunShovelAndQuit() { RunShovel(); UnityEditor.EditorApplication.update += QuitWhenDone; }
 
         static int Flames(List<WoodPiece> ps) { int n = 0; foreach (var p in ps) foreach (var s in p.S) if (s.S == SegState.Burning) n++; return n; }
         static float Surf(Vector3 p) => O.Snow.Field.Data.SurfaceHeight(p.x, p.z);
@@ -72,7 +74,7 @@ namespace GE.Survival.FireScene.EditorTools
                 var at = Body.position + fwd * 2.2f; ResetSnow(O.Snow.Field, at, 6f, 0.3f); yield return Ticks(3);
                 at.y = Surf(at); var mine = BuildFire(r, at, kind); var stand = Body.position;
                 Time.captureDeltaTime = 0.2f; float till = r.SceneS + (kind == "embers" ? 20f : 60f); while (r.SceneS < till) yield return Ticks(1); Time.captureDeltaTime = 1f / 30f;
-                Log($"14a {kind}: before: {SnowOn(r, mine, at)} | {Fires(r)}");
+                LegStart($"14a {kind} smothered by thrown loads"); Log($"14a {kind}: before: {SnowOn(r, mine, at)} | {Fires(r)}");
                 yield return Tap(Key.Digit1); if (dig.Tool.ToString() != "Shovel") Log($"STUCK key 1: tool {dig.Tool}");
                 int loads = 0, flamesOut = -1; float moved0 = dig.SnowMoved; int cap = kind == "pile" ? 16 : kind == "campfire" ? 14 : 4;
                 for (int k = 0; k < cap; k++)
@@ -88,10 +90,13 @@ namespace GE.Survival.FireScene.EditorTools
                     if (kind == "embers" && flamesOut > 0 && loads >= 3) break;
                 }
                 Log($"14a {kind}: flames out after load {flamesOut}; {dig.SnowMoved - moved0:0.00} m3 moved in {loads} loads");
+                if (flamesOut < 0) Miss($"14a {kind}: flames not out after {loads} loads");
+                if (dig.SnowMoved - moved0 < 0.01f) Miss($"14a {kind}: no snow thrown");
                 Time.captureDeltaTime = 0.2f; till = r.SceneS + 60f; while (r.SceneS < till) yield return Ticks(1); Time.captureDeltaTime = 1f / 30f;
                 Log($"14a {kind} +60 s: {SnowOn(r, mine, at)} | {(HotOf(mine, r) ? "alight (glowing under)" : "out")} | flames {Flames(mine)}");
                 yield return SideStill(r, at, fwd, side, $"14a_{kind}_smothered", $"{kind} after {loads} loads + 60 s");
                 // dig it out with the REAL crosshair (no aim override): back at the stand, 2.2 m off; scoop the dome, throw it aside
+                LegEnd(); LegStart($"14a {kind} dug out with the real crosshair");
                 yield return Walk(at, 1.5f, 30f); Log($"14a {kind} dig-out from {Vector2.Distance(Xz(Body.position), Xz(at)):0.0} m"); int outLoads = 0;
                 for (int k = 0; k < 12; k++)
                 {
@@ -103,9 +108,11 @@ namespace GE.Survival.FireScene.EditorTools
                 }
                 Time.captureDeltaTime = 0.2f; till = r.SceneS + 60f; while (r.SceneS < till) yield return Ticks(1); Time.captureDeltaTime = 1f / 30f;
                 Log($"14a {kind}: dug out in {outLoads} loads; +60 s: {SnowOn(r, mine, at)} | {(HotOf(mine, r) ? (Flames(mine) > 0 ? "BURNING AGAIN" : "glowing again") : "out")} | {Fires(r)}");
+                if (outLoads == 0) Miss($"14a {kind}: the dig-out moved no snow"); else if (Surf(at) - at.y >= 0.05f) Miss($"14a {kind}: still {(Surf(at) - at.y) * 100f:0} cm of snow over the fire after the dig-out");
+                LegEnd();
                 yield return SideStill(r, at, fwd, side, $"14a_{kind}_dugout", $"{kind} dug out + 60 s");
             }
-            yield return BankAndRing(r);
+            LegStart("14c bank and ring built by keys"); yield return BankAndRing(r); LegEnd();
             O.Snow.SetWeatherNow(WeatherKind.Calm); Wind(0f); r.Setup(); yield return Ticks(5);
         }
         static float Moved(List<WoodPiece> ps, Vector3 at) { float m = 0f; foreach (var p in ps) m = Mathf.Max(m, Vector2.Distance(Xz(p.Mid), Xz(at))); return m; }
@@ -144,11 +151,13 @@ namespace GE.Survival.FireScene.EditorTools
             // the bank: stand 2.2 m to the side of the fire; 6 loads from fresh snow on the far side, thrown 1 m upwind (a 1.2 m wide band)
             { var s = sites[1]; yield return Walk(OnSnow(s.At + cross * 2.2f), 0.4f, 45f); float sum = 0f;
               for (int k = 0; k < 6; k++) { var from = s.At + cross * (3.4f + (k / 3) * 0.5f) + t3 * (((k % 3) - 1) * 0.6f); var tg = s.At - t3 * 1.0f + cross * (((k % 3) - 1) * 0.4f); float l = 0f; yield return Load(from, tg, (x, h) => l = x); sum += l; }
+              if (sum < 0.05f) Miss($"14c bank: only {sum:0.00} m3 thrown");
               Log($"14c bank: 6 loads, {sum:0.00} m3; top 1 m upwind {Surf(s.At - t3) - s.At.y:0.00} m over the fire's snow; shelter at the fire {r.W.Snow.ShelterAt(Xz(s.At)):0.00}"); }
             // the ring: stand 2.2 m off; 8 scoops at 0.9 m round the fire, each thrown 2.5 m out on the far side of the stand
             { var s = sites[2]; var stand = OnSnow(s.At + cross * 2.2f); yield return Walk(stand, 0.4f, 45f); float sum = 0f;
               for (int k = 0; k < 8; k++) { float a = k * Mathf.PI / 4f; var from = s.At + (cross * Mathf.Cos(a) + t3 * Mathf.Sin(a)) * 0.9f; var tg = stand + cross * 1.2f + t3 * ((k % 3) - 1) * 0.8f; float l = 0f; yield return Load(from, tg, (x, h) => l = x); sum += l; }
               float ringDepth = 0f; for (int k = 0; k < 8; k++) { float a = k * Mathf.PI / 4f; ringDepth += snow.Field.DepthAt(s.At.x + Mathf.Cos(a) * 0.9f * cross.x + Mathf.Sin(a) * 0.9f * t3.x, s.At.z + Mathf.Cos(a) * 0.9f * cross.z + Mathf.Sin(a) * 0.9f * t3.z); }
+              if (sum < 0.05f) Miss($"14c ring: only {sum:0.00} m3 dug");
               Log($"14c ring: 8 loads, {sum:0.00} m3; snow left in the ring {ringDepth / 8f * 100f:0} cm (was 30)"); }
             yield return Walk(OnSnow(At(-22f, 0f) + cross * 6f - t3 * 4f), 0.5f);
             foreach (var s in sites) s.W0 = WaterShare(s.Mine);
