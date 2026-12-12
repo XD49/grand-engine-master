@@ -239,35 +239,28 @@ namespace GE.Survival.Fire
             // 2: the heat reaching each (only from what gives off; held pieces neither give to nor take from the pile). The heat a piece
             // can take is capped by the size of the fire it sits in (last step's fires); pieces far from any flame redo it every few steps
             pk = -1;
+            // PERF-1: the same pass, two ways. Old: every segment against every live segment. Grid (default): live segments in 3D cells
+            // of reachM + 0.5 m; a piece takes only the live segments in the cells round it, in the old order, so the sums are the same
+            float reachQ = s.reachM + 0.5f; if (!OldPass) GridBuild(reachQ);
+            else { allIdx.Clear(); for (int k = 0; k < live.Count; k++) allIdx.Add(k); }
             foreach (var p in Pieces)
             {
                 float wMs = pw[++pk], windF = Mathf.Clamp01(wMs / 8f);
                 if (live.Count == 0) { for (int i = 0; i < p.S.Length; i++) { var z = p.S[i]; z.Q = z.QOther = 0f; p.S[i] = z; } p.QAt = new Vector3(1e9f, 0f, 0f); continue; }
-                var mid = p.Mid; float near = 1e9f; foreach (var (lp, li) in live) if (lp.Held == p.Held) near = Mathf.Min(near, (lp.S[li].At - mid).sqrMagnitude);
-                bool far = Mathf.Sqrt(near) - p.Len * 0.5f - 0.35f > 0.5f, moved = (mid - p.QAt).sqrMagnitude > 0.0025f;
+                var mid = p.Mid; bool far;
+                if (OldPass) { float near = 1e9f; foreach (var (lp, li) in live) if (lp.Held == p.Held) near = Mathf.Min(near, (lp.S[li].At - mid).sqrMagnitude); far = Mathf.Sqrt(near) - p.Len * 0.5f - 0.35f > 0.5f; }
+                else
+                {
+                    // far unless a live segment is within len/2 + 0.85 m of the middle (the old test, on the candidates that can pass it)
+                    far = true; float rf = p.Len * 0.5f + 0.86f; cand.Clear(); GridQuery(mid - Vector3.one * rf, mid + Vector3.one * rf, cand);
+                    foreach (int ix in cand) { var (lp, li) = live[ix]; if (lp.Held == p.Held && Mathf.Sqrt((lp.S[li].At - mid).sqrMagnitude) - p.Len * 0.5f - 0.35f <= 0.5f) { far = false; break; } }
+                }
+                bool moved = (mid - p.QAt).sqrMagnitude > 0.0025f;
                 if (far && !moved && s.farEvery > 1 && (stepN + p.Id) % s.farEvery != 0) continue;
                 p.QAt = mid;
-                for (int i = 0; i < p.S.Length; i++)
-                {
-                    var g = p.S[i]; g.Q = g.QOther = 0f; g.CanCatch = false; if (g.S == SegState.Ash) { p.S[i] = g; continue; }
-                    float q = 0f, qo = 0f; bool can = false; SegEnds(p, i, out var b0, out var b1); float side = p.Cm / 100f * p.Len / p.S.Length, along = Mathf.Min(1f, Mathf.Pow(s.alongFullCm / Mathf.Max(0.1f, p.Cm), s.alongPow));
-                    foreach (var (lp, li) in live)
-                    {
-                        if (lp == p && li == i) continue; if (lp.Held != p.Held) continue;
-                        var src = lp.S[li]; if ((g.At - src.At).sqrMagnitude > (s.reachM + 0.5f) * (s.reachM + 0.5f)) continue;
-                        SegEnds(lp, li, out var a0, out var a1); Closest(a0, a1, b0, b1, out var ca, out var cb);
-                        var d3 = cb - ca; float dist = d3.magnitude, gap = Mathf.Max(0f, dist - p.R - lp.R);
-                        if (gap > s.reachM) continue;
-                        float up = dist > 1e-4f ? Mathf.Clamp01(d3.y / dist) : 0f, reach = s.flameM * (1f + s.upReach * up);
-                        float wind = 1f; if (windF > 0f && dist > 1e-3f) { var h = new Vector2(d3.x, d3.z); float hm = h.magnitude; if (hm > 1e-3f) wind = Mathf.Max(0.2f, 1f + s.windPush * windF * Vector2.Dot(h / hm, windToward)); }
-                        float touch = s.contactShare / (1f + (gap / reach) * (gap / reach));
-                        if (lp == p || gap <= s.contactGapM * (1f + s.upReach * up) || src.P >= s.throwP) can = true;
-                        float d = Mathf.Max(0.1f, dist), rad = s.radShare * side / (4f * Mathf.PI * d * d);
-                        float add = src.Kw * (touch + rad) * wind; if (lp != p) { q += add; qo += add; } else q += add * along;
-                    }
-                    float cap = s.takeMaxKw * FireSizeAt(g.At, p.Held, g.S == SegState.Cold ? wMs : Mathf.Min(wMs, s.hotStripMaxMs));
-                    g.Q = cap * Tanh(q / cap); g.QOther = cap * Tanh(qo / cap); g.CanCatch = can; p.S[i] = g;
-                }
+                List<int> src = allIdx;
+                if (!OldPass) { src = cand; cand.Clear(); var lo = Vector3.Min(p.A, p.B) - Vector3.one * reachQ; var hi = Vector3.Max(p.A, p.B) + Vector3.one * reachQ; GridQuery(lo, hi, cand); cand.Sort(); }
+                HeatPiece(p, wMs, windF, windToward, src);
             }
             PartMs[1] = sw.Elapsed.TotalMilliseconds - t0; t0 += PartMs[1];
             if (Snow != null) SnowCover(dt);
@@ -280,6 +273,7 @@ namespace GE.Survival.Fire
                 float life = LifeS(p.Cm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.Cm) * keepW;
                 float side = p.Cm / 100f * p.Len / p.S.Length, snowKgS0 = p.Held ? 0f : snowM2 * side;
                 bool shake = p.Held && !p.WasHeld; p.WasHeld = p.Held;
+                float coolCm = Mathf.Pow(Mathf.Min(p.Cm, s.catchCapCm), 0.6f); // PERF S2: once a piece (was once a segment; same value)
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     var g = p.S[i]; if (g.S == SegState.Ash) continue;
@@ -289,7 +283,6 @@ namespace GE.Survival.Fire
                     float open = 1f - g.Cover, snowKgS = g.Roofed ? 0f : snowKgS0 * open, snowKw = snowKgS * s.snowKjPerKg, coverKw = s.coverKwM2 * side * g.Cover;
                     bool smothered = g.Buried || g.Cover >= s.coverOutShare;
                     if (g.Buried) g.Q = g.QOther = 0f; else { g.Q *= open; g.QOther *= open; }
-                    float wet = g.Wet, rate = Mathf.Max(1e-3f, g.Rate), self = s.selfShare * (g.S == SegState.Burning ? g.Kw / rate : g.Kw), cap = CatchCap(p.Cm, wet), cool = coolW * Mathf.Pow(Mathf.Min(p.Cm, s.catchCapCm), 0.6f);
                     // heat dries the wood first (on the same fast clock as the burning)
                     // DRY-1: wood no flame touches (it cannot catch) dries on the drying clock, dryAwayBoost, from the heat reaching it or,
                     // past the 2 m the heat reaches, the fires' radiant heat out to the drying reach. Wood that can catch keeps dryBoost
@@ -297,6 +290,17 @@ namespace GE.Survival.Fire
                     bool away = g.S == SegState.Cold && !g.CanCatch && g.Wet > s.dryAwayTo;
                     float qa = away && Groups.Count > 0 ? AwayKw(g.At, p.Held, side) * open : 0f;
                     float hj = (away ? Mathf.Max(g.Q, qa) * s.dryAwayBoost : g.Q * s.dryBoost) * s.burnSpeed * dt;
+                    // PERF S2: cold wood with no heat in it, none reaching it and nothing drying it only gathers snow (or soaks, or dries
+                    // under a roof): the rest below leaves it as it is (its heat stays exactly 0), so skip the catch, cooling and state work.
+                    // Same results bit for bit (FastPathSameAsFull); NoFastPath runs the full path for that test.
+                    if (!NoFastPath && g.S == SegState.Cold && g.Heat <= 0f && g.Q == 0f && hj == 0f)
+                    {
+                        if (g.Roofed && g.Wet > s.roofDryTo) g.Water = Mathf.Max(s.roofDryTo * g.Kg, g.Water - s.roofDryPerS * g.Kg * dt);
+                        if (g.Charred && g.Cover > 0.5f) g.Water = Mathf.Max(g.Water, Mathf.Min(g.Water + snowKgS * dt, s.soakMaxWet * g.Kg));
+                        else g.SnowKg = Mathf.Min(g.SnowKg + snowKgS * dt, s.snowCapKgM2 * side);
+                        g.Heat = 0f; p.S[i] = g; continue;
+                    }
+                    float wet = g.Wet, rate = Mathf.Max(1e-3f, g.Rate), self = s.selfShare * (g.S == SegState.Burning ? g.Kw / rate : g.Kw), cap = CatchCap(p.Cm, wet), cool = coolW * coolCm;
                     if (g.SnowKg > 0f && hj > 0f) { float m = Mathf.Min(g.SnowKg, hj / s.meltKjPerKg); g.SnowKg -= m; hj -= m * s.meltKjPerKg; g.Water = Mathf.Max(g.Water, Mathf.Min(g.Water + m * s.meltWetShare, s.soakMaxWet * g.Kg)); }
                     if (g.Water > 0f && hj > 0f) { float dk = Mathf.Min(g.Water, hj / s.dryKjPerKg); g.Water -= dk; g.DryKgS = dk / dt; }
                     else if (g.Roofed && g.S == SegState.Cold && g.Q <= 0f && g.Wet > s.roofDryTo) g.Water = Mathf.Max(s.roofDryTo * g.Kg, g.Water - s.roofDryPerS * g.Kg * dt);
@@ -332,6 +336,94 @@ namespace GE.Survival.Fire
             MakeGroups(); HotSegs = hot.Count;
             StepMs = sw.Elapsed.TotalMilliseconds; PartMs[3] = StepMs - t0; StepGcs = GC.CollectionCount(0) - gc0;
         }
+        // PERF-1: the heat reaching each segment of one piece from the live segments listed (indices into live, in live's order)
+        void HeatPiece(WoodPiece p, float wMs, float windF, Vector2 windToward, List<int> from)
+        {
+            var s = Set;
+            for (int i = 0; i < p.S.Length; i++)
+            {
+                var g = p.S[i]; g.Q = g.QOther = 0f; g.CanCatch = false; if (g.S == SegState.Ash) { p.S[i] = g; continue; }
+                float q = 0f, qo = 0f; bool can = false; SegEnds(p, i, out var b0, out var b1); float side = p.Cm / 100f * p.Len / p.S.Length, along = Mathf.Min(1f, Mathf.Pow(s.alongFullCm / Mathf.Max(0.1f, p.Cm), s.alongPow));
+                foreach (int ix in from)
+                {
+                    var (lp, li) = live[ix];
+                    if (lp == p && li == i) continue; if (lp.Held != p.Held) continue;
+                    var src = lp.S[li]; if ((g.At - src.At).sqrMagnitude > (s.reachM + 0.5f) * (s.reachM + 0.5f)) continue;
+                    SegEnds(lp, li, out var a0, out var a1); Closest(a0, a1, b0, b1, out var ca, out var cb);
+                    var d3 = cb - ca; float dist = d3.magnitude, gap = Mathf.Max(0f, dist - p.R - lp.R);
+                    if (gap > s.reachM) continue;
+                    float up = dist > 1e-4f ? Mathf.Clamp01(d3.y / dist) : 0f, reach = s.flameM * (1f + s.upReach * up);
+                    float wind = 1f; if (windF > 0f && dist > 1e-3f) { var h = new Vector2(d3.x, d3.z); float hm = h.magnitude; if (hm > 1e-3f) wind = Mathf.Max(0.2f, 1f + s.windPush * windF * Vector2.Dot(h / hm, windToward)); }
+                    float touch = s.contactShare / (1f + (gap / reach) * (gap / reach));
+                    if (lp == p || gap <= s.contactGapM * (1f + s.upReach * up) || src.P >= s.throwP) can = true;
+                    float d = Mathf.Max(0.1f, dist), rad = s.radShare * side / (4f * Mathf.PI * d * d);
+                    float add = src.Kw * (touch + rad) * wind; if (lp != p) { q += add; qo += add; } else q += add * along;
+                }
+                float cap = s.takeMaxKw * FireSizeAt(g.At, p.Held, g.S == SegState.Cold ? wMs : Mathf.Min(wMs, s.hotStripMaxMs));
+                g.Q = cap * Tanh(q / cap); g.QOther = cap * Tanh(qo / cap); g.CanCatch = can; p.S[i] = g;
+            }
+        }
+
+        // ---------------- PERF-1: the live-segment grid ----------------
+        [NonSerialized] public bool NoFastPath;              // true: every segment takes the full burn path (the fast-path test)
+        [NonSerialized] public bool OldPass;                 // true: the old all-pairs passes (the equivalence test, A/B runs)
+        readonly List<int> allIdx = new List<int>(), cand = new List<int>();
+        readonly Dictionary<long, List<int>> cells = new Dictionary<long, List<int>>(); readonly List<List<int>> cellPool = new List<List<int>>(); int cellUsed; float cellInv = 1f;
+        static long CellKey(int x, int y, int z) => ((long)(x & 0x1FFFFF) << 42) | ((long)(y & 0x1FFFFF) << 21) | (long)(z & 0x1FFFFF);
+        void GridClear() { cells.Clear(); cellUsed = 0; }
+        void GridAdd(Vector3 at, int ix)
+        {
+            long k = CellKey(Mathf.FloorToInt(at.x * cellInv), Mathf.FloorToInt(at.y * cellInv), Mathf.FloorToInt(at.z * cellInv));
+            if (!cells.TryGetValue(k, out var l)) { if (cellUsed == cellPool.Count) cellPool.Add(new List<int>()); l = cellPool[cellUsed++]; l.Clear(); cells[k] = l; }
+            l.Add(ix);
+        }
+        void GridBuild(float cell) { GridClear(); cellInv = 1f / cell; for (int k = 0; k < live.Count; k++) GridAdd(live[k].p.S[live[k].i].At, k); }
+        // every index in the cells the box touches (a superset of what lies in the box)
+        void GridQuery(Vector3 lo, Vector3 hi, List<int> into, int ring = 0)
+        {
+            int x0 = Mathf.FloorToInt(lo.x * cellInv) - ring, x1 = Mathf.FloorToInt(hi.x * cellInv) + ring, y0 = Mathf.FloorToInt(lo.y * cellInv) - ring, y1 = Mathf.FloorToInt(hi.y * cellInv) + ring, z0 = Mathf.FloorToInt(lo.z * cellInv) - ring, z1 = Mathf.FloorToInt(hi.z * cellInv) + ring;
+            if ((long)(x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > cells.Count) { foreach (var l in cells.Values) into.AddRange(l); return; } // a box bigger than the fire: all of it
+            for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) for (int z = z0; z <= z1; z++) if (cells.TryGetValue(CellKey(x, y, z), out var l)) into.AddRange(l);
+        }
+        // PERF-1: a piece was moved by something outside the model (the rig's physics rest, a throw): it works out its heat on the next
+        // step even when far from any flame (the far-piece skip waits for a move it would otherwise only see by its middle)
+        public void Moved(WoodPiece p) { if (p != null) p.QAt = new Vector3(1e9f, 0f, 0f); }
+
+        // PERF S2: pieces near a stick on the ground plane, for the rig's rest pass (Settle asked every piece about every other piece:
+        // 152 ms a call at 500 trunks). BuildNear files each piece in the 2 m cells its xz box touches; PiecesNear gives each piece
+        // once whose xz box, grown by r, overlaps the stick's (a superset of the pieces within r). Only x and z are filed, so the grid
+        // stays right while pieces only move up or down (Settle); build it again after anything moves a piece sideways or adds one.
+        const float NearCell = 2f;
+        readonly Dictionary<long, List<WoodPiece>> nearCells = new Dictionary<long, List<WoodPiece>>();
+        readonly Stack<List<WoodPiece>> nearPool = new Stack<List<WoodPiece>>();
+        readonly HashSet<WoodPiece> nearSeen = new HashSet<WoodPiece>();
+        float nearPad;
+        public void BuildNear()
+        {
+            foreach (var l in nearCells.Values) { l.Clear(); nearPool.Push(l); }
+            nearCells.Clear(); nearPad = 0f;
+            foreach (var p in Pieces)
+            {
+                nearPad = Mathf.Max(nearPad, p.R);
+                int x0 = Mathf.FloorToInt(Mathf.Min(p.A.x, p.B.x) / NearCell), x1 = Mathf.FloorToInt(Mathf.Max(p.A.x, p.B.x) / NearCell);
+                int z0 = Mathf.FloorToInt(Mathf.Min(p.A.z, p.B.z) / NearCell), z1 = Mathf.FloorToInt(Mathf.Max(p.A.z, p.B.z) / NearCell);
+                for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++)
+                {
+                    long k = CellKey(x, 0, z);
+                    if (!nearCells.TryGetValue(k, out var l)) { l = nearPool.Count > 0 ? nearPool.Pop() : new List<WoodPiece>(); nearCells[k] = l; }
+                    l.Add(p);
+                }
+            }
+        }
+        public void PiecesNear(Vector3 a, Vector3 b, float r, List<WoodPiece> into)
+        {
+            into.Clear(); nearSeen.Clear(); float g = r + nearPad;
+            int x0 = Mathf.FloorToInt((Mathf.Min(a.x, b.x) - g) / NearCell), x1 = Mathf.FloorToInt((Mathf.Max(a.x, b.x) + g) / NearCell);
+            int z0 = Mathf.FloorToInt((Mathf.Min(a.z, b.z) - g) / NearCell), z1 = Mathf.FloorToInt((Mathf.Max(a.z, b.z) + g) / NearCell);
+            for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++)
+                if (nearCells.TryGetValue(CellKey(x, 0, z), out var l)) foreach (var p in l) if (nearSeen.Add(p)) into.Add(p);
+        }
+
         // FIRE step 4: the snow on the fire. The one grid piles up round and over the wood as it falls and drifts; each hot segment
         // melts the snow at its place with the share of its output that goes down (all of it once the snow covers it), and a covered
         // one soaks up part of what it melts. Cover = how far the snow surface stands up its side; over its top it is buried
@@ -398,14 +490,37 @@ namespace GE.Survival.Fire
         {
             Groups.Clear(); hot.Clear(); parent.Clear();
             foreach (var p in Pieces) { for (int i = 0; i < p.S.Length; i++) if (p.S[i].Kw > 0f && p.S[i].S != SegState.Ash) { hot.Add((p, i)); parent.Add(parent.Count); } }
-            for (int a = 0; a < hot.Count; a++)
-                for (int b = a + 1; b < hot.Count; b++)
+            if (OldPass)
+            {
+                for (int a = 0; a < hot.Count; a++)
+                    for (int b = a + 1; b < hot.Count; b++)
+                    {
+                        if (hot[a].p == hot[b].p) { parent[Find(a)] = Find(b); continue; }
+                        if (hot[a].p.Held != hot[b].p.Held) continue;
+                        float gap = Vector3.Distance(hot[a].p.S[hot[a].i].At, hot[b].p.S[hot[b].i].At) - hot[a].p.R - hot[b].p.R;
+                        if (gap < Set.groupM) parent[Find(a)] = Find(b);
+                    }
+            }
+            else
+            {
+                // PERF-1: the same joins on a grid. A piece's hot segments sit together in the list: each joins the one before (the same
+                // partition as joining every pair of them); other pieces only within groupM + both radii, so cells of groupM + 2 x the
+                // thickest radius hold every pair that can join. The groups come out the same (only the roots' numbers differ)
+                float maxR = 0f; foreach (var h in hot) maxR = Mathf.Max(maxR, h.p.R);
+                for (int a = 1; a < hot.Count; a++) if (hot[a].p == hot[a - 1].p) parent[Find(a)] = Find(a - 1);
+                GridClear(); cellInv = 1f / Mathf.Max(0.05f, Set.groupM + 2f * maxR + 1e-3f);
+                for (int a = 0; a < hot.Count; a++) GridAdd(hot[a].p.S[hot[a].i].At, a);
+                for (int a = 0; a < hot.Count; a++)
                 {
-                    if (hot[a].p == hot[b].p) { parent[Find(a)] = Find(b); continue; }
-                    if (hot[a].p.Held != hot[b].p.Held) continue;
-                    float gap = Vector3.Distance(hot[a].p.S[hot[a].i].At, hot[b].p.S[hot[b].i].At) - hot[a].p.R - hot[b].p.R;
-                    if (gap < Set.groupM) parent[Find(a)] = Find(b);
+                    var pa = hot[a].p; var at = pa.S[hot[a].i].At; cand.Clear(); GridQuery(at, at, cand, 1);
+                    foreach (int b in cand)
+                    {
+                        if (b <= a || hot[b].p == pa || hot[b].p.Held != pa.Held) continue;
+                        float gap = Vector3.Distance(at, hot[b].p.S[hot[b].i].At) - pa.R - hot[b].p.R;
+                        if (gap < Set.groupM) parent[Find(a)] = Find(b);
+                    }
                 }
+            }
             byRoot.Clear(); int used = 0;
             for (int a = 0; a < hot.Count; a++)
             {

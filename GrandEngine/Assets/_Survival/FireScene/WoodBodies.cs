@@ -158,6 +158,8 @@ namespace GE.Survival.FireScene
         {
             var up = b.Rb.rotation * Vector3.up; var at = b.Rb.position; float h = b.P.Len * 0.5f;
             b.P.A = at - up * h; b.P.B = at + up * h; b.P.Layout();
+            // PERF-1 (Coder 3): the model works out this piece's heat again on its next step (the rest moved it, maybe under 5 cm)
+            w?.Moved(b.P);
         }
         void Freeze(WoodBody b)
         {
