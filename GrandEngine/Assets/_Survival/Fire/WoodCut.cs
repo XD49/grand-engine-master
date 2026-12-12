@@ -14,6 +14,7 @@ namespace GE.Survival.Fire
     public sealed class WoodCutSettings
     {
         [Tooltip("CUT-1 Lead: every swing count below is this x the sketch's (2 = doubled)")] public float swingScale = 2f;
+        [Tooltip("CUT-1b director 12-12: every cut needed (fell, cut, split) x this on top, thin one-swing cuts too; change it live")] public float workMul = 2f;
         [Tooltip("Swings to fell a tree fullDiaM thick (by its cross-section: (dia / fullDiaM)^2), before swingScale")] public float fellSwings = 6f;
         [Tooltip("Never fewer than this to fell (a thin pole), swings")] [Min(1)] public int fellMin = 2;
         [Tooltip("Swings per cut through fullDiaM or thicker, before swingScale (between oneSwingDiaM and this: scaled from 1)")] public float cutSwings = 4f;
@@ -42,11 +43,12 @@ namespace GE.Survival.Fire
 
     public static class WoodCut
     {
-        static int Scaled(WoodCutSettings s, float n) => Mathf.Max(1, Mathf.RoundToInt(n * s.swingScale));
-        public static int FellSwings(WoodCutSettings s, float diaM) { float k = diaM / s.fullDiaM; return Mathf.Max(s.fellMin, Mathf.RoundToInt(s.swingScale * s.fellSwings * k * k)); }
+        static float Work(WoodCutSettings s) => Mathf.Max(0.01f, s.workMul);
+        static int Scaled(WoodCutSettings s, float n) => Mathf.Max(1, Mathf.RoundToInt(n * s.swingScale * Work(s)));
+        public static int FellSwings(WoodCutSettings s, float diaM) { float k = diaM / s.fullDiaM; return Mathf.Max(Mathf.Max(1, Mathf.RoundToInt(s.fellMin * Work(s))), Mathf.RoundToInt(s.swingScale * s.fellSwings * k * k * Work(s))); }
         public static int CutSwings(WoodCutSettings s, float diaM)
         {
-            if (diaM < s.oneSwingDiaM) return 1;
+            if (diaM < s.oneSwingDiaM) return Mathf.Max(1, Mathf.RoundToInt(Work(s)));
             if (diaM >= s.fullDiaM) return Scaled(s, s.cutSwings);
             return Scaled(s, Mathf.Lerp(1f, s.cutSwings, (diaM - s.oneSwingDiaM) / Mathf.Max(1e-4f, s.fullDiaM - s.oneSwingDiaM)));
         }

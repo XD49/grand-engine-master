@@ -47,6 +47,9 @@ namespace GE.Survival.Dig2
         public bool HasAimOverride; public Vector3 AimOverride;
         // CUT-1: the axe's strike (tool 5): the impact point goes here; true = it hit wood. Unset or false: the swing only misses
         public System.Func<Vector3, bool> AxeHit;
+        // CUT-1b: the wood the axe is on (the wood scene's held target, where its guide line shows), or null. While it is set the
+        // axe swings at it with the crosshair anywhere; AxeTimeMul slows the axe's whole swing (the director's 1.5)
+        public System.Func<Vector3?> AxeTarget; public float AxeTimeMul = 1f;
         public float Soil, SnowMoved;
         public int Swings, Strikes;
         public bool HasAim, AimInReach; public Vector3 AimPoint;
@@ -365,7 +368,7 @@ namespace GE.Survival.Dig2
         void Timing(Dig2Tool t, out float up, out float strike, out float back)
         {
             var f = settings.feel;
-            if (t == Dig2Tool.Axe) { up = f.axeWindUp; strike = f.axeStrike; back = f.axeRecover; }
+            if (t == Dig2Tool.Axe) { float k = Mathf.Max(0.05f, AxeTimeMul); up = f.axeWindUp * k; strike = f.axeStrike * k; back = f.axeRecover * k; }
             else if (t == Dig2Tool.Pick) { up = f.pickWindUp; strike = f.pickStrike; back = f.pickRecover; }
             else if (t == Dig2Tool.Shovel) { up = f.shovelWindUp; strike = f.shovelStrike; back = f.shovelRecover; }
             else { up = f.shapeWindUp; strike = f.shapeStrike; back = f.shapeRecover; }
@@ -379,7 +382,8 @@ namespace GE.Survival.Dig2
             if (swingT < 0f)
             {
                 if (!Hold) return;
-                if (!HasAim || !AimInReach) { if (HasAim) Say("too far"); return; }
+                bool onWood = Tool == Dig2Tool.Axe && AxeTarget?.Invoke() != null;
+                if (!onWood && (!HasAim || !AimInReach)) { if (HasAim) Say("too far"); return; }
                 swingT = 0f; struck = false; swingTool = Tool; Swings++;
             }
             FaceAim();
@@ -392,8 +396,9 @@ namespace GE.Survival.Dig2
         // the body turns to the crosshair as it is NOW (S0-DIG-3: the player turns with the mouse during the swing)
         void FaceAim()
         {
-            if (!HasAim) return;
-            var to = AimPoint - player.transform.position; to.y = 0f;
+            var wood = swingTool == Dig2Tool.Axe ? AxeTarget?.Invoke() : null;
+            if (!HasAim && wood == null) return;
+            var to = (wood ?? AimPoint) - player.transform.position; to.y = 0f;
             if (to.sqrMagnitude > 0.01f) player.transform.rotation = Quaternion.RotateTowards(player.transform.rotation, Quaternion.LookRotation(to), settings.feel.faceTurnDeg * Time.deltaTime);
         }
         Vector2 CameraRight() { var r = valley.Camera.transform.right; var v = new Vector2(r.x, r.z); return v.sqrMagnitude < 1e-4f ? Vector2.right : v.normalized; }
@@ -402,6 +407,7 @@ namespace GE.Survival.Dig2
         // the hit point is the crosshair at the impact, not at the click
         void Strike()
         {
+            if (swingTool == Dig2Tool.Axe && AxeTarget?.Invoke() is Vector3 wood) { LastImpact = wood; Strikes++; if (AxeHit == null || !AxeHit(wood)) Say("the axe bites only wood: aim at a tree, a trunk or a round"); return; }
             if (!Dig2Rules.ImpactPoint(Chest, HasAim, AimPoint, settings.feel.reach, out var at)) { Say("nothing in reach: the swing misses"); return; }
             LastImpact = at; var at2 = new Vector2(at.x, at.z);
             if (swingTool == Dig2Tool.Axe) { Strikes++; if (AxeHit == null || !AxeHit(at)) Say("the axe bites only wood: aim at a tree, a trunk or a round"); return; }

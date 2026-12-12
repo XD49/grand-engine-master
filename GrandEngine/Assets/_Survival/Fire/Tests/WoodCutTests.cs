@@ -7,7 +7,21 @@ namespace GE.Survival.Fire.Tests
     // CUT-1: the swing counts and what a tree gives (density 500, swings doubled)
     public class WoodCutTests
     {
-        static readonly WoodCutSettings S = new WoodCutSettings();
+        // the CUT-1 sketch numbers (workMul 1); CUT-1b's x2 is checked on its own below
+        static readonly WoodCutSettings S = new WoodCutSettings { workMul = 1f };
+
+        [Test]
+        public void WorkMulDoublesEveryCutThinOnesToo()
+        {
+            var x2 = new WoodCutSettings { workMul = 2f };
+            Assert.That(WoodCut.FellSwings(x2, 0.40f), Is.EqualTo(2 * WoodCut.FellSwings(S, 0.40f)));
+            Assert.That(WoodCut.FellSwings(x2, 0.07f), Is.EqualTo(4), "a pole: fellMin x2");
+            Assert.That(WoodCut.CutSwings(x2, 0.10f), Is.EqualTo(2), "a thin cut: one swing x2");
+            Assert.That(WoodCut.CutSwings(x2, 0.40f), Is.EqualTo(16));
+            Assert.That(WoodCut.SplitSwings(x2, 0.40f), Is.EqualTo(18));
+            var a = WoodCut.Totals(S, 40f, 10f, 6.75f); var b = WoodCut.Totals(x2, 40f, 10f, 6.75f);
+            Assert.That(b.All, Is.InRange(2 * a.All - 4, 2 * a.All + 4));
+        }
 
         [Test]
         public void AThick40cmTreeIsAbout180SwingsInAll()

@@ -16,7 +16,7 @@ namespace GE.Survival.FireScene.EditorTools
     //   unity command --project-path . script eval "GE.Survival.FireScene.EditorTools.WoodCutGate.Run(); 1"
     public static class WoodCutGate
     {
-        const string Dir = "../reports/playtest/2026-12-12_cut1/";
+        static readonly string Dir = System.Environment.GetEnvironmentVariable("PROBE_OUT") ?? "../reports/playtest/2026-12-12_cut1/";
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running; static double t0; static int errors;
         static readonly List<string> results = new List<string>(); static string still; static Grabber grab;
         static OneRig O => Object.FindAnyObjectByType<OneRig>();
@@ -51,7 +51,7 @@ namespace GE.Survival.FireScene.EditorTools
             catch (System.Exception e) { Debug.LogException(e); Done("exception"); }
         }
         static IEnumerator Frames(int n) { int f = Time.frameCount + n; while (Time.frameCount < f) yield return null; }
-        static IEnumerator Shot(string name) { yield return Frames(3); still = name; while (still != null) yield return null; Log($"still {name}"); }
+        static IEnumerator Shot(string name) { if (Application.isBatchMode) { Log($"still {name} skipped (batch: no screen)"); yield break; } yield return Frames(3); still = name; while (still != null && !Application.isBatchMode) yield return null; still = null; Log($"still {name}"); }
         static void EndOfFrame()
         {
             if (!running || still == null || !Application.isPlaying) return;
@@ -73,6 +73,7 @@ namespace GE.Survival.FireScene.EditorTools
         }
         // the axe held down on what the gate names until `done` (or the swing budget runs out); swings and game seconds
         static int swings; static float secs;
+        sealed class StandInGuide : ICutGuide { public void Needed(Vector3 near, float radiusM, List<NeededPiece> into) { if (into.Count == 0) into.Add(new NeededPiece(1.4f, 4f)); } }
         static IEnumerator Chop(WoodAxe axe, System.Func<bool> done, System.Func<Vector3> aim, int budget, System.Action<int, float> took = null)
         {
             var d = O.Dig; d.UseInput = false; d.SelectTool(Dig2Tool.Axe); int s0 = d.Swings; float g0 = Time.time;
@@ -90,7 +91,7 @@ namespace GE.Survival.FireScene.EditorTools
             if (!grab) grab = rig.gameObject.AddComponent<Grabber>();
             WoodAxe axe = null; give = Time.realtimeSinceStartup + 20f; while ((axe = rig.GetComponent<WoodAxe>()) == null || axe.Trees.Count == 0) { if (Time.realtimeSinceStartup > give) { Log("STUCK no axe stand"); yield break; } yield return null; }
             Time.captureDeltaTime = 1f / 30f; var feel = o.Dig.Settings.feel;
-            Log($"stand: {axe.Trees.Count} trees ({axe.Trees.FindAll(t => t.Name == "pole").Count} poles, {axe.Trees.FindAll(t => t.Name == "snag").Count} snags, {axe.Trees.FindAll(t => t.Name == "thick").Count} thick); axe swing {feel.axeWindUp + feel.axeStrike + feel.axeRecover:0.00} s");
+            Log($"stand: {axe.Trees.Count} trees ({axe.Trees.FindAll(t => t.Name == "pole").Count} poles, {axe.Trees.FindAll(t => t.Name == "snag").Count} snags, {axe.Trees.FindAll(t => t.Name == "thick").Count} thick); axe swing {o.Dig.SwingSeconds(Dig2Tool.Axe):0.00} s");
             var c = rig.CampAt;
             yield return Stand(c - Flat(rig.StoreAt - c).normalized * 2f, c + Flat(c - rig.StoreAt).normalized * 10f, 8f); yield return Shot("cut_00_stand");
 
@@ -100,15 +101,20 @@ namespace GE.Survival.FireScene.EditorTools
             var toPole = Flat(pole.At - c).normalized; var side = Vector3.Cross(Vector3.up, toPole);
             yield return Stand(pole.At - toPole * 1.0f, pole.At, 12f); yield return Shot("cut_01_pole_standing");
             int fallN = 0; float fallS = 0f; axe.GateTree = pole; int felled0 = axe.Felled;
-            yield return Chop(axe, () => pole.Falling || axe.Felled > felled0, () => pole.At + Vector3.up * 0.6f, 20, (n, s) => { fallN = n; fallS = s; });
+            yield return Chop(axe, () => pole.Falling || axe.Felled > felled0, () => pole.At + Vector3.up * 0.6f, 60, (n, s) => { fallN = n; fallS = s; });
             give = Time.realtimeSinceStartup + 20f; while (axe.Felled == felled0 && Time.realtimeSinceStartup < give) yield return null;
             var stem = axe.LastStem; if (stem == null) { Log("STUCK the pole did not fall"); yield break; }
             Log($"POLE {pole.ButtCm:0} cm x {pole.H:0.0} m: felled in {fallN} swings, {fallS:0.0} s; stem {stem.Len:0.00} m {stem.Kg:0.0} kg ({stem.Kind}); pieces now {rig.W.Pieces.Count}");
             yield return Stand(stem.Mid - side * 1.6f - toPole * 0.5f, stem.Mid, 22f); yield return Shot("cut_02_pole_down");
             int cutN = 0; float cutS = 0f; axe.GateTarget = stem; int r0 = axe.RoundsOff;
             yield return Stand(stem.Mid - side * 1.0f, stem.Mid, 25f);
+            // CUT-1b guide leg: a stand-in ghost near needs one 1.4 m piece at least 4 cm thick: the ring starts there and shows it
+            var guide = new StandInGuide(); WoodAxe.Guides.Add(guide); yield return Frames(3);
+            { var st0 = axe.Stems.TryGetValue(stem.Id, out var s0) ? s0 : new Stem { ButtCm = stem.Cm, TopCm = stem.Cm, Len = stem.Len }; float gm = axe.CutM(stem, st0, out bool gneed); Log($"GUIDE a ghost near needs 1.4 m: the ring starts at {gm:0.00} m from the butt, shown as needed: {gneed}"); }
+            int idBefore = 0; foreach (var q in rig.W.Pieces) idBefore = Mathf.Max(idBefore, q.Id);
             yield return Chop(axe, () => axe.GateTarget == null || WoodCut.NextCutM(axe.Cut, axe.Stems.TryGetValue(axe.GateTarget.Id, out var st) ? st : new Stem { ButtCm = axe.GateTarget.Cm, TopCm = axe.GateTarget.Cm, Len = axe.GateTarget.Len }) < 0f,
-                () => axe.GateTarget != null ? axe.GateTarget.A + (axe.GateTarget.B - axe.GateTarget.A).normalized * 0.5f : stem.Mid, 20, (n, s) => { cutN = n; cutS = s; });
+                () => axe.GateTarget != null ? axe.GateTarget.A + (axe.GateTarget.B - axe.GateTarget.A).normalized * 0.5f : stem.Mid, 60, (n, s) => { cutN = n; cutS = s; });
+            WoodAxe.Guides.Remove(guide); { var lens = new System.Text.StringBuilder(); foreach (var q in rig.W.Pieces) if (q.Id > idBefore) lens.Append($"{q.Len:0.00} ({q.Kind}) "); Log($"GUIDE pieces from the pole cut, m: {lens}"); }
             Log($"POLE cut: {axe.RoundsOff - r0} lengths in {cutN} swings, {cutS:0.0} s; the pole in all {fallN + cutN} swings, {fallS + cutS:0.0} s");
             yield return Shot("cut_03_pole_lengths");
             axe.GateTarget = null;
@@ -122,11 +128,11 @@ namespace GE.Survival.FireScene.EditorTools
             float kg0 = 0f; foreach (var p in rig.W.Pieces) kg0 += p.Kg;
             int bigFell = 0; float bigFellS = 0f; axe.GateTree = big; felled0 = axe.Felled; bool fallShot = false;
             var d0 = o.Dig; d0.UseInput = false; d0.SelectTool(Dig2Tool.Axe); int sw0 = d0.Swings; float tg0 = Time.time;
-            while (axe.Felled == felled0 && d0.Swings - sw0 < 40)
+            while (axe.Felled == felled0 && d0.Swings - sw0 < 120)
             {
                 d0.HasAimOverride = true; d0.AimOverride = big.At + Vector3.up * 0.6f; d0.Hold = !big.Falling; yield return null;
-                if (big.Swings == big.Need / 2 && !fallShot && !d0.Throwing) { fallShot = true; var cam = o.Valley.Camera; cam.Yaw = YawTo(o.Valley.Player.transform.position, big.At) + 55f; cam.Pitch = 22f; still = "cut_05_thick_notch"; while (still != null) yield return null; }
-                if (big.Falling && big.FallT > 0.9f && still == null && !results.Contains("still cut_06_thick_falling")) { var cam = o.Valley.Camera; cam.Yaw = YawTo(o.Valley.Player.transform.position, big.At) + 50f; still = "cut_06_thick_falling"; while (still != null) yield return null; Log("still cut_06_thick_falling"); }
+                if (big.Swings == big.Need / 2 && !fallShot && !d0.Throwing) { fallShot = true; var cam = o.Valley.Camera; cam.Yaw = YawTo(o.Valley.Player.transform.position, big.At) + 55f; cam.Pitch = 22f; still = "cut_05_thick_notch"; while (still != null && !Application.isBatchMode) yield return null; still = null; }
+                if (big.Falling && big.FallT > 0.9f && still == null && !results.Contains("still cut_06_thick_falling")) { var cam = o.Valley.Camera; cam.Yaw = YawTo(o.Valley.Player.transform.position, big.At) + 50f; still = "cut_06_thick_falling"; while (still != null && !Application.isBatchMode) yield return null; still = null; Log("still cut_06_thick_falling"); }
             }
             d0.Hold = false; yield return Frames(30); d0.HasAimOverride = false; bigFell = d0.Swings - sw0; bigFellS = Time.time - tg0; swings += bigFell; secs += bigFellS;
             var bstem = axe.LastStem; if (bstem == null || axe.Felled == felled0) { Log("STUCK the thick tree did not fall"); yield break; }
@@ -148,7 +154,7 @@ namespace GE.Survival.FireScene.EditorTools
                     ringShot = true; yield return Chop(axe, () => axe.Progress.TryGetValue(gt.Id, out var pg) && pg >= 4, () => cutAt + Vector3.up * gt.R, 6, (n, s) => { bigCut += n; bigCutS += s; });
                     yield return Shot("cut_08_ring_half");
                 }
-                yield return Chop(axe, () => axe.RoundsOff > before, () => cutAt + Vector3.up * gt.R, 12, (n, s) => { bigCut += n; bigCutS += s; });
+                yield return Chop(axe, () => axe.RoundsOff > before, () => cutAt + Vector3.up * gt.R, 40, (n, s) => { bigCut += n; bigCutS += s; });
                 if (axe.RoundsOff == before) { Log($"STUCK a cut did not go through at {m:0.00} m"); break; }
             }
             int rounds = axe.RoundsOff - r0; float roundKg = 0f; foreach (var p in axe.RoundsCut) roundKg += p.Kg;
@@ -162,7 +168,7 @@ namespace GE.Survival.FireScene.EditorTools
                 yield return Stand(rd.Mid - bs * 1.0f, rd.Mid, 35f);
                 if (axe.Splits == split0) yield return Shot("cut_09b_split_line");
                 int before = axe.Splits;
-                if (axe.Splits == split0) { yield return Chop(axe, () => axe.Progress.TryGetValue(rd.Id, out var pg) && pg >= 2 || axe.Splits > before, () => rd.Mid + Vector3.up * rd.R, 4, (n, s) => { bigSplit += n; bigSplitS += s; }); yield return Shot("cut_09c_split_half"); } yield return Chop(axe, () => axe.Splits > before, () => rd.Mid + Vector3.up * rd.R, 14, (n, s) => { bigSplit += n; bigSplitS += s; });
+                if (axe.Splits == split0) { yield return Chop(axe, () => axe.Progress.TryGetValue(rd.Id, out var pg) && pg >= 2 || axe.Splits > before, () => rd.Mid + Vector3.up * rd.R, 4, (n, s) => { bigSplit += n; bigSplitS += s; }); yield return Shot("cut_09c_split_half"); } yield return Chop(axe, () => axe.Splits > before, () => rd.Mid + Vector3.up * rd.R, 40, (n, s) => { bigSplit += n; bigSplitS += s; });
             }
             axe.GateTarget = null; float logKg = 0f; for (int i = logs0; i < axe.LogsMade.Count; i++) logKg += axe.LogsMade[i].Kg;
             Log($"THICK split: {axe.Splits - split0} rounds into {axe.LogsMade.Count - logs0} logs ({logKg:0} kg, {(axe.LogsMade.Count > logs0 ? logKg / (axe.LogsMade.Count - logs0) : 0f):0.0} kg each) in {bigSplit} swings, {bigSplitS:0.0} s");

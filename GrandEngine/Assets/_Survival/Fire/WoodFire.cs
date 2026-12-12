@@ -164,7 +164,7 @@ namespace GE.Survival.Fire
         public float AwayKw(Vector3 at, bool held, float side)
         {
             float q = 0f, k = Set.radShare / (4f * Mathf.PI);
-            foreach (var g in Groups) { if (g.Held != held || g.Kw <= 0f) continue; float d = Mathf.Max(0.1f, Vector3.Distance(at, g.At)), f = k * g.Kw / (d * d); if (f >= Set.dryMinKwM2) q += f * side; }
+            foreach (var g in Groups) { if ((g.Held != held && !held) || g.Kw <= 0f) continue; float d = Mathf.Max(0.1f, Vector3.Distance(at, g.At)), f = k * g.Kw / (d * d); if (f >= Set.dryMinKwM2) q += f * side; }
             return q;
         }
         // DRY-1: how far a fire of this many kW dries wood, m
@@ -236,14 +236,15 @@ namespace GE.Survival.Fire
                 }
             }
             PartMs[0] = sw.Elapsed.TotalMilliseconds; t0 = PartMs[0]; LiveSegs = live.Count;
-            // 2: the heat reaching each (only from what gives off; held pieces neither give to nor take from the pile). The heat a piece
+            // 2: the heat reaching each (only from what gives off). HELD-CATCH (director 12-13): a held piece takes heat from the pile
+            // like a lying one (hold a stick into the fire and its end catches), the pile still takes none from a held torch. The heat a piece
             // can take is capped by the size of the fire it sits in (last step's fires); pieces far from any flame redo it every few steps
             pk = -1;
             foreach (var p in Pieces)
             {
                 float wMs = pw[++pk], windF = Mathf.Clamp01(wMs / 8f);
                 if (live.Count == 0) { for (int i = 0; i < p.S.Length; i++) { var z = p.S[i]; z.Q = z.QOther = 0f; p.S[i] = z; } p.QAt = new Vector3(1e9f, 0f, 0f); continue; }
-                var mid = p.Mid; float near = 1e9f; foreach (var (lp, li) in live) if (lp.Held == p.Held) near = Mathf.Min(near, (lp.S[li].At - mid).sqrMagnitude);
+                var mid = p.Mid; float near = 1e9f; foreach (var (lp, li) in live) if (lp.Held == p.Held || p.Held) near = Mathf.Min(near, (lp.S[li].At - mid).sqrMagnitude);
                 bool far = Mathf.Sqrt(near) - p.Len * 0.5f - 0.35f > 0.5f, moved = (mid - p.QAt).sqrMagnitude > 0.0025f;
                 if (far && !moved && s.farEvery > 1 && (stepN + p.Id) % s.farEvery != 0) continue;
                 p.QAt = mid;
@@ -253,7 +254,7 @@ namespace GE.Survival.Fire
                     float q = 0f, qo = 0f; bool can = false; SegEnds(p, i, out var b0, out var b1); float side = p.Cm / 100f * p.Len / p.S.Length, along = Mathf.Min(1f, Mathf.Pow(s.alongFullCm / Mathf.Max(0.1f, p.Cm), s.alongPow));
                     foreach (var (lp, li) in live)
                     {
-                        if (lp == p && li == i) continue; if (lp.Held != p.Held) continue;
+                        if (lp == p && li == i) continue; if (lp.Held != p.Held && !p.Held) continue;
                         var src = lp.S[li]; if ((g.At - src.At).sqrMagnitude > (s.reachM + 0.5f) * (s.reachM + 0.5f)) continue;
                         SegEnds(lp, li, out var a0, out var a1); Closest(a0, a1, b0, b1, out var ca, out var cb);
                         var d3 = cb - ca; float dist = d3.magnitude, gap = Mathf.Max(0f, dist - p.R - lp.R);
@@ -364,7 +365,7 @@ namespace GE.Survival.Fire
         float FireSizeAt(Vector3 at, bool held, float windMs)
         {
             WoodGroup best = null; float bd = 0.4f;
-            foreach (var g in Groups) { if (g.Held != held) continue; float d = Vector3.Distance(at, g.At) - g.Radius; if (d < bd) { bd = d; best = g; } }
+            foreach (var g in Groups) { if (g.Held != held && !held) continue; float d = Vector3.Distance(at, g.At) - g.Radius; if (d < bd) { bd = d; best = g; } }
             return best == null ? 1f : SizeFactor(best.Kw - best.EmberKw * (1f - Set.emberSizeShare), windMs);
         }
 
