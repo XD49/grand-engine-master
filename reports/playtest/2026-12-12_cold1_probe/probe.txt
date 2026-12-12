@@ -1,0 +1,45 @@
+machine: NVIDIA GeForce RTX 3060 Laptop GPU (Direct3D12, Direct3D 12 [level 12.2]); quality PC; pipeline PC_RPAsset
+shot plain_100: teal 0% of the frame; px(480,120) RGBA(0.545, 0.365, 0.376, 1.000) px(150,300) RGBA(0.192, 0.239, 0.353, 1.000)
+shot plain_018: teal 0% of the frame; px(480,120) RGBA(0.467, 0.388, 0.396, 1.000) px(150,300) RGBA(0.224, 0.243, 0.294, 1.000)
+shot look_100: teal 0% of the frame; px(480,120) RGBA(0.824, 0.808, 0.490, 1.000) px(150,300) RGBA(0.075, 0.106, 0.129, 1.000)
+look100 light 'Flashlight (look test)' Spot on False I 39.006 R 32 col RGBA(1.000, 0.985, 0.950, 1.000) sh None layers 1 at (2.21, 1.64, 31.35) 
+look100 light 'Rim (look test)' Point on True I 0 R 2.6 col RGBA(0.940, 0.671, 0.530, 1.383) sh None layers 2 at (1.39, 1.89, 30.96) 
+look100 light 'Sun' Directional on True I 0.023 R 10 col RGBA(0.620, 0.720, 0.780, 1.000) sh Soft layers 1 at (0.00, 0.00, 0.00) 
+look100 light 'Firelight' Point on True I 20.058 R 14.12 col RGBA(1.000, 0.518, 0.216, 1.000) sh Soft layers 1 at (-0.72, 1.04, 32.00) 
+look100 light 'Lighthouse (look test)' Spot on True I 2500 R 90 col RGBA(1.000, 0.985, 0.950, 1.000) sh None layers 1 at (-23.03, 9.93, 25.42) 
+look100 fog True ExponentialSquared d 0.05 col RGBA(0.205, 0.236, 0.257, 1.000) amb Flat RGBA(0.009, 0.012, 0.014, 1.000) sky none refl Skybox
+shot look_018: teal 0% of the frame; px(480,120) RGBA(0.792, 0.776, 0.667, 1.000) px(150,300) RGBA(0.090, 0.102, 0.110, 1.000)
+look018 light 'Flashlight (look test)' Spot on False I 39.006 R 32 col RGBA(1.000, 0.985, 0.950, 1.000) sh None layers 1 at (2.21, 1.64, 31.35) 
+look018 light 'Rim (look test)' Point on True I 0 R 2.6 col RGBA(0.940, 0.671, 0.530, 1.445) sh None layers 2 at (1.39, 1.89, 30.96) 
+look018 light 'Sun' Directional on True I 0.023 R 10 col RGBA(0.620, 0.720, 0.780, 1.000) sh Soft layers 1 at (0.00, 0.00, 0.00) 
+look018 light 'Firelight' Point on True I 17.264 R 14.1 col RGBA(1.000, 0.518, 0.216, 1.000) sh Soft layers 1 at (-0.72, 1.04, 32.00) 
+look018 light 'Lighthouse (look test)' Spot on True I 2500 R 90 col RGBA(1.000, 0.985, 0.950, 1.000) sh None layers 1 at (-23.03, 9.93, 25.42) 
+look018 fog True ExponentialSquared d 0.05 col RGBA(0.205, 0.236, 0.257, 1.000) amb Flat RGBA(0.009, 0.012, 0.014, 1.000) sky none refl Skybox
+shot v0_look_all_on: teal 0% of the frame; px(480,120) RGBA(0.824, 0.796, 0.471, 1.000) px(150,300) RGBA(0.075, 0.106, 0.129, 1.000)
+shot v_no_lamp_shadows: teal 0% of the frame; px(480,120) RGBA(0.820, 0.824, 0.651, 1.000) px(150,300) RGBA(0.075, 0.106, 0.129, 1.000)
+shot v_no_lighthouse: teal 0% of the frame; px(480,120) RGBA(0.824, 0.788, 0.459, 1.000) px(150,300) RGBA(0.075, 0.106, 0.129, 1.000)
+shot v_no_lit_smoke: teal 0% of the frame; px(480,120) RGBA(0.824, 0.784, 0.455, 1.000) px(150,300) RGBA(0.157, 0.188, 0.208, 1.000)
+shot v_no_lit_flakes: teal 0% of the frame; px(480,120) RGBA(0.824, 0.792, 0.467, 1.000) px(150,300) RGBA(0.075, 0.106, 0.129, 1.000)
+shot v_no_big_lamps: teal 0% of the frame; px(480,120) RGBA(0.549, 0.255, 0.102, 1.000) px(150,300) RGBA(0.075, 0.106, 0.129, 1.000)
+shot v_no_rim: teal 0% of the frame; px(480,120) RGBA(0.824, 0.784, 0.455, 1.000) px(150,300) RGBA(0.075, 0.106, 0.129, 1.000)
+shot v_no_halos_beams: teal 0% of the frame; px(480,120) RGBA(0.824, 0.780, 0.451, 1.000) px(150,300) RGBA(0.075, 0.106, 0.129, 1.000)
+shot v_no_particles: teal 0% of the frame; px(480,120) RGBA(0.824, 0.804, 0.482, 1.000) px(150,300) RGBA(0.075, 0.106, 0.129, 1.000)
+shot v_no_post_volumes: teal 0% of the frame; px(480,120) RGBA(0.816, 0.776, 0.431, 1.000) px(150,300) RGBA(0.200, 0.227, 0.247, 1.000)
+shot v_no_cold_volume: teal 0% of the frame; px(480,120) RGBA(0.824, 0.804, 0.478, 1.000) px(150,300) RGBA(0.075, 0.106, 0.129, 1.000)
+shot v_fog_off: teal 0% of the frame; px(480,120) RGBA(0.824, 0.792, 0.467, 1.000) px(150,300) RGBA(0.075, 0.106, 0.129, 1.000)
+shot day_018: teal 0% of the frame; px(480,120) RGBA(0.376, 0.365, 0.369, 1.000) px(150,300) RGBA(0.549, 0.553, 0.561, 1.000)
+shot look_018_iceA: teal 0% of the frame; px(480,120) RGBA(0.800, 0.792, 0.682, 1.000) px(150,300) RGBA(0.090, 0.102, 0.110, 1.000)
+iceA light 'Flashlight (look test)' Spot on False I 39.006 R 32 col RGBA(1.000, 0.985, 0.950, 1.000) sh None layers 1 at (2.21, 1.64, 31.35) 
+iceA light 'Rim (look test)' Point on True I 0 R 2.6 col RGBA(0.940, 0.671, 0.530, 1.404) sh None layers 2 at (1.39, 1.89, 30.96) 
+iceA light 'Sun' Directional on True I 0.023 R 10 col RGBA(0.620, 0.720, 0.780, 1.000) sh Soft layers 1 at (0.00, 0.00, 0.00) 
+iceA light 'Firelight' Point on True I 19.01 R 13.54 col RGBA(1.000, 0.518, 0.216, 1.000) sh Soft layers 1 at (-0.72, 1.04, 32.00) 
+iceA light 'Lighthouse (look test)' Spot on True I 2500 R 90 col RGBA(1.000, 0.985, 0.950, 1.000) sh None layers 1 at (-23.03, 9.93, 25.42) 
+iceA fog True ExponentialSquared d 0.05 col RGBA(0.205, 0.236, 0.257, 1.000) amb Flat RGBA(0.009, 0.012, 0.014, 1.000) sky none refl Skybox
+bounces dimmed behind the wall: 1
+flashlight pitch 0: intensity 40.0 inner 5 of 34
+shot flash_level: teal 0% of the frame; px(480,120) RGBA(0.063, 0.027, 0.024, 1.000) px(150,300) RGBA(0.078, 0.110, 0.133, 1.000)
+flashlight pitch 25: intensity 4.4 inner 5 of 34
+shot flash_25down: teal 0% of the frame; px(480,120) RGBA(0.000, 0.000, 0.000, 1.000) px(150,300) RGBA(0.071, 0.035, 0.027, 1.000)
+lighthouse lamp on screen at (0.49, 0.52), 27.0 m away
+shot house_at_lamp: teal 0% of the frame; px(480,120) RGBA(0.122, 0.149, 0.173, 1.000) px(150,300) RGBA(0.200, 0.224, 0.235, 1.000)
+end done
