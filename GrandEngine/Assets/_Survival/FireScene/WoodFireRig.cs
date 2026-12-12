@@ -29,6 +29,7 @@ namespace GE.Survival.FireScene
         [Tooltip("A longer burning piece (3+ parts: a branch, a trunk) is taken by its cold end if that end's heat is under this (0..1)")] public float coldEndMax = 0.4f;
         [Tooltip("A piece heavier than the hands carry is dragged by one end: the hand holds the end this high, m")] public float dragGripM = 0.6f;
         [Tooltip("Of a dragged piece's weight, this share is on the hand (the rest on the ground)")] public float dragLoad = 0.5f;
+        [Tooltip("The dragged end stays this far from the body, on whatever side it is (turning on the spot does not swing it), m")] public float dragReachM = 0.55f;
         [Tooltip("The hands carry this much at most, kg")] public float handsMaxKg = 25f;
         [Tooltip("Dead wood's water / wood at the start")] public float startWet = 0.12f;
         [Tooltip("The tinder lay this far ahead of the player at the start, m")] public float layAhead = 2f;
@@ -51,7 +52,7 @@ namespace GE.Survival.FireScene
         public double StepMs => W != null ? W.StepMs : 0;
         public const float StepS = 0.1f; float stepAcc;
         // what the fire costs: total ms, frames, steps, the worst step (the gate reads these)
-        public double CostMs, CostWorstMs; public int CostFrames, CostSteps; public string CostWorstParts = "";
+        public double CostMs, CostWorstMs; public int CostFrames, CostSteps, CostSlow, CostSlowGc, CostGc; public string CostWorstParts = ""; // slow: steps over 1 ms (and of them, with a GC in them)
         public float WindMs => one && one.Snow && one.Snow.Weather != null ? one.Snow.Weather.WindMs : 0f;
         public Vector2 WindToward => one && one.Snow ? one.Snow.WindToward : Vector2.right;
         public float FallCmH => one && one.Snow && one.Snow.Weather != null ? one.Snow.Weather.FallCmPerHour : 0f;
@@ -176,7 +177,7 @@ namespace GE.Survival.FireScene
             one.Valley.Player.SetLoad(this, handKg);
             // the model steps at a fixed 0.1 s (what its tests are tuned on), at most 5 steps a frame
             stepAcc = Mathf.Min(stepAcc + dt, 0.5f); CostFrames++;
-            while (stepAcc >= StepS) { stepAcc -= StepS; W.Step(StepS, WindToward, WindMs, FallCmH); CostMs += W.StepMs; CostSteps++; if (W.StepMs > CostWorstMs && SceneS > 2f) { CostWorstMs = W.StepMs; CostWorstParts = $"give {W.PartMs[0]:0.00} / reach {W.PartMs[1]:0.00} / move {W.PartMs[2]:0.00} / fires {W.PartMs[3]:0.00} ms, {W.Pieces.Count} pieces, {W.LiveSegs} live, {W.HotSegs} hot, at {SceneS:0} s, frame {Time.frameCount}"; } }
+            while (stepAcc >= StepS) { stepAcc -= StepS; W.Step(StepS, WindToward, WindMs, FallCmH); CostMs += W.StepMs; CostSteps++; if (W.StepGcs > 0) CostGc++; if (W.StepMs > 1.0 && SceneS > 2f) { CostSlow++; if (W.StepGcs > 0) CostSlowGc++; } if (W.StepMs > CostWorstMs && SceneS > 2f) { CostWorstMs = W.StepMs; CostWorstParts = $"give {W.PartMs[0]:0.00} / reach {W.PartMs[1]:0.00} / move {W.PartMs[2]:0.00} / fires {W.PartMs[3]:0.00} ms, {W.Pieces.Count} pieces, {W.LiveSegs} live, {W.HotSegs} hot, {W.StepGcs} GC in it, at {SceneS:0} s, frame {Time.frameCount}"; } }
             foreach (var p in W.Pieces) if (!CaughtAfter.ContainsKey(p.Id) && p.AnyBurning && PlacedAt.TryGetValue(p.Id, out var t0)) { CaughtAfter[p.Id] = SceneS - t0; Debug.Log($"WOODFIRE caught: {p.Kind} {p.Cm:0} cm after {SceneS - t0:0.0} s"); }
             settleT -= dt; if (settleT <= 0f) { settleT = 0.25f; Settle(); }
             ShowWood(); ShowFires(dt); Hud();
@@ -296,7 +297,7 @@ namespace GE.Survival.FireScene
         void HoldInHands()
         {
             var t = one.Valley.Player.transform; var fwd = Flat(t.forward).normalized;
-            if (Dragged != null) Drag(t.position + fwd * 0.55f + t.right * 0.2f);
+            if (Dragged != null) { var ge = Flat((dragByA ? Dragged.A : Dragged.B) - t.position); Drag(t.position + (ge.sqrMagnitude > 1e-4f ? ge.normalized : fwd) * dragReachM); }
             for (int k = 0; k < Hands.Count; k++)
             {
                 var p = Hands[k];

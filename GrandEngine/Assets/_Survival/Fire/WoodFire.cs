@@ -111,7 +111,8 @@ namespace GE.Survival.Fire
         public readonly List<WoodGroup> Groups = new List<WoodGroup>();
         public double StepMs { get; private set; }
         // the last step's parts, ms: 0 what each gives off, 1 the heat reaching each, 2 moving on, 3 the fires (the spike hunt reads these)
-        public readonly double[] PartMs = new double[4]; public int LiveSegs, HotSegs;
+        public readonly double[] PartMs = new double[4]; public int LiveSegs, HotSegs, StepGcs; // StepGcs: garbage collections during the last step
+        readonly System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
         int nextId;
         public WoodFire(WoodFireSettings s) { Set = s ?? new WoodFireSettings(); }
 
@@ -151,7 +152,7 @@ namespace GE.Survival.Fire
         // dt in real seconds; wind toward (xz, unit) and m/s; falling snow in cm an hour
         public void Step(float dt, Vector2 windToward, float windMs, float fallCmH = 0f)
         {
-            if (dt <= 0f) return; var sw = System.Diagnostics.Stopwatch.StartNew(); stepN++;
+            if (dt <= 0f) return; sw.Restart(); int gc0 = GC.CollectionCount(0); stepN++;
             var s = Set; float windF = Mathf.Clamp01(windMs / 8f), coolW = s.coolKw * (1f + s.windCool * Mathf.Min(windMs, s.windCoolMaxMs)), keepW = 1f + s.windKeep * windMs;
             // 1: what each gives off (the segments are laid from the piece's ends every step: whatever moves a piece only sets A and B).
             // A burning segment burns at its Rate: slower with no fire around it (a torch), faster when the wind feeds a well-fed fire
@@ -243,7 +244,7 @@ namespace GE.Survival.Fire
             for (int k = Pieces.Count - 1; k >= 0; k--) if (Pieces[k].AllAsh && !Pieces[k].Held) Pieces.RemoveAt(k);
             PartMs[2] = sw.Elapsed.TotalMilliseconds - t0; t0 += PartMs[2];
             MakeGroups(); HotSegs = hot.Count;
-            StepMs = sw.Elapsed.TotalMilliseconds; PartMs[3] = StepMs - t0;
+            StepMs = sw.Elapsed.TotalMilliseconds; PartMs[3] = StepMs - t0; StepGcs = GC.CollectionCount(0) - gc0;
         }
         // the size factor of the fire this point sits in (last step's fires; none near: 1). Wood already alight feels the strip only up to hotStripMaxMs
         float FireSizeAt(Vector3 at, bool held, float windMs)
