@@ -216,7 +216,7 @@ namespace GE.Survival.Hold.EditorTools
                 if (Mathf.Abs(yawErr) < 35f) keys.Add(Key.W); else keys.Remove(Key.W);
                 Watch();
                 yield return Tick();
-                if (k % 90 == 89) { if ((Feet - last).magnitude < 0.25f && keys.Contains(Key.W)) stuck++; else stuck = 0; last = Feet; if (stuck >= 3) break; }
+                if (k % 90 == 89) { if ((Feet - last).magnitude < 0.25f && keys.Contains(Key.W)) stuck++; else stuck = 0; last = Feet; if (stuck >= 3) { Log($"    walk stuck at ({Feet.x:0.00}, {Feet.y:0.00}) going to ({to.x:0.00}, {to.y:0.00}); held {(R.Mover.Piece ? R.Mover.Piece.Kind : "-")}, pointing {R.Pointing}"); break; } }
             }
             keys.Remove(Key.W); yield return Tick(4);
         }
@@ -263,15 +263,39 @@ namespace GE.Survival.Hold.EditorTools
         static IEnumerator Idle(float s) { int n = Mathf.CeilToInt(s * 30f); for (int k = 0; k < n; k++) { Watch(); yield return Tick(); } }
 
         // walk to stand beside a point on a piece and put the crosshair on it; true if F would take it
+        static float pokeMoved, pokeTipNear, pokeErrMax;
+        static Vector3 PokeTip(HoldPiece st) { var g = R.Mover.GripPoint; return Vector3.Distance(st.A, g) > Vector3.Distance(st.B, g) ? st.A : st.B; }
+        static Vector3 OnGround(Vector3 a) { a.y = R.One.Valley.Ground.SurfaceHeight(a.x, a.z) + 0.02f; return a; }
+        // stand 1.3 m off the target's middle, point at bare ground short of it, then sweep the aim through it at its own height
+        static IEnumerator PokeAt(HoldPiece st, HoldPiece tg, string still)
+        {
+            var mid = Vector3.Lerp(tg.A, tg.B, 0.5f); var side = Vector3.Cross(tg.Axis, Vector3.up); side.y = 0f; side.Normalize();
+            if (Vector3.Dot(side, R.Player.transform.position - mid) < 0f) side = -side;
+            if (rmb) { rmb = false; yield return Tick(10); }
+            var stand = mid + side * 1.3f;
+            yield return WalkTo(new Vector2(stand.x, stand.z), 0.12f, $"stand 1.3 m off the {tg.Kind}'s middle", 20f);
+            yield return FaceFromWalker(mid); yield return AimAt(OnGround(mid + side * 0.55f), 0.5f);
+            rmb = true; yield return Tick(20);
+            var from = OnGround(mid + side * 0.12f); var to = OnGround(mid - side * 0.25f); from.y += tg.RadiusM - 0.02f; to.y += tg.RadiusM - 0.02f;
+            yield return AimAt(from, 0.5f);
+            pokeTipNear = 99f; pokeErrMax = 0f; var at0 = tg.transform.position;
+            doing = $"sweep the aim through the {tg.Kind}: the stick pushes it with its capped pull";
+            for (int k = 0; k < 45; k++)
+            {
+                LookToward(Vector3.Lerp(from, to, Mathf.Clamp01(k / 35f)), 0.5f, 6f); yield return Tick();
+                var tp = PokeTip(st); pokeTipNear = Mathf.Min(pokeTipNear, Vector3.Distance(tp, tg.NearestOnAxis(tp))); pokeErrMax = Mathf.Max(pokeErrMax, R.PhysicsMover.TorchErrDeg);
+            }
+            yield return Idle(1.5f);
+            pokeMoved = Vector2.Distance(new Vector2(at0.x, at0.z), new Vector2(tg.transform.position.x, tg.transform.position.z));
+            yield return FullGrab(still);
+        }
         static IEnumerator PointProbe()
         {
-            var st = Piece("stick"); var tg = Piece("branch");
-            if (!st || !tg) { Expect(false, "the stick and the branch on the bench, to point with"); yield break; }
+            var st = Piece("stick"); var tg = Piece("branch"); var lg = Piece("log");
+            if (!st || !tg || !lg) { Expect(false, "the stick, the branch and the log on the bench, to point with"); yield break; }
             if (R.Mover.Piece != st || !R.SlideMover.Torch) { Expect(false, "the stick held by its end as a torch (B), to point with"); yield break; }
             var mid = Vector3.Lerp(tg.A, tg.B, 0.5f); var side = Vector3.Cross(tg.Axis, Vector3.up); side.y = 0f; side.Normalize();
             if (Vector3.Dot(side, R.Player.transform.position - mid) < 0f) side = -side;
-            Vector3 OnGround(Vector3 a) { a.y = R.One.Valley.Ground.SurfaceHeight(a.x, a.z) + 0.02f; return a; }
-            Vector3 Tip() { var g = R.Mover.GripPoint; return Vector3.Distance(st.A, g) > Vector3.Distance(st.B, g) ? st.A : st.B; }
             var stand = mid + side * 1.3f;
             yield return WalkTo(new Vector2(stand.x, stand.z), 0.12f, "stand 1.3 m off the branch's middle", 20f);
             yield return FaceFromWalker(mid);
@@ -279,31 +303,40 @@ namespace GE.Survival.Hold.EditorTools
             yield return AimAt(bare, 0.6f);
             yield return FullGrab("13a_torch_before_point");
             var before = tg.transform.position;
-            rmb = true; doing = "right mouse held: the stick points at the crosshair (bare ground short of the branch)";
-            yield return Tick(20);
-            float settled = R.SlideMover.PointErrDeg, landedBare = Vector3.Distance(Tip(), R.PointAt); bool ghostOff = !R.HasGhost, pointing = R.Pointing;
+            rmb = true; doing = "right mouse held: the stick (now held by physics, A) points at the crosshair";
+            yield return Tick(30);
+            bool inA = R.Mover == (IHoldMover)R.PhysicsMover && R.Pointing;
+            float settled = R.PhysicsMover.TorchErrDeg, landedBare = Vector3.Distance(PokeTip(st), R.PointAt); bool ghostOff = !R.HasGhost;
             yield return FullGrab("13b_pointing");
-            // a slow look 25 deg round and back while pointing: the tip follows
+            // held still, then a slow look 25 deg round and back: the tip follows; the shake of the held stick, measured
+            ShakeReset(st); for (int k = 0; k < 30; k++) { yield return Tick(); ShakeStep(st); } string shakeStill = ShakeText();
             float worst = 0f; var me = R.Player.transform.position; var lookL = me + Quaternion.AngleAxis(25f, Vector3.up) * (bare - me);
-            for (int k = 0; k < 50; k++) { LookToward(k < 25 ? lookL : bare, 0.15f, 2f); yield return Tick(); if (k > 5) worst = Mathf.Max(worst, R.SlideMover.PointErrDeg); }
+            ShakeReset(st);
+            for (int k = 0; k < 50; k++) { LookToward(k < 25 ? lookL : bare, 0.15f, 2f); yield return Tick(); ShakeStep(st); if (k > 8) worst = Mathf.Max(worst, R.PhysicsMover.TorchErrDeg); }
+            string shakeTurn = ShakeText();
             yield return AimAt(bare, 0.4f);
             float drift = Vector3.Distance(before, tg.transform.position);
-            // the poke: the aim swept from 12 cm short of the branch to 50 cm past it, along the ground
-            // aimed at the branch's own height (its axis), so the tip meets its side and does not ride over it
-            var from = OnGround(mid + side * 0.12f); var to = OnGround(mid - side * 0.5f); from.y += tg.RadiusM - 0.02f; to.y += tg.RadiusM - 0.02f;
-            yield return AimAt(from, 0.5f);
-            float tipNear = 99f; var at0 = tg.transform.position; int woke0 = R.PokedWoken;
-            doing = "sweep the aim through the branch: the tip shoves it";
-            for (int k = 0; k < 40; k++) { LookToward(Vector3.Lerp(from, to, Mathf.Clamp01(k / 30f)), 0.5f, 6f); yield return Tick(); var tp = Tip(); tipNear = Mathf.Min(tipNear, Vector3.Distance(tp, tg.NearestOnAxis(tp))); }
-            yield return Idle(0.6f);
-            float moved = Vector2.Distance(new Vector2(at0.x, at0.z), new Vector2(tg.transform.position.x, tg.transform.position.z));
-            float walkerOff = Vector2.Distance(new Vector2(R.Player.transform.position.x, R.Player.transform.position.z), new Vector2(mid.x, mid.z));
-            yield return FullGrab("13c_tip_shoved_the_branch");
-            rmb = false; yield return Tick(25);
-            Log($"point: settled {settled:0.0} deg off the crosshair line, tip {landedBare:0.00} m from the crosshair point (1.3 m out); worst {worst:0.0} deg while looking 25 deg round slowly; ghost off while pointing {ghostOff}; " +
-                $"the branch moved {drift:0.00} m before the poke; the poke: the branch moved {moved:0.00} m, woken by the tip {R.PokedWoken - woke0}, the tip came within {tipNear:0.00} m of its axis, the walker stayed {walkerOff:0.00} m off its middle; " +
-                $"right mouse let go: back to the torch line, {R.SlideMover.TorchErrDeg:0.0} deg off it");
-            Expect(pointing && settled < 8f && ghostOff && drift < 0.02f && moved > 0.1f && walkerOff > 0.8f, "right mouse points the torch-held stick at the crosshair, and the tip (not the walker) shoves a lying branch");
+            // pressed into the ground (the aim 0.5 m under it): the stick stops on the ground, bends off the aim, springs back when free
+            float minUp = 99f, bendMax = 0f; var under = bare + Vector3.down * 0.5f;
+            doing = "aim into the ground: the stick stops on it";
+            for (int k = 0; k < 30; k++) { LookToward(under, 0.4f, 6f); yield return Tick(); var tp = PokeTip(st); minUp = Mathf.Min(minUp, tp.y - R.One.Valley.Ground.SurfaceHeight(tp.x, tp.z)); bendMax = Mathf.Max(bendMax, R.PhysicsMover.TorchErrDeg); }
+            yield return AimAt(bare, 0.3f); yield return Tick(15); float back = R.PhysicsMover.TorchErrDeg;
+            rmb = false; yield return Tick(20);
+            // the pokes: the 3 kg branch, then the 15 kg log
+            yield return PokeAt(st, tg, "13c_poke_branch"); float movedB = pokeMoved, nearB = pokeTipNear, errB = pokeErrMax;
+            yield return PokeAt(st, lg, "13d_poke_log"); float movedL = pokeMoved, nearL = pokeTipNear, errL = pokeErrMax;
+            var lg0 = lg.transform.position; float logFast = 0f; rmb = false; int backK = 0;
+            for (; backK < 120 && R.Mover != (IHoldMover)R.SlideMover; backK++) { yield return Tick(); logFast = Mathf.Max(logFast, lg.Body.linearVelocity.magnitude); }
+            for (int k = 0; k < 30; k++) { yield return Tick(); logFast = Mathf.Max(logFast, lg.Body.linearVelocity.magnitude); }
+            float logAfter = Vector3.Distance(lg0, lg.transform.position);
+            bool backToB = R.Mover == (IHoldMover)R.SlideMover && R.Mover.Piece == st && R.SlideMover.Torch;
+            Log($"point: held by A while pointing {inA}; settled {settled:0.0} deg off the line to the crosshair, tip {landedBare:0.00} m from the crosshair point; worst {worst:0.0} deg while looking 25 deg round slowly; ghost off {ghostOff}; " +
+                $"shake held still {shakeStill}; looking round {shakeTurn}; the branch moved {drift:0.00} m before any poke");
+            Log($"point into the ground: the tip stayed at least {minUp:0.00} m above it, bent up to {bendMax:0} deg off the aim, {back:0.0} deg off 0.5 s after the aim came free");
+            Log($"poke (capped pull: weight + {R.Hold.pokePushN:0} N, twist {R.Hold.pokeMaxNm:0} Nm): the 3 kg branch moved {movedB:0.00} m (tip within {nearB:0.00} m of its axis, bent up to {errB:0} deg); the 15 kg log moved {movedL:0.00} m (tip within {nearL:0.00} m, bent up to {errL:0} deg); right mouse let go: back to B's torch carry {backToB} after {backK / 30f:0.00} s; the log moved {logAfter:0.00} m meanwhile, fastest {logFast:0.00} m/s");
+            Expect(inA && settled < 10f && ghostOff && drift < 0.02f && backToB, "right mouse hands the stick to the physics hold A, its tip on the crosshair; let go, it is back in B's torch carry");
+            Expect(minUp > -0.02f && back < 10f, "pressed into the ground the stick stops on it, bends away and springs back");
+            Expect(movedB > 0.08f && movedB < 0.8f && movedL < movedB && movedL < 0.15f && logAfter < 0.1f && logFast < 0.5f, "a poke pushes the branch a few tens of cm and the log barely; nothing is flung");
         }
         static IEnumerator ApproachAndAim(HoldPiece p, float along, string what)
         {

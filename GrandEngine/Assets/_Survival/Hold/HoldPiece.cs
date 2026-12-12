@@ -54,6 +54,20 @@ namespace GE.Survival.Hold
         // wood on frozen ground / packed snow: slides at 0.35, starts at 0.5 (PhysX default 0.6 / 0.6 held a dragged trunk too hard)
         static PhysicsMaterial wood;
         public const float FreeAngularDamping = 2f;
+        // HOLD-FEEL 5b: rolling resistance while it touches something (bark, knots, not quite round): a torque against the roll about
+        // its own axis, up to RollMu x weight x radius. A round log no longer rolls off under a light poke; a thin branch still rolls
+        public const float RollMu = 0.1f;
+        float touchedAt = -9f;
+        void OnCollisionEnter(Collision c) { touchedAt = Time.fixedTime; }
+        void OnCollisionStay(Collision c) { touchedAt = Time.fixedTime; }
+        void FixedUpdate()
+        {
+            if (!Body || Body.isKinematic || Held || Time.fixedTime - touchedAt > 0.05f) return;
+            var ax = Axis; float wa = Vector3.Dot(Body.angularVelocity, ax); if (Mathf.Abs(wa) < 1e-3f) return;
+            var it = Body.inertiaTensor; float own = Mathf.Min(it.x, Mathf.Min(it.y, it.z));
+            float t = Mathf.Min(RollMu * Body.mass * -Physics.gravity.y * RadiusM, own * Mathf.Abs(wa) / Time.fixedDeltaTime);
+            Body.AddTorque(-Mathf.Sign(wa) * t * ax, ForceMode.Force);
+        }
         // HOLD-A3: a held piece slides over others (the hands guide it; at the wood's own grip it snagged on a stack it brushed)
         static PhysicsMaterial heldWood;
         public static PhysicsMaterial HeldWood => heldWood ? heldWood : heldWood = new PhysicsMaterial("hold wood (held)") { dynamicFriction = 0.15f, staticFriction = 0.15f, bounciness = 0.05f, frictionCombine = PhysicsMaterialCombine.Minimum };

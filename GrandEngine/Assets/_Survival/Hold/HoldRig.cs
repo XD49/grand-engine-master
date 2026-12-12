@@ -413,8 +413,14 @@ namespace GE.Survival.Hold
             }
             {
                 var ms5 = Mouse.current;
-                Pointing = InputOn && ms5 != null && ms5.rightButton.isPressed && Mover == (IHoldMover)SlideMover && SlideMover.Piece && SlideMover.Torch && !Dragging;
-                if (Pointing) PointAt = CrosshairPoint(SlideMover.Piece);
+                if (!Mover.Piece || Dragging) { Pointing = false; PointBack = false; PhysicsMover.Pointing = false; PhysicsMover.Soft = false; }
+                bool inA = Pointing || PointBack;
+                bool can = Mover.Piece && !Dragging && (inA ? Mover == (IHoldMover)PhysicsMover : Mover == (IHoldMover)SlideMover && SlideMover.Torch);
+                bool want = InputOn && ms5 != null && ms5.rightButton.isPressed && can;
+                if (want && !inA) SetPointing(true);
+                else if (want && PointBack) { PointBack = false; Pointing = true; }
+                else if (!want && Pointing) { Pointing = false; PointBack = true; pointClearS = 0f; }
+                if (Pointing) PointAt = CrosshairPoint(Mover.Piece);
             }
             // the hand's speed over the last frame (the physics steps of one frame see one move of the view, so it is measured here)
             { var hu = HandTarget(); float fdt = Mathf.Max(1e-4f, Time.deltaTime); var v = haveHand ? (hu - lastHand) / fdt : Vector3.zero; handVel = Vector3.Lerp(handVel, v, 0.6f); lastHand = hu; haveHand = true; }
@@ -461,11 +467,18 @@ namespace GE.Survival.Hold
                 PhysicsMover.HandYaw = Dragging ? float.NaN : one.Valley.Camera.Yaw;
                 PhysicsMover.TorchBend = Mathf.Clamp01((one.Valley.Camera.Pitch - 20f) / 35f);
                 SlideMover.HandYaw = PhysicsMover.HandYaw; SlideMover.TorchBend = PhysicsMover.TorchBend;
-                SlideMover.Pointing = Pointing; SlideMover.PointAt = PointAt;
+                PhysicsMover.Pointing = Pointing; PhysicsMover.PointAt = PointAt;
                 if (handBody) handBody.MovePosition(h);
                 Mover.Carry(h, handVel, dt);
                 if (!Mover.Piece) { Unpin(); Physics.IgnoreCollision(held.Col, shieldCol, true); letGo.Add(held); Say($"the grip slipped off the {held.Kind}"); }
-                else if (Pointing) Poke(held);
+                else if (Pointing || PointBack) Poke(held);
+                // back from pointing: the stick stays in the physics hold until it is near the torch line and clear of every
+                // other piece, then B takes it (B's hold is kinematic: handed back while touching, it flung a poked log)
+                if (PointBack && Mover.Piece)
+                {
+                    pointClearS = PhysicsMover.TorchErrDeg < 12f && !TouchesPiece(held) ? pointClearS + dt : 0f;
+                    if (pointClearS > 0.1f) SetPointing(false);
+                }
             }
             // pieces let go stay out of the walker until they are clear of the body
             for (int k = letGo.Count - 1; k >= 0; k--)
@@ -534,7 +547,8 @@ namespace GE.Survival.Hold
             }
             return true;
         }
-        bool OnPieces(HoldPiece p)
+        public bool Gliding(HoldPiece p) => gliding.ContainsKey(p);
+        public bool OnPieces(HoldPiece p)
         {
             foreach (var q in Pieces)
             {
@@ -610,6 +624,30 @@ namespace GE.Survival.Hold
             }
             return false;
         }
+        // HOLD-FEEL 5b (the director: "the stick push needs its own physics"): pointing hands the stick from the rules hold B to the
+        // physics hold A at the same grip, under the soft poke caps; letting the right mouse go hands it back to B's torch carry
+        public bool PointBack { get; private set; }
+        float pointClearS;
+        void SetPointing(bool on)
+        {
+            var from = on ? (IHoldMover)SlideMover : PhysicsMover; var to = on ? (IHoldMover)PhysicsMover : SlideMover;
+            var p = from.Piece; Pointing = false; PointBack = false; PhysicsMover.Pointing = false; PhysicsMover.Soft = false;
+            if (!p) return;
+            var g = from.GripPoint; var cy = one.Valley.Camera.Yaw;
+            from.Release(Vector3.zero);
+            PhysicsMover.HandYaw = cy; SlideMover.HandYaw = cy;
+            if (!to.Grab(p, g)) { from.Grab(p, g); return; }
+            moverIx = on ? 0 : 1; Pointing = on;
+            if (on) { PointAt = CrosshairPoint(p); PhysicsMover.Pointing = true; PhysicsMover.Soft = true; PhysicsMover.PointAt = PointAt; }
+        }
+        // the held piece's capsule (2 cm fatter) overlaps another piece
+        bool TouchesPiece(HoldPiece held)
+        {
+            float half = Mathf.Max(0f, held.LengthM * 0.5f);
+            int n = Physics.OverlapCapsuleNonAlloc(held.transform.TransformPoint(Vector3.down * half), held.transform.TransformPoint(Vector3.up * half), held.RadiusM + 0.02f, pokeHits, ~0, QueryTriggerInteraction.Ignore);
+            for (int k = 0; k < n; k++) { var q = pokeHits[k].GetComponentInParent<HoldPiece>(); if (q && q != held && !q.Held) return true; }
+            return false;
+        }
         // HOLD-FEEL 5: where the crosshair meets the world (past the held piece itself), or 30 m out
         Vector3 CrosshairPoint(HoldPiece held)
         {
@@ -630,8 +668,11 @@ namespace GE.Survival.Hold
             for (int k = 0; k < n; k++)
             {
                 var q = pokeHits[k].GetComponentInParent<HoldPiece>();
-                if (!q || q == held || !q.Frozen || q.Mass > Hold.dragFromKg) continue;
-                gliding.Remove(q); q.Thaw(); PokedWoken++;
+                if (!q || q == held || q.Held || q.Mass > Hold.dragFromKg) continue;
+                if (q.Frozen) { gliding.Remove(q); q.Thaw(); PokedWoken++; }
+                // pushed, it counts as just let go: once the tip leaves it and it is slow, it lies where it is (a poked log on a
+                // slope does not roll on down it)
+                q.ReleasedAt = Time.time;
             }
         }
         // HOLD-FEEL 3: the line a set-down takes: as aimed (flat), unless within SnapDeg of along or across the piece under it, or
@@ -882,7 +923,7 @@ namespace GE.Survival.Hold
             string s = dbg +
                        (held ? (Dragging ? $"dragging the {held.Kind} {held.Mass:0} kg: lifting {Mover.LiftKg:0} kg, pulling {DragN:0} N, walk x{DragWalkShare:0.00}   F let go" : $"holding the {held.Kind} {held.Mass:0.##} kg, lifting {Mover.LiftKg:0} kg   F {(HasGhost ? "set it down (ghost)" : GhostFalls ? "drop (it will fall)" : "drop")}   G throw") : aimed ? $"F: take the {aimed.Kind} ({aimed.Mass:0.##} kg)" : "F: take what is lit (nothing in reach)") +
                        (held && !Dragging ? "   wheel: turn" : "") +
-                       (held && Mover == (IHoldMover)SlideMover && SlideMover.Torch && !Dragging ? (Pointing ? "   pointing (right mouse)" : "   right mouse point it") : "") +
+                       (held && !Dragging && (Pointing || Mover == (IHoldMover)SlideMover && SlideMover.Torch) ? (Pointing ? "   pointing (right mouse)" : "   right mouse point it") : "") +
                        (DebugOn ? $"\npieces {Pieces.Count}: awake {Awake}, frozen {FrozenCount}" + (Time.time < sayUntil ? "\n" + LastSay : "") : "");
             GUI.Label(new Rect(16f, Screen.height - 120f, 900f, 110f), s, label);
         }
