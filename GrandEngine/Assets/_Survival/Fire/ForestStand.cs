@@ -47,6 +47,7 @@ namespace GE.Survival.Fire
         [Tooltip("A crown loses heat at this x its heat, kW (thrown heat lights a crown only inside the reach)")] public float coolKw = 50f;
         [Tooltip("Heat to light a dry crown, kJ (x (1 + wetSlow x water)) (a torching crown lights a dry neighbour 4 m downwind in about 2 min)")] public float catchKj = 15000f;
         [Tooltip("A crown wetter than this cannot catch (water per kg)")] public float smotherWet = 0.4f;
+        [Tooltip("EMBER-1 (director 12-12): a GROUND fire throws embers only over this P (a sensible big survival fire does not; about 250 kW in a blizzard, 1000 kW calm). Burning trees keep the threshold (crown-to-crown spread unchanged)")] public float groundEmberP = 1000f;
         [Tooltip("Embers a second: this x (P / threshold - 1) ..")] public float emberRate = 0.5f;
         [Tooltip(".. but no more than this many a second from one fire (a torching crown is P 2000-3000)")] public float emberMaxS = 2f;
         [Tooltip("Embers land downwind from 1 m up to this x wind, m")] public float emberRangeK = 1.2f;
@@ -178,9 +179,10 @@ namespace GE.Survival.Fire
                     if (q > 0f) { t.Q += q; Trees[j] = t; }
                 }
             }
-            if (p <= th) return;
+            float te = self < 0 ? Mathf.Max(th, s.groundEmberP) : th; // EMBER-1: a ground fire's embers start only at groundEmberP
+            if (p <= te) return;
             // embers: a fractional count carried by chance (most land short: distance 1 m + u^2 x the range); each lands downwind and lights a dry, bare crown (or thin wood) where it lands
-            float n = Mathf.Min(s.emberRate * (p / th - 1f), s.emberMaxS) * dt; int k = (int)n; if (rng.NextDouble() < n - k) k++;
+            float n = Mathf.Min(s.emberRate * (p / te - 1f), s.emberMaxS) * dt; int k = (int)n; if (rng.NextDouble() < n - k) k++;
             float far = Mathf.Max(1f, s.emberRangeK * windMs);
             for (int e = 0; e < k; e++)
             {
