@@ -69,7 +69,9 @@ namespace GE.Survival.Hold
         // pushing, a steady lean capped at an arm's force. Neither may take the touched piece past pointMaxPushMS
         [Tooltip("locked pointing (mode B): the most one contact's knock can be, N s (held mass x contact speed, capped)")]
         public float pointImpulseCapNs = 2f;
-        [Tooltip("locked pointing (mode B): the steady lean while the player keeps pushing against a piece, N (an arm)")]
+        [Tooltip("locked pointing (mode B): the steady lean per kg held while the player keeps pushing against a piece, N/kg (a 0.5 kg stick 15 N, a 3 kg branch 90 N)")]
+        public float pointLeanPerKg = 30f;
+        [Tooltip("locked pointing (mode B): the most the lean can be, N (an arm)")]
         public float pointLeanN = 150f;
         [Tooltip("locked pointing (mode B): the fastest the knock or the lean may move the touched piece, m/s")]
         public float pointMaxPushMS = 1f;

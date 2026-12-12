@@ -283,16 +283,16 @@ namespace GE.Survival.Hold.EditorTools
         static Vector3 PokeTip(HoldPiece st) { var g = R.Mover.GripPoint; return Vector3.Distance(st.A, g) > Vector3.Distance(st.B, g) ? st.A : st.B; }
         static Vector3 OnGround(Vector3 a) { a.y = R.One.Valley.Ground.SurfaceHeight(a.x, a.z) + 0.02f; return a; }
         // stand 1.3 m off the target's middle, point at bare ground short of it, then sweep the aim through it at its own height
-        static IEnumerator PokeAt(HoldPiece st, HoldPiece tg, string still)
+        static IEnumerator PokeAt(HoldPiece st, HoldPiece tg, string still, float standM = 1.3f)
         {
             var mid = Vector3.Lerp(tg.A, tg.B, 0.5f); var side = Vector3.Cross(tg.Axis, Vector3.up); side.y = 0f; side.Normalize();
             if (Vector3.Dot(side, R.Player.transform.position - mid) < 0f) side = -side;
             if (rmb) { rmb = false; yield return Tick(10); }
-            var stand = mid + side * 1.3f;
-            yield return WalkTo(new Vector2(stand.x, stand.z), 0.12f, $"stand 1.3 m off the {tg.Kind}'s middle", 20f);
+            var stand = mid + side * standM;
+            yield return WalkTo(new Vector2(stand.x, stand.z), 0.12f, $"stand {standM:0.0} m off the {tg.Kind}'s middle", 20f);
             yield return FaceFromWalker(mid); yield return AimAt(OnGround(mid + side * 0.55f), 0.5f);
             rmb = true; yield return Tick(20);
-            var from = OnGround(mid + side * 0.12f); var to = OnGround(mid - side * 0.25f); from.y += tg.RadiusM - 0.02f; to.y += tg.RadiusM - 0.02f;
+            var from = OnGround(mid + side * (standM - 1.18f)); var to = OnGround(mid - side * 0.25f); from.y += tg.RadiusM - 0.02f; to.y += tg.RadiusM - 0.02f;
             yield return AimAt(from, 0.5f);
             pokeTipNear = 99f; pokeErrMax = 0f; var at0 = tg.transform.position;
             doing = $"sweep the aim through the {tg.Kind}: the stick pushes it with its capped pull";
@@ -350,11 +350,27 @@ namespace GE.Survival.Hold.EditorTools
             Log($"point {md} ({(lk ? "locked to the aim" : "physics spring")}): held as mode {md} while pointing {inA}; settled {settled:0.0} deg off the line to the crosshair, tip {landedBare:0.00} m from the crosshair point; worst {worst:0.0} deg while looking 25 deg round slowly; ghost off {ghostOff}; " +
                 $"shake held still {shakeStill}; looking round {shakeTurn}; the branch moved {drift:0.00} m before any poke");
             Log($"point {md} into the ground: the tip stayed at least {minUp:0.00} m above it, bent up to {bendMax:0} deg off the aim, {back:0.0} deg off 0.5 s after the aim came free");
-            Log($"point {md} poke ({(lk ? $"locked: knock = held mass x contact speed, cap {R.Hold.pointImpulseCapNs:0.0} N s; lean cap {R.Hold.pointLeanN:0} N; touched piece cap {R.Hold.pointMaxPushMS:0.0} m/s; blocked {R.LockBlocked} steps, {R.LockPokes} knocks, {R.LeanSteps} lean steps so far" : $"capped pull: weight + {R.Hold.pokePushN:0} N, twist {R.Hold.pokeMaxNm:0} Nm")}): the 3 kg branch moved {movedB:0.00} m (tip within {nearB:0.00} m of its axis, bent up to {errB:0} deg); the 15 kg log moved {movedL:0.00} m (tip within {nearL:0.00} m, bent up to {errL:0} deg); right mouse let go: back to B's torch carry {backToB} after {backK / 30f:0.00} s; the log moved {logAfter:0.00} m meanwhile, fastest {logFast:0.00} m/s");
+            Log($"point {md} poke ({(lk ? $"locked: knock = held mass x contact speed, cap {R.Hold.pointImpulseCapNs:0.0} N s; lean {R.Hold.pointLeanPerKg:0} N per kg held ({Mathf.Min(R.Hold.pointLeanN, st.Mass * R.Hold.pointLeanPerKg):0} N for this {st.Mass:0.0} kg {st.Kind}), cap {R.Hold.pointLeanN:0} N; touched piece cap {R.Hold.pointMaxPushMS:0.0} m/s; blocked {R.LockBlocked} steps, {R.LockPokes} knocks, {R.LeanSteps} lean steps so far" : $"capped pull: weight + {R.Hold.pokePushN:0} N, twist {R.Hold.pokeMaxNm:0} Nm")}): the 3 kg branch moved {movedB:0.00} m (tip within {nearB:0.00} m of its axis, bent up to {errB:0} deg); the 15 kg log moved {movedL:0.00} m (tip within {nearL:0.00} m, bent up to {errL:0} deg); right mouse let go: back to B's torch carry {backToB} after {backK / 30f:0.00} s; the log moved {logAfter:0.00} m meanwhile, fastest {logFast:0.00} m/s");
             Expect(inA && settled < 10f && ghostOff && drift < 0.02f && backToB, $"point {md}: right mouse points the stick, its tip on the crosshair; let go, it is back in B's torch carry");
             Expect(minUp > -0.02f && back < 10f, $"point {md}: pressed into the ground the stick stops on it, bends away and springs back");
-            // B (HOLD-FEEL 9c): the lean is an arm's force (150 N), which does shove a 15 kg log: there the log only moves less than the branch
-            Expect(movedB > 0.08f && movedB < 0.8f && movedL < movedB && (lk || movedL < 0.15f) && logAfter < 0.1f && logFast < 0.5f, lk ? $"point {md}: a poke pushes the branch further than the log; nothing is flung" : $"point {md}: a poke pushes the branch a few tens of cm and the log barely; nothing is flung");
+            // B (HOLD-FEEL 9d): the push is from the held weight: a 0.5 kg stick moves the branch some and the 15 kg log barely
+            if (lk) stickLogMoved = movedL;
+            if (lk) Expect(movedB > 0.03f && movedB < 0.8f && movedL < 0.08f && movedL < movedB && logAfter < 0.1f && logFast < 0.5f, $"point {md}: stick held: the branch moves, the log barely; nothing is flung");
+            else Expect(movedB > 0.08f && movedB < 0.8f && movedL < movedB && movedL < 0.15f && logAfter < 0.1f && logFast < 0.5f, $"point {md}: a poke pushes the branch a few tens of cm and the log barely; nothing is flung");
+        }
+        static float stickLogMoved = -1f;
+        // HOLD-FEEL 9d: the 3 kg branch held as the pointer (B) shoves the 15 kg log further than the 0.5 kg stick did; nothing flung
+        // (the thin stick on the ground is no target for it: the thick branch is lifted clear of the ground and rides over it)
+        static IEnumerator BranchPoke()
+        {
+            var br = Piece("branch"); var st = Piece("stick"); var lg = Piece("log");
+            if (!br || !st || !lg || R.Mover.Piece != br || !R.SlideMover.Torch) { Expect(false, "the branch held as a torch (B), the stick and the log on the bench"); yield break; }
+            // the branch held at its end reaches further than the stick: stand back by the difference
+            float fast = 0f; int bl0 = R.LockBlocked; float standM = 1.3f + Mathf.Max(0f, br.LengthM * 0.5f + Mathf.Abs(br.transform.InverseTransformPoint(R.Mover.GripPoint).y) - 1.0f);
+            yield return PokeAt(br, lg, "13e_branch_pokes_log_B", standM); float movedL = pokeMoved; string dL = $"tip within {pokeTipNear:0.00} m of the log, blocked {R.LockBlocked - bl0} steps (last by {R.LockBlockedBy}), worst {pokeErrMax:0} deg off the aim, grip {br.transform.InverseTransformPoint(R.Mover.GripPoint).y:0.00} m from the middle, pointing {R.Pointing}, locked {R.PointLocked}, mover {(R.Mover == (IHoldMover)R.SlideMover ? "B" : "A")}"; bl0 = R.LockBlocked; fast = Mathf.Max(fast, lg.Body.linearVelocity.magnitude);
+            rmb = false; for (int k = 0; k < 60; k++) { yield return Tick(); fast = Mathf.Max(fast, lg.Body.linearVelocity.magnitude); }
+            Log($"point B poke with the branch held ({br.Mass:0.0} kg, lean {Mathf.Min(R.Hold.pointLeanN, br.Mass * R.Hold.pointLeanPerKg):0} N): the 15 kg log moved {movedL:0.00} m (with the 0.5 kg stick held {stickLogMoved:0.00} m); fastest after {fast:0.00} m/s; log: {dL}");
+            Expect(movedL > stickLogMoved && movedL < 0.4f && fast < 1.2f, "point B: branch held: the log moves further than with the stick held, a few cm; nothing is flung");
         }
         static IEnumerator ApproachAndAim(HoldPiece p, float along, string what)
         {
@@ -483,6 +499,7 @@ namespace GE.Survival.Hold.EditorTools
                 // HOLD-FEEL 5: right mouse points the torch-held stick's tip at the crosshair; walked in, the tip shoves the branch
                 if (kind == "stick" && !takeB) { R.PointLocked = false; yield return PointProbe(); R.PointLocked = true; yield return PointProbe(); }
                 if (kind == "branch") yield return FullGrab("02_branch_end_circle");
+                if (kind == "branch" && !takeB && R.SlideMover.Torch) { R.PointLocked = true; yield return BranchPoke(); }
                 yield return Tap(Key.F, "F: let go of the " + kind);
                 yield return Idle(1.5f);
 

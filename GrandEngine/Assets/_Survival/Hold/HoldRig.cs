@@ -767,6 +767,7 @@ namespace GE.Survival.Hold
         public int LockBlocked { get; private set; }
         public int LockPokes { get; private set; }
         public int LeanSteps { get; private set; }
+        public string LockBlockedBy { get; private set; } = "-";
         public float LastKnockNs { get; private set; }
         readonly Dictionary<HoldPiece, float> lockPokedAt = new Dictionary<HoldPiece, float>();
         void LockStep(HoldPiece p, Vector3 h, float dt)
@@ -826,7 +827,7 @@ namespace GE.Survival.Hold
                 float d0 = Physics.ComputePenetration(p.Col, cp, cr, c, c.transform.position, c.transform.rotation, out _, out var dC) ? dC : 0f;
                 // blocked: deeper than 3 mm and not coming out (no creep: the 3 mm do not add up step by step)
                 if (dS <= 0.003f || dS < d0 - 0.0005f) continue;
-                deeper = true;
+                deeper = true; LockBlockedBy = $"{q.Kind} {q.Mass:0.0} kg, {dS * 100f:0.0} cm in";
                 // the contact point (on the held piece's axis, nearest the other piece) and its speed over this sub-step
                 var push = -dirS; var axA = sp - ax * half; var axB = sp + ax * half;
                 SegSeg(axA, axB, q.A, q.B, out var onHeld, out _);
@@ -847,7 +848,8 @@ namespace GE.Survival.Hold
                     if (j > 0f) { q.Body.AddForceAtPosition(push * j, hitAt, ForceMode.Impulse); LockPokes++; LastKnockNs = j; room -= j; }
                 }
                 // still pushing against it: the lean, an arm's force at most, and never past the speed cap
-                float lean = Mathf.Min(Hold.pointLeanN, room / Mathf.Max(1e-4f, Time.fixedDeltaTime));
+                // HOLD-FEEL 9d (the Lead for the director: "based on its weight"): the lean scales with the held mass, capped at an arm
+                float lean = Mathf.Min(Mathf.Min(Hold.pointLeanN, p.Mass * Hold.pointLeanPerKg), room / Mathf.Max(1e-4f, Time.fixedDeltaTime));
                 if (lean > 0f) { q.Body.AddForceAtPosition(push * lean, hitAt, ForceMode.Force); LeanSteps++; }
             }
             return deeper;
