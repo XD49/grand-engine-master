@@ -29,7 +29,7 @@ namespace GE.Survival.FireScene
             [Tooltip("Flat ambient (kept low: unlit ground near the player stays unreadable)")] public Color ambient = new Color(0.018f, 0.023f, 0.027f);
             [Tooltip("The moon (the scene's sun at night)")] public Color moon = new Color(0.62f, 0.72f, 0.78f);
             public float moonIntensity = 0.10f;
-            [Tooltip("Pass 3b: how bright the night is (1 = pass 3). Scales the haze, the ambient and the moon together, so the hue and the haze-over-silhouette ratio stay; local lights are not touched")] [Range(0.1f, 1f)] public float night = 1f;
+            [Tooltip("Pass 3b: how bright the night is (1 = pass 3; default 0.513 = step v09, the director's pick 12-12). Scales the haze, the ambient and the moon together, so the hue and the haze-over-silhouette ratio stay; local lights are not touched")] [Range(0.1f, 1f)] public float night = 0.513f;
             [Tooltip("Exponential-squared fog density: 0.07 = 90% at 10 m clear, about 5% left at 25 m")] public float fogDensity = 0.05f;
             [Tooltip("Far clip while the test is on, m (exp2 fog at 0.07 leaves 0.005% at 45 m)")] public float farClip = 45f;
             [Tooltip("Shadows pulled toward slate (shadows/midtones/highlights)")] public Vector4 shadowsTint = new Vector4(0.96f, 1.0f, 1.03f, 0f);
