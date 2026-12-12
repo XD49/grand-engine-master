@@ -186,7 +186,7 @@ namespace GE.Survival.FireScene.EditorTools
         static IEnumerator Fetch(string kind, System.Action<WoodPiece> got)
         {
             var r = R; var p = TopOf(r, kind, StoreHeap(r, kind)); if (p == null) { Log($"STUCK no {kind} left in the store"); got(null); yield break; }
-            yield return Walk(p.Mid, 1.1f); yield return AimAt(p.Mid, 1.5f);
+            yield return Walk(p.Mid, 1.1f); yield return AimAt(p.Mid, 2.5f);
             for (int k = 0; k < 4 && r.Aimed != p; k++) { yield return AimAt(p.Mid + Vector3.up * 0.01f, 0.5f); }
             if (r.Aimed != p) Log($"KNOW the crosshair named {(r.Aimed != null ? r.Aimed.Kind : "nothing")}, not the {kind}");
             // (FIRE2-HOLD, the Lead's pick a2: with a piece in the hand Z adds to the armful; F would set the hand's piece down)
@@ -247,10 +247,12 @@ namespace GE.Survival.FireScene.EditorTools
         static Vector3 StandOff(WoodFireRig r, Vector3 mid, float m = 2.3f) { var away = Xz(mid) - Xz(r.StoreAt); away = away.sqrMagnitude > 1e-3f ? away.normalized : Vector2.down; var a3 = new Vector3(away.y, 0f, -away.x); return new Vector3(mid.x, Body.position.y, mid.z) + a3 * m; }
         static IEnumerator ThrowHere(WoodFireRig r, string kind, Vector3 at)
         {
-            yield return AimAt(at, 0.6f);
+            // (FIRE2-HOLD: G lobs onto the crosshair: the aim settles on the spot first, as a person closes it by eye)
+            yield return AimAt(at, 2.5f); var tp = Top(r);
             int h = r.Hands.Count; yield return Tap(Key.G); if (r.Hands.Count == h) Log($"STUCK G threw no {kind}");
+            else if (tp != null) { float give = r.SceneS + 2.5f; while (r.SceneS < give) yield return Ticks(1); Log($"threw the {kind}: it lies {Vector2.Distance(Xz(tp.Mid), Xz(at)):0.00} m from the aim"); }
         }
-        static IEnumerator FetchAll(params string[] kinds) { foreach (var k in kinds) { WoodPiece p = null; yield return Fetch(k, x => p = x); if (p == null) Log($"STUCK fetching a {k}"); } }
+        static IEnumerator FetchAll(params string[] kinds) { foreach (var k in kinds) { WoodPiece p = null; yield return Fetch(k, x => p = x); if (p == null) Log($"STUCK fetching a {k} (hands {R.Hands.Count}, live {(R.Live != null ? R.Live.Kind : "none")}, screen \"{R.LastSay}\")"); } }
         static WoodPiece Top(WoodFireRig r) => r.Hands.Count > 0 ? r.Hands[r.Hands.Count - 1] : null;
         // the pile at the camp: pieces resting within 0.8 m of its middle, their wood, the top
         static string Pile(WoodFireRig r)
@@ -409,8 +411,8 @@ namespace GE.Survival.FireScene.EditorTools
             trunk:
             {
                 r.Setup(); yield return Ticks(10); Wind(0f);
-                yield return Feed(r, "10_", new float[0]); yield return FetchAll("log", "log", "log", "log");
-                for (int k = 0; k < 4 && r.Hands.Count > 0; k++) { yield return Hold(FireMid(r), r.SceneS + 6f, false, false); yield return ThrowIn(r); }
+                yield return Feed(r, "10_", new float[0]);
+                for (int k = 0; k < 4; k++) { yield return FetchAll("log"); if (r.Hands.Count == 0) continue; yield return Walk(StandOff(r, r.CampAt), 0.3f); yield return Hold(FireMid(r), r.SceneS + 6f, false, false); yield return ThrowIn(r); }
                 var mid = FireMid(r); yield return Hold(mid, r.SceneS + 60f, true);
                 WoodPiece tr = null; foreach (var p in r.W.Pieces) if (p.Kind == "trunk") tr = p;
                 if (tr == null) Log("STUCK no trunk in the camp");
@@ -424,7 +426,7 @@ namespace GE.Survival.FireScene.EditorTools
                         bool aFar = Vector2.Distance(Xz(tr.A), Xz(mid)) > Vector2.Distance(Xz(tr.B), Xz(mid)); var end = aFar ? tr.A : tr.B; var u3 = end - mid; u3.y = 0f; var u = u3.normalized;
                         float Along() => Mathf.Min(Vector2.Dot(Xz(tr.A) - Xz(mid), Xz(u)), Vector2.Dot(Xz(tr.B) - Xz(mid), Xz(u)));
                         if (further) endAtM = Along() - endAtM; Log($"{what}: its inner end {Along():0.00} m out from the fire's middle, to {endAtM:0.00} m");
-                        yield return Walk(end + u * 0.75f, 0.25f); yield return AimAt(end - u * 0.12f, 1.2f);
+                        yield return Walk(end + u * 1.4f, 0.25f); yield return AimAt(end - u * 0.12f, 2.5f); // (FIRE2-HOLD: 1.4 m back: the low boom cannot aim nearer than about 1.1 m)
                         Log($"{what}: aimed {(r.Aimed != null ? r.Aimed.Kind : "nothing")}, can take {r.CanTake(r.Aimed, out var why)} {why}");
                         yield return Tap(Key.F); if (r.Dragged != tr) { Log($"STUCK F did not take the trunk: \"{r.LastSay}\""); yield break; }
                         Log($"{what}: took it, ends {Vector2.Distance(Xz(tr.A), Xz(mid)):0.00} / {Vector2.Distance(Xz(tr.B), Xz(mid)):0.00} m from the fire, by the {(r.Dragged == tr && Vector2.Distance(Xz(tr.A), Xz(Body.position)) < Vector2.Distance(Xz(tr.B), Xz(Body.position)) ? "A" : "B")} end");
@@ -649,7 +651,8 @@ namespace GE.Survival.FireScene.EditorTools
         // carry the wood, light the lay, feed it on a clock (twig at +12 s, two sticks, the branch at +30 s, the log at +50 s, a second log at +60 s)
         static IEnumerator Feed(WoodFireRig r, string pre, float[] marks)
         {
-            yield return FetchAll("log", "log", "branch", "stick", "stick", "twig");
+            // (FIRE2-HOLD: the armful takes light pieces only; a log is always the one held piece: the logs are fetched one a trip)
+            yield return FetchAll("branch", "stick", "stick", "twig");
             yield return Walk(StandOff(r, r.CampAt), 0.3f);
             var twig = LayTwig(r); if (twig == null) { Log("STUCK no twig in the lay"); yield break; }
             yield return AimAt(twig.Mid, 1.5f);
@@ -658,7 +661,9 @@ namespace GE.Survival.FireScene.EditorTools
             var mid = r.CampAt + Vector3.up * 0.05f; var at = new Dictionary<int, (string kind, float t)>();
             foreach (var (kind, t, withStills) in new[] { ("twig", 12f, true), ("stick", 18f, false), ("stick", 22f, false), ("branch", 30f, true), ("log", 50f, true), ("log", 60f, false) })
             {
-                yield return Hold(mid, lit + t); var p = Top(r); if (p == null || p.Kind != kind) { Log($"STUCK hands top is {(p != null ? p.Kind : "none")}, wanted {kind}"); continue; }
+                yield return Hold(mid, lit + t);
+                if (kind == "log" && r.Hands.Count == 0) { yield return FetchAll("log"); yield return Walk(StandOff(r, r.CampAt), 0.3f); }
+                var p = Top(r); if (p == null || p.Kind != kind) { Log($"STUCK hands top is {(p != null ? p.Kind : "none")}, wanted {kind}"); continue; }
                 yield return ThrowHere(r, kind, FireMid(r) + Vector3.up * 0.05f); float tIn = r.SceneS; if (withStills) { Plan($"{pre}2_{kind}", $"a {kind} in", tIn, marks); at[p.Id] = (kind, tIn); }
             }
             while (due.Count > 0) yield return Hold(mid, due[0].t + 0.01f, due[0].t - r.SceneS > 20f);

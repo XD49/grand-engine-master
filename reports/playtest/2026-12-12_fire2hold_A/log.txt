@@ -1,0 +1,245 @@
+done (done), errors 0
+[0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+hands: A: physics hold (spring at the grip, capped pull)
+start: Calm, wind 0.0 m/s, matches 10, pieces 42, the scene's own lay at (-2.32, 0.15, 20.00), store (-0.52, 0.15, 19.40)
+still 0_start: the scene as it opens | no fire
+[1.6 s] screen: "took the stick"
+KNOW first aim at the stick's middle names twig (1 cm, 3.43 m from the camera vs 3.44 m)
+KNOW fetching a stick: the crosshair named it only after 1 more aims
+[2.1 s] screen: "took the stick too (2 in the arms)"
+KNOW first aim at the twig's middle names twig (1 cm, 3.42 m from the camera vs 3.42 m)
+KNOW fetching a twig: the crosshair named it only after 1 more aims
+[2.7 s] screen: "took the twig too (3 in the arms)"
+[3.0 s] screen: "took the twig too (4 in the arms)"
+[3.3 s] screen: "took the twig too (5 in the arms)"
+leg 1: in the hands 5 pieces (stick r 1.0 cm L 0.70 m, stick r 1.0 cm L 0.70 m, twig r 0.5 cm L 0.50 m, twig r 0.5 cm L 0.50 m, twig r 0.5 cm L 0.50 m)
+  aim dbg: angle to the spot 0.4 deg, camera 3.39 m from it, pitch 52, AimPoint 0.07 m off (y -+0.03), set point 0.07 m off, named trunk cone, body 1.43 m
+  one aim at the spot: the ghost 0.06 m off it; label "trunk, dry     F set down     G throw"
+[8.0 s] screen: "set the twig down into a rule pose (rests on ground, turned)"
+lay twig: F -> hands 5 -> 4; the twig lies 0.00 m from the crosshair point; "set the twig down into a rule pose (rests on ground, turned)"
+  aim dbg: angle to the spot 0.2 deg, camera 3.37 m from it, pitch 53, AimPoint 0.03 m off (y -+0.02), set point 0.03 m off, named twig cone, body 1.43 m
+  one aim at the spot: the ghost 0.02 m off it; label "twig, dry     F set down     G throw     Z add to armful     C match"
+[8.9 s] screen: "set the twig down into a rule pose (rests on ground)"
+lay twig: F -> hands 4 -> 3; the twig lies 0.00 m from the crosshair point; "set the twig down into a rule pose (rests on ground)"
+  aim dbg: angle to the spot 0.4 deg, camera 3.38 m from it, pitch 54, AimPoint 0.03 m off (y -+0.03), set point 0.03 m off, named twig cone, body 1.43 m
+  one aim at the spot: the ghost 0.01 m off it; label "twig, dry     F set down     G throw     Z add to armful     C match"
+lay twig: F -> hands 3 -> 2; the twig lies 0.00 m from the crosshair point; "set the twig down into a rule pose (rests on ground)"
+  aim dbg: angle to the spot 0.4 deg, camera 3.40 m from it, pitch 53, AimPoint 0.03 m off (y +0.00), set point 0.03 m off, named twig direct, body 1.45 m
+  one aim at the spot: the ghost 0.03 m off it; label "twig, dry     F set down     G throw     Z add to armful     C match"
+[13.0 s] screen: "set the stick down into a rule pose (rests on twig+ground, turned)"
+lay stick: F -> hands 2 -> 1; the stick lies 0.00 m from the crosshair point; "set the stick down into a rule pose (rests on twig+ground, turned)"
+  aim dbg: angle to the spot 0.3 deg, camera 3.41 m from it, pitch 51, AimPoint 0.03 m off (y +0.02), set point 0.03 m off, named twig direct, body 1.45 m
+  one aim at the spot: the ghost 0.02 m off it; label "twig, dry     F set down     G throw     Z add to armful     C match"
+[13.9 s] screen: "set the stick down into a rule pose (rests on ground)"
+lay stick: F -> hands 1 -> 0; the stick lies 0.00 m from the crosshair point; "set the stick down into a rule pose (rests on ground)"
+leg 1: the lay: 5 pieces within 0.4 m (twig twig twig stick stick), 2 touching another, top 0.02 m; still in the hands 0; fetching + laying took 14 s
+still 1_lay_built: the lay put down with F | no fire
+[21.2 s] screen: "took the branch"
+[22.0 s] screen: "took the branch too (2 in the arms)"
+leg 2 wood in the hands before lighting: 2 pieces, 1.3 kg
+[25.2 s] screen: "the twig caught (9 matches left)"
+leg 1: match struck, twig dry, crosshair named stick
+still 1_lit_03s: lit +3 s | fire 0.3 kW flame 0.15 m 1 pieces 1/1 burning; 
+still 1_lit_10s: lit +10 s | fire 6.8 kW flame 0.51 m 4 pieces 7/7 burning; 
+leg 1 grown after 10 s: fire 6.8 kW flame 0.51 m 4 pieces 7/7 burning; 
+  aim dbg: angle to the spot 0.4 deg, camera 3.54 m from it, pitch 46, AimPoint 0.03 m off (y +0.02), set point 0.01 m off, named twig direct, body 1.61 m
+  one aim at the spot: the ghost 0.01 m off it; label "twig, burning     F set down     G throw"
+[38.4 s] screen: "set the branch down into a rule pose (rests on twig+stick+ground, turned)"
+[38.8 s] set the branch on the fire: it rests 0.01 m from its middle, +0.02 m up; screen "set the branch down into a rule pose (rests on twig+stick+ground, turned)"
+leg 2: a branch in: flame 0.51 -> 0.66 m, 6.8 -> 13.1 kW after 15 s
+still 2_branch_028s: a branch in +15 s | fire 13.1 kW flame 0.66 m 6 pieces 13/13 burning; 
+  aim dbg: angle to the spot 0.1 deg, camera 3.51 m from it, pitch 48, AimPoint 0.03 m off (y +0.01), set point 0.03 m off, named twig cone, body 1.58 m
+  one aim at the spot: the ghost 0.02 m off it; label "twig, burning     F set down     G throw"
+[54.2 s] screen: "set the branch down at the crosshair (tips off (trunk): physics settles it)"
+[57.4 s] set the branch on the fire: not down after 3 s 1.02 m from its middle, +0.01 m up; screen "set the branch down at the crosshair (tips off (trunk): physics settles it)"
+leg 2: a branch in: flame 0.66 -> 0.81 m, 13.1 -> 22.4 kW after 25 s
+still 2_branch_057s: a branch in +25 s | fire 22.4 kW flame 0.81 m 5 pieces 11/13 burning; 
+KNOW first aim at the log's middle names nothing
+KNOW fetching a log: the crosshair named it only after 2 more aims
+[88.1 s] screen: "took the log"
+  aim dbg: angle to the spot 0.5 deg, camera 3.49 m from it, pitch 44, AimPoint 0.04 m off (y +0.00), set point 0.07 m off, named trunk direct, body 1.60 m
+  one aim at the spot: the ghost 0.02 m off it; label "trunk, burning     F set down     G throw"
+[92.7 s] screen: "set the log down at the crosshair (tips off (trunk): physics settles it)"
+[95.7 s] set the log on the fire: it rests 1.16 m from its middle, -0.01 m up; screen "set the log down at the crosshair (tips off (trunk): physics settles it)"
+leg 2: a log in: flame 0.81 -> 0.77 m, 21.9 -> 20.0 kW after 40 s
+still 2_log_110s: a log in +40 s | fire 20.0 kW flame 0.77 m 4 pieces 8/12 burning; 
+KNOW first aim at the log's middle names round (25 cm, 2.97 m from the camera vs 2.75 m)
+aim: the error rose 20.3 -> 21.9 deg (the boom moving)
+aim: the error rose 43.2 -> 43.8 deg (the boom moving)
+KNOW fetching a log: the crosshair named it only after 4 more aims
+[142.6 s] screen: "took the log"
+  aim dbg: angle to the spot 0.5 deg, camera 3.48 m from it, pitch 44, AimPoint 0.03 m off (y +0.00), set point 0.09 m off, named trunk direct, body 1.59 m
+  one aim at the spot: the ghost 0.01 m off it; label "trunk, burning     F set down     G throw"
+[169.3 s] screen: "set the log down at the crosshair (tips off (trunk): physics settles it)"
+[172.3 s] set the log on the fire: it rests 1.04 m from its middle, -0.02 m up; screen "set the log down at the crosshair (tips off (trunk): physics settles it)"
+leg 2: a log in: flame 0.76 -> 0.68 m, 19.6 -> 14.9 kW after 60 s
+still 2_log_206s: a log in +60 s | fire 14.9 kW flame 0.68 m 2 pieces 7/8 burning; 
+clip: 2314 frames
+look-down before at 1.5 m (body 1.58 m from the fire, crosshair 0.3 deg off it): body 11% of the frame width, camera pitch -49 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 4.2 m from the fire
+still 2b_lookdown_before_1.5m: before: aiming to feed from 1.5 m, pitch -49 deg | fire 14.8 kW flame 0.67 m 2 pieces 7/8 burning; 
+look-down before at 2.0 m (body 2.36 m from the fire, crosshair 0.5 deg off it): body 13% of the frame width, camera pitch -36 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 4.8 m from the fire
+still 2b_lookdown_before_2.0m: before: aiming to feed from 2.0 m, pitch -36 deg | fire 14.0 kW flame 0.66 m 2 pieces 7/8 burning; 
+look-down before at 3.0 m (body 3.17 m from the fire, crosshair 0.5 deg off it): body 11% of the frame width, camera pitch -29 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 5.5 m from the fire
+still 2b_lookdown_before_3.0m: before: aiming to feed from 3.0 m, pitch -29 deg | fire 13.8 kW flame 0.66 m 2 pieces 7/8 burning; 
+look-down after at 1.5 m (body 1.82 m from the fire, crosshair 0.9 deg off it): body 20% of the frame width, camera pitch -38 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 3.7 m from the fire
+still 2b_lookdown_after_1.5m: after: aiming to feed from 1.5 m, pitch -38 deg | fire 13.7 kW flame 0.65 m 2 pieces 7/8 burning; 
+look-down after at 2.0 m (body 2.20 m from the fire, crosshair 0.7 deg off it): body 19% of the frame width, camera pitch -31 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 4.0 m from the fire
+still 2b_lookdown_after_2.0m: after: aiming to feed from 2.0 m, pitch -31 deg | fire 13.5 kW flame 0.65 m 2 pieces 7/8 burning; 
+look-down after at 3.0 m (body 3.17 m from the fire, crosshair 0.6 deg off it): body 15% of the frame width, camera pitch -25 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 5.2 m from the fire
+still 2b_lookdown_after_3.0m: after: aiming to feed from 3.0 m, pitch -25 deg | fire 13.4 kW flame 0.65 m 2 pieces 7/8 burning; 
+boom sweep back 1.3 right 1.0 up 1.0: pitch -31 deg, camera 3.1 m from the fire, body 33% of the width, fire on screen at x 0.50
+boom sweep back 1.3 right 1.0 up 1.3: pitch -31 deg, camera 3.3 m from the fire, body 28% of the width, fire on screen at x 0.50
+boom sweep back 1.3 right 1.3 up 1.0: pitch -34 deg, camera 2.9 m from the fire, body 26% of the width, fire on screen at x 0.50
+boom sweep back 1.3 right 1.3 up 1.3: pitch -35 deg, camera 3.1 m from the fire, body 28% of the width, fire on screen at x 0.50
+boom sweep back 1.7 right 1.0 up 1.0: pitch -32 deg, camera 3.5 m from the fire, body 23% of the width, fire on screen at x 0.50
+boom sweep back 1.7 right 1.0 up 1.3: pitch -32 deg, camera 3.7 m from the fire, body 19% of the width, fire on screen at x 0.50
+boom sweep back 1.7 right 1.3 up 1.0: pitch -34 deg, camera 3.3 m from the fire, body 26% of the width, fire on screen at x 0.50
+boom sweep back 1.7 right 1.3 up 1.3: pitch -35 deg, camera 3.5 m from the fire, body 23% of the width, fire on screen at x 0.50
+boom sweep back 2.1 right 1.0 up 1.0: pitch -32 deg, camera 3.9 m from the fire, body 15% of the width, fire on screen at x 0.50
+boom sweep back 2.1 right 1.0 up 1.3: pitch -32 deg, camera 4.1 m from the fire, body 15% of the width, fire on screen at x 0.50
+boom sweep back 2.1 right 1.3 up 1.0: pitch -34 deg, camera 3.7 m from the fire, body 19% of the width, fire on screen at x 0.50
+boom sweep back 2.1 right 1.3 up 1.3: pitch -34 deg, camera 3.9 m from the fire, body 16% of the width, fire on screen at x 0.50
+KNOW first aim at the stick's middle names nothing
+KNOW fetching a stick: the crosshair named it only after 2 more aims
+[278.1 s] screen: "took the stick"
+aim: the error rose 6.7 -> 7.7 deg (the boom moving)
+KNOW first aim at the stick's middle names branch (4 cm, 3.02 m from the camera vs 2.94 m)
+aim: the error rose 27.9 -> 28.9 deg (the boom moving)
+KNOW fetching a stick: the crosshair named it only after 4 more aims
+[283.6 s] screen: "took the stick too (2 in the arms)"
+[303.2 s] screen: "took the branch too (3 in the arms)"
+[303.8 s] screen: "took the branch too (4 in the arms)"
+[304.2 s] screen: "took the branch too (5 in the arms)"
+KNOW first aim at the twig's middle names nothing
+KNOW fetching a twig: the crosshair named it only after 2 more aims
+[309.8 s] screen: "took the twig too (6 in the arms)"
+[313.0 s] screen: "took the twig too (7 in the arms)"
+[316.2 s] screen: "took the twig too (8 in the arms)"
+leg 3: carrying 8 pieces, 2.2 kg
+still 3_carrying: carrying the pile in | fire 8.4 kW flame 0.47 m 2 pieces 3/8 burning; 
+tool while carrying: on the back
+leg 3 before: fire 8.4 kW flame 0.47 m 2 pieces 3/8 burning; 
+[320.2 s] screen: "threw the twig (0.02 kg) at 2.9 m/s, 35 deg up"
+[324.4 s] threw the twig on: still in the air after 4 s 1.03 m from the aim, -0.07 m up
+  aim dbg: angle to the spot 0.4 deg, camera 3.49 m from it, pitch 43, AimPoint 0.03 m off (y +0.01), set point 0.12 m off, named trunk direct, body 1.62 m
+  one aim at the spot: the ghost 0.02 m off it; label "trunk, burning     F set down     G throw"
+[327.4 s] screen: "set the twig down into a rule pose (lies on the ground, beside the pile)"
+[327.8 s] set the twig on the fire: it rests 0.02 m from its middle, -0.11 m up; screen "set the twig down into a rule pose (lies on the ground, beside the pile)"
+  aim dbg: angle to the spot 0.3 deg, camera 3.49 m from it, pitch 44, AimPoint 0.02 m off (y +0.01), set point 0.12 m off, named trunk direct, body 1.62 m
+  one aim at the spot: the ghost 0.03 m off it; label "trunk, burning     F set down     G throw"
+[328.5 s] set the twig on the fire: it rests 0.03 m from its middle, -0.11 m up; screen "set the twig down into a rule pose (lies on the ground, beside the pile)"
+  aim dbg: angle to the spot 0.3 deg, camera 3.49 m from it, pitch 44, AimPoint 0.02 m off (y +0.01), set point 0.12 m off, named trunk direct, body 1.63 m
+  one aim at the spot: the ghost 0.03 m off it; label "trunk, burning     F set down     G throw"
+[328.8 s] screen: "set the branch down at the crosshair (tips off (trunk): physics settles it)"
+[331.9 s] set the branch on the fire: not down after 3 s 0.92 m from its middle, -0.07 m up; screen "set the branch down at the crosshair (tips off (trunk): physics settles it)"
+  aim dbg: angle to the spot 0.3 deg, camera 3.51 m from it, pitch 44, AimPoint 0.02 m off (y +0.02), set point 0.11 m off, named trunk direct, body 1.64 m
+  one aim at the spot: the ghost 0.04 m off it; label "trunk, burning     F set down     G throw"
+[335.3 s] set the branch on the fire: not down after 3 s 0.88 m from its middle, -0.06 m up; screen "set the branch down at the crosshair (tips off (trunk): physics settles it)"
+  aim dbg: angle to the spot 0.2 deg, camera 3.51 m from it, pitch 44, AimPoint 0.01 m off (y +0.01), set point 0.11 m off, named trunk direct, body 1.64 m
+  one aim at the spot: the ghost 0.04 m off it; label "trunk, burning     F set down     G throw"
+[338.7 s] set the branch on the fire: not down after 3 s 0.82 m from its middle, -0.06 m up; screen "set the branch down at the crosshair (tips off (trunk): physics settles it)"
+  aim dbg: angle to the spot 0.1 deg, camera 3.51 m from it, pitch 44, AimPoint 0.01 m off (y +0.01), set point 0.11 m off, named trunk direct, body 1.64 m
+  one aim at the spot: the ghost 0.04 m off it; label "trunk, burning     F set down     G throw"
+[339.0 s] screen: "set the stick down at the crosshair (tips off (trunk): physics settles it)"
+[342.1 s] set the stick on the fire: not down after 3 s 0.52 m from its middle, -0.08 m up; screen "set the stick down at the crosshair (tips off (trunk): physics settles it)"
+  aim dbg: angle to the spot 0.1 deg, camera 3.51 m from it, pitch 44, AimPoint 0.01 m off (y +0.01), set point 0.11 m off, named trunk direct, body 1.64 m
+  one aim at the spot: the ghost 0.04 m off it; label "trunk, burning     F set down     G throw"
+[345.5 s] set the stick on the fire: not down after 3 s 0.50 m from its middle, -0.08 m up; screen "set the stick down at the crosshair (tips off (trunk): physics settles it)"
+KNOW first aim at the stick's middle names stick (2 cm, 3.03 m from the camera vs 3.01 m)
+aim: the error rose 11.3 -> 12.8 deg (the boom moving)
+aim: the error rose 34.5 -> 35.3 deg (the boom moving)
+KNOW fetching a stick: the crosshair never named it, names stick (crosshair 6.4 deg off it, pitch -56 deg, cap 70, body 1.01 m, camera 2.71 m over the feet)
+[353.0 s] screen: "took the stick"
+KNOW first aim at the stick's middle names stick (2 cm, 3.03 m from the camera vs 3.02 m)
+aim: the error rose 11.3 -> 12.9 deg (the boom moving)
+aim: the error rose 34.4 -> 35.3 deg (the boom moving)
+KNOW fetching a stick: the crosshair never named it, names stick (crosshair 6.4 deg off it, pitch -56 deg, cap 70, body 1.01 m, camera 2.71 m over the feet)
+[358.5 s] screen: "took the stick too (2 in the arms)"
+WRONG TAKE wanted the stick, F took a stick
+KNOW first aim at the stick's middle names twig (1 cm, 3.78 m from the camera vs 3.46 m)
+KNOW fetching a stick: the crosshair named it only after 2 more aims
+[362.9 s] screen: "took the stick too (3 in the arms)"
+[367.2 s] screen: "dropped the armful (3)"
+leg 3: hold F with 3 in the arms: 0 left in the hands, 3 in the air; screen "dropped the armful (3)"
+leg 3: dropped: 0 still in the air, rested so far 20, forced 0; 3 pieces within 0.4 m (stick branch trunk), 3 touching another, top 0.13 m
+still 3_pile_in: all thrown on | fire 27.2 kW flame 0.87 m 7 pieces 13/20 burning; 
+still 3_pile_60s: the pile +60 s | fire 35.6 kW flame 0.97 m 7 pieces 18/22 burning; 
+leg 4: 1 burning pieces thin enough to take
+[432.1 s] screen: "took the burning stick out"
+still 4_torch_taken: a burning stick in the hand | torch 0.6 kW flame 0.19 m 1 pieces 2/2 burning; fire 32.8 kW flame 0.94 m 6 pieces 16/20 burning; 
+still 4_torch_10m: walking with it, 10 m | torch 0.6 kW flame 0.19 m 1 pieces 2/2 burning; fire 32.4 kW flame 0.93 m 6 pieces 16/20 burning; 
+leg 4: walked 20.1 m in 14 s, torch burning, torch 0.5 kW flame 0.18 m 1 pieces 2/2 burning; fire 32.0 kW flame 0.93 m 6 pieces 16/20 burning; 
+still 4_torch_20m: 20 m out with it | torch 0.5 kW flame 0.18 m 1 pieces 2/2 burning; fire 32.0 kW flame 0.93 m 6 pieces 16/20 burning; 
+leg 4: torch flame out after 34 s, then embers
+still 4_torch_out: the torch's flame gone | torch 0.8 kW flame 0.00 m 1 pieces 0/2 burning; fire 30.2 kW flame 0.89 m 6 pieces 15/20 burning; 
+[466.3 s] screen: "set the stick down into a rule pose (lies on the ground)"
+leg 4: F put the dead torch down: hands 0
+still 7_dusk: dusk | fire 0.5 kW flame 0.00 m 1 pieces 0/2 burning; fire 28.5 kW flame 0.86 m 6 pieces 14/20 burning; 
+still 7_night: night | fire 0.4 kW flame 0.00 m 1 pieces 0/2 burning; fire 28.4 kW flame 0.86 m 6 pieces 14/20 burning; 
+still 7_night_4m: night, 4.5 m off | fire 0.4 kW flame 0.00 m 1 pieces 0/2 burning; fire 28.2 kW flame 0.86 m 6 pieces 14/20 burning; 
+leg 5: +5 min fire 10.4 kW flame 0.45 m 5 pieces 4/17 burning; 
+leg 5: +10 min fire 3.0 kW flame 0.34 m 2 pieces 3/4 burning; fire 1.0 kW flame 0.00 m 1 pieces 0/3 burning; 
+leg 5: flames out after 12.5 min | fire 1.9 kW flame 0.00 m 2 pieces 0/4 burning; 
+still 5_embers: burned down to embers | fire 1.9 kW flame 0.00 m 2 pieces 0/4 burning; 
+KNOW first aim at the twig's middle names nothing
+KNOW fetching a twig: the crosshair named it only after 2 more aims
+[1250.6 s] screen: "took the twig"
+[1253.7 s] screen: "took the twig too (2 in the arms)"
+[1256.9 s] screen: "took the twig too (3 in the arms)"
+[1260.1 s] screen: "took the twig too (4 in the arms)"
+leg 5: embers before reviving: fire 1.9 kW flame 0.00 m 2 pieces 0/4 burning; 
+  aim dbg: angle to the spot 0.4 deg, camera 3.46 m from it, pitch 49, AimPoint 0.03 m off (y +0.02), set point 0.03 m off, named log direct, body 1.52 m
+  one aim at the spot: the ghost 0.02 m off it; label "log, embers     F set down     G throw"
+[1265.4 s] screen: "set the twig down into a rule pose (rests on ground)"
+[1265.8 s] set the twig on the fire: it rests 0.02 m from its middle, -0.03 m up; screen "set the twig down into a rule pose (rests on ground)"
+  aim dbg: angle to the spot 0.3 deg, camera 3.46 m from it, pitch 49, AimPoint 0.02 m off (y +0.02), set point 0.02 m off, named log direct, body 1.52 m
+  one aim at the spot: the ghost 0.01 m off it; label "log, embers     F set down     G throw"
+[1266.1 s] screen: "set the twig down into a rule pose (rests on log+log)"
+[1266.5 s] set the twig on the fire: it rests 0.01 m from its middle, +0.05 m up; screen "set the twig down into a rule pose (rests on log+log)"
+  aim dbg: angle to the spot 0.3 deg, camera 3.46 m from it, pitch 49, AimPoint 0.03 m off (y +0.03), set point 0.03 m off, named twig direct, body 1.52 m
+  one aim at the spot: the ghost 0.03 m off it; label "twig, dry     F set down     G throw     Z add to armful     C match"
+[1267.2 s] set the twig on the fire: it rests 0.03 m from its middle, +0.05 m up; screen "set the twig down into a rule pose (rests on log+log)"
+  aim dbg: angle to the spot 0.2 deg, camera 3.46 m from it, pitch 49, AimPoint 0.05 m off (y +0.05), set point 0.05 m off, named twig direct, body 1.52 m
+  one aim at the spot: the ghost 0.15 m off it; label "twig, dry     F set down     G throw     Z add to armful     C match"
+[1267.5 s] screen: "set the twig down at the crosshair (kept rolling: physics settles it)"
+[1270.6 s] set the twig on the fire: not down after 3 s 0.55 m from its middle, -0.03 m up; screen "set the twig down at the crosshair (kept rolling: physics settles it)"
+still 5_revive_05s: twigs on the embers +5 s | fire 8.6 kW flame 0.56 m 5 pieces 10/10 burning; 
+still 5_revive_20s: twigs on the embers +20 s | fire 6.3 kW flame 0.49 m 5 pieces 10/10 burning; 
+still 5_revive_60s: twigs on the embers +60 s | fire 3.1 kW flame 0.37 m 2 pieces 4/4 burning; 
+leg 5: revived: yes | fire 3.1 kW flame 0.37 m 2 pieces 4/4 burning; 
+[0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+[1.1 s] screen: "took the stick"
+[1.4 s] screen: "took the stick too (2 in the arms)"
+[1.8 s] screen: "took the twig too (3 in the arms)"
+[2.1 s] screen: "took the twig too (4 in the arms)"
+[2.3 s] screen: "took the twig too (5 in the arms)"
+leg 6: in the hands 5 pieces (stick r 1.0 cm L 0.70 m, stick r 1.0 cm L 0.70 m, twig r 0.5 cm L 0.50 m, twig r 0.5 cm L 0.50 m, twig r 0.5 cm L 0.50 m)
+  aim dbg: angle to the spot 0.4 deg, camera 3.40 m from it, pitch 53, AimPoint 0.03 m off (y +0.01), set point 0.03 m off, named trunk cone, body 1.41 m
+  one aim at the spot: the ghost 0.02 m off it; label "trunk, dry     F set down     G throw"
+[7.1 s] screen: "set the twig down into a rule pose (rests on ground, turned)"
+lay twig: F -> hands 5 -> 4; the twig lies 0.00 m from the crosshair point; "set the twig down into a rule pose (rests on ground, turned)"
+  aim dbg: angle to the spot 0.2 deg, camera 3.38 m from it, pitch 55, AimPoint 0.04 m off (y +0.02), set point 0.04 m off, named twig cone, body 1.40 m
+  one aim at the spot: the ghost 0.03 m off it; label "twig, dry     F set down     G throw     Z add to armful     C match"
+[8.0 s] screen: "set the twig down into a rule pose (rests on ground)"
+lay twig: F -> hands 4 -> 3; the twig lies 0.00 m from the crosshair point; "set the twig down into a rule pose (rests on ground)"
+  aim dbg: angle to the spot 0.4 deg, camera 3.39 m from it, pitch 55, AimPoint 0.04 m off (y +0.02), set point 0.04 m off, named twig cone, body 1.41 m
+  one aim at the spot: the ghost 0.04 m off it; label "twig, dry     F set down     G throw     Z add to armful     C match"
+lay twig: F -> hands 3 -> 2; the twig lies 0.00 m from the crosshair point; "set the twig down into a rule pose (rests on ground)"
+  aim dbg: angle to the spot 0.4 deg, camera 3.41 m from it, pitch 53, AimPoint 0.08 m off (y +0.04), set point 0.08 m off, named twig direct, body 1.45 m
+  one aim at the spot: the ghost 0.06 m off it; label "twig, dry     F set down     G throw     Z add to armful     C match"
+[12.1 s] screen: "set the stick down into a rule pose (rests on twig+ground, turned)"
+lay stick: F -> hands 2 -> 1; the stick lies 0.00 m from the crosshair point; "set the stick down into a rule pose (rests on twig+ground, turned)"
+  aim dbg: angle to the spot 0.3 deg, camera 3.42 m from it, pitch 52, AimPoint 0.04 m off (y +0.03), set point 0.04 m off, named twig direct, body 1.45 m
+  one aim at the spot: the ghost 0.02 m off it; label "twig, dry     F set down     G throw     Z add to armful     C match"
+[12.9 s] screen: "set the stick down into a rule pose (rests on ground)"
+lay stick: F -> hands 1 -> 0; the stick lies 0.00 m from the crosshair point; "set the stick down into a rule pose (rests on ground)"
+leg 6: the lay: 5 pieces within 0.4 m (twig twig twig stick stick), 2 touching another, top 0.07 m; still in the hands 0; fetching + laying took 13 s
+leg 6: wind 9.0 m/s toward (0.05, -1.00) (across the view, to its right (0.05, -1.00))
+[17.2 s] screen: "the twig caught (9 matches left)"
+leg 6: match struck, twig burning, crosshair named twig
+still 6_wind8_03s: 8 m/s cross wind, lit +3 s | fire 0.3 kW flame 0.15 m 1 pieces 1/1 burning; 
+still 6_wind8_15s: 8 m/s cross wind, lit +15 s | fire 0.6 kW flame 0.19 m 1 pieces 2/2 burning; 
+still 6_wind8_40s: 8 m/s cross wind, lit +40 s | fire 10.0 kW flame 0.58 m 5 pieces 8/10 burning; 
+still 6_wind8_90s: 8 m/s cross wind, lit +90 s | fire 2.4 kW flame 0.33 m 2 pieces 4/4 burning; 
+leg 6: after 90 s at 8 m/s: sticks charred 2/2 | fire 2.4 kW flame 0.33 m 2 pieces 4/4 burning; 
+matches left 9; fetches where the crosshair fought the aim: 11; wrong piece under the crosshair at the first aim: 11 of 29 fetches; label and F disagreed 0 times; WRONG TAKES 1 of 29; with a piece held, the first aim offered Z add to armful 15 of 21; set-downs with the ghost within 0.15 m of the spot at the first aim 25 of 25
