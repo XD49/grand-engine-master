@@ -14,6 +14,7 @@ Shader "GE/Survival/LitAir"
         _Forward ("Forward scatter boost", Float) = 4
         _ForwardPow ("Forward scatter tightness", Float) = 6
         _Lift ("Faint lift (smoke only)", Float) = 0
+        _Colour ("Share of the light's colour kept (flakes; 0 white .. 1 the light's colour)", Float) = 1
         _Mode ("Mode 0 flakes (additive, round dot) / 1 smoke (alpha, texture)", Float) = 0
         _SrcBlend ("Src", Float) = 1
         _DstBlend ("Dst", Float) = 1
@@ -39,7 +40,7 @@ Shader "GE/Survival/LitAir"
 
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             CBUFFER_START(UnityPerMaterial)
-                float4 _MainTex_ST; half4 _Tint; float _Gain, _Forward, _ForwardPow, _Lift, _Mode, _SrcBlend, _DstBlend;
+                float4 _MainTex_ST; half4 _Tint; float _Gain, _Forward, _ForwardPow, _Lift, _Mode, _SrcBlend, _DstBlend, _Colour;
             CBUFFER_END
 
             struct A { float4 pos : POSITION; half4 col : COLOR; float2 uv : TEXCOORD0; };
@@ -78,6 +79,8 @@ Shader "GE/Survival/LitAir"
                 if (_Mode < 0.5)
                 {
                     float2 c = i.uv * 2 - 1; half shape = saturate(1 - dot(c, c)); shape *= shape;
+                    // snow is white: it takes the light's brightness, and only a share of its colour (pale warm white by a fire)
+                    half y = dot(lit, half3(0.2126, 0.7152, 0.0722)); lit = lerp(y.xxx, lit, _Colour);
                     return half4(_Tint.rgb * lit * shape * i.col.a * fogT, 0);
                 }
                 half a = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a * i.col.a;

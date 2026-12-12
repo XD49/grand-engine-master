@@ -26,8 +26,17 @@ namespace GE.Survival.FireScene.EditorTools
         public static void Run2()
         {
             if (EditorApplication.isPlaying) { Debug.LogError("LOOKGATE: stop Play first"); return; }
-            Dir = "../reports/playtest/2026-12-12_look2/"; limit = 2700; Start(Gate2());
+            Dir = "../reports/playtest/2026-12-12_look2/"; limit = 2700; pass3 = false; Start(Gate2());
         }
+        // pass 3: the same, plus the tree ring and cliff as silhouettes from 15 and 25 m before any fire is lit, the unlit
+        // ground's own brightness, and the hand lights' stills at 10 and 20 m
+        [MenuItem("Survival/LOOK-TEST pass 3 gate (slate night)")]
+        public static void Run3()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogError("LOOKGATE: stop Play first"); return; }
+            Dir = "../reports/playtest/2026-12-12_look3/"; limit = 3000; pass3 = true; Start(Gate2());
+        }
+        static bool pass3;
 
         static IEnumerator Gate2()
         {
@@ -38,6 +47,12 @@ namespace GE.Survival.FireScene.EditorTools
             var ds = o.DaySettings.clock; night = DayClock.DayS(ds) + DayClock.NightS(ds) * 0.5f;
             o.Snow.SetWeatherNow(WeatherKind.Calm); o.Snow.Weather.WindAdd = 0f; stoked = 0; lastStoke = -1e9f; targetKw = 15f;
             var c = rig.CampAt + Vector3.up * 0.05f; WoodPiece first = null;
+            if (pass3)
+            {
+                var aw = new Vector2(c.x - rig.StoreAt.x, c.z - rig.StoreAt.z); aw = aw.sqrMagnitude > 1e-3f ? aw.normalized : Vector2.down; var ax = new Vector3(aw.x, 0f, aw.y);
+                Props(o, c, ax); lt.Lighthouse = false; lt.Flashlight = false; lt.BounceOn = false;
+                yield return Silhouettes(lt, c, ax);
+            }
             string[] lay = { "twig", "twig", "twig", "twig", "stick", "stick", "stick", "branch", "branch", "log", "log" };
             for (int k = 0; k < lay.Length; k++) { var d = Quaternion.Euler(0f, 37f * k, 0f) * Vector3.forward * (0.12f + 0.02f * k); var p = rig.W.Make(lay[k], 0.12f, c - d + Vector3.up * 0.04f * k, c + d + Vector3.up * 0.04f * k); rig.W.Pieces.Add(p); if (first == null) first = p; }
             Log($"lit: {rig.W.Light(first, first.Mid, true)}");
@@ -47,7 +62,7 @@ namespace GE.Survival.FireScene.EditorTools
             var g = Biggest(rig); if (g == null || g.Kw < 3f) { Log("STUCK no campfire"); yield break; }
             var fire = g.At; var away = new Vector2(fire.x - rig.StoreAt.x, fire.z - rig.StoreAt.z); away = away.sqrMagnitude > 1e-3f ? away.normalized : Vector2.down;
             var a3 = new Vector3(away.x, 0f, away.y);
-            Props(o, fire, a3);
+            if (!pass3) Props(o, fire, a3);
             Log($"night {night:0} s, fire {g.Kw:0.0} kW flame {g.FlameM:0.00} m at {rig.SceneS:0} s; props: trunks {string.Join(", ", trunkM)} m, cliff 20 x 8 m at 6 m behind");
             lt.Lighthouse = false; lt.Flashlight = false; lt.BounceOn = false;
 
@@ -212,12 +227,47 @@ namespace GE.Survival.FireScene.EditorTools
                     var sb = new System.Text.StringBuilder(); for (int k = 0; k < dif.Length; k++) sb.Append($"{dif[k]:0} ");
                     string tk = ""; if (torch != null) { var tg = TorchGroup(); tk = $" (torch {(tg != null ? tg.Kw : 0f):0.0} kW, its lamp {(TorchLight() ? TorchLight().range : 0f):0.0} m)"; }
                     Log($"HAND {kind} {m} m from the fire{tk}: ground lit from {a0} to {a1} m ahead ({n} of those metres lit) | per metre +{sb}");
-                    if (m == 10f && kind != "none") { lt.Set(false); if (kind == "flashlight") lt.Flashlight = false; yield return Frames(30); yield return Shot($"{kind}_10m_off"); lt.Set(true); lt.Flashlight = kind == "flashlight"; yield return Frames(40); yield return Shot($"{kind}_10m_on"); }
+                    if (kind == "none" && pass3) yield return Bare(m);
+                    if ((m == 10f || (pass3 && m == 20f)) && kind != "none") { lt.Set(false); if (kind == "flashlight") lt.Flashlight = false; yield return Frames(30); yield return Shot($"{kind}_{m}m_off"); lt.Set(true); lt.Flashlight = kind == "flashlight"; yield return Frames(40); yield return Shot($"{kind}_{m}m_on"); }
                 }
                 if (torch != null) { rig.Hands.Remove(torch); torch.Held = false; rig.W.Pieces.Remove(torch); }
                 lt.Flashlight = false;
             }
             lt.Set(false);
+        }
+        // the unlit ground's own brightness ahead (no light of its own is on it but what the scene gives), of 255
+        static IEnumerator Bare(float m)
+        {
+            yield return null; var cam = O.Valley.Camera.Cam; var p = O.Valley.Player.transform.position; var a = cam.transform.forward; a.y = 0f; a.Normalize();
+            var pts = new List<Vector3>(); foreach (int k in new[] { 2, 5, 10, 15, 20 }) { var gp = p + a * k; gp.y = O.Valley.Ground.SurfaceHeight(gp.x, gp.z); pts.Add(gp); }
+            var lv = Abs(cam.transform.position, pts); Log($"BARE ground ahead {m} m from the fire (look on): 2 m {lv[0]:0}, 5 m {lv[1]:0}, 10 m {lv[2]:0}, 15 m {lv[3]:0}, 20 m {lv[4]:0} (of 255)");
+        }
+        static float[] Abs(Vector3 from, List<Vector3> pts)
+        {
+            Eye(); var hide = Hide(); var a = new float[pts.Count];
+            for (int i = 0; i < pts.Count; i++) { float d = Vector3.Distance(from, pts[i]); eye.fieldOfView = Mathf.Clamp(2f * Mathf.Atan2(0.125f, d) * Mathf.Rad2Deg, 0.3f, 40f); eye.transform.SetPositionAndRotation(from, Quaternion.LookRotation(pts[i] - from)); a[i] = Lum(); }
+            foreach (var r in hide) if (r) r.enabled = true; return a;
+        }
+        // before any fire: the ring and the cliff from 15 and 25 m, look off/on; each trunk and the cliff against the haze beside it
+        static IEnumerator Silhouettes(LookTest lt, Vector3 fire, Vector3 a3)
+        {
+            foreach (float m in new[] { 15f, 25f })
+            {
+                Face(fire, fire + a3 * m, 2f);
+                lt.Set(false); yield return Frames(45); yield return Shot($"ring_{m}m_nofire_off");
+                lt.Set(true); yield return Frames(60); yield return Shot($"ring_{m}m_nofire_on");
+                var cam = O.Valley.Camera.Cam; var e = cam.transform.position; var pts = new List<Vector3>(); var lb = new List<string>();
+                for (int i = 0; i < trunks.Count; i++)
+                {
+                    var tp = trunks[i] + Vector3.up * 2.5f; var vp = cam.WorldToViewportPoint(tp); if (vp.z <= 0f || vp.x < 0.05f || vp.x > 0.95f || vp.y < 0.05f || vp.y > 0.95f) continue;
+                    var side = Vector3.Cross(Vector3.up, (tp - e).normalized); pts.Add(tp); pts.Add(tp + side * 0.9f + (tp - e).normalized * 25f); lb.Add($"trunk {trunkM[i]} m ({Vector3.Distance(e, tp):0} m away)");
+                }
+                var cp = cliffC + Vector3.up * 6f; pts.Add(cp); pts.Add(cp + Vector3.up * 4f + (cp - e).normalized * 25f); lb.Add($"cliff top ({Vector3.Distance(e, cp):0} m away)");
+                var lv = Abs(e, pts); var sb = new System.Text.StringBuilder();
+                for (int i = 0; i < lb.Count; i++) sb.Append($"{lb[i]}: {lv[2 * i]:0} vs haze {lv[2 * i + 1]:0}; ");
+                Log($"SILHOUETTE {m} m, no fire, look on: {sb}");
+                lt.Set(false);
+            }
         }
         static WoodGroup TorchGroup() { foreach (var g in rig.W.Groups) if (g.Held && g.Kw > 0f) return g; return null; }
         static Light TorchLight() { var g = TorchGroup(); if (g == null) return null; Light b = null; float bd = 2.5f; foreach (var l in FireLamps()) { float d = Vector3.Distance(l.transform.position, g.At); if (d < bd) { bd = d; b = l; } } return b; }
