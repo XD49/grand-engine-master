@@ -44,6 +44,8 @@ namespace GE.Survival.Snow
         // S0-SNOW-MERGE last stage: Survival_One's day and night clock moves the air by this much (deg C, added to the weather's air;
         // "feels like" reads it) and adds a line to the info text
         public float AirOffsetC; public string ExtraInfo = "";
+        // FIRE2-GATE (opt-in): false = the top-right box shows only ExtraInfo (the clock), the weather/snow/load rows are debug; true = as before
+        public bool InfoRowsShown = true;
         public float AirC => Weather.AirC + AirOffsetC;
         // the keys change these copies, not the asset; an Inspector edit of the asset still comes through
         public float TimeScale, WindDeg; float seenTime = float.NaN, seenWind = float.NaN;
@@ -396,7 +398,7 @@ namespace GE.Survival.Snow
         // PERF-1 (e): each line is rebuilt only when something it shows has changed (it allocated ~62 KB a frame). The keys are
         // conservative: a number shown rounded to whole units keys on floor(x * 2), which steps at every point where any
         // rounding could flip, so the text is always what the old code would have written this frame.
-        (int, int, bool, int, int, bool, string) bigKey; (int, int) signsKey; (int, bool, int, int, string, float, int, int, string) infoKey;
+        (int, int, bool, int, int, bool, string) bigKey; (int, int) signsKey; (int, bool, int, int, string, float, int, int, string, bool) infoKey;
         bool hudBuilt; static int K2(float x) => Mathf.FloorToInt(x * 2f);
         void Hud()
         {
@@ -426,11 +428,12 @@ namespace GE.Survival.Snow
             }
             var pl = valley.Player; float wms = Weather.WindMs;
             var ik = ((int)Weather.Kind, Mathf.Abs(Weather.WindAdd) < 0.05f, K2(wms) * 4 + (wms >= 8f ? 3 : wms >= 4f ? 2 : wms >= 1.5f ? 1 : 0), K2(r.AirC), ExtraInfo,
-                      TimeScale, K2(pl.SnowHere * 100f), pl.CrustHere >= 0.01f ? K2(pl.CrustHere * 100f) : int.MinValue, pl.MoveNote);
+                      TimeScale, K2(pl.SnowHere * 100f), pl.CrustHere >= 0.01f ? K2(pl.CrustHere * 100f) : int.MinValue, pl.MoveNote, InfoRowsShown);
             if (!hudBuilt || !ik.Equals(infoKey))
             {
                 infoKey = ik;
-                info.text = $"{WeatherLabel()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {pl.SnowHere * 100f:0} cm"
+                if (!InfoRowsShown) info.text = ExtraInfo ?? "";
+                else info.text = $"{WeatherLabel()}  air {Deg(r.AirC)}" + (string.IsNullOrEmpty(ExtraInfo) ? "" : "   " + ExtraInfo) + $"\ntime x{TimeScale:0}   snow here {pl.SnowHere * 100f:0} cm"
                     + (pl.CrustHere >= 0.01f ? $" on {pl.CrustHere * 100f:0} cm crust" : "")
                     + (string.IsNullOrEmpty(pl.MoveNote) ? "" : "\n" + pl.MoveNote); // MOVE-LOAD: why you are slow, its own line
             }

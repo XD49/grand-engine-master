@@ -313,7 +313,7 @@ namespace GE.Survival.FireScene
             mid = kwSum > 0f ? mid / kwSum : n > 0 ? feetTop[0].At : transform.position;
             float reach = 0.15f; for (int i = 0; i < n; i++) { var d = feetTop[i].At - mid; reach = Mathf.Max(reach, new Vector2(d.x, d.z).magnitude + 0.15f); }
             float best = 0f; var near = nearK;
-            for (int i = 0; i < n; i++) { var d = feetTop[i].At - mid; near[i] = 0.55f + 0.45f * (1f - Mathf.Clamp01(new Vector2(d.x, d.z).magnitude / reach)); best = Mathf.Max(best, near[i]); }
+            for (int i = 0; i < n; i++) { var d = feetTop[i].At - mid; near[i] = 0.68f + 0.32f * (1f - Mathf.Clamp01(new Vector2(d.x, d.z).magnitude / reach)); best = Mathf.Max(best, near[i]); }
             int tallest = 0; for (int i = 1; i < n; i++) if (near[i] > near[tallest]) tallest = i;
             for (int k = 0; k < MaxTongues; k++)
             {
@@ -324,7 +324,7 @@ namespace GE.Survival.FireScene
                 float n1 = Mathf.PerlinNoise(t * 3.1f * (1f + 1.5f * lean), tongueSeed[k]), n2 = Mathf.PerlinNoise(t * 9f * (1f + lean), tongueSeed[k] + 7f);
                 float own = 0.235f * Mathf.Pow(Mathf.Max(0f, f.Kw), 0.4f);
                 // the length along its axis: in wind longer along the wind (laid over ~54 deg, so it stands lower)
-                float h = Mathf.Max(own, H * near[k] / Mathf.Max(0.01f, best)) * (0.85f + 0.25f * n1) * (1f + 0.15f * (n2 - 0.5f) * (1f + 2f * lean)) * (1f + 0.25f * lean);
+                float h = Mathf.Max(own, H * near[k] / Mathf.Max(0.01f, best)) * (0.94f + 0.2f * n1) * (1f + 0.1f * (n2 - 0.5f) * (1f + 3f * lean)) * (1f + 0.25f * lean);
                 // across the view: a lying segment shows its length, a standing one only its thickness
                 var ax = f.Axis.sqrMagnitude > 1e-6f ? f.Axis.normalized : Vector3.right; var toEye0 = eyePos - f.At; toEye0.y = 0f;
                 float lying = 1f - Mathf.Abs(ax.y), across = toEye0.sqrMagnitude > 1e-6f ? Mathf.Abs(Vector3.Dot(Vector3.Cross(Vector3.up, toEye0.normalized), ax)) : 1f;

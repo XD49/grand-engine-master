@@ -38,6 +38,7 @@ namespace GE.Survival.Dig2
         public Dig2Tool Tool = Dig2Tool.Pick;
         public float ShapeRadius;
         public bool UseInput = true, Hold, ShowHelp = true;
+        public bool Stowed; // FIRE2-GATE (opt-in): the hands hold something else: the tool hangs on the back, no swing pose
         public bool HideHud; // TRUNK8 (Survival_Fire): hides the dig panel and aim ring; false = unchanged
         // S0-SNOW-MERGE (Survival_One): dig the one grid as it is. The valley is not made again (no options, its own settings),
         // the tools work on the land grid's own snow and ground (FineGround.OnTheGrid), nothing is replayed, the walker's ground
@@ -346,6 +347,7 @@ namespace GE.Survival.Dig2
 
         void SwingUpdate()
         {
+            if (Stowed && swingT < 0f && throwT < 0f) return; // FIRE2-GATE: no new swing with the tool on the back
             if (Tool == Dig2Tool.Shovel || throwT >= 0f || (swingT >= 0f && swingTool == Dig2Tool.Shovel)) { ShovelUpdate(); return; }
             if (swingT < 0f)
             {
@@ -744,10 +746,18 @@ namespace GE.Survival.Dig2
             g.transform.SetParent(parent, false); g.transform.localPosition = at; g.transform.localScale = size;
             if (toolMat) g.GetComponent<Renderer>().sharedMaterial = toolMat;
         }
+        Vector3 shovelHome, pickHome;
         void ToolPose()
         {
             if (!pick) return;
             bool usePick = (swingT >= 0f ? swingTool : Tool) != Dig2Tool.Shovel && throwT < 0f;
+            if (shovelHome == Vector3.zero) { shovelHome = shovel.localPosition; pickHome = pick.localPosition; }
+            if (Stowed)
+            {   // on the back, handle up and across (blade over the shoulder), whichever tool is chosen
+                pick.gameObject.SetActive(usePick); shovel.gameObject.SetActive(!usePick); if (bladeLoad) bladeLoad.gameObject.SetActive(false);
+                var tl = usePick ? pick : shovel; tl.localPosition = new Vector3(0.15f, 0.45f, -0.36f); tl.localRotation = Quaternion.Euler(-100f, 0f, -25f); return;
+            }
+            shovel.localPosition = shovelHome; pick.localPosition = pickHome;
             pick.gameObject.SetActive(usePick); shovel.gameObject.SetActive(!usePick);
             if (bladeLoad)
             {
