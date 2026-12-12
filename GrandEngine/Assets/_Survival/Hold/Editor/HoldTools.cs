@@ -321,7 +321,7 @@ namespace GE.Survival.Hold.EditorTools
             r.One.SetWeatherNow(WeatherKind.Calm); r.One.Clock.Set(DayClock.DayS(r.One.DaySettings.clock) * 0.45f);
             yield return Tick(30);
             recording = true; frameN = 0; gameFrame = 0; captions.Clear(); Time.captureDeltaTime = 1f / 30f;
-            if (takeB) { yield return Tap(Key.Tab, "Tab: swap to mover B"); }
+            if (takeB) { yield return Tap(Key.F3, "F3: debug on"); yield return Tap(Key.Tab, "Tab: override to mover B"); }
             wrongTakes = 0; Log($"bench ready: {r.Pieces.Count} pieces, mover {r.Mover.Name}, rest {(r.RuleRest ? "b (default)" : "a")}");
             yield return FullGrab("00_bench");
 
@@ -347,10 +347,30 @@ namespace GE.Survival.Hold.EditorTools
                     if (kind == "stick") yield return FullGrab("08_stick_torch_walking");
                     ResetTorch();
                 }
-                doing = "walk a circle holding the " + kind + " by its end"; keys.Add(Key.W); ResetWatch();
-                for (int k = 0; k < 150; k++) { Turn(2.4f); Watch(); yield return Tick(); }
+                doing = "walk a circle holding the " + kind + " by its end"; keys.Add(Key.W); ResetWatch(); ShakeReset(p);
+                for (int k = 0; k < 150; k++) { Turn(2.4f); Watch(); yield return Tick(); ShakeStep(p); }
                 keys.Remove(Key.W);
                 Log($"{kind} by its end, walked a circle (72 deg/s): lifted {R.Mover.LiftKg:0.##} of {p.Mass:0.##} kg; {(torch ? TorchStats() + "; " : "")}{Watched()}");
+                Log($"   {kind} lifted whole, mover {(R.Mover == (IHoldMover)R.PhysicsMover ? "A" : "B")}: shake {ShakeText()}");
+                if (!takeB) Expect(R.Mover == (IHoldMover)R.SlideMover, $"the {kind} lifted whole is the rules hold B");
+                // HOLD-FEEL 1: the director's shake, measured: the same log, the same circle, held by A (the F3 + Tab override)
+                if (kind == "log" && !takeB)
+                {
+                    yield return Tap(Key.F, "F: let go of the log"); yield return Idle(1.5f);
+                    yield return Tap(Key.F3, "F3: debug on"); yield return Tap(Key.Tab, "Tab: override to mover A");
+                    yield return TakeAt(p, endAlong, "the log by its end, held by A (override)");
+                    if (R.Mover.Piece == p)
+                    {
+                        yield return Idle(0.6f); keys.Add(Key.W); ShakeReset(p);
+                        for (int k = 0; k < 150; k++) { Turn(2.4f); Watch(); yield return Tick(); ShakeStep(p); }
+                        keys.Remove(Key.W);
+                        Log($"   log lifted whole, mover {(R.Mover == (IHoldMover)R.PhysicsMover ? "A" : "B")} (override, for comparison): shake {ShakeText()}");
+                        yield return Tap(Key.F, "F: let go of the log"); yield return Idle(1.5f);
+                    }
+                    yield return Tap(Key.F3, "F3: debug off (the override goes)");
+                    yield return TakeAt(p, endAlong, "the log by its end again");
+                    if (R.Mover.Piece != p) continue;
+                }
                 if (torch) Expect(TorchOk(), $"the {kind} carried like a torch, turning");
                 if (kind == "branch") yield return FullGrab("02_branch_end_circle");
                 yield return Tap(Key.F, "F: let go of the " + kind);
@@ -392,10 +412,14 @@ namespace GE.Survival.Hold.EditorTools
                 {
                     yield return Idle(1.0f);
                     Log($"trunk by its end, standing: lifted {R.Mover.LiftKg:0} of {tr.Mass:0} kg, dragging at the side {R.Dragging}");
+                    if (!takeB) Expect(R.Mover == (IHoldMover)R.PhysicsMover, "the trunk dragged by its end is the physics hold A");
                     float u0 = 8.3f;
                     yield return Drag(tr, new Vector2(R.At(u0, 31.0f).x, 31.0f), "drag the trunk 10 m straight", "10_trunk_drag_straight");
                     yield return Drag(tr, new Vector2(R.At(1.5f, 31.0f).x, 31.0f), "turn 90 deg and drag it 6.8 m", "11_trunk_drag_turned");
                     yield return Drag(tr, new Vector2(R.At(1.5f, HoldRig.UpZ0 + 4.5f).x, HoldRig.UpZ0 + 4.5f), "drag it up the 20 deg ramp", "12_trunk_up_ramp");
+                    // HOLD-FEEL 1: on over the crest (the trunk bridges it: can its far end leave the ground?) and down the far side
+                    yield return Drag(tr, new Vector2(R.At(1.5f, HoldRig.TopZ0 + 3.5f).x, HoldRig.TopZ0 + 3.5f), "drag it over the crest onto the top", "12b_trunk_over_crest");
+                    yield return Drag(tr, new Vector2(R.At(1.5f, HoldRig.DownZ0 + 3.5f).x, HoldRig.DownZ0 + 3.5f), "drag it down the far ramp", "12c_trunk_down_ramp");
                     var tr0 = tr.transform.position;
                     yield return Tap(Key.F, "F: let go of the trunk"); yield return Idle(1.5f);
                     // (let go on the ramp it may slide a little: wait for it to stop before going for its middle)
@@ -407,6 +431,7 @@ namespace GE.Survival.Hold.EditorTools
                     yield return TakeAt(tr, 0.5f, "the trunk in the middle");
                     if (R.Mover.Piece == tr)
                     {
+                        if (!takeB) Expect(R.Mover == (IHoldMover)R.SlideMover, "the trunk taken in the middle (not dragged by an end) is the rules hold B");
                         var c0 = tr.transform.position; yield return Idle(1.0f);
                         Log($"trunk in the middle: lifted {R.Mover.LiftKg:0} of {tr.Mass:0} kg, its centre {(tr.transform.position.y - c0.y):+0.00;-0.00} m (cannot be lifted there)");
                         yield return Tap(Key.F, "F: let go of the trunk"); yield return Idle(1f);
@@ -455,11 +480,26 @@ namespace GE.Survival.Hold.EditorTools
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
         static float maxRoll;
 
+        // HOLD-FEEL 1: shake = how much the held piece's speed and spin change from one frame to the next (a steady carry or drag
+        // changes them a little; a jittery physics hold flips them every frame). RMS and max over the frames watched.
+        static Vector3 shV, shW; static bool shHave; static double shSumV, shSumW; static float shMaxV, shMaxW; static int shN;
+        static void ShakeReset(HoldPiece p) { shPos = p.transform.position; shHave = false; shSumV = shSumW = 0; shMaxV = shMaxW = 0f; shN = 0; }
+        static void ShakeStep(HoldPiece p)
+        {
+            var b = p.Body; var v = b.isKinematic ? Vector3.zero : b.linearVelocity; var w = b.isKinematic ? Vector3.zero : b.angularVelocity;
+            if (b.isKinematic) { v = (p.transform.position - shPos) / Mathf.Max(1e-4f, Time.deltaTime); shPos = p.transform.position; w = Vector3.zero; }
+            if (shHave) { float dv = (v - shV).magnitude, dw = (w - shW).magnitude; shSumV += dv * dv; shSumW += dw * dw; shMaxV = Mathf.Max(shMaxV, dv); shMaxW = Mathf.Max(shMaxW, dw); shN++; }
+            shV = v; shW = w; shHave = true;
+        }
+        static Vector3 shPos;
+        static string ShakeText() => shN == 0 ? "n/a" : $"dv rms {System.Math.Sqrt(shSumV / shN):0.000} m/s (max {shMaxV:0.00}), dw rms {System.Math.Sqrt(shSumW / shN):0.00} rad/s (max {shMaxW:0.0}) a frame";
+
         // drag the held trunk to a point: speed, pull, the walk's share, whether the walker was ever pulled back, how the trunk trails
         static IEnumerator Drag(HoldPiece tr, Vector2 to, string what, string still)
         {
             var from = tr.transform.position; float t0 = Time.time; var w0 = Feet; int back = 0, frames = 0; float pullSum = 0f, shareSum = 0f, trailSum = 0f; int trailN = 0; float trailMax = 0f;
             arrived = false; doing = what; int n = 40 * 30 * 3; var last = Feet; int stuck = 0; Vector2 prev = Feet; float bestGap = 0f;
+            var fg = (IFirmGround)R.One.Valley.Ground; float offMax = 0f; int offFrames = 0; ShakeReset(tr);
             for (int k = 0; k < n; k++)
             {
                 var d = to - Feet; float dist = d.magnitude; if (dist <= 0.5f) { arrived = true; break; }
@@ -476,12 +516,15 @@ namespace GE.Survival.Hold.EditorTools
                 var gp = R.Mover.GripPoint; var far = Vector3.Distance(tr.A, gp) > Vector3.Distance(tr.B, gp) ? tr.A : tr.B; var tail = Flat(far - gp);
                 var wv = Flat(R.Player.FlatVelocity);
                 if (wv.magnitude > 0.1f && tail.sqrMagnitude > 0.01f && k > 60) { float a = Vector3.Angle(tail, -wv); trailSum += a; trailN++; trailMax = Mathf.Max(trailMax, a); }
+                { float off = far.y - tr.RadiusM - fg.FirmHeight(far.x, far.z); offMax = Mathf.Max(offMax, off); if (off > 0.05f) offFrames++; }
+                ShakeStep(tr);
                 if (!R.Mover.Piece) break;
                 if (k % 150 == 149) { if ((Feet - last).magnitude < 0.2f && keys.Contains(Key.W)) stuck++; else stuck = 0; last = Feet; if (stuck >= 3) break; }
             }
             keys.Remove(Key.W); yield return Tick(4);
             var moved = Flat(tr.transform.position - from); float secs = Time.time - t0, walked = (Feet - w0).magnitude;
             Log($"{what}: walker {(arrived ? "arrived" : "did NOT arrive")}, {walked:0.0} m in {secs:0.0} s = {walked / Mathf.Max(0.1f, secs):0.00} m/s; the trunk moved {moved.magnitude:0.0} m, still held {(R.Mover.Piece == tr ? "yes" : "NO")}, lifted {R.Mover.LiftKg:0} of {tr.Mass:0} kg, pull mean {pullSum / Mathf.Max(1, frames):0} N, walk share mean x{shareSum / Mathf.Max(1, frames):0.00}; frames the walker went backwards {back}; trailing angle mean {trailSum / Mathf.Max(1, trailN):0} deg, max {trailMax:0} deg; grip gap max {bestGap:0.00} m");
+            Log($"   {what}, mover {(R.Mover == (IHoldMover)R.PhysicsMover ? "A" : "B")}: far end off the ground max {offMax:0.00} m, {offFrames} of {frames} frames over 5 cm; shake {ShakeText()}");
             Expect(arrived && R.Mover.Piece == tr && back == 0, what);
             yield return FullGrab(still);
         }

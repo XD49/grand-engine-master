@@ -282,7 +282,7 @@ namespace GE.Survival.Hold
         public bool GrabAt(HoldPiece p, Vector3 at)
         {
             if (Mover.Piece) return false;
-            moverIx = MoverOverride >= 0 ? MoverOverride : AutoMoverFor(p);
+            moverIx = MoverOverride >= 0 ? MoverOverride : AutoMoverFor(p, at);
             PhysicsMover.HandYaw = p.Mass > Hold.dragFromKg ? float.NaN : one.Valley.Camera.Yaw;
             SlideMover.HandYaw = PhysicsMover.HandYaw; { var sg = one.Valley.Ground as IFirmGround; SlideMover.GroundY = sg != null ? (System.Func<float, float, float>)sg.FirmHeight : one.Valley.Ground.SurfaceHeight; }
             if (!Mover.Grab(p, at)) return false;
@@ -347,7 +347,11 @@ namespace GE.Survival.Hold
         // Tab is a debug override (F3 debug on): it picks the other mover for every take until F3 is switched off.
         public int MoverOverride = -1;
         public bool DebugOn { get; private set; }
-        public int AutoMoverFor(HoldPiece p) => p != null && p.Mass > Hold.dragFromKg ? 0 : 1;
+        // the director's line (12-12, after playing A): physics ONLY for a piece dragged by one end with the other end on the ground
+        // (a heavy piece taken within a quarter of its length from an end: A pins that end, the rest drags). Anything lifted whole is
+        // B, however heavy; a heavy piece taken in the middle cannot be lifted and B shoves it along.
+        public int AutoMoverFor(HoldPiece p, Vector3 at) => p != null && p.Mass > Hold.dragFromKg && ByAnEnd(p, at) ? 0 : 1;
+        public static bool ByAnEnd(HoldPiece p, Vector3 at) => Mathf.Min(Vector3.Distance(at, p.A), Vector3.Distance(at, p.B)) < p.LengthM * 0.25f;
         public void SwapMover() { if (Mover.Piece) LetGo(); moverIx = (moverIx + 1) % movers.Length; MoverOverride = moverIx; Say(Mover.Name + " (debug override)"); }
         public void SetDebug(bool on) { DebugOn = on; if (!on) MoverOverride = -1; Say(on ? "debug on: Tab overrides the mover, M rest mode, K shrink" : "debug off: the hold picks the mover by weight"); }
         public void SetRuleRest(bool on)
