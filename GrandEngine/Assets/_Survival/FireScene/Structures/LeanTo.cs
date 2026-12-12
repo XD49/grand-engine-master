@@ -32,6 +32,10 @@ namespace GE.Survival.FireScene.Build
         int Fill(Vector3 a, Vector3 b, float lenM);
         // still in the world and not ash
         bool Alive(int id);
+        // a flame on it now (any segment burning)
+        bool Burning(int id);
+        // the fire's felt warmth at a point, C over the air (0 with no fire)
+        float FeltC(Vector3 at);
         // out of the structure: loose wood again, put down at rest where it is (no launch)
         // the piece no longer held by rule: laid at rest on what is under the line at..dir (loose wood again)
         void Loosen(int id, Vector3 at, Vector3 dir);
@@ -74,6 +78,7 @@ namespace GE.Survival.FireScene.Build
             Slots.Add(new Slot { Role = SlotRole.Ridge, A = W(-RidgeLen * 0.5f, PostLen + RidgeR, 0f), B = W(RidgeLen * 0.5f, PostLen + RidgeR, 0f), LenM = RidgeLen, MinCm = RidgeCm });
             // the poles: the foot on the ground behind, resting on the ridge, PoleOverM past it in front
             float topY = PostLen + 2f * RidgeR + PoleR, rest = PoleLen - PoleOverM, back = Mathf.Sqrt(Mathf.Max(0.01f, rest * rest - topY * topY));
+            FootBack = back; TopY = topY;
             for (int k = 0; k < PoleN; k++)
             {
                 float x = Mathf.Lerp(-PoleSpanX, PoleSpanX, k / (float)(PoleN - 1));
@@ -101,15 +106,81 @@ namespace GE.Survival.FireScene.Build
         // the back wall as the snow and the wind see it (the brief: wind only, ~2.5 x 1.2 m): a line across under the poles' slope
         public const float WallLen = 2.5f, WallTop = 1.2f, WallThick = 0.3f, WallBackM = 0.65f;
         public Vector3 WallCentre => Origin + Back * WallBackM;
-        public bool WallPlaced; public int WallId; public float WallTopNow;
-        // the Lead 12-13: the shelter follows what is there. The wall's height is the share closed: poles only (an open lattice,
-        // 6 x 4 cm across 2.5 m) PolesOnlyShare, every cover piece adds its part up to the whole 1.2 m. A lower wall shelters less
-        // for the snow (the drift's angle to the wall's top) and for the felt cold (fewer rays meet it)
-        // Drifting snow goes through a lattice: the snow sees the wall only from DriftFromShare closed (snow fences work at about
-        // half open), from the sixth cover piece
-        public const float PolesOnlyShare = 0.15f, DriftFromShare = 0.5f;
-        public float Closed => !WallOn ? 0f : PolesOnlyShare + (1f - PolesOnlyShare) * Filled(SlotRole.Cover) / Mathf.Max(1, Count(SlotRole.Cover));
+        public float FootBack { get; private set; }  // the poles' feet this far behind the opening, m
+        public float TopY { get; private set; }      // the poles' line over the ridge, m up
         public bool WallOn => Filled(SlotRole.Post) == 2 && Filled(SlotRole.Ridge) == 1 && Filled(SlotRole.Pole) >= WallFromPoles;
+
+        // ---- the snow on the frame (the director 12-13: the wall closes by shovelling snow onto the frame) ----
+        // The sloped back (poles + cross rows) is SnowCols x SnowRows panels; each holds SnowThickM of packed snow over its area when
+        // full (0..1 fill). A panel holds snow only where a cross piece under it is in (the bottom row first: snow on an empty bottom
+        // row slides off the top one too). A load goes to the column it lands at, bottom row up, and spills sideways when full.
+        // Shelter: each panel blocks the wind by LatticeShare (bare lattice) + the rest x its fill (felt); a column whose mean fill is
+        // past DriftFromFill is a wall for the drifting snow (top = 1.2 m x fill). Heat past MeltFromC (the fire's felt warmth at the
+        // panel) melts it: FluxKwM2PerC kW/m2 per degree over, 334 kJ/kg. A burning piece under a column drops that column's snow.
+        public const int SnowCols = 5, SnowRows = 2;
+        public const float SnowThickM = 0.9f, SnowRho = 350f, LatticeShare = 0.1f, DriftFromFill = 0.5f, MeltFromC = 10f, FluxKwM2PerC = 0.03f, MeltKjPerKg = 334f;
+        public readonly float[] SnowFill = new float[SnowCols * SnowRows];
+        public static float ColX(int c) => (c - (SnowCols - 1) * 0.5f) * (WallLen / SnowCols);
+        public float PanelArea => WallLen / SnowCols * (PoleLen - PoleOverM) / SnowRows;
+        public float PanelCapM3 => PanelArea * SnowThickM;
+        public float SnowM3 { get { float v = 0f; foreach (var f in SnowFill) v += f; return v * PanelCapM3; } }
+        public float SnowShare { get { float v = 0f; foreach (var f in SnowFill) v += f; return v / SnowFill.Length; } }
+        public float ColFill(int c) { float v = 0f; for (int r = 0; r < SnowRows; r++) v += SnowFill[r * SnowCols + c]; return v / SnowRows; }
+        // a cross piece under the panel: cover slot k lies in row k / CoverPerRow, across x (k % CoverPerRow - 1) x 0.85, 1 m long
+        public bool PanelHeld(int c, int r)
+        {
+            if (!WallOn) return false; if (r > 0 && !PanelHeld(c, r - 1)) return false;
+            int per = CoverRows / SnowRows, k = 0; float x = ColX(c);
+            foreach (var s in Slots)
+            {
+                if (s.Role != SlotRole.Cover) continue; int row = k / CoverPerRow; float cx = (k % CoverPerRow - (CoverPerRow - 1) * 0.5f) * 0.85f; k++;
+                if (s.Open || row / per != r) continue; if (Mathf.Abs(x - cx) <= CoverLen * 0.5f + 0.05f) return true;
+            }
+            return false;
+        }
+        // the share of the wind panel (c, r) blocks (0 with no cross piece under it): half its own snow, half the whole wall's (the
+        // wind goes round a full panel through the open ones beside it, so a patch of snow shelters less than a closed wall)
+        public const float OwnShare = 0.5f;
+        public float PanelBlock(int c, int r) => PanelHeld(c, r) ? LatticeShare + (1f - LatticeShare) * (OwnShare * SnowFill[r * SnowCols + c] + (1f - OwnShare) * SnowShare) : 0f;
+        // a load of vol m3 landing at column col: bottom row up, then the columns either side; returns what found no room
+        readonly List<int> ring = new List<int>(2);
+        public float AddSnow(int col, float vol)
+        {
+            float cap = PanelCapM3; col = Mathf.Clamp(col, 0, SnowCols - 1);
+            for (int k = 0; k < SnowCols && vol > 1e-7f; k++)
+            {
+                ring.Clear(); if (col - k >= 0) ring.Add(col - k); if (k > 0 && col + k < SnowCols) ring.Add(col + k); if (ring.Count == 0) continue;
+                float share = vol / ring.Count, left = 0f;
+                foreach (int c in ring)
+                {
+                    float give = share;
+                    for (int r = 0; r < SnowRows && give > 1e-7f; r++)
+                    {
+                        if (!PanelHeld(c, r)) break; int i = r * SnowCols + c; float put = Mathf.Min(give, (1f - SnowFill[i]) * cap);
+                        SnowFill[i] += put / cap; give -= put;
+                    }
+                    left += give;
+                }
+                vol = left;
+            }
+            return vol;
+        }
+        // a column's snow comes off (melted frame, burning piece under it); returns m3
+        public float DropColumn(int c) { float v = 0f; for (int r = 0; r < SnowRows; r++) { int i = r * SnowCols + c; v += SnowFill[i]; SnowFill[i] = 0f; } return v * PanelCapM3; }
+        // melt by heat: felt warmth feltC at the panel for dt s; returns m3 melted
+        public float Melt(int c, int r, float feltC, float dt)
+        {
+            int i = r * SnowCols + c; if (feltC <= MeltFromC || SnowFill[i] <= 0f) return 0f;
+            float m3 = FluxKwM2PerC * (feltC - MeltFromC) * PanelArea * dt / MeltKjPerKg / SnowRho, had = SnowFill[i] * PanelCapM3;
+            m3 = Mathf.Min(m3, had); SnowFill[i] -= m3 / PanelCapM3; return m3;
+        }
+        // the seam for later jobs: where panel (c, r) sits on the sloped back (its middle, on the lattice), and the slope's up direction
+        public Vector3 PanelCentre(int c, int r)
+        {
+            var foot = Origin + Back * FootBack + Across * ColX(c); var top = Origin + Vector3.up * TopY + Across * ColX(c);
+            return Vector3.Lerp(foot, top, (r + 0.5f) / SnowRows);
+        }
+        public Vector3 SlopeUp => (Origin + Vector3.up * TopY - (Origin + Back * FootBack)).normalized;
 
         // the order rule: posts first, the ridge on both posts, poles on the ridge, the cover from CoverFromPoles poles
         public bool Allowed(Slot s)

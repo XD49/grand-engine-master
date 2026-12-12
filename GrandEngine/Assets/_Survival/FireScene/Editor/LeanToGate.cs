@@ -212,40 +212,88 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"poles: a 3 cm one {whyThin} (in {thinPole}); in {polesIn} of {LeanTo.PoleN}, each at its slot within {poleOff * 1000f:0} mm, slope {slopeDeg:0} deg; cover offered at 2 poles {coverAt2}, at 3 {coverAt3}; wall at 3 {wallAt3}, at 4 {wallAt4}; rods shown {build.RodsShown}");
             Expect(!thinPole && whyThin == LeanTo.Why.TooThin && polesIn == LeanTo.PoleN && poleOff < 0.002f && !coverAt2 && coverAt3 && !wallAt3 && wallAt4 && build.RodsShown == 12,
                 "six poles in, leaning from the ground over the ridge; the cover offered from the third, the wall on from the fourth");
-            yield return Frames(2); yield return Seconds(3f); var leeP = Lee(lt);
-            Log($"poles only (wall {lt.WallTopNow:0.00} m, {lt.Closed * 100f:0}% closed): {leeP}");
-            yield return Shot("07_poles");
+            yield return Frames(2); yield return Shot("07_poles");
 
             // the cover: twelve 1.2 m x 3 cm branches, trimmed to 1.0
-            int coverIn = 0; LeeRead leeH = default; float halfClosed = 0f;
-            for (int k = 0; k < LeanTo.CoverRows * LeanTo.CoverPerRow; k++)
-            {
-                Give(3f, 1.2f); if (build.TryFill(lt, SlotOf(lt, SlotRole.Cover, k))) coverIn++;
-                if (k == 5) { yield return Frames(2); yield return Seconds(3f); leeH = Lee(lt); halfClosed = lt.Closed; }
-            }
+            int coverIn = 0; for (int k = 0; k < LeanTo.CoverRows * LeanTo.CoverPerRow; k++) { Give(3f, 1.2f); if (build.TryFill(lt, SlotOf(lt, SlotRole.Cover, k))) coverIn++; }
             yield return Frames(2);
             Log($"cover: in {coverIn} of {LeanTo.CoverRows * LeanTo.CoverPerRow}; done {lt.Done}; rods shown {build.RodsShown}; fills {build.Fills}, refusals {build.Refusals}; wood pieces in the world {rig.W.Pieces.Count}");
             Expect(coverIn == 12 && lt.Done && build.RodsShown == 0, "the cover in: the lean-to is whole, no rods left");
-            yield return Seconds(3f); var lee1 = Lee(lt);
             var tw = o.Snow.WindToward; float windVsBack = Vector3.Angle(new Vector3(tw.x, 0f, tw.y), -lt.Back);
-            Log($"the wall: open wind {o.Snow.Weather.WindMs:0.0} m/s, blowing {windVsBack:0} deg off back-to-front; 1 m downwind of the wall ({lee1.cells} drift cells): snow shelter {lee0.shelter:0.00} -> {lee1.shelter:0.00}, the wind that carries snow there {lee0.windMs:0.0} -> {lee1.windMs:0.0} m/s; the body's felt shelter there {lee0.felt:0.00} -> {lee1.felt:0.00}");
-            Log($"   no wall: {lee0}");
-            Log($"   poles only ({LeanTo.PolesOnlyShare * 100f:0}% closed): {leeP}");
-            Log($"   half the cover ({halfClosed * 100f:0}% closed): {leeH}");
-            Log($"   full cover (wall {lt.WallTopNow:0.00} m, {lt.Closed * 100f:0}%): {lee1}; walls set {build.WallsSet}, taken away {build.WallsRemoved}");
-            Expect(lee1.cells == 3 && windVsBack < 10f && lee1.shelter > lee0.shelter + 0.3f, "the back wall shelters the snow behind it (drift shelter up by more than 0.3)");
-            Expect(leeP.shelter < lee1.shelter - 0.2f && leeP.felt <= leeH.felt && leeH.felt <= lee1.felt && lee1.felt > lee0.felt + 0.1f && lee1.feltUp < lee1.felt,
-                "the shelter follows what is there: poles only small, the full cover the most; the felt cold reads the wall too");
-            yield return Shot("08_whole_front");
-            camAt = lt.Origin + lt.Back * 4.2f + side * 1.8f + Vector3.up * 1.6f; yield return Frames(2); yield return Shot("09_whole_back");
-            camAt = lt.Origin - lt.Back * 3.6f + side * 2.2f + Vector3.up * 1.7f;
+            var front = camAt; var back = lt.Origin + lt.Back * 4.2f + side * 1.8f + Vector3.up * 1.6f;
+
+            // the snow wall (the director 12-13): shovel loads thrown at the frame's back (the Dig2 shovel's own pile: its scoop
+            // volume, its pile radius, landing where the crosshair would be, on the ground under the sloped back), the wind measured
+            // behind at 0, 25, 50, 75 and 100 % fill; stills front and back at each
+            var dig = o.Dig; float load = dig ? dig.ScoopVolume : 0.05f, pileR = dig ? dig.PileRadius : 0.55f;
+            var aim = lt.Origin + lt.Back * (lt.FootBack * 0.8f); int loads = 0; var lees = new List<(float share, int loads, LeeRead lee, int drift, string why)>();
+            Log($"snow wall: a shovel load {load * 1000f:0} litres (pile radius {pileR:0.00} m); a panel holds {lt.PanelCapM3 * 1000f:0} litres ({LeanTo.SnowThickM * 100f:0} cm on {lt.PanelArea:0.00} m2), {LeanTo.SnowCols * LeanTo.SnowRows} panels, {lt.PanelCapM3 * LeanTo.SnowCols * LeanTo.SnowRows / load:0.0} loads to fill if none is lost; open wind {o.Snow.Weather.WindMs:0.0} m/s, {windVsBack:0} deg off back-to-front");
+            foreach (float target in new[] { 0f, 0.25f, 0.5f, 0.75f, 1f })
+            {
+                int tries = 0;
+                while (lt.SnowShare < target - 0.005f && tries++ < 60)
+                {
+                    // the player works along the frame: middle, left, right, ends
+                    var tossAt = aim + lt.Across * LeanTo.ColX(new[] { 2, 1, 3, 0, 4 }[loads % 5]) * 0.8f;
+                    float before = lt.SnowM3, raw0 = build.CaughtRawM3; o.Snow.Field.Pile(tossAt.x, tossAt.z, pileR, load); loads++; yield return Frames(6);
+                Log($"   load {loads}: {(build.CaughtRawM3 - raw0) * 1000f:0} litres landed under the frame, {(lt.SnowM3 - before) * 1000f:0} stuck; fill {lt.SnowShare * 100f:0}%");
+                    if (lt.SnowM3 <= before + 1e-6f) Log($"   load {loads}: not caught (the frame took {(lt.SnowM3 - before) * 1000f:0} litres)");
+                }
+                yield return Seconds(3f); var lr = Lee(lt);
+                lees.Add((lt.SnowShare, loads, lr, build.DriftColumns(lt), ""));
+                Log($"   {lt.SnowShare * 100f:0}% fill after {loads} loads: {lr}; drift columns {build.DriftColumns(lt)} of {LeanTo.SnowCols}, felt panels {build.FeltPanels(lt)}; fills {string.Join(" ", System.Array.ConvertAll(lt.SnowFill, f => (f * 100f).ToString("0")))}");
+                string tag = ((int)(target * 100f)).ToString("000");
+                camAt = front; yield return Frames(2); yield return Shot($"08_snow_{tag}_front");
+                camAt = back; yield return Frames(2); yield return Shot($"09_snow_{tag}_back");
+            }
+            camAt = front;
+            Log($"snow wall: full after {loads} loads; {build.CaughtRawM3 * 1000f:0} litres landed under the frame, {build.CaughtM3 * 1000f:0} stuck ({build.stickShare * 100f:0}% sticks), frames with a catch {build.LoadsCaught}");
+            bool rising = true; for (int k = 1; k < lees.Count; k++) if (lees[k].lee.felt < lees[k - 1].lee.felt - 0.005f || lees[k].lee.shelter < lees[k - 1].lee.shelter - 0.005f) rising = false;
+            var l0 = lees[0].lee; var l2 = lees[2].lee; var l4 = lees[4].lee;
+            Expect(lt.SnowShare > 0.99f && loads >= 12 && loads <= 22, "the frame takes shovel loads and fills in 12-22 loads");
+            Expect(rising && l4.felt > l0.felt + 0.2f && l2.felt > l0.felt + 0.05f && l2.felt < l4.felt - 0.05f && l4.shelter > l0.shelter + 0.3f && l4.feltUp < l4.felt,
+                "the shelter grows with each load: bare lattice small, half clearly leaks, full the most (felt and drift)");
+            // blizzard stills, full
+            { var kind0 = o.Snow.Weather.Kind; o.Snow.SetWeatherNow(WeatherKind.Blizzard); yield return Frames(40); camAt = front; yield return Frames(2); yield return Shot("10_snow_full_blizzard_front"); camAt = back; yield return Frames(2); yield return Shot("10b_snow_full_blizzard_back"); o.Snow.SetWeatherNow(kind0); camAt = front; yield return Frames(10); }
+
+            // heat: a small fire (four 8 cm x 0.6 m logs, lit) on the ground 0.7 m out behind one end column; the fire model fast-
+            // forwarded 5 min. The felt warmth at each panel, the end column's snow against the far one, and how far the melt reaches
+            {
+                var fireAt = lt.Origin + lt.Back * (lt.FootBack + 0.7f) + lt.Across * LeanTo.ColX(0); fireAt.y = o.Valley.Ground.SurfaceHeight(fireAt.x, fireAt.z);
+                var logs = new List<WoodPiece>();
+                for (int k = 0; k < 4; k++)
+                {
+                    var lg = Give(8f, 0.6f); rig.Hands.Remove(lg); lg.Held = false; var dir = Quaternion.Euler(0f, 45f * k, 0f) * Vector3.forward;
+                    rig.PlaceAt(lg, fireAt + Vector3.up * (0.05f + 0.08f * k), dir);
+                    for (int i = 0; i < lg.S.Length; i++) { var sg = lg.S[i]; sg.S = SegState.Burning; sg.Heat = 1f; sg.Charred = true; sg.Water = 0f; sg.SnowKg = 0f; lg.S[i] = sg; }
+                    logs.Add(lg);
+                }
+                float c0 = lt.ColFill(0), c4 = lt.ColFill(4), melted0 = build.MeltedM3, dropped0 = build.DroppedM3, t = 0f; string feltLine = "";
+                while (t < 1200f)
+                {
+                    for (int k = 0; k < 20; k++) { rig.W.Step(WoodFireRig.StepS, rig.WindToward, rig.WindMs, rig.FallCmH); rig.Bodies.AfterModelStep(); t += WoodFireRig.StepS; }
+                    // the melt runs per frame on real dt: give it the fast-forwarded time too
+                    for (int c = 0; c < LeanTo.SnowCols; c++) for (int r = 0; r < LeanTo.SnowRows; r++) build.MeltedM3 += lt.Melt(c, r, rig.W.FeltC(lt.PanelCentre(c, r)), 20f * WoodFireRig.StepS);
+                    yield return Frames(1);
+                    if (Mathf.Repeat(t, 300f) < 2f) Log($"   fire {t:0} s: {rig.W.FeltC(fireAt + Vector3.up * 0.5f):0} C felt over it; column 0 fill {lt.ColFill(0) * 100f:0}%, column 4 {lt.ColFill(4) * 100f:0}%");
+                }
+                float kw = 0f; foreach (var lg in logs) foreach (var sg in lg.S) kw += sg.Kw;
+                foreach (float d in new[] { 0.5f, 0.75f, 1f, 1.5f, 2f, 3f }) feltLine += $" {d:0.00} m {rig.W.FeltC(fireAt + lt.Back * 0f - lt.Back * d + Vector3.up * 0.6f):0} C,";
+                float from = Vector3.Distance(lt.PanelCentre(0, 0), fireAt);
+                Log($"   a small fire ({kw:0.0} kW now) {from:0.00} m from column 0's lower panel, 20 min: column 0 {c0 * 100f:0}% -> {lt.ColFill(0) * 100f:0}%, column 4 {c4 * 100f:0}% -> {lt.ColFill(4) * 100f:0}%; melted {(build.MeltedM3 - melted0) * 1000f:0} litres, dropped by flames {(build.DroppedM3 - dropped0) * 1000f:0} litres; felt warmth from the fire (toward the frame):{feltLine.TrimEnd(',')}; melting from {LeanTo.MeltFromC:0} C");
+                Expect(lt.ColFill(0) < c0 - 0.003f && lt.ColFill(4) > c4 - 0.001f && build.DroppedM3 <= dropped0, "a fire close to the frame opens the wall next to it; the far end does not melt");
+                camAt = lt.Origin + lt.Back * 3.4f - side * 2.6f + Vector3.up * 1.6f; yield return Frames(2); yield return Shot("11_snow_melt_by_fire_back"); camAt = front;
+                // the fire out: its logs taken away (out of this test)
+                foreach (var lg in logs) { rig.W.Pieces.Remove(lg); }
+                yield return Frames(2);
+            }
 
             // fire: one middle pole lit along its length (as a big fire's flames would), the game's own fire rules on from there. When
             // it burns through it leaves its slot and is laid down (still burning); five poles still carry the cover and the wall
             var burnSlot = SlotOf(lt, SlotRole.Pole, 2); var bp = PieceIn(burnSlot);
             for (int i = 0; i < bp.S.Length; i++) { var sg = bp.S[i]; sg.S = SegState.Burning; sg.Heat = 1f; sg.Charred = true; sg.Water = 0f; bp.S[i] = sg; }
             var others0 = new HashSet<int>(); foreach (var q in rig.W.Pieces) if (q.AnyHot) others0.Add(q.Id);
-            int collapsed0 = build.Collapsed; float kg0 = bp.Kg, fire = 0f, through = -1f; yield return Seconds(1f); yield return Shot("10_pole_burning");
+            int collapsed0 = build.Collapsed; float kg0 = bp.Kg, fire = 0f, through = -1f; yield return Seconds(1f); yield return Shot("12_pole_burning");
             // the fire model fast-forwarded (its own 0.1 s steps, 20 extra a frame): up to 20 game minutes
             while (fire < 1200f)
             {
@@ -264,10 +312,11 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"   after the fire: burnt out {build.BurntOut}, held by rule outside a slot {fixedOut}, unsupported left {lt.Unsupported().Count}; the lit pole {(rig.W.Pieces.Contains(bp) ? $"down at {bpUp:0.00} m" : "gone (ash)")}");
             Expect(through > 0f && burnSlot.Open && !bp.Fixed && (!rig.W.Pieces.Contains(bp) || bpUp < 0.4f) && fixedOut == 0 && lt.Unsupported().Count == 0,
                 "a pole burns through: its slot opens and it comes down; whatever else burnt through came down too; nothing left hanging");
-            yield return Shot("11_pole_burnt_through");
+            yield return Shot("13_pole_burnt_through");
             yield return Seconds(2f); var leeB = Lee(lt);
-            Log($"   after the burn ({lt.Filled(SlotRole.Pole)} poles, {lt.Filled(SlotRole.Cover)} cover, wall {lt.WallTopNow:0.00} m, {lt.Closed * 100f:0}%): {leeB}; walls set {build.WallsSet}, taken away {build.WallsRemoved}, left standing alone {build.WallsLeft}");
-            Expect(build.WallsLeft == 0 && leeB.felt <= lee1.felt && (lt.WallOn || !leeB.wallCell), "after the burn the wall is as high as what is left, or gone");
+            int burnCol = Mathf.Clamp(Mathf.FloorToInt((Vector3.Dot((burnSlot.A + burnSlot.B) * 0.5f - lt.Origin, lt.Across) + LeanTo.WallLen * 0.5f) / (LeanTo.WallLen / LeanTo.SnowCols)), 0, LeanTo.SnowCols - 1);
+            Log($"   after the burn ({lt.Filled(SlotRole.Pole)} poles, {lt.Filled(SlotRole.Cover)} cover): {leeB}; the lit pole's column {burnCol} fill {lt.ColFill(burnCol) * 100f:0}%, snow left on the frame {lt.SnowShare * 100f:0}%, dropped by flames {build.DroppedM3 * 1000f:0} litres; drift columns {build.DriftColumns(lt)}, walls set {build.WallsSet}, taken away {build.WallsRemoved}, left standing alone {build.WallsLeft}");
+            Expect(build.WallsLeft == 0 && lt.ColFill(burnCol) < 0.01f && build.DroppedM3 > 0f && build.DriftColumns(lt) <= LeanTo.SnowCols, "a burning frame drops its snow (it lies on the ground as a bank)");
             // (whatever else burns from here on is the fire's business; the post-out leg below takes the rest down)
 
             // a post out (as if burnt): everything it held comes down as loose wood at rest, no launch
@@ -286,8 +335,8 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Shot("06_post_out_ridge_down");
             yield return Seconds(2f); var leeX = Lee(lt);
             Log($"   a post out, the wall taken away: {leeX}; wall cell blocked {leeX.wallCell}; walls set {build.WallsSet}, taken away {build.WallsRemoved}, left standing alone {build.WallsLeft}; the felt wall boxes {o.Snow.ExtraWalls.Count}");
-            Expect(!lt.WallOn && !lt.WallPlaced && !leeX.wallCell && build.WallsLeft == 0 && o.Snow.ExtraWalls.Count == 0 && Mathf.Abs(leeX.felt - lee0.felt) < 0.05f,
-                "the lean-to down: its wall is gone from the snow and the felt cold (as before it was built)");
+            Expect(!lt.WallOn && lt.SnowM3 <= 0f && build.DriftColumns(lt) == 0 && build.FeltPanels(lt) == 0 && !leeX.wallCell && build.WallsLeft == 0 && o.Snow.ExtraWalls.Count == 0,
+                "the lean-to down: its wall is gone from the snow and the felt cold (the snow it dropped stays as a bank on the ground)");
         }
     }
 }

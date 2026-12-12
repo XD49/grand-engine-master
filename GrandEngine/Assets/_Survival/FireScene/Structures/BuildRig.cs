@@ -57,7 +57,7 @@ namespace GE.Survival.FireScene.Build
             if (Hands == null) { var r = GetComponent<WoodFireRig>(); if (r && one) Hands = new WoodFireHands(r, one.Valley.Player.transform); }
             if (!Ok) return;
             if (Hands.World != world) { world = Hands.World; Built.Clear(); Preview = null; }
-            WatchBurnt(); Walls();
+            WatchBurnt(); SnowOnFrames(); Walls();
             var kb = Keyboard.current;
             bool on = (GetComponent<WoodFireRig>()?.InputOn ?? true);
             if (Preview != null) MovePreview();
@@ -74,34 +74,123 @@ namespace GE.Survival.FireScene.Build
             else Target = default;
             Show();
         }
-        // LEAN-TO 1: from the fourth pole the back wall stops the drifting snow and the wind behind it (SnowField.SetWall, as the
-        // test wall does; the snow's shelter reads it) and the felt cold's rays meet it (a trigger box in SnowRig.ExtraWalls).
-        // Its height is the share closed (LeanTo.Closed); a change of height is the wall taken away and set again. It goes when
-        // the lean-to drops below the pole count, loses a post or the ridge, or burns
+        // ---- the snow on the frame (the director 12-13) ----
+        // Thrown snow is snow on the one grid (the Dig2 shovel piles it where the crosshair is; nothing in the shovel changed): a
+        // sudden rise of the snow on the ground behind the frame, under its sloped back, is a load thrown at the frame, and the
+        // frame takes it (out of the grid, into the panel columns over where it landed). Slow rises (snowfall, drift) stay on the
+        // ground. Then heat melts panel snow, and a burning piece under a column drops that column's snow on the ground.
+        [Tooltip("A rise of the snow under the frame's back faster than this in one frame is a load thrown at it, m")] public float catchRiseM = 0.02f;
+        [Tooltip("The share of snow thrown at the frame that sticks to the lattice; the rest falls through and stays on the ground behind")] public float stickShare = 1f;
+        public int LoadsCaught; public float CaughtRawM3, CaughtM3, MeltedM3, DroppedM3;
+        readonly Dictionary<int, float> lastDepth = new Dictionary<int, float>();
+        readonly float[] colGot = new float[LeanTo.SnowCols];
+        void SnowOnFrames()
+        {
+            var field = one && one.Snow ? one.Snow.Field : null; if (field == null) return;
+            var g = field.Data; float a = g.Cell * g.Cell, dt = Time.deltaTime;
+            foreach (var lt in Built)
+            {
+                if (!lt.WallOn) { if (lt.SnowM3 > 0f) for (int c = 0; c < LeanTo.SnowCols; c++) Spill(lt, c); continue; }
+                // the catch: grid points under the sloped back, from the wall line to past the poles' feet
+                System.Array.Clear(colGot, 0, colGot.Length); bool got = false;
+                float z0 = LeanTo.WallBackM - 0.3f, z1 = lt.FootBack + 0.7f, hw = LeanTo.WallLen * 0.5f;
+                var lo = lt.Origin + lt.Back * ((z0 + z1) * 0.5f); float reach = Mathf.Sqrt(hw * hw + (z1 - z0) * (z1 - z0) * 0.25f);
+                g.Nearest(lo.x - reach, lo.z - reach, out int i0, out int j0); g.Nearest(lo.x + reach, lo.z + reach, out int i1, out int j1);
+                for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
+                {
+                    var p = new Vector3(g.Origin.x + i * g.Cell, 0f, g.Origin.y + j * g.Cell) - lt.Origin; float x = Vector3.Dot(p, lt.Across), z = Vector3.Dot(p, lt.Back);
+                    if (Mathf.Abs(x) > hw || z < z0 || z > z1) continue;
+                    int n = g.Index(i, j); float d = g.SnowAt(i, j);
+                    if (lastDepth.TryGetValue(n, out float was) && d - was > catchRiseM)
+                    {
+                        float up = (d - was) * stickShare; CaughtRawM3 += (d - was) * a; g.AddSnow(i, j, -up); d -= up; got = true;
+                        int c = Mathf.Clamp(Mathf.FloorToInt((x + hw) / (LeanTo.WallLen / LeanTo.SnowCols)), 0, LeanTo.SnowCols - 1); colGot[c] += up * a;
+                    }
+                    lastDepth[n] = d;
+                }
+                if (got)
+                {
+                    LoadsCaught++;
+                    for (int c = 0; c < LeanTo.SnowCols; c++) if (colGot[c] > 0f)
+                    {
+                        float left = lt.AddSnow(c, colGot[c]); CaughtM3 += colGot[c] - left;
+                        if (left > 1e-6f) { var at = lt.PanelCentre(c, 0) + lt.Back * 0.5f; field.Pile(at.x, at.z, 0.4f, left); } // no room: it slides off behind
+                    }
+                }
+                // heat and flames
+                for (int c = 0; c < LeanTo.SnowCols; c++)
+                {
+                    if (lt.ColFill(c) <= 0f) continue;
+                    if (BurningUnder(lt, c)) { Spill(lt, c); continue; }
+                    for (int r = 0; r < LeanTo.SnowRows; r++) MeltedM3 += lt.Melt(c, r, Hands.FeltC(lt.PanelCentre(c, r)), dt);
+                }
+            }
+        }
+        // a pole or cross piece over column c burning
+        bool BurningUnder(LeanTo lt, int c)
+        {
+            float x = LeanTo.ColX(c), w = LeanTo.WallLen / LeanTo.SnowCols;
+            foreach (var s in lt.Slots)
+            {
+                if (s.Open || (s.Role != SlotRole.Pole && s.Role != SlotRole.Cover)) continue;
+                float xa = Vector3.Dot(s.A - lt.Origin, lt.Across), xb = Vector3.Dot(s.B - lt.Origin, lt.Across);
+                if (Mathf.Max(xa, xb) < x - w * 0.5f - 0.05f || Mathf.Min(xa, xb) > x + w * 0.5f + 0.05f) continue;
+                if (Hands.Burning(s.Piece)) return true;
+            }
+            return false;
+        }
+        // a column's snow onto the ground under it (the frame let it go)
+        void Spill(LeanTo lt, int c)
+        {
+            float v = lt.DropColumn(c); if (v <= 0f) return; DroppedM3 += v; var at = lt.PanelCentre(c, 0);
+            one.Snow.Field.Pile(at.x, at.z, 0.45f, v);
+            // the drop is not a load thrown at the frame
+            var g = one.Snow.Field.Data; g.Nearest(at.x - 1f, at.z - 1f, out int i0, out int j0); g.Nearest(at.x + 1f, at.z + 1f, out int i1, out int j1);
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) lastDepth[g.Index(i, j)] = g.SnowAt(i, j);
+        }
+
+        // LEAN-TO 1: the wall as the wind sees it. The felt cold: one trigger box per panel on the wall line (0.65 m behind the
+        // opening), counted at the panel's share (SnowRig.ExtraShare: bare lattice LatticeShare, full snow 1). The drifting snow: a
+        // column of the wall line whose mean fill is past DriftFromFill is a wall (SnowField.SetWall, top 1.2 m x the fill); below
+        // it the snow blows through. Taken away when the frame falls or burns (the snow comes off first)
         public int WallsSet, WallsRemoved, WallsLeft;
-        readonly Dictionary<LeanTo, BoxCollider> felt = new Dictionary<LeanTo, BoxCollider>();
+        sealed class WindWall { public readonly BoxCollider[] Box = new BoxCollider[LeanTo.SnowCols * LeanTo.SnowRows]; public readonly int[] Drift = { -1, -1, -1, -1, -1 }; public readonly float[] Top = new float[LeanTo.SnowCols]; }
+        readonly Dictionary<LeanTo, WindWall> winds = new Dictionary<LeanTo, WindWall>();
         void Walls()
         {
             var snow = one ? one.Snow : null; var field = snow ? snow.Field : null; if (field == null) return;
+            WallsLeft = 0;
             foreach (var lt in Built)
             {
-                float closed = lt.Closed, top = LeanTo.WallTop * closed;
-                if (Mathf.Abs(top - lt.WallTopNow) < 1e-3f) continue;
-                if (lt.WallPlaced) { field.RemoveWall(lt.WallId); lt.WallPlaced = false; WallsRemoved++; }
-                felt.TryGetValue(lt, out var box); lt.WallTopNow = top;
-                if (top <= 0f) { if (box) { snow.ExtraWalls.Remove(box); Destroy(box.gameObject); felt.Remove(lt); } continue; }
-                var c = lt.WallCentre; c.y = Ground(c.x, c.z);
-                if (closed >= LeanTo.DriftFromShare) { lt.WallId = field.SetWall(c, lt.YawDeg, LeanTo.WallLen, LeanTo.WallThick, c.y + top); lt.WallPlaced = true; WallsSet++; }
-                if (!box)
+                if (!winds.TryGetValue(lt, out var ww)) winds[lt] = ww = new WindWall();
+                var cw = lt.WallCentre; float colW = LeanTo.WallLen / LeanTo.SnowCols, rowH = LeanTo.WallTop / LeanTo.SnowRows;
+                for (int c = 0; c < LeanTo.SnowCols; c++)
                 {
-                    var go = new GameObject("lean-to wind wall"); go.transform.SetParent(root, false);
-                    box = go.AddComponent<BoxCollider>(); box.isTrigger = true; felt[lt] = box; snow.ExtraWalls.Add(box);
+                    var at = cw + lt.Across * LeanTo.ColX(c); at.y = Ground(at.x, at.z);
+                    for (int r = 0; r < LeanTo.SnowRows; r++)
+                    {
+                        int k = r * LeanTo.SnowCols + c; float share = lt.PanelBlock(c, r); var box = ww.Box[k];
+                        if (share <= 0f) { if (box) { snow.ExtraWalls.Remove(box); snow.ExtraShare.Remove(box); Destroy(box.gameObject); ww.Box[k] = null; } continue; }
+                        if (!box)
+                        {
+                            var go = new GameObject("lean-to wind panel"); go.transform.SetParent(root, false);
+                            box = go.AddComponent<BoxCollider>(); box.isTrigger = true; ww.Box[k] = box; snow.ExtraWalls.Add(box);
+                            box.transform.SetPositionAndRotation(at + Vector3.up * (rowH * (r + 0.5f)), Quaternion.Euler(0f, lt.YawDeg, 0f));
+                            box.size = new Vector3(colW, rowH, LeanTo.WallThick);
+                        }
+                        snow.ExtraShare[box] = share;
+                    }
+                    float fill = lt.ColFill(c), top = fill >= LeanTo.DriftFromFill ? LeanTo.WallTop * fill : 0f;
+                    if (Mathf.Abs(top - ww.Top[c]) < 0.05f && (top > 0f) == (ww.Drift[c] >= 0)) continue;
+                    if (ww.Drift[c] >= 0) { field.RemoveWall(ww.Drift[c]); ww.Drift[c] = -1; WallsRemoved++; }
+                    ww.Top[c] = top; if (top > 0f) { ww.Drift[c] = field.SetWall(at, lt.YawDeg, colW, LeanTo.WallThick, at.y + top); WallsSet++; }
                 }
-                box.transform.SetPositionAndRotation(c + Vector3.up * (top * 0.5f), Quaternion.Euler(0f, lt.YawDeg, 0f));
-                box.size = new Vector3(LeanTo.WallLen, top, LeanTo.WallThick);
+                if (!lt.WallOn) foreach (var d in ww.Drift) if (d >= 0) WallsLeft++;
             }
-            WallsLeft = 0; foreach (var lt in Built) if (lt.WallPlaced && !lt.WallOn) WallsLeft++;
         }
+        // the gate: the drift columns standing and the felt panels now
+        public int DriftColumns(LeanTo lt) { int n = 0; if (winds.TryGetValue(lt, out var ww)) foreach (var d in ww.Drift) if (d >= 0) n++; return n; }
+        public int FeltPanels(LeanTo lt) { int n = 0; if (winds.TryGetValue(lt, out var ww)) foreach (var b in ww.Box) if (b) n++; return n; }
         void LateUpdate() { if (Hands is WoodFireHands h) h.EndFrame(); }
 
         float Ground(float x, float z) => one.Valley.Ground.SurfaceHeight(x, z);
@@ -204,9 +293,45 @@ namespace GE.Survival.FireScene.Build
                 Rod(s, c);
             }
             for (int k = used; k < pool.Count; k++) if (pool[k].enabled) pool[k].enabled = false;
-            Wind();
+            Wind(); SnowDraw();
         }
-        // the Lead 12-13: while placing, the wind on the ground under the ghost (no text): three streaks coming in from upwind, each
+        // the snow packed on the lattice: per panel, three strips up the slope from its lower edge (fill x the panel's length, a
+        // little uneven), SnowThickM thick, on the back of the poles; the lattice shows where it is empty
+        readonly List<MeshRenderer> snowPool = new List<MeshRenderer>(); int snowUsed; Material snowMat;
+        public int SnowStrips => snowUsed;
+        void SnowDraw()
+        {
+            snowUsed = 0;
+            foreach (var lt in Built)
+            {
+                if (lt.SnowM3 <= 0f) continue;
+                var up = lt.SlopeUp; var n = Vector3.Cross(lt.Across, up).normalized; if (Vector3.Dot(n, lt.Back) < 0f) n = -n;
+                float colW = LeanTo.WallLen / LeanTo.SnowCols, len = (LeanTo.PoleLen - LeanTo.PoleOverM) / LeanTo.SnowRows;
+                for (int c = 0; c < LeanTo.SnowCols; c++) for (int r = 0; r < LeanTo.SnowRows; r++)
+                {
+                    float f = lt.SnowFill[r * LeanTo.SnowCols + c]; if (f <= 0.01f) continue;
+                    var low = lt.PanelCentre(c, r) - up * (len * 0.5f) + n * (LeanTo.PoleR + LeanTo.CoverR * 2f + LeanTo.SnowThickM * 0.5f);
+                    for (int k = 0; k < 3; k++)
+                    {
+                        float jag = 1f + 0.18f * Mathf.Sin((c * 3 + k) * 2.1f + r * 1.3f), h = Mathf.Min(len, len * f * jag);
+                        var at = low + lt.Across * ((k - 1) * colW / 3f) + up * (h * 0.5f);
+                        SnowBox(at, Quaternion.LookRotation(n, up), new Vector3(colW / 3f * 1.02f, h, LeanTo.SnowThickM));
+                    }
+                }
+            }
+            for (int k = snowUsed; k < snowPool.Count; k++) if (snowPool[k].enabled) snowPool[k].enabled = false;
+        }
+        void SnowBox(Vector3 at, Quaternion rot, Vector3 size)
+        {
+            if (snowUsed == snowPool.Count)
+            {
+                if (!snowMat) { snowMat = new Material(Shader.Find("Universal Render Pipeline/Lit")); snowMat.color = new Color(0.9f, 0.92f, 0.95f); snowMat.SetFloat("_Smoothness", 0.15f); }
+                var c = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(c.GetComponent<Collider>()); c.name = "frame snow"; c.transform.SetParent(root, false);
+                var mr = c.GetComponent<MeshRenderer>(); mr.sharedMaterial = snowMat; snowPool.Add(mr);
+            }
+            var r = snowPool[snowUsed++]; r.enabled = true; r.transform.SetPositionAndRotation(at, rot); r.transform.localScale = size;
+        }
+        // the Lead 12-13: while placing, the wind on the ground under the ghost (no text): three streaks across the ghost itself, each
         // with an arrow head pointing downwind, so the player can turn the back to the wind
         readonly List<MeshRenderer> windPool = new List<MeshRenderer>(); int windUsed;
         public int WindShown => windUsed;
@@ -219,7 +344,7 @@ namespace GE.Survival.FireScene.Build
                 var down = new Vector3(snow.WindToward.x, 0f, snow.WindToward.y).normalized; var across = new Vector3(down.z, 0f, -down.x);
                 foreach (float x in new[] { -0.8f, 0f, 0.8f })
                 {
-                    var a = Preview.Origin + across * x - down * 2.4f; var b = Preview.Origin + across * x - down * 1.0f;
+                    var a = Preview.Origin + across * x - down * 1.2f; var b = Preview.Origin + across * x + down * 0.3f;
                     WindRod(a, b); WindRod(b, b - down * 0.3f + across * 0.17f); WindRod(b, b - down * 0.3f - across * 0.17f);
                 }
             }

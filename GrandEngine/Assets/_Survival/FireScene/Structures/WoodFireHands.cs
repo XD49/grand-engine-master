@@ -48,6 +48,8 @@ namespace GE.Survival.FireScene.Build
         }
         public WoodPiece LastOffCut { get; private set; }
         public WoodPiece Piece(int id) => byId.TryGetValue(id, out var p) ? p : null;
+        public bool Burning(int id) { if (!byId.TryGetValue(id, out var p)) return false; foreach (var s in p.S) if (s.S == SegState.Burning) return true; return false; }
+        public float FeltC(Vector3 at) => rig.W != null ? rig.W.FeltC(at) : 0f;
         public bool Alive(int id)
         {
             if (!byId.TryGetValue(id, out var p) || !rig.W.Pieces.Contains(p)) return false;

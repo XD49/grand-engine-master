@@ -71,5 +71,30 @@ namespace GE.Survival.FireScene.Tests
             FillAll(lt, SlotRole.Pole); S(lt, SlotRole.Post, 1).Piece = -1;
             Assert.AreEqual(1 + 6 + 12, lt.Unsupported().Count, "a post out: the ridge, the poles and the cover");
         }
+
+        [Test]
+        public void SnowFillsBottomUpSpillsSidewaysAndMelts()
+        {
+            var lt = Flat(); FillAll(lt, SlotRole.Post); FillAll(lt, SlotRole.Ridge); FillAll(lt, SlotRole.Pole);
+            Assert.AreEqual(0f, lt.PanelBlock(2, 0), "no cross pieces: nothing holds snow, nothing blocks");
+            Assert.AreEqual(0.05f, lt.AddSnow(2, 0.05f), 1e-6f, "no cross pieces: the load falls through");
+            FillAll(lt, SlotRole.Cover);
+            Assert.AreEqual(LeanTo.LatticeShare, lt.PanelBlock(2, 0), 1e-6f, "bare lattice blocks a little");
+            float cap = lt.PanelCapM3;
+            Assert.AreEqual(0f, lt.AddSnow(2, cap * 0.5f), 1e-6f);
+            Assert.AreEqual(0.5f, lt.SnowFill[2], 1e-4f, "the bottom panel first"); Assert.AreEqual(0f, lt.SnowFill[LeanTo.SnowCols + 2]);
+            lt.AddSnow(2, cap * 1.5f);
+            Assert.AreEqual(1f, lt.SnowFill[2], 1e-4f); Assert.AreEqual(1f, lt.SnowFill[LeanTo.SnowCols + 2], 1e-4f, "then the top one");
+            lt.AddSnow(2, cap);
+            Assert.AreEqual(0.5f, lt.SnowFill[1], 1e-4f, "full: it spills to both sides"); Assert.AreEqual(0.5f, lt.SnowFill[3], 1e-4f);
+            Assert.AreEqual(LeanTo.LatticeShare + (1f - LeanTo.LatticeShare) * (LeanTo.OwnShare + (1f - LeanTo.OwnShare) * lt.SnowShare), lt.PanelBlock(2, 0), 1e-5f, "a full panel in a part-filled wall: the wind goes round it");
+            Assert.Less(lt.PanelBlock(0, 0), lt.PanelBlock(2, 0), "an empty panel beside it lets more through");
+            float left = lt.AddSnow(0, cap * 20f);
+            Assert.AreEqual(1f, lt.SnowShare, 1e-4f); Assert.Greater(left, 0f, "the frame full: the rest slides off");
+            Assert.AreEqual(1f, lt.PanelBlock(2, 0), 1e-5f, "the whole wall full: it blocks all of it");
+            Assert.AreEqual(0f, lt.Melt(2, 0, LeanTo.MeltFromC, 60f), "at the threshold nothing melts");
+            Assert.Greater(lt.Melt(2, 0, LeanTo.MeltFromC + 30f, 60f), 0f, "hotter melts"); Assert.Less(lt.SnowFill[2], 1f);
+            Assert.AreEqual(lt.ColFill(4) * LeanTo.SnowRows * cap, lt.DropColumn(4), 1e-5f); Assert.AreEqual(0f, lt.ColFill(4));
+        }
     }
 }
