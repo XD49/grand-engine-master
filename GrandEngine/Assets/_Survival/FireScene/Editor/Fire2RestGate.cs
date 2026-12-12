@@ -13,8 +13,9 @@ namespace GE.Survival.FireScene.EditorTools
     // FIRE2-REST gate (Coder 4, the Lead's proof list 12-12). Survival_Fire2 in Play, no keys (the rig's own calls), stills + results.txt:
     //   1 crib: 8 tinder pieces + 6 layers of logs + 5 of branches (30), each put down by PlaceAt (drops, settles, freezes); lit; burned
     //     until it is down (or 45 scene-min). A row every 60 scene-s: pieces, awake, woken, the worst float, the most any piece rose,
-    //     what each rests on (wood / coals / ground), ms a physics step. Every piece must only go down (a rise over 5 mm is counted)
-    //     and end on coals or the ground. Stills: start, middle, end.
+    //     what each rests on (cold wood / burning or charred wood / ground), ms a physics step. FAIL lines: a piece's middle rising
+    //     over 2 cm after the crib settled; a settled piece over 1 cm inside another (measured on the colliders). Stills from the
+    //     side (low, 2 m off, the body behind the camera): built, 1, 3, 8 min, end.
     //   2 cost: 100 pieces lying about (settled, frozen): ms a physics step frozen and while all 100 settle; draw calls (60 frames)
     //     with and without the 100 (the bodies draw nothing: the count is the wood's own cylinders).
     //   3 dig: a log on deep snow, the snow under its middle scooped out (the shovel's own Scoop): it drops, settles and is frozen
@@ -54,7 +55,7 @@ namespace GE.Survival.FireScene.EditorTools
         static void Log(string s) { results.Add(s); Debug.Log("FIRE2REST " + s); try { System.IO.File.AppendAllText(Dir + "results.txt", s + "\n"); } catch (System.Exception) { } }
         static void Done(string why)
         {
-            running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureDeltaTime = 0f;
+            SideCam(false); running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureDeltaTime = 0f;
             foreach (var r in recs) r.Dispose(); recs.Clear();
             Log($"done ({why}), errors {errors}");
             EditorApplication.isPlaying = false;
@@ -104,6 +105,24 @@ namespace GE.Survival.FireScene.EditorTools
             var o = O; var d = (rig.CampAt - rig.StoreAt); d.y = 0f; d.Normalize(); var from = Ground(at - d * back); float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
             o.Move.Place(from, yaw); o.Valley.Camera.Yaw = yaw; o.Valley.Camera.Pitch = pitch; yield return Frames(20);
         }
+        // the crib's stills: a camera from the side, low (0.35 m), 2 m off, the body put behind it (out of the line); set before each render
+        static Vector3 camAt, camLook; static bool camOn;
+        static IEnumerator SideLook(Vector3 at)
+        {
+            var d = (rig.CampAt - rig.StoreAt); d.y = 0f; d.Normalize(); var side = Vector3.Cross(Vector3.up, d).normalized;
+            camAt = Ground(at + side * 2f) + Vector3.up * 0.35f; camLook = at + Vector3.up * 0.3f;
+            var body = Ground(at + side * 3.5f); O.Move.Place(body, Mathf.Atan2(side.x, side.z) * Mathf.Rad2Deg);
+            SideCam(true); yield return Frames(10);
+        }
+        static void SideCam(bool on)
+        {
+            if (on == camOn) return; camOn = on;
+            if (on) UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += AimCam; else UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= AimCam;
+        }
+        static void AimCam(UnityEngine.Rendering.ScriptableRenderContext ctx, Camera cam)
+        {
+            if (cam != Camera.main) return; cam.transform.SetPositionAndRotation(camAt, Quaternion.LookRotation(camLook - camAt, Vector3.up));
+        }
         static IEnumerator Shot(string name) { still = name; while (still != null) { Keep(); yield return null; } }
 
         // ---- 1: the crib ----
@@ -124,13 +143,17 @@ namespace GE.Survival.FireScene.EditorTools
                 yield return Settled();
             }
             Log($"crib: {crib.Count} pieces put; settle ms a step worst {rig.Bodies.MsMax:0.000}; woken {rig.Bodies.Rest.Woken}; top at {Top(crib) - at.y:0.00} m over the snow");
-            yield return Look(at, 2.6f, 32f); yield return Shot("01_crib_built");
+            yield return SideLook(at); yield return Shot("01_crib_built"); SideCam(false);
+            // the crib is settled here: from now on no piece may rise over 2 cm (its middle above the lowest it has been),
+            // and no settled piece may sit over 1 cm inside another (measured on the colliders)
             var low = new Dictionary<WoodPiece, float>(); foreach (var p in crib) low[p] = p.Mid.y;
-            int rises = 0; float rose = 0f;
+            int rises = 0; float rose = 0f; string roseWho = ""; float inside = 0f, insideAny = 0f; string insideWho = "";
+            float built = rig.Bodies.Deepest(out var builtWho, true);
             foreach (var p in crib) if (p.Kind == "twig") { rig.W.Light(p, p.Mid, true); break; }
-            Log("crib: lit a twig. t | pieces | awake | woken (total) | worst float m | most risen m | on wood / coals / ground | ms a step avg / worst | burning");
+            Log($"crib: settled pieces inside each other at the start {built:0.000} m ({builtWho})");
+            Log("crib: lit a twig. t | pieces | awake | woken (total) | worst float m | most risen m | on cold wood / on burning or charred wood / on the ground | ms a step avg / worst | burning");
             rig.Bodies.MsSum = 0; rig.Bodies.MsN = 0; rig.Bodies.MsMax = 0f;
-            float start = rig.SceneS, cap = 45f * 60f; bool mid = false;
+            float start = rig.SceneS, cap = 45f * 60f; var shots = new[] { 1f, 3f, 8f }; int shot = 0;
             while (rig.SceneS - start < cap)
             {
                 for (int k = 0; k < 240; k++)
@@ -139,18 +162,22 @@ namespace GE.Survival.FireScene.EditorTools
                     foreach (var p in crib)
                     {
                         if (!rig.W.Pieces.Contains(p) || p.Held) continue;
-                        float y = p.Mid.y; if (y > low[p] + 0.005f) { rises++; rose = Mathf.Max(rose, y - low[p]); } if (y < low[p]) low[p] = y;
+                        float y = p.Mid.y; if (y > low[p] + 0.02f) { rises++; if (y - low[p] > rose) { rose = y - low[p]; roseWho = $"{p.Kind} {p.Id} at {(rig.SceneS - start) / 60f:0.0} min"; } } if (y < low[p]) low[p] = y;
                     }
+                    float din = rig.Bodies.Deepest(out var dwho, true); if (din > inside) { inside = din; insideWho = $"{dwho} at {(rig.SceneS - start) / 60f:0.0} min"; }
+                    insideAny = Mathf.Max(insideAny, rig.Bodies.Deepest(out _));
                 }
                 Time.captureDeltaTime = 1f / 30f;
                 int left = 0, burning = 0; foreach (var p in crib) if (rig.W.Pieces.Contains(p)) { left++; if (p.AnyBurning) burning++; }
                 Row(crib, rig.SceneS - start, rose, burning);
-                if (!mid && rig.SceneS - start > 8f * 60f) { mid = true; yield return Shot("02_crib_burning"); }
+                if (shot < shots.Length && rig.SceneS - start >= shots[shot] * 60f) { yield return SideLook(at); yield return Shot($"0{shot + 2}_crib_{shots[shot]:0}min"); SideCam(false); shot++; }
                 if (left == 0 || (burning == 0 && rig.SceneS - start > 120f && !AnyHot(crib))) break;
             }
             yield return Settled(); Row(crib, rig.SceneS - start, rose, 0);
-            Log($"crib: rises over 5 mm {rises} (most {rose:0.000} m); ms a physics step avg {rig.Bodies.MsSum / Mathf.Max(1, rig.Bodies.MsN):0.000} worst {rig.Bodies.MsMax:0.000} over {rig.Bodies.MsN} steps; shrunk {rig.Bodies.Shrunk}, floor hits {rig.Bodies.FloorHits}, lifted {rig.Bodies.Rest.Lifted}; last wake: {rig.Bodies.Rest.LastWakeWhy}");
-            yield return Shot("03_crib_end");
+            Log($"crib: rises over 2 cm {rises} (most {rose:0.000} m {roseWho}); settled pieces inside each other most {inside:0.000} m ({insideWho}); while awake most {insideAny:0.000} m; ms a physics step avg {rig.Bodies.MsSum / Mathf.Max(1, rig.Bodies.MsN):0.000} worst {rig.Bodies.MsMax:0.000} over {rig.Bodies.MsN} steps; shrunk {rig.Bodies.Shrunk}, floor hits {rig.Bodies.FloorHits}, lifted {rig.Bodies.Rest.Lifted}; last wake: {rig.Bodies.Rest.LastWakeWhy}");
+            Log($"crib rise: {(rose <= 0.02f ? "PASS" : "FAIL")} (no piece rose over 2 cm after settling; most {rose:0.000} m {roseWho})");
+            Log($"crib inside: {(inside <= 0.01f ? "PASS" : "FAIL")} (no settled piece over 1 cm inside another; most {inside:0.000} m {insideWho})");
+            yield return SideLook(at); yield return Shot("05_crib_end"); SideCam(false);
             yield return DrawCalls("crib end");
         }
         static bool AnyHot(List<WoodPiece> l) { foreach (var p in l) if (rig.W.Pieces.Contains(p) && p.AnyHot) return true; return false; }
@@ -163,11 +190,12 @@ namespace GE.Survival.FireScene.EditorTools
                 if (!rig.W.Pieces.Contains(p)) continue; left++; var b = bodies.Of(p); if (b == null) continue; if (b.Awake) awake++;
                 float floorGap = 1e9f; for (int i = 0; i < p.S.Length; i++) { var c = p.S[i].At; floorGap = Mathf.Min(floorGap, c.y - WoodFireRig.VisR(p, i) - O.Valley.Ground.SurfaceHeight(c.x, c.z)); }
                 var under = Under(p, out float woodGap);
-                if (under != null && woodGap < floorGap) { if (under.AnyHot || under.S[0].Charred) onCoals++; else onWood++; } else onGround++;
+                if (under != null && woodGap < floorGap) { if (under.AnyHot || Charred(under)) onCoals++; else onWood++; } else onGround++;
                 if (b.Frozen) worst = Mathf.Max(worst, b.GapBelow(1f));
             }
             Log($"{t / 60f,5:0.0} min | {left,2} | {awake,2} | {bodies.Rest.Woken,4} | {worst:0.000} | {rose:0.000} | {onWood} / {onCoals} / {onGround} | {bodies.MsSum / Mathf.Max(1, bodies.MsN):0.000} / {bodies.MsMax:0.000} | {burning}");
         }
+        static bool Charred(WoodPiece p) { foreach (var g in p.S) if (g.Charred) return true; return false; }
         // the piece right under this one (touching nearest), and the gap to it
         static WoodPiece Under(WoodPiece p, out float gap)
         {

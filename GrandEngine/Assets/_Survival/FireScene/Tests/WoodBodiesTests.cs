@@ -48,10 +48,10 @@ namespace GE.Survival.FireScene.Tests
             float half = p.Len * 0.5f;
             for (int i = 0; i < b.Caps.Length; i++)
             {
-                var c = b.Caps[i]; float lo = c.center.y - c.height * 0.5f, hi = c.center.y + c.height * 0.5f;
+                var c = b.Caps[i]; var t = c.transform; float lo = t.localPosition.y - t.localScale.y * 0.5f, hi = t.localPosition.y + t.localScale.y * 0.5f;
                 Assert.That(lo, Is.GreaterThanOrEqualTo(-half - 0.001f), $"{kind} segment {i}: capsule pokes {(-half - lo) * 100f:0.0} cm past end A");
                 Assert.That(hi, Is.LessThanOrEqualTo(half + 0.001f), $"{kind} segment {i}: capsule pokes {(hi - half) * 100f:0.0} cm past end B");
-                Assert.That(c.radius, Is.EqualTo(WoodFireRig.VisR(p, i)).Within(1e-5f), "the radius is the segment's");
+                Assert.That(t.localScale.x * 0.5f, Is.EqualTo(WoodFireRig.VisR(p, i)).Within(1e-5f), "the radius is the segment's");
             }
         }
     }

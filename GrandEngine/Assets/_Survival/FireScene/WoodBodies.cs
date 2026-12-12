@@ -17,8 +17,8 @@ namespace GE.Survival.FireScene
     // The model (WoodFire) keeps its own data: A, B are written from an awake body each physics step; a frozen body is posed from A, B.
     public sealed class WoodBody : IRestPiece
     {
-        public readonly WoodPiece P; internal GameObject Go; internal Rigidbody Rb; internal CapsuleCollider[] Caps; internal float[] CapR;
-        internal WoodBodies Owner; internal float QuietS, AwakeS; internal bool HeldNow;
+        public readonly WoodPiece P; internal GameObject Go; internal Rigidbody Rb; internal MeshCollider[] Caps; internal float[] CapR;
+        internal WoodBodies Owner; internal float QuietS, AwakeS, Y0; internal bool HeldNow;
         public WoodBody(WoodPiece p) { P = p; }
         public string Kind => P.Kind;
         public Vector3 A => P.A;
@@ -38,6 +38,8 @@ namespace GE.Survival.FireScene
     {
         public const float DropM = 0.03f;          // a piece put down drops from this far above its rest
         public const float QuietMs = 0.04f, QuietRad = 0.4f, QuietHoldS = 0.4f, CreepS = 8f;
+        // split and branchy wood is not round: it barely rolls about its own length (a round, a sawn disc, rolls more); kept per step
+        public const float RollKeep = 0.2f, RoundRollKeep = 0.9f;
         public const float ShrinkM = 0.01f, ShrinkShare = 0.1f; // a capsule resized (and what rests on it woken) at this much burned off
         readonly WoodFire w; readonly Func<float, float, float> floor; readonly Func<WoodPiece> dragged;
         public readonly List<WoodBody> List = new List<WoodBody>();
@@ -54,6 +56,16 @@ namespace GE.Survival.FireScene
         public int AwakeN { get; private set; }
         public int Shrunk { get; private set; }
         public int FloorHits { get; private set; }
+        // PhysX's default 6 lets a dropped log sink 1-2 cm into the one it lands on; a crib is a tall stack of crossed pieces
+        public static int SolverIters = 16;
+        // the snow under awake wood as real colliders: a flat pad under each awake segment near the floor, at the snow top's height and
+        // tilt, placed before every step. Lifting a piece onto the floor by hand (teleporting it) pushed it into what rested on it
+        // without the simulation knowing, and the piece above sank through. The lift rule stays as a backstop (deep under the floor)
+        readonly List<Rigidbody> pads = new List<Rigidbody>(); int padsUsed;
+        public int PadsMax { get; private set; }
+        public const float PadNearM = 0.4f, LiftBelowM = 0.015f;
+        // where an awake piece went up in one physics step: by the simulation (pushed out of another, bounced) or by the floor rule
+        public int UpBySim, UpByFloor; public float UpSimMaxM, UpFloorMaxM; public string UpWhy = "";
         readonly System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
 
         public WoodBodies(WoodFire w, Func<float, float, float> floor, Func<WoodPiece> dragged)
@@ -72,10 +84,10 @@ namespace GE.Survival.FireScene
         public void Dispose(bool unload = true)
         {
             Rest.Unhook();
-            foreach (var b in List) if (b.Go) UnityEngine.Object.Destroy(b.Go);
-            List.Clear(); map.Clear();
+            foreach (var b in List) if (b.Go) Kill(b.Go);
+            List.Clear(); map.Clear(); foreach (var r in pads) if (r) Kill(r.gameObject); pads.Clear();
             if (unload && made && scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
-            if (mat) UnityEngine.Object.Destroy(mat); made = false;
+            if (mat) Kill(mat); made = false;
         }
         public WoodBody Of(WoodPiece p) => p != null && map.TryGetValue(p, out var b) ? b : null;
 
@@ -85,14 +97,31 @@ namespace GE.Survival.FireScene
             var b = new WoodBody(p) { Owner = this };
             b.Go = new GameObject(p.Kind + " " + p.Id); SceneManager.MoveGameObjectToScene(b.Go, scene);
             b.Rb = b.Go.AddComponent<Rigidbody>(); b.Rb.isKinematic = true; b.Rb.interpolation = RigidbodyInterpolation.None;
-            b.Rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative; b.Rb.maxDepenetrationVelocity = 0.5f;
+            b.Rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative; b.Rb.maxDepenetrationVelocity = 0.5f; b.Rb.solverIterations = SolverIters; b.Rb.solverVelocityIterations = 4;
             b.Rb.linearDamping = 0.05f; b.Rb.angularDamping = 0.3f;
-            int n = p.S.Length; b.Caps = new CapsuleCollider[n]; b.CapR = new float[n];
-            for (int i = 0; i < n; i++) { var c = b.Go.AddComponent<CapsuleCollider>(); c.direction = 1; c.sharedMaterial = mat; b.Caps[i] = c; }
+            int n = p.S.Length; b.Caps = new MeshCollider[n]; b.CapR = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                var g = new GameObject("seg " + i); g.transform.SetParent(b.Go.transform, false);
+                var c = g.AddComponent<MeshCollider>(); c.sharedMesh = Prism(); c.convex = true; c.sharedMaterial = mat; b.Caps[i] = c;
+            }
             Shape(b, true); b.Rb.mass = Mathf.Max(0.02f, p.Kg); PoseFromModel(b);
             List.Add(b); map[p] = b; return b;
         }
-        // each segment's capsule: along the body's up axis, its burned-down radius; an ash segment none
+        // the collider of one segment: an 8-sided prism along y, 1 long, its flats 0.5 from the axis (scaled to the segment). Not a capsule:
+        // a capsule's rounded end inside the piece let crossed logs (a crib rests on the last few cm of each log) sink in and slide off;
+        // the flats also keep split wood from rolling like a pipe
+        static Mesh prism;
+        internal static Mesh Prism()
+        {
+            if (prism) return prism;
+            const int N = 8; float rv = 0.5f / Mathf.Cos(Mathf.PI / N); var v = new Vector3[N * 2]; var tri = new List<int>();
+            for (int k = 0; k < N; k++) { float a = (k + 0.5f) * 2f * Mathf.PI / N; v[k] = new Vector3(Mathf.Cos(a) * rv, -0.5f, Mathf.Sin(a) * rv); v[k + N] = new Vector3(v[k].x, 0.5f, v[k].z); }
+            for (int k = 0; k < N; k++) { int k1 = (k + 1) % N; tri.AddRange(new[] { k, k + N, k1, k1, k + N, k1 + N }); }
+            for (int k = 1; k < N - 1; k++) { tri.AddRange(new[] { 0, k, k + 1, N, N + k + 1, N + k }); }
+            prism = new Mesh { name = "wood prism", vertices = v, triangles = tri.ToArray() }; prism.RecalculateBounds(); return prism;
+        }
+        // each segment's collider: along the body's up axis, its burned-down radius; an ash segment none
         bool Shape(WoodBody b, bool force)
         {
             var p = b.P; int n = p.S.Length; float seg = p.Len / n; bool shrank = false;
@@ -105,9 +134,9 @@ namespace GE.Survival.FireScene
                 {
                     c.enabled = true;
                     if (!force) shrank = true;
-                    // the rounded ends inside the piece's length: an end segment's capsule stops at the piece's end, inner ones overlap by r
-                    float lo = -p.Len * 0.5f + i * seg - (i > 0 ? r : 0f), hi = -p.Len * 0.5f + (i + 1) * seg + (i < n - 1 ? r : 0f);
-                    b.CapR[i] = r; c.radius = r; c.height = Mathf.Max(2f * r, hi - lo); c.center = new Vector3(0f, (lo + hi) * 0.5f, 0f);
+                    // the segment's prism: flat ends where the segment ends (the piece's ends exactly), its flats r from the axis
+                    b.CapR[i] = r; var t = c.transform; t.localPosition = new Vector3(0f, -p.Len * 0.5f + (i + 0.5f) * seg, 0f); t.localRotation = Quaternion.identity;
+                    t.localScale = new Vector3(2f * r, seg, 2f * r);
                 }
             }
             return shrank;
@@ -147,7 +176,7 @@ namespace GE.Survival.FireScene
             {
                 var b = List[k]; if (live.Contains(b.P)) continue;
                 Rest.WakeAbove(b, $"the {b.Kind} under it burned away"); Rest.Forget(b);
-                if (b.Go) UnityEngine.Object.Destroy(b.Go); List.RemoveAt(k); map.Remove(b.P);
+                if (b.Go) Kill(b.Go); List.RemoveAt(k); map.Remove(b.P);
             }
             var dr = dragged();
             foreach (var p in w.Pieces)
@@ -190,11 +219,17 @@ namespace GE.Survival.FireScene
             AwakeN = awake;
             if (awake > 0)
             {
+                padsUsed = 0;
+                foreach (var b in List) if (b.Awake) { b.Y0 = b.Rb.position.y; NoRoll(b); Pads(b); }
+                for (int k = padsUsed; k < pads.Count; k++) if (pads[k].gameObject.activeSelf) pads[k].gameObject.SetActive(false);
+                PadsMax = Mathf.Max(PadsMax, padsUsed);
                 phys.Simulate(dt);
                 foreach (var b in List)
                 {
                     if (!b.Awake) continue;
-                    OnFloor(b);
+                    float y1 = b.Rb.position.y; OnFloor(b); float y2 = b.Rb.position.y;
+                    if (y1 - b.Y0 > 0.002f) { UpBySim++; if (y1 - b.Y0 > UpSimMaxM) { UpSimMaxM = y1 - b.Y0; UpWhy = $"{b.Kind} {b.P.Id} pushed up {UpSimMaxM:0.000} m in one step by the simulation"; } }
+                    if (y2 - y1 > 0.002f) { UpByFloor++; if (y2 - y1 > UpFloorMaxM) UpFloorMaxM = y2 - y1; }
                     ModelFromBody(b);
                     b.AwakeS += dt;
                     if (b.Rb.linearVelocity.magnitude < QuietMs && b.Rb.angularVelocity.magnitude < QuietRad) b.QuietS += dt; else b.QuietS = 0f;
@@ -205,6 +240,60 @@ namespace GE.Survival.FireScene
             sw.Stop(); Ms = (float)sw.Elapsed.TotalMilliseconds; if (Ms > MsMax) MsMax = Ms; MsSum += Ms; MsN++;
         }
 
+        // headless tests step the bodies in edit mode, where Destroy is not allowed
+        static void Kill(UnityEngine.Object o) { if (Application.isPlaying) UnityEngine.Object.Destroy(o); else UnityEngine.Object.DestroyImmediate(o); }
+        void Pads(WoodBody b)
+        {
+            var p = b.P; int n = p.S.Length; float seg = p.Len / n; var ax = b.Rb.rotation * Vector3.up; var pos = b.Rb.position;
+            var flat = new Vector3(ax.x, 0f, ax.z); flat = flat.sqrMagnitude > 1e-6f ? flat.normalized : Vector3.forward;
+            for (int i = 0; i < n; i++)
+            {
+                if (!b.Caps[i].enabled) continue;
+                var c = pos + ax * (-p.Len * 0.5f + (i + 0.5f) * seg); float f = floor(c.x, c.z);
+                if (c.y - b.CapR[i] - f > PadNearM) continue;
+                const float e = 0.1f;
+                var nrm = new Vector3(floor(c.x - e, c.z) - floor(c.x + e, c.z), 2f * e, floor(c.x, c.z - e) - floor(c.x, c.z + e)).normalized;
+                var pad = Pad(); var t = pad.transform;
+                var rot = Quaternion.FromToRotation(Vector3.up, nrm) * Quaternion.LookRotation(flat, Vector3.up);
+                t.SetPositionAndRotation(new Vector3(c.x, f, c.z), rot); pad.position = t.position; pad.rotation = rot;
+                var box = (BoxCollider)pad.GetComponent<Collider>(); box.size = new Vector3(2f * b.CapR[i] + 0.3f, 0.4f, seg + 2f * b.CapR[i] + 0.2f); box.center = new Vector3(0f, -0.2f, 0f);
+            }
+        }
+        // the deepest one piece's collider is inside another's (metres), measured on the colliders themselves (exact for the prisms)
+        public float Deepest(out string who, bool settledOnly = false)
+        {
+            float worst = 0f; who = "";
+            for (int a = 0; a < List.Count; a++)
+                for (int c = a + 1; c < List.Count; c++)
+                {
+                    var p = List[a]; var q = List[c]; if (p.HeldNow || q.HeldNow || (settledOnly && (!p.Frozen || !q.Frozen))) continue;
+                    for (int i = 0; i < p.Caps.Length; i++)
+                    {
+                        var ci = p.Caps[i]; if (!ci.enabled) continue; var bi = ci.bounds;
+                        for (int j = 0; j < q.Caps.Length; j++)
+                        {
+                            var cj = q.Caps[j]; if (!cj.enabled || !bi.Intersects(cj.bounds)) continue;
+                            var ti = ci.transform; var tj = cj.transform;
+                            if (Physics.ComputePenetration(ci, ti.position, ti.rotation, cj, tj.position, tj.rotation, out _, out float d) && d > worst)
+                            { worst = d; who = $"{p.Kind} {p.P.Id} seg {i} in {q.Kind} {q.P.Id} seg {j}"; }
+                        }
+                    }
+                }
+            return worst;
+        }
+        Rigidbody Pad()
+        {
+            if (padsUsed < pads.Count) { var r = pads[padsUsed++]; if (!r.gameObject.activeSelf) r.gameObject.SetActive(true); return r; }
+            var g = new GameObject("snow pad"); SceneManager.MoveGameObjectToScene(g, scene);
+            var box = g.AddComponent<BoxCollider>(); box.sharedMaterial = mat;
+            var rb = g.AddComponent<Rigidbody>(); rb.isKinematic = true; pads.Add(rb); padsUsed++; return rb;
+        }
+        // the spin about the piece's own length mostly taken away (before the step, so contacts do not set it rolling off what holds it)
+        static void NoRoll(WoodBody b)
+        {
+            var ax = b.Rb.rotation * Vector3.up; var w = b.Rb.angularVelocity; float along = Vector3.Dot(w, ax);
+            b.Rb.angularVelocity = w - ax * (along * (1f - (b.Kind == "round" ? RoundRollKeep : RollKeep)));
+        }
         // the floor rule: no part of an awake piece below the snow top (the ground where there is none). Lifted onto it at each end
         // (and as a whole where the middle is lower), and the downward speed there stopped; sliding along it is slowed (friction)
         void OnFloor(WoodBody b)
@@ -212,11 +301,11 @@ namespace GE.Survival.FireScene
             var p = b.P; int n = p.S.Length; var rb = b.Rb;
             var up = rb.rotation * Vector3.up; var at = rb.position; float h = p.Len * 0.5f; var a = at - up * h; var bb = at + up * h;
             float ra = b.Caps[0].enabled ? b.CapR[0] : 0f, rbR = b.Caps[n - 1].enabled ? b.CapR[n - 1] : 0f;
-            float dA = Mathf.Max(0f, floor(a.x, a.z) + ra - a.y), dB = Mathf.Max(0f, floor(bb.x, bb.z) + rbR - bb.y);
+            float dA = Mathf.Max(0f, floor(a.x, a.z) + ra - a.y - LiftBelowM), dB = Mathf.Max(0f, floor(bb.x, bb.z) + rbR - bb.y - LiftBelowM);
             for (int i = 0; i < n; i++)
             {
                 if (!b.Caps[i].enabled) continue; float t = (i + 0.5f) / n; var c = Vector3.Lerp(a, bb, t);
-                float pen = floor(c.x, c.z) + b.CapR[i] - c.y, have = dA * (1f - t) + dB * t;
+                float pen = floor(c.x, c.z) + b.CapR[i] - c.y - LiftBelowM, have = dA * (1f - t) + dB * t;
                 if (pen > have) { dA += pen - have; dB += pen - have; }
             }
             if (dA <= 0f && dB <= 0f) return;
