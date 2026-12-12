@@ -67,7 +67,7 @@ namespace GE.Survival.Fire
         [Tooltip("Thicker needs more to keep burning (a log alone goes out, three logs keep each other going)")] public float keepPow = 1.5f;
         [Tooltip("Past this thickness a piece needs no more to keep its flame, cm (a round burns on in a campfire)")] public float keepCapCm = 9f;
         [Tooltip("Heat to drive off 1 kg of water, kJ")] public float dryKjPerKg = 2600f;
-        [Tooltip("Drying speed on top of burnSpeed: snow-wet water sits on the bark, where the fire's heat lands first (x4: a 35% wet log 0.6 m from a small fire drops visibly in 5 min)")] public float dryBoost = 4f;
+        [Tooltip("Drying speed on top of burnSpeed: snow-wet water sits on the bark, where the fire's heat lands first (x3: a 35% wet log 0.6 m from a campfire dries in about one tending cycle)")] public float dryBoost = 3f;
         [Tooltip("Wet wood is slower to catch: heat needed x (1 + this x water/wood)")] public float wetSlow = 4f;
         [Tooltip("Above this water/wood it cannot burn")] public float smotherWet = 0.7f;
         [Tooltip("A match lights wood up to this thick, cm")] public float tinderCm = 1.5f;
