@@ -176,7 +176,7 @@ namespace GE.Survival.FireScene
             if (!helpSet && Snow.HelpReady) { helpSet = true; ApplyHelp(); }
             if (one.Valley.Camera) one.Valley.Camera.LookDownMin = view.lookDownDeg;
             // FIRE2-GATE (Coder 4): the boom drops when looking down at the fire; the tool on the back while the hands hold wood; the debug rows off
-            if (one.Valley.Camera && !boomSet) { boomSet = true; one.Valley.Camera.Boom = new LowBoom(); Snow.InfoRowsShown = false; }
+            if (one.Valley.Camera && !boomSet) { boomSet = true; one.Valley.Camera.Boom = CalmBoom.For(one.Valley.Camera.Settings); Snow.InfoRowsShown = false; }
             if (one.Dig) one.Dig.Stowed = Hands.Count > 0 || Dragged != null;
             float dt = Time.deltaTime; SceneS += dt;
             Aim();

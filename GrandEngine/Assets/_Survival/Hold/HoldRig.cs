@@ -181,15 +181,11 @@ namespace GE.Survival.Hold
 
         public float CameraRight = 0.85f, CameraBack = 2.3f;
         // HOLD-FEEL 2 (the director, 12-12: the low camera made him motion sick): the drop is spread from 10 to 60 deg with an
-        // eased curve (no visible start or end), half of the old drop in height and distance (1.8 -> 1.4 m up, 2.3 -> 1.6 m back;
-        // was 1.0 and 0.9 by 32 deg), the side as it was, and damped in time (0.25 s) so a fast look does not whip it
+        // eased curve (no visible start or end), damped in time (0.25 s) so a fast look does not whip it; CAM-CALM: the shared
+        // CalmBoom (two thirds of the old drop's way: 1.8 -> 1.26 m up, 2.3 -> 1.35 m back), HalfBoom = the first calm camera
         public static LowBoom OldBoom() => new LowBoom();
-        public static LowBoom BenchBoom(CameraSettings s)
-        {
-            float up = s != null ? s.up : 1.8f, back = s != null ? s.back : 2.3f, right = s != null ? s.right : 0.85f;
-            var o = new LowBoom();
-            return new LowBoom { fromDeg = 10f, fullDeg = 60f, up = Mathf.Lerp(up, o.up, 0.5f), back = Mathf.Lerp(back, o.back, 0.5f), right = o.right, smoothS = 0.25f };
-        }
+        public static LowBoom BenchBoom(CameraSettings s) => CalmBoom.For(s);
+        public static LowBoom HalfBoom(CameraSettings s) => CalmBoom.For(s, 0.5f);
         public const float KeepOutFromM = 0.5f;
         static Material Ghostly(Color c)
         {

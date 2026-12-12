@@ -572,7 +572,7 @@ namespace GE.Survival.Hold.EditorTools
         static IEnumerator CamRun()
         {
             var cam = R.One.Valley.Camera; var sens = cam.Settings.mouseSens;
-            var boom = new[] { ("before", HoldRig.OldBoom()), ("after", HoldRig.BenchBoom(cam.Settings)) };
+            var boom = new[] { ("before", HoldRig.OldBoom()), ("half", HoldRig.HalfBoom(cam.Settings)), ("after", HoldRig.BenchBoom(cam.Settings)) };
             foreach (var (name, b) in boom)
             {
                 cam.Boom = b; var rows = new List<Vector3>();
