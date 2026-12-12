@@ -35,6 +35,7 @@ namespace GE.Survival.FireScene
         [Tooltip("The tinder lay this far ahead of the player at the start, m")] public float layAhead = 2f;
         [Tooltip("Wind at the start, m/s (added to the calm preset)")] public float windStartMs = 0f;
         [Tooltip("WOOD-DRAW: all the wood drawn instanced in one batch (off: a GameObject per segment, the old path, for before/after)")] public bool drawInstanced = true;
+        [Tooltip("At most this many fire-model steps (0.1 s each) a frame: a slow frame makes the fire run slow instead of spiralling")] public int maxStepsPerFrame = 2;
 
         public WoodFire W { get; private set; }
         public readonly List<WoodPiece> Hands = new List<WoodPiece>();
@@ -189,8 +190,8 @@ namespace GE.Survival.FireScene
             bodies?.Sync();
             float handKg = DragKg; foreach (var h in Hands) handKg += h.Kg + h.S[0].Water * h.S.Length;
             one.Valley.Player.SetLoad(this, handKg);
-            // the model steps at a fixed 0.1 s (what its tests are tuned on), at most 5 steps a frame
-            stepAcc = Mathf.Min(stepAcc + dt, 0.5f); CostFrames++;
+            // the model steps at a fixed 0.1 s (what its tests are tuned on), at most maxStepsPerFrame steps a frame (the rest of a slow frame is dropped)
+            stepAcc = Mathf.Min(stepAcc + dt, Mathf.Max(1, maxStepsPerFrame) * StepS + 1e-4f); CostFrames++;
             while (stepAcc >= StepS) { stepAcc -= StepS; W.Step(StepS, WindToward, WindMs, FallCmH); bodies?.AfterModelStep(); CostMs += W.StepMs; CostSteps++; if (W.StepGcs > 0) CostGc++; if (W.StepMs > 1.0 && SceneS > 2f) { CostSlow++; if (W.StepGcs > 0) CostSlowGc++; } if (W.StepMs > CostWorstMs && SceneS > 2f) { CostWorstMs = W.StepMs; CostWorstParts = $"give {W.PartMs[0]:0.00} / reach {W.PartMs[1]:0.00} / move {W.PartMs[2]:0.00} / fires {W.PartMs[3]:0.00} ms, {W.Pieces.Count} pieces, {W.LiveSegs} live, {W.HotSegs} hot, {W.StepGcs} GC in it, at {SceneS:0} s, frame {Time.frameCount}"; } }
             foreach (var p in W.Pieces) if (!CaughtAfter.ContainsKey(p.Id) && p.AnyBurning && PlacedAt.TryGetValue(p.Id, out var t0)) { CaughtAfter[p.Id] = SceneS - t0; Debug.Log($"WOODFIRE caught: {p.Kind} {p.Cm:0} cm after {SceneS - t0:0.0} s"); }
             ShowWood(); ShowFires(dt); Hud();
