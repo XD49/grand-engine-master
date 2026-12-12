@@ -78,6 +78,7 @@ namespace GE.Survival.Dig2
         [Tooltip("The snow is thrown this far to the side (the player's right), m")] public float throwDistance = 1.15f;
         [Tooltip("Radius of the heap one scoop makes, m")] public float pileRadius = 0.55f;
         [Tooltip("SHOVEL-FIX: share of a thrown load that lands packed (firm, it bears the walker; slower to dig out). Only on a snow field that knows packed from loose (the one grid); 0 = all loose as before")] [Range(0f, 1f)] public float thrownPacked = 0.5f;
+        [Tooltip("SHOVEL-PRESS (director 12-12): a thrown load presses the powder under its footprint into packed snow (shape.levelPackKeep of its depth; most under the heap's middle). Only on the one grid; off = the heap sits on the powder. OFF (Lead 12-12): it lowers the heap and slows the smother; the director decides whether it goes")] public bool pressUnder = false;
         [Header("S0-DIG-3: press = scoop, release = throw")]
         [Tooltip("The throw lands at the crosshair, at most this far from the body (flat distance), m")] public float throwMaxDistance = 3f;
         [Tooltip("The throw takes this long after the release, s")] public float throwTime = 0.22f;

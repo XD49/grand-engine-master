@@ -82,10 +82,12 @@ namespace GE.Survival.Dig2
 
         // S0-DIG-3, release: what is on the blade lands as a heap at `at` (ThrowPoint gives it: the crosshair, at most 3 m away).
         // SHOVEL-FIX: packedShare of it lands packed (on a field that knows packed snow), the rest loose; the volume is the same.
-        public static Plan Throw(IDigField snow, Vector2 at, float volume, float pileRadius, float packedShare = 0f)
+        // SHOVEL-PRESS (director 12-12): the load also presses the powder under its footprint into packed snow (pressKeep of its
+        // depth, the level tool's keep factor), the more the nearer the heap's middle (the heap's own weight share); 0 = no press.
+        public static Plan Throw(IDigField snow, Vector2 at, float volume, float pileRadius, float packedShare = 0f, float pressKeep = 0f)
         {
             var p = new Plan { PileAt = at };
-            Pile(snow, at, pileRadius, volume, p, packedShare);
+            Pile(snow, at, pileRadius, volume, p, packedShare, pressKeep);
             return p;
         }
 
@@ -131,9 +133,9 @@ namespace GE.Survival.Dig2
         }
 
         // lays `volume` m3 of snow as a heap (a dome) at `at`
-        public static void Pile(IDigField f, Vector2 at, float R, float volume, Plan p, float packedShare = 0f)
+        public static void Pile(IDigField f, Vector2 at, float R, float volume, Plan p, float packedShare = 0f, float pressKeep = 0f)
         {
-            var pf = packedShare > 0f ? f as IPackField : null; float ps = Mathf.Clamp01(packedShare);
+            var pf = packedShare > 0f || pressKeep > 0f ? f as IPackField : null; float ps = Mathf.Clamp01(packedShare), keep = Mathf.Clamp01(pressKeep);
             if (volume <= 0f) return;
             float a = f.Spacing * f.Spacing, Rs = SampleRadius(R, f.Spacing);
             f.Near(at, Rs, near2); float sum = 0f;
@@ -143,7 +145,12 @@ namespace GE.Survival.Dig2
             {
                 float w = Bowl(Vector2.Distance(new Vector2(q.X, q.Z), at), Rs, 1f); if (w <= 0f) continue;
                 float add = w * volume / (sum * a);
-                if (pf != null) { p.Packs.Add(new PackDelta { F = pf, K = q.Key, Loose = add * (1f - ps), Packed = add * ps }); }
+                if (pf != null)
+                {
+                    float press = keep > 0f ? pf.Loose(q.Key) * w : 0f; // the powder under it, pressed in place (mass kept, keep x as thick)
+                    p.Packs.Add(new PackDelta { F = pf, K = q.Key, Loose = add * (1f - ps) - press, Packed = add * ps + press * keep });
+                    p.SnowPacked += press * a; p.PackedGained += press * keep * a;
+                }
                 else p.Add(f, q.Key, 0f, add);
                 p.SnowPiled += add * a;
             }
