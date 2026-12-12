@@ -544,7 +544,14 @@ namespace GE.Survival.Hold.EditorTools
                 if (n == 4) yield return FullGrab("06_stack_two_layers");
             }
             yield return Idle(2f);
-            yield return FullGrab("07_stack_by_hand");
+            {   // the Lead (12-12): still 07 from the side, low, so the three layers read: the follow camera paused and the walker hidden for the still, put 1.6 m off at 0.45 m up
+                var fc = R.One.Valley.Camera; var cam = fc.Cam.transform; var side = (spot - R.Player.transform.position); side.y = 0f; side = side.normalized;
+                var across = Vector3.Cross(Vector3.up, side).normalized; var pl = R.Player.transform.position; if (Vector3.Distance(spot + across * 1.6f, pl) < Vector3.Distance(spot - across * 1.6f, pl)) across = -across;
+                fc.enabled = false; cam.position = spot + across * 1.6f + Vector3.up * 0.45f; cam.LookAt(spot + Vector3.up * 0.15f);
+                var body = R.Player.GetComponentsInChildren<Renderer>(); foreach (var b in body) b.enabled = false;
+                yield return Tick(2); yield return FullGrab("07_stack_by_hand"); foreach (var b in body) b.enabled = true; fc.enabled = true; yield return Tick(2);
+            }
+            
             // the layers: the pieces' bottoms grouped by height
             var bottoms = new List<float>(); int near = 0, frozen = 0, moved = 0;
             foreach (var q in placed.Keys) { bottoms.Add(q.transform.position.y - q.RadiusM - spot.y); if (Vector3.Distance(Flat(q.transform.position), Flat(meant[q])) < 0.3f) near++; if (q.Frozen) frozen++; }

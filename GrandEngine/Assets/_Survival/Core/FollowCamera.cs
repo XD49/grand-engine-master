@@ -21,6 +21,9 @@ namespace GE.Survival.Core
         // ground at the feet); -999 = none
         public float LookDownMin = -999f;
         float Cap => Mathf.Max(PitchCap, LookDownMin);
+        // FIRE2-GATE (opt-in, Survival_Fire2 + Survival_Hold): looking down, the boom drops toward the chest and pulls in, so
+        // aiming at the ground 1.5 m ahead (a fire being fed) is about -30 deg from about 2.5 m, not -51 deg from 4 m. Null = as before.
+        public LowBoom Boom;
 
         Camera cam;
         public Camera Cam => cam ? cam : cam = GetComponent<Camera>();
@@ -40,9 +43,11 @@ namespace GE.Survival.Core
             float run = Target.SprintShare;
             if (Pitch > Cap) Pitch = Mathf.MoveTowards(Pitch, Cap, 120f * Time.deltaTime);
             var rot = Quaternion.Euler(Pitch, Yaw, 0f);
-            var pivot = Target.transform.position + Vector3.up * s.up + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * s.right;
-            float back = s.back * (1f + s.sprintBack * run);
-            var head = Target.transform.position + Vector3.up * Mathf.Min(s.up, Target.Settings != null ? Target.Settings.height * 0.9f : 1.6f);
+            float k = Boom != null ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Boom.fromDeg, Boom.fullDeg, Pitch)) : 0f;
+            float up = Mathf.Lerp(s.up, Boom != null ? Boom.up : s.up, k), right = Mathf.Lerp(s.right, Boom != null ? Boom.right : s.right, k);
+            var pivot = Target.transform.position + Vector3.up * up + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * right;
+            float back = Mathf.Lerp(s.back, Boom != null ? Boom.back : s.back, k) * (1f + s.sprintBack * run);
+            var head = Target.transform.position + Vector3.up * Mathf.Min(up, Target.Settings != null ? Target.Settings.height * 0.9f : 1.6f);
             // keep the camera out of the ground: cast from the head to the pivot, then from the pivot backwards
             var dir = pivot - head; float len = dir.magnitude;
             if (len > 0.01f && Physics.SphereCast(head, s.castRadius, dir / len, out var hit, len, ~0, QueryTriggerInteraction.Ignore) && hit.transform != Target.transform)
@@ -55,5 +60,14 @@ namespace GE.Survival.Core
             transform.SetPositionAndRotation(want, rot);
             Cam.fieldOfView = s.fov + s.sprintFov * run;
         }
+    }
+    [System.Serializable]
+    public sealed class LowBoom
+    {
+        [Tooltip("The boom starts to drop at this pitch down, deg")] public float fromDeg = 18f;
+        [Tooltip("Fully dropped at this pitch down, deg")] public float fullDeg = 32f;
+        [Tooltip("Pivot height when fully dropped, m (the usual is 1.8)")] public float up = 1.0f;
+        [Tooltip("Boom length when fully dropped, m (the usual is 1.85)")] public float back = 0.9f;
+        [Tooltip("Pivot to the right when fully dropped, m (the usual is 0.4): clears the body")] public float right = 0.85f;
     }
 }

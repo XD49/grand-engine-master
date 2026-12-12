@@ -135,7 +135,7 @@ namespace GE.Survival.Hold
             var cam = one.Valley.Camera; if (cam.Settings != null) { var cs = JsonUtility.FromJson<CameraSettings>(JsonUtility.ToJson(cam.Settings)); cs.right = CameraRight; cs.back = Mathf.Max(cs.back, CameraBack); cam.Settings = cs; }
             if (one.Dig) one.Dig.HideHud = true;
             if (one.Snow) one.Snow.SetHelp("");
-            Player.Place(StartAt, 0f); cam.ResetView(0f); cam.LookDownMin = 70f; lastHand = HandTarget(); haveHand = false;
+            Player.Place(StartAt, 0f); cam.ResetView(0f); cam.LookDownMin = 70f; cam.Boom = new LowBoom(); // FIRE2-GATE (Coder 4): the boom drops looking down lastHand = HandTarget(); haveHand = false;
             // what F will take: the piece is lit and a small ball shows the grip; the rule pose a set-down goes to is a ghost
             markMat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = new Color(1f, 0.85f, 0.35f) };
             var gm = GameObject.CreatePrimitive(PrimitiveType.Sphere); gm.name = "grip mark"; Destroy(gm.GetComponent<Collider>()); gm.transform.SetParent(root, false);
@@ -351,6 +351,7 @@ namespace GE.Survival.Hold
 
         void Update()
         {
+            if (one && one.Dig) one.Dig.Stowed = movers != null && Mover != null && Mover.Piece; // FIRE2-GATE (Coder 4): the tool on the back while a hand holds wood
             if (!Ready) { if (one && one.Ready && movers != null) Build(); return; }
             var kb = Keyboard.current;
             if (InputOn && kb != null)
