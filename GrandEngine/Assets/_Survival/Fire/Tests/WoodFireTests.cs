@@ -218,5 +218,29 @@ namespace GE.Survival.Fire.Tests
             o += $"\nwood per kW: {3f * 60f / new WoodFireSettings().kjPerKg:0.000} kg a minute (x burnSpeed / kjPerKg)";
             Debug.Log("FIRE-WOOD-1 READOUT\n" + o);
         }
+
+        // step 3: a trunk with one end in a campfire burns there; the burning creeps along it slowly (its own flame heats the next
+        // part only weakly: thick wood); its far end stays cold (a hand can take it); pushing it in feeds the fire
+        static WoodPiece TrunkInto(WoodFire f) { var p = f.Make("trunk", 0.12f, new Vector3(-0.2f, 0.1f, 0f), new Vector3(2.3f, 0.1f, 0f)); f.Pieces.Add(p); return p; }
+        static int Front(WoodPiece p) { int k = -1; for (int i = 0; i < p.S.Length; i++) if (p.S[i].S != SegState.Cold || p.S[i].Charred) k = i; return k; }
+        static void Push(WoodPiece p, float m) { p.A.x -= m; p.B.x -= m; p.Layout(); }
+        [Test]
+        public void ATrunkBurnsWhereItTouchesCreepsAlongAndPushingItInFeedsTheFire()
+        {
+            var f = FireOf(4, 3, 2); var t = TrunkInto(f); string msg = "trunk, one end in a campfire:"; float caught = -1f;
+            for (int m = 1; m <= 20; m++)
+            {
+                for (float s = 0f; s < 60f; s += Dt) { f.Step(Dt, Vector2.right, 0f); if (caught < 0f && t.AnyBurning) caught = (m - 1) * 60f + s; }
+                if (m <= 3 || m % 5 == 0) { msg += $" [{m}:"; foreach (var g in t.S) msg += $" {g.S.ToString()[0]}{g.Heat * 100f:0}/{g.Q:0.0}"; msg += "]"; }
+                if (m % 5 == 0) msg += $" {m} min: front {(Front(t) + 1) * t.Len / t.S.Length:0.00} m, far end heat {t.S[t.S.Length - 1].Heat * 100f:0}%, {TotalKw(f):0} kW;";
+            }
+            int front20 = Front(t); float farHeat = t.S[t.S.Length - 1].Heat;
+            // the same again, pushed 0.6 m in at 10 and 15 min (against left alone)
+            float KwAt(bool push) { var g = FireOf(4, 3, 2); var q = TrunkInto(g); for (int m = 1; m <= 25; m++) { if (push && (m == 11 || m == 16 || m == 21)) Push(q, 0.6f); Run(g, 60f); } return TotalKw(g); }
+            float left = KwAt(false), pushed = KwAt(true);
+            msg += $" caught after {caught:0} s; at 25 min left alone {left:0.0} kW, pushed in 3 x 0.6 m {pushed:0.0} kW";
+            Debug.Log("FIRE-WOOD-1 " + msg);
+            Assert.GreaterOrEqual(caught, 0f, msg); Assert.Less(front20, t.S.Length - 2, msg); Assert.Less(farHeat, 0.4f, msg); Assert.Greater(pushed, left * 1.2f, msg);
+        }
     }
 }
