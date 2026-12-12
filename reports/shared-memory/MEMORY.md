@@ -139,3 +139,4 @@
 - [Cold hurts + back gauge](cold-hurts-and-back-gauge.md) — 12-12: played Cold1, look right, likes shake; wants place-cold and dying-cold as two separate reads; Lead's split proposed, not approved
 - [Forest fire: two rule sets](forest-fire-two-rule-sets.md) — 12-12 agreed direction: coarse per-tree rules far, detailed fire near the player, state carries over as numbers; build with the map stage
 - [Decisions 12-12 night](decisions-12-12-night.md) — director's yes to ten questions: lean-to x5, catch above flame after one-night, standing trees coarse, wood proposal to try, carry merge; body bar place open (not Dead Space)
+- [Hand-cut building idea](hand-cut-building-idea.md) — 12-13 not decided: build from self-cut pieces (Y-fork posts, kettle hanger); Lead: snap points, skeleton trees, camp-size; lean-to first for the night
