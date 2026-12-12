@@ -320,6 +320,8 @@ namespace GE.Survival.FireScene.EditorTools
             // the shovel's own scoop, three times under its middle and once under each end (PC1 run H: a hole only under the middle is
             // narrower than the 1 m branch, which then rightly lies across it on its ends)
             for (int k = 0; k < 3; k++) { f.Scoop(at.x, at.z, 0.45f, 0.7f); yield return Frames(2); }
+            yield return Settled();
+            Log($"dig: middle-only scoops: bridges, gap {b.GapBelow(1f):0.000} m (under the middle {log.Mid.y - WoodFireRig.VisR(log) - o.Valley.Ground.SurfaceHeight(log.Mid.x, log.Mid.z):0.000} m); dropped {y0 - log.Mid.y:0.000} m (logged, not judged)");
             for (int e = -1; e <= 1; e += 2) { f.Scoop(at.x + e * 0.4f, at.z, 0.45f, 0.7f); yield return Frames(2); }
             float floorNow = o.Valley.Ground.SurfaceHeight(at.x, at.z); bool woke = rig.Bodies.Rest.Woken > woke0;
             yield return Settled();
