@@ -139,7 +139,8 @@ namespace GE.Survival.FireScene.Build
             foreach (var lt in Built)
             {
                 bool lost = false;
-                foreach (var s in lt.Slots) if (!s.Open && !Hands.Alive(s.Piece)) { s.Piece = -1; BurntOut++; lost = true; }
+                // burnt through: it leaves its slot and what is left of it is laid down (still burning); burnt away: the slot just opens
+                foreach (var s in lt.Slots) if (!s.Open && !Hands.Alive(s.Piece)) { int id = s.Piece; s.Piece = -1; Loose(lt, s, id); BurntOut++; lost = true; }
                 if (lost) Collapse(lt);
             }
         }

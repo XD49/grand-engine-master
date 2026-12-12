@@ -65,6 +65,8 @@ namespace GE.Survival.FireScene.Tests
             var lt = Flat(); FillAll(lt, SlotRole.Post); FillAll(lt, SlotRole.Ridge); FillAll(lt, SlotRole.Pole); FillAll(lt, SlotRole.Cover);
             Assert.AreEqual(0, lt.Unsupported().Count);
             S(lt, SlotRole.Pole, 0).Piece = -1; S(lt, SlotRole.Pole, 1).Piece = -1; S(lt, SlotRole.Pole, 2).Piece = -1;
+            Assert.AreEqual(0, lt.Unsupported().Count, "three poles still hold the cover");
+            S(lt, SlotRole.Pole, 3).Piece = -1;
             Assert.AreEqual(12, lt.Unsupported().Count, "under 3 poles the cover comes down");
             FillAll(lt, SlotRole.Pole); S(lt, SlotRole.Post, 1).Piece = -1;
             Assert.AreEqual(1 + 6 + 12, lt.Unsupported().Count, "a post out: the ridge, the poles and the cover");

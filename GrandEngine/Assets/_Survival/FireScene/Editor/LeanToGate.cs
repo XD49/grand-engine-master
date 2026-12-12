@@ -208,6 +208,33 @@ namespace GE.Survival.FireScene.EditorTools
             camAt = lt.Origin + lt.Back * 4.2f + side * 1.8f + Vector3.up * 1.6f; yield return Frames(2); yield return Shot("09_whole_back");
             camAt = lt.Origin - lt.Back * 3.6f + side * 2.2f + Vector3.up * 1.7f;
 
+            // fire: one middle pole lit along its length (as a big fire's flames would), the game's own fire rules on from there. When
+            // it burns through it leaves its slot and is laid down (still burning); five poles still carry the cover and the wall
+            var burnSlot = SlotOf(lt, SlotRole.Pole, 2); var bp = PieceIn(burnSlot);
+            for (int i = 0; i < bp.S.Length; i++) { var sg = bp.S[i]; sg.S = SegState.Burning; sg.Heat = 1f; sg.Charred = true; sg.Water = 0f; bp.S[i] = sg; }
+            var others0 = new HashSet<int>(); foreach (var q in rig.W.Pieces) if (q.AnyHot) others0.Add(q.Id);
+            int collapsed0 = build.Collapsed; float kg0 = bp.Kg, fire = 0f, through = -1f; yield return Seconds(1f); yield return Shot("10_pole_burning");
+            // the fire model fast-forwarded (its own 0.1 s steps, 20 extra a frame): up to 20 game minutes
+            while (fire < 1200f)
+            {
+                for (int k = 0; k < 20; k++) { rig.W.Step(WoodFireRig.StepS, rig.WindToward, rig.WindMs, rig.FallCmH); rig.Bodies.AfterModelStep(); fire += WoodFireRig.StepS; }
+                yield return Frames(1); if (burnSlot.Open) { through = fire; break; }
+                if (Mathf.Repeat(fire, 120f) < 2f) Log($"   fire {fire:0} s: the pole {bp.Kg / Mathf.Max(1e-6f, kg0) * 100f:0}% of its wood left, ash segments {System.Array.FindAll(bp.S, x => x.S == SegState.Ash).Length} of {bp.S.Length}");
+            }
+            yield return Seconds(1f);
+            int caughtFixed = 0, caughtLoose = 0; foreach (var q in rig.W.Pieces) if (q.AnyHot && !others0.Contains(q.Id) && q != bp) { if (q.Fixed) caughtFixed++; else caughtLoose++; }
+            Log($"a pole on fire ({kg0:0.0} kg): burnt through after {through:0} s of fire, {bp.Kg / Mathf.Max(1e-6f, kg0) * 100f:0}% of it left, slot open {burnSlot.Open}, burnt out {build.BurntOut}; it lies at {bp.Mid.y - o.Valley.Ground.SurfaceHeight(bp.Mid.x, bp.Mid.z):0.00} m, hot {bp.AnyHot}, ash {bp.AllAsh}; collapsed by it {build.Collapsed - collapsed0}; poles {lt.Filled(SlotRole.Pole)}, cover {lt.Filled(SlotRole.Cover)}, wall on {lt.WallOn}; caught from it: {caughtFixed} in the lean-to, {caughtLoose} loose");
+            // the rule, whatever else the fire took: every burnt-through piece out of its slot and down; nothing held by rule
+            // that is not in a slot; nothing left standing that has lost what holds it
+            int fixedOut = 0; var inSlots = new HashSet<int>(); foreach (var s2 in lt.Slots) if (!s2.Open) inSlots.Add(s2.Piece);
+            foreach (var q in rig.W.Pieces) if (q.Fixed && !inSlots.Contains(q.Id)) fixedOut++;
+            float bpUp = bp.Mid.y - o.Valley.Ground.SurfaceHeight(bp.Mid.x, bp.Mid.z);
+            Log($"   after the fire: burnt out {build.BurntOut}, held by rule outside a slot {fixedOut}, unsupported left {lt.Unsupported().Count}; the lit pole {(rig.W.Pieces.Contains(bp) ? $"down at {bpUp:0.00} m" : "gone (ash)")}");
+            Expect(through > 0f && burnSlot.Open && !bp.Fixed && (!rig.W.Pieces.Contains(bp) || bpUp < 0.4f) && fixedOut == 0 && lt.Unsupported().Count == 0,
+                "a pole burns through: its slot opens and it comes down; whatever else burnt through came down too; nothing left hanging");
+            yield return Shot("11_pole_burnt_through");
+            // (whatever else burns from here on is the fire's business; the post-out leg below takes the rest down)
+
             // a post out (as if burnt): everything it held comes down as loose wood at rest, no launch
             var watch = new List<WoodPiece>(rig.W.Pieces); var last = new Dictionary<WoodPiece, Vector3>(); foreach (var p in watch) last[p] = p.Mid;
             // (the loosened ridge is put down at rest where it is: that one move is not counted, only what moves after it)
@@ -219,8 +246,8 @@ namespace GE.Survival.FireScene.EditorTools
             }
             float high = 0f; int stillFixed = 0;
             foreach (var p in rig.W.Pieces) { if (p.Held) continue; if (p.Fixed) { stillFixed++; continue; } high = Mathf.Max(high, Mathf.Max(p.A.y, p.B.y) - o.Valley.Ground.SurfaceHeight(p.Mid.x, p.Mid.z)); }
-            Log($"a post out: ridge slot open {ridge.Open}, ridge fixed {rp.Fixed}, ridge at y {rp.Mid.y:0.00} (ground {o.Valley.Ground.SurfaceHeight(rp.Mid.x, rp.Mid.z):0.00}); collapsed {build.Collapsed} (of 19 above the post); still held by rule {stillFixed} (the other post); highest loose wood end {high:0.00} m up; fastest piece over 3 s {fast:0.00} m/s ({who})");
-            Expect(ridge.Open && !rp.Fixed && build.Collapsed == 19 && stillFixed == 1 && high < 0.6f && fast < 2f, "a post out: the ridge, the poles and the cover come down as loose wood on the ground, nothing launched");
+            Log($"a post out: ridge slot open {ridge.Open}, ridge fixed {rp.Fixed}, ridge at y {rp.Mid.y:0.00} (ground {o.Valley.Ground.SurfaceHeight(rp.Mid.x, rp.Mid.z):0.00}); collapsed in all {build.Collapsed}; still held by rule {stillFixed} (the other post); highest loose wood end {high:0.00} m up; fastest piece over 3 s {fast:0.00} m/s ({who})");
+            Expect(ridge.Open && !rp.Fixed && stillFixed == 1 && high < 0.6f && fast < 2f, "a post out: the ridge, the poles and the cover come down as loose wood on the ground, nothing launched");
             yield return Shot("06_post_out_ridge_down");
         }
     }
