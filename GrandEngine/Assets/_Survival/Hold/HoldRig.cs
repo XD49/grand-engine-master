@@ -703,7 +703,7 @@ namespace GE.Survival.Hold
         public float PointErrDeg => SlideMover.PointErrDeg;
         // HOLD-FEEL 10 (the director 12-13): the wood a held stick (B, kinematic) touches is capped in speed by its own weight, so
         // the stick moves a twig and barely a log and flings nothing: Rigidbody.maxLinearVelocity = clamp(pushCapK / kg) while it
-        // touches and for a second after (its spin capped to match); then the old caps come back
+        // touches and for 0.3 s after (its spin capped to match; short, so a piece knocked off a pile soon falls freely); then the old caps come back
         readonly Dictionary<HoldPiece, (float until, float lin, float ang)> capped = new Dictionary<HoldPiece, (float, float, float)>();
         public int CappedNow => capped.Count;
         public float PushCapMS(float kg) => Mathf.Clamp(Hold.pushCapK / Mathf.Max(0.01f, kg), Hold.pushCapMinMS, Hold.pushCapMaxMS);
@@ -718,7 +718,7 @@ namespace GE.Survival.Hold
                 if (!q || q == held || q.Held || q.Mass > Hold.dragFromKg) continue;
                 var b = q.Body; float cap = PushCapMS(q.Mass);
                 var was = capped.TryGetValue(q, out var e) ? e : (0f, b.maxLinearVelocity, b.maxAngularVelocity);
-                capped[q] = (Time.time + 1f, was.Item2, was.Item3);
+                capped[q] = (Time.time + 0.3f, was.Item2, was.Item3);
                 b.maxLinearVelocity = cap; b.maxAngularVelocity = Mathf.Min(was.Item3, cap / Mathf.Max(0.05f, q.LengthM * 0.5f));
             }
         }
