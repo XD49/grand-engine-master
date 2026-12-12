@@ -28,6 +28,8 @@ namespace GE.Survival.Fire
         public float MeltKg;         // snow it has melted since the last write into the grid
         public float P;              // FOREST step 6: the throw power of the fire it burns in (kW x (1 + wind / throwWindMs)); 0 when not hot
         public bool CanCatch;        // a flame touches it, or a fire over the threshold heats it: only then can its heat reach ignition
+        public float SnowKg;         // DRY-1 (director 12-12): snow sitting on it, kg. Snow, not water: it soaks in only where heat melts it
+        public bool Roofed;          // DRY-1: under a roof (no snow lands on it; it dries very slowly)
         public float Wet => Kg > 1e-6f ? Water / Kg : 0f;
     }
 
@@ -42,6 +44,8 @@ namespace GE.Survival.Fire
     public sealed class WoodPiece
     {
         public string Kind; public float Cm, Len; public Vector3 A, B; public WoodSeg[] S; public bool Held; public int Id;
+        internal bool WasHeld; // DRY-1: picking it up shakes the snow off once
+        public float SnowKg { get { float k = 0f; foreach (var s in S) k += s.SnowKg; return k; } }
         internal Vector3 QAt = new Vector3(1e9f, 0f, 0f); // where its heat was last worked out (pieces far from flame redo it every few steps)
         public float R => Cm / 200f;
         public float Kg { get { float k = 0f; foreach (var s in S) k += s.Kg; return k; } }
@@ -125,6 +129,14 @@ namespace GE.Survival.Fire
         [Tooltip("Below this P a fire only dries and warms what its flames do not touch; at and above it, it throws heat and embers (calm 200 kW, 10 m/s 67 kW, 15 m/s 50 kW)")] public float throwP = 200f;
         [Tooltip("A flame touches wood up to this gap between the surfaces, m (x (1 + upReach) straight above: the flames rise)")] public float contactGapM = 0.12f;
         [Tooltip("Wood no flame touches, heated by a fire under the threshold, warms up to this share of ignition and no further")] [Range(0f, 1f)] public float noContactHeatMax = 0.95f;
+        [Header("7: drying (DRY-1, director 12-12)")]
+        [Tooltip("Falling snow sits on cold wood as snow, up to this much per m2 of its top, kg (20: about 13 cm of fresh snow)")] public float snowCapKgM2 = 20f;
+        [Tooltip("Picking a piece up shakes this share of its snow off")] [Range(0f, 1f)] public float shakeShare = 0.8f;
+        [Tooltip("Drying away from the flames: wood no flame touches dries from the fires' heat at this speed on top of burnSpeed (6.5: a 35% wet log a step back from a 15 kW campfire, 1 m from its middle, is dry, 15%, in about 5 min; at 0.6 m about 1 min). Wood a flame touches keeps dryBoost: lighting does not change")] public float dryAwayBoost = 6.5f;
+        [Tooltip("A fire dries wood out to where its radiant heat falls under this, kW/m2 (15 kW about 1.2 m, 100 kW about 3 m, 250 kW about 5 m); never lights it")] public float dryMinKwM2 = 0.5f;
+        [Tooltip("Away from the flames wood dries down to this water/wood (air-dry; the old drying, dryBoost, still applies)")] public float dryAwayTo = 0.12f;
+        [Tooltip("Under a roof wood dries this much water/wood a second (about 0.35 to 0.15 in half an hour)")] public float roofDryPerS = 1.1e-4f;
+        [Tooltip("... down to this water/wood")] public float roofDryTo = 0.12f;
     }
 
     public sealed class WoodGroup
@@ -145,6 +157,18 @@ namespace GE.Survival.Fire
         int nextId;
         // FIRE step 4: the snow grid under the fire (null: no snow cover, as before)
         public IWoodSnow Snow; public float MeltedKg, Shelter; float snowAcc, lastWindMs; float[] pw = new float[64];
+        // DRY-1: roofs (the placeholder board): wood inside one of these boxes, below its top, is under a roof
+        public readonly List<Bounds> Roofs = new List<Bounds>();
+        public bool RoofedAt(Vector3 at) { foreach (var b in Roofs) if (at.x >= b.min.x && at.x <= b.max.x && at.z >= b.min.z && at.z <= b.max.z && at.y <= b.max.y) return true; return false; }
+        // DRY-1: the radiant heat the fires give a cold piece no flame touches, kW (only where it is over dryMinKwM2; never lights it)
+        public float AwayKw(Vector3 at, bool held, float side)
+        {
+            float q = 0f, k = Set.radShare / (4f * Mathf.PI);
+            foreach (var g in Groups) { if (g.Held != held || g.Kw <= 0f) continue; float d = Mathf.Max(0.1f, Vector3.Distance(at, g.At)), f = k * g.Kw / (d * d); if (f >= Set.dryMinKwM2) q += f * side; }
+            return q;
+        }
+        // DRY-1: how far a fire of this many kW dries wood, m
+        public static float DryReachM(WoodFireSettings s, float kw) => Mathf.Sqrt(s.radShare * kw / (4f * Mathf.PI * s.dryMinKwM2));
         public WoodFire(WoodFireSettings s) { Set = s ?? new WoodFireSettings(); }
 
         // the kinds (cm thick, m long) at 500 kg/m3 dry wood; water as water/wood
@@ -255,20 +279,33 @@ namespace GE.Survival.Fire
                 float wMs = pw[++pk], coolW = s.coolKw * (1f + s.windCool * Mathf.Min(wMs, s.windCoolMaxMs)), keepW = 1f + s.windKeep * wMs;
                 float life = LifeS(p.Cm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.Cm) * keepW;
                 float side = p.Cm / 100f * p.Len / p.S.Length, snowKgS0 = p.Held ? 0f : snowM2 * side;
+                bool shake = p.Held && !p.WasHeld; p.WasHeld = p.Held;
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     var g = p.S[i]; if (g.S == SegState.Ash) continue;
+                    if (shake) g.SnowKg *= 1f - s.shakeShare;
+                    g.Roofed = !p.Held && Roofs.Count > 0 && RoofedAt(g.At);
                     // the snow it lies in: what falls lands on the snow over it, not on it; the snow against it draws its heat
-                    float open = 1f - g.Cover, snowKgS = snowKgS0 * open, snowKw = snowKgS * s.snowKjPerKg, coverKw = s.coverKwM2 * side * g.Cover;
+                    float open = 1f - g.Cover, snowKgS = g.Roofed ? 0f : snowKgS0 * open, snowKw = snowKgS * s.snowKjPerKg, coverKw = s.coverKwM2 * side * g.Cover;
                     bool smothered = g.Buried || g.Cover >= s.coverOutShare;
                     if (g.Buried) g.Q = g.QOther = 0f; else { g.Q *= open; g.QOther *= open; }
                     float wet = g.Wet, rate = Mathf.Max(1e-3f, g.Rate), self = s.selfShare * (g.S == SegState.Burning ? g.Kw / rate : g.Kw), cap = CatchCap(p.Cm, wet), cool = coolW * Mathf.Pow(Mathf.Min(p.Cm, s.catchCapCm), 0.6f);
                     // heat dries the wood first (on the same fast clock as the burning)
-                    if (g.Water > 0f && g.Q > 0f) { float dk = Mathf.Min(g.Water, g.Q * dt * s.burnSpeed * s.dryBoost / s.dryKjPerKg); g.Water -= dk; g.DryKgS = dk / dt; }
+                    // DRY-1: wood no flame touches (it cannot catch) dries on the drying clock, dryAwayBoost, from the heat reaching it or,
+                    // past the 2 m the heat reaches, the fires' radiant heat out to the drying reach. Wood that can catch keeps dryBoost
+                    // (lighting does not move). The heat melts the snow on it first (half soaks in), then dries it
+                    bool away = g.S == SegState.Cold && !g.CanCatch && g.Wet > s.dryAwayTo;
+                    float qa = away && Groups.Count > 0 ? AwayKw(g.At, p.Held, side) * open : 0f;
+                    float hj = (away ? Mathf.Max(g.Q, qa) * s.dryAwayBoost : g.Q * s.dryBoost) * s.burnSpeed * dt;
+                    if (g.SnowKg > 0f && hj > 0f) { float m = Mathf.Min(g.SnowKg, hj / s.meltKjPerKg); g.SnowKg -= m; hj -= m * s.meltKjPerKg; g.Water = Mathf.Max(g.Water, Mathf.Min(g.Water + m * s.meltWetShare, s.soakMaxWet * g.Kg)); }
+                    if (g.Water > 0f && hj > 0f) { float dk = Mathf.Min(g.Water, hj / s.dryKjPerKg); g.Water -= dk; g.DryKgS = dk / dt; }
+                    else if (g.Roofed && g.S == SegState.Cold && g.Q <= 0f && g.Wet > s.roofDryTo) g.Water = Mathf.Max(s.roofDryTo * g.Kg, g.Water - s.roofDryPerS * g.Kg * dt);
                     switch (g.S)
                     {
                         case SegState.Cold:
-                            g.Water = Mathf.Max(g.Water, Mathf.Min(g.Water + snowKgS * dt, s.soakMaxWet * g.Kg));
+                            // DRY-1: it sits on the wood as snow; burnt wood buried in the snow lies in the slush its own heat made, and soaks as before
+                            if (g.Charred && g.Cover > 0.5f) g.Water = Mathf.Max(g.Water, Mathf.Min(g.Water + snowKgS * dt, s.soakMaxWet * g.Kg));
+                            else g.SnowKg = Mathf.Min(g.SnowKg + snowKgS * dt, s.snowCapKgM2 * side);
                             g.Heat = Mathf.Max(0f, g.Heat + (g.Q - cool * g.Heat) * dt / cap);
                             if (!g.CanCatch) g.Heat = Mathf.Min(g.Heat, s.noContactHeatMax); // FOREST step 6: heat alone, under the threshold, never lights it
                             if (g.Heat >= 1f && g.Wet < s.smotherWet && !smothered) { g.S = SegState.Burning; g.Heat = 1f; g.Charred = true; }
