@@ -130,6 +130,7 @@ namespace GE.Survival.FireScene.EditorTools
                 {
                     cb.Hold = true; cb.Warmth = wv; yield return Stand(view, camp, 8f); yield return Frames(10);
                     yield return Shot($"cold_{(on ? "look" : "plain")}_{wv:000}_{cb.Stage.ToString().ToLower()}");
+                    if (!on) Log($"stage {wv:0} {cb.Stage}: ice {cb.frostLook} amount {cb.IceAmount:0.00}");
                 }
                 // warming up: from 5 to 50 at once; the colour comes back now, the frost a few seconds later
                 cb.Hold = true; cb.Warmth = 5f; yield return Frames(10); cb.Hold = false; cb.Warmth = 50f; yield return Frames(30);
@@ -137,6 +138,12 @@ namespace GE.Survival.FireScene.EditorTools
                 cb.Hold = true; cb.Warmth = 100f;
             }
             if (look) look.Set(false);
+            // the ice in daylight (calm mid-day, look off): shivering and freezing; then variant A once for comparison (night, look on)
+            o.Clock.Set(DayClock.DayS(ds) * 0.5f); yield return Frames(60);
+            foreach (float wv in new[] { 35f, 18f }) { cb.Hold = true; cb.Warmth = wv; yield return Stand(view, camp, 8f); yield return Frames(10); yield return Shot($"cold_day_{wv:000}_{cb.Stage.ToString().ToLower()}"); }
+            o.Clock.Set(DayClock.DayS(ds) + ds.turnMin * 60f + 60f); yield return Frames(30);
+            if (look) look.Set(true); cb.frostLook = ColdBody.FrostLook.IceA; cb.Warmth = 18f; yield return Frames(20); yield return Shot("cold_look_018_iceA_for_comparison");
+            cb.frostLook = ColdBody.FrostLook.IceB; if (look) look.Set(false); cb.Warmth = 100f;
             // the placeholder death: in the open, carrying a branch
             yield return Stand(open, camp, 6f);
             WoodPiece carried = null; foreach (var p in rig.W.Pieces) if (p.Kind == "branch" && !p.AnyHot) { carried = p; break; }

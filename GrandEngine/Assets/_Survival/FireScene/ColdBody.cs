@@ -34,20 +34,27 @@ namespace GE.Survival.FireScene
         Texture2D[] frost; Texture2D black; Volume vol; VolumeProfile prof; ColorAdjustments adjust;
         ParticleSystem breath; Texture2D puff; float breathT; float swayYaw, swayPitch; float dieT = -1f; Vector3 fellAt;
         const int Levels = 8; const float MaxCover = 0.7f;
-        [Header("Frost art (optional; both must be Read/Write enabled)")]
-        [Tooltip("The ice picture, full screen (RGB = colour, A = how solid). Empty = the baked noise rime.")] public Texture2D frostArt;
-        [Tooltip("Where the frost grows first: white = the first to frost (the edges), black = the last (never past the clear middle). Empty = the baked edge shape.")] public Texture2D frostMask;
+        public enum FrostLook { IceB, IceA, Noise }
+        [Header("Frost picture")]
+        [Tooltip("Art's ice overlay v01 (B = the stronger one, A = fainter), or the baked noise rime")] public FrostLook frostLook = FrostLook.IceB;
+        [Tooltip("Optional drop-in: an ice picture (RGBA) to use instead of the look's own")] public Texture2D frostArt;
+        [Tooltip("Optional drop-in: its growth mask (grey: white frosts first, the centre 0 never)")] public Texture2D frostMask;
+        [Tooltip("Ice amount at the stage cover's top (0.7 = collapse): 0.25 thin rim, 0.6 half closed, 1 closed")] public float iceAtFullCover = 0.8f;
+        [Tooltip("Ice edge softness (growth units)")] public float iceSoft = 0.06f;
+        public float IceAmount { get; private set; }
+        Material iceMat; Texture2D iceCol, iceGrow; FrostLook iceFor = (FrostLook)(-1);
 
         void Start()
         {
             one = FindAnyObjectByType<OneRig>(); rig = GetComponent<WoodFireRig>();
-            frost = new Texture2D[Levels]; for (int i = 0; i < Levels; i++) frost[i] = Bake((i + 1) / (float)Levels * MaxCover, frostArt && frostArt.isReadable ? frostArt : null, frostMask && frostMask.isReadable ? frostMask : null);
+            frost = new Texture2D[Levels]; for (int i = 0; i < Levels; i++) frost[i] = Bake((i + 1) / (float)Levels * MaxCover, null, null);
             black = new Texture2D(1, 1); black.SetPixel(0, 0, Color.black); black.Apply();
             prof = ScriptableObject.CreateInstance<VolumeProfile>(); adjust = prof.Add<ColorAdjustments>(true); adjust.saturation.overrideState = true; adjust.saturation.value = 0f;
             var vg = new GameObject("Cold colour (COLD-1)"); vg.transform.SetParent(transform, false); vol = vg.AddComponent<Volume>(); vol.isGlobal = true; vol.priority = 200f; vol.sharedProfile = prof;
         }
         void OnDestroy()
         {
+            if (iceMat) Destroy(iceMat);
             if (frost != null) foreach (var t in frost) if (t) Destroy(t); if (black) Destroy(black); if (puff) Destroy(puff); if (prof) Destroy(prof);
             if (walker) walker.SetSpeedShare(this, 1f);
         }
@@ -160,12 +167,35 @@ namespace GE.Survival.FireScene
             if (dieT >= 4.5f) { dieT = -1f; rig.Say("you wake by the fire, cold (placeholder death)"); }
         }
 
+        // the ice look's textures and material (reloaded when the setting changes); false = draw the noise
+        bool Ice()
+        {
+            if (frostLook == FrostLook.Noise && !(frostArt && frostMask)) return false;
+            if (iceFor != frostLook || !iceCol || !iceGrow)
+            {
+                iceFor = frostLook; string v = frostLook == FrostLook.IceA ? "A" : "B";
+                iceCol = frostArt ? frostArt : Resources.Load<Texture2D>("ColdOverlay/ice_overlay_color_" + v);
+                iceGrow = frostMask ? frostMask : Resources.Load<Texture2D>("ColdOverlay/ice_overlay_growth_" + v);
+                if (!iceMat) { var sh = Shader.Find("Hidden/GE/Survival/ColdFrost"); if (sh) iceMat = new Material(sh) { name = "cold ice" }; }
+            }
+            if (!iceMat || !iceCol || !iceGrow) return false;
+            iceMat.SetTexture("_Growth", iceGrow); return true;
+        }
+
         void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || frost == null) return;
             var full = new Rect(0f, 0f, Screen.width, Screen.height); var old = GUI.color;
             float cover = GE.Survival.Fire.Cold.FrostCover(Cold, FrostShown);
-            if (cover > 0.001f)
+            IceAmount = 0f;
+            if (cover > 0.001f && Ice())
+            {
+                // Art's rule: ice where growth >= 1 - amount; the stages' cover (0.06 .. 0.7) maps onto amount (.. iceAtFullCover)
+                IceAmount = Mathf.Clamp01(cover / MaxCover * iceAtFullCover);
+                iceMat.SetFloat("_Amount", IceAmount); iceMat.SetFloat("_Soft", iceSoft); iceMat.SetFloat("_Alpha", 1f);
+                Graphics.DrawTexture(full, iceCol, iceMat);
+            }
+            else if (cover > 0.001f)
             {
                 float f = Mathf.Clamp(cover / MaxCover * Levels - 1f, 0f, Levels - 1f); int a = Mathf.FloorToInt(f), b = Mathf.Min(Levels - 1, a + 1); float t = f - a;
                 float fadeIn = Mathf.Clamp01(cover / (MaxCover / Levels));
