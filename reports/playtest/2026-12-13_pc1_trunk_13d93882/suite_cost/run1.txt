@@ -1,0 +1,4 @@
+GE.Survival.Fire.Tests.ForestStandTests.CostOfABurningStand
+   groupNames = GE.Survival.Fire.Tests.ForestStandTests.CostOfABurningStand
+FOREST cost: 100 of 100 burning: 0.292 ms a tick; 1000 trees, 171 burning: 0.593 ms a tick
+GE.Survival.Fire.Tests.ForestStandTests:CostOfABurningStand () (at Assets/_Survival/Fire/Tests/ForestStandTests.cs:102)
