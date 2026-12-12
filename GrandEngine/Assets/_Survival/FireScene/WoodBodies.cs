@@ -44,6 +44,8 @@ namespace GE.Survival.FireScene
         readonly Dictionary<WoodPiece, WoodBody> map = new Dictionary<WoodPiece, WoodBody>();
         public readonly RestRule<WoodBody> Rest;
         Scene scene; PhysicsScene phys; PhysicsMaterial mat; bool made;
+        // edit-mode tests: a scene with its own physics made by the editor (CreateScene is Play only); null in the game
+        public static Func<Scene> SceneMaker;
         // the cost: ms of the last physics step (bodies, the simulation, the rule) and the worst
         public float Ms { get; private set; }
         public float MsMax { get; set; }
@@ -61,7 +63,7 @@ namespace GE.Survival.FireScene
         void Make()
         {
             if (made) return; made = true;
-            scene = SceneManager.CreateScene("Wood bodies " + GetHashCode(), new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+            scene = SceneMaker != null ? SceneMaker() : SceneManager.CreateScene("Wood bodies " + GetHashCode(), new CreateSceneParameters(LocalPhysicsMode.Physics3D));
             phys = scene.GetPhysicsScene();
             mat = new PhysicsMaterial("wood") { dynamicFriction = 0.7f, staticFriction = 0.9f, bounciness = 0f, frictionCombine = PhysicsMaterialCombine.Maximum, bounceCombine = PhysicsMaterialCombine.Minimum };
         }
@@ -102,7 +104,9 @@ namespace GE.Survival.FireScene
                 {
                     c.enabled = true;
                     if (!force) shrank = true;
-                    b.CapR[i] = r; c.radius = r; c.height = seg + 2f * r; c.center = new Vector3(0f, -p.Len * 0.5f + (i + 0.5f) * seg, 0f);
+                    // the rounded ends inside the piece's length: an end segment's capsule stops at the piece's end, inner ones overlap by r
+                    float lo = -p.Len * 0.5f + i * seg - (i > 0 ? r : 0f), hi = -p.Len * 0.5f + (i + 1) * seg + (i < n - 1 ? r : 0f);
+                    b.CapR[i] = r; c.radius = r; c.height = Mathf.Max(2f * r, hi - lo); c.center = new Vector3(0f, (lo + hi) * 0.5f, 0f);
                 }
             }
             return shrank;
@@ -218,15 +222,24 @@ namespace GE.Survival.FireScene
             a.y += dA; bb.y += dB; var axis = bb - a; float L = axis.magnitude; axis = L > 1e-6f ? axis / L : up;
             var mid = (a + bb) * 0.5f; rb.position = mid; rb.rotation = Quaternion.FromToRotation(Vector3.up, axis); rb.transform.SetPositionAndRotation(mid, rb.rotation);
             a = mid - axis * h; bb = mid + axis * h;
-            Contact(rb, a, dA > 0f); Contact(rb, bb, dB > 0f);
+            for (int k = 0; k < 4; k++) { Contact(rb, a, dA > 0f); Contact(rb, bb, dB > 0f); }
         }
+        // the speed changed now (an impulse added by force would only land in the next step, so the quiet check saw gravity's speed):
+        // the impulse that stops the point going down (by the point's effective mass, so a rod's end does not overshoot), and friction
         static void Contact(Rigidbody rb, Vector3 at, bool on)
         {
-            if (!on) return; var v = rb.GetPointVelocity(at); var dv = Vector3.zero;
-            if (v.y < 0f) dv.y = -v.y;
-            var flat = new Vector3(v.x, 0f, v.z); dv -= flat * 0.3f;
-            if (dv.sqrMagnitude > 0f) rb.AddForceAtPosition(dv * rb.mass * 0.5f, at, ForceMode.Impulse);
+            if (!on) return; var r = at - rb.worldCenterOfMass; var v = rb.linearVelocity + Vector3.Cross(rb.angularVelocity, r);
+            if (v.y < 0f) Impulse(rb, Vector3.up * (-v.y / K(rb, r, Vector3.up)), r);
+            v = rb.linearVelocity + Vector3.Cross(rb.angularVelocity, r); var flat = new Vector3(v.x, 0f, v.z); float f = flat.magnitude;
+            if (f > 1e-5f) { var t = flat / f; Impulse(rb, -t * (0.3f * f / K(rb, r, t)), r); }
         }
+        static Vector3 InvI(Rigidbody rb, Vector3 l)
+        {
+            var q = rb.rotation * rb.inertiaTensorRotation; var I = rb.inertiaTensor; l = Quaternion.Inverse(q) * l;
+            return q * new Vector3(I.x > 1e-9f ? l.x / I.x : 0f, I.y > 1e-9f ? l.y / I.y : 0f, I.z > 1e-9f ? l.z / I.z : 0f);
+        }
+        static float K(Rigidbody rb, Vector3 r, Vector3 n) => 1f / rb.mass + Vector3.Dot(Vector3.Cross(InvI(rb, Vector3.Cross(r, n)), r), n);
+        static void Impulse(Rigidbody rb, Vector3 j, Vector3 r) { rb.linearVelocity += j / rb.mass; rb.angularVelocity += InvI(rb, Vector3.Cross(r, j)); }
 
         // any (unburned) segment's underside more than 1 cm under the snow top
         public bool Buried(WoodBody b)
