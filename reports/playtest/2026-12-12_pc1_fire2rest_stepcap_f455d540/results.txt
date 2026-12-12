@@ -1,0 +1,76 @@
+FIRE2-REST gate 2569-12-12 20:28, AMD Ryzen 5 5600H with Radeon Graphics , Unity 6000.6.10f1
+snow field on the rig's ground: True; fixed step 20 ms
+crib: 30 pieces put; settle ms a step worst 7.660; woken 0; top at 1.04 m over the snow
+crib: settled pieces inside each other at the start 0.012 m (log 57 seg 0 in log 60 seg 1)
+crib: lit a twig. t | pieces | awake | woken (total) | worst float m | most risen m | on cold wood / on burning or charred wood / on the ground | ms a step avg / worst | burning
+  1.0 min | 30 |  0 |  158 | 0.045 | 0.057 | 0 / 26 / 4 | 0.439 / 5.887 | 26
+  2.0 min | 26 |  2 |  474 | 0.034 | 0.057 | 0 / 21 / 5 | 0.490 / 5.887 | 22
+  3.0 min | 26 |  0 |  647 | 0.037 | 0.057 | 0 / 21 / 5 | 0.464 / 5.887 | 22
+  4.0 min | 22 | 11 |  706 | 0.027 | 0.057 | 0 / 15 / 7 | 0.368 / 27.867 | 22
+  5.0 min | 22 |  0 |  736 | 0.028 | 0.057 | 0 / 17 / 5 | 0.313 / 27.867 | 12
+  6.0 min | 22 |  0 |  774 | 0.019 | 0.057 | 0 / 18 / 4 | 0.275 / 27.867 | 12
+  7.0 min | 22 |  4 |  804 | 0.016 | 0.057 | 0 / 17 / 5 | 0.244 / 27.867 | 12
+  8.0 min | 22 |  0 |  834 | 0.014 | 0.057 | 0 / 18 / 4 | 0.220 / 27.867 | 12
+  9.0 min | 22 |  0 |  855 | 0.016 | 0.057 | 0 / 16 / 6 | 0.204 / 27.867 | 12
+ 10.0 min | 12 |  0 |  886 | 0.018 | 0.057 | 0 / 8 / 4 | 0.189 / 27.867 | 12
+ 11.0 min | 12 |  0 |  913 | 0.010 | 0.057 | 0 / 8 / 4 | 0.176 / 27.867 | 12
+ 12.0 min | 12 |  0 |  914 | 0.015 | 0.057 | 0 / 8 / 4 | 0.162 / 27.867 | 12
+ 13.0 min | 12 |  4 |  944 | 0.006 | 0.057 | 0 / 8 / 4 | 0.153 / 27.867 | 12
+ 14.0 min | 12 |  0 |  944 | 0.011 | 0.057 | 0 / 8 / 4 | 0.144 / 27.867 | 12
+ 15.0 min | 12 |  0 |  944 | 0.015 | 0.057 | 0 / 8 / 4 | 0.135 / 27.867 | 12
+ 16.0 min | 12 |  0 |  975 | 0.007 | 0.057 | 0 / 8 / 4 | 0.130 / 27.867 | 12
+ 17.0 min | 12 |  0 |  975 | 0.010 | 0.057 | 0 / 8 / 4 | 0.123 / 27.867 | 12
+ 18.0 min | 12 |  0 | 1007 | 0.004 | 0.057 | 0 / 7 / 5 | 0.119 / 27.867 | 12
+ 19.0 min | 12 |  0 | 1008 | 0.007 | 0.057 | 0 / 7 / 5 | 0.114 / 27.867 | 12
+ 20.0 min | 12 |  0 | 1034 | 0.004 | 0.057 | 0 / 7 / 5 | 0.111 / 27.867 | 12
+ 21.0 min | 12 |  0 | 1034 | 0.006 | 0.057 | 0 / 7 / 5 | 0.106 / 27.867 | 12
+ 22.0 min | 12 |  0 | 1034 | 0.006 | 0.057 | 0 / 7 / 5 | 0.102 / 27.867 | 12
+ 23.0 min | 12 |  0 | 1034 | 0.007 | 0.057 | 0 / 7 / 5 | 0.098 / 27.867 | 0
+ 24.0 min | 12 |  0 | 1034 | 0.007 | 0.057 | 0 / 7 / 5 | 0.094 / 27.867 | 0
+ 25.0 min | 12 |  0 | 1034 | 0.008 | 0.057 | 0 / 7 / 5 | 0.091 / 27.867 | 0
+ 26.0 min | 12 |  0 | 1034 | 0.008 | 0.057 | 0 / 7 / 5 | 0.088 / 27.867 | 0
+ 27.0 min | 12 |  0 | 1035 | 0.009 | 0.057 | 0 / 7 / 5 | 0.085 / 27.867 | 0
+ 28.0 min | 12 |  0 | 1035 | 0.009 | 0.057 | 0 / 7 / 5 | 0.083 / 27.867 | 0
+ 29.0 min | 12 |  0 | 1035 | 0.009 | 0.057 | 0 / 8 / 4 | 0.080 / 27.867 | 0
+ 30.0 min | 12 |  0 | 1035 | 0.009 | 0.057 | 0 / 8 / 4 | 0.078 / 27.867 | 0
+ 31.0 min | 12 |  0 | 1036 | 0.010 | 0.057 | 0 / 8 / 4 | 0.076 / 27.867 | 0
+ 32.0 min | 12 |  0 | 1036 | 0.010 | 0.057 | 0 / 8 / 4 | 0.074 / 27.867 | 0
+ 33.0 min | 12 |  0 | 1036 | 0.010 | 0.057 | 0 / 8 / 4 | 0.072 / 27.867 | 0
+ 34.0 min | 12 |  0 | 1036 | 0.010 | 0.057 | 0 / 8 / 4 | 0.070 / 27.867 | 0
+ 35.0 min | 12 |  0 | 1037 | 0.011 | 0.057 | 0 / 8 / 4 | 0.069 / 27.867 | 0
+ 36.0 min | 12 |  0 | 1037 | 0.011 | 0.057 | 0 / 8 / 4 | 0.067 / 27.867 | 0
+ 37.0 min | 12 |  0 | 1037 | 0.011 | 0.057 | 0 / 8 / 4 | 0.066 / 27.867 | 0
+ 38.0 min | 12 |  0 | 1037 | 0.011 | 0.057 | 0 / 8 / 4 | 0.064 / 27.867 | 0
+ 39.0 min | 12 |  0 | 1037 | 0.011 | 0.057 | 0 / 8 / 4 | 0.063 / 27.867 | 0
+ 40.0 min | 12 |  0 | 1037 | 0.011 | 0.057 | 0 / 8 / 4 | 0.062 / 27.867 | 0
+ 41.0 min | 12 |  0 | 1037 | 0.011 | 0.057 | 0 / 8 / 4 | 0.060 / 27.867 | 0
+ 42.0 min | 12 |  0 | 1037 | 0.011 | 0.057 | 0 / 8 / 4 | 0.059 / 27.867 | 0
+ 43.0 min | 12 |  0 | 1037 | 0.012 | 0.057 | 0 / 8 / 4 | 0.058 / 27.867 | 0
+ 44.0 min | 12 |  0 | 1037 | 0.012 | 0.057 | 0 / 8 / 4 | 0.057 / 27.867 | 0
+ 45.0 min |  1 |  0 | 1062 | 0.003 | 0.057 | 0 / 0 / 1 | 0.057 / 27.867 | 0
+ 45.0 min |  1 |  0 | 1062 | 0.003 | 0.057 | 0 / 0 / 1 | 0.057 / 27.867 | 0
+crib: rises over 2 cm 114 (most 0.057 m stick 48 at 0.5 min); settled pieces inside each other most 0.037 m (stick 50 seg 1 in log 52 seg 0 at 2.1 min); while awake most 0.050 m; ms a physics step avg 0.057 worst 27.867 over 135058 steps; shrunk 281, floor hits 634, lifted 0; last wake: log: the log under it burned thinner
+crib rise: FAIL (no piece rose over 2 cm after settling; most 0.057 m stick 48 at 0.5 min)
+crib inside: FAIL (no settled piece over 1 cm inside another; most 0.037 m stick 50 seg 1 in log 52 seg 0 at 2.1 min)
+draw calls, crib end: 153 (setpass 46); main thread 4.49 ms, render thread 1.82 ms; over 60 frames
+draw calls, the camp, before the 100: 127 (setpass 45); main thread 4.29 ms, render thread 1.88 ms; over 60 frames
+cost: 100 put at once and settling: ms a physics step avg 1.438 worst 11.952 over 402 steps; awake left 0
+cost: 100 lying, frozen (142 pieces in all): ms a physics step avg 0.052 worst 0.178 over 334 steps
+draw calls, the camp + the 100 lying: 133 (setpass 45); main thread 4.30 ms, render thread 1.67 ms; over 60 frames
+dig: a branch on 0.30 m of snow, frozen True, its middle +0.020 m over the snow top, gap 0.000
+dig: snow under its middle now 0.01 m (floor down 0.192 m); woken True (branch: the ground under it changed); it dropped 0.004 m; frozen again True; gap 0.066
+dig: FAIL
+bury: snow piled over a log: it moved +0.000 m; the snow top 0.461 m over its underside (covered); woken 0, held by the snow 0; frozen True
+bury: PASS
+bury: scooped out: the snow top now -0.073 m against its old underside; it moved +0.000 m; frozen True, gap 0.022, buried False
+packed: a log put down on pressed snow: its underside +0.030 m from the top; gap 0.026; frozen True
+packed: FAIL
+slope: 20.0 deg of snow; settled in 8.0 s (awake left 0): log moved 0.59 m (down 0.22 m), stick 0.14 m (down 0.14 m)
+slope: 30 s later: log crept 0.000 m, stick 0.000 m; frozen True / True; floor hits 0
+draw calls, day_old (142 pieces, 0 instances, 0 pieces drawn again, 0 slots sent): 2042 (setpass 1214); main thread 6.97 ms, render thread 3.95 ms; over 60 frames
+draw calls, day_instanced (142 pieces, 393 instances, 5 pieces drawn again, 10 slots sent): 182 (setpass 54); main thread 5.01 ms, render thread 1.78 ms; over 60 frames
+draw calls, day_instanced_all (142 pieces, 393 instances, 142 pieces drawn again, 393 slots sent): 182 (setpass 54); main thread 5.86 ms, render thread 1.79 ms; over 60 frames
+draw calls, night_old (139 pieces, 0 instances, 0 pieces drawn again, 0 slots sent): 2012 (setpass 1181); main thread 7.22 ms, render thread 4.10 ms; over 60 frames
+draw calls, night_instanced (139 pieces, 387 instances, 38 pieces drawn again, 117 slots sent): 182 (setpass 54); main thread 4.63 ms, render thread 1.73 ms; over 60 frames
+draw calls, night_instanced_all (139 pieces, 387 instances, 139 pieces drawn again, 387 slots sent): 182 (setpass 54); main thread 5.43 ms, render thread 1.77 ms; over 60 frames
+done (done), errors 0
