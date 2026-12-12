@@ -140,3 +140,4 @@
 - [Forest fire: two rule sets](forest-fire-two-rule-sets.md) — 12-12 agreed direction: coarse per-tree rules far, detailed fire near the player, state carries over as numbers; build with the map stage
 - [Decisions 12-12 night](decisions-12-12-night.md) — director's yes to ten questions: lean-to x5, catch above flame after one-night, standing trees coarse, wood proposal to try, carry merge; body bar place open (not Dead Space)
 - [Hand-cut building idea](hand-cut-building-idea.md) — 12-13 not decided: build from self-cut pieces (Y-fork posts, kettle hanger); Lead: snap points, skeleton trees, camp-size; lean-to first for the night
+- [Consolidate + delete old code](consolidate-and-delete-old-code.md) — 12-13 approved: merge branches fast, one-night scene with one player rig, delete old factory/engine code after a tag
