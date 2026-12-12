@@ -38,6 +38,108 @@ namespace GE.Survival.FireScene.EditorTools
         }
         static bool pass3;
 
+        // pass 3b: three darker nights (the cold part's HSV value about 0.18 / 0.13 / 0.09; pass 3 is 0.24), hue kept. The night
+        // dial is set for each step by measuring the player's view of the ring (no fire), then the same dial gives the ring, the
+        // 15 m fire view and the flashlight at 10 m. Each step logs the trunks against the haze beside them at 15 m.
+        [MenuItem("Survival/LOOK-TEST pass 3b gate (three darker nights)")]
+        public static void Run3b()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogError("LOOKGATE: stop Play first"); return; }
+            Dir = "../reports/playtest/2026-12-12_look3b/"; limit = 1800; pass3 = true; Start(Gate3b());
+        }
+        static readonly float[] stepV = { 0.24f, 0.18f, 0.13f, 0.09f }; static readonly string[] stepTag = { "v24", "v18", "v13", "v09" };
+        static IEnumerator Gate3b()
+        {
+            float give = Time.realtimeSinceStartup + 120f; while ((!O || !O.Ready || !R || !R.Ready) && Time.realtimeSinceStartup < give) yield return null;
+            var o = O; rig = R; if (!o || !o.Ready || !rig || !rig.Ready) { Log("scene not ready"); yield break; }
+            if (!grab) grab = rig.gameObject.AddComponent<Grabber>();
+            var lt = LookTest.I; if (!lt) { Log("STUCK no LookTest in the scene"); yield break; }
+            var ds = o.DaySettings.clock; night = DayClock.DayS(ds) + DayClock.NightS(ds) * 0.5f;
+            o.Snow.SetWeatherNow(WeatherKind.Calm); o.Snow.Weather.WindAdd = 0f; stoked = 0; lastStoke = -1e9f; targetKw = 15f;
+            var c = rig.CampAt + Vector3.up * 0.05f;
+            var aw = new Vector2(c.x - rig.StoreAt.x, c.z - rig.StoreAt.z); aw = aw.sqrMagnitude > 1e-3f ? aw.normalized : Vector2.down; var ax = new Vector3(aw.x, 0f, aw.y);
+            Props(o, c, ax); lt.Lighthouse = false; lt.Flashlight = false; lt.BounceOn = false;
+            float k0 = lt.settings.night; var ks = new float[stepV.Length];
+            // the dial per step, from the ring view at 15 m (no fire): secant on the measured value
+            Face(c, c + ax * 15f, 2f); lt.Set(true); yield return Frames(60);
+            for (int i = 0; i < stepV.Length; i++)
+            {
+                float k = i == 0 ? 1f : ks[i - 1] * stepV[i] / stepV[i - 1]; float v = 0f;
+                for (int it = 0; it < 6; it++)
+                {
+                    lt.settings.night = k; yield return Frames(20); v = ViewValue(out _, out _);
+                    if (Mathf.Abs(v - stepV[i]) < 0.004f || i == 0) break;
+                    k = Mathf.Clamp(k * stepV[i] / Mathf.Max(0.01f, v), 0.05f, 1f);
+                }
+                ks[i] = k; ViewValue(out float hue, out float sat);
+                Log($"STEP {stepTag[i]}: night dial {k:0.000} -> ring view cold part value {v:0.000}, hue {hue:0}, sat {sat:0.00}");
+            }
+            for (int i = 1; i < stepV.Length; i++)
+            {
+                lt.settings.night = ks[i]; Face(c, c + ax * 15f, 2f); yield return Frames(45);
+                yield return Shot($"ring_15m_nofire_{stepTag[i]}"); yield return SilLine(stepTag[i]);
+            }
+            lt.settings.night = 1f; yield return SilLine("v24");
+            // the fire (as pass 3)
+            string[] lay = { "twig", "twig", "twig", "twig", "stick", "stick", "stick", "branch", "branch", "log", "log" }; WoodPiece first = null;
+            for (int k = 0; k < lay.Length; k++) { var d = Quaternion.Euler(0f, 37f * k, 0f) * Vector3.forward * (0.12f + 0.02f * k); var p = rig.W.Make(lay[k], 0.12f, c - d + Vector3.up * 0.04f * k, c + d + Vector3.up * 0.04f * k); rig.W.Pieces.Add(p); if (first == null) first = p; }
+            Log($"lit: {rig.W.Light(first, first.Mid, true)}");
+            Time.captureDeltaTime = 0.2f; float till = rig.SceneS + 420f; WoodGroup g0 = null;
+            while (rig.SceneS < till && ((g0 = Biggest(rig)) == null || g0.Kw < 13f)) { Keep(); yield return null; }
+            Time.captureDeltaTime = 1f / 30f;
+            var g = Biggest(rig); if (g == null || g.Kw < 3f) { Log("STUCK no campfire"); yield break; }
+            var fire = g.At; var away = new Vector2(fire.x - rig.StoreAt.x, fire.z - rig.StoreAt.z); away = away.sqrMagnitude > 1e-3f ? away.normalized : Vector2.down; var a3 = new Vector3(away.x, 0f, away.y);
+            Log($"fire {g.Kw:0.0} kW flame {g.FlameM:0.00} m");
+            for (int i = 1; i < stepV.Length; i++)
+            {
+                lt.settings.night = ks[i]; lt.Flashlight = false;
+                Face(fire, fire + a3 * 15f, 6f); yield return Frames(60); yield return Shot($"s15_15m_{stepTag[i]}");
+                ViewValue(out float h1, out float s1); Log($"  s15_15m_{stepTag[i]}: cold value {ViewValue(out _, out _):0.000} hue {h1:0} sat {s1:0.00}, fire {(Biggest(rig) != null ? Biggest(rig).Kw : 0f):0} kW");
+                var from = fire + a3 * 10f; Face(from + a3 * 5f, from, 6f); lt.Flashlight = true; yield return Frames(60); yield return Shot($"flashlight_10m_{stepTag[i]}");
+                var cam = O.Valley.Camera.Cam; var pts = new List<Vector3>(); var pp = O.Valley.Player.transform.position;
+                for (int q = 1; q <= 20; q++) { var gp = pp + a3 * q; gp.y = O.Valley.Ground.SurfaceHeight(gp.x, gp.z); pts.Add(gp); }
+                var local = FireLamps(); if (lt.FlashLight) local.Add(lt.FlashLight); var dif = Diff(cam.transform.position, pts, local); var abs = Abs(cam.transform.position, pts);
+                int a0 = -1, a1 = -1; for (int q = 0; q < dif.Length; q++) if (dif[q] >= Lit) { if (a0 < 0) a0 = q + 1; a1 = q + 1; }
+                Log($"  flashlight_10m_{stepTag[i]}: ground lit {a0}-{a1} m ahead; level at 2/5/10/15 m: {abs[1]:0} {abs[4]:0} {abs[9]:0} {abs[14]:0} (of 255)");
+                lt.Flashlight = false;
+            }
+            lt.settings.night = k0; lt.Set(false);
+            foreach (var p in props) if (p) Object.Destroy(p); props.Clear();
+            if (eye) Object.Destroy(eye.gameObject); if (eyeRt) { eyeRt.Release(); Object.DestroyImmediate(eyeRt); } if (eyeTex) Object.DestroyImmediate(eyeTex);
+            if (viewRt) { viewRt.Release(); Object.DestroyImmediate(viewRt); } if (viewTex) Object.DestroyImmediate(viewTex);
+        }
+        // the 15 m ring: each trunk and the cliff top against the haze beside it, and the ratio haze / trunk
+        static IEnumerator SilLine(string tag)
+        {
+            yield return Frames(10); var cam = O.Valley.Camera.Cam; var e = cam.transform.position; var pts = new List<Vector3>(); var lb = new List<string>();
+            for (int i = 0; i < trunks.Count; i++)
+            {
+                var tp = trunks[i] + Vector3.up * 2.5f; var vp = cam.WorldToViewportPoint(tp); if (vp.z <= 0f || vp.x < 0.05f || vp.x > 0.95f || vp.y < 0.05f || vp.y > 0.95f) continue;
+                var side = Vector3.Cross(Vector3.up, (tp - e).normalized); pts.Add(tp); pts.Add(tp + side * 0.9f + (tp - e).normalized * 25f); lb.Add($"{trunkM[i]}");
+            }
+            var lv = Abs(e, pts); var sb = new System.Text.StringBuilder(); float rs = 0f; int rn = 0;
+            for (int i = 0; i < lb.Count; i++) { float rr = lv[2 * i + 1] / Mathf.Max(1f, lv[2 * i]); rs += rr; rn++; sb.Append($"{lv[2 * i]:0}/{lv[2 * i + 1]:0} "); }
+            Log($"SIL15 {tag}: trunk/haze {sb}| mean haze:trunk ratio {(rn > 0 ? rs / rn : 0f):0.00}, mean gap {(rn > 0 ? Gap(lv) : 0f):0}");
+        }
+        static float Gap(float[] lv) { float s = 0f; int n = 0; for (int i = 0; i + 1 < lv.Length; i += 2) { s += lv[i + 1] - lv[i]; n++; } return n > 0 ? s / n : 0f; }
+        static RenderTexture viewRt; static Texture2D viewTex;
+        // the player's view as hue.py reads it: the mean colour of the cold pixels (warm saturated fire pixels left out), HSV
+        static float ViewValue(out float hue, out float sat)
+        {
+            var cam = O.Valley.Camera.Cam;
+            if (!viewRt) { viewRt = new RenderTexture(192, 108, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); viewTex = new Texture2D(192, 108, TextureFormat.RGBA32, false); }
+            var prevT = cam.targetTexture; cam.targetTexture = viewRt; cam.Render(); cam.targetTexture = prevT;
+            var prev = RenderTexture.active; RenderTexture.active = viewRt; viewTex.ReadPixels(new Rect(0, 0, 192, 108), 0, 0, false); viewTex.Apply(false); RenderTexture.active = prev;
+            double r = 0, gg = 0, b = 0; int n = 0;
+            foreach (var p in viewTex.GetPixels32())
+            {
+                Color.RGBToHSV(p, out float h, out float s, out _); if (s > 0.35f && (h < 0.17f || h > 0.92f)) continue;
+                r += p.r; gg += p.g; b += p.b; n++;
+            }
+            n = Mathf.Max(1, n); var m = new Color((float)(r / n / 255.0), (float)(gg / n / 255.0), (float)(b / n / 255.0));
+            Color.RGBToHSV(m, out float hh, out float ss, out float vv); hue = hh * 360f; sat = ss; return vv;
+        }
+
         static IEnumerator Gate2()
         {
             float give = Time.realtimeSinceStartup + 120f; while ((!O || !O.Ready || !R || !R.Ready) && Time.realtimeSinceStartup < give) yield return null;

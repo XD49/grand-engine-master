@@ -29,6 +29,7 @@ namespace GE.Survival.FireScene
             [Tooltip("Flat ambient (kept low: unlit ground near the player stays unreadable)")] public Color ambient = new Color(0.018f, 0.023f, 0.027f);
             [Tooltip("The moon (the scene's sun at night)")] public Color moon = new Color(0.62f, 0.72f, 0.78f);
             public float moonIntensity = 0.10f;
+            [Tooltip("Pass 3b: how bright the night is (1 = pass 3). Scales the haze, the ambient and the moon together, so the hue and the haze-over-silhouette ratio stay; local lights are not touched")] [Range(0.1f, 1f)] public float night = 1f;
             [Tooltip("Exponential-squared fog density: 0.07 = 90% at 10 m clear, about 5% left at 25 m")] public float fogDensity = 0.05f;
             [Tooltip("Far clip while the test is on, m (exp2 fog at 0.07 leaves 0.005% at 45 m)")] public float farClip = 45f;
             [Tooltip("Shadows pulled toward slate (shadows/midtones/highlights)")] public Vector4 shadowsTint = new Vector4(0.96f, 1.0f, 1.03f, 0f);
@@ -247,10 +248,12 @@ namespace GE.Survival.FireScene
             FakeBounce.GroundY = (x, z) => v.Ground.SurfaceHeight(x, z);
             // 1: the night grade
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogDensity = s.fogDensity;
-            RenderSettings.fogColor = s.air; RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = s.ambient;
-            if (cam) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = s.air; cam.farClipPlane = s.farClip; }
+            // night scales the sRGB colours by k and the moon's (linear) intensity by k^2.2: every unlit pixel scales by about k
+            float k = Mathf.Clamp(s.night, 0.05f, 1f); var airK = new Color(s.air.r * k, s.air.g * k, s.air.b * k, 1f);
+            RenderSettings.fogColor = airK; RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = new Color(s.ambient.r * k, s.ambient.g * k, s.ambient.b * k, 1f);
+            if (cam) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = airK; cam.farClipPlane = s.farClip; }
             var sun = RenderSettings.sun; if (!sun) { var look = v.GetComponentInChildren<SurvivalLook>(); sun = look ? look.Sun : null; }
-            if (sun) { sun.color = s.moon; sun.intensity = s.moonIntensity; }
+            if (sun) { sun.color = s.moon; sun.intensity = s.moonIntensity * Mathf.Pow(k, 2.2f); }
             if (profile.TryGet<ShadowsMidtonesHighlights>(out var smh)) { smh.shadows.Override(s.shadowsTint); smh.midtones.Override(s.midtonesTint); }
             if (profile.TryGet<Bloom>(out var bl)) bl.intensity.Override(s.bloom);
             // 2: wind streaks, from the scene's wind
