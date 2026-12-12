@@ -27,6 +27,7 @@ namespace GE.Survival.FireScene.EditorTools
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, hooked; static int errors; static double t0; static double limitS => snowOnly ? 6000 : 3000;
         static readonly List<string> results = new List<string>(); static InputSettings oldSettings, editSettings;
         static Keyboard kb; static Mouse mouse; static readonly HashSet<Key> keys = new HashSet<Key>(); static Vector2 look; static float pitchSign = 1f;
+        static bool lmb; // the left mouse button held (the shovel: press = scoop, release = throw)
         static string still; static WoodGateGrabber grab; static string sayWas = "";
         static double msSum, msWorst; static int msN, maxPieces;
 
@@ -42,7 +43,7 @@ namespace GE.Survival.FireScene.EditorTools
         {
             if (EditorApplication.isPlaying) { Debug.LogError("WOODGATE: stop Play first"); return; }
             running = true; errors = 0; results.Clear(); msSum = msWorst = 0; msN = 0; maxPieces = 0;
-            System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, forestOnly ? "13_*.png" : stillsOnly ? "12_*.png" : snowOnly ? "11*.png" : "*.png")) System.IO.File.Delete(f);
+            System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, shovelOnly ? "14_*.png" : forestOnly ? "13_*.png" : stillsOnly ? "12_*.png" : snowOnly ? "11*.png" : "*.png")) System.IO.File.Delete(f);
             editSettings = InputSystem.settings;
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(WoodFireSceneTools.ScenePath);
@@ -54,7 +55,7 @@ namespace GE.Survival.FireScene.EditorTools
         static void Log(string s) { results.Add(s); Debug.Log("WOODGATE " + s); }
         static void Done(string why)
         {
-            running = false; trunkOnly = false; snowOnly = false; stillsOnly = false; forestOnly = false; director = null; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
+            running = false; lmb = false; shovelOnly = false; trunkOnly = false; snowOnly = false; stillsOnly = false; forestOnly = false; director = null; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
             if (oldSettings) InputSystem.settings = oldSettings; CursorGate.Driven = false; if (hooked) Hook(false);
             Time.captureDeltaTime = 0f;
             Debug.Log($"WOODGATE done ({why}), errors {errors}\n" + string.Join("\n", results));
@@ -95,7 +96,7 @@ namespace GE.Survival.FireScene.EditorTools
             if (kb == null || mouse == null) return;
             if (!kb.enabled) InputSystem.EnableDevice(kb); if (!mouse.enabled) InputSystem.EnableDevice(mouse);
             var ks = new KeyboardState(); foreach (var key in keys) ks.Set(key, true);
-            InputSystem.QueueStateEvent(kb, ks); InputSystem.QueueStateEvent(mouse, new MouseState { delta = look }); look = Vector2.zero;
+            InputSystem.QueueStateEvent(kb, ks); var ms = new MouseState { delta = look }; if (lmb) ms = ms.WithButton(MouseButton.Left, true); InputSystem.QueueStateEvent(mouse, ms); look = Vector2.zero;
             InputSystem.Update();
         }
         static void SetupKeys()
@@ -262,6 +263,7 @@ namespace GE.Survival.FireScene.EditorTools
             if (!grab) { grab = r.gameObject.AddComponent<WoodGateGrabber>(); grab.OnEnd = EndOfFrame; }
             yield return Ticks(10); var startSky = O.Snow.Weather.Kind; Wind(0f); yield return Ticks(5);
             if (trunkOnly) goto trunk;
+            if (shovelOnly) { yield return ShovelLeg(r); yield break; }
             if (snowOnly) { yield return forestOnly ? ForestLeg(r) : stillsOnly ? DirectorStills(r) : SnowLeg(r); yield break; }
             Log($"start: {startSky}, wind {r.WindMs:0.0} m/s, matches {r.Matches}, pieces {r.W.Pieces.Count}, camp {r.CampAt}, store {r.StoreAt}");
 
@@ -507,7 +509,7 @@ namespace GE.Survival.FireScene.EditorTools
             director = null; snow.SetWeatherNow(WeatherKind.Calm); Wind(0f);
         }
         static System.Func<WoodFireRig, List<Site>, IEnumerator> director; const float DirectorAtS = 480f; // at 5 min the 0.5 m fire is still dying and the open one still at 1 kW: 8 min shows how each ends
-        static IEnumerator DirectorShots(WoodFireRig r, List<Site> sites, Vector3[] looks, Vector3 cross, Vector3 t3)
+        static IEnumerator DirectorShots(WoodFireRig r, List<Site> sites, Vector3[] looks, Vector3 cross, Vector3 t3, string suffix = "_8min")
         {
             var fc = O.Valley.Camera; var cam = fc.Cam.transform; fc.enabled = false; bool dbg = r.DebugShown; r.DebugShown = false; string note = r.Note; r.Note = "";
             var off = new List<Behaviour>(); foreach (var c in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)) if (c.enabled) { c.enabled = false; off.Add(c); }
@@ -522,8 +524,8 @@ namespace GE.Survival.FireScene.EditorTools
                 var s = sites[k]; var dg = O.Snow.Field.Data; var look = looks[k]; look.y = dg.SurfaceHeight(look.x, look.z); var from = look + (cross * 0.8f + t3 * 0.6f) * 3f;
                 float top = 0f; for (float u = 0f; u <= 1.001f; u += 0.1f) { var q = Vector3.Lerp(from, look, u); top = Mathf.Max(top, dg.SurfaceHeight(q.x, q.z)); } from.y = top + 1.2f;
                 cam.position = from; cam.LookAt(look + Vector3.up * 0.3f); yield return Ticks(3);
-                Log($"still {s.Name}_8min (director): {SnowOn(r, s.Mine, s.At)} | fire {(HotOf(s.Mine, r) ? "alight" : "out")}");
-                still = $"{s.Name}_8min"; while (still != null) yield return Ticks(1);
+                Log($"still {s.Name}{suffix} (director): {SnowOn(r, s.Mine, s.At)} | fire {(HotOf(s.Mine, r) ? "alight" : "out")}");
+                still = $"{s.Name}{suffix}"; while (still != null) yield return Ticks(1);
             }
             foreach (var g in stakes) Object.DestroyImmediate(g); Object.DestroyImmediate(stakeMat);
             foreach (var x in hid) x.enabled = true; foreach (var c in off) c.enabled = true; fc.enabled = true; r.DebugShown = dbg; r.Note = note; yield return Ticks(2);

@@ -60,6 +60,27 @@ namespace GE.Survival.Fire.Tests
             Assert.Less(worst, 0.05f, $"an ember lying on the snow reads {worst:P0} covered");
         }
 
+        // FIRE step 7: a shovel load thrown on a campfire is snow on the grid there (a 0.5 m dome, 0.6 m across): the cover rule puts the
+        // flames out; dug off again 30 s later, the glowing embers breathe; left buried, they go out
+        [Test]
+        public void ShovelledSnowSmothersAndDiggingOutLetsItBreathe()
+        {
+            static void Dome(FlatSnow s, float h) { for (int j = 0; j < FlatSnow.N; j++) for (int i = 0; i < FlatSnow.N; i++) { float x = (i - FlatSnow.N / 2) * FlatSnow.Cell, z = (j - FlatSnow.N / 2) * FlatSnow.Cell, d = Mathf.Sqrt(x * x + z * z); if (d < 0.6f) s.D[j * FlatSnow.N + i] += h * (1f - d * d / 0.36f); } }
+            static void Clear(FlatSnow s) { for (int k = 0; k < s.D.Length; k++) s.D[k] = 0f; }
+            static int Flames(WoodFire f) { int n = 0; foreach (var p in f.Pieces) foreach (var s in p.S) if (s.S == SegState.Burning) n++; return n; }
+            var dug = WoodFireTests.FireOf(4, 3, 2); var left = WoodFireTests.FireOf(4, 3, 2); var sd = new FlatSnow(); var sl = new FlatSnow(); dug.Snow = sd; left.Snow = sl;
+            for (float t = 0f; t < 60f; t += Dt) { dug.Step(Dt, Vector2.right, 0f, 0f); left.Step(Dt, Vector2.right, 0f, 0f); }
+            int f0 = Flames(dug); Dome(sd, 0.5f); Dome(sl, 0.5f);
+            for (float t = 0f; t < 30f; t += Dt) { dug.Step(Dt, Vector2.right, 0f, 0f); left.Step(Dt, Vector2.right, 0f, 0f); }
+            int fBuried = Flames(dug); bool hotBuried = Hot(dug); Clear(sd);
+            for (float t = 0f; t < 60f; t += Dt) dug.Step(Dt, Vector2.right, 0f, 0f);
+            for (float t = 0f; t < 10f * 60f; t += Dt) left.Step(Dt, Vector2.right, 0f, 0f);
+            float heat = 0f; foreach (var p in dug.Pieces) foreach (var s in p.S) if (s.S == SegState.Ember) heat = Mathf.Max(heat, s.Heat);
+            string msg = $"flames {f0} -> {fBuried} 30 s under a 0.5 m load ({(hotBuried ? "glowing under" : "out")}); dug off, 60 s later: flames {Flames(dug)}, ember heat {heat:0.00}, {(Hot(dug) ? "alight" : "out")}; left buried 10 min: {(Hot(left) ? "alight" : "out")}";
+            Debug.Log("FIRE step 7 shovel: " + msg);
+            Assert.Greater(f0, 0, msg); Assert.AreEqual(0, fBuried, msg); Assert.IsTrue(hotBuried, msg); Assert.IsTrue(Hot(dug), msg); Assert.IsFalse(Hot(left), msg);
+        }
+
         [Test]
         public void AStrongFireMeltsTheSnowEmbersAreBuriedOutAndWet()
         {
