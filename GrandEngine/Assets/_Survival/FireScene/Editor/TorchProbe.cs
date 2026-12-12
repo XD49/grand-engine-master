@@ -31,7 +31,7 @@ namespace GE.Survival.FireScene.EditorTools
         // TORCH_AFTER env "intensity,range,angle,inner,spill,carry" overrides the after variant (tuning without a recompile)
         static V After()
         {
-            var v = new V { name = "after", capLight = true, carry = 1.5f, intensity = 2000f, range = 42f, angle = 24f, inner = 0.12f, spill = 0.12f };
+            var v = new V { name = "after", capLight = true, carry = 1.5f, intensity = 2000f, range = 42f, angle = 24f, inner = 0.12f, spill = 0.07f };
             var e = System.Environment.GetEnvironmentVariable("TORCH_AFTER");
             if (!string.IsNullOrEmpty(e)) { var p = e.Split(','); var c = System.Globalization.CultureInfo.InvariantCulture; v.intensity = float.Parse(p[0], c); v.range = float.Parse(p[1], c); v.angle = float.Parse(p[2], c); v.inner = float.Parse(p[3], c); v.spill = float.Parse(p[4], c); v.carry = float.Parse(p[5], c); }
             return v;
@@ -121,11 +121,13 @@ namespace GE.Survival.FireScene.EditorTools
 
             // markers at 5 / 10 / 20 m, 1.2 m to the left of the heading (off the measured line), no colliders
             var left = -Vector3.Cross(Vector3.up, bestDir); var marks = new List<GameObject>();
-            var mm = new Material(Shader.Find("Universal Render Pipeline/Lit")); mm.color = new Color(0.25f, 0.25f, 0.25f);
+            var mm = new Material(Shader.Find("Universal Render Pipeline/Unlit")); mm.color = new Color(1f, 0.45f, 0.1f);
             foreach (var d in new[] { 5f, 10f, 20f })
             {
                 var g = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Object.DestroyImmediate(g.GetComponent<Collider>()); g.GetComponent<Renderer>().sharedMaterial = mm;
-                var q = best + bestDir * d + left * 1.2f; q.y = GY(q.x, q.z) + 0.6f; g.transform.position = q; g.transform.localScale = new Vector3(0.08f, 0.6f, 0.08f); marks.Add(g);
+                var q = best + bestDir * d + left * 1.2f; q.y = GY(q.x, q.z) + 0.75f; g.transform.position = q; g.transform.localScale = new Vector3(0.2f, 0.75f, 0.2f); marks.Add(g);
+                var tl = new GameObject($"mark {d:0} m"); var tm = tl.AddComponent<TextMesh>(); tm.text = $"{d:0} m"; tm.characterSize = 0.12f * (1f + d / 10f); tm.fontSize = 64; tm.anchor = TextAnchor.LowerCenter; tm.color = new Color(1f, 0.6f, 0.2f);
+                tl.transform.position = q + Vector3.up * 0.9f; tl.transform.rotation = Quaternion.LookRotation(bestDir); marks.Add(tl);
             }
             var feet = best; var hi = feet - bestDir * 3f + Vector3.up * 6.5f; var hiLook = feet + bestDir * 9f;
             Vector3 OnSnow(float d) { var q = feet + bestDir * d; q.y = GY(q.x, q.z) + 0.01f; return q; }

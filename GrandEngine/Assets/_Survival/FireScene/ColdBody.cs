@@ -41,6 +41,8 @@ namespace GE.Survival.FireScene
         [Tooltip("Optional drop-in: its growth mask (grey: white frosts first, the centre 0 never)")] public Texture2D frostMask;
         [Tooltip("Ice amount at the stage cover's top (0.7 = collapse): 0.25 thin rim, 0.6 half closed, 1 closed")] public float iceAtFullCover = 0.8f;
         [Tooltip("Ice edge softness (growth units)")] public float iceSoft = 0.06f;
+        [Tooltip("COLD-1 (4): the ice overlay softer: a wider edge, a little blur, thinner (0 = as before, 1 = softest)")] [Range(0f, 1f)] public float overlaySoft = 0.5f;
+        [Tooltip("COLD-1 (4): small ice specks just ahead of the frost edge, density (0 = none, 1 = most)")] [Range(0f, 1f)] public float speckDensity = 0.5f;
         public float IceAmount { get; private set; }
         Material iceMat; Texture2D iceCol, iceGrow; FrostLook iceFor = (FrostLook)(-1);
 
@@ -193,6 +195,7 @@ namespace GE.Survival.FireScene
                 // Art's rule: ice where growth >= 1 - amount; the stages' cover (0.06 .. 0.7) maps onto amount (.. iceAtFullCover)
                 IceAmount = Mathf.Clamp01(cover / MaxCover * iceAtFullCover);
                 iceMat.SetFloat("_Amount", IceAmount); iceMat.SetFloat("_Soft", iceSoft); iceMat.SetFloat("_Alpha", 1f);
+                iceMat.SetFloat("_Soften", overlaySoft); iceMat.SetFloat("_Specks", speckDensity); iceMat.SetFloat("_Aspect", Screen.width / Mathf.Max(1f, Screen.height));
                 Graphics.DrawTexture(full, iceCol, iceMat);
             }
             else if (cover > 0.001f)

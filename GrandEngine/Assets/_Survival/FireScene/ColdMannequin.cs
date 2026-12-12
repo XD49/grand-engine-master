@@ -25,6 +25,7 @@ namespace GE.Survival.FireScene
             one = FindAnyObjectByType<OneRig>();
             if (!On || !anim || !one) { if (On) Debug.LogWarning("ColdMannequin: anim settings or OneRig missing"); return; }
             Rig = gameObject.AddComponent<AnimRig>(); Rig.Guest = true; Rig.GuestBody = body; Rig.EditorSet(anim, one.Valley);
+            if (!GetComponent<ColdBodyFrost>()) gameObject.AddComponent<ColdBodyFrost>(); // COLD-1 (5): body frost, the pack tube, the edge figure
             LookTest.HandLamp = () => Hand && Hand.HasLamp && LookTest.I && LookTest.I.Flashlight ? Hand.Lamp : (Pose?)null;
         }
         void OnDestroy() { LookTest.HandLamp = null; }

@@ -79,8 +79,8 @@ namespace GE.Survival.FireScene
             [Tooltip("COLD-1 motion: the lamp turned this many deg toward the camera's side, so its pool lands beside the body's silhouette, not behind it")] public float flashYaw = 7f;
             [Tooltip("COLD-1 motion: looking level or up, the pool lands at most this far out, m (far and thin); looking down it comes near")] public float flashFarM = 30f;
             [Tooltip("COLD-1 motion: a pool nearer than this never gets dimmer than this share (the near cap, from the nearest thing in the cone)")] [Range(0f, 1f)] public float flashNearMin = 0.02f;
-            [Tooltip("COLD-1 motion: the wide faint spill around the pool, share of the lamp (near humps read as shapes; keep the night dark)")] [Range(0f, 0.2f)] public float flashSpill = 0.12f;
-            public float flashSpillAngle = 60f; public float flashSpillRange = 24f;
+            [Tooltip("COLD-1 torch fix 2: the wide faint spill, its brightest spot as light (like flashCapE; the cap by light keeps it even, no hot spot): the snow from the feet to ~4 m reads grey, not black")] [Range(0f, 0.5f)] public float flashSpill = 0.07f;
+            [Tooltip("COLD-1 torch fix 2: 90 puts the snow from the feet out inside the spill (60 left 2 m at its soft lower edge)")] public float flashSpillAngle = 90f; public float flashSpillRange = 24f;
             [Tooltip("COLD-1 torch fix: the hand torch is carried this many deg below the aim line (held level, its hot centre still lands on the snow a few m ahead, as people carry one)")] public float handCarryDown = 1.5f;
             [Tooltip("COLD-1 torch fix: the near cap by the light that lands (angle and distance) instead of the distance alone: level over flat snow the cone's lower edge met the snow at ~4 m and the old cap dimmed the whole torch ~6x")] public bool flashCapByLight = true;
             [Tooltip("COLD-1 torch fix: with the cap by light, the most light any surface gets (intensity x cos / distance^2): 0.9 is bright snow, not white")] public float flashCapE = 1.2f;
@@ -93,6 +93,8 @@ namespace GE.Survival.FireScene
             [Tooltip("COLD-1 D: glare size in the beam, m at the lamp (grows with distance like a halo)")] public float houseGlareSize = 2.4f;
             [Tooltip("COLD-1 D: glare seen from the side (out of the beam), share of full: the lamp as a small hot dot")] [Range(0f, 1f)] public float houseGlareSide = 0.06f;
             [Tooltip("COLD-1 motion: the glare's peak width, share of the beam's half angle (a bell on the angle from the axis: a clear peak as you walk across, not a flat top)")] public float houseGlareWidth = 0.7f;
+            [Tooltip("COLD-1 (3): rays on the glare, strength (0 = none, 1 = full): uneven soft grey-white streaks, strongest at the glare's peak, a slight shimmer")] [Range(0f, 1f)] public float houseGlareRays = 0.5f;
+            [Tooltip("COLD-1 (3): the rays' reach, as a share of the glare's size")] public float houseGlareRaysSize = 2.2f;
             [Header("Rim")]
             [Tooltip("Rim light on the body only (rendering layer 2) per unit of nearby light")] public float rimGain = 1.2f;
             public bool rim = true;
@@ -113,7 +115,7 @@ namespace GE.Survival.FireScene
         OneRig one; Volume volume; VolumeProfile profile;
         ParticleSystem streaks; ParticleSystem.EmissionModule streakEm; ParticleSystem.VelocityOverLifetimeModule streakVel; Material streakMat, flakeMat; Texture2D dot; ParticleSystemRenderer streakR;
         readonly Dictionary<ParticleSystemRenderer, Material> smokes = new Dictionary<ParticleSystemRenderer, Material>(); Material smokeMat; WoodFireRig wood;
-        Light flash, spill, house, rim; Transform housePole; MeshRenderer flashBeam, houseBeam, houseGlare; Material beamMatF, beamMatH, haloMat; Mesh cone;
+        Light flash, spill, house, rim; Transform housePole; MeshRenderer flashBeam, houseBeam, houseGlare, houseRays; Material beamMatF, beamMatH, haloMat, raysMat; Mesh cone;
         readonly Dictionary<Light, MeshRenderer> halos = new Dictionary<Light, MeshRenderer>();
         readonly List<FakeBounce> bounces = new List<FakeBounce>();
         float scanAt; Renderer flakesR; static readonly int NearId = Shader.PropertyToID("_Near"), LenId = Shader.PropertyToID("_Len"), ColorId = Shader.PropertyToID("_Color"), WindId = Shader.PropertyToID("_Wind"), NoiseId = Shader.PropertyToID("_Noise"), ModeId = Shader.PropertyToID("_Mode"), RadiusId = Shader.PropertyToID("_Radius"), AxisId = Shader.PropertyToID("_Axis");
@@ -137,7 +139,7 @@ namespace GE.Survival.FireScene
             foreach (var b in bounces) if (b) b.enabled = on && BounceOn;
             foreach (var h in halos.Values) if (h) h.enabled = on;
             if (flash) flash.enabled = on && Flashlight; if (spill) spill.enabled = on && Flashlight; if (flashBeam) flashBeam.enabled = on && Flashlight;
-            if (house) house.enabled = on && Lighthouse; if (houseBeam) houseBeam.enabled = on && Lighthouse; if (housePole) housePole.gameObject.SetActive(on && Lighthouse); if (houseGlare) houseGlare.enabled = on && Lighthouse;
+            if (house) house.enabled = on && Lighthouse; if (houseBeam) houseBeam.enabled = on && Lighthouse; if (housePole) housePole.gameObject.SetActive(on && Lighthouse); if (houseGlare) houseGlare.enabled = on && Lighthouse; if (houseRays) houseRays.enabled = on && Lighthouse;
             if (rim) rim.enabled = on && settings.rim;
             if (!on) Smokes(false);
         }
@@ -187,6 +189,13 @@ namespace GE.Survival.FireScene
             {
                 var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "Lighthouse glare (look test)"; Destroy(q.GetComponent<Collider>()); q.transform.SetParent(transform, false);
                 houseGlare = q.GetComponent<MeshRenderer>(); houseGlare.sharedMaterial = haloMat; houseGlare.shadowCastingMode = ShadowCastingMode.Off; houseGlare.receiveShadows = false;
+            }
+            var raysSh = Shader.Find("GE/Survival/GlareRays");
+            if (!houseRays && raysSh)
+            {
+                raysMat = new Material(raysSh) { name = "Glare rays (look test)" };
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "Lighthouse glare rays (look test)"; Destroy(q.GetComponent<Collider>()); q.transform.SetParent(transform, false);
+                houseRays = q.GetComponent<MeshRenderer>(); houseRays.sharedMaterial = raysMat; houseRays.shadowCastingMode = ShadowCastingMode.Off; houseRays.receiveShadows = false;
             }
             if (!rim)
             {
@@ -340,10 +349,9 @@ namespace GE.Survival.FireScene
                 if (spill)
                 {
                     spill.transform.SetPositionAndRotation(fT.position, fT.rotation); spill.range = s.flashSpillRange; spill.spotAngle = s.flashSpillAngle; spill.innerSpotAngle = s.flashSpillAngle * 0.3f;
-                    // the spill reaches the feet: its own near cap from the ground under its lower edge
-                    float sd = s.flashSpillRange; var sdn = Quaternion.AngleAxis(s.flashSpillAngle * 0.4f, fT.right) * fT.forward;
-                    if (FakeBounce.Hit(fT.position, sdn, s.flashSpillRange, out var spAt)) sd = Vector3.Distance(fT.position, spAt);
-                    spill.intensity = s.flashIntensity * s.flashSpill * Mathf.Min(near, Mathf.Clamp(sd * sd / (full * full), s.flashNearMin, 1f));
+                    // COLD-1 torch fix 2: the spill reaches the feet, capped by its own light that lands (its brightest spot = flashSpill),
+                    // not by the main pool's cap (aiming level that left the snow from the feet to 4 m black)
+                    spill.intensity = s.flashSpill * CapByLight(spill.transform, s.flashSpillAngle, 0.3f, s.flashSpillRange);
                 }
                 BeamOn(flash, flashBeam, beamMatF, cam);
             }
@@ -483,7 +491,7 @@ namespace GE.Survival.FireScene
         [System.NonSerialized] public float GlareK;
         void Glare(Light l, Camera cam, Transform body)
         {
-            GlareK = 0f; if (!houseGlare) return;
+            GlareK = 0f; if (houseRays) houseRays.enabled = false; if (!houseGlare) return;
             if (!l || !cam || !l.enabled) { houseGlare.enabled = false; return; }
             var s = settings; var o = l.transform.position; var e = cam.transform.position; var toEye = e - o; float dist = toEye.magnitude;
             float half = l.spotAngle * 0.5f * Mathf.Deg2Rad, cosA = Vector3.Dot(l.transform.forward, toEye / Mathf.Max(0.01f, dist));
@@ -499,6 +507,14 @@ namespace GE.Survival.FireScene
             float size = s.houseGlareSize * Mathf.Lerp(0.35f, 1f, inBeam) * (1f + dist / Mathf.Max(1f, s.haloSpread));
             var t = houseGlare.transform; t.position = o; t.rotation = Quaternion.LookRotation(o - e); t.localScale = Vector3.one * size;
             mpb.Clear(); mpb.SetColor(ColorId, l.color * s.houseGlareGain * k); mpb.SetFloat(RadiusId, Mathf.Min(size, dist * 0.5f)); houseGlare.SetPropertyBlock(mpb);
+            // COLD-1 (3): the rays ride on the glare, grey-white, strongest at its peak (k), drawn only in the beam's bell
+            float rk = s.houseGlareRays * Mathf.Clamp01((k - s.houseGlareSide) / Mathf.Max(1e-3f, 1f - s.houseGlareSide));
+            if (houseRays && rk > 0.001f)
+            {
+                houseRays.enabled = true; var rt = houseRays.transform; rt.position = o; rt.rotation = t.rotation; rt.localScale = Vector3.one * size * s.houseGlareRaysSize;
+                var grey = Color.Lerp(l.color, Color.white, 0.7f); grey = Color.Lerp(grey, new Color(0.8f, 0.82f, 0.85f), 0.3f);
+                mpb.Clear(); mpb.SetColor(ColorId, grey * s.houseGlareGain * rk); mpb.SetFloat(RadiusId, Mathf.Min(size, dist * 0.5f)); houseRays.SetPropertyBlock(mpb);
+            }
         }
 
         void Rim(Transform p, Camera cam)
