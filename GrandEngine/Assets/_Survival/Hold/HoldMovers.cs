@@ -53,29 +53,21 @@ namespace GE.Survival.Hold
         public float torchHz = 2.5f, torchMaxNm = 45f;
         [Tooltip("torch: how fast the far end follows a turn of the body, deg/s (it swings a little behind)")]
         public float torchTurnDeg = 220f;
-        // HOLD-FEEL 5b: pointing (right mouse held) the stick is held by A with soft caps: the grip's pull over its own weight, N, and
-        // the twist that turns it toward the crosshair, Nm. Blocked, it stops and bends away; free, it springs back
-        // HOLD-FEEL 9 (the director 12-12: pointing "too floaty, I like the old version better"): pointing the stick follows the
-        // crosshair this stiffly, Hz (both where it is and its angle). 2.5 was the floaty one; the old kinematic point turned at
-        // 400 deg/s. The caps stay: it cannot shove a stack harder than its weight + pokePushN, or twist harder than pokeMaxNm
-        [Tooltip("pointing (right mouse): how stiffly the stick follows the crosshair, Hz (it closes the gap in 1/(2 pi Hz) s). 1-2 = soft, 5 = stiff, 10+ = snaps")]
-        public float pointStiffHz = 5f;
-        [Tooltip("pointing: the strongest push over the stick's own weight, N, and the strongest twist, N m (a stiff stick cannot bulldoze)")]
-        public float pokePushN = 12f, pokeMaxNm = 8f;
+        // HOLD-FEEL 5 (the first pass, back 12-13 on the director's word): a torch-held piece pointed at the crosshair (right mouse
+        // held) turns its tip toward it at this rate, deg/s; it is B's kinematic hold, no physics of its own, and it collides
+        [Tooltip("pointing (right mouse): how fast the stick's tip turns toward the crosshair, deg/s")]
+        public float pointTurnDeg = 400f;
+        // HOLD-FEEL 10 (the director 12-13): the wood a held stick touches is capped in speed by its own weight:
+        // clamp(pushCapK / kg, pushCapMinMS, pushCapMaxMS) m/s (a 0.5 kg twig 3 m/s, a 3 kg branch 2, a 15 kg log 0.4); wood over dragFromKg is not woken
+        [Tooltip("the speed cap of wood a held stick touches, m/s = this / its kg (then clamped)")]
+        public float pushCapK = 6f;
+        [Tooltip("the speed cap of touched wood is never under this, m/s")]
+        public float pushCapMinMS = 0.3f;
+        [Tooltip("the speed cap of touched wood is never over this, m/s")]
+        public float pushCapMaxMS = 3f;
         [Tooltip("take: the fastest a piece moves from where it lay to the hands, m/s (fast, it flings what it passes)")]
         public float takeTravelMS = 2.5f;
-        // HOLD-FEEL 9c (the director 12-12: the nudge from weight): on contact the touched piece gets the held piece's momentum at
-        // the contact (its mass x the contact point's speed along the push), at the contact point, capped; while the player keeps
-        // pushing, a steady lean capped at an arm's force. Neither may take the touched piece past pointMaxPushMS
-        [Tooltip("locked pointing (mode B): the most one contact's knock can be, N s (held mass x contact speed, capped)")]
-        public float pointImpulseCapNs = 2f;
-        [Tooltip("locked pointing (mode B): the steady lean per kg held while the player keeps pushing against a piece, N/kg (a 0.5 kg stick 15 N, a 3 kg branch 90 N)")]
-        public float pointLeanPerKg = 30f;
-        [Tooltip("locked pointing (mode B): the most the lean can be, N (an arm)")]
-        public float pointLeanN = 150f;
-        [Tooltip("locked pointing (mode B): the fastest the knock or the lean may move the touched piece, m/s")]
-        public float pointMaxPushMS = 1f;
-        [Tooltip("take: the taken piece passes through the wood near it for at least this long, s; only then does it collide again with each piece it has left")]
+        [Tooltip("take, and letting go of the right mouse after pointing: the stick passes through the wood near it for at least this long, s; only then does it collide again with each piece it has left")]
         public float takeApartS = 1.5f;
         [Tooltip("take: the wood near a take is pushed out of overlaps no faster than this, m/s, until it rests again (Unity's default is 10)")]
         public float takeDepenMS = 0.5f;
@@ -111,12 +103,7 @@ namespace GE.Survival.Hold
         float torchYaw;
         // looking down to set it down (the rig's bend, 0..1) the torch comes level
         public float TorchBend;
-        // HOLD-FEEL 5b (the rig sets these): pointing, the wanted line runs from the hand to PointAt, under the soft poke caps
-        public bool Pointing; public Vector3 PointAt;
-        // pointing or just after it (the stick finds its way back to the torch line under the same soft caps)
-        public bool Soft;
-        public Vector3 TorchWant => Pointing && (PointAt - lastHand).sqrMagnitude > 1e-4f ? (PointAt - lastHand).normalized : TorchWantHeld;
-        Vector3 lastHand;
+        public Vector3 TorchWant => TorchWantHeld;
         public Vector3 TorchWantHeld => Quaternion.Euler(-s.torchUpDeg * (1f - TorchBend), torchYaw + s.torchOutDeg * (1f - TorchBend), 0f) * Vector3.forward;
         // taken within 30 % of its length from an end (pure; tested)
         public static bool IsTorch(float kg, float lengthM, float gripFromNearEnd, float maxKg) => kg < maxKg && lengthM > 0.35f && gripFromNearEnd < lengthM * 0.3f;
@@ -196,15 +183,11 @@ namespace GE.Survival.Hold
         // swings only as the wanted line lags a quick turn of the body.
         void CarryTorch(Rigidbody b, Vector3 g, Vector3 gap, Vector3 hand, Vector3 handVel, float dt)
         {
-            torchYaw = Mathf.MoveTowardsAngle(torchYaw, HandYaw, s.torchTurnDeg * dt); lastHand = hand;
+            torchYaw = Mathf.MoveTowardsAngle(torchYaw, HandYaw, s.torchTurnDeg * dt);
             var want = TorchWant; var com = b.worldCenterOfMass;
-            float capN = Soft ? b.mass * -Physics.gravity.y + s.pokePushN : s.maxPullN, capNm = Soft ? s.pokeMaxNm : s.torchMaxNm;
+            float capN = s.maxPullN, capNm = s.torchMaxNm;
             float outM = Vector3.Distance(g, com); var comWant = hand + want * outM;
-            // HOLD-FEEL 9: pointing is a velocity servo (it closes the gap within 1 / (2 pi pointStiffHz) s, never overshooting; a
-            // spring that stiff on a half-kilo stick shook at 50 steps a second); the torch carry keeps its spring
-            float tau = Soft ? Mathf.Max(dt, 1f / (2f * Mathf.PI * Mathf.Max(0.1f, s.pointStiffHz))) : 0f;
-            var f = Soft ? b.mass * ((comWant - com) / tau + handVel - b.linearVelocity) / dt + Vector3.up * (b.mass * -Physics.gravity.y)
-                : Pull(comWant - com, handVel - b.linearVelocity, b.mass, s.springHz, s.damping, float.MaxValue) + Vector3.up * (b.mass * -Physics.gravity.y);
+            var f = Pull(comWant - com, handVel - b.linearVelocity, b.mass, s.springHz, s.damping, float.MaxValue) + Vector3.up * (b.mass * -Physics.gravity.y);
             if (f.sqrMagnitude > capN * capN) f = f.normalized * capN;
             b.AddForce(f, ForceMode.Force);
             LiftKg = Mathf.Lerp(LiftKg, Mathf.Clamp(f.y / -Physics.gravity.y, 0f, b.mass), 1f - Mathf.Exp(-dt * 6f));
@@ -214,12 +197,11 @@ namespace GE.Survival.Hold
             var wv = b.angularVelocity; wv -= cur * Vector3.Dot(wv, cur);
             float across = Mathf.Max(b.inertiaTensor.x, Mathf.Max(b.inertiaTensor.y, b.inertiaTensor.z));
             float w = 2f * Mathf.PI * s.torchHz;
-            var t = Soft ? across * (err / tau - wv) / dt : across * (w * w * err - 2f * s.damping * w * wv);
+            var t = across * (w * w * err - 2f * s.damping * w * wv);
             if (t.sqrMagnitude > capNm * capNm) t = t.normalized * capNm;
             b.AddTorque(t, ForceMode.Force);
             { float wa = Vector3.Dot(b.angularVelocity, cur); float kept = Mathf.Clamp(wa * Mathf.Pow(s.rollKeptPerS, dt), -MaxHeldRoll, MaxHeldRoll); b.angularVelocity += cur * (kept - wa); }
-            // pointing, a stick pressed against what will not move stays in the hand (it bends away, it does not slip out)
-            far = gap.magnitude > s.slipM && !Soft ? far + dt : 0f;
+            far = gap.magnitude > s.slipM ? far + dt : 0f;
             if (far > s.slipS) { Slipped = true; Release(handVel); }
         }
 

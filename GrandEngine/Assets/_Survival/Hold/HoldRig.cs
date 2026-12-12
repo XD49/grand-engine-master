@@ -73,6 +73,7 @@ namespace GE.Survival.Hold
         void Start()
         {
             if (!one) { Debug.LogError("HoldRig: needs the OneRig"); enabled = false; return; }
+            StartCoroutine(CapAfterStep());
             PhysicsMover = new PhysicsHold(Hold);
             SlideMover = new SlideHold(Hold);
             movers = new IHoldMover[] { PhysicsMover, SlideMover };
@@ -352,7 +353,7 @@ namespace GE.Survival.Hold
         Rigidbody handBody;
         public void LetGo()
         {
-            var p = Mover.Piece; if (!p) return; Unpin(); EndLock(p);
+            var p = Mover.Piece; if (!p) return; Unpin();
             // HOLD-FEEL 6 (the director: "softly toss it onto the ground, so it can roll down if it doesn't hold its place, and when
             // it stops, that's when it stops simulation"): a set-down over a ghost is let go from the ghost's pose, a few cm up, with
             // no speed, and left to physics until it is still; then it is frozen exactly where it lies
@@ -482,8 +483,6 @@ namespace GE.Survival.Hold
                 if (kb.fKey.wasPressedThisFrame) { if (!Mover.Piece) GrabAimed(); else if (Tossing) TossArmed = true; else LetGo(); }
                 if (TossArmed && (!kb.fKey.isPressed || !Mover.Piece)) { TossArmed = false; if (Mover.Piece) LetGo(); }
                 if (kb.f3Key.wasPressedThisFrame) SetDebug(!DebugOn);
-                // HOLD-FEEL 9b: P switches pointing between B (locked to the aim, the default) and A (the physics spring)
-                if (kb.pKey.wasPressedThisFrame) { if (Pointing || PointBack) Say("let go of the right mouse first"); else { PointLocked = !PointLocked; Say(PointLocked ? "pointing B: locked to the aim" : "pointing A: physics spring"); } }
                 if (DebugOn && kb.tabKey.wasPressedThisFrame) SwapMover();
                 if (DebugOn && kb.mKey.wasPressedThisFrame) SetRuleRest(!RuleRest);
                 if (DebugOn && kb.kKey.wasPressedThisFrame) ShrinkResting(0.7f);
@@ -498,26 +497,12 @@ namespace GE.Survival.Hold
                 }
             }
             {
-                var ms5 = Mouse.current;
-                if (!Mover.Piece || Dragging) { Pointing = false; PointBack = false; PhysicsMover.Pointing = false; PhysicsMover.Soft = false; if (lockOn) EndLock(lockPiece); }
-                if (PointLocked && !(Mover == (IHoldMover)PhysicsMover && (Pointing || PointBack)))
-                {
-                    bool canL = Mover.Piece && !Dragging && Mover == (IHoldMover)SlideMover && (SlideMover.Torch || lockOn);
-                    bool wantL = InputOn && ms5 != null && ms5.rightButton.isPressed && canL;
-                    if (wantL && !lockOn) { lockOn = true; Pointing = true; PointBack = false; lockPiece = Mover.Piece; lockPiece.Col.isTrigger = true; }
-                    else if (wantL && PointBack) { PointBack = false; Pointing = true; }
-                    else if (!wantL && Pointing) { Pointing = false; PointBack = true; }
-                    if (Pointing) PointAt = CrosshairPoint(Mover.Piece);
-                }
-                else {
-                bool inA = Pointing || PointBack;
-                bool can = Mover.Piece && !Dragging && (inA ? Mover == (IHoldMover)PhysicsMover : Mover == (IHoldMover)SlideMover && SlideMover.Torch);
-                bool want = InputOn && ms5 != null && ms5.rightButton.isPressed && can;
-                if (want && !inA) SetPointing(true);
-                else if (want && PointBack) { PointBack = false; Pointing = true; }
-                else if (!want && Pointing) { Pointing = false; PointBack = true; pointClearS = 0f; }
-                if (Pointing) PointAt = CrosshairPoint(Mover.Piece);
-                }
+                // HOLD-FEEL 5 (the first pass, back 12-13): right mouse held with a torch-held stick or branch (B) points its tip at
+                // the crosshair; let go, the wood near it passes through it for Hold.takeApartS, then collides again once clear
+                var ms5 = Mouse.current; bool was = Pointing;
+                Pointing = InputOn && ms5 != null && ms5.rightButton.isPressed && Mover == (IHoldMover)SlideMover && SlideMover.Piece && SlideMover.Torch && !Dragging;
+                if (Pointing) PointAt = CrosshairPoint(SlideMover.Piece);
+                if (was && !Pointing && SlideMover.Piece) ReleaseApart(SlideMover.Piece);
             }
             // the hand's speed over the last frame (the physics steps of one frame see one move of the view, so it is measured here)
             { var hu = HandTarget(); float fdt = Mathf.Max(1e-4f, Time.deltaTime); var v = haveHand ? (hu - lastHand) / fdt : Vector3.zero; handVel = Vector3.Lerp(handVel, v, 0.6f); lastHand = hu; haveHand = true; }
@@ -564,20 +549,17 @@ namespace GE.Survival.Hold
                 PhysicsMover.HandYaw = Dragging ? float.NaN : one.Valley.Camera.Yaw;
                 PhysicsMover.TorchBend = Mathf.Clamp01((one.Valley.Camera.Pitch - 20f) / 35f);
                 SlideMover.HandYaw = PhysicsMover.HandYaw; SlideMover.TorchBend = PhysicsMover.TorchBend;
-                PhysicsMover.Pointing = Pointing; PhysicsMover.PointAt = PointAt;
+                SlideMover.Pointing = Pointing; SlideMover.PointAt = PointAt;
                 if (handBody) handBody.MovePosition(h);
-                if (lockOn && Mover == (IHoldMover)SlideMover) LockStep(held, h, dt);
-                else Mover.Carry(h, handVel, dt);
+                Mover.Carry(h, handVel, dt);
                 if (!Mover.Piece) { Unpin(); Physics.IgnoreCollision(held.Col, shieldCol, true); letGo.Add(held); Say($"the grip slipped off the {held.Kind}"); }
-                else if (!lockOn && (Pointing || PointBack)) Poke(held);
-                // back from pointing: the stick stays in the physics hold until it is near the torch line and clear of every
-                // other piece, then B takes it (B's hold is kinematic: handed back while touching, it flung a poked log)
-                if (PointBack && Mover.Piece && !lockOn)
+                else
                 {
-                    pointClearS = PhysicsMover.TorchErrDeg < 12f && !TouchesPiece(held) ? pointClearS + dt : 0f;
-                    if (pointClearS > 0.1f) SetPointing(false);
+                    if (Pointing) Poke(held);
+                    if (Mover == (IHoldMover)SlideMover) CapTouched(held);
                 }
             }
+            CapStep();
             // pieces let go stay out of the walker until they are clear of the body
             for (int k = letGo.Count - 1; k >= 0; k--)
             {
@@ -718,149 +700,65 @@ namespace GE.Survival.Hold
             pos.y = top.y - best + DropM; why = hitQ ? $"onto the {hitQ.Kind}" : "onto the ground";
             return true;
         }
-        // HOLD-FEEL 5b (the director: "the stick push needs its own physics"): pointing hands the stick from the rules hold B to the
-        // physics hold A at the same grip, under the soft poke caps; letting the right mouse go hands it back to B's torch carry
-        public bool PointBack { get; private set; }
-        float pointClearS;
-        void SetPointing(bool on)
+        public float PointErrDeg => SlideMover.PointErrDeg;
+        // HOLD-FEEL 10 (the director 12-13): the wood a held stick (B, kinematic) touches is capped in speed by its own weight, so
+        // the stick moves a twig and barely a log and flings nothing: Rigidbody.maxLinearVelocity = clamp(pushCapK / kg) while it
+        // touches and for a second after (its spin capped to match); then the old caps come back
+        readonly Dictionary<HoldPiece, (float until, float lin, float ang)> capped = new Dictionary<HoldPiece, (float, float, float)>();
+        public int CappedNow => capped.Count;
+        public float PushCapMS(float kg) => Mathf.Clamp(Hold.pushCapK / Mathf.Max(0.01f, kg), Hold.pushCapMinMS, Hold.pushCapMaxMS);
+        void CapTouched(HoldPiece held)
         {
-            var from = on ? (IHoldMover)SlideMover : PhysicsMover; var to = on ? (IHoldMover)PhysicsMover : SlideMover;
-            var p = from.Piece; Pointing = false; PointBack = false; PhysicsMover.Pointing = false; PhysicsMover.Soft = false;
-            if (!p) return;
-            var g = from.GripPoint; var cy = one.Valley.Camera.Yaw;
-            from.Release(Vector3.zero);
-            PhysicsMover.HandYaw = cy; SlideMover.HandYaw = cy;
-            if (!to.Grab(p, g)) { from.Grab(p, g); return; }
-            moverIx = on ? 0 : 1; Pointing = on;
-            if (on) { PointAt = CrosshairPoint(p); PhysicsMover.Pointing = true; PhysicsMover.Soft = true; PhysicsMover.PointAt = PointAt; }
-        }
-        // HOLD-FEEL 9b (the director 12-12: pointing "still not stiff enough, find another solution"): mode B. While the right mouse
-        // is held the stick is LOCKED to the aim: kinematic, its pose set from the hands and the crosshair every step, no lag. Contact
-        // by rule, not by force: the move is swept in small steps from the pose it has; a step that would push it deeper into
-        // anything stops it there (at the contact), and a piece of wood it meets gets a knock + a lean from weight (HOLD-FEEL 9c, at most
-        // every 0.2 s; wood over dragFromKg none). Let go, it swings back to the torch line the same swept way, then B carries it
-        public bool PointLocked = true;
-        // while locked the held stick is a trigger: no physics contact (a kinematic body pressed into wood flings it at Unity's
-        // depenetration speed); the sweep below is all the contact it has
-        bool lockOn; HoldPiece lockPiece; public float LockErrDeg { get; private set; }
-        // back to a solid stick: wood that slid into it while it was a trigger is kept apart until clear (no depenetration fling)
-        void EndLock(HoldPiece p)
-        {
-            foreach (var x in new[] { lockPiece, p })
-            {
-                if (!x || !x.Col.isTrigger) continue;
-                float half = x.LengthM * 0.5f; var ax = x.transform.up;
-                int n = Physics.OverlapCapsuleNonAlloc(x.transform.position - ax * half, x.transform.position + ax * half, x.RadiusM + 0.01f, pokeHits, ~0, QueryTriggerInteraction.Ignore);
-                for (int k = 0; k < n; k++)
-                {
-                    var q = pokeHits[k].GetComponentInParent<HoldPiece>();
-                    if (!q || q == x || apart.Contains((x, q))) continue;
-                    Physics.IgnoreCollision(x.Col, q.Col, true); apart.Add((x, q)); LockKeptApart++;
-                }
-                x.Col.isTrigger = false;
-            }
-            lockOn = false; lockPiece = null;
-        }
-        public int LockKeptApart { get; private set; }
-        readonly Dictionary<HoldPiece, int> leanStep = new Dictionary<HoldPiece, int>();
-        public float PointErrDeg => lockOn ? LockErrDeg : PhysicsMover.TorchErrDeg;
-        public int LockBlocked { get; private set; }
-        public int LockPokes { get; private set; }
-        public int LeanSteps { get; private set; }
-        public string LockBlockedBy { get; private set; } = "-";
-        public float LastKnockNs { get; private set; }
-        readonly Dictionary<HoldPiece, float> lockPokedAt = new Dictionary<HoldPiece, float>();
-        void LockStep(HoldPiece p, Vector3 h, float dt)
-        {
-            var g = SlideMover.GripPoint; float along = p.transform.InverseTransformPoint(g).y;
-            var want = Pointing ? PointAt - h : SlideMover.TorchLine;
-            if (want.sqrMagnitude < 1e-6f) want = (along >= 0f ? -p.transform.up : p.transform.up);
-            want.Normalize(); var aimed = want;
-            // the ground is not swept: the line is lifted (2 deg at a time) until both ends and the middle are clear of it
-            {
-                float reachF = p.LengthM * 0.5f + Mathf.Abs(along), backF = p.LengthM * 0.5f - Mathf.Abs(along);
-                System.Func<float, float, float> gy = SlideMover.GroundY ?? one.Valley.Ground.SurfaceHeight;
-                for (int k = 0; k < 45; k++)
-                {
-                    var e1 = h + want * reachF; var e0 = h - want * backF; var cm = h + want * (reachF - p.LengthM * 0.5f);
-                    float lo = Mathf.Min(e1.y - gy(e1.x, e1.z), Mathf.Min(e0.y - gy(e0.x, e0.z), cm.y - gy(cm.x, cm.z))) - p.RadiusM;
-                    if (lo >= 0f) break;
-                    var fl = Flat(want); if (fl.sqrMagnitude < 1e-6f) break; fl.Normalize();
-                    float el = Mathf.Asin(Mathf.Clamp(want.y, -1f, 1f)) * Mathf.Rad2Deg + 2f;
-                    want = Quaternion.AngleAxis(-Mathf.Min(el, 80f), Vector3.Cross(Vector3.up, fl).normalized) * fl;
-                }
-            }
-            var up = along >= 0f ? -want : want;
-            var tr = Quaternion.FromToRotation(p.transform.up, up) * p.transform.rotation; var tp = h - (tr * Vector3.up) * along;
-            var cp = p.Body.position; var cr = p.Body.rotation;
-            float ang = Quaternion.Angle(cr, tr), reach = p.LengthM * 0.5f + Mathf.Abs(along);
-            int n = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(Vector3.Distance(cp, tp), ang * Mathf.Deg2Rad * reach) / Mathf.Max(0.01f, p.RadiusM)), 1, 16);
-            Vector3 okP = cp; Quaternion okR = cr; bool blocked = false;
-            for (int k = 1; k <= n; k++)
-            {
-                float t = k / (float)n; var sp = Vector3.Lerp(cp, tp, t); var sr = Quaternion.Slerp(cr, tr, t);
-                if (Deeper(p, okP, okR, sp, sr, dt / n)) { blocked = true; break; }
-                okP = sp; okR = sr;
-            }
-            if (blocked) LockBlocked++;
-            p.Body.MovePosition(okP); p.Body.MoveRotation(okR);
-            var far = (okR * Vector3.up) * (along >= 0f ? -1f : 1f);
-            LockErrDeg = Pointing ? Vector3.Angle(far, aimed) : 0f;
-            var gNow = okP + (okR * Vector3.up) * along;
-            // back from pointing: once on the torch line, B carries it again from where it is
-            if (!Pointing && PointBack && Vector3.Angle(far, want) < 3f && Vector3.Distance(gNow, h) < 0.03f) { PointBack = false; EndLock(p); SlideMover.Resync(gNow); return; }
-            SlideMover.Resync(gNow);
-        }
-        // would the piece at (sp, sr) sit deeper in anything than it does now? (the pairs kept apart after a take do not count);
-        // a piece of wood met is pushed once (capped)
-        bool Deeper(HoldPiece p, Vector3 cp, Quaternion cr, Vector3 sp, Quaternion sr, float stepDt)
-        {
-            float half = p.LengthM * 0.5f; var ax = sr * Vector3.up;
-            int n = Physics.OverlapCapsuleNonAlloc(sp - ax * half, sp + ax * half, p.RadiusM, pokeHits, ~0, QueryTriggerInteraction.Ignore);
-            bool deeper = false;
+            float half = held.LengthM * 0.5f; var ax = held.transform.up; var c = held.transform.position;
+            // a hand's width ahead of the contact: the cap is on before the stick reaches the piece, not one step after
+            int n = Physics.OverlapCapsuleNonAlloc(c - ax * half, c + ax * half, held.RadiusM + 0.3f, pokeHits, ~0, QueryTriggerInteraction.Ignore);
             for (int k = 0; k < n; k++)
             {
-                var c = pokeHits[k];
-                if (c == p.Col || c == shieldCol || c == (Collider)Player.Controller || c.isTrigger) continue;
-                var q = c.GetComponentInParent<HoldPiece>(); if (!q || q.Held || apart.Contains((p, q))) continue;
-                if (!Physics.ComputePenetration(p.Col, sp, sr, c, c.transform.position, c.transform.rotation, out var dirS, out var dS)) continue;
-                float d0 = Physics.ComputePenetration(p.Col, cp, cr, c, c.transform.position, c.transform.rotation, out _, out var dC) ? dC : 0f;
-                // blocked: deeper than 3 mm and not coming out (no creep: the 3 mm do not add up step by step)
-                if (dS <= 0.003f || dS < d0 - 0.0005f) continue;
-                deeper = true; LockBlockedBy = $"{q.Kind} {q.Mass:0.0} kg, {dS * 100f:0.0} cm in";
-                // the contact point (on the held piece's axis, nearest the other piece) and its speed over this sub-step
-                var push = -dirS; var axA = sp - ax * half; var axB = sp + ax * half;
-                SegSeg(axA, axB, q.A, q.B, out var onHeld, out _);
-                var local = Quaternion.Inverse(sr) * (onHeld - sp); var was = cp + cr * local;
-                float vAlong = Mathf.Max(0f, Vector3.Dot((onHeld - was) / Mathf.Max(1e-4f, stepDt), push));
-                if (leanStep.TryGetValue(q, out var ls) && ls == Mathf.RoundToInt(Time.fixedTime / Time.fixedDeltaTime)) continue;
-                leanStep[q] = Mathf.RoundToInt(Time.fixedTime / Time.fixedDeltaTime);
-                bool fresh = !lockPokedAt.TryGetValue(q, out var at) || Time.time - at > Time.fixedDeltaTime * 1.5f;
-                lockPokedAt[q] = Time.time;
-                if (q.Frozen) { gliding.Remove(q); q.Thaw(); PokedWoken++; Watch(q); }
-                q.ReleasedAt = Time.time;
-                // room left before the touched piece goes past pointMaxPushMS along the push
-                float room = Mathf.Max(0f, Hold.pointMaxPushMS - Vector3.Dot(q.Body.linearVelocity, push)) * q.Mass;
-                var hitAt = onHeld + push * p.RadiusM;
-                if (fresh)
-                {
-                    float j = Mathf.Min(p.Mass * vAlong, Mathf.Min(Hold.pointImpulseCapNs, room));
-                    if (j > 0f) { q.Body.AddForceAtPosition(push * j, hitAt, ForceMode.Impulse); LockPokes++; LastKnockNs = j; room -= j; }
-                }
-                // still pushing against it: the lean, an arm's force at most, and never past the speed cap
-                // HOLD-FEEL 9d (the Lead for the director: "based on its weight"): the lean scales with the held mass, capped at an arm
-                float lean = Mathf.Min(Mathf.Min(Hold.pointLeanN, p.Mass * Hold.pointLeanPerKg), room / Mathf.Max(1e-4f, Time.fixedDeltaTime));
-                if (lean > 0f) { q.Body.AddForceAtPosition(push * lean, hitAt, ForceMode.Force); LeanSteps++; }
+                var q = pokeHits[k].GetComponentInParent<HoldPiece>();
+                if (!q || q == held || q.Held || q.Mass > Hold.dragFromKg) continue;
+                var b = q.Body; float cap = PushCapMS(q.Mass);
+                var was = capped.TryGetValue(q, out var e) ? e : (0f, b.maxLinearVelocity, b.maxAngularVelocity);
+                capped[q] = (Time.time + 1f, was.Item2, was.Item3);
+                b.maxLinearVelocity = cap; b.maxAngularVelocity = Mathf.Min(was.Item3, cap / Mathf.Max(0.05f, q.LengthM * 0.5f));
             }
-            return deeper;
         }
-        // the held piece's capsule (2 cm fatter) overlaps another piece
-        bool TouchesPiece(HoldPiece held)
+        // Rigidbody.maxLinearVelocity is applied before the contacts are solved, so a shove can leave a piece faster for a step:
+        // right after each physics step the capped pieces are brought back under their cap
+        readonly WaitForFixedUpdate afterStep = new WaitForFixedUpdate();
+        System.Collections.IEnumerator CapAfterStep()
         {
-            float half = Mathf.Max(0f, held.LengthM * 0.5f);
-            int n = Physics.OverlapCapsuleNonAlloc(held.transform.TransformPoint(Vector3.down * half), held.transform.TransformPoint(Vector3.up * half), held.RadiusM + 0.02f, pokeHits, ~0, QueryTriggerInteraction.Ignore);
-            for (int k = 0; k < n; k++) { var q = pokeHits[k].GetComponentInParent<HoldPiece>(); if (q && q != held && !q.Held) return true; }
-            return false;
+            while (true)
+            {
+                yield return afterStep;
+                foreach (var kv in capped)
+                {
+                    var q = kv.Key; if (!q || q.Body.isKinematic) continue;
+                    var b = q.Body; float cap = b.maxLinearVelocity; var v = b.linearVelocity;
+                    if (v.sqrMagnitude > cap * cap) b.linearVelocity = v * (cap / v.magnitude);
+                }
+            }
+        }
+        readonly List<HoldPiece> capDone = new List<HoldPiece>();
+        void CapStep()
+        {
+            if (capped.Count == 0) return;
+            capDone.Clear();
+            foreach (var kv in capped) if (!kv.Key || Time.time > kv.Value.until) capDone.Add(kv.Key);
+            foreach (var q in capDone) { var e = capped[q]; capped.Remove(q); if (q) { q.Body.maxLinearVelocity = e.lin; q.Body.maxAngularVelocity = e.ang; } }
+        }
+        // letting go of the right mouse: the stick swings back to the torch line through the wood near it (no fling on the way),
+        // each pair colliding again once apart (the take's rule: ApartStep, after Hold.takeApartS)
+        public int ReleaseThrough { get; private set; }
+        void ReleaseApart(HoldPiece held)
+        {
+            float reach = held.LengthM * 0.5f + 0.5f;
+            foreach (var q in Pieces)
+            {
+                if (!q || q == held || q.Held || apart.Contains((held, q))) continue;
+                if (Vector3.Distance(q.NearestOnAxis(held.transform.position), held.transform.position) > reach + q.RadiusM) continue;
+                Physics.IgnoreCollision(held.Col, q.Col, true); apart.Add((held, q)); ReleaseThrough++;
+            }
+            apartFrom = Time.time;
         }
         // HOLD-FEEL 5: where the crosshair meets the world (past the held piece itself), or 30 m out
         Vector3 CrosshairPoint(HoldPiece held)
@@ -1157,7 +1055,7 @@ namespace GE.Survival.Hold
             string s = dbg +
                        (held ? (Dragging ? $"dragging the {held.Kind} {held.Mass:0} kg: lifting {Mover.LiftKg:0} kg, pulling {DragN:0} N, walk x{DragWalkShare:0.00}   F let go" : $"holding the {held.Kind} {held.Mass:0.##} kg, lifting {Mover.LiftKg:0} kg   F let go") : aimed ? $"F: take the {aimed.Kind} ({aimed.Mass:0.##} kg)" : "F: take what is lit (nothing in reach)") +
                        (held && !Dragging ? "   wheel: turn" : "") +
-                       (held && !Dragging && (Pointing || Mover == (IHoldMover)SlideMover && SlideMover.Torch) ? (Pointing ? "   pointing (right mouse)" : "   right mouse point it") + (PointLocked ? "   [P] point B: locked" : "   [P] point A: spring") : "") +
+                       (held && !Dragging && (Pointing || Mover == (IHoldMover)SlideMover && SlideMover.Torch) ? (Pointing ? "   pointing (right mouse)" : "   right mouse point it") : "") +
                        (DebugOn ? $"\npieces {Pieces.Count}: awake {Awake}, frozen {FrozenCount}" + (Time.time < sayUntil ? "\n" + LastSay : "") : "");
             GUI.Label(new Rect(16f, Screen.height - 120f, 900f, 110f), s, label);
         }
