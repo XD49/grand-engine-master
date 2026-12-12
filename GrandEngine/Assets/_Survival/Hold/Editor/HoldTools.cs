@@ -33,7 +33,7 @@ namespace GE.Survival.Hold.EditorTools
         static bool camOnly;
         // HOLD-FEEL 9: the take-from-the-bottom-of-a-pile leg alone (stills to 2026-12-12_holdbottom); also part of the full take
         static bool bottomOnly;
-        [MenuItem("Survival/HOLDRUN bottom-of-pile take only")]
+        [MenuItem("Survival/HOLDRUN take legs only (bottom of a pile, dumped heap)")]
         public static void BottomOnly() { bottomOnly = true; Stills = "../reports/playtest/2026-12-12_holdbottom/"; Take(); }
         public static void CamSweep() { camOnly = true; Stills = "../reports/playtest/2026-12-12_holdcam/"; Take(); }
         const int Wd = 1280, Ht = 720, Band = 120;
@@ -299,7 +299,7 @@ namespace GE.Survival.Hold.EditorTools
             for (int k = 0; k < 45; k++)
             {
                 LookToward(Vector3.Lerp(from, to, Mathf.Clamp01(k / 35f)), 0.5f, 6f); yield return Tick();
-                var tp = PokeTip(st); pokeTipNear = Mathf.Min(pokeTipNear, Vector3.Distance(tp, tg.NearestOnAxis(tp))); pokeErrMax = Mathf.Max(pokeErrMax, R.PhysicsMover.TorchErrDeg);
+                var tp = PokeTip(st); pokeTipNear = Mathf.Min(pokeTipNear, Vector3.Distance(tp, tg.NearestOnAxis(tp))); pokeErrMax = Mathf.Max(pokeErrMax, R.PointErrDeg);
             }
             yield return Idle(1.5f);
             pokeMoved = Vector2.Distance(new Vector2(at0.x, at0.z), new Vector2(tg.transform.position.x, tg.transform.position.z));
@@ -307,6 +307,7 @@ namespace GE.Survival.Hold.EditorTools
         }
         static IEnumerator PointProbe()
         {
+            bool lk = R.PointLocked; string md = lk ? "B" : "A", sx = lk ? "_B" : "";
             var st = Piece("stick"); var tg = Piece("branch"); var lg = Piece("log");
             if (!st || !tg || !lg) { Expect(false, "the stick, the branch and the log on the bench, to point with"); yield break; }
             if (R.Mover.Piece != st || !R.SlideMover.Torch) { Expect(false, "the stick held by its end as a torch (B), to point with"); yield break; }
@@ -317,42 +318,42 @@ namespace GE.Survival.Hold.EditorTools
             yield return FaceFromWalker(mid);
             var bare = OnGround(mid + side * 0.55f);
             yield return AimAt(bare, 0.6f);
-            yield return FullGrab("13a_torch_before_point");
+            yield return FullGrab("13a_torch_before_point" + sx);
             var before = tg.transform.position;
             rmb = true; doing = "right mouse held: the stick (now held by physics, A) points at the crosshair";
             yield return Tick(30);
-            bool inA = R.Mover == (IHoldMover)R.PhysicsMover && R.Pointing;
-            float settled = R.PhysicsMover.TorchErrDeg, landedBare = Vector3.Distance(PokeTip(st), R.PointAt); bool ghostOff = !R.HasGhost;
-            yield return FullGrab("13b_pointing");
+            bool inA = R.Pointing && (lk ? R.Mover == (IHoldMover)R.SlideMover : R.Mover == (IHoldMover)R.PhysicsMover);
+            float settled = R.PointErrDeg, landedBare = Vector3.Distance(PokeTip(st), R.PointAt); bool ghostOff = !R.HasGhost;
+            yield return FullGrab("13b_pointing" + sx);
             // held still, then a slow look 25 deg round and back: the tip follows; the shake of the held stick, measured
             ShakeReset(st); for (int k = 0; k < 30; k++) { yield return Tick(); ShakeStep(st); } string shakeStill = ShakeText();
             float worst = 0f; var me = R.Player.transform.position; var lookL = me + Quaternion.AngleAxis(25f, Vector3.up) * (bare - me);
             ShakeReset(st);
-            for (int k = 0; k < 50; k++) { LookToward(k < 25 ? lookL : bare, 0.15f, 2f); yield return Tick(); ShakeStep(st); if (k > 8) worst = Mathf.Max(worst, R.PhysicsMover.TorchErrDeg); }
+            for (int k = 0; k < 50; k++) { LookToward(k < 25 ? lookL : bare, 0.15f, 2f); yield return Tick(); ShakeStep(st); if (k > 8) worst = Mathf.Max(worst, R.PointErrDeg); }
             string shakeTurn = ShakeText();
             yield return AimAt(bare, 0.4f);
             float drift = Vector3.Distance(before, tg.transform.position);
             // pressed into the ground (the aim 0.5 m under it): the stick stops on the ground, bends off the aim, springs back when free
             float minUp = 99f, bendMax = 0f; var under = bare + Vector3.down * 0.5f;
             doing = "aim into the ground: the stick stops on it";
-            for (int k = 0; k < 30; k++) { LookToward(under, 0.4f, 6f); yield return Tick(); var tp = PokeTip(st); minUp = Mathf.Min(minUp, tp.y - R.One.Valley.Ground.SurfaceHeight(tp.x, tp.z)); bendMax = Mathf.Max(bendMax, R.PhysicsMover.TorchErrDeg); }
-            yield return AimAt(bare, 0.3f); yield return Tick(15); float back = R.PhysicsMover.TorchErrDeg;
+            for (int k = 0; k < 30; k++) { LookToward(under, 0.4f, 6f); yield return Tick(); var tp = PokeTip(st); minUp = Mathf.Min(minUp, tp.y - R.One.Valley.Ground.SurfaceHeight(tp.x, tp.z)); bendMax = Mathf.Max(bendMax, R.PointErrDeg); }
+            yield return AimAt(bare, 0.3f); yield return Tick(15); float back = R.PointErrDeg;
             rmb = false; yield return Tick(20);
             // the pokes: the 3 kg branch, then the 15 kg log
-            yield return PokeAt(st, tg, "13c_poke_branch"); float movedB = pokeMoved, nearB = pokeTipNear, errB = pokeErrMax;
-            yield return PokeAt(st, lg, "13d_poke_log"); float movedL = pokeMoved, nearL = pokeTipNear, errL = pokeErrMax;
+            yield return PokeAt(st, tg, "13c_poke_branch" + sx); float movedB = pokeMoved, nearB = pokeTipNear, errB = pokeErrMax;
+            yield return PokeAt(st, lg, "13d_poke_log" + sx); float movedL = pokeMoved, nearL = pokeTipNear, errL = pokeErrMax;
             var lg0 = lg.transform.position; float logFast = 0f; rmb = false; int backK = 0;
-            for (; backK < 120 && R.Mover != (IHoldMover)R.SlideMover; backK++) { yield return Tick(); logFast = Mathf.Max(logFast, lg.Body.linearVelocity.magnitude); }
+            for (; backK < 120 && (R.Mover != (IHoldMover)R.SlideMover || R.PointBack); backK++) { yield return Tick(); logFast = Mathf.Max(logFast, lg.Body.linearVelocity.magnitude); }
             for (int k = 0; k < 30; k++) { yield return Tick(); logFast = Mathf.Max(logFast, lg.Body.linearVelocity.magnitude); }
             float logAfter = Vector3.Distance(lg0, lg.transform.position);
             bool backToB = R.Mover == (IHoldMover)R.SlideMover && R.Mover.Piece == st && R.SlideMover.Torch;
-            Log($"point: held by A while pointing {inA}; settled {settled:0.0} deg off the line to the crosshair, tip {landedBare:0.00} m from the crosshair point; worst {worst:0.0} deg while looking 25 deg round slowly; ghost off {ghostOff}; " +
+            Log($"point {md} ({(lk ? "locked to the aim" : "physics spring")}): held as mode {md} while pointing {inA}; settled {settled:0.0} deg off the line to the crosshair, tip {landedBare:0.00} m from the crosshair point; worst {worst:0.0} deg while looking 25 deg round slowly; ghost off {ghostOff}; " +
                 $"shake held still {shakeStill}; looking round {shakeTurn}; the branch moved {drift:0.00} m before any poke");
-            Log($"point into the ground: the tip stayed at least {minUp:0.00} m above it, bent up to {bendMax:0} deg off the aim, {back:0.0} deg off 0.5 s after the aim came free");
-            Log($"poke (capped pull: weight + {R.Hold.pokePushN:0} N, twist {R.Hold.pokeMaxNm:0} Nm): the 3 kg branch moved {movedB:0.00} m (tip within {nearB:0.00} m of its axis, bent up to {errB:0} deg); the 15 kg log moved {movedL:0.00} m (tip within {nearL:0.00} m, bent up to {errL:0} deg); right mouse let go: back to B's torch carry {backToB} after {backK / 30f:0.00} s; the log moved {logAfter:0.00} m meanwhile, fastest {logFast:0.00} m/s");
-            Expect(inA && settled < 10f && ghostOff && drift < 0.02f && backToB, "right mouse hands the stick to the physics hold A, its tip on the crosshair; let go, it is back in B's torch carry");
-            Expect(minUp > -0.02f && back < 10f, "pressed into the ground the stick stops on it, bends away and springs back");
-            Expect(movedB > 0.08f && movedB < 0.8f && movedL < movedB && movedL < 0.15f && logAfter < 0.1f && logFast < 0.5f, "a poke pushes the branch a few tens of cm and the log barely; nothing is flung");
+            Log($"point {md} into the ground: the tip stayed at least {minUp:0.00} m above it, bent up to {bendMax:0} deg off the aim, {back:0.0} deg off 0.5 s after the aim came free");
+            Log($"point {md} poke ({(lk ? $"locked: a capped push {R.Hold.pointPokeNs:0.0} N s, blocked {R.LockBlocked} steps, {R.LockPokes} pushes so far" : $"capped pull: weight + {R.Hold.pokePushN:0} N, twist {R.Hold.pokeMaxNm:0} Nm")}): the 3 kg branch moved {movedB:0.00} m (tip within {nearB:0.00} m of its axis, bent up to {errB:0} deg); the 15 kg log moved {movedL:0.00} m (tip within {nearL:0.00} m, bent up to {errL:0} deg); right mouse let go: back to B's torch carry {backToB} after {backK / 30f:0.00} s; the log moved {logAfter:0.00} m meanwhile, fastest {logFast:0.00} m/s");
+            Expect(inA && settled < 10f && ghostOff && drift < 0.02f && backToB, $"point {md}: right mouse points the stick, its tip on the crosshair; let go, it is back in B's torch carry");
+            Expect(minUp > -0.02f && back < 10f, $"point {md}: pressed into the ground the stick stops on it, bends away and springs back");
+            Expect(movedB > 0.08f && movedB < 0.8f && movedL < movedB && movedL < 0.15f && logAfter < 0.1f && logFast < 0.5f, $"point {md}: a poke pushes the branch a few tens of cm and the log barely; nothing is flung");
         }
         static IEnumerator ApproachAndAim(HoldPiece p, float along, string what)
         {
@@ -426,7 +427,7 @@ namespace GE.Survival.Hold.EditorTools
             if (takeB) { yield return Tap(Key.F3, "F3: debug on"); yield return Tap(Key.Tab, "Tab: override to mover B"); }
             wrongTakes = 0; Log($"bench ready: {r.Pieces.Count} pieces, mover {r.Mover.Name}, rest {(r.RuleRest ? "b (default)" : "a")}");
             if (camOnly) { camOnly = false; yield return CamRun(); recording = false; doing = ""; yield break; }
-            if (bottomOnly) { bottomOnly = false; yield return BottomTake(false, false); yield return BottomTake(true, false); yield return BottomTake(false, true); yield return BottomTake(true, true); recording = false; doing = ""; yield break; }
+            if (bottomOnly) { bottomOnly = false; yield return BottomTake(false, false); yield return BottomTake(true, false); yield return BottomTake(false, true); yield return BottomTake(true, true); yield return DumpTakes(); recording = false; doing = ""; yield break; }
             yield return FullGrab("00_bench");
             // HOLD-FEEL 4: the debug lines only with F3
             if (!takeB) { yield return Tap(Key.F3, "F3: debug lines on"); yield return FullGrab("00b_bench_f3_debug"); yield return Tap(Key.F3, "F3: debug lines off"); }
@@ -479,7 +480,7 @@ namespace GE.Survival.Hold.EditorTools
                 }
                 if (torch) Expect(TorchOk(), $"the {kind} carried like a torch, turning");
                 // HOLD-FEEL 5: right mouse points the torch-held stick's tip at the crosshair; walked in, the tip shoves the branch
-                if (kind == "stick" && !takeB) yield return PointProbe();
+                if (kind == "stick" && !takeB) { R.PointLocked = false; yield return PointProbe(); R.PointLocked = true; yield return PointProbe(); }
                 if (kind == "branch") yield return FullGrab("02_branch_end_circle");
                 yield return Tap(Key.F, "F: let go of the " + kind);
                 yield return Idle(1.5f);
@@ -585,6 +586,7 @@ namespace GE.Survival.Hold.EditorTools
             yield return SupportProbe();
             // 6. HOLD-FEEL 9: take the bottom log of a three-layer pile; nothing may fly (the old take first, for the numbers)
             yield return BottomTake(false, false); yield return BottomTake(true, false); yield return BottomTake(false, true); yield return BottomTake(true, true);
+            yield return DumpTakes();
             recording = false; doing = "";
 
             // ---------------- the numbers (by script) ----------------
@@ -976,7 +978,7 @@ namespace GE.Survival.Hold.EditorTools
         static IEnumerator BottomTake(bool through, bool tight)
         {
             R.PassThroughOnTake = through; string tag = (tight ? "tight " : "") + (through ? "bottom take (new: passes through, back on once apart)" : "bottom take (OLD take, for comparison)");
-            var cs = R.At(-6f, 21f); var pile = new List<HoldPiece>();
+            var cs = R.At(-6f, 21f); var pile = new List<HoldPiece>(); PutWalker(cs + Vector3.back * 2.6f);
             // the bottom logs 1.6 m long so their ends stand out past the layers above (the crosshair must name the bottom log)
             // tight: three bottom logs touching side by side, the middle one taken (its neighbours lie against it the whole way)
             float rb = HoldPiece.RadiusFor(1.6f, 20f, R.WoodKgM3);
@@ -1017,6 +1019,64 @@ namespace GE.Survival.Hold.EditorTools
             foreach (var q in pile) if (q) R.Remove(q);
             if (bottom) R.Remove(bottom);
             R.PassThroughOnTake = true; yield return Tick(3);
+        }
+        // HOLD-FEEL 9b (the Lead: "he must not be the only one who can reproduce it"): 13 mixed pieces dumped (dropped, not laid) in
+        // a heap, rested; the lowest stick taken from 1.4 m off (GrabAt, as F does, so the crosshair need not find it); the fastest
+        // other piece over 3 s (sideways or up), and whether it touched the taken piece. Five heaps (seeds), each with the old take
+        // (only what rested on it passes through, no time, no depenetration cap, no travel cap) and the new
+        static IEnumerator DumpTakes()
+        {
+            var oldF = new List<float>(); var newF = new List<float>(); var rows = new List<string>();
+            for (int seed = 1; seed <= 5; seed++)
+                foreach (var nw in new[] { false, true })
+                {
+                    yield return DumpTake(seed, nw); (nw ? newF : oldF).Add(dumpFast); rows.Add(dumpRow);
+                }
+            Log("dumped heap, lowest stick taken (fastest other piece over 3 s, sideways or up, at every physics step):"); foreach (var row in rows) Log("   " + row);
+            float oMax = 0f, nMax = 0f, oSum = 0f, nSum = 0f; foreach (var v in oldF) { oMax = Mathf.Max(oMax, v); oSum += v; } foreach (var v in newF) { nMax = Mathf.Max(nMax, v); nSum += v; }
+            Log($"dumped heap over 5 takes: OLD take fastest {oMax:0.00} m/s (mean {oSum / Mathf.Max(1, oldF.Count):0.00}); NEW take fastest {nMax:0.00} m/s (mean {nSum / Mathf.Max(1, newF.Count):0.00})");
+            Expect(newF.Count == 5 && nMax < 1f, "dumped heap, the lowest stick taken five times: nothing near it goes over 1 m/s sideways or up");
+        }
+        static float dumpFast; static string dumpRow = "";
+        static IEnumerator DumpTake(int seed, bool nw)
+        {
+            float travel0 = R.Hold.takeTravelMS; R.PassThroughOnTake = nw; if (!nw) R.Hold.takeTravelMS = 999f;
+            var cs = R.At(-6f, 21f); var heap = new List<HoldPiece>(); PutWalker(cs + Vector3.back * 2.6f); var rnd = new System.Random(seed * 7919);
+            float Rn(float a, float b2) => a + (float)rnd.NextDouble() * (b2 - a);
+            for (int k = 0; k < 13; k++)
+            {
+                string kind = k % 3 == 0 ? "dump stick" : k % 3 == 1 ? "dump branch" : "dump log";
+                float len = kind == "dump stick" ? 1.0f : kind == "dump branch" ? 1.2f : 1.0f, kg = kind == "dump stick" ? 0.5f : kind == "dump branch" ? 3f : 15f;
+                float yaw = Rn(0f, 360f) * Mathf.Deg2Rad; var dir = new Vector3(Mathf.Sin(yaw), Rn(-0.3f, 0.3f), Mathf.Cos(yaw)).normalized;
+                heap.Add(R.Lay(kind, len, kg, cs + new Vector3(Rn(-0.45f, 0.45f), 0f, Rn(-0.45f, 0.45f)), dir, 0.2f + k * 0.22f));
+            }
+            yield return SettleAll(heap, 15f);
+            HoldPiece low = null; foreach (var q in heap) if (q.Kind == "dump stick" && (!low || q.transform.position.y < low.transform.position.y)) low = q;
+            var mid = cs; var me = Flat(R.Player.transform.position); var off = Flat(me - mid); if (off.sqrMagnitude < 1e-4f) off = Vector3.back; off.Normalize();
+            var stand = mid + off * 1.4f;
+            yield return WalkTo(new Vector2(stand.x, stand.z), 0.3f, "beside the dumped heap", 20f);
+            yield return FaceFromWalker(mid); yield return AimAt(low.transform.position, 0.4f);
+            // its end with the fewest pieces near
+            float ca = 0f, cb = 0f; foreach (var o in heap) { if (o == low) continue; ca += 1f / (0.1f + Vector3.Distance(o.transform.position, low.A)); cb += 1f / (0.1f + Vector3.Distance(o.transform.position, low.B)); }
+            var at = Vector3.Lerp(low.A, low.B, cb < ca ? 0.92f : 0.08f);
+            int frozen = heap.FindAll(q => q.Frozen).Count;
+            speedOf = heap; fastSide = fastUp = fastAll = 0f; fastWho = "";
+            bool took = R.GrabAt(low, at); doing = $"heap {seed}: take the lowest stick ({(nw ? "new" : "OLD")} take)";
+            float until = Time.time + HoldRig.TakeWatchS + 0.3f; while (Time.time < until) yield return Tick();
+            speedOf = null;
+            if (seed == 1) yield return FullGrab(nw ? "18b_heap_new_take" : "18a_heap_old_take");
+            dumpFast = Mathf.Max(R.LastTakeFastMS, Mathf.Max(fastSide, fastUp));
+            dumpRow = $"heap {seed} {(nw ? "new" : "OLD")}: {heap.Count} pieces ({frozen} at rest), the stick {low.transform.position.y - R.One.Valley.Ground.SurfaceHeight(low.transform.position.x, low.transform.position.z):0.00} m up, took it {took}; fastest {dumpFast:0.00} m/s ({fastWho}; up {fastUp:0.00}); {R.LastTake}";
+            if (R.Mover.Piece) R.LetGo();
+            yield return Tick(10);
+            foreach (var q in heap) if (q) R.Remove(q);
+            R.PassThroughOnTake = true; R.Hold.takeTravelMS = travel0; yield return Tick(5);
+        }
+        // the walker put down at a spot (the take legs: an earlier leg's leftovers can block the walk there)
+        static void PutWalker(Vector3 at)
+        {
+            var cc = R.Player.Controller; at.y = R.One.Valley.Ground.SurfaceHeight(at.x, at.z) + 0.05f;
+            cc.enabled = false; R.Player.transform.position = at; cc.enabled = true;
         }
         static float MaxY(List<HoldPiece> l) { float m = float.MinValue; foreach (var q in l) m = Mathf.Max(m, q.transform.position.y); return m; }
         // the support rule's cost with n frozen pieces (small rounds in a grid off the bench): the step with nothing changed, and

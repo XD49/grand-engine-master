@@ -149,6 +149,15 @@ namespace GE.Survival.Hold
             return dir;
         }
 
+        // HOLD-FEEL 9b: the locked point (HoldRig) posed the piece itself; B takes it back from where it is now, still
+        public void Resync(Vector3 at)
+        {
+            if (!Piece) return;
+            grip = at; vel = Vector3.zero; travel = false; along = Piece.transform.InverseTransformPoint(at).y;
+            if (!float.IsNaN(HandYaw)) torchYaw = HandYaw;
+        }
+        public Vector3 TorchLine => Quaternion.Euler(-s.torchUpDeg * (1f - TorchBend), (float.IsNaN(HandYaw) ? torchYaw : HandYaw) + s.torchOutDeg * (1f - TorchBend), 0f) * Vector3.forward;
+
         public void Release(Vector3 handVel)
         {
             if (!Piece) return;

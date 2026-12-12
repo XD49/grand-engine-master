@@ -64,6 +64,12 @@ namespace GE.Survival.Hold
         public float pokePushN = 12f, pokeMaxNm = 8f;
         [Tooltip("take: the fastest a piece moves from where it lay to the hands, m/s (fast, it flings what it passes)")]
         public float takeTravelMS = 2.5f;
+        [Tooltip("locked pointing (mode B): the push a blocked stick gives what it touches, N s, never more than 1 m/s on it (one push per piece every 0.1 s; wood over dragFromKg is not pushed)")]
+        public float pointPokeNs = 3f;
+        [Tooltip("take: the taken piece passes through the wood near it for at least this long, s; only then does it collide again with each piece it has left")]
+        public float takeApartS = 1.5f;
+        [Tooltip("take: the wood near a take is pushed out of overlaps no faster than this, m/s, until it rests again (Unity's default is 10)")]
+        public float takeDepenMS = 0.5f;
         [Tooltip("a piece heavier than this is dragged at the side, not carried in front, kg")]
         public float dragFromKg = 40f;
         [Tooltip("drag: the pull at which the walk is halved, N (speed share = 1 / (1 + pull / this))")]
