@@ -30,6 +30,7 @@ namespace GE.Survival.Hold
         public readonly List<HoldPiece> Pieces = new List<HoldPiece>();
         public IHoldMover Mover => movers[moverIx];
         public PhysicsHold PhysicsMover { get; private set; }
+        public SlideHold SlideMover { get; private set; }   // HOLD-B (Coder 3)
         public bool RuleRest { get; private set; } = true;  // rest mode (b), the default since HOLD-A2
         public string LastSay = ""; float sayUntil;
 
@@ -63,7 +64,8 @@ namespace GE.Survival.Hold
         {
             if (!one) { Debug.LogError("HoldRig: needs the OneRig"); enabled = false; return; }
             PhysicsMover = new PhysicsHold(Hold);
-            movers = new IHoldMover[] { PhysicsMover, new RigidCarryStub() };
+            SlideMover = new SlideHold(Hold);
+            movers = new IHoldMover[] { PhysicsMover, SlideMover };
         }
 
         void OnDestroy() { if (one != null && one.Valley != null && one.Valley.Chunks != null) one.Valley.Chunks.Baked -= OnBaked; foreach (var m in new Object[] { wood, glow, stepMat, markMat, ghostMat }) if (m) Destroy(m); if (Player) { Player.SetLoad(this, 0f); Player.SetSpeedShare(this, 1f); } }
@@ -281,6 +283,7 @@ namespace GE.Survival.Hold
         {
             if (Mover.Piece) return false;
             PhysicsMover.HandYaw = p.Mass > Hold.dragFromKg ? float.NaN : one.Valley.Camera.Yaw;
+            SlideMover.HandYaw = PhysicsMover.HandYaw; { var sg = one.Valley.Ground as IFirmGround; SlideMover.GroundY = sg != null ? (System.Func<float, float, float>)sg.FirmHeight : one.Valley.Ground.SurfaceHeight; }
             if (!Mover.Grab(p, at)) return false;
             // a heavy piece taken within a quarter of its length from an end: the end is pinned to the hands, the rest drags
             if (Mover == PhysicsMover && p.Mass > Hold.dragFromKg && Mathf.Min(Vector3.Distance(at, p.A), Vector3.Distance(at, p.B)) < p.LengthM * 0.25f)
@@ -402,6 +405,7 @@ namespace GE.Survival.Hold
                 var held = Mover.Piece;
                 PhysicsMover.HandYaw = Dragging ? float.NaN : one.Valley.Camera.Yaw;
                 PhysicsMover.TorchBend = Mathf.Clamp01((one.Valley.Camera.Pitch - 20f) / 35f);
+                SlideMover.HandYaw = PhysicsMover.HandYaw; SlideMover.TorchBend = PhysicsMover.TorchBend;
                 if (handBody) handBody.MovePosition(h);
                 Mover.Carry(h, handVel, dt);
                 if (!Mover.Piece) { Unpin(); Physics.IgnoreCollision(held.Col, shieldCol, true); letGo.Add(held); Say($"the grip slipped off the {held.Kind}"); }
