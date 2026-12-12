@@ -136,6 +136,12 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Stand(wall.transform.position - t * 10f, wall.transform.position, 0f); yield return Frames(20);
             foreach (float pitch in new[] { 0f, 25f }) { c3.Pitch = pitch; yield return Frames(30); var fl = look.FlashLight; L($"flashlight pitch {pitch}: intensity {fl.intensity:0.0} inner {fl.innerSpotAngle:0} of {fl.spotAngle:0}"); Shot($"flash_{(pitch == 0f ? "level" : "25down")}"); }
             look.Flashlight = false; c3.Pitch = 8f;
+            // C2: open ground, looking level away from camp and wall: the tip down x the lamp strength
+            { look.Flashlight = true; var away = camp - t * 14f - side * 10f; yield return Stand(away, away - side * 20f, 0f);
+              float d0 = look.settings.flashDown, i0 = look.settings.flashIntensity;
+              foreach (var (dn, inten) in new[] { (3f, 40f), (8f, 40f), (8f, 70f), (12f, 70f) })
+              { look.settings.flashDown = dn; look.settings.flashIntensity = inten; c3.Pitch = 0f; yield return Frames(20); Shot($"open_down{dn:0}_i{inten:0}"); }
+              look.settings.flashDown = d0; look.settings.flashIntensity = i0; look.Flashlight = false; c3.Pitch = 8f; }
             // D: in the lighthouse beam, at the lamp
             var h = look.HouseLight; var baseP = h.transform.position; baseP.y = o.Valley.Ground.SurfaceHeight(baseP.x, baseP.z);
             var toCamp = Flat(camp - baseP).normalized; var beamDir = Quaternion.Euler(0f, 60f, 0f) * toCamp;

@@ -66,12 +66,12 @@ namespace GE.Survival.FireScene
             [Tooltip("Beam brightness")] public float beamGain = 0.12f;
             [Tooltip("Blowing snow in the halo and beam (0 smooth .. 1 streaky)")] [Range(0f, 1f)] public float airNoise = 0.7f;
             [Header("Test spotlights")]
-            public float flashIntensity = 40f; public float flashRange = 32f; public float flashAngle = 34f;
+            public float flashIntensity = 70f; public float flashRange = 32f; public float flashAngle = 34f;
             [Tooltip("COLD-1 fix C: inner cone as a share of the cone (low = a soft edge that fades out over most of the pool)")] [Range(0f, 1f)] public float flashInner = 0.15f;
             [Tooltip("COLD-1 fix C: a pool nearer than this, m, gets no brighter than one this far (aimed down at the feet the snow burnt white)")] public float flashFullM = 9f;
             [Tooltip("COLD-1 fix C: the lamp this far ahead of the body, m (at 0.15 its cone lit the body's own side: a white bar by the body)")] public float flashForward = 0.45f;
             [Tooltip("COLD-1 fix C: the beam in the air fades in over this many m from the lamp (from behind, its bright tip drew a white bar by the body)")] public float flashBeamNear = 1.5f;
-            [Tooltip("Flashlight pitched down from the crosshair, deg")] public float flashDown = 3f;
+            [Tooltip("Flashlight pitched down from the crosshair, deg (COLD-1: 3 put the pool ~30 m out on open ground, at the range's end: nothing showed; 8 lands it ~11 m out, beside the body)")] public float flashDown = 8f;
             [Tooltip("The torch's light held out from the body: right (camera side), forward, up, m")] public Vector3 torchOut = new Vector3(0.5f, 1.25f, 0.55f);
             public float lighthouseIntensity = 2500f; public float lighthouseRange = 90f; public float lighthouseAngle = 14f;
             [Tooltip("Lighthouse sweep, deg/s (0 = still)")] public float lighthouseSweep = 9f;
