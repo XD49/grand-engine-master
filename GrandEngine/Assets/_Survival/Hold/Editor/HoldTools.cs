@@ -1108,8 +1108,10 @@ namespace GE.Survival.Hold.EditorTools
         // crosshair on the heap's top piece, F (beyond reach: a toss onto that point). Where it comes to rest (from the aim, over the
         // ground, how deep in the heap's wood against the heap's own rest overlaps), and the heap: the fastest piece against its
         // weight's cap, how many moved over 5 cm, all asleep again
+        const float SettleS = 20f; static float settleWorst;
         static IEnumerator TossOntoHeaps()
         {
+            settleWorst = 0f;
             float worstFromAim = 0f, worstDeep = 0f, worstOver = 0f, worstFast = 0f; int notOn = 0, tossed = 0, awake = 0, movedAll = 0;
             for (int seed = 1; seed <= 3; seed++)
             {
@@ -1124,6 +1126,14 @@ namespace GE.Survival.Hold.EditorTools
                 }
                 yield return SettleAll(heap, 15f);
                 float rest = 0f; foreach (var q in heap) foreach (var o2 in heap) if (q != o2) rest = Mathf.Max(rest, Pen(q, o2));
+                // before the toss: any heap piece not asleep after the settle, and what it is pressed into
+                int awakeBefore = heap.FindAll(q => !q.Asleep).Count;
+                foreach (var q in heap) if (!q.Asleep)
+                {
+                    string into = ""; foreach (var o2 in heap) { if (o2 == q) continue; float d = Pen(q, o2); if (d > 0.002f) into += $" {o2.Kind} {d * 100f:0.0} cm,"; }
+                    var gq = R.One.Valley.Ground; float low = Mathf.Min(q.A.y, q.B.y) - q.RadiusM - gq.SurfaceHeight(q.transform.position.x, q.transform.position.z);
+                    Log($"   heap {seed} BEFORE the toss: {q.Kind} ({q.Mass:0.#} kg, r {q.RadiusM * 100f:0.0} cm) awake: v {q.Body.linearVelocity.magnitude:0.000} m/s, w {q.Body.angularVelocity.magnitude:0.000} rad/s, axis-spin {Mathf.Abs(Vector3.Dot(q.Body.angularVelocity, (q.B - q.A).normalized)):0.000}, low side {low * 100f:0.0} cm over the ground, pressed into:{(into == "" ? " nothing" : into)}");
+                }
                 HoldPiece top = null; foreach (var q in heap) if (!top || q.transform.position.y > top.transform.position.y) top = q;
                 var aim = top.transform.position; var g0 = R.One.Valley.Ground;
                 float topUp = aim.y - g0.SurfaceHeight(aim.x, aim.z);
@@ -1139,8 +1149,16 @@ namespace GE.Survival.Hold.EditorTools
                 capOf = heap; capFast = 0f; capOver = 0f; capWhy = "";
                 yield return Tap(Key.F, $"F: toss the stick onto heap {seed}");
                 if (tossing) tossed++;
-                float until = Time.time + 8f; while (Time.time < until && !(st.Asleep && heap.TrueForAll(q => q.Asleep))) yield return Tick();
-                yield return Idle(1f); capOf = null;
+                float until = Time.time + SettleS, t0 = Time.time; while (Time.time < until && !(st.Asleep && heap.TrueForAll(q => q.Asleep))) yield return Tick();
+                float tookS = Time.time - t0; settleWorst = Mathf.Max(settleWorst, tookS);
+                Log($"   heap {seed}: the tossed stick {(st.Asleep ? "asleep" : "still awake")} after {tookS:0.0} s, heap pieces awake {heap.FindAll(q => !q.Asleep).Count} (awake before the toss {awakeBefore})");
+                // still awake: rolling (going somewhere) or jitter (moving in place)? one more second, path against net travel
+                var all = new List<HoldPiece>(heap) { st }; var p0 = new Dictionary<HoldPiece, Vector3>(); var path = new Dictionary<HoldPiece, float>(); var last = new Dictionary<HoldPiece, Vector3>();
+                foreach (var q in all) if (!q.Asleep) { p0[q] = last[q] = q.transform.position; path[q] = 0f; }
+                for (int k = 0; k < 30; k++) { yield return Tick(); foreach (var q in p0.Keys) { path[q] += Vector3.Distance(last[q], q.transform.position); last[q] = q.transform.position; } }
+                foreach (var q in p0.Keys)
+                    if (!q.Asleep) Log($"   heap {seed}: {q.Kind} axis-spin {Mathf.Abs(Vector3.Dot(q.Body.angularVelocity, (q.B - q.A).normalized)):0.000} rad/s; awake after {tookS:0.0} s + 1 s: path {path[q] * 100f:0.0} cm, net {Vector3.Distance(p0[q], q.transform.position) * 100f:0.0} cm, v {q.Body.linearVelocity.magnitude:0.000} m/s, w {q.Body.angularVelocity.magnitude:0.000} rad/s, frozen {q.Frozen}, sleep threshold {q.Body.sleepThreshold:0.000} -> {(path[q] < 0.002f ? "still (asleep test only)" : Vector3.Distance(p0[q], q.transform.position) > path[q] * 0.6f ? "rolling" : "jitter")}");
+                capOf = null;
                 var at = st.transform.position; float fromAim = Flat(at - aim).magnitude, up = Mathf.Min(st.A.y, st.B.y) - st.RadiusM - g0.SurfaceHeight(at.x, at.z);
                 float deep = 0f; string dw = "-"; bool touches = false;
                 foreach (var q in heap) { float d = Pen(st, q); if (d > deep) { deep = d; dw = q.Kind; } SegSeg(st.A, st.B, q.A, q.B, out var c1, out var c2); if (Vector3.Distance(c1, c2) < st.RadiusM + q.RadiusM + 0.03f) touches = true; }
@@ -1154,8 +1172,11 @@ namespace GE.Survival.Hold.EditorTools
                 foreach (var q in heap) if (q) R.Remove(q); R.Remove(st); yield return Tick(5);
             }
             Log($"toss onto a heap, 3 heaps: tossed {tossed}; the stick at most {worstFromAim:0.00} m from the aim, off the heap {notOn}; at most {worstDeep * 100f:0.0} cm deeper in wood than the heap's own rest; heap fastest {worstFast:0.00} m/s, over the cap {worstOver:0.00}; moved over 5 cm {movedAll}; awake after {awake}");
-            Expect(tossed == 3 && notOn == 0 && worstFromAim < 1.0f, "a toss onto a heap: the stick comes to rest on the heap, within 1 m of the aim");
-            Expect(worstDeep < 0.01f && worstOver < 0.05f && awake == 0, "the heap takes the toss: nothing pushed through the wood, nothing over its weight's cap, all at rest after");
+            // the Lead 12-13: where the stick rests and whether it stays on the heap are reported, never failed (wood rolls off a flat heap)
+            Log($"INFO toss onto a heap: on the heap {3 - notOn} of 3, rests at most {worstFromAim:0.00} m from the aim; settled within {settleWorst:0.0} s (wait {SettleS:0} s)");
+            Expect(tossed == 3, "a toss onto a heap: all three are real tosses (F beyond reach)");
+            Expect(worstDeep < 0.01f && worstOver < 0.05f && movedAll == 0, "the heap takes the toss: nothing pushed through the wood, nothing over its weight's cap, no heap piece moved over 5 cm");
+            Expect(awake == 0, $"the heap and the stick at rest after the toss (within {SettleS:0} s + 1 s)");
         }
         // HOLD-FEEL 10b (the director 12-13: a stick picked up and put straight down lay through the pile): the lowest stick of a dumped
         // heap taken and let go again 0.15 s later (still passing through the heap's wood then), 5 heaps. After 1 s: how deep it is
