@@ -219,16 +219,17 @@ namespace GE.Survival.FireScene.EditorTools
             {
                 var ds = O.DaySettings.clock; float keep = day; if (night) day = DayClock.DayS(ds) + DayClock.NightS(ds) * 0.5f;
                 yield return Look(rig.CampAt + (at - rig.CampAt) * 0.5f, 4f, 28f);
-                foreach (var inst in new[] { false, true })
+                foreach (var mode in new[] { 0, 1, 2 })
                 {
-                    rig.drawInstanced = inst; yield return Frames(10);
-                    string tag = (night ? "night" : "day") + "_" + (inst ? "instanced" : "old");
-                    yield return DrawCalls($"{tag} ({rig.W.Pieces.Count} pieces, {(rig.Draw != null ? rig.Draw.Instances : 0)} instances)");
-                    yield return Shot("10_draw_" + tag);
+                    // 0 the old path, 1 instanced (only what changed drawn again), 2 instanced, everything drawn again every frame
+                    rig.drawInstanced = mode > 0; rig.rebuildAllWood = mode == 2; yield return Frames(10);
+                    string tag = (night ? "night" : "day") + "_" + (mode == 0 ? "old" : mode == 1 ? "instanced" : "instanced_all");
+                    yield return DrawCalls($"{tag} ({rig.W.Pieces.Count} pieces, {(rig.Draw != null ? rig.Draw.Instances : 0)} instances, {rig.WoodRebuilt} pieces drawn again, {(rig.Draw != null ? rig.Draw.Written : 0)} slots sent)");
+                    if (mode < 2) yield return Shot("10_draw_" + tag);
                 }
                 day = keep;
             }
-            rig.drawInstanced = true;
+            rig.drawInstanced = true; rig.rebuildAllWood = false;
         }
         static IEnumerator DrawCalls(string what)
         {

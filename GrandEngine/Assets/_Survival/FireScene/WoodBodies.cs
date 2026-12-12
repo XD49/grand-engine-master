@@ -42,6 +42,7 @@ namespace GE.Survival.FireScene
         readonly WoodFire w; readonly Func<float, float, float> floor; readonly Func<WoodPiece> dragged;
         public readonly List<WoodBody> List = new List<WoodBody>();
         readonly Dictionary<WoodPiece, WoodBody> map = new Dictionary<WoodPiece, WoodBody>();
+        readonly HashSet<WoodPiece> live = new HashSet<WoodPiece>(); // this frame's pieces (a list's Contains per body was pieces squared)
         public readonly RestRule<WoodBody> Rest;
         Scene scene; PhysicsScene phys; PhysicsMaterial mat; bool made;
         // edit-mode tests: a scene with its own physics made by the editor (CreateScene is Play only); null in the game
@@ -141,9 +142,10 @@ namespace GE.Survival.FireScene
         // once a frame (before the model's steps): bodies made for new pieces, dropped for gone ones; the hands' pieces carried
         public void Sync()
         {
+            live.Clear(); foreach (var p in w.Pieces) live.Add(p);
             for (int k = List.Count - 1; k >= 0; k--)
             {
-                var b = List[k]; if (w.Pieces.Contains(b.P)) continue;
+                var b = List[k]; if (live.Contains(b.P)) continue;
                 Rest.WakeAbove(b, $"the {b.Kind} under it burned away"); Rest.Forget(b);
                 if (b.Go) UnityEngine.Object.Destroy(b.Go); List.RemoveAt(k); map.Remove(b.P);
             }
