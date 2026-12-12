@@ -329,6 +329,8 @@ namespace GE.Survival.Hold.EditorTools
             wrongTakes = 0; Log($"bench ready: {r.Pieces.Count} pieces, mover {r.Mover.Name}, rest {(r.RuleRest ? "b (default)" : "a")}");
             if (camOnly) { camOnly = false; yield return CamRun(); recording = false; doing = ""; yield break; }
             yield return FullGrab("00_bench");
+            // HOLD-FEEL 4: the debug lines only with F3
+            if (!takeB) { yield return Tap(Key.F3, "F3: debug lines on"); yield return FullGrab("00b_bench_f3_debug"); yield return Tap(Key.F3, "F3: debug lines off"); }
 
             // 1. the light pieces: by the end (walk a circle), then by the middle and thrown with G
             var flights = new List<string>();

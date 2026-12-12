@@ -795,9 +795,13 @@ namespace GE.Survival.Hold
             GUI.color = old;
             if (label == null) label = new GUIStyle(GUI.skin.label) { fontSize = 15, richText = true };
             var held = Mover.Piece;
-            string s = $"<b>mover {Mover.Name}</b>   {(MoverOverride >= 0 ? "[Tab] debug override" : "(by weight; F3 debug, then Tab overrides)")}\nrest {(RuleRest ? "(b) physics until asleep, then a rule pose" : "(a) full physics")}   [M]      shrink resting [K]\n" +
+            // HOLD-FEEL 4 (the director asked what "shrink resting" was): the mover, rest mode, shrink and the piece counts are
+            // debug lines, shown only with F3; the player sees what the hands do and the keys for it
+            string dbg = DebugOn ? $"<b>mover {Mover.Name}</b>   {(MoverOverride >= 0 ? "[Tab] override on" : "by weight   [Tab] override")}\nrest {(RuleRest ? "(b) physics until asleep, then a rule pose" : "(a) full physics")}   [M]      shrink resting [K]\n" : "";
+            string s = dbg +
                        (held ? (Dragging ? $"dragging the {held.Kind} {held.Mass:0} kg: lifting {Mover.LiftKg:0} kg, pulling {DragN:0} N, walk x{DragWalkShare:0.00}   F let go" : $"holding the {held.Kind} {held.Mass:0.##} kg, lifting {Mover.LiftKg:0} kg   F {(HasGhost ? "set it down (ghost)" : "drop")}   G throw") : aimed ? $"F: take the {aimed.Kind} ({aimed.Mass:0.##} kg)" : "F: take what is lit (nothing in reach)") +
-                       $"\npieces {Pieces.Count}: awake {Awake}, frozen {FrozenCount}" + (Time.time < sayUntil ? "\n" + LastSay : "");
+                       (held && !Dragging ? "   wheel turn it" : "") +
+                       (DebugOn ? $"\npieces {Pieces.Count}: awake {Awake}, frozen {FrozenCount}" + (Time.time < sayUntil ? "\n" + LastSay : "") : "");
             GUI.Label(new Rect(16f, Screen.height - 120f, 900f, 110f), s, label);
         }
     }
