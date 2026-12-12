@@ -33,13 +33,15 @@ namespace GE.Survival.FireScene.EditorTools
         static bool trunkOnly;
         public static void RunTrunk() { trunkOnly = true; Run(); } // leg 10 alone (the trunk), for quick checks
         static bool snowOnly;
+        static bool stillsOnly;
+        public static void RunSnowStills() { snowOnly = true; stillsOnly = true; Run(); } // leg 12 alone: four clean side stills for the director (about 6 min)
         public static void RunSnow() { snowOnly = true; Run(); } // leg 11 alone (snow buries an untended fire: 12 cases, about 30 min)
         [MenuItem("Survival/FIRE-WOOD-1 gate (real keys)")]
         public static void Run()
         {
             if (EditorApplication.isPlaying) { Debug.LogError("WOODGATE: stop Play first"); return; }
             running = true; errors = 0; results.Clear(); msSum = msWorst = 0; msN = 0; maxPieces = 0;
-            System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, snowOnly ? "11_*.png" : "*.png")) System.IO.File.Delete(f);
+            System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, stillsOnly ? "12_*.png" : snowOnly ? "11*.png" : "*.png")) System.IO.File.Delete(f);
             editSettings = InputSystem.settings;
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(WoodFireSceneTools.ScenePath);
@@ -51,7 +53,7 @@ namespace GE.Survival.FireScene.EditorTools
         static void Log(string s) { results.Add(s); Debug.Log("WOODGATE " + s); }
         static void Done(string why)
         {
-            running = false; trunkOnly = false; snowOnly = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
+            running = false; trunkOnly = false; snowOnly = false; stillsOnly = false; director = null; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
             if (oldSettings) InputSystem.settings = oldSettings; CursorGate.Driven = false; if (hooked) Hook(false);
             Time.captureDeltaTime = 0f;
             Debug.Log($"WOODGATE done ({why}), errors {errors}\n" + string.Join("\n", results));
@@ -259,7 +261,7 @@ namespace GE.Survival.FireScene.EditorTools
             if (!grab) { grab = r.gameObject.AddComponent<WoodGateGrabber>(); grab.OnEnd = EndOfFrame; }
             yield return Ticks(10); var startSky = O.Snow.Weather.Kind; Wind(0f); yield return Ticks(5);
             if (trunkOnly) goto trunk;
-            if (snowOnly) { yield return SnowLeg(r); yield break; }
+            if (snowOnly) { yield return stillsOnly ? DirectorStills(r) : SnowLeg(r); yield break; }
             Log($"start: {startSky}, wind {r.WindMs:0.0} m/s, matches {r.Matches}, pieces {r.W.Pieces.Count}, camp {r.CampAt}, store {r.StoreAt}");
 
             // 1 + 2: light the lay; feed a twig, a branch, a log while it catches; stills on the clock
@@ -488,6 +490,43 @@ namespace GE.Survival.FireScene.EditorTools
         }
         // one run: the weather set, each site's snow reset (15 cm loose; the pit: 60 cm with a 0.5 m deep pit), its fire built, left
         // till all are out or capS; stills at 0, 5 min and the end beside each site
+        // 12: four stills the director can read: a 1.5 m wall (4 m long) in a blizzard, a campfire 0.5 m behind it and one 2 m behind
+        //     another, one in a 0.5 m pit, one in the open, at 8 min. A free camera 3 m off, three-quarter from the lee side, 1.2 m over the snow, no readout, no flakes in the air, the body hidden; the weather, the fog and the snow on the ground as they are
+        static IEnumerator DirectorStills(WoodFireRig r)
+        {
+            var snow = O.Snow; var to = snow.WindToward; var cross = new Vector3(to.y, 0f, -to.x); var t3 = new Vector3(to.x, 0f, to.y); var camp = r.CampAt;
+            Vector3 At(float c, float d) { var q = camp + cross * c + t3 * d; q.y = snow.Field.Data.SurfaceHeight(q.x, q.z); return q; }
+            foreach (var c in new[] { -10f, -24f, -36f, -44f }) Level(snow.Field.Data, At(c, 0f), cross, t3);
+            Wall(snow, At(-10f, 0f), 1.5f, 4f); Wall(snow, At(-24f, 0f), 1.5f, 4f);
+            var sites = new List<Site> { new Site { Name = "12_wall15_lee05", At = At(-10f, 0.7f) }, new Site { Name = "12_wall15_lee20", At = At(-24f, 2.2f) },
+                new Site { Name = "12_pit", At = At(-36f, 0f) }, new Site { Name = "12_open", At = At(-44f, 0f) } };
+            var looks = new[] { At(-10f, 0.35f), At(-24f, 1.1f), At(-36f, 0f), At(-44f, 0f) };
+            director = (rr, ss) => DirectorShots(rr, ss, looks, cross, t3);
+            yield return Sites(r, sites, new[] { "campfire", "campfire", "campfire", "campfire" }, WeatherKind.Blizzard, -1f, DirectorAtS + 5f, sites[2]);
+            director = null; snow.SetWeatherNow(WeatherKind.Calm); Wind(0f);
+        }
+        static System.Func<WoodFireRig, List<Site>, IEnumerator> director; const float DirectorAtS = 480f; // at 5 min the 0.5 m fire is still dying and the open one still at 1 kW: 8 min shows how each ends
+        static IEnumerator DirectorShots(WoodFireRig r, List<Site> sites, Vector3[] looks, Vector3 cross, Vector3 t3)
+        {
+            var fc = O.Valley.Camera; var cam = fc.Cam.transform; fc.enabled = false; bool dbg = r.DebugShown; r.DebugShown = false; string note = r.Note; r.Note = "";
+            var off = new List<Behaviour>(); foreach (var c in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)) if (c.enabled) { c.enabled = false; off.Add(c); }
+            var hid = new List<Renderer>(); foreach (var x in Body.GetComponentsInChildren<Renderer>()) if (x.enabled) { x.enabled = false; hid.Add(x); }
+            foreach (var ps in Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)) if (ps.gameObject.name == "Falling snow") { var pr = ps.GetComponent<ParticleSystemRenderer>(); if (pr && pr.enabled) { pr.enabled = false; hid.Add(pr); } }
+            // a thin dark stake 1.2 m tall stands on the ground the fire was built on (shots only): what shows of it is how deep the snow lies over the wood
+            var stakeMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.12f, 0.12f, 0.13f) }; var stakes = new List<GameObject>();
+            foreach (var s in sites) { var g = GameObject.CreatePrimitive(PrimitiveType.Cylinder); g.name = "gate stake"; Object.DestroyImmediate(g.GetComponent<Collider>()); g.GetComponent<Renderer>().sharedMaterial = stakeMat; g.transform.localScale = new Vector3(0.03f, 0.6f, 0.03f); g.transform.position = s.At + Vector3.up * 0.55f + Vector3.Cross(Vector3.up, t3) * 0.35f; stakes.Add(g); }
+            for (int k = 0; k < sites.Count; k++)
+            {
+                // three-quarter from the lee side (the wall end-on to the left, the drift and the fire in front), 3 m off, 1.2 m over the highest snow between
+                var s = sites[k]; var dg = O.Snow.Field.Data; var look = looks[k]; look.y = dg.SurfaceHeight(look.x, look.z); var from = look + (cross * 0.8f + t3 * 0.6f) * 3f;
+                float top = 0f; for (float u = 0f; u <= 1.001f; u += 0.1f) { var q = Vector3.Lerp(from, look, u); top = Mathf.Max(top, dg.SurfaceHeight(q.x, q.z)); } from.y = top + 1.2f;
+                cam.position = from; cam.LookAt(look + Vector3.up * 0.3f); yield return Ticks(3);
+                Log($"still {s.Name}_8min (director): {SnowOn(r, s.Mine, s.At)} | fire {(HotOf(s.Mine, r) ? "alight" : "out")}");
+                still = $"{s.Name}_8min"; while (still != null) yield return Ticks(1);
+            }
+            foreach (var g in stakes) Object.DestroyImmediate(g); Object.DestroyImmediate(stakeMat);
+            foreach (var x in hid) x.enabled = true; foreach (var c in off) c.enabled = true; fc.enabled = true; r.DebugShown = dbg; r.Note = note; yield return Ticks(2);
+        }
         static IEnumerator Sites(WoodFireRig r, List<Site> sites, string[] kinds, WeatherKind sky, float wind, float capS, Site pit, bool reset = true)
         {
             var snow = O.Snow; r.Setup(); yield return Ticks(10);
@@ -501,15 +540,15 @@ namespace GE.Survival.FireScene.EditorTools
                 s.At.y = snow.Field.Data.SurfaceHeight(s.At.x, s.At.z); s.Mine = BuildFire(r, s.At, kinds[k]); s.W0 = WaterShare(s.Mine);
             }
             float t0s = r.SceneS; Log($"run {sites[0].Name}..: {snow.Weather.Kind}, wind {r.WindMs:0} m/s, snow {r.FallCmH:0} cm/h, {sites.Count} fires");
-            yield return SiteShots(r, sites, "0min"); bool shot5 = false;
+            if (director == null) yield return SiteShots(r, sites, "0min"); bool shot5 = false;
             while (r.SceneS - t0s < capS)
             {
                 yield return Hold(Body.position + Body.forward * 3f, r.SceneS + 5f, true, false);
                 bool any = false; foreach (var s in sites) { if (s.OutS < 0f && !HotOf(s.Mine, r)) s.OutS = r.SceneS - t0s; any |= s.OutS < 0f; }
-                if (!shot5 && r.SceneS - t0s >= 300f) { shot5 = true; yield return SiteShots(r, sites, "5min"); }
+                if (!shot5 && r.SceneS - t0s >= (director != null ? DirectorAtS : 300f)) { shot5 = true; yield return director != null ? director(r, sites) : SiteShots(r, sites, "5min"); }
                 if (!any) break;
             }
-            yield return SiteShots(r, sites, "end");
+            if (director == null) yield return SiteShots(r, sites, "end");
             foreach (var s in sites)
             {
                 float kw = 0f; foreach (var p in s.Mine) if (r.W.Pieces.Contains(p)) foreach (var g in p.S) kw += g.Kw;
@@ -588,7 +627,7 @@ namespace GE.Survival.FireScene.EditorTools
         static string SnowOn(WoodFireRig r, List<WoodPiece> ps, Vector3 at)
         {
             var d = O.Snow.Field.Data; float over = 0f, cover = 0f; int n = 0, b = 0;
-            foreach (var p in ps) { if (!r.W.Pieces.Contains(p)) continue; foreach (var s in p.S) { if (s.S == SegState.Ash) continue; n++; over += Mathf.Max(0f, d.SurfaceHeight(s.At.x, s.At.z) - (s.At.y + p.R)); cover += s.Cover; if (s.Buried) b++; } }
+            foreach (var p in ps) { if (!r.W.Pieces.Contains(p)) continue; for (int i = 0; i < p.S.Length; i++) { var s = p.S[i]; if (s.S == SegState.Ash) continue; n++; over += Mathf.Max(0f, d.SurfaceHeight(s.At.x, s.At.z) - (s.At.y + WoodFire.SegR(p, i))); cover += s.Cover; if (s.Buried) b++; } }
             if (n == 0) return $"all ash, snow in the middle {O.Snow.Field.DepthAt(at.x, at.z) * 100f:0} cm";
             return $"snow over the wood {over / n * 100f:0.0} cm, in the middle {O.Snow.Field.DepthAt(at.x, at.z) * 100f:0} cm, covered {cover / n:P0}, buried {(float)b / n:P0}";
         }

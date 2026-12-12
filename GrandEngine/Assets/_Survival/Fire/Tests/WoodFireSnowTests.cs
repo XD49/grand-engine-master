@@ -49,6 +49,17 @@ namespace GE.Survival.Fire.Tests
         static void EmberAll(WoodFire f) { foreach (var p in f.Pieces) for (int i = 0; i < p.S.Length; i++) { var s = p.S[i]; if (s.S != SegState.Ash) { s.S = SegState.Ember; s.Heat = 1f; s.Kg = Mathf.Min(s.Kg, 0.12f * s.Kg0); } p.S[i] = s; } }
         static string Say(string what, Out o) => $"{what}: out {(o.OutS < 0f ? "no" : (o.OutS / 60f).ToString("0.0") + " min")}, snow at the middle {o.SnowCm:0.0} cm, buried {o.Buried:P0}, wet {o.Wet0:P0} -> {o.Wet:P0}, {o.Kw:0.0} kW";
 
+        // burnt-down embers rest lower (thinner); with no snow falling they must not read as covered (12-12: 26-34 % with no snowfall was the full radius measured)
+        [Test]
+        public void EmbersRestingThinAreNotCoveredWithNoSnowfall()
+        {
+            var f = WoodFireTests.FireOf(2, 2, 0); EmberAll(f); var snow = new FlatSnow(); f.Snow = snow; float y0 = 0.15f; for (int k = 0; k < snow.D.Length; k++) snow.D[k] = y0;
+            foreach (var p in f.Pieces) { float rv = 0f; for (int i = 0; i < p.S.Length; i++) rv = Mathf.Max(rv, WoodFire.SegR(p, i)); p.A.y = p.B.y = y0 + rv; p.Layout(); }
+            for (float t = 0f; t < 5f; t += Dt) f.Step(Dt, Vector2.right, 0f, 0f);
+            float worst = 0f; foreach (var p in f.Pieces) foreach (var s in p.S) if (s.S != SegState.Ash) worst = Mathf.Max(worst, s.Cover);
+            Assert.Less(worst, 0.05f, $"an ember lying on the snow reads {worst:P0} covered");
+        }
+
         [Test]
         public void AStrongFireMeltsTheSnowEmbersAreBuriedOutAndWet()
         {

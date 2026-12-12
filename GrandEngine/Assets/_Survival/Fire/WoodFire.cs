@@ -289,17 +289,19 @@ namespace GE.Survival.Fire
         // FIRE step 4: the snow on the fire. The one grid piles up round and over the wood as it falls and drifts; each hot segment
         // melts the snow at its place with the share of its output that goes down (all of it once the snow covers it), and a covered
         // one soaks up part of what it melts. Cover = how far the snow surface stands up its side; over its top it is buried
+        // the radius a segment has left (burnt wood thins; the rig rests and draws pieces at this, so the snow must measure it too)
+        public static float SegR(WoodPiece p, int i) { var s = p.S[i]; return p.R * Mathf.Sqrt(Mathf.Clamp(s.Kg0 > 0f ? s.Kg / s.Kg0 : 0f, 0.2f, 1f)); }
         void SnowCover(float dt)
         {
             var s = Set; snowAcc += dt; bool write = snowAcc >= s.snowEveryS; if (write) snowAcc = 0f;
             foreach (var p in Pieces)
             {
                 if (p.Held) { for (int i = 0; i < p.S.Length; i++) { var h = p.S[i]; h.Cover = 0f; h.Buried = false; p.S[i] = h; } continue; }
-                float d = 2f * p.R, r = Mathf.Max(s.meltRadiusM, p.R + 0.1f), area = Mathf.PI * r * r;
+                float r = Mathf.Max(s.meltRadiusM, p.R + 0.1f), area = Mathf.PI * r * r;
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     var g = p.S[i]; if (g.S == SegState.Ash) continue;
-                    var xz = new Vector2(g.At.x, g.At.z); float c = Snow.SurfaceAt(xz) - (g.At.y - p.R);
+                    float rs = SegR(p, i), d = 2f * rs; var xz = new Vector2(g.At.x, g.At.z); float c = Snow.SurfaceAt(xz) - (g.At.y - rs);
                     g.Cover = Mathf.Clamp01(c / d); g.Buried = c >= d + s.buryOverM;
                     if (g.Kw > 0f)
                     {
