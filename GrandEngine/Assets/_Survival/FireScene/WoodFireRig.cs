@@ -86,7 +86,7 @@ namespace GE.Survival.FireScene
             bound = one.Valley.Ground; rng = new System.Random(12);
             for (int k = root.childCount - 1; k >= 0; k--) Destroy(root.GetChild(k).gameObject);
             shown.Clear(); views.Clear(); Hands.Clear(); PlacedAt.Clear(); CaughtAfter.Clear(); Dragged = null;
-            W = new WoodFire(Fire); Matches = startMatches; SceneS = 0f;
+            W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; Matches = startMatches; SceneS = 0f;
             var ds = one.DaySettings.clock; one.Clock.Set(DayClock.DayS(ds) * 0.25f); // mid-morning: the stills read in daylight
             Snow.SetWeatherNow(WeatherKind.Calm); Snow.Weather.WindAdd = windStartMs;
 
