@@ -5,8 +5,10 @@ using UnityEngine;
 namespace GE.Survival.FireScene
 {
     // FIRE2-REST (the Lead 12-12): a piece's middle rising over 2 cm above the lowest it has been, classed.
-    //   TIP: one end went down (over 5 mm) while it rose: something levered it (wood under one end burned or slid away). Real wood.
-    //   POP: both ends stayed or went up: nothing levered it (pushed out of another piece, bounced). A pop over 3 cm is a FAIL.
+    //   (the Lead 12-12, second classing) POP: BOTH ends went up over 5 mm: the whole piece lifted, nothing levered it (pushed out
+    //   of another piece, bounced). A pop over 3 cm is a FAIL.
+    //   TIP: any other rise: an end stayed within 5 mm (or went down) while the other rose: a lever. Real wood, passes.
+    //   OldPops: the first classing's count (no end went down over 5 mm), kept as a number.
     // Shared by the gate (Fire2RestGate) and the headless crib (CribProbeTests).
     public sealed class RiseWatch
     {
@@ -14,7 +16,7 @@ namespace GE.Survival.FireScene
         struct Low { public float Mid; public Vector3 A, B; }
         readonly Dictionary<WoodPiece, Low> low = new Dictionary<WoodPiece, Low>();
         readonly HashSet<WoodPiece> popped = new HashSet<WoodPiece>();
-        public int Tips, Pops; public float TipMax, PopMax; public string PopWho = "";
+        public int Tips, Pops, OldPops; public float TipMax, PopMax, OldPopMax; public string PopWho = "";
         public readonly List<string> PopEvents = new List<string>();
         public System.Func<WoodPiece, string> Context;   // what a pop's line adds (a gate: the piece's last wakes)
 
@@ -26,12 +28,13 @@ namespace GE.Survival.FireScene
             if (y < l.Mid) { low[p] = new Low { Mid = y, A = p.A, B = p.B }; return; }
             float up = y - l.Mid; if (up <= RiseM) return;
             float dA = p.A.y - l.A.y, dB = p.B.y - l.B.y;
-            if (Mathf.Min(dA, dB) < -LeverM) { Tips++; TipMax = Mathf.Max(TipMax, up); return; }
+            if (Mathf.Min(dA, dB) >= -LeverM) { OldPops++; OldPopMax = Mathf.Max(OldPopMax, up); }
+            if (Mathf.Min(dA, dB) <= LeverM) { Tips++; TipMax = Mathf.Max(TipMax, up); return; }
             Pops++;
             if (up > PopMax) { PopMax = up; PopWho = $"{p.Kind} {p.Id} at {tMin:0.0} min"; }
             if (popped.Add(p)) PopEvents.Add($"{p.Kind} {p.Id} at {tMin:0.0} min: up {up:0.000} m, ends {dA:+0.000;-0.000} / {dB:+0.000;-0.000} m" + (Context != null ? $" [last wakes: {Context(p)}]" : ""));
         }
         public bool Fail => PopMax > PopFailM;
-        public string Line => $"rises over 2 cm: tips {Tips} (most {TipMax:0.000} m), pops {Pops} (most {PopMax:0.000} m {PopWho})" + (PopEvents.Count > 0 ? "; popped: " + string.Join("; ", PopEvents) : "");
+        public string Line => $"rises over 2 cm: tips {Tips} (most {TipMax:0.000} m), pops (both ends up) {Pops} (most {PopMax:0.000} m {PopWho}); first classing's pops {OldPops} (most {OldPopMax:0.000} m)" + (PopEvents.Count > 0 ? "; popped: " + string.Join("; ", PopEvents) : "");
     }
 }

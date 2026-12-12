@@ -110,7 +110,7 @@ namespace GE.Survival.FireScene.EditorTools
             var o = O; rig = R; if (!o || !o.Ready || !rig || !rig.Ready) { Log("scene not ready"); yield break; }
             var ds = o.DaySettings.clock; night = DayClock.DayS(ds) + DayClock.NightS(ds) * 0.5f;
             Log("short A/B: calm, inside the stand; scene time 1/30 s a frame (a wood step each 3 frames); 60 frames cold, 30 burning, 2 min cap a leg");
-            if (wakeOnly) { wakeOnly = false; wakeLegs = true; passOld = false; yield return ShortForest(10, 10); yield return ShortForest(25, 20); yield return ShortForest(10, 50, true); wakeLegs = false; rig.Setup(); rig.W.OldPass = false; yield break; }
+            if (wakeOnly) { wakeOnly = false; wakeLegs = true; passOld = false; yield return ShortForest(10, 10); yield return ShortForest(25, 20); yield return ShortForest(10, 50, true); yield return MassDrop(25, 20); wakeLegs = false; rig.Setup(); rig.W.OldPass = false; yield break; }
             foreach (bool old in new[] { true, false })
             {
                 passOld = old;
@@ -122,12 +122,16 @@ namespace GE.Survival.FireScene.EditorTools
             passOld = false;
             yield return ShortForest(5, 20, true);
             yield return ShortForest(10, 50, true);
+            // the Lead 12-12: the forest legs above lay their trunks frozen at rest (world-gen's way); this one drops 500 at once
+            yield return MassDrop(25, 20);
             passOld = false; rig.Setup(); rig.W.OldPass = false;
         }
         static bool passOld;
 
         // rows: trunks all along x, 8 m apart end to end (1 m gap) and 2 m apart side by side (1.6 m gap): none crosses or touches
-        static IEnumerator ShortForest(int nx, int nz, bool rows = false)
+        static IEnumerator ShortForest(int nx, int nz, bool rows = false) => Lay(nx, nz, rows, false, null);
+        // the trunks laid: frozen where they rest (RestY stacks a crossed one on those laid before it), or dropped awake (drop)
+        static IEnumerator Lay(int nx, int nz, bool rows, bool drop, List<WoodPiece> laid)
         {
             rig.Setup(); rig.W.OldPass = passOld; Weather(WeatherKind.Calm); stand = null; yield return Frames(5);
             var o = O; var gd = o.Valley.Ground; var mid = new Vector3(gd.Origin.x + gd.SizeX * 0.5f, 0f, gd.Origin.y + gd.SizeZ * 0.5f);
@@ -137,11 +141,12 @@ namespace GE.Survival.FireScene.EditorTools
             {
                 var at = x0 + new Vector3(i * sx, 0f, j * sz); if (!gd.Contains(at.x, at.z)) continue; at = Ground(at);
                 var dir = rows ? Vector3.right : Quaternion.Euler(0f, 30f + 47f * (i + j * nx), 0f) * Vector3.forward;
-                var p = rig.W.MakeOf("trunk", 40f, 7f, 0.1f, at - dir * 3.5f, at + dir * 3.5f); rig.W.Pieces.Add(p); rig.PlaceAt(p, at, dir); trunks.Add(p);
+                var p = rig.W.MakeOf("trunk", 40f, 7f, 0.1f, at - dir * 3.5f, at + dir * 3.5f); rig.W.Pieces.Add(p); rig.PlaceAt(p, at, dir, drop); trunks.Add(p);
             }
-            string tag = $"forest{nx * nz}{(rows ? "_rows" : "")}_{(passOld ? "old" : "grid")}";
-            Log($"{tag}: {trunks.Count} trunks {(rows ? "parallel, none touching" : "crossing")}, wood pass {(passOld ? "OLD (all pairs)" : "GRID")}");
             var inside = Ground(mid + new Vector3(2f, 0f, 2f)); o.Move.Place(inside, 90f); o.Valley.Camera.Yaw = 90f; o.Valley.Camera.Pitch = 6f;
+            if (laid != null) { laid.AddRange(trunks); yield break; }
+            string tag = $"forest{nx * nz}{(rows ? "_rows" : "")}_{(passOld ? "old" : "grid")}";
+            Log($"{tag}: {trunks.Count} trunks {(rows ? "parallel, none touching" : "crossing")}, laid frozen at rest, wood pass {(passOld ? "OLD (all pairs)" : "GRID")}");
             Time.captureDeltaTime = 1f / 30f; yield return Frames(8);
             yield return ShortMeasure(tag + "_inside_cold", 60);
             // never-sleeps step 0 (Coder 4, the Lead 12-12): 30 scene-s more, a line every 5 s: bodies awake, wakes by reason, the
@@ -192,7 +197,29 @@ namespace GE.Survival.FireScene.EditorTools
             int fires = 0; float kw = 0f; foreach (var g in rig.W.Groups) if (!g.Held && g.Kw > 0f) { fires++; kw += g.Kw; }
             Log($"time {name} ({dts.Count} frames, {steps} wood steps): frame {avg:0.00} ms (p50 {dts[dts.Count / 2]:0.00}, p95 {dts[(int)(dts.Count * 0.95)]:0.00}) | main {R(0, 1e-6, "0.00")} render thread {R(1, 1e-6, "0.00")} ms | draw calls {R(2, 1, "0")}" +
                 $" | wood step {stepAvg:0.00} ms a step = prep {P(0)} + heat {P(1)} + burn {P(2)} + groups {P(3)} | scripts Update {upd:0.00} ms a frame, of it the wood {woodPerFrame:0.00}, the rest (Settle, ShowWood, views) {Mathf.Max(0f, (float)(upd - woodPerFrame)):0.00}" +
-                $" | fires {fires} ({kw:0} kW), pieces {rig.W.Pieces.Count}");
+                $" | fires {fires} ({kw:0} kW), pieces {rig.W.Pieces.Count}, awake {(rig.Bodies != null ? rig.Bodies.AwakeN : 0)}");
+        }
+
+        // MASS DROP (the Lead 12-12): nx*nz crossed trunks dropped awake at once: the settle spike (frame ms p50/p95 until none is
+        // awake, the seconds of scene time that took, awake every second); capped at 30 scene-s
+        static IEnumerator MassDrop(int nx, int nz)
+        {
+            passOld = false; var trunks = new List<WoodPiece>(); yield return Lay(nx, nz, false, true, trunks);
+            string tag = $"massdrop{nx * nz}"; Log($"{tag}: {trunks.Count} trunks crossing, dropped awake at once (PlaceAt settle), grid pass");
+            Time.captureDeltaTime = 1f / 30f; yield return null;
+            var dts = new List<double>(); double last = Time.realtimeSinceStartupAsDouble; float t0 = rig.SceneS, nextSec = 1f; string perSec = "";
+            while (rig.SceneS - t0 < 30f)
+            {
+                Keep(); yield return null; double now = Time.realtimeSinceStartupAsDouble; dts.Add((now - last) * 1000.0); last = now;
+                int aw = rig.Bodies != null ? rig.Bodies.AwakeN : 0;
+                if (rig.SceneS - t0 >= nextSec) { perSec += $" {nextSec:0}s:{aw}"; nextSec += 1f; }
+                if (aw == 0 && rig.SceneS - t0 > 0.5f) break;
+            }
+            float took = rig.SceneS - t0; int left = rig.Bodies != null ? rig.Bodies.AwakeN : 0;
+            var sorted = new List<double>(dts); sorted.Sort(); double avg = 0; foreach (var d in dts) avg += d; avg /= Mathf.Max(1, dts.Count);
+            Log($"time {tag}_settle ({dts.Count} frames): frame {avg:0.00} ms (p50 {sorted[sorted.Count / 2]:0.00}, p95 {sorted[(int)(sorted.Count * 0.95)]:0.00}, worst {sorted[sorted.Count - 1]:0.00})" +
+                $" | {(left == 0 ? $"0 awake after {took:0.0} scene-s" : $"still {left} awake after {took:0.0} scene-s (cap)")} | awake each second:{perSec}");
+            yield return ShortMeasure(tag + "_after_settle", 30);
         }
 
         static void Weather(WeatherKind w) { var o = O; o.Snow.SetWeatherNow(w); o.Snow.Weather.WindAdd = 0f; }

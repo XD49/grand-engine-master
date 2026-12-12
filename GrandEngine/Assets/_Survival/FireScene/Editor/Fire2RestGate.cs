@@ -14,7 +14,7 @@ namespace GE.Survival.FireScene.EditorTools
     //   1 crib: 8 tinder pieces + 6 layers of logs + 5 of branches (30), each put down by PlaceAt (drops, settles, freezes); lit; burned
     //     until it is down (or 45 scene-min). A row every 60 scene-s: pieces, awake, woken, the worst float, the most any piece rose,
     //     what each rests on (cold wood / burning or charred wood / ground), ms a physics step. Rises over 2 cm after the crib
-    //     settled are classed (RiseWatch): TIP (an end went down: levered, real wood) passes; FAIL on a POP over 3 cm. Settled pieces
+    //     settled are classed (RiseWatch): TIP (an end stayed or went down: levered, real wood) passes; FAIL on a POP (both ends up) over 3 cm. Settled pieces
     //     inside each other: a logged number (a burning pile hides it), FAIL only over 6 cm (a guard). Stills from the side (low,
     //     2 m off, the body behind the camera): built, 1, 3, 8 min, end.
     //   1b floating log (the director's): a small pile lit, a log put on it after 1 min: it must rest on wood (never over 2 cm above
@@ -182,7 +182,7 @@ namespace GE.Survival.FireScene.EditorTools
                 Time.captureDeltaTime = 1f / 30f;
                 int left = 0, burning = 0; foreach (var p in crib) if (rig.W.Pieces.Contains(p)) { left++; if (p.AnyBurning) burning++; }
                 Row(crib, rig.SceneS - start, Mathf.Max(rw.TipMax, rw.PopMax), burning);
-                Log($"        wakes this minute: {ww.Window()}; snow top under the crib {O.Valley.Ground.SurfaceHeight(at.x, at.z) - snow0:+0.000;-0.000} m since lit; pops so far {rw.Pops}");
+                Log($"        wakes this minute: {ww.Window()}; snow top under the crib {O.Valley.Ground.SurfaceHeight(at.x, at.z) - snow0:+0.000;-0.000} m since lit; pops so far {rw.Pops} (first classing {rw.OldPops})");
                 if (shot < shots.Length && rig.SceneS - start >= shots[shot] * 60f) { yield return SideLook(at); yield return Shot($"0{shot + 2}_crib_{shots[shot]:0}min"); SideCam(false); shot++; }
                 if (left == 0 || (burning == 0 && rig.SceneS - start > 120f && !AnyHot(crib))) break;
             }
@@ -190,7 +190,7 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"crib: {rw.Line}");
             Log($"crib: wakes in all {ww.Total} (the per-minute rows above say by what)"); ww.Detach();
             Log($"crib: settled pieces inside each other most {inside:0.000} m ({insideWho}); while awake most {insideAny:0.000} m; ms a physics step avg {rig.Bodies.MsSum / Mathf.Max(1, rig.Bodies.MsN):0.000} worst {rig.Bodies.MsMax:0.000} over {rig.Bodies.MsN} steps; shrunk {rig.Bodies.Shrunk}, floor hits {rig.Bodies.FloorHits}, lifted {rig.Bodies.Rest.Lifted}; last wake: {rig.Bodies.Rest.LastWakeWhy}");
-            Log($"crib rise: {(rw.Fail ? "FAIL" : "PASS")} (no pop over 3 cm; tips pass; pops {rw.Pops}, most {rw.PopMax:0.000} m {rw.PopWho})");
+            Log($"crib rise: {(rw.Fail ? "FAIL" : "PASS")} (no pop over 3 cm, a pop = both ends up; tips pass: tips {rw.Tips}, most {rw.TipMax:0.000} m; pops {rw.Pops}, most {rw.PopMax:0.000} m {rw.PopWho}; first classing's pops {rw.OldPops}, most {rw.OldPopMax:0.000} m)");
             Log($"crib inside: {(inside > 0.06f ? "FAIL" : "logged")} {inside:0.000} m settled ({insideWho}) (guard: FAIL only over 6 cm)");
             yield return SideLook(at); yield return Shot("05_crib_end"); SideCam(false);
             yield return DrawCalls("crib end");
