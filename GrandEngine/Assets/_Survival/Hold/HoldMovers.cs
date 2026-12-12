@@ -64,8 +64,15 @@ namespace GE.Survival.Hold
         public float pokePushN = 12f, pokeMaxNm = 8f;
         [Tooltip("take: the fastest a piece moves from where it lay to the hands, m/s (fast, it flings what it passes)")]
         public float takeTravelMS = 2.5f;
-        [Tooltip("locked pointing (mode B): the push a blocked stick gives what it touches, N s, never more than 1 m/s on it (one push per piece every 0.1 s; wood over dragFromKg is not pushed)")]
-        public float pointPokeNs = 3f;
+        // HOLD-FEEL 9c (the director 12-12: the nudge from weight): on contact the touched piece gets the held piece's momentum at
+        // the contact (its mass x the contact point's speed along the push), at the contact point, capped; while the player keeps
+        // pushing, a steady lean capped at an arm's force. Neither may take the touched piece past pointMaxPushMS
+        [Tooltip("locked pointing (mode B): the most one contact's knock can be, N s (held mass x contact speed, capped)")]
+        public float pointImpulseCapNs = 2f;
+        [Tooltip("locked pointing (mode B): the steady lean while the player keeps pushing against a piece, N (an arm)")]
+        public float pointLeanN = 150f;
+        [Tooltip("locked pointing (mode B): the fastest the knock or the lean may move the touched piece, m/s")]
+        public float pointMaxPushMS = 1f;
         [Tooltip("take: the taken piece passes through the wood near it for at least this long, s; only then does it collide again with each piece it has left")]
         public float takeApartS = 1.5f;
         [Tooltip("take: the wood near a take is pushed out of overlaps no faster than this, m/s, until it rests again (Unity's default is 10)")]

@@ -737,16 +737,37 @@ namespace GE.Survival.Hold
         // HOLD-FEEL 9b (the director 12-12: pointing "still not stiff enough, find another solution"): mode B. While the right mouse
         // is held the stick is LOCKED to the aim: kinematic, its pose set from the hands and the crosshair every step, no lag. Contact
         // by rule, not by force: the move is swept in small steps from the pose it has; a step that would push it deeper into
-        // anything stops it there (at the contact), and a piece of wood it meets gets one capped push (Hold.pointPokeNs, at most
+        // anything stops it there (at the contact), and a piece of wood it meets gets a knock + a lean from weight (HOLD-FEEL 9c, at most
         // every 0.2 s; wood over dragFromKg none). Let go, it swings back to the torch line the same swept way, then B carries it
         public bool PointLocked = true;
         // while locked the held stick is a trigger: no physics contact (a kinematic body pressed into wood flings it at Unity's
         // depenetration speed); the sweep below is all the contact it has
         bool lockOn; HoldPiece lockPiece; public float LockErrDeg { get; private set; }
-        void EndLock(HoldPiece p) { if (lockPiece) lockPiece.Col.isTrigger = false; lockOn = false; lockPiece = null; if (p) p.Col.isTrigger = false; }
+        // back to a solid stick: wood that slid into it while it was a trigger is kept apart until clear (no depenetration fling)
+        void EndLock(HoldPiece p)
+        {
+            foreach (var x in new[] { lockPiece, p })
+            {
+                if (!x || !x.Col.isTrigger) continue;
+                float half = x.LengthM * 0.5f; var ax = x.transform.up;
+                int n = Physics.OverlapCapsuleNonAlloc(x.transform.position - ax * half, x.transform.position + ax * half, x.RadiusM + 0.01f, pokeHits, ~0, QueryTriggerInteraction.Ignore);
+                for (int k = 0; k < n; k++)
+                {
+                    var q = pokeHits[k].GetComponentInParent<HoldPiece>();
+                    if (!q || q == x || apart.Contains((x, q))) continue;
+                    Physics.IgnoreCollision(x.Col, q.Col, true); apart.Add((x, q)); LockKeptApart++;
+                }
+                x.Col.isTrigger = false;
+            }
+            lockOn = false; lockPiece = null;
+        }
+        public int LockKeptApart { get; private set; }
+        readonly Dictionary<HoldPiece, int> leanStep = new Dictionary<HoldPiece, int>();
         public float PointErrDeg => lockOn ? LockErrDeg : PhysicsMover.TorchErrDeg;
         public int LockBlocked { get; private set; }
         public int LockPokes { get; private set; }
+        public int LeanSteps { get; private set; }
+        public float LastKnockNs { get; private set; }
         readonly Dictionary<HoldPiece, float> lockPokedAt = new Dictionary<HoldPiece, float>();
         void LockStep(HoldPiece p, Vector3 h, float dt)
         {
@@ -777,7 +798,7 @@ namespace GE.Survival.Hold
             for (int k = 1; k <= n; k++)
             {
                 float t = k / (float)n; var sp = Vector3.Lerp(cp, tp, t); var sr = Quaternion.Slerp(cr, tr, t);
-                if (Deeper(p, cp, cr, sp, sr, okP)) { blocked = true; break; }
+                if (Deeper(p, okP, okR, sp, sr, dt / n)) { blocked = true; break; }
                 okP = sp; okR = sr;
             }
             if (blocked) LockBlocked++;
@@ -791,7 +812,7 @@ namespace GE.Survival.Hold
         }
         // would the piece at (sp, sr) sit deeper in anything than it does now? (the pairs kept apart after a take do not count);
         // a piece of wood met is pushed once (capped)
-        bool Deeper(HoldPiece p, Vector3 cp, Quaternion cr, Vector3 sp, Quaternion sr, Vector3 okP)
+        bool Deeper(HoldPiece p, Vector3 cp, Quaternion cr, Vector3 sp, Quaternion sr, float stepDt)
         {
             float half = p.LengthM * 0.5f; var ax = sr * Vector3.up;
             int n = Physics.OverlapCapsuleNonAlloc(sp - ax * half, sp + ax * half, p.RadiusM, pokeHits, ~0, QueryTriggerInteraction.Ignore);
@@ -806,14 +827,28 @@ namespace GE.Survival.Hold
                 // blocked: deeper than 3 mm and not coming out (no creep: the 3 mm do not add up step by step)
                 if (dS <= 0.003f || dS < d0 - 0.0005f) continue;
                 deeper = true;
-                if (q && q.Mass <= Hold.dragFromKg && (!lockPokedAt.TryGetValue(q, out var at) || Time.time - at > 0.1f))
+                // the contact point (on the held piece's axis, nearest the other piece) and its speed over this sub-step
+                var push = -dirS; var axA = sp - ax * half; var axB = sp + ax * half;
+                SegSeg(axA, axB, q.A, q.B, out var onHeld, out _);
+                var local = Quaternion.Inverse(sr) * (onHeld - sp); var was = cp + cr * local;
+                float vAlong = Mathf.Max(0f, Vector3.Dot((onHeld - was) / Mathf.Max(1e-4f, stepDt), push));
+                if (leanStep.TryGetValue(q, out var ls) && ls == Mathf.RoundToInt(Time.fixedTime / Time.fixedDeltaTime)) continue;
+                leanStep[q] = Mathf.RoundToInt(Time.fixedTime / Time.fixedDeltaTime);
+                bool fresh = !lockPokedAt.TryGetValue(q, out var at) || Time.time - at > Time.fixedDeltaTime * 1.5f;
+                lockPokedAt[q] = Time.time;
+                if (q.Frozen) { gliding.Remove(q); q.Thaw(); PokedWoken++; Watch(q); }
+                q.ReleasedAt = Time.time;
+                // room left before the touched piece goes past pointMaxPushMS along the push
+                float room = Mathf.Max(0f, Hold.pointMaxPushMS - Vector3.Dot(q.Body.linearVelocity, push)) * q.Mass;
+                var hitAt = onHeld + push * p.RadiusM;
+                if (fresh)
                 {
-                    lockPokedAt[q] = Time.time; LockPokes++;
-                    if (q.Frozen) { gliding.Remove(q); q.Thaw(); PokedWoken++; Watch(q); }
-                    q.ReleasedAt = Time.time;
-                    var push = -dirS; float ns = Mathf.Min(Hold.pointPokeNs, q.Mass * 1f);
-                    q.Body.AddForce(push * ns, ForceMode.Impulse);
+                    float j = Mathf.Min(p.Mass * vAlong, Mathf.Min(Hold.pointImpulseCapNs, room));
+                    if (j > 0f) { q.Body.AddForceAtPosition(push * j, hitAt, ForceMode.Impulse); LockPokes++; LastKnockNs = j; room -= j; }
                 }
+                // still pushing against it: the lean, an arm's force at most, and never past the speed cap
+                float lean = Mathf.Min(Hold.pointLeanN, room / Mathf.Max(1e-4f, Time.fixedDeltaTime));
+                if (lean > 0f) { q.Body.AddForceAtPosition(push * lean, hitAt, ForceMode.Force); LeanSteps++; }
             }
             return deeper;
         }
