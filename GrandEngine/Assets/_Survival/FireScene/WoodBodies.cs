@@ -36,7 +36,11 @@ namespace GE.Survival.FireScene
 
     public sealed class WoodBodies
     {
-        public const float DropM = 0.03f;          // a piece put down drops from this far above its rest
+        public const float DropM = 0.03f;
+        // the wake cascade (the Lead 12-12, tried): a strict one (1 cm touch, an end moved 8 mm) woke only ~15% fewer pieces in the
+        // crib (it does stand on its tinder: pieces really move) and left pieces hanging up to 10 cm (old rule: 3.4 cm); 5 seeds each.
+        // Kept the old reach until a better one is proven; CribProbeTests switches it per run
+        public static float TouchM = 0.04f, MovedM = 0.01f; public static bool ByEnds = false;          // a piece put down drops from this far above its rest
         public const float QuietMs = 0.04f, QuietRad = 0.4f, QuietHoldS = 0.4f, CreepS = 8f;
         // split and branchy wood is not round: it barely rolls about its own length (a round, a sawn disc, rolls more); kept per step
         public const float RollKeep = 0.2f, RoundRollKeep = 0.9f;
@@ -71,7 +75,7 @@ namespace GE.Survival.FireScene
         public WoodBodies(WoodFire w, Func<float, float, float> floor, Func<WoodPiece> dragged)
         {
             this.w = w; this.floor = floor; this.dragged = dragged;
-            Rest = new RestRule<WoodBody>(List, floor) { Bury = true };
+            Rest = new RestRule<WoodBody>(List, floor) { Bury = true, TouchM = TouchM, MovedM = MovedM, ByEnds = ByEnds };
         }
         void Make()
         {

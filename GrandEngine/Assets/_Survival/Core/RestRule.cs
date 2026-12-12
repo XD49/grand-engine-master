@@ -42,7 +42,11 @@ namespace GE.Survival.Core
         public RestRule(IList<T> pieces, Func<float, float, float> floor) { this.pieces = pieces; Floor = floor; }
 
         readonly Dictionary<T, float[]> restGaps = new Dictionary<T, float[]>();
-        readonly Dictionary<T, Vector3> watching = new Dictionary<T, Vector3>();
+        readonly Dictionary<T, (Vector3 a, Vector3 b)> watching = new Dictionary<T, (Vector3 a, Vector3 b)>();
+        // the cascade (Fire2, the Lead 12-12, the support rule read strictly): a change wakes only what touches the changed piece
+        // (gap under TouchM); a woken piece wakes what rests on it only once either end has moved MovedM (a tilt counts too).
+        // The bench keeps the old reach (4 cm, the centre moved 1 cm)
+        public float TouchM = 0.04f, MovedM = 0.01f; public bool ByEnds;
         readonly List<T> watchDone = new List<T>();
         bool boxDirty; float bx0, bz0, bx1, bz1;
         public int Woken { get; private set; }
@@ -54,6 +58,7 @@ namespace GE.Survival.Core
         public float Ms { get; private set; }
         public float MsMax { get; set; }
         public string LastWakeWhy { get; private set; } = "";
+        public List<string> WakeLog;   // a test's trace of every wake (null: none kept)
         public int Records => restGaps.Count;
         readonly System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
 
@@ -122,21 +127,24 @@ namespace GE.Survival.Core
                 foreach (var kv in watching)
                 {
                     var m = kv.Key; if (m == null || m.Held || m.Frozen) { watchDone.Add(m); continue; }
-                    if (Vector3.Distance(m.Pos, kv.Value) > 0.01f) watchDone.Add(m);
+                    bool moved = ByEnds ? Vector3.Distance(m.A, kv.Value.a) > MovedM || Vector3.Distance(m.B, kv.Value.b) > MovedM
+                                        : Vector3.Distance(m.Pos, (kv.Value.a + kv.Value.b) * 0.5f) > MovedM;
+                    if (moved) watchDone.Add(m);
                 }
                 foreach (var m in watchDone)
                 {
                     if (m == null || m.Held || m.Frozen) { watching.Remove(m); continue; }
-                    WakeAbove(m, $"the {m.Kind} under it moved"); watching[m] = m.Pos;
+                    WakeAbove(m, $"the {m.Kind}@{m.Pos.y:0.000} under it moved"); watching[m] = (m.A, m.B);
                 }
             }
             sw.Stop(); Ms = (float)sw.Elapsed.TotalMilliseconds; MsMax = Mathf.Max(MsMax, Ms);
         }
 
-        public void Watch(T p) { if (p != null) watching[p] = p.Pos; }
+        public void Watch(T p) { if (p != null) watching[p] = (p.A, p.B); }
         public void Wake(T p, string why)
         {
             restGaps.Remove(p); OnWake?.Invoke(p); p.Settle(); Watch(p); Woken++; LastWakeWhy = $"{p.Kind}: {why}";
+            WakeLog?.Add($"{p.Kind}@{p.Pos.y:0.000}: {why}");
         }
         // the frozen pieces resting on this one (touching it, their centre not below its centre) wake
         public void WakeAbove(T m, string why, List<T> woke = null)
@@ -147,7 +155,7 @@ namespace GE.Survival.Core
                 var q = pieces[n];
                 if (q == null || q == m || !q.Frozen || q.Held || q.Pos.y < my - 0.01f) continue;
                 SegSeg(ma, mb, q.A, q.B, out var x, out var y);
-                if ((x - y).magnitude < mr + q.RadiusM + 0.04f && y.y >= x.y - 0.01f) { Wake(q, why); woke?.Add(q); }
+                if ((x - y).magnitude < mr + q.RadiusM + TouchM && y.y >= x.y - 0.01f) { Wake(q, why); woke?.Add(q); }
             }
         }
         // a piece gone (taken away, burned to nothing, removed)
