@@ -12,9 +12,10 @@ namespace GE.Survival.Fire.Tests
         static void Run(ForestStand f, float wind, float minutes, float fall = 0f) { for (float t = 0f; t < minutes * 60f; t += Tick) f.Tick(Tick, East, wind, fall); }
         static string Min(float s) => s < 0f ? "never" : (s / 60f).ToString("0.0") + " min";
 
-        // a 90 kW ground fire (the 20-piece pile) 3 m upwind of one dry dead tree: the ladder over the wind
+        // a 90 kW ground fire (the 20-piece pile) 3 m upwind of one dry dead tree: the ladder over the wind. EMBER-1 (director 12-12):
+        // a sensible big fire never lights the tree, even in a blizzard; only an unreasonably big one (300 kW, P 1200 at 15 m/s) does
         [Test]
-        public void TheLadderAPileLightsATreeDownwindOnlyInWind()
+        public void TheLadderOnlyAnUnreasonablyBigFireLightsATreeInWind()
         {
             string msg = ""; float[] winds = { 0f, 5f, 10f, 15f }; var caught = new float[4];
             for (int k = 0; k < 4; k++)
@@ -24,7 +25,10 @@ namespace GE.Survival.Fire.Tests
                 msg += $"{winds[k]:0} m/s: P {90f * (1f + winds[k] / 5f):0}, tree caught {Min(caught[k])}, {f.Embers} embers; ";
             }
             Debug.Log("FOREST ladder (90 kW pile 3 m upwind): " + msg);
-            Assert.Less(caught[0], 0f, msg); Assert.Less(caught[1], 0f, msg); Assert.GreaterOrEqual(caught[3], 0f, msg);
+            for (int k = 0; k < 4; k++) Assert.Less(caught[k], 0f, msg);
+            var big = Stand(21); int t = big.Add(Vector3.zero, 0.4f, 7f); big.Ground.Add((new Vector3(-3f, 0f, 0f), 300f, 15f)); Run(big, 15f, 20f);
+            Debug.Log($"FOREST ladder: 300 kW 3 m upwind at 15 m/s: tree caught {Min(big.Trees[t].CaughtAt)}, {big.Embers} embers");
+            Assert.GreaterOrEqual(big.Trees[t].CaughtAt, 0f, "a 300 kW fire 3 m upwind in a blizzard lights the tree");
         }
 
         // a campfire never crosses the threshold, at any wind, even 1 m from a tree
