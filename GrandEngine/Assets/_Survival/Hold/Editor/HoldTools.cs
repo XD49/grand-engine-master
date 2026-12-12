@@ -139,7 +139,9 @@ namespace GE.Survival.Hold.EditorTools
             if (!kb.enabled) InputSystem.EnableDevice(kb); if (!mouse.enabled) InputSystem.EnableDevice(mouse);
             var ks = new KeyboardState(); foreach (var key in keys) ks.Set(key, true);
             InputSystem.QueueStateEvent(kb, ks);
-            InputSystem.QueueStateEvent(mouse, rmb ? new MouseState { delta = look, scroll = new Vector2(0f, scrollQ) }.WithButton(MouseButton.Right) : new MouseState { delta = look, scroll = new Vector2(0f, scrollQ) });
+            var ms = new MouseState { delta = look, scroll = new Vector2(0f, scrollQ) };
+            if (rmb) ms = ms.WithButton(MouseButton.Right); if (lmb) ms = ms.WithButton(MouseButton.Left);
+            InputSystem.QueueStateEvent(mouse, ms);
             look = Vector2.zero; scrollQ = 0f;
             InputSystem.Update();
         }
@@ -554,10 +556,13 @@ namespace GE.Survival.Hold.EditorTools
 
             // 4. a six-piece stack by hand in rest (b): two logs side by side, two branches across them, two sticks across those
             yield return StackByHand();
+            // 5. the support rule (HOLD-FEEL 7): dig under the stack and under a log with the pick, take the bottom piece
+            yield return SupportProbe();
             recording = false; doing = "";
 
             // ---------------- the numbers (by script) ----------------
             yield return PileShrink(false); yield return PileShrink(true);
+            yield return SupportCost(100); yield return SupportCost(500);
             yield return SnowLag();
             yield return Perf();
         }
@@ -672,7 +677,7 @@ namespace GE.Survival.Hold.EditorTools
 
         // hold the piece so the set-down ghost is over a point (as a player watches the ghost), then F. Facing the way given,
         // looking down at the spot, the walker steps with W/A/S/D (keys held while the miss is over 9 cm, let go under 5 cm).
-        static float scrollQ; static bool rmb; const float SnapTol = HoldRig.SnapDeg + 0.2f;
+        static float scrollQ; static bool rmb, lmb; const float SnapTol = HoldRig.SnapDeg + 0.2f;
         static IEnumerator Wheel(int notches) { for (int k = 0; k < Mathf.Abs(notches); k++) { scrollQ = 120f * Mathf.Sign(notches); yield return Tick(); yield return Tick(); } }
         // the ghost's line, deg (0..180: a line has no head)
         static float GhostLine() { var a = R.GhostRot * Vector3.up; return Mathf.Repeat(Mathf.Atan2(a.x, a.z) * Mathf.Rad2Deg, 180f); }
@@ -794,6 +799,103 @@ namespace GE.Survival.Hold.EditorTools
             placed.Clear();
         }
 
+        // ---- HOLD-FEEL 7: the support rule ----
+        static List<HoldPiece> PileNear(Vector3 c, float m) { var l = new List<HoldPiece>(); foreach (var q in R.Pieces) if (!q.Held && Vector3.Distance(Flat(q.transform.position), Flat(c)) < m) l.Add(q); return l; }
+        static IEnumerator SettleAll(List<HoldPiece> l, float maxS) { float until = Time.time + maxS; while (Time.time < until) { bool all = true; foreach (var q in l) if (q && !q.Held && !q.Frozen) all = false; if (all) break; yield return Tick(); } }
+        static float FirmAt(Vector3 p) => ((IFirmGround)R.One.Valley.Ground).FirmHeight(p.x, p.z);
+        // swing the pick (2, left mouse held) at a ground point, standing 1.3 m off it on the side 'from'
+        static IEnumerator PickAt(Vector3 at, Vector3 from, float seconds, string what)
+        {
+            from.y = 0f; from.Normalize(); var stand = at + from * 1.3f;
+            yield return WalkTo(new Vector2(stand.x, stand.z), 0.15f, what, 30f);
+            yield return FaceFromWalker(at); yield return AimAt(at, 0.6f);
+            yield return Tap(Key.Digit2, "2: the pick");
+            doing = what; lmb = true;
+            int n = Mathf.CeilToInt(seconds * 30f); for (int k = 0; k < n; k++) { LookToward(at, 0.2f, 3f); yield return Tick(); }
+            lmb = false; yield return Tick(10);
+        }
+        static IEnumerator SupportProbe()
+        {
+            var spot = R.At(-3f, 27f); var pile = PileNear(spot, 1.6f); pile.RemoveAll(q => !q.Kind.StartsWith("pile"));
+            if (pile.Count < 6) { Expect(false, $"the six-piece stack to dig under ({pile.Count} pieces at the spot)"); yield break; }
+            yield return SettleAll(pile, 6f);
+            // (1) the stack: dig with the pick just outside one bottom log, so the bite reaches under it
+            HoldPiece low = null; foreach (var q in pile) if (q.Kind == "pile log" && (!low || Vector3.Dot(q.transform.position - spot, Flat(R.At(0f, 1f) - R.At(0f, 0f))) < Vector3.Dot(low.transform.position - spot, Flat(R.At(0f, 1f) - R.At(0f, 0f))))) low = q;
+            var outw = Flat(low.transform.position - spot); if (outw.sqrMagnitude < 1e-4f) outw = Vector3.back; outw.Normalize();
+            var digAt = low.transform.position + outw * 0.3f; digAt.y = FirmAt(digAt);
+            var before = new Dictionary<HoldPiece, Vector3>(); foreach (var q in pile) before[q] = q.transform.position;
+            float g0 = FirmAt(low.transform.position + outw * 0.1f); int woken0 = R.SupportWoken; R.SupportMsMax = 0f;
+            float wf0 = R.WorstFloat(pile, out _);
+            yield return WalkTo(new Vector2((digAt + outw * 1.3f).x, (digAt + outw * 1.3f).z), 0.15f, "beside the stack, to dig under it", 30f);
+            yield return FaceFromWalker(digAt); yield return AimAt(digAt, 0.6f);
+            yield return FullGrab("15a_stack_before_dig");
+            yield return PickAt(digAt, outw, 4f, "dig under the stack's near log with the pick (2, left mouse held)");
+            float dug = g0 - FirmAt(low.transform.position + outw * 0.1f);
+            yield return SettleAll(pile, 10f);
+            int moved = 0; foreach (var q in pile) if (Vector3.Distance(before[q], q.transform.position) > 0.02f) moved++;
+            float wf = R.WorstFloat(pile, out var wq); int frozen = pile.FindAll(q => q.Frozen).Count;
+            yield return AimAt(spot, 0.4f); yield return FullGrab("15b_stack_after_dig");
+            Log($"support: dug the stack: the ground under the near log's edge {dug:0.00} m lower; {R.SupportWoken - woken0} woken ({R.LastWakeWhy}), {moved} of {pile.Count} moved over 2 cm, frozen again {frozen}/{pile.Count}; worst gap under a frozen piece {wf0:0.000} m before, {wf:0.000} m after{(wq ? $" ({wq.Kind})" : "")}; support step at most {R.SupportMsMax:0.000} ms");
+            Expect(dug > 0.1f && R.SupportWoken > woken0 && moved > 0 && frozen == pile.Count && wf < 0.03f, "dug under the stack: it slumps into the hole, settles and freezes again; nothing left floating");
+            // (2) a single log: dig under its middle from the side
+            var lg = Piece("log");
+            if (lg)
+            {
+                yield return SettleAll(new List<HoldPiece> { lg }, 6f);
+                var side = Vector3.Cross(lg.Axis, Vector3.up); side.y = 0f; side.Normalize(); if (Vector3.Dot(side, R.Player.transform.position - lg.transform.position) < 0f) side = -side;
+                var at = lg.transform.position + side * 0.25f; at.y = FirmAt(at);
+                var lp0 = lg.transform.position; int w0 = R.SupportWoken;
+                yield return PickAt(at, side, 2f, "dig under the 15 kg log with the pick");
+                for (int k = 0; k < 10 && !lg.Frozen; k++) { yield return Idle(1f); Log($"    log after the dig +{k + 1} s: y {lg.transform.position.y:0.00}, v {lg.Body.linearVelocity.magnitude:0.00}, w {lg.Body.angularVelocity.magnitude:0.00}, frozen {lg.Frozen}, settling {lg.Settling}, kinematic {lg.Body.isKinematic}, gap {HoldRig.GapBelow(lg, 1f):0.000}, ground under it {FirmAt(lg.transform.position):0.00}"); }
+                float drop = lp0.y - lg.transform.position.y, gap = HoldRig.GapBelow(lg, 1f);
+                yield return FullGrab("15c_log_after_dig");
+                Log($"support: dug under the log: woken {R.SupportWoken - w0}, it dropped {drop:0.00} m and moved {Vector3.Distance(Flat(lp0), Flat(lg.transform.position)):0.00} m sideways, frozen {lg.Frozen}, gap under it {gap:0.000} m");
+                Expect(drop > 0.05f && lg.Frozen && gap < 0.03f, "dug under a single log: it falls into the hole and freezes there");
+            }
+            // (3) take the bottom piece of what is left of the stack (one with a frozen piece resting on it)
+            pile.RemoveAll(q => !q); HoldPiece bottom = null; int onIt = 0;
+            foreach (var q in pile)
+            {
+                if (q.Kind != "pile log" && q.Kind != "pile branch" || !q.Frozen) continue;
+                int n = 0; foreach (var o in pile) { if (o == q || !o.Frozen || o.transform.position.y < q.transform.position.y + 0.02f) continue; HoldRig.SegSeg(q.A, q.B, o.A, o.B, out var x, out var y); if ((x - y).magnitude < q.RadiusM + o.RadiusM + 0.04f) n++; }
+                if (n > onIt) { onIt = n; bottom = q; }
+            }
+            if (!bottom) { Log("support: no piece of the stack has another resting on it now (the dig brought it all down): the bottom-piece take is skipped"); yield break; }
+            var others = new List<HoldPiece>(pile); others.Remove(bottom);
+            var ob = new Dictionary<HoldPiece, Vector3>(); foreach (var q in others) ob[q] = q.transform.position; int w1 = R.SupportWoken;
+            foreach (var q in others) { HoldRig.SegSeg(bottom.A, bottom.B, q.A, q.B, out var x, out var y); Log($"    before the take: {q.Kind} at {q.transform.position} frozen {q.Frozen}, {(x - y).magnitude - bottom.RadiusM - q.RadiusM:0.000} m off the {bottom.Kind}, centre {q.transform.position.y - bottom.transform.position.y:+0.00;-0.00} m"); }
+            yield return TakeAt(bottom, 0.5f, $"take the {bottom.Kind} from under {onIt} piece(s)");
+            if (R.Mover.Piece != bottom) { Expect(false, "took the bottom piece"); yield break; }
+            yield return Idle(0.5f);
+            // walk away with it, then drop it there
+            var away = Flat(R.Player.transform.position - spot).normalized; var awayTo = Flat(R.Player.transform.position) + away * 2.5f;
+            yield return WalkTo(new Vector2(awayTo.x, awayTo.z), 0.4f, "carry it away from the stack", 15f);
+            yield return Tap(Key.F, $"F: let go of the {bottom.Kind}");
+            yield return SettleAll(others, 10f);
+            int mv = 0; foreach (var q in others) if (q && Vector3.Distance(ob[q], q.transform.position) > 0.02f) { mv++; Log($"    moved: {q.Kind} {Vector3.Distance(ob[q], q.transform.position):0.00} m, frozen {q.Frozen}"); }
+            Log($"    last wake: {R.LastWakeWhy}");
+            float wf2 = R.WorstFloat(others, out var wq2); int fz2 = others.FindAll(q => q && q.Frozen).Count;
+            yield return AimAt(spot, 0.5f); yield return FullGrab("15d_stack_bottom_taken");
+            Log($"support: took the {bottom.Kind} from under {onIt}: {R.SupportWoken - w1} woken, {mv} moved over 2 cm, frozen again {fz2}/{others.Count}, worst gap {wf2:0.000} m{(wq2 ? $" ({wq2.Kind})" : "")}");
+            Expect(R.SupportWoken > w1 && mv > 0 && fz2 == others.Count && wf2 < 0.03f, "the bottom piece taken: what rested on it falls, settles, freezes; nothing left floating");
+        }
+        // the support rule's cost with n frozen pieces (small rounds in a grid off the bench): the step with nothing changed, and
+        // with a 1 x 1 m dig box over them, and a box over all of them
+        static IEnumerator SupportCost(int n)
+        {
+            var made = new List<HoldPiece>(); int side = Mathf.CeilToInt(Mathf.Sqrt(n));
+            for (int k = 0; k < n; k++) { var at = R.At(-14f + (k % side) * 0.5f, 2f + (k / side) * 0.5f); var p = R.Lay("cost round", 0.4f, 0.5f, at, Vector3.right); made.Add(p); }
+            yield return Tick(3); foreach (var p in made) p.Freeze();
+            yield return Tick(5);
+            float idle = 0f, idleMax = 0f; for (int k = 0; k < 30; k++) { yield return Tick(); idle += R.SupportMs; idleMax = Mathf.Max(idleMax, R.SupportMs); }
+            var c = made[made.Count / 2].transform.position; int ch0 = R.SupportChecked;
+            R.MarkBox(c.x - 0.5f, c.z - 0.5f, c.x + 0.5f, c.z + 0.5f); yield return Tick(); float small = R.SupportMs; int chSmall = R.SupportChecked - ch0;
+            var a = made[0].transform.position; var b = made[made.Count - 1].transform.position; ch0 = R.SupportChecked;
+            R.MarkBox(Mathf.Min(a.x, b.x) - 1f, Mathf.Min(a.z, b.z) - 1f, Mathf.Max(a.x, b.x) + 1f, Mathf.Max(a.z, b.z) + 1f); yield return Tick(); float all = R.SupportMs; int chAll = R.SupportChecked - ch0;
+            Log($"support cost, {n} frozen pieces (+{R.Pieces.Count - n} on the bench): a step with no change {idle / 30f:0.000} ms (max {idleMax:0.000}); a 1 x 1 m dig box {small:0.000} ms ({chSmall} re-measured); a box over all of them {all:0.000} ms ({chAll} re-measured)");
+            foreach (var p in made) R.Remove(p);
+            yield return Tick(3);
+        }
         static IEnumerator PileShrink(bool ruleRest)
         {
             var r = R; r.SetRuleRest(ruleRest);
@@ -811,13 +913,14 @@ namespace GE.Survival.Hold.EditorTools
             // shrink only the crib's pieces
             made.Sort((a, b) => a.transform.position.y.CompareTo(b.transform.position.y));
             int dropped = 0;
-            foreach (var p in made) { p.ShrinkTo(0.7f); if (p.Frozen) { float gap = HoldRig.GapBelow(p, 1f); if (gap > 0.002f) { p.transform.position += Vector3.down * (gap - 0.002f); Physics.SyncTransforms(); dropped++; } } }
-            float maxV = 0f; int woke = 0; until = Time.time + 3f;
+            // rest (b): the support rule (HOLD-FEEL 7): a piece that no longer touches what held it wakes, falls, settles, freezes
+            if (ruleRest) dropped = r.ShrinkSome(new List<HoldPiece>(made), 0.7f); else foreach (var p in made) p.ShrinkTo(0.7f);
+            float maxV = 0f; int woke = 0; until = Time.time + (ruleRest ? 8f : 3f);
             var wasAwake = new bool[made.Count];
             while (Time.time < until) { for (int k = 0; k < made.Count; k++) { if (!made[k].Asleep) wasAwake[k] = true; maxV = Mathf.Max(maxV, made[k].Body.isKinematic ? 0f : made[k].Body.linearVelocity.magnitude); } yield return Tick(); }
             foreach (var w in wasAwake) if (w) woke++;
             int floating = 0; float worst = 0f; foreach (var p in made) { float gap = HoldRig.GapBelow(p, 0.5f); if (gap > 0.01f) floating++; worst = Mathf.Max(worst, gap); }
-            Log($"shrink 30 % in rest ({(ruleRest ? "b" : "a")}): settled awake {awake0}/6 before; after: {woke} woke, fastest {maxV:0.00} m/s, {floating} left floating (worst gap {worst:0.000} m){(ruleRest ? $", {dropped} rule poses dropped to their support" : "")}");
+            Log($"shrink 30 % in rest ({(ruleRest ? "b" : "a")}): settled awake {awake0}/6 before; after: {woke} woke, fastest {maxV:0.00} m/s, {floating} left floating (worst gap {worst:0.000} m){(ruleRest ? $", {dropped} woken by the support rule, frozen again {made.FindAll(q => q.Frozen).Count}/6" : "")}{(false ? $", {dropped} rule poses dropped to their support" : "")}");
             yield return FullGrab(ruleRest ? "08_crib_shrunk_rule_b" : "07_crib_shrunk_physics_a");
         }
 

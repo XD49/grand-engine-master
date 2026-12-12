@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GE.Survival.Core;
+using GE.Survival.Dig2;
 using GE.Survival.One;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -74,7 +75,7 @@ namespace GE.Survival.Hold
             movers = new IHoldMover[] { PhysicsMover, SlideMover };
         }
 
-        void OnDestroy() { if (one != null && one.Valley != null && one.Valley.Chunks != null) one.Valley.Chunks.Baked -= OnBaked; foreach (var m in new Object[] { wood, glow, stepMat, markMat, ghostMat }) if (m) Destroy(m); if (Player) { Player.SetLoad(this, 0f); Player.SetSpeedShare(this, 1f); } }
+        void OnDestroy() { HookSupport(false); if (one != null && one.Valley != null && one.Valley.Chunks != null) one.Valley.Chunks.Baked -= OnBaked; foreach (var m in new Object[] { wood, glow, stepMat, markMat, ghostMat }) if (m) Destroy(m); if (Player) { Player.SetLoad(this, 0f); Player.SetSpeedShare(this, 1f); } }
 
         void Build()
         {
@@ -153,6 +154,7 @@ namespace GE.Survival.Hold
             gh.GetComponent<Renderer>().sharedMaterial = ghostMat; gh.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; ghost = gh.transform; gh.SetActive(false);
             Debug.Log($"HOLD bench stamped: pad y {PadY:0.00}, ramp {RampDeg} deg up {RampRise} m over {RampRun:0.0} m, snow {SnowDepth} m over z {SnowZ0:0.0}..{SnowZ1:0.0}; {touched} cells; {Pieces.Count} pieces");
             one.Valley.Chunks.Baked += OnBaked;
+            HookSupport(true);
             Ready = true;
         }
 
@@ -205,7 +207,7 @@ namespace GE.Survival.Hold
             Physics.IgnoreCollision(p.Col, shieldCol, true);
             Pieces.Add(p); return p;
         }
-        public void Remove(HoldPiece p) { if (!p) return; Pieces.Remove(p); letGo.Remove(p); Destroy(p.gameObject); }
+        public void Remove(HoldPiece p) { if (!p) return; Pieces.Remove(p); letGo.Remove(p); restGaps.Remove(p); watching.Remove(p); gliding.Remove(p); Destroy(p.gameObject); }
 
         static float BenchY(float z, float tan)
         {
@@ -308,6 +310,10 @@ namespace GE.Survival.Hold
         public bool GrabAt(HoldPiece p, Vector3 at)
         {
             if (Mover.Piece) return false;
+            // the support rule: what rests on it is woken before it leaves; they do not collide with it while it is held (B's hold
+            // is kinematic: lifted through them it flung one 10 m) until they are apart
+            wokeNow.Clear(); WakeAbove(p, "a piece under it was taken", wokeNow);
+            foreach (var q in wokeNow) { Physics.IgnoreCollision(p.Col, q.Col, true); apart.Add((p, q)); }
             moverIx = MoverOverride >= 0 ? MoverOverride : AutoMoverFor(p, at);
             PhysicsMover.HandYaw = p.Mass > Hold.dragFromKg ? float.NaN : one.Valley.Camera.Yaw;
             SlideMover.HandYaw = PhysicsMover.HandYaw; { var sg = one.Valley.Ground as IFirmGround; SlideMover.GroundY = sg != null ? (System.Func<float, float, float>)sg.FirmHeight : one.Valley.Ground.SurfaceHeight; }
@@ -498,6 +504,7 @@ namespace GE.Survival.Hold
                 { Physics.IgnoreCollision(p.Col, Player.Controller, false); Physics.IgnoreCollision(p.Col, shieldCol, true); letGo.RemoveAt(k); }
             }
             Glide(dt);
+            SupportStep(); ApartStep();
             if (RuleRest)
                 foreach (var p in Pieces)
                 {
@@ -658,7 +665,7 @@ namespace GE.Survival.Hold
             {
                 var q = pokeHits[k].GetComponentInParent<HoldPiece>();
                 if (!q || q == held || q.Held || q.Mass > Hold.dragFromKg) continue;
-                if (q.Frozen) { gliding.Remove(q); q.Thaw(); PokedWoken++; }
+                if (q.Frozen) { gliding.Remove(q); q.Thaw(); PokedWoken++; Watch(q); }
                 // pushed, it counts as just let go: once the tip leaves it and it is slow, it lies where it is (a poked log on a
                 // slope does not roll on down it)
                 q.ReleasedAt = Time.time;
@@ -756,18 +763,148 @@ namespace GE.Survival.Hold
         public int ShrinkResting(float share)
         {
             var list = new List<HoldPiece>(); foreach (var p in Pieces) if (!p.Held) list.Add(p);
+            ShrinkSome(list, share); return list.Count;
+        }
+        public int ShrinkSome(List<HoldPiece> list, float share)
+        {
             list.Sort((a, b) => a.transform.position.y.CompareTo(b.transform.position.y));
             int moved = 0;
             foreach (var p in list)
             {
-                p.ShrinkTo(share);
-                if (!p.Frozen) continue;
-                float gap = GapBelow(p, 1f);
-                if (gap > 0.002f) { p.transform.position += Vector3.down * (gap - 0.002f); Physics.SyncTransforms(); moved++; }
+                bool was = p.Frozen; p.ShrinkTo(share);
+                // the support rule: thinner, it no longer touches what held it: it wakes, falls, settles (what rests on it follows)
+                if (was && GapBelow(p, 1f) > SupportGapM) { Wake(p, "burned thinner"); moved++; }
             }
             Physics.SyncTransforms();
-            Say($"shrunk {list.Count} resting pieces to {share * 100f:0} % ({(RuleRest ? moved + " rule poses dropped to their support" : "physics decides")})");
-            return list.Count;
+            Say($"shrunk {list.Count} resting pieces to {share * 100f:0} % ({(RuleRest ? moved + " woken by the support rule" : "physics decides")})");
+            return moved;
+        }
+
+        // ---- HOLD-FEEL 7: the support rule (approved 12-12; the director dug under a pile and it floated) ----
+        // When what holds a frozen piece changes, it wakes to physics, falls, settles and is frozen again where it lies; pieces
+        // resting on a woken piece wake once it has moved 1 cm, so a pile slumps. One rule for every cause: the ground under it dug,
+        // levelled or its snow gone (the ground grid's change events, checked once a step over the changed box), a piece under it
+        // taken (GrabAt), burned thinner (ShrinkResting) or moved (a woken or poked piece). Nothing is checked every frame: a frozen
+        // piece keeps the gaps under it (7 points along it) from when it froze; a change re-measures only the pieces over the box.
+        public const float SupportGapM = 0.02f;
+        const int GapN = 7;
+        readonly Dictionary<HoldPiece, float[]> restGaps = new Dictionary<HoldPiece, float[]>();
+        readonly Dictionary<HoldPiece, Vector3> watching = new Dictionary<HoldPiece, Vector3>();
+        readonly List<HoldPiece> watchDone = new List<HoldPiece>();
+        GroundData supportData; FineGround supportFine;
+        bool boxDirty; float bx0, bz0, bx1, bz1;
+        public int SupportWoken { get; private set; }
+        public int SupportChecked { get; private set; }
+        public float SupportMs { get; private set; }
+        public float SupportMsMax { get; set; }
+        public string LastWakeWhy { get; private set; } = "";
+        readonly System.Diagnostics.Stopwatch supSw = new System.Diagnostics.Stopwatch();
+        void HookSupport(bool on)
+        {
+            if (on)
+            {
+                supportFine = one && one.Dig ? one.Dig.Fine : null; supportData = supportFine != null ? supportFine.Data : null;
+                if (supportData != null) { supportData.CellChanged += OnCell; supportData.RegionChanged += OnRegion; }
+                if (supportFine != null && !supportFine.OnGrid) supportFine.Changed += OnFine;
+            }
+            else
+            {
+                if (supportData != null) { supportData.CellChanged -= OnCell; supportData.RegionChanged -= OnRegion; }
+                if (supportFine != null) supportFine.Changed -= OnFine;
+                supportData = null; supportFine = null;
+            }
+        }
+        void OnCell(int i, int j) { var d = supportData; if (d == null || d.InRegionMark) return; MarkBox(d.Origin.x + (i - 1) * d.Cell, d.Origin.y + (j - 1) * d.Cell, d.Origin.x + (i + 1) * d.Cell, d.Origin.y + (j + 1) * d.Cell); }
+        void OnRegion(int i0, int j0, int i1, int j1) { var d = supportData; MarkBox(d.Origin.x + (i0 - 1) * d.Cell, d.Origin.y + (j0 - 1) * d.Cell, d.Origin.x + (i1 + 1) * d.Cell, d.Origin.y + (j1 + 1) * d.Cell); }
+        void OnFine(int fi0, int fj0, int fi1, int fj1) { var d = supportData; float f = supportFine.Fine; MarkBox(d.Origin.x + (fi0 - 1) * f, d.Origin.y + (fj0 - 1) * f, d.Origin.x + (fi1 + 1) * f, d.Origin.y + (fj1 + 1) * f); }
+        // a world xz box whose ground changed (checked at the next physics step)
+        public void MarkBox(float x0, float z0, float x1, float z1)
+        {
+            if (!boxDirty) { bx0 = x0; bz0 = z0; bx1 = x1; bz1 = z1; boxDirty = true; return; }
+            bx0 = Mathf.Min(bx0, x0); bz0 = Mathf.Min(bz0, z0); bx1 = Mathf.Max(bx1, x1); bz1 = Mathf.Max(bz1, z1);
+        }
+        void GapsUnder(HoldPiece p, float[] g)
+        {
+            for (int k = 0; k < GapN; k++) { var q = Vector3.Lerp(p.A, p.B, k / (GapN - 1f)); g[k] = q.y - p.RadiusM - GroundAt(q.x, q.z); }
+        }
+        readonly float[] gapNow = new float[GapN];
+        void SupportStep()
+        {
+            supSw.Restart();
+            // what each frozen piece stands on, kept from when it froze (dropped when it thaws)
+            foreach (var p in Pieces)
+            {
+                if (p.Frozen && !p.Held) { if (!restGaps.ContainsKey(p)) { var g = new float[GapN]; GapsUnder(p, g); restGaps[p] = g; } }
+                else if (restGaps.Count > 0 && restGaps.Remove(p)) { }
+            }
+            // the ground changed under a box: the frozen pieces over it measure again; ground gone from under a point it stood on
+            // (or risen into it) wakes it
+            if (boxDirty)
+            {
+                boxDirty = false;
+                foreach (var p in Pieces)
+                {
+                    if (!p.Frozen || p.Held || !restGaps.TryGetValue(p, out var was)) continue;
+                    float r = p.RadiusM + 0.05f; var a = p.A; var b = p.B;
+                    if (Mathf.Max(a.x, b.x) + r < bx0 || Mathf.Min(a.x, b.x) - r > bx1 || Mathf.Max(a.z, b.z) + r < bz0 || Mathf.Min(a.z, b.z) - r > bz1) continue;
+                    SupportChecked++; GapsUnder(p, gapNow);
+                    for (int k = 0; k < GapN; k++)
+                        if (was[k] < 0.03f && gapNow[k] > was[k] + SupportGapM || gapNow[k] < was[k] - SupportGapM) { Wake(p, "the ground under it changed"); break; }
+                }
+            }
+            // a woken piece that has moved 1 cm wakes what rests on it (again for every further cm), until it is frozen again
+            if (watching.Count > 0)
+            {
+                watchDone.Clear();
+                foreach (var kv in watching)
+                {
+                    var m = kv.Key; if (!m || m.Held || m.Frozen) { watchDone.Add(m); continue; }
+                    if (Vector3.Distance(m.transform.position, kv.Value) > 0.01f) watchDone.Add(m);
+                }
+                foreach (var m in watchDone)
+                {
+                    if (!m || m.Held || m.Frozen) { watching.Remove(m); continue; }
+                    WakeAbove(m, $"the {m.Kind} under it moved"); watching[m] = m.transform.position;
+                }
+            }
+            supSw.Stop(); SupportMs = (float)supSw.Elapsed.TotalMilliseconds; SupportMsMax = Mathf.Max(SupportMsMax, SupportMs);
+        }
+        void Watch(HoldPiece p) { if (p) watching[p] = p.transform.position; }
+        void Wake(HoldPiece p, string why)
+        {
+            restGaps.Remove(p); gliding.Remove(p); p.Settle(); Watch(p); SupportWoken++; LastWakeWhy = $"{p.Kind}: {why}";
+        }
+        // the frozen pieces resting on this one (touching it, their centre not below its centre) wake
+        readonly List<HoldPiece> wokeNow = new List<HoldPiece>();
+        readonly List<(HoldPiece a, HoldPiece b)> apart = new List<(HoldPiece, HoldPiece)>();
+        // pairs kept from colliding (a taken piece and what rested on it): together again once neither is held and they are apart
+        void ApartStep()
+        {
+            for (int k = apart.Count - 1; k >= 0; k--)
+            {
+                var (a, b) = apart[k];
+                if (!a || !b) { apart.RemoveAt(k); continue; }
+                if (a.Held || b.Held) continue;
+                SegSeg(a.A, a.B, b.A, b.B, out var x, out var y);
+                if ((x - y).magnitude > a.RadiusM + b.RadiusM + 0.03f) { Physics.IgnoreCollision(a.Col, b.Col, false); apart.RemoveAt(k); }
+            }
+        }
+        void WakeAbove(HoldPiece m, string why, List<HoldPiece> woke = null)
+        {
+            foreach (var q in Pieces)
+            {
+                if (q == m || !q.Frozen || q.Held || q.transform.position.y < m.transform.position.y - 0.01f) continue;
+                SegSeg(m.A, m.B, q.A, q.B, out var x, out var y);
+                if ((x - y).magnitude < m.RadiusM + q.RadiusM + 0.04f && y.y >= x.y - 0.01f) { Wake(q, why); woke?.Add(q); }
+            }
+        }
+        public int RestRecords => restGaps.Count;
+        // the worst gap under any frozen piece (a gap = it floats)
+        public float WorstFloat(IEnumerable<HoldPiece> list, out HoldPiece worst)
+        {
+            float m = 0f; worst = null;
+            foreach (var p in list) { if (!p || !p.Frozen) continue; float g = GapBelow(p, 1f); if (g > m) { m = g; worst = p; } }
+            return m;
         }
 
         // how far a piece is above what holds it, m (its own collider left out; the walker and the keep-out too): a gap = it floats
