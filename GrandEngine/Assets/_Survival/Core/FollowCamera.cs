@@ -45,11 +45,21 @@ namespace GE.Survival.Core
             float run = Target.SprintShare;
             if (Pitch > Cap) Pitch = Mathf.MoveTowards(Pitch, Cap, 120f * Time.deltaTime);
             var rot = Quaternion.Euler(Pitch, Yaw, 0f);
-            float k = Boom != null ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Boom.fromDeg, Boom.fullDeg, Pitch)) : 0f;
+            float k = Boom != null ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Boom.fromDeg, Boom.fullDeg, Pitch)) : 0f, kGoal = k;
             // HOLD-FEEL 2 (opt-in, Boom.smoothS > 0): the drop follows the pitch over time, so a fast look up and down does not
             // whip the camera's position (the view still turns at once)
             if (Boom != null && Boom.smoothS > 0f && haveK) k = Mathf.Lerp(kNow, k, 1f - Mathf.Exp(-Time.deltaTime / Boom.smoothS));
             kNow = k; haveK = true;
+            var want = PoseFor(k, rot, run, s);
+            transform.SetPositionAndRotation(want, rot);
+            Cam.fieldOfView = s.fov + s.sprintFov * run;
+            // HOLD-FEEL 8b: the aim ray from where the damped boom is heading (it lands there within SmoothS): what F takes is named
+            // by the crosshair as it will rest, not mid-settle. The camera itself moves exactly as before.
+            AimRay = Mathf.Abs(kGoal - k) > 1e-4f ? new Ray(PoseFor(kGoal, rot, run, s), rot * Vector3.forward) : new Ray(want, rot * Vector3.forward);
+        }
+        public Ray AimRay { get; private set; }
+        Vector3 PoseFor(float k, Quaternion rot, float run, CameraSettings s)
+        {
             float up = Mathf.Lerp(s.up, Boom != null ? Boom.up : s.up, k), right = Mathf.Lerp(s.right, Boom != null ? Boom.right : s.right, k);
             var pivot = Target.transform.position + Vector3.up * up + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * right;
             float back = Mathf.Lerp(s.back, Boom != null ? Boom.back : s.back, k) * (1f + s.sprintBack * run);
@@ -63,8 +73,7 @@ namespace GE.Survival.Core
             if (Physics.SphereCast(pivot, s.castRadius, bdir.normalized, out hit, back, ~0, QueryTriggerInteraction.Ignore) && hit.transform != Target.transform)
                 want = pivot + bdir.normalized * Mathf.Max(0.2f, hit.distance - 0.05f);
             if (SnowTop != null) want.y = Mathf.Max(want.y, SnowTop(want.x, want.z) + s.castRadius + SnowClear);
-            transform.SetPositionAndRotation(want, rot);
-            Cam.fieldOfView = s.fov + s.sprintFov * run;
+            return want;
         }
     }
     [System.Serializable]

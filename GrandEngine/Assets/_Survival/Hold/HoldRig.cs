@@ -63,6 +63,9 @@ namespace GE.Survival.Hold
         public Vector3 At(float u, float z) { var v = one.Valley; float x = v.Gen.Centre(z) + u; return new Vector3(x, v.Ground.SurfaceHeight(x, z), z); }
         public Walker Player => one.Valley.Player;
         public Camera Cam => one.Valley.Camera.Cam;
+        // HOLD-FEEL 8b: what F takes is named along the crosshair as the damped boom will rest (FollowCamera.AimRay), so a take
+        // right after a quick look does not name the neighbour the crosshair is passing over while the boom settles
+        public Ray TakeRay() { var r = one.Valley.Camera.AimRay; return r.direction.sqrMagnitude > 0.5f ? r : Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); }
         public Vector3 Chest => Player.transform.position + Vector3.up * 1.2f;
         public Vector3 Hand { get; private set; }
         public Vector3 HandVelocity => handVel;
@@ -245,7 +248,7 @@ namespace GE.Survival.Hold
         public HoldPiece Aimed(out Vector3 point)
         {
             point = default; if (!Cam) return null;
-            var ray = Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            var ray = TakeRay();
             var hits = Physics.RaycastAll(ray, 12f, ~0, QueryTriggerInteraction.Ignore); HoldPiece best = null; float bestD = float.MaxValue;
             foreach (var h in hits)
             {
@@ -276,7 +279,7 @@ namespace GE.Survival.Hold
         public string AimWhy(HoldPiece want)
         {
             if (!Cam) return "no camera";
-            var ray = Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); string first = "nothing"; float fd = float.MaxValue;
+            var ray = TakeRay(); string first = "nothing"; float fd = float.MaxValue;
             foreach (var h in Physics.RaycastAll(ray, 12f, ~0, QueryTriggerInteraction.Ignore))
             { if (h.collider == Player.Controller || h.collider == shieldCol || h.distance >= fd) continue; fd = h.distance; first = $"{h.collider.name} at {h.distance:0.00} m"; }
             if (!want) return "ray meets " + first;
@@ -369,6 +372,8 @@ namespace GE.Survival.Hold
         // the crosshair point; just past it the toss lands on that same point; only its colour turns (blue -> amber) over 2 x BlendM.
         public const float SetReachM = 1.4f, BlendM = 0.15f;
         public bool Tossing { get; private set; }
+        // F held beyond reach: the toss waits for the release, and only now is its landing ghost shown
+        public bool TossArmed { get; private set; }
         public bool HasCross { get; private set; }
         public Vector3 CrossPt { get; private set; }
         public float CrossFromHandsM { get; private set; }
@@ -461,7 +466,10 @@ namespace GE.Survival.Hold
             var kb = Keyboard.current;
             if (InputOn && kb != null)
             {
-                if (kb.fKey.wasPressedThisFrame) { if (Mover.Piece) LetGo(); else GrabAimed(); }
+                // HOLD-FEEL 8b (the Lead, 12-12): in reach F sets down at once; beyond reach F arms the toss (the amber landing ghost
+                // shows while F is held) and the release tosses (a tap tosses at once). Moved back into reach while held: a set-down.
+                if (kb.fKey.wasPressedThisFrame) { if (!Mover.Piece) GrabAimed(); else if (Tossing) TossArmed = true; else LetGo(); }
+                if (TossArmed && (!kb.fKey.isPressed || !Mover.Piece)) { TossArmed = false; if (Mover.Piece) LetGo(); }
                 if (kb.f3Key.wasPressedThisFrame) SetDebug(!DebugOn);
                 if (DebugOn && kb.tabKey.wasPressedThisFrame) SwapMover();
                 if (DebugOn && kb.mKey.wasPressedThisFrame) SetRuleRest(!RuleRest);
@@ -650,6 +658,7 @@ namespace GE.Survival.Hold
                 }
             }
             else if (hp) NoGhostWhy = Dragging ? "dragging" : Pointing ? "pointing" : "no crosshair point";
+            if (Tossing && !TossArmed) HasGhost = false; // beyond reach the landing ghost shows only while F is held
             ghost.gameObject.SetActive(HasGhost);
             if (HasGhost) { var gc = Color.Lerp(GhostDrop, GhostToss, TossShare); ghostMat.SetColor("_BaseColor", gc); ghostMat.color = gc; }
             if (HasGhost) { ghost.SetPositionAndRotation(ghostPos, ghostRot); ghost.localScale = new Vector3(hp.RadiusM * 2.05f, hp.LengthM * 0.5f, hp.RadiusM * 2.05f); }

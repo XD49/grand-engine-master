@@ -204,7 +204,19 @@ namespace GE.Survival.FireScene
             }
             float tg = 14f; for (float t = 0.3f; t < best; t += 0.05f) { var q = o + f * t; if (bound.SurfaceHeight(q.x, q.z) >= q.y) { tg = t; break; } }
             AimPoint = o + f * Mathf.Min(best, tg);
-            // the piece: the one under the crosshair, else the one whose axis passes nearest the aim line (by angle), in reach
+            // the piece: the one under the crosshair, else the one whose axis passes nearest the aim line (by angle), in reach.
+            // HOLD-FEEL 8b: named along the crosshair as the damped boom will rest (FollowCamera.AimRay; the camera moves as before)
+            var ar = one.Valley.Camera.AimRay;
+            if (ar.direction.sqrMagnitude > 0.5f && (ar.origin - o).sqrMagnitude > 1e-8f)
+            {
+                o = ar.origin; f = ar.direction; end = o + f * 14f; best = 14f; hitP = null;
+                foreach (var p in W.Pieces)
+                {
+                    if (p.Held) continue; WoodFire.Closest(o, end, p.A, p.B, out var c1, out var c2);
+                    if (Vector3.Distance(c1, c2) <= Mathf.Max(VisR(p) + 0.02f, PickMinR)) { float t = Vector3.Distance(o, c1); if (t < best) { best = t; hitP = p; } }
+                }
+                tg = 14f; for (float t = 0.3f; t < best; t += 0.05f) { var q = o + f * t; if (bound.SurfaceHeight(q.x, q.z) >= q.y) { tg = t; break; } }
+            }
             var me = one.Valley.Player.transform.position; WoodPiece pick = null; float bestDeg = 9f;
             foreach (var p in W.Pieces)
             {

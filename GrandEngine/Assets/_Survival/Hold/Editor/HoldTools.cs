@@ -474,11 +474,11 @@ namespace GE.Survival.Hold.EditorTools
                 if (R.Mover.Piece != p) continue;
                 yield return Idle(0.5f);
                 var away = R.At(0f, 0f) - R.At(0f, 1f); away.y = 0f; away.Normalize();
-                if (kind == "branch") yield return ReachLine(away);
+                if (kind == "branch") { yield return ReachLine(p, away); if (R.Mover.Piece != p) continue; }
                 var aimPt = R.Player.transform.position + away * 5f; aimPt.y = ((IFirmGround)R.One.Valley.Ground).FirmHeight(aimPt.x, aimPt.z);
                 yield return FaceFromWalker(aimPt); yield return AimAt(aimPt, 1.0f); yield return Idle(0.4f);
                 var hand0 = R.Hand; ResetWatch();
-                bool tossing = R.Tossing; var cross = R.CrossPt; var plan = R.TossLand; float planShort = R.TossShortM, dHands = R.CrossFromHandsM; var gh0 = R.HasGhost ? R.GhostPos : Vector3.zero;
+                bool tossing = R.Tossing; var cross = R.CrossPt; var plan = R.TossLand; float planShort = R.TossShortM, dHands = R.CrossFromHandsM; var gh0 = R.Tossing ? R.TossLand : Vector3.zero; // 8b: the landing the ghost shows while F is held
                 yield return Tap(Key.F, "F: let go (a toss onto the crosshair) of the " + kind);
                 var v = R.LastThrowV; float up = Mathf.Asin(Mathf.Clamp(v.normalized.y, -1f, 1f)) * Mathf.Rad2Deg;
                 if (kind == "log") yield return FullGrab("03_log_heave");
@@ -491,7 +491,7 @@ namespace GE.Survival.Hold.EditorTools
                 }
                 var flew = p.transform.position - hand0; flew.y = 0f;
                 Expect(R.Mover.Piece == null && tossing, $"F tossed the {kind} (crosshair {dHands:0.0} m from the hands)");
-                float ghostErr = R.HasGhost || gh0 != Vector3.zero ? Flat(p.transform.position - gh0).magnitude : -1f;
+                float ghostErr = gh0 != Vector3.zero ? Flat(p.transform.position - gh0).magnitude : -1f;
                 string row = $"{kind,-7} {p.Mass,6:0.##} kg   leaves at {v.magnitude,4:0.0} m/s, {up,3:0} deg up   comes down {first,4:0.0} m out, stops {flew.magnitude,4:0.0} m from the hand ({flew.magnitude - first:+0.0;-0.0} m after it came down); {(planShort > 0.05f ? $"falls {planShort:0.0} m short (capped)" : "reaches the crosshair")}, stops {Flat(p.transform.position - cross).magnitude:0.00} m from the crosshair point, {ghostErr:0.00} m from where the ghost showed";
                 Expect(first > 0f && flew.magnitude - first < 1.2f, $"the thrown {kind} stops within about 1 m of where it came down");
                 flights.Add(row); Log("thrown: " + row);
@@ -815,26 +815,47 @@ namespace GE.Survival.Hold.EditorTools
         }
 
         // ---- HOLD-FEEL 8: one key: the reach line ----
-        // the crosshair walked out along the ground from near the feet to 3 m off, 4 cm a step: the ghost (where F puts it) and
-        // its colour (0 = set down, 1 = toss) at each step; the biggest move of the ghost from one step to the next is the pop
-        static IEnumerator ReachLine(Vector3 away)
+        // (1) F up: the crosshair walked out along the ground 0.9 -> 3 m off the feet, 4 cm a step: the blue set-down ghost in
+        // reach, none beyond (8b: the toss's landing ghost only while F is held). (2) F held from 3 m off (armed: the amber landing
+        // ghost), walked back in to 0.9 m: the ghost at every step, and the biggest move of the ghost from one step to the next
+        // beyond the crosshair point's own move is the pop. Let go in reach: a set-down. Then the piece is taken again.
+        static IEnumerator ReachLine(HoldPiece p, Vector3 away)
         {
-            var firm = (IFirmGround)R.One.Valley.Ground; var feet = R.Player.transform.position; Vector3 last = default, lastC = default; bool have = false;
-            float worst = 0f, worstAt = 0f; int noGhost = 0, steps = 0; string rows = "";
+            var firm = (IFirmGround)R.One.Valley.Ground; var feet = R.Player.transform.position;
+            int steps = 0, ghostIn = 0, ghostOut = 0, inReach = 0, beyond = 0; string rows = "";
             yield return FaceFromWalker(feet + away * 3f);
             for (float m = 0.9f; m <= 3.0f; m += 0.04f)
             {
                 var pt = feet + away * m; pt.y = firm.FirmHeight(pt.x, pt.z);
                 yield return AimAt(pt, 0.25f); yield return Tick(2); steps++;
+                if (R.Tossing) { beyond++; if (R.HasGhost) ghostOut++; } else { inReach++; if (R.HasGhost) ghostIn++; }
+                if (Mathf.Abs(R.CrossFromHandsM - HoldRig.SetReachM) < 0.03f && !R.Tossing) yield return FullGrab("16a_reach_line_drop");
+            }
+            Log($"reach line, F up: {steps} steps; in reach {inReach}, a ghost at {ghostIn}; beyond {beyond}, a ghost at {ghostOut} (none wanted)");
+            Expect(inReach > 3 && beyond > 3 && ghostIn == inReach && ghostOut == 0, "F up: the blue set-down ghost in reach, no ghost beyond reach");
+            // (2) F held, walked back in
+            Vector3 last = default, lastC = default; bool have = false; float worst = 0f, worstAt = 0f; int noGhost = 0; steps = 0; bool armed = false, shot16b = false;
+            var far = feet + away * 3f; far.y = firm.FirmHeight(far.x, far.z); yield return AimAt(far, 0.4f); yield return Tick(2);
+            doing = "F held (armed toss), the crosshair walked back in"; keys.Add(Key.F); yield return Tick(3); armed = R.TossArmed;
+            for (float m = 3.0f; m >= 0.9f; m -= 0.04f)
+            {
+                var pt = feet + away * m; pt.y = firm.FirmHeight(pt.x, pt.z);
+                yield return AimAt(pt, 0.25f); yield return Tick(2); steps++;
+                if (!R.Mover.Piece) break;
                 if (!R.HasGhost) { noGhost++; have = false; continue; }
                 // the pop: how far the ghost moved beyond the crosshair point's own move (the walker's aim lags a little)
                 var g = R.GhostPos; var c = R.CrossPt; if (have) { float j = Flat((g - last) - (c - lastC)).magnitude; if (j > worst) { worst = j; worstAt = R.CrossFromHandsM; } if (j > 0.08f) rows += $"\n     JUMP {j:0.00} m at {R.CrossFromHandsM:0.00} m ({R.GhostWhy}), crosshair moved {Flat(c - lastC).magnitude:0.00} m"; }
                 last = g; lastC = c; have = true;
                 if (steps % 5 == 1) rows += $"\n     crosshair {R.CrossFromHandsM:0.00} m from the hands: {(R.Tossing ? "toss" : "set down")}, colour {R.TossShare:0.00}, ghost {Flat(g - R.CrossPt).magnitude:0.00} m from the crosshair point{(R.Tossing && R.TossShortM > 0.05f ? $", {R.TossShortM:0.00} m short" : "")}";
-                if (Mathf.Abs(R.CrossFromHandsM - HoldRig.SetReachM) < 0.03f) yield return FullGrab(R.Tossing ? "16b_reach_line_toss" : "16a_reach_line_drop");
+                if (!shot16b && R.Tossing && Mathf.Abs(R.CrossFromHandsM - HoldRig.SetReachM) < 0.06f) { shot16b = true; yield return FullGrab("16b_reach_line_toss_held"); }
             }
-            Log($"reach line (one key, reach {HoldRig.SetReachM} m from the hands, colour blend +-{HoldRig.BlendM} m): {steps} steps of 4 cm, no ghost at {noGhost}; the ghost moved at most {worst:0.00} m between two steps (at {worstAt:0.00} m){rows}");
-            Expect(noGhost == 0 && worst < 0.15f, "the ghost follows the crosshair across the reach line without a pop");
+            bool stillHeld = R.Mover.Piece == p; var ghostAt = R.HasGhost ? R.GhostPos : Vector3.zero;
+            keys.Remove(Key.F); yield return Tick(3); yield return Idle(1.2f);
+            float putErr = ghostAt != Vector3.zero ? Flat(p.transform.position - ghostAt).magnitude : -1f;
+            Log($"reach line, F held (reach {HoldRig.SetReachM} m from the hands, colour blend +-{HoldRig.BlendM} m): armed {armed}, {steps} steps of 4 cm, no ghost at {noGhost}; the ghost moved at most {worst:0.00} m between two steps (at {worstAt:0.00} m); released in reach: {(stillHeld && R.Mover.Piece == null ? $"set down {putErr:0.00} m from the ghost" : "NOT a set-down")}{rows}");
+            Expect(armed && stillHeld && noGhost == 0 && worst < 0.15f, "F held: the ghost follows the crosshair across the reach line without a pop");
+            Expect(stillHeld && R.Mover.Piece == null && putErr >= 0f && putErr < 0.3f, "F held beyond reach, let go in reach: a set-down where the ghost showed");
+            yield return TakeAt(p, 0.5f, "the " + p.Kind + " in the middle again");
         }
 
         // ---- HOLD-FEEL 7: the support rule ----
