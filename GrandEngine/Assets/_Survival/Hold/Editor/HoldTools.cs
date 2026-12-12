@@ -139,8 +139,8 @@ namespace GE.Survival.Hold.EditorTools
             if (!kb.enabled) InputSystem.EnableDevice(kb); if (!mouse.enabled) InputSystem.EnableDevice(mouse);
             var ks = new KeyboardState(); foreach (var key in keys) ks.Set(key, true);
             InputSystem.QueueStateEvent(kb, ks);
-            InputSystem.QueueStateEvent(mouse, new MouseState { delta = look });
-            look = Vector2.zero;
+            InputSystem.QueueStateEvent(mouse, new MouseState { delta = look, scroll = new Vector2(0f, scrollQ) });
+            look = Vector2.zero; scrollQ = 0f;
             InputSystem.Update();
         }
         static HoldGrabber grabber;
@@ -593,7 +593,38 @@ namespace GE.Survival.Hold.EditorTools
 
         // hold the piece so the set-down ghost is over a point (as a player watches the ghost), then F. Facing the way given,
         // looking down at the spot, the walker steps with W/A/S/D (keys held while the miss is over 9 cm, let go under 5 cm).
-        static IEnumerator PutAt(HoldPiece p, Vector3 spot, Vector3 face, string what)
+        static float scrollQ; const float SnapTol = HoldRig.SnapDeg + 0.2f;
+        static IEnumerator Wheel(int notches) { for (int k = 0; k < Mathf.Abs(notches); k++) { scrollQ = 120f * Mathf.Sign(notches); yield return Tick(); yield return Tick(); } }
+        // the ghost's line, deg (0..180: a line has no head)
+        static float GhostLine() { var a = R.GhostRot * Vector3.up; return Mathf.Repeat(Mathf.Atan2(a.x, a.z) * Mathf.Rad2Deg, 180f); }
+        static float LineDiff(float a, float b) => Mathf.DeltaAngle(a * 2f, b * 2f) * 0.5f;
+        // HOLD-FEEL 3: over the stack, the wheel: +3 notches turn the ghost 15 deg (free, no snap), -3 bring it back, then
+        // notch by notch until it snaps square (inside SnapDeg)
+        static IEnumerator WheelProbe(HoldPiece p)
+        {
+            if (!R.HasGhost) { Expect(false, $"wheel: a ghost under the {p.Kind} ({R.NoGhostWhy})"); yield break; }
+            // the aimed line (the held piece turned by the wheel) against the ghost's line: equal when free, within SnapDeg when squared
+            float Aimed() { var a = Quaternion.Euler(0f, R.SetDownYawDeg, 0f) * p.Axis; return Mathf.Repeat(Mathf.Atan2(a.x, a.z) * Mathf.Rad2Deg, 180f); }
+            int bad = 0, free = 0, snapped = 0, none = 0; float worstFree = 0f, worstSnap = 0f;
+            void Check(string what)
+            {
+                if (!R.HasGhost) { none++; Log($"  wheel {what}: set-down yaw {R.SetDownYawDeg:+0;-0} deg, aimed line {Aimed():0.0}, no ghost ({R.NoGhostWhy})"); return; }
+                float a = Aimed(), g = GhostLine(), d = Mathf.Abs(LineDiff(a, g));
+                if (R.GhostSnapped) { snapped++; worstSnap = Mathf.Max(worstSnap, d); if (d > SnapTol) bad++; } else { free++; worstFree = Mathf.Max(worstFree, d); if (d > 0.5f) bad++; }
+                Log($"  wheel {what}: set-down yaw {R.SetDownYawDeg:+0;-0} deg, aimed line {a:0.0}, ghost {g:0.0} ({(R.GhostSnapped ? "squared" : "as aimed")}, {d:0.0} deg apart)");
+            }
+            float a0 = Aimed(); Check("at the start");
+            doing = "wheel: notch by notch through 90 deg";
+            for (int k = 0; k < 18; k++) { yield return Wheel(1); yield return Tick(2); Check($"+{k + 1}"); }
+            float turned = LineDiff(a0, Aimed());
+            Log($"wheel: 18 notches turned the aimed line {turned:+0.0;-0.0} deg (want 90); {free} free, {snapped} squared, {none} with no ghost (that pose would not hold); free ghosts off the aim at most {worstFree:0.0} deg, squared at most {worstSnap:0.0} deg (window {HoldRig.SnapDeg})");
+            Expect(bad == 0 && Mathf.Abs(Mathf.Abs(turned) - 90f) < 1.5f && free > 0 && snapped > 0, "the wheel turns the set-down 5 deg a notch; the ghost follows it exactly, and snaps only within 7 deg");
+            doing = "wheel: back to square";
+            int n = 0; while (!R.GhostSnapped && n < 40) { yield return Wheel(1); yield return Tick(2); n++; }
+            Expect(R.GhostSnapped, "the wheel reaches a squared set-down (inside the snap window)");
+            doing = "";
+        }
+        static IEnumerator PutAt(HoldPiece p, Vector3 spot, Vector3 face, string what, bool wheel = false)
         {
             var stand = Flat(spot) - face * 0.8f;
             yield return WalkTo(new Vector2(stand.x, stand.z), 0.3f, what, 30f);
@@ -616,6 +647,13 @@ namespace GE.Survival.Hold.EditorTools
             }
             foreach (var key in new[] { Key.W, Key.A, Key.S, Key.D }) keys.Remove(key);
             yield return Idle(0.8f);
+            if (!R.HasGhost && R.NoGhostWhy.StartsWith("tips off"))
+            {
+                int turns = 0; doing = "no ghost (it would tip off): turn it with the wheel until one shows";
+                while (!R.HasGhost && turns < 36) { yield return Wheel(1); yield return Tick(2); turns++; }
+                Log($"  no ghost at first ({R.NoGhostWhy}): wheel {turns} notches until {(R.HasGhost ? (R.GhostSnapped ? "a squared ghost showed" : "a ghost showed") : "still none")}");
+            }
+            if (wheel) { yield return FullGrab("07b_wheel_before"); yield return WheelProbe(p); yield return FullGrab("07c_wheel_squared"); }
             var at2 = R.HasGhost ? R.GhostPos : p.transform.position;
             Log($"  over the spot: {(R.HasGhost ? "ghost" : $"the piece (no ghost: {R.NoGhostWhy}; it drops)")} {Vector3.Distance(Flat(at2), Flat(spot)):0.00} m from it");
             yield return Tap(Key.F, "F: " + what); yield return Idle(1.2f);
@@ -643,7 +681,7 @@ namespace GE.Survival.Hold.EditorTools
                 if (!p) continue;
                 yield return TakeAt(p, 0.5f, $"stack piece {n + 1}: the {step.kind}");
                 if (R.Mover.Piece != p) continue;
-                yield return PutAt(p, step.at, step.face, $"put the {step.kind} on the stack");
+                yield return PutAt(p, step.at, step.face, $"put the {step.kind} on the stack", n == 5);
                 n++; placed[p] = p.transform.position; meant[p] = step.at;
                 Log($"  put the {step.kind}: {Vector3.Distance(Flat(p.transform.position), Flat(step.at)):0.00} m from where it was meant, bottom {p.transform.position.y - p.RadiusM - spot.y:0.00} m up, level {(90f - Vector3.Angle(p.Axis, Vector3.up)):0.0} deg off, frozen {p.Frozen} ({R.LastSay})");
                 if (n == 4) yield return FullGrab("06_stack_two_layers");

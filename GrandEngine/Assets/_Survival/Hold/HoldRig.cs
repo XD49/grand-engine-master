@@ -313,7 +313,7 @@ namespace GE.Survival.Hold
                 PhysicsMover.Pin = j; var fg = one.Valley.Ground as IFirmGround; PhysicsMover.GroundY = fg != null ? (System.Func<float, float, float>)fg.FirmHeight : one.Valley.Ground.SurfaceHeight;
             }
             Physics.IgnoreCollision(p.Col, Player.Controller, true); Physics.IgnoreCollision(p.Col, shieldCol, false);
-            letGo.Remove(p); gliding.Remove(p); p.SettleTries = 0; p.Flying = false; haveHand = false;
+            letGo.Remove(p); gliding.Remove(p); p.SettleTries = 0; p.Flying = false; haveHand = false; SetDownYawDeg = 0f; wheelAcc = 0f;
             Say($"took the {p.Kind} ({p.Mass:0.##} kg) {(Vector3.Distance(at, p.A) < p.LengthM * 0.25f || Vector3.Distance(at, p.B) < p.LengthM * 0.25f ? "by its end" : "in the middle")}");
             return true;
         }
@@ -331,7 +331,7 @@ namespace GE.Survival.Hold
             // a let-go keeps the hand's swing, but no more than half a throw of this piece
             var v = Vector3.ClampMagnitude(handVel, 0.5f * HoldRules.ThrowSpeed(Hold, p.Mass));
             Mover.Release(v); letGo.Add(p); p.Flying = !place && v.magnitude > 1.5f;
-            if (place) { PlaceInto(p, pos, rot); Say($"set the {p.Kind} down into a rule pose ({ghostWhy})"); }
+            if (place) { PlaceInto(p, pos, rot); Say($"set the {p.Kind} down into a rule pose ({ghostWhy}{(GhostSnapped ? ", squared" : ", as aimed")})"); }
             else Say($"let go of the {p.Kind} at {v.magnitude:0.0} m/s");
         }
         // G: throw at the crosshair, a little above it, at the speed the arms give this mass; a slow end-over-end turn
@@ -385,6 +385,15 @@ namespace GE.Survival.Hold
                 if (DebugOn && kb.tabKey.wasPressedThisFrame) SwapMover();
                 if (DebugOn && kb.mKey.wasPressedThisFrame) SetRuleRest(!RuleRest);
                 if (DebugOn && kb.kKey.wasPressedThisFrame) ShrinkResting(0.7f);
+                // HOLD-FEEL 3: the wheel turns where a held piece will be set down (the ghost follows), WheelStepDeg a notch
+                var ms = Mouse.current;
+                if (ms != null && Mover.Piece && !Dragging)
+                {
+                    float w = ms.scroll.ReadValue().y;
+                    // a notch is 120 on some set-ups and 1 on others (the Input System's scroll setting): either reads as one notch
+                    if (Mathf.Abs(w) > 1e-3f) wheelAcc += Mathf.Abs(w) >= 10f ? w / 120f : w;
+                    while (Mathf.Abs(wheelAcc) >= 0.999f) { float n = Mathf.Sign(wheelAcc); wheelAcc -= n; SetDownYawDeg = Mathf.Repeat(SetDownYawDeg + n * WheelStepDeg + 180f, 360f) - 180f; }
+                }
             }
             // the hand's speed over the last frame (the physics steps of one frame see one move of the view, so it is measured here)
             { var hu = HandTarget(); float fdt = Mathf.Max(1e-4f, Time.deltaTime); var v = haveHand ? (hu - lastHand) / fdt : Vector3.zero; handVel = Vector3.Lerp(handVel, v, 0.6f); lastHand = hu; haveHand = true; }
@@ -520,6 +529,14 @@ namespace GE.Survival.Hold
         public Vector3 GhostPos => ghostPos;
         public string NoGhostWhy { get; private set; } = "";
         public const float GhostFromPitch = 25f;
+        // HOLD-FEEL 3 (the director, 12-12: "it always snaps to 90"): the wheel turns the set-down, and the rule pose snaps only
+        // inside SnapDeg of square to the piece under it or of parallel to a piece it touches; outside that it stays as aimed
+        public float SetDownYawDeg { get; private set; }
+        float wheelAcc;
+        public const float WheelStepDeg = 5f, SnapDeg = 7f;
+        public Quaternion GhostRot => ghostRot;
+        public bool GhostSnapped { get; private set; }
+        Vector3 SetDownAxis(HoldPiece p) => Quaternion.Euler(0f, SetDownYawDeg, 0f) * p.Axis;
         void UpdateAim()
         {
             HoldPiece want = null; Vector3 at = default;
@@ -532,11 +549,12 @@ namespace GE.Survival.Hold
             // (only when looking down to set it down: walking with it, looking ahead, there is no ghost in the way)
             if (hp && RuleRest && !Dragging && one.Valley.Camera.Pitch > GhostFromPitch)
             {
-                bool over = RulePose(hp, hp.transform.position, hp.Axis, out var pos, out var rot, out bool stable, out string why);
+                var sax = SetDownAxis(hp); GhostSnapped = false;
+                bool over = RulePose(hp, hp.transform.position, sax, out var pos, out var rot, out bool stable, out string why);
                 // nothing under it but the ground: laid level on it where it is, when the ground is level enough under both ends
-                if (!over) over = GroundPose(hp, out pos, out rot, out stable, out why);
+                if (!over) over = GroundPose(hp, sax, out pos, out rot, out stable, out why);
                 // a rule pose that will not hold (it caught the side of a neighbour): laid on the ground beside it, if it fits there
-                else if (!stable && GroundPose(hp, out var gpos, out var grot, out bool gst, out string gwhy) && gst && FitsAt(hp, gpos, grot))
+                else if (!stable && GroundPose(hp, sax, out var gpos, out var grot, out bool gst, out string gwhy) && gst && FitsAt(hp, gpos, grot))
                 { pos = gpos; rot = grot; stable = true; why = gwhy + ", beside the pile"; }
                 if (over && stable && pos.y < hp.transform.position.y + 0.05f) { HasGhost = true; ghostPos = pos; ghostRot = rot; ghostWhy = why; }
                 NoGhostWhy = HasGhost ? "" : !over ? "nothing under it" : !stable ? why : $"the pose is above the piece ({pos.y - hp.transform.position.y:+0.00} m)";
@@ -545,9 +563,27 @@ namespace GE.Survival.Hold
             if (HasGhost) { ghost.SetPositionAndRotation(ghostPos, ghostRot); ghost.localScale = new Vector3(hp.RadiusM * 2.05f, hp.LengthM * 0.5f, hp.RadiusM * 2.05f); }
         }
 
-        public bool GroundPose(HoldPiece p, out Vector3 pos, out Quaternion rot, out bool stable, out string why)
+        public bool GroundPose(HoldPiece p, out Vector3 pos, out Quaternion rot, out bool stable, out string why) => GroundPose(p, p.Axis, out pos, out rot, out stable, out why);
+        // HOLD-FEEL 3: the line a set-down takes: as aimed (flat), unless within SnapDeg of along or across the piece under it, or
+        // of parallel to a piece it touches (beside it on the ground too: two logs laid side by side)
+        Vector3 SnapDir(HoldPiece p, Vector3 centre, Vector3 flat, HoldPiece under)
         {
-            var c = p.transform.position; var flat = Flat(p.Axis); if (flat.sqrMagnitude < 1e-4f) flat = Vector3.right; flat.Normalize();
+            float r = p.RadiusM, half = p.LengthM * 0.5f;
+            var dir = flat; GhostSnapped = false; float bestAng = SnapDeg;
+            void Try(Vector3 c) { c.y = 0f; if (c.sqrMagnitude < 1e-6f) return; c.Normalize(); float d = Vector3.Dot(flat, c); float ang = Mathf.Acos(Mathf.Clamp01(Mathf.Abs(d))) * Mathf.Rad2Deg; if (ang <= bestAng) { bestAng = ang; dir = c * Mathf.Sign(d == 0f ? 1f : d); GhostSnapped = true; } }
+            if (under) { Try(under.Axis); Try(Vector3.Cross(Vector3.up, Flat(under.Axis))); }
+            foreach (var q in Pieces)
+            {
+                if (q == p || q == under || q.Held) continue;
+                SegSeg(Flat(centre - flat * half), Flat(centre + flat * half), Flat(q.A), Flat(q.B), out var na, out var nb);
+                if ((na - nb).magnitude <= r + q.RadiusM + 0.05f) Try(q.Axis);
+            }
+            return dir.normalized;
+        }
+        public bool GroundPose(HoldPiece p, Vector3 axis, out Vector3 pos, out Quaternion rot, out bool stable, out string why)
+        {
+            var c = p.transform.position; var flat = Flat(axis); if (flat.sqrMagnitude < 1e-4f) flat = Vector3.right; flat.Normalize();
+            flat = SnapDir(p, c, flat, null);
             var a = c - flat * (p.LengthM * 0.5f); var b = c + flat * (p.LengthM * 0.5f);
             float ya = GroundAt(a.x, a.z), yb = GroundAt(b.x, b.z), yc = GroundAt(c.x, c.z), top = Mathf.Max(ya, Mathf.Max(yb, yc));
             pos = new Vector3(c.x, top + p.RadiusM, c.z); rot = Quaternion.FromToRotation(Vector3.up, flat);
@@ -601,18 +637,13 @@ namespace GE.Survival.Hold
                 if (d < underD) { underD = d; under = q; }
             }
             if (!under) return false;
-            // along or across the piece under it
+            // HOLD-FEEL 3: as aimed, unless within SnapDeg of along or across the piece under it, or of parallel to a piece beside
+            // it that it touches (before: always along or across the piece under it, whichever was nearer)
             var qf = new Vector3(under.Axis.x, 0f, under.Axis.z); if (qf.sqrMagnitude < 1e-4f) qf = flat; qf.Normalize();
-            float along = Mathf.Abs(Vector3.Dot(flat, qf));
-            var dir = along >= 0.7071f ? qf * Mathf.Sign(Vector3.Dot(flat, qf)) : Vector3.Cross(Vector3.up, qf) * Mathf.Sign(Vector3.Dot(flat, Vector3.Cross(Vector3.up, qf)));
-            dir.Normalize();
-            // HOLD-A3: a set-down that would tip off one way is tried turned the other way (a branch let go along one log of a
-            // two-log base is laid across both, as a hand would)
-            if (PoseAlong(p, centre, dir, out pos, out rot, out stable, out why) && !stable && why.StartsWith("tips off"))
-            {
-                var dir2 = Vector3.Cross(Vector3.up, dir).normalized;
-                if (PoseAlong(p, centre, dir2, out var pos2, out var rot2, out bool st2, out string why2) && st2) { pos = pos2; rot = rot2; stable = true; why = why2 + ", turned"; }
-            }
+            var dir = SnapDir(p, centre, flat, under);
+            // (HOLD-A3 tried a set-down that would tip off turned 90 deg the other way; HOLD-FEEL 3 drops that: it was a snap far
+            // outside the window, and the wheel now turns it. A pose that would tip off shows no ghost.)
+            PoseAlong(p, centre, dir, out pos, out rot, out stable, out why);
             return true;
         }
         bool PoseAlong(HoldPiece p, Vector3 centre, Vector3 dir, out Vector3 pos, out Quaternion rot, out bool stable, out string why)
