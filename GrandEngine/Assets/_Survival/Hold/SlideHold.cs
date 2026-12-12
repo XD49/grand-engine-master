@@ -31,14 +31,14 @@ namespace GE.Survival.Hold
         public const float DroopMaxDeg = 55f;
         public const float TrailDegPerM = 45f;
 
-        float along, yawOff, torchYaw; Vector3 grip, vel, far; bool drag, shove;
+        float along, yawOff, torchYaw; Vector3 grip, vel, far; bool drag, shove, travel;
 
         public bool Grab(HoldPiece p, Vector3 point)
         {
             if (!p || p.Held) return false;
             p.Thaw(); Piece = p; p.Held = true;
             p.Body.isKinematic = true; p.Col.sharedMaterial = HoldPiece.HeldWood;
-            var on = p.NearestOnAxis(point); along = p.transform.InverseTransformPoint(on).y; grip = on; vel = Vector3.zero;
+            var on = p.NearestOnAxis(point); along = p.transform.InverseTransformPoint(on).y; grip = on; vel = Vector3.zero; travel = true;
             drag = p.Mass > s.dragFromKg;
             far = along >= 0f ? p.A : p.B;
             // a heavy piece taken away from its ends cannot be lifted there: it stays on the ground and is shoved along
@@ -68,7 +68,11 @@ namespace GE.Survival.Hold
             var acc = w * w * (hand - grip) + 2f * w * (handVel - vel);
             float amax = s.maxPullN / Mathf.Max(0.5f, kg);
             if (acc.sqrMagnitude > amax * amax) acc = acc.normalized * amax;
-            vel += acc * dt; grip += vel * dt;
+            vel += acc * dt;
+            // HOLD-FEEL 9: on its way from where it lay to the hands the piece moves no faster than takeTravelMS (a kinematic
+            // grip swept fast through a pile flings what it meets); the cap ends once the grip has reached the hands
+            if (travel) { if (vel.sqrMagnitude > s.takeTravelMS * s.takeTravelMS) vel = vel.normalized * s.takeTravelMS; if ((hand - grip).sqrMagnitude < 0.01f) travel = false; }
+            grip += vel * dt;
             float gy = Ground(grip); if (grip.y < gy + p.RadiusM) { grip.y = gy + p.RadiusM; if (vel.y < 0f) vel.y = 0f; }
 
             // toward = from the grip toward the far end, unit

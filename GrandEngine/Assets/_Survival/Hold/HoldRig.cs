@@ -312,7 +312,16 @@ namespace GE.Survival.Hold
             // the support rule: what rests on it is woken before it leaves; they do not collide with it while it is held (B's hold
             // is kinematic: lifted through them it flung one 10 m) until they are apart
             wokeNow.Clear(); WakeAbove(p, "a piece under it was taken", wokeNow);
-            foreach (var q in wokeNow) { Physics.IgnoreCollision(p.Col, q.Col, true); apart.Add((p, q)); }
+            // HOLD-FEEL 9 (the director 12-12: "turn off its collision only at the moment we press F, and when it is in our hand turn
+            // the collision back on"): the taken piece passes through every piece near it (what rested on it, what lies beside it)
+            // on its way to the hands; each pair collides again only once the two no longer overlap (ApartStep), not on a timer
+            float near = p.LengthM * 0.5f + 2.5f; var pc = p.transform.position;
+            if (!PassThroughOnTake) foreach (var q in wokeNow) { Physics.IgnoreCollision(p.Col, q.Col, true); apart.Add((p, q)); }
+            else foreach (var q in Pieces)
+            {
+                if (!q || q == p || q.Held || Vector3.Distance(q.transform.position, pc) > near + q.LengthM * 0.5f || apart.Contains((p, q))) continue;
+                Physics.IgnoreCollision(p.Col, q.Col, true); apart.Add((p, q)); TakeThrough++;
+            }
             moverIx = MoverOverride >= 0 ? MoverOverride : AutoMoverFor(p, at);
             PhysicsMover.HandYaw = p.Mass > Hold.dragFromKg ? float.NaN : one.Valley.Camera.Yaw;
             SlideMover.HandYaw = PhysicsMover.HandYaw; { var sg = one.Valley.Ground as IFirmGround; SlideMover.GroundY = sg != null ? (System.Func<float, float, float>)sg.FirmHeight : one.Valley.Ground.SurfaceHeight; }
@@ -894,16 +903,22 @@ namespace GE.Survival.Hold
         void Wake(HoldPiece p, string why) => Rest.Wake(p, why);
         readonly List<HoldPiece> wokeNow = new List<HoldPiece>();
         readonly List<(HoldPiece a, HoldPiece b)> apart = new List<(HoldPiece, HoldPiece)>();
-        // pairs kept from colliding (a taken piece and what rested on it): together again once neither is held and they are apart
+        // pairs kept from colliding (a taken piece and the pieces near it at the take): together again once they are apart, held
+        // or not (HOLD-FEEL 9: back on in the hand). TakeThrough counts pairs made, ApartBack pairs given back
+        public int TakeThrough { get; private set; }
+        // off = the take before HOLD-FEEL 9 (only what rested on it passes through, and only while neither is held)
+        public bool PassThroughOnTake = true;
+        public int ApartBack { get; private set; }
+        public int ApartLeft => apart.Count;
         void ApartStep()
         {
             for (int k = apart.Count - 1; k >= 0; k--)
             {
                 var (a, b) = apart[k];
                 if (!a || !b) { apart.RemoveAt(k); continue; }
-                if (a.Held || b.Held) continue;
+                if (!PassThroughOnTake && (a.Held || b.Held)) continue;
                 SegSeg(a.A, a.B, b.A, b.B, out var x, out var y);
-                if ((x - y).magnitude > a.RadiusM + b.RadiusM + 0.03f) { Physics.IgnoreCollision(a.Col, b.Col, false); apart.RemoveAt(k); }
+                if ((x - y).magnitude > a.RadiusM + b.RadiusM + 0.03f) { Physics.IgnoreCollision(a.Col, b.Col, false); apart.RemoveAt(k); ApartBack++; }
             }
         }
         void WakeAbove(HoldPiece m, string why, List<HoldPiece> woke = null) => Rest.WakeAbove(m, why, woke);

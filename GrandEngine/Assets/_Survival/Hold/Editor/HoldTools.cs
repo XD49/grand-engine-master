@@ -31,6 +31,10 @@ namespace GE.Survival.Hold.EditorTools
         // HOLD-FEEL 2: the camera only: the pitch table (before = the old boom, after = the bench's) and a clip of looking up and
         // down three times fast and three times slow with each; stills to 2026-12-12_holdcam
         static bool camOnly;
+        // HOLD-FEEL 9: the take-from-the-bottom-of-a-pile leg alone (stills to 2026-12-12_holdbottom); also part of the full take
+        static bool bottomOnly;
+        [MenuItem("Survival/HOLDRUN bottom-of-pile take only")]
+        public static void BottomOnly() { bottomOnly = true; Stills = "../reports/playtest/2026-12-12_holdbottom/"; Take(); }
         public static void CamSweep() { camOnly = true; Stills = "../reports/playtest/2026-12-12_holdcam/"; Take(); }
         const int Wd = 1280, Ht = 720, Band = 120;
 
@@ -153,7 +157,17 @@ namespace GE.Survival.Hold.EditorTools
         static bool recording; static int frameN, gameFrame; static readonly List<string> captions = new List<string>(); static string lastCaption = "";
         static Texture2D canvas; static Color32[] bandPx; static string saveFull;
 
-        static IEnumerator Tick(int n = 1) { for (int k = 0; k < n; k++) { if (placed.Count > 0) WatchPlaced(); yield return null; } }
+        static IEnumerator Tick(int n = 1) { for (int k = 0; k < n; k++) { if (placed.Count > 0) WatchPlaced(); if (speedOf != null) SpeedStep(); yield return null; } }
+        // the fastest any of these pieces went (sideways, up, in all) while speedOf is set: a pile that "launches" shows here
+        static List<HoldPiece> speedOf; static float fastSide, fastUp, fastAll; static string fastWho = "";
+        static void SpeedStep()
+        {
+            foreach (var q in speedOf)
+            {
+                if (!q || q.Held || q.Body.isKinematic) continue; var v = q.Body.linearVelocity; float side = new Vector2(v.x, v.z).magnitude;
+                if (side > fastSide) { fastSide = side; fastWho = q.Kind; } fastUp = Mathf.Max(fastUp, v.y); fastAll = Mathf.Max(fastAll, v.magnitude);
+            }
+        }
         static IEnumerator Tap(Key key, string what) { doing = what; yield return Tick(1); keys.Add(key); yield return Tick(2); keys.Remove(key); yield return Tick(3); }
         static IEnumerator FullGrab(string name) { saveFull = name; yield return Tick(2); }
 
@@ -412,6 +426,7 @@ namespace GE.Survival.Hold.EditorTools
             if (takeB) { yield return Tap(Key.F3, "F3: debug on"); yield return Tap(Key.Tab, "Tab: override to mover B"); }
             wrongTakes = 0; Log($"bench ready: {r.Pieces.Count} pieces, mover {r.Mover.Name}, rest {(r.RuleRest ? "b (default)" : "a")}");
             if (camOnly) { camOnly = false; yield return CamRun(); recording = false; doing = ""; yield break; }
+            if (bottomOnly) { bottomOnly = false; yield return BottomTake(false, false); yield return BottomTake(true, false); yield return BottomTake(false, true); yield return BottomTake(true, true); recording = false; doing = ""; yield break; }
             yield return FullGrab("00_bench");
             // HOLD-FEEL 4: the debug lines only with F3
             if (!takeB) { yield return Tap(Key.F3, "F3: debug lines on"); yield return FullGrab("00b_bench_f3_debug"); yield return Tap(Key.F3, "F3: debug lines off"); }
@@ -568,6 +583,8 @@ namespace GE.Survival.Hold.EditorTools
             yield return StackByHand();
             // 5. the support rule (HOLD-FEEL 7): dig under the stack and under a log with the pick, take the bottom piece
             yield return SupportProbe();
+            // 6. HOLD-FEEL 9: take the bottom log of a three-layer pile; nothing may fly (the old take first, for the numbers)
+            yield return BottomTake(false, false); yield return BottomTake(true, false); yield return BottomTake(false, true); yield return BottomTake(true, true);
             recording = false; doing = "";
 
             // ---------------- the numbers (by script) ----------------
@@ -952,6 +969,56 @@ namespace GE.Survival.Hold.EditorTools
             Log($"support: took the {bottom.Kind} from under {onIt}: {R.SupportWoken - w1} woken, {mv} moved over 2 cm, frozen again {fz2}/{others.Count}, worst gap {wf2:0.000} m{(wq2 ? $" ({wq2.Kind})" : "")}");
             Expect(R.SupportWoken > w1 && mv > 0 && fz2 == others.Count && wf2 < 0.03f, "the bottom piece taken: what rested on it falls, settles, freezes; nothing left floating");
         }
+        // HOLD-FEEL 9 (the director 12-12: "when we press F to pickup from below the pile it ends up launching everything away"): a
+        // three-layer pile on the flat pad (two logs, two branches across, two logs on top), its bottom log taken by its open end,
+        // carried off and set down. Every other piece's fastest speed from just before F to 3 s after the set-down: sideways and up
+        // under 1 m/s (falling into the gap is gravity's, so straight down is not counted)
+        static IEnumerator BottomTake(bool through, bool tight)
+        {
+            R.PassThroughOnTake = through; string tag = (tight ? "tight " : "") + (through ? "bottom take (new: passes through, back on once apart)" : "bottom take (OLD take, for comparison)");
+            var cs = R.At(-6f, 21f); var pile = new List<HoldPiece>();
+            // the bottom logs 1.6 m long so their ends stand out past the layers above (the crosshair must name the bottom log)
+            // tight: three bottom logs touching side by side, the middle one taken (its neighbours lie against it the whole way)
+            float rb = HoldPiece.RadiusFor(1.6f, 20f, R.WoodKgM3);
+            if (tight) for (int k = -1; k <= 1; k++) pile.Add(R.Lay("pile log", 1.6f, 20f, cs + Vector3.forward * (k * (2f * rb + 0.002f)), Vector3.right));
+            else for (int k = 0; k < 2; k++) pile.Add(R.Lay("pile log", 1.6f, 20f, cs + Vector3.forward * (k == 0 ? -0.25f : 0.25f), Vector3.right));
+            for (int k = 0; k < 2; k++) pile.Add(R.Lay("pile branch", 1.2f, 4f, cs + Vector3.right * (k == 0 ? -0.3f : 0.3f), Vector3.forward, 0.26f));
+            for (int k = 0; k < 2; k++) pile.Add(R.Lay("pile log", 0.8f, 10f, cs + Vector3.forward * (k == 0 ? -0.25f : 0.25f), Vector3.right, 0.5f));
+            yield return SettleAll(pile, 10f);
+            HoldPiece bottom = null; float lowest = float.MaxValue;
+            foreach (var q in pile) if (q.Kind == "pile log" && q.Frozen) lowest = Mathf.Min(lowest, q.transform.position.y);
+            if (tight) bottom = pile[1];
+            foreach (var q in pile) if (q.Kind == "pile log" && q.Frozen && q.transform.position.y < lowest + 0.03f && !tight && (!bottom || Vector3.Distance(q.transform.position, R.Player.transform.position) < Vector3.Distance(bottom.transform.position, R.Player.transform.position))) bottom = q;
+            int frozen0 = pile.FindAll(q => q.Frozen).Count;
+            Log($"{tag}: pile of {pile.Count} laid at {cs}, frozen {frozen0}/{pile.Count}, top {MaxY(pile):0.00} m over the bottom log's centre {(bottom ? bottom.transform.position.y : 0f):0.00}");
+            if (!bottom) { Expect(false, "a bottom log in the pile"); yield break; }
+            // the bottom log's open end: the one farther from the pieces over it
+            var others = new List<HoldPiece>(pile); others.Remove(bottom);
+            float along = 0.06f; { float ca = 0f, cb = 0f; foreach (var o in others) { ca += 1f / (0.1f + Vector3.Distance(o.transform.position, bottom.A)); cb += 1f / (0.1f + Vector3.Distance(o.transform.position, bottom.B)); } if (cb < ca) along = 0.94f; }
+            var ob = new Dictionary<HoldPiece, Vector3>(); foreach (var q in others) ob[q] = q.transform.position;
+            int thr0 = R.TakeThrough, back0 = R.ApartBack;
+            speedOf = others; fastSide = fastUp = fastAll = 0f; fastWho = "";
+            yield return TakeAt(bottom, along, "take the bottom log of the pile by its open end");
+            bool took = R.Mover.Piece == bottom;
+            if (took)
+            {
+                yield return Idle(0.8f); yield return FullGrab((tight ? "17" : "16") + (through ? "a_bottom_taken" : "a0_bottom_taken_old"));
+                var away = Flat(R.Player.transform.position - cs).normalized; var awayTo = Flat(R.Player.transform.position) + away * 2f;
+                yield return WalkTo(new Vector2(awayTo.x, awayTo.z), 0.4f, "carry it off the pile", 15f);
+                yield return Tap(Key.F, "F: set the bottom log down"); yield return Idle(3f);
+            }
+            speedOf = null;
+            yield return SettleAll(others, 10f);
+            float flew = 0f; foreach (var q in others) if (q) flew = Mathf.Max(flew, Flat(q.transform.position - ob[q]).magnitude);
+            int fz = others.FindAll(q => q && q.Frozen).Count; float wf = R.WorstFloat(others, out var wq);
+            yield return AimAt(cs, 0.5f); yield return FullGrab((tight ? "17" : "16") + (through ? "b_pile_after_bottom_take" : "b0_pile_after_bottom_take_old"));
+            Log($"{tag}: took it {took}; other pieces fastest sideways {fastSide:0.00} m/s ({fastWho}), up {fastUp:0.00} m/s, any way {fastAll:0.00} m/s; moved sideways at most {flew:0.00} m; pass-through pairs made {R.TakeThrough - thr0}, given back {R.ApartBack - back0}, still apart {R.ApartLeft}; frozen again {fz}/{others.Count}, worst gap {wf:0.000} m{(wq ? $" ({wq.Kind})" : "")}");
+            if (through) Expect(took && fastSide < 1f && fastUp < 1f, $"{tag}: nothing flies (every other piece under 1 m/s sideways and up; falling into the gap not counted)");
+            foreach (var q in pile) if (q) R.Remove(q);
+            if (bottom) R.Remove(bottom);
+            R.PassThroughOnTake = true; yield return Tick(3);
+        }
+        static float MaxY(List<HoldPiece> l) { float m = float.MinValue; foreach (var q in l) m = Mathf.Max(m, q.transform.position.y); return m; }
         // the support rule's cost with n frozen pieces (small rounds in a grid off the bench): the step with nothing changed, and
         // with a 1 x 1 m dig box over them, and a box over all of them
         static IEnumerator SupportCost(int n)
