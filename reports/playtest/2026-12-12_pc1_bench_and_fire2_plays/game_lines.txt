@@ -1,0 +1,1944 @@
+FIRE the fire is burning. morning: get wood before night.
+FIRE branch, damp
+FIRE branch, damp
+FIRE twig, damp
+FIRE twig, damp
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE twig, damp
+FIRE branch, damp
+FIRE branch, damp
+FIRE twig, damp
+FIRE hands full
+FIRE branch, damp
+FIRE branch, damp
+FIRE twig, damp
+FIRE log, dry
+FIRE log, dry
+FIRE twig, dry
+FIRE twig, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE the twig caught
+FIRE the log caught
+FIRE the log caught
+FIRE the twig caught
+FIRE twig, dry
+FIRE twig, dry
+FIRE log, dry
+FIRE log, dry
+FIRE hands full
+FIRE twig, dry
+FIRE log, dry
+FIRE twig, dry
+FIRE log, dry
+FIRE hands full
+FIRE hands full
+FIRE round, dry
+FIRE hands full
+FIRE the twig caught
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 19 kg, 5.0 m. F by an end to drag it home
+FIRE the trunk: 5.0 m, 19 kg
+FIRE picked up the end
+FIRE dropped
+FIRE twig, dry
+FIRE twig, dry
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.6 m, 18 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.3 m, 16 kg
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE the branch caught
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE the branch caught
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE the branch caught
+FIRE picked up the end
+FIRE dropped
+FIRE cut in two: 1.7 m + 2.6 m
+FIRE cut in two: 1.7 m + 2.6 m
+FIRE picked up the end
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE cut in two: 1.0 m + 1.6 m
+FIRE cut in two: 1.0 m + 1.6 m
+FIRE picked up the end
+FIRE the branch caught
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE nothing in your hands
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.7 m, 3 kg
+FIRE the round caught
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.4 m, 5 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.2 m, 5 kg
+FIRE the round caught
+FIRE picked up the end
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE dropped
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.1 m, 4 kg
+FIRE the round caught
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.9 m, 3 kg
+FIRE the last of the trunk: a round of 3 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.8 m, 3 kg
+FIRE the last of the trunk: a round of 2 kg
+FIRE round, dry
+FIRE the round set down: split it
+FIRE chop
+FIRE picked up the end
+FIRE split: 8 logs
+FIRE the log caught
+FIRE the log caught
+FIRE the log caught
+FIRE the log caught
+FIRE the log caught
+FIRE the log caught
+FIRE the log caught
+FIRE the log caught
+FIRE dropped
+FIRE the last of the trunk: a round of 3 kg
+FIRE the round caught
+FIRE the wind took the match  (3 left)
+FIRE branch, dry
+FIRE it will not catch: the fire is too low
+FIRE log, dry
+FIRE log, dry
+FIRE log, dry
+FIRE log, dry
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE oil on the fire  (2 l left)
+FIRE oil on the fire  (1 l left)
+FIRE oil on the fire  (0 l left)
+FIRE the branch caught
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 23 kg, 5.0 m. F by an end to drag it home
+FIRE the trunk: 5.0 m, 23 kg
+FIRE twig, dry
+FIRE twig, dry
+FIRE it will not catch: the fire is too low
+FIRE no fire in reach
+FIRE it will not catch: the fire is too low
+FIRE picked up the end
+FIRE dropped
+FIRE cut in two: 1.2 m + 3.8 m
+FIRE cut in two: 1.2 m + 3.8 m
+FIRE cut in two: 1.4 m + 2.4 m
+FIRE cut in two: 1.4 m + 2.4 m
+FIRE picked up the end
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE cut in two: 0.7 m + 1.7 m
+FIRE cut in two: 0.7 m + 1.7 m
+FIRE the last of the trunk: a round of 3 kg
+FIRE round, dry
+FIRE hands full
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 0.9 m, 4 kg
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 1.0 m, 5 kg
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 0.7 m, 3 kg
+FIRE the last of the trunk: a round of 3 kg
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 1.4 m, 6 kg
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 1.0 m, 5 kg
+FIRE round, dry
+FIRE round, dry
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE the can is empty
+FIRE picked up the end
+FIRE dropped
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 14 kg, 4.7 m. F by an end to drag it home
+FIRE the trunk: 4.7 m, 14 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.4 m, 13 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.0 m, 12 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.7 m, 11 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.4 m, 10 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.0 m, 9 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.7 m, 8 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE branch, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE picked up the end
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE the last of the trunk: a round of 4 kg
+FIRE round, dry
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE twig, dry
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.4 m, 7 kg
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE picked up the end
+FIRE dropped
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 0.7 m, 3 kg
+FIRE the last of the trunk: a round of 3 kg
+FIRE round, dry
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE hands full
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE the match burned down: too thick to catch, put dry twigs in  (2 left)
+FIRE the match burned down: too thick to catch, put dry twigs in  (1 left)
+FIRE the match took  (0 left)
+FIRE the fire is burning. morning: get wood before night.
+FIRE branch, damp
+FIRE branch, damp
+FIRE branch, damp
+FIRE branch, damp
+FIRE branch, damp
+FIRE branch, damp
+FIRE log, dry
+FIRE log, dry
+FIRE twig, dry
+FIRE twig, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE log, dry
+FIRE twig, dry
+FIRE twig, dry
+FIRE twig, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE log, dry
+FIRE log, dry
+FIRE twig, dry
+FIRE log, dry
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE nothing in your hands
+FIRE twig, damp
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE twig, damp
+FIRE branch, damp
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE twig, damp
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 19 kg, 5.0 m. F by an end to drag it home
+FIRE the trunk: 5.0 m, 19 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.6 m, 18 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.3 m, 16 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.0 m, 15 kg
+FIRE twig, dry
+FIRE round, dry
+FIRE twig, dry
+FIRE branch, dry
+FIRE hands full
+FIRE hands full
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.7 m, 14 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.3 m, 13 kg
+FIRE hands full
+FIRE hands full
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.0 m, 11 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.7 m, 10 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.3 m, 9 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.0 m, 8 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.7 m, 6 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.3 m, 5 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE round, dry
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 14 kg, 4.7 m. F by an end to drag it home
+FIRE the trunk: 4.7 m, 14 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.4 m, 13 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.0 m, 12 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.7 m, 11 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.4 m, 10 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.0 m, 9 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.7 m, 8 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.4 m, 7 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.0 m, 6 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.7 m, 5 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.4 m, 4 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.1 m, 3 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.7 m, 2 kg
+FIRE the last of the trunk: a round of 2 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE twig, dry
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE twig, dry
+FIRE round, dry
+FIRE branch, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 15 kg, 5.6 m. F by an end to drag it home
+FIRE the trunk: 5.6 m, 15 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.0 m, 4 kg
+FIRE picked up the end
+FIRE chop
+FIRE split: 1 logs
+FIRE dropped
+FIRE log, dry
+FIRE twig, dry
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.7 m, 3 kg
+FIRE round, dry
+FIRE the last of the trunk: a round of 2 kg
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE picked up the end
+FIRE dropped
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 5.2 m, 14 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.9 m, 13 kg
+FIRE the round caught
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.6 m, 12 kg
+FIRE the round caught
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.2 m, 12 kg
+FIRE the round caught
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.9 m, 11 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.6 m, 10 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.2 m, 9 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.9 m, 8 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.6 m, 7 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.3 m, 6 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.9 m, 5 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE the round set down: split it
+FIRE chop
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.6 m, 4 kg
+FIRE cut in two: 1.0 m + 0.6 m
+FIRE cut in two: 1.0 m + 0.6 m
+FIRE round, dry
+FIRE the round set down: split it
+FIRE split: 1 logs
+FIRE round, dry
+FIRE log, dry
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.6 m, 2 kg
+FIRE the last of the trunk: a round of 2 kg
+FIRE the last of the trunk: a round of 2 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE dry twigs fell
+FIRE dry twigs fell
+FIRE chop
+FIRE chop
+FIRE chop
+FIRE chop
+FIRE chop
+FIRE the dead tree is down: 405 kg of trunk. Hold F by it to cut rounds
+FIRE the trunk: 7.2 m, 405 kg
+FIRE picked up the end
+FIRE too heavy here: cut it down to about 2.5 m, or stamp a trail
+FIRE dropped
+FIRE chop
+FIRE chop
+FIRE chop
+FIRE cut in two: 1.8 m + 5.4 m
+FIRE cut in two: 1.8 m + 5.4 m
+FIRE twig, dry
+FIRE twig, dry
+FIRE branch, dry
+FIRE chop
+FIRE twig, dry
+FIRE chop
+FIRE chop
+FIRE a round off: 17 kg
+FIRE a round off: 19 kg; the trunk 1.5 m, 85 kg
+FIRE hands full
+FIRE chop
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE hands full
+FIRE the round set down: split it
+FIRE chop
+FIRE chop
+FIRE chop
+FIRE round, dry
+FIRE the round set down: split it
+FIRE split: 9 logs
+FIRE log, dry
+FIRE log, dry
+FIRE log, dry
+FIRE log, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE log, dry
+FIRE log, dry
+FIRE log, dry
+FIRE log, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE log, dry
+FIRE log, dry
+FIRE log, dry
+FIRE log, dry
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE the fire is burning. morning: get wood before night.
+FIRE log, dry
+FIRE log, dry
+FIRE twig, dry
+FIRE log, dry
+FIRE twig, dry
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE twig, dry
+FIRE twig, dry
+FIRE log, dry
+FIRE log, dry
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE twig, dry
+FIRE log, dry
+FIRE twig, dry
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE branch, damp
+FIRE branch, damp
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE branch, damp
+FIRE twig, damp
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE branch, damp
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE branch, damp
+FIRE twig, damp
+FIRE twig, damp
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 19 kg, 5.0 m. F by an end to drag it home
+FIRE the trunk: 5.0 m, 19 kg
+FIRE picked up the end
+FIRE dropped
+FIRE twig, dry
+FIRE twig, dry
+FIRE the twig caught
+FIRE a burning twig out of the fire
+FIRE a burning twig out of the fire
+FIRE the burning twig laid down
+FIRE the burning twig laid down
+FIRE the twig caught
+FIRE a burning twig out of the fire
+FIRE a burning twig out of the fire
+FIRE the burning twig laid down
+FIRE the burning twig laid down
+FIRE a burning twig out of the fire
+FIRE the twig caught
+FIRE a burning twig out of the fire
+FIRE nothing in your hands
+FIRE a burning twig out of the fire
+FIRE a burning twig out of the fire
+FIRE cut in two: 3.9 m + 1.1 m
+FIRE cut in two: 3.9 m + 1.1 m
+FIRE a round off: 1 kg
+FIRE the round caught
+FIRE a round off: 1 kg; the trunk 3.6 m, 13 kg
+FIRE the round caught
+FIRE the round caught
+FIRE round, charred, dry
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.2 m, 12 kg
+FIRE the round caught
+FIRE the round caught
+FIRE the round caught
+FIRE the round caught
+FIRE the round caught
+FIRE the round caught
+FIRE the round caught
+FIRE the round caught
+FIRE the round caught
+FIRE the round caught
+FIRE the round caught
+FIRE a burning round out of the fire
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.8 m, 3 kg
+FIRE round, dry
+FIRE the round caught
+FIRE it burns into the fire
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.9 m, 11 kg
+FIRE the round caught
+FIRE it burns into the fire
+FIRE the last of the trunk: a round of 3 kg
+FIRE round, dry
+FIRE round, dry
+FIRE the round caught
+FIRE round, charred, dry
+FIRE the round caught
+FIRE the round caught
+FIRE round, charred, dry
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 14 kg, 4.7 m. F by an end to drag it home
+FIRE the trunk: 4.7 m, 14 kg
+FIRE picked up the end
+FIRE dropped
+FIRE cut in two: 3.2 m + 1.5 m
+FIRE cut in two: 3.2 m + 1.5 m
+FIRE picked up the end
+FIRE dropped
+FIRE cut in two: 0.7 m + 2.2 m
+FIRE cut in two: 0.7 m + 2.2 m
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.9 m, 7 kg
+FIRE a fire place
+FIRE round, dry
+FIRE the round caught
+FIRE it burns into the fire
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE picked up the end
+FIRE dropped
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.9 m, 9 kg
+FIRE a round off: 1 kg
+FIRE the round caught
+FIRE a round off: 1 kg; the trunk 1.5 m, 6 kg
+FIRE it burns into the fire
+FIRE round, dry
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.2 m, 5 kg
+FIRE the round caught
+FIRE it burns into the fire
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.5 m, 8 kg
+FIRE nothing in your hands
+FIRE picked up the end
+FIRE nothing in your hands
+FIRE chop
+FIRE nothing in your hands
+FIRE split: 1 logs
+FIRE nothing in your hands
+FIRE oil on the ground  (2 l left)
+FIRE no fire place in reach
+FIRE no fire place in reach
+FIRE no fire place in reach
+FIRE it is burning
+FIRE it is burning
+FIRE no fire place in reach
+FIRE no fire place in reach
+FIRE oil on the fire  (1 l left)
+FIRE the log caught
+FIRE it burns into the fire
+FIRE a fire place
+FIRE a fire place
+FIRE a fire place
+FIRE a fire place
+FIRE a fire place
+FIRE a fire place
+FIRE a fire place
+FIRE dropped
+FIRE oil on the ground  (0 l left)
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.9 m, 3 kg
+FIRE the last of the trunk: a round of 3 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.2 m, 7 kg
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE it will not catch: the fire is too low
+FIRE picked up the end
+FIRE dropped
+FIRE round, dry
+FIRE round, dry
+FIRE it will not catch: the fire is too low
+FIRE the wind took the match  (3 left)
+FIRE the wind took the match  (2 left)
+FIRE the wind took the match  (1 left)
+FIRE the round set down: split it
+FIRE chop
+FIRE cut in two: 1.0 m + 1.2 m
+FIRE cut in two: 1.0 m + 1.2 m
+FIRE picked up the end
+FIRE dropped
+FIRE round, dry
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.7 m, 2 kg
+FIRE the last of the trunk: a round of 2 kg
+FIRE round, dry
+FIRE round, dry
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE the wind took the match  (0 left)
+FIRE no matches left
+FIRE no matches left
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.9 m, 3 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.2 m, 4 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.8 m, 3 kg
+FIRE the last of the trunk: a round of 2 kg
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE the last of the trunk: a round of 2 kg
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE a fire place
+FIRE picked up the end
+FIRE dropped
+FIRE the last of the trunk: a round of 2 kg
+FIRE round, dry
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 15 kg, 5.6 m. F by an end to drag it home
+FIRE the trunk: 5.6 m, 15 kg
+FIRE picked up the end
+FIRE dropped
+FIRE cut in two: 1.0 m + 4.6 m
+FIRE cut in two: 1.0 m + 4.6 m
+FIRE picked up the end
+FIRE dropped
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.7 m, 2 kg
+FIRE cut in two: 0.7 m + 3.8 m
+FIRE cut in two: 0.7 m + 3.8 m
+FIRE the last of the trunk: a round of 2 kg
+FIRE round, dry
+FIRE round, dry
+FIRE the last of the trunk: a round of 2 kg
+FIRE round, dry
+FIRE no matches left
+FIRE no matches left
+FIRE no matches left
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.5 m, 10 kg
+FIRE the fire is burning. morning: get wood before night.
+FIRE log, dry
+FIRE log, dry
+FIRE twig, dry
+FIRE twig, dry
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE branch, damp
+FIRE branch, damp
+FIRE twig, damp
+FIRE branch, damp
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE branch, damp
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE twig, dry
+FIRE log, dry
+FIRE twig, dry
+FIRE twig, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE twig, damp
+FIRE branch, damp
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE log, dry
+FIRE log, dry
+FIRE twig, dry
+FIRE log, dry
+FIRE hands full
+FIRE nothing in your hands
+FIRE round, dry
+FIRE twig, damp
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 19 kg, 5.0 m. F by an end to drag it home
+FIRE the trunk: 5.0 m, 19 kg
+FIRE picked up the end
+FIRE dropped
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.6 m, 18 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.3 m, 16 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.0 m, 15 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.7 m, 14 kg
+FIRE the round caught
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.3 m, 13 kg
+FIRE the round caught
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.0 m, 11 kg
+FIRE the round caught
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.7 m, 10 kg
+FIRE the round caught
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.3 m, 9 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.0 m, 8 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it burns into the fire
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE it burns into the fire
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.7 m, 6 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.3 m, 5 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.0 m, 4 kg
+FIRE picked up the end
+FIRE dropped
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.7 m, 3 kg
+FIRE round, dry
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE the last of the trunk: a round of 2 kg
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE twig, dry
+FIRE twig, dry
+FIRE the round is burning: too hot to carry
+FIRE branch, dry
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 23 kg, 5.0 m. F by an end to drag it home
+FIRE the trunk: 5.0 m, 23 kg
+FIRE twig, dry
+FIRE twig, dry
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE picked up the end
+FIRE dropped
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 4.7 m, 21 kg
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 4.3 m, 20 kg
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 4.0 m, 18 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE picked up the end
+FIRE dropped
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 3.7 m, 17 kg
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 3.3 m, 15 kg
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 3.0 m, 14 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 2.7 m, 12 kg
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 2.3 m, 11 kg
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 2.0 m, 9 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 1.7 m, 8 kg
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 1.4 m, 6 kg
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 1.0 m, 5 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE a round off: 1 kg
+FIRE a round off: 2 kg; the trunk 0.7 m, 3 kg
+FIRE the last of the trunk: a round of 3 kg
+FIRE chop
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE branch, dry
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, charred, dry
+FIRE the round is burning: too hot to carry
+FIRE the round is burning: too hot to carry
+FIRE the round is burning: too hot to carry
+FIRE the round is burning: too hot to carry
+FIRE the round is burning: too hot to carry
+FIRE round, charred, dry
+FIRE round, charred, dry
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, charred, dry
+FIRE round, charred, dry
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 14 kg, 4.7 m. F by an end to drag it home
+FIRE the trunk: 4.7 m, 14 kg
+FIRE picked up the end
+FIRE dropped
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 4.4 m, 13 kg
+FIRE cut in two: 0.7 m + 3.6 m
+FIRE cut in two: 0.7 m + 3.6 m
+FIRE the last of the trunk: a round of 2 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.3 m, 10 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 3.0 m, 9 kg
+FIRE round, dry
+FIRE round, dry
+FIRE cut in two: 1.3 m + 1.7 m
+FIRE cut in two: 1.3 m + 1.7 m
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.9 m, 3 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.6 m, 2 kg
+FIRE the last of the trunk: a round of 2 kg
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.4 m, 4 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.0 m, 3 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.7 m, 2 kg
+FIRE the last of the trunk: a round of 2 kg
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE dry twigs fell
+FIRE chop
+FIRE the pole is down: 16 kg, 5.0 m. F by an end to drag it home
+FIRE the trunk: 5.0 m, 16 kg
+FIRE picked up the end
+FIRE hiss
+FIRE dropped
+FIRE hiss
+FIRE hiss
+FIRE hiss
+FIRE hiss
+FIRE the match burned down, nothing dry to catch  (3 left)
+FIRE the match burned down, nothing dry to catch  (2 left)
+FIRE cut in two: 1.9 m + 3.1 m
+FIRE cut in two: 1.9 m + 3.1 m
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.6 m, 5 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 1.2 m, 4 kg
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 0.9 m, 3 kg
+FIRE the last of the trunk: a round of 2 kg
+FIRE round, dry
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE round, dry
+FIRE round, dry
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE the match burned down: too thick to catch, put dry twigs in  (1 left)
+FIRE pouring oil on the ground: 3.0 l left
+FIRE pouring oil on the fire (unlit): 3.0 l left
+FIRE pouring oil on the fire (unlit): 2.9 l left
+FIRE pouring oil on the fire (unlit): 2.8 l left
+FIRE pouring oil on the fire (unlit): 2.7 l left
+FIRE pouring oil on the fire (unlit): 2.6 l left
+FIRE pouring oil on the fire (unlit): 2.5 l left
+FIRE pouring oil on the ground: 2.4 l left
+FIRE pouring oil on the ground: 2.3 l left
+FIRE pouring oil on the ground: 2.2 l left
+FIRE pouring oil on the fire (unlit): 2.1 l left
+FIRE pouring oil on the fire (unlit): 2.0 l left
+FIRE pouring oil on the fire (unlit): 1.9 l left
+FIRE pouring oil on the fire (unlit): 1.8 l left
+FIRE pouring oil on the fire (unlit): 1.7 l left
+FIRE pouring oil on the fire (unlit): 1.6 l left
+FIRE pouring oil on the fire (unlit): 1.5 l left
+FIRE the oil caught  (0 left)
+FIRE no matches left
+FIRE no matches left
+FIRE pouring oil on the fire (unlit): 1.4 l left
+FIRE pouring oil on the ground: 1.3 l left
+FIRE pouring oil on the ground: 1.2 l left
+FIRE pouring oil on the ground: 1.1 l left
+FIRE pouring oil on the snow: 1.0 l left
+FIRE pouring oil on the snow: 0.9 l left
+FIRE pouring oil on the snow: 0.8 l left
+FIRE pouring oil on the snow: 0.7 l left
+FIRE pouring oil on the fire (unlit): 0.6 l left
+FIRE pouring oil on the fire (unlit): 0.5 l left
+FIRE pouring oil on the fire (unlit): 0.4 l left
+FIRE a round off: 1 kg
+FIRE a round off: 1 kg; the trunk 2.8 m, 9 kg
+FIRE picked up the end
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE picked up the end
+FIRE dropped
+FIRE cut in two: 0.6 m + 2.2 m
+FIRE cut in two: 0.6 m + 2.2 m
+FIRE the last of the trunk: a round of 2 kg
+FIRE round, dry
+FIRE the round set down: split it
+FIRE chop
+FIRE cut in two: 0.8 m + 1.4 m
+FIRE cut in two: 0.8 m + 1.4 m
+FIRE the last of the trunk: a round of 2 kg
+FIRE round, dry
+FIRE hands full
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE hands full
+FIRE it will not catch: the fire is too low
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE nothing in your hands
+FIRE round, dry
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE no fire in reach
+FIRE round, dry
+FIRE no fire in reach
+FIRE a fire place
+HOLD bench stamped: pad y 0.00, ramp 20 deg up 3 m over 8.2 m, snow 0.45 m over z 52.5..62.5; 4972 cells; 11 pieces
+HOLD took the stick (0.5 kg) by its end
+HOLD set the stick down into a rule pose (lies on the ground)
+HOLD took the stick (0.5 kg) in the middle
+HOLD let go of the stick at 0.0 m/s
+HOLD took the stick (0.5 kg) by its end
+HOLD let go of the stick at 0.0 m/s
+HOLD took the stick (0.5 kg) by its end
+HOLD let go of the stick at 3.3 m/s
+HOLD took the stick (0.5 kg) by its end
+HOLD let go of the stick at 1.5 m/s
+HOLD took the branch (3 kg) by its end
+HOLD let go of the branch at 0.7 m/s
+HOLD took the branch (3 kg) by its end
+HOLD set the branch down into a rule pose (lies on the ground)
+HOLD took the log (15 kg) by its end
+HOLD set the log down into a rule pose (lies on the ground)
+HOLD took the log (15 kg) by its end
+HOLD set the log down into a rule pose (lies on the ground)
+HOLD took the trunk (120 kg) in the middle
+HOLD let go of the trunk at 0.2 m/s
+HOLD took the trunk (120 kg) by its end
+HOLD let go of the trunk at 0.5 m/s
+HOLD took the trunk (120 kg) by its end
+HOLD let go of the trunk at 0.5 m/s
+HOLD took the trunk (120 kg) by its end
+HOLD let go of the trunk at 0.5 m/s
+HOLD took the branch (3 kg) by its end
+HOLD let go of the branch at 0.6 m/s
+HOLD took the pile log (15 kg) by its end
+HOLD set the pile log down into a rule pose (lies on the ground)
+HOLD took the pile log (15 kg) by its end
+HOLD set the pile log down into a rule pose (rests on ground)
+HOLD took the pile branch (3 kg) by its end
+HOLD set the pile branch down into a rule pose (lies on the ground)
+HOLD took the pile log (15 kg) by its end
+HOLD set the pile log down into a rule pose (rests on ground)
+HOLD B: slide hold (rules, no physics while held)
+HOLD took the trunk (120 kg) by its end
+HOLD let go of the trunk at 0.5 m/s
+HOLD took the trunk (120 kg) by its end
+HOLD let go of the trunk at 0.4 m/s
+HOLD nothing in reach under the crosshair
+HOLD took the branch (3 kg) by its end
+HOLD let go of the branch at 1.5 m/s
+HOLD took the stick (0.5 kg) by its end
+HOLD let go of the stick at 2.8 m/s
+HOLD took the pile log (15 kg) by its end
+HOLD set the pile log down into a rule pose (lies on the ground)
+HOLD took the pile log (15 kg) by its end
+HOLD bench stamped: pad y 0.00, ramp 20 deg up 3 m over 8.2 m, snow 0.45 m over z 52.5..62.5; 4972 cells; 11 pieces
+HOLD rest (a): full physics at rest
+HOLD rest (b): physics until asleep, then a frozen rule pose
+HOLD rest (a): full physics at rest
+HOLD rest (b): physics until asleep, then a frozen rule pose
+HOLD rest (a): full physics at rest
+HOLD took the branch (3 kg) by its end
+HOLD let go of the branch at 0.6 m/s
+HOLD rest (b): physics until asleep, then a frozen rule pose
+HOLD shrunk 11 resting pieces to 70 % (11 rule poses dropped to their support)
+HOLD shrunk 11 resting pieces to 70 % (4 rule poses dropped to their support)
+HOLD shrunk 11 resting pieces to 70 % (4 rule poses dropped to their support)
+HOLD shrunk 11 resting pieces to 70 % (4 rule poses dropped to their support)
+HOLD shrunk 11 resting pieces to 70 % (4 rule poses dropped to their support)
+HOLD shrunk 11 resting pieces to 70 % (4 rule poses dropped to their support)
+HOLD shrunk 11 resting pieces to 70 % (4 rule poses dropped to their support)
+HOLD shrunk 11 resting pieces to 70 % (4 rule poses dropped to their support)
+HOLD shrunk 11 resting pieces to 70 % (4 rule poses dropped to their support)
+HOLD took the branch (1.47 kg) by its end
+HOLD shrunk 10 resting pieces to 70 % (4 rule poses dropped to their support)
+HOLD shrunk 10 resting pieces to 70 % (4 rule poses dropped to their support)
+HOLD shrunk 10 resting pieces to 70 % (4 rule poses dropped to their support)
+HOLD set the branch down into a rule pose (lies on the ground)
+HOLD took the branch (1.47 kg) by its end
+HOLD set the branch down into a rule pose (rests on ground)
+HOLD took the log (7.35 kg) by its end
+HOLD set the log down into a rule pose (lies on the ground)
+HOLD took the log (7.35 kg) by its end
+HOLD set the log down into a rule pose (rests on ground, turned)
+HOLD took the stick (0.25 kg) by its end
+HOLD set the stick down into a rule pose (lies on the ground)
+HOLD took the pile log (7.35 kg) by its end
+HOLD set the pile log down into a rule pose (lies on the ground)
+HOLD took the pile log (7.35 kg) in the middle
+HOLD set the pile log down into a rule pose (rests on stick+ground)
+HOLD took the pile log (7.35 kg) by its end
+HOLD let go of the pile log at 1.7 m/s
+HOLD took the pile log (7.35 kg) by its end
+HOLD set the pile log down into a rule pose (rests on ground)
+HOLD rest (a): full physics at rest
+HOLD rest (b): physics until asleep, then a frozen rule pose
+HOLD rest (a): full physics at rest
+HOLD rest (b): physics until asleep, then a frozen rule pose
+HOLD rest (a): full physics at rest
+HOLD rest (b): physics until asleep, then a frozen rule pose
+HOLD rest (a): full physics at rest
+HOLD rest (b): physics until asleep, then a frozen rule pose
+HOLD rest (a): full physics at rest
+HOLD shrunk 11 resting pieces to 70 % (physics decides)
+HOLD shrunk 11 resting pieces to 70 % (physics decides)
+HOLD took the pile log (7.35 kg) by its end
+HOLD let go of the pile log at 0.1 m/s
+HOLD took the pile log (7.35 kg) in the middle
+HOLD let go of the pile log at 0.0 m/s
+HOLD took the pile log (7.35 kg) by its end
+HOLD let go of the pile log at 0.3 m/s
+HOLD took the stick (0.25 kg) by its end
+HOLD let go of the stick at 1.5 m/s
+HOLD took the log (7.35 kg) in the middle
+HOLD let go of the log at 1.7 m/s
+HOLD shrunk 11 resting pieces to 70 % (physics decides)
+HOLD took the log (7.35 kg) by its end
+HOLD let go of the log at 1.5 m/s
+HOLD B: slide hold (rules, no physics while held)
+HOLD took the pile log (7.35 kg) in the middle
+HOLD let go of the pile log at 1.7 m/s
+HOLD took the pile log (7.35 kg) in the middle
+HOLD rest (b): physics until asleep, then a frozen rule pose
+HOLD bench stamped: pad y 0.00, ramp 20 deg up 3 m over 8.2 m, snow 0.45 m over z 52.5..62.5; 4972 cells; 11 pieces
+HOLD took the log (15 kg) in the middle
+HOLD set the log down into a rule pose (lies on the ground)
+HOLD took the branch (3 kg) by its end
+HOLD set the branch down into a rule pose (lies on the ground)
+HOLD took the stick (0.5 kg) by its end
+HOLD let go of the stick at 1.5 m/s
+HOLD took the stick (0.5 kg) by its end
+HOLD let go of the stick at 0.0 m/s
+HOLD took the stick (0.5 kg) by its end
+HOLD threw the stick (0.5 kg) at 6.6 m/s, 3 deg up
+HOLD took the stick (0.5 kg) by its end
+HOLD threw the stick (0.5 kg) at 6.6 m/s, -5 deg up
+HOLD took the stick (0.5 kg) by its end
+HOLD let go of the stick at 1.5 m/s
+HOLD took the log (15 kg) in the middle
+HOLD let go of the log at 0.5 m/s
+HOLD took the log (15 kg) in the middle
+HOLD set the log down into a rule pose (lies on the ground)
+HOLD took the log (15 kg) by its end
+HOLD let go of the log at 0.0 m/s
+HOLD took the log (15 kg) by its end
+HOLD set the log down into a rule pose (lies on the ground)
+HOLD B: slide hold (rules, no physics while held)
+HOLD took the log (15 kg) by its end
+HOLD threw the log (15 kg) at 2.5 m/s, 2 deg up
+HOLD took the log (15 kg) in the middle
+HOLD threw the log (15 kg) at 2.5 m/s, -3 deg up
+HOLD nothing in reach under the crosshair
+HOLD nothing in reach under the crosshair
+HOLD took the pile branch (3 kg) by its end
+HOLD threw the pile branch (3 kg) at 4.7 m/s, 5 deg up
+HOLD nothing in reach under the crosshair
+HOLD took the pile branch (3 kg) in the middle
+HOLD threw the pile branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the branch (3 kg) in the middle
+HOLD threw the branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the stick (0.5 kg) in the middle
+HOLD threw the stick (0.5 kg) at 6.6 m/s, -5 deg up
+HOLD took the pile branch (3 kg) in the middle
+HOLD threw the pile branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the pile branch (3 kg) in the middle
+HOLD set the pile branch down into a rule pose (lies on the ground)
+HOLD took the branch (3 kg) in the middle
+HOLD threw the branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the pile branch (3 kg) in the middle
+HOLD threw the pile branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the branch (3 kg) by its end
+HOLD threw the branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the branch (3 kg) in the middle
+HOLD threw the branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD nothing in reach under the crosshair
+HOLD took the pile branch (3 kg) in the middle
+HOLD threw the pile branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the pile branch (3 kg) in the middle
+HOLD threw the pile branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the branch (3 kg) in the middle
+HOLD threw the branch (3 kg) at 4.7 m/s, 4 deg up
+HOLD took the pile log (15 kg) by its end
+HOLD threw the pile log (15 kg) at 2.5 m/s, -5 deg up
+HOLD took the pile log (15 kg) in the middle
+HOLD set the pile log down into a rule pose (lies on the ground)
+HOLD took the pile log (15 kg) in the middle
+HOLD threw the pile log (15 kg) at 2.5 m/s, -3 deg up
+HOLD took the pile log (15 kg) by its end
+HOLD threw the pile log (15 kg) at 2.5 m/s, -5 deg up
+HOLD shrunk 11 resting pieces to 70 % (11 rule poses dropped to their support)
+HOLD took the pile branch (1.47 kg) by its end
+HOLD threw the pile branch (1.47 kg) at 5.6 m/s, -5 deg up
+HOLD A: physics hold (spring at the grip, capped pull)
+HOLD B: slide hold (rules, no physics while held)
+HOLD rest (a): full physics at rest
+HOLD took the stick (0.25 kg) in the middle
+HOLD threw the stick (0.25 kg) at 7.0 m/s, -5 deg up
+HOLD took the stick (0.25 kg) in the middle
+HOLD let go of the stick at 0.0 m/s
+HOLD took the stick (0.25 kg) in the middle
+HOLD threw the stick (0.25 kg) at 7.0 m/s, -3 deg up
+HOLD took the pile log (7.35 kg) by its end
+HOLD threw the pile log (7.35 kg) at 3.4 m/s, -5 deg up
+HOLD took the pile log (7.35 kg) in the middle
+HOLD threw the pile log (7.35 kg) at 3.4 m/s, -5 deg up
+HOLD took the pile log (7.35 kg) by its end
+HOLD let go of the pile log at 0.9 m/s
+HOLD took the log (7.35 kg) in the middle
+HOLD let go of the log at 0.0 m/s
+HOLD took the log (7.35 kg) by its end
+HOLD let go of the log at 1.7 m/s
+HOLD bench stamped: pad y 0.00, ramp 20 deg up 3 m over 8.2 m, snow 0.45 m over z 52.5..62.5; 4972 cells; 11 pieces
+HOLD took the branch (3 kg) in the middle
+HOLD set the branch down into a rule pose (lies on the ground)
+HOLD B: slide hold (rules, no physics while held)
+HOLD took the branch (3 kg) in the middle
+HOLD rest (a): full physics at rest
+HOLD let go of the branch at 1.5 m/s
+HOLD took the branch (3 kg) in the middle
+HOLD let go of the branch at 0.0 m/s
+HOLD took the branch (3 kg) in the middle
+HOLD let go of the branch at 0.0 m/s
+HOLD took the branch (3 kg) in the middle
+HOLD threw the branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the branch (3 kg) in the middle
+HOLD rest (b): physics until asleep, then a frozen rule pose
+HOLD rest (a): full physics at rest
+HOLD let go of the branch at 1.5 m/s
+HOLD took the branch (3 kg) by its end
+HOLD rest (b): physics until asleep, then a frozen rule pose
+HOLD let go of the branch at 0.7 m/s
+HOLD took the pile log (15 kg) by its end
+HOLD rest (a): full physics at rest
+HOLD threw the pile log (15 kg) at 2.5 m/s, -5 deg up
+HOLD took the pile log (15 kg) in the middle
+HOLD threw the pile log (15 kg) at 2.5 m/s, -5 deg up
+HOLD took the pile log (15 kg) in the middle
+HOLD let go of the pile log at 0.0 m/s
+HOLD took the pile log (15 kg) in the middle
+HOLD let go of the pile log at 0.6 m/s
+HOLD took the pile log (15 kg) in the middle
+HOLD rest (b): physics until asleep, then a frozen rule pose
+HOLD set the pile log down into a rule pose (lies on the ground)
+HOLD took the pile branch (3 kg) in the middle
+HOLD set the pile branch down into a rule pose (rests on pile log+pile log)
+HOLD took the branch (3 kg) by its end
+HOLD set the branch down into a rule pose (rests on pile log+pile log, turned)
+HOLD took the stick (0.5 kg) by its end
+HOLD set the stick down into a rule pose (rests on pile log+pile log)
+HOLD took the pile branch (3 kg) in the middle
+HOLD set the pile branch down into a rule pose (rests on pile log+pile log)
+HOLD took the twig (0.05 kg) in the middle
+HOLD set the twig down into a rule pose (rests on pile branch+pile branch, turned)
+HOLD took the log (15 kg) by its end
+HOLD threw the log (15 kg) at 2.5 m/s, -5 deg up
+HOLD took the log (15 kg) in the middle
+HOLD set the log down into a rule pose (rests on branch+pile branch+pile branch)
+HOLD rest (a): full physics at rest
+HOLD took the log (15 kg) in the middle
+HOLD threw the log (15 kg) at 2.5 m/s, -5 deg up
+HOLD took the log (15 kg) in the middle
+HOLD threw the log (15 kg) at 2.5 m/s, -5 deg up
+HOLD took the pile branch (3 kg) by its end
+HOLD let go of the pile branch at 2.3 m/s
+HOLD rest (b): physics until asleep, then a frozen rule pose
+HOLD took the pile log (15 kg) in the middle
+HOLD set the pile log down into a rule pose (lies on the ground)
+HOLD took the pile log (15 kg) by its end
+HOLD set the pile log down into a rule pose (lies on the ground)
+HOLD took the pile branch (3 kg) in the middle
+HOLD threw the pile branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the trunk (120 kg) by its end
+HOLD let go of the trunk at 0.4 m/s
+HOLD took the trunk (120 kg) by its end
+HOLD the trunk is too heavy to throw
+HOLD let go of the trunk at 0.4 m/s
+HOLD took the pile log (15 kg) in the middle
+HOLD threw the pile log (15 kg) at 2.5 m/s, -5 deg up
+HOLD rest (a): full physics at rest
+HOLD took the trunk (120 kg) by its end
+HOLD let go of the trunk at 0.0 m/s
+HOLD A: physics hold (spring at the grip, capped pull)
+HOLD rest (b): physics until asleep, then a frozen rule pose
+HOLD took the trunk (120 kg) by its end
+HOLD let go of the trunk at 0.5 m/s
+HOLD took the trunk (120 kg) by its end
+HOLD the trunk is too heavy to throw
+HOLD the trunk is too heavy to throw
+HOLD let go of the trunk at 0.4 m/s
+HOLD took the trunk (120 kg) in the middle
+HOLD let go of the trunk at 0.4 m/s
+HOLD took the trunk (120 kg) by its end
+HOLD let go of the trunk at 0.4 m/s
+HOLD took the trunk (120 kg) by its end
+HOLD let go of the trunk at 0.5 m/s
+HOLD took the trunk (120 kg) by its end
+HOLD let go of the trunk at 0.5 m/s
+HOLD took the pile branch (3 kg) in the middle
+HOLD threw the pile branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the pile log (15 kg) in the middle
+HOLD set the pile log down into a rule pose (lies on the ground)
+HOLD took the branch (3 kg) by its end
+HOLD let go of the branch at 1.5 m/s
+HOLD took the branch (3 kg) by its end
+HOLD let go of the branch at 0.0 m/s
+HOLD took the log (15 kg) by its end
+HOLD set the log down into a rule pose (lies on the ground)
+HOLD B: slide hold (rules, no physics while held)
+HOLD took the stick (0.5 kg) by its end
+HOLD set the stick down into a rule pose (lies on the ground)
+HOLD took the log (15 kg) by its end
+HOLD let go of the log at 0.0 m/s
+HOLD took the stick (0.5 kg) by its end
+HOLD set the stick down into a rule pose (lies on the ground)
+HOLD took the log (15 kg) by its end
+HOLD set the log down into a rule pose (lies on the ground)
+HOLD took the stick (0.5 kg) by its end
+HOLD let go of the stick at 0.2 m/s
+HOLD took the log (15 kg) by its end
+HOLD bench stamped: pad y 0.00, ramp 20 deg up 3 m over 8.2 m, snow 0.45 m over z 52.5..62.5; 4972 cells; 11 pieces
+HOLD took the branch (3 kg) by its end
+HOLD let go of the branch at 1.5 m/s
+HOLD took the stick (0.5 kg) in the middle
+HOLD set the stick down into a rule pose (lies on the ground, as aimed)
+HOLD took the stick (0.5 kg) by its end
+HOLD let go of the stick at 0.3 m/s
+HOLD took the trunk (120 kg) by its end
+HOLD let go of the trunk at 0.5 m/s
+HOLD took the trunk (120 kg) by its end
+HOLD let go of the trunk at 0.4 m/s
+HOLD nothing in reach under the crosshair
+HOLD took the pile log (15 kg) by its end
+HOLD threw the pile log (15 kg) at 2.5 m/s, 5 deg up
+HOLD took the pile log (15 kg) by its end
+HOLD let go of the pile log at 1.3 m/s
+HOLD took the pile log (15 kg) by its end
+HOLD threw the pile log (15 kg) at 2.5 m/s, -5 deg up
+HOLD took the pile log (15 kg) by its end
+HOLD set the pile log down into a rule pose (lies on the ground, as aimed)
+HOLD took the pile log (15 kg) by its end
+HOLD set the pile log down into a rule pose (lies on the ground, as aimed)
+HOLD took the pile log (15 kg) by its end
+HOLD threw the pile log (15 kg) at 2.5 m/s, -5 deg up
+HOLD took the pile log (15 kg) in the middle
+HOLD threw the pile log (15 kg) at 2.5 m/s, 22 deg up
+HOLD nothing in reach under the crosshair
+HOLD took the pile log (15 kg) in the middle
+HOLD set the pile log down into a rule pose (lies on the ground, as aimed)
+HOLD took the branch (3 kg) by its end
+HOLD set the branch down into a rule pose (lies on the ground, as aimed)
+HOLD took the stick (0.5 kg) by its end
+HOLD threw the stick (0.5 kg) at 6.6 m/s, -5 deg up
+HOLD took the branch (3 kg) by its end
+HOLD set the branch down into a rule pose (lies on the ground, as aimed)
+HOLD took the branch (3 kg) by its end
+HOLD set the branch down into a rule pose (lies on the ground, as aimed)
+HOLD nothing in reach under the crosshair
+HOLD nothing in reach under the crosshair
+HOLD took the pile stick (0.5 kg) by its end
+HOLD set the pile stick down into a rule pose (lies on the ground, 3 cm over, beside the pile, squared)
+HOLD nothing in reach under the crosshair
+HOLD nothing in reach under the crosshair
+HOLD took the pile branch (3 kg) by its end
+HOLD set the pile branch down into a rule pose (lies on the ground, as aimed)
+HOLD took the pile branch (3 kg) in the middle
+HOLD set the pile branch down into a rule pose (rests on ground, squared)
+HOLD took the pile branch (3 kg) in the middle
+HOLD set the pile branch down into a rule pose (rests on branch+pile branch, as aimed)
+HOLD took the pile stick (0.5 kg) in the middle
+HOLD set the pile stick down into a rule pose (lies on the ground, as aimed)
+HOLD took the pile branch (3 kg) by its end
+HOLD set the pile branch down into a rule pose (lies on the ground, beside the pile, as aimed)
+HOLD took the pile stick (0.5 kg) by its end
+HOLD set the pile stick down into a rule pose (rests on branch+pile branch, squared)
+HOLD took the pile stick (0.5 kg) in the middle
+HOLD set the pile stick down into a rule pose (rests on branch+pile branch, squared)
+HOLD took the pile log (15 kg) by its end
+HOLD set the pile log down into a rule pose (rests on branch+pile branch, squared)
+HOLD took the stick (0.5 kg) in the middle
+HOLD threw the stick (0.5 kg) at 6.6 m/s, -5 deg up
+HOLD took the stick (0.5 kg) in the middle
+HOLD threw the stick (0.5 kg) at 6.6 m/s, -5 deg up
+HOLD took the pile stick (0.5 kg) by its end
+HOLD set the pile stick down into a rule pose (rests on branch+pile branch, as aimed)
+HOLD took the stick (0.5 kg) in the middle
+HOLD set the stick down into a rule pose (rests on branch+pile branch, as aimed)
+HOLD took the log (15 kg) in the middle
+HOLD threw the log (15 kg) at 2.5 m/s, -5 deg up
+HOLD took the log (15 kg) by its end
+HOLD threw the log (15 kg) at 2.5 m/s, -5 deg up
+HOLD took the log (15 kg) by its end
+HOLD threw the log (15 kg) at 2.5 m/s, -5 deg up
+HOLD nothing in reach under the crosshair
+HOLD took the twig (0.05 kg) by its end
+HOLD threw the twig (0.05 kg) at 7.3 m/s, -5 deg up
+HOLD took the log (15 kg) in the middle
+HOLD threw the log (15 kg) at 2.5 m/s, -5 deg up
+HOLD took the twig (0.05 kg) by its end
+HOLD threw the twig (0.05 kg) at 7.3 m/s, -5 deg up
+HOLD took the twig (0.05 kg) by its end
+HOLD threw the twig (0.05 kg) at 7.3 m/s, -5 deg up
+HOLD nothing in reach under the crosshair
+HOLD took the trunk (120 kg) by its end
+HOLD the trunk is too heavy to throw
+HOLD let go of the trunk at 0.0 m/s
+HOLD took the twig (0.05 kg) by its end
+HOLD threw the twig (0.05 kg) at 7.3 m/s, -5 deg up
+HOLD took the twig (0.05 kg) by its end
+HOLD set the twig down into a rule pose (lies on the ground, beside the pile, as aimed)
+HOLD took the stick (0.5 kg) by its end
+HOLD set the stick down into a rule pose (rests on branch+pile branch, squared)
+HOLD took the pile stick (0.5 kg) by its end
+HOLD set the pile stick down into a rule pose (rests on branch+pile branch, as aimed)
+HOLD took the pile stick (0.5 kg) by its end
+HOLD set the pile stick down into a rule pose (rests on log+pile log, as aimed)
+HOLD took the pile stick (0.5 kg) in the middle
+HOLD threw the pile stick (0.5 kg) at 6.6 m/s, -5 deg up
+HOLD took the pile stick (0.5 kg) in the middle
+HOLD set the pile stick down into a rule pose (lies on the ground, as aimed)
+HOLD took the pile stick (0.5 kg) by its end
+HOLD threw the pile stick (0.5 kg) at 6.6 m/s, -5 deg up
+HOLD took the pile stick (0.5 kg) by its end
+HOLD threw the pile stick (0.5 kg) at 6.6 m/s, -5 deg up
+HOLD took the stick (0.5 kg) in the middle
+HOLD threw the stick (0.5 kg) at 6.6 m/s, -5 deg up
+HOLD took the pile branch (3 kg) by its end
+HOLD threw the pile branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the pile stick (0.5 kg) in the middle
+HOLD threw the pile stick (0.5 kg) at 6.6 m/s, -5 deg up
+HOLD took the pile stick (0.5 kg) in the middle
+HOLD threw the pile stick (0.5 kg) at 6.6 m/s, -5 deg up
+HOLD took the pile branch (3 kg) by its end
+HOLD threw the pile branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the pile branch (3 kg) in the middle
+HOLD threw the pile branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the pile stick (0.5 kg) by its end
+HOLD threw the pile stick (0.5 kg) at 6.6 m/s, -5 deg up
+HOLD took the pile branch (3 kg) by its end
+HOLD threw the pile branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the pile branch (3 kg) in the middle
+HOLD threw the pile branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the pile branch (3 kg) in the middle
+HOLD threw the pile branch (3 kg) at 4.7 m/s, 11 deg up
+HOLD took the pile branch (3 kg) by its end
+HOLD set the pile branch down into a rule pose (lies on the ground, as aimed)
+HOLD took the pile branch (3 kg) in the middle
+HOLD set the pile branch down into a rule pose (lies on the ground, as aimed)
+HOLD took the pile stick (0.5 kg) by its end
+HOLD let go of the pile stick at 0.0 m/s
+HOLD took the pile branch (3 kg) by its end
+HOLD let go of the pile branch at 0.0 m/s
+HOLD took the pile branch (3 kg) by its end
+HOLD threw the pile branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the branch (3 kg) by its end
+HOLD threw the branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD bench stamped: pad y 0.00, ramp 20 deg up 3 m over 8.2 m, snow 0.45 m over z 52.5..62.5; 4972 cells; 11 pieces
+HOLD took the branch (3 kg) by its end
+HOLD threw the branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the branch (3 kg) by its end
+HOLD let go of the branch at 2.0 m/s
+HOLD nothing in reach under the crosshair
+HOLD took the branch (3 kg) by its end
+HOLD set the branch down into a rule pose (lies on the ground, as aimed)
+HOLD took the branch (3 kg) by its end
+HOLD threw the branch (3 kg) at 4.7 m/s, -5 deg up
+HOLD took the branch (3 kg) by its end
+HOLD threw the branch (3 kg) at 4.7 m/s, 5 deg up
+HOLD took the branch (3 kg) by its end
+HOLD threw the branch (3 kg) at 4.7 m/s, 8 deg up
+HOLD took the pile stick (0.5 kg) by its end
+HOLD threw the pile stick (0.5 kg) at 6.6 m/s, -2 deg up
+HOLD took the pile branch (3 kg) by its end
+HOLD threw the pile branch (3 kg) at 4.7 m/s, 1 deg up
+HOLD took the pile stick (0.5 kg) by its end
+HOLD set the pile stick down into a rule pose (lies on the ground, as aimed)
+HOLD took the pile branch (3 kg) by its end
+HOLD threw the pile branch (3 kg) at 4.7 m/s, 1 deg up
+HOLD took the pile branch (3 kg) by its end
+HOLD threw the pile branch (3 kg) at 4.7 m/s, 1 deg up
