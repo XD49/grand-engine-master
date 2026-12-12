@@ -37,7 +37,7 @@ namespace GE.Survival.FireScene.EditorTools
         // with the grid. Scene time is held at 1/30 s a frame in every leg (one wood step each 3 frames), so the old pass cannot run
         // into the catch-up spiral and both are timed on the same steps. Lines go to reports/playtest/2026-12-12_stress_short/.
         //   unity command --project-path . script eval "GE.Survival.FireScene.EditorTools.StressGate.RunShort(); 1"
-        [MenuItem("Survival/STRESS gate SHORT (forest, old pass vs grid, ~10 min)")]
+        [MenuItem("Survival/STRESS gate SHORT (forest, old pass vs grid, + parallel trunks, ~13 min)")]
         public static void RunShort() => Start(true);
 
         static bool shortRun;
@@ -112,23 +112,30 @@ namespace GE.Survival.FireScene.EditorTools
                 yield return ShortForest(10, 10);
                 yield return ShortForest(25, 20);
             }
+            // PERF S2 (Lead 12-12): the same counts laid parallel with gaps (no trunk touches another), grid pass only: the forest's own
+            // cost without the crossed piles that never go to sleep (the crossed legs above keep showing that fault)
+            passOld = false;
+            yield return ShortForest(5, 20, true);
+            yield return ShortForest(10, 50, true);
             passOld = false; rig.Setup(); rig.W.OldPass = false;
         }
         static bool passOld;
 
-        static IEnumerator ShortForest(int nx, int nz)
+        // rows: trunks all along x, 8 m apart end to end (1 m gap) and 2 m apart side by side (1.6 m gap): none crosses or touches
+        static IEnumerator ShortForest(int nx, int nz, bool rows = false)
         {
             rig.Setup(); rig.W.OldPass = passOld; Weather(WeatherKind.Calm); stand = null; yield return Frames(5);
             var o = O; var gd = o.Valley.Ground; var mid = new Vector3(gd.Origin.x + gd.SizeX * 0.5f, 0f, gd.Origin.y + gd.SizeZ * 0.5f);
-            var x0 = mid - new Vector3((nx - 1) * 2f, 0f, (nz - 1) * 2f); var trunks = new List<WoodPiece>();
+            float sx = rows ? 8f : 4f, sz = rows ? 2f : 4f;
+            var x0 = mid - new Vector3((nx - 1) * sx * 0.5f, 0f, (nz - 1) * sz * 0.5f); var trunks = new List<WoodPiece>();
             for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
             {
-                var at = x0 + new Vector3(i * 4f, 0f, j * 4f); if (!gd.Contains(at.x, at.z)) continue; at = Ground(at);
-                var dir = Quaternion.Euler(0f, 30f + 47f * (i + j * nx), 0f) * Vector3.forward;
+                var at = x0 + new Vector3(i * sx, 0f, j * sz); if (!gd.Contains(at.x, at.z)) continue; at = Ground(at);
+                var dir = rows ? Vector3.right : Quaternion.Euler(0f, 30f + 47f * (i + j * nx), 0f) * Vector3.forward;
                 var p = rig.W.MakeOf("trunk", 40f, 7f, 0.1f, at - dir * 3.5f, at + dir * 3.5f); rig.W.Pieces.Add(p); rig.PlaceAt(p, at, dir); trunks.Add(p);
             }
-            string tag = $"forest{nx * nz}_{(passOld ? "old" : "grid")}";
-            Log($"{tag}: {trunks.Count} trunks, wood pass {(passOld ? "OLD (all pairs)" : "GRID")}");
+            string tag = $"forest{nx * nz}{(rows ? "_rows" : "")}_{(passOld ? "old" : "grid")}";
+            Log($"{tag}: {trunks.Count} trunks {(rows ? "parallel, none touching" : "crossing")}, wood pass {(passOld ? "OLD (all pairs)" : "GRID")}");
             var inside = Ground(mid + new Vector3(2f, 0f, 2f)); o.Move.Place(inside, 90f); o.Valley.Camera.Yaw = 90f; o.Valley.Camera.Pitch = 6f;
             Time.captureDeltaTime = 1f / 30f; yield return Frames(8);
             yield return ShortMeasure(tag + "_inside_cold", 60);
