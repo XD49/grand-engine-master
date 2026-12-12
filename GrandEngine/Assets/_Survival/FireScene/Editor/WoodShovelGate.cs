@@ -43,10 +43,11 @@ namespace GE.Survival.FireScene.EditorTools
         static IEnumerator Load(Vector3 from, Vector3 to, System.Action<float, string> done)
         {
             var dig = O.Dig; from = OnSnow(from); to = OnSnow(to);
-            yield return Aim(from, 1f); string aim = CrossOn(from);
+            yield return Aim(from, fixOnly ? 2f : 1f); string aim = CrossOn(from);
             lmb = true; for (int q = 0; q < 30; q++) { AimStep(OnSnow(from)); yield return Ticks(1); }
             float load = dig.Load; string st = dig.Status;
             for (int q = 0; q < 30; q++) { AimStep(OnSnow(to)); yield return Ticks(1); }
+            if (fixOnly) { int ok = 0; for (int q = 0; q < 60 && ok < 3; q++) { ok = AimStep(OnSnow(to)) ? ok + 1 : 0; yield return Ticks(1); } } // leg 16: release only once the crosshair is on the target
             lmb = false; for (int q = 0; q < 20; q++) { AimStep(OnSnow(to)); yield return Ticks(1); } yield return Ticks(10);
             done(load, $"{aim}{(st.Length > 0 ? $", said '{st}'" : "")}");
         }

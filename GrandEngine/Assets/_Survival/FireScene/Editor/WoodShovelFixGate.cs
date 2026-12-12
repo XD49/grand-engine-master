@@ -31,19 +31,21 @@ namespace GE.Survival.FireScene.EditorTools
             if (r) { r.Setup(); yield return Ticks(10); Wind(0f); r.W.Pieces.RemoveAll(p => !p.Held && Vector2.Distance(Xz(p.Mid), Xz(r.CampAt)) < 1.3f); }
             yield return Tap(Key.Digit1); if (dig.Tool.ToString() != "Shovel") Log($"STUCK key 1: tool {dig.Tool}");
             var fwd = Body.forward; fwd.y = 0f; fwd.Normalize(); var side = Vector3.Cross(Vector3.up, fwd);
-            Log($"{Tag}: thrownPacked {new GE.Survival.Dig2.ShovelSettings().thrownPacked:0.00} (default), wind {O.Snow.Weather.WindMs:0} m/s");
+            Log($"{Tag}: thrownPacked {new GE.Survival.Dig2.ShovelSettings().thrownPacked:0.00}, pressUnder {new GE.Survival.Dig2.ShovelSettings().pressUnder}, keep {new GE.Survival.Dig2.ShapeSettings().levelPackKeep:0.00}, wind {O.Snow.Weather.WindMs:0} m/s");
 
             // 1: one heap, loads thrown onto it one at a time; after 1, 2 and 4 loads: the crosshair on it, the walk onto it
             {
                 var at = Body.position + fwd * 2.4f + (r ? side * 4f : Vector3.zero); ResetSnow(O.Snow.Field, at, 4f, 0.3f); yield return Ticks(3);
-                at = OnSnow(at); var stand = OnSnow(at - fwd * 2.0f); yield return Walk(stand, 0.3f, 20f); float flat = Surf(at); int n = 0;
+                at = OnSnow(at); var stand = OnSnow(at - fwd * (fixOne ? 2.4f : 2.0f)); yield return Walk(stand, 0.3f, 20f); float flat = Surf(at); int n = 0;
                 foreach (int want in new[] { 1, 2, 4 })
                 {
                     while (n < want)
                     {
-                        var from = stand - fwd * 1.3f + side * (((n % 3) - 1) * 0.6f) - fwd * ((n / 3) * 0.5f);
+                        // One: a dig tool caps the camera's look down (camPitchCapDeg: the nearest aim about 1.6 m ahead), so scoop from 2.2 m
+                        var from = stand - fwd * (fixOne ? 2.2f : 1.3f) + side * (((n % 3) - 1) * 0.6f) - fwd * ((n / 3) * 0.5f);
                         float l = 0f; string h = ""; yield return Load(from, at, (x, y) => { l = x; h = y; }); n++;
-                        Log($"{Tag} heap load {n}: {l:0.00} m3 ({h}); top {Top(at) - flat:0.00} m over the snow, firm top {Firm(at) - (flat - 0.3f):0.00} m over the ground");
+                        var pl = O.Dig.LastPlan; string land = pl != null && pl.SnowPiled > 0f ? $"landed {Vector2.Distance(pl.PileAt, Xz(at)):0.00} m from the heap's mark, pressed {pl.SnowPacked:0.00} m3 of powder" : "no throw";
+                        Log($"{Tag} heap load {n}: {l:0.00} m3 ({h}); {land}; top {Top(at) - flat:0.00} m over the snow, firm top {Firm(at) - (flat - 0.3f):0.00} m over the ground");
                         if (Body.position.y > 0f && Vector2.Distance(Xz(Body.position), Xz(stand)) > 0.6f) yield return Walk(stand, 0.3f, 10f);
                     }
                     yield return Aim(OnSnow(at), 1.2f); Log($"{Tag} aim at the {n}-load heap: {CrossOn(OnSnow(at))}");
@@ -125,6 +127,8 @@ namespace GE.Survival.FireScene.EditorTools
         // walk at the heap from 3 m out on its gentlest side (of 8), straight over its middle
         static IEnumerator HeapWalk(Vector3 at, float flat, string what)
         {
+            { var hi = at; float hy = Surf(at); for (float x = -2.5f; x <= 2.51f; x += 0.1f) for (float z = -2.5f; z <= 2.51f; z += 0.1f) { var q = at + new Vector3(x, 0f, z); float y = Surf(q); if (y > hy) { hy = y; hi = q; } }
+              if (Vector2.Distance(Xz(hi), Xz(at)) > 0.2f) Log($"{Tag} the {what}'s top is {Vector2.Distance(Xz(hi), Xz(at)):0.00} m from its mark: walking at the top"); at = OnSnow(hi); }
             Vector3 best = Vector3.forward; float bestSlope = 99f, top = Top(at);
             for (int k = 0; k < 8; k++) { float a = k * Mathf.PI / 4f; var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); float sl = (top - Surf(at + d * 0.7f)) / 0.7f; if (sl < bestSlope) { bestSlope = sl; best = d; } }
             yield return Walk(OnSnow(at + best * 3f), 0.3f, 20f);
