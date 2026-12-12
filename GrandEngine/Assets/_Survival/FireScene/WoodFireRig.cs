@@ -63,10 +63,13 @@ namespace GE.Survival.FireScene
 
         SnowRig Snow => one.Snow;
         GroundData bound;
+        // FIRE2-REST: the wood's physics bodies (rest on wood and on the snow top, slump as the fire burns them)
+        WoodBodies bodies;
+        public WoodBodies Bodies => bodies;
         Transform root; Material woodMat; MaterialPropertyBlock mpb;
         readonly Dictionary<WoodPiece, Transform[]> shown = new Dictionary<WoodPiece, Transform[]>();
         readonly List<FireView> views = new List<FireView>();
-        Text cross, sayText, aimText, handsText, debugText, noteText; float sayUntil; bool helpSet; float settleT; System.Random rng;
+        Text cross, sayText, aimText, handsText, debugText, noteText; float sayUntil; bool helpSet; System.Random rng;
         static readonly int BaseId = Shader.PropertyToID("_BaseColor"), EmisId = Shader.PropertyToID("_EmissionColor");
 
         void Start()
@@ -79,7 +82,7 @@ namespace GE.Survival.FireScene
             woodMat.SetFloat("_Smoothness", 0.15f); mpb = new MaterialPropertyBlock();
             MakeHud();
         }
-        void OnDestroy() { if (woodMat) Destroy(woodMat); dry?.Destroy(); }
+        void OnDestroy() { if (woodMat) Destroy(woodMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; }
 
         // ---------------- the start ----------------
         public void Setup()
@@ -88,6 +91,7 @@ namespace GE.Survival.FireScene
             for (int k = root.childCount - 1; k >= 0; k--) Destroy(root.GetChild(k).gameObject);
             shown.Clear(); views.Clear(); Hands.Clear(); PlacedAt.Clear(); CaughtAfter.Clear(); Dragged = null; dry?.Destroy(); dry = new WoodDryView(root);
             W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; Matches = startMatches; SceneS = 0f;
+            bodies?.Dispose(); var g = bound; bodies = new WoodBodies(W, (x, z) => g.SurfaceHeight(x, z), () => Dragged); bodies.Rest.Hook(bound);
             var ds = one.DaySettings.clock; one.Clock.Set(DayClock.DayS(ds) * 0.25f); // mid-morning: the stills read in daylight
             Snow.SetWeatherNow(WeatherKind.Calm); Snow.Weather.WindAdd = windStartMs;
 
@@ -121,7 +125,7 @@ namespace GE.Survival.FireScene
             float len = 0.5f; foreach (var k in WoodFire.Kinds) if (k.kind == kind) len = k.len;
             var d = Quaternion.Euler(0f, yawDeg, 0f) * Vector3.forward * (len * 0.5f);
             var pc = W.Make(kind, startWet * (0.85f + 0.3f * (float)rng.NextDouble()), at - d, at + d); W.Pieces.Add(pc);
-            PlaceAt(pc, at, d.normalized); return pc;
+            PlaceAt(pc, at, d.normalized, false); return pc;
         }
 
         // ---------------- where a piece rests ----------------
@@ -147,25 +151,17 @@ namespace GE.Survival.FireScene
             }
             return y;
         }
-        public void PlaceAt(WoodPiece p, Vector3 at, Vector3 dir)
+        // FIRE2-REST: put just above where it would rest, then it settles by physics and is frozen where it lies (settle false: frozen
+        // where it is put, the camp's authored lay). Pieces fall when what held them up burns away: the rest rule wakes them (WoodBodies)
+        public void PlaceAt(WoodPiece p, Vector3 at, Vector3 dir, bool settle = true)
         {
             dir.y = 0f; dir = dir.sqrMagnitude > 1e-6f ? dir.normalized : Vector3.forward;
             var a = at - dir * (p.Len * 0.5f); var b = at + dir * (p.Len * 0.5f);
-            float y = RestY(a, b, VisR(p), p); a.y = b.y = y; p.A = a; p.B = b; p.Held = false; p.Layout();
+            float y = RestY(a, b, VisR(p), p) + (settle && bodies != null ? WoodBodies.DropM : 0f); a.y = b.y = y; p.A = a; p.B = b; p.Held = false; p.Layout();
+            bodies?.Put(p, settle);
             PlacedAt[p.Id] = SceneS; CaughtAfter.Remove(p.Id);
         }
-        // pieces fall when what held them up burns away (lowest first; they only ever go down)
-        readonly List<WoodPiece> order = new List<WoodPiece>();
-        void Settle()
-        {
-            order.Clear(); foreach (var p in W.Pieces) if (!p.Held && p != Dragged) order.Add(p);
-            order.Sort((x, y) => (x.A.y + x.B.y).CompareTo(y.A.y + y.B.y));
-            foreach (var p in order)
-            {
-                float cur = (p.A.y + p.B.y) * 0.5f, y = RestY(p.A, p.B, VisR(p), p, cur - 1e-4f);
-                if (y < cur - 0.002f) { p.A.y = p.B.y = y; p.Layout(); }
-            }
-        }
+        void FixedUpdate() { if (bodies != null && W != null) bodies.Fixed(Time.fixedDeltaTime); }
 
         // ---------------- the frame ----------------
         void LateUpdate() { if (helpSet && Snow && !Snow.HelpShown) Snow.HelpShown = true; }
@@ -182,13 +178,13 @@ namespace GE.Survival.FireScene
             Aim();
             if (InputOn) Keys();
             HoldInHands();
+            bodies?.Sync();
             float handKg = DragKg; foreach (var h in Hands) handKg += h.Kg + h.S[0].Water * h.S.Length;
             one.Valley.Player.SetLoad(this, handKg);
             // the model steps at a fixed 0.1 s (what its tests are tuned on), at most 5 steps a frame
             stepAcc = Mathf.Min(stepAcc + dt, 0.5f); CostFrames++;
-            while (stepAcc >= StepS) { stepAcc -= StepS; W.Step(StepS, WindToward, WindMs, FallCmH); CostMs += W.StepMs; CostSteps++; if (W.StepGcs > 0) CostGc++; if (W.StepMs > 1.0 && SceneS > 2f) { CostSlow++; if (W.StepGcs > 0) CostSlowGc++; } if (W.StepMs > CostWorstMs && SceneS > 2f) { CostWorstMs = W.StepMs; CostWorstParts = $"give {W.PartMs[0]:0.00} / reach {W.PartMs[1]:0.00} / move {W.PartMs[2]:0.00} / fires {W.PartMs[3]:0.00} ms, {W.Pieces.Count} pieces, {W.LiveSegs} live, {W.HotSegs} hot, {W.StepGcs} GC in it, at {SceneS:0} s, frame {Time.frameCount}"; } }
+            while (stepAcc >= StepS) { stepAcc -= StepS; W.Step(StepS, WindToward, WindMs, FallCmH); bodies?.AfterModelStep(); CostMs += W.StepMs; CostSteps++; if (W.StepGcs > 0) CostGc++; if (W.StepMs > 1.0 && SceneS > 2f) { CostSlow++; if (W.StepGcs > 0) CostSlowGc++; } if (W.StepMs > CostWorstMs && SceneS > 2f) { CostWorstMs = W.StepMs; CostWorstParts = $"give {W.PartMs[0]:0.00} / reach {W.PartMs[1]:0.00} / move {W.PartMs[2]:0.00} / fires {W.PartMs[3]:0.00} ms, {W.Pieces.Count} pieces, {W.LiveSegs} live, {W.HotSegs} hot, {W.StepGcs} GC in it, at {SceneS:0} s, frame {Time.frameCount}"; } }
             foreach (var p in W.Pieces) if (!CaughtAfter.ContainsKey(p.Id) && p.AnyBurning && PlacedAt.TryGetValue(p.Id, out var t0)) { CaughtAfter[p.Id] = SceneS - t0; Debug.Log($"WOODFIRE caught: {p.Kind} {p.Cm:0} cm after {SceneS - t0:0.0} s"); }
-            settleT -= dt; if (settleT <= 0f) { settleT = 0.25f; Settle(); }
             ShowWood(); ShowFires(dt); Hud();
         }
 

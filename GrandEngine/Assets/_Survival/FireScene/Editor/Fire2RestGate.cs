@@ -1,0 +1,252 @@
+using System.Collections;
+using System.Collections.Generic;
+using GE.Survival.Fire;
+using GE.Survival.One;
+using GE.Survival.Snow;
+using Unity.Profiling;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace GE.Survival.FireScene.EditorTools
+{
+    // FIRE2-REST gate (Coder 4, the Lead's proof list 12-12). Survival_Fire2 in Play, no keys (the rig's own calls), stills + results.txt:
+    //   1 crib: 8 tinder pieces + 6 layers of logs + 5 of branches (30), each put down by PlaceAt (drops, settles, freezes); lit; burned
+    //     until it is down (or 45 scene-min). A row every 60 scene-s: pieces, awake, woken, the worst float, the most any piece rose,
+    //     what each rests on (wood / coals / ground), ms a physics step. Every piece must only go down (a rise over 5 mm is counted)
+    //     and end on coals or the ground. Stills: start, middle, end.
+    //   2 cost: 100 pieces lying about (settled, frozen): ms a physics step frozen and while all 100 settle; draw calls (60 frames)
+    //     with and without the 100 (the bodies draw nothing: the count is the wood's own cylinders).
+    //   3 dig: a log on deep snow, the snow under its middle scooped out (the shovel's own Scoop): it drops, settles and is frozen
+    //     again on what is left. Stills before / after.
+    //   4 snow rises: snow piled under a frozen log (and pressed): it is lifted onto the new top, never inside it (the packed-snow
+    //     fall-through).
+    //   unity command --project-path . script eval "GE.Survival.FireScene.EditorTools.Fire2RestGate.Run(); 1"
+    public static class Fire2RestGate
+    {
+        const string Dir = "../reports/playtest/2026-12-12_fire2rest/";
+        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running; static double t0; static int errors;
+        static readonly List<string> results = new List<string>(); static string still; static Grabber grab;
+        static OneRig O => Object.FindAnyObjectByType<OneRig>();
+        static WoodFireRig R => Object.FindAnyObjectByType<WoodFireRig>();
+        static WoodFireRig rig; static float day;
+
+        [MenuItem("Survival/FIRE2-REST gate (crib, cost, dig, snow)")]
+        public static void Run()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogError("FIRE2REST: stop Play first"); return; }
+            running = true; errors = 0; results.Clear(); still = null;
+            System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, "*.png")) System.IO.File.Delete(f);
+            System.IO.File.WriteAllText(Dir + "results.txt", $"FIRE2-REST gate {System.DateTime.Now:yyyy-MM-dd HH:mm}, {SystemInfo.processorType}, Unity {Application.unityVersion}\n");
+            Application.logMessageReceived += OnLog;
+            EditorSceneManager.OpenScene("Assets/_Survival/Scenes/Survival_Fire2.unity");
+            jobs.Clear(); jobs.Push(Gate()); t0 = EditorApplication.timeSinceStartup;
+            EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+        }
+        static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception) { errors++; if (errors < 4) Log("error: " + msg); } }
+        static void Log(string s) { results.Add(s); Debug.Log("FIRE2REST " + s); try { System.IO.File.AppendAllText(Dir + "results.txt", s + "\n"); } catch (System.Exception) { } }
+        static void Done(string why)
+        {
+            running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureDeltaTime = 0f;
+            foreach (var r in recs) r.Dispose(); recs.Clear();
+            Log($"done ({why}), errors {errors}");
+            EditorApplication.isPlaying = false;
+        }
+        static void Step()
+        {
+            if (!running) return;
+            if (EditorApplication.timeSinceStartup - t0 > 5400) { Done("timeout"); return; }
+            if (!EditorApplication.isPlaying) return;
+            try { while (jobs.Count > 0) { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) { jobs.Push(inner); continue; } break; } jobs.Pop(); } if (jobs.Count == 0) Done("done"); }
+            catch (System.Exception e) { Log("exception: " + e); Done("exception"); }
+        }
+        static void Keep() { var o = O; if (o && o.Clock != null) o.Clock.Set(day); }
+        static IEnumerator Frames(int n) { int f = Time.frameCount + n; while (Time.frameCount < f) { Keep(); yield return null; } }
+        // scene time at a quarter second a frame (under the physics' 1/3 s cap: every fixed step runs)
+        static IEnumerator SceneSeconds(float s) { float till = rig.SceneS + s; Time.captureDeltaTime = 0.25f; while (rig.SceneS < till) { Keep(); yield return null; } Time.captureDeltaTime = 1f / 30f; }
+        // until no body is awake (or the cap)
+        static IEnumerator Settled(float capS = 12f) { float till = rig.SceneS + capS; Time.captureDeltaTime = 1f / 50f; yield return Frames(3); while (rig.Bodies.AwakeN > 0 && rig.SceneS < till) { Keep(); yield return null; } Time.captureDeltaTime = 1f / 30f; }
+
+        static IEnumerator Gate()
+        {
+            float give = Time.realtimeSinceStartup + 120f; while ((!O || !O.Ready || !R || !R.Ready) && Time.realtimeSinceStartup < give) yield return null;
+            var o = O; rig = R; if (!o || !o.Ready || !rig || !rig.Ready || rig.Bodies == null) { Log("scene not ready"); yield break; }
+            if (!grab) grab = rig.gameObject.AddComponent<Grabber>();
+            var ds = o.DaySettings.clock; day = DayClock.DayS(ds) * 0.3f;
+            Log($"snow field on the rig's ground: {ReferenceEquals(o.Snow.Field.Data, o.Valley.Ground)}; fixed step {Time.fixedDeltaTime * 1000f:0} ms");
+            rig.InputOn = false;
+            yield return Crib();
+            yield return Cost();
+            yield return Dig();
+            yield return Rise();
+            rig.InputOn = true; rig.Setup();
+        }
+
+        static Vector3 Ground(Vector3 at) { at.y = O.Valley.Ground.SurfaceHeight(at.x, at.z); return at; }
+        static float Len(string kind) { foreach (var k in WoodFire.Kinds) if (k.kind == kind) return k.len; return 0.5f; }
+        static WoodPiece Put(string kind, Vector3 at, Vector3 dir, float wet = 0.1f)
+        {
+            float len = Len(kind); var p = rig.W.Make(kind, wet, at - dir * len * 0.5f, at + dir * len * 0.5f); rig.W.Pieces.Add(p); rig.PlaceAt(p, at, dir); return p;
+        }
+        static Vector3 Away(float m) { var d = (rig.CampAt - rig.StoreAt); d.y = 0f; return Ground(rig.CampAt + d.normalized * m); }
+        static IEnumerator Look(Vector3 at, float back, float pitch)
+        {
+            var o = O; var d = (rig.CampAt - rig.StoreAt); d.y = 0f; d.Normalize(); var from = Ground(at - d * back); float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            o.Move.Place(from, yaw); o.Valley.Camera.Yaw = yaw; o.Valley.Camera.Pitch = pitch; yield return Frames(20);
+        }
+        static IEnumerator Shot(string name) { still = name; while (still != null) { Keep(); yield return null; } }
+
+        // ---- 1: the crib ----
+        static IEnumerator Crib()
+        {
+            rig.Setup(); yield return Frames(5); rig.Bodies.MsMax = 0f;
+            var at = Away(4f); var fx = Vector3.forward; var fz = Vector3.right; var crib = new List<WoodPiece>();
+            // the tinder: twigs crossed, sticks over them
+            for (int k = 0; k < 4; k++) crib.Add(Put("twig", at + fx * ((k - 1.5f) * 0.03f), Quaternion.Euler(0f, k * 45f, 0f) * fz));
+            yield return Settled();
+            for (int k = 0; k < 4; k++) crib.Add(Put("stick", at + fz * ((k - 1.5f) * 0.04f), Quaternion.Euler(0f, 90f + k * 30f, 0f) * fz));
+            yield return Settled();
+            // the cabin: pairs at +-0.17 m, each layer across the last
+            for (int layer = 0; layer < 11; layer++)
+            {
+                string kind = layer < 6 ? "log" : "branch"; var along = layer % 2 == 0 ? fx : fz; var across = layer % 2 == 0 ? fz : fx;
+                crib.Add(Put(kind, at + across * 0.17f, along)); crib.Add(Put(kind, at - across * 0.17f, along));
+                yield return Settled();
+            }
+            Log($"crib: {crib.Count} pieces put; settle ms a step worst {rig.Bodies.MsMax:0.000}; woken {rig.Bodies.Rest.Woken}; top at {Top(crib) - at.y:0.00} m over the snow");
+            yield return Look(at, 2.6f, 32f); yield return Shot("01_crib_built");
+            var low = new Dictionary<WoodPiece, float>(); foreach (var p in crib) low[p] = p.Mid.y;
+            int rises = 0; float rose = 0f;
+            foreach (var p in crib) if (p.Kind == "twig") { rig.W.Light(p, p.Mid, true); break; }
+            Log("crib: lit a twig. t | pieces | awake | woken (total) | worst float m | most risen m | on wood / coals / ground | ms a step avg / worst | burning");
+            rig.Bodies.MsSum = 0; rig.Bodies.MsN = 0; rig.Bodies.MsMax = 0f;
+            float start = rig.SceneS, cap = 45f * 60f; bool mid = false;
+            while (rig.SceneS - start < cap)
+            {
+                for (int k = 0; k < 240; k++)
+                {
+                    Time.captureDeltaTime = 0.25f; Keep(); yield return null;
+                    foreach (var p in crib)
+                    {
+                        if (!rig.W.Pieces.Contains(p) || p.Held) continue;
+                        float y = p.Mid.y; if (y > low[p] + 0.005f) { rises++; rose = Mathf.Max(rose, y - low[p]); } if (y < low[p]) low[p] = y;
+                    }
+                }
+                Time.captureDeltaTime = 1f / 30f;
+                int left = 0, burning = 0; foreach (var p in crib) if (rig.W.Pieces.Contains(p)) { left++; if (p.AnyBurning) burning++; }
+                Row(crib, rig.SceneS - start, rose, burning);
+                if (!mid && rig.SceneS - start > 8f * 60f) { mid = true; yield return Shot("02_crib_burning"); }
+                if (left == 0 || (burning == 0 && rig.SceneS - start > 120f && !AnyHot(crib))) break;
+            }
+            yield return Settled(); Row(crib, rig.SceneS - start, rose, 0);
+            Log($"crib: rises over 5 mm {rises} (most {rose:0.000} m); ms a physics step avg {rig.Bodies.MsSum / Mathf.Max(1, rig.Bodies.MsN):0.000} worst {rig.Bodies.MsMax:0.000} over {rig.Bodies.MsN} steps; shrunk {rig.Bodies.Shrunk}, floor hits {rig.Bodies.FloorHits}, lifted {rig.Bodies.Rest.Lifted}; last wake: {rig.Bodies.Rest.LastWakeWhy}");
+            yield return Shot("03_crib_end");
+            yield return DrawCalls("crib end");
+        }
+        static bool AnyHot(List<WoodPiece> l) { foreach (var p in l) if (rig.W.Pieces.Contains(p) && p.AnyHot) return true; return false; }
+        static float Top(List<WoodPiece> l) { float t = -1e9f; foreach (var p in l) t = Mathf.Max(t, Mathf.Max(p.A.y, p.B.y) + WoodFireRig.VisR(p)); return t; }
+        static void Row(List<WoodPiece> crib, float t, float rose, int burning)
+        {
+            var bodies = rig.Bodies; int left = 0, awake = 0, onWood = 0, onCoals = 0, onGround = 0; float worst = 0f;
+            foreach (var p in crib)
+            {
+                if (!rig.W.Pieces.Contains(p)) continue; left++; var b = bodies.Of(p); if (b == null) continue; if (b.Awake) awake++;
+                float floorGap = 1e9f; for (int i = 0; i < p.S.Length; i++) { var c = p.S[i].At; floorGap = Mathf.Min(floorGap, c.y - WoodFireRig.VisR(p, i) - O.Valley.Ground.SurfaceHeight(c.x, c.z)); }
+                var under = Under(p, out float woodGap);
+                if (under != null && woodGap < floorGap) { if (under.AnyHot || under.S[0].Charred) onCoals++; else onWood++; } else onGround++;
+                if (b.Frozen) worst = Mathf.Max(worst, b.GapBelow(1f));
+            }
+            Log($"{t / 60f,5:0.0} min | {left,2} | {awake,2} | {bodies.Rest.Woken,4} | {worst:0.000} | {rose:0.000} | {onWood} / {onCoals} / {onGround} | {bodies.MsSum / Mathf.Max(1, bodies.MsN):0.000} / {bodies.MsMax:0.000} | {burning}");
+        }
+        // the piece right under this one (touching nearest), and the gap to it
+        static WoodPiece Under(WoodPiece p, out float gap)
+        {
+            gap = 1e9f; WoodPiece best = null; float r = WoodFireRig.VisR(p);
+            foreach (var o in rig.W.Pieces)
+            {
+                if (o == p || o.Held || o.Mid.y > p.Mid.y) continue;
+                GE.Survival.Core.RestRule<WoodBody>.SegSeg(p.A, p.B, o.A, o.B, out var x, out var y); if (x.y < y.y) continue;
+                float g = (x - y).magnitude - r - WoodFireRig.VisR(o); if (g < gap) { gap = g; best = o; }
+            }
+            return best;
+        }
+
+        // ---- 2: the cost of 100 lying pieces ----
+        static IEnumerator Cost()
+        {
+            rig.Setup(); yield return Frames(5);
+            var at = Away(6f); yield return Look(at, 6f, 35f); yield return DrawCalls("the camp, before the 100");
+            var rng = new System.Random(3); var kinds = new[] { "twig", "stick", "branch", "log" }; var list = new List<WoodPiece>();
+            for (int k = 0; k < 100; k++)
+            {
+                var off = new Vector3((float)rng.NextDouble() - 0.5f, 0f, (float)rng.NextDouble() - 0.5f) * 8f;
+                list.Add(Put(kinds[k % 4], Ground(at + off), Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f) * Vector3.forward));
+            }
+            rig.Bodies.MsSum = 0; rig.Bodies.MsN = 0; rig.Bodies.MsMax = 0f;
+            yield return Settled(20f);
+            Log($"cost: 100 put at once and settling: ms a physics step avg {rig.Bodies.MsSum / Mathf.Max(1, rig.Bodies.MsN):0.000} worst {rig.Bodies.MsMax:0.000} over {rig.Bodies.MsN} steps; awake left {rig.Bodies.AwakeN}");
+            rig.Bodies.MsSum = 0; rig.Bodies.MsN = 0; rig.Bodies.MsMax = 0f; yield return Frames(200);
+            Log($"cost: 100 lying, frozen ({rig.W.Pieces.Count} pieces in all): ms a physics step avg {rig.Bodies.MsSum / Mathf.Max(1, rig.Bodies.MsN):0.000} worst {rig.Bodies.MsMax:0.000} over {rig.Bodies.MsN} steps");
+            yield return DrawCalls("the camp + the 100 lying");
+            yield return Shot("04_hundred_lying");
+        }
+        static readonly List<ProfilerRecorder> recs = new List<ProfilerRecorder>();
+        static IEnumerator DrawCalls(string what)
+        {
+            if (recs.Count == 0) { recs.Add(ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count", 8)); recs.Add(ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count", 8)); }
+            Time.captureDeltaTime = 0f; yield return Frames(5);
+            double dc = 0, sp = 0; int n = 0;
+            for (int k = 0; k < 60; k++) { Keep(); yield return null; if (recs[0].Valid && recs[0].Count > 0) { dc += recs[0].LastValue; sp += recs[1].LastValue; n++; } }
+            Log($"draw calls, {what}: {(n > 0 ? (dc / n).ToString("0") : "n/a")} (setpass {(n > 0 ? (sp / n).ToString("0") : "n/a")}) over {n} frames");
+            Time.captureDeltaTime = 1f / 30f;
+        }
+
+        // ---- 3: dig the snow out from under a lying log ----
+        static IEnumerator Dig()
+        {
+            rig.Setup(); yield return Frames(5);
+            var o = O; var f = o.Snow.Field; var at = Away(5f);
+            float depth = f.DepthAt(at.x, at.z); if (depth < 0.3f) { f.Pile(at.x, at.z, 1.2f, (0.4f - depth) * 3f); yield return Frames(3); }
+            at = Ground(at); depth = f.DepthAt(at.x, at.z);
+            var log = Put("branch", at, Vector3.right); yield return Settled();
+            var b = rig.Bodies.Of(log); float y0 = log.Mid.y; int woke0 = rig.Bodies.Rest.Woken;
+            Log($"dig: a branch on {depth:0.00} m of snow, frozen {b.Frozen}, its middle {y0 - at.y:+0.000;-0.000} m over the snow top, gap {b.GapBelow(1f):0.000}");
+            yield return Look(at, 1.8f, 30f); yield return Shot("05_dig_before");
+            // the shovel's own scoop, three times under its middle
+            for (int k = 0; k < 3; k++) { f.Scoop(at.x, at.z, 0.45f, 0.7f); yield return Frames(2); }
+            float floorNow = o.Valley.Ground.SurfaceHeight(at.x, at.z); bool woke = rig.Bodies.Rest.Woken > woke0;
+            yield return Settled();
+            Log($"dig: snow under its middle now {f.DepthAt(at.x, at.z):0.00} m (floor down {at.y - floorNow:0.000} m); woken {woke} ({rig.Bodies.Rest.LastWakeWhy}); it dropped {y0 - log.Mid.y:0.000} m; frozen again {b.Frozen}; gap {b.GapBelow(1f):0.000}");
+            Log($"dig: {(woke && b.Frozen && y0 - log.Mid.y > 0.02f && b.GapBelow(1f) < 0.02f ? "PASS" : "FAIL")}");
+            yield return Shot("06_dig_after");
+        }
+
+        // ---- 4: snow put / pressed under a frozen log (the packed-snow fall-through) ----
+        static IEnumerator Rise()
+        {
+            rig.Setup(); yield return Frames(5);
+            var o = O; var f = o.Snow.Field; var at = Away(5f) + Vector3.right * 2f; at = Ground(at);
+            var log = Put("log", at, Vector3.forward); yield return Settled();
+            var b = rig.Bodies.Of(log); float y0 = log.Mid.y; int lift0 = rig.Bodies.Rest.Lifted;
+            f.Pile(at.x, at.z, 0.6f, 0.12f); yield return Frames(2); yield return Settled();
+            float top = o.Valley.Ground.SurfaceHeight(log.Mid.x, log.Mid.z), bottom = log.Mid.y - WoodFireRig.VisR(log);
+            Log($"rise: snow piled under a log: the top rose {top - at.y:0.000} m; lifted {rig.Bodies.Rest.Lifted - lift0}; its bottom {bottom - top:+0.000;-0.000} m from the new top (never under); frozen {b.Frozen}");
+            var tr = new TrackSettings(); for (int k = 0; k < 4; k++) { f.Press(tr, at.x + (k - 1.5f) * 0.2f, at.z); yield return Frames(2); }
+            yield return Settled(); top = o.Valley.Ground.SurfaceHeight(log.Mid.x, log.Mid.z); bottom = log.Mid.y - WoodFireRig.VisR(log);
+            Log($"rise: the snow pressed: its bottom {bottom - top:+0.000;-0.000} m from the top, gap {b.GapBelow(1f):0.000}, frozen {b.Frozen}");
+            Log($"rise: {(bottom - top > -0.01f && b.GapBelow(1f) < 0.02f && b.Frozen ? "PASS" : "FAIL")}");
+        }
+
+        static void EndOfFrame()
+        {
+            if (!running || still == null || !Application.isPlaying) return;
+            var shot = ScreenCapture.CaptureScreenshotAsTexture(); if (!shot) return;
+            System.IO.File.WriteAllBytes(Dir + still + ".png", shot.EncodeToPNG()); Object.DestroyImmediate(shot); still = null;
+        }
+        public sealed class Grabber : MonoBehaviour
+        {
+            void OnEnable() => StartCoroutine(Loop());
+            IEnumerator Loop() { var w = new WaitForEndOfFrame(); while (true) { yield return w; EndOfFrame(); } }
+        }
+    }
+}
