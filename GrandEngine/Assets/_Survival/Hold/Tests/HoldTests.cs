@@ -105,5 +105,31 @@ namespace GE.Survival.Hold.Tests
             Assert.IsFalse(PhysicsHold.IsTorch(15f, 1.5f, 0.1f, 4f), "a log by its end: too heavy to hold up");
             Assert.IsFalse(PhysicsHold.IsTorch(0.05f, 0.3f, 0.02f, 4f), "a twig is too short to have a far end");
         }
-}
+        // HOLD-B: the slide hold's rules
+        [Test]
+        public void SlideFollowsLightFastHeavySlow()
+        {
+            var s = new HoldSettings();
+            Assert.Greater(SlideHold.FollowHz(s, 0.3f), SlideHold.FollowHz(s, 15f));
+            Assert.AreEqual(s.springHz * 2f, SlideHold.FollowHz(s, 0.01f), 1e-4f);
+            Assert.AreEqual(s.springHz * 0.6f, SlideHold.FollowHz(s, 500f), 1e-4f);
+        }
+
+        [Test]
+        public void SlideDroopsOnlyPastTheWrists()
+        {
+            var s = new HoldSettings();
+            // a 0.3 kg stick by its end (0.4 m lever): 1.2 N m, held level
+            Assert.AreEqual(0f, SlideHold.DroopDeg(s, 0.3f, 0.4f));
+            // held in the middle: no lever, no droop
+            Assert.AreEqual(0f, SlideHold.DroopDeg(s, 15f, 0f));
+            // a 15 kg log by its end (0.45 m): 66 N m over 60: a little droop; a 3 kg branch by its end (1 m): none
+            float log = SlideHold.DroopDeg(s, 15f, 0.45f);
+            Assert.Greater(log, 0f); Assert.Less(log, 10f);
+            Assert.AreEqual(0f, SlideHold.DroopDeg(s, 3f, 1f));
+            // a 40 kg log by its end: hangs a lot, under the cap
+            float heavy = SlideHold.DroopDeg(s, 40f, 0.7f);
+            Assert.Greater(heavy, 25f); Assert.LessOrEqual(heavy, SlideHold.DroopMaxDeg);
+        }
+    }
 }

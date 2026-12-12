@@ -24,7 +24,10 @@ namespace GE.Survival.Hold.EditorTools
         public const string ScenePath = Root + "/Scenes/Survival_Hold.unity";
         const string OneDir = Root + "/One/Settings";
         const string Frames = "Logs/hold_frames/";
-        const string Stills = "../reports/playtest/2026-12-12_hold3/";
+        static string Stills = "../reports/playtest/2026-12-12_hold3/";
+        // HOLD-B (Coder 3): the same take with Tab pressed first (mover B), stills to 2026-12-12_holdB, the editor left open
+        static bool takeB, stayOpen;
+        public static void TakeB() { takeB = true; stayOpen = true; Stills = "../reports/playtest/2026-12-12_holdB/"; Take(); }
         const int Wd = 1280, Ht = 720, Band = 120;
 
         [MenuItem("Survival/Make HOLD-A scene Survival_Hold")]
@@ -88,7 +91,8 @@ namespace GE.Survival.Hold.EditorTools
             Debug.Log(ok ? "HOLDRUN PASSED" : "HOLDRUN FAILED");
             EditorApplication.playModeStateChanged += HealInput;
             EditorApplication.isPlaying = false;
-            EditorApplication.delayCall += () => EditorApplication.Exit(ok ? 0 : 1);
+            if (stayOpen) { stayOpen = false; takeB = false; Stills = "../reports/playtest/2026-12-12_hold3/"; Debug.Log("HOLDRUN done (editor left open)"); }
+            else EditorApplication.delayCall += () => EditorApplication.Exit(ok ? 0 : 1);
         }
         static void Fail(string why) { Log("FAILED: " + why); fails++; Done(1); }
         static void Log(string s) { results.Add($"[{Time.time,6:0.0}s] " + s); Debug.Log("HOLDRUN " + s); }
@@ -225,11 +229,12 @@ namespace GE.Survival.Hold.EditorTools
             maxSpin = Mathf.Max(maxSpin, Vector3.ProjectOnPlane(m.Piece.Body.angularVelocity, m.Piece.Axis).magnitude); maxRoll = Mathf.Max(maxRoll, Mathf.Abs(Vector3.Dot(m.Piece.Body.angularVelocity, m.Piece.Axis))); maxPullLift = Mathf.Max(maxPullLift, m.LiftKg);
             var eye = r.Cam.transform.position; if (Vector3.Distance(m.Piece.NearestOnAxis(eye), eye) <= m.Piece.RadiusM + 0.35f) seenCam++;
             // HOLD-A3 torch: the angle off the hand's line, how high the far end stays, and frames any part is on the ground
-            var ph = r.PhysicsMover; var pc = m.Piece; var fg = (IFirmGround)r.One.Valley.Ground;
+            var pc = m.Piece; var ph = m as PhysicsHold; var sh = m as SlideHold; var fg = (IFirmGround)r.One.Valley.Ground;
             float ca = pc.A.y - pc.RadiusM - fg.FirmHeight(pc.A.x, pc.A.z), cb = pc.B.y - pc.RadiusM - fg.FirmHeight(pc.B.x, pc.B.z);
             bool aFar = Vector3.Distance(pc.A, m.GripPoint) > Vector3.Distance(pc.B, m.GripPoint);
             farClearMin = Mathf.Min(farClearMin, aFar ? ca : cb); if (Mathf.Min(ca, cb) < 0.03f) groundFrames++;
-            if (ph != null && ph.Torch) { torchErrMax = Mathf.Max(torchErrMax, ph.TorchErrDeg); torchErrSum += ph.TorchErrDeg; torchN++; }
+            bool torch = ph != null ? ph.Torch : sh != null && sh.Torch; float terr = ph != null ? ph.TorchErrDeg : sh != null ? sh.TorchErrDeg : 0f;
+            if (torch) { torchErrMax = Mathf.Max(torchErrMax, terr); torchErrSum += terr; torchN++; }
         }
         static float torchErrMax, torchErrSum, farClearMin = 9f; static int torchN, groundFrames;
         static void ResetTorch() { torchErrMax = 0f; torchErrSum = 0f; torchN = 0; farClearMin = 9f; groundFrames = 0; }
@@ -316,6 +321,7 @@ namespace GE.Survival.Hold.EditorTools
             r.One.SetWeatherNow(WeatherKind.Calm); r.One.Clock.Set(DayClock.DayS(r.One.DaySettings.clock) * 0.45f);
             yield return Tick(30);
             recording = true; frameN = 0; gameFrame = 0; captions.Clear(); Time.captureDeltaTime = 1f / 30f;
+            if (takeB) { yield return Tap(Key.Tab, "Tab: swap to mover B"); }
             wrongTakes = 0; Log($"bench ready: {r.Pieces.Count} pieces, mover {r.Mover.Name}, rest {(r.RuleRest ? "b (default)" : "a")}");
             yield return FullGrab("00_bench");
 
