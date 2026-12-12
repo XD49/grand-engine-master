@@ -84,5 +84,30 @@ namespace GE.Survival.Fire.Tests
                     }
             Debug.Log(string.Join("\n", lines));
         }
+
+        // PERF S2: the ground-plane neighbour grid finds every piece that comes within r of a stick (xz), like the all-pairs loop
+        [Test]
+        public void PiecesNearFindsEveryCloseOne()
+        {
+            var w = new WoodFire(new WoodFireSettings()); var rng = new System.Random(3);
+            for (int k = 0; k < 300; k++)
+            {
+                var at = new Vector3((float)rng.NextDouble() * 60f, (float)rng.NextDouble(), (float)rng.NextDouble() * 60f);
+                var dir = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f) * Vector3.forward; float len = 0.3f + (float)rng.NextDouble() * 7f;
+                w.Pieces.Add(w.MakeOf("trunk", 5f + (float)rng.NextDouble() * 40f, len, 0.1f, at - dir * len * 0.5f, at + dir * len * 0.5f));
+            }
+            w.BuildNear(); var near = new List<WoodPiece>(); float maxR = 0f; foreach (var p in w.Pieces) maxR = Mathf.Max(maxR, p.R);
+            foreach (var p in w.Pieces)
+            {
+                float r = p.R + maxR; w.PiecesNear(p.A, p.B, r, near);
+                var fa = new Vector3(p.A.x, 0f, p.A.z); var fb = new Vector3(p.B.x, 0f, p.B.z);
+                foreach (var o in w.Pieces)
+                {
+                    WoodFire.Closest(fa, fb, new Vector3(o.A.x, 0f, o.A.z), new Vector3(o.B.x, 0f, o.B.z), out var c1, out var c2);
+                    if (Vector3.Distance(c1, c2) < p.R + o.R) Assert.IsTrue(near.Contains(o), $"piece {o.Id} touches {p.Id} but was not found");
+                }
+                Assert.AreEqual(near.Count, new HashSet<WoodPiece>(near).Count, "a piece came twice");
+            }
+        }
     }
 }

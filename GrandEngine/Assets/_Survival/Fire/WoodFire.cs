@@ -377,6 +377,41 @@ namespace GE.Survival.Fire
         // step even when far from any flame (the far-piece skip waits for a move it would otherwise only see by its middle)
         public void Moved(WoodPiece p) { if (p != null) p.QAt = new Vector3(1e9f, 0f, 0f); }
 
+        // PERF S2: pieces near a stick on the ground plane, for the rig's rest pass (Settle asked every piece about every other piece:
+        // 152 ms a call at 500 trunks). BuildNear files each piece in the 2 m cells its xz box touches; PiecesNear gives each piece
+        // once whose xz box, grown by r, overlaps the stick's (a superset of the pieces within r). Only x and z are filed, so the grid
+        // stays right while pieces only move up or down (Settle); build it again after anything moves a piece sideways or adds one.
+        const float NearCell = 2f;
+        readonly Dictionary<long, List<WoodPiece>> nearCells = new Dictionary<long, List<WoodPiece>>();
+        readonly Stack<List<WoodPiece>> nearPool = new Stack<List<WoodPiece>>();
+        readonly HashSet<WoodPiece> nearSeen = new HashSet<WoodPiece>();
+        float nearPad;
+        public void BuildNear()
+        {
+            foreach (var l in nearCells.Values) { l.Clear(); nearPool.Push(l); }
+            nearCells.Clear(); nearPad = 0f;
+            foreach (var p in Pieces)
+            {
+                nearPad = Mathf.Max(nearPad, p.R);
+                int x0 = Mathf.FloorToInt(Mathf.Min(p.A.x, p.B.x) / NearCell), x1 = Mathf.FloorToInt(Mathf.Max(p.A.x, p.B.x) / NearCell);
+                int z0 = Mathf.FloorToInt(Mathf.Min(p.A.z, p.B.z) / NearCell), z1 = Mathf.FloorToInt(Mathf.Max(p.A.z, p.B.z) / NearCell);
+                for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++)
+                {
+                    long k = CellKey(x, 0, z);
+                    if (!nearCells.TryGetValue(k, out var l)) { l = nearPool.Count > 0 ? nearPool.Pop() : new List<WoodPiece>(); nearCells[k] = l; }
+                    l.Add(p);
+                }
+            }
+        }
+        public void PiecesNear(Vector3 a, Vector3 b, float r, List<WoodPiece> into)
+        {
+            into.Clear(); nearSeen.Clear(); float g = r + nearPad;
+            int x0 = Mathf.FloorToInt((Mathf.Min(a.x, b.x) - g) / NearCell), x1 = Mathf.FloorToInt((Mathf.Max(a.x, b.x) + g) / NearCell);
+            int z0 = Mathf.FloorToInt((Mathf.Min(a.z, b.z) - g) / NearCell), z1 = Mathf.FloorToInt((Mathf.Max(a.z, b.z) + g) / NearCell);
+            for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++)
+                if (nearCells.TryGetValue(CellKey(x, 0, z), out var l)) foreach (var p in l) if (nearSeen.Add(p)) into.Add(p);
+        }
+
         // FIRE step 4: the snow on the fire. The one grid piles up round and over the wood as it falls and drifts; each hot segment
         // melts the snow at its place with the share of its output that goes down (all of it once the snow covers it), and a covered
         // one soaks up part of what it melts. Cover = how far the snow surface stands up its side; over its top it is buried
