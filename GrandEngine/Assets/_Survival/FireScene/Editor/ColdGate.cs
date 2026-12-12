@@ -173,6 +173,47 @@ namespace GE.Survival.FireScene.EditorTools
                     Log($"C {tag}: {fs.Shadowed} of {fs.Lamps} fire lamps shadowed, {hidB} bounce(s) dimmed behind the wall; {ms:0.0} ms a frame at the wall view (editor, look on)");
                 }
             }
+            // D (fix 1): the flashlight follows the crosshair, 34 deg: on the wall's dark far side, 10 m from it, level / 25 up / 25 down
+            if (look)
+            {
+                look.Set(true); look.Flashlight = true; if (fs) fs.shadowsOn = true;
+                var c3 = o.Valley.Camera;
+                yield return Stand(wall.transform.position - t * 10f, wall.transform.position, 0f); yield return Frames(20);
+                foreach (float pitch in new[] { 0f, -25f, 25f })
+                {
+                    c3.Pitch = pitch; yield return Frames(30);
+                    var fl = look.FlashLight; float flPitch = fl ? -Mathf.Asin(Mathf.Clamp(fl.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg : float.NaN;
+                    string tag = pitch == 0f ? "level" : pitch < 0f ? "25up" : "25down";
+                    Log($"D flashlight {tag}: camera pitch {-pitch:0} deg (up +), beam pitch {-flPitch:0} deg, cone {(fl ? fl.spotAngle : 0f):0} deg");
+                    yield return Shot($"flashlight_{tag}");
+                }
+                look.Flashlight = false; c3.Pitch = 8f;
+
+                // E (fix 2): standing in the lighthouse beam (held still), looking away, across and straight at the lamp; old fade vs new
+                look.Lighthouse = true; yield return Frames(10);
+                var h = look.HouseLight;
+                if (!h) Log("E: no lighthouse");
+                else
+                {
+                    var baseP = h.transform.position; baseP.y = o.Valley.Ground.SurfaceHeight(baseP.x, baseP.z);
+                    var toCamp = Flat(camp - baseP).normalized; var beamDir = Quaternion.Euler(0f, 60f, 0f) * toCamp;
+                    look.HouseYaw = Mathf.Atan2(beamDir.x, beamDir.z) * Mathf.Rad2Deg; yield return Frames(10);
+                    // where the beam's axis is at chest height over the ground
+                    float hit = look.settings.lighthouseHitM, H = h.transform.position.y - baseP.y, dIn = Mathf.Clamp(hit * (1f - 1.9f / Mathf.Max(0.1f, H)), 5f, hit);
+                    var inBeam = baseP + beamDir * dIn; var right = new Vector3(beamDir.z, 0f, -beamDir.x);
+                    foreach (bool oldFade in new[] { true, false })
+                    {
+                        Shader.SetGlobalFloat("_GE_BeamFadeBoth", oldFade ? 1f : 0f); string tag = oldFade ? "old" : "new";
+                        yield return Stand(inBeam, inBeam + beamDir * 10f, 4f); yield return Frames(20); yield return Shot($"lighthouse_in_beam_away_{tag}");
+                        yield return Stand(inBeam, inBeam + right * 10f, 4f); yield return Frames(20); yield return Shot($"lighthouse_in_beam_across_{tag}");
+                        yield return Stand(inBeam, baseP, 4f); var cl = o.Valley.Camera.Cam.transform; var toLamp = h.transform.position - cl.position;
+                        o.Valley.Camera.Pitch = -Mathf.Atan2(toLamp.y, Flat(toLamp).magnitude) * Mathf.Rad2Deg; yield return Frames(20); yield return Shot($"lighthouse_in_beam_at_lamp_{tag}");
+                    }
+                    Shader.SetGlobalFloat("_GE_BeamFadeBoth", 0f);
+                    Log($"E lighthouse: lamp {H:0.0} m up, beam {h.transform.eulerAngles.x:0} deg down, cone {h.spotAngle:0} deg; stood {dIn:0} m out on the beam");
+                }
+                look.HouseYaw = float.NaN; look.Lighthouse = false;
+            }
             if (look) look.Set(false); cb.Hold = false;
             o.Clock.Paused = false;
         }

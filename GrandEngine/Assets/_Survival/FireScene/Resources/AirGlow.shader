@@ -26,6 +26,7 @@ Shader "GE/Survival/AirGlow"
             #pragma multi_compile_fog
             #include "UnityCG.cginc"
             half4 _Color; float _Mode, _Radius, _Pierce; float4 _Wind, _Axis;
+            float _GE_BeamFadeBoth; // global, gate only: 1 = the old two-sided fade (before/after stills)
             UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; };
             struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 wp : TEXCOORD1; float3 n : TEXCOORD2; float4 sp : TEXCOORD3; float dist : TEXCOORD4; };
@@ -58,7 +59,7 @@ Shader "GE/Survival/AirGlow"
                     // seen from the side the middle is thickest (ndv). Seen down its axis (a flashlight from behind) the cone stays faint:
                     // a brighter 'along' term drew a hard disc with rings (tried 12-12); the lit snow streaks show that beam instead
                     // and it fades out when the eye looks down its axis: from behind, the cone's lit apex was a pale blob by the hand
-                    float along = -dot(v, normalize(_Axis.xyz + 1e-5)); // COLD-1: signed: + only behind the lamp (in the beam, facing it, it stays)
+                    float along = _GE_BeamFadeBoth > 0.5 ? abs(dot(v, normalize(_Axis.xyz + 1e-5))) : -dot(v, normalize(_Axis.xyz + 1e-5)); // COLD-1: signed: + only behind the lamp (in the beam, facing it, it stays)
                     a = ndv * ndv * pow(saturate(1 - i.uv.y), 1.2) * saturate(i.uv.y * 12) * saturate((0.88 - along) * 5);
                     a *= saturate((scene - i.sp.z) / max(0.01, _Radius));
                 }
