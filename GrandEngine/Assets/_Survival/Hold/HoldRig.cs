@@ -554,7 +554,7 @@ namespace GE.Survival.Hold
                 // nothing under it but the ground: laid level on it where it is, when the ground is level enough under both ends
                 if (!over) over = GroundPose(hp, sax, out pos, out rot, out stable, out why);
                 // a rule pose that will not hold (it caught the side of a neighbour): laid on the ground beside it, if it fits there
-                else if (!stable && GroundPose(hp, sax, out var gpos, out var grot, out bool gst, out string gwhy) && gst && FitsAt(hp, gpos, grot))
+                else if (!stable && BesidePose(hp, sax, out var gpos, out var grot, out string gwhy))
                 { pos = gpos; rot = grot; stable = true; why = gwhy + ", beside the pile"; }
                 if (over && stable && pos.y < hp.transform.position.y + 0.05f) { HasGhost = true; ghostPos = pos; ghostRot = rot; ghostWhy = why; }
                 NoGhostWhy = HasGhost ? "" : !over ? "nothing under it" : !stable ? why : $"the pose is above the piece ({pos.y - hp.transform.position.y:+0.00} m)";
@@ -564,6 +564,20 @@ namespace GE.Survival.Hold
         }
 
         public bool GroundPose(HoldPiece p, out Vector3 pos, out Quaternion rot, out bool stable, out string why) => GroundPose(p, p.Axis, out pos, out rot, out stable, out why);
+        // a rule pose that would tip off: laid level on the ground beside the pile where it is, or (HOLD-FEEL 3) nudged sideways up
+        // to BesideNudgeM, nearest first, until it is clear of its neighbours (a log let go just against another lies beside it)
+        public const float BesideNudgeM = 0.15f;
+        bool BesidePose(HoldPiece p, Vector3 axis, out Vector3 pos, out Quaternion rot, out string why)
+        {
+            var c0 = p.transform.position; var side = Vector3.Cross(Vector3.up, Flat(axis)).normalized; pos = c0; rot = Quaternion.identity; why = "";
+            for (int k = 0; k <= 10; k++)
+            {
+                float off = BesideNudgeM * ((k + 1) / 2) / 5f * (k % 2 == 1 ? 1f : -1f); if (k == 0) off = 0f;
+                if (GroundPoseAt(p, c0 + side * off, axis, out pos, out rot, out bool st, out why) && st && FitsAt(p, pos, rot))
+                { if (off != 0f) why += $", {Mathf.Abs(off) * 100f:0} cm over"; return true; }
+            }
+            return false;
+        }
         // HOLD-FEEL 3: the line a set-down takes: as aimed (flat), unless within SnapDeg of along or across the piece under it, or
         // of parallel to a piece it touches (beside it on the ground too: two logs laid side by side)
         Vector3 SnapDir(HoldPiece p, Vector3 centre, Vector3 flat, HoldPiece under)
@@ -580,9 +594,10 @@ namespace GE.Survival.Hold
             }
             return dir.normalized;
         }
-        public bool GroundPose(HoldPiece p, Vector3 axis, out Vector3 pos, out Quaternion rot, out bool stable, out string why)
+        public bool GroundPose(HoldPiece p, Vector3 axis, out Vector3 pos, out Quaternion rot, out bool stable, out string why) => GroundPoseAt(p, p.transform.position, axis, out pos, out rot, out stable, out why);
+        public bool GroundPoseAt(HoldPiece p, Vector3 c, Vector3 axis, out Vector3 pos, out Quaternion rot, out bool stable, out string why)
         {
-            var c = p.transform.position; var flat = Flat(axis); if (flat.sqrMagnitude < 1e-4f) flat = Vector3.right; flat.Normalize();
+            var flat = Flat(axis); if (flat.sqrMagnitude < 1e-4f) flat = Vector3.right; flat.Normalize();
             flat = SnapDir(p, c, flat, null);
             var a = c - flat * (p.LengthM * 0.5f); var b = c + flat * (p.LengthM * 0.5f);
             float ya = GroundAt(a.x, a.z), yb = GroundAt(b.x, b.z), yc = GroundAt(c.x, c.z), top = Mathf.Max(ya, Mathf.Max(yb, yc));
