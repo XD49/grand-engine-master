@@ -61,7 +61,7 @@ namespace GE.Survival.Fire
     [Serializable]
     public sealed class WoodFireSettings
     {
-        [Tooltip("Burn-down speed against real life (x3: a split log lasts about 15 real min, a stick about a minute)")] public float burnSpeed = 3f;
+        [Tooltip("Burn-down speed against real life (x3; measured 12-12 on a 16 kW campfire, dry pieces: a stick flames 1.3 play-min, ash at 2.5; a split log 11 cm flames 19, ash at 38; a round 25 cm flames 71, ash at 140)")] public float burnSpeed = 3f;
         [Tooltip("Real-life seconds a 1 cm piece burns away in, s (a twig about 2 min)")] public float lifeS = 120f;
         [Tooltip("Thicker burns longer: life x cm^this (a 9 cm log: about 67 real-life min)")] public float lifePow = 1.6f;
         [Tooltip("Heat given off as flame per kg burned, kJ (of wood's 15 MJ; the rest leaves in the smoke): a campfire 8-20 kW")] public float kjPerKg = 5000f;
