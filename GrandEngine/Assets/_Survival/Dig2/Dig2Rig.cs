@@ -755,7 +755,7 @@ namespace GE.Survival.Dig2
             if (Stowed)
             {   // on the back, handle up and across (blade over the shoulder), whichever tool is chosen
                 pick.gameObject.SetActive(usePick); shovel.gameObject.SetActive(!usePick); if (bladeLoad) bladeLoad.gameObject.SetActive(false);
-                var tl = usePick ? pick : shovel; tl.localPosition = new Vector3(0.12f, 0.75f, -0.3f); tl.localRotation = Quaternion.Euler(-72f, 0f, -28f); return;
+                var tl = usePick ? pick : shovel; tl.localPosition = new Vector3(0.15f, 0.45f, -0.36f); tl.localRotation = Quaternion.Euler(-100f, 0f, -25f); return;
             }
             shovel.localPosition = shovelHome; pick.localPosition = pickHome;
             pick.gameObject.SetActive(usePick); shovel.gameObject.SetActive(!usePick);

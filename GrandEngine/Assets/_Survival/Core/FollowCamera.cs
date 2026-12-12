@@ -67,7 +67,7 @@ namespace GE.Survival.Core
         [Tooltip("The boom starts to drop at this pitch down, deg")] public float fromDeg = 18f;
         [Tooltip("Fully dropped at this pitch down, deg")] public float fullDeg = 32f;
         [Tooltip("Pivot height when fully dropped, m (the usual is 1.8)")] public float up = 1.0f;
-        [Tooltip("Boom length when fully dropped, m (the usual is 1.85)")] public float back = 0.75f;
-        [Tooltip("Pivot to the right when fully dropped, m (the usual is 0.4): clears the body")] public float right = 0.6f;
+        [Tooltip("Boom length when fully dropped, m (the usual is 1.85)")] public float back = 0.9f;
+        [Tooltip("Pivot to the right when fully dropped, m (the usual is 0.4): clears the body")] public float right = 0.85f;
     }
 }

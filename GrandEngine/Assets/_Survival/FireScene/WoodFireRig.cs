@@ -347,7 +347,7 @@ namespace GE.Survival.FireScene
         readonly List<WoodPiece> gone = new List<WoodPiece>(); bool boomSet;
         // FIRE2-GATE (Coder 4): the sawn ends of a log or round drawn lighter (end grain), so a round reads as a round from above, not a box
         readonly Dictionary<WoodPiece, Transform[]> caps = new Dictionary<WoodPiece, Transform[]>();
-        static readonly Color Grain = new Color(0.66f, 0.53f, 0.37f);
+        static readonly Color Grain = new Color(0.82f, 0.68f, 0.48f);
         void EndGrain(WoodPiece p, int i, Quaternion rot, Vector3 axis, float r, WoodSeg s, Color col, Color em)
         {
             if (p.Cm < 5f || p.Kind == "trunk") return;
@@ -366,9 +366,9 @@ namespace GE.Survival.FireScene
             {
                 if (p.S.Length > 1 && k != (i == 0 ? 0 : 1)) continue;
                 var tr = cp[k]; tr.gameObject.SetActive(s.S != SegState.Ash);
-                tr.position = (k == 0 ? p.A + dir * 0.003f : p.B - dir * 0.003f); tr.rotation = rot; tr.localScale = new Vector3(r * 1.94f, 0.004f, r * 1.94f);
+                tr.position = (k == 0 ? p.A - dir * 0.004f : p.B + dir * 0.004f); tr.rotation = rot; tr.localScale = new Vector3(r * 1.94f, 0.004f, r * 1.94f);
                 // fresh sawn wood is pale; it goes toward the wood's own colour as it heats, wets or chars
-                var c = s.S == SegState.Cold && !s.Charred ? Color.Lerp(Grain, col, Mathf.Clamp01(Mathf.Clamp01(s.Heat) * 0.8f + Mathf.Clamp01(s.Wet / 0.5f) * 0.3f)) : col;
+                var c = s.S == SegState.Cold && !s.Charred ? Color.Lerp(Grain, col, Mathf.Clamp01(Mathf.Clamp01(s.Heat) * 0.8f + Mathf.Clamp01(s.Wet / 0.5f) * 0.15f)) : col;
                 mpb.SetColor(BaseId, c); mpb.SetColor(EmisId, em); tr.GetComponent<Renderer>().SetPropertyBlock(mpb);
             }
         }
