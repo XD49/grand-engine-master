@@ -490,11 +490,13 @@ namespace GE.Survival.Hold.EditorTools
         // there), then F
         static IEnumerator PutAt(HoldPiece p, Vector3 spot, Vector3 face, string what)
         {
-            var stand = Flat(spot) - face * 0.8f;
+            // (stand about 1.5 m off: with the low boom the crosshair cannot reach the ground nearer than about 1.1 m from the body)
+            var stand = Flat(spot) - face * 1.5f;
             yield return WalkTo(new Vector2(stand.x, stand.z), 0.3f, what, 30f);
             yield return FaceFromWalker(spot + face * 3f);
-            // FIRE2-HOLD (the Lead's pick 1): the set-down goes to the crosshair: one plain aim at the spot, no shuffling
-            doing = what; yield return AimAt(spot, 0.8f); yield return Idle(0.3f);
+            // FIRE2-HOLD (the Lead's pick 1): the set-down goes to the crosshair: the aim settles on the spot (a person closes it by
+            // eye: the low boom moves the camera as the pitch changes), no shuffling
+            doing = what; yield return AimAt(spot, 2.5f); yield return Idle(0.3f);
             var at2 = R.HasGhost ? R.GhostPos : p.transform.position;
             Log($"  over the spot: {(R.HasGhost ? "ghost" : $"the piece (no ghost: {R.NoGhostWhy}; it drops)")} {Vector3.Distance(Flat(at2), Flat(spot)):0.00} m from it");
             yield return Tap(Key.F, "F: " + what); yield return Idle(1.2f);

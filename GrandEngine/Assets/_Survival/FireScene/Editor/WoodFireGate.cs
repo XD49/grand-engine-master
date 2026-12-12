@@ -189,7 +189,8 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Walk(p.Mid, 1.1f); yield return AimAt(p.Mid, 1.5f);
             for (int k = 0; k < 4 && r.Aimed != p; k++) { yield return AimAt(p.Mid + Vector3.up * 0.01f, 0.5f); }
             if (r.Aimed != p) Log($"KNOW the crosshair named {(r.Aimed != null ? r.Aimed.Kind : "nothing")}, not the {kind}");
-            int h = r.Hands.Count; yield return Tap(Key.F); got(r.Hands.Count > h ? r.Hands[r.Hands.Count - 1] : null);
+            // (FIRE2-HOLD, the Lead's pick a2: with a piece in the hand Z adds to the armful; F would set the hand's piece down)
+            int h = r.Hands.Count; yield return Tap(r.Live != null ? Key.Z : Key.F); got(r.Hands.Count > h ? r.Hands[r.Hands.Count - 1] : null);
         }
         static Vector3 StoreHeap(WoodFireRig r, string kind)
         {
