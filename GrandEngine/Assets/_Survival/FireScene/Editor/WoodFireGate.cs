@@ -43,10 +43,10 @@ namespace GE.Survival.FireScene.EditorTools
         {
             if (EditorApplication.isPlaying) { Debug.LogError("WOODGATE: stop Play first"); return; }
             running = true; errors = 0; results.Clear(); msSum = msWorst = 0; msN = 0; maxPieces = 0;
-            System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, packOnly ? "15*.png" : shovelOnly ? "14_*.png" : forestOnly ? "13_*.png" : stillsOnly ? "12_*.png" : snowOnly ? "11*.png" : "*.png")) System.IO.File.Delete(f);
+            System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, fixOnly ? "16*.png" : packOnly ? "15*.png" : shovelOnly ? "14_*.png" : forestOnly ? "13_*.png" : stillsOnly ? "12_*.png" : snowOnly ? "11*.png" : "*.png")) System.IO.File.Delete(f);
             editSettings = InputSystem.settings;
             Application.logMessageReceived += OnLog;
-            EditorSceneManager.OpenScene(WoodFireSceneTools.ScenePath);
+            EditorSceneManager.OpenScene(fixOnly && fixOne ? OnePath : WoodFireSceneTools.ScenePath);
             jobs.Clear(); jobs.Push(Gate()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
@@ -55,7 +55,7 @@ namespace GE.Survival.FireScene.EditorTools
         static void Log(string s) { results.Add(s); Debug.Log("WOODGATE " + s); }
         static void Done(string why)
         {
-            running = false; lmb = false; packOnly = false; shovelOnly = false; trunkOnly = false; snowOnly = false; stillsOnly = false; forestOnly = false; director = null; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
+            running = false; lmb = false; fixOnly = false; fixOne = false; packOnly = false; shovelOnly = false; trunkOnly = false; snowOnly = false; stillsOnly = false; forestOnly = false; director = null; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
             if (oldSettings) InputSystem.settings = oldSettings; CursorGate.Driven = false; if (hooked) Hook(false);
             Time.captureDeltaTime = 0f;
             Debug.Log($"WOODGATE done ({why}), errors {errors}\n" + string.Join("\n", results));
@@ -257,12 +257,13 @@ namespace GE.Survival.FireScene.EditorTools
 
         static IEnumerator Gate()
         {
-            float give = Time.realtimeSinceStartup + 120f; while ((!O || !O.Ready || !R || !R.Ready) && Time.realtimeSinceStartup < give) yield return null;
-            var r = R; if (!r || !r.Ready) { Log("Survival_Fire2 not ready"); yield break; }
+            float give = Time.realtimeSinceStartup + 120f; while ((!O || !O.Ready || (!fixOne && (!R || !R.Ready))) && Time.realtimeSinceStartup < give) yield return null;
+            var r = R; if (!O || !O.Ready || (!fixOne && (!r || !r.Ready))) { Log("scene not ready"); yield break; }
             SetupKeys(); Time.captureDeltaTime = 1f / 30f; due.Clear(); armed = null; shotN = 0;
-            if (!grab) { grab = r.gameObject.AddComponent<WoodGateGrabber>(); grab.OnEnd = EndOfFrame; }
+            if (!grab) { grab = (r ? r.gameObject : O.gameObject).AddComponent<WoodGateGrabber>(); grab.OnEnd = EndOfFrame; }
             yield return Ticks(10); var startSky = O.Snow.Weather.Kind; Wind(0f); yield return Ticks(5);
             if (trunkOnly) goto trunk;
+            if (fixOnly) { yield return FixLeg(r); yield break; }
             if (packOnly) { yield return PackLeg(r); yield break; }
             if (shovelOnly) { yield return ShovelLeg(r); yield break; }
             if (snowOnly) { yield return forestOnly ? ForestLeg(r) : stillsOnly ? DirectorStills(r) : SnowLeg(r); yield break; }

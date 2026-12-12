@@ -81,10 +81,11 @@ namespace GE.Survival.Dig2
         }
 
         // S0-DIG-3, release: what is on the blade lands as a heap at `at` (ThrowPoint gives it: the crosshair, at most 3 m away).
-        public static Plan Throw(IDigField snow, Vector2 at, float volume, float pileRadius)
+        // SHOVEL-FIX: packedShare of it lands packed (on a field that knows packed snow), the rest loose; the volume is the same.
+        public static Plan Throw(IDigField snow, Vector2 at, float volume, float pileRadius, float packedShare = 0f)
         {
             var p = new Plan { PileAt = at };
-            Pile(snow, at, pileRadius, volume, p);
+            Pile(snow, at, pileRadius, volume, p, packedShare);
             return p;
         }
 
@@ -130,8 +131,9 @@ namespace GE.Survival.Dig2
         }
 
         // lays `volume` m3 of snow as a heap (a dome) at `at`
-        public static void Pile(IDigField f, Vector2 at, float R, float volume, Plan p)
+        public static void Pile(IDigField f, Vector2 at, float R, float volume, Plan p, float packedShare = 0f)
         {
+            var pf = packedShare > 0f ? f as IPackField : null; float ps = Mathf.Clamp01(packedShare);
             if (volume <= 0f) return;
             float a = f.Spacing * f.Spacing, Rs = SampleRadius(R, f.Spacing);
             f.Near(at, Rs, near2); float sum = 0f;
@@ -141,7 +143,9 @@ namespace GE.Survival.Dig2
             {
                 float w = Bowl(Vector2.Distance(new Vector2(q.X, q.Z), at), Rs, 1f); if (w <= 0f) continue;
                 float add = w * volume / (sum * a);
-                p.Add(f, q.Key, 0f, add); p.SnowPiled += add * a;
+                if (pf != null) { p.Packs.Add(new PackDelta { F = pf, K = q.Key, Loose = add * (1f - ps), Packed = add * ps }); }
+                else p.Add(f, q.Key, 0f, add);
+                p.SnowPiled += add * a;
             }
         }
 
