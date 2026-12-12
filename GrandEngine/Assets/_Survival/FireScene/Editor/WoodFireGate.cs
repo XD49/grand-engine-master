@@ -30,6 +30,8 @@ namespace GE.Survival.FireScene.EditorTools
         static string still; static WoodGateGrabber grab; static string sayWas = "";
         static double msSum, msWorst; static int msN, maxPieces;
 
+        static bool trunkOnly;
+        public static void RunTrunk() { trunkOnly = true; Run(); } // leg 10 alone (the trunk), for quick checks
         [MenuItem("Survival/FIRE-WOOD-1 gate (real keys)")]
         public static void Run()
         {
@@ -47,7 +49,7 @@ namespace GE.Survival.FireScene.EditorTools
         static void Log(string s) { results.Add(s); Debug.Log("WOODGATE " + s); }
         static void Done(string why)
         {
-            running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
+            running = false; trunkOnly = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
             if (oldSettings) InputSystem.settings = oldSettings; CursorGate.Driven = false; if (hooked) Hook(false);
             Time.captureDeltaTime = 0f;
             Debug.Log($"WOODGATE done ({why}), errors {errors}\n" + string.Join("\n", results));
@@ -254,6 +256,7 @@ namespace GE.Survival.FireScene.EditorTools
             SetupKeys(); Time.captureDeltaTime = 1f / 30f; due.Clear(); armed = null; shotN = 0;
             if (!grab) { grab = r.gameObject.AddComponent<WoodGateGrabber>(); grab.OnEnd = EndOfFrame; }
             yield return Ticks(10); var startSky = O.Snow.Weather.Kind; Wind(0f); yield return Ticks(5);
+            if (trunkOnly) goto trunk;
             Log($"start: {startSky}, wind {r.WindMs:0.0} m/s, matches {r.Matches}, pieces {r.W.Pieces.Count}, camp {r.CampAt}, store {r.StoreAt}");
 
             // 1 + 2: light the lay; feed a twig, a branch, a log while it catches; stills on the clock
@@ -383,6 +386,47 @@ namespace GE.Survival.FireScene.EditorTools
                 Log($"12 m/s lay after 60 s: sticks caught {sticks}/2 | {Fires(r)}");
                 Wind(0f);
             }
+            // 10: start over; a fire fed; the trunk taken by its far end and walked into the fire (pushed); left 10 min: where it burns,
+            //     how far along, is the far end still cold; then taken by the cold end again and pushed 0.6 m further in: the fire grows
+            trunk:
+            {
+                r.Setup(); yield return Ticks(10); Wind(0f);
+                yield return Feed(r, "10_", new float[0]); yield return FetchAll("log", "log", "log", "log");
+                for (int k = 0; k < 4 && r.Hands.Count > 0; k++) { yield return Hold(FireMid(r), r.SceneS + 6f, false, false); yield return ThrowIn(r); }
+                var mid = FireMid(r); yield return Hold(mid, r.SceneS + 60f, true);
+                WoodPiece tr = null; foreach (var p in r.W.Pieces) if (p.Kind == "trunk") tr = p;
+                if (tr == null) Log("STUCK no trunk in the camp");
+                else
+                {
+                    string Segs(WoodPiece p) { var sb = new System.Text.StringBuilder(); foreach (var g in p.S) sb.Append(g.S.ToString()[0]).Append(g.S == SegState.Cold ? $"{g.Heat * 100f:0}" : "").Append(' '); return sb.ToString().TrimEnd(); }
+                    float NearM(WoodPiece p) => Mathf.Min(Vector2.Distance(Xz(p.A), Xz(mid)), Vector2.Distance(Xz(p.B), Xz(mid)));
+                    // take it by the end away from the fire and push it in: stand behind that end, walk toward the fire
+                    IEnumerator PushIn(float endAtM, string what)
+                    {
+                        bool aFar = Vector2.Distance(Xz(tr.A), Xz(mid)) > Vector2.Distance(Xz(tr.B), Xz(mid)); var end = aFar ? tr.A : tr.B; var u3 = end - mid; u3.y = 0f; var u = u3.normalized;
+                        yield return Walk(end + u * 0.75f, 0.25f); yield return AimAt(end - u * 0.12f, 1.2f);
+                        Log($"{what}: aimed {(r.Aimed != null ? r.Aimed.Kind : "nothing")}, can take {r.CanTake(r.Aimed, out var why)} {why}");
+                        yield return Tap(Key.F); if (r.Dragged != tr) { Log($"STUCK F did not take the trunk: \"{r.LastSay}\""); yield break; }
+                        Log($"{what}: took it, ends {Vector2.Distance(Xz(tr.A), Xz(mid)):0.00} / {Vector2.Distance(Xz(tr.B), Xz(mid)):0.00} m from the fire, by the {(r.Dragged == tr && Vector2.Distance(Xz(tr.A), Xz(Body.position)) < Vector2.Distance(Xz(tr.B), Xz(Body.position)) ? "A" : "B")} end");
+                        float hold = tr.Len + 0.55f; yield return Walk(mid + u * (hold + endAtM), 0.12f, 25f);
+                        yield return Tap(Key.Q); if (r.Dragged != null) Log("STUCK Q did not let the trunk go");
+                        Log($"{what}: its near end {NearM(tr):0.00} m from the fire's middle, {(tr.AnyHot ? "burning" : "cold")} [{Segs(tr)}] | {Fires(r)}");
+                    }
+                    Log($"trunk: {tr.Kg:0.0} kg, {tr.Len:0.0} m, near end {NearM(tr):0.00} m from the fire | {Fires(r)}");
+                    yield return PushIn(-0.1f, "trunk pushed in"); float t0 = r.SceneS; var k0 = Biggest(r);
+                    yield return Walk(StandOff(r, mid, 2.4f), 0.3f);
+                    foreach (var m in new[] { 0f, 60f, 300f, 600f })
+                    {
+                        yield return Hold(mid, t0 + m, true); yield return Shot($"10_trunk_{m / 60f:0}min", $"a trunk in the fire: +{(r.SceneS - t0) / 60f:0} min");
+                        Log($"trunk +{m / 60f:0} min: [{Segs(tr)}] can take {r.CanTake(tr, out _)} (cold end {r.ColdEnd(tr)}) | {Fires(r)}");
+                    }
+                    var b0 = Biggest(r); float kw0 = b0 != null ? b0.Kw : 0f;
+                    yield return PushIn(-0.7f, "trunk pushed 0.6 m further in"); float t1 = r.SceneS; yield return Walk(StandOff(r, mid, 2.4f), 0.3f);
+                    foreach (var m in new[] { 60f, 180f }) { yield return Hold(mid, t1 + m, true); yield return Shot($"10_pushed_{m / 60f:0}min", $"pushed further in: +{(r.SceneS - t1) / 60f:0} min"); }
+                    var b1 = Biggest(r); Log($"trunk verdict: far end cold after 10 min {r.ColdEnd(tr) >= 0}; fire {kw0:0.0} kW before the push -> {(b1 != null ? b1.Kw : 0f):0.0} kW 3 min after; [{Segs(tr)}]");
+                }
+            }
+            Log($"worst step parts: {r.CostWorstParts}");
             Log($"cost: {r.CostMs / Mathf.Max(1, r.CostSteps):0.000} ms a step (every {WoodFireRig.StepS:0.0} s), {r.CostMs / Mathf.Max(1, r.CostFrames):0.000} ms a frame on average, worst step {r.CostWorstMs:0.000} ms, at most {maxPieces} pieces, the whole gate");
         }
         static float HandsKg(WoodFireRig r) { float k = 0f; foreach (var h in r.Hands) k += h.Kg; return k; }

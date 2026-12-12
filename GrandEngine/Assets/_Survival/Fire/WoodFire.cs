@@ -66,6 +66,8 @@ namespace GE.Survival.Fire
         [Tooltip("A burning segment needs this x cm^keepPow of heat (its own + the others') to keep its flame, kW")] public float keepKw = 0.04f;
         [Tooltip("Thicker needs more to keep burning (a log alone goes out, three logs keep each other going)")] public float keepPow = 1.5f;
         [Tooltip("Past this thickness a piece needs no more to keep its flame, cm (a round burns on in a campfire)")] public float keepCapCm = 9f;
+        [Tooltip("Up to this thick a piece's own flame runs along it at full strength, cm (a stick burns along; a log does not)")] public float alongFullCm = 4f;
+        [Tooltip("Thicker: its own flame heats the next part of it x (alongFullCm / cm)^this (a trunk's far end stays cold for a long time)")] public float alongPow = 1.5f;
         [Tooltip("Heat to drive off 1 kg of water, kJ")] public float dryKjPerKg = 2600f;
         [Tooltip("Drying speed on top of burnSpeed: snow-wet water sits on the bark, where the fire's heat lands first (x3: a 35% wet log 0.6 m from a campfire dries in about one tending cycle)")] public float dryBoost = 3f;
         [Tooltip("Wet wood is slower to catch: heat needed x (1 + this x water/wood)")] public float wetSlow = 4f;
@@ -108,11 +110,13 @@ namespace GE.Survival.Fire
         public readonly List<WoodPiece> Pieces = new List<WoodPiece>();
         public readonly List<WoodGroup> Groups = new List<WoodGroup>();
         public double StepMs { get; private set; }
+        // the last step's parts, ms: 0 what each gives off, 1 the heat reaching each, 2 moving on, 3 the fires (the spike hunt reads these)
+        public readonly double[] PartMs = new double[4]; public int LiveSegs, HotSegs;
         int nextId;
         public WoodFire(WoodFireSettings s) { Set = s ?? new WoodFireSettings(); }
 
         // the kinds (cm thick, m long) at 500 kg/m3 dry wood; water as water/wood
-        public static readonly (string kind, float cm, float len)[] Kinds = { ("twig", 1f, 0.5f), ("stick", 2f, 0.7f), ("branch", 4f, 1f), ("log", 11f, 0.45f), ("round", 25f, 0.4f) };
+        public static readonly (string kind, float cm, float len)[] Kinds = { ("twig", 1f, 0.5f), ("stick", 2f, 0.7f), ("branch", 4f, 1f), ("log", 11f, 0.45f), ("trunk", 20f, 2.5f), ("round", 25f, 0.4f) };
         public WoodPiece Make(string kind, float wet, Vector3 a, Vector3 b)
         {
             float cm = 2f, len = Vector3.Distance(a, b); foreach (var k in Kinds) if (k.kind == kind) cm = k.cm;
@@ -151,7 +155,7 @@ namespace GE.Survival.Fire
             var s = Set; float windF = Mathf.Clamp01(windMs / 8f), coolW = s.coolKw * (1f + s.windCool * Mathf.Min(windMs, s.windCoolMaxMs)), keepW = 1f + s.windKeep * windMs;
             // 1: what each gives off (the segments are laid from the piece's ends every step: whatever moves a piece only sets A and B).
             // A burning segment burns at its Rate: slower with no fire around it (a torch), faster when the wind feeds a well-fed fire
-            live.Clear();
+            live.Clear(); double t0 = 0;
             foreach (var p in Pieces)
             {
                 p.Layout();
@@ -169,6 +173,7 @@ namespace GE.Survival.Fire
                     p.S[i] = g; if (g.Kw > 0f) live.Add((p, i));
                 }
             }
+            PartMs[0] = sw.Elapsed.TotalMilliseconds; t0 = PartMs[0]; LiveSegs = live.Count;
             // 2: the heat reaching each (only from what gives off; held pieces neither give to nor take from the pile). The heat a piece
             // can take is capped by the size of the fire it sits in (last step's fires); pieces far from any flame redo it every few steps
             foreach (var p in Pieces)
@@ -181,7 +186,7 @@ namespace GE.Survival.Fire
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     var g = p.S[i]; g.Q = g.QOther = 0f; if (g.S == SegState.Ash) { p.S[i] = g; continue; }
-                    float q = 0f, qo = 0f; SegEnds(p, i, out var b0, out var b1); float side = p.Cm / 100f * p.Len / p.S.Length;
+                    float q = 0f, qo = 0f; SegEnds(p, i, out var b0, out var b1); float side = p.Cm / 100f * p.Len / p.S.Length, along = Mathf.Min(1f, Mathf.Pow(s.alongFullCm / Mathf.Max(0.1f, p.Cm), s.alongPow));
                     foreach (var (lp, li) in live)
                     {
                         if (lp == p && li == i) continue; if (lp.Held != p.Held) continue;
@@ -193,12 +198,13 @@ namespace GE.Survival.Fire
                         float wind = 1f; if (windF > 0f && dist > 1e-3f) { var h = new Vector2(d3.x, d3.z); float hm = h.magnitude; if (hm > 1e-3f) wind = Mathf.Max(0.2f, 1f + s.windPush * windF * Vector2.Dot(h / hm, windToward)); }
                         float touch = s.contactShare / (1f + (gap / reach) * (gap / reach));
                         float d = Mathf.Max(0.1f, dist), rad = s.radShare * side / (4f * Mathf.PI * d * d);
-                        float add = src.Kw * (touch + rad) * wind; q += add; if (lp != p) qo += add;
+                        float add = src.Kw * (touch + rad) * wind; if (lp != p) { q += add; qo += add; } else q += add * along;
                     }
                     float cap = s.takeMaxKw * FireSizeAt(g.At, p.Held, g.S == SegState.Cold ? windMs : Mathf.Min(windMs, s.hotStripMaxMs));
                     g.Q = cap * Tanh(q / cap); g.QOther = cap * Tanh(qo / cap); p.S[i] = g;
                 }
             }
+            PartMs[1] = sw.Elapsed.TotalMilliseconds - t0; t0 += PartMs[1];
             // 3: each segment moves on (falling snow wets cold wood; on hot wood it costs heat)
             float snowM2 = Mathf.Max(0f, fallCmH) / 3600f * s.snowWet;
             foreach (var p in Pieces)
@@ -235,8 +241,9 @@ namespace GE.Survival.Fire
                 }
             }
             for (int k = Pieces.Count - 1; k >= 0; k--) if (Pieces[k].AllAsh && !Pieces[k].Held) Pieces.RemoveAt(k);
-            MakeGroups();
-            StepMs = sw.Elapsed.TotalMilliseconds;
+            PartMs[2] = sw.Elapsed.TotalMilliseconds - t0; t0 += PartMs[2];
+            MakeGroups(); HotSegs = hot.Count;
+            StepMs = sw.Elapsed.TotalMilliseconds; PartMs[3] = StepMs - t0;
         }
         // the size factor of the fire this point sits in (last step's fires; none near: 1). Wood already alight feels the strip only up to hotStripMaxMs
         float FireSizeAt(Vector3 at, bool held, float windMs)
