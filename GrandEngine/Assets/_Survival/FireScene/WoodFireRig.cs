@@ -42,6 +42,8 @@ namespace GE.Survival.FireScene
         public bool InputOn = true, DebugShown, FullHelp;
         public Vector3 CampAt { get; private set; }
         public Vector3 StoreAt { get; private set; }
+        public Vector3 BoardAt { get; private set; } // DRY-1: the placeholder roof (a board on four sticks) past the wood store
+        WoodDryView dry;
         public WoodPiece Aimed { get; private set; }
         public WoodPiece Dragged { get; private set; } // FIRE-WOOD-1 step 3: a trunk dragged by one end (it stays on the ground, in the fire, Held false)
         bool dragByA;
@@ -77,14 +79,14 @@ namespace GE.Survival.FireScene
             woodMat.SetFloat("_Smoothness", 0.15f); mpb = new MaterialPropertyBlock();
             MakeHud();
         }
-        void OnDestroy() { if (woodMat) Destroy(woodMat); }
+        void OnDestroy() { if (woodMat) Destroy(woodMat); dry?.Destroy(); }
 
         // ---------------- the start ----------------
         public void Setup()
         {
             bound = one.Valley.Ground; rng = new System.Random(12);
             for (int k = root.childCount - 1; k >= 0; k--) Destroy(root.GetChild(k).gameObject);
-            shown.Clear(); views.Clear(); Hands.Clear(); PlacedAt.Clear(); CaughtAfter.Clear(); Dragged = null;
+            shown.Clear(); views.Clear(); Hands.Clear(); PlacedAt.Clear(); CaughtAfter.Clear(); Dragged = null; dry?.Destroy(); dry = new WoodDryView(root);
             W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; Matches = startMatches; SceneS = 0f;
             var ds = one.DaySettings.clock; one.Clock.Set(DayClock.DayS(ds) * 0.25f); // mid-morning: the stills read in daylight
             Snow.SetWeatherNow(WeatherKind.Calm); Snow.Weather.WindAdd = windStartMs;
@@ -107,6 +109,8 @@ namespace GE.Survival.FireScene
             }
             // step 3: a trunk on the other side, pointing at the camp (dragged by one end, its other end burns in the fire, pushed in as it burns away)
             Lay("trunk", OnSurface(CampAt - side * 2.25f + fwd * 0.3f), Mathf.Atan2(side.x, side.z) * Mathf.Rad2Deg);
+            // DRY-1: the placeholder roof, past the store (out of the campfire's drying reach): no snow lands under it
+            BoardAt = OnSurface(CampAt + side * 3.7f + fwd * 0.6f); W.Roofs.Add(WoodDryView.Board(root, BoardAt, Mathf.Atan2(side.x, side.z) * Mathf.Rad2Deg));
             var stand = CampAt - fwd * 1.5f;
             one.Move.Place(new Vector3(stand.x, bound.SurfaceHeight(stand.x, stand.z), stand.z), Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg);
             Say("a tinder lay, the wood beside it, ten matches");
@@ -343,6 +347,7 @@ namespace GE.Survival.FireScene
         float HeatAtChest(Vector3 chest) => W == null ? 0f : FireRig.FeltCap(W.FeltC(chest), view.feltFireMaxC);
 
         // ---------------- showing it ----------------
+        static readonly Color DryPale = new Color(0.6f, 0.52f, 0.42f);
         static readonly Color Dry = new Color(0.46f, 0.34f, 0.22f), Char = new Color(0.07f, 0.06f, 0.055f), Ash = new Color(0.55f, 0.55f, 0.53f);
         readonly List<WoodPiece> gone = new List<WoodPiece>(); bool boomSet;
         // FIRE2-GATE (Coder 4): the sawn ends of a log or round drawn lighter (end grain), so a round reads as a round from above, not a box
@@ -395,7 +400,8 @@ namespace GE.Survival.FireScene
                     var s = p.S[i]; var tr = segs[i]; float r = VisR(p, i);
                     tr.position = s.At; tr.rotation = rot; tr.localScale = new Vector3(r * 2f, segLen * 0.5f * (s.S == SegState.Ash ? 0.6f : 1f), r * 2f);
                     // the wood: darker wet, scorching dark as it heats, black burning with an orange glow, embers red, ash grey
-                    var wood = Color.Lerp(Dry, Dry * 0.55f, Mathf.Clamp01(s.Wet / 0.5f));
+                    // DRY-1: dry wood pale and greyed, wet wood dark (35% wet nearly the darkest)
+                    var wood = Color.Lerp(DryPale, Dry * 0.55f, Mathf.Clamp01((s.Wet - 0.1f) / 0.3f));
                     float scorch = s.S == SegState.Cold ? Mathf.Clamp01(s.Heat) * 0.7f + (s.Charred ? 0.5f : 0f) : 1f;
                     var col = s.S == SegState.Ash ? Ash : Color.Lerp(wood, Char, Mathf.Clamp01(scorch));
                     float flick = 0.75f + 0.5f * Mathf.PerlinNoise(t * 4f, p.Id * 1.7f + i);
@@ -404,6 +410,7 @@ namespace GE.Survival.FireScene
                     if (i == 0 || i == segs.Length - 1) EndGrain(p, i, rot, axis, r, s, col, em);
                 }
             }
+            dry?.Show(W, Time.deltaTime, WindToward, WindMs); // DRY-1: snow caps and drying steam
         }
         // one FireView per fire (a group of burning wood): flame, glow, smoke, steam and light; the wood is drawn above (pieces = 0)
         void ShowFires(float dt)
