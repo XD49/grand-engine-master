@@ -1,0 +1,103 @@
+FIRE2-REST gate 2569-12-13 04:03, AMD Ryzen 5 5600H with Radeon Graphics , Unity 6000.6.10f1
+snow field on the rig's ground: True; fixed step 20 ms
+crib: 30 pieces put; settle ms a step worst 4.896; woken 0; top at 0.93 m over the snow
+crib: settled pieces inside each other at the start 0.009 m (twig 2 seg 0 in twig 3 seg 0)
+crib: lit a twig. t | pieces | awake | woken (total) | worst float m | most risen m | on cold wood / on burning or charred wood / on the ground | ms a step avg / worst | burning
+  1.0 min | 30 |  0 |  106 | 0.010 | 0.031 | 0 / 21 / 9 | 0.423 / 5.222 | 26
+        wakes this minute: woken 106: it burned thinner x4, wood under it burned thinner x21, wood under it moved x81 | ground writes 4117 boxes / 35107 cells; snow top under the crib -0.014 m since lit; pops so far 0 (first classing 29, second 1)
+  2.0 min | 26 |  0 |  240 | 0.011 | 0.031 | 0 / 20 / 6 | 0.341 / 5.222 | 22
+        wakes this minute: woken 134: it burned thinner x19, wood under it burned thinner x31, wood under it moved x81, ground dropped under it (melt / dig / drift) x3 | ground writes 6301 boxes / 54001 cells; snow top under the crib -0.031 m since lit; pops so far 0 (first classing 35, second 1)
+  3.0 min | 26 |  6 |  296 | 0.013 | 0.031 | 0 / 19 / 7 | 0.260 / 5.222 | 22
+        wakes this minute: woken 56: ground dropped under it (melt / dig / drift) x9, wood under it moved x35, it burned thinner x7, wood under it burned thinner x5 | ground writes 6042 boxes / 51981 cells; snow top under the crib -0.046 m since lit; pops so far 0 (first classing 35, second 1)
+  4.0 min | 22 |  0 |  340 | 0.075 | 0.031 | 0 / 15 / 7 | 0.229 / 5.222 | 22
+        wakes this minute: woken 44: wood under it moved x26, wood under it burned thinner x8, wood under it burned away x2, ground dropped under it (melt / dig / drift) x3, it burned thinner x5 | ground writes 5352 boxes / 46168 cells; snow top under the crib -0.059 m since lit; pops so far 0 (first classing 35, second 1)
+  5.0 min | 22 |  0 |  383 | 0.007 | 0.031 | 0 / 16 / 6 | 0.204 / 5.222 | 12
+        wakes this minute: woken 43: it burned thinner x12, wood under it burned thinner x14, wood under it moved x17 | ground writes 5274 boxes / 45408 cells; snow top under the crib -0.072 m since lit; pops so far 0 (first classing 245, second 1)
+  6.0 min | 22 |  0 |  398 | 0.012 | 0.031 | 0 / 16 / 6 | 0.176 / 5.222 | 12
+        wakes this minute: woken 15: ground dropped under it (melt / dig / drift) x3, wood under it moved x12 | ground writes 5271 boxes / 45537 cells; snow top under the crib -0.084 m since lit; pops so far 0 (first classing 346, second 1)
+  7.0 min | 22 |  0 |  428 | 0.011 | 0.031 | 0 / 16 / 6 | 0.159 / 5.222 | 12
+        wakes this minute: woken 30: ground dropped under it (melt / dig / drift) x6, wood under it moved x24 | ground writes 5274 boxes / 45648 cells; snow top under the crib -0.094 m since lit; pops so far 0 (first classing 346, second 1)
+  8.0 min | 22 |  0 |  467 | 0.003 | 0.031 | 0 / 15 / 7 | 0.149 / 5.222 | 12
+        wakes this minute: woken 39: it burned thinner x8, wood under it burned thinner x19, wood under it moved x11, ground dropped under it (melt / dig / drift) x1 | ground writes 5271 boxes / 45549 cells; snow top under the crib -0.105 m since lit; pops so far 0 (first classing 346, second 1)
+  9.0 min | 22 |  0 |  467 | 0.012 | 0.031 | 0 / 16 / 6 | 0.134 / 5.222 | 12
+        wakes this minute: woken 0 | ground writes 5331 boxes / 46156 cells; snow top under the crib -0.115 m since lit; pops so far 0 (first classing 346, second 1)
+ 10.0 min | 12 |  0 |  508 | 0.014 | 0.031 | 0 / 8 / 4 | 0.126 / 5.222 | 12
+        wakes this minute: woken 41: ground dropped under it (melt / dig / drift) x3, wood under it moved x26, it burned thinner x4, wood under it burned away x3, wood under it burned thinner x5 | ground writes 3075 boxes / 26334 cells; snow top under the crib -0.124 m since lit; pops so far 0 (first classing 346, second 1)
+ 11.0 min | 12 |  0 |  540 | 0.006 | 0.031 | 0 / 8 / 4 | 0.119 / 5.222 | 12
+        wakes this minute: woken 32: it burned thinner x7, wood under it burned thinner x15, wood under it moved x10 | ground writes 2391 boxes / 19821 cells; snow top under the crib -0.132 m since lit; pops so far 0 (first classing 346, second 1)
+ 12.0 min | 12 |  0 |  540 | 0.009 | 0.031 | 0 / 8 / 4 | 0.110 / 5.222 | 12
+        wakes this minute: woken 0 | ground writes 2394 boxes / 19024 cells; snow top under the crib -0.139 m since lit; pops so far 0 (first classing 346, second 1)
+ 13.0 min | 12 |  4 |  552 | 0.008 | 0.031 | 0 / 8 / 4 | 0.104 / 5.222 | 12
+        wakes this minute: woken 12: ground dropped under it (melt / dig / drift) x3, wood under it moved x4, it burned thinner x1, wood under it burned thinner x4 | ground writes 2391 boxes / 18972 cells; snow top under the crib -0.146 m since lit; pops so far 0 (first classing 346, second 1)
+ 14.0 min | 12 |  0 |  582 | 0.006 | 0.031 | 0 / 8 / 4 | 0.100 / 5.222 | 12
+        wakes this minute: woken 30: it burned thinner x7, wood under it burned thinner x17, wood under it moved x6 | ground writes 2394 boxes / 18096 cells; snow top under the crib -0.150 m since lit; pops so far 0 (first classing 346, second 1)
+ 15.0 min | 12 |  0 |  582 | 0.009 | 0.031 | 0 / 8 / 4 | 0.094 / 5.222 | 12
+        wakes this minute: woken 0 | ground writes 2391 boxes / 17355 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 16.0 min | 12 |  0 |  612 | 0.003 | 0.031 | 0 / 8 / 4 | 0.092 / 5.222 | 12
+        wakes this minute: woken 30: it burned thinner x9, wood under it burned thinner x20, wood under it moved x1 | ground writes 2391 boxes / 14805 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 17.0 min | 12 |  0 |  612 | 0.006 | 0.031 | 0 / 8 / 4 | 0.087 / 5.222 | 12
+        wakes this minute: woken 0 | ground writes 2394 boxes / 14664 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 18.0 min | 12 |  0 |  640 | 0.003 | 0.031 | 0 / 7 / 5 | 0.085 / 5.222 | 12
+        wakes this minute: woken 28: it burned thinner x8, wood under it burned thinner x17, wood under it moved x3 | ground writes 2352 boxes / 14456 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 19.0 min | 12 |  0 |  640 | 0.006 | 0.031 | 0 / 7 / 5 | 0.081 / 5.222 | 12
+        wakes this minute: woken 0 | ground writes 2295 boxes / 14364 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 20.0 min | 12 |  0 |  666 | 0.002 | 0.031 | 0 / 7 / 5 | 0.079 / 5.222 | 12
+        wakes this minute: woken 26: it burned thinner x7, wood under it burned thinner x18, wood under it moved x1 | ground writes 2298 boxes / 14129 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 21.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.076 / 5.222 | 12
+        wakes this minute: woken 0 | ground writes 2295 boxes / 13692 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 22.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.073 / 5.222 | 12
+        wakes this minute: woken 0 | ground writes 2298 boxes / 13704 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 23.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.071 / 5.222 | 7
+        wakes this minute: woken 0 | ground writes 2298 boxes / 13704 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 24.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.068 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2298 boxes / 13704 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 25.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.066 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2295 boxes / 13692 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 26.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.064 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2298 boxes / 13704 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 27.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.062 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2298 boxes / 13704 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 28.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.060 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2298 boxes / 13704 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 29.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.058 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2298 boxes / 13704 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 30.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.057 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2295 boxes / 13692 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 31.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.055 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2298 boxes / 13704 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 32.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.054 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2298 boxes / 13704 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 33.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.053 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2295 boxes / 13692 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 34.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.051 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2298 boxes / 13704 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 35.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.050 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2295 boxes / 13692 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 36.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.049 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2298 boxes / 13704 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 37.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.048 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2298 boxes / 13704 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 38.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.047 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2295 boxes / 13692 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 39.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.046 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2298 boxes / 13704 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 40.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.045 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2298 boxes / 13704 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 41.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.045 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2295 boxes / 13692 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 42.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.044 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2298 boxes / 13704 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 43.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.043 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2298 boxes / 13704 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 44.0 min | 12 |  0 |  666 | 0.005 | 0.031 | 0 / 7 / 5 | 0.042 / 5.222 | 0
+        wakes this minute: woken 0 | ground writes 2295 boxes / 13692 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 45.0 min |  7 |  0 |  677 | 0.003 | 0.031 | 0 / 3 / 4 | 0.042 / 5.222 | 0
+        wakes this minute: woken 11: it burned thinner x1, wood under it burned thinner x4, wood under it moved x5, wood under it burned away x1 | ground writes 1823 boxes / 10569 cells; snow top under the crib -0.153 m since lit; pops so far 0 (first classing 346, second 1)
+ 45.0 min |  7 |  0 |  677 | 0.003 | 0.031 | 0 / 3 / 4 | 0.042 / 5.222 | 0
+crib: rises over 2 cm: tips 346 (most 0.031 m), pops 0 (most 0.000 m ); first classing's pops 346 (most 0.031 m), second's (both ends up) 1 (most 0.021 m)
+crib: wakes in all 677 (the per-minute rows above say by what)
+crib: settled pieces inside each other most 0.016 m (twig 43 seg 0 in log 52 seg 0 at 0.6 min); while awake most 0.038 m; ms a physics step avg 0.042 worst 5.222 over 135058 steps; shrunk 286, floor hits 1202, lifted 0; last wake: log: the log under it burned away
+crib rise: PASS (no pop over 3 cm; a tip = the lower end rose under 1.5 cm and under a quarter of the higher, passes: tips 346, most 0.031 m; pops 0, most 0.000 m ; first classing's pops 346, most 0.031 m; second's (both ends up) 1, most 0.021 m)
+crib inside: logged 0.016 m settled (twig 43 seg 0 in log 52 seg 0 at 0.6 min) (guard: FAIL only over 6 cm)
+draw calls, crib end: 192 (setpass 51); main thread 4.35 ms, render thread 1.84 ms; over 60 frames
+done (done), errors 0

@@ -1,0 +1,43 @@
+STRESS gate SHORT 2026-12-13 04:07, AMD Ryzen 5 5600H with Radeon Graphics , NVIDIA GeForce RTX 3060 Laptop GPU, 1920x933 game view, Unity 6000.6.10f1
+short A/B: calm, inside the stand; scene time 1/30 s a frame (a wood step each 3 frames); 60 frames cold, 30 burning, 2 min cap a leg
+forest100_old: 100 trunks crossing, laid frozen at rest, wood pass OLD (all pairs)
+time forest100_old_inside_cold (60 frames, 20 wood steps): frame 11.40 ms (p50 10.23, p95 20.12) | main 9.75 render thread 1.93 ms | draw calls 163 | wood step 1.69 ms a step = prep 0.21 + heat 0.10 + burn 1.37 + groups 0.01 | scripts Update 3.67 ms a frame, of it the wood 0.56, the rest (Settle, ShowWood, views) 3.11 | fires 0 (0 kW), pieces 142, awake 0
+time forest100_old_inside_burning (30 frames, 10 wood steps): frame 207.00 ms (p50 14.48, p95 613.97) | main 203.72 render thread 2.23 ms | draw calls 241 | wood step 579.73 ms a step = prep 0.33 + heat 236.45 + burn 2.87 + groups 340.08 | scripts Update 200.88 ms a frame, of it the wood 193.24, the rest (Settle, ShowWood, views) 7.64 | fires 7 (5774 kW), pieces 142, awake 0
+forest100_old wake while burning: awake 0/142 | woken 0 | ground writes 6000 boxes / 52698 cells
+forest500_old: 500 trunks crossing, laid frozen at rest, wood pass OLD (all pairs)
+time forest500_old_inside_cold (60 frames, 20 wood steps): frame 14.83 ms (p50 12.06, p95 25.84) | main 13.25 render thread 1.90 ms | draw calls 417 | wood step 8.28 ms a step = prep 0.91 + heat 0.46 + burn 6.87 + groups 0.04 | scripts Update 8.69 ms a frame, of it the wood 2.76, the rest (Settle, ShowWood, views) 5.93 | fires 0 (0 kW), pieces 542, awake 0
+time forest500_old_inside_burning (26 frames, 9 wood steps): frame 4966.40 ms (p50 70.91, p95 14330.95) | main 4407.98 render thread 2.76 ms | draw calls 628 | wood step 14137.22 ms a step = prep 1.41 + heat 5554.86 + burn 15.57 + groups 8565.38 | scripts Update 4956.79 ms a frame, of it the wood 4893.65, the rest (Settle, ShowWood, views) 63.14 | fires 94 (27636 kW), pieces 542, awake 0
+forest500_old wake while burning: awake 0/542 | woken 0 | ground writes 29414 boxes / 249174 cells
+forest100_grid: 100 trunks crossing, laid frozen at rest, wood pass GRID
+time forest100_grid_inside_cold (60 frames, 20 wood steps): frame 9.69 ms (p50 9.32, p95 14.68) | main 8.02 render thread 2.06 ms | draw calls 231 | wood step 1.56 ms a step = prep 0.19 + heat 0.09 + burn 1.26 + groups 0.01 | scripts Update 3.55 ms a frame, of it the wood 0.52, the rest (Settle, ShowWood, views) 3.03 | fires 0 (0 kW), pieces 142, awake 0
+forest100_grid wake  5 s: awake 0/142, physics step 0.1 ms | woken 0 | ground writes 0 boxes / 0 cells | last wake: 
+forest100_grid wake 10 s: awake 0/142, physics step 0.1 ms | woken 0 | ground writes 0 boxes / 0 cells | last wake: 
+forest100_grid wake 15 s: awake 0/142, physics step 0.0 ms | woken 0 | ground writes 0 boxes / 0 cells | last wake: 
+forest100_grid wake 20 s: awake 0/142, physics step 0.0 ms | woken 0 | ground writes 0 boxes / 0 cells | last wake: 
+forest100_grid wake 25 s: awake 0/142, physics step 0.1 ms | woken 0 | ground writes 0 boxes / 0 cells | last wake: 
+forest100_grid wake 30 s: awake 0/142, physics step 0.0 ms | woken 0 | ground writes 0 boxes / 0 cells | last wake: 
+time forest100_grid_inside_cold_after30s (30 frames, 10 wood steps): frame 9.56 ms (p50 8.69, p95 15.94) | main 7.86 render thread 1.65 ms | draw calls 231 | wood step 2.66 ms a step = prep 0.19 + heat 0.09 + burn 2.36 + groups 0.01 | scripts Update 3.98 ms a frame, of it the wood 0.89, the rest (Settle, ShowWood, views) 3.09 | fires 0 (0 kW), pieces 142, awake 0
+time forest100_grid_inside_burning (30 frames, 10 wood steps): frame 27.67 ms (p50 14.68, p95 61.20) | main 26.65 render thread 2.00 ms | draw calls 307 | wood step 41.52 ms a step = prep 0.33 + heat 33.64 + burn 2.88 + groups 4.67 | scripts Update 21.55 ms a frame, of it the wood 13.84, the rest (Settle, ShowWood, views) 7.71 | fires 7 (5769 kW), pieces 142, awake 0
+forest100_grid wake while burning: awake 0/142 | woken 0 | ground writes 4000 boxes / 35132 cells
+forest500_grid: 500 trunks crossing, laid frozen at rest, wood pass GRID
+time forest500_grid_inside_cold (60 frames, 20 wood steps): frame 14.59 ms (p50 11.99, p95 23.58) | main 12.78 render thread 1.97 ms | draw calls 417 | wood step 7.29 ms a step = prep 0.89 + heat 0.50 + burn 5.82 + groups 0.07 | scripts Update 8.45 ms a frame, of it the wood 2.43, the rest (Settle, ShowWood, views) 6.02 | fires 0 (0 kW), pieces 542, awake 0
+forest500_grid wake  5 s: awake 0/542, physics step 0.1 ms | woken 0 | ground writes 0 boxes / 0 cells | last wake: 
+forest500_grid wake 10 s: awake 0/542, physics step 0.1 ms | woken 0 | ground writes 0 boxes / 0 cells | last wake: 
+forest500_grid wake 15 s: awake 0/542, physics step 0.1 ms | woken 0 | ground writes 0 boxes / 0 cells | last wake: 
+forest500_grid wake 20 s: awake 0/542, physics step 0.1 ms | woken 0 | ground writes 0 boxes / 0 cells | last wake: 
+forest500_grid wake 25 s: awake 0/542, physics step 0.1 ms | woken 0 | ground writes 0 boxes / 0 cells | last wake: 
+forest500_grid wake 30 s: awake 0/542, physics step 0.1 ms | woken 0 | ground writes 0 boxes / 0 cells | last wake: 
+time forest500_grid_inside_cold_after30s (30 frames, 10 wood steps): frame 14.19 ms (p50 11.61, p95 23.10) | main 12.29 render thread 1.80 ms | draw calls 417 | wood step 7.64 ms a step = prep 0.97 + heat 0.52 + burn 6.12 + groups 0.04 | scripts Update 8.46 ms a frame, of it the wood 2.55, the rest (Settle, ShowWood, views) 5.91 | fires 0 (0 kW), pieces 542, awake 0
+time forest500_grid_inside_burning (30 frames, 10 wood steps): frame 164.54 ms (p50 73.59, p95 370.28) | main 169.83 render thread 2.63 ms | draw calls 629 | wood step 281.33 ms a step = prep 1.45 + heat 187.94 + burn 14.80 + groups 77.14 | scripts Update 155.32 ms a frame, of it the wood 93.78, the rest (Settle, ShowWood, views) 61.54 | fires 94 (27636 kW), pieces 542, awake 0
+forest500_grid wake while burning: awake 0/542 | woken 0 | ground writes 29400 boxes / 249110 cells
+forest100_rows_grid: 100 trunks parallel, none touching, laid frozen at rest, wood pass GRID
+time forest100_rows_grid_inside_cold (60 frames, 20 wood steps): frame 9.32 ms (p50 9.00, p95 13.59) | main 7.71 render thread 1.95 ms | draw calls 231 | wood step 1.38 ms a step = prep 0.20 + heat 0.10 + burn 1.07 + groups 0.01 | scripts Update 3.46 ms a frame, of it the wood 0.46, the rest (Settle, ShowWood, views) 3.00 | fires 0 (0 kW), pieces 142, awake 0
+time forest100_rows_grid_inside_burning (30 frames, 10 wood steps): frame 43.88 ms (p50 23.22, p95 93.83) | main 48.85 render thread 2.44 ms | draw calls 336 | wood step 63.14 ms a step = prep 0.30 + heat 44.02 + burn 3.11 + groups 15.71 | scripts Update 36.23 ms a frame, of it the wood 21.05, the rest (Settle, ShowWood, views) 15.19 | fires 100 (2917 kW), pieces 142, awake 0
+forest100_rows_grid wake while burning: awake 0/142 | woken 0 | ground writes 4000 boxes / 36000 cells
+forest500_rows_grid: 500 trunks parallel, none touching, laid frozen at rest, wood pass GRID
+time forest500_rows_grid_inside_cold (60 frames, 20 wood steps): frame 15.23 ms (p50 13.32, p95 24.90) | main 13.01 render thread 1.97 ms | draw calls 417 | wood step 7.31 ms a step = prep 0.87 + heat 0.50 + burn 5.88 + groups 0.05 | scripts Update 8.72 ms a frame, of it the wood 2.44, the rest (Settle, ShowWood, views) 6.29 | fires 0 (0 kW), pieces 542, awake 0
+time forest500_rows_grid_inside_burning (30 frames, 10 wood steps): frame 445.68 ms (p50 198.42, p95 990.71) | main 441.70 render thread 4.13 ms | draw calls 818 | wood step 740.82 ms a step = prep 1.29 + heat 403.60 + burn 15.81 + groups 320.12 | scripts Update 428.95 ms a frame, of it the wood 246.94, the rest (Settle, ShowWood, views) 182.01 | fires 500 (15202 kW), pieces 542, awake 0
+forest500_rows_grid wake while burning: awake 0/542 | woken 0 | ground writes 29699 boxes / 262601 cells
+massdrop500: 500 trunks crossing, dropped awake at once (PlaceAt settle), grid pass
+time massdrop500_settle (240 frames): frame 228.81 ms (p50 67.76, p95 912.96, worst 1443.18) | 0 awake after 8.0 scene-s | awake each second: 1s:411 2s:219 3s:98 4s:53 5s:34 6s:28 7s:24 8s:0
+time massdrop500_after_settle (30 frames, 10 wood steps): frame 14.84 ms (p50 11.95, p95 21.72) | main 14.97 render thread 2.00 ms | draw calls 417 | wood step 7.07 ms a step = prep 0.91 + heat 0.48 + burn 5.62 + groups 0.06 | scripts Update 8.43 ms a frame, of it the wood 2.36, the rest (Settle, ShowWood, views) 6.07 | fires 0 (0 kW), pieces 542, awake 0
