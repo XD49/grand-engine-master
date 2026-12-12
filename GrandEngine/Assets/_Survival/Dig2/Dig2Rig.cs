@@ -332,7 +332,30 @@ namespace GE.Survival.Dig2
                 if (h.transform == player.transform || h.transform.IsChildOf(player.transform)) continue;
                 best = h.distance; AimPoint = h.point; HasAim = true;
             }
+            // SHOVEL-FIX: on the one grid the snow surface is walked too (loose snow has no collider) and the nearer hit wins; the
+            // fine benches (Survival_Dig2) collide with their snow and are left as they were
+            if (OneGrid && SurfaceHit(ray, Mathf.Min(best, 20f), out var sh)) { AimPoint = sh; HasAim = true; }
             AimInReach = HasAim && Vector3.Distance(chest, AimPoint) <= settings.feel.reach;
+        }
+
+        // SHOVEL-FIX: the first point along the ray (before maxD) where it goes from above the snow surface to under it; 0.1 m
+        // steps, then halved four times. A ray that starts under the surface (the camera in a drift) counts from where it comes out.
+        bool SurfaceHit(Ray ray, float maxD, out Vector3 at)
+        {
+            at = Vector3.zero; bool above = false; float prev = 0f;
+            for (float d = 0.1f; d <= maxD; d += 0.1f)
+            {
+                var q = ray.GetPoint(d); if (!Fine.Data.Contains(q.x, q.z)) { above = false; prev = d; continue; }
+                bool over = q.y > Fine.SurfaceHeight(q.x, q.z);
+                if (!over && above)
+                {
+                    float lo = prev, hi = d;
+                    for (int k = 0; k < 4; k++) { float m = 0.5f * (lo + hi); var r = ray.GetPoint(m); if (r.y > Fine.SurfaceHeight(r.x, r.z)) lo = m; else hi = m; }
+                    at = ray.GetPoint(hi); at.y = Fine.SurfaceHeight(at.x, at.z); return true;
+                }
+                above = over; prev = d;
+            }
+            return false;
         }
 
         // ---------------- the swing ----------------
@@ -460,7 +483,7 @@ namespace GE.Survival.Dig2
             switch (op.Tool)
             {
                 case Dig2Tool.Shovel:
-                    if (op.Act == DigAct.Throw) return Dig2Rules.Throw(Fine.SnowField, op.At, Load, op.Radius > 0f ? op.Radius : s.shovel.pileRadius);
+                    if (op.Act == DigAct.Throw) return Dig2Rules.Throw(Fine.SnowField, op.At, Load, op.Radius > 0f ? op.Radius : s.shovel.pileRadius, s.shovel.thrownPacked);
                     if (op.Radius <= 0f) return Dig2Rules.Shovel(Fine.SnowField, op.At, op.Throw, s.shovel); // S0-DIG-2 one-shot (its checks)
                     return Dig2Rules.Scoop(Fine.SnowField, op.At, op.Radius, op.Depth, s.shovel.bowl, op.Target - Load, s.shovel.packedTake);
                 case Dig2Tool.Pick:

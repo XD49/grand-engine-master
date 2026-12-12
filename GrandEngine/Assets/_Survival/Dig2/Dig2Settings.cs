@@ -77,6 +77,7 @@ namespace GE.Survival.Dig2
         [Tooltip("JOB 3: share of the bite that comes away from packed crust (loose snow comes away whole); the pick is for hard ground")] [Range(0.05f, 1f)] public float packedTake = 0.25f;
         [Tooltip("The snow is thrown this far to the side (the player's right), m")] public float throwDistance = 1.15f;
         [Tooltip("Radius of the heap one scoop makes, m")] public float pileRadius = 0.55f;
+        [Tooltip("SHOVEL-FIX: share of a thrown load that lands packed (firm, it bears the walker; slower to dig out). Only on a snow field that knows packed from loose (the one grid); 0 = all loose as before")] [Range(0f, 1f)] public float thrownPacked = 0.5f;
         [Header("S0-DIG-3: press = scoop, release = throw")]
         [Tooltip("The throw lands at the crosshair, at most this far from the body (flat distance), m")] public float throwMaxDistance = 3f;
         [Tooltip("The throw takes this long after the release, s")] public float throwTime = 0.22f;
