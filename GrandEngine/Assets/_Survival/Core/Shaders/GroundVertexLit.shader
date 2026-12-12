@@ -18,6 +18,10 @@ Shader "GE/Survival/GroundVertexLit"
         _PackedNear ("LEVEL-PACK2: packed look full out to this distance, m", Float) = 14
         _PackedFar ("LEVEL-PACK2: packed look gone at this distance (far scoured crust stays plain snow), m", Float) = 40
         _BareShadeFloor ("Bare ground in shade: at least this share of the light on flat open ground", Float) = 0.6
+        _LipLight ("SNOW-EDGE: a convex lip this much brighter at full bend (snow on an edge catches light)", Float) = 0.05
+        _FootDark ("SNOW-EDGE: a concave foot this much darker at full bend (a soft hollow, not a black line)", Float) = 0.07
+        _BendFull ("SNOW-EDGE: bend (m per m) that counts as full", Float) = 0.8
+        _WallWrap ("SNOW-EDGE: snow walls wrap the light this much (snow scatters: no flat grey wall)", Float) = 0.35
     }
     SubShader
     {
@@ -39,10 +43,10 @@ Shader "GE/Survival/GroundVertexLit"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-                half4 _Tint; half4 _SnowColor; half4 _PackedTint; float _PackedGloss; float _PackedNear; float _PackedFar; float _EdgeNoise; float _EdgeScale; float _EdgeSoft; float _BareShadeFloor;
+                half4 _Tint; half4 _SnowColor; half4 _PackedTint; float _PackedGloss; float _PackedNear; float _PackedFar; float _EdgeNoise; float _EdgeScale; float _EdgeSoft; float _BareShadeFloor; float _LipLight; float _FootDark; float _BendFull; float _WallWrap;
             CBUFFER_END
 
-            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; float2 uv1 : TEXCOORD1; };
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
@@ -51,6 +55,7 @@ Shader "GE/Survival/GroundVertexLit"
                 half4  color      : COLOR;
                 float  fog        : TEXCOORD2;
                 float2 cover      : TEXCOORD3;
+                float  bend       : TEXCOORD4;
             };
 
             Varyings vert (Attributes a)
@@ -61,7 +66,7 @@ Shader "GE/Survival/GroundVertexLit"
                 o.normalWS = TransformObjectToWorldNormal(a.normalOS);
                 o.color = a.color * _Tint;
                 o.fog = ComputeFogFactor(p.positionCS.z);
-                o.cover = a.uv;
+                o.cover = a.uv; o.bend = a.uv1.x;
                 return o;
             }
 
@@ -91,7 +96,9 @@ Shader "GE/Survival/GroundVertexLit"
                 }
                 float3 n = normalize(i.normalWS);
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
-                half ndl = saturate(dot(n, l.direction));
+                // SNOW-EDGE: snow (not bare ground) wraps the sun a little, so a dug wall turned from it shades as a gradient, not flat grey
+                half snowK = 1 - bare; half wrap = _WallWrap * snowK;
+                half ndl = saturate((dot(n, l.direction) + wrap) / (1 + wrap));
                 half3 lit = l.color * ndl * l.shadowAttenuation + SampleSH(n);
             #if defined(_ADDITIONAL_LIGHTS) || defined(_CLUSTER_LIGHT_LOOP)
                 InputData inputData = (InputData)0; inputData.positionWS = i.positionWS;
@@ -107,6 +114,9 @@ Shader "GE/Survival/GroundVertexLit"
                 half3 litUp = l.color * saturate(l.direction.y) * l.shadowAttenuation + SampleSH(half3(0, 1, 0));
                 lit = lerp(lit, max(lit, litUp * _BareShadeFloor), bare);
                 half3 col = baseCol * lit;
+                // SNOW-EDGE: the lip a touch brighter, the foot of a wall a touch darker, blended across the wall by the vertices
+                half bk = saturate(abs(i.bend) / max(1e-3, _BendFull));
+                col *= i.bend < 0 ? 1 + _LipLight * bk * snowK : 1 - _FootDark * bk;
                 // LEVEL-PACK2: packed snow is a little glossier: a soft sun sheen (shadowed like the sun)
                 half3 h = normalize(l.direction + normalize(_WorldSpaceCameraPos - i.positionWS));
                 col += l.color * l.shadowAttenuation * pow(saturate(dot(n, h)), 24.0) * _PackedGloss * pkShow;
