@@ -16,7 +16,8 @@ namespace GE.Survival.FireScene.Build
         [Tooltip("The ghost goes this far ahead at most, m")] public float placeReachM = 5f;
         [Tooltip("... and this far at least, m")] public float placeMinM = 2.2f;
         [Tooltip("F reaches a slot this far from the body, m")] public float slotReachM = 2.8f;
-        [Tooltip("F takes the slot whose line passes within this angle of the crosshair, deg")] public float slotConeDeg = 7f;
+        [Tooltip("F takes the slot whose line passes within this angle of the crosshair, deg")] public float slotConeDeg = 14f;
+        [Tooltip("Open slots are drawn at least this thick, m (the cover's 2 cm lines are hard to see and aim at)")] public float minRodM = 0.03f;
         [Tooltip("A refused slot flashes red this long, s")] public float refuseFlashS = 0.5f;
 
         public IBuildHands Hands;
@@ -113,13 +114,16 @@ namespace GE.Survival.FireScene.Build
         // ---- filling ----
         (LeanTo, Slot) FindTarget()
         {
-            if (!Hands.Offered(out _)) return default;
+            // the Lead 12-13: forgiving, the nearest slot the held piece fits glows first (a fitting slot counts at half its angle,
+            // one allowed but not fitting at 0.8)
+            if (!Hands.Offered(out var w)) return default;
             var r = Aim(); var me = Body; LeanTo bl = null; Slot bs = null; float best = slotConeDeg;
             foreach (var lt in Built) foreach (var s in lt.Slots)
             {
                 if (!s.Open) continue;
                 var c = Closest(r, s.A, s.B); if (Flat(c - me).magnitude > slotReachM) continue;
-                float deg = Vector3.Angle(r.direction, c - r.origin); if (lt.Allowed(s)) deg *= 0.7f;
+                float deg = Vector3.Angle(r.direction, c - r.origin);
+                deg *= lt.Check(s, w) == LeanTo.Why.Fits ? 0.5f : lt.Allowed(s) ? 0.8f : 1f;
                 if (deg < best) { best = deg; bl = lt; bs = s; }
             }
             return (bl, bs);
@@ -200,7 +204,7 @@ namespace GE.Survival.FireScene.Build
                 go.AddComponent<MeshFilter>().sharedMesh = cyl; var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = ghostMat;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false; pool.Add(mr);
             }
-            var r = pool[used++]; r.enabled = true; var t = r.transform; var ax = s.B - s.A; float d = s.MinCm / 100f;
+            var r = pool[used++]; r.enabled = true; var t = r.transform; var ax = s.B - s.A; float d = Mathf.Max(minRodM, s.MinCm / 100f);
             t.SetPositionAndRotation((s.A + s.B) * 0.5f, Quaternion.FromToRotation(Vector3.up, ax)); t.localScale = new Vector3(d, ax.magnitude * 0.5f, d);
             mpb.SetColor(TintId, c); r.SetPropertyBlock(mpb);
         }

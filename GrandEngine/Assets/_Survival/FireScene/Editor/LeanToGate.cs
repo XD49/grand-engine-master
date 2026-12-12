@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using GE.Survival.Fire;
 using GE.Survival.FireScene.Build;
 using GE.Survival.One;
+using GE.Survival.Snow;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -138,6 +139,13 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"ghost placed at {lt.Origin}, back toward {yaw:0} deg: {lt.Slots.Count} slots (posts {lt.Count(SlotRole.Post)}, ridge {lt.Count(SlotRole.Ridge)}, poles {lt.Count(SlotRole.Pole)}, cover {lt.Count(SlotRole.Cover)}), rods shown {rods0}");
             Expect(lt.Slots.Count == 21 && rods0 == 21, "the ghost shows all 21 slots");
             yield return Shot("01_ghost_placed");
+            // the Lead 12-13: the ghost at night and in a blizzard (it may vanish), one still each, then back to the day as it was
+            {
+                var ds = o.DaySettings.clock; float keepDay = day; var kind0 = o.Snow.Weather.Kind;
+                day = DayClock.DayS(ds) + DayClock.NightS(ds) * 0.5f; yield return Frames(20); yield return Shot("01b_ghost_night");
+                day = keepDay; o.Snow.SetWeatherNow(WeatherKind.Blizzard); yield return Frames(40); yield return Shot("01c_ghost_blizzard");
+                o.Snow.SetWeatherNow(kind0); yield return Frames(10);
+            }
 
             Slot post0 = SlotOf(lt, SlotRole.Post, 0), post1 = SlotOf(lt, SlotRole.Post, 1), ridge = SlotOf(lt, SlotRole.Ridge, 0);
             // the order rule: the ridge before the posts
