@@ -137,3 +137,4 @@
 - [Survive one night](survive-one-night-goal.md) — 12-12 agreed next aim: one combined night scene; shelter in, hunger/water/bed under discussion, enemy later
 - [Dark world, light is the tool](dark-world-light-is-the-tool.md) — 12-12: darkness OK (mystery); judge lights (held, fire, lighthouse, trees, cliff); night snow is the problem
 - [Cold hurts + back gauge](cold-hurts-and-back-gauge.md) — 12-12: played Cold1, look right, likes shake; wants place-cold and dying-cold as two separate reads; Lead's split proposed, not approved
+- [Forest fire: two rule sets](forest-fire-two-rule-sets.md) — 12-12 agreed direction: coarse per-tree rules far, detailed fire near the player, state carries over as numbers; build with the map stage
