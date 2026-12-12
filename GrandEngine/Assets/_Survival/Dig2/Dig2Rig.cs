@@ -253,7 +253,7 @@ namespace GE.Survival.Dig2
         {
             if (mouse == null) return;
             float wheel = mouse.scroll.ReadValue().y;
-            if (Mathf.Abs(wheel) > 0.01f && locked)
+            if (Mathf.Abs(wheel) > 0.01f && locked && !Stowed) // HOLD-FEEL 3: hands full, the wheel turns the held piece instead
             {
                 if (Tool == Dig2Tool.Level && Stake.Planted && LookingAtStake()) NudgeStake(Mathf.Sign(wheel));
                 else if (Tool == Dig2Tool.Raise || (Tool == Dig2Tool.Level && !LargeBrush))

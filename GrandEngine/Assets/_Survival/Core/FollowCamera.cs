@@ -35,7 +35,9 @@ namespace GE.Survival.Core
             Pitch = Mathf.Clamp(Pitch - mouseDelta.y * Settings.mouseSens, Settings.minPitchDeg, Mathf.Min(Settings.maxPitchDeg, Mathf.Max(Cap, Pitch)));
         }
 
-        public void ResetView(float yaw) { Yaw = yaw; Pitch = Settings != null ? Settings.startPitchDeg : 12f; }
+        public void ResetView(float yaw) { Yaw = yaw; Pitch = Settings != null ? Settings.startPitchDeg : 12f; haveK = false; }
+        float kNow; bool haveK;
+        public float BoomNow => kNow; // 0 = the usual boom, 1 = fully dropped
 
         void LateUpdate()
         {
@@ -44,6 +46,10 @@ namespace GE.Survival.Core
             if (Pitch > Cap) Pitch = Mathf.MoveTowards(Pitch, Cap, 120f * Time.deltaTime);
             var rot = Quaternion.Euler(Pitch, Yaw, 0f);
             float k = Boom != null ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Boom.fromDeg, Boom.fullDeg, Pitch)) : 0f;
+            // HOLD-FEEL 2 (opt-in, Boom.smoothS > 0): the drop follows the pitch over time, so a fast look up and down does not
+            // whip the camera's position (the view still turns at once)
+            if (Boom != null && Boom.smoothS > 0f && haveK) k = Mathf.Lerp(kNow, k, 1f - Mathf.Exp(-Time.deltaTime / Boom.smoothS));
+            kNow = k; haveK = true;
             float up = Mathf.Lerp(s.up, Boom != null ? Boom.up : s.up, k), right = Mathf.Lerp(s.right, Boom != null ? Boom.right : s.right, k);
             var pivot = Target.transform.position + Vector3.up * up + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * right;
             float back = Mathf.Lerp(s.back, Boom != null ? Boom.back : s.back, k) * (1f + s.sprintBack * run);
@@ -62,6 +68,21 @@ namespace GE.Survival.Core
         }
     }
     [System.Serializable]
+    // CAM-CALM (the director 12-12: the low camera made him motion sick; after the calm bench camera "the sickness is gone ... we
+    // can zoom a bit more"): the one number set for the calm boom, used by Survival_Hold and Survival_Fire2. The drop is spread
+    // over FromDeg..FullDeg with an eased curve, damped in time (SmoothS), and goes Travel of the old drop's way (the old: up to
+    // 1.0 m, back to 0.9 m by 32 deg; 0.5 = the first calm bench camera, 1 = all of it); the side slides to Right over the same
+    // range. Ask for more or less zoom: Travel.
+    public static class CalmBoom
+    {
+        public static float FromDeg = 10f, FullDeg = 60f, Travel = 0.68f, SmoothS = 0.25f, Right = 0.85f;
+        public static LowBoom For(CameraSettings s, float travel = -1f)
+        {
+            float up = s != null ? s.up : 1.8f, back = s != null ? s.back : 2.3f, t = travel >= 0f ? travel : Travel; var o = new LowBoom();
+            return new LowBoom { fromDeg = FromDeg, fullDeg = FullDeg, up = Mathf.Lerp(up, o.up, t), back = Mathf.Lerp(back, o.back, t), right = Right, smoothS = SmoothS };
+        }
+    }
+
     public sealed class LowBoom
     {
         [Tooltip("The boom starts to drop at this pitch down, deg")] public float fromDeg = 18f;
@@ -69,5 +90,6 @@ namespace GE.Survival.Core
         [Tooltip("Pivot height when fully dropped, m (the usual is 1.8)")] public float up = 1.0f;
         [Tooltip("Boom length when fully dropped, m (the usual is 1.85)")] public float back = 0.9f;
         [Tooltip("Pivot to the right when fully dropped, m (the usual is 0.4): clears the body")] public float right = 0.85f;
+        [Tooltip("HOLD-FEEL 2: the drop follows the pitch with this time constant, s (0 = at once, as before)")] public float smoothS = 0f;
     }
 }
