@@ -77,8 +77,10 @@ namespace GE.Survival.FireScene.EditorTools
         {
             var d = O.Dig; d.UseInput = false; d.SelectTool(Dig2Tool.Axe); int s0 = d.Swings; float g0 = Time.time;
             while (!done() && d.Swings - s0 < budget) { d.HasAimOverride = true; d.AimOverride = aim(); d.Hold = true; yield return null; }
+            // counted when the job is done: the swing already wound up when the key lets go lands after it, wasted (not the rule's)
+            int n = d.Swings - s0; float s = Time.time - g0;
             d.Hold = false; yield return Frames(30); d.HasAimOverride = false;
-            int n = d.Swings - s0; float s = Time.time - g0; swings += n; secs += s; took?.Invoke(n, s);
+            swings += n; secs += s; took?.Invoke(n, s);
         }
 
         static IEnumerator Gate()

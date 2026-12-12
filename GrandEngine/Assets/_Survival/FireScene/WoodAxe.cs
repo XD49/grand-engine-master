@@ -222,8 +222,12 @@ namespace GE.Survival.FireScene
             rig.W.Pieces.Remove(p); Progress.Remove(p.Id); RoundsCut.Remove(p); if (GateTarget == p) GateTarget = null;
             for (int i = 0; i < n; i++)
             {
-                var at = mid + side * ((i - (n - 1) * 0.5f) * (cm * 0.01f + 0.03f));
-                var lg = rig.W.MakeOf("log", cm, len, wet, at - axis * len * 0.5f, at + axis * len * 0.5f); rig.W.Pieces.Add(lg); rig.PlaceAt(lg, at, axis); LogsMade.Add(lg);
+                // the logs fall apart round the block: each its own way out (0.15-0.5 m) and turned, not laid in a row
+                var rnd = new System.Random(p.Id * 31 + i * 7 + 1);
+                float ang = (i + (float)rnd.NextDouble() * 0.6f) * Mathf.PI * 2f / n, outM = 0.15f + 0.35f * (float)rnd.NextDouble();
+                var outDir = Mathf.Cos(ang) * side + Mathf.Sin(ang) * axis; var at = mid + outDir * outM;
+                var la = Quaternion.AngleAxis(((float)rnd.NextDouble() - 0.5f) * 80f, Vector3.up) * axis;
+                var lg = rig.W.MakeOf("log", cm, len, wet, at - la * len * 0.5f, at + la * len * 0.5f); rig.W.Pieces.Add(lg); rig.PlaceAt(lg, at, la); LogsMade.Add(lg);
             }
             Splits++; Spit(mid + Vector3.up * 0.2f, 5); rig.Say($"it splits into {n} logs");
         }
@@ -268,7 +272,7 @@ namespace GE.Survival.FireScene
         {
             if (string.IsNullOrEmpty(Label)) return;
             var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, fontSize = 15 }; st.normal.textColor = new Color(0.92f, 0.92f, 0.9f, 0.85f);
-            GUI.Label(new Rect(Screen.width * 0.5f - 100f, Screen.height * 0.5f + 18f, 200f, 24f), Label, st);
+            GUI.Label(new Rect(Screen.width * 0.5f - 100f, Screen.height * 0.5f + 44f, 200f, 24f), Label, st); // under the rig's aim text (+7..+37 px)
         }
     }
 }
