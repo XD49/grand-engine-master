@@ -1,3 +1,4 @@
+using GE.Survival.Core;
 using UnityEngine;
 
 namespace GE.Survival.Hold
@@ -5,13 +6,13 @@ namespace GE.Survival.Hold
     // HOLD-A: one piece of wood on the hold bench: a grey cylinder (capsule collider) with its real mass. Its axis is local Y;
     // A and B are its two end points (Coder 3's fire model reads a piece by A/B). A stick can carry a burning end (at A).
     // Rest mode (b): once asleep it is frozen into a rule pose (kinematic, no simulation) until a hand takes it again.
-    public sealed class HoldPiece : MonoBehaviour
+    public sealed class HoldPiece : MonoBehaviour, IRestPiece
     {
-        public string Kind = "";
+        public string Kind { get; set; } = "";
         public float LengthM = 1f, RadiusM = 0.05f, StartRadiusM = 0.05f, StartMassKg = 1f;
         public bool BurningEnd;           // the stick's lit end (at A)
         public bool Frozen { get; private set; }   // rest mode (b): held in a rule pose, not simulated
-        public bool Held;                  // a mover has it
+        public bool Held { get; set; }     // a mover has it
         public float ReleasedAt = -99f;    // Time.time of the last release
         public float QuietS;               // seconds below the sleep speeds (rest mode b freezes after a while)
         // HOLD-FEEL 6: let go to settle by physics (a soft set-down, or woken by the support rule): frozen where it lies once still
@@ -31,6 +32,11 @@ namespace GE.Survival.Hold
         public Vector3 Axis => transform.up;
         public float Mass => Body ? Body.mass : StartMassKg;
         public bool Asleep => Frozen || (Body && Body.IsSleeping());
+        // FIRE2-REST: the shared rest rule's view of it
+        float IRestPiece.RadiusM => RadiusM;
+        public Vector3 Pos => transform.position;
+        public void Lift(float dy) { var at = transform.position + Vector3.up * dy; transform.position = at; if (Body) Body.position = at; }
+        public float GapBelow(float max) => HoldRig.GapBelow(this, max);
 
         // a piece of this length, radius and mass at a place (lying: axis along dir)
         public static HoldPiece Make(string kind, float lengthM, float massKg, float woodKgM3, Vector3 at, Vector3 dir, Material mat, Transform parent)
