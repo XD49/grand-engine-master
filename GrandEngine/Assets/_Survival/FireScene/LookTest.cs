@@ -59,7 +59,8 @@ namespace GE.Survival.FireScene
         public LookTestSettings settings = new LookTestSettings();
         public static LookTest I { get; private set; }
         public bool On { get; private set; }
-        public bool Flashlight = true, Lighthouse = true, BounceOn = true;
+        // the flashlight and the bounce start off inside the look (Ctrl+J, Ctrl+B): the bounce leaks through walls (Lead 12-12)
+        public bool Flashlight = false, Lighthouse = true, BounceOn = false;
         public int Bounces => bounces.Count;
 
         OneRig one; Volume volume; VolumeProfile profile;

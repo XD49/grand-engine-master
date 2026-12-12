@@ -57,7 +57,9 @@ Shader "GE/Survival/AirGlow"
                     float3 v = normalize(_WorldSpaceCameraPos - i.wp); float ndv = abs(dot(normalize(i.n), v));
                     // seen from the side the middle is thickest (ndv). Seen down its axis (a flashlight from behind) the cone stays faint:
                     // a brighter 'along' term drew a hard disc with rings (tried 12-12); the lit snow streaks show that beam instead
-                    a = ndv * ndv * pow(saturate(1 - i.uv.y), 1.2) * saturate(i.uv.y * 12);
+                    // and it fades out when the eye looks down its axis: from behind, the cone's lit apex was a pale blob by the hand
+                    float along = abs(dot(v, normalize(_Axis.xyz + 1e-5)));
+                    a = ndv * ndv * pow(saturate(1 - i.uv.y), 1.2) * saturate(i.uv.y * 12) * saturate((0.88 - along) * 5);
                     a *= saturate((scene - i.sp.z) / max(0.01, _Radius));
                 }
                 // blowing snow: noise squeezed along the wind (streaks), carried by it

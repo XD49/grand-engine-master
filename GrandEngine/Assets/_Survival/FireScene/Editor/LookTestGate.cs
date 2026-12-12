@@ -54,6 +54,8 @@ namespace GE.Survival.FireScene.EditorTools
         }
 
         static IEnumerator Frames(int n) { int f = Time.frameCount + n; while (Time.frameCount < f) { Keep(); yield return null; } }
+        // the HUD's "feels like" is a 3 s average with a hold band: let it settle at the new spot before the first still
+        static IEnumerator Settle(float s) { float t = Time.realtimeSinceStartup + s; while (Time.realtimeSinceStartup < t) { Keep(); yield return null; } }
         static float night; static WoodFireRig rig; static float lastStoke = -1e9f; static int stoked;
         static void Keep()
         {
@@ -105,7 +107,7 @@ namespace GE.Survival.FireScene.EditorTools
             var dir = at - from; dir.y = 0f; float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
             o.Move.Place(from, yaw); v.Camera.Yaw = yaw; v.Camera.Pitch = pitch;
             o.Snow.WindDeg = yaw + 90f; // the wind across the view, left to right, as in the reference (the gate's choice of view)
-            lt.Set(false); yield return Frames(45); yield return Measure(name + "_off"); yield return Shot(name + "_off");
+            lt.Set(false); lt.Flashlight = name.StartsWith("4_"); yield return Frames(45); yield return Settle(6f); yield return Measure(name + "_off"); yield return Shot(name + "_off");
             lt.Set(true); lt.BounceOn = true; yield return Frames(75); yield return Measure(name + "_on"); yield return Shot(name + "_on");
             Log($"  {name}: {lt.Report(v.Camera.Cam)}");
             if (bounceOff)
@@ -138,7 +140,7 @@ namespace GE.Survival.FireScene.EditorTools
             }
             dts.Sort(); double avg = 0; foreach (var d in dts) avg += d; avg /= dts.Count;
             string R(int i, double scale, string fmt) => got[i] > 0 ? (sums[i] / got[i] * scale).ToString(fmt) : "n/a";
-            Log($"time {name}: frame {avg:0.00} ms (p50 {dts[dts.Count / 2]:0.00}, p95 {dts[(int)(dts.Count * 0.95)]:0.00}) | main thread {R(0, 1e-6, "0.00")} ms | GPU {R(1, 1e-6, "0.00")} ms | batches {R(2, 1, "0")} draw calls {R(3, 1, "0")} setpass {R(4, 1, "0")} | wood step {rig.StepMs:0.000} ms | felt now {O.Snow.Now.FeltC:0.0} C, wind toward {O.Snow.WindToward}");
+            Log($"time {name}: frame {avg:0.00} ms (p50 {dts[dts.Count / 2]:0.00}, p95 {dts[(int)(dts.Count * 0.95)]:0.00}) | main thread {R(0, 1e-6, "0.00")} ms | GPU {R(1, 1e-6, "0.00")} ms | batches {R(2, 1, "0")} draw calls {R(3, 1, "0")} setpass {R(4, 1, "0")} | wood step {rig.StepMs:0.000} ms | felt now {O.Snow.Now.FeltC:0.0} C (HUD shows {O.Snow.ShownFeltC:0}), wind toward {O.Snow.WindToward}");
             Time.captureDeltaTime = 1f / 30f;
         }
 
