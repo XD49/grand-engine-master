@@ -1,0 +1,20 @@
+---
+name: cold-hurts-and-back-gauge
+description: "12-12 director mostly agrees with the cold-hurts sketch; wants warmth clearly readable as a bar/gauge, maybe on the character's back; exploring options"
+metadata:
+  type: project
+---
+
+Sat 12 Dec 2026 ~18:30. Coder 3's cold-hurts sketch (hidden warmth 0-100 driven by "feels like", warming 3x faster than cooling, stages cold/shivering/freezing/collapse; notes file Coder3-cold-hurts-sketch.md) was presented.
+
+Director: "I agree mostly." But he wants to SEE the cold meter easily: the frost overlay is nice, yet there should be a bar or gauge that reads clearly, "maybe it's on our back? Can we explore this?"
+
+This relaxes [[no-comic-gauges]] for the player's own body state: the rejected thing was a comic dial with a needle on a machine; a clear diegetic meter on the character is wanted.
+
+Lead mock-up sent: ArtSource/Board/Reference/_src/cold_gauge/cold_gauge_options_v01.png (A spine bar segments, B heater core glow, C ring arc, D frost only). Lead's pick: A + frost overlay kept; warm orange is allowed because warmth = fire colour ([[washed-out-look]]). Waiting for his pick. Still open from the sketch: death rule (Lead: respawn at camp, carried things dropped where you fell), go-ahead for test scene Survival_Cold1, Lead's change (calm-day walking holds warmth steady).
+
+Related: [[survive-one-night-goal]], [[modular-character-equipment]], [[dark-world-light-is-the-tool]].
+
+**Decision ~18:40:** "Let's try without any gauge first. Only cold overlay. And see how it felt." Back meter PARKED (not rejected). COLD-1 build approved by that: Coder 3, survival/cold-1, scene Survival_Cold1, before CUT-1. Lead's calm-day change included. Death = placeholder (wake at camp fire, warmth 30, carried things dropped where you fell) until he rules.
+
+**Director played Survival_Cold1 (12-12 ~20:00, home PC):** "I think the looks is right" (night step C in play). Likes the shake. Ice overlay needs new artwork. Key design point from him: two things must read SEPARATELY: (1) how cold this place is (instant feedback on entering a colder area, like Subnautica depth) and (2) how close I am to dying (a different gauge). Asked the Lead which signal carries which. Lead's proposal (NOT yet approved): frost/breath/air = the place ("feels like", reacts in 1-2 s, thin rim only); body = you (shake, stumble, colour drain, and the back spine bar as the exact read). Other notes: flashlight cone wider + follow crosshair up/down; lighthouse cone vanishes when it shines at you (fog rendering) but he wants that scene later: a giant enemy locking a spotlight on you; uphill walking slows a little too much.

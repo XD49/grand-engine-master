@@ -1,0 +1,189 @@
+---
+name: park-12-12-early
+description: "READ FIRST after a clear: state at Sat 12 Dec ~01:15 (trunk 6fb4cd17 ungated, laptop f0985a67, Coder 3/4 queues, flame method, open questions)"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 2da17efd-1013-4c13-8481-c8bcf09d0b83
+  modified: 2026-12-11T17:41:01.905Z
+---
+
+State at Sat 12 Dec 2026 ~01:15 (supersedes the last block of [[park-12-11-night]]). Director played the evening build on the PC1 laptop; feedback in [[fire-play-feedback-12-11]], principle in [[fire-easy-juggling-hard]].
+
+**Trunk** `explore/frontier-ring1` = 6fb4cd17 = pile-1 (teepee view) + fire-play-1 tip 595ecbf9 (loop fix: one test for catch and stay-alight, Spread.HeldKw / Burn.NearKw; brand out at 30 game s; burning round too hot). Real three-way merge, NOT compiled or run when merged. Laptop (PC1, `bridge:session_01YRMHyfWLRWSJxs5R82SRXu`) still on f0985a67. Send to the laptop only after Coder 3's real-keys gate passes; then update `reports/playtest/2026-12-11 evening play - what to do.md`.
+
+**Coder 3** (`local_67ae5f01-1d09-4f34-944e-c2534c75b51e`, GE-raider): (1) compile + suite + real-keys gate on 6fb4cd17 (feed 20, take a piece out, twigs calm/wind, brand, 70 deg down); (2) from the trunk tip: A no catch threshold inside a living fire (feed-hint line removed), B wind never eats a match; (3) fire-play-2: trunks burn, oil flare, oil pouring (hold O, trail); (4) FOREST-FIRE-1.
+
+**Coder 4** (`local_e2f477c5-5d20-4ef4-afbd-9793a85c7c22`): PILE-2 `survival/pile-2` 66a8504b accepted on stills (dark real-size wood, one flame, tighter pool, draw = max(windFeed, draw) in Burn.cs); must rebase onto 6fb4cd17 (Burn.cs ~line 143 conflict), then I merge. Then flame pass: main flame by tutorial 2 (P2Design, youtube vWAys_I7zsQ: gradient + two scrolling noises + bell/diamond masks), particles only for small flames/embers/lick; tutorial 1 (VFX Graph, ajnuOTN8Xn0) rejected by the Lead as puffy. Reference frames in `ArtSource/Board/Reference/_src/fire/`. Bloom: show with/without, do not switch on unasked.
+
+**Held:** `survival/drift-a` 82253407 (merge after play); `survival/night-flakes` d5a97cdc parked; `survival/wood-budget` 162ac599 report only.
+
+**Open with the director:** which need comes second for the juggling; thick trunks near or far; colder night eats more wood; bloom over the whole scene.
+
+**How to apply:** merges by plumbing only when the trunk is an ancestor of the branch; otherwise `git merge-tree --write-tree` + commit-tree, and say the merged tree is untested. Load the SendMessage schema via ToolSearch first.
+
+**Decided 12-12 ~01:25:** the snow pit is dug by the player (no faster melt). The new flame must react to wind (briefed to Coder 4).
+
+**Update ~02:00:** trunk = 850af119 (PILE-2b merged: FlameBody.shader, draw). Coder 3 gates this tip, then A/B from it. Coder 4 next on survival/flame-3: wind on the flame, dug-pit still, colour/foot/tongues, 70-down shape, cheap far fires + light cap; GPU cost needs PC1.
+
+**Update ~02:40:** trunk = 7c43c498 (flame 2x pile, wind lean, dug-pit sheet). Coder 3 gates the trunk tip. Coder 4 next (survival/flame-3): colour (too pale), 8 m/s clump, 70-down shape, cheap far fires + light cap, check dug-pit shelter (SinkM). Open: fine snow grid where the player digs (0.5 m grid too coarse for a 1.5 m pit) - needs a dig/snow job and the director's yes.
+
+**Update ~03:10:** trunk = 5bb23e66 (+ fire-play-2: trunks burn, hold-O oil pouring, trails). STILL UNGATED: Coder 3 skipped the gate; told to do, in order: oil-per-litre fix, A/B, test for lit-piece-on-dry-wood, then the real-keys gate on the trunk tip, THEN FOREST-FIRE-1. Laptop still f0985a67.
+
+**Update ~03:50:** trunk = 682cfed6 (+ flame-3; Coder 4's suite passed on this exact tree, so it compiles; real-keys gate still owed by Coder 3). Coder 4 next: flame-4 (flame over the wood at 8 m/s, softer top-down shape, fuller body, burning-trunk flame once Coder 3 gives the segment, 25-fires menu item for PC1 GPU). Ask the director: 0.1 m snow detail patch where the player digs (2-3 days) yes/no.
+
+**Decided ~04:00:** director YES to finer snow where the player digs (PIT-1, Coder 4 after flame-4, survival/pit-1; plan first, then checkpoint stills).
+
+**Update ~04:30:** trunk = 5e53176f (+ flame-4). Flame look parked until the director sees it in game. Coder 4 -> PIT-1 (plan first). Coder 3 still owes: oil per litre, A/B, lit-piece test, 3 asks from Coder 4, real-keys gate; then laptop + PC1 GPU steps (reports/session-log/2026-12-12 Coder 4 - FLAME-3 GPU steps for PC1.md), then FOREST-FIRE-1.
+
+**~04:50:** PIT-1 plan approved. Coder 4 wants a fresh chat: waiting for it to push plan + hand-over to reports/session-log/ on survival/pit-1 and send paths + sha; THEN clear it (Remote Control off first, on again after) and send the start line: read the two files, build PIT-1 to the checkpoint.
+
+**~05:00:** Coder 4 CLEARED and restarted (same id) on PIT-1, survival/pit-1 f90000eb; hand-over 8 + plan in reports/session-log on that branch. Waiting: its checkpoint; Coder 3's gate.
+
+**Later 12-12:** director rejected the flame look (blocky, not transparent). Coder 4 does FLAME-5 (survival/flame-5: soft alpha edges, see-through) BEFORE PIT-1.
+
+**Laptop:** director asked for the build early; PC1 told to load trunk 5e53176f (ungated; play note section 'Sat 12 Dec build'). Waiting for PC1's one-line reply. Next build for the laptop = Coder 3's fire-play-3 (oil per litre, no threshold, match) after its gate.
+
+**GROW-1** (director: fire should grow slowly when fed): Coder 3, plan first, after the gate and before FOREST-FIRE-1.
+
+**Trunk 7e0bf9fc** = fire-play-3 merged, GATED by real keys. Play note updated, PC1 told to load it when he is not in Play. Coder 3: GROW-1 plan first (delay-before-burn rule), then FOREST-FIRE-1; also asked: why g8_flare burned the player at 1 l, F take from the main pile. Coder 4: FLAME-5 then PIT-1, told the trunk moved.
+
+**HOLD (director 12-12):** discuss the fire before more fixes. Coder 3 no build (read-only rule/key list); Coder 4 finishes FLAME-5 checkpoint then stops. See discuss-before-fixing.
+
+**Trunk 59fa0508** (7e0bf9fc did not compile; fix 9a88787c merged). GROW-1 plan from Coder 3 received, unanswered (hold).
+
+**Fire v2 direction given by the director (see fire-v2-direction).** Lead presented a plan outline and waits for his yes; coders still on hold (Coder 3 asked for a read-only feasibility note).
+
+**REBUILD APPROVED, director asleep.** Coder 3: fire-wood step 1 (survival/fire-wood-1, Survival_Fire2), Lead gates each step. Coder 4: FLAME-5 then new view; PIT-1 parked. Owed to the director when he wakes: wood stacking + cutting proposal; confirm 'park snow' reading.
+
+**HOLD bench approved (A physics = Coder 4 after FLAME-5; B slide = Coder 3 after fire step 1).**
+
+**Fire step 1 gated (78cec752): model OK, not showable (tiny flame, pile does not grow). Coder 3 doing 1b + step 2 as one checkpoint; not merged.** Coder 4: FLAME-5 then HOLD-A bench.
+
+**Trunk 75e25559** = flame-5 merged (soft flame). Laptop still 59fa0508. Coder 4 on HOLD-A (survival/hold-bench). Stills for the director: reports/playtest/2026-12-12_flame5_*.png.
+
+**Trunk 391eccd5** = hold-bench merged (Survival_Hold, mover A). HOLD-A works but not showable (trunk tether, scatter pile, feet picking, throw numbers): Coder 4 on fix pass A2, then the new fire view. Both coders favour hybrid (physics in hand, rule rest).
+
+**Trunk 4cdae1bb** = HOLD-A2 merged (stack by ghost+snap works, drag OK). Coder 4: A3 (stick held by its end tumbles = torch case; trunk rule-rest on slopes) then the fire view on fire-wood-1. Coder 3 still on 1b + step 2, then HOLD-B.
+
+**Fire 1b+2 = b15b6fb0 accepted, NOT merged**: waits for Coder 3's push with trunk merged in + full suite on the sha. Then Coder 3: HOLD-B, step 3. Coder 4: A3 then fire view (draw look.FlameM on segments, drop the ember bowl).
+
+**Trunk 966c72b7** = HOLD-A3 merged (torch carry OK). Coder 4 on the fire view (fire-wood-1 newest tip). Coder 3 must merge THIS trunk in before its full-suite proof.
+
+**Fire view 1 = survival/fire-view-wood a69ed117** (Coder 4, on Coder 3's branch, not merged): dusk pile good; pass 2 sent (wood colour, day glow, wind streak, ember smoke). Merge order later: fire-wood-1 proof push first, then fire-view-wood.
+
+**Fire view 2 = d0df509e** look accepted by the Lead, 3 stills sent to the director (not judged by him). Left: sky smear, cross-wind stills, day smoke. Still waiting on Coder 3's fire-wood-1 proof push (trunk 966c72b7 merged in + full suite) before any merge.
+
+**Trunk feaba6d3** = fire-wood-1 6b585c65 merged (new fire model, scene Survival_Fire2, old fire untouched). Coder 3: HOLD-B then step 3 (owes drying stills, dryBoost 3). Coder 4: fire view 3 items, then merge fire-view-wood.
+
+**Trunk 2c8b1c22** = fire view on the wood merged (da266685). Scene Survival_Fire2 now has model + look; director has NOT judged. Open for him: cross-wind jet look, burn rate, hold A vs B. Coder 3 on HOLD-B. Coder 4: brief sent for Fire2 real-keys play-through gate.
+
+**Trunk 1f014edc** = HOLD-B merged: Survival_Hold has A (physics) and B (rules) on Tab, both passed the same take; READY for the director to compare by feel (Lead leans hybrid: A while held, rule rest). Coder 3 on fire step 3 (trunks). Coder 4 on fire2-gate (player-view play-through; found look-down camera fault).
+
+**Fire2 gate (survival/fire2-gate dcc29dc4) NOT showable, not merged**: fix list with Coder 4 (camera boom follows pitch in Fire2+Hold only, HUD debug hidden, label, picking, tool, round). Then Lead call: Fire2 carries wood with the bench hold (after Coder 3's step 3 lands). For the director: logs give no quick reward, twig-only revive dies, cross-wind jet, burn rate.
+
+**Trunk 870f8089** = fire step 3 (trunks) merged. Coder 3 next: step 4 (falling snow buries an untended fire unless a wall blocks the blizzard), then 6 forest fire, 7 shovel, 5 oil last. Coder 4: fire2-gate fixes, then Fire2 on the bench hold (now unblocked).
+
+**OPEN QUESTION FOR THE DIRECTOR (step 4):** his rule 'a wall blocking the blizzard stops the burying' is contradicted by our own snow: a wall makes a lee drift that buries the fire faster. Lead call A+C (honest grid, snowfall on the fire at burn clock x3); ask him: shelter = lean-to with roof / right spot, not a bare wall? Coder 3 is measuring survival spots behind walls and in a pit.
+
+**Trunk 291974f1** = Fire2 six fixes merged (low boom camera, HUD, label, picking, shovel stow). Coder 4 now: Fire2 carries wood with the bench hold (Tab A/B) + boom a bit further back + shovel stowed unless digging + trunk glow blend. Coder 3: step 4 gate running (A+C). Watch: WorldDriftTests frame-budget test is timing-flaky.
+
+**Step 4 = fire-wood-1 e97d6544 accepted, NOT merged** (needs trunk 291974f1 merged in + suite). Numbers for the director's wall question: right behind a wall the drift buries the fire; alive band ~2 m behind a 0.7 m wall, 2-4 m behind 1.5 m; pit worst; roof ~half a day on the snow side (not built, needs his yes). Coder 3 then sends a step 6 (forest fire) rule sketch BEFORE building.
+
+**Trunk 3675d27c** = fire step 4 merged (b2dbfe56). Coder 3 now builds step 6 forest fire MODEL ONLY (coarse tree layer, threshold P=kW x (1+wind/5) >= 200; sketch in its side-session-notes Coder3-step6-forest-sketch.md). Director questions waiting: wall distance vs roof (stills GE-raider reports/playtest/2026-12-12_firewood/12_*_8min.png); no dry windy weather for a forest fire; hold A vs B; wood stack proposal.
+
+**Trunk a921f94f** = fire step 6 forest model merged (072addf8; ForestStand.cs, gate WoodFireGate.RunForest, stills GE-raider .../2026-12-12_firewood/13*.png). No trees in scenes, no tree view. Director to judge: calm never spreads at 4 m spacing; catching is by chance; snow protects only in light wind; no dry windy weather. Coder 3 next: step 7 shovel (sketch first). Coder 4 still on Fire2 bench hold.
+
+**Trunk 04322c00** = fire step 7 shovel merged (gate + test only). Fire steps 1-4, 6, 7 are on the trunk; only oil (5, parked) left. FAULTS open, not fixed: crosshair goes through loose snow (GroundChunks CollideOnFirm), walker blocked by shovel domes / stuck in scoop pits. Coder 3: sketch for both (no build). Director questions added: load size 0.7 m3, fast comeback after dig-out, dug ring = windbreak.
+
+**Coder 3 sketch (Coder3-aim-and-dome-sketch.md in its side-session-notes), WAITS FOR THE DIRECTOR, nothing built:** root cause of both shovel faults = thrown snow lands 100% loose (GroundData.SnowDelta), loose snow has no collider (CollideOnFirm, needed for sinking). Picks: aim (a) dig ray also marches the grid surface (Dig2Rig only); heap (a) thrown snow lands ~50% packed (cost: slower to dig back out). Dome is not a wall, a slow wade; Survival_Dig2 (the bench he passed) has neither fault, Survival_One and Fire2 have both. Coder 3 meanwhile: director question pack stills in reports/playtest/2026-12-12_director_pack/.
+
+**Trunk edd6e2f0** = director pack gate merged. 13 captioned stills for the director's questions: D:/Game Dev/GE-raider/reports/playtest/2026-12-12_director_pack/ (sent 6 to him). Coder 3 STOPPED, no approved work left (waits on director: aim fix (a), packed heap (a), roof, dry windy weather, oil). Coder 4: bench hold in Fire2, proof run going, must merge trunk in.
+
+**Coder 4 Fire2 bench hold, Lead picks (03:40Z):** faults found in its own work: armful take needed a direct hit (15/29 first aims missed, silent set-down), set-down under the hand not the crosshair (~1 m off with the low boom), G throw overshoots ~1.2 m. Picks: F set-down at the crosshair ghost; F takes into the armful whenever the label names a light unlit piece, else sets down (no hold-F); G lobs to the crosshair capped by the 55 J mass rule; same on Survival_Hold. Proof by plain first aims, trunk edd6e2f0 in.
+
+**Coder 4 (04:5xZ):** take rule changed to (a) direct hit only while holding (my first pick broke tinder lays). Set-down exact at the crosshair. Pitch sweep: boom is smooth/monotonic, stays; for the director to feel: crosshair slides 60 cm sideways through 18-32 deg look-down, nothing nearer than ~1.1 m can be aimed at. Coder 4 now on the full proof (A and B), trunk edd6e2f0 in.
+
+**Fire2 bench hold = survival/fire2-hold 616fa1b0, NOT merged, NOT showable** (gate in session log). Rule now: empty F takes; holding F sets down at crosshair ghost; Z adds light piece to armful; G lobs to crosshair. Faults: trunk drag unproven, wrong first-aim naming 11/29, wrong takes 1-2/29, set-downs tip off the trunk fire, torch hidden behind body, body big when looking down. Director woke ~06:00Z, asked status + explanation of the 7 questions (answered); HELD for his say, Coder 4 and Coder 3 both stopped. Trunk stays edd6e2f0.
+
+**Why picking got worse (Coder 4, from logs):** my call to move the boom further back (back 1.7 / up 1.3 / right 1.0, was 0.9 / 1.0 / 0.85) put the camera 3.0-3.8 m from the store (was 2.5 m): 4 first aims land on nothing, 4 name a nearer neighbour. Picking code unchanged. Body-size vs picking is a camera trade-off for the director; nothing changed, both coders holding.
+
+**Director answered (12-12 morning), see fire-snow-decisions-12-12.** Coder 3: JOB 1 shovel fixes (aim on snow surface, thrown snow half packed), then JOB 2 dry windy day (sketch first). Coder 4 still HOLDING on fire2-hold 616fa1b0 until he rules on carry A/B and the camera trade-off.
+
+**Director (12-12 morning): Q2 = try the Lead's pick first (load size stays). Asked to play on the laptop:** PC1 told to load trunk edd6e2f0 and open Survival_Hold in Play (delivery NOT confirmed); play note reports/playtest/2026-12-12 morning play - what to do.md.
+
+**Trunk 47e46b22** = shovel fixes merged (aim on snow surface works; half-packed heap smothers better but is still NOT climbable). Laptop plays edd6e2f0 (Survival_Hold in Play). Waiting on director: (a) second rule: thrown load presses the powder under it; (b) dry windy day sketch (Coder3-dry-windy-day-sketch.md: -18 C, 12 m/s, no snowfall, follows a blizzard 40%, ~1 day in 6-8, 4-8 game hours; needs a weather picker ~5 h); (c) carry A/B + camera. Coder 3 and Coder 4 both holding.
+
+**Director played the bench (12-12), see hold-bench-verdict-12-12.** Coder 4 briefed (bench only, branch from 47e46b22): hybrid hold by weight, calmer camera (no sideways slide, wide eased range, half travel, damped), wheel rotate + small snap window, debug lines behind F3, stick-as-poker try last. fire2-hold 616fa1b0 stays parked. Coder 3 holds for: press rule, dry windy day.
+
+**Coder 4 HOLD-FEEL (branch survival/hold-feel, from 47e46b22):** item 1 done at 92da31a2 (suite 981/0, HOLDRUN passed): physics (A) only for a piece over 40 kg gripped within a quarter length of an end; all else rules (B). Bench pieces: twig 0.05, stick 0.5, branch 3, log/round 15 kg, trunk 120 kg. Shake measured: 15 kg log in A 1.32 rad/s rms, in B 0.00; dragged trunk 0.02-0.07. OPEN for the fire scene: Fire2's trunk is 39 kg, under the 40 kg line. Tab/M/K behind F3. Next: camera (keep side offset as is; ease 10-60 deg, half travel, damping), wheel rotate, stick poker. Not merged yet.
+
+**Director 12-12 midday:** press rule YES (Coder 3 building, branch from 47e46b22). Dry windy day NOT approved: he worries forest fire punishes a big survival fire in a blizzard; his intent = forest fire only from an unreasonably big fire (whole trees piled on) + enough wind + trees nearby. Coder 3 asked for the numbers (blizzard wind, kW to cross P 200, safe fire size by tree distance). Wood stacking/cutting proposal presented again, waiting for his per-point answers.
+
+**Forest fire in a blizzard (Coder 3 numbers, model only):** blizzard = 15 m/s; any fire over 50 kW (2-3 rounds) throws embers up to 18 m downwind; crowns bare in 2-3 min; 100 kW lights a tree 8 m downwind in ~13 min. Does NOT match the director's intent. Proposed fix (a): ground fires throw embers only from P 1000 (~250 kW in a blizzard = ~11 rounds or 2 trunks). Lead recommends (a); waiting for the director's yes.
+
+**Press rule (12-12 afternoon):** built at 7f0df9f3 on survival/press-1, NOT merged. Probe showed the 'heap not climbable' verdict was a GATE STEERING BUG (walker orbited at 0.85 m), not snow; the press rule halves the dome height and broke the pile smother (load 16 vs 6). Lead call: press OFF by default (code kept, director decides on deleting), gate walk fixed, climb re-measured on the half-packed heap. Tell the director his press-rule yes solved a problem that was not real.
+
+**Director 12-12 afternoon:** ember fix YES (Coder 3, after the climb re-measure). Wood proposal partly approved, see wood-stack-and-cutting-proposal. He asked for one point per sentence (memory one-point-per-sentence).
+
+**Trunk 7abe7ae3** = press-1 merged (press off, heap climbable shown by numbers). Coder 3 next: ember fix as survival/ember-1 (one commit on top). Coder 4: hold-feel 6993dc6b + ghost fix + item 4 pending, then merge for the laptop.
+
+**Wood build order approved 12-12** (see wood-stack-and-cutting-proposal). Coder 4 briefed: finish hold-feel, then carry into Fire2, then stack-snap sketch. Coder 3 briefed: ember-1, then drying sketch.
+
+**Trunk 5da866ad** = ember fix merged. Coder 3 holds with the drying sketch (side-session-notes Coder3-drying-sketch.md); three asks for the director: which clock for drying, snow sits on wood as snow (melts in near heat), a placeholder dry board as the roof; plus a drying reach that grows with fire size.
+
+**Drying approved 12-12**, Coder 3 building (5 play-min by a campfire). Trunk 5da866ad.
+
+**Trunk 537bb14a** = drying merged. Coder 3 idle, next job not set (candidates: cold-look test / GI check if the director says yes; cutting at notches + trunk drag = wood step 4). Coder 4: hold-feel still NOT on origin, messages queued unread. Director asked about GI-like light (URP 17.6, Unity 6000.6): Lead proposed fake bounce + glow in blowing snow as a look test; waiting for his yes. Reference: cold-look-reference-bioshock-teaser.
+
+**Look test approved 12-12**, Coder 3 (after burn-time measurements). Cutting sketch waits on the director: swings per tree (Lead: double) and wood per tree (Lead: mostly thin poles, thick trees rare).
+
+**Burn times measured (12-12):** stick 2.5 play-min to ash, split log 38 (flames 19), round 140 (flames 71). Tooltip fix merged.
+
+**Director on the new bench (12-12, 2846c34a on the laptop):** stick poke must be physics (pulled toward the pointing pose, pushed back when blocked, nothing flung). Floating pile after digging under it: approved rule = support changes -> resting pieces wake, fall, settle, rest again; wood does not break; one rule for dig/melt/drift/burn/take. Both briefed to Coder 4 (messages queued). Camera verdict on the new bench not given yet.
+
+**Fire2 floating log (director, 12-12):** in Fire2, a branch or log put on the fire goes to the top of the pile and floats there. This is the pile-organising problem. Fix = the new carry in Fire2 (step 2): gentle physics drop, freeze where it stops, support rule when wood under it burns away. MUST be in Coder 4's step 2 brief and its proof (a log put on a burning pile rests on the wood, and sinks as the pile burns down).
+
+**State Sat 12 Dec 16:30 (after a Lead clear):** trunk 006bb90a (burn tooltip). hold-feel on origin = 2fb78c45, not merged. Coder 3 working: cold-look light test (halo + bounce sized from light intensity). Coder 4 working: stick poke by physics + support rule, then the new carry inside Fire2 (floating-log proof), then stack-snap sketch. Next aim agreed: [[survive-one-night-goal]] (cold hurts, shelter, then the scene; water after). Waits on the director: cutting sketch (swings per tree, wood per tree), bench camera (wants a bit more zoom), Fire2 camera still bad. PA's Fri 18:11 stall mail answered late (16:27); inbox watcher restarted. Index trimmed: superseded parks/queues dropped from MEMORY.md (files kept).
+
+**Director 12-12 ~17:15:** cutting numbers yes (see wood-stack-and-cutting-proposal); Fire2 camera = no own fix, the bench camera arrives with the carry step; cold-hurts SKETCH yes. Coder 3 order: look-1 fixes (flashlight tip blob, feels-like check; branch survival/look-1, not merged, Lead must view new stills) -> forest/bonfire stress measurement -> cold-hurts sketch -> CUT-1 build. Coder 4: stick physics + support rule, proof run pending.
+
+**~17:45:** director's look verdict saved (dark-world-light-is-the-tool). Coder 3 order now: LOOK pass 2 (survival/look-1, stills in 2026-12-12_look2/) -> stress measurement -> cold-hurts sketch -> CUT-1.
+
+**Trunk 2ca4bcd6** = hold-feel 7c635d35 merged (poke physics, soft drop, support rule; suite 987/0). Laptop still on 2846c34a bench / 006bb90a. Coder 4 next: cam-calm, one-key F let-go, closer camera, then carry into Fire2 (must replace WoodFireRig.Settle teleport: only moves down, pair check every 0.25 s).
+
+**Trunk e8e2f8a6** = cam-calm 1f16a88c merged (CalmBoom in bench + Fire2). Laptop NOT updated: director said 'Wait' on the laptop and on look pass 3 (pass 3 list: slate blue-grey night not purple, fog paler than silhouettes, smaller paler flakes, torch/flashlight to the side, big fire toned down). Coder 4 next: one-key F let-go, then Fire2 physics-rest sketch.
+
+**17:25 director:** visitor in the studio from 19:00 -> QUIET MODE on the home PC (no audio, no front Unity window, no real-keys/heavy runs; background work only) until he lifts it. Both coders told (queued). Laptop PC1 freed for work (Remote Control on): told to load trunk e8e2f8a6 muted and stand by for heavy/visible runs (stress measurement, look stills, bench proofs), all via the Lead. Look pass 3 running (Coder 3).
+
+**Director ~17:50 on the laptop (trunk e8e2f8a6):** "fire survival 2 perfect now" (Lead reads it as the calm camera in Fire2; CalmBoom Travel 0.68 stays). Do not change the Fire2 camera again without his word.
+
+**~18:20:** night look = step C (dial 0.513) picked by the director. Coder 3 to set the default, merge trunk into look-1, suite, send sha; then Lead merges look-1 (switch off by default, Ctrl+L). PC1 running the stress gate on 28106b2b (asked 18:10, reply pending), then back to e8e2f8a6. Cold-hurts sketch presented; waits on him: death rule + go for test scene Survival_Cold1 (Lead wants calm-day walking to hold warmth steady). Coder 3 on CUT-1 (survival/cut-1 from e8e2f8a6), quiet mode from 19:00.
+
+**~18:40:** COLD-1 approved to try (overlay only, no gauge; see cold-hurts-and-back-gauge). Coder 3 order: look-1 merge prep (night C default) -> COLD-1 -> CUT-1. Visible gate runs go to PC1 or wait for quiet mode to lift.
+
+**Trunk d69e4917** = look-1 e747f8ec merged (night look switch in Fire2, OFF by default; Ctrl+L on, Ctrl+J flashlight, Ctrl+B bounce; night dial 0.513). Laptop not on it yet (stress run in progress / pending reply). CUT-1 parked at 5bb05dc7 on survival/cut-1 (183 swings per 40 cm tree, stills 2026-12-12_cut1/, not gated by the Lead). Coder 3 on COLD-1 (survival/cold-1).
+
+**~19:05:** COLD-1 checkpoint from Coder 3: survival/cold-1 @ 8baf3f0b (carries look-1), suite 991/0, stills reports/playtest/2026-12-12_cold1/ in GE-raider, report Coder3-COLD-1.md in the notes folder. Lead viewed stage stills: frost reads strongly in both looks but looks like fog not ice; cold stage (70-45) nearly invisible; death = placeholder. Times: calm night 8 min standing / 13.5 walking to dead; blizzard ~3 min; fire without wall in blizzard dead in 7 min; sun term added for calm day. NOT merged, NOT seen in motion by the Lead. PC1 asked to load cold-1 after the stress run, run ColdGate, describe motion, leave Survival_Cold1 open for the director. Home PC in quiet mode.
+
+**~19:20:** Coder 4: one-key F let-go done on survival/hold-onekey 8e4af1b3 (G retired; in reach = soft drop, beyond = toss capped 55 J; stack 6/6 in 3 layers), NOT merged, waits for director's hand test. Lead calls sent: amber toss ghost only while F held; take ray from boom target pose; yes to build Fire2 physics-rest carry (shared RestRule, rest on snow by rule, branch from d69e4917), code only during quiet mode, visible legs later. PC1: stress run still running (500 trees ~310 ms/frame, scripts 290 ms), then loads cold-1.
+
+**~19:40:** Coder 4 pushed survival/hold-onekey b080a83c (8b: amber ghost on F hold, ray from boom target) and survival/fire2-rest 3fd0246b (physics rest in Fire2, own physics scene, snow buries wood; suite 994/0). Neither seen in Play. PC1 queue: stress -> cold-1 gate + motion read -> Fire2RestGate -> HOLDRUN -> push playtest/fire2rest-1 -> end on cold-1 with Survival_Cold1 open. Coder 4 next: survival/wood-draw (instanced wood draw calls), sketch first. Director was offered Survival_Cold1 in the GE-raider editor (home PC, reserved; Coder 3 hands off until released). Plan for his busy evening presented, no explicit yes yet; open question: when does quiet mode end.
+
+**~20:00:** director played Cold1 on the home PC: look right; feedback in cold-hurts-and-back-gauge (two separate reads, flashlight wider + pitch, ice art, uphill too slow, giant-enemy spotlight idea). Lead proposed the split; waiting for his yes. Coder 4 fixing 2 self-found bugs on fire2-rest, new shas pending -> update PC1 queue.
+
+**Guest arrived (~20:20):** strict quiet mode on the home PC, background work only, until the director lifts it. Coder 3 released on the GE-raider editor: fixes on survival/cold-1 in order: flashlight (full camera forward, cone 34), uphill toblerK 3.5->2.3 (shared asset), lighthouse one-sided fade (glare/veil later, for the spotlight-enemy scene), frost texture slot, fire light leaking through the wall (shadow plan first). Two-reads split (frost = place, body + spine bar = you) proposed, NOT approved. Art job to arrange: painted ice overlay texture (not briefed yet). Coder 4: fixing 2 bugs on fire2-rest, new shas pending -> then update PC1 queue steps C/C2.
+
+**Clock note:** PC1 reported 19:15 at this point; the Lead's times in the blocks above after ~18:40 are guesses and run 30-60 min fast. PC1 confirmed the queue (C + C2 both on wood-draw 1c0385b8); stress run on forest500_blizzard, hard cap 19:44. Coder 3: all five fixes applied on cold-1, headless suite running.
+
+**~19:45 real time:** survival/cold-1 @ 30913840 = five fixes + gate legs + Art's ice overlay (IceB default, switch IceA/Noise), headless 991/0, NOT seen in Play. survival/cut-1 @ 1cbf49d5 (992/0); Lead gated old cut stills: no visible notch, tree looks thin, next-cut line wanted -> notes sent. ICE-1 art committed on main c9376aec (ArtSource/UI/ColdOverlay/v01). Both coders standing by for PC1. PC1 queue: stress (cap 19:44) -> ColdGate on cold-1 tip -> Fire2RestGate + draw leg on wood-draw 1c0385b8 -> HOLDRUN hold-onekey b080a83c -> push playtest/fire2rest-1 -> end on cold-1 tip, Survival_Cold1 open. CUT-1 gate to add when Coder 3 sends the line.
+
+**Stress result (PC1, 19:44):** timeout at 2 h, 0 errors; pushed 436a0c32 on pc1/qa-12-06, reports/playtest/2026-12-12_stress/. ms/frame cold / burning: forest100 13.1 / 2077; forest500 310 / 49,454; bonfire50 8.4 / 10.5; blizzard about the same. 500 cold trees = scripts 290 ms + 16-21k draw calls. Bonfire fine, forest unusable. PERF-1 analysis (no build) asked from Coder 3. PC1 started step B (ColdGate on cold-1 tip).
+
+**~19:55:** Lead gated PC1's ColdGate stills (pc1/qa-12-06 @ 727b9278): wall leak FIXED; day ice good; BUG: cold_look_018_freezing (look on, IceB) = whole view flat pale teal; flashlight pool blown-out hard white disc + white bar at body; lighthouse 'at lamp' still shows nothing. Sent A-D back to Coder 3 (fix before the director plays cold-1 again), then PERF S1 (heat grid, survival/perf-1). Coder 4: survival/fire-stepcap 433b608a (max 2 fire steps/frame) + doing HashSet + dirty-only instance rebuild. PC1 on Fire2RestGate (wood-draw 1c0385b8), pushes after each step. PERF plan presented to the director; S1/S2 started on branches without his yes (told him).
+
+**~20:10:** PC1 results (all on pc1/qa-12-06): Fire2RestGate on wood-draw 1c0385b8 @ 31cfab9d: wood-draw PROVEN (2039 -> 174 draw calls, stills identical); dig/bury/packed/slope pass; crib leg NOT proven (0 pieces 'on wood', rises up to 9.3 cm, stills hidden by the body) -> sent back to Coder 4 (work on survival/fire-stepcap d3adb435 = step cap + HashSet + dirty rebuild, 1018/0). HOLDRUN on hold-onekey b080a83c @ 212a7980: PASSED, 0 wrong takes, 16a still missing; NOT merged (waits for the director's hand test, as promised). PC1 now on CUT-1 gate (cut-1 24b3c2b8), then ends on cold-1 tip. Coder 3 fixing cold stills A-D, then PERF S1.
+
+**~20:30:** PERF S1 on survival/perf-1 cd4cebd3 (heat grid, bit-for-bit same results; 500 lit trunks 8295 -> 132 ms/step headless; wake call WoodFire.Moved(piece) for Coder 4). Coder 3 adds OldPass toggle + short stress mode (~15 min) for a PC1 A/B, then lighthouse lamp glare on cold-1. cold-1 @ c5355b2f: flashlight pool soft, bounce dim fixed; TEAL SCREEN = PC1-only (Radeon laptop = director's play machine), look on, not the ice; batch probe Cold1Probe.Run + ColdGate rerun queued on PC1 after the CUT-1 gate. Plan: integration branch (perf-1 + fire-stepcap) by the Lead after both are proven.
+
+**~20:45:** PC1 CUT-1 gate on cut-1 24b3c2b8 @ 9a0ab9bd (reports/playtest/2026-12-12_pc1_cut1_24b3c2b8/): done, 0 errors; Lead viewed stills: notch rings, cut line, rounds, 84 logs all show. Thick tree 211 swings / 3.4 min (design said 183 / 3.1: ask Coder 3 why, low priority). NOT merged: waits for the director's hands + taper call. PC1 now: F1 Cold1Probe batch on cold-1 c5355b2f (teal hunt), F2 ColdGate rerun, F3 end on Survival_Cold1. Waiting on: Coder 4 crib-leg fix (fire-stepcap, after d3adb435), Coder 3 short stress mode on perf-1 then lamp glare. Quiet mode on the home PC still on (guest).
