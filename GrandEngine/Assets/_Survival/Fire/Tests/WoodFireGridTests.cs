@@ -1,0 +1,88 @@
+using System.Collections.Generic;
+using GE.Survival.Fire;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace GE.Survival.Fire.Tests
+{
+    // PERF-1: the grid heat pass and grid fire groups give the same burn as the old all-pairs passes (OldPass), and cost less
+    public class WoodFireGridTests
+    {
+        const float Dt = 0.1f;
+        static WoodPiece Lay(WoodFire f, string kind, float cm, float len, Vector3 mid, float yawDeg, float wet = 0.1f)
+        {
+            var d = Quaternion.Euler(0f, yawDeg, 0f) * Vector3.forward * (len * 0.5f); var p = f.MakeOf(kind, cm, len, wet, mid - d, mid + d); f.Pieces.Add(p); return p;
+        }
+        static void Burn(WoodPiece p, int from, int to) { for (int i = from; i < Mathf.Min(to, p.S.Length); i++) { var s = p.S[i]; s.S = SegState.Burning; s.Heat = 1f; s.Charred = true; p.S[i] = s; } }
+        // a crib (4 layers of 4 logs), a 50-piece bonfire, 20 felled trunks lying close (some crossing) lit at one end; three spots apart
+        static WoodFire Lays()
+        {
+            var f = new WoodFire(new WoodFireSettings()); var rng = new System.Random(7);
+            float R() => (float)rng.NextDouble();
+            for (int l = 0; l < 4; l++) for (int k = 0; k < 4; k++) { var p = Lay(f, "log", 11f, 0.45f, new Vector3((k - 1.5f) * 0.13f * (l % 2 == 0 ? 1f : 0f), 0.06f + 0.11f * l, (k - 1.5f) * 0.13f * (l % 2 == 0 ? 0f : 1f)), l % 2 == 0 ? 0f : 90f); if (l == 0 && k < 2) Burn(p, 0, 9); }
+            var b = new Vector3(6f, 0f, 0f); string[] kinds = { "log", "branch", "stick", "round" }; int[] counts = { 20, 15, 10, 5 }; float[] cms = { 11f, 4f, 2f, 25f }, lens = { 0.45f, 1f, 0.7f, 0.4f };
+            for (int k = 0; k < 4; k++) for (int n = 0; n < counts[k]; n++)
+                { var p = Lay(f, kinds[k], cms[k], lens[k], b + new Vector3((R() - 0.5f) * 1.2f, 0.05f + R() * 0.6f, (R() - 0.5f) * 1.2f), R() * 360f, 0.08f + R() * 0.2f); if (n < 3) Burn(p, 0, 9); }
+            var t = new Vector3(0f, 0f, 8f);
+            for (int n = 0; n < 20; n++) { var p = Lay(f, "trunk", 40f, 7f, t + new Vector3((n % 5) * 1.1f, 0.2f + (n / 10) * 0.4f, (n / 5) * 0.9f), n < 10 ? 0f : 75f + n); if (n % 4 == 0) Burn(p, 0, 4); }
+            return f;
+        }
+        static void Step(WoodFire f, int n, float windMs) { for (int k = 0; k < n; k++) f.Step(Dt, new Vector2(0.6f, 0.8f), windMs, 0f); }
+
+        [TestCase(0f), TestCase(6f)]
+        public void GridSameAsOld(float windMs)
+        {
+            var a = Lays(); var b = Lays(); a.OldPass = true; b.OldPass = false;
+            int lit = 0;
+            for (int step = 0; step < 600; step++)
+            {
+                Step(a, 1, windMs); Step(b, 1, windMs);
+                if (step % 50 != 49) continue;
+                Assert.AreEqual(a.Pieces.Count, b.Pieces.Count, $"pieces at step {step}");
+                for (int k = 0; k < a.Pieces.Count; k++)
+                {
+                    var pa = a.Pieces[k]; var pb = b.Pieces[k];
+                    for (int i = 0; i < pa.S.Length; i++)
+                    {
+                        var x = pa.S[i]; var y = pb.S[i]; string at = $"{pa.Kind} {k}/{i} step {step}";
+                        Assert.AreEqual(x.S, y.S, "state " + at); Assert.AreEqual(x.CanCatch, y.CanCatch, "can catch " + at);
+                        Assert.AreEqual(x.Heat, y.Heat, 1e-5f, "heat " + at); Assert.AreEqual(x.Kg, y.Kg, 1e-6f + 1e-5f * x.Kg0, "kg " + at);
+                        Assert.AreEqual(x.Water, y.Water, 1e-6f + 1e-5f * x.Kg0, "water " + at); Assert.AreEqual(x.Q, y.Q, 1e-5f + 1e-5f * Mathf.Abs(x.Q), "heat in " + at);
+                        if (x.S == SegState.Burning) lit++;
+                    }
+                }
+                Assert.AreEqual(a.Groups.Count, b.Groups.Count, $"fires at step {step}");
+                for (int g = 0; g < a.Groups.Count; g++) { Assert.AreEqual(a.Groups[g].Kw, b.Groups[g].Kw, 1e-3f, $"fire {g} kW at step {step}"); Assert.AreEqual(a.Groups[g].Segs, b.Groups[g].Segs, $"fire {g} segments"); }
+            }
+            Assert.Greater(lit, 100, "the lays must really burn (else the test proves nothing)");
+        }
+
+        // a piece moved far from any fire by the rig (not by the model) has its heat worked out on the next step
+        [Test]
+        public void MovedPieceWakes()
+        {
+            var f = new WoodFire(new WoodFireSettings()); var fire = Lay(f, "log", 11f, 0.45f, new Vector3(0f, 0.06f, 0f), 0f); Burn(fire, 0, 9);
+            var far = Lay(f, "log", 11f, 0.45f, new Vector3(5f, 0.06f, 0f), 0f); Step(f, 3, 0f);
+            far.A += new Vector3(-4.85f, 0f, 0f); far.B += new Vector3(-4.85f, 0f, 0f); f.Moved(far); Step(f, 1, 0f);
+            Assert.Greater(far.S[0].Q, 0f, "beside the fire after the move, heat reaches it on the next step");
+        }
+
+        // timing (batch, explicit): ms per step, old vs grid, 100 and 500 felled 40 cm x 7 m trunks on a 4 m grid, all lit / all cold
+        [Test, Explicit("timing, run on its own")]
+        public void StepCost()
+        {
+            var lines = new List<string>();
+            foreach (int n in new[] { 100, 500 })
+                foreach (bool litAll in new[] { false, true })
+                    foreach (bool old in new[] { true, false })
+                    {
+                        var f = new WoodFire(new WoodFireSettings()) { OldPass = old }; int nx = n == 100 ? 10 : 25;
+                        for (int k = 0; k < n; k++) { var p = Lay(f, "trunk", 40f, 7f, new Vector3((k % nx) * 4f, 0.2f, (k / nx) * 4f), 45f); if (litAll) Burn(p, 0, 99); }
+                        int steps = old && litAll && n == 500 ? 2 : 6; var w = new System.Diagnostics.Stopwatch();
+                        f.Step(Dt, Vector2.right, 1f); w.Start(); for (int k = 0; k < steps; k++) f.Step(Dt, Vector2.right, 1f); w.Stop();
+                        lines.Add($"STEPCOST {n} trunks {(litAll ? "lit " : "cold")} {(old ? "old " : "grid")}: {w.Elapsed.TotalMilliseconds / steps:0.00} ms a step (heat {f.PartMs[1]:0.00}, fires {f.PartMs[3]:0.00}), {f.Groups.Count} fires");
+                    }
+            Debug.Log(string.Join("\n", lines));
+        }
+    }
+}
