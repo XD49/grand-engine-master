@@ -1,0 +1,189 @@
+using System.Collections;
+using System.Collections.Generic;
+using GE.Survival.Fire;
+using GE.Survival.One;
+using GE.Survival.Snow;
+using Unity.Profiling;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace GE.Survival.FireScene.EditorTools
+{
+    // STRESS-1 (measure only, no rule changes): is a burning forest or a big bonfire cheap in Survival_Fire2?
+    // Fire2 has no standing trees and no tree view (the forest is the ForestStand model alone), so the drawing stand-in is the wood the
+    // game does draw: each tree a 40 cm x 7 m trunk of real WoodFire wood lying on a 4 m grid, all set burning at once (every segment
+    // burning, as a burning crown's dropped branch is), each its own fire with the game's own flames, smoke, sparks and lamp.
+    // Alongside it the ForestStand model with the same trees all lit, stepped every frame (its own cost).
+    //   forest 100 (10 x 10) and 500 (25 x 20): the camera inside the stand and 8 m outside its edge; before = the same trunks cold
+    //   bonfire: 50 pieces in one pile, the camera 3 m away looking down into it; before = the same pile cold
+    //   each at night, calm and then a blizzard. 120 real frames each: frame, main thread, render thread, draw calls, the wood step,
+    //   the stand's tick, lights on, particles alive.
+    //   unity command --project-path . script eval "GE.Survival.FireScene.EditorTools.StressGate.Run(); 1"
+    public static class StressGate
+    {
+        const string Dir = "../reports/playtest/2026-12-12_stress/";
+        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running; static double t0; static int errors;
+        static readonly List<string> results = new List<string>(); static string still; static Grabber grab;
+        static OneRig O => Object.FindAnyObjectByType<OneRig>();
+        static WoodFireRig R => Object.FindAnyObjectByType<WoodFireRig>();
+
+        [MenuItem("Survival/STRESS gate (forest + bonfire frame time)")]
+        public static void Run()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogError("STRESSGATE: stop Play first"); return; }
+            running = true; errors = 0; results.Clear(); still = null;
+            System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, "*.png")) System.IO.File.Delete(f);
+            Application.logMessageReceived += OnLog;
+            EditorSceneManager.OpenScene("Assets/_Survival/Scenes/Survival_Fire2.unity");
+            jobs.Clear(); jobs.Push(Gate()); t0 = EditorApplication.timeSinceStartup;
+            EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+        }
+        static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception) { errors++; if (errors < 4) results.Add("error: " + msg); } }
+        static void Log(string s) { results.Add(s); Debug.Log("STRESSGATE " + s); }
+        static void Done(string why)
+        {
+            running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureDeltaTime = 0f;
+            foreach (var r in recs) r.Dispose(); recs.Clear();
+            Debug.Log($"STRESSGATE done ({why}), errors {errors}\n" + string.Join("\n", results));
+            EditorApplication.isPlaying = false;
+        }
+        static void Step()
+        {
+            if (!running) return;
+            if (EditorApplication.timeSinceStartup - t0 > 2400) { Done("timeout"); return; }
+            if (!EditorApplication.isPlaying) return;
+            try { while (jobs.Count > 0) { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) { jobs.Push(inner); continue; } break; } jobs.Pop(); } if (jobs.Count == 0) Done("done"); }
+            catch (System.Exception e) { Log("exception: " + e); Done("exception"); }
+        }
+
+        static float night; static WoodFireRig rig; static ForestStand stand;
+        // every frame: the night held, and the stand model stepped beside the real wood (its cost is read off its own clock)
+        static void Keep()
+        {
+            var o = O; if (o && o.Clock != null) o.Clock.Set(night);
+            if (stand != null && rig) { standFrames++; stand.Step(Time.deltaTime, o.Snow.WindToward, rig.WindMs, rig.FallCmH); if (stand.TickMs > 0) { standMsSum += stand.TickMs; standTicks++; stand.TickMs = 0; } }
+        }
+        static double standMsSum; static int standTicks, standFrames;
+        static IEnumerator Frames(int n) { int f = Time.frameCount + n; while (Time.frameCount < f) { Keep(); yield return null; } }
+        static IEnumerator SceneSeconds(float s) { float till = rig.SceneS + s; Time.captureDeltaTime = 0.2f; while (rig.SceneS < till) { Keep(); yield return null; } Time.captureDeltaTime = 1f / 30f; }
+
+        static IEnumerator Gate()
+        {
+            float give = Time.realtimeSinceStartup + 120f; while ((!O || !O.Ready || !R || !R.Ready) && Time.realtimeSinceStartup < give) yield return null;
+            var o = O; rig = R; if (!o || !o.Ready || !rig || !rig.Ready) { Log("scene not ready"); yield break; }
+            if (!grab) grab = rig.gameObject.AddComponent<Grabber>();
+            var ds = o.DaySettings.clock; night = DayClock.DayS(ds) + DayClock.NightS(ds) * 0.5f;
+            var gd = o.Valley.Ground; Log($"ground {gd.SizeX:0} x {gd.SizeZ:0} m; this PC, the editor, a 1280 x 720 game view");
+            foreach (var w in new[] { WeatherKind.Calm, WeatherKind.Blizzard })
+            {
+                yield return Forest(w, 10, 10);
+                yield return Forest(w, 25, 20);
+                yield return Bonfire(w);
+            }
+            rig.Setup(); stand = null;
+        }
+
+        static void Weather(WeatherKind w) { var o = O; o.Snow.SetWeatherNow(w); o.Snow.Weather.WindAdd = 0f; }
+        static Vector3 Ground(Vector3 at) { at.y = O.Valley.Ground.SurfaceHeight(at.x, at.z); return at; }
+        static void SetBurning(WoodPiece p) { for (int k = 0; k < p.S.Length; k++) { var s = p.S[k]; s.S = SegState.Burning; s.Heat = 1f; s.Charred = true; p.S[k] = s; } }
+
+        static IEnumerator Forest(WeatherKind w, int nx, int nz)
+        {
+            rig.Setup(); Weather(w); stand = null; yield return Frames(5);
+            var o = O; var gd = o.Valley.Ground; var mid = new Vector3(gd.Origin.x + gd.SizeX * 0.5f, 0f, gd.Origin.y + gd.SizeZ * 0.5f);
+            var x0 = mid - new Vector3((nx - 1) * 2f, 0f, (nz - 1) * 2f); var trunks = new List<WoodPiece>(); var f = new ForestStand(rig.W.Set, null, 5);
+            for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
+            {
+                var at = x0 + new Vector3(i * 4f, 0f, j * 4f); if (!gd.Contains(at.x, at.z)) continue; at = Ground(at);
+                var dir = Quaternion.Euler(0f, 30f + 47f * (i + j * nx), 0f) * Vector3.forward;
+                var p = rig.W.MakeOf("trunk", 40f, 7f, 0.1f, at - dir * 3.5f, at + dir * 3.5f); rig.W.Pieces.Add(p); rig.PlaceAt(p, at, dir); trunks.Add(p);
+                f.Add(at, 0.4f, 7f);
+            }
+            string tag = $"forest{nx * nz}_{w.ToString().ToLower()}";
+            Log($"{tag}: {trunks.Count} trunks of 40 cm x 7 m ({trunks[0].S.Length} segments each) on a 4 m grid, {o.Snow.Weather.WindMs:0} m/s");
+            // the views: inside (between rows, looking along +x), and 8 m outside the -x edge looking in
+            var inside = Ground(mid + new Vector3(2f, 0f, 2f)); var edge = Ground(new Vector3(x0.x - 8f, 0f, mid.z + 2f));
+            yield return View(tag + "_inside_cold", inside, 90f, 6f);
+            yield return View(tag + "_edge_cold", edge, 90f, 4f);
+            foreach (var p in trunks) SetBurning(p);
+            stand = f; for (int i = 0; i < f.Trees.Count; i++) f.Light(i);
+            yield return SceneSeconds(20f);
+            yield return View(tag + "_inside_burning", inside, 90f, 6f);
+            yield return View(tag + "_edge_burning", edge, 90f, 4f);
+            stand = null;
+        }
+
+        static IEnumerator Bonfire(WeatherKind w)
+        {
+            rig.Setup(); Weather(w); stand = null; yield return Frames(5);
+            var at = Ground(rig.CampAt + (rig.CampAt - rig.StoreAt).normalized * 4f); var pile = new List<WoodPiece>(); var rng = new System.Random(7);
+            var mix = new[] { ("log", 20), ("branch", 15), ("stick", 10), ("round", 5) };
+            foreach (var (kind, n) in mix) for (int k = 0; k < n; k++)
+            {
+                float len = 0.5f; foreach (var x in WoodFire.Kinds) if (x.kind == kind) len = x.len;
+                var off = new Vector3((float)rng.NextDouble() - 0.5f, 0f, (float)rng.NextDouble() - 0.5f) * 0.9f; var dir = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f) * Vector3.forward;
+                var p = rig.W.Make(kind, 0.1f, at - dir * len * 0.5f, at + dir * len * 0.5f); rig.W.Pieces.Add(p); rig.PlaceAt(p, at + off, dir); pile.Add(p);
+            }
+            string tag = $"bonfire50_{w.ToString().ToLower()}";
+            Log($"{tag}: {pile.Count} pieces (20 logs, 15 branches, 10 sticks, 5 rounds) in one pile, {O.Snow.Weather.WindMs:0} m/s");
+            var from = Ground(at - (rig.CampAt - rig.StoreAt).normalized * 3f); var d = at - from; float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            yield return View(tag + "_cold", from, yaw, 30f);
+            foreach (var p in pile) SetBurning(p);
+            yield return SceneSeconds(20f);
+            yield return View(tag + "_burning", from, yaw, 30f);
+        }
+
+        static IEnumerator View(string name, Vector3 from, float yaw, float pitch)
+        {
+            var o = O; var v = o.Valley; o.Move.Place(from, yaw); v.Camera.Yaw = yaw; v.Camera.Pitch = pitch;
+            yield return Frames(30); yield return Measure(name); yield return Shot(name);
+        }
+
+        static readonly List<ProfilerRecorder> recs = new List<ProfilerRecorder>();
+        static readonly string[] recNames = { "CPU Main Thread Frame Time", "CPU Render Thread Frame Time", "Draw Calls Count", "SetPass Calls Count", "PreLateUpdate.ParticleSystemBeginUpdateAll", "PostLateUpdate.ParticleSystemEndUpdateAll", "Update.ScriptRunBehaviourUpdate", "PostLateUpdate.FinishFrameRendering" };
+        static IEnumerator Measure(string name)
+        {
+            if (recs.Count == 0)
+            {
+                recs.Add(ProfilerRecorder.StartNew(ProfilerCategory.Internal, recNames[0], 8));
+                recs.Add(ProfilerRecorder.StartNew(ProfilerCategory.Internal, recNames[1], 8));
+                recs.Add(ProfilerRecorder.StartNew(ProfilerCategory.Render, recNames[2], 8));
+                recs.Add(ProfilerRecorder.StartNew(ProfilerCategory.Render, recNames[3], 8));
+                for (int i = 4; i < recNames.Length; i++) recs.Add(ProfilerRecorder.StartNew(ProfilerCategory.Internal, recNames[i], 8));
+            }
+            Time.captureDeltaTime = 0f; yield return Frames(10);
+            standMsSum = 0; standTicks = standFrames = 0; double wood = 0; int woodN = 0;
+            const int N = 120; var sums = new double[recs.Count]; var got = new int[recs.Count]; var dts = new List<double>(); double last = Time.realtimeSinceStartupAsDouble;
+            for (int k = 0; k < N; k++)
+            {
+                Keep(); yield return null; double now = Time.realtimeSinceStartupAsDouble; dts.Add((now - last) * 1000.0); last = now;
+                wood += rig.StepMs; woodN++;
+                for (int i = 0; i < recs.Count; i++) if (recs[i].Valid && recs[i].Count > 0) { sums[i] += recs[i].LastValue; got[i]++; }
+            }
+            dts.Sort(); double avg = 0; foreach (var dd in dts) avg += dd; avg /= dts.Count;
+            string R(int i, double scale, string fmt) => got[i] > 0 ? (sums[i] / got[i] * scale).ToString(fmt) : "n/a";
+            int lights = 0; foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.isActiveAndEnabled && l.enabled && l.type != LightType.Directional) lights++;
+            int systems = 0, particles = 0; foreach (var ps in Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)) if (ps.isPlaying || ps.particleCount > 0) { systems++; particles += ps.particleCount; }
+            int fires = 0; float kw = 0f; foreach (var g in rig.W.Groups) if (!g.Held && g.Kw > 0f) { fires++; kw += g.Kw; }
+            Log($"time {name}: frame {avg:0.00} ms (p50 {dts[dts.Count / 2]:0.00}, p95 {dts[(int)(dts.Count * 0.95)]:0.00}) | main {R(0, 1e-6, "0.00")} render thread {R(1, 1e-6, "0.00")} ms | draw calls {R(2, 1, "0")} setpass {R(3, 1, "0")}" +
+                $" | particles begin+end {R(4, 1e-6, "0.00")}+{R(5, 1e-6, "0.00")} ms, scripts Update {R(6, 1e-6, "0.00")} ms, finish rendering {R(7, 1e-6, "0.00")} ms" +
+                $" | wood step {wood / Mathf.Max(1, woodN):0.000} ms a frame (step worst {rig.CostWorstMs:0.00}), stand tick {(standTicks > 0 ? standMsSum / standTicks : 0):0.000} ms x {standTicks} ticks in {standFrames} frames" +
+                $" | fires {fires} ({kw:0} kW), lights {lights}, particle systems {systems} ({particles} particles), pieces {rig.W.Pieces.Count}");
+            Time.captureDeltaTime = 1f / 30f;
+        }
+
+        static IEnumerator Shot(string name) { still = name; while (still != null) { Keep(); yield return null; } }
+        static void EndOfFrame()
+        {
+            if (!running || still == null || !Application.isPlaying) return;
+            var shot = ScreenCapture.CaptureScreenshotAsTexture(); if (!shot) return;
+            System.IO.File.WriteAllBytes(Dir + still + ".png", shot.EncodeToPNG()); Object.DestroyImmediate(shot); still = null;
+        }
+        public sealed class Grabber : MonoBehaviour
+        {
+            void OnEnable() => StartCoroutine(Loop());
+            IEnumerator Loop() { var w = new WaitForEndOfFrame(); while (true) { yield return w; EndOfFrame(); } }
+        }
+    }
+}
