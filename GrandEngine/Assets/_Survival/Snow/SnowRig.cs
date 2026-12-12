@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GE.Survival.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -271,13 +272,17 @@ namespace GE.Survival.Snow
         // 0..1: how much of the wind is blocked upwind of a body standing here (rays against the ground and the wall)
         // FIRESHELTER: the one-point form is the FIRE's (its only caller): rays at campfire height, so a knee-high wall shelters it.
         public float ShelterAt(Vector3 fireGround) => FireShelterAt(fireGround);
-        public float FireShelterAt(Vector3 fireGround) => Rays(settings.felt, bound, fireGround, WindToward, settings.felt.fireRayLowM, settings.felt.fireRayHighM, WallCollider);
+        public float FireShelterAt(Vector3 fireGround) => Rays(settings.felt, bound, fireGround, WindToward, settings.felt.fireRayLowM, settings.felt.fireRayHighM, WallCollider, ExtraWalls);
         // a body: rays at its knee and chest (x tall = its height / 1.8 m), as the felt cold has always read them
-        public float ShelterAt(Vector3 feet, float tall) => Rays(settings.felt, bound, feet, WindToward, settings.felt.bodyRayLowM * tall, settings.felt.bodyRayHighM * tall, WallCollider);
+        public float ShelterAt(Vector3 feet, float tall) => Rays(settings.felt, bound, feet, WindToward, settings.felt.bodyRayLowM * tall, settings.felt.bodyRayHighM * tall, WallCollider, ExtraWalls);
+        // LEAN-TO 1 (Coder 4, the Lead's OK 12-13): more walls the shelter rays meet (a built lean-to's back wall); the owner adds
+        // and removes its own colliders
+        public readonly List<Collider> ExtraWalls = new List<Collider>();
 
         // the shelter rule (pure; tested): a fan of rays upwind at two heights; a ray that meets the ground (snow) or the wall
         // close by shelters more; the high ray counts fully, the low one 0.6
-        public static float Rays(FeltSettings f, GroundData g, Vector3 at, Vector2 windToward, float lowH, float highH, Collider wall)
+        public static float Rays(FeltSettings f, GroundData g, Vector3 at, Vector2 windToward, float lowH, float highH, Collider wall) => Rays(f, g, at, windToward, lowH, highH, wall, null);
+        public static float Rays(FeltSettings f, GroundData g, Vector3 at, Vector2 windToward, float lowH, float highH, Collider wall, List<Collider> extra)
         {
             if (g == null) return 0f;
             var back = new Vector3(-windToward.x, 0f, -windToward.y); float sum = 0f; int n = Mathf.Max(1, f.rays);
@@ -295,6 +300,7 @@ namespace GE.Survival.Snow
                         if (g.SurfaceHeight(q.x, q.z) > q.y) { hit = d; break; }
                     }
                     if (wall && wall.Raycast(new Ray(o, dir), out var rh, f.rayReach) && (hit < 0f || rh.distance < hit)) hit = rh.distance;
+                    if (extra != null) foreach (var x in extra) if (x && x.enabled && x.Raycast(new Ray(o, dir), out var rx, f.rayReach) && (hit < 0f || rx.distance < hit)) hit = rx.distance;
                     if (hit >= 0f) best = Mathf.Max(best, Mathf.Sqrt(1f - hit / f.rayReach) * (hi == 1 ? 1f : 0.6f));
                 }
                 sum += best;

@@ -100,7 +100,10 @@ namespace GE.Survival.FireScene.EditorTools
         // the wind behind the lean-to's back wall as the drifting snow sees it: the drift grid's shelter at three points across, 1 m
         // downwind of the wall's line (the wind that carries snow there = open wind x (1 - shelter)); and the body's felt shelter
         // (the cold's rays) at the middle one
-        static (float shelter, float windMs, float felt, int cells) Lee(LeanTo lt)
+        // the Lead 12-13: the felt shelter at 1 m and 2 m downwind, and 1 m upwind of the wall (the side the wind meets) for contrast;
+        // wallCell: the wall's own drift cell is blocked
+        struct LeeRead { public float shelter, windMs, felt, felt2, feltUp; public int cells; public bool wallCell; public override string ToString() => $"snow shelter {shelter:0.00}, snow wind {windMs:0.0} m/s, felt 1 m {felt:0.00}, 2 m {felt2:0.00}, upwind {feltUp:0.00}"; }
+        static LeeRead Lee(LeanTo lt)
         {
             var snow = O.Snow; var f = snow.Field; var d = f.Drift; var g = f.Data; float sum = 0f; int n = 0;
             var tw = snow.WindToward; var down = new Vector3(tw.x, 0f, tw.y).normalized;
@@ -110,8 +113,11 @@ namespace GE.Survival.FireScene.EditorTools
                 int lx = Mathf.FloorToInt(((p.x - g.Origin.x) / g.Cell + 0.5f) / f.K), lz = Mathf.FloorToInt(((p.z - g.Origin.y) / g.Cell + 0.5f) / f.K);
                 if (!f.InWindow(lx, lz)) continue; int k = d.Index(lx - f.WinX0, lz - f.WinZ0); if (d.Blocked[k]) continue; sum += d.Shelter[k]; n++;
             }
-            float sh = n > 0 ? sum / n : 0f; var mid = lt.WallCentre + down * 1.0f; mid.y = O.Valley.Ground.SurfaceHeight(mid.x, mid.z);
-            return (sh, snow.Weather.WindMs * (1f - sh), snow.ShelterAt(mid, 1f), n);
+            float sh = n > 0 ? sum / n : 0f;
+            float Felt(float m) { var q = lt.WallCentre + down * m; q.y = O.Valley.Ground.SurfaceHeight(q.x, q.z); return snow.ShelterAt(q, 1f); }
+            var wc = lt.WallCentre; int wx = Mathf.FloorToInt(((wc.x - g.Origin.x) / g.Cell + 0.5f) / f.K), wz = Mathf.FloorToInt(((wc.z - g.Origin.y) / g.Cell + 0.5f) / f.K);
+            bool wb = f.InWindow(wx, wz) && d.Blocked[d.Index(wx - f.WinX0, wz - f.WinZ0)];
+            return new LeeRead { shelter = sh, windMs = snow.Weather.WindMs * (1f - sh), felt = Felt(1f), felt2 = Felt(2f), feltUp = Felt(-1f), cells = n, wallCell = wb };
         }
         static Slot SlotOf(LeanTo lt, SlotRole r, int n) { foreach (var s in lt.Slots) if (s.Role == r && n-- == 0) return s; return null; }
         static WoodPiece PieceIn(Slot s) => (build.Hands as WoodFireHands).Piece(s.Piece);
@@ -132,7 +138,12 @@ namespace GE.Survival.FireScene.EditorTools
             var me = o.Valley.Player.transform; var fwd = me.forward; fwd.y = 0f; fwd.Normalize();
             // its back to the wind (as one builds it), so the back wall stands across the wind
             var tw0 = o.Snow.WindToward; var at = me.position - fwd * 3.2f; float yaw = Mathf.Atan2(-tw0.x, -tw0.y) * Mathf.Rad2Deg;
+            build.PlaceGhost(at, yaw); yield return Frames(3);
+            Log($"wind on the ghost while placing: {build.WindShown} streak rods (3 streaks, each with a two-rod head)");
+            Expect(build.WindShown == 9, "while placing, the wind shows on the ground under the ghost");
+            yield return Shot("00_placing_wind");
             build.PlaceGhost(at, yaw); var lt = build.PlacePreview(); yield return Frames(3);
+            Expect(build.WindShown == 0, "placed: the wind streaks go");
             var side = Vector3.Cross(Vector3.up, lt.Back);
             camLook = lt.Origin + Vector3.up * 0.9f + lt.Back * 0.5f; camAt = lt.Origin - lt.Back * 3.6f + side * 2.2f + Vector3.up * 1.7f; SideCam(true);
             int rods0 = build.RodsShown;
@@ -201,17 +212,30 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"poles: a 3 cm one {whyThin} (in {thinPole}); in {polesIn} of {LeanTo.PoleN}, each at its slot within {poleOff * 1000f:0} mm, slope {slopeDeg:0} deg; cover offered at 2 poles {coverAt2}, at 3 {coverAt3}; wall at 3 {wallAt3}, at 4 {wallAt4}; rods shown {build.RodsShown}");
             Expect(!thinPole && whyThin == LeanTo.Why.TooThin && polesIn == LeanTo.PoleN && poleOff < 0.002f && !coverAt2 && coverAt3 && !wallAt3 && wallAt4 && build.RodsShown == 12,
                 "six poles in, leaning from the ground over the ridge; the cover offered from the third, the wall on from the fourth");
-            yield return Frames(2); yield return Shot("07_poles");
+            yield return Frames(2); yield return Seconds(3f); var leeP = Lee(lt);
+            Log($"poles only (wall {lt.WallTopNow:0.00} m, {lt.Closed * 100f:0}% closed): {leeP}");
+            yield return Shot("07_poles");
 
             // the cover: twelve 1.2 m x 3 cm branches, trimmed to 1.0
-            int coverIn = 0; for (int k = 0; k < LeanTo.CoverRows * LeanTo.CoverPerRow; k++) { Give(3f, 1.2f); if (build.TryFill(lt, SlotOf(lt, SlotRole.Cover, k))) coverIn++; }
+            int coverIn = 0; LeeRead leeH = default; float halfClosed = 0f;
+            for (int k = 0; k < LeanTo.CoverRows * LeanTo.CoverPerRow; k++)
+            {
+                Give(3f, 1.2f); if (build.TryFill(lt, SlotOf(lt, SlotRole.Cover, k))) coverIn++;
+                if (k == 5) { yield return Frames(2); yield return Seconds(3f); leeH = Lee(lt); halfClosed = lt.Closed; }
+            }
             yield return Frames(2);
             Log($"cover: in {coverIn} of {LeanTo.CoverRows * LeanTo.CoverPerRow}; done {lt.Done}; rods shown {build.RodsShown}; fills {build.Fills}, refusals {build.Refusals}; wood pieces in the world {rig.W.Pieces.Count}");
             Expect(coverIn == 12 && lt.Done && build.RodsShown == 0, "the cover in: the lean-to is whole, no rods left");
             yield return Seconds(3f); var lee1 = Lee(lt);
             var tw = o.Snow.WindToward; float windVsBack = Vector3.Angle(new Vector3(tw.x, 0f, tw.y), -lt.Back);
-            Log($"the wall: set {build.WallsSet} (from the fourth pole); open wind {o.Snow.Weather.WindMs:0.0} m/s, blowing {windVsBack:0} deg off back-to-front; 1 m downwind of the wall ({lee1.cells} drift cells): snow shelter {lee0.shelter:0.00} -> {lee1.shelter:0.00}, the wind that carries snow there {lee0.windMs:0.0} -> {lee1.windMs:0.0} m/s; the body's felt shelter there {lee0.felt:0.00} -> {lee1.felt:0.00} (the cold reads one test wall only)");
-            Expect(build.WallsSet == 1 && lee1.cells == 3 && windVsBack < 10f && lee1.shelter > lee0.shelter + 0.3f, "the back wall shelters the snow behind it (drift shelter up by more than 0.3)");
+            Log($"the wall: open wind {o.Snow.Weather.WindMs:0.0} m/s, blowing {windVsBack:0} deg off back-to-front; 1 m downwind of the wall ({lee1.cells} drift cells): snow shelter {lee0.shelter:0.00} -> {lee1.shelter:0.00}, the wind that carries snow there {lee0.windMs:0.0} -> {lee1.windMs:0.0} m/s; the body's felt shelter there {lee0.felt:0.00} -> {lee1.felt:0.00}");
+            Log($"   no wall: {lee0}");
+            Log($"   poles only ({LeanTo.PolesOnlyShare * 100f:0}% closed): {leeP}");
+            Log($"   half the cover ({halfClosed * 100f:0}% closed): {leeH}");
+            Log($"   full cover (wall {lt.WallTopNow:0.00} m, {lt.Closed * 100f:0}%): {lee1}; walls set {build.WallsSet}, taken away {build.WallsRemoved}");
+            Expect(lee1.cells == 3 && windVsBack < 10f && lee1.shelter > lee0.shelter + 0.3f, "the back wall shelters the snow behind it (drift shelter up by more than 0.3)");
+            Expect(leeP.shelter < lee1.shelter - 0.2f && leeP.felt <= leeH.felt && leeH.felt <= lee1.felt && lee1.felt > lee0.felt + 0.1f && lee1.feltUp < lee1.felt,
+                "the shelter follows what is there: poles only small, the full cover the most; the felt cold reads the wall too");
             yield return Shot("08_whole_front");
             camAt = lt.Origin + lt.Back * 4.2f + side * 1.8f + Vector3.up * 1.6f; yield return Frames(2); yield return Shot("09_whole_back");
             camAt = lt.Origin - lt.Back * 3.6f + side * 2.2f + Vector3.up * 1.7f;
@@ -241,6 +265,9 @@ namespace GE.Survival.FireScene.EditorTools
             Expect(through > 0f && burnSlot.Open && !bp.Fixed && (!rig.W.Pieces.Contains(bp) || bpUp < 0.4f) && fixedOut == 0 && lt.Unsupported().Count == 0,
                 "a pole burns through: its slot opens and it comes down; whatever else burnt through came down too; nothing left hanging");
             yield return Shot("11_pole_burnt_through");
+            yield return Seconds(2f); var leeB = Lee(lt);
+            Log($"   after the burn ({lt.Filled(SlotRole.Pole)} poles, {lt.Filled(SlotRole.Cover)} cover, wall {lt.WallTopNow:0.00} m, {lt.Closed * 100f:0}%): {leeB}; walls set {build.WallsSet}, taken away {build.WallsRemoved}, left standing alone {build.WallsLeft}");
+            Expect(build.WallsLeft == 0 && leeB.felt <= lee1.felt && (lt.WallOn || !leeB.wallCell), "after the burn the wall is as high as what is left, or gone");
             // (whatever else burns from here on is the fire's business; the post-out leg below takes the rest down)
 
             // a post out (as if burnt): everything it held comes down as loose wood at rest, no launch
@@ -257,6 +284,10 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"a post out: ridge slot open {ridge.Open}, ridge fixed {rp.Fixed}, ridge at y {rp.Mid.y:0.00} (ground {o.Valley.Ground.SurfaceHeight(rp.Mid.x, rp.Mid.z):0.00}); collapsed in all {build.Collapsed}; still held by rule {stillFixed} (the other post); highest loose wood end {high:0.00} m up; fastest piece over 3 s {fast:0.00} m/s ({who})");
             Expect(ridge.Open && !rp.Fixed && stillFixed == 1 && high < 0.6f && fast < 2f, "a post out: the ridge, the poles and the cover come down as loose wood on the ground, nothing launched");
             yield return Shot("06_post_out_ridge_down");
+            yield return Seconds(2f); var leeX = Lee(lt);
+            Log($"   a post out, the wall taken away: {leeX}; wall cell blocked {leeX.wallCell}; walls set {build.WallsSet}, taken away {build.WallsRemoved}, left standing alone {build.WallsLeft}; the felt wall boxes {o.Snow.ExtraWalls.Count}");
+            Expect(!lt.WallOn && !lt.WallPlaced && !leeX.wallCell && build.WallsLeft == 0 && o.Snow.ExtraWalls.Count == 0 && Mathf.Abs(leeX.felt - lee0.felt) < 0.05f,
+                "the lean-to down: its wall is gone from the snow and the felt cold (as before it was built)");
         }
     }
 }

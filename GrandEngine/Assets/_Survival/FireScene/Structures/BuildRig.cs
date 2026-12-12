@@ -75,23 +75,33 @@ namespace GE.Survival.FireScene.Build
             Show();
         }
         // LEAN-TO 1: from the fourth pole the back wall stops the drifting snow and the wind behind it (SnowField.SetWall, as the
-        // test wall does; the snow's shelter reads it). The snow side has no way to take a wall away yet: a wall stays when its
-        // lean-to falls (WallsLeft counts those)
-        public int WallsSet, WallsLeft;
+        // test wall does; the snow's shelter reads it) and the felt cold's rays meet it (a trigger box in SnowRig.ExtraWalls).
+        // Its height is the share closed (LeanTo.Closed); a change of height is the wall taken away and set again. It goes when
+        // the lean-to drops below the pole count, loses a post or the ridge, or burns
+        public int WallsSet, WallsRemoved, WallsLeft;
+        readonly Dictionary<LeanTo, BoxCollider> felt = new Dictionary<LeanTo, BoxCollider>();
         void Walls()
         {
-            var field = one && one.Snow ? one.Snow.Field : null; if (field == null) return;
+            var snow = one ? one.Snow : null; var field = snow ? snow.Field : null; if (field == null) return;
             foreach (var lt in Built)
             {
-                if (lt.WallOn && !lt.WallPlaced)
+                float closed = lt.Closed, top = LeanTo.WallTop * closed;
+                if (Mathf.Abs(top - lt.WallTopNow) < 1e-3f) continue;
+                if (lt.WallPlaced) { field.RemoveWall(lt.WallId); lt.WallPlaced = false; WallsRemoved++; }
+                felt.TryGetValue(lt, out var box); lt.WallTopNow = top;
+                if (top <= 0f) { if (box) { snow.ExtraWalls.Remove(box); Destroy(box.gameObject); felt.Remove(lt); } continue; }
+                var c = lt.WallCentre; c.y = Ground(c.x, c.z);
+                if (closed >= LeanTo.DriftFromShare) { lt.WallId = field.SetWall(c, lt.YawDeg, LeanTo.WallLen, LeanTo.WallThick, c.y + top); lt.WallPlaced = true; WallsSet++; }
+                if (!box)
                 {
-                    var c = lt.WallCentre; c.y = Ground(c.x, c.z);
-                    field.SetWall(c, lt.YawDeg, LeanTo.WallLen, LeanTo.WallThick, c.y + LeanTo.WallTop); lt.WallPlaced = true; WallsSet++;
+                    var go = new GameObject("lean-to wind wall"); go.transform.SetParent(root, false);
+                    box = go.AddComponent<BoxCollider>(); box.isTrigger = true; felt[lt] = box; snow.ExtraWalls.Add(box);
                 }
-                else if (!lt.WallOn && lt.WallPlaced && !wallLeft.Contains(lt)) { wallLeft.Add(lt); WallsLeft++; }
+                box.transform.SetPositionAndRotation(c + Vector3.up * (top * 0.5f), Quaternion.Euler(0f, lt.YawDeg, 0f));
+                box.size = new Vector3(LeanTo.WallLen, top, LeanTo.WallThick);
             }
+            WallsLeft = 0; foreach (var lt in Built) if (lt.WallPlaced && !lt.WallOn) WallsLeft++;
         }
-        readonly List<LeanTo> wallLeft = new List<LeanTo>();
         void LateUpdate() { if (Hands is WoodFireHands h) h.EndFrame(); }
 
         float Ground(float x, float z) => one.Valley.Ground.SurfaceHeight(x, z);
@@ -194,6 +204,39 @@ namespace GE.Survival.FireScene.Build
                 Rod(s, c);
             }
             for (int k = used; k < pool.Count; k++) if (pool[k].enabled) pool[k].enabled = false;
+            Wind();
+        }
+        // the Lead 12-13: while placing, the wind on the ground under the ghost (no text): three streaks coming in from upwind, each
+        // with an arrow head pointing downwind, so the player can turn the back to the wind
+        readonly List<MeshRenderer> windPool = new List<MeshRenderer>(); int windUsed;
+        public int WindShown => windUsed;
+        void Wind()
+        {
+            windUsed = 0;
+            var snow = one ? one.Snow : null;
+            if (Preview != null && snow != null && snow.WindToward.sqrMagnitude > 1e-4f)
+            {
+                var down = new Vector3(snow.WindToward.x, 0f, snow.WindToward.y).normalized; var across = new Vector3(down.z, 0f, -down.x);
+                foreach (float x in new[] { -0.8f, 0f, 0.8f })
+                {
+                    var a = Preview.Origin + across * x - down * 2.4f; var b = Preview.Origin + across * x - down * 1.0f;
+                    WindRod(a, b); WindRod(b, b - down * 0.3f + across * 0.17f); WindRod(b, b - down * 0.3f - across * 0.17f);
+                }
+            }
+            for (int k = windUsed; k < windPool.Count; k++) if (windPool[k].enabled) windPool[k].enabled = false;
+        }
+        void WindRod(Vector3 a, Vector3 b)
+        {
+            a.y = Ground(a.x, a.z) + 0.03f; b.y = Ground(b.x, b.z) + 0.03f;
+            if (windUsed == windPool.Count)
+            {
+                var go = new GameObject("wind"); go.transform.SetParent(root, false);
+                go.AddComponent<MeshFilter>().sharedMesh = cyl; var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = ghostMat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false; windPool.Add(mr);
+            }
+            var r = windPool[windUsed++]; r.enabled = true; var t = r.transform; var ax = b - a;
+            t.SetPositionAndRotation((a + b) * 0.5f, Quaternion.FromToRotation(Vector3.up, ax)); t.localScale = new Vector3(minRodM, ax.magnitude * 0.5f, minRodM);
+            mpb.SetColor(TintId, Idle); r.SetPropertyBlock(mpb);
         }
         public int RodsShown => used;
         void Rod(Slot s, Color c)

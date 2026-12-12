@@ -101,7 +101,14 @@ namespace GE.Survival.FireScene.Build
         // the back wall as the snow and the wind see it (the brief: wind only, ~2.5 x 1.2 m): a line across under the poles' slope
         public const float WallLen = 2.5f, WallTop = 1.2f, WallThick = 0.3f, WallBackM = 0.65f;
         public Vector3 WallCentre => Origin + Back * WallBackM;
-        public bool WallPlaced;
+        public bool WallPlaced; public int WallId; public float WallTopNow;
+        // the Lead 12-13: the shelter follows what is there. The wall's height is the share closed: poles only (an open lattice,
+        // 6 x 4 cm across 2.5 m) PolesOnlyShare, every cover piece adds its part up to the whole 1.2 m. A lower wall shelters less
+        // for the snow (the drift's angle to the wall's top) and for the felt cold (fewer rays meet it)
+        // Drifting snow goes through a lattice: the snow sees the wall only from DriftFromShare closed (snow fences work at about
+        // half open), from the sixth cover piece
+        public const float PolesOnlyShare = 0.15f, DriftFromShare = 0.5f;
+        public float Closed => !WallOn ? 0f : PolesOnlyShare + (1f - PolesOnlyShare) * Filled(SlotRole.Cover) / Mathf.Max(1, Count(SlotRole.Cover));
         public bool WallOn => Filled(SlotRole.Post) == 2 && Filled(SlotRole.Ridge) == 1 && Filled(SlotRole.Pole) >= WallFromPoles;
 
         // the order rule: posts first, the ridge on both posts, poles on the ridge, the cover from CoverFromPoles poles
