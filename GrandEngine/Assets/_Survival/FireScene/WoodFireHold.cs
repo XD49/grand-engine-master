@@ -29,12 +29,16 @@ namespace GE.Survival.FireScene
 
         void MakeHold()
         {
-            Hold = gameObject.AddComponent<HoldRig>(); Hold.Bench = false; Hold.InputOn = false; Hold.EditorSet(one);
+            Hold = gameObject.AddComponent<HoldRig>(); Hold.Bench = false; Hold.InputOn = false; Hold.EditorSet(one); Hold.CrosshairOf = () => AimPoint;
         }
 
         // light, cold, not a log / round / trunk: may go in the arms with others
-        // with a piece in the hand, F takes another only when the crosshair is on it (aimed at a gap or the ground: F sets down)
-        public bool StackAimed => Live != null && Aimed != null && AimedDirect && CanTake(Aimed, out _);
+        // with a piece in the hand, F takes another whenever the label names a light, unlit piece (else F sets down at the ghost)
+        // (the Lead's pick 2: the piece the label names; a log or a burning piece named: F sets down onto it, the ghost shows where)
+        // (StackDirectOnly: only a direct hit takes into the armful, else a lay of light pieces could never be built: the cone would
+        // always name the twig beside the spot)
+        public bool StackDirectOnly = true;
+        public bool StackAimed => Live != null && Aimed != null && (!StackDirectOnly || AimedDirect) && CanTake(Aimed, out _);
         public bool ArmOk(WoodPiece p) => p != null && !p.AnyHot && p.Kg + p.S[0].Water * p.S.Length < ArmMaxKg && p.Kind != "log" && p.Kind != "round" && p.Kind != "trunk";
 
         void HoldKeys(Keyboard kb)

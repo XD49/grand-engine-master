@@ -369,15 +369,17 @@ namespace GE.Survival.Hold
         {
             var p = Mover.Piece; if (!p) return; Unpin();
             // rest (b): a set-down with a rule pose under it goes there (what the ghost showed)
-            bool place = RuleRest && !Dragging && HasGhost;
-            var pos = ghostPos; var rot = ghostRot;
+            // FIRE2-HOLD (the Lead's pick 1): a set-down goes where the crosshair points (clamped to SetReachM), into the pose
+            // the ghost shows there; a pose that will not hold (or rest (a)) glides there and is then left to physics
+            bool place = !Dragging && HasGhost;
+            var pos = ghostPos; var rot = ghostRot; bool settle = !RuleRest || !ghostStable;
             // the keep-out capsule only holds the HELD piece off the body: a piece let go is out of it at once (else the capsule,
             // moving with the walker, shoves it along); the walker itself passes through it until it is clear (no shove either way)
             Physics.IgnoreCollision(p.Col, shieldCol, true);
             // a let-go keeps the hand's swing, but no more than half a throw of this piece
             var v = Vector3.ClampMagnitude(handVel, 0.5f * HoldRules.ThrowSpeed(Hold, p.Mass));
             Mover.Release(v); letGo.Add(p); p.Flying = !place && v.magnitude > 1.5f;
-            if (place) { PlaceInto(p, pos, rot); Say($"set the {p.Kind} down into a rule pose ({ghostWhy})"); }
+            if (place) { PlaceInto(p, pos, rot, settle); Say(settle ? $"set the {p.Kind} down at the crosshair ({ghostWhy}: physics settles it)" : $"set the {p.Kind} down into a rule pose ({ghostWhy})"); }
             else Say($"let go of the {p.Kind} at {v.magnitude:0.0} m/s");
         }
         // G: throw at the crosshair, a little above it, at the speed the arms give this mass; a slow end-over-end turn
@@ -389,16 +391,53 @@ namespace GE.Survival.Hold
             Unpin();
             Physics.IgnoreCollision(p.Col, shieldCol, true);
             Mover.Release(Vector3.zero); letGo.Add(p); p.Flying = true;
-            var f = Cam.transform.forward; float elev = Mathf.Clamp(Mathf.Asin(f.y) * Mathf.Rad2Deg + ThrowLiftDeg, -5f, 50f);
-            var flat = new Vector3(f.x, 0f, f.z).normalized;
+            // FIRE2-HOLD (the Lead's pick 3): a lob at LobDeg with the speed that lands it on the crosshair point, no more than
+            // the arms give this mass (the throw energy): a heavy piece falls short, a light one does not overshoot
+            var target = CrosshairPoint(); var from = p.transform.position;
+            var d3 = target - from; var flat = new Vector3(d3.x, 0f, d3.z); float dist = flat.magnitude; flat = dist > 1e-3f ? flat / dist : Flat(Cam.transform.forward).normalized;
+            float elev = LobDeg; float sp = HoldRules.ThrowSpeed(Hold, p.Mass);
+            float need = LobSpeed(dist, d3.y, elev); ThrowShort = need > sp; if (!ThrowShort) sp = need;
             var dir = Mathf.Cos(elev * Mathf.Deg2Rad) * flat + Mathf.Sin(elev * Mathf.Deg2Rad) * Vector3.up;
-            float sp = HoldRules.ThrowSpeed(Hold, p.Mass);
-            p.Body.linearVelocity = dir * sp + new Vector3(Player.FlatVelocity.x, 0f, Player.FlatVelocity.z);
+            p.Body.linearVelocity = dir * sp;
             p.Body.angularVelocity = Vector3.Cross(Vector3.up, flat).normalized * -Mathf.Min(6f, 1.5f / Mathf.Max(0.2f, p.LengthM) * 2f);
             LastThrowV = p.Body.linearVelocity;
-            Say($"threw the {p.Kind} ({p.Mass:0.##} kg) at {sp:0.0} m/s, {elev:0} deg up");
+            Say($"threw the {p.Kind} ({p.Mass:0.##} kg) at {sp:0.0} m/s, {elev:0} deg up{(ThrowShort ? ", too heavy to reach the crosshair" : "")}");
         }
-        public const float ThrowLiftDeg = 12f;
+        public const float ThrowLiftDeg = 12f; // (unused since FIRE2-HOLD: the throw lobs onto the crosshair)
+        public const float LobDeg = 35f;
+        public bool ThrowShort { get; private set; }
+        // the speed that carries a lob at deg up over dist metres across and dy up (dy < 0: down); a target too steep for the
+        // angle: the speed for 1.5x the angle's flat range instead
+        public static float LobSpeed(float dist, float dy, float deg)
+        {
+            float a = deg * Mathf.Deg2Rad, c = Mathf.Cos(a), den = 2f * c * c * (dist * Mathf.Tan(a) - dy); float g = -Physics.gravity.y;
+            if (dist < 0.05f) return 0.5f;
+            if (den <= 1e-3f) return Mathf.Sqrt(g * dist * 1.5f);
+            return Mathf.Sqrt(g * dist * dist / den);
+        }
+        // FIRE2-HOLD: the point the crosshair is on (what F sets down onto, G throws at): the host's own crosshair when it has one
+        // (Fire2: its pieces and its ground), else the nearest thing the camera's ray meets that is not the walker or a held piece
+        public System.Func<Vector3> CrosshairOf;
+        public const float SetReachM = 1.6f;
+        public Vector3 CrosshairPoint()
+        {
+            if (CrosshairOf != null) return CrosshairOf();
+            var ray = Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); float bestD = 14f; var at = ray.origin + ray.direction * 14f;
+            foreach (var h in Physics.RaycastAll(ray, 14f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (h.collider == Player.Controller || h.collider == shieldCol || h.collider is CharacterController) continue;
+                var hq = h.collider.GetComponent<HoldPiece>(); if (hq && hq.Held) continue;
+                if (h.distance < bestD) { bestD = h.distance; at = h.point; }
+            }
+            return at;
+        }
+        // where a set-down goes: the crosshair point, no farther than SetReachM from the body across the ground
+        public Vector3 SetPoint()
+        {
+            var at = CrosshairPoint(); var me = Player.transform.position; var d = Flat(at - me);
+            if (d.magnitude > SetReachM) { at = me + d.normalized * SetReachM; at.y = GroundAt(at.x, at.z); }
+            return at;
+        }
         public void SwapMover() { if (Mover.Piece) LetGo(); moverIx = (moverIx + 1) % movers.Length; Say(Mover.Name); }
         public void SetRuleRest(bool on)
         {
@@ -550,7 +589,7 @@ namespace GE.Survival.Hold
         // ---- HOLD-A2: what F takes, and where a set-down goes ----
         public HoldPiece Lit => lit;
         public bool HasGhost { get; private set; }
-        Vector3 ghostPos; Quaternion ghostRot; string ghostWhy = "";
+        Vector3 ghostPos; Quaternion ghostRot; string ghostWhy = ""; bool ghostStable;
         public Vector3 GhostPos => ghostPos;
         public string NoGhostWhy { get; private set; } = "";
         public const float GhostFromPitch = 25f;
@@ -564,24 +603,28 @@ namespace GE.Survival.Hold
             HasGhost = false;
             var hp = Mover.Piece;
             // (only when looking down to set it down: walking with it, looking ahead, there is no ghost in the way)
-            if (hp && RuleRest && !Dragging && one.Valley.Camera.Pitch > GhostFromPitch)
+            // FIRE2-HOLD (the Lead's pick 1): the ghost is where F would put it: at the crosshair point (clamped to reach), always
+            // shown while holding (not dragging), so F never puts it anywhere the screen did not show
+            if (hp && !Dragging)
             {
-                bool over = RulePose(hp, hp.transform.position, hp.Axis, out var pos, out var rot, out bool stable, out string why);
-                // nothing under it but the ground: laid level on it where it is, when the ground is level enough under both ends
-                if (!over) over = GroundPose(hp, out pos, out rot, out stable, out why);
+                var sp = SetPoint(); var c = sp + Vector3.up * (hp.RadiusM + 0.5f);
+                bool over = RulePose(hp, c, hp.Axis, out var pos, out var rot, out bool stable, out string why);
+                // nothing under it but the ground: laid level on it there
+                if (!over) GroundPoseAt(hp, sp, out pos, out rot, out stable, out why);
                 // a rule pose that will not hold (it caught the side of a neighbour): laid on the ground beside it, if it fits there
-                else if (!stable && GroundPose(hp, out var gpos, out var grot, out bool gst, out string gwhy) && gst && FitsAt(hp, gpos, grot))
+                else if (!stable && GroundPoseAt(hp, sp, out var gpos, out var grot, out bool gst, out string gwhy) && gst && FitsAt(hp, gpos, grot))
                 { pos = gpos; rot = grot; stable = true; why = gwhy + ", beside the pile"; }
-                if (over && stable && pos.y < hp.transform.position.y + 0.05f) { HasGhost = true; ghostPos = pos; ghostRot = rot; ghostWhy = why; }
-                NoGhostWhy = HasGhost ? "" : !over ? "nothing under it" : !stable ? why : $"the pose is above the piece ({pos.y - hp.transform.position.y:+0.00} m)";
+                HasGhost = true; ghostPos = pos; ghostRot = rot; ghostWhy = why; ghostStable = stable;
+                NoGhostWhy = "";
             }
             ghost.gameObject.SetActive(HasGhost);
             if (HasGhost) { ghost.SetPositionAndRotation(ghostPos, ghostRot); ghost.localScale = new Vector3(hp.RadiusM * 2.05f, hp.LengthM * 0.5f, hp.RadiusM * 2.05f); }
         }
 
-        public bool GroundPose(HoldPiece p, out Vector3 pos, out Quaternion rot, out bool stable, out string why)
+        public bool GroundPose(HoldPiece p, out Vector3 pos, out Quaternion rot, out bool stable, out string why) => GroundPoseAt(p, p.transform.position, out pos, out rot, out stable, out why);
+        public bool GroundPoseAt(HoldPiece p, Vector3 c, out Vector3 pos, out Quaternion rot, out bool stable, out string why)
         {
-            var c = p.transform.position; var flat = Flat(p.Axis); if (flat.sqrMagnitude < 1e-4f) flat = Vector3.right; flat.Normalize();
+            var flat = Flat(p.Axis); if (flat.sqrMagnitude < 1e-4f) flat = Vector3.right; flat.Normalize();
             var a = c - flat * (p.LengthM * 0.5f); var b = c + flat * (p.LengthM * 0.5f);
             float ya = GroundAt(a.x, a.z), yb = GroundAt(b.x, b.z), yc = GroundAt(c.x, c.z), top = Mathf.Max(ya, Mathf.Max(yb, yc));
             pos = new Vector3(c.x, top + p.RadiusM, c.z); rot = Quaternion.FromToRotation(Vector3.up, flat);
@@ -592,9 +635,11 @@ namespace GE.Survival.Hold
 
         // a short kinematic glide into a rule pose, then frozen there
         readonly Dictionary<HoldPiece, (Vector3 from, Quaternion rfrom, Vector3 to, Quaternion rto, float t, float dur)> gliding = new Dictionary<HoldPiece, (Vector3, Quaternion, Vector3, Quaternion, float, float)>();
+        readonly HashSet<HoldPiece> settleAfter = new HashSet<HoldPiece>();
         public int Placed { get; private set; }
-        public void PlaceInto(HoldPiece p, Vector3 pos, Quaternion rot)
+        public void PlaceInto(HoldPiece p, Vector3 pos, Quaternion rot, bool settle = false)
         {
+            if (settle) { settleAfter.Add(p); pos += Vector3.up * 0.03f; } else settleAfter.Remove(p);
             p.Body.linearVelocity = Vector3.zero; p.Body.angularVelocity = Vector3.zero; p.Body.isKinematic = true;
             float dur = Mathf.Clamp(Vector3.Distance(p.transform.position, pos) / 2.5f, 0.12f, 0.4f);
             gliding[p] = (p.transform.position, p.transform.rotation, pos, rot, 0f, dur); Placed++;
@@ -609,7 +654,7 @@ namespace GE.Survival.Hold
                 g.t += dt; float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(g.t / g.dur));
                 p.Body.MovePosition(Vector3.Lerp(g.from, g.to, k)); p.Body.MoveRotation(Quaternion.Slerp(g.rfrom, g.rto, k));
                 gliding[p] = g;
-                if (g.t >= g.dur) { p.transform.SetPositionAndRotation(g.to, g.rto); p.Body.position = g.to; p.Body.rotation = g.rto; glideDone.Add(p); p.Body.isKinematic = false; p.Freeze(); }
+                if (g.t >= g.dur) { p.transform.SetPositionAndRotation(g.to, g.rto); p.Body.position = g.to; p.Body.rotation = g.rto; glideDone.Add(p); p.Body.isKinematic = false; if (settleAfter.Remove(p)) { if (!letGo.Contains(p)) letGo.Add(p); } else p.Freeze(); }
             }
             foreach (var p in glideDone) gliding.Remove(p);
         }

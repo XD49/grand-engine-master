@@ -486,31 +486,15 @@ namespace GE.Survival.Hold.EditorTools
             yield return FullGrab(still);
         }
 
-        // hold the piece so the set-down ghost is over a point (as a player watches the ghost), then F. Facing the way given,
-        // looking down at the spot, the walker steps with W/A/S/D (keys held while the miss is over 9 cm, let go under 5 cm).
+        // put the piece down at a point: stand 0.8 m short of it facing the way given, one aim at the spot (the ghost shows
+        // there), then F
         static IEnumerator PutAt(HoldPiece p, Vector3 spot, Vector3 face, string what)
         {
             var stand = Flat(spot) - face * 0.8f;
             yield return WalkTo(new Vector2(stand.x, stand.z), 0.3f, what, 30f);
             yield return FaceFromWalker(spot + face * 3f);
-            yield return AimAt(spot + face * 0.3f, 0.6f);
-            doing = what; float miss = 9f;
-            for (int k = 0; k < 360; k++)
-            {
-                // (steered by the piece itself: the ghost can jump while it looks for what will hold it)
-                var at = p.transform.position;
-                var err = Flat(spot - at); miss = err.magnitude;
-                var fw = Flat(R.One.Valley.Camera.transform.forward).normalized; var sd = Vector3.Cross(Vector3.up, fw);
-                float ef = Vector3.Dot(err, fw), es = Vector3.Dot(err, sd);
-                void Axis(float e, Key plus, Key minus) { if (Mathf.Abs(e) > 0.09f) { keys.Add(e > 0f ? plus : minus); keys.Remove(e > 0f ? minus : plus); } else if (Mathf.Abs(e) < 0.05f) { keys.Remove(plus); keys.Remove(minus); } }
-                Axis(ef, Key.W, Key.S); Axis(es, Key.D, Key.A);
-                // keep looking at the spot (the hand bends down with the view)
-                if (k % 3 == 0) LookToward(spot + face * 0.3f, 0.15f, 2f);
-                if (miss < 0.06f && k > 20) break;
-                Watch(); yield return Tick();
-            }
-            foreach (var key in new[] { Key.W, Key.A, Key.S, Key.D }) keys.Remove(key);
-            yield return Idle(0.8f);
+            // FIRE2-HOLD (the Lead's pick 1): the set-down goes to the crosshair: one plain aim at the spot, no shuffling
+            doing = what; yield return AimAt(spot, 0.8f); yield return Idle(0.3f);
             var at2 = R.HasGhost ? R.GhostPos : p.transform.position;
             Log($"  over the spot: {(R.HasGhost ? "ghost" : $"the piece (no ghost: {R.NoGhostWhy}; it drops)")} {Vector3.Distance(Flat(at2), Flat(spot)):0.00} m from it");
             yield return Tap(Key.F, "F: " + what); yield return Idle(1.2f);

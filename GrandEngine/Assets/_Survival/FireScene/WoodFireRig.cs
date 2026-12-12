@@ -47,6 +47,7 @@ namespace GE.Survival.FireScene
         public WoodPiece Dragged { get; private set; } // FIRE-WOOD-1 step 3: a trunk dragged by one end (it stays on the ground, in the fire, Held false)
         bool dragByA;
         public Vector3 AimPoint { get; private set; }
+        public string AimLabel => aimText ? aimText.text : "";
         public string LastSay { get; private set; } = "";
         public string Note = ""; // a line at the top right (the gate writes the time since a piece went in)
         public float SceneS { get; private set; }
@@ -210,7 +211,8 @@ namespace GE.Survival.FireScene
                 float deg = Vector3.Angle(f, c2 - o); if (p == hitP && best < tg) deg = 0f;
                 if (deg < bestDeg) { bestDeg = deg; pick = p; }
             }
-            Aimed = pick; AimedDirect = pick != null && pick == hitP && best < tg;
+            // (direct: the line meets the piece before the ground, or within its own thickness past it: a piece half sunk in snow)
+            Aimed = pick; AimedDirect = pick != null && pick == hitP && best < tg + VisR(pick) + 0.05f;
         }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
