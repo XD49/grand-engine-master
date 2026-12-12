@@ -50,7 +50,7 @@ MonoBehaviour:
     ploughEffort: 1.2
     footprintRead: 1
   slope:
-    toblerK: 3.5
+    toblerK: 2.3
     downBonus: 0.15
     upEffortPerGrade: 5
     downEffort: 0.8

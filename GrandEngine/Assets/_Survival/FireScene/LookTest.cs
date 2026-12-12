@@ -66,8 +66,8 @@ namespace GE.Survival.FireScene
             [Tooltip("Beam brightness")] public float beamGain = 0.12f;
             [Tooltip("Blowing snow in the halo and beam (0 smooth .. 1 streaky)")] [Range(0f, 1f)] public float airNoise = 0.7f;
             [Header("Test spotlights")]
-            public float flashIntensity = 40f; public float flashRange = 32f; public float flashAngle = 26f;
-            [Tooltip("Flashlight pitched down, deg")] public float flashDown = 8f;
+            public float flashIntensity = 40f; public float flashRange = 32f; public float flashAngle = 34f;
+            [Tooltip("Flashlight pitched down from the crosshair, deg")] public float flashDown = 3f;
             [Tooltip("The torch's light held out from the body: right (camera side), forward, up, m")] public Vector3 torchOut = new Vector3(0.5f, 1.25f, 0.55f);
             public float lighthouseIntensity = 2500f; public float lighthouseRange = 90f; public float lighthouseAngle = 14f;
             [Tooltip("Lighthouse sweep, deg/s (0 = still)")] public float lighthouseSweep = 9f;
@@ -290,8 +290,12 @@ namespace GE.Survival.FireScene
                 flash.intensity = s.flashIntensity; flash.range = s.flashRange; flash.spotAngle = s.flashAngle; flash.innerSpotAngle = s.flashAngle * 0.6f;
                 // pass 3: at the shoulder on the camera's side (the body hid the pool), pointed a little more down
                 var right = cam.transform.right; flash.transform.position = p.position + Vector3.up * 1.45f + right * (0.42f * CamSide(p, cam)) + p.forward * 0.15f;
-                // held level on the camera's heading, 4 deg down (the scene's camera cannot look level: its pitch would point it at the feet)
-                var head = cam.transform.forward; head.y = 0f; flash.transform.rotation = Quaternion.LookRotation(head.sqrMagnitude > 1e-4f ? head : p.forward) * Quaternion.Euler(settings.flashDown, 0f, 0f);
+                // COLD-1 fix: pointed from the shoulder at what the crosshair is on (the ground hit, else 30 m out), so it follows the
+                // aim up and down as well as the heading; a few deg down. (The camera's own forward looked at the feet.)
+                var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); var aimAt = ray.origin + ray.direction * 30f;
+                if (FakeBounce.Hit(ray.origin, ray.direction, 60f, out var aimHit)) aimAt = aimHit;
+                var aimDir = aimAt - flash.transform.position; if (aimDir.sqrMagnitude < 0.25f) aimDir = ray.direction;
+                flash.transform.rotation = Quaternion.LookRotation(aimDir.normalized) * Quaternion.Euler(settings.flashDown, 0f, 0f);
                 BeamOn(flash, flashBeam, beamMatF, cam);
             }
             if (house) { house.enabled = Lighthouse; houseBeam.enabled = Lighthouse; housePole.gameObject.SetActive(Lighthouse); }

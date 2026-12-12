@@ -25,6 +25,7 @@ namespace GE.Survival.FireScene
         {
             one = FindAnyObjectByType<OneRig>(); rig = GetComponent<WoodFireRig>();
             if (!FindAnyObjectByType<LookTest>()) new GameObject("Look test (Ctrl+L)").AddComponent<LookTest>();
+            if (!GetComponent<FireLampShadows>()) gameObject.AddComponent<FireLampShadows>(); // fix 4: fire light blocked by the wall, body, trunks
         }
 
         void Update()

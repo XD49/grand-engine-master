@@ -148,6 +148,32 @@ namespace GE.Survival.FireScene.EditorTools
             var fell = carried != null ? Flat(carried.Mid - open).magnitude : -1f;
             Log($"death (placeholder): died {cb.Deaths - deaths} time(s); woke {Flat(w.transform.position - camp).magnitude:0.0} m from the fire at warmth {cb.Warmth:0}; the carried branch lies {fell:0.0} m from where he fell (held {(carried != null && carried.Held ? "yes" : "no")})");
             cb.Hold = true; yield return Frames(10); var c2 = o.Valley.Camera; var d2 = Flat(camp - w.transform.position); c2.Yaw = Mathf.Atan2(d2.x, d2.z) * Mathf.Rad2Deg; c2.Pitch = 8f; yield return Shot("cold_death_awake_at_fire");
+
+            // C (fix 4): fire light behind the wind wall, the body's fire shadow, and what the shadow costs; shadows off then on
+            var fs = Object.FindAnyObjectByType<FireLampShadows>(); cb.Warmth = 100f; cb.Hold = true;
+            if (look) look.Set(true);
+            if (!fs) Log("C: no FireLampShadows in the scene");
+            else
+            {
+                foreach (bool sh in new[] { false, true })
+                {
+                    fs.shadowsOn = sh; yield return Frames(30); string tag = sh ? "shadow_on" : "shadow_off";
+                    // past the fire, looking back over the wall at the snow on its far side
+                    yield return Stand(camp + t * 3.5f, wall.transform.position - t * 6f, 14f); yield return Frames(20);
+                    float ms0 = Time.realtimeSinceStartup; int f0 = Time.frameCount; yield return Frames(120);
+                    float ms = (Time.realtimeSinceStartup - ms0) * 1000f / Mathf.Max(1, Time.frameCount - f0);
+                    yield return Shot($"leak_wall_{tag}");
+                    // round the end of the wall, looking at its far side's foot
+                    yield return Stand(wall.transform.position - t * 5f + side * 4f, wall.transform.position - t * 1f, 12f); yield return Frames(20); yield return Shot($"leak_wall_far_side_{tag}");
+                    // his view: low behind the wall on its far side, looking out over the snow in the wall's lee from the fire
+                    yield return Stand(wall.transform.position - t * 2.2f, wall.transform.position - t * 9f, 6f); yield return Frames(20); yield return Shot($"leak_behind_wall_{tag}");
+                    int hidB = fs.BouncesHidden;
+                    // beside the fire facing away: the body's shadow on the snow ahead
+                    yield return Stand(camp + side * 1.4f, camp + side * 8f, 18f); yield return Frames(20); yield return Shot($"body_shadow_{tag}");
+                    Log($"C {tag}: {fs.Shadowed} of {fs.Lamps} fire lamps shadowed, {hidB} bounce(s) dimmed behind the wall; {ms:0.0} ms a frame at the wall view (editor, look on)");
+                }
+            }
+            if (look) look.Set(false); cb.Hold = false;
             o.Clock.Paused = false;
         }
     }

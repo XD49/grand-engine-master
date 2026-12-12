@@ -34,11 +34,14 @@ namespace GE.Survival.FireScene
         Texture2D[] frost; Texture2D black; Volume vol; VolumeProfile prof; ColorAdjustments adjust;
         ParticleSystem breath; Texture2D puff; float breathT; float swayYaw, swayPitch; float dieT = -1f; Vector3 fellAt;
         const int Levels = 8; const float MaxCover = 0.7f;
+        [Header("Frost art (optional; both must be Read/Write enabled)")]
+        [Tooltip("The ice picture, full screen (RGB = colour, A = how solid). Empty = the baked noise rime.")] public Texture2D frostArt;
+        [Tooltip("Where the frost grows first: white = the first to frost (the edges), black = the last (never past the clear middle). Empty = the baked edge shape.")] public Texture2D frostMask;
 
         void Start()
         {
             one = FindAnyObjectByType<OneRig>(); rig = GetComponent<WoodFireRig>();
-            frost = new Texture2D[Levels]; for (int i = 0; i < Levels; i++) frost[i] = Bake((i + 1) / (float)Levels * MaxCover);
+            frost = new Texture2D[Levels]; for (int i = 0; i < Levels; i++) frost[i] = Bake((i + 1) / (float)Levels * MaxCover, frostArt && frostArt.isReadable ? frostArt : null, frostMask && frostMask.isReadable ? frostMask : null);
             black = new Texture2D(1, 1); black.SetPixel(0, 0, Color.black); black.Apply();
             prof = ScriptableObject.CreateInstance<VolumeProfile>(); adjust = prof.Add<ColorAdjustments>(true); adjust.saturation.overrideState = true; adjust.saturation.value = 0f;
             var vg = new GameObject("Cold colour (COLD-1)"); vg.transform.SetParent(transform, false); vol = vg.AddComponent<Volume>(); vol.isGlobal = true; vol.priority = 200f; vol.sharedProfile = prof;
@@ -50,7 +53,7 @@ namespace GE.Survival.FireScene
         }
 
         // the frost picture for one cover: white-blue rime from the edges inward, ragged by noise, the middle clear
-        static Texture2D Bake(float cover)
+        static Texture2D Bake(float cover, Texture2D art, Texture2D mask)
         {
             const int w = 320, h = 180; var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "cold frost" };
             var px = new Color32[w * h]; float lo = 1f - cover;
@@ -60,10 +63,12 @@ namespace GE.Survival.FireScene
                     float ex = (x / (float)(w - 1) - 0.5f) * 2f, ey = (y / (float)(h - 1) - 0.5f) * 2f;
                     float r = Mathf.Max(Mathf.Sqrt(ex * ex * 0.55f + ey * ey * 0.45f), Mathf.Max(Mathf.Abs(ex), Mathf.Abs(ey)) * 0.92f);
                     float n = Mathf.PerlinNoise(x * 0.045f, y * 0.045f) * 0.6f + Mathf.PerlinNoise(x * 0.16f + 31f, y * 0.16f + 7f) * 0.3f + Mathf.PerlinNoise(x * 0.5f + 3f, y * 0.05f) * 0.1f;
-                    float v = r + (n - 0.5f) * 0.32f;
+                    float u = x / (float)(w - 1), vv = y / (float)(h - 1);
+                    float v = mask ? mask.GetPixelBilinear(u, vv).grayscale : r + (n - 0.5f) * 0.32f;
                     float a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((v - lo) / 0.14f));
                     float grain = 0.86f + 0.14f * Mathf.PerlinNoise(x * 0.9f, y * 0.9f);
-                    px[y * w + x] = new Color(0.86f * grain, 0.92f * grain, 1f * grain, a * (0.55f + 0.4f * Mathf.Clamp01((v - lo) / 0.4f)));
+                    if (art) { var c = art.GetPixelBilinear(u, vv); px[y * w + x] = new Color(c.r, c.g, c.b, a * c.a); }
+                    else px[y * w + x] = new Color(0.86f * grain, 0.92f * grain, 1f * grain, a * (0.55f + 0.4f * Mathf.Clamp01((v - lo) / 0.4f)));
                 }
             t.SetPixels32(px); t.Apply(); return t;
         }

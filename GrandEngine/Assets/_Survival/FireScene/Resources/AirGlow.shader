@@ -58,7 +58,7 @@ Shader "GE/Survival/AirGlow"
                     // seen from the side the middle is thickest (ndv). Seen down its axis (a flashlight from behind) the cone stays faint:
                     // a brighter 'along' term drew a hard disc with rings (tried 12-12); the lit snow streaks show that beam instead
                     // and it fades out when the eye looks down its axis: from behind, the cone's lit apex was a pale blob by the hand
-                    float along = abs(dot(v, normalize(_Axis.xyz + 1e-5)));
+                    float along = -dot(v, normalize(_Axis.xyz + 1e-5)); // COLD-1: signed: + only behind the lamp (in the beam, facing it, it stays)
                     a = ndv * ndv * pow(saturate(1 - i.uv.y), 1.2) * saturate(i.uv.y * 12) * saturate((0.88 - along) * 5);
                     a *= saturate((scene - i.sp.z) / max(0.01, _Radius));
                 }
