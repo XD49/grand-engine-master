@@ -763,11 +763,14 @@ namespace GE.Survival.Anim.EditorTools
             for (int ch = 0; ch < 2; ch++)
             {
                 string nm = ch == 0 ? "current" : "TripoA"; rig.SetRun(ch); RunAt(3.0f);
-                foreach (bool layers in new[] { true, false })
+                // all layers with the torso at its default (calm), then for the current run at Y's calmer step, then the clip alone
+                foreach (int mode in ch == 0 ? new[] { 0, 1, 2 } : new[] { 0, 2 })
                 {
+                    bool layers = mode < 2; var T = rig.Settings.torso; T.on = true; T.strong = mode == 1;
+                    string lbl = mode == 0 ? "all layers" : mode == 1 ? "all layers, Y calmer" : "clip alone";
                     if (layers) AllLayers(rig, true); else { SetLayers(rig, true, false, false, false, false); rig.Settings.layers.heavyRun = false; }
                     rig.Settings.layers.snow = false; rig.Settings.layers.plough = false; // bare strip
-                    yield return Measure($"{nm} {(layers ? "all layers" : "clip alone")}", F, true, false, 1.2f, 2.6f);
+                    yield return Measure($"{nm} {lbl}", F, true, false, 1.2f, 2.6f);
                     float slide = lastSlide, fwd = lastFwd, gap = lastGap, sp = lastSpeed;
                     // the second pass: bob, twist, the loop seam, joints
                     var B = rig.Body; var a = B.Anim; var hips = a.GetBoneTransform(HumanBodyBones.Hips);
@@ -799,16 +802,16 @@ namespace GE.Survival.Anim.EditorTools
                         if (havePrev) { float step = (pl - prevL).magnitude; if (lastT >= 0f && t < lastT - 0.5f) { seamJump = Mathf.Max(seamJump, step); wraps++; } else { stepSum += step; steps++; } }
                         prevL = pl; havePrev = true; lastT = t;
                     };
-                    string tag = $"{nm}_{(layers ? "all_layers" : "clip_alone")}";
+                    string tag = $"{nm}_{lbl.Replace(", ", "_").Replace(' ', '_')}";
                     CamPreset(90f, 3.4f, 0.9f, 0.7f); yield return Sheet(dir + tag + "_side", hf, 0.09f, true);
                     CamPreset(0f, 3.2f, 1.1f, 0.9f); yield return Sheet(dir + tag + "_front", hf, 0.09f, true);
                     perFrame = null;
                     if (layers) { CamPreset(70f, 1.8f, 0.35f, 0.2f); yield return Sheet(dir + tag + "_feet", hf, 0.07f, true); }
                     float meanStep = steps > 0 ? stepSum / steps : 0f;
-                    Log($"RUN {nm,-7} | {(layers ? "all layers" : "clip alone")} | speed {sp:0.00} m/s | planted foot slides {slide * 100f:0.0} cm/s (forward drift {fwd * 100f:+0.0;-0.0} cm/s), off the ground {gap * 100f:0.0} cm | gait {lastParam:0.00} cadence x{lastRate:0.00} stride x{lastWarp:0.00} | hip bob {(hHi - hLo) * 100f:0.0} cm peak to peak | shoulders over hips {B.TwistShownHi - B.TwistShownLo:0} deg shown (clip {B.TwistRawHi - B.TwistRawLo:0}) peak to peak | knees off the leg plane mean {(n > 0 ? kneeOffSum / (2 * n) : 0):0} max {kneeOffMax:0} deg | foot at the clip's wrap moves {seamJump * 100f:0.0} cm vs {meanStep * 100f:0.0} cm a frame (a rough read; the muscle seam above is the measure)");
+                    Log($"RUN {nm,-7} | {lbl} | speed {sp:0.00} m/s | planted foot slides {slide * 100f:0.0} cm/s (forward drift {fwd * 100f:+0.0;-0.0} cm/s), off the ground {gap * 100f:0.0} cm | gait {lastParam:0.00} cadence x{lastRate:0.00} stride x{lastWarp:0.00} | hip bob {(hHi - hLo) * 100f:0.0} cm peak to peak | shoulders over hips {B.TwistShownHi - B.TwistShownLo:0} deg shown (clip {B.TwistRawHi - B.TwistRawLo:0}) peak to peak | knees off the leg plane mean {(n > 0 ? kneeOffSum / (2 * n) : 0):0} max {kneeOffMax:0} deg | foot at the clip's wrap moves {seamJump * 100f:0.0} cm vs {meanStep * 100f:0.0} cm a frame (a rough read; the muscle seam above is the measure)");
                 }
             }
-            ws.sprintSpeed = keepWs; if (rig.Move != null) rig.Move.Spec.sprintSpeed = keepSpec; PureRun(false); rig.SetRun(0); AllLayers(rig, true);
+            rig.Settings.torso.strong = false; ws.sprintSpeed = keepWs; if (rig.Move != null) rig.Move.Spec.sprintSpeed = keepSpec; PureRun(false); rig.SetRun(0); AllLayers(rig, true);
         }
         static IEnumerator TwistSheets(Line F)
         {
