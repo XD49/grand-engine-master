@@ -18,6 +18,28 @@ namespace GE.Survival.FireScene.EditorTools
         const string OnePath = "Assets/_Survival/Scenes/Survival_One.unity";
         public static void RunShovelFix() { snowOnly = true; fixOnly = true; fixOne = false; Run(); }   // Survival_Fire2, about 25 min
         public static void RunShovelFixOne() { snowOnly = true; fixOnly = true; fixOne = true; Run(); } // Survival_One, about 15 min
+        // PRESS-PROBE (Lead 12-12): the walk on bare 0.3 m powder, then the walk onto the 2-load heap, traced every 10 cm; no rule changes
+        static bool probe;
+        public static void RunShovelProbe() { snowOnly = true; fixOnly = true; fixOne = false; probe = true; Run(); }
+        public static void RunShovelProbeOne() { snowOnly = true; fixOnly = true; fixOne = true; probe = true; Run(); }
+        static Vector3 trLast; static int trStill;
+        static void TraceStart() { trLast = Body.position; trStill = 0; }
+        // one line each 10 cm walked (or each 1 s standing): the snow under the feet, the firm ground ahead, the walker's speed and contacts
+        static void Trace(string what, Vector3 mid, float y0)
+        {
+            var b = Body.position; trStill++; if (Vector2.Distance(Xz(b), Xz(trLast)) < 0.1f && trStill < 30) return; trStill = 0; trLast = b;
+            var w = Body.GetComponent<GE.Survival.Core.Walker>(); var d2 = (Xz(mid) - Xz(b)).normalized; var dir = new Vector3(d2.x, 0f, d2.y);
+            float fh = Firm(b), fa = Firm(b + dir * 0.3f), sa = Surf(b + dir * 0.3f);
+            Log($"{Tag} PROBE {what}: {Vector2.Distance(Xz(b), Xz(mid)):0.00} m from the middle | feet {b.y - y0:+0.00;-0.00} | snow surface {Surf(b) - y0:+0.00;-0.00}, firm {fh - y0:+0.00;-0.00} -> loose {Surf(b) - fh:0.00} m (walker reads loose {(w ? w.SnowHere : -1f):0.00}, packed {(w ? w.CrustHere : -1f):0.00}) | 0.3 m ahead: firm slope {Mathf.Atan2(fa - fh, 0.3f) * Mathf.Rad2Deg:0} deg, surface slope {Mathf.Atan2(sa - Surf(b), 0.3f) * Mathf.Rad2Deg:0} deg | speed {(w ? w.Speed : -1f):0.00} m/s, snow factor {(w ? w.SpeedFactor : -1f):0.00}, walked vel {(w ? w.FlatVelocity.magnitude : -1f):0.00}, hits {(w ? w.Controller.collisionFlags.ToString() : "?")}, rules {(w != null && w.Rules != null ? w.Rules.GetType().Name : "none")}");
+        }
+        // the base line: 3 m straight across the flat 0.3 m powder (no heap), the same keys
+        static IEnumerator BareWalk(Vector3 from, Vector3 to)
+        {
+            yield return Walk(OnSnow(from), 0.3f, 20f); float y0 = Firm(Body.position) - 0.3f; TraceStart(); float t0 = Time.time, d0 = Vector2.Distance(Xz(Body.position), Xz(to));
+            keys.Add(Key.W); for (int k = 0; k < 300 && Vector2.Distance(Xz(Body.position), Xz(to)) > 0.25f; k++) { AimStep(new Vector3(to.x, Body.position.y + 0.2f, to.z), 6f); yield return Ticks(1); Trace("bare powder", to, y0); }
+            keys.Remove(Key.W); yield return Ticks(6);
+            Log($"{Tag} PROBE bare powder: walked {d0 - Vector2.Distance(Xz(Body.position), Xz(to)):0.00} of {d0:0.00} m in {Time.time - t0:0.0} s");
+        }
         static float Now => R ? R.SceneS : Time.time;
         static IEnumerator Pass(float s) { Time.captureDeltaTime = 0.2f; float till = Now + s; while (Now < till) yield return Ticks(1); Time.captureDeltaTime = 1f / 30f; }
         static string Tag => fixOne ? "16 One" : "16 Fire2";
@@ -36,7 +58,9 @@ namespace GE.Survival.FireScene.EditorTools
             // 1: one heap, loads thrown onto it one at a time; after 1, 2 and 4 loads: the crosshair on it, the walk onto it
             {
                 var at = Body.position + fwd * 2.4f + (r ? side * 4f : Vector3.zero); ResetSnow(O.Snow.Field, at, 4f, 0.3f); yield return Ticks(3);
-                at = OnSnow(at); var stand = OnSnow(at - fwd * (fixOne ? 2.4f : 2.0f)); yield return Walk(stand, 0.3f, 20f); float flat = Surf(at); int n = 0;
+                at = OnSnow(at); var stand = OnSnow(at - fwd * (fixOne ? 2.4f : 2.0f));
+                if (probe) yield return BareWalk(at - fwd * 1.5f + side * 2.5f, at + fwd * 1.5f + side * 2.5f);
+                yield return Walk(stand, 0.3f, 20f); float flat = Surf(at); int n = 0;
                 foreach (int want in new[] { 1, 2, 4 })
                 {
                     while (n < want)
@@ -51,7 +75,7 @@ namespace GE.Survival.FireScene.EditorTools
                     yield return Aim(OnSnow(at), 1.2f); Log($"{Tag} aim at the {n}-load heap: {CrossOn(OnSnow(at))}");
                     var loose = OnSnow(at + side * 1.6f); yield return Aim(loose, 1.2f); Log($"{Tag} aim at loose snow beside it: {CrossOn(loose)}");
                     if (n == 4) { yield return Aim(OnSnow(at), 1.0f); yield return Ticks(3); still = fixOne ? "16_one_aim_heap4" : "16_fire2_aim_heap4"; yield return Ticks(3); }
-                    yield return HeapWalk(at, flat, $"{n}-load heap"); yield return Walk(stand, 0.3f, 20f);
+                    yield return HeapWalk(at, flat, $"{n}-load heap"); if (probe && want == 2) yield break; yield return Walk(stand, 0.3f, 20f);
                 }
             }
 
@@ -133,7 +157,7 @@ namespace GE.Survival.FireScene.EditorTools
             for (int k = 0; k < 8; k++) { float a = k * Mathf.PI / 4f; var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); float sl = (top - Surf(at + d * 0.7f)) / 0.7f; if (sl < bestSlope) { bestSlope = sl; best = d; } }
             yield return Walk(OnSnow(at + best * 3f), 0.3f, 20f);
             float y0 = Body.position.y, yMax = y0, near = 99f;
-            float tw = Time.time; keys.Add(Key.W); for (int k = 0; k < 600; k++) { AimStep(new Vector3(at.x, Body.position.y + 0.2f, at.z), 6f); yield return Ticks(1); near = Mathf.Min(near, Vector2.Distance(Xz(Body.position), Xz(at))); yMax = Mathf.Max(yMax, Body.position.y); if (near < 0.25f) break; }
+            float tw = Time.time; if (probe) TraceStart(); keys.Add(Key.W); for (int k = 0; k < 600; k++) { AimStep(new Vector3(at.x, Body.position.y + 0.2f, at.z), 6f); yield return Ticks(1); if (probe) Trace(what, at, y0); near = Mathf.Min(near, Vector2.Distance(Xz(Body.position), Xz(at))); yMax = Mathf.Max(yMax, Body.position.y); if (near < 0.25f) break; }
             keys.Remove(Key.W); yield return Ticks(6);
             float need = top - y0; bool on = near < 0.5f;
             Log($"{Tag} walk onto the {what} (gentlest side, slope {Mathf.Atan(bestSlope) * Mathf.Rad2Deg:0} deg): came within {near:0.00} m of its middle in {Time.time - tw:0.0} s (20 s budget), feet rose {yMax - y0:0.00} m of the {need:0.00} m to its top (firm top {Firm(at) - y0:+0.00;-0.00} m) -> {(on ? "CLIMBED IT" : "BLOCKED")}");
