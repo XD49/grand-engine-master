@@ -12,7 +12,7 @@ namespace GE.Survival.Hold
     // log 15 kg / 1 m, trunk 120 kg / 4 m; six more by the pile spot.
     // Keys: F take what is lit (the piece nearest the crosshair in reach, gripped at the point nearest the crosshair's ray) /
     // set it down (rest (b): into the shown rule pose when there is one, else it drops with the hand's speed), G throw at the
-    // crosshair, Tab swap the mover (A physics / B stub), M rest mode (a full physics / b physics until asleep, then a frozen
+    // crosshair, F3 debug: then Tab overrides the mover (HOLD-FEEL 1: by weight, carried B / dragged A), M rest mode (a full physics / b physics until asleep, then a frozen
     // rule pose; (b) is the default), K shrink every resting piece to 70 %.
     // HOLD-A2: a piece over Hold.dragFromKg is dragged at the left side, not carried: the walk slows by what the hands lift and
     // by the pull the dragged part needs (ground, loose snow, slope); nothing pulls the walker back.
@@ -282,6 +282,7 @@ namespace GE.Survival.Hold
         public bool GrabAt(HoldPiece p, Vector3 at)
         {
             if (Mover.Piece) return false;
+            moverIx = MoverOverride >= 0 ? MoverOverride : AutoMoverFor(p);
             PhysicsMover.HandYaw = p.Mass > Hold.dragFromKg ? float.NaN : one.Valley.Camera.Yaw;
             SlideMover.HandYaw = PhysicsMover.HandYaw; { var sg = one.Valley.Ground as IFirmGround; SlideMover.GroundY = sg != null ? (System.Func<float, float, float>)sg.FirmHeight : one.Valley.Ground.SurfaceHeight; }
             if (!Mover.Grab(p, at)) return false;
@@ -341,7 +342,14 @@ namespace GE.Survival.Hold
             Say($"threw the {p.Kind} ({p.Mass:0.##} kg) at {sp:0.0} m/s, {elev:0} deg up");
         }
         public const float ThrowLiftDeg = 12f;
-        public void SwapMover() { if (Mover.Piece) LetGo(); moverIx = (moverIx + 1) % movers.Length; Say(Mover.Name); }
+        // HOLD-FEEL 1 (the director, 12-12): no Tab needed: a piece carried whole in the hands goes to B (the slide hold), one too
+        // heavy to lift, taken by one end and dragged, to A (physics: the weight hangs from the hands). The line is Hold.dragFromKg.
+        // Tab is a debug override (F3 debug on): it picks the other mover for every take until F3 is switched off.
+        public int MoverOverride = -1;
+        public bool DebugOn { get; private set; }
+        public int AutoMoverFor(HoldPiece p) => p != null && p.Mass > Hold.dragFromKg ? 0 : 1;
+        public void SwapMover() { if (Mover.Piece) LetGo(); moverIx = (moverIx + 1) % movers.Length; MoverOverride = moverIx; Say(Mover.Name + " (debug override)"); }
+        public void SetDebug(bool on) { DebugOn = on; if (!on) MoverOverride = -1; Say(on ? "debug on: Tab overrides the mover, M rest mode, K shrink" : "debug off: the hold picks the mover by weight"); }
         public void SetRuleRest(bool on)
         {
             RuleRest = on; if (!on) foreach (var p in Pieces) { p.Thaw(); gliding.Remove(p); }
@@ -358,9 +366,10 @@ namespace GE.Survival.Hold
             {
                 if (kb.fKey.wasPressedThisFrame) { if (Mover.Piece) LetGo(); else GrabAimed(); }
                 if (kb.gKey.wasPressedThisFrame && Mover.Piece) Throw();
-                if (kb.tabKey.wasPressedThisFrame) SwapMover();
-                if (kb.mKey.wasPressedThisFrame) SetRuleRest(!RuleRest);
-                if (kb.kKey.wasPressedThisFrame) ShrinkResting(0.7f);
+                if (kb.f3Key.wasPressedThisFrame) SetDebug(!DebugOn);
+                if (DebugOn && kb.tabKey.wasPressedThisFrame) SwapMover();
+                if (DebugOn && kb.mKey.wasPressedThisFrame) SetRuleRest(!RuleRest);
+                if (DebugOn && kb.kKey.wasPressedThisFrame) ShrinkResting(0.7f);
             }
             // the hand's speed over the last frame (the physics steps of one frame see one move of the view, so it is measured here)
             { var hu = HandTarget(); float fdt = Mathf.Max(1e-4f, Time.deltaTime); var v = haveHand ? (hu - lastHand) / fdt : Vector3.zero; handVel = Vector3.Lerp(handVel, v, 0.6f); lastHand = hu; haveHand = true; }
@@ -740,7 +749,7 @@ namespace GE.Survival.Hold
             GUI.color = old;
             if (label == null) label = new GUIStyle(GUI.skin.label) { fontSize = 15, richText = true };
             var held = Mover.Piece;
-            string s = $"<b>mover {Mover.Name}</b>   [Tab]\nrest {(RuleRest ? "(b) physics until asleep, then a rule pose" : "(a) full physics")}   [M]      shrink resting [K]\n" +
+            string s = $"<b>mover {Mover.Name}</b>   {(MoverOverride >= 0 ? "[Tab] debug override" : "(by weight; F3 debug, then Tab overrides)")}\nrest {(RuleRest ? "(b) physics until asleep, then a rule pose" : "(a) full physics")}   [M]      shrink resting [K]\n" +
                        (held ? (Dragging ? $"dragging the {held.Kind} {held.Mass:0} kg: lifting {Mover.LiftKg:0} kg, pulling {DragN:0} N, walk x{DragWalkShare:0.00}   F let go" : $"holding the {held.Kind} {held.Mass:0.##} kg, lifting {Mover.LiftKg:0} kg   F {(HasGhost ? "set it down (ghost)" : "drop")}   G throw") : aimed ? $"F: take the {aimed.Kind} ({aimed.Mass:0.##} kg)" : "F: take what is lit (nothing in reach)") +
                        $"\npieces {Pieces.Count}: awake {Awake}, frozen {FrozenCount}" + (Time.time < sayUntil ? "\n" + LastSay : "");
             GUI.Label(new Rect(16f, Screen.height - 120f, 900f, 110f), s, label);
