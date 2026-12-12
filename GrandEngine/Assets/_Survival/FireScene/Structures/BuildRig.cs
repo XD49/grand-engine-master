@@ -175,8 +175,12 @@ namespace GE.Survival.FireScene.Build
                         {
                             var go = new GameObject("lean-to wind panel"); go.transform.SetParent(root, false);
                             box = go.AddComponent<BoxCollider>(); box.isTrigger = true; ww.Box[k] = box; snow.ExtraWalls.Add(box);
-                            box.transform.SetPositionAndRotation(at + Vector3.up * (rowH * (r + 0.5f)), Quaternion.Euler(0f, lt.YawDeg, 0f));
-                            box.size = new Vector3(colW, rowH, LeanTo.WallThick);
+                            // on the sloped back where the snow lies (not a 1.2 m box on the wall line: the body's high ray at
+                            // 1.3 m went over that one, so a full wall read 0.59 while its fallen bank read 0.96)
+                            var up = lt.SlopeUp; var nb = Vector3.Cross(lt.Across, up).normalized; if (Vector3.Dot(nb, lt.Back) < 0f) nb = -nb;
+                            float plen = (LeanTo.PoleLen - LeanTo.PoleOverM) / LeanTo.SnowRows;
+                            box.transform.SetPositionAndRotation(lt.PanelCentre(c, r) + nb * (LeanTo.PoleR + LeanTo.WallThick * 0.5f), Quaternion.LookRotation(nb, up));
+                            box.size = new Vector3(colW, plen, LeanTo.WallThick);
                         }
                         snow.ExtraShare[box] = share;
                     }
@@ -295,42 +299,90 @@ namespace GE.Survival.FireScene.Build
             for (int k = used; k < pool.Count; k++) if (pool[k].enabled) pool[k].enabled = false;
             Wind(); SnowDraw();
         }
-        // the snow packed on the lattice: per panel, three strips up the slope from its lower edge (fill x the panel's length, a
-        // little uneven), SnowThickM thick, on the back of the poles; the lattice shows where it is empty
-        readonly List<MeshRenderer> snowPool = new List<MeshRenderer>(); int snowUsed; Material snowMat;
-        public int SnowStrips => snowUsed;
+        // the snow on the frame drawn as a shovelled bank: one mesh per lean-to, from the ground at the poles' feet up the back as
+        // far as the snow reaches (per column, eased between columns, a little uneven), thick at the foot, thin and rounded at the
+        // top, its toe on the ground behind; its cross-section holds the snow's volume. The ground's own material and snow colour
+        public int SnowBanks { get; private set; }
+        sealed class Bank { public GameObject Go; public Mesh Mesh; public float[] Was = new float[LeanTo.SnowCols * LeanTo.SnowRows]; }
+        readonly Dictionary<LeanTo, Bank> banks = new Dictionary<LeanTo, Bank>();
+        const int BankSteps = 16;
         void SnowDraw()
         {
-            snowUsed = 0;
+            SnowBanks = 0;
             foreach (var lt in Built)
             {
-                if (lt.SnowM3 <= 0f) continue;
-                var up = lt.SlopeUp; var n = Vector3.Cross(lt.Across, up).normalized; if (Vector3.Dot(n, lt.Back) < 0f) n = -n;
-                float colW = LeanTo.WallLen / LeanTo.SnowCols, len = (LeanTo.PoleLen - LeanTo.PoleOverM) / LeanTo.SnowRows;
-                for (int c = 0; c < LeanTo.SnowCols; c++) for (int r = 0; r < LeanTo.SnowRows; r++)
+                banks.TryGetValue(lt, out var bk); bool any = lt.SnowM3 > 1e-4f;
+                if (!any) { if (bk != null && bk.Go.activeSelf) bk.Go.SetActive(false); continue; }
+                if (bk == null)
                 {
-                    float f = lt.SnowFill[r * LeanTo.SnowCols + c]; if (f <= 0.01f) continue;
-                    var low = lt.PanelCentre(c, r) - up * (len * 0.5f) + n * (LeanTo.PoleR + LeanTo.CoverR * 2f + LeanTo.SnowThickM * 0.5f);
-                    for (int k = 0; k < 3; k++)
-                    {
-                        float jag = 1f + 0.18f * Mathf.Sin((c * 3 + k) * 2.1f + r * 1.3f), h = Mathf.Min(len, len * f * jag);
-                        var at = low + lt.Across * ((k - 1) * colW / 3f) + up * (h * 0.5f);
-                        SnowBox(at, Quaternion.LookRotation(n, up), new Vector3(colW / 3f * 1.02f, h, LeanTo.SnowThickM));
-                    }
+                    bk = new Bank { Go = new GameObject("frame snow bank"), Mesh = new Mesh { name = "frame snow bank" } }; bk.Go.transform.SetParent(root, false);
+                    bk.Go.AddComponent<MeshFilter>().sharedMesh = bk.Mesh; var mr = bk.Go.AddComponent<MeshRenderer>();
+                    mr.sharedMaterial = one.Valley.Settings.groundMaterial; banks[lt] = bk; for (int q = 0; q < bk.Was.Length; q++) bk.Was[q] = -1f;
+                }
+                if (!bk.Go.activeSelf) bk.Go.SetActive(true); SnowBanks++;
+                bool same = true; for (int q = 0; q < bk.Was.Length; q++) if (Mathf.Abs(bk.Was[q] - lt.SnowFill[q]) > 0.002f) { same = false; break; }
+                if (same) continue; System.Array.Copy(lt.SnowFill, bk.Was, bk.Was.Length);
+                BuildBank(lt, bk.Mesh);
+            }
+        }
+        readonly List<Vector3> bv = new List<Vector3>(); readonly List<int> bt = new List<int>(); readonly List<Color> bc = new List<Color>();
+        void BuildBank(LeanTo lt, Mesh m)
+        {
+            bv.Clear(); bt.Clear(); bc.Clear();
+            float S = LeanTo.PoleLen - LeanTo.PoleOverM, colW = LeanTo.WallLen / LeanTo.SnowCols, hw = LeanTo.WallLen * 0.5f;
+            var su = lt.SlopeUp; float ca = Vector3.Dot(su, -lt.Back), sa = su.y;  // the slope in (back, up): (-ca, sa)
+            var colr = one.Valley.Settings.look != null ? one.Valley.Settings.look.snow : new Color(0.9f, 0.91f, 0.94f);
+            const int Arc = 6, P = 5 + Arc; var prof = new Vector2[P];
+            for (int s = 0; s <= BankSteps; s++)
+            {
+                float x = Mathf.Lerp(-hw, hw, s / (float)BankSteps);
+                // the fill here: eased between column middles; how far up it reaches and how much is in it
+                float cf = (x + hw) / colW - 0.5f; int c0 = Mathf.Clamp(Mathf.FloorToInt(cf), 0, LeanTo.SnowCols - 1), c1 = Mathf.Min(c0 + 1, LeanTo.SnowCols - 1);
+                float w = Mathf.Clamp01(cf - c0), fill = Mathf.Lerp(lt.ColFill(c0), lt.ColFill(c1), Mathf.SmoothStep(0f, 1f, w));
+                if (s == 0 || s == BankSteps) fill *= 0.55f;
+                float jag = 1f + 0.035f * Mathf.Sin(s * 1.7f + lt.Origin.x) + 0.02f * Mathf.Sin(s * 4.3f);
+                float L = Mathf.Min(S, S * Mathf.Sqrt(fill) * jag), area = fill * LeanTo.SnowRows * lt.PanelCapM3 / colW;
+                var B = new Vector2(-ca * L, sa * L); var nrm = new Vector2(sa, ca);
+                float top = Mathf.Min(0.18f, 0.06f + L * 0.08f);
+                var Bm = B + nrm * (top * 0.7f) + new Vector2(ca, -sa) * (top * 0.2f); var C = B + nrm * top + new Vector2(ca, -sa) * (top * 0.9f);
+                // the outer face: a full round shoulder from C down to the toe on the ground (y = C.y (1 - t^2)); the toe set so the
+                // cross-section holds the volume (the area is linear in the toe's distance: two tries and a line)
+                float At(float d) { Fill(d); float a = 0f; for (int q = 0; q < P; q++) a += Cross2(prof[q], prof[(q + 1) % P]); return Mathf.Abs(a) * 0.5f; }
+                void Fill(float d)
+                {
+                    prof[0] = Vector2.zero; prof[1] = B; prof[2] = Bm; prof[3] = C;
+                    for (int q = 1; q <= Arc; q++) { float t = q / (float)Arc; prof[3 + q] = new Vector2(Mathf.Lerp(C.x, d, t), C.y * (1f - t * t)); }
+                    prof[P - 1] = new Vector2(d * 0.5f, 0f);
+                }
+                // the toe behind the foot (never under the frame: a toe in front of the foot crossed the slope and the area went
+                // wrong, a 10 m sheet); halved in on the area, at most 2.5 m out
+                float lo = Mathf.Max(0f, C.x) + 0.05f, hi = lo + 2.5f;
+                if (At(hi) <= area) lo = hi; else for (int it = 0; it < 18; it++) { float mid = (lo + hi) * 0.5f; if (At(mid) < area) lo = mid; else hi = mid; }
+                Fill(lo);
+                var foot = lt.Origin + lt.Back * lt.FootBack + lt.Across * x;
+                for (int q = 0; q < P; q++)
+                {
+                    var wp = foot + lt.Back * prof[q].x; float gy = Ground(wp.x, wp.z);
+                    wp.y = (q == 0 || q >= P - 2) ? gy - 0.06f : Mathf.Max(gy + 0.02f, Ground(foot.x, foot.z) + prof[q].y);
+                    bv.Add(wp); bc.Add(colr);
+                }
+                if (s > 0) for (int q = 0; q < P; q++)
+                {
+                    int a = (s - 1) * P + q, b2 = (s - 1) * P + (q + 1) % P, a1 = a + P, b1 = b2 + P;
+                    bt.Add(a); bt.Add(a1); bt.Add(b2); bt.Add(b2); bt.Add(a1); bt.Add(b1);
                 }
             }
-            for (int k = snowUsed; k < snowPool.Count; k++) if (snowPool[k].enabled) snowPool[k].enabled = false;
-        }
-        void SnowBox(Vector3 at, Quaternion rot, Vector3 size)
-        {
-            if (snowUsed == snowPool.Count)
+            // the end caps
+            for (int e = 0; e < 2; e++)
             {
-                if (!snowMat) { snowMat = new Material(Shader.Find("Universal Render Pipeline/Lit")); snowMat.color = new Color(0.9f, 0.92f, 0.95f); snowMat.SetFloat("_Smoothness", 0.15f); }
-                var c = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(c.GetComponent<Collider>()); c.name = "frame snow"; c.transform.SetParent(root, false);
-                var mr = c.GetComponent<MeshRenderer>(); mr.sharedMaterial = snowMat; snowPool.Add(mr);
+                int o = e == 0 ? 0 : BankSteps * P, baseV = bv.Count; for (int q = 0; q < P; q++) { bv.Add(bv[o + q]); bc.Add(colr); }
+                for (int q = 1; q < P - 1; q++) { if (e == 0) { bt.Add(baseV); bt.Add(baseV + q + 1); bt.Add(baseV + q); } else { bt.Add(baseV); bt.Add(baseV + q); bt.Add(baseV + q + 1); } }
             }
-            var r = snowPool[snowUsed++]; r.enabled = true; r.transform.SetPositionAndRotation(at, rot); r.transform.localScale = size;
+            m.Clear(); m.SetVertices(bv); m.SetColors(bc); m.SetTriangles(bt, 0); m.RecalculateNormals(); m.RecalculateBounds();
+            // the winding: the outside must face out (the slope side faces the poles); check one face and flip all if not
+            var nn = m.normals; if (nn.Length > P + 3 && Vector3.Dot(nn[P + 3], lt.Back + Vector3.up) < 0f) { for (int t = 0; t < bt.Count; t += 3) { int tmp = bt[t + 1]; bt[t + 1] = bt[t + 2]; bt[t + 2] = tmp; } m.SetTriangles(bt, 0); m.RecalculateNormals(); }
         }
+        static float Cross2(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
         // the Lead 12-13: while placing, the wind on the ground under the ghost (no text): three streaks across the ghost itself, each
         // with an arrow head pointing downwind, so the player can turn the back to the wind
         readonly List<MeshRenderer> windPool = new List<MeshRenderer>(); int windUsed;

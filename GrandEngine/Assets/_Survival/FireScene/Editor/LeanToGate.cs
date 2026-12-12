@@ -248,10 +248,12 @@ namespace GE.Survival.FireScene.EditorTools
             }
             camAt = front;
             Log($"snow wall: full after {loads} loads; {build.CaughtRawM3 * 1000f:0} litres landed under the frame, {build.CaughtM3 * 1000f:0} stuck ({build.stickShare * 100f:0}% sticks), frames with a catch {build.LoadsCaught}");
-            bool rising = true; for (int k = 1; k < lees.Count; k++) if (lees[k].lee.felt < lees[k - 1].lee.felt - 0.005f || lees[k].lee.shelter < lees[k - 1].lee.shelter - 0.005f) rising = false;
+            bool rising = true; for (int k = 1; k < lees.Count; k++) if (lees[k].lee.felt < lees[k - 1].lee.felt + 0.02f || lees[k].lee.shelter < lees[k - 1].lee.shelter - 0.005f) rising = false;
             var l0 = lees[0].lee; var l2 = lees[2].lee; var l4 = lees[4].lee;
             Expect(lt.SnowShare > 0.99f && loads >= 12 && loads <= 22, "the frame takes shovel loads and fills in 12-22 loads");
-            Expect(rising && l4.felt > l0.felt + 0.2f && l2.felt > l0.felt + 0.05f && l2.felt < l4.felt - 0.05f && l4.shelter > l0.shelter + 0.3f && l4.feltUp < l4.felt,
+            Log($"   the bank drawn: {build.SnowBanks} mesh");
+            Expect(build.SnowBanks == 1, "the snow on the frame is drawn as one bank");
+            Expect(rising && l4.felt >= 0.9f && l4.felt > l0.felt + 0.2f && l2.felt > l0.felt + 0.05f && l2.felt < l4.felt - 0.05f && l4.shelter > l0.shelter + 0.3f && l4.feltUp < l4.felt,
                 "the shelter grows with each load: bare lattice small, half clearly leaks, full the most (felt and drift)");
             // blizzard stills, full
             { var kind0 = o.Snow.Weather.Kind; o.Snow.SetWeatherNow(WeatherKind.Blizzard); yield return Frames(40); camAt = front; yield return Frames(2); yield return Shot("10_snow_full_blizzard_front"); camAt = back; yield return Frames(2); yield return Shot("10b_snow_full_blizzard_back"); o.Snow.SetWeatherNow(kind0); camAt = front; yield return Frames(10); }
@@ -317,6 +319,8 @@ namespace GE.Survival.FireScene.EditorTools
             int burnCol = Mathf.Clamp(Mathf.FloorToInt((Vector3.Dot((burnSlot.A + burnSlot.B) * 0.5f - lt.Origin, lt.Across) + LeanTo.WallLen * 0.5f) / (LeanTo.WallLen / LeanTo.SnowCols)), 0, LeanTo.SnowCols - 1);
             Log($"   after the burn ({lt.Filled(SlotRole.Pole)} poles, {lt.Filled(SlotRole.Cover)} cover): {leeB}; the lit pole's column {burnCol} fill {lt.ColFill(burnCol) * 100f:0}%, snow left on the frame {lt.SnowShare * 100f:0}%, dropped by flames {build.DroppedM3 * 1000f:0} litres; drift columns {build.DriftColumns(lt)}, walls set {build.WallsSet}, taken away {build.WallsRemoved}, left standing alone {build.WallsLeft}");
             Expect(build.WallsLeft == 0 && lt.ColFill(burnCol) < 0.01f && build.DroppedM3 > 0f && build.DriftColumns(lt) <= LeanTo.SnowCols, "a burning frame drops its snow (it lies on the ground as a bank)");
+            Log($"   the full wall felt {l4.felt:0.00} against its fallen bank {leeB.felt:0.00}");
+            Expect(l4.felt >= leeB.felt - 0.02f, "the full wall shelters at least as well as the bank it falls into");
             // (whatever else burns from here on is the fire's business; the post-out leg below takes the rest down)
 
             // a post out (as if burnt): everything it held comes down as loose wood at rest, no launch
