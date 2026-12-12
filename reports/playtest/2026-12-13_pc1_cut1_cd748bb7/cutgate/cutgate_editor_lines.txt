@@ -1,0 +1,26 @@
+CUTGATE done (done), errors 0
+stand: 15 trees (10 poles, 3 snags, 2 thick); axe swing 1.50 s
+still cut_00_stand
+still cut_01_pole_standing
+POLE 7 cm x 2.6 m: felled in 4 swings, 5.7 s; stem 2.60 m 4.4 kg (branch); pieces now 46
+still cut_02_pole_down
+GUIDE a ghost near needs 1.4 m: the ring starts at 1.40 m from the butt, shown as needed: True
+GUIDE pieces from the pole cut, m: 1.40 (branch) 0.50 (branch) 0.70 (branch) 
+POLE cut: 2 lengths in 4 swings, 5.7 s; the pole in all 8 swings, 11.3 s
+still cut_03_pole_lengths
+still cut_04_thick_standing
+still cut_04b_thick_guide_line
+still cut_06_thick_falling
+THICK 40 -> 10 cm x 6.9 m: felled in 24 swings, 38.9 s; stem 5.71 m 180 kg; crown 16 pieces 3.3 kg
+still cut_07_thick_down
+still cut_07b_next_cut_line
+still cut_08_ring_half
+THICK cut: 16 rounds (16 thick enough to split, 175 kg) in 161 swings, 238.9 s; the rest 0.43 m
+still cut_09_rounds
+still cut_09b_split_line
+still cut_09c_split_half
+THICK split: 14 rounds into 84 logs (167 kg, 2.0 kg each) in 261 swings, 390.5 s
+axe counters (strikes that landed on wood, the whole run incl. the pole): fell 28, cut 165, split 181; all strikes 453
+THICK in all: 446 swings (fell 24 + cut 161 + split 261), 668 s = 11.1 min of swinging (no walking)
+still cut_10_logs
+wood on the ground went 88 -> 278 kg (the thick tree's wood: +190 kg); pieces 152; worst wood step 5.43 ms
