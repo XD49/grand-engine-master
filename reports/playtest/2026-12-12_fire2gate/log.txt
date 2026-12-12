@@ -1,114 +1,128 @@
 done (done), errors 0
 [0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
-start: Calm, wind 0.0 m/s, matches 10, pieces 41, the scene's own lay at (-2.32, 0.15, 20.00), store (-0.52, 0.15, 19.40)
+start: Calm, wind 0.0 m/s, matches 10, pieces 42, the scene's own lay at (-2.32, 0.15, 20.00), store (-0.52, 0.15, 19.40)
 still 0_start: the scene as it opens | no fire
 [1.3 s] screen: "took the stick"
-[1.9 s] screen: "took the twig"
+KNOW first aim at the stick's middle names twig (1 cm, 2.50 m from the camera vs 2.52 m)
+KNOW fetching a stick: the crosshair named it only after 1 more aims
+KNOW first aim at the twig's middle names twig (1 cm, 2.49 m from the camera vs 2.49 m)
+KNOW fetching a twig: the crosshair named it only after 1 more aims
+[2.4 s] screen: "took the twig"
 leg 1: in the hands 5 pieces
-[34.0 s] screen: "laid the twig down"
-[45.8 s] screen: "laid the stick down"
-leg 1: the lay: 4 pieces within 0.4 m (twig twig stick stick), top 0.05 m; still in the hands 0; fetching + laying took 45 s
+[6.7 s] screen: "laid the twig down"
+[10.1 s] screen: "laid the stick down"
+leg 1: the lay: 4 pieces within 0.4 m (twig twig stick stick), top 0.24 m; still in the hands 0; fetching + laying took 10 s
 still 1_lay_built: the lay put down with Q | no fire
-[78.0 s] screen: "took the log"
-[79.8 s] screen: "took the branch"
+[14.9 s] screen: "took the log"
+[17.6 s] screen: "took the branch"
 leg 2 wood in the hands before lighting: 4 pieces, 5.5 kg
-[111.7 s] screen: "the twig caught (9 matches left)"
+[21.6 s] screen: "the twig caught (9 matches left)"
 leg 1: match struck, twig burning, crosshair named stick
 still 1_lit_03s: lit +3 s | fire 0.3 kW flame 0.15 m 1 pieces 1/1 burning; 
 still 1_lit_10s: lit +10 s | fire 8.8 kW flame 0.56 m 4 pieces 8/8 burning; 
 leg 1 grown after 10 s: fire 8.8 kW flame 0.56 m 4 pieces 8/8 burning; 
-[122.2 s] screen: "the branch in"
-[122.4 s] threw the branch on: it rests 0.02 m from the aim, 0.01 m up
+[32.3 s] screen: "the branch in"
+[32.4 s] threw the branch on: it rests 0.03 m from the aim, 0.01 m up
 leg 2: a branch in: flame 0.56 -> 0.67 m, 8.8 -> 13.7 kW after 15 s
-still 2_branch_025s: a branch in +15 s | fire 13.6 kW flame 0.67 m 6 pieces 13/13 burning; 
-[137.8 s] threw the branch on: it rests 0.03 m from the aim, 0.03 m up
-leg 2: a branch in: flame 0.67 -> 0.68 m, 13.6 -> 14.8 kW after 25 s
-still 2_branch_050s: a branch in +25 s | fire 14.8 kW flame 0.68 m 7 pieces 10/16 burning; 
-[163.1 s] screen: "the log in"
-[163.2 s] threw the log on: it rests 0.01 m from the aim, 0.07 m up
-leg 2: a log in: flame 0.68 -> 0.66 m, 14.8 -> 14.3 kW after 40 s
-still 2_log_091s: a log in +40 s | fire 14.3 kW flame 0.66 m 5 pieces 8/12 burning; 
-[203.7 s] threw the log on: it rests 0.04 m from the aim, 0.14 m up
-leg 2: a log in: flame 0.66 -> 0.69 m, 14.3 -> 15.1 kW after 60 s
-still 2_log_151s: a log in +60 s | fire 15.1 kW flame 0.69 m 6 pieces 10/14 burning; 
-clip: 2628 frames
-look-down at 1.5 m: camera pitch -51 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 4.1 m from the fire
-still 2b_lookdown_1.5m: aiming to feed from 1.5 m, pitch -51 deg | fire 15.0 kW flame 0.69 m 6 pieces 10/14 burning; 
-look-down at 2.0 m: camera pitch -39 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 4.5 m from the fire
-still 2b_lookdown_2.0m: aiming to feed from 2.0 m, pitch -39 deg | fire 14.7 kW flame 0.69 m 5 pieces 10/11 burning; 
-look-down at 3.0 m: camera pitch -31 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 5.2 m from the fire
-still 2b_lookdown_3.0m: aiming to feed from 3.0 m, pitch -31 deg | fire 13.6 kW flame 0.67 m 4 pieces 10/10 burning; 
-[302.0 s] screen: "took the stick"
-[304.0 s] screen: "took the round"
-KNOW fetching a log: the crosshair never named it, names log
-[308.1 s] screen: "took the log"
-KNOW fetching a log: the crosshair never named it, names log
-KNOW fetching a branch: the crosshair never named it, names stick
-KNOW fetching a branch: the crosshair never named it, names branch
-[320.2 s] screen: "took the branch"
-KNOW fetching a branch: the crosshair never named it, names branch
-leg 3: carrying 7 pieces, 15.6 kg
-still 3_carrying: carrying the pile in | fire 10.4 kW flame 0.57 m 4 pieces 7/10 burning; 
-leg 3 before: fire 10.4 kW flame 0.57 m 4 pieces 7/10 burning; 
-[355.7 s] screen: "the branch in"
-[355.9 s] threw the branch on: it rests 0.14 m from the aim, 0.11 m up
-[356.3 s] threw the branch on: it rests 0.03 m from the aim, 0.15 m up
-[356.4 s] screen: "the log in"
-[356.6 s] threw the log on: it rests 0.03 m from the aim, 0.23 m up
-[356.9 s] threw the log on: it rests 0.03 m from the aim, 0.34 m up
-[357.0 s] screen: "the round in"
-[357.1 s] threw the round on: it rests 0.03 m from the aim, 0.52 m up
-[357.2 s] screen: "the stick in"
-[357.4 s] threw the stick on: it rests 0.03 m from the aim, 0.65 m up
-[357.7 s] threw the stick on: it rests 0.03 m from the aim, 0.67 m up
-still 3_pile_in: all thrown on | fire 10.1 kW flame 0.56 m 4 pieces 7/10 burning; 
-still 3_pile_60s: the pile +60 s | fire 33.6 kW flame 0.94 m 11 pieces 20/26 burning; 
+still 2_branch_025s: a branch in +15 s | fire 13.7 kW flame 0.67 m 6 pieces 13/13 burning; 
+[48.0 s] threw the branch on: it rests 0.04 m from the aim, 0.03 m up
+leg 2: a branch in: flame 0.67 -> 0.85 m, 13.7 -> 24.9 kW after 25 s
+still 2_branch_051s: a branch in +25 s | fire 24.9 kW flame 0.85 m 8 pieces 13/19 burning; 
+[73.3 s] screen: "the log in"
+[73.5 s] threw the log on: it rests 0.06 m from the aim, 0.13 m up
+leg 2: a log in: flame 0.85 -> 0.85 m, 24.9 -> 26.2 kW after 40 s
+still 2_log_091s: a log in +40 s | fire 26.2 kW flame 0.85 m 6 pieces 12/16 burning; 
+[114.0 s] threw the log on: it rests 0.12 m from the aim, 0.21 m up
+leg 2: a log in: flame 0.85 -> 0.87 m, 26.2 -> 26.8 kW after 60 s
+still 2_log_152s: a log in +60 s | fire 26.8 kW flame 0.87 m 7 pieces 14/18 burning; 
+clip: 1732 frames
+look-down before at 1.5 m (body 1.74 m from the fire, crosshair 0.8 deg off it): camera pitch -42 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 4.2 m from the fire
+still 2b_lookdown_before_1.5m: before: aiming to feed from 1.5 m, pitch -42 deg | fire 26.7 kW flame 0.87 m 7 pieces 14/18 burning; 
+look-down before at 2.0 m (body 2.06 m from the fire, crosshair 0.6 deg off it): camera pitch -38 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 4.5 m from the fire
+still 2b_lookdown_before_2.0m: before: aiming to feed from 2.0 m, pitch -38 deg | fire 26.3 kW flame 0.87 m 5 pieces 14/14 burning; 
+look-down before at 3.0 m (body 3.03 m from the fire, crosshair 0.4 deg off it): camera pitch -28 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 5.3 m from the fire
+still 2b_lookdown_before_3.0m: before: aiming to feed from 3.0 m, pitch -28 deg | fire 26.2 kW flame 0.87 m 5 pieces 14/14 burning; 
+look-down after at 1.5 m (body 1.68 m from the fire, crosshair 0.9 deg off it): camera pitch -30 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 2.7 m from the fire
+still 2b_lookdown_after_1.5m: after: aiming to feed from 1.5 m, pitch -30 deg | fire 26.1 kW flame 0.87 m 5 pieces 14/14 burning; 
+look-down after at 2.0 m (body 2.06 m from the fire, crosshair 0.7 deg off it): camera pitch -27 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 3.3 m from the fire
+still 2b_lookdown_after_2.0m: after: aiming to feed from 2.0 m, pitch -27 deg | fire 25.9 kW flame 0.86 m 5 pieces 14/14 burning; 
+look-down after at 3.0 m (body 3.05 m from the fire, crosshair 0.5 deg off it): camera pitch -24 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 4.8 m from the fire
+still 2b_lookdown_after_3.0m: after: aiming to feed from 3.0 m, pitch -24 deg | fire 25.8 kW flame 0.86 m 5 pieces 14/14 burning; 
+[197.5 s] screen: "took the stick"
+[199.4 s] screen: "took the round"
+[203.5 s] screen: "took the log"
+[207.4 s] screen: "took the branch"
+leg 3: carrying 8 pieces, 16.2 kg
+still 3_carrying: carrying the pile in | fire 25.2 kW flame 0.85 m 5 pieces 14/14 burning; 
+tool while carrying: on the back
+leg 3 before: fire 25.2 kW flame 0.85 m 5 pieces 14/14 burning; 
+[211.8 s] screen: "the branch in"
+[211.9 s] threw the branch on: it rests 0.69 m from the aim, -0.03 m up
+[212.5 s] threw the branch on: it rests 0.10 m from the aim, 0.22 m up
+[212.7 s] threw the branch on: it rests 0.09 m from the aim, 0.26 m up
+[212.8 s] screen: "the log in"
+[213.0 s] threw the log on: it rests 0.09 m from the aim, 0.34 m up
+[213.3 s] threw the log on: it rests 0.09 m from the aim, 0.45 m up
+[213.4 s] screen: "the round in"
+[213.5 s] threw the round on: it rests 0.09 m from the aim, 0.63 m up
+[213.6 s] screen: "the stick in"
+[213.8 s] threw the stick on: it rests 0.09 m from the aim, 0.76 m up
+[214.1 s] threw the stick on: it rests 0.09 m from the aim, 0.78 m up
+still 3_pile_in: all thrown on | fire 49.5 kW flame 1.12 m 10 pieces 27/27 burning; 
+still 3_pile_60s: the pile +60 s | fire 58.5 kW flame 1.19 m 13 pieces 32/35 burning; 
 leg 4: 2 burning pieces thin enough to take
-[418.3 s] screen: "took the burning stick out"
-still 4_torch_taken: a burning stick in the hand | fire 31.9 kW flame 0.92 m 10 pieces 18/24 burning; torch 0.6 kW flame 0.20 m 1 pieces 2/2 burning; 
-still 4_torch_10m: walking with it, 10 m | fire 31.3 kW flame 0.91 m 10 pieces 18/24 burning; torch 0.6 kW flame 0.19 m 1 pieces 2/2 burning; 
-leg 4: walked 20.1 m in 15 s, torch burning, fire 30.7 kW flame 0.91 m 10 pieces 18/24 burning; torch 0.6 kW flame 0.19 m 1 pieces 2/2 burning; 
-still 4_torch_20m: 20 m out with it | fire 30.7 kW flame 0.91 m 10 pieces 18/24 burning; torch 0.6 kW flame 0.19 m 1 pieces 2/2 burning; 
-leg 4: torch flame out after 44 s, then embers
-still 4_torch_out: the torch's flame gone | fire 28.3 kW flame 0.88 m 10 pieces 16/24 burning; torch 0.8 kW flame 0.00 m 1 pieces 0/2 burning; 
-[462.7 s] screen: "laid the stick down"
+[274.7 s] screen: "took the burning stick out"
+still 4_torch_taken: a burning stick in the hand | torch 0.6 kW flame 0.19 m 1 pieces 2/2 burning; fire 56.8 kW flame 1.17 m 12 pieces 30/33 burning; 
+still 4_torch_10m: walking with it, 10 m | torch 0.6 kW flame 0.19 m 1 pieces 2/2 burning; fire 55.2 kW flame 1.15 m 12 pieces 27/33 burning; 
+leg 4: walked 20.1 m in 15 s, torch burning, torch 0.6 kW flame 0.19 m 1 pieces 2/2 burning; fire 54.4 kW flame 1.14 m 12 pieces 27/33 burning; 
+still 4_torch_20m: 20 m out with it | torch 0.6 kW flame 0.19 m 1 pieces 2/2 burning; fire 54.3 kW flame 1.13 m 12 pieces 25/33 burning; 
+leg 4: torch flame out after 39 s, then embers
+still 4_torch_out: the torch's flame gone | torch 0.8 kW flame 0.00 m 1 pieces 0/2 burning; fire 51.7 kW flame 1.12 m 12 pieces 25/33 burning; 
+[313.9 s] screen: "laid the stick down"
 leg 4: Q put the dead torch down: hands 0
-still 7_dusk: dusk | fire 26.9 kW flame 0.86 m 10 pieces 16/24 burning; fire 0.4 kW flame 0.00 m 1 pieces 0/2 burning; 
-still 7_night: night | fire 26.7 kW flame 0.86 m 10 pieces 16/24 burning; fire 0.3 kW flame 0.00 m 1 pieces 0/2 burning; 
-still 7_night_4m: night, 4.5 m off | fire 0.1 kW flame 0.00 m 1 pieces 0/2 burning; fire 25.1 kW flame 0.84 m 9 pieces 16/22 burning; 
-leg 5: +5 min fire 15.2 kW flame 0.70 m 5 pieces 10/10 burning; 
-leg 5: +10 min fire 12.5 kW flame 0.65 m 5 pieces 10/10 burning; 
-leg 5: +15 min fire 7.8 kW flame 0.49 m 5 pieces 6/10 burning; 
-leg 5: +20 min fire 5.0 kW flame 0.35 m 5 pieces 2/10 burning; 
-leg 5: +25 min fire 3.8 kW flame 0.34 m 5 pieces 2/10 burning; 
-leg 5: +30 min fire 3.0 kW flame 0.33 m 5 pieces 2/10 burning; 
-leg 5: flames out after 32.2 min | fire 1.7 kW flame 0.00 m 4 pieces 0/8 burning; 
-still 5_embers: burned down to embers | fire 1.7 kW flame 0.00 m 4 pieces 0/8 burning; 
-[2465.2 s] screen: "took the twig"
-KNOW fetching a twig: the crosshair named it only after 1 more aims
-leg 5: embers before reviving: fire 1.7 kW flame 0.00 m 4 pieces 0/8 burning; 
-[2479.8 s] screen: "the twig in"
-[2480.0 s] threw the twig on: it rests 0.69 m from the aim, -0.22 m up
-[2480.5 s] threw the twig on: it rests 0.03 m from the aim, 0.12 m up
-[2480.8 s] threw the twig on: it rests 0.02 m from the aim, 0.13 m up
-[2481.1 s] threw the twig on: it rests 0.02 m from the aim, 0.14 m up
-still 5_revive_05s: twigs on the embers +5 s | fire 8.2 kW flame 0.54 m 6 pieces 8/12 burning; 
-still 5_revive_20s: twigs on the embers +20 s | fire 7.7 kW flame 0.52 m 7 pieces 10/14 burning; 
-still 5_revive_60s: twigs on the embers +60 s | fire 1.6 kW flame 0.00 m 4 pieces 0/8 burning; 
-leg 5: revived: yes | fire 1.6 kW flame 0.00 m 4 pieces 0/8 burning; 
+still 7_dusk: dusk | fire 0.5 kW flame 0.00 m 1 pieces 0/2 burning; fire 50.2 kW flame 1.11 m 12 pieces 25/33 burning; 
+still 7_night: night | fire 0.4 kW flame 0.00 m 1 pieces 0/2 burning; fire 50.0 kW flame 1.11 m 12 pieces 25/33 burning; 
+still 7_night_4m: night, 4.5 m off | fire 0.4 kW flame 0.00 m 1 pieces 0/2 burning; fire 49.7 kW flame 1.10 m 12 pieces 25/33 burning; 
+leg 5: +5 min fire 29.5 kW flame 0.89 m 9 pieces 15/25 burning; 
+leg 5: +10 min fire 23.2 kW flame 0.80 m 6 pieces 13/16 burning; 
+leg 5: +15 min fire 19.0 kW flame 0.71 m 6 pieces 11/16 burning; 
+leg 5: +20 min fire 13.4 kW flame 0.57 m 6 pieces 5/16 burning; 
+leg 5: +25 min fire 10.1 kW flame 0.49 m 6 pieces 4/16 burning; 
+leg 5: +30 min fire 8.0 kW flame 0.46 m 6 pieces 4/15 burning; 
+leg 5: +35 min fire 6.1 kW flame 0.33 m 4 pieces 2/11 burning; 
+leg 5: +40 min fire 9.1 kW flame 0.53 m 2 pieces 5/7 burning; 
+leg 5: +45 min fire 8.2 kW flame 0.51 m 2 pieces 5/7 burning; 
+leg 5: +50 min fire 7.3 kW flame 0.48 m 2 pieces 5/7 burning; 
+leg 5: +55 min fire 5.9 kW flame 0.37 m 2 pieces 3/7 burning; 
+leg 5: +60 min fire 5.2 kW flame 0.35 m 2 pieces 3/7 burning; 
+leg 5: flames out after 60.3 min | fire 5.2 kW flame 0.35 m 2 pieces 3/7 burning; 
+still 5_embers: burned down to embers | fire 5.2 kW flame 0.35 m 2 pieces 3/7 burning; 
+[3962.0 s] screen: "took the twig"
+leg 5: embers before reviving: fire 5.2 kW flame 0.35 m 2 pieces 3/7 burning; 
+[3967.3 s] screen: "the twig in"
+[3967.5 s] threw the twig on: it rests 0.13 m from the aim, 0.10 m up
+[3967.9 s] threw the twig on: it rests 0.12 m from the aim, 0.11 m up
+[3968.2 s] threw the twig on: it rests 0.15 m from the aim, 0.12 m up
+[3968.4 s] threw the twig on: it rests 0.17 m from the aim, 0.13 m up
+still 5_revive_05s: twigs on the embers +5 s | fire 12.2 kW flame 0.58 m 6 pieces 11/15 burning; 
+still 5_revive_20s: twigs on the embers +20 s | fire 9.4 kW flame 0.51 m 6 pieces 11/15 burning; 
+still 5_revive_60s: twigs on the embers +60 s | fire 5.1 kW flame 0.35 m 2 pieces 3/7 burning; 
+leg 5: revived: yes | fire 5.1 kW flame 0.35 m 2 pieces 3/7 burning; 
 [0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
 [0.9 s] screen: "took the stick"
-[1.5 s] screen: "took the twig"
+KNOW first aim at the twig's middle names twig (1 cm, 2.50 m from the camera vs 2.51 m)
+KNOW fetching a twig: the crosshair named it only after 1 more aims
+[1.8 s] screen: "took the twig"
 leg 6: in the hands 5 pieces
-[14.3 s] screen: "laid the twig down"
-[25.6 s] screen: "laid the stick down"
-leg 6: the lay: 5 pieces within 0.4 m (twig twig twig stick stick), top 0.06 m; still in the hands 0; fetching + laying took 26 s
-leg 6: wind 9.0 m/s toward (0.56, 0.83) (across the view, to its right (0.56, 0.83))
-[57.4 s] screen: "the twig caught (9 matches left)"
-leg 6: match struck, twig burning, crosshair named twig
+[6.1 s] screen: "laid the twig down"
+[9.6 s] screen: "laid the stick down"
+leg 6: the lay: 4 pieces within 0.4 m (twig twig stick stick), top 0.25 m; still in the hands 0; fetching + laying took 10 s
+leg 6: wind 9.0 m/s toward (-0.98, 0.20) (across the view, to its right (-0.98, 0.20))
+[14.0 s] screen: "the twig caught (9 matches left)"
+leg 6: match struck, twig burning, crosshair named stick
 still 6_wind8_03s: 8 m/s cross wind, lit +3 s | fire 0.3 kW flame 0.15 m 1 pieces 1/1 burning; 
 still 6_wind8_15s: 8 m/s cross wind, lit +15 s | fire 0.3 kW flame 0.14 m 1 pieces 1/1 burning; 
-still 6_wind8_40s: 8 m/s cross wind, lit +40 s | fire 7.9 kW flame 0.49 m 5 pieces 4/10 burning; 
-still 6_wind8_90s: 8 m/s cross wind, lit +90 s | fire 2.3 kW flame 0.00 m 2 pieces 0/4 burning; 
-leg 6: after 90 s at 8 m/s: sticks charred 2/2 | fire 2.3 kW flame 0.00 m 2 pieces 0/4 burning; 
-matches left 9; fetches where the crosshair fought the aim: 6
+still 6_wind8_40s: 8 m/s cross wind, lit +40 s | fire 10.6 kW flame 0.60 m 5 pieces 9/10 burning; 
+still 6_wind8_90s: 8 m/s cross wind, lit +90 s | fire 2.7 kW flame 0.35 m 2 pieces 4/4 burning; 
+leg 6: after 90 s at 8 m/s: sticks charred 2/2 | fire 2.7 kW flame 0.35 m 2 pieces 4/4 burning; 
+matches left 9; fetches where the crosshair fought the aim: 3; wrong piece under the crosshair at the first aim: 3 of 26 fetches; label and F disagreed 0 times; WRONG TAKES 0 of 26
