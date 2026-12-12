@@ -39,6 +39,8 @@ namespace GE.Survival.Core
         public bool Bury;
         // a woken piece (the owner drops its own records of it: a glide, a pose)
         public Action<T> OnWake;
+        // every wake with its reason (a gate's tally of who wakes what; null: none)
+        public Action<T, string> OnWakeWhy;
         public RestRule(IList<T> pieces, Func<float, float, float> floor) { this.pieces = pieces; Floor = floor; }
 
         readonly Dictionary<T, float[]> restGaps = new Dictionary<T, float[]>();
@@ -108,16 +110,16 @@ namespace GE.Survival.Core
                     float r = p.RadiusM + 0.05f; var a = p.A; var b = p.B;
                     if (Mathf.Max(a.x, b.x) + r < bx0 || Mathf.Min(a.x, b.x) - r > bx1 || Mathf.Max(a.z, b.z) + r < bz0 || Mathf.Min(a.z, b.z) - r > bz1) continue;
                     Checked++; GapsUnder(p, gapNow);
-                    bool wake = false, buried = false;
+                    bool wake = false, buried = false; float down = 0f;
                     for (int k = 0; k < GapN; k++)
                     {
-                        if (was[k] < 0.03f && gapNow[k] > was[k] + SupportGapM) wake = true;
+                        if (was[k] < 0.03f && gapNow[k] > was[k] + SupportGapM) { wake = true; down = Mathf.Max(down, gapNow[k] - was[k]); }
                         if (gapNow[k] < was[k] - SupportGapM) { if (Bury) buried = true; else wake = true; }
                         if (Bury && gapNow[k] < -BuriedM) buried = true;
                     }
                     if (!wake) continue;
                     if (buried) { HeldBySnow++; continue; }
-                    Wake(p, "the ground under it changed");
+                    Wake(p, down > 0f ? $"the ground under it changed ({down:0.000} m down under a point it stood on)" : "the ground under it changed");
                 }
             }
             // a woken piece that has moved 1 cm wakes what rests on it (again for every further cm), until it is frozen again
@@ -144,7 +146,7 @@ namespace GE.Survival.Core
         public void Wake(T p, string why)
         {
             restGaps.Remove(p); OnWake?.Invoke(p); p.Settle(); Watch(p); Woken++; LastWakeWhy = $"{p.Kind}: {why}";
-            WakeLog?.Add($"{p.Kind}@{p.Pos.y:0.000}: {why}");
+            WakeLog?.Add($"{p.Kind}@{p.Pos.y:0.000}: {why}"); OnWakeWhy?.Invoke(p, why);
         }
         // the frozen pieces resting on this one (touching it, their centre not below its centre) wake
         public void WakeAbove(T m, string why, List<T> woke = null)

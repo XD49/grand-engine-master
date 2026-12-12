@@ -42,7 +42,11 @@ namespace GE.Survival.FireScene.EditorTools
         // WOOD-DRAW leg alone (before/after draw calls and frame time, stills of both paths)
         [MenuItem("Survival/WOOD-DRAW gate (old vs instanced wood)")]
         public static void RunDraw() { drawOnly = true; Run(); }
-        static bool drawOnly;
+        // the crib leg alone (never-sleeps step 0: who wakes the crib)
+        [MenuItem("Survival/FIRE2-REST crib leg only")]
+        public static void RunCrib() { cribOnly = true; Run(); }
+        static bool drawOnly, cribOnly;
+        public static bool Busy => running;
         public static void Run()
         {
             if (EditorApplication.isPlaying) { Debug.LogError("FIRE2REST: stop Play first"); return; }
@@ -88,6 +92,7 @@ namespace GE.Survival.FireScene.EditorTools
             rig.InputOn = false;
             if (drawOnly) { drawOnly = false; yield return DrawLeg(); rig.InputOn = true; rig.Setup(); yield break; }
             yield return Crib();
+            if (cribOnly) { cribOnly = false; rig.InputOn = true; rig.Setup(); yield break; }
             yield return FloatingLog();
             yield return Cost();
             yield return Dig();
@@ -153,6 +158,10 @@ namespace GE.Survival.FireScene.EditorTools
             float inside = 0f, insideAny = 0f; string insideWho = "";
             float built = rig.Bodies.Deepest(out var builtWho, true);
             foreach (var p in crib) if (p.Kind == "twig") { rig.W.Light(p, p.Mid, true); break; }
+            // never-sleeps step 0 (the Lead 12-12): who wakes the crib's wood (a row of wakes by reason each minute; a pop names its
+            // piece's last wakes) and how far the snow under it went down
+            var ww = new WakeWatch(); ww.Attach(rig.Bodies, O.Valley.Ground); rw.Context = q => ww.Recent(q);
+            float snow0 = O.Valley.Ground.SurfaceHeight(at.x, at.z);
             Log($"crib: settled pieces inside each other at the start {built:0.000} m ({builtWho})");
             Log("crib: lit a twig. t | pieces | awake | woken (total) | worst float m | most risen m | on cold wood / on burning or charred wood / on the ground | ms a step avg / worst | burning");
             rig.Bodies.MsSum = 0; rig.Bodies.MsN = 0; rig.Bodies.MsMax = 0f;
@@ -161,7 +170,7 @@ namespace GE.Survival.FireScene.EditorTools
             {
                 for (int k = 0; k < 240; k++)
                 {
-                    Time.captureDeltaTime = 0.25f; Keep(); yield return null;
+                    Time.captureDeltaTime = 0.25f; Keep(); ww.NowMin = (rig.SceneS - start) / 60f; yield return null;
                     foreach (var p in crib)
                     {
                         if (!rig.W.Pieces.Contains(p) || p.Held) continue;
@@ -173,11 +182,13 @@ namespace GE.Survival.FireScene.EditorTools
                 Time.captureDeltaTime = 1f / 30f;
                 int left = 0, burning = 0; foreach (var p in crib) if (rig.W.Pieces.Contains(p)) { left++; if (p.AnyBurning) burning++; }
                 Row(crib, rig.SceneS - start, Mathf.Max(rw.TipMax, rw.PopMax), burning);
+                Log($"        wakes this minute: {ww.Window()}; snow top under the crib {O.Valley.Ground.SurfaceHeight(at.x, at.z) - snow0:+0.000;-0.000} m since lit; pops so far {rw.Pops}");
                 if (shot < shots.Length && rig.SceneS - start >= shots[shot] * 60f) { yield return SideLook(at); yield return Shot($"0{shot + 2}_crib_{shots[shot]:0}min"); SideCam(false); shot++; }
                 if (left == 0 || (burning == 0 && rig.SceneS - start > 120f && !AnyHot(crib))) break;
             }
             yield return Settled(); Row(crib, rig.SceneS - start, Mathf.Max(rw.TipMax, rw.PopMax), 0);
             Log($"crib: {rw.Line}");
+            Log($"crib: wakes in all {ww.Total} (the per-minute rows above say by what)"); ww.Detach();
             Log($"crib: settled pieces inside each other most {inside:0.000} m ({insideWho}); while awake most {insideAny:0.000} m; ms a physics step avg {rig.Bodies.MsSum / Mathf.Max(1, rig.Bodies.MsN):0.000} worst {rig.Bodies.MsMax:0.000} over {rig.Bodies.MsN} steps; shrunk {rig.Bodies.Shrunk}, floor hits {rig.Bodies.FloorHits}, lifted {rig.Bodies.Rest.Lifted}; last wake: {rig.Bodies.Rest.LastWakeWhy}");
             Log($"crib rise: {(rw.Fail ? "FAIL" : "PASS")} (no pop over 3 cm; tips pass; pops {rw.Pops}, most {rw.PopMax:0.000} m {rw.PopWho})");
             Log($"crib inside: {(inside > 0.06f ? "FAIL" : "logged")} {inside:0.000} m settled ({insideWho}) (guard: FAIL only over 6 cm)");

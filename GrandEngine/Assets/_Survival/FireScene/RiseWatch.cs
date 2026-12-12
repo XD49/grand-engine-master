@@ -16,6 +16,7 @@ namespace GE.Survival.FireScene
         readonly HashSet<WoodPiece> popped = new HashSet<WoodPiece>();
         public int Tips, Pops; public float TipMax, PopMax; public string PopWho = "";
         public readonly List<string> PopEvents = new List<string>();
+        public System.Func<WoodPiece, string> Context;   // what a pop's line adds (a gate: the piece's last wakes)
 
         public void Start(IEnumerable<WoodPiece> pieces) { low.Clear(); popped.Clear(); foreach (var p in pieces) low[p] = new Low { Mid = p.Mid.y, A = p.A, B = p.B }; }
         public void Check(WoodPiece p, float tMin)
@@ -28,7 +29,7 @@ namespace GE.Survival.FireScene
             if (Mathf.Min(dA, dB) < -LeverM) { Tips++; TipMax = Mathf.Max(TipMax, up); return; }
             Pops++;
             if (up > PopMax) { PopMax = up; PopWho = $"{p.Kind} {p.Id} at {tMin:0.0} min"; }
-            if (popped.Add(p)) PopEvents.Add($"{p.Kind} {p.Id} at {tMin:0.0} min: up {up:0.000} m, ends {dA:+0.000;-0.000} / {dB:+0.000;-0.000} m");
+            if (popped.Add(p)) PopEvents.Add($"{p.Kind} {p.Id} at {tMin:0.0} min: up {up:0.000} m, ends {dA:+0.000;-0.000} / {dB:+0.000;-0.000} m" + (Context != null ? $" [last wakes: {Context(p)}]" : ""));
         }
         public bool Fail => PopMax > PopFailM;
         public string Line => $"rises over 2 cm: tips {Tips} (most {TipMax:0.000} m), pops {Pops} (most {PopMax:0.000} m {PopWho})" + (PopEvents.Count > 0 ? "; popped: " + string.Join("; ", PopEvents) : "");
