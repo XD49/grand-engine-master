@@ -28,17 +28,24 @@ namespace GE.Survival.Hold
         public bool Torch { get; private set; }
         // the torch's line off the one the hand wants now (the rule follows it exactly unless the ground is in the way), deg
         public float TorchErrDeg { get; private set; }
+        // HOLD-FEEL 5 (the rig sets these each step): pointing, the tip of a torch-held piece turns toward PointAt instead of the
+        // torch angle; PointErrDeg = its line off the one to PointAt (more only where the ground is in the way, or while it turns)
+        public bool Pointing; public Vector3 PointAt;
+        public float PointErrDeg { get; private set; }
+        Vector3 pointDir, lastToward; bool wasPointing;
         public const float DroopMaxDeg = 55f;
         public const float TrailDegPerM = 45f;
 
-        float along, yawOff, torchYaw; Vector3 grip, vel, far; bool drag, shove;
+        float along, yawOff, torchYaw; Vector3 grip, vel, far; bool drag, shove, travel;
+        // a take's grip still on its way to the hands (HOLD-FEEL 9 takeTravelMS)
+        public bool Travelling => Piece && travel;
 
         public bool Grab(HoldPiece p, Vector3 point)
         {
             if (!p || p.Held) return false;
             p.Thaw(); Piece = p; p.Held = true;
             p.Body.isKinematic = true; p.Col.sharedMaterial = HoldPiece.HeldWood;
-            var on = p.NearestOnAxis(point); along = p.transform.InverseTransformPoint(on).y; grip = on; vel = Vector3.zero;
+            var on = p.NearestOnAxis(point); along = p.transform.InverseTransformPoint(on).y; grip = on; vel = Vector3.zero; travel = true;
             drag = p.Mass > s.dragFromKg;
             far = along >= 0f ? p.A : p.B;
             // a heavy piece taken away from its ends cannot be lifted there: it stays on the ground and is shoved along
@@ -68,7 +75,11 @@ namespace GE.Survival.Hold
             var acc = w * w * (hand - grip) + 2f * w * (handVel - vel);
             float amax = s.maxPullN / Mathf.Max(0.5f, kg);
             if (acc.sqrMagnitude > amax * amax) acc = acc.normalized * amax;
-            vel += acc * dt; grip += vel * dt;
+            vel += acc * dt;
+            // HOLD-FEEL 9: on its way from where it lay to the hands the piece moves no faster than takeTravelMS (a kinematic
+            // grip swept fast through a pile flings what it meets); the cap ends once the grip has reached the hands
+            if (travel) { if (vel.sqrMagnitude > s.takeTravelMS * s.takeTravelMS) vel = vel.normalized * s.takeTravelMS; if ((hand - grip).sqrMagnitude < 0.01f) travel = false; }
+            grip += vel * dt;
             float gy = Ground(grip); if (grip.y < gy + p.RadiusM) { grip.y = gy + p.RadiusM; if (vel.y < 0f) vel.y = 0f; }
 
             // toward = from the grip toward the far end, unit
@@ -103,6 +114,16 @@ namespace GE.Survival.Hold
                 toward = (far - grip).normalized;
                 LiftKg = Mathf.Lerp(LiftKg, PhysicsHold.PinnedLiftKg(p, grip, GroundY), 1f - Mathf.Exp(-dt * 6f));
             }
+            else if (Torch && !float.IsNaN(HandYaw) && Pointing)
+            {
+                var want = PointAt - grip; want = want.sqrMagnitude > 1e-4f ? want.normalized : lastToward;
+                if (!wasPointing) pointDir = lastToward.sqrMagnitude > 0.5f ? lastToward : want;
+                pointDir = Vector3.RotateTowards(pointDir, want, s.pointTurnDeg * Mathf.Deg2Rad * dt, 0f);
+                toward = Clear(p, pointDir, 0f, true);
+                PointErrDeg = Vector3.Angle(toward, want); TorchErrDeg = 0f;
+                torchYaw = PhysicsHold.FlatYaw(toward);
+                LiftKg = p.Mass;
+            }
             else if (Torch && !float.IsNaN(HandYaw))
             {
                 torchYaw = Mathf.MoveTowardsAngle(torchYaw, HandYaw, s.torchTurnDeg * dt);
@@ -122,6 +143,7 @@ namespace GE.Survival.Hold
                 toward = Clear(p, Quaternion.AngleAxis(droop, Vector3.Cross(Vector3.up, d)) * d, droop);
                 LiftKg = p.Mass;
             }
+            wasPointing = Pointing && Torch && !drag; lastToward = toward;
             // the piece's own axis: +up points from A to B; the grip sits at local y = along
             var up = along >= 0f ? -toward : toward;
             if (Mathf.Abs(along) < 1e-3f) up = toward;
@@ -130,14 +152,26 @@ namespace GE.Survival.Hold
         }
 
         // the line toward the far end, lifted (in steps) until the whole piece is clear of the ground
-        Vector3 Clear(HoldPiece p, Vector3 want, float droopDeg)
+        // fine (HOLD-FEEL 5, pointing): after the 8 deg steps, halve back toward the last line that touched, so the tip can rest
+        // on the ground instead of up to 8 deg above it
+        Vector3 Clear(HoldPiece p, Vector3 want, float droopDeg, bool fine = false)
         {
             var dir = want.normalized; float reach = p.LengthM * 0.5f + Mathf.Abs(along), back = p.LengthM * 0.5f - Mathf.Abs(along);
+            float Lo(Vector3 d)
+            {
+                var e1 = grip + d * reach; var e0 = grip - d * back; var c = grip + d * (reach - p.LengthM * 0.5f);
+                return Mathf.Min(e1.y - Ground(e1), Mathf.Min(e0.y - Ground(e0), c.y - Ground(c))) - p.RadiusM;
+            }
+            var touched = Vector3.zero;
             for (int k = 0; k < 8; k++)
             {
-                var e1 = grip + dir * reach; var e0 = grip - dir * back; var c = grip + dir * (reach - p.LengthM * 0.5f);
-                float lo = Mathf.Min(e1.y - Ground(e1), Mathf.Min(e0.y - Ground(e0), c.y - Ground(c))) - p.RadiusM;
-                if (lo >= 0f) break;
+                if (Lo(dir) >= 0f)
+                {
+                    if (fine && touched != Vector3.zero)
+                        for (int i = 0; i < 5; i++) { var m = Vector3.Slerp(touched, dir, 0.5f); if (Lo(m) >= 0f) dir = m; else touched = m; }
+                    break;
+                }
+                touched = dir;
                 // tip the far end up 8 deg at a time
                 var flat = Flat(dir); float el = Mathf.Asin(Mathf.Clamp(dir.y, -1f, 1f)) * Mathf.Rad2Deg + 8f;
                 dir = Quaternion.AngleAxis(-Mathf.Min(el, 80f), Vector3.Cross(Vector3.up, flat).normalized) * flat;

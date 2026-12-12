@@ -12,8 +12,8 @@ namespace GE.Survival.Hold
     // Grey wood with real mass lies on the pad: twig 0.05 kg, stick 0.5 kg / 1 m (burning end), branch 3 kg / 2 m,
     // log 15 kg / 1 m, trunk 120 kg / 4 m; six more by the pile spot.
     // Keys: F take what is lit (the piece nearest the crosshair in reach, gripped at the point nearest the crosshair's ray) /
-    // set it down (rest (b): into the shown rule pose when there is one, else it drops with the hand's speed), G throw at the
-    // crosshair, F3 debug: then Tab overrides the mover (HOLD-FEEL 1: by weight, carried B / dragged A), M rest mode (a full physics / b physics until asleep, then a frozen
+    // set it down (rest (b): into the shown rule pose when there is one, else it drops with the hand's speed), HOLD-FEEL 8: F is the only
+    // let-go key: beyond the hands' reach it tosses onto the crosshair point, F3 debug: then Tab overrides the mover (HOLD-FEEL 1: by weight, carried B / dragged A), M rest mode (a full physics / b physics until asleep, then a frozen
     // rule pose; (b) is the default), K shrink every resting piece to 70 %.
     // HOLD-A2: a piece over Hold.dragFromKg is dragged at the left side, not carried: the walk slows by what the hands lift and
     // by the pull the dragged part needs (ground, loose snow, slope); nothing pulls the walker back.
@@ -63,6 +63,9 @@ namespace GE.Survival.Hold
         public Vector3 At(float u, float z) { var v = one.Valley; float x = v.Gen.Centre(z) + u; return new Vector3(x, v.Ground.SurfaceHeight(x, z), z); }
         public Walker Player => one.Valley.Player;
         public Camera Cam => one.Valley.Camera.Cam;
+        // HOLD-FEEL 8b: what F takes is named along the crosshair as the damped boom will rest (FollowCamera.AimRay), so a take
+        // right after a quick look does not name the neighbour the crosshair is passing over while the boom settles
+        public Ray TakeRay() { var r = one.Valley.Camera.AimRay; return r.direction.sqrMagnitude > 0.5f ? r : Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); }
         public Vector3 Chest => Player.transform.position + Vector3.up * 1.2f;
         public Vector3 Hand { get; private set; }
         public Vector3 HandVelocity => handVel;
@@ -70,6 +73,7 @@ namespace GE.Survival.Hold
         void Start()
         {
             if (!one) { Debug.LogError("HoldRig: needs the OneRig"); enabled = false; return; }
+            StartCoroutine(CapAfterStep());
             PhysicsMover = new PhysicsHold(Hold);
             SlideMover = new SlideHold(Hold);
             movers = new IHoldMover[] { PhysicsMover, SlideMover };
@@ -148,7 +152,7 @@ namespace GE.Survival.Hold
             markMat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = new Color(1f, 0.85f, 0.35f) };
             var gm = GameObject.CreatePrimitive(PrimitiveType.Sphere); gm.name = "grip mark"; Destroy(gm.GetComponent<Collider>()); gm.transform.SetParent(root, false);
             gm.transform.localScale = Vector3.one * 0.07f; gm.GetComponent<Renderer>().sharedMaterial = markMat; gm.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; gripMark = gm.transform; gm.SetActive(false);
-            ghostMat = Ghostly(new Color(0.55f, 0.85f, 1f, 0.35f));
+            ghostMat = Ghostly(GhostDrop);
             // the set-down ghost: where F lets it go (HOLD-FEEL 6)
             var gh = GameObject.CreatePrimitive(PrimitiveType.Cylinder); gh.name = "set-down ghost"; Destroy(gh.GetComponent<Collider>()); gh.transform.SetParent(root, false);
             gh.GetComponent<Renderer>().sharedMaterial = ghostMat; gh.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; ghost = gh.transform; gh.SetActive(false);
@@ -203,7 +207,7 @@ namespace GE.Survival.Hold
             Physics.IgnoreCollision(p.Col, shieldCol, true);
             Pieces.Add(p); return p;
         }
-        public void Remove(HoldPiece p) { if (!p) return; Pieces.Remove(p); letGo.Remove(p); restGaps.Remove(p); watching.Remove(p); gliding.Remove(p); Destroy(p.gameObject); }
+        public void Remove(HoldPiece p) { if (!p) return; Pieces.Remove(p); letGo.Remove(p); Rest.Forget(p); gliding.Remove(p); Destroy(p.gameObject); }
 
         static float BenchY(float z, float tan)
         {
@@ -245,7 +249,7 @@ namespace GE.Survival.Hold
         public HoldPiece Aimed(out Vector3 point)
         {
             point = default; if (!Cam) return null;
-            var ray = Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            var ray = TakeRay();
             var hits = Physics.RaycastAll(ray, 12f, ~0, QueryTriggerInteraction.Ignore); HoldPiece best = null; float bestD = float.MaxValue;
             foreach (var h in hits)
             {
@@ -276,7 +280,7 @@ namespace GE.Survival.Hold
         public string AimWhy(HoldPiece want)
         {
             if (!Cam) return "no camera";
-            var ray = Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); string first = "nothing"; float fd = float.MaxValue;
+            var ray = TakeRay(); string first = "nothing"; float fd = float.MaxValue;
             foreach (var h in Physics.RaycastAll(ray, 12f, ~0, QueryTriggerInteraction.Ignore))
             { if (h.collider == Player.Controller || h.collider == shieldCol || h.distance >= fd) continue; fd = h.distance; first = $"{h.collider.name} at {h.distance:0.00} m"; }
             if (!want) return "ray meets " + first;
@@ -309,7 +313,18 @@ namespace GE.Survival.Hold
             // the support rule: what rests on it is woken before it leaves; they do not collide with it while it is held (B's hold
             // is kinematic: lifted through them it flung one 10 m) until they are apart
             wokeNow.Clear(); WakeAbove(p, "a piece under it was taken", wokeNow);
-            foreach (var q in wokeNow) { Physics.IgnoreCollision(p.Col, q.Col, true); apart.Add((p, q)); }
+            // HOLD-FEEL 9 (the director 12-12: "turn off its collision only at the moment we press F, and when it is in our hand turn
+            // the collision back on"): the taken piece passes through every piece near it (what rested on it, what lies beside it)
+            // on its way to the hands; each pair collides again only once the two no longer overlap (ApartStep), not on a timer
+            float near = p.LengthM * 0.5f + 2.5f; var pc = p.transform.position;
+            apartFrom = Time.time;
+            if (!PassThroughOnTake) foreach (var q in wokeNow) { Physics.IgnoreCollision(p.Col, q.Col, true); apart.Add((p, q)); }
+            else foreach (var q in Pieces)
+            {
+                if (!q || q == p || q.Held || Vector3.Distance(q.transform.position, pc) > near + q.LengthM * 0.5f || apart.Contains((p, q))) continue;
+                Physics.IgnoreCollision(p.Col, q.Col, true); apart.Add((p, q)); TakeThrough++;
+            }
+            StartTakeWatch(p, near);
             moverIx = MoverOverride >= 0 ? MoverOverride : AutoMoverFor(p, at);
             PhysicsMover.HandYaw = p.Mass > Hold.dragFromKg ? float.NaN : one.Valley.Camera.Yaw;
             SlideMover.HandYaw = PhysicsMover.HandYaw; { var sg = one.Valley.Ground as IFirmGround; SlideMover.GroundY = sg != null ? (System.Func<float, float, float>)sg.FirmHeight : one.Valley.Ground.SurfaceHeight; }
@@ -339,9 +354,12 @@ namespace GE.Survival.Hold
         public void LetGo()
         {
             var p = Mover.Piece; if (!p) return; Unpin();
+            EndApart(p);
             // HOLD-FEEL 6 (the director: "softly toss it onto the ground, so it can roll down if it doesn't hold its place, and when
             // it stops, that's when it stops simulation"): a set-down over a ghost is let go from the ghost's pose, a few cm up, with
             // no speed, and left to physics until it is still; then it is frozen exactly where it lies
+            // HOLD-FEEL 8 (one key): the crosshair point beyond the hands' reach: a toss that lands there (capped by the arm's throw)
+            if (!Dragging && Tossing) { Toss(p); return; }
             bool place = RuleRest && !Dragging && HasGhost;
             var pos = ghostPos; var rot = ghostRot;
             // the keep-out capsule only holds the HELD piece off the body: a piece let go is out of it at once (else the capsule,
@@ -357,28 +375,85 @@ namespace GE.Survival.Hold
                 Say($"set the {p.Kind} down: let go {DropM * 100f:0} cm up ({ghostWhy}{(GhostSnapped ? ", squared" : ", as aimed")}), it settles");
             }
             else Say($"let go of the {p.Kind} at {v.magnitude:0.0} m/s");
+            CapOverlaps(p);
         }
         public const float DropM = 0.03f;
         public int SoftDrops { get; private set; }
-        // G: throw at the crosshair, a little above it, at the speed the arms give this mass; a slow end-over-end turn
+        // HOLD-FEEL 8 (the Lead, 12-12: one key, F; G retired): the strength comes from how far the crosshair point is from the
+        // hands. Within SetReachM: the soft drop from the ghost's pose (the ghost under the crosshair point). Beyond it: a toss just
+        // strong enough to land on the crosshair point, on the lowest-energy arc, capped by the arm's throw (Hold.throwJ); past the
+        // cap it falls short and the ghost sits where it will really land. The ghost never pops at the line: inside, it lies at
+        // the crosshair point; just past it the toss lands on that same point; only its colour turns (blue -> amber) over 2 x BlendM.
+        public const float SetReachM = 1.4f, BlendM = 0.15f;
+        public bool Tossing { get; private set; }
+        // F held beyond reach: the toss waits for the release, and only now is its landing ghost shown
+        public bool TossArmed { get; private set; }
+        public bool HasCross { get; private set; }
+        public Vector3 CrossPt { get; private set; }
+        public float CrossFromHandsM { get; private set; }
+        public float TossShare { get; private set; }
+        public float TossShortM { get; private set; }
+        public Vector3 TossLand { get; private set; }
+        Vector3 tossV;
         public Vector3 LastThrowV { get; private set; }
-        public void Throw()
+        public int Tosses { get; private set; }
+        void Toss(HoldPiece p)
         {
-            var p = Mover.Piece; if (!p || !Cam) return;
-            if (Dragging) { Say($"the {p.Kind} is too heavy to throw"); return; }
-            Unpin();
             Physics.IgnoreCollision(p.Col, shieldCol, true);
             Mover.Release(Vector3.zero); letGo.Add(p); p.Flying = true;
-            var f = Cam.transform.forward; float elev = Mathf.Clamp(Mathf.Asin(f.y) * Mathf.Rad2Deg + ThrowLiftDeg, -5f, 50f);
-            var flat = new Vector3(f.x, 0f, f.z).normalized;
-            var dir = Mathf.Cos(elev * Mathf.Deg2Rad) * flat + Mathf.Sin(elev * Mathf.Deg2Rad) * Vector3.up;
-            float sp = HoldRules.ThrowSpeed(Hold, p.Mass);
-            p.Body.linearVelocity = dir * sp + new Vector3(Player.FlatVelocity.x, 0f, Player.FlatVelocity.z);
-            p.Body.angularVelocity = Vector3.Cross(Vector3.up, flat).normalized * -Mathf.Min(6f, 1.5f / Mathf.Max(0.2f, p.LengthM) * 2f);
-            LastThrowV = p.Body.linearVelocity;
-            Say($"threw the {p.Kind} ({p.Mass:0.##} kg) at {sp:0.0} m/s, {elev:0} deg up");
+            var b = p.Body; b.isKinematic = false; b.linearVelocity = tossV; b.angularVelocity = Vector3.zero;
+            LastThrowV = tossV; Tosses++;
+            Say($"tossed the {p.Kind} ({p.Mass:0.##} kg) at {tossV.magnitude:0.0} m/s{(TossShortM > 0.05f ? $", {TossShortM:0.0} m short of the crosshair (as hard as the arms throw it)" : ", onto the crosshair")}");
         }
-        public const float ThrowLiftDeg = 12f;
+        // the point under the crosshair (the held piece, the walker and the keep-out capsule ignored)
+        readonly RaycastHit[] crossHits = new RaycastHit[32];
+        bool CrossPoint(HoldPiece held, out Vector3 pt)
+        {
+            pt = default; if (!Cam) return false;
+            var ray = new Ray(Cam.transform.position, Cam.transform.forward); float best = 60f; bool hit = false;
+            int n = Physics.RaycastNonAlloc(ray, crossHits, 60f, ~0, QueryTriggerInteraction.Ignore);
+            for (int k = 0; k < n; k++)
+            {
+                var h = crossHits[k]; if (h.distance >= best || h.collider == shieldCol || h.collider is CharacterController || held && h.collider == held.Col) continue;
+                if (h.transform.IsChildOf(Player.transform)) continue;
+                best = h.distance; pt = h.point; hit = true;
+            }
+            return hit;
+        }
+        // the toss from where the piece is now to land its centre one radius over the point: the lowest-energy arc (v^2 = g (dy +
+        // sqrt(dx^2 + dy^2))), then refined by flying it (the body's air damping, what it would hit on the way) up to 3 times
+        readonly RaycastHit[] flyHits = new RaycastHit[16];
+        void TossPlan(HoldPiece p, Vector3 target, out Vector3 v, out Vector3 land, out float shortM)
+        {
+            var s0 = p.transform.position; var t = target + Vector3.up * p.RadiusM; float g = -Physics.gravity.y;
+            var flat = Flat(t - s0); float dx = flat.magnitude, dy = t.y - s0.y; var fd = dx > 1e-3f ? flat / dx : Flat(Cam.transform.forward).normalized;
+            float hyp = Mathf.Sqrt(dx * dx + dy * dy), ang = Mathf.Atan2(dy + hyp, Mathf.Max(1e-3f, dx));
+            float need = Mathf.Sqrt(Mathf.Max(0.01f, g * (dy + hyp))), cap = HoldRules.ThrowSpeed(Hold, p.Mass), sp = Mathf.Min(need, cap);
+            var dir = Mathf.Cos(ang) * fd + Mathf.Sin(ang) * Vector3.up; land = t;
+            for (int it = 0; it < 3; it++)
+            {
+                land = Fly(p, s0, dir * sp);
+                float got = Flat(land - s0).magnitude; if (sp >= cap - 1e-3f || got < 0.05f || Mathf.Abs(got - dx) < 0.03f) break;
+                sp = Mathf.Min(cap, sp * Mathf.Sqrt(dx / got));
+            }
+            v = dir * sp; shortM = Mathf.Max(0f, dx - Flat(land - s0).magnitude);
+        }
+        Vector3 Fly(HoldPiece p, Vector3 pos, Vector3 vel)
+        {
+            float dt = Time.fixedDeltaTime, damp = p.Body.linearDamping, r = p.RadiusM * 0.9f;
+            for (int k = 0; k < 300; k++)
+            {
+                vel += Physics.gravity * dt; vel *= 1f / (1f + dt * damp); var step = vel * dt; float m = step.magnitude;
+                if (m > 1e-5f)
+                {
+                    int n = Physics.SphereCastNonAlloc(pos, r, step / m, flyHits, m, ~0, QueryTriggerInteraction.Ignore); float best = float.MaxValue; Vector3 at = default;
+                    for (int q = 0; q < n; q++) { var h = flyHits[q]; if (h.distance <= 0f || h.collider == p.Col || h.collider == shieldCol || h.collider is CharacterController || h.transform.IsChildOf(Player.transform)) continue; if (h.distance < best) { best = h.distance; at = h.point; } }
+                    if (best < float.MaxValue) return at;
+                }
+                pos += step;
+            }
+            return pos;
+        }
         // HOLD-FEEL 1 (the director, 12-12): no Tab needed: a piece carried whole in the hands goes to B (the slide hold), one too
         // heavy to lift, taken by one end and dragged, to A (physics: the weight hangs from the hands). The line is Hold.dragFromKg.
         // Tab is a debug override (F3 debug on): it picks the other mover for every take until F3 is switched off.
@@ -405,8 +480,10 @@ namespace GE.Survival.Hold
             var kb = Keyboard.current;
             if (InputOn && kb != null)
             {
-                if (kb.fKey.wasPressedThisFrame) { if (Mover.Piece) LetGo(); else GrabAimed(); }
-                if (kb.gKey.wasPressedThisFrame && Mover.Piece) Throw();
+                // HOLD-FEEL 8b (the Lead, 12-12): in reach F sets down at once; beyond reach F arms the toss (the amber landing ghost
+                // shows while F is held) and the release tosses (a tap tosses at once). Moved back into reach while held: a set-down.
+                if (kb.fKey.wasPressedThisFrame) { if (!Mover.Piece) GrabAimed(); else if (Tossing) TossArmed = true; else LetGo(); }
+                if (TossArmed && (!kb.fKey.isPressed || !Mover.Piece)) { TossArmed = false; if (Mover.Piece) LetGo(); }
                 if (kb.f3Key.wasPressedThisFrame) SetDebug(!DebugOn);
                 if (DebugOn && kb.tabKey.wasPressedThisFrame) SwapMover();
                 if (DebugOn && kb.mKey.wasPressedThisFrame) SetRuleRest(!RuleRest);
@@ -422,15 +499,12 @@ namespace GE.Survival.Hold
                 }
             }
             {
-                var ms5 = Mouse.current;
-                if (!Mover.Piece || Dragging) { Pointing = false; PointBack = false; PhysicsMover.Pointing = false; PhysicsMover.Soft = false; }
-                bool inA = Pointing || PointBack;
-                bool can = Mover.Piece && !Dragging && (inA ? Mover == (IHoldMover)PhysicsMover : Mover == (IHoldMover)SlideMover && SlideMover.Torch);
-                bool want = InputOn && ms5 != null && ms5.rightButton.isPressed && can;
-                if (want && !inA) SetPointing(true);
-                else if (want && PointBack) { PointBack = false; Pointing = true; }
-                else if (!want && Pointing) { Pointing = false; PointBack = true; pointClearS = 0f; }
-                if (Pointing) PointAt = CrosshairPoint(Mover.Piece);
+                // HOLD-FEEL 5 (the first pass, back 12-13): right mouse held with a torch-held stick or branch (B) points its tip at
+                // the crosshair; let go, the wood near it passes through it for Hold.takeApartS, then collides again once clear
+                var ms5 = Mouse.current; bool was = Pointing;
+                Pointing = InputOn && ms5 != null && ms5.rightButton.isPressed && Mover == (IHoldMover)SlideMover && SlideMover.Piece && SlideMover.Torch && !Dragging;
+                if (Pointing) PointAt = CrosshairPoint(SlideMover.Piece);
+                if (was && !Pointing && SlideMover.Piece) ReleaseApart(SlideMover.Piece);
             }
             // the hand's speed over the last frame (the physics steps of one frame see one move of the view, so it is measured here)
             { var hu = HandTarget(); float fdt = Mathf.Max(1e-4f, Time.deltaTime); var v = haveHand ? (hu - lastHand) / fdt : Vector3.zero; handVel = Vector3.Lerp(handVel, v, 0.6f); lastHand = hu; haveHand = true; }
@@ -477,19 +551,17 @@ namespace GE.Survival.Hold
                 PhysicsMover.HandYaw = Dragging ? float.NaN : one.Valley.Camera.Yaw;
                 PhysicsMover.TorchBend = Mathf.Clamp01((one.Valley.Camera.Pitch - 20f) / 35f);
                 SlideMover.HandYaw = PhysicsMover.HandYaw; SlideMover.TorchBend = PhysicsMover.TorchBend;
-                PhysicsMover.Pointing = Pointing; PhysicsMover.PointAt = PointAt;
+                SlideMover.Pointing = Pointing; SlideMover.PointAt = PointAt;
                 if (handBody) handBody.MovePosition(h);
                 Mover.Carry(h, handVel, dt);
                 if (!Mover.Piece) { Unpin(); Physics.IgnoreCollision(held.Col, shieldCol, true); letGo.Add(held); Say($"the grip slipped off the {held.Kind}"); }
-                else if (Pointing || PointBack) Poke(held);
-                // back from pointing: the stick stays in the physics hold until it is near the torch line and clear of every
-                // other piece, then B takes it (B's hold is kinematic: handed back while touching, it flung a poked log)
-                if (PointBack && Mover.Piece)
+                else
                 {
-                    pointClearS = PhysicsMover.TorchErrDeg < 12f && !TouchesPiece(held) ? pointClearS + dt : 0f;
-                    if (pointClearS > 0.1f) SetPointing(false);
+                    if (Pointing) Poke(held);
+                    if (Mover == (IHoldMover)SlideMover) CapTouched(held);
                 }
             }
+            CapStep();
             // pieces let go stay out of the walker until they are clear of the body
             for (int k = letGo.Count - 1; k >= 0; k--)
             {
@@ -500,7 +572,7 @@ namespace GE.Survival.Hold
                 { Physics.IgnoreCollision(p.Col, Player.Controller, false); Physics.IgnoreCollision(p.Col, shieldCol, true); letGo.RemoveAt(k); }
             }
             Glide(dt);
-            SupportStep(); ApartStep();
+            SupportStep(); ApartStep(); TakeWatchStep();
             if (RuleRest)
                 foreach (var p in Pieces)
                 {
@@ -553,10 +625,11 @@ namespace GE.Survival.Hold
         // ---- HOLD-A2: what F takes, and where a set-down goes ----
         public HoldPiece Lit => lit;
         public bool HasGhost { get; private set; }
-        Vector3 ghostPos; Quaternion ghostRot; string ghostWhy = "";
+        Vector3 ghostPos; Quaternion ghostRot; string ghostWhy = ""; public string GhostWhy => ghostWhy;
         public Vector3 GhostPos => ghostPos;
         public string NoGhostWhy { get; private set; } = "";
-        public const float GhostFromPitch = 25f;
+        // the ghost's colour: blue = set down where it shows, amber = tossed, lands where it shows
+        public static readonly Color GhostDrop = new Color(0.55f, 0.85f, 1f, 0.35f), GhostToss = new Color(1f, 0.72f, 0.35f, 0.35f);
         // HOLD-FEEL 3 (the director, 12-12: "it always snaps to 90"): the wheel turns the set-down, and the rule pose snaps only
         // inside SnapDeg of square to the piece under it or of parallel to a piece it touches; outside that it stays as aimed
         public float SetDownYawDeg { get; private set; }
@@ -577,22 +650,35 @@ namespace GE.Survival.Hold
             HasGhost = false;
             var hp = Mover.Piece;
             // (only when looking down to set it down: walking with it, looking ahead, there is no ghost in the way)
-            if (hp && RuleRest && !Dragging && !Pointing && one.Valley.Camera.Pitch > GhostFromPitch)
+            Tossing = false; HasCross = false; TossShare = 0f; TossShortM = 0f;
+            if (hp && !Dragging && !Pointing && CrossPoint(hp, out var cp))
             {
-                GhostSnapped = false;
-                bool any = DropPose(hp, SetDownAxis(hp), out var pos, out var rot, out string why);
-                if (any && pos.y < hp.transform.position.y + 0.05f) { HasGhost = true; ghostPos = pos; ghostRot = rot; ghostWhy = why; }
-                snapKeep = HasGhost && GhostSnapped ? Flat(ghostRot * Vector3.up) : Vector3.zero;
-                NoGhostWhy = HasGhost ? "" : !any ? why : $"the pose is above the piece ({pos.y - hp.transform.position.y:+0.00} m)";
+                HasCross = true; CrossPt = cp; CrossFromHandsM = Vector3.Distance(HandTarget(), cp);
+                TossShare = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(SetReachM - BlendM, SetReachM + BlendM, CrossFromHandsM));
+                var over = cp;
+                if (CrossFromHandsM > SetReachM) { Tossing = true; TossPlan(hp, cp, out tossV, out var land, out float sh); TossLand = land; TossShortM = sh; over = land; }
+                if (RuleRest)
+                {
+                    GhostSnapped = false;
+                    bool any = DropPose(hp, SetDownAxis(hp), over, out var pos, out var rot, out string why);
+                    if (any) { HasGhost = true; ghostPos = pos; ghostRot = rot; ghostWhy = why; }
+                    snapKeep = HasGhost && GhostSnapped ? Flat(ghostRot * Vector3.up) : Vector3.zero;
+                    NoGhostWhy = HasGhost ? "" : why;
+                }
             }
+            else if (hp) NoGhostWhy = Dragging ? "dragging" : Pointing ? "pointing" : "no crosshair point";
+            if (Tossing && !TossArmed) HasGhost = false; // beyond reach the landing ghost shows only while F is held
             ghost.gameObject.SetActive(HasGhost);
+            if (HasGhost) { var gc = Color.Lerp(GhostDrop, GhostToss, TossShare); ghostMat.SetColor("_BaseColor", gc); ghostMat.color = gc; }
             if (HasGhost) { ghost.SetPositionAndRotation(ghostPos, ghostRot); ghost.localScale = new Vector3(hp.RadiusM * 2.05f, hp.LengthM * 0.5f, hp.RadiusM * 2.05f); }
         }
         // HOLD-FEEL 6: the let-go pose: level, on the line the wheel aims (squared within SnapDeg of the piece under it or a
         // neighbour, the only help left), straight under where it is held, DropM above the first thing it would touch coming down
-        public bool DropPose(HoldPiece p, Vector3 axis, out Vector3 pos, out Quaternion rot, out string why)
+        public bool DropPose(HoldPiece p, Vector3 axis, out Vector3 pos, out Quaternion rot, out string why) => DropPose(p, axis, p.transform.position, out pos, out rot, out why);
+        // HOLD-FEEL 8: the same pose centred over a point (the crosshair point in reach, the landing point of a toss)
+        public bool DropPose(HoldPiece p, Vector3 axis, Vector3 over, out Vector3 pos, out Quaternion rot, out string why)
         {
-            var c = p.transform.position; float r = p.RadiusM, half = p.LengthM * 0.5f;
+            float r = p.RadiusM, half = p.LengthM * 0.5f; var c = new Vector3(over.x, Mathf.Max(p.transform.position.y, over.y + r + 0.02f), over.z);
             var flat = Flat(axis); if (flat.sqrMagnitude < 1e-4f) flat = Vector3.right; flat.Normalize();
             HoldPiece under = null; float underD = float.MaxValue;
             foreach (var q in Pieces)
@@ -616,29 +702,102 @@ namespace GE.Survival.Hold
             pos.y = top.y - best + DropM; why = hitQ ? $"onto the {hitQ.Kind}" : "onto the ground";
             return true;
         }
-        // HOLD-FEEL 5b (the director: "the stick push needs its own physics"): pointing hands the stick from the rules hold B to the
-        // physics hold A at the same grip, under the soft poke caps; letting the right mouse go hands it back to B's torch carry
-        public bool PointBack { get; private set; }
-        float pointClearS;
-        void SetPointing(bool on)
+        public float PointErrDeg => SlideMover.PointErrDeg;
+        // HOLD-FEEL 10 (the director 12-13): the wood a held stick (B, kinematic) touches is capped in speed by its own weight, so
+        // the stick moves a twig and barely a log and flings nothing: Rigidbody.maxLinearVelocity = clamp(pushCapK / kg) while it
+        // touches and for 0.3 s after (its spin capped to match; short, so a piece knocked off a pile soon falls freely); then the old caps come back
+        readonly Dictionary<HoldPiece, (float until, float lin, float ang)> capped = new Dictionary<HoldPiece, (float, float, float)>();
+        public int CappedNow => capped.Count;
+        public float PushCapMS(float kg) => Mathf.Clamp(Hold.pushCapK / Mathf.Max(0.01f, kg), Hold.pushCapMinMS, Hold.pushCapMaxMS);
+        void CapTouched(HoldPiece held)
         {
-            var from = on ? (IHoldMover)SlideMover : PhysicsMover; var to = on ? (IHoldMover)PhysicsMover : SlideMover;
-            var p = from.Piece; Pointing = false; PointBack = false; PhysicsMover.Pointing = false; PhysicsMover.Soft = false;
-            if (!p) return;
-            var g = from.GripPoint; var cy = one.Valley.Camera.Yaw;
-            from.Release(Vector3.zero);
-            PhysicsMover.HandYaw = cy; SlideMover.HandYaw = cy;
-            if (!to.Grab(p, g)) { from.Grab(p, g); return; }
-            moverIx = on ? 0 : 1; Pointing = on;
-            if (on) { PointAt = CrosshairPoint(p); PhysicsMover.Pointing = true; PhysicsMover.Soft = true; PhysicsMover.PointAt = PointAt; }
+            float half = held.LengthM * 0.5f; var ax = held.transform.up; var c = held.transform.position;
+            // a hand's width ahead of the contact: the cap is on before the stick reaches the piece, not one step after
+            int n = Physics.OverlapCapsuleNonAlloc(c - ax * half, c + ax * half, held.RadiusM + 0.3f, pokeHits, ~0, QueryTriggerInteraction.Ignore);
+            for (int k = 0; k < n; k++)
+            {
+                var q = pokeHits[k].GetComponentInParent<HoldPiece>();
+                if (!q || q == held || q.Held || q.Mass > Hold.dragFromKg) continue;
+                Cap(q, 0.3f);
+            }
         }
-        // the held piece's capsule (2 cm fatter) overlaps another piece
-        bool TouchesPiece(HoldPiece held)
+        void Cap(HoldPiece q, float forS)
         {
-            float half = Mathf.Max(0f, held.LengthM * 0.5f);
-            int n = Physics.OverlapCapsuleNonAlloc(held.transform.TransformPoint(Vector3.down * half), held.transform.TransformPoint(Vector3.up * half), held.RadiusM + 0.02f, pokeHits, ~0, QueryTriggerInteraction.Ignore);
-            for (int k = 0; k < n; k++) { var q = pokeHits[k].GetComponentInParent<HoldPiece>(); if (q && q != held && !q.Held) return true; }
-            return false;
+            var b = q.Body; float cap = PushCapMS(q.Mass);
+            var was = capped.TryGetValue(q, out var e) ? e : (0f, b.maxLinearVelocity, b.maxAngularVelocity);
+            capped[q] = (Mathf.Max(was.Item1, Time.time + forS), was.Item2, was.Item3);
+            b.maxLinearVelocity = cap; b.maxAngularVelocity = Mathf.Min(was.Item3, cap / Mathf.Max(0.05f, q.LengthM * 0.5f));
+        }
+        // HOLD-FEEL 10b (the director 12-13: "the collision always exists right when we drop it"): set down or tossed, the piece
+        // collides with all wood at once (the take's and the release's pass-through end here). Where it overlaps wood at that
+        // instant nothing is flung: it and that wood are pushed apart no faster than Hold.takeDepenMS, and that wood is under its
+        // weight's speed cap for a second
+        public int DropOverlaps { get; private set; }
+        public bool EndApartOnDrop = true;
+        public bool IgnoringWith(HoldPiece p, HoldPiece q) { foreach (var (a, b) in apart) if ((a == p && b == q) || (a == q && b == p)) return true; return false; }
+        void EndApart(HoldPiece p)
+        {
+            if (!EndApartOnDrop) return;
+            for (int k = apart.Count - 1; k >= 0; k--)
+            {
+                var (a, b) = apart[k]; if (a != p && b != p) continue;
+                var q = a == p ? b : a; apart.RemoveAt(k); EndedApart++;
+                if (q && p.Col && q.Col) Physics.IgnoreCollision(p.Col, q.Col, false);
+            }
+        }
+        public int EndedApart { get; private set; }
+        // where it lies when let go (the set-down pose, or the hands' for a drop): the wood it overlaps
+        void CapOverlaps(HoldPiece p)
+        {
+            bool any = false;
+            foreach (var q in Pieces)
+            {
+                if (!q || q == p || q.Held) continue;
+                SegSeg(p.A, p.B, q.A, q.B, out var x, out var y);
+                if ((x - y).magnitude >= p.RadiusM + q.RadiusM + 0.005f) continue;
+                any = true; DropOverlaps++;
+                q.Body.maxDepenetrationVelocity = Hold.takeDepenMS; depenCapped.Add((q, Time.time + 1f));
+                if (q.Mass <= Hold.dragFromKg) Cap(q, 1f);
+            }
+            if (any) { p.Body.maxDepenetrationVelocity = Hold.takeDepenMS; depenCapped.Add((p, Time.time + 1f)); if (p.Mass <= Hold.dragFromKg) Cap(p, 1f); }
+        }
+        // Rigidbody.maxLinearVelocity is applied before the contacts are solved, so a shove can leave a piece faster for a step:
+        // right after each physics step the capped pieces are brought back under their cap
+        readonly WaitForFixedUpdate afterStep = new WaitForFixedUpdate();
+        System.Collections.IEnumerator CapAfterStep()
+        {
+            while (true)
+            {
+                yield return afterStep;
+                foreach (var kv in capped)
+                {
+                    var q = kv.Key; if (!q || q.Body.isKinematic) continue;
+                    var b = q.Body; float cap = b.maxLinearVelocity; var v = b.linearVelocity;
+                    if (v.sqrMagnitude > cap * cap) b.linearVelocity = v * (cap / v.magnitude);
+                }
+            }
+        }
+        readonly List<HoldPiece> capDone = new List<HoldPiece>();
+        void CapStep()
+        {
+            if (capped.Count == 0) return;
+            capDone.Clear();
+            foreach (var kv in capped) if (!kv.Key || Time.time > kv.Value.until) capDone.Add(kv.Key);
+            foreach (var q in capDone) { var e = capped[q]; capped.Remove(q); if (q) { q.Body.maxLinearVelocity = e.lin; q.Body.maxAngularVelocity = e.ang; } }
+        }
+        // letting go of the right mouse: the stick swings back to the torch line through the wood near it (no fling on the way),
+        // each pair colliding again once apart (the take's rule: ApartStep, after Hold.takeApartS)
+        public int ReleaseThrough { get; private set; }
+        void ReleaseApart(HoldPiece held)
+        {
+            float reach = held.LengthM * 0.5f + 0.5f;
+            foreach (var q in Pieces)
+            {
+                if (!q || q == held || q.Held || apart.Contains((held, q))) continue;
+                if (Vector3.Distance(q.NearestOnAxis(held.transform.position), held.transform.position) > reach + q.RadiusM) continue;
+                Physics.IgnoreCollision(held.Col, q.Col, true); apart.Add((held, q)); ReleaseThrough++;
+            }
+            apartFrom = Time.time;
         }
         // HOLD-FEEL 5: where the crosshair meets the world (past the held piece itself), or 30 m out
         Vector3 CrosshairPoint(HoldPiece held)
@@ -783,126 +942,121 @@ namespace GE.Survival.Hold
         // levelled or its snow gone (the ground grid's change events, checked once a step over the changed box), a piece under it
         // taken (GrabAt), burned thinner (ShrinkResting) or moved (a woken or poked piece). Nothing is checked every frame: a frozen
         // piece keeps the gaps under it (7 points along it) from when it froze; a change re-measures only the pieces over the box.
-        public const float SupportGapM = 0.02f;
-        const int GapN = 7;
-        readonly Dictionary<HoldPiece, float[]> restGaps = new Dictionary<HoldPiece, float[]>();
-        readonly Dictionary<HoldPiece, Vector3> watching = new Dictionary<HoldPiece, Vector3>();
-        readonly List<HoldPiece> watchDone = new List<HoldPiece>();
+        public const float SupportGapM = RestRule<HoldPiece>.SupportGapM;
+        // FIRE2-REST: the records and the step live in the shared RestRule (Core); the bench feeds it its pieces and the firm ground
+        RestRule<HoldPiece> rest;
+        RestRule<HoldPiece> Rest => rest ??= new RestRule<HoldPiece>(Pieces, GroundAt) { OnWake = p => gliding.Remove(p) };
         GroundData supportData; FineGround supportFine;
-        bool boxDirty; float bx0, bz0, bx1, bz1;
-        public int SupportWoken { get; private set; }
-        public int SupportChecked { get; private set; }
-        public float SupportMs { get; private set; }
-        public float SupportMsMax { get; set; }
-        public string LastWakeWhy { get; private set; } = "";
-        readonly System.Diagnostics.Stopwatch supSw = new System.Diagnostics.Stopwatch();
+        public int SupportWoken => Rest.Woken;
+        public int SupportChecked => Rest.Checked;
+        public int SupportLifted => Rest.Lifted;
+        public float SupportMs => Rest.Ms;
+        public float SupportMsMax { get => Rest.MsMax; set => Rest.MsMax = value; }
+        public string LastWakeWhy => Rest.LastWakeWhy;
         void HookSupport(bool on)
         {
             if (on)
             {
                 supportFine = one && one.Dig ? one.Dig.Fine : null; supportData = supportFine != null ? supportFine.Data : null;
-                if (supportData != null) { supportData.CellChanged += OnCell; supportData.RegionChanged += OnRegion; }
+                Rest.Hook(supportData);
                 if (supportFine != null && !supportFine.OnGrid) supportFine.Changed += OnFine;
             }
             else
             {
-                if (supportData != null) { supportData.CellChanged -= OnCell; supportData.RegionChanged -= OnRegion; }
+                Rest.Unhook();
                 if (supportFine != null) supportFine.Changed -= OnFine;
                 supportData = null; supportFine = null;
             }
         }
-        void OnCell(int i, int j) { var d = supportData; if (d == null || d.InRegionMark) return; MarkBox(d.Origin.x + (i - 1) * d.Cell, d.Origin.y + (j - 1) * d.Cell, d.Origin.x + (i + 1) * d.Cell, d.Origin.y + (j + 1) * d.Cell); }
-        void OnRegion(int i0, int j0, int i1, int j1) { var d = supportData; MarkBox(d.Origin.x + (i0 - 1) * d.Cell, d.Origin.y + (j0 - 1) * d.Cell, d.Origin.x + (i1 + 1) * d.Cell, d.Origin.y + (j1 + 1) * d.Cell); }
         void OnFine(int fi0, int fj0, int fi1, int fj1) { var d = supportData; float f = supportFine.Fine; MarkBox(d.Origin.x + (fi0 - 1) * f, d.Origin.y + (fj0 - 1) * f, d.Origin.x + (fi1 + 1) * f, d.Origin.y + (fj1 + 1) * f); }
         // a world xz box whose ground changed (checked at the next physics step)
-        public void MarkBox(float x0, float z0, float x1, float z1)
-        {
-            if (!boxDirty) { bx0 = x0; bz0 = z0; bx1 = x1; bz1 = z1; boxDirty = true; return; }
-            bx0 = Mathf.Min(bx0, x0); bz0 = Mathf.Min(bz0, z0); bx1 = Mathf.Max(bx1, x1); bz1 = Mathf.Max(bz1, z1);
-        }
-        void GapsUnder(HoldPiece p, float[] g)
-        {
-            for (int k = 0; k < GapN; k++) { var q = Vector3.Lerp(p.A, p.B, k / (GapN - 1f)); g[k] = q.y - p.RadiusM - GroundAt(q.x, q.z); }
-        }
-        readonly float[] gapNow = new float[GapN];
-        void SupportStep()
-        {
-            supSw.Restart();
-            // what each frozen piece stands on, kept from when it froze (dropped when it thaws)
-            foreach (var p in Pieces)
-            {
-                if (p.Frozen && !p.Held) { if (!restGaps.ContainsKey(p)) { var g = new float[GapN]; GapsUnder(p, g); restGaps[p] = g; } }
-                else if (restGaps.Count > 0 && restGaps.Remove(p)) { }
-            }
-            // the ground changed under a box: the frozen pieces over it measure again; ground gone from under a point it stood on
-            // (or risen into it) wakes it
-            if (boxDirty)
-            {
-                boxDirty = false;
-                foreach (var p in Pieces)
-                {
-                    if (!p.Frozen || p.Held || !restGaps.TryGetValue(p, out var was)) continue;
-                    float r = p.RadiusM + 0.05f; var a = p.A; var b = p.B;
-                    if (Mathf.Max(a.x, b.x) + r < bx0 || Mathf.Min(a.x, b.x) - r > bx1 || Mathf.Max(a.z, b.z) + r < bz0 || Mathf.Min(a.z, b.z) - r > bz1) continue;
-                    SupportChecked++; GapsUnder(p, gapNow);
-                    for (int k = 0; k < GapN; k++)
-                        if (was[k] < 0.03f && gapNow[k] > was[k] + SupportGapM || gapNow[k] < was[k] - SupportGapM) { Wake(p, "the ground under it changed"); break; }
-                }
-            }
-            // a woken piece that has moved 1 cm wakes what rests on it (again for every further cm), until it is frozen again
-            if (watching.Count > 0)
-            {
-                watchDone.Clear();
-                foreach (var kv in watching)
-                {
-                    var m = kv.Key; if (!m || m.Held || m.Frozen) { watchDone.Add(m); continue; }
-                    if (Vector3.Distance(m.transform.position, kv.Value) > 0.01f) watchDone.Add(m);
-                }
-                foreach (var m in watchDone)
-                {
-                    if (!m || m.Held || m.Frozen) { watching.Remove(m); continue; }
-                    WakeAbove(m, $"the {m.Kind} under it moved"); watching[m] = m.transform.position;
-                }
-            }
-            supSw.Stop(); SupportMs = (float)supSw.Elapsed.TotalMilliseconds; SupportMsMax = Mathf.Max(SupportMsMax, SupportMs);
-        }
-        void Watch(HoldPiece p) { if (p) watching[p] = p.transform.position; }
-        void Wake(HoldPiece p, string why)
-        {
-            restGaps.Remove(p); gliding.Remove(p); p.Settle(); Watch(p); SupportWoken++; LastWakeWhy = $"{p.Kind}: {why}";
-        }
-        // the frozen pieces resting on this one (touching it, their centre not below its centre) wake
+        public void MarkBox(float x0, float z0, float x1, float z1) => Rest.MarkBox(x0, z0, x1, z1);
+        void SupportStep() => Rest.Step();
+        void Watch(HoldPiece p) => Rest.Watch(p);
+        void Wake(HoldPiece p, string why) => Rest.Wake(p, why);
         readonly List<HoldPiece> wokeNow = new List<HoldPiece>();
         readonly List<(HoldPiece a, HoldPiece b)> apart = new List<(HoldPiece, HoldPiece)>();
-        // pairs kept from colliding (a taken piece and what rested on it): together again once neither is held and they are apart
+        // pairs kept from colliding (a taken piece and the pieces near it at the take): together again once they are apart, held
+        // or not (HOLD-FEEL 9: back on in the hand). TakeThrough counts pairs made, ApartBack pairs given back
+        public int TakeThrough { get; private set; }
+        // off = the take before HOLD-FEEL 9 (only what rested on it passes through, and only while neither is held)
+        public bool PassThroughOnTake = true;
+        public int ApartBack { get; private set; }
+        public int ApartLeft => apart.Count;
+        // HOLD-FEEL 9b (the director 12-12: "a moment of non-overlap during the transit turns collision back on too early"): after
+        // a take no pair is given back before Hold.takeApartS has passed; only then the apart check starts
+        float apartFrom = -99f;
         void ApartStep()
         {
+            if (PassThroughOnTake && Time.time - apartFrom < Hold.takeApartS) return;
             for (int k = apart.Count - 1; k >= 0; k--)
             {
                 var (a, b) = apart[k];
                 if (!a || !b) { apart.RemoveAt(k); continue; }
-                if (a.Held || b.Held) continue;
+                if (!PassThroughOnTake && (a.Held || b.Held)) continue;
                 SegSeg(a.A, a.B, b.A, b.B, out var x, out var y);
-                if ((x - y).magnitude > a.RadiusM + b.RadiusM + 0.03f) { Physics.IgnoreCollision(a.Col, b.Col, false); apart.RemoveAt(k); }
+                if ((x - y).magnitude > a.RadiusM + b.RadiusM + 0.03f) { Physics.IgnoreCollision(a.Col, b.Col, false); apart.RemoveAt(k); ApartBack++; }
             }
         }
-        void WakeAbove(HoldPiece m, string why, List<HoldPiece> woke = null)
+        void WakeAbove(HoldPiece m, string why, List<HoldPiece> woke = null) => Rest.WakeAbove(m, why, woke);
+
+        // HOLD-FEEL 9b (the Lead's suspect: frozen wood rests with small overlaps; woken by a take, the solver pushes them apart at
+        // full depenetration speed): every piece near a take gets maxDepenetrationVelocity Hold.takeDepenMS until it rests again.
+        // Each take is watched for TakeWatchS: the fastest other piece (sideways or up), whether the taken piece touched it at the
+        // take, and how deep it overlapped any piece then. LastTake holds the line; it is also said in the log
+        public const float TakeWatchS = 3f, DefaultDepenMS = 10f;
+        readonly List<HoldPiece> takeNear = new List<HoldPiece>(); readonly HashSet<HoldPiece> takeTouch = new HashSet<HoldPiece>();
+        readonly Dictionary<HoldPiece, float> takeDeep = new Dictionary<HoldPiece, float>(); readonly List<(HoldPiece p, float until)> depenCapped = new List<(HoldPiece, float)>();
+        float takeUntil = -1f; HoldPiece takeFast; string takeWhat = "";
+        public float LastTakeFastMS { get; private set; }
+        public bool LastTakeFastTouched { get; private set; }
+        public float LastTakeFastDeepM { get; private set; }
+        public string LastTake { get; private set; } = "";
+        public bool TakeWatching => takeUntil > 0f;
+        void StartTakeWatch(HoldPiece p, float near)
         {
+            takeNear.Clear(); takeTouch.Clear(); takeDeep.Clear(); takeFast = null; LastTakeFastMS = 0f; takeWhat = p.Kind;
+            var pc = p.transform.position;
             foreach (var q in Pieces)
             {
-                if (q == m || !q.Frozen || q.Held || q.transform.position.y < m.transform.position.y - 0.01f) continue;
-                SegSeg(m.A, m.B, q.A, q.B, out var x, out var y);
-                if ((x - y).magnitude < m.RadiusM + q.RadiusM + 0.04f && y.y >= x.y - 0.01f) { Wake(q, why); woke?.Add(q); }
+                if (!q || q == p || q.Held || Vector3.Distance(q.transform.position, pc) > near + q.LengthM * 0.5f) continue;
+                takeNear.Add(q);
+                SegSeg(p.A, p.B, q.A, q.B, out var x, out var y); if ((x - y).magnitude < p.RadiusM + q.RadiusM + 0.01f) takeTouch.Add(q);
+                if (PassThroughOnTake) { q.Body.maxDepenetrationVelocity = Hold.takeDepenMS; depenCapped.Add((q, Time.time + TakeWatchS)); }
             }
+            foreach (var q in takeNear)
+            {
+                float deep = 0f;
+                foreach (var o in takeNear) { if (o == q) continue; SegSeg(q.A, q.B, o.A, o.B, out var x, out var y); deep = Mathf.Max(deep, q.RadiusM + o.RadiusM - (x - y).magnitude); }
+                takeDeep[q] = deep;
+            }
+            takeUntil = Time.time + TakeWatchS;
         }
-        public int RestRecords => restGaps.Count;
-        // the worst gap under any frozen piece (a gap = it floats)
-        public float WorstFloat(IEnumerable<HoldPiece> list, out HoldPiece worst)
+        void TakeWatchStep()
         {
-            float m = 0f; worst = null;
-            foreach (var p in list) { if (!p || !p.Frozen) continue; float g = GapBelow(p, 1f); if (g > m) { m = g; worst = p; } }
-            return m;
+            for (int k = depenCapped.Count - 1; k >= 0; k--)
+            {
+                var (q, until) = depenCapped[k];
+                if (!q) { depenCapped.RemoveAt(k); continue; }
+                if (Time.time > until && (q.Frozen || q.Held || q.Body.IsSleeping() || Time.time > until + 10f)) { q.Body.maxDepenetrationVelocity = DefaultDepenMS; depenCapped.RemoveAt(k); }
+            }
+            if (takeUntil < 0f) return;
+            foreach (var q in takeNear)
+            {
+                if (!q || q.Held || q.Body.isKinematic) continue; var v = q.Body.linearVelocity;
+                float sp = Mathf.Max(new Vector2(v.x, v.z).magnitude, v.y);
+                if (sp > LastTakeFastMS) { LastTakeFastMS = sp; takeFast = q; }
+            }
+            if (Time.time < takeUntil) return;
+            takeUntil = -1f;
+            LastTakeFastTouched = takeFast && takeTouch.Contains(takeFast); LastTakeFastDeepM = takeFast && takeDeep.TryGetValue(takeFast, out var dp) ? dp : 0f;
+            LastTake = takeFast ? $"take of the {takeWhat}: fastest other piece the {takeFast.Kind} at {LastTakeFastMS:0.00} m/s (sideways or up); it {(LastTakeFastTouched ? "touched" : "did not touch")} the taken piece at the take; it overlapped a piece by {LastTakeFastDeepM * 100f:0.0} cm then; {takeNear.Count} pieces near, {takeTouch.Count} touching"
+                                : $"take of the {takeWhat}: nothing near moved ({takeNear.Count} pieces near)";
+            Debug.Log("HOLD " + LastTake);
         }
+        public int RestRecords => Rest.Records;
+        // the worst gap under any frozen piece (a gap = it floats)
+        public float WorstFloat(IEnumerable<HoldPiece> list, out HoldPiece worst) => RestRule<HoldPiece>.WorstFloat(list, out worst);
 
         // how far a piece is above what holds it, m (its own collider left out; the walker and the keep-out too): a gap = it floats
         public static float GapBelow(HoldPiece p, float max = 0.5f)
@@ -938,7 +1092,7 @@ namespace GE.Survival.Hold
             // debug lines, shown only with F3; the player sees what the hands do and the keys for it
             string dbg = DebugOn ? (held ? $"<b>mover {Mover.Name}</b>   " : "") + $"{(MoverOverride >= 0 ? "[Tab] override on" : "by weight   [Tab] override")}\nrest {(RuleRest ? "(b) physics until asleep, then a rule pose" : "(a) full physics")}   [M]      shrink resting [K]\n" : "";
             string s = dbg +
-                       (held ? (Dragging ? $"dragging the {held.Kind} {held.Mass:0} kg: lifting {Mover.LiftKg:0} kg, pulling {DragN:0} N, walk x{DragWalkShare:0.00}   F let go" : $"holding the {held.Kind} {held.Mass:0.##} kg, lifting {Mover.LiftKg:0} kg   F {(HasGhost ? "set it down (ghost)" : "drop")}   G throw") : aimed ? $"F: take the {aimed.Kind} ({aimed.Mass:0.##} kg)" : "F: take what is lit (nothing in reach)") +
+                       (held ? (Dragging ? $"dragging the {held.Kind} {held.Mass:0} kg: lifting {Mover.LiftKg:0} kg, pulling {DragN:0} N, walk x{DragWalkShare:0.00}   F let go" : $"holding the {held.Kind} {held.Mass:0.##} kg, lifting {Mover.LiftKg:0} kg   F let go") : aimed ? $"F: take the {aimed.Kind} ({aimed.Mass:0.##} kg)" : "F: take what is lit (nothing in reach)") +
                        (held && !Dragging ? "   wheel: turn" : "") +
                        (held && !Dragging && (Pointing || Mover == (IHoldMover)SlideMover && SlideMover.Torch) ? (Pointing ? "   pointing (right mouse)" : "   right mouse point it") : "") +
                        (DebugOn ? $"\npieces {Pieces.Count}: awake {Awake}, frozen {FrozenCount}" + (Time.time < sayUntil ? "\n" + LastSay : "") : "");
