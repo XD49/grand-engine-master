@@ -48,8 +48,9 @@ namespace GE.Survival.FireScene
             {
                 if (l.type != LightType.Point) continue;
                 if (l.name == "Firelight") lamps.Add(l);
-                else if (l.name == "Firelight bounce") bounces.Add(l);
             }
+            // the bounces are DontSave objects, which FindObjectsByType skips (the gate counted 0): reach them through their FakeBounce
+            foreach (var fb in FindObjectsByType<FakeBounce>(FindObjectsSortMode.None)) if (fb.name == "Firelight" && fb.Bounce) bounces.Add(fb.Bounce);
             // a bounce sits under its fire: is a wall or the ground between that fire and the player's chest?
             var chest = player.position + Vector3.up * 1.3f;
             foreach (var b in bounces)

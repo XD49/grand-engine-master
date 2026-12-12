@@ -158,7 +158,8 @@ namespace GE.Survival.FireScene.EditorTools
 
             // C (fix 4): fire light behind the wind wall, the body's fire shadow, and what the shadow costs; shadows off then on
             var fs = Object.FindAnyObjectByType<FireLampShadows>(); cb.Warmth = 100f; cb.Hold = true;
-            if (look) look.Set(true);
+            // the look keeps its fake bounces off by default (they leak through walls), so leg C turns them on to test the dimming
+            if (look) { look.BounceOn = true; look.Set(true); }
             if (!fs) Log("C: no FireLampShadows in the scene");
             else
             {
@@ -180,6 +181,7 @@ namespace GE.Survival.FireScene.EditorTools
                     Log($"C {tag}: {fs.Shadowed} of {fs.Lamps} fire lamps shadowed, {hidB} bounce(s) dimmed behind the wall; {ms:0.0} ms a frame at the wall view (editor, look on)");
                 }
             }
+            if (look) { look.Set(false); look.BounceOn = false; }
             // D (fix 1): the flashlight follows the crosshair, 34 deg: on the wall's dark far side, 10 m from it, level / 25 up / 25 down
             if (look)
             {

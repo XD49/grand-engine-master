@@ -26,6 +26,7 @@ Shader "GE/Survival/AirGlow"
             #pragma multi_compile_fog
             #include "UnityCG.cginc"
             half4 _Color; float _Mode, _Radius, _Pierce; float4 _Wind, _Axis;
+            float _Near, _Len; // beam: fade in over _Near m from the apex (_Len = the cone's length, m); 0 = no fade
             float _GE_BeamFadeBoth; // global, gate only: 1 = the old two-sided fade (before/after stills)
             UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; };
@@ -62,6 +63,7 @@ Shader "GE/Survival/AirGlow"
                     float along = _GE_BeamFadeBoth > 0.5 ? abs(dot(v, normalize(_Axis.xyz + 1e-5))) : -dot(v, normalize(_Axis.xyz + 1e-5)); // COLD-1: signed: + only behind the lamp (in the beam, facing it, it stays)
                     a = ndv * ndv * pow(saturate(1 - i.uv.y), 1.2) * saturate(i.uv.y * 12) * saturate((0.88 - along) * 5);
                     a *= saturate((scene - i.sp.z) / max(0.01, _Radius));
+                    a *= saturate(i.uv.y * max(_Len, 0.01) / max(_Near, 0.001));
                 }
                 // blowing snow: noise squeezed along the wind (streaks), carried by it
                 float ws = length(_Wind.xyz); float3 wd = ws > 0.01 ? _Wind.xyz / ws : float3(1, 0, 0);

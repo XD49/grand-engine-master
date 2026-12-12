@@ -67,6 +67,10 @@ namespace GE.Survival.FireScene
             [Tooltip("Blowing snow in the halo and beam (0 smooth .. 1 streaky)")] [Range(0f, 1f)] public float airNoise = 0.7f;
             [Header("Test spotlights")]
             public float flashIntensity = 40f; public float flashRange = 32f; public float flashAngle = 34f;
+            [Tooltip("COLD-1 fix C: inner cone as a share of the cone (low = a soft edge that fades out over most of the pool)")] [Range(0f, 1f)] public float flashInner = 0.15f;
+            [Tooltip("COLD-1 fix C: a pool nearer than this, m, gets no brighter than one this far (aimed down at the feet the snow burnt white)")] public float flashFullM = 9f;
+            [Tooltip("COLD-1 fix C: the lamp this far ahead of the body, m (at 0.15 its cone lit the body's own side: a white bar by the body)")] public float flashForward = 0.45f;
+            [Tooltip("COLD-1 fix C: the beam in the air fades in over this many m from the lamp (from behind, its bright tip drew a white bar by the body)")] public float flashBeamNear = 1.5f;
             [Tooltip("Flashlight pitched down from the crosshair, deg")] public float flashDown = 3f;
             [Tooltip("The torch's light held out from the body: right (camera side), forward, up, m")] public Vector3 torchOut = new Vector3(0.5f, 1.25f, 0.55f);
             public float lighthouseIntensity = 2500f; public float lighthouseRange = 90f; public float lighthouseAngle = 14f;
@@ -94,7 +98,7 @@ namespace GE.Survival.FireScene
         Light flash, house, rim; Transform housePole; MeshRenderer flashBeam, houseBeam; Material beamMatF, beamMatH, haloMat; Mesh cone;
         readonly Dictionary<Light, MeshRenderer> halos = new Dictionary<Light, MeshRenderer>();
         readonly List<FakeBounce> bounces = new List<FakeBounce>();
-        float scanAt; Renderer flakesR; static readonly int ColorId = Shader.PropertyToID("_Color"), WindId = Shader.PropertyToID("_Wind"), NoiseId = Shader.PropertyToID("_Noise"), ModeId = Shader.PropertyToID("_Mode"), RadiusId = Shader.PropertyToID("_Radius"), AxisId = Shader.PropertyToID("_Axis");
+        float scanAt; Renderer flakesR; static readonly int NearId = Shader.PropertyToID("_Near"), LenId = Shader.PropertyToID("_Len"), ColorId = Shader.PropertyToID("_Color"), WindId = Shader.PropertyToID("_Wind"), NoiseId = Shader.PropertyToID("_Noise"), ModeId = Shader.PropertyToID("_Mode"), RadiusId = Shader.PropertyToID("_Radius"), AxisId = Shader.PropertyToID("_Axis");
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -287,15 +291,21 @@ namespace GE.Survival.FireScene
             if (flash && p && cam)
             {
                 flash.enabled = Flashlight; flashBeam.enabled = Flashlight;
-                flash.intensity = s.flashIntensity; flash.range = s.flashRange; flash.spotAngle = s.flashAngle; flash.innerSpotAngle = s.flashAngle * 0.6f;
+                flash.intensity = s.flashIntensity; flash.range = s.flashRange; flash.spotAngle = s.flashAngle; flash.innerSpotAngle = s.flashAngle * s.flashInner;
                 // pass 3: at the shoulder on the camera's side (the body hid the pool), pointed a little more down
-                var right = cam.transform.right; flash.transform.position = p.position + Vector3.up * 1.45f + right * (0.42f * CamSide(p, cam)) + p.forward * 0.15f;
+                var right = cam.transform.right; flash.transform.position = p.position + Vector3.up * 1.45f + right * (0.42f * CamSide(p, cam)) + p.forward * s.flashForward;
                 // COLD-1 fix: pointed from the shoulder at what the crosshair is on (the ground hit, else 30 m out), so it follows the
                 // aim up and down as well as the heading; a few deg down. (The camera's own forward looked at the feet.)
                 var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); var aimAt = ray.origin + ray.direction * 30f;
                 if (FakeBounce.Hit(ray.origin, ray.direction, 60f, out var aimHit)) aimAt = aimHit;
                 var aimDir = aimAt - flash.transform.position; if (aimDir.sqrMagnitude < 0.25f) aimDir = ray.direction;
                 flash.transform.rotation = Quaternion.LookRotation(aimDir.normalized) * Quaternion.Euler(settings.flashDown, 0f, 0f);
+                // the light on the snow falls with distance squared: a pool at the feet was many times one at 9 m (blown white)
+                if (FakeBounce.Hit(flash.transform.position, flash.transform.forward, s.flashRange, out var poolAt))
+                {
+                    float pd = Vector3.Distance(flash.transform.position, poolAt), full = Mathf.Max(0.5f, s.flashFullM);
+                    flash.intensity = s.flashIntensity * Mathf.Clamp(pd * pd / (full * full), 0.04f, 1f);
+                }
                 BeamOn(flash, flashBeam, beamMatF, cam);
             }
             if (house) { house.enabled = Lighthouse; houseBeam.enabled = Lighthouse; housePole.gameObject.SetActive(Lighthouse); }
@@ -402,6 +412,7 @@ namespace GE.Survival.FireScene
             float r = Mathf.Tan(l.spotAngle * 0.5f * Mathf.Deg2Rad) * len;
             beam.transform.SetPositionAndRotation(o, l.transform.rotation); beam.transform.localScale = new Vector3(r, r, Mathf.Max(0.1f, len));
             m.SetColor(ColorId, l.color * settings.beamGain * Mathf.Pow(Mathf.Min(l.intensity, 200f), 0.35f)); m.SetFloat(RadiusId, 1.5f); m.SetVector(AxisId, l.transform.forward);
+            m.SetFloat(NearId, l == flash ? settings.flashBeamNear : 0f); m.SetFloat(LenId, Mathf.Max(0.1f, len));
         }
 
         void Rim(Transform p, Camera cam)
