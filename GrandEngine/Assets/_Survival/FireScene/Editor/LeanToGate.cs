@@ -96,6 +96,22 @@ namespace GE.Survival.FireScene.EditorTools
             var p = rig.Hands[rig.Hands.Count - 1]; rig.Hands.RemoveAt(rig.Hands.Count - 1);
             var me = O.Valley.Player.transform; rig.PlaceAt(p, me.position - me.right * 1.5f + me.forward * 0.5f * rig.Hands.Count, me.forward);
         }
+        // the wind behind the lean-to's back wall as the drifting snow sees it: the drift grid's shelter at three points across, 1 m
+        // downwind of the wall's line (the wind that carries snow there = open wind x (1 - shelter)); and the body's felt shelter
+        // (the cold's rays) at the middle one
+        static (float shelter, float windMs, float felt, int cells) Lee(LeanTo lt)
+        {
+            var snow = O.Snow; var f = snow.Field; var d = f.Drift; var g = f.Data; float sum = 0f; int n = 0;
+            var tw = snow.WindToward; var down = new Vector3(tw.x, 0f, tw.y).normalized;
+            foreach (float x in new[] { -0.8f, 0f, 0.8f })
+            {
+                var p = lt.WallCentre + lt.Across * x + down * 1.0f;
+                int lx = Mathf.FloorToInt(((p.x - g.Origin.x) / g.Cell + 0.5f) / f.K), lz = Mathf.FloorToInt(((p.z - g.Origin.y) / g.Cell + 0.5f) / f.K);
+                if (!f.InWindow(lx, lz)) continue; int k = d.Index(lx - f.WinX0, lz - f.WinZ0); if (d.Blocked[k]) continue; sum += d.Shelter[k]; n++;
+            }
+            float sh = n > 0 ? sum / n : 0f; var mid = lt.WallCentre + down * 1.0f; mid.y = O.Valley.Ground.SurfaceHeight(mid.x, mid.z);
+            return (sh, snow.Weather.WindMs * (1f - sh), snow.ShelterAt(mid, 1f), n);
+        }
         static Slot SlotOf(LeanTo lt, SlotRole r, int n) { foreach (var s in lt.Slots) if (s.Role == r && n-- == 0) return s; return null; }
         static WoodPiece PieceIn(Slot s) => (build.Hands as WoodFireHands).Piece(s.Piece);
 
@@ -113,7 +129,8 @@ namespace GE.Survival.FireScene.EditorTools
 
             // the ghost: behind the player (away from the camp), its back away from the player
             var me = o.Valley.Player.transform; var fwd = me.forward; fwd.y = 0f; fwd.Normalize();
-            var at = me.position - fwd * 3.2f; float yaw = Mathf.Atan2(-fwd.x, -fwd.z) * Mathf.Rad2Deg;
+            // its back to the wind (as one builds it), so the back wall stands across the wind
+            var tw0 = o.Snow.WindToward; var at = me.position - fwd * 3.2f; float yaw = Mathf.Atan2(-tw0.x, -tw0.y) * Mathf.Rad2Deg;
             build.PlaceGhost(at, yaw); var lt = build.PlacePreview(); yield return Frames(3);
             var side = Vector3.Cross(Vector3.up, lt.Back);
             camLook = lt.Origin + Vector3.up * 0.9f + lt.Back * 0.5f; camAt = lt.Origin - lt.Back * 3.6f + side * 2.2f + Vector3.up * 1.7f; SideCam(true);
@@ -157,6 +174,8 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"held by rule: the most any end moved in 3 s {moved * 1000f:0.0} mm; awake bodies {rig.Bodies.AwakeN}");
             Expect(moved < 0.001f, "the posts and the ridge stay where they were put");
 
+            // the wind behind the back wall before the poles (2 s of drift steps first)
+            yield return Seconds(2f); var lee0 = Lee(lt);
             // the poles: a 3 cm one refused (too thin); six 2.4 m x 5 cm in, trimmed to 2.2, each lying from the ground behind over the
             // ridge; the cover offered from the third, the wall from the fourth
             Give(3f, 2.4f); bool thinPole = build.TryFill(lt, SlotOf(lt, SlotRole.Pole, 0)); var whyThin = build.LastWhy; Drop();
@@ -181,6 +200,10 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Frames(2);
             Log($"cover: in {coverIn} of {LeanTo.CoverRows * LeanTo.CoverPerRow}; done {lt.Done}; rods shown {build.RodsShown}; fills {build.Fills}, refusals {build.Refusals}; wood pieces in the world {rig.W.Pieces.Count}");
             Expect(coverIn == 12 && lt.Done && build.RodsShown == 0, "the cover in: the lean-to is whole, no rods left");
+            yield return Seconds(3f); var lee1 = Lee(lt);
+            var tw = o.Snow.WindToward; float windVsBack = Vector3.Angle(new Vector3(tw.x, 0f, tw.y), -lt.Back);
+            Log($"the wall: set {build.WallsSet} (from the fourth pole); open wind {o.Snow.Weather.WindMs:0.0} m/s, blowing {windVsBack:0} deg off back-to-front; 1 m downwind of the wall ({lee1.cells} drift cells): snow shelter {lee0.shelter:0.00} -> {lee1.shelter:0.00}, the wind that carries snow there {lee0.windMs:0.0} -> {lee1.windMs:0.0} m/s; the body's felt shelter there {lee0.felt:0.00} -> {lee1.felt:0.00} (the cold reads one test wall only)");
+            Expect(build.WallsSet == 1 && lee1.cells == 3 && windVsBack < 10f && lee1.shelter > lee0.shelter + 0.3f, "the back wall shelters the snow behind it (drift shelter up by more than 0.3)");
             yield return Shot("08_whole_front");
             camAt = lt.Origin + lt.Back * 4.2f + side * 1.8f + Vector3.up * 1.6f; yield return Frames(2); yield return Shot("09_whole_back");
             camAt = lt.Origin - lt.Back * 3.6f + side * 2.2f + Vector3.up * 1.7f;

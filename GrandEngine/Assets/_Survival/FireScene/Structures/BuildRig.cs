@@ -56,7 +56,7 @@ namespace GE.Survival.FireScene.Build
             if (Hands == null) { var r = GetComponent<WoodFireRig>(); if (r && one) Hands = new WoodFireHands(r, one.Valley.Player.transform); }
             if (!Ok) return;
             if (Hands.World != world) { world = Hands.World; Built.Clear(); Preview = null; }
-            WatchBurnt();
+            WatchBurnt(); Walls();
             var kb = Keyboard.current;
             bool on = (GetComponent<WoodFireRig>()?.InputOn ?? true);
             if (Preview != null) MovePreview();
@@ -73,6 +73,24 @@ namespace GE.Survival.FireScene.Build
             else Target = default;
             Show();
         }
+        // LEAN-TO 1: from the fourth pole the back wall stops the drifting snow and the wind behind it (SnowField.SetWall, as the
+        // test wall does; the snow's shelter reads it). The snow side has no way to take a wall away yet: a wall stays when its
+        // lean-to falls (WallsLeft counts those)
+        public int WallsSet, WallsLeft;
+        void Walls()
+        {
+            var field = one && one.Snow ? one.Snow.Field : null; if (field == null) return;
+            foreach (var lt in Built)
+            {
+                if (lt.WallOn && !lt.WallPlaced)
+                {
+                    var c = lt.WallCentre; c.y = Ground(c.x, c.z);
+                    field.SetWall(c, lt.YawDeg, LeanTo.WallLen, LeanTo.WallThick, c.y + LeanTo.WallTop); lt.WallPlaced = true; WallsSet++;
+                }
+                else if (!lt.WallOn && lt.WallPlaced && !wallLeft.Contains(lt)) { wallLeft.Add(lt); WallsLeft++; }
+            }
+        }
+        readonly List<LeanTo> wallLeft = new List<LeanTo>();
         void LateUpdate() { if (Hands is WoodFireHands h) h.EndFrame(); }
 
         float Ground(float x, float z) => one.Valley.Ground.SurfaceHeight(x, z);

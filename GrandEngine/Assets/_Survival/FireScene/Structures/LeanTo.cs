@@ -98,6 +98,10 @@ namespace GE.Survival.FireScene.Build
         public int Filled(SlotRole r) { int n = 0; foreach (var s in Slots) if (s.Role == r && !s.Open) n++; return n; }
         public int Count(SlotRole r) { int n = 0; foreach (var s in Slots) if (s.Role == r) n++; return n; }
         public bool Done { get { foreach (var s in Slots) if (s.Open) return false; return true; } }
+        // the back wall as the snow and the wind see it (the brief: wind only, ~2.5 x 1.2 m): a line across under the poles' slope
+        public const float WallLen = 2.5f, WallTop = 1.2f, WallThick = 0.3f, WallBackM = 0.65f;
+        public Vector3 WallCentre => Origin + Back * WallBackM;
+        public bool WallPlaced;
         public bool WallOn => Filled(SlotRole.Post) == 2 && Filled(SlotRole.Ridge) == 1 && Filled(SlotRole.Pole) >= WallFromPoles;
 
         // the order rule: posts first, the ridge on both posts, poles on the ridge, the cover from CoverFromPoles poles
