@@ -87,9 +87,15 @@ namespace GE.Survival.FireScene.EditorTools
             Check("fetched 3 twigs and 2 sticks from the deadfall by hand", Held(r, "twig") >= 3 && Held(r, "stick") >= 2);
 
             yield return Walk(StandAt(r, spot, 1.2f), 0.3f);
-            for (int k = 0; k < 3 && Top(r) != null && Top(r).Kind == "twig"; k++) { yield return AimAt(spot, 1.0f); yield return Tap(Key.Q); }
+            Log($"MATCHDIG the hands before the lay (bottom..top): {string.Join(", ", r.Hands.ConvertAll(h => h.Kind))}; spot {spot}, wind {ns.Upwind}");
+            var laid = new List<WoodPiece>();
+            for (int k = 0; k < 3 && Top(r) != null && Top(r).Kind == "twig"; k++) { yield return AimAt(spot, k == 0 ? 2.5f : 1.0f); yield return SetDig(r, spot, laid); }
             yield return Walk(StandAt(r, spot, 1.2f, 90f), 0.3f);
-            for (int k = 0; k < 2 && Top(r) != null && Top(r).Kind == "stick"; k++) { yield return AimAt(spot + Vector3.up * 0.03f, 1.0f); yield return Tap(Key.Q); }
+            for (int k = 0; k < 2 && Top(r) != null && Top(r).Kind == "stick"; k++) { yield return AimAt(spot + Vector3.up * 0.03f, 1.0f); yield return SetDig(r, spot, laid); }
+            // a set-down piece stays in the hold's care (Held) until it has come to rest (asleep, or laid level after 8 s): the lay is judged after that
+            float tRest = r.SceneS; while (laid.Exists(q => q.Held) && r.SceneS - tRest < 10f) yield return Ticks(1);
+            Log($"MATCHDIG all laid pieces at rest after {r.SceneS - tRest:0.0} s");
+            for (int w = 0; w < 1; w++) { yield return Ticks(1); foreach (var q in laid) Log($"MATCHDIG +{w + 1} s {q.Kind} {q.Id}: {Vector2.Distance(new Vector2(q.Mid.x, q.Mid.z), new Vector2(spot.x, spot.z)):0.00} m from the spot, at {q.Mid}, Held {q.Held}, in W.Pieces {r.W.Pieces.Contains(q)}, R {q.R:0.000}"); }
             Log($"the lay: {Lay(r, spot)}; still in the hands {r.Hands.Count}");
             var twig = LowestTwig(r, spot); var sticks = new List<WoodPiece>(); foreach (var p in r.W.Pieces) if (p.Kind == "stick" && !p.Held && Vector3.Distance(p.Mid, spot) < 0.5f) sticks.Add(p);
             if (twig != null) { int si = twig.S.Length / 2; var g = twig.S[si]; Log($"the lowest twig on Night1 snow: cover {g.Cover:0.00} buried {g.Buried}, bottom {(g.At.y - WoodFire.SegR(twig, si) - r.W.Snow.SurfaceAt(new Vector2(g.At.x, g.At.z))) * 1000f:+0;-0} mm vs the surface"); }
@@ -123,6 +129,15 @@ namespace GE.Survival.FireScene.EditorTools
             Check("the fire took a stick", stickTook);
             Check("still burning 60 s after the match", end > 0.5f);
             if (cb) cb.Hold = false;
+        }
+        // MATCHDIG (Lead 12-13): which pieces one Q sets down, where the crosshair hit, where each lands
+        static IEnumerator SetDig(WoodFireRig r, Vector3 spot, List<WoodPiece> laid)
+        {
+            var before = new List<WoodPiece>(r.Hands); var top = Top(r); var hit = r.AimPoint;
+            yield return Tap(Key.Q);
+            var gone = before.FindAll(h => !r.Hands.Contains(h)); laid.AddRange(gone);
+            foreach (var q in gone) Log($"MATCHDIG Q set {q.Kind} {q.Id} (top was {top?.Kind} {top?.Id}): aim hit {Vector2.Distance(new Vector2(hit.x, hit.z), new Vector2(spot.x, spot.z)):0.00} m from the spot; the piece {Vector2.Distance(new Vector2(q.Mid.x, q.Mid.z), new Vector2(spot.x, spot.z)):0.00} m; \"{r.LastSay}\"");
+            if (gone.Count == 0) Log($"MATCHDIG Q set nothing: \"{r.LastSay}\"");
         }
     }
 }

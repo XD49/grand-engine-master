@@ -62,9 +62,20 @@ namespace GE.Survival.FireScene.EditorTools
             if (m < 1.3f || m > 1.7f || Vector2.Dot(d / Mathf.Max(m, 1e-3f), -Xz(pNs.Upwind).normalized) < 0.8f) return;
             float kw = CampKw(); for (int b = 0; b < 4; b++) if (kw >= binLo[b] && kw < binHi[b]) { binSum[b] += pCb.RateNow; binKw[b] += kw; binN[b]++; }
         }
+        static int pEvery;
+        static void PEndOfFrame()
+        {
+            EndOfFrame();
+            if (!pRec || !running || !Application.isPlaying || pFrameN++ % pEvery != 0) return;
+            if (pAct != pLastAct) { pLastAct = pAct; Log($"FRAME P f{pClipN:000000} {O.Clock.Face} | {pAct} | warmth {pCb.Warmth:0} health {pCb.Health:0} | fire {CampKw():0.0} kW"); }
+            var f = ScreenCapture.CaptureScreenshotAsTexture(); if (!f) return;
+            System.IO.File.WriteAllBytes($"Logs/botP_frames/f{pClipN++:000000}.jpg", f.EncodeToJPG(80)); UnityEngine.Object.DestroyImmediate(f);
+        }
         static void PTl(bool force = false)
         {
             var r = R; if (r == null || pCb == null) return;
+            int half = Mathf.FloorToInt(O.Clock.HourNow * 2f);
+            if (Night && half != pHalf) { pHalf = half; Log($"FIRE P {O.Clock.Face} (night min {NightMin:0.0}): fire {CampKw():0.0} kW | pile {PileKg():0.0} kg | fed so far {pFedKg:0.0} kg | warmth {pCb.Warmth:0} health {pCb.Health:0}"); }
             if (PDeaths > pDeathsLogged) { pDeathsLogged = PDeaths; Log($"BOT P | died at {O.Clock.Face} (night min {NightMin:0.0}) while '{pAct}' ({PDeaths} so far)"); }
             pLowW = Mathf.Min(pLowW, pCb.Warmth); pLowH = Mathf.Min(pLowH, pCb.Health); pColdest = Mathf.Min(pColdest, pCb.Warmth);
             if (!force && r.SceneS < pTlNext) return; pTlNext = r.SceneS + 15f;
@@ -86,7 +97,9 @@ namespace GE.Survival.FireScene.EditorTools
         }
         static int PDeaths => pCb != null ? pCb.Deaths - pDeaths0 : 0;
         static int pDeathsLogged; static bool pNoMatchSaid; static WoodPiece pPole; static int pSnagMaxId; static WoodAxe.Standing pSnag; static readonly Dictionary<WoodPiece, int> pMiss = new Dictionary<WoodPiece, int>();
-        static bool PGiveUp => PDeaths >= 8 || O.Clock.T >= pEndS;
+        static bool pNightSeen; static int pHalf = -1; static float pFedKg; static bool pRec; static int pFrameN, pClipN; static string pLastAct = "";
+        static bool Dawn { get { if (O.Clock.T >= pDayS) pNightSeen = true; return O.Clock.T >= pEndS || (pNightSeen && O.Clock.T < pDayS); } }
+        static bool PGiveUp => PDeaths >= 8 || Dawn;
 
         static IEnumerator BotP()
         {
@@ -94,7 +107,10 @@ namespace GE.Survival.FireScene.EditorTools
             while (Time.realtimeSinceStartup < give && (!O || !O.Ready || !R || !R.Ready || (ns = R.GetComponent<NightScene>()) == null || !ns.Done || ns.Fall == null)) yield return null;
             if (ns == null || !ns.Done) { Log("STUCK Survival_Night1 not ready"); yield break; }
             var r = R; var axe = r.GetComponent<WoodAxe>(); SetupKeys(); Time.captureDeltaTime = 1f / 30f;
-            if (!grab) { grab = r.gameObject.AddComponent<WoodGateGrabber>(); grab.OnEnd = EndOfFrame; }
+            if (!grab) grab = r.gameObject.AddComponent<WoodGateGrabber>();
+            grab.OnEnd = PEndOfFrame; pNightSeen = false; pHalf = -1; pFedKg = 0f; pFrameN = 0; pClipN = 0; pLastAct = "";
+            int.TryParse(System.Environment.GetEnvironmentVariable("BOTP_FRAMES") ?? "0", out pEvery); pRec = pEvery > 0;
+            if (pRec) System.IO.Directory.CreateDirectory("Logs/botP_frames");
             pNs = ns; pCb = r.GetComponent<ColdBody>(); pCb.Hold = false; pStock.Clear(); pDeaths0 = pCb.Deaths; pDeathsLogged = 0; pNoMatchSaid = false; pPole = null; pSnag = null; pMiss.Clear(); for (int b = 0; b < 4; b++) { binSum[b] = binKw[b] = 0f; binN[b] = 0; } pTrips = 0; pColdest = 100f; pTlNext = 0f;
             var ds = O.DaySettings.clock; pDayS = DayClock.DayS(ds); pEndS = pDayS + DayClock.NightS(ds);
             pCamp = ns.Camp; var side = Vector3.Cross(Vector3.up, ns.Upwind).normalized;
@@ -148,14 +164,14 @@ namespace GE.Survival.FireScene.EditorTools
                 yield return Trip("deadfall for the pile", GatherSmall(ns, 8), kw < 6f);
             }
             keys.Clear();
-            float wDawn = pCb.Warmth, hDawn = pCb.Health; bool fireLeft = CampKw() > 0.05f; bool nightCame = O.Clock.T >= pDayS;
+            float wDawn = pCb.Warmth, hDawn = pCb.Health; bool fireLeft = CampKw() > 0.05f; bool nightCame = pNightSeen;
             pAct = "end"; PTl(true);
             var lee = new System.Text.StringBuilder("LEE P warmth per second standing in the lee of the fire at 1.3-1.7 m (day, hard-start wind):");
             for (int b = 0; b < 4; b++) lee.Append(binN[b] > 0 ? $" | {binMid[b]:0} kW (avg {binKw[b] / binN[b]:0.0}): {binSum[b] / binN[b]:+0.00;-0.00}/s over {binN[b]} frames" : $" | {binMid[b]:0} kW: no sample");
             Log(lee.ToString());
             Log($"BOT P | {(nightCame ? "dawn" : "stopped")} {O.Clock.Face}: warmth {wDawn:0}, health {hDawn:0}, fire {(fireLeft ? "still going" : "out")}, pile left {PileKg():0.0} kg; trips {pTrips}; deaths {PDeaths}; coldest warmth over the run {pColdest:0}");
             bool inBand = nightCame && PDeaths == 0 && wDawn >= 20f && wDawn <= 60f;
-            Check("bot P reached dawn", nightCame && O.Clock.T >= pEndS);
+            Check("bot P reached dawn", nightCame && Dawn);
             Check("bot P lived through the night (no death)", nightCame && PDeaths == 0);
             Log($"BOT P | band (prepared: ends the night at warmth 20-60, no death): {(nightCame ? $"warmth {wDawn:0}, deaths {PDeaths}" : "the night never came")} -> {(inBand ? "IN BAND" : "OUT OF BAND")}");
         }
@@ -185,6 +201,7 @@ namespace GE.Survival.FireScene.EditorTools
             keys.Add(Key.Q); yield return PTicks(Mathf.CeilToInt(ArmfulSettings.Live.allHoldS * 30f) + 6); keys.Remove(Key.Q); yield return PTicks(20);
             for (int guard = 0; guard < 8 && r.Hands.Count > 0; guard++) { yield return AimAt(at, 0.5f); yield return Tap(Key.Q); }
             if (!onFire) foreach (var p in had) if (!p.Held && !pStock.Contains(p) && p != pPole) pStock.Add(p);
+            if (onFire) { float k = 0f; foreach (var p in had) if (!p.Held) k += ArmfulSettings.KgOf(p); pFedKg += k; Log($"FEED P {O.Clock.Face}: an armful {k:0.0} kg on the fire ({pFedKg:0.0} kg so far); fire {CampKw():0.0} kW"); }
         }
         // by the fire: warm to 'till' (or for 'secs' of scene time), feeding from the pile when the fire is low
         static IEnumerator AtFire(float till, float secs)
@@ -210,7 +227,8 @@ namespace GE.Survival.FireScene.EditorTools
             yield return FetchPiece(p); if (!p.Held) yield break;
             yield return Walk(Lee(FireMid(r, pCamp)), 0.4f, 20f); yield return AimAt(FireMid(r, pCamp), 0.8f);
             int f0 = r.Fed; keys.Add(Key.Q); yield return PTicks(Mathf.CeilToInt(ArmfulSettings.Live.allHoldS * 30f) + 6); keys.Remove(Key.Q); yield return PTicks(10);
-            Log($"FEED P {O.Clock.Face}: {p.Kind} {ArmfulSettings.KgOf(p):0.0} kg on the fire (fed {r.Fed - f0}); fire {CampKw():0.0} kW, pile {PileKg():0.0} kg");
+            if (r.Fed > f0) pFedKg += ArmfulSettings.KgOf(p);
+            Log($"FEED P {O.Clock.Face}: {p.Kind} {ArmfulSettings.KgOf(p):0.0} kg on the fire (fed {r.Fed - f0}, {pFedKg:0.0} kg so far); fire {CampKw():0.0} kW, pile {PileKg():0.0} kg");
         }
         // an armful of the nearest twigs and sticks (by F), back before the cold says so
         static IEnumerator GatherSmall(NightScene ns, int max, bool desperate = false)
