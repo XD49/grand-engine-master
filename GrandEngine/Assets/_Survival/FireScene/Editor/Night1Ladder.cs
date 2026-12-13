@@ -22,6 +22,7 @@ namespace GE.Survival.FireScene.EditorTools
         static readonly List<string> results = new List<string>(); static string still; static MediaEncoder enc; static Texture2D rgba; static int clipFrames; static Grabber grab;
         static OneRig O => Object.FindAnyObjectByType<OneRig>();
 
+        static string AirTag() { var si = Object.FindAnyObjectByType<SnowIntensity>(); var f = si && si.Settings ? SnowIntensity.FlakeColour(si.Settings, Object.FindAnyObjectByType<DayLook>() ? Object.FindAnyObjectByType<DayLook>().Day : 0f) : Color.clear; return $"air luma {SnowIntensity.AirLuma:0.00}, flake {f.r:0.00}/{f.g:0.00}/{f.b:0.00} | "; }
         public static bool ProofOnly; // LOOK-D proof stills only (no clips, no cost table)
         [MenuItem("Survival/N1 snow proof stills")] public static void RunProof() { ProofOnly = true; Run(); }
         public static void RunProofAndQuit() { ProofOnly = true; RunAndQuit(); }
@@ -123,15 +124,39 @@ namespace GE.Survival.FireScene.EditorTools
             if (ProofOnly)
             {
                 var steps = new (string name, WeatherKind k, float fall, float wind)[] { ("1_floor_snow", WeatherKind.Snowfall, 0.2f, 5f), ("3_front_peak", WeatherKind.Snowfall, 2f, 9f), ("5_worst_blizzard", WeatherKind.Blizzard, 10f, 20f) };
-                foreach (var st in steps) { yield return Set(st.k, st.fall, st.wind, noon); string n = $"proof_day_{st.name}"; yield return Shot(n); Log(State(n) + $", min screen {si.Streaks.R.minParticleSize:0.0000}"); }
-                var tb = ToolBar.I; var toFire = Flat(ns.Camp - (ns.Camp + ns.Upwind * 6f)); float yawF = Mathf.Atan2(toFire.x, toFire.z) * Mathf.Rad2Deg;
+                foreach (var st in steps) { yield return Set(st.k, st.fall, st.wind, noon); string n = $"proof_day_{st.name}"; yield return Shot(n); Log(AirTag() + State(n) + $", min screen {si.Streaks.R.minParticleSize:0.0000}"); }
+                var tb = ToolBar.I; var toFire = Flat(ns.Camp - (ns.Camp + ns.Upwind * 2.5f)); float yawF = Mathf.Atan2(toFire.x, toFire.z) * Mathf.Rad2Deg;
                 // the head light in the dark (light snow, away from the fire, looking at the dead forest)
-                yield return Set(WeatherKind.Snowfall, 1f, 7f, midnight); if (tb) tb.SetLamp(true); yield return Frames(30); yield return Shot("proof_night_head_light"); Log(State("proof_night_head_light") + $", lamp {(tb ? tb.LampIntensityNow : -1f):0}");
+                yield return Set(WeatherKind.Snowfall, 1f, 7f, midnight); if (tb) tb.SetLamp(true); yield return Frames(30); yield return Shot("proof_night_head_light"); Log(AirTag() + State("proof_night_head_light") + $", lamp {(tb ? tb.LampIntensityNow : -1f):0}");
+                if (tb) { v.Camera.Pitch = 14f; yield return Frames(30); yield return Shot("proof_night_head_light_7m"); Log(AirTag() + $"proof_night_head_light_7m: lamp {tb.LampIntensityNow:0.0}"); v.Camera.Pitch = 6f; }
                 if (tb) tb.SetLamp(false);
-                // by the fire: 6 m upwind of the camp, looking at it
-                yield return Set(WeatherKind.Snowfall, 1f, 7f, midnight); o.Move.Place(ns.Camp + ns.Upwind * 6f, yawF); v.Camera.Yaw = yawF; v.Camera.Pitch = 8f; yield return Frames(60); yield return Shot("proof_night_by_the_fire"); Log(State("proof_night_by_the_fire"));
+                // by the fire: 2.5 m upwind of the camp, looking at it
+                yield return Set(WeatherKind.Snowfall, 1f, 7f, midnight); o.Move.Place(ns.Camp + ns.Upwind * 2.5f, yawF); v.Camera.Yaw = yawF; v.Camera.Pitch = 8f; yield return Frames(60); yield return Shot("proof_night_by_the_fire"); Log(AirTag() + State("proof_night_by_the_fire"));
                 // dusk: the end of the day, the sky's light low
-                float dusk = DayClock.DayS(ds) * 0.96f; yield return Set(WeatherKind.Snowfall, 1f, 7f, dusk); yield return Shot("proof_dusk"); Log(State("proof_dusk") + $", day share {(dl ? dl.Day : -1f):0.00}, min screen {si.Streaks.R.minParticleSize:0.0000}");
+                float dusk = DayClock.DayS(ds) * 0.96f; yield return Set(WeatherKind.Snowfall, 1f, 7f, dusk); yield return Shot("proof_dusk"); Log(AirTag() + State("proof_dusk") + $", day share {(dl ? dl.Day : -1f):0.00}, night look on {(LookTest.I ? LookTest.I.On : false)} weight {(LookTest.I ? LookTest.I.Weight : -1f):0.00} fog {RenderSettings.fogMode} d {RenderSettings.fogDensity:0.000}, min screen {si.Streaks.R.minParticleSize:0.0000}");
+                // NIGHT-LOOK (Lead 12-13): five frames across the dusk band (daylight 0.42 .. 0.28): no step
+                {
+                    var targets = new[] { 0.42f, 0.38f, 0.35f, 0.32f, 0.28f }; float dS = DayClock.DayS(ds);
+                    for (int ti = 0; ti < targets.Length; ti++)
+                    {
+                        float best = dS * 0.75f, bd = 9f; for (float tt = dS * 0.75f; tt < dS; tt += dS / 2000f) { float l = DayClock.Daylight(ds, tt); float e = Mathf.Abs(l - targets[ti]); if (e < bd && DayClock.Daylight(ds, tt + 1f) < l) { bd = e; best = tt; } }
+                        yield return Set(WeatherKind.Snowfall, 1f, 7f, best); yield return Shot($"dusk_band_{ti}");
+                        var lt0 = LookTest.I; Log(AirTag() + $"dusk_band_{ti}: daylight {o.Clock.Light:0.00}, look on {(lt0 ? lt0.On : false)} weight {(lt0 ? lt0.Weight : -1f):0.00}, fog {RenderSettings.fogMode} d {RenderSettings.fogDensity:0.0000} col {RenderSettings.fogColor}, ambient {RenderSettings.ambientLight}");
+                    }
+                }
+                // NIGHT-LOOK (Lead 12-13): the approved night (look test step C, 0.513) vs the scene's own night, same view and clock
+                {
+                    var lt = LookTest.I; o.Move.Place(ns.Camp + ns.Upwind * 6f, yawF); v.Camera.Yaw = yawF; v.Camera.Pitch = 8f;
+                    yield return Set(WeatherKind.Snowfall, 1f, 7f, midnight); yield return Frames(30);
+                    Log($"night look: auto {(lt ? lt.AutoNight : false)}, on by itself at 01:00: {(lt ? lt.On : false)}");
+                    if (lt) { lt.AutoNight = false; lt.Set(false); } yield return Frames(30); yield return Shot("night_scene_own_look");
+                    Log(AirTag() + $"night_scene_own_look: fog {RenderSettings.fogMode} {RenderSettings.fogColor}, ambient {RenderSettings.ambientLight}");
+                    if (lt) lt.Set(true); yield return Frames(30); yield return Shot("night_approved_look_C");
+                    Log(AirTag() + $"night_approved_look_C: fog {RenderSettings.fogMode} {RenderSettings.fogColor} d {RenderSettings.fogDensity}, ambient {RenderSettings.ambientLight}");
+                    if (lt) { lt.AutoNight = true; }
+                    yield return Set(WeatherKind.Snowfall, 1f, 7f, noon); yield return Frames(30); Log($"night look at noon (auto): on {(lt ? lt.On : false)} (must be False)");
+                    if (lt && lt.On) Log("FAIL: the night look stayed on by day");
+                }
                 if (dl) dl.Settings.easeS = dayEase0; SnowIntensity.ForceFallCmH = -1f;
                 yield break;
             }

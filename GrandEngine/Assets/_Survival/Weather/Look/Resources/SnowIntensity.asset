@@ -25,7 +25,7 @@ MonoBehaviour:
   streakSize: {x: 0.008, y: 0.016}
   streakSizeHigh: {x: 0.012, y: 0.024}
   streakStretch: 0.012
-  streakStretchHigh: 0.04
+  streakStretchHigh: 0.022
   streakMaxScreen: {x: 0.006, y: 0.008}
   streakAlpha: 0.55
   streakBox: {x: 34, y: 14, z: 34}
@@ -36,7 +36,27 @@ MonoBehaviour:
   colour: 0.3
   dayShade: 0.62
   dayAlpha: 0.9
-  minScreenDayNight: {x: 0.0022, y: 0.0009}
+  minScreenDayNight: {x: 0.003, y: 0.0028}
+  snowAlbedo: 0.9
+  flakeOverAir: 1.25
+  skyAlpha: 0.85
+  skyBacklit: 0.08
+  nearDayRate: 900
+  veilWhite: 0.45
+  softRate: {x: 40, y: 500}
+  softSize: {x: 0.025, y: 0.05}
+  softAlpha: 0.35
+  softBox: {x: 3, y: 2, z: 1.6}
+  softAhead: 1.3
+  softMaxScreen: 0.06
+  hardDayNight: {x: 0.6, y: 0.5}
+  litK: 2.5
+  litMax: 1.6
+  nearFadeM: {x: 0.5, y: 1.5}
+  spread: 0.3
+  nearCross: 1.1
+  streakMaxLenM: 0.15
+  nearDarkRate: 1800
   sightFrom: 0.5
   sightBoxMul: 2.2
   nearFrom: 0.45

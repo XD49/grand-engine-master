@@ -39,7 +39,29 @@ namespace GE.Survival.WeatherLook
         [Tooltip("Share of the light's colour kept (0 white .. 1 the light's colour)")] [Range(0f, 1f)] public float colour = 0.3f;
         [Tooltip("By day a streak is the air colour x this (under 1: it reads darker than the grey-white air)")] [Range(0f, 1.5f)] public float dayShade = 0.8f;
         [Tooltip("By day, its opacity")] [Range(0f, 1f)] public float dayAlpha = 0.9f;
-        [Tooltip("LOOK-D (Lead 12-13: snow always falls, seen at every step by day): the smallest a streak draws, share of the screen, by day / by night. Day 8-16 mm streaks drew under 2 px and vanished; night stays small (the lights show them)")] public Vector2 minScreenDayNight = new Vector2(0.0022f, 0.0009f);
+        [Tooltip("LOOK-D (Lead 12-13: snow always falls, seen at every step by day): the smallest a streak draws, share of the screen, by day / by night. Day 8-16 mm streaks drew under 2 px and vanished; night stays small (the lights show them)")] public Vector2 minScreenDayNight = new Vector2(0.003f, 0.0028f);
+        [Header("LOOK-D streak fix (the director 12-13, a real blizzard photo): a flake is as bright as the lit snow on the ground")]
+        [Tooltip("Snow albedo: a flake = this x (ambient + sun on flat ground), never darker than the air")] [Range(0f, 1f)] public float snowAlbedo = 0.9f;
+        [Tooltip("By day the lit ground snow measured 1.2x the air on screen (0.72 vs 0.60, grey 0.5): a flake is never under the air x this")] [Range(1f, 1.6f)] public float flakeOverAir = 1.25f;
+        [Tooltip("The sky term's opacity")] [Range(0f, 1f)] public float skyAlpha = 0.85f;
+        [Tooltip("Flakes seen above the horizon are backlit: this much darker than the lit-snow colour (Lead 12-13: 6-10 %), 0 at and under the horizon")] [Range(0f, 0.3f)] public float skyBacklit = 0.08f;
+        [Tooltip("By day, near streaks a second at any intensity in the camera-to-body space, so some always cross the body (few, small)")] public float nearDayRate = 900f;
+        [Tooltip("The mass of flakes veils the distance white: the air goes this share toward the flake colour at intensity 1 (by day; 0 at the bottom)")] [Range(0f, 1f)] public float veilWhite = 0.45f;
+        [Header("Near soft flakes (out of focus, the director 12-13)")]
+        [Tooltip("A second at intensity 0 and 1")] public Vector2 softRate = new Vector2(40f, 500f);
+        [Tooltip("Size, m")] public Vector2 softSize = new Vector2(0.025f, 0.05f);
+        [Tooltip("Opacity")] [Range(0f, 1f)] public float softAlpha = 0.35f;
+        [Tooltip("The box in front of the camera, m, and its centre this far ahead")] public Vector3 softBox = new Vector3(3f, 2f, 1.6f);
+        public float softAhead = 1.3f;
+        [Tooltip("Largest on screen")] public float softMaxScreen = 0.06f;
+        [Tooltip("Solid core share by day / by night (a 2-3 px streak needs a solid core to read)")] public Vector2 hardDayNight = new Vector2(0.6f, 0.5f);
+        [Tooltip("Dim lights compress up (0 off): a small fire or the head light shows its streaks")] public float litK = 2.5f;
+        [Tooltip("... a bright light tops out at this")] public float litMax = 1.6f;
+        [Tooltip("No streak within x m of the camera, full at y m (no warp lines at the lens)")] public Vector2 nearFadeM = new Vector2(0.5f, 1.5f);
+        [Tooltip("Each streak's own drift off the wind, share of the wind, sideways and along (breaks the 'warp speed' burst)")] [Range(0f, 1f)] public float spread = 0.3f;
+        [Tooltip("Near streaks cross the view: +- this share of their speed to the camera's right")] [Range(0f, 1.5f)] public float nearCross = 1.1f;
+        [Tooltip("No streak draws longer than this in the world, m (a 20 m/s blizzard drew 0.8 m lines: the warp burst)")] public float streakMaxLenM = 0.15f;
+        [Tooltip("Near streaks a second at any intensity, scaled by the dark (1 - day): the lights (head light, fire) need snow close by to show")] public float nearDarkRate = 1800f;
         [Header("Snow inside the sight (the Lead 12-13: the blizzard looked emptiest; snow spread over 40 m in 14 m of fog vanishes)")]
         [Tooltip("From this intensity the streak box shrinks toward the visible distance, so the same count falls where it can be seen")] [Range(0f, 1f)] public float sightFrom = 0.5f;
         [Tooltip("At intensity 1 the box spans this x the fog end, m (x/z); never wider than its own box")] public float sightBoxMul = 2.2f;
