@@ -15,6 +15,8 @@ namespace GE.Survival.Fire
     {
         [Tooltip("CUT-1 Lead: every swing count below is this x the sketch's (2 = doubled)")] public float swingScale = 2f;
         [Tooltip("CUT-1b director 12-12: every cut needed (fell, cut, split) x this on top, thin one-swing cuts too; change it live")] public float workMul = 2f;
+        [Tooltip("CUT-1c director 12-13: a cross cut through a stem oneSwingDiaM or thicker (bucking a felled tree) x this on top of workMul; thin cuts and felling keep workMul alone")] public float buckMul = 0.6f;
+        [Tooltip("CUT-1c director 12-13: splitting a round x this on top of workMul (the same share as buckMul)")] public float splitMul = 0.6f;
         [Tooltip("Swings to fell a tree fullDiaM thick (by its cross-section: (dia / fullDiaM)^2), before swingScale")] public float fellSwings = 6f;
         [Tooltip("Never fewer than this to fell (a thin pole), swings")] [Min(1)] public int fellMin = 2;
         [Tooltip("Swings per cut through fullDiaM or thicker, before swingScale (between oneSwingDiaM and this: scaled from 1)")] public float cutSwings = 4f;
@@ -44,19 +46,19 @@ namespace GE.Survival.Fire
     public static class WoodCut
     {
         static float Work(WoodCutSettings s) => Mathf.Max(0.01f, s.workMul);
-        static int Scaled(WoodCutSettings s, float n) => Mathf.Max(1, Mathf.RoundToInt(n * s.swingScale * Work(s)));
+        static int Scaled(WoodCutSettings s, float n, float extra = 1f) => Mathf.Max(1, Mathf.RoundToInt(n * s.swingScale * Work(s) * Mathf.Max(0.01f, extra)));
         public static int FellSwings(WoodCutSettings s, float diaM) { float k = diaM / s.fullDiaM; return Mathf.Max(Mathf.Max(1, Mathf.RoundToInt(s.fellMin * Work(s))), Mathf.RoundToInt(s.swingScale * s.fellSwings * k * k * Work(s))); }
         public static int CutSwings(WoodCutSettings s, float diaM)
         {
             if (diaM < s.oneSwingDiaM) return Mathf.Max(1, Mathf.RoundToInt(Work(s)));
-            if (diaM >= s.fullDiaM) return Scaled(s, s.cutSwings);
-            return Scaled(s, Mathf.Lerp(1f, s.cutSwings, (diaM - s.oneSwingDiaM) / Mathf.Max(1e-4f, s.fullDiaM - s.oneSwingDiaM)));
+            if (diaM >= s.fullDiaM) return Scaled(s, s.cutSwings, s.buckMul);
+            return Scaled(s, Mathf.Lerp(1f, s.cutSwings, (diaM - s.oneSwingDiaM) / Mathf.Max(1e-4f, s.fullDiaM - s.oneSwingDiaM)), s.buckMul);
         }
         // 0 = this round is not split
         public static int SplitSwings(WoodCutSettings s, float diaM)
         {
             if (diaM < s.splitMinDiaM) return 0;
-            return Scaled(s, Mathf.Lerp(s.splitSwingsThin, s.splitSwingsFull, (diaM - s.splitMinDiaM) / Mathf.Max(1e-4f, s.fullDiaM - s.splitMinDiaM)));
+            return Scaled(s, Mathf.Lerp(s.splitSwingsThin, s.splitSwingsFull, (diaM - s.splitMinDiaM) / Mathf.Max(1e-4f, s.fullDiaM - s.splitMinDiaM)), s.splitMul);
         }
         public static bool CanSplit(WoodCutSettings s, float diaM) => diaM >= s.splitMinDiaM;
         public static float DiaCmAt(in Stem st, float m) => Mathf.Lerp(st.ButtCm, st.TopCm, st.Len > 1e-4f ? Mathf.Clamp01(m / st.Len) : 0f);

@@ -29,12 +29,14 @@ namespace GE.Survival.FireScene
         [Tooltip("CUT-1b: the axe takes the wood nearest the crosshair within this angle (in reach), deg")] public float coneDeg = 6f;
         [Tooltip("CUT-1b: another wood takes the guide line over only when it is this many deg nearer the crosshair")] public float switchDeg = 2f;
         [Tooltip("CUT-1b: reach to a standing tree / a lying piece, m (flat, from the chest)")] public float treeReach = 2.6f, pieceReach = 2.4f;
-        [Tooltip("CUT-1b director 12-13: the lengths the wheel steps the next cut between on a lying stem, m from its butt end (no wheel: today's 0.33 round / 0.7 length)")] public float[] cutLengths = { 0.33f, 0.7f, 1.4f, 2.5f };
+        [Tooltip("CUT-1c director 12-13: the lengths the cut ring snaps to on a lying stem, m from its nearer end, by where the crosshair is along it (no wheel)")] public float[] cutLengths = { 0.33f, 0.7f, 1.4f, 2.5f };
+        [Tooltip("CUT-1c: the ring moves to another length only when the crosshair is this much nearer that one, m (no flicker between two marks)")] public float snapHysM = 0.12f;
         [Tooltip("CUT-1b: a building ghost this near (m) guides the cut: the ring starts on a length it needs and shows it (a wide band)")] public float guideReach = 10f;
         // CUT-1b: the building ghosts that guide the cut (they add themselves; see Fire.ICutGuide)
         public static readonly List<ICutGuide> Guides = new List<ICutGuide>();
         readonly List<NeededPiece> needs = new List<NeededPiece>();
-        readonly Dictionary<int, float> picked = new Dictionary<int, float>(), locked = new Dictionary<int, float>(); // by piece id: the wheel's length, the length a cut in progress goes at
+        // by piece id: the length the crosshair snapped the ring to, the length a cut in progress goes at; + m off the butt end (A), - m off the top end (B)
+        readonly Dictionary<int, float> picked = new Dictionary<int, float>(), locked = new Dictionary<int, float>();
         bool bandNeeded;
 
         public sealed class Standing { public Vector3 At, Face; public float ButtCm, TopCm, H; public int Swings, Need; public Transform Go; public bool Falling; public float FallT; public Vector3 FallDir; public string Name; }
@@ -77,7 +79,7 @@ namespace GE.Survival.FireScene
             bool axe = one.Dig && one.Dig.Tool == Dig2Tool.Axe && !one.Dig.Stowed;
             Label = ""; if (axe) PickTarget(one.Dig.Hold); else { OnTree = null; OnPiece = null; }
             needs.Clear(); if (axe) foreach (var gd in Guides) gd?.Needed(one.Valley.Player.transform.position, guideReach, needs);
-            if (axe) Wheel();
+            if (axe) Snap();
             Marks(axe);
             if (!axe) return;
             Target(out var tr, out var p);
@@ -154,33 +156,61 @@ namespace GE.Survival.FireScene
             return null;
         }
         // ---------------- CUT-1b: the chosen cut length ----------------
-        // the next cut on a lying stem, m from the butt: a cut in progress keeps its place; else the wheel's pick; else a length a
-        // ghost near needs; else today's (a 0.33 round off a thick stem, a 0.7 length off a thin one). -1 = nothing to cut
+        // the next cut on a lying stem as a length off one end: + m off the butt (A), - m off the top (B); 0 = nothing to cut. A cut in
+        // progress keeps its place; else where the crosshair snapped the ring; else a length a ghost near needs; else today's (a 0.33
+        // round off a thick stem, a 0.7 length off a thin one)
+        public float CutL(WoodPiece p, in Stem st)
+        {
+            if (WoodCut.NextCutM(Cut, st) < 0f) return 0f;
+            if (locked.TryGetValue(p.Id, out var lk)) return lk;
+            if (picked.TryGetValue(p.Id, out var pk) && Fits(st, Mathf.Abs(pk))) return pk;
+            foreach (var n in needs) if (Fits(st, n.LenM) && WoodCut.DiaCmAt(st, n.LenM) >= n.MinCm) return n.LenM;
+            return WoodCut.NextCutM(Cut, st);
+        }
+        public static float PosOf(in Stem st, float l) => l >= 0f ? l : st.Len + l;
+        // where the next cut goes, m from the butt (A); -1 = nothing to cut
         public float CutM(WoodPiece p, in Stem st, out bool needed)
         {
-            needed = false; float def = WoodCut.NextCutM(Cut, st); if (def < 0f) return def;
-            float m = def;
-            if (locked.TryGetValue(p.Id, out var lk)) m = lk;
-            else if (picked.TryGetValue(p.Id, out var pk) && Fits(st, pk)) m = pk;
-            else { foreach (var n in needs) if (Fits(st, n.LenM) && WoodCut.DiaCmAt(st, n.LenM) >= n.MinCm) { m = n.LenM; break; } }
-            needed = Needed(st, m); return m;
+            needed = false; float l = CutL(p, st); if (l == 0f) return -1f;
+            needed = Needed(st, l); return PosOf(st, l);
         }
         public float CutM(WoodPiece p, in Stem st) => CutM(p, st, out _);
         bool Fits(in Stem st, float m) => m > 0.05f && st.Len - m >= Cut.minRestM;
-        bool Needed(in Stem st, float m) { foreach (var n in needs) if (Mathf.Abs(n.LenM - m) < 0.02f && WoodCut.DiaCmAt(st, m) >= n.MinCm) return true; return false; }
-        // the wheel steps the ring on the aimed stem through cutLengths and the needed lengths that fit (not while a cut is under way)
-        void Wheel()
+        // a ghost near needs this piece: its length, and its thin end thick enough
+        bool Needed(in Stem st, float l)
         {
-            if (!one.Dig.UseInput || rig.Hands.Count > 0) return; var mouse = UnityEngine.InputSystem.Mouse.current; if (mouse == null) return;
-            float w = mouse.scroll.ReadValue().y; if (Mathf.Abs(w) < 0.01f) return;
-            Target(out var tr, out var p); if (tr != null || p == null || p.Kind == "round" || Prog(p) > 0) return;
-            var st = StemOf(p); float now = CutM(p, st); if (now < 0f) return;
-            var steps = new List<float>(); foreach (var c in cutLengths) if (Fits(st, c)) steps.Add(c);
-            foreach (var n in needs) if (Fits(st, n.LenM) && WoodCut.DiaCmAt(st, n.LenM) >= n.MinCm && !steps.Exists(x => Mathf.Abs(x - n.LenM) < 0.02f)) steps.Add(n.LenM);
-            if (steps.Count == 0) return; steps.Sort();
-            int k = steps.FindIndex(x => x > now + 0.01f), j = steps.FindLastIndex(x => x < now - 0.01f);
-            float next = w > 0f ? (k >= 0 ? steps[k] : steps[steps.Count - 1]) : (j >= 0 ? steps[j] : steps[0]);
-            picked[p.Id] = next;
+            float len = Mathf.Abs(l), thin = l >= 0f ? WoodCut.DiaCmAt(st, len) : st.TopCm;
+            foreach (var n in needs) if (Mathf.Abs(n.LenM - len) < 0.02f && thin >= n.MinCm) return true; return false;
+        }
+        // CUT-1c: the ring on the aimed stem snaps to the useful length (cutLengths, and lengths a ghost near needs) nearest the
+        // crosshair, measured from the stem's nearer end; it moves to another only when the crosshair is snapHysM nearer that one
+        // (the end it counts from changes past the middle by the same margin). Not while a cut is under way. No wheel
+        void Snap()
+        {
+            Target(out var tr, out var p); if (tr != null || p == null || p.Kind == "round" || Prog(p) > 0 || locked.ContainsKey(p.Id)) return;
+            var st = StemOf(p); if (WoodCut.NextCutM(Cut, st) < 0f) return;
+            var ray = one.Valley.Camera.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            picked[p.Id] = SnapL(st, AlongM(ray, p.A, p.B), picked.TryGetValue(p.Id, out var cur) ? cur : 0f);
+        }
+        // the snapped length for a crosshair `s` m along the stem from the butt, `cur` the one shown now (0 = none)
+        public float SnapL(in Stem st, float s, float cur)
+        {
+            var lens = new List<float>(); foreach (var c in cutLengths) if (Fits(st, c)) lens.Add(c);
+            foreach (var n in needs) if (Fits(st, n.LenM) && !lens.Exists(x => Mathf.Abs(x - n.LenM) < 0.02f)) lens.Add(n.LenM);
+            if (lens.Count == 0) return cur;
+            float half = st.Len * 0.5f; bool fromTop = s > half;
+            if (cur != 0f && (cur < 0f) != fromTop && Mathf.Abs(s - half) < snapHysM * 0.5f) fromTop = cur < 0f;
+            float best = 0f, bd = float.MaxValue;
+            foreach (var L in lens) { float l = fromTop ? -L : L, d = Mathf.Abs(PosOf(st, l) - s); if (d < bd) { bd = d; best = l; } }
+            if (cur != 0f && (cur < 0f) == fromTop && Fits(st, Mathf.Abs(cur)) && lens.Exists(x => Mathf.Abs(x - Mathf.Abs(cur)) < 0.02f) && bd + snapHysM > Mathf.Abs(PosOf(st, cur) - s)) return cur;
+            return best;
+        }
+        // m from `a` along a-b of the point nearest a ray
+        public static float AlongM(Ray ray, Vector3 a, Vector3 b)
+        {
+            var u = ray.direction; var v = b - a; var w = ray.origin - a;
+            float A = Vector3.Dot(u, u), B = Vector3.Dot(u, v), C = Vector3.Dot(v, v), D = Vector3.Dot(u, w), E = Vector3.Dot(v, w), den = A * C - B * B;
+            float t = den > 1e-6f ? Mathf.Clamp01((A * E - B * D) / den) : 0f; return t * v.magnitude;
         }
 
         bool Cuttable(WoodPiece p)
@@ -262,11 +292,11 @@ namespace GE.Survival.FireScene
                 SwingsSplit++; Spit(p.Mid + Vector3.up * p.R, 2); if (Bump(p) < need) return true;
                 SplitRound(p); return true;
             }
-            var st = StemOf(p); float m = CutM(p, st);
-            if (m < 0f || p.Kind == "log" || p.Kind == "twig" || p.Kind == "stick") { rig.Say(p.Kind == "trunk" ? "short enough: carry or burn it" : "it is ready to burn"); return true; }
-            var axis = (p.B - p.A).normalized; SwingsCut++; Spit(p.A + axis * m + Vector3.up * p.R, 2); locked[p.Id] = m;
+            var st = StemOf(p); float l = CutL(p, st), m = PosOf(st, l);
+            if (l == 0f || p.Kind == "log" || p.Kind == "twig" || p.Kind == "stick") { rig.Say(p.Kind == "trunk" ? "short enough: carry or burn it" : "it is ready to burn"); return true; }
+            var axis = (p.B - p.A).normalized; SwingsCut++; Spit(p.A + axis * m + Vector3.up * p.R, 2); locked[p.Id] = l;
             if (Bump(p) < WoodCut.CutSwings(Cut, WoodCut.DiaCmAt(st, m) * 0.01f)) return true;
-            CutOff(p, st, m); return true;
+            CutOff(p, st, l); return true;
         }
         int Prog(WoodPiece p) => Progress.TryGetValue(p.Id, out var n) ? n : 0;
         int Bump(WoodPiece p) { int n = Prog(p) + 1; Progress[p.Id] = n; return n; }
@@ -307,24 +337,27 @@ namespace GE.Survival.FireScene
             Spit(t.At + Vector3.up * 0.3f, 8);
         }
 
-        // the next ring through: a round (or a length) off the butt end, dropped on the player's side; the rest stays a stem
-        void CutOff(WoodPiece p, Stem st, float m)
+        // the next ring through: a round (or a length) off the end the ring counts from (l + off the butt, - off the top), dropped on
+        // the player's side; the rest stays a stem where it lay
+        void CutOff(WoodPiece p, Stem st, float l)
         {
-            var axis = (p.B - p.A).normalized; var cut = p.A + axis * m; float wet = p.Wet;
-            float rk = WoodCut.FrustumKg(Cut, st.ButtCm, WoodCut.DiaCmAt(st, m), m), rc = WoodCut.EqCm(Cut, rk, m);
-            var rest = new Stem { ButtCm = WoodCut.DiaCmAt(st, m), TopCm = st.TopCm, Len = st.Len - m };
+            var axis = (p.B - p.A).normalized; float m = PosOf(st, l); var cut = p.A + axis * m; float wet = p.Wet, dc = WoodCut.DiaCmAt(st, m);
+            bool top = l < 0f;
+            Stem ps = top ? new Stem { ButtCm = dc, TopCm = st.TopCm, Len = st.Len - m } : new Stem { ButtCm = st.ButtCm, TopCm = dc, Len = m };
+            Stem rest = top ? new Stem { ButtCm = st.ButtCm, TopCm = dc, Len = m } : new Stem { ButtCm = dc, TopCm = st.TopCm, Len = st.Len - m };
+            Vector3 pa = top ? cut : p.A, pb = top ? p.B : cut, ra = top ? p.A : cut, rb = top ? cut : p.B;
+            float rk = WoodCut.FrustumKg(Cut, ps.ButtCm, ps.TopCm, ps.Len), rc = WoodCut.EqCm(Cut, rk, ps.Len);
             float restKg = WoodCut.FrustumKg(Cut, rest.ButtCm, rest.TopCm, rest.Len), restCm = WoodCut.EqCm(Cut, restKg, rest.Len);
-            bool thick = st.ButtCm >= Cut.oneSwingDiaM * 100f;
+            bool thick = ps.ButtCm >= Cut.oneSwingDiaM * 100f;
             // CUT-1b: a long cut off a thick stem lies as a trunk (a beam): cut it shorter before it splits
-            bool round = thick && m <= Cut.roundM + 0.05f;
-            var piece = rig.W.MakeOf(round ? "round" : thick ? "trunk" : WoodFire.KindOf(rc), rc, m, wet, p.A, cut);
-            var stem = rig.W.MakeOf(rest.ButtCm >= Cut.oneSwingDiaM * 100f ? "trunk" : WoodFire.KindOf(restCm), restCm, rest.Len, wet, cut, p.B);
-            rig.W.Pieces.Remove(p); Stems.Remove(p.Id); Progress.Remove(p.Id); locked.Remove(p.Id);
-            if (picked.TryGetValue(p.Id, out var pk)) { picked.Remove(p.Id); picked[stem.Id] = pk; } // the next cut on the rest keeps the wheel's length
-            if (!round) Stems[piece.Id] = new Stem { ButtCm = st.ButtCm, TopCm = WoodCut.DiaCmAt(st, m), Len = m };
-            rig.W.Pieces.Add(stem); rig.PlaceAt(stem, (cut + p.B) * 0.5f, axis); Stems[stem.Id] = rest; LastStem = stem; if (GateTarget == p) GateTarget = stem;
-            var me = Flat(one.Valley.Player.transform.position - p.A); var side = Vector3.Cross(Vector3.up, axis); if (Vector3.Dot(side, me) < 0f) side = -side;
-            rig.W.Pieces.Add(piece); var at = p.A + axis * (m * 0.5f) + side * (Mathf.Max(p.R, piece.R) + 0.3f);
+            bool round = thick && ps.Len <= Cut.roundM + 0.05f;
+            var piece = rig.W.MakeOf(round ? "round" : thick ? "trunk" : WoodFire.KindOf(rc), rc, ps.Len, wet, pa, pb);
+            var stem = rig.W.MakeOf(rest.ButtCm >= Cut.oneSwingDiaM * 100f ? "trunk" : WoodFire.KindOf(restCm), restCm, rest.Len, wet, ra, rb);
+            rig.W.Pieces.Remove(p); Stems.Remove(p.Id); Progress.Remove(p.Id); locked.Remove(p.Id); picked.Remove(p.Id);
+            if (!round) Stems[piece.Id] = ps;
+            rig.W.Pieces.Add(stem); rig.PlaceAt(stem, (ra + rb) * 0.5f, axis); Stems[stem.Id] = rest; LastStem = stem; if (GateTarget == p) GateTarget = stem;
+            var me = Flat(one.Valley.Player.transform.position - (pa + pb) * 0.5f); var side = Vector3.Cross(Vector3.up, axis); if (Vector3.Dot(side, me) < 0f) side = -side;
+            rig.W.Pieces.Add(piece); var at = (pa + pb) * 0.5f + side * (Mathf.Max(p.R, piece.R) + 0.3f);
             // a round stands on its end (its axis up is not a lying piece here): it lies along the stem, beside it
             rig.PlaceAt(piece, at, axis);
             RoundsOff++; if (round) RoundsCut.Add(piece); rig.Say(round ? "a round off" : "a length off");
@@ -460,6 +493,16 @@ namespace GE.Survival.FireScene
                 var p = t.position; float gy = g.SurfaceHeight(p.x, p.z);
                 if (p.y > gy + 0.005f) { v += Vector3.down * 9.8f * dt; p += v * dt; if (p.y < gy) { p.y = gy + 0.004f; v = Vector3.zero; } t.position = p; chips[i] = (t, v, until); }
             }
+        }
+        // CUT-1c: the H help (all keys) gets the axe's line; the rig's own help text is left as it is (WoodFireRig is Coder 4's)
+        public const string AxeHelp = "5 axe: hold the left mouse to chop what the pale line is on     on a lying trunk the ring snaps to 0.33 / 0.7 / 1.4 / 2.5 m from the nearer end: aim along it to choose";
+        bool axeHelpOn;
+        void LateUpdate()
+        {
+            if (!rig || !one || !one.Snow) return;
+            if (!rig.FullHelp) { axeHelpOn = false; return; }
+            if (axeHelpOn) return; axeHelpOn = true;
+            one.Snow.SetHelp(OneRig.Help.Replace("F fire here", "") + "\n" + WoodFireRig.ShortHelp + "     F3 weather rows\n" + AxeHelp);
         }
         void OnGUI()
         {
