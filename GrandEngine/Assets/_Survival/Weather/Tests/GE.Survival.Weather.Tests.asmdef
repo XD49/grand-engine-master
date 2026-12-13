@@ -4,6 +4,7 @@
     "references": [
         "GE.Survival.Snow",
         "GE.Survival.Weather",
+        "GE.Survival.WeatherLook",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

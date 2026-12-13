@@ -167,6 +167,42 @@ namespace GE.Survival.Weather.Tests
             Assert.Less(100f * far / n, 15f, "300 m is not the calm exception: " + line);
             Assert.Greater(far, 0, "300 m never shows: " + line);
         }
+        // SNOW-LADDER (the Lead 12-13): how often and how long each ladder step happens in 100 days (information; nothing asserted on the shares)
+        [Test] public void Ladder_Steps_In100Days()
+        {
+            var li = ScriptableObject.CreateInstance<GE.Survival.WeatherLook.SnowIntensitySettings>();
+            float[] cut = { 0.2f, 0.4f, 0.65f, 0.9f }; string[] names = { "1 floor snow", "2 ordinary front", "3 front peak", "4 blizzard", "5 worst blizzard" };
+            var n = new long[5]; var spells = new int[5]; var spellSum = new double[5]; var spellMax = new double[5]; long all = 0; float hi = 0f;
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                int cur = -1; double len = 0;
+                Run100Days(p, seed, (s, o) =>
+                {
+                    float v = GE.Survival.WeatherLook.SnowIntensity.IntensityOf(li, s.FallCmPerHour, s.WindMs); hi = Mathf.Max(hi, v);
+                    int k = 0; while (k < 4 && v >= cut[k]) k++;
+                    n[k]++; all++;
+                    if (k != cur) { if (cur >= 0) { spells[cur]++; spellSum[cur] += len; spellMax[cur] = System.Math.Max(spellMax[cur], len); } cur = k; len = 0; }
+                    len += 10.0 / 60.0;
+                });
+                spells[cur]++; spellSum[cur] += len; spellMax[cur] = System.Math.Max(spellMax[cur], len);
+            }
+            var sb = new System.Text.StringBuilder($"ladder in 100 days x 10 seeds (one game day = 30 play min; highest intensity {hi:0.00}):");
+            for (int k = 0; k < 5; k++)
+                sb.Append($" | {names[k]}: {100.0 * n[k] / all:0.0}% of the time, {spells[k] / 10.0:0.0} times per 100 days, {(spells[k] > 0 ? spellSum[k] / spells[k] : 0):0.0} play min on average (longest {spellMax[k]:0.0})");
+            Debug.Log("LADDER " + sb);
+            UnityEngine.Object.DestroyImmediate(li);
+            Assert.Greater(n[0], 0L);
+        }
+        [Test] public void Ladder_TheFiveStepsClimb()
+        {
+            var li = ScriptableObject.CreateInstance<GE.Survival.WeatherLook.SnowIntensitySettings>();
+            float a = GE.Survival.WeatherLook.SnowIntensity.IntensityOf(li, 0.2f, 5f), b = GE.Survival.WeatherLook.SnowIntensity.IntensityOf(li, 1f, 7f),
+                  c = GE.Survival.WeatherLook.SnowIntensity.IntensityOf(li, 2f, 9f), d = GE.Survival.WeatherLook.SnowIntensity.IntensityOf(li, 8f, 15f),
+                  e = GE.Survival.WeatherLook.SnowIntensity.IntensityOf(li, 10f, 20f);
+            Debug.Log($"LADDER steps: {a:0.00} {b:0.00} {c:0.00} {d:0.00} {e:0.00}");
+            UnityEngine.Object.DestroyImmediate(li);
+            Assert.Less(a, 0.2f); Assert.Less(a, b); Assert.Less(b, c); Assert.Less(c, d); Assert.Less(d, e); Assert.AreEqual(1f, e, 1e-4f);
+        }
 #if UNITY_EDITOR
         [Test] public void TheStartAsset_HoldsTheWhiteLook()
         {
