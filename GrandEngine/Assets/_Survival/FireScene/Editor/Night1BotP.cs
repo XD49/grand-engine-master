@@ -48,6 +48,20 @@ namespace GE.Survival.FireScene.EditorTools
         // leave the fire for a job only this warm; turn back when the warmth left would not carry the body home (with a margin)
         const float LeaveAt = 60f;
         static float ReturnAt() => 18f + 2.2f * ToCamp();
+        // the lee of the fire (downwind, Lead 12-13): where a player warms, 1.5 m off
+        const float LeeM = 1.5f;
+        static Vector3 Lee(Vector3 fire) { var v = fire - pNs.Upwind * LeeM; v.y = Body.position.y; return v; }
+        static Vector3 pCut;
+        // warmth per second standing in the lee at 1.3-1.7 m, by the fire's kW: bins around 3, 5, 7, 10 kW
+        static readonly float[] binLo = { 2f, 4f, 6f, 8.5f }, binHi = { 4f, 6f, 8.5f, 12f }, binMid = { 3f, 5f, 7f, 10f };
+        static readonly float[] binSum = new float[4], binKw = new float[4]; static readonly int[] binN = new int[4];
+        static void SampleLee()
+        {
+            if (Night || pCb.Dying || keys.Contains(Key.W)) return;
+            var f = FireMid(R, pCamp); var d = Xz(Body.position) - Xz(f); float m = d.magnitude;
+            if (m < 1.3f || m > 1.7f || Vector2.Dot(d / Mathf.Max(m, 1e-3f), -Xz(pNs.Upwind).normalized) < 0.8f) return;
+            float kw = CampKw(); for (int b = 0; b < 4; b++) if (kw >= binLo[b] && kw < binHi[b]) { binSum[b] += pCb.RateNow; binKw[b] += kw; binN[b]++; }
+        }
         static void PTl(bool force = false)
         {
             var r = R; if (r == null || pCb == null) return;
@@ -81,10 +95,11 @@ namespace GE.Survival.FireScene.EditorTools
             if (ns == null || !ns.Done) { Log("STUCK Survival_Night1 not ready"); yield break; }
             var r = R; var axe = r.GetComponent<WoodAxe>(); SetupKeys(); Time.captureDeltaTime = 1f / 30f;
             if (!grab) { grab = r.gameObject.AddComponent<WoodGateGrabber>(); grab.OnEnd = EndOfFrame; }
-            pNs = ns; pCb = r.GetComponent<ColdBody>(); pCb.Hold = false; pStock.Clear(); pDeaths0 = pCb.Deaths; pDeathsLogged = 0; pNoMatchSaid = false; pPole = null; pSnag = null; pMiss.Clear(); pTrips = 0; pColdest = 100f; pTlNext = 0f;
+            pNs = ns; pCb = r.GetComponent<ColdBody>(); pCb.Hold = false; pStock.Clear(); pDeaths0 = pCb.Deaths; pDeathsLogged = 0; pNoMatchSaid = false; pPole = null; pSnag = null; pMiss.Clear(); for (int b = 0; b < 4; b++) { binSum[b] = binKw[b] = 0f; binN[b] = 0; } pTrips = 0; pColdest = 100f; pTlNext = 0f;
             var ds = O.DaySettings.clock; pDayS = DayClock.DayS(ds); pEndS = pDayS + DayClock.NightS(ds);
             pCamp = ns.Camp; var side = Vector3.Cross(Vector3.up, ns.Upwind).normalized;
             pPile = pCamp - side * 1.8f; pPile.y = O.Valley.Ground.SurfaceHeight(pPile.x, pPile.z);
+            pCut = pCamp + side * 3.2f; pCut.y = O.Valley.Ground.SurfaceHeight(pCut.x, pCut.z);
             yield return Ticks(10);
             pAct = "start"; PTl(true);
             Log($"BOT P | start {O.Clock.Face}, camp fire {CampKw():0.0} kW, warmth {pCb.Warmth:0}, matches {r.Matches}; snags {ns.Snags.Count}; dusk at clock {pDayS / 60f:0.0} min, dawn {pEndS / 60f:0.0} min");
@@ -104,6 +119,7 @@ namespace GE.Survival.FireScene.EditorTools
                 if (kw <= 0.05f) { yield return Relight(ns); continue; }
                 if (Night) { yield return AtFire(999f, 20f); continue; }
                 if (kw < 3f && pStock.Count > 0) { yield return Feed(); continue; }
+                Harvest(r, axe);
                 var left = SnagPiecesLeft(r);
                 if (kw < 3f && pCb.Warmth >= 25f)
                 {
@@ -111,7 +127,9 @@ namespace GE.Survival.FireScene.EditorTools
                     yield return Trip("deadfall for the weak fire", GatherSmall(ns, 6, true), true); continue;
                 }
                 if (pCb.Warmth < LeaveAt) { yield return AtFire(LeaveAt + 15f, 0f); continue; }
-                if (pPole != null && PoleLeft(axe, pPole) && cutTries < 6) { cutTries++; int c = 0; yield return Trip("cut the pole", Chop(axe, null, pPole, () => !PoleLeft(axe, pPole), n => c += n), false); continue; }
+                if (pPole != null && PoleLeft(axe, pPole) && Vector2.Distance(Xz(pPole.Mid), Xz(pCamp)) > 4.5f && cutTries < 3)
+                { cutTries++; var pl = pPole; yield return Trip($"carry the pole home whole ({ArmfulSettings.KgOf(pl):0.0} kg)", CarryPole(pl), false); continue; }
+                if (pPole != null && PoleLeft(axe, pPole) && cutTries < 12) { cutTries++; int c = 0, r0 = axe.RoundsOff; var pl = pPole; yield return Trip("cut the pole by the fire (one length)", Chop(axe, null, pl, () => axe.RoundsOff > r0 || !PoleLeft(axe, pl), n => c += n), false); continue; }
                 if (left.Count > 0) { yield return Trip($"carry from the snag ({left.Count} pieces there)", CarryFrom(left), kw < 6f); continue; }
                 if (PileKg() >= NightNeedKg()) { yield return AtFire(100f, 20f); continue; }
                 if (pSnag == null || !axe.Trees.Contains(pSnag) || fellTries >= 6)
@@ -132,6 +150,9 @@ namespace GE.Survival.FireScene.EditorTools
             keys.Clear();
             float wDawn = pCb.Warmth, hDawn = pCb.Health; bool fireLeft = CampKw() > 0.05f; bool nightCame = O.Clock.T >= pDayS;
             pAct = "end"; PTl(true);
+            var lee = new System.Text.StringBuilder("LEE P warmth per second standing in the lee of the fire at 1.3-1.7 m (day, hard-start wind):");
+            for (int b = 0; b < 4; b++) lee.Append(binN[b] > 0 ? $" | {binMid[b]:0} kW (avg {binKw[b] / binN[b]:0.0}): {binSum[b] / binN[b]:+0.00;-0.00}/s over {binN[b]} frames" : $" | {binMid[b]:0} kW: no sample");
+            Log(lee.ToString());
             Log($"BOT P | {(nightCame ? "dawn" : "stopped")} {O.Clock.Face}: warmth {wDawn:0}, health {hDawn:0}, fire {(fireLeft ? "still going" : "out")}, pile left {PileKg():0.0} kg; trips {pTrips}; deaths {PDeaths}; coldest warmth over the run {pColdest:0}");
             bool inBand = nightCame && PDeaths == 0 && wDawn >= 20f && wDawn <= 60f;
             Check("bot P reached dawn", nightCame && O.Clock.T >= pEndS);
@@ -157,26 +178,26 @@ namespace GE.Survival.FireScene.EditorTools
         static IEnumerator Home(bool onFire)
         {
             var r = R; pAct = "walking home";
-            yield return Walk(StandAt(r, onFire ? FireMid(r, pCamp) : pPile, 1.0f), 0.4f, 60f);
+            yield return Walk(onFire ? Lee(FireMid(r, pCamp)) : StandAt(r, pPile, 1.0f), 0.4f, 60f);
             if (r.Hands.Count == 0) yield break;
             var at = onFire ? FireMid(r, pCamp) : pPile; var had = new List<WoodPiece>(r.Hands);
             yield return AimAt(at, 1.0f);
             keys.Add(Key.Q); yield return PTicks(Mathf.CeilToInt(ArmfulSettings.Live.allHoldS * 30f) + 6); keys.Remove(Key.Q); yield return PTicks(20);
             for (int guard = 0; guard < 8 && r.Hands.Count > 0; guard++) { yield return AimAt(at, 0.5f); yield return Tap(Key.Q); }
-            if (!onFire) foreach (var p in had) if (!p.Held && !pStock.Contains(p)) pStock.Add(p);
+            if (!onFire) foreach (var p in had) if (!p.Held && !pStock.Contains(p) && p != pPole) pStock.Add(p);
         }
         // by the fire: warm to 'till' (or for 'secs' of scene time), feeding from the pile when the fire is low
         static IEnumerator AtFire(float till, float secs)
         {
             var r = R; float end = r.SceneS + secs;
-            if (ToCamp() > 2.2f) { pAct = "walking to the fire"; yield return Walk(StandAt(r, FireMid(r, pCamp), 1.0f), 0.5f, 60f); }
+            if (Vector2.Distance(Xz(Body.position), Xz(Lee(FireMid(r, pCamp)))) > 0.5f) { pAct = "walking to the lee of the fire"; yield return Walk(Lee(FireMid(r, pCamp)), 0.3f, 60f); }
             pAct = Night ? "night by the fire" : "warming";
             while (!PGiveUp && (pCb.Warmth < till || r.SceneS < end))
             {
                 float kw = CampKw();
                 if (kw < 4f && pStock.Count > 0) { yield return Feed(); continue; }
                 if (kw <= 0.05f || (kw < 3f && pStock.Count == 0 && !Night && pCb.Warmth >= 25f)) break;
-                AimStep(FireMid(r, pCamp), 2f); yield return PTicks(1);
+                AimStep(FireMid(r, pCamp), 2f); SampleLee(); yield return PTicks(1);
                 if (secs <= 0f && pCb.Warmth >= till) break;
             }
         }
@@ -187,7 +208,7 @@ namespace GE.Survival.FireScene.EditorTools
             var p = pStock[0]; foreach (var q in pStock) if (ArmfulSettings.KgOf(q) < ArmfulSettings.KgOf(p)) p = q; // the smallest first (it catches)
             pStock.Remove(p);
             yield return FetchPiece(p); if (!p.Held) yield break;
-            yield return Walk(StandAt(r, FireMid(r, pCamp), 1.0f), 0.4f, 20f); yield return AimAt(FireMid(r, pCamp), 0.8f);
+            yield return Walk(Lee(FireMid(r, pCamp)), 0.4f, 20f); yield return AimAt(FireMid(r, pCamp), 0.8f);
             int f0 = r.Fed; keys.Add(Key.Q); yield return PTicks(Mathf.CeilToInt(ArmfulSettings.Live.allHoldS * 30f) + 6); keys.Remove(Key.Q); yield return PTicks(10);
             Log($"FEED P {O.Clock.Face}: {p.Kind} {ArmfulSettings.KgOf(p):0.0} kg on the fire (fed {r.Fed - f0}); fire {CampKw():0.0} kW, pile {PileKg():0.0} kg");
         }
@@ -257,6 +278,22 @@ namespace GE.Survival.FireScene.EditorTools
             if (!done()) Log($"BOT P | {pAct} stopped at warmth {pCb.Warmth:0} ({d.Swings - s0} swings this trip)");
         }
         // one load: the armful pieces (F, F, ...) or, with none left, one piece that goes alone
+        // the pole carried whole (it goes alone in empty arms) and laid by the camp, crosswind, to be cut there
+        static IEnumerator CarryPole(WoodPiece pole)
+        {
+            var r = R; pAct = "taking the pole"; yield return FetchPiece(pole);
+            if (!pole.Held) { Missed(pole); Log($"BOT P | the pole was not taken: \"{r.LastSay}\""); yield break; }
+            pAct = "carrying the pole home"; yield return Walk(StandAt(r, pCut, 1.0f), 0.4f, 60f); yield return AimAt(pCut, 0.8f);
+            for (int g = 0; g < 4 && r.Hands.Count > 0; g++) { yield return Tap(Key.Q); yield return PTicks(4); }
+            Log($"BOT P | {O.Clock.Face} the pole home: {Vector2.Distance(Xz(pole.Mid), Xz(pCamp)):0.0} m from the fire, its near end {Mathf.Min(Vector2.Distance(Xz(pole.A), Xz(pCamp)), Vector2.Distance(Xz(pole.B), Xz(pCamp))):0.0} m");
+        }
+        // the lengths cut off by the camp go on the pile
+        static void Harvest(WoodFireRig r, WoodAxe axe)
+        {
+            if (pPole == null) return;
+            foreach (var p in r.W.Pieces)
+                if (p.Id > pSnagMaxId && !p.Held && !p.AnyHot && !pStock.Contains(p) && Vector2.Distance(Xz(p.Mid), Xz(pCamp)) < 5f && !(p == pPole && PoleLeft(axe, p))) pStock.Add(p);
+        }
         static void Missed(WoodPiece p) { pMiss.TryGetValue(p, out var n); pMiss[p] = n + 1; if (n + 1 == 2) Log($"BOT P | gave up on a {p.Kind} ({ArmfulSettings.KgOf(p):0.0} kg): not taken twice"); }
         static IEnumerator CarryFrom(List<WoodPiece> left)
         {

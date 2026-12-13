@@ -11,7 +11,7 @@ namespace GE.Survival.FireScene
     // (a branch in embers) with one stick in it to take out as a torch; the start kit (NightSettings: the axe and one match); nothing
     // else. The dead forest stands about 40 m upwind, with thin snags on the way out; deadfall lies under every tree and comes back.
     // The lighthouse 70 m off is the way back. Two-stage cold (warmth, then health) on ColdBody from the asset.
-    // Death (placeholder): you wake at the camp fire if it still burns; if it is out, at the camp with wakeMatches; the time goes on.
+    // Death (placeholder, HARD-1 wake 12-13): the start state again: warmth full, the camp fire at least the dying start fire, the wood as it lies; the time goes on.
     // R (OneRig's start over) lays the same scene again from the same seed.
     // Until Coder 3's tool bar lands, the kit is enforced here: a tool not in the kit falls back to the axe.
     [DefaultExecutionOrder(150)] // HARD-1: after the snow rig (100), so the night's short sight wins over the weather's fog
@@ -50,6 +50,7 @@ namespace GE.Survival.FireScene
             if (laidFor != rig.W) Lay();
             Kit();
             Gusts();
+            if (startKw < 0f && Time.time - laidAt > 1f) startKw = CampKw();
             if (House && one.Clock != null) House.Dark = 1f - one.Clock.Light;
             if (Fall != null && one.Clock != null)
             {
@@ -59,6 +60,24 @@ namespace GE.Survival.FireScene
             }
         }
         float lastT = -1f;
+
+        // the dying fire: one branch burnt down to embers, one stick lying in it with its inner end burning (the torch)
+        void DyingFire()
+        {
+            var side = Vector3.Cross(Vector3.up, Upwind);
+            EmberBed = Make("branch", Camp, side, 0.03f);
+            for (int i = 0; i < EmberBed.S.Length; i++)
+            {
+                var s = EmberBed.S[i]; s.Kg *= settings.emberKgShare; s.Water = 0f; s.S = SegState.Ember; s.Heat = settings.emberHeat; s.Charred = true; EmberBed.S[i] = s;
+            }
+            float len = 0.7f; foreach (var kd in WoodFire.Kinds) if (kd.kind == settings.torchKind) len = kd.len;
+            var dir = (Upwind * 0.8f + side * 0.6f).normalized;
+            Torch = Make(settings.torchKind, Camp - dir * (len * 0.5f - 0.08f), dir, 0.06f, settings.torchCm);
+            rig.W.Light(Torch, Camp, false);
+        }
+        float startKw = -1f, laidAt;
+        public float StartKw => startKw;
+        public float CampKw() { float k = 0f; foreach (var gr in rig.W.Groups) if (!gr.Held && Vector2.Distance(new Vector2(gr.At.x, gr.At.z), new Vector2(Camp.x, Camp.z)) < 1.6f) k += gr.Kw; return k; }
 
         void Lay()
         {
@@ -76,18 +95,8 @@ namespace GE.Survival.FireScene
             // nothing of the rig's own camp: no tinder lay, no store, no trunk, no board
             rig.W.Pieces.Clear(); rig.W.Roofs.Clear();
             foreach (var t in rig.GetComponentsInChildren<Transform>(true)) if (t && t.name == "Dry board (placeholder roof)") Destroy(t.gameObject);
-            // the dying fire: one branch burnt down to embers, one stick lying in it with its inner end burning (the torch)
-            var side = Vector3.Cross(Vector3.up, Upwind);
-            EmberBed = Make("branch", Camp, side, 0.03f);
-            for (int i = 0; i < EmberBed.S.Length; i++)
-            {
-                var s = EmberBed.S[i]; s.Kg *= settings.emberKgShare; s.Water = 0f; s.S = SegState.Ember; s.Heat = settings.emberHeat; s.Charred = true; EmberBed.S[i] = s;
-            }
-            float len = 0.7f; foreach (var kd in WoodFire.Kinds) if (kd.kind == settings.torchKind) len = kd.len;
-            var dir = (Upwind * 0.8f + side * 0.6f).normalized;
-            Torch = Make(settings.torchKind, Camp - dir * (len * 0.5f - 0.08f), dir, 0.06f, settings.torchCm);
-            rig.W.Light(Torch, Camp, false);
-            rig.Matches = settings.startMatches;
+            DyingFire();
+            rig.Matches = settings.startMatches; startKw = -1f; laidAt = Time.time;
             // the clock: just after dawn
             one.Clock.Set(settings.startMinAfterDawn * 60f);
             // the lighthouse
@@ -213,11 +222,15 @@ namespace GE.Survival.FireScene
             }
             return best;
         }
+        // HARD-1 wake (Lead 12-13: no death loop): waking is the start state again. Warmth full; the camp fire at least the dying
+        // start fire (laid again when the camp burns under the start's kW); matches at least the start kit; the wood stays as it lies.
         void Woke()
         {
-            if (Fire(one.Valley.Player.transform.position).HasValue) { rig.Say("you wake by the fire, cold"); return; }
-            rig.Matches = Mathf.Max(rig.Matches, settings.wakeMatches);
-            rig.Say($"the fire is out; you wake at the camp with {rig.Matches} matches");
+            if (body) body.Warmth = 100f;
+            bool laid = CampKw() < Mathf.Max(0.05f, startKw);
+            if (laid) DyingFire();
+            rig.Matches = Mathf.Max(rig.Matches, settings.startMatches);
+            rig.Say(laid ? "you wake at the camp: the old embers still glow" : "you wake by the fire");
         }
     }
 }
