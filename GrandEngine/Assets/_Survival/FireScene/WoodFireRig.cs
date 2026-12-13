@@ -51,6 +51,11 @@ namespace GE.Survival.FireScene
         public WoodPiece Dragged { get; private set; } // FIRE-WOOD-1 step 3: a trunk dragged by one end (it stays on the ground, in the fire, Held false)
         bool dragByA;
         public Vector3 AimPoint { get; private set; }
+        // MATCH-AIM (the Lead 12-13): what C lights with a match: the thinnest dry unburnt piece whose surface is within matchLineM of the
+        // crosshair line (camera to the first ground hit), within matchReachM of the body. The label names this same piece, so they never disagree.
+        public WoodPiece MatchPick { get; private set; }
+        Vector3 matchAt;
+        public string AimLabel => aimText ? aimText.text : "";
         public string LastSay { get; private set; } = "";
         public string Note = ""; // a line at the top right (the gate writes the time since a piece went in)
         public float SceneS { get; private set; }
@@ -231,6 +236,18 @@ namespace GE.Survival.FireScene
                 tg = 14f; for (float t = 0.3f; t < best; t += 0.05f) { var q = o + f * t; if (bound.SurfaceHeight(q.x, q.z) >= q.y) { tg = t; break; } }
             }
             var me = one.Valley.Player.transform.position; WoodPiece pick = null; float bestDeg = 9f;
+            {
+                MatchPick = null; float mCm = 1e9f, mD = 1e9f, line = view ? view.matchLineM : 0.15f, reach = view ? view.matchReachM : pickReachM;
+                float tl = 14f; for (float t = 0.3f; t < 14f; t += 0.05f) { var q = o + f * t; if (bound.SurfaceHeight(q.x, q.z) >= q.y) { tl = t; break; } }
+                var gEnd = o + f * tl; // the line runs to the first ground hit (through any piece on the way: a stick lying over the twigs does not hide them)
+                foreach (var p in W.Pieces)
+                {
+                    if (p.Held || p.AnyHot || p.AllAsh || p == Dragged || p.Cm > Fire.tinderCm || p.Cm > mCm + 1e-4f) continue;
+                    WoodFire.Closest(o, gEnd, p.A, p.B, out var c1, out var c2); float d = Vector3.Distance(c1, c2) - VisR(p);
+                    if (d > line || Vector3.Distance(Flat(c2), Flat(me)) > reach || !DryAt(p, c2)) continue;
+                    if (p.Cm < mCm - 1e-4f || d < mD) { mCm = p.Cm; mD = d; MatchPick = p; matchAt = c2; }
+                }
+            }
             foreach (var p in W.Pieces)
             {
                 if (p.Held || p.AllAsh || p == Dragged || p.Fixed) continue; WoodFire.Closest(o, end, p.A, p.B, out var c1, out var c2);
@@ -241,6 +258,14 @@ namespace GE.Survival.FireScene
             Aimed = pick;
         }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+        // the match goes out on wet wood: the same test as WoodFire.Light (the unburnt part nearest the match)
+        bool DryAt(WoodPiece p, Vector3 near)
+        {
+            int bi = -1; float bd = 1e9f; for (int i = 0; i < p.S.Length; i++) { float d = (p.S[i].At - near).sqrMagnitude; if (p.S[i].S != SegState.Ash && d < bd) { bd = d; bi = i; } }
+            return bi >= 0 && p.S[bi].Wet < Fire.smotherWet * 0.5f;
+        }
+        // why the piece under the crosshair takes no match (the label, when nothing near the line does)
+        string NoMatch(WoodPiece a) => a == null || a.AnyHot || a.AllAsh ? "" : a.Cm > Fire.tinderCm ? ", too thick for a match" : !DryAt(a, AimPoint) ? ", too wet for a match" : "";
 
         void Keys()
         {
@@ -315,16 +340,11 @@ namespace GE.Survival.FireScene
         // C: the match goes to the thinnest wood within a hand's breadth of the crosshair point (tinder under a lay), else the aimed piece
         public bool Strike()
         {
-            var p = Aimed; float bestCm = 1e9f; var me = one.Valley.Player.transform.position;
-            if (Vector3.Distance(Flat(AimPoint), Flat(me)) <= pickReachM)
-                foreach (var q in W.Pieces)
-                {
-                    if (q.Held || q.AnyHot || q.AllAsh) continue; WoodFire.Closest(q.A, q.B, AimPoint, AimPoint, out var c1, out _);
-                    if (Vector3.Distance(c1, AimPoint) - VisR(q) <= 0.12f && q.Cm < bestCm) { bestCm = q.Cm; p = q; }
-                }
+            // MATCH-AIM: the piece the label names (MatchPick); with none, the piece under the crosshair says why not, as before
+            var p = MatchPick; var near = matchAt; if (p == null) { p = Aimed; near = AimPoint; }
             if (p == null) { Say("nothing to light under the crosshair"); return false; }
             if (Matches <= 0) { Say("no matches left"); return false; }
-            var r = W.Light(p, AimPoint, true);
+            var r = W.Light(p, near, true);
             if (r == WoodFire.LightResult.TooThick) { Say($"a match will not light a {p.Kind}: put twigs under it"); return false; }
             Matches--; if (r == WoodFire.LightResult.TooWet) { Say($"the {p.Kind} is too wet: the match went out"); return false; }
             Say($"the {p.Kind} caught ({Matches} matches left)"); if (!CaughtAfter.ContainsKey(p.Id)) CaughtAfter[p.Id] = 0f; return true;
@@ -561,7 +581,9 @@ namespace GE.Survival.FireScene
         void Hud()
         {
             sayText.text = Time.unscaledTime < sayUntil ? LastSay : ""; noteText.text = Note;
-            var a = Aimed; aimText.text = a == null ? "" : $"{a.Kind}, {State(a)}" + (CanTake(a, out _) ? "     F take" : "") + (a.Cm <= Fire.tinderCm && Matches > 0 && !a.AnyHot ? "     C match" : "");
+            var a = Aimed; var m = Matches > 0 ? MatchPick : null;
+            if (m != null) aimText.text = $"{m.Kind}, {State(m)}" + (a == m && CanTake(a, out _) ? "     F take" : "") + "     C match" + (a != null && a != m && CanTake(a, out _) ? $"     F take {a.Kind}" : "");
+            else aimText.text = a == null ? "" : $"{a.Kind}, {State(a)}" + (Matches > 0 ? NoMatch(a) : "") + (CanTake(a, out _) ? "     F take" : "");
             if (Hands.Count == 0) handsText.text = $"matches {Matches}";
             else { var sb = new System.Text.StringBuilder(); foreach (var h in Hands) sb.Append(h.Kind).Append(h.AnyBurning ? " (burning)" : "").Append(", "); handsText.text = $"hands: {sb.ToString().TrimEnd(' ', ',')}  {KgWords(HandsKg)}     matches {Matches}"; }
             if (!DebugShown) { debugText.text = ""; return; }

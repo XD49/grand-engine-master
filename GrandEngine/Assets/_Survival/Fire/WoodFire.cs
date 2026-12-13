@@ -128,6 +128,7 @@ namespace GE.Survival.Fire
         [Tooltip("A burning segment this much under the snow has no air: it drops to embers and cannot flare again")] [Range(0f, 1f)] public float coverOutShare = 0.6f;
         [Tooltip("Snow against hot wood draws this much heat per m2 of its side when fully covered, kW")] public float coverKwM2 = 12f;
         [Tooltip("Share of the snow a covered segment melts that soaks into it (x its cover)")] [Range(0f, 1f)] public float meltWetShare = 0.5f;
+        [Tooltip("COVER-AXIS: cover = snow over the segment's middle line / max(its radius, this), m (a thin piece needs this much over its axis to count fully covered)")] public float coverMinM = 0.02f;
         [Tooltip("Snow this far over a segment's top buries it, m")] public float buryOverM = 0.01f;
         [Tooltip("SNOW-SMOTHER (director 12-13): hot wood buried in snow is quenched in this many s (x its buried share; under coverOutShare not at all): no flame at once, out for good and wet at the end; dug out sooner it comes back weaker. 0 = the old cover rule only")] public float quenchS = 10f;
         [Tooltip("SNOW-SMOTHER: dug out before it was out, a quenched segment burns weaker by its quench share; the share wears off over this many s")] public float quenchRecoverS = 40f;
@@ -474,8 +475,11 @@ namespace GE.Survival.Fire
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     var g = p.S[i]; if (g.S == SegState.Ash) continue;
-                    float rs = SegR(p, i), d = 2f * rs; var xz = new Vector2(g.At.x, g.At.z); float c = Snow.SurfaceAt(xz) - (g.At.y - rs);
-                    g.Cover = Mathf.Clamp01(c / d); g.Buried = c >= d + s.buryOverM;
+                    float rs = SegR(p, i); var xz = new Vector2(g.At.x, g.At.z); float c = Snow.SurfaceAt(xz) - g.At.y;
+                    // COVER-AXIS (Lead 12-13, Coder 4): cover = snow standing over the piece's middle line, over its radius (at least
+                    // coverMinM): wood resting ON the snow (sunk a few mm, a print's rim) is not covered; a twig needs about as much snow
+                    // over it as its size says, not 8 mm. Buried = the snow over its top by buryOverM (unchanged)
+                    g.Cover = Mathf.Clamp01(c / Mathf.Max(rs, s.coverMinM)); g.Buried = c >= rs + s.buryOverM;
                     if (g.Kw > 0f)
                     {
                         float kg = g.Kw * (s.meltShare + (1f - s.meltShare) * g.Cover) * dt / s.meltKjPerKg;

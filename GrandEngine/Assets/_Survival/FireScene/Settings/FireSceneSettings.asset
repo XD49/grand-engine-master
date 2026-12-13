@@ -127,3 +127,5 @@ MonoBehaviour:
   smokeRate: 18
   steamRate: 40
   spreadEveryS: 0.5
+  matchLineM: 0.15
+  matchReachM: 2.6
