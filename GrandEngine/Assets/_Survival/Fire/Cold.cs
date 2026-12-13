@@ -30,6 +30,20 @@ namespace GE.Survival.Fire
         [Tooltip("PLACEHOLDER death (until the director rules): wake at the camp fire with this warmth")] public float wakeWarmth = 30f;
         [Tooltip("Warming up: the frost melts back at this many warmth points a second (colour comes back at once)")] public float frostMeltPerS = 5f;
         [Tooltip("Warming up: the legs come back at this many warmth points a second (after the colour and the frost)")] public float legsBackPerS = 1.2f;
+        [Header("NIGHT-1 two-stage cold (director 12-13): warmth like oxygen, then health. Off = Cold1 as before")]
+        [Tooltip("Health under the warmth: at warmth 0 health drains; death at health 0 (off: death at warmth 0, Cold1)")] public bool healthOn;
+        [Tooltip("At warmth 0, health drains this many times as fast as the warmth was falling")] public float healthDrainX = 2f;
+        [Tooltip("Health comes back at this many points a second, only while warmth >= healthBackFromW and not losing")] public float healthBackPerS = 0.67f;
+        [Tooltip("Health comes back only from this warmth up")] public float healthBackFromW = 50f;
+        [Tooltip("Hard work multiplies the warmth loss by this (0.5 = half the loss while chopping, sawing, digging); 1 = off")] public float workDrainX = 1f;
+        [Tooltip("Fire rewarm: by a fire you gain at least rewarmPerS x (the fire's heat / fullRewarmC), warmth points a second (0 = off)")] public float rewarmPerS = 0f;
+        [Tooltip("The fire's heat (deg C added to the felt) that gives the full rewarm rate")] public float fullRewarmC = 20f;
+        [Tooltip("Clothes: the warmth loss is divided by this (1 = as dressed today)")] public float insulation = 1f;
+        [Tooltip("Heat carried on the body (a hot stone, a torch close), deg C added to the effective temperature")] public float carriedHeatC = 0f;
+        [Tooltip("The first frost on the screen shows from this warmth (0 = from shiverAt, as Cold1)")] public float firstFrostAt = 0f;
+        [Tooltip("With health on: health under which the legs stumble / crawl")] public float stumbleHealth = 60f, crawlHealth = 25f;
+        [Tooltip("With health on: the legs' share near empty warmth (a mild slowdown under collapseAt warmth)")] public float emptyWarmthSpeed = 0.85f;
+        [Tooltip("With health on: health after the placeholder death's wake")] public float wakeHealth = 50f;
     }
 
     public enum ColdStage { Warm = 0, Cold = 1, Shivering = 2, Freezing = 3, Collapse = 4, Dead = 5 }
@@ -42,7 +56,22 @@ namespace GE.Survival.Fire
         public static float Rate(ColdSettings s, float effC)
         {
             float g = effC - s.neutralC;
-            return g >= 0f ? s.gainX * s.k * Mathf.Pow(g, s.pow) : -s.k * Mathf.Pow(-g, s.pow);
+            return g >= 0f ? s.gainX * s.k * Mathf.Pow(g, s.pow) : -s.k * Mathf.Pow(-g, s.pow) / Mathf.Max(0.05f, s.insulation);
+        }
+        // NIGHT-1: the full rate: work cuts the loss, a fire's heat gives at least the rewarm rate while gaining
+        public static float Rate(ColdSettings s, float effC, bool working, float fireHeatC)
+        {
+            float r = Rate(s, effC + s.carriedHeatC);
+            if (r < 0f && working) r *= s.workDrainX;
+            if (r >= 0f && s.rewarmPerS > 0f && fireHeatC > 0f) r = Mathf.Max(r, s.rewarmPerS * Mathf.Clamp01(fireHeatC / Mathf.Max(0.1f, s.fullRewarmC)));
+            return r;
+        }
+        // NIGHT-1: health a second: drains at warmth 0 (healthDrainX x the warmth loss), comes back slowly while warm and not losing
+        public static float HealthRate(ColdSettings s, float warmth, float warmthRate)
+        {
+            if (warmth <= 0f && warmthRate < 0f) return warmthRate * s.healthDrainX;
+            if (warmth >= s.healthBackFromW && warmthRate >= 0f) return s.healthBackPerS;
+            return 0f;
         }
         public static float Step(ColdSettings s, float warmth, float effC, float dt) => Mathf.Clamp(warmth + Rate(s, effC) * dt, 0f, 100f);
         // seconds from one warmth to another at a steady effective temperature (infinite if it never gets there)
@@ -56,6 +85,8 @@ namespace GE.Survival.Fire
         // the screen: frost cover 0..0.7 of the way in from the edges (never reaching the crosshair), and how much colour drains 0..1
         public static float FrostCover(ColdSettings s, float w)
         {
+            // NIGHT-1: an early first frost (a thin rim from firstFrostAt down to shiverAt)
+            if (s.firstFrostAt > s.shiverAt && w >= s.shiverAt) return w >= s.firstFrostAt ? 0f : Mathf.Lerp(0.06f, 0.02f, (w - s.shiverAt) / (s.firstFrostAt - s.shiverAt));
             if (w >= s.shiverAt) return 0f;
             if (w >= s.freezeAt) return Mathf.Lerp(0.3f, 0.06f, (w - s.freezeAt) / (s.shiverAt - s.freezeAt));
             if (w >= s.collapseAt) return Mathf.Lerp(0.55f, 0.3f, (w - s.collapseAt) / (s.freezeAt - s.collapseAt));

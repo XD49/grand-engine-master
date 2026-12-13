@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10c0f10735a0bf44eaf92aff0ad30ad9, type: 3}
+  m_Name: NightDaySettings
+  m_EditorClassIdentifier: GE.Survival.One::GE.Survival.One.OneDaySettings
+  clock:
+    dayMin: 20
+    nightMin: 10
+    turnMin: 2
+    startMin: 3
+    dayC: -10
+    nightC: -26
+    warmestAtDay: 0.65
+    jumpMin: 3
+  look:
+    dayAir: {r: 0.8, g: 0.82, b: 0.84, a: 1}
+    daySun: 0.25
+    daySunColor: {r: 1, g: 1, b: 1, a: 1}
+    dayShadow: 0
+    dayAmbient: 0.5
+    nightAir: {r: 0.16, g: 0.19, b: 0.24, a: 1}
+    nightSun: 0.35
+    nightSunColor: {r: 0.72, g: 0.8, b: 1, a: 1}
+    nightAmbient: 1.2
+    nightDarken: 1
+    nightShadow: 1
+  clear:
+    sky: {fileID: 2100000, guid: 65ec8b8ee21cf594f808e2a514a3b155, type: 2}
+    sunNoonDeg: 22
+    sunMidnightDeg: 30
+    riseYaw: 120
+    setYaw: 240
+    goldenDeg: 10.5
+    noonZenith: {r: 0.05, g: 0.22, b: 0.58, a: 1}
+    noonHorizon: {r: 0.52, g: 0.67, b: 0.86, a: 1}
+    noonFog: {r: 0.62, g: 0.73, b: 0.88, a: 1}
+    noonSun: {r: 1, g: 0.97, b: 0.92, a: 1}
+    noonSunIntensity: 1.15
+    noonAmbient: {r: 0.47, g: 0.52, b: 0.62, a: 1}
+    goldZenith: {r: 0.09, g: 0.2, b: 0.44, a: 1}
+    goldHorizon: {r: 0.9, g: 0.64, b: 0.46, a: 1}
+    goldFog: {r: 0.42, g: 0.47, b: 0.64, a: 1}
+    goldSun: {r: 1, g: 0.66, b: 0.3, a: 1}
+    goldSunIntensity: 1.7
+    goldAmbient: {r: 0.42, g: 0.47, b: 0.6, a: 1}
+    nightZenith: {r: 0.004, g: 0.008, b: 0.022, a: 1}
+    nightHorizon: {r: 0.02, g: 0.03, b: 0.06, a: 1}
+    nightAmbient: {r: 0.035, g: 0.045, b: 0.08, a: 1}
+    moonColor: {r: 0.55, g: 0.65, b: 1, a: 1}
+    moonIntensity: 0.12
+    moonAngles: {x: 55, y: 200}
+    stars: 1
+    shadowDistance: 150

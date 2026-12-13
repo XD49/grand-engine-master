@@ -1,0 +1,164 @@
+using System.Collections.Generic;
+using GE.Survival.Dig2;
+using GE.Survival.Fire;
+using GE.Survival.One;
+using GE.Survival.Snow;
+using UnityEngine;
+
+namespace GE.Survival.FireScene
+{
+    // NIGHT-1 (director 12-13): the first night, one scene, 20 min of day + 10 of night. The start: not dressed, ONE small dying fire
+    // (a branch in embers) with one stick in it to take out as a torch; the start kit (NightSettings: the axe and one match); nothing
+    // else. The dead forest stands about 40 m upwind, with thin snags on the way out; deadfall lies under every tree and comes back.
+    // The lighthouse 70 m off is the way back. Two-stage cold (warmth, then health) on ColdBody from the asset.
+    // Death (placeholder): you wake at the camp fire if it still burns; if it is out, at the camp with wakeMatches; the time goes on.
+    // R (OneRig's start over) lays the same scene again from the same seed.
+    // Until Coder 3's tool bar lands, the kit is enforced here: a tool not in the kit falls back to the axe.
+    public sealed class NightScene : MonoBehaviour
+    {
+        public NightSettings settings;
+        public bool Done { get; private set; }
+        public Vector3 Camp { get; private set; }
+        public Vector3 Upwind { get; private set; }
+        public Vector3 LighthouseAt { get; private set; }
+        public Deadfall Fall { get; private set; }
+        public WoodPiece Torch { get; private set; }
+        public WoodPiece EmberBed { get; private set; }
+        public readonly List<WoodAxe.Standing> Snags = new List<WoodAxe.Standing>(), Stand = new List<WoodAxe.Standing>();
+        public int Restarts { get; private set; }
+        public bool Has(string tool) => settings && settings.startKit.Contains(tool);
+
+        OneRig one; WoodFireRig rig; WoodAxe axe; ColdBody body; LookTest look; WoodFire laidFor; bool kitSeen;
+
+        void Start()
+        {
+            one = FindAnyObjectByType<OneRig>(); rig = GetComponent<WoodFireRig>(); body = GetComponent<ColdBody>();
+            if (!settings) { Debug.LogError("NIGHT-1: NightSettings missing"); enabled = false; return; }
+            if (body) { body.Cold = settings.cold; body.WakeCamp = WakeCamp; body.Woke = Woke; }
+            look = FindAnyObjectByType<LookTest>(); if (!look) look = new GameObject("Look test (L)").AddComponent<LookTest>();
+            if (!GetComponent<FireLampShadows>()) gameObject.AddComponent<FireLampShadows>();
+        }
+
+        void Update()
+        {
+            if (!one || !one.Ready || !rig || !rig.Ready || rig.W == null) return;
+            if (!axe) { axe = GetComponent<WoodAxe>(); if (!axe) return; axe.poles = axe.snags = axe.thick = Vector3.zero; axe.Built = PlantForest; }
+            // the rig laid its own default camp (first frame, or R rebuilt the valley): lay the night's start over it
+            if (laidFor != rig.W) Lay();
+            Kit();
+            if (Fall != null && one.Clock != null)
+            {
+                var ds = one.DaySettings.clock; float t1 = one.Clock.T; float gameDt = lastT < 0f ? 0f : Mathf.Repeat(t1 - lastT, DayClock.CycleS(ds)); lastT = t1;
+                var cam = one.Valley.Camera ? one.Valley.Camera.Cam : null;
+                Fall.Tick(gameDt, DayClock.CycleS(ds), one.Snow.Weather.WindMs, one.Snow.WindToward, one.Valley.Player.transform.position, cam);
+            }
+        }
+        float lastT = -1f;
+
+        void Lay()
+        {
+            var snow = one.Snow; var g = one.Valley.Ground;
+            snow.SetWeatherNow(WeatherKind.Calm); snow.Weather.WindAdd = settings.startWindMs;
+            var t2 = snow.WindToward; var toward = new Vector3(t2.x, 0f, t2.y).normalized; Upwind = -toward;
+            // the player faces upwind (toward the forest), the camp laid ahead of them by the rig
+            var p = one.Valley.Player.transform; one.Move.Place(p.position, Mathf.Atan2(Upwind.x, Upwind.z) * Mathf.Rad2Deg);
+            if (one.Valley.Camera) one.Valley.Camera.Yaw = Mathf.Atan2(Upwind.x, Upwind.z) * Mathf.Rad2Deg;
+            rig.Setup(); laidFor = rig.W; lastT = -1f;
+            Camp = rig.CampAt;
+            // nothing of the rig's own camp: no tinder lay, no store, no trunk, no board
+            rig.W.Pieces.Clear(); rig.W.Roofs.Clear();
+            foreach (var t in rig.GetComponentsInChildren<Transform>(true)) if (t && t.name == "Dry board (placeholder roof)") Destroy(t.gameObject);
+            // the dying fire: one branch burnt down to embers, one stick lying in it with its inner end burning (the torch)
+            var side = Vector3.Cross(Vector3.up, Upwind);
+            EmberBed = Make("branch", Camp, side, 0.03f);
+            for (int i = 0; i < EmberBed.S.Length; i++)
+            {
+                var s = EmberBed.S[i]; s.Kg *= settings.emberKgShare; s.Water = 0f; s.S = SegState.Ember; s.Heat = settings.emberHeat; s.Charred = true; EmberBed.S[i] = s;
+            }
+            float len = 0.7f; foreach (var kd in WoodFire.Kinds) if (kd.kind == settings.torchKind) len = kd.len;
+            var dir = (Upwind * 0.8f + side * 0.6f).normalized;
+            Torch = Make(settings.torchKind, Camp - dir * (len * 0.5f - 0.08f), dir, 0.06f);
+            rig.W.Light(Torch, Camp, false);
+            rig.Matches = settings.startMatches;
+            // the clock: just after dawn
+            one.Clock.Set(settings.startMinAfterDawn * 60f);
+            // the lighthouse
+            var lh = Quaternion.Euler(0f, settings.lighthouseDeg, 0f) * Upwind;
+            LighthouseAt = Camp + lh * settings.lighthouseM; LighthouseAt = new Vector3(LighthouseAt.x, g.SurfaceHeight(LighthouseAt.x, LighthouseAt.z), LighthouseAt.z);
+            // the lighthouse sits where it belongs; it still shows only with the night look (L): the look's forced night grade is wrong
+            // by day, so it starts off (separating the lighthouse from the look is the next step)
+            if (look) look.PlaceHouseAt(LighthouseAt);
+            if (body) { body.Warmth = 100f; body.Health = 100f; }
+            if (Done) Restarts++;
+            Done = true;
+            rig.Say($"a dying fire, an axe and {settings.startMatches} match{(settings.startMatches == 1 ? "" : "es")}; the dead wood stands upwind");
+            Debug.Log($"NIGHT-1 laid: camp {Camp}, upwind {Upwind}, lighthouse {LighthouseAt}, snags {Snags.Count}, stand {Stand.Count}, deadfall trees {(Fall != null ? Fall.Trees.Count : 0)}");
+        }
+
+        WoodPiece Make(string kind, Vector3 at, Vector3 dir, float up)
+        {
+            float len = 0.5f; foreach (var kd in WoodFire.Kinds) if (kd.kind == kind) len = kd.len;
+            var d = dir.normalized * (len * 0.5f); var pc = rig.W.Make(kind, settings.deadfall.wet, at - d, at + d); rig.W.Pieces.Add(pc);
+            rig.PlaceAt(pc, at + Vector3.up * up, dir); return pc;
+        }
+
+        // WoodAxe built its (empty) rings: the night's own stand and the deadfall under it
+        void PlantForest()
+        {
+            if (!rig || rig.W == null) return;
+            var g = one.Valley.Ground; var rng = new System.Random(settings.seed * 31 + 7);
+            var camp = rig.CampAt; var up = Upwind.sqrMagnitude > 0.5f ? Upwind : -new Vector3(one.Snow.WindToward.x, 0f, one.Snow.WindToward.y).normalized;
+            Snags.Clear(); Stand.Clear();
+            Fall = new Deadfall(settings.deadfall, rig, g, settings.seed);
+            bool Inside(Vector3 at) => at.x > g.Origin.x + 6f && at.z > g.Origin.y + 6f && at.x < g.Origin.x + g.Nx * g.Cell - 6f && at.z < g.Origin.y + g.Nz * g.Cell - 6f;
+            for (int i = 0; i < settings.snagM.Length; i++)
+            {
+                var d = Quaternion.Euler(0f, (i % 2 == 0 ? 1f : -1f) * settings.snagSpreadDeg * (0.5f + 0.5f * (float)rng.NextDouble()), 0f) * up;
+                var at = camp + d * settings.snagM[i]; if (!Inside(at)) continue; at.y = g.SurfaceHeight(at.x, at.z);
+                var t = axe.PlantAt(at, settings.snagCm, settings.snagTopCm, settings.snagH, "snag"); Snags.Add(t); Fall.Add(t, true);
+            }
+            for (int n = 0, tries = 0; n < settings.standTrees && tries < 600; tries++)
+            {
+                float a = ((float)rng.NextDouble() - 0.5f) * settings.forestArcDeg, rr = settings.forestM + (float)rng.NextDouble() * settings.forestDepthM;
+                var at = camp + Quaternion.Euler(0f, a, 0f) * up * rr; if (!Inside(at)) continue;
+                bool clear = true; foreach (var s in Stand) if (Vector2.Distance(new Vector2(s.At.x, s.At.z), new Vector2(at.x, at.z)) < 3f) { clear = false; break; }
+                if (!clear) continue;
+                at.y = g.SurfaceHeight(at.x, at.z); float k = (float)rng.NextDouble();
+                var t = axe.PlantAt(at, Mathf.Lerp(settings.standButtCm.x, settings.standButtCm.y, k), Mathf.Lerp(settings.standTopCm.x, settings.standTopCm.y, k), Mathf.Lerp(settings.standH.x, settings.standH.y, (float)rng.NextDouble()), "dead tree");
+                Stand.Add(t); Fall.Add(t, false); n++;
+            }
+        }
+
+        // the kit until the tool bar: a tool not in the kit falls back to the axe
+        void Kit()
+        {
+            var dig = one.Dig; if (!dig) return;
+            string id = dig.Tool == Dig2Tool.Shovel ? "shovel" : dig.Tool == Dig2Tool.Pick ? "pick" : dig.Tool == Dig2Tool.Axe ? "axe" : "level";
+            // said only when the player picked it (the rig's own default tool at the start is swapped quietly)
+            if (!Has(id)) { dig.SelectTool(Dig2Tool.Axe); if (id != "axe" && kitSeen) rig.Say($"no {id}: you have {string.Join(", ", settings.startKit)}"); }
+            kitSeen = true;
+        }
+
+        // the placeholder death wakes you at the nearest fire still going (a hot piece with another hot one beside it: a dropped torch
+        // alone is not a camp fire), else at the first camp
+        Vector3 WakeCamp() { var f = Fire(one.Valley.Player.transform.position); return f ?? Camp; }
+        public Vector3? Fire(Vector3 from)
+        {
+            Vector3? best = null; float bd = float.MaxValue; var ps = rig.W.Pieces;
+            for (int i = 0; i < ps.Count; i++)
+            {
+                var p = ps[i]; if (p.Held || !p.AnyHot) continue;
+                bool pair = false; for (int j = 0; j < ps.Count && !pair; j++) if (j != i && !ps[j].Held && ps[j].AnyHot && Vector3.Distance(ps[j].Mid, p.Mid) < 0.8f) pair = true;
+                if (!pair) continue;
+                float d = Vector3.Distance(p.Mid, from); if (d < bd) { bd = d; best = p.Mid; }
+            }
+            return best;
+        }
+        void Woke()
+        {
+            if (Fire(one.Valley.Player.transform.position).HasValue) { rig.Say("you wake by the fire, cold"); return; }
+            rig.Matches = Mathf.Max(rig.Matches, settings.wakeMatches);
+            rig.Say($"the fire is out; you wake at the camp with {rig.Matches} matches");
+        }
+    }
+}

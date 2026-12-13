@@ -226,9 +226,18 @@ namespace GE.Survival.FireScene
             g.AddComponent<MeshFilter>().sharedMesh = cone; var r = g.AddComponent<MeshRenderer>(); r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; NeverCulled(r);
             m = new Material(Shader.Find("GE/Survival/AirGlow")) { name = name }; m.SetFloat(ModeId, 1f); r.sharedMaterial = m; return r;
         }
+        // NIGHT-1: a scene puts the lighthouse at a world spot (on the ground there) instead of the camp-relative default
+        [System.NonSerialized] public bool HouseAtSet; [System.NonSerialized] public Vector3 HouseAt;
+        public void PlaceHouseAt(Vector3 at) { HouseAtSet = true; HouseAt = at; if (housePole) PlaceHouse(); }
         void PlaceHouse()
         {
             var v = one ? one.Valley : null; if (!v || !v.Player) return;
+            if (HouseAtSet)
+            {
+                var w = HouseAt; w.y = v.Ground.SurfaceHeight(w.x, w.z);
+                housePole.position = w + Vector3.up * settings.lighthouseAt.y * 0.5f; housePole.localScale = new Vector3(0.35f, settings.lighthouseAt.y * 0.5f, 0.35f);
+                house.transform.position = w + Vector3.up * (settings.lighthouseAt.y + 0.3f); return;
+            }
             var p = v.Player.transform; var f = p.forward; f.y = 0f; f.Normalize(); var right = new Vector3(f.z, 0f, -f.x);
             var at = p.position + right * settings.lighthouseAt.x + f * settings.lighthouseAt.z; at.y = v.Ground.SurfaceHeight(at.x, at.z);
             housePole.position = at + Vector3.up * settings.lighthouseAt.y * 0.5f; housePole.localScale = new Vector3(0.35f, settings.lighthouseAt.y * 0.5f, 0.35f);

@@ -136,7 +136,11 @@ namespace GE.Survival.FireScene
             Ring(poles, 6f, 8f, 5f, 6f, 2.3f, 2.9f, "pole");
             Ring(snags, 22f, 28f, 18f, 20f, 1.8f, 2.6f, "snag");
             Ring(thick, 38f, 42f, 10f, 10f, 6.5f, 7f, "thick");
+            Built?.Invoke();
         }
+        // NIGHT-1 (Coder 4): a scene lays its own stand after the rings (set the ring counts to 0 for none)
+        [System.NonSerialized] public System.Action Built;
+        public Standing PlantAt(Vector3 at, float buttCm, float topCm, float h, string name) { Plant(at, buttCm, topCm, h, name); return Trees[Trees.Count - 1]; }
         // distance from p to the segment 0..b (flat)
         static float LaneDist(Vector3 p, Vector3 b) { float L2 = b.sqrMagnitude; float t = L2 > 1e-4f ? Mathf.Clamp01(Vector3.Dot(p, b) / L2) : 0f; return (p - b * t).magnitude; }
         void Plant(Vector3 at, float buttCm, float topCm, float h, string name)

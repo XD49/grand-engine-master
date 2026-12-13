@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c19bf9ee5bda1e64aab5e9101832a611, type: 3}
+  m_Name: NightSettings
+  m_EditorClassIdentifier: GE.Survival.FireScene::GE.Survival.FireScene.NightSettings
+  startKit:
+  - axe
+  - matches
+  startMatches: 1
+  wakeMatches: 3
+  seed: 1
+  startMinAfterDawn: 3
+  startWindMs: 5
+  emberKgShare: 0.35
+  emberHeat: 0.7
+  torchKind: stick
+  forestM: 40
+  forestDepthM: 12
+  forestArcDeg: 110
+  standTrees: 22
+  standButtCm: {x: 24, y: 40}
+  standTopCm: {x: 8, y: 12}
+  standH: {x: 6, y: 9}
+  snagM:
+  - 8
+  - 14
+  - 21
+  - 28
+  snagCm: 15
+  snagTopCm: 6
+  snagH: 4
+  snagSpreadDeg: 25
+  lighthouseM: 70
+  lighthouseDeg: 120
+  deadfall:
+    snagPieces: {x: 5, y: 4, z: 2}
+    standPieces: {x: 6, y: 6, z: 4}
+    snagRadius: 2
+    standRadius: 3.5
+    pokeShare: 0.5
+    pokeDeg: {x: 20, y: 40}
+    wet: 0.12
+    perDay: 3
+    windFromMs: 6
+    windPerMs: 6
+    landAwayM: 15
+    realM: 30
+  cold:
+    neutralC: 10
+    k: 0.056
+    pow: 0.9
+    gainX: 5
+    walkC: 5
+    workC: 0
+    sunC: 2
+    walkMs: 0.6
+    heavyKg: 10
+    coldAt: 70
+    shiverAt: 45
+    freezeAt: 25
+    collapseAt: 10
+    freezeSpeed: 0.7
+    collapseSpeed: 0.3
+    aimSway: 1
+    swayDeg: 0.45
+    wakeWarmth: 30
+    frostMeltPerS: 5
+    legsBackPerS: 10
+    healthOn: 1
+    healthDrainX: 2
+    healthBackPerS: 0.67
+    healthBackFromW: 50
+    workDrainX: 0.5
+    rewarmPerS: 10
+    fullRewarmC: 20
+    insulation: 1
+    carriedHeatC: 0
+    firstFrostAt: 90
+    stumbleHealth: 60
+    crawlHealth: 25
+    emptyWarmthSpeed: 0.85
+    wakeHealth: 50

@@ -1,0 +1,68 @@
+using System.Collections.Generic;
+using GE.Survival.Fire;
+using UnityEngine;
+
+namespace GE.Survival.FireScene
+{
+    // NIGHT-1 (director 12-13): every number of the first-night scene in one asset: the start kit, the start, the forest and the
+    // deadfall, the lighthouse, the body's cold. No number of the scene lives in code.
+    [CreateAssetMenu(menuName = "Survival/Night1 settings")]
+    public sealed class NightSettings : ScriptableObject
+    {
+        [Header("Start kit (director: \"start with a match and an axe\")")]
+        [Tooltip("Tool ids the player has at the start (the tool bar's ids: axe, shovel, pick, level, matches, kindling, sticks)")] public List<string> startKit = new List<string> { "axe", "matches" };
+        [Tooltip("Matches at the start")] public int startMatches = 1;
+        [Tooltip("Placeholder death with the camp fire out: you wake at the camp with this many matches")] public int wakeMatches = 3;
+
+        [Header("The start")]
+        [Tooltip("The scene seed: the forest, the deadfall and its refills (R restarts with the same seed)")] public int seed = 1;
+        [Tooltip("The clock starts this many minutes after the dawn turn")] public float startMinAfterDawn = 3f;
+        [Tooltip("Wind at the start, m/s, on the calm preset (until the weather sim drives it; the start profile has no calm)")] public float startWindMs = 5f;
+        [Tooltip("The dying fire: one branch burnt down to embers (share of its wood left)")] [Range(0.05f, 1f)] public float emberKgShare = 0.35f;
+        [Tooltip("The ember branch's heat (0 cold .. 1 ignition)")] [Range(0f, 1f)] public float emberHeat = 0.7f;
+        [Tooltip("The torch: one stick lying in the embers, its inner end burning")] public string torchKind = "stick";
+
+        [Header("Forest (director: about 40 m; the player works out moving the camp to the wood)")]
+        [Tooltip("The thick dead stand starts this far from the camp, m (upwind)")] public float forestM = 40f;
+        [Tooltip("And reaches this much deeper, m")] public float forestDepthM = 12f;
+        [Tooltip("The arc it spans, deg, centred upwind of the camp")] public float forestArcDeg = 110f;
+        [Tooltip("Dead stand trees")] public int standTrees = 22;
+        [Tooltip("Their butt and top thickness, cm (min, max)")] public Vector2 standButtCm = new Vector2(24f, 40f), standTopCm = new Vector2(8f, 12f);
+        [Tooltip("Their height, m (min, max)")] public Vector2 standH = new Vector2(6f, 9f);
+        [Tooltip("Thin snags on the way out, m from the camp (each one tree)")] public float[] snagM = { 8f, 14f, 21f, 28f };
+        [Tooltip("Snag thickness at the butt / top, cm and height, m")] public float snagCm = 15f, snagTopCm = 6f, snagH = 4f;
+        [Tooltip("Snags stand this far either side of the line to the forest, deg (alternating)")] public float snagSpreadDeg = 25f;
+
+        [Header("Lighthouse (the way-back mark)")]
+        [Tooltip("From the camp, m")] public float lighthouseM = 70f;
+        [Tooltip("Its bearing from the camp, deg from upwind (the forest is at 0)")] public float lighthouseDeg = 120f;
+
+        public DeadfallSettings deadfall = new DeadfallSettings();
+
+        [Header("The body (two-stage cold: warmth like oxygen, then health)")]
+        public ColdSettings cold = new ColdSettings
+        {
+            neutralC = 10f, k = 0.056f, pow = 0.9f, gainX = 5f, walkC = 5f, workC = 0f, sunC = 2f, legsBackPerS = 10f,
+            healthOn = true, healthDrainX = 2f, healthBackPerS = 0.67f, healthBackFromW = 50f, workDrainX = 0.5f,
+            rewarmPerS = 10f, fullRewarmC = 20f, insulation = 1f, carriedHeatC = 0f, firstFrostAt = 90f, wakeHealth = 50f,
+        };
+    }
+
+    // NIGHT-1 deadfall (director 12-13): dead wood that falls under the trees and comes back over time. Stock = cap; pieces are made
+    // real only near the player; refills land out of view.
+    [System.Serializable]
+    public sealed class DeadfallSettings
+    {
+        [Tooltip("Pieces under a snag: twigs, sticks, branches (stock = cap)")] public Vector3Int snagPieces = new Vector3Int(5, 4, 2);
+        [Tooltip("Pieces under a stand tree: twigs, sticks, branches")] public Vector3Int standPieces = new Vector3Int(6, 6, 4);
+        [Tooltip("They lie within this of a snag / a stand tree, m")] public float snagRadius = 2f, standRadius = 3.5f;
+        [Tooltip("Share of pieces that poke out of the snow at an angle")] [Range(0f, 1f)] public float pokeShare = 0.5f;
+        [Tooltip("Poking pieces lean up this much, deg (min, max)")] public Vector2 pokeDeg = new Vector2(20f, 40f);
+        [Tooltip("Dead wood's water share at the start")] public float wet = 0.12f;
+        [Tooltip("Refill: pieces a tree a game day (a full day+night cycle)")] public float perDay = 3f;
+        [Tooltip("Wind refill: over this wind, m/s ...")] public float windFromMs = 6f;
+        [Tooltip("... 1 piece a tree a game minute x (wind - windFromMs) / windPerMs")] public float windPerMs = 6f;
+        [Tooltip("A refill lands only this far from the player, m, and out of view")] public float landAwayM = 15f;
+        [Tooltip("A tree's stock is made real only within this of the player, m")] public float realM = 30f;
+    }
+}

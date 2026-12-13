@@ -20,6 +20,13 @@ namespace GE.Survival.FireScene
     {
         public ColdSettings Cold = new ColdSettings();
         [Range(0f, 100f)] public float Warmth = 100f;
+        [Tooltip("NIGHT-1: health under the warmth (only with Cold.healthOn)")] [Range(0f, 100f)] public float Health = 100f;
+        public float HeatNow { get; private set; }
+        public float RateNow { get; private set; }
+        public float HealthRateNow { get; private set; }
+        // NIGHT-1: the scene says where the placeholder death wakes you (default: the camp fire) and hears the wake
+        [System.NonSerialized] public System.Func<Vector3> WakeCamp; [System.NonSerialized] public System.Action Woke;
+        public bool Hurt => Cold.healthOn && Health < 99.5f;
         [Tooltip("The gate holds the warmth still for the stills")] [System.NonSerialized] public bool Hold;
         public ColdStage Stage { get; private set; }
         public float FeltNow { get; private set; }
@@ -56,7 +63,7 @@ namespace GE.Survival.FireScene
         }
         void OnDestroy()
         {
-            if (iceMat) Destroy(iceMat);
+            if (iceMat) Destroy(iceMat); if (vignette) Destroy(vignette); if (gaspClip) Destroy(gaspClip);
             if (frost != null) foreach (var t in frost) if (t) Destroy(t); if (black) Destroy(black); if (puff) Destroy(puff); if (prof) Destroy(prof);
             if (walker) walker.SetSpeedShare(this, 1f);
         }
@@ -99,21 +106,34 @@ namespace GE.Survival.FireScene
             bool working = Time.time - lastSwingT < 1.6f || (dig && dig.Hold) || rig.Dragged != null || (walking && carried >= Cold.heavyKg);
             Doing = working ? "working" : walking ? "walking" : "standing";
             var k = one.Snow.Weather.Kind; float sun = k == WeatherKind.Blizzard ? 0.2f : k == WeatherKind.Snowfall ? 0.5f : 1f;
+            HeatNow = walker.Env.Fed ? walker.Env.HeatC : one.Snow.ReadingAt(walker.transform.position).HeatC;
+            // NIGHT-1 (health on): hard work holds warmth by workDrainX, not by workC (the scene's asset sets workC 0)
             EffNow = GE.Survival.Fire.Cold.Effective(Cold, FeltNow, one.Clock != null ? one.Clock.Light : 1f, sun, walking, working);
-            if (!Hold && !Dying) Warmth = GE.Survival.Fire.Cold.Step(Cold, Warmth, EffNow, dt);
+            RateNow = Cold.healthOn ? GE.Survival.Fire.Cold.Rate(Cold, EffNow, working, HeatNow) : GE.Survival.Fire.Cold.Rate(Cold, EffNow);
+            HealthRateNow = Cold.healthOn ? GE.Survival.Fire.Cold.HealthRate(Cold, Warmth, RateNow) : 0f;
+            if (!Hold && !Dying)
+            {
+                Warmth = Mathf.Clamp(Warmth + RateNow * dt, 0f, 100f);
+                if (Cold.healthOn) Health = Mathf.Clamp(Health + HealthRateNow * dt, 0f, 100f);
+            }
             Stage = GE.Survival.Fire.Cold.StageOf(Cold, Warmth);
             // warming up: the frost and the legs lag behind (falling: at once)
             FrostShown = Warmth <= FrostShown || Hold ? Warmth : Mathf.Min(Warmth, FrostShown + Cold.frostMeltPerS * dt);
             LegsShown = Warmth <= LegsShown || Hold ? Warmth : Mathf.Min(Warmth, LegsShown + Cold.legsBackPerS * dt);
-            if (Warmth <= 0f && !Dying && !Hold) { dieT = 0f; fellAt = walker.transform.position; rig.Say("you froze (placeholder: you wake at the fire)"); }
+            bool dead = Cold.healthOn ? Health <= 0f : Warmth <= 0f;
+            if (dead && !Dying && !Hold) { dieT = 0f; fellAt = walker.transform.position; rig.Say("you froze (placeholder: you wake at the fire)"); }
             if (Dying) DieStep(dt);
             // the legs: slower when freezing, a stumble now and then, a crawl when collapsed
             float share = Dying ? 0f : GE.Survival.Fire.Cold.SpeedShare(Cold, LegsShown);
-            if (LegsShown < Cold.freezeAt && !Dying) share *= 0.75f + 0.25f * Mathf.Clamp01(Mathf.PerlinNoise(Time.time * 0.9f, 5f) * 2f - 0.2f);
+            bool stumble = LegsShown < Cold.freezeAt;
+            // NIGHT-1 (health on): the warmth phase only slows the legs a little near empty; stumble and crawl come with the health phase
+            if (Cold.healthOn) { share = Dying ? 0f : Health < Cold.crawlHealth ? Cold.collapseSpeed : Health < Cold.stumbleHealth ? Cold.freezeSpeed : Warmth < Cold.collapseAt ? Cold.emptyWarmthSpeed : 1f; stumble = Health < Cold.stumbleHealth; }
+            if (stumble && !Dying) share *= 0.75f + 0.25f * Mathf.Clamp01(Mathf.PerlinNoise(Time.time * 0.9f, 5f) * 2f - 0.2f);
             walker.SetSpeedShare(this, share);
             adjust.saturation.value = -88f * GE.Survival.Fire.Cold.Drain(Cold, Warmth);
             var cam = one.Valley.Camera ? one.Valley.Camera.Cam : null; if (cam && Warmth < Cold.shiverAt) LookTestPost(cam);
             Breathe(dt);
+            Gasp(dt);
         }
         static void LookTestPost(Camera c) { var ad = c.GetComponent<UniversalAdditionalCameraData>(); if (ad && !ad.renderPostProcessing) ad.renderPostProcessing = true; }
 
@@ -122,7 +142,7 @@ namespace GE.Survival.FireScene
             if (!walker) return;
             float sh = GE.Survival.Fire.Cold.Shiver(Cold, FrostShown);
             if (body) body.localPosition = bodyBase + (sh > 0f ? new Vector3(Mathf.PerlinNoise(Time.time * 23f, 1f) - 0.5f, (Mathf.PerlinNoise(Time.time * 19f, 9f) - 0.5f) * 0.4f, Mathf.PerlinNoise(Time.time * 21f, 4f) - 0.5f) * 0.035f * sh : Vector3.zero)
-                + (LegsShown < Cold.collapseAt || Dying ? Vector3.down * 0.45f : Vector3.zero);
+                + ((Cold.healthOn ? Health < Cold.crawlHealth : LegsShown < Cold.collapseAt) || Dying ? Vector3.down * 0.45f : Vector3.zero);
             // aim sway: added and taken back each frame, so the camera does not drift
             var c = one.Valley.Camera; if (!c) return;
             float ny = 0f, np = 0f;
@@ -165,12 +185,56 @@ namespace GE.Survival.FireScene
             {
                 var fwd = walker.transform.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 1e-3f ? fwd.normalized : Vector3.forward; int i = 0;
                 foreach (var p in rig.Hands.ToArray()) { p.Held = false; rig.Hands.Remove(p); var at = fellAt + fwd * 0.6f + Vector3.Cross(Vector3.up, fwd) * ((i++ % 3) - 1) * 0.25f; rig.PlaceAt(p, at, Vector3.Cross(Vector3.up, fwd)); }
-                var camp = rig.CampAt; var away = (fellAt - camp); away.y = 0f; away = away.sqrMagnitude > 0.01f ? away.normalized : -fwd;
+                var camp = WakeCamp != null ? WakeCamp() : rig.CampAt; var away = (fellAt - camp); away.y = 0f; away = away.sqrMagnitude > 0.01f ? away.normalized : -fwd;
                 var stand = camp + away * 1.4f; stand.y = one.Valley.Ground.SurfaceHeight(stand.x, stand.z);
                 one.Move.Place(stand, Mathf.Atan2(-away.x, -away.z) * Mathf.Rad2Deg);
-                Warmth = FrostShown = Cold.wakeWarmth; LegsShown = Cold.wakeWarmth; Deaths++;
+                Warmth = FrostShown = Cold.wakeWarmth; LegsShown = Cold.wakeWarmth; Health = Cold.wakeHealth; Deaths++; Woke?.Invoke();
             }
-            if (dieT >= 4.5f) { dieT = -1f; rig.Say("you wake by the fire, cold (placeholder death)"); }
+            if (dieT >= 4.5f) { dieT = -1f; if (Woke == null) rig.Say("you wake by the fire, cold (placeholder death)"); }
+        }
+
+        // NIGHT-1 hurt read (Lead 12-13: dark, no red; a placeholder): a dark vignette that thumps on a heartbeat, the beat faster and
+        // the dark deeper as health falls; gasps now and then while health drains
+        Texture2D vignette; float beatPh; AudioSource gaspSrc; AudioClip gaspClip; float gaspT = 2f;
+        public float HurtShown { get; private set; }
+        void HurtVignette(Rect full)
+        {
+            if (!vignette)
+            {
+                const int w = 128, h = 72; vignette = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "hurt vignette" };
+                for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
+                    {
+                        float ex = (x / (w - 1f) - 0.5f) * 2f, ey = (y / (h - 1f) - 0.5f) * 2f; float r = Mathf.Sqrt(ex * ex * 0.6f + ey * ey * 0.8f);
+                        vignette.SetPixel(x, y, new Color(0.02f, 0.015f, 0.02f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 1.15f, r))));
+                    }
+                vignette.Apply();
+            }
+            float hurt = 1f - Health / 100f, bpm = Mathf.Lerp(70f, 130f, hurt);
+            beatPh = Mathf.Repeat(beatPh + Time.deltaTime * bpm / 60f, 1f);
+            float thump = Mathf.Exp(-beatPh * 9f) + 0.6f * Mathf.Exp(-Mathf.Repeat(beatPh - 0.22f, 1f) * 11f);
+            HurtShown = Mathf.Clamp01(0.25f + 0.75f * hurt) * (0.7f + 0.3f * Mathf.Clamp01(thump));
+            var old = GUI.color; GUI.color = new Color(1f, 1f, 1f, HurtShown); GUI.DrawTexture(full, vignette, ScaleMode.StretchToFill, true); GUI.color = old;
+        }
+        void Gasp(float dt)
+        {
+            if (!Cold.healthOn || Dying || HealthRateNow >= 0f) return;
+            gaspT -= dt; if (gaspT > 0f) return;
+            gaspT = Mathf.Lerp(4.5f, 2.2f, 1f - Health / 100f);
+            if (!gaspSrc) { gaspSrc = walker.gameObject.AddComponent<AudioSource>(); gaspSrc.spatialBlend = 0f; gaspSrc.playOnAwake = false; gaspSrc.volume = 0.5f; }
+            if (!gaspClip) gaspClip = GaspClip();
+            gaspSrc.pitch = 0.9f + 0.2f * Mathf.PerlinNoise(Time.time, 3f); gaspSrc.PlayOneShot(gaspClip);
+        }
+        // a placeholder gasp: a short breathy noise in, shaped and low-passed (no recorded voice yet)
+        static AudioClip GaspClip()
+        {
+            const int hz = 44100; int n = (int)(hz * 0.7f); var d = new float[n]; var r = new System.Random(7); float lp = 0f, lp2 = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)hz, env = Mathf.Clamp01(t / 0.08f) * Mathf.Exp(-Mathf.Max(0f, t - 0.15f) * 6f);
+                float w = (float)r.NextDouble() * 2f - 1f; lp += (w - lp) * 0.18f; lp2 += (lp - lp2) * 0.3f;
+                d[i] = lp2 * env * 1.6f;
+            }
+            var c = AudioClip.Create("gasp (placeholder)", n, 1, hz, false); c.SetData(d, 0); return c;
         }
 
         // the ice look's textures and material (reloaded when the setting changes); false = draw the noise
@@ -209,6 +273,7 @@ namespace GE.Survival.FireScene
                 GUI.color = new Color(1f, 1f, 1f, (1f - t) * fadeIn); GUI.DrawTexture(full, frost[a], ScaleMode.StretchToFill, true);
                 if (t > 0.001f) { GUI.color = new Color(1f, 1f, 1f, t * fadeIn); GUI.DrawTexture(full, frost[b], ScaleMode.StretchToFill, true); }
             }
+            if (Cold.healthOn && Health < 99.5f && !Dying) HurtVignette(full);
             if (Dying) { float k = dieT < 2.5f ? dieT / 2.5f : 1f - (dieT - 2.5f) / 2f; GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(k)); GUI.DrawTexture(full, black); }
             GUI.color = old;
         }
