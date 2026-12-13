@@ -3,8 +3,9 @@ using UnityEngine;
 namespace GE.Survival.WeatherLook
 {
     // SNOW-LADDER (the Lead 12-13, the director: "it looks like mild snow drop all the time"): one 0..1 intensity from the sim's
-    // snowfall and wind drives the falling snow's amount, motion and layers. Calm = the scene's falling flakes (SnowRig's),
-    // worse weather adds wind streaks on top (the director's yes to the mix). Ground-blown snow follows the WIND alone.
+    // snowfall and wind drives the falling snow's amount, motion and layers, ALL from the Cold1 wind streaks (the director 12-13:
+    // "develop from the wind streak, not the flakes"): calm = the Cold1 streaks, worse weather = faster, flatter, longer, denser,
+    // a near layer, gusts. Ground-blown snow follows the WIND alone, in the same particle look.
     [CreateAssetMenu(menuName = "GE Survival/Snow intensity (ladder)", fileName = "SnowIntensity")]
     public sealed class SnowIntensitySettings : ScriptableObject
     {
@@ -16,32 +17,40 @@ namespace GE.Survival.WeatherLook
         [Range(0f, 1f)] public float fallShare = 0.5f;
         [Tooltip("Seconds the shown intensity takes to follow the weather")] public float easeS = 4f;
 
-        [Header("(a) The falling flakes (the scene's own system): flakes a second over the intensity")]
-        [Tooltip("At intensity 0 (today's mild: the snowfall preset's 900)")] public float flakesLow = 900f;
-        [Tooltip("At intensity 1")] public float flakesHigh = 3000f;
-        [Tooltip("The flake system's particle cap (the scene makes it 8000)")] public int flakesCap = 20000;
+        [Header("(a) The scene's falling flakes (SnowRig): their LOOK is out (the director 12-13: 'the flakes are not working'); the sim's snowfall stays")]
+        [Tooltip("Hide SnowRig's flake renderer in the survival scenes, day and night (its code and the snowfall number stay)")] public bool hideSceneFlakes = true;
 
-        [Header("(a, b, e) Wind streaks on top: fade in from this intensity, count far more than linear at the top")]
-        [Tooltip("Streaks start at this intensity (0 = streaks everywhere, the L look; 1 = never)")] [Range(0f, 1f)] public float streaksFrom = 0.2f;
-        [Tooltip("Streaks a second at intensity 1")] public float streaksHigh = 26000f;
-        [Tooltip("The streak count's curve: (share past streaksFrom) ^ this (1 = linear, 2.5 = far more at the top)")] public float streaksPow = 2.2f;
-        public Vector2 streakSize = new Vector2(0.008f, 0.016f);
-        [Tooltip("Streak length per m/s of speed (stretched billboard velocity scale); grows with the wind by itself")] public float streakStretch = 0.03f;
-        [Tooltip("Largest a streak may draw, share of the screen")] public float streakMaxScreen = 0.006f;
-        [Range(0f, 1f)] public float streakAlpha = 0.6f;
-        [Tooltip("The streak box round the camera, m (x/z wide, y tall)")] public Vector3 streakBox = new Vector3(34f, 14f, 34f);
-        public Vector2 streakLife = new Vector2(1.3f, 2.0f);
-        [Tooltip("The wind carries flakes and streaks at this share of its speed")] [Range(0f, 1.5f)] public float carry = 1f;
-        [Tooltip("Falling speed, m/s (min..max)")] public Vector2 fallMs = new Vector2(1.3f, 1.9f);
+        [Header("(b, e) Wind streaks: the Cold1 night look at intensity 0 (the base he likes), growing to the top")]
+        [Tooltip("Streaks a second at intensity 0 (Cold1 at 5 m/s: 5100)")] public float streakRateLow = 5100f;
+        [Tooltip("Streaks a second at intensity 1")] public float streakRateHigh = 30000f;
+        [Tooltip("The count's curve: intensity ^ this (1 = linear, 2.2 = far more at the top)")] public float streakRatePow = 2.2f;
+        [Tooltip("Size at intensity 0 (Cold1: 8-16 mm) ...")] public Vector2 streakSize = new Vector2(0.008f, 0.016f);
+        [Tooltip("... and at 1")] public Vector2 streakSizeHigh = new Vector2(0.012f, 0.024f);
+        [Tooltip("Length per m/s of speed at intensity 0 (Cold1: 0.012) ...")] public float streakStretch = 0.012f;
+        [Tooltip("... and at 1 (longer: a blizzard draws lines)")] public float streakStretchHigh = 0.04f;
+        [Tooltip("Largest a streak may draw, share of the screen, at 0 (Cold1: 0.006) and at 1")] public Vector2 streakMaxScreen = new Vector2(0.006f, 0.008f);
+        [Tooltip("Cold1: 0.55")] [Range(0f, 1f)] public float streakAlpha = 0.55f;
+        [Tooltip("The streak box round the camera, m (Cold1: 34 x 14 x 34)")] public Vector3 streakBox = new Vector3(34f, 14f, 34f);
+        [Tooltip("Cold1: 1.3-2.0 s")] public Vector2 streakLife = new Vector2(1.3f, 2.0f);
+        [Tooltip("The wind carries the streaks at this share of its speed (Cold1: 1)")] [Range(0f, 1.5f)] public float carry = 1f;
+        [Header("Light (Cold1: lit only by the local lights; gain 2.2, forward 3, colour 0.3)")]
+        public float gain = 2.2f;
+        [Tooltip("Brighter looking toward a light (forward scattering)")] public float forward = 3f;
+        [Tooltip("Share of the light's colour kept (0 white .. 1 the light's colour)")] [Range(0f, 1f)] public float colour = 0.3f;
+        [Tooltip("By day a streak is the air colour x this (under 1: it reads darker than the grey-white air)")] [Range(0f, 1.5f)] public float dayShade = 0.8f;
+        [Tooltip("By day, its opacity")] [Range(0f, 1f)] public float dayAlpha = 0.9f;
+        [Header("Snow inside the sight (the Lead 12-13: the blizzard looked emptiest; snow spread over 40 m in 14 m of fog vanishes)")]
+        [Tooltip("From this intensity the streak box shrinks toward the visible distance, so the same count falls where it can be seen")] [Range(0f, 1f)] public float sightFrom = 0.5f;
+        [Tooltip("At intensity 1 the box spans this x the fog end, m (x/z); never wider than its own box")] public float sightBoxMul = 2.2f;
 
-        [Header("(c) The near layer: big fast flakes crossing the view (steps 3-5)")]
+        [Header("(c) The near layer: the same streaks, nearer and faster, crossing the view (steps 3-5)")]
         [Tooltip("Starts at this intensity")] [Range(0f, 1f)] public float nearFrom = 0.45f;
-        [Tooltip("Near flakes a second at intensity 1")] public float nearHigh = 450f;
-        public Vector2 nearSize = new Vector2(0.025f, 0.05f);
+        [Tooltip("Near streaks a second at intensity 1")] public float nearHigh = 2500f;
+        public Vector2 nearSize = new Vector2(0.012f, 0.024f);
         [Tooltip("The near box in front of the camera, m")] public Vector3 nearBox = new Vector3(7f, 4f, 5f);
         [Tooltip("The box's centre this far in front of the camera, m")] public float nearAhead = 3.5f;
-        [Tooltip("Near flakes travel this x the wind")] public float nearSpeed = 1.3f;
-        [Tooltip("Largest a near flake may draw, share of the screen")] public float nearMaxScreen = 0.03f;
+        [Tooltip("Near streaks travel this x the wind")] public float nearSpeed = 1.3f;
+        [Tooltip("Largest a near streak may draw, share of the screen (no discs)")] public float nearMaxScreen = 0.012f;
 
         [Header("(d) Gusts: density and angle pulse over seconds")]
         [Tooltip("Gust pulse period, s")] public float gustPeriodS = 3.5f;
@@ -60,21 +69,21 @@ namespace GE.Survival.WeatherLook
         [Tooltip("Low sheets sliding over the surface are full at this wind")] public float sheetFullMs = 12f;
         [Tooltip("Snow lifted into the air (plumes off crests and edges) from this wind")] public float liftFromMs = 11f;
         [Tooltip("... full at this wind")] public float liftFullMs = 19f;
-        [Tooltip("Sheet puffs a second at full")] public float sheetRate = 900f;
-        [Tooltip("Lifted puffs a second at full")] public float liftRate = 700f;
-        [Tooltip("Puffs start within this of the camera, m (set upwind by their drift)")] public float blowRadiusM = 26f;
+        [Tooltip("Sheet streaks a second at full")] public float sheetRate = 4000f;
+        [Tooltip("Lifted streaks a second at full")] public float liftRate = 3000f;
+        [Tooltip("They start within this of the camera, m (set upwind by their drift)")] public float blowRadiusM = 26f;
         [Tooltip("Only where at least this much loose snow lies, m (no blow off ice, a melted pit or bare ground)")] public float looseMinM = 0.02f;
         [Tooltip("A crest: the ground drops this much in 1.5 m downwind, m (lifts a plume there)")] public float crestDropM = 0.12f;
         [Tooltip("No blow under a roof: a ray up this far (points within roofCheckM only)")] public float roofRayM = 4f;
         public float roofCheckM = 14f;
-        public Vector2 sheetSize = new Vector2(0.35f, 0.9f);
-        public Vector2 liftSize = new Vector2(0.6f, 1.8f);
-        [Range(0f, 1f)] public float sheetAlpha = 0.16f;
-        [Range(0f, 1f)] public float liftAlpha = 0.14f;
-        public Vector2 sheetLife = new Vector2(1.2f, 2.4f);
-        public Vector2 liftLife = new Vector2(1.6f, 3.2f);
+        public Vector2 sheetSize = new Vector2(0.01f, 0.02f);
+        public Vector2 liftSize = new Vector2(0.012f, 0.025f);
+        [Range(0f, 1f)] public float sheetAlpha = 0.5f;
+        [Range(0f, 1f)] public float liftAlpha = 0.45f;
+        public Vector2 sheetLife = new Vector2(0.8f, 1.6f);
+        public Vector2 liftLife = new Vector2(1.2f, 2.4f);
         [Tooltip("Lifted snow rises at this x the wind, m/s (min..max)")] public Vector2 liftRise = new Vector2(0.05f, 0.16f);
-        [Tooltip("Ground puffs travel this x the wind")] public float blowCarry = 0.8f;
+        [Tooltip("Ground-blown streaks travel this x the wind")] public float blowCarry = 0.8f;
 
         [Header("(h) Wind sound")]
         [Tooltip("No wind sound exists in the survival scenes yet: SnowIntensity.Value is the hook (0..1) for one")] public bool soundNote = true;

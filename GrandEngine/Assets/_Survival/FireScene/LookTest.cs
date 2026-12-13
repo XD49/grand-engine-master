@@ -133,7 +133,7 @@ namespace GE.Survival.FireScene
 
         public void Set(bool on)
         {
-            if (on == On) return; On = on;
+            if (on == On) return; On = on; GE.Survival.WeatherLook.SnowIntensity.YieldToLookTest = on;
             if (on) Build();
             if (volume) volume.enabled = on;
             if (streaks) { if (on) streaks.Play(); else streaks.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); }
@@ -237,29 +237,13 @@ namespace GE.Survival.FireScene
 
         void MakeStreaks()
         {
-            var g = new GameObject("Wind streaks (look test)"); g.transform.SetParent(transform, false);
-            streaks = g.AddComponent<ParticleSystem>(); streaks.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var main = streaks.main; main.loop = true; main.playOnAwake = false; main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(1.3f, 2.0f); main.startSpeed = 0f; main.maxParticles = 30000;
-            main.startSize = new ParticleSystem.MinMaxCurve(settings.streakSize.x, settings.streakSize.y); main.startColor = new Color(0.95f, 0.97f, 1f, settings.streakAlpha);
-            streakEm = streaks.emission; var sh = streaks.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(34f, 14f, 34f);
-            streakVel = streaks.velocityOverLifetime; streakVel.enabled = true; streakVel.space = ParticleSystemSimulationSpace.World;
-            var r = g.GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = settings.streakStretch; r.lengthScale = 1f; r.maxParticleSize = settings.flakeMaxScreen;
-            r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
-            // lit by every light (Forward+): a streak is only seen where a light is, the moon gives the rest a faint grey
-            streakMat = new Material(Shader.Find("Universal Render Pipeline/Particles/Simple Lit")) { name = "Wind streaks (look test)" };
-            streakMat.SetFloat("_Surface", 1f); streakMat.SetFloat("_Blend", 0f); streakMat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); streakMat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            streakMat.SetFloat("_ZWrite", 0f); streakMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); streakMat.renderQueue = (int)RenderQueue.Transparent;
-            // faded out within 1.2-3.5 m of the camera (a streak at the lens is a huge smear)
-            streakMat.SetFloat("_CameraFadingEnabled", 1f); streakMat.EnableKeyword("_FADING_ON"); streakMat.SetFloat("_CameraNearFadeDistance", 1.2f); streakMat.SetFloat("_CameraFarFadeDistance", 3.5f);
-            streakMat.SetVector("_CameraFadeParams", new Vector4(1.2f, 1f / (3.5f - 1.2f), 0f, 0f));
-            streakMat.SetTexture("_BaseMap", dot); streakMat.mainTexture = dot; r.sharedMaterial = streakMat; streakR = r;
-            // pass 2: the same streaks lit ONLY by local lights (additive): invisible in the dark, flashing in a beam
+            // SNOW-STREAKS (12-13): the streaks are the shared SnowStreaks system (the snow ladder draws the same one)
+            var ss = GE.Survival.WeatherLook.SnowStreaks.Make(transform, "Wind streaks (look test)", 30000, new Vector2(1.3f, 2.0f), settings.streakSize, settings.streakAlpha, new Vector3(34f, 14f, 34f), settings.streakStretch, settings.flakeMaxScreen, dot);
+            streaks = ss.Ps; streakEm = streaks.emission; streakVel = streaks.velocityOverLifetime; streakR = ss.R; streakMat = ss.Plain; flakeMat = ss.Lit;
+            if (flakeMat) flakeMat.name = "Lit flakes (look test)";
             var la = Shader.Find("GE/Survival/LitAir");
             if (la)
             {
-                flakeMat = new Material(la) { name = "Lit flakes (look test)", renderQueue = (int)RenderQueue.Transparent };
-                flakeMat.SetFloat("_Mode", 0f); flakeMat.SetFloat("_SrcBlend", (float)BlendMode.One); flakeMat.SetFloat("_DstBlend", (float)BlendMode.One);
                 smokeMat = new Material(la) { name = "Lit smoke (look test)", renderQueue = (int)RenderQueue.Transparent };
                 smokeMat.SetFloat("_Mode", 1f); smokeMat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); smokeMat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha); smokeMat.SetFloat("_Forward", 1.5f);
             }

@@ -15,7 +15,7 @@ namespace GE.Survival.WeatherLook
     [DefaultExecutionOrder(6000)]
     public sealed class DayLook : MonoBehaviour
     {
-        static readonly int idWx = Shader.PropertyToID("_GE_Wx");
+        static readonly int idWx = Shader.PropertyToID("_GE_Wx"), idWxPk = Shader.PropertyToID("_GE_WxPk");
         public DayLookSettings Settings;
         OneRig rig; ParticleSystem flakes; Color flake0; bool flakeKept;
         Transform haze; Material hazeMat;
@@ -56,9 +56,13 @@ namespace GE.Survival.WeatherLook
             cam.farClipPlane = Mathf.Max(cam.farClipPlane, FogEnd + 5f);
 
             // the air: OneRig's (day air by day); a blizzard by day a touch whiter
-            var air = RenderSettings.fogColor * Mathf.Lerp(1f, s.blizzardAirMult, Blizzard * d); air.a = 1f;
+            // ... and the day grey (one knob): the air toward a cool mid grey, the ground a touch under the air and less tied to it
+            float gk = Mathf.Clamp01(s.dayGrey) * d;
+            var air = Color.Lerp(RenderSettings.fogColor, s.greyAir, gk) * Mathf.Lerp(1f, s.blizzardAirMult, Blizzard * d); air.a = 1f;
             RenderSettings.fogColor = air; if (cam.clearFlags == CameraClearFlags.SolidColor) cam.backgroundColor = air;
-            Shader.SetGlobalVector(idWx, new Vector4(air.r, air.g, air.b, s.groundToAir * d));
+            float shade = Mathf.Lerp(1f, s.greyGroundShade, gk);
+            Shader.SetGlobalVector(idWxPk, new Vector4(s.packedKeepDay, s.packedFeatherDay, 0f, 0f));
+            Shader.SetGlobalVector(idWx, new Vector4(air.r * shade, air.g * shade, air.b * shade, Mathf.Lerp(s.groundToAir, s.greyGroundToAir, gk) * d));
 
             // the flakes: grey by day so they show on white
             if (!flakes) foreach (var ps in rig.Snow.GetComponentsInChildren<ParticleSystem>(true)) if (ps.name == "Falling snow") { flakes = ps; break; }

@@ -20,6 +20,12 @@ MonoBehaviour:
   fogStartBlizzardM: 0.5
   easeS: 8
   groundToAir: 0.9
+  packedKeepDay: 0.3
+  packedFeatherDay: 0.7
+  dayGrey: 0
+  greyAir: {r: 0.56, g: 0.59, b: 0.63, a: 1}
+  greyGroundToAir: 0.6
+  greyGroundShade: 0.9
   flakeGrey: 0.5
   flakeAlpha: 0.7
   blizzardAirMult: 1.04
