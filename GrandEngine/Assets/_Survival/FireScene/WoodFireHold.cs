@@ -117,7 +117,7 @@ namespace GE.Survival.FireScene
         }
         bool LetGoDragged()
         {
-            var p = Dragged; Dragged = null; var mid = (p.A + p.B) * 0.5f; PlaceAt(p, mid, p.B - p.A);
+            var p = Dragged; Dragged = null; p.Carried = false; var mid = (p.A + p.B) * 0.5f; PlaceAt(p, mid, p.B - p.A);
             if (p.AnyHot) CaughtAfter[p.Id] = 0f; Say($"let the {p.Kind} go"); return true;
         }
         // out of the hands and into the air (it stays Held, a torch, until it is down)

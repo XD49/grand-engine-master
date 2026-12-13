@@ -309,7 +309,7 @@ namespace GE.Survival.FireScene
             {
                 // dragged by the end nearest the crosshair (by the cold end if it burns)
                 int e = ColdEnd(p); dragByA = hot ? e == 0 : Vector3.Distance(p.A, AimPoint) <= Vector3.Distance(p.B, AimPoint);
-                Dragged = p; PlacedAt.Remove(p.Id); Say(hot ? $"took the {p.Kind} by its cold end" : $"took the {p.Kind} by one end: drag it, walk into the fire to push it in, F let go"); return true;
+                Dragged = p; p.Carried = true; PlacedAt.Remove(p.Id); Say(hot ? $"took the {p.Kind} by its cold end" : $"took the {p.Kind} by one end: drag it, walk into the fire to push it in, F let go"); return true;
             }
             return HoldTake(p, hot);
         }
@@ -350,7 +350,7 @@ namespace GE.Survival.FireScene
         public void Drag(Vector3 hand)
         {
             var p = Dragged; if (p == null) return;
-            if (p.AllAsh || !W.Pieces.Contains(p)) { Dragged = null; return; }
+            if (p.AllAsh || !W.Pieces.Contains(p)) { p.Carried = false; Dragged = null; return; }
             Vector3 grip = dragByA ? p.A : p.B, far = dragByA ? p.B : p.A;
             float L = p.Len, r = VisR(p), lift = Mathf.Min(dragGripM, L * 0.5f), lf = Mathf.Sqrt(Mathf.Max(0.01f, L * L - lift * lift));
             var g = Flat(hand); var f = Flat(far); var v = f - g; var d0 = f - Flat(grip); d0 = d0.sqrMagnitude > 1e-6f ? d0.normalized : Flat(one.Valley.Player.transform.forward).normalized;
