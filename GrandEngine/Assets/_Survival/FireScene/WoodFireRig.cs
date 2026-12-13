@@ -92,6 +92,7 @@ namespace GE.Survival.FireScene
             woodMat = new Material(Shader.Find("Universal Render Pipeline/Lit")); woodMat.EnableKeyword("_EMISSION"); woodMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             woodMat.SetFloat("_Smoothness", 0.15f); mpb = new MaterialPropertyBlock();
             MakeHud();
+            if (!GetComponent<WoodAxe>()) gameObject.AddComponent<WoodAxe>(); // CUT-1: the axe (tool 5) and the standing trees
         }
         void OnDestroy() { if (woodMat) Destroy(woodMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; draw?.Dispose(); draw = null; }
 
@@ -200,7 +201,9 @@ namespace GE.Survival.FireScene
             while (stepAcc >= StepS) { stepAcc -= StepS; W.Step(StepS, WindToward, WindMs, FallCmH); bodies?.AfterModelStep(); CostMs += W.StepMs; CostSteps++; if (W.StepGcs > 0) CostGc++; if (W.StepMs > 1.0 && SceneS > 2f) { CostSlow++; if (W.StepGcs > 0) CostSlowGc++; } if (W.StepMs > CostWorstMs && SceneS > 2f) { CostWorstMs = W.StepMs; CostWorstParts = $"give {W.PartMs[0]:0.00} / reach {W.PartMs[1]:0.00} / move {W.PartMs[2]:0.00} / fires {W.PartMs[3]:0.00} ms, {W.Pieces.Count} pieces, {W.LiveSegs} live, {W.HotSegs} hot, {W.StepGcs} GC in it, at {SceneS:0} s, frame {Time.frameCount}"; } }
             foreach (var p in W.Pieces) if (!CaughtAfter.ContainsKey(p.Id) && p.AnyBurning && PlacedAt.TryGetValue(p.Id, out var t0)) { CaughtAfter[p.Id] = SceneS - t0; Debug.Log($"WOODFIRE caught: {p.Kind} {p.Cm:0} cm after {SceneS - t0:0.0} s"); }
             ShowWood(); ShowFires(dt); Hud();
+            if (!Quench) Quench = gameObject.AddComponent<QuenchView>(); Quench.Show(W, dt); // SNOW-SMOTHER: steam and hiss where snow buries hot wood
         }
+        public QuenchView Quench { get; private set; }
 
         // the crosshair: the camera's middle. The point it is on (the ground or a piece), and the piece it is on or nearest to it
         void Aim()
@@ -487,10 +490,12 @@ namespace GE.Survival.FireScene
             for (int k = 0; k < W.Groups.Count; k++)
             {
                 var g = W.Groups[k]; if (k == views.Count) views.Add(FireView.Make(root, view, "Wood fire " + k));
-                var v = views[k]; if (!v.gameObject.activeSelf) v.gameObject.SetActive(true);
-                var look = LookOf(g); float wet = g.WoodKg > 0f ? g.WaterKg / g.WoodKg : 0f;
+                var v = views[k]; float vis = WoodFlames.Visible(W, g); // SNOW-SMOTHER: the snow hides the glow and light of what it buries
+                if (vis < 0.02f) { if (v.gameObject.activeSelf) v.gameObject.SetActive(false); continue; }
+                if (!v.gameObject.activeSelf) v.gameObject.SetActive(true);
+                var look = LookOf(g); look.Glow *= vis; float wet = g.WoodKg > 0f ? g.WaterKg / g.WoodKg : 0f;
                 WoodFlames.FeetOf(W, g, v);   // FIRE-VIEW-W (Coder 4): the flames on its burning segments
-                v.Show(look, g.Kw, 0, wet, g.WoodKg, g.Held ? g.At : OnSurface(g.At), WindToward, WindMs, dt, g.Burning, Fading.None, g.WaterKg);
+                v.Show(look, g.Kw * vis, 0, wet, g.WoodKg, g.Held ? g.At : OnSurface(g.At), WindToward, WindMs, dt, g.Burning, Fading.None, g.WaterKg);
             }
             for (int k = W.Groups.Count; k < views.Count; k++) if (views[k].gameObject.activeSelf) views[k].gameObject.SetActive(false);
         }
@@ -505,9 +510,23 @@ namespace GE.Survival.FireScene
         void ApplyHelp()
         {
             if (!helpSet) return;
-            Snow.SetHelp(FullHelp ? OneRig.Help.Replace("F fire here", "") + "\n" + ShortHelp + "     F3 weather rows" : ShortHelp);
+            Snow.SetHelp(FullHelp ? OneRig.Help.Replace("F fire here", "") + "\n" + ShortHelp + "     F3 weather rows" + ExtraHelpText() : ShortHelp);
             if (one.Dig) one.Dig.HideHud = !FullHelp;
         }
+
+        // Extra H help lines (Lead 12-13: cut-1's axe and cold-1's look keys each rewrote the whole help, so one list vanished).
+        // Any rig adds its own line once under a key of its own; the full help (H) shows them all in the order they were added.
+        // Call again with the same key to change it, null or "" to take it away. Never call Snow.SetHelp for the full help yourself.
+        readonly List<(string Key, string Line)> extraHelp = new List<(string, string)>();
+        public void SetExtraHelp(string key, string line)
+        {
+            int at = extraHelp.FindIndex(e => e.Key == key);
+            if (string.IsNullOrEmpty(line)) { if (at >= 0) extraHelp.RemoveAt(at); }
+            else if (at >= 0) { if (extraHelp[at].Line == line) return; extraHelp[at] = (key, line); }
+            else extraHelp.Add((key, line));
+            ApplyHelp();
+        }
+        public string ExtraHelpText() { var sb = new System.Text.StringBuilder(); foreach (var e in extraHelp) sb.Append('\n').Append(e.Line); return sb.ToString(); }
         public void Say(string m) { LastSay = m; sayUntil = Time.unscaledTime + 4f; Debug.Log("WOODFIRE " + m); }
 
         void MakeHud()

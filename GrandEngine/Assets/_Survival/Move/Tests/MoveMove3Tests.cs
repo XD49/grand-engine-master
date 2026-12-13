@@ -29,7 +29,11 @@ namespace GE.Survival.Move.Tests
                 int n = pr.PressDisc(5f, 5f, 0.44f, 0f);
                 Assert.Greater(n, 50); Assert.Greater(pr.HiddenPoints, 0);
                 Assert.AreEqual(0f, pr.TopHeight(5f, 5f), 1e-3f, "the floor is where the body stood");
-                Assert.AreEqual(0.6f, pr.TopHeight(5.6f, 5f), 1e-3f, "0.16 m outside the track: the untouched top (a wall, not a slope)");
+                // SNOW-SMOTHER (director 12-13): the edge is a soft rim, not a knife wall: 0.16 m out it is on its way up, past the rim band the untouched top
+                float rim = pr.TopHeight(5.6f, 5f); Assert.That(rim, Is.InRange(0.02f, 0.55f), "0.16 m outside the track: on the rim's slope (no wall)");
+                Assert.AreEqual(0.6f, pr.TopHeight(6.3f, 5f), 1e-3f, "past the rim (0.75 m band for a 0.6 m cut): the untouched top");
+                Assert.AreEqual(0f, pr.PressDepth(5.6f, 5f), 1e-4f, "the rim alone is drawn, not trail");
+                pr.RimSlope = 0f; pr.PressDisc(8f, 5f, 0.44f, 0f); Assert.AreEqual(0.6f, pr.TopHeight(8.6f, 5f), 1e-3f, "RimSlope 0: the old wall"); pr.RimSlope = 1.2f;
                 pr.Flush(); Assert.Greater(pr.Tiles, 0);
                 // packing in the ground grid lowers the coarse surface; the fine layer keeps the untouched top beside the track
                 d.Nearest(5f, 5f, out int i, out int j); var e = d.EditAt(i, j); e.Packed = 0.1f; e.Snow = -0.15f; d.SetEdit(i, j, e);

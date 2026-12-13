@@ -22,6 +22,7 @@ namespace GE.Survival.Dig2
         public bool HitRock, NoSoil, SnowOnly;
         public GroundKind Softest = GroundKind.Rock;
         public Vector2 PileAt;
+        public readonly List<(long K, float M, float Packed)> Landed = new List<(long, float, float)>(); // SNOW-SMOTHER: per point, snow that landed and the packed part of it, m (soft throws)
         public bool Empty => Deltas.Count == 0 && Packs.Count == 0;
         public float NetSoil => SoilGained - SoilSpent;
         public void Add(IDigField f, long k, float g, float s) { if (g != 0f || s != 0f) Deltas.Add(new FieldDelta { F = f, K = k, G = g, S = s }); }
@@ -84,11 +85,97 @@ namespace GE.Survival.Dig2
         // SHOVEL-FIX: packedShare of it lands packed (on a field that knows packed snow), the rest loose; the volume is the same.
         // SHOVEL-PRESS (director 12-12): the load also presses the powder under its footprint into packed snow (pressKeep of its
         // depth, the level tool's keep factor), the more the nearer the heap's middle (the heap's own weight share); 0 = no press.
-        public static Plan Throw(IDigField snow, Vector2 at, float volume, float pileRadius, float packedShare = 0f, float pressKeep = 0f)
+        // SNOW-SMOTHER: smooth >= 0 lands it soft (SoftPile: hollows first, a round top); below 0 the old heap. The press stays old-only.
+        public static Plan Throw(IDigField snow, Vector2 at, float volume, float pileRadius, float packedShare = 0f, float pressKeep = 0f, float smooth = -1f, float round = 0f, float cap = 1f)
         {
             var p = new Plan { PileAt = at };
-            Pile(snow, at, pileRadius, volume, p, packedShare, pressKeep);
+            if (smooth >= 0f && pressKeep <= 0f) SoftPile(snow, at, pileRadius, volume, p, packedShare, smooth, round, cap);
+            else Pile(snow, at, pileRadius, volume, p, packedShare, pressKeep);
             return p;
+        }
+
+        // SNOW-SMOTHER (director 12-13: "no sharp snow"): a thrown load blends into what is there. It fills the lowest points under it
+        // first, up to a round cap as curved as the plain heap of this load on flat snow (on flat snow it IS the old heap), so a load on a
+        // spiky heap fills round the spikes and never makes them taller; then the top is rounded where it landed: `smooth` x a quarter
+        // of the height step between neighbouring points moves downhill, twice, loose snow only, over the landing disc and one ring round
+        // it. No slope rule: nothing slides anywhere else. The volume is exactly the load (the moves only shift it).
+        // Lead 12-13 (the mound came out too flat): `round` > 0 rounds only the tops: a point standing more than `round` m over the mean
+        // of its four neighbours gives 0.8 of the excess to them (highest first, twice). A spike or a knife ridge is rounded; a steady
+        // slope is not touched, so loads still build a tall round mound (6 loads ~1.4 m, steepest ~2). Use smooth 0 with it.
+        static float[] sr = new float[0], sw = new float[0], sh = new float[0], sa = new float[0], sm = new float[0], sl = new float[0];
+        static readonly Dictionary<long, int> idx = new Dictionary<long, int>();
+        static int[] so = new int[0]; static float[] sk = new float[0]; static readonly int[] nb4 = new int[4], D4x = { 1, -1, 0, 0 }, D4z = { 0, 0, 1, -1 };
+        public static void SoftPile(IDigField f, Vector2 at, float R, float volume, Plan p, float packedShare, float smooth, float round = 0f, float cap = 1f)
+        {
+            if (volume <= 0f) return;
+            var pf = f as IPackField; float ps = pf != null ? Mathf.Clamp01(packedShare) : 0f;
+            float a = f.Spacing * f.Spacing, Rs = SampleRadius(R, f.Spacing);
+            f.Near(at, Rs + f.Spacing * 1.01f, near2); int n = near2.Count; if (n == 0) return;
+            if (sr.Length < n) { sr = new float[n * 2]; sw = new float[n * 2]; sh = new float[n * 2]; sa = new float[n * 2]; sm = new float[n * 2]; sl = new float[n * 2]; }
+            float sum = 0f; int inside = 0;
+            for (int i = 0; i < n; i++)
+            {
+                var q = near2[i]; sr[i] = Vector2.Distance(new Vector2(q.X, q.Z), at); sw[i] = Bowl(sr[i], Rs, 1f); sum += sw[i]; if (sw[i] > 0f) inside++;
+                sh[i] = f.Ground(q.Key) + f.Snow(q.Key); sa[i] = 0f; sm[i] = 0f;
+            }
+            if (sum <= 0f) return;
+            float k = Mathf.Max(0.1f, cap) * volume / (sum * a) / (Rs * Rs); // the plain heap's top over its radius squared, x cap (Lead 12-13: cap > 1 = a load sits on top of a mound, not spread round it)
+            float lo = float.MaxValue, hi = float.MinValue;
+            for (int i = 0; i < n; i++) if (sw[i] > 0f) { float c = sh[i] + k * sr[i] * sr[i]; lo = Mathf.Min(lo, c); hi = Mathf.Max(hi, c); }
+            hi += volume / (a * Mathf.Max(1, inside)) + 1e-3f;
+            for (int it = 0; it < 40; it++)
+            {
+                float L = 0.5f * (lo + hi), v = 0f;
+                for (int i = 0; i < n; i++) if (sw[i] > 0f) v += Mathf.Max(0f, L - k * sr[i] * sr[i] - sh[i]);
+                if (v * a < volume) lo = L; else hi = L;
+            }
+            float tot = 0f;
+            for (int i = 0; i < n; i++) if (sw[i] > 0f) { sa[i] = Mathf.Max(0f, hi - k * sr[i] * sr[i] - sh[i]); tot += sa[i]; }
+            if (tot <= 0f) return;
+            for (int i = 0; i < n; i++) { sa[i] *= volume / (tot * a); sl[i] = (pf != null ? pf.Loose(near2[i].Key) : f.Snow(near2[i].Key)) + sa[i] * (1f - ps); }
+            if (smooth > 0f)
+            {
+                idx.Clear(); for (int i = 0; i < n; i++) idx[near2[i].Key] = i;
+                for (int pass = 0; pass < 2; pass++)
+                    for (int i = 0; i < n; i++)
+                        for (int d = 0; d < 2; d++)
+                        {
+                            if (!idx.TryGetValue(f.Step(near2[i].Key, d == 0 ? 1 : 0, d == 0 ? 0 : 1), out int j)) continue;
+                            float m = 0.25f * smooth * ((sh[i] + sa[i] + sm[i]) - (sh[j] + sa[j] + sm[j]));
+                            m = m > 0f ? Mathf.Min(m, Mathf.Max(0f, sl[i] + sm[i])) : -Mathf.Min(-m, Mathf.Max(0f, sl[j] + sm[j]));
+                            sm[i] -= m; sm[j] += m;
+                        }
+            }
+            if (round > 0f)
+            {
+                idx.Clear(); for (int i = 0; i < n; i++) idx[near2[i].Key] = i;
+                if (so.Length < n) { so = new int[n * 2]; sk = new float[n * 2]; }
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    for (int i = 0; i < n; i++) { so[i] = i; sk[i] = -(sh[i] + sa[i] + sm[i]); }
+                    System.Array.Sort(sk, so, 0, n);
+                    for (int o = 0; o < n; o++)
+                    {
+                        int i = so[o]; bool all = true; float mean = 0f;
+                        for (int d = 0; d < 4 && all; d++)
+                        {
+                            if (!idx.TryGetValue(f.Step(near2[i].Key, D4x[d], D4z[d]), out int j)) all = false;
+                            else { nb4[d] = j; mean += 0.25f * (sh[j] + sa[j] + sm[j]); }
+                        }
+                        if (!all) continue;
+                        float ex = sh[i] + sa[i] + sm[i] - mean - round; if (ex <= 0f) continue;
+                        float m = Mathf.Min(0.8f * ex, Mathf.Max(0f, sl[i] + sm[i])); if (m <= 0f) continue;
+                        sm[i] -= m; for (int d = 0; d < 4; d++) sm[nb4[d]] += 0.25f * m;
+                    }
+                }
+            }
+            for (int i = 0; i < n; i++)
+            {
+                var q = near2[i]; float add = sa[i], mv = sm[i]; if (add <= 0f && Mathf.Abs(mv) < 1e-7f) continue;
+                if (pf != null) p.Packs.Add(new PackDelta { F = pf, K = q.Key, Loose = add * (1f - ps) + mv, Packed = add * ps });
+                else p.Add(f, q.Key, 0f, add + mv);
+                p.SnowPiled += add * a; if (add + mv > 1e-5f || add * ps > 1e-5f) p.Landed.Add((q.Key, Mathf.Max(0f, add + mv), add * ps));
+            }
         }
 
         // where a throw lands: the aim point if it is within maxDist (flat) of the body, else maxDist along the way to it;

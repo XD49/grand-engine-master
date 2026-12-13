@@ -52,7 +52,7 @@ namespace GE.Survival.Core
             if (Data != null) Data.CellChanged -= OnCellChanged;
             if (chunks && chunks.HideUnder == (System.Func<int, int, bool>)IsHidden) chunks.HideUnder = null;
             foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
-            meshes.Clear(); press.Clear(); hidden.Clear(); dirty.Clear(); Rebuilds = 0;
+            meshes.Clear(); press.Clear(); lift.Clear(); rimOnly.Clear(); hidden.Clear(); dirty.Clear(); Rebuilds = 0;
         }
         void OnDestroy() => Clear();
         static void Kill(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
@@ -73,8 +73,19 @@ namespace GE.Survival.Core
 
         // ---- queries ----
         // the snow top as if nothing had pressed it (the packing in the ground grid squeezed the surface down; this undoes that)
-        public float UntouchedTop(float x, float z) => Data.SurfaceHeight(x, z) + Data.PressedDepth(x, z) * SqueezePerPacked;
-        float UntouchedTopAt(int i, int j) => Data.SurfaceAt(i, j) + Data.PressedAt(i, j) * SqueezePerPacked;
+        // SNOW-SMOTHER: packed snow THROWN here was never squeezed (the grid counts all packed snow over the born crust as pressed):
+        // `lift` keeps that share per ground point and the untouched top leaves it out, so a thrown load is drawn at its own height
+        public float UntouchedTop(float x, float z)
+        {
+            if (lift.Count == 0) return Data.SurfaceHeight(x, z) + Data.PressedDepth(x, z) * SqueezePerPacked;
+            float fx = Mathf.Clamp((x - Data.Origin.x) / Data.Cell, 0f, Data.Nx - 1.001f), fz = Mathf.Clamp((z - Data.Origin.y) / Data.Cell, 0f, Data.Nz - 1.001f);
+            int i = (int)fx, j = (int)fz; float tx = fx - i, tz = fz - j;
+            float e = Mathf.Lerp(Mathf.Lerp(Squeezed(i, j), Squeezed(i + 1, j), tx), Mathf.Lerp(Squeezed(i, j + 1), Squeezed(i + 1, j + 1), tx), tz);
+            return Data.SurfaceHeight(x, z) + e;
+        }
+        float UntouchedTopAt(int i, int j) => Data.SurfaceAt(i, j) + Squeezed(i, j);
+        float Squeezed(int i, int j) { float e = Data.PressedAt(i, j) * SqueezePerPacked; return lift.Count > 0 && lift.TryGetValue(Data.Index(i, j), out var l) ? Mathf.Max(0f, e - l) : e; }
+        readonly Dictionary<int, float> lift = new Dictionary<int, float>();
         // the drawn snow top here: the ground's surface where nothing pressed, else the untouched top minus the press
         public float TopHeight(float x, float z)
         {
@@ -84,24 +95,88 @@ namespace GE.Survival.Core
             return UntouchedTop(x, z) - PressAt(Mathf.RoundToInt((x - Data.Origin.x) / Fine), Mathf.RoundToInt((z - Data.Origin.y) / Fine));
         }
         // S0-MOVE-4: how far the snow at the nearest fine point was pressed below its untouched top (0 = not trodden)
-        public float PressDepth(float x, float z) => Data == null ? 0f : PressAt(Mathf.RoundToInt((x - Data.Origin.x) / Fine), Mathf.RoundToInt((z - Data.Origin.y) / Fine));
+        // SNOW-SMOTHER: a soft rim alone is drawn, not trail (the walk reads this: the rims cost what the snow beside a track always did)
+        public float PressDepth(float x, float z) { if (Data == null) return 0f; int fi = Mathf.RoundToInt((x - Data.Origin.x) / Fine), fj = Mathf.RoundToInt((z - Data.Origin.y) / Fine); return rimOnly.Count > 0 && rimOnly.Contains(Key(fi, fj)) ? 0f : PressAt(fi, fj); }
+        readonly HashSet<long> rimOnly = new HashSet<long>();
         public float PressAt(int fi, int fj) => press.TryGetValue(Key(fi, fj), out var p) ? p : 0f;
         static long Key(int fi, int fj) => ((long)fi << 32) | (uint)fj;
 
         // ---- presses ----
-        // a round press (a body's track): every fine point within r goes down to floorY (never below the firm support)
+        // SNOW-SMOTHER (director 12-13: "footsteps on a pile must not leave knife edges"): a track's edge is a soft rim, not a wall. Past
+        // the track's radius the cut rises from its floor to the untouched top over a band of 1.5 x its depth / RimSlope (at most
+        // RimMaxM), eased at both ends (smoothstep: steepest RimSlope in the middle). Draw only, as the cut itself. 0 = the old wall.
+        public float RimSlope = 1.2f, RimMaxM = 1f;
+        // a round press (a body's track): every fine point within r goes down to floorY (never below the firm support), then the rim
         public int PressDisc(float x, float z, float r, float floorY)
         {
-            int c = Mathf.CeilToInt(r / Fine), n = 0;
+            float reach = r + (RimSlope > 0f ? RimMaxM : 0f);
+            int c = Mathf.CeilToInt(reach / Fine), n = 0;
             int ci = Mathf.RoundToInt((x - Data.Origin.x) / Fine), cj = Mathf.RoundToInt((z - Data.Origin.y) / Fine);
             for (int fj = cj - c; fj <= cj + c; fj++) for (int fi = ci - c; fi <= ci + c; fi++)
             {
-                float px = Data.Origin.x + fi * Fine, pz = Data.Origin.y + fj * Fine, dx = px - x, dz = pz - z;
-                if (dx * dx + dz * dz > r * r) continue;
-                if (PressPoint(fi, fj, px, pz, floorY)) n++;
+                float px = Data.Origin.x + fi * Fine, pz = Data.Origin.y + fj * Fine, dx = px - x, dz = pz - z, d2 = dx * dx + dz * dz;
+                if (d2 > reach * reach) continue;
+                if (d2 <= r * r) { if (PressPoint(fi, fj, px, pz, floorY)) n++; continue; }
+                if (RimSlope > 0f && PressRim(fi, fj, px, pz, floorY, Mathf.Sqrt(d2) - r)) n++;
             }
             return n;
         }
+        bool PressRim(int fi, int fj, float px, float pz, float floorY, float outM)
+        {
+            if (!Data.Contains(px, pz)) return false;
+            float top = UntouchedTop(px, pz), want = top - Mathf.Max(floorY, Data.FirmHeight(px, pz)); if (want <= 0.005f) return false;
+            float band = Mathf.Clamp(1.5f * want / RimSlope, 1.5f * Fine, RimMaxM), t = outM / band; if (t >= 1f) return false;
+            return PressPoint(fi, fj, px, pz, top - want * (1f - Mathf.SmoothStep(0f, 1f, t)), true);
+        }
+
+        // SNOW-SMOTHER: snow landed on ground points (key i << 32 | j, metres; a shovel load): the prints under it fill first. A fine
+        // point's press drops by k x the snow landed there (bilinear over its cell's points), but the drawn top never rises above the
+        // grid's own snow surface (thrown snow lands part packed, which the untouched top counts as squeezed); a print filled to it is gone.
+        readonly Dictionary<int, float> fillAt = new Dictionary<int, float>();
+        public int Fill(List<(long K, float M, float Packed)> landed, float k)
+        {
+            if (Data == null || landed == null || landed.Count == 0 || k <= 0f) return 0;
+            fillAt.Clear(); int i0 = int.MaxValue, j0 = int.MaxValue, i1 = int.MinValue, j1 = int.MinValue;
+            foreach (var kv in landed)
+            {
+                int i = (int)(kv.K >> 32), j = (int)(uint)(kv.K & 0xffffffffL); if (!Data.InRange(i, j)) continue;
+                if (kv.Packed > 0f) { int ix = Data.Index(i, j); lift[ix] = (lift.TryGetValue(ix, out var l0) ? l0 : 0f) + kv.Packed * SqueezePerPacked; MarkTiles(i, j); }
+                if (kv.M <= 0f) continue;
+                fillAt[Data.Index(i, j)] = kv.M; i0 = Mathf.Min(i0, i); j0 = Mathf.Min(j0, j); i1 = Mathf.Max(i1, i); j1 = Mathf.Max(j1, j);
+            }
+            if (fillAt.Count == 0) return 0;
+            float L(int i, int j) => Data.InRange(i, j) && fillAt.TryGetValue(Data.Index(i, j), out var v) ? v : 0f;
+            int n = 0;
+            for (int fj = Mathf.Max(0, (j0 - 1) * Div); fj <= (j1 + 1) * Div; fj++) for (int fi = Mathf.Max(0, (i0 - 1) * Div); fi <= (i1 + 1) * Div; fi++)
+            {
+                long key = Key(fi, fj); if (!press.TryGetValue(key, out var had)) continue;
+                int ci = fi / Div, cj = fj / Div; float tx = (fi - ci * Div) / (float)Div, tz = (fj - cj * Div) / (float)Div;
+                float d = Mathf.Lerp(Mathf.Lerp(L(ci, cj), L(ci + 1, cj), tx), Mathf.Lerp(L(ci, cj + 1), L(ci + 1, cj + 1), tx), tz);
+                if (d <= 0f) continue;
+                float px = Data.Origin.x + fi * Fine, pz = Data.Origin.y + fj * Fine, least = Mathf.Max(0f, UntouchedTop(px, pz) - Data.SurfaceHeight(px, pz));
+                float now = Mathf.Max(had - k * d, least); if (now <= 0.002f) { press.Remove(key); rimOnly.Remove(key); } else press[key] = now;
+                MarkTiles(ci, cj); n++;
+            }
+            // Lead 12-13: a fill must not leave a knife edge either (a filled print beside one it did not reach): round the old
+            // prints where it landed, by raising floors only, so no drawn step there is steeper than FillSlope
+            if (n > 0 && FillSlope > 0f)
+            {
+                int a0 = Mathf.Max(0, (i0 - 1) * Div), b0 = Mathf.Max(0, (j0 - 1) * Div), a1 = (i1 + 1) * Div, b1 = (j1 + 1) * Div; float most = FillSlope * Fine;
+                float Top(int fi, int fj) => UntouchedTop(Data.Origin.x + fi * Fine, Data.Origin.y + fj * Fine) - PressAt(fi, fj);
+                for (int pass = 0; pass < 4; pass++)
+                    for (int fj = b0; fj <= b1; fj++) for (int fi = a0; fi <= a1; fi++)
+                    {
+                        long key = Key(fi, fj); if (!press.TryGetValue(key, out var had)) continue;
+                        float ut = UntouchedTop(Data.Origin.x + fi * Fine, Data.Origin.y + fj * Fine), top = ut - had;
+                        float need = Mathf.Max(Mathf.Max(Top(fi + 1, fj), Top(fi - 1, fj)), Mathf.Max(Top(fi, fj + 1), Top(fi, fj - 1))) - most;
+                        if (top >= need) continue;
+                        float now = Mathf.Max(0f, ut - need); if (now <= 0.002f) { press.Remove(key); rimOnly.Remove(key); } else press[key] = now;
+                        MarkTiles(fi / Div, fj / Div);
+                    }
+            }
+            return n;
+        }
+        [System.NonSerialized] public float FillSlope = 2f; // Lead 12-13: steepest drawn step a fill leaves among old prints (rise over run)
 
         // a sole: a box `halfLength` along `forward` and `halfWidth` across, pressed to floorY (ANIM-1's footprints)
         public int PressBox(Vector3 centre, Vector3 forward, float halfLength, float halfWidth, float floorY)
@@ -120,13 +195,15 @@ namespace GE.Survival.Core
             return n;
         }
 
-        bool PressPoint(int fi, int fj, float px, float pz, float floorY)
+        bool PressPoint(int fi, int fj, float px, float pz, float floorY, bool rim = false)
         {
             if (!Data.Contains(px, pz)) return false;
             float top = UntouchedTop(px, pz), floor = Mathf.Max(floorY, Data.FirmHeight(px, pz));
             float want = top - floor; if (want <= 0.005f) return false;
             long k = Key(fi, fj);
+            if (!rim) rimOnly.Remove(k);
             if (press.TryGetValue(k, out var had) && had >= want - 0.002f) return false;
+            if (rim && !press.ContainsKey(k)) rimOnly.Add(k);
             press[k] = want;
             // S0-MOVE-4: all four corners of every ground cell the press point touches are drawn by the fine mesh from now on.
             // (S0-MOVE-3 hid the ground points within one cell, which left a far corner of some cells up: the ground's own

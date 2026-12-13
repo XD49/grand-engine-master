@@ -1,0 +1,201 @@
+using System.Collections;
+using System.Collections.Generic;
+using GE.Survival.Core;
+using GE.Survival.Fire;
+using GE.Survival.Snow;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.FireScene.EditorTools
+{
+    // SNOW-SMOTHER gate, leg 18 (director 12-13, by real keys and the real crosshair where a player would act):
+    // 18a NO SHARP SNOW: a patch of 0.5 m powder trodden by real walking (three passes), then 6 shovel loads thrown onto it; the same
+    //     6 loads onto an untrodden patch (the plain mound). Both under the OLD rules (heap laid on top, print walls) and the NEW
+    //     (soft landing, soft print rims, loads fill prints). Measured on the drawn snow top: the steepest step between 0.1 m
+    //     neighbours, the peak over the untouched top; the grid's snow volume before / after the loads.
+    // 18b FIRE BURIED BY SNOW: a campfire buried by real loads; once every hot segment is under, it is held 3 s (18b_3s: must live)
+    //     or 15 s (18b_15s: dead, wet, a match fails); the dig-out is the gate's (snow over the wood cleared at once: a fast dig-out).
+    //     A second campfire 6 m off is the control. Stills of the quench at 0 / 5 / 10 s in the 15 s case.
+    // FAIL lines go to the error count (exit 1); a leg that does not get there is STUCK (not reached).
+    public static partial class WoodFireGate
+    {
+        static bool smotherOnly;
+        public static void RunSmother() { snowOnly = true; smotherOnly = true; Run(); }
+        public static void RunSmotherAndQuit() { snowOnly = true; smotherOnly = true; RunAndQuit(); }
+
+        static void SmotherCheck(bool ok, string what) { if (ok) Log("PASS " + what); else { Log("FAIL " + what); Debug.LogError("WOODGATE FAIL " + what); } }
+
+        static IEnumerator SmotherLeg(WoodFireRig r)
+        {
+            Wind(0f); O.Snow.SetWeatherNow(WeatherKind.Calm); Wind(0f); yield return Ticks(5); yield return CalibratePitch();
+            yield return MoundLeg(r);
+            yield return QuenchLeg(r, 3f);
+            yield return QuenchLeg(r, 15f);
+            O.Snow.SetWeatherNow(WeatherKind.Calm); Wind(0f); r.Setup(); yield return Ticks(5);
+        }
+
+        // ---------------- 18a: the mound ----------------
+        struct Mound { public float Steep, Peak, PrintSteep, VolIn, Moved; }
+        static IEnumerator MoundLeg(WoodFireRig r)
+        {
+            var sh = O.Dig.Settings.shovel; var prints = O.Move ? O.Move.Prints : null;
+            if (!prints) { Log("STUCK 18a: no footprint layer in the scene"); yield break; }
+            bool soft0 = sh.softLanding; float fill0 = sh.fillPrints, rim0 = prints.RimSlope;
+            var fwd = Body.forward; fwd.y = 0f; fwd.Normalize(); var side = Vector3.Cross(Vector3.up, fwd);
+            var origin = Body.position; var res = new Dictionary<string, Mound>(); int n = 0;
+            foreach (bool newRules in new[] { false, true })
+                foreach (bool trod in new[] { true, false })
+                {
+                    sh.softLanding = newRules; sh.fillPrints = newRules ? fill0 : 0f; prints.RimSlope = newRules ? (rim0 > 0f ? rim0 : 1.2f) : 0f;
+                    string tag = $"{(newRules ? "new" : "old")}_{(trod ? "trodden" : "plain")}";
+                    var T = OnSnow(origin + side * (n == 1 ? -9f : 9f + 8f * Mathf.Max(0, n - 1)) + fwd * 1.5f); n++; // +9, -9, +17, +25 m
+                    Mound m = default; yield return OneMound(r, T, fwd, side, trod, tag, x => m = x); res[tag] = m;
+                }
+            sh.softLanding = soft0; sh.fillPrints = fill0; prints.RimSlope = rim0;
+            if (res.Count < 4) yield break;
+            var ot = res["old_trodden"]; var op = res["old_plain"]; var nt = res["new_trodden"]; var np = res["new_plain"];
+            Log($"18a old: prints alone steepest {ot.PrintSteep:0.00}; 6 loads trodden steepest {ot.Steep:0.00} peak {ot.Peak:0.00} m | plain steepest {op.Steep:0.00} peak {op.Peak:0.00} m");
+            Log($"18a new: prints alone steepest {nt.PrintSteep:0.00}; 6 loads trodden steepest {nt.Steep:0.00} peak {nt.Peak:0.00} m | plain steepest {np.Steep:0.00} peak {np.Peak:0.00} m");
+            SmotherCheck(nt.PrintSteep < ot.PrintSteep, $"18a footprint edges softer: steepest {ot.PrintSteep:0.00} -> {nt.PrintSteep:0.00}");
+            SmotherCheck(nt.Steep <= np.Steep * 1.25f + 0.1f, $"18a 6 loads on trodden snow no steeper than the plain mound: {nt.Steep:0.00} vs {np.Steep:0.00} (+25% +0.1)");
+            SmotherCheck(nt.Peak <= np.Peak + 0.03f, $"18a 6 loads on trodden snow no taller than the plain mound: {nt.Peak:0.00} vs {np.Peak:0.00} m (+3 cm)");
+            SmotherCheck(nt.Steep < ot.Steep, $"18a trodden mound softer than the old rules: steepest {ot.Steep:0.00} -> {nt.Steep:0.00}");
+            // Lead 12-13: a mound, not a slump: about 1.2-1.5 m tall, steepest about 2.0-2.5 (no knife edges)
+            SmotherCheck(nt.Peak >= 1.1f && nt.Peak <= 1.6f, $"18a 6 loads on trodden snow make a mound ~1.2-1.5 m tall: {nt.Peak:0.00} m (old {ot.Peak:0.00})");
+            SmotherCheck(nt.Steep >= 1.5f && nt.Steep <= 2.6f, $"18a its steepest step ~2.0-2.5 (no slump, no knife edge): {nt.Steep:0.00} (old {ot.Steep:0.00})");
+            foreach (var kv in res) SmotherCheck(Mathf.Abs(kv.Value.VolIn) <= 0.002f + 0.005f * kv.Value.Moved, $"18a {kv.Key}: snow volume kept: {kv.Value.VolIn * 1000f:+0.0;-0.0} l change over {kv.Value.Moved:0.000} m3 moved");
+        }
+
+        static IEnumerator OneMound(WoodFireRig r, Vector3 T, Vector3 fwd, Vector3 side, bool trod, string tag, System.Action<Mound> done)
+        {
+            var dig = O.Dig; var prints = O.Move.Prints; var m = new Mound();
+            ResetSnow(O.Snow.Field, T, 7f, 0.5f); yield return Ticks(3);
+            var stand = OnSnow(T - fwd * 2.4f); yield return Walk(stand + fwd * 0f, 0.3f, 30f);
+            float baseTop = prints.TopHeight(T.x, T.z);
+            if (trod)
+            {
+                // three passes across the patch along the throw line, the middle one twice
+                foreach (float o in new[] { -0.35f, 0f, 0.35f, 0f })
+                {
+                    yield return Walk(OnSnow(T - fwd * 1.3f + side * o), 0.25f, 15f);
+                    yield return Walk(OnSnow(T + fwd * 1.3f + side * o), 0.25f, 15f);
+                }
+                yield return Walk(stand, 0.3f, 30f);
+            }
+            m.PrintSteep = Measure(prints, T, baseTop, out _);
+            float vol0 = Volume(T, 7f), moved0 = dig.SnowMoved;
+            yield return Tap(Key.Digit1); if (dig.Tool.ToString() != "Shovel") Log($"STUCK 18a key 1: tool {dig.Tool}");
+            for (int k = 0; k < 6; k++)
+            {
+                var from = stand - fwd * (1.0f + (k / 3) * 1.3f) + side * (((k % 3) - 1) * 1.3f); // six fresh spots 1.3 m apart (a big scoop is 1.2 m wide)
+                float load = 0f; string how = ""; yield return Load(from, T, (l, h) => { load = l; how = h; });
+                if (load <= 0.005f) Log($"STUCK 18a {tag} load {k + 1}: nothing on the blade ({how})");
+                var lp = dig.LastPlan != null ? dig.LastPlan.PileAt - Xz(T) : Vector2.zero; Log($"18a {tag} load {k + 1}: {load:0.00} m3 landed {Vector2.Dot(lp, Xz(fwd)):+0.00;-0.00} m fwd {Vector2.Dot(lp, Xz(side)):+0.00;-0.00} m side of the target");
+            }
+            yield return Ticks(10);
+            m.Moved = dig.SnowMoved - moved0; m.VolIn = Volume(T, 7f) - vol0;
+            m.Steep = Measure(prints, T, baseTop, out m.Peak);
+            Log($"18a {tag}: prints alone steepest {m.PrintSteep:0.00}; after 6 loads ({m.Moved:0.000} m3) steepest {m.Steep:0.00}, peak {m.Peak:0.00} m over the untouched top; prints filled {dig.PrintsFilled}");
+            AimStep(T + Vector3.up * 0.2f, 6f); yield return Ticks(6);
+            if (tag.EndsWith("trodden")) yield return Shot($"18_mound_{tag}", $"6 loads on trodden snow, {(tag.StartsWith("new") ? "NEW soft rules" : "OLD rules")}");
+            done(m);
+        }
+        // the drawn snow top within 1.3 m of T on a 0.1 m lattice: the steepest step between neighbours (rise over run), and the peak
+        static float Measure(SnowPrints p, Vector3 T, float baseTop, out float peak)
+        {
+            const float h = 0.1f; const int N = 13; float steep = 0f; peak = -9f; var top = new float[2 * N + 1, 2 * N + 1];
+            for (int a = -N; a <= N; a++) for (int b = -N; b <= N; b++) { top[a + N, b + N] = p.TopHeight(T.x + a * h, T.z + b * h); peak = Mathf.Max(peak, top[a + N, b + N] - baseTop); }
+            Vector2 wa = default, wb = default;
+            for (int a = 0; a < 2 * N; a++) for (int b = 0; b < 2 * N; b++)
+            {
+                float s1 = Mathf.Abs(top[a + 1, b] - top[a, b]) / h, s2 = Mathf.Abs(top[a, b + 1] - top[a, b]) / h;
+                if (s1 > steep) { steep = s1; wa = new Vector2(a - N, b - N) * h; wb = new Vector2(a + 1 - N, b - N) * h; }
+                if (s2 > steep) { steep = s2; wa = new Vector2(a - N, b - N) * h; wb = new Vector2(a - N, b + 1 - N) * h; }
+            }
+            string Pt(Vector2 o) { float x = T.x + o.x, z = T.z + o.y; var d = p.Data; d.Nearest(x, z, out int i, out int j); return $"({o.x:+0.0;-0.0},{o.y:+0.0;-0.0}) top {p.TopHeight(x, z) - baseTop:0.00} surf {d.SurfaceHeight(x, z) - baseTop:0.00} untouched {p.UntouchedTop(x, z) - baseTop:0.00} press {p.PressDepth(x, z):0.00} hidden {p.IsHidden(i, j)} packed {d.PressedAt(i, j):0.00}"; }
+            Log($"18a steepest at {Pt(wa)} | {Pt(wb)}");
+            return steep;
+        }
+        static float Volume(Vector3 at, float rad)
+        {
+            var d = O.Snow.Field.Data; d.Nearest(at.x - rad, at.z - rad, out int i0, out int j0); d.Nearest(at.x + rad, at.z + rad, out int i1, out int j1); double v = 0;
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) { var q = d.PointAt(i, j); if (Vector2.Distance(Xz(q), Xz(at)) <= rad) v += d.SnowAt(i, j); }
+            return (float)(v * d.Cell * d.Cell);
+        }
+
+        // ---------------- 18b: the quench ----------------
+        static float KwOf(List<WoodPiece> ps, WoodFireRig r) { float k = 0f; foreach (var p in ps) if (r.W.Pieces.Contains(p)) foreach (var s in p.S) k += s.Kw; return k; }
+        static bool AllUnder(List<WoodPiece> ps, out float qMin, out float qMax)
+        {
+            qMin = 1f; qMax = 0f; bool any = false;
+            foreach (var p in ps) foreach (var s in p.S) { if (s.S != SegState.Burning && s.S != SegState.Ember && s.Quench <= 0f) continue; any = true; qMin = Mathf.Min(qMin, s.Quench); qMax = Mathf.Max(qMax, s.Quench); }
+            return any && qMin > 0f;
+        }
+        static string Segs(List<WoodPiece> ps) { int b = 0, e = 0, c = 0; float q = 0f; int n = 0; foreach (var p in ps) foreach (var s in p.S) { if (s.S == SegState.Burning) b++; else if (s.S == SegState.Ember) e++; else if (s.S == SegState.Cold) c++; q += s.Quench; n++; } return $"{b} burning, {e} ember, {c} cold, quench mean {(n > 0 ? q / n : 0f):0.00}"; }
+        static float Seen(WoodFireRig r, Vector3 at) { float v = 1f, best = 9f; foreach (var g in r.W.Groups) { if (g.Held) continue; float d = Vector2.Distance(Xz(g.At), Xz(at)); if (d < 1.2f && d < best) { best = d; v = WoodFlames.Visible(r.W, g); } } return best < 9f ? v : 0f; }
+
+        static IEnumerator QuenchLeg(WoodFireRig r, float holdS)
+        {
+            string tag = $"18b_{holdS:0}s"; var dig = O.Dig;
+            r.Setup(); yield return Ticks(10); Wind(0f);
+            r.W.Pieces.RemoveAll(p => !p.Held && Vector2.Distance(Xz(p.Mid), Xz(r.CampAt)) < 1.3f);
+            var fwd = Body.forward; fwd.y = 0f; fwd.Normalize(); var side = Vector3.Cross(Vector3.up, fwd);
+            var at = Body.position + fwd * 2.2f; var ctrlAt = at + side * 6f; ResetSnow(O.Snow.Field, at, 6f, 0.3f); ResetSnow(O.Snow.Field, ctrlAt, 2f, 0.3f); yield return Ticks(3);
+            at.y = Surf(at); ctrlAt.y = Surf(ctrlAt); var mine = BuildFire(r, at, "campfire"); var ctrl = BuildFire(r, ctrlAt, "campfire");
+            Time.captureDeltaTime = 0.2f; float till = r.SceneS + 40f; while (r.SceneS < till) yield return Ticks(1); Time.captureDeltaTime = 1f / 30f;
+            Log($"{tag} before: mine {KwOf(mine, r):0.0} kW, control {KwOf(ctrl, r):0.0} kW | {Segs(mine)} | {SnowOn(r, mine, at)}");
+            yield return Tap(Key.Digit1); if (dig.Tool.ToString() != "Shovel") Log($"STUCK {tag} key 1: tool {dig.Tool}");
+            int loads = 0; float qMin = 0f, qMax = 0f, t0 = -1f;
+            for (int k = 0; k < 16 && t0 < 0f; k++)
+            {
+                var sc = at - fwd * 1.6f + side * (((k % 5) - 2) * 0.55f) - fwd * ((k / 5) * 0.5f) + side * 1.6f * ((k / 5) % 2 == 0 ? 1f : -1f);
+                float load = 0f; string how = ""; yield return Load(sc, at, (l, h) => { load = l; how = h; }); loads++;
+                if (AllUnder(mine, out qMin, out qMax)) t0 = r.SceneS;
+                Log($"{tag} load {loads}: {load:0.00} m3 ({how}); {SnowOn(r, mine, at)} | {Segs(mine)}");
+            }
+            if (t0 < 0f) { Log($"STUCK {tag}: the fire was not buried in {loads} loads"); yield break; }
+            float seen0 = Seen(r, at);
+            Log($"{tag}: all hot wood under the snow after {loads} loads; quench already {qMin:0.00}..{qMax:0.00} (loads land over ~3 s each); glow seen {seen0:P0}, flames {Flames(mine)}");
+            SmotherCheck(Flames(mine) == 0 && seen0 <= 0.15f, $"{tag} buried: no flame, the glow at most 15% (only what is not fully buried shows, by its share): flames {Flames(mine)}, glow seen {seen0:P0}");
+            // hold the buried fire holdS seconds, looking at it; 15 s case: stills and readings at 0 / 5 / 10 s
+            if (holdS > 10f) Plan("18_quench", "quench under the snow", t0, 0f, 5f, 10f);
+            var marks = new List<float> { 0f, 5f, 10f }; Time.captureDeltaTime = 1f / 30f;
+            while (r.SceneS < t0 + holdS || armed != null || still != null)
+            {
+                AimStep(OnSnow(at) + Vector3.up * 0.3f, 2f); yield return Ticks(1);
+                if (marks.Count > 0 && r.SceneS >= t0 + marks[0])
+                {
+                    var q = r.Quench; Log($"{tag} +{marks[0]:0} s: steam/hiss {(q ? q.Strength : 0f):0.00} at {(q ? q.Spots : 0)} spots | {Segs(mine)} | glow seen {Seen(r, at):P0}"); marks.RemoveAt(0);
+                }
+            }
+            AllUnder(mine, out qMin, out qMax);
+            DigOut(mine, at); yield return Ticks(3);
+            Log($"{tag}: dug out at {r.SceneS - t0:0.0} s buried: {SnowOn(r, mine, at)} | {Segs(mine)} | wet {WaterShare(mine):P0}");
+            float kw30 = 0f, ck30 = 0f; Time.captureDeltaTime = 0.2f; till = r.SceneS + 60f;
+            float kw10 = 0f, ck10 = 0f; while (r.SceneS < till) { yield return Ticks(1); if (kw10 == 0f && r.SceneS >= till - 50f) { kw10 = KwOf(mine, r); ck10 = KwOf(ctrl, r); } if (kw30 == 0f && r.SceneS >= till - 30f) { kw30 = KwOf(mine, r); ck30 = KwOf(ctrl, r); } }
+            Time.captureDeltaTime = 1f / 30f;
+            Log($"{tag} +10 s: mine {kw10:0.0} kW, control {ck10:0.0} kW; +30 s: mine {kw30:0.0} kW, control {ck30:0.0} kW; +60 s: mine {KwOf(mine, r):0.0} kW, control {KwOf(ctrl, r):0.0} kW | {Segs(mine)} | flames {Flames(mine)} | wet {WaterShare(mine):P0} vs control {WaterShare(ctrl):P0}");
+            if (holdS < 10f)
+            {
+                SmotherCheck(HotOf(mine, r), $"{tag}: dug out after {holdS:0} s it lives ({(Flames(mine) > 0 ? "burning again" : "glowing")})");
+                SmotherCheck(kw10 < ck10, $"{tag}: weaker than the control 10 s after ({kw10:0.0} vs {ck10:0.0} kW; it dries and grows back)");
+            }
+            else
+            {
+                SmotherCheck(!HotOf(mine, r), $"{tag}: dug out after {holdS:0} s it stays out");
+                SmotherCheck(WaterShare(mine) >= 0.35f, $"{tag}: the wood is wet ({WaterShare(mine):P0}, a match fails from 35%)");
+            }
+        }
+        // the gate's fast dig-out: every grid point within 1.1 m is cleared to the bare ground (as if shovelled off; the wood settles)
+        static void DigOut(List<WoodPiece> ps, Vector3 at)
+        {
+            var d = O.Snow.Field.Data; const float rad = 1.1f; d.Nearest(at.x - rad, at.z - rad, out int i0, out int j0); d.Nearest(at.x + rad, at.z + rad, out int i1, out int j1);
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
+            {
+                var q = d.PointAt(i, j); if (Vector2.Distance(Xz(q), Xz(at)) > rad) continue;
+                if (d.SnowAt(i, j) > 0f) d.SetSnow(i, j, 0f, 0f);
+            }
+            d.MarkSnowChanged(i0, j0, i1, j1);
+        }
+    }
+}

@@ -12,9 +12,26 @@ namespace GE.Survival.FireScene
         // (the heat it takes from other pieces), never yellow-white; by day the glow is turned down so the wood still reads as wood.
         // Embers a deeper red that breathes with their heat. col comes in as the rig's wood/char/ash colour (charred when burning).
         static readonly Color Burning = new Color(1f, 0.3f, 0.06f), EmberC = new Color(0.85f, 0.13f, 0.025f), Heating = new Color(0.8f, 0.2f, 0.03f);
+        // SNOW-SMOTHER (director 12-13: "the glow shone through the snow"): the share of a segment under the snow shows no glow
+        public static float Hidden(in WoodSeg s) => s.Buried ? 1f : Mathf.Clamp01(s.Cover);
+        // the share of a fire's output that is not under the snow (its glow and light are scaled by it; 0 = all buried: no view)
+        public static float Visible(WoodFire w, WoodGroup g)
+        {
+            float all = 0f, seen = 0f;
+            foreach (var p in w.Pieces)
+            {
+                if (p.Held != g.Held) continue;
+                foreach (var s in p.S)
+                {
+                    if (s.Kw <= 0f) continue; var d = s.At - g.At; if (new Vector2(d.x, d.z).magnitude > g.Radius + 0.3f || Mathf.Abs(d.y) > 1.5f) continue;
+                    all += s.Kw; seen += s.Kw * (1f - Hidden(s));
+                }
+            }
+            return all > 0f ? seen / all : 1f;
+        }
         public static Color Glow(in WoodSeg s, float flick, ref Color col)
         {
-            float day = Mathf.Lerp(1f, 0.5f, FireView.Dayness());
+            float day = Mathf.Lerp(1f, 0.5f, FireView.Dayness()) * (1f - Hidden(s));
             switch (s.S)
             {
                 case SegState.Burning: { float touch = Mathf.Clamp01(s.QOther / 1.5f); col *= 0.6f; return Burning * (0.22f + 0.55f * touch) * flick * day; }

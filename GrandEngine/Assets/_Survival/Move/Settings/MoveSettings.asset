@@ -50,12 +50,12 @@ MonoBehaviour:
     ploughEffort: 1.2
     footprintRead: 1
   slope:
-    toblerK: 3.5
+    toblerK: 2
     downBonus: 0.15
     upEffortPerGrade: 5
     downEffort: 0.8
-    scrambleFromDeg: 32
-    scrambleSpeed: 0.14
+    scrambleFromDeg: 35
+    scrambleSpeed: 0.25
     scrambleEffortMul: 1.8
     slideSnowDeg: 33
     slideRubbleDeg: 30
@@ -139,11 +139,11 @@ MonoBehaviour:
     name: player
     leg: 0.85
     walkSpeed: 1.5
-    sprintSpeed: 4
+    sprintSpeed: 3
     canSprint: 1
     height: 1.8
     radius: 0.35
-    refuseUpDeg: 38
+    refuseUpDeg: 42
     slopeLossMul: 1
     trackShare: 1.25
     usesStamina: 1

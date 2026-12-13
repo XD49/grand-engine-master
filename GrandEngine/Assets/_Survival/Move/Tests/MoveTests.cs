@@ -158,8 +158,8 @@ namespace GE.Survival.Move.Tests
 #if UNITY_EDITOR
             var asset = UnityEditor.AssetDatabase.LoadAssetAtPath<MoveSettings>("Assets/_Survival/Move/Settings/MoveSettings.asset");
             Assert.IsNotNull(asset);
-            Assert.AreEqual(0f, asset.stamina.drain, 1e-6f); Assert.AreEqual(0.3f, asset.stamina.drainPerMetre, 1e-6f); Assert.AreEqual(5f, asset.slope.upEffortPerGrade, 1e-6f); Assert.AreEqual(32f, asset.slope.scrambleFromDeg, 1e-6f); Assert.AreEqual(1.8f, asset.slope.scrambleEffortMul, 1e-6f);
-            Assert.IsTrue(asset.sinkIntoLooseSnow); Assert.AreEqual(1.5f, asset.player.walkSpeed, 1e-6f); Assert.AreEqual(4f, asset.player.sprintSpeed, 1e-6f);
+            Assert.AreEqual(0f, asset.stamina.drain, 1e-6f); Assert.AreEqual(0.3f, asset.stamina.drainPerMetre, 1e-6f); Assert.AreEqual(5f, asset.slope.upEffortPerGrade, 1e-6f); Assert.AreEqual(35f, asset.slope.scrambleFromDeg, 1e-6f); Assert.AreEqual(0.25f, asset.slope.scrambleSpeed, 1e-6f); Assert.AreEqual(2f, asset.slope.toblerK, 1e-6f); Assert.AreEqual(42f, asset.player.refuseUpDeg, 1e-6f); Assert.AreEqual(1.8f, asset.slope.scrambleEffortMul, 1e-6f);
+            Assert.IsTrue(asset.sinkIntoLooseSnow); Assert.AreEqual(1.5f, asset.player.walkSpeed, 1e-6f); Assert.AreEqual(3f, asset.player.sprintSpeed, 1e-6f); // CUT-1b director 12-13: softer climb, run 3 m/s
 #endif
         }
 

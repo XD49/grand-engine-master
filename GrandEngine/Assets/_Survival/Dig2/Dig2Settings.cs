@@ -10,7 +10,8 @@ namespace GE.Survival.Dig2
     //  C: the 0.5 m grid for the land + a fine edit layer (FineGround) that exists only where the ground was edited.
     public enum GroundOption { A = 0, B = 1, C = 2 }
 
-    public enum Dig2Tool { Shovel = 0, Pick = 1, Raise = 2, Level = 3 }
+    // CUT-1: Axe (key 5) swings like the pick but never digs: each strike goes to Dig2Rig.AxeHit (the wood scene answers it)
+    public enum Dig2Tool { Shovel = 0, Pick = 1, Raise = 2, Level = 3, Axe = 4 }
 
     // Every tunable of the S0-DIG-2 test. Change it in the Inspector while playing: the rig reads it every frame.
     [CreateAssetMenu(menuName = "Survival/Dig2 Settings", fileName = "Dig2Settings")]
@@ -79,6 +80,12 @@ namespace GE.Survival.Dig2
         [Tooltip("Radius of the heap one scoop makes, m")] public float pileRadius = 0.55f;
         [Tooltip("SHOVEL-FIX: share of a thrown load that lands packed (firm, it bears the walker; slower to dig out). Only on a snow field that knows packed from loose (the one grid); 0 = all loose as before")] [Range(0f, 1f)] public float thrownPacked = 0.5f;
         [Tooltip("SHOVEL-PRESS (director 12-12): a thrown load presses the powder under its footprint into packed snow (shape.levelPackKeep of its depth; most under the heap's middle). Only on the one grid; off = the heap sits on the powder. OFF (Lead 12-12): it lowers the heap and slows the smother; the director decides whether it goes")] public bool pressUnder = false;
+        [Header("SNOW-SMOTHER (director 12-13): no sharp snow")]
+        [Tooltip("A thrown load fills the lowest points under it first, up to a round cap (on flat snow: the old heap), so loads thrown on a heap make a soft mound, never taller spikes. Off = the old heap laid on whatever is there")] public bool softLanding = true;
+        [Tooltip("Where a load lands, this share of a quarter of the height step between neighbouring points is evened out, twice (loose snow, the landing disc and one ring round it); 0 = none")] [Range(0f, 1f)] public float landSmooth = 0f;
+        [Tooltip("Lead 12-13: where a load lands, a point standing more than this over the mean of its four neighbours is rounded (spikes and ridges only; slopes stay, so the mound grows tall), m; 0 = off")] public float landRound = 0.3f;
+        [Tooltip("Lead 12-13: how curved the cap a load fills up to is, x the plain heap of that load (1 = fills the whole landing disc level: a flat, wide mound; 4 = it sits on the top: a tall round mound)")] [Range(1f, 8f)] public float landCap = 6f;
+        [Tooltip("Old footprints under a load fill first: their drawn depth drops by this x the snow that landed there (it runs off their rims into them)")] public float fillPrints = 2f;
         [Header("S0-DIG-3: press = scoop, release = throw")]
         [Tooltip("The throw lands at the crosshair, at most this far from the body (flat distance), m")] public float throwMaxDistance = 3f;
         [Tooltip("The throw takes this long after the release, s")] public float throwTime = 0.22f;
@@ -133,6 +140,9 @@ namespace GE.Survival.Dig2
         [Tooltip("Lift the pick over the shoulder, s")] public float pickWindUp = 1.0f;
         [Tooltip("The fall into the ground, s")] public float pickStrike = 0.08f;
         [Tooltip("Pull it out and get ready, s (wind-up + strike + recover = one swing, about 1.2-1.5 s)")] public float pickRecover = 0.34f;
+        [Tooltip("CUT-1: the axe (tool 5): lift, s (one swing about 1 s: a 40 cm tree's ~180 swings is about 3 min)")] public float axeWindUp = 0.62f;
+        [Tooltip("CUT-1: the axe's fall into the wood, s")] public float axeStrike = 0.08f;
+        [Tooltip("CUT-1: pull it free and get ready, s")] public float axeRecover = 0.3f;
         [Tooltip("Hit-stop at the impact (the world freezes), real s")] public float hitStop = 0.07f;
         [Tooltip("Camera nudge at the impact, m")] public float pickNudge = 0.09f;
         public float nudgeTime = 0.2f;

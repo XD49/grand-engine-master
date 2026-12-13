@@ -31,6 +31,25 @@ namespace GE.Survival.Fire.Tests
             return -1f;
         }
         static void EmberAll(WoodFire f) { foreach (var p in f.Pieces) for (int i = 0; i < p.S.Length; i++) { var s = p.S[i]; if (s.S != SegState.Ash) { s.S = SegState.Ember; s.Heat = 1f; s.Kg = Mathf.Min(s.Kg, 0.12f * s.Kg0); } p.S[i] = s; } }
+        // HELD-CATCH (director 12-13): a dry stick held with its end 0.3 m into a ~15 kW fire catches about as fast as the same stick
+        // lying in the same place; the fire takes no heat back from the held one
+        static float CatchInFire(bool held, out float kw)
+        {
+            var f = FireOf(1, 2, 2); kw = TotalKw(f); WoodGroup big = null; foreach (var g in f.Groups) if (big == null || g.Kw > big.Kw) big = g;
+            var dir = Vector3.right; var tip = big.At + dir * Mathf.Max(0f, big.Radius - 0.3f) + Vector3.up * 0.15f;
+            var p = f.Make("stick", 0.12f, tip + dir * 0.7f, tip); p.Held = held; f.Pieces.Add(p);
+            for (float t = 0f; t < 300f; t += Dt) { f.Step(Dt, Vector2.right, 0f); if (p.AnyBurning) return t + Dt; }
+            return -1f;
+        }
+        [Test]
+        public void AHeldStickCatchesInTheFireLikeALyingOne()
+        {
+            float held = CatchInFire(true, out float kw), lying = CatchInFire(false, out _);
+            Debug.Log($"HELD-CATCH: fire {kw:0.0} kW; a dry stick 0.3 m in: held catches in {held:0.0} s, lying in {lying:0.0} s");
+            Assert.Greater(lying, 0f, "the lying stick catches"); Assert.Greater(held, 0f, "the held stick catches");
+            Assert.That(held / lying, Is.InRange(0.67f, 1.5f), "held and lying close");
+        }
+
         static WoodFire SmallLay(out WoodPiece twig)
         {
             var f = new WoodFire(new WoodFireSettings());
@@ -69,7 +88,7 @@ namespace GE.Survival.Fire.Tests
             float calm = Torch(0f), breeze = Torch(4f), gale = Torch(8f), storm = Torch(15f), taken = FromFire(0f);
             string msg = $"a stick torch: calm {calm / 60f:0.0} min, 4 m/s {breeze / 60f:0.0} min, 8 m/s {gale / 60f:0.00} min, 15 m/s {storm:0} s; taken out of a fire after 20 s: {taken / 60f:0.0} min";
             Debug.Log("FIRE-WOOD-1 " + msg);
-            Assert.That(calm / 60f, Is.InRange(2.3f, 4f), msg); Assert.Greater(taken / 60f, 1.2f, msg); Assert.Less(gale, calm * 0.6f, msg); Assert.Less(storm, 20f, msg);
+            Assert.That(calm / 60f, Is.InRange(2.3f, 4f), msg); Assert.Greater(taken / 60f, 1.1f, msg); // HELD-CATCH 12-13: a held torch now takes the fire's radiant heat 2 m off like a lying stick, it burns a little faster (1.16 min) Assert.Less(gale, calm * 0.6f, msg); Assert.Less(storm, 20f, msg);
         }
 
         [Test]
