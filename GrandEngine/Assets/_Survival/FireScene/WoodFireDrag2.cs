@@ -15,7 +15,8 @@ namespace GE.Survival.FireScene
         public bool DragOnly(WoodPiece p) => p != null && (p.Kg + p.S[0].Water * p.S.Length > handsMaxKg || p.Len > ArmfulSettings.Live.dragFromLenM);
         public float DragPullNow { get; private set; }
         public float DragShareNow { get; private set; } = 1f;
-        SnowPrints dragPrints; Vector3 lastGroove; bool grooveSet;
+        [System.NonSerialized] public int GrooveCalls, GroovePresses; [System.NonSerialized] public string GrooveWhy = "-"; [System.NonSerialized] public Vector3 GrooveAt; [System.NonSerialized] public float GrooveDeepest;
+        SnowPrints dragPrints; ColdMannequin dragFeet; Vector3 lastGroove; bool grooveSet;
 
         void DragFeel()
         {
@@ -38,14 +39,20 @@ namespace GE.Survival.FireScene
         // the end on the ground ploughs a groove as wide as the wood, a few cm deep (never deeper than the loose snow there)
         void Groove(WoodPiece p, Vector3 far)
         {
-            if (!dragPrints) dragPrints = one.Valley.GetComponent<SnowPrints>(); if (!dragPrints || dragPrints.Data == null) return;
+            GrooveCalls++; GrooveWhy = "no prints layer or under 5 cm moved";
+            if (!dragPrints) dragPrints = one.Move && one.Move.Prints ? one.Move.Prints : one.Valley.GetComponent<SnowPrints>(); if (!dragPrints || dragPrints.Data == null) return;
             var grip = dragByA ? p.A : p.B; var along = far - grip; along.y = 0f; if (along.sqrMagnitude < 1e-4f) return; along.Normalize();
             if (grooveSet && (far - lastGroove).sqrMagnitude < 0.0025f) return;
             lastGroove = far; grooveSet = true;
             float r = VisR(p), seg = Mathf.Min(1f, p.Len * 0.3f); var c = far - along * (seg * 0.5f);
-            float depth = Mathf.Min(Mathf.Max(0.02f, r), 0.08f, bound != null ? bound.LooseDepth(c.x, c.z) : 0.08f);
+            // the loose snow as the feet read it (the fine layer's top over the sole), else the ground's own loose depth
+            if (!dragFeet) dragFeet = FindAnyObjectByType<ColdMannequin>();
+            float top = dragPrints.UntouchedTop(c.x, c.z);
+            float loose = dragFeet && dragFeet.Rig && dragFeet.Rig.Body ? Mathf.Max(0f, top - dragFeet.Rig.Body.SoleY(c.x, c.z)) : bound != null ? bound.LooseDepth(c.x, c.z) : 0.08f;
+            float depth = Mathf.Min(Mathf.Max(0.02f, r), 0.08f, loose);
+            GrooveWhy = $"loose {loose * 100f:0.0} cm, depth {depth * 100f:0.0} cm, top {top:0.00}, feet {(dragFeet ? "yes" : "no")}";
             if (depth <= 0.005f) return;
-            dragPrints.PressBox(c, along, seg * 0.5f, Mathf.Max(0.05f, r), dragPrints.UntouchedTop(c.x, c.z) - depth);
+            if (dragPrints.PressBox(c, along, seg * 0.5f, Mathf.Max(0.05f, r), top - depth) > 0) { GroovePresses++; GrooveAt = c; GrooveDeepest = Mathf.Max(GrooveDeepest, depth); }
         }
     }
 }
