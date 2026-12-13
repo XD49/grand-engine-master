@@ -400,8 +400,11 @@ namespace GE.Survival.Anim
         void OnPlant(Vector3 ankle, Vector3 toe)
         {
             if (!Settings.layers.snow || !Settings.snow.pressPrints || Press == null) return;
-            if (SnowSink(ankle.x, ankle.z) > 0.02f) Press(ankle, toe);
+            if (SnowSink(ankle.x, ankle.z) > PrintMinLooseM) Press(ankle, toe);
         }
+        // the least loose snow a landing foot prints in, m (Lead 12-13: Night1 sets 1 cm so every step prints in a thin fresh layer;
+        // the 2 cm that slows the body is elsewhere and stays)
+        [System.NonSerialized] public float PrintMinLooseM = 0.02f;
 
         // the sole's turn: the clip's, tilted to the ground while the foot is down (in snow the sole sits in a flat print)
         Quaternion SoleRot(Vector3 animated, Quaternion animRot, float swing, out float weight)

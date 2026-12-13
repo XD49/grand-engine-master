@@ -116,6 +116,7 @@ namespace GE.Survival.FireScene
             {
                 var cm = FindAnyObjectByType<ColdMannequin>(); if (cm) cm.FootPrints = true;
                 if (one.Move && one.Move.PlayerBody) one.Move.PlayerBody.FootPrintsOnly = true;
+                if (cm && cm.Rig && cm.Rig.Body) cm.Rig.Body.PrintMinLooseM = settings.printMinLooseM;
             }
         }
         // Lead 12-13: a thin fresh loose layer over the crust (the falling snow's), from the melt ring out, so the feet print from

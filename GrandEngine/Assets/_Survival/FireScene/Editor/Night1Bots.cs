@@ -25,7 +25,7 @@ namespace GE.Survival.FireScene.EditorTools
         {
             if (EditorApplication.isPlaying) { Debug.LogError("NIGHT1GATE: stop Play first"); return; }
             running = true; errors = 0; fails = 0; ended = null; results.Clear(); still = null;
-            System.IO.Directory.CreateDirectory(Dir);
+            System.IO.Directory.CreateDirectory(Dir); StartFrames();
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(NightSceneTools.ScenePath);
             limitS = 3300; jobs.Clear(); jobs.Push(Bots()); t0 = EditorApplication.timeSinceStartup;

@@ -62,9 +62,22 @@ namespace GE.Survival.FireScene.EditorTools
         }
         static IEnumerator Frames(int n) { int f = Time.frameCount + n; while (Time.frameCount < f) yield return null; }
         static IEnumerator Shot(string name) { yield return Frames(4); float ts = Time.timeScale; Time.timeScale = 0f; still = name; while (still != null) yield return null; Time.timeScale = ts; Log($"still {name}"); }
+        static int frameEvery, frameN, clipN;
+        static void StartFrames()
+        {
+            int.TryParse(System.Environment.GetEnvironmentVariable("NIGHT1_FRAMES") ?? "0", out frameEvery); frameN = 0; clipN = 0;
+            if (frameEvery > 0) System.IO.Directory.CreateDirectory("Logs/night1_frames");
+        }
         static void EndOfFrame()
         {
-            if (!running || still == null || !Application.isPlaying) return;
+            if (!running || !Application.isPlaying) return;
+            // the report-3 clip (NIGHT1_FRAMES=n): every n-th frame as a jpg to Logs/night1_frames/, encoded outside (Blender)
+            if (still == null && frameEvery > 0 && frameN++ % frameEvery == 0)
+            {
+                var f = ScreenCapture.CaptureScreenshotAsTexture(); if (!f) return;
+                System.IO.File.WriteAllBytes($"Logs/night1_frames/f{clipN++:000000}.jpg", f.EncodeToJPG(80)); Object.DestroyImmediate(f); return;
+            }
+            if (still == null) return;
             var shot = ScreenCapture.CaptureScreenshotAsTexture(); if (!shot) return;
             System.IO.File.WriteAllBytes(Dir + still + ".png", shot.EncodeToPNG()); Object.DestroyImmediate(shot); still = null;
         }

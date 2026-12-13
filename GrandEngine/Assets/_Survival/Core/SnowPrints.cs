@@ -99,6 +99,15 @@ namespace GE.Survival.Core
             return Vector3.Slerp(n, wide, GroundChunks.EdgeBlend);
         }
         float UntouchedTopAt(int i, int j) => Data.SurfaceAt(i, j) + Squeezed(i, j);
+        // HARD-1 (Lead 12-13): the packed look at a grid point as the snow was before the body packed it (its loose plus what the walk
+        // squeezed out of it). In a thin fresh layer the body's packing took all the loose snow, so the chunks' own share read 'packed
+        // crust' on every point under the walk and the fine mesh blended it into a metre-wide dark smear along the line; now only the
+        // prints themselves (the press term) show as packed.
+        float PackedLookAt(int i, int j)
+        {
+            if (!Data.InRange(i, j) || Data.PackedAt(i, j) <= 0.005f) return 0f;
+            return 1f - Mathf.Clamp01((Data.LooseAt(i, j) + Squeezed(i, j)) / GroundChunks.LooseHidesPacked);
+        }
         float Squeezed(int i, int j) { float e = Data.PressedAt(i, j) * SqueezePerPacked; return lift.Count > 0 && lift.TryGetValue(Data.Index(i, j), out var l) ? Mathf.Max(0f, e - l) : e; }
         readonly Dictionary<int, float> lift = new Dictionary<int, float>();
         // the drawn snow top here: the ground's surface where nothing pressed, else the untouched top minus the press
@@ -370,8 +379,8 @@ namespace GE.Survival.Core
                     g01 = GroundChunks.GroundColourAt(Data, look, ci, cj + 1); g11 = GroundChunks.GroundColourAt(Data, look, ci + 1, cj + 1);
                     c00 = GroundChunks.CoverAt(Data, look, ci, cj); c10 = GroundChunks.CoverAt(Data, look, ci + 1, cj);
                     c01 = GroundChunks.CoverAt(Data, look, ci, cj + 1); c11 = GroundChunks.CoverAt(Data, look, ci + 1, cj + 1);
-                    k00 = GroundChunks.PackedTopAt(Data, ci, cj); k10 = GroundChunks.PackedTopAt(Data, ci + 1, cj);
-                    k01 = GroundChunks.PackedTopAt(Data, ci, cj + 1); k11 = GroundChunks.PackedTopAt(Data, ci + 1, cj + 1);
+                    k00 = PackedLookAt(ci, cj); k10 = PackedLookAt(ci + 1, cj);
+                    k01 = PackedLookAt(ci, cj + 1); k11 = PackedLookAt(ci + 1, cj + 1);
                 }
                 Color baseCol = look != null ? GroundChunks.ToLinear(GroundChunks.ColourAt(Data, look, ci, cj)) : snow;
                 for (int sj = 0; sj <= Div; sj++) for (int si = 0; si <= Div; si++)

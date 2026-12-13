@@ -79,13 +79,17 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Stand(ns.Camp - ns.Upwind * 2.5f, ns.Camp + ns.Upwind * 30f, 5f); yield return Shot("hard_01_start_toward_forest");
 
             // (2) the breath table
-            var places = new (string name, Vector3 at, bool wall)[]
+            var places = new (string name, Vector3 at, bool wall, float wallUp)[]
             {
-                ("fire edge, lee (downwind 1.3 m)", ns.Camp - up * 1.3f, false),
-                ("fire edge, windward (upwind 1.3 m)", ns.Camp + up * 1.3f, false),
-                ("8 m out (upwind)", ns.Camp + up * 8f + side * 2f, false),
-                ("behind a lean-to wall, no fire (14 m)", ns.Camp - side * 14f, true),
-                ("open, 25 m out", ns.Camp + up * 25f - side * 4f, false),
+                ("fire edge, lee (downwind 1.3 m)", ns.Camp - up * 1.3f, false, 0f),
+                ("fire edge, windward (upwind 1.3 m)", ns.Camp + up * 1.3f, false, 0f),
+                // Lead 12-13 (report 3): the lean-to's job: the same fire with a wall 2.4 m upwind of it, the body inside (between wall and
+                // fire) and on the far side
+                ("lean-to + fire: inside (wall, me, fire)", ns.Camp + up * 1.3f, true, 1.1f),
+                ("lean-to + fire: far side of the fire", ns.Camp - up * 1.3f, true, 3.7f),
+                ("8 m out (upwind)", ns.Camp + up * 8f + side * 2f, false, 0f),
+                ("behind a lean-to wall, no fire (14 m)", ns.Camp - side * 14f, true, 0.9f),
+                ("open, 25 m out", ns.Camp + up * 25f - side * 4f, false, 0f),
             };
             var table = new StringBuilder("BREATH TABLE (s to empty from 100; '+x/s' = filling)\n");
             foreach (var pl in places)
@@ -93,7 +97,7 @@ namespace GE.Survival.FireScene.EditorTools
                 GameObject wall = null;
                 if (pl.wall)
                 {
-                    wall = GameObject.CreatePrimitive(PrimitiveType.Cube); wall.name = "gate lean-to stand-in"; var wp = OnGround(pl.at + up * 0.9f) + Vector3.up * 0.8f;
+                    wall = GameObject.CreatePrimitive(PrimitiveType.Cube); wall.name = "gate lean-to stand-in"; var wp = OnGround(pl.at + up * pl.wallUp) + Vector3.up * 0.8f;
                     wall.transform.SetPositionAndRotation(wp, Quaternion.LookRotation(up)); wall.transform.localScale = new Vector3(2.6f, 1.6f, 0.15f);
                     sn.ExtraWalls.Add(wall.GetComponent<Collider>()); Physics.SyncTransforms();
                 }
@@ -157,7 +161,7 @@ namespace GE.Survival.FireScene.EditorTools
             prints:
             // (5a) the fresh layer (Lead 12-13): prints from the first steps out of the fire ring, and what 3-4 cm costs the walk
             {
-                var nsS = ns.Settings; float keepFresh = nsS.freshLooseM; float[] speed = new float[2], firstAt = new float[2]; int[] near = new int[2];
+                var nsS = ns.Settings; float keepFresh = nsS.freshLooseM; float[] speed = new float[2], firstAt = new float[2]; int[] near = new int[2], along14 = new int[2];
                 for (int pass = 0; pass < 2; pass++)
                 {
                     nsS.freshLooseM = pass == 0 ? 0f : keepFresh; yield return Fresh(ns);
@@ -175,7 +179,7 @@ namespace GE.Survival.FireScene.EditorTools
                         if (pass == 0) gF.MarkSnowChanged(ci - rr, cj - rr, ci + rr, cj + rr);
                         var p4 = ns.Camp + side * 4f; gF.Nearest(p4.x, p4.z, out int i4, out int j4); looseAt4 = gF.LooseAt(i4, j4);
                     }
-                    var cmF = Object.FindAnyObjectByType<ColdMannequin>(); int q0 = cmF ? cmF.Prints : 0; if (cmF) cmF.PrintAt.Clear();
+                    var cmF = Object.FindAnyObjectByType<ColdMannequin>(); int q0 = cmF ? cmF.Prints : 0, plants0 = cmF ? cmF.PlantCalls : 0; if (cmF) cmF.PrintAt.Clear();
                     var from = OnGround(ns.Camp + side * 2f); var to = OnGround(ns.Camp + side * 14f); o.Move.Place(from, Mathf.Atan2(side.x, side.z) * Mathf.Rad2Deg); yield return Frames(10);
                     float tA = -1f, tB = -1f, endW = Time.time + 25f; int atSix = -1;
                     while (Flat(to - w.transform.position).magnitude > 0.6f && Time.time < endW)
@@ -187,15 +191,25 @@ namespace GE.Survival.FireScene.EditorTools
                     }
                     w.Move = Vector2.zero;
                     float first = 99f; if (cmF) foreach (var pa in cmF.PrintAt) first = Mathf.Min(first, Flat(pa - ns.Camp).magnitude);
-                    firstAt[pass] = first;
+                    firstAt[pass] = first; along14[pass] = cmF ? cmF.Prints - q0 : 0;
+                    if (cmF) Log($"FRESH plants {cmF.PlantCalls - plants0}, prints {cmF.Prints - q0}, last miss: {cmF.LastWhy}");
                     speed[pass] = tA > 0f && tB > tA ? 8f / (tB - tA) : -1f; near[pass] = atSix;
                     Log($"FRESH {(pass == 0 ? "off" : $"on ({keepFresh * 100f:0.0} cm from {nsS.freshFromM:0.0} m, {ns.FreshPoints} points)")}: loose at 4 m {looseAt4 * 100f:0.0} cm; first print {first:0.0} m from the fire; prints by 6 m out {atSix}, by 14 m {(cmF ? cmF.Prints - q0 : -1)}; walk 5-13 m {speed[pass]:0.00} m/s");
-                    if (pass == 1) { yield return Stand(ns.Camp + side * 8f - up * 3f, ns.Camp + side * 6f, 35f); yield return Shot("hard_05_fresh_prints_near_fire"); }
+                    { yield return Stand(ns.Camp + side * 8f - up * 3f, ns.Camp + side * 6f, 35f); yield return Shot(pass == 1 ? "hard_05_fresh_prints_near_fire" : "hard_05_fresh_off_same_view"); }
+                    if (pass == 1)
+                    {   // what the dark band right of the walk is: the walked line seen from straight above, then the same with the sun's shadows off
+                        yield return Stand(ns.Camp + side * 8f + Vector3.up * 0.01f, ns.Camp + side * 8f + side * 0.01f, 80f); yield return Shot("hard_05_fresh_from_above");
+                        var sunB = RenderSettings.sun; float shB = sunB ? sunB.shadowStrength : 0f; if (sunB) sunB.shadowStrength = 0f;
+                        yield return Stand(ns.Camp + side * 8f - up * 3f, ns.Camp + side * 6f, 35f); yield return Shot("hard_05_fresh_no_sun_shadow");
+                        if (sunB) sunB.shadowStrength = shB;
+                        Log($"FRESH band probe: sun pitch {(sunB ? sunB.transform.eulerAngles.x : 0f):0}, yaw {(sunB ? sunB.transform.eulerAngles.y : 0f):0}");
+                    }
                 }
                 nsS.freshLooseM = keepFresh;
                 float cost = speed[0] > 0f && speed[1] > 0f ? 1f - speed[1] / speed[0] : -1f;
                 Log($"FRESH walk speed cost {cost * 100f:0.0} %");
                 HCheck($"prints from the first steps out of the fire ring (first print within 2 m of the ring's full depth, {nsS.freshFromM + nsS.freshFadeM:0.0} m)", firstAt[1] <= nsS.freshFromM + nsS.freshFadeM + 2f);
+                HCheck($"every step prints in the fresh layer (14 or more on the 12 m walk out: {along14[1]})", along14[1] >= 14);
                 HCheck("the fresh layer slows the walk under 5 %", cost >= 0f && cost < 0.05f);
             }
             // (5) the prints
