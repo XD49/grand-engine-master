@@ -37,7 +37,7 @@ namespace GE.Survival.FireScene
         {
             one = FindAnyObjectByType<OneRig>(); rig = GetComponent<WoodFireRig>(); body = GetComponent<ColdBody>();
             if (!settings) { Debug.LogError("NIGHT-1: NightSettings missing"); enabled = false; return; }
-            if (body) { body.Cold = settings.cold; body.WakeCamp = WakeCamp; body.Woke = Woke; }
+            if (body) { body.Cold = settings.cold; body.WakeCamp = WakeCamp; body.WakeAt = () => (StartAt, StartYaw); body.Woke = Woke; }
             look = FindAnyObjectByType<LookTest>(); if (!look) look = new GameObject("Look test (L)").AddComponent<LookTest>();
             if (!GetComponent<FireLampShadows>()) gameObject.AddComponent<FireLampShadows>();
         }
@@ -86,6 +86,7 @@ namespace GE.Survival.FireScene
             var t2 = snow.WindToward; var toward = new Vector3(t2.x, 0f, t2.y).normalized; Upwind = -toward;
             // the player faces upwind (toward the forest), the camp laid ahead of them by the rig
             var p = one.Valley.Player.transform; one.Move.Place(p.position, Mathf.Atan2(Upwind.x, Upwind.z) * Mathf.Rad2Deg);
+            StartAt = p.position; StartYaw = Mathf.Atan2(Upwind.x, Upwind.z) * Mathf.Rad2Deg;
             if (one.Valley.Camera) one.Valley.Camera.Yaw = Mathf.Atan2(Upwind.x, Upwind.z) * Mathf.Rad2Deg;
             rig.Setup(); laidFor = rig.W; lastT = -1f;
             // HARD-1: the rig's Setup sets its own calm + wind (0 here): the night's weather goes on after it (the 1 m/s bug, 12-13)
@@ -244,15 +245,24 @@ namespace GE.Survival.FireScene
             }
             return best;
         }
-        // HARD-1 wake (Lead 12-13: no death loop): waking is the start state again. Warmth full; the camp fire at least the dying
-        // start fire (laid again when the camp burns under the start's kW); matches at least the start kit; the wood stays as it lies.
+        // NIGHT1-FIX-2 (3) wake (director 12-13): you wake at the start place, warmth and health full; what you carried lies where you
+        // fell; the world goes on (the clock runs, the wood stays). The camp fire is left as it is while anything there still burns
+        // or glows; only a dead camp gets the starter fire laid again at the same place. Matches at least the start kit.
+        public Vector3 StartAt { get; private set; }
+        public float StartYaw { get; private set; }
+        bool CampDead()
+        {
+            if (CampKw() > 0.05f) return false;
+            foreach (var p in rig.W.Pieces) if (!p.Held && p.AnyHot && Vector2.Distance(new Vector2(p.Mid.x, p.Mid.z), new Vector2(Camp.x, Camp.z)) < 1.6f) return false;
+            return true;
+        }
         void Woke()
         {
-            if (body) body.Warmth = 100f;
-            bool laid = CampKw() < Mathf.Max(0.05f, startKw);
+            if (body) { body.Warmth = 100f; body.Health = 100f; }
+            bool laid = CampDead();
             if (laid) DyingFire();
             rig.Matches = Mathf.Max(rig.Matches, settings.startMatches);
-            rig.Say(laid ? "you wake at the camp: the old embers still glow" : "you wake by the fire");
+            rig.Say(laid ? "you wake where you started: the camp was dead, its embers laid again" : "you wake where you started; the fire is as you left it");
         }
     }
 }

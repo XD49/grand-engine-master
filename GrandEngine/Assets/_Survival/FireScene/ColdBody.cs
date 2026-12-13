@@ -26,6 +26,8 @@ namespace GE.Survival.FireScene
         public float HealthRateNow { get; private set; }
         // NIGHT-1: the scene says where the placeholder death wakes you (default: the camp fire) and hears the wake
         [System.NonSerialized] public System.Func<Vector3> WakeCamp; [System.NonSerialized] public System.Action Woke;
+        // NIGHT1-FIX-2 (3): where you wake (a place and a heading); unset = beside the camp, as before
+        [System.NonSerialized] public System.Func<(Vector3 at, float yaw)> WakeAt;
         public bool Hurt => Cold.healthOn && Health < 99.5f;
         [Tooltip("The gate holds the warmth still for the stills")] [System.NonSerialized] public bool Hold;
         public ColdStage Stage { get; private set; }
@@ -124,7 +126,7 @@ namespace GE.Survival.FireScene
             FrostShown = Warmth <= FrostShown || Hold ? Warmth : Mathf.Min(Warmth, FrostShown + Cold.frostMeltPerS * dt);
             LegsShown = Warmth <= LegsShown || Hold ? Warmth : Mathf.Min(Warmth, LegsShown + Cold.legsBackPerS * dt);
             bool dead = Cold.healthOn ? Health <= 0f : Warmth <= 0f;
-            if (dead && !Dying && !Hold) { dieT = 0f; fellAt = walker.transform.position; rig.Say("you froze (placeholder: you wake at the fire)"); }
+            if (dead && !Dying && !Hold) { dieT = 0f; fellAt = walker.transform.position; rig.Say("you froze"); }
             if (Dying) DieStep(dt);
             // the legs: slower when freezing, a stumble now and then, a crawl when collapsed
             float share = Dying ? 0f : GE.Survival.Fire.Cold.SpeedShare(Cold, LegsShown);
@@ -187,10 +189,15 @@ namespace GE.Survival.FireScene
             if (before < 2.5f && dieT >= 2.5f)
             {
                 var fwd = walker.transform.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 1e-3f ? fwd.normalized : Vector3.forward; int i = 0;
+                if (rig.Dragged != null) rig.QAll();
                 foreach (var p in rig.Hands.ToArray()) { p.Held = false; rig.Hands.Remove(p); var at = fellAt + fwd * 0.6f + Vector3.Cross(Vector3.up, fwd) * ((i++ % 3) - 1) * 0.25f; rig.PlaceAt(p, at, Vector3.Cross(Vector3.up, fwd)); }
-                var camp = WakeCamp != null ? WakeCamp() : rig.CampAt; var away = (fellAt - camp); away.y = 0f; away = away.sqrMagnitude > 0.01f ? away.normalized : -fwd;
-                var stand = camp + away * 1.4f; stand.y = one.Valley.Ground.SurfaceHeight(stand.x, stand.z);
-                one.Move.Place(stand, Mathf.Atan2(-away.x, -away.z) * Mathf.Rad2Deg);
+                if (WakeAt != null) { var (wa, wy) = WakeAt(); wa.y = one.Valley.Ground.SurfaceHeight(wa.x, wa.z); one.Move.Place(wa, wy); }
+                else
+                {
+                    var camp = WakeCamp != null ? WakeCamp() : rig.CampAt; var away = (fellAt - camp); away.y = 0f; away = away.sqrMagnitude > 0.01f ? away.normalized : -fwd;
+                    var stand = camp + away * 1.4f; stand.y = one.Valley.Ground.SurfaceHeight(stand.x, stand.z);
+                    one.Move.Place(stand, Mathf.Atan2(-away.x, -away.z) * Mathf.Rad2Deg);
+                }
                 Warmth = FrostShown = Cold.wakeWarmth; LegsShown = Cold.wakeWarmth; Health = Cold.wakeHealth; Deaths++; Woke?.Invoke();
             }
             if (dieT >= 4.5f) { dieT = -1f; if (Woke == null) rig.Say("you wake by the fire, cold (placeholder death)"); }
