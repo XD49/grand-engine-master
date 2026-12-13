@@ -18,8 +18,8 @@ Shader "GE/Survival/GroundVertexLit"
         _PackedNear ("LEVEL-PACK2: packed look full out to this distance, m", Float) = 14
         _PackedFar ("LEVEL-PACK2: packed look gone at this distance (far scoured crust stays plain snow), m", Float) = 40
         _BareShadeFloor ("Bare ground in shade: at least this share of the light on flat open ground", Float) = 0.6
-        _LipLight ("SNOW-EDGE: a convex lip this much brighter at full bend (snow on an edge catches light)", Float) = 0.05
-        _FootDark ("SNOW-EDGE: a concave foot this much darker at full bend (a soft hollow, not a black line)", Float) = 0.07
+        _LipLight ("SNOW-EDGE: a convex lip this much brighter at full bend (snow on an edge catches light)", Float) = 0.15
+        _FootDark ("SNOW-EDGE: a concave foot this much darker at full bend (a soft hollow, not a black line)", Float) = 0.22
         _BendFull ("SNOW-EDGE: bend (m per m) that counts as full", Float) = 0.8
         _WallWrap ("SNOW-EDGE: snow walls wrap the light this much (snow scatters: no flat grey wall)", Float) = 0.35
     }
