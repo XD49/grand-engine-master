@@ -31,7 +31,42 @@ namespace GE.Survival.FireScene.EditorTools
             yield return MoundLeg(r);
             yield return QuenchLeg(r, 3f);
             yield return QuenchLeg(r, 15f);
+            // last: it walks the body and digs a hole (the mound leg measures from where the body stands)
             O.Snow.SetWeatherNow(WeatherKind.Calm); Wind(0f); r.Setup(); yield return Ticks(5);
+            yield return CoverLeg(r);
+            O.Snow.SetWeatherNow(WeatherKind.Calm); Wind(0f); r.Setup(); yield return Ticks(5);
+        }
+
+        // ---------------- 18c: COVER-AXIS (Lead 12-13): cover of wood resting ON snow ----------------
+        // twig / stick / branch / log put down on untouched snow, on trodden snow (footprints), in a dug hole and on the hole's rim; the
+        // live cover the fire reads (over the axis now) next to the old rule's (snow over the bottom / the diameter)
+        static IEnumerator CoverLeg(WoodFireRig r)
+        {
+            var fwd = Body.forward; fwd.y = 0f; fwd.Normalize(); var side = Vector3.Cross(Vector3.up, fwd); var origin = Body.position; var set = r.W.Set;
+            var plain = OnSnow(origin + side * 6f + fwd * 3f); var trod = OnSnow(origin - side * 6f + fwd * 3f); var hole = OnSnow(origin + fwd * 7f);
+            for (int k = -1; k <= 1; k++) { yield return Walk(OnSnow(trod - fwd * 1.5f + side * 0.25f * k), 0.25f, 15f); yield return Walk(OnSnow(trod + fwd * 1.5f + side * 0.25f * k), 0.25f, 15f); }
+            yield return Walk(OnSnow(origin - fwd * 2f), 0.4f, 30f);
+            O.Snow.Field.Melt(hole.x, hole.z, 0.9f, 2f); yield return Ticks(3);
+            var spots = new (string name, Vector3 at)[] { ("untouched", plain), ("trodden", trod), ("dug hole", OnSnow(hole)), ("hole rim", OnSnow(hole + side * 0.85f)) };
+            var kinds = new (string kind, float cm, float len)[] { ("twig", 1f, 0.5f), ("stick", 2f, 0.7f), ("branch", 4f, 1f), ("log", 11f, 0.45f) };
+            int smothered = 0, onSnow = 0;
+            foreach (var sp in spots)
+            {
+                var laid = new List<WoodPiece>(); int k = 0;
+                foreach (var kd in kinds) { var at = sp.at + fwd * (0.35f * k - 0.5f); var p = r.W.MakeOf(kd.kind, kd.cm, kd.len, 0f, at - side * kd.len * 0.5f, at + side * kd.len * 0.5f); r.W.Pieces.Add(p); r.PlaceAt(p, at, side); laid.Add(p); k++; }
+                yield return Ticks(60);
+                string row = "";
+                foreach (var p in laid)
+                {
+                    int m = p.S.Length / 2; var g = p.S[m]; float rs = WoodFire.SegR(p, m), surf = r.W.Snow.SurfaceAt(new Vector2(g.At.x, g.At.z));
+                    float gapMm = (g.At.y - rs - surf) * 1000f, oldCover = Mathf.Clamp01((surf - (g.At.y - rs)) / (2f * rs));
+                    row += $" {p.Kind} {p.Cm:0} cm: bottom {gapMm:+0;-0} mm vs the surface, cover old {oldCover:0.00} new {g.Cover:0.00}{(g.Buried ? " BURIED" : "")} |";
+                    if (sp.name != "dug hole") { onSnow++; if (g.Cover >= set.coverOutShare || g.Buried) smothered++; }
+                }
+                Log($"18c cover on {sp.name}:{row}");
+                foreach (var p in laid) r.W.Pieces.Remove(p);
+            }
+            SmotherCheck(smothered == 0, $"18c wood put down on snow (untouched, trodden, a hole's rim) is not smothered: {smothered} of {onSnow} at cover >= {set.coverOutShare:0.0} or buried");
         }
 
         // ---------------- 18a: the mound ----------------
