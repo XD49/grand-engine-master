@@ -26,6 +26,7 @@ namespace GE.Survival.FireScene
         [Tooltip("Air colder than the day clock's by this, deg C (the clock gives -12 day / -24 night; snowfall -3; this -5: about -20 day, -32 at the night's end)")] public float airShiftC = -5f;
         [Tooltip("The fire's felt heat x (1 - this x the wind at the body after its shelter, m/s): the lean-to's lee keeps it, the windward side strips it")] public float fireWindStripPerMs = 0.07f;
         [Tooltip("... but never under this share")] [Range(0f, 1f)] public float fireWindKeepMin = 0.3f;
+        [Tooltip("C10: the track is the feet's prints (each landing foot its own), no body-wide trench")] public bool footPrints = true;
         [Tooltip("The dying fire: one branch burnt down to embers (share of its wood left)")] [Range(0.05f, 1f)] public float emberKgShare = 0.35f;
         [Tooltip("The ember branch's heat (0 cold .. 1 ignition)")] [Range(0f, 1f)] public float emberHeat = 0.7f;
         [Tooltip("The torch: one stick lying in the embers, its inner end burning")] public string torchKind = "stick";

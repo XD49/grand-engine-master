@@ -11,6 +11,7 @@ namespace GE.Survival.Move
         public MoverSpec Spec;
         public MovePack Pack;
         public SnowPrints Prints; // S0-MOVE-3: draws the trench as a cut (fine layer); optional
+        [System.NonSerialized] public bool FootPrintsOnly; // HARD-1 C10 (Night1): no drawn trench under the body; the feet press their own prints
         public GroundData Data;
         public int Id;
         public System.Func<float> Clock; // game time for the packing (the rig's)
@@ -118,7 +119,7 @@ namespace GE.Survival.Move
             if (Pack != null && speedNow > 0.05f && w.Grounded) // an exhausted crawl in thigh snow is ~0.1 m/s and still packs
                 Pack.Pass(Settings.pack, Id, p.x, p.z, Spec.radius * Spec.trackShare, Clock != null ? Clock() : Time.time, SinkShare);
             // the drawn cut: down to where the body stands, as wide as the packed track
-            if (Prints && Prints.Data != null && w.Grounded && speedNow > 0.05f)
+            if (Prints && Prints.Data != null && w.Grounded && speedNow > 0.05f && !FootPrintsOnly)
                 Prints.PressDisc(p.x, p.z, Spec.radius * Spec.trackShare, w.SupportHeight(p.x, p.z));
         }
 

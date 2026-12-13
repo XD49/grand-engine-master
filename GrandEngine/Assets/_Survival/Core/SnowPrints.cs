@@ -178,6 +178,30 @@ namespace GE.Survival.Core
         }
         [System.NonSerialized] public float FillSlope = 2f; // Lead 12-13: steepest drawn step a fill leaves among old prints (rise over run)
 
+        // HARD-1 C10 (director 12-13: "have it affected by the foot step"): one foot's print, an oval `halfLength` along `forward`
+        // and `halfWidth` across, pressed to floorY, with the soft rim round it (PressRim: the cut eases up to the untouched top), so
+        // a print has no square grid edge. The fine grid (Fine, 0.1 m at Div 5) is the limit: a sole is about 2 x 3 points, the rim
+        // rounds it. Prints overlap into a path only where feet land again and again.
+        public int PressSole(Vector3 centre, Vector3 forward, float halfLength, float halfWidth, float floorY)
+        {
+            if (Data == null) return 0;
+            var f = new Vector2(forward.x, forward.z); if (f.sqrMagnitude < 1e-6f) f = Vector2.up; f.Normalize();
+            var side = new Vector2(f.y, -f.x);
+            float reach = Mathf.Max(halfLength, halfWidth) + (RimSlope > 0f ? Mathf.Min(RimMaxM, 0.3f) : 0f);
+            int c = Mathf.CeilToInt(reach / Fine), n = 0;
+            int ci = Mathf.RoundToInt((centre.x - Data.Origin.x) / Fine), cj = Mathf.RoundToInt((centre.z - Data.Origin.y) / Fine);
+            for (int fj = cj - c; fj <= cj + c; fj++) for (int fi = ci - c; fi <= ci + c; fi++)
+            {
+                float px = Data.Origin.x + fi * Fine, pz = Data.Origin.y + fj * Fine; var d = new Vector2(px - centre.x, pz - centre.z);
+                float u = Vector2.Dot(d, f) / Mathf.Max(0.01f, halfLength), v = Vector2.Dot(d, side) / Mathf.Max(0.01f, halfWidth), e = Mathf.Sqrt(u * u + v * v);
+                if (e <= 1f) { if (PressPoint(fi, fj, px, pz, floorY)) n++; continue; }
+                // outside the oval: the distance out, measured across the sole's narrow side
+                float outM = (e - 1f) * Mathf.Min(halfLength, halfWidth);
+                if (RimSlope > 0f && outM < reach && PressRim(fi, fj, px, pz, floorY, outM)) n++;
+            }
+            return n;
+        }
+
         // a sole: a box `halfLength` along `forward` and `halfWidth` across, pressed to floorY (ANIM-1's footprints)
         public int PressBox(Vector3 centre, Vector3 forward, float halfLength, float halfWidth, float floorY)
         {

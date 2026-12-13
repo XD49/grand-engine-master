@@ -110,6 +110,12 @@ namespace GE.Survival.FireScene
             snow.SetWeatherNow(settings.startWeather); snow.Weather.WindAdd = settings.startWindMs;
             one.AirShiftC = settings.airShiftC;
             rig.FireWindStripPerMs = settings.fireWindStripPerMs; rig.FireWindKeepMin = settings.fireWindKeepMin;
+            // C10: the feet make the track (no body-wide trench)
+            if (settings.footPrints)
+            {
+                var cm = FindAnyObjectByType<ColdMannequin>(); if (cm) cm.FootPrints = true;
+                if (one.Move && one.Move.PlayerBody) one.Move.PlayerBody.FootPrintsOnly = true;
+            }
         }
         void Gusts()
         {
