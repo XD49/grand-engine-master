@@ -33,3 +33,5 @@ Lead's position given (NOT yet approved, wait for his answer): add one need at a
 - 14 Dec early: start kit answered: "yes, start with a match and an axe". Briefed literally: axe + ONE match (asset list), no shovel; told him so.
 
 **Mon 14 Dec, director's yes to three (briefed to Coder 4, inside Night1):** (1) fire melt reach grows with fire size and burn time (big long fire widens its pit; today stuck at 1.1 m); (2) a fire close to the lean-to snow wall melts it, slowly; (3) empty warmth does NOT slow the legs, it only hurts health. He also asked whether knee-deep snow drains warmth faster: today no (drain per second equal, deep snow is ~2x per metre because it is slower); Lead's answer in the chat, his decision pending.
+
+**Mon 14 Dec, deep snow decided:** leave as is for the first play (drain per second equal; deep snow ~2x per metre because slower). Wet-legs rule (deep snow wets you, wet = faster drain until dried by a fire; reason for boots later) = agreed as a LATER job, not now. Melt-reach rule approved by the Lead as first numbers (radiant 0.6, loss 0.08, speed-up 150; pit limit 0.77 / 1.73 / 2.44 m for 1 / 5 / 10 kW).
