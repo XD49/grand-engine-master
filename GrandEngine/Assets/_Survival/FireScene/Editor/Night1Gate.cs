@@ -18,10 +18,10 @@ namespace GE.Survival.FireScene.EditorTools
     //  P. perf: real frame ms at the camp and at the forest edge (all the deadfall there made real).
     //  F. the dying fire left alone: scene seconds (= real seconds at x1) until no fire is left at the camp; the torch stick's state.
     //  stills: start view, the dying fire, the forest from the camp, the lighthouse from the forest edge at night.
-    public static class Night1Gate
+    public static partial class Night1Gate
     {
         static readonly string Dir = System.Environment.GetEnvironmentVariable("PROBE_OUT") ?? "../reports/playtest/2026-12-13_night1/";
-        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running; static double t0; static int errors, fails; static string ended;
+        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running; static double t0; static int errors, fails; static string ended; static double limitS = 1500;
         static readonly List<string> results = new List<string>(); static string still; static Grabber grab;
         static OneRig O => Object.FindAnyObjectByType<OneRig>();
         static WoodFireRig R => Object.FindAnyObjectByType<WoodFireRig>();
@@ -35,7 +35,7 @@ namespace GE.Survival.FireScene.EditorTools
             System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, "*.png")) System.IO.File.Delete(f);
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(NightSceneTools.ScenePath);
-            jobs.Clear(); jobs.Push(Gate()); t0 = EditorApplication.timeSinceStartup;
+            limitS = 1500; jobs.Clear(); jobs.Push(Gate()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step; GateRun.Begin(); EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
         public static void RunAndQuit() { Run(); EditorApplication.update += QuitWhenDone; }
@@ -55,7 +55,7 @@ namespace GE.Survival.FireScene.EditorTools
         static void Step()
         {
             if (!running) return;
-            if (EditorApplication.timeSinceStartup - t0 > 1500) { Done("timeout"); return; }
+            if (EditorApplication.timeSinceStartup - t0 > limitS) { Done("timeout"); return; }
             if (!EditorApplication.isPlaying) return;
             try { while (jobs.Count > 0) { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) { jobs.Push(inner); continue; } break; } jobs.Pop(); } if (jobs.Count == 0) Done("done"); }
             catch (System.Exception e) { Debug.LogException(e); Done("exception"); }
@@ -131,12 +131,19 @@ namespace GE.Survival.FireScene.EditorTools
             }
             snow.SetWeatherNow(WeatherKind.Calm); snow.Weather.WindAdd = st.startWindMs; o.Clock.Paused = false;
 
-            // the poking deadfall under the first snag
+            // the deadfall by the first snag, seen from 5 m (Lead 12-13: none spawned under the snow; how many show)
             if (ns.Snags.Count > 0 && ns.Fall.Trees.Count > 0)
             {
-                var sn = ns.Fall.Trees[0]; yield return Stand(sn.At - up * 2.6f + side * 0.8f, sn.At, 28f); yield return Frames(30);
-                int poke = 0; foreach (var p in sn.Lying) if (Mathf.Abs(p.B.y - p.A.y) > 0.08f) poke++;
-                Log($"L | deadfall under the 8 m snag: {sn.Lying.Count} pieces, {poke} still poking out after the rest rule");
+                var sn = ns.Fall.Trees[0]; yield return Stand(sn.At - up * 5f, sn.At, 22f); yield return Frames(30);
+                var cam = Camera.main; int under = 0, half = 0, inView = 0;
+                foreach (var p in sn.Lying)
+                {
+                    var m = (p.A + p.B) * 0.5f; float surf = snow.Field.Data.SurfaceHeight(m.x, m.z), top = m.y + p.R;
+                    if (top < surf) under++; else if (m.y >= surf) half++;
+                    var v = cam ? cam.WorldToViewportPoint(m) : Vector3.back; if (top >= surf && v.z > 0f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f) inView++;
+                }
+                Log($"L | deadfall by the 8 m snag: {sn.Lying.Count} pieces; under the snow {under}, at least half above it {half}; in the frame from 5 m and not buried {inView}");
+                if (under > 0) Log("FAIL a deadfall piece lies under the snow surface");
                 yield return Shot("n1_05_deadfall_under_the_first_snag");
             }
             // P: perf (real ms a frame, 120 frames) at the camp and at the forest edge, with the normal snow budgets (not the gate's unlimited ones)
@@ -227,19 +234,25 @@ namespace GE.Survival.FireScene.EditorTools
                 Time.timeScale = 1f; Log($"T | the start torch ({tt.Cm:0.0} cm) taken out at once: flames {(rig.SceneS - h1) / 60f:0.0} min");
                 rig.Hands.Remove(tt); tt.Held = false; rig.W.Pieces.Remove(tt);
             }
-            // F: the dying fire left alone (laid again: the torch stays in it)
-            yield return Stand(camp - up * rig.layAhead, camp, 5f); var bed1 = ns.EmberBed; ns.Relay(); while (ns.EmberBed == bed1) yield return null; yield return Frames(5); camp = ns.Camp;
-            // the player stands 3 m off, does nothing; warmth held
-            yield return Stand(camp - up * 3f, camp, 20f); cb.Hold = true;
-            float s0 = rig.SceneS, c0 = o.Clock.T; Time.timeScale = 4f; float lastLog = 0f; string torchAt = "";
-            while (rig.SceneS - s0 < 900f && ns.Fire(camp).HasValue)
+            // F: the dying fire left alone, from a FRESH start (R: the valley, its snow and the wood rebuilt, the same seed), twice: the
+            // bots need one number. (Laid again in place, it moved 1.5 -> 3.1 min: the snow under it had been melted / dug by the legs before.)
+            var outs = new List<float>();
+            for (int run = 0; run < 2; run++)
             {
-                if (rig.SceneS - s0 - lastLog >= 60f) { lastLog = rig.SceneS - s0; Log($"F | {lastLog / 60f:0} min: ember {Seg(ns.EmberBed)} | torch {Seg(ns.Torch)} | kW {Kw(rig)}"); }
-                if (torchAt == "" && ns.Torch != null && !ns.Torch.AnyBurning) torchAt = $"{(rig.SceneS - s0) / 60f:0.0} min";
-                yield return null;
+                var bed1 = ns.EmberBed; o.StartOver(); while (ns.EmberBed == bed1 || ns.EmberBed == null) yield return null; yield return Frames(5); camp = ns.Camp;
+                yield return Stand(camp - up * 3f, camp, 20f); cb.Hold = true;
+                float s0 = rig.SceneS; Time.timeScale = 4f; float lastLog = 0f; string torchAt = "";
+                while (rig.SceneS - s0 < 900f && ns.Fire(camp).HasValue)
+                {
+                    if (rig.SceneS - s0 - lastLog >= 60f) { lastLog = rig.SceneS - s0; Log($"F | run {run + 1}, {lastLog / 60f:0} min: ember {Seg(ns.EmberBed)} | torch {Seg(ns.Torch)} | kW {Kw(rig)}"); }
+                    if (torchAt == "" && ns.Torch != null && !ns.Torch.AnyBurning) torchAt = $"{(rig.SceneS - s0) / 60f:0.0} min";
+                    yield return null;
+                }
+                Time.timeScale = 1f; cb.Hold = false; outs.Add((rig.SceneS - s0) / 60f);
+                Log($"F | run {run + 1}: the dying fire alone, fresh start: out after {outs[run]:0.0} scene min ({(ns.Fire(camp).HasValue ? "STILL GOING at the cap" : "out")}); the torch stick stopped flaming at {(torchAt == "" ? "-" : torchAt)}; air {snow.AirC:0} C, wind {snow.Weather.WindMs:0.0} m/s");
             }
-            Time.timeScale = 1f; cb.Hold = false;
-            Log($"F | the dying fire alone: out after {(rig.SceneS - s0) / 60f:0.0} scene min ({(ns.Fire(camp).HasValue ? "STILL GOING at the cap" : "out")}); the torch stick stopped flaming at {(torchAt == "" ? "-" : torchAt)}; clock {M(Mathf.Repeat(o.Clock.T - c0, DayClock.CycleS(ds)))} min");
+            Log($"F | the dying fire alone, pinned: {outs[0]:0.0} / {outs[1]:0.0} min");
+            if (Mathf.Abs(outs[0] - outs[1]) > 0.15f) Log($"FAIL the dying fire is not the same twice from a fresh start: {outs[0]:0.00} vs {outs[1]:0.00} min");
         }
         static float settingsStart(NightSettings st) => st.startMinAfterDawn * 60f;
         static string Kw(WoodFireRig r) { float k = 0f; foreach (var g in r.W.Groups) k = Mathf.Max(k, g.Kw); return k.ToString("0.0"); }

@@ -57,8 +57,6 @@ namespace GE.Survival.FireScene
         [Tooltip("Pieces under a snag: twigs, sticks, branches (stock = cap)")] public Vector3Int snagPieces = new Vector3Int(5, 4, 2);
         [Tooltip("Pieces under a stand tree: twigs, sticks, branches")] public Vector3Int standPieces = new Vector3Int(6, 6, 4);
         [Tooltip("They lie within this of a snag / a stand tree, m")] public float snagRadius = 2f, standRadius = 3.5f;
-        [Tooltip("Share of pieces that poke out of the snow at an angle")] [Range(0f, 1f)] public float pokeShare = 0.5f;
-        [Tooltip("Poking pieces lean up this much, deg (min, max)")] public Vector2 pokeDeg = new Vector2(20f, 40f);
         [Tooltip("Dead wood's water share at the start")] public float wet = 0.12f;
         [Tooltip("Refill: pieces a tree a game day (a full day+night cycle)")] public float perDay = 3f;
         [Tooltip("Wind refill: over this wind, m/s ...")] public float windFromMs = 6f;

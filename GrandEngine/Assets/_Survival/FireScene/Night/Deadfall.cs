@@ -70,12 +70,8 @@ namespace GE.Survival.FireScene
             float len = 0.5f; foreach (var kd in WoodFire.Kinds) if (kd.kind == kind) len = kd.len;
             var p = rig.W.Make(kind, s.wet, at - dir * len * 0.5f, at + dir * len * 0.5f); rig.W.Pieces.Add(p);
             rig.PlaceAt(p, at, dir);
-            // half of them poke out of the snow: the far end raised (the rest rule may lay them down again: a look, not a rule)
-            if (r.NextDouble() < s.pokeShare)
-            {
-                float up = Mathf.Lerp(s.pokeDeg.x, s.pokeDeg.y, (float)r.NextDouble()) * Mathf.Deg2Rad;
-                p.B = p.A + (dir * Mathf.Cos(up) + Vector3.up * Mathf.Sin(up)) * p.Len; p.Layout();
-            }
+            // never spawned under the snow (Lead 12-13): the piece's middle sits on the snow surface at least (poke-out dropped)
+            if (g != null) { var m = (p.A + p.B) * 0.5f; float top = g.SurfaceHeight(m.x, m.z) + p.R; if (m.y < top) { var lift = Vector3.up * (top - m.y); p.A += lift; p.B += lift; p.Layout(); } }
             t.Lying.Add(p); Made++;
         }
 

@@ -47,8 +47,6 @@ MonoBehaviour:
     standPieces: {x: 6, y: 6, z: 4}
     snagRadius: 2
     standRadius: 3.5
-    pokeShare: 0.5
-    pokeDeg: {x: 20, y: 40}
     wet: 0.12
     perDay: 3
     windFromMs: 6
