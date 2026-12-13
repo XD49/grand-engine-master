@@ -35,6 +35,9 @@ namespace GE.Survival.Hold.EditorTools
         static bool bottomOnly;
         // the Lead 12-13 (PC1's HOLDRUN pass left it open): a toss onto a dumped heap, alone (stills to 2026-12-13_holdtoss); also in the full take
         static bool tossOnly;
+        // the full take without the spin rule (the before of the 12-13 fix), stills and log to 2026-12-13_hold_nospin
+        public static void TakeNoSpinRule() { HoldRig.SpinRestOn = false; Stills = "../reports/playtest/2026-12-13_hold_nospin/"; Take(); }
+        public static void TakeSpinRule() { HoldRig.SpinRestOn = true; Stills = "../reports/playtest/2026-12-13_hold_spin/"; Take(); }
         public static void TossHeapOnly() { tossOnly = true; Stills = "../reports/playtest/2026-12-13_holdtoss/"; Take(); }
         [MenuItem("Survival/HOLDRUN take legs only (bottom of a pile, dumped heap)")]
         public static void BottomOnly() { bottomOnly = true; Stills = "../reports/playtest/2026-12-12_holdbottom/"; Take(); }
@@ -1124,7 +1127,8 @@ namespace GE.Survival.Hold.EditorTools
                     float yaw = Rn(0f, 360f) * Mathf.Deg2Rad; var dir = new Vector3(Mathf.Sin(yaw), Rn(-0.3f, 0.3f), Mathf.Cos(yaw)).normalized;
                     heap.Add(R.Lay(kind, len, kg, cs + new Vector3(Rn(-0.45f, 0.45f), 0f, Rn(-0.45f, 0.45f)), dir, 0.2f + k * 0.22f));
                 }
-                yield return SettleAll(heap, 15f);
+                float dumpT0 = Time.time; int spin0 = R.SpinRests; yield return SettleAll(heap, 15f);
+                Log($"   heap {seed}: the dumped heap asleep {heap.FindAll(q => q.Asleep).Count}/{heap.Count} after {Time.time - dumpT0:0.0} s (put to rest by the spin rule {R.SpinRests - spin0})");
                 float rest = 0f; foreach (var q in heap) foreach (var o2 in heap) if (q != o2) rest = Mathf.Max(rest, Pen(q, o2));
                 // before the toss: any heap piece not asleep after the settle, and what it is pressed into
                 int awakeBefore = heap.FindAll(q => !q.Asleep).Count;

@@ -590,12 +590,19 @@ namespace GE.Survival.Hold
                     if (!p.Settling && down && !p.Flying && Time.time - p.ReleasedAt > 0.3f && Time.time - p.ReleasedAt < 30f
                         && p.Body.linearVelocity.sqrMagnitude < SlowRestMs * SlowRestMs && p.Body.angularVelocity.sqrMagnitude < 9f && !OnPieces(p))
                     { p.Freeze(); SlowRests++; continue; }
+                    if (SpunInPlace(p)) { p.Freeze(); SpinRests++; continue; }
                     bool quiet = p.Body.IsSleeping() || (p.Body.linearVelocity.sqrMagnitude < 0.0025f && p.Body.angularVelocity.sqrMagnitude < 0.01f);
                     p.QuietS = quiet ? p.QuietS + dt : 0f;
                     // the one settle path (a soft set-down, a piece let go or thrown, one woken by the support rule): still for 0.4 s,
                     // it is frozen where it lies (no snap to a rule pose); one still creeping after 8 s at under 0.15 m/s too
                     bool creeping = p.Settling && Time.time - p.SettledFrom > 8f && p.Body.linearVelocity.sqrMagnitude < 0.0225f;
                     if (p.QuietS > 0.4f && Time.time - p.ReleasedAt > 0.3f || creeping) p.Freeze();
+                }
+            if (!RuleRest)
+                foreach (var p in Pieces)
+                {
+                    if (p.Held || gliding.ContainsKey(p) || p.Body.isKinematic || p.Body.IsSleeping()) continue;
+                    if (SpunInPlace(p)) { p.Body.linearVelocity = Vector3.zero; p.Body.angularVelocity = Vector3.zero; p.Body.Sleep(); SpinRests++; }
                 }
             if (TimePhysics) { sw.Restart(); Physics.Simulate(dt); sw.Stop(); LastSimMs = (float)sw.Elapsed.TotalMilliseconds; }
         }
@@ -604,6 +611,21 @@ namespace GE.Survival.Hold
         // piece on the ground is laid to rest where it is, m/s
         public const float LandingKeep = 0.3f, SlowRestMs = 0.5f;
         public int SlowRests { get; private set; }
+        // the Lead 12-13: a piece whose centre has not moved 1 cm for 1 s while it still turns, mostly about its own axis, is put to rest:
+        // a round stick wedged in a heap (pushed out of the wood a little every step) turned that into spin for ever, and one on flat
+        // ground rolled on at under 1 cm/s for good (no rolling resistance in the physics). 1 mm caught the first, not the second
+        public const float SpinStillM = 0.01f, SpinStillS = 1f;
+        public int SpinRests { get; private set; }
+        public static bool SpinRestOn = true;   // off only for the bench's before/after
+        bool SpunInPlace(HoldPiece p)
+        {
+            if (!SpinRestOn) return false;
+            var c = p.transform.position;
+            if ((c - p.StillAt).sqrMagnitude > SpinStillM * SpinStillM) { p.StillAt = c; p.StillFrom = Time.time; return false; }
+            if (Time.time - p.StillFrom < SpinStillS || Time.time - p.ReleasedAt < 0.3f) return false;
+            var w = p.Body.angularVelocity; float wm = w.magnitude; if (wm < 0.05f) return false;
+            return Mathf.Abs(Vector3.Dot(w, (p.B - p.A).normalized)) > 0.7f * wm;
+        }
         // its lowest end (or its middle) within 6 cm of the firm ground under it
         public bool OnGround(HoldPiece p)
         {
