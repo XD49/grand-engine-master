@@ -11,6 +11,7 @@
         "GE.Survival.Fire",
         "GE.Survival.Haul",
         "GE.Survival.Anim",
+        "GE.Survival.Hold",
         "Unity.InputSystem",
         "UnityEngine.UI",
         "Unity.RenderPipelines.Core.Runtime",

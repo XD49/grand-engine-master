@@ -12,6 +12,7 @@
         "GE.Survival.FireScene",
         "GE.Survival.Haul",
         "GE.Survival.Anim",
+        "GE.Survival.Hold",
         "Unity.InputSystem"
     ],
     "includePlatforms": [

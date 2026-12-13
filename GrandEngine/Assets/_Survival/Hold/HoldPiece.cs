@@ -88,6 +88,8 @@ namespace GE.Survival.Hold
         // the radius a round piece of wood of this length and mass has (pure; tested)
         public static float RadiusFor(float lengthM, float massKg, float woodKgM3) => Mathf.Sqrt(massKg / Mathf.Max(1f, woodKgM3) / (Mathf.PI * Mathf.Max(0.01f, lengthM)));
 
+        // FIRE2-HOLD: a piece the host draws itself (its look stays, unseen, for the keep-out code)
+        public void HideLook() { if (look) look.GetComponent<Renderer>().enabled = false; }
         void SetLook() { if (look) look.localScale = new Vector3(RadiusM * 2f, LengthM * 0.5f, RadiusM * 2f); }
 
         public void SetBurningEnd(bool on, Material glow)
