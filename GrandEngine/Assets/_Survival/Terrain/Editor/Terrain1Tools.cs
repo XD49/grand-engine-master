@@ -130,12 +130,47 @@ namespace GE.Survival.Terrain.EditorTools
             Check($"seed {seed}: the land climbs outward (edge median {med:0} m over 60)", med > 60f);
             Check($"seed {seed}: there is rock ({100f * rock / n:0.0}% over 1)", rock > n / 100);
             TerrainMap.Save(gen, root.Settings.patchSize * 2f, 1024, root.Settings.patchSize, Path.Combine(Stills, $"map_seed{seed}.png"));
+            // ways out on foot: a path search from the start over a 4 m grid, never a 4 m step steeper than 30 deg; a way out is a
+            // separate stretch of the 420 m circle reached at 50 m or more above the start
+            int st = 8, R0 = 130, M = 2 * R0 + 1; var seen = new bool[M * M]; var bq = new Queue<int>();
+            int ci = (g.Nx - 1) / 2, cj = (g.Nz - 1) / 2; seen[R0 * M + R0] = true; bq.Enqueue(R0 * M + R0);
+            while (bq.Count > 0)
+            {
+                int c = bq.Dequeue(), x0 = c % M, z0 = c / M; float h0 = g.GroundAt(ci + (x0 - R0) * st, cj + (z0 - R0) * st);
+                for (int dd = 0; dd < 4; dd++)
+                {
+                    int x1 = x0 + (dd == 0 ? 1 : dd == 1 ? -1 : 0), z1 = z0 + (dd == 2 ? 1 : dd == 3 ? -1 : 0);
+                    if (x1 < 0 || z1 < 0 || x1 >= M || z1 >= M || seen[z1 * M + x1]) continue;
+                    int gi = ci + (x1 - R0) * st, gj = cj + (z1 - R0) * st; if (!g.InRange(gi, gj)) continue;
+                    if (Mathf.Abs(g.GroundAt(gi, gj) - h0) > 4f * Mathf.Tan(30f * Mathf.Deg2Rad)) continue;
+                    seen[z1 * M + x1] = true; bq.Enqueue(z1 * M + x1);
+                }
+            }
+            int dirs = 180, ways = 0, walkable = 0; bool first = false, prev = false; float wallYaw = 0f, wallH = -1f;
+            for (int k = 0; k < dirs; k++)
+            {
+                float a = k * 360f / dirs * Mathf.Deg2Rad; var dv = new Vector2(Mathf.Sin(a), Mathf.Cos(a)); bool ok = false;
+                for (float r = 400f; r <= 440f && !ok; r += 4f)
+                {
+                    int x1 = R0 + Mathf.RoundToInt(dv.x * r / 4f), z1 = R0 + Mathf.RoundToInt(dv.y * r / 4f);
+                    ok = seen[z1 * M + x1] && g.GroundAt(ci + (x1 - R0) * st, cj + (z1 - R0) * st) > 50f;
+                }
+                float hw = gen.Height(dv.x * (sh.floorRadius + 80f), dv.y * (sh.floorRadius + 80f));
+                if (hw > wallH) { wallH = hw; wallYaw = k * 360f / dirs; }
+                if (ok) walkable++;
+                if (k == 0) first = ok; else if (ok && !prev) ways++;
+                prev = ok;
+            }
+            if (first && !prev) ways++; if (ways == 0 && walkable > 0) ways = 1;
+            Log($"seed {seed}: ways out on foot {ways} ({walkable} of {dirs} spots on the 420 m circle reached on foot at 50 m up); outlet toward {gen.OutletDir}");
+            Check($"seed {seed}: at least three ways out on foot ({ways})", ways >= 3);
 
             // stills: up the valley and across from the start (haze), the game fog, and four high views
             float axisYaw = Mathf.Atan2(gen.Axis.x, gen.Axis.y) * Mathf.Rad2Deg;
             root.SetFog(0); root.SetHighView(false);
             root.Camera.Yaw = axisYaw; root.Camera.Pitch = 4f; for (int f = 0; f < 5; f++) yield return null; Still(root, $"s{seed}_01_start_up_valley");
             root.Camera.Yaw = axisYaw + 90f; for (int f = 0; f < 5; f++) yield return null; Still(root, $"s{seed}_02_start_across");
+            root.Camera.Yaw = wallYaw; root.Camera.Pitch = 10f; for (int f = 0; f < 5; f++) yield return null; Still(root, $"s{seed}_04_start_at_a_wall"); root.Camera.Pitch = 4f;
             root.SetFog(1); for (int f = 0; f < 5; f++) yield return null; Still(root, $"s{seed}_03_start_across_game_fog"); root.SetFog(0);
             root.SetHighView(true);
             for (int v = 0; v < 4; v++) { root.Camera.Yaw = axisYaw + 45f + 90f * v; for (int f = 0; f < 3; f++) yield return null; Still(root, $"s{seed}_1{v}_high_{v * 90 + 45}"); }

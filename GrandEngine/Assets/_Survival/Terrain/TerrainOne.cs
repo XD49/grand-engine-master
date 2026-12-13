@@ -38,7 +38,7 @@ namespace GE.Survival.Terrain
         public bool Fast { get; private set; }
         public int Builds { get; private set; }
 
-        Transform worldRoot; SurvivalLook look; WalkerSettings walk, walkFast; string builtKey; float keyChangedAt = -1f; string pendingKey;
+        Transform worldRoot; SurvivalLook look; LookSettings judge, judgeClear; WalkerSettings walk, walkFast; string builtKey; float keyChangedAt = -1f; string pendingKey;
 
         void Awake()
         {
@@ -48,7 +48,8 @@ namespace GE.Survival.Terrain
             Camera = camGo.AddComponent<FollowCamera>(); Camera.Settings = body.camera;
             camGo.AddComponent<AudioListener>();
             look = new GameObject("Look").AddComponent<SurvivalLook>(); look.transform.SetParent(transform, false);
-            look.Settings = body.look; look.Cam = cam; look.Sun = SurvivalLook.MakeSun(look.transform); look.Apply();
+            judge = JudgeLook(false); judgeClear = JudgeLook(true);
+            look.Settings = judge; look.Cam = cam; look.Sun = SurvivalLook.MakeSun(look.transform); look.Apply();
 
             walk = JsonUtility.FromJson<WalkerSettings>(JsonUtility.ToJson(body.walker));
             walkFast = JsonUtility.FromJson<WalkerSettings>(JsonUtility.ToJson(body.walker)); walkFast.walkSpeed *= 5f; walkFast.sprintSpeed *= 5f;
@@ -93,10 +94,10 @@ namespace GE.Survival.Terrain
             t0 = Time.realtimeSinceStartup;
             Chunks = new GameObject("Ground").AddComponent<GroundChunks>(); Chunks.transform.SetParent(worldRoot, false);
             Chunks.RingNear = settings.drawRadius; Chunks.RingFar = settings.dropRadius; Chunks.Focus = at; Chunks.MaxRebuildsPerFrame = 4;
-            Chunks.Build(Ground, settings.chunkSize, body.look, body.groundMaterial);
+            Chunks.Build(Ground, settings.chunkSize, judge, body.groundMaterial);
             RingMs = (Time.realtimeSinceStartup - t0) * 1000f;
             Far = new GameObject("Far land").AddComponent<FarLand>(); Far.transform.SetParent(worldRoot, false);
-            Far.Build(Gen, settings.patchSize, settings.farRadius, body.look, body.groundMaterial, Chunks);
+            Far.Build(Gen, settings.patchSize, settings.farRadius, judge, body.groundMaterial, Chunks);
             EdgeWalls();
             Player.Ground = Ground;
             float axisYaw = Mathf.Atan2(Gen.Axis.x, Gen.Axis.y) * Mathf.Rad2Deg; // look up the valley
@@ -146,19 +147,24 @@ namespace GE.Survival.Terrain
         public string SaveMap() => TerrainMap.Save(Gen, settings.patchSize * 2f, 1024, settings.patchSize, TerrainMap.DefaultPath(Seed));
         public void SetFast(bool on) { Fast = on; Player.Settings = on ? walkFast : walk; }
 
-        // 0 and 2 light the land as a clear grey day (the judging light: the shape must read); 1 is the game's own dusk look and fog
+        // the judging light (step 1 is grey shape only): bright overcast, light grey ground, soft shadow, so slopes read.
+        // 0 = with a far haze, 2 = no fog at all; 1 = the game's own dusk look and fog (the ground stays the judging grey)
+        LookSettings JudgeLook(bool clear)
+        {
+            var l = JsonUtility.FromJson<LookSettings>(JsonUtility.ToJson(body.look));
+            l.sky = new Color(0.8f, 0.82f, 0.85f);
+            l.fogStart = clear ? settings.farRadius * 3f : 350f; l.fogEnd = clear ? settings.farRadius * 3f + 1f : settings.farRadius * 1.5f;
+            l.sunColor = new Color(1f, 0.98f, 0.95f); l.sunIntensity = 1.0f; l.sunAngles = new Vector2(38f, 135f);
+            l.ambient = 0.75f; l.bloom = 0.05f; l.exposure = 0.1f;
+            l.frozenSoil = new Color(0.76f, 0.75f, 0.73f); l.rubble = new Color(0.68f, 0.67f, 0.65f); l.rock = new Color(0.56f, 0.55f, 0.54f);
+            return l;
+        }
+
         public void SetFog(int mode)
         {
             FogMode = mode;
-            if (mode == 1) { look.Settings = body.look; look.Apply(); return; }
-            look.Settings = null; // SurvivalLook stops re-applying its look each frame; the judging light below stays
-            var cam = Camera.Cam; var sky = new Color(0.7f, 0.75f, 0.82f);
-            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = sky; cam.nearClipPlane = 0.2f; cam.farClipPlane = settings.farRadius + 1500f;
-            RenderSettings.fog = mode == 0; RenderSettings.fogMode = UnityEngine.FogMode.Linear; RenderSettings.fogColor = sky;
-            RenderSettings.fogStartDistance = 250f; RenderSettings.fogEndDistance = settings.farRadius * 1.4f;
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.46f, 0.49f, 0.54f);
-            var sun = look.Sun; sun.color = new Color(1f, 0.96f, 0.9f); sun.intensity = 1.25f; sun.transform.rotation = Quaternion.Euler(28f, 135f, 0f);
-            sun.shadows = LightShadows.Soft;
+            look.Settings = mode == 1 ? body.look : mode == 2 ? judgeClear : judge; look.Apply();
+            look.Sun.shadows = LightShadows.Soft;
         }
 
         public void SetHighView(bool on) { HighView = on; Camera.enabled = !on; }

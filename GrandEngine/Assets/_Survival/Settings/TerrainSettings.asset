@@ -24,8 +24,9 @@ MonoBehaviour:
     floorRadius: 100
     floorStretch: 1.6
     floorWobble: 45
+    floorOutline: 0.3
     bowlDepth: 3
-    rollHeight: 1.6
+    rollHeight: 2.4
     rollSize: 55
     climbHeight: 260
     climbVariety: 0.45
@@ -81,6 +82,11 @@ MonoBehaviour:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
+    wallShare: 0.5
+    waysOut: 3
+    rampGentle: 0.28
+    outletWidth: 34
+    reliefGrowth: 0.8
     ridgeAmount: 0.4
     ridgeSize: 650
     ridgeCurve:

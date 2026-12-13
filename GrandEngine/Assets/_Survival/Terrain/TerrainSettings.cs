@@ -30,8 +30,9 @@ namespace GE.Survival.Terrain
         [Tooltip("Half the floor's width, m (100 = a floor about 200 m across)")] public float floorRadius = 100f;
         [Tooltip("The floor is this many times longer along the valley than across it")] [Range(1f, 3f)] public float floorStretch = 1.6f;
         [Tooltip("How far the floor's edge wanders in and out, m")] public float floorWobble = 45f;
+        [Tooltip("How uneven the floor's outline is (bays and points), share of its width")] [Range(0f, 0.6f)] public float floorOutline = 0.3f;
         [Tooltip("The start sits this far below the floor's edge, m (the bowl)")] public float bowlDepth = 3f;
-        [Tooltip("Height of the gentle rolls on the floor, m")] public float rollHeight = 1.6f;
+        [Tooltip("Height of the gentle rolls on the floor, m")] public float rollHeight = 2.4f;
         [Tooltip("Size of one roll, m")] public float rollSize = 55f;
 
         [Header("The climb out (walls)")]
@@ -40,6 +41,12 @@ namespace GE.Survival.Terrain
         [Tooltip("Distance beyond the floor over which the climb happens, m")] public float climbRange = 900f;
         [Tooltip("Climb shape: x = share of the climb range walked, y = share of the climb height. Steep early = walls that rise suddenly")]
         public AnimationCurve climbCurve = new AnimationCurve(new Keyframe(0f, 0f, 0f, 0.5f), new Keyframe(0.03f, 0.05f, 3f, 3f), new Keyframe(0.15f, 0.42f, 1.4f, 1.4f), new Keyframe(0.45f, 0.7f, 0.6f, 0.6f), new Keyframe(1f, 1f, 0.5f, 0.3f));
+
+        [Tooltip("Share of the floor's edge that is a steep wall; the rest climbs gradually (side valleys, ramps, fans)")] [Range(0f, 1f)] public float wallShare = 0.5f;
+        [Tooltip("Gradual ways out on foot (side valleys / ramps) around the floor")] [Range(0, 6)] public int waysOut = 3;
+        [Tooltip("On a way out the land climbs this share as fast as on a wall")] [Range(0.1f, 1f)] public float rampGentle = 0.28f;
+        [Tooltip("The low outlet (where water will leave): width of its notch, m (0 = none). Its floor stays above the start")] public float outletWidth = 34f;
+        [Tooltip("Far from the floor the land keeps rising and gets rougher: ridges and detail grow by this share per climb range")] [Range(0f, 2f)] public float reliefGrowth = 0.8f;
 
         [Header("Ridges (the ridge map)")]
         [Tooltip("Ridge height as a share of the climb height")] [Range(0f, 1f)] public float ridgeAmount = 0.4f;
