@@ -20,6 +20,7 @@ namespace GE.Survival.FireScene
         [Tooltip("Shadow near plane, m (keeps the logs right under the lamp from blacking out the snow)")] public float nearPlane = 0.3f;
         [Tooltip("Off = every fire lamp shadowless (the old look, for the cost check)")] public bool shadowsOn = true;
         [Tooltip("Lamps are re-ranked this often, s")] public float every = 0.25f;
+        [Tooltip("HARD-1 C11 (director 12-13: \"my shadow rotation follows my camera rotation\" at dusk): a lamp this near the player's chest (the torch in the hand, held toward the view) casts no shadow, m")] public float ownLampM = 1.6f;
         [Tooltip("The fake bounce under a fire hidden from the player by a wall or the ground keeps this share")] [Range(0f, 1f)] public float hiddenBounce = 0.25f;
 
         public int Shadowed { get; private set; }
@@ -63,7 +64,9 @@ namespace GE.Survival.FireScene
             int n = 0;
             foreach (var l in lamps)
             {
-                bool on = shadowsOn && n < maxShadowed && l.enabled && l.intensity > 0.01f && (l.transform.position - at).magnitude < l.range + 20f;
+                // a lamp in the hand swings with the view: the body's shadow would turn with the camera once the sun fades
+                bool own = (l.transform.position - chest).magnitude < ownLampM;
+                bool on = shadowsOn && !own && n < maxShadowed && l.enabled && l.intensity > 0.01f && (l.transform.position - at).magnitude < l.range + 20f;
                 l.shadows = on ? LightShadows.Soft : LightShadows.None;
                 if (on) { l.shadowResolution = resolution; l.shadowNearPlane = nearPlane; l.shadowStrength = 1f; l.shadowBias = 0.05f; l.shadowNormalBias = 0.4f; n++; }
             }
