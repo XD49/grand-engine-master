@@ -26,7 +26,7 @@ namespace GE.Survival.FireScene.EditorTools
         public static void Run()
         {
             if (EditorApplication.isPlaying) { Debug.LogError("COLDFROST: stop Play first"); return; }
-            running = true; errors = 0; results.Clear(); still = null;
+            running = true; errors = 0; fails = 0; results.Clear(); still = null;
             System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, "*.png")) System.IO.File.Delete(f);
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(ColdSceneTools.ScenePath);
@@ -40,9 +40,9 @@ namespace GE.Survival.FireScene.EditorTools
         {
             running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureDeltaTime = 0f;
             try { System.IO.File.WriteAllText(Dir + "results.txt", string.Join("\n", results) + $"\ndone ({why}), errors {errors}"); } catch { }
-            Debug.Log($"COLDFROST done ({why}), errors {errors}\n" + string.Join("\n", results));
+            Debug.Log($"COLDFROST done ({why}), errors {errors}, fails {fails}: {(errors == 0 && fails == 0 && why == "done" ? "PASS" : "FAIL")}\n" + string.Join("\n", results));
             EditorApplication.isPlaying = false;
-            if (quit) EditorApplication.delayCall += () => EditorApplication.Exit(errors == 0 && why == "done" ? 0 : 1);
+            if (quit) EditorApplication.delayCall += () => EditorApplication.Exit(errors == 0 && fails == 0 && why == "done" ? 0 : 1);
         }
         static void Step()
         {
@@ -58,7 +58,20 @@ namespace GE.Survival.FireScene.EditorTools
         {
             if (!running || still == null || !Application.isPlaying) return;
             var shot = ScreenCapture.CaptureScreenshotAsTexture(); if (!shot) return;
-            System.IO.File.WriteAllBytes(Dir + still + ".png", shot.EncodeToPNG()); Object.DestroyImmediate(shot); still = null;
+            System.IO.File.WriteAllBytes(Dir + still + ".png", shot.EncodeToPNG()); BodyColour(shot, still); Object.DestroyImmediate(shot); still = null;
+        }
+        // the body's mean colour (the middle of the frame, where the body stands seen from behind); with no frost on (_000, settle)
+        // a cyan-ish mean is the one-off flat cyan body seen on 13 Dec: a FAIL
+        static int fails;
+        static void BodyColour(Texture2D t, string name)
+        {
+            int x0 = (int)(t.width * 0.30f), x1 = (int)(t.width * 0.64f), y0 = (int)(t.height * 0.06f), y1 = (int)(t.height * 0.64f);
+            var px = t.GetPixels(x0, y0, x1 - x0, y1 - y0); double r = 0, g = 0, b = 0; foreach (var c in px) { r += c.r; g += c.g; b += c.b; }
+            r /= px.Length; g /= px.Length; b /= px.Length;
+            bool cyan = g > r * 1.3 && b > r * 1.3 && (g + b) * 0.5 > 0.25;
+            bool check = name.Contains("_000") || name.Contains("settle");
+            Log($"{name}: body mean colour {r:0.000} {g:0.000} {b:0.000}{(check ? (cyan ? " FAIL cyan body" : " ok (not cyan)") : "")}");
+            if (check && cyan) fails++;
         }
         public sealed class Grabber : MonoBehaviour
         {

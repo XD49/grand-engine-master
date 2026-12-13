@@ -98,8 +98,11 @@ namespace GE.Survival.FireScene
             var m = Instantiate(src); m.name = src.name + " (frost bind pose)"; m.SetUVs(5, src.vertices); m.SetUVs(6, src.normals);
             if (r is SkinnedMeshRenderer smr)
             {
-                smr.sharedMesh = m; float mesh = src.bounds.size.magnitude, world = smr.bounds.size.magnitude;
-                if (mesh > 1e-4f && world > 1e-4f) objScale = world / mesh;
+                // metres per mesh unit, measured: a vertex goes to the world by its bone's matrix x the bone's bind pose (the first bone)
+                smr.sharedMesh = m; var bones = smr.bones; var bp = src.bindposes;
+                if (bones != null && bones.Length > 0 && bones[0] && bp.Length > 0) objScale = (bones[0].localToWorldMatrix * bp[0]).lossyScale.x;
+                float h = Mathf.Max(src.bounds.size.x, Mathf.Max(src.bounds.size.y, src.bounds.size.z));
+                Log += $" bind pose: tallest side {h:0.000} mesh units = {h * objScale:0.00} m;";
             }
             else r.GetComponent<MeshFilter>().sharedMesh = m;
             bound.Add((r, src, m)); return true;

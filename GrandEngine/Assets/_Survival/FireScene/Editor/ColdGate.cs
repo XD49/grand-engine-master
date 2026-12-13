@@ -285,11 +285,13 @@ namespace GE.Survival.FireScene.EditorTools
             var main = o.Valley.Camera.Cam; var snow = o.Snow; var csv = new System.Text.StringBuilder("weather,mode,dist_m,turn_deg,cone_px,cone_sum\n");
             float[] dists = { 15f, 35f, 55f, 90f, 130f }; int newPops = 0;
             Log($"F lighthouse turn: far plane {main.farClipPlane:0} m (the old cut), air light fades {look.settings.airFarM - look.settings.airFadeM:0}..{look.settings.airFarM:0} m; cone {beam.bounds.size.magnitude:0} m bounds; a pop = a 2 deg step changing the cone's pixels by over 1/3 of the turn's peak");
-            Log("F weather | mode | from the lamp m | peak px | px facing | pops");
+            Log("F light (look-test night look; clock, snow) | mode | from the lamp m | peak px | px facing | pops");
             foreach (var wx in new[] { "night", "day", "blizzard" })
             {
                 if (wx == "day") o.Clock.Set(DayClock.DayS(ds) * 0.5f); else o.Clock.Set(DayClock.DayS(ds) + ds.turnMin * 60f + 60f);
                 snow.SetWeatherNow(wx == "blizzard" ? WeatherKind.Blizzard : WeatherKind.Calm); yield return Frames(90);
+                // the lighthouse lives only in the look test, whose look is night whatever the clock: the rows say so
+                string tag = "lt-" + (wx == "day" ? "noon" : "night") + (wx == "blizzard" ? "-blizzard" : ""), label = $"look-test night, clock {o.Clock.Face}{(wx == "blizzard" ? ", blizzard" : "")}";
                 foreach (float d in dists)
                 {
                     var at = baseP + perp * d; yield return Stand(at, mid, 2f); yield return Frames(15);
@@ -300,19 +302,19 @@ namespace GE.Survival.FireScene.EditorTools
                         for (int k = -50; k <= 50; k++)
                         {
                             int n = BeamPixels(main, beam, eyeAt, yaw0 + k * 2f, pitch, out double sum); if (k == 0) facing = n;
-                            peak = Mathf.Max(peak, n); counts.Add(n); csv.Append($"{wx},{(old ? "old" : "new")},{d:0},{k * 2},{n},{sum:0}\n");
+                            peak = Mathf.Max(peak, n); counts.Add(n); csv.Append($"{tag},{(old ? "old" : "new")},{d:0},{k * 2},{n},{sum:0}\n");
                         }
                         // against the whole turn's peak (the cone sliding in at the frame's edge is a few percent a step)
                         for (int k = 1; k < counts.Count; k++) if (Mathf.Abs(counts[k] - counts[k - 1]) * 3 > peak && peak > 150) pops++;
                         if (!old) newPops += pops;
-                        Log($"F {wx} | {(old ? "old" : "new")} | {d:0} | {peak} | {facing} | {pops}");
+                        Log($"F {label} | {(old ? "old" : "new")} | {d:0} | {peak} | {facing} | {pops}");
                         // stills from the play camera turning in place: 30 deg left, facing, 30 deg right (old: only the night at 55 and 90 m)
                         if (!old || (wx == "night" && (d == 55f || d == 90f)))
                             foreach (int turn in new[] { -30, 0, 30 })
                             {
                                 var c = o.Valley.Camera; c.Yaw = yaw0 + turn; c.Pitch = Mathf.Max(-20f, pitch); yield return Frames(12);
                                 BeamPixels(main, beam, main.transform.position, main.transform.eulerAngles.y, main.transform.eulerAngles.x, out _);
-                                yield return Shot($"beam_{wx}_{d:000}m_{(old ? "old" : "new")}_turn{(turn < 0 ? "L" : turn > 0 ? "R" : "0")}{Mathf.Abs(turn):00}");
+                                yield return Shot($"beam_{tag}_{d:000}m_{(old ? "old" : "new")}_turn{(turn < 0 ? "L" : turn > 0 ? "R" : "0")}{Mathf.Abs(turn):00}");
                             }
                     }
                 }
