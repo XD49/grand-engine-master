@@ -50,13 +50,20 @@ namespace GE.Survival.Terrain
         // writes the picture as a PNG (main thread); returns the path
         public static string Save(TerrainGen g, float metres, int px, float patchSize, string path)
         {
+            var tex = Save(g, metres, px, patchSize, path, true);
+            Object.DestroyImmediate(tex);
+            return path;
+        }
+
+        // the same, and hands back the picture (the caller owns it: F3 shows it on screen)
+        public static Texture2D Save(TerrainGen g, float metres, int px, float patchSize, string path, bool keep)
+        {
             var cs = Pixels(g, metres, px, patchSize, out float lo, out float hi);
-            var tex = new Texture2D(px, px, TextureFormat.RGBA32, false); tex.SetPixels32(cs); tex.Apply();
+            var tex = new Texture2D(px, px, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; tex.SetPixels32(cs); tex.Apply();
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             File.WriteAllBytes(path, tex.EncodeToPNG());
-            Object.DestroyImmediate(tex);
             Debug.Log($"TERRAIN map seed {g.Seed}: {metres:0} m across at {metres / px:0.0} m a pixel, heights {lo:0}..{hi:0} m -> {path}");
-            return path;
+            return tex;
         }
         public static string DefaultPath(int seed) => Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/playtest/2026-12-14_terrain1", $"map_seed{seed}.png"));
     }

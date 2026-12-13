@@ -100,7 +100,9 @@ Shader "GE/Survival/GroundVertexLit"
                     baseCol = lerp(baseCol, _SnowColor.rgb * _Tint.rgb * lerp(half3(1, 1, 1), _PackedTint.rgb, pk), t); bare = 1 - t;
                 }
                 float3 n = normalize(i.normalWS);
-                Light l = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
+                // with the world position URP fades the sun's shadow out at the shadow distance (as Lit does); without it, ground past
+                // the distance sampled a junk cascade: thin dark lines up far walls (TERRAIN-1)
+                Light l = GetMainLight(TransformWorldToShadowCoord(i.positionWS), i.positionWS, half4(1, 1, 1, 1));
                 // SNOW-EDGE: snow (not bare ground) wraps the sun a little, so a dug wall turned from it shades as a gradient, not flat grey
                 half snowK = 1 - bare; half wrap = _WallWrap * snowK;
                 half ndl = saturate((dot(n, l.direction) + wrap) / (1 + wrap));

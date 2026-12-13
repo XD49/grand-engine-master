@@ -5,7 +5,9 @@
         "GE.Survival.Core",
         "GE.Survival.World",
         "GE.Survival.Terrain",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
     ],
     "includePlatforms": [
         "Editor"

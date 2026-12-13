@@ -11,7 +11,7 @@ namespace GE.Survival.Terrain
     //
     // Keys (judging view):
     //   F1  fog: far haze (default) / the game's fog / off        F2  high view (mouse turns it) / back to the walker
-    //   F3  save the map picture (reports/playtest/2026-12-14_terrain1)   F4  fast walk x5 on / off
+    //   F3  map picture on screen on / off (also saved to reports/playtest/2026-12-14_terrain1)   F4  fast walk x5 on / off
     //   F5  a new seed (a new land)    Home  back to the start
     //   Shape settings are live: change them in the TerrainSettings asset in Play and the land is made again.
     public sealed class TerrainOne : MonoBehaviour
@@ -129,7 +129,7 @@ namespace GE.Survival.Terrain
             {
                 if (kb.f1Key.wasPressedThisFrame) SetFog((FogMode + 1) % 3);
                 if (kb.f2Key.wasPressedThisFrame) SetHighView(!HighView);
-                if (kb.f3Key.wasPressedThisFrame) SaveMap();
+                if (kb.f3Key.wasPressedThisFrame) SetMapShown(!MapShown);
                 if (kb.f4Key.wasPressedThisFrame) SetFast(!Fast);
                 if (kb.f5Key.wasPressedThisFrame) NewSeed(Random.Range(1, 1000000));
                 if (kb.homeKey.wasPressedThisFrame) { var s = new Vector3(0f, Ground.SurfaceHeight(0f, 0f), 0f); Chunks.Focus = s; Chunks.UpdateRing(true); Player.Place(s, 0f); }
@@ -146,6 +146,37 @@ namespace GE.Survival.Terrain
 
         public void NewSeed(int seed) { Seed = seed; Rebuild(true); }
         public string SaveMap() => TerrainMap.Save(Gen, settings.patchSize * 2f, 1024, settings.patchSize, TerrainMap.DefaultPath(Seed));
+
+        // F3: the map picture on screen (made and saved when shown; made again if the land changed meanwhile)
+        public bool MapShown { get; private set; }
+        Texture2D mapTex; string mapKey; float MapMetres => settings.patchSize * 2f;
+        public void SetMapShown(bool on)
+        {
+            MapShown = on;
+            if (!on) return;
+            if (mapTex != null && mapKey == builtKey) return;
+            if (mapTex != null) Destroy(mapTex);
+            mapTex = TerrainMap.Save(Gen, MapMetres, 1024, settings.patchSize, TerrainMap.DefaultPath(Seed), true); mapKey = builtKey;
+        }
+        void OnDestroy() { if (mapTex != null) Destroy(mapTex); }
+
+        void DrawMap()
+        {
+            if (!MapShown || mapTex == null) return;
+            if (mapKey != builtKey) { SetMapShown(true); if (mapTex == null) return; }
+            float size = Mathf.Min(Screen.height - 70f, Screen.width * 0.5f), x0 = Screen.width - size - 10f, y0 = 60f;
+            GUI.DrawTexture(new Rect(x0, y0, size, size), mapTex, ScaleMode.StretchToFill, false);
+            // the walker: a dot and a short line the way the camera faces (north up)
+            var p = Player.transform.position; float half = MapMetres * 0.5f;
+            float u = (p.x + half) / MapMetres, v = (p.z + half) / MapMetres;
+            var at = new Vector2(x0 + u * size, y0 + (1f - v) * size);
+            float yaw = Camera.Yaw * Mathf.Deg2Rad; var dir = new Vector2(Mathf.Sin(yaw), -Mathf.Cos(yaw));
+            var was = GUI.color; GUI.color = new Color(0.1f, 0.9f, 1f);
+            for (int k = 0; k <= 8; k++) { var q = at + dir * k * 2f; GUI.DrawTexture(new Rect(q.x - 1.5f, q.y - 1.5f, 3f, 3f), Texture2D.whiteTexture); }
+            GUI.DrawTexture(new Rect(at.x - 4f, at.y - 4f, 8f, 8f), Texture2D.whiteTexture);
+            GUI.color = was;
+            GUI.Label(new Rect(x0, y0 + size + 2f, size, 22f), $"map seed {Seed}: {MapMetres:0} m across, north up; red = start, yellow = walkable edge, lines every 10 / 50 m");
+        }
         public void SetFast(bool on) { Fast = on; Player.Settings = on ? walkFast : walk; }
 
         // the judging light (step 1 is grey shape only): bright overcast, light grey ground, soft shadow, so slopes read.
@@ -184,7 +215,8 @@ namespace GE.Survival.Terrain
             var p = Player.transform.position; float slope = Ground.Slope(p.x, p.z);
             string fog = FogMode == 0 ? "haze" : FogMode == 1 ? "game fog" : "no fog";
             GUI.Label(new Rect(10, 10, 900, 22), $"seed {Seed}   {p.x:0} / {p.z:0}   height {p.y:0.0} m   slope {slope:0} deg   {Ground.KindAt(Mathf.Clamp(Mathf.RoundToInt((p.x - Ground.Origin.x) / Ground.Cell), 0, Ground.Nx - 1), Mathf.Clamp(Mathf.RoundToInt((p.z - Ground.Origin.y) / Ground.Cell), 0, Ground.Nz - 1))}");
-            GUI.Label(new Rect(10, 30, 900, 22), $"F1 {fog}   F2 high view   F3 map picture   F4 fast {(Fast ? "on" : "off")}   F5 new land   Home start");
+            DrawMap();
+            GUI.Label(new Rect(10, 30, 900, 22), $"F1 {fog}   F2 high view   F3 map {(MapShown ? "on" : "off")}   F4 fast {(Fast ? "on" : "off")}   F5 new land   Home start");
         }
     }
 }

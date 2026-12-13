@@ -198,6 +198,47 @@ namespace GE.Survival.Terrain.EditorTools
             root.SetHighView(true);
             for (int v = 0; v < 4; v++) { root.Camera.Yaw = axisYaw + 45f + 90f * v; for (int f = 0; f < 3; f++) yield return null; Still(root, $"s{seed}_1{v}_high_{v * 90 + 45}"); }
             root.SetHighView(false);
+            {
+                // F3: the map on screen (a real screen grab, so the on-screen picture and the walker mark show)
+                var t0 = Time.realtimeSinceStartup; root.SetMapShown(true); float ms = (Time.realtimeSinceStartup - t0) * 1000f;
+                string grab = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/playtest/2026-12-14_terrain1", $"s{seed}_20_map_on_screen.png"));
+                ScreenCapture.CaptureScreenshot(grab); for (int f = 0; f < 4; f++) yield return null;
+                Check($"seed {seed}: F3 shows the map on screen (made in {ms:0} ms)", root.MapShown);
+                root.SetMapShown(false); for (int f = 0; f < 2; f++) yield return null;
+                if (Diag)
+                {
+                    string D(string n) => Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/playtest/2026-12-14_terrain1", $"s{seed}_2{n}.png"));
+                    ScreenCapture.CaptureScreenshot(D("1_grab")); for (int f = 0; f < 3; f++) yield return null;
+                    var sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).First(l => l.type == LightType.Directional);
+                    var was = sun.shadows; sun.shadows = LightShadows.None; yield return null; ScreenCapture.CaptureScreenshot(D("2_grab_no_shadows")); for (int f = 0; f < 3; f++) yield return null; sun.shadows = was;
+                    var rs = root.Chunks.GetComponentsInChildren<MeshRenderer>(); foreach (var r in rs) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    yield return null; ScreenCapture.CaptureScreenshot(D("3_grab_near_casts_none")); for (int f = 0; f < 3; f++) yield return null;
+                    foreach (var r in rs) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                    root.Far.gameObject.SetActive(false); yield return null; ScreenCapture.CaptureScreenshot(D("4_grab_no_far")); for (int f = 0; f < 3; f++) yield return null; root.Far.gameObject.SetActive(true);
+                    root.Chunks.gameObject.SetActive(false); yield return null; ScreenCapture.CaptureScreenshot(D("5_grab_no_near")); for (int f = 0; f < 3; f++) yield return null; root.Chunks.gameObject.SetActive(true);
+                    var sk = root.transform.GetComponentInChildren<Skirts>(true);
+                    if (sk) { sk.gameObject.SetActive(false); yield return null; ScreenCapture.CaptureScreenshot(D("6_grab_no_skirts")); for (int f = 0; f < 3; f++) yield return null; sk.gameObject.SetActive(true); }
+                    {
+                        var rdl = typeof(UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset).GetField("m_RendererDataList", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline) as UnityEngine.Rendering.Universal.ScriptableRendererData[];
+                        var rd = rdl != null && rdl.Length > 0 ? rdl[0] : null;
+                        if (rd != null) { foreach (var fe in rd.rendererFeatures) fe.SetActive(false); yield return null; ScreenCapture.CaptureScreenshot(D("7_grab_no_ssao")); for (int f = 0; f < 3; f++) yield return null; foreach (var fe in rd.rendererFeatures) fe.SetActive(true); }
+                        var ua = (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline; float sdw = ua.shadowDistance;
+                        ua.shadowDistance = 1500f; yield return null; ScreenCapture.CaptureScreenshot(D("8_grab_shadow_far")); for (int f = 0; f < 3; f++) yield return null; ua.shadowDistance = sdw;
+                        foreach (var t in root.Far.GetComponentsInChildren<MeshRenderer>()) t.enabled = false;
+                        foreach (var t in root.Far.GetComponentsInChildren<MeshRenderer>()) if (t.bounds.min.z > -1f || t.bounds.max.z < 1f) t.enabled = true;
+                        yield return null; ScreenCapture.CaptureScreenshot(D("9_grab_far_no_z0_tiles")); for (int f = 0; f < 3; f++) yield return null;
+                        foreach (var t in root.Far.GetComponentsInChildren<MeshRenderer>()) t.enabled = true;
+                    }
+                    var cam = root.Camera.Cam;
+                    for (int xs = 0; xs < 1280; xs += 8)
+                    {
+                        var ray = cam.ScreenPointToRay(new Vector3(xs * Screen.width / 1280f, Screen.height * (1f - 100f / 360f), 0f));
+                        if (Physics.Raycast(ray, out var hit, 3000f)) Log($"diag ray x{xs}: {hit.collider.name} at {hit.distance:0.0} m, point {hit.point}");
+                        else Log($"diag ray x{xs}: none");
+                    }
+                    Log($"diag: screen {Screen.width}x{Screen.height}, yaw {root.Camera.Yaw:0}, shadow distance {UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline}");
+                }
+            }
 
             // a fast walk out in four directions from the start: frames, under the ground, the ring
             root.SetFast(true); var p = root.Player; float worst = 0f, sum = 0f; int frames = 0, under = 0, maxShown = 0; float far = 0f;
