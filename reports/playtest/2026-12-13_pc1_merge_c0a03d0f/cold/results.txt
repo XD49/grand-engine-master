@@ -1,0 +1,148 @@
+COLDGATE done (done), errors 0, fails 0: PASS
+rule: neutral -10 C, k 0.043 x gap^0.7, gain x3, walk +5, work +12, sun +8 x daylight; wind toward 90 deg; camp 1.6 m downwind of the wall
+the fire: 14 kW
+A | place | clock | weather | felt C (real) | sun | standing | walking | working   (minutes: to dead from full, or +to full from empty)
+A | open, calm morning (just after dawn) | 08:48 | Calm | -22 (wind 0.9 m/s, shelter 0.10, fire +0) | +8 | 13.7 | +18.8 | +3.1
+A | open, calm mid-day | 13:00 | Calm | -13 (wind 0.9 m/s, shelter 0.10, fire +0) | +8 | +4.5 | +2.7 | +1.8
+A | open, calm afternoon (warmest) | 14:48 | Calm | -12 (wind 0.9 m/s, shelter 0.10, fire +0) | +8 | +3.6 | +2.4 | +1.7
+A | open, calm night (early) | 22:36 | Calm | -20 (wind 0.9 m/s, shelter 0.10, fire +0) | +0 | 8.0 | 13.4 | +6.9
+A | open, calm night (before dawn) | 06:23 | Calm | -24 (wind 0.9 m/s, shelter 0.10, fire +0) | +7 | 9.8 | 22.9 | +4.3
+A | open, snowfall night | 22:36 | Snowfall | -33 (wind 4.6 m/s, shelter 0.10, fire +0) | +0 | 4.4 | 5.2 | 7.4
+A | open, blizzard night | 22:36 | Blizzard | -48 (wind 13.7 m/s, shelter 0.10, fire +0) | +0 | 3.0 | 3.3 | 3.9
+A | open, blizzard morning | 08:48 | Blizzard | -52 (wind 13.7 m/s, shelter 0.10, fire +0) | +2 | 2.9 | 3.2 | 3.7
+A | fire 1.5 m, calm night, no wall | 22:36 | Calm | 9 (wind 1.0 m/s, shelter 0.00, fire +29) | +0 | +1.6 | +1.4 | +1.2
+A | fire 1.5 m, blizzard night, no wall | 22:36 | Blizzard | -21 (wind 15.1 m/s, shelter 0.00, fire +29) | +0 | 7.5 | 11.7 | +9.8
+A | fire 1.5 m, blizzard night, wall up (lee) | 22:36 | Blizzard | -11 (wind 3.2 m/s, shelter 0.93, fire +29) | +0 | 39.8 | +4.9 | +2.4
+A | fire 3 m, blizzard night, wall up (lee) | 22:36 | Blizzard | -36 (wind 7.2 m/s, shelter 0.61, fire +8) | +0 | 4.0 | 4.6 | 6.1
+still cold_plain_100_warm
+stage 100 Warm: ice IceB amount 0.00
+still cold_plain_060_cold
+stage 60 Cold: ice IceB amount 0.00
+still cold_plain_035_shivering
+stage 35 Shivering: ice IceB amount 0.21
+still cold_plain_018_freezing
+stage 18 Freezing: ice IceB amount 0.48
+still cold_plain_005_collapse
+stage 5 Collapse: ice IceB amount 0.71
+still cold_plain_warming_1s_frost10_legs06
+still cold_look_100_warm
+still cold_look_060_cold
+still cold_look_035_shivering
+still cold_look_018_freezing
+still cold_look_005_collapse
+still cold_look_warming_1s_frost10_legs06
+still cold_day_035_shivering
+still cold_day_018_freezing
+still cold_look_018_iceA_for_comparison
+still cold_death_falling
+death (placeholder): died 1 time(s); woke 1.4 m from the fire at warmth 30; the carried branch lies 0.7 m from where he fell (held no)
+still cold_death_awake_at_fire
+still leak_wall_shadow_off
+still leak_wall_far_side_shadow_off
+still leak_behind_wall_shadow_off
+still body_shadow_shadow_off
+C shadow_off: 0 of 1 fire lamps shadowed, 0 bounce(s) dimmed behind the wall; 9.9 ms a frame at the wall view (editor, look on)
+still leak_wall_shadow_on
+still leak_wall_far_side_shadow_on
+still leak_behind_wall_shadow_on
+still body_shadow_shadow_on
+C shadow_on: 1 of 1 fire lamps shadowed, 1 bounce(s) dimmed behind the wall; 9.5 ms a frame at the wall view (editor, look on)
+D flashlight level: camera pitch 0 deg (up +), beam pitch 0 deg, cone 24 deg
+still flashlight_level
+D flashlight 25up: camera pitch 25 deg (up +), beam pitch 25 deg, cone 24 deg
+still flashlight_25up
+D flashlight 25down: camera pitch -25 deg (up +), beam pitch -18 deg, cone 24 deg
+still flashlight_25down
+still lighthouse_in_beam_away_old
+still lighthouse_in_beam_across_old
+still lighthouse_in_beam_at_lamp_old
+still lighthouse_in_beam_away_new
+still lighthouse_in_beam_across_new
+still lighthouse_in_beam_at_lamp_new
+E lighthouse: lamp 9.3 m up, beam 17 deg down, cone 14 deg; stood 24 m out on the beam
+F lighthouse turn: far plane 45 m (the old cut), air light fades 110..160 m; cone 3790913 m bounds; a pop = a 2 deg step changing the cone's pixels by over 1/3 of the turn's peak
+F light (look-test night look; clock, snow) | mode | from the lamp m | peak px | px facing | pops
+F look-test night, clock 22:36 | old | 15 | 3732 | 2148 | 0
+F look-test night, clock 22:36 | new | 15 | 3732 | 2148 | 0
+still beam_lt-night_015m_new_turnL30
+still beam_lt-night_015m_new_turn000
+still beam_lt-night_015m_new_turnR30
+F look-test night, clock 22:36 | old | 35 | 1656 | 840 | 0
+F look-test night, clock 22:36 | new | 35 | 1656 | 849 | 0
+still beam_lt-night_035m_new_turnL30
+still beam_lt-night_035m_new_turn000
+still beam_lt-night_035m_new_turnR30
+F look-test night, clock 22:36 | old | 55 | 845 | 0 | 0
+still beam_lt-night_055m_old_turnL30
+still beam_lt-night_055m_old_turn000
+still beam_lt-night_055m_old_turnR30
+F look-test night, clock 22:36 | new | 55 | 1098 | 479 | 0
+still beam_lt-night_055m_new_turnL30
+still beam_lt-night_055m_new_turn000
+still beam_lt-night_055m_new_turnR30
+F look-test night, clock 22:36 | old | 90 | 0 | 0 | 0
+still beam_lt-night_090m_old_turnL30
+still beam_lt-night_090m_old_turn000
+still beam_lt-night_090m_old_turnR30
+F look-test night, clock 22:36 | new | 90 | 622 | 217 | 0
+still beam_lt-night_090m_new_turnL30
+still beam_lt-night_090m_new_turn000
+still beam_lt-night_090m_new_turnR30
+F look-test night, clock 22:36 | old | 130 | 0 | 0 | 0
+F look-test night, clock 22:36 | new | 130 | 0 | 0 | 0
+still beam_lt-night_130m_new_turnL30
+still beam_lt-night_130m_new_turn000
+still beam_lt-night_130m_new_turnR30
+F look-test night, clock 13:00 | old | 15 | 3727 | 2146 | 0
+F look-test night, clock 13:00 | new | 15 | 3727 | 2146 | 0
+still beam_lt-noon_015m_new_turnL30
+still beam_lt-noon_015m_new_turn000
+still beam_lt-noon_015m_new_turnR30
+F look-test night, clock 13:00 | old | 35 | 1750 | 889 | 0
+F look-test night, clock 13:00 | new | 35 | 1750 | 893 | 0
+still beam_lt-noon_035m_new_turnL30
+still beam_lt-noon_035m_new_turn000
+still beam_lt-noon_035m_new_turnR30
+F look-test night, clock 13:00 | old | 55 | 847 | 0 | 0
+F look-test night, clock 13:00 | new | 55 | 1102 | 480 | 0
+still beam_lt-noon_055m_new_turnL30
+still beam_lt-noon_055m_new_turn000
+still beam_lt-noon_055m_new_turnR30
+F look-test night, clock 13:00 | old | 90 | 0 | 0 | 0
+F look-test night, clock 13:00 | new | 90 | 621 | 217 | 0
+still beam_lt-noon_090m_new_turnL30
+still beam_lt-noon_090m_new_turn000
+still beam_lt-noon_090m_new_turnR30
+F look-test night, clock 13:00 | old | 130 | 0 | 0 | 0
+F look-test night, clock 13:00 | new | 130 | 0 | 0 | 0
+still beam_lt-noon_130m_new_turnL30
+still beam_lt-noon_130m_new_turn000
+still beam_lt-noon_130m_new_turnR30
+F look-test night, clock 22:36, blizzard | old | 15 | 3719 | 2140 | 0
+F look-test night, clock 22:36, blizzard | new | 15 | 3719 | 2140 | 0
+still beam_lt-night-blizzard_015m_new_turnL30
+still beam_lt-night-blizzard_015m_new_turn000
+still beam_lt-night-blizzard_015m_new_turnR30
+F look-test night, clock 22:36, blizzard | old | 35 | 1751 | 891 | 0
+F look-test night, clock 22:36, blizzard | new | 35 | 1751 | 895 | 0
+still beam_lt-night-blizzard_035m_new_turnL30
+still beam_lt-night-blizzard_035m_new_turn000
+still beam_lt-night-blizzard_035m_new_turnR30
+F look-test night, clock 22:36, blizzard | old | 55 | 848 | 0 | 0
+F look-test night, clock 22:36, blizzard | new | 55 | 1101 | 481 | 0
+still beam_lt-night-blizzard_055m_new_turnL30
+still beam_lt-night-blizzard_055m_new_turn000
+still beam_lt-night-blizzard_055m_new_turnR30
+F look-test night, clock 22:36, blizzard | old | 90 | 0 | 0 | 0
+F look-test night, clock 22:36, blizzard | new | 90 | 620 | 216 | 0
+still beam_lt-night-blizzard_090m_new_turnL30
+still beam_lt-night-blizzard_090m_new_turn000
+still beam_lt-night-blizzard_090m_new_turnR30
+F look-test night, clock 22:36, blizzard | old | 130 | 0 | 0 | 0
+F look-test night, clock 22:36, blizzard | new | 130 | 0 | 0 | 0
+still beam_lt-night-blizzard_130m_new_turnL30
+still beam_lt-night-blizzard_130m_new_turn000
+still beam_lt-night-blizzard_130m_new_turnR30
+F cost old: 11.79 ms a frame at 90 m (editor, look on)
+F cost new: 10.74 ms a frame at 90 m (editor, look on)
+F PASS: the cone never pops on a turn (new)

@@ -1,0 +1,391 @@
+WOODGATE [0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+WOODGATE start: Calm, wind 0.0 m/s, matches 10, pieces 42, camp (-2.32, 0.15, 20.00), store (-0.52, 0.15, 19.40)
+WOODGATE [1.9 s] screen: "took the log"
+WOODGATE [3.4 s] screen: "took the branch"
+WOODGATE [4.1 s] screen: "took the stick"
+WOODGATE [5.4 s] screen: "took the twig"
+WOODGATE [9.6 s] screen: "the twig caught (9 matches left)"
+WOODGATE match: struck (aimed twig)
+WOODGATE still 1_lay_000s: the lay lit: +0 s | fire 0.3 kW flame 0.15 m 1 pieces 1/1 burning r 0.01;  | pile 5 pieces 0.3 kg top 0.07 m
+WOODGATE still 1_lay_003s (no readout): the lay lit: +3 s | fire 0.3 kW flame 0.15 m 1 pieces 1/1 burning r 0.01;  | pile 5 pieces 0.3 kg top 0.07 m
+WOODGATE still 1_lay_010s: the lay lit: +10 s | fire 10.2 kW flame 0.60 m 5 pieces 10/10 burning r 0.22;  | pile 5 pieces 0.3 kg top 0.07 m
+WOODGATE [22.1 s] screen: "the twig in"
+WOODGATE still 2_twig_000s (no readout): a twig in: +0 s | fire 9.8 kW flame 0.59 m 5 pieces 10/10 burning r 0.22;  | pile 6 pieces 0.3 kg top 0.07 m
+WOODGATE still 2_twig_003s: a twig in: +3 s | fire 10.9 kW flame 0.61 m 6 pieces 12/12 burning r 0.32;  | pile 6 pieces 0.2 kg top 0.07 m
+WOODGATE [28.2 s] screen: "the stick in"
+WOODGATE still 2_twig_010s (no readout): a twig in: +10 s | fire 11.5 kW flame 0.61 m 7 pieces 11/14 burning r 0.30;  | pile 7 pieces 0.3 kg top 0.04 m
+WOODGATE still 1_lay_030s: the lay lit: +30 s | fire 9.9 kW flame 0.58 m 7 pieces 11/13 burning r 0.30;  | pile 7 pieces 0.3 kg top 0.04 m
+WOODGATE [40.1 s] screen: "the branch in"
+WOODGATE still 2_branch_000s (no readout): a branch in: +0 s | fire 9.9 kW flame 0.58 m 7 pieces 11/13 burning r 0.30;  | pile 8 pieces 0.9 kg top 0.07 m
+WOODGATE still 2_branch_003s: a branch in: +3 s | fire 9.2 kW flame 0.56 m 6 pieces 10/12 burning r 0.31;  | pile 8 pieces 0.9 kg top 0.04 m
+WOODGATE still 2_branch_010s (no readout): a branch in: +10 s | fire 13.3 kW flame 0.65 m 7 pieces 9/15 burning r 0.41;  | pile 8 pieces 0.8 kg top 0.04 m
+WOODGATE still 2_twig_030s: a twig in: +30 s | fire 13.0 kW flame 0.64 m 7 pieces 9/15 burning r 0.42;  | pile 8 pieces 0.8 kg top 0.04 m
+WOODGATE [60.5 s] screen: "the log in"
+WOODGATE still 2_log_000s (no readout): a log in: +0 s | fire 11.9 kW flame 0.63 m 6 pieces 9/13 burning r 0.42;  | pile 9 pieces 2.9 kg top 0.13 m
+WOODGATE still 2_log_003s: a log in: +3 s | fire 11.5 kW flame 0.62 m 6 pieces 9/12 burning r 0.43;  | pile 9 pieces 2.9 kg top 0.11 m
+WOODGATE still 2_branch_030s (no readout): a branch in: +30 s | fire 9.9 kW flame 0.57 m 7 pieces 7/13 burning r 0.47;  | pile 9 pieces 2.8 kg top 0.10 m
+WOODGATE still 2_log_010s: a log in: +10 s | fire 9.9 kW flame 0.57 m 7 pieces 7/13 burning r 0.47;  | pile 9 pieces 2.8 kg top 0.10 m
+WOODGATE still 2_log_030s (no readout): a log in: +30 s | fire 12.9 kW flame 0.65 m 5 pieces 11/11 burning r 0.42;  | pile 9 pieces 2.7 kg top 0.10 m
+WOODGATE still 1_lay_120s: the lay lit: +120 s | fire 8.5 kW flame 0.53 m 5 pieces 5/11 burning r 0.46;  | pile 9 pieces 2.4 kg top 0.09 m
+WOODGATE still 2_twig_120s (no readout): a twig in: +120 s | fire 8.1 kW flame 0.52 m 5 pieces 5/11 burning r 0.47;  | pile 9 pieces 2.4 kg top 0.10 m
+WOODGATE still 2_branch_120s: a branch in: +120 s | fire 7.5 kW flame 0.51 m 5 pieces 5/11 burning r 0.47;  | pile 9 pieces 2.3 kg top 0.10 m
+WOODGATE still 2_log_120s (no readout): a log in: +120 s | fire 6.7 kW flame 0.50 m 3 pieces 5/7 burning r 0.37;  | pile 7 pieces 2.2 kg top 0.10 m
+WOODGATE twig: caught after 1.2 s (heating 46%, dry)
+WOODGATE branch: caught after 6.0 s (burning)
+WOODGATE log: caught after 18.2 s (burning)
+WOODGATE fed: fire 6.7 kW flame 0.50 m 3 pieces 5/7 burning r 0.37;
+WOODGATE leg 1+2 light and feed: reached
+WOODGATE [182.3 s] screen: "took the log"
+WOODGATE [184.4 s] screen: "laid the log down"
+WOODGATE drying: wet logs at 0.62 m and 0.99 m from the fire's middle; water 35% / 35%
+WOODGATE still 3_dry_0.0min: drying beside: +0.0 min | fire 6.5 kW flame 0.50 m 2 pieces 5/5 burning r 0.37;  | pile 8 pieces 4.3 kg top 0.10 m
+WOODGATE dry +0.0 min: log at 0.6 m water 35% (wet), log at 1.0 m water 35% (heating 6%, wet) | fire 6.5 kW flame 0.50 m 2 pieces 5/5 burning r 0.37;
+WOODGATE still 3_dry_1.0min (no readout): drying beside: +1.0 min | fire 5.3 kW flame 0.46 m 2 pieces 5/5 burning r 0.36;  | pile 8 pieces 4.1 kg top 0.10 m
+WOODGATE dry +1.0 min: log at 0.6 m water 30% (heating 13%, wet), log at 1.0 m water 32% (heating 9%, wet) | fire 5.3 kW flame 0.46 m 2 pieces 5/5 burning r 0.36;
+WOODGATE still 3_dry_2.5min: drying beside: +2.5 min | fire 1.8 kW flame 0.00 m 2 pieces 0/5 burning r 0.36;  | pile 7 pieces 3.9 kg top 0.09 m
+WOODGATE dry +2.5 min: log at 0.6 m water 26% (heating 17%, damp), log at 1.0 m water 30% (heating 9%, wet) | fire 1.8 kW flame 0.00 m 2 pieces 0/5 burning r 0.36;
+WOODGATE still 3_dry_5.0min (no readout): drying beside: +5.0 min | fire 1.2 kW flame 0.00 m 2 pieces 0/5 burning r 0.36;  | pile 7 pieces 3.8 kg top 0.09 m
+WOODGATE dry +5.0 min: log at 0.6 m water 24% (heating 7%, damp), log at 1.0 m water 29% (damp) | fire 1.2 kW flame 0.00 m 2 pieces 0/5 burning r 0.36;
+WOODGATE drying verdict: 0.6 m log 35% -> 24%, 1.0 m log 35% -> 29%
+WOODGATE leg 3 drying: reached
+WOODGATE [0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+WOODGATE [1.2 s] screen: "took the stick"
+WOODGATE [3.0 s] screen: "took the log"
+WOODGATE [6.8 s] screen: "took the branch"
+WOODGATE [10.3 s] screen: "took the stick"
+WOODGATE in the hands: 15 pieces, 16.4 kg
+WOODGATE [15.2 s] screen: "the twig caught (9 matches left)"
+WOODGATE pile: lay lit, pile 5 pieces 0.3 kg top 0.07 m
+WOODGATE still 4_pile_lit: lit, 15 pieces in the hands | fire 0.3 kW flame 0.15 m 1 pieces 1/1 burning r 0.01;  | pile 5 pieces 0.3 kg top 0.07 m
+WOODGATE [23.5 s] screen: "the stick in"
+WOODGATE [34.5 s] screen: "the branch in"
+WOODGATE still 4_pile_10in (no readout): 10 pieces in: +30 s | fire 22.3 kW flame 0.80 m 9 pieces 14/19 burning r 0.40;  | pile 10 pieces 2.2 kg top 0.07 m
+WOODGATE [62.0 s] screen: "the log in"
+WOODGATE still 4_pile_15in: 15 pieces in: +58 s | fire 37.9 kW flame 1.00 m 12 pieces 25/27 burning r 0.44;  | pile 15 pieces 9.3 kg top 0.23 m
+WOODGATE [95.0 s] screen: "the stick in"
+WOODGATE still 4_pile_20in (no readout): 20 pieces in: +85 s | fire 56.2 kW flame 1.17 m 17 pieces 35/39 burning r 0.51;  | pile 20 pieces 15.1 kg top 0.24 m
+WOODGATE pile: all in after 85 s; pile 20 pieces 15.1 kg top 0.24 m; worst overlap 3.2 cm | fire 56.2 kW flame 1.17 m 17 pieces 35/39 burning r 0.51;
+WOODGATE [105.9 s] screen: "took the burning stick out"
+WOODGATE torch: a stick out of the fire, burning, 0.10 kg left
+WOODGATE still 5_torch_0min: a torch: +0 s | fire 52.4 kW flame 1.13 m 16 pieces 32/37 burning r 0.51; fire 1.2 kW flame 0.25 m 1 pieces 2/2 burning r 0.11;  | pile 19 pieces 14.8 kg top 0.24 m
+WOODGATE still 5_torch_1min (no readout): a torch: +60 s | fire 43.1 kW flame 1.05 m 16 pieces 29/37 burning r 0.57; fire 0.9 kW flame 0.23 m 1 pieces 2/2 burning r 0.11;  | pile 17 pieces 13.1 kg top 0.17 m
+WOODGATE still 5_torch_2min: a torch: +120 s | fire 36.1 kW flame 0.98 m 14 pieces 27/31 burning r 0.61; fire 0.7 kW flame 0.20 m 1 pieces 2/2 burning r 0.11;  | pile 15 pieces 11.7 kg top 0.16 m
+WOODGATE torch: flame out after 171 s, then embers
+WOODGATE still 5_torch_out (no readout): the torch out | fire 0.8 kW flame 0.00 m 1 pieces 0/2 burning r 0.11; fire 28.2 kW flame 0.82 m 11 pieces 15/27 burning r 0.64;  | pile 12 pieces 10.7 kg top 0.13 m
+WOODGATE [283.1 s] screen: "the stick in"
+WOODGATE still 6_bigfire_calm: the big fire, calm | fire 27.7 kW flame 0.79 m 12 pieces 12/29 burning r 0.65;  | pile 13 pieces 10.6 kg top 0.13 m
+WOODGATE still 6_bigfire_8ms (no readout): the big fire, 8 m/s for 40 s | fire 37.1 kW flame 0.93 m 12 pieces 12/28 burning r 0.66;  | pile 12 pieces 9.6 kg top 0.12 m
+WOODGATE wind on the big fire: calm 28 kW flame 0.79 m -> 8 m/s 37 kW flame 0.93 m
+WOODGATE still 4_burn_300s: left to burn: +300 s | fire 20.5 kW flame 0.76 m 11 pieces 12/27 burning r 0.69;  | pile 11 pieces 8.7 kg top 0.12 m
+WOODGATE still 4_burn_600s (no readout): left to burn: +600 s | fire 15.1 kW flame 0.70 m 6 pieces 12/12 burning r 0.32;  | pile 6 pieces 5.5 kg top 0.03 m
+WOODGATE still 7_embers: no flame after 18.9 min | fire 5.6 kW flame 0.00 m 6 pieces 0/12 burning r 0.29;  | pile 6 pieces 1.9 kg top 0.00 m
+WOODGATE flames out after 18.9 real min | pile 6 pieces 1.9 kg top 0.00 m
+WOODGATE still 4_burn_1200s (no readout): left to burn: +1200 s | fire 4.9 kW flame 0.00 m 6 pieces 0/12 burning r 0.29;  | pile 6 pieces 1.6 kg top 0.00 m
+WOODGATE left alone: flames out after 18.9 real min (fire 4.9 kW flame 0.00 m 6 pieces 0/12 burning r 0.29; )
+WOODGATE still 7_embers_calm: embers, calm | fire 4.9 kW flame 0.00 m 6 pieces 0/12 burning r 0.29;  | pile 6 pieces 1.6 kg top 0.00 m
+WOODGATE still 7_embers_8ms (no readout): embers, 8 m/s for 30 s | fire 8.1 kW flame 0.00 m 6 pieces 0/12 burning r 0.29;  | pile 6 pieces 1.5 kg top 0.00 m
+WOODGATE embers: calm 4.9 kW -> 8 m/s 8.1 kW
+WOODGATE blizzard: wind 15 m/s, snow 8 cm/h
+WOODGATE still 7_blizzard_0min: embers in a blizzard: +0 min | fire 8.1 kW flame 0.00 m 6 pieces 0/12 burning r 0.29;  | pile 6 pieces 1.5 kg top 0.00 m
+WOODGATE still 7_blizzard_1min (no readout): embers in a blizzard: +1 min | fire 4.7 kW flame 0.00 m 6 pieces 0/12 burning r 0.29;  | pile 6 pieces 1.2 kg top 0.00 m
+WOODGATE embers in a blizzard: out after 1.9 real min
+WOODGATE still 7_out: out | no fire | pile 6 pieces 1.0 kg top 0.00 m
+WOODGATE leg 4-7 big pile, torch, wind, burn down: reached
+WOODGATE [0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+WOODGATE start over: Calm, wind 8.0 m/s
+WOODGATE [5.2 s] screen: "the twig caught (9 matches left)"
+WOODGATE match at 8 m/s: struck, twig burning
+WOODGATE still 8_lay_8ms_000s (no readout): the lay lit at 8 m/s: +0 s | fire 0.3 kW flame 0.15 m 1 pieces 1/1 burning r 0.01;  | pile 5 pieces 0.3 kg top 0.11 m
+WOODGATE still 8_lay_8ms_010s: the lay lit at 8 m/s: +10 s | fire 5.6 kW flame 0.47 m 3 pieces 6/6 burning r 0.16;  | pile 5 pieces 0.3 kg top 0.11 m
+WOODGATE still 8_lay_8ms_030s (no readout): the lay lit at 8 m/s: +30 s | fire 6.5 kW flame 0.47 m 5 pieces 4/9 burning r 0.37;  | pile 5 pieces 0.1 kg top 0.00 m
+WOODGATE still 8_lay_8ms_060s: the lay lit at 8 m/s: +60 s | fire 3.4 kW flame 0.38 m 2 pieces 4/4 burning r 0.23;  | pile 4 pieces 0.1 kg top 0.00 m
+WOODGATE 8 m/s lay after 60 s: sticks caught 1/2 | fire 3.4 kW flame 0.38 m 2 pieces 4/4 burning r 0.23;
+WOODGATE leg 8 lay at 8 m/s: reached
+WOODGATE [0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+WOODGATE start over: wind 12.0 m/s
+WOODGATE [5.1 s] screen: "the twig caught (9 matches left)"
+WOODGATE match at 12 m/s: struck
+WOODGATE still 9_lay_12ms_000s (no readout): the lay lit at 12 m/s: +0 s | fire 0.3 kW flame 0.15 m 1 pieces 1/1 burning r 0.01;  | pile 5 pieces 0.3 kg top 0.08 m
+WOODGATE still 9_lay_12ms_030s: the lay lit at 12 m/s: +30 s | fire 0.2 kW flame 0.13 m 1 pieces 1/1 burning r 0.01;  | pile 5 pieces 0.3 kg top 0.08 m
+WOODGATE still 9_lay_12ms_060s (no readout): the lay lit at 12 m/s: +60 s | no fire | pile 5 pieces 0.3 kg top 0.05 m
+WOODGATE 12 m/s lay after 60 s: sticks caught 0/2 | no fire
+WOODGATE leg 9 lay at 12 m/s: reached
+WOODGATE [0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+WOODGATE [1.4 s] screen: "took the log"
+WOODGATE [2.9 s] screen: "took the branch"
+WOODGATE [3.6 s] screen: "took the stick"
+WOODGATE [4.9 s] screen: "took the twig"
+WOODGATE [9.6 s] screen: "the twig caught (9 matches left)"
+WOODGATE match: struck (aimed twig)
+WOODGATE [22.0 s] screen: "the twig in"
+WOODGATE [28.2 s] screen: "the stick in"
+WOODGATE [40.0 s] screen: "the branch in"
+WOODGATE [60.5 s] screen: "the log in"
+WOODGATE 10_twig: caught after 1.2 s (heating 130%, dry)
+WOODGATE 10_branch: caught after 6.1 s (burning)
+WOODGATE 10_log: caught after never (heating 57%, dry)
+WOODGATE 10_fed: fire 10.8 kW flame 0.61 m 5 pieces 9/10 burning r 0.42;
+WOODGATE [72.1 s] screen: "took the log"
+WOODGATE [80.6 s] screen: "the log in"
+WOODGATE trunk: 39.3 kg, 2.5 m, near end 1.14 m from the fire | fire 23.0 kW flame 0.82 m 9 pieces 13/19 burning r 0.44;
+WOODGATE trunk pushed in: its inner end 1.10 m out from the fire's middle, to 0.00 m
+WOODGATE trunk pushed in: aimed trunk, can take True
+WOODGATE [165.1 s] screen: "took the trunk by one end: drag it, walk into the fire to push it in, Q let go"
+WOODGATE trunk pushed in: took it, ends 3.64 / 1.27 m from the fire, by the A end
+WOODGATE   push walk 0: body 4.19 m, facing in -0.99, ends A 3.64 B 1.27
+WOODGATE   push walk 20: body 3.70 m, facing in 0.57, ends A 3.51 B 1.14
+WOODGATE   push walk 40: body 4.07 m, facing in -0.96, ends A 3.70 B 1.28
+WOODGATE   push walk 60: body 4.40 m, facing in 0.25, ends A 3.93 B 1.50
+WOODGATE   push walk 80: body 3.67 m, facing in 0.89, ends A 3.93 B 1.51
+WOODGATE   push walk 100: body 3.72 m, facing in -0.71, ends A 4.21 B 1.78
+WOODGATE   push walk 120: body 4.29 m, facing in -0.26, ends A 4.74 B 2.32
+WOODGATE   push walk 140: body 3.68 m, facing in 0.98, ends A 4.23 B 1.83
+WOODGATE   push walk 160: body 3.56 m, facing in -0.53, ends A 3.76 B 1.36
+WOODGATE   push walk 180: body 4.21 m, facing in -0.47, ends A 3.71 B 1.31
+WOODGATE   push walk 200: body 3.69 m, facing in 1.00, ends A 3.29 B 0.90
+WOODGATE   push walk 220: body 3.48 m, facing in -0.41, ends A 2.98 B 0.57
+WOODGATE   push walk 240: body 4.15 m, facing in -0.58, ends A 3.67 B 1.25
+WOODGATE   push walk 260: body 3.69 m, facing in 1.00, ends A 3.82 B 1.42
+WOODGATE   push walk 280: body 3.43 m, facing in -0.34, ends A 3.96 B 1.55
+WOODGATE   push walk 300: body 4.11 m, facing in -0.65, ends A 4.37 B 2.00
+WOODGATE   push walk 320: body 3.69 m, facing in 0.98, ends A 4.24 B 1.91
+WOODGATE   push walk 340: body 3.39 m, facing in -0.29, ends A 3.67 B 1.38
+WOODGATE   push walk 360: body 4.09 m, facing in -0.69, ends A 3.63 B 1.33
+WOODGATE   push walk 380: body 3.70 m, facing in 0.97, ends A 3.28 B 1.05
+WOODGATE   push walk 400: body 3.37 m, facing in -0.25, ends A 2.95 B 0.74
+WOODGATE   push walk 420: body 4.07 m, facing in -0.71, ends A 3.58 B 1.25
+WOODGATE   push walk 440: body 3.70 m, facing in 0.96, ends A 3.77 B 1.46
+WOODGATE   push walk 460: body 3.35 m, facing in -0.22, ends A 3.89 B 1.57
+WOODGATE   push walk 480: body 4.05 m, facing in -0.73, ends A 4.33 B 2.03
+WOODGATE   push walk 500: body 3.70 m, facing in 0.96, ends A 4.25 B 2.00
+WOODGATE   push walk 520: body 3.34 m, facing in -0.20, ends A 3.65 B 1.53
+WOODGATE   push walk 540: body 4.04 m, facing in -0.75, ends A 3.61 B 1.48
+WOODGATE   push walk 560: body 3.70 m, facing in 0.95, ends A 3.26 B 1.27
+WOODGATE   push walk 580: body 3.33 m, facing in -0.19, ends A 2.87 B 1.06
+WOODGATE   push walk 600: body 4.03 m, facing in -0.76, ends A 3.52 B 1.39
+WOODGATE   push walk 620: body 3.70 m, facing in 0.94, ends A 3.73 B 1.59
+WOODGATE   push walk 640: body 3.32 m, facing in -0.17, ends A 3.87 B 1.68
+WOODGATE   push walk 660: body 4.03 m, facing in -0.77, ends A 4.36 B 2.15
+WOODGATE   push walk 680: body 3.70 m, facing in 0.94, ends A 4.24 B 2.11
+WOODGATE   push walk 700: body 3.32 m, facing in -0.16, ends A 3.66 B 1.73
+WOODGATE   push walk 720: body 4.02 m, facing in -0.77, ends A 3.61 B 1.69
+WOODGATE   push walk 740: body 3.70 m, facing in 0.94, ends A 3.23 B 1.54
+WOODGATE [190.5 s] screen: "let the trunk go"
+WOODGATE trunk pushed in: its inner end 0.31 m out from the fire's middle (wanted 0.00), near end 1.47 m from the fire's middle, cold [C0 C0 C0 C1 C4 C7 C12 C21] | fire 21.7 kW flame 0.81 m 6 pieces 13/13 burning r 0.44;
+WOODGATE still 10_trunk_0min: a trunk in the fire: +0 min | fire 21.7 kW flame 0.80 m 7 pieces 15/15 burning r 0.44;  | pile 10 pieces 9.9 kg top 0.20 m
+WOODGATE trunk +0 min: [C0 C0 C0 C2 C5 C7 C12 C21] can take True (cold end 0) | fire 21.7 kW flame 0.80 m 7 pieces 15/15 burning r 0.44;
+WOODGATE still 10_trunk_1min (no readout): a trunk in the fire: +1 min | fire 20.5 kW flame 0.79 m 8 pieces 16/17 burning r 0.44;  | pile 9 pieces 9.1 kg top 0.20 m
+WOODGATE trunk +1 min: [C0 C0 C2 C4 C6 C9 C12 C17] can take True (cold end 0) | fire 20.5 kW flame 0.79 m 8 pieces 16/17 burning r 0.44;
+WOODGATE still 10_trunk_5min: a trunk in the fire: +5 min | fire 15.4 kW flame 0.70 m 6 pieces 10/13 burning r 0.36;  | pile 6 pieces 6.7 kg top 0.07 m
+WOODGATE trunk +5 min: [C0 C0 C2 C4 C6 C8 C9 C10] can take True (cold end 0) | fire 15.4 kW flame 0.70 m 6 pieces 10/13 burning r 0.36;
+WOODGATE still 10_trunk_10min (no readout): a trunk in the fire: +10 min | fire 11.8 kW flame 0.63 m 5 pieces 10/10 burning r 0.40;  | pile 5 pieces 4.2 kg top 0.03 m
+WOODGATE trunk +10 min: [C0 C0 C2 C3 C5 C6 C7 C8] can take True (cold end 0) | fire 11.8 kW flame 0.63 m 5 pieces 10/10 burning r 0.40;
+WOODGATE trunk pushed 0.6 m further in: its inner end 0.80 m out from the fire's middle, to 0.20 m
+WOODGATE trunk pushed 0.6 m further in: aimed trunk, can take True
+WOODGATE [795.5 s] screen: "took the trunk by one end: drag it, walk into the fire to push it in, Q let go"
+WOODGATE trunk pushed 0.6 m further in: took it, ends 3.03 / 1.49 m from the fire, by the A end
+WOODGATE   push walk 0: body 3.58 m, facing in -0.99, ends A 3.03 B 1.49
+WOODGATE [796.1 s] screen: "let the trunk go"
+WOODGATE trunk pushed 0.6 m further in: its inner end 0.84 m out from the fire's middle (wanted 0.20), near end 1.48 m from the fire's middle, cold [C0 C0 C2 C3 C5 C6 C7 C8] | fire 11.8 kW flame 0.63 m 5 pieces 10/10 burning r 0.40;
+WOODGATE still 10_pushed_1min: pushed further in: +1 min | fire 11.0 kW flame 0.61 m 5 pieces 10/10 burning r 0.39;  | pile 5 pieces 3.8 kg top 0.03 m
+WOODGATE still 10_pushed_3min (no readout): pushed further in: +3 min | fire 9.3 kW flame 0.57 m 5 pieces 10/10 burning r 0.39;  | pile 5 pieces 3.1 kg top 0.02 m
+WOODGATE trunk verdict: far end cold after 10 min True; fire 11.8 kW before the push -> 9.3 kW 3 min after; [C0 C0 C1 C3 C4 C5 C6 C6]
+WOODGATE leg 10 trunk: reached
+WOODGATE worst step parts: give 0.04 / reach 12.34 / move 0.26 / fires 1.35 ms, 42 pieces, 29 live, 29 hot, 0 GC in it, at 84 s, frame 8099; steps over 1 ms: 875 of 30373, 29 of them with a GC in them (GC in any step: 29)
+WOODGATE cost: 0.340 ms a step (every 0.1 s), 0.337 ms a frame on average, worst step 13.992 ms, at most 42 pieces, the whole gate
+WOODGATE done (done), errors 0, not reached 0: PASS
+[0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+start: Calm, wind 0.0 m/s, matches 10, pieces 42, camp (-2.32, 0.15, 20.00), store (-0.52, 0.15, 19.40)
+[1.9 s] screen: "took the log"
+[3.4 s] screen: "took the branch"
+[4.1 s] screen: "took the stick"
+[5.4 s] screen: "took the twig"
+[9.6 s] screen: "the twig caught (9 matches left)"
+match: struck (aimed twig)
+still 1_lay_000s: the lay lit: +0 s | fire 0.3 kW flame 0.15 m 1 pieces 1/1 burning r 0.01;  | pile 5 pieces 0.3 kg top 0.07 m
+still 1_lay_003s (no readout): the lay lit: +3 s | fire 0.3 kW flame 0.15 m 1 pieces 1/1 burning r 0.01;  | pile 5 pieces 0.3 kg top 0.07 m
+still 1_lay_010s: the lay lit: +10 s | fire 10.2 kW flame 0.60 m 5 pieces 10/10 burning r 0.22;  | pile 5 pieces 0.3 kg top 0.07 m
+[22.1 s] screen: "the twig in"
+still 2_twig_000s (no readout): a twig in: +0 s | fire 9.8 kW flame 0.59 m 5 pieces 10/10 burning r 0.22;  | pile 6 pieces 0.3 kg top 0.07 m
+still 2_twig_003s: a twig in: +3 s | fire 10.9 kW flame 0.61 m 6 pieces 12/12 burning r 0.32;  | pile 6 pieces 0.2 kg top 0.07 m
+[28.2 s] screen: "the stick in"
+still 2_twig_010s (no readout): a twig in: +10 s | fire 11.5 kW flame 0.61 m 7 pieces 11/14 burning r 0.30;  | pile 7 pieces 0.3 kg top 0.04 m
+still 1_lay_030s: the lay lit: +30 s | fire 9.9 kW flame 0.58 m 7 pieces 11/13 burning r 0.30;  | pile 7 pieces 0.3 kg top 0.04 m
+[40.1 s] screen: "the branch in"
+still 2_branch_000s (no readout): a branch in: +0 s | fire 9.9 kW flame 0.58 m 7 pieces 11/13 burning r 0.30;  | pile 8 pieces 0.9 kg top 0.07 m
+still 2_branch_003s: a branch in: +3 s | fire 9.2 kW flame 0.56 m 6 pieces 10/12 burning r 0.31;  | pile 8 pieces 0.9 kg top 0.04 m
+still 2_branch_010s (no readout): a branch in: +10 s | fire 13.3 kW flame 0.65 m 7 pieces 9/15 burning r 0.41;  | pile 8 pieces 0.8 kg top 0.04 m
+still 2_twig_030s: a twig in: +30 s | fire 13.0 kW flame 0.64 m 7 pieces 9/15 burning r 0.42;  | pile 8 pieces 0.8 kg top 0.04 m
+[60.5 s] screen: "the log in"
+still 2_log_000s (no readout): a log in: +0 s | fire 11.9 kW flame 0.63 m 6 pieces 9/13 burning r 0.42;  | pile 9 pieces 2.9 kg top 0.13 m
+still 2_log_003s: a log in: +3 s | fire 11.5 kW flame 0.62 m 6 pieces 9/12 burning r 0.43;  | pile 9 pieces 2.9 kg top 0.11 m
+still 2_branch_030s (no readout): a branch in: +30 s | fire 9.9 kW flame 0.57 m 7 pieces 7/13 burning r 0.47;  | pile 9 pieces 2.8 kg top 0.10 m
+still 2_log_010s: a log in: +10 s | fire 9.9 kW flame 0.57 m 7 pieces 7/13 burning r 0.47;  | pile 9 pieces 2.8 kg top 0.10 m
+still 2_log_030s (no readout): a log in: +30 s | fire 12.9 kW flame 0.65 m 5 pieces 11/11 burning r 0.42;  | pile 9 pieces 2.7 kg top 0.10 m
+still 1_lay_120s: the lay lit: +120 s | fire 8.5 kW flame 0.53 m 5 pieces 5/11 burning r 0.46;  | pile 9 pieces 2.4 kg top 0.09 m
+still 2_twig_120s (no readout): a twig in: +120 s | fire 8.1 kW flame 0.52 m 5 pieces 5/11 burning r 0.47;  | pile 9 pieces 2.4 kg top 0.10 m
+still 2_branch_120s: a branch in: +120 s | fire 7.5 kW flame 0.51 m 5 pieces 5/11 burning r 0.47;  | pile 9 pieces 2.3 kg top 0.10 m
+still 2_log_120s (no readout): a log in: +120 s | fire 6.7 kW flame 0.50 m 3 pieces 5/7 burning r 0.37;  | pile 7 pieces 2.2 kg top 0.10 m
+twig: caught after 1.2 s (heating 46%, dry)
+branch: caught after 6.0 s (burning)
+log: caught after 18.2 s (burning)
+fed: fire 6.7 kW flame 0.50 m 3 pieces 5/7 burning r 0.37;
+leg 1+2 light and feed: reached
+[182.3 s] screen: "took the log"
+[184.4 s] screen: "laid the log down"
+drying: wet logs at 0.62 m and 0.99 m from the fire's middle; water 35% / 35%
+still 3_dry_0.0min: drying beside: +0.0 min | fire 6.5 kW flame 0.50 m 2 pieces 5/5 burning r 0.37;  | pile 8 pieces 4.3 kg top 0.10 m
+dry +0.0 min: log at 0.6 m water 35% (wet), log at 1.0 m water 35% (heating 6%, wet) | fire 6.5 kW flame 0.50 m 2 pieces 5/5 burning r 0.37;
+still 3_dry_1.0min (no readout): drying beside: +1.0 min | fire 5.3 kW flame 0.46 m 2 pieces 5/5 burning r 0.36;  | pile 8 pieces 4.1 kg top 0.10 m
+dry +1.0 min: log at 0.6 m water 30% (heating 13%, wet), log at 1.0 m water 32% (heating 9%, wet) | fire 5.3 kW flame 0.46 m 2 pieces 5/5 burning r 0.36;
+still 3_dry_2.5min: drying beside: +2.5 min | fire 1.8 kW flame 0.00 m 2 pieces 0/5 burning r 0.36;  | pile 7 pieces 3.9 kg top 0.09 m
+dry +2.5 min: log at 0.6 m water 26% (heating 17%, damp), log at 1.0 m water 30% (heating 9%, wet) | fire 1.8 kW flame 0.00 m 2 pieces 0/5 burning r 0.36;
+still 3_dry_5.0min (no readout): drying beside: +5.0 min | fire 1.2 kW flame 0.00 m 2 pieces 0/5 burning r 0.36;  | pile 7 pieces 3.8 kg top 0.09 m
+dry +5.0 min: log at 0.6 m water 24% (heating 7%, damp), log at 1.0 m water 29% (damp) | fire 1.2 kW flame 0.00 m 2 pieces 0/5 burning r 0.36;
+drying verdict: 0.6 m log 35% -> 24%, 1.0 m log 35% -> 29%
+leg 3 drying: reached
+[0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+[1.2 s] screen: "took the stick"
+[3.0 s] screen: "took the log"
+[6.8 s] screen: "took the branch"
+[10.3 s] screen: "took the stick"
+in the hands: 15 pieces, 16.4 kg
+[15.2 s] screen: "the twig caught (9 matches left)"
+pile: lay lit, pile 5 pieces 0.3 kg top 0.07 m
+still 4_pile_lit: lit, 15 pieces in the hands | fire 0.3 kW flame 0.15 m 1 pieces 1/1 burning r 0.01;  | pile 5 pieces 0.3 kg top 0.07 m
+[23.5 s] screen: "the stick in"
+[34.5 s] screen: "the branch in"
+still 4_pile_10in (no readout): 10 pieces in: +30 s | fire 22.3 kW flame 0.80 m 9 pieces 14/19 burning r 0.40;  | pile 10 pieces 2.2 kg top 0.07 m
+[62.0 s] screen: "the log in"
+still 4_pile_15in: 15 pieces in: +58 s | fire 37.9 kW flame 1.00 m 12 pieces 25/27 burning r 0.44;  | pile 15 pieces 9.3 kg top 0.23 m
+[95.0 s] screen: "the stick in"
+still 4_pile_20in (no readout): 20 pieces in: +85 s | fire 56.2 kW flame 1.17 m 17 pieces 35/39 burning r 0.51;  | pile 20 pieces 15.1 kg top 0.24 m
+pile: all in after 85 s; pile 20 pieces 15.1 kg top 0.24 m; worst overlap 3.2 cm | fire 56.2 kW flame 1.17 m 17 pieces 35/39 burning r 0.51;
+[105.9 s] screen: "took the burning stick out"
+torch: a stick out of the fire, burning, 0.10 kg left
+still 5_torch_0min: a torch: +0 s | fire 52.4 kW flame 1.13 m 16 pieces 32/37 burning r 0.51; fire 1.2 kW flame 0.25 m 1 pieces 2/2 burning r 0.11;  | pile 19 pieces 14.8 kg top 0.24 m
+still 5_torch_1min (no readout): a torch: +60 s | fire 43.1 kW flame 1.05 m 16 pieces 29/37 burning r 0.57; fire 0.9 kW flame 0.23 m 1 pieces 2/2 burning r 0.11;  | pile 17 pieces 13.1 kg top 0.17 m
+still 5_torch_2min: a torch: +120 s | fire 36.1 kW flame 0.98 m 14 pieces 27/31 burning r 0.61; fire 0.7 kW flame 0.20 m 1 pieces 2/2 burning r 0.11;  | pile 15 pieces 11.7 kg top 0.16 m
+torch: flame out after 171 s, then embers
+still 5_torch_out (no readout): the torch out | fire 0.8 kW flame 0.00 m 1 pieces 0/2 burning r 0.11; fire 28.2 kW flame 0.82 m 11 pieces 15/27 burning r 0.64;  | pile 12 pieces 10.7 kg top 0.13 m
+[283.1 s] screen: "the stick in"
+still 6_bigfire_calm: the big fire, calm | fire 27.7 kW flame 0.79 m 12 pieces 12/29 burning r 0.65;  | pile 13 pieces 10.6 kg top 0.13 m
+still 6_bigfire_8ms (no readout): the big fire, 8 m/s for 40 s | fire 37.1 kW flame 0.93 m 12 pieces 12/28 burning r 0.66;  | pile 12 pieces 9.6 kg top 0.12 m
+wind on the big fire: calm 28 kW flame 0.79 m -> 8 m/s 37 kW flame 0.93 m
+still 4_burn_300s: left to burn: +300 s | fire 20.5 kW flame 0.76 m 11 pieces 12/27 burning r 0.69;  | pile 11 pieces 8.7 kg top 0.12 m
+still 4_burn_600s (no readout): left to burn: +600 s | fire 15.1 kW flame 0.70 m 6 pieces 12/12 burning r 0.32;  | pile 6 pieces 5.5 kg top 0.03 m
+still 7_embers: no flame after 18.9 min | fire 5.6 kW flame 0.00 m 6 pieces 0/12 burning r 0.29;  | pile 6 pieces 1.9 kg top 0.00 m
+flames out after 18.9 real min | pile 6 pieces 1.9 kg top 0.00 m
+still 4_burn_1200s (no readout): left to burn: +1200 s | fire 4.9 kW flame 0.00 m 6 pieces 0/12 burning r 0.29;  | pile 6 pieces 1.6 kg top 0.00 m
+left alone: flames out after 18.9 real min (fire 4.9 kW flame 0.00 m 6 pieces 0/12 burning r 0.29; )
+still 7_embers_calm: embers, calm | fire 4.9 kW flame 0.00 m 6 pieces 0/12 burning r 0.29;  | pile 6 pieces 1.6 kg top 0.00 m
+still 7_embers_8ms (no readout): embers, 8 m/s for 30 s | fire 8.1 kW flame 0.00 m 6 pieces 0/12 burning r 0.29;  | pile 6 pieces 1.5 kg top 0.00 m
+embers: calm 4.9 kW -> 8 m/s 8.1 kW
+blizzard: wind 15 m/s, snow 8 cm/h
+still 7_blizzard_0min: embers in a blizzard: +0 min | fire 8.1 kW flame 0.00 m 6 pieces 0/12 burning r 0.29;  | pile 6 pieces 1.5 kg top 0.00 m
+still 7_blizzard_1min (no readout): embers in a blizzard: +1 min | fire 4.7 kW flame 0.00 m 6 pieces 0/12 burning r 0.29;  | pile 6 pieces 1.2 kg top 0.00 m
+embers in a blizzard: out after 1.9 real min
+still 7_out: out | no fire | pile 6 pieces 1.0 kg top 0.00 m
+leg 4-7 big pile, torch, wind, burn down: reached
+[0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+start over: Calm, wind 8.0 m/s
+[5.2 s] screen: "the twig caught (9 matches left)"
+match at 8 m/s: struck, twig burning
+still 8_lay_8ms_000s (no readout): the lay lit at 8 m/s: +0 s | fire 0.3 kW flame 0.15 m 1 pieces 1/1 burning r 0.01;  | pile 5 pieces 0.3 kg top 0.11 m
+still 8_lay_8ms_010s: the lay lit at 8 m/s: +10 s | fire 5.6 kW flame 0.47 m 3 pieces 6/6 burning r 0.16;  | pile 5 pieces 0.3 kg top 0.11 m
+still 8_lay_8ms_030s (no readout): the lay lit at 8 m/s: +30 s | fire 6.5 kW flame 0.47 m 5 pieces 4/9 burning r 0.37;  | pile 5 pieces 0.1 kg top 0.00 m
+still 8_lay_8ms_060s: the lay lit at 8 m/s: +60 s | fire 3.4 kW flame 0.38 m 2 pieces 4/4 burning r 0.23;  | pile 4 pieces 0.1 kg top 0.00 m
+8 m/s lay after 60 s: sticks caught 1/2 | fire 3.4 kW flame 0.38 m 2 pieces 4/4 burning r 0.23;
+leg 8 lay at 8 m/s: reached
+[0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+start over: wind 12.0 m/s
+[5.1 s] screen: "the twig caught (9 matches left)"
+match at 12 m/s: struck
+still 9_lay_12ms_000s (no readout): the lay lit at 12 m/s: +0 s | fire 0.3 kW flame 0.15 m 1 pieces 1/1 burning r 0.01;  | pile 5 pieces 0.3 kg top 0.08 m
+still 9_lay_12ms_030s: the lay lit at 12 m/s: +30 s | fire 0.2 kW flame 0.13 m 1 pieces 1/1 burning r 0.01;  | pile 5 pieces 0.3 kg top 0.08 m
+still 9_lay_12ms_060s (no readout): the lay lit at 12 m/s: +60 s | no fire | pile 5 pieces 0.3 kg top 0.05 m
+12 m/s lay after 60 s: sticks caught 0/2 | no fire
+leg 9 lay at 12 m/s: reached
+[0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+[1.4 s] screen: "took the log"
+[2.9 s] screen: "took the branch"
+[3.6 s] screen: "took the stick"
+[4.9 s] screen: "took the twig"
+[9.6 s] screen: "the twig caught (9 matches left)"
+match: struck (aimed twig)
+[22.0 s] screen: "the twig in"
+[28.2 s] screen: "the stick in"
+[40.0 s] screen: "the branch in"
+[60.5 s] screen: "the log in"
+10_twig: caught after 1.2 s (heating 130%, dry)
+10_branch: caught after 6.1 s (burning)
+10_log: caught after never (heating 57%, dry)
+10_fed: fire 10.8 kW flame 0.61 m 5 pieces 9/10 burning r 0.42;
+[72.1 s] screen: "took the log"
+[80.6 s] screen: "the log in"
+trunk: 39.3 kg, 2.5 m, near end 1.14 m from the fire | fire 23.0 kW flame 0.82 m 9 pieces 13/19 burning r 0.44;
+trunk pushed in: its inner end 1.10 m out from the fire's middle, to 0.00 m
+trunk pushed in: aimed trunk, can take True
+[165.1 s] screen: "took the trunk by one end: drag it, walk into the fire to push it in, Q let go"
+trunk pushed in: took it, ends 3.64 / 1.27 m from the fire, by the A end
+  push walk 0: body 4.19 m, facing in -0.99, ends A 3.64 B 1.27
+  push walk 20: body 3.70 m, facing in 0.57, ends A 3.51 B 1.14
+  push walk 40: body 4.07 m, facing in -0.96, ends A 3.70 B 1.28
+  push walk 60: body 4.40 m, facing in 0.25, ends A 3.93 B 1.50
+  push walk 80: body 3.67 m, facing in 0.89, ends A 3.93 B 1.51
+  push walk 100: body 3.72 m, facing in -0.71, ends A 4.21 B 1.78
+  push walk 120: body 4.29 m, facing in -0.26, ends A 4.74 B 2.32
+  push walk 140: body 3.68 m, facing in 0.98, ends A 4.23 B 1.83
+  push walk 160: body 3.56 m, facing in -0.53, ends A 3.76 B 1.36
+  push walk 180: body 4.21 m, facing in -0.47, ends A 3.71 B 1.31
+  push walk 200: body 3.69 m, facing in 1.00, ends A 3.29 B 0.90
+  push walk 220: body 3.48 m, facing in -0.41, ends A 2.98 B 0.57
+  push walk 240: body 4.15 m, facing in -0.58, ends A 3.67 B 1.25
+  push walk 260: body 3.69 m, facing in 1.00, ends A 3.82 B 1.42
+  push walk 280: body 3.43 m, facing in -0.34, ends A 3.96 B 1.55
+  push walk 300: body 4.11 m, facing in -0.65, ends A 4.37 B 2.00
+  push walk 320: body 3.69 m, facing in 0.98, ends A 4.24 B 1.91
+  push walk 340: body 3.39 m, facing in -0.29, ends A 3.67 B 1.38
+  push walk 360: body 4.09 m, facing in -0.69, ends A 3.63 B 1.33
+  push walk 380: body 3.70 m, facing in 0.97, ends A 3.28 B 1.05
+  push walk 400: body 3.37 m, facing in -0.25, ends A 2.95 B 0.74
+  push walk 420: body 4.07 m, facing in -0.71, ends A 3.58 B 1.25
+  push walk 440: body 3.70 m, facing in 0.96, ends A 3.77 B 1.46
+  push walk 460: body 3.35 m, facing in -0.22, ends A 3.89 B 1.57
+  push walk 480: body 4.05 m, facing in -0.73, ends A 4.33 B 2.03
+  push walk 500: body 3.70 m, facing in 0.96, ends A 4.25 B 2.00
+  push walk 520: body 3.34 m, facing in -0.20, ends A 3.65 B 1.53
+  push walk 540: body 4.04 m, facing in -0.75, ends A 3.61 B 1.48
+  push walk 560: body 3.70 m, facing in 0.95, ends A 3.26 B 1.27
+  push walk 580: body 3.33 m, facing in -0.19, ends A 2.87 B 1.06
+  push walk 600: body 4.03 m, facing in -0.76, ends A 3.52 B 1.39
+  push walk 620: body 3.70 m, facing in 0.94, ends A 3.73 B 1.59
+  push walk 640: body 3.32 m, facing in -0.17, ends A 3.87 B 1.68
+  push walk 660: body 4.03 m, facing in -0.77, ends A 4.36 B 2.15
+  push walk 680: body 3.70 m, facing in 0.94, ends A 4.24 B 2.11
+  push walk 700: body 3.32 m, facing in -0.16, ends A 3.66 B 1.73
+  push walk 720: body 4.02 m, facing in -0.77, ends A 3.61 B 1.69
+  push walk 740: body 3.70 m, facing in 0.94, ends A 3.23 B 1.54
+[190.5 s] screen: "let the trunk go"
+trunk pushed in: its inner end 0.31 m out from the fire's middle (wanted 0.00), near end 1.47 m from the fire's middle, cold [C0 C0 C0 C1 C4 C7 C12 C21] | fire 21.7 kW flame 0.81 m 6 pieces 13/13 burning r 0.44;
+still 10_trunk_0min: a trunk in the fire: +0 min | fire 21.7 kW flame 0.80 m 7 pieces 15/15 burning r 0.44;  | pile 10 pieces 9.9 kg top 0.20 m
+trunk +0 min: [C0 C0 C0 C2 C5 C7 C12 C21] can take True (cold end 0) | fire 21.7 kW flame 0.80 m 7 pieces 15/15 burning r 0.44;
+still 10_trunk_1min (no readout): a trunk in the fire: +1 min | fire 20.5 kW flame 0.79 m 8 pieces 16/17 burning r 0.44;  | pile 9 pieces 9.1 kg top 0.20 m
+trunk +1 min: [C0 C0 C2 C4 C6 C9 C12 C17] can take True (cold end 0) | fire 20.5 kW flame 0.79 m 8 pieces 16/17 burning r 0.44;
+still 10_trunk_5min: a trunk in the fire: +5 min | fire 15.4 kW flame 0.70 m 6 pieces 10/13 burning r 0.36;  | pile 6 pieces 6.7 kg top 0.07 m
+trunk +5 min: [C0 C0 C2 C4 C6 C8 C9 C10] can take True (cold end 0) | fire 15.4 kW flame 0.70 m 6 pieces 10/13 burning r 0.36;
+still 10_trunk_10min (no readout): a trunk in the fire: +10 min | fire 11.8 kW flame 0.63 m 5 pieces 10/10 burning r 0.40;  | pile 5 pieces 4.2 kg top 0.03 m
+trunk +10 min: [C0 C0 C2 C3 C5 C6 C7 C8] can take True (cold end 0) | fire 11.8 kW flame 0.63 m 5 pieces 10/10 burning r 0.40;
+trunk pushed 0.6 m further in: its inner end 0.80 m out from the fire's middle, to 0.20 m
+trunk pushed 0.6 m further in: aimed trunk, can take True
+[795.5 s] screen: "took the trunk by one end: drag it, walk into the fire to push it in, Q let go"
+trunk pushed 0.6 m further in: took it, ends 3.03 / 1.49 m from the fire, by the A end
+  push walk 0: body 3.58 m, facing in -0.99, ends A 3.03 B 1.49
+[796.1 s] screen: "let the trunk go"
+trunk pushed 0.6 m further in: its inner end 0.84 m out from the fire's middle (wanted 0.20), near end 1.48 m from the fire's middle, cold [C0 C0 C2 C3 C5 C6 C7 C8] | fire 11.8 kW flame 0.63 m 5 pieces 10/10 burning r 0.40;
+still 10_pushed_1min: pushed further in: +1 min | fire 11.0 kW flame 0.61 m 5 pieces 10/10 burning r 0.39;  | pile 5 pieces 3.8 kg top 0.03 m
+still 10_pushed_3min (no readout): pushed further in: +3 min | fire 9.3 kW flame 0.57 m 5 pieces 10/10 burning r 0.39;  | pile 5 pieces 3.1 kg top 0.02 m
+trunk verdict: far end cold after 10 min True; fire 11.8 kW before the push -> 9.3 kW 3 min after; [C0 C0 C1 C3 C4 C5 C6 C6]
+leg 10 trunk: reached
+worst step parts: give 0.04 / reach 12.34 / move 0.26 / fires 1.35 ms, 42 pieces, 29 live, 29 hot, 0 GC in it, at 84 s, frame 8099; steps over 1 ms: 875 of 30373, 29 of them with a GC in them (GC in any step: 29)
+cost: 0.340 ms a step (every 0.1 s), 0.337 ms a frame on average, worst step 13.992 ms, at most 42 pieces, the whole gate
