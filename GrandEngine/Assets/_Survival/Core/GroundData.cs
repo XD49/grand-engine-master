@@ -315,7 +315,9 @@ namespace GE.Survival.Core
             }
             Shifted?.Invoke(di, dj);
         }
-        void ShiftLayer<T>(T[] a, int di, int dj, T blank)
+        void ShiftLayer<T>(T[] a, int di, int dj, T blank) => ShiftGrid(a, Nx, Nz, di, dj, blank);
+        // the same move on any nx x nz grid of its own (rigs keep per-point or per-cell arrays: SnowField's lattice, its wall points)
+        public static void ShiftGrid<T>(T[] a, int Nx, int Nz, int di, int dj, T blank)
         {
             // row by row, in the order that never overwrites a source row before it is read (Array.Copy is overlap-safe in a row)
             int w = Nx - Math.Abs(di), si = Math.Max(0, di), ti = Math.Max(0, -di);
@@ -337,7 +339,12 @@ namespace GE.Survival.Core
             public Dictionary<int, CellEdit> GroundEdits;   // key = local j * W + i
             public float[] Water;                           // null when the page had no water
             public bool Changed;                            // the player changed something here (else it need not be kept)
+            // what rigs keep of their own for this page (SnowField: its snowfall clocks), by name; filled by PageExported listeners
+            public Dictionary<string, float[]> Extra;
         }
+        // a page was read out (before the window moves: i0, j0 in the old indices) / put back (after: the new indices)
+        public event Action<Page, int, int> PageExported;
+        public event Action<Page, int, int> PageImported;
         // read a page out (w x h points from i0, j0); no change to the grid
         public Page ExportPage(int i0, int j0, int w, int h)
         {
@@ -357,6 +364,7 @@ namespace GE.Survival.Core
                 p.Water = new float[w * h];
                 for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) { int gi = i0 + i, gj = j0 + j; p.Water[j * w + i] = InRange(gi, gj) ? water[Index(gi, gj)] : NoWater; }
             }
+            PageExported?.Invoke(p, i0, j0);
             return p;
         }
         // put a stored page back over freshly generated points (no events: the caller marks the area)
@@ -370,6 +378,7 @@ namespace GE.Survival.Core
                 if (p.GroundEdits.TryGetValue(k, out var e)) groundEdits[n] = e; else groundEdits.Remove(n);
                 if (p.Water != null) water[n] = p.Water[k];
             }
+            PageImported?.Invoke(p, i0, j0);
         }
 
         // ---- world queries ----

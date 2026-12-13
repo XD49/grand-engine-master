@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using GE.Survival.Core;
+using GE.Survival.Snow;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -20,6 +21,10 @@ namespace GE.Survival.Terrain.EditorTools
         static IEnumerator run; static int errors, fails; static string firstError = ""; static readonly List<string> lines = new List<string>();
         static void Log(string s) { lines.Add(s); Debug.Log("TERRAIN1BGATE " + s); }
         static void Check(string what, bool ok) { if (!ok) fails++; Log((ok ? "PASS " : "FAIL ") + what); }
+        // -t1bsnow: the snow rig (Survival_One's snow settings: drift window, valley drift, snowfall, its wall and fire) runs on the
+        // moving window too; the heaps are then not checked exactly (snow falls and drifts on them), the holes are
+        static bool WithSnow => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-t1bsnow") >= 0;
+        const string SnowSettingsPath = "Assets/_Survival/One/Settings/OneSnowSettings.asset";
         static string Stills => Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/playtest/2026-12-14_terrain1b"));
 
         public static void RunAndQuit()
@@ -48,6 +53,8 @@ namespace GE.Survival.Terrain.EditorTools
             EditorApplication.delayCall += () => EditorApplication.Exit(fails == 0 && errors == 0 ? 0 : 1);
         }
 
+        // the bare ground (with its dig edits) at the nearest point: what a shift must never move (the packed snow is the feet's)
+        static float Firm(GroundData g, Vector3 local) { g.Nearest(local.x, local.z, out int i, out int j); return g.GroundAt(i, j); }
         struct Mark { public Vector2 World; public float Dug, Heaped; }
 
         static IEnumerator Gate()
@@ -64,11 +71,20 @@ namespace GE.Survival.Terrain.EditorTools
             Check("the ground is a window", root.Window != null);
             if (root.Window == null) yield break;
             var w = root.Window; var g = root.Ground; var p = root.Player;
+            SnowRig rig = null; Vector2 wallWorld = Vector2.zero;
+            if (WithSnow)
+            {
+                rig = root.gameObject.AddComponent<SnowRig>(); rig.Setup(AssetDatabase.LoadAssetAtPath<SnowTestSettings>(SnowSettingsPath), root); rig.InputOn = false;
+                for (int f = 0; f < 30; f++) yield return null;
+                rig.TimeScale = 60f; rig.SetWeatherNow(WeatherKind.Snowfall); // a real depth falls and drifts over the trip (in memory)
+                Check("the snow rig runs on the terrain's ground", rig.Field != null && ReferenceEquals(rig.Field.Data, g));
+                if (rig.WallCollider) { var wp = root.WorldPos(rig.WallCollider.transform.position); wallWorld = new Vector2(wp.x, wp.z); }
+            }
             Log($"window {g.Nx}x{g.Nz} points ({g.SizeX + g.Cell:0} m), page {w.Page} points, trigger {w.Trigger} m; first fill {w.LastGenerateMs:0} ms");
 
             var dir2 = root.Gen.Axis.normalized; var dir = new Vector3(dir2.x, 0f, dir2.y); float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
             var marks = new List<Mark>(); float nextMark = 100f;
-            float worst = 0f, worstAt = 0f; int frames = 0, slow = 0, jumps = 0, offGround = 0, shiftsSeen = 0; float worstJump = 0f, worstGap = 0f, worstGapCalm = 0f, worstShiftFrame = 0f, worstKeep = 0f, worstMove = 0f, worstFill = 0f, worstWorld = 0f, worstSync = 0f, sumShiftMs = 0f, sumSync = 0f, sumKeep = 0f, sumMove = 0f, sumFill = 0f, sumAhead = 0f, worstAfter = 0f, worstCalm = 0f; int sinceShift = 99;
+            float worst = 0f, worstAt = 0f; int frames = 0, slow = 0, jumps = 0, offGround = 0, shiftsSeen = 0; float worstJump = 0f, worstJumpCalm = 0f, worstFirm = 0f, worstGap = 0f, worstGapCalm = 0f, worstShiftFrame = 0f, worstKeep = 0f, worstMove = 0f, worstFill = 0f, worstWorld = 0f, worstSync = 0f, sumShiftMs = 0f, sumSync = 0f, sumKeep = 0f, sumMove = 0f, sumFill = 0f, sumAhead = 0f, worstAfter = 0f, worstCalm = 0f; int sinceShift = 99;
             for (int leg = 0; leg < 2; leg++)
             {
                 float s = leg == 0 ? 0f : Out, end = leg == 0 ? Out : 0f, sign = leg == 0 ? 1f : -1f;
@@ -79,7 +95,7 @@ namespace GE.Survival.Terrain.EditorTools
                     s = sign > 0f ? Mathf.Min(end, s + Speed * dt) : Mathf.Max(end, s - Speed * dt);
                     var world = new Vector2(dir.x * s, dir.z * s);
                     var off = w.Offset; var local = new Vector3(world.x - off.x, 0f, world.y - off.y);
-                    float hBefore = g.SurfaceHeight(local.x, local.z); int shiftsBefore = w.Shifts;
+                    float hBefore = g.SurfaceHeight(local.x, local.z), fBefore = Firm(g, local); int shiftsBefore = w.Shifts;
                     p.Place(local, sign > 0f ? yaw : yaw + 180f); root.Camera.Yaw = sign > 0f ? yaw : yaw + 180f;
                     // the way out: dig and heap every MarkEvery m (on grid points, so the check reads them exactly)
                     if (leg == 0 && s >= nextMark)
@@ -100,17 +116,20 @@ namespace GE.Survival.Terrain.EditorTools
                     bool shifted = w.Shifts != shiftsBefore;
                     if (shifted) worstGap = Mathf.Max(worstGap, gap); else worstGapCalm = Mathf.Max(worstGapCalm, gap);
                     var off2 = w.Offset; var local2 = new Vector3(world.x - off2.x, 0f, world.y - off2.y);
-                    float jump = Mathf.Abs(g.SurfaceHeight(local2.x, local2.z) - hBefore);
+                    float jump = Mathf.Abs(g.SurfaceHeight(local2.x, local2.z) - hBefore), firmJump = Mathf.Abs(Firm(g, local2) - fBefore);
+                    if (w.Shifts == shiftsBefore) worstJumpCalm = Mathf.Max(worstJumpCalm, jump);
                     if (w.Shifts != shiftsBefore)
                     {
-                        shiftsSeen++; worstJump = Mathf.Max(worstJump, jump);
+                        shiftsSeen++; worstJump = Mathf.Max(worstJump, jump); worstFirm = Mathf.Max(worstFirm, firmJump);
                         worstShiftFrame = Mathf.Max(worstShiftFrame, fdt); worstKeep = Mathf.Max(worstKeep, w.LastKeepMs); worstMove = Mathf.Max(worstMove, w.LastMoveMs);
                         worstFill = Mathf.Max(worstFill, w.LastFillMs); worstWorld = Mathf.Max(worstWorld, root.LastShiftWorldMs);
                         worstSync = Mathf.Max(worstSync, root.LastShiftSyncMs); sumSync += root.LastShiftSyncMs; sumShiftMs += w.LastShiftMs + root.LastShiftWorldMs;
                         sinceShift = 0; sumAhead += w.LastAheadMs;
                         sumKeep += w.LastKeepMs; sumMove += w.LastMoveMs; sumFill += w.LastFillMs;
                         // the walker moves a little each frame on its own (falls, slides): a shift may add nothing to that
-                        if (jump > 0.001f || gap > worstGapCalm + 0.01f) jumps++;
+                        // the firm ground must not move at all; the snow surface may change at a shift only as much as it does on calm
+                        // frames (snow falls and drifts every frame on its own)
+                        if (firmJump > 1e-4f || jump > Mathf.Max(0.001f, worstJumpCalm) + 0.001f || gap > worstGapCalm + 0.01f) jumps++;
                         // the drawn ground under the player (its collider) moved with the land (the player's own capsule skipped)
                         bool found = false; var hits = Physics.RaycastAll(new Vector3(local2.x, g.SurfaceHeight(local2.x, local2.z) + 60f, local2.z), Vector3.down, 200f);
                         foreach (var hit in hits)
@@ -135,7 +154,7 @@ namespace GE.Survival.Terrain.EditorTools
             // each shift moves at least Trigger m (in pages): out and back needs at least 2 * Out / (Trigger + a page) of them
             int least = (int)(2f * Out / (w.Trigger + w.Page * g.Cell)) - 2;
             Check($"the window shifted on the way ({w.Shifts}, at least {least})", w.Shifts >= least);
-            Check($"no jump at a shift (worst ground change {worstJump * 1000f:0.0} mm, worst place error at a shift {worstGap * 100f:0.0} cm vs {worstGapCalm * 100f:0.0} cm on calm frames; {jumps} shifts off)", jumps == 0);
+            Check($"no jump at a shift (bare ground {worstFirm * 1000f:0.00} mm; surface {worstJump * 1000f:0.0} mm vs {worstJumpCalm * 1000f:0.0} mm on calm frames, worst place error at a shift {worstGap * 100f:0.0} cm vs {worstGapCalm * 100f:0.0} cm on calm frames; {jumps} shifts off)", jumps == 0);
             Check($"the drawn ground is under the player after every shift ({offGround} off)", offGround == 0);
             // back at the start: every mark still there
             int ok = 0;
@@ -145,19 +164,53 @@ namespace GE.Survival.Terrain.EditorTools
                 if (!g.Contains(lx, lz)) { Log($"mark at {m.World} is out of the window now"); continue; }
                 g.Nearest(lx, lz, out int i, out int j);
                 float dug = g.EditAt(i, j).Ground, heap = g.SnowAt(i - 8, j);
-                bool good = Mathf.Abs(dug - m.Dug) < 1e-4f && Mathf.Abs(heap - m.Heaped) < 1e-4f;
+                bool good = Mathf.Abs(dug - m.Dug) < 1e-4f && (rig != null || Mathf.Abs(heap - m.Heaped) < 1e-4f);
                 if (good) ok++; else Log($"mark at {m.World:F1}: dug {dug:0.000} (want {m.Dug}), snow {heap:0.000} (want {m.Heaped})");
             }
             // the marks far out are outside the window now: walk is over; read them through a second trip is not needed, the
             // window kept them: count the near ones here and the kept pages above
             int near = 0; foreach (var m in marks) { var off = w.Offset; if (g.Contains(m.World.x - off.x, m.World.y - off.y)) near++; }
             Check($"the holes and heaps near the start are still there ({ok} of {near} in the window; {marks.Count} made)", ok == near && near > 0);
+            if (rig != null) SnowChecks(root, rig, wallWorld);
             // out again to the far marks: each kept page comes back
-            var it = Revisit(root, marks, dir, yaw); while (it.MoveNext()) yield return it.Current;
+            var it = Revisit(root, marks, dir, yaw, rig); while (it.MoveNext()) yield return it.Current;
+        }
+
+        // the snow followed every shift: the field heard each one, the wall stayed on its land, and the snow on gentle ground is
+        // even page to page (no bare page where the catch-up missed, no doubled page)
+        static void SnowChecks(TerrainOne root, SnowRig rig, Vector2 wallWorld)
+        {
+            var w = root.Window; var g = root.Ground; var f = rig.Field;
+            Check($"the snow field took every shift ({f.ShiftsTaken} of {w.Shifts}; the rig {rig.WorldShifts}; the valley drift {(rig.Coarse != null ? rig.Coarse.ShiftsTaken.ToString() : "off")})",
+                f.ShiftsTaken == w.Shifts && rig.WorldShifts == w.Shifts && (rig.Coarse == null || rig.Coarse.ShiftsTaken == w.Shifts));
+            if (rig.Coarse != null) Log($"valley drift: passes {rig.Coarse.Passes}, dropped {rig.Coarse.Dropped}, cells refreshed {rig.Coarse.CellsRefreshed}, worst frame {rig.Coarse.WorstFrameMs:0.0} ms");
+            if (rig.WallCollider)
+            {
+                var wp = root.WorldPos(rig.WallCollider.transform.position);
+                Check($"the test wall stayed on its land ({(new Vector2(wp.x, wp.z) - wallWorld).magnitude * 100f:0.0} cm off)", (new Vector2(wp.x, wp.z) - wallWorld).magnitude < 0.01f);
+            }
+            for (int k = 0; k < 400; k++) f.CatchUpSome(100000, 0f); // bring every cell up to date, then compare pages
+            float lo = float.MaxValue, hi = 0f, sum = 0f; int pages = 0;
+            for (int pj = 0; pj < w.Pages; pj++) for (int pi = 0; pi < w.Pages; pi++)
+            {
+                float d = 0f; int flat = 0;
+                for (int j = pj * w.Page; j < (pj + 1) * w.Page; j += 2) for (int i = pi * w.Page; i < (pi + 1) * w.Page; i += 2)
+                {
+                    float x = g.Origin.x + i * g.Cell, z = g.Origin.y + j * g.Cell;
+                    if (g.Slope(x, z) > 8f || f.WallAt(g.Index(i, j))) continue;
+                    d += g.SnowAt(i, j); flat++;
+                }
+                if (flat < w.Page * w.Page / 16) continue;
+                d /= flat; lo = Mathf.Min(lo, d); hi = Mathf.Max(hi, d); sum += d; pages++;
+            }
+            float mean = pages > 0 ? sum / pages : 0f;
+            Log($"snow: fallen {f.Fallen * 100f:0.0} cm; gentle pages {pages}: mean depth {mean * 100f:0.0} cm, lowest {lo * 100f:0.0}, highest {hi * 100f:0.0}");
+            Check($"snow is even page to page after the trip (lowest {lo * 100f:0.0} cm, highest {hi * 100f:0.0} cm, mean {mean * 100f:0.0} cm)",
+                pages > 0 && (mean < 0.01f || (lo > 0.5f * mean && hi < 2f * mean)));
         }
 
         // glide out once more (fast, 60 m/s: generation is checked above) and read every mark as the window reaches it
-        static IEnumerator Revisit(TerrainOne root, List<Mark> marks, Vector3 dir, float yaw)
+        static IEnumerator Revisit(TerrainOne root, List<Mark> marks, Vector3 dir, float yaw, SnowRig rig)
         {
             var w = root.Window; var g = root.Ground; var p = root.Player; int ok = 0, read = 0; var done = new HashSet<int>();
             for (float s = 0f; s <= Out + 1f; s += 60f * 0.02f)
@@ -173,7 +226,7 @@ namespace GE.Survival.Terrain.EditorTools
                     if ((new Vector2(lx, lz) - new Vector2(p.transform.position.x, p.transform.position.z)).magnitude > 40f) continue;
                     g.Nearest(lx, lz, out int i, out int j); done.Add(k); read++;
                     float dug = g.EditAt(i, j).Ground, heap = g.SnowAt(i - 8, j);
-                    if (Mathf.Abs(dug - m.Dug) < 1e-4f && Mathf.Abs(heap - m.Heaped) < 1e-4f) ok++;
+                    if (Mathf.Abs(dug - m.Dug) < 1e-4f && (rig != null || Mathf.Abs(heap - m.Heaped) < 1e-4f)) ok++;
                     else Log($"revisit mark {k} at {m.World:F1}: dug {dug:0.000} (want {m.Dug}), snow {heap:0.000} (want {m.Heaped})");
                 }
             }

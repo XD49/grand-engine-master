@@ -5,7 +5,7 @@ namespace GE.Survival.Core
     // The S0-CORE scene root (Survival_Valley): makes the valley from the settings' seed, draws it in chunks, puts a walker on the
     // floor with a camera behind it, and sets the look. Everything it makes hangs under it, so leaving Play leaves nothing behind
     // and entering Play twice gives the same valley. A new seed, cell size or snow numbers in the Inspector rebuild the valley.
-    public sealed class SurvivalValley : MonoBehaviour
+    public sealed class SurvivalValley : MonoBehaviour, IGroundHost
     {
         [SerializeField] ValleySettings settings;
         public ValleySettings Settings => settings;
@@ -26,6 +26,7 @@ namespace GE.Survival.Core
         public float GenerateMs { get; private set; }
         public float MeshMs { get; private set; }
         public bool Ready { get; private set; }
+        event System.Action<Vector3> IGroundHost.WorldShifted { add { } remove { } } // one fixed grid: never shifts
 
         Transform worldRoot; string builtKey;
 

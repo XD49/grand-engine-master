@@ -30,7 +30,7 @@ namespace GE.Survival.Snow
         public double Fallen { get; private set; }              // m of snow fallen on open ground since the start
         public float HoldDeg = 50f;                             // snowfall only lands where the ground is under this slope
 
-        readonly bool[] wallPoint;                               // ground points under a wall: no snow
+        bool[] wallPoint;                                        // ground points under a wall: no snow
         readonly float[] clock;                                  // per lattice cell: Fallen when it was last up to date
         readonly List<Wall> walls = new List<Wall>();
         float[] old, unshown; int[] count; int catchCursor; bool haveWindow;
@@ -43,6 +43,58 @@ namespace GE.Survival.Snow
             LatticeX = (data.Nx + K - 1) / K; LatticeZ = (data.Nz + K - 1) / K;
             wallPoint = new bool[data.Nx * data.Nz]; clock = new float[LatticeX * LatticeZ];
             SetFocus(new Vector3(data.Origin.x + data.SizeX * 0.5f, 0f, data.Origin.y + data.SizeZ * 0.5f));
+            data.Shifted += OnShifted; data.PageExported += OnPageOut; data.PageImported += OnPageIn;
+        }
+        // a new field on the same ground (the rig re-binds): this one stops listening
+        public void Detach() { Data.Shifted -= OnShifted; Data.PageExported -= OnPageOut; Data.PageImported -= OnPageIn; }
+
+        // ---- TERRAIN-1b: the ground is a window that moved (di, dj) points; the world moved back by as many cells ----
+        // The snow itself moved with the layer. Here: the snowfall clocks (per lattice cell), the wall points, the walls' centres,
+        // the drift window (same land: its lattice origin moves back), the redraw queue. A step in flight is dropped (its game time
+        // is given to the next one). Cells that came in have clock 0 (all the snow fallen so far lands when they are caught up),
+        // unless their page comes back from the store (OnPageIn puts its own clocks back).
+        public int ShiftsTaken { get; private set; }
+        public void OnShifted(int di, int dj)
+        {
+            ShiftsTaken++;
+            if (Stepping) AbortStep();
+            SendMarks();
+            GroundData.ShiftGrid(wallPoint, Data.Nx, Data.Nz, di, dj, false);
+            var back = new Vector3(-di * Data.Cell, 0f, -dj * Data.Cell);
+            for (int k = 0; k < walls.Count; k++) { var w = walls[k]; w.Centre += back; walls[k] = w; }
+            foreach (var w in walls) MarkPoints(w, false); // a wall whose land came back in: its points again
+            if (di % K == 0 && dj % K == 0)
+            {
+                int dx = di / K, dz = dj / K;
+                GroundData.ShiftGrid(clock, LatticeX, LatticeZ, dx, dz, 0f);
+                if (haveWindow)
+                {
+                    int x0 = WinX0 - dx, z0 = WinZ0 - dz;
+                    if (x0 >= 0 && z0 >= 0 && x0 + Drift.Nx <= LatticeX && z0 + Drift.Nz <= LatticeZ)
+                    {
+                        WinX0 = x0; WinZ0 = z0;
+                        Drift.OpenXMin = x0 > 0; Drift.OpenXMax = x0 + Drift.Nx < LatticeX; Drift.OpenZMin = z0 > 0; Drift.OpenZMax = z0 + Drift.Nz < LatticeZ;
+                        return;
+                    }
+                    haveWindow = false; // the window's land left the grid: made again where the rig next asks
+                }
+            }
+            else { System.Array.Clear(clock, 0, clock.Length); haveWindow = false; } // (not whole cells: every cell catches up from 0)
+            if (!haveWindow) SetFocus(new Vector3(Data.Origin.x + Data.SizeX * 0.5f, 0f, Data.Origin.y + Data.SizeZ * 0.5f));
+        }
+        const string ClockKey = "snow.clock";
+        void OnPageOut(GroundData.Page p, int i0, int j0)
+        {
+            if (i0 % K != 0 || j0 % K != 0 || p.W % K != 0 || p.H % K != 0) return;
+            int w = p.W / K, h = p.H / K; var a = new float[w * h];
+            for (int z = 0; z < h; z++) for (int x = 0; x < w; x++) { int lx = i0 / K + x, lz = j0 / K + z; if (lx < LatticeX && lz < LatticeZ) a[z * w + x] = clock[lz * LatticeX + lx]; }
+            if (p.Extra == null) p.Extra = new Dictionary<string, float[]>(); p.Extra[ClockKey] = a;
+        }
+        void OnPageIn(GroundData.Page p, int i0, int j0)
+        {
+            if (p.Extra == null || !p.Extra.TryGetValue(ClockKey, out var a) || i0 % K != 0 || j0 % K != 0) return;
+            int w = p.W / K, h = p.H / K;
+            for (int z = 0; z < h; z++) for (int x = 0; x < w; x++) { int lx = i0 / K + x, lz = j0 / K + z; if (lx < LatticeX && lz < LatticeZ) clock[lz * LatticeX + lx] = a[z * w + x]; }
         }
 
         public int C(int i, int j) => (j / K) * LatticeX + (i / K);

@@ -20,6 +20,12 @@ namespace GE.Survival.Snow
 #endif
         public SnowTestSettings Settings => settings;
         public SurvivalValley Valley => valley;
+        // TERRAIN-1b: the ground's owner; the scene's SurvivalValley unless UseHost gave another (TerrainOne)
+        IGroundHost host;
+        public IGroundHost Host => host ?? (valley ? valley : null);
+        public void UseHost(IGroundHost h) { host = h; }
+        // TERRAIN-1b: a rig added at run time (no scene maker): its settings and its ground's owner, before its Start
+        public void Setup(SnowTestSettings s, IGroundHost h) { settings = s; host = h; }
         public SnowField Field { get; private set; }
         public WeatherState Weather { get; private set; }
         public Felt.Reading Now { get; private set; }
@@ -66,7 +72,7 @@ namespace GE.Survival.Snow
 
         void Start()
         {
-            if (!settings || !valley) { Debug.LogError("SnowRig: needs its settings and the valley"); enabled = false; return; }
+            if (!settings || Host == null) { Debug.LogError("SnowRig: needs its settings and the valley"); enabled = false; return; }
             root = new GameObject("Snow").transform; root.SetParent(transform, false);
             Weather = new WeatherState(settings.weather, settings.weather.start);
             TimeScale = seenTime = settings.timeScale; WindDeg = seenWind = settings.weather.windTowardDeg;
@@ -83,27 +89,47 @@ namespace GE.Survival.Snow
         // (re)bind to the valley's ground: fresh snow from the generator, the wall, the fire
         void Bind()
         {
-            bound = valley.Ground;
+            bound = Host.Ground;
             bound.ClearEdits();
+            Field?.Detach(); Coarse?.Detach();
+            if (shiftsFrom != null) shiftsFrom.WorldShifted -= OnWorldShifted;
+            shiftsFrom = Host; shiftsFrom.WorldShifted += OnWorldShifted;
             Field = new SnowField(bound, settings.drift.cellsPerDrift, settings.drift.windowRadius);
-            Field.SetFocus(valley.Player.transform.position);
+            Field.SetFocus(Host.Player.transform.position);
             var vs = settings.valley; Coarse = vs != null && vs.on && !Field.WholeGrid ? new ValleyDrift(Field, vs.cell) { Calm = vs.calm, CalmFlatDeg = vs.calmFlatDeg, CalmSteepDeg = vs.calmSteepDeg } : null;
             Field.BandM = Coarse != null ? vs.bandM : 0f;
             if (OwnWall) PlaceWall();
-            var s = valley.StartPoint;
+            var s = Host.StartPoint;
             if (OwnFire) PlaceFire(new Vector3(s.x + 4f, 0f, s.z + 6f)); else { FireLit = false; if (fireGo) fireGo.gameObject.SetActive(false); }
-            lastPos = valley.Player.transform.position; walked = 0f; Footprints = 0; GameSeconds = 0f;
+            lastPos = Host.Player.transform.position; walked = 0f; Footprints = 0; GameSeconds = 0f;
             Field.WriteAll(0.001f);
+        }
+        // TERRAIN-1b: the world moved back by `back` (the snow layer and the field have moved with the ground already): what this rig
+        // placed in the world follows. (The coarse valley drift follows the ground's own Shifted, as the field does.)
+        IGroundHost shiftsFrom;
+        public int WorldShifts { get; private set; }
+        void OnWorldShifted(Vector3 back)
+        {
+            WorldShifts++;
+            lastPos += back; FirePos += back;
+            if (fireGo) fireGo.position += back;
+            if (WallCollider) WallCollider.transform.position += back;
+            if (flakes)
+            {
+                var ps = new ParticleSystem.Particle[flakes.particleCount]; int n = flakes.GetParticles(ps);
+                for (int k = 0; k < n; k++) ps[k].position += back;
+                flakes.SetParticles(ps, n);
+            }
         }
         public ValleyDrift Coarse { get; private set; } // WORLD-DRIFT SEAM: the coarse drift outside the window (null = off)
         public void SetWeatherNow(WeatherKind k) => Weather.Force(settings.weather, k);
         public void ResetWorst() { WorstStepMs = 0f; WorstFrameDriftMs = 0f; }
-        public void FreshSnow() { if (valley.Ready) Bind(); }
+        public void FreshSnow() { if (Host.Ready) Bind(); }
 
         void Update()
         {
-            if (!valley || !valley.Ready || valley.Ground == null) return;
-            if (bound != valley.Ground) Bind();
+            if (Host == null || !Host.Ready || Host.Ground == null) return;
+            if (bound != Host.Ground) Bind();
             float rdt = Time.deltaTime;
             if (InputOn) Keys(rdt);
             if (settings.timeScale != seenTime) TimeScale = seenTime = settings.timeScale;
@@ -119,8 +145,8 @@ namespace GE.Survival.Snow
 
             if (OwnTracks) Tracks();
             // S0-SNOW-MERGE: the drift window follows the player; far snow catches up slowly (the layer is written directly)
-            Field.SetFocus(valley.Player.transform.position);
-            valley.Chunks.MaxRebuildsPerFrame = settings.drift.chunksPerFrame; valley.Chunks.Focus = valley.Player.transform.position;
+            Field.SetFocus(Host.Player.transform.position);
+            Host.Chunks.MaxRebuildsPerFrame = settings.drift.chunksPerFrame; Host.Chunks.Focus = Host.Player.transform.position;
             if (!Field.WholeGrid)
             {
                 sw.Restart(); Field.CatchUpSome(settings.drift.catchUpCellsPerFrame, settings.drift.writeStep);
@@ -129,9 +155,9 @@ namespace GE.Survival.Snow
             }
 
             // the number at the player's chest
-            var p = valley.Player.transform.position;
+            var p = Host.Player.transform.position;
             // ENV-ALL: the player's reading is the one WalkerEnv fed it (the same rule as every walker); read it here only if not fed
-            if (nowFrame < Time.frameCount - 1 || !valley.Player.isActiveAndEnabled) Now = ReadingAt(p);
+            if (nowFrame < Time.frameCount - 1 || !Host.Player.isActiveAndEnabled) Now = ReadingAt(p);
             // SNOW-UI-1: the HUD shows a few seconds' average, not the raw number every frame
             float now = Time.unscaledTime; avgFelt.Window = avgOpen.Window = avgHere.Window = settings.hud.averageSeconds;
             float prev = float.IsNaN(smoothFelt) ? Now.FeltC : smoothFelt;
@@ -187,7 +213,7 @@ namespace GE.Survival.Snow
         // ---- feet ----
         void Tracks()
         {
-            var w = valley.Player; var p = w.transform.position; var d = p - lastPos; d.y = 0f; lastPos = p;
+            var w = Host.Player; var p = w.transform.position; var d = p - lastPos; d.y = 0f; lastPos = p;
             if (d.magnitude > 3f) return; // a teleport
             walked += d.magnitude;
             var t = settings.tracks;
@@ -206,7 +232,7 @@ namespace GE.Survival.Snow
         // ---- the shovel: clear where you stand, heap it to your right ----
         public void Scoop()
         {
-            var w = valley.Player.transform; var s = settings.shovel;
+            var w = Host.Player.transform; var s = settings.shovel;
             float vol = Field.Scoop(w.position.x, w.position.z, s.radius, s.scoopShare);
             var pile = w.position + w.right * s.pileDistance;
             Field.Pile(pile.x, pile.z, s.pileRadius, vol);
@@ -238,7 +264,7 @@ namespace GE.Survival.Snow
         // ---- the test wall, across the wind, up the valley from the start ----
         void PlaceWall()
         {
-            var w = settings.wall; var s = valley.StartPoint;
+            var w = settings.wall; var s = Host.StartPoint;
             var c = new Vector3(s.x, 0f, s.z + w.ahead); float yaw = WindDeg;
             var rot = Quaternion.Euler(0f, yaw, 0f); float lo = float.MaxValue, top = bound.GroundHeight(c.x, c.z) + w.height;
             for (float t = -0.5f; t <= 0.5f; t += 0.1f) { var q = c + rot * new Vector3(t * w.length, 0f, 0f); lo = Mathf.Min(lo, bound.GroundHeight(q.x, q.z)); }
@@ -261,12 +287,12 @@ namespace GE.Survival.Snow
         int nowFrame = -10;
         public void Read(Walker w, Vector3 feet, ref EnvReading e)
         {
-            if (Weather == null || bound == null || !valley || !ReferenceEquals(w.Ground, bound)) return;
+            if (Weather == null || bound == null || Host == null || !ReferenceEquals(w.Ground, bound)) return;
             float tall = w.Settings != null && w.Settings.height > 0.1f ? w.Settings.height / 1.8f : 1f;
             var r = ReadingAt(feet, tall);
             e.Fed = true; e.Wind = WindToward * r.WindMs; e.WindMs = r.WindMs; e.OpenWindMs = r.OpenWindMs; e.Shelter = r.Shelter;
             e.AirC = r.AirC; e.ChillC = r.ChillC; e.HeatC = r.HeatC; e.FeltC = r.FeltC;
-            if (w == valley.Player) { Now = r; nowFrame = Time.frameCount; }
+            if (w == Host.Player) { Now = r; nowFrame = Time.frameCount; }
         }
 
         // 0..1: how much of the wind is blocked upwind of a body standing here (rays against the ground and the wall)
@@ -345,7 +371,7 @@ namespace GE.Survival.Snow
             if (kb.tKey.wasPressedThisFrame) TimeScale = TimeScale < 5f ? 10f : TimeScale < 30f ? 60f : 1f;
             if (kb.rKey.wasPressedThisFrame) FreshSnow();
             if (kb.hKey.wasPressedThisFrame && help) help.enabled = !help.enabled;
-            if (kb.fKey.wasPressedThisFrame) { var w = valley.Player.transform; PlaceFire(w.position + w.forward * 1.8f); }
+            if (kb.fKey.wasPressedThisFrame) { var w = Host.Player.transform; PlaceFire(w.position + w.forward * 1.8f); }
             if (kb.qKey.isPressed) { scoopAt -= rdt; if (scoopAt <= 0f) { Scoop(); scoopAt = settings.shovel.scoopSeconds; } } else scoopAt = 0f;
         }
 
@@ -370,14 +396,14 @@ namespace GE.Survival.Snow
 
         void LateUpdate()
         {
-            if (Weather == null || !valley || !valley.Ready) return;
+            if (Weather == null || Host == null || !Host.Ready) return;
             RenderSettings.fogStartDistance = Weather.Fog.x; RenderSettings.fogEndDistance = Mathf.Max(Weather.Fog.x + 1f, Weather.Fog.y);
-            var cam = valley.Camera ? valley.Camera.Cam : null;
+            var cam = Host.Camera ? Host.Camera.Cam : null;
             if (cam) cam.farClipPlane = Mathf.Max(RenderSettings.fogEndDistance + 5f, 30f);
             if (hud && cam && hud.worldCamera != cam) hud.worldCamera = cam; // the HUD draws with the view camera (and into the stills)
             if (flakes)
             {
-                var p = cam ? cam.transform.position : valley.Player.transform.position;
+                var p = cam ? cam.transform.position : Host.Player.transform.position;
                 var wind = WindToward * Weather.WindMs * 0.8f;
                 flakes.transform.position = p + Vector3.up * 8f - new Vector3(wind.x, 0f, wind.y) * 2.5f;
                 flakeEm.rateOverTime = Weather.Flakes;
@@ -421,7 +447,7 @@ namespace GE.Survival.Snow
             var r = Now; float tr = Trend, th = settings.felt.trendPerSecond; var hs = settings.hud;
             // SNOW-UI-1: the shown number is the few seconds' average, held against flicker at the half degree
             shownFelt = shownFelt == int.MinValue ? Mathf.RoundToInt(smoothFelt) : SnowHud.Hold(shownFelt, smoothFelt, hs.holdBand);
-            var cam = valley.Camera ? valley.Camera.Cam : null; float view = cam ? cam.transform.eulerAngles.y : valley.Player.transform.eulerAngles.y;
+            var cam = Host.Camera ? Host.Camera.Cam : null; float view = cam ? cam.transform.eulerAngles.y : Host.Player.transform.eulerAngles.y;
             float open = avgOpen.Value, here = avgHere.Value; string from = hs.showWind ? SnowHud.From(WindDeg, view) : null; // From returns literals
             var bk = (shownFelt, tr > th ? 1 : tr < -th ? -1 : 0, hs.showWind, open < hs.calmMs ? int.MinValue : K2(open), K2(here),
                       open - here >= Mathf.Max(hs.shelterShowMs, hs.shelterShowShare * open), from);
@@ -441,7 +467,7 @@ namespace GE.Survival.Snow
                 if (r.HeatC > 0.5f) s.Append("fire +").Append(Mathf.RoundToInt(r.HeatC)).Append("°   ");
                 signs.text = s.ToString();
             }
-            var pl = valley.Player; float wms = Weather.WindMs;
+            var pl = Host.Player; float wms = Weather.WindMs;
             var ik = ((int)Weather.Kind, Mathf.Abs(Weather.WindAdd) < 0.05f, K2(wms) * 4 + (wms >= 8f ? 3 : wms >= 4f ? 2 : wms >= 1.5f ? 1 : 0), K2(r.AirC), ExtraInfo,
                       TimeScale, K2(pl.SnowHere * 100f), pl.CrustHere >= 0.01f ? K2(pl.CrustHere * 100f) : int.MinValue, pl.MoveNote, InfoRowsShown);
             if (!hudBuilt || !ik.Equals(infoKey))

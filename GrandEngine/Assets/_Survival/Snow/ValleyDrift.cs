@@ -79,6 +79,48 @@ namespace GE.Survival.Snow
                 Grid.Ground[c] = g / Mathf.Max(1, all); Born[c] = cnt > 0 ? s / cnt : 0f;
             }
             Grid.FinishGround(); Grid.SetCalmSlopes(CalmFlatDeg, CalmSteepDeg);
+            stale = new bool[Nx * Nz];
+            Data.Shifted += OnShifted;
+        }
+        public void Detach() { Data.Shifted -= OnShifted; }
+
+        // ---- TERRAIN-1b / the drift seam: the ground window moved (di, dj) points ----
+        // A pass in flight is dropped (its game time waits for the next). The coarse grid moves with the land (whole coarse cells);
+        // the cells that came in are stale: their ground and baseline are read at the next pass's start (the window has filled
+        // them by then). Their baseline is the generator's loose snow (what the field would have found there when it began), so
+        // the calm evens out only what the wind did since, as for the cells that never left.
+        bool[] stale; bool anyStale;
+        public int ShiftsTaken { get; private set; }
+        public int CellsRefreshed { get; private set; }
+        void OnShifted(int di, int dj)
+        {
+            ShiftsTaken++;
+            if (stage != Stage.Idle) { Grid.Abort(); stage = Stage.Idle; acc += passDt; Dropped++; }
+            if (di % P == 0 && dj % P == 0)
+            {
+                int dx = di / P, dz = dj / P;
+                GroundData.ShiftGrid(Grid.Ground, Nx, Nz, dx, dz, 0f); GroundData.ShiftGrid(Born, Nx, Nz, dx, dz, 0f);
+                GroundData.ShiftGrid(stale, Nx, Nz, dx, dz, true);
+            }
+            else for (int k = 0; k < stale.Length; k++) stale[k] = true;
+            anyStale = true;
+        }
+        void Refresh()
+        {
+            anyStale = false;
+            for (int j = 0; j < Nz; j++) for (int i = 0; i < Nx; i++)
+            {
+                int c = Grid.Index(i, j); if (!stale[c]) continue; stale[c] = false; CellsRefreshed++;
+                float g = 0f, s = 0f; int all = 0, cnt = 0;
+                Points(i, j, out int i0, out int j0, out int i1, out int j1);
+                for (int b = j0; b < j1; b++) for (int a = i0; a < i1; a++)
+                {
+                    int n = Data.Index(a, b); g += Data.GroundAt(a, b) + Data.PackedLayer[n]; all++;
+                    if (Field.WallAt(n)) continue; s += Data.GeneratedLooseAt(n); cnt++;
+                }
+                Grid.Ground[c] = g / Mathf.Max(1, all); Born[c] = cnt > 0 ? s / cnt : 0f;
+            }
+            Grid.FinishGround(); Grid.SetCalmSlopes(CalmFlatDeg, CalmSteepDeg);
         }
 
         void Points(int i, int j, out int i0, out int j0, out int i1, out int j1)
@@ -124,6 +166,7 @@ namespace GE.Survival.Snow
 
         void Begin()
         {
+            if (anyStale) Refresh();
             int k = Field.K; wi0 = Field.WinX0 * k; wj0 = Field.WinZ0 * k;
             wi1 = Mathf.Min(Data.Nx, (Field.WinX0 + Field.Drift.Nx) * k); wj1 = Mathf.Min(Data.Nz, (Field.WinZ0 + Field.Drift.Nz) * k);
             Grid.PrepareOrder(passDir); stage = Stage.Gather; row = 0; HoleCells = 0; startMoves = Field.WindowMoves;

@@ -14,7 +14,7 @@ namespace GE.Survival.Terrain
     //   F3  map picture on screen on / off (also saved to reports/playtest/2026-12-14_terrain1)   F4  fast walk x5 on / off
     //   F5  a new seed (a new land)    Home  back to the start
     //   Shape settings are live: change them in the TerrainSettings asset in Play and the land is made again.
-    public sealed class TerrainOne : MonoBehaviour
+    public sealed class TerrainOne : MonoBehaviour, IGroundHost
     {
         [SerializeField] TerrainSettings settings;
         [SerializeField] ValleySettings body; // the walker, camera, look and materials (shared with S0-CORE)
@@ -36,6 +36,8 @@ namespace GE.Survival.Terrain
         public float GenerateMs { get; private set; }
         public float RingMs { get; private set; }
         public bool Ready { get; private set; }
+        // where the land started (0, 0), in this frame's local metres (it moves back with each shift)
+        public Vector3 StartPoint { get { var o = Window != null ? Window.Offset : Vector2.zero; return new Vector3(-o.x, Ground != null ? Ground.SurfaceHeight(-o.x, -o.y) : 0f, -o.y); } }
         public int FogMode { get; private set; }   // 0 far haze, 1 the game's fog, 2 off
         public bool HighView { get; private set; }
         public bool Fast { get; private set; }
