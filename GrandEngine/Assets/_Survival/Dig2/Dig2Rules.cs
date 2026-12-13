@@ -86,10 +86,10 @@ namespace GE.Survival.Dig2
         // SHOVEL-PRESS (director 12-12): the load also presses the powder under its footprint into packed snow (pressKeep of its
         // depth, the level tool's keep factor), the more the nearer the heap's middle (the heap's own weight share); 0 = no press.
         // SNOW-SMOTHER: smooth >= 0 lands it soft (SoftPile: hollows first, a round top); below 0 the old heap. The press stays old-only.
-        public static Plan Throw(IDigField snow, Vector2 at, float volume, float pileRadius, float packedShare = 0f, float pressKeep = 0f, float smooth = -1f)
+        public static Plan Throw(IDigField snow, Vector2 at, float volume, float pileRadius, float packedShare = 0f, float pressKeep = 0f, float smooth = -1f, float round = 0f)
         {
             var p = new Plan { PileAt = at };
-            if (smooth >= 0f && pressKeep <= 0f) SoftPile(snow, at, pileRadius, volume, p, packedShare, smooth);
+            if (smooth >= 0f && pressKeep <= 0f) SoftPile(snow, at, pileRadius, volume, p, packedShare, smooth, round);
             else Pile(snow, at, pileRadius, volume, p, packedShare, pressKeep);
             return p;
         }
@@ -99,9 +99,13 @@ namespace GE.Survival.Dig2
         // spiky heap fills round the spikes and never makes them taller; then the top is rounded where it landed: `smooth` x a quarter
         // of the height step between neighbouring points moves downhill, twice, loose snow only, over the landing disc and one ring round
         // it. No slope rule: nothing slides anywhere else. The volume is exactly the load (the moves only shift it).
+        // Lead 12-13 (the mound came out too flat): `round` > 0 rounds only the tops: a point standing more than `round` m over the mean
+        // of its four neighbours gives 0.8 of the excess to them (highest first, twice). A spike or a knife ridge is rounded; a steady
+        // slope is not touched, so loads still build a tall round mound (6 loads ~1.4 m, steepest ~2). Use smooth 0 with it.
         static float[] sr = new float[0], sw = new float[0], sh = new float[0], sa = new float[0], sm = new float[0], sl = new float[0];
         static readonly Dictionary<long, int> idx = new Dictionary<long, int>();
-        public static void SoftPile(IDigField f, Vector2 at, float R, float volume, Plan p, float packedShare, float smooth)
+        static int[] so = new int[0]; static float[] sk = new float[0]; static readonly int[] nb4 = new int[4], D4x = { 1, -1, 0, 0 }, D4z = { 0, 0, 1, -1 };
+        public static void SoftPile(IDigField f, Vector2 at, float R, float volume, Plan p, float packedShare, float smooth, float round = 0f)
         {
             if (volume <= 0f) return;
             var pf = f as IPackField; float ps = pf != null ? Mathf.Clamp01(packedShare) : 0f;
@@ -141,6 +145,29 @@ namespace GE.Survival.Dig2
                             m = m > 0f ? Mathf.Min(m, Mathf.Max(0f, sl[i] + sm[i])) : -Mathf.Min(-m, Mathf.Max(0f, sl[j] + sm[j]));
                             sm[i] -= m; sm[j] += m;
                         }
+            }
+            if (round > 0f)
+            {
+                idx.Clear(); for (int i = 0; i < n; i++) idx[near2[i].Key] = i;
+                if (so.Length < n) { so = new int[n * 2]; sk = new float[n * 2]; }
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    for (int i = 0; i < n; i++) { so[i] = i; sk[i] = -(sh[i] + sa[i] + sm[i]); }
+                    System.Array.Sort(sk, so, 0, n);
+                    for (int o = 0; o < n; o++)
+                    {
+                        int i = so[o]; bool all = true; float mean = 0f;
+                        for (int d = 0; d < 4 && all; d++)
+                        {
+                            if (!idx.TryGetValue(f.Step(near2[i].Key, D4x[d], D4z[d]), out int j)) all = false;
+                            else { nb4[d] = j; mean += 0.25f * (sh[j] + sa[j] + sm[j]); }
+                        }
+                        if (!all) continue;
+                        float ex = sh[i] + sa[i] + sm[i] - mean - round; if (ex <= 0f) continue;
+                        float m = Mathf.Min(0.8f * ex, Mathf.Max(0f, sl[i] + sm[i])); if (m <= 0f) continue;
+                        sm[i] -= m; for (int d = 0; d < 4; d++) sm[nb4[d]] += 0.25f * m;
+                    }
+                }
             }
             for (int i = 0; i < n; i++)
             {

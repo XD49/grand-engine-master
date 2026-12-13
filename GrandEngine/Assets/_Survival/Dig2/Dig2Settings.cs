@@ -82,7 +82,8 @@ namespace GE.Survival.Dig2
         [Tooltip("SHOVEL-PRESS (director 12-12): a thrown load presses the powder under its footprint into packed snow (shape.levelPackKeep of its depth; most under the heap's middle). Only on the one grid; off = the heap sits on the powder. OFF (Lead 12-12): it lowers the heap and slows the smother; the director decides whether it goes")] public bool pressUnder = false;
         [Header("SNOW-SMOTHER (director 12-13): no sharp snow")]
         [Tooltip("A thrown load fills the lowest points under it first, up to a round cap (on flat snow: the old heap), so loads thrown on a heap make a soft mound, never taller spikes. Off = the old heap laid on whatever is there")] public bool softLanding = true;
-        [Tooltip("Where a load lands, this share of a quarter of the height step between neighbouring points is evened out, twice (loose snow, the landing disc and one ring round it); 0 = none")] [Range(0f, 1f)] public float landSmooth = 0.8f;
+        [Tooltip("Where a load lands, this share of a quarter of the height step between neighbouring points is evened out, twice (loose snow, the landing disc and one ring round it); 0 = none")] [Range(0f, 1f)] public float landSmooth = 0f;
+        [Tooltip("Lead 12-13: where a load lands, a point standing more than this over the mean of its four neighbours is rounded (spikes and ridges only; slopes stay, so the mound grows tall), m; 0 = off")] public float landRound = 0.3f;
         [Tooltip("Old footprints under a load fill first: their drawn depth drops by this x the snow that landed there (it runs off their rims into them)")] public float fillPrints = 2f;
         [Header("S0-DIG-3: press = scoop, release = throw")]
         [Tooltip("The throw lands at the crosshair, at most this far from the body (flat distance), m")] public float throwMaxDistance = 3f;

@@ -60,6 +60,9 @@ namespace GE.Survival.FireScene.EditorTools
             Check(nt.Steep <= np.Steep * 1.25f + 0.1f, $"18a 6 loads on trodden snow no steeper than the plain mound: {nt.Steep:0.00} vs {np.Steep:0.00} (+25% +0.1)");
             Check(nt.Peak <= np.Peak + 0.03f, $"18a 6 loads on trodden snow no taller than the plain mound: {nt.Peak:0.00} vs {np.Peak:0.00} m (+3 cm)");
             Check(nt.Steep < ot.Steep, $"18a trodden mound softer than the old rules: steepest {ot.Steep:0.00} -> {nt.Steep:0.00}");
+            // Lead 12-13: a mound, not a slump: about 1.2-1.5 m tall, steepest about 2.0-2.5 (no knife edges)
+            Check(nt.Peak >= 1.1f && nt.Peak <= 1.6f, $"18a 6 loads on trodden snow make a mound ~1.2-1.5 m tall: {nt.Peak:0.00} m (old {ot.Peak:0.00})");
+            Check(nt.Steep >= 1.5f && nt.Steep <= 2.6f, $"18a its steepest step ~2.0-2.5 (no slump, no knife edge): {nt.Steep:0.00} (old {ot.Steep:0.00})");
             foreach (var kv in res) Check(Mathf.Abs(kv.Value.VolIn) <= 0.002f + 0.005f * kv.Value.Moved, $"18a {kv.Key}: snow volume kept: {kv.Value.VolIn * 1000f:+0.0;-0.0} l change over {kv.Value.Moved:0.000} m3 moved");
         }
 
