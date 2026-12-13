@@ -51,6 +51,38 @@ namespace GE.Survival.Core.Tests
             Assert.AreEqual(0.4f, d.SnowAt(0, 0), 1e-5f, "untouched point as generated");
         }
 
+        // the chunks follow: after a whole-chunk shift each drawn chunk (mesh + its object's offset) lies on the land of its new slot
+        [TestCase(10, 0)] [TestCase(0, -10)] [TestCase(-20, 10)]
+        public void ChunksFollowAWholeChunkShift(int di, int dj)
+        {
+            var d = new GroundData(Vector2.zero, 41, 41, 0.5f);
+            for (int j = 0; j < 41; j++) for (int i = 0; i < 41; i++) d.SetGenerated(i, j, H(i, j), 0.2f, GroundKind.FrozenSoil);
+            var go = new GameObject("chunks"); var ch = go.AddComponent<GroundChunks>();
+            try
+            {
+                ch.Build(d, 5f, new LookSettings(), new Material(Shader.Find("Hidden/InternalErrorShader")));
+                Assert.AreEqual(10, ch.CellsPerChunk);
+                // the world moves back with the shift: refill the land so each point is over the land it now shows
+                d.Shift(di, dj);
+                for (int j = 0; j < 41; j++) for (int i = 0; i < 41; i++) if (d.BaseGroundAt(i, j) == 0f && d.SnowAt(i, j) == 0f) d.SetGenerated(i, j, H(i + di, j + dj), 0.2f, GroundKind.FrozenSoil);
+                Assert.AreEqual(1, ch.ShiftsTaken);
+                int checkedChunks = 0;
+                for (int k = 0; k < go.transform.childCount; k++)
+                {
+                    var t = go.transform.GetChild(k); var mf = t.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) continue;
+                    foreach (var v in mf.sharedMesh.vertices)
+                    {
+                        var w = t.TransformPoint(v); int i = Mathf.RoundToInt(w.x / 0.5f), j = Mathf.RoundToInt(w.z / 0.5f);
+                        Assert.IsTrue(d.InRange(i, j), $"{t.name}: vertex {w} off the window");
+                        Assert.AreEqual(d.SurfaceAt(i, j), w.y, 1e-4f, $"{t.name}: vertex at {i},{j}");
+                    }
+                    checkedChunks++;
+                }
+                Assert.Greater(checkedChunks, 0);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         [Test] public void NoShiftIsTheOldGrid()
         {
             var d = Window(0, 0); bool told = false; d.Shifted += (a, b) => told = true;

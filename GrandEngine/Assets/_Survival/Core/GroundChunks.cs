@@ -121,7 +121,43 @@ namespace GE.Survival.Core
                 for (int cz = 0; cz < ChunksZ; cz++) for (int cx = 0; cx < ChunksX; cx++) { Show(cz * ChunksX + cx); Rebuild(cx, cz, true); }
             else UpdateRing(true);
             Rebuilds = 0;
-            Data.CellChanged += OnCellChanged; Data.RegionChanged += OnRegionChanged;
+            Data.CellChanged += OnCellChanged; Data.RegionChanged += OnRegionChanged; Data.Shifted += OnShifted;
+        }
+
+        // TERRAIN-1b: the window moved (di, dj) points on and the world (di, dj) cells back. A drawn chunk keeps its mesh and
+        // collider: it moves to its new slot and its object moves back with the world (its mesh is in the old coordinates until it is
+        // next rebuilt, which puts the object back at zero). A shift that is not whole chunks redraws every drawn chunk instead.
+        public int ShiftsTaken { get; private set; }
+        void OnShifted(int di, int dj)
+        {
+            ShiftsTaken++; sweep = -1;
+            if (filters == null) return;
+            if (di % CellsPerChunk != 0 || dj % CellsPerChunk != 0)
+            {
+                var all = new List<int>(shown); foreach (var n in all) Hide(n);
+                if (RingMode) UpdateRing(true); else for (int cz = 0; cz < ChunksZ; cz++) for (int cx = 0; cx < ChunksX; cx++) { Show(cz * ChunksX + cx); Rebuild(cx, cz, true); }
+                RingChanged?.Invoke(); return;
+            }
+            int dcx = di / CellsPerChunk, dcz = dj / CellsPerChunk, total = ChunksX * ChunksZ;
+            var back = new Vector3(-di * Data.Cell, 0f, -dj * Data.Cell);
+            // chunks whose land leaves the window go
+            var leaving = new List<int>(); foreach (var n in shown) { int cx = n % ChunksX - dcx, cz = n / ChunksX - dcz; if (cx < 0 || cz < 0 || cx >= ChunksX || cz >= ChunksZ) leaving.Add(n); }
+            foreach (var n in leaving) Hide(n);
+            // the rest move slot (one pass into fresh arrays: no order to get wrong)
+            var nf = new MeshFilter[total]; var nc = new MeshCollider[total]; var nm = new Mesh[total]; var nb = new float[total][];
+            var nt = new float[total][]; var ncv = new float[total][]; var np = new float[total][];
+            var ns = new HashSet<int>(); var nd = new HashSet<int>(); var ntr = new HashSet<int>(); var nst = new Dictionary<int, float>();
+            foreach (var n in shown)
+            {
+                int cx = n % ChunksX - dcx, cz = n / ChunksX - dcz, m = cz * ChunksX + cx;
+                nf[m] = filters[n]; nc[m] = colliders[n]; nm[m] = firmMeshes[n]; nb[m] = bakedFirm[n]; nt[m] = shownTop[n]; ncv[m] = shownCover[n]; np[m] = shownPacked[n];
+                ns.Add(m); if (dirty.Contains(n)) nd.Add(m); if (tracked.Contains(n)) ntr.Add(m); if (stale.TryGetValue(n, out var t)) nst[m] = t;
+                if (nf[m]) { nf[m].transform.localPosition += back; nf[m].name = $"Chunk {cx},{cz}"; }
+            }
+            filters = nf; colliders = nc; firmMeshes = nm; bakedFirm = nb; shownTop = nt; shownCover = ncv; shownPacked = np;
+            shown.Clear(); shown.UnionWith(ns); dirty.Clear(); dirty.UnionWith(nd); tracked.Clear(); tracked.UnionWith(ntr); stale.Clear(); foreach (var kv in nst) stale[kv.Key] = kv.Value;
+            Focus += back;
+            RingChanged?.Invoke();
         }
 
         // S0-SNOW-MERGE: a box of points changed at once (the drift, snowfall): mark its chunks (+ one cell around) in one go
@@ -378,7 +414,7 @@ namespace GE.Survival.Core
                     if (HideUnder(gi, gj)) a.Vertices[v].y = Mathf.Min(Data.FirmAt(gi, gj), Data.GroundAt(gi, gj)) - HiddenDrop;
                 }
             }
-            a.ApplyTo(mesh);
+            a.ApplyTo(mesh); filters[n].transform.localPosition = Vector3.zero;
             // SNOW-EDGE: the wider normals redraw a chunk for a change beside it; its own heights (the drawn collider) may be the same
             bool ownMoved = HideUnder != null || OwnMoved(cx, cz);
             Remember(cx, cz);
@@ -546,7 +582,7 @@ namespace GE.Survival.Core
 
         void Clear()
         {
-            if (Data != null) { Data.CellChanged -= OnCellChanged; Data.RegionChanged -= OnRegionChanged; }
+            if (Data != null) { Data.CellChanged -= OnCellChanged; Data.RegionChanged -= OnRegionChanged; Data.Shifted -= OnShifted; }
             dirty.Clear();
             if (filters != null) foreach (var f in filters) if (f && f.sharedMesh) Destroy(f.sharedMesh);
             if (firmMeshes != null) foreach (var m in firmMeshes) if (m) Destroy(m);
