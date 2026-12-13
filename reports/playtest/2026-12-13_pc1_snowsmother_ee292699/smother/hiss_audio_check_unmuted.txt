@@ -1,0 +1,1 @@
+frames 6698 hissFrames 631 sourcesMax 2 volMax 1 outputPeakWhileHiss 1 samplesAtFullScale 4 mute False
