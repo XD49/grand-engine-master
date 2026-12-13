@@ -311,3 +311,14 @@ State at Sat 12 Dec 2026 ~01:15 (supersedes the last block of [[park-12-11-night
 - Coder 3 (branch survival/weather-sim e5b6f7cc = snow always + WX-0 white day port; first sheet seen by the director): queue = flakes + wind streaks "before" sheet (he asked) -> near/far ground BAND fix -> 4-step "day grey" strip (he wants the day a step greyer for depth and silhouette) -> track probe (prints do not show by day) -> intensity ladder (mix falling + streaks, wind-lifted ground snow required) -> tool bar + head light.
 - Rule added today: no windowed Unity run before a -batchmode -quit compile check passed (a Safe Mode dialog reached the director's screen).
 - Director decisions today are in weather-system-approved.md (snow always, fog always, WX-0 target but a step greyer, night-scene flakes as base, mix approved, blizzard 2 % at the start OK) and fire-v2-direction.md (match rule).
+
+## State Sun 13 Dec, late evening (newest): ONE COMBINED BUILD for his next playtest, APPROVED ("yes go ahead")
+He will NOT test anything until it is ready; Lead watches a full bot play-through video first (prepared bot survives barely, unprepared dies). Full direction in survive-one-night-goal.md. Approved list:
+- A hard start (Coder 4): wind ~8 m/s + gusts from second one (fix WoodFireRig.Setup reset), snowfall, view 35-45 m (forest hidden), day −20 / night −30 + wind chill, warmth = breath meter (empty ~45 s away from the fire, dead ~30 s later: "let's try your number first"), fix "bar never moved", lean-to = real wind shelter; burn rate unchanged.
+- B hands (Coder 3, FIRST): hold from the bench (small wood by rules, big logs physical drag, wheel rotate, stick poker, steady camera), ARMFUL of kindling/sticks (Lead call: simple count, no slots/screen), small log must be cuttable.
+- C glitches (Coder 4): track made by FOOT PRINTS not a cylinder trench; saw-tooth snow edges; shadow rotating with the camera at dusk.
+- D look (Coder 3, second): streak snow only, lit by scene lights; intensity ladder + wind-lifted ground snow; weather sim wired; WX-0 day a step greyer (LEAD picks the grey step); tool bar + head light; plus melt pit, sizzle.
+- Not in: hunger/water/bed, enemies, wet legs, roof, inventory screen, char art, death scene.
+- Process approved by "yes the rest": short checks per change in one Unity start; long suite + all gates + PC1 once on the combined build.
+- Base: survival/night1 35448518 (= trunk addc3854 + match-aim 65bd399e + smother-cover 511de4b7, PC1 PASS at 4e8ca11c on pc1/qa-12-06 with notes on embers moved and Fire2 leg 5). Trunk NOT moved yet for these. Pushed side branch survival/night1-carry a0e4c5c7 (carried fire max +5).
+- Estimate told to him: 2-3 working days, firmer after the coders look at B.
