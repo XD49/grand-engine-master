@@ -45,6 +45,8 @@ Shader "GE/Survival/GroundVertexLit"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Tint; half4 _SnowColor; half4 _PackedTint; float _PackedGloss; float _PackedNear; float _PackedFar; float _EdgeNoise; float _EdgeScale; float _EdgeSoft; float _BareShadeFloor; float _LipLight; float _FootDark; float _BendFull; float _WallWrap;
             CBUFFER_END
+            half4 _GE_WxPk; // the BAND fix: x = share of the packed tint kept by day (0 = none, 1 = all), y = day feather of the packed edge 0..1
+            half4 _GE_Wx; // WX-DAY (the WX-0 port): rgb = the day air, a = how far flat open snow goes to it (0 = off: the look as before)
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; float2 uv1 : TEXCOORD1; };
             struct Varyings
@@ -88,7 +90,8 @@ Shader "GE/Survival/GroundVertexLit"
                     half t = smoothstep(0.5 - _EdgeSoft, 0.5 + _EdgeSoft, c);
                     // LEVEL-PACK: uv0.y - 1 = how much the top is packed snow (levelled, trodden, scoured crust): a duller, cooler white,
                     // its edge on the same noise so it is not cut on the cells
-                    half pk = smoothstep(0.3, 0.7, saturate(i.cover.y - 1.0) + (nz - 0.5) * 0.35);
+                    half fe = _GE_Wx.a > 0 ? _GE_WxPk.y : 0;                                          // by day a wider, softer packed edge
+                    half pk = smoothstep(lerp(0.3, 0.0, fe), lerp(0.7, 1.0, fe), saturate(i.cover.y - 1.0) + (nz - 0.5) * lerp(0.35, 0.6, fe));
                     // LEVEL-PACK2: near the player only (a levelled patch reads at 5 m; scoured crust far off stays plain snow, no 'lakes')
                     pk *= 1.0 - smoothstep(_PackedNear, _PackedFar, distance(i.positionWS, _WorldSpaceCameraPos));
                     pkShow = pk * t;
@@ -120,6 +123,18 @@ Shader "GE/Survival/GroundVertexLit"
                 // LEVEL-PACK2: packed snow is a little glossier: a soft sun sheen (shadowed like the sun)
                 half3 h = normalize(l.direction + normalize(_WorldSpaceCameraPos - i.positionWS));
                 col += l.color * l.shadowAttenuation * pow(saturate(dot(n, h)), 24.0) * _PackedGloss * pkShow;
+                // WX-DAY (the WX-0 port, the Lead 12-13): by day flat open snow takes the air colour, so it meets the fog with no band.
+                // The relief stays: each point keeps its light relative to flat open snow (a track wall, a pit edge, a lip, a slope
+                // turned from the sun, packed snow read darker or brighter against the white by that same ratio)
+                if (_GE_Wx.a > 0)
+                {
+                    // the BAND fix (the Lead 12-13): packed snow (the camp's trodden clearing) is measured against packed snow, so by day
+                    // its duller tint does not draw the clearing's edge across the view as a hard line; _GE_WxPk.x keeps a slight share of
+                    // the tint (a trodden path stays readable); slopes, walls and lips still shade
+                    half3 flatLit = _SnowColor.rgb * _Tint.rgb * lerp(half3(1, 1, 1), _PackedTint.rgb, pkShow * (1 - _GE_WxPk.x)) * (l.color * saturate(l.direction.y) + SampleSH(half3(0, 1, 0)));
+                    half rel = clamp(dot(col, half3(0.2126, 0.7152, 0.0722)) / max(1e-3, dot(flatLit, half3(0.2126, 0.7152, 0.0722))), 0, 1.25);
+                    col = lerp(col, _GE_Wx.rgb * rel, _GE_Wx.a * snowK);
+                }
                 return half4(MixFog(col, i.fog), 1);
             }
             ENDHLSL

@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 727a90efe1854a50a06a771a0085630c, type: 3}
+  m_Name: SnowIntensity
+  m_EditorClassIdentifier:
+  fallLowCmH: 0.2
+  fallHighCmH: 10
+  windLowMs: 4
+  windHighMs: 20
+  fallShare: 0.5
+  easeS: 4
+  hideSceneFlakes: 1
+  streakRateLow: 5100
+  streakRateHigh: 30000
+  streakRatePow: 2.2
+  streakSize: {x: 0.008, y: 0.016}
+  streakSizeHigh: {x: 0.012, y: 0.024}
+  streakStretch: 0.012
+  streakStretchHigh: 0.04
+  streakMaxScreen: {x: 0.006, y: 0.008}
+  streakAlpha: 0.55
+  streakBox: {x: 34, y: 14, z: 34}
+  streakLife: {x: 1.3, y: 2}
+  carry: 1
+  gain: 2.2
+  forward: 3
+  colour: 0.3
+  dayShade: 0.8
+  dayAlpha: 0.9
+  sightFrom: 0.5
+  sightBoxMul: 2.2
+  nearFrom: 0.45
+  nearHigh: 2500
+  nearSize: {x: 0.012, y: 0.024}
+  nearBox: {x: 7, y: 4, z: 5}
+  nearAhead: 3.5
+  nearSpeed: 1.3
+  nearMaxScreen: 0.012
+  gustPeriodS: 3.5
+  gustCount: 0.6
+  gustSpeed: 0.35
+  gustYawDeg: 18
+  daySightM:
+  - 90
+  - 60
+  - 35
+  - 18
+  - 9
+  nightFogM:
+  - 45
+  - 35
+  - 24
+  - 13
+  - 7
+  fogStartShare: 0.12
+  dayFogStartM: {x: 3, y: 0.5}
+  blowFromMs: 6
+  sheetFullMs: 12
+  liftFromMs: 11
+  liftFullMs: 19
+  sheetRate: 4000
+  liftRate: 3000
+  blowRadiusM: 26
+  looseMinM: 0.02
+  crestDropM: 0.12
+  roofRayM: 4
+  roofCheckM: 14
+  sheetSize: {x: 0.01, y: 0.02}
+  liftSize: {x: 0.012, y: 0.025}
+  sheetAlpha: 0.5
+  liftAlpha: 0.45
+  sheetLife: {x: 0.8, y: 1.6}
+  liftLife: {x: 1.2, y: 2.4}
+  liftRise: {x: 0.05, y: 0.16}
+  blowCarry: 0.8
+  soundNote: 1
