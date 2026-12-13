@@ -54,7 +54,7 @@ namespace GE.Survival.FireScene
 
         // CUT-1b: the wood the guide line is on and the axe goes to (held while the swing is held)
         public Standing OnTree { get; private set; } public WoodPiece OnPiece { get; private set; }
-        WoodFireRig rig; OneRig one; WoodFire builtFor; Transform root; Material bark, ringMat, chipMat, aimMat, aimXray, stripMat; Mesh cube, ringMesh, stripMesh;
+        WoodFireRig rig; OneRig one; WoodFire builtFor; Transform root; Material bark, ringMat, chipMat, aimMat, aimXray; Mesh cube, ringMesh;
         readonly List<(Transform t, Vector3 v, float until)> chips = new List<(Transform, Vector3, float)>();
         System.Random rng;
 
@@ -80,11 +80,10 @@ namespace GE.Survival.FireScene
             }
             aimXray = Flat("Cut aim ring, seen through (CUT-1c)", new Color(aimColor.r, aimColor.g, aimColor.b, 0.45f), true, 3100);
             aimMat = Flat("Cut aim ring (CUT-1c)", aimColor, false, 3101);
-            stripMat = Flat("Cut aim piece (CUT-1c)", new Color(aimColor.r, aimColor.g, aimColor.b, 0.4f), false, 3099);
-            ringMesh = WhiteMesh(BandMesh(360f)); stripMesh = WhiteMesh(Instantiate(cube));
+            ringMesh = WhiteMesh(BandMesh(360f));
         }
         static Mesh WhiteMesh(Mesh m) { var c = new Color[m.vertexCount]; for (int i = 0; i < c.Length; i++) c[i] = Color.white; m.colors = c; return m; }
-        void OnDestroy() { foreach (var o in new Object[] { aimMat, aimXray, stripMat, ringMesh, stripMesh }) if (o) Destroy(o); if (bark) Destroy(bark); if (ringMat) Destroy(ringMat); if (chipMat) Destroy(chipMat); if (root) Destroy(root.gameObject); }
+        void OnDestroy() { foreach (var o in new Object[] { aimMat, aimXray, ringMesh }) if (o) Destroy(o); if (bark) Destroy(bark); if (ringMat) Destroy(ringMat); if (chipMat) Destroy(chipMat); if (root) Destroy(root.gameObject); }
 
         void Update()
         {
@@ -404,7 +403,7 @@ namespace GE.Survival.FireScene
         // in reach, or what the crosshair is on); each swing widens a band of fresh pale wood and deepens a dark kerf in it. On a
         // standing tree it is the felling notch on the side you chop from (knee high), opening round the trunk as it goes; on a
         // lying stem a ring at the next cut; on a round a split line along the top that runs longer and opens. Marks stay put.
-        sealed class Mark { public Transform Root, Pale, Kerf, Aim, AimX, Strip; public Mesh Band; public float Arc = -1f; public bool Seen; }
+        sealed class Mark { public Transform Root, Pale, Kerf, Aim, AimX; public Mesh Band; public float Arc = -1f; public bool Seen; }
         readonly Dictionary<int, Mark> pieceMarks = new Dictionary<int, Mark>();
         readonly Dictionary<Standing, Mark> treeMarks = new Dictionary<Standing, Mark>();
         readonly Dictionary<int, WoodPiece> byId = new Dictionary<int, WoodPiece>();
@@ -416,9 +415,9 @@ namespace GE.Survival.FireScene
             var mk = new Mark { Root = new GameObject("cut mark").transform }; mk.Root.SetParent(parent, false);
             Transform Part(string n, Material m) { var go = new GameObject(n); go.transform.SetParent(mk.Root, false); go.AddComponent<MeshFilter>(); go.AddComponent<MeshRenderer>().sharedMaterial = m; return go.transform; }
             mk.Pale = Part("fresh wood", chipMat); mk.Kerf = Part("kerf", ringMat);
-            mk.Aim = Part("aim ring", aimMat); mk.AimX = Part("aim ring, seen through", aimXray); mk.Strip = Part("aim piece", stripMat);
-            mk.Aim.GetComponent<MeshFilter>().sharedMesh = mk.AimX.GetComponent<MeshFilter>().sharedMesh = ringMesh; mk.Strip.GetComponent<MeshFilter>().sharedMesh = stripMesh;
-            foreach (var t in new[] { mk.Aim, mk.AimX, mk.Strip }) { t.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; t.gameObject.SetActive(false); }
+            mk.Aim = Part("aim ring", aimMat); mk.AimX = Part("aim ring, seen through", aimXray);
+            mk.Aim.GetComponent<MeshFilter>().sharedMesh = mk.AimX.GetComponent<MeshFilter>().sharedMesh = ringMesh;
+            foreach (var t in new[] { mk.Aim, mk.AimX }) { t.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; t.gameObject.SetActive(false); }
             return mk;
         }
         void DropMark(Mark mk) { if (mk.Band) Destroy(mk.Band); if (mk.Root) Destroy(mk.Root.gameObject); }
@@ -443,17 +442,19 @@ namespace GE.Survival.FireScene
             mk.Pale.localScale = new Vector3(rp, guide ? (bandNeeded ? 0.04f : 0.008f) : Mathf.Lerp(0.025f, 0.11f, k), rp);
             mk.Kerf.gameObject.SetActive(!guide); mk.Kerf.localScale = new Vector3(rk, Mathf.Lerp(0.006f, 0.035f, k), rk);
         }
-        static void AimOff(Mark mk) { mk.Aim.gameObject.SetActive(false); mk.AimX.gameObject.SetActive(false); mk.Strip.gameObject.SetActive(false); }
+        static void AimOff(Mark mk) { mk.Aim.gameObject.SetActive(false); mk.AimX.gameObject.SetActive(false); }
         // CUT-1c: the aim ring on a lying stem at the cut (after BandAt: the root stands on the cut, local up = the stem's axis, local
-        // forward = up), shown while aiming and between swings; the strip runs along the top of the piece the cut makes (len m, toward
-        // the butt when fromButt), rEnd the radius at that piece's far end
-        void AimRing(Mark mk, float r, bool needed, float len, bool fromButt, float rEnd)
+        // forward = up), shown while aiming and between swings; r = the stem's radius at the cut. Band only (director 12-13: the strip
+        // along the piece confused him)
+        void AimRing(Mark mk, float r, bool needed)
         {
-            float ra = r + aimOffM, w = aimWidthM * (needed ? 1.6f : 1f);
+            float ra = r + aimOffM, w = aimWidthM * (needed ? 1.6f : 1f); LastBandR = ra;
             foreach (var t in new[] { mk.Aim, mk.AimX }) { t.gameObject.SetActive(true); t.localPosition = Vector3.zero; t.localRotation = Quaternion.identity; t.localScale = new Vector3(ra, w, ra); }
-            mk.Strip.gameObject.SetActive(len > 0.05f); float top = Mathf.Max(r, rEnd) + 0.006f;
-            mk.Strip.localRotation = Quaternion.identity; mk.Strip.localPosition = new Vector3(0f, (fromButt ? -1f : 1f) * len * 0.5f, top); mk.Strip.localScale = new Vector3(0.03f, len, 0.006f);
         }
+        // gates: the last band drawn (its radius, m) and the stem's real radius at that cut, m
+        [System.NonSerialized] public float LastBandR, LastRealR;
+        // gates: the lengths the ring can snap to on this stem (only those that leave a rest of at least minRestM)
+        public List<float> Offered(in Stem st) { var l = new List<float>(); foreach (var c in cutLengths) if (Fits(st, c)) l.Add(c); return l; }
         // a split line along the top of a round
         void LineOn(Mark mk, WoodPiece p, float k, bool guide)
         {
@@ -497,8 +498,7 @@ namespace GE.Survival.FireScene
                 var axis = (p.B - p.A).normalized; float d = WoodCut.DiaCmAt(st, m) * 0.01f;
                 var mk = Get(); bool need = bandNeeded; float rr = Mathf.Max(d * 0.5f, p.R * 0.9f);
                 BandAt(mk, p.A + axis * m, axis, Vector3.up, rr, 360f, prog / (float)Mathf.Max(1, WoodCut.CutSwings(Cut, d)), prog == 0);
-                bool fromButt = CutL(p, st) > 0f; float len = fromButt ? m : st.Len - m, rEnd = (fromButt ? st.ButtCm : st.TopCm) * 0.005f;
-                AimRing(mk, rr, need, len, fromButt, Mathf.Max(rEnd, p.R * 0.9f));
+                LastRealR = d * 0.5f; AimRing(mk, rr, need);
                 bandNeeded = false;
             }
             foreach (var kv in Progress) if (kv.Value > 0 && byId.TryGetValue(kv.Key, out var pp) && pp != fp) Piece(pp);

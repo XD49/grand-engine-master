@@ -102,6 +102,9 @@ namespace GE.Survival.FireScene.EditorTools
             float landed = WoodAxe.AlongM(cam.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)), p.A, p.B);
             float got = axe.CutL(p, st); bool ok = Mathf.Abs(got - want) < 0.02f; snapAll++; if (ok) snapOk++;
             Log($"SNAP {what}: crosshair {along:0.00} m along a {st.Len:0.00} m stem (landed {landed:0.00}, on the way {lo:0.00}..{hi:0.00}) -> ring {Side(got)} (want {Side(want)}): {(ok ? "reached" : "NOT reached")}");
+            // the band on the stem at the cut (drawn on the next frame), against the stem's real radius there; and the lengths offered
+            yield return Frames(2); float cm = WoodCut.DiaCmAt(st, WoodAxe.PosOf(st, got));
+            Log($"BAND {what}: band {axe.LastBandR * 200f:0.0} cm across, stem {axe.LastRealR * 200f:0.0} cm there (table {cm:0.0} cm), piece mesh {p.Cm:0.0} cm; offered lengths {string.Join(", ", axe.Offered(st).ConvertAll(x => x.ToString("0.00")))} m on a {st.Len:0.00} m stem");
             if (shot != null) yield return Shot(shot); // the play camera, as he sees it while aiming
         }
         static string Side(float l) => l == 0f ? "none" : l > 0f ? $"{l:0.00} m off the butt" : $"{-l:0.00} m off the top";
