@@ -142,3 +142,5 @@
 - [Hand-cut building idea](hand-cut-building-idea.md) — 12-13 not decided: build from self-cut pieces (Y-fork posts, kettle hanger); Lead: snap points, skeleton trees, camp-size; lean-to first for the night
 - [Consolidate + delete old code](consolidate-and-delete-old-code.md) — 12-13 approved: merge branches fast, one-night scene with one player rig, delete old factory/engine code after a tag
 - [Batch compile before windowed](batch-compile-before-windowed.md) — 12-13: no windowed Unity run before a batch -quit compile shows 0 error CS
+- [Bots check bugs, not balance](bots-check-bugs-not-balance.md) — 12-13: bots prove no bugs, 1-2 runs; gameplay and hardness are the director's to judge
+- [Bots check bugs only](bots-check-bugs-only.md) — 12-13 director: bots prove no bugs; balance is his; once or twice, no balance reruns
