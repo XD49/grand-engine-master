@@ -90,6 +90,7 @@ namespace GE.Survival.FireScene.EditorTools
                 var from = stand - fwd * (1.0f + (k / 3) * 1.3f) + side * (((k % 3) - 1) * 1.3f); // six fresh spots 1.3 m apart (a big scoop is 1.2 m wide)
                 float load = 0f; string how = ""; yield return Load(from, T, (l, h) => { load = l; how = h; });
                 if (load <= 0.005f) Log($"STUCK 18a {tag} load {k + 1}: nothing on the blade ({how})");
+                var lp = dig.LastPlan != null ? dig.LastPlan.PileAt - Xz(T) : Vector2.zero; Log($"18a {tag} load {k + 1}: {load:0.00} m3 landed {Vector2.Dot(lp, Xz(fwd)):+0.00;-0.00} m fwd {Vector2.Dot(lp, Xz(side)):+0.00;-0.00} m side of the target");
             }
             yield return Ticks(10);
             m.Moved = dig.SnowMoved - moved0; m.VolIn = Volume(T, 7f) - vol0;
@@ -104,7 +105,15 @@ namespace GE.Survival.FireScene.EditorTools
         {
             const float h = 0.1f; const int N = 13; float steep = 0f; peak = -9f; var top = new float[2 * N + 1, 2 * N + 1];
             for (int a = -N; a <= N; a++) for (int b = -N; b <= N; b++) { top[a + N, b + N] = p.TopHeight(T.x + a * h, T.z + b * h); peak = Mathf.Max(peak, top[a + N, b + N] - baseTop); }
-            for (int a = 0; a < 2 * N; a++) for (int b = 0; b < 2 * N; b++) steep = Mathf.Max(steep, Mathf.Abs(top[a + 1, b] - top[a, b]) / h, Mathf.Abs(top[a, b + 1] - top[a, b]) / h);
+            Vector2 wa = default, wb = default;
+            for (int a = 0; a < 2 * N; a++) for (int b = 0; b < 2 * N; b++)
+            {
+                float s1 = Mathf.Abs(top[a + 1, b] - top[a, b]) / h, s2 = Mathf.Abs(top[a, b + 1] - top[a, b]) / h;
+                if (s1 > steep) { steep = s1; wa = new Vector2(a - N, b - N) * h; wb = new Vector2(a + 1 - N, b - N) * h; }
+                if (s2 > steep) { steep = s2; wa = new Vector2(a - N, b - N) * h; wb = new Vector2(a - N, b + 1 - N) * h; }
+            }
+            string Pt(Vector2 o) { float x = T.x + o.x, z = T.z + o.y; var d = p.Data; d.Nearest(x, z, out int i, out int j); return $"({o.x:+0.0;-0.0},{o.y:+0.0;-0.0}) top {p.TopHeight(x, z) - baseTop:0.00} surf {d.SurfaceHeight(x, z) - baseTop:0.00} untouched {p.UntouchedTop(x, z) - baseTop:0.00} press {p.PressDepth(x, z):0.00} hidden {p.IsHidden(i, j)} packed {d.PressedAt(i, j):0.00}"; }
+            Log($"18a steepest at {Pt(wa)} | {Pt(wb)}");
             return steep;
         }
         static float Volume(Vector3 at, float rad)

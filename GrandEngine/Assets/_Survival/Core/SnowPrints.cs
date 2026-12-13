@@ -157,8 +157,26 @@ namespace GE.Survival.Core
                 float now = Mathf.Max(had - k * d, least); if (now <= 0.002f) { press.Remove(key); rimOnly.Remove(key); } else press[key] = now;
                 MarkTiles(ci, cj); n++;
             }
+            // Lead 12-13: a fill must not leave a knife edge either (a filled print beside one it did not reach): round the old
+            // prints where it landed, by raising floors only, so no drawn step there is steeper than FillSlope
+            if (n > 0 && FillSlope > 0f)
+            {
+                int a0 = Mathf.Max(0, (i0 - 1) * Div), b0 = Mathf.Max(0, (j0 - 1) * Div), a1 = (i1 + 1) * Div, b1 = (j1 + 1) * Div; float most = FillSlope * Fine;
+                float Top(int fi, int fj) => UntouchedTop(Data.Origin.x + fi * Fine, Data.Origin.y + fj * Fine) - PressAt(fi, fj);
+                for (int pass = 0; pass < 4; pass++)
+                    for (int fj = b0; fj <= b1; fj++) for (int fi = a0; fi <= a1; fi++)
+                    {
+                        long key = Key(fi, fj); if (!press.TryGetValue(key, out var had)) continue;
+                        float ut = UntouchedTop(Data.Origin.x + fi * Fine, Data.Origin.y + fj * Fine), top = ut - had;
+                        float need = Mathf.Max(Mathf.Max(Top(fi + 1, fj), Top(fi - 1, fj)), Mathf.Max(Top(fi, fj + 1), Top(fi, fj - 1))) - most;
+                        if (top >= need) continue;
+                        float now = Mathf.Max(0f, ut - need); if (now <= 0.002f) { press.Remove(key); rimOnly.Remove(key); } else press[key] = now;
+                        MarkTiles(fi / Div, fj / Div);
+                    }
+            }
             return n;
         }
+        [System.NonSerialized] public float FillSlope = 2f; // Lead 12-13: steepest drawn step a fill leaves among old prints (rise over run)
 
         // a sole: a box `halfLength` along `forward` and `halfWidth` across, pressed to floorY (ANIM-1's footprints)
         public int PressBox(Vector3 centre, Vector3 forward, float halfLength, float halfWidth, float floorY)

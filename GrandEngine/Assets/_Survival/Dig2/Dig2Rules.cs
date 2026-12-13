@@ -86,10 +86,10 @@ namespace GE.Survival.Dig2
         // SHOVEL-PRESS (director 12-12): the load also presses the powder under its footprint into packed snow (pressKeep of its
         // depth, the level tool's keep factor), the more the nearer the heap's middle (the heap's own weight share); 0 = no press.
         // SNOW-SMOTHER: smooth >= 0 lands it soft (SoftPile: hollows first, a round top); below 0 the old heap. The press stays old-only.
-        public static Plan Throw(IDigField snow, Vector2 at, float volume, float pileRadius, float packedShare = 0f, float pressKeep = 0f, float smooth = -1f, float round = 0f)
+        public static Plan Throw(IDigField snow, Vector2 at, float volume, float pileRadius, float packedShare = 0f, float pressKeep = 0f, float smooth = -1f, float round = 0f, float cap = 1f)
         {
             var p = new Plan { PileAt = at };
-            if (smooth >= 0f && pressKeep <= 0f) SoftPile(snow, at, pileRadius, volume, p, packedShare, smooth, round);
+            if (smooth >= 0f && pressKeep <= 0f) SoftPile(snow, at, pileRadius, volume, p, packedShare, smooth, round, cap);
             else Pile(snow, at, pileRadius, volume, p, packedShare, pressKeep);
             return p;
         }
@@ -105,7 +105,7 @@ namespace GE.Survival.Dig2
         static float[] sr = new float[0], sw = new float[0], sh = new float[0], sa = new float[0], sm = new float[0], sl = new float[0];
         static readonly Dictionary<long, int> idx = new Dictionary<long, int>();
         static int[] so = new int[0]; static float[] sk = new float[0]; static readonly int[] nb4 = new int[4], D4x = { 1, -1, 0, 0 }, D4z = { 0, 0, 1, -1 };
-        public static void SoftPile(IDigField f, Vector2 at, float R, float volume, Plan p, float packedShare, float smooth, float round = 0f)
+        public static void SoftPile(IDigField f, Vector2 at, float R, float volume, Plan p, float packedShare, float smooth, float round = 0f, float cap = 1f)
         {
             if (volume <= 0f) return;
             var pf = f as IPackField; float ps = pf != null ? Mathf.Clamp01(packedShare) : 0f;
@@ -119,7 +119,7 @@ namespace GE.Survival.Dig2
                 sh[i] = f.Ground(q.Key) + f.Snow(q.Key); sa[i] = 0f; sm[i] = 0f;
             }
             if (sum <= 0f) return;
-            float k = volume / (sum * a) / (Rs * Rs); // the plain heap's top over its radius squared
+            float k = Mathf.Max(0.1f, cap) * volume / (sum * a) / (Rs * Rs); // the plain heap's top over its radius squared, x cap (Lead 12-13: cap > 1 = a load sits on top of a mound, not spread round it)
             float lo = float.MaxValue, hi = float.MinValue;
             for (int i = 0; i < n; i++) if (sw[i] > 0f) { float c = sh[i] + k * sr[i] * sr[i]; lo = Mathf.Min(lo, c); hi = Mathf.Max(hi, c); }
             hi += volume / (a * Mathf.Max(1, inside)) + 1e-3f;
