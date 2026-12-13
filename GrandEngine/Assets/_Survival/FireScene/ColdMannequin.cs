@@ -22,6 +22,11 @@ namespace GE.Survival.FireScene
         [Tooltip("Each landing foot presses its own print into the mover's fine snow layer (the scene turns it on: Night1)")] [System.NonSerialized] public bool FootPrints;
         [Tooltip("The print reaches behind the ankle (heel) / past the ball (toes), share of ankle-to-ball; its half width, share")] public float heelShare = 0.45f, tipShare = 0.55f, widthShare = 0.42f;
         [Tooltip("Running: the print this much longer (the foot skids in)")] public float runLonger = 1.3f;
+        [Tooltip("NIGHT1-FIX-2 (5): a shallow drag trace joins each print to the one before, so a walk reads as a track")] public bool dragTrace = true;
+        [Tooltip("The trace sinks this share of the loose snow's depth (deeper snow, deeper trace), capped at traceMaxM, m")] public float traceDepthShare = 0.2f, traceMaxM = 0.1f;
+        [Tooltip("The trace's half width, share of ankle-to-ball")] public float traceWidthShare = 0.3f;
+        public int TracePresses { get; private set; }
+        Vector3 lastPrint; bool hasLastPrint;
         public int Prints { get; private set; }
         public readonly System.Collections.Generic.List<Vector3> PrintAt = new System.Collections.Generic.List<Vector3>();
         [Tooltip("HARD-1: a foot print's wall, m (the sole's rim; the body trench's is wider)")] public float rimM = 0.08f;
@@ -48,7 +53,22 @@ namespace GE.Survival.FireScene
             var heel = ankle - along * len * heelShare; var tip = toe + along * len * tipShare * (run ? runLonger : 1f);
             var centre = (heel + tip) * 0.5f; var h = tip - heel; h.y = 0f;
             float sole = Rig.Body.SoleY(centre.x, centre.z);
+            if (dragTrace) DragTrace(sp, centre, len * traceWidthShare);
             if (sp.PressSole(centre, along, h.magnitude * 0.5f, len * widthShare, sole, rimM) > 0) { Prints++; if (PrintAt.Count < 400) PrintAt.Add(centre); } else LastWhy = $"nothing pressed (sole {sole - sp.Data.SurfaceHeight(centre.x, centre.z):+0.00;-0.00} m under the surface)";
+        }
+        // NIGHT1-FIX-2 (5): the boot drags between steps: a shallow trace from the last print to this one, in short pieces so each
+        // follows its own snow top on a slope; its depth a share of the loose snow there (deeper snow, deeper trace)
+        void DragTrace(GE.Survival.Core.SnowPrints sp, Vector3 centre, float halfWidth)
+        {
+            var d = centre - lastPrint; d.y = 0f; float dist = d.magnitude;
+            bool join = hasLastPrint && dist > 0.1f && dist < 1.4f; lastPrint = centre; hasLastPrint = true; if (!join) return;
+            var dir = d / dist; int n = Mathf.CeilToInt(dist / 0.15f); float half = dist / n * 0.5f + 0.02f;
+            for (int k = 0; k < n; k++)
+            {
+                var m = centre - d + d * ((k + 0.5f) / n);
+                float top = sp.UntouchedTop(m.x, m.z), loose = Mathf.Max(0f, top - Rig.Body.SoleY(m.x, m.z)), depth = Mathf.Min(traceMaxM, loose * traceDepthShare);
+                if (depth > 0.005f && sp.PressBox(m, dir, half, halfWidth, top - depth) > 0) TracePresses++;
+            }
         }
         bool toolsHidden; Renderer[] toolBits; float toolsNextLook;
         static Renderer[] FindTools()
