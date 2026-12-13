@@ -22,16 +22,99 @@ namespace GE.Survival.FireScene.EditorTools
         static bool smotherOnly;
         public static void RunSmother() { snowOnly = true; smotherOnly = true; Run(); }
         public static void RunSmotherAndQuit() { snowOnly = true; smotherOnly = true; RunAndQuit(); }
+        // 18c (Lead 12-13, a log only, no check): bury 15 s, dig out, relight with a fresh dry stick by match, then log the hiss
+        // and what drives it for 300 s (is the 2-3 min on/off the snow cover coming back over the hot wood?)
+        static bool relightLog;
+        public static void RunRelightLogAndQuit() { relightLog = true; RunSmotherAndQuit(); }
 
         static void SmotherCheck(bool ok, string what) { if (ok) Log("PASS " + what); else { Log("FAIL " + what); Debug.LogError("WOODGATE FAIL " + what); } }
 
         static IEnumerator SmotherLeg(WoodFireRig r)
         {
             Wind(0f); O.Snow.SetWeatherNow(WeatherKind.Calm); Wind(0f); yield return Ticks(5); yield return CalibratePitch();
+            if (relightLog)
+            {
+                var ds = O.Snow.Settings.drift; var ws = O.Snow.Settings.weather;
+                Log($"18c snow rules: wind threshold {ds.thresholdMs:0.0} m/s, repose {ds.reposeDeg:0} deg, fall holds under {ds.fallHoldDeg:0} deg, drift steps {ds.stepsPerSecond:0.##}/s; " +
+                    $"presets calm {ws.calm.windMs:0.#} m/s {ws.calm.fallCmPerHour:0.#} cm/h, snowfall {ws.snowfall.windMs:0.#} m/s {ws.snowfall.fallCmPerHour:0.#} cm/h; the wood scene starts calm + {r.windStartMs:0.#} m/s; fire melt radius {r.W.Set.meltRadiusM:0.0} m, every {r.W.Set.snowEveryS:0.0} s");
+                yield return RelightLeg(r, "calm");
+                O.Snow.SetWeatherNow(WeatherKind.Snowfall); yield return Ticks(5);
+                yield return RelightLeg(r, "snowfall");
+                yield break;
+            }
             yield return MoundLeg(r);
             yield return QuenchLeg(r, 3f);
             yield return QuenchLeg(r, 15f);
             O.Snow.SetWeatherNow(WeatherKind.Calm); Wind(0f); r.Setup(); yield return Ticks(5);
+        }
+
+        static IEnumerator RelightLeg(WoodFireRig r, string wx)
+        {
+            var fwd = Body.forward; fwd.y = 0f; fwd.Normalize(); var at = Body.position + fwd * 2.2f;
+            yield return QuenchLeg(r, 15f);
+            if (wx != "calm") O.Snow.SetWeatherNow(WeatherKind.Snowfall);
+            Log($"18c [{wx}] weather now: wind {O.Snow.Weather.WindMs:0.0} m/s, snowfall {O.Snow.Weather.FallCmPerHour:0.0} cm/h, air {O.Snow.Weather.AirC:0} C");
+            at.y = Surf(at);
+            var mine = new List<WoodPiece>(); foreach (var p in r.W.Pieces) if (!p.Held && Vector2.Distance(Xz(p.Mid), Xz(at)) < 1.3f) mine.Add(p);
+            float len = 0.5f; foreach (var x in WoodFire.Kinds) if (x.kind == "stick") len = x.len;
+            var st = r.W.Make("stick", 0.1f, at, at + Vector3.forward * len); r.W.Pieces.Add(st); r.PlaceAt(st, at, Quaternion.Euler(0f, 60f, 0f) * Vector3.forward); mine.Add(st);
+            var lit = r.W.Light(st, st.Mid, true);
+            Log($"18c relight: {lit}; {mine.Count} pieces | {Segs(mine)} | wet {WaterShare(mine):P0} | {SnowOn(r, mine, at)}");
+            float t0 = r.SceneS, next = 0f; bool was = false; float onAt = 0f; int bursts = 0; Time.captureDeltaTime = 1f / 30f;
+            // where the pit's snow (within 1.6 m) comes and goes, m3: the fire's melt (WoodFire.MeltedKg / its snow density), the
+            // drift steps (falling snow + wind carry + slope slides past repose, all in the drift step) and anything else
+            float vol = PitVol(at, 1.6f), melted = r.W.MeltedKg, inMelt = 0f, inDrift = 0f, inOther = 0f, mark = 0f; int steps = O.Snow.StepsDone;
+            float sMelt = 0f, sDrift = 0f, sOther = 0f;
+            while (r.SceneS < t0 + 300f)
+            {
+                yield return Ticks(1); float t = r.SceneS - t0; var q = r.Quench; float hs = q ? q.Strength : 0f; bool on = hs > 0.01f;
+                float v = PitVol(at, 1.6f), dv = v - vol, m = (r.W.MeltedKg - melted) / r.W.Set.snowRho; vol = v; melted = r.W.MeltedKg;
+                inMelt -= m; float rest = dv + m;
+                if (O.Snow.StepsDone != steps) { inDrift += rest; steps = O.Snow.StepsDone; } else inOther += rest;
+                if (on != was) { if (on) { bursts++; onAt = t; Log($"18c [{wx}] +{t:0.0} s HISS ON (burst {bursts}) | {Detail(r, mine)} | {Pit(at)}"); } else Log($"18c [{wx}] +{t:0.0} s hiss off after {t - onAt:0.0} s | {Detail(r, mine)} | {Pit(at)}"); was = on; }
+                if (t >= next)
+                {
+                    float span = Mathf.Max(0.1f, t - mark);
+                    Log($"18c [{wx}] +{t:0} s hiss {hs:0.00}/{(q ? q.Spots : 0)} | {Detail(r, mine)} | {Pit(at)} | pit snow l/s: melt {(inMelt - sMelt) * 1000f / span:+0.0;-0.0}, drift step {(inDrift - sDrift) * 1000f / span:+0.0;-0.0}, other {(inOther - sOther) * 1000f / span:+0.0;-0.0}");
+                    sMelt = inMelt; sDrift = inDrift; sOther = inOther; mark = t; next += 5f;
+                }
+            }
+            Log($"18c [{wx}] done: {bursts} hiss bursts in 300 s after the relight; pit snow in 300 s: melt {inMelt * 1000f:0} l, drift steps {inDrift * 1000f:+0;-0} l, other {inOther * 1000f:+0;-0} l");
+        }
+        static float PitVol(Vector3 at, float rad)
+        {
+            var d = O.Snow.Field.Data; d.Nearest(at.x - rad, at.z - rad, out int i0, out int j0); d.Nearest(at.x + rad, at.z + rad, out int i1, out int j1); float v = 0f;
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) { var q = d.PointAt(i, j); if (Vector2.Distance(Xz(q), Xz(at)) <= rad) v += d.SnowAt(i, j); }
+            return v * d.Cell * d.Cell;
+        }
+        // the pit: snow depth at the middle, the mean depth on rings 0.5 / 1.0 / 1.5 m out, and its radius (where the depth first
+        // reaches half of the 1.5 m ring's)
+        static string Pit(Vector3 at)
+        {
+            var g = O.Snow.Field.Data;
+            float At(float x, float z) { g.Nearest(x, z, out int i, out int j); return g.SnowAt(i, j); }
+            float D(float rad) { if (rad < 0.01f) return At(at.x, at.z); float s = 0f; for (int k = 0; k < 16; k++) { float a = k * Mathf.PI / 8f; s += At(at.x + Mathf.Cos(a) * rad, at.z + Mathf.Sin(a) * rad); } return s / 16f; }
+            float rim = D(1.5f), radius = 1.5f; for (float x = 0f; x <= 1.5f; x += 0.1f) if (D(x) >= rim * 0.5f) { radius = x; break; }
+            return $"pit snow mid {D(0f) * 100f:0} / 0.5 m {D(0.5f) * 100f:0} / 1 m {D(1f) * 100f:0} / 1.5 m {rim * 100f:0} cm, radius {radius:0.0} m";
+        }
+        // the hot or quenched segments: burning/ember counts, cover (max, mean), quench max, wet mean, kW, how far under the snow top
+        // the wood's middle lies (mean), and the snow at the middle
+        static string Detail(WoodFireRig r, List<WoodPiece> ps)
+        {
+            int b = 0, e = 0, n = 0, qn = 0; float cMax = 0f, cSum = 0f, qMax = 0f, wet = 0f, kw = 0f, under = 0f;
+            foreach (var p in ps)
+            {
+                if (!r.W.Pieces.Contains(p)) continue;
+                foreach (var s in p.S)
+                {
+                    if (s.S == SegState.Ash) continue; kw += s.Kw; if (s.Quench > 0f) qn++;
+                    if (s.S != SegState.Burning && s.S != SegState.Ember && s.Quench <= 0f) continue;
+                    if (s.S == SegState.Burning) b++; else if (s.S == SegState.Ember) e++;
+                    n++; cMax = Mathf.Max(cMax, s.Cover); cSum += s.Cover; qMax = Mathf.Max(qMax, s.Quench); wet += s.Wet;
+                    under += O.Snow.Field.Data.SurfaceHeight(s.At.x, s.At.z) - s.At.y;
+                }
+            }
+            return n == 0 ? $"no hot wood, {kw:0.0} kW" : $"burn {b} ember {e} | cover max {cMax:0.00} mean {cSum / n:0.00} | quench max {qMax:0.00} on {qn} | wet {wet / n:P0} | {kw:0.0} kW | snow top - wood {under / n * 100f:0} cm";
         }
 
         // ---------------- 18a: the mound ----------------
