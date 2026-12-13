@@ -348,3 +348,11 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Owed while he is at work Mon: full chain on 8c5d4fd0; hard gate HUD-check timeout; gate1 time rows; bots + hands gate pick by kg only (long piece now drags); snow groove behind the pole missing (snow-prints component not found); player start spot reads -14 (windier than camp -8); start fire weak (his to judge).
 - Director was angry about waiting all Sunday -> [[fast-iteration-when-he-is-free]], and check sized to the change in [[proper-before-director-plays]]. He works Mon 14 Dec; ask when he is next free and have the build ready BEFORE.
 - Coder 4 = local_e2f477c5 (worktree GE-merge-12-13). Coder 3 chat cleared, Remote Control off. MEMORY.md is over its size limit: trim.
+
+## State Mon 14 Dec ~04:00 (newest): director closed Unity on the laptop
+- `origin/survival/night1` = **cbf7346e** (PC1 has it, compiled): cold zero rule, flat air, pole drag + groove, his five fixes ([[night1-play-verdict-12-14]]), burn death, Q camera jolt fix, fog 3/27 m, run 2.4 m/s, burn by fire kW. Trunk still addc3854 (director pushes).
+- Coder 4 queue: NIGHT-BLEND-1 (smooth dusk/dawn, one dusk value, starts ~60 game min earlier; set burn defaults 3 / 8 kW in the same commit) -> full chain -> TERRAIN-1 ESTIMATE (no code until the Lead answers).
+- Art Director: REF-2 photo board ArtSource/Board/Reference/start_valley_v01.html; Lead looks first.
+- Decided tonight: [[terrain-direction-12-14]] (centre of a bowl, new seed each game, burned northern river valley, terrain plan APPROVED), [[next-mechanic-ideas-12-14]] (explore+items with heat upgrade goal, neutral heat-seeking mob: not decided, after terrain).
+- Owed to the director: the NIGHT-BLEND build on the laptop; a date for terrain step 1 after the estimate; the photo board link; morning summary. Ask when he is next free. He works Mon 14 Dec.
+- Speed rules: [[fast-iteration-when-he-is-free]]. MEMORY.md still over its size limit: trim.
