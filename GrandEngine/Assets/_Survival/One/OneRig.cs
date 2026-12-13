@@ -37,6 +37,7 @@ namespace GE.Survival.One
         public SnowRig Snow => snow;
         public bool InputOn = true;      // the play check turns the keys off
         public bool ShowHelp = true;
+        [Tooltip("NIGHT-1 play (Lead 12-13): the weather keys (5-8) and the wind keys ([ ]) need Alt held, so 5 only picks the axe")] public bool DebugKeysNeedAlt;
         public bool OwnFireKey = true;   // S0-FIRE stage 2: Survival_Fire's rig takes F
         public bool Ready => valley && valley.Ready && move && move.Ready && dig && dig.Ready && snow && snow.Field != null;
 
@@ -150,12 +151,13 @@ namespace GE.Survival.One
         {
             var kb = Keyboard.current; if (kb == null || !snow || snow.Weather == null) return;
             var ws = snow.Settings.weather;
-            if (kb.digit5Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Calm);
-            if (kb.digit6Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Snowfall);
-            if (kb.digit7Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Blizzard);
-            if (kb.digit8Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Clear);
-            if (kb.leftBracketKey.wasPressedThisFrame) TurnWind(-45f);
-            if (kb.rightBracketKey.wasPressedThisFrame) TurnWind(45f);
+            bool dbg = !DebugKeysNeedAlt || kb.leftAltKey.isPressed || kb.rightAltKey.isPressed;
+            if (dbg && kb.digit5Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Calm);
+            if (dbg && kb.digit6Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Snowfall);
+            if (dbg && kb.digit7Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Blizzard);
+            if (dbg && kb.digit8Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Clear);
+            if (dbg && kb.leftBracketKey.wasPressedThisFrame) TurnWind(-45f);
+            if (dbg && kb.rightBracketKey.wasPressedThisFrame) TurnWind(45f);
             if (kb.yKey.wasPressedThisFrame) NextTime();
             if (OwnFireKey && kb.fKey.wasPressedThisFrame) { var w = valley.Player.transform; snow.PlaceFire(w.position + w.forward * 1.8f); }
             if (kb.rKey.wasPressedThisFrame) StartOver();

@@ -109,6 +109,7 @@ namespace GE.Survival.FireScene
         public bool On { get; private set; }
         // the flashlight and the bounce start off inside the look (J, K): the bounce leaks through walls (Lead 12-12)
         public bool Flashlight = false, Lighthouse = true, BounceOn = false;
+        [System.NonSerialized] public bool KeysNeedAlt;
         // pass 2 parts, each its own switch for the cost table: lit flakes (else the pass-1 streaks), lit smoke, the fires' longer lamps
         public bool LitFlakes = true, LitSmoke = true, BigLamps = true;
         [System.NonSerialized] public float HouseYaw = float.NaN; // the gate's hand on the lighthouse (NaN = it sweeps)
@@ -155,6 +156,8 @@ namespace GE.Survival.FireScene
         {
             var k = Keyboard.current; if (k == null) return;
             // COLD-1 keys (Lead 12-13): plain keys, no Ctrl: the editor keeps Ctrl+letters in Play (Ctrl+O opened a scene, Ctrl+B builds)
+            // NIGHT-1 play (Lead 12-13): KeysNeedAlt = the look test's L / J / K only with Alt held (L alone is the lean-to ghost)
+            if (KeysNeedAlt && !(k.leftAltKey.isPressed || k.rightAltKey.isPressed)) return;
             if (k.lKey.wasPressedThisFrame) Set(!On);
             if (On && k.kKey.wasPressedThisFrame) { BounceOn = !BounceOn; foreach (var b in bounces) if (b) b.enabled = BounceOn; }
             if (On && k.jKey.wasPressedThisFrame) { Flashlight = !Flashlight; if (flash) flash.enabled = Flashlight; if (spill) spill.enabled = Flashlight; if (flashBeam) flashBeam.enabled = Flashlight; }
@@ -303,7 +306,7 @@ namespace GE.Survival.FireScene
             // merge 12-13: through the rig's extra-help registry (the axe's line shows too); checked when the full help opens
             bool full = helpRig.FullHelp; if (full == helpWas) return; helpWas = full; if (!full) return;
             string cold = FindAnyObjectByType<ColdBody>() ? "     O frost softness" : "";
-            helpRig.SetExtraHelp("look", LookHelp + cold);
+            helpRig.SetExtraHelp("look", (KeysNeedAlt ? "Alt+L look test     Alt+J flashlight     Alt+K bounce" : LookHelp) + cold);
         }
         static readonly int AirFarId = Shader.PropertyToID("_GE_AirFar"), AirFadeId = Shader.PropertyToID("_GE_AirFade");
         void LateUpdate()

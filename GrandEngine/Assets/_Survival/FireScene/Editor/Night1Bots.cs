@@ -33,6 +33,15 @@ namespace GE.Survival.FireScene.EditorTools
         }
         public static void RunBotsAndQuit() { RunBots(); EditorApplication.update += QuitWhenDone; }
 
+        // the timeline (Lead 12-13: why does a bot die): every 15 scene s while it plays: clock, what it does, metres to the fire,
+        // warmth, stage, health, heat felt, fire kW
+        static Bot tl; static string act = ""; static float tlNext;
+        static void Tl(bool force = false)
+        {
+            var r = R; if (tl == null || r == null || (!force && r.SceneS < tlNext)) return; tlNext = r.SceneS + 15f;
+            var o = O; var cb = r.GetComponent<ColdBody>(); var me = o.Valley.Player.transform.position;
+            Log($"TL {tl.Name.Split(' ')[0]} {o.Clock.Face} | {act,-22} | {Flat(me - tl.Camp).magnitude,5:0.0} m from the fire | warmth {cb.Warmth,3:0} {cb.Stage,-8} health {cb.Health,3:0} | felt {cb.HeatNow,5:0.00} rate {cb.RateNow,6:0.00}/s | fire {KwAt(r, tl.Camp),4:0.0} kW | pile {Kg(tl.Stock):0.0} kg | {cb.Doing}");
+        }
         sealed class Bot
         {
             public string Name; public bool Move, Pile, Unprepared;
@@ -50,8 +59,10 @@ namespace GE.Survival.FireScene.EditorTools
             if (!grab) grab = R.gameObject.AddComponent<Grabber>();
             var input = Object.FindAnyObjectByType<WalkerInput>(); if (input) input.enabled = false;
             int reachedAll = 0, missedAll = 0; var lit = new List<string>();
+            string only = System.Environment.GetEnvironmentVariable("NIGHT1_BOTS") ?? "ABU";
             foreach (var b in new[] { new Bot { Name = "A stay", Pile = true }, new Bot { Name = "B move", Move = true, Pile = true }, new Bot { Name = "U unprepared", Unprepared = true } })
             {
+                if (only.IndexOf(b.Name[0]) < 0) continue;
                 yield return Play(ns, b);
                 reachedAll += b.Reached.Count; missedAll += b.Missed.Count; lit.Add($"{b.Name.Split(' ')[0]} {(b.Lit ? "yes" : "no")}");
                 Log($"BOT {b.Name} done: reached {b.Reached.Count} / NOT reached {b.Missed.Count}; fire lit {(b.Lit ? "yes" : "no")} ({b.LitBy}); trips {b.Trips}, hauled {b.HauledKg:0.0} kg; deaths {b.Deaths}{(b.FirstDeathNightMin >= 0f ? $" (first at night min {b.FirstDeathNightMin:0.0})" : "")}; fire out at night min {(b.FireOutNightMin < 0f ? "-" : b.FireOutNightMin.ToString("0.0"))}; coldest warmth {b.ColdestWarmth:0}");
@@ -67,7 +78,7 @@ namespace GE.Survival.FireScene.EditorTools
             var o = O; var rig = R; var cb = rig.GetComponent<ColdBody>(); var w = o.Valley.Player.GetComponent<Walker>(); var ds = o.DaySettings.clock;
             var bed = ns.EmberBed; o.StartOver(); while (ns.EmberBed == bed || ns.EmberBed == null) yield return null; yield return Frames(5);
             b.Camp = ns.Camp; var up = ns.Upwind; float dayS = DayClock.DayS(ds), endS = dayS + DayClock.NightS(ds);
-            Time.timeScale = 4f; int deaths0 = cb.Deaths; bool nightSeen = false;
+            Time.timeScale = 4f; int deaths0 = cb.Deaths; bool nightSeen = false; tl = b; act = "start"; tlNext = 0f; Tl(true);
             Log($"BOT {b.Name} | start {o.Clock.Face}, camp fire {KwAt(rig, b.Camp):0.0} kW, warmth {cb.Warmth:0}, matches {rig.Matches}");
 
             if (b.Move)
@@ -100,23 +111,26 @@ namespace GE.Survival.FireScene.EditorTools
             float stockGoalKg = b.Pile ? 40f : 0f, feedBelowKw = 4f;
             while (o.Clock.T < endS)
             {
+                Tl();
+                if (cb.Deaths - deaths0 >= 3) { Log($"BOT {b.Name} | gave up after 3 deaths at {o.Clock.Face} (the timeline above says why)"); b.Missed.Add("gave up after 3 deaths"); break; }
                 bool night = o.Clock.T >= dayS; float nightMin = night ? (o.Clock.T - dayS) / 60f : -1f;
                 if (night && !nightSeen) { nightSeen = true; Log($"BOT {b.Name} | dusk {o.Clock.Face}: pile {Kg(b.Stock):0.0} kg, fire {KwAt(rig, b.Camp):0.0} kW, warmth {cb.Warmth:0}, health {cb.Health:0}"); }
                 if (night) b.ColdestWarmth = Mathf.Min(b.ColdestWarmth, cb.Warmth);
-                if (cb.Dying) { while (cb.Dying) yield return null; b.Deaths++; if (b.FirstDeathNightMin < 0f) b.FirstDeathNightMin = night ? nightMin : -(dayS - o.Clock.T) / 60f; Log($"BOT {b.Name} | died at {o.Clock.Face} (night min {nightMin:0.0}); woke, matches {rig.Matches}"); continue; }
+                if (cb.Dying) { act = "DYING"; Tl(true); while (cb.Dying) yield return null; act = "woke"; Tl(true); b.Deaths++; if (b.FirstDeathNightMin < 0f) b.FirstDeathNightMin = night ? nightMin : -(dayS - o.Clock.T) / 60f; Log($"BOT {b.Name} | died at {o.Clock.Face} (night min {nightMin:0.0}); woke, matches {rig.Matches}"); continue; }
                 float kw = KwAt(rig, b.Camp);
                 // the fire gone out with wood on the pile: a match, if any left
                 if (kw <= 0.05f && !LitAt(rig, b.Camp, null)) { b.Stock.RemoveAll(p => !Usable(rig, p)); if (rig.Matches > 0 && b.Stock.Count >= 3) { rig.Matches--; var fs = b.Stock[0]; b.Stock.RemoveAt(0); rig.PlaceAt(fs, b.Camp, ns.Upwind); rig.W.Light(fs, fs.Mid, true); for (int q = 0; q < 2 && b.Stock.Count > 0; q++) { yield return Feed(rig, b, 0.5f); } Log($"BOT {b.Name} | the fire was out: lit again with a match at {o.Clock.Face}"); continue; } }
                 if (night && kw < 0.2f && b.FireOutNightMin < 0f) b.FireOutNightMin = nightMin;
-                if (kw < feedBelowKw && b.Stock.Count > 0 && kw > 0.05f) { yield return Feed(rig, b, kw); continue; }
+                if (kw < feedBelowKw && b.Stock.Count > 0 && kw > 0.05f) { act = "feeding"; yield return Feed(rig, b, kw); continue; }
                 bool needWood = b.Unprepared ? (b.Stock.Count == 0 && kw < feedBelowKw * 1.5f) : Kg(b.Stock) < stockGoalKg;
                 bool mayGo = !night || !b.Unprepared && !b.Pile;
-                if (needWood && mayGo && cb.Warmth >= 70f && kw > 0.05f) { yield return Haul(ns, rig, b, cb); continue; }
+                if (needWood && mayGo && cb.Warmth >= 70f && kw > 0.05f) { act = $"haul trip {b.Trips + 1}"; yield return Haul(ns, rig, b, cb); continue; }
                 // by the fire: warm up, wait
+                act = needWood && cb.Warmth < 70f ? "warming (wants wood)" : needWood && kw <= 0.05f ? "fire out (wants wood)" : "by the fire";
                 if (Flat(o.Valley.Player.transform.position - b.Camp).magnitude > 1.8f) yield return WalkTo(b.Camp - up * 1.2f, 0.5f, 60f, cb);
                 yield return Frames(10);
             }
-            Time.timeScale = 1f;
+            Time.timeScale = 1f; act = "end"; Tl(true); tl = null;
             b.Deaths = cb.Deaths - deaths0;
             float warmth = cb.Warmth, health = cb.Health; bool fireLeft = KwAt(rig, b.Camp) > 0.05f;
             Log($"BOT {b.Name} | dawn {o.Clock.Face}: warmth {warmth:0}, health {health:0}, fire {(fireLeft ? "still going" : "out")}, pile left {Kg(b.Stock):0.0} kg");
@@ -170,10 +184,10 @@ namespace GE.Survival.FireScene.EditorTools
                     Deadfall.Tree tt = null; float td = float.MaxValue; foreach (var t in ns.Fall.Trees) if (!t.Real && t.Stock > 0) { float d = Flat(t.At - me.position).magnitude; if (d < td) { td = d; tt = t; } }
                     if (tt == null || td > 80f) break; yield return WalkTo(tt.At, 3f, 120f, cb); yield return Frames(3); if (Nearest(ns, b, me.position, 70f, false) == null) break; continue;
                 }
-                yield return WalkTo(p.Mid, 0.8f, 120f, cb); if (cb.Dying) break;
+                act = $"trip {b.Trips} out {Flat(p.Mid - b.Camp).magnitude:0} m"; yield return WalkTo(p.Mid, 0.8f, 120f, cb); if (cb.Dying) break;
                 if (Take(rig, b, p)) { kg += p.Kg; n++; } else b.Taken.Add(p);
             }
-            if (!cb.Dying) yield return WalkTo(b.Camp - ns.Upwind * 1.2f, 0.6f, 150f, cb);
+            act = $"trip {b.Trips} back ({kg:0.0} kg)"; if (!cb.Dying) yield return WalkTo(b.Camp - ns.Upwind * 1.2f, 0.6f, 150f, cb);
             // the pile: beside the fire, downwind side, out of its heat
             var pileAt = b.Camp + Vector3.Cross(Vector3.up, ns.Upwind) * 1.6f; int k = 0;
             foreach (var p in rig.Hands.ToArray())
@@ -197,7 +211,7 @@ namespace GE.Survival.FireScene.EditorTools
             while (Flat(to - me.position).magnitude > within && rig.SceneS < end && !cb.Dying)
             {
                 var d = Flat(to - me.position); float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; w.Yaw = yaw; w.Move = new Vector2(0f, d.magnitude < 0.6f ? 0.5f : 1f); w.Sprint = false;
-                o.Valley.Camera.Yaw = yaw; yield return null;
+                o.Valley.Camera.Yaw = yaw; Tl(); yield return null;
             }
             w.Move = Vector2.zero; yield return null;
         }

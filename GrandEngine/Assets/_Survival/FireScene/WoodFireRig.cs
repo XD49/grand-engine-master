@@ -532,7 +532,7 @@ namespace GE.Survival.FireScene
         void ApplyHelp()
         {
             if (!helpSet) return;
-            Snow.SetHelp(FullHelp ? OneRig.Help.Replace("F fire here", "") + "\n" + ShortHelp + "     F3 weather rows" + ExtraHelpText() : ShortHelp);
+            Snow.SetHelp(FullHelp ? OneRig.Help.Replace("F fire here", "").Replace("5 calm  6 snowfall  7 blizzard  8 clear   [ ] turn the wind", one && one.DebugKeysNeedAlt ? "Alt+5..8 weather   Alt+[ ] wind" : "5 calm  6 snowfall  7 blizzard  8 clear   [ ] turn the wind") + "\n" + ShortHelp + "     F3 weather rows" + ExtraHelpText() : ShortHelp);
             if (one.Dig) one.Dig.HideHud = !FullHelp;
         }
 

@@ -20,7 +20,7 @@ namespace GE.Survival.FireScene.EditorTools
     //   4 take a burning stick out (F) and walk 20 m with it as a torch until its flame dies     7 dusk and night at the campfire
     //   5 leave it to burn down to embers, then revive it with twigs     6 start over: the same lay at 8 m/s cross wind
     // Stills to reports/playtest/2026-12-12_fire2gate/, the clip frames of legs 1-2 to Logs/fire2gate_frames/ (every 3rd, 10 fps).
-    public static class Fire2PlayGate
+    public static partial class Fire2PlayGate
     {
         static string Dir = "../reports/playtest/2026-12-12_fire2gate/"; const string Frames = "Logs/fire2gate_frames/";
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, hooked; static int errors; static double t0; const double limitS = 4200;

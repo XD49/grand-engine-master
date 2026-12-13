@@ -89,7 +89,8 @@ namespace GE.Survival.FireScene
             var lh = Quaternion.Euler(0f, settings.lighthouseDeg, 0f) * Upwind;
             LighthouseAt = Camp + lh * settings.lighthouseM; LighthouseAt = new Vector3(LighthouseAt.x, g.SurfaceHeight(LighthouseAt.x, LighthouseAt.z), LighthouseAt.z);
             // the lighthouse: its own object (the L look's lighthouse stays off here)
-            if (look) look.Lighthouse = false;
+            if (look) { look.Lighthouse = false; look.KeysNeedAlt = true; }
+            one.DebugKeysNeedAlt = true; // NIGHT-1 play (Lead 12-13): 5 = the axe only, L = the lean-to ghost only; weather / wind / look test with Alt
             if (!House) House = new GameObject("Lighthouse (NIGHT-1)").AddComponent<NightLighthouse>(); else foreach (Transform c in House.transform) Destroy(c.gameObject);
             House.Build(LighthouseAt);
             if (body) { body.Warmth = 100f; body.Health = 100f; }
