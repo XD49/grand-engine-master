@@ -27,6 +27,8 @@ namespace GE.Survival.FireScene.EditorTools
         public static bool ProofOnly; // LOOK-D proof stills only (no clips, no cost table)
         [MenuItem("Survival/N1 snow proof stills")] public static void RunProof() { ProofOnly = true; Run(); }
         public static void RunProofAndQuit() { ProofOnly = true; RunAndQuit(); }
+        public static bool LampBOnly; // LAMP-B stills + the two cost lines only
+        public static void RunLampBAndQuit() { ProofOnly = true; LampBOnly = true; RunAndQuit(); }
         [MenuItem("Survival/N1 snow ladder")]
         public static void Run()
         {
@@ -125,6 +127,33 @@ namespace GE.Survival.FireScene.EditorTools
             if (ProofOnly)
             {
                 var steps = new (string name, WeatherKind k, float fall, float wind)[] { ("1_floor_snow", WeatherKind.Snowfall, 0.2f, 5f), ("3_front_peak", WeatherKind.Snowfall, 2f, 9f), ("5_worst_blizzard", WeatherKind.Blizzard, 10f, 20f) };
+                if (LampBOnly)
+                {
+                    var tbB = ToolBar.I; if (!tbB) { Log("FAIL no ToolBar"); yield break; }
+                    Big = true; tbB.SetLamp(true);
+                    foreach (int k3 in new[] { 0, 1 }) foreach (float pitch in new[] { 0f, 20f })
+                    {
+                        var st = steps[k3]; yield return Set(st.k, st.fall, st.wind, midnight); v.Camera.Pitch = pitch; yield return Frames(40);
+                        string n = $"lampB_step{(k3 == 0 ? 1 : 3)}_{(pitch > 1f ? "down20" : "level")}"; yield return Shot(n);
+                        var cm = v.Camera.Cam; var pp = v.Player.transform.position; var f = cm.transform.forward; f.y = 0f; f.Normalize(); string g = "";
+                        foreach (float dm in new[] { 4f, 8f, 12f }) { var q = pp + f * dm; if (FakeBounce.Hit(q + Vector3.up * 20f, Vector3.down, 60f, out var gh)) q = gh; var vp = cm.WorldToViewportPoint(q); g += $" g{dm:0}=({vp.x:0.000},{vp.y:0.000},{vp.z:0.0})"; }
+                        Log($"{n}: core {tbB.LampIntensityNow:0.0}, fill {tbB.Settings.spillIntensity}, throw {tbB.Settings.throwIntensity}, ground viewport{g}");
+                    }
+                    Big = false;
+                    // COST (Lead 12-13): mean frame ms over 240 frames, layer on vs off (editor play mode: relative numbers)
+                    IEnumerator Cost(string tag, System.Action<bool> setOn)
+                    {
+                        float[] ms = new float[2];
+                        for (int k = 0; k < 2; k++) { setOn(k == 1); yield return Frames(90); float sum = 0f; for (int i = 0; i < 240; i++) { yield return null; sum += Time.unscaledDeltaTime; } ms[k] = sum / 240f * 1000f; }
+                        setOn(true); Log($"COST {tag}: off {ms[0]:0.00} ms, on {ms[1]:0.00} ms, delta {ms[1] - ms[0]:+0.00;-0.00} ms, alive on {si.Alive}");
+                    }
+                    { var st = steps[1]; yield return Set(st.k, st.fall, st.wind, midnight); v.Camera.Pitch = 6f; yield return Frames(30); }
+                    yield return Cost("night ladder snow, lamp on, step 3", on => { si.StreaksOn = on; si.NearOn = on; si.BlowOn = on; });
+                    tbB.SetLamp(false);
+                    { var st = steps[1]; yield return Set(st.k, st.fall, st.wind, noon); }
+                    yield return Cost("day near + soft layers, step 3", on => { si.NearOn = on; });
+                    yield break;
+                }
                 // FLAKE strip (Lead 12-13): flakes x1.11 / 1.22 / 1.32 the ground (screen 0.80 / 0.88 / 0.95 on ground 0.72), day steps 1 and 3, big stills
                 { float keep = si.Settings.flakeOverGround; Big = true;
                   foreach (var u in new[] { 1.15f, 1.30f, 1.45f }) for (int k2 = 0; k2 < 2; k2++) { si.Settings.flakeOverGround = u; var st = steps[k2]; yield return Set(st.k, st.fall, st.wind, noon); string n = $"flake_{(int)(u * 100)}_step{(k2 == 0 ? 1 : 3)}"; yield return Shot(n); Log(AirTag() + $"{n}: ground {SnowIntensity.Luma(SnowIntensity.GroundSnow(si.Settings)):0.000} air {SnowIntensity.AirLuma:0.000}"); }

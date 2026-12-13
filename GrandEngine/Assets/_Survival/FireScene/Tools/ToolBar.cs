@@ -26,7 +26,7 @@ namespace GE.Survival.FireScene
 
         readonly HashSet<string> kit = new HashSet<string>(); bool kitSet;
         readonly Dictionary<string, int> setCounts = new Dictionary<string, int>();
-        WoodFireRig rig; OneRig one; NightScene night; Light lamp, spill; float shownAt = -99f, fullAt = -99f; string lastSig = ""; // shownAt, fullAt: Time.time
+        WoodFireRig rig; OneRig one; NightScene night; Light lamp, spill, throwL; float shownAt = -99f, fullAt = -99f; string lastSig = ""; // shownAt, fullAt: Time.time
         readonly Dictionary<string, Texture2D> icons = new Dictionary<string, Texture2D>(); Texture2D white;
         readonly List<string> visible = new List<string>();
 
@@ -44,7 +44,7 @@ namespace GE.Survival.FireScene
         {
             if (I == this) I = null;
             if (one && one.Dig) one.Dig.DigitKeysOff = false;
-            if (lamp) Destroy(lamp.gameObject); if (spill) Destroy(spill.gameObject);
+            if (lamp) Destroy(lamp.gameObject); if (spill) Destroy(spill.gameObject); if (throwL) Destroy(throwL.gameObject);
             foreach (var t in icons.Values) if (t) Destroy(t); if (white) Destroy(white);
         }
 
@@ -52,7 +52,7 @@ namespace GE.Survival.FireScene
         public void SetCount(string id, int n) { setCounts[id] = n; }
         public bool Has(string id) => kitSet ? kit.Contains(id) : night ? night.Has(id) : id != "matches" || (rig && rig.Matches > 0);
         public void Show() { shownAt = Time.time; } // game time: the gates step it, and a paused game keeps the bar
-        public void SetLamp(bool on) { LampOn = on; if (!on) { if (lamp) lamp.enabled = false; if (spill) spill.enabled = false; } }
+        public void SetLamp(bool on) { LampOn = on; if (!on) { if (lamp) lamp.enabled = false; if (spill) spill.enabled = false; if (throwL) throwL.enabled = false; } }
 
         // pick a slot (the keys and the gates): a dig tool goes to Dig2; a missing one says so
         public bool Select(string id)
@@ -122,8 +122,8 @@ namespace GE.Survival.FireScene
         {
             var s = Settings; var v = one ? one.Valley : null; var cam = v && v.Camera ? v.Camera.Cam : null; var p = v && v.Player ? v.Player.transform : null;
             GE.Survival.WeatherLook.SnowIntensity.LampBeam = LampOn && cam && p;
-            if (!LampOn || !cam || !p) { if (lamp) lamp.enabled = false; if (spill) spill.enabled = false; return; }
-            if (!lamp) lamp = MakeSpot("Head light"); if (!spill) spill = MakeSpot("Head light spill");
+            if (!LampOn || !cam || !p) { if (lamp) lamp.enabled = false; if (spill) spill.enabled = false; if (throwL) throwL.enabled = false; return; }
+            if (!lamp) lamp = MakeSpot("Head light"); if (!spill) spill = MakeSpot("Head light spill"); if (!throwL) throwL = MakeSpot("Head light throw");
             var fwd = p.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 1e-4f ? fwd.normalized : Vector3.forward;
             var head = p.position + Vector3.up * s.headUpM + fwd * s.headForwardM;
             // the crosshair's point (or far out along the look), turned toward from the head, inside the head's turn
@@ -135,6 +135,9 @@ namespace GE.Survival.FireScene
             float pitch = Mathf.Clamp(-Mathf.Asin(Mathf.Clamp(local.y, -1f, 1f)) * Mathf.Rad2Deg, -s.pitchUpMax, s.pitchDownMax);
             var rot = body * Quaternion.Euler(pitch, yaw, 0f);
             lamp.transform.SetPositionAndRotation(head, rot); spill.transform.SetPositionAndRotation(head, rot);
+            // LAMP-B (Lead 12-13): a narrow long throw straight at the aimed point (not capped): the far ground and the snags where you look
+            throwL.transform.SetPositionAndRotation(head, Quaternion.LookRotation((aimAt - head).sqrMagnitude > 1e-4f ? (aimAt - head).normalized : rot * Vector3.forward));
+            throwL.enabled = s.throwIntensity > 0f; throwL.color = s.lampColour; throwL.range = s.throwRange; throwL.spotAngle = s.throwAngle; throwL.innerSpotAngle = s.throwAngle * s.throwInner; throwL.intensity = s.throwIntensity;
             // the near cap: the nearest thing in the cone sets it (intensity / distance squared = lampCapE there), so no pool burns white
             float near = s.lampRange; var fT = lamp.transform; float off = Mathf.Tan(s.lampAngle * 0.45f * Mathf.Deg2Rad);
             foreach (var d in new[] { fT.forward, (fT.forward + fT.right * off).normalized, (fT.forward - fT.right * off).normalized, (fT.forward + fT.up * off).normalized, (fT.forward - fT.up * off).normalized })
