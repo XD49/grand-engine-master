@@ -18,3 +18,5 @@ Director, Mon 14 Dec 2026 ~02:30, after the Minecraft terrain study (artifact "M
 **Lead's technical notes given:** floating origin (moving zero point) + chunks so size is a number; height surface, no 3D block world; designer curves over noise; temperature from height.
 
 **Still open:** which real biome he picks for the start; whether the first cliffs need the heat upgrade; the terrain plan itself needs his yes before anything is built. Related: [[next-mechanic-ideas-12-14]], [[foundation-terrain-decisions]], [[map-procedural-ground-handmade-places]], [[director-never-seen-snow]].
+
+**DECIDED 12-14 ~03:00:** the start biome is "a burned northern river valley" (winter taiga valley floor; burned forest = the dead trees; ice fog; frozen river + cut-off ponds). Altitude order above it: thinner forest, tree line, tundra (no wood), scree and cliffs, permanent ice. Hanging valleys / cirques / plateaus = the rarer safe pockets. Art briefed with REF-2 photo board: ArtSource/Board/Reference/start_valley_v01.html. Lead still owes the starter terrain plan for his yes.
