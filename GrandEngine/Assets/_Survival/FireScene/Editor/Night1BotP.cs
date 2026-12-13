@@ -300,8 +300,9 @@ namespace GE.Survival.FireScene.EditorTools
         static IEnumerator CarryPole(WoodPiece pole)
         {
             var r = R; pAct = "taking the pole"; yield return FetchPiece(pole);
-            if (!pole.Held) { Missed(pole); Log($"BOT P | the pole was not taken: \"{r.LastSay}\""); yield break; }
+            if (!pole.Held && r.Dragged != pole) { Missed(pole); Log($"BOT P | the pole was not taken: \"{r.LastSay}\""); yield break; }
             pAct = "carrying the pole home"; yield return Walk(StandAt(r, pCut, 1.0f), 0.4f, 60f); yield return AimAt(pCut, 0.8f);
+            if (r.Dragged == pole) { yield return Tap(Key.F); yield return PTicks(4); }
             for (int g = 0; g < 4 && r.Hands.Count > 0; g++) { yield return Tap(Key.Q); yield return PTicks(4); }
             Log($"BOT P | {O.Clock.Face} the pole home: {Vector2.Distance(Xz(pole.Mid), Xz(pCamp)):0.0} m from the fire, its near end {Mathf.Min(Vector2.Distance(Xz(pole.A), Xz(pCamp)), Vector2.Distance(Xz(pole.B), Xz(pCamp))):0.0} m");
         }
