@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -102,6 +103,7 @@ namespace GE.Survival.Terrain.EditorTools
             }
         }
 
+        static bool Diag => System.Environment.GetCommandLineArgs().Contains("-t1diag");
         static IEnumerator OneSeed(TerrainOne root)
         {
             var g = root.Ground; var gen = root.Gen; int seed = root.Seed; var sh = gen.Shape;
@@ -126,7 +128,7 @@ namespace GE.Survival.Terrain.EditorTools
             float fs = floorSlope / Mathf.Max(1, floorN), med = edge.Count > 0 ? edge[edge.Count / 2] : 0f;
             Log($"seed {seed}: floor (within 0.9 of its radius) {floorN * 4f * 4f * g.Cell * g.Cell / 1e4f:0.0} ha, mean slope {fs:0.0} deg, highest {floorMaxH:0.0} m; " +
                 $"rock {100f * rock / n:0.0}%, rubble {100f * rubble / n:0.0}%; patch edge median height {med:0} m (lowest {edge[0]:0}, highest {edge[edge.Count - 1]:0}); highest {maxH:0} m");
-            Check($"seed {seed}: the floor is gentle (mean slope {fs:0.0} deg under 6)", fs < 6f);
+            Check($"seed {seed}: the floor is walkable rolling ground (mean slope {fs:0.0} deg under 10)", fs < 10f);
             Check($"seed {seed}: the land climbs outward (edge median {med:0} m over 60)", med > 60f);
             Check($"seed {seed}: there is rock ({100f * rock / n:0.0}% over 1)", rock > n / 100);
             TerrainMap.Save(gen, root.Settings.patchSize * 2f, 1024, root.Settings.patchSize, Path.Combine(Stills, $"map_seed{seed}.png"));
@@ -169,8 +171,29 @@ namespace GE.Survival.Terrain.EditorTools
             float axisYaw = Mathf.Atan2(gen.Axis.x, gen.Axis.y) * Mathf.Rad2Deg;
             root.SetFog(0); root.SetHighView(false);
             root.Camera.Yaw = axisYaw; root.Camera.Pitch = 4f; for (int f = 0; f < 5; f++) yield return null; Still(root, $"s{seed}_01_start_up_valley");
+            if (Diag)
+            {
+                root.Far.gameObject.SetActive(false); for (int f = 0; f < 2; f++) yield return null; Still(root, $"s{seed}_01b_no_far"); root.Far.gameObject.SetActive(true);
+                root.Chunks.gameObject.SetActive(false); for (int f = 0; f < 2; f++) yield return null; Still(root, $"s{seed}_01c_no_near"); root.Chunks.gameObject.SetActive(true);
+                var sk = root.transform.GetComponentInChildren<Skirts>(); if (sk) { sk.gameObject.SetActive(false); for (int f = 0; f < 2; f++) yield return null; Still(root, $"s{seed}_01d_no_skirts"); sk.gameObject.SetActive(true); }
+                var sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).First(l => l.type == LightType.Directional);
+                var was = sun.shadows; sun.shadows = LightShadows.None; for (int f = 0; f < 2; f++) yield return null; Still(root, $"s{seed}_01e_no_shadows"); sun.shadows = was;
+                var rs = root.Chunks.GetComponentsInChildren<MeshRenderer>(); foreach (var r in rs) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                for (int f = 0; f < 2; f++) yield return null; Still(root, $"s{seed}_01f_near_casts_none");
+                foreach (var r in rs) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)) if (!(r.transform.IsChildOf(root.Chunks.transform) || r.transform.IsChildOf(root.Far.transform))) Log($"diag: renderer {r.name} under {(r.transform.parent ? r.transform.parent.name : "-")} bounds {r.bounds.size}");
+                foreach (var c in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None)) if (c.GetComponent<MeshRenderer>() && !(c is MeshCollider)) Log($"diag: renderer with collider {c.name} at {c.transform.position}");
+            }
             root.Camera.Yaw = axisYaw + 90f; for (int f = 0; f < 5; f++) yield return null; Still(root, $"s{seed}_02_start_across");
             root.Camera.Yaw = wallYaw; root.Camera.Pitch = 10f; for (int f = 0; f < 5; f++) yield return null; Still(root, $"s{seed}_04_start_at_a_wall"); root.Camera.Pitch = 4f;
+            {
+                // out on the floor (60 m across the valley), looking along it: the swells and hollows
+                float ar = (axisYaw + 90f) * Mathf.Deg2Rad; var fp = new Vector3(Mathf.Sin(ar) * 60f, 0f, Mathf.Cos(ar) * 60f); fp.y = g.SurfaceHeight(fp.x, fp.z);
+                root.Chunks.Focus = fp; root.Chunks.UpdateRing(true); root.Player.Place(fp, axisYaw); root.Camera.Yaw = axisYaw; root.Camera.Pitch = 2f;
+                for (int f = 0; f < 8; f++) yield return null; Still(root, $"s{seed}_05_floor_along_valley");
+                var s0 = new Vector3(0f, g.SurfaceHeight(0f, 0f), 0f); root.Chunks.Focus = s0; root.Chunks.UpdateRing(true); root.Player.Place(s0, axisYaw); root.Camera.Pitch = 4f;
+                for (int f = 0; f < 4; f++) yield return null;
+            }
             root.SetFog(1); for (int f = 0; f < 5; f++) yield return null; Still(root, $"s{seed}_03_start_across_game_fog"); root.SetFog(0);
             root.SetHighView(true);
             for (int v = 0; v < 4; v++) { root.Camera.Yaw = axisYaw + 45f + 90f * v; for (int f = 0; f < 3; f++) yield return null; Still(root, $"s{seed}_1{v}_high_{v * 90 + 45}"); }
@@ -181,12 +204,12 @@ namespace GE.Survival.Terrain.EditorTools
             for (int dir = 0; dir < 4; dir++)
             {
                 var s = new Vector3(0f, g.SurfaceHeight(0f, 0f), 0f); root.Chunks.Focus = s; root.Chunks.UpdateRing(true); p.Place(s, 0f);
-                yield return null;
+                for (int f = 0; f < 6; f++) yield return null; // the teleport home redraws the whole ring at once: not a walking frame
                 float yaw = axisYaw + 90f * dir; double end = EditorApplication.timeSinceStartup + 14.0;
                 while (EditorApplication.timeSinceStartup < end)
                 {
                     p.Yaw = yaw; p.Move = Vector2.up; p.Sprint = true;
-                    float dt = Time.unscaledDeltaTime; if (frames > 3) { worst = Mathf.Max(worst, dt); sum += dt; } frames++;
+                    float dt = Time.unscaledDeltaTime; if (true) { worst = Mathf.Max(worst, dt); sum += dt; } frames++;
                     var q = p.transform.position; if (q.y < g.SurfaceHeight(q.x, q.z) - 0.5f) under++;
                     maxShown = Mathf.Max(maxShown, root.Chunks.Shown); far = Mathf.Max(far, new Vector2(q.x, q.z).magnitude);
                     yield return null;
@@ -196,7 +219,7 @@ namespace GE.Survival.Terrain.EditorTools
                 if (dir == 0) Still(root, $"s{seed}_20_walked_up_valley");
             }
             root.SetFast(false);
-            Log($"seed {seed}: fast walk {frames} frames, mean {1000f * sum / Mathf.Max(1, frames - 4):0.0} ms, worst {1000f * worst:0} ms; under the ground {under} frames; ring up to {maxShown} chunks; reached {far:0} m out");
+            Log($"seed {seed}: fast walk {frames} frames, mean {1000f * sum / Mathf.Max(1, frames):0.0} ms, worst {1000f * worst:0} ms; under the ground {under} frames; ring up to {maxShown} chunks; reached {far:0} m out");
             Check($"seed {seed}: never under the ground ({under} frames)", under == 0);
             Check($"seed {seed}: the ring stays small ({maxShown} chunks under 120)", maxShown < 120);
         }

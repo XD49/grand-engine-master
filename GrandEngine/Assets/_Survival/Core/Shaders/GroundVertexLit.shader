@@ -17,6 +17,7 @@ Shader "GE/Survival/GroundVertexLit"
         _PackedGloss ("LEVEL-PACK2: packed snow sheen (sun highlight strength)", Float) = 0.22
         _PackedNear ("LEVEL-PACK2: packed look full out to this distance, m", Float) = 14
         _PackedFar ("LEVEL-PACK2: packed look gone at this distance (far scoured crust stays plain snow), m", Float) = 40
+        _NoShadows ("1 = take no sun shadows (TERRAIN-1 far land: the near ground's edge cast thin lines up it)", Float) = 0
         _BareShadeFloor ("Bare ground in shade: at least this share of the light on flat open ground", Float) = 0.6
         _LipLight ("SNOW-EDGE: a convex lip this much brighter at full bend (snow on an edge catches light)", Float) = 0.15
         _FootDark ("SNOW-EDGE: a concave foot this much darker at full bend (a soft hollow, not a black line)", Float) = 0.22
@@ -43,6 +44,7 @@ Shader "GE/Survival/GroundVertexLit"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
+            float _NoShadows;
                 half4 _Tint; half4 _SnowColor; half4 _PackedTint; float _PackedGloss; float _PackedNear; float _PackedFar; float _EdgeNoise; float _EdgeScale; float _EdgeSoft; float _BareShadeFloor; float _LipLight; float _FootDark; float _BendFull; float _WallWrap;
             CBUFFER_END
             half4 _GE_WxPk; // the BAND fix: x = share of the packed tint kept by day (0 = none, 1 = all), y = day feather of the packed edge 0..1
@@ -102,7 +104,7 @@ Shader "GE/Survival/GroundVertexLit"
                 // SNOW-EDGE: snow (not bare ground) wraps the sun a little, so a dug wall turned from it shades as a gradient, not flat grey
                 half snowK = 1 - bare; half wrap = _WallWrap * snowK;
                 half ndl = saturate((dot(n, l.direction) + wrap) / (1 + wrap));
-                half3 lit = l.color * ndl * l.shadowAttenuation + SampleSH(n);
+                half3 lit = l.color * ndl * lerp(l.shadowAttenuation, 1, _NoShadows) + SampleSH(n);
             #if defined(_ADDITIONAL_LIGHTS) || defined(_CLUSTER_LIGHT_LOOP)
                 InputData inputData = (InputData)0; inputData.positionWS = i.positionWS;
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);

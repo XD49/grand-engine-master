@@ -63,7 +63,7 @@ namespace GE.Survival.Terrain.Tests
                     if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) > 480f) outer.Add(g.Height(x, z));
                 }
                 outer.Sort();
-                Assert.Less(floor / fn, 6f, $"seed {seed}: floor mean slope");
+                Assert.Less(floor / fn, 10f, $"seed {seed}: floor mean slope");
                 Assert.Greater(outer[outer.Count / 2], 60f, $"seed {seed}: the patch's edge stands above the floor");
                 Assert.Greater(outer[outer.Count / 10], 15f, $"seed {seed}: even the low tenth of the edge has climbed");
             }

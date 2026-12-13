@@ -119,8 +119,8 @@ namespace GE.Survival.Terrain
             float inner = Mathf.Min(d / R, 1f);
             float bowl = s.bowlDepth * inner * inner;
             // the floor: gentle rolls 1-3 m with low soft steps, none right at the start
-            float rn = Clamp01(Noise.Fbm(Seed + 21, x, z, 1f / Mathf.Max(1f, s.rollSize), 3) * 0.5f + 0.5f) * s.rollHeight;
-            float rolls = Terrace(rn, Mathf.Max(0.5f, s.rollHeight * 0.45f), 2.5f, 0.35f) * Smooth(0f, 0.35f * R, d);
+            // swells and hollows: the noise is centred on half the roll height, so the floor goes both up and down around it
+            float rolls = s.rollHeight * Clamp01(Noise.Fbm(Seed + 21, x, z, 1f / Mathf.Max(1f, s.rollSize), 3) * 0.75f + 0.5f) * Smooth(0f, 0.35f * R, d);
 
             float rate = Lerp(1f, s.rampGentle, gentle);
             float beyond = Mathf.Max(0f, d - R) / Mathf.Max(1f, s.climbRange) * rate;

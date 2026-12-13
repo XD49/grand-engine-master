@@ -98,6 +98,7 @@ namespace GE.Survival.Terrain
             RingMs = (Time.realtimeSinceStartup - t0) * 1000f;
             Far = new GameObject("Far land").AddComponent<FarLand>(); Far.transform.SetParent(worldRoot, false);
             Far.Build(Gen, settings.patchSize, settings.farRadius, judge, body.groundMaterial, Chunks);
+            var sk = new GameObject("Ring skirts").AddComponent<Skirts>(); sk.transform.SetParent(worldRoot, false); sk.Build(Chunks, judge, body.groundMaterial);
             EdgeWalls();
             Player.Ground = Ground;
             float axisYaw = Mathf.Atan2(Gen.Axis.x, Gen.Axis.y) * Mathf.Rad2Deg; // look up the valley

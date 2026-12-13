@@ -32,8 +32,8 @@ namespace GE.Survival.Terrain
         [Tooltip("How far the floor's edge wanders in and out, m")] public float floorWobble = 45f;
         [Tooltip("How uneven the floor's outline is (bays and points), share of its width")] [Range(0f, 0.6f)] public float floorOutline = 0.3f;
         [Tooltip("The start sits this far below the floor's edge, m (the bowl)")] public float bowlDepth = 3f;
-        [Tooltip("Height of the gentle rolls on the floor, m")] public float rollHeight = 2.4f;
-        [Tooltip("Size of one roll, m")] public float rollSize = 55f;
+        [Tooltip("Floor swells and hollows: height from the lowest hollow to the highest swell, m (none right at the start)")] public float rollHeight = 6f;
+        [Tooltip("Floor swells and hollows: spacing, m (smaller ones of half and a quarter come with them)")] public float rollSize = 45f;
 
         [Header("The climb out (walls)")]
         [Tooltip("Height gained over the climb range, m")] public float climbHeight = 260f;

@@ -38,12 +38,12 @@ namespace GE.Survival.Terrain
                 var t = tiles[k]; t.n = Mathf.RoundToInt(t.size / t.cell); int w = t.n + 3; t.h = new float[w * w];
                 for (int j = 0; j < w; j++) for (int i = 0; i < w; i++) t.h[j * w + i] = g.Height(t.o.x + (i - 1) * t.cell, t.o.y + (j - 1) * t.cell);
             });
-            var block = new MaterialPropertyBlock(); if (look != null) block.SetColor("_SnowColor", look.snow);
+            var block = new MaterialPropertyBlock(); block.SetFloat("_NoShadows", 1f); if (look != null) block.SetColor("_SnowColor", look.snow);
             foreach (var t in tiles)
             {
                 var go = new GameObject(t.inner ? "Far in" : "Far out"); go.transform.SetParent(transform, false);
                 var mf = go.AddComponent<MeshFilter>(); var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.SetPropertyBlock(block);
-                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false; // the near ground's edge cast thin dark lines up the far walls
                 t.mesh = new Mesh { name = go.name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; mf.sharedMesh = t.mesh;
                 Fill(t, look);
             }
@@ -54,16 +54,27 @@ namespace GE.Survival.Terrain
 
         void Fill(Tile t, LookSettings look)
         {
-            int w = t.n + 1, hw = t.n + 3, nv = w * w; float drop = t.inner ? InnerDrop : OuterDrop;
+            int w = t.n + 1, hw = t.n + 3, ng = w * w, nv = ng + 8 * w; float drop = t.inner ? InnerDrop : OuterDrop;
             var vs = new Vector3[nv]; var ns = new Vector3[nv]; var cs = new Color[nv]; var uv = new Vector2[nv];
+            for (int k = 0; k < nv; k++) uv[k] = new Vector2(0f, 1f); // the same shader path as the near ground (bare ground, no snow), so both shade alike
             for (int j = 0; j < w; j++) for (int i = 0; i < w; i++)
             {
                 int v = j * w + i, k = (j + 1) * hw + (i + 1);
                 float l = t.h[k - 1], r = t.h[k + 1], b = t.h[k - hw], f = t.h[k + hw];
-                vs[v] = new Vector3(t.o.x + i * t.cell, t.h[k] - drop, t.o.y + j * t.cell);
+                // on a steep wall the coarse surface can stand above the fine one by about half a cell's rise: drop it by that too
+                float steep = t.inner ? Mathf.Min(8f, 0.5f * Mathf.Sqrt((r - l) * (r - l) + (f - b) * (f - b)) * 0.5f) : 0f;
+                vs[v] = new Vector3(t.o.x + i * t.cell, t.h[k] - drop - steep, t.o.y + j * t.cell);
                 var nn = new Vector3(l - r, 2f * t.cell, b - f).normalized; ns[v] = nn;
                 float deg = Mathf.Acos(Mathf.Clamp01(nn.y)) * Mathf.Rad2Deg;
                 cs[v] = look != null ? GroundChunks.ToLinear(Blend(look, deg)) : Color.grey;
+            }
+            // a skirt round the tile: each edge vertex again, lower, so no crack shows where tiles of different cells meet
+            float sd = t.cell * 2.5f; int sv = ng;
+            for (int e = 0; e < 4; e++) for (int k = 0; k < w; k++)
+            {
+                int gv = e == 0 ? k : e == 1 ? (w - 1) * w + k : e == 2 ? k * w : k * w + w - 1;
+                vs[sv] = vs[gv]; ns[sv] = ns[gv]; cs[sv] = cs[gv]; uv[sv] = uv[gv]; sv++;
+                vs[sv] = vs[gv] - new Vector3(0f, sd, 0f); ns[sv] = ns[gv]; cs[sv] = cs[gv]; uv[sv] = uv[gv]; sv++;
             }
             t.mesh.Clear(); t.mesh.SetVertices(vs); t.mesh.SetNormals(ns); t.mesh.SetColors(cs); t.mesh.SetUVs(0, uv);
             t.mesh.SetTriangles(Triangles(t), 0, false); t.mesh.RecalculateBounds();
@@ -86,6 +97,19 @@ namespace GE.Survival.Terrain
                 if (t.inner && Inside(t.o.x + (i + 0.5f) * t.cell, t.o.y + (j + 0.5f) * t.cell, t.cell)) continue;
                 int a = j * w + i;
                 tris.Add(a); tris.Add(a + w); tris.Add(a + 1); tris.Add(a + 1); tris.Add(a + w); tris.Add(a + w + 1);
+            }
+            int ng = w * w;
+            for (int e = 0; e < 4; e++) for (int k = 0; k < w - 1; k++)
+            {
+                if (t.inner)
+                {
+                    // no skirt where the edge runs inside the drawn ring (it would hang under the near ground for nothing)
+                    float ex = e == 3 ? t.o.x + t.size : e == 2 ? t.o.x : t.o.x + (k + 0.5f) * t.cell, ez = e == 1 ? t.o.y + t.size : e == 0 ? t.o.y : t.o.y + (k + 0.5f) * t.cell;
+                    if (Inside(ex, ez, t.cell)) continue;
+                }
+                int a = ng + e * 2 * w + 2 * k;
+                tris.Add(a); tris.Add(a + 1); tris.Add(a + 2); tris.Add(a + 2); tris.Add(a + 1); tris.Add(a + 3);
+                tris.Add(a); tris.Add(a + 2); tris.Add(a + 1); tris.Add(a + 2); tris.Add(a + 3); tris.Add(a + 1);
             }
             return tris.ToArray();
         }

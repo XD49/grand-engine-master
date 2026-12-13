@@ -26,8 +26,8 @@ MonoBehaviour:
     floorWobble: 45
     floorOutline: 0.3
     bowlDepth: 3
-    rollHeight: 2.4
-    rollSize: 55
+    rollHeight: 6
+    rollSize: 45
     climbHeight: 260
     climbVariety: 0.45
     climbRange: 900
