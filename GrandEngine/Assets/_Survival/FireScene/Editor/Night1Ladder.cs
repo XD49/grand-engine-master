@@ -142,6 +142,10 @@ namespace GE.Survival.FireScene.EditorTools
                 if (tb) { var bn = si.Settings.bodyFogNight; Big = true; tb.SetLamp(true);
                   foreach (int k2 in new[] { 0, 2 }) for (int on2 = 0; on2 < 2; on2++) { si.Settings.bodyFogNight = on2 == 1 ? bn : Vector2.zero; var st = steps[k2]; yield return Set(st.k, st.fall, st.wind, midnight); yield return Frames(30); string n = $"bodyfog_night_{(on2 == 1 ? "after" : "before")}_step{(k2 == 0 ? 1 : 5)}"; yield return Shot(n); Log(AirTag() + $"{n}: fog {RenderSettings.fogMode} d {RenderSettings.fogDensity:0.000}, haze {si.HazeAlpha:0.000}, intensity {si.Value:0.00}"); }
                   si.Settings.bodyFogNight = bn; Big = false; }
+                // HEAD LIGHT pass 4 (Lead 12-13): fill 8 / 16 / 32 (uncapped), night steps 1 and 3, level and 20 deg down, 1080p
+                if (tb) { var tbs = tb.Settings; float keepF = tbs.spillIntensity; Big = true; tb.SetLamp(true);
+                  foreach (var fI in new[] { 8f, 16f, 32f }) foreach (int k3 in new[] { 0, 1 }) foreach (float pitch in new[] { 0f, 20f }) { tbs.spillIntensity = fI; var st = steps[k3]; yield return Set(st.k, st.fall, st.wind, midnight); v.Camera.Pitch = pitch; yield return Frames(40); string n = $"lamp_fill{(int)fI}_step{(k3 == 0 ? 1 : 3)}_{(pitch > 1f ? "down20" : "level")}"; yield return Shot(n); Log($"{n}: core {tb.LampIntensityNow:0.0}, fill {fI}, beam-only ladder {SnowIntensity.LampBeam}, ladder alive {si.Alive}"); }
+                  tbs.spillIntensity = keepF; v.Camera.Pitch = 6f; Big = false; }
                 if (tb) tb.SetLamp(false);
                 // by the fire: 2.5 m upwind of the camp, looking at it
                 yield return Set(WeatherKind.Snowfall, 1f, 7f, midnight); o.Move.Place(ns.Camp + ns.Upwind * 2.5f, yawF); v.Camera.Yaw = yawF; v.Camera.Pitch = 8f; yield return Frames(60); yield return Shot("proof_night_by_the_fire"); Big = true; yield return Shot("proof_night_by_the_fire_big"); Big = false; Log(AirTag() + State("proof_night_by_the_fire"));

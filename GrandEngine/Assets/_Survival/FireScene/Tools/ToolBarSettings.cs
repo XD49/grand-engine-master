@@ -24,6 +24,7 @@ namespace GE.Survival.FireScene
         [Tooltip("The cap counts nothing nearer than this, m: the ground just ahead set it and left the beam at 2 of 900 under the approved night")] public float lampCapFromM = 5f;
         [Tooltip("... nor nearer than this share of the aim distance (aimed 8 m out, the pool there is what is capped)")] [Range(0f, 1f)] public float lampCapAimShare = 0.8f;
         [Tooltip("The wide faint spill around the beam, its share of the beam's light")] [Range(0f, 1f)] public float spillShare = 0.12f;
+        [Tooltip("The wide fill's own intensity, NOT capped (0 = spillShare of the capped beam). Under the approved night: ground to ~8 m, snags inside ~60 deg as dim shapes")] public float spillIntensity = 16f;
         public float spillAngle = 70f, spillRange = 12f; // 110 lit the hood and the pack from the head (a white blob looking down)
         public Color lampColour = new Color(1f, 0.95f, 0.86f);
         [Tooltip("The lamp on the head: this high over the feet, this far ahead of the face (ahead of the hood so the hood rim does not flare)")] public float headUpM = 1.66f, headForwardM = 0.38f; // 0.24 sat inside the hood's reach
