@@ -144,3 +144,4 @@
 - [Batch compile before windowed](batch-compile-before-windowed.md) — 12-13: no windowed Unity run before a batch -quit compile shows 0 error CS
 - [Bots check bugs only](bots-check-bugs-only.md) — 12-13 director: bots prove no bugs; balance is his; once or twice, no balance reruns
 - [Cold zero rule](cold-zero-rule.md) — 12-13: feels-like 0 = balance, minus drains, plus refills; mild first day, 2 min at -8, night colder
+- [Fast iteration when he is free](fast-iteration-when-he-is-free.md) — 12-13: tweaks back in minutes while he plays; heavy checks only while he is away
