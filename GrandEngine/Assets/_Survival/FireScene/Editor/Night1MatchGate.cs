@@ -67,9 +67,10 @@ namespace GE.Survival.FireScene.EditorTools
             if (!grab) { grab = r.gameObject.AddComponent<WoodGateGrabber>(); grab.OnEnd = EndOfFrame; }
             var cb = r.GetComponent<ColdBody>(); if (cb) cb.Hold = true;
             yield return Ticks(10);
+            Check("Night1 starts with no match (NIGHT1-FIX-2)", r.Matches == 0 && ns.settings.startMatches == 0);
+            r.Matches = 1; // the match itself stays in the game: tested here as if the setting gave one (the asset is not touched)
             int m0 = r.Matches;
-            Log($"night1 match: start {O.Clock.Face}, wind {r.WindMs:0.0} m/s, matches {m0}, camp {ns.Camp}, deadfall trees {ns.Fall.Trees.Count}");
-            Check("the Night1 start kit has exactly one match", m0 == 1);
+            Log($"night1 match: start {O.Clock.Face}, wind {r.WindMs:0.0} m/s, matches {m0} (given by the gate), camp {ns.Camp}, deadfall trees {ns.Fall.Trees.Count}");
 
             // the spot: 4 m to the side of the camp (across the wind), untouched snow, out of the camp fire's reach
             var side = Vector3.Cross(Vector3.up, ns.Upwind).normalized; var spot = ns.Camp + side * 4f; spot.y = r.RestY(spot, spot, 0.005f, null) - 0.005f;

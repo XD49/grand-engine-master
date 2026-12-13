@@ -39,7 +39,7 @@ namespace GE.Survival.FireScene.EditorTools
         static string CarryOf(WoodFireRig r, WoodPiece p)
         {
             int c = ArmfulSettings.Live.CostOf(p); float kg = ArmfulSettings.KgOf(p);
-            return c > 0 ? $"armful (cost {c})" : kg > r.handsMaxKg ? "dragged" : "alone in empty arms";
+            return c > 0 ? $"armful (cost {c})" : r.DragOnly(p) ? "dragged" : "alone in empty arms";
         }
         static IEnumerator ChopUntil(WoodAxe axe, System.Func<bool> done, System.Func<Vector3> aim, int budget, System.Action<int> took)
         {
@@ -111,7 +111,7 @@ namespace GE.Survival.FireScene.EditorTools
             Check("an armful of 6 or more light pieces in one go", r.Hands.Count >= 6);
             Check("the load counts by kind", r.ArmLoad == sticks * A.stickCost + twigs * A.twigCost);
             // a snag length that goes alone: refused onto the armful, with the reason said
-            WoodPiece heavy = null; foreach (var p in r.W.Pieces) if (p.Id > maxId && !p.Held && ArmfulSettings.Live.CostOf(p) == 0 && ArmfulSettings.KgOf(p) <= r.handsMaxKg) { heavy = p; break; }
+            WoodPiece heavy = null; foreach (var p in r.W.Pieces) if (p.Id > maxId && !p.Held && ArmfulSettings.Live.CostOf(p) == 0 && !r.DragOnly(p)) { heavy = p; break; }
             if (heavy != null)
             {
                 yield return Walk(heavy.Mid + (Body.position - heavy.Mid).normalized * 1.2f, 0.3f, 40f); yield return AimAt(heavy.Mid, 1.2f);

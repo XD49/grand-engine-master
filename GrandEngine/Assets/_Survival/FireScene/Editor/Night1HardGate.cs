@@ -109,7 +109,7 @@ namespace GE.Survival.FireScene.EditorTools
                 ("behind a lean-to wall, no fire (14 m)", ns.Camp - side * 14f, true, 0.9f),
                 ("open, 25 m out", ns.Camp + up * 25f - side * 4f, false, 0f),
             };
-            float zeroErr = 0f, hudErr = 0f;
+            float zeroErr = 0f, hudErr = 0f, hudWait = 99f;
             var table = new StringBuilder("BREATH TABLE (s to empty from 100; '+x/s' = filling)\n");
             foreach (var pl in places)
             {
@@ -139,7 +139,7 @@ namespace GE.Survival.FireScene.EditorTools
                         yield return null;
                     }
                     // the HUD's average runs on real time (the gate runs faster than real): stand on until 3.5 real s have passed, then compare
-                    if (mode == "stand") { while (Time.unscaledTime - real0 < 3.5f) { cb.Warmth = 60f; w.Move = Vector2.zero; yield return null; } hudErr = Mathf.Max(hudErr, Mathf.Abs(sn.ShownFeltC - cb.FeltNow)); }
+                    if (mode == "stand") { float wall0 = Time.realtimeSinceStartup; while (Time.unscaledTime - real0 < 3.5f && Time.realtimeSinceStartup - wall0 < 15f) { cb.Warmth = 60f; w.Move = Vector2.zero; yield return null; } hudWait = Mathf.Min(hudWait, Time.unscaledTime - real0); hudErr = Mathf.Max(hudErr, Mathf.Abs(sn.ShownFeltC - cb.FeltNow)); }
                     w.Move = Vector2.zero; w.Sprint = false;
                     float r = n > 0 ? sum / n : 0f; string cell = r < -1e-3f ? $"{100f / -r,5:0} s" : $"+{r:0.0}/s";
                     table.Append($" | {mode} {cell} (felt {feltSum / Mathf.Max(1, n):0.0}, fire +{heat / Mathf.Max(1, n):0}, keep {keep / Mathf.Max(1, n):0.00}, shelter {shel / Mathf.Max(1, n):0.00})");
@@ -149,7 +149,7 @@ namespace GE.Survival.FireScene.EditorTools
             }
             Log(table.ToString());
             HCheck($"COLD-ZERO-1: the bar moves by zeroK x felt alone, standing, walking and running (largest gap {zeroErr:0.0000}/s)", cb.Cold.zeroRule && zeroErr < 0.001f);
-            Log($"HUD the shown felt (a 3 s average) vs the bar's felt, standing still 3.5 real s in: largest gap {hudErr:0.00} C");
+            Log($"HUD the shown felt (a 3 s average) vs the bar's felt, standing still {Mathf.Min(hudWait, 3.5f):0.0} of 3.5 HUD-clock s in (capped at 15 wall s): largest gap {hudErr:0.00} C");
 
             // (3) the trips, from the fire, warmth 100
             foreach (var (name, far, run, pause) in new[] { ("stick run 8 m (walk, 4 s to pick)", 8f, false, 4f), ("forest and back, walking (8 s to gather)", 42f, false, 8f), ("forest and back, running (8 s to gather)", 42f, true, 8f) })
@@ -167,20 +167,22 @@ namespace GE.Survival.FireScene.EditorTools
                 Log($"TRIP {name}: {(died ? "DIED" : "back")} after {Time.time - t0s:0} s; warmth lowest {lowest:0}, now {cb.Warmth:0}, health {cb.Health:0}");
             }
 
-            // (4) the dusk shadow: a torch in the hand at dusk, camera turned two ways
+            // (4) the dusk shadow: by the fire at dusk (no torch in the hand since NIGHT1-FIX-2), camera turned two ways
             yield return Fresh(ns);
             var ds = o.DaySettings.clock; o.Clock.Set(DayClock.DayS(ds) - 20f); yield return Frames(30);
             o.Move.Place(OnGround(ns.Camp - up * 1.5f), 0f); yield return Frames(10);
-            var torch = ns.Torch; bool took = torch != null && rig.CanTake(torch, out _); if (took) { torch.Held = true; rig.Hands.Add(torch); } yield return Frames(30);
+            // NIGHT1-FIX-2: burning wood stays in the camp, so no torch in the hand: the dusk shadows are read standing by the fire
+            var torch = ns.Torch; bool took = torch != null && torch.AnyHot && rig.CanTake(torch, out _); yield return Frames(30);
+            HCheck("NIGHT1-FIX-2: the burning torch stick cannot be taken", torch == null || !torch.AnyHot || !took);
             var sunL = RenderSettings.sun; var shadowsLog = new StringBuilder();
             foreach (float yaw in new[] { 0f, 120f })
             {
                 o.Valley.Camera.Yaw = yaw; yield return Frames(20);
                 var lamps = new StringBuilder(); foreach (var l in Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) if (l.enabled && l.shadows != LightShadows.None && l.intensity > 0.01f) lamps.Append($"{l.name} ({l.type}, {Flat(l.transform.position - w.transform.position).magnitude:0.0} m, rot {l.transform.eulerAngles.y:0}); ");
                 shadowsLog.Append($"cam yaw {yaw:0}: shadow lights {lamps}| ");
-                yield return Shot($"hard_04_dusk_torch_cam{yaw:0}");
+                yield return Shot($"hard_04_dusk_fire_cam{yaw:0}");
             }
-            Log($"DUSK torch taken {took}; sun {(sunL ? sunL.intensity.ToString("0.00") : "-")}; {shadowsLog}");
+            Log($"DUSK by the fire (torch taken {took}, refused since FIX-2); sun {(sunL ? sunL.intensity.ToString("0.00") : "-")}; {shadowsLog}");
 
             prints:
             // (5a) the fresh layer (Lead 12-13): prints from the first steps out of the fire ring, and what 3-4 cm costs the walk
@@ -237,7 +239,7 @@ namespace GE.Survival.FireScene.EditorTools
                 HCheck("the fresh layer slows the walk under 5 %", cost >= 0f && cost < 0.05f);
             }
             // (5) the prints
-            yield return Fresh(ns); var cm = Object.FindAnyObjectByType<ColdMannequin>(); int p0 = cm ? cm.Prints : 0; if (cm) cm.PrintAt.Clear(); var sp = o.Move.Prints; int pressed0 = sp ? sp.PressedPoints : 0;
+            yield return Fresh(ns); var cm = Object.FindAnyObjectByType<ColdMannequin>(); int p0 = cm ? cm.Prints : 0, tr0 = cm ? cm.TracePresses : 0; if (cm) cm.PrintAt.Clear(); var sp = o.Move.Prints; int pressed0 = sp ? sp.PressedPoints : 0;
             // where the loose snow is 8-40 cm deep 30 m out (the camp ring is bare crust: feet press only over 2 cm)
             var pk2 = o.Move.PlayerBody ? o.Move.PlayerBody.Pack : null; Vector3 dirBest = side; float bestL = -1f;
             for (int k = 0; k < 24; k++)
@@ -257,6 +259,8 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"PRINTS why: foot prints on {(cm ? cm.FootPrints : false)}, plant calls {(cm ? cm.PlantCalls : -1)}, last {(cm ? cm.LastWhy : "-")}; body {(br ? "yes" : "no")}, layers.snow {(br ? br.Settings.layers.snow : false)}, pressPrints {(br ? br.Settings.snow.pressPrints : false)}, sink here {(br ? br.SnowSink(me2.x, me2.z) : -1f):0.000} m, core firm {(br ? br.CoreFirm : false)}");
             Log($"PRINTS 12 m walk: {prints} prints pressed (about 2 per 1.4 m stride expected: ~17), fine points {(sp ? sp.PressedPoints - pressed0 : -1)}; trench off {(o.Move.PlayerBody && o.Move.PlayerBody.FootPrintsOnly)}");
             HCheck("feet press their own prints (10 or more on 12 m)", prints >= 10);
+            int trace = cm ? cm.TracePresses - tr0 : -1; Log($"PRINTS the drag trace between them (NIGHT1-FIX-2): {trace} pieces on the 12 m walk");
+            HCheck("NIGHT1-FIX-2: the prints are joined by a drag trace", trace > 10);
             var mid = a - across * 6f;
             yield return Stand(mid - dirBest * 3.5f, mid, 38f); yield return Shot("hard_05_prints_one_pass");
             // a path only from repeats: three more passes on the same line (back, there, back), the last one running

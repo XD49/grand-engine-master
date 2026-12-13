@@ -58,6 +58,8 @@ namespace GE.Survival.Core
             AimRay = Mathf.Abs(kGoal - k) > 1e-4f ? new Ray(PoseFor(kGoal, rot, run, s), rot * Vector3.forward) : new Ray(want, rot * Vector3.forward);
         }
         public Ray AimRay { get; private set; }
+        // the last collider a cast pulled the camera in for (probes: what made it jump)
+        [System.NonSerialized] public Collider LastHit;
         Vector3 PoseFor(float k, Quaternion rot, float run, CameraSettings s)
         {
             float up = Mathf.Lerp(s.up, Boom != null ? Boom.up : s.up, k), right = Mathf.Lerp(s.right, Boom != null ? Boom.right : s.right, k);
@@ -67,11 +69,11 @@ namespace GE.Survival.Core
             // keep the camera out of the ground: cast from the head to the pivot, then from the pivot backwards
             var dir = pivot - head; float len = dir.magnitude;
             if (len > 0.01f && Physics.SphereCast(head, s.castRadius, dir / len, out var hit, len, ~0, QueryTriggerInteraction.Ignore) && hit.transform != Target.transform)
-                pivot = head + dir / len * Mathf.Max(0f, hit.distance - 0.05f);
+                { pivot = head + dir / len * Mathf.Max(0f, hit.distance - 0.05f); LastHit = hit.collider; }
             var want = pivot - rot * Vector3.forward * back;
             var bdir = want - pivot;
             if (Physics.SphereCast(pivot, s.castRadius, bdir.normalized, out hit, back, ~0, QueryTriggerInteraction.Ignore) && hit.transform != Target.transform)
-                want = pivot + bdir.normalized * Mathf.Max(0.2f, hit.distance - 0.05f);
+                { want = pivot + bdir.normalized * Mathf.Max(0.2f, hit.distance - 0.05f); LastHit = hit.collider; }
             if (SnowTop != null) want.y = Mathf.Max(want.y, SnowTop(want.x, want.z) + s.castRadius + SnowClear);
             return want;
         }

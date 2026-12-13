@@ -249,7 +249,7 @@ namespace GE.Survival.FireScene.EditorTools
         {
             var left = new List<WoodPiece>(); if (pPole == null && pSnagMaxId == 0) return left;
             foreach (var p in r.W.Pieces)
-                if (p.Id > pSnagMaxId && !p.Held && !p.AnyHot && !pStock.Contains(p) && p.Kg <= r.handsMaxKg && Vector2.Distance(Xz(p.Mid), Xz(pCamp)) > 3f && !(pMiss.TryGetValue(p, out var mc) && mc >= 2) && !(p == pPole && PoleLeft(r.GetComponent<WoodAxe>(), p)))
+                if (p.Id > pSnagMaxId && !p.Held && !p.AnyHot && !pStock.Contains(p) && !r.DragOnly(p) && Vector2.Distance(Xz(p.Mid), Xz(pCamp)) > 3f && !(pMiss.TryGetValue(p, out var mc) && mc >= 2) && !(p == pPole && PoleLeft(r.GetComponent<WoodAxe>(), p)))
                     left.Add(p);
             return left;
         }

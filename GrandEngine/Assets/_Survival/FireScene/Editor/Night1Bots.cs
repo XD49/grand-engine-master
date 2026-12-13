@@ -116,7 +116,7 @@ namespace GE.Survival.FireScene.EditorTools
                 bool night = o.Clock.T >= dayS; float nightMin = night ? (o.Clock.T - dayS) / 60f : -1f;
                 if (night && !nightSeen) { nightSeen = true; Log($"BOT {b.Name} | dusk {o.Clock.Face}: pile {Kg(b.Stock):0.0} kg, fire {KwAt(rig, b.Camp):0.0} kW, warmth {cb.Warmth:0}, health {cb.Health:0}"); }
                 b.ColdestWarmth = Mathf.Min(b.ColdestWarmth, cb.Warmth);
-                if (cb.Dying) { act = "DYING"; Tl(true); while (cb.Dying) yield return null; act = "woke"; Tl(true); b.Deaths++; if (b.FirstDeathNightMin < 0f) b.FirstDeathNightMin = night ? nightMin : -(dayS - o.Clock.T) / 60f; Log($"BOT {b.Name} | died at {o.Clock.Face} (night min {nightMin:0.0}); woke, matches {rig.Matches}"); continue; }
+                if (cb.Dying) { act = "DYING"; Tl(true); while (cb.Dying) yield return null; act = "woke at the start place, walking to the camp"; Tl(true); yield return WalkTo(b.Camp - ns.Upwind * 1.2f, 0.6f, 150f, cb); b.Deaths++; if (b.FirstDeathNightMin < 0f) b.FirstDeathNightMin = night ? nightMin : -(dayS - o.Clock.T) / 60f; Log($"BOT {b.Name} | died at {o.Clock.Face} (night min {nightMin:0.0}); woke, matches {rig.Matches}"); continue; }
                 float kw = KwAt(rig, b.Camp);
                 // the fire gone out with wood on the pile: a match, if any left
                 if (kw <= 0.05f && !LitAt(rig, b.Camp, null)) { b.Stock.RemoveAll(p => !Usable(rig, p)); if (rig.Matches > 0 && b.Stock.Count >= 3) { rig.Matches--; var fs = b.Stock[0]; b.Stock.RemoveAt(0); rig.PlaceAt(fs, b.Camp, ns.Upwind); rig.W.Light(fs, fs.Mid, true); for (int q = 0; q < 2 && b.Stock.Count > 0; q++) { yield return Feed(rig, b, 0.5f); } Log($"BOT {b.Name} | the fire was out: lit again with a match at {o.Clock.Face}"); continue; } }
@@ -157,7 +157,7 @@ namespace GE.Survival.FireScene.EditorTools
         static bool Usable(WoodFireRig r, WoodPiece p) => p != null && !p.Held && !p.AnyHot && r.W.Pieces.Contains(p);
         static bool Take(WoodFireRig r, Bot b, WoodPiece p)
         {
-            if (!Usable(r, p) || !r.CanTake(p, out _) || p.Kg > r.handsMaxKg) return false;
+            if (!Usable(r, p) || !r.CanTake(p, out _) || r.DragOnly(p)) return false;
             p.Held = true; r.Hands.Add(p); b.Taken.Add(p); return true;
         }
         // the nearest lying deadfall piece not taken yet (small = twigs and sticks only)
