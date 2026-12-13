@@ -26,6 +26,7 @@ MonoBehaviour:
   firstQuietShare: 0.5
   cloudLagMin: 2.5
   snowCloud: 0.7
+  snowFloorCmH: 0.2
   snowChance: 0.5
   snowMaxCmH: 2
   blizzardChance: 0.083333336

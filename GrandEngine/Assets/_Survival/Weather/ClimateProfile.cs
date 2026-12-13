@@ -28,7 +28,8 @@ namespace GE.Survival.Weather
         [Tooltip("Snow falls only above this cloud")] [Range(0f, 1f)] public float snowCloud = 0.7f;
 
         [Header("Snow")]
-        [Tooltip("Chance a front brings snow")] [Range(0f, 1f)] public float snowChance = 0.5f;
+        [Tooltip("Snow always falls (director 12-13): never less than this, cm per game hour; fronts only raise it. 0.2 = 4.8 cm a game day")] public float snowFloorCmH = 0.2f;
+        [Tooltip("Chance a front brings heavier snow (above the floor)")] [Range(0f, 1f)] public float snowChance = 0.5f;
         [Tooltip("Snowfall at a full front, cm per game hour")] public float snowMaxCmH = 2f;
 
         [Header("Blizzard (the same numbers driven harder)")]
@@ -46,10 +47,10 @@ namespace GE.Survival.Weather
         public float blizzardFlakes = 3500f;
 
         [Header("Sky look (the Lead 12-13: the look is apart from the temperature)")]
-        [Tooltip("Quiet white: cloud 0 is a thin high haze over the ground fog (white sky, no sun disc, no stars, clear sky 0), view fogQuiet. Cloud still sets the night low (-26 at cloud 0). Off = cloud 0 is the open blue sky (fogClear)")] public bool whiteQuiet = true;
-        [Tooltip("Fog clear-to / full-at on a quiet white day, m")] public Vector2 fogQuiet = new Vector2(40f, 200f);
+        [Tooltip("The sky never opens (director 12-13): cloud 0 is the thinnest cloud over the falling snow and the fog (white sky, no sun disc, no stars, clear sky 0), view fogQuiet (less the floor snow's share). Cloud still sets the night low (-26 at cloud 0). Off = cloud 0 is the open blue sky (fogClear)")] public bool whiteQuiet = true;
+        [Tooltip("Fog clear-to / full-at under the thinnest cloud, before the snow closes it, m")] public Vector2 fogQuiet = new Vector2(40f, 200f);
         [Tooltip("The rare clear day (blue sky, sun, the whole valley in view): the chance per qualifying front end; it lasts the quiet spell after it. 0 = never")] [Range(0f, 1f)] public float clearDayChance = 0f;
-        [Tooltip("A clear day only follows a blizzard (the morning after a long strong blizzard)")] public bool clearAfterBlizzardOnly = true;
+        [Tooltip("A clear day only follows a blizzard (the morning after a long strong blizzard); the floor snow stops for it")] public bool clearAfterBlizzardOnly = true;
         [Tooltip("No clear day in the first game day")] public bool notFirstDay = true;
         [Tooltip("One game day, play minutes (for notFirstDay)")] public float dayMin = 30f;
 
