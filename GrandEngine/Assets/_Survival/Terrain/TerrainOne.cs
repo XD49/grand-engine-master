@@ -24,6 +24,9 @@ namespace GE.Survival.Terrain
 #endif
         public TerrainGen Gen { get; private set; }
         public GroundData Ground { get; private set; }
+        public GroundWindow Window { get; private set; }   // TERRAIN-1b (settings.streamWindow): null = the one patch
+        // where the player really is (metres from the land's start): local + the window's offset
+        public Vector3 WorldPos(Vector3 local) => Window == null ? local : local + new Vector3(Window.Offset.x, 0f, Window.Offset.y);
         public GroundChunks Chunks { get; private set; }
         public FarLand Far { get; private set; }
         public Walker Player { get; private set; }
@@ -87,7 +90,13 @@ namespace GE.Survival.Terrain
             worldRoot = new GameObject("World").transform; worldRoot.SetParent(transform, false);
             float t0 = Time.realtimeSinceStartup;
             Gen = new TerrainGen(Seed, settings.shape);
-            Ground = Gen.Fill(Vector2.zero, settings.patchSize, settings.cellSize);
+            Window?.Dispose();
+            if (settings.streamWindow)
+            {
+                int page = Mathf.RoundToInt(settings.chunkSize / settings.cellSize);
+                Window = new GroundWindow(Gen, page, Mathf.Max(8, settings.windowChunks), settings.cellSize); Ground = Window.Data;
+            }
+            else { Window = null; Ground = Gen.Fill(Vector2.zero, settings.patchSize, settings.cellSize); }
             GenerateMs = (Time.realtimeSinceStartup - t0) * 1000f;
 
             var at = toStart ? Vector3.zero : keep; at.y = Ground.SurfaceHeight(at.x, at.z);
@@ -99,7 +108,7 @@ namespace GE.Survival.Terrain
             Far = new GameObject("Far land").AddComponent<FarLand>(); Far.transform.SetParent(worldRoot, false);
             Far.Build(Gen, settings.patchSize, settings.farRadius, judge, body.groundMaterial, Chunks);
             var sk = new GameObject("Ring skirts").AddComponent<Skirts>(); sk.transform.SetParent(worldRoot, false); sk.Build(Chunks, judge, body.groundMaterial);
-            EdgeWalls();
+            if (Window == null) EdgeWalls();
             Player.Ground = Ground;
             float axisYaw = Mathf.Atan2(Gen.Axis.x, Gen.Axis.y) * Mathf.Rad2Deg; // look up the valley
             Player.Place(at, toStart ? axisYaw : Player.transform.eulerAngles.y);
@@ -132,7 +141,7 @@ namespace GE.Survival.Terrain
                 if (kb.f3Key.wasPressedThisFrame) SetMapShown(!MapShown);
                 if (kb.f4Key.wasPressedThisFrame) SetFast(!Fast);
                 if (kb.f5Key.wasPressedThisFrame) NewSeed(Random.Range(1, 1000000));
-                if (kb.homeKey.wasPressedThisFrame) { var s = new Vector3(0f, Ground.SurfaceHeight(0f, 0f), 0f); Chunks.Focus = s; Chunks.UpdateRing(true); Player.Place(s, 0f); }
+                if (kb.homeKey.wasPressedThisFrame) { if (Window != null && Window.Shifts > 0) Rebuild(true); else { var s = new Vector3(0f, Ground.SurfaceHeight(0f, 0f), 0f); Chunks.Focus = s; Chunks.UpdateRing(true); Player.Place(s, 0f); } }
             }
             // live shaping: wait for the numbers to settle (dragging a curve), then make the land again where the walker stands
             var k = Key();
@@ -142,6 +151,24 @@ namespace GE.Survival.Terrain
                 else if (Time.unscaledTime - keyChangedAt > 0.4f) Rebuild(false);
             }
             Chunks.Focus = Player.transform.position;
+            // TERRAIN-1b: the window follows the player; when it shifts, everything placed in the world moves back with it
+            if (Window != null && Window.Follow(Player.transform.position, out var back)) ShiftWorld(back);
+        }
+
+        public event System.Action<Vector3> WorldShifted;
+        // gate probe: the world part of the last shift, ms
+        public float LastShiftWorldMs { get; private set; }
+        public float LastShiftSyncMs { get; private set; }
+        void ShiftWorld(Vector3 back)
+        {
+            float t0 = Time.realtimeSinceStartup;
+            Physics.SyncTransforms(); // the chunks' colliders moved in the shift: physics hears it here (timed apart)
+            LastShiftSyncMs = (Time.realtimeSinceStartup - t0) * 1000f;
+            Player.ShiftBy(back);
+            if (Far) Far.transform.localPosition += back;
+            Chunks.Focus = Player.transform.position;
+            WorldShifted?.Invoke(back);
+            LastShiftWorldMs = (Time.realtimeSinceStartup - t0) * 1000f;
         }
 
         public void NewSeed(int seed) { Seed = seed; Rebuild(true); }
@@ -158,7 +185,7 @@ namespace GE.Survival.Terrain
             if (mapTex != null) Destroy(mapTex);
             mapTex = TerrainMap.Save(Gen, MapMetres, 1024, settings.patchSize, TerrainMap.DefaultPath(Seed), true); mapKey = builtKey;
         }
-        void OnDestroy() { if (mapTex != null) Destroy(mapTex); }
+        void OnDestroy() { if (mapTex != null) Destroy(mapTex); Window?.Dispose(); }
 
         void DrawMap()
         {
@@ -167,7 +194,7 @@ namespace GE.Survival.Terrain
             float size = Mathf.Min(Screen.height - 70f, Screen.width * 0.5f), x0 = Screen.width - size - 10f, y0 = 60f;
             GUI.DrawTexture(new Rect(x0, y0, size, size), mapTex, ScaleMode.StretchToFill, false);
             // the walker: a dot and a short line the way the camera faces (north up)
-            var p = Player.transform.position; float half = MapMetres * 0.5f;
+            var p = WorldPos(Player.transform.position); float half = MapMetres * 0.5f;
             float u = (p.x + half) / MapMetres, v = (p.z + half) / MapMetres;
             var at = new Vector2(x0 + u * size, y0 + (1f - v) * size);
             float yaw = Camera.Yaw * Mathf.Deg2Rad; var dir = new Vector2(Mathf.Sin(yaw), -Mathf.Cos(yaw));
@@ -214,7 +241,7 @@ namespace GE.Survival.Terrain
             if (!Ready) return;
             var p = Player.transform.position; float slope = Ground.Slope(p.x, p.z);
             string fog = FogMode == 0 ? "haze" : FogMode == 1 ? "game fog" : "no fog";
-            GUI.Label(new Rect(10, 10, 900, 22), $"seed {Seed}   {p.x:0} / {p.z:0}   height {p.y:0.0} m   slope {slope:0} deg   {Ground.KindAt(Mathf.Clamp(Mathf.RoundToInt((p.x - Ground.Origin.x) / Ground.Cell), 0, Ground.Nx - 1), Mathf.Clamp(Mathf.RoundToInt((p.z - Ground.Origin.y) / Ground.Cell), 0, Ground.Nz - 1))}");
+            GUI.Label(new Rect(10, 10, 900, 22), $"seed {Seed}   {WorldPos(p).x:0} / {WorldPos(p).z:0}{(Window != null ? $" (window shifts {Window.Shifts}, kept pages {Window.KeptPages})" : "")}   height {p.y:0.0} m   slope {slope:0} deg   {Ground.KindAt(Mathf.Clamp(Mathf.RoundToInt((p.x - Ground.Origin.x) / Ground.Cell), 0, Ground.Nx - 1), Mathf.Clamp(Mathf.RoundToInt((p.z - Ground.Origin.y) / Ground.Cell), 0, Ground.Nz - 1))}");
             DrawMap();
             GUI.Label(new Rect(10, 30, 900, 22), $"F1 {fog}   F2 high view   F3 map {(MapShown ? "on" : "off")}   F4 fast {(Fast ? "on" : "off")}   F5 new land   Home start");
         }

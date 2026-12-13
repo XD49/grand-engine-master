@@ -336,6 +336,7 @@ namespace GE.Survival.Core
             public float[] Loose, Packed;                   // the snow as it was (loose on top, packed under)
             public Dictionary<int, CellEdit> GroundEdits;   // key = local j * W + i
             public float[] Water;                           // null when the page had no water
+            public bool Changed;                            // the player changed something here (else it need not be kept)
         }
         // read a page out (w x h points from i0, j0); no change to the grid
         public Page ExportPage(int i0, int j0, int w, int h)
@@ -347,7 +348,8 @@ namespace GE.Survival.Core
                 int gi = i0 + i, gj = j0 + j; if (!InRange(gi, gj)) continue;
                 int n = Index(gi, gj), k = j * w + i;
                 p.Loose[k] = loose[n]; p.Packed[k] = packed[n];
-                if (groundEdits.TryGetValue(n, out var e)) p.GroundEdits[k] = e;
+                if (groundEdits.TryGetValue(n, out var e)) { p.GroundEdits[k] = e; p.Changed = true; }
+                else if (!p.Changed && SnowEdited(n)) p.Changed = true;
                 if (water[n] != NoWater) wet = true;
             }
             if (wet)

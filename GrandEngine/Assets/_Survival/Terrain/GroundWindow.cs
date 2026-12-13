@@ -1,0 +1,192 @@
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using GE.Survival.Core;
+using UnityEngine;
+
+namespace GE.Survival.Terrain
+{
+    // TERRAIN-1b: the ground as a window that follows the player. One GroundData of Pages x Pages pages (Page points a side)
+    // stays at the same local place; when the player is more than Trigger m from its centre, the window shifts by whole pages
+    // toward the player, and the world (the player, the far land, everything placed) moves back by the same metres. So the
+    // player stays near the zero point (float precision holds at any distance) and every rig keeps working on one grid.
+    //   leaving pages: the player's changes are kept (only pages with changes), by world page
+    //   entering pages: generated from the seed (pointwise: the same land each time), then any kept changes put back
+    // World position = local position + Offset (metres from where the land started).
+    public sealed class GroundWindow : System.IDisposable
+    {
+        public readonly GroundData Data;
+        public readonly int Page, Pages;
+        public float Trigger = 64f;
+        readonly TerrainGen gen;
+        readonly float cell;
+        long offI, offJ; // world point index of local point (0, 0), in points from the land's start
+        readonly long startI, startJ;
+        readonly Dictionary<(long, long), GroundData.Page> kept = new Dictionary<(long, long), GroundData.Page>();
+        // pages made ahead on worker threads (Ahead pages round the window), by world page: heights and kinds, ready to copy in
+        sealed class Made { public float[] H; public GroundKind[] K; }
+        readonly ConcurrentDictionary<(long, long), Made> made = new ConcurrentDictionary<(long, long), Made>();
+        readonly HashSet<(long, long)> asked = new HashSet<(long, long)>();
+        public int Ahead = 2;
+        // one low-priority worker makes them, nearest first (a pool of workers on every core starved the main thread)
+        readonly BlockingCollection<(long, long)> queue = new BlockingCollection<(long, long)>();
+        Thread worker;
+        public float LastAheadMs { get; private set; }
+        public int PagesFromAhead { get; private set; }
+        public int PagesMadeLate { get; private set; } // not ready in time: made on the spot (the slow path)
+
+        public int Shifts { get; private set; }
+        public float LastShiftMs { get; private set; }
+        public float WorstShiftMs { get; private set; }
+        public float LastGenerateMs { get; private set; }
+        // the parts of the last shift, ms: keeping the leaving pages, moving the data (with every Shifted listener), filling
+        public float LastKeepMs { get; private set; }
+        public float LastMoveMs { get; private set; }
+        public float LastFillMs { get; private set; }
+        public int KeptPages => kept.Count;
+        public Vector2 Offset => new Vector2((offI - startI) * cell, (offJ - startJ) * cell);
+
+        // a window of pages x pages pages of `page` points, centred on the start
+        public GroundWindow(TerrainGen g, int page, int pages, float cellSize)
+        {
+            gen = g; Page = page; Pages = pages; cell = cellSize;
+            int n = page * pages;
+            var origin = new Vector2(-n * 0.5f * cell, -n * 0.5f * cell);
+            Data = new GroundData(origin, n, n, cell);
+            startI = offI = -n / 2; startJ = offJ = -n / 2;
+            Generate(0, 0, n, n);
+            worker = new Thread(Work) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal, Name = "GroundWindow ahead" };
+            worker.Start();
+            MakeAhead();
+        }
+
+        void Work()
+        {
+            try { foreach (var key in queue.GetConsumingEnumerable()) { if (Volatile.Read(ref stopped)) break; made[key] = Make(key.Item1, key.Item2); } }
+            catch (System.ObjectDisposedException) { }
+            catch (System.InvalidOperationException) { }
+        }
+        bool stopped;
+        public void Dispose() { Volatile.Write(ref stopped, true); queue.CompleteAdding(); }
+
+        // queue the pages round the window that are not made yet (nearest the player's side first); forget the ones far behind
+        void MakeAhead()
+        {
+            float t0 = Time.realtimeSinceStartup;
+            long p0 = offI / Page, q0 = offJ / Page, p1 = p0 + Pages - 1, q1 = q0 + Pages - 1;
+            var want = new List<(long, long)>();
+            for (long q = q0 - Ahead; q <= q1 + Ahead; q++) for (long p = p0 - Ahead; p <= p1 + Ahead; p++)
+            {
+                if (p >= p0 && p <= p1 && q >= q0 && q <= q1) continue;
+                var key = (p, q); if (asked.Add(key)) want.Add(key);
+            }
+            // the ring next to the window first
+            want.Sort((a, b) => Out(a, p0, q0, p1, q1).CompareTo(Out(b, p0, q0, p1, q1)));
+            if (!queue.IsAddingCompleted) foreach (var k in want) queue.Add(k);
+            var far = new List<(long, long)>();
+            foreach (var k in made.Keys) if (!asked.Contains(k)) far.Add(k); // made after it was forgotten
+            foreach (var k in asked) if (k.Item1 < p0 - Ahead - 2 || k.Item1 > p1 + Ahead + 2 || k.Item2 < q0 - Ahead - 2 || k.Item2 > q1 + Ahead + 2) far.Add(k);
+            foreach (var k in far) { asked.Remove(k); made.TryRemove(k, out _); }
+            LastAheadMs = (Time.realtimeSinceStartup - t0) * 1000f;
+        }
+        static long Out((long, long) k, long p0, long q0, long p1, long q1)
+            => System.Math.Max(System.Math.Max(p0 - k.Item1, k.Item1 - p1), System.Math.Max(q0 - k.Item2, k.Item2 - q1));
+        // one page from the seed (any thread): heights with one ring of extra points for the slope, kinds from the slope
+        Made Make(long p, long q)
+        {
+            int W = Page + 2; var hs = new float[W * W]; long bi = p * Page - 1, bj = q * Page - 1;
+            for (int jj = 0; jj < W; jj++) for (int ii = 0; ii < W; ii++) hs[jj * W + ii] = gen.Height((bi + ii) * cell, (bj + jj) * cell);
+            var m = new Made { H = new float[Page * Page], K = new GroundKind[Page * Page] }; float c2 = 2f * cell;
+            for (int j = 0; j < Page; j++) for (int i = 0; i < Page; i++)
+            {
+                int k = (j + 1) * W + i + 1;
+                float gx = (hs[k + 1] - hs[k - 1]) / c2, gz = (hs[k + W] - hs[k - W]) / c2;
+                m.H[j * Page + i] = hs[k]; m.K[j * Page + i] = gen.KindFor(Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg);
+            }
+            return m;
+        }
+        // a page of the window from the seed: from the made-ahead store when ready, else made now
+        void FillPage(int i0, int j0)
+        {
+            var key = WorldPage(i0, j0); asked.Remove(key);
+            if (made.TryRemove(key, out var m)) PagesFromAhead++;
+            else { m = Make(key.Item1, key.Item2); PagesMadeLate++; }
+            for (int j = 0; j < Page; j++) for (int i = 0; i < Page; i++) Data.SetGenerated(i0 + i, j0 + j, m.H[j * Page + i], 0f, m.K[j * Page + i]);
+        }
+
+        // local point (i, j) -> world metres
+        float WorldX(int i) => (offI + i) * cell;
+        float WorldZ(int j) => (offJ + j) * cell;
+
+        // fill points [i0, i0+w) x [j0, j0+h) from the seed (heights on workers; kind from the slope)
+        void Generate(int i0, int j0, int w, int h)
+        {
+            float t0 = Time.realtimeSinceStartup;
+            int W = w + 2, H = h + 2; var hs = new float[W * H];
+            Parallel.For(0, H, jj =>
+            {
+                float z = WorldZ(j0 + jj - 1);
+                for (int ii = 0; ii < W; ii++) hs[jj * W + ii] = gen.Height(WorldX(i0 + ii - 1), z);
+            });
+            var d = Data; float c2 = 2f * cell;
+            Parallel.For(0, h, j =>
+            {
+                for (int i = 0; i < w; i++)
+                {
+                    int k = (j + 1) * W + i + 1;
+                    float gx = (hs[k + 1] - hs[k - 1]) / c2, gz = (hs[k + W] - hs[k - W]) / c2;
+                    float deg = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg;
+                    d.SetGenerated(i0 + i, j0 + j, hs[k], 0f, gen.KindFor(deg));
+                }
+            });
+            LastGenerateMs = (Time.realtimeSinceStartup - t0) * 1000f;
+        }
+
+        // call each frame with the player's local position; true when the window shifted: `back` is how far everything placed
+        // in the world must move (the window has already moved its own data; the chunks follow on their own)
+        public bool Follow(Vector3 player, out Vector3 back)
+        {
+            back = Vector3.zero;
+            float pm = Page * cell;
+            int si = Mathf.Abs(player.x) > Trigger ? Mathf.RoundToInt(player.x / pm) : 0;
+            int sj = Mathf.Abs(player.z) > Trigger ? Mathf.RoundToInt(player.z / pm) : 0;
+            if (si == 0 && sj == 0) return false;
+            Shift(si * Page, sj * Page);
+            back = new Vector3(-si * pm, 0f, -sj * pm);
+            return true;
+        }
+
+        public void Shift(int di, int dj)
+        {
+            float t0 = Time.realtimeSinceStartup;
+            int n = Page * Pages;
+            // 1. keep the changes on the pages that leave
+            for (int pj = 0; pj < Pages; pj++) for (int pi = 0; pi < Pages; pi++)
+            {
+                int ni = pi * Page - di, nj = pj * Page - dj;
+                if (ni >= 0 && nj >= 0 && ni < n && nj < n) continue; // stays in the window
+                var key = WorldPage(pi * Page, pj * Page);
+                var p = Data.ExportPage(pi * Page, pj * Page, Page, Page);
+                if (p.Changed) kept[key] = p; else kept.Remove(key);
+            }
+            float t1 = Time.realtimeSinceStartup; LastKeepMs = (t1 - t0) * 1000f;
+            // 2. the data moves; whoever keeps point indices hears Shifted
+            Data.Shift(di, dj); offI += di; offJ += dj;
+            float t2 = Time.realtimeSinceStartup; LastMoveMs = (t2 - t1) * 1000f;
+            // 3. the pages that came in: from the seed, then any kept changes on top
+            for (int pj = 0; pj < Pages; pj++) for (int pi = 0; pi < Pages; pi++)
+            {
+                int oi = pi * Page + di, oj = pj * Page + dj;
+                if (oi >= 0 && oj >= 0 && oi < n && oj < n) continue; // was in the window
+                FillPage(pi * Page, pj * Page);
+                if (kept.TryGetValue(WorldPage(pi * Page, pj * Page), out var p)) Data.ImportPage(p, pi * Page, pj * Page);
+            }
+            LastFillMs = (Time.realtimeSinceStartup - t2) * 1000f;
+            MakeAhead();
+            Shifts++;
+            LastShiftMs = (Time.realtimeSinceStartup - t0) * 1000f; if (LastShiftMs > WorstShiftMs) WorstShiftMs = LastShiftMs;
+        }
+        (long, long) WorldPage(int i, int j) => ((offI + i) / Page, (offJ + j) / Page);
+    }
+}

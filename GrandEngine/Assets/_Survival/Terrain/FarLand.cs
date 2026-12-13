@@ -122,6 +122,8 @@ namespace GE.Survival.Terrain
         bool Covered(float x, float z)
         {
             if (chunks == null || chunks.Data == null) return false;
+            // TERRAIN-1b: the far land moves back with the window's shifts; the chunks stay in the window's own frame
+            x += transform.localPosition.x; z += transform.localPosition.z;
             float cs = chunks.CellsPerChunk * chunks.Data.Cell;
             return chunks.Drawn(Mathf.FloorToInt((x - chunks.Data.Origin.x) / cs), Mathf.FloorToInt((z - chunks.Data.Origin.y) / cs));
         }
