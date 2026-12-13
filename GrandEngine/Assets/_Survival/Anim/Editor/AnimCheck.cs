@@ -52,6 +52,44 @@ namespace GE.Survival.Anim.EditorTools
         public static void CheckDensity() { densOnly = true; numbersOut = DensOut; System.IO.Directory.CreateDirectory(DensOut + "raw/"); Begin(false); }
         static bool densOnly;
         public const string TwistOut = "../reports/playtest/2026-12-10_animfix1/";
+        // COLD-1 (C): the run choice (R): Tripo A's clip put in the settings, its ground speed measured, then both runs at 3.0 m/s
+        public const string RunsOut = "../reports/playtest/2026-12-13_runs/";
+        const string TripoAPath = "Assets/_Survival/Anim/Reference/TripoRun/TripoA_stride.fbx";
+        const string TripoARunPath = "Assets/_Survival/Anim/Reference/TripoRun/TripoA_run.anim";
+        static bool runsOnly;
+        [MenuItem("GE/Anim/Check runs (current vs Tripo A)")]
+        public static void CheckRuns()
+        {
+            var set = AssetDatabase.LoadAssetAtPath<AnimSettings>(AnimSceneTools.SettingsPath);
+            var clip = AssetDatabase.LoadAllAssetsAtPath(TripoAPath).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview"));
+            if (!set || !clip) { Debug.LogError($"ANIM runs: settings {(bool)set}, Tripo A clip {(bool)clip}"); if (Application.isBatchMode) EditorApplication.Exit(1); return; }
+            // the FBX import (RunCompare's) bakes the clip's forward travel into the pose: the body walks off and snaps back at the
+            // wrap. A copy with the travel taken out as root motion (which the body never applies) runs in place, and its average
+            // speed is its true ground speed, as the UAL clips' are
+            var run = AssetDatabase.LoadAssetAtPath<AnimationClip>(TripoARunPath);
+            if (!run) { run = Object.Instantiate(clip); run.name = "TripoA_run"; AssetDatabase.CreateAsset(run, TripoARunPath); }
+            var cs = AnimationUtility.GetAnimationClipSettings(run);
+            cs.loopTime = true; cs.loopBlend = true; // loop pose: the end blended into the start (the generated cycle does not close) cs.loopBlendOrientation = true; cs.loopBlendPositionY = true; cs.loopBlendPositionXZ = false;
+            cs.keepOriginalOrientation = false; cs.keepOriginalPositionY = false; cs.keepOriginalPositionXZ = false; cs.heightFromFeet = true;
+            AnimationUtility.SetAnimationClipSettings(run, cs); EditorUtility.SetDirty(run);
+            var av = run.averageSpeed; float speed = new Vector2(av.x, av.z).magnitude;
+            set.tripoRunA = run; EditorUtility.SetDirty(set); AssetDatabase.SaveAssets(); // its ground speed: measured by the feet in Play (it has no root travel)
+            Debug.Log($"ANIM runs: Tripo A copy {TripoARunPath}: {run.length:0.000} s, average speed {speed:0.000} body units (x{av.x:0.00} z{av.z:0.00}), the FBX's own bakes it into the pose ({new Vector2(clip.averageSpeed.x, clip.averageSpeed.z).magnitude:0.000})");
+            // the loop seam: every muscle's value at the clip's start vs its end (0 = the cycle closes)
+            var ual = set.controller ? set.controller.animationClips.FirstOrDefault(c => { var n = c.name.Substring(c.name.LastIndexOf('|') + 1); return n == "Jog_Fwd_Loop" || n == "Jog_Loop" || n == "Run_Loop"; }) : null;
+            foreach (var (lbl, c) in new[] { ("current (UAL)", ual), ("Tripo A", run) })
+            {
+                if (!c) continue; float mx = 0f, sum = 0f; int n = 0; string worst = "";
+                foreach (var b in AnimationUtility.GetCurveBindings(c))
+                {
+                    if (b.type != typeof(Animator) || b.propertyName.StartsWith("Root") || b.propertyName.StartsWith("Motion")) continue;
+                    var cv = AnimationUtility.GetEditorCurve(c, b); if (cv == null || cv.length == 0) continue;
+                    float d = Mathf.Abs(cv.Evaluate(0f) - cv.Evaluate(c.length)); sum += d; n++; if (d > mx) { mx = d; worst = b.propertyName; }
+                }
+                Debug.Log($"ANIM loop seam {lbl}: {n} muscle curves, start vs end mean {(n > 0 ? sum / n : 0f):0.000}, worst {mx:0.000} ({worst}) (muscle units, -1..1)");
+            }
+            runsOnly = true; numbersOut = RunsOut; System.IO.Directory.CreateDirectory(RunsOut); Begin(false);
+        }
         static bool deepOnly;
         static string ArgTag() { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-animTag"); return i >= 0 && i + 1 < a.Length ? a[i + 1] : "after"; }
 
@@ -77,7 +115,7 @@ namespace GE.Survival.Anim.EditorTools
             System.IO.File.WriteAllLines(numbersOut + "numbers.txt", results); numbersOut = Out;
             Debug.Log($"ANIM errors logged: {errors}" + (errors > 0 ? " (first: " + firstError + ")" : ""));
             Debug.Log(code == 0 ? "ANIM CHECK PASSED" : "ANIM CHECK FAILED");
-            if (Application.isBatchMode) EditorApplication.Exit(code); else EditorApplication.isPlaying = false; // run from an open editor: stop Play, keep the editor
+            if (Application.isBatchMode || System.Environment.GetEnvironmentVariable("PROBE_EXIT") == "1") EditorApplication.Exit(code); else EditorApplication.isPlaying = false; // run from an open editor: stop Play, keep the editor
         }
         static void Fail(string why) { Debug.Log("ANIM FAILED: " + why); Done(1); }
         static void Log(string s) { results.Add(s); Debug.Log("ANIM " + s); }
@@ -305,6 +343,7 @@ namespace GE.Survival.Anim.EditorTools
             Log($"pit: 3 x 3 m, the surface drops 0.28 m with a sharp edge, at {pitCentre:0.0}");
             if (deepOnly) { deepOnly = false; yield return DeepSheets(F, N); Done(errors > 0 ? 1 : 0); yield break; }
             if (twistOnly) { twistOnly = false; yield return TwistSheets(F); Done(errors > 0 ? 1 : 0); yield break; }
+            if (runsOnly) { runsOnly = false; yield return RunsSheets(F); Done(errors > 0 ? 1 : 0); yield break; }
             if (densOnly) { densOnly = false; yield return DensitySheets(F); Done(errors > 0 ? 1 : 0); yield break; }
             if (texOnly) { texOnly = false; yield return TexSheets(F); Done(errors > 0 ? 1 : 0); yield break; }
             if (armsOnly) { armsOnly = false; yield return ArmsSheets(F, ArgTag()); Done(errors > 0 ? 1 : 0); yield break; }
@@ -666,6 +705,113 @@ namespace GE.Survival.Anim.EditorTools
             var sheet = new Texture2D(3 * 640, 2 * 360, TextureFormat.RGB24, false);
             for (int k = 0; k < 6; k++) { yield return Drive(_ => h0, step, run); Grab(sheet, (k % 3) * 640, (1 - k / 3) * 360); }
             sheet.Apply(); System.IO.File.WriteAllBytes(file + ".png", sheet.EncodeToPNG()); Object.DestroyImmediate(sheet);
+        }
+        // COLD-1 (C): both runs on the bare flat. 1) each clip's own ground speed: cadence only, feet layers off, the planted foot's
+        // forward drift says how far off the speed is (native = guess x (1 - drift / speed)), twice. 2) at 3.0 m/s with every layer
+        // on (the game's body) and with the feet layers off (the clip alone): slide, the loop seam, hip bob, shoulder twist,
+        // feet turned out, knees bending off the walking plane. 3) side / front / feet sheets of each.
+        static IEnumerator RunsSheets(Line F)
+        {
+            var v = V; var rig = R; var g = v.Ground; string dir = RunsOut;
+            if (!grab) { grab = v.Camera.gameObject.AddComponent<FrameGrabber>(); grab.Cam = v.Camera.Cam; v.Camera.gameObject.AddComponent<CamDriver>().Aim = AimCamera; v.Camera.Cam.fieldOfView = 40f; }
+            rig.SetReviewLight(true); rig.SetBody(rig.DefaultIndex); yield return null;
+            float hf = YawOf(F.Dir); var st = rig.Settings.stride; bool keepLen = st.strideLength; float keepSprintClip = st.sprintClipSpeed;
+            // the walker's run speed: its own settings, and S0-MOVE's spec when that drives it
+            var ws = v.Player.Settings; float keepWs = ws.sprintSpeed, keepSpec = rig.Move != null ? rig.Move.Spec.sprintSpeed : 0f;
+            void RunAt(float mps) { ws.sprintSpeed = mps; if (rig.Move != null) rig.Move.Spec.sprintSpeed = mps; }
+            // the pure run clip while measuring: the sprint switch pushed far away (a slow clip speed would bring the sprint in)
+            void PureRun(bool on) { st.sprintClipSpeed = on ? 100f : keepSprintClip; }
+            float hs = rig.Body.Anim.humanScale;
+            Log($"runs: body {rig.BodyName}, human scale {hs:0.000}; the current run clip's speed in the settings {st.runClipSpeed * hs:0.00} m/s; Tripo A clip {(rig.Settings.tripoRunA ? rig.Settings.tripoRunA.name + $" {rig.Settings.tripoRunA.length:0.000} s, looping {rig.Settings.tripoRunA.isLooping}" : "NONE")}");
+            if (!rig.Settings.tripoRunA) { Fail("no Tripo A clip in the settings"); yield break; }
+            // each clip's own ground speed, read off its feet: played at cadence 1 with no foot layers, the toe nearer the ground
+            // (within 3 cm of its lowest) is the stance foot; its backward speed under the body is the speed the clip shows, its
+            // sideways speed is skating the clip has in it
+            var native = new float[2]; var skate = new float[2]; var stanceShare = new float[2];
+            for (int ch = 0; ch < 2; ch++)
+            {
+                rig.SetRun(ch); if (rig.RunChoice != ch) { Fail("run choice " + ch + " did not take"); yield break; }
+                RunAt(3.0f); PureRun(true); SetLayers(rig, true, false, false, false, false); rig.Settings.layers.heavyRun = false; st.strideLength = false; st.runClipSpeed = 3.0f / hs;
+                var a0 = rig.Body.Anim; var toes = new[] { a0.GetBoneTransform(HumanBodyBones.LeftToes) ?? a0.GetBoneTransform(HumanBodyBones.LeftFoot), a0.GetBoneTransform(HumanBodyBones.RightToes) ?? a0.GetBoneTransform(HumanBodyBones.RightFoot) };
+                v.Player.Place(W(g, F.A), hf); yield return Stand(0.3f); yield return Drive(_ => hf, 1.0f, true);
+                var smp = new List<(Vector3 l, Vector3 r, float dt)>();
+                perFrame = () => { var root = v.Player.transform; smp.Add((root.InverseTransformPoint(toes[0].position), root.InverseTransformPoint(toes[1].position), Time.deltaTime)); };
+                yield return Drive(_ => hf, 2.5f, true); perFrame = null;
+                float vz = 0f, vx = 0f, tt = 0f; int st0 = 0;
+                for (int f = 0; f < 2; f++)
+                {
+                    float lo = float.MaxValue; foreach (var q in smp) lo = Mathf.Min(lo, f == 0 ? q.l.y : q.r.y);
+                    for (int k = 1; k < smp.Count; k++)
+                    {
+                        Vector3 p0 = f == 0 ? smp[k - 1].l : smp[k - 1].r, p1 = f == 0 ? smp[k].l : smp[k].r;
+                        if (p0.y > lo + 0.03f || p1.y > lo + 0.03f) continue;
+                        float dt = smp[k].dt; vz += (p1.z - p0.z); vx += Mathf.Abs(p1.x - p0.x); tt += dt; st0++;
+                    }
+                }
+                native[ch] = tt > 0f ? -vz / tt : 0f; skate[ch] = tt > 0f ? vx / tt : 0f; stanceShare[ch] = smp.Count > 0 ? st0 / (2f * (smp.Count - 1)) : 0f;
+                Log($"clip {(ch == 0 ? "current" : "Tripo A")} at cadence 1: the stance foot goes back {native[ch]:0.00} m/s under the body (= its ground speed on this body), slides sideways {skate[ch] * 100f:0} cm/s, each foot is down {stanceShare[ch] * 100f:0}% of the time");
+                st.strideLength = keepLen; PureRun(false); rig.SetRun(0);
+            }
+            if (native[1] > 0.2f)
+            {
+                rig.Settings.tripoRunAClipSpeed = native[1] / hs;
+                var asset = AssetDatabase.LoadAssetAtPath<AnimSettings>(AnimSceneTools.SettingsPath); asset.tripoRunAClipSpeed = native[1] / hs; EditorUtility.SetDirty(asset); AssetDatabase.SaveAssets();
+            }
+            else Log("Tripo A: no stance speed measured; the settings keep their number");
+            Log($"clip speeds: current {native[0]:0.00} m/s by the feet (its average speed {rig.Settings.stride.runClipSpeed * hs:0.00}), Tripo A {native[1]:0.00} m/s by the feet (RunCompare's 2.12), put in the settings for R");
+            { rig.SetRun(1); Log($"the game's gait rules with Tripo A picked (the switch speeds kept): 3.0 m/s -> gait {LocoMath.ParamFor(3f / hs, st):0.00}, 4.0 m/s -> gait {LocoMath.ParamFor(4f / hs, st):0.00}, cadence x{LocoMath.Split(3f / hs, LocoMath.ParamFor(3f / hs, st), st).Rate:0.00} stride x{LocoMath.Split(3f / hs, LocoMath.ParamFor(3f / hs, st), st).Warp:0.00} at 3.0 (2 = the run)"); rig.SetRun(0); }
+            for (int ch = 0; ch < 2; ch++)
+            {
+                string nm = ch == 0 ? "current" : "TripoA"; rig.SetRun(ch); RunAt(3.0f);
+                // all layers with the torso at its default (calm), then for the current run at Y's calmer step, then the clip alone
+                foreach (int mode in ch == 0 ? new[] { 0, 1, 2 } : new[] { 0, 2 })
+                {
+                    bool layers = mode < 2; var T = rig.Settings.torso; T.on = true; T.strong = mode == 1;
+                    string lbl = mode == 0 ? "all layers" : mode == 1 ? "all layers, Y calmer" : "clip alone";
+                    if (layers) AllLayers(rig, true); else { SetLayers(rig, true, false, false, false, false); rig.Settings.layers.heavyRun = false; }
+                    rig.Settings.layers.snow = false; rig.Settings.layers.plough = false; // bare strip
+                    yield return Measure($"{nm} {lbl}", F, true, false, 1.2f, 2.6f);
+                    float slide = lastSlide, fwd = lastFwd, gap = lastGap, sp = lastSpeed;
+                    // the second pass: bob, twist, the loop seam, joints
+                    var B = rig.Body; var a = B.Anim; var hips = a.GetBoneTransform(HumanBodyBones.Hips);
+                    var footL = a.GetBoneTransform(HumanBodyBones.LeftFoot); var footR = a.GetBoneTransform(HumanBodyBones.RightFoot);
+                    var toeL = a.GetBoneTransform(HumanBodyBones.LeftToes); var toeR = a.GetBoneTransform(HumanBodyBones.RightToes);
+                    var kneeL = a.GetBoneTransform(HumanBodyBones.LeftLowerLeg); var kneeR = a.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+                    var thL = a.GetBoneTransform(HumanBodyBones.LeftUpperLeg); var thR = a.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+                    v.Player.Place(W(g, F.A), hf); yield return Stand(0.4f);
+                    // the feet's turn standing (this body's toe bones need not point along the foot): the run's turn-out is measured from it
+                    var baseTurn = new float[2]; { var fw0 = v.Player.transform.forward; fw0.y = 0f; int bi = 0; foreach (var (ft, to) in new[] { (footL, toeL), (footR, toeR) }) { if (ft && to) { var d = to.position - ft.position; d.y = 0f; baseTurn[bi] = Vector3.SignedAngle(fw0, d, Vector3.up); } bi++; } }
+                    yield return Drive(_ => hf, 1.2f, true);
+                    B.ResetTwistMeasure(); float hLo = 999f, hHi = -999f, toeOutMax = 0f, toeOutSum = 0f, kneeOffMax = 0f, kneeOffSum = 0f; int n = 0;
+                    float lastT = -1f, seamJump = 0f, stepSum = 0f; int steps = 0, wraps = 0; Vector3 prevL = Vector3.zero; bool havePrev = false;
+                    perFrame = () =>
+                    {
+                        var root = v.Player.transform; float hy = hips.position.y - root.position.y; hLo = Mathf.Min(hLo, hy); hHi = Mathf.Max(hHi, hy);
+                        var fw = root.forward; fw.y = 0f; fw.Normalize();
+                        int fi = 0; foreach (var (ft, to) in new[] { (footL, toeL), (footR, toeR) }) { if (ft && to) { var d = to.position - ft.position; d.y = 0f; if (d.sqrMagnitude > 1e-6f) { float y = Mathf.Abs(Mathf.DeltaAngle(baseTurn[fi], Vector3.SignedAngle(fw, d, Vector3.up))); toeOutMax = Mathf.Max(toeOutMax, y); toeOutSum += y; } } fi++; }
+                        foreach (var (th, kn, ft) in new[] { (thL, kneeL, footL), (thR, kneeR, footR) })
+                        {
+                            // the knee off the plane through the hip and the ankle that holds the walking direction (bowed in or out)
+                            var hk = kn.position - th.position; var ha = ft.position - th.position; var nrm = Vector3.Cross(ha, fw);
+                            if (nrm.sqrMagnitude < 1e-6f || ha.magnitude < 0.2f) continue; nrm.Normalize();
+                            float off = Mathf.Abs(Mathf.Asin(Mathf.Clamp(Vector3.Dot(hk.normalized, nrm), -1f, 1f))) * Mathf.Rad2Deg; kneeOffMax = Mathf.Max(kneeOffMax, off); kneeOffSum += off;
+                        }
+                        n++;
+                        // the loop seam: the left foot (root space) from one frame to the next, at the frame the clip wraps vs any other
+                        var info = a.GetCurrentAnimatorStateInfo(0); float t = info.normalizedTime % 1f; var pl = root.InverseTransformPoint(footL.position);
+                        if (havePrev) { float step = (pl - prevL).magnitude; if (lastT >= 0f && t < lastT - 0.5f) { seamJump = Mathf.Max(seamJump, step); wraps++; } else { stepSum += step; steps++; } }
+                        prevL = pl; havePrev = true; lastT = t;
+                    };
+                    string tag = $"{nm}_{lbl.Replace(", ", "_").Replace(' ', '_')}";
+                    CamPreset(90f, 3.4f, 0.9f, 0.7f); yield return Sheet(dir + tag + "_side", hf, 0.09f, true);
+                    CamPreset(0f, 3.2f, 1.1f, 0.9f); yield return Sheet(dir + tag + "_front", hf, 0.09f, true);
+                    perFrame = null;
+                    if (layers) { CamPreset(70f, 1.8f, 0.35f, 0.2f); yield return Sheet(dir + tag + "_feet", hf, 0.07f, true); }
+                    float meanStep = steps > 0 ? stepSum / steps : 0f;
+                    Log($"RUN {nm,-7} | {lbl} | speed {sp:0.00} m/s | planted foot slides {slide * 100f:0.0} cm/s (forward drift {fwd * 100f:+0.0;-0.0} cm/s), off the ground {gap * 100f:0.0} cm | gait {lastParam:0.00} cadence x{lastRate:0.00} stride x{lastWarp:0.00} | hip bob {(hHi - hLo) * 100f:0.0} cm peak to peak | shoulders over hips {B.TwistShownHi - B.TwistShownLo:0} deg shown (clip {B.TwistRawHi - B.TwistRawLo:0}) peak to peak | knees off the leg plane mean {(n > 0 ? kneeOffSum / (2 * n) : 0):0} max {kneeOffMax:0} deg | foot at the clip's wrap moves {seamJump * 100f:0.0} cm vs {meanStep * 100f:0.0} cm a frame (a rough read; the muscle seam above is the measure)");
+                }
+            }
+            rig.Settings.torso.strong = false; ws.sprintSpeed = keepWs; if (rig.Move != null) rig.Move.Spec.sprintSpeed = keepSpec; PureRun(false); rig.SetRun(0); AllLayers(rig, true);
         }
         static IEnumerator TwistSheets(Line F)
         {

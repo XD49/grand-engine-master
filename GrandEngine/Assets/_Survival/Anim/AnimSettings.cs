@@ -27,6 +27,9 @@ namespace GE.Survival.Anim
         [Tooltip("Other test bodies F7 cycles through after the reference body: the same controller, clips, layers and code")] public BodyChoice[] bodies = new BodyChoice[0];
         [Tooltip("The body Play starts with (and the main check's stills use): a name from the bodies list; empty or unknown = the reference body")] public string defaultBody = "A2b";
         [Tooltip("T: bodies wear the lighter base colour when they have one (else their own)")] public bool lightTexture = true;
+        [Header("COLD-1 run choice (R cycles in Survival_Anim)")]
+        [Tooltip("Tripo A's run stride (one cycle, in place), put in place of the run clip when R picks it")] public AnimationClip tripoRunA;
+        [Tooltip("Tripo A's own ground speed in body units (m/s / human scale), like the other clip speeds; 0 = RunCompare's 2.12 m/s on this body. GE/Anim/Check runs measures it (the speed at which a planted foot stands still)")] public float tripoRunAClipSpeed = 0f;
 
         public static LookSettings ReviewLookDefaults() => new LookSettings
         {
@@ -79,6 +82,7 @@ namespace GE.Survival.Anim
         [Tooltip("Cover the speed with longer / shorter steps as well as cadence (off = cadence only: slow motion or fast shuffling)")] public bool strideLength = true;
         [Tooltip("Stride length limits (feet placed further along / closer in)")] public float minWarp = 0.6f, maxWarp = 1.6f;
         [Tooltip("Gaits switch over this share either side of the switch speed")] [Range(0.02f, 0.4f)] public float switchBand = 0.12f;
+        [Tooltip("COLD-1 (C): when > 0, the walk-run and run-sprint switch speeds use this run speed (body units) instead of the run clip's own: a swapped-in run clip (R: Tripo A) plays over the same speeds as the one it replaces")] public float switchRunClipSpeed = 0f;
         [Tooltip("Seconds to settle the gait (start / stop / change)")] public float gaitDamp = 0.12f;
         [Tooltip("Off mode: the speed the naive code calls 'full run' (m/s)")] public float naiveRunSpeed = 4.6f;
     }
