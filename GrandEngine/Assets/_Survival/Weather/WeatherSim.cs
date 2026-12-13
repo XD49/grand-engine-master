@@ -1,0 +1,164 @@
+using System;
+using System.Collections.Generic;
+using GE.Survival.Snow;
+using UnityEngine;
+
+namespace GE.Survival.Weather
+{
+    // WX-SIM (Lead 12-13, director: "every playtest different"): a simple weather simulation. Plain C#, no scene objects.
+    // Time is PLAY seconds (seconds of play at normal speed; the caller passes real dt x the clock's speed-up, so Y runs it faster).
+    // It steps exactly once per play second with its own random numbers from the seed, so one seed = one timeline on any frame rate.
+    //   front: a weather system passing, phase 0..1 over its length (0.5 = its peak); between fronts a quiet spell (clear, light wind)
+    //   cloud: follows the front with a lag, so the sky greys and the fog closes before the first flakes
+    //   wind: light between fronts, rising with the front, gusts on top; the direction veers as a front passes
+    //   snow: only if the front's roll said so, once cloud passes snowCloud; a blizzard is the same numbers driven harder
+    // WriteTo fills one WeatherPreset a frame (the knobs the drift, fire, cold body and look already read). Pin = a forced state.
+    public sealed class WeatherSim
+    {
+        public readonly int Seed; public ClimateProfile Profile;
+        public double PlaySeconds { get; private set; }
+        public int Steps { get; private set; }
+
+        // the state (read freely)
+        public bool InFront { get; private set; }
+        public float Phase { get; private set; }               // 0..1 through the current front; 0 between fronts
+        public float Strength { get; private set; }            // the current front's strength 0.5..1
+        public bool FrontSnows { get; private set; }
+        public bool FrontBlizzard { get; private set; }
+        public float Cloud { get; private set; }               // 0 clear .. 1 overcast
+        public float WindMs { get; private set; }
+        public float WindTowardDeg { get; private set; }
+        public float FallCmPerHour { get; private set; }
+        public bool Snowing => FallCmPerHour > 0f;
+        public int Fronts { get; private set; }
+        public int BlizzardFronts { get; private set; }
+        public int SnowFronts { get; private set; }
+
+        // a forced weather (the debug keys): written instead of the sim; the sim keeps running underneath
+        public WeatherPreset Pinned;
+        public void Pin(WeatherPreset p) { Pinned = p; Say($"pinned to {p?.name}"); }
+        public void Release() { if (Pinned != null) Say("released to the sim"); Pinned = null; }
+
+        public readonly List<string> Log = new List<string>();
+        public event Action<string> OnEvent;
+
+        ulong rng; double acc; float quietLeft, frontLen, baseToward, veer, gustA, gustB; int gustAt;
+
+        public WeatherSim(ClimateProfile p, int seed)
+        {
+            Profile = p; Seed = seed == 0 ? 1 : seed; rng = (ulong)(uint)Seed * 0x9E3779B97F4A7C15UL + 0x632BE59BD9B9B97FUL; Next();
+            baseToward = p.windTowardDeg; WindTowardDeg = baseToward; gustA = Signed(); gustB = Signed();
+            quietLeft = Range(p.quietMin) * 60f * p.firstQuietShare; WindMs = p.windRangeMs.x;
+            Say($"WEATHER seed {Seed}, profile {p.name}");
+        }
+
+        public static int NewSeed() { unchecked { int s = Environment.TickCount * 7919 ^ Guid.NewGuid().GetHashCode(); return (s & 0x7fffffff) == 0 ? 1 : (s & 0x7fffffff); } }
+
+        // advance by play seconds (real dt x time speed); steps whole seconds
+        public void Advance(float playDt) { acc += Mathf.Max(0f, playDt); while (acc >= 1.0) { acc -= 1.0; Step(); } }
+
+        void Step()
+        {
+            var p = Profile; Steps++; PlaySeconds = Steps;
+            if (!InFront)
+            {
+                quietLeft -= 1f;
+                if (quietLeft <= 0f) StartFront();
+            }
+            else
+            {
+                Phase += 1f / Mathf.Max(1f, frontLen);
+                if (Phase >= 1f) EndFront();
+            }
+            float f = InFront ? Mathf.Sin(Mathf.PI * Phase) : 0f; // the front's shape: 0 at its ends, 1 at its peak
+            // cloud leads: its target runs ahead of the front's shape (rises in the first third), then follows it with a lag
+            float lead = InFront ? Mathf.Sin(Mathf.PI * Mathf.Clamp01(Phase * 1.5f) * 0.5f) * (Phase < 0.67f ? 1f : Mathf.Clamp01((1f - Phase) / 0.33f)) : 0f;
+            float cloudTarget = InFront ? Mathf.Clamp01(Mathf.Max(lead, f) * (0.75f + 0.25f * Strength) + (FrontSnows ? 0.1f : 0f)) : 0f;
+            Cloud += (cloudTarget - Cloud) * (1f - Mathf.Exp(-1f / Mathf.Max(1f, p.cloudLagMin * 60f)));
+            // wind: light in the quiet, rising with the front; a blizzard drives it to blizzardWindMs
+            float quiet = Mathf.Lerp(p.windRangeMs.x, p.windMeanMs, 0.4f), peak = FrontBlizzard ? p.blizzardWindMs : Mathf.Lerp(p.windMeanMs, p.windRangeMs.y, Strength);
+            if (Steps >= gustAt) { gustA = gustB; gustB = Signed(); gustAt = Steps + Mathf.Max(1, Mathf.RoundToInt(p.gustPeriodS)); }
+            float gt = 1f - (gustAt - Steps) / Mathf.Max(1f, p.gustPeriodS), gust = Mathf.Lerp(gustA, gustB, gt * gt * (3f - 2f * gt)) * p.gustMs * (0.5f + 0.5f * Mathf.Max(f, 0.3f));
+            WindMs = Mathf.Max(0f, Mathf.Lerp(quiet, peak, f) + gust);
+            WindTowardDeg = baseToward + veer * (InFront ? Mathf.SmoothStep(0f, 1f, Phase) : 0f);
+            // snow
+            float was = FallCmPerHour;
+            FallCmPerHour = FrontSnows && Cloud > p.snowCloud ? Mathf.Clamp01((Cloud - p.snowCloud) / Mathf.Max(0.01f, 1f - p.snowCloud) * 1.5f) * (FrontBlizzard ? p.blizzardSnowCmH : p.snowMaxCmH * Strength) : 0f;
+            if (was <= 0f && FallCmPerHour > 0f) Say($"snow starts{(FrontBlizzard ? " (blizzard)" : "")}, cloud {Cloud:0.00}, wind {WindMs:0.0} m/s");
+            if (was > 0f && FallCmPerHour <= 0f) Say("snow stops");
+        }
+
+        void StartFront()
+        {
+            var p = Profile; InFront = true; Phase = 0f; Fronts++;
+            FrontBlizzard = Next01() < p.blizzardChance; FrontSnows = FrontBlizzard || Next01() < p.snowChance; if (FrontBlizzard) BlizzardFronts++; if (FrontSnows) SnowFronts++;
+            Strength = FrontBlizzard ? 1f : 0.5f + 0.5f * Next01();
+            frontLen = (FrontBlizzard ? Range(p.blizzardMin) + 4f : Range(p.frontMin)) * 60f; // a blizzard's front: its snow length + the build-up and clearing
+            veer = Range(p.veerDeg) * (Next01() < 0.5f ? -1f : 1f);
+            Say($"front {Fronts} starts: {(FrontBlizzard ? "BLIZZARD" : FrontSnows ? "snow" : "dry")}, strength {Strength:0.00}, {frontLen / 60f:0.0} play min, veers {veer:0} deg");
+        }
+
+        void EndFront()
+        {
+            InFront = false; Phase = 0f; baseToward = Mathf.Repeat(baseToward + veer, 360f); veer = 0f;
+            quietLeft = Range(Profile.quietMin) * 60f; Say($"front {Fronts} clears; quiet for {quietLeft / 60f:0.0} play min");
+        }
+
+        // the knobs today's systems read. dayHigh as the preset's air; the night cooling scaled so the clock's night lands on
+        // nightLowClearC under a clear sky and cloudNightWarmC warmer under full cloud
+        public void WriteTo(WeatherPreset o)
+        {
+            if (Pinned != null) { o.name = Pinned.name; o.airC = Pinned.airC; o.windMs = Pinned.windMs; o.fallCmPerHour = Pinned.fallCmPerHour; o.fog = Pinned.fog; o.flakes = Pinned.flakes; o.nightSwing = Pinned.nightSwing; o.clearSky = Pinned.clearSky; return; }
+            var p = Profile; o.name = FrontBlizzard && Snowing ? "sim blizzard" : Snowing ? "sim snow" : InFront ? "sim front" : "sim quiet";
+            o.airC = p.dayHighC;
+            o.nightSwing = NightSwing(p, Cloud);
+            o.windMs = WindMs; o.fallCmPerHour = FallCmPerHour;
+            float snow = Mathf.Clamp01(FallCmPerHour / Mathf.Max(0.01f, p.snowMaxCmH));
+            var fog = Vector2.Lerp(p.fogClear, p.fogOvercast, Cloud); fog = Vector2.Lerp(fog, p.fogSnow, snow);
+            if (FrontBlizzard && Snowing) fog = Vector2.Lerp(fog, p.fogBlizzard, Mathf.Clamp01(FallCmPerHour / Mathf.Max(0.01f, p.blizzardSnowCmH)));
+            o.fog = fog;
+            o.flakes = FrontBlizzard && Snowing ? Mathf.Lerp(FallCmPerHour * p.flakesPerCmH, p.blizzardFlakes, Mathf.Clamp01(FallCmPerHour / Mathf.Max(0.01f, p.blizzardSnowCmH))) : FallCmPerHour * p.flakesPerCmH;
+            o.clearSky = 1f - Cloud;
+        }
+        // the clock's night cooling x this: the night low = dayHighC - clockSwingC x swing = nightLowClearC + cloudNightWarmC x cloud
+        // (DayClock.Offset: (clock air - calm air) x nightSwing, the clock running calm air -12 by day to -24 at night)
+        public static float NightSwing(ClimateProfile p, float cloud) => (p.dayHighC - p.nightLowClearC - p.cloudNightWarmC * Mathf.Clamp01(cloud)) / Mathf.Max(0.1f, p.clockSwingC);
+        public static float NightLowC(ClimateProfile p, float cloud) => p.dayHighC - p.clockSwingC * NightSwing(p, cloud);
+        // tests: run whole steps without a frame loop
+        public void StepSeconds(int n) { for (int i = 0; i < n; i++) Step(); }
+        public WeatherPreset Preset() { var o = new WeatherPreset("sim", 0f, 0f, 0f, Vector2.one, 0f); WriteTo(o); return o; }
+
+        // the gate's determinism check: one number for a seed's whole timeline (every 10 play s: cloud, wind, direction, snow)
+        public static ulong TimelineHash(ClimateProfile p, int seed, float playMinutes)
+        {
+            var s = new WeatherSim(p, seed); ulong h = 14695981039346656037UL;
+            int n = Mathf.RoundToInt(playMinutes * 60f);
+            for (int i = 0; i < n; i++)
+            {
+                s.Step();
+                if (i % 10 != 0) continue;
+                foreach (int v in new[] { Mathf.RoundToInt(s.Cloud * 1000f), Mathf.RoundToInt(s.WindMs * 100f), Mathf.RoundToInt(s.WindTowardDeg * 10f), Mathf.RoundToInt(s.FallCmPerHour * 100f), s.Fronts })
+                    unchecked { h ^= (ulong)(uint)v; h *= 1099511628211UL; }
+            }
+            return h;
+        }
+
+        // the first seed from `from` whose first `fronts` fronts include a blizzard within `playMinutes` (the gate's S3)
+        public static int FindBlizzardSeed(ClimateProfile p, int from, float playMinutes, int tries = 5000)
+        {
+            for (int seed = Mathf.Max(1, from); seed < from + tries; seed++)
+            {
+                var s = new WeatherSim(p, seed); int n = Mathf.RoundToInt(playMinutes * 60f);
+                for (int i = 0; i < n; i++) { s.Step(); if (s.FrontBlizzard && s.Snowing) return seed; }
+            }
+            return 0;
+        }
+
+        void Say(string m) { string line = $"WEATHER {Clock()} {m}"; Log.Add(line); OnEvent?.Invoke(line); }
+        string Clock() { int t = Steps; return $"{t / 60:00}:{t % 60:00}"; }
+        ulong Next() { rng ^= rng << 13; rng ^= rng >> 7; rng ^= rng << 17; return rng; }
+        float Next01() => (Next() >> 40) / (float)(1UL << 24);
+        float Signed() => Next01() * 2f - 1f;
+        float Range(Vector2 r) => r.x + (r.y - r.x) * Next01();
+    }
+}
