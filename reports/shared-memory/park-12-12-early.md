@@ -304,3 +304,10 @@ State at Sat 12 Dec 2026 ~01:15 (supersedes the last block of [[park-12-11-night
 - Coder 3 next: WX-0 white-day port (~9 h, plan approved with 300 m calm band + readability row), Survival_World captures for the 3-column sheet, then tool bar + head light. weather-sim pushed at 80a9da9b (snow always).
 - Next trunk stack (PC1 first): match-aim + cover fix, sizzle 1cc2025a, night1 (after it merges the trunk).
 - OPEN with the director: can the snow build-up (1 m per 10 game days, no settling) wait until after the one-night play. Play date ~3 working days, no slack.
+
+## State Sun 13 Dec, ~18:50 (newest)
+- **Cover fix DONE at home:** survival/smother-cover 511de4b7 (on match-aim 65bd399e on trunk addc3854). Cover = snow over the piece's AXIS / max(r, 2 cm). Fire2Play honest gate 9/9, twig lights and grows to 6.0 kW in 10 s; Smother (new leg 18c), WoodFire, LeanTo PASS; suite 435/0/9. Sent to PC1 for a full run; then it is the next trunk move (director runs the push).
+- Coder 4 admitted: NO Night1 leg ever lit twigs with the match (all fires set in code). Ordered: a real match leg in the Night1 gate. Night1 bots NOT passing: bot A (stay) died 8+ times by day; I asked WHY (bot or game) with a timeline before anything is tuned. Dying start fire pinned at 2.9 min. Deadfall visible (11 of 11 from 5 m).
+- Coder 3 (branch survival/weather-sim e5b6f7cc = snow always + WX-0 white day port; first sheet seen by the director): queue = flakes + wind streaks "before" sheet (he asked) -> near/far ground BAND fix -> 4-step "day grey" strip (he wants the day a step greyer for depth and silhouette) -> track probe (prints do not show by day) -> intensity ladder (mix falling + streaks, wind-lifted ground snow required) -> tool bar + head light.
+- Rule added today: no windowed Unity run before a -batchmode -quit compile check passed (a Safe Mode dialog reached the director's screen).
+- Director decisions today are in weather-system-approved.md (snow always, fog always, WX-0 target but a step greyer, night-scene flakes as base, mix approved, blizzard 2 % at the start OK) and fire-v2-direction.md (match rule).
