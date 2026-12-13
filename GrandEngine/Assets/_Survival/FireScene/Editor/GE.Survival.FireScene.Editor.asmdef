@@ -2,6 +2,8 @@
     "name": "GE.Survival.FireScene.Editor",
     "rootNamespace": "GE.Survival.FireScene.EditorTools",
     "references": [
+        "GE.Survival.Weather",
+        "GE.Survival.WeatherLook",
         "GE.Survival.Core",
         "GE.Survival.Move",
         "GE.Survival.Dig",

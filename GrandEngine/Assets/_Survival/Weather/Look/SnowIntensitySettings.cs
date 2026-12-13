@@ -39,6 +39,7 @@ namespace GE.Survival.WeatherLook
         [Tooltip("Share of the light's colour kept (0 white .. 1 the light's colour)")] [Range(0f, 1f)] public float colour = 0.3f;
         [Tooltip("By day a streak is the air colour x this (under 1: it reads darker than the grey-white air)")] [Range(0f, 1.5f)] public float dayShade = 0.8f;
         [Tooltip("By day, its opacity")] [Range(0f, 1f)] public float dayAlpha = 0.9f;
+        [Tooltip("LOOK-D (Lead 12-13: snow always falls, seen at every step by day): the smallest a streak draws, share of the screen, by day / by night. Day 8-16 mm streaks drew under 2 px and vanished; night stays small (the lights show them)")] public Vector2 minScreenDayNight = new Vector2(0.0022f, 0.0009f);
         [Header("Snow inside the sight (the Lead 12-13: the blizzard looked emptiest; snow spread over 40 m in 14 m of fog vanishes)")]
         [Tooltip("From this intensity the streak box shrinks toward the visible distance, so the same count falls where it can be seen")] [Range(0f, 1f)] public float sightFrom = 0.5f;
         [Tooltip("At intensity 1 the box spans this x the fog end, m (x/z); never wider than its own box")] public float sightBoxMul = 2.2f;

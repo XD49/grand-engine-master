@@ -102,7 +102,7 @@ namespace GE.Survival.WeatherLook
                 var vel = ps.velocityOverLifetime;
                 vel.x = new ParticleSystem.MinMaxCurve(wind3.x * 0.85f - 0.6f, wind3.x * 1.15f + 0.6f); vel.z = new ParticleSystem.MinMaxCurve(wind3.z * 0.85f - 0.6f, wind3.z * 1.15f + 0.6f);
                 vel.y = new ParticleSystem.MinMaxCurve(-1.6f, gWind > 4f ? 0.4f : -0.7f);
-                streaks.R.velocityScale = Mathf.Lerp(s.streakStretch, s.streakStretchHigh, v); streaks.R.maxParticleSize = Mathf.Lerp(s.streakMaxScreen.x, s.streakMaxScreen.y, v);
+                streaks.R.velocityScale = Mathf.Lerp(s.streakStretch, s.streakStretchHigh, v); streaks.R.maxParticleSize = Mathf.Lerp(s.streakMaxScreen.x, s.streakMaxScreen.y, v); streaks.R.minParticleSize = Mathf.Min(streaks.R.maxParticleSize, Mathf.Lerp(s.minScreenDayNight.y, s.minScreenDayNight.x, dk));
                 streaks.Light(lit, s.gain, s.forward, s.colour, dk, s.dayShade, s.dayAlpha);
             }
 
@@ -119,7 +119,7 @@ namespace GE.Survival.WeatherLook
                 var vel = ps.velocityOverLifetime;
                 vel.x = new ParticleSystem.MinMaxCurve(nv.x * 0.85f - 0.8f, nv.x * 1.15f + 0.8f); vel.z = new ParticleSystem.MinMaxCurve(nv.z * 0.85f - 0.8f, nv.z * 1.15f + 0.8f);
                 vel.y = new ParticleSystem.MinMaxCurve(-2.2f, 0.6f);
-                near.R.velocityScale = s.streakStretchHigh; near.R.maxParticleSize = s.nearMaxScreen;
+                near.R.velocityScale = s.streakStretchHigh; near.R.maxParticleSize = s.nearMaxScreen; near.R.minParticleSize = Mathf.Min(s.nearMaxScreen, Mathf.Lerp(s.minScreenDayNight.y, s.minScreenDayNight.x, dk));
                 near.Light(lit, s.gain, s.forward, s.colour, dk, s.dayShade, s.dayAlpha);
             }
 

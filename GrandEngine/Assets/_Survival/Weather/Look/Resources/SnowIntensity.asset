@@ -34,8 +34,9 @@ MonoBehaviour:
   gain: 2.2
   forward: 3
   colour: 0.3
-  dayShade: 0.8
+  dayShade: 0.62
   dayAlpha: 0.9
+  minScreenDayNight: {x: 0.0022, y: 0.0009}
   sightFrom: 0.5
   sightBoxMul: 2.2
   nearFrom: 0.45

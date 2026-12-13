@@ -548,7 +548,7 @@ namespace GE.Survival.FireScene
         void LateUpdate()
         {
             if (!rig || axeHelpOn) return;
-            axeHelpOn = true; rig.SetExtraHelp("axe", AxeHelp);
+            axeHelpOn = true; rig.SetExtraHelp("axe", ToolBar.I ? AxeHelp.Replace("5 axe", "1 axe") : AxeHelp); if (ToolBar.I) rig.SetExtraHelp("tools", "1-7 the tool bar (axe shovel pick level matches kindling sticks)     V head light");
         }
         void OnGUI()
         {

@@ -38,6 +38,7 @@ namespace GE.Survival.Dig2
         public Dig2Tool Tool = Dig2Tool.Pick;
         public float ShapeRadius;
         public bool UseInput = true, Hold, ShowHelp = true;
+        public bool DigitKeysOff; // TOOL-1: set by the tool bar while it owns the number keys
         public bool Stowed; // FIRE2-GATE (opt-in): the hands hold something else: the tool hangs on the back, no swing pose
         public bool BigKeyOff; // FIRE2-HOLD (opt-in): G is the hold's throw there, not the big tool
         public bool StowIdle; // FIRE2-HOLD (opt-in, Fire2 + Hold): the tool also hangs on the back when no dig is in use (a dig takes it out)
@@ -232,11 +233,12 @@ namespace GE.Survival.Dig2
             bool locked = GE.Survival.Core.CursorGate.Locked;
             if (kb != null)
             {
+                if (!DigitKeysOff) { // TOOL-1: the tool bar owns 1-7 where it is up (Night1)
                 if (kb.digit1Key.wasPressedThisFrame) SelectTool(Dig2Tool.Shovel);
                 if (kb.digit2Key.wasPressedThisFrame) SelectTool(Dig2Tool.Pick);
                 if (kb.digit3Key.wasPressedThisFrame) SelectTool(Dig2Tool.Raise);
                 if (kb.digit4Key.wasPressedThisFrame) SelectTool(Dig2Tool.Level);
-                if (kb.digit5Key.wasPressedThisFrame) SelectTool(Dig2Tool.Axe);
+                if (kb.digit5Key.wasPressedThisFrame) SelectTool(Dig2Tool.Axe); }
                 if (!BigKeyOff && kb.gKey.wasPressedThisFrame) SetBig(!Big);
                 if (kb.tKey.wasPressedThisFrame) { Mode = Mode == LevelMode.Stake ? LevelMode.FirstHit : LevelMode.Stake; LevelSet = false; Say(Mode == LevelMode.Stake ? "level to the stake" : "level to the first hit"); }
                 if (kb.bKey.wasPressedThisFrame) { LargeBrush = !LargeBrush; Say(LargeBrush ? $"large level brush ({settings.level.largeRadius * 2f:0} m)" : "normal level brush"); }

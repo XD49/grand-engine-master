@@ -522,11 +522,13 @@ namespace GE.Survival.FireScene
             var sb = new System.Text.StringBuilder(); foreach (var k in order) sb.Append(n[k] == 1 ? k : $"{n[k]} {k}s").Append(", ");
             return sb.ToString().TrimEnd(' ', ',');
         }
-        public const string ShortHelp = "F take, F again adds a light piece to the armful (a burning stick: a torch; a trunk by its cold end)     Q set one down     hold Q lay all on the fire / drop all     wheel turn it     G throw     C match     I readout     H all keys";
+        // HANDS-1 (12-13): the bottom line is keys only and short; the sentences live behind H
+        public const string ShortHelp = "F take    Q down    hold Q all    C match    H help";
+        public const string KeysHelp = "F take, F again adds a light piece to the armful (a burning stick: a torch; a trunk by its cold end)     Q set one down     hold Q lay all on the fire / drop all     wheel turn it     G throw     C match     I readout     H all keys";
         void ApplyHelp()
         {
             if (!helpSet) return;
-            Snow.SetHelp(FullHelp ? OneRig.Help.Replace("F fire here", "").Replace("5 calm  6 snowfall  7 blizzard  8 clear   [ ] turn the wind", one && one.DebugKeysNeedAlt ? "Alt+5..8 weather   Alt+[ ] wind" : "5 calm  6 snowfall  7 blizzard  8 clear   [ ] turn the wind") + "\n" + ShortHelp + "     F3 weather rows" + ExtraHelpText() : ShortHelp);
+            Snow.SetHelp(FullHelp ? OneRig.Help.Replace("F fire here", "").Replace("5 calm  6 snowfall  7 blizzard  8 clear   [ ] turn the wind", one && one.DebugKeysNeedAlt ? "Alt+5..8 weather   Alt+[ ] wind" : "5 calm  6 snowfall  7 blizzard  8 clear   [ ] turn the wind") + "\n" + KeysHelp + "     F3 weather rows" + ExtraHelpText() : ShortHelp);
             if (one.Dig) one.Dig.HideHud = !FullHelp;
         }
 
