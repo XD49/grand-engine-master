@@ -146,3 +146,4 @@
 - [Cold zero rule](cold-zero-rule.md) — 12-13: feels-like 0 = balance, minus drains, plus refills; mild first day, 2 min at -8, night colder
 - [Fast iteration when he is free](fast-iteration-when-he-is-free.md) — 12-13: tweaks back in minutes while he plays; heavy checks only while he is away
 - [Night1 verdict 12-14](night1-play-verdict-12-14.md) — five fixes for this loop (no match, no carried fire, respawn, health bar, foot trace); no new mechanic before a planning talk
+- [Next mechanic ideas 12-14](next-mechanic-ideas-12-14.md) — NOT decided: natural starter terrain, explore + items with heat upgrade as area goal, neutral heat-seeking mob that remembers
