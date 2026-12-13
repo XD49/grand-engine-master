@@ -73,8 +73,25 @@ namespace GE.Survival.FireScene.EditorTools
             float nearest = 999f; foreach (var t in ns.Stand) nearest = Mathf.Min(nearest, Flat(t.At - ns.Camp).magnitude);
             var rd = sn.ReadingAt(o.Valley.Player.transform.position);
             Log($"START weather {sn.Weather.Kind}, wind {minWind:0.0}-{maxWind:0.0} m/s over 4 s, fall {sn.Weather.FallCmPerHour:0.0} cm/h, fog {RenderSettings.fogStartDistance:0}-{RenderSettings.fogEndDistance:0} m, air {sn.AirC:0.0} C, felt {rd.FeltC:0.0} C (wind there {rd.WindMs:0.0}); nearest stand tree {nearest:0.0} m");
-            HCheck("wind from the first second (over 5 m/s)", minWind > 5f);
-            HCheck("snow falling from the first second", sn.Weather.Kind == WeatherKind.Snowfall && sn.Weather.FallCmPerHour > 0.1f);
+            // COLD-ZERO-1: the start area's mild fixed weather (HARD-1's wind, gusts and heavy snowfall off)
+            var nst = ns.settings; var mw = nst.mild;
+            HCheck($"HARD-1 weather off in the scene's default", !nst.hardWeather);
+            HCheck($"the area's wind, steady ({mw.windMs:0.0} m/s +-0.3, gusts {mw.gustMs:0})", Mathf.Abs(minWind - mw.windMs) < 0.3f && Mathf.Abs(maxWind - mw.windMs) < 0.3f);
+            HCheck($"light snow falling from the first second ({mw.fallCmH:0.0} cm/h, the ladder's step 1)", sn.Weather.Kind == mw.kind && Mathf.Abs(sn.Weather.FallCmPerHour - mw.fallCmH) < 0.01f);
+            var siN = Object.FindAnyObjectByType<GE.Survival.WeatherLook.SnowIntensity>(); HCheck("the snow look's near layer off", siN != null && !siN.NearOn);
+            {
+                var dsA = o.DaySettings.clock; float keepT = o.Clock.T; var openAt = ns.Camp + up * 25f - side * 4f; var airRow = new StringBuilder("AREA AIR");
+                foreach (var (nm, ts, want) in new[] { ("warmest (mid-afternoon)", -1f, mw.dayAirC), ("start", nst.startMinAfterDawn * 60f, float.NaN), ("dusk", DayClock.DayS(dsA), float.NaN), ("midnight", DayClock.DayS(dsA) + DayClock.NightS(dsA) * 0.5f, float.NaN), ("coldest (end of the night)", DayClock.CycleS(dsA) - 30f, mw.nightAirC) })
+                {
+                    float tt = ts;
+                    if (ts < 0f) { float best = -1f; for (float x = 0f; x < DayClock.DayS(dsA); x += 10f) if (DayClock.Warmth(dsA, x) > best) { best = DayClock.Warmth(dsA, x); tt = x; } }
+                    o.Clock.Set(tt); o.Clock.Paused = true; yield return Frames(10);
+                    var ro = sn.ReadingAt(openAt);
+                    airRow.Append($" | {nm} {o.Clock.Face}: air {sn.AirC:0.0}, open felt {ro.FeltC:0.0} (wind {ro.WindMs:0.0}, shelter {ro.Shelter:0.00}; fully open {ro.OpenWindMs:0.0} m/s: {Felt.WindChill(ro.AirC, ro.OpenWindMs):0.0})");
+                    if (!float.IsNaN(want)) HCheck($"area air at its {nm} {want:0} C +-1 (got {sn.AirC:0.0})", Mathf.Abs(sn.AirC - want) < 1f);
+                }
+                Log(airRow.ToString()); o.Clock.Set(keepT); o.Clock.Paused = false; yield return Frames(10);
+            }
             float seen = FogSeen(nearest); Log($"START the nearest stand tree through the fog ({RenderSettings.fogMode}, density {RenderSettings.fogDensity:0.000}): {seen * 100f:0.0} % seen");
             HCheck("the forest not seen from the fire (the nearest stand tree under 5 % through the fog)", seen < 0.05f);
             yield return Stand(ns.Camp - ns.Upwind * 2.5f, ns.Camp + ns.Upwind * 30f, 5f); yield return Shot("hard_01_start_toward_forest");
@@ -92,6 +109,7 @@ namespace GE.Survival.FireScene.EditorTools
                 ("behind a lean-to wall, no fire (14 m)", ns.Camp - side * 14f, true, 0.9f),
                 ("open, 25 m out", ns.Camp + up * 25f - side * 4f, false, 0f),
             };
+            float zeroErr = 0f, hudErr = 0f;
             var table = new StringBuilder("BREATH TABLE (s to empty from 100; '+x/s' = filling)\n");
             foreach (var pl in places)
             {
@@ -106,7 +124,7 @@ namespace GE.Survival.FireScene.EditorTools
                 foreach (var mode in new[] { "stand", "walk", "run" })
                 {
                     o.Move.Place(OnGround(pl.at - side * (mode == "stand" ? 0f : 1.5f)), Mathf.Atan2(side.x, side.z) * Mathf.Rad2Deg); yield return Frames(6);
-                    float sum = 0f, heat = 0f, keep = 0f, shel = 0f; int n = 0; float end = Time.time + 5f; int dir = 1; var c = pl.at;
+                    float sum = 0f, heat = 0f, keep = 0f, shel = 0f, feltSum = 0f; int n = 0; float end = Time.time + 5f; int dir = 1; var c = pl.at; float real0 = Time.unscaledTime;
                     while (Time.time < end)
                     {
                         cb.Warmth = 60f; cb.Health = 100f;
@@ -116,17 +134,22 @@ namespace GE.Survival.FireScene.EditorTools
                             w.Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; w.Move = new Vector2(0f, 1f); w.Sprint = mode == "run";
                         }
                         else w.Move = Vector2.zero;
-                        if (Time.time > end - 4f) { sum += cb.RateNow; heat += cb.HeatNow; keep += rig.WindKeepNow; shel += sn.ShelterAt(w.transform.position, 1f); n++; }
+                        if (Time.time > end - 4f) { sum += cb.RateNow; heat += cb.HeatNow; keep += rig.WindKeepNow; shel += sn.ShelterAt(w.transform.position, 1f); n++; feltSum += cb.FeltNow;
+                            zeroErr = Mathf.Max(zeroErr, Mathf.Abs(cb.RateNow - cb.Cold.zeroK * cb.FeltNow)); }
                         yield return null;
                     }
+                    // the HUD's average runs on real time (the gate runs faster than real): stand on until 3.5 real s have passed, then compare
+                    if (mode == "stand") { while (Time.unscaledTime - real0 < 3.5f) { cb.Warmth = 60f; w.Move = Vector2.zero; yield return null; } hudErr = Mathf.Max(hudErr, Mathf.Abs(sn.ShownFeltC - cb.FeltNow)); }
                     w.Move = Vector2.zero; w.Sprint = false;
                     float r = n > 0 ? sum / n : 0f; string cell = r < -1e-3f ? $"{100f / -r,5:0} s" : $"+{r:0.0}/s";
-                    table.Append($" | {mode} {cell} (fire +{heat / Mathf.Max(1, n):0}, keep {keep / Mathf.Max(1, n):0.00}, shelter {shel / Mathf.Max(1, n):0.00})");
+                    table.Append($" | {mode} {cell} (felt {feltSum / Mathf.Max(1, n):0.0}, fire +{heat / Mathf.Max(1, n):0}, keep {keep / Mathf.Max(1, n):0.00}, shelter {shel / Mathf.Max(1, n):0.00})");
                 }
                 table.Append('\n');
                 if (wall) { sn.ExtraWalls.Remove(wall.GetComponent<Collider>()); Object.Destroy(wall); }
             }
             Log(table.ToString());
+            HCheck($"COLD-ZERO-1: the bar moves by zeroK x felt alone, standing, walking and running (largest gap {zeroErr:0.0000}/s)", cb.Cold.zeroRule && zeroErr < 0.001f);
+            Log($"HUD the shown felt (a 3 s average) vs the bar's felt, standing still 3.5 real s in: largest gap {hudErr:0.00} C");
 
             // (3) the trips, from the fire, warmth 100
             foreach (var (name, far, run, pause) in new[] { ("stick run 8 m (walk, 4 s to pick)", 8f, false, 4f), ("forest and back, walking (8 s to gather)", 42f, false, 8f), ("forest and back, running (8 s to gather)", 42f, true, 8f) })

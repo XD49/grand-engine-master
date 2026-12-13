@@ -16,7 +16,7 @@ namespace GE.Survival.FireScene
     public sealed class FireLampShadows : MonoBehaviour
     {
         [Tooltip("Fire lamps that cast shadows at once (the nearest to the player)")] [Range(0, 4)] public int maxShadowed = 2;
-        [Tooltip("Shadow face size")] public LightShadowResolution resolution = LightShadowResolution.Medium;
+        [Tooltip("Not used: URP ignores Light.shadowResolution (PC1 warning spam 12-13); the size is the URP asset's additional-light tier")] public LightShadowResolution resolution = LightShadowResolution.Medium;
         [Tooltip("Shadow near plane, m (keeps the logs right under the lamp from blacking out the snow)")] public float nearPlane = 0.3f;
         [Tooltip("Off = every fire lamp shadowless (the old look, for the cost check)")] public bool shadowsOn = true;
         [Tooltip("Lamps are re-ranked this often, s")] public float every = 0.25f;
@@ -68,7 +68,7 @@ namespace GE.Survival.FireScene
                 bool own = (l.transform.position - chest).magnitude < ownLampM;
                 bool on = shadowsOn && !own && n < maxShadowed && l.enabled && l.intensity > 0.01f && (l.transform.position - at).magnitude < l.range + 20f;
                 l.shadows = on ? LightShadows.Soft : LightShadows.None;
-                if (on) { l.shadowResolution = resolution; l.shadowNearPlane = nearPlane; l.shadowStrength = 1f; l.shadowBias = 0.05f; l.shadowNormalBias = 0.4f; n++; }
+                if (on) { l.shadowNearPlane = nearPlane; l.shadowStrength = 1f; l.shadowBias = 0.05f; l.shadowNormalBias = 0.4f; n++; }
             }
             Shadowed = n; Lamps = lamps.Count;
         }

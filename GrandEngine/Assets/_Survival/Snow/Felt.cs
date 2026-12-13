@@ -50,6 +50,7 @@ namespace GE.Survival.Snow
         public WeatherKind Kind { get; private set; }
         public float AirC, WindMs, FallCmPerHour, Flakes, NightSwing = 1f, ClearSky; public Vector2 Fog;
         public float WindAdd; // S0-FIRE stage 2: m/s added on top of the preset's wind (the scene's rising wind); 0 elsewhere
+        public float FallSet = -1f; // COLD-ZERO-1: an area's own snowfall, cm/h, in place of the preset's (-1 = the preset's)
         WeatherPreset from; float t = 1f;
 
         public WeatherState(WeatherSettings s, WeatherKind k) { Kind = k; Snap(s.Get(k)); }
@@ -63,12 +64,12 @@ namespace GE.Survival.Snow
         public void Update(WeatherSettings s, float realDt)
         {
             var to = s.Get(Kind);
-            if (from == null || t >= 1f) { Snap(to); WindMs += WindAdd; return; }
+            if (from == null || t >= 1f) { Snap(to); WindMs += WindAdd; if (FallSet >= 0f) FallCmPerHour = FallSet; return; }
             t = Mathf.Min(1f, t + realDt / Mathf.Max(0.01f, s.blendSeconds)); float e = Mathf.SmoothStep(0f, 1f, t);
             AirC = Mathf.Lerp(from.airC, to.airC, e); WindMs = Mathf.Lerp(from.windMs, to.windMs, e);
             FallCmPerHour = Mathf.Lerp(from.fallCmPerHour, to.fallCmPerHour, e); Fog = Vector2.Lerp(from.fog, to.fog, e); Flakes = Mathf.Lerp(from.flakes, to.flakes, e);
             NightSwing = Mathf.Lerp(from.nightSwing, to.nightSwing, e); ClearSky = Mathf.Lerp(from.clearSky, to.clearSky, e);
-            WindMs += WindAdd;
+            WindMs += WindAdd; if (FallSet >= 0f) FallCmPerHour = FallSet;
         }
         public static Vector2 Toward(float yawDeg) { float r = yawDeg * Mathf.Deg2Rad; return new Vector2(Mathf.Sin(r), Mathf.Cos(r)); }
     }

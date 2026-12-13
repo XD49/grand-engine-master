@@ -111,6 +111,8 @@ namespace GE.Survival.FireScene
             // NIGHT-1 (health on): hard work holds warmth by workDrainX, not by workC (the scene's asset sets workC 0)
             EffNow = GE.Survival.Fire.Cold.Effective(Cold, FeltNow, one.Clock != null ? one.Clock.Light : 1f, sun, walking, working);
             RateNow = Cold.healthOn ? GE.Survival.Fire.Cold.Rate(Cold, EffNow, working, Running, HeatNow) : GE.Survival.Fire.Cold.Rate(Cold, EffNow);
+            // COLD-ZERO-1: the felt number alone (the HUD shows a 3 s average of this same number)
+            if (Cold.zeroRule) { EffNow = FeltNow; RateNow = GE.Survival.Fire.Cold.ZeroRate(Cold, FeltNow); }
             HealthRateNow = Cold.healthOn ? GE.Survival.Fire.Cold.HealthRate(Cold, Warmth, RateNow) : 0f;
             if (!Hold && !Dying)
             {

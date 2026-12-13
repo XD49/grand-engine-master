@@ -47,6 +47,9 @@ namespace GE.Survival.Fire
         [Tooltip("The fire's rewarm is added to the loss always (on: by a fire you fill up unless the wind strips its heat; off: the rewarm only sets a floor while gaining, as before)")] public bool rewarmAlways;
         [Tooltip("Running (over runMs) multiplies the warmth loss by this (hard breathing of cold air, sweat); 1 = off")] public float runDrainX = 1f;
         [Tooltip("Running counts from this speed, m/s")] public float runMs = 2.2f;
+        [Header("COLD-ZERO-1 (director 12-13: the number on screen is the whole truth)")]
+        [Tooltip("On: warmth a second = zeroK x the felt temperature shown (air - wind chill with shelter + fire heat). Below 0 drains, above 0 refills, 0 holds. Nothing else moves the bar (no sun, walking, work, running, rewarm, clothes). Off: the rule above")] public bool zeroRule;
+        [Tooltip("Warmth points a second per deg C of felt (0.104: a full bar lasts 120 s at -8)")] public float zeroK = 0.104f;
     }
 
     public enum ColdStage { Warm = 0, Cold = 1, Shivering = 2, Freezing = 3, Collapse = 4, Dead = 5 }
@@ -55,6 +58,8 @@ namespace GE.Survival.Fire
     {
         public static float Effective(ColdSettings s, float feltC, float daylight, float sunShare, bool walking, bool working) =>
             feltC + s.sunC * Mathf.Clamp01(daylight) * Mathf.Clamp01(sunShare) + (working ? s.workC : walking ? s.walkC : 0f);
+        // COLD-ZERO-1: warmth points a second from the felt number alone (linear, no cap)
+        public static float ZeroRate(ColdSettings s, float feltC) => s.zeroK * feltC;
         // warmth points a second (negative = losing)
         public static float Rate(ColdSettings s, float effC)
         {

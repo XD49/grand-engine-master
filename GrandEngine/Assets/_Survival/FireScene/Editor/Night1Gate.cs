@@ -121,28 +121,36 @@ namespace GE.Survival.FireScene.EditorTools
             // R: the reach rows (clock held, felt from the walker)
             Log("R | row | clock | felt C (wind, fire) | doing | first frost | warmth 0 | dead | turn back | turn-back m at 0.7 m/s");
             var open = camp + side * 25f;
+            // COLD-ZERO-1: the start area's own weather (wind < 0 = the area's, set by the scene); the old wilder rows went with HARD-1's weather
+            var mk = st.mild.kind;
             var rows = new (string name, float clockS, WeatherKind wx, float wind)[]
             {
-                ("normal day (wind 5)", DayClock.DayS(ds) * 0.4f, WeatherKind.Calm, 5f),
-                ("windy day (wind 9)", DayClock.DayS(ds) * 0.4f, WeatherKind.Calm, 9f),
-                ("clear night (wind 3)", DayClock.DayS(ds) + ds.turnMin * 60f + 120f, WeatherKind.Clear, 3f),
-                ("snowing night (wind 5)", DayClock.DayS(ds) + ds.turnMin * 60f + 120f, WeatherKind.Snowfall, 5f),
+                ("start area, start (08:50)", st.startMinAfterDawn * 60f, mk, -1f),
+                ("start area, day (40 %)", DayClock.DayS(ds) * 0.4f, mk, -1f),
+                ("start area, early night", DayClock.DayS(ds) + ds.turnMin * 60f + 120f, mk, -1f),
+                ("start area, end of the night", DayClock.CycleS(ds) - 120f, mk, -1f),
             };
             foreach (var r in rows)
             {
-                o.Clock.Set(r.clockS); o.Clock.Paused = true; snow.SetWeatherNow(r.wx); snow.Weather.WindAdd = 0f; snow.Weather.WindAdd = Mathf.Max(0f, r.wind - snow.Weather.WindMs);
+                o.Clock.Set(r.clockS); o.Clock.Paused = true;
+                // a later area's row: another kind (the scene leaves its wind alone); the start area's own: the scene sets it
+                if (r.wind >= 0f) { var wk = r.wx == mk ? WeatherKind.Calm : r.wx; snow.SetWeatherNow(wk); snow.Weather.WindAdd = 0f; snow.Weather.WindAdd = Mathf.Max(0f, r.wind - snow.Weather.WindMs); if (wk != r.wx) Log($"R | note: {r.name} drawn as {wk} (the start area's kind is held by the scene)"); }
+                else snow.SetWeatherNow(mk);
                 yield return Stand(open, open + up, 5f); yield return Frames(30);
                 float sum = 0f, heat = 0f, wind = 0f; int n = 0; for (int k = 0; k < 60; k++) { if (w.Env.Fed) { sum += w.Env.FeltC; heat += w.Env.HeatC; wind += w.Env.WindMs; n++; } yield return null; }
                 float felt = sum / Mathf.Max(1, n); float sun = r.wx == WeatherKind.Blizzard ? 0.2f : r.wx == WeatherKind.Snowfall ? 0.5f : 1f; float light = o.Clock.Light;
-                foreach (var (doing, walk, work) in new[] { ("standing", false, false), ("walking", true, false), ("working", false, true), ("dragging home", true, true) })
+                // COLD-ZERO-1: the felt number alone moves the bar: one row for any activity
+                var doings = s.zeroRule ? new[] { ("any activity", false, false) } : new[] { ("standing", false, false), ("walking", true, false), ("working", false, true), ("dragging home", true, true) };
+                foreach (var (doing, walk, work) in doings)
                 {
-                    float e = Cold.Effective(s, felt, light, sun, walk, work); float rate = Cold.Rate(s, e, work, heat / Mathf.Max(1, n));
+                    float e = Cold.Effective(s, felt, light, sun, walk, work); float rate = s.zeroRule ? Cold.ZeroRate(s, felt) : Cold.Rate(s, e, work, heat / Mathf.Max(1, n));
                     if (rate >= 0f) { Log($"R | {r.name} | {o.Clock.Face} | {felt:0} ({wind / Mathf.Max(1, n):0.0} m/s) | {doing} | gains +{rate:0.00}/s"); continue; }
                     float lose = -rate, toFrost = (100f - Mathf.Max(s.firstFrostAt, s.shiverAt)) / lose, toZero = 100f / lose, dead = toZero + 100f / (lose * s.healthDrainX), back = dead * 0.5f;
                     Log($"R | {r.name} | {o.Clock.Face} | {felt:0} ({wind / Mathf.Max(1, n):0.0} m/s) | {doing} | {M(toFrost)} | {M(toZero)} | {M(dead)} | {M(back)} | {(walk ? back * FreshMs : 0f):0}");
                 }
             }
-            snow.SetWeatherNow(WeatherKind.Calm); snow.Weather.WindAdd = st.startWindMs; o.Clock.Paused = false;
+            if (st.hardWeather) { snow.SetWeatherNow(st.startWeather); snow.Weather.WindAdd = st.startWindMs; } else { snow.SetWeatherNow(mk); snow.Weather.WindAdd = 0f; }
+            o.Clock.Paused = false;
 
             // the deadfall by the first snag, seen from 5 m (Lead 12-13: none spawned under the snow; how many show)
             if (ns.Snags.Count > 0 && ns.Fall.Trees.Count > 0)

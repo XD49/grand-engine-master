@@ -28,6 +28,8 @@ namespace GE.Survival.WeatherLook
         // the cost table's switches
         public bool StreaksOn = true, NearOn = true, BlowOn = true, FogOn = true;
         public float Value { get; private set; }
+        // COLD-ZERO-1 (additive): the fog's intensity when another system fixes it (0..1; under 0 = Value, as before)
+        [System.NonSerialized] public float FogValue = -1f;
         public float Raw { get; private set; }
         public float Sheet { get; private set; }
         public float Lift { get; private set; }
@@ -75,7 +77,8 @@ namespace GE.Survival.WeatherLook
             Raw = IntensityOf(s, fall, wind);
             Value = !started ? Raw : Mathf.Lerp(Value, Raw, s.easeS > 0f ? 1f - Mathf.Exp(-dt / s.easeS) : 1f); started = true;
             float v = Value;
-            NightHaze(s, cam, v);
+            float fv = FogValue >= 0f ? FogValue : v;
+            NightHaze(s, cam, fv);
             bool beamOnly = YieldToLookTest && LampBeam; // the look test's night with the lamp on: ladder flakes show only where a light falls
             if (YieldToLookTest && !beamOnly) { Quiet(); return; }
 
@@ -165,8 +168,8 @@ namespace GE.Survival.WeatherLook
             {
                 float d = day ? day.Day : Mathf.Clamp01(rig.Clock != null ? rig.Clock.Light : 0f);
                 float camD = Vector3.Distance(cam.transform.position, rig.Valley.Player.transform.position);
-                float nEnd = Sample(s.nightFogM, v), dEnd = camD + Sample(s.daySightM, v);
-                FogEnd = Mathf.Lerp(nEnd, dEnd, d); float st = Mathf.Lerp(FogEnd * s.fogStartShare, Mathf.Lerp(s.dayFogStartM.x, s.dayFogStartM.y, v), d);
+                float nEnd = Sample(s.nightFogM, fv), dEnd = camD + Sample(s.daySightM, fv);
+                FogEnd = Mathf.Lerp(nEnd, dEnd, d); float st = Mathf.Lerp(FogEnd * s.fogStartShare, Mathf.Lerp(s.dayFogStartM.x, s.dayFogStartM.y, fv), d);
                 RenderSettings.fogStartDistance = Mathf.Min(st, FogEnd - 1f); RenderSettings.fogEndDistance = FogEnd;
                 cam.farClipPlane = Mathf.Max(FogEnd + 5f, 30f);
             }

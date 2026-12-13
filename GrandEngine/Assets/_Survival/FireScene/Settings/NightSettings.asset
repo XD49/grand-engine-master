@@ -98,3 +98,5 @@ MonoBehaviour:
     rewarmAlways: 1
     runDrainX: 1.25
     runMs: 2.2
+    zeroRule: 1
+    zeroK: 0.104

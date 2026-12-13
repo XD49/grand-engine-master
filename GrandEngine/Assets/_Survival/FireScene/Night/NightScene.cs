@@ -117,8 +117,9 @@ namespace GE.Survival.FireScene
         // HARD-1 (director 12-13): wind, snowfall and short sight from the first second; colder air; the wind strips the fire's warmth
         void Weather(SnowRig snow)
         {
-            snow.SetWeatherNow(settings.startWeather); snow.Weather.WindAdd = settings.startWindMs;
-            one.AirShiftC = settings.airShiftC;
+            if (settings.hardWeather) { snow.SetWeatherNow(settings.startWeather); snow.Weather.WindAdd = settings.startWindMs; snow.Weather.FallSet = -1f; one.AirShiftC = settings.airShiftC; }
+            else { snow.SetWeatherNow(settings.mild.kind); MildWeather(snow); }
+            var si = FindAnyObjectByType<GE.Survival.WeatherLook.SnowIntensity>(); if (si) { si.NearOn = settings.hardWeather || settings.mild.nearSnow; si.FogValue = settings.hardWeather || settings.mild.fogFallCmH <= 0f || !si.Settings ? -1f : GE.Survival.WeatherLook.SnowIntensity.IntensityOf(si.Settings, settings.mild.fogFallCmH, settings.mild.fogWindMs); }
             rig.FireWindStripPerMs = settings.fireWindStripPerMs; rig.FireWindKeepMin = settings.fireWindKeepMin;
             // C10: the feet make the track (no body-wide trench)
             if (settings.footPrints)
@@ -150,8 +151,29 @@ namespace GE.Survival.FireScene
         }
         public int FreshPoints { get; private set; }
         public NightSettings Settings => settings;
+        // COLD-ZERO-1: the starter area's fixed weather: its wind and snowfall on the weather kind, its own air by day and night
+        void MildWeather(SnowRig snow)
+        {
+            var m = settings.mild;
+            // a debug weather key (Alt) or a gate changed the kind: that weather's own snowfall, its wind as set, the area's air kept
+            if (snow.Weather.Kind != m.kind) { snow.Weather.FallSet = -1f; return; }
+            var p = snow.Settings.weather.Get(m.kind);
+            snow.Weather.WindAdd = m.windMs - p.windMs + (m.gustMs > 0f ? GustNow(m.gustMs, m.gustPeriodS) : 0f);
+            snow.Weather.FallSet = m.fallCmH;
+            if (one.Clock == null) { one.AirShiftC = m.dayAirC - p.airC; return; }
+            // the air the rig will give (the weather's air + the clock's cooling) moved onto the area's own day/night air
+            float want = Mathf.Lerp(m.nightAirC, m.dayAirC, DayClock.Warmth(one.Clock.S, one.Clock.T));
+            one.AirShiftC = want - (p.airC + DayClock.Offset(snow.Settings.weather.calm.airC, one.Clock.Air, p.nightSwing));
+        }
+        static float GustNow(float gustMs, float periodS)
+        {
+            float t = Time.time / Mathf.Max(0.5f, periodS);
+            float n = Mathf.PerlinNoise(t, 3.7f) * 0.7f + Mathf.PerlinNoise(t * 3.1f, 9.2f) * 0.3f;
+            return gustMs * (n * 2f - 1f) * 1.4f;
+        }
         void Gusts()
         {
+            if (!settings.hardWeather) { if (one.Snow.Weather != null) MildWeather(one.Snow); return; }
             var w = one.Snow.Weather; if (w == null || settings.gustMs <= 0f) return;
             float t = Time.time / Mathf.Max(0.5f, settings.gustPeriodS);
             float n = Mathf.PerlinNoise(t, 3.7f) * 0.7f + Mathf.PerlinNoise(t * 3.1f, 9.2f) * 0.3f;

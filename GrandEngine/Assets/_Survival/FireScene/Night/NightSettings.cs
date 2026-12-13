@@ -18,7 +18,10 @@ namespace GE.Survival.FireScene
         [Tooltip("The scene seed: the forest, the deadfall and its refills (R restarts with the same seed)")] public int seed = 1;
         [Tooltip("The clock starts this many minutes after the dawn turn")] public float startMinAfterDawn = 3f;
         [Tooltip("HARD-1: wind added on top of the start weather's own, m/s (snowfall 5 + 3 = 8) until the weather sim drives it")] public float startWindMs = 3f;
-        [Header("HARD-1 start weather (director 12-13: \"no wind, no snowfall, the visibility is clear... it is just too easy\")")]
+        [Header("COLD-ZERO-1 (director 12-13): the starter area's own fixed weather, mild; wilder weather belongs to farther areas")]
+        [Tooltip("Off: the starter area's mild weather below. On: HARD-1's weather (start wind, gusts, snowfall, air shift: kept for a later area)")] public bool hardWeather;
+        public AreaWeather mild = new AreaWeather();
+        [Header("HARD-1 start weather, OFF by default since COLD-ZERO-1 (director 12-13: \"no wind, no snowfall, the visibility is clear... it is just too easy\")")]
         [Tooltip("The weather from the first second (until Coder 3's weather sim drives it)")] public GE.Survival.Snow.WeatherKind startWeather = GE.Survival.Snow.WeatherKind.Snowfall;
         [Tooltip("Gusts: up to this many m/s over and under the wind")] public float gustMs = 3f;
         [Tooltip("Gusts: about one every this many s")] public float gustPeriodS = 7f;
@@ -61,6 +64,21 @@ namespace GE.Survival.FireScene
             healthOn = true, healthDrainX = 2f, healthBackPerS = 0.67f, healthBackFromW = 50f, workDrainX = 0.5f,
             rewarmPerS = 10f, fullRewarmC = 20f, insulation = 1f, carriedHeatC = 0f, firstFrostAt = 83f, wakeHealth = 50f,
         };
+    }
+
+    // COLD-ZERO-1: an area's fixed weather (no weather sim): the wind, the snowfall, the air by day and by night, gusts, the near snow
+    [System.Serializable]
+    public sealed class AreaWeather
+    {
+        [Tooltip("The weather kind under it (its fog and flakes; the numbers below replace its wind, snowfall and air)")] public GE.Survival.Snow.WeatherKind kind = GE.Survival.Snow.WeatherKind.Snowfall;
+        [Tooltip("Wind in the open, m/s")] public float windMs = 2f;
+        [Tooltip("Snowfall, cm per game hour (0.2 = the snow ladder's step 1, floor snow)")] public float fallCmH = 0.2f;
+        [Tooltip("Air at its warmest (mid-afternoon), deg C")] public float dayAirC = -7.6f;
+        [Tooltip("Air at its coldest (the end of the night), deg C; between the two it follows the day clock's warmth curve")] public float nightAirC = -17.6f;
+        [Tooltip("Gusts: up to this many m/s over and under the wind (0 = none)")] public float gustMs = 0f;
+        [Tooltip("Gusts: about one every this many s")] public float gustPeriodS = 7f;
+        [Tooltip("The snow look's near layer (fast streaks and soft flakes close to the camera)")] public bool nearSnow = false;
+        [Tooltip("The fog (distance fog and night haze) as the snow look gives it at this snowfall and wind, not the area's own (0 snowfall = the area's own): HARD-1's 3 cm/h at 8 m/s keeps the start's short sight")] public float fogFallCmH = 3f, fogWindMs = 8f;
     }
 
     // NIGHT-1 deadfall (director 12-13): dead wood that falls under the trees and comes back over time. Stock = cap; pieces are made
