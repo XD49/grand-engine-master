@@ -11,7 +11,7 @@ namespace GE.Survival.Terrain
     public sealed class FarLand : MonoBehaviour
     {
         public const float InnerTile = 128f, InnerCell = 4f, OuterTile = 512f, OuterCell = 16f;
-        public float InnerDrop = 0.15f, OuterDrop = 0.6f;
+        public float InnerDrop = 0.5f, OuterDrop = 0.6f;
         public int Tiles => tiles.Count;
         public float BuildMs { get; private set; }
 
@@ -63,10 +63,18 @@ namespace GE.Survival.Terrain
                 vs[v] = new Vector3(t.o.x + i * t.cell, t.h[k] - drop, t.o.y + j * t.cell);
                 var nn = new Vector3(l - r, 2f * t.cell, b - f).normalized; ns[v] = nn;
                 float deg = Mathf.Acos(Mathf.Clamp01(nn.y)) * Mathf.Rad2Deg;
-                cs[v] = look != null ? GroundChunks.ToLinear(GroundChunks.KindColour(look, gen.KindFor(deg))) : Color.grey;
+                cs[v] = look != null ? GroundChunks.ToLinear(Blend(look, deg)) : Color.grey;
             }
             t.mesh.Clear(); t.mesh.SetVertices(vs); t.mesh.SetNormals(ns); t.mesh.SetColors(cs); t.mesh.SetUVs(0, uv);
             t.mesh.SetTriangles(Triangles(t), 0, false); t.mesh.RecalculateBounds();
+        }
+
+        // far cells are 4-16 m: a hard kind per vertex draws stairs, so the colour eases between kinds by slope
+        Color Blend(LookSettings look, float deg)
+        {
+            float rub = gen.Shape.rubbleFromDeg, rock = gen.Shape.rockFromDeg;
+            var c = Color.Lerp(look.frozenSoil, look.rubble, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(rub - 6f, rub + 2f, deg)));
+            return Color.Lerp(c, look.rock, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(rock - 8f, rock + 2f, deg)));
         }
 
         // the quads of an inner tile that a drawn ground chunk covers are left out
@@ -75,11 +83,17 @@ namespace GE.Survival.Terrain
             int w = t.n + 1; var tris = new List<int>(t.n * t.n * 6);
             for (int j = 0; j < t.n; j++) for (int i = 0; i < t.n; i++)
             {
-                if (t.inner && Covered(t.o.x + (i + 0.5f) * t.cell, t.o.y + (j + 0.5f) * t.cell)) continue;
+                if (t.inner && Inside(t.o.x + (i + 0.5f) * t.cell, t.o.y + (j + 0.5f) * t.cell, t.cell)) continue;
                 int a = j * w + i;
                 tris.Add(a); tris.Add(a + w); tris.Add(a + 1); tris.Add(a + 1); tris.Add(a + w); tris.Add(a + w + 1);
             }
             return tris.ToArray();
+        }
+        // cut only quads with drawn ground all round them: the rim quads stay under the ring's edge (dropped), so no crack shows
+        bool Inside(float x, float z, float c)
+        {
+            for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (!Covered(x + dx * c, z + dz * c)) return false;
+            return true;
         }
         bool Covered(float x, float z)
         {
@@ -92,7 +106,8 @@ namespace GE.Survival.Terrain
         {
             if (chunks == null || chunks.Data == null) return 0UL;
             float cs = chunks.CellsPerChunk * chunks.Data.Cell; ulong m = 0UL; int bit = 0;
-            for (float z = t.o.y + cs * 0.5f; z < t.o.y + t.size; z += cs) for (float x = t.o.x + cs * 0.5f; x < t.o.x + t.size; x += cs, bit++)
+            // one chunk past the tile on every side too: the kept rim depends on the neighbours
+            for (float z = t.o.y - cs * 0.5f; z < t.o.y + t.size + cs; z += cs) for (float x = t.o.x - cs * 0.5f; x < t.o.x + t.size + cs; x += cs, bit++)
                 if (bit < 64 && Covered(x, z)) m |= 1UL << bit;
             return m;
         }

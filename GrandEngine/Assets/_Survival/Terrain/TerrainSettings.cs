@@ -39,7 +39,7 @@ namespace GE.Survival.Terrain
         [Tooltip("Some directions climb higher (mountains), some lower (passes, other valleys): the climb varies by this share")] [Range(0f, 1f)] public float climbVariety = 0.45f;
         [Tooltip("Distance beyond the floor over which the climb happens, m")] public float climbRange = 900f;
         [Tooltip("Climb shape: x = share of the climb range walked, y = share of the climb height. Steep early = walls that rise suddenly")]
-        public AnimationCurve climbCurve = new AnimationCurve(new Keyframe(0f, 0f, 0f, 4f), new Keyframe(0.15f, 0.42f, 1.4f, 1.4f), new Keyframe(0.45f, 0.7f, 0.6f, 0.6f), new Keyframe(1f, 1f, 0.5f, 0.3f));
+        public AnimationCurve climbCurve = new AnimationCurve(new Keyframe(0f, 0f, 0f, 0.5f), new Keyframe(0.03f, 0.05f, 3f, 3f), new Keyframe(0.15f, 0.42f, 1.4f, 1.4f), new Keyframe(0.45f, 0.7f, 0.6f, 0.6f), new Keyframe(1f, 1f, 0.5f, 0.3f));
 
         [Header("Ridges (the ridge map)")]
         [Tooltip("Ridge height as a share of the climb height")] [Range(0f, 1f)] public float ridgeAmount = 0.4f;
