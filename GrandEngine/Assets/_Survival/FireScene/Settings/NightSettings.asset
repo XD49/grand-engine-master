@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GE.Survival.FireScene::GE.Survival.FireScene.NightSettings
   startKit:
   - axe
-  - matches
-  startMatches: 1
+  startMatches: 0
   wakeMatches: 3
   seed: 1
   startMinAfterDawn: 3
