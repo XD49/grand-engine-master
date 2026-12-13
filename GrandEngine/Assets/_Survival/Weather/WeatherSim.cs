@@ -32,7 +32,9 @@ namespace GE.Survival.Weather
         public float WindMs { get; private set; }
         public float WindTowardDeg { get; private set; }
         public float FallCmPerHour { get; private set; }
-        public bool Snowing => FallCmPerHour > 0f;
+        public bool Snowing => FallCmPerHour > 0f;             // with the profile's floor: always (director 12-13)
+        public float FrontFallCmH { get; private set; }        // the front's own snow, cm per game hour (0 between fronts)
+        public bool FrontSnowing => FrontFallCmH > 0f;
         public int Fronts { get; private set; }
         public int BlizzardFronts { get; private set; }
         public int SnowFronts { get; private set; }
@@ -86,10 +88,11 @@ namespace GE.Survival.Weather
             WindMs = Mathf.Max(p.windRangeMs.x, Mathf.Lerp(quiet, peak, f) + gust);
             WindTowardDeg = baseToward + veer * (InFront ? Mathf.SmoothStep(0f, 1f, Phase) : 0f);
             // snow
-            float was = FallCmPerHour;
-            FallCmPerHour = FrontSnows && Cloud > p.snowCloud ? Mathf.Clamp01((Cloud - p.snowCloud) / Mathf.Max(0.01f, 1f - p.snowCloud) * 1.5f) * (FrontBlizzard ? p.blizzardSnowCmH : p.snowMaxCmH * Strength) : 0f;
-            if (was <= 0f && FallCmPerHour > 0f) Say($"snow starts{(FrontBlizzard ? " (blizzard)" : "")}, cloud {Cloud:0.00}, wind {WindMs:0.0} m/s");
-            if (was > 0f && FallCmPerHour <= 0f) Say("snow stops");
+            float was = FrontFallCmH;
+            FrontFallCmH = FrontSnows && Cloud > p.snowCloud ? Mathf.Clamp01((Cloud - p.snowCloud) / Mathf.Max(0.01f, 1f - p.snowCloud) * 1.5f) * (FrontBlizzard ? p.blizzardSnowCmH : p.snowMaxCmH * Strength) : 0f;
+            FallCmPerHour = Mathf.Max(ClearDay ? 0f : p.snowFloorCmH, FrontFallCmH); // the floor: snow never stops (only the rare clear day stops it)
+            if (was <= 0f && FrontFallCmH > 0f) Say($"heavier snow starts{(FrontBlizzard ? " (blizzard)" : "")}, cloud {Cloud:0.00}, wind {WindMs:0.0} m/s");
+            if (was > 0f && FrontFallCmH <= 0f) Say("the front's snow stops (the floor snow goes on)");
         }
 
         void StartFront()
@@ -116,15 +119,15 @@ namespace GE.Survival.Weather
         public void WriteTo(WeatherPreset o)
         {
             if (Pinned != null) { o.name = Pinned.name; o.airC = Pinned.airC; o.windMs = Pinned.windMs; o.fallCmPerHour = Pinned.fallCmPerHour; o.fog = Pinned.fog; o.flakes = Pinned.flakes; o.nightSwing = Pinned.nightSwing; o.clearSky = Pinned.clearSky; return; }
-            var p = Profile; o.name = FrontBlizzard && Snowing ? "sim blizzard" : Snowing ? "sim snow" : InFront ? "sim front" : "sim quiet";
+            var p = Profile; o.name = FrontBlizzard && FrontSnowing ? "sim blizzard" : FrontSnowing ? "sim snow" : InFront ? "sim front" : ClearDay ? "sim clear day" : "sim light snow";
             o.nightSwing = NightSwing(p, Cloud, ClockDayC, ClockNightC); o.airC = AirC(p, o.nightSwing, ClockDayC, CalmAirC);
             o.windMs = WindMs; o.fallCmPerHour = FallCmPerHour;
             float snow = Mathf.Clamp01(FallCmPerHour / Mathf.Max(0.01f, p.snowMaxCmH));
             float open = p.whiteQuiet ? ClearShare : 1f; // the sky look: quiet white unless the rare clear day (or a profile without whiteQuiet)
             var fog = Vector2.Lerp(Vector2.Lerp(p.fogQuiet, p.fogClear, open), p.fogOvercast, Cloud); fog = Vector2.Lerp(fog, p.fogSnow, snow);
-            if (FrontBlizzard && Snowing) fog = Vector2.Lerp(fog, p.fogBlizzard, Mathf.Clamp01(FallCmPerHour / Mathf.Max(0.01f, p.blizzardSnowCmH)));
+            if (FrontBlizzard && FrontSnowing) fog = Vector2.Lerp(fog, p.fogBlizzard, Mathf.Clamp01(FallCmPerHour / Mathf.Max(0.01f, p.blizzardSnowCmH)));
             o.fog = fog;
-            o.flakes = FrontBlizzard && Snowing ? Mathf.Lerp(FallCmPerHour * p.flakesPerCmH, p.blizzardFlakes, Mathf.Clamp01(FallCmPerHour / Mathf.Max(0.01f, p.blizzardSnowCmH))) : FallCmPerHour * p.flakesPerCmH;
+            o.flakes = FrontBlizzard && FrontSnowing ? Mathf.Lerp(FallCmPerHour * p.flakesPerCmH, p.blizzardFlakes, Mathf.Clamp01(FallCmPerHour / Mathf.Max(0.01f, p.blizzardSnowCmH))) : FallCmPerHour * p.flakesPerCmH;
             o.clearSky = open * (1f - Cloud);
         }
         // the clock's night cooling x this: the night low = nightLowClearC + cloudNightWarmC x cloud, the day high = dayHighC
@@ -164,7 +167,7 @@ namespace GE.Survival.Weather
             for (int seed = Mathf.Max(1, from); seed < from + tries; seed++)
             {
                 var s = new WeatherSim(p, seed); int n = Mathf.RoundToInt(playMinutes * 60f);
-                for (int i = 0; i < n; i++) { s.Step(); if (s.FrontBlizzard && s.Snowing) return seed; }
+                for (int i = 0; i < n; i++) { s.Step(); if (s.FrontBlizzard && s.FrontSnowing) return seed; }
             }
             return 0;
         }
