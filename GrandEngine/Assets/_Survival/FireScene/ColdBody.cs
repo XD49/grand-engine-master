@@ -126,7 +126,7 @@ namespace GE.Survival.FireScene
             FrostShown = Warmth <= FrostShown || Hold ? Warmth : Mathf.Min(Warmth, FrostShown + Cold.frostMeltPerS * dt);
             LegsShown = Warmth <= LegsShown || Hold ? Warmth : Mathf.Min(Warmth, LegsShown + Cold.legsBackPerS * dt);
             bool dead = Cold.healthOn ? Health <= 0f : Warmth <= 0f;
-            if (dead && !Dying && !Hold) { dieT = 0f; fellAt = walker.transform.position; rig.Say("you froze"); }
+            if (dead && !Dying && !Hold) Kill("you froze");
             if (Dying) DieStep(dt);
             // the legs: slower when freezing, a stumble now and then, a crawl when collapsed
             float share = Dying ? 0f : GE.Survival.Fire.Cold.SpeedShare(Cold, LegsShown);
@@ -182,6 +182,12 @@ namespace GE.Survival.FireScene
             breath.Emit(Mathf.RoundToInt(Mathf.Lerp(4f, 9f, cold)));
         }
 
+        // death from any cause (the cold here; a burn from NightHealth): health 0, down and fading, then the wake (NIGHT1-FIX-2 bug 1)
+        public void Kill(string say)
+        {
+            if (Dying || Hold) return;
+            Health = 0f; dieT = 0f; fellAt = walker.transform.position; rig.Say(say);
+        }
         // PLACEHOLDER death: 2.5 s down and fading, the carried wood drops where you fell, then the camp fire, warmth 30, fade back
         void DieStep(float dt)
         {

@@ -42,6 +42,12 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"fix4: out of it: in the fire {nh.InFire}, health {h2:0.0} -> {cb.Health:0.0} in 1 s");
             Check("out of the fire it stops", !nh.InFire && cb.Health >= h2 - 0.5f);
             Shot("fix4_health_bar", "the health bar after 2 s in the fire");
+            // bug 1: stand in the fire to 0: a death, then the wake at the start place
+            int d0 = cb.Deaths; yield return Walk(ns.Camp, 0.15f);
+            float end = Time.realtimeSinceStartup + 40f; while (cb.Deaths == d0 && Time.realtimeSinceStartup < end) { cb.Warmth = 100f; yield return Ticks(1); }
+            yield return Ticks(60);
+            Log($"bug1: deaths {cb.Deaths - d0}, said \"{r.LastSay}\", woke {Vector2.Distance(Xz(Body.position), Xz(ns.StartAt)):0.00} m from the start place, health {cb.Health:0}");
+            Check("health 0 in the fire is a death, and you wake at the start", cb.Deaths > d0 && Vector2.Distance(Xz(Body.position), Xz(ns.StartAt)) < 0.6f && cb.Health > 99f);
             cb.Hold = true;
         }
     }

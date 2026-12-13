@@ -26,7 +26,13 @@ namespace GE.Survival.FireScene
                 if (g.Held || g.Kw <= 0f || Mathf.Abs(g.At.y - at.y) > 1.2f) continue;
                 if (Vector2.Distance(feet, new Vector2(g.At.x, g.At.z)) <= Mathf.Max(0.15f, g.Radius)) { InFire = true; break; }
             }
-            if (InFire && !body.Dying && !body.Hold) body.Health = Mathf.Max(0f, body.Health - ns.settings.fireBurnHpPerS * Time.deltaTime);
+            if (InFire && !body.Dying && !body.Hold)
+            {
+                body.Health = Mathf.Max(0f, body.Health - ns.settings.fireBurnHpPerS * Time.deltaTime);
+                // NIGHT1-FIX-2 bug 1 (director 12-14): health 0 in the fire is a death, here and now (the cold's health regain
+                // must not lift it off 0 before the body checks)
+                if (body.Health <= 0f) body.Kill("you burned");
+            }
         }
 
         void OnGUI()
