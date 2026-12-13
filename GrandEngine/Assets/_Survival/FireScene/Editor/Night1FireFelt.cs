@@ -129,12 +129,13 @@ namespace GE.Survival.FireScene.EditorTools
             while (Time.realtimeSinceStartup < give && (!O || !O.Ready || !R || !R.Ready || (ns = R.GetComponent<NightScene>()) == null || !ns.Done || ns.Fall == null)) yield return null;
             if (ns == null || !ns.Done) { Log("STUCK scene not ready"); yield break; }
             var o = O; var sn = o.Snow; var cb = R.GetComponent<ColdBody>(); var ds = o.DaySettings.clock;
+            var up = ns.Upwind; var side = Vector3.Cross(Vector3.up, up); var camp = ns.Camp; var open0 = OnGround(camp + up * 25f - side * 4f);
+            { var r0 = sn.ReadingAt(open0); Log($"PLAY60 at the start {o.Clock.Face}: air {r0.AirC:0.0}, open ground by the camp felt {r0.FeltC:0.0} C (bar rate there {GE.Survival.Fire.Cold.ZeroRate(cb.Cold, r0.FeltC):+0.00;-0.00}/s); the player's felt {cb.FeltNow:0.0}, rate {cb.RateNow:+0.00;-0.00}/s; start fire {ns.CampKw():0.0} kW: 1 m {sn.ReadingAt(OnGround(camp + side * 1f)).FeltC:0.0} / downwind {sn.ReadingAt(OnGround(camp - up * 1f)).FeltC:0.0}, 1.5 m {sn.ReadingAt(OnGround(camp + side * 1.5f)).FeltC:0.0} / downwind {sn.ReadingAt(OnGround(camp - up * 1.5f)).FeltC:0.0} C"); }
             float tEnd = Time.time + 60f; while (Time.time < tEnd) yield return null;
-            var up = ns.Upwind; var side = Vector3.Cross(Vector3.up, up); var camp = ns.Camp;
             Log($"PLAY60 60 s played from the start ({o.Clock.Face}), errors so far {errors}; the player's felt {cb.FeltNow:0.0} C, bar rate {cb.RateNow:+0.00;-0.00}/s, warmth {cb.Warmth:0}");
             var input = Object.FindAnyObjectByType<WalkerInput>(); if (input) input.enabled = false;
             float fireR = sn.ReadingAt(OnGround(camp + side * 1.5f)).FeltC, fireL = sn.ReadingAt(OnGround(camp - up * 1.5f)).FeltC;
-            Log($"PLAY60 felt 1.5 m from the start fire ({ns.CampKw():0.0} kW): beside it {fireR:0.0} C, downwind {fireL:0.0} C");
+            Log($"PLAY60 felt from the start fire ({ns.CampKw():0.0} kW): 1 m beside {sn.ReadingAt(OnGround(camp + side * 1f)).FeltC:0.0} / downwind {sn.ReadingAt(OnGround(camp - up * 1f)).FeltC:0.0}; 1.5 m beside {fireR:0.0} / downwind {fireL:0.0} C");
             var openAt = OnGround(camp + up * 25f - side * 4f); o.Move.Place(openAt, 0f); yield return Frames(30);
             var r = sn.ReadingAt(openAt);
             Log($"PLAY60 open ground by the camp at {o.Clock.Face}: air {r.AirC:0.0}, felt {cb.FeltNow:0.0} C (reading {r.FeltC:0.0}, wind {r.WindMs:0.0} of {r.OpenWindMs:0.0}, shelter {r.Shelter:0.00}), bar rate {cb.RateNow:+0.00;-0.00}/s");

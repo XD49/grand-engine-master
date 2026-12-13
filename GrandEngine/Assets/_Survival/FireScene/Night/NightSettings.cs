@@ -79,6 +79,7 @@ namespace GE.Survival.FireScene
         [Tooltip("Gusts: about one every this many s")] public float gustPeriodS = 7f;
         [Tooltip("The snow look's near layer (fast streaks and soft flakes close to the camera)")] public bool nearSnow = false;
         [Tooltip("The fog (distance fog and night haze) as the snow look gives it at this snowfall and wind, not the area's own (0 snowfall = the area's own): HARD-1's 3 cm/h at 8 m/s keeps the start's short sight")] public float fogFallCmH = 3f, fogWindMs = 8f;
+        [Tooltip("Flat air: dayAirC all day, nightAirC all night, blended only across the dusk and dawn light turn (the director: a predictable mild day). Off = the day clock's warmth curve between the two")] public bool flatAir = true;
     }
 
     // NIGHT-1 deadfall (director 12-13): dead wood that falls under the trees and comes back over time. Stock = cap; pieces are made

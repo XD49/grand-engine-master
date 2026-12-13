@@ -162,7 +162,7 @@ namespace GE.Survival.FireScene
             snow.Weather.FallSet = m.fallCmH;
             if (one.Clock == null) { one.AirShiftC = m.dayAirC - p.airC; return; }
             // the air the rig will give (the weather's air + the clock's cooling) moved onto the area's own day/night air
-            float want = Mathf.Lerp(m.nightAirC, m.dayAirC, DayClock.Warmth(one.Clock.S, one.Clock.T));
+            float want = Mathf.Lerp(m.nightAirC, m.dayAirC, m.flatAir ? DayClock.Daylight(one.Clock.S, one.Clock.T) : DayClock.Warmth(one.Clock.S, one.Clock.T));
             one.AirShiftC = want - (p.airC + DayClock.Offset(snow.Settings.weather.calm.airC, one.Clock.Air, p.nightSwing));
         }
         static float GustNow(float gustMs, float periodS)
