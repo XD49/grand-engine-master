@@ -1,0 +1,11 @@
+suite exit 2 seconds 330
+cut exit 0 seconds 168
+cold exit 0 seconds 153
+leanto exit 0 seconds 72
+fire2play exit 0 seconds 260
+dry exit 0 seconds 279
+shovel exit 0 seconds 294
+smother exit 0 seconds 127
+woodfire exit 0 seconds 542
+snow exit 0 seconds 49
+embers exit 0 seconds 75
