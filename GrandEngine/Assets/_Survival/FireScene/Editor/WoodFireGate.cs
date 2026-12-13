@@ -24,7 +24,7 @@ namespace GE.Survival.FireScene.EditorTools
     public static partial class WoodFireGate
     {
         const string Dir = "../reports/playtest/2026-12-12_firewood/";
-        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, hooked; static int errors, notReached; static double t0; static double limitS => snowOnly ? 6000 : 3000;
+        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, hooked; static int errors, notReached; static double t0; static double limitS => emberOnly ? 900 : snowOnly ? 6000 : 3000;
         static readonly List<string> results = new List<string>(); static InputSettings oldSettings, editSettings;
         static Keyboard kb; static Mouse mouse; static readonly HashSet<Key> keys = new HashSet<Key>(); static Vector2 look;
         static bool lmb; // the left mouse button held (the shovel: press = scoop, release = throw)
@@ -63,6 +63,7 @@ namespace GE.Survival.FireScene.EditorTools
             if (oldSettings) InputSystem.settings = oldSettings; CursorGate.Driven = false; if (hooked) Hook(false);
             Time.captureDeltaTime = 0f;
             Debug.Log($"WOODGATE done ({why}), errors {errors}, not reached {notReached}: {(errors == 0 && notReached == 0 ? "PASS" : "FAIL")}\n" + string.Join("\n", results));
+            if (emberOnly) EmberDone(why);
             EditorApplication.playModeStateChanged += HealInput;
             EditorApplication.isPlaying = false;
         }
@@ -324,6 +325,7 @@ namespace GE.Survival.FireScene.EditorTools
             if (packOnly) { yield return PackLeg(r); yield break; }
             if (shovelOnly) { yield return ShovelLeg(r); yield break; }
             if (smotherOnly) { yield return SmotherLeg(r); yield break; }
+            if (emberOnly) { yield return EmberLeg(r); yield break; }
             if (snowOnly) { yield return forestOnly ? ForestLeg(r) : stillsOnly ? DirectorStills(r) : SnowLeg(r); yield break; }
             Log($"start: {startSky}, wind {r.WindMs:0.0} m/s, matches {r.Matches}, pieces {r.W.Pieces.Count}, camp {r.CampAt}, store {r.StoreAt}");
 
