@@ -60,6 +60,25 @@ namespace GE.Survival.Core
         public Ray AimRay { get; private set; }
         // the last collider a cast pulled the camera in for (probes: what made it jump)
         [System.NonSerialized] public Collider LastHit;
+        // NIGHT1-FIX-2 bug 2 (director 12-14: the picture jumps when setting sticks down): a scene may name colliders the camera's
+        // keep-out casts look through (loose wood, so a stick set down behind or beside you does not pull the camera in for a frame).
+        // Null = every collider but the player stops the camera, as before.
+        [System.NonSerialized] public System.Func<Collider, bool> SeeThrough;
+        static readonly RaycastHit[] castHits = new RaycastHit[32];
+
+        bool Cast(Vector3 from, float radius, Vector3 dir, out RaycastHit hit, float len)
+        {
+            if (SeeThrough == null) return Physics.SphereCast(from, radius, dir, out hit, len, ~0, QueryTriggerInteraction.Ignore) && hit.transform != Target.transform;
+            int n = Physics.SphereCastNonAlloc(from, radius, dir, castHits, len, ~0, QueryTriggerInteraction.Ignore);
+            hit = default; float best = float.MaxValue;
+            for (int i = 0; i < n; i++)
+            {
+                var h = castHits[i];
+                if (h.transform == Target.transform || SeeThrough(h.collider) || h.distance >= best) continue;
+                best = h.distance; hit = h;
+            }
+            return best < float.MaxValue;
+        }
         Vector3 PoseFor(float k, Quaternion rot, float run, CameraSettings s)
         {
             float up = Mathf.Lerp(s.up, Boom != null ? Boom.up : s.up, k), right = Mathf.Lerp(s.right, Boom != null ? Boom.right : s.right, k);
@@ -68,11 +87,11 @@ namespace GE.Survival.Core
             var head = Target.transform.position + Vector3.up * Mathf.Min(up, Target.Settings != null ? Target.Settings.height * 0.9f : 1.6f);
             // keep the camera out of the ground: cast from the head to the pivot, then from the pivot backwards
             var dir = pivot - head; float len = dir.magnitude;
-            if (len > 0.01f && Physics.SphereCast(head, s.castRadius, dir / len, out var hit, len, ~0, QueryTriggerInteraction.Ignore) && hit.transform != Target.transform)
+            if (len > 0.01f && Cast(head, s.castRadius, dir / len, out var hit, len))
                 { pivot = head + dir / len * Mathf.Max(0f, hit.distance - 0.05f); LastHit = hit.collider; }
             var want = pivot - rot * Vector3.forward * back;
             var bdir = want - pivot;
-            if (Physics.SphereCast(pivot, s.castRadius, bdir.normalized, out hit, back, ~0, QueryTriggerInteraction.Ignore) && hit.transform != Target.transform)
+            if (Cast(pivot, s.castRadius, bdir.normalized, out hit, back))
                 { want = pivot + bdir.normalized * Mathf.Max(0.2f, hit.distance - 0.05f); LastHit = hit.collider; }
             if (SnowTop != null) want.y = Mathf.Max(want.y, SnowTop(want.x, want.z) + s.castRadius + SnowClear);
             return want;

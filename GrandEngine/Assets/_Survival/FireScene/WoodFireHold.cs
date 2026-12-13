@@ -209,6 +209,8 @@ namespace GE.Survival.FireScene
                 bool wasLive = p == Live; Hold.Remove(twin[p]); twin.Remove(p); Hands.Remove(p); airborne.Remove(p);
                 if (wasLive) { Live = null; NextUp(); }
             }
+            // NIGHT1-FIX-2 bug 2: the camera looks through wood (a stick set down behind you pulled it in for a frame) and the body keep-out
+            var fc = one.Valley ? one.Valley.Camera : null; if (fc && fc.SeeThrough == null) fc.SeeThrough = c => c && (c == Hold.KeepOut || c.GetComponent<HoldPiece>() != null);
             // the grip slipped (the mover dropped it)
             if (Live != null && Hold.Mover.Piece != TwinOf(Live)) { var p = Live; Off(p); Say($"the grip slipped off the {p.Kind}"); NextUp(); }
             foreach (var kv in twin)

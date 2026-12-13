@@ -61,6 +61,7 @@ namespace GE.Survival.Hold
 
         IHoldMover[] movers; int moverIx; Transform root; Material wood, glow, stepMat;
         Rigidbody shield; CapsuleCollider shieldCol; Vector3 lastHand; bool haveHand; Vector3 handVel;
+        public Collider KeepOut => shieldCol;
         Transform gripMark, ghost; Material markMat, ghostMat; HoldPiece lit;
         readonly List<HoldPiece> letGo = new List<HoldPiece>();
 

@@ -65,6 +65,40 @@ namespace GE.Survival.FireScene.EditorTools
                 }
             }
             Log($"flicker: hands at the end {r.Hands.Count}");
+            // the director's case: walk in, stop, Q fast with a full armful, pieces landing at the feet; world space
+            got.Clear();
+            for (int n = 0; n < 6; n++)
+            {
+                WoodPiece stick = null; float bd = 1e9f;
+                foreach (var p in r.W.Pieces) if ((p.Kind == "stick" || p.Kind == "twig") && !p.AnyHot && !p.Held && !got.Contains(p)) { float d = Vector3.Distance(p.Mid, Body.position); if (d < bd) { bd = d; stick = p; } }
+                if (stick == null) break; got.Add(stick);
+                yield return Walk(stick.Mid + (Body.position - stick.Mid).normalized * 0.9f, 0.3f); yield return AimAt(stick.Mid, 0.8f); yield return Tap(Key.F); yield return Ticks(6);
+            }
+            var startW = Body.position + away * 5f; yield return Walk(startW, 0.4f); yield return Ticks(5);
+            Log($"flicker W: hands {r.Hands.Count}, walking in");
+            int wj = 0; float wworst = 0f; string wby = "-"; Vector3 lc = cam.transform.position, lb = Body.position, ldc = Vector3.zero, ldb = Vector3.zero;
+            var goal = ns.Camp + away * 1.6f; bool walking = true; int qf = 0, qs = 0;
+            cam.Pitch = 50f; yield return Ticks(3); lc = cam.transform.position; lb = Body.position;
+            keys.Add(Key.W);
+            for (int f = 0; f < 200; f++)
+            {
+                if (walking) { var to = goal - Body.position; to.y = 0f; cam.Yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; if (to.magnitude < 0.6f || f >= 120) { Log($"flicker W: stop at frame {f}, {to.magnitude:0.0} m from the goal"); keys.Remove(Key.W); walking = false; qf = f; } }
+                else
+                {
+                    int k = f - qf;
+                    if (k % 4 == 0 && qs < 8) keys.Add(Key.Q); if (k % 4 == 2 && keys.Remove(Key.Q)) qs++;
+                    if (k > 60) break;
+                }
+                cam.LastHit = null; yield return Ticks(1);
+                var dc = cam.transform.position - lc; var db = Body.position - lb; lc = cam.transform.position; lb = Body.position;
+                float jerk = (dc - ldc).magnitude, bj = (db - ldb).magnitude; ldc = dc; ldb = db;
+                string by = cam.LastHit ? cam.LastHit.name : "-";
+                if (f > 2 && (jerk > 0.04f || bj > 0.04f)) { wj++; Log($"flicker W: frame {f} ({(walking ? "walking" : $"stopped +{f - qf}")}): camera step {dc.magnitude * 100f:0} cm (change {jerk * 100f:0} cm), body step {db.magnitude * 100f:0} cm (change {bj * 100f:0} cm); cast hit {by}; hands {r.Hands.Count}"); }
+                if (f > 2 && jerk > wworst) { wworst = jerk; wby = by; }
+            }
+            keys.Remove(Key.W); keys.Remove(Key.Q);
+            Log($"flicker W: {wj} frames with a jolt over 4 cm, worst camera change {wworst * 100f:0} cm (cast hit {wby}); set down {qs}, hands {r.Hands.Count}");
+            Check("walk in, stop, fast Q: no camera jolt", wj == 0);
             Log($"flicker: {jumps} jumps over 5 cm, worst {worst * 100f:0} cm (cast hit {worstBy})");
             Check("no camera jump around Q", jumps == 0);
         }
