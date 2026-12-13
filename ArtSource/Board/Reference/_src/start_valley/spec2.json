@@ -1,0 +1,11 @@
+{
+"s1": ["q:Lena river valley winter", "q:Alaska Range valley winter snow forest", "q:Denali river valley winter", "q:Kolyma Highway winter valley", "q:Oymyakon valley", "q:Yukon river valley winter aerial", "q:Brooks Range winter", "q:Lapland winter valley fell", "q:Kola peninsula valley winter", "q:Khibiny winter valley"],
+"s2": ["q:burned forest snow", "q:burnt trees snow", "q:wildfire burn area winter", "q:fire-killed trees snow", "q:snag forest winter", "q:burn scar Alaska winter", "q:Yellowstone burned trees snow", "q:dead trees snow forest fire"],
+"s3": ["q:frozen river ice gravel bar", "q:river ice winter Alaska", "q:Knik River winter", "q:Matanuska River winter", "q:frozen oxbow", "q:log jam ice river", "q:driftwood ice river winter", "q:frozen pond winter forest Finland"],
+"s4": ["cat:Bogs in winter", "q:bog winter snow trees Estonia", "q:mire winter snow", "q:swamp winter pines snow", "q:glacial erratic winter", "q:erratic boulder snow Finland", "q:boulder snow forest winter"],
+"s5": ["cat:Ice fog", "cat:Freezing fog", "q:ice fog Alaska", "q:ice fog Yakutsk", "q:fog frozen river winter morning", "q:winter dusk fog valley", "q:steam fog river winter"],
+"s6": ["cat:Fomes fomentarius", "q:Fomes fomentarius birch snow", "q:Betula pendula bark", "q:birch bark peeling", "q:Pinus sylvestris resin", "q:fatwood", "q:Vaccinium vitis-idaea snow", "q:Vaccinium oxycoccos winter", "q:Chaga Inonotus obliquus"],
+"s7": ["q:krummholz", "q:tree line winter mountain", "q:Betula pubescens czerepanovii winter", "q:alpine tundra winter", "q:scree snow winter", "q:talus slope snow", "q:glacier winter Alaska", "q:subarctic tree line snow"],
+"s8": ["cat:Hanging valleys", "cat:Cirques", "cat:Frozen waterfalls", "q:cirque lake snow", "q:hanging valley waterfall winter", "q:frozen waterfall ice"],
+"s9": ["cat:Beaver lodges", "cat:Beaver dams", "q:beaver lodge snow", "q:beaver dam winter", "q:wolf tracks snow", "q:moose tracks snow", "q:snowshoe hare tracks", "q:fox tracks snow", "cat:Animal tracks in snow"]
+}

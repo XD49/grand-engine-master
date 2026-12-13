@@ -15,8 +15,8 @@
     },
     {
       "dept": "art",
-      "doing": "On call (Art and Layout seat, Direction v2); hand-over written: reports/session-log/Art Director - handover.md",
-      "waiting": "Lead: go + the GM's scene briefs (reports/explore/GM - Story pictures match v01.md)",
+      "doing": "REF-2 done: start valley photo board ArtSource/Board/Reference/start_valley_v01.html (54 real photos)",
+      "waiting": "Lead reviews the board before the director; on call",
       "blocked": ""
     },
     {
@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "Done: HUD shots check v01 (17 PC1 shots vs the 3 build sheets: layout PASS; 7 must-fix, 10 can-wait), uncommitted",
-      "waiting": "Lead: keep/cut calls (key-hint row, chuff hint) + commit",
+      "doing": "On-call: body state (cold) placement sheet v01, 6 options, pick F (ArtSource/Board/Cold/body_state_v01.png), uncommitted",
+      "waiting": "Director's placement pick via the Lead; otherwise parked for M1",
       "blocked": ""
     }
   ]
