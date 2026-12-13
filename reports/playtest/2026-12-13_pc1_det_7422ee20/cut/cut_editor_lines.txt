@@ -1,0 +1,115 @@
+CUTGATE stand: 15 trees (10 poles, 3 snags, 2 thick); axe swing 1.50 s
+CUTGATE still cut_00_stand
+CUTGATE still cut_01_pole_standing
+CUTGATE POLE 7 cm x 2.6 m: felled in 4 swings, 5.7 s; stem 2.60 m 4.4 kg (branch); pieces now 46
+CUTGATE still cut_02_pole_down
+CUTGATE GUIDE a ghost near needs 1.4 m: the ring starts at 0.70 m from the butt, shown as needed: False
+CUTGATE SNAP pole, onto the ghost's 1.4 m: crosshair 1.20 m along a 2.60 m stem (landed 1.21, on the way 0.88..1.23) -> ring 1.40 m off the butt (want 1.40 m off the butt): reached
+CUTGATE BAND pole, onto the ghost's 1.4 m: band 9.6 cm across, stem 6.5 cm there (table 6.5 cm), piece mesh 6.6 cm; offered lengths 0.33, 0.70, 1.40 m on a 2.60 m stem
+CUTGATE still cut_snap_pole_140cm_needed
+CUTGATE GUIDE the snapped 1.4 m shows as needed: True
+CUTGATE GUIDE pieces from the pole cut, m: 1.40 (branch) 0.87 (branch) 0.33 (branch)
+CUTGATE POLE cut: 2 lengths in 4 swings, 5.7 s; the pole in all 8 swings, 11.3 s
+CUTGATE still cut_03_pole_lengths
+CUTGATE still cut_04_thick_standing
+CUTGATE still cut_04b_thick_guide_line
+CUTGATE still cut_06_thick_falling
+CUTGATE THICK 40 -> 10 cm x 6.9 m: felled in 24 swings, 38.9 s; stem 5.71 m 180 kg; crown 16 pieces 3.3 kg
+CUTGATE still cut_07_thick_down
+CUTGATE SNAP 0.33 off the butt: crosshair 0.33 m along a 5.71 m stem (landed 0.32, on the way 0.00..0.32) -> ring 0.33 m off the butt (want 0.33 m off the butt): reached
+CUTGATE BAND 0.33 off the butt: band 31.3 cm across, stem 38.3 cm there (table 38.3 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+CUTGATE still cut_snap_33cm_butt
+CUTGATE SNAP 0.70 off the butt: crosshair 0.70 m along a 5.71 m stem (landed 0.69, on the way 0.29..0.69) -> ring 0.70 m off the butt (want 0.70 m off the butt): reached
+CUTGATE BAND 0.70 off the butt: band 31.3 cm across, stem 36.7 cm there (table 36.7 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+CUTGATE still cut_snap_70cm_butt
+CUTGATE SNAP 1.40 off the butt: crosshair 1.40 m along a 5.71 m stem (landed 1.39, on the way 0.99..1.39) -> ring 1.40 m off the butt (want 1.40 m off the butt): reached
+CUTGATE BAND 1.40 off the butt: band 31.3 cm across, stem 33.7 cm there (table 33.7 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+CUTGATE still cut_snap_140cm_butt
+CUTGATE SNAP 2.50 off the butt: crosshair 2.50 m along a 5.71 m stem (landed 2.49, on the way 2.09..2.49) -> ring 2.50 m off the butt (want 2.50 m off the butt): reached
+CUTGATE BAND 2.50 off the butt: band 31.3 cm across, stem 28.9 cm there (table 28.9 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+CUTGATE still cut_snap_250cm_butt
+CUTGATE SNAP 0.70 off the top (nearer end): crosshair 5.01 m along a 5.71 m stem (landed 5.01, on the way 4.74..5.01) -> ring 0.70 m off the top (want 0.70 m off the top): reached
+CUTGATE BAND 0.70 off the top (nearer end): band 31.3 cm across, stem 18.0 cm there (table 18.0 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+CUTGATE still cut_snap_70cm_top
+CUTGATE SNAP hold: start on 0.33: crosshair 0.33 m along a 5.71 m stem (landed 0.32, on the way 0.05..0.32) -> ring 0.33 m off the butt (want 0.33 m off the butt): reached
+CUTGATE BAND hold: start on 0.33: band 31.3 cm across, stem 38.3 cm there (table 38.3 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+CUTGATE SNAP hold: just past halfway, keeps 0.33: crosshair 0.55 m along a 5.71 m stem (landed 0.54, on the way 0.38..0.54) -> ring 0.33 m off the butt (want 0.33 m off the butt): reached
+CUTGATE BAND hold: just past halfway, keeps 0.33: band 31.3 cm across, stem 38.3 cm there (table 38.3 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+CUTGATE SNAP hold: well past halfway, moves to 0.70: crosshair 0.64 m along a 5.71 m stem (landed 0.63, on the way 0.57..0.63) -> ring 0.70 m off the butt (want 0.70 m off the butt): reached
+CUTGATE BAND hold: well past halfway, moves to 0.70: band 31.3 cm across, stem 36.7 cm there (table 36.7 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+CUTGATE SNAP hold: back just under halfway, keeps 0.70: crosshair 0.49 m along a 5.71 m stem (landed 0.49, on the way 0.49..0.58) -> ring 0.70 m off the butt (want 0.70 m off the butt): reached
+CUTGATE BAND hold: back just under halfway, keeps 0.70: band 31.3 cm across, stem 36.7 cm there (table 36.7 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+CUTGATE SNAP hold: well back, moves to 0.33: crosshair 0.40 m along a 5.71 m stem (landed 0.40, on the way 0.40..0.46) -> ring 0.33 m off the butt (want 0.33 m off the butt): reached
+CUTGATE BAND hold: well back, moves to 0.33: band 31.3 cm across, stem 38.3 cm there (table 38.3 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+CUTGATE SNAP leg: 11/11 reached
+CUTGATE still cut_07b_next_cut_line
+CUTGATE still cut_08_ring_half
+CUTGATE THICK cut: 16 rounds (14 thick enough to split, 175 kg) in 96 swings, 139.3 s; the rest 0.43 m
+CUTGATE still cut_09_rounds
+CUTGATE still cut_09b_split_line
+CUTGATE still cut_09c_split_half
+CUTGATE a 19 cm round is too thin to split: it burns as it is (skipped)
+CUTGATE a 18 cm round is too thin to split: it burns as it is (skipped)
+CUTGATE THICK split: 14 rounds into 84 logs (167 kg, 2.0 kg each) in 109 swings, 160.1 s
+CUTGATE axe counters (strikes that landed on wood, the whole run incl. the pole): fell 28, cut 100, split 109; all strikes 237
+CUTGATE THICK in all: 229 swings (fell 24 + cut 96 + split 109), 338 s = 5.6 min of swinging (no walking)
+CUTGATE still cut_10_logs
+CUTGATE wood on the ground went 88 -> 278 kg (the thick tree's wood: +190 kg); pieces 152; worst wood step 4.46 ms
+CUTGATE done (done), errors 0, snap 11/11 reached, not reached 0: PASS
+stand: 15 trees (10 poles, 3 snags, 2 thick); axe swing 1.50 s
+still cut_00_stand
+still cut_01_pole_standing
+POLE 7 cm x 2.6 m: felled in 4 swings, 5.7 s; stem 2.60 m 4.4 kg (branch); pieces now 46
+still cut_02_pole_down
+GUIDE a ghost near needs 1.4 m: the ring starts at 0.70 m from the butt, shown as needed: False
+SNAP pole, onto the ghost's 1.4 m: crosshair 1.20 m along a 2.60 m stem (landed 1.21, on the way 0.88..1.23) -> ring 1.40 m off the butt (want 1.40 m off the butt): reached
+BAND pole, onto the ghost's 1.4 m: band 9.6 cm across, stem 6.5 cm there (table 6.5 cm), piece mesh 6.6 cm; offered lengths 0.33, 0.70, 1.40 m on a 2.60 m stem
+still cut_snap_pole_140cm_needed
+GUIDE the snapped 1.4 m shows as needed: True
+GUIDE pieces from the pole cut, m: 1.40 (branch) 0.87 (branch) 0.33 (branch)
+POLE cut: 2 lengths in 4 swings, 5.7 s; the pole in all 8 swings, 11.3 s
+still cut_03_pole_lengths
+still cut_04_thick_standing
+still cut_04b_thick_guide_line
+still cut_06_thick_falling
+THICK 40 -> 10 cm x 6.9 m: felled in 24 swings, 38.9 s; stem 5.71 m 180 kg; crown 16 pieces 3.3 kg
+still cut_07_thick_down
+SNAP 0.33 off the butt: crosshair 0.33 m along a 5.71 m stem (landed 0.32, on the way 0.00..0.32) -> ring 0.33 m off the butt (want 0.33 m off the butt): reached
+BAND 0.33 off the butt: band 31.3 cm across, stem 38.3 cm there (table 38.3 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+still cut_snap_33cm_butt
+SNAP 0.70 off the butt: crosshair 0.70 m along a 5.71 m stem (landed 0.69, on the way 0.29..0.69) -> ring 0.70 m off the butt (want 0.70 m off the butt): reached
+BAND 0.70 off the butt: band 31.3 cm across, stem 36.7 cm there (table 36.7 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+still cut_snap_70cm_butt
+SNAP 1.40 off the butt: crosshair 1.40 m along a 5.71 m stem (landed 1.39, on the way 0.99..1.39) -> ring 1.40 m off the butt (want 1.40 m off the butt): reached
+BAND 1.40 off the butt: band 31.3 cm across, stem 33.7 cm there (table 33.7 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+still cut_snap_140cm_butt
+SNAP 2.50 off the butt: crosshair 2.50 m along a 5.71 m stem (landed 2.49, on the way 2.09..2.49) -> ring 2.50 m off the butt (want 2.50 m off the butt): reached
+BAND 2.50 off the butt: band 31.3 cm across, stem 28.9 cm there (table 28.9 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+still cut_snap_250cm_butt
+SNAP 0.70 off the top (nearer end): crosshair 5.01 m along a 5.71 m stem (landed 5.01, on the way 4.74..5.01) -> ring 0.70 m off the top (want 0.70 m off the top): reached
+BAND 0.70 off the top (nearer end): band 31.3 cm across, stem 18.0 cm there (table 18.0 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+still cut_snap_70cm_top
+SNAP hold: start on 0.33: crosshair 0.33 m along a 5.71 m stem (landed 0.32, on the way 0.05..0.32) -> ring 0.33 m off the butt (want 0.33 m off the butt): reached
+BAND hold: start on 0.33: band 31.3 cm across, stem 38.3 cm there (table 38.3 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+SNAP hold: just past halfway, keeps 0.33: crosshair 0.55 m along a 5.71 m stem (landed 0.54, on the way 0.38..0.54) -> ring 0.33 m off the butt (want 0.33 m off the butt): reached
+BAND hold: just past halfway, keeps 0.33: band 31.3 cm across, stem 38.3 cm there (table 38.3 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+SNAP hold: well past halfway, moves to 0.70: crosshair 0.64 m along a 5.71 m stem (landed 0.63, on the way 0.57..0.63) -> ring 0.70 m off the butt (want 0.70 m off the butt): reached
+BAND hold: well past halfway, moves to 0.70: band 31.3 cm across, stem 36.7 cm there (table 36.7 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+SNAP hold: back just under halfway, keeps 0.70: crosshair 0.49 m along a 5.71 m stem (landed 0.49, on the way 0.49..0.58) -> ring 0.70 m off the butt (want 0.70 m off the butt): reached
+BAND hold: back just under halfway, keeps 0.70: band 31.3 cm across, stem 36.7 cm there (table 36.7 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+SNAP hold: well back, moves to 0.33: crosshair 0.40 m along a 5.71 m stem (landed 0.40, on the way 0.40..0.46) -> ring 0.33 m off the butt (want 0.33 m off the butt): reached
+BAND hold: well back, moves to 0.33: band 31.3 cm across, stem 38.3 cm there (table 38.3 cm), piece mesh 28.3 cm; offered lengths 0.33, 0.70, 1.40, 2.50 m on a 5.71 m stem
+SNAP leg: 11/11 reached
+still cut_07b_next_cut_line
+still cut_08_ring_half
+THICK cut: 16 rounds (14 thick enough to split, 175 kg) in 96 swings, 139.3 s; the rest 0.43 m
+still cut_09_rounds
+still cut_09b_split_line
+still cut_09c_split_half
+a 19 cm round is too thin to split: it burns as it is (skipped)
+a 18 cm round is too thin to split: it burns as it is (skipped)
+THICK split: 14 rounds into 84 logs (167 kg, 2.0 kg each) in 109 swings, 160.1 s
+axe counters (strikes that landed on wood, the whole run incl. the pole): fell 28, cut 100, split 109; all strikes 237
+THICK in all: 229 swings (fell 24 + cut 96 + split 109), 338 s = 5.6 min of swinging (no walking)
+still cut_10_logs
+wood on the ground went 88 -> 278 kg (the thick tree's wood: +190 kg); pieces 152; worst wood step 4.46 ms

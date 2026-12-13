@@ -1,0 +1,120 @@
+diff --git a/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/frost_prio_BodyA_256.png.meta b/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/frost_prio_BodyA_256.png.meta
+index 52ef6efb..9cb56d8c 100644
+--- a/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/frost_prio_BodyA_256.png.meta
++++ b/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/frost_prio_BodyA_256.png.meta
+@@ -95,6 +95,19 @@ TextureImporter:
+     ignorePlatformSupport: 0
+     androidETC2FallbackOverride: 0
+     forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: WebGL
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 0
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
+   spriteSheet:
+     serializedVersion: 2
+     sprites: []
+diff --git a/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/rime_albedo_128.png.meta b/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/rime_albedo_128.png.meta
+index cca4de9b..3332baf4 100644
+--- a/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/rime_albedo_128.png.meta
++++ b/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/rime_albedo_128.png.meta
+@@ -95,6 +95,19 @@ TextureImporter:
+     ignorePlatformSupport: 0
+     androidETC2FallbackOverride: 0
+     forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: WebGL
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 0
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
+   spriteSheet:
+     serializedVersion: 2
+     sprites: []
+diff --git a/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/rime_grow_128.png.meta b/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/rime_grow_128.png.meta
+index 83c4c163..dd9f6970 100644
+--- a/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/rime_grow_128.png.meta
++++ b/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/rime_grow_128.png.meta
+@@ -95,6 +95,19 @@ TextureImporter:
+     ignorePlatformSupport: 0
+     androidETC2FallbackOverride: 0
+     forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: WebGL
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 0
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
+   spriteSheet:
+     serializedVersion: 2
+     sprites: []
+diff --git a/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/rime_normal_128.png.meta b/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/rime_normal_128.png.meta
+index 21e8efbc..43f5500a 100644
+--- a/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/rime_normal_128.png.meta
++++ b/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/rime_normal_128.png.meta
+@@ -95,6 +95,19 @@ TextureImporter:
+     ignorePlatformSupport: 0
+     androidETC2FallbackOverride: 0
+     forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: WebGL
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 0
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
+   spriteSheet:
+     serializedVersion: 2
+     sprites: []
+diff --git a/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/rime_rough_128.png.meta b/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/rime_rough_128.png.meta
+index d889e46f..24b2010b 100644
+--- a/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/rime_rough_128.png.meta
++++ b/GrandEngine/Assets/_Survival/FireScene/Resources/Frost/rime_rough_128.png.meta
+@@ -95,6 +95,19 @@ TextureImporter:
+     ignorePlatformSupport: 0
+     androidETC2FallbackOverride: 0
+     forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: WebGL
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 0
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
+   spriteSheet:
+     serializedVersion: 2
+     sprites: []

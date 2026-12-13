@@ -1,0 +1,86 @@
+WOODGATE [0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+WOODGATE embers: wind 10.0 m/s toward (1.00, 0.00); pile edge 0.52 m from its middle; 14 dry branches (water 10%) pointing at it; threshold P 200, cone 30 deg, sides 1 m, reach 2.0 m
+WOODGATE   down 1.2 m: measured gap to the nearest pile wood 1.20 m
+WOODGATE   down 1.5 m: measured gap to the nearest pile wood 1.50 m
+WOODGATE   down 1.9 m: measured gap to the nearest pile wood 1.91 m
+WOODGATE   up 1.2 m: measured gap to the nearest pile wood 1.21 m
+WOODGATE   up 1.5 m: measured gap to the nearest pile wood 1.50 m
+WOODGATE   up 1.9 m: measured gap to the nearest pile wood 1.90 m
+WOODGATE   cross_left 1.2 m: measured gap to the nearest pile wood 1.21 m
+WOODGATE   cross_left 1.5 m: measured gap to the nearest pile wood 1.50 m
+WOODGATE   cross_left 1.9 m: measured gap to the nearest pile wood 1.90 m
+WOODGATE   cross_right 1.2 m: measured gap to the nearest pile wood 1.20 m
+WOODGATE   cross_right 1.5 m: measured gap to the nearest pile wood 1.50 m
+WOODGATE   cross_right 1.9 m: measured gap to the nearest pile wood 1.90 m
+WOODGATE   info_down 2.2 m: measured gap to the nearest pile wood 2.20 m
+WOODGATE   info_down 3.0 m: measured gap to the nearest pile wood 3.00 m
+WOODGATE still 13j_embers_0.0min: 13j: no fire; lit 0 of 14
+WOODGATE   [22 s] down 1.2 m caught (fire P 333)
+WOODGATE still 13j_embers_1.0min: 13j: fire 91.2 kW flame 1.40 m 20 pieces 34/46 burning r 0.75; fire 0.7 kW flame 0.00 m 1 pieces 0/1 burning r 0.02; ; lit 1 of 14
+WOODGATE still 13j_embers_2.5min: 13j: fire 56.1 kW flame 1.06 m 14 pieces 16/34 burning r 0.84; fire 0.7 kW flame 0.00 m 1 pieces 0/1 burning r 0.02; ; lit 1 of 14
+WOODGATE still 13j_embers_5.0min: 13j: fire 36.3 kW flame 0.99 m 8 pieces 16/16 burning r 0.51; fire 0.6 kW flame 0.00 m 1 pieces 0/1 burning r 0.02; ; lit 1 of 14
+WOODGATE down 1.2 m: LIT at 22 s, highest heat 1.00 of ignition, water now 0%
+WOODGATE down 1.5 m: not lit, highest heat 0.93 of ignition, water now 0%
+WOODGATE down 1.9 m: not lit, highest heat 0.66 of ignition, water now 3%
+WOODGATE up 1.2 m: not lit, highest heat 0.03 of ignition, water now 8%
+WOODGATE up 1.5 m: not lit, highest heat 0.01 of ignition, water now 9%
+WOODGATE up 1.9 m: not lit, highest heat 0.00 of ignition, water now 10%
+WOODGATE cross_left 1.2 m: not lit, highest heat 0.47 of ignition, water now 0%
+WOODGATE cross_left 1.5 m: not lit, highest heat 0.17 of ignition, water now 2%
+WOODGATE cross_left 1.9 m: not lit, highest heat 0.05 of ignition, water now 7%
+WOODGATE cross_right 1.2 m: not lit, highest heat 0.12 of ignition, water now 3%
+WOODGATE cross_right 1.5 m: not lit, highest heat 0.08 of ignition, water now 6%
+WOODGATE cross_right 1.9 m: not lit, highest heat 0.01 of ignition, water now 10%
+WOODGATE info_down 2.2 m: not lit, highest heat 0.19 of ignition, water now 6%
+WOODGATE info_down 3.0 m: not lit, highest heat 0.01 of ignition, water now 10%
+WOODGATE fire: highest P 373, over the threshold 113 s of 300; now fire 36.3 kW flame 0.99 m 8 pieces 16/16 burning r 0.51; fire 0.6 kW flame 0.00 m 1 pieces 0/1 burning r 0.02;
+WOODGATE PASS the fire is over the throw threshold for at least 30 s (113 s, highest P 373)
+WOODGATE FAIL all three downwind branches light (1 of 3: 1.2 m lit, 1.5 m not lit, 1.9 m not lit)
+WOODGATE INFO beyond heat reach (reachM 2.0 m), never lights: 2.2 m not lit, 3 m not lit
+WOODGATE PASS no upwind branch lights (0 of 3 lit)
+WOODGATE PASS no crosswind branch lights (0 of 6 lit)
+WOODGATE checks reached 4 of 4; passed 3; FAIL
+WOODGATE done (done), errors 0, not reached 0: FAIL
+[0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+embers: wind 10.0 m/s toward (1.00, 0.00); pile edge 0.52 m from its middle; 14 dry branches (water 10%) pointing at it; threshold P 200, cone 30 deg, sides 1 m, reach 2.0 m
+  down 1.2 m: measured gap to the nearest pile wood 1.20 m
+  down 1.5 m: measured gap to the nearest pile wood 1.50 m
+  down 1.9 m: measured gap to the nearest pile wood 1.91 m
+  up 1.2 m: measured gap to the nearest pile wood 1.21 m
+  up 1.5 m: measured gap to the nearest pile wood 1.50 m
+  up 1.9 m: measured gap to the nearest pile wood 1.90 m
+  cross_left 1.2 m: measured gap to the nearest pile wood 1.21 m
+  cross_left 1.5 m: measured gap to the nearest pile wood 1.50 m
+  cross_left 1.9 m: measured gap to the nearest pile wood 1.90 m
+  cross_right 1.2 m: measured gap to the nearest pile wood 1.20 m
+  cross_right 1.5 m: measured gap to the nearest pile wood 1.50 m
+  cross_right 1.9 m: measured gap to the nearest pile wood 1.90 m
+  info_down 2.2 m: measured gap to the nearest pile wood 2.20 m
+  info_down 3.0 m: measured gap to the nearest pile wood 3.00 m
+still 13j_embers_0.0min: 13j: no fire; lit 0 of 14
+  [22 s] down 1.2 m caught (fire P 333)
+still 13j_embers_1.0min: 13j: fire 91.2 kW flame 1.40 m 20 pieces 34/46 burning r 0.75; fire 0.7 kW flame 0.00 m 1 pieces 0/1 burning r 0.02; ; lit 1 of 14
+still 13j_embers_2.5min: 13j: fire 56.1 kW flame 1.06 m 14 pieces 16/34 burning r 0.84; fire 0.7 kW flame 0.00 m 1 pieces 0/1 burning r 0.02; ; lit 1 of 14
+still 13j_embers_5.0min: 13j: fire 36.3 kW flame 0.99 m 8 pieces 16/16 burning r 0.51; fire 0.6 kW flame 0.00 m 1 pieces 0/1 burning r 0.02; ; lit 1 of 14
+down 1.2 m: LIT at 22 s, highest heat 1.00 of ignition, water now 0%
+down 1.5 m: not lit, highest heat 0.93 of ignition, water now 0%
+down 1.9 m: not lit, highest heat 0.66 of ignition, water now 3%
+up 1.2 m: not lit, highest heat 0.03 of ignition, water now 8%
+up 1.5 m: not lit, highest heat 0.01 of ignition, water now 9%
+up 1.9 m: not lit, highest heat 0.00 of ignition, water now 10%
+cross_left 1.2 m: not lit, highest heat 0.47 of ignition, water now 0%
+cross_left 1.5 m: not lit, highest heat 0.17 of ignition, water now 2%
+cross_left 1.9 m: not lit, highest heat 0.05 of ignition, water now 7%
+cross_right 1.2 m: not lit, highest heat 0.12 of ignition, water now 3%
+cross_right 1.5 m: not lit, highest heat 0.08 of ignition, water now 6%
+cross_right 1.9 m: not lit, highest heat 0.01 of ignition, water now 10%
+info_down 2.2 m: not lit, highest heat 0.19 of ignition, water now 6%
+info_down 3.0 m: not lit, highest heat 0.01 of ignition, water now 10%
+fire: highest P 373, over the threshold 113 s of 300; now fire 36.3 kW flame 0.99 m 8 pieces 16/16 burning r 0.51; fire 0.6 kW flame 0.00 m 1 pieces 0/1 burning r 0.02;
+PASS the fire is over the throw threshold for at least 30 s (113 s, highest P 373)
+FAIL all three downwind branches light (1 of 3: 1.2 m lit, 1.5 m not lit, 1.9 m not lit)
+INFO beyond heat reach (reachM 2.0 m), never lights: 2.2 m not lit, 3 m not lit
+PASS no upwind branch lights (0 of 3 lit)
+PASS no crosswind branch lights (0 of 6 lit)
+checks reached 4 of 4; passed 3; FAIL
+WOODGATE embers FAIL (done, errors 0); exit 1

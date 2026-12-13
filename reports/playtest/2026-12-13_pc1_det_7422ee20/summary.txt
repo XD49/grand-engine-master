@@ -1,0 +1,9 @@
+suite exit 2 seconds 301
+cut exit 0 seconds 144
+woodfire exit 0 seconds 542
+smother exit 0 seconds 129
+leanto exit 0 seconds 73
+cold exit 0 seconds 142
+embers1 exit 1 seconds 75
+embers2 exit 1 seconds 72
+embers3 exit 1 seconds 72

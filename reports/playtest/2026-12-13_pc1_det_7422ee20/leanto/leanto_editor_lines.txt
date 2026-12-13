@@ -1,0 +1,65 @@
+LEANTO wind on the ghost while placing: 9 streak rods (3 streaks, each with a two-rod head)
+LEANTO OK   while placing, the wind shows on the ground under the ghost
+LEANTO OK   placed: the wind streaks go
+LEANTO ghost placed at (-2.32, 0.15, 15.80), back toward -90 deg: 21 slots (posts 2, ridge 1, poles 6, cover 12), rods shown 21
+LEANTO OK   the ghost shows all 21 slots
+LEANTO refused: the ridge before the posts NotYet; a 1.2 m post TooShort (still in the hands True); a 5 cm post TooThin; refusals 3
+LEANTO OK   the ridge waits for the posts; too short and too thin are refused, the slot stays open, the piece stays in the hands
+LEANTO posts: in True / True; lengths 1.40 / 1.43 m; off-cut 0.20 m 9 cm on the ground (held False, fixed False), second none; fixed True / True; post tops 1.55 / 1.58
+LEANTO OK   two posts in: the long one trimmed to 1.4 m, its 0.2 m off-cut on the ground as wood; the near-length one in as it is
+LEANTO ridge: in True, 2.40 m, off-cut 0.20 m; poles now offered True; rods shown 18
+LEANTO OK   the ridge in (trimmed to 2.4 m); the poles are offered next; 18 rods left
+LEANTO held by rule: the most any end moved in 3 s 0.0 mm; awake bodies 0
+LEANTO OK   the posts and the ridge stay where they were put
+LEANTO poles: a 3 cm one TooThin (in False); in 6 of 6, each at its slot within 0 mm, slope 49 deg; cover offered at 2 poles False, at 3 True; wall at 3 False, at 4 True; rods shown 12
+LEANTO OK   six poles in, leaning from the ground over the ridge; the cover offered from the third, the wall on from the fourth
+LEANTO cover: in 12 of 12; done True; rods shown 0; fills 21, refusals 4; wood pieces in the world 87
+LEANTO OK   the cover in: the lean-to is whole, no rods left
+LEANTO snow wall: a shovel load 398 litres (pile radius 1.10 m); a panel holds 450 litres (90 cm on 0.50 m2), 10 panels, 11.3 loads to fill if none is lost; open wind 1.0 m/s, 0 deg off back-to-front
+LEANTO    0% fill after 0 loads: snow shelter 0.09, snow wind 0.9 m/s, felt 1 m 0.16, 2 m 0.12, upwind 0.17; drift columns 0 of 5, felt panels 10; fills 0 0 0 0 0 0 0 0 0 0
+LEANTO    load 1: 377 litres landed under the frame, 377 stuck; fill 8%
+LEANTO    load 2: 374 litres landed under the frame, 374 stuck; fill 17%
+LEANTO    load 3: 377 litres landed under the frame, 377 stuck; fill 25%
+LEANTO    25% fill after 3 loads: snow shelter 0.11, snow wind 0.9 m/s, felt 1 m 0.29, 2 m 0.22, upwind 0.17; drift columns 0 of 5, felt panels 10; fills 33 81 89 42 5 0 0 0 0 0
+LEANTO    load 4: 281 litres landed under the frame, 281 stuck; fill 31%
+LEANTO    load 5: 374 litres landed under the frame, 374 stuck; fill 40%
+LEANTO    load 6: 387 litres landed under the frame, 387 stuck; fill 48%
+LEANTO    load 7: 383 litres landed under the frame, 383 stuck; fill 57%
+LEANTO    57% fill after 7 loads: snow shelter 0.47, snow wind 0.5 m/s, felt 1 m 0.60, 2 m 0.39, upwind 0.17; drift columns 3 of 5, felt panels 10; fills 100 100 100 94 33 3 65 72 0 0
+LEANTO    load 8: 376 litres landed under the frame, 376 stuck; fill 65%
+LEANTO    load 9: 253 litres landed under the frame, 253 stuck; fill 71%
+LEANTO    load 10: 379 litres landed under the frame, 379 stuck; fill 79%
+LEANTO    79% fill after 10 loads: snow shelter 1.00, snow wind 0.0 m/s, felt 1 m 0.87, 2 m 0.57, upwind 0.15; drift columns 4 of 5, felt panels 10; fills 100 100 100 100 76 41 100 100 74 0
+LEANTO    load 11: 396 litres landed under the frame, 396 stuck; fill 88%
+LEANTO    load 12: 422 litres landed under the frame, 366 stuck; fill 96%
+LEANTO    load 13: 1417 litres landed under the frame, 177 stuck; fill 100%
+LEANTO    100% fill after 13 loads: snow shelter 1.00, snow wind 0.0 m/s, felt 1 m 0.99, 2 m 0.64, upwind 0.15; drift columns 5 of 5, felt panels 10; fills 100 100 100 100 100 100 100 100 100 100
+LEANTO snow wall: full after 13 loads; 7600 litres landed under the frame, 4500 stuck (100% sticks), frames with a catch 43
+LEANTO OK   the frame takes shovel loads and fills in 12-22 loads
+LEANTO    the bank drawn: 1 mesh
+LEANTO OK   the snow on the frame is drawn as one bank
+LEANTO OK   the shelter grows with each load: bare lattice small, half clearly leaks, full the most (felt and drift)
+LEANTO    fire 300 s: 149 C felt over it; column 0 fill 100%, column 4 100%
+LEANTO    fire 600 s: 81 C felt over it; column 0 fill 100%, column 4 100%
+LEANTO    fire 902 s: 24 C felt over it; column 0 fill 100%, column 4 100%
+LEANTO    fire 1202 s: 9 C felt over it; column 0 fill 100%, column 4 100%
+LEANTO    a small fire (0.8 kW now) 1.07 m from column 0's lower panel, 20 min: column 0 100.00% -> 99.71%, column 4 100.00% -> 100.00%; melted 6 litres, dropped by flames 0 litres; felt warmth from the fire (toward the frame): 0.50 m 6 C, 0.75 m 3 C, 1.00 m 2 C, 1.50 m 1 C, 2.00 m 1 C, 3.00 m 0 C; melting from 10 C
+LEANTO OK   a fire close to the frame opens the wall next to it; the far end does not melt
+LEANTO    fire 122 s: the pole 74% of its wood left, ash segments 0 of 7
+LEANTO    fire 240 s: the pole 53% of its wood left, ash segments 0 of 7
+LEANTO    fire 360 s: the pole 41% of its wood left, ash segments 0 of 7
+LEANTO    fire 480 s: the pole 35% of its wood left, ash segments 0 of 7
+LEANTO    fire 600 s: the pole 32% of its wood left, ash segments 0 of 7
+LEANTO a pole on fire (2.2 kg): burnt through after 642 s of fire, 31% of it left, slot open True, burnt out 7; it lies at 0.00 m, hot True, ash False; collapsed by it 0; poles 5, cover 6, wall on True; caught from it: 8 in the lean-to, 0 loose
+LEANTO    after the fire: burnt out 7, held by rule outside a slot 0, unsupported left 0; the lit pole down at 0.00 m
+LEANTO OK   a pole burns through: its slot opens and it comes down; whatever else burnt through came down too; nothing left hanging
+LEANTO    after the burn (5 poles, 6 cover): snow shelter 1.00, snow wind 0.0 m/s, felt 1 m 0.96, 2 m 0.48, upwind 0.13; the lit pole's column 2 fill 0%, snow left on the frame 0%, dropped by flames 4877 litres; drift columns 0, walls set 18, taken away 18, left standing alone 0
+LEANTO OK   a burning frame drops its snow (it lies on the ground as a bank)
+LEANTO    the full wall felt 0.99 against its fallen bank 0.96
+LEANTO OK   the full wall shelters at least as well as the bank it falls into
+LEANTO a post out: ridge slot open True, ridge fixed False, ridge at y 0.18 (ground 0.13); collapsed in all 12; still held by rule 1 (the other post); highest loose wood end 0.22 m up; fastest piece over 3 s 1.29 m/s (branch 2.4 m, frame 4, from (-1.87, 0.29, 15.80) to (-1.87, 0.26, 15.80))
+LEANTO OK   a post out: the ridge, the poles and the cover come down as loose wood on the ground, nothing launched
+LEANTO    a post out, the wall taken away: snow shelter 1.00, snow wind 0.0 m/s, felt 1 m 0.96, 2 m 0.48, upwind 0.13; wall cell blocked False; walls set 18, taken away 18, left standing alone 0; the felt wall boxes 0
+LEANTO OK   the lean-to down: its wall is gone from the snow and the felt cold (the snow it dropped stays as a bank on the ground)
+LEANTO done (done), errors 0, not reached 0
+LEANTO PASSED
