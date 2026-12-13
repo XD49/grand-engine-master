@@ -510,9 +510,23 @@ namespace GE.Survival.FireScene
         void ApplyHelp()
         {
             if (!helpSet) return;
-            Snow.SetHelp(FullHelp ? OneRig.Help.Replace("F fire here", "") + "\n" + ShortHelp + "     F3 weather rows" : ShortHelp);
+            Snow.SetHelp(FullHelp ? OneRig.Help.Replace("F fire here", "") + "\n" + ShortHelp + "     F3 weather rows" + ExtraHelpText() : ShortHelp);
             if (one.Dig) one.Dig.HideHud = !FullHelp;
         }
+
+        // Extra H help lines (Lead 12-13: cut-1's axe and cold-1's look keys each rewrote the whole help, so one list vanished).
+        // Any rig adds its own line once under a key of its own; the full help (H) shows them all in the order they were added.
+        // Call again with the same key to change it, null or "" to take it away. Never call Snow.SetHelp for the full help yourself.
+        readonly List<(string Key, string Line)> extraHelp = new List<(string, string)>();
+        public void SetExtraHelp(string key, string line)
+        {
+            int at = extraHelp.FindIndex(e => e.Key == key);
+            if (string.IsNullOrEmpty(line)) { if (at >= 0) extraHelp.RemoveAt(at); }
+            else if (at >= 0) { if (extraHelp[at].Line == line) return; extraHelp[at] = (key, line); }
+            else extraHelp.Add((key, line));
+            ApplyHelp();
+        }
+        public string ExtraHelpText() { var sb = new System.Text.StringBuilder(); foreach (var e in extraHelp) sb.Append('\n').Append(e.Line); return sb.ToString(); }
         public void Say(string m) { LastSay = m; sayUntil = Time.unscaledTime + 4f; Debug.Log("WOODFIRE " + m); }
 
         void MakeHud()
