@@ -15,3 +15,5 @@ Bots (P, U, any playtest bot) only prove the game has no bugs. Judging gameplay 
 - Fix and rerun only when a run shows a bug.
 - Reports list: bugs found, bugs fixed, what is not checked.
 - Related: [[proper-before-director-plays]].
+
+**Director to the Lead, same evening (his words):** "your job is to work with me.. my job is to make sure the game is fun.. and you cant judge that using bot". Applies to the Lead too: no Lead verdicts like "too easy" or "too hard" from bot numbers, and no balance changes before he has played. Give him a build that works, then work from his notes.
