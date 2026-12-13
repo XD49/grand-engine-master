@@ -1,7 +1,0 @@
-id,name,column,row,requires,parts,embers,research_s,description,notes,off
-fitter,Fitter,0,0,,Plug*10,0,10,"Unlocks the Fitter: it makes any part you can make by hand, at half hand speed, from what arms bring it. Also the long arm.",C1-5 (Factorio Automation),
-turret,Gun turret,0,1,,Plug*10,0,10,Unlocks the gun turret.,C1-5 (Factorio Turrets); Coder 2 builds it in C2-B,
-wall,Stone wall,0,2,,Plug*10,0,10,Unlocks the stone wall.,C1-5 (Factorio Stone wall); Coder 2,
-logistics,Logistics,1,0,,Plug*20,0,10,"Unlocks the underground belt and the splitter.",C1-5 (Factorio Logistics),
-heatdrill,Heat drill,1,1,,Plug*25,0,10,"Unlocks the heat drill: no coal, it mines on engine heat, twice the burner drill.",C1-5 (Factorio Electric mining),
-fastarm,Fast arm,1,2,,Plug*30,0,10,"Unlocks the fast arm: almost three times as quick as the arm.",C1-5 (Factorio Fast inserter),
