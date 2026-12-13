@@ -143,3 +143,4 @@
 - [Consolidate + delete old code](consolidate-and-delete-old-code.md) — 12-13 approved: merge branches fast, one-night scene with one player rig, delete old factory/engine code after a tag
 - [Batch compile before windowed](batch-compile-before-windowed.md) — 12-13: no windowed Unity run before a batch -quit compile shows 0 error CS
 - [Bots check bugs only](bots-check-bugs-only.md) — 12-13 director: bots prove no bugs; balance is his; once or twice, no balance reruns
+- [Cold zero rule](cold-zero-rule.md) — 12-13: feels-like 0 = balance, minus drains, plus refills; mild first day, 2 min at -8, night colder
