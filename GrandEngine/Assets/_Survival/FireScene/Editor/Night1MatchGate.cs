@@ -102,7 +102,10 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"C: match {(r.Matches < m0 ? "struck" : "NOT struck")} (left {r.Matches}), twig {WoodFireRig.State(twig)}, crosshair named {(r.Aimed != null ? r.Aimed.Kind : "nothing")}");
             Check("C struck the ONE match", r.Matches < m0);
             yield return Ticks(15);
-            Check("the match lit the twig", twig.AnyHot);
+            // the match lights the thinnest dry piece near the crosshair line (MATCH-AIM), not always the lowest twig: any twig in the lay
+            int litTwigs = 0; foreach (var p in r.W.Pieces) if (p.Kind == "twig" && !p.Held && Vector3.Distance(p.Mid, spot) < 0.6f && p.AnyHot) litTwigs++;
+            Log($"twigs in the lay burning after the match: {litTwigs} (the lowest one {(twig.AnyHot ? "too" : "not")})");
+            Check("the match lit a twig of the lay", litTwigs > 0);
 
             float t1 = r.SceneS, peak = 0f; bool stickTook = false; float stickAt = -1f;
             while (r.SceneS < t1 + 60f)
