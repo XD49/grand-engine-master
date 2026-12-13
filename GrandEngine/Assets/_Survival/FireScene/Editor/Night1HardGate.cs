@@ -75,7 +75,8 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"START weather {sn.Weather.Kind}, wind {minWind:0.0}-{maxWind:0.0} m/s over 4 s, fall {sn.Weather.FallCmPerHour:0.0} cm/h, fog {RenderSettings.fogStartDistance:0}-{RenderSettings.fogEndDistance:0} m, air {sn.AirC:0.0} C, felt {rd.FeltC:0.0} C (wind there {rd.WindMs:0.0}); nearest stand tree {nearest:0.0} m");
             HCheck("wind from the first second (over 5 m/s)", minWind > 5f);
             HCheck("snow falling from the first second", sn.Weather.Kind == WeatherKind.Snowfall && sn.Weather.FallCmPerHour > 0.1f);
-            HCheck("the forest not seen from the fire (fog end under the nearest stand tree)", RenderSettings.fogEndDistance < nearest);
+            float seen = FogSeen(nearest); Log($"START the nearest stand tree through the fog ({RenderSettings.fogMode}, density {RenderSettings.fogDensity:0.000}): {seen * 100f:0.0} % seen");
+            HCheck("the forest not seen from the fire (the nearest stand tree under 5 % through the fog)", seen < 0.05f);
             yield return Stand(ns.Camp - ns.Upwind * 2.5f, ns.Camp + ns.Upwind * 30f, 5f); yield return Shot("hard_01_start_toward_forest");
 
             // (2) the breath table
@@ -338,6 +339,17 @@ namespace GE.Survival.FireScene.EditorTools
             }
 
             if (input) input.enabled = true;
+        }
+        // how much of a thing at d metres shows through the scene's fog (1 = clear), by the fog mode in use
+        static float FogSeen(float d)
+        {
+            if (!RenderSettings.fog) return 1f;
+            switch (RenderSettings.fogMode)
+            {
+                case FogMode.Linear: { float s0 = RenderSettings.fogStartDistance, e = RenderSettings.fogEndDistance; return e > s0 ? Mathf.Clamp01((e - d) / (e - s0)) : 0f; }
+                case FogMode.Exponential: return Mathf.Exp(-RenderSettings.fogDensity * d);
+                default: { float x = RenderSettings.fogDensity * d; return Mathf.Exp(-x * x); }
+            }
         }
         static Vector3 Upwind3(NightScene ns) { var u = ns.Upwind; u.y = 0f; return u.normalized; }
     }

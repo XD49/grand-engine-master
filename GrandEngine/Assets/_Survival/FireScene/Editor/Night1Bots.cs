@@ -115,7 +115,7 @@ namespace GE.Survival.FireScene.EditorTools
                 if (cb.Deaths - deaths0 >= 3) { Log($"BOT {b.Name} | gave up after 3 deaths at {o.Clock.Face} (the timeline above says why)"); b.Missed.Add("gave up after 3 deaths"); break; }
                 bool night = o.Clock.T >= dayS; float nightMin = night ? (o.Clock.T - dayS) / 60f : -1f;
                 if (night && !nightSeen) { nightSeen = true; Log($"BOT {b.Name} | dusk {o.Clock.Face}: pile {Kg(b.Stock):0.0} kg, fire {KwAt(rig, b.Camp):0.0} kW, warmth {cb.Warmth:0}, health {cb.Health:0}"); }
-                if (night) b.ColdestWarmth = Mathf.Min(b.ColdestWarmth, cb.Warmth);
+                b.ColdestWarmth = Mathf.Min(b.ColdestWarmth, cb.Warmth);
                 if (cb.Dying) { act = "DYING"; Tl(true); while (cb.Dying) yield return null; act = "woke"; Tl(true); b.Deaths++; if (b.FirstDeathNightMin < 0f) b.FirstDeathNightMin = night ? nightMin : -(dayS - o.Clock.T) / 60f; Log($"BOT {b.Name} | died at {o.Clock.Face} (night min {nightMin:0.0}); woke, matches {rig.Matches}"); continue; }
                 float kw = KwAt(rig, b.Camp);
                 // the fire gone out with wood on the pile: a match, if any left
@@ -141,8 +141,8 @@ namespace GE.Survival.FireScene.EditorTools
             }
             else
             {
-                bool inBand = b.Deaths == 0 && warmth >= 20f && warmth <= 60f;
-                b.Goal(b.Deaths == 0, "lived through the night"); b.Goal(fireLeft || b.FireOutNightMin < 0f, "fire kept all night");
+                bool inBand = nightSeen && b.Deaths == 0 && warmth >= 20f && warmth <= 60f;
+                b.Goal(nightSeen && b.Deaths == 0, "lived through the night"); b.Goal(nightSeen && (fireLeft || b.FireOutNightMin < 0f), "fire kept all night");
                 Log($"BOT {b.Name} | band (prepared: ends the night at warmth 20-60, no death): warmth {warmth:0}, deaths {b.Deaths} -> {(inBand ? "IN BAND" : "OUT OF BAND")}");
             }
         }
