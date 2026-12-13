@@ -38,7 +38,7 @@ namespace GE.Survival.WeatherLook
         public SnowStreaks Streaks => streaks;
         public float FogEnd { get; private set; }
 
-        OneRig rig; DayLook day; SnowStreaks streaks, near, blow; Renderer flakesR; Texture2D dot; bool started, hid; float sheetAcc, liftAcc;
+        OneRig rig; DayLook day; SnowStreaks streaks, near, blow, soft; Renderer flakesR; Texture2D dot; bool started, hid; float sheetAcc, liftAcc;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -87,6 +87,12 @@ namespace GE.Survival.WeatherLook
             if (!flakesR) { var fl = rig.Snow.transform.Find("Falling snow"); if (!fl) foreach (var ps in rig.Snow.GetComponentsInChildren<ParticleSystem>(true)) if (ps.name == "Falling snow") { fl = ps.transform; break; } flakesR = fl ? fl.GetComponent<Renderer>() : null; }
             if (flakesR && s.hideSceneFlakes) { flakesR.enabled = false; hid = true; }
             float dk = day ? day.Day : 0f; bool lit = true;
+            // the white veil (the director 12-13): the mass of flakes washes the distance toward the flake colour, stronger up the ladder
+            if (s.veilWhite > 0f && dk > 0f)
+            {
+                var fc = FlakeColour(s); var fog = Color.Lerp(RenderSettings.fogColor, fc, s.veilWhite * v * dk); fog.a = 1f;
+                RenderSettings.fogColor = fog; if (cam.clearFlags == CameraClearFlags.SolidColor) cam.backgroundColor = fog;
+            }
             var look = SkyLook(s, dk);
 
             // (b) the streaks: the Cold1 look at 0, growing
@@ -130,6 +136,21 @@ namespace GE.Survival.WeatherLook
                 near.Light(lit, s.gain, s.forward, s.colour, look);
             }
 
+            // (c2) near soft flakes: a few large, out of focus, just in front of the lens (the director 12-13)
+            if (!soft) soft = SnowStreaks.Make(transform, "Near soft flakes (snow ladder)", 1500, new Vector2(0.4f, 0.8f), s.softSize, s.softAlpha, s.softBox, 0.01f, s.softMaxScreen, dot); if (!soft.Ps.isPlaying) soft.Ps.Play();
+            {
+                var ps = soft.Ps; var em = ps.emission; em.rateOverTime = NearOn && (w.Flakes > 0f || fall > 0f) ? Mathf.Lerp(s.softRate.x, s.softRate.y, v) * countMul : 0f;
+                var m = ps.main; m.startSize = new ParticleSystem.MinMaxCurve(s.softSize.x, s.softSize.y); m.startColor = new Color(0.95f, 0.97f, 1f, s.softAlpha);
+                var sh = ps.shape; sh.scale = s.softBox;
+                var fw = cam.transform.forward; fw.y = 0f; fw = fw.sqrMagnitude > 1e-4f ? fw.normalized : Vector3.forward;
+                ps.transform.position = cam.transform.position + fw * s.softAhead; ps.transform.rotation = Quaternion.LookRotation(fw);
+                var vel = ps.velocityOverLifetime; var sv = wind3 * 0.6f;
+                vel.x = new ParticleSystem.MinMaxCurve(sv.x - 1f, sv.x + 1f); vel.z = new ParticleSystem.MinMaxCurve(sv.z - 1f, sv.z + 1f); vel.y = new ParticleSystem.MinMaxCurve(-1.2f, 0.2f);
+                soft.R.velocityScale = 0.01f; soft.R.maxParticleSize = s.softMaxScreen; soft.R.minParticleSize = 0f;
+                var sl = look; sl.Hard = 0f; sl.NearFade = new Vector2(0.25f, 0.6f);
+                soft.Light(lit, s.gain, s.forward, s.colour, sl);
+            }
+
             // (g) ground-blown snow, the wind alone
             Sheet = BlowOn ? Mathf.InverseLerp(s.blowFromMs, s.sheetFullMs, gWind) : 0f;
             Lift = BlowOn ? Mathf.InverseLerp(s.liftFromMs, s.liftFullMs, gWind) : 0f;
@@ -148,14 +169,19 @@ namespace GE.Survival.WeatherLook
             else FogEnd = RenderSettings.fogEndDistance;
         }
 
-        // LOOK-D: the sky term from the air's brightness (dark streaks on a bright air, light at dusk, none at full night)
+        // LOOK-D (the director 12-13): a flake is the lit ground snow's colour: albedo x (ambient + the sun on flat ground), never under the air
+        public static Color FlakeColour(SnowIntensitySettings s)
+        {
+            var sun = RenderSettings.sun; Color l = RenderSettings.ambientLight;
+            if (sun && sun.isActiveAndEnabled) l += sun.color * sun.intensity * Mathf.Max(0f, Vector3.Dot(-sun.transform.forward, Vector3.up));
+            var c = l * s.snowAlbedo; var a = RenderSettings.fogColor;
+            return new Color(Mathf.Min(1f, Mathf.Max(c.r, a.r)), Mathf.Min(1f, Mathf.Max(c.g, a.g)), Mathf.Min(1f, Mathf.Max(c.b, a.b)), 1f);
+        }
         public static float AirLuma => RenderSettings.fogColor.r * 0.2126f + RenderSettings.fogColor.g * 0.7152f + RenderSettings.fogColor.b * 0.0722f;
         public static SnowStreaks.Look SkyLook(SnowIntensitySettings s, float dk)
         {
-            float y = AirLuma; float bright = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(s.skyPivot - s.skyBand, s.skyPivot + s.skyBand, y));
-            float night = Mathf.InverseLerp(s.skyNightLuma.x, s.skyNightLuma.y, y);
             return new SnowStreaks.Look {
-                Sky = s.skyAlpha * night, SkyShade = Mathf.Lerp(s.skyLightShade, s.skyDarkShade, bright),
+                Sky = s.skyAlpha, SkyShade = 1f, SkyColor = FlakeColour(s),
                 Hard = Mathf.Lerp(s.hardDayNight.y, s.hardDayNight.x, dk), LitK = s.litK, LitMax = s.litMax, NearFade = s.nearFadeM };
         }
 
@@ -218,7 +244,7 @@ namespace GE.Survival.WeatherLook
 
         void Quiet()
         {
-            foreach (var x in new[] { streaks, near }) if (x) { var em = x.Ps.emission; em.rateOverTime = 0f; }
+            foreach (var x in new[] { streaks, near, soft }) if (x) { var em = x.Ps.emission; em.rateOverTime = 0f; }
             if (flakesR && hid) flakesR.enabled = true; hid = false; // L decides the scene's flakes itself
         }
         void OnDisable() { Quiet(); }

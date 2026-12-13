@@ -110,6 +110,12 @@ namespace GE.Survival.FireScene
         // the flashlight and the bounce start off inside the look (J, K): the bounce leaks through walls (Lead 12-12)
         public bool Flashlight = false, Lighthouse = true, BounceOn = false;
         [System.NonSerialized] public bool KeysNeedAlt;
+        // NIGHT-LOOK (Lead 12-13, the director: Night1 must ship the approved night, step C dial 0.513): in a NightScene the look
+        // turns itself on while the clock is dark and off by day (this grade has no day). Alt+L takes it back to the hand switch.
+        [System.NonSerialized] public bool AutoNight;
+        // the share of the night grade over the scene's own look: 1 below autoNightLight.x, 0 at .y (dusk and dawn blend, no step)
+        public float Weight { get; private set; } = 1f;
+        [Tooltip("Auto night: on below this daylight, off above the second (a gap, so dusk does not flicker)")] public Vector2 autoNightLight = new Vector2(0.30f, 0.40f);
         // pass 2 parts, each its own switch for the cost table: lit flakes (else the pass-1 streaks), lit smoke, the fires' longer lamps
         public bool LitFlakes = true, LitSmoke = true, BigLamps = true;
         [System.NonSerialized] public float HouseYaw = float.NaN; // the gate's hand on the lighthouse (NaN = it sweeps)
@@ -130,6 +136,7 @@ namespace GE.Survival.FireScene
             new GameObject("Look test (L)").AddComponent<LookTest>();
         }
         void Awake() { I = this; }
+        void Start() { if (FindAnyObjectByType<NightScene>()) AutoNight = true; }
         void OnDestroy() { if (I == this) I = null; Set(false); if (profile) Destroy(profile); foreach (var o in new Object[] { streakMat, flakeMat, smokeMat, dot, beamMatF, beamMatH, haloMat, cone }) if (o) Destroy(o); }
 
         public void Set(bool on)
@@ -154,11 +161,18 @@ namespace GE.Survival.FireScene
 
         void Update()
         {
+            if (AutoNight)
+            {
+                if (!one) one = FindAnyObjectByType<OneRig>();
+                float l = one && one.Clock != null ? Mathf.Clamp01(one.Clock.Light) : 0f;
+                Weight = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(autoNightLight.x, autoNightLight.y, l));
+                bool want = On ? l < autoNightLight.y + 0.01f : l < autoNightLight.y; if (want != On) Set(want);
+            }
             var k = Keyboard.current; if (k == null) return;
             // COLD-1 keys (Lead 12-13): plain keys, no Ctrl: the editor keeps Ctrl+letters in Play (Ctrl+O opened a scene, Ctrl+B builds)
             // NIGHT-1 play (Lead 12-13): KeysNeedAlt = the look test's L / J / K only with Alt held (L alone is the lean-to ghost)
             if (KeysNeedAlt && !(k.leftAltKey.isPressed || k.rightAltKey.isPressed)) return;
-            if (k.lKey.wasPressedThisFrame) Set(!On);
+            if (k.lKey.wasPressedThisFrame) { AutoNight = false; Weight = 1f; Set(!On); }
             if (On && k.kKey.wasPressedThisFrame) { BounceOn = !BounceOn; foreach (var b in bounces) if (b) b.enabled = BounceOn; }
             if (On && k.jKey.wasPressedThisFrame) { Flashlight = !Flashlight; if (flash) flash.enabled = Flashlight; if (spill) spill.enabled = Flashlight; if (flashBeam) flashBeam.enabled = Flashlight; }
         }
@@ -300,14 +314,24 @@ namespace GE.Survival.FireScene
             if (!one) one = FindAnyObjectByType<OneRig>(); var v = one ? one.Valley : null; if (!v || !v.Ready) return;
             var s = settings; var cam = v.Camera ? v.Camera.Cam : null; var snow = one.Snow;
             FakeBounce.GroundY = (x, z) => v.Ground.SurfaceHeight(x, z);
-            // 1: the night grade
-            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogDensity = s.fogDensity;
+            // 1: the night grade (NIGHT-LOOK: at Weight < 1, dusk/dawn, blended over the scene's own look written this frame)
+            float W = Mathf.Clamp01(Weight);
+            var fog0 = RenderSettings.fogColor; var amb0 = RenderSettings.ambientLight; var mode0 = RenderSettings.fogMode;
+            float st0 = RenderSettings.fogStartDistance, en0 = RenderSettings.fogEndDistance, far0 = cam ? cam.farClipPlane : s.farClip;
+            // the fog: exp2 always, its density set so the sight at 20 m matches the scene's linear fog at W 0 and the approved at W 1
+            float tLin = Mathf.Clamp01((en0 - 20f) / Mathf.Max(0.01f, en0 - st0)); // the scene rigs write linear start/end every frame
+            float tApp = Mathf.Exp(-Mathf.Pow(s.fogDensity * 20f, 2f)), t20 = Mathf.Clamp(Mathf.Lerp(tLin, tApp, W), 0.005f, 0.999f);
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogDensity = W >= 0.999f ? s.fogDensity : Mathf.Sqrt(-Mathf.Log(t20)) / 20f;
             // night scales the sRGB colours by k and the moon's (linear) intensity by k^2.2: every unlit pixel scales by about k
             float k = Mathf.Clamp(s.night, 0.05f, 1f); var airK = new Color(s.air.r * k, s.air.g * k, s.air.b * k, 1f);
-            RenderSettings.fogColor = airK; RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = new Color(s.ambient.r * k, s.ambient.g * k, s.ambient.b * k, 1f);
-            if (cam) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = airK; cam.farClipPlane = s.farClip; }
+            var air = Color.Lerp(fog0, airK, W); air.a = 1f;
+            RenderSettings.fogColor = air; RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = Color.Lerp(amb0, new Color(s.ambient.r * k, s.ambient.g * k, s.ambient.b * k, 1f), W);
+            if (cam) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = air; cam.farClipPlane = W >= 0.999f ? s.farClip : Mathf.Max(s.farClip, far0); }
             var sun = RenderSettings.sun; if (!sun) { var look = v.GetComponentInChildren<SurvivalLook>(); sun = look ? look.Sun : null; }
-            if (sun) { sun.color = s.moon; sun.intensity = s.moonIntensity * Mathf.Pow(k, 2.2f); }
+            if (sun) { sun.color = Color.Lerp(sun.color, s.moon, W); sun.intensity = Mathf.Lerp(sun.intensity, s.moonIntensity * Mathf.Pow(k, 2.2f), W); }
+            if (volume) volume.weight = W;
+            // the streaks hand over mid band: the scene's snow until W 0.5, the approved Cold1 streaks after
+            GE.Survival.WeatherLook.SnowIntensity.YieldToLookTest = W > 0.5f;
             if (profile.TryGet<ShadowsMidtonesHighlights>(out var smh)) { smh.shadows.Override(s.shadowsTint); smh.midtones.Override(s.midtonesTint); }
             if (profile.TryGet<Bloom>(out var bl)) bl.intensity.Override(s.bloom);
             // 2: wind streaks, from the scene's wind
@@ -318,7 +342,7 @@ namespace GE.Survival.FireScene
                 // the box round the camera (from 5.5 m under the eye to 8.5 m over it), set back upwind by the distance a streak
                 // drifts in half its life, so the view volume is full near, mid and low (the scene's flakes start 8 m up: a band at the top)
                 streaks.transform.position = cam.transform.position + Vector3.up * 1.5f - wind3 * 0.8f;
-                streakEm.rateOverTime = s.streakRate * Mathf.Lerp(s.calmShare, 1f, Mathf.Clamp01(windMs / 15f));
+                streakEm.rateOverTime = (Weight > 0.5f ? 1f : 0f) * s.streakRate * Mathf.Lerp(s.calmShare, 1f, Mathf.Clamp01(windMs / 15f));
                 streakVel.x = new ParticleSystem.MinMaxCurve(wind3.x * 0.85f - 0.6f, wind3.x * 1.15f + 0.6f); streakVel.z = new ParticleSystem.MinMaxCurve(wind3.z * 0.85f - 0.6f, wind3.z * 1.15f + 0.6f);
                 streakVel.y = new ParticleSystem.MinMaxCurve(-1.6f, windMs > 4f ? 0.4f : -0.7f);
                 var want = LitFlakes && flakeMat ? flakeMat : streakMat;

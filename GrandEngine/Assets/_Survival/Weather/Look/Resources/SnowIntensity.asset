@@ -36,14 +36,17 @@ MonoBehaviour:
   colour: 0.3
   dayShade: 0.62
   dayAlpha: 0.9
-  minScreenDayNight: {x: 0.0045, y: 0.0028}
-  skyPivot: 0.3
-  skyBand: 0.04
-  skyDarkShade: 0.35
-  skyLightShade: 1.9
+  minScreenDayNight: {x: 0.003, y: 0.0028}
+  snowAlbedo: 0.9
   skyAlpha: 0.85
-  skyNightLuma: {x: 0.21, y: 0.32}
-  hardDayNight: {x: 0.85, y: 0.5}
+  veilWhite: 0.45
+  softRate: {x: 40, y: 500}
+  softSize: {x: 0.025, y: 0.05}
+  softAlpha: 0.35
+  softBox: {x: 3, y: 2, z: 1.6}
+  softAhead: 1.3
+  softMaxScreen: 0.06
+  hardDayNight: {x: 0.6, y: 0.5}
   litK: 2.5
   litMax: 1.6
   nearFadeM: {x: 0.5, y: 1.5}

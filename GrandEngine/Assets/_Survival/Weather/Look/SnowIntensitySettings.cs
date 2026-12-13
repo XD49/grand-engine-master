@@ -39,15 +39,19 @@ namespace GE.Survival.WeatherLook
         [Tooltip("Share of the light's colour kept (0 white .. 1 the light's colour)")] [Range(0f, 1f)] public float colour = 0.3f;
         [Tooltip("By day a streak is the air colour x this (under 1: it reads darker than the grey-white air)")] [Range(0f, 1.5f)] public float dayShade = 0.8f;
         [Tooltip("By day, its opacity")] [Range(0f, 1f)] public float dayAlpha = 0.9f;
-        [Tooltip("LOOK-D (Lead 12-13: snow always falls, seen at every step by day): the smallest a streak draws, share of the screen, by day / by night. Day 8-16 mm streaks drew under 2 px and vanished; night stays small (the lights show them)")] public Vector2 minScreenDayNight = new Vector2(0.0045f, 0.0028f);
-        [Header("LOOK-D streak fix: the sky term (Lead 12-13: darker than a bright air by day, lighter at dusk, dark at full night)")]
-        [Tooltip("Air brighter than this (luma) gets dark streaks, darker air light ones")] [Range(0f, 1f)] public float skyPivot = 0.3f;
-        [Tooltip("Half the crossover band around the pivot (the streaks fade through it)")] [Range(0.005f, 0.2f)] public float skyBand = 0.04f;
-        [Tooltip("Bright air: a streak is the air colour x this")] [Range(0f, 1f)] public float skyDarkShade = 0.35f;
-        [Tooltip("Dark air (dusk): a streak is the air colour x this")] [Range(1f, 4f)] public float skyLightShade = 1.9f;
+        [Tooltip("LOOK-D (Lead 12-13: snow always falls, seen at every step by day): the smallest a streak draws, share of the screen, by day / by night. Day 8-16 mm streaks drew under 2 px and vanished; night stays small (the lights show them)")] public Vector2 minScreenDayNight = new Vector2(0.003f, 0.0028f);
+        [Header("LOOK-D streak fix (the director 12-13, a real blizzard photo): a flake is as bright as the lit snow on the ground")]
+        [Tooltip("Snow albedo: a flake = this x (ambient + sun on flat ground), never darker than the air")] [Range(0f, 1f)] public float snowAlbedo = 0.9f;
         [Tooltip("The sky term's opacity")] [Range(0f, 1f)] public float skyAlpha = 0.85f;
-        [Tooltip("Air luma under x: no sky term (full night: the lights alone show the snow); full from y")] public Vector2 skyNightLuma = new Vector2(0.21f, 0.32f);
-        [Tooltip("Solid core share by day / by night (a 2-3 px streak needs a solid core to read)")] public Vector2 hardDayNight = new Vector2(0.85f, 0.5f);
+        [Tooltip("The mass of flakes veils the distance white: the air goes this share toward the flake colour at intensity 1 (by day; 0 at the bottom)")] [Range(0f, 1f)] public float veilWhite = 0.45f;
+        [Header("Near soft flakes (out of focus, the director 12-13)")]
+        [Tooltip("A second at intensity 0 and 1")] public Vector2 softRate = new Vector2(40f, 500f);
+        [Tooltip("Size, m")] public Vector2 softSize = new Vector2(0.025f, 0.05f);
+        [Tooltip("Opacity")] [Range(0f, 1f)] public float softAlpha = 0.35f;
+        [Tooltip("The box in front of the camera, m, and its centre this far ahead")] public Vector3 softBox = new Vector3(3f, 2f, 1.6f);
+        public float softAhead = 1.3f;
+        [Tooltip("Largest on screen")] public float softMaxScreen = 0.06f;
+        [Tooltip("Solid core share by day / by night (a 2-3 px streak needs a solid core to read)")] public Vector2 hardDayNight = new Vector2(0.6f, 0.5f);
         [Tooltip("Dim lights compress up (0 off): a small fire or the head light shows its streaks")] public float litK = 2.5f;
         [Tooltip("... a bright light tops out at this")] public float litMax = 1.6f;
         [Tooltip("No streak within x m of the camera, full at y m (no warp lines at the lens)")] public Vector2 nearFadeM = new Vector2(0.5f, 1.5f);

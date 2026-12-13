@@ -138,7 +138,7 @@ namespace GE.Survival.FireScene
             float near = s.lampRange; var fT = lamp.transform; float off = Mathf.Tan(s.lampAngle * 0.45f * Mathf.Deg2Rad);
             foreach (var d in new[] { fT.forward, (fT.forward + fT.right * off).normalized, (fT.forward - fT.right * off).normalized, (fT.forward + fT.up * off).normalized, (fT.forward - fT.up * off).normalized })
                 if (FakeBounce.Hit(fT.position, d, s.lampRange, out var at)) near = Mathf.Min(near, Vector3.Distance(fT.position, at));
-            float cap = Mathf.Clamp(s.lampCapE * near * near / Mathf.Max(1f, s.lampIntensity), s.lampNearMin, 1f); // the light on the nearest snow in the cone stays at lampCapE (the look test torch's 1.2)
+            near = Mathf.Max(near, s.lampCapFromM); float cap = Mathf.Clamp(s.lampCapE * near * near / Mathf.Max(1f, s.lampIntensity), s.lampNearMin, 1f); // the light on the nearest snow in the cone stays at lampCapE (the look test torch's 1.2)
             lamp.enabled = true; lamp.color = s.lampColour; lamp.range = s.lampRange; lamp.spotAngle = s.lampAngle; lamp.innerSpotAngle = s.lampAngle * s.lampInner; lamp.intensity = s.lampIntensity * cap;
             spill.enabled = true; spill.color = s.lampColour; spill.range = s.spillRange; spill.spotAngle = s.spillAngle; spill.innerSpotAngle = s.spillAngle * 0.3f; spill.intensity = s.lampIntensity * s.spillShare * cap;
         }

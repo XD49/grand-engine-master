@@ -8,6 +8,7 @@
 // streaks read on the grey-white day. Drawn premultiplied (One, OneMinusSrcAlpha): at _Day 0 the alpha is 0 and it is exactly the
 // additive night look.
 // LOOK-D streak fix (the Lead 12-13: snow always falls, seen at every step): every new knob defaults to the old look (LookTest).
+//   _SkyColor (a 1): the sky term in this colour (the director 12-13: a flake is as bright as the lit snow on the ground).
 //   _Sky/_SkyShade: the sky term = the air colour x _SkyShade at opacity _Sky (the driver picks darker than a bright air, lighter
 //   than a dusk air, 0 at full night). _Hard: a solid core instead of the soft dot (a 2-3 px streak needs it to read).
 //   _LitK/_LitMax: dim lights compress up (a small fire or the head light shows its streaks; a bright one tops out at _LitMax).
@@ -29,6 +30,7 @@ Shader "GE/Survival/LitAir"
         _DayAlpha ("Day: opacity", Float) = 1
         _Sky ("Sky term opacity (flakes)", Float) = 0
         _SkyShade ("Sky term: the air colour x this", Float) = 1
+        _SkyColor ("Sky term colour (a 1 = use it: the lit ground snow colour)", Color) = (0, 0, 0, 0)
         _Hard ("Solid core share (flakes)", Float) = 0
         _LitK ("Light compression (0 off)", Float) = 0
         _LitMax ("Light compression top", Float) = 1.5
@@ -58,7 +60,7 @@ Shader "GE/Survival/LitAir"
 
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             CBUFFER_START(UnityPerMaterial)
-                float4 _MainTex_ST; half4 _Tint; float _Day, _DayShade, _DayAlpha, _Sky, _SkyShade, _Hard, _LitK, _LitMax; float4 _NearFade; float _Gain, _Forward, _ForwardPow, _Lift, _Mode, _SrcBlend, _DstBlend, _Colour;
+                float4 _MainTex_ST; half4 _Tint; half4 _SkyColor; float _Day, _DayShade, _DayAlpha, _Sky, _SkyShade, _Hard, _LitK, _LitMax; float4 _NearFade; float _Gain, _Forward, _ForwardPow, _Lift, _Mode, _SrcBlend, _DstBlend, _Colour;
             CBUFFER_END
 
             struct A { float4 pos : POSITION; half4 col : COLOR; float2 uv : TEXCOORD0; };
@@ -108,7 +110,7 @@ Shader "GE/Survival/LitAir"
                     if (_LitK > 0) { half yc = dot(lit, half3(0.2126, 0.7152, 0.0722)); lit *= _LitMax * (1 - exp(-_LitK * yc)) / max(yc, 1e-4); }
                     half nf = _NearFade.y > _NearFade.x ? saturate((d - _NearFade.x) / (_NearFade.y - _NearFade.x)) : 1;
                     half a0 = shape * i.col.a * fogT * nf, da = a0 * saturate(_Day) * _DayAlpha, sa = a0 * saturate(_Sky);
-                    return half4(_Tint.rgb * lit * a0 + unity_FogColor.rgb * (_DayShade * da + _SkyShade * sa), da + sa);
+                    return half4(_Tint.rgb * lit * a0 + unity_FogColor.rgb * _DayShade * da + lerp(unity_FogColor.rgb * _SkyShade, _SkyColor.rgb, _SkyColor.a) * sa, da + sa);
                 }
                 half a = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a * i.col.a;
                 return half4(_Tint.rgb * (lit + _Lift), a * lerp(0.35, 1, fogT));
