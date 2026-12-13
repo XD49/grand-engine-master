@@ -1,0 +1,47 @@
+using GE.Survival.Fire;
+using GE.Survival.One;
+using UnityEngine;
+
+namespace GE.Survival.FireScene
+{
+    // NIGHT1-FIX-2 (4), the director 12-13: health shows as a plain bar on screen; standing in a fire burns. While the feet are
+    // inside a burning group's footprint (its radius, flat), health falls at NightSettings.fireBurnHpPerS (live).
+    public sealed class NightHealth : MonoBehaviour
+    {
+        NightScene ns; ColdBody body; WoodFireRig rig; OneRig one; Texture2D white;
+        public bool InFire { get; private set; }
+
+        void Start()
+        {
+            ns = GetComponent<NightScene>(); body = GetComponent<ColdBody>(); rig = GetComponent<WoodFireRig>(); one = FindAnyObjectByType<OneRig>();
+            white = Texture2D.whiteTexture;
+        }
+
+        void Update()
+        {
+            InFire = false; if (!ns || !ns.settings || !body || !rig || rig.W == null || !one || !one.Valley.Player) return;
+            var at = one.Valley.Player.transform.position; var feet = new Vector2(at.x, at.z);
+            foreach (var g in rig.W.Groups)
+            {
+                if (g.Held || g.Kw <= 0f || Mathf.Abs(g.At.y - at.y) > 1.2f) continue;
+                if (Vector2.Distance(feet, new Vector2(g.At.x, g.At.z)) <= Mathf.Max(0.15f, g.Radius)) { InFire = true; break; }
+            }
+            if (InFire && !body.Dying && !body.Hold) body.Health = Mathf.Max(0f, body.Health - ns.settings.fireBurnHpPerS * Time.deltaTime);
+        }
+
+        void OnGUI()
+        {
+            if (Event.current.type != EventType.Repaint || !ns || !ns.settings || !body) return;
+            float h = Screen.height, w = h * 0.22f, t = h * 0.012f, x = h * 0.03f, y = h - h * 0.035f - t;
+            var old = GUI.color;
+            if (ns.settings.healthBar) Bar(new Rect(x, y, w, t), body.Health / 100f, InFire ? new Color(0.85f, 0.35f, 0.15f, 0.95f) : new Color(0.62f, 0.14f, 0.12f, 0.9f));
+            if (ns.settings.warmthBar) Bar(new Rect(x, y - t * 2f, w, t), body.Warmth / 100f, new Color(0.85f, 0.6f, 0.25f, 0.9f));
+            GUI.color = old;
+        }
+        void Bar(Rect r, float share, Color c)
+        {
+            GUI.color = new Color(0.05f, 0.05f, 0.06f, 0.6f); GUI.DrawTexture(new Rect(r.x - 2f, r.y - 2f, r.width + 4f, r.height + 4f), white);
+            GUI.color = c; GUI.DrawTexture(new Rect(r.x, r.y, r.width * Mathf.Clamp01(share), r.height), white);
+        }
+    }
+}

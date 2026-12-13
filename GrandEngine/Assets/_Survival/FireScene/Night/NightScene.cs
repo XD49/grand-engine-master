@@ -40,6 +40,7 @@ namespace GE.Survival.FireScene
             if (body) { body.Cold = settings.cold; body.WakeCamp = WakeCamp; body.WakeAt = () => (StartAt, StartYaw); body.Woke = Woke; }
             look = FindAnyObjectByType<LookTest>(); if (!look) look = new GameObject("Look test (L)").AddComponent<LookTest>();
             if (!GetComponent<FireLampShadows>()) gameObject.AddComponent<FireLampShadows>();
+            if (!GetComponent<NightHealth>()) gameObject.AddComponent<NightHealth>();
         }
 
         void Update()

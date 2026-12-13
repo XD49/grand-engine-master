@@ -57,6 +57,10 @@ namespace GE.Survival.FireScene
 
         public DeadfallSettings deadfall = new DeadfallSettings();
 
+        [Header("NIGHT1-FIX-2 (4): the health bar and the fire's burn")]
+        [Tooltip("A plain health bar on screen, always shown")] public bool healthBar = true;
+        [Tooltip("Off by default: a plain warmth bar beside it (the warmth reads on the pack's tube)")] public bool warmthBar;
+        [Tooltip("Health lost per second while the feet stand inside a burning fire's footprint")] public float fireBurnHpPerS = 10f;
         [Header("The body (two-stage cold: warmth like oxygen, then health)")]
         public ColdSettings cold = new ColdSettings
         {
