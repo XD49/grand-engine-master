@@ -11,7 +11,6 @@ namespace GE.Survival.Weather
         [Tooltip("Warmest air of the day (mid-afternoon), deg C")] public float dayHighC = -10f;
         [Tooltip("Coldest air of the night under a CLEAR sky, deg C (a clear calm night is the coldest)")] public float nightLowClearC = -26f;
         [Tooltip("How much full cloud keeps the night warmer, deg C (-26 clear -> -18 under full cloud)")] public float cloudNightWarmC = 8f;
-        [Tooltip("The day clock's own day-night swing in calm weather, deg C (DayClock dayC - nightC: -12 - -24 = 12); the sim scales it")] public float clockSwingC = 12f;
 
         [Header("Wind (m/s in the open)")]
         public float windMeanMs = 3f;

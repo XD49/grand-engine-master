@@ -66,6 +66,16 @@ namespace GE.Survival.Weather.Tests
             Assert.AreEqual(-26f, o.airC + (-12f) * WeatherSim.NightSwing(p, 0f), 0.01f);
         }
 
+        [Test] public void TheLowsHold_OnAnotherClock()
+        {
+            // a clock running -8 by day to -30 at night, calm preset -10: the same -10 day high and -26 / -18 night lows
+            foreach (float cloud in new[] { 0f, 1f })
+            {
+                Assert.AreEqual(-10f, WeatherSim.DayHighC(p, cloud, -8f, -30f, -10f), 0.01f);
+                Assert.AreEqual(cloud == 0f ? -26f : -18f, WeatherSim.NightLowC(p, cloud, -8f, -30f, -10f), 0.01f);
+            }
+        }
+
         [Test] public void APin_WinsUntilReleased()
         {
             var s = new WeatherSim(p, 5); var blizz = new WeatherPreset("blizzard", -22f, 15f, 8f, new Vector2(1f, 14f), 3500f);

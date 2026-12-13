@@ -110,8 +110,7 @@ namespace GE.Survival.Weather
         {
             if (Pinned != null) { o.name = Pinned.name; o.airC = Pinned.airC; o.windMs = Pinned.windMs; o.fallCmPerHour = Pinned.fallCmPerHour; o.fog = Pinned.fog; o.flakes = Pinned.flakes; o.nightSwing = Pinned.nightSwing; o.clearSky = Pinned.clearSky; return; }
             var p = Profile; o.name = FrontBlizzard && Snowing ? "sim blizzard" : Snowing ? "sim snow" : InFront ? "sim front" : "sim quiet";
-            o.airC = p.dayHighC;
-            o.nightSwing = NightSwing(p, Cloud);
+            o.nightSwing = NightSwing(p, Cloud, ClockDayC, ClockNightC); o.airC = AirC(p, o.nightSwing, ClockDayC, CalmAirC);
             o.windMs = WindMs; o.fallCmPerHour = FallCmPerHour;
             float snow = Mathf.Clamp01(FallCmPerHour / Mathf.Max(0.01f, p.snowMaxCmH));
             var fog = Vector2.Lerp(p.fogClear, p.fogOvercast, Cloud); fog = Vector2.Lerp(fog, p.fogSnow, snow);
@@ -120,10 +119,18 @@ namespace GE.Survival.Weather
             o.flakes = FrontBlizzard && Snowing ? Mathf.Lerp(FallCmPerHour * p.flakesPerCmH, p.blizzardFlakes, Mathf.Clamp01(FallCmPerHour / Mathf.Max(0.01f, p.blizzardSnowCmH))) : FallCmPerHour * p.flakesPerCmH;
             o.clearSky = 1f - Cloud;
         }
-        // the clock's night cooling x this: the night low = dayHighC - clockSwingC x swing = nightLowClearC + cloudNightWarmC x cloud
+        // the clock's night cooling x this: the night low = nightLowClearC + cloudNightWarmC x cloud, the day high = dayHighC
         // (DayClock.Offset: (clock air - calm air) x nightSwing, the clock running calm air -12 by day to -24 at night)
-        public static float NightSwing(ClimateProfile p, float cloud) => (p.dayHighC - p.nightLowClearC - p.cloudNightWarmC * Mathf.Clamp01(cloud)) / Mathf.Max(0.1f, p.clockSwingC);
-        public static float NightLowC(ClimateProfile p, float cloud) => p.dayHighC - p.clockSwingC * NightSwing(p, cloud);
+        // Any clock: the scene passes DayClock's dayC / nightC and the calm preset's airC (Coder 4 12-13: the formula must not hang on
+        // -12 / -24 / -12). Day high = airC + (dayC - calmAirC) x swing; night low = airC + (nightC - calmAirC) x swing.
+        public float ClockDayC = -12f, ClockNightC = -24f, CalmAirC = -12f;
+        public static float NightSwing(ClimateProfile p, float cloud, float clockDayC = -12f, float clockNightC = -24f) =>
+            (p.dayHighC - p.nightLowClearC - p.cloudNightWarmC * Mathf.Clamp01(cloud)) / Mathf.Max(0.1f, clockDayC - clockNightC);
+        public static float AirC(ClimateProfile p, float swing, float clockDayC = -12f, float calmAirC = -12f) => p.dayHighC - (clockDayC - calmAirC) * swing;
+        public static float NightLowC(ClimateProfile p, float cloud, float clockDayC = -12f, float clockNightC = -24f, float calmAirC = -12f)
+        { float sw = NightSwing(p, cloud, clockDayC, clockNightC); return AirC(p, sw, clockDayC, calmAirC) + (clockNightC - calmAirC) * sw; }
+        public static float DayHighC(ClimateProfile p, float cloud, float clockDayC = -12f, float clockNightC = -24f, float calmAirC = -12f)
+        { float sw = NightSwing(p, cloud, clockDayC, clockNightC); return AirC(p, sw, clockDayC, calmAirC) + (clockDayC - calmAirC) * sw; }
         // tests: run whole steps without a frame loop
         public void StepSeconds(int n) { for (int i = 0; i < n; i++) Step(); }
         public WeatherPreset Preset() { var o = new WeatherPreset("sim", 0f, 0f, 0f, Vector2.one, 0f); WriteTo(o); return o; }
