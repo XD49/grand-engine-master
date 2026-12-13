@@ -373,7 +373,7 @@ namespace GE.Survival.FireScene
 
         // ---------------- showing it ----------------
         static readonly Color DryPale = new Color(0.6f, 0.52f, 0.42f);
-        static readonly Color Dry = new Color(0.46f, 0.34f, 0.22f), Char = new Color(0.07f, 0.06f, 0.055f), Ash = new Color(0.55f, 0.55f, 0.53f);
+        static readonly Color Dry = new Color(0.46f, 0.34f, 0.22f), Char = new Color(0.07f, 0.06f, 0.055f), Crust = new Color(0.55f, 0.54f, 0.53f), Ash = new Color(0.55f, 0.55f, 0.53f);
         readonly List<WoodPiece> gone = new List<WoodPiece>(); bool boomSet;
         // FIRE2-GATE (Coder 4): the sawn ends of a log or round drawn lighter (end grain), so a round reads as a round from above, not a box
         readonly Dictionary<WoodPiece, Transform[]> caps = new Dictionary<WoodPiece, Transform[]>();
@@ -461,6 +461,8 @@ namespace GE.Survival.FireScene
                     var wood = Color.Lerp(DryPale, Dry * 0.55f, Mathf.Clamp01((s.Wet - 0.1f) / 0.3f));
                     float scorch = s.S == SegState.Cold ? Mathf.Clamp01(s.Heat) * 0.7f + (s.Charred ? 0.5f : 0f) : 1f;
                     var col = s.S == SegState.Ash ? Ash : Color.Lerp(wood, Char, Mathf.Clamp01(scorch));
+                    // SIZZLE (4): burnt wood out of the fire is matte black under a grey crust; water darkens it only a little (it does not go brown)
+                    if (s.S == SegState.Cold && s.Charred) col = Color.Lerp(Color.Lerp(Char, Crust, 0.15f + 0.7f * Mathf.Repeat(p.Id * 0.618f + i * 0.377f, 1f)), Char, Mathf.Clamp01(s.Wet / 0.5f) * 0.2f + Mathf.Clamp01(s.Heat) * 0.5f);
                     float flick = 0.75f + 0.5f * Mathf.PerlinNoise(t * 4f, p.Id * 1.7f + i);
                     var em = WoodFlames.Glow(s, flick, ref col);   // FIRE-VIEW-W 2 (Coder 4): the burning wood's look is the view's
                     if (inst)
@@ -552,7 +554,8 @@ namespace GE.Survival.FireScene
         {
             int b = 0, e = 0, a = 0; float h = 0f; foreach (var s in p.S) { if (s.S == SegState.Burning) b++; else if (s.S == SegState.Ember) e++; else if (s.S == SegState.Ash) a++; h = Mathf.Max(h, s.S == SegState.Cold ? s.Heat : 0f); }
             if (b > 0) return "burning"; if (e > 0) return "embers"; if (a == p.S.Length) return "ash";
-            return (h > 0.05f ? $"heating {h * 100f:0}%, " : "") + (p.Wet > 0.3f ? "wet" : p.Wet > 0.18f ? "damp" : "dry");
+            bool ch = false; foreach (var s in p.S) ch |= s.Charred && s.S == SegState.Cold;
+            return (h > 0.05f ? $"heating {h * 100f:0}%, " : "") + (p.Wet > 0.3f ? "wet" : p.Wet > 0.18f ? "damp" : "dry") + (ch ? ", charred" : "");
         }
         static string KgWords(float kg) => kg < 0.1f ? $"{Mathf.Max(1f, kg * 1000f):0} g" : $"{kg:0.0} kg";
         void Hud()

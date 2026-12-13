@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using GE.Survival.Core;
 using GE.Survival.Fire;
 using GE.Survival.Snow;
+using GE.Survival.One;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -26,12 +27,16 @@ namespace GE.Survival.FireScene.EditorTools
         // and what drives it for 300 s (is the 2-3 min on/off the snow cover coming back over the hot wood?)
         static bool relightLog;
         public static void RunRelightLogAndQuit() { relightLog = true; RunSmotherAndQuit(); }
+        // SIZZLE (4) stills: wet unburnt beside wet charred pieces (stick, branch, log), by day and at night; the State line of each logged
+        static bool charStills;
+        public static void RunCharStillsAndQuit() { charStills = true; RunSmotherAndQuit(); }
 
         static void SmotherCheck(bool ok, string what) { if (ok) Log("PASS " + what); else { Log("FAIL " + what); Debug.LogError("WOODGATE FAIL " + what); } }
 
         static IEnumerator SmotherLeg(WoodFireRig r)
         {
             Wind(0f); O.Snow.SetWeatherNow(WeatherKind.Calm); Wind(0f); yield return Ticks(5); yield return CalibratePitch();
+            if (charStills) { yield return CharStills(r); yield break; }
             if (relightLog)
             {
                 var ds = O.Snow.Settings.drift; var ws = O.Snow.Settings.weather;
@@ -48,6 +53,36 @@ namespace GE.Survival.FireScene.EditorTools
             O.Snow.SetWeatherNow(WeatherKind.Calm); Wind(0f); r.Setup(); yield return Ticks(5);
         }
 
+        static IEnumerator CharStills(WoodFireRig r)
+        {
+            var fwd = Body.forward; fwd.y = 0f; fwd.Normalize(); var side = Vector3.Cross(Vector3.up, fwd);
+            var mid = Body.position + fwd * 2.4f; var made = new List<WoodPiece>();
+            string[] kinds = { "stick", "branch", "log" };
+            for (int k = 0; k < kinds.Length; k++)
+                for (int c = 0; c < 2; c++)
+                {
+                    float len = 0.5f; foreach (var x in WoodFire.Kinds) if (x.kind == kinds[k]) len = x.len;
+                    var at = mid + side * ((k - 1) * 1.25f - 0.4f) + fwd * (c == 0 ? -0.3f : 0.3f); at.y = Surf(at);
+                    var p = r.W.Make(kinds[k], 0.4f, at, at + side * len); r.W.Pieces.Add(p); r.PlaceAt(p, at, side);
+                    if (c == 1) for (int i = 0; i < p.S.Length; i++) { var s = p.S[i]; s.Charred = true; s.Heat = 0f; s.S = SegState.Cold; p.S[i] = s; }
+                    made.Add(p);
+                }
+            foreach (var p in made) Log($"char still: {p.Kind} wet {p.Wet:P0}: \"{p.Kind}, {WoodFireRig.State(p)}\"");
+            var ds = O.DaySettings.clock;
+            foreach (var (tag, t) in new[] { ("day", DayClock.DayS(ds) * 0.3f), ("night", DayClock.DayS(ds) + DayClock.NightS(ds) * 0.5f) })
+            {
+                for (int f = 0; f < 20; f++) { O.Clock.Set(t); yield return Ticks(1); }
+                yield return AimPiece(made[3], 1f); O.Clock.Set(t); string aimed = r.Aimed != null ? r.Aimed.Kind + ", " + WoodFireRig.State(r.Aimed) : "nothing";
+                // the body hidden (it stood in front of them); the camera move below is overridden by the follow camera, so the still is the player's own view
+                var fc = O.Valley.Camera; var cam = fc.Cam.transform; fc.enabled = false;
+                var hid = new List<Renderer>(); foreach (var x in Body.GetComponentsInChildren<Renderer>()) if (x.enabled) { x.enabled = false; hid.Add(x); }
+                var look = mid + side * 0.1f; cam.position = look - fwd * 1.3f + Vector3.up * 2.3f; cam.rotation = Quaternion.LookRotation(look - cam.position, Vector3.up);
+                yield return Ticks(3); O.Clock.Set(t);
+                yield return Shot($"18d_charred_{tag}", $"near row wet unburnt, far row wet charred (left to right stick, branch, log); aimed earlier: {aimed}");
+                foreach (var x in hid) x.enabled = true; fc.enabled = true; yield return Ticks(2);
+            }
+        }
+
         static IEnumerator RelightLeg(WoodFireRig r, string wx)
         {
             var fwd = Body.forward; fwd.y = 0f; fwd.Normalize(); var at = Body.position + fwd * 2.2f;
@@ -58,7 +93,10 @@ namespace GE.Survival.FireScene.EditorTools
             var mine = new List<WoodPiece>(); foreach (var p in r.W.Pieces) if (!p.Held && Vector2.Distance(Xz(p.Mid), Xz(at)) < 1.3f) mine.Add(p);
             float len = 0.5f; foreach (var x in WoodFire.Kinds) if (x.kind == "stick") len = x.len;
             var st = r.W.Make("stick", 0.1f, at, at + Vector3.forward * len); r.W.Pieces.Add(st); r.PlaceAt(st, at, Quaternion.Euler(0f, 60f, 0f) * Vector3.forward); mine.Add(st);
-            var lit = r.W.Light(st, st.Mid, true);
+            // a match lights only tinder: a dry twig under the stick, lit by the match (the stick catches from it)
+            float tl = 0.3f; foreach (var x in WoodFire.Kinds) if (x.kind == "twig") tl = x.len;
+            var tw = r.W.Make("twig", 0.1f, at, at + Vector3.forward * tl); r.W.Pieces.Add(tw); r.PlaceAt(tw, at, Quaternion.Euler(0f, 30f, 0f) * Vector3.forward); mine.Add(tw);
+            var lit = r.W.Light(tw, tw.Mid, true);
             Log($"18c relight: {lit}; {mine.Count} pieces | {Segs(mine)} | wet {WaterShare(mine):P0} | {SnowOn(r, mine, at)}");
             float t0 = r.SceneS, next = 0f; bool was = false; float onAt = 0f; int bursts = 0; Time.captureDeltaTime = 1f / 30f;
             // where the pit's snow (within 1.6 m) comes and goes, m3: the fire's melt (WoodFire.MeltedKg / its snow density), the

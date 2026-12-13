@@ -24,8 +24,11 @@ namespace GE.Survival.FireScene
             foreach (var p in w.Pieces)
                 foreach (var s in p.S)
                 {
-                    if (s.Quench <= 0f || s.Quench >= 1f || s.S != SegState.Ember) continue;
-                    float k = (1f - s.Quench) * Mathf.Clamp01(0.4f + s.Heat); if (k <= 0.01f) continue;
+                    // SIZZLE (1): the hiss follows water on hot wood (a wet piece burning or glowing boils its water off), and the quench of embers under snow
+                    bool hot = s.S == SegState.Burning || s.S == SegState.Ember;
+                    float k = hot ? Mathf.Clamp01((s.Wet - 0.04f) / 0.3f) * Mathf.Clamp01(0.3f + 0.7f * s.Heat) : 0f;
+                    if (s.S == SegState.Ember && s.Quench > 0f && s.Quench < 1f) k = Mathf.Max(k, (1f - s.Quench) * Mathf.Clamp01(0.4f + s.Heat));
+                    if (k <= 0.01f) continue;
                     var xz = new Vector2(s.At.x, s.At.z); float top = w.Snow != null ? w.Snow.SurfaceAt(xz) : s.At.y;
                     var at = new Vector3(s.At.x, Mathf.Max(top, s.At.y), s.At.z);
                     Spot best = null; float bd = 0.8f * 0.8f;
@@ -104,22 +107,28 @@ namespace GE.Survival.FireScene
             return puffMat;
         }
 
-        // the placeholder hiss: 2 s of white noise, high-passed (a sizzle, not a rumble), with crackle pops and a slow swell; loops clean
+        // SIZZLE (3): the placeholder hiss, 7 s so the loop is not heard: white noise high-passed (a sizzle, not a rumble), a slow uneven swell,
+        // crackle pops; the last 0.5 s is crossfaded into the start so it loops clean; pops and the whole clip peak at about -6 dBFS (0.5)
         public static AudioClip HissClip()
         {
             if (hissClip) return hissClip;
-            const int rate = 44100, n = rate * 2; var d = new float[n]; var rng = new System.Random(3);
-            float lp = 0f, prev = 0f;
-            for (int i = 0; i < n; i++)
+            const int rate = 44100, n = rate * 7, fade = rate / 2, m = n + fade; var raw = new float[m]; var rng = new System.Random(3);
+            float lp = 0f, prev = 0f, popAmp = 0f; int popLeft = 0;
+            for (int i = 0; i < m; i++)
             {
                 float w = (float)(rng.NextDouble() * 2.0 - 1.0);
                 lp += 0.35f * (w - lp); float hp = w - lp;
-                float swell = 0.75f + 0.25f * Mathf.Sin(2f * Mathf.PI * 3f * i / n);
-                float pop = rng.NextDouble() < 0.0006 ? (float)(rng.NextDouble() * 2.0 - 1.0) * 2.5f : 0f;
-                float v = hp * 0.5f * swell + pop; prev = 0.6f * prev + 0.4f * v; d[i] = Mathf.Clamp(prev, -1f, 1f);
+                float ti = i / (float)rate;
+                float swell = 0.7f + 0.18f * Mathf.Sin(2f * Mathf.PI * 0.43f * ti) + 0.12f * Mathf.Sin(2f * Mathf.PI * 1.17f * ti + 1.3f);
+                if (popLeft <= 0 && rng.NextDouble() < 0.0004) { popLeft = 40 + rng.Next(80); popAmp = 0.25f + (float)rng.NextDouble() * 0.25f; }
+                float pop = 0f; if (popLeft > 0) { pop = popAmp * (popLeft / 120f) * (float)(rng.NextDouble() * 2.0 - 1.0); popLeft--; }
+                float v = hp * 0.32f * swell + pop; prev = 0.6f * prev + 0.4f * v; raw[i] = prev;
             }
-            const int fade = 2000; for (int i = 0; i < fade; i++) { float t = i / (float)fade; d[i] *= t; d[n - 1 - i] *= t; }
-            hissClip = AudioClip.Create("quench hiss (placeholder)", n, 1, rate, false); hissClip.SetData(d, 0);
+            var d = new float[n]; System.Array.Copy(raw, d, n);
+            for (int i = 0; i < fade; i++) { float t = i / (float)fade; d[i] = raw[n + i] * (1f - t) + raw[i] * t; }
+            float peak = 0f; foreach (var x in d) peak = Mathf.Max(peak, Mathf.Abs(x));
+            if (peak > 0.5f) { float g = 0.5f / peak; for (int i = 0; i < n; i++) d[i] *= g; }
+            hissClip = AudioClip.Create("quench hiss (placeholder, 7 s loop)", n, 1, rate, false); hissClip.SetData(d, 0);
             return hissClip;
         }
 
