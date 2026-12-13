@@ -1,0 +1,20 @@
+---
+name: terrain-direction-12-14
+description: 12-14 director's terrain answers - new seed each game, start at the centre of a bowl, ~200 m flat start with some up and down, general climb outward but with other valleys and rarer safe pockets, rivers traced down from the mountains
+metadata:
+  type: project
+---
+
+Director, Mon 14 Dec 2026 ~02:30, after the Minecraft terrain study (artifact "Minecraft terrain study", file reports/design/minecraft-terrain-study/index.html).
+
+**Decided by him:**
+- Sandbox like Minecraft/Valheim: start at the CENTRE of the map. Wants the map bigger than 3-5 km if possible.
+- A NEW SEED each game.
+- Flat start: first guess 200 m, but with "abit of up and down as the biome require" (not a table top).
+- Not a constant climb: "generally it just keep going up", but you can walk up and sometimes down into another valley; other safe biomes exist farther out, less and less often, maybe flat land at a higher elevation.
+- Asked: can water be traced from the mountains down into the bowl (Lead: yes, trace downhill so rivers join and end in the start pond).
+- Asked for a study of real biomes that match the start and what is usually in them (Lead answered same night: winter boreal river valley / burned taiga; altitude zones above).
+
+**Lead's technical notes given:** floating origin (moving zero point) + chunks so size is a number; height surface, no 3D block world; designer curves over noise; temperature from height.
+
+**Still open:** which real biome he picks for the start; whether the first cliffs need the heat upgrade; the terrain plan itself needs his yes before anything is built. Related: [[next-mechanic-ideas-12-14]], [[foundation-terrain-decisions]], [[map-procedural-ground-handmade-places]], [[director-never-seen-snow]].

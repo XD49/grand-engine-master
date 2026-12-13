@@ -147,3 +147,4 @@
 - [Fast iteration when he is free](fast-iteration-when-he-is-free.md) — 12-13: tweaks back in minutes while he plays; heavy checks only while he is away
 - [Night1 verdict 12-14](night1-play-verdict-12-14.md) — five fixes for this loop (no match, no carried fire, respawn, health bar, foot trace); no new mechanic before a planning talk
 - [Next mechanic ideas 12-14](next-mechanic-ideas-12-14.md) — NOT decided: natural starter terrain, explore + items with heat upgrade as area goal, neutral heat-seeking mob that remembers
+- [Terrain direction 12-14](terrain-direction-12-14.md) — new seed each game, centre of a bowl, 200 m flat start, general climb with other valleys, rivers traced downhill
