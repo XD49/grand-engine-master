@@ -24,6 +24,8 @@ namespace GE.Survival.WeatherLook
         public static float ForceFallCmH = -1f;
         // the look test (L) draws its own streaks and grade while on: the ladder goes quiet (no double snow, no fog fight)
         public static bool YieldToLookTest;
+        // NIGHT-BLEND-1: the look test's share of the night (0..1); the ladder's flakes thin by it while the night streaks come in
+        public static float YieldShare;
         public static bool LampBeam; // the head light is on (ToolBar): under the look test the ladder snow stays, drawn by the lights alone (no sky term)
         // the cost table's switches
         public bool StreaksOn = true, NearOn = true, BlowOn = true, FogOn = true;
@@ -84,7 +86,7 @@ namespace GE.Survival.WeatherLook
 
             // (d) gusts: a slow pulse, sharpened, scaled by the intensity
             float gn = Mathf.PerlinNoise(t / Mathf.Max(0.2f, s.gustPeriodS), 0.17f) * 2f - 1f; gn = Mathf.Sign(gn) * Mathf.Pow(Mathf.Abs(gn), 0.7f);
-            Gust = gn * v; float countMul = 1f + s.gustCount * Gust, speedMul = 1f + s.gustSpeed * Gust;
+            Gust = gn * v; float countMul = (1f + s.gustCount * Gust) * (YieldToLookTest ? 1f : 1f - Mathf.Clamp01(YieldShare)), speedMul = 1f + s.gustSpeed * Gust;
             float yaw = s.gustYawDeg * v * (Mathf.PerlinNoise(t / Mathf.Max(0.2f, s.gustPeriodS) * 0.7f, 3.1f) * 2f - 1f);
             var tw = rig.Snow.WindToward; var dir = Quaternion.Euler(0f, yaw, 0f) * new Vector3(tw.x, 0f, tw.y);
             float gWind = wind * speedMul; var wind3 = dir * (gWind * s.carry);

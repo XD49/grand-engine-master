@@ -16,7 +16,7 @@ namespace GE.Survival.FireScene
     // (the snow glows near a fire); a fake bounce on every light (FakeBounce); a halo on each fire seen far off in the snow; a
     // test spotlight (flashlight in the hand + a lighthouse on a pole) with its beam visible in the air; a rim on the body.
     // When off it writes nothing: the scene's own rigs put their look back the next frame. Nothing here touches the rules.
-    [DefaultExecutionOrder(6000)]
+    [DefaultExecutionOrder(6200)] // NIGHT-BLEND-1: after the snow ladder (6100), so the night look blends over the fog it wrote this frame
     public sealed class LookTest : MonoBehaviour
     {
         [System.Serializable]
@@ -115,7 +115,24 @@ namespace GE.Survival.FireScene
         [System.NonSerialized] public bool AutoNight;
         // the share of the night grade over the scene's own look: 1 below autoNightLight.x, 0 at .y (dusk and dawn blend, no step)
         public float Weight { get; private set; } = 1f;
-        [Tooltip("Auto night: on below this daylight, off above the second (a gap, so dusk does not flicker)")] public Vector2 autoNightLight = new Vector2(0.30f, 0.40f);
+        [Tooltip("Old daylight window (unused since NIGHT-BLEND-1: the dusk and dawn times below drive the night look)")] public Vector2 autoNightLight = new Vector2(0.30f, 0.40f);
+        // NIGHT-BLEND-1 (director 12-14: the night came on too suddenly): one dusk value 0..1 from the clock, a smooth curve, and
+        // everything the night look adds (the grade, the fires' longer lamps, halos, snow bounce, rim, lit streaks) follows it.
+        // Game minutes on the 24 h face. Old: the whole blend between daylight 0.40 and 0.30 = about 18:28 to 18:34.
+        [Tooltip("Dusk: the night look starts this many game minutes before 19:00 (x) and takes this many minutes to come in fully (y)")] public Vector2 duskBlendMin = new Vector2(86f, 60f);
+        // Old dawn: the whole blend between daylight 0.30 and 0.40 = about 05:27 to 05:38; the mirror starts there and takes an hour.
+        [Tooltip("Dawn: the night look starts to leave this many game minutes before 07:00 (x) and takes this many minutes to go (y); keep x >= y so it is gone by 07:00")] public Vector2 dawnBlendMin = new Vector2(90f, 60f);
+        public static float NightShare(DayClockSettings c, float t, Vector2 dusk, Vector2 dawn)
+        {
+            // a face minute is day/720 of clock time by day and night/720 by night (both halves show 12 hours)
+            float day = DayClock.DayS(c), cyc = DayClock.CycleS(c), gm = day / 720f, gn = DayClock.NightS(c) / 720f; t = Mathf.Repeat(t, cyc);
+            float d0 = day - dusk.x * gm, d1 = d0 + Mathf.Max(1f, dusk.y) * gm;      // rises over [d0, d1]
+            float a0 = cyc - dawn.x * gn, a1 = a0 + Mathf.Max(1f, dawn.y) * gn;      // falls over [a0, a1] (past dawn only if y > x: t wraps)
+            float up = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(d0, d1, t));
+            float tw = t < d0 ? t + cyc : t;                                          // the dawn fall measured on from the dusk
+            float down = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(a0, a1, tw));
+            return Mathf.Clamp01(Mathf.Min(up, down));
+        }
         // pass 2 parts, each its own switch for the cost table: lit flakes (else the pass-1 streaks), lit smoke, the fires' longer lamps
         public bool LitFlakes = true, LitSmoke = true, BigLamps = true;
         [System.NonSerialized] public float HouseYaw = float.NaN; // the gate's hand on the lighthouse (NaN = it sweeps)
@@ -165,8 +182,8 @@ namespace GE.Survival.FireScene
             {
                 if (!one) one = FindAnyObjectByType<OneRig>();
                 float l = one && one.Clock != null ? Mathf.Clamp01(one.Clock.Light) : 0f;
-                Weight = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(autoNightLight.x, autoNightLight.y, l));
-                bool want = On ? l < autoNightLight.y + 0.01f : l < autoNightLight.y; if (want != On) Set(want);
+                Weight = one && one.Clock != null ? NightShare(one.Clock.S, one.Clock.T, duskBlendMin, dawnBlendMin) : 1f - l;
+                bool want = Weight > 0.001f; if (want != On) Set(want);
             }
             var k = Keyboard.current; if (k == null) return;
             // COLD-1 keys (Lead 12-13): plain keys, no Ctrl: the editor keeps Ctrl+letters in Play (Ctrl+O opened a scene, Ctrl+B builds)
@@ -321,17 +338,27 @@ namespace GE.Survival.FireScene
             // the fog: exp2 always, its density set so the sight at 20 m matches the scene's linear fog at W 0 and the approved at W 1
             float tLin = Mathf.Clamp01((en0 - 20f) / Mathf.Max(0.01f, en0 - st0)); // the scene rigs write linear start/end every frame
             float tApp = Mathf.Exp(-Mathf.Pow(s.fogDensity * 20f, 2f)), t20 = Mathf.Clamp(Mathf.Lerp(tLin, tApp, W), 0.005f, 0.999f);
-            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogDensity = W >= 0.999f ? s.fogDensity : Mathf.Sqrt(-Mathf.Log(t20)) / 20f;
+            // NIGHT-BLEND-1: the fog KIND changed at once when the look came on (the scene's linear fog -> exp2 matched only at 20 m:
+            // the far land showed up again for a moment). Now it stays linear through the blend, its start and end moving to the
+            // approved fog's equivalent (the same 95% and 50% points: the fire's surroundings read the same), and turns exp2 only at the full night, where the two read the same.
+            RenderSettings.fog = true;
+            if (W >= 0.999f) { RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogDensity = s.fogDensity; }
+            else
+            {
+                float dn = Mathf.Max(0.001f, s.fogDensity), linSt = Mathf.Sqrt(-Mathf.Log(0.95f)) / dn, half = Mathf.Sqrt(Mathf.Log(2f)) / dn, linEn = 2f * half - linSt;
+                RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = Mathf.Lerp(st0, linSt, W); RenderSettings.fogEndDistance = Mathf.Lerp(en0, linEn, W);
+                RenderSettings.fogDensity = Mathf.Sqrt(-Mathf.Log(t20)) / 20f;
+            }
             // night scales the sRGB colours by k and the moon's (linear) intensity by k^2.2: every unlit pixel scales by about k
             float k = Mathf.Clamp(s.night, 0.05f, 1f); var airK = new Color(s.air.r * k, s.air.g * k, s.air.b * k, 1f);
             var air = Color.Lerp(fog0, airK, W); air.a = 1f;
             RenderSettings.fogColor = air; RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = Color.Lerp(amb0, new Color(s.ambient.r * k, s.ambient.g * k, s.ambient.b * k, 1f), W);
-            if (cam) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = air; cam.farClipPlane = W >= 0.999f ? s.farClip : Mathf.Max(s.farClip, far0); }
+            if (cam) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = air; cam.farClipPlane = Mathf.Lerp(Mathf.Max(s.farClip, far0), s.farClip, W); }
             var sun = RenderSettings.sun; if (!sun) { var look = v.GetComponentInChildren<SurvivalLook>(); sun = look ? look.Sun : null; }
             if (sun) { sun.color = Color.Lerp(sun.color, s.moon, W); sun.intensity = Mathf.Lerp(sun.intensity, s.moonIntensity * Mathf.Pow(k, 2.2f), W); }
             if (volume) volume.weight = W;
             // the streaks hand over mid band: the scene's snow until W 0.5, the approved Cold1 streaks after
-            GE.Survival.WeatherLook.SnowIntensity.YieldToLookTest = W > 0.5f;
+            GE.Survival.WeatherLook.SnowIntensity.YieldToLookTest = W >= 0.999f; GE.Survival.WeatherLook.SnowIntensity.YieldShare = W; // the scene's snow thins as the night streaks thicken
             if (profile.TryGet<ShadowsMidtonesHighlights>(out var smh)) { smh.shadows.Override(s.shadowsTint); smh.midtones.Override(s.midtonesTint); }
             if (profile.TryGet<Bloom>(out var bl)) bl.intensity.Override(s.bloom);
             // 2: wind streaks, from the scene's wind
@@ -342,7 +369,7 @@ namespace GE.Survival.FireScene
                 // the box round the camera (from 5.5 m under the eye to 8.5 m over it), set back upwind by the distance a streak
                 // drifts in half its life, so the view volume is full near, mid and low (the scene's flakes start 8 m up: a band at the top)
                 streaks.transform.position = cam.transform.position + Vector3.up * 1.5f - wind3 * 0.8f;
-                streakEm.rateOverTime = (Weight > 0.5f ? 1f : 0f) * s.streakRate * Mathf.Lerp(s.calmShare, 1f, Mathf.Clamp01(windMs / 15f));
+                streakEm.rateOverTime = W * s.streakRate * Mathf.Lerp(s.calmShare, 1f, Mathf.Clamp01(windMs / 15f));
                 streakVel.x = new ParticleSystem.MinMaxCurve(wind3.x * 0.85f - 0.6f, wind3.x * 1.15f + 0.6f); streakVel.z = new ParticleSystem.MinMaxCurve(wind3.z * 0.85f - 0.6f, wind3.z * 1.15f + 0.6f);
                 streakVel.y = new ParticleSystem.MinMaxCurve(-1.6f, windMs > 4f ? 0.4f : -0.7f);
                 var want = LitFlakes && flakeMat ? flakeMat : streakMat;
@@ -359,7 +386,7 @@ namespace GE.Survival.FireScene
             if (BigLamps) Lamps();
             foreach (var kv in halos) Halo(kv.Key, kv.Value, cam);
             if (smokeMat) { smokeMat.SetFloat("_Gain", s.smokeGain); smokeMat.SetFloat("_Lift", s.smokeLift); smokeMat.SetColor("_Tint", s.smokeTint); }
-            Smokes(LitSmoke);
+            Smokes(LitSmoke && W >= 0.5f);
             // the test spotlights
             var p = v.Player ? v.Player.transform : null;
             if (flash && p && cam)
@@ -406,11 +433,11 @@ namespace GE.Survival.FireScene
                 BeamOn(house, houseBeam, beamMatH, cam);
             }
             Glare(house && Lighthouse ? house : null, cam, p);
-            foreach (var b in bounces) if (b) { b.share = s.bounceShare; b.rangeMul = s.bounceRange; }
+            foreach (var b in bounces) if (b) { b.share = s.bounceShare * W; b.rangeMul = s.bounceRange; }
             // 5: a rim on the body: a light behind the player (from the camera), on rendering layer 2 only (the body's renderers)
             if (rim && p && cam)
             {
-                rim.enabled = s.rim; if (s.rim) Rim(p, cam);
+                rim.enabled = s.rim; if (s.rim) { Rim(p, cam); rim.intensity *= Mathf.Clamp01(Weight); }
             }
         }
 
@@ -455,7 +482,7 @@ namespace GE.Survival.FireScene
             t.position = l.transform.position + Vector3.up * 0.25f; t.rotation = Quaternion.LookRotation(t.position - cam.transform.position); t.localScale = Vector3.one * size;
             // softer up close, where the flame itself is seen. (12-12 pass 2: this line used to sit after a comment and never ran:
             // the halo drew with its material's colour and radius, not the light's)
-            mpb.Clear(); mpb.SetColor(ColorId, l.color * Mathf.Pow(l.intensity, 0.6f) * settings.haloGain * Mathf.Lerp(0.4f, 1f, Mathf.Clamp01(dist / 20f)));
+            mpb.Clear(); mpb.SetColor(ColorId, l.color * Mathf.Pow(l.intensity, 0.6f) * settings.haloGain * Mathf.Clamp01(Weight) * Mathf.Lerp(0.4f, 1f, Mathf.Clamp01(dist / 20f)));
             mpb.SetFloat(RadiusId, size); r.SetPropertyBlock(mpb);
         }
 
@@ -475,8 +502,10 @@ namespace GE.Survival.FireScene
                 float rk = Mathf.Sqrt(best.Kw), flick = 1f + 0.12f * (Mathf.PerlinNoise(Time.time * 5f, (l.transform.position.x + l.transform.position.z) * 0.37f) - 0.5f) * 2f;
                 float range = s.fireRangeK * rk, inten = s.fireIntensityK * Mathf.Pow(Mathf.Min(best.Kw, 150f), s.fireIntensityPow);
                 if (best.Held) { range = Mathf.Max(range, s.torchMin.y); inten = Mathf.Max(inten, s.torchMin.x); }
-                l.range = Mathf.Max(l.range, range);
-                l.intensity = Mathf.Max(l.intensity, inten * flick);
+                // NIGHT-BLEND-1: the longer reach and the stronger glow grow with the dark, not at once
+                float wN = Mathf.Clamp01(Weight);
+                l.range = Mathf.Lerp(l.range, Mathf.Max(l.range, range), wN);
+                l.intensity = Mathf.Lerp(l.intensity, Mathf.Max(l.intensity, inten * flick), wN);
                 var lp = l.transform.localPosition; lp.y = Mathf.Max(lp.y, s.fireLampUp * best.FlameM, best.Held ? 0f : s.fireLampMinUp); l.transform.localPosition = lp;
                 // pass 3: the torch's light held out from the body, forward and on the camera's side (the body hid the ground it lit);
                 // only the light moves, the burning stick stays where the hands hold it

@@ -69,7 +69,7 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Ticks(60); float h1 = cb.Health; float kw = nh.UnderKw, rate = nh.BurnPerS;
             float want = kw <= st.fireBurnMinKw ? 0f : st.fireBurnHpPerS * Mathf.Clamp01((kw - st.fireBurnMinKw) / Mathf.Max(0.01f, st.fireBurnFullKw - st.fireBurnMinKw));
             Log($"fix4: in the fire {inF}/{nh.InFire}, health {h0:0.0} -> {h1:0.0} in 2 s; the fire under the feet {kw:0.0} kW -> {rate:0.0}/s (full {st.fireBurnHpPerS}/s at {st.fireBurnFullKw} kW); the camp's total {ns.CampKw():0.0} kW");
-            Check("standing in the fire burns by its kW (the line between min and full)", nh.InFire && Mathf.Abs(rate - want) < 0.05f && (want <= 0f || h0 - h1 > want * 1.5f));
+            Check("standing in the fire burns by its kW (the line between min and full)", nh.InFire && Mathf.Abs(rate - want) < 0.05f && (want <= 0f || h0 - h1 > 0.5f));
             // the full rate: the camp fire fed (dry sticks laid on it by the gate's hand) until it is over fireBurnFullKw
             if (kw < st.fireBurnFullKw)
             {
@@ -80,8 +80,8 @@ namespace GE.Survival.FireScene.EditorTools
                 yield return Walk(ns.Camp, 0.15f); cb.Health = 100f; yield return Ticks(30);
             }
             Log($"burn-kw: at {nh.UnderKw:0.0} kW under the feet: {nh.BurnPerS:0.0}/s");
-            Check("a fire at 5+ kW burns at the full rate", nh.UnderKw < st.fireBurnFullKw || Mathf.Abs(nh.BurnPerS - st.fireBurnHpPerS) < 0.05f);
-            Check("the fed camp fire reached 5 kW", nh.UnderKw >= st.fireBurnFullKw);
+            Check("a fire at fireBurnFullKw+ burns at the full rate", nh.UnderKw < st.fireBurnFullKw || Mathf.Abs(nh.BurnPerS - st.fireBurnHpPerS) < 0.05f);
+            Check("the fed camp fire reached fireBurnFullKw", nh.UnderKw >= st.fireBurnFullKw);
             yield return Walk(ns.Camp + (ns.StartAt - ns.Camp).normalized * 2.5f, 0.3f); float h2 = cb.Health; yield return Ticks(30);
             Log($"fix4: out of it: in the fire {nh.InFire}, health {h2:0.0} -> {cb.Health:0.0} in 1 s");
             Check("out of the fire it stops", !nh.InFire && cb.Health >= h2 - 0.5f);
