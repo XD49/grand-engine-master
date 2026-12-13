@@ -114,6 +114,23 @@ namespace GE.Survival.Weather
             quietLeft = Range(Profile.quietMin) * 60f; Say($"front {Fronts} clears; quiet for {quietLeft / 60f:0.0} play min");
         }
 
+        // WX-0 day sight (the Lead 12-13): how far past the player the white day shows, m; the day look reads it (night keeps the fog)
+        public float DaySightM => DaySight(Profile, Cloud, FallCmPerHour, FrontBlizzard && FrontSnowing);
+        public float DayBlizzard => FrontBlizzard && FrontSnowing ? Mathf.Clamp01((FallCmPerHour - Profile.snowFloorCmH) / Mathf.Max(0.01f, Profile.blizzardSnowCmH - Profile.snowFloorCmH)) : 0f;
+        public static float DaySight(ClimateProfile p, float cloud, float fallCmH, bool blizzard)
+        {
+            float s = cloud <= p.daySightThinCloud ? p.daySightThinM
+                : cloud < p.daySightOrdinaryCloud ? Mathf.Lerp(p.daySightThinM, p.daySightOrdinaryM, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(p.daySightThinCloud, p.daySightOrdinaryCloud, cloud)))
+                : cloud <= p.daySightOvercastFrom ? p.daySightOrdinaryM
+                : Mathf.Lerp(p.daySightOrdinaryM, p.daySightOvercastM, Mathf.InverseLerp(p.daySightOvercastFrom, 1f, cloud));
+            float snow = Mathf.Clamp01((fallCmH - p.snowFloorCmH) / Mathf.Max(0.01f, p.snowMaxCmH - p.snowFloorCmH));
+            s = Mathf.Lerp(s, Mathf.Min(s, p.daySightFrontM), snow);
+            if (blizzard) s = Mathf.Lerp(s, p.daySightBlizzardM, Mathf.Clamp01((fallCmH - p.snowFloorCmH) / Mathf.Max(0.01f, p.blizzardSnowCmH - p.snowFloorCmH)));
+            return s;
+        }
+        // the one sim a scene drives (set by the scene's hook; null = none: the day look falls back to the weather kind)
+        public static WeatherSim Live;
+
         // the knobs today's systems read. dayHigh as the preset's air; the night cooling scaled so the clock's night lands on
         // nightLowClearC under a clear sky and cloudNightWarmC warmer under full cloud
         public void WriteTo(WeatherPreset o)

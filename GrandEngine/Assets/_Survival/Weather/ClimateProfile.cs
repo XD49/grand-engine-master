@@ -54,6 +54,18 @@ namespace GE.Survival.Weather
         [Tooltip("No clear day in the first game day")] public bool notFirstDay = true;
         [Tooltip("One game day, play minutes (for notFirstDay)")] public float dayMin = 30f;
 
+        [Header("Day sight (WX-0 white day, the Lead 12-13): how far past the player the day shows, m. Night keeps the fog above")]
+        [Tooltip("The far read on the calmest thinnest cloud (a long quiet spell): about 6% of the time")] public float daySightThinM = 300f;
+        [Tooltip("An ordinary day (the WX-0 sheet): most of the time")] public float daySightOrdinaryM = 90f;
+        [Tooltip("Under full cloud")] public float daySightOvercastM = 60f;
+        [Tooltip("At a snowing front's peak")] public float daySightFrontM = 35f;
+        [Tooltip("In a blizzard's peak")] public float daySightBlizzardM = 15f;
+        [Tooltip("Cloud at or under this = the thin far read")] [Range(0f, 1f)] public float daySightThinCloud = 0.005f;
+        [Tooltip("Cloud from this = the ordinary day (eased in from the thin read)")] [Range(0f, 1f)] public float daySightOrdinaryCloud = 0.05f;
+        [Tooltip("Cloud past this closes toward the overcast sight")] [Range(0f, 1f)] public float daySightOvercastFrom = 0.75f;
+        [Tooltip("By day the fog starts this far from the camera, m (WX-0: 3; a blizzard 0.5)")] public float dayFogStartM = 3f;
+        public float dayFogStartBlizzardM = 0.5f;
+
         // a copy (for the map's blends)
         public ClimateProfile Copy() { var c = Instantiate(this); c.name = name; return c; }
     }

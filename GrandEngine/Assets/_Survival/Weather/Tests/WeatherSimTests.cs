@@ -142,12 +142,37 @@ namespace GE.Survival.Weather.Tests
             ulong h0 = WeatherSim.TimelineHash(p, 42, 120f); p.clearAfterBlizzardOnly = false; p.notFirstDay = false;
             Assert.AreEqual(h0, WeatherSim.TimelineHash(p, 42, 120f));
         }
+        // WX-DAY (the Lead 12-13): the day sight bands; 300 m the calm exception, 90 m most of the time; fog always (never past 300)
+        [Test] public void DaySight_Bands()
+        {
+            Assert.AreEqual(300f, WeatherSim.DaySight(p, 0f, p.snowFloorCmH, false), 0.01f, "thinnest cloud, floor snow");
+            Assert.AreEqual(90f, WeatherSim.DaySight(p, 0.4f, p.snowFloorCmH, false), 0.01f, "an ordinary day");
+            Assert.AreEqual(60f, WeatherSim.DaySight(p, 1f, p.snowFloorCmH, false), 0.01f, "full cloud");
+            Assert.AreEqual(35f, WeatherSim.DaySight(p, 1f, p.snowMaxCmH, false), 0.01f, "a snowing front's peak");
+            Assert.AreEqual(15f, WeatherSim.DaySight(p, 1f, p.blizzardSnowCmH, true), 0.01f, "a blizzard's peak");
+        }
+        [Test] public void DaySight_In100Days_OrdinaryMostOfTheTime()
+        {
+            int n = 0, far = 0, mid = 0, ord = 0, grey = 0, front = 0, bliz = 0; float lo = 1e9f, hi = 0f;
+            for (int seed = 1; seed <= 10; seed++)
+                Run100Days(p, seed, (s, o) =>
+                {
+                    float d = s.DaySightM; n++; lo = Mathf.Min(lo, d); hi = Mathf.Max(hi, d);
+                    if (d >= 250f) far++; else if (d >= 120f) mid++; else if (d >= 80f) ord++; else if (d >= 55f) grey++; else if (d >= 25f) front++; else bliz++;
+                });
+            string line = $"day sight in 100 days x 10 seeds: 250-300 m {100f * far / n:0.0}%, 120-250 {100f * mid / n:0.0}%, 80-120 {100f * ord / n:0.0}%, 55-80 {100f * grey / n:0.0}%, 25-55 {100f * front / n:0.0}%, under 25 {100f * bliz / n:0.0}%; range {lo:0}-{hi:0} m";
+            Debug.Log("WXDAY " + line);
+            Assert.LessOrEqual(hi, 300.01f, line); Assert.GreaterOrEqual(lo, 14.99f, line);
+            Assert.Greater(100f * ord / n, 50f, "the ordinary 90 m is not most of the time: " + line);
+            Assert.Less(100f * far / n, 15f, "300 m is not the calm exception: " + line);
+            Assert.Greater(far, 0, "300 m never shows: " + line);
+        }
 #if UNITY_EDITOR
         [Test] public void TheStartAsset_HoldsTheWhiteLook()
         {
             var a = UnityEditor.AssetDatabase.LoadAssetAtPath<ClimateProfile>("Assets/_Survival/Weather/Climate_Start.asset");
             Assert.IsNotNull(a); Assert.IsTrue(a.whiteQuiet); Assert.AreEqual(0f, a.clearDayChance); Assert.AreEqual(new Vector2(40f, 200f), a.fogQuiet);
-            Assert.AreEqual(new Vector2(11f, 77f), a.fogOvercast); Assert.AreEqual(-26f, a.nightLowClearC); Assert.AreEqual(0.2f, a.snowFloorCmH, 1e-4f);
+            Assert.AreEqual(new Vector2(11f, 77f), a.fogOvercast); Assert.AreEqual(-26f, a.nightLowClearC); Assert.AreEqual(0.2f, a.snowFloorCmH, 1e-4f); Assert.AreEqual(300f, a.daySightThinM); Assert.AreEqual(90f, a.daySightOrdinaryM); Assert.AreEqual(60f, a.daySightOvercastM); Assert.AreEqual(35f, a.daySightFrontM); Assert.AreEqual(15f, a.daySightBlizzardM); Assert.AreEqual(3f, a.dayFogStartM);
         }
 #endif
     }
