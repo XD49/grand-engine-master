@@ -81,7 +81,7 @@ namespace GE.Survival.FireScene.EditorTools
             var siN = Object.FindAnyObjectByType<GE.Survival.WeatherLook.SnowIntensity>(); HCheck("the snow look's near layer off", siN != null && !siN.NearOn);
             {
                 var dsA = o.DaySettings.clock; float keepT = o.Clock.T; var openAt = ns.Camp + up * 25f - side * 4f; var airRow = new StringBuilder("AREA AIR");
-                foreach (var (nm, ts, want) in new[] { ("warmest (mid-afternoon)", -1f, mw.dayAirC), ("start", nst.startMinAfterDawn * 60f, float.NaN), ("dusk", DayClock.DayS(dsA), float.NaN), ("midnight", DayClock.DayS(dsA) + DayClock.NightS(dsA) * 0.5f, float.NaN), ("coldest (end of the night)", mw.flatAir ? DayClock.DayS(dsA) + DayClock.NightS(dsA) * 0.85f : DayClock.CycleS(dsA) - 30f, mw.nightAirC) })
+                foreach (var (nm, ts, want) in new[] { ("warmest (mid-afternoon)", -1f, mw.dayAirC), ("start", nst.startMinAfterDawn * 60f, float.NaN), ("dusk", DayClock.DayS(dsA), float.NaN), ("midnight", DayClock.DayS(dsA) + DayClock.NightS(dsA) * 0.5f, float.NaN), ("coldest (end of the night)", mw.flatAir ? DayClock.DayS(dsA) + DayClock.NightS(dsA) * 0.6f : DayClock.CycleS(dsA) - 30f, mw.nightAirC) })
                 {
                     float tt = ts;
                     if (ts < 0f) { float best = -1f; for (float x = 0f; x < DayClock.DayS(dsA); x += 10f) if (DayClock.Warmth(dsA, x) > best) { best = DayClock.Warmth(dsA, x); tt = x; } }
