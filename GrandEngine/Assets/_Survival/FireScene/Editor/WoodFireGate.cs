@@ -59,7 +59,7 @@ namespace GE.Survival.FireScene.EditorTools
         static void Log(string s) { if (s.StartsWith("STUCK") || s.Contains("not struck") || s.StartsWith("aim: missed")) notReached++; results.Add(s); Debug.Log("WOODGATE " + s); }
         static void Done(string why)
         {
-            running = false; lmb = false; dryOnly = false; fixOnly = false; fixOne = false; probe = false; packOnly = false; shovelOnly = false; smotherOnly = false; trunkOnly = false; snowOnly = false; stillsOnly = false; forestOnly = false; director = null; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
+            running = false; lmb = false; dryOnly = false; fixOnly = false; fixOne = false; probe = false; packOnly = false; shovelOnly = false; bankOnly = false; smotherOnly = false; trunkOnly = false; snowOnly = false; stillsOnly = false; forestOnly = false; director = null; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
             if (oldSettings) InputSystem.settings = oldSettings; CursorGate.Driven = false; if (hooked) Hook(false);
             Time.captureDeltaTime = 0f;
             Debug.Log($"WOODGATE done ({why}), errors {errors}, not reached {notReached}: {(errors == 0 && notReached == 0 ? "PASS" : "FAIL")}\n" + string.Join("\n", results));
@@ -643,15 +643,18 @@ namespace GE.Survival.FireScene.EditorTools
             O.Move.Place(me, yaw); yield return Ticks(3);
         }
         static bool HotOf(List<WoodPiece> ps, WoodFireRig r) { foreach (var p in ps) { if (!r.W.Pieces.Contains(p)) continue; foreach (var s in p.S) if (s.S == SegState.Burning || (s.S == SegState.Ember && s.Heat >= 0.3f)) return true; } return false; }
-        static void Level(GroundData d, Vector3 at, Vector3 cross, Vector3 t3)
+        // ramp: the levelled strip meets the ground round it over 4 m (no step at its edge the walker cannot climb)
+        static void Level(GroundData d, Vector3 at, Vector3 cross, Vector3 t3, bool ramp = false)
         {
             float h = d.GroundAt(0, 0); d.Nearest(at.x, at.z, out int ci, out int cj); h = d.GroundAt(ci, cj); int n = 0;
-            float r = 27f; d.Nearest(at.x - r, at.z - r, out int i0, out int j0); d.Nearest(at.x + r, at.z + r, out int i1, out int j1);
+            float r = ramp ? 31f : 27f; d.Nearest(at.x - r, at.z - r, out int i0, out int j0); d.Nearest(at.x + r, at.z + r, out int i1, out int j1);
             for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
             {
                 var q = d.PointAt(i, j) - at; float a = Vector3.Dot(q, t3), c = Vector3.Dot(q, cross);
-                if (a < -26f || a > 6f || Mathf.Abs(c) > 4f) continue;
-                float dh = h - d.GroundAt(i, j); if (Mathf.Abs(dh) > 1e-4f) { d.ChangeGround(i, j, dh); n++; }
+                float w = 1f;
+                if (ramp) { float ac = Mathf.Abs(c); w = Mathf.Clamp01((8f - ac) / 4f) * (a < -26f ? Mathf.Clamp01((a + 30f) / 4f) : a > 6f ? Mathf.Clamp01((10f - a) / 4f) : 1f); if (w <= 0f) continue; }
+                else if (a < -26f || a > 6f || Mathf.Abs(c) > 4f) continue;
+                float dh = (h - d.GroundAt(i, j)) * w; if (Mathf.Abs(dh) > 1e-4f) { d.ChangeGround(i, j, dh); n++; }
             }
             Log($"levelled {n} ground points round {at} to {h:0.00} m");
         }

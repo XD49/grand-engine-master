@@ -16,6 +16,10 @@ namespace GE.Survival.FireScene.EditorTools
     {
         static bool dryOnly;
         public static void RunDry() { dryOnly = true; snowOnly = true; Run(); } // about 30 min of game, fast
+        // (D) the dry leg from the command line (windowed): exits 0 on PASS, 1 on FAIL (errors or a leg not reached)
+        public static void RunDryAndQuit() { RunDry(); UnityEditor.EditorApplication.update += QuitWhenDone; }
+        // a leg's goal not met by the model (the walk and the keys got there, the result did not): counts as not reached
+        static void Miss(string s) { notReached++; Log("NOT REACHED: " + s); }
         static string W(WoodPiece p) => $"{p.Wet * 100f:0}% wet, snow {p.SnowKg:0.000} kg{(p.AnyHot ? ", ALIGHT" : "")}";
         static float Dist(Vector3 a, Vector3 b) => Vector2.Distance(Xz(a), Xz(b));
         // the walk with the far look (Far: a near look point makes the body circle it)
@@ -83,15 +87,16 @@ namespace GE.Survival.FireScene.EditorTools
         {
             Log($"DRY-1: dryAwayBoost {r.Fire.dryAwayBoost}, drying reach (15 kW) {WoodFire.DryReachM(r.Fire, 15f):0.0} m, snow cap {r.Fire.snowCapKgM2} kg/m2, shake {r.Fire.shakeShare:P0}, board at {r.BoardAt}");
             // 1: the campfire, by keys (fetch, the match on the lay, the wood thrown on), then fed up to a steady campfire
-            pitchSign = 1f; yield return Feed(r, "17_feed_", new float[0]);
+            LegStart("17.1 campfire by keys"); pitchSign = 1f; yield return Feed(r, "17_feed_", new float[0]);
             foreach (var kind in new[] { "branch", "branch" }) { yield return FeedOne(r, kind); yield return Hold(FireMid(r), r.SceneS + 30f, true, false); Log($"feeding up ({kind}): {Fires(r)}"); }
             var mid = FireMid(r); var g = Biggest(r); Log($"campfire: {Fires(r)}");
-            if (g == null || !Flaming(r)) { Log("STUCK no campfire"); yield break; }
+            if (g == null || !Flaming(r)) { Log("STUCK no campfire"); LegEnd(); yield break; }
+            LegEnd(); LegStart("17.2 wet log dries a step back (35% -> 15% in 10 min)");
             var stand = StandOff(r, mid); var dir = (Xz(stand) - Xz(mid)).normalized; var d3 = new Vector3(dir.x, 0f, dir.y);
             // 2: two wet logs: one a step back (1 m from the middle), one 3 m off
             WoodPiece near = null, far = null; mine.Clear();
             yield return Get(x => near = x); yield return Get(x => far = x);
-            if (near == null || far == null) { Log("STUCK no logs"); yield break; }
+            if (near == null || far == null) { Log("STUCK no logs"); LegEnd(); yield break; }
             foreach (var p in new[] { near, far }) for (int i = 0; i < p.S.Length; i++) { var s = p.S[i]; s.Water = 0.35f * s.Kg; p.S[i] = s; }
             Log($"two store logs wetted in the hands to 35% (the gate's only hand on the model)");
             yield return LayAt(r, mid + d3 * 3f, mid + d3 * 4.2f); yield return LayAt(r, mid + d3 * 1f, mid + d3 * 2.2f);
@@ -107,11 +112,12 @@ namespace GE.Survival.FireScene.EditorTools
                 if (dryAt < 0f && near.Wet <= 0.15f) { dryAt = r.SceneS - t0; Log($"NEAR LOG DRY (15%) after {dryAt / 60f:0.0} min"); }
                 if (dryAt > 0f && r.SceneS - t0 >= Mathf.Max(dryAt, 300f)) break;
             }
-            if (dryAt < 0f) Log($"NEAR LOG NOT DRY in 10 min: {W(near)}");
+            if (dryAt < 0f) Miss($"NEAR LOG NOT DRY in 10 min: {W(near)}");
             Log($"FAR LOG after {(r.SceneS - t0) / 60f:0.0} min at 3 m: {W(far)}");
             yield return Look(r, near, "17_3_dry", $"dry: {near.Wet * 100f:0}% after {(r.SceneS - t0) / 60f:0.0} min a step back");
             int left = 0; foreach (var p in r.W.Pieces) if (!p.Held && !mine.Contains(p) && Vector3.Distance(p.Mid, r.StoreAt) < 2.2f) left++;
             Log($"the gate stoked the fire {stoked} times in the leg; {left} pieces left in the store");
+            LegEnd(); LegStart("17.3 both thrown in (land within 0.45 m), the dried log catches in 4 min");
             // 3: both thrown in; time to catch
             foreach (var (p, what) in new[] { (near, "dried log"), (far, "3 m log") })
             {
@@ -121,16 +127,19 @@ namespace GE.Survival.FireScene.EditorTools
                     yield return TakeIt(r, p, FireMid(r)); if (Top(r) != p) continue; yield return ThrowIn(r); yield return Ticks(20);
                     land = Dist(p.Mid, FireMid(r)); Log($"{what} landed {land:0.00} m from the fire's middle");
                 }
+                if (land > 0.45f) Miss($"{what} never landed in the fire (last {land:0.00} m off after 3 throws)");
                 float tin = r.SceneS;
                 while (!p.AnyBurning && r.SceneS - tin < 240f) yield return Hold(FireMid(r), r.SceneS + 1f, true, false);
                 yield return Keep(r, FireMid(r), 20f);
                 Log($"{what} thrown in at {wIn * 100f:0}% wet: {(p.AnyBurning ? $"caught after {r.SceneS - tin:0} s" : "not caught in 4 min")}; {Fires(r)}");
+                if (what == "dried log" && !p.AnyBurning) Miss("the dried log did not catch in 4 min"); // the 3 m log's catch is a reading, not a goal
             }
+            LegEnd(); LegStart("17.4 blizzard: the open log is capped, the board log is not");
             // 4: the blizzard (wind held at 2 m/s so the camp stays): a dry log in the open, one under the board
             O.Snow.SetWeatherNow(WeatherKind.Blizzard); Wind(2f); yield return Ticks(5);
             Log($"blizzard: snow {r.FallCmH:0.0} cm/h, wind {r.WindMs:0.0} m/s");
             WoodPiece open = null, roofed = null; yield return Get(x => open = x); if (open != null) mine.Add(open); yield return Get(x => roofed = x);
-            if (open == null || roofed == null) { Log("STUCK no logs for the snow"); yield break; }
+            if (open == null || roofed == null) { Log("STUCK no logs for the snow"); LegEnd(); yield break; }
             mine.Add(open); mine.Add(roofed);
             var away = (Xz(r.BoardAt) - Xz(r.CampAt)).normalized; var openAt = r.BoardAt + new Vector3(away.x, 0f, away.y) * 2f;
             yield return LayAt(r, r.BoardAt, r.BoardAt + new Vector3(-away.y, 0f, away.x) * 1.6f, 1.4f); // roofed is on top of the hands
@@ -140,14 +149,19 @@ namespace GE.Survival.FireScene.EditorTools
             while (r.SceneS - s0 < 900f) { yield return Keep(r, open.Mid, 150f); Log($"+{(r.SceneS - s0) / 60f:0.0} min blizzard: open log {W(open)}, cover {open.S[0].Cover:0.00} | board log {W(roofed)}"); }
             yield return Look(r, open, "17_4_capped", $"a log in the open after {(r.SceneS - s0) / 60f:0} min of blizzard: {open.SnowKg:0.00} kg of snow on it, {open.Wet * 100f:0}% wet inside");
             yield return Look(r, roofed, "17_5_board", $"a log under the board: {roofed.SnowKg:0.00} kg of snow, {roofed.Wet * 100f:0}% wet");
+            if (open.SnowKg < 0.02f) Miss($"the open log has no snow cap after 15 min of blizzard ({open.SnowKg:0.000} kg)");
+            if (roofed.SnowKg >= 0.01f) Miss($"the log under the board got snow ({roofed.SnowKg:0.000} kg)");
+            LegEnd(); LegStart("17.5 the capped log shaken when picked up, laid by the fire");
             // 5: the capped log picked up (the shake), laid by the fire
             float capKg = open.SnowKg; yield return TakeIt(r, open, r.CampAt); Log($"picked up: snow {capKg:0.00} -> {open.SnowKg:0.00} kg (shaken), {open.Wet * 100f:0}% wet");
+            if (capKg > 0.02f && open.SnowKg >= capKg) Miss($"picking up did not shake the cap ({capKg:0.00} -> {open.SnowKg:0.00} kg)");
             Stoke(r); yield return Hold(FireMid(r), r.SceneS + 10f, true, false);
             Log($"the fire now: {Fires(r)}");
             mid = FireMid(r); if (Top(r) == open) yield return LayAt(r, mid + d3 * 1f, mid + d3 * 2.2f);
             float c0 = r.SceneS, peak = open.Wet;
             while (r.SceneS - c0 < 360f) { yield return Keep(r, open.Mid, 30f); peak = Mathf.Max(peak, open.Wet); Log($"+{r.SceneS - c0:0} s by the fire ({Dist(open.Mid, FireMid(r)):0.0} m): {W(open)}"); }
             Log($"CAPPED LOG by the fire: wet peak {peak * 100f:0}%, now {W(open)}");
+            LegEnd();
             O.Snow.SetWeatherNow(WeatherKind.Calm); Wind(0f);
         }
     }
