@@ -51,6 +51,22 @@ namespace GE.Survival.FireScene.EditorTools
             var input = Object.FindAnyObjectByType<WalkerInput>(); if (input) input.enabled = false;
             var o = O; var rig = R; var cb = rig.GetComponent<ColdBody>(); var w = o.Valley.Player.GetComponent<Walker>();
             yield return Fresh(ns);
+            var up = ns.Upwind; var side = Vector3.Cross(Vector3.up, up);
+            string only = System.Environment.GetEnvironmentVariable("HARD_ONLY") ?? "12345";
+
+            // (0) the loose snow over the crust around the camp (prints need loose snow to press)
+            {
+                var sb = new StringBuilder("LOOSE snow over the crust by distance from the fire (cm: min / median / max of 24 directions): ");
+                var pk = o.Move.PlayerBody ? o.Move.PlayerBody.Pack : null;
+                foreach (float rr in new[] { 2f, 5f, 10f, 20f, 35f, 50f })
+                {
+                    var l = new System.Collections.Generic.List<float>();
+                    for (int k = 0; k < 24; k++) { var q = ns.Camp + Quaternion.Euler(0f, k * 15f, 0f) * Vector3.forward * rr; l.Add(pk != null ? pk.LooseDepth(q.x, q.z) : o.Valley.Ground.SnowDepth(q.x, q.z)); }
+                    l.Sort(); sb.Append($"{rr:0} m {l[0] * 100f:0.0}/{l[12] * 100f:0.0}/{l[23] * 100f:0.0}; ");
+                }
+                Log(sb.ToString());
+            }
+            if (only.IndexOf('1') < 0) goto prints;
 
             // (1) the start
             var sn = o.Snow; float minWind = 99f, maxWind = 0f; for (int k = 0; k < 240; k++) { minWind = Mathf.Min(minWind, sn.Weather.WindMs); maxWind = Mathf.Max(maxWind, sn.Weather.WindMs); yield return null; }
@@ -60,10 +76,9 @@ namespace GE.Survival.FireScene.EditorTools
             HCheck("wind from the first second (over 5 m/s)", minWind > 5f);
             HCheck("snow falling from the first second", sn.Weather.Kind == WeatherKind.Snowfall && sn.Weather.FallCmPerHour > 0.1f);
             HCheck("the forest not seen from the fire (fog end under the nearest stand tree)", RenderSettings.fogEndDistance < nearest);
-            yield return Stand(ns.Camp - ns.Upwind * 2.5f, ns.Upwind, 5f); yield return Shot("hard_01_start_toward_forest");
+            yield return Stand(ns.Camp - ns.Upwind * 2.5f, ns.Camp + ns.Upwind * 30f, 5f); yield return Shot("hard_01_start_toward_forest");
 
             // (2) the breath table
-            var up = ns.Upwind; var side = Vector3.Cross(Vector3.up, up);
             var places = new (string name, Vector3 at, bool wall)[]
             {
                 ("fire edge, lee (downwind 1.3 m)", ns.Camp - up * 1.3f, false),
@@ -139,10 +154,21 @@ namespace GE.Survival.FireScene.EditorTools
             }
             Log($"DUSK torch taken {took}; sun {(sunL ? sunL.intensity.ToString("0.00") : "-")}; {shadowsLog}");
 
+            prints:
             // (5) the prints
-            yield return Fresh(ns); var cm = Object.FindAnyObjectByType<ColdMannequin>(); int p0 = cm ? cm.Prints : 0; var sp = o.Move.Prints; int pressed0 = sp ? sp.PressedPoints : 0;
-            var a = OnGround(ns.Camp - side * 6f); o.Move.Place(a, Mathf.Atan2(side.x, side.z) * Mathf.Rad2Deg); yield return Frames(10);
-            float pe = Time.time + 20f; var goal = a - side * 12f;
+            yield return Fresh(ns); var cm = Object.FindAnyObjectByType<ColdMannequin>(); int p0 = cm ? cm.Prints : 0; if (cm) cm.PrintAt.Clear(); var sp = o.Move.Prints; int pressed0 = sp ? sp.PressedPoints : 0;
+            // where the loose snow is 8-40 cm deep 30 m out (the camp ring is bare crust: feet press only over 2 cm)
+            var pk2 = o.Move.PlayerBody ? o.Move.PlayerBody.Pack : null; Vector3 dirBest = side; float bestL = -1f;
+            for (int k = 0; k < 24; k++)
+            {
+                var dd = Quaternion.Euler(0f, k * 15f, 0f) * Vector3.forward; float ok = 0f;
+                for (float rr = 24f; rr <= 36f; rr += 3f) { var q = ns.Camp + dd * rr; float l = pk2 != null ? pk2.LooseDepth(q.x, q.z) : 0f; ok += l > 0.08f && l < 0.4f ? 1f : 0f; }
+                if (ok > bestL) { bestL = ok; dirBest = dd; }
+            }
+            var across = Vector3.Cross(Vector3.up, dirBest);
+            var a = OnGround(ns.Camp + dirBest * 30f + across * 6f); o.Move.Place(a, Mathf.Atan2(-across.x, -across.z) * Mathf.Rad2Deg); yield return Frames(10);
+            Log($"PRINTS walk 30 m out, loose snow there {(pk2 != null ? pk2.LooseDepth(a.x, a.z) * 100f : -1f):0.0} cm");
+            float pe = Time.time + 20f; var goal = a - across * 12f; side = across;
             while (Flat(goal - w.transform.position).magnitude > 0.6f && Time.time < pe) { var d = Flat(goal - w.transform.position); w.Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; w.Move = new Vector2(0f, 1f); cb.Warmth = 100f; yield return null; }
             w.Move = Vector2.zero;
             int prints = cm ? cm.Prints - p0 : -1;
@@ -150,7 +176,109 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"PRINTS why: foot prints on {(cm ? cm.FootPrints : false)}, plant calls {(cm ? cm.PlantCalls : -1)}, last {(cm ? cm.LastWhy : "-")}; body {(br ? "yes" : "no")}, layers.snow {(br ? br.Settings.layers.snow : false)}, pressPrints {(br ? br.Settings.snow.pressPrints : false)}, sink here {(br ? br.SnowSink(me2.x, me2.z) : -1f):0.000} m, core firm {(br ? br.CoreFirm : false)}");
             Log($"PRINTS 12 m walk: {prints} prints pressed (about 2 per 1.4 m stride expected: ~17), fine points {(sp ? sp.PressedPoints - pressed0 : -1)}; trench off {(o.Move.PlayerBody && o.Move.PlayerBody.FootPrintsOnly)}");
             HCheck("feet press their own prints (10 or more on 12 m)", prints >= 10);
-            yield return Stand(a - side * 6f + up * 2.5f, -up, 40f); yield return Shot("hard_05_prints");
+            var mid = a - across * 6f;
+            yield return Stand(mid - dirBest * 3.5f, mid, 38f); yield return Shot("hard_05_prints_one_pass");
+            // a path only from repeats: three more passes on the same line (back, there, back), the last one running
+            for (int pass = 0; pass < 3; pass++)
+            {
+                var to = pass % 2 == 0 ? a : goal; o.Move.Place(OnGround(pass % 2 == 0 ? goal : a), 0f); yield return Frames(6); float pe2 = Time.time + 20f;
+                while (Flat(to - w.transform.position).magnitude > 0.6f && Time.time < pe2) { var d = Flat(to - w.transform.position); w.Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; w.Move = new Vector2(0f, 1f); w.Sprint = pass == 2; cb.Warmth = 100f; yield return null; }
+                w.Move = Vector2.zero; w.Sprint = false;
+            }
+            Log($"PRINTS after 4 passes: {(cm ? cm.Prints - p0 : -1)} prints, fine points {(sp ? sp.PressedPoints - pressed0 : -1)}, hidden ground points {(sp ? sp.HiddenPoints : -1)}");
+            yield return Stand(mid - dirBest * 3.5f, mid, 38f); yield return Shot("hard_05_prints_four_passes");
+            yield return Stand(mid + across * 9f - dirBest * 1.2f, mid, 14f); yield return Shot("hard_05_prints_along");
+            if (cm && cm.PrintAt.Count > 4)
+            {
+                // left / right: each print's signed offset from the walk line, and how often the side flips print to print
+                float sumAbs = 0f; int flips = 0, n2 = 0; float prev = 0f; var off = new StringBuilder();
+                foreach (var pc in cm.PrintAt) { float s2 = Vector3.Dot(Flat(pc - a), dirBest); sumAbs += Mathf.Abs(s2); if (n2 > 0 && Mathf.Sign(s2) != Mathf.Sign(prev)) flips++; prev = s2; if (n2 < 12) off.Append($"{s2 * 100f:+0;-0} "); n2++; }
+                float stride = 0f; for (int k = 2; k < Mathf.Min(cm.PrintAt.Count, 20); k++) stride += Flat(cm.PrintAt[k] - cm.PrintAt[k - 2]).magnitude; stride /= Mathf.Max(1, Mathf.Min(cm.PrintAt.Count, 20) - 2);
+                Log($"PRINTS left/right: mean offset from the line {sumAbs / n2 * 100f:0.0} cm, side flips {flips} of {n2 - 1}; first offsets (cm) {off}; stride (same foot) {stride:0.00} m");
+            }
+            if (System.Environment.GetEnvironmentVariable("HARD_DEBUG") == "1")
+            {   // C9 hunt (HARD_DEBUG=1): what shades the fine print mesh darker than the chunks
+            {   // the packed tint off: is the saw-tooth the tint or the shape?
+                var mats = new System.Collections.Generic.HashSet<Material>(); foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) if (r.sharedMaterial && r.sharedMaterial.HasProperty("_PackedTint")) mats.Add(r.sharedMaterial);
+                var keep = new System.Collections.Generic.Dictionary<Material, Color>(); foreach (var m in mats) { keep[m] = m.GetColor("_PackedTint"); m.SetColor("_PackedTint", Color.white); }
+                yield return Stand(mid - dirBest * 3.5f, mid, 38f); yield return Shot("hard_05_prints_tint_off");
+                foreach (var kv in keep) kv.Key.SetColor("_PackedTint", kv.Value);
+                Log($"PRINTS tint-off still: {mats.Count} ground materials");
+            }
+            {   // the saw-tooth: shadows? (a) the fine print mesh takes no shadows, (b) the sun casts none
+                var fineR = new System.Collections.Generic.List<MeshRenderer>(); foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) if (r.name.StartsWith("Snow prints")) fineR.Add(r);
+                { MeshRenderer ch = null; foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) if (r.name.StartsWith("Chunk")) { ch = r; break; }
+                  var b1 = new MaterialPropertyBlock(); var b2 = new MaterialPropertyBlock(); if (ch) ch.GetPropertyBlock(b1); if (fineR.Count > 0) fineR[0].GetPropertyBlock(b2);
+                  Log($"PRINTS snow colour as drawn: chunk {b1.GetColor("_SnowColor")} (material {(ch ? ch.sharedMaterial.name : "-")}), fine {b2.GetColor("_SnowColor")} (material {(fineR.Count > 0 ? fineR[0].sharedMaterial.name : "-")})"); }
+                Log($"PRINTS fine meshes {fineR.Count}: cast {(fineR.Count > 0 ? fineR[0].shadowCastingMode.ToString() : "-")}, receive {(fineR.Count > 0 ? fineR[0].receiveShadows : false)}");
+                foreach (var r in fineR) r.receiveShadows = false;
+                yield return Stand(mid - dirBest * 3.5f, mid, 38f); yield return Shot("hard_05_prints_fine_no_receive");
+                foreach (var r in fineR) { r.receiveShadows = true; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+                yield return Shot("hard_05_prints_fine_no_cast");
+                foreach (var r in fineR) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                foreach (var r in fineR) { var bl = new MaterialPropertyBlock(); r.GetPropertyBlock(bl); bl.SetColor("_SnowColor", new Color(1f, 0.2f, 0.2f)); r.SetPropertyBlock(bl); }
+                yield return Shot("hard_05_prints_fine_red");
+                foreach (var r in fineR) r.enabled = false;
+                yield return Shot("hard_05_prints_fine_hidden");
+                foreach (var r in fineR) r.enabled = true;
+                var allG = new System.Collections.Generic.List<MeshRenderer>(); foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) if (r.sharedMaterial && r.sharedMaterial.HasProperty("_PackedTint")) allG.Add(r);
+                foreach (var r in fineR) { var bl = new MaterialPropertyBlock(); r.GetPropertyBlock(bl); bl.SetColor("_SnowColor", O.Valley.Settings.look.snow); r.SetPropertyBlock(bl); }
+                foreach (var r in allG) { var bl = new MaterialPropertyBlock(); r.GetPropertyBlock(bl); bl.SetColor("_PackedTint", Color.white); bl.SetFloat("_PackedGloss", 0f); r.SetPropertyBlock(bl); }
+                yield return Shot("hard_05_prints_no_tint_no_gloss");
+                Log($"PRINTS no-tint-no-gloss still on {allG.Count} renderers");
+                var chunkR = allG.Find(r => r.name.StartsWith("Chunk"));
+                { var b1 = new MaterialPropertyBlock(); var b2 = new MaterialPropertyBlock(); if (chunkR) chunkR.GetPropertyBlock(b1); if (fineR.Count > 0) fineR[0].GetPropertyBlock(b2);
+                  Log($"PRINTS snow colour (after the gate's own blocks): chunk {b1.GetColor("_SnowColor")}, fine {b2.GetColor("_SnowColor")}, valley look {O.Valley.Settings.look.snow}"); }
+                Log($"PRINTS probes: fine {(fineR.Count > 0 ? fineR[0].lightProbeUsage.ToString() : "-")}, chunk {(chunkR ? chunkR.lightProbeUsage.ToString() : "-")}; probes in the scene {(LightmapSettings.lightProbes ? LightmapSettings.lightProbes.count : 0)}; ambient {RenderSettings.ambientMode}");
+                foreach (var r in allG) r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.BlendProbes;
+                O.enabled = false; var sun3 = RenderSettings.sun;
+                foreach (var r in allG) if (r.name.StartsWith("Chunk")) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                yield return Shot("hard_05_prints_chunks_no_cast");
+                foreach (var r in allG) if (r.name.StartsWith("Chunk")) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                float si3 = sun3 ? sun3.intensity : 0f; if (sun3) sun3.intensity = 0f;
+                yield return Shot("hard_05_prints_sun_zero");
+                if (sun3) { sun3.intensity = si3; sun3.shadowStrength = 0f; }
+                yield return Shot("hard_05_prints_sun_no_shadow2");
+                var lightsOn = new System.Collections.Generic.List<Light>(); var ls2 = new StringBuilder();
+                foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.enabled && l.type != LightType.Directional) { lightsOn.Add(l); ls2.Append($"{l.name} {l.type} range {l.range:0} int {l.intensity:0.00} at {Flat(l.transform.position - mid).magnitude:0} m; "); }
+                Log($"PRINTS other lights: {ls2}");
+                foreach (var l in lightsOn) l.enabled = false;
+                yield return Shot("hard_05_prints_no_other_lights");
+                foreach (var l in lightsOn) l.enabled = true;
+                O.enabled = true;
+                Log($"PRINTS sun {(sun3 ? sun3.name : "-")} intensity {si3:0.00}, pitch {(sun3 ? sun3.transform.eulerAngles.x : 0f):0}");
+                {   // heights across the path, every 0.1 m: the fine top, the untouched top, the grid surface, the press (cm above the first point)
+                    var sb2 = new StringBuilder("PRINTS across the path (cm, from the near side; fine top / untouched top / grid surface / press): ");
+                    var c0 = mid - dirBest * 2f; float y0 = sp.TopHeight(c0.x, c0.z);
+                    for (int k = 0; k <= 40; k += 2) { var q = c0 + dirBest * (k * 0.1f); sb2.Append($"{k * 10}: {(sp.TopHeight(q.x, q.z) - y0) * 100f:0.0}/{(sp.UntouchedTop(q.x, q.z) - y0) * 100f:0.0}/{(O.Valley.Ground.SurfaceHeight(q.x, q.z) - y0) * 100f:0.0}/{sp.PressDepth(q.x, q.z) * 100f:0.0}; "); }
+                    Log(sb2.ToString());
+                }
+                // the same world points as the chunk draws them and as the fine mesh draws them: normal, colour, uv0, uv1
+                var g2 = o.Valley.Ground as GE.Survival.Core.GroundData; int shown = 0;
+                if (g2 != null && sp)
+                    for (int k = -12; k <= 12 && shown < 4; k++)
+                    {
+                        var q = mid + across * (k * 0.5f) + dirBest * 0.9f; g2.Nearest(q.x, q.z, out int gi, out int gj);
+                        bool hid = sp.IsHidden(gi, gj), nb = sp.IsHidden(gi + 1, gj) || sp.IsHidden(gi - 1, gj) || sp.IsHidden(gi, gj + 1) || sp.IsHidden(gi, gj - 1);
+                        if (hid || !nb) continue;
+                        var at = g2.PointAt(gi, gj); string Read(string prefix)
+                        {
+                            foreach (var mf in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+                            {
+                                if (!mf.name.StartsWith(prefix) || !mf.sharedMesh) continue; var m = mf.sharedMesh; var vs = m.vertices; var tr = mf.transform;
+                                for (int v = 0; v < vs.Length; v++)
+                                {
+                                    var wv = tr.TransformPoint(vs[v]); if (Mathf.Abs(wv.x - at.x) > 0.01f || Mathf.Abs(wv.z - at.z) > 0.01f) continue;
+                                    var nn = m.normals; var cc = m.colors; var u0 = new System.Collections.Generic.List<Vector2>(); m.GetUVs(0, u0); var u1 = new System.Collections.Generic.List<Vector2>(); m.GetUVs(1, u1);
+                                    return $"y {wv.y:0.000} n {(nn.Length > v ? nn[v].ToString("F3") : "-")} col {(cc.Length > v ? cc[v].ToString("F3") : "-")} uv0 {(u0.Count > v ? u0[v].ToString("F3") : "-")} uv1 {(u1.Count > v ? u1[v].ToString("F3") : "-")}";
+                                }
+                            }
+                            return "none";
+                        }
+                        Log($"PRINTS edge point {gi},{gj}: chunk [{Read("Chunk")}] | fine [{Read("Snow prints")}]"); shown++;
+                    }
+            }
+            }
 
             if (input) input.enabled = true;
         }

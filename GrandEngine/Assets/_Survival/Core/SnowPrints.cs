@@ -83,6 +83,21 @@ namespace GE.Survival.Core
             float e = Mathf.Lerp(Mathf.Lerp(Squeezed(i, j), Squeezed(i + 1, j), tx), Mathf.Lerp(Squeezed(i, j + 1), Squeezed(i + 1, j + 1), tx), tz);
             return Data.SurfaceHeight(x, z) + e;
         }
+        // HARD-1 C9: shade the fine mesh with the chunks' normals (off = its own slope from the fine heights, as before)
+        public bool ChunkNormals = true;
+        // the chunk's vertex normal at ground point (i, j), its formula (GroundChunks.Fill): the near stencil slerped to the wide one
+        Vector3 ChunkNormal(int gi, int gj)
+        {
+            var d = Data; gi = Mathf.Clamp(gi, 0, d.Nx - 1); gj = Mathf.Clamp(gj, 0, d.Nz - 1);
+            float l = d.SurfaceAt(Mathf.Max(gi - 1, 0), gj), r = d.SurfaceAt(Mathf.Min(gi + 1, d.Nx - 1), gj);
+            float b = d.SurfaceAt(gi, Mathf.Max(gj - 1, 0)), fw = d.SurfaceAt(gi, Mathf.Min(gj + 1, d.Nz - 1));
+            float sx = (Mathf.Min(gi + 1, d.Nx - 1) - Mathf.Max(gi - 1, 0)) * d.Cell, sz = (Mathf.Min(gj + 1, d.Nz - 1) - Mathf.Max(gj - 1, 0)) * d.Cell;
+            var n = new Vector3(-(r - l) / sx, 1f, -(fw - b) / sz).normalized;
+            if (GroundChunks.OldEdge || GroundChunks.OldDrawing) return n;
+            int k = Mathf.Max(1, GroundChunks.EdgeWide), il = Mathf.Max(gi - k, 0), ir = Mathf.Min(gi + k, d.Nx - 1), jb = Mathf.Max(gj - k, 0), jf = Mathf.Min(gj + k, d.Nz - 1);
+            var wide = new Vector3(-(d.SurfaceAt(ir, gj) - d.SurfaceAt(il, gj)) / ((ir - il) * d.Cell), 1f, -(d.SurfaceAt(gi, jf) - d.SurfaceAt(gi, jb)) / ((jf - jb) * d.Cell)).normalized;
+            return Vector3.Slerp(n, wide, GroundChunks.EdgeBlend);
+        }
         float UntouchedTopAt(int i, int j) => Data.SurfaceAt(i, j) + Squeezed(i, j);
         float Squeezed(int i, int j) { float e = Data.PressedAt(i, j) * SqueezePerPacked; return lift.Count > 0 && lift.TryGetValue(Data.Index(i, j), out var l) ? Mathf.Max(0f, e - l) : e; }
         readonly Dictionary<int, float> lift = new Dictionary<int, float>();
@@ -121,11 +136,11 @@ namespace GE.Survival.Core
             }
             return n;
         }
-        bool PressRim(int fi, int fj, float px, float pz, float floorY, float outM)
+        bool PressRim(int fi, int fj, float px, float pz, float floorY, float outM, float maxM = -1f)
         {
             if (!Data.Contains(px, pz)) return false;
             float top = UntouchedTop(px, pz), want = top - Mathf.Max(floorY, Data.FirmHeight(px, pz)); if (want <= 0.005f) return false;
-            float band = Mathf.Clamp(1.5f * want / RimSlope, 1.5f * Fine, RimMaxM), t = outM / band; if (t >= 1f) return false;
+            float band = Mathf.Clamp(1.5f * want / RimSlope, Mathf.Min(1.5f * Fine, maxM > 0f ? maxM : 1.5f * Fine), maxM > 0f ? maxM : RimMaxM), t = outM / band; if (t >= 1f) return false;
             return PressPoint(fi, fj, px, pz, top - want * (1f - Mathf.SmoothStep(0f, 1f, t)), true);
         }
 
@@ -182,12 +197,13 @@ namespace GE.Survival.Core
         // and `halfWidth` across, pressed to floorY, with the soft rim round it (PressRim: the cut eases up to the untouched top), so
         // a print has no square grid edge. The fine grid (Fine, 0.1 m at Div 5) is the limit: a sole is about 2 x 3 points, the rim
         // rounds it. Prints overlap into a path only where feet land again and again.
-        public int PressSole(Vector3 centre, Vector3 forward, float halfLength, float halfWidth, float floorY)
+        public int PressSole(Vector3 centre, Vector3 forward, float halfLength, float halfWidth, float floorY, float rimMaxM = -1f)
         {
             if (Data == null) return 0;
+            float rimMax = rimMaxM > 0f ? Mathf.Min(rimMaxM, 0.3f) : Mathf.Min(RimMaxM, 0.3f);
             var f = new Vector2(forward.x, forward.z); if (f.sqrMagnitude < 1e-6f) f = Vector2.up; f.Normalize();
             var side = new Vector2(f.y, -f.x);
-            float reach = Mathf.Max(halfLength, halfWidth) + (RimSlope > 0f ? Mathf.Min(RimMaxM, 0.3f) : 0f);
+            float reach = Mathf.Max(halfLength, halfWidth) + (RimSlope > 0f ? rimMax : 0f);
             int c = Mathf.CeilToInt(reach / Fine), n = 0;
             int ci = Mathf.RoundToInt((centre.x - Data.Origin.x) / Fine), cj = Mathf.RoundToInt((centre.z - Data.Origin.y) / Fine);
             for (int fj = cj - c; fj <= cj + c; fj++) for (int fi = ci - c; fi <= ci + c; fi++)
@@ -197,7 +213,7 @@ namespace GE.Survival.Core
                 if (e <= 1f) { if (PressPoint(fi, fj, px, pz, floorY)) n++; continue; }
                 // outside the oval: the distance out, measured across the sole's narrow side
                 float outM = (e - 1f) * Mathf.Min(halfLength, halfWidth);
-                if (RimSlope > 0f && outM < reach && PressRim(fi, fj, px, pz, floorY, outM)) n++;
+                if (RimSlope > 0f && outM < rimMax && PressRim(fi, fj, px, pz, floorY, outM, rimMax)) n++;
             }
             return n;
         }
@@ -364,7 +380,17 @@ namespace GE.Survival.Core
                     float h = H(fi, fj), p = PressAt(fi, fj);
                     vs.Add(new Vector3(Data.Origin.x + fi * f, h, Data.Origin.y + fj * f));
                     float l = H(fi - 1, fj), r = H(fi + 1, fj), dn = H(fi, fj - 1), up = H(fi, fj + 1);
-                    ns.Add(new Vector3(-(r - l) / (2f * f), 1f, -(up - dn) / (2f * f)).normalized);
+                    if (ChunkNormals)
+                    {
+                        // HARD-1 C9: the chunks' own normal (bilinear over the cell's four points, their formula), plus only what the
+                        // presses add (the press's slope on the fine grid). Our own slope from the fine heights leaned a few degrees off
+                        // the chunks' wide stencil: under a low sun that shaded the whole fine area darker, cut on the 0.5 m cells.
+                        float u2 = si / (float)Div, t2 = sj / (float)Div;
+                        var nb = Vector3.Lerp(Vector3.Lerp(ChunkNormal(ci, cj), ChunkNormal(ci + 1, cj), u2), Vector3.Lerp(ChunkNormal(ci, cj + 1), ChunkNormal(ci + 1, cj + 1), u2), t2).normalized;
+                        float pl = PressAt(fi - 1, fj), pr = PressAt(fi + 1, fj), pd = PressAt(fi, fj - 1), pu = PressAt(fi, fj + 1);
+                        ns.Add((nb / Mathf.Max(0.2f, nb.y) + new Vector3((pr - pl) / (2f * f), 0f, (pu - pd) / (2f * f))).normalized);
+                    }
+                    else ns.Add(new Vector3(-(r - l) / (2f * f), 1f, -(up - dn) / (2f * f)).normalized);
                     // trodden snow is a little greyer than fresh (S0-MOVE-4: 8% at most, was 22%: packed snow stays white)
                     if (smooth)
                     {

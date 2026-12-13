@@ -23,6 +23,8 @@ namespace GE.Survival.FireScene
         [Tooltip("The print reaches behind the ankle (heel) / past the ball (toes), share of ankle-to-ball; its half width, share")] public float heelShare = 0.45f, tipShare = 0.55f, widthShare = 0.42f;
         [Tooltip("Running: the print this much longer (the foot skids in)")] public float runLonger = 1.3f;
         public int Prints { get; private set; }
+        public readonly System.Collections.Generic.List<Vector3> PrintAt = new System.Collections.Generic.List<Vector3>();
+        [Tooltip("HARD-1: a foot print's wall, m (the sole's rim; the body trench's is wider)")] public float rimM = 0.08f;
         public int PlantCalls { get; private set; } public string LastWhy { get; private set; } = "-";
         System.Action<Vector3, Vector3> printPress;
         OneRig one;
@@ -46,7 +48,7 @@ namespace GE.Survival.FireScene
             var heel = ankle - along * len * heelShare; var tip = toe + along * len * tipShare * (run ? runLonger : 1f);
             var centre = (heel + tip) * 0.5f; var h = tip - heel; h.y = 0f;
             float sole = Rig.Body.SoleY(centre.x, centre.z);
-            if (sp.PressSole(centre, along, h.magnitude * 0.5f, len * widthShare, sole) > 0) Prints++; else LastWhy = $"nothing pressed (sole {sole - sp.Data.SurfaceHeight(centre.x, centre.z):+0.00;-0.00} m under the surface)";
+            if (sp.PressSole(centre, along, h.magnitude * 0.5f, len * widthShare, sole, rimM) > 0) { Prints++; if (PrintAt.Count < 400) PrintAt.Add(centre); } else LastWhy = $"nothing pressed (sole {sole - sp.Data.SurfaceHeight(centre.x, centre.z):+0.00;-0.00} m under the surface)";
         }
         bool toolsHidden; Renderer[] toolBits; float toolsNextLook;
         static Renderer[] FindTools()
