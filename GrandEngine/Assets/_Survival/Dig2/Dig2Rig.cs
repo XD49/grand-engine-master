@@ -494,7 +494,7 @@ namespace GE.Survival.Dig2
             switch (op.Tool)
             {
                 case Dig2Tool.Shovel:
-                    if (op.Act == DigAct.Throw) return Dig2Rules.Throw(Fine.SnowField, op.At, Load, op.Radius > 0f ? op.Radius : s.shovel.pileRadius, s.shovel.thrownPacked, s.shovel.pressUnder ? s.shape.levelPackKeep : 0f);
+                    if (op.Act == DigAct.Throw) return Dig2Rules.Throw(Fine.SnowField, op.At, Load, op.Radius > 0f ? op.Radius : s.shovel.pileRadius, s.shovel.thrownPacked, s.shovel.pressUnder ? s.shape.levelPackKeep : 0f, s.shovel.softLanding ? s.shovel.landSmooth : -1f);
                     if (op.Radius <= 0f) return Dig2Rules.Shovel(Fine.SnowField, op.At, op.Throw, s.shovel); // S0-DIG-2 one-shot (its checks)
                     return Dig2Rules.Scoop(Fine.SnowField, op.At, op.Radius, op.Depth, s.shovel.bowl, op.Target - Load, s.shovel.packedTake);
                 case Dig2Tool.Pick:
@@ -510,6 +510,7 @@ namespace GE.Survival.Dig2
             var p = PlanFor(op);
             if (p.Empty) return p;
             p.Apply();
+            if (op.Tool == Dig2Tool.Shovel && op.Act == DigAct.Throw && p.Landed.Count > 0) FillPrints(p);
             if (op.Tool != Dig2Tool.Shovel && p.SoilGained + p.SoilSpent > 0f)
             {
                 float r = (op.Tool == Dig2Tool.Pick ? (op.Radius > 0f ? op.Radius : settings.pick.radius) : op.Radius) + 1.2f;
@@ -519,6 +520,15 @@ namespace GE.Survival.Dig2
             Soil = Mathf.Max(0f, Soil + p.NetSoil); SnowMoved += p.SnowTaken;
             if (op.Tool == Dig2Tool.Shovel && op.Radius > 0f) { if (op.Act == DigAct.Throw) Load = 0f; else Load += p.SnowTaken; }
             return p;
+        }
+
+        // SNOW-SMOTHER: a load fills the footprints it lands on first (the fine print layer on this ground, if there is one)
+        SnowPrints prints; public int PrintsFilled { get; private set; }
+        void FillPrints(Plan p)
+        {
+            if (!Fine.OnGrid || settings.shovel.fillPrints <= 0f) return;
+            if (!prints || prints.Data != Fine.Data) { prints = null; foreach (var sp in FindObjectsByType<SnowPrints>(FindObjectsSortMode.None)) if (sp.Data == Fine.Data) prints = sp; }
+            if (prints) PrintsFilled += prints.Fill(p.Landed, settings.shovel.fillPrints);
         }
 
         // the checks: do an op as a player strike (recorded, measured, with the feel)

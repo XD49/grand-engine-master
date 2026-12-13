@@ -61,24 +61,29 @@ namespace GE.Survival.Fire.Tests
         }
 
         // FIRE step 7: a shovel load thrown on a campfire is snow on the grid there (a 0.5 m dome, 0.6 m across): the cover rule puts the
-        // flames out; dug off again 30 s later, the glowing embers breathe; left buried, they go out
+        // flames out; left buried, they go out. SNOW-SMOTHER (director 12-13): buried, it is quenched in quenchS (10 s): dug off after
+        // 3 s the embers breathe again; dug off after 30 s it is out for good and wet
         [Test]
         public void ShovelledSnowSmothersAndDiggingOutLetsItBreathe()
         {
             static void Dome(FlatSnow s, float h) { for (int j = 0; j < FlatSnow.N; j++) for (int i = 0; i < FlatSnow.N; i++) { float x = (i - FlatSnow.N / 2) * FlatSnow.Cell, z = (j - FlatSnow.N / 2) * FlatSnow.Cell, d = Mathf.Sqrt(x * x + z * z); if (d < 0.6f) s.D[j * FlatSnow.N + i] += h * (1f - d * d / 0.36f); } }
             static void Clear(FlatSnow s) { for (int k = 0; k < s.D.Length; k++) s.D[k] = 0f; }
             static int Flames(WoodFire f) { int n = 0; foreach (var p in f.Pieces) foreach (var s in p.S) if (s.S == SegState.Burning) n++; return n; }
-            var dug = WoodFireTests.FireOf(4, 3, 2); var left = WoodFireTests.FireOf(4, 3, 2); var sd = new FlatSnow(); var sl = new FlatSnow(); dug.Snow = sd; left.Snow = sl;
-            for (float t = 0f; t < 60f; t += Dt) { dug.Step(Dt, Vector2.right, 0f, 0f); left.Step(Dt, Vector2.right, 0f, 0f); }
-            int f0 = Flames(dug); Dome(sd, 0.5f); Dome(sl, 0.5f);
-            for (float t = 0f; t < 30f; t += Dt) { dug.Step(Dt, Vector2.right, 0f, 0f); left.Step(Dt, Vector2.right, 0f, 0f); }
+            var dug = WoodFireTests.FireOf(4, 3, 2); var left = WoodFireTests.FireOf(4, 3, 2); var late = WoodFireTests.FireOf(4, 3, 2); var sd = new FlatSnow(); var sl = new FlatSnow(); var sz = new FlatSnow(); dug.Snow = sd; left.Snow = sl; late.Snow = sz;
+            for (float t = 0f; t < 60f; t += Dt) { dug.Step(Dt, Vector2.right, 0f, 0f); left.Step(Dt, Vector2.right, 0f, 0f); late.Step(Dt, Vector2.right, 0f, 0f); }
+            int f0 = Flames(dug); Dome(sd, 0.5f); Dome(sl, 0.5f); Dome(sz, 0.5f);
+            for (float t = 0f; t < 3f; t += Dt) { dug.Step(Dt, Vector2.right, 0f, 0f); left.Step(Dt, Vector2.right, 0f, 0f); late.Step(Dt, Vector2.right, 0f, 0f); }
             int fBuried = Flames(dug); bool hotBuried = Hot(dug); Clear(sd);
+            for (float t = 0f; t < 27f; t += Dt) { left.Step(Dt, Vector2.right, 0f, 0f); late.Step(Dt, Vector2.right, 0f, 0f); }
+            Clear(sz); for (float t = 0f; t < 60f; t += Dt) late.Step(Dt, Vector2.right, 0f, 0f);
+            float lateWet = 0f, lateKg = 0f; foreach (var p in late.Pieces) foreach (var s in p.S) { lateWet += s.Water; lateKg += s.Kg; }
             for (float t = 0f; t < 60f; t += Dt) dug.Step(Dt, Vector2.right, 0f, 0f);
             for (float t = 0f; t < 10f * 60f; t += Dt) left.Step(Dt, Vector2.right, 0f, 0f);
             float heat = 0f; foreach (var p in dug.Pieces) foreach (var s in p.S) if (s.S == SegState.Ember) heat = Mathf.Max(heat, s.Heat);
-            string msg = $"flames {f0} -> {fBuried} 30 s under a 0.5 m load ({(hotBuried ? "glowing under" : "out")}); dug off, 60 s later: flames {Flames(dug)}, ember heat {heat:0.00}, {(Hot(dug) ? "alight" : "out")}; left buried 10 min: {(Hot(left) ? "alight" : "out")}";
+            string msg = $"flames {f0} -> {fBuried} 3 s under a 0.5 m load ({(hotBuried ? "glowing under" : "out")}); dug off, 60 s later: flames {Flames(dug)}, ember heat {heat:0.00}, {(Hot(dug) ? "alight" : "out")}; dug off after 30 s: {(Hot(late) ? "alight" : "out")}, wet {lateWet / Mathf.Max(1e-4f, lateKg):P0}; left buried 10 min: {(Hot(left) ? "alight" : "out")}";
             Debug.Log("FIRE step 7 shovel: " + msg);
             Assert.Greater(f0, 0, msg); Assert.AreEqual(0, fBuried, msg); Assert.IsTrue(hotBuried, msg); Assert.IsTrue(Hot(dug), msg); Assert.IsFalse(Hot(left), msg);
+            Assert.IsFalse(Hot(late), msg); Assert.GreaterOrEqual(lateWet / Mathf.Max(1e-4f, lateKg), 0.35f, msg);
         }
 
         [Test]
