@@ -131,7 +131,16 @@ namespace GE.Survival.FireScene.EditorTools
             }
             snow.SetWeatherNow(WeatherKind.Calm); snow.Weather.WindAdd = st.startWindMs; o.Clock.Paused = false;
 
-            // P: perf (real ms a frame, 120 frames) at the camp and at the forest edge
+            // the poking deadfall under the first snag
+            if (ns.Snags.Count > 0 && ns.Fall.Trees.Count > 0)
+            {
+                var sn = ns.Fall.Trees[0]; yield return Stand(sn.At - up * 2.6f + side * 0.8f, sn.At, 28f); yield return Frames(30);
+                int poke = 0; foreach (var p in sn.Lying) if (Mathf.Abs(p.B.y - p.A.y) > 0.08f) poke++;
+                Log($"L | deadfall under the 8 m snag: {sn.Lying.Count} pieces, {poke} still poking out after the rest rule");
+                yield return Shot("n1_05_deadfall_under_the_first_snag");
+            }
+            // P: perf (real ms a frame, 120 frames) at the camp and at the forest edge, with the normal snow budgets (not the gate's unlimited ones)
+            GateRun.End();
             foreach (var (where, at) in new[] { ("camp", camp - up * 2f), ("forest edge", camp + up * (st.forestM - 3f)), ("in the forest", camp + up * (st.forestM + st.forestDepthM * 0.5f)) })
             {
                 yield return Stand(at, at + up * 5f, 5f); yield return Frames(30);
@@ -140,6 +149,7 @@ namespace GE.Survival.FireScene.EditorTools
                 int realT = 0; foreach (var t in ns.Fall.Trees) if (t.Real) realT++;
                 Log($"P | {where} | {sumMs / 119.0:0.0} ms a frame avg, worst {worst:0.0} | wood pieces {rig.W.Pieces.Count}, deadfall trees real {realT}/{ns.Fall.Trees.Count} | fire step {rig.StepMs:0.00} ms");
             }
+            GateRun.Begin();
             yield return Stand(camp + up * (st.forestM - 4f), ns.LighthouseAt, 2f);
             o.Clock.Set(DayClock.DayS(ds) + ds.turnMin * 60f + 60f); o.Clock.Paused = true; yield return Frames(60);
             yield return Shot("n1_03_lighthouse_from_the_forest_edge_night");
@@ -147,7 +157,79 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Shot("n1_04_the_forest_from_the_camp_day");
             o.Clock.Set(settingsStart(st)); o.Clock.Paused = false;
 
-            // F: the dying fire left alone (the player stands 3 m off, does nothing; warmth held)
+            // M: MELT-REACH (director 12-13): the pit edge by the rule, play minutes (the wood's own clock: not burnSpeed, not the x48 day clock)
+            {
+                var fs = rig.W.Set; Log($"M | rule: edge speed = {fs.pitSpeedUp:0} x max(0, {fs.radShare:0.0} x kW / (4 pi d^2) - {fs.pitLossKwM2:0.00}) / ({fs.snowRho:0} kg/m3 x {fs.meltKjPerKg:0} kJ/kg); start {fs.pitStartM:0.0} m; play time");
+                foreach (float kw in new[] { 1f, 5f, 10f })
+                {
+                    float r = fs.pitStartM, t = 0f; string row = "";
+                    foreach (float at in new[] { 5f, 20f, 60f }) { while (t < at * 60f) { r += GE.Survival.Fire.FirePits.EdgeSpeed(fs, kw, r); t += 1f; } row += $" {at:0} min {r:0.00} m |"; }
+                    Log($"M | pit at {kw:0} kW steady:{row} limit {GE.Survival.Fire.FirePits.LimitM(fs, kw):0.00} m");
+                }
+                // the lean-to the player builds: a fire 1.5 m in front of the opening, its snow wall full; one night = {night} play min, one day+night = {day} min
+                float nightS = ds.nightMin * 60f, dayS = (ds.dayMin + ds.nightMin) * 60f;
+                foreach (float kw in new[] { 5f, 10f })
+                {
+                    var lt = new GE.Survival.FireScene.Build.LeanTo(Vector3.zero, 0f, (x, z) => 0f); for (int i = 0; i < lt.SnowFill.Length; i++) lt.SnowFill[i] = 1f;
+                    var fireAt = lt.Origin - lt.Back * 1.5f + Vector3.up * 0.3f; float near = 1e9f; for (int c = 0; c < GE.Survival.FireScene.Build.LeanTo.SnowCols; c++) for (int rr = 0; rr < GE.Survival.FireScene.Build.LeanTo.SnowRows; rr++) near = Mathf.Min(near, Vector3.Distance(lt.PanelCentre(c, rr), fireAt));
+                    float touch = -1f, atNight = -1f, t = 0f, full = lt.SnowM3;
+                    while (t < dayS)
+                    {
+                        for (int c = 0; c < GE.Survival.FireScene.Build.LeanTo.SnowCols; c++) for (int rr = 0; rr < GE.Survival.FireScene.Build.LeanTo.SnowRows; rr++)
+                            lt.MeltBy(c, rr, GE.Survival.Fire.FirePits.NetKwM2(fs, kw, Mathf.Max(0.3f, Vector3.Distance(lt.PanelCentre(c, rr), fireAt) - 0.3f)), 1f);
+                        t += 1f; if (touch < 0f && lt.SnowM3 < full * 0.999f) touch = t; if (atNight < 0f && t >= nightS) atNight = lt.SnowM3 / full;
+                    }
+                    Log($"M | lean-to, fire {kw:0} kW 1.5 m in front of the opening (nearest panel {near:0.00} m): wall first touched {(touch < 0f ? "never" : M(touch))}; left after one night ({ds.nightMin:0} play min) {atNight * 100f:0}%, after a day+night ({ds.dayMin + ds.nightMin:0} min) {lt.SnowM3 / full * 100f:0}%");
+                }
+                // a real fire in the scene: four burning logs on open snow, 5 play min on the wood's own step; the pit edge read and shot
+                var pitAt = camp + side * 9f; pitAt.y = o.Valley.Ground.SurfaceHeight(pitAt.x, pitAt.z); var plogs = new List<WoodPiece>();
+                for (int k = 0; k < 4; k++)
+                {
+                    var dir = Quaternion.Euler(0f, 45f * k, 0f) * Vector3.forward; var lg = rig.W.MakeOf("log", 8f, 0.6f, 0f, pitAt - dir * 0.3f, pitAt + dir * 0.3f); rig.W.Pieces.Add(lg);
+                    rig.PlaceAt(lg, pitAt + Vector3.up * (0.05f + 0.08f * k), dir);
+                    for (int i = 0; i < lg.S.Length; i++) { var sg = lg.S[i]; sg.S = SegState.Burning; sg.Heat = 1f; sg.Charred = true; sg.Water = 0f; sg.SnowKg = 0f; lg.S[i] = sg; }
+                    plogs.Add(lg);
+                }
+                float depth0 = snow.Field.Data.SnowDepth(pitAt.x + 1.5f, pitAt.z), pt = 0f, kwSum = 0f; int kn = 0;
+                while (pt < 300f)
+                {
+                    for (int k = 0; k < 20; k++) { rig.W.Step(WoodFireRig.StepS, rig.WindToward, rig.WindMs, rig.FallCmH); rig.Bodies.AfterModelStep(); pt += WoodFireRig.StepS; }
+                    float kwn = 0f; foreach (var lg in plogs) foreach (var sg in lg.S) kwn += sg.Kw; kwSum += kwn; kn++;
+                    yield return Frames(1);
+                }
+                var pit = rig.W.Pits.Near(new Vector2(pitAt.x, pitAt.z));
+                Log($"M | real fire, 4 logs 8 cm: {kwSum / Mathf.Max(1, kn):0.0} kW average over 5 play min -> pit edge {(pit != null ? pit.R : 0f):0.00} m (snow there {depth0:0.00} m deep)");
+                yield return Stand(pitAt - up * 3.2f + side * 1.2f, pitAt, 42f); yield return Shot("n1_06_pit_edge_steps_5min");
+                foreach (var lg in plogs) rig.W.Pieces.Remove(lg);
+            }
+            // T: a torch taken out: how long a held stick flames, by its thickness (the asset's torchCm picks one)
+            foreach (float cm in new[] { 2f, 2.5f, 3f, 3.5f, 4f })
+            {
+                yield return Stand(camp - up * 1.2f, camp, 10f);
+                var tdir = side; var tp = rig.W.MakeOf("stick", cm, 0.7f, st.deadfall.wet, camp - tdir * 0.35f, camp + tdir * 0.35f); rig.W.Pieces.Add(tp); rig.PlaceAt(tp, camp + side * 1.5f, tdir);
+                rig.W.Light(tp, tp.B, false); yield return Frames(3);
+                tp.Held = true; rig.Hands.Add(tp);
+                yield return Stand(camp + up * 8f, camp + up * 20f, 5f);
+                float h0 = rig.SceneS; Time.timeScale = 4f;
+                while (rig.SceneS - h0 < 300f && tp.AnyBurning) yield return null;
+                Time.timeScale = 1f;
+                Log($"T | a held stick {cm:0.0} cm x 0.7 m ({tp.Kg:0.00} kg left): flames {(rig.SceneS - h0) / 60f:0.0} min{(tp.AnyBurning ? " (still at the cap)" : "")}, carried to the 8 m snag");
+                rig.Hands.Remove(tp); tp.Held = false; rig.W.Pieces.Remove(tp);
+            }
+            // the start torch as laid (the asset's torchCm), taken out at once (the start laid again first)
+            yield return Stand(camp - up * rig.layAhead, camp, 5f); var bed0 = ns.EmberBed; ns.Relay(); while (ns.EmberBed == bed0) yield return null; yield return Frames(5); camp = ns.Camp;
+            yield return Stand(camp - up * 1.2f, camp, 10f);
+            if (ns.Torch != null && ns.Torch.AnyBurning)
+            {
+                var tt = ns.Torch; tt.Held = true; rig.Hands.Add(tt); float h1 = rig.SceneS; Time.timeScale = 4f;
+                yield return Stand(camp + up * 8f, camp + up * 20f, 5f);
+                while (rig.SceneS - h1 < 300f && tt.AnyBurning) yield return null;
+                Time.timeScale = 1f; Log($"T | the start torch ({tt.Cm:0.0} cm) taken out at once: flames {(rig.SceneS - h1) / 60f:0.0} min");
+                rig.Hands.Remove(tt); tt.Held = false; rig.W.Pieces.Remove(tt);
+            }
+            // F: the dying fire left alone (laid again: the torch stays in it)
+            yield return Stand(camp - up * rig.layAhead, camp, 5f); var bed1 = ns.EmberBed; ns.Relay(); while (ns.EmberBed == bed1) yield return null; yield return Frames(5); camp = ns.Camp;
+            // the player stands 3 m off, does nothing; warmth held
             yield return Stand(camp - up * 3f, camp, 20f); cb.Hold = true;
             float s0 = rig.SceneS, c0 = o.Clock.T; Time.timeScale = 4f; float lastLog = 0f; string torchAt = "";
             while (rig.SceneS - s0 < 900f && ns.Fire(camp).HasValue)

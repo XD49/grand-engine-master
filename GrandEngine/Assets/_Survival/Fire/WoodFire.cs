@@ -121,6 +121,10 @@ namespace GE.Survival.Fire
         [Tooltip("Fresh snow density, kg/m3")] public float snowRho = 150f;
         [Tooltip("A segment melts the snow within this radius at least, m (the grid is 0.5 m)")] public float meltRadiusM = 0.5f;
         [Tooltip("The melt is written into the grid every this many seconds")] public float snowEveryS = 0.5f;
+        [Header("MELT-REACH (director 12-13): the pit widens with the fire's size and burn time (FirePits)")]
+        [Tooltip("A new fire's pit edge starts here, m")] public float pitStartM = 0.5f;
+        [Tooltip("Heat the cold takes off a snow face, kW/m2: the edge stops where radShare x kW / (4 pi d^2) falls to this (1 kW ~0.8 m, 5 kW ~1.7 m, 10 kW ~2.4 m)")] public float pitLossKwM2 = 0.08f;
+        [Tooltip("Game speed-up of the edge over plain physics (play time, not the burn clock or the day clock; 0 = no pit growth)")] public float pitSpeedUp = 150f;
         [Tooltip("A burning segment this much under the snow has no air: it drops to embers and cannot flare again")] [Range(0f, 1f)] public float coverOutShare = 0.6f;
         [Tooltip("Snow against hot wood draws this much heat per m2 of its side when fully covered, kW")] public float coverKwM2 = 12f;
         [Tooltip("Share of the snow a covered segment melts that soaks into it (x its cover)")] [Range(0f, 1f)] public float meltWetShare = 0.5f;
@@ -164,6 +168,7 @@ namespace GE.Survival.Fire
         readonly System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
         int nextId;
         // FIRE step 4: the snow grid under the fire (null: no snow cover, as before)
+        public readonly FirePits Pits = new FirePits();
         public IWoodSnow Snow; public float MeltedKg, Shelter; float snowAcc, lastWindMs; float[] pw = new float[64];
         // DRY-1: roofs (the placeholder board): wood inside one of these boxes, below its top, is under a roof
         public readonly List<Bounds> Roofs = new List<Bounds>();
@@ -461,6 +466,7 @@ namespace GE.Survival.Fire
         void SnowCover(float dt)
         {
             var s = Set; snowAcc += dt; bool write = snowAcc >= s.snowEveryS; if (write) snowAcc = 0f;
+            Pits.Step(this, dt, write);
             foreach (var p in Pieces)
             {
                 if (p.Held) { for (int i = 0; i < p.S.Length; i++) { var h = p.S[i]; h.Cover = 0f; h.Buried = false; p.S[i] = h; } continue; }

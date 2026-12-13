@@ -21,6 +21,7 @@ namespace GE.Survival.FireScene
         [Tooltip("The dying fire: one branch burnt down to embers (share of its wood left)")] [Range(0.05f, 1f)] public float emberKgShare = 0.35f;
         [Tooltip("The ember branch's heat (0 cold .. 1 ignition)")] [Range(0f, 1f)] public float emberHeat = 0.7f;
         [Tooltip("The torch: one stick lying in the embers, its inner end burning")] public string torchKind = "stick";
+        [Tooltip("The torch stick's thickness, cm (0 = its kind's own): thicker flames longer once taken out (Lead 12-13: it should outlast a trip to the first snag and back)")] public float torchCm = 0f;
 
         [Header("Forest (director: about 40 m; the player works out moving the camp to the wood)")]
         [Tooltip("The thick dead stand starts this far from the camp, m (upwind)")] public float forestM = 40f;
@@ -42,9 +43,9 @@ namespace GE.Survival.FireScene
         [Header("The body (two-stage cold: warmth like oxygen, then health)")]
         public ColdSettings cold = new ColdSettings
         {
-            neutralC = 10f, k = 0.056f, pow = 0.9f, gainX = 5f, walkC = 5f, workC = 0f, sunC = 2f, legsBackPerS = 10f,
+            neutralC = 10f, k = 0.046f, pow = 0.9f, gainX = 5f, walkC = 5f, workC = 0f, sunC = 2f, legsBackPerS = 10f,
             healthOn = true, healthDrainX = 2f, healthBackPerS = 0.67f, healthBackFromW = 50f, workDrainX = 0.5f,
-            rewarmPerS = 10f, fullRewarmC = 20f, insulation = 1f, carriedHeatC = 0f, firstFrostAt = 90f, wakeHealth = 50f,
+            rewarmPerS = 10f, fullRewarmC = 20f, insulation = 1f, carriedHeatC = 0f, firstFrostAt = 83f, wakeHealth = 50f,
         };
     }
 

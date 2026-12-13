@@ -24,8 +24,10 @@ namespace GE.Survival.FireScene
         public Deadfall Fall { get; private set; }
         public WoodPiece Torch { get; private set; }
         public WoodPiece EmberBed { get; private set; }
+        public NightLighthouse House { get; private set; }
         public readonly List<WoodAxe.Standing> Snags = new List<WoodAxe.Standing>(), Stand = new List<WoodAxe.Standing>();
         public int Restarts { get; private set; }
+        public void Relay() => laidFor = null; // lay the start again next frame (the gate; R does it through the valley rebuild)
         public bool Has(string tool) => settings && settings.startKit.Contains(tool);
 
         OneRig one; WoodFireRig rig; WoodAxe axe; ColdBody body; LookTest look; WoodFire laidFor; bool kitSeen;
@@ -46,6 +48,7 @@ namespace GE.Survival.FireScene
             // the rig laid its own default camp (first frame, or R rebuilt the valley): lay the night's start over it
             if (laidFor != rig.W) Lay();
             Kit();
+            if (House && one.Clock != null) House.Dark = 1f - one.Clock.Light;
             if (Fall != null && one.Clock != null)
             {
                 var ds = one.DaySettings.clock; float t1 = one.Clock.T; float gameDt = lastT < 0f ? 0f : Mathf.Repeat(t1 - lastT, DayClock.CycleS(ds)); lastT = t1;
@@ -77,7 +80,7 @@ namespace GE.Survival.FireScene
             }
             float len = 0.7f; foreach (var kd in WoodFire.Kinds) if (kd.kind == settings.torchKind) len = kd.len;
             var dir = (Upwind * 0.8f + side * 0.6f).normalized;
-            Torch = Make(settings.torchKind, Camp - dir * (len * 0.5f - 0.08f), dir, 0.06f);
+            Torch = Make(settings.torchKind, Camp - dir * (len * 0.5f - 0.08f), dir, 0.06f, settings.torchCm);
             rig.W.Light(Torch, Camp, false);
             rig.Matches = settings.startMatches;
             // the clock: just after dawn
@@ -85,20 +88,21 @@ namespace GE.Survival.FireScene
             // the lighthouse
             var lh = Quaternion.Euler(0f, settings.lighthouseDeg, 0f) * Upwind;
             LighthouseAt = Camp + lh * settings.lighthouseM; LighthouseAt = new Vector3(LighthouseAt.x, g.SurfaceHeight(LighthouseAt.x, LighthouseAt.z), LighthouseAt.z);
-            // the lighthouse sits where it belongs; it still shows only with the night look (L): the look's forced night grade is wrong
-            // by day, so it starts off (separating the lighthouse from the look is the next step)
-            if (look) look.PlaceHouseAt(LighthouseAt);
+            // the lighthouse: its own object (the L look's lighthouse stays off here)
+            if (look) look.Lighthouse = false;
+            if (!House) House = new GameObject("Lighthouse (NIGHT-1)").AddComponent<NightLighthouse>(); else foreach (Transform c in House.transform) Destroy(c.gameObject);
+            House.Build(LighthouseAt);
             if (body) { body.Warmth = 100f; body.Health = 100f; }
             if (Done) Restarts++;
             Done = true;
-            rig.Say($"a dying fire, an axe and {settings.startMatches} match{(settings.startMatches == 1 ? "" : "es")}; the dead wood stands upwind");
+            rig.Say($"(test caption) a dying fire, an axe and {settings.startMatches} match{(settings.startMatches == 1 ? "" : "es")}; the dead wood stands upwind");
             Debug.Log($"NIGHT-1 laid: camp {Camp}, upwind {Upwind}, lighthouse {LighthouseAt}, snags {Snags.Count}, stand {Stand.Count}, deadfall trees {(Fall != null ? Fall.Trees.Count : 0)}");
         }
 
-        WoodPiece Make(string kind, Vector3 at, Vector3 dir, float up)
+        WoodPiece Make(string kind, Vector3 at, Vector3 dir, float up, float cm = 0f)
         {
-            float len = 0.5f; foreach (var kd in WoodFire.Kinds) if (kd.kind == kind) len = kd.len;
-            var d = dir.normalized * (len * 0.5f); var pc = rig.W.Make(kind, settings.deadfall.wet, at - d, at + d); rig.W.Pieces.Add(pc);
+            float len = 0.5f, kcm = 2f; foreach (var kd in WoodFire.Kinds) if (kd.kind == kind) { len = kd.len; kcm = kd.cm; }
+            var d = dir.normalized * (len * 0.5f); var pc = rig.W.MakeOf(kind, cm > 0f ? cm : kcm, len, settings.deadfall.wet, at - d, at + d); rig.W.Pieces.Add(pc);
             rig.PlaceAt(pc, at + Vector3.up * up, dir); return pc;
         }
 

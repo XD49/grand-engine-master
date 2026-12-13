@@ -23,6 +23,7 @@ MonoBehaviour:
   emberKgShare: 0.35
   emberHeat: 0.7
   torchKind: stick
+  torchCm: 0
   forestM: 40
   forestDepthM: 12
   forestArcDeg: 110
@@ -56,7 +57,7 @@ MonoBehaviour:
     realM: 30
   cold:
     neutralC: 10
-    k: 0.056
+    k: 0.046
     pow: 0.9
     gainX: 5
     walkC: 5
@@ -84,7 +85,7 @@ MonoBehaviour:
     fullRewarmC: 20
     insulation: 1
     carriedHeatC: 0
-    firstFrostAt: 90
+    firstFrostAt: 83
     stumbleHealth: 60
     crawlHealth: 25
     emptyWarmthSpeed: 0.85

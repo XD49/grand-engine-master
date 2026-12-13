@@ -122,7 +122,7 @@ namespace GE.Survival.FireScene.Build
                 {
                     if (lt.ColFill(c) <= 0f) continue;
                     if (BurningUnder(lt, c)) { Spill(lt, c); continue; }
-                    for (int r = 0; r < LeanTo.SnowRows; r++) MeltedM3 += lt.Melt(c, r, Hands.FeltC(lt.PanelCentre(c, r)), dt);
+                    for (int r = 0; r < LeanTo.SnowRows; r++) MeltedM3 += lt.MeltBy(c, r, Hands.MeltKwM2(lt.PanelCentre(c, r)), dt);
                 }
             }
         }

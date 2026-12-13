@@ -36,6 +36,8 @@ namespace GE.Survival.FireScene.Build
         bool Burning(int id);
         // the fire's felt warmth at a point, C over the air (0 with no fire)
         float FeltC(Vector3 at);
+        // MELT-REACH: the net heat that melts a snow face here, kW/m2 (the fire pit's rule, x its speed-up; 0 with no fire)
+        float MeltKwM2(Vector3 at);
         // out of the structure: loose wood again, put down at rest where it is (no launch)
         // the piece no longer held by rule: laid at rest on what is under the line at..dir (loose wood again)
         void Loosen(int id, Vector3 at, Vector3 dir);
@@ -173,6 +175,12 @@ namespace GE.Survival.FireScene.Build
             int i = r * SnowCols + c; if (feltC <= MeltFromC || SnowFill[i] <= 0f) return 0f;
             float m3 = FluxKwM2PerC * (feltC - MeltFromC) * PanelArea * dt / MeltKjPerKg / SnowRho, had = SnowFill[i] * PanelCapM3;
             m3 = Mathf.Min(m3, had); SnowFill[i] -= m3 / PanelCapM3; return m3;
+        }
+        // MELT-REACH (director 12-13): the same rule as the fire's pit: net kW/m2 on the panel (FirePits.NetKwM2) melts it, packed snow
+        public float MeltBy(int c, int r, float netKwM2, float dt)
+        {
+            int i = r * SnowCols + c; if (netKwM2 <= 0f || SnowFill[i] <= 0f) return 0f;
+            float m3 = Mathf.Min(netKwM2 * PanelArea * dt / MeltKjPerKg / SnowRho, SnowFill[i] * PanelCapM3); SnowFill[i] -= m3 / PanelCapM3; return m3;
         }
         // the seam for later jobs: where panel (c, r) sits on the sloped back (its middle, on the lattice), and the slope's up direction
         public Vector3 PanelCentre(int c, int r)

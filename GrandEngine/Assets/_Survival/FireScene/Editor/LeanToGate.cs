@@ -275,7 +275,7 @@ namespace GE.Survival.FireScene.EditorTools
                 {
                     for (int k = 0; k < 20; k++) { rig.W.Step(WoodFireRig.StepS, rig.WindToward, rig.WindMs, rig.FallCmH); rig.Bodies.AfterModelStep(); t += WoodFireRig.StepS; }
                     // the melt runs per frame on real dt: give it the fast-forwarded time too
-                    for (int c = 0; c < LeanTo.SnowCols; c++) for (int r = 0; r < LeanTo.SnowRows; r++) build.MeltedM3 += lt.Melt(c, r, rig.W.FeltC(lt.PanelCentre(c, r)), 20f * WoodFireRig.StepS);
+                    for (int c = 0; c < LeanTo.SnowCols; c++) for (int r = 0; r < LeanTo.SnowRows; r++) build.MeltedM3 += lt.MeltBy(c, r, GE.Survival.Fire.FirePits.NetKwM2(rig.W, lt.PanelCentre(c, r)), 20f * WoodFireRig.StepS);
                     yield return Frames(1);
                     if (Mathf.Repeat(t, 300f) < 2f) Log($"   fire {t:0} s: {rig.W.FeltC(fireAt + Vector3.up * 0.5f):0} C felt over it; column 0 fill {lt.ColFill(0) * 100f:0}%, column 4 {lt.ColFill(4) * 100f:0}%");
                 }
@@ -283,8 +283,9 @@ namespace GE.Survival.FireScene.EditorTools
                 foreach (float d in new[] { 0.5f, 0.75f, 1f, 1.5f, 2f, 3f }) feltLine += $" {d:0.00} m {rig.W.FeltC(fireAt + lt.Back * 0f - lt.Back * d + Vector3.up * 0.6f):0} C,";
                 float from = Vector3.Distance(lt.PanelCentre(0, 0), fireAt);
                 Log($"   a small fire ({kw:0.0} kW now) {from:0.00} m from column 0's lower panel, 20 min: column 0 {c0 * 100f:0.00}% -> {lt.ColFill(0) * 100f:0.00}%, column 4 {c4 * 100f:0.00}% -> {lt.ColFill(4) * 100f:0.00}%; melted {(build.MeltedM3 - melted0) * 1000f:0} litres, dropped by flames {(build.DroppedM3 - dropped0) * 1000f:0} litres; felt warmth from the fire (toward the frame):{feltLine.TrimEnd(',')}; melting from {LeanTo.MeltFromC:0} C");
-                // GATE-DET 12-13: on the fixed clock the near column loses 0.29% here (the old 0.3% bar passed only on long real frames' extra per-frame melt)
-                Expect(lt.ColFill(0) < c0 - 0.002f && lt.ColFill(4) > c4 - 0.001f && build.DroppedM3 <= dropped0, "a fire close to the frame opens the wall next to it; the far end does not melt");
+                // MELT-REACH 12-13: the panels melt by the fire pit's rule now (radiant heat over the cold's loss, x the speed-up), bar set from its run
+                // measured 12-13: an 18 kW fire dying to 0.8 kW in 20 min, 1.07 m off column 0: column 0 -29%, column 4 -3%
+                Expect(c0 - lt.ColFill(0) > 0.15f && (c4 - lt.ColFill(4)) * 4f < c0 - lt.ColFill(0) && build.DroppedM3 <= dropped0, "a fire close to the frame eats the wall next to it (over 15% in 20 min); the far end loses under a quarter of that");
                 camAt = lt.Origin + lt.Back * 3.4f - side * 2.6f + Vector3.up * 1.6f; yield return Frames(2); yield return Shot("11_snow_melt_by_fire_back"); camAt = front;
                 // the fire out: its logs taken away (out of this test)
                 foreach (var lg in logs) { rig.W.Pieces.Remove(lg); }

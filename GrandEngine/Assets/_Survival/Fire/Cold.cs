@@ -42,7 +42,6 @@ namespace GE.Survival.Fire
         [Tooltip("Heat carried on the body (a hot stone, a torch close), deg C added to the effective temperature")] public float carriedHeatC = 0f;
         [Tooltip("The first frost on the screen shows from this warmth (0 = from shiverAt, as Cold1)")] public float firstFrostAt = 0f;
         [Tooltip("With health on: health under which the legs stumble / crawl")] public float stumbleHealth = 60f, crawlHealth = 25f;
-        [Tooltip("With health on: the legs' share near empty warmth (a mild slowdown under collapseAt warmth)")] public float emptyWarmthSpeed = 0.85f;
         [Tooltip("With health on: health after the placeholder death's wake")] public float wakeHealth = 50f;
     }
 

@@ -127,7 +127,7 @@ namespace GE.Survival.FireScene
             float share = Dying ? 0f : GE.Survival.Fire.Cold.SpeedShare(Cold, LegsShown);
             bool stumble = LegsShown < Cold.freezeAt;
             // NIGHT-1 (health on): the warmth phase only slows the legs a little near empty; stumble and crawl come with the health phase
-            if (Cold.healthOn) { share = Dying ? 0f : Health < Cold.crawlHealth ? Cold.collapseSpeed : Health < Cold.stumbleHealth ? Cold.freezeSpeed : Warmth < Cold.collapseAt ? Cold.emptyWarmthSpeed : 1f; stumble = Health < Cold.stumbleHealth; }
+            if (Cold.healthOn) { share = Dying ? 0f : Health < Cold.crawlHealth ? Cold.collapseSpeed : Health < Cold.stumbleHealth ? Cold.freezeSpeed : 1f; stumble = Health < Cold.stumbleHealth; }
             if (stumble && !Dying) share *= 0.75f + 0.25f * Mathf.Clamp01(Mathf.PerlinNoise(Time.time * 0.9f, 5f) * 2f - 0.2f);
             walker.SetSpeedShare(this, share);
             adjust.saturation.value = -88f * GE.Survival.Fire.Cold.Drain(Cold, Warmth);
