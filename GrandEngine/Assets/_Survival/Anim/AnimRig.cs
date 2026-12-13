@@ -21,12 +21,16 @@ namespace GE.Survival.Anim
         public FootSlideMeter Meter { get; private set; }
         public GE.Survival.Move.MoveBody Move { get; private set; } // S0-MOVE's rules on the walker (null when off or it has its own)
         public bool ShowHud = true;
+        // COLD-1: a guest body on another scene's player (Survival_Cold1): that scene's mover, keys and snow stay its own (no firm
+        // switch, no S0-MOVE add, no F keys, no prints); only the body, its clips and its feet. GuestBody picks the body by name.
+        [System.NonSerialized] public bool Guest; [System.NonSerialized] public string GuestBody;
 
         // the bodies F7 cycles through: the reference body first, then the settings' test bodies (same controller, same code)
         public int BodyCount => 1 + (settings && settings.bodies != null ? settings.bodies.Length : 0);
         public int BodyIndex { get; private set; }
         public string BodyName => BodyIndex == 0 ? "reference (UAL1 mannequin)" : settings.bodies[BodyIndex - 1].name;
         // the body Play starts with: the settings' default by name (the director's pick), else the reference body
+        int GuestIndex() { if (settings.bodies != null && !string.IsNullOrEmpty(GuestBody)) for (int i = 0; i < settings.bodies.Length; i++) if (settings.bodies[i].name == GuestBody && settings.bodies[i].prefab) return i + 1; return DefaultIndex; }
         public int DefaultIndex { get { if (settings && settings.bodies != null) for (int i = 0; i < settings.bodies.Length; i++) if (settings.bodies[i].name == settings.defaultBody && settings.bodies[i].prefab) return i + 1; return 0; } }
         GameObject BodyPrefab(int i) => i == 0 ? settings.bodyPrefab : settings.bodies[i - 1].prefab;
 
@@ -34,8 +38,10 @@ namespace GE.Survival.Anim
         {
             if (!settings || !valley || !settings.bodyPrefab) { Debug.LogError("AnimRig: settings, valley or body prefab missing"); enabled = false; return; }
             settings = Instantiate(settings); // a Play copy: the F-key switches never write into the asset (Play twice = same)
+            baseRunClipSpeed = settings.stride.runClipSpeed;
             var capsule = valley.Player.transform.Find("Body"); if (capsule) capsule.gameObject.SetActive(false);
             look = valley.GetComponentInChildren<SurvivalLook>();
+            if (Guest) { ShowHud = false; SetBody(GuestIndex()); return; }
             SyncFirm();
             BindPrints();
             SyncMove();
@@ -56,7 +62,8 @@ namespace GE.Survival.Anim
             var a = body.GetComponent<Animator>(); if (!a) a = body.AddComponent<Animator>();
             a.runtimeAnimatorController = settings.controller; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             Body = body.AddComponent<BodyRig>(); Body.Settings = settings; Body.Walker = player; Body.Ground = valley.Ground;
-            Body.Pressed = Pressed; Body.Press = Press; Body.PloughPress = PloughPress;
+            if (Guest) { Body.Pressed = (x, z) => false; Body.Press = (p, q) => { }; Body.PloughPress = (p, q, y) => { }; }
+            else { Body.Pressed = Pressed; Body.Press = Press; Body.PloughPress = PloughPress; }
             ApplyTexture();
             // the torso from this body's own mesh, before the Animator first runs (the rest pose): the arms clear it (no typed
             // per-body number)
@@ -64,6 +71,29 @@ namespace GE.Survival.Anim
             if (!Body.Torso.Valid) Debug.LogWarning($"AnimRig: body {BodyName}: torso not measured (mesh not readable or no torso weights): arms not cleared");
             float toeBase = Meter != null ? Meter.ToeBase : 0.03f;
             Meter = new FootSlideMeter(a) { ToeBase = toeBase };
+            SetRun(RunChoice);
+        }
+
+        // COLD-1 (C): R cycles the run clip: 0 the current one (UAL Jog_Fwd_Loop, the controller's own), 1 Tripo A (put in its place
+        // by an override controller). The stride rules get the shown clip's own ground speed, so cadence x stride = the walker's speed
+        // and the feet layers keep the planted foot still, as with any clip. Walk, idle and sprint stay the controller's.
+        public static readonly string[] RunNames = { "current (UAL Jog_Fwd_Loop)", "Tripo A" };
+        public int RunChoice { get; private set; }
+        float baseRunClipSpeed;
+        public string RunName => RunNames[RunChoice];
+        public void SetRun(int i)
+        {
+            if (i == 1 && !settings.tripoRunA) { Debug.LogWarning("AnimRig: no Tripo A run clip in the settings"); i = 0; }
+            RunChoice = i; if (!Body) return; var a = Body.Anim;
+            Body.enabled = false; Body.enabled = true; // the foot locks learn each clip's lowest toe afresh (else a higher-stepping clip never plants)
+            settings.stride.switchRunClipSpeed = 0f;
+            if (i == 0) { a.runtimeAnimatorController = settings.controller; settings.stride.runClipSpeed = baseRunClipSpeed; return; }
+            var oc = new AnimatorOverrideController(settings.controller) { name = "run: Tripo A" }; AnimationClip run = null;
+            foreach (var c in oc.animationClips) { var n = c.name.Substring(c.name.LastIndexOf('|') + 1); if (n == "Jog_Fwd_Loop" || n == "Jog_Loop" || n == "Run_Loop") run = c; }
+            if (!run) { Debug.LogWarning("AnimRig: the controller has no run clip to replace"); RunChoice = 0; return; }
+            oc[run] = settings.tripoRunA; a.runtimeAnimatorController = oc;
+            settings.stride.runClipSpeed = settings.tripoRunAClipSpeed > 0.2f ? settings.tripoRunAClipSpeed : 2.12f / Mathf.Max(0.1f, a.humanScale);
+            settings.stride.switchRunClipSpeed = baseRunClipSpeed; // the run still takes over and hands over at the same speeds
         }
 
 
@@ -173,6 +203,7 @@ namespace GE.Survival.Anim
         {
             if (!Body) return;
             Body.Ground = valley.Ground; // a rebuilt valley is a new ground
+            if (Guest) return;
             if (settings.snow.finePrints && (!Prints || Prints.Data != valley.Ground)) { pressed.Clear(); PrintCount = 0; BindPrints(); }
             SyncFirm(); SyncMove();
             var k = Keyboard.current; if (k == null) return;
@@ -197,6 +228,7 @@ namespace GE.Survival.Anim
             if (k.kKey.wasPressedThisFrame && Density) Density.Cycle();
             if (k.yKey.wasPressedThisFrame) { var t = settings.torso; if (!t.on) { t.on = true; t.strong = false; } else if (!t.strong) t.strong = true; else t.on = false; } // off -> calm (about half) -> calmer (about a quarter)
             if (k.hKey.wasPressedThisFrame) ShowHud = !ShowHud;
+            if (k.rKey.wasPressedThisFrame) SetRun((RunChoice + 1) % RunNames.Length);
         }
 
         // the body's base colour: the lighter map when it has one and T is on, else Art's own (instance materials, Play only)
@@ -257,6 +289,7 @@ namespace GE.Survival.Anim
             var L = settings.layers;
             string On(bool b) => b ? "on" : "off";
             GUI.Label(new Rect(12, 10, 1300, 22), $"F1 stride {On(L.stride)}   F2 feet {On(L.feet)}   F3 snow {On(L.snow)}   F4 lean {On(L.lean)}   F5 stride length {On(settings.stride.strideLength)} (off = cadence only)   F6 foot lock {On(L.lockFeet)}");
+            GUI.Label(new Rect(12, 150, 1300, 22), $"R run clip: {RunName} (its speed {settings.stride.runClipSpeed * Body.Anim.humanScale:0.00} m/s)");
             GUI.Label(new Rect(12, 30, 1300, 22), $"F7 body: {BodyName}   F8 review light {On(ReviewLight)}   F9 arms clear the coat {On(L.arms)} (upper arms out {Body.ArmL:0} / {Body.ArmR:0}°)   H hides this");
             if (Density) GUI.Label(new Rect(12, 130, 1300, 22), $"K texture density row: {Density.ModeName}");
             GUI.Label(new Rect(12, 110, 1300, 22), $"Y torso twist: {(!settings.torso.on ? "OFF (the clips' own swing)" : settings.torso.strong ? "CALMER (about a quarter of the swing)" : "CALM (about half the swing)")}, slowed {settings.torso.twistSmooth:0.##} s; twist now {Body.TwistRaw:0} deg as the clip has it, {Body.TwistShown:0} shown)");

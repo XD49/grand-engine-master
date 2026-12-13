@@ -28,7 +28,8 @@ namespace GE.Survival.Anim
             float w = Mathf.Max(0.05f, s.walkClipSpeed), r = Mathf.Max(w, s.runClipSpeed), sp = Mathf.Max(r, s.sprintClipSpeed);
             float fade = w * s.idleFadeShare;
             if (speed < fade) return speed / Mathf.Max(0.01f, fade);
-            float t1 = Mathf.Sqrt(w * r), t2 = Mathf.Sqrt(r * sp), b = s.switchBand;
+            float rs = s.switchRunClipSpeed > 0f ? s.switchRunClipSpeed : r; // the switch speeds' run (a swapped-in run clip keeps the old ones)
+            float t1 = Mathf.Sqrt(w * rs), t2 = Mathf.Sqrt(rs * Mathf.Max(rs, sp)), b = s.switchBand;
             if (speed < t1 * (1f - b)) return 1f;
             if (speed < t1 * (1f + b)) return 1f + Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(t1 * (1f - b), t1 * (1f + b), speed));
             if (speed < t2 * (1f - b)) return 2f;
