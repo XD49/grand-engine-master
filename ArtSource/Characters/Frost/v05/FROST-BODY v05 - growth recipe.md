@@ -59,3 +59,9 @@ normalTS   = lerp(baseNormal, triplanar(_RimeNormal) at strength 1.2, cov);
 
 ## Files in v05
 `frost_mockup_v05.py` (bake + mockup; `SAMPLE=1` renders a cover sweep, `FS=0.23,0.333,0.44,0.60` renders the sheet), `frost_mockup_v05.blend` (reference node setup), `renders/`, `frost_body_sheet_v05.png`.
+
+## v05b fix (pack)
+Use `ArtSource/Characters/Frost/v05/frost_prio_BodyA_v05b_256.png` in place of the v01 priority map: same format, same shader.
+- The pack now freezes top-down: its rim first, then down the back face. Before, it froze first.
+- Bake: `BACK=1 PACKFIX=1 blender -b --factory-startup -P frost_bake_v05b.py`.
+- Strip: `frost_back_strip_v05b.png`.
