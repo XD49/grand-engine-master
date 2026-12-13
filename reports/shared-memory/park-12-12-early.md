@@ -296,3 +296,11 @@ State at Sat 12 Dec 2026 ~01:15 (supersedes the last block of [[park-12-11-night
 - Coder 4: night1 f583484d (melt-reach rule, no leg slow, lighthouse object, cold k 0.046 = 2 + 1 min) -> merging the new trunk in; bots A / B / U written, runs going; dying-fire life must be pinned.
 - Lessons today: a gate's exit 0 is not a pass (read the log; logs in reports/ may be the committed file); check locks before saying something is not designed; the "clear day" in the sim was the Lead's realism, not his; ask which scene when he says "the image I approved".
 - OPEN with the director: snow build-up (1 m per 10 game days, no settling) can it wait until after the one-night play; older list unchanged.
+
+## State Sun 13 Dec, ~17:30 (newest; the two "Mon 14 Dec" blocks above were written this same Sunday, the date label was wrong)
+- TRUNK explore/frontier-ring1 = addc3854 (unchanged).
+- **Match rule DONE, director agreed:** survival/match-aim 65bd399e (pushed, on the trunk): label and C agree 33/33, tinder lights from 27/33 points. CUT gate + suite on it: still to be reported by Coder 3.
+- **NEW game fault on the trunk (since the 12-13 merge):** twigs laid on snow read Cover 0.80, smother line coverOutShare 0.6, so a lit twig drops straight to embers; fire never grows. Given to **Coder 4** (snow-smother owner), BEFORE the Night1 bots: confirm with numbers, fix = smothered only by snow above the piece's middle line, shovelled snow must still smother; branch off match-aim; proof = Fire2Play verdict gate 5 of 5 + Smother, WoodFire, LeanTo, Night1 gate, suite; then PC1. Asked Coder 4: did Night1's fire legs really grow a fire from twigs on snow? Not answered yet. Trace hand-over: shared notes folder, coder3-cover-trace-12-13.md (FIRE2_TRACE=1 on 65bd399e).
+- Coder 3 next: WX-0 white-day port (~9 h, plan approved with 300 m calm band + readability row), Survival_World captures for the 3-column sheet, then tool bar + head light. weather-sim pushed at 80a9da9b (snow always).
+- Next trunk stack (PC1 first): match-aim + cover fix, sizzle 1cc2025a, night1 (after it merges the trunk).
+- OPEN with the director: can the snow build-up (1 m per 10 game days, no settling) wait until after the one-night play. Play date ~3 working days, no slack.
