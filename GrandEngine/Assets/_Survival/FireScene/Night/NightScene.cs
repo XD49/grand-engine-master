@@ -36,6 +36,7 @@ namespace GE.Survival.FireScene
         void Start()
         {
             one = FindAnyObjectByType<OneRig>(); rig = GetComponent<WoodFireRig>(); body = GetComponent<ColdBody>();
+            if (rig) rig.fireStaysPut = true; // NIGHT1-FIX-2 (2): burning wood stays in the camp
             if (!settings) { Debug.LogError("NIGHT-1: NightSettings missing"); enabled = false; return; }
             if (body) { body.Cold = settings.cold; body.WakeCamp = WakeCamp; body.WakeAt = () => (StartAt, StartYaw); body.Woke = Woke; }
             look = FindAnyObjectByType<LookTest>(); if (!look) look = new GameObject("Look test (L)").AddComponent<LookTest>();

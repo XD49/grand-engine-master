@@ -50,6 +50,14 @@ namespace GE.Survival.FireScene.EditorTools
             Check("warmth and health full", cb.Warmth > 99f && cb.Health > 99f);
             Check("the stick lies where you fell", !stick.Held && !r.Hands.Contains(stick) && Vector2.Distance(Xz(stick.Mid), Xz(fell)) < 1.5f);
             Check("the clock ran on (not reset)", O.Clock.Face != "08:48");
+            // the dead-fire branch: the camp put out (every hot piece there cold), die again: the starter fire is laid at the same place
+            foreach (var p in r.W.Pieces) if (!p.Held && Vector2.Distance(Xz(p.Mid), Xz(ns.Camp)) < 1.6f) for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; if (g.S == SegState.Burning || g.S == SegState.Ember) { g.S = SegState.Cold; g.Heat = 0f; g.Kw = 0f; p.S[i] = g; } }
+            yield return Ticks(30); float kwDead = ns.CampKw();
+            cb.Hold = false; cb.Health = 0f; cb.Warmth = 0f; end = Time.realtimeSinceStartup + 30f; d0 = cb.Deaths; while (cb.Deaths == d0 && Time.realtimeSinceStartup < end) yield return Ticks(1);
+            yield return Ticks(30); cb.Hold = true;
+            bool emberAt = false; foreach (var p in r.W.Pieces) if (!p.Held && p.AnyHot && Vector2.Distance(Xz(p.Mid), Xz(ns.Camp)) < 0.8f) emberAt = true;
+            Log($"fix3 dead fire: camp {kwDead:0.00} kW after putting it out; woke: camp {ns.CampKw():0.00} kW, a hot piece at the camp {emberAt}, {Vector2.Distance(Xz(Body.position), Xz(ns.StartAt)):0.00} m from the start place");
+            Check("a dead camp gets the starter fire laid again at the same place", kwDead <= 0.05f && emberAt);
         }
     }
 }

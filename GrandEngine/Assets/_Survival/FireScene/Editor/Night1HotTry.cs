@@ -47,9 +47,11 @@ namespace GE.Survival.FireScene.EditorTools
             if (stick == null) { Log("STUCK no cold stick"); yield break; }
             yield return Walk(stick.Mid + (Body.position - stick.Mid).normalized * 0.9f, 0.3f); yield return AimAt(stick.Mid, 0.8f); yield return Tap(Key.F); yield return Ticks(10);
             Check("a cold stick is taken", r.Hands.Contains(stick));
-            var lr = r.W.Light(stick, stick.Mid, false); Log($"fix2: the stick in the hand set burning: {lr}, hot {stick.AnyHot}");
-            yield return Ticks(90); Log($"fix2: after 3 s: in hands {r.Hands.Contains(stick)}, held {stick.Held}, live {r.Live == stick}, hands {r.Hands.Count}");
-            Check("the stick that caught in the hand is let go", !r.Hands.Contains(stick));
+            var lr = r.W.Light(stick, stick.Mid, false); Log($"fix2: a match / flame on the stick in the hand: {lr}, hot {stick.AnyHot}");
+            Check("a piece in the hands cannot be lit", !stick.AnyHot && r.Hands.Contains(stick));
+            yield return Walk(ns.Camp + (Body.position - ns.Camp).normalized * 0.7f, 0.2f); yield return AimAt(ns.Camp, 0.8f); yield return Ticks(150);
+            Log($"fix2: 5 s held at the fire's edge: hot {stick.AnyHot}, in the hands {r.Hands.Contains(stick)}");
+            Check("held at the fire it does not catch", !stick.AnyHot && r.Hands.Contains(stick));
         }
     }
 }
