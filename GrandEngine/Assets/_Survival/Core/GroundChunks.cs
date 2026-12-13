@@ -79,19 +79,35 @@ namespace GE.Survival.Core
         void OnRegionChanged(int i0, int j0, int i1, int j1)
         {
             // a point moves the normals of the vertices beside it, and a chunk's last vertex is shared with the next: so -2 / +1
-            int cx0 = Mathf.Clamp((i0 - 2) / CellsPerChunk, 0, ChunksX - 1), cx1 = Mathf.Clamp((i1 + 1) / CellsPerChunk, 0, ChunksX - 1);
-            int cz0 = Mathf.Clamp((j0 - 2) / CellsPerChunk, 0, ChunksZ - 1), cz1 = Mathf.Clamp((j1 + 1) / CellsPerChunk, 0, ChunksZ - 1);
+            // SNOW-EDGE: the normals reach NormalReach points, so -1-reach / +reach
+            int r = NormalReach;
+            int cx0 = Mathf.Clamp((i0 - 1 - r) / CellsPerChunk, 0, ChunksX - 1), cx1 = Mathf.Clamp((i1 + r) / CellsPerChunk, 0, ChunksX - 1);
+            int cz0 = Mathf.Clamp((j0 - 1 - r) / CellsPerChunk, 0, ChunksZ - 1), cz1 = Mathf.Clamp((j1 + r) / CellsPerChunk, 0, ChunksZ - 1);
             for (int cz = cz0; cz <= cz1; cz++) for (int cx = cx0; cx <= cx1; cx++)
             {
                 int n = cz * ChunksX + cx;
                 if (RedrawEps <= 0f || dirty.Contains(n) || shownTop?[n] == null || Moved(cx, cz, i0, j0, i1, j1, EpsFor(cx, cz))) Mark(n);
             }
         }
-        // the chunk's points plus one ring, clamped to the grid
+        // how far a vertex's normal (and bend) reads, in points: 1 as before, EdgeWide with the SNOW-EDGE look
+        static int NormalReach => OldEdge || OldDrawing ? 1 : Mathf.Max(1, EdgeWide);
+        // the chunk's points plus NormalReach rings, clamped to the grid
         void Ring(int cx, int cz, out int ri0, out int rj0, out int ri1, out int rj1)
         {
-            ri0 = Mathf.Max(0, cx * CellsPerChunk - 1); rj0 = Mathf.Max(0, cz * CellsPerChunk - 1);
-            ri1 = Mathf.Min(Data.Nx - 1, (cx + 1) * CellsPerChunk + 1); rj1 = Mathf.Min(Data.Nz - 1, (cz + 1) * CellsPerChunk + 1);
+            int r = NormalReach;
+            ri0 = Mathf.Max(0, cx * CellsPerChunk - r); rj0 = Mathf.Max(0, cz * CellsPerChunk - r);
+            ri1 = Mathf.Min(Data.Nx - 1, (cx + 1) * CellsPerChunk + r); rj1 = Mathf.Min(Data.Nz - 1, (cz + 1) * CellsPerChunk + r);
+        }
+        // SNOW-EDGE: did any of the chunk's own points (not its ring) change height since it was last drawn
+        bool OwnMoved(int cx, int cz)
+        {
+            int n = cz * ChunksX + cx; var top = shownTop?[n]; if (top == null) return true;
+            Ring(cx, cz, out int ri0, out int rj0, out int ri1, out int rj1); int rw = ri1 - ri0 + 1;
+            if (top.Length != rw * (rj1 - rj0 + 1)) return true; // the ring width changed (OldEdge toggled)
+            int i0 = cx * CellsPerChunk, j0 = cz * CellsPerChunk, i1 = Mathf.Min(i0 + CellsPerChunk, Data.Nx - 1), j1 = Mathf.Min(j0 + CellsPerChunk, Data.Nz - 1);
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
+                if (Data.SurfaceAt(i, j) != top[(j - rj0) * rw + (i - ri0)]) return true;
+            return false;
         }
         bool Moved(int cx, int cz, int i0, int j0, int i1, int j1, float eps)
         {
@@ -178,7 +194,8 @@ namespace GE.Survival.Core
         {
             if (Data.InRegionMark) return; // OnRegionChanged has it
             // a point on a chunk edge belongs to both chunks; its neighbours' normals change too, so mark every chunk within one cell
-            for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++)
+            int r = NormalReach; // SNOW-EDGE: the wider normals
+            for (int dj = -r; dj <= r; dj++) for (int di = -r; di <= r; di++)
             {
                 int ii = i + di, jj = j + dj; if (!Data.InRange(ii, jj)) continue;
                 int cx = Mathf.Min(ii / CellsPerChunk, ChunksX - 1), cz = Mathf.Min(jj / CellsPerChunk, ChunksZ - 1);
@@ -305,9 +322,11 @@ namespace GE.Survival.Core
                 }
             }
             a.ApplyTo(mesh);
+            // SNOW-EDGE: the wider normals redraw a chunk for a change beside it; its own heights (the drawn collider) may be the same
+            bool ownMoved = HideUnder != null || OwnMoved(cx, cz);
             Remember(cx, cz);
-            // the collider (PERF-1 d): the firm collider only if the firm heights moved; the drawn-mesh collider always changed
-            bool changed = !CollideOnFirm || FirmChanged(n);
+            // the collider (PERF-1 d): the firm collider only if the firm heights moved; the drawn-mesh collider only if its own points moved
+            bool changed = CollideOnFirm ? FirmChanged(n) : ownMoved;
             if (!changed && !stale.ContainsKey(n)) { BakesSkipped++; return; }
             if (bakeNow || NearBody(n)) Bake(n);
             else if (!stale.ContainsKey(n)) stale[n] = Time.realtimeSinceStartup;
@@ -342,6 +361,12 @@ namespace GE.Survival.Core
         // uses the same split, so the two meshes keep the same triangles. Clockwise from above, as before.
         // SMOOTH-1 A/B only (the before/after stills): draw as before SMOOTH-1 (whole colour per vertex, one fixed diagonal)
         public static bool OldDrawing;
+        // SNOW-EDGE (drawing only; the director 12-12: "smooth how it looks a bit only, no slope"): the normals also take a wider
+        // stencil (EdgeWide cells each way), so a dug step shades as a rounded lip, and the bend (convex lip / concave foot, from the
+        // heights' Laplacian) rides in uv1.x for the shader's light-to-dark blend down a wall. Heights, triangles and the collider
+        // are untouched. OldEdge = draw as before (the A/B stills only).
+        public static bool OldEdge;
+        public static int EdgeWide = 2; public static float EdgeBlend = 0.6f;
 
         public static int[] Triangles(GroundData d, int i0, int j0, int w, int h)
         {
@@ -371,7 +396,7 @@ namespace GE.Survival.Core
         // The mesh as plain arrays: no engine calls, so a worker thread may build it.
         public sealed class MeshArrays
         {
-            public Vector3[] Vertices, Normals; public Color[] Colors; public Vector2[] Cover; public int[] Triangles;
+            public Vector3[] Vertices, Normals; public Color[] Colors; public Vector2[] Cover, Bend; public int[] Triangles;
             // PERF-1 (c): the arrays may be longer than the chunk (a reused buffer); these say how much is used
             public int VertexCount, IndexCount;
             internal Vector3[] Firm; internal int[] FirmTris; internal int FirmCount;   // the firm collider's reused buffer
@@ -380,7 +405,7 @@ namespace GE.Survival.Core
                 mesh.Clear();
                 mesh.indexFormat = VertexCount > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
                 mesh.SetVertices(Vertices, 0, VertexCount); mesh.SetNormals(Normals, 0, VertexCount); mesh.SetColors(Colors, 0, VertexCount);
-                mesh.SetUVs(0, Cover, 0, VertexCount); mesh.SetTriangles(Triangles, 0, IndexCount, 0, false); mesh.RecalculateBounds();
+                mesh.SetUVs(0, Cover, 0, VertexCount); if (Bend != null) mesh.SetUVs(1, Bend, 0, VertexCount); mesh.SetTriangles(Triangles, 0, IndexCount, 0, false); mesh.RecalculateBounds();
             }
         }
 
@@ -390,6 +415,7 @@ namespace GE.Survival.Core
         {
             int i1 = Mathf.Min(i0 + n, d.Nx - 1), j1 = Mathf.Min(j0 + n, d.Nz - 1), w = i1 - i0 + 1, h = j1 - j0 + 1, nv = w * h, ni = (w - 1) * (h - 1) * 6;
             if (a.Vertices == null || a.Vertices.Length < nv) { a.Vertices = new Vector3[nv]; a.Normals = new Vector3[nv]; a.Colors = new Color[nv]; a.Cover = new Vector2[nv]; }
+            if (a.Bend == null || a.Bend.Length < a.Vertices.Length) a.Bend = new Vector2[a.Vertices.Length];
             if (a.Triangles == null || a.Triangles.Length < ni) a.Triangles = new int[ni];
             a.VertexCount = nv; a.IndexCount = ni;
             var vs = a.Vertices; var ns = a.Normals; var cs = a.Colors; var uv = a.Cover;
@@ -401,6 +427,17 @@ namespace GE.Survival.Core
                 float b = d.SurfaceAt(gi, Mathf.Max(gj - 1, 0)), f = d.SurfaceAt(gi, Mathf.Min(gj + 1, d.Nz - 1));
                 float sx = (Mathf.Min(gi + 1, d.Nx - 1) - Mathf.Max(gi - 1, 0)) * d.Cell, sz = (Mathf.Min(gj + 1, d.Nz - 1) - Mathf.Max(gj - 1, 0)) * d.Cell;
                 ns[v] = new Vector3(-(r - l) / sx, 1f, -(f - b) / sz).normalized;
+                a.Bend[v] = default;
+                if (!OldEdge && !OldDrawing)
+                {
+                    int k = Mathf.Max(1, EdgeWide), il = Mathf.Max(gi - k, 0), ir = Mathf.Min(gi + k, d.Nx - 1), jb = Mathf.Max(gj - k, 0), jf = Mathf.Min(gj + k, d.Nz - 1);
+                    var wide = new Vector3(-(d.SurfaceAt(ir, gj) - d.SurfaceAt(il, gj)) / ((ir - il) * d.Cell), 1f, -(d.SurfaceAt(gi, jf) - d.SurfaceAt(gi, jb)) / ((jf - jb) * d.Cell)).normalized;
+                    ns[v] = Vector3.Slerp(ns[v], wide, EdgeBlend);
+                    // the bend, m of height per m: + = a hollow's foot (concave), - = a lip (convex); four sides and the diagonals
+                    float c0 = d.SurfaceAt(gi, gj), dg = 0.5f * (d.SurfaceAt(Mathf.Max(gi - 1, 0), Mathf.Max(gj - 1, 0)) + d.SurfaceAt(Mathf.Min(gi + 1, d.Nx - 1), Mathf.Max(gj - 1, 0)) + d.SurfaceAt(Mathf.Max(gi - 1, 0), Mathf.Min(gj + 1, d.Nz - 1)) + d.SurfaceAt(Mathf.Min(gi + 1, d.Nx - 1), Mathf.Min(gj + 1, d.Nz - 1)));
+                    float lap = (l + r + b + f + dg - 6f * c0) / (6f * d.Cell);
+                    a.Bend[v] = new Vector2(Mathf.Clamp(lap, -1f, 1f), 0f);
+                }
                 // the shader reads vertex colour as linear; the bare ground here, the snow cover in uv0 (the shader cuts the edge)
                 if (look != null && OldDrawing) cs[v] = ToLinear(ColourAt(d, look, gi, gj));
                 else if (look != null) { cs[v] = ToLinear(GroundColourAt(d, look, gi, gj)); uv[v] = new Vector2(CoverAt(d, look, gi, gj), 1f + PackedTopAt(d, gi, gj)); }
