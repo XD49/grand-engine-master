@@ -34,7 +34,7 @@ namespace GE.Survival.FireScene.EditorTools
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(ColdSceneTools.ScenePath);
             jobs.Clear(); jobs.Push(Gate()); t0 = EditorApplication.timeSinceStartup;
-            EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+            EditorApplication.update += Step; GE.Survival.Snow.GateRun.Begin(); EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
         // windowed, quits Unity when done: exit 0 = PASS (no errors, nothing STUCK or FAIL, ran to the end), 1 = FAIL
         public static void RunAndQuit() { Run(); EditorApplication.update += QuitWhenDone; }
@@ -44,7 +44,7 @@ namespace GE.Survival.FireScene.EditorTools
         static void Log(string s) { if (s.StartsWith("STUCK") || s.Contains("FAIL")) fails++; results.Add(s); Debug.Log("COLDGATE " + s); }
         static void Done(string why)
         {
-            running = false; ended = why; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureDeltaTime = 0f;
+            running = false; ended = why; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureDeltaTime = 0f; GE.Survival.Snow.GateRun.End();
             Shader.SetGlobalFloat("_GE_AirOld", 0f); if (beamEye) Object.DestroyImmediate(beamEye.gameObject); if (beamRt) Object.DestroyImmediate(beamRt); if (beamTex) Object.DestroyImmediate(beamTex);
             string verdict = $"COLDGATE done ({why}), errors {errors}, fails {fails}: {(Passed ? "PASS" : "FAIL")}";
             results.Insert(0, verdict);

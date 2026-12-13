@@ -31,7 +31,7 @@ namespace GE.Survival.FireScene.EditorTools
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene("Assets/_Survival/Scenes/Survival_Fire2.unity");
             jobs.Clear(); jobs.Push(Gate()); t0 = EditorApplication.timeSinceStartup;
-            EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+            EditorApplication.update += Step; GE.Survival.Snow.GateRun.Begin(); EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
         // CUT-1c: windowed, quits Unity when done: exit 0 = PASS (no errors, nothing NOT reached), 1 = FAIL
         public static void RunAndQuit() { Run(); EditorApplication.update += QuitWhenDone; }
@@ -40,7 +40,7 @@ namespace GE.Survival.FireScene.EditorTools
         static void Log(string s) { if (s.StartsWith("STUCK") || s.Contains("NOT reached")) notReached++; results.Add(s); Debug.Log("CUTGATE " + s); }
         static void Done(string why)
         {
-            running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureDeltaTime = 0f;
+            running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureDeltaTime = 0f; GE.Survival.Snow.GateRun.End();
             var d = O ? O.Dig : null; if (d) { d.Hold = false; d.UseInput = true; d.HasAimOverride = false; }
             Debug.Log($"CUTGATE done ({why}), errors {errors}, snap {snapOk}/{snapAll} reached, not reached {notReached}: {(errors == 0 && notReached == 0 && why == "done" ? "PASS" : "FAIL")}\n" + string.Join("\n", results));
             if (why != "done") notReached++;

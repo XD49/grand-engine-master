@@ -36,7 +36,7 @@ namespace GE.Survival.FireScene.EditorTools
             PlayModeWindow.SetViewType(PlayModeWindow.PlayModeViewTypes.GameView);
             PlayModeWindow.SetCustomRenderingResolution(1280, 720, "LeanTo 1280x720");
             jobs.Clear(); jobs.Push(Gate()); t0 = EditorApplication.timeSinceStartup;
-            EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+            EditorApplication.update += Step; GE.Survival.Snow.GateRun.Begin(); EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
         public static void RunAndQuit() { quit = true; Run(); }
         static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) { errors++; if (firstError == "") firstError = msg + " | " + (stack ?? "").Split('\n')[0]; } }
@@ -44,7 +44,7 @@ namespace GE.Survival.FireScene.EditorTools
         static void Expect(bool ok, string what) { Log((ok ? "OK   " : "NOT REACHED ") + what); if (!ok) fails++; }
         static void Done(string why)
         {
-            SideCam(false); running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureDeltaTime = 0f;
+            SideCam(false); running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureDeltaTime = 0f; GE.Survival.Snow.GateRun.End();
             bool ok = errors == 0 && fails == 0 && why == "done";
             Log($"done ({why}), errors {errors}{(errors > 0 ? " (first: " + firstError + ")" : "")}, not reached {fails}");
             Debug.Log(ok ? "LEANTO PASSED" : "LEANTO FAILED");
@@ -282,8 +282,9 @@ namespace GE.Survival.FireScene.EditorTools
                 float kw = 0f; foreach (var lg in logs) foreach (var sg in lg.S) kw += sg.Kw;
                 foreach (float d in new[] { 0.5f, 0.75f, 1f, 1.5f, 2f, 3f }) feltLine += $" {d:0.00} m {rig.W.FeltC(fireAt + lt.Back * 0f - lt.Back * d + Vector3.up * 0.6f):0} C,";
                 float from = Vector3.Distance(lt.PanelCentre(0, 0), fireAt);
-                Log($"   a small fire ({kw:0.0} kW now) {from:0.00} m from column 0's lower panel, 20 min: column 0 {c0 * 100f:0}% -> {lt.ColFill(0) * 100f:0}%, column 4 {c4 * 100f:0}% -> {lt.ColFill(4) * 100f:0}%; melted {(build.MeltedM3 - melted0) * 1000f:0} litres, dropped by flames {(build.DroppedM3 - dropped0) * 1000f:0} litres; felt warmth from the fire (toward the frame):{feltLine.TrimEnd(',')}; melting from {LeanTo.MeltFromC:0} C");
-                Expect(lt.ColFill(0) < c0 - 0.003f && lt.ColFill(4) > c4 - 0.001f && build.DroppedM3 <= dropped0, "a fire close to the frame opens the wall next to it; the far end does not melt");
+                Log($"   a small fire ({kw:0.0} kW now) {from:0.00} m from column 0's lower panel, 20 min: column 0 {c0 * 100f:0.00}% -> {lt.ColFill(0) * 100f:0.00}%, column 4 {c4 * 100f:0.00}% -> {lt.ColFill(4) * 100f:0.00}%; melted {(build.MeltedM3 - melted0) * 1000f:0} litres, dropped by flames {(build.DroppedM3 - dropped0) * 1000f:0} litres; felt warmth from the fire (toward the frame):{feltLine.TrimEnd(',')}; melting from {LeanTo.MeltFromC:0} C");
+                // GATE-DET 12-13: on the fixed clock the near column loses 0.29% here (the old 0.3% bar passed only on long real frames' extra per-frame melt)
+                Expect(lt.ColFill(0) < c0 - 0.002f && lt.ColFill(4) > c4 - 0.001f && build.DroppedM3 <= dropped0, "a fire close to the frame opens the wall next to it; the far end does not melt");
                 camAt = lt.Origin + lt.Back * 3.4f - side * 2.6f + Vector3.up * 1.6f; yield return Frames(2); yield return Shot("11_snow_melt_by_fire_back"); camAt = front;
                 // the fire out: its logs taken away (out of this test)
                 foreach (var lg in logs) { rig.W.Pieces.Remove(lg); }

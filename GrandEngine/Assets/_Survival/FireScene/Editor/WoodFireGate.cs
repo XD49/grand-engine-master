@@ -52,7 +52,7 @@ namespace GE.Survival.FireScene.EditorTools
             EditorSceneManager.OpenScene(fixOnly && fixOne ? OnePath : WoodFireSceneTools.ScenePath);
             jobs.Clear(); jobs.Push(Gate()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
-            EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+            GE.Survival.Snow.GateRun.Begin(); EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
         static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception) { errors++; if (errors < 4) results.Add("error: " + msg); } }
         // CUT-1 gate fix (Lead 12-13): a leg that does not get there counts; the gate fails when any did (it used to say errors 0)
@@ -61,7 +61,7 @@ namespace GE.Survival.FireScene.EditorTools
         {
             running = false; lmb = false; dryOnly = false; fixOnly = false; fixOne = false; probe = false; packOnly = false; shovelOnly = false; bankOnly = false; smotherOnly = false; trunkOnly = false; snowOnly = false; stillsOnly = false; forestOnly = false; director = null; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
             if (oldSettings) InputSystem.settings = oldSettings; CursorGate.Driven = false; if (hooked) Hook(false);
-            Time.captureDeltaTime = 0f;
+            Time.captureDeltaTime = 0f; GE.Survival.Snow.GateRun.End();
             Debug.Log($"WOODGATE done ({why}), errors {errors}, not reached {notReached}: {(errors == 0 && notReached == 0 && !(emberOnly && emberFail) ? "PASS" : "FAIL")}\n" + string.Join("\n", results));
             if (emberOnly) EmberDone(why);
             EditorApplication.playModeStateChanged += HealInput;
@@ -286,7 +286,8 @@ namespace GE.Survival.FireScene.EditorTools
             r.Note = note; r.DebugShown = shotN++ % 2 == 0; armed = name; armedWait = 2;
             Log($"still {name}{(r.DebugShown ? "" : " (no readout)")}: {note} | {Fires(r)} | {Pile(r)}");
         }
-        static IEnumerator Shot(string name, string note) { var r = R; yield return Ticks(1); while (armed != null || still != null) yield return Ticks(1); Arm(r, name, note); while (armed != null || still != null) yield return Ticks(1); }
+        // GATE-DET: game time stands still while a still is written (how many frames that takes depends on the machine)
+        static IEnumerator Shot(string name, string note) { var r = R; yield return Ticks(1); float ts = Time.timeScale; Time.timeScale = 0f; while (armed != null || still != null) yield return Ticks(1); Time.timeScale = ts; Arm(r, name, note); ts = Time.timeScale; Time.timeScale = 0f; while (armed != null || still != null) yield return Ticks(1); Time.timeScale = ts; }
         static Vector3 Side(Vector3 p) { var c = O.Valley.Camera.Cam.transform.right; c.y = 0f; return p + Vector3.up * 0.4f - c.normalized * 1.3f; }
         static IEnumerator Hold(Vector3 p, float till, bool fast = false, bool side = true)
         {
@@ -390,6 +391,8 @@ namespace GE.Survival.FireScene.EditorTools
                         foreach (var c in sticks) { yield return AimPiece(c, 1.2f); if (r.Aimed != null && r.Aimed.AnyBurning && r.Aimed.Cm <= r.brandMaxCm) break; }
                         if (r.Aimed == null || !r.Aimed.AnyBurning || r.Aimed.Cm > r.brandMaxCm) { string st = $"fault_torch_{++faultN:00}"; yield return Shot(st, $"torch: the crosshair names {(r.Aimed != null ? r.Aimed.Kind : "nothing")}"); Log($"KNOW torch: no burning stick named after {sticks.Count} tried (still {st})"); }
                         int h = r.Hands.Count; yield return Tap(Key.F); var torch = r.Hands.Count > h ? Top(r) : null;
+                        // GATE-DET: on the fixed clock the crosshair can slip onto the log between the aim and the F; aim again at each stick in turn
+                        for (int tryN = 0; torch == null && tryN < sticks.Count; tryN++) { Log($"KNOW torch: F took nothing (aimed {(r.Aimed != null ? r.Aimed.Kind : "nothing")}), aiming again"); yield return AimPiece(sticks[tryN], 1.2f); if (r.Aimed == null || !r.Aimed.AnyBurning || r.Aimed.Cm > r.brandMaxCm) continue; h = r.Hands.Count; yield return Tap(Key.F); torch = r.Hands.Count > h ? Top(r) : null; }
                         if (torch == null) Log($"STUCK F took no burning stick (aimed {(r.Aimed != null ? r.Aimed.Kind : "nothing")})");
                         else
                         {
