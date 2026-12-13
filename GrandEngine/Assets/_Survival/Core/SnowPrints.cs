@@ -44,12 +44,87 @@ namespace GE.Survival.Core
             Data = data; chunks = groundChunks; look = lookSettings; material = mat; Div = Mathf.Max(1, div); SqueezePerPacked = squeezePerPacked;
             tilesX = Mathf.CeilToInt((data.Nx - 1) / (float)TileCells);
             Data.CellChanged += OnCellChanged;
+            Data.Shifted += OnShifted; Data.PageExported += OnPageOut; Data.PageImported += OnPageIn;
             if (chunks) chunks.HideUnder = IsHidden;
+        }
+
+        // ---- TERRAIN-1b: the ground window moved (di, dj) ground points; the world moved back by as many cells ----
+        // Every fine press, lift, rim and hidden point moves with its land; the tile meshes move back (whole tiles) or are drawn again.
+        // A page that leaves takes its prints into the page store (OnPageOut); they come back with it (OnPageIn).
+        public int ShiftsTaken { get; private set; }
+        static int Fi(long k) => (int)(k >> 32);
+        static int Fj(long k) => (int)(uint)(k & 0xffffffffL);
+        bool FineIn(int fi, int fj) => fi >= 0 && fj >= 0 && fi <= (Data.Nx - 1) * Div && fj <= (Data.Nz - 1) * Div;
+        void OnShifted(int di, int dj)
+        {
+            ShiftsTaken++;
+            int fdi = di * Div, fdj = dj * Div;
+            var np = new Dictionary<long, float>(press.Count);
+            foreach (var kv in press) { int fi = Fi(kv.Key) - fdi, fj = Fj(kv.Key) - fdj; if (FineIn(fi, fj)) np[Key(fi, fj)] = kv.Value; }
+            press.Clear(); foreach (var kv in np) press[kv.Key] = kv.Value;
+            var nr = new List<long>(rimOnly.Count);
+            foreach (var k in rimOnly) { int fi = Fi(k) - fdi, fj = Fj(k) - fdj; if (FineIn(fi, fj)) nr.Add(Key(fi, fj)); }
+            rimOnly.Clear(); rimOnly.UnionWith(nr);
+            var nl = new Dictionary<int, float>(lift.Count);
+            foreach (var kv in lift) { int i = kv.Key % Data.Nx - di, j = kv.Key / Data.Nx - dj; if (Data.InRange(i, j)) nl[Data.Index(i, j)] = kv.Value; }
+            lift.Clear(); foreach (var kv in nl) lift[kv.Key] = kv.Value;
+            var nh = new List<int>(hidden.Count);
+            foreach (var n in hidden) { int i = n % Data.Nx - di, j = n / Data.Nx - dj; if (Data.InRange(i, j)) nh.Add(Data.Index(i, j)); }
+            hidden.Clear(); hidden.UnionWith(nh);
+            fillAt.Clear();
+            // the tile meshes: moved back with their land when the move is whole tiles, else drawn again
+            int tilesZ = Mathf.CeilToInt((Data.Nz - 1) / (float)TileCells);
+            if (di % TileCells == 0 && dj % TileCells == 0)
+            {
+                int dtx = di / TileCells, dtz = dj / TileCells; var back = new Vector3(-di * Data.Cell, 0f, -dj * Data.Cell);
+                var nm = new Dictionary<int, MeshFilter>(meshes.Count);
+                foreach (var kv in meshes)
+                {
+                    int tx = kv.Key % tilesX - dtx, tz = kv.Key / tilesX - dtz;
+                    if (tx < 0 || tz < 0 || tx >= tilesX || tz >= tilesZ) { if (kv.Value) { if (kv.Value.sharedMesh) Kill(kv.Value.sharedMesh); Kill(kv.Value.gameObject); } continue; }
+                    if (kv.Value) kv.Value.transform.localPosition += back;
+                    nm[tz * tilesX + tx] = kv.Value;
+                }
+                meshes.Clear(); foreach (var kv in nm) meshes[kv.Key] = kv.Value;
+                var nd = new List<int>(dirty.Count);
+                foreach (var t in dirty) { int tx = t % tilesX - dtx, tz = t / tilesX - dtz; if (tx >= 0 && tz >= 0 && tx < tilesX && tz < tilesZ) nd.Add(tz * tilesX + tx); }
+                dirty.Clear(); dirty.UnionWith(nd);
+            }
+            else
+            {
+                foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
+                meshes.Clear(); dirty.Clear(); foreach (var n in hidden) MarkTiles(n % Data.Nx, n / Data.Nx);
+            }
+            Focus += new Vector3(-di * Data.Cell, 0f, -dj * Data.Cell);
+        }
+        const string PrintsKey = "prints.press", HiddenKey = "prints.hidden", LiftKey = "prints.lift";
+        void OnPageOut(GroundData.Page p, int i0, int j0)
+        {
+            int f0 = i0 * Div, g0 = j0 * Div, f1 = (i0 + p.W) * Div, g1 = (j0 + p.H) * Div;
+            List<float> pr = null, hd = null, lf = null;
+            foreach (var kv in press)
+            {
+                int fi = Fi(kv.Key), fj = Fj(kv.Key); if (fi < f0 || fj < g0 || fi >= f1 || fj >= g1) continue;
+                (pr ??= new List<float>()).Add(fi - f0); pr.Add(fj - g0); pr.Add(kv.Value); p.Changed = true;
+            }
+            foreach (var n in hidden) { int i = n % Data.Nx - i0, j = n / Data.Nx - j0; if (i >= 0 && j >= 0 && i < p.W && j < p.H) { (hd ??= new List<float>()).Add(i); hd.Add(j); } }
+            foreach (var kv in lift) { int i = kv.Key % Data.Nx - i0, j = kv.Key / Data.Nx - j0; if (i >= 0 && j >= 0 && i < p.W && j < p.H) { (lf ??= new List<float>()).Add(i); lf.Add(j); lf.Add(kv.Value); } }
+            if (pr == null && hd == null && lf == null) return;
+            if (p.Extra == null) p.Extra = new Dictionary<string, float[]>();
+            if (pr != null) p.Extra[PrintsKey] = pr.ToArray(); if (hd != null) p.Extra[HiddenKey] = hd.ToArray(); if (lf != null) p.Extra[LiftKey] = lf.ToArray();
+        }
+        void OnPageIn(GroundData.Page p, int i0, int j0)
+        {
+            if (p.Extra == null) return;
+            int f0 = i0 * Div, g0 = j0 * Div;
+            if (p.Extra.TryGetValue(PrintsKey, out var pr)) for (int k = 0; k + 2 < pr.Length; k += 3) { int fi = f0 + (int)pr[k], fj = g0 + (int)pr[k + 1]; if (FineIn(fi, fj)) press[Key(fi, fj)] = pr[k + 2]; }
+            if (p.Extra.TryGetValue(LiftKey, out var lf)) for (int k = 0; k + 2 < lf.Length; k += 3) { int i = i0 + (int)lf[k], j = j0 + (int)lf[k + 1]; if (Data.InRange(i, j)) lift[Data.Index(i, j)] = lf[k + 2]; }
+            if (p.Extra.TryGetValue(HiddenKey, out var hd)) for (int k = 0; k + 1 < hd.Length; k += 2) { int i = i0 + (int)hd[k], j = j0 + (int)hd[k + 1]; if (Data.InRange(i, j)) Hide(i, j); }
         }
 
         public void Clear()
         {
-            if (Data != null) Data.CellChanged -= OnCellChanged;
+            if (Data != null) { Data.CellChanged -= OnCellChanged; Data.Shifted -= OnShifted; Data.PageExported -= OnPageOut; Data.PageImported -= OnPageIn; }
             if (chunks && chunks.HideUnder == (System.Func<int, int, bool>)IsHidden) chunks.HideUnder = null;
             foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
             meshes.Clear(); press.Clear(); lift.Clear(); rimOnly.Clear(); hidden.Clear(); dirty.Clear(); Rebuilds = 0;

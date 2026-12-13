@@ -89,5 +89,33 @@ namespace GE.Survival.Core.Tests
             d.Shift(0, 0);
             Assert.IsFalse(told); Assert.AreEqual(H(4, 5), d.GroundAt(4, 5), 1e-6f);
         }
+    
+        // the fine prints (SnowPrints) move with their land at a shift, leave with their page and come back with it
+        [Test]
+        public void PrintsFollowAShiftAndComeBackWithTheirPage()
+        {
+            const int n = 129; var d = new GroundData(Vector2.zero, n, n, 0.5f);
+            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) d.SetGenerated(i, j, 0f, 0.5f, GroundKind.FrozenSoil);
+            var go = new GameObject("prints"); var pr = go.AddComponent<SnowPrints>();
+            try
+            {
+                pr.Bind(d, null, null, null);
+                Assert.Greater(pr.PressDisc(20f, 20f, 0.4f, 0.25f), 0, "pressed");
+                float at = pr.PressDepth(20f, 20f); Assert.Greater(at, 0.1f); int pts = pr.PressedPoints, hid = pr.HiddenPoints;
+                pr.Flush(); int tiles = pr.Tiles; Assert.Greater(tiles, 0);
+                d.Shift(32, 0); // 16 m: the print is at x 4 now
+                Assert.AreEqual(1, pr.ShiftsTaken);
+                Assert.AreEqual(at, pr.PressDepth(4f, 20f), 1e-6f, "the print moved with its land");
+                Assert.AreEqual(pts, pr.PressedPoints); Assert.AreEqual(hid, pr.HiddenPoints); Assert.AreEqual(tiles, pr.Tiles, "its tiles moved, not lost");
+                Assert.AreEqual(0f, pr.PressDepth(20f, 20f), 0f, "nothing left behind");
+                // its page leaves (the window would export it first) and comes back
+                var page = d.ExportPage(0, 0, 64, 64); Assert.IsTrue(page.Changed, "a page with prints is kept");
+                d.Shift(64, 0); Assert.AreEqual(0, pr.PressedPoints, "gone with its page");
+                d.Shift(-64, 0); d.ImportPage(page, 0, 0);
+                Assert.AreEqual(at, pr.PressDepth(4f, 20f), 1e-6f, "back with its page");
+                Assert.AreEqual(pts, pr.PressedPoints); Assert.AreEqual(hid, pr.HiddenPoints);
+            }
+            finally { pr.Clear(); Object.DestroyImmediate(go); }
+        }
     }
 }
