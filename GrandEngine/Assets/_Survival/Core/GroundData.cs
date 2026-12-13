@@ -292,6 +292,84 @@ namespace GE.Survival.Core
             System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
         }
 
+        // ---- TERRAIN-1b: the sliding window ----
+        // Shift(di, dj): the window moves di, dj points on (the caller moves the world the other way by di, dj cells, so every
+        // point stays over the same land): new point (i, j) holds what old point (i + di, j + dj) held. Points with no source
+        // are left blank (no ground, no snow, no water) for the caller to fill (Import a stored page, or SetGenerated).
+        // Shifted(di, dj) then tells whoever keeps point indices to subtract (di, dj). A grid that never shifts is the old one-grid path.
+        public event Action<int, int> Shifted;
+        public void Shift(int di, int dj)
+        {
+            if (di == 0 && dj == 0) return;
+            ShiftLayer(ground, di, dj, 0f); ShiftLayer(snowGen, di, dj, 0f); ShiftLayer(packedGen, di, dj, 0f); ShiftLayer(ice, di, dj, 0f);
+            ShiftLayer(loose, di, dj, 0f); ShiftLayer(packed, di, dj, 0f); ShiftLayer(water, di, dj, NoWater); ShiftLayer(kind, di, dj, GroundKind.FrozenSoil);
+            if (groundEdits.Count > 0)
+            {
+                var moved = new List<KeyValuePair<int, CellEdit>>(groundEdits.Count);
+                foreach (var kv in groundEdits)
+                {
+                    int i = kv.Key % Nx - di, j = kv.Key / Nx - dj;
+                    if (InRange(i, j)) moved.Add(new KeyValuePair<int, CellEdit>(Index(i, j), kv.Value));
+                }
+                groundEdits.Clear(); foreach (var kv in moved) groundEdits[kv.Key] = kv.Value;
+            }
+            Shifted?.Invoke(di, dj);
+        }
+        void ShiftLayer<T>(T[] a, int di, int dj, T blank)
+        {
+            // row by row, in the order that never overwrites a source row before it is read (Array.Copy is overlap-safe in a row)
+            int w = Nx - Math.Abs(di), si = Math.Max(0, di), ti = Math.Max(0, -di);
+            for (int k = 0; k < Nz; k++)
+            {
+                int j = dj >= 0 ? k : Nz - 1 - k, sj = j + dj;
+                if (sj < 0 || sj >= Nz || w <= 0) { Array.Fill(a, blank, j * Nx, Nx); continue; }
+                Array.Copy(a, sj * Nx + si, a, j * Nx + ti, w);
+                if (di > 0) Array.Fill(a, blank, j * Nx + w, di); else if (di < 0) Array.Fill(a, blank, j * Nx, -di);
+            }
+        }
+
+        // a page of the player's changes (what is not the generator's): the snow as it stands and the ground/ice edits,
+        // kept while the page is out of the window and put back when it comes in again
+        public sealed class Page
+        {
+            public int W, H;
+            public float[] Loose, Packed;                   // the snow as it was (loose on top, packed under)
+            public Dictionary<int, CellEdit> GroundEdits;   // key = local j * W + i
+            public float[] Water;                           // null when the page had no water
+        }
+        // read a page out (w x h points from i0, j0); no change to the grid
+        public Page ExportPage(int i0, int j0, int w, int h)
+        {
+            var p = new Page { W = w, H = h, Loose = new float[w * h], Packed = new float[w * h], GroundEdits = new Dictionary<int, CellEdit>() };
+            bool wet = false;
+            for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
+            {
+                int gi = i0 + i, gj = j0 + j; if (!InRange(gi, gj)) continue;
+                int n = Index(gi, gj), k = j * w + i;
+                p.Loose[k] = loose[n]; p.Packed[k] = packed[n];
+                if (groundEdits.TryGetValue(n, out var e)) p.GroundEdits[k] = e;
+                if (water[n] != NoWater) wet = true;
+            }
+            if (wet)
+            {
+                p.Water = new float[w * h];
+                for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) { int gi = i0 + i, gj = j0 + j; p.Water[j * w + i] = InRange(gi, gj) ? water[Index(gi, gj)] : NoWater; }
+            }
+            return p;
+        }
+        // put a stored page back over freshly generated points (no events: the caller marks the area)
+        public void ImportPage(Page p, int i0, int j0)
+        {
+            for (int j = 0; j < p.H; j++) for (int i = 0; i < p.W; i++)
+            {
+                int gi = i0 + i, gj = j0 + j; if (!InRange(gi, gj)) continue;
+                int n = Index(gi, gj), k = j * p.W + i;
+                loose[n] = p.Loose[k]; packed[n] = p.Packed[k];
+                if (p.GroundEdits.TryGetValue(k, out var e)) groundEdits[n] = e; else groundEdits.Remove(n);
+                if (p.Water != null) water[n] = p.Water[k];
+            }
+        }
+
         // ---- world queries ----
         public bool Contains(float x, float z) => x >= Origin.x && z >= Origin.y && x <= Origin.x + SizeX && z <= Origin.y + SizeZ;
         public void Nearest(float x, float z, out int i, out int j)
