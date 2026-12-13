@@ -17,7 +17,15 @@ namespace GE.Survival.FireScene
         [Header("The start")]
         [Tooltip("The scene seed: the forest, the deadfall and its refills (R restarts with the same seed)")] public int seed = 1;
         [Tooltip("The clock starts this many minutes after the dawn turn")] public float startMinAfterDawn = 3f;
-        [Tooltip("Wind at the start, m/s, on the calm preset (until the weather sim drives it; the start profile has no calm)")] public float startWindMs = 5f;
+        [Tooltip("HARD-1: wind added on top of the start weather's own, m/s (snowfall 5 + 3 = 8) until the weather sim drives it")] public float startWindMs = 3f;
+        [Header("HARD-1 start weather (director 12-13: \"no wind, no snowfall, the visibility is clear... it is just too easy\")")]
+        [Tooltip("The weather from the first second (until Coder 3's weather sim drives it)")] public GE.Survival.Snow.WeatherKind startWeather = GE.Survival.Snow.WeatherKind.Snowfall;
+        [Tooltip("Gusts: up to this many m/s over and under the wind")] public float gustMs = 3f;
+        [Tooltip("Gusts: about one every this many s")] public float gustPeriodS = 7f;
+        [Tooltip("Fog clear to / full at, m: the forest (41-52 m) is NOT seen from the fire (0,0 = the weather's own)")] public Vector2 fog = new Vector2(4f, 38f);
+        [Tooltip("Air colder than the day clock's by this, deg C (the clock gives -12 day / -24 night; snowfall -3; this -5: about -20 day, -32 at the night's end)")] public float airShiftC = -5f;
+        [Tooltip("The fire's felt heat x (1 - this x the wind at the body after its shelter, m/s): the lean-to's lee keeps it, the windward side strips it")] public float fireWindStripPerMs = 0.07f;
+        [Tooltip("... but never under this share")] [Range(0f, 1f)] public float fireWindKeepMin = 0.3f;
         [Tooltip("The dying fire: one branch burnt down to embers (share of its wood left)")] [Range(0.05f, 1f)] public float emberKgShare = 0.35f;
         [Tooltip("The ember branch's heat (0 cold .. 1 ignition)")] [Range(0f, 1f)] public float emberHeat = 0.7f;
         [Tooltip("The torch: one stick lying in the embers, its inner end burning")] public string torchKind = "stick";

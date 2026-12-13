@@ -32,6 +32,7 @@ namespace GE.Survival.FireScene
         public float FeltNow { get; private set; }
         public float EffNow { get; private set; }
         public string Doing { get; private set; } = "";
+        public bool Running { get; private set; } // HARD-1: over Cold.runMs
         public float FrostShown { get; private set; } = 100f;
         public float LegsShown { get; private set; } = 100f;
         public int Deaths { get; private set; }
@@ -102,14 +103,14 @@ namespace GE.Survival.FireScene
             FeltNow = walker.Env.Fed ? walker.Env.FeltC : one.Snow.ReadingAt(walker.transform.position).FeltC;
             var dig = one.Dig; if (dig && dig.Swings != swings0) { swings0 = dig.Swings; lastSwingT = Time.time; }
             float carried = 0f; foreach (var p in rig.Hands) carried += p.Kg;
-            bool walking = walker.Speed > Cold.walkMs;
+            bool walking = walker.Speed > Cold.walkMs; Running = walker.Speed > Cold.runMs;
             bool working = Time.time - lastSwingT < 1.6f || (dig && dig.Hold) || rig.Dragged != null || (walking && carried >= Cold.heavyKg);
             Doing = working ? "working" : walking ? "walking" : "standing";
             var k = one.Snow.Weather.Kind; float sun = k == WeatherKind.Blizzard ? 0.2f : k == WeatherKind.Snowfall ? 0.5f : 1f;
             HeatNow = walker.Env.Fed ? walker.Env.HeatC : one.Snow.ReadingAt(walker.transform.position).HeatC;
             // NIGHT-1 (health on): hard work holds warmth by workDrainX, not by workC (the scene's asset sets workC 0)
             EffNow = GE.Survival.Fire.Cold.Effective(Cold, FeltNow, one.Clock != null ? one.Clock.Light : 1f, sun, walking, working);
-            RateNow = Cold.healthOn ? GE.Survival.Fire.Cold.Rate(Cold, EffNow, working, HeatNow) : GE.Survival.Fire.Cold.Rate(Cold, EffNow);
+            RateNow = Cold.healthOn ? GE.Survival.Fire.Cold.Rate(Cold, EffNow, working, Running, HeatNow) : GE.Survival.Fire.Cold.Rate(Cold, EffNow);
             HealthRateNow = Cold.healthOn ? GE.Survival.Fire.Cold.HealthRate(Cold, Warmth, RateNow) : 0f;
             if (!Hold && !Dying)
             {

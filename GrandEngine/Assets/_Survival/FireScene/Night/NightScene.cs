@@ -14,6 +14,7 @@ namespace GE.Survival.FireScene
     // Death (placeholder): you wake at the camp fire if it still burns; if it is out, at the camp with wakeMatches; the time goes on.
     // R (OneRig's start over) lays the same scene again from the same seed.
     // Until Coder 3's tool bar lands, the kit is enforced here: a tool not in the kit falls back to the axe.
+    [DefaultExecutionOrder(150)] // HARD-1: after the snow rig (100), so the night's short sight wins over the weather's fog
     public sealed class NightScene : MonoBehaviour
     {
         public NightSettings settings;
@@ -48,6 +49,7 @@ namespace GE.Survival.FireScene
             // the rig laid its own default camp (first frame, or R rebuilt the valley): lay the night's start over it
             if (laidFor != rig.W) Lay();
             Kit();
+            Gusts();
             if (House && one.Clock != null) House.Dark = 1f - one.Clock.Light;
             if (Fall != null && one.Clock != null)
             {
@@ -67,6 +69,8 @@ namespace GE.Survival.FireScene
             var p = one.Valley.Player.transform; one.Move.Place(p.position, Mathf.Atan2(Upwind.x, Upwind.z) * Mathf.Rad2Deg);
             if (one.Valley.Camera) one.Valley.Camera.Yaw = Mathf.Atan2(Upwind.x, Upwind.z) * Mathf.Rad2Deg;
             rig.Setup(); laidFor = rig.W; lastT = -1f;
+            // HARD-1: the rig's Setup sets its own calm + wind (0 here): the night's weather goes on after it (the 1 m/s bug, 12-13)
+            Weather(snow);
             Camp = rig.CampAt;
             // nothing of the rig's own camp: no tinder lay, no store, no trunk, no board
             rig.W.Pieces.Clear(); rig.W.Roofs.Clear();
@@ -98,6 +102,26 @@ namespace GE.Survival.FireScene
             Done = true;
             rig.Say($"(test caption) a dying fire, an axe and {settings.startMatches} match{(settings.startMatches == 1 ? "" : "es")}; the dead wood stands upwind");
             Debug.Log($"NIGHT-1 laid: camp {Camp}, upwind {Upwind}, lighthouse {LighthouseAt}, snags {Snags.Count}, stand {Stand.Count}, deadfall trees {(Fall != null ? Fall.Trees.Count : 0)}");
+        }
+
+        // HARD-1 (director 12-13): wind, snowfall and short sight from the first second; colder air; the wind strips the fire's warmth
+        void Weather(SnowRig snow)
+        {
+            snow.SetWeatherNow(settings.startWeather); snow.Weather.WindAdd = settings.startWindMs;
+            one.AirShiftC = settings.airShiftC;
+            rig.FireWindStripPerMs = settings.fireWindStripPerMs; rig.FireWindKeepMin = settings.fireWindKeepMin;
+        }
+        void Gusts()
+        {
+            var w = one.Snow.Weather; if (w == null || settings.gustMs <= 0f) return;
+            float t = Time.time / Mathf.Max(0.5f, settings.gustPeriodS);
+            float n = Mathf.PerlinNoise(t, 3.7f) * 0.7f + Mathf.PerlinNoise(t * 3.1f, 9.2f) * 0.3f;
+            w.WindAdd = Mathf.Max(0f, settings.startWindMs + settings.gustMs * (n * 2f - 1f) * 1.4f);
+        }
+        void LateUpdate()
+        {
+            // HARD-1: short sight (the snow rig writes the weather's fog in its Update; this runs after it)
+            if (settings && settings.fog.y > 0f && RenderSettings.fog) { RenderSettings.fogStartDistance = settings.fog.x; RenderSettings.fogEndDistance = Mathf.Max(settings.fog.x + 1f, settings.fog.y); }
         }
 
         WoodPiece Make(string kind, Vector3 at, Vector3 dir, float up, float cm = 0f)

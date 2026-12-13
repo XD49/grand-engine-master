@@ -35,6 +35,7 @@ namespace GE.Survival.One
         public MoveRig Move => move;
         public Dig2Rig Dig => dig;
         public SnowRig Snow => snow;
+        [System.NonSerialized] public float AirShiftC; // HARD-1: a scene's colder (or warmer) air on top of the clock's, deg C (Night1)
         public bool InputOn = true;      // the play check turns the keys off
         public bool ShowHelp = true;
         [Tooltip("NIGHT-1 play (Lead 12-13): the weather keys (5-8) and the wind keys ([ ]) need Alt held, so 5 only picks the axe")] public bool DebugKeysNeedAlt;
@@ -71,7 +72,7 @@ namespace GE.Survival.One
             if (Clock == null || !snow || snow.Weather == null) return;
             Clock.S = day.clock;
             Clock.Advance(rdt * snow.TimeScale);
-            snow.AirOffsetC = DayClock.Offset(snow.Settings.weather.calm.airC, Clock.Air, snow.Weather.NightSwing);
+            snow.AirOffsetC = DayClock.Offset(snow.Settings.weather.calm.airC, Clock.Air, snow.Weather.NightSwing) + AirShiftC;
             snow.ExtraInfo = $"{Clock.Face} {(Clock.Night ? "night" : "day")}{(Clock.Paused ? "  (clock paused)" : "")}" + (Time.unscaledTime < sayUntil ? "   " + LastSay : "");
         }
 

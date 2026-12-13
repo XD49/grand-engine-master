@@ -43,6 +43,10 @@ namespace GE.Survival.Fire
         [Tooltip("The first frost on the screen shows from this warmth (0 = from shiverAt, as Cold1)")] public float firstFrostAt = 0f;
         [Tooltip("With health on: health under which the legs stumble / crawl")] public float stumbleHealth = 60f, crawlHealth = 25f;
         [Tooltip("With health on: health after the placeholder death's wake")] public float wakeHealth = 50f;
+        [Header("HARD-1 (director 12-13: warmth is a breath meter, the fire is the surface)")]
+        [Tooltip("The fire's rewarm is added to the loss always (on: by a fire you fill up unless the wind strips its heat; off: the rewarm only sets a floor while gaining, as before)")] public bool rewarmAlways;
+        [Tooltip("Running (over runMs) multiplies the warmth loss by this (hard breathing of cold air, sweat); 1 = off")] public float runDrainX = 1f;
+        [Tooltip("Running counts from this speed, m/s")] public float runMs = 2.2f;
     }
 
     public enum ColdStage { Warm = 0, Cold = 1, Shivering = 2, Freezing = 3, Collapse = 4, Dead = 5 }
@@ -58,10 +62,14 @@ namespace GE.Survival.Fire
             return g >= 0f ? s.gainX * s.k * Mathf.Pow(g, s.pow) : -s.k * Mathf.Pow(-g, s.pow) / Mathf.Max(0.05f, s.insulation);
         }
         // NIGHT-1: the full rate: work cuts the loss, a fire's heat gives at least the rewarm rate while gaining
-        public static float Rate(ColdSettings s, float effC, bool working, float fireHeatC)
+        public static float Rate(ColdSettings s, float effC, bool working, float fireHeatC) => Rate(s, effC, working, false, fireHeatC);
+        public static float Rate(ColdSettings s, float effC, bool working, bool running, float fireHeatC)
         {
             float r = Rate(s, effC + s.carriedHeatC);
             if (r < 0f && working) r *= s.workDrainX;
+            if (r < 0f && running) r *= s.runDrainX;
+            // HARD-1: the fire fills the breath: its rewarm is added to the loss (the wind's strip of the fire's heat decides who wins)
+            if (s.rewarmAlways) return s.rewarmPerS > 0f && fireHeatC > 0f ? r + s.rewarmPerS * Mathf.Clamp01(fireHeatC / Mathf.Max(0.1f, s.fullRewarmC)) : r;
             if (r >= 0f && s.rewarmPerS > 0f && fireHeatC > 0f) r = Mathf.Max(r, s.rewarmPerS * Mathf.Clamp01(fireHeatC / Mathf.Max(0.1f, s.fullRewarmC)));
             return r;
         }

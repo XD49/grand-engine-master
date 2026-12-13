@@ -19,7 +19,14 @@ MonoBehaviour:
   wakeMatches: 3
   seed: 1
   startMinAfterDawn: 3
-  startWindMs: 5
+  startWindMs: 3
+  startWeather: 1
+  gustMs: 3
+  gustPeriodS: 7
+  fog: {x: 4, y: 38}
+  airShiftC: -5
+  fireWindStripPerMs: 0.07
+  fireWindKeepMin: 0.3
   emberKgShare: 0.35
   emberHeat: 0.7
   torchKind: stick
@@ -49,13 +56,13 @@ MonoBehaviour:
     standRadius: 3.5
     wet: 0.12
     perDay: 3
-    windFromMs: 6
+    windFromMs: 14
     windPerMs: 6
     landAwayM: 15
     realM: 30
   cold:
     neutralC: 10
-    k: 0.046
+    k: 0.0627
     pow: 0.9
     gainX: 5
     walkC: 5
@@ -75,12 +82,12 @@ MonoBehaviour:
     frostMeltPerS: 5
     legsBackPerS: 10
     healthOn: 1
-    healthDrainX: 2
+    healthDrainX: 1.5
     healthBackPerS: 0.67
     healthBackFromW: 50
     workDrainX: 0.5
-    rewarmPerS: 10
-    fullRewarmC: 20
+    rewarmPerS: 6
+    fullRewarmC: 35
     insulation: 1
     carriedHeatC: 0
     firstFrostAt: 83
@@ -88,3 +95,6 @@ MonoBehaviour:
     crawlHealth: 25
     emptyWarmthSpeed: 0.85
     wakeHealth: 50
+    rewarmAlways: 1
+    runDrainX: 1.25
+    runMs: 2.2

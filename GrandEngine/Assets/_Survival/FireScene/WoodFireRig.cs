@@ -389,7 +389,18 @@ namespace GE.Survival.FireScene
 
         static float Hot(WoodSeg s) => s.S == SegState.Burning ? 2f : s.S == SegState.Ember ? 1f + s.Heat * 0.5f : s.Heat;
         // the warmth the fire gives the body (the snow rig adds it to the air)
-        float HeatAtChest(Vector3 chest) => W == null ? 0f : FireRig.FeltCap(W.FeltC(chest), view.feltFireMaxC);
+        float HeatAtChest(Vector3 chest) => W == null ? 0f : FireRig.FeltCap(W.FeltC(chest), view.feltFireMaxC) * WindKeep(chest);
+        // HARD-1 (Lead 12-13: the lean-to's lee keeps the fire's warmth, the windward side strips it): the felt fire heat x this.
+        // The wind at the body after its shelter (the lean-to, a snow wall, the ground: the snow rig's upwind rays) strips the heat.
+        // Off (FireWindStripPerMs 0) in every scene but the ones that set it.
+        [System.NonSerialized] public float FireWindStripPerMs, FireWindKeepMin = 0.3f;
+        public float WindKeepNow { get; private set; } = 1f;
+        float WindKeep(Vector3 chest)
+        {
+            if (FireWindStripPerMs <= 0f || !one || !one.Snow || one.Snow.Weather == null) return WindKeepNow = 1f;
+            float sh = one.Snow.ShelterAt(chest - Vector3.up * 1.2f, 1f), wind = one.Snow.Weather.WindMs * (1f - one.Snow.Settings.felt.shelterCut * sh);
+            return WindKeepNow = Mathf.Clamp(1f - FireWindStripPerMs * wind, Mathf.Clamp01(FireWindKeepMin), 1f);
+        }
 
         // ---------------- showing it ----------------
         static readonly Color DryPale = new Color(0.6f, 0.52f, 0.42f);
