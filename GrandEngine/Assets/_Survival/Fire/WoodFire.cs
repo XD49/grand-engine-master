@@ -132,6 +132,9 @@ namespace GE.Survival.Fire
         [Header("6: the forest burning threshold (director 12-12)")]
         [Tooltip("A fire's throw power P = kW x (1 + wind at it / this), m/s")] public float throwWindMs = 5f;
         [Tooltip("Below this P a fire only dries and warms what its flames do not touch; at and above it, it throws heat and embers (calm 200 kW, 10 m/s 67 kW, 15 m/s 50 kW)")] public float throwP = 200f;
+        [Tooltip("Thrown embers land downwind: within this many degrees of the wind's way (the forest's own cone)")] public float throwConeDeg = 30f;
+        [Tooltip("... and on every side (upwind too, and all round in calm air) only this close, gap m")] public float throwSideM = 1f;
+        [Tooltip("Under this wind the air is calm: embers fall all round, but only throwSideM far, m/s")] public float throwCalmMs = 1f;
         [Tooltip("A flame touches wood up to this gap between the surfaces, m (x (1 + upReach) straight above: the flames rise)")] public float contactGapM = 0.12f;
         [Tooltip("Wood no flame touches, heated by a fire under the threshold, warms up to this share of ignition and no further")] [Range(0f, 1f)] public float noContactHeatMax = 0.95f;
         [Header("7: drying (DRY-1, director 12-12)")]
@@ -173,6 +176,15 @@ namespace GE.Survival.Fire
             return q;
         }
         // DRY-1: how far a fire of this many kW dries wood, m
+        // SHELTER-PREP 2 (Lead 12-12, realism): a fire over the throw threshold throws its embers downwind (a cone round the wind's way,
+        // as the forest stand's), and only a short way to the sides and upwind; in calm air they fall all round, short. Straight above
+        // a fire (no way across) counts as downwind: embers rise. d3 runs from the fire to the wood
+        bool Thrown(Vector3 d3, float gap, float wMs, Vector2 windToward)
+        {
+            var s = Set; if (gap <= s.throwSideM) return true; if (wMs < s.throwCalmMs) return false;
+            var h = new Vector2(d3.x, d3.z); float hm = h.magnitude; if (hm < 1e-3f) return true;
+            return Vector2.Dot(h / hm, windToward) >= Mathf.Cos(s.throwConeDeg * Mathf.Deg2Rad);
+        }
         public static float DryReachM(WoodFireSettings s, float kw) => Mathf.Sqrt(s.radShare * kw / (4f * Mathf.PI * s.dryMinKwM2));
         public WoodFire(WoodFireSettings s) { Set = s ?? new WoodFireSettings(); }
 
@@ -372,7 +384,7 @@ namespace GE.Survival.Fire
                     float up = dist > 1e-4f ? Mathf.Clamp01(d3.y / dist) : 0f, reach = s.flameM * (1f + s.upReach * up);
                     float wind = 1f; if (windF > 0f && dist > 1e-3f) { var h = new Vector2(d3.x, d3.z); float hm = h.magnitude; if (hm > 1e-3f) wind = Mathf.Max(0.2f, 1f + s.windPush * windF * Vector2.Dot(h / hm, windToward)); }
                     float touch = s.contactShare / (1f + (gap / reach) * (gap / reach));
-                    if (lp == p || gap <= s.contactGapM * (1f + s.upReach * up) || src.P >= s.throwP) can = true;
+                    if (lp == p || gap <= s.contactGapM * (1f + s.upReach * up) || (src.P >= s.throwP && Thrown(d3, gap, wMs, windToward))) can = true;
                     float d = Mathf.Max(0.1f, dist), rad = s.radShare * side / (4f * Mathf.PI * d * d);
                     float add = src.Kw * (touch + rad) * wind; if (lp != p) { q += add; qo += add; } else q += add * along;
                 }
