@@ -1,0 +1,117 @@
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE (test caption) a dying fire, an axe and 1 match; the dead wood stands upwind
+WOODFIRE caught: stick 2 cm after 0.2 s
+WOODFIRE caught: branch 4 cm after 9.7 s
+WOODFIRE took the stick
+WOODFIRE took the twig too (2 in the arms)
+WOODFIRE set the twig down: let go 3 cm up (onto the ground, as aimed), it settles
+WOODFIRE took the stick too (2 in the arms)
+WOODFIRE took the twig too (3 in the arms)
+WOODFIRE took the twig too (4 in the arms)
+WOODFIRE took the stick too (5 in the arms)
+WOODFIRE set the stick down: let go 3 cm up (onto the ground, as aimed), it settles
+WOODFIRE set the twig down: let go 3 cm up (onto the ground, as aimed), it settles
+WOODFIRE took the twig too (4 in the arms)
+WOODFIRE took the branch too (5 in the arms)
+WOODFIRE took the twig too (6 in the arms)
+WOODFIRE took the branch too (7 in the arms)
+WOODFIRE tossed the branch (0.63 kg) at 1.5 m/s, onto the crosshair
+WOODFIRE took the stick too (7 in the arms)
+WOODFIRE set the stick down: let go 3 cm up (onto the stick, as aimed), it settles
+WOODFIRE set the twig down: let go 3 cm up (onto the stick, as aimed), it settles
+WOODFIRE set the branch down: let go 3 cm up (onto the twig, as aimed), it settles
+WOODFIRE set the twig down: let go 3 cm up (onto the stick, squared), it settles
+WOODFIRE set the twig down: let go 3 cm up (onto the twig, squared), it settles
+WOODFIRE set the stick down: let go 3 cm up (onto the twig, as aimed), it settles
+WOODFIRE set the stick down: let go 3 cm up (onto the stick, squared), it settles
+WOODFIRE nothing in the hands
+WOODFIRE nothing in the hands
+WOODFIRE nothing in the hands
+WOODFIRE caught: twig 1 cm after 1.2 s
+WOODFIRE caught: twig 1 cm after 0.1 s
+WOODFIRE nothing in the hands
+WOODFIRE caught: stick 2 cm after 3.1 s
+WOODFIRE nothing in the hands
+WOODFIRE nothing in the hands
+WOODFIRE caught: stick 2 cm after 0.7 s
+WOODFIRE caught: branch 4 cm after 3.5 s
+WOODFIRE timber: it falls away from you
+WOODFIRE took the log
+WOODFIRE set the log down: let go 3 cm up (onto the twig, squared), it settles
+WOODFIRE nothing in the hands
+WOODFIRE took the log
+WOODFIRE tossed the log (18.38 kg) at 2.3 m/s, 1.1 m short of the crosshair (as hard as the arms throw it)
+WOODFIRE a length off
+WOODFIRE a length off
+WOODFIRE a length off
+WOODFIRE nothing under the crosshair in reach
+WOODFIRE took the log
+WOODFIRE the hands hold the log: Q sets it down
+WOODFIRE set the log down: let go 3 cm up (onto the stick, as aimed), it settles
+WOODFIRE took the log
+WOODFIRE set the log down: let go 3 cm up (onto the ground, as aimed), it settles
+WOODFIRE took the log
+WOODFIRE set the log down: let go 3 cm up (onto the stick, as aimed), it settles
+WOODFIRE took the log
+WOODFIRE set the log down: let go 3 cm up (onto the ground, squared), it settles
+WOODFIRE a length off
+WOODFIRE took the log
+WOODFIRE a match will not light a log: put twigs under it
+WOODFIRE set the log down: let go 3 cm up (onto the ground, as aimed), it settles
+WOODFIRE took the branch
+WOODFIRE set the branch down: let go 3 cm up (onto the log, squared), it settles
+WOODFIRE took the stick
+WOODFIRE took the branch too (2 in the arms)
+WOODFIRE took the twig too (3 in the arms)
+WOODFIRE set the twig down: let go 3 cm up (onto the ground, as aimed), it settles
+WOODFIRE set the branch down: let go 3 cm up (onto the ground, as aimed), it settles
+WOODFIRE took the stick too (2 in the arms)
+WOODFIRE took the branch too (3 in the arms)
+WOODFIRE took the twig too (4 in the arms)
+WOODFIRE set the twig down: let go 3 cm up (onto the branch, as aimed), it settles
+WOODFIRE set the branch down: let go 3 cm up (onto the branch, as aimed), it settles
+WOODFIRE set the stick down: let go 3 cm up (onto the twig, squared), it settles
+WOODFIRE set the stick down: let go 3 cm up (onto the stick, squared), it settles
+WOODFIRE nothing in the hands
+WOODFIRE caught: twig 1 cm after 2.0 s
+WOODFIRE caught: stick 2 cm after 5.2 s
+WOODFIRE caught: stick 2 cm after 5.4 s
+WOODFIRE took the log
+WOODFIRE the branch did not come to rest in 8 s: laid down level
+WOODFIRE the hands hold the log: Q sets it down
+WOODFIRE caught: log 11 cm after 43.4 s
+WOODFIRE the hands hold the log: Q sets it down
+WOODFIRE caught: branch 4 cm after 2.1 s
+WOODFIRE caught: branch 7 cm after 20.5 s
+WOODFIRE set the log down: let go 3 cm up (onto the branch, squared), it settles
+WOODFIRE caught: log 9 cm after 26.0 s
+WOODFIRE caught: log 14 cm after 37.3 s
+WOODFIRE the branch is burning: no cold end to take it by
+WOODFIRE the branch is burning: no cold end to take it by
+WOODFIRE took the stick
+WOODFIRE set the stick down: let go 3 cm up (onto the ground, as aimed), it settles
+WOODFIRE took the stick
+WOODFIRE took the branch too (2 in the arms)
+WOODFIRE took the twig too (3 in the arms)
+WOODFIRE took the twig too (4 in the arms)
+WOODFIRE took the stick too (5 in the arms)
+WOODFIRE took the branch too (6 in the arms)
+WOODFIRE took the twig too (7 in the arms)
+WOODFIRE took the twig too (8 in the arms)
+WOODFIRE took the twig too (9 in the arms)
+WOODFIRE set the twig down: let go 3 cm up (onto the ground, as aimed), it settles
+WOODFIRE took the stick too (9 in the arms)
+WOODFIRE set the stick down: let go 3 cm up (onto the branch, as aimed), it settles
+WOODFIRE set the twig down: let go 3 cm up (onto the stick, as aimed), it settles
+WOODFIRE set the twig down: let go 3 cm up (onto the branch, as aimed), it settles
+WOODFIRE set the branch down: let go 3 cm up (onto the branch, as aimed), it settles
+WOODFIRE set the stick down: let go 3 cm up (onto the branch, squared), it settles
+WOODFIRE set the twig down: let go 3 cm up (onto the branch, squared), it settles
+WOODFIRE set the twig down: let go 3 cm up (onto the branch, as aimed), it settles
+WOODFIRE set the branch down: let go 3 cm up (onto the branch, as aimed), it settles
+WOODFIRE set the stick down: let go 3 cm up (onto the branch, squared), it settles
+WOODFIRE nothing in the hands
+WOODFIRE nothing in the hands
+WOODFIRE nothing in the hands
+WOODFIRE nothing in the hands
