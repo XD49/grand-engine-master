@@ -49,7 +49,7 @@ namespace GE.Survival.FireScene.EditorTools
             foreach (var ps in Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)) if (ps.gameObject.name == "Falling snow") { var pr = ps.GetComponent<ParticleSystemRenderer>(); if (pr && pr.enabled) { pr.enabled = false; hid.Add(pr); } }
             bool fog = RenderSettings.fog; RenderSettings.fog = false; float far = fc.Cam.farClipPlane; fc.Cam.farClipPlane = Mathf.Max(far, height + 50f);
             cam.position = mid + Vector3.up * height; cam.rotation = Quaternion.LookRotation(Vector3.down, Vector3.forward); yield return Ticks(3);
-            Log($"still {name}: {note}"); still = name; while (still != null) yield return Ticks(1);
+            Log($"still {name}: {note}"); still = name; float ts = Time.timeScale; Time.timeScale = 0f; while (still != null) yield return Ticks(1); Time.timeScale = ts; // GATE-DET: no game time passes while the still is written
             RenderSettings.fog = fog; fc.Cam.farClipPlane = far;
             foreach (var x in hid) x.enabled = true; foreach (var c in off) c.enabled = true; fc.enabled = true; r.DebugShown = dbg; r.Note = was; yield return Ticks(2);
         }

@@ -12,7 +12,7 @@ namespace GE.Survival.Anim.EditorTools
     public static class DensitySetTool
     {
         public const string Dir = "Assets/_Survival/Anim/TexDensity", SetPath = Dir + "/TexDensitySet.asset";
-        const string R = "Assets/_Game/Resources/";
+        const string R = "Assets/_Survival/Anim/DensityProps/Resources/";
 
         // name, model, atlas, renderers to leave out (own texture), that texture
         static readonly (string name, string model, string atlas, string skip, string skipTex)[] Props =

@@ -124,7 +124,7 @@ namespace GE.Survival.Snow
             if (!Field.WholeGrid)
             {
                 sw.Restart(); Field.CatchUpSome(settings.drift.catchUpCellsPerFrame, settings.drift.writeStep);
-                if (Coarse != null) Coarse.Tick(ValleyDrift.Params(settings.drift, settings.valley), gdt, settings.valley.budgetMs, settings.valley.maxPassGameS, WindToward, Weather.WindMs, settings.valley.minPassGameS);
+                if (Coarse != null) Coarse.Tick(ValleyDrift.Params(settings.drift, settings.valley), gdt, GateRun.Deterministic ? float.MaxValue : settings.valley.budgetMs, settings.valley.maxPassGameS, WindToward, Weather.WindMs, settings.valley.minPassGameS);
                 FrameDriftMs += (float)sw.Elapsed.TotalMilliseconds; WorstFrameDriftMs = Mathf.Max(WorstFrameDriftMs, FrameDriftMs);
             }
 
@@ -168,7 +168,7 @@ namespace GE.Survival.Snow
                 if (g > 0f) Field.BeginStep(settings.drift, g, WindToward, Weather.WindMs, Weather.FallCmPerHour / 100f / 3600f, settings.drift.writeStep);
             }
             if (!Field.Stepping) return;
-            sw.Restart(); double budget = settings.drift.sliceBudgetMs; bool done = false;
+            sw.Restart(); double budget = GateRun.Deterministic ? double.MaxValue : settings.drift.sliceBudgetMs; bool done = false;
             while (!done && sw.Elapsed.TotalMilliseconds < budget) done = Field.WorkStep(2);
             float ms = (float)sw.Elapsed.TotalMilliseconds;
             if (done) ms += FireMelt(Field.StepDt);
