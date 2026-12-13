@@ -79,7 +79,7 @@ namespace GE.Survival.Move
     [Serializable]
     public sealed class SlopeRules
     {
-        [Tooltip("Tobler's hiking function strength (3.5 = Tobler): uphill speed share = exp(-k |g + 0.05|) / exp(-k 0.05)")] public float toblerK = 2.3f;
+        [Tooltip("Tobler's hiking function strength (3.5 = Tobler): uphill speed share = exp(-k |g + 0.05|) / exp(-k 0.05)")] public float toblerK = 2f;
         [Tooltip("Downhill a little faster: up to this share more")] public float downBonus = 0.15f;
         [Tooltip("Uphill effort per unit of grade (10% grade = +this x 0.1)")] public float upEffortPerGrade = 5f;
         [Tooltip("Downhill effort share")] public float downEffort = 0.8f;
