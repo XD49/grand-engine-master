@@ -291,10 +291,10 @@ namespace GE.Survival.FireScene
         void HelpLine()
         {
             if (!helpRig) helpRig = FindAnyObjectByType<WoodFireRig>(); if (!helpRig) return;
-            var one = FindAnyObjectByType<OneRig>(); if (!one || !one.Snow) return;
+            // merge 12-13: through the rig's extra-help registry (the axe's line shows too); checked when the full help opens
             bool full = helpRig.FullHelp; if (full == helpWas) return; helpWas = full; if (!full) return;
             string cold = FindAnyObjectByType<ColdBody>() ? "     O frost softness" : "";
-            one.Snow.SetHelp(OneRig.Help.Replace("F fire here", "") + "\n" + WoodFireRig.ShortHelp + "     F3 weather rows\n" + LookHelp + cold);
+            helpRig.SetExtraHelp("look", LookHelp + cold);
         }
         static readonly int AirFarId = Shader.PropertyToID("_GE_AirFar"), AirFadeId = Shader.PropertyToID("_GE_AirFade");
         void LateUpdate()

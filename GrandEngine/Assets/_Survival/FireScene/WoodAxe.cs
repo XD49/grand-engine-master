@@ -530,15 +530,14 @@ namespace GE.Survival.FireScene
                 if (p.y > gy + 0.005f) { v += Vector3.down * 9.8f * dt; p += v * dt; if (p.y < gy) { p.y = gy + 0.004f; v = Vector3.zero; } t.position = p; chips[i] = (t, v, until); }
             }
         }
-        // CUT-1c: the H help (all keys) gets the axe's line; the rig's own help text is left as it is (WoodFireRig is Coder 4's)
+        // CUT-1c: the H help (all keys) gets the axe's line through the rig's extra-help registry (merge 12-13: one call each,
+        // so the look keys' line and this one both show)
         public const string AxeHelp = "5 axe: hold the left mouse to chop what the pale line is on     on a lying trunk the ring snaps to 0.33 / 0.7 / 1.4 / 2.5 m from the nearer end: aim along it to choose";
         bool axeHelpOn;
         void LateUpdate()
         {
-            if (!rig || !one || !one.Snow) return;
-            if (!rig.FullHelp) { axeHelpOn = false; return; }
-            if (axeHelpOn) return; axeHelpOn = true;
-            one.Snow.SetHelp(OneRig.Help.Replace("F fire here", "") + "\n" + WoodFireRig.ShortHelp + "     F3 weather rows\n" + AxeHelp);
+            if (!rig || axeHelpOn) return;
+            axeHelpOn = true; rig.SetExtraHelp("axe", AxeHelp);
         }
         void OnGUI()
         {
