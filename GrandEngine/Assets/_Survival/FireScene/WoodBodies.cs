@@ -62,6 +62,7 @@ namespace GE.Survival.FireScene
         public int FloorHits { get; private set; }
         // PhysX's default 6 lets a dropped log sink 1-2 cm into the one it lands on; a crib is a tall stack of crossed pieces
         public static int SolverIters = 16;
+        static int made_n; // a fresh name per scene: the hash code could repeat while the old scene still unloads (async) on StartOver
         // the snow under awake wood as real colliders: a flat pad under each awake segment near the floor, at the snow top's height and
         // tilt, placed before every step. Lifting a piece onto the floor by hand (teleporting it) pushed it into what rested on it
         // without the simulation knowing, and the piece above sank through. The lift rule stays as a backstop (deep under the floor)
@@ -82,7 +83,7 @@ namespace GE.Survival.FireScene
         void Make()
         {
             if (made) return; made = true;
-            scene = SceneMaker != null ? SceneMaker() : SceneManager.CreateScene("Wood bodies " + GetHashCode(), new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+            scene = SceneMaker != null ? SceneMaker() : SceneManager.CreateScene("Wood bodies " + (++made_n), new CreateSceneParameters(LocalPhysicsMode.Physics3D));
             phys = scene.GetPhysicsScene();
             mat = new PhysicsMaterial("wood") { dynamicFriction = 0.7f, staticFriction = 0.9f, bounciness = 0f, frictionCombine = PhysicsMaterialCombine.Maximum, bounceCombine = PhysicsMaterialCombine.Minimum };
         }

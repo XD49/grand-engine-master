@@ -238,7 +238,7 @@ namespace GE.Survival.FireScene
         {
             if (p == null || p.Held || p == rig.Dragged || p.AnyHot) return false;
             if (p.Kind == "round") return WoodCut.CanSplit(Cut, p.Cm * 0.01f);
-            if (p.Kind == "log" || p.Kind == "twig" || p.Kind == "stick") return false;
+            if (p.Kind == "twig" || p.Kind == "stick") return false; // CUT-2 (director 12-13): a long "log" (a thin felled top, a thin stem's rest) cuts by its length like any stem; a short one is not offered (NextCutM)
             var st = StemOf(p); return CutM(p, st) > 0f && st.Len > Cut.roundM;
         }
         bool TreeOk(Standing t) => t != null && !t.Falling && t.Go && Trees.Contains(t) && Flat(t.At - Chest).magnitude <= treeReach;
@@ -314,7 +314,7 @@ namespace GE.Survival.FireScene
                 SplitRound(p); return true;
             }
             var st = StemOf(p); float l = CutL(p, st), m = PosOf(st, l);
-            if (l == 0f || p.Kind == "log" || p.Kind == "twig" || p.Kind == "stick") { rig.Say(p.Kind == "trunk" ? "short enough: carry or burn it" : "it is ready to burn"); return true; }
+            if (l == 0f || p.Kind == "twig" || p.Kind == "stick") { rig.Say(p.Kind == "twig" || p.Kind == "stick" ? "too thin for the axe: burn it as it is" : "short enough: carry or burn it"); return true; }
             var axis = (p.B - p.A).normalized; SwingsCut++; Spit(p.A + axis * m + Vector3.up * p.R, 2); locked[p.Id] = l;
             if (Bump(p) < WoodCut.CutSwings(Cut, WoodCut.DiaCmAt(st, m) * 0.01f)) return true;
             CutOff(p, st, l); return true;
@@ -334,13 +334,20 @@ namespace GE.Survival.FireScene
             float stemTopCm = Mathf.Lerp(t.ButtCm, t.TopCm, stemLen / t.H);
             var a = t.At + t.FallDir * 0.15f; var b = a + t.FallDir * stemLen;
             float kg = WoodCut.FrustumKg(Cut, t.ButtCm, stemTopCm, stemLen), cm = WoodCut.EqCm(Cut, kg, stemLen);
-            var stem = rig.W.MakeOf(t.ButtCm >= Cut.oneSwingDiaM * 100f ? "trunk" : WoodFire.KindOf(cm), cm, stemLen, wet, a, b); rig.W.Pieces.Add(stem); rig.PlaceAt(stem, (a + b) * 0.5f, t.FallDir);
-            Stems[stem.Id] = new Stem { ButtCm = t.ButtCm, TopCm = stemTopCm, Len = stemLen }; LastStem = stem; if (GateTree == t) GateTree = null;
+            // CUT-2 (director 12-13: the thin snag's log could not be cut): a tree no thicker than topPoleDiaM has no stem part (StemLenM 0):
+            // no zero-length stem; the whole tree falls as its top pole, which keeps its taper and cuts into lengths
+            if (stemLen >= 0.3f)
+            {
+                var stem = rig.W.MakeOf(t.ButtCm >= Cut.oneSwingDiaM * 100f ? "trunk" : WoodFire.KindOf(cm), cm, stemLen, wet, a, b); rig.W.Pieces.Add(stem); rig.PlaceAt(stem, (a + b) * 0.5f, t.FallDir);
+                Stems[stem.Id] = new Stem { ButtCm = t.ButtCm, TopCm = stemTopCm, Len = stemLen }; LastStem = stem;
+            }
+            else { stemLen = 0f; stemTopCm = t.ButtCm; b = t.At + t.FallDir * 0.05f; }
+            if (GateTree == t) GateTree = null;
             float topLen = t.H - stemLen;
             if (topLen > 0.3f)
             {
                 float tk = WoodCut.FrustumKg(Cut, stemTopCm, t.TopCm, topLen), tc = WoodCut.EqCm(Cut, tk, topLen); var ta = b + t.FallDir * 0.1f;
-                var top = rig.W.MakeOf(WoodFire.KindOf(tc), tc, topLen, wet, ta, ta + t.FallDir * topLen); rig.W.Pieces.Add(top); rig.PlaceAt(top, ta + t.FallDir * topLen * 0.5f, t.FallDir);
+                var top = rig.W.MakeOf(WoodFire.KindOf(tc), tc, topLen, wet, ta, ta + t.FallDir * topLen); rig.W.Pieces.Add(top); rig.PlaceAt(top, ta + t.FallDir * topLen * 0.5f, t.FallDir); Stems[top.Id] = new Stem { ButtCm = stemTopCm, TopCm = t.TopCm, Len = topLen }; if (stemLen == 0f) LastStem = top;
             }
             // the dead lower branches snap off along the upper half, either side
             var cr = WoodCut.CrownOf(Cut, t.ButtCm * 0.01f); var side = Vector3.Cross(Vector3.up, t.FallDir);
@@ -497,7 +504,7 @@ namespace GE.Survival.FireScene
                     if (!WoodCut.CanSplit(Cut, p.Cm * 0.01f)) return;
                     LineOn(Get(), p, prog / (float)Mathf.Max(1, WoodCut.SplitSwings(Cut, p.Cm * 0.01f)), prog == 0); return;
                 }
-                if (p.Kind == "log" || p.Kind == "twig" || p.Kind == "stick") return;
+                if (p.Kind == "twig" || p.Kind == "stick") return;
                 var st = StemOf(p); float m = CutM(p, st, out bandNeeded); if (m <= 0f || st.Len <= Cut.roundM) { bandNeeded = false; return; }
                 var axis = (p.B - p.A).normalized; float d = WoodCut.DiaCmAt(st, m) * 0.01f;
                 var mk = Get(); bool need = bandNeeded; float rr = p.R; // the drawn radius (the lying stem is drawn as an even cylinder; Lead 12-13: the band hugs what he sees)
@@ -541,7 +548,7 @@ namespace GE.Survival.FireScene
         void LateUpdate()
         {
             if (!rig || axeHelpOn) return;
-            axeHelpOn = true; rig.SetExtraHelp("axe", AxeHelp);
+            axeHelpOn = true; rig.SetExtraHelp("axe", ToolBar.I ? AxeHelp.Replace("5 axe", "1 axe") : AxeHelp); if (ToolBar.I) rig.SetExtraHelp("tools", "1-7 the tool bar (axe shovel pick level matches kindling sticks)     V head light");
         }
         void OnGUI()
         {

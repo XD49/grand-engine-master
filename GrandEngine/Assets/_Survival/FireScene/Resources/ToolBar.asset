@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05ea83e6ed7d41bfaf930be3a0ce0b5d, type: 3}
+  m_Name: ToolBar
+  m_EditorClassIdentifier: GE.Survival.FireScene::GE.Survival.FireScene.ToolBarSettings
+  kindlingMax: 30
+  sticksMax: 15
+  showS: 2
+  fadeS: 0.6
+  slotPx: 54
+  gapPx: 6
+  bottomPx: 58
+  lampIntensity: 900
+  lampRange: 30
+  lampAngle: 46
+  lampInner: 0.2
+  lampCapE: 1.2
+  lampNearMin: 0.03
+  spillShare: 0.12
+  spillAngle: 70
+  spillRange: 12
+  lampColour: {r: 1, g: 0.95, b: 0.86, a: 1}
+  headUpM: 1.66
+  headForwardM: 0.38
+  yawMax: 60
+  pitchUpMax: 35
+  pitchDownMax: 35
+  farM: 26

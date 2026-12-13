@@ -2,6 +2,8 @@
     "name": "GE.Survival.FireScene.Editor",
     "rootNamespace": "GE.Survival.FireScene.EditorTools",
     "references": [
+        "GE.Survival.Weather",
+        "GE.Survival.WeatherLook",
         "GE.Survival.Core",
         "GE.Survival.Move",
         "GE.Survival.Dig",
@@ -12,6 +14,7 @@
         "GE.Survival.FireScene",
         "GE.Survival.Haul",
         "GE.Survival.Anim",
+        "GE.Survival.Hold",
         "Unity.InputSystem"
     ],
     "includePlatforms": [

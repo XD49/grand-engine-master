@@ -1,0 +1,16 @@
+{
+    "name": "GE.Survival.Weather",
+    "rootNamespace": "GE.Survival.Weather",
+    "references": [
+        "GE.Survival.Snow"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
