@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5087861b379e4ec88a498e1c2e2d9477, type: 3}
+  m_Name: Climate_Start
+  m_EditorClassIdentifier: 
+  dayHighC: -10
+  nightLowClearC: -26
+  cloudNightWarmC: 8
+  windMeanMs: 5
+  windRangeMs: {x: 3, y: 9}
+  gustMs: 2
+  gustPeriodS: 12
+  windTowardDeg: 90
+  veerDeg: {x: 30, y: 60}
+  quietMin: {x: 4, y: 12}
+  frontMin: {x: 8, y: 16}
+  firstQuietShare: 0.5
+  cloudLagMin: 2.5
+  snowCloud: 0.7
+  snowChance: 0.5
+  snowMaxCmH: 2
+  blizzardChance: 0.083333336
+  blizzardWindMs: 15
+  blizzardSnowCmH: 8
+  blizzardMin: {x: 6, y: 10}
+  fogClear: {x: 80, y: 650}
+  fogOvercast: {x: 11, y: 77}
+  fogSnow: {x: 6, y: 45}
+  fogBlizzard: {x: 1, y: 14}
+  flakesPerCmH: 300
+  blizzardFlakes: 3500
+  whiteQuiet: 1
+  fogQuiet: {x: 40, y: 200}
+  clearDayChance: 0
+  clearAfterBlizzardOnly: 1
+  notFirstDay: 1
+  dayMin: 30
