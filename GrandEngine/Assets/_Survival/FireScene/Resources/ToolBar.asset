@@ -28,6 +28,7 @@ MonoBehaviour:
   lampCapFromM: 6
   lampCapAimShare: 0.8
   spillShare: 0.3
+  spillIntensity: 16
   spillAngle: 80
   spillRange: 22
   lampColour: {r: 1, g: 0.95, b: 0.86, a: 1}

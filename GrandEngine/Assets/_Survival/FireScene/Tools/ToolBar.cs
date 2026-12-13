@@ -121,6 +121,7 @@ namespace GE.Survival.FireScene
         void Lamp()
         {
             var s = Settings; var v = one ? one.Valley : null; var cam = v && v.Camera ? v.Camera.Cam : null; var p = v && v.Player ? v.Player.transform : null;
+            GE.Survival.WeatherLook.SnowIntensity.LampBeam = LampOn && cam && p;
             if (!LampOn || !cam || !p) { if (lamp) lamp.enabled = false; if (spill) spill.enabled = false; return; }
             if (!lamp) lamp = MakeSpot("Head light"); if (!spill) spill = MakeSpot("Head light spill");
             var fwd = p.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 1e-4f ? fwd.normalized : Vector3.forward;
@@ -140,7 +141,7 @@ namespace GE.Survival.FireScene
                 if (FakeBounce.Hit(fT.position, d, s.lampRange, out var at)) near = Mathf.Min(near, Vector3.Distance(fT.position, at));
             near = Mathf.Max(near, Mathf.Max(s.lampCapFromM, s.lampCapAimShare * Vector3.Distance(head, aimAt))); float cap = Mathf.Clamp(s.lampCapE * near * near / Mathf.Max(1f, s.lampIntensity), s.lampNearMin, 1f); // the light on the nearest snow in the cone stays at lampCapE (the look test torch's 1.2)
             lamp.enabled = true; lamp.color = s.lampColour; lamp.range = s.lampRange; lamp.spotAngle = s.lampAngle; lamp.innerSpotAngle = s.lampAngle * s.lampInner; lamp.intensity = s.lampIntensity * cap;
-            spill.enabled = true; spill.color = s.lampColour; spill.range = s.spillRange; spill.spotAngle = s.spillAngle; spill.innerSpotAngle = s.spillAngle * 0.3f; spill.intensity = s.lampIntensity * s.spillShare * cap;
+            spill.enabled = true; spill.color = s.lampColour; spill.range = s.spillRange; spill.spotAngle = s.spillAngle; spill.innerSpotAngle = s.spillAngle * 0.3f; spill.intensity = s.spillIntensity > 0f ? s.spillIntensity : s.lampIntensity * s.spillShare * cap; // the fill is not capped (Lead 12-13): the core is
         }
 
         Light MakeSpot(string name)

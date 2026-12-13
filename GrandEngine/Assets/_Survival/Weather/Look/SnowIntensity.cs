@@ -24,6 +24,7 @@ namespace GE.Survival.WeatherLook
         public static float ForceFallCmH = -1f;
         // the look test (L) draws its own streaks and grade while on: the ladder goes quiet (no double snow, no fog fight)
         public static bool YieldToLookTest;
+        public static bool LampBeam; // the head light is on (ToolBar): under the look test the ladder snow stays, drawn by the lights alone (no sky term)
         // the cost table's switches
         public bool StreaksOn = true, NearOn = true, BlowOn = true, FogOn = true;
         public float Value { get; private set; }
@@ -75,7 +76,8 @@ namespace GE.Survival.WeatherLook
             Value = !started ? Raw : Mathf.Lerp(Value, Raw, s.easeS > 0f ? 1f - Mathf.Exp(-dt / s.easeS) : 1f); started = true;
             float v = Value;
             NightHaze(s, cam, v);
-            if (YieldToLookTest) { Quiet(); return; }
+            bool beamOnly = YieldToLookTest && LampBeam; // the look test's night with the lamp on: ladder flakes show only where a light falls
+            if (YieldToLookTest && !beamOnly) { Quiet(); return; }
 
             // (d) gusts: a slow pulse, sharpened, scaled by the intensity
             float gn = Mathf.PerlinNoise(t / Mathf.Max(0.2f, s.gustPeriodS), 0.17f) * 2f - 1f; gn = Mathf.Sign(gn) * Mathf.Pow(Mathf.Abs(gn), 0.7f);
@@ -86,15 +88,16 @@ namespace GE.Survival.WeatherLook
 
             // (a) the scene's big flakes: hidden (the sim's snowfall number and SnowRig's code stay)
             if (!flakesR) { var fl = rig.Snow.transform.Find("Falling snow"); if (!fl) foreach (var ps in rig.Snow.GetComponentsInChildren<ParticleSystem>(true)) if (ps.name == "Falling snow") { fl = ps.transform; break; } flakesR = fl ? fl.GetComponent<Renderer>() : null; }
-            if (flakesR && s.hideSceneFlakes) { flakesR.enabled = false; hid = true; }
+            if (flakesR && s.hideSceneFlakes && !beamOnly) { flakesR.enabled = false; hid = true; }
+            else if (beamOnly && flakesR && hid) { flakesR.enabled = true; hid = false; } // the look test decides the scene's flakes
             float dk = day ? day.Day : 0f; bool lit = true;
             // the white veil (the director 12-13): the mass of flakes washes the distance toward the flake colour, stronger up the ladder
-            if (s.veilWhite > 0f && dk > 0f)
+            if (s.veilWhite > 0f && dk > 0f && !beamOnly)
             {
                 var fc = FlakeColour(s, dk); var fog = Color.Lerp(RenderSettings.fogColor, fc, s.veilWhite * v * dk); fog.a = 1f;
                 RenderSettings.fogColor = fog; if (cam.clearFlags == CameraClearFlags.SolidColor) cam.backgroundColor = fog;
             }
-            var look = SkyLook(s, dk);
+            var look = SkyLook(s, dk); if (beamOnly) look.Sky = 0f; // lit by the lamp (and the fire) only: dark air elsewhere keeps the approved night
 
             // (b) the streaks: the Cold1 look at 0, growing
             if (!dot) dot = SnowStreaks.MakeDot();
@@ -158,7 +161,7 @@ namespace GE.Survival.WeatherLook
             Blow(s, cam, dir, gWind, dt, countMul, look);
 
             // (f) the view distance from the intensity, while no sim drives the scene
-            if (FogOn && WeatherSim.Live == null)
+            if (FogOn && WeatherSim.Live == null && !beamOnly)
             {
                 float d = day ? day.Day : Mathf.Clamp01(rig.Clock != null ? rig.Clock.Light : 0f);
                 float camD = Vector3.Distance(cam.transform.position, rig.Valley.Player.transform.position);
