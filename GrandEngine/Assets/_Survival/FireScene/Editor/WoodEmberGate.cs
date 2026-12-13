@@ -10,7 +10,8 @@ namespace GE.Survival.FireScene.EditorTools
     // steady 10 m/s wind (throw power P = kW x 3, over the 200 threshold at about 67 kW). Loose dry branches lie pointing at the fire,
     // each moved until its measured gap to the nearest pile wood is 1.2, 1.5 or 1.9 m: downwind, upwind and both crosswind sides
     // (12 pieces), plus two INFO pieces downwind at 2.2 and 3 m (beyond heat reach, reachM = 2 m: they never light). 5 game minutes.
-    // Checks: the fire is over the threshold for at least 30 s; all three downwind branches light; no upwind and no crosswind branch lights.
+    // Checks: the fire is over the threshold for at least 30 s; the nearest downwind branch lights (B, Lead 12-13; the far two are INFO); no upwind
+    // and no crosswind branch lights.
     // Every check counts reached / NOT reached; FAIL or NOT reached exits 1. Stills top-down at 0, 1, 2.5, 5 min.
     // Windowed: -executeMethod GE.Survival.FireScene.EditorTools.WoodFireGate.RunEmbersAndQuit (stills to ../reports/playtest/2026-12-12_firewood/13j_*)
     public static partial class WoodFireGate
@@ -33,17 +34,19 @@ namespace GE.Survival.FireScene.EditorTools
             float edge = 0f; foreach (var p in pile) foreach (var e in new[] { p.A, p.B }) edge = Mathf.Max(edge, Vector2.Distance(Xz(e), Xz(at)) + p.R);
             var sides = new (string name, Vector3 dir)[] { ("down", tw), ("up", -tw), ("cross_left", sd), ("cross_right", -sd) };
             var loose = new List<(string name, float gap, WoodPiece p)>();
-            var jobs13j = new List<(string name, Vector3 dir, float gap)>();
-            foreach (var (name, dir) in sides) foreach (var g in gaps) jobs13j.Add((name, dir, g));
-            foreach (var g in infoGaps) jobs13j.Add(("info_down", tw, g));
+            // the INFO pieces lie 1 m beside the downwind line, left and right (Lead 12-13: on the line they lay a few cm from the 1.5 m
+            // branch's far end, so they caught from it, not from the fire); still well inside the 30 deg cone
+            var jobs13j = new List<(string name, Vector3 dir, float gap, float side)>();
+            foreach (var (name, dir) in sides) foreach (var g in gaps) jobs13j.Add((name, dir, g, 0f));
+            for (int k = 0; k < infoGaps.Length; k++) jobs13j.Add(("info_down", tw, infoGaps[k], k % 2 == 0 ? 1f : -1f));
             float len = 1f; foreach (var k in WoodFire.Kinds) if (k.kind == "branch") len = k.len;
-            foreach (var (name, dir, g) in jobs13j)
+            foreach (var (name, dir, g, side) in jobs13j)
             {
                 var p = r.W.Make("branch", 0.1f, at, at + dir * len); r.W.Pieces.Add(p); float off = edge + g + p.R + len * 0.5f;
                 // place, measure the real gap to the nearest pile wood, move by the miss; a few rounds
                 for (int k = 0; k < 6; k++)
                 {
-                    var mid = at + dir * off; mid.y = O.Snow.Field.Data.SurfaceHeight(mid.x, mid.z); r.PlaceAt(p, mid, dir);
+                    var mid = at + dir * off + sd * side; mid.y = O.Snow.Field.Data.SurfaceHeight(mid.x, mid.z); r.PlaceAt(p, mid, dir);
                     float miss = GapToPile(pile, p) - g; if (Mathf.Abs(miss) < 0.02f) break; off -= miss;
                 }
                 loose.Add((name, g, p));
@@ -74,7 +77,10 @@ namespace GE.Survival.FireScene.EditorTools
             bool Lit(string n, float g) { foreach (var x in loose) if (x.name == n && Mathf.Approximately(x.gap, g)) return lit.ContainsKey(x.p); return false; }
             int upLit = 0, crossLit = 0, downLit = 0; foreach (var x in loose) if (lit.ContainsKey(x.p)) { if (x.name == "up") upLit++; else if (x.name == "down") downLit++; else if (x.name != "info_down") crossLit++; }
             Check(overS >= 30f, $"the fire is over the throw threshold for at least 30 s ({overS:0} s, highest P {maxP:0})");
-            Check(downLit == 3, $"all three downwind branches light ({downLit} of 3: 1.2 m {(Lit("down", 1.2f) ? "lit" : "not lit")}, 1.5 m {(Lit("down", 1.5f) ? "lit" : "not lit")}, 1.9 m {(Lit("down", 1.9f) ? "lit" : "not lit")})");
+            // B (Lead 12-13): the gate checks what the rule does: thrown embers only let wood catch; the fire's own heat lights it, so the
+            // nearest downwind branch lights and the far ones are INFO (igniting embers from a really big fire are a later director job)
+            Check(Lit("down", 1.2f), $"the nearest downwind branch (1.2 m) lights ({(Lit("down", 1.2f) ? "lit" : "not lit")})");
+            Log($"INFO farther downwind ({downLit} of 3 lit): 1.5 m {(Lit("down", 1.5f) ? "LIT" : "not lit")}, 1.9 m {(Lit("down", 1.9f) ? "LIT" : "not lit")}");
             Log($"INFO beyond heat reach (reachM {r.W.Set.reachM:0.0} m), never lights: 2.2 m {(Lit("info_down", 2.2f) ? "LIT" : "not lit")}, 3 m {(Lit("info_down", 3f) ? "LIT" : "not lit")}");
             Check(upLit == 0, $"no upwind branch lights ({upLit} of 3 lit)");
             Check(crossLit == 0, $"no crosswind branch lights ({crossLit} of 6 lit)");
