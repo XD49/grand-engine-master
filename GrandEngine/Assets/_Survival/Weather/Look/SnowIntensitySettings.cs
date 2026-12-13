@@ -42,7 +42,10 @@ namespace GE.Survival.WeatherLook
         [Tooltip("LOOK-D (Lead 12-13: snow always falls, seen at every step by day): the smallest a streak draws, share of the screen, by day / by night. Day 8-16 mm streaks drew under 2 px and vanished; night stays small (the lights show them)")] public Vector2 minScreenDayNight = new Vector2(0.003f, 0.0028f);
         [Header("LOOK-D streak fix (the director 12-13, a real blizzard photo): a flake is as bright as the lit snow on the ground")]
         [Tooltip("Snow albedo: a flake = this x (ambient + sun on flat ground), never darker than the air")] [Range(0f, 1f)] public float snowAlbedo = 0.9f;
+        [Tooltip("By day the lit ground snow measured 1.2x the air on screen (0.72 vs 0.60, grey 0.5): a flake is never under the air x this")] [Range(1f, 1.6f)] public float flakeOverAir = 1.25f;
         [Tooltip("The sky term's opacity")] [Range(0f, 1f)] public float skyAlpha = 0.85f;
+        [Tooltip("Flakes seen above the horizon are backlit: this much darker than the lit-snow colour (Lead 12-13: 6-10 %), 0 at and under the horizon")] [Range(0f, 0.3f)] public float skyBacklit = 0.08f;
+        [Tooltip("By day, near streaks a second at any intensity in the camera-to-body space, so some always cross the body (few, small)")] public float nearDayRate = 900f;
         [Tooltip("The mass of flakes veils the distance white: the air goes this share toward the flake colour at intensity 1 (by day; 0 at the bottom)")] [Range(0f, 1f)] public float veilWhite = 0.45f;
         [Header("Near soft flakes (out of focus, the director 12-13)")]
         [Tooltip("A second at intensity 0 and 1")] public Vector2 softRate = new Vector2(40f, 500f);

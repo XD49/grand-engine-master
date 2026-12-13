@@ -38,7 +38,10 @@ MonoBehaviour:
   dayAlpha: 0.9
   minScreenDayNight: {x: 0.003, y: 0.0028}
   snowAlbedo: 0.9
+  flakeOverAir: 1.25
   skyAlpha: 0.85
+  skyBacklit: 0.08
+  nearDayRate: 900
   veilWhite: 0.45
   softRate: {x: 40, y: 500}
   softSize: {x: 0.025, y: 0.05}

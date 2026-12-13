@@ -22,6 +22,7 @@ namespace GE.Survival.FireScene
         [Tooltip("The most light the nearest snow in the cone gets (intensity / distance squared): 0.5: 1.2 still blew the pool white (Lead 12-13); 103 of 900 at ~2.7 m burnt it")] public float lampCapE = 0.6f;
         [Range(0f, 1f)] public float lampNearMin = 0.001f;
         [Tooltip("The cap counts nothing nearer than this, m: the ground just ahead set it and left the beam at 2 of 900 under the approved night")] public float lampCapFromM = 5f;
+        [Tooltip("... nor nearer than this share of the aim distance (aimed 8 m out, the pool there is what is capped)")] [Range(0f, 1f)] public float lampCapAimShare = 0.8f;
         [Tooltip("The wide faint spill around the beam, its share of the beam's light")] [Range(0f, 1f)] public float spillShare = 0.12f;
         public float spillAngle = 70f, spillRange = 12f; // 110 lit the hood and the pack from the head (a white blob looking down)
         public Color lampColour = new Color(1f, 0.95f, 0.86f);

@@ -90,7 +90,7 @@ namespace GE.Survival.WeatherLook
             // the white veil (the director 12-13): the mass of flakes washes the distance toward the flake colour, stronger up the ladder
             if (s.veilWhite > 0f && dk > 0f)
             {
-                var fc = FlakeColour(s); var fog = Color.Lerp(RenderSettings.fogColor, fc, s.veilWhite * v * dk); fog.a = 1f;
+                var fc = FlakeColour(s, dk); var fog = Color.Lerp(RenderSettings.fogColor, fc, s.veilWhite * v * dk); fog.a = 1f;
                 RenderSettings.fogColor = fog; if (cam.clearFlags == CameraClearFlags.SolidColor) cam.backgroundColor = fog;
             }
             var look = SkyLook(s, dk);
@@ -118,7 +118,7 @@ namespace GE.Survival.WeatherLook
             // (c) the near layer: the same streaks, nearer and faster
             if (!near) near = SnowStreaks.Make(transform, "Near streaks (snow ladder)", 8000, new Vector2(0.5f, 0.9f), s.nearSize, s.streakAlpha, s.nearBox, s.streakStretchHigh, s.nearMaxScreen, dot); if (!near.Ps.isPlaying) near.Ps.Play();
             float nk = NearOn ? Mathf.Pow(Mathf.InverseLerp(s.nearFrom, 1f, v), 1.5f) * (s.nearFrom >= 1f ? 0f : 1f) : 0f;
-            float nDark = NearOn ? s.nearDarkRate * (1f - dk) : 0f; // LOOK-D: snow close by for the lights to show, at night
+            float nDark = NearOn ? s.nearDarkRate * (1f - dk) + s.nearDayRate * dk : 0f; // + by day: some always cross the body // LOOK-D: snow close by for the lights to show, at night
             {
                 var ps = near.Ps; var em = ps.emission; em.rateOverTime = w.Flakes > 0f || fall > 0f ? (s.nearHigh * nk + nDark) * countMul : 0f;
                 var m = ps.main; m.startSize = new ParticleSystem.MinMaxCurve(s.nearSize.x, s.nearSize.y);
@@ -170,18 +170,18 @@ namespace GE.Survival.WeatherLook
         }
 
         // LOOK-D (the director 12-13): a flake is the lit ground snow's colour: albedo x (ambient + the sun on flat ground), never under the air
-        public static Color FlakeColour(SnowIntensitySettings s)
+        public static Color FlakeColour(SnowIntensitySettings s, float dk)
         {
             var sun = RenderSettings.sun; Color l = RenderSettings.ambientLight;
             if (sun && sun.isActiveAndEnabled) l += sun.color * sun.intensity * Mathf.Max(0f, Vector3.Dot(-sun.transform.forward, Vector3.up));
-            var c = l * s.snowAlbedo; var a = RenderSettings.fogColor;
+            var c = l * s.snowAlbedo; var a = RenderSettings.fogColor * Mathf.Lerp(1f, s.flakeOverAir, dk);
             return new Color(Mathf.Min(1f, Mathf.Max(c.r, a.r)), Mathf.Min(1f, Mathf.Max(c.g, a.g)), Mathf.Min(1f, Mathf.Max(c.b, a.b)), 1f);
         }
         public static float AirLuma => RenderSettings.fogColor.r * 0.2126f + RenderSettings.fogColor.g * 0.7152f + RenderSettings.fogColor.b * 0.0722f;
         public static SnowStreaks.Look SkyLook(SnowIntensitySettings s, float dk)
         {
             return new SnowStreaks.Look {
-                Sky = s.skyAlpha, SkyShade = 1f, SkyColor = FlakeColour(s),
+                Sky = s.skyAlpha, SkyShade = 1f, SkyColor = FlakeColour(s, dk), Backlit = s.skyBacklit,
                 Hard = Mathf.Lerp(s.hardDayNight.y, s.hardDayNight.x, dk), LitK = s.litK, LitMax = s.litMax, NearFade = s.nearFadeM };
         }
 
