@@ -164,6 +164,8 @@ namespace GE.Survival.Fire
 
     public sealed class WoodFire
     {
+        // NIGHT1-FIX-2 (Lead 12-14): on, wood in the hands or dragged never catches (the fire stays in the camp); the scene sets it
+        [System.NonSerialized] public bool HeldNeverCatch;
         public readonly WoodFireSettings Set;
         public readonly List<WoodPiece> Pieces = new List<WoodPiece>();
         public readonly List<WoodGroup> Groups = new List<WoodGroup>();
@@ -223,7 +225,7 @@ namespace GE.Survival.Fire
         public enum LightResult { Lit, TooThick, TooWet, Nothing }
         public LightResult Light(WoodPiece p, Vector3 near, bool match)
         {
-            if (p == null) return LightResult.Nothing;
+            if (p == null || (HeldNeverCatch && (p.Held || p.Carried))) return LightResult.Nothing;
             if (match && p.Cm > Set.tinderCm) return LightResult.TooThick;
             int bi = 0; float bd = 1e9f; for (int i = 0; i < p.S.Length; i++) { float d = (p.S[i].At - near).sqrMagnitude; if (p.S[i].S != SegState.Ash && d < bd) { bd = d; bi = i; } }
             var s = p.S[bi]; if (s.Wet >= Set.smotherWet * 0.5f) return LightResult.TooWet;
@@ -298,6 +300,7 @@ namespace GE.Survival.Fire
             float snowM2 = Mathf.Max(0f, fallCmH) / 3600f * s.snowWet * (Snow != null ? s.burnSpeed : 1f); pk = -1;
             foreach (var p in Pieces)
             {
+                bool noCatch = HeldNeverCatch && (p.Held || p.Carried);
                 float wMs = pw[++pk], coolW = s.coolKw * (1f + s.windCool * Mathf.Min(wMs, s.windCoolMaxMs)), keepW = 1f + s.windKeep * wMs;
                 float life = LifeS(p.Cm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.Cm) * keepW;
                 float side = p.Cm / 100f * p.Len / p.S.Length, snowKgS0 = p.Held ? 0f : snowM2 * side;
@@ -351,7 +354,7 @@ namespace GE.Survival.Fire
                             else g.SnowKg = Mathf.Min(g.SnowKg + snowKgS * dt, s.snowCapKgM2 * side);
                             g.Heat = Mathf.Max(0f, g.Heat + (g.Q - cool * g.Heat) * dt / cap);
                             if (!g.CanCatch) g.Heat = Mathf.Min(g.Heat, s.noContactHeatMax); // FOREST step 6: heat alone, under the threshold, never lights it
-                            if (g.Heat >= 1f && g.Wet < s.smotherWet && !smothered) { g.S = SegState.Burning; g.Heat = 1f; g.Charred = true; }
+                            if (g.Heat >= 1f && g.Wet < s.smotherWet && !smothered && !noCatch) { g.S = SegState.Burning; g.Heat = 1f; g.Charred = true; }
                             break;
                         case SegState.Burning:
                             g.Heat = 1f;
