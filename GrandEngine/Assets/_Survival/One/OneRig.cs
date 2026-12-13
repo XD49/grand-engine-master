@@ -35,7 +35,8 @@ namespace GE.Survival.One
         public MoveRig Move => move;
         public Dig2Rig Dig => dig;
         public SnowRig Snow => snow;
-        [System.NonSerialized] public float AirShiftC; // HARD-1: a scene's colder (or warmer) air on top of the clock's, deg C (Night1)
+        [System.NonSerialized] public float AirShiftC;
+        bool sunKept; Quaternion keptSun; // HARD-1: a scene's colder (or warmer) air on top of the clock's, deg C (Night1)
         public bool InputOn = true;      // the play check turns the keys off
         public bool ShowHelp = true;
         [Tooltip("NIGHT-1 play (Lead 12-13): the weather keys (5-8) and the wind keys ([ ]) need Alt held, so 5 only picks the axe")] public bool DebugKeysNeedAlt;
@@ -95,7 +96,10 @@ namespace GE.Survival.One
             var amb = Color.Lerp(dl.nightAir * dl.nightAmbient * dark, dl.dayAir * dl.dayAmbient, d);
             var sunCol = Color.Lerp(dl.nightSunColor, dl.daySunColor, d); float sunI = Mathf.Lerp(dl.nightSun * dark, dl.daySun, d);
             float shadow = Mathf.Lerp(dl.nightShadow, dl.dayShadow, d);
-            Quaternion sunRot = look.Sun ? look.Sun.transform.rotation : Quaternion.identity;   // the valley look's fixed sun
+            // the valley look's sun, taken once: Move's review light (on from the start) turns the look's sun with the camera, so
+            // reading it each frame made the dusk shadows turn with the view (HARD-1 C11)
+            if (!sunKept && look.Sun) { keptSun = look.Sun.transform.rotation; sunKept = true; }
+            Quaternion sunRot = sunKept ? keptSun : Quaternion.identity;
             float c = Mathf.Clamp01(clear); Color fog = air;
             if (c > 0.001f)
             {

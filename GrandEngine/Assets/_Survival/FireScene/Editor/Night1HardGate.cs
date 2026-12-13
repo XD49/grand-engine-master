@@ -38,6 +38,8 @@ namespace GE.Survival.FireScene.EditorTools
         static IEnumerator Fresh(NightScene ns)
         {
             var bed = ns.EmberBed; O.StartOver(); while (ns.EmberBed == bed || ns.EmberBed == null) yield return null; yield return Frames(10);
+            var cb = R.GetComponent<ColdBody>(); float end = Time.realtimeSinceStartup + 20f; while (cb.Dying && Time.realtimeSinceStartup < end) yield return null;
+            if (cb.Dying) Log("STUCK still dying after the fresh start");
         }
 
         static IEnumerator Hard()
@@ -144,6 +146,8 @@ namespace GE.Survival.FireScene.EditorTools
             while (Flat(goal - w.transform.position).magnitude > 0.6f && Time.time < pe) { var d = Flat(goal - w.transform.position); w.Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; w.Move = new Vector2(0f, 1f); cb.Warmth = 100f; yield return null; }
             w.Move = Vector2.zero;
             int prints = cm ? cm.Prints - p0 : -1;
+            var br = cm && cm.Rig ? cm.Rig.Body : null; var me2 = w.transform.position;
+            Log($"PRINTS why: foot prints on {(cm ? cm.FootPrints : false)}, plant calls {(cm ? cm.PlantCalls : -1)}, last {(cm ? cm.LastWhy : "-")}; body {(br ? "yes" : "no")}, layers.snow {(br ? br.Settings.layers.snow : false)}, pressPrints {(br ? br.Settings.snow.pressPrints : false)}, sink here {(br ? br.SnowSink(me2.x, me2.z) : -1f):0.000} m, core firm {(br ? br.CoreFirm : false)}");
             Log($"PRINTS 12 m walk: {prints} prints pressed (about 2 per 1.4 m stride expected: ~17), fine points {(sp ? sp.PressedPoints - pressed0 : -1)}; trench off {(o.Move.PlayerBody && o.Move.PlayerBody.FootPrintsOnly)}");
             HCheck("feet press their own prints (10 or more on 12 m)", prints >= 10);
             yield return Stand(a - side * 6f + up * 2.5f, -up, 40f); yield return Shot("hard_05_prints");

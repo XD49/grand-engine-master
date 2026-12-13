@@ -87,7 +87,7 @@ MonoBehaviour:
     healthBackFromW: 50
     workDrainX: 0.5
     rewarmPerS: 6
-    fullRewarmC: 35
+    fullRewarmC: 14
     insulation: 1
     carriedHeatC: 0
     firstFrostAt: 83

@@ -23,6 +23,7 @@ namespace GE.Survival.FireScene
         [Tooltip("The print reaches behind the ankle (heel) / past the ball (toes), share of ankle-to-ball; its half width, share")] public float heelShare = 0.45f, tipShare = 0.55f, widthShare = 0.42f;
         [Tooltip("Running: the print this much longer (the foot skids in)")] public float runLonger = 1.3f;
         public int Prints { get; private set; }
+        public int PlantCalls { get; private set; } public string LastWhy { get; private set; } = "-";
         System.Action<Vector3, Vector3> printPress;
         OneRig one;
 
@@ -38,13 +39,14 @@ namespace GE.Survival.FireScene
         // a foot lands (BodyRig.OnPlant, only in snow deeper than 2 cm): its print, down to where the sole stands
         void PressFoot(Vector3 ankle, Vector3 toe)
         {
-            var mv = one ? one.Move : null; var sp = mv ? mv.Prints : null; if (!sp || sp.Data == null || !Rig.Body) return;
+            PlantCalls++; var mv = one ? one.Move : null; var sp = mv ? mv.Prints : null; if (!sp || sp.Data == null || !Rig.Body) { LastWhy = "no fine layer"; return; }
             var along = toe - ankle; along.y = 0f; float len = along.magnitude;
             if (len < 0.03f) { along = one.Valley.Player.transform.forward; along.y = 0f; along.Normalize(); len = 0.12f; } else along /= len;
             bool run = mv.PlayerBody && mv.PlayerBody.Sprinting;
             var heel = ankle - along * len * heelShare; var tip = toe + along * len * tipShare * (run ? runLonger : 1f);
             var centre = (heel + tip) * 0.5f; var h = tip - heel; h.y = 0f;
-            if (sp.PressSole(centre, along, h.magnitude * 0.5f, len * widthShare, Rig.Body.SoleY(centre.x, centre.z)) > 0) Prints++;
+            float sole = Rig.Body.SoleY(centre.x, centre.z);
+            if (sp.PressSole(centre, along, h.magnitude * 0.5f, len * widthShare, sole) > 0) Prints++; else LastWhy = $"nothing pressed (sole {sole - sp.Data.SurfaceHeight(centre.x, centre.z):+0.00;-0.00} m under the surface)";
         }
         bool toolsHidden; Renderer[] toolBits; float toolsNextLook;
         static Renderer[] FindTools()
