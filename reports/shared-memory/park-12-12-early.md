@@ -338,3 +338,13 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 3 chat CLEARED (hand-over coder3-handover-blocks-B-D.md; Remote Control left off).
 - Open: wake rule is the Lead's (start state after death), director has not confirmed; known faults told to him (melt pits read as dark hexagons on the 0.5 m grid, set-down "Held" up to 8 s, old help block in one harness, pile -3 kg overnight); PC1 quick load asked by the Lead directly (PC1 refuses relayed requests), no answer yet; trunk still addc3854, push command goes to the DIRECTOR after PC1 READY and his play.
 - Next: wait for his play notes; work from them.
+
+## State Mon 14 Dec ~00:15 (newest): director playing 8c5d4fd0 on the laptop
+- Build: `origin/survival/night1` = **8c5d4fd0** = e19305f1 + COLD-ZERO-1 (b4da86de) + flat air (8900995d) + HANDS-2 pole drag. PC1 READY on it (Night1 open). Trunk still addc3854; only the director can push the trunk.
+- Director's play 1 notes -> [[cold-zero-rule]]: bar moves only by the feels-like number, 0 = base, k 0.104 (2 min at -8); starter area flat air -7.6 day / -17.6 night; mild wind 2.1 m/s; near streaks off; fog held.
+- HANDS-2: drag if longer than 2.5 m (`ArmfulSettings.dragFromLenM`) or heavier than 25 kg; walk x0.84 for the 21 kg pole.
+- Live fields for him: `Assets/_Survival/FireScene/Settings/NightSettings.asset` mild.dayAirC, mild.nightAirC, mild.windMs, cold.zeroK (live); emberKgShare, emberHeat (restart with R).
+- Only quick checks were run (compile, 26 cold tests, 60 s play, one drag try). NO gate chain on 8c5d4fd0.
+- Owed while he is at work Mon: full chain on 8c5d4fd0; hard gate HUD-check timeout; gate1 time rows; bots + hands gate pick by kg only (long piece now drags); snow groove behind the pole missing (snow-prints component not found); player start spot reads -14 (windier than camp -8); start fire weak (his to judge).
+- Director was angry about waiting all Sunday -> [[fast-iteration-when-he-is-free]], and check sized to the change in [[proper-before-director-plays]]. He works Mon 14 Dec; ask when he is next free and have the build ready BEFORE.
+- Coder 4 = local_e2f477c5 (worktree GE-merge-12-13). Coder 3 chat cleared, Remote Control off. MEMORY.md is over its size limit: trim.
