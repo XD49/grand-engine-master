@@ -69,12 +69,13 @@ namespace GE.Survival.WeatherLook
             if (!rig) rig = GetComponent<OneRig>(); if (!day) day = GetComponent<DayLook>();
             var s = Settings; if (!s || !rig || !rig.Snow || rig.Snow.Weather == null || rig.Valley == null || !rig.Valley.Ready) return;
             var cam = rig.Valley.Camera ? rig.Valley.Camera.Cam : null; if (!cam) return;
-            if (YieldToLookTest) { Quiet(); return; }
             var w = rig.Snow.Weather; float dt = Time.deltaTime, t = Time.time;
             float fall = ForceFallCmH >= 0f ? ForceFallCmH : w.FallCmPerHour, wind = w.WindMs;
             Raw = IntensityOf(s, fall, wind);
             Value = !started ? Raw : Mathf.Lerp(Value, Raw, s.easeS > 0f ? 1f - Mathf.Exp(-dt / s.easeS) : 1f); started = true;
             float v = Value;
+            NightHaze(s, cam, v);
+            if (YieldToLookTest) { Quiet(); return; }
 
             // (d) gusts: a slow pulse, sharpened, scaled by the intensity
             float gn = Mathf.PerlinNoise(t / Mathf.Max(0.2f, s.gustPeriodS), 0.17f) * 2f - 1f; gn = Mathf.Sign(gn) * Mathf.Pow(Mathf.Abs(gn), 0.7f);
@@ -167,21 +168,58 @@ namespace GE.Survival.WeatherLook
                 cam.farClipPlane = Mathf.Max(FogEnd + 5f, 30f);
             }
             else FogEnd = RenderSettings.fogEndDistance;
+            // fog on the body (the director 12-13): by day the linear fog already holds bodyFog at the camera-to-body distance (the end, the far sight, unchanged)
+            if (RenderSettings.fogMode == FogMode.Linear && dk > 0f && (s.bodyFog.x > 0f || s.bodyFog.y > 0f))
+            {
+                float camB = Vector3.Distance(cam.transform.position, rig.Valley.Player.transform.position), end = RenderSettings.fogEndDistance;
+                float b = Mathf.Clamp(Mathf.Lerp(s.bodyFog.x, s.bodyFog.y, v), 0f, 0.9f), want = end - (end - camB) / (1f - b);
+                RenderSettings.fogStartDistance = Mathf.Lerp(RenderSettings.fogStartDistance, Mathf.Min(RenderSettings.fogStartDistance, want), dk);
+            }
         }
 
         // LOOK-D (the director 12-13): a flake is the lit ground snow's colour: albedo x (ambient + the sun on flat ground), never under the air
-        public static Color FlakeColour(SnowIntensitySettings s, float dk)
+        // BODY FOG at night (the director 12-13): exp2 cannot hold a near base, so a flat veil of the fog colour tops it up to bodyFogNight at the body
+        MeshRenderer haze; Material hazeMat; public float HazeAlpha { get; private set; }
+        void NightHaze(SnowIntensitySettings s, Camera cam, float v)
+        {
+            float dk = day ? day.Day : 0f, nightW = 1f - dk; float a = 0f;
+            if (nightW > 0f && RenderSettings.fog && RenderSettings.fogMode != FogMode.Linear && (s.bodyFogNight.x > 0f || s.bodyFogNight.y > 0f))
+            {
+                float camB = Vector3.Distance(cam.transform.position, rig.Valley.Player.transform.position), dd = RenderSettings.fogDensity * camB;
+                float have = RenderSettings.fogMode == FogMode.ExponentialSquared ? 1f - Mathf.Exp(-dd * dd) : 1f - Mathf.Exp(-dd);
+                float b = Mathf.Lerp(s.bodyFogNight.x, s.bodyFogNight.y, v); a = Mathf.Clamp01((b - have) / Mathf.Max(0.01f, 1f - have)) * nightW;
+            }
+            HazeAlpha = a;
+            if (a <= 0f) { if (haze) haze.enabled = false; return; }
+            if (!haze)
+            {
+                var sh = Shader.Find("GE/Survival/NearHaze"); if (!sh) return;
+                hazeMat = new Material(sh) { name = "Near haze (body fog)" };
+                var go = new GameObject("Near haze (body fog)"); go.transform.SetParent(cam.transform, false); go.transform.localPosition = Vector3.forward * (cam.nearClipPlane + 0.05f);
+                var m = new Mesh { name = "Haze quad" }; m.vertices = new[] { new Vector3(-1, -1), new Vector3(1, -1), new Vector3(1, 1), new Vector3(-1, 1) }; m.triangles = new[] { 0, 2, 1, 0, 3, 2 }; m.bounds = new Bounds(Vector3.zero, Vector3.one * 1e5f);
+                go.AddComponent<MeshFilter>().sharedMesh = m; haze = go.AddComponent<MeshRenderer>(); haze.sharedMaterial = hazeMat;
+                haze.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; haze.receiveShadows = false;
+            }
+            var c = RenderSettings.fogColor; c.a = a; hazeMat.SetColor("_Color", c); haze.enabled = true;
+        }
+        public static float Luma(Color c) => c.r * 0.2126f + c.g * 0.7152f + c.b * 0.0722f;
+        public static Color GroundSnow(SnowIntensitySettings s)
         {
             var sun = RenderSettings.sun; Color l = RenderSettings.ambientLight;
             if (sun && sun.isActiveAndEnabled) l += sun.color * sun.intensity * Mathf.Max(0f, Vector3.Dot(-sun.transform.forward, Vector3.up));
-            var c = l * s.snowAlbedo; var a = RenderSettings.fogColor * Mathf.Lerp(1f, s.flakeOverAir, dk);
-            return new Color(Mathf.Min(1f, Mathf.Max(c.r, a.r)), Mathf.Min(1f, Mathf.Max(c.g, a.g)), Mathf.Min(1f, Mathf.Max(c.b, a.b)), 1f);
+            return l * s.snowAlbedo;
+        }
+        public static Color FlakeColour(SnowIntensitySettings s, float dk)
+        {
+            var c = GroundSnow(s); // a flake in the air is lit from all sides (sky dome + snow bounce), the ground from above only
+            var a = RenderSettings.fogColor * Mathf.Lerp(1f, s.flakeOverGround, dk); // by day over the air: the computed lit ground (0.51) sits under the air (0.70), so the air is the base
+            return new Color(Mathf.Min(1.5f, Mathf.Max(c.r, a.r)), Mathf.Min(1.5f, Mathf.Max(c.g, a.g)), Mathf.Min(1.5f, Mathf.Max(c.b, a.b)), 1f);
         }
         public static float AirLuma => RenderSettings.fogColor.r * 0.2126f + RenderSettings.fogColor.g * 0.7152f + RenderSettings.fogColor.b * 0.0722f;
         public static SnowStreaks.Look SkyLook(SnowIntensitySettings s, float dk)
         {
             return new SnowStreaks.Look {
-                Sky = s.skyAlpha, SkyShade = 1f, SkyColor = FlakeColour(s, dk), Backlit = s.skyBacklit,
+                Sky = s.skyAlpha, SkyShade = 1f, SkyColor = FlakeColour(s, dk),
                 Hard = Mathf.Lerp(s.hardDayNight.y, s.hardDayNight.x, dk), LitK = s.litK, LitMax = s.litMax, NearFade = s.nearFadeM };
         }
 
