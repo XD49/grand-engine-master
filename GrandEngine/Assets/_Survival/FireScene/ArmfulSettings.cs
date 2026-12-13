@@ -14,6 +14,7 @@ namespace GE.Survival.FireScene
         [Tooltip("Cost of a stick")] public int stickCost = 3;
         [Tooltip("Cost of any other piece under pieceMaxKg (a branch, a split log, a small round, a thin pole length)")] public int pieceCost = 6;
         [Tooltip("A piece this heavy or more (wood + its water) is carried alone, in empty arms, kg")] public float pieceMaxKg = 2f;
+        [Tooltip("HANDS-2: a piece longer than this is dragged by one end, never carried (or heavier than the rig's handsMaxKg), m")] public float dragFromLenM = 2.5f;
         [Tooltip("Q held this long drops the whole armful (or feeds it to the fire the crosshair is on), s")] public float allHoldS = 0.5f;
         [Tooltip("Hold Q with the crosshair this near a fire's middle: the armful is laid on that fire, m")] public float feedReachM = 1.6f;
         [Tooltip("Laid on a fire, the pieces cross in layers this far apart side by side, so air gets through, m")] public float feedGapM = 0.05f;

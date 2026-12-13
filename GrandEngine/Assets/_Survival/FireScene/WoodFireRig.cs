@@ -202,6 +202,7 @@ namespace GE.Survival.FireScene
             bodies?.Sync();
             float handKg = DragKg; foreach (var h in Hands) handKg += h.Kg + h.S[0].Water * h.S.Length;
             one.Valley.Player.SetLoad(this, handKg);
+            DragFeel();
             // the model steps at a fixed 0.1 s (what its tests are tuned on), at most maxStepsPerFrame steps a frame (the rest of a slow frame is dropped)
             stepAcc = Mathf.Min(stepAcc + dt, Mathf.Max(1, maxStepsPerFrame) * StepS + 1e-4f); CostFrames++;
             while (stepAcc >= StepS) { stepAcc -= StepS; W.Step(StepS, WindToward, WindMs, FallCmH); bodies?.AfterModelStep(); CostMs += W.StepMs; CostSteps++; if (W.StepGcs > 0) CostGc++; if (W.StepMs > 1.0 && SceneS > 2f) { CostSlow++; if (W.StepGcs > 0) CostSlowGc++; } if (W.StepMs > CostWorstMs && SceneS > 2f) { CostWorstMs = W.StepMs; CostWorstParts = $"give {W.PartMs[0]:0.00} / reach {W.PartMs[1]:0.00} / move {W.PartMs[2]:0.00} / fires {W.PartMs[3]:0.00} ms, {W.Pieces.Count} pieces, {W.LiveSegs} live, {W.HotSegs} hot, {W.StepGcs} GC in it, at {SceneS:0} s, frame {Time.frameCount}"; } }
@@ -293,7 +294,8 @@ namespace GE.Survival.FireScene
             if (HandsKg + p.Kg > handsMaxKg) { why = "the hands are full"; return false; }
             return true;
         }
-        bool Heavy(WoodPiece p) => p.Kg + p.S[0].Water * p.S.Length > handsMaxKg;
+        // HANDS-2 (Lead 12-13): drag only when longer than ArmfulSettings.dragFromLenM or heavier than handsMaxKg
+        bool Heavy(WoodPiece p) => DragOnly(p);
         // the end a hand can hold: 0 the A end, 1 the B end, -1 none (both ends hot). Cold, and not heating past coldEndMax
         public int ColdEnd(WoodPiece p)
         {

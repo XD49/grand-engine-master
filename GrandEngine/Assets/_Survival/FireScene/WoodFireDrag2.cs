@@ -1,0 +1,51 @@
+using GE.Survival.Fire;
+using GE.Survival.Core;
+using GE.Survival.Hold;
+using UnityEngine;
+
+namespace GE.Survival.FireScene
+{
+    // HANDS-2 (Lead 12-13, the director: a whole felled pole was carried "like a stick"): a piece longer than
+    // ArmfulSettings.dragFromLenM (2.5 m) or heavier than handsMaxKg is dragged by its near end, never carried. While dragged:
+    // the walk is slowed by the hold bench's drag rule (HoldRules.DragPullN / DragShare: the weight left on the ground x friction
+    // + loose snow ploughed, plus the slope; share = 1 / (1 + pull / dragHalfN)), and the end on the ground presses a groove into
+    // the fine snow layer. The pole trails behind the hand (Drag: towed), so a turn swings it round late.
+    public sealed partial class WoodFireRig
+    {
+        public bool DragOnly(WoodPiece p) => p != null && (p.Kg + p.S[0].Water * p.S.Length > handsMaxKg || p.Len > ArmfulSettings.Live.dragFromLenM);
+        public float DragPullNow { get; private set; }
+        public float DragShareNow { get; private set; } = 1f;
+        SnowPrints dragPrints; Vector3 lastGroove; bool grooveSet;
+
+        void DragFeel()
+        {
+            var w = one.Valley.Player;
+            if (Dragged == null || Hold == null) { DragPullNow = 0f; DragShareNow = 1f; w.SetSpeedShare(this, 1f); grooveSet = false; return; }
+            var p = Dragged; var far = dragByA ? p.B : p.A;
+            float kg = p.Kg + p.S[0].Water * p.S.Length, groundKg = kg * (1f - dragLoad);
+            float loose = bound != null ? bound.LooseDepth(far.x, far.z) : 0f, sin = 0f;
+            var dir = w.FlatVelocity; dir.y = 0f;
+            if (dir.sqrMagnitude > 0.01f && bound != null)
+            {
+                dir.Normalize(); float ah = bound.SurfaceHeight(far.x + dir.x * 0.5f, far.z + dir.z * 0.5f) - bound.SurfaceHeight(far.x - dir.x * 0.5f, far.z - dir.z * 0.5f);
+                sin = ah / Mathf.Sqrt(1f + ah * ah);
+            }
+            DragPullNow = HoldRules.DragPullN(Hold.Hold, groundKg, loose, sin); DragShareNow = HoldRules.DragShare(Hold.Hold, DragPullNow);
+            w.SetSpeedShare(this, DragShareNow);
+            Groove(p, far);
+        }
+
+        // the end on the ground ploughs a groove as wide as the wood, a few cm deep (never deeper than the loose snow there)
+        void Groove(WoodPiece p, Vector3 far)
+        {
+            if (!dragPrints) dragPrints = one.Valley.GetComponent<SnowPrints>(); if (!dragPrints || dragPrints.Data == null) return;
+            var grip = dragByA ? p.A : p.B; var along = far - grip; along.y = 0f; if (along.sqrMagnitude < 1e-4f) return; along.Normalize();
+            if (grooveSet && (far - lastGroove).sqrMagnitude < 0.0025f) return;
+            lastGroove = far; grooveSet = true;
+            float r = VisR(p), seg = Mathf.Min(1f, p.Len * 0.3f); var c = far - along * (seg * 0.5f);
+            float depth = Mathf.Min(Mathf.Max(0.02f, r), 0.08f, bound != null ? bound.LooseDepth(c.x, c.z) : 0.08f);
+            if (depth <= 0.005f) return;
+            dragPrints.PressBox(c, along, seg * 0.5f, Mathf.Max(0.05f, r), dragPrints.UntouchedTop(c.x, c.z) - depth);
+        }
+    }
+}
