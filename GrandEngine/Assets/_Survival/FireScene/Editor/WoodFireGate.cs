@@ -243,7 +243,7 @@ namespace GE.Survival.FireScene.EditorTools
                     yield return Shot(still, $"store: wanted the {kind} #{p.Id}, the crosshair names {nm}"); Log($"KNOW store: wanted the {kind} #{p.Id}, the crosshair names {nm} (still {still})");
                     continue;
                 }
-                int h = r.Hands.Count; yield return Tap(r.Live != null ? Key.Z : Key.F); if (r.Hands.Count > h) { got(r.Hands[r.Hands.Count - 1]); yield break; }
+                int h = r.Hands.Count; yield return Tap(Key.F); if (r.Hands.Count > h) { got(r.Hands[r.Hands.Count - 1]); yield break; }
                 Log($"KNOW store: the {kind} #{p.Id} named, F took nothing: \"{r.LastSay}\"");
             }
             got(null);

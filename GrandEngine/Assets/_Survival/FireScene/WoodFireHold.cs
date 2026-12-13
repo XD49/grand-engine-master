@@ -29,23 +29,74 @@ namespace GE.Survival.FireScene
 
         void MakeHold()
         {
-            Hold = gameObject.AddComponent<HoldRig>(); Hold.Bench = false; Hold.InputOn = false; Hold.EditorSet(one); Hold.CrosshairOf = () => AimPoint;
+            Hold = gameObject.AddComponent<HoldRig>(); Hold.Bench = false; Hold.InputOn = false; Hold.EditorSet(one); Hold.CrosshairOf = () => AimPoint; Hold.HostInput = true; // HANDS-1: the bench's wheel and right-mouse poke
         }
 
         // light, cold, not a log / round / trunk: may go in the arms with others
         // (the Lead's pick a2, 12-12: with a piece in the hand F always sets down at the ghost, on anything; Z on a light, unlit
         // piece the crosshair names adds it to the armful; with empty hands F takes and Z does nothing)
         public bool StackAimed => Live != null && Aimed != null && CanTake(Aimed, out _);
-        public bool ArmOk(WoodPiece p) => p != null && !p.AnyHot && p.Kg + p.S[0].Water * p.S.Length < ArmMaxKg && p.Kind != "log" && p.Kind != "round" && p.Kind != "trunk";
+        // HANDS-1 ARMFUL (director 12-13): an armful piece costs by its kind (ArmfulSettings); 0 = alone in empty arms
+        public bool ArmOk(WoodPiece p) => p != null && !p.AnyHot && ArmfulSettings.Live.CostOf(p) > 0;
+        public int ArmLoad { get { int n = 0; foreach (var h in Hands) n += ArmfulSettings.Live.CostOf(h); return n; } }
+        public bool ArmFits(WoodPiece p) => ArmLoad + ArmfulSettings.Live.CostOf(p) <= ArmfulSettings.Live.budget;
+        public int Fed { get; private set; }   // pieces laid on a fire by hold-Q (all trips)
 
+        // HANDS-1 keys (director 12-13): F takes, and with a piece in the hand adds the aimed light piece to the armful (with nothing
+        // to add it sets the hand's piece down, as on the bench); Q tap puts one piece down where the ghost shows; Q held lays the whole
+        // armful on the fire the crosshair is on, else drops it; G throws the top piece; a dragged trunk: F or Q lets it go
         void HoldKeys(Keyboard kb)
         {
-            if (kb.fKey.wasPressedThisFrame) { fDownAt = Time.time; fDropped = false; }
-            if (kb.fKey.isPressed && fDownAt >= 0f && !fDropped && Time.time - fDownAt >= DropAllS && Hands.Count > 0) { fDropped = true; DropAll(); }
-            if (kb.fKey.wasReleasedThisFrame) { if (fDownAt >= 0f && !fDropped) FTap(); fDownAt = -1f; }
+            if (kb.fKey.wasPressedThisFrame) FTap();
+            if (kb.qKey.wasPressedThisFrame) { fDownAt = Time.time; fDropped = false; }
+            if (kb.qKey.isPressed && fDownAt >= 0f && !fDropped && Time.time - fDownAt >= ArmfulSettings.Live.allHoldS && (Hands.Count > 0 || Dragged != null)) { fDropped = true; QAll(); }
+            if (kb.qKey.wasReleasedThisFrame) { if (fDownAt >= 0f && !fDropped) QTap(); fDownAt = -1f; }
             if (kb.gKey.wasPressedThisFrame) ThrowTop();
-            if (kb.zKey.wasPressedThisFrame) ZTap();
             if (kb.tabKey.wasPressedThisFrame) SwapHands();
+        }
+        public bool QTap()
+        {
+            if (Hold == null || !Hold.Ready) return false;
+            if (Dragged != null) return LetGoDragged();
+            return SetDown();
+        }
+        // Q held: on a fire (the crosshair near its middle) the armful is laid on it to breathe; else it falls
+        public int QAll()
+        {
+            if (Dragged != null) { LetGoDragged(); return 1; }
+            var g = FireNearAim(); return g != null ? FeedAll(g) : DropAll();
+        }
+        WoodGroup FireNearAim()
+        {
+            WoodGroup best = null; float bd = ArmfulSettings.Live.feedReachM;
+            foreach (var g in W.Groups) { if (g.Held || g.Kw <= 0f) continue; var d = AimPoint - g.At; d.y = 0f; if (d.magnitude <= bd) { bd = d.magnitude; best = g; } }
+            return best;
+        }
+        // the armful laid on a fire as a crib: layers crossing at right angles (the first across the view), the pieces of a layer
+        // side by side with feedGapM between them, thickest first (the base), so air gets in from every side; the rest rule settles
+        // each one onto what is under it
+        public int FeedAll(WoodGroup g)
+        {
+            int n = Hands.Count; if (n == 0) return 0;
+            var list = new List<WoodPiece>(Hands); list.Sort((a, b) => b.Cm.CompareTo(a.Cm));
+            foreach (var p in list) { var t = TwinOf(p); if (t != null) { if (p == Live) Hold.LetGo(); t.Thaw(); Pose(t, p); t.Freeze(); } }
+            Hands.Clear(); Live = null;
+            var look = one.Valley.Camera.Cam.transform.forward; look.y = 0f; look = look.sqrMagnitude > 1e-4f ? look.normalized : Vector3.forward;
+            var across = Vector3.Cross(Vector3.up, look); float gap = ArmfulSettings.Live.feedGapM; int i = 0, layer = 0;
+            while (i < list.Count)
+            {
+                var dir = layer % 2 == 0 ? across : look; var side = Vector3.Cross(Vector3.up, dir);
+                int per = Mathf.Clamp(Mathf.CeilToInt(Mathf.Sqrt(list.Count - i)), 2, 4); per = Mathf.Min(per, list.Count - i);
+                float w = 0f; for (int k = 0; k < per; k++) w += list[i + k].R * 2f + (k > 0 ? gap : 0f);
+                float x = -w * 0.5f;
+                for (int k = 0; k < per; k++)
+                {
+                    var p = list[i + k]; x += p.R; var at = g.At + side * x; x += p.R + gap;
+                    PlaceAt(p, OnSurface(at), dir); var t = TwinOf(p); if (t != null) { t.Thaw(); Pose(t, p); t.Freeze(); }
+                }
+                i += per; layer++;
+            }
+            Fed += n; Say($"laid the armful on the fire ({n}, {layer} layer{(layer == 1 ? "" : "s")})"); return n;
         }
 
         // F tap: a dragged trunk is let go; with a piece in the hand: the hand sets its piece down at the ghost; empty hands: take
@@ -54,10 +105,16 @@ namespace GE.Survival.FireScene
         {
             if (Hold == null || !Hold.Ready) return false;
             if (Dragged != null) return LetGoDragged();
-            if (Live != null) return SetDown();
-            return Take();
+            if (Live == null) return Take();
+            // HANDS-1: a piece aimed that could go on the armful goes there; one that cannot says why (it stays in the hands)
+            if (Aimed != null && Aimed != Live && !Hands.Contains(Aimed) && !Aimed.Held)
+            {
+                if (StackAimed) return Take();
+                if (!Aimed.AnyHot && !CanTake(Aimed, out var why)) { Say(why); return false; } // a cold piece that will not go on: full arms, or one carried alone (Q sets down; F on the fire still lays the piece in)
+            }
+            return SetDown();
         }
-        // Z tap: with a piece in the hand, the light, unlit piece the crosshair names goes on the armful; else nothing
+        // the old Z (gates): add the aimed light piece to the armful
         public bool ZTap()
         {
             if (Hold == null || !Hold.Ready || Dragged != null || Live == null || !StackAimed) return false;

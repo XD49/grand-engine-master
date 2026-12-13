@@ -285,8 +285,9 @@ namespace GE.Survival.FireScene
         {
             why = ""; if (p == null) { why = "nothing under the crosshair in reach"; return false; }
             if (Dragged != null) { why = $"dragging the {Dragged.Kind}: F lets it go"; return false; }
-            if (Live != null && !ArmOk(Live)) { why = $"the hands hold the {Live.Kind}: F sets it down"; return false; }
-            if (Live != null && !ArmOk(p)) { why = p.AnyHot ? "a burning piece never goes in the arms" : $"the {p.Kind} goes alone in the hands"; return false; }
+            if (Live != null && !ArmOk(Live)) { why = $"the hands hold the {Live.Kind}: Q sets it down"; return false; }
+            if (Live != null && !ArmOk(p)) { why = p.AnyHot ? "a burning piece never goes in the arms" : $"the {p.Kind} is carried alone: Q set down first"; return false; }
+            if (Live != null && !ArmFits(p)) { why = $"the arms are full ({ArmLoad}/{ArmfulSettings.Live.budget}): Q set down, hold Q all"; return false; }
             if (p.AnyHot && p.Cm > brandMaxCm && ColdEnd(p) < 0) { why = $"the {p.Kind} is burning: no cold end to take it by"; return false; }
             if (Heavy(p)) { if (Hands.Count > 0) { why = $"the {p.Kind} needs both hands: put the rest down"; return false; } return true; }
             if (HandsKg + p.Kg > handsMaxKg) { why = "the hands are full"; return false; }
@@ -513,7 +514,15 @@ namespace GE.Survival.FireScene
             return new Burn.Look { Size = size, FlameM = g.FlameM, Glow = Mathf.Clamp01(g.EmberKw / 2f + (g.Burning > 0 ? 0.3f : 0f)), Steam = steam, Smoke = Mathf.Clamp01(0.15f + steam), Soot = 0f, Draw = 1f };
         }
 
-        public const string ShortHelp = "F take / set down (beyond the hands' reach: a toss; Z adds a light piece to the armful; a burning stick: a torch; a trunk by its cold end, walk it into the fire)     hold F drop all     C match     I readout     H all keys";
+        // HANDS-1: the armful as counts by kind ("3 sticks, 2 twigs"), burning pieces named
+        public string ArmWords()
+        {
+            var n = new Dictionary<string, int>(); var order = new List<string>();
+            foreach (var h in Hands) { string k = h.Kind + (h.AnyBurning ? " (burning)" : ""); if (!n.ContainsKey(k)) { n[k] = 0; order.Add(k); } n[k]++; }
+            var sb = new System.Text.StringBuilder(); foreach (var k in order) sb.Append(n[k] == 1 ? k : $"{n[k]} {k}s").Append(", ");
+            return sb.ToString().TrimEnd(' ', ',');
+        }
+        public const string ShortHelp = "F take, F again adds a light piece to the armful (a burning stick: a torch; a trunk by its cold end)     Q set one down     hold Q lay all on the fire / drop all     wheel turn it     G throw     C match     I readout     H all keys";
         void ApplyHelp()
         {
             if (!helpSet) return;
@@ -567,11 +576,11 @@ namespace GE.Survival.FireScene
         {
             sayText.text = Time.unscaledTime < sayUntil ? LastSay : ""; noteText.text = Note;
             // FIRE2-HOLD: with a piece in the hand F sets it down (beyond the hands' reach: a toss onto the crosshair), Z adds a light piece to the armful
-            var a = Aimed; var m = Matches > 0 ? MatchPick : null; string held = Live != null ? "     F set down" + (StackAimed ? "     Z add to armful" : "") : "";
+            var a = Aimed; var m = Matches > 0 ? MatchPick : null; string held = Live != null ? (StackAimed ? "     F add to armful" : "") + "     Q set down" + (Hands.Count > 1 ? (FireNearAim() != null ? "     hold Q lay all on the fire" : "     hold Q drop all") : "") : "";
             if (m != null) aimText.text = $"{m.Kind}, {State(m)}" + (Live == null && a == m && CanTake(a, out _) ? "     F take" : "") + "     C match" + (Live == null && a != null && a != m && CanTake(a, out _) ? $"     F take {a.Kind}" : "") + held;
             else aimText.text = a == null ? held.TrimStart() : $"{a.Kind}, {State(a)}" + (Matches > 0 ? NoMatch(a) : "") + (Live == null ? (CanTake(a, out _) ? "     F take" : "") : held);
             if (Hands.Count == 0) handsText.text = $"matches {Matches}";
-            else { var sb = new System.Text.StringBuilder(); foreach (var h in Hands) sb.Append(h.Kind).Append(h.AnyBurning ? " (burning)" : "").Append(", "); handsText.text = $"hands {Hands.Count}, {KgWords(HandsKg)}: {sb.ToString().TrimEnd(' ', ',')}     {Hold.Mover.Name}     matches {Matches}"; }
+            else { handsText.text = (Hands.Count > 1 || ArmOk(Hands[0]) ? $"arms {ArmLoad}/{ArmfulSettings.Live.budget}, " : "") + $"{KgWords(HandsKg)}: {ArmWords()}     matches {Matches}"; }
             if (!DebugShown) { debugText.text = ""; return; }
             var o = new System.Text.StringBuilder($"FIRE-WOOD-1  {SceneS:0} s real   wind {WindMs:0.0} m/s   snow {FallCmH:0} cm/h   step {StepMs:0.000} ms   pieces {W.Pieces.Count}\n");
             foreach (var g in W.Groups) o.Append(g.Held ? "torch: " : "fire: ").Append($"{g.Kw:0.0} kW  flame {g.FlameM:0.00} m  {g.Pieces} pieces, {g.Burning}/{g.Segs} burning  wood {g.WoodKg:0.0} kg  r {g.Radius:0.00} m\n");

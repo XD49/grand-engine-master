@@ -544,6 +544,18 @@ namespace GE.Survival.Hold
             RuleRest = on; if (!on) foreach (var p in Pieces) { p.Thaw(); gliding.Remove(p); }
             Say(on ? "rest (b): physics until asleep, then a frozen rule pose" : "rest (a): full physics at rest");
         }
+        // HANDS-1 (director 12-13): the fire scenes host the hold with its own keys (WoodFireHold) but the wheel and the right-mouse
+        // poke are the bench's: on with HostInput
+        public bool HostInput;
+        void WheelTurn()
+        {
+            // HOLD-FEEL 3: the wheel turns where a held piece will be set down (the ghost follows), WheelStepDeg a notch
+            var ms = Mouse.current; if (ms == null || !Mover.Piece || Dragging) return;
+            float w = ms.scroll.ReadValue().y;
+            // a notch is 120 on some set-ups and 1 on others (the Input System's scroll setting): either reads as one notch
+            if (Mathf.Abs(w) > 1e-3f) wheelAcc += Mathf.Abs(w) >= 10f ? w / 120f : w;
+            while (Mathf.Abs(wheelAcc) >= 0.999f) { float n = Mathf.Sign(wheelAcc); wheelAcc -= n; SetDownYawDeg = Mathf.Repeat(SetDownYawDeg + n * WheelStepDeg + 180f, 360f) - 180f; }
+        }
         void Say(string s) { LastSay = s; sayUntil = Time.time + 4f; Debug.Log("HOLD " + s); }
 
         void Update()
@@ -562,20 +574,14 @@ namespace GE.Survival.Hold
                 if (DebugOn && kb.mKey.wasPressedThisFrame) SetRuleRest(!RuleRest);
                 if (DebugOn && kb.kKey.wasPressedThisFrame) ShrinkResting(0.7f);
                 // HOLD-FEEL 3: the wheel turns where a held piece will be set down (the ghost follows), WheelStepDeg a notch
-                var ms = Mouse.current;
-                if (ms != null && Mover.Piece && !Dragging)
-                {
-                    float w = ms.scroll.ReadValue().y;
-                    // a notch is 120 on some set-ups and 1 on others (the Input System's scroll setting): either reads as one notch
-                    if (Mathf.Abs(w) > 1e-3f) wheelAcc += Mathf.Abs(w) >= 10f ? w / 120f : w;
-                    while (Mathf.Abs(wheelAcc) >= 0.999f) { float n = Mathf.Sign(wheelAcc); wheelAcc -= n; SetDownYawDeg = Mathf.Repeat(SetDownYawDeg + n * WheelStepDeg + 180f, 360f) - 180f; }
-                }
+                WheelTurn();
             }
+            if (!Bench && HostInput) WheelTurn(); // HANDS-1 (director 12-13): the wheel turns the held piece in the fire scenes too
             {
                 // HOLD-FEEL 5 (the first pass, back 12-13): right mouse held with a torch-held stick or branch (B) points its tip at
                 // the crosshair; let go, the wood near it passes through it for Hold.takeApartS, then collides again once clear
                 var ms5 = Mouse.current; bool was = Pointing;
-                Pointing = InputOn && ms5 != null && ms5.rightButton.isPressed && Mover == (IHoldMover)SlideMover && SlideMover.Piece && SlideMover.Torch && !Dragging;
+                Pointing = (InputOn || HostInput) && ms5 != null && ms5.rightButton.isPressed && Mover == (IHoldMover)SlideMover && SlideMover.Piece && SlideMover.Torch && !Dragging;
                 if (Pointing) PointAt = CrosshairPoint(SlideMover.Piece);
                 if (was && !Pointing && SlideMover.Piece) ReleaseApart(SlideMover.Piece);
             }
