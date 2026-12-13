@@ -19,7 +19,7 @@ namespace GE.Survival.FireScene
         [Header("The head light (V)")]
         public float lampIntensity = 900f, lampRange = 30f, lampAngle = 46f;
         [Range(0f, 1f)] public float lampInner = 0.2f;
-        [Tooltip("The most light the nearest snow in the cone gets (intensity / distance squared): the look test torch's approved 1.2; 103 of 900 at ~2.7 m burnt the pool white")] public float lampCapE = 1.2f;
+        [Tooltip("The most light the nearest snow in the cone gets (intensity / distance squared): 0.5: 1.2 still blew the pool white (Lead 12-13); 103 of 900 at ~2.7 m burnt it")] public float lampCapE = 0.5f;
         [Range(0f, 1f)] public float lampNearMin = 0.03f;
         [Tooltip("The wide faint spill around the beam, its share of the beam's light")] [Range(0f, 1f)] public float spillShare = 0.12f;
         public float spillAngle = 70f, spillRange = 12f; // 110 lit the hood and the pack from the head (a white blob looking down)

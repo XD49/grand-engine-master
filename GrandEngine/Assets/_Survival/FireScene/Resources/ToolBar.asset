@@ -23,7 +23,7 @@ MonoBehaviour:
   lampRange: 30
   lampAngle: 46
   lampInner: 0.2
-  lampCapE: 1.2
+  lampCapE: 0.25
   lampNearMin: 0.03
   spillShare: 0.12
   spillAngle: 70

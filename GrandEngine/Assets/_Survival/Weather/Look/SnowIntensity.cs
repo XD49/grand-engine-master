@@ -87,6 +87,7 @@ namespace GE.Survival.WeatherLook
             if (!flakesR) { var fl = rig.Snow.transform.Find("Falling snow"); if (!fl) foreach (var ps in rig.Snow.GetComponentsInChildren<ParticleSystem>(true)) if (ps.name == "Falling snow") { fl = ps.transform; break; } flakesR = fl ? fl.GetComponent<Renderer>() : null; }
             if (flakesR && s.hideSceneFlakes) { flakesR.enabled = false; hid = true; }
             float dk = day ? day.Day : 0f; bool lit = true;
+            var look = SkyLook(s, dk);
 
             // (b) the streaks: the Cold1 look at 0, growing
             if (!dot) dot = SnowStreaks.MakeDot();
@@ -100,33 +101,39 @@ namespace GE.Survival.WeatherLook
                 // the Cold1 box: from 5.5 m under the eye to 8.5 m over it, set back upwind by the drift in half a life
                 ps.transform.position = cam.transform.position + Vector3.up * 1.5f - wind3 * 0.8f;
                 var vel = ps.velocityOverLifetime;
-                vel.x = new ParticleSystem.MinMaxCurve(wind3.x * 0.85f - 0.6f, wind3.x * 1.15f + 0.6f); vel.z = new ParticleSystem.MinMaxCurve(wind3.z * 0.85f - 0.6f, wind3.z * 1.15f + 0.6f);
-                vel.y = new ParticleSystem.MinMaxCurve(-1.6f, gWind > 4f ? 0.4f : -0.7f);
-                streaks.R.velocityScale = Mathf.Lerp(s.streakStretch, s.streakStretchHigh, v); streaks.R.maxParticleSize = Mathf.Lerp(s.streakMaxScreen.x, s.streakMaxScreen.y, v); streaks.R.minParticleSize = Mathf.Min(streaks.R.maxParticleSize, Mathf.Lerp(s.minScreenDayNight.y, s.minScreenDayNight.x, dk));
-                streaks.Light(lit, s.gain, s.forward, s.colour, dk, s.dayShade, s.dayAlpha);
+                float sp = 0.6f + s.spread * gWind; // each streak its own drift: no single vanishing point
+                vel.x = new ParticleSystem.MinMaxCurve(wind3.x - sp, wind3.x + sp); vel.z = new ParticleSystem.MinMaxCurve(wind3.z - sp, wind3.z + sp);
+                vel.y = new ParticleSystem.MinMaxCurve(-1.6f - s.spread * gWind * 0.5f, gWind > 4f ? 0.4f + s.spread * gWind * 0.3f : -0.7f);
+                float vMax = Mathf.Max(1f, gWind * s.carry * (1f + s.spread) + 1.6f); // the length cap: velocityScale x speed <= streakMaxLenM
+                streaks.R.velocityScale = Mathf.Min(Mathf.Lerp(s.streakStretch, s.streakStretchHigh, v), s.streakMaxLenM / vMax); streaks.R.maxParticleSize = Mathf.Lerp(s.streakMaxScreen.x, s.streakMaxScreen.y, v); streaks.R.minParticleSize = Mathf.Min(streaks.R.maxParticleSize, Mathf.Lerp(s.minScreenDayNight.y, s.minScreenDayNight.x, dk));
+                streaks.Light(lit, s.gain, s.forward, s.colour, look);
             }
 
             // (c) the near layer: the same streaks, nearer and faster
             if (!near) near = SnowStreaks.Make(transform, "Near streaks (snow ladder)", 8000, new Vector2(0.5f, 0.9f), s.nearSize, s.streakAlpha, s.nearBox, s.streakStretchHigh, s.nearMaxScreen, dot); if (!near.Ps.isPlaying) near.Ps.Play();
             float nk = NearOn ? Mathf.Pow(Mathf.InverseLerp(s.nearFrom, 1f, v), 1.5f) * (s.nearFrom >= 1f ? 0f : 1f) : 0f;
+            float nDark = NearOn ? s.nearDarkRate * (1f - dk) : 0f; // LOOK-D: snow close by for the lights to show, at night
             {
-                var ps = near.Ps; var em = ps.emission; em.rateOverTime = w.Flakes > 0f || fall > 0f ? s.nearHigh * nk * countMul : 0f;
+                var ps = near.Ps; var em = ps.emission; em.rateOverTime = w.Flakes > 0f || fall > 0f ? (s.nearHigh * nk + nDark) * countMul : 0f;
                 var m = ps.main; m.startSize = new ParticleSystem.MinMaxCurve(s.nearSize.x, s.nearSize.y);
                 var sh = ps.shape; sh.scale = s.nearBox;
                 var nv = wind3 * s.nearSpeed; var fw = cam.transform.forward; fw.y = 0f; fw = fw.sqrMagnitude > 1e-4f ? fw.normalized : Vector3.forward;
                 ps.transform.position = cam.transform.position + fw * s.nearAhead - nv * 0.35f;
                 ps.transform.rotation = Quaternion.LookRotation(fw);
                 var vel = ps.velocityOverLifetime;
-                vel.x = new ParticleSystem.MinMaxCurve(nv.x * 0.85f - 0.8f, nv.x * 1.15f + 0.8f); vel.z = new ParticleSystem.MinMaxCurve(nv.z * 0.85f - 0.8f, nv.z * 1.15f + 0.8f);
+                // near pieces cross the view sideways (+- nearCross of their speed along the camera's right)
+                var rt = Vector3.Cross(Vector3.up, fw); float cr = s.nearCross * nv.magnitude + 0.8f;
+                var lo = nv * 0.85f - new Vector3(Mathf.Abs(rt.x), 0f, Mathf.Abs(rt.z)) * cr; var hi = nv * 1.15f + new Vector3(Mathf.Abs(rt.x), 0f, Mathf.Abs(rt.z)) * cr;
+                vel.x = new ParticleSystem.MinMaxCurve(Mathf.Min(lo.x, hi.x) - 0.3f, Mathf.Max(lo.x, hi.x) + 0.3f); vel.z = new ParticleSystem.MinMaxCurve(Mathf.Min(lo.z, hi.z) - 0.3f, Mathf.Max(lo.z, hi.z) + 0.3f);
                 vel.y = new ParticleSystem.MinMaxCurve(-2.2f, 0.6f);
-                near.R.velocityScale = s.streakStretchHigh; near.R.maxParticleSize = s.nearMaxScreen; near.R.minParticleSize = Mathf.Min(s.nearMaxScreen, Mathf.Lerp(s.minScreenDayNight.y, s.minScreenDayNight.x, dk));
-                near.Light(lit, s.gain, s.forward, s.colour, dk, s.dayShade, s.dayAlpha);
+                near.R.velocityScale = Mathf.Min(s.streakStretchHigh, s.streakMaxLenM / Mathf.Max(1f, nv.magnitude * (1f + s.nearCross) + 2.2f)); near.R.maxParticleSize = s.nearMaxScreen; near.R.minParticleSize = Mathf.Min(s.nearMaxScreen, Mathf.Lerp(s.minScreenDayNight.y, s.minScreenDayNight.x, dk));
+                near.Light(lit, s.gain, s.forward, s.colour, look);
             }
 
             // (g) ground-blown snow, the wind alone
             Sheet = BlowOn ? Mathf.InverseLerp(s.blowFromMs, s.sheetFullMs, gWind) : 0f;
             Lift = BlowOn ? Mathf.InverseLerp(s.liftFromMs, s.liftFullMs, gWind) : 0f;
-            Blow(s, cam, dir, gWind, dt, countMul, dk);
+            Blow(s, cam, dir, gWind, dt, countMul, look);
 
             // (f) the view distance from the intensity, while no sim drives the scene
             if (FogOn && WeatherSim.Live == null)
@@ -141,7 +148,18 @@ namespace GE.Survival.WeatherLook
             else FogEnd = RenderSettings.fogEndDistance;
         }
 
-        void Blow(SnowIntensitySettings s, Camera cam, Vector3 dir, float gWind, float dt, float countMul, float dk)
+        // LOOK-D: the sky term from the air's brightness (dark streaks on a bright air, light at dusk, none at full night)
+        public static float AirLuma => RenderSettings.fogColor.r * 0.2126f + RenderSettings.fogColor.g * 0.7152f + RenderSettings.fogColor.b * 0.0722f;
+        public static SnowStreaks.Look SkyLook(SnowIntensitySettings s, float dk)
+        {
+            float y = AirLuma; float bright = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(s.skyPivot - s.skyBand, s.skyPivot + s.skyBand, y));
+            float night = Mathf.InverseLerp(s.skyNightLuma.x, s.skyNightLuma.y, y);
+            return new SnowStreaks.Look {
+                Sky = s.skyAlpha * night, SkyShade = Mathf.Lerp(s.skyLightShade, s.skyDarkShade, bright),
+                Hard = Mathf.Lerp(s.hardDayNight.y, s.hardDayNight.x, dk), LitK = s.litK, LitMax = s.litMax, NearFade = s.nearFadeM };
+        }
+
+        void Blow(SnowIntensitySettings s, Camera cam, Vector3 dir, float gWind, float dt, float countMul, SnowStreaks.Look look)
         {
             var data = rig.Snow.Field != null ? rig.Snow.Field.Data : null;
             if (!blow)
@@ -149,7 +167,7 @@ namespace GE.Survival.WeatherLook
                 blow = SnowStreaks.Make(transform, "Ground-blown snow (snow ladder)", 20000, s.sheetLife, s.sheetSize, s.sheetAlpha, Vector3.one, s.streakStretchHigh, s.streakMaxScreen.y, dot);
                 var sh = blow.Ps.shape; sh.enabled = false; var vel = blow.Ps.velocityOverLifetime; vel.enabled = false; blow.Ps.Play();
             }
-            blow.R.velocityScale = s.streakStretchHigh; blow.Light(true, s.gain, s.forward, s.colour, dk, s.dayShade, s.dayAlpha);
+            blow.R.velocityScale = s.streakStretchHigh; blow.Light(true, s.gain, s.forward, s.colour, look);
             if (data == null || (Sheet <= 0f && Lift <= 0f)) { sheetAcc = liftAcc = 0f; return; }
             sheetAcc += s.sheetRate * Sheet * countMul * dt; liftAcc += s.liftRate * Lift * countMul * dt;
             int nS = (int)sheetAcc, nL = (int)liftAcc; sheetAcc -= nS; liftAcc -= nL;

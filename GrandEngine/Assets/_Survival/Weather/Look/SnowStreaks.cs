@@ -20,7 +20,12 @@ namespace GE.Survival.WeatherLook
         bool ownDot; Texture2D dot;
 
         static readonly int GainId = Shader.PropertyToID("_Gain"), ForwardId = Shader.PropertyToID("_Forward"), ColourId = Shader.PropertyToID("_Colour"),
-            DayId = Shader.PropertyToID("_Day"), DayShadeId = Shader.PropertyToID("_DayShade"), DayAlphaId = Shader.PropertyToID("_DayAlpha");
+            DayId = Shader.PropertyToID("_Day"), DayShadeId = Shader.PropertyToID("_DayShade"), DayAlphaId = Shader.PropertyToID("_DayAlpha"),
+            SkyId = Shader.PropertyToID("_Sky"), SkyShadeId = Shader.PropertyToID("_SkyShade"), HardId = Shader.PropertyToID("_Hard"),
+            LitKId = Shader.PropertyToID("_LitK"), LitMaxId = Shader.PropertyToID("_LitMax"), NearFadeId = Shader.PropertyToID("_NearFade");
+
+        // LOOK-D streak fix: the sky term and the rest (LitAir's header); default = the old look
+        public struct Look { public float Sky, SkyShade, Hard, LitK, LitMax; public Vector2 NearFade; }
 
         // the 16 px soft dot the Cold1 streaks use
         public static Texture2D MakeDot()
@@ -69,6 +74,14 @@ namespace GE.Survival.WeatherLook
             if (!Lit) return;
             Lit.SetFloat(GainId, gain); Lit.SetFloat(ForwardId, forward); Lit.SetFloat(ColourId, colour);
             Lit.SetFloat(DayId, day); Lit.SetFloat(DayShadeId, dayShade); Lit.SetFloat(DayAlphaId, dayAlpha);
+        }
+
+        // the LOOK-D sky term in place of the day term (_Day 0)
+        public void Light(bool lit, float gain, float forward, float colour, Look k)
+        {
+            Light(lit, gain, forward, colour, 0f, 1f, 0f); if (!Lit) return;
+            Lit.SetFloat(SkyId, k.Sky); Lit.SetFloat(SkyShadeId, k.SkyShade); Lit.SetFloat(HardId, k.Hard);
+            Lit.SetFloat(LitKId, k.LitK); Lit.SetFloat(LitMaxId, k.LitMax); Lit.SetVector(NearFadeId, new Vector4(k.NearFade.x, k.NearFade.y, 0f, 0f));
         }
 
         void OnDestroy() { if (Lit) Destroy(Lit); if (Plain) Destroy(Plain); if (ownDot && dot) Destroy(dot); }
