@@ -356,3 +356,10 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Decided tonight: [[terrain-direction-12-14]] (centre of a bowl, new seed each game, burned northern river valley, terrain plan APPROVED), [[next-mechanic-ideas-12-14]] (explore+items with heat upgrade goal, neutral heat-seeking mob: not decided, after terrain).
 - Owed to the director: the NIGHT-BLEND build on the laptop; a date for terrain step 1 after the estimate; the photo board link; morning summary. Ask when he is next free. He works Mon 14 Dec.
 - Speed rules: [[fast-iteration-when-he-is-free]]. MEMORY.md still over its size limit: trim.
+
+## State Mon 14 Dec, after the chain on 773222c3 (newest)
+- Newest Night1 build: 773222c3 (night blend, burn 3/8 kW) + test fixes 676a2546 on origin/survival/night1. PC1 has 773222c3 pulled. Chain: all pass; bot P fails at its "hard start" wind (fire < ~8 kW cannot hold warmth 1.4 m away): Lead call = information only, no tuning, asked Coder 4 whether that wind equals the director's mild Night1 weather.
+- REF-2 photo board APPROVED (main 96923af7); frost v01-v05b committed (51417244).
+- TERRAIN-1 step 1 = GO to Coder 4 (14 Dec): one 0.5 m grid for 1 km, ring drawing, World root stub, pointwise generator with no fixed size, judging view (fog off + map picture), live curves, grey shape only, own scene. Estimate 26-34 h, first walk at ~12-15 h. Estimate file: side-session-notes/.../coder4-TERRAIN-1-estimate.md.
+- Owed to the director: date for the first walk (told him: aim Tue 15 Dec evening, unsure); before step 4 the question "colder with height vs real cold pooling in the bowl"; trunk push command when he accepts a Night1 build; when is he next free.
+- Idea parked: no-snow biomes (hot-spring ground), see terrain-direction-12-14.
