@@ -155,6 +155,49 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"DUSK torch taken {took}; sun {(sunL ? sunL.intensity.ToString("0.00") : "-")}; {shadowsLog}");
 
             prints:
+            // (5a) the fresh layer (Lead 12-13): prints from the first steps out of the fire ring, and what 3-4 cm costs the walk
+            {
+                var nsS = ns.Settings; float keepFresh = nsS.freshLooseM; float[] speed = new float[2], firstAt = new float[2]; int[] near = new int[2];
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    nsS.freshLooseM = pass == 0 ? 0f : keepFresh; yield return Fresh(ns);
+                    var gF = o.Valley.Ground as GE.Survival.Core.GroundData; float looseAt4 = -1f;
+                    if (gF != null)
+                    {   // the walk corridor (2-15 m out, 1.5 m wide): 'off' clears its loose snow (the crust stays), whatever an earlier
+                        // section's fresh layer left; 'on' is the scene's own FreshLayer as laid by this start
+                        gF.Nearest(ns.Camp.x, ns.Camp.z, out int ci, out int cj); int rr = Mathf.CeilToInt(16f / gF.Cell);
+                        for (int jj = cj - rr; jj <= cj + rr; jj++) for (int ii = ci - rr; ii <= ci + rr; ii++)
+                        {
+                            if (ii < 0 || jj < 0 || ii >= gF.Nx || jj >= gF.Nz) continue;
+                            var pt = gF.PointAt(ii, jj); var rel = Flat(pt - ns.Camp); float al = Vector3.Dot(rel, side), off = Mathf.Abs(Vector3.Dot(rel, Upwind3(ns)));
+                            if (pass == 0 && al > 2f && al < 15f && off < 1.5f) gF.LooseLayer[gF.Index(ii, jj)] = 0f;
+                        }
+                        if (pass == 0) gF.MarkSnowChanged(ci - rr, cj - rr, ci + rr, cj + rr);
+                        var p4 = ns.Camp + side * 4f; gF.Nearest(p4.x, p4.z, out int i4, out int j4); looseAt4 = gF.LooseAt(i4, j4);
+                    }
+                    var cmF = Object.FindAnyObjectByType<ColdMannequin>(); int q0 = cmF ? cmF.Prints : 0; if (cmF) cmF.PrintAt.Clear();
+                    var from = OnGround(ns.Camp + side * 2f); var to = OnGround(ns.Camp + side * 14f); o.Move.Place(from, Mathf.Atan2(side.x, side.z) * Mathf.Rad2Deg); yield return Frames(10);
+                    float tA = -1f, tB = -1f, endW = Time.time + 25f; int atSix = -1;
+                    while (Flat(to - w.transform.position).magnitude > 0.6f && Time.time < endW)
+                    {
+                        var d = Flat(to - w.transform.position); w.Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; w.Move = new Vector2(0f, 1f); cb.Warmth = 100f;
+                        float out2 = Flat(w.transform.position - ns.Camp).magnitude;
+                        if (tA < 0f && out2 > 5f) tA = Time.time; if (tB < 0f && out2 > 13f) tB = Time.time; if (atSix < 0 && out2 > 6f && cmF) atSix = cmF.Prints - q0;
+                        yield return null;
+                    }
+                    w.Move = Vector2.zero;
+                    float first = 99f; if (cmF) foreach (var pa in cmF.PrintAt) first = Mathf.Min(first, Flat(pa - ns.Camp).magnitude);
+                    firstAt[pass] = first;
+                    speed[pass] = tA > 0f && tB > tA ? 8f / (tB - tA) : -1f; near[pass] = atSix;
+                    Log($"FRESH {(pass == 0 ? "off" : $"on ({keepFresh * 100f:0.0} cm from {nsS.freshFromM:0.0} m, {ns.FreshPoints} points)")}: loose at 4 m {looseAt4 * 100f:0.0} cm; first print {first:0.0} m from the fire; prints by 6 m out {atSix}, by 14 m {(cmF ? cmF.Prints - q0 : -1)}; walk 5-13 m {speed[pass]:0.00} m/s");
+                    if (pass == 1) { yield return Stand(ns.Camp + side * 8f - up * 3f, ns.Camp + side * 6f, 35f); yield return Shot("hard_05_fresh_prints_near_fire"); }
+                }
+                nsS.freshLooseM = keepFresh;
+                float cost = speed[0] > 0f && speed[1] > 0f ? 1f - speed[1] / speed[0] : -1f;
+                Log($"FRESH walk speed cost {cost * 100f:0.0} %");
+                HCheck($"prints from the first steps out of the fire ring (first print within 2 m of the ring's full depth, {nsS.freshFromM + nsS.freshFadeM:0.0} m)", firstAt[1] <= nsS.freshFromM + nsS.freshFadeM + 2f);
+                HCheck("the fresh layer slows the walk under 5 %", cost >= 0f && cost < 0.05f);
+            }
             // (5) the prints
             yield return Fresh(ns); var cm = Object.FindAnyObjectByType<ColdMannequin>(); int p0 = cm ? cm.Prints : 0; if (cm) cm.PrintAt.Clear(); var sp = o.Move.Prints; int pressed0 = sp ? sp.PressedPoints : 0;
             // where the loose snow is 8-40 cm deep 30 m out (the camp ring is bare crust: feet press only over 2 cm)
@@ -282,5 +325,6 @@ namespace GE.Survival.FireScene.EditorTools
 
             if (input) input.enabled = true;
         }
+        static Vector3 Upwind3(NightScene ns) { var u = ns.Upwind; u.y = 0f; return u.normalized; }
     }
 }

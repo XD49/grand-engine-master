@@ -72,6 +72,7 @@ namespace GE.Survival.FireScene
             // HARD-1: the rig's Setup sets its own calm + wind (0 here): the night's weather goes on after it (the 1 m/s bug, 12-13)
             Weather(snow);
             Camp = rig.CampAt;
+            FreshLayer(g as GE.Survival.Core.GroundData);
             // nothing of the rig's own camp: no tinder lay, no store, no trunk, no board
             rig.W.Pieces.Clear(); rig.W.Roofs.Clear();
             foreach (var t in rig.GetComponentsInChildren<Transform>(true)) if (t && t.name == "Dry board (placeholder roof)") Destroy(t.gameObject);
@@ -117,6 +118,28 @@ namespace GE.Survival.FireScene
                 if (one.Move && one.Move.PlayerBody) one.Move.PlayerBody.FootPrintsOnly = true;
             }
         }
+        // Lead 12-13: a thin fresh loose layer over the crust (the falling snow's), from the melt ring out, so the feet print from
+        // the first steps out of the fire. Topped up to freshLooseM (a point already deeper keeps its snow), written straight into
+        // the loose layer, then one region mark (one chunk rebuild, not a CellChanged storm).
+        void FreshLayer(GE.Survival.Core.GroundData g)
+        {
+            if (settings.freshLooseM <= 0f || g == null) return;
+            float c = g.Cell, r0 = settings.freshFromM, r1 = settings.freshToM;
+            int i0 = Mathf.FloorToInt((Camp.x - r1 - g.Origin.x) / c), i1 = Mathf.CeilToInt((Camp.x + r1 - g.Origin.x) / c);
+            int j0 = Mathf.FloorToInt((Camp.z - r1 - g.Origin.y) / c), j1 = Mathf.CeilToInt((Camp.z + r1 - g.Origin.y) / c);
+            int added = 0;
+            for (int j = Mathf.Max(0, j0); j <= Mathf.Min(g.Nz - 1, j1); j++) for (int i = Mathf.Max(0, i0); i <= Mathf.Min(g.Nx - 1, i1); i++)
+            {
+                float dx = g.Origin.x + i * c - Camp.x, dz = g.Origin.y + j * c - Camp.z, d = Mathf.Sqrt(dx * dx + dz * dz);
+                if (d < r0 || d > r1) continue;
+                float want = settings.freshLooseM * Mathf.Clamp01((d - r0) / Mathf.Max(0.01f, settings.freshFadeM)) - g.LooseAt(i, j); if (want <= 0.001f) continue;
+                g.LooseLayer[j * g.Nx + i] += want; added++;
+            }
+            if (added > 0) g.MarkSnowChanged(i0, j0, i1, j1);
+            FreshPoints = added;
+        }
+        public int FreshPoints { get; private set; }
+        public NightSettings Settings => settings;
         void Gusts()
         {
             var w = one.Snow.Weather; if (w == null || settings.gustMs <= 0f) return;

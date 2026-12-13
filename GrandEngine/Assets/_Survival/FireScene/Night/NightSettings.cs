@@ -27,6 +27,10 @@ namespace GE.Survival.FireScene
         [Tooltip("The fire's felt heat x (1 - this x the wind at the body after its shelter, m/s): the lean-to's lee keeps it, the windward side strips it")] public float fireWindStripPerMs = 0.07f;
         [Tooltip("... but never under this share")] [Range(0f, 1f)] public float fireWindKeepMin = 0.3f;
         [Tooltip("C10: the track is the feet's prints (each landing foot its own), no body-wide trench")] public bool footPrints = true;
+        [Tooltip("Lead 12-13: snow always falls, so the ground carries a thin fresh loose layer over the crust from this far out of the fire, m (inside: the melt ring, bare)")] public float freshFromM = 2.5f;
+        [Tooltip("The fresh layer thins to nothing over this width at the melt ring, m (a soft edge: 0 loose shows the packed crust's look, 4 cm hides it)")] public float freshFadeM = 1.5f;
+        [Tooltip("...out to this far, m (the play area)")] public float freshToM = 60f;
+        [Tooltip("The fresh layer's least loose depth there, m (topped up to this, never more; 0 = off)")] public float freshLooseM = 0.035f;
         [Tooltip("The dying fire: one branch burnt down to embers (share of its wood left)")] [Range(0.05f, 1f)] public float emberKgShare = 0.35f;
         [Tooltip("The ember branch's heat (0 cold .. 1 ignition)")] [Range(0f, 1f)] public float emberHeat = 0.7f;
         [Tooltip("The torch: one stick lying in the embers, its inner end burning")] public string torchKind = "stick";

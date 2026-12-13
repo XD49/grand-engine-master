@@ -340,13 +340,13 @@ namespace GE.Survival.Core
         }
 
         float[] heights;
-        readonly List<Vector3> vs = new List<Vector3>(), ns = new List<Vector3>(); readonly List<Color> cs = new List<Color>(); readonly List<Vector2> uvs = new List<Vector2>(); readonly List<int> tris = new List<int>();
+        readonly List<Vector3> vs = new List<Vector3>(), ns = new List<Vector3>(); readonly List<Color> cs = new List<Color>(); readonly List<Vector2> uvs = new List<Vector2>(), bends = new List<Vector2>(); readonly List<int> tris = new List<int>();
         public float TroddenShade = 0.92f;      // the old drawing only (GroundChunks.OldDrawing)
         public float PressShowsPacked = 0.06f;  // LEVEL-PACK: pressed this deep, the fine mesh shows the snow as packed
         void BuildTile(int tx, int tz)
         {
             int key = tz * tilesX + tx;
-            vs.Clear(); ns.Clear(); cs.Clear(); uvs.Clear(); tris.Clear(); // reused: no garbage per tile
+            vs.Clear(); ns.Clear(); cs.Clear(); uvs.Clear(); bends.Clear(); tris.Clear(); // reused: no garbage per tile
             int ci0 = tx * TileCells, cj0 = tz * TileCells, ci1 = Mathf.Min(ci0 + TileCells, Data.Nx - 1), cj1 = Mathf.Min(cj0 + TileCells, Data.Nz - 1);
             float f = Fine; int w = Div + 1;
             Color snow = look != null ? GroundChunks.ToLinear(look.snow) : Color.white;
@@ -379,6 +379,9 @@ namespace GE.Survival.Core
                     int fi = ci * Div + si, fj = cj * Div + sj;
                     float h = H(fi, fj), p = PressAt(fi, fj);
                     vs.Add(new Vector3(Data.Origin.x + fi * f, h, Data.Origin.y + fj * f));
+                    // HARD-1 C9: the shader reads uv1.x as the bend (lip light / foot dark); with no uv1 the fine mesh read whatever
+                    // the missing channel gave and drew its whole area darker than the chunks (the dark saw-tooth patch). Flat = 0.
+                    bends.Add(Vector2.zero);
                     float l = H(fi - 1, fj), r = H(fi + 1, fj), dn = H(fi, fj - 1), up = H(fi, fj + 1);
                     if (ChunkNormals)
                     {
@@ -422,7 +425,7 @@ namespace GE.Survival.Core
             mf.gameObject.SetActive(Drawn);
             var m = mf.sharedMesh; m.Clear();
             m.indexFormat = vs.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
-            m.SetVertices(vs); m.SetNormals(ns); m.SetColors(cs); if (uvs.Count == vs.Count) m.SetUVs(0, uvs); m.SetTriangles(tris, 0); m.RecalculateBounds();
+            m.SetVertices(vs); m.SetNormals(ns); m.SetColors(cs); if (uvs.Count == vs.Count) m.SetUVs(0, uvs); m.SetUVs(1, bends); m.SetTriangles(tris, 0); m.RecalculateBounds();
         }
     }
 }
