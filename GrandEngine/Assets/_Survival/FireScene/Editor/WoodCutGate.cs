@@ -102,7 +102,7 @@ namespace GE.Survival.FireScene.EditorTools
             float landed = WoodAxe.AlongM(cam.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)), p.A, p.B);
             float got = axe.CutL(p, st); bool ok = Mathf.Abs(got - want) < 0.02f; snapAll++; if (ok) snapOk++;
             Log($"SNAP {what}: crosshair {along:0.00} m along a {st.Len:0.00} m stem (landed {landed:0.00}, on the way {lo:0.00}..{hi:0.00}) -> ring {Side(got)} (want {Side(want)}): {(ok ? "reached" : "NOT reached")}");
-            if (shot != null) yield return Shot(shot);
+            if (shot != null) yield return Shot(shot); // the play camera, as he sees it while aiming
         }
         static string Side(float l) => l == 0f ? "none" : l > 0f ? $"{l:0.00} m off the butt" : $"{-l:0.00} m off the top";
         // the axe held down on what the gate names until `done` (or the swing budget runs out); swings and game seconds
@@ -146,7 +146,7 @@ namespace GE.Survival.FireScene.EditorTools
             var guide = new StandInGuide(); WoodAxe.Guides.Add(guide); yield return Frames(3);
             { var st0 = axe.Stems.TryGetValue(stem.Id, out var s0) ? s0 : new Stem { ButtCm = stem.Cm, TopCm = stem.Cm, Len = stem.Len }; float gm = axe.CutM(stem, st0, out bool gneed); Log($"GUIDE a ghost near needs 1.4 m: the ring starts at {gm:0.00} m from the butt, shown as needed: {gneed}"); }
             // the 2.6 m pole: 1.4 m off the butt is past its middle, so the crosshair goes on the butt half (1.2 m) to pick 1.4 off the butt
-            yield return SnapTo(axe, stem, 1.2f, 1.4f, "pole, onto the ghost's 1.4 m");
+            yield return SnapTo(axe, stem, 1.2f, 1.4f, "pole, onto the ghost's 1.4 m", "cut_snap_pole_140cm_needed");
             { var st1 = axe.Stems.TryGetValue(stem.Id, out var s1) ? s1 : new Stem { ButtCm = stem.Cm, TopCm = stem.Cm, Len = stem.Len }; axe.CutM(stem, st1, out bool need1); Log($"GUIDE the snapped 1.4 m shows as needed: {need1}"); }
             int idBefore = 0; foreach (var q in rig.W.Pieces) idBefore = Mathf.Max(idBefore, q.Id);
             yield return Chop(axe, () => axe.GateTarget == null || WoodCut.NextCutM(axe.Cut, axe.Stems.TryGetValue(axe.GateTarget.Id, out var st) ? st : new Stem { ButtCm = axe.GateTarget.Cm, TopCm = axe.GateTarget.Cm, Len = axe.GateTarget.Len }) < 0f,
