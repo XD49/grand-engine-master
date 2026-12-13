@@ -23,7 +23,7 @@ namespace GE.Survival.FireScene.EditorTools
         public static void RunSmother() { snowOnly = true; smotherOnly = true; Run(); }
         public static void RunSmotherAndQuit() { snowOnly = true; smotherOnly = true; RunAndQuit(); }
 
-        static void Check(bool ok, string what) { if (ok) Log("PASS " + what); else { Log("FAIL " + what); Debug.LogError("WOODGATE FAIL " + what); } }
+        static void SmotherCheck(bool ok, string what) { if (ok) Log("PASS " + what); else { Log("FAIL " + what); Debug.LogError("WOODGATE FAIL " + what); } }
 
         static IEnumerator SmotherLeg(WoodFireRig r)
         {
@@ -56,14 +56,14 @@ namespace GE.Survival.FireScene.EditorTools
             var ot = res["old_trodden"]; var op = res["old_plain"]; var nt = res["new_trodden"]; var np = res["new_plain"];
             Log($"18a old: prints alone steepest {ot.PrintSteep:0.00}; 6 loads trodden steepest {ot.Steep:0.00} peak {ot.Peak:0.00} m | plain steepest {op.Steep:0.00} peak {op.Peak:0.00} m");
             Log($"18a new: prints alone steepest {nt.PrintSteep:0.00}; 6 loads trodden steepest {nt.Steep:0.00} peak {nt.Peak:0.00} m | plain steepest {np.Steep:0.00} peak {np.Peak:0.00} m");
-            Check(nt.PrintSteep < ot.PrintSteep, $"18a footprint edges softer: steepest {ot.PrintSteep:0.00} -> {nt.PrintSteep:0.00}");
-            Check(nt.Steep <= np.Steep * 1.25f + 0.1f, $"18a 6 loads on trodden snow no steeper than the plain mound: {nt.Steep:0.00} vs {np.Steep:0.00} (+25% +0.1)");
-            Check(nt.Peak <= np.Peak + 0.03f, $"18a 6 loads on trodden snow no taller than the plain mound: {nt.Peak:0.00} vs {np.Peak:0.00} m (+3 cm)");
-            Check(nt.Steep < ot.Steep, $"18a trodden mound softer than the old rules: steepest {ot.Steep:0.00} -> {nt.Steep:0.00}");
+            SmotherCheck(nt.PrintSteep < ot.PrintSteep, $"18a footprint edges softer: steepest {ot.PrintSteep:0.00} -> {nt.PrintSteep:0.00}");
+            SmotherCheck(nt.Steep <= np.Steep * 1.25f + 0.1f, $"18a 6 loads on trodden snow no steeper than the plain mound: {nt.Steep:0.00} vs {np.Steep:0.00} (+25% +0.1)");
+            SmotherCheck(nt.Peak <= np.Peak + 0.03f, $"18a 6 loads on trodden snow no taller than the plain mound: {nt.Peak:0.00} vs {np.Peak:0.00} m (+3 cm)");
+            SmotherCheck(nt.Steep < ot.Steep, $"18a trodden mound softer than the old rules: steepest {ot.Steep:0.00} -> {nt.Steep:0.00}");
             // Lead 12-13: a mound, not a slump: about 1.2-1.5 m tall, steepest about 2.0-2.5 (no knife edges)
-            Check(nt.Peak >= 1.1f && nt.Peak <= 1.6f, $"18a 6 loads on trodden snow make a mound ~1.2-1.5 m tall: {nt.Peak:0.00} m (old {ot.Peak:0.00})");
-            Check(nt.Steep >= 1.5f && nt.Steep <= 2.6f, $"18a its steepest step ~2.0-2.5 (no slump, no knife edge): {nt.Steep:0.00} (old {ot.Steep:0.00})");
-            foreach (var kv in res) Check(Mathf.Abs(kv.Value.VolIn) <= 0.002f + 0.005f * kv.Value.Moved, $"18a {kv.Key}: snow volume kept: {kv.Value.VolIn * 1000f:+0.0;-0.0} l change over {kv.Value.Moved:0.000} m3 moved");
+            SmotherCheck(nt.Peak >= 1.1f && nt.Peak <= 1.6f, $"18a 6 loads on trodden snow make a mound ~1.2-1.5 m tall: {nt.Peak:0.00} m (old {ot.Peak:0.00})");
+            SmotherCheck(nt.Steep >= 1.5f && nt.Steep <= 2.6f, $"18a its steepest step ~2.0-2.5 (no slump, no knife edge): {nt.Steep:0.00} (old {ot.Steep:0.00})");
+            foreach (var kv in res) SmotherCheck(Mathf.Abs(kv.Value.VolIn) <= 0.002f + 0.005f * kv.Value.Moved, $"18a {kv.Key}: snow volume kept: {kv.Value.VolIn * 1000f:+0.0;-0.0} l change over {kv.Value.Moved:0.000} m3 moved");
         }
 
         static IEnumerator OneMound(WoodFireRig r, Vector3 T, Vector3 fwd, Vector3 side, bool trod, string tag, System.Action<Mound> done)
@@ -156,7 +156,7 @@ namespace GE.Survival.FireScene.EditorTools
             if (t0 < 0f) { Log($"STUCK {tag}: the fire was not buried in {loads} loads"); yield break; }
             float seen0 = Seen(r, at);
             Log($"{tag}: all hot wood under the snow after {loads} loads; quench already {qMin:0.00}..{qMax:0.00} (loads land over ~3 s each); glow seen {seen0:P0}, flames {Flames(mine)}");
-            Check(Flames(mine) == 0 && seen0 <= 0.15f, $"{tag} buried: no flame, the glow at most 15% (only what is not fully buried shows, by its share): flames {Flames(mine)}, glow seen {seen0:P0}");
+            SmotherCheck(Flames(mine) == 0 && seen0 <= 0.15f, $"{tag} buried: no flame, the glow at most 15% (only what is not fully buried shows, by its share): flames {Flames(mine)}, glow seen {seen0:P0}");
             // hold the buried fire holdS seconds, looking at it; 15 s case: stills and readings at 0 / 5 / 10 s
             if (holdS > 10f) Plan("18_quench", "quench under the snow", t0, 0f, 5f, 10f);
             var marks = new List<float> { 0f, 5f, 10f }; Time.captureDeltaTime = 1f / 30f;
@@ -177,13 +177,13 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"{tag} +10 s: mine {kw10:0.0} kW, control {ck10:0.0} kW; +30 s: mine {kw30:0.0} kW, control {ck30:0.0} kW; +60 s: mine {KwOf(mine, r):0.0} kW, control {KwOf(ctrl, r):0.0} kW | {Segs(mine)} | flames {Flames(mine)} | wet {WaterShare(mine):P0} vs control {WaterShare(ctrl):P0}");
             if (holdS < 10f)
             {
-                Check(HotOf(mine, r), $"{tag}: dug out after {holdS:0} s it lives ({(Flames(mine) > 0 ? "burning again" : "glowing")})");
-                Check(kw10 < ck10, $"{tag}: weaker than the control 10 s after ({kw10:0.0} vs {ck10:0.0} kW; it dries and grows back)");
+                SmotherCheck(HotOf(mine, r), $"{tag}: dug out after {holdS:0} s it lives ({(Flames(mine) > 0 ? "burning again" : "glowing")})");
+                SmotherCheck(kw10 < ck10, $"{tag}: weaker than the control 10 s after ({kw10:0.0} vs {ck10:0.0} kW; it dries and grows back)");
             }
             else
             {
-                Check(!HotOf(mine, r), $"{tag}: dug out after {holdS:0} s it stays out");
-                Check(WaterShare(mine) >= 0.35f, $"{tag}: the wood is wet ({WaterShare(mine):P0}, a match fails from 35%)");
+                SmotherCheck(!HotOf(mine, r), $"{tag}: dug out after {holdS:0} s it stays out");
+                SmotherCheck(WaterShare(mine) >= 0.35f, $"{tag}: the wood is wet ({WaterShare(mine):P0}, a match fails from 35%)");
             }
         }
         // the gate's fast dig-out: every grid point within 1.1 m is cleared to the bare ground (as if shovelled off; the wood settles)
