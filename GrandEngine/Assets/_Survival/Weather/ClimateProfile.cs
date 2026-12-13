@@ -13,8 +13,8 @@ namespace GE.Survival.Weather
         [Tooltip("How much full cloud keeps the night warmer, deg C (-26 clear -> -18 under full cloud)")] public float cloudNightWarmC = 8f;
 
         [Header("Wind (m/s in the open)")]
-        public float windMeanMs = 3f;
-        [Tooltip("Wind range, m/s: min between fronts, max at a strong front's peak")] public Vector2 windRangeMs = new Vector2(1f, 7f);
+        public float windMeanMs = 5f;
+        [Tooltip("Wind range, m/s: never below min (director 12-13: no calm day; calm only in shelter), max at a strong front's peak. Tell Coder 4 before changing: the cold tuning leans on it")] public Vector2 windRangeMs = new Vector2(3f, 9f);
         [Tooltip("Gusts, +- m/s around the base wind")] public float gustMs = 2f;
         [Tooltip("Gust noise period, play s")] public float gustPeriodS = 12f;
         [Tooltip("Where the wind blows TOWARD between fronts, compass deg (0 = +z, 90 = +x)")] public float windTowardDeg = 90f;

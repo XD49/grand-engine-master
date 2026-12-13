@@ -48,7 +48,7 @@ namespace GE.Survival.Weather
         {
             Profile = p; Seed = seed == 0 ? 1 : seed; rng = (ulong)(uint)Seed * 0x9E3779B97F4A7C15UL + 0x632BE59BD9B9B97FUL; Next();
             baseToward = p.windTowardDeg; WindTowardDeg = baseToward; gustA = Signed(); gustB = Signed();
-            quietLeft = Range(p.quietMin) * 60f * p.firstQuietShare; WindMs = p.windRangeMs.x;
+            quietLeft = Range(p.quietMin) * 60f * p.firstQuietShare; WindMs = Mathf.Max(p.windRangeMs.x, Mathf.Lerp(p.windRangeMs.x, p.windMeanMs, 0.4f));
             Say($"WEATHER seed {Seed}, profile {p.name}");
         }
 
@@ -79,7 +79,7 @@ namespace GE.Survival.Weather
             float quiet = Mathf.Lerp(p.windRangeMs.x, p.windMeanMs, 0.4f), peak = FrontBlizzard ? p.blizzardWindMs : Mathf.Lerp(p.windMeanMs, p.windRangeMs.y, Strength);
             if (Steps >= gustAt) { gustA = gustB; gustB = Signed(); gustAt = Steps + Mathf.Max(1, Mathf.RoundToInt(p.gustPeriodS)); }
             float gt = 1f - (gustAt - Steps) / Mathf.Max(1f, p.gustPeriodS), gust = Mathf.Lerp(gustA, gustB, gt * gt * (3f - 2f * gt)) * p.gustMs * (0.5f + 0.5f * Mathf.Max(f, 0.3f));
-            WindMs = Mathf.Max(0f, Mathf.Lerp(quiet, peak, f) + gust);
+            WindMs = Mathf.Max(p.windRangeMs.x, Mathf.Lerp(quiet, peak, f) + gust);
             WindTowardDeg = baseToward + veer * (InFront ? Mathf.SmoothStep(0f, 1f, Phase) : 0f);
             // snow
             float was = FallCmPerHour;

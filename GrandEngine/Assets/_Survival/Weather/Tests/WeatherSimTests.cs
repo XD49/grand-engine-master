@@ -76,6 +76,13 @@ namespace GE.Survival.Weather.Tests
             }
         }
 
+        [Test] public void NoCalmDay_WindStaysInRange()
+        {
+            var s = new WeatherSim(p, 11); float lo = 99f, hi = 0f;
+            for (int t = 0; t < 4 * 3600; t++) { s.StepSeconds(1); if (!s.FrontBlizzard) { lo = Mathf.Min(lo, s.WindMs); hi = Mathf.Max(hi, s.WindMs); } }
+            Assert.That(lo, Is.GreaterThanOrEqualTo(3f), "never calm"); Assert.That(hi, Is.LessThanOrEqualTo(9f + 2f), "max + a gust");
+        }
+
         [Test] public void APin_WinsUntilReleased()
         {
             var s = new WeatherSim(p, 5); var blizz = new WeatherPreset("blizzard", -22f, 15f, 8f, new Vector2(1f, 14f), 3500f);
