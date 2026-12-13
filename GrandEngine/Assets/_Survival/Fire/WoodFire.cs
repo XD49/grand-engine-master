@@ -47,6 +47,8 @@ namespace GE.Survival.Fire
         public string Kind; public float Cm, Len; public Vector3 A, B; public WoodSeg[] S; public bool Held; public int Id;
         public bool Fixed; // LEAN-TO 1 (Coder 4): held in a structure by rule (frozen where it was put; the rest rule never moves it)
         internal bool WasHeld; // DRY-1: picking it up shakes the snow off once
+        // CARRY-1 (Lead 12-13): dragged by the player (Held stays false: it lies on the ground); its heat warms the body as hands only
+        [System.NonSerialized] public bool Carried;
         public float SnowKg { get { float k = 0f; foreach (var s in S) k += s.SnowKg; return k; } }
         internal Vector3 QAt = new Vector3(1e9f, 0f, 0f); // where its heat was last worked out (pieces far from flame redo it every few steps)
         public float R => Cm / 200f;
@@ -94,6 +96,7 @@ namespace GE.Survival.Fire
         [Tooltip("A match lights wood up to this thick, cm")] public float tinderCm = 1.5f;
         [Tooltip("Burning segments closer than this are one fire, m")] public float groupM = 0.5f;
         [Tooltip("Felt warmth: degrees per kW at 1 m")] public float feltCPerKw = 2.75f;
+        [Tooltip("CARRY-1 (Lead 12-13): a held or dragged burning piece warms the body as hands only: its felt warmth is capped at this, deg C (a campfire is not)")] public float handsFeltMaxC = 5f;
         [Header("1b: flame height, catching by fire size")]
         [Tooltip("Flame height = this x kW^flamePow, m (Heskestad's 0.235 Q^0.4 without the bed term: 16 kW 0.7 m, 25 kW 0.85 m, 60 kW 1.2 m)")] public float flameK = 0.235f;
         [Tooltip("Flame height grows as kW to this")] public float flamePow = 0.4f;
@@ -155,7 +158,8 @@ namespace GE.Survival.Fire
     public sealed class WoodGroup
     {
         public Vector3 At; public float Kw, Radius, FlameM, EmberKw, DryKgS, WaterKg, WoodKg, P, WindMs; public int Segs, Burning, Pieces; public bool Held; internal int LastPiece;
-        internal void Reset() { At = default; Kw = Radius = FlameM = EmberKw = DryKgS = WaterKg = WoodKg = P = WindMs = 0f; Segs = Burning = Pieces = 0; Held = false; LastPiece = -1; }
+        public float CarriedKw; // CARRY-1: the share of Kw from held or dragged pieces
+        internal void Reset() { At = default; Kw = Radius = FlameM = EmberKw = DryKgS = WaterKg = WoodKg = P = WindMs = 0f; Segs = Burning = Pieces = 0; Held = false; LastPiece = -1; CarriedKw = 0f; }
     }
 
     public sealed class WoodFire
@@ -566,6 +570,7 @@ namespace GE.Survival.Fire
                 int r = Find(a); if (!byRoot.TryGetValue(r, out var g)) { if (used == pool.Count) pool.Add(new WoodGroup()); g = pool[used++]; g.Reset(); byRoot[r] = g; g.Held = hot[a].p.Held; Groups.Add(g); }
                 var s = hot[a].p.S[hot[a].i]; g.Kw += s.Kw; g.At += s.At * s.Kw; g.Segs++; if (s.S == SegState.Burning) g.Burning++; else g.EmberKw += s.Kw;
                 if (g.LastPiece != hot[a].p.Id) { g.Pieces++; g.LastPiece = hot[a].p.Id; } // a piece's segments are listed together
+                if (hot[a].p.Held || hot[a].p.Carried) g.CarriedKw += s.Kw;
             }
             foreach (var g in Groups)
             {
@@ -613,8 +618,10 @@ namespace GE.Survival.Fire
         // felt warmth at a point, degrees (falls off as 1/d^2 past 1 m)
         public float FeltC(Vector3 at)
         {
-            float h = 0f; foreach (var g in Groups) { float d = Mathf.Max(0.5f, Vector3.Distance(at, g.At + Vector3.up * 0.3f) - g.Radius); h += Set.feltCPerKw * g.Kw / (d * d); }
-            return h;
+            // CARRY-1: what is held or dragged warms as hands only (capped); light, catching and drying still use the full heat
+            float h = 0f, hands = 0f;
+            foreach (var g in Groups) { float d = Mathf.Max(0.5f, Vector3.Distance(at, g.At + Vector3.up * 0.3f) - g.Radius), per = Set.feltCPerKw / (d * d); h += per * Mathf.Max(0f, g.Kw - g.CarriedKw); hands += per * g.CarriedKw; }
+            return h + Mathf.Min(hands, Set.handsFeltMaxC);
         }
         public WoodGroup GroupNear(Vector3 at, float within)
         {
