@@ -139,7 +139,7 @@ MonoBehaviour:
     name: player
     leg: 0.85
     walkSpeed: 1.5
-    sprintSpeed: 3
+    sprintSpeed: 2.4
     canSprint: 1
     height: 1.8
     radius: 0.35
