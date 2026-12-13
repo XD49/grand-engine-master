@@ -311,6 +311,7 @@ namespace GE.Survival.FireScene.EditorTools
         }
         static IEnumerator FetchAll(params string[] kinds) { foreach (var k in kinds) { WoodPiece p = null; yield return Fetch(k, x => p = x); if (p == null) Log($"STUCK fetching a {k} (hands {R.Hands.Count}, live {(R.Live != null ? R.Live.Kind : "none")}, screen \"{R.LastSay}\")"); } }
         static WoodPiece Top(WoodFireRig r) => r.Hands.Count > 0 ? r.Hands[r.Hands.Count - 1] : null;
+        static float StagedKg(List<WoodPiece> l) { float k = 0f; foreach (var p in l) k += p.Kg; return k; }
         // the pile at the camp: pieces resting within 0.8 m of its middle, their wood, the top
         static string Pile(WoodFireRig r)
         {
@@ -346,18 +347,22 @@ namespace GE.Survival.FireScene.EditorTools
             LegEnd(); LegStart("3 drying");
             // 3: two snow-wet logs (35% water) put down beside the fire to dry, 0.6 m and 1.0 m from its middle, 5 minutes
             {
-                yield return FetchAll("log", "log"); var near = r.Hands.Count > 1 ? r.Hands[r.Hands.Count - 1] : null; var far = r.Hands.Count > 1 ? r.Hands[r.Hands.Count - 2] : null;
-                if (near == null || far == null) Log("STUCK drying: not two logs in the hands");
+                // (HANDS-1 armful rule, Lead 12-13: a log goes alone in empty arms, so one log per trip; Q sets it down where aimed)
+                WoodPiece near = null, far = null; var mid = FireMid(r);
+                foreach (var m in new[] { 0.6f, 1.0f })
+                {
+                    WoodPiece lg = null; yield return Fetch("log", x => lg = x); if (lg == null) break;
+                    for (int i = 0; i < lg.S.Length; i++) { var sg = lg.S[i]; sg.Water = 0.35f * sg.Kg; lg.S[i] = sg; }
+                    var stand = StandOff(r, mid, 1.9f); yield return Walk(stand, 0.3f);
+                    var toMe = (Xz(stand) - Xz(mid)).normalized; var side = new Vector2(toMe.y, -toMe.x); var dir = m < 0.8f ? toMe : (toMe * 0.5f + side).normalized;
+                    var spot = new Vector3(mid.x + dir.x * m, r.CampAt.y, mid.z + dir.y * m);
+                    for (int k = 0; k < 3 && r.Hands.Contains(lg); k++) { yield return AimAt(spot, 1.2f); yield return Tap(Key.Q); }
+                    if (r.Hands.Contains(lg)) { Log($"STUCK drying: Q did not set the log down: \"{r.LastSay}\""); break; }
+                    if (m < 0.8f) near = lg; else far = lg;
+                }
+                if (near == null || far == null) Log("STUCK drying: not two logs set down beside the fire");
                 else
                 {
-                    foreach (var lg in new[] { near, far }) for (int i = 0; i < lg.S.Length; i++) { var sg = lg.S[i]; sg.Water = 0.35f * sg.Kg; lg.S[i] = sg; }
-                    var mid = FireMid(r); var stand = StandOff(r, mid, 1.9f); yield return Walk(stand, 0.3f);
-                    var toMe = (Xz(stand) - Xz(mid)).normalized; var side = new Vector2(toMe.y, -toMe.x);
-                    foreach (var (lg, m, dir) in new[] { (near, 0.6f, toMe), (far, 1.0f, (toMe * 0.5f + side).normalized) })
-                    {
-                        var spot = new Vector3(mid.x + dir.x * m, r.CampAt.y, mid.z + dir.y * m);
-                        for (int k = 0; k < 3 && Top(r) == lg; k++) { yield return AimAt(spot, 1.2f); yield return Tap(Key.F); }
-                    }
                     float dn = Vector2.Distance(Xz(near.Mid), Xz(FireMid(r))), df = Vector2.Distance(Xz(far.Mid), Xz(FireMid(r)));
                     Log($"drying: wet logs at {dn:0.00} m and {df:0.00} m from the fire's middle; water {near.Wet * 100f:0}% / {far.Wet * 100f:0}%");
                     yield return Walk(StandOff(r, mid, 2.4f), 0.3f); float at = r.SceneS;
@@ -374,16 +379,31 @@ namespace GE.Survival.FireScene.EditorTools
             //    meanwhile a burning stick taken out as a torch (3 min), and 40 s of 8 m/s wind on the big fire
             {
                 r.Setup(); yield return Ticks(10); Wind(0f);
-                yield return FetchAll("stick", "stick", "log", "log", "log", "log", "log", "log", "branch", "branch", "branch", "branch", "branch", "stick", "stick");
-                Log($"in the hands: {r.Hands.Count} pieces, {HandsKg(r):0.0} kg");
-                var mid = r.CampAt + Vector3.up * 0.05f; yield return Walk(StandOff(r, mid), 0.3f);
+                // (HANDS-1 armful rule, Lead 12-13: no 15 pieces in the arms; they are staged beside the fire first, one per trip,
+                // then taken one at a time and thrown on with G; a log goes alone in empty arms)
+                var mid = r.CampAt + Vector3.up * 0.05f; var staged = new List<WoodPiece>();
+                var standP = StandOff(r, mid); var sideV = Vector3.Cross(Vector3.up, standP - new Vector3(mid.x, standP.y, mid.z)).normalized;
+                var stageAt = standP + sideV * 1.3f; stageAt.y = r.CampAt.y; var srng = new System.Random(7);
+                foreach (var kind in new[] { "stick", "stick", "log", "log", "log", "log", "log", "log", "branch", "branch", "branch", "branch", "branch", "stick", "stick" })
+                {
+                    WoodPiece sp = null; yield return Fetch(kind, x => sp = x); if (sp == null) { Log($"STUCK fetching a {kind} for the pile (screen \"{r.LastSay}\")"); continue; }
+                    yield return Walk(standP, 0.35f); var sj = new Vector3(((float)srng.NextDouble() - 0.5f) * 0.5f, 0f, ((float)srng.NextDouble() - 0.5f) * 0.5f);
+                    for (int t = 0; t < 3 && r.Hands.Contains(sp); t++) { yield return AimAt(stageAt + sj, 1.2f); yield return Tap(Key.Q); }
+                    if (r.Hands.Contains(sp)) Log($"STUCK staging the {kind}: \"{r.LastSay}\""); else staged.Add(sp);
+                }
+                Log($"staged beside the fire: {staged.Count} pieces, {StagedKg(staged):0.0} kg, {Vector2.Distance(Xz(stageAt), Xz(mid)):0.0} m from its middle");
+                yield return Walk(standP, 0.3f);
                 WoodPiece twig = LayTwig(r); if (twig == null) { Log("STUCK no twig in the lay"); yield break; }
                 yield return AimPiece(twig); yield return Tap(Key.C); float lit = r.SceneS; Log($"pile: lay lit, {Pile(r)}");
                 yield return Shot("4_pile_lit", "lit, 15 pieces in the hands");
                 int k = 0; var rng = new System.Random(5);
-                while (r.Hands.Count > 0 && k < 20)
+                while (staged.Count > 0 && k < 20)
                 {
-                    yield return Hold(mid, lit + 8f + k * 5.5f, false, false); var p = Top(r); var j = new Vector3(((float)rng.NextDouble() - 0.5f) * 0.25f, 0f, ((float)rng.NextDouble() - 0.5f) * 0.25f);
+                    yield return Hold(mid, lit + 8f + k * 5.5f, false, false);
+                    var p = staged[0]; staged.RemoveAt(0); if (p.Held || p.AnyHot || !r.W.Pieces.Contains(p)) continue;
+                    yield return AimPiece(p, 1.2f); int hb = r.Hands.Count; yield return Tap(Key.F);
+                    if (r.Hands.Count == hb) { Log($"KNOW pile: F took nothing from the staged {p.Kind} (aimed {(r.Aimed != null ? r.Aimed.Kind : "nothing")}): \"{r.LastSay}\""); continue; }
+                    var j = new Vector3(((float)rng.NextDouble() - 0.5f) * 0.25f, 0f, ((float)rng.NextDouble() - 0.5f) * 0.25f);
                     yield return ThrowHere(r, p.Kind, mid + j); k++;
                     if (k == 5 || k == 10) yield return Shot($"4_pile_{k + 5:00}in", $"{k + 5} pieces in: +{r.SceneS - lit:0} s");
                 }
