@@ -9,8 +9,9 @@ using UnityEngine.Rendering.Universal;
 namespace GE.Survival.FireScene
 {
     // COLD-1 (5), director 13 Dec, grey-box: try A + F first, D + F as the fallback (one switch, `read`).
-    //   F (always): frost on the body, rising from the feet as the warmth drops (ColdBody.FrostShown, which lags while warming),
-    //     plus a small body figure at the screen's edge only when near death (under edgeUnder %).
+    //   F (always): frost on the body as the warmth drops (ColdBody.FrostShown, which lags while warming), plus a small body figure at
+    //     the screen's edge only when near death (under edgeUnder %). v05 look (Art, director 13 Dec): Art's rime grows by areas of the
+    //     suit; the game number (1 - FrostShown) goes through Art's 5-point curve, capped at the 60 % look (BodyFrost.shader).
     //   A: one narrow glass tube in a dark metal bracket on the pack, amber, filled to the warmth (the back bar). No segments, no
     //     numbers. v2 (Lead 12-13): an object lit by the scene, not a sticker; the fill is drawn once more after the post so the cold
     //     grade (ColdBody's saturation drain) never turns it pale: amber at every level, lit by the day's light plus a faint glow.
@@ -20,19 +21,31 @@ namespace GE.Survival.FireScene
     {
         public enum Read { TubeA, EdgeD }
         [Tooltip("A = the amber tube in the pack (+ the edge figure near death); D = the edge figure always (no tube)")] public Read read = Read.TubeA;
-        [Tooltip("F: frost reach at warmth 0, m above the feet (it rises in step with the lost warmth)")] public float frostTopM = 1.75f;
-        [Tooltip("F: frost strength (0 = none)")] [Range(0f, 2f)] public float frostStrength = 1f;
+        [Tooltip("F: the edge figure's frost reach at warmth 0, m above the feet (it rises in step with the lost warmth)")] public float frostTopM = 1.75f;
+        [Tooltip("F: frost on the body (0 = none)")] [Range(0f, 1f)] public float frostStrength = 1f;
         [Tooltip("F: the edge figure shows under this warmth, %")] public float edgeUnder = 30f;
         [Tooltip("The edge figure's height, share of the screen")] public float edgeSize = 0.14f;
         [Tooltip("A: the tube behind the chest bone: back, up, right (m, in the body's frame)")] public Vector3 tubeAt = new Vector3(0.24f, 0.28f, 0f);
         [Tooltip("A: tube length and radius, m")] public Vector2 tubeSize = new Vector2(0.42f, 0.012f);
         [Tooltip("A: the fill's colour (amber), as it shows on screen in full light")] public Color amber = new Color(0.95f, 0.5f, 0.08f);
         [Tooltip("A: the fill's own glow (share of the amber, shows at night)")] [Range(0f, 1f)] public float tubeGlow = 0.12f;
-        [Tooltip("F: most of the suit the rime covers (0..1), so the suit still shows through at the end")] [Range(0f, 1f)] public float frostMaxCover = 0.6f;
+        [Tooltip("F: rime tiles per metre (Art: 6 = ~0.17 m)")] public float rimeTile = 6f;
+        // Art's curve (FROST-BODY v05): game number -> shader number, linear between the points; 0.60 is the cap (the coldest look)
+        public static readonly float[] CurveGame = { 0f, 0.1f, 0.3f, 0.6f, 1f }, CurveShader = { 0f, 0.23f, 0.333f, 0.44f, 0.6f };
+        public static float ShaderS(float game)
+        {
+            game = Mathf.Clamp01(game);
+            for (int i = 1; i < CurveGame.Length; i++) if (game <= CurveGame[i]) return Mathf.Lerp(CurveShader[i - 1], CurveShader[i], (game - CurveGame[i - 1]) / (CurveGame[i] - CurveGame[i - 1]));
+            return CurveShader[CurveShader.Length - 1];
+        }
 
         ColdBody cold; AnimRig rig; Animator anim; Transform chest; Walker walker;
-        Material frostMat; Renderer[] frosted; Transform tube, fill; Material fillMat, glassMat, metalMat, postFillMat; Mesh fillMesh; FillAfterPost pass; Texture2D figure;
+        Material frostMat; Renderer[] frosted; float objScale = 1f;
+        readonly System.Collections.Generic.List<(Renderer r, Mesh orig, Mesh bind)> bound = new System.Collections.Generic.List<(Renderer, Mesh, Mesh)>(); Transform tube, fill; Material fillMat, glassMat, metalMat, postFillMat; Mesh fillMesh; FillAfterPost pass; Texture2D figure;
         public float FrostH { get; private set; }
+        public float GameF { get; private set; }
+        public float S { get; private set; }
+        [System.NonSerialized] public float? GameFOverride; // probes: show this game number instead of the warmth's
         public float TubeShare { get; private set; }
         public bool EdgeShown { get; private set; }
         public string Log { get; private set; } = "";
@@ -57,7 +70,14 @@ namespace GE.Survival.FireScene
         {
             anim = rig.Body.GetComponent<Animator>(); chest = anim && anim.isHuman ? anim.GetBoneTransform(HumanBodyBones.Chest) : null; if (!chest && anim && anim.isHuman) chest = anim.GetBoneTransform(HumanBodyBones.Spine); if (!chest) chest = rig.Body.transform;
             var sh = Shader.Find("GE/Survival/BodyFrost"); if (!sh) { Log = "no BodyFrost shader"; return; }
-            if (!frostMat) frostMat = new Material(sh) { name = "body frost (COLD-1)" };
+            if (!frostMat)
+            {
+                frostMat = new Material(sh) { name = "body frost (COLD-1 v05)" };
+                foreach (var (prop, file) in new[] { ("_RimeAlbedo", "rime_albedo_128"), ("_RimeNormal", "rime_normal_128"), ("_RimeRough", "rime_rough_128"), ("_RimeGrow", "rime_grow_128"), ("_FrostPrio", "frost_prio_BodyA_256") })
+                {
+                    var t = Resources.Load<Texture2D>("Frost/" + file); if (t) frostMat.SetTexture(prop, t); else Log += $" no {file};";
+                }
+            }
             var list = new System.Collections.Generic.List<Renderer>(); var sb = new System.Text.StringBuilder();
             foreach (var r in rig.Body.GetComponentsInChildren<Renderer>())
             {
@@ -65,10 +85,24 @@ namespace GE.Survival.FireScene
                 var mats = r.sharedMaterials; if (System.Array.IndexOf(mats, frostMat) >= 0) continue;
                 var nm = new Material[mats.Length + 1]; mats.CopyTo(nm, 0); nm[mats.Length] = frostMat; r.sharedMaterials = nm; list.Add(r);
                 var mesh = r is SkinnedMeshRenderer smr ? smr.sharedMesh : r.GetComponent<MeshFilter>() ? r.GetComponent<MeshFilter>().sharedMesh : null;
-                sb.Append($" {r.name} ({(mesh ? mesh.subMeshCount : 0)} parts)");
+                sb.Append($" {r.name} ({(mesh ? mesh.subMeshCount : 0)} parts{(Bind(r, mesh) ? ", bind pose" : ", NO bind pose")})");
             }
-            frosted = list.ToArray(); Log = $"frost on {frosted.Length} renderers:{sb}; chest bone {(chest ? chest.name : "none")}";
+            frosted = list.ToArray(); Log = $"frost on {frosted.Length} renderers:{sb}; {objScale:0.000} m per mesh unit; chest bone {(chest ? chest.name : "none")}" + Log;
             if (!tube) MakeTube(); fits = 0; hookT = Time.time;
+        }
+
+        // a copy of the body's mesh with its bind pose in UV5 (position) and UV6 (normal): the rime's patches stick to the suit as it moves
+        bool Bind(Renderer r, Mesh src)
+        {
+            if (!src || !src.isReadable) return false;
+            var m = Instantiate(src); m.name = src.name + " (frost bind pose)"; m.SetUVs(5, src.vertices); m.SetUVs(6, src.normals);
+            if (r is SkinnedMeshRenderer smr)
+            {
+                smr.sharedMesh = m; float mesh = src.bounds.size.magnitude, world = smr.bounds.size.magnitude;
+                if (mesh > 1e-4f && world > 1e-4f) objScale = world / mesh;
+            }
+            else r.GetComponent<MeshFilter>().sharedMesh = m;
+            bound.Add((r, src, m)); return true;
         }
 
         void MakeTube()
@@ -131,9 +165,9 @@ namespace GE.Survival.FireScene
         void LateUpdate()
         {
             if (!cold || !rig || !rig.Body) return;
-            float feet = walker ? walker.transform.position.y : rig.Body.transform.position.y;
             FrostH = frostStrength > 0f ? frostTopM * Mathf.Clamp01(1f - cold.FrostShown / 100f) : 0f;
-            if (frostMat) { frostMat.SetFloat("_FeetY", feet); frostMat.SetFloat("_H", FrostH); frostMat.SetColor("_Tint", new Color(0.72f, 0.78f, 0.84f, Mathf.Clamp01(frostStrength))); frostMat.SetFloat("_Lit", Lit()); frostMat.SetFloat("_MaxCover", frostMaxCover); }
+            GameF = GameFOverride ?? Mathf.Clamp01(1f - cold.FrostShown / 100f); S = frostStrength > 0f ? ShaderS(GameF) : 0f;
+            if (frostMat) { frostMat.SetFloat("_S", S); frostMat.SetFloat("_Tile", rimeTile); frostMat.SetFloat("_ObjScale", objScale); }
             TubeShare = Mathf.Clamp01(cold.Warmth / 100f);
             bool showTube = read == Read.TubeA && chest && fits > 0;
             if (tube) tube.gameObject.SetActive(showTube);
@@ -211,6 +245,12 @@ namespace GE.Survival.FireScene
         void OnDestroy()
         {
             if (frosted != null) foreach (var r in frosted) if (r) { var m = r.sharedMaterials; int i = System.Array.IndexOf(m, frostMat); if (i >= 0) { var l = new System.Collections.Generic.List<Material>(m); l.RemoveAt(i); r.sharedMaterials = l.ToArray(); } }
+            foreach (var (r, orig, m) in bound)
+            {
+                if (r is SkinnedMeshRenderer smr) { if (smr && smr.sharedMesh == m) smr.sharedMesh = orig; }
+                else if (r) { var mf = r.GetComponent<MeshFilter>(); if (mf && mf.sharedMesh == m) mf.sharedMesh = orig; }
+                if (m) Destroy(m);
+            }
             if (frostMat) Destroy(frostMat); if (fillMat) Destroy(fillMat); if (glassMat) Destroy(glassMat); if (figure) Destroy(figure);
         }
     }

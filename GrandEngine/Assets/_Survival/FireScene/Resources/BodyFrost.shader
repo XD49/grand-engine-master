@@ -1,63 +1,110 @@
-// COLD-1 (5): frost on the player's body, rising from the feet. v2 (Lead 12-13): rime in patches on the suit, not a white fill. Drawn as an extra pass over the body's own material: a pale
-// rime laid over it (the body is near black, so brightening it showed nothing), lit by _Lit (ColdBodyFrost: the day's light,
-// a floor at night). _FeetY = the ground under the body, _H = how high the frost reaches, m.
+// COLD-1 (5): frost on the player's body. v05 (Art, director 13 Dec: "first pass", capped at the 60 % look, readable from 10 %).
+// Drawn as an extra pass over the body's own material: Art's rime (albedo, normal, roughness) laid on where it has grown, lit by the
+// scene like the suit (sun, sky, shadows, the flashlight and the fire), alpha = how much rime is there (crisp 0.04 edge).
+//   _S: the shader number after Art's 5-point curve (ColdBodyFrost; 0 = none, 0.60 = the cap, never above).
+//   Growth: each area of the suit starts on its own (Body A's priority map in UV0: R area, G breath zone), facing up helps;
+//   the rime's growth texture cuts it into patches. Rime textures are triplanar in the body's BIND-POSE space (UV5 = position,
+//   UV6 = normal, filled by ColdBodyFrost), tile ~0.17 m, so the patches stick to the suit as it moves. Never the body's own UVs
+//   (the Tripo atlas is cut into tiny islands).
 Shader "GE/Survival/BodyFrost"
 {
     Properties
     {
-        _Tint ("Frost tint x strength", Color) = (0.75, 0.88, 1.1, 1)
-        _FeetY ("Feet height (world), m", Float) = 0
-        _H ("Frost reach above the feet, m", Float) = 0
-        _Lit ("Light on it (0..1)", Float) = 1
-        _MaxCover ("Most of the suit covered (0..1)", Float) = 0.6
+        _S ("Frost (shader number, 0..0.6)", Float) = 0
+        _RimeAlbedo ("Rime colour (sRGB)", 2D) = "white" {}
+        _RimeNormal ("Rime normal (OpenGL)", 2D) = "bump" {}
+        _RimeRough ("Rime roughness", 2D) = "white" {}
+        _RimeGrow ("Rime growth threshold", 2D) = "gray" {}
+        _FrostPrio ("Body priority (UV0: R area, G breath)", 2D) = "black" {}
+        _Tile ("Tiles per metre (6 = ~0.17 m)", Float) = 6
+        _ObjScale ("Metres per mesh unit", Float) = 1
+        _NormalStrength ("Rime normal strength", Float) = 1.2
     }
     SubShader
     {
-        Tags { "Queue" = "Transparent-50" "RenderType" = "Transparent" "IgnoreProjector" = "True" }
-        Cull Back ZWrite Off ZTest LEqual Offset -1, -1 Blend SrcAlpha OneMinusSrcAlpha
+        Tags { "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent-50" "RenderType" = "Transparent" "IgnoreProjector" = "True" }
         Pass
         {
-            CGPROGRAM
+            Name "BodyFrost"
+            Tags { "LightMode" = "UniversalForward" }
+            Cull Back ZWrite Off ZTest LEqual Offset -1, -1
+            Blend SrcAlpha OneMinusSrcAlpha
+            HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #include "UnityCG.cginc"
-            half4 _Tint; float _FeetY, _H, _Lit, _MaxCover;
-            float4 _MainLightPosition; half4 _MainLightColor;
-            struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; };
-            struct v2f { float4 pos : SV_POSITION; float3 wp : TEXCOORD0; float3 n : TEXCOORD1; };
-            v2f vert(appdata v) { v2f o; v.vertex.xyz += v.normal * 0.002; o.pos = UnityObjectToClipPos(v.vertex); o.wp = mul(unity_ObjectToWorld, v.vertex).xyz; o.n = UnityObjectToWorldNormal(v.normal); return o; }
-            float hash(float3 p) { p = frac(p * 0.3183099 + 0.1); p *= 17.0; return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-            float vnoise(float3 x)
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile _ _LIGHT_LAYERS
+            #pragma multi_compile_fog
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            TEXTURE2D(_RimeAlbedo); SAMPLER(sampler_RimeAlbedo);
+            TEXTURE2D(_RimeNormal); SAMPLER(sampler_RimeNormal);
+            TEXTURE2D(_RimeRough); SAMPLER(sampler_RimeRough);
+            TEXTURE2D(_RimeGrow); SAMPLER(sampler_RimeGrow);
+            TEXTURE2D(_FrostPrio); SAMPLER(sampler_FrostPrio);
+            CBUFFER_START(UnityPerMaterial)
+                float4 _RimeAlbedo_ST, _RimeNormal_ST, _RimeRough_ST, _RimeGrow_ST, _FrostPrio_ST;
+                float _S, _Tile, _ObjScale, _NormalStrength;
+            CBUFFER_END
+
+            struct A { float4 pos : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float3 bindPos : TEXCOORD5; float3 bindN : TEXCOORD6; };
+            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 nW : TEXCOORD1; float2 uv : TEXCOORD2; float3 bp : TEXCOORD3; float3 bn : TEXCOORD4; float fog : TEXCOORD5; };
+
+            V vert(A a)
             {
-                float3 i = floor(x), f = frac(x); f = f * f * (3 - 2 * f);
-                return lerp(lerp(lerp(hash(i), hash(i + float3(1, 0, 0)), f.x), lerp(hash(i + float3(0, 1, 0)), hash(i + float3(1, 1, 0)), f.x), f.y),
-                            lerp(lerp(hash(i + float3(0, 0, 1)), hash(i + float3(1, 0, 1)), f.x), lerp(hash(i + float3(0, 1, 1)), hash(i + float3(1, 1, 1)), f.x), f.y), f.z);
+                V o; float3 p = a.pos.xyz + a.n * (0.002 / max(_ObjScale, 1e-4));
+                o.ws = TransformObjectToWorld(p); o.cs = TransformWorldToHClip(o.ws); o.nW = TransformObjectToWorldNormal(a.n); o.uv = a.uv;
+                // no bind channels (another mesh): the skinned position (the patches then slide a little as it moves)
+                bool bind = dot(a.bindN, a.bindN) > 0.01;
+                o.bp = (bind ? a.bindPos : a.pos.xyz) * _ObjScale; o.bn = bind ? a.bindN : a.n;
+                o.fog = ComputeFogFactor(o.cs.z); return o;
             }
-            // rime ON the dark suit: patches (not a fill), heaviest on upward-facing surfaces and on edges and folds (where the normal
-            // turns fast on screen), thicker lower down; the top edge broken by big and small noise, with stray patches above it.
-            // Cover never above _MaxCover, so the suit shows through even at the end; edges of patches crisp, not airbrushed.
-            half4 frag(v2f i) : SV_Target
+
+            float3 TriW(float3 n) { float3 w = pow(abs(n), 4); return w / max(w.x + w.y + w.z, 1e-4); }
+            #define TRI(T, S, p, w) (SAMPLE_TEXTURE2D(T, S, (p).zy) * (w).x + SAMPLE_TEXTURE2D(T, S, (p).xz) * (w).y + SAMPLE_TEXTURE2D(T, S, (p).xy) * (w).z)
+
+            // the rime's normal in bind space (whiteout blend per axis), then turned onto the skinned world normal by the shortest arc
+            float3 RimeNormal(float3 p, float3 w, float3 bn, float3 nW)
             {
-                if (_H <= 0.001) return 0;
-                float3 n = normalize(i.n); float y = i.wp.y - _FeetY;
-                float big = vnoise(i.wp * 3.0 + 11.0), mid = vnoise(i.wp * 19.0), fine = vnoise(i.wp * 61.0 + 3.0), grain = vnoise(i.wp * 160.0 + 7.0);
-                // the broken top edge: +-15 cm big swings, +-5 cm small ones; islands of rime up to 12 cm above it
-                float edge = _H + (big - 0.5) * 0.30 + (mid - 0.5) * 0.10;
-                float below = saturate((edge - y) / 0.35) + step(0.8, mid * big * 1.6) * saturate((edge + 0.12 - y) / 0.12) * 0.6;
-                float up = saturate(n.y * 0.8 + 0.35), fold = saturate(length(fwidth(n)) * 4.0);
-                // how much wants to freeze here, then cut into patches by the noise (hard-ish threshold = crisp patch edges)
-                float want = saturate(below) * (0.35 + 0.65 * up) * (0.75 + 0.5 * fold);
-                float pattern = mid * 0.55 + fine * 0.45;
-                // the pattern sits around 0.5 (0.15..0.85): a threshold of 0.42 covers about 60%, 0.95 nothing
-                float t = lerp(0.95, lerp(0.95, 0.42, saturate(_MaxCover / 0.6)), saturate(want));
-                float cover = smoothstep(t, t + 0.05, pattern);
-                // inside a patch: crystalline, thin where the grain is low (the suit shows); between patches a faint dusting
-                float a = (cover * lerp(0.3, 0.75, grain * fine * 1.6) + saturate(below) * want * 0.12 * grain) * _Tint.a;
-                float light = _Lit * (0.6 + 0.4 * saturate(dot(n, _MainLightPosition.xyz)));
-                float glint = cover * step(0.985, hash(floor(i.wp * 220.0))) * saturate(n.y);
-                return half4(_Tint.rgb * light * (0.8 + 0.35 * grain) + glint * 0.4 * _Lit, saturate(a + glint * 0.3));
+                float3 tx = UnpackNormalScale(SAMPLE_TEXTURE2D(_RimeNormal, sampler_RimeNormal, p.zy), _NormalStrength);
+                float3 ty = UnpackNormalScale(SAMPLE_TEXTURE2D(_RimeNormal, sampler_RimeNormal, p.xz), _NormalStrength);
+                float3 tz = UnpackNormalScale(SAMPLE_TEXTURE2D(_RimeNormal, sampler_RimeNormal, p.xy), _NormalStrength);
+                float3 nx = float3(tx.xy + bn.zy, abs(tx.z) * bn.x), ny = float3(ty.xy + bn.xz, abs(ty.z) * bn.y), nz = float3(tz.xy + bn.xy, abs(tz.z) * bn.z);
+                float3 nb = normalize(nx.zyx * w.x + ny.xzy * w.y + nz.xyz * w.z);
+                float3 v = cross(bn, nW); float c = dot(bn, nW);
+                if (c < -0.999) return nW;
+                return normalize(nb + cross(v, nb) + cross(v, cross(v, nb)) / (1 + c));
             }
-            ENDCG
+
+            half4 frag(V i) : SV_Target
+            {
+                clip(_S - 1e-4);
+                float3 nW = normalize(i.nW), bn = normalize(i.bn);
+                float4 pr = SAMPLE_TEXTURE2D(_FrostPrio, sampler_FrostPrio, i.uv);
+                float P = saturate(pr.r + 0.25 * max(nW.y, 0));
+                float g = saturate((_S - 0.75 * (1 - P)) / 0.35);
+                g = max(g, saturate(4 * _S) * pr.g);
+                float3 p = i.bp * _Tile, w = TriW(bn);
+                float th = TRI(_RimeGrow, sampler_RimeGrow, p, w).r;
+                float cov = saturate((g - th + 0.02) * 25);
+                clip(cov - 0.002);
+
+                SurfaceData s = (SurfaceData)0;
+                s.albedo = TRI(_RimeAlbedo, sampler_RimeAlbedo, p, w).rgb; s.smoothness = 1 - TRI(_RimeRough, sampler_RimeRough, p, w).r;
+                s.metallic = 0; s.occlusion = 1; s.alpha = cov; s.normalTS = float3(0, 0, 1);
+                InputData d = (InputData)0;
+                d.positionWS = i.ws; d.normalWS = RimeNormal(p, w, bn, nW); d.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.ws);
+                d.shadowCoord = TransformWorldToShadowCoord(i.ws); d.fogCoord = i.fog; d.bakedGI = SampleSH(d.normalWS);
+                d.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.cs); d.shadowMask = half4(1, 1, 1, 1);
+                half4 c = UniversalFragmentPBR(d, s);
+                c.rgb = MixFog(c.rgb, i.fog); c.a = cov; return c;
+            }
+            ENDHLSL
         }
     }
 }
