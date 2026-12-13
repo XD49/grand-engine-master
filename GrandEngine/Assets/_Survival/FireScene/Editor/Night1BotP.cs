@@ -115,7 +115,7 @@ namespace GE.Survival.FireScene.EditorTools
             var ds = O.DaySettings.clock; pDayS = DayClock.DayS(ds); pEndS = pDayS + DayClock.NightS(ds);
             pCamp = ns.Camp; var side = Vector3.Cross(Vector3.up, ns.Upwind).normalized;
             pPile = pCamp - side * 1.8f; pPile.y = O.Valley.Ground.SurfaceHeight(pPile.x, pPile.z);
-            pCut = pCamp + side * 3.2f; pCut.y = O.Valley.Ground.SurfaceHeight(pCut.x, pCut.z);
+            pCut = pCamp + side * 4.5f; pCut.y = O.Valley.Ground.SurfaceHeight(pCut.x, pCut.z);
             yield return Ticks(10);
             pAct = "start"; PTl(true);
             Log($"BOT P | start {O.Clock.Face}, camp fire {CampKw():0.0} kW, warmth {pCb.Warmth:0}, matches {r.Matches}; snags {ns.Snags.Count}; dusk at clock {pDayS / 60f:0.0} min, dawn {pEndS / 60f:0.0} min");
@@ -270,9 +270,10 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"RELIGHT P {O.Clock.Face}: laid {laid.Count}, match {(r.Matches < m0 ? "struck" : "NOT struck")} (left {r.Matches}); fire {CampKw():0.0} kW 10 s later; warmth {pCb.Warmth:0}");
         }
         static IEnumerator AtFireCold() { pAct = "no fire"; yield return PTicks(150); }
+        static float NearEnd(WoodPiece p) => Mathf.Min(Vector2.Distance(Xz(p.A), Xz(pCamp)), Vector2.Distance(Xz(p.B), Xz(pCamp)));
         static bool PoleLeft(WoodAxe axe, WoodPiece pole)
         {
-            if (pole == null || !R.W.Pieces.Contains(pole)) return false;
+            if (pole == null || !R.W.Pieces.Contains(pole) || pole.AnyHot) return false; // a burning pole can't be cut: the bot goes for other wood
             var st = axe.Stems.TryGetValue(pole.Id, out var s) ? s : new Stem { ButtCm = pole.Cm, TopCm = pole.Cm, Len = pole.Len };
             return WoodCut.NextCutM(axe.Cut, st) >= 0f;
         }
@@ -304,6 +305,16 @@ namespace GE.Survival.FireScene.EditorTools
             pAct = "carrying the pole home"; yield return Walk(StandAt(r, pCut, 1.0f), 0.4f, 60f); yield return AimAt(pCut, 0.8f);
             if (r.Dragged == pole) { yield return Tap(Key.F); yield return PTicks(4); }
             for (int g = 0; g < 4 && r.Hands.Count > 0; g++) { yield return Tap(Key.Q); yield return PTicks(4); }
+            // a dragged 4 m pole swings in behind: if an end lies near the fire it catches and can't be cut ("too hot to cut")
+            for (int fix = 0; fix < 2 && NearEnd(pole) < 2.5f && !pole.AnyHot; fix++)
+            {
+                pAct = "pulling the pole back from the fire"; var end = Vector2.Distance(Xz(pole.A), Xz(pCamp)) > Vector2.Distance(Xz(pole.B), Xz(pCamp)) ? pole.A : pole.B;
+                yield return Walk(end + (end - pCamp).normalized * 0.8f, 0.4f, 20f); yield return AimAt(end, 0.8f); yield return Tap(Key.F); yield return PTicks(6);
+                if (r.Dragged != pole && !pole.Held) break;
+                var away = Xz(end) - Xz(pCamp); var to = end + new Vector3(away.x, 0f, away.y).normalized * 2.5f; yield return Walk(to, 0.4f, 20f);
+                if (r.Dragged == pole) { yield return Tap(Key.F); yield return PTicks(4); }
+                for (int g = 0; g < 4 && r.Hands.Count > 0; g++) { yield return Tap(Key.Q); yield return PTicks(4); }
+            }
             Log($"BOT P | {O.Clock.Face} the pole home: {Vector2.Distance(Xz(pole.Mid), Xz(pCamp)):0.0} m from the fire, its near end {Mathf.Min(Vector2.Distance(Xz(pole.A), Xz(pCamp)), Vector2.Distance(Xz(pole.B), Xz(pCamp))):0.0} m");
         }
         // the lengths cut off by the camp go on the pile
