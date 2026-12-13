@@ -26,13 +26,14 @@ namespace GE.Survival.FireScene.EditorTools
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, hooked; static int errors; static double t0; const double limitS = 4200;
         static readonly List<string> results = new List<string>(); static InputSettings oldSettings, editSettings;
         static Keyboard kb; static Mouse mouse; static readonly HashSet<Key> keys = new HashSet<Key>(); static Vector2 look; static float pitchSign = 1f;
+        static int reached, missed; static readonly List<string> misses = new List<string>();
         static int aimFights, fetches, firstMiss, labelLies, wrongTakes; static string still; static bool recording; static int frameN, clipN; static WoodGateGrabber grab; static string sayWas = "";
 
         [MenuItem("Survival/FIRE2-GATE play-through (real keys)")]
         public static void Run()
         {
             if (EditorApplication.isPlaying) { Debug.LogError("FIRE2GATE: stop Play first"); return; }
-            running = true; errors = 0; aimFights = 0; fetches = 0; firstMiss = 0; labelLies = 0; wrongTakes = 0; results.Clear(); keys.Clear(); look = Vector2.zero; recording = false; frameN = clipN = 0; sayWas = "";
+            running = true; errors = 0; reached = missed = 0; misses.Clear(); aimFights = 0; fetches = 0; firstMiss = 0; labelLies = 0; wrongTakes = 0; results.Clear(); keys.Clear(); look = Vector2.zero; recording = false; frameN = clipN = 0; sayWas = "";
             System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, "*.png")) System.IO.File.Delete(f);
             System.IO.Directory.CreateDirectory(Frames); foreach (var f in System.IO.Directory.GetFiles(Frames)) System.IO.File.Delete(f);
             editSettings = InputSystem.settings;
@@ -47,14 +48,18 @@ namespace GE.Survival.FireScene.EditorTools
         public static void RunAndQuit() { Run(); EditorApplication.update += QuitWhenDone; }
         // CAM-CALM: the whole gate with the calm boom into its own folder (the camera table and whip first)
         public static void CalmAndQuit() { Dir = "../reports/playtest/2026-12-12_fire2calm/"; RunAndQuit(); }
-        static void QuitWhenDone() { if (running || EditorApplication.isPlaying) return; EditorApplication.update -= QuitWhenDone; EditorApplication.Exit(errors > 0 ? 1 : 0); }
+        static void QuitWhenDone() { if (running || EditorApplication.isPlaying) return; EditorApplication.update -= QuitWhenDone; EditorApplication.Exit(errors > 0 || missed > 0 ? 1 : 0); }
         static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception) { errors++; if (errors < 6) results.Add("error: " + msg + " | " + (stack ?? "").Split('\n')[0]); } }
-        static void Log(string s) { results.Add(s); Debug.Log("FIRE2GATE " + s); }
+        static void Log(string s) { results.Add(s); Debug.Log("FIRE2GATE " + s); if (s.StartsWith("STUCK")) { missed++; misses.Add(s); } }
+        // the verdict: each fire check is reached or NOT reached; any NOT (or a STUCK line, an error, a timeout) fails the run with exit 1
+        static void Check(string what, bool ok) { if (ok) reached++; else { missed++; misses.Add(what); } Log($"CHECK {what}: {(ok ? "reached" : "NOT reached")}"); }
         static void Done(string why)
         {
             running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
             if (oldSettings) InputSystem.settings = oldSettings; CursorGate.Driven = false; if (hooked) Hook(false);
             Time.captureDeltaTime = 0f;
+            if (why != "done") { missed++; misses.Add("the run ended by " + why); }
+            Log($"VERDICT {(missed == 0 && errors == 0 ? "PASS" : "FAIL")}: reached {reached}, NOT reached {missed}, errors {errors}{(misses.Count > 0 ? " | " + string.Join("; ", misses) : "")}");
             Debug.Log($"FIRE2GATE done ({why}), errors {errors}\n" + string.Join("\n", results));
             System.IO.File.WriteAllText(Dir + "log.txt", $"done ({why}), errors {errors}\n" + string.Join("\n", results));
             EditorApplication.playModeStateChanged += HealInput;
@@ -234,6 +239,7 @@ namespace GE.Survival.FireScene.EditorTools
             int m0 = r.Matches;
             for (int a = 0; a < 3 && r.Matches == m0; a++) { yield return AimAt(twig.Mid, 1.5f); yield return Tap(Key.C); }
             Log($"{tag}: match {(r.Matches < m0 ? "struck" : "NOT struck")}, twig {WoodFireRig.State(twig)}, crosshair named {(r.Aimed != null ? r.Aimed.Kind : "nothing")}");
+            Check($"{tag} the match lit the twig", r.Matches < m0);
         }
 
         // CAM-CALM: where the camera sits at each pitch (old 18-32 deg boom, the half calm one, the calm one), the steepest change
@@ -305,7 +311,7 @@ namespace GE.Survival.FireScene.EditorTools
             var stand = StandAt(r, spot, 2.1f, 30f); yield return Walk(stand, 0.3f);
             yield return Light(r, spot, "leg 1"); float lit = r.SceneS;
             foreach (var m in new[] { 3f, 10f }) { yield return Hold(spot, lit + m); yield return Shot($"1_lit_{m:00}s", $"lit +{m:0} s", m == 10f); }
-            Log($"leg 1 grown after 10 s: {Fires(r)}");
+            Log($"leg 1 grown after 10 s: {Fires(r)}"); Check("leg 1 a fire 10 s after the match", Flaming(r));
 
             // 2: two branches, then two logs; each should step the flame up
             foreach (var (kind, wait) in new[] { ("branch", 15f), ("branch", 25f), ("log", 40f), ("log", 60f) })
@@ -401,7 +407,7 @@ namespace GE.Survival.FireScene.EditorTools
                 while (r.Hands.Count > 0) yield return ThrowOn(r, FireMid(r, spot) + Vector3.up * 0.03f);
                 float tIn = r.SceneS; bool back = false;
                 foreach (var m in new[] { 5f, 20f, 60f }) { yield return Hold(spot, tIn + m); back |= Flaming(r); yield return Shot($"5_revive_{m:00}s", $"twigs on the embers +{m:0} s"); }
-                Log($"leg 5: revived: {(back ? "yes" : "NO")} | {Fires(r)}");
+                Log($"leg 5: revived: {(back ? "yes" : "NO")} | {Fires(r)}"); Check("leg 5 the embers revived", back);
             }
 
             // 6: start over; the same lay at 8 m/s, the wind across the player's view
@@ -415,7 +421,7 @@ namespace GE.Survival.FireScene.EditorTools
                 yield return Light(r, spot6, "leg 6"); float lit6 = r.SceneS;
                 foreach (var m in new[] { 3f, 15f, 40f, 90f }) { yield return Hold(spot6, lit6 + m); yield return Shot($"6_wind8_{m:00}s", $"8 m/s cross wind, lit +{m:0} s"); }
                 int caught = 0; foreach (var p in r.W.Pieces) if (p.Kind == "stick" && Vector3.Distance(p.Mid, spot6) < 0.4f && p.S[0].Charred) caught++;
-                Log($"leg 6: after 90 s at 8 m/s: sticks charred {caught}/2 | {Fires(r)}");
+                Log($"leg 6: after 90 s at 8 m/s: sticks charred {caught}/2 | {Fires(r)}"); Check("leg 6 both sticks charred in the 8 m/s wind", caught >= 2);
                 Wind(0f);
             }
             yield return Ticks(5); Log($"matches left {r.Matches}; fetches where the crosshair fought the aim: {aimFights}; wrong piece under the crosshair at the first aim: {firstMiss} of {fetches} fetches; label and F disagreed {labelLies} times; WRONG TAKES {wrongTakes} of {fetches}");
