@@ -45,6 +45,14 @@ namespace GE.Survival.Weather
         [Tooltip("Flakes per second per cm/h of snowfall")] public float flakesPerCmH = 300f;
         public float blizzardFlakes = 3500f;
 
+        [Header("Sky look (the Lead 12-13: the look is apart from the temperature)")]
+        [Tooltip("Quiet white: cloud 0 is a thin high haze over the ground fog (white sky, no sun disc, no stars, clear sky 0), view fogQuiet. Cloud still sets the night low (-26 at cloud 0). Off = cloud 0 is the open blue sky (fogClear)")] public bool whiteQuiet = true;
+        [Tooltip("Fog clear-to / full-at on a quiet white day, m")] public Vector2 fogQuiet = new Vector2(40f, 200f);
+        [Tooltip("The rare clear day (blue sky, sun, the whole valley in view): the chance per qualifying front end; it lasts the quiet spell after it. 0 = never")] [Range(0f, 1f)] public float clearDayChance = 0f;
+        [Tooltip("A clear day only follows a blizzard (the morning after a long strong blizzard)")] public bool clearAfterBlizzardOnly = true;
+        [Tooltip("No clear day in the first game day")] public bool notFirstDay = true;
+        [Tooltip("One game day, play minutes (for notFirstDay)")] public float dayMin = 30f;
+
         // a copy (for the map's blends)
         public ClimateProfile Copy() { var c = Instantiate(this); c.name = name; return c; }
     }

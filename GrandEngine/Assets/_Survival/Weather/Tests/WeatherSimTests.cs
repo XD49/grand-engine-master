@@ -96,5 +96,57 @@ namespace GE.Survival.Weather.Tests
             Assert.That(seed, Is.GreaterThan(0));
             Debug.Log($"WX-SIM: the first blizzard seed (30 play min) from 1 is {seed}");
         }
+
+        // the Lead 12-13: the start zone's day is white and foggy; cloud 0 is quiet white, never the open blue sky (clear day chance 0)
+        static void Run100Days(ClimateProfile p, int seed, System.Action<WeatherSim, WeatherPreset> each)
+        {
+            var s = new WeatherSim(p, seed); var o = new WeatherPreset("t", 0f, 0f, 0f, Vector2.one, 0f);
+            for (int t = 0; t < 100 * 30 * 60; t += 10) { s.StepSeconds(10); s.WriteTo(o); each(s, o); }
+        }
+        [Test] public void QuietWhite_NoClearSky_In100Days()
+        {
+            float minNear = 1e9f, maxFar = 0f, minCloud = 1f;
+            for (int seed = 1; seed <= 20; seed++)
+                Run100Days(p, seed, (s, o) =>
+                {
+                    Assert.AreEqual(0f, o.clearSky, $"seed {seed} at {s.PlaySeconds / 60:0} min: a clear sky");
+                    Assert.LessOrEqual(o.fog.y, p.fogQuiet.y + 0.01f, $"seed {seed} at {s.PlaySeconds / 60:0} min: fog far {o.fog.y:0}");
+                    minNear = Mathf.Min(minNear, o.fog.x); maxFar = Mathf.Max(maxFar, o.fog.y); minCloud = Mathf.Min(minCloud, s.Cloud);
+                });
+            Assert.Less(minCloud, 0.05f, "cloud still falls to about 0 between fronts (the coldest nights)");
+            Debug.Log($"WX-SIM quiet white, 20 seeds x 100 days: fog far max {maxFar:0} m, fog near min {minNear:0.0} m, cloud min {minCloud:0.000}, clear sky 0 throughout");
+        }
+        [Test] public void QuietWhite_TheNightLowStillFollowsCloud()
+        {
+            Assert.AreEqual(-26f, WeatherSim.NightLowC(p, 0f), 0.01f); Assert.AreEqual(-18f, WeatherSim.NightLowC(p, 1f), 0.01f);
+        }
+        [Test] public void AClearDay_OnlyAfterABlizzard_NeverOnDayOne()
+        {
+            p.clearDayChance = 1f; int days = 0; float peak = 0f;
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                bool was = false;
+                Run100Days(p, seed, (s, o) =>
+                {
+                    if (s.ClearDay && !was) { days++; Assert.IsTrue(s.FrontBlizzard, $"seed {seed}: a clear day after a front that was no blizzard"); Assert.GreaterOrEqual(s.PlaySeconds, 30 * 60, $"seed {seed}: a clear day on day one"); }
+                    was = s.ClearDay; peak = Mathf.Max(peak, o.clearSky);
+                });
+            }
+            Assert.Greater(days, 0); Assert.Greater(peak, 0.9f, "the clear day opens the sky");
+            Debug.Log($"WX-SIM clear day chance 1 (after blizzards only, not day one): {days} clear days in 20 x 100 days, clear sky peak {peak:0.00}");
+        }
+        [Test] public void ClearDayChanceZero_LeavesTheTimelineAsItWas()
+        {
+            ulong h0 = WeatherSim.TimelineHash(p, 42, 120f); p.clearAfterBlizzardOnly = false; p.notFirstDay = false;
+            Assert.AreEqual(h0, WeatherSim.TimelineHash(p, 42, 120f));
+        }
+#if UNITY_EDITOR
+        [Test] public void TheStartAsset_HoldsTheWhiteLook()
+        {
+            var a = UnityEditor.AssetDatabase.LoadAssetAtPath<ClimateProfile>("Assets/_Survival/Weather/Climate_Start.asset");
+            Assert.IsNotNull(a); Assert.IsTrue(a.whiteQuiet); Assert.AreEqual(0f, a.clearDayChance); Assert.AreEqual(new Vector2(40f, 200f), a.fogQuiet);
+            Assert.AreEqual(new Vector2(11f, 77f), a.fogOvercast); Assert.AreEqual(-26f, a.nightLowClearC);
+        }
+#endif
     }
 }

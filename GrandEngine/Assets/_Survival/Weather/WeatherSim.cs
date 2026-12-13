@@ -8,7 +8,7 @@ namespace GE.Survival.Weather
     // WX-SIM (Lead 12-13, director: "every playtest different"): a simple weather simulation. Plain C#, no scene objects.
     // Time is PLAY seconds (seconds of play at normal speed; the caller passes real dt x the clock's speed-up, so Y runs it faster).
     // It steps exactly once per play second with its own random numbers from the seed, so one seed = one timeline on any frame rate.
-    //   front: a weather system passing, phase 0..1 over its length (0.5 = its peak); between fronts a quiet spell (clear, light wind)
+    //   front: a weather system passing, phase 0..1 over its length (0.5 = its peak); between fronts a quiet spell (cloud 0, light wind; the look is the profile's: quiet white, or the rare clear day)
     //   cloud: follows the front with a lag, so the sky greys and the fog closes before the first flakes
     //   wind: light between fronts, rising with the front, gusts on top; the direction veers as a front passes
     //   snow: only if the front's roll said so, once cloud passes snowCloud; a blizzard is the same numbers driven harder
@@ -26,6 +26,9 @@ namespace GE.Survival.Weather
         public bool FrontSnows { get; private set; }
         public bool FrontBlizzard { get; private set; }
         public float Cloud { get; private set; }               // 0 clear .. 1 overcast
+        public bool ClearDay { get; private set; }             // the rare clear day (profile clearDayChance); off from the next front
+        public float ClearShare { get; private set; }          // eases toward ClearDay with the cloud lag, so the sky opens and closes softly
+        public int ClearDays { get; private set; }
         public float WindMs { get; private set; }
         public float WindTowardDeg { get; private set; }
         public float FallCmPerHour { get; private set; }
@@ -75,6 +78,7 @@ namespace GE.Survival.Weather
             float lead = InFront ? Mathf.Sin(Mathf.PI * Mathf.Clamp01(Phase * 1.5f) * 0.5f) * (Phase < 0.67f ? 1f : Mathf.Clamp01((1f - Phase) / 0.33f)) : 0f;
             float cloudTarget = InFront ? Mathf.Clamp01(Mathf.Max(lead, f) * (0.75f + 0.25f * Strength) + (FrontSnows ? 0.1f : 0f)) : 0f;
             Cloud += (cloudTarget - Cloud) * (1f - Mathf.Exp(-1f / Mathf.Max(1f, p.cloudLagMin * 60f)));
+            ClearShare += ((ClearDay ? 1f : 0f) - ClearShare) * (1f - Mathf.Exp(-1f / Mathf.Max(1f, p.cloudLagMin * 60f)));
             // wind: light in the quiet, rising with the front; a blizzard drives it to blizzardWindMs
             float quiet = Mathf.Lerp(p.windRangeMs.x, p.windMeanMs, 0.4f), peak = FrontBlizzard ? p.blizzardWindMs : Mathf.Lerp(p.windMeanMs, p.windRangeMs.y, Strength);
             if (Steps >= gustAt) { gustA = gustB; gustB = Signed(); gustAt = Steps + Mathf.Max(1, Mathf.RoundToInt(p.gustPeriodS)); }
@@ -90,7 +94,7 @@ namespace GE.Survival.Weather
 
         void StartFront()
         {
-            var p = Profile; InFront = true; Phase = 0f; Fronts++;
+            var p = Profile; InFront = true; Phase = 0f; Fronts++; if (ClearDay) Say("the clear day ends"); ClearDay = false;
             FrontBlizzard = Next01() < p.blizzardChance; FrontSnows = FrontBlizzard || Next01() < p.snowChance; if (FrontBlizzard) BlizzardFronts++; if (FrontSnows) SnowFronts++;
             Strength = FrontBlizzard ? 1f : 0.5f + 0.5f * Next01();
             frontLen = (FrontBlizzard ? Range(p.blizzardMin) + 4f : Range(p.frontMin)) * 60f; // a blizzard's front: its snow length + the build-up and clearing
@@ -101,6 +105,9 @@ namespace GE.Survival.Weather
         void EndFront()
         {
             InFront = false; Phase = 0f; baseToward = Mathf.Repeat(baseToward + veer, 360f); veer = 0f;
+            // the rare clear day: rolled only when the chance is above 0 and the front qualifies (so chance 0 leaves every timeline as it was)
+            var p = Profile; if (p.whiteQuiet && p.clearDayChance > 0f && (!p.clearAfterBlizzardOnly || FrontBlizzard) && (!p.notFirstDay || PlaySeconds >= p.dayMin * 60f) && Next01() < p.clearDayChance)
+            { ClearDay = true; ClearDays++; Say("a clear day follows"); }
             quietLeft = Range(Profile.quietMin) * 60f; Say($"front {Fronts} clears; quiet for {quietLeft / 60f:0.0} play min");
         }
 
@@ -113,11 +120,12 @@ namespace GE.Survival.Weather
             o.nightSwing = NightSwing(p, Cloud, ClockDayC, ClockNightC); o.airC = AirC(p, o.nightSwing, ClockDayC, CalmAirC);
             o.windMs = WindMs; o.fallCmPerHour = FallCmPerHour;
             float snow = Mathf.Clamp01(FallCmPerHour / Mathf.Max(0.01f, p.snowMaxCmH));
-            var fog = Vector2.Lerp(p.fogClear, p.fogOvercast, Cloud); fog = Vector2.Lerp(fog, p.fogSnow, snow);
+            float open = p.whiteQuiet ? ClearShare : 1f; // the sky look: quiet white unless the rare clear day (or a profile without whiteQuiet)
+            var fog = Vector2.Lerp(Vector2.Lerp(p.fogQuiet, p.fogClear, open), p.fogOvercast, Cloud); fog = Vector2.Lerp(fog, p.fogSnow, snow);
             if (FrontBlizzard && Snowing) fog = Vector2.Lerp(fog, p.fogBlizzard, Mathf.Clamp01(FallCmPerHour / Mathf.Max(0.01f, p.blizzardSnowCmH)));
             o.fog = fog;
             o.flakes = FrontBlizzard && Snowing ? Mathf.Lerp(FallCmPerHour * p.flakesPerCmH, p.blizzardFlakes, Mathf.Clamp01(FallCmPerHour / Mathf.Max(0.01f, p.blizzardSnowCmH))) : FallCmPerHour * p.flakesPerCmH;
-            o.clearSky = 1f - Cloud;
+            o.clearSky = open * (1f - Cloud);
         }
         // the clock's night cooling x this: the night low = nightLowClearC + cloudNightWarmC x cloud, the day high = dayHighC
         // (DayClock.Offset: (clock air - calm air) x nightSwing, the clock running calm air -12 by day to -24 at night)
