@@ -233,13 +233,61 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"{tag}: the lay: {Lay(r, spot)}; still in the hands {r.Hands.Count}; fetching + laying took {r.SceneS - t0:0} s");
             yield return Walk(StandAt(r, spot, 2.1f, 30f), 0.3f);
         }
+        // MATCH-AIM (the Lead 12-13): aim across the lay at twig height like a hand (11 x 3 points); at each, what the label names and
+        // what C would light (MatchPick) must agree, and at least 17 of 33 points must light the tinder (the count before the cut-1 merge)
+        static IEnumerator Sweep(WoodFireRig r, Vector3 spot, WoodPiece twig, string tag)
+        {
+            var me = Body.position; var fwd = X0z((Xz(spot) - Xz(me)).normalized, 0f); var side = Vector3.Cross(Vector3.up, fwd);
+            Log($"{tag} sweep: body {Vector2.Distance(Xz(me), Xz(spot)):0.00} m from the spot, lay: {Lay(r, spot)}");
+            int n = 0, tinder = 0, lies = 0;
+            for (float u = -0.25f; u <= 0.251f; u += 0.05f) for (float v = -0.1f; v <= 0.101f; v += 0.1f)
+            {
+                yield return AimAt(twig.Mid + side * u + fwd * v, 0.8f); yield return Ticks(2);
+                var m = r.MatchPick; string label = r.AimLabel; n++; if (m != null && m.Kind == "twig") tinder++;
+                bool says = label.Contains("C match"), agree = m == null ? !says : says && label.StartsWith(m.Kind + ",");
+                if (!agree) lies++;
+                Log($"{tag} sweep u {u:+0.00;-0.00} v {v:+0.00;-0.00}: label \"{label.Replace("     ", " | ")}\", C lights {(m != null ? m.Kind : "nothing")}{(agree ? "" : "  <- DISAGREE")}");
+            }
+            Log($"{tag} sweep: {tinder} of {n} points light the tinder, label and C disagree at {lies}");
+            Check($"{tag} sweep: label and C agree at all {n} points", lies == 0);
+            Check($"{tag} sweep: at least 17 of 33 points light the tinder", n == 33 && tinder >= 17);
+        }
+        // MATCH-AIM: a stick lying fully over a twig; aiming at the hidden twig's middle names the twig and C lights it
+        static IEnumerator StickOver(WoodFireRig r)
+        {
+            r.Setup(); yield return Ticks(10); Wind(0f);
+            var a7 = Xz(r.CampAt) - Xz(r.StoreAt); a7 = a7.normalized; var spot = r.CampAt + X0z(a7, 0f) * 1.6f; spot.y = r.CampAt.y;
+            var dir = X0z(new Vector2(a7.y, -a7.x), 0f);
+            var twig = r.W.Make("twig", 0.05f, spot - dir * 0.25f, spot + dir * 0.25f); r.W.Pieces.Add(twig); r.PlaceAt(twig, spot, dir);
+            var stick = r.W.Make("stick", 0.05f, spot - dir * 0.35f, spot + dir * 0.35f); r.W.Pieces.Add(stick); r.PlaceAt(stick, spot + Vector3.up * 0.03f, dir);
+            yield return Ticks(10);
+            Log($"stick over: twig mid {twig.Mid}, stick mid {stick.Mid} ({stick.Mid.y - twig.Mid.y:0.00} m higher, {Vector2.Distance(Xz(stick.Mid), Xz(twig.Mid)):0.00} m apart flat)");
+            yield return Walk(StandAt(r, spot, 2.1f, 30f), 0.3f);
+            int m0 = r.Matches; yield return AimAt(twig.Mid, 1.5f); yield return Ticks(3);
+            var m = r.MatchPick; string label = r.AimLabel;
+            Log($"stick over: crosshair names {(r.Aimed != null ? r.Aimed.Kind : "nothing")}, label \"{label.Replace("     ", " | ")}\", C lights {(m != null ? m.Kind : "nothing")}");
+            Check("stick over the twigs: the label names the twig with C match", m == twig && label.StartsWith("twig,") && label.Contains("C match"));
+            yield return Tap(Key.C); yield return Ticks(5);
+            Log($"stick over: match {(r.Matches < m0 ? "struck" : "NOT struck")}, twig {WoodFireRig.State(twig)}, stick {WoodFireRig.State(stick)}");
+            Check("stick over the twigs: C lit the twig", r.Matches < m0 && twig.AnyHot);
+        }
         static IEnumerator Light(WoodFireRig r, Vector3 spot, string tag)
         {
             var twig = LowestTwig(r, spot); if (twig == null) { Log($"STUCK {tag}: no twig in the lay"); yield break; }
+            if (tag == "leg 1") yield return Sweep(r, spot, twig, tag);
             int m0 = r.Matches;
             for (int a = 0; a < 3 && r.Matches == m0; a++) { yield return AimAt(twig.Mid, 1.5f); yield return Tap(Key.C); }
             Log($"{tag}: match {(r.Matches < m0 ? "struck" : "NOT struck")}, twig {WoodFireRig.State(twig)}, crosshair named {(r.Aimed != null ? r.Aimed.Kind : "nothing")}");
             Check($"{tag} the match lit the twig", r.Matches < m0);
+            if (System.Environment.GetEnvironmentVariable("FIRE2_TRACE") == "1")
+            {
+                for (int k = 0; k < 8; k++)
+                {
+                    foreach (var q in r.W.Pieces) if (!q.Held && Vector3.Distance(q.Mid, spot) < 0.5f) for (int i = 0; i < q.S.Length; i++) { var g = q.S[i]; Log($"TRACE {r.SceneS:0.0} {q.Kind}#{q.Id} seg {i} at {g.At} {g.S} heat {g.Heat:0.00} kg {g.Kg:0.000}/{g.Kg0:0.000} wet {g.Wet:0.00} kw {g.Kw:0.00} q {g.Q:0.00} qo {g.QOther:0.00} cover {g.Cover:0.00} buried {g.Buried} snow {g.SnowKg:0.000} roofed {g.Roofed}"); }
+                    yield return Ticks(k < 4 ? 3 : 30);
+                }
+                if (System.Environment.GetEnvironmentVariable("FIRE2_TRACE_ONLY") == "1") { Done("trace only"); yield break; }
+            }
         }
 
         // CAM-CALM: where the camera sits at each pitch (old 18-32 deg boom, the half calm one, the calm one), the steepest change
@@ -424,6 +472,7 @@ namespace GE.Survival.FireScene.EditorTools
                 Log($"leg 6: after 90 s at 8 m/s: sticks charred {caught}/2 | {Fires(r)}"); Check("leg 6 both sticks charred in the 8 m/s wind", caught >= 2);
                 Wind(0f);
             }
+            yield return StickOver(r);
             yield return Ticks(5); Log($"matches left {r.Matches}; fetches where the crosshair fought the aim: {aimFights}; wrong piece under the crosshair at the first aim: {firstMiss} of {fetches} fetches; label and F disagreed {labelLies} times; WRONG TAKES {wrongTakes} of {fetches}");
         }
         static float HandsKg(WoodFireRig r) { float k = 0f; foreach (var h in r.Hands) k += h.Kg; return k; }

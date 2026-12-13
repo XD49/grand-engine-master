@@ -50,6 +50,9 @@ namespace GE.Survival.FireScene
         [Tooltip("FIRE-PLAY-1 (director 12-11): a burning piece in the hands goes out after this many game seconds, whatever it is")] public float brandMaxS = 30f;
         [Tooltip("FIRE-PLAY-1: the hands box says the flame is dying this many game seconds before the end")] public float brandHintS = 8f;
         [Tooltip("FIRE-PLAY-1: how much the carrier's body shields a burning piece in the hands from the wind (0 = open air, 1 = none)")] [Range(0f, 1f)] public float brandShelter = 0.6f;
+        [Header("MATCH-AIM (the Lead 12-13): C lights the thinnest dry unburnt piece near the crosshair line; the label names the same piece")]
+        [Tooltip("A piece counts if its surface is this close to the crosshair line (camera to the first ground hit), m")] public float matchLineM = 0.15f;
+        [Tooltip("...and this close to the body (flat), m")] public float matchReachM = 2.6f;
         [Tooltip("FIRE-PLAY-1: in this scene the camera may look down this far (the valley's maxPitchDeg still caps it), deg")] public float lookDownDeg = 70f;
         [Tooltip("Snowfall caught by a piece lying in the open, m2")] public float pieceCatchM2 = 0.04f;
 
