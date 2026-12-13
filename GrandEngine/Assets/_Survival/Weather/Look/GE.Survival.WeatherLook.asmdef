@@ -1,0 +1,19 @@
+{
+    "name": "GE.Survival.WeatherLook",
+    "rootNamespace": "GE.Survival.WeatherLook",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Snow",
+        "GE.Survival.One",
+        "GE.Survival.Weather"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

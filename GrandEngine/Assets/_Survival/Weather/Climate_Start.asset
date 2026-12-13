@@ -45,3 +45,13 @@ MonoBehaviour:
   clearAfterBlizzardOnly: 1
   notFirstDay: 1
   dayMin: 30
+  daySightThinM: 300
+  daySightOrdinaryM: 90
+  daySightOvercastM: 60
+  daySightFrontM: 35
+  daySightBlizzardM: 15
+  daySightThinCloud: 0.005
+  daySightOrdinaryCloud: 0.05
+  daySightOvercastFrom: 0.75
+  dayFogStartM: 3
+  dayFogStartBlizzardM: 0.5
