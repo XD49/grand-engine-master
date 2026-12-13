@@ -9,7 +9,7 @@ namespace GE.Survival.FireScene
     // snow rig's placeholder test wall) just upwind of the fire as a wind wall. Sets itself up once the fire scene is ready: the
     // player is placed so the camp lands 1.6 m downwind of the wall, the camp is laid again (WoodFireRig.Setup), the store's heaps
     // are carried 40 m off to the side, branches and logs go on the tinder and it is lit, the clock goes to early night.
-    // The look switch (Ctrl+L, Ctrl+J flashlight, Ctrl+B bounce) is added here as in Fire2.
+    // The look switch (L, J flashlight, K bounce) is added here as in Fire2.
     public sealed class ColdScene : MonoBehaviour
     {
         [Tooltip("The wood store this far from the camp, m")] public float storeM = 40f;
@@ -24,7 +24,7 @@ namespace GE.Survival.FireScene
         void Start()
         {
             one = FindAnyObjectByType<OneRig>(); rig = GetComponent<WoodFireRig>();
-            if (!FindAnyObjectByType<LookTest>()) new GameObject("Look test (Ctrl+L)").AddComponent<LookTest>();
+            if (!FindAnyObjectByType<LookTest>()) new GameObject("Look test (L)").AddComponent<LookTest>();
             if (!GetComponent<FireLampShadows>()) gameObject.AddComponent<FireLampShadows>(); // fix 4: fire light blocked by the wall, body, trunks
         }
 

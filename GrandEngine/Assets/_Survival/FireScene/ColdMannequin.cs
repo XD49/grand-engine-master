@@ -7,7 +7,7 @@ namespace GE.Survival.FireScene
     // COLD-1 (director 12-13): the grey mannequin (body A, Humanoid, ANIM-1's clips and feet) is the player's body in Survival_Cold1.
     // The mover decides, the body follows (AnimRig as a guest: the scene's own mover, keys and snow). HandAim turns the head, then
     // holds the flashlight in the right hand along the crosshair's aim; past ~70 deg standing still the body turns in place
-    // (eased). The flashlight (LookTest, Ctrl+J) shines from the hand (LookTest.HandLamp).
+    // (eased). The flashlight (LookTest, J) shines from the hand (LookTest.HandLamp).
     public sealed class ColdMannequin : MonoBehaviour
     {
         [SerializeField] AnimSettings anim;

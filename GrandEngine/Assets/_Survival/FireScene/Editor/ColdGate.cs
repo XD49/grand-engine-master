@@ -14,13 +14,13 @@ namespace GE.Survival.FireScene.EditorTools
     //  A. the times table through the REAL felt code: the body put in each place and weather, the walker's own felt reading
     //     (Walker.Env.FeltC: air, wind chill, wind shelter, fire heat) averaged over 2 s, then the rule (Fire/Cold.cs) for standing,
     //     walking and working: minutes from full to dead (or from empty to full when it gains).
-    //  B. stills of each stage (warmth held at 100, 60, 35, 18, 5) at night by the fire, with the look off and on (Ctrl+L, step C);
+    //  B. stills of each stage (warmth held at 100, 60, 35, 18, 5) at night by the fire, with the look off and on (L, step C);
     //     a warming still (5 -> 50: colour back, frost still melting) and the placeholder death (fading, then awake at the fire).
     //   unity command --project-path . script eval "GE.Survival.FireScene.EditorTools.ColdGate.Run(); 1"
     public static class ColdGate
     {
-        const string Dir = "../reports/playtest/2026-12-12_cold1/";
-        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running; static double t0; static int errors;
+        static readonly string Dir = System.Environment.GetEnvironmentVariable("PROBE_OUT") ?? "../reports/playtest/2026-12-12_cold1/";
+        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running; static double t0; static int errors, fails; static string ended;
         static readonly List<string> results = new List<string>(); static string still; static Grabber grab;
         static OneRig O => Object.FindAnyObjectByType<OneRig>();
         static WoodFireRig R => Object.FindAnyObjectByType<WoodFireRig>();
@@ -29,26 +29,33 @@ namespace GE.Survival.FireScene.EditorTools
         public static void Run()
         {
             if (EditorApplication.isPlaying) { Debug.LogError("COLDGATE: stop Play first"); return; }
-            running = true; errors = 0; results.Clear(); still = null;
+            running = true; errors = 0; fails = 0; ended = null; results.Clear(); still = null;
             System.IO.Directory.CreateDirectory(Dir); foreach (var f in System.IO.Directory.GetFiles(Dir, "*.png")) System.IO.File.Delete(f);
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(ColdSceneTools.ScenePath);
             jobs.Clear(); jobs.Push(Gate()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
+        // windowed, quits Unity when done: exit 0 = PASS (no errors, nothing STUCK or FAIL, ran to the end), 1 = FAIL
+        public static void RunAndQuit() { Run(); EditorApplication.update += QuitWhenDone; }
+        static bool Passed => errors == 0 && fails == 0 && ended == "done";
+        static void QuitWhenDone() { if (running || EditorApplication.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode) return; EditorApplication.update -= QuitWhenDone; EditorApplication.Exit(Passed ? 0 : 1); }
         static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception) { errors++; if (errors < 4) results.Add("error: " + msg); } }
-        static void Log(string s) { results.Add(s); Debug.Log("COLDGATE " + s); }
+        static void Log(string s) { if (s.StartsWith("STUCK") || s.Contains("FAIL")) fails++; results.Add(s); Debug.Log("COLDGATE " + s); }
         static void Done(string why)
         {
-            running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureDeltaTime = 0f;
+            running = false; ended = why; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureDeltaTime = 0f;
+            Shader.SetGlobalFloat("_GE_AirOld", 0f); if (beamEye) Object.DestroyImmediate(beamEye.gameObject); if (beamRt) Object.DestroyImmediate(beamRt); if (beamTex) Object.DestroyImmediate(beamTex);
+            string verdict = $"COLDGATE done ({why}), errors {errors}, fails {fails}: {(Passed ? "PASS" : "FAIL")}";
+            results.Insert(0, verdict);
             try { System.IO.File.WriteAllText(Dir + "results.txt", string.Join("\n", results)); } catch { }
-            Debug.Log($"COLDGATE done ({why}), errors {errors}\n" + string.Join("\n", results));
+            Debug.Log(verdict + "\n" + string.Join("\n", results));
             EditorApplication.isPlaying = false;
         }
         static void Step()
         {
             if (!running) return;
-            if (EditorApplication.timeSinceStartup - t0 > 900) { Done("timeout"); return; }
+            if (EditorApplication.timeSinceStartup - t0 > 1400) { Done("timeout"); return; }
             if (!EditorApplication.isPlaying) return;
             try { while (jobs.Count > 0) { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) { jobs.Push(inner); continue; } break; } jobs.Pop(); } if (jobs.Count == 0) Done("done"); }
             catch (System.Exception e) { Debug.LogException(e); Done("exception"); }
@@ -221,10 +228,106 @@ namespace GE.Survival.FireScene.EditorTools
                     Shader.SetGlobalFloat("_GE_BeamFadeBoth", 0f);
                     Log($"E lighthouse: lamp {H:0.0} m up, beam {h.transform.eulerAngles.x:0} deg down, cone {h.spotAngle:0} deg; stood {dIn:0} m out on the beam");
                 }
+                if (h) yield return BeamTurn(o, look, h, camp, ds);
                 look.HouseYaw = float.NaN; look.Lighthouse = false;
             }
             if (look) look.Set(false); cb.Hold = false;
             o.Clock.Paused = false;
+        }
+
+        // F (Lead 12-13; the director: far away the lighthouse cone popped in and out as he only turned the camera). Cause: the view's
+        // far plane (~45 m, the fog's end + 5, square to the view): the cone's part past it was clipped, and the whole cone skipped
+        // once its bounds were past it, so the cut moved with the turn. Here: turn in place at distances from the lamp; a gate camera
+        // that copies the view (its far plane too) draws the scene with and without the cone; the cone's pixels per 2 deg step. Old = as before the fix (the
+        // shader's _GE_AirOld and the cone's own bounds), new = the fix. A pop = one step that changes the count by over a third of
+        // the turn's peak. FAIL if the new way pops.
+        const int EyeW = 320, EyeH = 180;
+        static Camera beamEye; static RenderTexture beamRt; static Texture2D beamTex;
+        static Color32[] beamOff;
+        static Color32[] EyeShot()
+        {
+            beamEye.Render(); var prev = RenderTexture.active; RenderTexture.active = beamRt; beamTex.ReadPixels(new Rect(0, 0, EyeW, EyeH), 0, 0, false); beamTex.Apply(false); RenderTexture.active = prev;
+            return beamTex.GetPixels32();
+        }
+        // the cone's pixels as the view sees them (hills and the body in front hide it): the scene drawn twice in the same frame,
+        // with and without the cone; a pixel counts when the cone adds more than 3 (of 255) to it
+        static int BeamPixels(Camera main, Renderer beam, Vector3 at, float yaw, float pitch, out double sum)
+        {
+            if (!beamEye)
+            {
+                beamRt = new RenderTexture(EyeW, EyeH, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); beamTex = new Texture2D(EyeW, EyeH, TextureFormat.RGBA32, false);
+                beamEye = new GameObject("Gate beam eye").AddComponent<Camera>(); beamEye.enabled = false;
+            }
+            beamEye.CopyFrom(main); beamEye.targetTexture = beamRt; LookTest.OwnDepth(beamEye);
+            beamEye.transform.SetPositionAndRotation(at, Quaternion.Euler(pitch, yaw, 0f));
+            beam.enabled = false; beamOff = EyeShot(); beam.enabled = true; var on = EyeShot();
+            int n = 0; sum = 0;
+            for (int i = 0; i < on.Length; i++)
+            {
+                int m = Mathf.Max(on[i].r - beamOff[i].r, Mathf.Max(on[i].g - beamOff[i].g, on[i].b - beamOff[i].b));
+                if (m > 3) { n++; sum += m; }
+            }
+            return n;
+        }
+        static void OldBeam(Renderer beam, bool old)
+        {
+            Shader.SetGlobalFloat("_GE_AirOld", old ? 1f : 0f);
+            if (old) beam.ResetLocalBounds(); else beam.localBounds = new Bounds(Vector3.zero, Vector3.one * 1e5f);
+        }
+        static IEnumerator BeamTurn(OneRig o, LookTest look, Light h, Vector3 camp, DayClockSettings ds)
+        {
+            Renderer beam = null; foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) if (r.name == "Lighthouse beam") beam = r;
+            if (!beam) { Log("F FAIL: no lighthouse beam renderer"); yield break; }
+            var baseP = h.transform.position; baseP.y = o.Valley.Ground.SurfaceHeight(baseP.x, baseP.z);
+            var toCamp = Flat(camp - baseP).normalized; var beamDir = Quaternion.Euler(0f, 60f, 0f) * toCamp; var perp = new Vector3(-beamDir.z, 0f, beamDir.x);
+            look.HouseYaw = Mathf.Atan2(beamDir.x, beamDir.z) * Mathf.Rad2Deg; yield return Frames(10);
+            var mid = baseP + beamDir * look.settings.lighthouseHitM * 0.5f + Vector3.up * 3f;
+            var main = o.Valley.Camera.Cam; var snow = o.Snow; var csv = new System.Text.StringBuilder("weather,mode,dist_m,turn_deg,cone_px,cone_sum\n");
+            float[] dists = { 15f, 35f, 55f, 90f, 130f }; int newPops = 0;
+            Log($"F lighthouse turn: far plane {main.farClipPlane:0} m (the old cut), air light fades {look.settings.airFarM - look.settings.airFadeM:0}..{look.settings.airFarM:0} m; cone {beam.bounds.size.magnitude:0} m bounds; a pop = a 2 deg step changing the cone's pixels by over 1/3 of the turn's peak");
+            Log("F weather | mode | from the lamp m | peak px | px facing | pops");
+            foreach (var wx in new[] { "night", "day", "blizzard" })
+            {
+                if (wx == "day") o.Clock.Set(DayClock.DayS(ds) * 0.5f); else o.Clock.Set(DayClock.DayS(ds) + ds.turnMin * 60f + 60f);
+                snow.SetWeatherNow(wx == "blizzard" ? WeatherKind.Blizzard : WeatherKind.Calm); yield return Frames(90);
+                foreach (float d in dists)
+                {
+                    var at = baseP + perp * d; yield return Stand(at, mid, 2f); yield return Frames(15);
+                    var eyeAt = main.transform.position; var to = mid - eyeAt; float yaw0 = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, pitch = -Mathf.Atan2(to.y, Flat(to).magnitude) * Mathf.Rad2Deg;
+                    foreach (bool old in new[] { true, false })
+                    {
+                        OldBeam(beam, old); int peak = 0, pops = 0, facing = 0; var counts = new List<int>();
+                        for (int k = -50; k <= 50; k++)
+                        {
+                            int n = BeamPixels(main, beam, eyeAt, yaw0 + k * 2f, pitch, out double sum); if (k == 0) facing = n;
+                            peak = Mathf.Max(peak, n); counts.Add(n); csv.Append($"{wx},{(old ? "old" : "new")},{d:0},{k * 2},{n},{sum:0}\n");
+                        }
+                        // against the whole turn's peak (the cone sliding in at the frame's edge is a few percent a step)
+                        for (int k = 1; k < counts.Count; k++) if (Mathf.Abs(counts[k] - counts[k - 1]) * 3 > peak && peak > 150) pops++;
+                        if (!old) newPops += pops;
+                        Log($"F {wx} | {(old ? "old" : "new")} | {d:0} | {peak} | {facing} | {pops}");
+                        // stills from the play camera turning in place: 30 deg left, facing, 30 deg right (old: only the night at 55 and 90 m)
+                        if (!old || (wx == "night" && (d == 55f || d == 90f)))
+                            foreach (int turn in new[] { -30, 0, 30 })
+                            {
+                                var c = o.Valley.Camera; c.Yaw = yaw0 + turn; c.Pitch = Mathf.Max(-20f, pitch); yield return Frames(12);
+                                BeamPixels(main, beam, main.transform.position, main.transform.eulerAngles.y, main.transform.eulerAngles.x, out _);
+                                yield return Shot($"beam_{wx}_{d:000}m_{(old ? "old" : "new")}_turn{(turn < 0 ? "L" : turn > 0 ? "R" : "0")}{Mathf.Abs(turn):00}");
+                            }
+                    }
+                }
+            }
+            OldBeam(beam, false);
+            // the cost: frame time facing the lamp from 90 m at night, old then new
+            o.Clock.Set(DayClock.DayS(ds) + ds.turnMin * 60f + 60f); snow.SetWeatherNow(WeatherKind.Calm); yield return Stand(baseP + perp * 90f, mid, 2f);
+            foreach (bool old in new[] { true, false })
+            {
+                OldBeam(beam, old); yield return Frames(30); float t1 = Time.realtimeSinceStartup; int f1 = Time.frameCount; yield return Frames(150);
+                Log($"F cost {(old ? "old" : "new")}: {(Time.realtimeSinceStartup - t1) * 1000f / Mathf.Max(1, Time.frameCount - f1):0.00} ms a frame at 90 m (editor, look on)");
+            }
+            OldBeam(beam, false);
+            try { System.IO.File.WriteAllText(Dir + "beam_turn.csv", csv.ToString()); } catch (System.Exception e) { Log("F FAIL: csv " + e.Message); }
+            Log(newPops == 0 ? "F PASS: the cone never pops on a turn (new)" : $"F FAIL: {newPops} pop(s) on a turn (new)");
         }
     }
 }

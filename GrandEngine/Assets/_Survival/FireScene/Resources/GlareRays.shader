@@ -24,6 +24,7 @@ Shader "GE/Survival/GlareRays"
             #pragma multi_compile_fog
             #include "UnityCG.cginc"
             half4 _Color; float _Radius, _Pierce, _Count, _Shimmer;
+            float _GE_AirFar, _GE_AirFade, _GE_AirOld;
             UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
             struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; };
             struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float4 sp : TEXCOORD1; float dist : TEXCOORD2; };
@@ -31,7 +32,17 @@ Shader "GE/Survival/GlareRays"
             {
                 v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.uv;
                 float3 wp = mul(unity_ObjectToWorld, v.vertex).xyz;
-                o.sp = ComputeScreenPos(o.pos); COMPUTE_EYEDEPTH(o.sp.z); o.dist = length(_WorldSpaceCameraPos - wp); return o;
+                o.sp = ComputeScreenPos(o.pos); COMPUTE_EYEDEPTH(o.sp.z); o.dist = length(_WorldSpaceCameraPos - wp);
+                // COLD-1 beam pop: kept inside the far plane (~45 m) so it is never clipped there, as in AirGlow
+                if (_GE_AirOld < 0.5)
+                {
+                #if defined(UNITY_REVERSED_Z)
+                    o.pos.z = max(o.pos.z, o.pos.w * 1e-6);
+                #else
+                    o.pos.z = min(o.pos.z, o.pos.w * 0.999999);
+                #endif
+                }
+                return o;
             }
             float hash2(float2 p) { p = frac(p * float2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return frac((p.x + p.y) * p.x); }
             // value noise round the circle (x wraps at n) and over time (y)
@@ -57,7 +68,9 @@ Shader "GE/Survival/GlareRays"
                 float a = s1 * m1 * exp(-r / max(0.05, len1 * 0.38)) * 1.6 + s2 * m2 * exp(-r / max(0.05, len2 * 0.3)) * 0.6;
                 // soft where they meet (the halo is there) and gone before the quad's edge
                 a *= saturate(r * 6) * saturate((1 - r) * 3);
-                float scene = LinearEyeDepth(SAMPLE_DEPTH_TEXTURE_PROJ(_CameraDepthTexture, UNITY_PROJ_COORD(i.sp)));
+                float rawD = SAMPLE_DEPTH_TEXTURE_PROJ(_CameraDepthTexture, UNITY_PROJ_COORD(i.sp));
+                float scene = _GE_AirOld < 0.5 && Linear01Depth(rawD) > 0.9995 ? 1e6 : LinearEyeDepth(rawD); // nothing drawn there: nothing in front
+                if (_GE_AirOld < 0.5 && _GE_AirFar > 0) a *= saturate((_GE_AirFar - i.dist) / max(1.0, _GE_AirFade));
                 a *= saturate((scene - (i.sp.z - _Radius)) / max(0.01, _Radius));
                 float f = 1;
                 #if defined(FOG_EXP2)

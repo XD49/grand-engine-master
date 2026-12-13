@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 
 namespace GE.Survival.FireScene
 {
-    // LOOK-TEST (12-12, the director's BioShock night reference): a switch in Survival_Fire2, OFF by default; Ctrl+L turns it on.
+    // LOOK-TEST (12-12, the director's BioShock night reference): a switch in Survival_Fire2, OFF by default; L turns it on (was Ctrl+L).
     // When on it goes over the scene's own look every frame (after the day light, OneRig at 5000): a dark blue night, the fire
     // the only warm colour; exponential-squared fog so shapes go flat at 20-30 m; dense sideways wind streaks lit by the lights
     // (the snow glows near a fire); a fake bounce on every light (FakeBounce); a halo on each fire seen far off in the snow; a
@@ -62,6 +62,8 @@ namespace GE.Survival.FireScene
             [Header("Halo and beam")]
             [Tooltip("Halo size = (0.6 + 0.9 sqrt(intensity)) x this x (1 + distance / haloSpread), m: the farther, the more air scatters it")] public float haloSize = 1.1f;
             public float haloSpread = 30f;
+            [Tooltip("COLD-1 beam pop (Lead 12-13): light in the air (beams, halos, glare) is seen this far, m, then gone; it was cut at the view's far plane (~45 m), a cut that moved as the camera turned")] public float airFarM = 160f;
+            [Tooltip("COLD-1: over this last stretch, m, it fades out (no hard cut)")] public float airFadeM = 50f;
             [Tooltip("Halo brightness per unit of light intensity")] public float haloGain = 0.07f;
             [Tooltip("Beam brightness")] public float beamGain = 0.12f;
             [Tooltip("Blowing snow in the halo and beam (0 smooth .. 1 streaky)")] [Range(0f, 1f)] public float airNoise = 0.7f;
@@ -105,7 +107,7 @@ namespace GE.Survival.FireScene
         // COLD-1: the flashlight held in a hand (ColdMannequin's HandAim): its pose; null = the old shoulder lamp
         public static System.Func<Pose?> HandLamp;
         public bool On { get; private set; }
-        // the flashlight and the bounce start off inside the look (Ctrl+J, Ctrl+B): the bounce leaks through walls (Lead 12-12)
+        // the flashlight and the bounce start off inside the look (J, K): the bounce leaks through walls (Lead 12-12)
         public bool Flashlight = false, Lighthouse = true, BounceOn = false;
         // pass 2 parts, each its own switch for the cost table: lit flakes (else the pass-1 streaks), lit smoke, the fires' longer lamps
         public bool LitFlakes = true, LitSmoke = true, BigLamps = true;
@@ -124,7 +126,7 @@ namespace GE.Survival.FireScene
         static void Boot()
         {
             if (SceneManager.GetActiveScene().name != "Survival_Fire2" || I) return;
-            new GameObject("Look test (Ctrl+L)").AddComponent<LookTest>();
+            new GameObject("Look test (L)").AddComponent<LookTest>();
         }
         void Awake() { I = this; }
         void OnDestroy() { if (I == this) I = null; Set(false); if (profile) Destroy(profile); foreach (var o in new Object[] { streakMat, flakeMat, smokeMat, dot, beamMatF, beamMatH, haloMat, cone }) if (o) Destroy(o); }
@@ -152,9 +154,9 @@ namespace GE.Survival.FireScene
         void Update()
         {
             var k = Keyboard.current; if (k == null) return;
-            bool ctrl = k.leftCtrlKey.isPressed || k.rightCtrlKey.isPressed; if (!ctrl) return;
+            // COLD-1 keys (Lead 12-13): plain keys, no Ctrl: the editor keeps Ctrl+letters in Play (Ctrl+O opened a scene, Ctrl+B builds)
             if (k.lKey.wasPressedThisFrame) Set(!On);
-            if (On && k.bKey.wasPressedThisFrame) { BounceOn = !BounceOn; foreach (var b in bounces) if (b) b.enabled = BounceOn; }
+            if (On && k.kKey.wasPressedThisFrame) { BounceOn = !BounceOn; foreach (var b in bounces) if (b) b.enabled = BounceOn; }
             if (On && k.jKey.wasPressedThisFrame) { Flashlight = !Flashlight; if (flash) flash.enabled = Flashlight; if (spill) spill.enabled = Flashlight; if (flashBeam) flashBeam.enabled = Flashlight; }
         }
 
@@ -188,14 +190,14 @@ namespace GE.Survival.FireScene
             if (!houseGlare && haloMat)
             {
                 var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "Lighthouse glare (look test)"; Destroy(q.GetComponent<Collider>()); q.transform.SetParent(transform, false);
-                houseGlare = q.GetComponent<MeshRenderer>(); houseGlare.sharedMaterial = haloMat; houseGlare.shadowCastingMode = ShadowCastingMode.Off; houseGlare.receiveShadows = false;
+                houseGlare = q.GetComponent<MeshRenderer>(); NeverCulled(houseGlare); houseGlare.sharedMaterial = haloMat; houseGlare.shadowCastingMode = ShadowCastingMode.Off; houseGlare.receiveShadows = false;
             }
             var raysSh = Shader.Find("GE/Survival/GlareRays");
             if (!houseRays && raysSh)
             {
                 raysMat = new Material(raysSh) { name = "Glare rays (look test)" };
                 var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "Lighthouse glare rays (look test)"; Destroy(q.GetComponent<Collider>()); q.transform.SetParent(transform, false);
-                houseRays = q.GetComponent<MeshRenderer>(); houseRays.sharedMaterial = raysMat; houseRays.shadowCastingMode = ShadowCastingMode.Off; houseRays.receiveShadows = false;
+                houseRays = q.GetComponent<MeshRenderer>(); NeverCulled(houseRays); houseRays.sharedMaterial = raysMat; houseRays.shadowCastingMode = ShadowCastingMode.Off; houseRays.receiveShadows = false;
             }
             if (!rim)
             {
@@ -212,10 +214,16 @@ namespace GE.Survival.FireScene
             var l = new GameObject(name).AddComponent<Light>(); l.transform.SetParent(transform, false);
             l.type = LightType.Spot; l.shadows = LightShadows.None; l.color = new Color(1f, 0.985f, 0.95f); return l;
         }
+        // COLD-1 beam pop: Unity skips a renderer whose bounds lie past the view's far plane (~45 m), so a far lamp's cone or glare
+        // vanished whole as the view turned; these few air-light pieces are always drawn (the shader keeps them inside the far plane
+        // and fades them out by distance)
+        // gates: a camera that makes its own depth texture and no post (URP), so the air light it draws is tested against its own view
+        public static void OwnDepth(Camera c) { var ad = c.GetUniversalAdditionalCameraData(); ad.requiresDepthOption = CameraOverrideOption.On; ad.renderPostProcessing = false; }
+        static void NeverCulled(Renderer r) { r.localBounds = new Bounds(Vector3.zero, Vector3.one * 1e5f); }
         MeshRenderer Beam(string name, out Material m)
         {
             var g = new GameObject(name); g.transform.SetParent(transform, false);
-            g.AddComponent<MeshFilter>().sharedMesh = cone; var r = g.AddComponent<MeshRenderer>(); r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            g.AddComponent<MeshFilter>().sharedMesh = cone; var r = g.AddComponent<MeshRenderer>(); r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; NeverCulled(r);
             m = new Material(Shader.Find("GE/Survival/AirGlow")) { name = name }; m.SetFloat(ModeId, 1f); r.sharedMaterial = m; return r;
         }
         void PlaceHouse()
@@ -277,8 +285,21 @@ namespace GE.Survival.FireScene
             b.share = settings.bounceShare; b.rangeMul = settings.bounceRange; b.enabled = On && BounceOn;
         }
 
+        // the H help line for the look keys (and the frost softness key in Cold1), under the wood rig's own help
+        public const string LookHelp = "L look test     J flashlight     K bounce";
+        WoodFireRig helpRig; bool helpWas;
+        void HelpLine()
+        {
+            if (!helpRig) helpRig = FindAnyObjectByType<WoodFireRig>(); if (!helpRig) return;
+            var one = FindAnyObjectByType<OneRig>(); if (!one || !one.Snow) return;
+            bool full = helpRig.FullHelp; if (full == helpWas) return; helpWas = full; if (!full) return;
+            string cold = FindAnyObjectByType<ColdBody>() ? "     O frost softness" : "";
+            one.Snow.SetHelp(OneRig.Help.Replace("F fire here", "") + "\n" + WoodFireRig.ShortHelp + "     F3 weather rows\n" + LookHelp + cold);
+        }
+        static readonly int AirFarId = Shader.PropertyToID("_GE_AirFar"), AirFadeId = Shader.PropertyToID("_GE_AirFade");
         void LateUpdate()
         {
+            HelpLine(); Shader.SetGlobalFloat(AirFarId, settings.airFarM); Shader.SetGlobalFloat(AirFadeId, settings.airFadeM);
             if (!On) return;
             if (!one) one = FindAnyObjectByType<OneRig>(); var v = one ? one.Valley : null; if (!v || !v.Ready) return;
             var s = settings; var cam = v.Camera ? v.Camera.Cam : null; var snow = one.Snow;

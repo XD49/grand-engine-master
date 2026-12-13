@@ -28,6 +28,7 @@ Shader "GE/Survival/AirGlow"
             half4 _Color; float _Mode, _Radius, _Pierce; float4 _Wind, _Axis;
             float _Near, _Len; // beam: fade in over _Near m from the apex (_Len = the cone's length, m); 0 = no fade
             float _GE_BeamFadeBoth; // global, gate only: 1 = the old two-sided fade (before/after stills)
+            float _GE_AirFar, _GE_AirFade, _GE_AirOld; // global (the look test): air light ends softly, fully gone at _GE_AirFar m over the last _GE_AirFade m
             UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; };
             struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 wp : TEXCOORD1; float3 n : TEXCOORD2; float4 sp : TEXCOORD3; float dist : TEXCOORD4; };
@@ -35,7 +36,19 @@ Shader "GE/Survival/AirGlow"
             {
                 v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.uv;
                 o.wp = mul(unity_ObjectToWorld, v.vertex).xyz; o.n = UnityObjectToWorldNormal(v.normal);
-                o.sp = ComputeScreenPos(o.pos); COMPUTE_EYEDEPTH(o.sp.z); o.dist = length(_WorldSpaceCameraPos - o.wp); return o;
+                o.sp = ComputeScreenPos(o.pos); COMPUTE_EYEDEPTH(o.sp.z); o.dist = length(_WorldSpaceCameraPos - o.wp);
+                // COLD-1 beam pop (Lead 12-13): the view's far plane is only ~45 m (fog end + 5, square to the view), so a lamp's cone or
+                // glare past it was cut, and the cut moved as the camera turned. Air light ignores depth (ZTest Always): keep it inside the
+                // far plane so it is never clipped there; the distance fade below ends it softly instead
+                if (_GE_AirOld < 0.5)
+                {
+                #if defined(UNITY_REVERSED_Z)
+                    o.pos.z = max(o.pos.z, o.pos.w * 1e-6);
+                #else
+                    o.pos.z = min(o.pos.z, o.pos.w * 0.999999);
+                #endif
+                }
+                return o;
             }
             float hash(float3 p) { p = frac(p * 0.3183099 + 0.1); p *= 17.0; return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); }
             float vnoise(float3 x)
@@ -46,7 +59,9 @@ Shader "GE/Survival/AirGlow"
             }
             half4 frag(v2f i) : SV_Target
             {
-                float scene = LinearEyeDepth(SAMPLE_DEPTH_TEXTURE_PROJ(_CameraDepthTexture, UNITY_PROJ_COORD(i.sp)));
+                float rawD = SAMPLE_DEPTH_TEXTURE_PROJ(_CameraDepthTexture, UNITY_PROJ_COORD(i.sp));
+                // nothing drawn there (the far plane, ~45 m): nothing in front of the light, not a wall at the far plane
+                float scene = _GE_AirOld < 0.5 && Linear01Depth(rawD) > 0.9995 ? 1e6 : LinearEyeDepth(rawD);
                 float a;
                 if (_Mode < 0.5)
                 {
@@ -65,6 +80,8 @@ Shader "GE/Survival/AirGlow"
                     a *= saturate((scene - i.sp.z) / max(0.01, _Radius));
                     a *= saturate(i.uv.y * max(_Len, 0.01) / max(_Near, 0.001));
                 }
+                // a soft end by distance in place of the far plane's hard cut (globals from the look test; 0 = none)
+                if (_GE_AirOld < 0.5 && _GE_AirFar > 0) a *= saturate((_GE_AirFar - length(_WorldSpaceCameraPos - i.wp)) / max(1.0, _GE_AirFade));
                 // blowing snow: noise squeezed along the wind (streaks), carried by it
                 float ws = length(_Wind.xyz); float3 wd = ws > 0.01 ? _Wind.xyz / ws : float3(1, 0, 0);
                 float3 p = i.wp - wd * dot(i.wp, wd) * 0.8 - _Wind.xyz * _Time.y * 0.2;
