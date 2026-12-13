@@ -20,16 +20,16 @@ MonoBehaviour:
   gapPx: 6
   bottomPx: 58
   lampIntensity: 900
-  lampRange: 30
+  lampRange: 45
   lampAngle: 34
   lampInner: 0.2
   lampCapE: 0.35
   lampNearMin: 0.001
   lampCapFromM: 6
   lampCapAimShare: 0.8
-  spillShare: 0.12
-  spillAngle: 70
-  spillRange: 12
+  spillShare: 0.3
+  spillAngle: 80
+  spillRange: 22
   lampColour: {r: 1, g: 0.95, b: 0.86, a: 1}
   headUpM: 1.66
   headForwardM: 0.38

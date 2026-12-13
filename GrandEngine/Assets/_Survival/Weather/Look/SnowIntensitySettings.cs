@@ -43,8 +43,10 @@ namespace GE.Survival.WeatherLook
         [Header("LOOK-D streak fix (the director 12-13, a real blizzard photo): a flake is as bright as the lit snow on the ground")]
         [Tooltip("Snow albedo: a flake = this x (ambient + sun on flat ground), never darker than the air")] [Range(0f, 1f)] public float snowAlbedo = 0.9f;
         [Tooltip("By day the lit ground snow measured 1.2x the air on screen (0.72 vs 0.60, grey 0.5): a flake is never under the air x this")] [Range(1f, 1.6f)] public float flakeOverAir = 1.25f;
+        [Tooltip("By day, the fog share already on the body (camera-to-body distance): x at the ladder bottom, y at the top. The fog end stays (director 12-13: 8-10 % .. 30 %)")] public Vector2 bodyFog = new Vector2(0.09f, 0.30f);
+        [Tooltip("By night, the same: the fog share on the body, a flat near veil on top of the exp2 far look (approved night C untouched; exp2 0.05 alone gives 2.2 % at 3 m)")] public Vector2 bodyFogNight = new Vector2(0.09f, 0.30f);
+        [Tooltip("By day a flake is this much brighter than the lit ground snow: lit from all sides (sky dome + bounce), the ground from above only (Lead 12-13 strip)")] [Range(1f, 1.6f)] public float flakeOverGround = 1.22f;
         [Tooltip("The sky term's opacity")] [Range(0f, 1f)] public float skyAlpha = 0.85f;
-        [Tooltip("Flakes seen above the horizon are backlit: this much darker than the lit-snow colour (Lead 12-13: 6-10 %), 0 at and under the horizon")] [Range(0f, 0.3f)] public float skyBacklit = 0.08f;
         [Tooltip("By day, near streaks a second at any intensity in the camera-to-body space, so some always cross the body (few, small)")] public float nearDayRate = 900f;
         [Tooltip("The mass of flakes veils the distance white: the air goes this share toward the flake colour at intensity 1 (by day; 0 at the bottom)")] [Range(0f, 1f)] public float veilWhite = 0.45f;
         [Header("Near soft flakes (out of focus, the director 12-13)")]
