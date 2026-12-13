@@ -15,6 +15,8 @@ namespace GE.Survival.Hold
         public bool Held { get; set; }     // a mover has it
         public float ReleasedAt = -99f;    // Time.time of the last release
         public float QuietS;               // seconds below the sleep speeds (rest mode b freezes after a while)
+        // the Lead 12-13 (a stick wedged in a heap spun on its axis for ever): where the centre was when it last moved over 1 mm, and when
+        public Vector3 StillAt; public float StillFrom;
         // HOLD-FEEL 6: let go to settle by physics (a soft set-down, or woken by the support rule): frozen where it lies once still
         public bool Settling { get; private set; }
         public float SettledFrom { get; private set; }

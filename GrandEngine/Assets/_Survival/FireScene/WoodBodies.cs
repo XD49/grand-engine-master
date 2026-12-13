@@ -29,8 +29,8 @@ namespace GE.Survival.FireScene
         public Vector3 Pos => (P.A + P.B) * 0.5f;
         public bool Awake => Rb && !Rb.isKinematic && !HeldNow;
         // a piece with any part under the snow is held by it (buried by snowfall or drift): it stays until dug free
-        public void Settle() { if (HeldNow || !Rb || (Rb.isKinematic && Owner.Buried(this))) return; Owner.PoseFromModel(this); Rb.isKinematic = false; Rb.WakeUp(); QuietS = 0f; AwakeS = 0f; }
-        public void Lift(float dy) { P.A.y += dy; P.B.y += dy; P.Layout(); Owner.PoseFromModel(this); }
+        public void Settle() { if (P.Fixed) return; if (HeldNow || !Rb || (Rb.isKinematic && Owner.Buried(this))) return; Owner.PoseFromModel(this); Rb.isKinematic = false; Rb.WakeUp(); QuietS = 0f; AwakeS = 0f; }
+        public void Lift(float dy) { if (P.Fixed) return; P.A.y += dy; P.B.y += dy; P.Layout(); Owner.PoseFromModel(this); }
         public float GapBelow(float max) => Owner.GapBelow(this, max);
     }
 
