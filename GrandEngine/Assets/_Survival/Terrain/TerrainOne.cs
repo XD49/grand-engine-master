@@ -1,0 +1,183 @@
+using GE.Survival.Core;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.Terrain
+{
+    // TERRAIN-1 step 1 scene root (Survival_Terrain1): grey ground from the seed. The generator fills one 0.5 m grid for the
+    // patch; the ground is drawn and collided only in a ring around the player; the far land is drawn coarse from the same
+    // rules out to farRadius. Everything made hangs under the World root (the moving zero point's stub: today it never moves;
+    // a true position is World.position + local, and new code reads positions through it).
+    //
+    // Keys (judging view):
+    //   F1  fog: far haze (default) / the game's fog / off        F2  high view (mouse turns it) / back to the walker
+    //   F3  save the map picture (reports/playtest/2026-12-14_terrain1)   F4  fast walk x5 on / off
+    //   F5  a new seed (a new land)    Home  back to the start
+    //   Shape settings are live: change them in the TerrainSettings asset in Play and the land is made again.
+    public sealed class TerrainOne : MonoBehaviour
+    {
+        [SerializeField] TerrainSettings settings;
+        [SerializeField] ValleySettings body; // the walker, camera, look and materials (shared with S0-CORE)
+        public TerrainSettings Settings => settings;
+#if UNITY_EDITOR
+        public void EditorSet(TerrainSettings t, ValleySettings v) { settings = t; body = v; }
+#endif
+        public TerrainGen Gen { get; private set; }
+        public GroundData Ground { get; private set; }
+        public GroundChunks Chunks { get; private set; }
+        public FarLand Far { get; private set; }
+        public Walker Player { get; private set; }
+        public FollowCamera Camera { get; private set; }
+        public Transform World => worldRoot;
+        public int Seed { get; private set; }
+        public float GenerateMs { get; private set; }
+        public float RingMs { get; private set; }
+        public bool Ready { get; private set; }
+        public int FogMode { get; private set; }   // 0 far haze, 1 the game's fog, 2 off
+        public bool HighView { get; private set; }
+        public bool Fast { get; private set; }
+        public int Builds { get; private set; }
+
+        Transform worldRoot; SurvivalLook look; WalkerSettings walk, walkFast; string builtKey; float keyChangedAt = -1f; string pendingKey;
+
+        void Awake()
+        {
+            if (!settings || !body) { Debug.LogError("TerrainOne: settings missing"); enabled = false; return; }
+            var camGo = new GameObject("Camera"); camGo.transform.SetParent(transform, false); camGo.tag = "MainCamera";
+            var cam = camGo.AddComponent<UnityEngine.Camera>();
+            Camera = camGo.AddComponent<FollowCamera>(); Camera.Settings = body.camera;
+            camGo.AddComponent<AudioListener>();
+            look = new GameObject("Look").AddComponent<SurvivalLook>(); look.transform.SetParent(transform, false);
+            look.Settings = body.look; look.Cam = cam; look.Sun = SurvivalLook.MakeSun(look.transform); look.Apply();
+
+            walk = JsonUtility.FromJson<WalkerSettings>(JsonUtility.ToJson(body.walker));
+            walkFast = JsonUtility.FromJson<WalkerSettings>(JsonUtility.ToJson(body.walker)); walkFast.walkSpeed *= 5f; walkFast.sprintSpeed *= 5f;
+            var go = new GameObject("Player"); go.transform.SetParent(transform, false);
+            go.AddComponent<CharacterController>();
+            Player = go.AddComponent<Walker>(); Player.Settings = walk; Player.ApplyBody();
+            var shape = GameObject.CreatePrimitive(PrimitiveType.Capsule); shape.name = "Body";
+            Destroy(shape.GetComponent<Collider>()); shape.transform.SetParent(go.transform, false);
+            shape.transform.localPosition = new Vector3(0f, walk.height * 0.5f, 0f);
+            shape.transform.localScale = new Vector3(walk.radius * 2f, walk.height * 0.5f, walk.radius * 2f);
+            if (body.bodyMaterial) shape.GetComponent<Renderer>().sharedMaterial = body.bodyMaterial;
+            Camera.Target = Player;
+            var input = gameObject.AddComponent<WalkerInput>(); input.Walker = Player; input.Cam = Camera;
+
+            Seed = settings.newSeedEachPlay ? Random.Range(1, 1000000) : settings.seed;
+            Rebuild(true);
+            SetFog(0);
+        }
+
+        // the live key: the seed and every shape number and curve key (a change makes the land again)
+        string Key() => Seed + "|" + JsonUtility.ToJson(settings.shape) + Curve(settings.shape.climbCurve) + Curve(settings.shape.ridgeCurve) + Curve(settings.shape.erosionCurve);
+        static string Curve(AnimationCurve c)
+        {
+            if (c == null) return "-"; var sb = new System.Text.StringBuilder();
+            foreach (var k in c.keys) sb.Append(k.time.ToString("0.###")).Append(',').Append(k.value.ToString("0.###")).Append(',').Append(k.inTangent.ToString("0.##")).Append(',').Append(k.outTangent.ToString("0.##")).Append(';');
+            return sb.ToString();
+        }
+
+        // make the land from the seed and shape; `toStart` puts the walker at the start, else it keeps its place (live shaping)
+        public void Rebuild(bool toStart)
+        {
+            Ready = false;
+            var keep = Player.transform.position;
+            if (worldRoot) Destroy(worldRoot.gameObject);
+            worldRoot = new GameObject("World").transform; worldRoot.SetParent(transform, false);
+            float t0 = Time.realtimeSinceStartup;
+            Gen = new TerrainGen(Seed, settings.shape);
+            Ground = Gen.Fill(Vector2.zero, settings.patchSize, settings.cellSize);
+            GenerateMs = (Time.realtimeSinceStartup - t0) * 1000f;
+
+            var at = toStart ? Vector3.zero : keep; at.y = Ground.SurfaceHeight(at.x, at.z);
+            t0 = Time.realtimeSinceStartup;
+            Chunks = new GameObject("Ground").AddComponent<GroundChunks>(); Chunks.transform.SetParent(worldRoot, false);
+            Chunks.RingNear = settings.drawRadius; Chunks.RingFar = settings.dropRadius; Chunks.Focus = at; Chunks.MaxRebuildsPerFrame = 4;
+            Chunks.Build(Ground, settings.chunkSize, body.look, body.groundMaterial);
+            RingMs = (Time.realtimeSinceStartup - t0) * 1000f;
+            Far = new GameObject("Far land").AddComponent<FarLand>(); Far.transform.SetParent(worldRoot, false);
+            Far.Build(Gen, settings.patchSize, settings.farRadius, body.look, body.groundMaterial, Chunks);
+            EdgeWalls();
+            Player.Ground = Ground;
+            float axisYaw = Mathf.Atan2(Gen.Axis.x, Gen.Axis.y) * Mathf.Rad2Deg; // look up the valley
+            Player.Place(at, toStart ? axisYaw : Player.transform.eulerAngles.y);
+            if (toStart) Camera.ResetView(axisYaw);
+            builtKey = Key(); pendingKey = null; Builds++; Ready = true;
+            Debug.Log($"TERRAIN seed {Seed}: {Ground.Nx}x{Ground.Nz} points ({settings.patchSize:0} m at {settings.cellSize} m) generated in {GenerateMs:0} ms; " +
+                      $"ring {Chunks.Shown} of {Chunks.ChunksX * Chunks.ChunksZ} chunks drawn in {RingMs:0} ms; far land {Far.Tiles} tiles in {Far.BuildMs:0} ms");
+        }
+
+        void EdgeWalls()
+        {
+            float h = settings.patchSize * 0.5f - 2f, top = 2000f;
+            Wall(new Vector3(-h, 0f, 0f), new Vector3(1f, top, 2f * h)); Wall(new Vector3(h, 0f, 0f), new Vector3(1f, top, 2f * h));
+            Wall(new Vector3(0f, 0f, -h), new Vector3(2f * h, top, 1f)); Wall(new Vector3(0f, 0f, h), new Vector3(2f * h, top, 1f));
+        }
+        void Wall(Vector3 at, Vector3 size)
+        {
+            var w = new GameObject("Edge wall"); w.transform.SetParent(worldRoot, false); w.transform.localPosition = at;
+            w.AddComponent<BoxCollider>().size = size;
+        }
+
+        void Update()
+        {
+            if (!Ready) return;
+            var kb = Keyboard.current;
+            if (kb != null)
+            {
+                if (kb.f1Key.wasPressedThisFrame) SetFog((FogMode + 1) % 3);
+                if (kb.f2Key.wasPressedThisFrame) SetHighView(!HighView);
+                if (kb.f3Key.wasPressedThisFrame) SaveMap();
+                if (kb.f4Key.wasPressedThisFrame) SetFast(!Fast);
+                if (kb.f5Key.wasPressedThisFrame) NewSeed(Random.Range(1, 1000000));
+                if (kb.homeKey.wasPressedThisFrame) { var s = new Vector3(0f, Ground.SurfaceHeight(0f, 0f), 0f); Chunks.Focus = s; Chunks.UpdateRing(true); Player.Place(s, 0f); }
+            }
+            // live shaping: wait for the numbers to settle (dragging a curve), then make the land again where the walker stands
+            var k = Key();
+            if (k != builtKey)
+            {
+                if (k != pendingKey) { pendingKey = k; keyChangedAt = Time.unscaledTime; }
+                else if (Time.unscaledTime - keyChangedAt > 0.4f) Rebuild(false);
+            }
+            Chunks.Focus = Player.transform.position;
+        }
+
+        public void NewSeed(int seed) { Seed = seed; Rebuild(true); }
+        public string SaveMap() => TerrainMap.Save(Gen, settings.patchSize * 2f, 1024, settings.patchSize, TerrainMap.DefaultPath(Seed));
+        public void SetFast(bool on) { Fast = on; Player.Settings = on ? walkFast : walk; }
+
+        // 0 and 2 light the land as a clear grey day (the judging light: the shape must read); 1 is the game's own dusk look and fog
+        public void SetFog(int mode)
+        {
+            FogMode = mode;
+            if (mode == 1) { look.Settings = body.look; look.Apply(); return; }
+            look.Settings = null; // SurvivalLook stops re-applying its look each frame; the judging light below stays
+            var cam = Camera.Cam; var sky = new Color(0.7f, 0.75f, 0.82f);
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = sky; cam.nearClipPlane = 0.2f; cam.farClipPlane = settings.farRadius + 1500f;
+            RenderSettings.fog = mode == 0; RenderSettings.fogMode = UnityEngine.FogMode.Linear; RenderSettings.fogColor = sky;
+            RenderSettings.fogStartDistance = 250f; RenderSettings.fogEndDistance = settings.farRadius * 1.4f;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.46f, 0.49f, 0.54f);
+            var sun = look.Sun; sun.color = new Color(1f, 0.96f, 0.9f); sun.intensity = 1.25f; sun.transform.rotation = Quaternion.Euler(28f, 135f, 0f);
+            sun.shadows = LightShadows.Soft;
+        }
+
+        public void SetHighView(bool on) { HighView = on; Camera.enabled = !on; }
+        void LateUpdate()
+        {
+            if (!HighView || !Ready) return;
+            // above and behind the walker, 900 m out, looking down at it; the mouse turns it (FollowCamera's yaw)
+            var p = Player.transform.position; var yaw = Quaternion.Euler(0f, Camera.Yaw, 0f);
+            Camera.transform.position = p - yaw * Vector3.forward * 650f + Vector3.up * 520f;
+            Camera.transform.LookAt(p);
+        }
+
+        void OnGUI()
+        {
+            if (!Ready) return;
+            var p = Player.transform.position; float slope = Ground.Slope(p.x, p.z);
+            string fog = FogMode == 0 ? "haze" : FogMode == 1 ? "game fog" : "no fog";
+            GUI.Label(new Rect(10, 10, 900, 22), $"seed {Seed}   {p.x:0} / {p.z:0}   height {p.y:0.0} m   slope {slope:0} deg   {Ground.KindAt(Mathf.Clamp(Mathf.RoundToInt((p.x - Ground.Origin.x) / Ground.Cell), 0, Ground.Nx - 1), Mathf.Clamp(Mathf.RoundToInt((p.z - Ground.Origin.y) / Ground.Cell), 0, Ground.Nz - 1))}");
+            GUI.Label(new Rect(10, 30, 900, 22), $"F1 {fog}   F2 high view   F3 map picture   F4 fast {(Fast ? "on" : "off")}   F5 new land   Home start");
+        }
+    }
+}

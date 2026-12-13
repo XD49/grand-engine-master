@@ -40,7 +40,66 @@ namespace GE.Survival.Core
         // mark the chunks around a point for a rebuild (a hidden point changed)
         public void Touch(int i, int j) { if (Data != null && filters != null) OnCellChanged(i, j); }
 
-        LookSettings look; Material material;
+        LookSettings look; Material material; MaterialPropertyBlock block;
+
+        // TERRAIN-1 (opt-in): ring mode. Only the chunks within RingNear m of Focus are drawn and collided; a drawn chunk is dropped
+        // past RingFar m. A big grid (the 1 km patch: about 1000 chunks) then costs only the ring. Off (RingNear 0, the default) =
+        // every chunk made at Build, as before. Set it before Build.
+        public float RingNear, RingFar; public int RingBuildsPerFrame = 3;
+        public bool RingMode => RingNear > 0f;
+        public int Shown => shown.Count;
+        public event System.Action RingChanged;       // a chunk was drawn for the first time or dropped (the far land reads it)
+        readonly HashSet<int> shown = new HashSet<int>(); readonly List<int> ringList = new List<int>();
+        // is chunk (cx, cz) drawn now (made and meshed)
+        public bool Drawn(int cx, int cz)
+        {
+            if (filters == null || cx < 0 || cz < 0 || cx >= ChunksX || cz >= ChunksZ) return false;
+            int n = cz * ChunksX + cx; return filters[n] != null && shownTop[n] != null;
+        }
+        float RectDist(int n)
+        {
+            float cs = CellsPerChunk * Data.Cell, x0 = Data.Origin.x + (n % ChunksX) * cs, z0 = Data.Origin.y + (n / ChunksX) * cs;
+            float dx = Mathf.Max(0f, Mathf.Max(x0 - Focus.x, Focus.x - (x0 + cs))), dz = Mathf.Max(0f, Mathf.Max(z0 - Focus.z, Focus.z - (z0 + cs)));
+            return Mathf.Sqrt(dx * dx + dz * dz);
+        }
+        void Show(int n)
+        {
+            int cx = n % ChunksX, cz = n / ChunksX;
+            var g = new GameObject($"Chunk {cx},{cz}"); g.transform.SetParent(transform, false);
+            filters[n] = g.AddComponent<MeshFilter>(); var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = material; mr.SetPropertyBlock(block);
+            colliders[n] = g.AddComponent<MeshCollider>(); shown.Add(n);
+        }
+        void Hide(int n)
+        {
+            if (filters[n] == null) return;
+            if (filters[n].sharedMesh) Gone(filters[n].sharedMesh);
+            if (firmMeshes[n]) Gone(firmMeshes[n]);
+            Gone(filters[n].gameObject);
+            filters[n] = null; colliders[n] = null; firmMeshes[n] = null; shownTop[n] = shownCover[n] = shownPacked[n] = null; bakedFirm[n] = null;
+            dirty.Remove(n); stale.Remove(n); tracked.Remove(n); shown.Remove(n);
+        }
+        static void Gone(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); } // the edit-mode tests drive the ring too
+        // ring mode: drop the far chunks, then draw the nearest missing ones (all of them when `all`: the start, a teleport)
+        public void UpdateRing(bool all = false)
+        {
+            if (!RingMode || filters == null) return;
+            bool changed = false;
+            ringList.Clear(); foreach (var n in shown) if (RectDist(n) > Mathf.Max(RingFar, RingNear + CellsPerChunk * Data.Cell)) ringList.Add(n);
+            for (int k = 0; k < ringList.Count; k++) { Hide(ringList[k]); changed = true; }
+            float cs = CellsPerChunk * Data.Cell;
+            int cx0 = Mathf.Max(0, Mathf.FloorToInt((Focus.x - RingNear - Data.Origin.x) / cs)), cx1 = Mathf.Min(ChunksX - 1, Mathf.FloorToInt((Focus.x + RingNear - Data.Origin.x) / cs));
+            int cz0 = Mathf.Max(0, Mathf.FloorToInt((Focus.z - RingNear - Data.Origin.y) / cs)), cz1 = Mathf.Min(ChunksZ - 1, Mathf.FloorToInt((Focus.z + RingNear - Data.Origin.y) / cs));
+            ringList.Clear();
+            for (int cz = cz0; cz <= cz1; cz++) for (int cx = cx0; cx <= cx1; cx++) { int n = cz * ChunksX + cx; if (filters[n] == null && RectDist(n) <= RingNear) ringList.Add(n); }
+            if (ringList.Count > 0)
+            {
+                ringList.Sort((a, b) => RectDist(a).CompareTo(RectDist(b)));
+                int make = all ? ringList.Count : Mathf.Min(ringList.Count, Mathf.Max(1, RingBuildsPerFrame));
+                for (int k = 0; k < make; k++) { int n = ringList[k]; Show(n); Rebuild(n % ChunksX, n / ChunksX, all || RectDist(n) <= ColliderNearM); Rebuilds++; }
+                changed = true;
+            }
+            if (changed) RingChanged?.Invoke();
+        }
         public LookSettings Look => look; // the look the chunks are drawn in now (a rig's review light may swap it)
         static readonly int SnowColorId = Shader.PropertyToID("_SnowColor");
         Mesh[] firmMeshes;
@@ -56,15 +115,11 @@ namespace GE.Survival.Core
             filters = new MeshFilter[ChunksX * ChunksZ]; colliders = new MeshCollider[ChunksX * ChunksZ]; firmMeshes = new Mesh[ChunksX * ChunksZ];
             bakedFirm = new float[ChunksX * ChunksZ][]; stale.Clear();
             shownTop = new float[ChunksX * ChunksZ][]; shownCover = new float[ChunksX * ChunksZ][]; shownPacked = new float[ChunksX * ChunksZ][];
-            var block = new MaterialPropertyBlock(); if (look != null) block.SetColor(SnowColorId, look.snow); // SetColor takes sRGB and makes it linear itself
-            for (int cz = 0; cz < ChunksZ; cz++) for (int cx = 0; cx < ChunksX; cx++)
-            {
-                var g = new GameObject($"Chunk {cx},{cz}"); g.transform.SetParent(transform, false);
-                int n = cz * ChunksX + cx;
-                filters[n] = g.AddComponent<MeshFilter>(); var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = material; mr.SetPropertyBlock(block);
-                colliders[n] = g.AddComponent<MeshCollider>();
-                Rebuild(cx, cz, true);
-            }
+            block = new MaterialPropertyBlock(); if (look != null) block.SetColor(SnowColorId, look.snow); // SetColor takes sRGB and makes it linear itself
+            shown.Clear();
+            if (!RingMode)
+                for (int cz = 0; cz < ChunksZ; cz++) for (int cx = 0; cx < ChunksX; cx++) { Show(cz * ChunksX + cx); Rebuild(cx, cz, true); }
+            else UpdateRing(true);
             Rebuilds = 0;
             Data.CellChanged += OnCellChanged; Data.RegionChanged += OnRegionChanged;
         }
@@ -209,7 +264,7 @@ namespace GE.Survival.Core
         // SMOOTH-1: a player's edit (a scoop, a swing) rebuilds only the chunks it marked itself. Before, the strike called Flush()
         // and paid for every chunk the drift, snowfall or fire had queued for the per-frame budget too (81 ms, 14 chunks, laptop).
         readonly HashSet<int> tracked = new HashSet<int>(); bool tracking;
-        void Mark(int n) { dirty.Add(n); if (tracking) tracked.Add(n); }
+        void Mark(int n) { if (filters != null && filters[n] == null) return; dirty.Add(n); if (tracking) tracked.Add(n); } // ring mode: a chunk not drawn is made fresh when it is
         public void BeginTrack() { tracked.Clear(); tracking = true; }
         public int FlushTracked()
         {
@@ -235,7 +290,7 @@ namespace GE.Survival.Core
         void Update() { if (filters != null && stale.Count > 0) BakeNear(); }
         void LateUpdate() => Tick();
         // one frame's work: the budgeted rebuilds, then the colliders that are due (LateUpdate; tests call it)
-        public void Tick() { Recheck(); FlushBudget(); BakeStale(false); }
+        public void Tick() { if (RingMode) UpdateRing(); Recheck(); FlushBudget(); BakeStale(false); }
 
         // ---- PERF-1 (d): the collider ----
         // Baking a MeshCollider costs 4-5 ms a chunk (laptop). The collider is re-baked only when its own shape changed: with
@@ -276,6 +331,7 @@ namespace GE.Survival.Core
         }
         void Bake(int n)
         {
+            if (colliders[n] == null) { stale.Remove(n); return; }
             int cx = n % ChunksX, cz = n / ChunksX;
             colliders[n].sharedMesh = null;
             if (CollideOnFirm)
@@ -307,6 +363,7 @@ namespace GE.Survival.Core
         void Rebuild(int cx, int cz, bool bakeNow)
         {
             int n = cz * ChunksX + cx;
+            if (filters[n] == null) return; // ring mode: not drawn
             var mesh = filters[n].sharedMesh;
             if (!mesh) { mesh = new Mesh { name = $"Ground {cx},{cz}" }; filters[n].sharedMesh = mesh; }
             // PERF-1 (c): one set of arrays reused for every chunk (was ~450 KB of new arrays per chunk)
@@ -495,7 +552,7 @@ namespace GE.Survival.Core
             if (firmMeshes != null) foreach (var m in firmMeshes) if (m) Destroy(m);
             firmMeshes = null;
             for (int c = transform.childCount - 1; c >= 0; c--) Destroy(transform.GetChild(c).gameObject);
-            filters = null; colliders = null; Data = null; shownTop = shownCover = shownPacked = null; bakedFirm = null; stale.Clear();
+            filters = null; colliders = null; Data = null; shownTop = shownCover = shownPacked = null; bakedFirm = null; stale.Clear(); shown.Clear();
         }
         void OnDestroy() => Clear();
     }

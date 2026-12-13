@@ -1,0 +1,122 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using GE.Survival.Core;
+using UnityEngine;
+
+namespace GE.Survival.Terrain
+{
+    // TERRAIN-1 judging view: the land past the walked ring, drawn coarse straight from the generator (so it goes on past the
+    // patch: the mountains fill the sky). Inside the patch: 128 m tiles of 4 m cells, with a hole wherever the real ground chunk
+    // is drawn (no overlap, no flicker); outside: 512 m tiles of 16 m cells. Drawing only: no colliders.
+    public sealed class FarLand : MonoBehaviour
+    {
+        public const float InnerTile = 128f, InnerCell = 4f, OuterTile = 512f, OuterCell = 16f;
+        public float InnerDrop = 0.15f, OuterDrop = 0.6f;
+        public int Tiles => tiles.Count;
+        public float BuildMs { get; private set; }
+
+        sealed class Tile { public Vector2 o; public float size, cell; public int n; public float[] h; public Mesh mesh; public bool inner; public ulong mask = ulong.MaxValue; }
+        readonly List<Tile> tiles = new List<Tile>();
+        GroundChunks chunks; TerrainGen gen;
+
+        public void Build(TerrainGen g, float patchSize, float farRadius, LookSettings look, Material mat, GroundChunks near)
+        {
+            Clear(); gen = g; chunks = near;
+            float t0 = Time.realtimeSinceStartup;
+            float half = Mathf.Ceil(patchSize * 0.5f / InnerTile) * InnerTile;
+            for (float z = -half; z < half - 0.01f; z += InnerTile) for (float x = -half; x < half - 0.01f; x += InnerTile)
+                tiles.Add(new Tile { o = new Vector2(x, z), size = InnerTile, cell = InnerCell, inner = true });
+            float far = Mathf.Ceil(farRadius / OuterTile) * OuterTile;
+            for (float z = -far; z < far - 0.01f; z += OuterTile) for (float x = -far; x < far - 0.01f; x += OuterTile)
+            {
+                bool inPatch = x >= -half - 0.01f && x + OuterTile <= half + 0.01f && z >= -half - 0.01f && z + OuterTile <= half + 0.01f;
+                if (!inPatch) tiles.Add(new Tile { o = new Vector2(x, z), size = OuterTile, cell = OuterCell });
+            }
+            // heights on worker threads (one ring of extra points for the normals)
+            Parallel.For(0, tiles.Count, k =>
+            {
+                var t = tiles[k]; t.n = Mathf.RoundToInt(t.size / t.cell); int w = t.n + 3; t.h = new float[w * w];
+                for (int j = 0; j < w; j++) for (int i = 0; i < w; i++) t.h[j * w + i] = g.Height(t.o.x + (i - 1) * t.cell, t.o.y + (j - 1) * t.cell);
+            });
+            var block = new MaterialPropertyBlock(); if (look != null) block.SetColor("_SnowColor", look.snow);
+            foreach (var t in tiles)
+            {
+                var go = new GameObject(t.inner ? "Far in" : "Far out"); go.transform.SetParent(transform, false);
+                var mf = go.AddComponent<MeshFilter>(); var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.SetPropertyBlock(block);
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                t.mesh = new Mesh { name = go.name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; mf.sharedMesh = t.mesh;
+                Fill(t, look);
+            }
+            Holes(true);
+            if (chunks != null) chunks.RingChanged += OnRing;
+            BuildMs = (Time.realtimeSinceStartup - t0) * 1000f;
+        }
+
+        void Fill(Tile t, LookSettings look)
+        {
+            int w = t.n + 1, hw = t.n + 3, nv = w * w; float drop = t.inner ? InnerDrop : OuterDrop;
+            var vs = new Vector3[nv]; var ns = new Vector3[nv]; var cs = new Color[nv]; var uv = new Vector2[nv];
+            for (int j = 0; j < w; j++) for (int i = 0; i < w; i++)
+            {
+                int v = j * w + i, k = (j + 1) * hw + (i + 1);
+                float l = t.h[k - 1], r = t.h[k + 1], b = t.h[k - hw], f = t.h[k + hw];
+                vs[v] = new Vector3(t.o.x + i * t.cell, t.h[k] - drop, t.o.y + j * t.cell);
+                var nn = new Vector3(l - r, 2f * t.cell, b - f).normalized; ns[v] = nn;
+                float deg = Mathf.Acos(Mathf.Clamp01(nn.y)) * Mathf.Rad2Deg;
+                cs[v] = look != null ? GroundChunks.ToLinear(GroundChunks.KindColour(look, gen.KindFor(deg))) : Color.grey;
+            }
+            t.mesh.Clear(); t.mesh.SetVertices(vs); t.mesh.SetNormals(ns); t.mesh.SetColors(cs); t.mesh.SetUVs(0, uv);
+            t.mesh.SetTriangles(Triangles(t), 0, false); t.mesh.RecalculateBounds();
+        }
+
+        // the quads of an inner tile that a drawn ground chunk covers are left out
+        int[] Triangles(Tile t)
+        {
+            int w = t.n + 1; var tris = new List<int>(t.n * t.n * 6);
+            for (int j = 0; j < t.n; j++) for (int i = 0; i < t.n; i++)
+            {
+                if (t.inner && Covered(t.o.x + (i + 0.5f) * t.cell, t.o.y + (j + 0.5f) * t.cell)) continue;
+                int a = j * w + i;
+                tris.Add(a); tris.Add(a + w); tris.Add(a + 1); tris.Add(a + 1); tris.Add(a + w); tris.Add(a + w + 1);
+            }
+            return tris.ToArray();
+        }
+        bool Covered(float x, float z)
+        {
+            if (chunks == null || chunks.Data == null) return false;
+            float cs = chunks.CellsPerChunk * chunks.Data.Cell;
+            return chunks.Drawn(Mathf.FloorToInt((x - chunks.Data.Origin.x) / cs), Mathf.FloorToInt((z - chunks.Data.Origin.y) / cs));
+        }
+        // which of the ground chunks under an inner tile are drawn (one bit each; changes = new triangles)
+        ulong Mask(Tile t)
+        {
+            if (chunks == null || chunks.Data == null) return 0UL;
+            float cs = chunks.CellsPerChunk * chunks.Data.Cell; ulong m = 0UL; int bit = 0;
+            for (float z = t.o.y + cs * 0.5f; z < t.o.y + t.size; z += cs) for (float x = t.o.x + cs * 0.5f; x < t.o.x + t.size; x += cs, bit++)
+                if (bit < 64 && Covered(x, z)) m |= 1UL << bit;
+            return m;
+        }
+        bool ringDirty;
+        void OnRing() => ringDirty = true;
+        void LateUpdate() { if (ringDirty) { ringDirty = false; Holes(false); } }
+        void Holes(bool all)
+        {
+            foreach (var t in tiles)
+            {
+                if (!t.inner) continue;
+                var m = Mask(t); if (!all && m == t.mask) continue;
+                t.mask = m; t.mesh.SetTriangles(Triangles(t), 0, false);
+            }
+        }
+
+        void Clear()
+        {
+            if (chunks != null) chunks.RingChanged -= OnRing;
+            foreach (var t in tiles) if (t.mesh) Gone(t.mesh);
+            tiles.Clear();
+            for (int c = transform.childCount - 1; c >= 0; c--) Gone(transform.GetChild(c).gameObject);
+        }
+        static void Gone(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
+        void OnDestroy() => Clear();
+    }
+}

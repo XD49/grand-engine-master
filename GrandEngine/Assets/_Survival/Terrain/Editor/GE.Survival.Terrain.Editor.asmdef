@@ -1,0 +1,21 @@
+{
+    "name": "GE.Survival.Terrain.Editor",
+    "rootNamespace": "GE.Survival.Terrain.EditorTools",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.World",
+        "GE.Survival.Terrain",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
