@@ -1,0 +1,70 @@
+SNOW ready: 389x489 points, drift grid 195x245 at 1 m, snow total 76952 m (sum of depths), wind toward 90 deg
+SNOW places: floor (1.8, 0.4, 78.0), rim (-57.7, 13.0, 78.0), wall (-2.3, 0.0, 32.0) (lee (-0.7, 0.4, 32.0), windward (-3.9, 0.4, 32.0)), fire (1.7, 0.0, 24.0)
+SNOW [Calm] floor: feels -12.1 (air -12.1, wind 1.0 m/s, chill -0.0, shelter 0%, fire +0.0) at y 0.4
+SNOW [Calm] rim: feels -15.2 (air -15.2, wind 1.3 m/s, chill -0.0, shelter 0%, fire +0.0) at y 13.0
+SNOW [Calm] behind the wall: feels -12.1 (air -12.1, wind 0.2 m/s, chill -0.0, shelter 96%, fire +0.0) at y 0.4
+SNOW [Calm] in front of the wall: feels -12.1 (air -12.1, wind 0.9 m/s, chill -0.0, shelter 11%, fire +0.0) at y 0.4
+SNOW [Calm] by the fire 1.5 m: feels 10.2 (air -12.1, wind 1.0 m/s, chill -0.0, shelter 0%, fire +22.3) at y 0.4
+SNOW [Snowfall] floor: feels -23.9 (air -15.1, wind 5.0 m/s, chill -8.8, shelter 0%, fire +0.0) at y 0.4
+SNOW [Snowfall] rim: feels -29.1 (air -18.2, wind 6.6 m/s, chill -10.9, shelter 0%, fire +0.0) at y 13.0
+SNOW [Snowfall] behind the wall: feels -15.1 (air -15.1, wind 0.9 m/s, chill -0.0, shelter 96%, fire +0.0) at y 0.4
+SNOW [Snowfall] in front of the wall: feels -23.4 (air -15.1, wind 4.6 m/s, chill -8.3, shelter 11%, fire +0.0) at y 0.4
+SNOW [Snowfall] by the fire 1.5 m: feels -1.6 (air -15.1, wind 5.0 m/s, chill -8.8, shelter 0%, fire +22.3) at y 0.4
+SNOW [Blizzard] floor: feels -38.8 (air -22.1, wind 15.1 m/s, chill -16.7, shelter 0%, fire +0.0) at y 0.4
+SNOW [Blizzard] rim: feels -44.9 (air -25.2, wind 19.9 m/s, chill -19.7, shelter 0%, fire +0.0) at y 13.0
+SNOW [Blizzard] behind the wall: feels -29.6 (air -22.1, wind 2.7 m/s, chill -7.5, shelter 96%, fire +0.0) at y 0.4
+SNOW [Blizzard] in front of the wall: feels -38.2 (air -22.1, wind 13.7 m/s, chill -16.1, shelter 11%, fire +0.0) at y 0.4
+SNOW [Blizzard] by the fire 1.5 m: feels -16.5 (air -22.1, wind 15.1 m/s, chill -16.7, shelter 0%, fire +22.3) at y 0.4
+SNOW still 01_calm_by_the_fire_hud
+SNOW tracks: walked 20.9 m, 25 footprints, 2934 points pressed, deepest 35 cm into snow 25 cm deep
+SNOW still 02_tracks_calm
+SNOW shovel: 4 scoops, snow at the feet 35 -> 1 cm, pile 35 -> 65 cm, total kept 100.00%
+SNOW still 03_shovel_pit_and_pile
+SNOW fire: after 30 game min the melt ring is 0.9 -> 3.4 m; snow at the fire 0 cm, at 1 m 0, 2 m 0, 3 m 16, 5 m 35 cm
+SNOW still 04_fire_melt_ring
+SNOW blizzard drift, 1 game hour (60 steps of 60 s): one step 47.1 ms mean, 50.5 ms worst
+SNOW   behind the wall: 1.5 m 35 -> 124 cm, 4 m 35 -> 43, 8 m 35 -> 41
+SNOW   in front of the wall 1.5 m 35 -> 4 cm; open floor 35 -> 24 cm; total 76914 -> 90047 (fell 8 cm/h), blown off the edge 450
+SNOW   the track: pressed 32 cm vs beside 35 -> pressed 6 vs beside 7
+SNOW   slopes 8..40 deg facing the wind (3819 points): 43 -> 52 cm; facing away (5703): 43 -> 69 cm
+SNOW still 05_drift_behind_the_wall
+SNOW still 06_drift_wall_from_the_side
+SNOW blizzard live at x60, 10 s: 534 frames, frame p50 13.7 ms, p99 68.4 ms, max 70.6 ms; worst drift step 48.8 ms; chunk rebuilds 1208
+SNOW [blizzard, player behind the wall] here: feels -35.2 (air -22.3, wind 7.8 m/s, chill -12.9, shelter 59%, fire +0.0) at y 1.3
+SNOW still 07_blizzard_behind_the_wall_hud
+SNOW [blizzard, open floor] here: feels -38.6 (air -22.0, wind 15.0 m/s, chill -16.6, shelter 0%, fire +0.0) at y 0.1
+SNOW still 08_blizzard_open_floor_hud
+SNOW still 09_blizzard_rim_hud
+SNOW still 10_after_the_blizzard_by_the_fire
+SNOW Play twice: snow total 76952.075 then 76952.075 (same)
+SNOW result ready: 389x489 points, drift grid 195x245 at 1 m, snow total 76952 m (sum of depths), wind toward 90 deg
+SNOW result places: floor (1.8, 0.4, 78.0), rim (-57.7, 13.0, 78.0), wall (-2.3, 0.0, 32.0) (lee (-0.7, 0.4, 32.0), windward (-3.9, 0.4, 32.0)), fire (1.7, 0.0, 24.0)
+SNOW result [Calm] floor: feels -12.1 (air -12.1, wind 1.0 m/s, chill -0.0, shelter 0%, fire +0.0) at y 0.4
+SNOW result [Calm] rim: feels -15.2 (air -15.2, wind 1.3 m/s, chill -0.0, shelter 0%, fire +0.0) at y 13.0
+SNOW result [Calm] behind the wall: feels -12.1 (air -12.1, wind 0.2 m/s, chill -0.0, shelter 96%, fire +0.0) at y 0.4
+SNOW result [Calm] in front of the wall: feels -12.1 (air -12.1, wind 0.9 m/s, chill -0.0, shelter 11%, fire +0.0) at y 0.4
+SNOW result [Calm] by the fire 1.5 m: feels 10.2 (air -12.1, wind 1.0 m/s, chill -0.0, shelter 0%, fire +22.3) at y 0.4
+SNOW result [Snowfall] floor: feels -23.9 (air -15.1, wind 5.0 m/s, chill -8.8, shelter 0%, fire +0.0) at y 0.4
+SNOW result [Snowfall] rim: feels -29.1 (air -18.2, wind 6.6 m/s, chill -10.9, shelter 0%, fire +0.0) at y 13.0
+SNOW result [Snowfall] behind the wall: feels -15.1 (air -15.1, wind 0.9 m/s, chill -0.0, shelter 96%, fire +0.0) at y 0.4
+SNOW result [Snowfall] in front of the wall: feels -23.4 (air -15.1, wind 4.6 m/s, chill -8.3, shelter 11%, fire +0.0) at y 0.4
+SNOW result [Snowfall] by the fire 1.5 m: feels -1.6 (air -15.1, wind 5.0 m/s, chill -8.8, shelter 0%, fire +22.3) at y 0.4
+SNOW result [Blizzard] floor: feels -38.8 (air -22.1, wind 15.1 m/s, chill -16.7, shelter 0%, fire +0.0) at y 0.4
+SNOW result [Blizzard] rim: feels -44.9 (air -25.2, wind 19.9 m/s, chill -19.7, shelter 0%, fire +0.0) at y 13.0
+SNOW result [Blizzard] behind the wall: feels -29.6 (air -22.1, wind 2.7 m/s, chill -7.5, shelter 96%, fire +0.0) at y 0.4
+SNOW result [Blizzard] in front of the wall: feels -38.2 (air -22.1, wind 13.7 m/s, chill -16.1, shelter 11%, fire +0.0) at y 0.4
+SNOW result [Blizzard] by the fire 1.5 m: feels -16.5 (air -22.1, wind 15.1 m/s, chill -16.7, shelter 0%, fire +22.3) at y 0.4
+SNOW result tracks: walked 20.9 m, 25 footprints, 2934 points pressed, deepest 35 cm into snow 25 cm deep
+SNOW result shovel: 4 scoops, snow at the feet 35 -> 1 cm, pile 35 -> 65 cm, total kept 100.00%
+SNOW result fire: after 30 game min the melt ring is 0.9 -> 3.4 m; snow at the fire 0 cm, at 1 m 0, 2 m 0, 3 m 16, 5 m 35 cm
+SNOW result blizzard drift, 1 game hour (60 steps of 60 s): one step 47.1 ms mean, 50.5 ms worst
+SNOW result   behind the wall: 1.5 m 35 -> 124 cm, 4 m 35 -> 43, 8 m 35 -> 41
+SNOW result   in front of the wall 1.5 m 35 -> 4 cm; open floor 35 -> 24 cm; total 76914 -> 90047 (fell 8 cm/h), blown off the edge 450
+SNOW result   the track: pressed 32 cm vs beside 35 -> pressed 6 vs beside 7
+SNOW result   slopes 8..40 deg facing the wind (3819 points): 43 -> 52 cm; facing away (5703): 43 -> 69 cm
+SNOW result blizzard live at x60, 10 s: 534 frames, frame p50 13.7 ms, p99 68.4 ms, max 70.6 ms; worst drift step 48.8 ms; chunk rebuilds 1208
+SNOW result [blizzard, player behind the wall] here: feels -35.2 (air -22.3, wind 7.8 m/s, chill -12.9, shelter 59%, fire +0.0) at y 1.3
+SNOW result [blizzard, open floor] here: feels -38.6 (air -22.0, wind 15.0 m/s, chill -16.6, shelter 0%, fire +0.0) at y 0.1
+SNOW result Play twice: snow total 76952.075 then 76952.075 (same)
+SNOW errors logged: 0
+SNOW CHECK PASSED

@@ -1,0 +1,243 @@
+done (done), errors 0
+[0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+start: Calm, wind 0.0 m/s, matches 10, pieces 42, the scene's own lay at (-2.32, 0.15, 20.00), store (-0.52, 0.15, 19.40)
+still 0_start: the scene as it opens | no fire
+camera before: boom from 18 to 32 deg, up 1.80 -> 1.00 m, back 1.85 -> 0.90 m, right 0.40 -> 0.85 m, damped 0.00 s
+   pitch | camera: ahead  side  height | crosshair on the ground: ahead  side
+       0 |         -1.85 +0.40    1.80 |   (none within 60 m)
+       5 |         -1.84 +0.40    1.96 |  20.27 +0.40
+      10 |         -1.82 +0.40    2.12 |  10.44 +0.40
+still cam_before_10deg: camera before, pitch 10 deg | no fire
+      15 |         -1.79 +0.40    2.28 |   6.87 +0.40
+      20 |         -1.69 +0.42    2.37 |   4.93 +0.42
+      25 |         -1.25 +0.63    1.98 |   3.09 +0.63
+      30 |         -0.82 +0.83    1.52 |   1.88 +0.83
+      35 |         -0.74 +0.85    1.52 |   1.49 +0.85
+still cam_before_35deg: camera before, pitch 35 deg | no fire
+      40 |         -0.69 +0.85    1.58 |   1.24 +0.85
+      45 |         -0.64 +0.85    1.64 |   1.04 +0.85
+      50 |         -0.58 +0.85    1.69 |   0.87 +0.85
+      55 |         -0.52 +0.85    1.74 |   0.73 +0.85
+      60 |         -0.45 +0.85    1.78 |   0.60 +0.85
+still cam_before_60deg: camera before, pitch 60 deg | no fire
+      65 |         -0.38 +0.85    1.82 |   0.48 +0.85
+      70 |         -0.31 +0.85    1.85 |   0.38 +0.85
+   before: steepest change of height 9.2 cm/deg (by 30 deg), of distance 8.9 cm/deg (by 25 deg), of side 4.0 cm/deg (by 25 deg)
+camera half: boom from 10 to 60 deg, up 1.80 -> 1.40 m, back 1.85 -> 1.38 m, right 0.40 -> 0.85 m, damped 0.25 s
+   pitch | camera: ahead  side  height | crosshair on the ground: ahead  side
+       0 |         -1.85 +0.40    1.80 |   (none within 60 m)
+       5 |         -1.84 +0.40    1.96 |  20.27 +0.40
+      10 |         -1.82 +0.40    2.12 |  10.44 +0.40
+still cam_half_10deg: camera half, pitch 10 deg | no fire
+      15 |         -1.77 +0.41    2.26 |   6.83 +0.41
+      20 |         -1.69 +0.45    2.37 |   4.94 +0.45
+      25 |         -1.58 +0.50    2.45 |   3.76 +0.50
+      30 |         -1.46 +0.56    2.50 |   2.94 +0.56
+      35 |         -1.32 +0.62    2.53 |   2.34 +0.62
+still cam_half_35deg: camera half, pitch 35 deg | no fire
+      40 |         -1.18 +0.69    2.53 |   1.88 +0.69
+      45 |         -1.05 +0.75    2.53 |   1.53 +0.75
+      50 |         -0.92 +0.80    2.53 |   1.24 +0.80
+      55 |         -0.80 +0.84    2.55 |   1.02 +0.84
+      60 |         -0.69 +0.85    2.59 |   0.83 +0.85
+still cam_half_60deg: camera half, pitch 60 deg | no fire
+      65 |         -0.58 +0.85    2.65 |   0.67 +0.85
+      70 |         -0.47 +0.85    2.69 |   0.52 +0.85
+   half: steepest change of height 3.3 cm/deg (by 5 deg), of distance 2.8 cm/deg (by 40 deg), of side 1.3 cm/deg (by 40 deg)
+camera after: boom from 10 to 60 deg, up 1.80 -> 1.26 m, back 1.85 -> 1.20 m, right 0.40 -> 0.85 m, damped 0.25 s
+   pitch | camera: ahead  side  height | crosshair on the ground: ahead  side
+       0 |         -1.84 +0.40    1.80 |   (none within 60 m)
+       5 |         -1.84 +0.40    1.96 |  20.27 +0.40
+      10 |         -1.82 +0.40    2.12 |  10.44 +0.40
+still cam_after_10deg: camera after, pitch 10 deg | no fire
+      15 |         -1.77 +0.41    2.26 |   6.81 +0.41
+      20 |         -1.68 +0.45    2.35 |   4.90 +0.45
+      25 |         -1.55 +0.50    2.41 |   3.69 +0.50
+      30 |         -1.41 +0.56    2.42 |   2.86 +0.56
+      35 |         -1.25 +0.62    2.40 |   2.24 +0.62
+still cam_after_35deg: camera after, pitch 35 deg | no fire
+      40 |         -1.10 +0.69    2.37 |   1.77 +0.69
+      45 |         -0.95 +0.75    2.32 |   1.41 +0.75
+      50 |         -0.82 +0.80    2.29 |   1.14 +0.80
+      55 |         -0.70 +0.84    2.27 |   0.92 +0.84
+      60 |         -0.60 +0.85    2.30 |   0.75 +0.85
+still cam_after_60deg: camera after, pitch 60 deg | no fire
+      65 |         -0.51 +0.85    2.35 |   0.60 +0.85
+      70 |         -0.41 +0.85    2.39 |   0.47 +0.85
+   after: steepest change of height 3.3 cm/deg (by 5 deg), of distance 3.1 cm/deg (by 40 deg), of side 1.3 cm/deg (by 40 deg)
+camera before, three fast looks down and up: the camera moved at most 78.5 cm in one frame (23.56 m/s)
+camera before, three slow looks down and up: the camera moved at most 17.3 cm in one frame (5.18 m/s)
+camera half, three fast looks down and up: the camera moved at most 18.3 cm in one frame (5.49 m/s)
+camera half, three slow looks down and up: the camera moved at most 4.1 cm in one frame (1.23 m/s)
+camera after, three fast looks down and up: the camera moved at most 18.5 cm in one frame (5.54 m/s)
+camera after, three slow looks down and up: the camera moved at most 4.3 cm in one frame (1.29 m/s)
+[97.1 s] screen: "took the stick"
+KNOW first aim at the stick's middle names twig (1 cm, 3.23 m from the camera vs 3.23 m)
+KNOW fetching a stick: the crosshair named it only after 1 more aims
+KNOW first aim at the twig's middle names twig (1 cm, 3.17 m from the camera vs 3.17 m)
+KNOW fetching a twig: the crosshair named it only after 1 more aims
+[98.3 s] screen: "took the twig"
+leg 1: in the hands 5 pieces
+[102.5 s] screen: "laid the twig down"
+[106.2 s] screen: "laid the stick down"
+leg 1: the lay: 4 pieces within 0.4 m (twig twig stick stick), top 0.17 m; still in the hands 0; fetching + laying took 10 s
+still 1_lay_built: the lay put down with Q | no fire
+[111.4 s] screen: "took the log"
+[115.5 s] screen: "took the branch"
+leg 2 wood in the hands before lighting: 4 pieces, 5.5 kg
+leg 1 sweep: body 2.17 m from the spot, lay: 4 pieces within 0.4 m (twig twig stick stick), top 0.13 m
+leg 1 sweep u -0.25 v -0.10: label "twig, dry | F take | C match", C lights twig
+leg 1 sweep u -0.25 v +0.00: label "twig, dry | C match", C lights twig
+leg 1 sweep u -0.25 v +0.10: label "twig, dry | C match", C lights twig
+leg 1 sweep u -0.20 v -0.10: label "twig, dry | F take | C match", C lights twig
+leg 1 sweep u -0.20 v +0.00: label "twig, dry | F take | C match", C lights twig
+leg 1 sweep u -0.20 v +0.10: label "twig, dry | C match", C lights twig
+leg 1 sweep u -0.15 v -0.10: label "twig, dry | F take | C match", C lights twig
+leg 1 sweep u -0.15 v +0.00: label "twig, dry | F take | C match", C lights twig
+leg 1 sweep u -0.15 v +0.10: label "twig, dry | C match | F take stick", C lights twig
+leg 1 sweep u -0.10 v -0.10: label "twig, dry | C match | F take twig", C lights twig
+leg 1 sweep u -0.10 v +0.00: label "twig, dry | C match | F take twig", C lights twig
+leg 1 sweep u -0.10 v +0.10: label "twig, dry | C match | F take stick", C lights twig
+leg 1 sweep u -0.05 v -0.10: label "twig, dry | F take | C match", C lights twig
+leg 1 sweep u -0.05 v +0.00: label "twig, dry | F take | C match", C lights twig
+leg 1 sweep u -0.05 v +0.10: label "twig, dry | C match | F take stick", C lights twig
+leg 1 sweep u +0.00 v -0.10: label "twig, dry | F take | C match", C lights twig
+leg 1 sweep u +0.00 v +0.00: label "twig, dry | F take | C match", C lights twig
+leg 1 sweep u +0.00 v +0.10: label "twig, dry | C match | F take stick", C lights twig
+leg 1 sweep u +0.05 v -0.10: label "twig, dry | F take | C match", C lights twig
+leg 1 sweep u +0.05 v +0.00: label "twig, dry | F take | C match", C lights twig
+leg 1 sweep u +0.05 v +0.10: label "twig, dry | C match | F take stick", C lights twig
+leg 1 sweep u +0.10 v -0.10: label "twig, dry | C match | F take stick", C lights twig
+leg 1 sweep u +0.10 v +0.00: label "twig, dry | C match | F take stick", C lights twig
+leg 1 sweep u +0.10 v +0.10: label "twig, dry | C match | F take stick", C lights twig
+leg 1 sweep u +0.15 v -0.10: label "stick, dry, too thick for a match | F take", C lights nothing
+leg 1 sweep u +0.15 v +0.00: label "twig, dry | C match | F take stick", C lights twig
+leg 1 sweep u +0.15 v +0.10: label "twig, dry | C match | F take stick", C lights twig
+leg 1 sweep u +0.20 v -0.10: label "stick, dry, too thick for a match | F take", C lights nothing
+leg 1 sweep u +0.20 v +0.00: label "stick, dry, too thick for a match | F take", C lights nothing
+leg 1 sweep u +0.20 v +0.10: label "twig, dry | C match | F take stick", C lights twig
+leg 1 sweep u +0.25 v -0.10: label "stick, dry, too thick for a match | F take", C lights nothing
+leg 1 sweep u +0.25 v +0.00: label "stick, dry, too thick for a match | F take", C lights nothing
+leg 1 sweep u +0.25 v +0.10: label "stick, dry, too thick for a match | F take", C lights nothing
+leg 1 sweep: 27 of 33 points light the tinder, label and C disagree at 0
+CHECK leg 1 sweep: label and C agree at all 33 points: reached
+CHECK leg 1 sweep: at least 17 of 33 points light the tinder: reached
+[126.2 s] screen: "the twig caught (9 matches left)"
+leg 1: match struck, twig burning, crosshair named stick
+CHECK leg 1 the match lit the twig: reached
+still 1_lit_03s: lit +3 s | fire 0.3 kW flame 0.15 m 1 pieces 1/1 burning; 
+still 1_lit_10s: lit +10 s | fire 6.0 kW flame 0.48 m 3 pieces 6/6 burning; 
+leg 1 grown after 10 s: fire 6.0 kW flame 0.48 m 3 pieces 6/6 burning; 
+CHECK leg 1 a fire 10 s after the match: reached
+[136.7 s] screen: "the branch in"
+[136.9 s] threw the branch on: it rests 0.06 m from the aim, 0.06 m up
+leg 2: a branch in: flame 0.48 -> 0.67 m, 6.0 -> 13.7 kW after 15 s
+still 2_branch_025s: a branch in +15 s | fire 13.6 kW flame 0.67 m 6 pieces 13/13 burning; 
+[152.3 s] threw the branch on: it rests 0.07 m from the aim, 0.04 m up
+leg 2: a branch in: flame 0.67 -> 0.84 m, 13.6 -> 24.5 kW after 25 s
+still 2_branch_051s: a branch in +25 s | fire 24.5 kW flame 0.84 m 8 pieces 13/19 burning; 
+[177.6 s] screen: "the log in"
+[177.8 s] threw the log on: it rests 0.04 m from the aim, 0.10 m up
+leg 2: a log in: flame 0.84 -> 0.81 m, 24.5 -> 24.3 kW after 40 s
+still 2_log_091s: a log in +40 s | fire 24.3 kW flame 0.81 m 6 pieces 11/16 burning; 
+[218.2 s] threw the log on: it rests 0.06 m from the aim, 0.09 m up
+leg 2: a log in: flame 0.81 -> 0.83 m, 24.3 -> 24.9 kW after 60 s
+still 2_log_151s: a log in +60 s | fire 24.9 kW flame 0.83 m 7 pieces 13/18 burning; 
+clip: 1818 frames
+look-down before at 1.5 m (body 1.59 m from the fire, crosshair 0.8 deg off it): camera pitch -47 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 4.2 m from the fire
+still 2b_lookdown_before_1.5m: before: aiming to feed from 1.5 m, pitch -47 deg | fire 24.7 kW flame 0.83 m 7 pieces 13/18 burning; 
+look-down before at 2.0 m (body 1.86 m from the fire, crosshair 0.6 deg off it): camera pitch -43 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 4.4 m from the fire
+still 2b_lookdown_before_2.0m: before: aiming to feed from 2.0 m, pitch -43 deg | fire 24.3 kW flame 0.83 m 5 pieces 13/14 burning; 
+look-down before at 3.0 m (body 2.89 m from the fire, crosshair 0.5 deg off it): camera pitch -31 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 5.2 m from the fire
+still 2b_lookdown_before_3.0m: before: aiming to feed from 3.0 m, pitch -31 deg | fire 24.2 kW flame 0.83 m 5 pieces 13/14 burning; 
+look-down after at 1.5 m (body 1.52 m from the fire, crosshair 0.6 deg off it): camera pitch -45 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 3.3 m from the fire
+still 2b_lookdown_after_1.5m: after: aiming to feed from 1.5 m, pitch -45 deg | fire 24.1 kW flame 0.83 m 5 pieces 13/14 burning; 
+look-down after at 2.0 m (body 1.83 m from the fire, crosshair 0.6 deg off it): camera pitch -39 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 3.7 m from the fire
+still 2b_lookdown_after_2.0m: after: aiming to feed from 2.0 m, pitch -39 deg | fire 24.0 kW flame 0.83 m 5 pieces 13/14 burning; 
+look-down after at 3.0 m (body 2.86 m from the fire, crosshair 0.5 deg off it): camera pitch -29 deg (crosshair on the fire's middle), body hides 0% of the fire (0/54 points; by 1 colliders), camera 4.9 m from the fire
+still 2b_lookdown_after_3.0m: after: aiming to feed from 3.0 m, pitch -29 deg | fire 23.8 kW flame 0.82 m 5 pieces 13/14 burning; 
+[302.9 s] screen: "took the stick"
+[305.8 s] screen: "took the round"
+[310.3 s] screen: "took the log"
+[314.5 s] screen: "took the branch"
+leg 3: carrying 8 pieces, 16.2 kg
+still 3_carrying: carrying the pile in | fire 23.1 kW flame 0.81 m 5 pieces 13/14 burning; 
+tool while carrying: on the back
+leg 3 before: fire 23.1 kW flame 0.81 m 5 pieces 13/14 burning; 
+[319.0 s] screen: "the branch in"
+[319.1 s] threw the branch on: it rests 0.47 m from the aim, 0.02 m up
+[319.7 s] threw the branch on: it rests 0.07 m from the aim, 0.09 m up
+[319.9 s] threw the branch on: it rests 0.08 m from the aim, 0.13 m up
+[320.0 s] screen: "the log in"
+[320.2 s] threw the log on: it rests 0.10 m from the aim, 0.20 m up
+[320.5 s] threw the log on: it rests 0.10 m from the aim, 0.28 m up
+[320.6 s] screen: "the round in"
+[320.7 s] threw the round on: it rests 0.20 m from the aim, 0.36 m up
+[320.8 s] screen: "the stick in"
+[321.0 s] threw the stick on: it rests 0.32 m from the aim, 0.30 m up
+[321.3 s] threw the stick on: it rests 0.35 m from the aim, 0.10 m up
+still 3_pile_in: all thrown on | fire 44.5 kW flame 1.07 m 9 pieces 24/24 burning; 
+still 3_pile_60s: the pile +60 s | fire 55.3 kW flame 1.16 m 13 pieces 31/34 burning; 
+leg 4: 2 burning pieces thin enough to take
+[382.1 s] screen: "took the burning stick out"
+still 4_torch_taken: a burning stick in the hand | fire 53.1 kW flame 1.14 m 12 pieces 28/32 burning; torch 0.9 kW flame 0.22 m 1 pieces 2/2 burning; 
+still 4_torch_10m: walking with it, 10 m | fire 51.7 kW flame 1.12 m 12 pieces 26/32 burning; torch 0.7 kW flame 0.21 m 1 pieces 2/2 burning; 
+leg 4: walked 20.1 m in 16 s, torch burning, fire 50.4 kW flame 1.10 m 12 pieces 24/32 burning; torch 0.7 kW flame 0.20 m 1 pieces 2/2 burning; 
+still 4_torch_20m: 20 m out with it | fire 50.3 kW flame 1.10 m 12 pieces 24/32 burning; torch 0.7 kW flame 0.20 m 1 pieces 2/2 burning; 
+leg 4: torch flame out after 69 s, then embers
+still 4_torch_out: the torch's flame gone | fire 44.8 kW flame 1.05 m 12 pieces 23/32 burning; torch 0.8 kW flame 0.00 m 1 pieces 0/2 burning; 
+[451.3 s] screen: "laid the stick down"
+leg 4: Q put the dead torch down: hands 0
+still 7_dusk: dusk | fire 43.4 kW flame 1.04 m 12 pieces 23/32 burning; fire 0.5 kW flame 0.00 m 1 pieces 0/2 burning; 
+still 7_night: night | fire 0.4 kW flame 0.00 m 1 pieces 0/2 burning; fire 43.0 kW flame 1.04 m 11 pieces 23/30 burning; 
+still 7_night_4m: night, 4.5 m off | fire 0.4 kW flame 0.00 m 1 pieces 0/2 burning; fire 42.5 kW flame 1.03 m 11 pieces 23/30 burning; 
+leg 5: +5 min fire 25.4 kW flame 0.84 m 6 pieces 13/15 burning; 
+leg 5: +10 min fire 22.7 kW flame 0.80 m 6 pieces 13/15 burning; 
+leg 5: +15 min fire 18.2 kW flame 0.69 m 6 pieces 9/15 burning; 
+leg 5: +20 min fire 12.1 kW flame 0.55 m 6 pieces 5/15 burning; 
+leg 5: +25 min fire 8.3 kW flame 0.43 m 6 pieces 3/15 burning; 
+leg 5: +30 min fire 5.6 kW flame 0.25 m 6 pieces 1/15 burning; 
+leg 5: flames out after 30.6 min | fire 5.1 kW flame 0.00 m 6 pieces 0/15 burning; 
+still 5_embers: burned down to embers | fire 5.1 kW flame 0.00 m 6 pieces 0/15 burning; 
+[2319.0 s] screen: "took the twig"
+leg 5: embers before reviving: fire 5.0 kW flame 0.00 m 6 pieces 0/15 burning; 
+[2324.2 s] screen: "the twig in"
+[2324.3 s] threw the twig on: it rests 0.17 m from the aim, 0.04 m up
+[2324.7 s] threw the twig on: it rests 0.09 m from the aim, -0.03 m up
+[2325.0 s] threw the twig on: it rests 0.08 m from the aim, -0.09 m up
+[2325.3 s] threw the twig on: it rests 0.09 m from the aim, -0.07 m up
+still 5_revive_05s: twigs on the embers +5 s | fire 17.1 kW flame 0.70 m 10 pieces 12/23 burning; 
+still 5_revive_20s: twigs on the embers +20 s | fire 14.6 kW flame 0.64 m 10 pieces 12/23 burning; 
+still 5_revive_60s: twigs on the embers +60 s | fire 5.6 kW flame 0.00 m 6 pieces 0/15 burning; 
+leg 5: revived: yes | fire 5.6 kW flame 0.00 m 6 pieces 0/15 burning; 
+CHECK leg 5 the embers revived: reached
+[0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+KNOW first aim at the stick's middle names twig (1 cm, 3.24 m from the camera vs 3.19 m)
+KNOW fetching a stick: the crosshair named it only after 1 more aims
+[1.4 s] screen: "took the stick"
+KNOW first aim at the twig's middle names twig (1 cm, 3.24 m from the camera vs 3.23 m)
+KNOW fetching a twig: the crosshair named it only after 1 more aims
+[2.2 s] screen: "took the twig"
+leg 6: in the hands 5 pieces
+[6.5 s] screen: "laid the twig down"
+[10.2 s] screen: "laid the stick down"
+leg 6: the lay: 4 pieces within 0.4 m (twig twig stick stick), top 0.16 m; still in the hands 0; fetching + laying took 10 s
+leg 6: wind 9.0 m/s toward (-0.98, 0.21) (across the view, to its right (-0.98, 0.21))
+[14.6 s] screen: "the twig caught (9 matches left)"
+leg 6: match struck, twig dry, crosshair named twig
+CHECK leg 6 the match lit the twig: reached
+still 6_wind8_03s: 8 m/s cross wind, lit +3 s | fire 0.3 kW flame 0.15 m 1 pieces 1/1 burning; 
+still 6_wind8_15s: 8 m/s cross wind, lit +15 s | fire 0.3 kW flame 0.14 m 1 pieces 1/1 burning; 
+still 6_wind8_40s: 8 m/s cross wind, lit +40 s | fire 0.5 kW flame 0.17 m 1 pieces 2/2 burning; 
+still 6_wind8_90s: 8 m/s cross wind, lit +90 s | fire 4.9 kW flame 0.44 m 3 pieces 4/6 burning; 
+leg 6: after 90 s at 8 m/s: sticks charred 2/2 | fire 4.9 kW flame 0.44 m 3 pieces 4/6 burning; 
+CHECK leg 6 both sticks charred in the 8 m/s wind: reached
+[0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+stick over: twig mid (-5.25, 0.27, 27.64), stick mid (-5.23, 0.29, 27.65) (0.02 m higher, 0.02 m apart flat)
+stick over: crosshair names stick, label "twig, dry | C match | F take stick", C lights twig
+CHECK stick over the twigs: the label names the twig with C match: reached
+[4.6 s] screen: "the twig caught (9 matches left)"
+stick over: match struck, twig burning, stick dry
+CHECK stick over the twigs: C lit the twig: reached
+matches left 9; fetches where the crosshair fought the aim: 4; wrong piece under the crosshair at the first aim: 4 of 26 fetches; label and F disagreed 0 times; WRONG TAKES 0 of 26
+VERDICT PASS: reached 9, NOT reached 0, errors 0

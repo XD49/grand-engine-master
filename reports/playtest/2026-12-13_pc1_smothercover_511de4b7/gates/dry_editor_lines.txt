@@ -1,0 +1,171 @@
+WOODGATE [0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+WOODGATE DRY-1: dryAwayBoost 6.5, drying reach (15 kW) 1.2 m, snow cap 20 kg/m2, shake 80 %, board at (1.38, 0.15, 20.60)
+WOODGATE [1.6 s] screen: "took the log"
+WOODGATE [3.1 s] screen: "took the branch"
+WOODGATE [3.8 s] screen: "took the stick"
+WOODGATE [5.1 s] screen: "took the twig"
+WOODGATE [9.3 s] screen: "the twig caught (9 matches left)"
+WOODGATE match: struck (aimed twig)
+WOODGATE [21.7 s] screen: "the twig in"
+WOODGATE [27.9 s] screen: "the stick in"
+WOODGATE [39.8 s] screen: "the branch in"
+WOODGATE [60.2 s] screen: "the log in"
+WOODGATE 17_feed_twig: caught after 1.3 s (embers)
+WOODGATE 17_feed_branch: caught after 6.0 s (burning)
+WOODGATE 17_feed_log: caught after never (heating 58%, dry)
+WOODGATE 17_feed_fed: fire 10.8 kW flame 0.61 m 5 pieces 9/11 burning r 0.44;
+WOODGATE [72.3 s] screen: "took the branch"
+WOODGATE [73.5 s] screen: "the branch in"
+WOODGATE feeding up (branch): fire 16.1 kW flame 0.69 m 6 pieces 10/14 burning r 0.45;
+WOODGATE [104.8 s] screen: "took the branch"
+WOODGATE [105.6 s] screen: "the branch in"
+WOODGATE feeding up (branch): fire 18.8 kW flame 0.75 m 7 pieces 11/17 burning r 0.47;
+WOODGATE campfire: fire 18.8 kW flame 0.75 m 7 pieces 11/17 burning r 0.47;
+WOODGATE leg 17.1 campfire by keys: reached
+WOODGATE [138.7 s] screen: "took the log"
+WOODGATE two store logs wetted in the hands to 35% (the gate's only hand on the model)
+WOODGATE [144.1 s] screen: "laid the log down"
+WOODGATE laid: near log 1.05 m from the fire's middle, far log 2.88 m; fire 18.0 kW flame 0.74 m 7 pieces 11/17 burning r 0.47;
+WOODGATE still 17_1_wet: a 35% wet log a step back from the campfire | fire 17.9 kW flame 0.74 m 7 pieces 11/17 burning r 0.47;
+WOODGATE +30 s: fire 15.9 kW | near (1.1 m): 33% wet, snow 0.000 kg, steam 0.60 g/s | far (2.9 m): 35% wet, snow 0.000 kg
+WOODGATE still 17_2_drying: drying: +30 s, 33% wet, steam 0.60 g/s | fire 15.8 kW flame 0.71 m 5 pieces 11/13 burning r 0.38;
+WOODGATE +61 s: fire 14.1 kW | near (1.1 m): 31% wet, snow 0.000 kg, steam 0.54 g/s | far (2.9 m): 35% wet, snow 0.000 kg
+WOODGATE +91 s: fire 18.2 kW | near (1.1 m): 28% wet, snow 0.000 kg, steam 0.77 g/s | far (2.9 m): 35% wet, snow 0.000 kg
+WOODGATE +121 s: fire 16.7 kW | near (1.1 m): 26% wet, snow 0.000 kg, steam 0.72 g/s | far (2.9 m): 35% wet, snow 0.000 kg
+WOODGATE +151 s: fire 14.5 kW | near (1.0 m): 24% wet, snow 0.000 kg, steam 0.67 g/s | far (2.9 m): 35% wet, snow 0.000 kg
+WOODGATE +181 s: fire 17.5 kW | near (1.1 m): 21% wet, snow 0.000 kg, steam 0.78 g/s | far (2.9 m): 35% wet, snow 0.000 kg
+WOODGATE +211 s: fire 15.6 kW | near (1.0 m): 19% wet, snow 0.000 kg, steam 0.71 g/s | far (2.9 m): 35% wet, snow 0.000 kg
+WOODGATE +241 s: fire 14.8 kW | near (1.0 m): 16% wet, snow 0.000 kg, steam 0.68 g/s | far (2.9 m): 35% wet, snow 0.000 kg
+WOODGATE +271 s: fire 19.1 kW | near (1.1 m): 14% wet, snow 0.000 kg, steam 0.83 g/s | far (2.9 m): 35% wet, snow 0.000 kg
+WOODGATE NEAR LOG DRY (15%) after 4.5 min
+WOODGATE +301 s: fire 18.5 kW | near (1.1 m): 12% wet, snow 0.000 kg, steam 0.80 g/s | far (2.9 m): 35% wet, snow 0.000 kg
+WOODGATE FAR LOG after 5.0 min at 3 m: 35% wet, snow 0.000 kg
+WOODGATE still 17_3_dry: dry: 12% after 5.0 min a step back | fire 18.5 kW flame 0.73 m 7 pieces 8/17 burning r 0.43;
+WOODGATE the gate stoked the fire 3 times in the leg; 33 pieces left in the store
+WOODGATE leg 17.2 wet log dries a step back (35% -> 15% in 10 min): reached
+WOODGATE [453.1 s] screen: "took the log"
+WOODGATE [456.7 s] screen: "the log in"
+WOODGATE dried log landed 0.13 m from the fire's middle
+WOODGATE dried log thrown in at 12% wet: caught after 29 s; fire 21.5 kW flame 0.79 m 8 pieces 10/19 burning r 0.44;
+WOODGATE [489.5 s] screen: "took the log"
+WOODGATE [492.0 s] screen: "the log in"
+WOODGATE 3 m log landed 0.26 m from the fire's middle
+WOODGATE 3 m log thrown in at 35% wet: caught after 37 s; fire 24.2 kW flame 0.84 m 7 pieces 12/15 burning r 0.58;
+WOODGATE leg 17.3 both thrown in (land within 0.45 m), the dried log catches in 4 min: reached
+WOODGATE blizzard: snow 8.0 cm/h, wind 2.0 m/s
+WOODGATE [532.7 s] screen: "took the log"
+WOODGATE [536.9 s] screen: "laid the log down"
+WOODGATE laid: open log 5.9 m from the camp (5% wet, snow 0.000 kg), board log under the board True (6% wet, snow 0.000 kg)
+WOODGATE +2.5 min blizzard: open log 5% wet, snow 0.149 kg, cover 0.00 | board log 6% wet, snow 0.000 kg
+WOODGATE +5.0 min blizzard: open log 5% wet, snow 0.297 kg, cover 0.00 | board log 6% wet, snow 0.000 kg
+WOODGATE +7.5 min blizzard: open log 5% wet, snow 0.446 kg, cover 0.00 | board log 6% wet, snow 0.000 kg
+WOODGATE +10.0 min blizzard: open log 5% wet, snow 0.594 kg, cover 0.00 | board log 6% wet, snow 0.000 kg
+WOODGATE +12.5 min blizzard: open log 5% wet, snow 0.743 kg, cover 0.00 | board log 6% wet, snow 0.000 kg
+WOODGATE +15.0 min blizzard: open log 5% wet, snow 0.892 kg, cover 0.00 | board log 6% wet, snow 0.000 kg
+WOODGATE still 17_4_capped: a log in the open after 15 min of blizzard: 0.89 kg of snow on it, 5% wet inside | fire 15.3 kW flame 0.00 m 11 pieces 0/22 burning r 0.57;
+WOODGATE still 17_5_board: a log under the board: 0.00 kg of snow, 6% wet | fire 15.3 kW flame 0.00 m 11 pieces 0/22 burning r 0.57;
+WOODGATE leg 17.4 blizzard: the open log is capped, the board log is not: reached
+WOODGATE [1447.8 s] screen: "took the log"
+WOODGATE picked up: snow 0.90 -> 0.18 kg (shaken), 5% wet
+WOODGATE the fire now: fire 15.3 kW flame 0.00 m 11 pieces 0/22 burning r 0.57;
+WOODGATE [1462.1 s] screen: "laid the log down"
+WOODGATE +30 s by the fire (1.0 m): 8% wet, snow 0.000 kg
+WOODGATE +60 s by the fire (1.0 m): 6% wet, snow 0.000 kg
+WOODGATE +90 s by the fire (0.9 m): 4% wet, snow 0.000 kg
+WOODGATE +121 s by the fire (0.9 m): 2% wet, snow 0.000 kg
+WOODGATE +151 s by the fire (0.9 m): 2% wet, snow 0.000 kg
+WOODGATE +181 s by the fire (0.9 m): 1% wet, snow 0.000 kg
+WOODGATE +211 s by the fire (0.9 m): 0% wet, snow 0.000 kg
+WOODGATE +241 s by the fire (0.9 m): 0% wet, snow 0.000 kg
+WOODGATE +272 s by the fire (0.9 m): 0% wet, snow 0.000 kg
+WOODGATE +302 s by the fire (0.9 m): 0% wet, snow 0.000 kg
+WOODGATE +332 s by the fire (0.9 m): 0% wet, snow 0.000 kg
+WOODGATE +362 s by the fire (0.9 m): 0% wet, snow 0.000 kg
+WOODGATE CAPPED LOG by the fire: wet peak 8%, now 0% wet, snow 0.000 kg
+WOODGATE leg 17.5 the capped log shaken when picked up, laid by the fire: reached
+WOODGATE done (done), errors 0, not reached 0: PASS
+[0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+DRY-1: dryAwayBoost 6.5, drying reach (15 kW) 1.2 m, snow cap 20 kg/m2, shake 80 %, board at (1.38, 0.15, 20.60)
+[1.6 s] screen: "took the log"
+[3.1 s] screen: "took the branch"
+[3.8 s] screen: "took the stick"
+[5.1 s] screen: "took the twig"
+[9.3 s] screen: "the twig caught (9 matches left)"
+match: struck (aimed twig)
+[21.7 s] screen: "the twig in"
+[27.9 s] screen: "the stick in"
+[39.8 s] screen: "the branch in"
+[60.2 s] screen: "the log in"
+17_feed_twig: caught after 1.3 s (embers)
+17_feed_branch: caught after 6.0 s (burning)
+17_feed_log: caught after never (heating 58%, dry)
+17_feed_fed: fire 10.8 kW flame 0.61 m 5 pieces 9/11 burning r 0.44;
+[72.3 s] screen: "took the branch"
+[73.5 s] screen: "the branch in"
+feeding up (branch): fire 16.1 kW flame 0.69 m 6 pieces 10/14 burning r 0.45;
+[104.8 s] screen: "took the branch"
+[105.6 s] screen: "the branch in"
+feeding up (branch): fire 18.8 kW flame 0.75 m 7 pieces 11/17 burning r 0.47;
+campfire: fire 18.8 kW flame 0.75 m 7 pieces 11/17 burning r 0.47;
+leg 17.1 campfire by keys: reached
+[138.7 s] screen: "took the log"
+two store logs wetted in the hands to 35% (the gate's only hand on the model)
+[144.1 s] screen: "laid the log down"
+laid: near log 1.05 m from the fire's middle, far log 2.88 m; fire 18.0 kW flame 0.74 m 7 pieces 11/17 burning r 0.47;
+still 17_1_wet: a 35% wet log a step back from the campfire | fire 17.9 kW flame 0.74 m 7 pieces 11/17 burning r 0.47;
++30 s: fire 15.9 kW | near (1.1 m): 33% wet, snow 0.000 kg, steam 0.60 g/s | far (2.9 m): 35% wet, snow 0.000 kg
+still 17_2_drying: drying: +30 s, 33% wet, steam 0.60 g/s | fire 15.8 kW flame 0.71 m 5 pieces 11/13 burning r 0.38;
++61 s: fire 14.1 kW | near (1.1 m): 31% wet, snow 0.000 kg, steam 0.54 g/s | far (2.9 m): 35% wet, snow 0.000 kg
++91 s: fire 18.2 kW | near (1.1 m): 28% wet, snow 0.000 kg, steam 0.77 g/s | far (2.9 m): 35% wet, snow 0.000 kg
++121 s: fire 16.7 kW | near (1.1 m): 26% wet, snow 0.000 kg, steam 0.72 g/s | far (2.9 m): 35% wet, snow 0.000 kg
++151 s: fire 14.5 kW | near (1.0 m): 24% wet, snow 0.000 kg, steam 0.67 g/s | far (2.9 m): 35% wet, snow 0.000 kg
++181 s: fire 17.5 kW | near (1.1 m): 21% wet, snow 0.000 kg, steam 0.78 g/s | far (2.9 m): 35% wet, snow 0.000 kg
++211 s: fire 15.6 kW | near (1.0 m): 19% wet, snow 0.000 kg, steam 0.71 g/s | far (2.9 m): 35% wet, snow 0.000 kg
++241 s: fire 14.8 kW | near (1.0 m): 16% wet, snow 0.000 kg, steam 0.68 g/s | far (2.9 m): 35% wet, snow 0.000 kg
++271 s: fire 19.1 kW | near (1.1 m): 14% wet, snow 0.000 kg, steam 0.83 g/s | far (2.9 m): 35% wet, snow 0.000 kg
+NEAR LOG DRY (15%) after 4.5 min
++301 s: fire 18.5 kW | near (1.1 m): 12% wet, snow 0.000 kg, steam 0.80 g/s | far (2.9 m): 35% wet, snow 0.000 kg
+FAR LOG after 5.0 min at 3 m: 35% wet, snow 0.000 kg
+still 17_3_dry: dry: 12% after 5.0 min a step back | fire 18.5 kW flame 0.73 m 7 pieces 8/17 burning r 0.43;
+the gate stoked the fire 3 times in the leg; 33 pieces left in the store
+leg 17.2 wet log dries a step back (35% -> 15% in 10 min): reached
+[453.1 s] screen: "took the log"
+[456.7 s] screen: "the log in"
+dried log landed 0.13 m from the fire's middle
+dried log thrown in at 12% wet: caught after 29 s; fire 21.5 kW flame 0.79 m 8 pieces 10/19 burning r 0.44;
+[489.5 s] screen: "took the log"
+[492.0 s] screen: "the log in"
+3 m log landed 0.26 m from the fire's middle
+3 m log thrown in at 35% wet: caught after 37 s; fire 24.2 kW flame 0.84 m 7 pieces 12/15 burning r 0.58;
+leg 17.3 both thrown in (land within 0.45 m), the dried log catches in 4 min: reached
+blizzard: snow 8.0 cm/h, wind 2.0 m/s
+[532.7 s] screen: "took the log"
+[536.9 s] screen: "laid the log down"
+laid: open log 5.9 m from the camp (5% wet, snow 0.000 kg), board log under the board True (6% wet, snow 0.000 kg)
++2.5 min blizzard: open log 5% wet, snow 0.149 kg, cover 0.00 | board log 6% wet, snow 0.000 kg
++5.0 min blizzard: open log 5% wet, snow 0.297 kg, cover 0.00 | board log 6% wet, snow 0.000 kg
++7.5 min blizzard: open log 5% wet, snow 0.446 kg, cover 0.00 | board log 6% wet, snow 0.000 kg
++10.0 min blizzard: open log 5% wet, snow 0.594 kg, cover 0.00 | board log 6% wet, snow 0.000 kg
++12.5 min blizzard: open log 5% wet, snow 0.743 kg, cover 0.00 | board log 6% wet, snow 0.000 kg
++15.0 min blizzard: open log 5% wet, snow 0.892 kg, cover 0.00 | board log 6% wet, snow 0.000 kg
+still 17_4_capped: a log in the open after 15 min of blizzard: 0.89 kg of snow on it, 5% wet inside | fire 15.3 kW flame 0.00 m 11 pieces 0/22 burning r 0.57;
+still 17_5_board: a log under the board: 0.00 kg of snow, 6% wet | fire 15.3 kW flame 0.00 m 11 pieces 0/22 burning r 0.57;
+leg 17.4 blizzard: the open log is capped, the board log is not: reached
+[1447.8 s] screen: "took the log"
+picked up: snow 0.90 -> 0.18 kg (shaken), 5% wet
+the fire now: fire 15.3 kW flame 0.00 m 11 pieces 0/22 burning r 0.57;
+[1462.1 s] screen: "laid the log down"
++30 s by the fire (1.0 m): 8% wet, snow 0.000 kg
++60 s by the fire (1.0 m): 6% wet, snow 0.000 kg
++90 s by the fire (0.9 m): 4% wet, snow 0.000 kg
++121 s by the fire (0.9 m): 2% wet, snow 0.000 kg
++151 s by the fire (0.9 m): 2% wet, snow 0.000 kg
++181 s by the fire (0.9 m): 1% wet, snow 0.000 kg
++211 s by the fire (0.9 m): 0% wet, snow 0.000 kg
++241 s by the fire (0.9 m): 0% wet, snow 0.000 kg
++272 s by the fire (0.9 m): 0% wet, snow 0.000 kg
++302 s by the fire (0.9 m): 0% wet, snow 0.000 kg
++332 s by the fire (0.9 m): 0% wet, snow 0.000 kg
++362 s by the fire (0.9 m): 0% wet, snow 0.000 kg
+CAPPED LOG by the fire: wet peak 8%, now 0% wet, snow 0.000 kg
+leg 17.5 the capped log shaken when picked up, laid by the fire: reached

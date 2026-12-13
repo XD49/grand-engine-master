@@ -1,0 +1,161 @@
+WOODGATE [0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+WOODGATE mouse: +y looks up (pitch sign +1)
+WOODGATE 18a steepest at (-0.7,-0.9) top -0.03 surf -0.03 untouched -0.03 press 0.00 hidden True packed 0.00 | (-0.7,-0.8) top -0.47 surf -0.06 untouched -0.06 press 0.41 hidden True packed 0.00
+WOODGATE 18a old_trodden load 1: 0.70 m3 landed -0.11 m fwd +0.06 m side of the target
+WOODGATE 18a old_trodden load 2: 0.65 m3 landed +0.07 m fwd +0.23 m side of the target
+WOODGATE 18a old_trodden load 3: 0.70 m3 landed +0.01 m fwd +0.02 m side of the target
+WOODGATE 18a old_trodden load 4: 0.66 m3 landed -0.20 m fwd -0.05 m side of the target
+WOODGATE 18a old_trodden load 5: 0.58 m3 landed +0.65 m fwd +1.07 m side of the target
+WOODGATE 18a old_trodden load 6: 0.65 m3 landed -0.13 m fwd +0.25 m side of the target
+WOODGATE 18a steepest at (+1.1,-0.9) top -0.02 surf 0.14 untouched 0.32 press 0.34 hidden True packed 0.00 | (+1.1,-0.8) top 0.45 surf 0.23 untouched 0.45 press 0.00 hidden True packed 0.00
+WOODGATE 18a old_trodden: prints alone steepest 4.40; after 6 loads (5.554 m3) steepest 4.67, peak 2.42 m over the untouched top; prints filled 0
+WOODGATE still 18_mound_old_trodden: 6 loads on trodden snow, OLD rules | no fire | pile 5 pieces 0.3 kg top 0.07 m
+WOODGATE 18a steepest at (-1.1,-1.3) top 0.00 surf 0.00 untouched 0.00 press 0.00 hidden False packed 0.00 | (-1.0,-1.3) top 0.00 surf 0.00 untouched 0.00 press 0.00 hidden False packed 0.00
+WOODGATE 18a old_plain load 1: 0.70 m3 landed -0.11 m fwd +0.06 m side of the target
+WOODGATE 18a old_plain load 2: 0.66 m3 landed +0.03 m fwd +0.17 m side of the target
+WOODGATE 18a old_plain load 3: 0.66 m3 landed -0.01 m fwd +0.02 m side of the target
+WOODGATE 18a old_plain load 4: 0.66 m3 landed -0.12 m fwd -0.04 m side of the target
+WOODGATE 18a old_plain load 5: 0.60 m3 landed +0.35 m fwd +1.28 m side of the target
+WOODGATE 18a old_plain load 6: 0.62 m3 landed -0.14 m fwd +0.31 m side of the target
+WOODGATE 18a steepest at (-0.5,-0.8) top 0.69 surf 0.69 untouched 1.00 press 0.00 hidden False packed 0.00 | (-0.5,-0.7) top 1.22 surf 0.81 untouched 1.22 press 0.00 hidden True packed 0.31
+WOODGATE 18a old_plain: prints alone steepest 0.00; after 6 loads (5.559 m3) steepest 5.28, peak 2.48 m over the untouched top; prints filled 0
+WOODGATE 18a steepest at (-1.0,-0.6) top -0.21 surf -0.03 untouched -0.03 press 0.00 hidden True packed 0.00 | (-0.9,-0.6) top -0.36 surf -0.06 untouched -0.06 press 0.00 hidden True packed 0.00
+WOODGATE 18a new_trodden load 1: 0.70 m3 landed -0.14 m fwd +0.07 m side of the target
+WOODGATE 18a new_trodden load 2: 0.65 m3 landed +0.83 m fwd -0.01 m side of the target
+WOODGATE 18a new_trodden load 3: 0.70 m3 landed +0.00 m fwd +0.03 m side of the target
+WOODGATE 18a new_trodden load 4: 0.66 m3 landed -0.14 m fwd -0.12 m side of the target
+WOODGATE 18a new_trodden load 5: 0.58 m3 landed +0.67 m fwd +0.98 m side of the target
+WOODGATE 18a new_trodden load 6: 0.65 m3 landed +0.83 m fwd -0.15 m side of the target
+WOODGATE 18a steepest at (+0.9,-0.9) top -0.24 surf -0.09 untouched -0.07 press 0.17 hidden True packed 0.01 | (+0.9,-0.8) top -0.04 surf -0.02 untouched -0.01 press 0.03 hidden True packed 0.01
+WOODGATE 18a new_trodden: prints alone steepest 1.42; after 6 loads (5.536 m3) steepest 2.03, peak 1.13 m over the untouched top; prints filled 2242
+WOODGATE still 18_mound_new_trodden (no readout): 6 loads on trodden snow, NEW soft rules | no fire | pile 5 pieces 0.3 kg top 0.07 m
+WOODGATE 18a steepest at (-1.1,-1.3) top -0.50 surf -0.23 untouched -0.23 press 0.00 hidden True packed 0.00 | (-1.1,-1.2) top -0.38 surf -0.22 untouched -0.22 press 0.00 hidden True packed 0.00
+WOODGATE 18a new_plain load 1: 0.70 m3 landed -1.48 m fwd +1.28 m side of the target
+WOODGATE 18a new_plain load 2: 0.62 m3 landed -0.01 m fwd +0.03 m side of the target
+WOODGATE 18a new_plain load 3: 0.70 m3 landed +0.00 m fwd +0.01 m side of the target
+WOODGATE 18a new_plain load 4: 0.59 m3 landed -0.26 m fwd +1.93 m side of the target
+WOODGATE 18a new_plain load 5: 0.53 m3 landed +0.60 m fwd +0.44 m side of the target
+WOODGATE 18a new_plain load 6: 0.68 m3 landed -0.02 m fwd +0.08 m side of the target
+WOODGATE 18a steepest at (-0.1,-0.9) top 0.49 surf 0.49 untouched 0.49 press 0.00 hidden True packed 0.04 | (-0.1,-0.8) top 0.65 surf 0.65 untouched 0.65 press 0.00 hidden True packed 0.04
+WOODGATE 18a new_plain: prints alone steepest 1.18; after 6 loads (5.491 m3) steepest 1.65, peak 1.42 m over the untouched top; prints filled 2339
+WOODGATE 18a old: prints alone steepest 4.40; 6 loads trodden steepest 4.67 peak 2.42 m | plain steepest 5.28 peak 2.48 m
+WOODGATE 18a new: prints alone steepest 1.42; 6 loads trodden steepest 2.03 peak 1.13 m | plain steepest 1.65 peak 1.42 m
+WOODGATE PASS 18a footprint edges softer: steepest 4.40 -> 1.42
+WOODGATE PASS 18a 6 loads on trodden snow no steeper than the plain mound: 2.03 vs 1.65 (+25% +0.1)
+WOODGATE PASS 18a 6 loads on trodden snow no taller than the plain mound: 1.13 vs 1.42 m (+3 cm)
+WOODGATE PASS 18a trodden mound softer than the old rules: steepest 4.67 -> 2.03
+WOODGATE PASS 18a 6 loads on trodden snow make a mound ~1.2-1.5 m tall: 1.13 m (old 2.42)
+WOODGATE PASS 18a its steepest step ~2.0-2.5 (no slump, no knife edge): 2.03 (old 4.67)
+WOODGATE PASS 18a old_trodden: snow volume kept: +0.0 l change over 5.554 m3 moved
+WOODGATE PASS 18a old_plain: snow volume kept: +0.0 l change over 5.559 m3 moved
+WOODGATE PASS 18a new_trodden: snow volume kept: +0.0 l change over 5.536 m3 moved
+WOODGATE PASS 18a new_plain: snow volume kept: +0.0 l change over 5.491 m3 moved
+WOODGATE 18b_3s before: mine 16.7 kW, control 16.7 kW | 11 burning, 0 ember, 0 cold, quench mean 0.00 | snow over the wood 0.0 cm, in the middle 30 cm, covered 0 %, buried 0 %
+WOODGATE 18b_3s load 1: 0.67 m3 (crosshair on the snow, 1.21 m from the aim point); snow over the wood 49.5 cm, in the middle 99 cm, covered 100 %, buried 100 % | 0 burning, 11 ember, 0 cold, quench mean 0.07
+WOODGATE 18b_3s: all hot wood under the snow after 1 loads; quench already 0.07..0.07 (loads land over ~3 s each); glow seen 8 %, flames 0
+WOODGATE PASS 18b_3s buried: no flame, the glow at most 15% (only what is not fully buried shows, by its share): flames 0, glow seen 8 %
+WOODGATE 18b_3s +0 s: steam/hiss 0.94 at 2 spots | 0 burning, 11 ember, 0 cold, quench mean 0.08 | glow seen 9 %
+WOODGATE 18b_3s: dug out at 3.1 s buried: snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | 7 burning, 4 ember, 0 cold, quench mean 0.38 | wet 23 %
+WOODGATE 18b_3s +10 s: mine 13.8 kW, control 15.4 kW; +30 s: mine 14.5 kW, control 13.2 kW; +60 s: mine 12.1 kW, control 11.8 kW | 7 burning, 4 ember, 0 cold, quench mean 0.00 | flames 7 | wet 0 % vs control 0 %
+WOODGATE PASS 18b_3s: dug out after 3 s it lives (burning again)
+WOODGATE PASS 18b_3s: weaker than the control 10 s after (13.8 vs 15.4 kW; it dries and grows back)
+WOODGATE 18b_15s before: mine 16.7 kW, control 16.7 kW | 11 burning, 0 ember, 0 cold, quench mean 0.00 | snow over the wood 0.0 cm, in the middle 30 cm, covered 0 %, buried 0 %
+WOODGATE 18b_15s load 1: 0.68 m3 (crosshair on the snow, 1.21 m from the aim point); snow over the wood 53.0 cm, in the middle 103 cm, covered 100 %, buried 100 % | 0 burning, 11 ember, 0 cold, quench mean 0.07
+WOODGATE 18b_15s: all hot wood under the snow after 1 loads; quench already 0.07..0.07 (loads land over ~3 s each); glow seen 0 %, flames 0
+WOODGATE PASS 18b_15s buried: no flame, the glow at most 15% (only what is not fully buried shows, by its share): flames 0, glow seen 0 %
+WOODGATE still 18_quench_000s: quench under the snow: +0 s | fire 4.7 kW flame 0.00 m 5 pieces 0/11 burning r 0.39; fire 16.4 kW flame 0.72 m 5 pieces 11/11 burning r 0.36;  | pile 4 pieces 4.6 kg top 0.53 m
+WOODGATE 18b_15s +0 s: steam/hiss 0.92 at 1 spots | 0 burning, 11 ember, 0 cold, quench mean 0.08 | glow seen 0 %
+WOODGATE 18b_15s +5 s: steam/hiss 0.42 at 1 spots | 0 burning, 11 ember, 0 cold, quench mean 0.58 | glow seen 0 %
+WOODGATE still 18_quench_005s (no readout): quench under the snow: +5 s | fire 2.9 kW flame 0.00 m 5 pieces 0/11 burning r 0.39; fire 16.0 kW flame 0.71 m 5 pieces 11/11 burning r 0.36;  | pile 4 pieces 4.6 kg top 0.53 m
+WOODGATE 18b_15s +10 s: steam/hiss 0.00 at 0 spots | 0 burning, 0 ember, 11 cold, quench mean 1.00 | glow seen 0 %
+WOODGATE still 18_quench_010s: quench under the snow: +10 s | fire 15.7 kW flame 0.71 m 5 pieces 11/11 burning r 0.36;  | pile 4 pieces 4.6 kg top 0.53 m
+WOODGATE 18b_15s: dug out at 15.1 s buried: snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | 0 burning, 0 ember, 11 cold, quench mean 1.00 | wet 60 %
+WOODGATE 18b_15s +10 s: mine 0.0 kW, control 11.3 kW; +30 s: mine 0.0 kW, control 11.3 kW; +60 s: mine 0.0 kW, control 11.3 kW | 0 burning, 0 ember, 11 cold, quench mean 0.00 | flames 0 | wet 60 % vs control 0 %
+WOODGATE PASS 18b_15s: dug out after 15 s it stays out
+WOODGATE PASS 18b_15s: the wood is wet (60 %, a match fails from 35%)
+WOODGATE 18c cover on untouched: twig 1 cm: bottom -11 mm vs the surface, cover old 1.00 new 0.31 | stick 2 cm: bottom -6 mm vs the surface, cover old 0.30 new 0.00 | branch 4 cm: bottom -15 mm vs the surface, cover old 0.37 new 0.00 | log 11 cm: bottom +67 mm vs the surface, cover old 0.00 new 0.00 |
+WOODGATE 18c cover on trodden: twig 1 cm: bottom -7 mm vs the surface, cover old 0.70 new 0.10 | stick 2 cm: bottom -5 mm vs the surface, cover old 0.27 new 0.00 | branch 4 cm: bottom +16 mm vs the surface, cover old 0.00 new 0.00 | log 11 cm: bottom -8 mm vs the surface, cover old 0.07 new 0.00 |
+WOODGATE 18c cover on dug hole: twig 1 cm: bottom +1 mm vs the surface, cover old 0.00 new 0.00 | stick 2 cm: bottom -6 mm vs the surface, cover old 0.29 new 0.00 | branch 4 cm: bottom +167 mm vs the surface, cover old 0.00 new 0.00 | log 11 cm: bottom +33 mm vs the surface, cover old 0.00 new 0.00 |
+WOODGATE 18c cover on hole rim: twig 1 cm: bottom -2 mm vs the surface, cover old 0.16 new 0.00 | stick 2 cm: bottom +48 mm vs the surface, cover old 0.00 new 0.00 | branch 4 cm: bottom +211 mm vs the surface, cover old 0.00 new 0.00 | log 11 cm: bottom +31 mm vs the surface, cover old 0.00 new 0.00 |
+WOODGATE PASS 18c wood put down on snow (untouched, trodden, a hole's rim) is not smothered: 0 of 12 at cover >= 0.6 or buried
+WOODGATE done (done), errors 0, not reached 0: PASS
+[0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+mouse: +y looks up (pitch sign +1)
+18a steepest at (-0.7,-0.9) top -0.03 surf -0.03 untouched -0.03 press 0.00 hidden True packed 0.00 | (-0.7,-0.8) top -0.47 surf -0.06 untouched -0.06 press 0.41 hidden True packed 0.00
+18a old_trodden load 1: 0.70 m3 landed -0.11 m fwd +0.06 m side of the target
+18a old_trodden load 2: 0.65 m3 landed +0.07 m fwd +0.23 m side of the target
+18a old_trodden load 3: 0.70 m3 landed +0.01 m fwd +0.02 m side of the target
+18a old_trodden load 4: 0.66 m3 landed -0.20 m fwd -0.05 m side of the target
+18a old_trodden load 5: 0.58 m3 landed +0.65 m fwd +1.07 m side of the target
+18a old_trodden load 6: 0.65 m3 landed -0.13 m fwd +0.25 m side of the target
+18a steepest at (+1.1,-0.9) top -0.02 surf 0.14 untouched 0.32 press 0.34 hidden True packed 0.00 | (+1.1,-0.8) top 0.45 surf 0.23 untouched 0.45 press 0.00 hidden True packed 0.00
+18a old_trodden: prints alone steepest 4.40; after 6 loads (5.554 m3) steepest 4.67, peak 2.42 m over the untouched top; prints filled 0
+still 18_mound_old_trodden: 6 loads on trodden snow, OLD rules | no fire | pile 5 pieces 0.3 kg top 0.07 m
+18a steepest at (-1.1,-1.3) top 0.00 surf 0.00 untouched 0.00 press 0.00 hidden False packed 0.00 | (-1.0,-1.3) top 0.00 surf 0.00 untouched 0.00 press 0.00 hidden False packed 0.00
+18a old_plain load 1: 0.70 m3 landed -0.11 m fwd +0.06 m side of the target
+18a old_plain load 2: 0.66 m3 landed +0.03 m fwd +0.17 m side of the target
+18a old_plain load 3: 0.66 m3 landed -0.01 m fwd +0.02 m side of the target
+18a old_plain load 4: 0.66 m3 landed -0.12 m fwd -0.04 m side of the target
+18a old_plain load 5: 0.60 m3 landed +0.35 m fwd +1.28 m side of the target
+18a old_plain load 6: 0.62 m3 landed -0.14 m fwd +0.31 m side of the target
+18a steepest at (-0.5,-0.8) top 0.69 surf 0.69 untouched 1.00 press 0.00 hidden False packed 0.00 | (-0.5,-0.7) top 1.22 surf 0.81 untouched 1.22 press 0.00 hidden True packed 0.31
+18a old_plain: prints alone steepest 0.00; after 6 loads (5.559 m3) steepest 5.28, peak 2.48 m over the untouched top; prints filled 0
+18a steepest at (-1.0,-0.6) top -0.21 surf -0.03 untouched -0.03 press 0.00 hidden True packed 0.00 | (-0.9,-0.6) top -0.36 surf -0.06 untouched -0.06 press 0.00 hidden True packed 0.00
+18a new_trodden load 1: 0.70 m3 landed -0.14 m fwd +0.07 m side of the target
+18a new_trodden load 2: 0.65 m3 landed +0.83 m fwd -0.01 m side of the target
+18a new_trodden load 3: 0.70 m3 landed +0.00 m fwd +0.03 m side of the target
+18a new_trodden load 4: 0.66 m3 landed -0.14 m fwd -0.12 m side of the target
+18a new_trodden load 5: 0.58 m3 landed +0.67 m fwd +0.98 m side of the target
+18a new_trodden load 6: 0.65 m3 landed +0.83 m fwd -0.15 m side of the target
+18a steepest at (+0.9,-0.9) top -0.24 surf -0.09 untouched -0.07 press 0.17 hidden True packed 0.01 | (+0.9,-0.8) top -0.04 surf -0.02 untouched -0.01 press 0.03 hidden True packed 0.01
+18a new_trodden: prints alone steepest 1.42; after 6 loads (5.536 m3) steepest 2.03, peak 1.13 m over the untouched top; prints filled 2242
+still 18_mound_new_trodden (no readout): 6 loads on trodden snow, NEW soft rules | no fire | pile 5 pieces 0.3 kg top 0.07 m
+18a steepest at (-1.1,-1.3) top -0.50 surf -0.23 untouched -0.23 press 0.00 hidden True packed 0.00 | (-1.1,-1.2) top -0.38 surf -0.22 untouched -0.22 press 0.00 hidden True packed 0.00
+18a new_plain load 1: 0.70 m3 landed -1.48 m fwd +1.28 m side of the target
+18a new_plain load 2: 0.62 m3 landed -0.01 m fwd +0.03 m side of the target
+18a new_plain load 3: 0.70 m3 landed +0.00 m fwd +0.01 m side of the target
+18a new_plain load 4: 0.59 m3 landed -0.26 m fwd +1.93 m side of the target
+18a new_plain load 5: 0.53 m3 landed +0.60 m fwd +0.44 m side of the target
+18a new_plain load 6: 0.68 m3 landed -0.02 m fwd +0.08 m side of the target
+18a steepest at (-0.1,-0.9) top 0.49 surf 0.49 untouched 0.49 press 0.00 hidden True packed 0.04 | (-0.1,-0.8) top 0.65 surf 0.65 untouched 0.65 press 0.00 hidden True packed 0.04
+18a new_plain: prints alone steepest 1.18; after 6 loads (5.491 m3) steepest 1.65, peak 1.42 m over the untouched top; prints filled 2339
+18a old: prints alone steepest 4.40; 6 loads trodden steepest 4.67 peak 2.42 m | plain steepest 5.28 peak 2.48 m
+18a new: prints alone steepest 1.42; 6 loads trodden steepest 2.03 peak 1.13 m | plain steepest 1.65 peak 1.42 m
+PASS 18a footprint edges softer: steepest 4.40 -> 1.42
+PASS 18a 6 loads on trodden snow no steeper than the plain mound: 2.03 vs 1.65 (+25% +0.1)
+PASS 18a 6 loads on trodden snow no taller than the plain mound: 1.13 vs 1.42 m (+3 cm)
+PASS 18a trodden mound softer than the old rules: steepest 4.67 -> 2.03
+PASS 18a 6 loads on trodden snow make a mound ~1.2-1.5 m tall: 1.13 m (old 2.42)
+PASS 18a its steepest step ~2.0-2.5 (no slump, no knife edge): 2.03 (old 4.67)
+PASS 18a old_trodden: snow volume kept: +0.0 l change over 5.554 m3 moved
+PASS 18a old_plain: snow volume kept: +0.0 l change over 5.559 m3 moved
+PASS 18a new_trodden: snow volume kept: +0.0 l change over 5.536 m3 moved
+PASS 18a new_plain: snow volume kept: +0.0 l change over 5.491 m3 moved
+18b_3s before: mine 16.7 kW, control 16.7 kW | 11 burning, 0 ember, 0 cold, quench mean 0.00 | snow over the wood 0.0 cm, in the middle 30 cm, covered 0 %, buried 0 %
+18b_3s load 1: 0.67 m3 (crosshair on the snow, 1.21 m from the aim point); snow over the wood 49.5 cm, in the middle 99 cm, covered 100 %, buried 100 % | 0 burning, 11 ember, 0 cold, quench mean 0.07
+18b_3s: all hot wood under the snow after 1 loads; quench already 0.07..0.07 (loads land over ~3 s each); glow seen 8 %, flames 0
+PASS 18b_3s buried: no flame, the glow at most 15% (only what is not fully buried shows, by its share): flames 0, glow seen 8 %
+18b_3s +0 s: steam/hiss 0.94 at 2 spots | 0 burning, 11 ember, 0 cold, quench mean 0.08 | glow seen 9 %
+18b_3s: dug out at 3.1 s buried: snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | 7 burning, 4 ember, 0 cold, quench mean 0.38 | wet 23 %
+18b_3s +10 s: mine 13.8 kW, control 15.4 kW; +30 s: mine 14.5 kW, control 13.2 kW; +60 s: mine 12.1 kW, control 11.8 kW | 7 burning, 4 ember, 0 cold, quench mean 0.00 | flames 7 | wet 0 % vs control 0 %
+PASS 18b_3s: dug out after 3 s it lives (burning again)
+PASS 18b_3s: weaker than the control 10 s after (13.8 vs 15.4 kW; it dries and grows back)
+18b_15s before: mine 16.7 kW, control 16.7 kW | 11 burning, 0 ember, 0 cold, quench mean 0.00 | snow over the wood 0.0 cm, in the middle 30 cm, covered 0 %, buried 0 %
+18b_15s load 1: 0.68 m3 (crosshair on the snow, 1.21 m from the aim point); snow over the wood 53.0 cm, in the middle 103 cm, covered 100 %, buried 100 % | 0 burning, 11 ember, 0 cold, quench mean 0.07
+18b_15s: all hot wood under the snow after 1 loads; quench already 0.07..0.07 (loads land over ~3 s each); glow seen 0 %, flames 0
+PASS 18b_15s buried: no flame, the glow at most 15% (only what is not fully buried shows, by its share): flames 0, glow seen 0 %
+still 18_quench_000s: quench under the snow: +0 s | fire 4.7 kW flame 0.00 m 5 pieces 0/11 burning r 0.39; fire 16.4 kW flame 0.72 m 5 pieces 11/11 burning r 0.36;  | pile 4 pieces 4.6 kg top 0.53 m
+18b_15s +0 s: steam/hiss 0.92 at 1 spots | 0 burning, 11 ember, 0 cold, quench mean 0.08 | glow seen 0 %
+18b_15s +5 s: steam/hiss 0.42 at 1 spots | 0 burning, 11 ember, 0 cold, quench mean 0.58 | glow seen 0 %
+still 18_quench_005s (no readout): quench under the snow: +5 s | fire 2.9 kW flame 0.00 m 5 pieces 0/11 burning r 0.39; fire 16.0 kW flame 0.71 m 5 pieces 11/11 burning r 0.36;  | pile 4 pieces 4.6 kg top 0.53 m
+18b_15s +10 s: steam/hiss 0.00 at 0 spots | 0 burning, 0 ember, 11 cold, quench mean 1.00 | glow seen 0 %
+still 18_quench_010s: quench under the snow: +10 s | fire 15.7 kW flame 0.71 m 5 pieces 11/11 burning r 0.36;  | pile 4 pieces 4.6 kg top 0.53 m
+18b_15s: dug out at 15.1 s buried: snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | 0 burning, 0 ember, 11 cold, quench mean 1.00 | wet 60 %
+18b_15s +10 s: mine 0.0 kW, control 11.3 kW; +30 s: mine 0.0 kW, control 11.3 kW; +60 s: mine 0.0 kW, control 11.3 kW | 0 burning, 0 ember, 11 cold, quench mean 0.00 | flames 0 | wet 60 % vs control 0 %
+PASS 18b_15s: dug out after 15 s it stays out
+PASS 18b_15s: the wood is wet (60 %, a match fails from 35%)
+18c cover on untouched: twig 1 cm: bottom -11 mm vs the surface, cover old 1.00 new 0.31 | stick 2 cm: bottom -6 mm vs the surface, cover old 0.30 new 0.00 | branch 4 cm: bottom -15 mm vs the surface, cover old 0.37 new 0.00 | log 11 cm: bottom +67 mm vs the surface, cover old 0.00 new 0.00 |
+18c cover on trodden: twig 1 cm: bottom -7 mm vs the surface, cover old 0.70 new 0.10 | stick 2 cm: bottom -5 mm vs the surface, cover old 0.27 new 0.00 | branch 4 cm: bottom +16 mm vs the surface, cover old 0.00 new 0.00 | log 11 cm: bottom -8 mm vs the surface, cover old 0.07 new 0.00 |
+18c cover on dug hole: twig 1 cm: bottom +1 mm vs the surface, cover old 0.00 new 0.00 | stick 2 cm: bottom -6 mm vs the surface, cover old 0.29 new 0.00 | branch 4 cm: bottom +167 mm vs the surface, cover old 0.00 new 0.00 | log 11 cm: bottom +33 mm vs the surface, cover old 0.00 new 0.00 |
+18c cover on hole rim: twig 1 cm: bottom -2 mm vs the surface, cover old 0.16 new 0.00 | stick 2 cm: bottom +48 mm vs the surface, cover old 0.00 new 0.00 | branch 4 cm: bottom +211 mm vs the surface, cover old 0.00 new 0.00 | log 11 cm: bottom +31 mm vs the surface, cover old 0.00 new 0.00 |
+PASS 18c wood put down on snow (untouched, trodden, a hole's rim) is not smothered: 0 of 12 at cover >= 0.6 or buried

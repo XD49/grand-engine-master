@@ -1,0 +1,253 @@
+WOODGATE [0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+WOODGATE mouse: +y looks up (pitch sign +1)
+WOODGATE 14a campfire: before: snow over the wood 0.0 cm, in the middle 29 cm, covered 0 %, buried 0 % | fire 15.3 kW flame 0.70 m 5 pieces 11/11 burning r 0.35;
+WOODGATE 14a campfire load 1: 0.67 m3 (crosshair on the snow, 1.20 m from the aim point); dome top 0.71 m over the snow round it, 1.02 m over the ground; snow over the wood 49.4 cm, in the middle 98 cm, covered 100 %, buried 100 % | flames 0 | fire 4.7 kW flame 0.00 m 5 pieces 0/11 burning r 0.35;
+WOODGATE 14b what stops it (after 1 load, W still held): no collider within 0.6 m; snow slope ahead 6 deg; controller slope 45 deg, step 0.30 m, radius 0.35 m; mover: slope -0.14 deg, refused False, scramble False, fall line 6.37 deg, sliding False, loose 0.19 m, speed share 0.76, sink share 1.00
+WOODGATE 14b walk at the dome (after 1 load): came within 0.85 m of its middle, feet rose 0.07 m of the 0.83 m to its top -> BLOCKED at its foot
+WOODGATE held up 1.4 m short at (-2.07, 0.21, 20.41): no collider within 0.6 m; snow slope ahead -6 deg; controller slope 45 deg, step 0.30 m, radius 0.35 m; mover: slope -16.80 deg, refused False, scramble False, fall line 11.85 deg, sliding False, loose 0.27 m, speed share 0.78, sink share 1.00
+WOODGATE 14a campfire load 2: 0.54 m3 (crosshair on the snow, 0.95 m from the aim point); dome top 0.89 m over the snow round it, 1.14 m over the ground; snow over the wood 61.2 cm, in the middle 110 cm, covered 100 %, buried 100 % | flames 0 | no fire
+WOODGATE 14b what stops it (after 2 loads, W still held): Chunk 2,1 (MeshCollider) at 0.06 m, face 45 deg, 0.11 m over the feet; snow slope ahead 47 deg; controller slope 45 deg, step 0.30 m, radius 0.35 m; mover: slope -0.05 deg, refused False, scramble False, fall line 15.11 deg, sliding False, loose 0.30 m, speed share 0.65, sink share 1.00
+WOODGATE 14b walk at the dome (after 2 loads): came within 0.85 m of its middle, feet rose 0.29 m of the 0.92 m to its top -> BLOCKED at its foot
+WOODGATE 14a campfire load 3: 0.10 m3 (crosshair on the snow, 0.07 m from the aim point); dome top 0.90 m over the snow round it, 1.14 m over the ground; snow over the wood 61.1 cm, in the middle 110 cm, covered 100 %, buried 100 % | flames 0 | no fire
+WOODGATE 14a campfire load 4: 0.19 m3 (crosshair on the snow, 0.04 m from the aim point); dome top 0.91 m over the snow round it, 1.14 m over the ground; snow over the wood 61.3 cm, in the middle 110 cm, covered 100 %, buried 100 % | flames 0 | no fire
+WOODGATE 14b what stops it (after 4 loads, W still held): Chunk 2,1 (MeshCollider) at 0.10 m, face 22 deg, 0.04 m over the feet; snow slope ahead 43 deg; controller slope 45 deg, step 0.30 m, radius 0.35 m; mover: slope -21.18 deg, refused False, scramble False, fall line 16.52 deg, sliding False, loose 0.29 m, speed share 0.75, sink share 1.00
+WOODGATE 14b walk at the dome (after 4 loads): came within 0.85 m of its middle, feet rose 0.39 m of the 0.91 m to its top -> BLOCKED at its foot
+WOODGATE 14a campfire load 5: 0.21 m3 (crosshair on the snow, 0.02 m from the aim point); dome top 0.91 m over the snow round it, 1.14 m over the ground; snow over the wood 61.6 cm, in the middle 110 cm, covered 100 %, buried 100 % | flames 0 | no fire
+WOODGATE 14a campfire: dome 1 m over the fire's ground after 5 loads
+WOODGATE 14b what stops it (at 1 m, W still held): Chunk 2,1 (MeshCollider) at 0.22 m, face 41 deg, 0.10 m over the feet; snow slope ahead 34 deg; controller slope 45 deg, step 0.30 m, radius 0.35 m; mover: slope 2.11 deg, refused False, scramble False, fall line 16.92 deg, sliding False, loose 0.18 m, speed share 0.72, sink share 1.00
+WOODGATE 14b walk at the dome (at 1 m): came within 0.85 m of its middle, feet rose 0.47 m of the 0.90 m to its top -> BLOCKED at its foot
+WOODGATE 14a campfire: flames out after load 1; 2.66 m3 moved in 5 loads
+WOODGATE 14a campfire +60 s: snow over the wood 53.6 cm, in the middle 110 cm, covered 100 %, buried 100 % | out | flames 0
+WOODGATE still 14a_campfire_smothered: campfire after 5 loads + 60 s
+WOODGATE still 14a_campfire_smothered (director): snow over the wood 53.6 cm, in the middle 110 cm, covered 100 %, buried 100 % | fire out
+WOODGATE leg 14a campfire smothered by thrown loads: reached
+WOODGATE 14a campfire dig-out from 1.5 m
+WOODGATE 14a campfire dig-out 1: 0.48 m3 off (crosshair on the snow, 2.12 m from the aim point); snow over the wood 26.2 cm, in the middle 78 cm, covered 100 %, buried 100 %; wood spread 0.09 m
+WOODGATE 14a campfire dig-out 2: 0.51 m3 off (crosshair on the snow, 0.06 m from the aim point); snow over the wood 6.2 cm, in the middle 51 cm, covered 97 %, buried 91 %; wood spread 0.09 m
+WOODGATE 14a campfire dig-out 3: 0.33 m3 off (crosshair on the snow, 0.07 m from the aim point); snow over the wood 0.0 cm, in the middle 30 cm, covered 0 %, buried 0 %; wood spread 0.09 m
+WOODGATE 14a campfire dig-out 4: 0.33 m3 off (crosshair on the snow, 0.08 m from the aim point); snow over the wood 0.0 cm, in the middle 8 cm, covered 0 %, buried 0 %; wood spread 0.09 m
+WOODGATE 14a campfire dig-out 5: 0.13 m3 off (crosshair on the snow, 0.07 m from the aim point); snow over the wood 0.0 cm, in the middle 2 cm, covered 0 %, buried 0 %; wood spread 0.09 m
+WOODGATE 14a campfire dig-out 6: 0.09 m3 off (crosshair on the snow, 0.08 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.09 m
+WOODGATE 14a campfire dig-out 7: 0.04 m3 off (crosshair on the snow, 0.06 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.09 m
+WOODGATE 14a campfire dig-out 8: 0.03 m3 off (crosshair on the snow, 0.07 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+WOODGATE 14a campfire dig-out 9: 0.02 m3 off (crosshair on the snow, 0.07 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+WOODGATE 14a campfire dig-out 10: 0.01 m3 off (crosshair on the snow, 0.06 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+WOODGATE 14a campfire dig-out 11: 0.01 m3 off (crosshair on the snow, 0.06 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+WOODGATE 14a campfire dig-out 12: 0.01 m3 off (crosshair on the snow, 0.07 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+WOODGATE 14a campfire: dug out in 11 loads; +60 s: snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | out | no fire
+WOODGATE leg 14a campfire dug out with the real crosshair: reached
+WOODGATE still 14a_campfire_dugout: campfire dug out + 60 s
+WOODGATE still 14a_campfire_dugout (director): snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | fire out
+WOODGATE 14a pile: before: snow over the wood 0.0 cm, in the middle 27 cm, covered 0 %, buried 0 % | fire 67.6 kW flame 1.27 m 20 pieces 46/46 burning r 0.64;
+WOODGATE 14a pile load 1: 0.69 m3 (crosshair on the snow, 1.20 m from the aim point); dome top 0.76 m over the snow round it, 1.03 m over the ground; snow over the wood 28.9 cm, in the middle 103 cm, covered 87 %, buried 87 % | flames 6 | fire 28.3 kW flame 0.62 m 20 pieces 6/46 burning r 0.70;
+WOODGATE 14a pile load 2: 0.67 m3 (crosshair on the snow, 0.20 m from the aim point); dome top 1.05 m over the snow round it, 1.29 m over the ground; snow over the wood 53.7 cm, in the middle 129 cm, covered 91 %, buried 91 % | flames 1 | fire 15.5 kW flame 0.26 m 19 pieces 1/44 burning r 0.91; fire 1.0 kW flame 0.00 m 1 pieces 0/2 burning r 0.16;
+WOODGATE 14a pile load 3: 0.39 m3 (crosshair on the snow, 0.07 m from the aim point); dome top 1.02 m over the snow round it, 1.24 m over the ground; snow over the wood 54.1 cm, in the middle 124 cm, covered 98 %, buried 96 % | flames 0 | fire 10.0 kW flame 0.00 m 19 pieces 0/44 burning r 1.09; fire 0.9 kW flame 0.00 m 1 pieces 0/2 burning r 0.17;
+WOODGATE 14a pile load 4: 0.27 m3 (crosshair on the snow, 0.02 m from the aim point); dome top 1.02 m over the snow round it, 1.23 m over the ground; snow over the wood 55.8 cm, in the middle 123 cm, covered 100 %, buried 100 % | flames 0 | fire 0.4 kW flame 0.00 m 1 pieces 0/2 burning r 0.17; fire 0.8 kW flame 0.00 m 1 pieces 0/2 burning r 0.19; fire 0.7 kW flame 0.00 m 1 pieces 0/2 burning r 0.17;
+WOODGATE 14a pile load 5: 0.23 m3 (crosshair on the snow, 0.02 m from the aim point); dome top 1.08 m over the snow round it, 1.29 m over the ground; snow over the wood 64.3 cm, in the middle 129 cm, covered 100 %, buried 100 % | flames 0 | fire 0.5 kW flame 0.00 m 1 pieces 0/2 burning r 0.19; fire 0.4 kW flame 0.00 m 1 pieces 0/2 burning r 0.17;
+WOODGATE 14a pile load 6: 0.66 m3 (crosshair on the snow, 0.04 m from the aim point); dome top 1.32 m over the snow round it, 1.53 m over the ground; snow over the wood 81.0 cm, in the middle 153 cm, covered 100 %, buried 100 % | flames 0 | fire 0.2 kW flame 0.00 m 1 pieces 0/1 burning r 0.06;
+WOODGATE 14a pile load 7: 0.13 m3 (crosshair on the snow, 0.06 m from the aim point); dome top 1.32 m over the snow round it, 1.53 m over the ground; snow over the wood 81.4 cm, in the middle 153 cm, covered 100 %, buried 100 % | flames 0 | no fire
+WOODGATE 14a pile load 8: 0.09 m3 (crosshair on the snow, 0.06 m from the aim point); dome top 1.31 m over the snow round it, 1.53 m over the ground; snow over the wood 81.5 cm, in the middle 153 cm, covered 100 %, buried 100 % | flames 0 | no fire
+WOODGATE 14a pile load 9: 0.16 m3 (crosshair on the snow, 0.09 m from the aim point); dome top 1.30 m over the snow round it, 1.53 m over the ground; snow over the wood 81.3 cm, in the middle 153 cm, covered 100 %, buried 100 % | flames 0 | no fire
+WOODGATE 14a pile load 10: 0.28 m3 (crosshair on the snow, 0.49 m from the aim point); dome top 1.31 m over the snow round it, 1.52 m over the ground; snow over the wood 86.4 cm, in the middle 152 cm, covered 100 %, buried 100 % | flames 0 | no fire
+WOODGATE 14a pile load 11: 0.08 m3 (crosshair on the snow, 1.78 m from the aim point, said 'no snow here'); dome top 1.31 m over the snow round it, 1.52 m over the ground; snow over the wood 86.7 cm, in the middle 152 cm, covered 100 %, buried 100 % | flames 0 | no fire
+WOODGATE 14a pile load 12: 0.41 m3 (crosshair on the snow, 0.07 m from the aim point, said 'no snow here'); dome top 1.43 m over the snow round it, 1.63 m over the ground; snow over the wood 95.8 cm, in the middle 163 cm, covered 100 %, buried 100 % | flames 0 | no fire
+WOODGATE 14a pile load 13: 0.03 m3 (crosshair on the snow, 0.02 m from the aim point, said 'no snow here'); dome top 1.43 m over the snow round it, 1.63 m over the ground; snow over the wood 96.0 cm, in the middle 163 cm, covered 100 %, buried 100 % | flames 0 | no fire
+WOODGATE 14a pile load 14: 0.06 m3 (crosshair on the snow, 0.03 m from the aim point, said 'no snow here'); dome top 1.43 m over the snow round it, 1.63 m over the ground; snow over the wood 96.2 cm, in the middle 163 cm, covered 100 %, buried 100 % | flames 0 | no fire
+WOODGATE 14a pile load 15: 0.14 m3 (crosshair on the snow, 0.04 m from the aim point, said 'no snow here'); dome top 1.43 m over the snow round it, 1.63 m over the ground; snow over the wood 97.2 cm, in the middle 163 cm, covered 100 %, buried 100 % | flames 0 | no fire
+WOODGATE 14a pile load 16: 0.40 m3 (crosshair on the snow, 0.02 m from the aim point); dome top 1.55 m over the snow round it, 1.74 m over the ground; snow over the wood 106.7 cm, in the middle 174 cm, covered 100 %, buried 100 % | flames 0 | no fire
+WOODGATE 14a pile: flames out after load 3; 7.16 m3 moved in 16 loads
+WOODGATE 14a pile +60 s: snow over the wood 106.7 cm, in the middle 174 cm, covered 100 %, buried 100 % | out | flames 0
+WOODGATE still 14a_pile_smothered: pile after 16 loads + 60 s
+WOODGATE still 14a_pile_smothered (director): snow over the wood 112.0 cm, in the middle 174 cm, covered 100 %, buried 100 % | fire out
+WOODGATE leg 14a pile smothered by thrown loads: reached
+WOODGATE 14a pile dig-out from 2.2 m
+WOODGATE 14a pile dig-out 1: 0.70 m3 off (crosshair on the snow, 0.04 m from the aim point); snow over the wood 81.3 cm, in the middle 131 cm, covered 100 %, buried 100 %; wood spread 1.24 m
+WOODGATE 14a pile dig-out 2: 0.62 m3 off (crosshair on the snow, 0.02 m from the aim point); snow over the wood 50.9 cm, in the middle 98 cm, covered 96 %, buried 96 %; wood spread 1.24 m
+WOODGATE 14a pile dig-out 3: 0.52 m3 off (crosshair on the snow, 0.05 m from the aim point); snow over the wood 34.1 cm, in the middle 81 cm, covered 96 %, buried 96 %; wood spread 1.24 m
+WOODGATE 14a pile dig-out 4: 0.39 m3 off (crosshair on the snow, 0.53 m from the aim point); snow over the wood 21.3 cm, in the middle 61 cm, covered 89 %, buried 89 %; wood spread 1.24 m
+WOODGATE 14a pile dig-out 5: 0.33 m3 off (crosshair on the snow, 0.06 m from the aim point); snow over the wood 8.8 cm, in the middle 39 cm, covered 56 %, buried 54 %; wood spread 1.24 m
+WOODGATE 14a pile dig-out 6: 0.37 m3 off (crosshair on the snow, 0.08 m from the aim point); snow over the wood 4.6 cm, in the middle 18 cm, covered 17 %, buried 17 %; wood spread 1.24 m
+WOODGATE 14a pile dig-out 7: 0.35 m3 off (crosshair on the snow, 0.16 m from the aim point); snow over the wood 3.4 cm, in the middle 4 cm, covered 14 %, buried 13 %; wood spread 1.24 m
+WOODGATE 14a pile dig-out 8: 0.16 m3 off (crosshair on the snow, 0.11 m from the aim point); snow over the wood 3.0 cm, in the middle 1 cm, covered 11 %, buried 11 %; wood spread 1.24 m
+WOODGATE 14a pile dig-out 9: 0.14 m3 off (crosshair on the snow, 0.12 m from the aim point); snow over the wood 2.9 cm, in the middle 0 cm, covered 12 %, buried 11 %; wood spread 1.24 m
+WOODGATE 14a pile dig-out 10: 0.05 m3 off (crosshair on the snow, 0.09 m from the aim point); snow over the wood 2.7 cm, in the middle 0 cm, covered 12 %, buried 11 %; wood spread 1.24 m
+WOODGATE 14a pile dig-out 11: 0.02 m3 off (crosshair on the snow, 0.11 m from the aim point); snow over the wood 2.9 cm, in the middle 1 cm, covered 15 %, buried 13 %; wood spread 1.24 m
+WOODGATE 14a pile dig-out 12: 0.05 m3 off (crosshair on the snow, 0.13 m from the aim point); snow over the wood 2.4 cm, in the middle 1 cm, covered 12 %, buried 9 %; wood spread 1.24 m
+WOODGATE 14a pile: dug out in 12 loads; +60 s: snow over the wood 2.4 cm, in the middle 1 cm, covered 12 %, buried 9 % | out | no fire
+WOODGATE leg 14a pile dug out with the real crosshair: reached
+WOODGATE still 14a_pile_dugout: pile dug out + 60 s
+WOODGATE still 14a_pile_dugout (director): snow over the wood 0.2 cm, in the middle 1 cm, covered 3 %, buried 3 % | fire out
+WOODGATE 14a embers: before: snow over the wood 0.0 cm, in the middle 30 cm, covered 0 %, buried 0 % | fire 3.1 kW flame 0.00 m 5 pieces 0/11 burning r 0.35;
+WOODGATE 14a embers load 1: 0.68 m3 (crosshair on the snow, 1.20 m from the aim point); dome top 0.73 m over the snow round it, 1.01 m over the ground; snow over the wood 57.1 cm, in the middle 100 cm, covered 100 %, buried 100 % | flames 0 | fire 2.9 kW flame 0.00 m 5 pieces 0/11 burning r 0.35;
+WOODGATE 14a embers load 2: 0.66 m3 (crosshair on the snow, 0.20 m from the aim point); dome top 1.05 m over the snow round it, 1.30 m over the ground; snow over the wood 85.9 cm, in the middle 130 cm, covered 100 %, buried 100 % | flames 0 | fire 2.2 kW flame 0.00 m 5 pieces 0/11 burning r 0.35;
+WOODGATE 14a embers load 3: 0.37 m3 (crosshair on the snow, 0.06 m from the aim point); dome top 1.07 m over the snow round it, 1.30 m over the ground; snow over the wood 85.8 cm, in the middle 130 cm, covered 100 %, buried 100 % | flames 0 | fire 1.4 kW flame 0.00 m 5 pieces 0/11 burning r 0.35;
+WOODGATE 14a embers: flames out after load 1; 2.26 m3 moved in 3 loads
+WOODGATE 14a embers +60 s: snow over the wood 85.8 cm, in the middle 130 cm, covered 100 %, buried 100 % | out | flames 0
+WOODGATE still 14a_embers_smothered: embers after 3 loads + 60 s
+WOODGATE still 14a_embers_smothered (director): snow over the wood 85.8 cm, in the middle 130 cm, covered 100 %, buried 100 % | fire out
+WOODGATE leg 14a embers smothered by thrown loads: reached
+WOODGATE 14a embers dig-out from 2.2 m
+WOODGATE 14a embers dig-out 1: 0.70 m3 off (crosshair on the snow, 0.02 m from the aim point); snow over the wood 47.3 cm, in the middle 91 cm, covered 100 %, buried 100 %; wood spread 0.09 m
+WOODGATE 14a embers dig-out 2: 0.65 m3 off (crosshair on the snow, 0.03 m from the aim point); snow over the wood 8.9 cm, in the middle 49 cm, covered 100 %, buried 100 %; wood spread 0.09 m
+WOODGATE 14a embers dig-out 3: 0.36 m3 off (crosshair on the snow, 0.06 m from the aim point); snow over the wood 0.0 cm, in the middle 28 cm, covered 0 %, buried 0 %; wood spread 0.09 m
+WOODGATE 14a embers dig-out 4: 0.33 m3 off (crosshair on the snow, 0.07 m from the aim point); snow over the wood 0.0 cm, in the middle 8 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+WOODGATE 14a embers dig-out 5: 0.18 m3 off (crosshair on the snow, 0.10 m from the aim point); snow over the wood 0.0 cm, in the middle 2 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+WOODGATE 14a embers dig-out 6: 0.13 m3 off (crosshair on the snow, 0.11 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+WOODGATE 14a embers dig-out 7: 0.01 m3 off (crosshair on the snow, 0.08 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+WOODGATE 14a embers: dug out in 6 loads; +60 s: snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | out | no fire
+WOODGATE leg 14a embers dug out with the real crosshair: reached
+WOODGATE still 14a_embers_dugout: embers dug out + 60 s
+WOODGATE still 14a_embers_dugout (director): snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | fire out
+WOODGATE levelled 751 ground points round (-0.03, 0.15, 28.34) to 0.00 m
+WOODGATE levelled 2558 ground points round (-0.03, 0.29, 40.34) to 0.07 m
+WOODGATE levelled 2544 ground points round (-0.03, 0.18, 52.34) to 0.00 m
+WOODGATE held up 3.2 m short at (-0.43, 0.24, 34.97): no collider within 0.6 m; snow slope ahead 15 deg; controller slope 45 deg, step 0.30 m, radius 0.35 m; mover: slope -4.68 deg, refused False, scramble False, fall line 3.26 deg, sliding False, loose 0.02 m, speed share 1.08, sink share 1.00
+WOODGATE 14c bank: 6 loads, 1.04 m3; top 1 m upwind 0.35 m over the fire's snow; shelter at the fire 0.00
+WOODGATE 14c ring: 8 loads, 1.87 m3; snow left in the ring 0 cm (was 30)
+WOODGATE 14c blizzard: wind 14 m/s, snow 8 cm/h; shelter open 0.02, bank 0.00, ring 0.40
+WOODGATE 14c 14c_open +2 min: snow over the wood 0.0 cm, in the middle 28 cm, covered 0 %, buried 0 % | alight
+WOODGATE 14c 14c_bank +2 min: snow over the wood 37.1 cm, in the middle 92 cm, covered 100 %, buried 100 % | out
+WOODGATE 14c 14c_ring +2 min: snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | alight
+WOODGATE 14c 14c_open +4 min: snow over the wood 0.0 cm, in the middle 27 cm, covered 0 %, buried 0 % | alight
+WOODGATE 14c 14c_bank +4 min: snow over the wood 50.2 cm, in the middle 114 cm, covered 100 %, buried 100 % | out
+WOODGATE 14c 14c_ring +4 min: snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | alight
+WOODGATE 14c 14c_open +6 min: snow over the wood 0.0 cm, in the middle 26 cm, covered 0 %, buried 0 % | out
+WOODGATE 14c 14c_bank +6 min: snow over the wood 26.2 cm, in the middle 84 cm, covered 91 %, buried 91 % | out
+WOODGATE 14c 14c_ring +6 min: snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | alight
+WOODGATE 14c 14c_open +8 min: snow over the wood 0.0 cm, in the middle 27 cm, covered 0 %, buried 0 % | out
+WOODGATE 14c 14c_bank +8 min: snow over the wood 0.4 cm, in the middle 45 cm, covered 26 %, buried 9 % | out
+WOODGATE 14c 14c_ring +8 min: snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | alight
+WOODGATE 14c 14c_open 8 min: out at 4.2 min; snow over the wood 0.0 cm, in the middle 27 cm, covered 0 %, buried 0 %; wet 0 % -> 0 %
+WOODGATE 14c 14c_bank 8 min: out at 0.1 min; snow over the wood 0.4 cm, in the middle 45 cm, covered 26 %, buried 9 %; wet 60 % -> 60 %
+WOODGATE 14c 14c_ring 8 min: alight; snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wet 0 % -> 0 %
+WOODGATE still 14c_open_8min (director): snow over the wood 0.0 cm, in the middle 27 cm, covered 0 %, buried 0 % | fire out
+WOODGATE still 14c_bank_8min (director): snow over the wood 0.4 cm, in the middle 45 cm, covered 26 %, buried 9 % | fire out
+WOODGATE still 14c_ring_8min (director): snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | fire alight
+WOODGATE leg 14c bank and ring built by keys: reached
+WOODGATE done (done), errors 0, not reached 0: PASS
+[0.0 s] screen: "a tinder lay, the wood beside it, ten matches"
+mouse: +y looks up (pitch sign +1)
+14a campfire: before: snow over the wood 0.0 cm, in the middle 29 cm, covered 0 %, buried 0 % | fire 15.3 kW flame 0.70 m 5 pieces 11/11 burning r 0.35;
+14a campfire load 1: 0.67 m3 (crosshair on the snow, 1.20 m from the aim point); dome top 0.71 m over the snow round it, 1.02 m over the ground; snow over the wood 49.4 cm, in the middle 98 cm, covered 100 %, buried 100 % | flames 0 | fire 4.7 kW flame 0.00 m 5 pieces 0/11 burning r 0.35;
+14b what stops it (after 1 load, W still held): no collider within 0.6 m; snow slope ahead 6 deg; controller slope 45 deg, step 0.30 m, radius 0.35 m; mover: slope -0.14 deg, refused False, scramble False, fall line 6.37 deg, sliding False, loose 0.19 m, speed share 0.76, sink share 1.00
+14b walk at the dome (after 1 load): came within 0.85 m of its middle, feet rose 0.07 m of the 0.83 m to its top -> BLOCKED at its foot
+held up 1.4 m short at (-2.07, 0.21, 20.41): no collider within 0.6 m; snow slope ahead -6 deg; controller slope 45 deg, step 0.30 m, radius 0.35 m; mover: slope -16.80 deg, refused False, scramble False, fall line 11.85 deg, sliding False, loose 0.27 m, speed share 0.78, sink share 1.00
+14a campfire load 2: 0.54 m3 (crosshair on the snow, 0.95 m from the aim point); dome top 0.89 m over the snow round it, 1.14 m over the ground; snow over the wood 61.2 cm, in the middle 110 cm, covered 100 %, buried 100 % | flames 0 | no fire
+14b what stops it (after 2 loads, W still held): Chunk 2,1 (MeshCollider) at 0.06 m, face 45 deg, 0.11 m over the feet; snow slope ahead 47 deg; controller slope 45 deg, step 0.30 m, radius 0.35 m; mover: slope -0.05 deg, refused False, scramble False, fall line 15.11 deg, sliding False, loose 0.30 m, speed share 0.65, sink share 1.00
+14b walk at the dome (after 2 loads): came within 0.85 m of its middle, feet rose 0.29 m of the 0.92 m to its top -> BLOCKED at its foot
+14a campfire load 3: 0.10 m3 (crosshair on the snow, 0.07 m from the aim point); dome top 0.90 m over the snow round it, 1.14 m over the ground; snow over the wood 61.1 cm, in the middle 110 cm, covered 100 %, buried 100 % | flames 0 | no fire
+14a campfire load 4: 0.19 m3 (crosshair on the snow, 0.04 m from the aim point); dome top 0.91 m over the snow round it, 1.14 m over the ground; snow over the wood 61.3 cm, in the middle 110 cm, covered 100 %, buried 100 % | flames 0 | no fire
+14b what stops it (after 4 loads, W still held): Chunk 2,1 (MeshCollider) at 0.10 m, face 22 deg, 0.04 m over the feet; snow slope ahead 43 deg; controller slope 45 deg, step 0.30 m, radius 0.35 m; mover: slope -21.18 deg, refused False, scramble False, fall line 16.52 deg, sliding False, loose 0.29 m, speed share 0.75, sink share 1.00
+14b walk at the dome (after 4 loads): came within 0.85 m of its middle, feet rose 0.39 m of the 0.91 m to its top -> BLOCKED at its foot
+14a campfire load 5: 0.21 m3 (crosshair on the snow, 0.02 m from the aim point); dome top 0.91 m over the snow round it, 1.14 m over the ground; snow over the wood 61.6 cm, in the middle 110 cm, covered 100 %, buried 100 % | flames 0 | no fire
+14a campfire: dome 1 m over the fire's ground after 5 loads
+14b what stops it (at 1 m, W still held): Chunk 2,1 (MeshCollider) at 0.22 m, face 41 deg, 0.10 m over the feet; snow slope ahead 34 deg; controller slope 45 deg, step 0.30 m, radius 0.35 m; mover: slope 2.11 deg, refused False, scramble False, fall line 16.92 deg, sliding False, loose 0.18 m, speed share 0.72, sink share 1.00
+14b walk at the dome (at 1 m): came within 0.85 m of its middle, feet rose 0.47 m of the 0.90 m to its top -> BLOCKED at its foot
+14a campfire: flames out after load 1; 2.66 m3 moved in 5 loads
+14a campfire +60 s: snow over the wood 53.6 cm, in the middle 110 cm, covered 100 %, buried 100 % | out | flames 0
+still 14a_campfire_smothered: campfire after 5 loads + 60 s
+still 14a_campfire_smothered (director): snow over the wood 53.6 cm, in the middle 110 cm, covered 100 %, buried 100 % | fire out
+leg 14a campfire smothered by thrown loads: reached
+14a campfire dig-out from 1.5 m
+14a campfire dig-out 1: 0.48 m3 off (crosshair on the snow, 2.12 m from the aim point); snow over the wood 26.2 cm, in the middle 78 cm, covered 100 %, buried 100 %; wood spread 0.09 m
+14a campfire dig-out 2: 0.51 m3 off (crosshair on the snow, 0.06 m from the aim point); snow over the wood 6.2 cm, in the middle 51 cm, covered 97 %, buried 91 %; wood spread 0.09 m
+14a campfire dig-out 3: 0.33 m3 off (crosshair on the snow, 0.07 m from the aim point); snow over the wood 0.0 cm, in the middle 30 cm, covered 0 %, buried 0 %; wood spread 0.09 m
+14a campfire dig-out 4: 0.33 m3 off (crosshair on the snow, 0.08 m from the aim point); snow over the wood 0.0 cm, in the middle 8 cm, covered 0 %, buried 0 %; wood spread 0.09 m
+14a campfire dig-out 5: 0.13 m3 off (crosshair on the snow, 0.07 m from the aim point); snow over the wood 0.0 cm, in the middle 2 cm, covered 0 %, buried 0 %; wood spread 0.09 m
+14a campfire dig-out 6: 0.09 m3 off (crosshair on the snow, 0.08 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.09 m
+14a campfire dig-out 7: 0.04 m3 off (crosshair on the snow, 0.06 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.09 m
+14a campfire dig-out 8: 0.03 m3 off (crosshair on the snow, 0.07 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+14a campfire dig-out 9: 0.02 m3 off (crosshair on the snow, 0.07 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+14a campfire dig-out 10: 0.01 m3 off (crosshair on the snow, 0.06 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+14a campfire dig-out 11: 0.01 m3 off (crosshair on the snow, 0.06 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+14a campfire dig-out 12: 0.01 m3 off (crosshair on the snow, 0.07 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+14a campfire: dug out in 11 loads; +60 s: snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | out | no fire
+leg 14a campfire dug out with the real crosshair: reached
+still 14a_campfire_dugout: campfire dug out + 60 s
+still 14a_campfire_dugout (director): snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | fire out
+14a pile: before: snow over the wood 0.0 cm, in the middle 27 cm, covered 0 %, buried 0 % | fire 67.6 kW flame 1.27 m 20 pieces 46/46 burning r 0.64;
+14a pile load 1: 0.69 m3 (crosshair on the snow, 1.20 m from the aim point); dome top 0.76 m over the snow round it, 1.03 m over the ground; snow over the wood 28.9 cm, in the middle 103 cm, covered 87 %, buried 87 % | flames 6 | fire 28.3 kW flame 0.62 m 20 pieces 6/46 burning r 0.70;
+14a pile load 2: 0.67 m3 (crosshair on the snow, 0.20 m from the aim point); dome top 1.05 m over the snow round it, 1.29 m over the ground; snow over the wood 53.7 cm, in the middle 129 cm, covered 91 %, buried 91 % | flames 1 | fire 15.5 kW flame 0.26 m 19 pieces 1/44 burning r 0.91; fire 1.0 kW flame 0.00 m 1 pieces 0/2 burning r 0.16;
+14a pile load 3: 0.39 m3 (crosshair on the snow, 0.07 m from the aim point); dome top 1.02 m over the snow round it, 1.24 m over the ground; snow over the wood 54.1 cm, in the middle 124 cm, covered 98 %, buried 96 % | flames 0 | fire 10.0 kW flame 0.00 m 19 pieces 0/44 burning r 1.09; fire 0.9 kW flame 0.00 m 1 pieces 0/2 burning r 0.17;
+14a pile load 4: 0.27 m3 (crosshair on the snow, 0.02 m from the aim point); dome top 1.02 m over the snow round it, 1.23 m over the ground; snow over the wood 55.8 cm, in the middle 123 cm, covered 100 %, buried 100 % | flames 0 | fire 0.4 kW flame 0.00 m 1 pieces 0/2 burning r 0.17; fire 0.8 kW flame 0.00 m 1 pieces 0/2 burning r 0.19; fire 0.7 kW flame 0.00 m 1 pieces 0/2 burning r 0.17;
+14a pile load 5: 0.23 m3 (crosshair on the snow, 0.02 m from the aim point); dome top 1.08 m over the snow round it, 1.29 m over the ground; snow over the wood 64.3 cm, in the middle 129 cm, covered 100 %, buried 100 % | flames 0 | fire 0.5 kW flame 0.00 m 1 pieces 0/2 burning r 0.19; fire 0.4 kW flame 0.00 m 1 pieces 0/2 burning r 0.17;
+14a pile load 6: 0.66 m3 (crosshair on the snow, 0.04 m from the aim point); dome top 1.32 m over the snow round it, 1.53 m over the ground; snow over the wood 81.0 cm, in the middle 153 cm, covered 100 %, buried 100 % | flames 0 | fire 0.2 kW flame 0.00 m 1 pieces 0/1 burning r 0.06;
+14a pile load 7: 0.13 m3 (crosshair on the snow, 0.06 m from the aim point); dome top 1.32 m over the snow round it, 1.53 m over the ground; snow over the wood 81.4 cm, in the middle 153 cm, covered 100 %, buried 100 % | flames 0 | no fire
+14a pile load 8: 0.09 m3 (crosshair on the snow, 0.06 m from the aim point); dome top 1.31 m over the snow round it, 1.53 m over the ground; snow over the wood 81.5 cm, in the middle 153 cm, covered 100 %, buried 100 % | flames 0 | no fire
+14a pile load 9: 0.16 m3 (crosshair on the snow, 0.09 m from the aim point); dome top 1.30 m over the snow round it, 1.53 m over the ground; snow over the wood 81.3 cm, in the middle 153 cm, covered 100 %, buried 100 % | flames 0 | no fire
+14a pile load 10: 0.28 m3 (crosshair on the snow, 0.49 m from the aim point); dome top 1.31 m over the snow round it, 1.52 m over the ground; snow over the wood 86.4 cm, in the middle 152 cm, covered 100 %, buried 100 % | flames 0 | no fire
+14a pile load 11: 0.08 m3 (crosshair on the snow, 1.78 m from the aim point, said 'no snow here'); dome top 1.31 m over the snow round it, 1.52 m over the ground; snow over the wood 86.7 cm, in the middle 152 cm, covered 100 %, buried 100 % | flames 0 | no fire
+14a pile load 12: 0.41 m3 (crosshair on the snow, 0.07 m from the aim point, said 'no snow here'); dome top 1.43 m over the snow round it, 1.63 m over the ground; snow over the wood 95.8 cm, in the middle 163 cm, covered 100 %, buried 100 % | flames 0 | no fire
+14a pile load 13: 0.03 m3 (crosshair on the snow, 0.02 m from the aim point, said 'no snow here'); dome top 1.43 m over the snow round it, 1.63 m over the ground; snow over the wood 96.0 cm, in the middle 163 cm, covered 100 %, buried 100 % | flames 0 | no fire
+14a pile load 14: 0.06 m3 (crosshair on the snow, 0.03 m from the aim point, said 'no snow here'); dome top 1.43 m over the snow round it, 1.63 m over the ground; snow over the wood 96.2 cm, in the middle 163 cm, covered 100 %, buried 100 % | flames 0 | no fire
+14a pile load 15: 0.14 m3 (crosshair on the snow, 0.04 m from the aim point, said 'no snow here'); dome top 1.43 m over the snow round it, 1.63 m over the ground; snow over the wood 97.2 cm, in the middle 163 cm, covered 100 %, buried 100 % | flames 0 | no fire
+14a pile load 16: 0.40 m3 (crosshair on the snow, 0.02 m from the aim point); dome top 1.55 m over the snow round it, 1.74 m over the ground; snow over the wood 106.7 cm, in the middle 174 cm, covered 100 %, buried 100 % | flames 0 | no fire
+14a pile: flames out after load 3; 7.16 m3 moved in 16 loads
+14a pile +60 s: snow over the wood 106.7 cm, in the middle 174 cm, covered 100 %, buried 100 % | out | flames 0
+still 14a_pile_smothered: pile after 16 loads + 60 s
+still 14a_pile_smothered (director): snow over the wood 112.0 cm, in the middle 174 cm, covered 100 %, buried 100 % | fire out
+leg 14a pile smothered by thrown loads: reached
+14a pile dig-out from 2.2 m
+14a pile dig-out 1: 0.70 m3 off (crosshair on the snow, 0.04 m from the aim point); snow over the wood 81.3 cm, in the middle 131 cm, covered 100 %, buried 100 %; wood spread 1.24 m
+14a pile dig-out 2: 0.62 m3 off (crosshair on the snow, 0.02 m from the aim point); snow over the wood 50.9 cm, in the middle 98 cm, covered 96 %, buried 96 %; wood spread 1.24 m
+14a pile dig-out 3: 0.52 m3 off (crosshair on the snow, 0.05 m from the aim point); snow over the wood 34.1 cm, in the middle 81 cm, covered 96 %, buried 96 %; wood spread 1.24 m
+14a pile dig-out 4: 0.39 m3 off (crosshair on the snow, 0.53 m from the aim point); snow over the wood 21.3 cm, in the middle 61 cm, covered 89 %, buried 89 %; wood spread 1.24 m
+14a pile dig-out 5: 0.33 m3 off (crosshair on the snow, 0.06 m from the aim point); snow over the wood 8.8 cm, in the middle 39 cm, covered 56 %, buried 54 %; wood spread 1.24 m
+14a pile dig-out 6: 0.37 m3 off (crosshair on the snow, 0.08 m from the aim point); snow over the wood 4.6 cm, in the middle 18 cm, covered 17 %, buried 17 %; wood spread 1.24 m
+14a pile dig-out 7: 0.35 m3 off (crosshair on the snow, 0.16 m from the aim point); snow over the wood 3.4 cm, in the middle 4 cm, covered 14 %, buried 13 %; wood spread 1.24 m
+14a pile dig-out 8: 0.16 m3 off (crosshair on the snow, 0.11 m from the aim point); snow over the wood 3.0 cm, in the middle 1 cm, covered 11 %, buried 11 %; wood spread 1.24 m
+14a pile dig-out 9: 0.14 m3 off (crosshair on the snow, 0.12 m from the aim point); snow over the wood 2.9 cm, in the middle 0 cm, covered 12 %, buried 11 %; wood spread 1.24 m
+14a pile dig-out 10: 0.05 m3 off (crosshair on the snow, 0.09 m from the aim point); snow over the wood 2.7 cm, in the middle 0 cm, covered 12 %, buried 11 %; wood spread 1.24 m
+14a pile dig-out 11: 0.02 m3 off (crosshair on the snow, 0.11 m from the aim point); snow over the wood 2.9 cm, in the middle 1 cm, covered 15 %, buried 13 %; wood spread 1.24 m
+14a pile dig-out 12: 0.05 m3 off (crosshair on the snow, 0.13 m from the aim point); snow over the wood 2.4 cm, in the middle 1 cm, covered 12 %, buried 9 %; wood spread 1.24 m
+14a pile: dug out in 12 loads; +60 s: snow over the wood 2.4 cm, in the middle 1 cm, covered 12 %, buried 9 % | out | no fire
+leg 14a pile dug out with the real crosshair: reached
+still 14a_pile_dugout: pile dug out + 60 s
+still 14a_pile_dugout (director): snow over the wood 0.2 cm, in the middle 1 cm, covered 3 %, buried 3 % | fire out
+14a embers: before: snow over the wood 0.0 cm, in the middle 30 cm, covered 0 %, buried 0 % | fire 3.1 kW flame 0.00 m 5 pieces 0/11 burning r 0.35;
+14a embers load 1: 0.68 m3 (crosshair on the snow, 1.20 m from the aim point); dome top 0.73 m over the snow round it, 1.01 m over the ground; snow over the wood 57.1 cm, in the middle 100 cm, covered 100 %, buried 100 % | flames 0 | fire 2.9 kW flame 0.00 m 5 pieces 0/11 burning r 0.35;
+14a embers load 2: 0.66 m3 (crosshair on the snow, 0.20 m from the aim point); dome top 1.05 m over the snow round it, 1.30 m over the ground; snow over the wood 85.9 cm, in the middle 130 cm, covered 100 %, buried 100 % | flames 0 | fire 2.2 kW flame 0.00 m 5 pieces 0/11 burning r 0.35;
+14a embers load 3: 0.37 m3 (crosshair on the snow, 0.06 m from the aim point); dome top 1.07 m over the snow round it, 1.30 m over the ground; snow over the wood 85.8 cm, in the middle 130 cm, covered 100 %, buried 100 % | flames 0 | fire 1.4 kW flame 0.00 m 5 pieces 0/11 burning r 0.35;
+14a embers: flames out after load 1; 2.26 m3 moved in 3 loads
+14a embers +60 s: snow over the wood 85.8 cm, in the middle 130 cm, covered 100 %, buried 100 % | out | flames 0
+still 14a_embers_smothered: embers after 3 loads + 60 s
+still 14a_embers_smothered (director): snow over the wood 85.8 cm, in the middle 130 cm, covered 100 %, buried 100 % | fire out
+leg 14a embers smothered by thrown loads: reached
+14a embers dig-out from 2.2 m
+14a embers dig-out 1: 0.70 m3 off (crosshair on the snow, 0.02 m from the aim point); snow over the wood 47.3 cm, in the middle 91 cm, covered 100 %, buried 100 %; wood spread 0.09 m
+14a embers dig-out 2: 0.65 m3 off (crosshair on the snow, 0.03 m from the aim point); snow over the wood 8.9 cm, in the middle 49 cm, covered 100 %, buried 100 %; wood spread 0.09 m
+14a embers dig-out 3: 0.36 m3 off (crosshair on the snow, 0.06 m from the aim point); snow over the wood 0.0 cm, in the middle 28 cm, covered 0 %, buried 0 %; wood spread 0.09 m
+14a embers dig-out 4: 0.33 m3 off (crosshair on the snow, 0.07 m from the aim point); snow over the wood 0.0 cm, in the middle 8 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+14a embers dig-out 5: 0.18 m3 off (crosshair on the snow, 0.10 m from the aim point); snow over the wood 0.0 cm, in the middle 2 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+14a embers dig-out 6: 0.13 m3 off (crosshair on the snow, 0.11 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+14a embers dig-out 7: 0.01 m3 off (crosshair on the snow, 0.08 m from the aim point); snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wood spread 0.10 m
+14a embers: dug out in 6 loads; +60 s: snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | out | no fire
+leg 14a embers dug out with the real crosshair: reached
+still 14a_embers_dugout: embers dug out + 60 s
+still 14a_embers_dugout (director): snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | fire out
+levelled 751 ground points round (-0.03, 0.15, 28.34) to 0.00 m
+levelled 2558 ground points round (-0.03, 0.29, 40.34) to 0.07 m
+levelled 2544 ground points round (-0.03, 0.18, 52.34) to 0.00 m
+held up 3.2 m short at (-0.43, 0.24, 34.97): no collider within 0.6 m; snow slope ahead 15 deg; controller slope 45 deg, step 0.30 m, radius 0.35 m; mover: slope -4.68 deg, refused False, scramble False, fall line 3.26 deg, sliding False, loose 0.02 m, speed share 1.08, sink share 1.00
+14c bank: 6 loads, 1.04 m3; top 1 m upwind 0.35 m over the fire's snow; shelter at the fire 0.00
+14c ring: 8 loads, 1.87 m3; snow left in the ring 0 cm (was 30)
+14c blizzard: wind 14 m/s, snow 8 cm/h; shelter open 0.02, bank 0.00, ring 0.40
+14c 14c_open +2 min: snow over the wood 0.0 cm, in the middle 28 cm, covered 0 %, buried 0 % | alight
+14c 14c_bank +2 min: snow over the wood 37.1 cm, in the middle 92 cm, covered 100 %, buried 100 % | out
+14c 14c_ring +2 min: snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | alight
+14c 14c_open +4 min: snow over the wood 0.0 cm, in the middle 27 cm, covered 0 %, buried 0 % | alight
+14c 14c_bank +4 min: snow over the wood 50.2 cm, in the middle 114 cm, covered 100 %, buried 100 % | out
+14c 14c_ring +4 min: snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | alight
+14c 14c_open +6 min: snow over the wood 0.0 cm, in the middle 26 cm, covered 0 %, buried 0 % | out
+14c 14c_bank +6 min: snow over the wood 26.2 cm, in the middle 84 cm, covered 91 %, buried 91 % | out
+14c 14c_ring +6 min: snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | alight
+14c 14c_open +8 min: snow over the wood 0.0 cm, in the middle 27 cm, covered 0 %, buried 0 % | out
+14c 14c_bank +8 min: snow over the wood 0.4 cm, in the middle 45 cm, covered 26 %, buried 9 % | out
+14c 14c_ring +8 min: snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | alight
+14c 14c_open 8 min: out at 4.2 min; snow over the wood 0.0 cm, in the middle 27 cm, covered 0 %, buried 0 %; wet 0 % -> 0 %
+14c 14c_bank 8 min: out at 0.1 min; snow over the wood 0.4 cm, in the middle 45 cm, covered 26 %, buried 9 %; wet 60 % -> 60 %
+14c 14c_ring 8 min: alight; snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 %; wet 0 % -> 0 %
+still 14c_open_8min (director): snow over the wood 0.0 cm, in the middle 27 cm, covered 0 %, buried 0 % | fire out
+still 14c_bank_8min (director): snow over the wood 0.4 cm, in the middle 45 cm, covered 26 %, buried 9 % | fire out
+still 14c_ring_8min (director): snow over the wood 0.0 cm, in the middle 0 cm, covered 0 %, buried 0 % | fire alight
+leg 14c bank and ring built by keys: reached
