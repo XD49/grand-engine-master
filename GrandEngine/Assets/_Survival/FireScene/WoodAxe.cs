@@ -496,7 +496,7 @@ namespace GE.Survival.FireScene
                 if (p.Kind == "log" || p.Kind == "twig" || p.Kind == "stick") return;
                 var st = StemOf(p); float m = CutM(p, st, out bandNeeded); if (m <= 0f || st.Len <= Cut.roundM) { bandNeeded = false; return; }
                 var axis = (p.B - p.A).normalized; float d = WoodCut.DiaCmAt(st, m) * 0.01f;
-                var mk = Get(); bool need = bandNeeded; float rr = Mathf.Max(d * 0.5f, p.R * 0.9f);
+                var mk = Get(); bool need = bandNeeded; float rr = p.R; // the drawn radius (the lying stem is drawn as an even cylinder; Lead 12-13: the band hugs what he sees)
                 BandAt(mk, p.A + axis * m, axis, Vector3.up, rr, 360f, prog / (float)Mathf.Max(1, WoodCut.CutSwings(Cut, d)), prog == 0);
                 LastRealR = d * 0.5f; AimRing(mk, rr, need);
                 bandNeeded = false;
