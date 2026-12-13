@@ -60,7 +60,9 @@ namespace GE.Survival.FireScene
         [Header("NIGHT1-FIX-2 (4): the health bar and the fire's burn")]
         [Tooltip("A plain health bar on screen, always shown")] public bool healthBar = true;
         [Tooltip("Off by default: a plain warmth bar beside it (the warmth reads on the pack's tube)")] public bool warmthBar;
-        [Tooltip("Health lost per second while the feet stand inside a burning fire's footprint")] public float fireBurnHpPerS = 10f;
+        [Tooltip("Health lost per second while the feet stand inside a burning fire's footprint, at fireBurnFullKw and over")] public float fireBurnHpPerS = 10f;
+        [Tooltip("BURN-KW (director 12-14): a fire under this many kW never hurts (a single twig or stick)")] public float fireBurnMinKw = 1.5f;
+        [Tooltip("...and the burn grows in a line from fireBurnMinKw to the full fireBurnHpPerS at this many kW")] public float fireBurnFullKw = 5f;
         [Header("The body (two-stage cold: warmth like oxygen, then health)")]
         public ColdSettings cold = new ColdSettings
         {
