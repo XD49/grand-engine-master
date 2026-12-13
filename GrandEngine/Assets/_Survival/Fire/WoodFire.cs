@@ -45,6 +45,7 @@ namespace GE.Survival.Fire
     public sealed class WoodPiece
     {
         public string Kind; public float Cm, Len; public Vector3 A, B; public WoodSeg[] S; public bool Held; public int Id;
+        public bool Fixed; // LEAN-TO 1 (Coder 4): held in a structure by rule (frozen where it was put; the rest rule never moves it)
         internal bool WasHeld; // DRY-1: picking it up shakes the snow off once
         public float SnowKg { get { float k = 0f; foreach (var s in S) k += s.SnowKg; return k; } }
         internal Vector3 QAt = new Vector3(1e9f, 0f, 0f); // where its heat was last worked out (pieces far from flame redo it every few steps)

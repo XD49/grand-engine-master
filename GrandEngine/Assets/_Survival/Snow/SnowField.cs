@@ -34,7 +34,8 @@ namespace GE.Survival.Snow
         readonly float[] clock;                                  // per lattice cell: Fallen when it was last up to date
         readonly List<Wall> walls = new List<Wall>();
         float[] old, unshown; int[] count; int catchCursor; bool haveWindow;
-        struct Wall { public Vector3 Centre; public float Yaw, Length, Thick, Top; }
+        struct Wall { public Vector3 Centre; public float Yaw, Length, Thick, Top; public int Id; }
+        int nextWallId;
 
         public SnowField(GroundData data, int cellsPerDrift, float windowRadius = 0f)
         {
@@ -151,20 +152,41 @@ namespace GE.Survival.Snow
         }
 
         // ---- the wall: its drift cells are blocked, the ground under it holds no snow ----
-        public void SetWall(Vector3 centre, float yawDeg, float length, float thick, float top)
+        // LEAN-TO 1 (Coder 4, the Lead's OK 12-13): returns the wall's id, for RemoveWall
+        public int SetWall(Vector3 centre, float yawDeg, float length, float thick, float top)
         {
             if (Stepping) AbortStep();
-            var w = new Wall { Centre = centre, Yaw = yawDeg, Length = length, Thick = thick, Top = top }; walls.Add(w);
-            var rot = Quaternion.Euler(0f, -yawDeg, 0f); float hl = length * 0.5f, ht = Mathf.Max(thick * 0.5f, Data.Cell * K * 0.5f), reach = hl + ht + Data.Cell * K;
+            var w = new Wall { Centre = centre, Yaw = yawDeg, Length = length, Thick = thick, Top = top, Id = ++nextWallId }; walls.Add(w);
+            MarkPoints(w, true);
+            RasterWall(w);
+            return w.Id;
+        }
+        // LEAN-TO 1: a wall taken away (a lean-to fallen or burnt): its ground points hold snow again (snow falls and drifts there
+        // from now on; nothing is put back), its drift cells open; the other walls stay as they were. False if there is no such wall
+        public bool RemoveWall(int id)
+        {
+            int at = walls.FindIndex(x => x.Id == id); if (at < 0) return false;
+            if (Stepping) AbortStep();
+            var gone = walls[at]; walls.RemoveAt(at);
+            MarkPoints(gone, false, false);
+            foreach (var w in walls) MarkPoints(w, false);
+            if (haveWindow) for (int k = 0; k < Drift.Blocked.Length; k++) { Drift.Blocked[k] = false; Drift.ObstacleTop[k] = float.NaN; }
+            if (haveWindow) foreach (var w in walls) RasterWall(w);
+            return true;
+        }
+        public int WallCount => walls.Count;
+        void MarkPoints(Wall w, bool clearSnow, bool mark = true)
+        {
+            var centre = w.Centre; float length = w.Length, thick = w.Thick;
+            var rot = Quaternion.Euler(0f, -w.Yaw, 0f); float hl = length * 0.5f, ht = Mathf.Max(thick * 0.5f, Data.Cell * K * 0.5f), reach = hl + ht + Data.Cell * K;
             Data.Nearest(centre.x - reach, centre.z - reach, out int ia, out int ja); Data.Nearest(centre.x + reach, centre.z + reach, out int ib, out int jb);
             for (int j = ja; j <= jb; j++) for (int i = ia; i <= ib; i++)
             {
                 // the same test as the drift cells: the centre of the point's drift cell
                 var p = CellCentre(i / K, j / K); var l = rot * (p - new Vector3(centre.x, 0f, centre.z));
                 if (Mathf.Abs(l.x) > hl || Mathf.Abs(l.z) > ht) continue;
-                int n = Data.Index(i, j); wallPoint[n] = true; Data.SetSnow(i, j, 0f, 0f);
+                int n = Data.Index(i, j); wallPoint[n] = mark; if (clearSnow) Data.SetSnow(i, j, 0f, 0f);
             }
-            RasterWall(w);
         }
         Vector3 CellCentre(int lx, int lz) => new Vector3(Data.Origin.x + (lx + 0.5f) * K * Data.Cell - Data.Cell * 0.5f, 0f, Data.Origin.y + (lz + 0.5f) * K * Data.Cell - Data.Cell * 0.5f);
         void RasterWall(Wall w)

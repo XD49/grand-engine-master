@@ -233,7 +233,7 @@ namespace GE.Survival.FireScene
             var me = one.Valley.Player.transform.position; WoodPiece pick = null; float bestDeg = 9f;
             foreach (var p in W.Pieces)
             {
-                if (p.Held || p.AllAsh || p == Dragged) continue; WoodFire.Closest(o, end, p.A, p.B, out var c1, out var c2);
+                if (p.Held || p.AllAsh || p == Dragged || p.Fixed) continue; WoodFire.Closest(o, end, p.A, p.B, out var c1, out var c2);
                 if (Vector3.Distance(Flat(c2), Flat(me)) > pickReachM) continue;
                 float deg = Vector3.Angle(f, c2 - o); if (p == hitP && best < tg) deg = 0f;
                 if (deg < bestDeg) { bestDeg = deg; pick = p; }
