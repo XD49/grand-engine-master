@@ -198,6 +198,7 @@ namespace GE.Survival.FireScene
             float dt = Time.deltaTime; SceneS += dt;
             Aim();
             if (InputOn) Keys();
+            HotOutOfHands();
             HoldInHands(); HandsLeftOutside(); SyncHold(); // FIRE2-HOLD: the twins first (a piece landed from the hold clears Held), then the bodies take it
             bodies?.Sync();
             float handKg = DragKg; foreach (var h in Hands) handKg += h.Kg + h.S[0].Water * h.S.Length;
@@ -286,6 +287,7 @@ namespace GE.Survival.FireScene
         {
             why = ""; if (p == null) { why = "nothing under the crosshair in reach"; return false; }
             if (Dragged != null) { why = $"dragging the {Dragged.Kind}: F lets it go"; return false; }
+            if (HotRefused(p, out why)) return false;
             if (Live != null && !ArmOk(Live)) { why = $"the hands hold the {Live.Kind}: Q sets it down"; return false; }
             if (Live != null && !ArmOk(p)) { why = p.AnyHot ? "a burning piece never goes in the arms" : $"the {p.Kind} is carried alone: Q set down first"; return false; }
             if (Live != null && !ArmFits(p)) { why = $"the arms are full ({ArmLoad}/{ArmfulSettings.Live.budget}): Q set down, hold Q all"; return false; }
