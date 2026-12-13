@@ -62,7 +62,7 @@ namespace GE.Survival.FireScene.EditorTools
             running = false; lmb = false; dryOnly = false; fixOnly = false; fixOne = false; probe = false; packOnly = false; shovelOnly = false; bankOnly = false; smotherOnly = false; trunkOnly = false; snowOnly = false; stillsOnly = false; forestOnly = false; director = null; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
             if (oldSettings) InputSystem.settings = oldSettings; CursorGate.Driven = false; if (hooked) Hook(false);
             Time.captureDeltaTime = 0f;
-            Debug.Log($"WOODGATE done ({why}), errors {errors}, not reached {notReached}: {(errors == 0 && notReached == 0 ? "PASS" : "FAIL")}\n" + string.Join("\n", results));
+            Debug.Log($"WOODGATE done ({why}), errors {errors}, not reached {notReached}: {(errors == 0 && notReached == 0 && !(emberOnly && emberFail) ? "PASS" : "FAIL")}\n" + string.Join("\n", results));
             if (emberOnly) EmberDone(why);
             EditorApplication.playModeStateChanged += HealInput;
             EditorApplication.isPlaying = false;
