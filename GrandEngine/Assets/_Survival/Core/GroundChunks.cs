@@ -351,12 +351,21 @@ namespace GE.Survival.Core
         public bool ShiftedThisFrame => Application.isPlaying && Time.frameCount == shiftFrame;
         public void Tick()
         {
-            if (ShiftedThisFrame) { using (pFlush.Auto()) FlushNear(); using (pBake.Auto()) BakeNear(); return; }
-            using (pRing.Auto()) if (RingMode) UpdateRing();
-            using (pRecheck.Auto()) Recheck();
-            using (pFlush.Auto()) FlushBudget();
-            using (pBake.Auto()) BakeStale(false);
+            int r0 = Rebuilds, b0 = Bakes; LastTickShift = ShiftedThisFrame;
+            // ONE-WORLD-1 1b: the shift frame rebuilds and bakes nothing (the near redraws and their colliders cost 15-20 ms: 4 bakes);
+            // they wait one frame (the walker's last footprint is a frame late in the collider: mm)
+            if (ShiftedThisFrame) { if (!DeferOnShift) { using (pFlush.Auto()) FlushNear(); using (pBake.Auto()) BakeNear(); } }
+            else
+            {
+                using (pRing.Auto()) if (RingMode) UpdateRing();
+                using (pRecheck.Auto()) Recheck();
+                using (pFlush.Auto()) FlushBudget();
+                using (pBake.Auto()) BakeStale(false);
+            }
+            LastTickRebuilds = Rebuilds - r0; LastTickBakes = Bakes - b0;
         }
+        public bool DeferOnShift = true;
+        public int LastTickRebuilds { get; private set; } public int LastTickBakes { get; private set; } public bool LastTickShift { get; private set; } // the walk gate's slow-frame note
         static readonly Unity.Profiling.ProfilerMarker pRing = new("GE.Chunks.Ring"), pRecheck = new("GE.Chunks.Recheck"), pFlush = new("GE.Chunks.Flush"), pBake = new("GE.Chunks.Bake");
 
         // ---- PERF-1 (d): the collider ----

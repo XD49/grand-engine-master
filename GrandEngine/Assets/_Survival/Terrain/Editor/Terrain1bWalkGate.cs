@@ -134,6 +134,7 @@ namespace GE.Survival.Terrain.EditorTools
             var sb = new System.Text.StringBuilder();
             for (int k = 0; k < recs.Count; k++) if (recs[k].Valid && recs[k].LastValue > 1000000) sb.Append($" {Marks[k]} {recs[k].LastValue / 1e6:0.0}");
             if (M && M.Prints) sb.Append($" (prints built {M.Prints.LastTiles} tiles, {M.Prints.LastNearTiles} within {M.Prints.NearAllM:0} m)");
+            if (T && T.Chunks) sb.Append($" (chunks rebuilt {T.Chunks.LastTickRebuilds}, baked {T.Chunks.LastTickBakes}, waiting {T.Chunks.Waiting}{(T.Chunks.LastTickShift ? ", its shift frame" : "")})");
             return sb.Length > 0 ? " | ms:" + sb : " | no marker over 2 ms";
         }
         static string FrameNote() { if (frameMs.Count == 0) return ""; var c = new List<float>(frameMs); c.Sort(); return $"; calm frames median {c[c.Count / 2]:0} ms, 99% {c[(int)(c.Count * 0.99f)]:0} ms"; }
