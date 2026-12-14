@@ -49,3 +49,9 @@ Lead's sheet sent, NOT judged yet: reports/design/machine-species/species_sheet_
 - Director: "Can we try to have the exact proportion as what I drew? I show you side way too. It is not a barrel.. more like a robot." Second sketch with a side view: ArtSource/Board/Mob/director_sketch/stoker_director_sketch_front_side_2026-12-15.jpg.
 - Lead's mistake: I read the first sketch as a barrel/egg body and briefed Art that way. Rule: trace his drawing, do not interpret it.
 - Art briefed MOB-LOOK-4: trace both views as reference planes, overlay check, no other options.
+
+## Director shaped it himself (Tue 15 Dec ~13:00)
+- He reshaped the traced model in Blender on the laptop (copy at D:\Game Dev\Stoker\ on PC1, outside git; Playtester (PC1) asked to push it as ArtSource/Characters/Stoker/G/stoker_G_director_v01.blend).
+- His words: his file is "a rough proportion I want"; "please use my proportion and go on detail more". HIS PROPORTION IS LOCKED: Art adds detail, never reshapes.
+- Heat core: his grille is only a wireframe mock-up; he prefers the earlier core from Art's boards ("a fan heating mechanic inside") and wants more grille designs explored. Lead's reading: the segmented-ring back-heater core as on F in stoker_look_v03 (confirm with him).
+- Working pattern that suits him: he can open the .blend on the laptop and shape it himself; reach the laptop via SendMessage "Playtester (PC1)", which has no art checkout (Unity clone only).
