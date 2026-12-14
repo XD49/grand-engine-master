@@ -44,5 +44,14 @@ namespace GE.Survival.Fire.Tests
             Assert.Less(now, old * 0.7f, "measured from the nearest flame, not the stretched circle");
             var atTip = new Vector3(2.2f, 1.3f, 0.8f); Assert.Greater(f.FeltC(atTip), f.FeltC(him), "by the pole's flames it is warmer");
         }
+
+        // ONE-WORLD-1: a window shift moves the flame capsules with the fire, so the felt heat at the same place on the fire is unchanged
+        [Test] public void AShiftMovesTheWarmthWithTheFire()
+        {
+            var f = Bundle(); var pole = f.Make("branch", 0.1f, new Vector3(0.3f, 0.05f, 0f), new Vector3(3.8f, 0.05f, 0f)); f.Pieces.Add(pole); Lit(pole, pole.S.Length / 2);
+            for (int k = 0; k < 5; k++) f.Step(Dt, Vector2.right, 0f);
+            var him = new Vector3(2.2f, 1.3f, 0.8f); float before = f.FeltC(him); var d = new Vector3(-32f, 0f, 64f);
+            f.Shift(d); Assert.AreEqual(before, f.FeltC(him + d), 1e-3f, "the same heat at the same place on the moved fire");
+        }
     }
 }

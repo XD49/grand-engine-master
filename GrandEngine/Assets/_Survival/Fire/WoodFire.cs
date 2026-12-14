@@ -440,7 +440,12 @@ namespace GE.Survival.Fire
         public void Shift(Vector3 d, bool refile = true)
         {
             foreach (var p in Pieces) { p.A += d; p.B += d; p.Layout(); p.QAt += d; }
-            foreach (var g in Groups) g.At += d;
+            foreach (var g in Groups)
+            {
+                g.At += d;
+                // ONE-WORLD-1: WARM-1's flame capsules move with their group (else the felt warmth reads the old place until the next step)
+                for (int k = 0; k < g.Caps.Count; k++) { var c = g.Caps[k]; g.Caps[k] = (c.a + d, c.b + d, c.r, c.flame); }
+            }
             for (int k = 0; k < Roofs.Count; k++) { var b = Roofs[k]; b.center += d; Roofs[k] = b; }
             var d2 = new Vector2(d.x, d.z); foreach (var pit in Pits.Pits) pit.At += d2;
             if (refile) BuildNear();
