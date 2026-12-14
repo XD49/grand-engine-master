@@ -72,3 +72,11 @@ Lead's opinion given the same turn (mine, not approved): agree on no hunger; foo
 - FACT for the cold sheet: as-played before this, day felt -11.3 (bar 85 s), night -23 (42 s); running gave 0 warmth; height already cools 0.25 C per metre and wind grows 25 % per 10 m (OneSnowSettings coolPerM) - stronger than the 1 C per 10 m the Lead proposed.
 - Lead's cold numbers sheet (ice time = life time per place: basin day 2 min, night 55 s, high 37 s, summit 24 s; meal +30 life over a minute; first heater ~3 min of basin day) PROPOSED to him, NOT answered. Also not answered: looser seed rule (one way out on foot + two landform types, rest free).
 - Open: Bot P still dies 8 times in Night1 (balance item, older than STAM-1).
+
+## Director's answers Mon 14 Dec evening (word for word where quoted)
+- Stamina: "Stamina UI is okay however I think we have too much.. we should have like 1/3 of that". Lead reads it as amount (not confirmed). Live fields MoveSettings.asset > stamina: runDrainPerS 6.667, swingCost 9, loadPerKgM 0.12, drainPerMetre 0.9. Defaults change only after he has tried them.
+- Life bar in the HUD: "lets try with small first" = 328x22 px at 720p (mock ArtSource/Board/Cold/life_bar_hud_v02). LIFE-BAR-1 briefed to Coder 4: ice = warmth lost, red = health, draws existing values only. Lead's worry: white frost on a white day screen has little contrast.
+- Fire while away DECIDED: "the fire should derive in to a timer countdown on when the fire will die. And resume right when we came back". FIRE-AWAY-1 briefed (death time stored at freeze; on return out, or resumed at the state for that moment).
+- Seed rule (random + guarantees): "agree but i should try play first" = he walks the terrain first; no rule change until then.
+- Mask: later talk. Cold numbers sheet: Lead owes a corrected table (game cools 0.25 C per metre).
+- TERRAIN-1b step 3 done: survival/terrain1b 9015b360 (wood, hold, fire on the moving window; frozen pages). Step 4 = OneSave on a world anchor, in progress.
