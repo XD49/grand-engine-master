@@ -1,0 +1,11 @@
+{
+ "option": "A",
+ "bone": "Chest",
+ "core_depth_cm": 23.0,
+ "out_from_coat_cm": 26.5,
+ "edge_travel_sideways_cm": 13.3,
+ "outer_face_travel_sideways_cm": 13.1,
+ "top_m": 1.33,
+ "bottom_m": 0.957,
+ "top_below_shoulder_joint_cm": 5.1
+}
