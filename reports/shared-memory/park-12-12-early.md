@@ -375,3 +375,11 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - WAITING ON THE DIRECTOR: (a) which build first; (b) seed rule: Lead proposes random with guarantees (home basin, one way out on foot, two landform types at the basin, first-hours needs within reach); he leans Minecraft-random; (c) cold starting numbers sheet (must be corrected first: game already cools 0.25 C per metre, not 1 C per 10 m); (d) mask: wrapped face at start + real mask as upgrade?; older: rotor brightness, home camp while away, Night1 verdict, weak start fire.
 - Not merged: night1-stam and terrain1b stay apart until the Lead's word. Trunk still addc3854 (director pushes).
 - Rhythm: builds ready before 08:00 and 19:00 Tue-Fri; Mon night is his long session.
+
+## State Mon 14 Dec ~23:00 (newest)
+- Director played all evening on the laptop (PC1). Accepted: stamina (his values, walking free), burn only on touching flame, life bar small. See [[stamina-verdict-and-next-12-14]].
+- Camp build: survival/night1-stam b59b26f8 (STAM-4 3455a0f2 + BURN-2 2f634e34 + WARM-1). PC1 last had 3455a0f2 for Night1.
+- Terrain build on PC1 now: survival/terrain1b 592a8342 (x0.75 default, Night1 snow, F6 hold / F8 fog / F9 snow, path fix, no missing faces; frames 51-62 ms still fail the 50 ms gate).
+- Plan A approved = ONE-WORLD-1 (Coder 4, local_e2f477c5...): step 1 join survival/oneworld 4f319a98, old gate chain running for hours; then step 1b fixed coordinates / 5 km cap ([[world-cap-5km-no-recentre]], plan approved by Lead); step 2 camp on the land (x0.75); step 3 gate = his first one-world play, about Fri-Sat. PUSH-1 (log push + impact system, approved) after checkpoint 2. FIRE-AWAY-1 and save get simpler in 1b.
+- Open with the director: starter-area map with 38 m / 70 m rings and what sits where (I offered, no answer yet); 5 km across with room to 10 (asked); B (first reason to leave camp) design talk; bench from big wood agreed but later; corrected cold numbers table still owed.
+- Rules learned tonight: [[no-pc1-key-checks-while-he-plays]].
