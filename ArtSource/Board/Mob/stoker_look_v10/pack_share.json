@@ -1,0 +1,52 @@
+{
+ "screen_share_pct": {
+  "old_stand": 2.35,
+  "old_twistL": 2.3,
+  "old_twistR": 2.13,
+  "new_stand": 0.64,
+  "new_twistL": 0.61,
+  "new_twistR": 0.57
+ },
+ "mask_bbox_px": {
+  "old_stand": [
+   460,
+   345,
+   618,
+   546
+  ],
+  "old_twistL": [
+   481,
+   336,
+   637,
+   560
+  ],
+  "old_twistR": [
+   446,
+   336,
+   595,
+   555
+  ],
+  "new_stand": [
+   502,
+   386,
+   573,
+   486
+  ],
+  "new_twistL": [
+   513,
+   383,
+   587,
+   490
+  ],
+  "new_twistR": [
+   493,
+   383,
+   557,
+   490
+  ]
+ },
+ "frame": [
+  1280,
+  720
+ ]
+}
