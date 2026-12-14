@@ -10,7 +10,7 @@ namespace GE.Survival.Terrain
     // is drawn (no overlap, no flicker); outside: 512 m tiles of 16 m cells. Drawing only: no colliders.
     public sealed class FarLand : MonoBehaviour
     {
-        public const float InnerTile = 128f, InnerCell = 4f, OuterTile = 512f, OuterCell = 16f;
+        public const float InnerTile = 128f, InnerCell = 4f, OuterTile = 512f, OuterCell = 16f, MidCell = 8f, MidReach = 1600f;
         public float InnerDrop = 0.5f, OuterDrop = 0.6f;
         public int Tiles => tiles.Count;
         public float BuildMs { get; private set; }
@@ -30,7 +30,9 @@ namespace GE.Survival.Terrain
             for (float z = -far; z < far - 0.01f; z += OuterTile) for (float x = -far; x < far - 0.01f; x += OuterTile)
             {
                 bool inPatch = x >= -half - 0.01f && x + OuterTile <= half + 0.01f && z >= -half - 0.01f && z + OuterTile <= half + 0.01f;
-                if (!inPatch) tiles.Add(new Tile { o = new Vector2(x, z), size = OuterTile, cell = OuterCell });
+                // out to MidReach the cells are 8 m: 16 m cells drew a cliff's lip as a saw-tooth in the high view (1c)
+                float mid = new Vector2(x + OuterTile * 0.5f, z + OuterTile * 0.5f).magnitude;
+                if (!inPatch) tiles.Add(new Tile { o = new Vector2(x, z), size = OuterTile, cell = mid < MidReach ? MidCell : OuterCell });
             }
             // heights on worker threads (one ring of extra points for the normals)
             Parallel.For(0, tiles.Count, k =>
@@ -55,7 +57,7 @@ namespace GE.Survival.Terrain
         void Fill(Tile t, LookSettings look)
         {
             int w = t.n + 1, hw = t.n + 3, ng = w * w, nv = ng + 8 * w; float drop = t.inner ? InnerDrop : OuterDrop;
-            var vs = new Vector3[nv]; var ns = new Vector3[nv]; var cs = new Color[nv]; var uv = new Vector2[nv];
+            var vs = new Vector3[nv]; var ns = new Vector3[nv]; var cs = new Color[nv]; var uv = new Vector2[nv]; var degs = new float[ng];
             for (int k = 0; k < nv; k++) uv[k] = new Vector2(0f, 1f); // the same shader path as the near ground (bare ground, no snow), so both shade alike
             for (int j = 0; j < w; j++) for (int i = 0; i < w; i++)
             {
@@ -65,8 +67,19 @@ namespace GE.Survival.Terrain
                 float steep = t.inner ? Mathf.Min(8f, 0.5f * Mathf.Sqrt((r - l) * (r - l) + (f - b) * (f - b)) * 0.5f) : 0f;
                 vs[v] = new Vector3(t.o.x + i * t.cell, t.h[k] - drop - steep, t.o.y + j * t.cell);
                 var nn = new Vector3(l - r, 2f * t.cell, b - f).normalized; ns[v] = nn;
-                float deg = Mathf.Acos(Mathf.Clamp01(nn.y)) * Mathf.Rad2Deg;
-                cs[v] = look != null ? GroundChunks.ToLinear(Blend(look, deg)) : Color.grey;
+                degs[v] = Mathf.Acos(Mathf.Clamp01(nn.y)) * Mathf.Rad2Deg;
+            }
+            // the colour from the slope eased over the 3 x 3 vertices round each: a kind change inside one cell zig-zagged
+            // across its triangles (the saw-tooth on far cliff lips in the high view, 1c)
+            for (int j = 0; j < w; j++) for (int i = 0; i < w; i++)
+            {
+                float sum = 0f; int c = 0;
+                for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++)
+                {
+                    int ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= w || jj >= w) continue;
+                    sum += degs[jj * w + ii]; c++;
+                }
+                cs[j * w + i] = look != null ? GroundChunks.ToLinear(Blend(look, sum / c)) : Color.grey;
             }
             // a skirt round the tile: each edge vertex again, lower, so no crack shows where tiles of different cells meet
             float sd = t.cell * 2.5f; int sv = ng;
@@ -84,8 +97,8 @@ namespace GE.Survival.Terrain
         Color Blend(LookSettings look, float deg)
         {
             float rub = gen.Shape.rubbleFromDeg, rock = gen.Shape.rockFromDeg;
-            var c = Color.Lerp(look.frozenSoil, look.rubble, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(rub - 6f, rub + 2f, deg)));
-            return Color.Lerp(c, look.rock, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(rock - 8f, rock + 2f, deg)));
+            var c = Color.Lerp(look.frozenSoil, look.rubble, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(rub - 8f, rub + 4f, deg)));
+            return Color.Lerp(c, look.rock, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(rock - 10f, rock + 4f, deg)));
         }
 
         // the quads of an inner tile that a drawn ground chunk covers are left out
@@ -95,8 +108,12 @@ namespace GE.Survival.Terrain
             for (int j = 0; j < t.n; j++) for (int i = 0; i < t.n; i++)
             {
                 if (t.inner && Inside(t.o.x + (i + 0.5f) * t.cell, t.o.y + (j + 0.5f) * t.cell, t.cell)) continue;
-                int a = j * w + i;
-                tris.Add(a); tris.Add(a + w); tris.Add(a + 1); tris.Add(a + 1); tris.Add(a + w); tris.Add(a + w + 1);
+                int a = j * w + i, hw = t.n + 3, k = (j + 1) * hw + (i + 1);
+                // split each quad along the diagonal whose ends are closest in height: it follows the ridges and gullies, so a
+                // far slope's edge does not draw as a saw-tooth (a fixed diagonal cut across them every other cell)
+                if (Mathf.Abs(t.h[k] - t.h[k + hw + 1]) <= Mathf.Abs(t.h[k + 1] - t.h[k + hw]))
+                { tris.Add(a); tris.Add(a + w); tris.Add(a + w + 1); tris.Add(a); tris.Add(a + w + 1); tris.Add(a + 1); }
+                else { tris.Add(a); tris.Add(a + w); tris.Add(a + 1); tris.Add(a + 1); tris.Add(a + w); tris.Add(a + w + 1); }
             }
             int ng = w * w;
             for (int e = 0; e < 4; e++) for (int k = 0; k < w - 1; k++)

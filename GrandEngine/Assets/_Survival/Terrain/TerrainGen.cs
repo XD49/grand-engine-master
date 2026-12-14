@@ -5,183 +5,226 @@ using UnityEngine;
 
 namespace GE.Survival.Terrain
 {
-    // TERRAIN-1 step 1: the ground's height at any point, from the seed and the shape settings only. Pointwise, no map size, no
-    // state: any piece of the world can be made on any thread in any order, and two pieces always meet. Plain C# after the
-    // constructor (the designer curves are read once into tables on the main thread, so no engine call runs on a worker).
+    // the landform a point belongs to (TERRAIN-1c); Floor = the common floor round the start
+    public enum Landform : byte { Floor = 0, MountainFoot = 1, Cliff = 2, WideValley = 3, NarrowPass = 4 }
+
+    // one point of the land: its height, its landform and the landforms' blend weights there (they add up to 1). Pointwise data,
+    // like the height: the dressing (sub-biomes, materials, landmarks) hangs on it later.
+    public struct LandPoint
+    {
+        public float Height; public Landform Id;
+        public float Foot, Cliff, Wide, Pass;
+        public float Weight(Landform f) => f == Landform.MountainFoot ? Foot : f == Landform.Cliff ? Cliff : f == Landform.WideValley ? Wide : f == Landform.NarrowPass ? Pass : 0f;
+    }
+
+    // TERRAIN-1 step 1c: the ground's height at any point, from the seed and the shape settings only. Pointwise, no map size, no
+    // state: any piece of the world can be made on any thread in any order, and two pieces always meet.
     //
     // How a height is made (the start is (0, 0) and is the lowest point; all heights are metres above it):
-    //   distance d from the start, in a valley frame (stretched along the valley's axis, the floor's edge wobbled by noise)
-    //   bowl   : 0 at the start, rising to bowlDepth at the floor's edge (so the start is the bottom of a bowl)
-    //   rolls  : gentle lumps on the floor, never below it, none right at the start
-    //   climb  : base height from the distance beyond the floor, through the climb curve (the walls)
-    //   ridges : the ridge map (folded noise: crests and valley lines) through the ridge curve, growing up the walls
-    //   detail : rough noise, scaled by the erosion map through the erosion curve (worn areas smooth, rough areas broken)
-    //   pockets: on the way up, flat shelves (plateaus, hanging valleys) and lower hollows (other valleys)
-    //   cliffs : in cliff areas the height is pulled into bands with steep faces and ledges
+    //   floor  : a common bowl round the start (its edge wobbled by noise) with gentle swells and hollows
+    //   wedges : round the floor the land is split by angle into 4-5 uneven wedges (borders bent by noise and blended wide, so
+    //            no straight seam shows); the seed picks the widths and the landform of each:
+    //            open mountain foot : a broad bare slope (bodyDeg) with short steeper steps, levelling off high up
+    //            cliff face         : a rubble apron, a sheer face in two bands, a rising plateau and a second band further out
+    //            wide valley        : a bending floor that widens and narrows, rising slowly, between rolling sides
+    //            narrow pass        : a narrow winding floor climbing to a saddle between steep sides
+    //   detail : rough noise, each landform taking its own share (the mountain foot stays smooth and bare)
     // Kind: rock above rockFromDeg, rubble above rubbleFromDeg, frozen soil below.
     public sealed class TerrainGen
     {
         public readonly int Seed;
         public readonly TerrainShape Shape;
-        public readonly Vector2 Axis; // the valley's long direction (unit, xz)
-        readonly float[] climbLut, ridgeLut, erosionLut;
-        readonly float w0x, w0z, w1x, w1z, rampA0, o0;
-        readonly Vector2 outDir; // the low outlet's direction (one end of the valley)
-        public Vector2 OutletDir => outDir;
+        public readonly Vector2 Axis;          // the open mountain foot's direction from the start (unit, xz): the camera looks up it
+        public Vector2 OutletDir { get; }      // the lowest way out (a valley)
+        // the wedges: centre angle (rad, from +x toward +z), half width (rad), landform, direction
+        public readonly int Wedges;
+        readonly float[] wc, wh; readonly Landform[] wt; readonly Vector2[] wd;
+        public float WedgeCentreDeg(int k) => wc[k] * Mathf.Rad2Deg;
+        public float WedgeWidthDeg(int k) => 2f * wh[k] * Mathf.Rad2Deg;
+        public Landform WedgeForm(int k) => wt[k];
+        public Vector2 WedgeDir(int k) => wd[k];
 
-        const int LutN = 257;
-        const float WarpFreq = 1f / 400f, CliffFreq = 1f / 300f, CliffWobbleFreq = 1f / 90f;
+        const float TwoPi = Mathf.PI * 2f;
 
-        // main thread (reads the curves)
         public TerrainGen(int seed, TerrainShape shape)
         {
             Seed = seed; Shape = Copy(shape);
-            climbLut = Bake(shape.climbCurve); ridgeLut = Bake(shape.ridgeCurve); erosionLut = Bake(shape.erosionCurve);
-            float a = Noise.Hash01(seed, 3, 7, 101) * Mathf.PI; Axis = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            w0x = Noise.Fbm(seed + 11, 0f, 0f, WarpFreq, 2); w0z = Noise.Fbm(seed + 12, 0f, 0f, WarpFreq, 2);
-            w1x = Noise.Fbm(seed + 13, 0f, 0f, WarpFreq * 2.7f, 2); w1z = Noise.Fbm(seed + 14, 0f, 0f, WarpFreq * 2.7f, 2);
-            outDir = Noise.Hash01(seed, 9, 2, 77) < 0.5f ? Axis : -Axis;
-            // the ways out are spread round the floor, away from the outlet's end
-            rampA0 = (outDir == Axis ? 0f : Mathf.PI) + Mathf.PI / Mathf.Max(1, shape.waysOut) + (Noise.Hash01(seed, 5, 9, 17) - 0.5f) * 0.6f;
-            o0 = Noise.Fbm(seed + 95, 0f, 0f, 1f / 380f, 2);
+            int n = Mathf.Clamp(Shape.wedges, 4, 5); Wedges = n;
+            // uneven widths: the widest at least 1.6 x the narrowest, none under 35 deg
+            var raw = new float[n];
+            for (int k = 0; k < n; k++) raw[k] = 1f + Shape.wedgeUneven * (Noise.Hash01(seed, k, 41, 5) * 2f - 1f) * 0.8f;
+            int big = 0, small = 0; for (int k = 1; k < n; k++) { if (raw[k] > raw[big]) big = k; if (raw[k] < raw[small]) small = k; }
+            float want = Mathf.Lerp(1f, 1.6f, Mathf.Clamp01(Shape.wedgeUneven * 2f));
+            if (big != small && raw[big] < want * raw[small]) raw[big] = want * raw[small];
+            float minW = 35f * Mathf.Deg2Rad, sum = 0f; foreach (var r in raw) sum += r;
+            var width = new float[n]; for (int k = 0; k < n; k++) width[k] = raw[k] / sum * TwoPi;
+            for (int pass = 0; pass < 4; pass++)
+            {
+                float over = 0f, freeW = 0f; for (int k = 0; k < n; k++) { if (width[k] < minW) { over += minW - width[k]; width[k] = minW; } else freeW += width[k] - minW; }
+                if (over <= 0f) break; for (int k = 0; k < n; k++) if (width[k] > minW) width[k] -= over * (width[k] - minW) / Mathf.Max(1e-4f, freeW);
+            }
+            // the landforms: a mountain foot, a cliff and a valley always; the rest by the seed, but never a second cliff (at least
+            // three wedges lead out on foot)
+            var forms = new System.Collections.Generic.List<Landform> { Landform.MountainFoot, Landform.Cliff, Noise.Hash01(seed, 2, 45, 7) < 0.5f ? Landform.WideValley : Landform.NarrowPass };
+            var more = new[] { Landform.MountainFoot, Landform.WideValley, Landform.NarrowPass };
+            while (forms.Count < n) forms.Add(more[Mathf.Min(2, (int)(Noise.Hash01(seed, forms.Count, 47, 3) * 3f))]);
+            for (int k = n - 1; k > 0; k--) { int j = Mathf.Min(k, (int)(Noise.Hash01(seed, k, 49, 11) * (k + 1))); (forms[k], forms[j]) = (forms[j], forms[k]); }
+            wc = new float[n]; wh = new float[n]; wt = new Landform[n]; wd = new Vector2[n];
+            float at = Noise.Hash01(seed, 1, 43, 9) * TwoPi;
+            for (int k = 0; k < n; k++) { wh[k] = width[k] * 0.5f; wc[k] = Wrap(at + wh[k]); at += width[k]; wt[k] = forms[k]; wd[k] = new Vector2(Mathf.Cos(wc[k]), Mathf.Sin(wc[k])); }
+            int foot = -1, low = -1;
+            for (int k = 0; k < n; k++)
+            {
+                if (wt[k] == Landform.MountainFoot && (foot < 0 || wh[k] > wh[foot])) foot = k;
+                if ((wt[k] == Landform.WideValley || wt[k] == Landform.NarrowPass) && (low < 0 || (wt[k] == Landform.WideValley && wt[low] != Landform.WideValley))) low = k;
+            }
+            Axis = wd[foot]; OutletDir = wd[low];
+            o11 = Noise.Fbm(seed + 11, 0f, 0f, 1f / 300f, 2); o17 = Noise.Fbm(seed + 17, 0f, 0f, 1f / 350f, 2);
         }
+        readonly float o11, o17;
 
         static TerrainShape Copy(TerrainShape s) => JsonUtility.FromJson<TerrainShape>(JsonUtility.ToJson(s));
-        static float[] Bake(AnimationCurve c)
-        {
-            var l = new float[LutN];
-            for (int k = 0; k < LutN; k++) l[k] = c == null || c.length == 0 ? k / (LutN - 1f) : c.Evaluate(k / (LutN - 1f));
-            return l;
-        }
-        static float Lut(float[] l, float t)
-        {
-            t = Clamp01(t) * (LutN - 1); int k = (int)t; if (k >= LutN - 1) return l[LutN - 1];
-            float f = t - k; return l[k] + (l[k + 1] - l[k]) * f;
-        }
         static float Clamp01(float v) => v < 0f ? 0f : v > 1f ? 1f : v;
         static float Smooth(float a, float b, float t) { t = Clamp01((t - a) / (b - a)); return t * t * (3f - 2f * t); }
         static float Lerp(float a, float b, float t) => a + (b - a) * t;
+        static float Wrap(float a) { a %= TwoPi; if (a > Mathf.PI) a -= TwoPi; else if (a < -Mathf.PI) a += TwoPi; return a; }
+        static float Ramp(float t) { t = Clamp01(t); return Lerp(t, t * t * (3f - 2f * t), 0.25f); }
+        static float Tan(float deg) => Mathf.Tan(Mathf.Clamp(deg, 0f, 85f) * Mathf.Deg2Rad);
 
-        // the valley frame at (x, z): the point warped by noise (two sizes, zero at the start), then u along the valley, v across
-        void Frame(float x, float z, out float px, out float pz, out float u, out float v)
+        // the distance from the start with the floor's edge wobbled in and out (the floor's edge is where it equals floorRadius)
+        public float Distance(float x, float z)
         {
-            var s = Shape;
-            float wx = (Noise.Fbm(Seed + 11, x, z, WarpFreq, 2) - w0x) * s.floorWobble + (Noise.Fbm(Seed + 13, x, z, WarpFreq * 2.7f, 2) - w1x) * s.floorWobble * 0.5f;
-            float wz = (Noise.Fbm(Seed + 12, x, z, WarpFreq, 2) - w0z) * s.floorWobble + (Noise.Fbm(Seed + 14, x, z, WarpFreq * 2.7f, 2) - w1z) * s.floorWobble * 0.5f;
-            px = x + wx; pz = z + wz;
-            u = px * Axis.x + pz * Axis.y; v = -px * Axis.y + pz * Axis.x;
+            float r = Mathf.Sqrt(x * x + z * z);
+            return r + Shape.floorWobble * (Noise.Fbm(Seed + 11, x, z, 1f / 300f, 2) - o11) * Smooth(0f, Shape.floorRadius, r);
         }
 
-        // noise around a circle (an angle in, -1..1 out, continuous all the way round); k = how many bumps
-        float Ring(int salt, float a, float k) => Noise.Fbm(Seed + salt, Mathf.Cos(a) * k, Mathf.Sin(a) * k, 1f, 2);
-
-        // how gradual the climb out is here: 1 = on a way out (a side valley / ramp that bends as it goes), 0 = a steep wall.
-        // Each way out follows a wandering line from the start; it is widest near the floor and narrows to a side valley.
-        public float Gentle(float px, float pz)
+        // the wedge weights at (x, z) (n of them, adding up to 1); the borders bend by noise and blend over borderWidth m
+        void Weights(float x, float z, float r, float[] w)
         {
-            var s = Shape; float g = 0f;
-            for (int i = 0; i < s.waysOut; i++)
+            var s = Shape; float rr = Mathf.Max(r, 60f);
+            // the borders bend: a twist that grows with the distance (the wedges turn as they go out, so no border is a straight
+            // ray from the start) plus a wander by the point
+            float twist = Twist(r);
+            float th = Mathf.Atan2(z, x) + twist + s.borderWarp * (Noise.Fbm(Seed + 17, x, z, 1f / 350f, 2) - o17) / rr;
+            float bw = Mathf.Clamp(s.borderWidth / rr, 0.05f, 0.7f) * 0.5f, sum = 0f;
+            for (int k = 0; k < Wedges; k++)
             {
-                float c = rampA0 + i * Mathf.PI * 2f / s.waysOut + (Noise.Hash01(Seed, i, 17, 303) - 0.5f) * 0.7f;
-                float dx = Mathf.Cos(c) * Axis.x - Mathf.Sin(c) * Axis.y, dz = Mathf.Cos(c) * Axis.y + Mathf.Sin(c) * Axis.x;
-                float along = px * dx + pz * dz; if (along < -40f) continue;
-                float bend = 240f * Noise.Fbm(Seed + 200 + i, along, 0f, 1f / 380f, 2) * Smooth(40f, 260f, along);
-                float lat = Mathf.Abs(-px * dz + pz * dx + bend);
-                float half = Lerp(95f, 45f, Smooth(60f, 500f, along)) * (1f + 0.35f * Noise.Fbm(Seed + 220 + i, along, 5f, 1f / 160f, 2));
-                g = Mathf.Max(g, (1f - Smooth(half * 0.7f, half * 3.6f, lat)) * (1f - Smooth(900f, 1400f, along)));
+                float dl = Mathf.Abs(Wrap(th - wc[k])) - wh[k];
+                w[k] = 1f - Smooth(-bw, bw, dl); sum += w[k];
             }
-            // fans and gentler stretches by noise, so about (1 - wallShare) of the edge climbs gradually
-            float t = Lerp(0.95f, 0.5f, Clamp01((1f - s.wallShare) - 0.25f * s.waysOut / 3f) / 0.75f);
-            g = Mathf.Max(g, Smooth(t - 0.08f, t + 0.08f, Noise.Fbm(Seed + 23, px, pz, 1f / 260f, 2) * 0.5f + 0.5f));
-            return g;
+            if (sum <= 1e-5f) { for (int k = 0; k < Wedges; k++) w[k] = 1f / Wedges; return; }
+            for (int k = 0; k < Wedges; k++) w[k] /= sum;
         }
 
-        // the valley-frame distance from the start, scaled so the floor's (uneven) edge is at floorRadius, m
-        public float Distance(float x, float z) { Frame(x, z, out float px, out float pz, out float u, out float v); return Norm(px, pz, u, v, out _); }
-        float Norm(float px, float pz, float u, float v, out float g)
+        // wedge k's weight at (x, z) (0..1)
+        public float WedgeWeight(float x, float z, int k) { var w = wbuf ??= new float[8]; Weights(x, z, Mathf.Sqrt(x * x + z * z), w); return w[k]; }
+        float Twist(float r) => 0.9f * Noise.Fbm(Seed + 19, r, 0.5f, 1f / 600f, 2) * Smooth(0f, 600f, r);
+        [System.ThreadStatic] static float[] wbuf;
+        public float Height(float x, float z) => Sample(x, z).Height;
+        public LandPoint Sample(float x, float z)
         {
-            var s = Shape;
-            float us = u / Mathf.Max(1f, s.floorStretch), d = Mathf.Sqrt(us * us + v * v);
-            float a = Mathf.Atan2(v, us);
-            g = Gentle(px, pz);
-            float edge = (1f + s.floorOutline * Ring(31, a, 1.3f)) * (1f + 0.25f * g); // bays and points; ways out reach further
-            return d / Mathf.Max(0.3f, edge);
-        }
-
-        // the ground height at (x, z), m above the start
-        public float Height(float x, float z)
-        {
-            var s = Shape;
-            Frame(x, z, out float px, out float pz, out float u, out float v);
-            float R = Mathf.Max(1f, s.floorRadius);
-            float d = Norm(px, pz, u, v, out float gentle);
-
-            float inner = Mathf.Min(d / R, 1f);
-            float bowl = s.bowlDepth * inner * inner;
-            // the floor: gentle rolls 1-3 m with low soft steps, none right at the start
-            // swells and hollows: the noise is centred on half the roll height, so the floor goes both up and down around it
+            var s = Shape; var w = wbuf ??= new float[8];
+            float r = Mathf.Sqrt(x * x + z * z), d = Distance(x, z), R = Mathf.Max(1f, s.floorRadius);
+            float inner = Mathf.Min(d / R, 1f), bowl = s.bowlDepth * inner * inner;
             float rolls = s.rollHeight * Clamp01(Noise.Fbm(Seed + 21, x, z, 1f / Mathf.Max(1f, s.rollSize), 3) * 0.75f + 0.5f) * Smooth(0f, 0.35f * R, d);
-
-            float rate = Lerp(1f, s.rampGentle, gentle);
-            float beyond = Mathf.Max(0f, d - R) / Mathf.Max(1f, s.climbRange) * rate;
-            // the land generally keeps rising: past the climb range it goes on climbing, slower
-            float climbShare = beyond <= 1f ? Lut(climbLut, beyond) : Lut(climbLut, 1f) + 0.4f * (beyond - 1f) / (1f + 0.3f * (beyond - 1f));
-            float variety = 1f + s.climbVariety * Noise.Fbm(Seed + 81, x, z, 1f / 900f, 2) * 1.6f;
-            float climb = s.climbHeight * climbShare * Mathf.Max(0.35f, variety);
-            float wall = Smooth(0f, 0.25f, beyond);            // the mountain's own shapes grow in up the wall
-            float grow = 1f + s.reliefGrowth * Mathf.Min(beyond, 2.5f); // ...and keep growing further out
-
-            float h = bowl + rolls + climb;
-            if (wall > 0f)
+            float beyond = Mathf.Max(0f, d - R);
+            Weights(x, z, r, w);
+            float rise = 0f, rough = 0f; var lp = new LandPoint();
+            // the landforms are laid out in the wedges' turned frame (a valley turns with its wedge)
+            float tw = Twist(r), ct = Mathf.Cos(tw), stw = Mathf.Sin(tw), xr = x * ct - z * stw, zr = x * stw + z * ct; // turned by +twist, as Weights turns the angle
+            for (int k = 0; k < Wedges; k++)
             {
-                float e = Clamp01(Noise.Fbm(Seed + 31, x, z, 1f / Mathf.Max(1f, s.erosionSize), 2) * 0.5f + 0.5f);
-                // the ridge map: folded noise on a warped plane, so crests and valley lines run long and bend
-                float rw = s.ridgeSize * 0.3f, rx = x + Noise.Fbm(Seed + 43, x, z, 1.5f / Mathf.Max(1f, s.ridgeSize), 2) * rw, rz = z + Noise.Fbm(Seed + 44, x, z, 1.5f / Mathf.Max(1f, s.ridgeSize), 2) * rw;
-                float r = Clamp01(1f - Mathf.Abs(Noise.Fbm(Seed + 41, rx, rz, 1f / Mathf.Max(1f, s.ridgeSize), 3) * 1.6f));
-                float ridge = s.ridgeAmount * s.climbHeight * Lut(ridgeLut, r) * wall * grow;
-                float detail = s.detailHeight * Noise.Fbm(Seed + 51, x, z, 1f / Mathf.Max(1f, s.detailSize), 4) * Lut(erosionLut, e) * wall * grow;
-                float broad = climb + ridge;
-                h = bowl + rolls + broad + detail;
-
-                // pockets: a flat shelf settles the broad height to a step (with a little of the detail left as a roll);
-                // a hollow sinks the land
-                float pn = Clamp01(Noise.Fbm(Seed + 61, x, z, 1f / Mathf.Max(1f, s.pocketSize), 2) * 0.5f + 0.5f);
-                float t0 = Lerp(0.78f, 0.5f, s.pocketFrequency);
-                float pm = Smooth(t0, t0 + 0.08f, pn) * wall;
-                if (pm > 0f)
-                {
-                    float tn = Clamp01(Noise.Fbm(Seed + 63, x, z, 0.5f / Mathf.Max(1f, s.pocketSize), 1) * 0.5f + 0.5f);
-                    float hollow = Smooth(s.shelfShare - 0.05f, s.shelfShare + 0.05f, tn);
-                    float level = Terrace(bowl + broad, s.shelfStep, 6f, 0.05f) + 0.15f * detail;
-                    h = Lerp(h, level, pm * (1f - hollow)) - s.pocketDepth * pm * hollow;
-                }
-
-                // cliffs: the height pulled into bands (wobbled so the faces are not level lines); ledges keep a little slope.
-                // Cliff bands belong to the steep walls: strongest on the first, steep part of the climb, rarer higher up, none on the ways out
-                float cn = Clamp01(Noise.Fbm(Seed + 71, x, z, CliffFreq, 2) * 0.5f + 0.5f);
-                float cm = Smooth(1f - s.cliffAmount - 0.05f, 1f - s.cliffAmount + 0.1f, cn) * Smooth(0.02f, 0.1f, beyond) * (1f - 0.6f * Smooth(0.3f, 0.7f, beyond)) * (1f - gentle);
-                if (cm > 0f && s.cliffStep > 0.5f)
-                {
-                    float off = Noise.Fbm(Seed + 73, x, z, CliffWobbleFreq, 2) * s.cliffStep * 0.6f;
-                    h = Lerp(h, Terrace(h + off, s.cliffStep, s.cliffSharpness, 0.15f) - off, cm);
-                }
+                if (w[k] < 1e-4f) continue;
+                rise += w[k] * Rise(k, x, z, xr, zr, beyond, R, out float rk); rough += w[k] * rk;
+                switch (wt[k]) { case Landform.MountainFoot: lp.Foot += w[k]; break; case Landform.Cliff: lp.Cliff += w[k]; break; case Landform.WideValley: lp.Wide += w[k]; break; default: lp.Pass += w[k]; break; }
             }
-
-            // the low outlet: a bending notch out of one end of the valley, its floor just above the floor's rim, rising very slowly
-            if (s.outletWidth > 0.5f)
-            {
-                float along = px * outDir.x + pz * outDir.y;
-                if (along > 0f)
-                {
-                    float lat = -px * outDir.y + pz * outDir.x + 120f * (Noise.Fbm(Seed + 95, along, 0f, 1f / 380f, 2) - o0) * Smooth(0f, R, along);
-                    float w = s.outletWidth * (1f + 0.4f * Noise.Fbm(Seed + 97, along, 3f, 1f / 180f, 2));
-                    float m = (1f - Smooth(w * 0.5f, w * 3.2f, Mathf.Abs(lat))) * (1f - Smooth(900f, 1500f, along));
-                    float hn = s.bowlDepth + 0.6f + 0.006f * Mathf.Max(0f, along - R) + 0.3f * rolls;
-                    if (m > 0f && h > hn) h = Lerp(h, hn, m);
-                }
-            }
+            float detail = s.detailHeight * Noise.Fbm(Seed + 51, x, z, 1f / Mathf.Max(1f, s.detailSize), 4) * rough * Smooth(0f, 60f, beyond);
             // the start stays the lowest point: nothing sinks below half the bowl's own rise
-            return Mathf.Max(h, 0.5f * bowl);
+            lp.Height = Mathf.Max(bowl + rolls + rise + detail, 0.5f * bowl);
+            float best = lp.Foot; lp.Id = Landform.MountainFoot;
+            if (lp.Cliff > best) { best = lp.Cliff; lp.Id = Landform.Cliff; }
+            if (lp.Wide > best) { best = lp.Wide; lp.Id = Landform.WideValley; }
+            if (lp.Pass > best) { lp.Id = Landform.NarrowPass; }
+            if (d < R * 0.9f) lp.Id = Landform.Floor;
+            return lp;
+        }
+
+        // the rise of wedge k's landform over the floor at (x, z); rough = its share of the rough detail
+        float Rise(int k, float x, float z, float xr, float zr, float beyond, float R, out float rough)
+        {
+            var s = Shape; var dir = wd[k];
+            float along = xr * dir.x + zr * dir.y, perp = -xr * dir.y + zr * dir.x;
+            switch (wt[k])
+            {
+                case Landform.MountainFoot:
+                {
+                    var f = s.mountainFoot; rough = 0.2f;
+                    float H = Mathf.Max(20f, f.topHeight);
+                    // steeper and gentler stretches as it goes (never one even ramp)
+                    float t = Tan(f.bodyDeg) * (1f + 0.3f * Noise.Fbm(Seed + 101 + k, x, z, 1f / 420f, 2));
+                    // the body slope held until near the top, then levelling off (a soft cap, not an early fade)
+                    float lin = t * beyond, q = lin / H, q4 = q * q * q * q, e = 1f / Mathf.Pow(1f + q4, 1.25f), h = lin / Mathf.Pow(1f + q4, 0.25f);
+                    // broad low ribs across the slope
+                    h += 4f * Noise.Fbm(Seed + 103 + k, x, z, 1f / 170f, 2) * Smooth(0f, 50f, beyond);
+                    // short steps: a few m high, their faces at about stepDeg, the ledges flatter than the slope
+                    float sm = Smooth(1f - f.stepShare - 0.06f, 1f - f.stepShare + 0.06f, Noise.Fbm(Seed + 105 + k, x, z, 1f / 120f, 2) * 0.5f + 0.5f) * Smooth(10f, 40f, beyond);
+                    if (sm > 0f)
+                    {
+                        const float keep = 0.35f; float local = Mathf.Max(0.04f, t * e); // e = how much of the body slope is left here
+                        float sharp = Mathf.Clamp((Tan(f.stepDeg) / local - keep) / ((1f - keep) * 1.5f), 1f, 10f);
+                        h = Lerp(h, Terrace(h, 4f, sharp, keep), sm);
+                    }
+                    return h;
+                }
+                case Landform.Cliff:
+                {
+                    var c = s.cliffFace; rough = 1f;
+                    float fh = Mathf.Max(5f, c.faceHeight) * (0.7f + 0.6f * Clamp01(Noise.Fbm(Seed + 111 + k, x, z, 1f / 260f, 2) * 0.5f + 0.5f));
+                    float F = Mathf.Max(5f, c.apronWidth + c.faceFrom * (1f + 0.5f * Noise.Fbm(Seed + 113 + k, x, z, 1f / 300f, 2)));
+                    // the rubble apron: a talus slope steepening to the face's foot, lumpy
+                    float ap = Mathf.Min(0.3f * F, 0.25f * fh), u0 = Clamp01(beyond / F);
+                    float h = ap * u0 * u0 + 1.2f * Noise.Fbm(Seed + 115 + k, x, z, 1f / 9f, 2) * Smooth(0f, 10f, beyond) * (1f - Smooth(F, F + 8f, beyond));
+                    // the face in two bands with a ledge between
+                    float run = fh / Tan(c.faceDeg), u = (beyond - F) / Mathf.Max(1f, run);
+                    // each band a straight steep face with only small rounding at its foot and lip (a smooth ramp reads as a mound)
+                    h += fh * (0.55f * Ramp(u / 0.45f) + 0.45f * Ramp((u - 0.55f) / 0.45f));
+                    // above: a plateau that keeps rising, and a second, lower band further out
+                    float top = beyond - F - run;
+                    if (top > 0f)
+                    {
+                        h += Tan(4f) * top + 10f * Noise.Fbm(Seed + 117 + k, x, z, 1f / 200f, 2) * Smooth(0f, 60f, top);
+                        float F2 = 320f * (1f + 0.4f * Noise.Fbm(Seed + 119 + k, x, z, 1f / 300f, 2));
+                        h += 0.5f * fh * Smooth(F2, F2 + 0.5f * run, top);
+                    }
+                    return h;
+                }
+                default:
+                {
+                    bool wide = wt[k] == Landform.WideValley;
+                    float width = wide ? s.wideValley.width : s.narrowPass.width, side = wide ? s.wideValley.sideHeight : s.narrowPass.sideHeight;
+                    float a = Mathf.Max(0f, along);
+                    // the floor line bends, never so far that it leaves its own wedge
+                    float wander = wide ? s.wideValley.wander : Mathf.Min(90f, s.wideValley.wander);
+                    float bend = Mathf.Min(wander, 0.35f * wh[k] * a) * Noise.Fbm(Seed + 121 + k, a, 7f, 1f / 520f, 2) * Smooth(R * 0.5f, R * 2.5f, a) * 1.6f;
+                    float lat = Mathf.Abs(perp + bend);
+                    // it widens and narrows as it goes (wider at the mouth)
+                    float hw = 0.5f * width * (1f + 0.45f * Noise.Fbm(Seed + 123 + k, a, 3f, 1f / 380f, 2)) * Lerp(1.4f, 1f, Smooth(R, R + 300f, a));
+                    float a1 = Mathf.Max(0f, a - R), floorH;
+                    if (wide) floorH = Tan(s.wideValley.floorDeg) * a1 + 3f * Noise.Fbm(Seed + 127 + k, x, z, 1f / 140f, 2) * Smooth(0f, 80f, a1);
+                    else
+                    {
+                        float g = Tan(s.narrowPass.floorDeg), sa = Mathf.Max(50f, s.narrowPass.saddleAt);
+                        floorH = a1 <= sa ? g * a1 : Mathf.Max(0.5f * g * sa, g * sa - 0.5f * g * (a1 - sa));
+                    }
+                    // the sides: rising from the floor's edge (none on the common floor), rolling along, steeper for a pass
+                    float e = Mathf.Max(0f, Mathf.Min(lat - hw, beyond)); e = e * e / (e + 15f);
+                    float steep = Tan(wide ? 24f : 36f);
+                    float sideH = side * (0.7f + 0.6f * Clamp01(Noise.Fbm(Seed + 125 + k, x, z, 1f / 300f, 2) * 0.5f + 0.5f));
+                    float flank = sideH * (1f - Mathf.Exp(-e * steep / Mathf.Max(10f, sideH)));
+                    rough = Lerp(0.25f, wide ? 0.7f : 1f, Smooth(0f, 25f, e));
+                    return floorH * Smooth(0f, 1f, a1 / 40f) + flank;
+                }
+            }
         }
 
         // a soft terrace: the height pulled into bands of `step` m with faces `sharp` times steeper than the land, ledges keeping

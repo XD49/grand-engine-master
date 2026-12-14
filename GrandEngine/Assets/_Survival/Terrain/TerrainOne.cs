@@ -70,7 +70,7 @@ namespace GE.Survival.Terrain
         }
 
         // the live key: the seed and every shape number and curve key (a change makes the land again)
-        string Key() => Seed + "|" + JsonUtility.ToJson(settings.shape) + Curve(settings.shape.climbCurve) + Curve(settings.shape.ridgeCurve) + Curve(settings.shape.erosionCurve);
+        string Key() => Seed + "|" + JsonUtility.ToJson(settings.shape);
         static string Curve(AnimationCurve c)
         {
             if (c == null) return "-"; var sb = new System.Text.StringBuilder();
@@ -164,7 +164,7 @@ namespace GE.Survival.Terrain
         {
             if (!MapShown || mapTex == null) return;
             if (mapKey != builtKey) { SetMapShown(true); if (mapTex == null) return; }
-            float size = Mathf.Min(Screen.height - 70f, Screen.width * 0.5f), x0 = Screen.width - size - 10f, y0 = 60f;
+            float size = Mathf.Round(Screen.height * 0.25f), x0 = Screen.width - size - 10f, y0 = 10f;
             GUI.DrawTexture(new Rect(x0, y0, size, size), mapTex, ScaleMode.StretchToFill, false);
             // the walker: a dot and a short line the way the camera faces (north up)
             var p = Player.transform.position; float half = MapMetres * 0.5f;
@@ -175,7 +175,11 @@ namespace GE.Survival.Terrain
             for (int k = 0; k <= 8; k++) { var q = at + dir * k * 2f; GUI.DrawTexture(new Rect(q.x - 1.5f, q.y - 1.5f, 3f, 3f), Texture2D.whiteTexture); }
             GUI.DrawTexture(new Rect(at.x - 4f, at.y - 4f, 8f, 8f), Texture2D.whiteTexture);
             GUI.color = was;
-            GUI.Label(new Rect(x0, y0 + size + 2f, size, 22f), $"map seed {Seed}: {MapMetres:0} m across, north up; red = start, yellow = walkable edge, lines every 10 / 50 m");
+            // a small legend under it: the landform tints
+            float ly = y0 + size + 2f, lx = x0;
+            void Key(Color c, string t) { var w0 = GUI.color; GUI.color = c; GUI.DrawTexture(new Rect(lx, ly + 5f, 10f, 10f), Texture2D.whiteTexture); GUI.color = w0; GUI.Label(new Rect(lx + 13f, ly, 90f, 20f), t); lx += 13f + GUI.skin.label.CalcSize(new GUIContent(t)).x + 8f; }
+            Key(TerrainMap.Foot, "foot"); Key(TerrainMap.Cliff, "cliff"); Key(TerrainMap.Wide, "valley"); Key(TerrainMap.Pass, "pass");
+            GUI.Label(new Rect(x0, ly + 18f, size + 40f, 20f), $"seed {Seed}, {MapMetres:0} m, north up");
         }
         public void SetFast(bool on) { Fast = on; Player.Settings = on ? walkFast : walk; }
 
@@ -214,7 +218,7 @@ namespace GE.Survival.Terrain
             if (!Ready) return;
             var p = Player.transform.position; float slope = Ground.Slope(p.x, p.z);
             string fog = FogMode == 0 ? "haze" : FogMode == 1 ? "game fog" : "no fog";
-            GUI.Label(new Rect(10, 10, 900, 22), $"seed {Seed}   {p.x:0} / {p.z:0}   height {p.y:0.0} m   slope {slope:0} deg   {Ground.KindAt(Mathf.Clamp(Mathf.RoundToInt((p.x - Ground.Origin.x) / Ground.Cell), 0, Ground.Nx - 1), Mathf.Clamp(Mathf.RoundToInt((p.z - Ground.Origin.y) / Ground.Cell), 0, Ground.Nz - 1))}");
+            GUI.Label(new Rect(10, 10, 900, 22), $"seed {Seed}   {p.x:0} / {p.z:0}   height {p.y:0.0} m   slope {slope:0} deg   {Ground.KindAt(Mathf.Clamp(Mathf.RoundToInt((p.x - Ground.Origin.x) / Ground.Cell), 0, Ground.Nx - 1), Mathf.Clamp(Mathf.RoundToInt((p.z - Ground.Origin.y) / Ground.Cell), 0, Ground.Nz - 1))}   {Gen.Sample(p.x, p.z).Id}");
             DrawMap();
             GUI.Label(new Rect(10, 30, 900, 22), $"F1 {fog}   F2 high view   F3 map {(MapShown ? "on" : "off")}   F4 fast {(Fast ? "on" : "off")}   F5 new land   Home start");
         }
