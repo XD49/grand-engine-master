@@ -76,3 +76,9 @@ Lead's sheet sent, NOT judged yet: reports/design/machine-species/species_sheet_
 - Open with the director: core mechanic yes/no, grille L or M, feet (17 kPa on one foot, still sinks), live fire riding on the player's back (no rules yet).
 - Lead's view given: big step, reads as a machine; cons: three-toe feet look like flippers (comic risk), back is cluttered with small tabs, shoulder still a blob, rivets not baked.
 - Still queued with Art: build for the procedural walk (rigid named parts, pivots, joint table, proof poses).
+
+## Director's verdict on v08 (Tue 15 Dec ~17:30) - DECIDED
+- Core mechanic: YES, swing-open drum (dome grille + fan + ember basket on a side hinge; wood goes in behind; lifts off the pin = the part the player carries, 22 cm, same on the pack).
+- Grille: L, the ring with spokes.
+- Feet: no toes, only a plain wide plate.
+- Art briefed for v08b: these three + shoulder sunk into the shell + hip socket + procedural-walk prep. Back layout not judged. Open design gap: live fire riding on the player's back (no rules yet).
