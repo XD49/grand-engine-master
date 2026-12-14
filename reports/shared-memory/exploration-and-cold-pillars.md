@@ -48,3 +48,7 @@ Lead's opinion given the same turn (mine, not approved): agree on no hunger; foo
 - So three layers: heater charge -> body warmth (ice creeping) -> life. Implies higher = colder (answers the open cold-with-height question his way).
 - Lead's opinion given (mine): agree; rate should come from the place (height, wind, night), not from owning the device; needs warning before the 30 s; life lost to cold now costs food (I dropped my 'heals at the fire' position because two buffers come first); numbers sheet owed before any build.
 - BACK-3 briefed to Art.
+
+## Verdict on BACK-3 v01 (12-14 late night)
+- Heater (rotor + fading 12-segment coil ring): "I like it already" = approved design. Lead's calls on top: 28 cm, dimmer rotor.
+- Life bar: visual of A (frost, crystal edge) + size of C (fat bar) + B's rime on the outside edges; ice comes in from the LEFT, not the right. Art drawing v02.
