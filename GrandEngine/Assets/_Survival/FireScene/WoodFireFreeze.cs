@@ -64,7 +64,7 @@ namespace GE.Survival.FireScene
             {
                 var p = W.Pieces[k]; if (Stays(p) || !In(p.Mid)) continue;
                 f ??= new FrozenPage { FrozenAt = g.PlayTime, ClockT = one.Clock != null ? one.Clock.T : 0f };
-                W.Pieces.RemoveAt(k); p.A -= c; p.B -= c; p.Layout(); f.Pieces.Add(p); PiecesFrozen++;
+                bodies?.Drop(p); W.Pieces.RemoveAt(k); p.A -= c; p.B -= c; p.Layout(); f.Pieces.Add(p); PiecesFrozen++;
             }
             if (f == null) { freezeMs += (Time.realtimeSinceStartup - t0) * 1000f; return; }
             foreach (var gr in W.Groups)

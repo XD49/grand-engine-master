@@ -177,6 +177,15 @@ namespace GE.Survival.FireScene
             else { Freeze(b); PoseFromModel(b); }
         }
 
+        // ONE-WORLD-1 1b: a piece frozen with its page loses its body at once. Left to the next Sync, a physics step in between (the
+        // rest rule freezing it) wrote the body's world pose over the piece's page-relative ends, and the piece came back one page off.
+        public void Drop(WoodPiece p)
+        {
+            var b = Of(p); if (b == null) return;
+            Rest.WakeAbove(b, $"the {b.Kind} under it went with its page"); Rest.Forget(b);
+            if (b.Go) Kill(b.Go); List.Remove(b); map.Remove(p);
+        }
+
         // once a frame (before the model's steps): bodies made for new pieces, dropped for gone ones; the hands' pieces carried
         public void Sync()
         {
