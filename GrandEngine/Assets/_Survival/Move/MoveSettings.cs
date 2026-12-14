@@ -111,10 +111,10 @@ namespace GE.Survival.Move
         [Tooltip("Empty: walk at this share of the speed, no sprint (STAM-1: 1 = a normal walk)")] public float exhaustedSpeed = 1f;
         [Tooltip("Empty until stamina is back to this")] public float recoverAt = 30f;
         [Header("STAM-1 (director 12-14)")]
-        [Tooltip("Running costs this much a second, on top of what the ground and the slope cost by the metre (STAM-2: 8.888 = a run from full on flat firm ground lasts about 11 s)")] public float runDrainPerS = 8.888f;
+        [Tooltip("Running costs this much a second, on top of what the ground and the slope cost by the metre (director 12-14: 6.666 = a run from full on flat firm ground lasts 15 s)")] public float runDrainPerS = 6.666f;
         [Tooltip("Carried weight up to this is free, kg")] public float freeKg = 10f;
-        [Tooltip("... each kg over it costs this much per m walked")] public float loadPerKgM = 0.15f;
-        [Tooltip("A work swing (axe, pick, shovel) costs this; no refill while the swing lasts")] public float swingCost = 12f;
+        [Tooltip("... each kg over it costs this much per m walked")] public float loadPerKgM = 0.09f;
+        [Tooltip("A work swing (axe, pick, shovel) costs this; no refill while the swing lasts")] public float swingCost = 9f;
         [Tooltip("Exhausted: work swings take this much longer (1.4 = 40% slower)")] public float exhaustedSwingTimeMul = 1.4f;
         [Tooltip("Near a fire the refill is this many times faster")] public float fireRefillMul = 2f;
         [Tooltip("... near = the fires' felt heat at the body is at least this, deg C (an 8 kW fire: about 2 m from its edge)")] public float fireRefillFromC = 5f;
