@@ -30,3 +30,4 @@ Lead's sheet sent, NOT judged yet: reports/design/machine-species/species_sheet_
 - If we hunt many of them: later they lure an aggressive mob to us, OR they have a kin species, bigger and harder hitting, hard for us to deal with.
 - Wants to explore the LOOK and BACK STORY of the mobs in three directions: (1) family friendly, not scary; (2) mechanical diesel punk; (3) a bit tragic like Elden Ring.
 - Lead's sheet v02 (reports/design/machine-species/species_sheet_v02.html): 7 survival rules, hunt answers A lure / B big kin (Lead pick B), three look+story directions (Lead pick: 3 in story, 2 in build). Art Director briefed for concept pictures of the three looks. Not judged yet.
+- Tue 15 Dec ~05:15, director on the look: "lets try explore all 3 looks and we go from there" (no pick yet). Art briefed for MOB-LOOK-2: all three taken further.
