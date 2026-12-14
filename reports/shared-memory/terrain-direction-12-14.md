@@ -53,3 +53,11 @@ Director, Mon 14 Dec 2026 ~02:30, after the Minecraft terrain study (artifact "M
 - VERDICT: "I like the 0.5 scale horizontal.. since I cant walk that fast". Horizontal only: "no height halve". He expects the same with Night1's loose snow (wants the starter weather of Night1 in this scene to judge).
 - Numbers at x0.5 (heights kept): first 500 m only 55 % under 30 deg; flat start 50 m radius, 46 % under 5 deg. Lead's open proposal: keep the home basin floor ~100 m flat, shrink only beyond (offered as an F6 variant, not decided).
 - Ruler trees at the start use Night1's distances (snags 8-28 m, stand 40-52 m).
+
+## Second walk with Night1's snow (fc16bace), Mon 14 Dec late
+- Width pick changed: "with the new speed.. I think I like 0.75 more". x0.75 horizontal, heights kept, is the default now.
+- The general climb ("keep going up") "felt very intense", more so with deeper snow; revise later, and tune walk speed on slopes later. NOTE ONLY, "lets develop more from this".
+- EXPLORATION BEATS (his design): the starter area needs a pond "and many things"; the beat comes from sight distance: at the start you see the thin trees, at the thin trees you see the big trees, there you see the next new thing, always something to walk to. Deliberate empty stretches where you think "should I push more", and those lead to something important, so important things sit further from other nodes.
+- Numbers behind it (Night1): fog ends 38 m; snags at 8/14/21/28 m; stand 40-52 m; walk 1.16 m/s; full warmth lasts about 2 min in the cold.
+- NOTE for later: find a shoe upgrade out there to walk uphill better.
+- He asked whether the moving window causes too many problems vs a fixed 5 km world; Lead asked Coder 4 whether coordinate re-centring can be dropped.
