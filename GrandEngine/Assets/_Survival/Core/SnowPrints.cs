@@ -386,7 +386,7 @@ namespace GE.Survival.Core
             foreach (var t in order)
             {
                 bool near = TileDist(t, span2) <= nearSq;
-                if (!near && sw.Elapsed.TotalMilliseconds >= BudgetMs) break;
+                if (!near && LastTiles > LastNearTiles && sw.Elapsed.TotalMilliseconds >= BudgetMs) break; // at least one far tile a frame, as before
                 BuildOne(t); dirty.Remove(t); LastTiles++; if (near) LastNearTiles++;
             }
             LastFlushMs = (float)sw.Elapsed.TotalMilliseconds;

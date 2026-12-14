@@ -89,7 +89,7 @@ namespace GE.Survival.Move.Tests
                 var pr = go.AddComponent<SnowPrints>(); pr.Bind(d, null, null, null, 5, 1.5f);
                 for (float x = 1f; x < 19f; x += 0.3f) pr.PressDisc(x, 10f, 0.44f, 0f);
                 int waiting = pr.Waiting; Assert.Greater(waiting, 4);
-                pr.BudgetMs = 0f; pr.Focus = new Vector3(18f, 0f, 10f);
+                pr.BudgetMs = 0f; pr.Focus = new Vector3(18f, 0f, 10f); pr.NearAllM = 0f; // the budget alone (GAP-2's near ring has its own test below)
                 pr.FlushBudget();
                 Assert.AreEqual(waiting - 1, pr.Waiting, "an empty budget still builds one tile a frame");
                 Assert.AreEqual(1, pr.Tiles);
