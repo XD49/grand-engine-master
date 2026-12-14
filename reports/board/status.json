@@ -15,7 +15,7 @@
     },
     {
       "dept": "art",
-      "doing": "MOB-LOOK-7 v10b done: shin +19% (0.998 m, under the waist); dead raised forearm marker + real empty socket (+90 tris, 7,176); coat back patched (render-time, flat) + dark steel pack 0.65% of frame. Next: v11 texture test (MOB-LOOK-8).",
+      "doing": "MOB-LOOK-8 v11 texture test done: one baked PBR atlas (washed grey, core only colour). Rivets/seams read at 1024 (370 px/m), gone at 128 (46 px/m); 25 m looks the same at both. Pick 1024. Next: CHAR-COAT-1 (close Body B coat back).",
       "waiting": "",
       "blocked": ""
     },
