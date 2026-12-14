@@ -61,3 +61,8 @@ Director, Mon 14 Dec 2026 ~02:30, after the Minecraft terrain study (artifact "M
 - Numbers behind it (Night1): fog ends 38 m; snags at 8/14/21/28 m; stand 40-52 m; walk 1.16 m/s; full warmth lasts about 2 min in the cold.
 - NOTE for later: find a shoe upgrade out there to walk uphill better.
 - He asked whether the moving window causes too many problems vs a fixed 5 km world; Lead asked Coder 4 whether coordinate re-centring can be dropped.
+
+## Answers Mon 14 Dec ~23:30
+- World: "we can do 5 across first.. we expand later if we reach that" (code safe to 5 km radius).
+- "ember hurt a little" (touching embers burns at a small rate; briefed to Coder 4, start 1 HP/s).
+- Starter-area top-down sketch asked for ("lets do sketch of the top down"): reports/design/starter-area/starter_area_v01.html = Lead's proposal with the 38 m sight ring and 70 m warm-bar ring, 11 numbered things (pond at 68 m, empty stretch, important thing at 128 m needing a second fire). NOT judged by him yet.
