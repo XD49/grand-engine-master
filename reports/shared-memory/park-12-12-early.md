@@ -397,4 +397,4 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## State Tue 15 Dec ~06:45 (newest; replaces the order in the 05:00 block)
 - Coder 4 order (Lead's call, confirmed): 1b (about Thu 17) -> BIOME-1 shape+water+spawn, live table, F3 (first walk about Tue 22 Dec; forest still stand-ins) -> PHYS-BENCH-1 + fire-cost prototype (2.5 d, see [[physics-limits-benchmark]]) -> PUSH-1 (+ ice case) -> trees in patches -> other first-set things -> land-shape rework.
 - Art: MOB-LOOK-2 running (three looks via Tripo models, three scenes each), board to ArtSource/Board/Mob/stoker_look_v02/; Lead checks first.
-- Open with the director: should wood he just touched stay on the fast fire step (Lead added it), or only kindling.
+- Nothing open with the director on the fire step (he agreed: touched pieces stay fast).

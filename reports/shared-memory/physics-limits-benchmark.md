@@ -21,3 +21,4 @@ Director, Tue 15 Dec 2026 ~05:45: "we have a lot of physics for the item... a lo
 - He asked whether fire can be calculated only when the fuel changes; Lead: cold wood yes (event-driven), burning wood needs steps but slower.
 - His decision: "we can update it every 1 second except kindling.. since kindling is the only fire need to be responsive.. or we lose the match and die".
 - Briefed to Coder 4 inside PHYS-BENCH-1: cold wood free until an event; burning wood steps ~1 s (live); kindling / lighting and anything the player just acted on stay fast; visuals interpolate. Measure before/after. The full rework is a separate job after the numbers.
+- Director agreed (15 Dec ~06:50): any piece the player just acted on also stays on the fast step for a few seconds, not only kindling.
