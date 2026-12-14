@@ -105,6 +105,7 @@ namespace GE.Survival.FireScene.EditorTools
             float night = DayClock.DayS(ds) + ds.turnMin * 60f + 60f, noon = DayClock.DayS(ds) * 0.5f;
             cb.Hold = true; cb.Warmth = 60f;
             float give2 = Time.realtimeSinceStartup + 20f; while (Time.realtimeSinceStartup < give2 && (!bf || bf.Log == "")) { yield return null; bf = Object.FindAnyObjectByType<ColdBodyFrost>(); }
+            if (bf) bf.tubeOn = true; // the tube is off by default since NIGHT1-TOUCH; this probe measures it
             if (!bf || !bf.Tube) { Log("STUCK no ColdBodyFrost tube"); yield break; }
             var wall = snow.WallCollider; if (!wall) { Log("STUCK no test wall"); yield break; }
             var camp = rig.CampAt; var wc = Flat(wall.transform.position); var n = Flat(wall.transform.forward).normalized; var along = Flat(wall.transform.right).normalized;
