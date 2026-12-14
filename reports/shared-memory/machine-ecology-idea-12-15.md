@@ -19,3 +19,7 @@ Verdict on LAND-RULES-2 (v02 valley map), same message:
 
 **Why:** gives the world one law (everything needs heat), fits [[exploration-and-cold-pillars]], [[enemy-ai-method]] (ecosystem + motive first), [[systemic-game]], and answers [[heat-dilemma]].
 **How to apply:** treat as direction under discussion; Lead's view given: strong, start with ONE species + tracks, each species = a heat strategy the player can read and exploit; risks = AI cost, art cost, and tracks need mobs simulated far away. Related: [[beat-rule-and-terrain-v2-12-14]], [[enemy-redo]].
+
+## Fire maker first (Tue 15 Dec ~02:30)
+Director: "agree.. the first one fire maker.. combine it with the yesterday idea that we can kill them or allow them to steal our resources.. and they have complex behaviour.. so we should design its characteristic too.. lets build on that" (the neutral heat-seeking mob that remembers, [[next-mechanic-ideas-12-14]]).
+Lead's sheet sent, NOT judged yet: reports/design/machine-species/species_sheet_v01.html. Working name Stoker: 0.9 m, firebox in chest, timid, group of 2-4 with its own small fire; hidden drives Cold / Wood hunger / Wariness / Debt; ladder Hunted - Wary - Stranger - Guest - Kin; kill = firebox prize now, sharing = slow bigger prize (Kin feeds your fire while away, brings finds); frozen one can be re-lit; four build steps; Runner, Geyser colony, Fire colossus in short. All numbers are Lead guesses.
