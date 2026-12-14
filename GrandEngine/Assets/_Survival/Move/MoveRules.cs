@@ -104,6 +104,7 @@ namespace GE.Survival.Move
                 float tob = Mathf.Exp(-s.toblerK * Mathf.Abs(g + 0.05f)) / Mathf.Exp(-s.toblerK * 0.05f);
                 speed = Mathf.Min(1f, Mathf.Pow(Mathf.Min(1f, tob), m.slopeLossMul));
                 effortMul = 1f + s.upEffortPerGrade * g;
+                if (alongDeg > s.steepFromDeg) effortMul *= 1f + s.steepEffortPerDeg * (alongDeg - s.steepFromDeg); // STAM-1: the steep rise
                 if (alongDeg >= m.refuseUpDeg) { refused = true; speed = 0f; }
                 else if (alongDeg >= s.scrambleFromDeg) { scramble = true; speed = Mathf.Min(speed, s.scrambleSpeed); effortMul *= s.scrambleEffortMul; }
             }
@@ -139,6 +140,31 @@ namespace GE.Survival.Move
             if (stamina <= 0f) exhausted = true;
             else if (exhausted && stamina >= r.recoverAt) exhausted = false;
             return stamina;
+        }
+
+        // STAM-1: one step. effort = the walk's (ground x slope, no run factor). Drains: the run by the second, effort over sustain
+        // by the metre, the load over freeKg by the metre (swings spend apart). Refills only when nothing drains and no swing is on,
+        // faster near a fire; never over top (the cold's cap)
+        public static float StaminaStep(StaminaRules r, float stamina, float top, float effort, bool moving, bool running, float metres, float kg, bool working, bool nearFire, float dt, ref bool exhausted)
+        {
+            float m = moving ? Mathf.Max(0f, metres) : 0f, drain = 0f;
+            if (running) drain += r.runDrainPerS * dt;
+            if (moving && effort > r.sustain) drain += (effort - r.sustain) * (r.drain * dt + r.drainPerMetre * m);
+            if (moving && kg > r.freeKg) drain += (kg - r.freeKg) * r.loadPerKgM * m;
+            if (drain > 0f) stamina -= drain;
+            else if (!working) stamina += (moving ? r.refillMoving : r.refillRest) * (nearFire ? r.fireRefillMul : 1f) * dt;
+            stamina = Mathf.Clamp(stamina, 0f, Mathf.Min(top, r.max));
+            if (stamina <= 0f) exhausted = true;
+            else if (exhausted && stamina >= r.recoverAt) exhausted = false;
+            return stamina;
+        }
+        // STAM-1: the top of the bar by warmth 0..100, a share of max
+        public static float TopShare(StaminaRules r, float warmth) => r.topByWarmth == null || r.topByWarmth.length == 0 ? 1f : Mathf.Clamp01(r.topByWarmth.Evaluate(warmth));
+        // STAM-1: stamina per m walking up this slope on firm ground, nothing carried
+        public static float SlopeCost(StaminaRules r, SlopeRules s, MoverSpec m, float deg)
+        {
+            Slope(s, m, deg, out _, out float e, out bool refused, out _);
+            return refused ? float.PositiveInfinity : Mathf.Max(0f, e - r.sustain) * r.drainPerMetre;
         }
     }
 }

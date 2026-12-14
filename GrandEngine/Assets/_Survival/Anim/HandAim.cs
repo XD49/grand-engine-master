@@ -14,6 +14,7 @@ namespace GE.Survival.Anim
         [System.Serializable]
         public sealed class HandAimSettings
         {
+            [Tooltip("NIGHT1-TOUCH (Lead 12-14): the right hand reaches along the aim holding the flashlight (IK). Off: the arm plays its clips and the lamp sits at the shoulder (the old lamp)")] public bool handIK = false;
             [Tooltip("The head turns this far toward the aim, deg left/right of the body")] public float headYawMax = 75f;
             [Tooltip("... and this far up / down, deg")] public float headPitchUp = 35f, headPitchDown = 55f;
             [Tooltip("Lag, s (time to cover ~63% of a change): head, arm, spine")] public float headLag = 0.07f, armLag = 0.16f, spineLag = 0.35f;
@@ -92,7 +93,7 @@ namespace GE.Survival.Anim
             // head first, the spine a little (its own, slower direction)
             var look = Vector3.Slerp(spineDir, headDir, 0.75f);
             a.SetLookAtWeight(1f, s.spineShare, 1f, 0f, 0.25f); a.SetLookAtPosition(eye + look * 6f);
-            if (!shoulder || !hand) return;
+            if (!s.handIK || !shoulder || !hand) { a.SetIKPositionWeight(AvatarIKGoal.RightHand, 0f); a.SetIKRotationWeight(AvatarIKGoal.RightHand, 0f); a.SetIKHintPositionWeight(AvatarIKHint.RightElbow, 0f); return; }
             var f = Flat(Body); var right = Vector3.Cross(Vector3.up, f);
             var sh = shoulder.position; var target = sh + armDir * (armLen * s.reach) + Vector3.down * s.handDrop;
             // the fist never inside the body: out of the body's cylinder
@@ -111,7 +112,7 @@ namespace GE.Survival.Anim
 
         void LateUpdate()
         {
-            HasLamp = false; if (!On || !HasAim || !hand) return;
+            HasLamp = false; if (!On || !HasAim || !hand || !Settings.handIK) return;
             var s = Settings; var fingers = (hand.rotation * fingerLocal).normalized;
             var at = OutOfBody(hand.position + fingers * s.lampPastWrist, s.bodyRadius + s.lampClear);
             var dir = Aim - at; dir = dir.sqrMagnitude > 0.25f ? dir.normalized : armDir;

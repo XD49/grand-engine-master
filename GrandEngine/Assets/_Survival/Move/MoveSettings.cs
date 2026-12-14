@@ -85,6 +85,7 @@ namespace GE.Survival.Move
         [Tooltip("Downhill effort share")] public float downEffort = 0.8f;
         [Tooltip("Uphill from here it is a scramble, deg")] public float scrambleFromDeg = 32f;
         public float scrambleSpeed = 0.14f, scrambleEffortMul = 1.8f;
+        [Tooltip("STAM-1: uphill steeper than this costs more on top: effort x (1 + steepEffortPerDeg x the deg over it)")] public float steepFromDeg = 30f, steepEffortPerDeg = 0.1f;
         [Tooltip("Slopes steeper than this make you slide (snow and soil), deg")] public float slideSnowDeg = 33f;
         public float slideRubbleDeg = 30f, slideRockDeg = 42f;
         [Tooltip("Bare ice slides from here, deg")] public float slideIceDeg = 9f;
@@ -106,8 +107,17 @@ namespace GE.Survival.Move
         [Tooltip("Refill per s standing still")] public float refillRest = 10f;
         [Tooltip("Refill per s while moving at or under sustain")] public float refillMoving = 4f;
         [Tooltip("Sprint effort multiplier")] public float sprintEffort = 3f;
-        [Tooltip("Empty: forced slow walk at this share of the speed, no sprint")] public float exhaustedSpeed = 0.5f;
+        [Tooltip("Empty: walk at this share of the speed, no sprint (STAM-1: 1 = a normal walk)")] public float exhaustedSpeed = 1f;
         [Tooltip("Empty until stamina is back to this")] public float recoverAt = 30f;
+        [Header("STAM-1 (director 12-14)")]
+        [Tooltip("Running costs this much a second, on top of what the ground and the slope cost by the metre (100 / 45 = a run from full on flat firm ground lasts 45 s)")] public float runDrainPerS = 2.222f;
+        [Tooltip("Carried weight up to this is free, kg")] public float freeKg = 10f;
+        [Tooltip("... each kg over it costs this much per m walked")] public float loadPerKgM = 0.04f;
+        [Tooltip("A work swing (axe, pick, shovel) costs this; no refill while the swing lasts")] public float swingCost = 3f;
+        [Tooltip("Exhausted: work swings take this much longer (1.4 = 40% slower)")] public float exhaustedSwingTimeMul = 1.4f;
+        [Tooltip("Near a fire the refill is this many times faster")] public float fireRefillMul = 2f;
+        [Tooltip("... near = the fires' felt heat at the body is at least this, deg C (an 8 kW fire: about 2 m from its edge)")] public float fireRefillFromC = 5f;
+        [Tooltip("The top of the bar as a share of max by the body's warmth 0..100 (the cold lowers it)")] public AnimationCurve topByWarmth = new AnimationCurve(new Keyframe(0f, 0.6f, 0f, 0.008f), new Keyframe(50f, 1f, 0.008f, 0f), new Keyframe(100f, 1f));
     }
 
     [Serializable]

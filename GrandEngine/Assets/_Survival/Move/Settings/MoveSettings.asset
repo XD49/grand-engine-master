@@ -75,7 +75,7 @@ MonoBehaviour:
     refillRest: 10
     refillMoving: 4
     sprintEffort: 3
-    exhaustedSpeed: 0.5
+    exhaustedSpeed: 1
     recoverAt: 30
   pack:
     passShare: 0.55

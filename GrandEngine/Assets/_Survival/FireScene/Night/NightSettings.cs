@@ -79,7 +79,7 @@ namespace GE.Survival.FireScene
         [Tooltip("The weather kind under it (its fog and flakes; the numbers below replace its wind, snowfall and air)")] public GE.Survival.Snow.WeatherKind kind = GE.Survival.Snow.WeatherKind.Snowfall;
         [Tooltip("Wind in the open, m/s")] public float windMs = 2f;
         [Tooltip("Snowfall, cm per game hour (0.2 = the snow ladder's step 1, floor snow)")] public float fallCmH = 0.2f;
-        [Tooltip("Air at its warmest (mid-afternoon), deg C")] public float dayAirC = -7.6f;
+        [Tooltip("Air at its warmest (mid-afternoon), deg C")] public float dayAirC = -4.7f;
         [Tooltip("Air at its coldest (the end of the night), deg C; between the two it follows the day clock's warmth curve")] public float nightAirC = -17.6f;
         [Tooltip("Gusts: up to this many m/s over and under the wind (0 = none)")] public float gustMs = 0f;
         [Tooltip("Gusts: about one every this many s")] public float gustPeriodS = 7f;

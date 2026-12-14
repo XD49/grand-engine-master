@@ -5,7 +5,7 @@ namespace GE.Survival.Move
 {
     // The rules on one mover (player, tall walker, box): plugged into its Walker as Rules. Reads the loose snow under the feet,
     // the ground kind, the slope along the way and the fall line; sets the speed to reach, how fast, stamina; packs the path.
-    public sealed class MoveBody : MonoBehaviour, IWalkRules
+    public sealed class MoveBody : MonoBehaviour, IWalkRules, IStamina
     {
         public MoveSettings Settings;
         public MoverSpec Spec;
@@ -27,7 +27,26 @@ namespace GE.Survival.Move
         public bool OnIce, Refused, Scramble, Sliding, Sprinting;
         public float StaminaSpent; // since the last reset (the checks)
 
-        public void ResetStamina() { Stamina = Settings ? Settings.stamina.max : 100f; Exhausted = false; StaminaSpent = 0f; }
+        public void ResetStamina() { Stamina = Settings ? Settings.stamina.max : 100f; Exhausted = false; StaminaSpent = 0f; workHold = 0f; Top = Stamina; }
+
+        // ---- STAM-1: IStamina ----
+        public float Top = 100f;          // the most it refills to now (the cold's cap)
+        public bool NearFire;             // the refill runs faster (read only)
+        float workHold, warmth = 100f;
+        float IStamina.Value => Stamina;
+        float IStamina.Max => Settings ? Settings.stamina.max : 100f;
+        float IStamina.Top => Top;
+        bool IStamina.Exhausted => Exhausted;
+        public float SlopeCost(float deg) => Settings && Spec != null ? MoveRules.SlopeCost(Settings.stamina, Settings.slope, Spec, deg) : 0f;
+        public void Swing(float seconds)
+        {
+            if (!Settings || Spec == null || !Spec.usesStamina) return;
+            float before = Stamina; Stamina = Mathf.Max(0f, Stamina - Settings.stamina.swingCost); StaminaSpent += before - Stamina;
+            if (Stamina <= 0f) Exhausted = true;
+            workHold = Mathf.Max(workHold, seconds);
+        }
+        public float SwingTimeMul => Exhausted && Settings ? Mathf.Max(1f, Settings.stamina.exhaustedSwingTimeMul) : 1f;
+        public float Warmth { set => warmth = value; }
 
         public void Step(Walker w, Vector3 wantDir, bool sprintAsked, float dt, ref WalkStep st)
         {
@@ -104,13 +123,18 @@ namespace GE.Survival.Move
             // effort: by ground and slope, scaled by how much of the way we are actually moving; standing = rest
             float speedNow = w.FlatVelocity.magnitude, nominal = Mathf.Max(0.05f, Spec.walkSpeed * share * slopeSpeed);
             bool moving = speedNow > 0.15f && !Sliding;
-            Effort = moving ? g.Effort * slopeEffort * Mathf.Clamp(speedNow / nominal, 0.3f, 1f) * (Sprinting ? Settings.stamina.sprintEffort : 1f) : 0f;
+            // STAM-1: the walk's effort pays by the metre; the run pays by the second on top (Effort keeps the x3 for the HUD and the gait)
+            float walkEffort = moving ? g.Effort * slopeEffort * Mathf.Clamp(speedNow / nominal, 0.3f, 1f) : 0f;
+            Effort = walkEffort * (Sprinting ? Settings.stamina.sprintEffort : 1f);
             if (Sliding) Effort = 0.5f;
             SpeedShare = share * slopeSpeed;
             if (Spec.usesStamina)
             {
-                float before = Stamina;
-                Stamina = MoveRules.Stamina(Settings.stamina, Stamina, Effort, moving, dt, moving ? speedNow * dt : 0f, ref Exhausted);
+                var sr = Settings.stamina; float before = Stamina;
+                Top = sr.max * MoveRules.TopShare(sr, warmth);
+                NearFire = w.Env.Fed && w.Env.HeatC >= sr.fireRefillFromC;
+                Stamina = MoveRules.StaminaStep(sr, Stamina, Top, walkEffort, moving, Sprinting && moving, speedNow * dt, kg, workHold > 0f, NearFire, dt, ref Exhausted);
+                workHold = Mathf.Max(0f, workHold - dt);
                 if (Stamina < before) StaminaSpent += before - Stamina;
             }
             w.SnowHere = Loose; w.SpeedFactor = SpeedShare; Sunk = w.SunkDepth;

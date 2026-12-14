@@ -21,6 +21,8 @@ namespace GE.Survival.FireScene
 
         void Update()
         {
+            // STAM-1: the warmth lowers the stamina bar's top
+            if (body && one && one.Move && one.Move.PlayerBody) one.Move.PlayerBody.Warmth = body.Warmth;
             InFire = false; UnderKw = 0f; BurnPerS = 0f; if (!ns || !ns.settings || !body || !rig || rig.W == null || !one || !one.Valley.Player) return;
             var at = one.Valley.Player.transform.position; var feet = new Vector2(at.x, at.z);
             foreach (var g in rig.W.Groups)
@@ -47,6 +49,15 @@ namespace GE.Survival.FireScene
             var old = GUI.color;
             if (ns.settings.healthBar) Bar(new Rect(x, y, w, t), body.Health / 100f, BurnPerS > 0f ? new Color(0.85f, 0.35f, 0.15f, 0.95f) : new Color(0.62f, 0.14f, 0.12f, 0.9f));
             if (ns.settings.warmthBar) Bar(new Rect(x, y - t * 2f, w, t), body.Warmth / 100f, new Color(0.85f, 0.6f, 0.25f, 0.9f));
+            // STAM-1: a plain temporary stamina bar; the part over the cold's top is shaded; red while exhausted
+            var sb = one && one.Move ? one.Move.PlayerBody : null;
+            if (sb && sb.Settings)
+            {
+                var r = new Rect(x, y - t * 4f, w, t); float max = Mathf.Max(1f, sb.Settings.stamina.max);
+                Bar(r, sb.Stamina / max, sb.Exhausted ? new Color(0.8f, 0.3f, 0.25f, 0.9f) : new Color(0.75f, 0.8f, 0.85f, 0.9f));
+                float top = Mathf.Clamp01(sb.Top / max);
+                if (top < 0.999f) { GUI.color = new Color(0.25f, 0.4f, 0.6f, 0.5f); GUI.DrawTexture(new Rect(r.x + r.width * top, r.y, r.width * (1f - top), r.height), white); }
+            }
             GUI.color = old;
         }
         void Bar(Rect r, float share, Color c)

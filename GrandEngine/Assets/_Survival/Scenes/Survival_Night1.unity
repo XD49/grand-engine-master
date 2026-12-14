@@ -301,7 +301,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GE.Survival.FireScene::GE.Survival.FireScene.ColdMannequin
   anim: {fileID: 11400000, guid: eeea73505740b6e4db54695e0ad884ef, type: 2}
-  body: A
+  body: 
   On: 1
   aim:
     headYawMax: 75
