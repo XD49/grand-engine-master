@@ -52,6 +52,8 @@ Lead's sheet sent, NOT judged yet: reports/design/machine-species/species_sheet_
 
 ## Director shaped it himself (Tue 15 Dec ~13:00)
 - He reshaped the traced model in Blender on the laptop (copy at D:\Game Dev\Stoker\ on PC1, outside git; Playtester (PC1) asked to push it as ArtSource/Characters/Stoker/G/stoker_G_director_v01.blend).
-- His words: his file is "a rough proportion I want"; "please use my proportion and go on detail more". HIS PROPORTION IS LOCKED: Art adds detail, never reshapes.
+- His words: his file is "a rough proportion I want"; "please use my proportion and go on detail more". (Corrected same hour: NOT a hard lock, see below.)
 - Heat core: his grille is only a wireframe mock-up; he prefers the earlier core from Art's boards ("a fan heating mechanic inside") and wants more grille designs explored. Lead's reading: the segmented-ring back-heater core as on F in stoker_look_v03 (confirm with him).
 - Working pattern that suits him: he can open the .blend on the laptop and shape it himself; reach the laptop via SendMessage "Playtester (PC1)", which has no art checkout (Unity clone only).
+
+- Correction (15 Dec ~13:30): "It is the right save. The body didn't connect with the arm yet. Connect them yourself with mechanic design or detail that fits. Follow the proportion loosely, make sure it is realistic." So his proportion is a guide; Art designs the shoulder and other joints so it could be built and could walk, and lists every departure. Lead over-read "use my proportion" as a lock.
