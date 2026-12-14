@@ -37,6 +37,8 @@ namespace GE.Survival.Terrain
         [Tooltip("Floor swells and hollows: spacing, m")] public float rollSize = 45f;
 
         [Header("Wedges round the start")]
+        [Tooltip("A plain uneven rim past the floor, the same all round, before any wedge's landform starts, m")] public float hubWidth = 50f;
+        [Tooltip("How the rim climbs, deg")] public float hubDeg = 5f;
         [Tooltip("How many wedges (4-5)")] [Range(4, 5)] public int wedges = 5;
         [Tooltip("How uneven the wedge widths are (0 even .. 1 very uneven)")] [Range(0f, 1f)] public float wedgeUneven = 0.7f;
         [Tooltip("Width of the blend between two wedges, m (wider = softer meeting)")] public float borderWidth = 220f;
@@ -58,8 +60,10 @@ namespace GE.Survival.Terrain
     public sealed class MountainFoot
     {
         [Tooltip("The open mountain foot: a broad bare slope walkable from the floor to high ground. Its usual slope, deg")] public float bodyDeg = 15f;
-        [Tooltip("Share of the slope with short steeper steps (0 none .. 1 most)")] [Range(0f, 1f)] public float stepShare = 0.35f;
-        [Tooltip("The steepest part of a step, deg (each step only a few m high)")] public float stepDeg = 30f;
+        [Tooltip("Steeper steps up the slope per 500 m")] public float stepsPer500 = 5f;
+        [Tooltip("A step's steepest, deg (keep at or under 30: snow slides from 33)")] public float stepDeg = 27f;
+        [Tooltip("A step's length up the slope, m (each varies about half either way)")] public float stepLength = 9f;
+        [Tooltip("How much of the slope's width a step spans (the rest is a way round it)")] [Range(0f, 1f)] public float stepCover = 0.65f;
         [Tooltip("The height it levels off at, m")] public float topHeight = 320f;
     }
 

@@ -128,6 +128,10 @@ namespace GE.Survival.Terrain
             float inner = Mathf.Min(d / R, 1f), bowl = s.bowlDepth * inner * inner;
             float rolls = s.rollHeight * Clamp01(Noise.Fbm(Seed + 21, x, z, 1f / Mathf.Max(1f, s.rollSize), 3) * 0.75f + 0.5f) * Smooth(0f, 0.35f * R, d);
             float beyond = Mathf.Max(0f, d - R);
+            // the hub: a plain uneven rim round the floor, the same in every direction (so no wedge border reaches the start
+            // and the land does not read as a pinwheel with the player at its centre); the wedges' landforms start past it
+            float hb = Mathf.Max(0f, s.hubWidth * (1f + 0.45f * Noise.Fbm(Seed + 23, x, z, 1f / 260f, 2)));
+            float beyondW = Mathf.Max(0f, beyond - hb), rim = Tan(s.hubDeg) * Mathf.Min(beyond, hb);
             Weights(x, z, r, w);
             float rise = 0f, rough = 0f; var lp = new LandPoint();
             // the landforms are laid out in the wedges' turned frame (a valley turns with its wedge)
@@ -135,17 +139,18 @@ namespace GE.Survival.Terrain
             for (int k = 0; k < Wedges; k++)
             {
                 if (w[k] < 1e-4f) continue;
-                rise += w[k] * Rise(k, x, z, xr, zr, beyond, R, out float rk); rough += w[k] * rk;
+                rise += w[k] * Rise(k, x, z, xr, zr, beyondW, R + hb, out float rk); rough += w[k] * rk;
                 switch (wt[k]) { case Landform.MountainFoot: lp.Foot += w[k]; break; case Landform.Cliff: lp.Cliff += w[k]; break; case Landform.WideValley: lp.Wide += w[k]; break; default: lp.Pass += w[k]; break; }
             }
+            rough = Lerp(0.3f, rough, Smooth(0f, 40f, beyondW));
             float detail = s.detailHeight * Noise.Fbm(Seed + 51, x, z, 1f / Mathf.Max(1f, s.detailSize), 4) * rough * Smooth(0f, 60f, beyond);
             // the start stays the lowest point: nothing sinks below half the bowl's own rise
-            lp.Height = Mathf.Max(bowl + rolls + rise + detail, 0.5f * bowl);
+            lp.Height = Mathf.Max(bowl + rolls + rim + rise + detail, 0.5f * bowl);
             float best = lp.Foot; lp.Id = Landform.MountainFoot;
             if (lp.Cliff > best) { best = lp.Cliff; lp.Id = Landform.Cliff; }
             if (lp.Wide > best) { best = lp.Wide; lp.Id = Landform.WideValley; }
             if (lp.Pass > best) { lp.Id = Landform.NarrowPass; }
-            if (d < R * 0.9f) lp.Id = Landform.Floor;
+            if (beyondW <= 0f) lp.Id = Landform.Floor;
             return lp;
         }
 
@@ -164,15 +169,21 @@ namespace GE.Survival.Terrain
                     float t = Tan(f.bodyDeg) * (1f + 0.3f * Noise.Fbm(Seed + 101 + k, x, z, 1f / 420f, 2));
                     // the body slope held until near the top, then levelling off (a soft cap, not an early fade)
                     float lin = t * beyond, q = lin / H, q4 = q * q * q * q, e = 1f / Mathf.Pow(1f + q4, 1.25f), h = lin / Mathf.Pow(1f + q4, 0.25f);
-                    // broad low ribs across the slope
-                    h += 4f * Noise.Fbm(Seed + 103 + k, x, z, 1f / 170f, 2) * Smooth(0f, 50f, beyond);
-                    // short steps: a few m high, their faces at about stepDeg, the ledges flatter than the slope
-                    float sm = Smooth(1f - f.stepShare - 0.06f, 1f - f.stepShare + 0.06f, Noise.Fbm(Seed + 105 + k, x, z, 1f / 120f, 2) * 0.5f + 0.5f) * Smooth(10f, 40f, beyond);
-                    if (sm > 0f)
+                    // broad low ribs across the slope (low: they must not tip the steps over 30 deg)
+                    h += 2f * Noise.Fbm(Seed + 103 + k, x, z, 1f / 170f, 2) * Smooth(0f, 50f, beyond);
+                    // steps: a few per 500 m up the slope, each a band 5-12 m long at about stepDeg, with easier ground between
+                    // (the steps' rise is taken back evenly over the rest, so the mean stays the body slope); each step spans
+                    // only part of the slope's width, so some can be walked round
+                    if (f.stepsPer500 > 0f)
                     {
-                        const float keep = 0.35f; float local = Mathf.Max(0.04f, t * e); // e = how much of the body slope is left here
-                        float sharp = Mathf.Clamp((Tan(f.stepDeg) / local - keep) / ((1f - keep) * 1.5f), 1f, 10f);
-                        h = Lerp(h, Terrace(h, 4f, sharp, keep), sm);
+                        float P = 500f / f.stepsPer500, b2 = beyond + 15f * Noise.Fbm(Seed + 107 + k, x, z, 1f / 450f, 2);
+                        int c = Mathf.FloorToInt(b2 / P); float u = b2 - c * P;
+                        float L = Mathf.Clamp(f.stepLength * (0.55f + 0.9f * Noise.Hash01(Seed, c, k, 61)), 4f, 0.5f * P);
+                        float o = P * (0.25f + 0.4f * Noise.Hash01(Seed, c, k, 63));
+                        float room = Tan(f.stepDeg) - t * e;
+                        float dh = Mathf.Max(0f, room / (1.125f / L - 1f / P));
+                        float cover = Smooth(-0.15f, 0.15f, Noise.Fbm(Seed + 109 + k + c * 7, perp, 3f, 1f / 110f, 2) + (f.stepCover - 0.5f) * 0.8f);
+                        h += cover * e * Smooth(20f, 60f, beyond) * dh * (Ramp((u - o) / L) - u / P);
                     }
                     return h;
                 }

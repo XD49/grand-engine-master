@@ -198,11 +198,11 @@ namespace GE.Survival.Terrain.EditorTools
                 var path = new List<Vector2>();
                 for (int c = footCell; c >= 0; c = footFrom[c]) path.Add(new Vector2((c % M - R0) * 4f, (c / M - R0) * 4f));
                 path.Reverse();
-                float pathLong = Steepest(gen, path, out float pathLen, out float pathTop, out float pathMean);
+                float pathLong = Steepest(gen, path, out float pathLen, out float pathTop, out float pathMean, out string pathSteps);
                 var fall = new List<Vector2>(); var fd = gen.Axis; for (float r = 0f; r <= 500f; r += 4f) fall.Add(fd * r);
-                float fallLong = Steepest(gen, fall, out _, out float fallTop, out float fallMean);
-                Log($"seed {seed}: mountain-foot way: path {pathLen:0} m, mean {pathMean:0.0} deg, steepest {pathTop:0} deg, longest stretch over 30 deg {pathLong:0.0} m; " +
-                    $"straight up its wedge 500 m: mean {fallMean:0.0} deg, steepest {fallTop:0} deg, longest over 30 deg {fallLong:0.0} m, height at 500 m {gen.Height(fd.x * 500f, fd.y * 500f):0} m");
+                float fallLong = Steepest(gen, fall, out _, out float fallTop, out float fallMean, out string fallSteps);
+                Log($"seed {seed}: mountain-foot way: path {pathLen:0} m, mean {pathMean:0.0} deg, steepest {pathTop:0} deg, longest stretch over 30 deg {pathLong:0.0} m, {pathSteps} (24 deg or more); " +
+                    $"straight up its wedge 500 m: mean {fallMean:0.0} deg, steepest {fallTop:0} deg, longest over 30 deg {fallLong:0.0} m, {fallSteps}, height at 500 m {gen.Height(fd.x * 500f, fd.y * 500f):0} m");
                 Check($"seed {seed}: the mountain-foot way has no stretch over 30 deg longer than {LongestSteep:0} m ({pathLong:0.0} m)", pathLong <= LongestSteep);
             }
 
@@ -320,20 +320,25 @@ namespace GE.Survival.Terrain.EditorTools
         const float LongestSteep = 15f;
         static float Yaw(Vector2 d) => (Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg + 360f) % 360f;
         // walks a polyline at 1 m: the longest unbroken stretch steeper than 30 deg (along the line), its length, its steepest, its mean
-        static float Steepest(TerrainGen gen, List<Vector2> line, out float length, out float top, out float mean)
+        static float Steepest(TerrainGen gen, List<Vector2> line, out float length, out float top, out float mean) => Steepest(gen, line, out length, out top, out mean, out _);
+        // also: the steps, unbroken stretches of 24 deg or more at least 4 m long ("n of a to b m")
+        static float Steepest(TerrainGen gen, List<Vector2> line, out float length, out float top, out float mean, out string steps)
         {
-            float run = 0f, longest = 0f, sum = 0f; length = 0f; top = 0f; int n = 0;
+            float run = 0f, longest = 0f, sum = 0f, srun = 0f; length = 0f; top = 0f; int n = 0; var sl = new List<float>();
             for (int k = 1; k < line.Count; k++)
             {
-                var a = line[k - 1]; var b = line[k]; float seg = Vector2.Distance(a, b); int steps = Mathf.Max(1, Mathf.CeilToInt(seg));
-                for (int q = 0; q < steps; q++)
+                var a = line[k - 1]; var b = line[k]; float seg = Vector2.Distance(a, b); int nsteps = Mathf.Max(1, Mathf.CeilToInt(seg));
+                for (int q = 0; q < nsteps; q++)
                 {
-                    var p0 = Vector2.Lerp(a, b, q / (float)steps); var p1 = Vector2.Lerp(a, b, (q + 1) / (float)steps); float dl = seg / steps;
+                    var p0 = Vector2.Lerp(a, b, q / (float)nsteps); var p1 = Vector2.Lerp(a, b, (q + 1) / (float)nsteps); float dl = seg / nsteps;
                     float deg = Mathf.Atan2(Mathf.Abs(gen.Height(p1.x, p1.y) - gen.Height(p0.x, p0.y)), dl) * Mathf.Rad2Deg;
                     top = Mathf.Max(top, deg); sum += deg; n++; length += dl;
                     if (deg > 30f) { run += dl; longest = Mathf.Max(longest, run); } else run = 0f;
+                    if (deg >= 24f) srun += dl; else { if (srun >= 4f) sl.Add(srun); srun = 0f; }
                 }
             }
+            if (srun >= 4f) sl.Add(srun);
+            steps = sl.Count == 0 ? "no steps" : $"{sl.Count} steps of {sl.Min():0}-{sl.Max():0} m";
             mean = sum / Mathf.Max(1, n); return longest;
         }
 
