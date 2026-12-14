@@ -9,11 +9,14 @@ namespace GE.Survival.FireScene
     // its own wood and burn rates; at the thaw every hot segment is moved on to "now" in one closed step of the model's own rule:
     //   flaming: the root of the wood falls evenly, d(sqrt kg)/dt = -sqrt(kg0) / life * burnSpeed * rate, down to emberShare of kg0;
     //   embers: the glowing share burns away, dkg/dt = -min(kg, emberShare * kg0) / emberLife * burnSpeed * rate (exponential once
-    //   under it) until 2 % of kg0 is left: ash.
+    //   under it) until 2 % of kg0 is left: ash; their heat follows the model's own warming and cooling (wind as now, alone), and
+    //   under 0.3 they go out: cold charred wood (the model's rule).
+    // The fire dies when its last segment is ash or cooled out.
     // Past DiesAt the fire is out (its pieces ash or charred, as the model leaves them); before it, it resumes with the wood and kW
     // it would have now. The rates are those at the freeze (the wind it had then; embers away from the wind: rate 1).
     // Left out while away: the snow that falls on it, the wind changing, wetness and drying, the pile's own feed (a piece that would
-    // drop to embers early because its neighbours went out flames on to its ember share), cooling of embers (their heat is kept), new
+    // drop to embers early because its neighbours went out flames on to its ember share; embers in a pile warm each other, here each
+    // cools alone, so a glowing pile dies a little early), embers flaring up again, new
     // pieces catching (a fire never spreads while away) and thrown embers.
     public sealed partial class WoodFireRig
     {
@@ -25,29 +28,53 @@ namespace GE.Survival.FireScene
         // seconds (game) this hot segment has left, by the model's rule with its rates now; 0 if it is not hot
         public double SegLeftS(in WoodSeg g, float cm)
         {
-            var s = W.Set; float life = W.LifeS(cm), eLife = Mathf.Max(1f, life * s.emberLifeShare), bs = Mathf.Max(1e-4f, s.burnSpeed);
-            float k0 = Mathf.Max(1e-6f, g.Kg0), eKg = s.emberShare * k0, end = 0.02f * k0, kg = g.Kg, re;
-            double t = 0;
+            var s = W.Set; float life = W.LifeS(cm), bs = Mathf.Max(1e-4f, s.burnSpeed), k0 = Mathf.Max(1e-6f, g.Kg0), eKg = s.emberShare * k0, kg = g.Kg;
             if (g.S == SegState.Burning)
             {
-                float k = Mathf.Sqrt(k0) / life * bs * Mathf.Max(1e-3f, g.Rate);
+                float k = Mathf.Sqrt(k0) / life * bs * Mathf.Max(1e-3f, g.Rate); double t = 0;
                 if (kg > eKg) { t += (Mathf.Sqrt(kg) - Mathf.Sqrt(eKg)) / k; kg = eKg; }
-                re = 1f;
+                return t + EmberLeft(kg, k0, 1f, 1f, cm, g.Wet, out _);
             }
-            else if (g.S == SegState.Ember) re = Mathf.Max(1e-3f, g.Rate);
-            else return 0;
-            double lin = eKg / eLife * bs * re;
-            if (kg > eKg) { t += (kg - eKg) / lin; kg = eKg; }
-            if (kg > end) t += Math.Log(kg / end) * eLife / (bs * re);
-            return t;
+            if (g.S == SegState.Ember) return EmberLeft(kg, k0, g.Heat, Mathf.Max(1e-3f, g.Rate), cm, g.Wet, out _);
+            return 0;
         }
 
-        // the segment moved on by dt game seconds (closed form; flames -> embers -> ash)
+        // embers: the wood burns away (linear above the glowing share, then exponential) while the heat follows the model's
+        // dHeat/dt = (selfShare * kW(Heat) - cool * Heat) / cap with no fire round it (the pile's own warmth and the snow left out):
+        // ln Heat is concave in time, so its crossing of 0.3 (the model's "out": cold charred wood) is found by bisection. Returns the
+        // game seconds to whichever comes first (ash: true) and the ln Heat curve for Advance
+        double EmberLeft(float kg, float k0, float h0, float re, float cm, float wet, out bool ash)
+        {
+            var e = Ember(kg, k0, h0, re, cm, wet); ash = true;
+            if (h0 < 0.3f) { ash = false; return 0; }
+            if (e.LnH(e.tAsh) > LnOut) return e.tAsh;
+            double lo = 0, hi = e.tAsh; for (int i = 0; i < 50; i++) { double m = 0.5 * (lo + hi); if (e.LnH(m) <= LnOut) hi = m; else lo = m; }
+            ash = false; return hi;
+        }
+        static readonly double LnOut = Math.Log(0.3);
+        struct EmberCurve
+        {
+            public double tLin, tAsh, tau, lin, a, c, lnH0; public float kgE, eKg;
+            public double LnH(double t) => t <= tLin ? lnH0 + (a * eKg - c) * t : lnH0 + (a * eKg - c) * tLin + a * kgE * tau * (1 - Math.Exp(-(t - tLin) / tau)) - c * (t - tLin);
+            public float KgAt(double t, float kg) => t <= tLin ? (float)(kg - t * lin) : (float)(kgE * Math.Exp(-(t - tLin) / tau));
+        }
+        EmberCurve Ember(float kg, float k0, float h0, float re, float cm, float wet)
+        {
+            var s = W.Set; float life = W.LifeS(cm), eLife = Mathf.Max(1f, life * s.emberLifeShare), bs = Mathf.Max(1e-4f, s.burnSpeed);
+            float eKg = s.emberShare * k0, end = 0.02f * k0;
+            float cap = s.catchKjPerCm * Mathf.Min(cm, s.catchCapCm) * (1f + s.wetSlow * Mathf.Max(0f, wet));
+            float cool = s.coolKw * (1f + s.windCool * Mathf.Min(W.WindNow, s.windCoolMaxMs)) * Mathf.Pow(Mathf.Min(cm, s.catchCapCm), 0.6f);
+            var e = new EmberCurve { eKg = eKg, tau = eLife / (bs * re), lin = eKg / eLife * bs * re, a = s.selfShare * s.kjPerKg / eLife * re / Mathf.Max(1e-4f, cap), c = cool / Mathf.Max(1e-4f, cap), lnH0 = Math.Log(Mathf.Max(1e-4f, h0)) };
+            e.tLin = kg > eKg ? (kg - eKg) / e.lin : 0; e.kgE = Mathf.Min(kg, eKg);
+            e.tAsh = e.tLin + (e.kgE > end ? Math.Log(e.kgE / end) * e.tau : 0);
+            return e;
+        }
+
+        // the segment moved on by dt game seconds (closed form; flames -> embers -> ash, or cooled out: cold charred wood)
         public void Advance(ref WoodSeg g, float cm, double dt)
         {
             if (dt <= 0 || (g.S != SegState.Burning && g.S != SegState.Ember)) return;
-            var s = W.Set; float life = W.LifeS(cm), eLife = Mathf.Max(1f, life * s.emberLifeShare), bs = Mathf.Max(1e-4f, s.burnSpeed);
-            float k0 = Mathf.Max(1e-6f, g.Kg0), eKg = s.emberShare * k0, end = 0.02f * k0;
+            var s = W.Set; float life = W.LifeS(cm), bs = Mathf.Max(1e-4f, s.burnSpeed), k0 = Mathf.Max(1e-6f, g.Kg0), eKg = s.emberShare * k0;
             if (g.S == SegState.Burning)
             {
                 float k = Mathf.Sqrt(k0) / life * bs * Mathf.Max(1e-3f, g.Rate), was = g.Kg;
@@ -56,15 +83,15 @@ namespace GE.Survival.FireScene
                 dt -= tb; g.Kg = Mathf.Min(g.Kg, eKg); if (was > 0f) g.Water *= g.Kg / was;
                 g.S = SegState.Ember; g.Heat = 1f; g.Rate = 1f;
             }
-            float re = Mathf.Max(1e-3f, g.Rate); double lin = eKg / eLife * bs * re;
-            if (g.Kg > eKg)
+            float re = Mathf.Max(1e-3f, g.Rate); var e = Ember(g.Kg, k0, g.Heat, re, cm, g.Wet);
+            double left = EmberLeft(g.Kg, k0, g.Heat, re, cm, g.Wet, out bool ash);
+            if (dt >= left)
             {
-                double tl = (g.Kg - eKg) / lin;
-                if (dt < tl) { g.Kg -= (float)(dt * lin); return; }
-                dt -= tl; g.Kg = eKg;
+                if (ash) { g.S = SegState.Ash; g.Kg = 0f; g.Kw = 0f; g.Heat = 0f; }
+                else { g.Kg = e.KgAt(left, g.Kg); g.S = SegState.Cold; g.Heat = 0f; g.Kw = 0f; g.Charred = true; }
+                return;
             }
-            g.Kg = (float)(g.Kg * Math.Exp(-dt * bs * re / eLife));
-            if (g.Kg <= end) { g.S = SegState.Ash; g.Kg = 0f; g.Kw = 0f; g.Heat = 0f; }
+            g.Heat = Mathf.Min(2f, (float)Math.Exp(e.LnH(dt))); g.Kg = e.KgAt(dt, g.Kg);
         }
 
         // the kW the model gives a segment at its state and rates (as in its step 1)
@@ -105,7 +132,7 @@ namespace GE.Survival.FireScene
         public float HotKgAt(FrozenPage f, double t)
         {
             float kg = 0f;
-            foreach (var p in f.Pieces) for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; if (g.S != SegState.Burning && g.S != SegState.Ember) continue; Advance(ref g, p.Cm, t - f.FrozenAt); if (g.S != SegState.Ash) kg += g.Kg; }
+            foreach (var p in f.Pieces) for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; if (g.S != SegState.Burning && g.S != SegState.Ember) continue; Advance(ref g, p.Cm, t - f.FrozenAt); if (g.S == SegState.Burning || g.S == SegState.Ember) kg += g.Kg; }
             return kg;
         }
 

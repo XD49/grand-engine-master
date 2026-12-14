@@ -178,7 +178,8 @@ namespace GE.Survival.Fire
         public void SeenId(int id) { if (id > nextId) nextId = id; }
         // FIRE step 4: the snow grid under the fire (null: no snow cover, as before)
         public readonly FirePits Pits = new FirePits();
-        public IWoodSnow Snow; public float MeltedKg, Shelter; float snowAcc, lastWindMs; float[] pw = new float[64];
+        public IWoodSnow Snow; public float MeltedKg, Shelter; float snowAcc, lastWindMs; public float WindNow => lastWindMs; // FIRE-AWAY-1
+        float[] pw = new float[64];
         // DRY-1: roofs (the placeholder board): wood inside one of these boxes, below its top, is under a roof
         public readonly List<Bounds> Roofs = new List<Bounds>();
         public bool RoofedAt(Vector3 at) { foreach (var b in Roofs) if (at.x >= b.min.x && at.x <= b.max.x && at.z >= b.min.z && at.z <= b.max.z && at.y <= b.max.y) return true; return false; }

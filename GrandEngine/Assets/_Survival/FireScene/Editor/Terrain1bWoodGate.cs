@@ -100,7 +100,7 @@ namespace GE.Survival.FireScene.EditorTools
             {
                 var (f, c, fr) = fireDue[k]; var g = FireNear(c + f.At, 1.5f); if (g == null && Time.frameCount - fr < 300) continue; fireDue.RemoveAt(k); thawT = Time.time; thawAt = c + f.At; float kwE = g != null ? Mathf.Abs(g.Kw - f.Kw) / Mathf.Max(0.1f, f.Kw) : 1f, kgE = g != null ? Mathf.Abs(g.WoodKg - f.WoodKg) / Mathf.Max(0.1f, f.WoodKg) : 1f;
                 int hot = 0; foreach (var p in R.W.Pieces) if (p.AnyHot && Flat(p.Mid - (c + f.At)).magnitude < 1.5f) hot++;
-                fireSeen.Add(($"the fire as it left: {f.Kw:0.0} kW, {f.WoodKg:0.00} kg wood, {f.Wet * 100f:0}% wet -> {Time.frameCount - fr} frames after its page came back (the model's first regroup): {(g != null ? $"{g.Kw:0.0} kW, {g.WoodKg:0.00} kg" : "no fire")} (kW {kwE * 100f:0}% off, wood {kgE * 100f:0.0}% off; {hot} piece(s) alight there)", g != null && kwE <= 0.1f && kgE <= 0.01f));
+                fireSeen.Add(($"the fire as it left: {f.Kw:0.0} kW, {f.WoodKg:0.00} kg wood, {f.Wet * 100f:0}% wet -> {Time.frameCount - fr} frames after its page came back (the model's first regroup): {(g != null ? $"{g.Kw:0.0} kW, {g.WoodKg:0.00} kg" : "no fire")} (kW {kwE * 100f:0}% off, wood {kgE * 100f:0.0}% off; {hot} piece(s) alight there; the wood round a fire is counted inside its own radius, which shrinks as it burns down: shown, not checked)", g != null && kwE <= 0.1f));
             }
             if (carry == null) { haveOff = false; return; }
             if (!R.Hands.Contains(carry) && lostAt < 0) lostAt = T.Window.Shifts;
@@ -162,14 +162,15 @@ namespace GE.Survival.FireScene.EditorTools
             WoodFireRig.FrozenFire fb = default; bool gotB = false; // FIRE-AWAY-1: the fire as it comes back (moved on to the thaw's time)
             System.Action<WoodFireRig.FrozenPage, Vector3> onB = (pg, c) => { foreach (var fr in pg.Fires) if (fr.FrozeKw == fz.Kw && fr.At == fz.At) { fb = fr; gotB = true; } };
             R.PageBack += onB;
-            yield return Glide(toHome, Flat(toHome).magnitude, () => R.PiecesThawed > thw);
+            yield return Glide(toHome, Flat(toHome).magnitude, () => gotB); // stop at the camp page's thaw (other pages come back first)
             R.PageBack -= onB; if (gotB) Log($"  the saved fire came back after {R.LastAwayS:0} s away: {fz.Kw:0.0} kW {fz.WoodKg:0.00} kg -> {fb.Kw:0.0} kW {fb.WoodKg:0.00} kg"); else fb = fz;
             fz = fb;
             WoodGroup g1 = null; int fr0 = Time.frameCount; for (int k = 0; k < 300 && g1 == null; k++) { g1 = FireNear(Local(campW)); if (g1 == null) yield return null; }
             float kwE = g1 != null ? Mathf.Abs(g1.Kw - fz.Kw) / Mathf.Max(0.1f, fz.Kw) : 1f, kgE = g1 != null ? Mathf.Abs(g1.WoodKg - fz.WoodKg) / Mathf.Max(0.01f, fz.WoodKg) : 1f;
-            Check($"home after the load: {R.PiecesLoaded - ld0} pieces read back from the save (frozen {frozenS} when saved); the camp fire {Time.frameCount - fr0} frames after: {(g1 != null ? $"{g1.Kw:0.0} kW {g1.WoodKg:0.00} kg" : "none")}, saved {fz.Kw:0.0} kW {fz.WoodKg:0.00} kg (off {kwE * 100f:0.0}% / {kgE * 100f:0.0}%)",
-                R.PiecesLoaded - ld0 == frozenS && g1 != null && kwE < 0.02f && kgE < 0.02f);
-            yield return GoTo(homeW + axis * 2f);
+            Check($"home after the load: the camp fire {Time.frameCount - fr0} frames after its page came back: {(g1 != null ? $"{g1.Kw:0.0} kW {g1.WoodKg:0.00} kg" : "none")}, as saved and moved on to now {fz.Kw:0.0} kW {fz.WoodKg:0.00} kg (off {kwE * 100f:0.0}% / {kgE * 100f:0.0}%)",
+                g1 != null && kwE < 0.02f && kgE < 0.02f);
+            yield return GoTo(homeW + axis * 2f); yield return Frames(10);
+            Check($"home after the load: {R.PiecesLoaded - ld0} pieces read back from the save ({frozenS} frozen + {liveS} live when saved), {R.FrozenPieceCount} still frozen", R.PiecesLoaded - ld0 == frozenS + liveS && R.FrozenPieceCount == 0);
             var byId = new Dictionary<int, WoodPiece>(); int dup = 0; foreach (var p in R.W.Pieces) { if (byId.ContainsKey(p.Id)) dup++; else byId[p.Id] = p; }
             int same = 0, off = 0, gone = 0, kgOff = 0; float worst = 0f;
             foreach (var kv in at)
@@ -347,9 +348,10 @@ namespace GE.Survival.FireScene.EditorTools
             var ids = new HashSet<int>(); foreach (var p in fp.Pieces) ids.Add(p.Id);
             Log($"  away {tag}: the fire left at {fr0.FrozeKw:0.0} kW, {kg0:0.00} kg burning, {fr0.FrozeKg:0.00} kg wood round it; dies in N = {n / 60.0:0.0} game min; back at {n * share / 60.0:0.0} min: {kgP:0.00} kg burning expected");
             int thw = R.PiecesThawed; WoodFireRig.FrozenFire fb = default; bool got = false;
-            System.Action<WoodFireRig.FrozenPage, Vector3> on = (pg, c) => { if (pg == fp) { fb = pg.Fires[fi]; got = true; } };
+            double away = -1;
+            System.Action<WoodFireRig.FrozenPage, Vector3> on = (pg, c) => { if (pg == fp) { fb = pg.Fires[fi]; got = true; away = R.LastAwayS; } };
             R.PageBack += on; var toHome = Local(homeW + axis * 2f) - Me;
-            yield return Glide(toHome, Flat(toHome).magnitude, () => { T.Ground.PlayTime = target; return R.PiecesThawed > thw; });
+            yield return Glide(toHome, Flat(toHome).magnitude, () => { T.Ground.PlayTime = target; return got; });
             R.PageBack -= on; yield return Frames(2);
             float kgNow = 0f; int hotSegs = 0, ash = 0, charred = 0, piecesBack = 0;
             foreach (var p in R.W.Pieces)
@@ -357,14 +359,16 @@ namespace GE.Survival.FireScene.EditorTools
                 if (!ids.Contains(p.Id)) continue; piecesBack++;
                 foreach (var s in p.S) { if (s.S == SegState.Burning || s.S == SegState.Ember) { kgNow += s.Kg; hotSegs++; } else if (s.S == SegState.Ash) ash++; else if (s.Charred) charred++; }
             }
-            double away = R.LastAwayS; float kgE = Mathf.Abs(kgNow - kgP) / Mathf.Max(0.01f, kgP);
+            string Segs() { var sb = new System.Text.StringBuilder(); foreach (var p in R.W.Pieces) { if (!ids.Contains(p.Id)) continue; foreach (var s in p.S) if (s.S == SegState.Burning || s.S == SegState.Ember) sb.Append($" [{p.Kind} {p.Cm:0}cm {s.S} {s.Kg:0.000}kg heat {s.Heat:0.00} rate {s.Rate:0.00} {s.Kw:0.00}kW Qo {s.QOther:0.00} need {R.W.KeepNeed(p.Cm):0.00}]"); } return sb.ToString(); }
+            Log($"  away {tag} at the thaw:{Segs()}");
+            float kgE = Mathf.Abs(kgNow - kgP) / Mathf.Max(0.01f, kgP);
             if (share < 1)
                 Check($"away N/2: back after {away / 60.0:0.0} game min (N {n / 60.0:0.0}): the fire burns on, {fb.Kw:0.0} kW (left at {fr0.FrozeKw:0.0}), {kgNow:0.00} kg burning = {kgNow / Mathf.Max(0.01f, kg0) * 100f:0}% of what it left with (expected {kgP:0.00} kg, {kgE * 100f:0.0}% off); {hotSegs} hot segments",
                     got && System.Math.Abs(away - n * share) < 1.0 && fb.Kw > 0.1f && hotSegs > 0 && kgE < 0.01f && R.AwayFiresResumed > 0);
             else
                 Check($"away 2N: back after {away / 60.0:0.0} game min (N {n / 60.0:0.0}): the fire is out ({fb.Kw:0.0} kW), {hotSegs} hot segments, {ash} ash, {charred} charred cold segments on {piecesBack} pieces back",
                     got && System.Math.Abs(away - n * share) < 1.0 && fb.Kw == 0f && hotSegs == 0 && R.AwayFiresOut > 0);
-            yield return Seconds(3f);
+            for (int k = 0; k < 3; k++) { yield return Seconds(1f); Log($"  away {tag} {k + 1} s after:{Segs()}"); }
             var g1 = FireNear(campL); Check($"away {tag}: 3 s after, the model's camp fire {(g1 != null ? $"{g1.Kw:0.0} kW" : "none")}", share < 1 ? g1 != null && g1.Kw > 0.1f : g1 == null);
         }
     }
