@@ -27,12 +27,12 @@ namespace GE.Survival.Move
         public bool OnIce, Refused, Scramble, Sliding, Sprinting;
         public float StaminaSpent; // since the last reset (the checks)
 
-        public void ResetStamina() { Stamina = Settings ? Settings.stamina.max : 100f; Exhausted = false; StaminaSpent = 0f; workHold = 0f; Top = Stamina; }
+        public void ResetStamina() { Stamina = Settings ? Settings.stamina.max : 100f; Exhausted = false; StaminaSpent = 0f; workHold = 0f; refillWait = 0f; Top = Stamina; }
 
         // ---- STAM-1: IStamina ----
         public float Top = 100f;          // the most it refills to now (the cold's cap)
         public bool NearFire;             // the refill runs faster (read only)
-        float workHold, warmth = 100f;
+        float workHold, warmth = 100f, refillWait; // STAM-2: the refill delay left
         float IStamina.Value => Stamina;
         float IStamina.Max => Settings ? Settings.stamina.max : 100f;
         float IStamina.Top => Top;
@@ -43,7 +43,7 @@ namespace GE.Survival.Move
             if (!Settings || Spec == null || !Spec.usesStamina) return;
             float before = Stamina; Stamina = Mathf.Max(0f, Stamina - Settings.stamina.swingCost); StaminaSpent += before - Stamina;
             if (Stamina <= 0f) Exhausted = true;
-            workHold = Mathf.Max(workHold, seconds);
+            workHold = Mathf.Max(workHold, seconds); refillWait = Settings.stamina.refillDelayS; // STAM-2: the delay runs from the swing's end (workHold keeps it set)
         }
         public float SwingTimeMul => Exhausted && Settings ? Mathf.Max(1f, Settings.stamina.exhaustedSwingTimeMul) : 1f;
         public float Warmth { set => warmth = value; }
@@ -133,7 +133,7 @@ namespace GE.Survival.Move
                 var sr = Settings.stamina; float before = Stamina;
                 Top = sr.max * MoveRules.TopShare(sr, warmth);
                 NearFire = w.Env.Fed && w.Env.HeatC >= sr.fireRefillFromC;
-                Stamina = MoveRules.StaminaStep(sr, Stamina, Top, walkEffort, moving, Sprinting && moving, speedNow * dt, kg, workHold > 0f, NearFire, dt, ref Exhausted);
+                Stamina = MoveRules.StaminaStep(sr, Stamina, Top, walkEffort, moving, Sprinting && moving, speedNow * dt, kg, workHold > 0f, NearFire, dt, ref Exhausted, ref refillWait);
                 workHold = Mathf.Max(0f, workHold - dt);
                 if (Stamina < before) StaminaSpent += before - Stamina;
             }

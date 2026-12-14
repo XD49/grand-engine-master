@@ -17,14 +17,14 @@ namespace GE.Survival.Move.Tests
         // walk (or run) a way of this length; degAt(x) = the slope along it at x m. restWhenEmpty: emptied, stand until full again
         static Trip Go(MoveSettings s, System.Func<float, float> degAt, float length, bool run, float kg, bool restWhenEmpty, float limitS = 3600f)
         {
-            var r = s.stamina; var p = s.player; float st = r.max, x = 0f, top = r.max; bool ex = false, resting = false; const float dt = 0.02f;
+            var r = s.stamina; var p = s.player; float st = r.max, x = 0f, top = r.max, wait = 0f; bool ex = false, resting = false; const float dt = 0.02f;
             var trip = new Trip { Lowest = st };
             while (x < length && trip.Time < limitS)
             {
                 trip.Time += dt;
                 if (resting)
                 {
-                    trip.Rested += dt; st = MoveRules.StaminaStep(r, st, top, 0f, false, false, 0f, kg, false, false, dt, ref ex);
+                    trip.Rested += dt; st = MoveRules.StaminaStep(r, st, top, 0f, false, false, 0f, kg, false, false, dt, ref ex, ref wait);
                     if (st >= top - 0.01f) resting = false; continue;
                 }
                 MoveRules.Slope(s.slope, p, degAt(x), out float slopeSpeed, out float slopeEffort, out bool refused, out bool scramble);
@@ -33,7 +33,7 @@ namespace GE.Survival.Move.Tests
                 bool running = run && p.canSprint && !ex && !scramble && kg <= s.windLoad.noRunKg;
                 float speed = (running ? p.sprintSpeed : p.walkSpeed) * share * slopeSpeed * (ex ? r.exhaustedSpeed : 1f);
                 float before = st;
-                st = MoveRules.StaminaStep(r, st, top, slopeEffort, true, running, speed * dt, kg, false, false, dt, ref ex);
+                st = MoveRules.StaminaStep(r, st, top, slopeEffort, true, running, speed * dt, kg, false, false, dt, ref ex, ref wait);
                 if (st < before) trip.Spent += before - st;
                 trip.Lowest = Mathf.Min(trip.Lowest, st); if (ex) trip.EverEmpty = true;
                 x += speed * dt;
@@ -50,11 +50,51 @@ namespace GE.Survival.Move.Tests
             Assert.IsTrue(t.Done); Assert.AreEqual(0f, t.Spent, 1e-4f);
         }
 
-        [Test] public void ARunFromFullEmptiesInAbout45s()
+        [Test] public void ARunFromFullEmptiesAtRunDrainPerS()
         {
-            var s = S(); var t = Go(s, _ => 0f, 10000f, true, 0f, false);
-            Debug.Log($"STAM1 run to empty on flat firm ground: {t.Time:0.0} s, {t.Time * s.player.sprintSpeed:0} m at {s.player.sprintSpeed} m/s");
-            Assert.IsTrue(t.EverEmpty); Assert.AreEqual(45f, t.Time, 4.5f);
+            var s = S(); var t = Go(s, _ => 0f, 10000f, true, 0f, false); float want = s.stamina.max / s.stamina.runDrainPerS;
+            Debug.Log($"STAM1 run to empty on flat firm ground: {t.Time:0.0} s (max / runDrainPerS = {want:0.0}), {t.Time * s.player.sprintSpeed:0} m at {s.player.sprintSpeed} m/s");
+            Assert.IsTrue(t.EverEmpty); Assert.AreEqual(want, t.Time, want * 0.1f);
+        }
+
+        // STAM-2 (director 12-14): no refill for refillDelayS after any use; then the (halved) refill. From empty, standing and walking
+        static float RefillFromEmpty(StaminaRules r, bool moving, bool nearFire, out float firstRefillAt)
+        {
+            float st = 0f, wait = r.refillDelayS, t = 0f; bool ex = true; const float dt = 0.02f; firstRefillAt = -1f;
+            while (st < r.max - 0.01f && t < 600f) { t += dt; float b = st; st = MoveRules.StaminaStep(r, st, r.max, 0f, moving, false, moving ? 1.3f * dt : 0f, 0f, false, nearFire, dt, ref ex, ref wait); if (st > b && firstRefillAt < 0f) firstRefillAt = t; }
+            return t;
+        }
+        [Test] public void TheRefillWaitsAfterUseThenRunsAtHalf()
+        {
+            var s = S(); var r = s.stamina; const float dt = 0.02f;
+            Assert.AreEqual(2f, r.refillDelayS, 1e-4f); Assert.AreEqual(5f, r.refillRest, 1e-4f); Assert.AreEqual(2f, r.refillMoving, 1e-4f);
+            // a run stops: nothing for 2 s, then the refill
+            float st = 50f, wait = 0f; bool ex = false;
+            st = MoveRules.StaminaStep(r, st, 100f, 1f, true, true, 5f * dt, 0f, false, false, dt, ref ex, ref wait); float afterRun = st;
+            float t = 0f; while (t < r.refillDelayS - 0.05f) { st = MoveRules.StaminaStep(r, st, 100f, 0f, false, false, 0f, 0f, false, false, dt, ref ex, ref wait); t += dt; }
+            Assert.AreEqual(afterRun, st, 1e-5f, "no refill in the 2 s after a run");
+            for (int k = 0; k < 10; k++) st = MoveRules.StaminaStep(r, st, 100f, 0f, false, false, 0f, 0f, false, false, dt, ref ex, ref wait);
+            Assert.Greater(st, afterRun, "the refill starts after the delay");
+            // a swing (working while it lasts): the delay runs from its end; a fire does not skip it
+            wait = 0f; st = 50f; for (int k = 0; k < 50; k++) st = MoveRules.StaminaStep(r, st, 100f, 0f, false, false, 0f, 0f, true, true, dt, ref ex, ref wait);
+            t = 0f; while (t < r.refillDelayS - 0.05f) { st = MoveRules.StaminaStep(r, st, 100f, 0f, false, false, 0f, 0f, false, true, dt, ref ex, ref wait); t += dt; }
+            Assert.AreEqual(50f, st, 1e-5f, "no refill in the 2 s after a swing, even at a fire");
+            for (int k = 0; k < 10; k++) st = MoveRules.StaminaStep(r, st, 100f, 0f, false, false, 0f, 0f, false, true, dt, ref ex, ref wait);
+            Assert.Greater(st, 50f, "then it refills");
+            // a second use restarts the delay
+            wait = 0f; st = 50f; MoveRules.StaminaStep(r, st, 100f, 1f, true, true, 5f * dt, 0f, false, false, dt, ref ex, ref wait);
+            for (int k = 0; k < 50; k++) st = MoveRules.StaminaStep(r, st, 100f, 0f, false, false, 0f, 0f, false, false, dt, ref ex, ref wait); // 1 s rested
+            st = MoveRules.StaminaStep(r, st, 100f, 1f, true, true, 5f * dt, 0f, false, false, dt, ref ex, ref wait); float second = st;
+            t = 0f; while (t < r.refillDelayS - 0.05f) { st = MoveRules.StaminaStep(r, st, 100f, 0f, false, false, 0f, 0f, false, false, dt, ref ex, ref wait); t += dt; }
+            Assert.AreEqual(second, st, 1e-5f, "a second run restarts the full delay");
+            // MoveBody: a swing sets the delay too
+            var go = new GameObject("stam2");
+            try { var b = go.AddComponent<MoveBody>(); b.Settings = s; b.Spec = s.player; b.ResetStamina(); ((IStamina)b).Swing(1f); Assert.Less(b.Stamina, r.max); }
+            finally { Object.DestroyImmediate(go); }
+            float standS = RefillFromEmpty(r, false, false, out float s0), walkS = RefillFromEmpty(r, true, false, out float w0), fireS = RefillFromEmpty(r, false, true, out _);
+            Debug.Log($"STAM2 refill from empty to full: standing {standS:0.0} s (first refill at {s0:0.00} s), walking {walkS:0.0} s (first at {w0:0.00} s), standing at a fire {fireS:0.0} s");
+            Assert.AreEqual(r.refillDelayS + r.max / r.refillRest, standS, 0.1f); Assert.AreEqual(r.refillDelayS + r.max / r.refillMoving, walkS, 0.1f);
+            Assert.AreEqual(r.refillDelayS, s0, 0.05f);
         }
 
         [Test] public void A30DegStretchOf15mIsPassableFromFull()

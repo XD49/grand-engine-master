@@ -146,13 +146,18 @@ namespace GE.Survival.Move
         // by the metre, the load over freeKg by the metre (swings spend apart). Refills only when nothing drains and no swing is on,
         // faster near a fire; never over top (the cold's cap)
         public static float StaminaStep(StaminaRules r, float stamina, float top, float effort, bool moving, bool running, float metres, float kg, bool working, bool nearFire, float dt, ref bool exhausted)
+        { float wait = 0f; return StaminaStep(r, stamina, top, effort, moving, running, metres, kg, working, nearFire, dt, ref exhausted, ref wait); }
+        // STAM-2 (director 12-14): `wait` = the refill delay left; any use (a drain, a swing) sets it to refillDelayS, the refill starts once it is spent
+        public static float StaminaStep(StaminaRules r, float stamina, float top, float effort, bool moving, bool running, float metres, float kg, bool working, bool nearFire, float dt, ref bool exhausted, ref float wait)
         {
             float m = moving ? Mathf.Max(0f, metres) : 0f, drain = 0f;
             if (running) drain += r.runDrainPerS * dt;
             if (moving && effort > r.sustain) drain += (effort - r.sustain) * (r.drain * dt + r.drainPerMetre * m);
             if (moving && kg > r.freeKg) drain += (kg - r.freeKg) * r.loadPerKgM * m;
+            if (drain > 0f || working) wait = r.refillDelayS;
+            else if (wait > 0f) wait = Mathf.Max(0f, wait - dt);
             if (drain > 0f) stamina -= drain;
-            else if (!working) stamina += (moving ? r.refillMoving : r.refillRest) * (nearFire ? r.fireRefillMul : 1f) * dt;
+            else if (!working && wait <= 0f) stamina += (moving ? r.refillMoving : r.refillRest) * (nearFire ? r.fireRefillMul : 1f) * dt;
             stamina = Mathf.Clamp(stamina, 0f, Mathf.Min(top, r.max));
             if (stamina <= 0f) exhausted = true;
             else if (exhausted && stamina >= r.recoverAt) exhausted = false;

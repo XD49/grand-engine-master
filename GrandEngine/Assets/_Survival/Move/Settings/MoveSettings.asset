@@ -71,12 +71,20 @@ MonoBehaviour:
     max: 100
     sustain: 1.6
     drain: 0
-    drainPerMetre: 0.3
-    refillRest: 10
-    refillMoving: 4
+    drainPerMetre: 1.2
+    refillRest: 5
+    refillMoving: 2
+    refillDelayS: 2
     sprintEffort: 3
     exhaustedSpeed: 1
     recoverAt: 30
+    runDrainPerS: 8.888
+    freeKg: 10
+    loadPerKgM: 0.15
+    swingCost: 12
+    exhaustedSwingTimeMul: 1.4
+    fireRefillMul: 2
+    fireRefillFromC: 5
   pack:
     passShare: 0.55
     density: 0.4
