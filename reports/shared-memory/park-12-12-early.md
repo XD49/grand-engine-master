@@ -383,3 +383,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Plan A approved = ONE-WORLD-1 (Coder 4, local_e2f477c5...): step 1 join survival/oneworld 4f319a98, old gate chain running for hours; then step 1b fixed coordinates / 5 km cap ([[world-cap-5km-no-recentre]], plan approved by Lead); step 2 camp on the land (x0.75); step 3 gate = his first one-world play, about Fri-Sat. PUSH-1 (log push + impact system, approved) after checkpoint 2. FIRE-AWAY-1 and save get simpler in 1b.
 - Open with the director: starter-area map with 38 m / 70 m rings and what sits where (I offered, no answer yet); 5 km across with room to 10 (asked); B (first reason to leave camp) design talk; bench from big wood agreed but later; corrected cold numbers table still owed.
 - Rules learned tonight: [[no-pc1-key-checks-while-he-plays]].
+
+## State Tue 15 Dec ~00:30 (newest)
+- Director rejected starter sketch v01 as too linear; new direction in [[beat-rule-and-terrain-v2-12-14]]. He agreed to two rule pictures; LD made LAND-RULES-1 (9a28e213): reports/design/land-rules/land_rules_v01.html + two PNGs. Lead checked and sent them to him; his verdict is awaited. Nothing goes to Coder 4 until he judges.
+- Answers: world 5 km across first; embers hurt a little (Coder 4 side commit 44f8dc9b, 1 HP/s, joins survival/oneworld after the step 1 gate chain is green; chain still running at last report).
+- Lead's open doubts on the pictures: about 115 places in 300 m needs mostly cheap place types; same 22-28 m beat everywhere may be too even; heights (to +675 m) are LD guesses.
