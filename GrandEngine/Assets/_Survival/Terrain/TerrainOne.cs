@@ -73,22 +73,31 @@ namespace GE.Survival.Terrain
             var input = gameObject.AddComponent<WalkerInput>(); input.Walker = Player; input.Cam = Camera;
 
             Seed = settings.newSeedEachPlay ? Random.Range(1, 1000000) : settings.seed;
-            ViewOptions.Reset();
+            ViewOptions.Reset(); SetFogStep(0);
             Trees = new GameObject("Ruler trees").AddComponent<TerrainTrees>(); Trees.transform.SetParent(transform, false); Trees.Bind(this);
             Rebuild(true);
             SetFog(0);
         }
 
         // the live key: the seed and every shape number and curve key (a change makes the land again)
-        string Key() => Seed + "|" + WorldScale.ToString("0.00") + "|" + JsonUtility.ToJson(settings.shape);
+        string Key() => Seed + "|" + WorldScale.ToString("0.00") + "/" + KeepFloorM.ToString("0") + "|" + JsonUtility.ToJson(settings.shape);
         // SCALE-1 (director 12-14): F6 world scale x1 / x0.75 / x0.5 (horizontal only, heights kept), F8 fog distance (the weather's,
         // 120, 250, 500 m), F9 falling snow (the weather's, light = 30 %, off); the ruler trees (Night1's spacing at the start) never scale
-        public static readonly float[] Scales = { 1f, 0.75f, 0.5f }, FogSteps = { 0f, 120f, 250f, 500f }, FlakeSteps = { 1f, 0.3f, 0f };
-        public float WorldScale { get; private set; } = 1f;
+        // SCALE-2 (director 12-14: "I like the 0.5 scale horizontal"): x0.5 is the default; one more step keeps the home floor
+        // (KeepFloorM round the start at x1, only the land beyond shrinks)
+        // director 12-14 later, walking with Night1's snow: "with the new speed.. I think I like 0.75 more": x0.75 the default; the
+        // home-floor step left out of F6 (TerrainGen.KeepFloorM stays for a later pick)
+        public static readonly float[] Scales = { 0.75f, 1f, 0.5f }; public static readonly float[] ScaleKeepFloorM = { 0f, 0f, 0f };
+        // START-1: the first fog step is Night1's (clear to 4 m, full at 38 m: NightSettings.fog), the default
+        public static readonly float[] FogSteps = { 38f, 120f, 250f, 500f, 0f }, FlakeSteps = { 1f, 0.3f, 0f };
+        public float WorldScale => Scales[scaleStep];
+        public float KeepFloorM => ScaleKeepFloorM[scaleStep];
+        int scaleStep;
+        public string ScaleName => $"x{WorldScale:0.##}{(KeepFloorM > 0f ? $", home floor kept ({KeepFloorM:0} m)" : "")}";
         public TerrainTrees Trees { get; private set; }
         int fogStep, flakeStep;
-        public void SetWorldScale(float s) { WorldScale = s; Rebuild(true); }
-        public void SetFogStep(int k) { fogStep = k % FogSteps.Length; ViewOptions.FogEndM = FogSteps[fogStep]; }
+        public void SetScaleStep(int k) { scaleStep = ((k % Scales.Length) + Scales.Length) % Scales.Length; Rebuild(true); }
+        public void SetFogStep(int k) { fogStep = k % FogSteps.Length; ViewOptions.FogEndM = FogSteps[fogStep]; ViewOptions.FogStartM = fogStep == 0 ? 4f : -1f; }
         public void SetFlakeStep(int k) { flakeStep = k % FlakeSteps.Length; ViewOptions.FlakeMul = FlakeSteps[flakeStep]; }
         static string Curve(AnimationCurve c)
         {
@@ -105,7 +114,7 @@ namespace GE.Survival.Terrain
             if (worldRoot) Destroy(worldRoot.gameObject);
             worldRoot = new GameObject("World").transform; worldRoot.SetParent(transform, false);
             float t0 = Time.realtimeSinceStartup;
-            Gen = new TerrainGen(Seed, settings.shape) { BornSnowM = bornSnowM, Scale = WorldScale };
+            Gen = new TerrainGen(Seed, settings.shape) { BornSnowM = bornSnowM, Scale = WorldScale, KeepFloorM = KeepFloorM };
             if (Trees) Trees.Clear();
             Window?.Dispose();
             if (settings.streamWindow || forceWindow)
@@ -157,11 +166,9 @@ namespace GE.Survival.Terrain
                 if (kb.f2Key.wasPressedThisFrame) SetHighView(!HighView);
                 if (kb.f3Key.wasPressedThisFrame) SetMapShown(!MapShown);
                 if (kb.f4Key.wasPressedThisFrame) SetFast(!Fast);
-                if (kb.f5Key.wasPressedThisFrame && !SaveKeysTaken) NewSeed(Random.Range(1, 1000000));
-                if (kb.f6Key.wasPressedThisFrame) SetWorldScale(Scales[(System.Array.IndexOf(Scales, WorldScale) + 1) % Scales.Length]);
+                HoldKeys(kb);
                 if (kb.f8Key.wasPressedThisFrame) SetFogStep(fogStep + 1);
                 if (kb.f9Key.wasPressedThisFrame) SetFlakeStep(flakeStep + 1);
-                if (kb.homeKey.wasPressedThisFrame) { if (Window != null && Window.Shifts > 0) Rebuild(true); else { var s = new Vector3(0f, Ground.SurfaceHeight(0f, 0f), 0f); Chunks.Focus = s; Chunks.UpdateRing(true); Player.Place(s, 0f); } }
             }
             // live shaping: wait for the numbers to settle (dragging a curve), then make the land again where the walker stands
             var k = Key();
@@ -177,6 +184,31 @@ namespace GE.Survival.Terrain
         }
 
         public event System.Action<Vector3> WorldShifted;
+
+        // HOLD-1 (director 12-14: a slip on F5/F6 froze the game and put him back at the start with his path gone): the keys that make
+        // the land again act only after a 1 s hold, with a line while held and one after
+        public const float HoldS = 1f;
+        UnityEngine.InputSystem.Key holding = UnityEngine.InputSystem.Key.None; float heldFor; string doneLine; float doneUntil;
+        public string HoldLine { get; private set; }
+        public void HoldKeys(Keyboard kb)
+        {
+            UnityEngine.InputSystem.Key k = UnityEngine.InputSystem.Key.None; string what = null;
+            bool homeRebuilds = Window != null && Window.Shifts > 0;
+            if (kb.f5Key.isPressed && !SaveKeysTaken) { k = UnityEngine.InputSystem.Key.F5; what = "a new land"; }
+            else if (kb.f6Key.isPressed) { k = UnityEngine.InputSystem.Key.F6; what = $"land width {NextScaleName}"; }
+            else if (kb.homeKey.isPressed) { k = UnityEngine.InputSystem.Key.Home; what = homeRebuilds ? "back to the start (the land is made again, paths and digging go)" : "back to the start"; }
+            if (k != holding) { holding = k; heldFor = 0f; }
+            if (k == UnityEngine.InputSystem.Key.None) { HoldLine = null; return; }
+            if (k == UnityEngine.InputSystem.Key.Home && !homeRebuilds) { if (kb.homeKey.wasPressedThisFrame) { var s = new Vector3(0f, Ground.SurfaceHeight(0f, 0f), 0f); Chunks.Focus = s; Chunks.UpdateRing(true); Player.Place(s, 0f); } HoldLine = null; return; }
+            if (heldFor < 0f) return;
+            heldFor += Time.unscaledDeltaTime;
+            HoldLine = $"hold {k}: {what} ... {Mathf.Max(0f, HoldS - heldFor):0.0} s";
+            if (heldFor < HoldS) return;
+            heldFor = -1f; HoldLine = null;
+            if (k == UnityEngine.InputSystem.Key.F5) NewSeed(Random.Range(1, 1000000)); else if (k == UnityEngine.InputSystem.Key.F6) SetScaleStep(scaleStep + 1); else Rebuild(true);
+            doneLine = k == UnityEngine.InputSystem.Key.F6 ? $"land rebuilt at width {ScaleName}, back at the start" : "land rebuilt, back at the start"; doneUntil = Time.unscaledTime + 4f;
+        }
+        string NextScaleName { get { int k = (scaleStep + 1) % Scales.Length; return $"x{Scales[k]:0.##}{(ScaleKeepFloorM[k] > 0f ? ", home floor kept" : "")}"; } }
 
         // ---- TERRAIN-1b step 4: the save on the world's anchor (IWindowSave) ----
         public bool Windowed => Window != null;
@@ -294,9 +326,14 @@ namespace GE.Survival.Terrain
             string fog = FogMode == 0 ? "haze" : FogMode == 1 ? "game fog" : "no fog";
             GUI.Label(new Rect(10, 10, 900, 22), $"seed {Seed}   {WorldPos(p).x:0} / {WorldPos(p).z:0}{(Window != null ? $" (window shifts {Window.Shifts}, kept pages {Window.KeptPages})" : "")}   height {p.y:0.0} m   slope {slope:0} deg   {Ground.KindAt(Mathf.Clamp(Mathf.RoundToInt((p.x - Ground.Origin.x) / Ground.Cell), 0, Ground.Nx - 1), Mathf.Clamp(Mathf.RoundToInt((p.z - Ground.Origin.y) / Ground.Cell), 0, Ground.Nz - 1))}   {Gen.Sample(WorldPos(p).x, WorldPos(p).z).Id}");
             DrawMap();
-            GUI.Label(new Rect(10, 30, 900, 22), $"F1 {fog}   F2 high view   F3 map {(MapShown ? "on" : "off")}   F4 fast {(Fast ? "on" : "off")}   F5 new land   Home start");
-            string fogD = FogSteps[fogStep] > 0f ? $"{FogSteps[fogStep]:0} m" : "weather's", snowD = FlakeSteps[flakeStep] >= 1f ? "weather's" : FlakeSteps[flakeStep] > 0f ? "light" : "off";
-            GUI.Label(new Rect(10, 50, 900, 22), $"F6 world scale x{WorldScale:0.##} (sideways only)   F8 fog {fogD}   F9 falling snow {snowD}   trees: Night1 spacing at the start (snags 8-28 m, stand 40-52 m), never scaled");
+            if (ViewOptions.HelpShown) {
+            GUI.Label(new Rect(10, 30, 900, 22), $"F1 {fog}   F2 high view   F3 map {(MapShown ? "on" : "off")}   F4 fast {(Fast ? "on" : "off")}   hold F5 new land   hold Home start");
+            string fogD = fogStep == 0 ? "Night1's 4-38 m" : FogSteps[fogStep] > 0f ? $"{FogSteps[fogStep]:0} m" : "weather's", snowD = FlakeSteps[flakeStep] >= 1f ? "weather's" : FlakeSteps[flakeStep] > 0f ? "light" : "off";
+            GUI.Label(new Rect(10, 50, 900, 22), $"hold F6 land width {ScaleName} (now; sideways only)   F8 fog {fogD}   F9 falling snow {snowD}   trees: Night1 spacing at the start (snags 8-28 m, stand 40-52 m), never scaled");
+            }
+            var big = new GUIStyle(GUI.skin.label) { fontSize = 22 };
+            if (HoldLine != null) GUI.Label(new Rect(10, 80, 1200, 34), HoldLine, big);
+            else if (doneLine != null && Time.unscaledTime < doneUntil) GUI.Label(new Rect(10, 80, 1200, 34), doneLine, big);
         }
     }
 }

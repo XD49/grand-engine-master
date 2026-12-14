@@ -97,7 +97,8 @@ namespace GE.Survival.Core
             if (ringList.Count > 0)
             {
                 ringList.Sort((a, b) => RectDist(a).CompareTo(RectDist(b)));
-                int make = all ? ringList.Count : Mathf.Min(ringList.Count, Mathf.Max(1, RingBuildsPerFrame));
+                int nearN = 0; while (nearN < ringList.Count && RectDist(ringList[nearN]) <= NearAllM) nearN++; // GAP-1: the near ones all now
+                int make = all ? ringList.Count : Mathf.Min(ringList.Count, Mathf.Max(nearN, RingBuildsPerFrame));
                 for (int k = 0; k < make; k++) { int n = ringList[k]; Show(n); Rebuild(n % ChunksX, n / ChunksX, all || RectDist(n) <= ColliderNearM); Rebuilds++; }
                 changed = true;
             }
@@ -265,7 +266,12 @@ namespace GE.Survival.Core
         public int MaxRebuildsPerFrame;
         public Vector3 Focus;
         public int Waiting => dirty.Count;
+        public MeshFilter ChunkFilter(int cx, int cz) => filters == null || cx < 0 || cz < 0 || cx >= ChunksX || cz >= ChunksZ ? null : filters[cz * ChunksX + cx]; // gate probe
         readonly List<int> order = new List<int>();
+        // GAP-1 (director 12-14: missing faces while walking): every chunk within NearAllM of the focus is redrawn in the frame it
+        // changed; GAP-2 (Lead 12-14, the 101 ms frames): only 12 m round the player, the rest nearest first within BudgetMs a frame
+        // (a time budget, not a count); the fine prints do the same
+        public float NearAllM = 12f, BudgetMs = 3f;
         public void FlushBudget()
         {
             if (MaxRebuildsPerFrame <= 0 || dirty.Count <= MaxRebuildsPerFrame) { RebuildAll(false); return; }
@@ -273,8 +279,20 @@ namespace GE.Survival.Core
             order.Clear(); order.AddRange(dirty);
             if (byDist == null) byDist = (a, b) => Dist(a).CompareTo(Dist(b)); // made once: no new delegate a frame
             order.Sort(byDist);
-            for (int k = 0; k < MaxRebuildsPerFrame; k++) { int n = order[k]; Rebuild(n % ChunksX, n / ChunksX, false); Rebuilds++; dirty.Remove(n); }
+            for (int k = 0, far = 0; k < order.Count; k++)
+            {
+                int n = order[k]; bool near = RectDist(n) <= NearAllM;
+                if (!near && far++ >= 1 && (Time.realtimeSinceStartup - t0) * 1000f >= BudgetMs) break;
+                Rebuild(n % ChunksX, n / ChunksX, false); Rebuilds++; dirty.Remove(n);
+            }
             LastRebuildMs = (Time.realtimeSinceStartup - t0) * 1000f;
+        }
+        // the near ones only (a shift frame, whose far redraws wait a frame)
+        void FlushNear()
+        {
+            if (dirty.Count == 0) return;
+            order.Clear(); foreach (var n in dirty) if (RectDist(n) <= NearAllM) order.Add(n);
+            foreach (var n in order) { Rebuild(n % ChunksX, n / ChunksX, false); Rebuilds++; dirty.Remove(n); }
         }
         System.Comparison<int> byDist;
         float Dist(int n)
@@ -335,7 +353,7 @@ namespace GE.Survival.Core
         public bool ShiftedThisFrame => Application.isPlaying && Time.frameCount == shiftFrame;
         public void Tick()
         {
-            if (ShiftedThisFrame) { using (pBake.Auto()) BakeNear(); return; }
+            if (ShiftedThisFrame) { using (pFlush.Auto()) FlushNear(); using (pBake.Auto()) BakeNear(); return; }
             using (pRing.Auto()) if (RingMode) UpdateRing();
             using (pRecheck.Auto()) Recheck();
             using (pFlush.Auto()) FlushBudget();
