@@ -80,3 +80,8 @@ Lead's opinion given the same turn (mine, not approved): agree on no hunger; foo
 - Seed rule (random + guarantees): "agree but i should try play first" = he walks the terrain first; no rule change until then.
 - Mask: later talk. Cold numbers sheet: Lead owes a corrected table (game cools 0.25 C per metre).
 - TERRAIN-1b step 3 done: survival/terrain1b 9015b360 (wood, hold, fire on the moving window; frozen pages). Step 4 = OneSave on a world anchor, in progress.
+
+## Stamina as the director tuned it while playing, Mon 14 Dec night
+- Build survival/night1-stam 6941d28b (life bar small b9f87706 inside). His values: runDrainPerS 8.888 (run 11 s), swingCost 12 (9 swings), loadPerKgM 0.15, refillRest 5, refillMoving 2, refillDelayS 2 ("a bit of delay before stamina start recovery again.. around 2 seconds", "recovery in general slower *0.5").
+- DECIDED: walking costs NO stamina, in snow or uphill: "losing stamina while walking in snow disrupt the flow abit.. just having them walk slower in snow is already enough". Carry over 10 kg still costs ("I think carry is ok"). drainPerMetre 0; STAM-3 briefed to make it the default.
+- Lesson for the Lead: he tunes by feel in the inspector; give him the live field names at once.
