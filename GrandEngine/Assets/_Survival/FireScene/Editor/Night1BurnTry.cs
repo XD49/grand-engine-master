@@ -69,7 +69,7 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Ticks(60); float h1 = cb.Health; float kw = nh.UnderKw, rate = nh.BurnPerS;
             float want = kw <= st.fireBurnMinKw ? 0f : st.fireBurnHpPerS * Mathf.Clamp01((kw - st.fireBurnMinKw) / Mathf.Max(0.01f, st.fireBurnFullKw - st.fireBurnMinKw));
             Log($"fix4: in the fire {inF}/{nh.InFire}, health {h0:0.0} -> {h1:0.0} in 2 s; the fire under the feet {kw:0.0} kW -> {rate:0.0}/s (full {st.fireBurnHpPerS}/s at {st.fireBurnFullKw} kW); the camp's total {ns.CampKw():0.0} kW");
-            Check("standing in the fire burns by its kW (the line between min and full)", nh.InFire && Mathf.Abs(rate - want) < 0.05f && (want <= 0f || h0 - h1 > 0.5f));
+            Check("standing in the fire burns by its kW (the line between min and full)", nh.InFire && Mathf.Abs(rate - want) < 0.05f && (want < 1f || h0 - h1 > 0.5f)); // BURN-2: a fire just over the threshold burns under 1/s (the cold's regain can hide it over 2 s); the full rate is checked below
             // the full rate: the camp fire fed (dry sticks laid on it by the gate's hand) until it is over fireBurnFullKw
             if (kw < st.fireBurnFullKw)
             {

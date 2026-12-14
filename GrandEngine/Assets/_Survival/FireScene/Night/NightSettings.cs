@@ -60,9 +60,16 @@ namespace GE.Survival.FireScene
         [Header("NIGHT1-FIX-2 (4): the health bar and the fire's burn")]
         [Tooltip("A plain health bar on screen, always shown")] public bool healthBar = true;
         [Tooltip("Off by default: a plain warmth bar beside it (the warmth reads on the pack's tube)")] public bool warmthBar;
+        [Header("LIFE-BAR-1 (director 12-14): the ice life bar v05")]
+        [Tooltip("The ice life bar: red = health; ice over it from the left = warmth lost (warmth 100 = no ice, 0 = all of it + the ice cap). Draws only, no rule")] public bool lifeBar = true;
+        [Tooltip("Its size, live: 1 = small (the bar's steel 328 x 22 px at 720p, scaled with the screen height); 1.27 = 418 x 28; 1.45 = 477 x 32")] [Range(0.5f, 3f)] public float lifeBarScale = 1f;
+        [Tooltip("To compare: the old plain health bar (and the warmth bar if warmthBar is on) come back above the life bar")] public bool oldBars;
+        [Tooltip("The hand-off's fade: the life bar fades out after 3 s at full health and warmth, back at once on any change (not tuned)")] public bool lifeBarFade;
         [Tooltip("Health lost per second while the feet stand inside a burning fire's footprint, at fireBurnFullKw and over")] public float fireBurnHpPerS = 10f;
         [Tooltip("BURN-KW (director 12-14): a fire under this many kW never hurts (a single twig or stick)")] public float fireBurnMinKw = 3f;
         [Tooltip("...and the burn grows in a line from fireBurnMinKw to the full fireBurnHpPerS at this many kW")] public float fireBurnFullKw = 8f;
+        [Tooltip("BURN-2 (director 12-14): the feet burn only within this of a FLAMING segment's surface, m (embers and hot wood never burn at a distance)")] public float fireBurnTouchM = 0.3f;
+        [Tooltip("BURN-2: the kW for the line above = the flaming segments within this of the feet, m (the flames round the feet, not the whole fire's kW)")] public float fireBurnNearM = 1f;
         [Header("The body (two-stage cold: warmth like oxygen, then health)")]
         public ColdSettings cold = new ColdSettings
         {
@@ -79,7 +86,7 @@ namespace GE.Survival.FireScene
         [Tooltip("The weather kind under it (its fog and flakes; the numbers below replace its wind, snowfall and air)")] public GE.Survival.Snow.WeatherKind kind = GE.Survival.Snow.WeatherKind.Snowfall;
         [Tooltip("Wind in the open, m/s")] public float windMs = 2f;
         [Tooltip("Snowfall, cm per game hour (0.2 = the snow ladder's step 1, floor snow)")] public float fallCmH = 0.2f;
-        [Tooltip("Air at its warmest (mid-afternoon), deg C")] public float dayAirC = -7.6f;
+        [Tooltip("Air at its warmest (mid-afternoon), deg C")] public float dayAirC = -4.7f;
         [Tooltip("Air at its coldest (the end of the night), deg C; between the two it follows the day clock's warmth curve")] public float nightAirC = -17.6f;
         [Tooltip("Gusts: up to this many m/s over and under the wind (0 = none)")] public float gustMs = 0f;
         [Tooltip("Gusts: about one every this many s")] public float gustPeriodS = 7f;

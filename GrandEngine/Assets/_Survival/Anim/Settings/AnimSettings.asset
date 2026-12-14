@@ -176,7 +176,17 @@ MonoBehaviour:
     dark: {fileID: 0}
     light: {fileID: 0}
     lightSizes: []
-  defaultBody: A2b
+  - name: B no pack
+    prefab: {fileID: 919132149155446097, guid: bfc7073fc1344d16bca5505030963fb9, type: 3}
+    dark: {fileID: 2800000, guid: 171ef0f3007e423090266fa2f83600f9, type: 3}
+    light: {fileID: 2800000, guid: c184b0fab3e04b40be8bd369ce52e30e, type: 3}
+    lightSizes: []
+  - name: Mannequin
+    prefab: {fileID: 919132149155446097, guid: a7fe2a9cd3d447629c94e3012b2d1da4, type: 3}
+    dark: {fileID: 0}
+    light: {fileID: 0}
+    lightSizes: []
+  defaultBody: B no pack
   lightTexture: 1
   tripoRunA: {fileID: 7400000, guid: 3cad5f33920be8d4ea152486c74b6a19, type: 2}
   tripoRunAClipSpeed: 1.2453604

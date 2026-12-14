@@ -85,6 +85,7 @@ namespace GE.Survival.Move
         [Tooltip("Downhill effort share")] public float downEffort = 0.8f;
         [Tooltip("Uphill from here it is a scramble, deg")] public float scrambleFromDeg = 32f;
         public float scrambleSpeed = 0.14f, scrambleEffortMul = 1.8f;
+        [Tooltip("STAM-1: uphill steeper than this costs more on top: effort x (1 + steepEffortPerDeg x the deg over it)")] public float steepFromDeg = 30f, steepEffortPerDeg = 0.1f;
         [Tooltip("Slopes steeper than this make you slide (snow and soil), deg")] public float slideSnowDeg = 33f;
         public float slideRubbleDeg = 30f, slideRockDeg = 42f;
         [Tooltip("Bare ice slides from here, deg")] public float slideIceDeg = 9f;
@@ -102,12 +103,22 @@ namespace GE.Survival.Move
         public float max = 100f;
         [Tooltip("Effort you can keep up for ever (a firm walk = 1, ankle snow = 1.5)")] public float sustain = 1.6f;
         [Tooltip("Stamina spent per s per unit of effort over sustain")] public float drain = 0f;
-        [Tooltip("Stamina spent per m moved per unit of effort over sustain (added to the per-s drain; 0 = off)")] public float drainPerMetre = 0.3f;
-        [Tooltip("Refill per s standing still")] public float refillRest = 10f;
-        [Tooltip("Refill per s while moving at or under sustain")] public float refillMoving = 4f;
+        [Tooltip("Stamina spent per m moved per unit of effort over sustain (added to the per-s drain; 0 = off)")] public float drainPerMetre = 0f;
+        [Tooltip("Refill per s standing still (STAM-2, director 12-14: x0.5)")] public float refillRest = 5f;
+        [Tooltip("Refill per s while moving at or under sustain (STAM-2: x0.5)")] public float refillMoving = 2f;
+        [Tooltip("STAM-2 (director 12-14): after any use (a run, effort or load that drains, a swing) no refill for this long, s; a fire does not skip it")] public float refillDelayS = 2f;
         [Tooltip("Sprint effort multiplier")] public float sprintEffort = 3f;
-        [Tooltip("Empty: forced slow walk at this share of the speed, no sprint")] public float exhaustedSpeed = 0.5f;
+        [Tooltip("Empty: walk at this share of the speed, no sprint (STAM-1: 1 = a normal walk)")] public float exhaustedSpeed = 1f;
         [Tooltip("Empty until stamina is back to this")] public float recoverAt = 30f;
+        [Header("STAM-1 (director 12-14)")]
+        [Tooltip("Running costs this much a second, on top of what the ground and the slope cost by the metre (director 12-14: 6.666 = a run from full on flat firm ground lasts 15 s)")] public float runDrainPerS = 6.666f;
+        [Tooltip("Carried weight up to this is free, kg")] public float freeKg = 10f;
+        [Tooltip("... each kg over it costs this much per m walked")] public float loadPerKgM = 0.09f;
+        [Tooltip("A work swing (axe, pick, shovel) costs this; no refill while the swing lasts")] public float swingCost = 9f;
+        [Tooltip("Exhausted: work swings take this much longer (1.4 = 40% slower)")] public float exhaustedSwingTimeMul = 1.4f;
+        [Tooltip("Near a fire the refill is this many times faster")] public float fireRefillMul = 2f;
+        [Tooltip("... near = the fires' felt heat at the body is at least this, deg C (an 8 kW fire: about 2 m from its edge)")] public float fireRefillFromC = 5f;
+        [Tooltip("The top of the bar as a share of max by the body's warmth 0..100 (the cold lowers it)")] public AnimationCurve topByWarmth = new AnimationCurve(new Keyframe(0f, 0.6f, 0f, 0.008f), new Keyframe(50f, 1f, 0.008f, 0f), new Keyframe(100f, 1f));
     }
 
     [Serializable]

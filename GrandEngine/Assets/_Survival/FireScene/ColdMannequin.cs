@@ -12,7 +12,7 @@ namespace GE.Survival.FireScene
     {
         [SerializeField] AnimSettings anim;
         public void EditorSet(AnimSettings s) { anim = s; }
-        [Tooltip("The body by its name in AnimSettings' list")] public string body = "A";
+        [Tooltip("The body by its name in AnimSettings' list; empty = AnimSettings.defaultBody. F7 cycles the bodies in Play")] public string body = "";
         [Tooltip("Off: the capsule as before")] public bool On = true;
         public HandAim.HandAimSettings aim = new HandAim.HandAimSettings();
         public AnimRig Rig { get; private set; }
@@ -81,6 +81,9 @@ namespace GE.Survival.FireScene
         void Update()
         {
             if (!Rig || !Rig.Body) return;
+            // NIGHT1-TOUCH (Lead 12-14): F7 puts the next body of AnimSettings' list on (the same mover, clips and feet)
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && kb.f7Key.wasPressedThisFrame) { Rig.SetBody((Rig.BodyIndex + 1) % Rig.BodyCount); if (!Rig.Body) return; }
             if (!Hand || Hand.gameObject != Rig.Body.gameObject) { Hand = Rig.Body.gameObject.AddComponent<HandAim>(); Hand.Settings = aim; }
             if (FootPrints) { if (printPress == null) printPress = PressFoot; if (Rig.Body.Press != printPress) Rig.Body.Press = printPress; }
             var v = one.Valley; var cam = v.Camera ? v.Camera.Cam : null; if (!cam) return;

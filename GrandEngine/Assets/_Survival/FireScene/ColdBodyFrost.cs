@@ -21,6 +21,8 @@ namespace GE.Survival.FireScene
     {
         public enum Read { TubeA, EdgeD }
         [Tooltip("A = the amber tube in the pack (+ the edge figure near death); D = the edge figure always (no tube)")] public Read read = Read.TubeA;
+        [Tooltip("NIGHT1-TOUCH (Lead 12-14, director): the amber tube on the back. Off: no tube on any body (warmth on the back comes later as an unlockable heater device; the on-screen bars carry warmth)")] public bool tubeOn = false;
+        [Tooltip("The edge figure's bottom edge, share of the screen height from the bottom (0.11 keeps it above the Night1 health + stamina bars)")] public float edgeBottom = 0.11f;
         [Tooltip("F: the edge figure's frost reach at warmth 0, m above the feet (it rises in step with the lost warmth)")] public float frostTopM = 1.75f;
         [Tooltip("F: frost on the body (0 = none)")] [Range(0f, 1f)] public float frostStrength = 1f;
         [Tooltip("F: the edge figure shows under this warmth, %")] public float edgeUnder = 30f;
@@ -172,7 +174,7 @@ namespace GE.Survival.FireScene
             GameF = GameFOverride ?? Mathf.Clamp01(1f - cold.FrostShown / 100f); S = frostStrength > 0f ? ShaderS(GameF) : 0f;
             if (frostMat) { frostMat.SetFloat("_S", S); frostMat.SetFloat("_Tile", rimeTile); frostMat.SetFloat("_ObjScale", objScale); }
             TubeShare = Mathf.Clamp01(cold.Warmth / 100f);
-            bool showTube = read == Read.TubeA && chest && fits > 0;
+            bool showTube = tubeOn && read == Read.TubeA && chest && fits > 0;
             if (tube) tube.gameObject.SetActive(showTube);
             if (showTube && tube)
             {
@@ -222,7 +224,7 @@ namespace GE.Survival.FireScene
         {
             if (Event.current.type != EventType.Repaint || !EdgeShown || !cold) return;
             if (!figure) figure = BakeFigure();
-            float h = Screen.height * edgeSize, w = h * 0.5f; var r = new Rect(Screen.height * 0.03f, Screen.height - h - Screen.height * 0.05f, w, h);
+            float h = Screen.height * edgeSize, w = h * 0.5f; var r = new Rect(Screen.height * 0.03f, Screen.height - h - Screen.height * edgeBottom, w, h);
             float near = read == Read.EdgeD ? 1f : Mathf.Clamp01((edgeUnder - cold.Warmth) / 5f);
             float pulse = cold.Warmth < 10f ? 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 4f) : 1f;
             var old = GUI.color;

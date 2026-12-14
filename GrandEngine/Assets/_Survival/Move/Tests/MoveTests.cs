@@ -95,7 +95,7 @@ namespace GE.Survival.Move.Tests
             int secs = 0; while (!ex && secs < 1000) { st = MoveRules.Stamina(r, st, 4f, true, 1f, ref ex); secs++; }
             Assert.IsTrue(ex); Assert.That(secs, Is.InRange(60, 120), "knee-deep wading empties the bar in about a minute and a half");
             st = MoveRules.Stamina(r, st, 0f, false, 1f, ref ex); Assert.IsTrue(ex, "still exhausted under recoverAt");
-            st = MoveRules.Stamina(r, st, 0f, false, 3f, ref ex); Assert.IsFalse(ex, "rested back over recoverAt");
+            st = MoveRules.Stamina(r, st, 0f, false, r.recoverAt / r.refillRest, ref ex); Assert.IsFalse(ex, "rested back over recoverAt"); // STAM-2: the refill is halved
             float sprint = MoveRules.Stamina(r, r.max, 1f * r.sprintEffort, true, 1f, ref ex);
             Assert.Less(sprint, r.max, "a sprint costs");
         }
@@ -150,7 +150,7 @@ namespace GE.Survival.Move.Tests
         public void StartValuesAreTheS0Move3Ones()
         {
             var s = S();
-            Assert.AreEqual(0f, s.stamina.drain, 1e-6f); Assert.AreEqual(0.3f, s.stamina.drainPerMetre, 1e-6f); Assert.AreEqual(5f, s.slope.upEffortPerGrade, 1e-6f);
+            Assert.AreEqual(0f, s.stamina.drain, 1e-6f); Assert.AreEqual(0f, s.stamina.drainPerMetre, 1e-6f); Assert.AreEqual(5f, s.slope.upEffortPerGrade, 1e-6f);
             Assert.AreEqual(32f, s.slope.scrambleFromDeg, 1e-6f); Assert.AreEqual(1.8f, s.slope.scrambleEffortMul, 1e-6f);
             Assert.IsTrue(s.sinkIntoLooseSnow);
             MoveRules.Slope(s.slope, s.player, 30f, out _, out _, out _, out bool sc30);
@@ -158,7 +158,7 @@ namespace GE.Survival.Move.Tests
 #if UNITY_EDITOR
             var asset = UnityEditor.AssetDatabase.LoadAssetAtPath<MoveSettings>("Assets/_Survival/Move/Settings/MoveSettings.asset");
             Assert.IsNotNull(asset);
-            Assert.AreEqual(0f, asset.stamina.drain, 1e-6f); Assert.AreEqual(0.3f, asset.stamina.drainPerMetre, 1e-6f); Assert.AreEqual(5f, asset.slope.upEffortPerGrade, 1e-6f); Assert.AreEqual(35f, asset.slope.scrambleFromDeg, 1e-6f); Assert.AreEqual(0.25f, asset.slope.scrambleSpeed, 1e-6f); Assert.AreEqual(2f, asset.slope.toblerK, 1e-6f); Assert.AreEqual(42f, asset.player.refuseUpDeg, 1e-6f); Assert.AreEqual(1.8f, asset.slope.scrambleEffortMul, 1e-6f);
+            Assert.AreEqual(0f, asset.stamina.drain, 1e-6f); Assert.AreEqual(0f, asset.stamina.drainPerMetre, 1e-6f); Assert.AreEqual(5f, asset.slope.upEffortPerGrade, 1e-6f); Assert.AreEqual(35f, asset.slope.scrambleFromDeg, 1e-6f); Assert.AreEqual(0.25f, asset.slope.scrambleSpeed, 1e-6f); Assert.AreEqual(2f, asset.slope.toblerK, 1e-6f); Assert.AreEqual(42f, asset.player.refuseUpDeg, 1e-6f); Assert.AreEqual(1.8f, asset.slope.scrambleEffortMul, 1e-6f);
             Assert.IsTrue(asset.sinkIntoLooseSnow); Assert.AreEqual(1.5f, asset.player.walkSpeed, 1e-6f); Assert.AreEqual(2.4f, asset.player.sprintSpeed, 1e-6f); // director 12-14: run 3 -> 2.4 m/s (f6c1ce5e)
 #endif
         }

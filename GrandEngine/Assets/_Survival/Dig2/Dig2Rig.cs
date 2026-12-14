@@ -399,6 +399,12 @@ namespace GE.Survival.Dig2
         }
         public float SwingSeconds(Dig2Tool t) { Timing(t, out var a, out var b, out var c); return a + b + c; }
 
+        // STAM-1: the body's stamina (the player's MoveBody, when there is one): each swing spends it; exhausted, swings are slower
+        IStamina stamina; bool staminaLooked;
+        IStamina Stam { get { if (!staminaLooked && player) { stamina = player.GetComponent<IStamina>(); staminaLooked = stamina != null; } return stamina; } }
+        float SwingMul => Stam != null ? Mathf.Max(1f, Stam.SwingTimeMul) : 1f;
+        void SpendSwing(Dig2Tool t) { var s = Stam; if (s != null) s.Swing(SwingSeconds(t) * SwingMul); }
+
         void SwingUpdate()
         {
             if (Stowed && swingT < 0f && throwT < 0f) return; // FIRE2-GATE: no new swing with the tool on the back
@@ -408,11 +414,11 @@ namespace GE.Survival.Dig2
                 if (!Hold) return;
                 bool onWood = Tool == Dig2Tool.Axe && AxeTarget?.Invoke() != null;
                 if (!onWood && (!HasAim || !AimInReach)) { if (HasAim) Say("too far"); return; }
-                swingT = 0f; struck = false; swingTool = Tool; Swings++;
+                swingT = 0f; struck = false; swingTool = Tool; Swings++; SpendSwing(Tool);
             }
             FaceAim();
             Timing(swingTool, out var up, out var strike, out var back);
-            swingT += Time.deltaTime;
+            swingT += Time.deltaTime / SwingMul;
             if (!struck && swingT >= up + strike) { struck = true; Strike(); }
             if (swingT >= up + strike + back) swingT = -1f;
         }
@@ -460,7 +466,7 @@ namespace GE.Survival.Dig2
 
         void ShovelUpdate()
         {
-            var f = settings.feel; float dt = Time.deltaTime;
+            var f = settings.feel; float dt = Time.deltaTime / SwingMul; // STAM-1: exhausted, the scoop and throw are slower too
             if (throwT >= 0f || swingT >= 0f || rescoopWait > 0f) Press.Step(Hold, true, false, dt, out _); // track presses/releases meanwhile
             if (throwT >= 0f)
             {
@@ -491,7 +497,7 @@ namespace GE.Survival.Dig2
             Press.Scoop = ScoopVolume; Press.CapScoops = settings.shovel.holdMaxScoops; Press.GrowTime = settings.shovel.holdGrowTime; Press.Steps = settings.shovel.holdGrowSteps;
             switch (Press.Step(Hold, false, HasAim && AimInReach, dt, out float target))
             {
-                case ShovelPress.Act.Swing: swingT = 0f; struck = false; swingTool = Dig2Tool.Shovel; Swings++; break;
+                case ShovelPress.Act.Swing: swingT = 0f; struck = false; swingTool = Dig2Tool.Shovel; Swings++; SpendSwing(Dig2Tool.Shovel); break;
                 case ShovelPress.Act.TooFar: if (HasAim) Say("too far"); break;
                 case ShovelPress.Act.Grow: StrikeNow(GrowOp(target)); break;
                 case ShovelPress.Act.Throw: if (Load > 1e-4f) { throwAt = ThrowTarget(); throwT = 0f; } break; // lands at the crosshair NOW (at most 3 m away)
