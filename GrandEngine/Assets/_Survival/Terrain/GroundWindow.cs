@@ -25,7 +25,7 @@ namespace GE.Survival.Terrain
         readonly long startI, startJ;
         readonly Dictionary<(long, long), GroundData.Page> kept = new Dictionary<(long, long), GroundData.Page>();
         // pages made ahead on worker threads (Ahead pages round the window), by world page: heights and kinds, ready to copy in
-        sealed class Made { public float[] H; public GroundKind[] K; }
+        sealed class Made { public float[] H; public GroundKind[] K; public float[] W; } // W: open water's level (null: none on the page)
         readonly ConcurrentDictionary<(long, long), Made> made = new ConcurrentDictionary<(long, long), Made>();
         readonly HashSet<(long, long)> asked = new HashSet<(long, long)>();
         public int Ahead = 2;
@@ -103,6 +103,8 @@ namespace GE.Survival.Terrain
                 int k = (j + 1) * W + i + 1;
                 float gx = (hs[k + 1] - hs[k - 1]) / c2, gz = (hs[k + W] - hs[k - W]) / c2;
                 m.H[j * Page + i] = hs[k]; m.K[j * Page + i] = gen.KindFor(Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg);
+                float wl = gen.WaterLevel((bi + i + 1) * cell, (bj + j + 1) * cell);
+                if (wl > hs[k]) { if (m.W == null) { m.W = new float[Page * Page]; for (int w = 0; w < m.W.Length; w++) m.W[w] = GroundData.NoWater; } m.W[j * Page + i] = wl; }
             }
             return m;
         }
@@ -112,7 +114,11 @@ namespace GE.Survival.Terrain
             var key = WorldPage(i0, j0); asked.Remove(key);
             if (made.TryRemove(key, out var m)) PagesFromAhead++;
             else { m = Make(key.Item1, key.Item2); PagesMadeLate++; }
-            for (int j = 0; j < Page; j++) for (int i = 0; i < Page; i++) Data.SetGenerated(i0 + i, j0 + j, m.H[j * Page + i], gen.BornSnow(m.K[j * Page + i]), m.K[j * Page + i]);
+            for (int j = 0; j < Page; j++) for (int i = 0; i < Page; i++)
+            {
+                int k = j * Page + i; bool wet = m.W != null && m.W[k] > m.H[k];
+                Data.SetGenerated(i0 + i, j0 + j, m.H[k], wet ? 0f : gen.BornSnow(m.K[k]), m.K[k]); if (wet) Data.SetWater(i0 + i, j0 + j, m.W[k]);
+            }
         }
 
         // local point (i, j) -> world metres
@@ -137,7 +143,8 @@ namespace GE.Survival.Terrain
                     int k = (j + 1) * W + i + 1;
                     float gx = (hs[k + 1] - hs[k - 1]) / c2, gz = (hs[k + W] - hs[k - W]) / c2;
                     float deg = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg;
-                    var kd = gen.KindFor(deg); d.SetGenerated(i0 + i, j0 + j, hs[k], gen.BornSnow(kd), kd);
+                    var kd = gen.KindFor(deg); float wl = gen.WaterLevel(WorldX(i0 + i), WorldZ(j0 + j)); bool wet = wl > hs[k];
+                    d.SetGenerated(i0 + i, j0 + j, hs[k], wet ? 0f : gen.BornSnow(kd), kd); if (wet) d.SetWater(i0 + i, j0 + j, wl);
                 }
             });
             LastGenerateMs = (Time.realtimeSinceStartup - t0) * 1000f;

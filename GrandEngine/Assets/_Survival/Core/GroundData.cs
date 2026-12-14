@@ -17,6 +17,9 @@ namespace GE.Survival.Core
         GroundKind Kind(float x, float z);
     }
 
+    // BIOME-1: a ground with open water on it (you wade through it: Walker slows by its depth)
+    public interface IWaterGround { float WaterDepth(float x, float z); }
+
     // S0-MOVE-2: a ground that also knows what will hold a body up. Firm = ground + packed snow (+ walkable lake ice);
     // loose = the snow on top of that, which legs sink into. A walker that opts in (Walker.SinkInLooseSnow) stands on FirmHeight.
     public interface IFirmGround : IGroundQuery
@@ -60,7 +63,7 @@ namespace GE.Survival.Core
     // A point may also hold still water (a lake) at a level above its ground: with ice at least MinWalkIce thick the walked surface
     // is the ice top (the water level); without it the surface is the lake bed (you fall in).
     // Heights are real world y. Between sample points the heights are bilinear; kind is the nearest point.
-    public sealed class GroundData : IPointGround
+    public sealed class GroundData : IPointGround, IWaterGround
     {
         public const float MinWalkIce = 0.05f;
         public const float NoWater = -1e6f;
@@ -118,6 +121,10 @@ namespace GE.Survival.Core
         public void SetWater(int i, int j, float level) => water[Index(i, j)] = level;
         public float WaterAt(int i, int j) => water[Index(i, j)];
         public bool HasWater(int i, int j) { float w = water[Index(i, j)]; return w > GroundAt(i, j); }
+        // BIOME-1: a point the generator gave open water (by index; snow keeps off it)
+        public bool WaterPoint(int n) => water[n] != NoWater;
+        // the water's depth over the ground at (i, j), m (0 when dry or iced over)
+        public float WaterDepthAt(int i, int j) { float w = water[Index(i, j)]; if (w == NoWater || IceAt(i, j) >= MinWalkIce) return 0f; return Mathf.Max(0f, w - GroundAt(i, j)); }
         // the walked top: ice top over water when the ice holds, the lake bed when it is open, else ground + snow
         public float SurfaceAt(int i, int j)
         {
@@ -434,6 +441,7 @@ namespace GE.Survival.Core
         public float IceThickness(float x, float z) => Bilinear(x, z, IceAt);
         public float FirmHeight(float x, float z) => Bilinear(x, z, FirmAt);
         public float LooseDepth(float x, float z) => Bilinear(x, z, LooseAt);
+        public float WaterDepth(float x, float z) => Bilinear(x, z, WaterDepthAt);
         public float PackedDepth(float x, float z) => Bilinear(x, z, PackedAt);
         public float PressedDepth(float x, float z) => Bilinear(x, z, PressedAt);
         // IPointGround: the grid's own indices

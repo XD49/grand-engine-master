@@ -101,7 +101,9 @@ namespace GE.Survival.Snow
         public float[] DepthSnapshot() { var a = new float[Data.Nx * Data.Nz]; for (int n = 0; n < a.Length; n++) a[n] = DepthOf(n); return a; }
         public double Total() { double s = 0; for (int n = 0; n < wallPoint.Length; n++) s += DepthOf(n); return s; } // tests / checks only
         public bool WholeGrid => WindowRadius <= 0f;
-        public bool WallAt(int n) => wallPoint[n];                // WORLD-DRIFT SEAM: the valley drift keeps off the wall's points too
+        public bool WallAt(int n) => NoSnow(n);                // WORLD-DRIFT SEAM: the valley drift keeps off the wall's points too
+        // BIOME-1: no snow settles or drifts onto open water either (a wall's points or a water point)
+        bool NoSnow(int n) => wallPoint[n] || Data.WaterPoint(n);
 
         // ---- the window ----
         // move the window to cover `p` (re-made only once the focus has left its middle half)
@@ -170,7 +172,7 @@ namespace GE.Survival.Snow
             var loose = Data.LooseLayer;
             for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++)
             {
-                int n = Data.Index(i, j); if (wallPoint[n] || PointSlopeTan(i, j) >= holdTan) continue;
+                int n = Data.Index(i, j); if (NoSnow(n) || PointSlopeTan(i, j) >= holdTan) continue;
                 loose[n] += add;
             }
             MarkLater(c); CaughtUp++;
@@ -330,7 +332,7 @@ namespace GE.Survival.Snow
                 for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++)
                 {
                     int n = Data.Index(i, j); gr += Data.GroundAt(i, j) + packed[n]; all++;
-                    if (wallPoint[n]) continue; sn += loose[n]; cnt++;
+                    if (NoSnow(n)) continue; sn += loose[n]; cnt++;
                 }
                 count[c] = cnt; d.Ground[c] = gr / Mathf.Max(1, all);
                 snow[c] = cnt > 0 ? sn / cnt : 0f; old[c] = snow[c];
@@ -359,16 +361,16 @@ namespace GE.Survival.Snow
         {
             Points(lx, lz, out int i0, out int j0, out int i1, out int j1);
             var loose = Data.LooseLayer; int cnt = 0; float sum = 0f;
-            for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (wallPoint[n]) continue; cnt++; sum += loose[n]; }
+            for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (NoSnow(n)) continue; cnt++; sum += loose[n]; }
             if (cnt == 0) { Shortfall += Mathf.Abs(delta); return 0f; }
             float moved = delta;
-            if (delta > 0f) { for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (!wallPoint[n]) loose[n] += delta; } }
+            if (delta > 0f) { for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (!NoSnow(n)) loose[n] += delta; } }
             else
             {
                 float want = -delta * cnt, take = Mathf.Min(want, sum);
                 if (take < want) { Shortfall += (want - take) / cnt; moved = -take / cnt; }
                 float ratio = sum > 0f ? (sum - take) / sum : 0f;
-                for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (!wallPoint[n]) loose[n] *= ratio; }
+                for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (!NoSnow(n)) loose[n] *= ratio; }
             }
             if (mark) MarkLater(lz * LatticeX + lx);
             return moved;
@@ -378,7 +380,7 @@ namespace GE.Survival.Snow
         {
             Points(lx, lz, out int i0, out int j0, out int i1, out int j1);
             var loose = Data.LooseLayer; cnt = 0; float sum = 0f;
-            for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (wallPoint[n]) continue; cnt++; sum += loose[n]; }
+            for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++) { int n = Data.Index(i, j); if (NoSnow(n)) continue; cnt++; sum += loose[n]; }
             return sum;
         }
 
@@ -476,9 +478,9 @@ namespace GE.Survival.Snow
         // put a volume (m3) down as a round heap (loose)
         public void Pile(float x, float z, float r, float vol)
         {
-            float sum = 0f; ForDisc(x, z, r, (i, j, n, w) => { if (!wallPoint[n]) sum += w; });
+            float sum = 0f; ForDisc(x, z, r, (i, j, n, w) => { if (!NoSnow(n)) sum += w; });
             if (sum <= 0f) return; float a = Data.Cell * Data.Cell;
-            ForDisc(x, z, r, (i, j, n, w) => { if (!wallPoint[n]) Data.AddSnow(i, j, vol / a * w / sum); });
+            ForDisc(x, z, r, (i, j, n, w) => { if (!NoSnow(n)) Data.AddSnow(i, j, vol / a * w / sum); });
         }
 
         // melt `m` of snow inside radius r (soft over the last 30 %); returns m3 melted

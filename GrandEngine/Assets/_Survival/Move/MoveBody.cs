@@ -21,7 +21,7 @@ namespace GE.Survival.Move
         public bool Exhausted;
         public float Plough; // S0-MOVE-4: 0 stepping over .. 1 ploughing through the snow (for ANIM's gait too)
         public float Loose, Packed, Ratio, Effort, SlopeDeg, FallDeg, SpeedShare, Sunk, SinkShare = 1f;
-        public float SnowShare = 1f, WindShare = 1f, LoadShare = 1f, Headwind;
+        public float SnowShare = 1f, WindShare = 1f, LoadShare = 1f, Headwind, WadeShare = 1f;
         public bool WindNoRun, LoadNoRun; // MOVE-LOAD: the run cutoffs, held until the wind or the load drops back (hysteresis) // MOVE-LOAD: the three factors (the HUD)
         public GroundKind Kind;
         public bool OnIce, Refused, Scramble, Sliding, Sprinting;
@@ -83,12 +83,14 @@ namespace GE.Survival.Move
 
             // MOVE-LOAD: the wind along the way you go and what you carry multiply with the snow
             var wl = Settings.windLoad; float kg = w.CarriedKg;
-            Headwind = MoveRules.Headwind(w.Wind, dir); SnowShare = g.Speed; WindShare = MoveRules.WindShare(wl, Headwind); LoadShare = MoveRules.LoadShare(wl, kg);
+            // BIOME-1 wade: open water slows like deep snow (the walker's wade numbers); no run in it past the free depth
+            WadeShare = w.WaterHere > 0f && w.Settings != null ? Walker.SnowSlow(w.WaterHere, w.Settings.wadeFreeDepth, w.Settings.wadeDeepDepth, w.Settings.wadeFactor) : 1f;
+            Headwind = MoveRules.Headwind(w.Wind, dir); SnowShare = g.Speed * WadeShare; WindShare = MoveRules.WindShare(wl, Headwind); LoadShare = MoveRules.LoadShare(wl, kg);
             float share = MoveRules.Combine(wl, SnowShare, WindShare, LoadShare);
             w.MoveNote = $"snow x{SnowShare:0.00}  wind x{WindShare:0.00}  load x{LoadShare:0.00}";
             WindNoRun = MoveRules.Blocked(WindNoRun, Headwind, wl.noRunHeadwindMs, wl.runBackHeadwindMs, true);
             LoadNoRun = MoveRules.Blocked(LoadNoRun, kg, wl.noRunKg, wl.runBackKg, false);
-            bool wantsSprint = sprintAsked && Spec.canSprint && g.CanRun && !Exhausted && !Scramble && !WindNoRun && !LoadNoRun;
+            bool wantsSprint = sprintAsked && Spec.canSprint && g.CanRun && WadeShare > 0.99f && !Exhausted && !Scramble && !WindNoRun && !LoadNoRun;
             float top = (wantsSprint ? Spec.sprintSpeed : Spec.walkSpeed) * share * slopeSpeed * (Exhausted ? Settings.stamina.exhaustedSpeed : 1f) * w.TestSpeedX;
             var target = wantDir * top;
             if (Refused) // no way up: keep only the part of the move across the slope

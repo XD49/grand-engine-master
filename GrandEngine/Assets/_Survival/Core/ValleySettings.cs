@@ -56,6 +56,9 @@ namespace GE.Survival.Core
         [Tooltip("Snow under this depth does not slow you, m (a knee)")] public float kneeDepth = 0.5f;
         [Tooltip("At this snow depth and deeper you are at the slowest, m (a waist)")] public float waistDepth = 1.0f;
         [Tooltip("Speed share at waist-deep snow")] [Range(0.05f, 1f)] public float deepSnowFactor = 0.4f;
+        [Tooltip("BIOME-1 wade: open water under this depth does not slow you, m")] public float wadeFreeDepth = 0.15f;
+        [Tooltip("At this water depth and deeper you are at the slowest, m")] public float wadeDeepDepth = 0.8f;
+        [Tooltip("Speed share wading at that depth")] [Range(0.05f, 1f)] public float wadeFactor = 0.35f;
         public float height = 1.8f;
         public float radius = 0.35f;
         public float slopeLimitDeg = 45f;

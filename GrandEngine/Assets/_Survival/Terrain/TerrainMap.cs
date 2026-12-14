@@ -21,7 +21,8 @@ namespace GE.Survival.Terrain
                 for (int i = 0; i < w; i++)
                 {
                     var p = g.Sample(x0 + i * m, z0 + j * m); h[j * w + i] = p.Height;
-                    lf[j * w + i] = p.Basin * Basin + p.Foot * Foot + p.Cliff * Cliff + p.Wide * Wide + p.Pass * Pass;
+                    if (g.Valley != null) { var c = SubTint(p.Sub); if (g.WaterLevel(x0 + i * m, z0 + j * m) > p.Height) c = WaterTint; c.a = 0.5f; lf[j * w + i] = c; }
+                    else lf[j * w + i] = p.Basin * Basin + p.Foot * Foot + p.Cliff * Cliff + p.Wide * Wide + p.Pass * Pass;
                 }
             });
             float lo = float.MaxValue, hi = float.MinValue; foreach (var v in h) { if (v < lo) lo = v; if (v > hi) hi = v; }
@@ -41,7 +42,7 @@ namespace GE.Survival.Terrain
                     if (deg >= sh.rockFromDeg) col = new Color(0.42f, 0.37f, 0.34f);
                     else if (deg >= sh.rubbleFromDeg) col = Color.Lerp(col, new Color(0.7f, 0.64f, 0.58f), 0.7f);
                     // the landform tint (blended by the weights, so the soft borders between wedges show)
-                    col = Color.Lerp(col, lf[j * w + i], 0.33f);
+                    var tint = lf[j * w + i]; col = Color.Lerp(col, tint, g.Valley != null ? (tint == WaterTint ? 0.85f : 0.5f) : 0.33f); col.a = 1f;
                     col *= shade;
                     float x = x0 + i * m, z = z0 + j * m;
                     if (Crosses(a, b, c, 50f)) col = Color.Lerp(col, new Color(0.15f, 0.15f, 0.2f), 0.75f);
@@ -57,6 +58,13 @@ namespace GE.Survival.Terrain
         }
         // landform tints (F3 legend): mountain foot green, cliff red, wide valley blue, narrow pass violet
         public static readonly Color Basin = new Color(0.95f, 0.8f, 0.35f), Foot = new Color(0.35f, 0.85f, 0.35f), Cliff = new Color(0.95f, 0.3f, 0.25f), Wide = new Color(0.3f, 0.55f, 0.95f), Pass = new Color(0.75f, 0.35f, 0.9f);
+        // BIOME-1 sub-biome tints (F3 legend): burned brown, spruce dark green, open bog straw, wet flats teal, valley side grey-violet,
+        // ravine purple, river ice pale blue; open water deep blue
+        public static readonly Color[] SubTints = { new Color(0.5f, 0.38f, 0.3f), new Color(0.62f, 0.82f, 0.98f), new Color(0.4f, 0.72f, 0.72f), new Color(0.12f, 0.42f, 0.2f),
+                                                    new Color(0.92f, 0.85f, 0.5f), new Color(0.66f, 0.62f, 0.74f), new Color(0.62f, 0.3f, 0.62f), new Color(0.2f, 0.4f, 0.8f) };
+        public static readonly Color WaterTint = new Color(0.2f, 0.4f, 0.8f, 0.5f);
+        public static Color SubTint(SubBiome b) => SubTints[(int)b];
+        public static readonly string[] SubNames = { "B burned", "R river", "W wet flats", "S spruce", "O open bog", "V side", "G ravine", "water" };
         static bool Crosses(float a, float b, float c, float step) => Mathf.Floor(a / step) != Mathf.Floor(b / step) || Mathf.Floor(a / step) != Mathf.Floor(c / step);
         static bool Near(float v, float step, float m) { float r = Mathf.Repeat(v, step); return r < m || step - r < m; }
 
@@ -79,5 +87,6 @@ namespace GE.Survival.Terrain
             return tex;
         }
         public static string DefaultPath(int seed) => Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/playtest/2026-12-14_terrain1", $"map_seed{seed}.png"));
+        public static string ValleyPath(int seed) => Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/playtest/biome1", $"valley_seed{seed}.png"));
     }
 }

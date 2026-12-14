@@ -75,6 +75,7 @@ namespace GE.Survival.Terrain
         void Plant(Transform parent, Vector3 world, float buttCm, float topCm, float h, string name)
         {
             world.y = GroundY(world);
+            if (T.Gen.WaterLevel(world.x, world.z) > world.y) return; // BIOME-1: none stands in open water
             var go = new GameObject(name).transform; go.SetParent(parent, false); go.localPosition = Local(world) - parent.localPosition;
             var mf = go.gameObject.AddComponent<MeshFilter>(); mf.sharedMesh = Cone(buttCm * 0.005f, topCm * 0.005f, h);
             go.gameObject.AddComponent<MeshRenderer>().sharedMaterial = Bark(); Count++;

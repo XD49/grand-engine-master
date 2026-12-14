@@ -13,6 +13,7 @@ namespace GE.Survival.Terrain
     public struct LandPoint
     {
         public float Height; public Landform Id;
+        public SubBiome Sub; // BIOME-1: the valley's sub-biome here (Burned on the wedge land)
         public float Basin, Foot, Cliff, Wide, Pass;
         public float Weight(Landform f) => f == Landform.MountainFoot ? Foot : f == Landform.Cliff ? Cliff : f == Landform.WideValley ? Wide : f == Landform.NarrowPass ? Pass : Basin;
     }
@@ -83,7 +84,10 @@ namespace GE.Survival.Terrain
             // the home basin: its long lobe points one way, its centre sits toward it, so the start is off centre near the short side
             lobe = Noise.Hash01(seed, 5, 67, 13) * TwoPi;
             BasinCentre = new Vector2(Mathf.Cos(lobe), Mathf.Sin(lobe)) * Shape.homeBasin.startOffset * Mathf.Max(10f, Shape.homeBasin.meanRadius);
+            // BIOME-1: the valley land (the default): its own coarse map; the camera looks up the valley from the pond
+            if (Shape.form == LandShape.Valley) { Valley = new ValleyMap(seed, Shape.valley); Axis = Valley.Up; OutletDir = -Valley.Up; }
         }
+        public readonly ValleyMap Valley; // null on the wedge land
         readonly float o17, lobe;
         public readonly Vector2 BasinCentre;
 
@@ -153,8 +157,10 @@ namespace GE.Survival.Terrain
             float k = (KeepFloorM + (r - KeepFloorM) / Scale) / r; x *= k; z *= k;
         }
         float Back(float metresAtSource) => metresAtSource * Scale; // a length out past the floor, back to the land's metres
-        public float Height(float x, float z) => Sample(x, z).Height;
-        public LandPoint Sample(float x, float z) { Src(ref x, ref z); return SampleAt(x, z); }
+        public float Height(float x, float z) => Valley != null ? Valley.Height(x, z) : Sample(x, z).Height;
+        public LandPoint Sample(float x, float z) { if (Valley != null) return new LandPoint { Height = Valley.Height(x, z), Sub = Valley.Sub(x, z), Basin = 1f }; Src(ref x, ref z); return SampleAt(x, z); }
+        // BIOME-1: open water's level here (GroundData.NoWater when dry): the pond, oxbows and the beaver pond. No snow is born on it.
+        public float WaterLevel(float x, float z) => Valley != null ? Valley.WaterLevel(x, z) : GroundData.NoWater;
         LandPoint SampleAt(float x, float z)
         {
             var s = Shape; var w = wbuf ??= new float[8];
@@ -321,7 +327,8 @@ namespace GE.Survival.Terrain
                     int il = i > 0 ? i - 1 : i, ir = i < n - 1 ? i + 1 : i, jb = j > 0 ? j - 1 : j, jf = j < n - 1 ? j + 1 : j;
                     float gx = (hs[j * n + ir] - hs[j * n + il]) / ((ir - il) * cell), gz = (hs[jf * n + i] - hs[jb * n + i]) / ((jf - jb) * cell);
                     float deg = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg;
-                    var kd = KindFor(deg); d.SetGenerated(i, j, hs[j * n + i], BornSnow(kd), kd);
+                    var kd = KindFor(deg); float wl = WaterLevel(origin.x + i * cell, origin.y + j * cell); bool wet = wl > hs[j * n + i];
+                    d.SetGenerated(i, j, hs[j * n + i], wet ? 0f : BornSnow(kd), kd); if (wet) d.SetWater(i, j, wl);
                 }
             });
             return d;

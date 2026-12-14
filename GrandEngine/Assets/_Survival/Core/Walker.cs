@@ -36,6 +36,7 @@ namespace GE.Survival.Core
         [Header("Read only")]
         public float SnowHere; // loose snow the legs go into (with a firm ground); the packed crust under it is in CrustHere
         public float CrustHere;
+        public float WaterHere; // BIOME-1: open water the legs wade through, m
         // MOVE-LOAD: the air at the body, m/s toward where it blows (the weather sets it each frame, shelter counted; zero = still)
         public Vector2 Wind;
         // ENV-ALL: the world at this body this frame (air, wind, shelter, felt cold, heat, fire hurt), fed by WalkerEnv like every walker
@@ -119,6 +120,8 @@ namespace GE.Survival.Core
             SnowHere = Ground is IFirmGround fg ? fg.LooseDepth(p.x, p.z) : all;
             CrustHere = Mathf.Max(0f, all - SnowHere); // packed snow (the crust + trodden paths)
             SpeedFactor = SnowSlow(SnowHere, s.kneeDepth, s.waistDepth, s.deepSnowFactor);
+            WaterHere = Ground is IWaterGround wg ? wg.WaterDepth(p.x, p.z) : 0f;
+            if (WaterHere > 0f) SpeedFactor *= SnowSlow(WaterHere, s.wadeFreeDepth, s.wadeDeepDepth, s.wadeFactor);
             var m = Vector2.ClampMagnitude(Move, 1f);
             bool sprinting = Sprint && m.y > 0.1f;
             float top = (sprinting ? s.sprintSpeed : s.walkSpeed) * SpeedFactor;

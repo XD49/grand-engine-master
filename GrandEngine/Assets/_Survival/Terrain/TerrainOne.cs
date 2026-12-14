@@ -26,6 +26,7 @@ namespace GE.Survival.Terrain
         public void EditorSet1b(bool window, float snowM) { forceWindow = window; bornSnowM = snowM; } // the TERRAIN-1b hand scene
 #endif
         public TerrainGen Gen { get; private set; }
+        public int WaterBodies { get; private set; }
         public GroundData Ground { get; private set; }
         public GroundWindow Window { get; private set; }   // TERRAIN-1b (settings.streamWindow): null = the one patch
         // where the player really is (metres from the land's start): ONE-WORLD-1 1b, the scene's own position (kept for the save)
@@ -135,11 +136,13 @@ namespace GE.Survival.Terrain
             Far.Build(Gen, settings.patchSize, settings.farRadius, judge, body.groundMaterial, Chunks);
             var sk = new GameObject("Ring skirts").AddComponent<Skirts>(); sk.transform.SetParent(worldRoot, false); sk.Build(Chunks, judge, body.groundMaterial);
             if (Window == null) EdgeWalls();
+            WaterBodies = Gen.Valley != null ? WaterSurfaces.Build(Gen.Valley, worldRoot) : 0;
             Player.Ground = Ground;
             float axisYaw = Mathf.Atan2(Gen.Axis.x, Gen.Axis.y) * Mathf.Rad2Deg; // look up the valley
             Player.Place(at, toStart ? axisYaw : Player.transform.eulerAngles.y);
             if (toStart) Camera.ResetView(axisYaw);
             builtKey = Key(); pendingKey = null; Builds++; Ready = true;
+            if (Gen.Valley != null) Debug.Log("BIOME " + Gen.Valley.Describe());
             Debug.Log($"TERRAIN seed {Seed}: {Ground.Nx}x{Ground.Nz} points ({settings.patchSize:0} m at {settings.cellSize} m) generated in {GenerateMs:0} ms; " +
                       $"ring {Chunks.Shown} of {Chunks.ChunksX * Chunks.ChunksZ} chunks drawn in {RingMs:0} ms; far land {Far.Tiles} tiles in {Far.BuildMs:0} ms");
         }
@@ -269,7 +272,7 @@ namespace GE.Survival.Terrain
             if (!on) return;
             if (mapTex != null && mapKey == builtKey) return;
             if (mapTex != null) Destroy(mapTex);
-            mapTex = TerrainMap.Save(Gen, MapMetres, 1024, settings.patchSize, TerrainMap.DefaultPath(Seed), true); mapKey = builtKey;
+            mapTex = TerrainMap.Save(Gen, MapMetres, 1024, settings.patchSize, Gen.Valley != null ? TerrainMap.ValleyPath(Seed) : TerrainMap.DefaultPath(Seed), true); mapKey = builtKey;
         }
         void OnDestroy() { if (mapTex != null) Destroy(mapTex); Window?.Dispose(); }
 
@@ -291,7 +294,8 @@ namespace GE.Survival.Terrain
             // a small legend under it: the landform tints
             float ly = y0 + size + 2f, lx = x0;
             void Key(Color c, string t) { var w0 = GUI.color; GUI.color = c; GUI.DrawTexture(new Rect(lx, ly + 5f, 10f, 10f), Texture2D.whiteTexture); GUI.color = w0; GUI.Label(new Rect(lx + 13f, ly, 90f, 20f), t); lx += 13f + GUI.skin.label.CalcSize(new GUIContent(t)).x + 8f; }
-            Key(TerrainMap.Basin, "home basin"); Key(TerrainMap.Foot, "foot"); Key(TerrainMap.Cliff, "cliff"); Key(TerrainMap.Wide, "valley"); Key(TerrainMap.Pass, "pass");
+            if (Gen.Valley != null) { for (int b = 0; b < 8; b++) { Key(TerrainMap.SubTints[b], TerrainMap.SubNames[b]); if (b == 3) { lx = x0; ly += 16f; } } ly += 2f; }
+            else { Key(TerrainMap.Basin, "home basin"); Key(TerrainMap.Foot, "foot"); Key(TerrainMap.Cliff, "cliff"); Key(TerrainMap.Wide, "valley"); Key(TerrainMap.Pass, "pass"); }
             GUI.Label(new Rect(x0, ly + 18f, size + 40f, 20f), $"seed {Seed}, {MapMetres:0} m, north up");
         }
         public void SetFast(bool on) { Fast = on; Player.Settings = on ? walkFast : walk; Player.TestSpeedX = on ? 5f : 1f; }
@@ -333,7 +337,7 @@ namespace GE.Survival.Terrain
             if (!Ready) return;
             var p = Player.transform.position; float slope = Ground.Slope(p.x, p.z);
             string fog = FogMode == 0 ? "haze" : FogMode == 1 ? "game fog" : "no fog";
-            GUI.Label(new Rect(10, 10, 900, 22), $"seed {Seed}   {WorldPos(p).x:0} / {WorldPos(p).z:0}{(Window != null ? $" (window shifts {Window.Shifts}, kept pages {Window.KeptPages})" : "")}   height {p.y:0.0} m   slope {slope:0} deg   {Ground.KindAt(Mathf.Clamp(Mathf.RoundToInt((p.x - Ground.Origin.x) / Ground.Cell), 0, Ground.Nx - 1), Mathf.Clamp(Mathf.RoundToInt((p.z - Ground.Origin.y) / Ground.Cell), 0, Ground.Nz - 1))}   {Gen.Sample(WorldPos(p).x, WorldPos(p).z).Id}");
+            GUI.Label(new Rect(10, 10, 900, 22), $"seed {Seed}   {WorldPos(p).x:0} / {WorldPos(p).z:0}{(Window != null ? $" (window shifts {Window.Shifts}, kept pages {Window.KeptPages})" : "")}   height {p.y:0.0} m   slope {slope:0} deg   {Ground.KindAt(Mathf.Clamp(Mathf.RoundToInt((p.x - Ground.Origin.x) / Ground.Cell), 0, Ground.Nx - 1), Mathf.Clamp(Mathf.RoundToInt((p.z - Ground.Origin.y) / Ground.Cell), 0, Ground.Nz - 1))}   {(Gen.Valley != null ? TerrainMap.SubNames[(int)Gen.Valley.Sub(WorldPos(p).x, WorldPos(p).z)] + (Player.WaterHere > 0f ? $"   wading {Player.WaterHere:0.00} m" : "") : Gen.Sample(WorldPos(p).x, WorldPos(p).z).Id.ToString())}");
             DrawMap();
             if (ViewOptions.HelpShown) {
             GUI.Label(new Rect(10, 30, 900, 22), $"F1 {fog}   F2 high view   F3 map {(MapShown ? "on" : "off")}   F4 fast {(Fast ? "on" : "off")}   hold F5 new land   hold Home start");
