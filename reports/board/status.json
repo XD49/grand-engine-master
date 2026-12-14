@@ -15,7 +15,7 @@
     },
     {
       "dept": "art",
-      "doing": "MOB-LOOK-7 v10 done: flue back (7,086 tris); shin +30% variant for his pick (1.016 m, 1.6 cm over waist line); dead face-up body shut/fed/gone + 25 m fog (reads weakly); small core pack 0.64% of frame vs 2.35%. Next: v11 texture test (MOB-LOOK-8).",
+      "doing": "MOB-LOOK-7 v10b done: shin +19% (0.998 m, under the waist); dead raised forearm marker + real empty socket (+90 tris, 7,176); coat back patched (render-time, flat) + dark steel pack 0.65% of frame. Next: v11 texture test (MOB-LOOK-8).",
       "waiting": "",
       "blocked": ""
     },
