@@ -70,6 +70,7 @@ namespace GE.Survival.FireScene
         [Tooltip("...and the burn grows in a line from fireBurnMinKw to the full fireBurnHpPerS at this many kW")] public float fireBurnFullKw = 8f;
         [Tooltip("BURN-2 (director 12-14): the feet burn only within this of a FLAMING segment's surface, m (embers and hot wood never burn at a distance)")] public float fireBurnTouchM = 0.3f;
         [Tooltip("BURN-2: the kW for the line above = the flaming segments within this of the feet, m (the flames round the feet, not the whole fire's kW)")] public float fireBurnNearM = 1f;
+        [Tooltip("EMBER-BURN (director 12-14, \"ember hurt a little\"): health lost per second while the feet touch an EMBER segment (the same fireBurnTouchM touch); embers never burn at a distance. Live")] public float emberBurnHpPerS = 1f;
         [Header("The body (two-stage cold: warmth like oxygen, then health)")]
         public ColdSettings cold = new ColdSettings
         {
