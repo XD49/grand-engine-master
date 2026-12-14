@@ -82,3 +82,4 @@ Lead's sheet sent, NOT judged yet: reports/design/machine-species/species_sheet_
 - Grille: L, the ring with spokes.
 - Feet: no toes, only a plain wide plate.
 - Art briefed for v08b: these three + shoulder sunk into the shell + hip socket + procedural-walk prep. Back layout not judged. Open design gap: live fire riding on the player's back (no rules yet).
+- Dead body (15 Dec ~18:00, director): the dead / cold-out fire maker lies FACE UP "so we can feed fire into it if we want". Lead's reading (not yet confirmed by him): a cold-out one can be fed and re-lit by the player; what it then does (stranger again? a warm spot? grateful?) is undesigned and touches the parked friendship idea. Ask him before designing it. Art briefed.
