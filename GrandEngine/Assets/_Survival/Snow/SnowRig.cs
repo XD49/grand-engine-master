@@ -61,6 +61,8 @@ namespace GE.Survival.Snow
         public Vector2 WindToward => WeatherState.Toward(WindDeg);
         // S0-SNOW-MERGE: Survival_One's rig owns the keys and writes its own help line here
         public bool HelpReady => help;
+        // LIFE-BAR-1: the key-hint line's bottom, in screen px above the screen's bottom (its own 14 canvas px when 0); grows upward
+        public void LiftHelp(float px) { if (!help || !hud) return; float s = Mathf.Max(0.01f, hud.scaleFactor); help.rectTransform.anchoredPosition = new Vector2(16f, px > 0f ? px / s : 14f); }
         public void SetHelp(string text) { if (help) help.text = text; }
         public bool HelpShown { get => help && help.enabled; set { if (help) help.enabled = value; } }
 

@@ -8,7 +8,8 @@ namespace GE.Survival.FireScene
     // inside a burning group's footprint (its radius, flat), health falls at NightSettings.fireBurnHpPerS (live).
     public sealed class NightHealth : MonoBehaviour
     {
-        NightScene ns; ColdBody body; WoodFireRig rig; OneRig one; Texture2D white;
+        NightScene ns; ColdBody body; WoodFireRig rig; OneRig one; Texture2D white; LifeBar lifeBar;
+        public LifeBar LifeBarNow => lifeBar; // probes
         public bool InFire { get; private set; }
         public float UnderKw { get; private set; }
         public float BurnPerS { get; private set; }
@@ -45,20 +46,32 @@ namespace GE.Survival.FireScene
         void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || !ns || !ns.settings || !body) return;
-            float h = Screen.height, w = h * 0.22f, t = h * 0.012f, x = h * 0.03f, y = h - h * 0.035f - t;
+            var st = ns.settings; float h = Screen.height, w = h * 0.22f, t = h * 0.012f, x = h * 0.03f, y = h - h * 0.035f - t;
             var old = GUI.color;
-            if (ns.settings.healthBar) Bar(new Rect(x, y, w, t), body.Health / 100f, BurnPerS > 0f ? new Color(0.85f, 0.35f, 0.15f, 0.95f) : new Color(0.62f, 0.14f, 0.12f, 0.9f));
-            if (ns.settings.warmthBar) Bar(new Rect(x, y - t * 2f, w, t), body.Warmth / 100f, new Color(0.85f, 0.6f, 0.25f, 0.9f));
+            // LIFE-BAR-1: the ice life bar where the bars were (its lowest spike on their bottom line); stamina a thin line over it
+            float staminaY = y - t * 4f, staminaW = w, staminaT = t;
+            if (st.lifeBar)
+            {
+                lifeBar ??= new LifeBar();
+                lifeBar.Draw(x, h - h * 0.035f, st.lifeBarScale, body.Health / 100f, body.Warmth / 100f, st.lifeBarFade);
+                float u = LifeBar.UnitFor(st.lifeBarScale); staminaT = Mathf.Max(2f, Mathf.Round(3f * h / 720f));
+                staminaY = h - h * 0.035f - (LifeBar.Spike * 2f + LifeBar.H + 2f) * u - staminaT; staminaW = LifeBar.W * u;
+                y = staminaY - t * 2f; // the old bars, when shown to compare, go above
+            }
+            if ((!st.lifeBar || st.oldBars) && st.healthBar) Bar(new Rect(x, y, w, t), body.Health / 100f, BurnPerS > 0f ? new Color(0.85f, 0.35f, 0.15f, 0.95f) : new Color(0.62f, 0.14f, 0.12f, 0.9f));
+            if ((!st.lifeBar || st.oldBars) && st.warmthBar) Bar(new Rect(x, y - t * 2f, w, t), body.Warmth / 100f, new Color(0.85f, 0.6f, 0.25f, 0.9f));
             // STAM-1: a plain temporary stamina bar; the part over the cold's top is shaded; red while exhausted
             var sb = one && one.Move ? one.Move.PlayerBody : null;
             if (sb && sb.Settings)
             {
-                var r = new Rect(x, y - t * 4f, w, t); float max = Mathf.Max(1f, sb.Settings.stamina.max);
+                var r = new Rect(x, staminaY, staminaW, staminaT); float max = Mathf.Max(1f, sb.Settings.stamina.max);
                 Bar(r, sb.Stamina / max, sb.Exhausted ? new Color(0.8f, 0.3f, 0.25f, 0.9f) : new Color(0.75f, 0.8f, 0.85f, 0.9f));
                 float top = Mathf.Clamp01(sb.Top / max);
                 if (top < 0.999f) { GUI.color = new Color(0.25f, 0.4f, 0.6f, 0.5f); GUI.DrawTexture(new Rect(r.x + r.width * top, r.y, r.width * (1f - top), r.height), white); }
             }
             GUI.color = old;
+            // LIFE-BAR-1: the key-hint line (bottom left) goes above whatever is drawn here, 6 px clear
+            if (one && one.Snow) one.Snow.LiftHelp(st.lifeBar ? h - (st.oldBars ? y - t * (st.warmthBar ? 2f : 0f) : staminaY) + 6f * h / 720f : 0f);
         }
         void Bar(Rect r, float share, Color c)
         {
