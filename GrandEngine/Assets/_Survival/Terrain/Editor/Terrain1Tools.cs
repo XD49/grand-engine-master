@@ -130,7 +130,7 @@ namespace GE.Survival.Terrain.EditorTools
                 $"rock {100f * rock / n:0.0}%, rubble {100f * rubble / n:0.0}%; patch edge median height {med:0} m (lowest {edge[0]:0}, highest {edge[edge.Count - 1]:0}); highest {maxH:0} m");
             Check($"seed {seed}: the floor is walkable rolling ground (mean slope {fs:0.0} deg under 10)", fs < 10f);
             Check($"seed {seed}: the land climbs outward (edge median {med:0} m over 60)", med > 60f);
-            Check($"seed {seed}: there is rock ({100f * rock / n:0.0}% over 1)", rock > n / 100);
+            Check($"seed {seed}: there is rock ({100f * rock / n:0.0}% over 0.3; one 30-60 m cliff face since 12-14)", rock * 1000 > n * 3);
             TerrainMap.Save(gen, root.Settings.patchSize * 2f, 1024, root.Settings.patchSize, Path.Combine(Stills, $"map_seed{seed}.png"));
             // the wedges round the start
             {
