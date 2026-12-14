@@ -127,6 +127,18 @@ namespace GE.Survival.Snow
         }
         public ValleyDrift Coarse { get; private set; } // WORLD-DRIFT SEAM: the coarse drift outside the window (null = off)
         public void SetWeatherNow(WeatherKind k) => Weather.Force(settings.weather, k);
+        // START-1 (director 12-14: "can we have similar weather for the starter area we have?"): on the window host the weather
+        // starts as Night1's mild starter day (NightSettings.mild, copied: snowfall kind, 2 m/s wind, 0.2 cm/h). While the kind
+        // is snowfall those numbers hold; 7 / 9 (calm, blizzard) give that weather's own
+        public const float MildWindMs = 2f, MildFallCmH = 0.2f;
+        bool mildSet;
+        void StarterMild()
+        {
+            if (!(Host is IWindowSave) || Weather == null) return;
+            if (!mildSet) { mildSet = true; SetWeatherNow(WeatherKind.Snowfall); }
+            if (Weather.Kind == WeatherKind.Snowfall) { Weather.WindAdd = MildWindMs - settings.weather.Get(WeatherKind.Snowfall).windMs; Weather.FallSet = MildFallCmH; }
+            else { Weather.WindAdd = 0f; Weather.FallSet = -1f; }
+        }
         public void ResetWorst() { WorstStepMs = 0f; WorstFrameDriftMs = 0f; }
         public void FreshSnow() { if (Host.Ready) Bind(); }
 
@@ -139,6 +151,7 @@ namespace GE.Survival.Snow
             if (settings.timeScale != seenTime) TimeScale = seenTime = settings.timeScale;
             if (settings.weather.windTowardDeg != seenWind) WindDeg = seenWind = settings.weather.windTowardDeg;
             Weather.Update(settings.weather, rdt);
+            StarterMild();
             float gdt = rdt * TimeScale; GameSeconds += gdt;
 
             // the drift, a few steps a second
@@ -367,14 +380,16 @@ namespace GE.Survival.Snow
         void Keys(float rdt)
         {
             var kb = Keyboard.current; if (kb == null) return;
-            if (kb.digit1Key.wasPressedThisFrame) Weather.Set(settings.weather, WeatherKind.Calm);
-            if (kb.digit2Key.wasPressedThisFrame) Weather.Set(settings.weather, WeatherKind.Snowfall);
-            if (kb.digit3Key.wasPressedThisFrame) Weather.Set(settings.weather, WeatherKind.Blizzard);
+            // KEYS-1 (Survival_Terrain1b): on the window host the dig tools own 1-5, so the weather is 7 / 8 / 9 there
+            bool win = Host is IWindowSave;
+            if ((win ? kb.digit7Key : kb.digit1Key).wasPressedThisFrame) Weather.Set(settings.weather, WeatherKind.Calm);
+            if ((win ? kb.digit8Key : kb.digit2Key).wasPressedThisFrame) Weather.Set(settings.weather, WeatherKind.Snowfall);
+            if ((win ? kb.digit9Key : kb.digit3Key).wasPressedThisFrame) Weather.Set(settings.weather, WeatherKind.Blizzard);
             if (kb.leftBracketKey.wasPressedThisFrame) WindDeg = Mathf.Repeat(WindDeg - 45f, 360f);
             if (kb.rightBracketKey.wasPressedThisFrame) WindDeg = Mathf.Repeat(WindDeg + 45f, 360f);
             if (kb.tKey.wasPressedThisFrame) TimeScale = TimeScale < 5f ? 10f : TimeScale < 30f ? 60f : 1f;
             if (kb.rKey.wasPressedThisFrame) FreshSnow();
-            if (kb.hKey.wasPressedThisFrame && help) help.enabled = !help.enabled;
+            if (kb.hKey.wasPressedThisFrame && help) { help.enabled = !help.enabled; ViewOptions.HelpShown = help.enabled; }
             if (kb.fKey.wasPressedThisFrame) { var w = Host.Player.transform; PlaceFire(w.position + w.forward * 1.8f); }
             if (kb.qKey.isPressed) { scoopAt -= rdt; if (scoopAt <= 0f) { Scoop(); scoopAt = settings.shovel.scoopSeconds; } } else scoopAt = 0f;
         }
@@ -404,7 +419,7 @@ namespace GE.Survival.Snow
         {
             if (Weather == null || Host == null || !Host.Ready) return;
             // SCALE-1: a fog distance picked on a key (Survival_Terrain1b's F8) wins over the weather's
-            var fog = GE.Survival.Core.ViewOptions.FogEndM > 0f ? new Vector2(GE.Survival.Core.ViewOptions.FogEndM * 0.15f, GE.Survival.Core.ViewOptions.FogEndM) : Weather.Fog;
+            var fog = GE.Survival.Core.ViewOptions.FogEndM > 0f ? new Vector2(GE.Survival.Core.ViewOptions.FogStartM >= 0f ? GE.Survival.Core.ViewOptions.FogStartM : GE.Survival.Core.ViewOptions.FogEndM * 0.15f, GE.Survival.Core.ViewOptions.FogEndM) : Weather.Fog;
             RenderSettings.fogStartDistance = fog.x; RenderSettings.fogEndDistance = Mathf.Max(fog.x + 1f, fog.y);
             var cam = Host.Camera ? Host.Camera.Cam : null;
             if (cam) cam.farClipPlane = Mathf.Max(RenderSettings.fogEndDistance + 5f, 30f);
@@ -432,7 +447,9 @@ namespace GE.Survival.Snow
             signs = Label(cv.transform, font, 20, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(700f, 30f));
             info = Label(cv.transform, font, 16, TextAnchor.UpperRight, new Vector2(1f, 1f), new Vector2(-16f, -14f), new Vector2(520f, 84f)); // MOVE-LOAD: a third line, the move factors
             help = Label(cv.transform, font, 15, TextAnchor.LowerLeft, new Vector2(0f, 0f), new Vector2(16f, 14f), new Vector2(760f, 60f));
-            help.text = "WASD walk  Shift sprint  mouse look  |  1 calm  2 snowfall  3 blizzard  [ ] turn wind  T time x1/x10/x60\nQ shovel (hold)  F light the fire here  R fresh snow  H hide this";
+            help.text = Host is IWindowSave
+                ? "WASD walk  Shift sprint  mouse look  |  7 calm  8 snowfall  9 blizzard  [ ] turn wind  T time x1/x10/x60\nQ shovel (hold)  F light the fire here  R fresh snow  H hide the help"
+                : "WASD walk  Shift sprint  mouse look  |  1 calm  2 snowfall  3 blizzard  [ ] turn wind  T time x1/x10/x60\nQ shovel (hold)  F light the fire here  R fresh snow  H hide this";
         }
         Text Label(Transform parent, Font font, int size, TextAnchor anchor, Vector2 pivot, Vector2 pos, Vector2 box)
         {

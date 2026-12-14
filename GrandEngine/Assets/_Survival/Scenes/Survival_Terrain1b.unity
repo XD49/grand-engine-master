@@ -357,7 +357,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GE.Survival.Terrain::GE.Survival.Terrain.TerrainOne
   settings: {fileID: 11400000, guid: 3a5c9d152b055d649a373b1eb88db371, type: 2}
   forceWindow: 1
-  bornSnowM: 0.3
+  bornSnowM: 0.2
   body: {fileID: 11400000, guid: 9b8dbdb4606410c44930643aaee190e5, type: 2}
 --- !u!4 &1659936521
 Transform:

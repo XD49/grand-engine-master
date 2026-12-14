@@ -4,8 +4,9 @@ namespace GE.Survival.Core
     // be judged through the weather. FogEndM 0 = the weather's own fog; FlakeMul 1 = the weather's own falling snow, 0 = none.
     public static class ViewOptions
     {
-        public static float FogEndM = 0f;
+        public static float FogEndM = 0f, FogStartM = -1f; // FogStartM -1 = 15 % of the end
         public static float FlakeMul = 1f;
-        public static void Reset() { FogEndM = 0f; FlakeMul = 1f; }
+        public static bool HelpShown = true; // KEYS-1: H (the snow rig's key) shows or hides every help line in the scene
+        public static void Reset() { FogEndM = 0f; FogStartM = -1f; FlakeMul = 1f; HelpShown = true; }
     }
 }

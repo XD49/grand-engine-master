@@ -16,7 +16,7 @@ namespace GE.Survival.Terrain.EditorTools
     public static class Terrain1bScene
     {
         public const string ScenePath = "Assets/_Survival/Scenes/Survival_Terrain1b.unity";
-        public const float BornSnowM = 0.3f;
+        public const float BornSnowM = 0.2f; // START-1: Night1's loose snow (19.7 cm on a ring 100 m out, 20.2 cm under the feet walking)
         const string ValleyPath = "Assets/_Survival/Settings/ValleySettings.asset";
         const string MovePath = "Assets/_Survival/Move/Settings/MoveSettings.asset";
         const string SnowPath = "Assets/_Survival/One/Settings/OneSnowSettings.asset";

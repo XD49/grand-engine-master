@@ -265,6 +265,7 @@ namespace GE.Survival.Core
         public int MaxRebuildsPerFrame;
         public Vector3 Focus;
         public int Waiting => dirty.Count;
+        public MeshFilter ChunkFilter(int cx, int cz) => filters == null || cx < 0 || cz < 0 || cx >= ChunksX || cz >= ChunksZ ? null : filters[cz * ChunksX + cx]; // gate probe
         readonly List<int> order = new List<int>();
         public void FlushBudget()
         {

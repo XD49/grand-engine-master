@@ -37,8 +37,10 @@ namespace GE.Survival.Terrain.EditorTools
         // TRACK-1 (director 12-14: the trodden path drawn elsewhere on the way back, square plates at its edge): 150 m out across the
         // shifts (220 m: the window shifts past 64 m by 32 m pages) and back on the same route, F4 fast walk; the drawn path must lie under every walked point and every hidden ground point
         //   -projectPath . -executeMethod GE.Survival.Terrain.EditorTools.Terrain1bWalkGate.RunTrackAndQuit -logFile Logs/t1b_track.log
-        static bool trackOnly;
+        static bool trackOnly, gapOnly;
         public static void RunTrackAndQuit() { trackOnly = true; RunAndQuit(); }
+        public static void RunGapAndQuit() { gapOnly = true; RunAndQuit(); }
+        static bool viewOnly; public static void RunViewAndQuit() { viewOnly = true; RunAndQuit(); }
         public static void RunAndQuit()
         {
             if (EditorApplication.isPlaying) { Debug.LogError("T1BWALK: stop Play first"); return; }
@@ -51,12 +53,12 @@ namespace GE.Survival.Terrain.EditorTools
             seedNote = "";
             for (int sd = 1; sd <= 40; sd++)
             {
-                var path = Route(new TerrainGen(sd, t.shape), Vector3.zero, Out, 0.36f, out var n);
+                var path = Route(new TerrainGen(sd, t.shape) { Scale = TerrainOne.Scales[0], KeepFloorM = TerrainOne.ScaleKeepFloorM[0] }, Vector3.zero, Out, 0.36f, out var n);
                 if (path.Count > 0) { t.seed = sd; seedNote += $"seed {sd}: {n}"; break; }
                 if (sd <= 3) seedNote += $"seed {sd}: {n}; ";
                 if (sd == 40) { t.seed = 1; seedNote += "none of seeds 1-40 has a way 3 km out the walk rules can climb (under 20 deg, no 3 m piece over 26 deg, no ledge point over 28 deg); seed 1"; }
             }
-            jobs.Clear(); jobs.Push(trackOnly ? TrackGate() : Gate()); t0 = EditorApplication.timeSinceStartup;
+            jobs.Clear(); jobs.Push(viewOnly ? ViewGate() : gapOnly ? GapGate() : trackOnly ? TrackGate() : Gate()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -416,6 +418,138 @@ namespace GE.Survival.Terrain.EditorTools
             }
             Check($"no hole: every hidden ground point near the track has the fine mesh over it ({holes} of {hiddenN} bare){firstHole}", hiddenN > 0 && holes == 0);
             T.Camera.Yaw += 180f; yield return Seconds(0.5f); TrackStill("track_back_at_start");
+        }
+        // GAP-1 (director 12-14: "the snow patch kinda glitch ... it cant load fast enough, so I see the missing faces"): every frame
+        // of a walk across shifts, the ground drawn within 30 m of the player is checked against what it should be: a chunk not
+        // drawn or drawn off its place, a ground point dropped under the fine mesh with no fine mesh over it (a hole), a trodden
+        // point the chunk has not dropped yet (the path under the snow). A gap that lasts more than one frame fails.
+        const float GapR = 30f;
+        static readonly Dictionary<long, int> gapRun = new Dictionary<long, int>(), gapNext = new Dictionary<long, int>();
+        static readonly Dictionary<int, List<Vector3>> chunkV = new Dictionary<int, List<Vector3>>();
+        static readonly Dictionary<Vector2Int, List<Vector3>> tileV = new Dictionary<Vector2Int, List<Vector3>>();
+        static int gapFrames, gapLong, worstRun, gapChecked; static readonly Dictionary<string, int> gapKinds = new Dictionary<string, int>(); static string firstGap = "";
+        static void GapFrame()
+        {
+            var g = T.Ground; var ch = T.Chunks; var p = T.Player.transform.position; int cpc = ch.CellsPerChunk;
+            chunkV.Clear(); tileV.Clear(); gapNext.Clear(); gapChecked++;
+            foreach (var mf in M.Prints.GetComponentsInChildren<MeshFilter>(false))
+            {
+                var m = mf.sharedMesh; if (!m || m.vertexCount == 0) continue;
+                var r = mf.GetComponent<Renderer>(); if (r && Flat(r.bounds.center - p).magnitude > GapR + 4f) continue;
+                var v = new List<Vector3>(); m.GetVertices(v); var tr = mf.transform;
+                foreach (var q in v) { var w = tr.TransformPoint(q); var c = new Vector2Int(Mathf.FloorToInt(w.x * 2f), Mathf.FloorToInt(w.z * 2f)); if (!tileV.TryGetValue(c, out var l)) tileV[c] = l = new List<Vector3>(); l.Add(w); }
+            }
+            bool TileAt(Vector3 at)
+            {
+                int cx = Mathf.FloorToInt(at.x * 2f), cz = Mathf.FloorToInt(at.z * 2f);
+                for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (tileV.TryGetValue(new Vector2Int(cx + dx, cz + dz), out var l)) foreach (var w in l) if (Flat(w - at).magnitude < 0.05f) return true;
+                return false;
+            }
+            g.Nearest(p.x, p.z, out int pi, out int pj); int R = Mathf.CeilToInt(GapR / g.Cell); bool any = false;
+            for (int j = pj - R; j <= pj + R; j++) for (int i = pi - R; i <= pi + R; i++)
+            {
+                if (!g.InRange(i, j)) continue;
+                var at = new Vector3(g.Origin.x + i * g.Cell, 0f, g.Origin.y + j * g.Cell); if (Flat(at - p).magnitude > GapR) continue;
+                int cx = Mathf.Min(i / cpc, ch.ChunksX - 1), cz = Mathf.Min(j / cpc, ch.ChunksZ - 1), n = cz * ch.ChunksX + cx;
+                string kind = null;
+                var f = ch.ChunkFilter(cx, cz);
+                if (!f || !f.gameObject.activeInHierarchy || !f.sharedMesh || f.sharedMesh.vertexCount == 0) kind = "chunk not drawn";
+                else
+                {
+                    if (!chunkV.TryGetValue(n, out var cv)) { chunkV[n] = cv = new List<Vector3>(); f.sharedMesh.GetVertices(cv); for (int q = 0; q < cv.Count; q++) cv[q] = f.transform.TransformPoint(cv[q]); }
+                    int ci0 = cx * cpc, cj0 = cz * cpc, w = Mathf.Min(ci0 + cpc, g.Nx - 1) - ci0 + 1, vi = (j - cj0) * w + (i - ci0);
+                    if (vi < 0 || vi >= cv.Count || Flat(cv[vi] - at).magnitude > 0.05f) kind = "chunk drawn off its place";
+                    else
+                    {
+                        bool dropped = cv[vi].y < Mathf.Min(g.FirmAt(i, j), g.GroundAt(i, j)) - GroundChunks.HiddenDrop * 0.5f, hidden = M.Prints.IsHidden(i, j);
+                        if (dropped && !TileAt(cv[vi])) kind = "hole (dropped, no fine mesh over it)";
+                        else if (hidden && !dropped) kind = "trodden point not dropped yet (path under the snow)";
+                    }
+                }
+                if (kind == null) continue;
+                // keyed by the place in the land (not the window index, which moves at a shift)
+                any = true; var wa = T.WorldPos(at); long key = ((long)Mathf.RoundToInt(wa.x / g.Cell) << 32) ^ (uint)Mathf.RoundToInt(wa.z / g.Cell);
+                int run = (gapRun.TryGetValue(key, out var rr) ? rr : 0) + 1; gapNext[key] = run;
+                if (run == 2) { gapLong++; gapKinds[kind] = (gapKinds.TryGetValue(kind, out var kk) ? kk : 0) + 1; if (firstGap == "") firstGap = $" (first: {kind}, {Flat(at - p).magnitude:0.0} m from the player, frame {gapChecked}{(T.Chunks.ShiftedThisFrame ? ", a shift frame" : "")})"; }
+                worstRun = Mathf.Max(worstRun, run);
+            }
+            if (any) gapFrames++;
+            gapRun.Clear(); foreach (var kv in gapNext) gapRun[kv.Key] = kv.Value;
+        }
+        static IEnumerator GapGate()
+        {
+            float give = Time.realtimeSinceStartup + 120f;
+            while (Time.realtimeSinceStartup < give && (!(T = Object.FindAnyObjectByType<TerrainOne>()) || !T.Ready || !(M = Object.FindAnyObjectByType<MoveRig>()) || !M.Ready)) yield return null;
+            if (!T || !T.Ready || !M || !M.Ready || T.Window == null) { Log("STUCK the scene did not get ready (or no window)"); fails++; yield break; }
+            yield return Frames(30);
+            var home = World(T.Player.transform.position); lastWorld = home; lastOver = Over(T.Player.transform.position); lastShifts = T.Window.Shifts;
+            var route = Route(home, 240f, out var note); Log("gap route: " + note);
+            if (route.Count < 2) { Check("a walkable route 220 m out", false); yield break; }
+            int kSlow = route.Count - 1, kOut = route.Count - 1;
+            for (int k = route.Count - 1; k >= 0; k--) { float d = Flat(route[k] - home).magnitude; if (d >= 110f) kSlow = k; if (d >= 220f) kOut = k; }
+            int s0 = T.Window.Shifts; watching = true; worstFrame = 0f;
+            System.Action<Vector3> each = _ => GapFrame();
+            yield return Follow(route, 0, kSlow, each);
+            int sSlow = T.Window.Shifts - s0; Log($"F4 off: {Flat(World(T.Player.transform.position) - home).magnitude:0} m out, {sSlow} shift(s), frames checked {gapChecked}, gaps over 1 frame {gapLong}");
+            yield return Tap(Key.F4);
+            yield return Follow(route, kSlow, kOut, each);
+            yield return Follow(route, kOut, 0, each);
+            int sAll = T.Window.Shifts - s0;
+            var kinds = new System.Text.StringBuilder(); foreach (var kv in gapKinds) kinds.Append($"; {kv.Key}: {kv.Value}");
+            Log($"gap walk: {gapChecked} frames checked, {gapFrames} with any gap (1 frame allowed), {sAll} shift(s), worst gap {worstRun} frame(s), worst frame {worstFrame:0} ms, {slowFrames} over 50 ms{kinds}");
+            Check($"the walk crossed shifts with F4 off and on ({sSlow} with F4 off, {sAll} in all)", sSlow >= 1 && sAll >= 3);
+            Check($"no gap in the ground within {GapR:0} m lasts more than one frame ({gapLong} point-gaps over 1 frame, worst {worstRun} frames){firstGap}", gapChecked > 500 && gapLong == 0);
+        }
+        // KEYS-1 / VIEW-1 (PC1 12-14: F8 and F9 showed no change): each step pressed as he presses it, the value the scene reads
+        // logged, and a still per step
+        static IEnumerator ViewGate()
+        {
+            float give = Time.realtimeSinceStartup + 120f;
+            while (Time.realtimeSinceStartup < give && (!(T = Object.FindAnyObjectByType<TerrainOne>()) || !T.Ready || !(M = Object.FindAnyObjectByType<MoveRig>()) || !M.Ready)) yield return null;
+            S = Object.FindAnyObjectByType<SnowRig>();
+            if (!T || !T.Ready || !S) { Log("STUCK the scene did not get ready"); fails++; yield break; }
+            yield return Frames(30);
+            yield return Tap(Key.Digit8); yield return Seconds(3f); // snowfall, so the flakes have something to thin
+            T.Camera.Pitch = 8f; yield return Seconds(0.5f);
+            ParticleSystem flakes = null; foreach (var ps in S.GetComponentsInChildren<ParticleSystem>(true)) if (ps.name == "Falling snow") flakes = ps;
+            string Read() => $"fog {(RenderSettings.fog ? RenderSettings.fogMode.ToString() : "OFF")} {RenderSettings.fogStartDistance:0}-{RenderSettings.fogEndDistance:0} m (key value {ViewOptions.FogEndM:0}), flakes {(flakes ? flakes.emission.rateOverTime.constant : -1f):0}/s x{ViewOptions.FlakeMul:0.0}, {(flakes ? flakes.particleCount : -1)} in the air";
+            Log("start: " + Read()); TrackStill("view_0_start");
+            bool startNight1 = Mathf.Abs(RenderSettings.fogStartDistance - 4f) < 0.5f && Mathf.Abs(RenderSettings.fogEndDistance - 38f) < 0.5f;
+            Check($"the start's fog is Night1's (4-38 m): {RenderSettings.fogStartDistance:0}-{RenderSettings.fogEndDistance:0} m", startNight1);
+            var mildW = S.Weather; bool mild = mildW != null && mildW.Kind == WeatherKind.Snowfall && Mathf.Abs(mildW.WindMs - SnowRig.MildWindMs) < 0.05f && Mathf.Abs(mildW.FallSet - SnowRig.MildFallCmH) < 0.001f;
+            Check($"the start's weather is Night1's mild day: {(mildW != null ? $"{mildW.Kind}, {mildW.WindMs:0.0} m/s, {mildW.FallSet:0.00} cm/h" : "none")}", mild);
+            bool fogMoved = true;
+            foreach (var want in new[] { 120f, 250f, 500f, 0f, 38f })
+            {
+                yield return Tap(Key.F8); yield return Seconds(0.5f);
+                Log($"F8 -> {(want > 0f ? want.ToString("0") + " m" : "the weather's")}: " + Read()); TrackStill($"view_fog_{(want > 0f ? want.ToString("0") : "weather")}");
+                if (want == 0f && ViewOptions.FogEndM != 0f) fogMoved = false;
+                if (want > 0f && Mathf.Abs(RenderSettings.fogEndDistance - want) > 1f) fogMoved = false;
+            }
+            Check("F8 sets the fog end to 120 / 250 / 500 m, the weather's, and back to Night1's 38 m", fogMoved && ViewOptions.FogEndM == 38f);
+            float rate0 = flakes ? flakes.emission.rateOverTime.constant : 0f; bool snowOk = flakes && rate0 > 0f;
+            foreach (var (want, name) in new[] { (0.3f, "light"), (0f, "off"), (1f, "weather") })
+            {
+                yield return Tap(Key.F9); yield return Seconds(4f);
+                Log($"F9 -> {name}: " + Read()); TrackStill($"view_snow_{name}");
+                if (flakes && Mathf.Abs(flakes.emission.rateOverTime.constant - rate0 * want) > rate0 * 0.05f + 1f) snowOk = false;
+            }
+            Check($"F9 sets the falling snow to light (30 %), off, and back (weather's rate {rate0:0}/s)", snowOk);
+            // F6 is held 1 s (HOLD-1): a tap does nothing, a hold steps the land width
+            string w0 = T.ScaleName; Log($"width at the start: {w0}");
+            yield return Tap(Key.F6); yield return Seconds(0.5f);
+            Check($"a tap of F6 leaves the width: {T.ScaleName}", T.ScaleName == w0);
+            bool widthOk = w0 == "x0.5";
+            foreach (var want in new[] { "x0.5, home floor kept (100 m)", "x0.75", "x1", "x0.5" })
+            {
+                keys.Add(Key.F6); yield return Seconds(1.4f); keys.Remove(Key.F6);
+                float giveF6 = Time.realtimeSinceStartup + 20f; while (!T.Ready && Time.realtimeSinceStartup < giveF6) yield return null;
+                yield return Seconds(1f);
+                var g = T.Gen; float hAt(float x, float z) => g.Height(x, z);
+                Log($"hold F6 -> {T.ScaleName}: ground 0/50/100/200 m east {hAt(0, 0):0.0}/{hAt(50, 0):0.0}/{hAt(100, 0):0.0}/{hAt(200, 0):0.0} m");
+                if (T.ScaleName != want) widthOk = false;
+            }
+            Check("F6 held steps x0.5 (default) -> x0.5 home floor kept -> x0.75 -> x1 -> x0.5", widthOk);
         }
         static void TrackStill(string name)
         {

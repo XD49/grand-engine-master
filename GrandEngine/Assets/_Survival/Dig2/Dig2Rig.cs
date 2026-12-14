@@ -258,7 +258,8 @@ namespace GE.Survival.Dig2
                 if (kb.digit4Key.wasPressedThisFrame) SelectTool(Dig2Tool.Level);
                 if (kb.digit5Key.wasPressedThisFrame) SelectTool(Dig2Tool.Axe); }
                 if (!BigKeyOff && kb.gKey.wasPressedThisFrame) SetBig(!Big);
-                if (kb.tKey.wasPressedThisFrame) { Mode = Mode == LevelMode.Stake ? LevelMode.FirstHit : LevelMode.Stake; LevelSet = false; Say(Mode == LevelMode.Stake ? "level to the stake" : "level to the first hit"); }
+                // KEYS-1: on the window host T is the snow rig's time; the stake / first-hit switch is Y there
+                if ((H is IWindowSave ? kb.yKey : kb.tKey).wasPressedThisFrame) { Mode = Mode == LevelMode.Stake ? LevelMode.FirstHit : LevelMode.Stake; LevelSet = false; Say(Mode == LevelMode.Stake ? "level to the stake" : "level to the first hit"); }
                 if (kb.bKey.wasPressedThisFrame) { LargeBrush = !LargeBrush; Say(LargeBrush ? $"large level brush ({settings.level.largeRadius * 2f:0} m)" : "normal level brush"); }
                 if (kb.eKey.wasPressedThisFrame) PlantStake();
                 if (!OneGrid) SceneKeys(kb);
@@ -913,7 +914,7 @@ namespace GE.Survival.Dig2
             }
             GUI.Label(new Rect(16f, y, 1100f, 22f), $"last swing: {LastStrikeMs:0.0} ms (rules {LastRulesMs:0.0}, land {LastChunkMs:0.0}, fine {LastFineMs:0.0}), {LastTris} tris rebuilt    worst {WorstStrikeMs:0.0} ms", st); y += 22f;
             if (!string.IsNullOrEmpty(Status)) GUI.Label(new Rect(16f, y, 900f, 24f), Status, hi);
-            if (ShowHelp)
+            if (ShowHelp && (!(H is IWindowSave) || ViewOptions.HelpShown)) // KEYS-1: H hides it with the snow rig's help
             {
                 string help = "H help    WASD + mouse, Shift run, click to lock the cursor (Esc frees it).  Every swing lands where the crosshair is AT THE HIT\n" +
                               "1 shovel: press = one scoop, hold = a bigger load (up to 2-3 scoops) you carry, let go = throw to the crosshair (3 m max)\n" +
@@ -921,7 +922,8 @@ namespace GE.Survival.Dig2
                               "3 raise: put the dug soil down    wheel: raise/level brush size\n" +
                               "4 level (cut gives soil, fill uses it; loose snow is packed flat in place):  T stake / first hit    E drive the stake in at the crosshair\n" +
                               "      wheel while looking at the stake: its height +-5 cm    B large brush (8 m)\n" +
-                              "G old / new tool sizes    F1 / F2 / F3 ground A / B / C    F5 save  F9 load    R start over    F8 review light";
+                              (OneGrid ? "G old / new tool sizes" : "G old / new tool sizes    F1 / F2 / F3 ground A / B / C    F5 save  F9 load    R start over    F8 review light");
+                if (H is IWindowSave) help = help.Replace("T stake / first hit", "Y stake / first hit").Replace("H help    ", ""); // KEYS-1
                 GUI.Box(new Rect(12f, Screen.height - 176f, 940f, 164f), GUIContent.none);
                 var hs = new GUIStyle(st); hs.normal.textColor = Color.white;
                 GUI.Label(new Rect(20f, Screen.height - 170f, 930f, 160f), help, hs);
