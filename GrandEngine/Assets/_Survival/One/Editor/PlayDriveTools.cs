@@ -164,7 +164,7 @@ namespace GE.Survival.One.EditorTools
 
         static void Shot(string name, Vector3 at, Vector3 lookAt)
         {
-            var v = O.Valley; var cam = v.Camera.Cam;
+            var v = O.FixedValley; var cam = v.Camera.Cam;
             v.Camera.enabled = false; cam.transform.position = at; cam.transform.LookAt(lookAt);
             // LEVEL-PACK2: no ghost rings in the stills (aim ring, level disc, stake reach)
             var hidden = new List<GameObject>();
@@ -205,7 +205,7 @@ namespace GE.Survival.One.EditorTools
         {
             float give = Time.realtimeSinceStartup + 90f; while ((!O || !O.Ready) && Time.realtimeSinceStartup < give) yield return null;
             var o = O; if (!o || !o.Ready) { Fail("Survival_One not ready"); yield break; }
-            var dig = o.Dig; var v = o.Valley; var g = dig.Fine.Data;
+            var dig = o.Dig; var v = o.FixedValley; var g = dig.Fine.Data;
             // the hands: a keyboard and a mouse the game reads as its own (batch mode has none), input always to the game
             kb = Keyboard.current ?? InputSystem.AddDevice<Keyboard>(); mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
             InputSystem.EnableDevice(kb); InputSystem.EnableDevice(mouse); kb.MakeCurrent(); mouse.MakeCurrent();

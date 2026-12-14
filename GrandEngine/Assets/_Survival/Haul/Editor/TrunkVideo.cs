@@ -229,7 +229,7 @@ namespace GE.Survival.Haul.EditorTools
             mine.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             mine.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             mine.updateMode = InputSettings.UpdateMode.ProcessEventsManually; InputSystem.settings = mine;
-            o.InputOn = true; v.Input.enabled = true; CursorGate.Driven = true;
+            o.InputOn = true; o.FixedValley.Input.enabled = true; CursorGate.Driven = true;
         }
         // walk (W, steering with the mouse) until within `within` m of a point
         static IEnumerator WalkTo(Vector2 to, float within, float maxS, string what)
@@ -874,7 +874,7 @@ namespace GE.Survival.Haul.EditorTools
             mine.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             mine.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             mine.updateMode = InputSettings.UpdateMode.ProcessEventsManually; InputSystem.settings = mine;
-            o.InputOn = true; v.Input.enabled = true; CursorGate.Driven = true;
+            o.InputOn = true; o.FixedValley.Input.enabled = true; CursorGate.Driven = true;
             o.Snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Calm);
 
             var start = P(v.Player.transform);

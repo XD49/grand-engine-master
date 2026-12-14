@@ -68,7 +68,7 @@ namespace GE.Survival.One.EditorTools
             while ((O == null || !O.Ready) && Time.realtimeSinceStartup < give) yield return null;
             var o = O; if (o == null || !o.Ready) { lines.Add($"boost {boost}: the scene never got ready"); yield break; }
             yield return Frames(10);
-            var v = o.Valley; var g = v.Ground; var snow = o.Snow; var st = snow.Settings; var clk = o.Clock; var ds = o.DaySettings.clock;
+            var v = o.FixedValley; var g = v.Ground; var snow = o.Snow; var st = snow.Settings; var clk = o.Clock; var ds = o.DaySettings.clock;
             o.InputOn = false; o.Dig.UseInput = false; v.Input.enabled = false;
             keepBoost = st.drift.windwardBoost; keepFall = st.weather.blizzard.fallCmPerHour; keepFlakes = st.weather.blizzard.flakes;
 
@@ -140,7 +140,7 @@ namespace GE.Survival.One.EditorTools
         static void Shot(string name, Vector3 at, Vector3 lookAt)
         {
             var canvases = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None); foreach (var c in canvases) c.enabled = false; // no HUD in the stills
-            var v = O.Valley; var cam = v.Camera.Cam; v.Camera.enabled = false; cam.transform.position = at; cam.transform.LookAt(lookAt);
+            var v = O.FixedValley; var cam = v.Camera.Cam; v.Camera.enabled = false; cam.transform.position = at; cam.transform.LookAt(lookAt);
             const int Wd = 1600, Ht = 900;
             var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
             var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply();

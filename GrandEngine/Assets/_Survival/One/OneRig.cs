@@ -23,6 +23,7 @@ namespace GE.Survival.One
     public sealed class OneRig : MonoBehaviour
     {
         [SerializeField] SurvivalValley valley;
+        [Tooltip("TERRAIN-1b: any other ground host (TerrainOne's window) when there is no fixed valley")] [SerializeField] MonoBehaviour hostRef;
         [SerializeField] MoveRig move;
         [SerializeField] Dig2Rig dig;
         [SerializeField] SnowRig snow;
@@ -31,7 +32,12 @@ namespace GE.Survival.One
         public OneDaySettings DaySettings => day;
         public DayClock Clock { get; private set; }
 
-        public SurvivalValley Valley => valley;
+        // TERRAIN-1b: the ground host the rigs stand on: the one fixed valley, or another host (the window that follows the player)
+        public IGroundHost Valley => valley ? valley : (hostRef ? hostRef as IGroundHost : null);
+        // the fixed valley only (its settings, input, rebuild); null on any other host
+        public SurvivalValley FixedValley => valley;
+        // the host's own object (its components: the look, the prints)
+        public Component HostObject => valley ? (Component)valley : hostRef;
         public MoveRig Move => move;
         public Dig2Rig Dig => dig;
         public SnowRig Snow => snow;
@@ -41,7 +47,7 @@ namespace GE.Survival.One
         public bool ShowHelp = true;
         [Tooltip("NIGHT-1 play (Lead 12-13): the weather keys (5-8) and the wind keys ([ ]) need Alt held, so 5 only picks the axe")] public bool DebugKeysNeedAlt;
         public bool OwnFireKey = true;   // S0-FIRE stage 2: Survival_Fire's rig takes F
-        public bool Ready => valley && valley.Ready && move && move.Ready && dig && dig.Ready && snow && snow.Field != null;
+        public bool Ready => Valley != null && Valley.Ready && move && move.Ready && dig && dig.Ready && snow && snow.Field != null;
 
         public const string Help =
             "WASD walk  Shift run  mouse look   |   1 shovel  2 pick  3 raise  4 level  (click = swing; T stake / first hit, E stake, B big brush, G sizes)\n" +
@@ -60,7 +66,7 @@ namespace GE.Survival.One
 
         void Update()
         {
-            if (!valley || !valley.Ready) return;
+            var h = Valley; if (h == null || !h.Ready) return;
             if (!helpSet && snow && snow.HelpReady) { snow.SetHelp(Help); snow.HelpShown = ShowHelp; helpSet = true; }
             if (InputOn) Keys();
             Tick(Time.deltaTime);
@@ -80,8 +86,8 @@ namespace GE.Survival.One
         SurvivalLook look;
         void LateUpdate()
         {
-            if (Clock == null || !valley || !valley.Ready) return;
-            if (!look) look = valley.GetComponentInChildren<SurvivalLook>();
+            var h = Valley; if (Clock == null || h == null || !h.Ready) return;
+            if (!look) look = HostObject.GetComponentInChildren<SurvivalLook>();
             if (!look || look.Settings == null) return;
             ApplyLight(Clock.Light, snow ? snow.Weather.ClearSky : 0f);
         }
@@ -164,7 +170,7 @@ namespace GE.Survival.One
             if (dbg && kb.leftBracketKey.wasPressedThisFrame) TurnWind(-45f);
             if (dbg && kb.rightBracketKey.wasPressedThisFrame) TurnWind(45f);
             if (kb.yKey.wasPressedThisFrame) NextTime();
-            if (OwnFireKey && kb.fKey.wasPressedThisFrame) { var w = valley.Player.transform; snow.PlaceFire(w.position + w.forward * 1.8f); }
+            if (OwnFireKey && kb.fKey.wasPressedThisFrame) { var w = Valley.Player.transform; snow.PlaceFire(w.position + w.forward * 1.8f); }
             if (kb.rKey.wasPressedThisFrame) StartOver();
             if (kb.hKey.wasPressedThisFrame) { ShowHelp = !ShowHelp; snow.HelpShown = ShowHelp; }
             if (Clock != null)
@@ -182,17 +188,17 @@ namespace GE.Survival.One
         void Say(string m) { LastSay = m; sayUntil = Time.unscaledTime + 4f; Debug.Log("ONE " + m); }
         public string SaveDebug(string path)
         {
-            var w = valley.Player.transform;
-            var r = new OneSave.Rest { Player = w.position, Yaw = valley.Player.Yaw, Weather = (int)snow.Weather.Kind, WindDeg = snow.WindDeg, TimeScale = snow.TimeScale,
+            var w = Valley.Player.transform;
+            var r = new OneSave.Rest { Player = w.position, Yaw = Valley.Player.Yaw, Weather = (int)snow.Weather.Kind, WindDeg = snow.WindDeg, TimeScale = snow.TimeScale,
                 FireLit = snow.FireLit, FirePos = snow.FirePos, ClockT = Clock != null ? Clock.T : 0f, ClockPaused = Clock != null && Clock.Paused };
-            using (var f = System.IO.File.Create(path)) OneSave.Write(f, valley.Ground, r);
+            using (var f = System.IO.File.Create(path)) OneSave.Write(f, Valley.Ground, r);
             return $"saved (debug): {new System.IO.FileInfo(path).Length / 1024} KB";
         }
         public string LoadDebug(string path)
         {
             if (!System.IO.File.Exists(path)) return "no debug save yet (F5)";
             OneSave.Rest r; string why;
-            using (var f = System.IO.File.OpenRead(path)) r = OneSave.Read(f, valley.Ground, out why);
+            using (var f = System.IO.File.OpenRead(path)) r = OneSave.Read(f, Valley.Ground, out why);
             if (r == null) return "not loaded: " + why;
             snow.Field.ResetClocks();
             move.Place(r.Player, r.Yaw);
@@ -213,7 +219,7 @@ namespace GE.Survival.One
         // a fresh valley: every rig binds to the new grid (Dig clears its swings and the stake, Snow its field, Move its prints)
         public void StartOver()
         {
-            if (dig) dig.StartOver(); else valley.Rebuild();
+            if (dig) dig.StartOver(); else if (valley) valley.Rebuild();
             helpSet = false;
             Clock?.Restart();
         }

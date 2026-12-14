@@ -115,7 +115,7 @@ namespace GE.Survival.One.EditorTools
 
         static void Shot(string name, Vector3? at = null, Vector3? lookAt = null)
         {
-            var v = O.Valley; var cam = v.Camera.Cam;
+            var v = O.FixedValley; var cam = v.Camera.Cam;
             if (at.HasValue) { v.Camera.enabled = false; cam.transform.position = at.Value; cam.transform.LookAt(lookAt.Value); }
             else v.Camera.SendMessage("LateUpdate");
             const int Wd = 1280, Ht = 720;
@@ -200,7 +200,7 @@ namespace GE.Survival.One.EditorTools
             play++;
             if (play == 2) { yield return Second(o); yield break; }
             yield return Frames(10);
-            var v = o.Valley; var g = v.Ground; var move = o.Move; var dig = o.Dig; var snow = o.Snow; var f = snow.Field;
+            var v = o.FixedValley; var g = v.Ground; var move = o.Move; var dig = o.Dig; var snow = o.Snow; var f = snow.Field;
             o.InputOn = false; dig.UseInput = false; dig.HasAimOverride = true; v.Input.enabled = false;
             snow.SetWeatherNow(WeatherKind.Calm); snow.TimeScale = 1f;
 
@@ -326,7 +326,7 @@ namespace GE.Survival.One.EditorTools
                 snow.SetWeatherNow(WeatherKind.Calm); snow.TimeScale = 1f;
                 var spot = On(g, a + new Vector2(0f, -14f)); v.Player.Place(spot, 0f); yield return Frames(10);
                 clk.Set(10f * 60f); yield return Settle(1.5f);
-                float dayAir = snow.Now.AirC, dayFelt = snow.Now.FeltC; var dayFog = RenderSettings.fogColor; float daySun = o.Valley.GetComponentInChildren<SurvivalLook>().Sun.intensity;
+                float dayAir = snow.Now.AirC, dayFelt = snow.Now.FeltC; var dayFog = RenderSettings.fogColor; float daySun = o.HostObject.GetComponentInChildren<SurvivalLook>().Sun.intensity;
                 Shot("08_day_noon"); string dayHud = snow.HudInfo;
                 clk.Set(24f * 60f); yield return Settle(1.5f);
                 float nightAir = snow.Now.AirC, nightFelt = snow.Now.FeltC; var nightFog = RenderSettings.fogColor;

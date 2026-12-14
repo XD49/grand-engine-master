@@ -65,7 +65,7 @@ namespace GE.Survival.Hold
         Transform gripMark, ghost; Material markMat, ghostMat; HoldPiece lit;
         readonly List<HoldPiece> letGo = new List<HoldPiece>();
 
-        public Vector3 At(float u, float z) { var v = one.Valley; float x = v.Gen.Centre(z) + u; return new Vector3(x, v.Ground.SurfaceHeight(x, z), z); }
+        public Vector3 At(float u, float z) { var v = one.FixedValley; float x = v.Gen.Centre(z) + u; return new Vector3(x, v.Ground.SurfaceHeight(x, z), z); }
         public Walker Player => one.Valley.Player;
         public Camera Cam => one.Valley.Camera.Cam;
         // HOLD-FEEL 8b: what F takes is named along the crosshair as the damped boom will rest (FollowCamera.AimRay), so a take
@@ -89,7 +89,7 @@ namespace GE.Survival.Hold
         void Build()
         {
             if (!Bench) { BuildHosted(); return; }
-            var v = one.Valley; var d = v.Ground; var gen = v.Gen;
+            var v = one.FixedValley; var d = v.Ground; var gen = v.Gen;
             // the pad's height: the mean of the floor under it
             double sum = 0; int cnt = 0;
             for (float z = PadZ0; z <= PadZ1; z += 1f) for (float u = -Half; u <= Half; u += 1f) { float x = gen.Centre(z) + u; d.Nearest(x, z, out int i, out int j); sum += d.BaseGroundAt(i, j); cnt++; }

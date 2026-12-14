@@ -120,7 +120,7 @@ namespace GE.Survival.FireScene
 
         void Lamp()
         {
-            var s = Settings; var v = one ? one.Valley : null; var cam = v && v.Camera ? v.Camera.Cam : null; var p = v && v.Player ? v.Player.transform : null;
+            var s = Settings; var v = one ? one.Valley : null; var cam = v != null && v.Camera ? v.Camera.Cam : null; var p = v != null && v.Player ? v.Player.transform : null;
             GE.Survival.WeatherLook.SnowIntensity.LampBeam = LampOn && cam && p;
             if (!LampOn || !cam || !p) { if (lamp) lamp.enabled = false; if (spill) spill.enabled = false; return; }
             if (!lamp) lamp = MakeSpot("Head light"); if (!spill) spill = MakeSpot("Head light spill");

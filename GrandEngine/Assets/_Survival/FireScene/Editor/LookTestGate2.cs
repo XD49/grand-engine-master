@@ -286,7 +286,7 @@ namespace GE.Survival.FireScene.EditorTools
             var h = new List<Renderer>();
             foreach (var r in Object.FindObjectsByType<ParticleSystemRenderer>(FindObjectsSortMode.None)) if (r.enabled) { r.enabled = false; h.Add(r); }
             foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) if (r.enabled && (r.name.StartsWith("Halo") || r.name.EndsWith("beam"))) { r.enabled = false; h.Add(r); }
-            var v = O.Valley; if (v && v.Player) foreach (var r in v.Player.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; h.Add(r); }
+            var v = O.Valley; if (v != null && v.Player) foreach (var r in v.Player.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; h.Add(r); }
             return h;
         }
         static void Eye()

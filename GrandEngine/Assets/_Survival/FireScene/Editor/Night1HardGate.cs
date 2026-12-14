@@ -307,13 +307,13 @@ namespace GE.Survival.FireScene.EditorTools
                 yield return Shot("hard_05_prints_fine_hidden");
                 foreach (var r in fineR) r.enabled = true;
                 var allG = new System.Collections.Generic.List<MeshRenderer>(); foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) if (r.sharedMaterial && r.sharedMaterial.HasProperty("_PackedTint")) allG.Add(r);
-                foreach (var r in fineR) { var bl = new MaterialPropertyBlock(); r.GetPropertyBlock(bl); bl.SetColor("_SnowColor", O.Valley.Settings.look.snow); r.SetPropertyBlock(bl); }
+                foreach (var r in fineR) { var bl = new MaterialPropertyBlock(); r.GetPropertyBlock(bl); bl.SetColor("_SnowColor", O.FixedValley.Settings.look.snow); r.SetPropertyBlock(bl); }
                 foreach (var r in allG) { var bl = new MaterialPropertyBlock(); r.GetPropertyBlock(bl); bl.SetColor("_PackedTint", Color.white); bl.SetFloat("_PackedGloss", 0f); r.SetPropertyBlock(bl); }
                 yield return Shot("hard_05_prints_no_tint_no_gloss");
                 Log($"PRINTS no-tint-no-gloss still on {allG.Count} renderers");
                 var chunkR = allG.Find(r => r.name.StartsWith("Chunk"));
                 { var b1 = new MaterialPropertyBlock(); var b2 = new MaterialPropertyBlock(); if (chunkR) chunkR.GetPropertyBlock(b1); if (fineR.Count > 0) fineR[0].GetPropertyBlock(b2);
-                  Log($"PRINTS snow colour (after the gate's own blocks): chunk {b1.GetColor("_SnowColor")}, fine {b2.GetColor("_SnowColor")}, valley look {O.Valley.Settings.look.snow}"); }
+                  Log($"PRINTS snow colour (after the gate's own blocks): chunk {b1.GetColor("_SnowColor")}, fine {b2.GetColor("_SnowColor")}, valley look {O.FixedValley.Settings.look.snow}"); }
                 Log($"PRINTS probes: fine {(fineR.Count > 0 ? fineR[0].lightProbeUsage.ToString() : "-")}, chunk {(chunkR ? chunkR.lightProbeUsage.ToString() : "-")}; probes in the scene {(LightmapSettings.lightProbes ? LightmapSettings.lightProbes.count : 0)}; ambient {RenderSettings.ambientMode}");
                 foreach (var r in allG) r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.BlendProbes;
                 O.enabled = false; var sun3 = RenderSettings.sun;

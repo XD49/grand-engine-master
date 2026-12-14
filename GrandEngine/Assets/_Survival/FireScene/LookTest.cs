@@ -265,7 +265,7 @@ namespace GE.Survival.FireScene
         public void PlaceHouseAt(Vector3 at) { HouseAtSet = true; HouseAt = at; if (housePole) PlaceHouse(); }
         void PlaceHouse()
         {
-            var v = one ? one.Valley : null; if (!v || !v.Player) return;
+            var v = one ? one.Valley : null; if (v == null || !v.Player) return;
             if (HouseAtSet)
             {
                 var w = HouseAt; w.y = v.Ground.SurfaceHeight(w.x, w.z);
@@ -328,7 +328,7 @@ namespace GE.Survival.FireScene
         {
             HelpLine(); Shader.SetGlobalFloat(AirFarId, settings.airFarM); Shader.SetGlobalFloat(AirFadeId, settings.airFadeM);
             if (!On) return;
-            if (!one) one = FindAnyObjectByType<OneRig>(); var v = one ? one.Valley : null; if (!v || !v.Ready) return;
+            if (!one) one = FindAnyObjectByType<OneRig>(); var v = one ? one.Valley : null; if (v == null || !v.Ready) return;
             var s = settings; var cam = v.Camera ? v.Camera.Cam : null; var snow = one.Snow;
             FakeBounce.GroundY = (x, z) => v.Ground.SurfaceHeight(x, z);
             // 1: the night grade (NIGHT-LOOK: at Weight < 1, dusk/dawn, blended over the scene's own look written this frame)
@@ -354,7 +354,7 @@ namespace GE.Survival.FireScene
             var air = Color.Lerp(fog0, airK, W); air.a = 1f;
             RenderSettings.fogColor = air; RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = Color.Lerp(amb0, new Color(s.ambient.r * k, s.ambient.g * k, s.ambient.b * k, 1f), W);
             if (cam) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = air; cam.farClipPlane = Mathf.Lerp(Mathf.Max(s.farClip, far0), s.farClip, W); }
-            var sun = RenderSettings.sun; if (!sun) { var look = v.GetComponentInChildren<SurvivalLook>(); sun = look ? look.Sun : null; }
+            var sun = RenderSettings.sun; if (!sun) { var look = one.HostObject.GetComponentInChildren<SurvivalLook>(); sun = look ? look.Sun : null; }
             if (sun) { sun.color = Color.Lerp(sun.color, s.moon, W); sun.intensity = Mathf.Lerp(sun.intensity, s.moonIntensity * Mathf.Pow(k, 2.2f), W); }
             if (volume) volume.weight = W;
             // the streaks hand over mid band: the scene's snow until W 0.5, the approved Cold1 streaks after
@@ -468,7 +468,7 @@ namespace GE.Survival.FireScene
             var dead = new List<Light>(); foreach (var kv in halos) if (!kv.Key) { dead.Add(kv.Key); if (kv.Value) Destroy(kv.Value.gameObject); }
             foreach (var d in dead) halos.Remove(d);
             bounces.RemoveAll(b => !b);
-            var v = one.Valley; if (v && v.Player) foreach (var r in v.Player.GetComponentsInChildren<Renderer>()) r.renderingLayerMask |= 2u;
+            var v = one.Valley; if (v != null && v.Player) foreach (var r in v.Player.GetComponentsInChildren<Renderer>()) r.renderingLayerMask |= 2u;
         }
 
         static readonly MaterialPropertyBlock mpb = new MaterialPropertyBlock();

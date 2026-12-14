@@ -317,7 +317,7 @@ namespace GE.Survival.FireScene.Build
                 {
                     bk = new Bank { Go = new GameObject("frame snow bank"), Mesh = new Mesh { name = "frame snow bank" } }; bk.Go.transform.SetParent(root, false);
                     bk.Go.AddComponent<MeshFilter>().sharedMesh = bk.Mesh; var mr = bk.Go.AddComponent<MeshRenderer>();
-                    mr.sharedMaterial = one.Valley.Settings.groundMaterial; banks[lt] = bk; for (int q = 0; q < bk.Was.Length; q++) bk.Was[q] = -1f;
+                    mr.sharedMaterial = one.FixedValley.Settings.groundMaterial; banks[lt] = bk; for (int q = 0; q < bk.Was.Length; q++) bk.Was[q] = -1f;
                 }
                 if (!bk.Go.activeSelf) bk.Go.SetActive(true); SnowBanks++;
                 bool same = true; for (int q = 0; q < bk.Was.Length; q++) if (Mathf.Abs(bk.Was[q] - lt.SnowFill[q]) > 0.002f) { same = false; break; }
@@ -331,7 +331,7 @@ namespace GE.Survival.FireScene.Build
             bv.Clear(); bt.Clear(); bc.Clear();
             float S = LeanTo.PoleLen - LeanTo.PoleOverM, colW = LeanTo.WallLen / LeanTo.SnowCols, hw = LeanTo.WallLen * 0.5f;
             var su = lt.SlopeUp; float ca = Vector3.Dot(su, -lt.Back), sa = su.y;  // the slope in (back, up): (-ca, sa)
-            var colr = one.Valley.Settings.look != null ? one.Valley.Settings.look.snow : new Color(0.9f, 0.91f, 0.94f);
+            var colr = one.FixedValley.Settings.look != null ? one.FixedValley.Settings.look.snow : new Color(0.9f, 0.91f, 0.94f);
             const int Arc = 6, P = 5 + Arc; var prof = new Vector2[P];
             for (int s = 0; s <= BankSteps; s++)
             {

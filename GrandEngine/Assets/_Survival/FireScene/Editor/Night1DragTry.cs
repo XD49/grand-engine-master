@@ -58,7 +58,7 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Walk(near + away * 0.9f, 0.3f); yield return AimAt(near + away * 0.15f, 0.8f); yield return Tap(Key.F); yield return Ticks(10);
             Check("F on the pole's end: dragged, not carried", r.Dragged == pole && !r.Hands.Contains(pole));
             if (r.Dragged != pole) { Log($"took: dragged {(r.Dragged != null ? r.Dragged.Kind : "none")}, hands {r.Hands.Count}"); yield break; }
-            var w = O.Valley.Player; var g0 = O.Move && O.Move.Prints ? O.Move.Prints : O.Valley.GetComponent<GE.Survival.Core.SnowPrints>(); var s0 = Time.time;
+            var w = O.Valley.Player; var g0 = O.Move && O.Move.Prints ? O.Move.Prints : O.HostObject.GetComponent<GE.Survival.Core.SnowPrints>(); var s0 = Time.time;
             var p0 = Body.position; var to = p0 + away * 8f; float pullSum = 0f, shareSum = 0f, spSum = 0f; int n = 0;
             for (int k = 0; k < 600 && Vector2.Distance(Xz(Body.position), Xz(to)) > 0.4f; k++)
             {

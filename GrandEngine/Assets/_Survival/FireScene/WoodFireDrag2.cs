@@ -40,7 +40,7 @@ namespace GE.Survival.FireScene
         void Groove(WoodPiece p, Vector3 far)
         {
             GrooveCalls++; GrooveWhy = "no prints layer or under 5 cm moved";
-            if (!dragPrints) dragPrints = one.Move && one.Move.Prints ? one.Move.Prints : one.Valley.GetComponent<SnowPrints>(); if (!dragPrints || dragPrints.Data == null) return;
+            if (!dragPrints) dragPrints = one.Move && one.Move.Prints ? one.Move.Prints : one.HostObject.GetComponent<SnowPrints>(); if (!dragPrints || dragPrints.Data == null) return;
             var grip = dragByA ? p.A : p.B; var along = far - grip; along.y = 0f; if (along.sqrMagnitude < 1e-4f) return; along.Normalize();
             if (grooveSet && (far - lastGroove).sqrMagnitude < 0.0025f) return;
             lastGroove = far; grooveSet = true;

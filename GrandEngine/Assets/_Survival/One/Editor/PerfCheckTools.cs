@@ -84,7 +84,7 @@ namespace GE.Survival.One.EditorTools
 
         static IEnumerator Case(OneRig o, string name, bool firm, bool dig)
         {
-            var v = o.Valley; var g = v.Ground; var ch = v.Chunks; var p = v.Player; var move = o.Move;
+            var v = o.FixedValley; var g = v.Ground; var ch = v.Chunks; var p = v.Player; var move = o.Move;
             if (move.Sink != firm) { move.SetSink(firm); yield return Frames(3); }
             var start = new Vector2(v.StartPoint.x, v.StartPoint.z);
             var c = Spot(g, start, 45f, (firm ? 0f : 180f) + (dig ? 0f : 90f));
@@ -140,7 +140,7 @@ namespace GE.Survival.One.EditorTools
         }
         static IEnumerator Walk(OneRig o, string name)
         {
-            var v = o.Valley; var g = v.Ground; var ch = v.Chunks; var p = v.Player; var move = o.Move;
+            var v = o.FixedValley; var g = v.Ground; var ch = v.Chunks; var p = v.Player; var move = o.Move;
             var S = new Vector2(v.StartPoint.x, v.StartPoint.z); var A = Near(g, S, 6f, 80f, 0.25f);
             if (!A.HasValue) { Expect(false, name + ": no spot"); yield break; }
             var a = A.Value; var w0 = a + new Vector2(0f, -10f); var w1 = a + new Vector2(0f, 10f);
@@ -168,7 +168,7 @@ namespace GE.Survival.One.EditorTools
 
         static void Shot(OneRig o, string name, Vector3 at, Vector3 look, out Color32[] px)
         {
-            var v = o.Valley; var cam = v.Camera.Cam; v.Camera.enabled = false;
+            var v = o.FixedValley; var cam = v.Camera.Cam; v.Camera.enabled = false;
             cam.transform.position = at; cam.transform.LookAt(look);
             const int Wd = 1280, Ht = 720;
             var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
@@ -197,7 +197,7 @@ namespace GE.Survival.One.EditorTools
             while ((O == null || !O.Ready) && Time.realtimeSinceStartup < give) yield return null;
             var o = O; if (o == null || !o.Ready) { Fail("scene never got ready"); yield break; }
             yield return Frames(10);
-            var v = o.Valley; var snow = o.Snow; var ch = v.Chunks;
+            var v = o.FixedValley; var snow = o.Snow; var ch = v.Chunks;
             o.InputOn = false; o.Dig.UseInput = false; o.Dig.HasAimOverride = true; v.Input.enabled = false;
             snow.SetWeatherNow(WeatherKind.Calm); snow.TimeScale = 1f;
             bool sink0 = o.Move.Sink;

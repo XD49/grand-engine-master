@@ -87,7 +87,7 @@ namespace GE.Survival.FireScene.EditorTools
                 }
                 yield return null;
             }
-            one.Move.StopDriving(); one.Valley.Input.enabled = false;
+            one.Move.StopDriving(); one.FixedValley.Input.enabled = false;
             Debug.Log($"MOVELOAD {what}: {run.Dist:0.0} m in {run.Time:0.0} s = {run.Dist / Mathf.Max(0.01f, run.Time):0.00} m/s, carried {w.CarriedKg:0.0} kg, last line {w.MoveNote}");
         }
         static IEnumerator Hold(FireRig r, string cap, float s) { float until = Time.realtimeSinceStartup + s; nextGrab = 0f; while (Time.realtimeSinceStartup < until) { float now = Time.realtimeSinceStartup; if (now >= nextGrab) { Grab(cap); nextGrab = (nextGrab == 0f ? now : nextGrab) + 0.1f; } yield return null; } }
@@ -98,7 +98,7 @@ namespace GE.Survival.FireScene.EditorTools
             while ((R == null || !R.Ready) && Time.realtimeSinceStartup < give) yield return null;
             var r = R; if (r == null || !r.Ready) { Debug.Log("MOVELOAD the scene never got ready"); yield break; }
             var one = r.One; var snow = one.Snow; var v = one.Valley; var set = r.Settings;
-            r.InputOn = false; one.InputOn = false; v.Input.enabled = false; snow.TimeScale = 1f;
+            r.InputOn = false; one.InputOn = false; one.FixedValley.Input.enabled = false; snow.TimeScale = 1f;
             snow.SetWeatherNow(WeatherKind.Calm); snow.WindDeg = 0f; // the wind blows toward +z
             keepSet = set; keepStart = set.windStartMs; keepRise = set.windRiseToMs;
 

@@ -71,7 +71,7 @@ namespace GE.Survival.Smooth.EditorTools
 
         static void Shot(OneRig o, string name, Vector3 at, Vector3 lookAt)
         {
-            var v = o.Valley; var cam = v.Camera.Cam; v.Camera.enabled = false; cam.transform.position = at; cam.transform.LookAt(lookAt);
+            var v = o.FixedValley; var cam = v.Camera.Cam; v.Camera.enabled = false; cam.transform.position = at; cam.transform.LookAt(lookAt);
             var hide = v.Player.GetComponentsInChildren<Renderer>(); foreach (var h in hide) h.enabled = false;
             const int W = 1280, H = 720; var rt = RenderTexture.GetTemporary(W, H, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
             foreach (var h in hide) h.enabled = true;
@@ -89,7 +89,7 @@ namespace GE.Survival.Smooth.EditorTools
             while ((O == null || !O.Ready) && Time.realtimeSinceStartup < give) yield return null;
             var o = O; if (o == null || !o.Ready) { Debug.Log("SMOOTH scene never got ready"); Done(false); yield break; }
             yield return Settle(2f);
-            var v = o.Valley; var g = v.Ground; var ch = v.Chunks; var snow = o.Snow; var clk = o.Clock; var ds = o.DaySettings.clock;
+            var v = o.FixedValley; var g = v.Ground; var ch = v.Chunks; var snow = o.Snow; var clk = o.Clock; var ds = o.DaySettings.clock;
             o.InputOn = false; v.Input.enabled = false; snow.TimeScale = 1f; clk.Paused = true;
 
             var look = v.Chunks.Look; // the look the chunks are drawn in (Survival_One starts in the review light)
@@ -107,7 +107,7 @@ namespace GE.Survival.Smooth.EditorTools
 
         static IEnumerator Pass(OneRig o, string tag)
         {
-            var v = o.Valley; var g = v.Ground; var ch = v.Chunks; var snow = o.Snow; var clk = o.Clock; var ds = o.DaySettings.clock;
+            var v = o.FixedValley; var g = v.Ground; var ch = v.Chunks; var snow = o.Snow; var clk = o.Clock; var ds = o.DaySettings.clock;
             // ---- cost: every chunk, the mesh arrays alone and the whole rebuild (mesh + collider) ----
             int nch = ch.ChunksX * ch.ChunksZ, cpc = ch.CellsPerChunk; var look = ch.Look; var tmp = new Mesh();
             var arr = new List<float>(); var whole = new List<float>();
@@ -157,7 +157,7 @@ namespace GE.Survival.Smooth.EditorTools
             GE.Survival.Dig2.Dig2Rig rig = null;
             while ((O == null || !O.Ready || (rig = Object.FindAnyObjectByType<GE.Survival.Dig2.Dig2Rig>()) == null || !rig.Ready) && Time.realtimeSinceStartup < give) yield return null;
             if (rig == null || !rig.Ready) { Debug.Log("SMOOTH swing: no ready Dig2Rig in Survival_Fire"); Done(false); yield break; }
-            var o = O; var v = o.Valley; var ch = v.Chunks; o.InputOn = false; v.Input.enabled = false;
+            var o = O; var v = o.FixedValley; var ch = v.Chunks; o.InputOn = false; v.Input.enabled = false;
             yield return Settle(10f); // the drift, snowfall and the fire run as in play
             var pl = v.Player.transform; var fwd = new Vector2(pl.forward.x, pl.forward.z).normalized; var at0 = new Vector2(pl.position.x, pl.position.z);
             var ms = new List<float>(); var chunks = new List<int>(); var tris = new List<int>(); var waiting = new List<int>(); int taken = 0;

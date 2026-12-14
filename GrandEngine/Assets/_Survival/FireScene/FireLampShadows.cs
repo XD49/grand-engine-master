@@ -42,7 +42,7 @@ namespace GE.Survival.FireScene
         {
             if (Time.time < nextT) return; nextT = Time.time + every;
             if (!one) one = FindAnyObjectByType<OneRig>();
-            var player = one && one.Valley && one.Valley.Player ? one.Valley.Player.transform : null; if (!player) return;
+            var player = one && one.Valley != null && one.Valley.Player ? one.Valley.Player.transform : null; if (!player) return;
             lamps.Clear();
             bounces.Clear(); hidden.Clear();
             foreach (var l in FindObjectsByType<Light>(FindObjectsInactive.Exclude))
