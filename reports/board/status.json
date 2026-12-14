@@ -15,7 +15,7 @@
     },
     {
       "dept": "art",
-      "doing": "MOB-LOOK-6b v08b: stoker sunk shoulder+hip sockets, plain plate feet (6.5 kPa), thicker arms, tidy back, rig re-proven; walk-speed numbers to the Lead. Next: MOB-LOOK-7 as v10 (dead body face up, small backpack), then MOB-LOOK-8 texture as v11",
+      "doing": "MOB-LOOK-7 v10 done: flue back (7,086 tris); shin +30% variant for his pick (1.016 m, 1.6 cm over waist line); dead face-up body shut/fed/gone + 25 m fog (reads weakly); small core pack 0.64% of frame vs 2.35%. Next: v11 texture test (MOB-LOOK-8).",
       "waiting": "",
       "blocked": ""
     },
