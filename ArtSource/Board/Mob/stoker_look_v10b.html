@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Stoker look v10b (MOB-LOOK-7b fixes)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{background:#1b1c1f;color:#ddd;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;margin:0;padding:18px 22px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 6px;border-top:1px solid #333;padding-top:16px}p,li{max-width:1100px}img{width:100%;display:block;border-radius:4px;margin:6px 0}.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.muted{color:#999}.con{color:#e8a0a0}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #3a3c41;padding:6px 10px;text-align:left;vertical-align:top}th{background:#2a2c31}</style></head><body>
+<h1>Stoker look v10b: four fixes on v10</h1>
+<p class="muted">2026-12-15 · Art · Lead's v10 notes: shin under the waist, raised-arm dead marker, real empty socket, coat back filled + dark steel pack. Earlier board: stoker_look_v10.html (kept).</p>
+<h2>Cons first</h2><ul class="con">
+<li>Coat fill is a render-time patch on Body B (source FBX untouched). It is flat and untextured, so it reads as a lighter bib with ragged edges up close.</li>
+<li>The proper fix is a closed coat back in the character model and texture; this patch only keeps director shots free of holes.</li>
+<li>The socket costs +90 triangles, not the ~60 asked. Total is 7,176 + 20 (stick), still under the 7,452 budget.</li>
+<li>At 25 m the body is still small and grey on grey; the raised arm is the only clear silhouette.</li>
+<li>Shut and gone look alike at 25 m (accepted: the difference is the reward for walking up).</li>
+<li>Base step label moved to 0.255 m x 3.9 steps/s (v10 said 0.25 x 4); same legs, measured more exactly.</li>
+<li>Long shin +19% tops out at 0.998 m: only 2 mm under the waist line, no room for a thicker drum lid later.</li>
+</ul>
+<h2>1. Long shin at +19% (the +30% is off the board; its file stays)</h2>
+<div class="g2"><figure style="margin:0"><img src="stoker_look_v10/legs_stand_side_b.jpg" alt="standing: v10b base left, +19% right"><figcaption class="muted">standing: v10b base left, +19% right</figcaption></figure><figure style="margin:0"><img src="stoker_look_v10/legs_stride_side_b.jpg" alt="stride"><figcaption class="muted">stride</figcaption></figure></div>
+<table><tr><th></th><th>v10b base (v08b legs)</th><th>long shin +19%</th></tr>
+<tr><td>top height</td><td>0.966 m</td><td>0.998 m (under 1.0 m)</td></tr>
+<tr><td>step</td><td>0.255 m</td><td>0.285 m</td></tr>
+<tr><td>at 1.0 m/s</td><td>3.9 steps/s (scurry)</td><td>3.5 steps/s</td></tr>
+<tr><td>max step</td><td>0.46 m</td><td>0.525 m</td></tr>
+<tr><td>body height</td><td>-</td><td>+3.2 cm</td></tr></table>
+<p class="muted">All 5 poses clean on both rigs; joint limits unchanged.</p>
+<h2>2. Dead marker: one forearm up out of the snow, gripper open; flue vent kept clear</h2>
+<div class="g3"><figure style="margin:0"><img src="stoker_look_v10/dead_shut_close_b.jpg" alt="shut"><figcaption class="muted">shut</figcaption></figure><figure style="margin:0"><img src="stoker_look_v10/dead_fed_close_b.jpg" alt="fed"><figcaption class="muted">fed</figcaption></figure><figure style="margin:0"><img src="stoker_look_v10/dead_gone_close_b.jpg" alt="gone"><figcaption class="muted">gone</figcaption></figure></div>
+<div class="g3"><figure style="margin:0"><img src="stoker_look_v10/dead_shut_top_b.jpg" alt="shut, top"><figcaption class="muted">shut, top</figcaption></figure><figure style="margin:0"><img src="stoker_look_v10/dead_fed_top_b.jpg" alt="fed, top"><figcaption class="muted">fed, top</figcaption></figure><figure style="margin:0"><img src="stoker_look_v10/dead_gone_top_b.jpg" alt="gone, top"><figcaption class="muted">gone, top</figcaption></figure></div>
+<p class="muted">Raised arm top 0.39 m above the snow. Drum swings fully open (140°) with no hit on the arm. The arm is on the right side (−X); the player feeds from the left (+X), so the reach is clear. Vent clearance above the snow: 9 cm open, 5 cm shut.</p>
+<div class="g3"><figure style="margin:0"><img src="stoker_look_v10/dead_shut_25m_b.jpg" alt="shut 25 m"><figcaption class="muted">shut 25 m</figcaption></figure><figure style="margin:0"><img src="stoker_look_v10/dead_fed_25m_b.jpg" alt="fed 25 m"><figcaption class="muted">fed 25 m</figcaption></figure><figure style="margin:0"><img src="stoker_look_v10/dead_gone_25m_b.jpg" alt="gone 25 m"><figcaption class="muted">gone 25 m</figcaption></figure></div>
+<h2>3. Gone: a real empty socket (pocket r 0.104 m, dark firebox, hinge lugs on the rim)</h2>
+<figure style="margin:0"><img src="stoker_look_v10/dead_gone_socket_b.jpg" alt="gone, close: empty hole instead of the flat disc"><figcaption class="muted">gone, close: empty hole instead of the flat disc</figcaption></figure>
+<h2>4. Coat back filled, pack in neutral dark steel (shape unchanged)</h2>
+<figure style="margin:0"><img src="stoker_look_v10/pack_zoom_b.jpg" alt="old A2b vs new core pack, CAM-1, standing + both run twists"><figcaption class="muted">old A2b vs new core pack, CAM-1, standing + both run twists</figcaption></figure>
+<figure style="margin:0"><img src="stoker_look_v10/pack_frame_b.jpg" alt="full game frame, standing"><figcaption class="muted">full game frame, standing</figcaption></figure>
+<p class="muted">Screen share of the new pack: 0.65% standing, 0.63% / 0.59% in the run twists (old A2b 2.35%). The pack moved back 2.7 cm to sit on the filled coat.</p>
+<h2>Files</h2><p class="muted">tools/art/stoker_look_v10/ (build10 with SOCK arg, dead10b, pack10b, export10b, export10bls) · Characters/Stoker/G/stoker_G_v10b_rig.blend, stoker_G_v10b_longshin_rig.blend · stoker_look_v10/v10b/ (joints, poses, limits sweep, longshin/) · dead_info_b.json · pack_info_b.json · pack_share_b.json</p>
+</body></html>

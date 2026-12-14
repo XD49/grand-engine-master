@@ -1,0 +1,745 @@
+{
+ "model": "ArtSource/Characters/Stoker/G/stoker_G_v10b_longshin_rig.blend",
+ "units": "metres, Z up, robot faces -Y, left = +X",
+ "rotation_rule": "each part's origin is its pivot; rest rotation = custom prop rest_q; pose = rest_q @ rotation(local_axis, angle). Positive angle about +X moves a hanging limb's lower end backward (+Y).",
+ "lengths": {
+  "thigh_m": 0.1083,
+  "shin_m": 0.2011,
+  "foot_height_ankle_pin_m": 0.0575,
+  "foot_height_roll_pin_m": 0.03,
+  "hip_width_m": 0.2326,
+  "hip_height_stand_m": 0.3669,
+  "hip_swivel_height_m": 0.4156,
+  "upper_arm_m": 0.2038,
+  "forearm_m": 0.1778,
+  "wrist_to_fingertip_m": 0.1353,
+  "shoulder_height_m": 0.8355,
+  "height_m": 0.998,
+  "mass_kg_assumed": 60,
+  "step_length_comfortable_m": 0.285,
+  "step_length_max_geometric_m": 0.525,
+  "crouch_lowest_fingertip_m": 0.023,
+  "feed_stick_tip_to_basket_centre_m": 0.034,
+  "sit_seat_height_m": 0.216
+ },
+ "tris_total_without_stick": 7176,
+ "joints": [
+  {
+   "part": "ankle_L",
+   "parent": "shin_L",
+   "kind": "hinge",
+   "local_axis": "+X",
+   "limits_deg": [
+    -60,
+    60
+   ],
+   "pivot_world_rest_m": [
+    0.1163,
+    0.0025,
+    0.0575
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 76,
+   "note": "ankle pitch pin. Negative = plate front up. Flat foot: ankle = -(torso pitch + thigh + shin)."
+  },
+  {
+   "part": "ankle_R",
+   "parent": "shin_R",
+   "kind": "hinge",
+   "local_axis": "+X",
+   "limits_deg": [
+    -60,
+    60
+   ],
+   "pivot_world_rest_m": [
+    -0.1162,
+    0.0025,
+    0.0575
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 76,
+   "note": "ankle pitch pin. Negative = plate front up. Flat foot: ankle = -(torso pitch + thigh + shin)."
+  },
+  {
+   "part": "core_drum",
+   "parent": "torso",
+   "kind": "hinge",
+   "local_axis": "+Z",
+   "limits_deg": [
+    0,
+    150
+   ],
+   "pivot_world_rest_m": [
+    0.1241,
+    -0.0957,
+    0.7439
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 1496,
+   "note": "the core is a door: vertical side pin, 0 = shut, opens to 150."
+  },
+  {
+   "part": "finger_a1_L",
+   "parent": "hand_L",
+   "kind": "hinge",
+   "local_axis": "+Y",
+   "limits_deg": [
+    -80,
+    5
+   ],
+   "pivot_world_rest_m": [
+    0.2374,
+    0.0062,
+    0.4448
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 32,
+   "note": "finger pins (two per finger). Left hand values are limited by the stick it holds; free hand +-80."
+  },
+  {
+   "part": "finger_a1_R",
+   "parent": "hand_R",
+   "kind": "hinge",
+   "local_axis": "+Y",
+   "limits_deg": [
+    -80,
+    80
+   ],
+   "pivot_world_rest_m": [
+    -0.2328,
+    0.0062,
+    0.4485
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 32,
+   "note": "finger pins (two per finger). Left hand values are limited by the stick it holds; free hand +-80."
+  },
+  {
+   "part": "finger_a2_L",
+   "parent": "finger_a1_L",
+   "kind": "hinge",
+   "local_axis": "+Y",
+   "limits_deg": [
+    -80,
+    10
+   ],
+   "pivot_world_rest_m": [
+    0.2527,
+    0.0062,
+    0.4248
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 12,
+   "note": "finger pins (two per finger). Left hand values are limited by the stick it holds; free hand +-80."
+  },
+  {
+   "part": "finger_a2_R",
+   "parent": "finger_a1_R",
+   "kind": "hinge",
+   "local_axis": "+Y",
+   "limits_deg": [
+    -80,
+    80
+   ],
+   "pivot_world_rest_m": [
+    -0.2478,
+    0.0062,
+    0.411
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 12,
+   "note": "finger pins (two per finger). Left hand values are limited by the stick it holds; free hand +-80."
+  },
+  {
+   "part": "finger_b1_L",
+   "parent": "hand_L",
+   "kind": "hinge",
+   "local_axis": "+Y",
+   "limits_deg": [
+    -80,
+    5
+   ],
+   "pivot_world_rest_m": [
+    0.2374,
+    0.0337,
+    0.4448
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 32,
+   "note": "finger pins (two per finger). Left hand values are limited by the stick it holds; free hand +-80."
+  },
+  {
+   "part": "finger_b1_R",
+   "parent": "hand_R",
+   "kind": "hinge",
+   "local_axis": "+Y",
+   "limits_deg": [
+    -80,
+    80
+   ],
+   "pivot_world_rest_m": [
+    -0.2328,
+    0.0337,
+    0.4485
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 32,
+   "note": "finger pins (two per finger). Left hand values are limited by the stick it holds; free hand +-80."
+  },
+  {
+   "part": "finger_b2_L",
+   "parent": "finger_b1_L",
+   "kind": "hinge",
+   "local_axis": "+Y",
+   "limits_deg": [
+    -80,
+    5
+   ],
+   "pivot_world_rest_m": [
+    0.2527,
+    0.0337,
+    0.4248
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 12,
+   "note": "finger pins (two per finger). Left hand values are limited by the stick it holds; free hand +-80."
+  },
+  {
+   "part": "finger_b2_R",
+   "parent": "finger_b1_R",
+   "kind": "hinge",
+   "local_axis": "+Y",
+   "limits_deg": [
+    -80,
+    80
+   ],
+   "pivot_world_rest_m": [
+    -0.2478,
+    0.0337,
+    0.411
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 12,
+   "note": "finger pins (two per finger). Left hand values are limited by the stick it holds; free hand +-80."
+  },
+  {
+   "part": "foot_L",
+   "parent": "ankle_L",
+   "kind": "hinge",
+   "local_axis": "+Y",
+   "limits_deg": [
+    -30,
+    30
+   ],
+   "pivot_world_rest_m": [
+    0.1163,
+    0.0025,
+    0.03
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 52,
+   "note": "ankle roll pin (fore-aft, under the pitch pin): stacked second hinge for sloped ground."
+  },
+  {
+   "part": "foot_R",
+   "parent": "ankle_R",
+   "kind": "hinge",
+   "local_axis": "+Y",
+   "limits_deg": [
+    -30,
+    30
+   ],
+   "pivot_world_rest_m": [
+    -0.1162,
+    0.0025,
+    0.03
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 52,
+   "note": "ankle roll pin (fore-aft, under the pitch pin): stacked second hinge for sloped ground."
+  },
+  {
+   "part": "forearm_L",
+   "parent": "upper_arm_L",
+   "kind": "hinge",
+   "local_axis": "+X",
+   "limits_deg": [
+    -60,
+    70
+   ],
+   "pivot_world_rest_m": [
+    0.2015,
+    0.0975,
+    0.6634
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 146,
+   "note": "elbow pin. Negative = bend. Rest already has a 58 deg bend, so -60 = 118 deg total."
+  },
+  {
+   "part": "forearm_R",
+   "parent": "upper_arm_R",
+   "kind": "hinge",
+   "local_axis": "+X",
+   "limits_deg": [
+    -60,
+    70
+   ],
+   "pivot_world_rest_m": [
+    -0.1969,
+    0.0975,
+    0.6634
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 146,
+   "note": "elbow pin. Negative = bend. Rest already has a 58 deg bend, so -60 = 118 deg total."
+  },
+  {
+   "part": "hand_L",
+   "parent": "forearm_L",
+   "kind": "swivel",
+   "local_axis": "+Z",
+   "limits_deg": [
+    -50,
+    45
+   ],
+   "pivot_world_rest_m": [
+    0.2227,
+    0.02,
+    0.5048
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 178,
+   "note": "wrist swivel about the forearm line."
+  },
+  {
+   "part": "hand_R",
+   "parent": "forearm_R",
+   "kind": "swivel",
+   "local_axis": "+Z",
+   "limits_deg": [
+    -120,
+    120
+   ],
+   "pivot_world_rest_m": [
+    -0.2181,
+    0.02,
+    0.5085
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 178,
+   "note": "wrist swivel about the forearm line."
+  },
+  {
+   "part": "hatch_ash",
+   "parent": "torso",
+   "kind": "hinge",
+   "local_axis": "+X",
+   "limits_deg": [
+    0,
+    120
+   ],
+   "pivot_world_rest_m": [
+    0.0965,
+    0.1002,
+    0.6088
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 84,
+   "note": "service hatch on a top hinge."
+  },
+  {
+   "part": "hatch_fan",
+   "parent": "torso",
+   "kind": "hinge",
+   "local_axis": "+X",
+   "limits_deg": [
+    0,
+    120
+   ],
+   "pivot_world_rest_m": [
+    -0.0898,
+    0.0911,
+    0.778
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 84,
+   "note": "service hatch on a top hinge."
+  },
+  {
+   "part": "head",
+   "parent": "torso",
+   "kind": "swivel",
+   "local_axis": "+Z",
+   "limits_deg": [
+    -150,
+    150
+   ],
+   "pivot_world_rest_m": [
+    0.0,
+    0.0,
+    0.9182
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 216,
+   "note": "neck swivel on its ring: full turn clear +-150."
+  },
+  {
+   "part": "heel_spring_L",
+   "parent": "foot_L",
+   "kind": "stretch",
+   "local_axis": "+Y",
+   "limits_deg": null,
+   "pivot_world_rest_m": [
+    0.1163,
+    0.0525,
+    0.0175
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 96,
+   "note": "stretch spring, not driven: aim local +Y at heel_spring_X_target (child of the shin), scale Y = distance / rest length."
+  },
+  {
+   "part": "heel_spring_R",
+   "parent": "foot_R",
+   "kind": "stretch",
+   "local_axis": "+Y",
+   "limits_deg": null,
+   "pivot_world_rest_m": [
+    -0.1162,
+    0.0525,
+    0.0175
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 96,
+   "note": "stretch spring, not driven: aim local +Y at heel_spring_X_target (child of the shin), scale Y = distance / rest length."
+  },
+  {
+   "part": "hip_L",
+   "parent": "torso",
+   "kind": "swivel",
+   "local_axis": "+Z",
+   "limits_deg": [
+    -25,
+    60
+   ],
+   "pivot_world_rest_m": [
+    0.1163,
+    0.0026,
+    0.4156
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 68,
+   "note": "turning race in a socket sunk under the hip: leg yaw. Inward stop only from the other foot when the feet stand together; the ring itself turns +-60."
+  },
+  {
+   "part": "hip_R",
+   "parent": "torso",
+   "kind": "swivel",
+   "local_axis": "+Z",
+   "limits_deg": [
+    -60,
+    25
+   ],
+   "pivot_world_rest_m": [
+    -0.1163,
+    0.0026,
+    0.4156
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 68,
+   "note": "turning race in a socket sunk under the hip: leg yaw. Inward stop only from the other foot when the feet stand together; the ring itself turns +-60."
+  },
+  {
+   "part": "shin_L",
+   "parent": "thigh_L",
+   "kind": "hinge",
+   "local_axis": "+X",
+   "limits_deg": [
+    -10,
+    110
+   ],
+   "pivot_world_rest_m": [
+    0.1163,
+    0.0,
+    0.2586
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 166,
+   "note": "knee pin. Positive = knee bends (foot goes back). Rest is straight."
+  },
+  {
+   "part": "shin_R",
+   "parent": "thigh_R",
+   "kind": "hinge",
+   "local_axis": "+X",
+   "limits_deg": [
+    -10,
+    110
+   ],
+   "pivot_world_rest_m": [
+    -0.1163,
+    0.0,
+    0.2586
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 166,
+   "note": "knee pin. Positive = knee bends (foot goes back). Rest is straight."
+  },
+  {
+   "part": "stick",
+   "parent": "hand_L",
+   "kind": "prop",
+   "local_axis": "+Y",
+   "limits_deg": null,
+   "pivot_world_rest_m": [
+    0.2227,
+    0.02,
+    0.4223
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 20,
+   "note": "prop held in hand_L; detach to drop."
+  },
+  {
+   "part": "thigh_L",
+   "parent": "hip_L",
+   "kind": "hinge",
+   "local_axis": "+X",
+   "limits_deg": [
+    -105,
+    60
+   ],
+   "pivot_world_rest_m": [
+    0.1163,
+    0.0026,
+    0.3669
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 286,
+   "note": "hip pitch pin. Negative = thigh forward."
+  },
+  {
+   "part": "thigh_R",
+   "parent": "hip_R",
+   "kind": "hinge",
+   "local_axis": "+X",
+   "limits_deg": [
+    -105,
+    60
+   ],
+   "pivot_world_rest_m": [
+    -0.1163,
+    0.0026,
+    0.3669
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 286,
+   "note": "hip pitch pin. Negative = thigh forward."
+  },
+  {
+   "part": "thumb1_L",
+   "parent": "hand_L",
+   "kind": "hinge",
+   "local_axis": "+Y",
+   "limits_deg": [
+    -5,
+    80
+   ],
+   "pivot_world_rest_m": [
+    0.2081,
+    0.02,
+    0.4448
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 32,
+   "note": "thumb pins. Limits depend on the pose (right thumb meets the hip at rest)."
+  },
+  {
+   "part": "thumb1_R",
+   "parent": "hand_R",
+   "kind": "hinge",
+   "local_axis": "+Y",
+   "limits_deg": [
+    -20,
+    80
+   ],
+   "pivot_world_rest_m": [
+    -0.2035,
+    0.02,
+    0.4485
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 32,
+   "note": "thumb pins. Limits depend on the pose (right thumb meets the hip at rest)."
+  },
+  {
+   "part": "thumb2_L",
+   "parent": "thumb1_L",
+   "kind": "hinge",
+   "local_axis": "+Y",
+   "limits_deg": [
+    -5,
+    80
+   ],
+   "pivot_world_rest_m": [
+    0.1927,
+    0.02,
+    0.4248
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 12,
+   "note": "thumb pins. Limits depend on the pose (right thumb meets the hip at rest)."
+  },
+  {
+   "part": "thumb2_R",
+   "parent": "thumb1_R",
+   "kind": "hinge",
+   "local_axis": "+Y",
+   "limits_deg": [
+    -55,
+    80
+   ],
+   "pivot_world_rest_m": [
+    -0.1885,
+    0.02,
+    0.411
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 12,
+   "note": "thumb pins. Limits depend on the pose (right thumb meets the hip at rest)."
+  },
+  {
+   "part": "torso",
+   "parent": "root",
+   "kind": "free",
+   "local_axis": "+Z",
+   "limits_deg": null,
+   "pivot_world_rest_m": [
+    0.0,
+    0.0041,
+    0.3669
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 2070,
+   "note": "free body (root child): the Coder places it (position + pitch/roll/yaw). Pivot = between the hip pins."
+  },
+  {
+   "part": "upper_arm_L",
+   "parent": "torso",
+   "kind": "hinge",
+   "local_axis": "+X",
+   "limits_deg": [
+    -180,
+    90
+   ],
+   "pivot_world_rest_m": [
+    0.189,
+    -0.0109,
+    0.8355
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 302,
+   "note": "shoulder shaft: one axis only (swing fore-aft). No side lift. Negative = arm forward/up."
+  },
+  {
+   "part": "upper_arm_R",
+   "parent": "torso",
+   "kind": "hinge",
+   "local_axis": "+X",
+   "limits_deg": [
+    -180,
+    90
+   ],
+   "pivot_world_rest_m": [
+    -0.1844,
+    -0.0109,
+    0.8355
+   ],
+   "axis_error_deg": 0.0,
+   "tris": 302,
+   "note": "shoulder shaft: one axis only (swing fore-aft). No side lift. Negative = arm forward/up."
+  },
+  {
+   "part": "vent",
+   "parent": "torso",
+   "kind": "fixed",
+   "local_axis": "+Z",
+   "limits_deg": null,
+   "pivot_world_rest_m": [
+    0.0812,
+    0.0775,
+    0.8276
+   ],
+   "axis_error_deg": 14.0,
+   "tris": 222,
+   "note": "fixed to the torso (no joint)."
+  }
+ ],
+ "poses_deg": {
+  "stand": {},
+  "mid_stride": {
+   "_torso": [
+    0,
+    -0.036,
+    0.0
+   ],
+   "thigh_L": -32.74,
+   "shin_L": 8.01,
+   "ankle_L": 24.73,
+   "thigh_R": 22.05,
+   "shin_R": 8.43,
+   "ankle_R": -30.48,
+   "upper_arm_L": 15,
+   "upper_arm_R": -15
+  },
+  "crouch_pick": {
+   "_torso": [
+    0,
+    -0.045,
+    60.0
+   ],
+   "upper_arm_R": -80,
+   "forearm_R": 20,
+   "upper_arm_L": -20,
+   "forearm_L": -30,
+   "thigh_L": -103.52,
+   "shin_L": 64.89,
+   "ankle_L": -21.37,
+   "thigh_R": -103.52,
+   "shin_R": 64.89,
+   "ankle_R": -21.37
+  },
+  "feed": {
+   "core_drum": 120,
+   "upper_arm_L": 15,
+   "forearm_L": -60,
+   "hand_L": 20
+  },
+  "sit_on_log": {
+   "thigh_L": -90,
+   "shin_L": 90,
+   "ankle_L": 0,
+   "thigh_R": -90,
+   "shin_R": 90,
+   "ankle_R": 0,
+   "_torso": [
+    0,
+    -0.1108,
+    0.0
+   ],
+   "upper_arm_L": -20,
+   "upper_arm_R": -20,
+   "forearm_L": -40,
+   "forearm_R": -40,
+   "hand_L": 40
+  }
+ },
+ "pose_frames": {
+  "stand": 1,
+  "mid_stride": 21,
+  "crouch_pick": 41,
+  "feed": 61,
+  "sit_on_log": 81
+ }
+}

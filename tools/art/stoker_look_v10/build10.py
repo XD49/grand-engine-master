@@ -1,4 +1,4 @@
-# MOB-LOOK-7 v10 base (stoker_look_v10): v08b + the flue pipe run back (FLUE=1, Lead 12-15) + optional longer shin (SHIN=0.3 -> +30%).
+# MOB-LOOK-7 v10b (SOCK=1, Lead 12-15: real recessed core socket, ~60 tris) on the v10 base (stoker_look_v10): v08b + the flue pipe run back (FLUE=1, Lead 12-15) + optional longer shin (SHIN=0.3 -> +30%).
 # was MOB-LOOK-6b v08b (stoker_look_v08b): the v09 rig build plus the Lead's v08b brief and the director's 12-15 answers:
 #   shoulder = his drum sunk into a socket in the shell (no flange/gearbox/housing stack), hip = sunk socket with a lip,
 #   feet = one plain wide sprung plate (toes removed, director), grille L, swing-open drum (director: now the design),
@@ -15,7 +15,7 @@
 import bpy, sys, os, math, bmesh
 REPORT, DEPART = [], []
 from mathutils import Vector, Matrix, Euler
-A = sys.argv[sys.argv.index("--") + 1:]; OUTB = A[0]; VAR = A[1] if len(A) > 1 else "L"; TIDY = int(A[2]) if len(A) > 2 else 1; NOUP = int(A[3]) if len(A) > 3 else 0; FLUE = int(A[4]) if len(A) > 4 else 1; SHIN = float(A[5]) if len(A) > 5 else 0.0
+A = sys.argv[sys.argv.index("--") + 1:]; OUTB = A[0]; VAR = A[1] if len(A) > 1 else "L"; TIDY = int(A[2]) if len(A) > 2 else 1; NOUP = int(A[3]) if len(A) > 3 else 0; FLUE = int(A[4]) if len(A) > 4 else 1; SHIN = float(A[5]) if len(A) > 5 else 0.0; SOCK = int(A[6]) if len(A) > 6 else 1
 HERE = "D:/Game Dev/Dopamine Factory/tools/art/stoker_look_v10"
 exec(open(HERE + "/lib10.py", encoding="utf-8").read())
 CUR = "torso"; PIV = {}          # part tag for every new object; PIV[part] = (parent, pivot, axis, frame_z, kind)
@@ -421,6 +421,12 @@ DEPART.append(("Rig", "one rigid object per moving part, origin on its pivot, cl
 # ------------------------------------------------------------------ scale to the player's waist, then cut into rigid parts
 TY = (wctr(OB["Cube.024"]).y + wctr(OB["Cube.027"]).y) / 2
 piv("torso", "root", (0, TY, (HIPZ[1] + HIPZ[-1]) / 2), (0, 0, 1), "free")
+if SOCK:                                                                                                         # v10b: the core seat is a real pocket in the shell
+    bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=CORE_R * 0.95, depth=0.09, location=CC + AX * 0.015, rotation=(math.pi / 2 - TILT, 0, 0))
+    cut = bpy.context.object; setp(cut, body); cut.name = "REF_socket_cut"; cut.data.materials.append(m_firebox); cut.hide_render = True; cut.display_type = "WIRE"
+    bo = torso.modifiers.new("socket", "BOOLEAN"); bo.operation = "DIFFERENCE"; bo.solver = "EXACT"; bo.object = cut; bo.material_mode = "TRANSFER"
+    bpy.context.view_layer.update(); REPORT.append("core socket: pocket r %.3f m, floor %.3f m behind the drum centre" % (CORE_R * 0.95 * SCALE, 0.03 * SCALE))
+    DEPART.append(("Core socket", "the drum seats in a real pocket in the shell: dark firebox walls and floor, hinge lugs on the rim", "with the core gone you see an empty hole, not a lid (Lead 12-15)"))
 root.scale = tuple(v * SCALE for v in root.scale); bpy.context.view_layer.update(); D_ = dg()
 keepw = {o.name: o.matrix_world.copy() for o in OB if o.type in ("LIGHT",) or o.name == "vent_tip"}
 parts, nopart = {}, []
