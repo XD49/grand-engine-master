@@ -34,6 +34,11 @@ namespace GE.Survival.Terrain.EditorTools
         static void Check(string what, bool ok) { if (!ok) fails++; Log((ok ? "PASS " : "FAIL ") + what); }
         static void OnLog(string msg, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception) { errors++; if (errors < 6) lines.Add("error: " + msg + " | " + (stack ?? "").Split('\n')[0]); } }
 
+        // TRACK-1 (director 12-14: the trodden path drawn elsewhere on the way back, square plates at its edge): 150 m out across the
+        // shifts (220 m: the window shifts past 64 m by 32 m pages) and back on the same route, F4 fast walk; the drawn path must lie under every walked point and every hidden ground point
+        //   -projectPath . -executeMethod GE.Survival.Terrain.EditorTools.Terrain1bWalkGate.RunTrackAndQuit -logFile Logs/t1b_track.log
+        static bool trackOnly;
+        public static void RunTrackAndQuit() { trackOnly = true; RunAndQuit(); }
         public static void RunAndQuit()
         {
             if (EditorApplication.isPlaying) { Debug.LogError("T1BWALK: stop Play first"); return; }
@@ -51,7 +56,7 @@ namespace GE.Survival.Terrain.EditorTools
                 if (sd <= 3) seedNote += $"seed {sd}: {n}; ";
                 if (sd == 40) { t.seed = 1; seedNote += "none of seeds 1-40 has a way 3 km out the walk rules can climb (under 20 deg, no 3 m piece over 26 deg, no ledge point over 28 deg); seed 1"; }
             }
-            jobs.Clear(); jobs.Push(Gate()); t0 = EditorApplication.timeSinceStartup;
+            jobs.Clear(); jobs.Push(trackOnly ? TrackGate() : Gate()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -343,6 +348,83 @@ namespace GE.Survival.Terrain.EditorTools
             int ci = Mathf.RoundToInt((l.x - g.Origin.x) / f), cj = Mathf.RoundToInt((l.z - g.Origin.y) / f), n = Mathf.CeilToInt(r / f);
             for (int dj = -n; dj <= n; dj++) for (int di = -n; di <= n; di++) best = Mathf.Max(best, pr.PressAt(ci + di, cj + dj));
             return best;
+        }
+
+        // ---- TRACK-1 ----
+        static IEnumerator TrackGate()
+        {
+            float give = Time.realtimeSinceStartup + 120f;
+            while (Time.realtimeSinceStartup < give && (!(T = Object.FindAnyObjectByType<TerrainOne>()) || !T.Ready || !(M = Object.FindAnyObjectByType<MoveRig>()) || !M.Ready)) yield return null;
+            if (!T || !T.Ready || !M || !M.Ready || T.Window == null) { Log("STUCK the scene did not get ready (or no window)"); fails++; yield break; }
+            yield return Frames(30);
+            var home = World(T.Player.transform.position); lastWorld = home; lastOver = Over(T.Player.transform.position); lastShifts = T.Window.Shifts;
+            yield return Tap(Key.F4); var route = Route(home, 240f, out var note); Log("track route: " + note);
+            if (route.Count < 2) { Check("a walkable route 150 m out", false); yield break; }
+            int kOut = route.Count - 1; for (int k = 0; k < route.Count; k++) if (Flat(route[k] - home).magnitude >= 220f) { kOut = k; break; }
+            var walked = new List<Vector3>(); var lastRec = home;
+            System.Action<Vector3> rec = w => { if (Flat(w - lastRec).magnitude >= 0.5f && T.Player.Grounded) { walked.Add(w); lastRec = w; } };
+            int s0 = T.Window.Shifts; watching = true;
+            yield return Follow(route, 0, kOut, rec);
+            int sOut = T.Window.Shifts - s0; var far = World(T.Player.transform.position);
+            Log($"out: {Flat(far - home).magnitude:0} m from the start, {walked.Count} points walked, {sOut} shift(s)");
+            yield return Seconds(1f); TrackStill("track_far_end");
+            yield return Follow(route, kOut, 0);
+            yield return Seconds(2f); M.Prints.Flush(); yield return Frames(3);
+            Log($"back: {Flat(World(T.Player.transform.position) - home).magnitude:0} m from the start, {T.Window.Shifts - s0} shift(s) in all");
+            Check($"the walk crossed at least two shifts out ({sOut} out, {T.Window.Shifts - s0} in all; back over the same land: the shifts back wait for the hysteresis)", sOut >= 2);
+            // the drawn print vertices in world space (pressed: uv0.y over 1.3), on 1 m cells
+            var pressedV = new Dictionary<Vector2Int, List<Vector3>>(); var allV = new Dictionary<Vector2Int, List<Vector3>>();
+            foreach (var mf in M.Prints.GetComponentsInChildren<MeshFilter>(false))
+            {
+                var m = mf.sharedMesh; if (!m || m.vertexCount == 0) continue;
+                var v = m.vertices; var uv = new List<Vector2>(); m.GetUVs(0, uv); var tr = mf.transform;
+                for (int q = 0; q < v.Length; q++)
+                {
+                    var w = World(tr.TransformPoint(v[q])); var c = new Vector2Int(Mathf.FloorToInt(w.x), Mathf.FloorToInt(w.z));
+                    if (!allV.TryGetValue(c, out var la)) allV[c] = la = new List<Vector3>(); la.Add(w);
+                    if (uv.Count == v.Length && uv[q].y > 1.3f) { if (!pressedV.TryGetValue(c, out var lp)) pressedV[c] = lp = new List<Vector3>(); lp.Add(w); }
+                }
+            }
+            float Near(Dictionary<Vector2Int, List<Vector3>> d, Vector3 w)
+            {
+                float best = 99f; int cx = Mathf.FloorToInt(w.x), cz = Mathf.FloorToInt(w.z);
+                for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (d.TryGetValue(new Vector2Int(cx + dx, cz + dz), out var l)) foreach (var p in l) best = Mathf.Min(best, Flat(p - w).magnitude);
+                return best;
+            }
+            int n = 0, dataOff = 0, drawnOff = 0; float worst = 0f; string firstOff = "";
+            foreach (var w in walked)
+            {
+                if (Flat(w - home).magnitude < 3f) continue; var l = Local(w); if (!T.Ground.Contains(l.x, l.z)) continue; n++;
+                if (DeepestPrint(w, 0.25f) < 0.005f) dataOff++;
+                float d = Near(pressedV, w); worst = Mathf.Max(worst, Mathf.Min(d, 9f));
+                if (d > 0.25f) { drawnOff++; if (firstOff == "") firstOff = $" (first at {Flat(w - home).magnitude:0} m out: the nearest drawn trodden snow {(d > 50f ? "none within 1 m" : d.ToString("0.00") + " m")} off)"; }
+            }
+            Check($"the track's data is under the feet on the way back ({n - dataOff} of {n} walked points within 0.25 m)", n > 100 && dataOff == 0);
+            Check($"the DRAWN track is under the feet within 0.25 m ({n - drawnOff} of {n}; worst {worst:0.00} m){firstOff}", n > 100 && drawnOff == 0);
+            // the holes: a ground point hidden under the fine mesh with no fine mesh drawn over it (the chunk drops it: a square plate)
+            int hiddenN = 0, holes = 0; var seen = new HashSet<long>(); string firstHole = "";
+            foreach (var w in walked)
+            {
+                var l = Local(w); if (!T.Ground.Contains(l.x, l.z)) continue;
+                T.Ground.Nearest(l.x, l.z, out int ci, out int cj);
+                for (int dj = -3; dj <= 3; dj++) for (int di = -3; di <= 3; di++)
+                {
+                    int i = ci + di, j = cj + dj; if (!T.Ground.InRange(i, j) || !seen.Add(((long)i << 32) | (uint)j) || !M.Prints.IsHidden(i, j)) continue;
+                    hiddenN++; var pw = World(new Vector3(T.Ground.Origin.x + i * T.Ground.Cell, 0f, T.Ground.Origin.y + j * T.Ground.Cell));
+                    if (Near(allV, pw) > 0.05f) { holes++; if (firstHole == "") firstHole = $" (first {Flat(pw - home).magnitude:0} m out)"; }
+                }
+            }
+            Check($"no hole: every hidden ground point near the track has the fine mesh over it ({holes} of {hiddenN} bare){firstHole}", hiddenN > 0 && holes == 0);
+            T.Camera.Yaw += 180f; yield return Seconds(0.5f); TrackStill("track_back_at_start");
+        }
+        static void TrackStill(string name)
+        {
+            var cam = T.Camera.Cam; var rt = new RenderTexture(1280, 720, 24); var was = cam.targetTexture;
+            cam.targetTexture = rt; cam.Render(); cam.targetTexture = was;
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply(); RenderTexture.active = prev;
+            Directory.CreateDirectory(Stills); File.WriteAllBytes(Path.Combine(Stills, name + ".png"), tex.EncodeToPNG());
+            Object.DestroyImmediate(tex); rt.Release(); Object.DestroyImmediate(rt);
         }
 
         static IEnumerator Gate()

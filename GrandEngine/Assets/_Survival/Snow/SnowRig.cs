@@ -403,7 +403,9 @@ namespace GE.Survival.Snow
         void LateBody()
         {
             if (Weather == null || Host == null || !Host.Ready) return;
-            RenderSettings.fogStartDistance = Weather.Fog.x; RenderSettings.fogEndDistance = Mathf.Max(Weather.Fog.x + 1f, Weather.Fog.y);
+            // SCALE-1: a fog distance picked on a key (Survival_Terrain1b's F8) wins over the weather's
+            var fog = GE.Survival.Core.ViewOptions.FogEndM > 0f ? new Vector2(GE.Survival.Core.ViewOptions.FogEndM * 0.15f, GE.Survival.Core.ViewOptions.FogEndM) : Weather.Fog;
+            RenderSettings.fogStartDistance = fog.x; RenderSettings.fogEndDistance = Mathf.Max(fog.x + 1f, fog.y);
             var cam = Host.Camera ? Host.Camera.Cam : null;
             if (cam) cam.farClipPlane = Mathf.Max(RenderSettings.fogEndDistance + 5f, 30f);
             if (hud && cam && hud.worldCamera != cam) hud.worldCamera = cam; // the HUD draws with the view camera (and into the stills)
@@ -412,7 +414,7 @@ namespace GE.Survival.Snow
                 var p = cam ? cam.transform.position : Host.Player.transform.position;
                 var wind = WindToward * Weather.WindMs * 0.8f;
                 flakes.transform.position = p + Vector3.up * 8f - new Vector3(wind.x, 0f, wind.y) * 2.5f;
-                flakeEm.rateOverTime = Weather.Flakes;
+                flakeEm.rateOverTime = Weather.Flakes * GE.Survival.Core.ViewOptions.FlakeMul; // SCALE-1: F9 off / light / the weather's
                 flakeVel.x = new ParticleSystem.MinMaxCurve(wind.x - 0.4f, wind.x + 0.4f); flakeVel.z = new ParticleSystem.MinMaxCurve(wind.y - 0.4f, wind.y + 0.4f);
                 flakeVel.y = new ParticleSystem.MinMaxCurve(-1.9f, -1.3f);
             }

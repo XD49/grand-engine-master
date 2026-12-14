@@ -501,6 +501,11 @@ namespace GE.Survival.Core
                 if (look != null) { var block = new MaterialPropertyBlock(); block.SetColor("_SnowColor", look.snow); mr.SetPropertyBlock(block); } // as the chunks: the look's snow
             }
             mf.gameObject.SetActive(Drawn);
+            // TRACK-1 (director 12-14: the path drawn somewhere else on the way back): the vertices are written where the land is NOW
+            // (window frame), so the tile sits at the rig's origin. A shift moves a tile's transform back with its land; drawn again
+            // later it kept that move and showed the path a page or more away, while the chunks dropped their points at the real place
+            // (square plates, slanted quads to the dropped points)
+            mf.transform.localPosition = Vector3.zero;
             var m = mf.sharedMesh; m.Clear();
             m.indexFormat = vs.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
             m.SetVertices(vs); m.SetNormals(ns); m.SetColors(cs); if (uvs.Count == vs.Count) m.SetUVs(0, uvs); m.SetUVs(1, bends); m.SetTriangles(tris, 0); m.RecalculateBounds();

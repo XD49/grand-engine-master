@@ -96,7 +96,7 @@ namespace GE.Survival.Terrain
             return R * Mathf.Max(0.55f, Mathf.Exp(b.rimIrregularity * (Mathf.Cos(phi - lobe) + 1.6f * n)));
         }
         // metres past the basin rim (0 inside), and how far in toward the centre (u: 0 centre, 1 rim)
-        public float BeyondRim(float x, float z) { Basin(x, z, out float beyond, out _); return beyond; }
+        public float BeyondRim(float x, float z) { Basin(x / Scale, z / Scale, out float beyond, out _); return beyond * Scale; }
         void Basin(float x, float z, out float beyond, out float u)
         {
             float qx = x - BasinCentre.x, qz = z - BasinCentre.y;
@@ -113,7 +113,7 @@ namespace GE.Survival.Terrain
         static float Tan(float deg) => Mathf.Tan(Mathf.Clamp(deg, 0f, 85f) * Mathf.Deg2Rad);
 
         // the distance into the land, scaled so the basin rim is at homeBasin.meanRadius in every direction (under it = in the basin)
-        public float Distance(float x, float z) { Basin(x, z, out _, out float u); return u * Shape.homeBasin.meanRadius; }
+        public float Distance(float x, float z) { Basin(x / Scale, z / Scale, out _, out float u); return u * Shape.homeBasin.meanRadius * Scale; }
 
         // the wedge weights at (x, z) (n of them, adding up to 1); the borders bend by noise and blend over borderWidth m
         void Weights(float x, float z, float r, float[] w)
@@ -134,11 +134,16 @@ namespace GE.Survival.Terrain
         }
 
         // wedge k's weight at (x, z) (0..1)
-        public float WedgeWeight(float x, float z, int k) { var w = wbuf ??= new float[8]; Weights(x, z, Mathf.Sqrt(x * x + z * z), w); return w[k]; }
+        public float WedgeWeight(float x, float z, int k) { x /= Scale; z /= Scale; var w = wbuf ??= new float[8]; Weights(x, z, Mathf.Sqrt(x * x + z * z), w); return w[k]; }
         float Twist(float r) => 0.9f * Noise.Fbm(Seed + 19, r, 0.5f, 1f / 600f, 2) * Smooth(0f, 600f, r);
         [System.ThreadStatic] static float[] wbuf;
+        // SCALE-1 (director 12-14: "everything 2 times smaller ... no height halve, only horizontal distance"): the land's horizontal
+        // sizes x Scale (1, 0.75, 0.5), heights unchanged, so slopes are up to 1 / Scale as steep. The shape is made at x1 and read
+        // at (x, z) / Scale; BasinCentre, RimRadius and the wedge directions stay in the x1 frame (inside the generator only)
+        public float Scale = 1f;
         public float Height(float x, float z) => Sample(x, z).Height;
-        public LandPoint Sample(float x, float z)
+        public LandPoint Sample(float x, float z) => Scale == 1f ? SampleAt(x, z) : SampleAt(x / Scale, z / Scale);
+        LandPoint SampleAt(float x, float z)
         {
             var s = Shape; var w = wbuf ??= new float[8];
             var hbs = s.homeBasin; float r = Mathf.Sqrt(x * x + z * z);
