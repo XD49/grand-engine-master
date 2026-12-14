@@ -14,3 +14,5 @@ Director's verdict after playing survival/night1-stam a44923d6 with his own valu
 
 **Why:** effort vs cold is the dilemma he enjoys; hard harvest should pay off as a gate.
 **How to apply:** keep stamina costs on run, swing, carry only. Before proposing the progression list, read his [[progression-board]]. Lead's view (not approved): what big wood unlocks should serve exploration and cold ([[exploration-and-cold-pillars]]), e.g. bench then sledge. Also found the same night: burn rule used a group circle (fixed as BURN-2, touch a flaming segment); fire warmth has the same circle fault, fix pending.
+
+**Approved 12-14 night (PUSH-1):** "start log push test.. it can hit us.. if the velocity is fast.. anything rolling into us can damage us.. lets put this as a system.. so in the future we can have rolling rocks and other stuffs". So: impact damage is a general moving-mass system (speed + mass), wood first, rocks later; bench scene first. Bench-first for big wood: asked, not answered yet.
