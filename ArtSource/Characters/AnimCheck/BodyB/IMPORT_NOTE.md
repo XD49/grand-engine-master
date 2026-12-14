@@ -34,3 +34,20 @@ Stand-in player body until the character redesign: A2b with the back pack, tanks
 - `BodyB.fbx` is re-exported to the same path. It has the same 67 bones, names and parents (round-trip checked) and the same 3,896 verts.
 - What changed for you: the body now has **one** material, `BodyB_Coat`, with its own texture `BodyB_Color.png` (2048, embedded, also next to the FBX). The pack keeps the original A2b material and `Color.jpg`. If the A2b material was assigned by hand, assign `BodyB_Color.png` as the body's albedo. The normal and roughness setup stays the same as A2b's: the panel uses the same material, so value and roughness match.
 - Source: `BodyB_v02.blend`. Scripts are in `tools/art/bodyb_v02/`. Before/after: `review_v02/BodyB_v02_before_after.png`.
+
+## v03 (2026-12-15, CHAR-COAT-1): coat back closed, two strap runs
+- New file `BodyB_v03.fbx`. `BodyB.fbx` (v02) is kept unchanged.
+- Same 67 bones, names and parents as v02/A2b (round-trip checked); same axes and export settings.
+- Two skinned meshes:
+  - `Body_B` (4,451 verts, material `BodyB_Coat`, same texture `BodyB_Color.png`). The ragged coat hole on the back is now capped. The cap is welded to the coat rim and sits on the quilted patch 2.6 cm proud of the old panel. The old panel stays underneath, because it still covers the dark under-vest outside the hole.
+  - `Straps_B` (568 verts, material `Strap_B`, plain dark). Two shoulder straps, 4.5 cm wide, run from the pack top over each shoulder and down to the chest rig. Weights are copied from the nearest coat verts.
+- In Unity:
+  - Swap `Body_B` the same way as v02.
+  - Enable the `Straps_B` renderer only while the small pack is worn; it belongs with the pack.
+  - The pack itself still goes on the `Chest` bone (MOB-LOOK-7b v10b plate pack, top about 1.33 m, bottom 0.97 m). The straps meet its top edge.
+- Known flaws (accepted):
+  - From behind it looks close to v02; the gain is a closed surface for the pack to sit on, not a new look.
+  - The coat rim stays ragged at the shoulders and over the hips (Tripo source).
+  - The straps kink where they climb over the hood collar.
+  - The low strap return is left to the pack's own belt; runs under the arm blobbed on the ragged armpit.
+- Source: `BodyB_v03.blend`. Scripts are in `tools/art/bodyb_v03/`. Review sheets are in `review_v03/` (poses and game camera, v02 / v03 / v03 with a pack stand-in).
