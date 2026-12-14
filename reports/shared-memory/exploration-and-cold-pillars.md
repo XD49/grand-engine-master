@@ -39,3 +39,12 @@ Lead's opinion given the same turn (mine, not approved): agree on no hunger; foo
 - Life = thin on-screen bar that fades out when full.
 - Device as the first unlock; start with a broken glow-only one, repair gives the amount.
 - Heat-store tether (charge at a fire, spend while exploring, bigger ring = farther): he agreed with the idea as said; I told him it changes the cold rules and needs its own talk with numbers before any build. Treat as direction, not a build order.
+
+## Director's design 12-14 late night (after BACK-2 v02): heater pick + ice over the life bar
+- Heater look: he likes 2 (rotor behind a round grille). Wants it COMBINED with the outer coil ring, each coil segment fading slowly for a finer read.
+- First phase: just the body, no machine on the pack.
+- Cold is told by the RED life bar: white ice creeps in over it; when the ice has swallowed the whole bar we start to be hurt and the iced bar shrinks. "Hurt by cold is a clear tell."
+- The heater on the back is an EXTENSION of the body: when it runs out we start losing heat fast; in higher areas very fast, "like 30 seconds to live".
+- So three layers: heater charge -> body warmth (ice creeping) -> life. Implies higher = colder (answers the open cold-with-height question his way).
+- Lead's opinion given (mine): agree; rate should come from the place (height, wind, night), not from owning the device; needs warning before the 30 s; life lost to cold now costs food (I dropped my 'heals at the fire' position because two buffers come first); numbers sheet owed before any build.
+- BACK-3 briefed to Art.
