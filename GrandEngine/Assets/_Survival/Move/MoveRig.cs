@@ -129,7 +129,9 @@ namespace GE.Survival.Move
             if (Prints) Prints.SetLook(ls);
             Physics.SyncTransforms();
         }
-        void LateUpdate()
+        void LateUpdate() { using (pLate.Auto()) LateBody(); }
+        static readonly Unity.Profiling.ProfilerMarker pLate = new("GE.MoveRig.Late");
+        void LateBody()
         {
             // the sun from over the camera's shoulder, so the side we look at is lit (the look applies these after us)
             if (ReviewLight && reviewCopy != null && valley && valley.Camera)

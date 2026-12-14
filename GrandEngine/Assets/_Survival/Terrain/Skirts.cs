@@ -22,7 +22,8 @@ namespace GE.Survival.Terrain
         }
         void OnDestroy() { if (mesh) Destroy(mesh); }
 
-        void LateUpdate() { if (dirty) { dirty = false; Rebuild(); } }
+        void LateUpdate() { using (pLate.Auto()) if (dirty && !chunks.ShiftedThisFrame) { dirty = false; Rebuild(); } }
+        static readonly Unity.Profiling.ProfilerMarker pLate = new("GE.Skirts.Late");
 
         readonly List<Vector3> vs = new List<Vector3>(); readonly List<Vector3> ns = new List<Vector3>();
         readonly List<Color> cs = new List<Color>(); readonly List<Vector2> uv = new List<Vector2>(); readonly List<int> tris = new List<int>();

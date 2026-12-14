@@ -139,7 +139,8 @@ namespace GE.Survival.Terrain
         }
         bool ringDirty;
         void OnRing() => ringDirty = true;
-        void LateUpdate() { if (ringDirty) { ringDirty = false; Holes(false); } }
+        void LateUpdate() { using (pLate.Auto()) if (ringDirty && !(chunks && chunks.ShiftedThisFrame)) { ringDirty = false; Holes(false); } }
+        static readonly Unity.Profiling.ProfilerMarker pLate = new("GE.FarLand.Late");
         void Holes(bool all)
         {
             foreach (var t in tiles)

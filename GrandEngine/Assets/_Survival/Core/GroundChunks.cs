@@ -67,7 +67,10 @@ namespace GE.Survival.Core
             int cx = n % ChunksX, cz = n / ChunksX;
             var g = new GameObject($"Chunk {cx},{cz}"); g.transform.SetParent(transform, false);
             filters[n] = g.AddComponent<MeshFilter>(); var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = material; mr.SetPropertyBlock(block);
-            colliders[n] = g.AddComponent<MeshCollider>(); shown.Add(n);
+            // TERRAIN-1b: the collider on its own child, so a redraw after a shift (the drawn mesh back at zero) can leave the
+            // collider where its baked mesh belongs until its next bake; a shared transform put it a whole shift off
+            var c = new GameObject($"Chunk {cx},{cz} ground"); c.transform.SetParent(g.transform, false);
+            colliders[n] = c.AddComponent<MeshCollider>(); shown.Add(n);
         }
         void Hide(int n)
         {
@@ -130,7 +133,7 @@ namespace GE.Survival.Core
         public int ShiftsTaken { get; private set; }
         void OnShifted(int di, int dj)
         {
-            ShiftsTaken++; sweep = -1;
+            ShiftsTaken++; sweep = -1; shiftFrame = Time.frameCount;
             if (filters == null) return;
             if (di % CellsPerChunk != 0 || dj % CellsPerChunk != 0)
             {
@@ -152,7 +155,7 @@ namespace GE.Survival.Core
                 int cx = n % ChunksX - dcx, cz = n / ChunksX - dcz, m = cz * ChunksX + cx;
                 nf[m] = filters[n]; nc[m] = colliders[n]; nm[m] = firmMeshes[n]; nb[m] = bakedFirm[n]; nt[m] = shownTop[n]; ncv[m] = shownCover[n]; np[m] = shownPacked[n];
                 ns.Add(m); if (dirty.Contains(n)) nd.Add(m); if (tracked.Contains(n)) ntr.Add(m); if (stale.TryGetValue(n, out var t)) nst[m] = t;
-                if (nf[m]) { nf[m].transform.localPosition += back; nf[m].name = $"Chunk {cx},{cz}"; }
+                if (nf[m]) { nf[m].transform.localPosition += back; nf[m].name = $"Chunk {cx},{cz}"; if (nc[m]) nc[m].name = $"Chunk {cx},{cz} ground"; }
             }
             filters = nf; colliders = nc; firmMeshes = nm; bakedFirm = nb; shownTop = nt; shownCover = ncv; shownPacked = np;
             shown.Clear(); shown.UnionWith(ns); dirty.Clear(); dirty.UnionWith(nd); tracked.Clear(); tracked.UnionWith(ntr); stale.Clear(); foreach (var kv in nst) stale[kv.Key] = kv.Value;
@@ -326,7 +329,19 @@ namespace GE.Survival.Core
         void Update() { if (filters != null && stale.Count > 0) BakeNear(); }
         void LateUpdate() => Tick();
         // one frame's work: the budgeted rebuilds, then the colliders that are due (LateUpdate; tests call it)
-        public void Tick() { if (RingMode) UpdateRing(); Recheck(); FlushBudget(); BakeStale(false); }
+        // TERRAIN-1b: the frame of a window shift has spent its time on the shift: the redraws (all far from the walker) wait one
+        // frame; a collider a body is near is still baked at once (Update's BakeNear, and BakeStale below)
+        int shiftFrame = -1;
+        public bool ShiftedThisFrame => Application.isPlaying && Time.frameCount == shiftFrame;
+        public void Tick()
+        {
+            if (ShiftedThisFrame) { using (pBake.Auto()) BakeNear(); return; }
+            using (pRing.Auto()) if (RingMode) UpdateRing();
+            using (pRecheck.Auto()) Recheck();
+            using (pFlush.Auto()) FlushBudget();
+            using (pBake.Auto()) BakeStale(false);
+        }
+        static readonly Unity.Profiling.ProfilerMarker pRing = new("GE.Chunks.Ring"), pRecheck = new("GE.Chunks.Recheck"), pFlush = new("GE.Chunks.Flush"), pBake = new("GE.Chunks.Bake");
 
         // ---- PERF-1 (d): the collider ----
         // Baking a MeshCollider costs 4-5 ms a chunk (laptop). The collider is re-baked only when its own shape changed: with
@@ -369,7 +384,8 @@ namespace GE.Survival.Core
         {
             if (colliders[n] == null) { stale.Remove(n); return; }
             int cx = n % ChunksX, cz = n / ChunksX;
-            colliders[n].sharedMesh = null;
+            // the mesh baked here is in today's frame: cancel any shift offset the chunk still carries (moved, not yet redrawn)
+            colliders[n].sharedMesh = null; colliders[n].transform.localPosition = -filters[n].transform.localPosition;
             if (CollideOnFirm)
             {
                 var fm = firmMeshes[n]; if (!fm) { fm = new Mesh { name = $"Firm {cx},{cz}" }; firmMeshes[n] = fm; }
@@ -378,7 +394,7 @@ namespace GE.Survival.Core
                 int len = buf.FirmCount; if (bakedFirm[n] == null || bakedFirm[n].Length != len) bakedFirm[n] = new float[len];
                 for (int k = 0; k < len; k++) bakedFirm[n][k] = buf.Firm[k].y;
             }
-            else colliders[n].sharedMesh = filters[n].sharedMesh;
+            else { colliders[n].sharedMesh = filters[n].sharedMesh; colliders[n].transform.localPosition = Vector3.zero; }
             stale.Remove(n); Bakes++;
             if (Baked != null) { float cs = CellsPerChunk * Data.Cell, bx = Data.Origin.x + cx * cs, bz = Data.Origin.y + cz * cs; Baked(bx, bz, bx + cs, bz + cs); }
         }
@@ -414,7 +430,10 @@ namespace GE.Survival.Core
                     if (HideUnder(gi, gj)) a.Vertices[v].y = Mathf.Min(Data.FirmAt(gi, gj), Data.GroundAt(gi, gj)) - HiddenDrop;
                 }
             }
+            // the drawn mesh is made in today's frame: back to zero; the collider keeps the offset its own (older) mesh needs
+            var was = filters[n].transform.localPosition;
             a.ApplyTo(mesh); filters[n].transform.localPosition = Vector3.zero;
+            if (was != Vector3.zero && colliders[n]) colliders[n].transform.localPosition += was;
             // SNOW-EDGE: the wider normals redraw a chunk for a change beside it; its own heights (the drawn collider) may be the same
             bool ownMoved = HideUnder != null || OwnMoved(cx, cz);
             Remember(cx, cz);

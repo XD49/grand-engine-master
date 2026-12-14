@@ -398,7 +398,9 @@ namespace GE.Survival.Snow
             flakes.Play();
         }
 
-        void LateUpdate()
+        void LateUpdate() { using (pLate.Auto()) LateBody(); }
+        static readonly Unity.Profiling.ProfilerMarker pLate = new("GE.SnowRig.Late");
+        void LateBody()
         {
             if (Weather == null || Host == null || !Host.Ready) return;
             RenderSettings.fogStartDistance = Weather.Fog.x; RenderSettings.fogEndDistance = Mathf.Max(Weather.Fog.x + 1f, Weather.Fog.y);

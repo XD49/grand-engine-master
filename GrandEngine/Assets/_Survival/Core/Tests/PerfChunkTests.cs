@@ -31,7 +31,7 @@ namespace GE.Survival.Core.Tests
         // dig (or raise) a 3 x 3 patch around (i, j), so the ray at its centre meets a flat bottom
         static void Dig(GroundData g, int i, int j, float d) { for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) g.ChangeGround(i + a, j + b, d); }
         static Mesh DrawnMesh(GroundChunks ch, int n) => ch.transform.GetChild(n).GetComponent<MeshFilter>().sharedMesh;
-        static MeshCollider Col(GroundChunks ch, int n) => ch.transform.GetChild(n).GetComponent<MeshCollider>();
+        static MeshCollider Col(GroundChunks ch, int n) => ch.transform.GetChild(n).GetComponentInChildren<MeshCollider>();
         // where the collider of chunk n meets a ray straight down at point (i, j)
         static float HitY(GroundChunks ch, GroundData g, int n, int i, int j)
         {

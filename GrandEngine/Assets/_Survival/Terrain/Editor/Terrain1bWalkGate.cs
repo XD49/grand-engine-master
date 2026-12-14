@@ -117,14 +117,34 @@ namespace GE.Survival.Terrain.EditorTools
         static int slowFrames, framesWatched, shiftFrames; static float worstFrame, worstJump, calmLift, shiftLift; static Vector3 lastWorld; static float lastOver; static int lastShifts; static bool watching;
         static float Over(Vector3 local) => local.y - T.Ground.GroundHeight(local.x, local.z); // over the bare ground (bilinear)
         static readonly List<float> frameMs = new List<float>();
+        // what a slow frame spent its time on (the profiler's own markers, last frame's value)
+        static readonly string[] Marks = { "FixedUpdate.PhysicsFixedUpdate", "Physics.Simulate", "Physics.SyncColliderTransform", "Physics.Processing", "Update.ScriptRunBehaviourUpdate", "PreLateUpdate.ScriptRunBehaviourLateUpdate", "PostLateUpdate.FinishFrameRendering", "GC.Collect", "Mesh.Bake Scaled Mesh PhysX CollisionData", "Physics.BakeCollisionMeshes", "EditorLoop",
+            "GroundChunks.LateUpdate() [Invoke]", "GroundChunks.Update() [Invoke]", "FarLand.LateUpdate() [Invoke]", "Skirts.LateUpdate() [Invoke]", "SnowPrints.LateUpdate() [Invoke]", "SnowRig.LateUpdate() [Invoke]", "SnowRig.Update() [Invoke]", "MoveRig.LateUpdate() [Invoke]", "MoveRig.Update() [Invoke]", "TerrainOne.Update() [Invoke]", "Dig2Rig.Update() [Invoke]", "GE.Chunks.Ring", "GE.Chunks.Recheck", "GE.Chunks.Flush", "GE.Chunks.Bake", "GE.Prints.Late", "GE.FarLand.Late", "GE.Skirts.Late", "GE.SnowRig.Late", "GE.MoveRig.Late" };
+        static List<Unity.Profiling.ProfilerRecorder> recs;
+        static string SlowWhy()
+        {
+            if (recs == null) { recs = new List<Unity.Profiling.ProfilerRecorder>(); foreach (var m in Marks) recs.Add(Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Internal, m)); }
+            var sb = new System.Text.StringBuilder();
+            for (int k = 0; k < recs.Count; k++) if (recs[k].Valid && recs[k].LastValue > 1000000) sb.Append($" {Marks[k]} {recs[k].LastValue / 1e6:0.0}");
+            return sb.Length > 0 ? " | ms:" + sb : " | no marker over 2 ms";
+        }
         static string FrameNote() { if (frameMs.Count == 0) return ""; var c = new List<float>(frameMs); c.Sort(); return $"; calm frames median {c[c.Count / 2]:0} ms, 99% {c[(int)(c.Count * 0.99f)]:0} ms"; }
         static float lowestOverCollider = float.PositiveInfinity; static string lowestWhere = "";
         // the walker's feet over the ground collider under it (it sinks into the snow, never through the firm ground)
+        static string overHit = ""; static int hitDumps;
         static float OverCollider(Vector3 p)
         {
             float best = float.NegativeInfinity;
             // the ground only (the chunk colliders): a tree or a stone overhead is not the floor
-            foreach (var h in Physics.RaycastAll(p + Vector3.up * 3f, Vector3.down, 20f)) if (h.collider.name.StartsWith("Chunk") && h.point.y > best) best = h.point.y;
+            foreach (var h in Physics.RaycastAll(p + Vector3.up * 3f, Vector3.down, 20f))
+                if (h.collider.transform.parent && h.collider.transform.parent.parent == T.Chunks.transform && h.distance > 0f && h.point.y > best) { best = h.point.y; overHit = $"{h.collider.name} hit {h.distance:0.000} m down the ray, normal {h.normal.y:0.00}"; }
+            if (!float.IsNegativeInfinity(best) && p.y - best < -0.05f && hitDumps++ < 3)
+            {
+                var sb = new System.Text.StringBuilder($"collider over the feet at {p}: ");
+                foreach (var h in Physics.RaycastAll(p + Vector3.up * 3f, Vector3.down, 20f)) sb.Append($"[{h.collider.name} y {h.point.y:0.00} d {h.distance:0.000} n {h.normal}] ");
+                var c = T.Chunks.transform; for (int q = 0; q < c.childCount; q++) { var mc = c.GetChild(q).GetComponentInChildren<MeshCollider>(); if (mc && mc.bounds.Contains(p + Vector3.up * 3f)) sb.Append($"| {mc.name} bounds {mc.bounds.min.y:0.0}..{mc.bounds.max.y:0.0} pos {mc.transform.position}"); }
+                Log(sb.ToString());
+            }
             return float.IsNegativeInfinity(best) ? 99f : p.y - best;
         }
         static void Watch()
@@ -134,7 +154,8 @@ namespace GE.Survival.Terrain.EditorTools
             if (watching)
             {
                 framesWatched++; worstFrame = Mathf.Max(worstFrame, dt * 1000f); if (!shifted && frameMs.Count < 200000) frameMs.Add(dt * 1000f);
-                if (dt > 0.05f) { slowFrames++; if (slowFrames <= 8) Log($"slow frame {dt * 1000f:0} ms at {Flat(w).magnitude:0} m{(shifted ? $" (a shift: {T.Window.LastShiftMs:0.0} ms = keep {T.Window.LastKeepMs:0.0} + move {T.Window.LastMoveMs:0.0} + fill {T.Window.LastFillMs:0.0}; world {T.LastShiftWorldMs:0.0}, sync {T.LastShiftSyncMs:0.0})" : "")}"); }
+                if (recs == null) SlowWhy();
+                if (dt > 0.05f) { slowFrames++; if (slowFrames <= 14) Log(SlowWhy() + $" <- slow frame {dt * 1000f:0} ms at {Flat(w).magnitude:0} m{(shifted ? $" (a shift: {T.Window.LastShiftMs:0.0} ms = keep {T.Window.LastKeepMs:0.0} + move {T.Window.LastMoveMs:0.0} + fill {T.Window.LastFillMs:0.0}; world {T.LastShiftWorldMs:0.0}, sync {T.LastShiftSyncMs:0.0})" : "")}"); }
                 if (shifted)
                 {
                     shiftFrames++;
@@ -145,7 +166,7 @@ namespace GE.Survival.Terrain.EditorTools
                     if (T.Window.LastShiftMs > 30f) Log($"slow shift {T.Window.LastShiftMs:0.0} ms: keep {T.Window.LastKeepMs:0.0}, move {T.Window.LastMoveMs:0.0}, fill {T.Window.LastFillMs:0.0}; prints {M.Prints.PressedPoints} pressed / {M.Prints.HiddenPoints} hidden, pass log {M.Pack.PassLog}");
                 }
                 else calmLift = Mathf.Max(calmLift, Mathf.Abs(over - lastOver));
-                if (T.Player.Grounded) { float oc = OverCollider(p); if (oc < lowestOverCollider) { lowestOverCollider = oc; lowestWhere = $"{Flat(w).magnitude:0} m out, slope {T.Gen.SlopeDeg(w.x, w.z):0} deg, {over:0.00} m over the bilinear ground"; } }
+                if (T.Player.Grounded) { float oc = OverCollider(p); if (oc < lowestOverCollider) { lowestOverCollider = oc; lowestWhere = $"{Flat(w).magnitude:0} m out, slope {T.Gen.SlopeDeg(w.x, w.z):0} deg, {over:0.00} m over the bilinear ground, {overHit}{(shifted ? ", a shift frame" : "")}"; } }
             }
             lastWorld = w; lastOver = over; lastShifts = T.Window.Shifts;
         }

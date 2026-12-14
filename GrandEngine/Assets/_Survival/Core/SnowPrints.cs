@@ -397,7 +397,8 @@ namespace GE.Survival.Core
             BuildTile(t % tilesX, t / tilesX); Rebuilds++;
             LastRebuildMs = (float)sw.Elapsed.TotalMilliseconds;
         }
-        void LateUpdate() { if (Application.isPlaying) FlushBudget(); else Flush(); }
+        void LateUpdate() { using (pLate.Auto()) { if (Application.isPlaying) FlushBudget(); else Flush(); } }
+        static readonly Unity.Profiling.ProfilerMarker pLate = new("GE.Prints.Late");
 
         // S0-MOVE-4: a new look (the review light): every tile is drawn again in its colours
         public void SetLook(LookSettings lookSettings)
