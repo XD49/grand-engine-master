@@ -16,3 +16,8 @@ Director, Tue 15 Dec 2026 ~05:45: "we have a lot of physics for the item... a lo
 - Estimate: 1,000-1,500 lying pieces is the edge on the laptop today.
 - Unknown: many pieces moving at once, boulders, logs on ice. Wood does not touch a terrain collider today (own physics scene, pads under awake pieces), so rolling far downhill and sliding on ice need new code.
 - Bench accepted: 1.5 days right after step 1b; first walk moves to about 23-24 Dec.
+
+## Fire step rule (director, Tue 15 Dec ~06:15, DECIDED as direction)
+- He asked whether fire can be calculated only when the fuel changes; Lead: cold wood yes (event-driven), burning wood needs steps but slower.
+- His decision: "we can update it every 1 second except kindling.. since kindling is the only fire need to be responsive.. or we lose the match and die".
+- Briefed to Coder 4 inside PHYS-BENCH-1: cold wood free until an event; burning wood steps ~1 s (live); kindling / lighting and anything the player just acted on stay fast; visuals interpolate. Measure before/after. The full rework is a separate job after the numbers.
