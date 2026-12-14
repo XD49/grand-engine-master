@@ -8,13 +8,22 @@ namespace GE.Survival.Terrain
     //   shading: hill shade lit from the north-west; tint from low grey-blue to high white
     //   slope: rubble a warm grey, rock a dark brown-grey (the same limits as the ground kinds)
     //   lines: a thin contour every 10 m, a stronger one every 50 m; a faint 100 m grid
+    //   landforms (TERRAIN-1c): a tint by the blend weights (mountain foot green, cliff red, wide valley blue, narrow pass violet)
     //   marks: the start (red), the walkable patch's edge (yellow)
     public static class TerrainMap
     {
         public static Color32[] Pixels(TerrainGen g, float metres, int px, float patchSize, out float minH, out float maxH)
         {
             var h = new float[(px + 1) * (px + 1)]; float m = metres / px, x0 = -metres * 0.5f, z0 = -metres * 0.5f; int w = px + 1;
-            Parallel.For(0, w, j => { for (int i = 0; i < w; i++) h[j * w + i] = g.Height(x0 + i * m, z0 + j * m); });
+            var lf = new Color[w * w];
+            Parallel.For(0, w, j =>
+            {
+                for (int i = 0; i < w; i++)
+                {
+                    var p = g.Sample(x0 + i * m, z0 + j * m); h[j * w + i] = p.Height;
+                    lf[j * w + i] = p.Basin * Basin + p.Foot * Foot + p.Cliff * Cliff + p.Wide * Wide + p.Pass * Pass;
+                }
+            });
             float lo = float.MaxValue, hi = float.MinValue; foreach (var v in h) { if (v < lo) lo = v; if (v > hi) hi = v; }
             minH = lo; maxH = hi;
             var cs = new Color32[px * px]; var sh = g.Shape;
@@ -31,6 +40,8 @@ namespace GE.Survival.Terrain
                     var col = Color.Lerp(new Color(0.55f, 0.6f, 0.68f), new Color(0.97f, 0.97f, 0.98f), Mathf.Sqrt(t));
                     if (deg >= sh.rockFromDeg) col = new Color(0.42f, 0.37f, 0.34f);
                     else if (deg >= sh.rubbleFromDeg) col = Color.Lerp(col, new Color(0.7f, 0.64f, 0.58f), 0.7f);
+                    // the landform tint (blended by the weights, so the soft borders between wedges show)
+                    col = Color.Lerp(col, lf[j * w + i], 0.33f);
                     col *= shade;
                     float x = x0 + i * m, z = z0 + j * m;
                     if (Crosses(a, b, c, 50f)) col = Color.Lerp(col, new Color(0.15f, 0.15f, 0.2f), 0.75f);
@@ -44,6 +55,8 @@ namespace GE.Survival.Terrain
             });
             return cs;
         }
+        // landform tints (F3 legend): mountain foot green, cliff red, wide valley blue, narrow pass violet
+        public static readonly Color Basin = new Color(0.95f, 0.8f, 0.35f), Foot = new Color(0.35f, 0.85f, 0.35f), Cliff = new Color(0.95f, 0.3f, 0.25f), Wide = new Color(0.3f, 0.55f, 0.95f), Pass = new Color(0.75f, 0.35f, 0.9f);
         static bool Crosses(float a, float b, float c, float step) => Mathf.Floor(a / step) != Mathf.Floor(b / step) || Mathf.Floor(a / step) != Mathf.Floor(c / step);
         static bool Near(float v, float step, float m) { float r = Mathf.Repeat(v, step); return r < m || step - r < m; }
 

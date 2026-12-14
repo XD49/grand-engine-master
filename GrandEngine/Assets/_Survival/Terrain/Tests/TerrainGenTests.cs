@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace GE.Survival.Terrain.Tests
 {
-    // TERRAIN-1 step 1: the generator is pointwise and seeded; the start is the lowest point; the shape climbs outward; the ring
+    // TERRAIN-1 step 1 + 1c: the generator is pointwise and seeded; the start is the lowest point; the shape climbs outward; the ring
     // draws only around the focus.
     public sealed class TerrainGenTests
     {
@@ -58,8 +58,7 @@ namespace GE.Survival.Terrain.Tests
                 var g = Gen(seed); var s = g.Shape; float floor = 0f; int fn = 0; var outer = new List<float>();
                 for (float z = -500f; z <= 500f; z += 10f) for (float x = -500f; x <= 500f; x += 10f)
                 {
-                    float d = g.Distance(x, z);
-                    if (d < s.floorRadius * 0.8f) { floor += g.SlopeDeg(x, z); fn++; }
+                    if (g.BeyondRim(x, z) <= 0f) { floor += g.SlopeDeg(x, z); fn++; }
                     if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) > 480f) outer.Add(g.Height(x, z));
                 }
                 outer.Sort();
@@ -70,12 +69,35 @@ namespace GE.Survival.Terrain.Tests
         }
 
         [Test]
-        public void CurvesShapeTheLand()
+        public void EverySeedHasAFootACliffAndAValleyInUnevenWedges()
         {
-            var flat = new TerrainShape { climbCurve = AnimationCurve.Constant(0f, 1f, 0f), ridgeAmount = 0f, detailHeight = 0f, cliffAmount = 0f, pocketFrequency = 0f };
-            var g = new TerrainGen(4, flat);
-            Assert.Less(g.Height(450f, 0f), flat.bowlDepth + flat.rollHeight + 0.01f, "no climb curve, no climb");
-            Assert.Greater(Gen(4).Height(450f, 0f), 30f, "the default curve climbs");
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var g = Gen(seed); bool foot = false, cliff = false, valley = false; int cliffs = 0; float lo = 999f, hi = 0f, sum = 0f;
+                for (int k = 0; k < g.Wedges; k++)
+                {
+                    var f = g.WedgeForm(k); foot |= f == Landform.MountainFoot; cliff |= f == Landform.Cliff; if (f == Landform.Cliff) cliffs++;
+                    valley |= f == Landform.WideValley || f == Landform.NarrowPass;
+                    float w = g.WedgeWidthDeg(k); lo = Mathf.Min(lo, w); hi = Mathf.Max(hi, w); sum += w;
+                }
+                Assert.IsTrue(foot && cliff && valley, $"seed {seed}: a mountain foot, a cliff and a valley");
+                Assert.AreEqual(1, cliffs, $"seed {seed}: one cliff (the rest lead out on foot)");
+                Assert.AreEqual(360f, sum, 0.1f, $"seed {seed}: the wedges go all round");
+                Assert.GreaterOrEqual(hi, 1.5f * lo, $"seed {seed}: uneven wedges ({lo:0} .. {hi:0} deg)");
+            }
+        }
+
+        [Test]
+        public void EachPointCarriesItsLandformAndWeights()
+        {
+            var g = Gen(3);
+            for (float z = -600f; z <= 600f; z += 37f) for (float x = -600f; x <= 600f; x += 37f)
+            {
+                var p = g.Sample(x, z);
+                Assert.AreEqual(1f, p.Basin + p.Foot + p.Cliff + p.Wide + p.Pass, 1e-3f, $"weights at {x}, {z}");
+                Assert.AreEqual(g.Height(x, z), p.Height, 1e-5f);
+                Assert.GreaterOrEqual(p.Weight(p.Id) + 1e-5f, Mathf.Max(p.Basin, p.Foot, p.Cliff, p.Wide, p.Pass), $"the id is the strongest at {x}, {z}");
+            }
         }
 
         [Test]

@@ -95,7 +95,7 @@ namespace GE.Survival.Terrain.EditorTools
             var root = Object.FindAnyObjectByType<TerrainOne>();
             root.GetComponent<WalkerInput>().enabled = false;
             Directory.CreateDirectory(Stills);
-            foreach (int seed in new[] { 1, 2 })
+            foreach (int seed in new[] { 1, 2, 3, 4 })
             {
                 if (root.Seed != seed) root.NewSeed(seed);
                 for (int f = 0; f < 10; f++) yield return null;
@@ -121,56 +121,108 @@ namespace GE.Survival.Terrain.EditorTools
             {
                 n++; var k = g.KindAt(i, j); if (k == GroundKind.Rock) rock++; else if (k == GroundKind.Rubble) rubble++;
                 float x = g.Origin.x + i * g.Cell, z = g.Origin.y + j * g.Cell, h = g.GroundAt(i, j); maxH = Mathf.Max(maxH, h);
-                if (gen.Distance(x, z) < sh.floorRadius * 0.9f) { floorN++; floorSlope += g.Slope(x, z); floorMaxH = Mathf.Max(floorMaxH, h); }
+                if (gen.BeyondRim(x, z) <= 0f) { floorN++; floorSlope += g.Slope(x, z); floorMaxH = Mathf.Max(floorMaxH, h); }
                 if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) > half - 24f) edge.Add(h);
             }
             edge.Sort();
             float fs = floorSlope / Mathf.Max(1, floorN), med = edge.Count > 0 ? edge[edge.Count / 2] : 0f;
-            Log($"seed {seed}: floor (within 0.9 of its radius) {floorN * 4f * 4f * g.Cell * g.Cell / 1e4f:0.0} ha, mean slope {fs:0.0} deg, highest {floorMaxH:0.0} m; " +
+            Log($"seed {seed}: home basin {floorN * 4f * 4f * g.Cell * g.Cell / 1e4f:0.0} ha, mean slope {fs:0.0} deg, highest {floorMaxH:0.0} m; " +
                 $"rock {100f * rock / n:0.0}%, rubble {100f * rubble / n:0.0}%; patch edge median height {med:0} m (lowest {edge[0]:0}, highest {edge[edge.Count - 1]:0}); highest {maxH:0} m");
             Check($"seed {seed}: the floor is walkable rolling ground (mean slope {fs:0.0} deg under 10)", fs < 10f);
             Check($"seed {seed}: the land climbs outward (edge median {med:0} m over 60)", med > 60f);
             Check($"seed {seed}: there is rock ({100f * rock / n:0.0}% over 1)", rock > n / 100);
             TerrainMap.Save(gen, root.Settings.patchSize * 2f, 1024, root.Settings.patchSize, Path.Combine(Stills, $"map_seed{seed}.png"));
-            // ways out on foot: a path search from the start over a 4 m grid, never a 4 m step steeper than 30 deg; a way out is a
-            // separate stretch of the 420 m circle reached at 50 m or more above the start
-            int st = 8, R0 = 130, M = 2 * R0 + 1; var seen = new bool[M * M]; var bq = new Queue<int>();
-            int ci = (g.Nx - 1) / 2, cj = (g.Nz - 1) / 2; seen[R0 * M + R0] = true; bq.Enqueue(R0 * M + R0);
-            while (bq.Count > 0)
+            // the wedges round the start
             {
-                int c = bq.Dequeue(), x0 = c % M, z0 = c / M; float h0 = g.GroundAt(ci + (x0 - R0) * st, cj + (z0 - R0) * st);
-                for (int dd = 0; dd < 4; dd++)
+                var sb = new System.Text.StringBuilder(); float wlo = 999f, whi = 0f;
+                for (int k = 0; k < gen.Wedges; k++)
                 {
-                    int x1 = x0 + (dd == 0 ? 1 : dd == 1 ? -1 : 0), z1 = z0 + (dd == 2 ? 1 : dd == 3 ? -1 : 0);
-                    if (x1 < 0 || z1 < 0 || x1 >= M || z1 >= M || seen[z1 * M + x1]) continue;
-                    int gi = ci + (x1 - R0) * st, gj = cj + (z1 - R0) * st; if (!g.InRange(gi, gj)) continue;
-                    if (Mathf.Abs(g.GroundAt(gi, gj) - h0) > 4f * Mathf.Tan(30f * Mathf.Deg2Rad)) continue;
-                    seen[z1 * M + x1] = true; bq.Enqueue(z1 * M + x1);
+                    float wd = gen.WedgeWidthDeg(k); wlo = Mathf.Min(wlo, wd); whi = Mathf.Max(whi, wd);
+                    sb.Append($" [{gen.WedgeForm(k)} at {Yaw(gen.WedgeDir(k)):0} deg, {wd:0} deg wide]");
                 }
+                Log($"seed {seed}: {gen.Wedges} wedges:{sb}");
+                Check($"seed {seed}: the wedges are uneven (widest {whi:0} deg is at least 1.5 x the narrowest {wlo:0} deg)", whi >= 1.5f * wlo);
+                // the rise 300 m out at 72 bearings: the steepest eighth climbs at least 3 x the gentlest eighth
+                var rise = new List<float>();
+                for (int k = 0; k < 72; k++) { float a = k * 5f * Mathf.Deg2Rad; rise.Add(gen.Height(Mathf.Sin(a) * 300f, Mathf.Cos(a) * 300f)); }
+                rise.Sort(); float lo8 = 0f, hi8 = 0f; for (int k = 0; k < 9; k++) { lo8 += rise[k] / 9f; hi8 += rise[71 - k] / 9f; }
+                Log($"seed {seed}: rise 300 m out: gentlest eighth {lo8:0} m, steepest eighth {hi8:0} m (lowest {rise[0]:0}, highest {rise[71]:0})");
+                Check($"seed {seed}: not even all round (steepest eighth {hi8:0} m at least 3 x the gentlest {lo8:0} m)", hi8 >= 3f * Mathf.Max(1f, lo8));
             }
-            int dirs = 180, ways = 0, walkable = 0; bool first = false, prev = false; float wallYaw = 0f, wallH = -1f;
-            for (int k = 0; k < dirs; k++)
+            // ways out on foot, one per wedge: a path search from the start over a 4 m grid, never a 4 m step steeper than 30 deg,
+            // kept on the common floor or inside that wedge (its weight at least a half); the wedge is a way out if the search
+            // reaches 420 m out. (Going round a cliff through a neighbour does not make the cliff a way out.)
+            int st = 8, R0 = 130, M = 2 * R0 + 1; int ci = (g.Nx - 1) / 2, cj = (g.Nz - 1) / 2;
+            var from = new int[M * M]; var bq = new Queue<int>();
+            var ways = new List<(int wedge, Landform form, int cell)>(); int footCell = -1; int[] footFrom = null;
+            for (int wk = 0; wk < gen.Wedges; wk++)
             {
-                float a = k * 360f / dirs * Mathf.Deg2Rad; var dv = new Vector2(Mathf.Sin(a), Mathf.Cos(a)); bool ok = false;
-                for (float r = 400f; r <= 440f && !ok; r += 4f)
+                for (int q = 0; q < from.Length; q++) from[q] = -2;
+                from[R0 * M + R0] = -1; bq.Clear(); bq.Enqueue(R0 * M + R0); int reached = -1; float bestW = -1f;
+                while (bq.Count > 0)
                 {
-                    int x1 = R0 + Mathf.RoundToInt(dv.x * r / 4f), z1 = R0 + Mathf.RoundToInt(dv.y * r / 4f);
-                    ok = seen[z1 * M + x1] && g.GroundAt(ci + (x1 - R0) * st, cj + (z1 - R0) * st) > 50f;
+                    int c = bq.Dequeue(), x0 = c % M, z0 = c / M; float h0 = g.GroundAt(ci + (x0 - R0) * st, cj + (z0 - R0) * st);
+                    for (int dd = 0; dd < 4; dd++)
+                    {
+                        int x1 = x0 + (dd == 0 ? 1 : dd == 1 ? -1 : 0), z1 = z0 + (dd == 2 ? 1 : dd == 3 ? -1 : 0);
+                        if (x1 < 0 || z1 < 0 || x1 >= M || z1 >= M || from[z1 * M + x1] != -2) continue;
+                        int gi = ci + (x1 - R0) * st, gj = cj + (z1 - R0) * st; if (!g.InRange(gi, gj)) continue;
+                        float wx = (x1 - R0) * 4f, wz = (z1 - R0) * 4f;
+                        if (gen.BeyondRim(wx, wz) > 0f && gen.WedgeWeight(wx, wz, wk) < 0.5f) continue;
+                        if (Mathf.Abs(g.GroundAt(gi, gj) - h0) > 4f * Mathf.Tan(30f * Mathf.Deg2Rad)) continue;
+                        from[z1 * M + x1] = c; bq.Enqueue(z1 * M + x1);
+                        float rr = Mathf.Sqrt(wx * wx + wz * wz);
+                        if (rr >= 420f) { float ww = gen.WedgeWeight(wx, wz, wk); if (ww > bestW) { bestW = ww; reached = z1 * M + x1; } }
+                    }
                 }
-                float hw = gen.Height(dv.x * (sh.floorRadius + 80f), dv.y * (sh.floorRadius + 80f));
-                if (hw > wallH) { wallH = hw; wallYaw = k * 360f / dirs; }
-                if (ok) walkable++;
-                if (k == 0) first = ok; else if (ok && !prev) ways++;
-                prev = ok;
+                Log($"seed {seed}: wedge {wk} {gen.WedgeForm(wk)} ({Yaw(gen.WedgeDir(wk)):0} deg): {(reached >= 0 ? "a way out on foot" : "no way out on foot")}");
+                if (reached < 0) continue;
+                ways.Add((wk, gen.WedgeForm(wk), reached));
+                if (gen.WedgeForm(wk) == Landform.MountainFoot && footCell < 0) { footCell = reached; footFrom = (int[])from.Clone(); }
             }
-            if (first && !prev) ways++; if (ways == 0 && walkable > 0) ways = 1;
-            Log($"seed {seed}: ways out on foot {ways} ({walkable} of {dirs} spots on the 420 m circle reached on foot at 50 m up); outlet toward {gen.OutletDir}");
-            Check($"seed {seed}: at least three ways out on foot ({ways})", ways >= 3);
+            {
+                float rmin = 1e9f, rmax = 0f;
+                for (int k = 0; k < 72; k++)
+                {
+                    float a = k * 5f * Mathf.Deg2Rad, rr0 = 0f; var dv = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
+                    while (rr0 < 1500f && gen.BeyondRim(dv.x * rr0, dv.y * rr0) <= 0f) rr0 += 2f;
+                    rmin = Mathf.Min(rmin, rr0); rmax = Mathf.Max(rmax, rr0);
+                }
+                Log($"seed {seed}: home basin rim from the start {rmin:0}-{rmax:0} m (centre {gen.BasinCentre.x:0}, {gen.BasinCentre.y:0})");
+            }
+            float wallYaw = 0f, wallH = -1f;
+            for (int k = 0; k < 180; k++)
+            {
+                float a = k * 2f * Mathf.Deg2Rad; var dv = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
+                float rr0 = 0f; while (rr0 < 1500f && gen.BeyondRim(dv.x * rr0, dv.y * rr0) < 80f) rr0 += 8f;
+                float hw = gen.Height(dv.x * rr0, dv.y * rr0);
+                if (hw > wallH) { wallH = hw; wallYaw = k * 2f; }
+            }
+            Log($"seed {seed}: ways out on foot {ways.Count}:" + string.Join("", ways.Select(w => $" [{w.form} at {Yaw(gen.WedgeDir(w.wedge)):0} deg]")));
+            Check($"seed {seed}: at least three ways out on foot ({ways.Count})", ways.Count >= 3);
+            bool footWay = footCell >= 0;
+            Check($"seed {seed}: one way out goes up an open mountain foot", footWay);
+            if (footWay)
+            {
+                // the mountain-foot way: the found path at 1 m, and the straight fall line up the foot's wedge, each measured for
+                // the longest unbroken stretch steeper than 30 deg
+                var path = new List<Vector2>();
+                for (int c = footCell; c >= 0; c = footFrom[c]) path.Add(new Vector2((c % M - R0) * 4f, (c / M - R0) * 4f));
+                path.Reverse();
+                float pathLong = Steepest(gen, path, out float pathLen, out float pathTop, out float pathMean, out string pathSteps);
+                var fall = new List<Vector2>(); var fd = gen.Axis; for (float r = 0f; r <= 500f; r += 4f) fall.Add(fd * r);
+                float fallLong = Steepest(gen, fall, out _, out float fallTop, out float fallMean, out string fallSteps);
+                Log($"seed {seed}: mountain-foot way: path {pathLen:0} m, mean {pathMean:0.0} deg, steepest {pathTop:0} deg, longest stretch over 30 deg {pathLong:0.0} m, {pathSteps} (24 deg or more); " +
+                    $"straight up its wedge 500 m: mean {fallMean:0.0} deg, steepest {fallTop:0} deg, longest over 30 deg {fallLong:0.0} m, {fallSteps}, height at 500 m {gen.Height(fd.x * 500f, fd.y * 500f):0} m");
+                Check($"seed {seed}: the mountain-foot way has no stretch over 30 deg longer than {LongestSteep:0} m ({pathLong:0.0} m)", pathLong <= LongestSteep);
+            }
 
-            // stills: up the valley and across from the start (haze), the game fog, and four high views
+            // stills: up the mountain foot, toward each wedge, and across from the start (haze), the game fog, and four high views
             float axisYaw = Mathf.Atan2(gen.Axis.x, gen.Axis.y) * Mathf.Rad2Deg;
             root.SetFog(0); root.SetHighView(false);
-            root.Camera.Yaw = axisYaw; root.Camera.Pitch = 4f; for (int f = 0; f < 5; f++) yield return null; Still(root, $"s{seed}_01_start_up_valley");
+            root.Camera.Yaw = axisYaw; root.Camera.Pitch = 4f; for (int f = 0; f < 5; f++) yield return null; Still(root, $"s{seed}_01_start_up_mountain_foot");
+            for (int k = 0; k < gen.Wedges; k++) { root.Camera.Yaw = Yaw(gen.WedgeDir(k)); for (int f = 0; f < 4; f++) yield return null; Still(root, $"s{seed}_0w{k}_{gen.WedgeForm(k)}"); }
+            root.Camera.Yaw = axisYaw;
             if (Diag)
             {
                 root.Far.gameObject.SetActive(false); for (int f = 0; f < 2; f++) yield return null; Still(root, $"s{seed}_01b_no_far"); root.Far.gameObject.SetActive(true);
@@ -197,6 +249,17 @@ namespace GE.Survival.Terrain.EditorTools
             root.SetFog(1); for (int f = 0; f < 5; f++) yield return null; Still(root, $"s{seed}_03_start_across_game_fog"); root.SetFog(0);
             root.SetHighView(true);
             for (int v = 0; v < 4; v++) { root.Camera.Yaw = axisYaw + 45f + 90f * v; for (int f = 0; f < 3; f++) yield return null; Still(root, $"s{seed}_1{v}_high_{v * 90 + 45}"); }
+            if (Diag)
+            {
+                // the high view taken apart: which layer draws the saw-tooth edges
+                root.Camera.Yaw = axisYaw + 225f; for (int f = 0; f < 3; f++) yield return null;
+                root.Far.gameObject.SetActive(false); for (int f = 0; f < 2; f++) yield return null; Still(root, $"s{seed}_1h_no_far"); root.Far.gameObject.SetActive(true);
+                root.Chunks.gameObject.SetActive(false); for (int f = 0; f < 2; f++) yield return null; Still(root, $"s{seed}_1h_no_near"); root.Chunks.gameObject.SetActive(true);
+                var hsk = root.transform.GetComponentInChildren<Skirts>(true); if (hsk) { hsk.gameObject.SetActive(false); for (int f = 0; f < 2; f++) yield return null; Still(root, $"s{seed}_1h_no_skirts"); hsk.gameObject.SetActive(true); }
+                var hsun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).First(l => l.type == LightType.Directional);
+                var hwas = hsun.shadows; hsun.shadows = LightShadows.None; for (int f = 0; f < 2; f++) yield return null; Still(root, $"s{seed}_1h_no_shadows"); hsun.shadows = hwas;
+                Log($"diag: high view shadow distance {QualitySettings.shadowDistance} / urp {((UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline).shadowDistance}, camera far {root.Camera.Cam.farClipPlane}");
+            }
             root.SetHighView(false);
             {
                 // F3: the map on screen (a real screen grab, so the on-screen picture and the walker mark show)
@@ -263,6 +326,31 @@ namespace GE.Survival.Terrain.EditorTools
             Log($"seed {seed}: fast walk {frames} frames, mean {1000f * sum / Mathf.Max(1, frames):0.0} ms, worst {1000f * worst:0} ms; under the ground {under} frames; ring up to {maxShown} chunks; reached {far:0} m out");
             Check($"seed {seed}: never under the ground ({under} frames)", under == 0);
             Check($"seed {seed}: the ring stays small ({maxShown} chunks under 120)", maxShown < 120);
+        }
+
+        const float LongestSteep = 15f;
+        static float Yaw(Vector2 d) => (Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg + 360f) % 360f;
+        // walks a polyline at 1 m: the longest unbroken stretch steeper than 30 deg (along the line), its length, its steepest, its mean
+        static float Steepest(TerrainGen gen, List<Vector2> line, out float length, out float top, out float mean) => Steepest(gen, line, out length, out top, out mean, out _);
+        // also: the steps, unbroken stretches of 24 deg or more at least 4 m long ("n of a to b m")
+        static float Steepest(TerrainGen gen, List<Vector2> line, out float length, out float top, out float mean, out string steps)
+        {
+            float run = 0f, longest = 0f, sum = 0f, srun = 0f; length = 0f; top = 0f; int n = 0; var sl = new List<float>();
+            for (int k = 1; k < line.Count; k++)
+            {
+                var a = line[k - 1]; var b = line[k]; float seg = Vector2.Distance(a, b); int nsteps = Mathf.Max(1, Mathf.CeilToInt(seg));
+                for (int q = 0; q < nsteps; q++)
+                {
+                    var p0 = Vector2.Lerp(a, b, q / (float)nsteps); var p1 = Vector2.Lerp(a, b, (q + 1) / (float)nsteps); float dl = seg / nsteps;
+                    float deg = Mathf.Atan2(Mathf.Abs(gen.Height(p1.x, p1.y) - gen.Height(p0.x, p0.y)), dl) * Mathf.Rad2Deg;
+                    top = Mathf.Max(top, deg); sum += deg; n++; length += dl;
+                    if (deg > 30f) { run += dl; longest = Mathf.Max(longest, run); } else run = 0f;
+                    if (deg >= 24f) srun += dl; else { if (srun >= 4f) sl.Add(srun); srun = 0f; }
+                }
+            }
+            if (srun >= 4f) sl.Add(srun);
+            steps = sl.Count == 0 ? "no steps" : $"{sl.Count} steps of {sl.Min():0}-{sl.Max():0} m";
+            mean = sum / Mathf.Max(1, n); return longest;
         }
 
         static void Still(TerrainOne root, string name)
