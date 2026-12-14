@@ -23,3 +23,10 @@ Verdict on LAND-RULES-2 (v02 valley map), same message:
 ## Fire maker first (Tue 15 Dec ~02:30)
 Director: "agree.. the first one fire maker.. combine it with the yesterday idea that we can kill them or allow them to steal our resources.. and they have complex behaviour.. so we should design its characteristic too.. lets build on that" (the neutral heat-seeking mob that remembers, [[next-mechanic-ideas-12-14]]).
 Lead's sheet sent, NOT judged yet: reports/design/machine-species/species_sheet_v01.html. Working name Stoker: 0.9 m, firebox in chest, timid, group of 2-4 with its own small fire; hidden drives Cold / Wood hunger / Wariness / Debt; ladder Hunted - Wary - Stranger - Guest - Kin; kill = firebox prize now, sharing = slow bigger prize (Kin feeds your fire while away, brings finds); frozen one can be re-lit; four build steps; Runner, Geyser colony, Fire colossus in short. All numbers are Lead guesses.
+
+## Verdict on the Stoker sheet + v03 map (Tue 15 Dec ~03:00)
+- "yes go on" to both (v03 patchy map; Stoker character + ladder), with changes:
+- NO SCRIPTED ENCOUNTER: "I want the mob to have rules of their survival and our encounter is just us stumble upon them.. so it shouldnt be first night by design."
+- If we hunt many of them: later they lure an aggressive mob to us, OR they have a kin species, bigger and harder hitting, hard for us to deal with.
+- Wants to explore the LOOK and BACK STORY of the mobs in three directions: (1) family friendly, not scary; (2) mechanical diesel punk; (3) a bit tragic like Elden Ring.
+- Lead's sheet v02 (reports/design/machine-species/species_sheet_v02.html): 7 survival rules, hunt answers A lure / B big kin (Lead pick B), three look+story directions (Lead pick: 3 in story, 2 in build). Art Director briefed for concept pictures of the three looks. Not judged yet.
