@@ -154,3 +154,4 @@
 - [World cap 5 km](world-cap-5km-no-recentre.md) — 12-14 approved: fixed coordinates, no re-centring; fine window + pages stay; ONE-WORLD-1 step 1b
 - [Beat rule + terrain v2](beat-rule-and-terrain-v2-12-14.md) — 12-14: beat = spacing rule for generation, big-tree patches all round, spawn by a pond, realistic ranges + flat tundra, no constant climb
 - [Machine ecology idea](machine-ecology-idea-12-15.md) — 12-15 not locked: machine species each survive winter by their own heat source; real mob tracks in snow; v02 valley map liked, first ten things agreed
+- [Physics limits benchmark](physics-limits-benchmark.md) — 12-15: director wants measured limits for sticks, logs, rocks before more physics design; PHYS-BENCH-1 with Coder 4
