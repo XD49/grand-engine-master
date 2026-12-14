@@ -173,8 +173,8 @@ namespace GE.Survival.Move
             return w;
         }
 
-        // TERRAIN-1b: the window moved; the prints follow by themselves (SnowPrints), the pack's point lists move here. The player
-        // was moved by the host (Walker.ShiftBy); bodies the rig made (none in the one scene) would move on the host's WorldShifted.
+        // TERRAIN-1b: the window moved; the prints follow by themselves (SnowPrints), the pack's point lists are renumbered here
+        // (ONE-WORLD-1 1b: nothing in the world moves).
         void OnShifted(int di, int dj) { ShiftsTaken++; if (Pack != null && bound != null) Pack.Shift(di, dj, bound.Nx, bound.Nz); }
         void OnDestroy() { if (bound != null) bound.Shifted -= OnShifted; }
 

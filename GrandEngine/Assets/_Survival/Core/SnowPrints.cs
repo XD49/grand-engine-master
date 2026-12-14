@@ -22,6 +22,10 @@ namespace GE.Survival.Core
         [Tooltip("S0-MOVE-4: the most the fine mesh may spend rebuilding in one frame, ms; the rest waits for the next frames, nearest the focus first")]
         public float BudgetMs = 3f;
         public float NearAllM = 12f;           // GAP-1/2: tiles this near the focus are built in the frame they changed (no budget)
+        // ONE-WORLD-1 1b fix 1: a box of snow changed at once (the drift, snowfall: GroundData.MarkSnowChanged) re-marks a trodden
+        // point's tiles only when its untouched top moved more than this (m) since its tile was last built (as the chunks' RedrawEps:
+        // checked against what was BUILT, so small changes add up). One-point edits (feet, shovel, fire) still mark at once. 0 = every box.
+        public float RedrawEps = 0.003f;
         public int LastTiles { get; private set; } public int LastNearTiles { get; private set; } // built in the last flush (the gate's slow-frame note)
         public Vector3 Focus;                  // the tiles nearest this rebuild first (the rig sets the camera)
         public int Waiting => dirty.Count;     // tiles still to rebuild
@@ -37,6 +41,7 @@ namespace GE.Survival.Core
         readonly HashSet<int> hidden = new HashSet<int>();                       // ground points drawn by the fine mesh
         readonly Dictionary<int, MeshFilter> meshes = new Dictionary<int, MeshFilter>();
         readonly HashSet<int> dirty = new HashSet<int>();
+        float[] drawnTop;                      // fix 1: per ground point, the untouched top its tiles were last built with (NaN = not yet)
         GroundChunks chunks; LookSettings look; Material material;
         int tilesX;
 
@@ -45,6 +50,7 @@ namespace GE.Survival.Core
             Clear();
             Data = data; chunks = groundChunks; look = lookSettings; material = mat; Div = Mathf.Max(1, div); SqueezePerPacked = squeezePerPacked;
             tilesX = Mathf.CeilToInt((data.Nx - 1) / (float)TileCells);
+            drawnTop = new float[data.Nx * data.Nz]; System.Array.Fill(drawnTop, float.NaN);
             Data.CellChanged += OnCellChanged;
             Data.Shifted += OnShifted; Data.PageExported += OnPageOut; Data.PageImported += OnPageIn;
             if (chunks) chunks.HideUnder = IsHidden;
@@ -62,6 +68,7 @@ namespace GE.Survival.Core
         void OnShifted(int di, int dj)
         {
             ShiftsTaken++;
+            if (drawnTop != null) GroundData.ShiftGrid(drawnTop, Data.Nx, Data.Nz, di, dj, float.NaN);
             int fdi = di * Div, fdj = dj * Div;
             offI += fdi; offJ += fdj;
             press.KeepOnly(offI, offJ, offI + (Data.Nx - 1) * Div, offJ + (Data.Nz - 1) * Div);
@@ -72,17 +79,16 @@ namespace GE.Survival.Core
             foreach (var n in hidden) { int i = n % Data.Nx - di, j = n / Data.Nx - dj; if (Data.InRange(i, j)) nh.Add(Data.Index(i, j)); }
             hidden.Clear(); hidden.UnionWith(nh);
             fillAt.Clear();
-            // the tile meshes: moved back with their land when the move is whole tiles, else drawn again
+            // the tile meshes: kept in place (ONE-WORLD-1 1b) and renumbered when the move is whole tiles, else drawn again
             int tilesZ = Mathf.CeilToInt((Data.Nz - 1) / (float)TileCells);
             if (di % TileCells == 0 && dj % TileCells == 0)
             {
-                int dtx = di / TileCells, dtz = dj / TileCells; var back = new Vector3(-di * Data.Cell, 0f, -dj * Data.Cell);
+                int dtx = di / TileCells, dtz = dj / TileCells;
                 var nm = new Dictionary<int, MeshFilter>(meshes.Count);
                 foreach (var kv in meshes)
                 {
                     int tx = kv.Key % tilesX - dtx, tz = kv.Key / tilesX - dtz;
                     if (tx < 0 || tz < 0 || tx >= tilesX || tz >= tilesZ) { if (kv.Value) { if (kv.Value.sharedMesh) Kill(kv.Value.sharedMesh); Kill(kv.Value.gameObject); } continue; }
-                    if (kv.Value) kv.Value.transform.localPosition += back;
                     nm[tz * tilesX + tx] = kv.Value;
                 }
                 meshes.Clear(); foreach (var kv in nm) meshes[kv.Key] = kv.Value;
@@ -93,9 +99,8 @@ namespace GE.Survival.Core
             else
             {
                 foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
-                meshes.Clear(); dirty.Clear(); foreach (var n in hidden) MarkTiles(n % Data.Nx, n / Data.Nx);
+                meshes.Clear(); dirty.Clear(); if (drawnTop != null) System.Array.Fill(drawnTop, float.NaN); foreach (var n in hidden) MarkTiles(n % Data.Nx, n / Data.Nx);
             }
-            Focus += new Vector3(-di * Data.Cell, 0f, -dj * Data.Cell);
         }
         const string PrintsKey = "prints.press", HiddenKey = "prints.hidden", LiftKey = "prints.lift";
         void OnPageOut(GroundData.Page p, int i0, int j0)
@@ -347,8 +352,12 @@ namespace GE.Survival.Core
         void OnCellChanged(int i, int j)
         {
             if (Data.PressedAt(i, j) > 0f) Hide(i, j); // PACKED-BASE: pressed over the born crust, not the crust itself
-            if (hidden.Contains(Data.Index(i, j))) MarkTiles(i, j);
+            int ix = Data.Index(i, j); if (!hidden.Contains(ix)) return;
+            // fix 1: a box mark (drift, snowfall) that left this point's drawn top as it was does not re-mark its tiles
+            if (Data.InRegionMark && RedrawEps > 0f && drawnTop != null && !float.IsNaN(drawnTop[ix]) && Mathf.Abs(UntouchedTopAt(i, j) - drawnTop[ix]) <= RedrawEps) { SkippedMarks++; return; }
+            MarkTiles(i, j);
         }
+        public int SkippedMarks { get; private set; } // fix 1: box marks that changed nothing drawn (gates)
 
         void MarkTiles(int i, int j)
         {
@@ -432,6 +441,7 @@ namespace GE.Survival.Core
             int key = tz * tilesX + tx;
             vs.Clear(); ns.Clear(); cs.Clear(); uvs.Clear(); bends.Clear(); tris.Clear(); // reused: no garbage per tile
             int ci0 = tx * TileCells, cj0 = tz * TileCells, ci1 = Mathf.Min(ci0 + TileCells, Data.Nx - 1), cj1 = Mathf.Min(cj0 + TileCells, Data.Nz - 1);
+            if (drawnTop != null) for (int pj = cj0; pj <= cj1; pj++) for (int pi = ci0; pi <= ci1; pi++) drawnTop[Data.Index(pi, pj)] = UntouchedTopAt(pi, pj);
             float f = Fine; int w = Div + 1;
             Color snow = look != null ? GroundChunks.ToLinear(look.snow) : Color.white;
             // the heights of the tile's fine points (and a ring of one around them for the normals), worked out once

@@ -28,13 +28,6 @@ namespace GE.Survival.FireScene
         public NightLighthouse House { get; private set; }
         public readonly List<WoodAxe.Standing> Snags = new List<WoodAxe.Standing>(), Stand = new List<WoodAxe.Standing>();
         public int Restarts { get; private set; }
-        // TERRAIN-1b: the world moved by d (the trees move with the axe, the wood with the fire rig)
-        public void Shift(Vector3 d)
-        {
-            Camp += d; Upwind += d; LighthouseAt += d; StartAt += d;
-            if (House) House.transform.position += d;
-            Fall?.Shift(d);
-        }
         public void Relay() => laidFor = null; // lay the start again next frame (the gate; R does it through the valley rebuild)
         public bool Has(string tool) => settings && settings.startKit.Contains(tool);
 

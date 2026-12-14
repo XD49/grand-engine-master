@@ -28,8 +28,8 @@ namespace GE.Survival.Terrain
         public TerrainGen Gen { get; private set; }
         public GroundData Ground { get; private set; }
         public GroundWindow Window { get; private set; }   // TERRAIN-1b (settings.streamWindow): null = the one patch
-        // where the player really is (metres from the land's start): local + the window's offset
-        public Vector3 WorldPos(Vector3 local) => Window == null ? local : local + new Vector3(Window.Offset.x, 0f, Window.Offset.y);
+        // where the player really is (metres from the land's start): ONE-WORLD-1 1b, the scene's own position (kept for the save)
+        public Vector3 WorldPos(Vector3 local) => local;
         public GroundChunks Chunks { get; private set; }
         public FarLand Far { get; private set; }
         public Walker Player { get; private set; }
@@ -39,8 +39,8 @@ namespace GE.Survival.Terrain
         public float GenerateMs { get; private set; }
         public float RingMs { get; private set; }
         public bool Ready { get; private set; }
-        // where the land started (0, 0), in this frame's local metres (it moves back with each shift)
-        public Vector3 StartPoint { get { var o = Window != null ? Window.Offset : Vector2.zero; return new Vector3(-o.x, Ground != null ? Ground.SurfaceHeight(-o.x, -o.y) : 0f, -o.y); } }
+        // where the land started (0, 0)
+        public Vector3 StartPoint => new Vector3(0f, Ground != null ? Ground.SurfaceHeight(0f, 0f) : 0f, 0f);
         public int FogMode { get; private set; }   // 0 far haze, 1 the game's fog, 2 off
         public bool HighView { get; private set; }
         public bool Fast { get; private set; }
@@ -179,11 +179,24 @@ namespace GE.Survival.Terrain
             }
             Chunks.Focus = Player.transform.position;
             if (Window != null) Ground.PlayTime += Time.deltaTime;
-            // TERRAIN-1b: the window follows the player; when it shifts, everything placed in the world moves back with it
-            if (Window != null && Window.Follow(Player.transform.position, out var back)) ShiftWorld(back);
+            // ONE-WORLD-1 1b (director 12-14: "cap the world at 5km"): a plain hard stop at EdgeM from the start until the edge has a
+            // design; the walker is pushed back onto the circle (a controller move: no teleport, its fall kept)
+            if (Window != null) KeepInside();
+            // TERRAIN-1b: the window follows the player (ONE-WORLD-1 1b: nothing in the world moves)
+            if (Window != null && Window.Follow(Player.transform.position)) Moved();
         }
 
-        public event System.Action<Vector3> WorldShifted;
+        public event System.Action WindowMoved;
+
+        public const float EdgeM = 5000f;
+        public int EdgeStops { get; private set; }
+        void KeepInside()
+        {
+            var p = Player.transform.position; float r = Mathf.Sqrt(p.x * p.x + p.z * p.z); if (r <= EdgeM) return;
+            float k = EdgeM / r - 1f; var c = Player.Controller;
+            if (c && c.enabled) c.Move(new Vector3(p.x * k, 0f, p.z * k)); else Player.transform.position = new Vector3(p.x * (1f + k), p.y, p.z * (1f + k));
+            EdgeStops++;
+        }
 
         // HOLD-1 (director 12-14: a slip on F5/F6 froze the game and put him back at the start with his path gone): the keys that make
         // the land again act only after a 1 s hold, with a line while held and one after
@@ -213,7 +226,7 @@ namespace GE.Survival.Terrain
         // ---- TERRAIN-1b step 4: the save on the world's anchor (IWindowSave) ----
         public bool Windowed => Window != null;
         public bool SaveKeysTaken { get; set; }
-        public Vector3 LocalPos(Vector3 world) => Window == null ? world : world - new Vector3(Window.Offset.x, 0f, Window.Offset.y);
+        public Vector3 LocalPos(Vector3 world) => world;
         const int WindowSaveVersion = 1;
         public int WriteWindow(System.IO.BinaryWriter w)
         {
@@ -229,22 +242,18 @@ namespace GE.Survival.Terrain
             if (seed != Seed || key != Key()) { why = "the save is for another land (seed or shape changed)"; return false; }
             if (page != Window.Page || pages != Window.Pages || cell != settings.cellSize) { why = "the window's size changed"; return false; }
             var (oi, oj, t, kept) = GroundWindow.ReadFrom(r);
-            var back = Window.Jump(oi, oj, kept); Ground.PlayTime = t;
-            ShiftWorld(back);
+            Window.Jump(oi, oj, kept); Ground.PlayTime = t;
+            Moved();
             return true;
         }
-        // gate probe: the world part of the last shift, ms
+        // gate probe: the rigs' part of the last shift (WindowMoved), ms; the sync part is 0 since ONE-WORLD-1 1b (nothing moves)
         public float LastShiftWorldMs { get; private set; }
         public float LastShiftSyncMs { get; private set; }
-        void ShiftWorld(Vector3 back)
+        void Moved()
         {
             float t0 = Time.realtimeSinceStartup;
-            Physics.SyncTransforms(); // the chunks' colliders moved in the shift: physics hears it here (timed apart)
-            LastShiftSyncMs = (Time.realtimeSinceStartup - t0) * 1000f;
-            Player.ShiftBy(back);
-            if (Far) Far.transform.localPosition += back;
             Chunks.Focus = Player.transform.position;
-            WorldShifted?.Invoke(back);
+            WindowMoved?.Invoke();
             LastShiftWorldMs = (Time.realtimeSinceStartup - t0) * 1000f;
         }
 

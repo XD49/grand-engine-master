@@ -24,6 +24,8 @@ namespace GE.Survival.Core.Tests
             int si = 0, sj = 0; d.Shifted += (a, b) => { si = a; sj = b; };
             d.Shift(di, dj);
             Assert.AreEqual((di, dj), (si, sj), "Shifted tells the step");
+            Assert.AreEqual(di * 0.5f, d.Origin.x, 1e-6f, "ONE-WORLD-1 1b: the origin moves with the window (world positions stay)");
+            Assert.AreEqual(dj * 0.5f, d.Origin.y, 1e-6f);
             for (int j = 0; j < N; j++) for (int i = 0; i < N; i++)
             {
                 int oi = i + di, oj = j + dj; bool had = oi >= 0 && oj >= 0 && oi < N && oj < N;
@@ -62,7 +64,7 @@ namespace GE.Survival.Core.Tests
             {
                 ch.Build(d, 5f, new LookSettings(), new Material(Shader.Find("Hidden/InternalErrorShader")));
                 Assert.AreEqual(10, ch.CellsPerChunk);
-                // the world moves back with the shift: refill the land so each point is over the land it now shows
+                // fixed world coordinates (1b): the window moves on, the land stays; refill the points that came in
                 d.Shift(di, dj);
                 for (int j = 0; j < 41; j++) for (int i = 0; i < 41; i++) if (d.BaseGroundAt(i, j) == 0f && d.SnowAt(i, j) == 0f) d.SetGenerated(i, j, H(i + di, j + dj), 0.2f, GroundKind.FrozenSoil);
                 Assert.AreEqual(1, ch.ShiftsTaken);
@@ -72,7 +74,7 @@ namespace GE.Survival.Core.Tests
                     var t = go.transform.GetChild(k); var mf = t.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) continue;
                     foreach (var v in mf.sharedMesh.vertices)
                     {
-                        var w = t.TransformPoint(v); int i = Mathf.RoundToInt(w.x / 0.5f), j = Mathf.RoundToInt(w.z / 0.5f);
+                        var w = t.TransformPoint(v); int i = Mathf.RoundToInt((w.x - d.Origin.x) / 0.5f), j = Mathf.RoundToInt((w.z - d.Origin.y) / 0.5f);
                         Assert.IsTrue(d.InRange(i, j), $"{t.name}: vertex {w} off the window");
                         Assert.AreEqual(d.SurfaceAt(i, j), w.y, 1e-4f, $"{t.name}: vertex at {i},{j}");
                     }
@@ -103,17 +105,39 @@ namespace GE.Survival.Core.Tests
                 Assert.Greater(pr.PressDisc(20f, 20f, 0.4f, 0.25f), 0, "pressed");
                 float at = pr.PressDepth(20f, 20f); Assert.Greater(at, 0.1f); int pts = pr.PressedPoints, hid = pr.HiddenPoints;
                 pr.Flush(); int tiles = pr.Tiles; Assert.Greater(tiles, 0);
-                d.Shift(32, 0); // 16 m: the print is at x 4 now
+                d.Shift(32, 0);
                 Assert.AreEqual(1, pr.ShiftsTaken);
-                Assert.AreEqual(at, pr.PressDepth(4f, 20f), 1e-6f, "the print moved with its land");
+                Assert.AreEqual(at, pr.PressDepth(20f, 20f), 1e-6f, "the print stays on its land (fixed coordinates)");
                 Assert.AreEqual(pts, pr.PressedPoints); Assert.AreEqual(hid, pr.HiddenPoints); Assert.AreEqual(tiles, pr.Tiles, "its tiles moved, not lost");
-                Assert.AreEqual(0f, pr.PressDepth(20f, 20f), 0f, "nothing left behind");
+                Assert.AreEqual(0f, pr.PressDepth(36f, 20f), 0f, "nothing pressed where nothing was");
                 // its page leaves (the window would export it first) and comes back
                 var page = d.ExportPage(0, 0, 64, 64); Assert.IsTrue(page.Changed, "a page with prints is kept");
                 d.Shift(64, 0); Assert.AreEqual(0, pr.PressedPoints, "gone with its page");
                 d.Shift(-64, 0); d.ImportPage(page, 0, 0);
-                Assert.AreEqual(at, pr.PressDepth(4f, 20f), 1e-6f, "back with its page");
+                Assert.AreEqual(at, pr.PressDepth(20f, 20f), 1e-6f, "back with its page");
                 Assert.AreEqual(pts, pr.PressedPoints); Assert.AreEqual(hid, pr.HiddenPoints);
+            }
+            finally { pr.Clear(); Object.DestroyImmediate(go); }
+        }
+
+        // ONE-WORLD-1 1b fix 1: a box mark (the drift's MarkSnowChanged) that left the trodden snow as it was drawn rebuilds no tile;
+        // one that moved it more than RedrawEps does
+        [Test]
+        public void ABoxMarkRebuildsOnlyPrintsWhoseSnowChanged()
+        {
+            const int n = 65; var d = new GroundData(Vector2.zero, n, n, 0.5f);
+            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) d.SetGenerated(i, j, 0f, 0.5f, GroundKind.FrozenSoil);
+            var go = new GameObject("prints"); var pr = go.AddComponent<SnowPrints>();
+            try
+            {
+                pr.Bind(d, null, null, null);
+                Assert.Greater(pr.PressDisc(10f, 10f, 0.4f, 0.25f), 0, "pressed");
+                pr.Flush(); Assert.AreEqual(0, pr.Waiting);
+                d.MarkSnowChanged(0, 0, n - 1, n - 1);
+                Assert.AreEqual(0, pr.Waiting, "nothing changed: no tile to rebuild"); Assert.Greater(pr.SkippedMarks, 0);
+                for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) d.AddSnowQuiet(i, j, 0.02f);
+                d.MarkSnowChanged(0, 0, n - 1, n - 1);
+                Assert.Greater(pr.Waiting, 0, "2 cm of new snow: the trodden tiles are rebuilt");
             }
             finally { pr.Clear(); Object.DestroyImmediate(go); }
         }

@@ -94,7 +94,7 @@ namespace GE.Survival.Terrain.EditorTools
                     float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
                     s = sign > 0f ? Mathf.Min(end, s + Speed * dt) : Mathf.Max(end, s - Speed * dt);
                     var world = new Vector2(dir.x * s, dir.z * s);
-                    var off = w.Offset; var local = new Vector3(world.x - off.x, 0f, world.y - off.y);
+                    var off = Vector2.zero; var local = new Vector3(world.x - off.x, 0f, world.y - off.y);
                     float hBefore = g.SurfaceHeight(local.x, local.z), fBefore = Firm(g, local); int shiftsBefore = w.Shifts;
                     p.Place(local, sign > 0f ? yaw : yaw + 180f); root.Camera.Yaw = sign > 0f ? yaw : yaw + 180f;
                     // the way out: dig and heap every MarkEvery m (on grid points, so the check reads them exactly)
@@ -115,7 +115,7 @@ namespace GE.Survival.Terrain.EditorTools
                     var pw = root.WorldPos(p.transform.position); float gap = (new Vector2(pw.x, pw.z) - world).magnitude;
                     bool shifted = w.Shifts != shiftsBefore;
                     if (shifted) worstGap = Mathf.Max(worstGap, gap); else worstGapCalm = Mathf.Max(worstGapCalm, gap);
-                    var off2 = w.Offset; var local2 = new Vector3(world.x - off2.x, 0f, world.y - off2.y);
+                    var off2 = Vector2.zero; var local2 = new Vector3(world.x - off2.x, 0f, world.y - off2.y);
                     float jump = Mathf.Abs(g.SurfaceHeight(local2.x, local2.z) - hBefore), firmJump = Mathf.Abs(Firm(g, local2) - fBefore);
                     if (w.Shifts == shiftsBefore) worstJumpCalm = Mathf.Max(worstJumpCalm, jump);
                     if (w.Shifts != shiftsBefore)
@@ -160,7 +160,7 @@ namespace GE.Survival.Terrain.EditorTools
             int ok = 0;
             foreach (var m in marks)
             {
-                var off = w.Offset; float lx = m.World.x - off.x, lz = m.World.y - off.y;
+                var off = Vector2.zero; float lx = m.World.x - off.x, lz = m.World.y - off.y;
                 if (!g.Contains(lx, lz)) { Log($"mark at {m.World} is out of the window now"); continue; }
                 g.Nearest(lx, lz, out int i, out int j);
                 float dug = g.EditAt(i, j).Ground, heap = g.SnowAt(i - 8, j);
@@ -169,7 +169,7 @@ namespace GE.Survival.Terrain.EditorTools
             }
             // the marks far out are outside the window now: walk is over; read them through a second trip is not needed, the
             // window kept them: count the near ones here and the kept pages above
-            int near = 0; foreach (var m in marks) { var off = w.Offset; if (g.Contains(m.World.x - off.x, m.World.y - off.y)) near++; }
+            int near = 0; foreach (var m in marks) { var off = Vector2.zero; if (g.Contains(m.World.x - off.x, m.World.y - off.y)) near++; }
             Check($"the holes and heaps near the start are still there ({ok} of {near} in the window; {marks.Count} made)", ok == near && near > 0);
             if (rig != null) SnowChecks(root, rig, wallWorld);
             // out again to the far marks: each kept page comes back
@@ -215,10 +215,10 @@ namespace GE.Survival.Terrain.EditorTools
             var w = root.Window; var g = root.Ground; var p = root.Player; int ok = 0, read = 0; var done = new HashSet<int>();
             for (float s = 0f; s <= Out + 1f; s += 60f * 0.02f)
             {
-                var world = new Vector2(dir.x * s, dir.z * s); var off = w.Offset;
+                var world = new Vector2(dir.x * s, dir.z * s); var off = Vector2.zero;
                 p.Place(new Vector3(world.x - off.x, 0f, world.y - off.y), yaw);
                 yield return null;
-                off = w.Offset;
+                off = Vector2.zero;
                 for (int k = 0; k < marks.Count; k++)
                 {
                     if (done.Contains(k)) continue; var m = marks[k];

@@ -143,11 +143,10 @@ namespace GE.Survival.Core
                 RingChanged?.Invoke(); return;
             }
             int dcx = di / CellsPerChunk, dcz = dj / CellsPerChunk, total = ChunksX * ChunksZ;
-            var back = new Vector3(-di * Data.Cell, 0f, -dj * Data.Cell);
             // chunks whose land leaves the window go
             var leaving = new List<int>(); foreach (var n in shown) { int cx = n % ChunksX - dcx, cz = n / ChunksX - dcz; if (cx < 0 || cz < 0 || cx >= ChunksX || cz >= ChunksZ) leaving.Add(n); }
             foreach (var n in leaving) Hide(n);
-            // the rest move slot (one pass into fresh arrays: no order to get wrong)
+            // the rest move slot (one pass into fresh arrays: no order to get wrong); ONE-WORLD-1 1b: their meshes stay where they are
             var nf = new MeshFilter[total]; var nc = new MeshCollider[total]; var nm = new Mesh[total]; var nb = new float[total][];
             var nt = new float[total][]; var ncv = new float[total][]; var np = new float[total][];
             var ns = new HashSet<int>(); var nd = new HashSet<int>(); var ntr = new HashSet<int>(); var nst = new Dictionary<int, float>();
@@ -156,11 +155,10 @@ namespace GE.Survival.Core
                 int cx = n % ChunksX - dcx, cz = n / ChunksX - dcz, m = cz * ChunksX + cx;
                 nf[m] = filters[n]; nc[m] = colliders[n]; nm[m] = firmMeshes[n]; nb[m] = bakedFirm[n]; nt[m] = shownTop[n]; ncv[m] = shownCover[n]; np[m] = shownPacked[n];
                 ns.Add(m); if (dirty.Contains(n)) nd.Add(m); if (tracked.Contains(n)) ntr.Add(m); if (stale.TryGetValue(n, out var t)) nst[m] = t;
-                if (nf[m]) { nf[m].transform.localPosition += back; nf[m].name = $"Chunk {cx},{cz}"; if (nc[m]) nc[m].name = $"Chunk {cx},{cz} ground"; }
+                if (nf[m]) { nf[m].name = $"Chunk {cx},{cz}"; if (nc[m]) nc[m].name = $"Chunk {cx},{cz} ground"; }
             }
             filters = nf; colliders = nc; firmMeshes = nm; bakedFirm = nb; shownTop = nt; shownCover = ncv; shownPacked = np;
             shown.Clear(); shown.UnionWith(ns); dirty.Clear(); dirty.UnionWith(nd); tracked.Clear(); tracked.UnionWith(ntr); stale.Clear(); foreach (var kv in nst) stale[kv.Key] = kv.Value;
-            Focus += back;
             RingChanged?.Invoke();
         }
 

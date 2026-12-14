@@ -26,7 +26,7 @@ namespace GE.Survival.Core
         public float GenerateMs { get; private set; }
         public float MeshMs { get; private set; }
         public bool Ready { get; private set; }
-        event System.Action<Vector3> IGroundHost.WorldShifted { add { } remove { } } // one fixed grid: never shifts
+        event System.Action IGroundHost.WindowMoved { add { } remove { } } // one fixed grid: never shifts
         LookSettings IGroundHost.Look => settings ? settings.look : null;
         Material IGroundHost.GroundMaterial => settings ? settings.groundMaterial : null;
 

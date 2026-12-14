@@ -88,13 +88,6 @@ namespace GE.Survival.Core
             if (Ground != null) p.y = SupportHeight(p.x, p.z) + 0.05f;
             Teleport(p, yaw);
         }
-        // TERRAIN-1b: the world's zero point moved: move the walker with it, keeping its speed and fall (not a teleport)
-        public void ShiftBy(Vector3 d)
-        {
-            var c = Controller; c.enabled = false;
-            transform.position += d; Physics.SyncTransforms();
-            c.enabled = true;
-        }
         // put it exactly there (it falls from there)
         public void Teleport(Vector3 p, float yaw)
         {

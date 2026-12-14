@@ -91,6 +91,7 @@ namespace GE.Survival.FireScene.EditorTools
         static readonly List<(WoodFireRig.FrozenFire f, Vector3 c, int frame)> fireDue = new List<(WoodFireRig.FrozenFire, Vector3, int)>();
         static readonly List<(string what, bool ok)> fireSeen = new List<(string, bool)>();
         static float thawT = -1f; static Vector3 thawAt;
+        static readonly List<(WoodPiece p, Vector3 at, bool hot)> campThaw = new List<(WoodPiece, Vector3, bool)>(); // diag: the camp's pieces as they came back
         static void Watch()
         {
             float ms = Time.unscaledDeltaTime * 1000f; bool shifted = T.Window.Shifts != lastShifts; lastShifts = T.Window.Shifts;
@@ -100,6 +101,8 @@ namespace GE.Survival.FireScene.EditorTools
             {
                 var (f, c, fr) = fireDue[k]; var g = FireNear(c + f.At, 1.5f); if (g == null && Time.frameCount - fr < 300) continue; fireDue.RemoveAt(k); thawT = Time.time; thawAt = c + f.At; float kwE = g != null ? Mathf.Abs(g.Kw - f.Kw) / Mathf.Max(0.1f, f.Kw) : 1f, kgE = g != null ? Mathf.Abs(g.WoodKg - f.WoodKg) / Mathf.Max(0.1f, f.WoodKg) : 1f;
                 int hot = 0; foreach (var p in R.W.Pieces) if (p.AnyHot && Flat(p.Mid - (c + f.At)).magnitude < 1.5f) hot++;
+                foreach (var (cp, cat, chot) in campThaw) Log($"  camp piece {cp.Kind} {cp.Id} {cp.Kg:0.00} kg: hot {chot}->{cp.AnyHot}, moved {(cp.Mid - cat).magnitude * 100f:0.0} cm since the thaw, {Flat(cp.Mid - (c + f.At)).magnitude:0.00} m from the fire, in the model {R.W.Pieces.Contains(cp)}");
+                foreach (var gg in R.W.Groups) if (gg.Kw > 0.1f) Log($"  group {gg.Kw:0.0} kW {gg.WoodKg:0.00} kg at {Flat(gg.At - (c + f.At)).magnitude:0.00} m from the fire");
                 fireSeen.Add(($"the fire as it left: {f.Kw:0.0} kW, {f.WoodKg:0.00} kg wood, {f.Wet * 100f:0}% wet -> {Time.frameCount - fr} frames after its page came back (the model's first regroup): {(g != null ? $"{g.Kw:0.0} kW, {g.WoodKg:0.00} kg" : "no fire")} (kW {kwE * 100f:0}% off, wood {kgE * 100f:0.0}% off; {hot} piece(s) alight there; the wood round a fire is counted inside its own radius, which shrinks as it burns down: shown, not checked)", g != null && kwE <= 0.1f));
             }
             if (carry == null) { haveOff = false; return; }
@@ -248,7 +251,7 @@ namespace GE.Survival.FireScene.EditorTools
             var snap = new Dictionary<int, (Vector3 a, Vector3 b, WoodPiece p)>();
             foreach (var p in R.W.Pieces) if (p != carry && !p.AnyHot && Flat(World(p.Mid) - campW).magnitude > 3f) snap[p.Id] = (World(p.A), World(p.B), p);
             int total = R.W.Pieces.Count;
-            fireDue.Clear(); fireSeen.Clear(); thawT = -1f; System.Action<WoodFireRig.FrozenPage, Vector3> onBack = (pg, c) => { foreach (var f in pg.Fires) fireDue.Add((f, c, Time.frameCount)); };
+            fireDue.Clear(); fireSeen.Clear(); thawT = -1f; System.Action<WoodFireRig.FrozenPage, Vector3> onBack = (pg, c) => { foreach (var f in pg.Fires) { fireDue.Add((f, c, Time.frameCount)); campThaw.Clear(); foreach (var p in pg.Pieces) if (Flat(p.Mid - (c + f.At)).magnitude < 3f) campThaw.Add((p, p.Mid, p.AnyHot)); Log($"  fire page back: away {R.LastAwayS:0.0} s (froze at {pg.FrozenAt:0.0}, now {T.Ground.PlayTime:0.0}), froze {f.FrozeKw:0.0} kW {f.FrozeKg:0.00} kg, dies at {f.DiesAt:0.0}, now {f.Kw:0.0} kW {f.WoodKg:0.00} kg; {pg.Pieces.Count} pieces on the page, {R.AwayFiresOut} out / {R.AwayFiresResumed} resumed"); } };
             R.PageBack += onBack;
 
             // 5. carry it 3 km out (turn back 4 x at the first shift line) and back home

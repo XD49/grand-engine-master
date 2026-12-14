@@ -302,13 +302,6 @@ namespace GE.Survival.FireScene
                 }
             return worst;
         }
-        // TERRAIN-1b: the world moved by d (the model's A, B already moved): every body and pad goes with it, the rest rule's records too
-        public void Shift(Vector3 d)
-        {
-            foreach (var b in List) { if (!b.Go) continue; b.Go.transform.position += d; if (b.Rb) b.Rb.position += d; b.Y0 += d.y; }
-            foreach (var r in pads) if (r) { r.transform.position += d; r.position += d; }
-            Rest.Shift(d);
-        }
         Rigidbody Pad()
         {
             if (padsUsed < pads.Count) { var r = pads[padsUsed++]; if (!r.gameObject.activeSelf) r.gameObject.SetActive(true); return r; }

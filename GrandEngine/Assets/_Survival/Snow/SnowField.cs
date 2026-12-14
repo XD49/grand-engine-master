@@ -60,8 +60,6 @@ namespace GE.Survival.Snow
             if (Stepping) AbortStep();
             SendMarks();
             GroundData.ShiftGrid(wallPoint, Data.Nx, Data.Nz, di, dj, false);
-            var back = new Vector3(-di * Data.Cell, 0f, -dj * Data.Cell);
-            for (int k = 0; k < walls.Count; k++) { var w = walls[k]; w.Centre += back; walls[k] = w; }
             foreach (var w in walls) MarkPoints(w, false); // a wall whose land came back in: its points again
             if (di % K == 0 && dj % K == 0)
             {

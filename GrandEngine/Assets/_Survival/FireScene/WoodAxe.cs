@@ -141,12 +141,6 @@ namespace GE.Survival.FireScene
         // NIGHT-1 (Coder 4): a scene lays its own stand after the rings (set the ring counts to 0 for none)
         [System.NonSerialized] public System.Action Built;
         public Standing PlantAt(Vector3 at, float buttCm, float topCm, float h, string name) { Plant(at, buttCm, topCm, h, name); return Trees[Trees.Count - 1]; }
-        // TERRAIN-1b: the world moved by d: the standing trees (their place and their drawn stems, cut marks and chips under the stand)
-        public void Shift(Vector3 d)
-        {
-            foreach (var t in Trees) t.At += d;
-            if (root) foreach (Transform c in root) c.position += d;
-        }
         // distance from p to the segment 0..b (flat)
         static float LaneDist(Vector3 p, Vector3 b) { float L2 = b.sqrMagnitude; float t = L2 > 1e-4f ? Mathf.Clamp01(Vector3.Dot(p, b) / L2) : 0f; return (p - b * t).magnitude; }
         void Plant(Vector3 at, float buttCm, float topCm, float h, string name)

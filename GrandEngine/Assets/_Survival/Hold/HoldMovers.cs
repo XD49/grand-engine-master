@@ -261,7 +261,6 @@ namespace GE.Survival.Hold
     public sealed class RigidCarryStub : IHoldMover
     {
         public string Name => "B: rule carry (stub, rides the hand rigidly; HOLD-B goes here)";
-        public void Shift(Vector3 d) { lastHand += d; } // TERRAIN-1b: the world moved by d
         public HoldPiece Piece { get; private set; }
         Vector3 local; Quaternion rot; Vector3 lastHand;
         public float LiftKg => Piece ? Piece.Mass : 0f;

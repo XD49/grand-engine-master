@@ -29,11 +29,9 @@ namespace GE.Survival.Terrain
 
         public void Bind(TerrainOne t)
         {
-            if (T != null) T.WorldShifted -= OnShift;
-            T = t; T.WorldShifted += OnShift; Clear();
+            T = t; Clear();
         }
-        void OnDestroy() { if (T != null) T.WorldShifted -= OnShift; Clear(); if (bark) Destroy(bark); foreach (var m in cones.Values) if (m) Destroy(m); }
-        void OnShift(Vector3 back) { foreach (Transform c in transform) c.localPosition += back; }
+        void OnDestroy() { Clear(); if (bark) Destroy(bark); foreach (var m in cones.Values) if (m) Destroy(m); }
         public void Clear()
         {
             foreach (var c in cells.Values) if (c) Destroy(c.gameObject); cells.Clear();

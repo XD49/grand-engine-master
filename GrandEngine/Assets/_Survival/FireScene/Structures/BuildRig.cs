@@ -39,12 +39,6 @@ namespace GE.Survival.FireScene.Build
             var r = Object.FindAnyObjectByType<WoodFireRig>(); if (!r || r.GetComponent<BuildRig>()) return;
             r.gameObject.AddComponent<BuildRig>();
         }
-        // TERRAIN-1b: the world moved by d: the frames, their ghosts, banks and wind panels
-        public void Shift(Vector3 d)
-        {
-            foreach (var l in Built) l.Shift(d);
-            if (root) foreach (Transform c in root) c.position += d;
-        }
         void OnEnable() => All.Add(this);
         void OnDisable() => All.Remove(this);
         void Start()

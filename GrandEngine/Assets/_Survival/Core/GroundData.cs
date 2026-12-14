@@ -67,7 +67,7 @@ namespace GE.Survival.Core
         const float SnowEps = 1e-5f; // a snow change smaller than this is "no change" in the edit view
         public readonly float Cell;
         public readonly int Nx, Nz;
-        public readonly Vector2 Origin;
+        public Vector2 Origin { get; private set; } // ONE-WORLD-1 1b: moves with Shift (fixed world coordinates)
 
         readonly float[] ground, snowGen, ice, water;
         readonly float[] packedGen; // the generator's packed base (PACKED-BASE: born snow's wind-packed crust); part of snowGen, not an edit
@@ -293,10 +293,11 @@ namespace GE.Survival.Core
         }
 
         // ---- TERRAIN-1b: the sliding window ----
-        // Shift(di, dj): the window moves di, dj points on (the caller moves the world the other way by di, dj cells, so every
-        // point stays over the same land): new point (i, j) holds what old point (i + di, j + dj) held. Points with no source
-        // are left blank (no ground, no snow, no water) for the caller to fill (Import a stored page, or SetGenerated).
-        // Shifted(di, dj) then tells whoever keeps point indices to subtract (di, dj). A grid that never shifts is the old one-grid path.
+        // Shift(di, dj): the window moves di, dj points on over a world that stays put (ONE-WORLD-1 1b: fixed world coordinates):
+        // Origin moves by (di, dj) cells and new point (i, j) holds what old point (i + di, j + dj) held, so every point stays over
+        // the same land and every world position stays where it is. Points with no source are left blank (no ground, no snow, no
+        // water) for the caller to fill (Import a stored page, or SetGenerated). Shifted(di, dj) then tells whoever keeps point
+        // indices to subtract (di, dj); nothing in the world moves. A grid that never shifts is the old one-grid path.
         public event Action<int, int> Shifted;
         public void Shift(int di, int dj)
         {
@@ -313,6 +314,7 @@ namespace GE.Survival.Core
                 }
                 groundEdits.Clear(); foreach (var kv in moved) groundEdits[kv.Key] = kv.Value;
             }
+            Origin += new Vector2(di * Cell, dj * Cell);
             Shifted?.Invoke(di, dj);
         }
         void ShiftLayer<T>(T[] a, int di, int dj, T blank) => ShiftGrid(a, Nx, Nz, di, dj, blank);

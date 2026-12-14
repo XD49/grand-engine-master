@@ -98,8 +98,8 @@ namespace GE.Survival.Snow
             bound = Host.Ground;
             bound.ClearEdits();
             Field?.Detach(); Coarse?.Detach();
-            if (shiftsFrom != null) shiftsFrom.WorldShifted -= OnWorldShifted;
-            shiftsFrom = Host; shiftsFrom.WorldShifted += OnWorldShifted;
+            if (shiftsFrom != null) shiftsFrom.WindowMoved -= OnWindowMoved;
+            shiftsFrom = Host; shiftsFrom.WindowMoved += OnWindowMoved;
             Field = new SnowField(bound, settings.drift.cellsPerDrift, settings.drift.windowRadius);
             Field.SetFocus(Host.Player.transform.position);
             var vs = settings.valley; Coarse = vs != null && vs.on && !Field.WholeGrid ? new ValleyDrift(Field, vs.cell) { Calm = vs.calm, CalmFlatDeg = vs.calmFlatDeg, CalmSteepDeg = vs.calmSteepDeg } : null;
@@ -110,23 +110,11 @@ namespace GE.Survival.Snow
             lastPos = Host.Player.transform.position; walked = 0f; Footprints = 0; GameSeconds = 0f;
             Field.WriteAll(0.001f);
         }
-        // TERRAIN-1b: the world moved back by `back` (the snow layer and the field have moved with the ground already): what this rig
-        // placed in the world follows. (The coarse valley drift follows the ground's own Shifted, as the field does.)
+        // TERRAIN-1b: the window moved (ONE-WORLD-1 1b: nothing in the world moves; the field and the coarse drift follow the
+        // ground's own Shifted). Counted for the gates.
         IGroundHost shiftsFrom;
         public int WorldShifts { get; private set; }
-        void OnWorldShifted(Vector3 back)
-        {
-            WorldShifts++;
-            lastPos += back; FirePos += back;
-            if (fireGo) fireGo.position += back;
-            if (WallCollider) WallCollider.transform.position += back;
-            if (flakes)
-            {
-                var ps = new ParticleSystem.Particle[flakes.particleCount]; int n = flakes.GetParticles(ps);
-                for (int k = 0; k < n; k++) ps[k].position += back;
-                flakes.SetParticles(ps, n);
-            }
-        }
+        void OnWindowMoved() => WorldShifts++;
         public ValleyDrift Coarse { get; private set; } // WORLD-DRIFT SEAM: the coarse drift outside the window (null = off)
         public void SetWeatherNow(WeatherKind k) => Weather.Force(settings.weather, k);
         // START-1 (director 12-14: "can we have similar weather for the starter area we have?"): on the window host the weather

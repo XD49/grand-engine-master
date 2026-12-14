@@ -53,8 +53,8 @@ namespace GE.Survival.Snow.Tests
                 Assert.AreEqual(born[oj * v.Nx + oi], v.Born[j * v.Nx + i], 0f, $"baseline of cell {i},{j}");
                 Assert.AreEqual(ground[oj * v.Nx + oi], v.Grid.Ground[j * v.Nx + i], 0f, $"ground of cell {i},{j}");
             }
-            // the window follows the land: the player is moved back too
-            f.SetFocus(new Vector3(64f - di * Cell, 0f, 64f - dj * Cell));
+            // fixed world coordinates (1b): the player stays where they stand
+            f.SetFocus(new Vector3(64f, 0f, 64f));
             double total = f.Total();
             for (int k = 0; k < 12; k++) { f.Step(s, t, 300f, wind, 12f, 0f); if (k % 6 == 5) v.Pass(Coarse(s), 1800f, wind, 12f); }
             Assert.Greater(v.CellsRefreshed, 0, "the cells that came in were read");

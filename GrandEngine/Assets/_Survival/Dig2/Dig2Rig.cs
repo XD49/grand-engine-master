@@ -146,20 +146,9 @@ namespace GE.Survival.Dig2
         void OnDestroy()
         {
             if (Time.timeScale == 0f) Time.timeScale = 1f;
-            if (shiftHost != null) shiftHost.WorldShifted -= OnWorldShifted;
             foreach (var o in new UnityEngine.Object[] { ringMesh, discMesh, ringMat, discMat, reachMesh, reachMat, OneGrid ? null : runtimeValley }) if (o) Destroy(o);
         }
         void OnDisable() { if (Time.timeScale == 0f) Time.timeScale = 1f; }
-        IGroundHost shiftHost;
-        // TERRAIN-1b: the window moved the world back by `back`: everything kept in world positions moves with its land
-        void OnWorldShifted(Vector3 back)
-        {
-            var b2 = new Vector2(back.x, back.z);
-            if (Stake.Planted) Stake.At += b2;
-            Press.Moved(b2); throwAt += b2; AimPoint += back; LastImpact += back; keepPos += back;
-            mantleFrom += back; mantleTo += back; lastPos += back;
-            foreach (var b in bits) if (b.T) b.T.position += back;
-        }
 
         // switch the ground option: the valley is made again with that grid and everything done so far is done again on it
         public void SetOption(GroundOption o)
@@ -183,7 +172,6 @@ namespace GE.Survival.Dig2
             FineMesh = fm.AddComponent<FineMesh>();
             if (!OneGrid) ApplyLook(false);
             FineMesh.Bind(Fine, H.Chunks, CurrentLook(), runtimeValley ? runtimeValley.groundMaterial : H.GroundMaterial, settings.snowCoverDepth);
-            if (shiftHost != H) { if (shiftHost != null) shiftHost.WorldShifted -= OnWorldShifted; shiftHost = H; shiftHost.WorldShifted += OnWorldShifted; }
             if (!OneGrid) { player.Ground = new Dig2Ground(Fine); H.Camera.SnowTop = Fine.SurfaceHeight; }
             if (!kick) kick = H.Camera.gameObject.AddComponent<Dig.CameraKick>();
             if (!pick) { pick = MakePick(player.transform); shovel = MakeShovel(player.transform); }

@@ -7,13 +7,13 @@ using UnityEngine;
 
 namespace GE.Survival.Terrain
 {
-    // TERRAIN-1b: the ground as a window that follows the player. One GroundData of Pages x Pages pages (Page points a side)
-    // stays at the same local place; when the player is more than Trigger m from its centre, the window shifts by whole pages
-    // toward the player, and the world (the player, the far land, everything placed) moves back by the same metres. So the
-    // player stays near the zero point (float precision holds at any distance) and every rig keeps working on one grid.
+    // TERRAIN-1b: the ground as a window that follows the player. One GroundData of Pages x Pages pages (Page points a side);
+    // when the player is more than Trigger m from its centre, the window shifts by whole pages toward the player. ONE-WORLD-1 1b
+    // (director 12-14, world capped at 5 km): fixed world coordinates. The data's Origin moves with the window; the world (the
+    // player, the far land, everything placed) never moves. Float steps at 5 km from the start are about 0.5 mm.
     //   leaving pages: the player's changes are kept (only pages with changes), by world page
     //   entering pages: generated from the seed (pointwise: the same land each time), then any kept changes put back
-    // World position = local position + Offset (metres from where the land started).
+    // World position = the scene's position (metres from where the land started); Offset is how far the window has moved.
     public sealed class GroundWindow : System.IDisposable
     {
         public readonly GroundData Data;
@@ -143,19 +143,17 @@ namespace GE.Survival.Terrain
             LastGenerateMs = (Time.realtimeSinceStartup - t0) * 1000f;
         }
 
-        // call each frame with the player's local position; true when the window shifted: `back` is how far everything placed
-        // in the world must move (the window has already moved its own data; the chunks follow on their own)
-        public bool Follow(Vector3 player, out Vector3 back)
+        // call each frame with the player's position; true when the window shifted (its data moved; nothing in the world moves)
+        public bool Follow(Vector3 player)
         {
-            back = Vector3.zero;
-            float pm = Page * cell;
+            float pm = Page * cell, half = Page * Pages * 0.5f * cell;
+            float rx = player.x - (Data.Origin.x + half), rz = player.z - (Data.Origin.y + half);
             // past Trigger on either axis: re-centre on BOTH (the hysteresis: after any shift the player is within half a page of the
             // centre both ways, so turning back at the line needs Trigger - half a page more before the next shift; no thrash)
-            if (Mathf.Abs(player.x) <= Trigger && Mathf.Abs(player.z) <= Trigger) return false;
-            int si = Mathf.RoundToInt(player.x / pm), sj = Mathf.RoundToInt(player.z / pm);
+            if (Mathf.Abs(rx) <= Trigger && Mathf.Abs(rz) <= Trigger) return false;
+            int si = Mathf.RoundToInt(rx / pm), sj = Mathf.RoundToInt(rz / pm);
             if (si == 0 && sj == 0) return false;
             Shift(si * Page, sj * Page);
-            back = new Vector3(-si * pm, 0f, -sj * pm);
             return true;
         }
 
@@ -221,11 +219,11 @@ namespace GE.Survival.Terrain
             return (oi, oj, t, pages);
         }
 
-        // a load: the whole window goes to (oi, oj) with these kept pages; nothing of the window as it was stays. Returns how far
-        // everything placed in the world must move (as Follow's back).
+        // a load: the whole window goes to (oi, oj) with these kept pages; nothing of the window as it was stays (nothing in the
+        // world moves).
         public int Jumps { get; private set; }
         public float LastJumpMs { get; private set; }
-        public Vector3 Jump(long oi, long oj, Dictionary<(long, long), GroundData.Page> pages)
+        public void Jump(long oi, long oj, Dictionary<(long, long), GroundData.Page> pages)
         {
             float t0 = Time.realtimeSinceStartup;
             int n = Page * Pages;
@@ -242,7 +240,6 @@ namespace GE.Survival.Terrain
             asked.Clear(); made.Clear(); MakeAhead();
             Shifts++; Jumps++;
             LastJumpMs = (Time.realtimeSinceStartup - t0) * 1000f;
-            return new Vector3(-di * cell, 0f, -dj * cell);
         }
     }
 }
