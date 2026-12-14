@@ -5,16 +5,16 @@ using UnityEngine;
 
 namespace GE.Survival.Terrain
 {
-    // the landform a point belongs to (TERRAIN-1c); Floor = the common floor round the start
-    public enum Landform : byte { Floor = 0, MountainFoot = 1, Cliff = 2, WideValley = 3, NarrowPass = 4 }
+    // the landform a point belongs to (TERRAIN-1c); HomeBasin = the low sheltered start area (the director, 14 Dec)
+    public enum Landform : byte { HomeBasin = 0, MountainFoot = 1, Cliff = 2, WideValley = 3, NarrowPass = 4 }
 
     // one point of the land: its height, its landform and the landforms' blend weights there (they add up to 1). Pointwise data,
     // like the height: the dressing (sub-biomes, materials, landmarks) hangs on it later.
     public struct LandPoint
     {
         public float Height; public Landform Id;
-        public float Foot, Cliff, Wide, Pass;
-        public float Weight(Landform f) => f == Landform.MountainFoot ? Foot : f == Landform.Cliff ? Cliff : f == Landform.WideValley ? Wide : f == Landform.NarrowPass ? Pass : 0f;
+        public float Basin, Foot, Cliff, Wide, Pass;
+        public float Weight(Landform f) => f == Landform.MountainFoot ? Foot : f == Landform.Cliff ? Cliff : f == Landform.WideValley ? Wide : f == Landform.NarrowPass ? Pass : Basin;
     }
 
     // TERRAIN-1 step 1c: the ground's height at any point, from the seed and the shape settings only. Pointwise, no map size, no
@@ -79,9 +79,30 @@ namespace GE.Survival.Terrain
                 if ((wt[k] == Landform.WideValley || wt[k] == Landform.NarrowPass) && (low < 0 || (wt[k] == Landform.WideValley && wt[low] != Landform.WideValley))) low = k;
             }
             Axis = wd[foot]; OutletDir = wd[low];
-            o11 = Noise.Fbm(seed + 11, 0f, 0f, 1f / 300f, 2); o17 = Noise.Fbm(seed + 17, 0f, 0f, 1f / 350f, 2);
+            o17 = Noise.Fbm(seed + 17, 0f, 0f, 1f / 350f, 2);
+            // the home basin: its long lobe points one way, its centre sits toward it, so the start is off centre near the short side
+            lobe = Noise.Hash01(seed, 5, 67, 13) * TwoPi;
+            BasinCentre = new Vector2(Mathf.Cos(lobe), Mathf.Sin(lobe)) * Shape.homeBasin.startOffset * Mathf.Max(10f, Shape.homeBasin.meanRadius);
         }
-        readonly float o11, o17;
+        readonly float o17, lobe;
+        public readonly Vector2 BasinCentre;
+
+        // the basin rim's distance from the basin centre at bearing phi (rad): long on the lobe side, short opposite, uneven
+        public float RimRadius(float phi)
+        {
+            var b = Shape.homeBasin; float R = Mathf.Max(10f, b.meanRadius);
+            // one long lobe plus a few bays and spurs (not round, not an even egg); never closer than about 55% of the radius
+            float n = Noise.Fbm(Seed + 31, Mathf.Cos(phi) * 2.2f, Mathf.Sin(phi) * 2.2f, 1f, 2);
+            return R * Mathf.Max(0.55f, Mathf.Exp(b.rimIrregularity * (Mathf.Cos(phi - lobe) + 1.6f * n)));
+        }
+        // metres past the basin rim (0 inside), and how far in toward the centre (u: 0 centre, 1 rim)
+        public float BeyondRim(float x, float z) { Basin(x, z, out float beyond, out _); return beyond; }
+        void Basin(float x, float z, out float beyond, out float u)
+        {
+            float qx = x - BasinCentre.x, qz = z - BasinCentre.y;
+            float rho = Mathf.Sqrt(qx * qx + qz * qz) + 22f * Noise.Fbm(Seed + 33, x, z, 1f / 80f, 3);
+            float rr = RimRadius(Mathf.Atan2(qz, qx)); u = Mathf.Max(0f, rho) / rr; beyond = Mathf.Max(0f, rho - rr);
+        }
 
         static TerrainShape Copy(TerrainShape s) => JsonUtility.FromJson<TerrainShape>(JsonUtility.ToJson(s));
         static float Clamp01(float v) => v < 0f ? 0f : v > 1f ? 1f : v;
@@ -91,12 +112,8 @@ namespace GE.Survival.Terrain
         static float Ramp(float t) { t = Clamp01(t); return Lerp(t, t * t * (3f - 2f * t), 0.25f); }
         static float Tan(float deg) => Mathf.Tan(Mathf.Clamp(deg, 0f, 85f) * Mathf.Deg2Rad);
 
-        // the distance from the start with the floor's edge wobbled in and out (the floor's edge is where it equals floorRadius)
-        public float Distance(float x, float z)
-        {
-            float r = Mathf.Sqrt(x * x + z * z);
-            return r + Shape.floorWobble * (Noise.Fbm(Seed + 11, x, z, 1f / 300f, 2) - o11) * Smooth(0f, Shape.floorRadius, r);
-        }
+        // the distance into the land, scaled so the basin rim is at homeBasin.meanRadius in every direction (under it = in the basin)
+        public float Distance(float x, float z) { Basin(x, z, out _, out float u); return u * Shape.homeBasin.meanRadius; }
 
         // the wedge weights at (x, z) (n of them, adding up to 1); the borders bend by noise and blend over borderWidth m
         void Weights(float x, float z, float r, float[] w)
@@ -124,14 +141,14 @@ namespace GE.Survival.Terrain
         public LandPoint Sample(float x, float z)
         {
             var s = Shape; var w = wbuf ??= new float[8];
-            float r = Mathf.Sqrt(x * x + z * z), d = Distance(x, z), R = Mathf.Max(1f, s.floorRadius);
-            float inner = Mathf.Min(d / R, 1f), bowl = s.bowlDepth * inner * inner;
-            float rolls = s.rollHeight * Clamp01(Noise.Fbm(Seed + 21, x, z, 1f / Mathf.Max(1f, s.rollSize), 3) * 0.75f + 0.5f) * Smooth(0f, 0.35f * R, d);
-            float beyond = Mathf.Max(0f, d - R);
-            // the hub: a plain uneven rim round the floor, the same in every direction (so no wedge border reaches the start
-            // and the land does not read as a pinwheel with the player at its centre); the wedges' landforms start past it
-            float hb = Mathf.Max(0f, s.hubWidth * (1f + 0.45f * Noise.Fbm(Seed + 23, x, z, 1f / 260f, 2)));
-            float beyondW = Mathf.Max(0f, beyond - hb), rim = Tan(s.hubDeg) * Mathf.Min(beyond, hb);
+            var hbs = s.homeBasin; float r = Mathf.Sqrt(x * x + z * z);
+            Basin(x, z, out float beyond, out float u);
+            // the basin floor: tilted gently up from the start (the start stays the lowest point), a little bowl toward the rim,
+            // swells and hollows (floorUnevenness) that keep it buildable
+            // (measured from the start, not the basin centre, so the start stays the lowest point)
+            float rs = Mathf.Min(r / Mathf.Max(10f, hbs.meanRadius), 1f), bowl = 3f * rs * rs, tilt = Tan(1.5f) * Mathf.Max(0f, r - beyond);
+            float rolls = hbs.floorUnevenness * Clamp01(Noise.Fbm(Seed + 21, x, z, 1f / 45f, 3) * 0.75f + 0.5f) * Smooth(0f, 30f, r);
+            float basinW = 1f - Smooth(0f, 40f, beyond);
             Weights(x, z, r, w);
             float rise = 0f, rough = 0f; var lp = new LandPoint();
             // the landforms are laid out in the wedges' turned frame (a valley turns with its wedge)
@@ -139,18 +156,20 @@ namespace GE.Survival.Terrain
             for (int k = 0; k < Wedges; k++)
             {
                 if (w[k] < 1e-4f) continue;
-                rise += w[k] * Rise(k, x, z, xr, zr, beyondW, R + hb, out float rk); rough += w[k] * rk;
-                switch (wt[k]) { case Landform.MountainFoot: lp.Foot += w[k]; break; case Landform.Cliff: lp.Cliff += w[k]; break; case Landform.WideValley: lp.Wide += w[k]; break; default: lp.Pass += w[k]; break; }
+                rise += w[k] * Rise(k, x, z, xr, zr, beyond, Mathf.Max(30f, r - beyond), out float rk); rough += w[k] * rk;
+                float wk = w[k] * (1f - basinW);
+                switch (wt[k]) { case Landform.MountainFoot: lp.Foot += wk; break; case Landform.Cliff: lp.Cliff += wk; break; case Landform.WideValley: lp.Wide += wk; break; default: lp.Pass += wk; break; }
             }
-            rough = Lerp(0.3f, rough, Smooth(0f, 40f, beyondW));
+            lp.Basin = basinW;
+            rough = Lerp(0.3f, rough, Smooth(0f, 40f, beyond));
             float detail = s.detailHeight * Noise.Fbm(Seed + 51, x, z, 1f / Mathf.Max(1f, s.detailSize), 4) * rough * Smooth(0f, 60f, beyond);
             // the start stays the lowest point: nothing sinks below half the bowl's own rise
-            lp.Height = Mathf.Max(bowl + rolls + rim + rise + detail, 0.5f * bowl);
+            lp.Height = Mathf.Max(bowl + tilt + rolls + rise + detail, 0.5f * bowl);
             float best = lp.Foot; lp.Id = Landform.MountainFoot;
             if (lp.Cliff > best) { best = lp.Cliff; lp.Id = Landform.Cliff; }
             if (lp.Wide > best) { best = lp.Wide; lp.Id = Landform.WideValley; }
             if (lp.Pass > best) { lp.Id = Landform.NarrowPass; }
-            if (beyondW <= 0f) lp.Id = Landform.Floor;
+            if (lp.Basin >= best && lp.Basin >= lp.Cliff && lp.Basin >= lp.Wide && lp.Basin >= lp.Pass) lp.Id = Landform.HomeBasin;
             return lp;
         }
 
@@ -178,7 +197,7 @@ namespace GE.Survival.Terrain
                     {
                         float P = 500f / f.stepsPer500, b2 = beyond + 15f * Noise.Fbm(Seed + 107 + k, x, z, 1f / 450f, 2);
                         int c = Mathf.FloorToInt(b2 / P); float u = b2 - c * P;
-                        float L = Mathf.Clamp(f.stepLength * (0.55f + 0.9f * Noise.Hash01(Seed, c, k, 61)), 4f, 0.5f * P);
+                        float L = Mathf.Clamp(f.stepLength * (0.55f + 0.9f * Noise.Hash01(Seed, c, k, 61)), 5f, Mathf.Min(12f, 0.5f * P));
                         float o = P * (0.25f + 0.4f * Noise.Hash01(Seed, c, k, 63));
                         float room = Tan(f.stepDeg) - t * e;
                         float dh = Mathf.Max(0f, room / (1.125f / L - 1f / P));

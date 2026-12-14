@@ -21,7 +21,7 @@ namespace GE.Survival.Terrain
                 for (int i = 0; i < w; i++)
                 {
                     var p = g.Sample(x0 + i * m, z0 + j * m); h[j * w + i] = p.Height;
-                    lf[j * w + i] = p.Foot * Foot + p.Cliff * Cliff + p.Wide * Wide + p.Pass * Pass;
+                    lf[j * w + i] = p.Basin * Basin + p.Foot * Foot + p.Cliff * Cliff + p.Wide * Wide + p.Pass * Pass;
                 }
             });
             float lo = float.MaxValue, hi = float.MinValue; foreach (var v in h) { if (v < lo) lo = v; if (v > hi) hi = v; }
@@ -56,7 +56,7 @@ namespace GE.Survival.Terrain
             return cs;
         }
         // landform tints (F3 legend): mountain foot green, cliff red, wide valley blue, narrow pass violet
-        public static readonly Color Foot = new Color(0.35f, 0.85f, 0.35f), Cliff = new Color(0.95f, 0.3f, 0.25f), Wide = new Color(0.3f, 0.55f, 0.95f), Pass = new Color(0.75f, 0.35f, 0.9f);
+        public static readonly Color Basin = new Color(0.95f, 0.8f, 0.35f), Foot = new Color(0.35f, 0.85f, 0.35f), Cliff = new Color(0.95f, 0.3f, 0.25f), Wide = new Color(0.3f, 0.55f, 0.95f), Pass = new Color(0.75f, 0.35f, 0.9f);
         static bool Crosses(float a, float b, float c, float step) => Mathf.Floor(a / step) != Mathf.Floor(b / step) || Mathf.Floor(a / step) != Mathf.Floor(c / step);
         static bool Near(float v, float step, float m) { float r = Mathf.Repeat(v, step); return r < m || step - r < m; }
 

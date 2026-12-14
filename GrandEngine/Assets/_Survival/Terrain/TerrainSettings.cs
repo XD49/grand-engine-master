@@ -29,16 +29,7 @@ namespace GE.Survival.Terrain
     [System.Serializable]
     public sealed class TerrainShape
     {
-        [Header("The floor round the start (the start is its lowest point)")]
-        [Tooltip("Half the floor's width, m")] public float floorRadius = 110f;
-        [Tooltip("How far the floor's edge wanders in and out, m")] public float floorWobble = 40f;
-        [Tooltip("The start sits this far below the floor's edge, m")] public float bowlDepth = 3f;
-        [Tooltip("Floor swells and hollows: height, m (none right at the start)")] public float rollHeight = 5f;
-        [Tooltip("Floor swells and hollows: spacing, m")] public float rollSize = 45f;
-
         [Header("Wedges round the start")]
-        [Tooltip("A plain uneven rim past the floor, the same all round, before any wedge's landform starts, m")] public float hubWidth = 50f;
-        [Tooltip("How the rim climbs, deg")] public float hubDeg = 5f;
         [Tooltip("How many wedges (4-5)")] [Range(4, 5)] public int wedges = 5;
         [Tooltip("How uneven the wedge widths are (0 even .. 1 very uneven)")] [Range(0f, 1f)] public float wedgeUneven = 0.7f;
         [Tooltip("Width of the blend between two wedges, m (wider = softer meeting)")] public float borderWidth = 220f;
@@ -50,10 +41,20 @@ namespace GE.Survival.Terrain
         [Tooltip("Ground steeper than this is rock, deg")] public float rockFromDeg = 42f;
         [Tooltip("Ground steeper than this is rubble, deg")] public float rubbleFromDeg = 30f;
 
+        public HomeBasin homeBasin = new HomeBasin();
         public MountainFoot mountainFoot = new MountainFoot();
         public CliffFace cliffFace = new CliffFace();
         public WideValley wideValley = new WideValley();
         public NarrowPass narrowPass = new NarrowPass();
+    }
+
+    [System.Serializable]
+    public sealed class HomeBasin
+    {
+        [Tooltip("The home basin: the low sheltered start area. Its mean radius, m")] public float meanRadius = 160f;
+        [Tooltip("How much the rim's distance changes by bearing (0 round .. 1 very uneven; 0.45 = about 70-90 m from the start on the near side, 250-300 m on the far side)")] [Range(0f, 1f)] public float rimIrregularity = 0.45f;
+        [Tooltip("Swells and hollows on its floor, m (keep it buildable: mostly under 8 deg)")] public float floorUnevenness = 3f;
+        [Tooltip("The start's offset from the basin's centre, share of the radius")] [Range(0f, 0.8f)] public float startOffset = 0.2f;
     }
 
     [System.Serializable]
@@ -62,8 +63,8 @@ namespace GE.Survival.Terrain
         [Tooltip("The open mountain foot: a broad bare slope walkable from the floor to high ground. Its usual slope, deg")] public float bodyDeg = 15f;
         [Tooltip("Steeper steps up the slope per 500 m")] public float stepsPer500 = 5f;
         [Tooltip("A step's steepest, deg (keep at or under 30: snow slides from 33)")] public float stepDeg = 27f;
-        [Tooltip("A step's length up the slope, m (each varies about half either way)")] public float stepLength = 9f;
-        [Tooltip("How much of the slope's width a step spans (the rest is a way round it)")] [Range(0f, 1f)] public float stepCover = 0.65f;
+        [Tooltip("A step's length up the slope, m (each varies about half either way)")] public float stepLength = 10f;
+        [Tooltip("How much of the slope's width a step spans (the rest is a way round it)")] [Range(0f, 1f)] public float stepCover = 0.75f;
         [Tooltip("The height it levels off at, m")] public float topHeight = 320f;
     }
 

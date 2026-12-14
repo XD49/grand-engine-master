@@ -178,7 +178,7 @@ namespace GE.Survival.Terrain
             // a small legend under it: the landform tints
             float ly = y0 + size + 2f, lx = x0;
             void Key(Color c, string t) { var w0 = GUI.color; GUI.color = c; GUI.DrawTexture(new Rect(lx, ly + 5f, 10f, 10f), Texture2D.whiteTexture); GUI.color = w0; GUI.Label(new Rect(lx + 13f, ly, 90f, 20f), t); lx += 13f + GUI.skin.label.CalcSize(new GUIContent(t)).x + 8f; }
-            Key(TerrainMap.Foot, "foot"); Key(TerrainMap.Cliff, "cliff"); Key(TerrainMap.Wide, "valley"); Key(TerrainMap.Pass, "pass");
+            Key(TerrainMap.Basin, "home basin"); Key(TerrainMap.Foot, "foot"); Key(TerrainMap.Cliff, "cliff"); Key(TerrainMap.Wide, "valley"); Key(TerrainMap.Pass, "pass");
             GUI.Label(new Rect(x0, ly + 18f, size + 40f, 20f), $"seed {Seed}, {MapMetres:0} m, north up");
         }
         public void SetFast(bool on) { Fast = on; Player.Settings = on ? walkFast : walk; }

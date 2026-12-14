@@ -121,12 +121,12 @@ namespace GE.Survival.Terrain.EditorTools
             {
                 n++; var k = g.KindAt(i, j); if (k == GroundKind.Rock) rock++; else if (k == GroundKind.Rubble) rubble++;
                 float x = g.Origin.x + i * g.Cell, z = g.Origin.y + j * g.Cell, h = g.GroundAt(i, j); maxH = Mathf.Max(maxH, h);
-                if (gen.Distance(x, z) < sh.floorRadius * 0.9f) { floorN++; floorSlope += g.Slope(x, z); floorMaxH = Mathf.Max(floorMaxH, h); }
+                if (gen.BeyondRim(x, z) <= 0f) { floorN++; floorSlope += g.Slope(x, z); floorMaxH = Mathf.Max(floorMaxH, h); }
                 if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) > half - 24f) edge.Add(h);
             }
             edge.Sort();
             float fs = floorSlope / Mathf.Max(1, floorN), med = edge.Count > 0 ? edge[edge.Count / 2] : 0f;
-            Log($"seed {seed}: floor (within 0.9 of its radius) {floorN * 4f * 4f * g.Cell * g.Cell / 1e4f:0.0} ha, mean slope {fs:0.0} deg, highest {floorMaxH:0.0} m; " +
+            Log($"seed {seed}: home basin {floorN * 4f * 4f * g.Cell * g.Cell / 1e4f:0.0} ha, mean slope {fs:0.0} deg, highest {floorMaxH:0.0} m; " +
                 $"rock {100f * rock / n:0.0}%, rubble {100f * rubble / n:0.0}%; patch edge median height {med:0} m (lowest {edge[0]:0}, highest {edge[edge.Count - 1]:0}); highest {maxH:0} m");
             Check($"seed {seed}: the floor is walkable rolling ground (mean slope {fs:0.0} deg under 10)", fs < 10f);
             Check($"seed {seed}: the land climbs outward (edge median {med:0} m over 60)", med > 60f);
@@ -168,7 +168,7 @@ namespace GE.Survival.Terrain.EditorTools
                         if (x1 < 0 || z1 < 0 || x1 >= M || z1 >= M || from[z1 * M + x1] != -2) continue;
                         int gi = ci + (x1 - R0) * st, gj = cj + (z1 - R0) * st; if (!g.InRange(gi, gj)) continue;
                         float wx = (x1 - R0) * 4f, wz = (z1 - R0) * 4f;
-                        if (gen.Distance(wx, wz) > sh.floorRadius && gen.WedgeWeight(wx, wz, wk) < 0.5f) continue;
+                        if (gen.BeyondRim(wx, wz) > 0f && gen.WedgeWeight(wx, wz, wk) < 0.5f) continue;
                         if (Mathf.Abs(g.GroundAt(gi, gj) - h0) > 4f * Mathf.Tan(30f * Mathf.Deg2Rad)) continue;
                         from[z1 * M + x1] = c; bq.Enqueue(z1 * M + x1);
                         float rr = Mathf.Sqrt(wx * wx + wz * wz);
@@ -180,11 +180,22 @@ namespace GE.Survival.Terrain.EditorTools
                 ways.Add((wk, gen.WedgeForm(wk), reached));
                 if (gen.WedgeForm(wk) == Landform.MountainFoot && footCell < 0) { footCell = reached; footFrom = (int[])from.Clone(); }
             }
+            {
+                float rmin = 1e9f, rmax = 0f;
+                for (int k = 0; k < 72; k++)
+                {
+                    float a = k * 5f * Mathf.Deg2Rad, rr0 = 0f; var dv = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
+                    while (rr0 < 1500f && gen.BeyondRim(dv.x * rr0, dv.y * rr0) <= 0f) rr0 += 2f;
+                    rmin = Mathf.Min(rmin, rr0); rmax = Mathf.Max(rmax, rr0);
+                }
+                Log($"seed {seed}: home basin rim from the start {rmin:0}-{rmax:0} m (centre {gen.BasinCentre.x:0}, {gen.BasinCentre.y:0})");
+            }
             float wallYaw = 0f, wallH = -1f;
             for (int k = 0; k < 180; k++)
             {
                 float a = k * 2f * Mathf.Deg2Rad; var dv = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
-                float hw = gen.Height(dv.x * (sh.floorRadius + 80f), dv.y * (sh.floorRadius + 80f));
+                float rr0 = 0f; while (rr0 < 1500f && gen.BeyondRim(dv.x * rr0, dv.y * rr0) < 80f) rr0 += 8f;
+                float hw = gen.Height(dv.x * rr0, dv.y * rr0);
                 if (hw > wallH) { wallH = hw; wallYaw = k * 2f; }
             }
             Log($"seed {seed}: ways out on foot {ways.Count}:" + string.Join("", ways.Select(w => $" [{w.form} at {Yaw(gen.WedgeDir(w.wedge)):0} deg]")));

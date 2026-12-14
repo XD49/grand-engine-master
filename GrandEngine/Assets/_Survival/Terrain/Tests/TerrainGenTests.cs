@@ -58,8 +58,7 @@ namespace GE.Survival.Terrain.Tests
                 var g = Gen(seed); var s = g.Shape; float floor = 0f; int fn = 0; var outer = new List<float>();
                 for (float z = -500f; z <= 500f; z += 10f) for (float x = -500f; x <= 500f; x += 10f)
                 {
-                    float d = g.Distance(x, z);
-                    if (d < s.floorRadius * 0.8f) { floor += g.SlopeDeg(x, z); fn++; }
+                    if (g.BeyondRim(x, z) <= 0f) { floor += g.SlopeDeg(x, z); fn++; }
                     if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) > 480f) outer.Add(g.Height(x, z));
                 }
                 outer.Sort();
@@ -95,9 +94,9 @@ namespace GE.Survival.Terrain.Tests
             for (float z = -600f; z <= 600f; z += 37f) for (float x = -600f; x <= 600f; x += 37f)
             {
                 var p = g.Sample(x, z);
-                Assert.AreEqual(1f, p.Foot + p.Cliff + p.Wide + p.Pass, 1e-3f, $"weights at {x}, {z}");
+                Assert.AreEqual(1f, p.Basin + p.Foot + p.Cliff + p.Wide + p.Pass, 1e-3f, $"weights at {x}, {z}");
                 Assert.AreEqual(g.Height(x, z), p.Height, 1e-5f);
-                if (p.Id != Landform.Floor) Assert.GreaterOrEqual(p.Weight(p.Id) + 1e-5f, Mathf.Max(p.Foot, p.Cliff, p.Wide, p.Pass), $"the id is the strongest at {x}, {z}");
+                Assert.GreaterOrEqual(p.Weight(p.Id) + 1e-5f, Mathf.Max(p.Basin, p.Foot, p.Cliff, p.Wide, p.Pass), $"the id is the strongest at {x}, {z}");
             }
         }
 
