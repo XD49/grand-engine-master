@@ -61,18 +61,20 @@ namespace GE.Survival.Terrain
     public sealed class MountainFoot
     {
         [Tooltip("The open mountain foot: a broad bare slope walkable from the floor to high ground. Its usual slope, deg")] public float bodyDeg = 15f;
-        [Tooltip("Steeper steps up the slope per 500 m")] public float stepsPer500 = 5f;
+        [Tooltip("The climb starts flat at the rim and reaches the body slope this far out, m")] public float climbFrom = 150f;
+        [Tooltip("Steeper steps up the slope per 500 m")] public float stepsPer500 = 7f;
         [Tooltip("A step's steepest, deg (keep at or under 30: snow slides from 33)")] public float stepDeg = 27f;
         [Tooltip("A step's length up the slope, m (each varies about half either way)")] public float stepLength = 10f;
-        [Tooltip("How much of the slope's width a step spans (the rest is a way round it)")] [Range(0f, 1f)] public float stepCover = 0.75f;
+        [Tooltip("Share of step pieces that are there (the rest are gaps to walk round)")] [Range(0f, 1f)] public float stepCover = 0.6f;
+        [Tooltip("A step piece's length along the contour, m (each varies half either way; ends taper)")] public float stepWidth = 45f;
         [Tooltip("The height it levels off at, m")] public float topHeight = 320f;
     }
 
     [System.Serializable]
     public sealed class CliffFace
     {
-        [Tooltip("The cliff: height of the main face, m (varies along it)")] public float faceHeight = 130f;
-        [Tooltip("How sheer the face is on average, deg")] public float faceDeg = 68f;
+        [Tooltip("The cliff: height of its one face, m (varies 0.7-1.3 along it)")] public float faceHeight = 45f;
+        [Tooltip("How sheer the face is on average, deg")] public float faceDeg = 75f;
         [Tooltip("The face stands this far beyond the floor, m (varies along it)")] public float faceFrom = 60f;
         [Tooltip("Width of the rubble apron at its foot, m")] public float apronWidth = 45f;
     }

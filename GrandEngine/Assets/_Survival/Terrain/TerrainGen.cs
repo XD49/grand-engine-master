@@ -147,7 +147,7 @@ namespace GE.Survival.Terrain
             // swells and hollows (floorUnevenness) that keep it buildable
             // (measured from the start, not the basin centre, so the start stays the lowest point)
             float rs = Mathf.Min(r / Mathf.Max(10f, hbs.meanRadius), 1f), bowl = 3f * rs * rs, tilt = Tan(1.5f) * Mathf.Max(0f, r - beyond);
-            float rolls = hbs.floorUnevenness * Clamp01(Noise.Fbm(Seed + 21, x, z, 1f / 45f, 3) * 0.75f + 0.5f) * Smooth(0f, 30f, r);
+            float rolls = hbs.floorUnevenness * Clamp01(Noise.Fbm(Seed + 21, x, z, 1f / 90f, 3) * 0.75f + 0.5f) * Smooth(0f, 30f, r);
             float basinW = 1f - Smooth(0f, 40f, beyond);
             Weights(x, z, r, w);
             float rise = 0f, rough = 0f; var lp = new LandPoint();
@@ -187,9 +187,11 @@ namespace GE.Survival.Terrain
                     // steeper and gentler stretches as it goes (never one even ramp)
                     float t = Tan(f.bodyDeg) * (1f + 0.3f * Noise.Fbm(Seed + 101 + k, x, z, 1f / 420f, 2));
                     // the body slope held until near the top, then levelling off (a soft cap, not an early fade)
-                    float lin = t * beyond, q = lin / H, q4 = q * q * q * q, e = 1f / Mathf.Pow(1f + q4, 1.25f), h = lin / Mathf.Pow(1f + q4, 0.25f);
+                    // and it starts flat: the slope grows from 0 at the rim to the body slope over climbFrom m (the director's climb curve)
+                    float B = Mathf.Max(1f, f.climbFrom), sg = Mathf.Min(beyond / B, 1f), gb = beyond < B ? 0.5f * beyond * beyond / B : beyond - 0.5f * B;
+                    float lin = t * gb, q = lin / H, q4 = q * q * q * q, e = 1f / Mathf.Pow(1f + q4, 1.25f), h = lin / Mathf.Pow(1f + q4, 0.25f);
                     // broad low ribs across the slope (low: they must not tip the steps over 30 deg)
-                    h += 2f * Noise.Fbm(Seed + 103 + k, x, z, 1f / 170f, 2) * Smooth(0f, 50f, beyond);
+                    h += 1f * Noise.Fbm(Seed + 103 + k, x, z, 1f / 170f, 2) * Smooth(0f, 50f, beyond);
                     // steps: a few per 500 m up the slope, each a band 5-12 m long at about stepDeg, with easier ground between
                     // (the steps' rise is taken back evenly over the rest, so the mean stays the body slope); each step spans
                     // only part of the slope's width, so some can be walked round
@@ -198,11 +200,19 @@ namespace GE.Survival.Terrain
                         float P = 500f / f.stepsPer500, b2 = beyond + 15f * Noise.Fbm(Seed + 107 + k, x, z, 1f / 450f, 2);
                         int c = Mathf.FloorToInt(b2 / P); float u = b2 - c * P;
                         float L = Mathf.Clamp(f.stepLength * (0.55f + 0.9f * Noise.Hash01(Seed, c, k, 61)), 5f, Mathf.Min(12f, 0.5f * P));
-                        float o = P * (0.25f + 0.4f * Noise.Hash01(Seed, c, k, 63));
-                        float room = Tan(f.stepDeg) - t * e;
-                        float dh = Mathf.Max(0f, room / (1.125f / L - 1f / P));
-                        float cover = Smooth(-0.15f, 0.15f, Noise.Fbm(Seed + 109 + k + c * 7, perp, 3f, 1f / 110f, 2) + (f.stepCover - 0.5f) * 0.8f);
-                        h += cover * e * Smooth(20f, 60f, beyond) * dh * (Ramp((u - o) / L) - u / P);
+                        // each row of steps is cut along the contour into short pieces (stepWidth, 20-60 m), staggered up and
+                        // down the slope, each its own height, some left out; the ends taper so a piece has no side wall
+                        float S = Mathf.Max(20f, f.stepWidth * (0.65f + 0.7f * Noise.Hash01(Seed, c, k, 65))), pv = perp + 20f * Noise.Fbm(Seed + 109 + k, x, z, 1f / 90f, 2) + 997f * c;
+                        int j = Mathf.FloorToInt(pv / S); float v = pv - j * S;
+                        if (Noise.Hash01(Seed, c * 131 + j, k, 67) < f.stepCover)
+                        {
+                            float o = P * (0.2f + 0.5f * Noise.Hash01(Seed, c * 131 + j, k, 63)), tall = 0.8f + 0.2f * Noise.Hash01(Seed, c * 131 + j, k, 69);
+                            float room = Tan(f.stepDeg) - t * sg * e;
+                            float dh = tall * Mathf.Max(0f, room / (1.125f / L - 1f / P));
+                            // the ends taper slowly enough to stay under about 20 deg across the slope
+                            float taper = Mathf.Clamp(4.2f * dh, 8f, 0.45f * S), win = Smooth(0f, taper, v) * Smooth(0f, taper, S - v);
+                            h += win * e * Smooth(20f, 60f, beyond) * dh * (Ramp((u - o) / L) - u / P);
+                        }
                     }
                     return h;
                 }
@@ -214,18 +224,13 @@ namespace GE.Survival.Terrain
                     // the rubble apron: a talus slope steepening to the face's foot, lumpy
                     float ap = Mathf.Min(0.3f * F, 0.25f * fh), u0 = Clamp01(beyond / F);
                     float h = ap * u0 * u0 + 1.2f * Noise.Fbm(Seed + 115 + k, x, z, 1f / 9f, 2) * Smooth(0f, 10f, beyond) * (1f - Smooth(F, F + 8f, beyond));
-                    // the face in two bands with a ledge between
+                    // one tall face: a straight steep wall with only small rounding at its foot and lip (a smooth ramp reads as
+                    // a mound); its top edge broken by a few notches and buttresses
                     float run = fh / Tan(c.faceDeg), u = (beyond - F) / Mathf.Max(1f, run);
-                    // each band a straight steep face with only small rounding at its foot and lip (a smooth ramp reads as a mound)
-                    h += fh * (0.55f * Ramp(u / 0.45f) + 0.45f * Ramp((u - 0.55f) / 0.45f));
-                    // above: a plateau that keeps rising, and a second, lower band further out
+                    h += fh * Ramp(u);
+                    // above: a plateau that keeps rising gently, uneven
                     float top = beyond - F - run;
-                    if (top > 0f)
-                    {
-                        h += Tan(4f) * top + 10f * Noise.Fbm(Seed + 117 + k, x, z, 1f / 200f, 2) * Smooth(0f, 60f, top);
-                        float F2 = 320f * (1f + 0.4f * Noise.Fbm(Seed + 119 + k, x, z, 1f / 300f, 2));
-                        h += 0.5f * fh * Smooth(F2, F2 + 0.5f * run, top);
-                    }
+                    if (top > 0f) h += Tan(4f) * top + 10f * Noise.Fbm(Seed + 117 + k, x, z, 1f / 200f, 2) * Smooth(0f, 60f, top);
                     return h;
                 }
                 default:
