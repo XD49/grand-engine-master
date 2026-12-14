@@ -72,6 +72,33 @@ namespace GE.Survival.One
             return r;
         }
 
+        // ---- TERRAIN-1b step 4: the save on a moving window (IWindowSave) ----
+        // The window part comes from the host: where it stands on the land, the game time, its pages with the player's changes and
+        // what rigs keep on them (snow clocks, prints, frozen wood). The rest as above, its positions as world positions (from the
+        // land's start), so the save does not care where the window's zero point was. Returns the pages written.
+        const int WorldMagic = 0x31574F53, WorldVersion = 1; // "SOW1"
+        public static int WriteWorld(Stream s, IWindowSave host, Rest r)
+        {
+            using var w = new BinaryWriter(s, System.Text.Encoding.UTF8, true);
+            w.Write(WorldMagic); w.Write(WorldVersion);
+            int pages = host.WriteWindow(w);
+            W(w, host.WorldPos(r.Player)); w.Write(r.Yaw); w.Write(r.Weather); w.Write(r.WindDeg); w.Write(r.TimeScale);
+            w.Write(r.FireLit); W(w, host.WorldPos(r.FirePos)); w.Write(r.ClockT); w.Write(r.ClockPaused);
+            return pages;
+        }
+        // the window goes back where it stood (the host moves the world with it); positions come back local to the new zero point
+        public static Rest ReadWorld(Stream s, IWindowSave host, out string why)
+        {
+            using var rd = new BinaryReader(s, System.Text.Encoding.UTF8, true);
+            why = "";
+            if (rd.ReadInt32() != WorldMagic || rd.ReadInt32() != WorldVersion) { why = "not a world save of this version"; return null; }
+            if (!host.ReadWindow(rd, out why)) return null;
+            var r = new Rest();
+            r.Player = host.LocalPos(V(rd)); r.Yaw = rd.ReadSingle(); r.Weather = rd.ReadInt32(); r.WindDeg = rd.ReadSingle(); r.TimeScale = rd.ReadSingle();
+            r.FireLit = rd.ReadBoolean(); r.FirePos = host.LocalPos(V(rd)); r.ClockT = rd.ReadSingle(); r.ClockPaused = rd.ReadBoolean();
+            return r;
+        }
+
         static void W(BinaryWriter w, Vector3 v) { w.Write(v.x); w.Write(v.y); w.Write(v.z); }
         static Vector3 V(BinaryReader r) => new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
     }

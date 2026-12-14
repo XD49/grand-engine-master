@@ -132,6 +132,54 @@ namespace GE.Survival.FireScene.EditorTools
             var p = cm > 0f ? w.MakeOf(kind, cm, len, wet, at - dir * len * 0.5f, at + dir * len * 0.5f) : w.Make(kind, wet, at - dir * 0.5f, at + dir * 0.5f);
             w.Pieces.Add(p); R.PlaceAt(p, at, dir, settle); return p;
         }
+        static bool Free(WoodPiece p) => !R.Hands.Contains(p) && p != R.Dragged && !p.Held && !p.Carried && !p.Fixed;
+        static IEnumerator SaveLoad(Vector3 axis, Vector3 campW, Vector3 homeW)
+        {
+            var one = Object.FindAnyObjectByType<GE.Survival.One.OneRig>(); string path = Path.Combine(Application.temporaryCachePath, "t1bwood_save.sav");
+            if (one == null) { Check("the save: a OneRig on the host", false); yield break; }
+            yield return GoTo(homeW + axis * 2f); yield return Frames(10);
+            var at = new Dictionary<int, (Vector3 a, Vector3 b)>(); var campL0 = Local(campW);
+            foreach (var p in R.W.Pieces) if (Free(p) && Flat(p.Mid - campL0).magnitude > 3f) at[p.Id] = (World(p.A), World(p.B));
+            yield return Glide(axis, 600f); yield return Frames(10);
+            WoodFireRig.FrozenFire fz = default; bool haveFz = false; var kgAt = new Dictionary<int, float>();
+            foreach (var f in R.FrozenPagesNow) { foreach (var fr in f.Fires) if (!haveFz || fr.Kw > fz.Kw) { fz = fr; haveFz = true; } foreach (var p in f.Pieces) kgAt[p.Id] = p.Kg; }
+            int frozenS = R.FrozenPieceCount, liveS = 0; foreach (var p in R.W.Pieces) if (Free(p)) liveS++;
+            var meW = World(Me); var offS = T.Window.Offset; double ptS = T.Ground.PlayTime;
+            foreach (var p in R.W.Pieces) if (Free(p)) Log($"  live at the save: {p.Kind} {p.Id} {Flat(World(p.Mid) - meW).magnitude:0} m from the walker, in the window {T.Ground.Contains(p.Mid.x, p.Mid.z)}");
+            string said = one.SaveDebug(path); long kb = File.Exists(path) ? new FileInfo(path).Length / 1024 : -1;
+            Check($"saved 600 m out: {said}; {R.PiecesSaved} pieces in it ({frozenS} frozen with the camp's pages, {liveS} live here); {one.LastSaveMs:0} ms; camp fire frozen at {fz.Kw:0.0} kW {fz.WoodKg:0.00} kg",
+                kb > 0 && R.PiecesSaved == frozenS + liveS && haveFz && frozenS > 0);
+            yield return Glide(-axis, 600f); yield return Seconds(10f);
+            var g0 = FireNear(Local(campW)); string now0 = g0 != null ? $"{g0.Kw:0.0} kW {g0.WoodKg:0.00} kg" : "none";
+            int j0 = T.Window.Jumps, ld0 = R.PiecesLoaded;
+            said = one.LoadDebug(path); yield return Frames(2);
+            int liveL = 0; foreach (var p in R.W.Pieces) if (Free(p)) liveL++;
+            float meOff = Flat(World(Me) - meW).magnitude, winOff = (T.Window.Offset - offS).magnitude;
+            Check($"loaded at home ({now0} burning there then): {said} in {one.LastLoadMs:0} ms; the walker back 600 m out ({meOff * 100f:0.0} cm off), the window where it stood ({winOff:0.00} m off), play time {T.Ground.PlayTime:0.0} s (saved {ptS:0.0}); {liveL} pieces live (saved {liveS}), {R.FrozenPieceCount} in memory",
+                said.StartsWith("loaded") && T.Window.Jumps == j0 + 1 && meOff < 0.05f && winOff < 0.01f && System.Math.Abs(T.Ground.PlayTime - ptS) < 0.5 && liveL == liveS && R.FrozenPieceCount == 0);
+            // home: stop at the thaw (the camp's page back) and read the fire at the model's first regroup, then on home
+            int thw = R.PiecesThawed; var toHome = Local(homeW + axis * 2f) - Me;
+            yield return Glide(toHome, Flat(toHome).magnitude, () => R.PiecesThawed > thw);
+            WoodGroup g1 = null; int fr0 = Time.frameCount; for (int k = 0; k < 300 && g1 == null; k++) { g1 = FireNear(Local(campW)); if (g1 == null) yield return null; }
+            float kwE = g1 != null ? Mathf.Abs(g1.Kw - fz.Kw) / Mathf.Max(0.1f, fz.Kw) : 1f, kgE = g1 != null ? Mathf.Abs(g1.WoodKg - fz.WoodKg) / Mathf.Max(0.01f, fz.WoodKg) : 1f;
+            Check($"home after the load: {R.PiecesLoaded - ld0} pieces read back from the save (frozen {frozenS} when saved); the camp fire {Time.frameCount - fr0} frames after: {(g1 != null ? $"{g1.Kw:0.0} kW {g1.WoodKg:0.00} kg" : "none")}, saved {fz.Kw:0.0} kW {fz.WoodKg:0.00} kg (off {kwE * 100f:0.0}% / {kgE * 100f:0.0}%)",
+                R.PiecesLoaded - ld0 == frozenS && g1 != null && kwE < 0.02f && kgE < 0.02f);
+            yield return GoTo(homeW + axis * 2f);
+            var byId = new Dictionary<int, WoodPiece>(); int dup = 0; foreach (var p in R.W.Pieces) { if (byId.ContainsKey(p.Id)) dup++; else byId[p.Id] = p; }
+            int same = 0, off = 0, gone = 0, kgOff = 0; float worst = 0f;
+            foreach (var kv in at)
+            {
+                if (!byId.TryGetValue(kv.Key, out var p)) { gone++; Log($"  gone after the load: id {kv.Key} at {Flat(kv.Value.a - homeW).magnitude:0} m from home"); continue; }
+                float e = Mathf.Max((World(p.A) - kv.Value.a).magnitude, (World(p.B) - kv.Value.b).magnitude); worst = Mathf.Max(worst, e);
+                if (e <= 0.01f) same++; else off++;
+                if (kgAt.TryGetValue(kv.Key, out var kg) && Mathf.Abs(p.Kg - kg) > 0.001f + 0.01f * kg) kgOff++;
+            }
+            Check($"after the load every lying piece as saved: {same}/{at.Count} within 1 cm (worst {worst * 100f:0.0} cm), {off} off, {gone} gone, {dup} doubled, {kgOff} with other wood", same == at.Count && off == 0 && gone == 0 && dup == 0 && kgOff == 0);
+            yield return Seconds(30f);
+            var g2 = FireNear(Local(campW)); Check($"30 s after: the loaded fire {(g2 != null && g2.Kw > 1f ? $"burns, {g2.Kw:0.0} kW {g2.WoodKg:0.00} kg" : "is OUT")}", g2 != null && g2.Kw > 1f);
+            var back = one.LoadDebug(path + ".none"); Check($"a missing save: \"{back}\", nothing moved", back.StartsWith("no debug save"));
+        }
+
         static WoodGroup FireNear(Vector3 local, float r = 2.5f) { WoodGroup best = null; foreach (var g in R.W.Groups) if (g.Kw > 0.1f && Flat(g.At - local).magnitude < r && (best == null || g.Kw > best.Kw)) best = g; return best; }
 
         static IEnumerator Gate()
@@ -239,6 +287,13 @@ namespace GE.Survival.FireScene.EditorTools
             }
             else Check("30 s after the camp page came back: no thaw seen", false);
             R.PageBack -= onBack;
+
+            // 5b. TERRAIN-1b step 4, the save on the world's anchor: save 600 m out (the camp frozen with its page), come home (the
+            // fire burns on), load (the window jumps back out; the camp is frozen again as saved), come home again: every piece and
+            // the fire as saved
+            int trunkId = trunk != null ? trunk.Id : -1;
+            yield return SaveLoad(axis, campW, homeW);
+            if (trunk != null && !R.W.Pieces.Contains(trunk)) trunk = R.W.Pieces.Find(p => p.Id == trunkId);
 
             // 6. drag the felled trunk 350 m out over a shift and back
             var dropped = R.DropAll(); carry = null; yield return Frames(20);

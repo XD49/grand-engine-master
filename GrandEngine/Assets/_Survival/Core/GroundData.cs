@@ -341,10 +341,48 @@ namespace GE.Survival.Core
             public bool Changed;                            // the player changed something here (else it need not be kept)
             // what rigs keep of their own for this page (SnowField: its snowfall clocks), by name; filled by PageExported listeners
             public Dictionary<string, float[]> Extra;
+
+            // TERRAIN-1b step 4: a page in the save, versioned. Extra goes as name + floats, so a rig adds entries without a new
+            // format; a name nobody reads is kept and written back.
+            const int PageVersion = 1;
+            public void Write(System.IO.BinaryWriter w)
+            {
+                w.Write(PageVersion); w.Write(W); w.Write(H);
+                for (int k = 0; k < W * H; k++) { w.Write(Loose[k]); w.Write(Packed[k]); }
+                w.Write(GroundEdits.Count);
+                foreach (var kv in GroundEdits) { w.Write(kv.Key); w.Write(kv.Value.Ground); w.Write(kv.Value.Snow); w.Write(kv.Value.Ice); w.Write(kv.Value.Packed); }
+                w.Write(Water != null); if (Water != null) foreach (var v in Water) w.Write(v);
+                w.Write(Extra != null ? Extra.Count : 0);
+                if (Extra != null) foreach (var kv in Extra) { w.Write(kv.Key); w.Write(kv.Value.Length); foreach (var v in kv.Value) w.Write(v); }
+            }
+            public static Page Read(System.IO.BinaryReader r)
+            {
+                if (r.ReadInt32() != PageVersion) throw new System.IO.InvalidDataException("not a ground page of this version");
+                var p = new Page { W = r.ReadInt32(), H = r.ReadInt32(), Changed = true, GroundEdits = new Dictionary<int, CellEdit>() };
+                int n = p.W * p.H; p.Loose = new float[n]; p.Packed = new float[n];
+                for (int k = 0; k < n; k++) { p.Loose[k] = r.ReadSingle(); p.Packed[k] = r.ReadSingle(); }
+                int ne = r.ReadInt32();
+                for (int e = 0; e < ne; e++) { int key = r.ReadInt32(); p.GroundEdits[key] = new CellEdit { Ground = r.ReadSingle(), Snow = r.ReadSingle(), Ice = r.ReadSingle(), Packed = r.ReadSingle() }; }
+                if (r.ReadBoolean()) { p.Water = new float[n]; for (int k = 0; k < n; k++) p.Water[k] = r.ReadSingle(); }
+                int nx = r.ReadInt32();
+                if (nx > 0) p.Extra = new Dictionary<string, float[]>();
+                for (int e = 0; e < nx; e++) { string name = r.ReadString(); var a = new float[r.ReadInt32()]; for (int k = 0; k < a.Length; k++) a[k] = r.ReadSingle(); p.Extra[name] = a; }
+                return p;
+            }
         }
         // a page was read out (before the window moves: i0, j0 in the old indices) / put back (after: the new indices)
         public event Action<Page, int, int> PageExported;
         public event Action<Page, int, int> PageImported;
+        // TERRAIN-1b step 4, the save. PlayTime: game seconds this ground has been played (pages freeze with it; saved with the
+        // window). Saving: raised before a save reads the pages (a rig that keeps page things in its own memory puts them into
+        // Extra). SaveExport: on while a save reads the window's own pages (PageExported listeners copy, never take away).
+        // Reloading: a load is about to replace the whole window (a rig drops what it keeps on it).
+        public double PlayTime;
+        public bool SaveExport { get; private set; }
+        public event Action Saving, Reloading;
+        public void BeginSave() { Saving?.Invoke(); SaveExport = true; }
+        public void EndSave() => SaveExport = false;
+        public void RaiseReloading() => Reloading?.Invoke();
         // read a page out (w x h points from i0, j0); no change to the grid
         public Page ExportPage(int i0, int j0, int w, int h)
         {

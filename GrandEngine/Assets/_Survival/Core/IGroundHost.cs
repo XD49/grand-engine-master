@@ -19,4 +19,16 @@ namespace GE.Survival.Core
         Material GroundMaterial { get; }
         event Action<Vector3> WorldShifted;
     }
+
+    // TERRAIN-1b step 4: a host whose ground is a moving window saves on the world's own anchor (the land's start from the seed),
+    // not on the window: positions go into the save as world positions, and a load puts the window back where it stood.
+    public interface IWindowSave
+    {
+        bool Windowed { get; }
+        Vector3 WorldPos(Vector3 local);
+        Vector3 LocalPos(Vector3 world);
+        int WriteWindow(System.IO.BinaryWriter w);                    // returns the pages written
+        bool ReadWindow(System.IO.BinaryReader r, out string why);   // false (and why): another land or window size; nothing changed
+        bool SaveKeysTaken { get; set; }                              // a rig saves with F5 / F9 here: the host's own F5 stays off
+    }
 }

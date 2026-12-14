@@ -190,5 +190,59 @@ namespace GE.Survival.Terrain
             LastShiftMs = (Time.realtimeSinceStartup - t0) * 1000f; if (LastShiftMs > WorstShiftMs) WorstShiftMs = LastShiftMs;
         }
         (long, long) WorldPage(int i, int j) => ((offI + i) / Page, (offJ + j) / Page);
+
+        // ---- TERRAIN-1b step 4: the save ----
+        // what the save keeps of the window: where it stands (world points from the land's start), the game time, and every page
+        // with the player's changes: the kept ones and the window's own (read for the save: rigs copy, never take away). Returns
+        // the pages written.
+        public int WriteTo(System.IO.BinaryWriter w)
+        {
+            var pages = new List<((long, long) key, GroundData.Page p)>(); var inWin = new HashSet<(long, long)>();
+            Data.BeginSave();
+            try
+            {
+                for (int pj = 0; pj < Pages; pj++) for (int pi = 0; pi < Pages; pi++)
+                {
+                    var key = WorldPage(pi * Page, pj * Page); inWin.Add(key);
+                    var p = Data.ExportPage(pi * Page, pj * Page, Page, Page); if (p.Changed) pages.Add((key, p));
+                }
+            }
+            finally { Data.EndSave(); }
+            foreach (var kv in kept) if (!inWin.Contains(kv.Key)) pages.Add((kv.Key, kv.Value)); // a kept page inside is an old copy
+            w.Write(offI); w.Write(offJ); w.Write(Data.PlayTime); w.Write(pages.Count);
+            foreach (var (key, p) in pages) { w.Write(key.Item1); w.Write(key.Item2); p.Write(w); }
+            return pages.Count;
+        }
+        public static (long oi, long oj, double t, Dictionary<(long, long), GroundData.Page> pages) ReadFrom(System.IO.BinaryReader r)
+        {
+            long oi = r.ReadInt64(), oj = r.ReadInt64(); double t = r.ReadDouble(); int n = r.ReadInt32();
+            var pages = new Dictionary<(long, long), GroundData.Page>();
+            for (int k = 0; k < n; k++) { long p = r.ReadInt64(), q = r.ReadInt64(); pages[(p, q)] = GroundData.Page.Read(r); }
+            return (oi, oj, t, pages);
+        }
+
+        // a load: the whole window goes to (oi, oj) with these kept pages; nothing of the window as it was stays. Returns how far
+        // everything placed in the world must move (as Follow's back).
+        public int Jumps { get; private set; }
+        public float LastJumpMs { get; private set; }
+        public Vector3 Jump(long oi, long oj, Dictionary<(long, long), GroundData.Page> pages)
+        {
+            float t0 = Time.realtimeSinceStartup;
+            int n = Page * Pages;
+            Data.RaiseReloading();
+            kept.Clear(); foreach (var kv in pages) kept[kv.Key] = kv.Value;
+            long di = oi - offI, dj = oj - offJ;
+            // two grid moves that add up to the real one: the first takes the whole window out (every listener drops what it keeps
+            // by point), the second makes the sum the real move (what keeps world positions through Shifted moves the right way)
+            Data.Shift(n, n); Data.Shift((int)(di - n), (int)(dj - n));
+            offI = oi; offJ = oj;
+            Generate(0, 0, n, n);
+            for (int pj = 0; pj < Pages; pj++) for (int pi = 0; pi < Pages; pi++)
+                if (kept.TryGetValue(WorldPage(pi * Page, pj * Page), out var p)) Data.ImportPage(p, pi * Page, pj * Page);
+            asked.Clear(); made.Clear(); MakeAhead();
+            Shifts++; Jumps++;
+            LastJumpMs = (Time.realtimeSinceStartup - t0) * 1000f;
+            return new Vector3(-di * cell, 0f, -dj * cell);
+        }
     }
 }

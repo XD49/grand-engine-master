@@ -174,6 +174,8 @@ namespace GE.Survival.Fire
         public readonly double[] PartMs = new double[4]; public int LiveSegs, HotSegs, StepGcs; // StepGcs: garbage collections during the last step
         readonly System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
         int nextId;
+        // TERRAIN-1b step 4: a piece that comes back from a save keeps its id; new ones are numbered past it
+        public void SeenId(int id) { if (id > nextId) nextId = id; }
         // FIRE step 4: the snow grid under the fire (null: no snow cover, as before)
         public readonly FirePits Pits = new FirePits();
         public IWoodSnow Snow; public float MeltedKg, Shelter; float snowAcc, lastWindMs; float[] pw = new float[64];

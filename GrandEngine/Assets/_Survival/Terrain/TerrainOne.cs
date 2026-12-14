@@ -14,7 +14,7 @@ namespace GE.Survival.Terrain
     //   F3  map picture on screen on / off (also saved to reports/playtest/2026-12-14_terrain1)   F4  fast walk x5 on / off
     //   F5  a new seed (a new land)    Home  back to the start
     //   Shape settings are live: change them in the TerrainSettings asset in Play and the land is made again.
-    public sealed class TerrainOne : MonoBehaviour, IGroundHost
+    public sealed class TerrainOne : MonoBehaviour, IGroundHost, IWindowSave
     {
         [SerializeField] TerrainSettings settings;
         [SerializeField] bool forceWindow;    // TERRAIN-1b hand scene: the window whatever the shared settings say
@@ -145,7 +145,7 @@ namespace GE.Survival.Terrain
                 if (kb.f2Key.wasPressedThisFrame) SetHighView(!HighView);
                 if (kb.f3Key.wasPressedThisFrame) SetMapShown(!MapShown);
                 if (kb.f4Key.wasPressedThisFrame) SetFast(!Fast);
-                if (kb.f5Key.wasPressedThisFrame) NewSeed(Random.Range(1, 1000000));
+                if (kb.f5Key.wasPressedThisFrame && !SaveKeysTaken) NewSeed(Random.Range(1, 1000000));
                 if (kb.homeKey.wasPressedThisFrame) { if (Window != null && Window.Shifts > 0) Rebuild(true); else { var s = new Vector3(0f, Ground.SurfaceHeight(0f, 0f), 0f); Chunks.Focus = s; Chunks.UpdateRing(true); Player.Place(s, 0f); } }
             }
             // live shaping: wait for the numbers to settle (dragging a curve), then make the land again where the walker stands
@@ -156,11 +156,36 @@ namespace GE.Survival.Terrain
                 else if (Time.unscaledTime - keyChangedAt > 0.4f) Rebuild(false);
             }
             Chunks.Focus = Player.transform.position;
+            if (Window != null) Ground.PlayTime += Time.deltaTime;
             // TERRAIN-1b: the window follows the player; when it shifts, everything placed in the world moves back with it
             if (Window != null && Window.Follow(Player.transform.position, out var back)) ShiftWorld(back);
         }
 
         public event System.Action<Vector3> WorldShifted;
+
+        // ---- TERRAIN-1b step 4: the save on the world's anchor (IWindowSave) ----
+        public bool Windowed => Window != null;
+        public bool SaveKeysTaken { get; set; }
+        public Vector3 LocalPos(Vector3 world) => Window == null ? world : world - new Vector3(Window.Offset.x, 0f, Window.Offset.y);
+        const int WindowSaveVersion = 1;
+        public int WriteWindow(System.IO.BinaryWriter w)
+        {
+            w.Write(WindowSaveVersion); w.Write(Seed); w.Write(Key()); w.Write(Window.Page); w.Write(Window.Pages); w.Write(settings.cellSize);
+            return Window.WriteTo(w);
+        }
+        public bool ReadWindow(System.IO.BinaryReader r, out string why)
+        {
+            why = "";
+            if (Window == null) { why = "the ground here is not a window"; return false; }
+            if (r.ReadInt32() != WindowSaveVersion) { why = "not a window save of this version"; return false; }
+            int seed = r.ReadInt32(); string key = r.ReadString(); int page = r.ReadInt32(), pages = r.ReadInt32(); float cell = r.ReadSingle();
+            if (seed != Seed || key != Key()) { why = "the save is for another land (seed or shape changed)"; return false; }
+            if (page != Window.Page || pages != Window.Pages || cell != settings.cellSize) { why = "the window's size changed"; return false; }
+            var (oi, oj, t, kept) = GroundWindow.ReadFrom(r);
+            var back = Window.Jump(oi, oj, kept); Ground.PlayTime = t;
+            ShiftWorld(back);
+            return true;
+        }
         // gate probe: the world part of the last shift, ms
         public float LastShiftWorldMs { get; private set; }
         public float LastShiftSyncMs { get; private set; }

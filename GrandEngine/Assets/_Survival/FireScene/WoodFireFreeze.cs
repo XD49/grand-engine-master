@@ -12,7 +12,10 @@ namespace GE.Survival.FireScene
     // back (PageImported, then the world shift), the wood goes back where it lay and OnPageBack runs: the catch-up hook, empty
     // for now (the Lead accepted a frozen fire as the interim). Wood in the hands, carried or dragged never freezes; nor do pieces
     // held in a structure (Fixed). Standing trees on pages outside the window are hidden and shown again when back.
-    // The kept wood lives in memory with its page; writing it to the save comes with OneSave (1b step 4).
+    // The kept wood lives in memory with its page. TERRAIN-1b step 4, the save: before a save reads the pages, every kept page's
+    // wood is written into the page itself (Extra "wood", floats), and the window's own pages are read with their wood copied (not
+    // taken away). A page that comes back with Extra "wood" and nothing in memory (a load) is read back from it. A load drops the
+    // live wood on the window first (GroundData.Reloading). Frozen-at is the ground's play time (saved with the window).
     public sealed partial class WoodFireRig
     {
         public struct FrozenFire { public Vector3 At; public float Kw, WoodKg, Wet; }
@@ -20,7 +23,7 @@ namespace GE.Survival.FireScene
         {
             public readonly List<WoodPiece> Pieces = new List<WoodPiece>(); // A, B relative to the page's corner
             public readonly List<FrozenFire> Fires = new List<FrozenFire>(); // At relative to the page's corner
-            public double FrozenAt;  // game seconds (Time.timeAsDouble) when it left
+            public double FrozenAt;  // the ground's play time (GroundData.PlayTime, game seconds) when it left
             public float ClockT;     // the day clock then
         }
         readonly Dictionary<GroundData.Page, FrozenPage> frozen = new Dictionary<GroundData.Page, FrozenPage>();
@@ -28,6 +31,7 @@ namespace GE.Survival.FireScene
         GroundData freezeData;
         public int FrozenPieceCount { get { int n = 0; foreach (var f in frozen.Values) n += f.Pieces.Count; return n; } }
         public int FrozenPages => frozen.Count;
+        public IEnumerable<FrozenPage> FrozenPagesNow => frozen.Values; // gates
         public int PiecesFrozen { get; private set; }
         public int PiecesThawed { get; private set; }
         public int TreesHidden { get; private set; }
@@ -36,11 +40,11 @@ namespace GE.Survival.FireScene
         {
             var g = one && one.Valley != null ? one.Valley.Ground : null; if (g == freezeData) return;
             UnhookFreeze(); freezeData = g;
-            if (g != null) { g.PageExported += OnPageOut; g.PageImported += OnPageIn; }
+            if (g != null) { g.PageExported += OnPageOut; g.PageImported += OnPageIn; g.Saving += OnSaving; g.Reloading += OnReloading; }
         }
         void UnhookFreeze()
         {
-            if (freezeData != null) { freezeData.PageExported -= OnPageOut; freezeData.PageImported -= OnPageIn; }
+            if (freezeData != null) { freezeData.PageExported -= OnPageOut; freezeData.PageImported -= OnPageIn; freezeData.Saving -= OnSaving; freezeData.Reloading -= OnReloading; }
             freezeData = null; frozen.Clear(); thawing.Clear();
         }
 
@@ -53,11 +57,12 @@ namespace GE.Survival.FireScene
             float t0 = Time.realtimeSinceStartup;
             var g = freezeData; var c = Corner(g, i0, j0); float x1 = c.x + page.W * g.Cell, z1 = c.z + page.H * g.Cell;
             bool In(Vector3 v) => v.x >= c.x && v.x < x1 && v.z >= c.z && v.z < z1;
+            if (g.SaveExport) { SaveCopy(page, c, In); freezeMs += (Time.realtimeSinceStartup - t0) * 1000f; return; }
             FrozenPage f = null;
             for (int k = W.Pieces.Count - 1; k >= 0; k--)
             {
                 var p = W.Pieces[k]; if (Stays(p) || !In(p.Mid)) continue;
-                f ??= new FrozenPage { FrozenAt = Time.timeAsDouble, ClockT = one.Clock != null ? one.Clock.T : 0f };
+                f ??= new FrozenPage { FrozenAt = g.PlayTime, ClockT = one.Clock != null ? one.Clock.T : 0f };
                 W.Pieces.RemoveAt(k); p.A -= c; p.B -= c; p.Layout(); f.Pieces.Add(p); PiecesFrozen++;
             }
             if (f == null) { freezeMs += (Time.realtimeSinceStartup - t0) * 1000f; return; }
@@ -67,7 +72,14 @@ namespace GE.Survival.FireScene
             freezeMs += (Time.realtimeSinceStartup - t0) * 1000f; // the near-grid is filed again once, after the shift; the bodies go at the next sync
         }
         // the page is back in the window at its new indices; the wood goes back after the world shift that follows
-        void OnPageIn(GroundData.Page page, int i0, int j0) { if (frozen.ContainsKey(page)) thawing.Add((page, i0, j0)); }
+        // (a load: the page has its wood in Extra and none in memory)
+        void OnPageIn(GroundData.Page page, int i0, int j0)
+        {
+            bool saved = page.Extra != null && page.Extra.TryGetValue(WoodKey, out var a);
+            if (!frozen.ContainsKey(page) && saved) { frozen[page] = Decode(page.Extra[WoodKey]); PiecesLoaded += frozen[page].Pieces.Count; }
+            if (saved) page.Extra.Remove(WoodKey); // in memory now: a copy left in the page would come back twice
+            if (frozen.ContainsKey(page)) thawing.Add((page, i0, j0));
+        }
 
         void Thaw()
         {
@@ -78,9 +90,78 @@ namespace GE.Survival.FireScene
                 if (!frozen.TryGetValue(page, out var f)) continue;
                 frozen.Remove(page); var c = Corner(g, i0, j0);
                 foreach (var p in f.Pieces) { p.A += c; p.B += c; p.Layout(); W.Moved(p); W.Pieces.Add(p); PiecesThawed++; }
-                OnPageBack(f, c, f.FrozenAt, Time.timeAsDouble);
+                OnPageBack(f, c, f.FrozenAt, g.PlayTime);
             }
             thawing.Clear();
+        }
+
+        // ---- TERRAIN-1b step 4: the wood in the save ----
+        public const string WoodKey = "wood";
+        public int PiecesSaved { get; private set; }
+        public int PiecesLoaded { get; private set; }
+        // before a save: every kept page's wood into the page itself
+        void OnSaving() { PiecesSaved = 0; foreach (var kv in frozen) { (kv.Key.Extra ??= new Dictionary<string, float[]>())[WoodKey] = Encode(kv.Value); PiecesSaved += kv.Value.Pieces.Count; } }
+        // a save reads a page of the window: its wood copied into the page (relative to the corner), nothing taken away
+        void SaveCopy(GroundData.Page page, Vector3 c, System.Func<Vector3, bool> inPage)
+        {
+            var f = new FrozenPage { FrozenAt = freezeData.PlayTime, ClockT = one.Clock != null ? one.Clock.T : 0f };
+            foreach (var p in W.Pieces)
+            {
+                if (Stays(p) || !inPage(p.Mid)) continue;
+                var q = new WoodPiece { Kind = p.Kind, Cm = p.Cm, Len = p.Len, A = p.A - c, B = p.B - c, S = (WoodSeg[])p.S.Clone(), Id = p.Id };
+                f.Pieces.Add(q);
+            }
+            if (f.Pieces.Count == 0) return;
+            foreach (var gr in W.Groups)
+                if (gr.Kw > 0f && inPage(gr.At)) f.Fires.Add(new FrozenFire { At = gr.At - c, Kw = gr.Kw, WoodKg = gr.WoodKg, Wet = gr.WoodKg > 1e-4f ? gr.WaterKg / gr.WoodKg : 0f });
+            (page.Extra ??= new Dictionary<string, float[]>())[WoodKey] = Encode(f); page.Changed = true; PiecesSaved += f.Pieces.Count;
+        }
+        // a load replaces the window: the live wood on it goes (what is in the hands, carried, dragged or in a structure stays)
+        void OnReloading()
+        {
+            if (W != null) W.Pieces.RemoveAll(p => !Stays(p));
+            frozen.Clear(); thawing.Clear();
+        }
+
+        // a frozen page as floats: version, frozen-at (two floats), clock, counts; each piece: kind (length + chars), cm, length,
+        // A, B, id, segments (19 numbers each); each fire: where, kW, wood kg, wetness
+        const int WoodFormat = 1, SegFloats = 19;
+        static float[] Encode(FrozenPage f)
+        {
+            var a = new List<float> { WoodFormat, (float)f.FrozenAt, (float)(f.FrozenAt - (float)f.FrozenAt), f.ClockT, f.Pieces.Count, f.Fires.Count };
+            foreach (var p in f.Pieces)
+            {
+                string k = p.Kind ?? ""; a.Add(k.Length); foreach (char ch in k) a.Add(ch);
+                a.Add(p.Cm); a.Add(p.Len); a.Add(p.A.x); a.Add(p.A.y); a.Add(p.A.z); a.Add(p.B.x); a.Add(p.B.y); a.Add(p.B.z); a.Add(p.Id); a.Add(p.S.Length);
+                foreach (var s in p.S)
+                {
+                    a.Add(s.Kg); a.Add(s.Kg0); a.Add(s.Water); a.Add(s.Heat); a.Add(s.Kw); a.Add(s.Q); a.Add(s.QOther); a.Add(s.DryKgS); a.Add(s.Rate);
+                    a.Add((float)s.S); a.Add(s.Charred ? 1f : 0f); a.Add(s.Cover); a.Add(s.Buried ? 1f : 0f); a.Add(s.MeltKg); a.Add(s.P);
+                    a.Add(s.CanCatch ? 1f : 0f); a.Add(s.SnowKg); a.Add(s.Roofed ? 1f : 0f); a.Add(s.Quench);
+                }
+            }
+            foreach (var r in f.Fires) { a.Add(r.At.x); a.Add(r.At.y); a.Add(r.At.z); a.Add(r.Kw); a.Add(r.WoodKg); a.Add(r.Wet); }
+            return a.ToArray();
+        }
+        FrozenPage Decode(float[] a)
+        {
+            int i = 0; float N() => a[i++];
+            if ((int)N() != WoodFormat) { Debug.LogWarning("WOOD a saved page's wood is of another format: left out"); return new FrozenPage(); }
+            var f = new FrozenPage(); float hi = N(), lo = N(); f.FrozenAt = (double)hi + lo; f.ClockT = N();
+            int np = (int)N(), nf = (int)N();
+            for (int k = 0; k < np; k++)
+            {
+                int kl = (int)N(); var ch = new char[kl]; for (int c = 0; c < kl; c++) ch[c] = (char)(int)N();
+                var p = new WoodPiece { Kind = new string(ch), Cm = N(), Len = N() };
+                p.A = new Vector3(N(), N(), N()); p.B = new Vector3(N(), N(), N()); p.Id = (int)N(); p.S = new WoodSeg[(int)N()];
+                for (int s = 0; s < p.S.Length; s++)
+                    p.S[s] = new WoodSeg { Kg = N(), Kg0 = N(), Water = N(), Heat = N(), Kw = N(), Q = N(), QOther = N(), DryKgS = N(), Rate = N(),
+                        S = (SegState)(int)N(), Charred = N() > 0.5f, Cover = N(), Buried = N() > 0.5f, MeltKg = N(), P = N(),
+                        CanCatch = N() > 0.5f, SnowKg = N(), Roofed = N() > 0.5f, Quench = N() };
+                p.Layout(); W?.SeenId(p.Id); f.Pieces.Add(p);
+            }
+            for (int k = 0; k < nf; k++) f.Fires.Add(new FrozenFire { At = new Vector3(N(), N(), N()), Kw = N(), WoodKg = N(), Wet = N() });
+            return f;
         }
 
         // TERRAIN-1b catch-up hook (empty: the Lead accepted a frozen fire as the interim). It is given the page's wood (now back

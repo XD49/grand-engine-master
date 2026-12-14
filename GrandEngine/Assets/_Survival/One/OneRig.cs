@@ -181,6 +181,7 @@ namespace GE.Survival.One
                 if (kb.nKey.wasPressedThisFrame) { if (shift) Clock.JumpToNextTurn(); else Clock.Jump(day.clock.jumpMin * 60f); }
                 if (kb.pKey.wasPressedThisFrame) Clock.Paused = !Clock.Paused;
             }
+            if (Valley is IWindowSave hw) hw.SaveKeysTaken = true; // F5 saves here: the terrain's own F5 (a new seed) stays off
             if (kb.f5Key.wasPressedThisFrame) Say(SaveDebug(OneSave.Path));
             if (kb.f9Key.wasPressedThisFrame) Say(LoadDebug(OneSave.Path));
         }
@@ -193,17 +194,40 @@ namespace GE.Survival.One
             var w = Valley.Player.transform;
             var r = new OneSave.Rest { Player = w.position, Yaw = Valley.Player.Yaw, Weather = (int)snow.Weather.Kind, WindDeg = snow.WindDeg, TimeScale = snow.TimeScale,
                 FireLit = snow.FireLit, FirePos = snow.FirePos, ClockT = Clock != null ? Clock.T : 0f, ClockPaused = Clock != null && Clock.Paused };
+            if (Valley is IWindowSave ws && ws.Windowed)
+            {
+                float t0 = Time.realtimeSinceStartup; int pages;
+                using (var f = System.IO.File.Create(path)) pages = OneSave.WriteWorld(f, ws, r);
+                LastSaveMs = (Time.realtimeSinceStartup - t0) * 1000f; LastSavePages = pages;
+                return $"saved (debug, world): {new System.IO.FileInfo(path).Length / 1024} KB, {pages} pages";
+            }
             using (var f = System.IO.File.Create(path)) OneSave.Write(f, Valley.Ground, r);
             return $"saved (debug): {new System.IO.FileInfo(path).Length / 1024} KB";
         }
+        public float LastSaveMs { get; private set; }
+        public float LastLoadMs { get; private set; }
+        public int LastSavePages { get; private set; }
         public string LoadDebug(string path)
         {
             if (!System.IO.File.Exists(path)) return "no debug save yet (F5)";
             OneSave.Rest r; string why;
-            using (var f = System.IO.File.OpenRead(path)) r = OneSave.Read(f, Valley.Ground, out why);
-            if (r == null) return "not loaded: " + why;
-            snow.Field.ResetClocks();
-            move.Place(r.Player, r.Yaw);
+            if (Valley is IWindowSave ws && ws.Windowed)
+            {
+                // TERRAIN-1b step 4: the window jumps back where it stood (its pages carry the snow clocks, prints and wood)
+                float t0 = Time.realtimeSinceStartup;
+                using (var f = System.IO.File.OpenRead(path)) r = OneSave.ReadWorld(f, ws, out why);
+                if (r == null) return "not loaded: " + why;
+                move.Place(r.Player, r.Yaw);
+                Valley.Chunks.Focus = Valley.Player.transform.position; Valley.Chunks.UpdateRing(true); Physics.SyncTransforms();
+                LastLoadMs = (Time.realtimeSinceStartup - t0) * 1000f;
+            }
+            else
+            {
+                using (var f = System.IO.File.OpenRead(path)) r = OneSave.Read(f, Valley.Ground, out why);
+                if (r == null) return "not loaded: " + why;
+                snow.Field.ResetClocks();
+                move.Place(r.Player, r.Yaw);
+            }
             snow.SetWeatherNow((WeatherKind)r.Weather); snow.WindDeg = r.WindDeg; snow.TimeScale = r.TimeScale;
             if (r.FireLit && snow.OwnFire) snow.PlaceFire(r.FirePos);
             if (Clock != null) { Clock.Set(r.ClockT); Clock.Paused = r.ClockPaused; }
