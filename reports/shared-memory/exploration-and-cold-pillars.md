@@ -26,3 +26,10 @@ Lead's opinion given the same turn (mine, not approved): agree on no hunger; foo
 - His diagnosis of Night1: easy because he could work and run with no consequence, and running heats the body, so running had no drawback. "We might have to tune how this play because this will affect a lot."
 - Life and warmth must show clearly, "just like what we have"; the read-out sits on the BACK of the character; the design there can change. (Settles the open "body bar place" question: the back.)
 - Briefed: STAM-1 to Coder 4 (after step 1c, before 1b items 3-5); BACK-1 to Art (4 mockup options for life / warmth / stamina on the back). Lead looks first.
+
+## Back read-out steer (12-14 night, after BACK-1 boards v01-v04)
+- He did not pick the two-glasses option (Lead's E/F). Life and warmth must be two SEPARATE reads; both on the back are hard to tell apart. Life can go on the screen or elsewhere.
+- To not be like Dead Space he prefers the CIRCLE version, designed clearer: maybe a dial that removes itself round the ring.
+- Idea: a spinning DEVICE on the back that heats us, maybe the first unlock (not owned at the first stage). Asked the Lead to explore. Not decided.
+- Lead's idea offered (mine, not approved): the device stores heat at a fire and spends it while exploring (a tether like Subnautica oxygen); upgrades = bigger ring = go farther.
+- BACK-2 briefed to Art: warmth-only round heater device (4 designs), pre-unlock and broken states, life off the back (3 options).
