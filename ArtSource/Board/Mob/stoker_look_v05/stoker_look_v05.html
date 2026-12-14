@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Stoker look v05 — G, symmetric, matched to his angled right drawing (MOB-LOOK-4b)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{background:#1b1c1f;color:#ddd;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;margin:0;padding:18px 22px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 6px;border-top:1px solid #333;padding-top:16px}
+p,li{max-width:1100px}img{width:100%;display:block;border-radius:4px;margin:6px 0}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.card{background:#24262a;border-radius:6px;padding:10px 12px}
+.card h3{margin:2px 0 6px;font-size:16px}.muted{color:#999}.dir{border:2px solid #f0b37a}.con{color:#e8a0a0}
+table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #3a3c41;padding:6px 10px;text-align:left}th{background:#2a2c31}
+</style></head><body>
+<h1>Stoker look v05: G made symmetric, his right drawing matched as an angled view</h1>
+<p class="muted">MOB-LOOK-4b · Art · 2026-12-15 · Correction to v04 after the director's note "the front is actually angled a bit, it is not true front". One model, grey, core glowing. Hand-built in Blender to his pencil outline. No Tripo, no fabric, no other options.</p>
+
+<h2>Cons first</h2>
+<ul class="con">
+<li>Blockout quality: hand-built from primitives plus one lofted torso. GD's rivets are real geometry (about 300 small spheres) and would be baked to a normal map for the game.</li>
+<li>The best fit is 12°, below the 15-30° the Lead suggested. At 20° the core's rim breaks out past the torso edge, and his drawing keeps it inside. The 20° overlay is on the board for comparison.</li>
+<li>The torso is nearly round in plan (33 cm wide, 27 cm deep), so turning it barely changes its outline width. The angle is set mostly by where the core sits against the head, which is a small, pencil-sensitive offset (about 3 cm). Read 12° as ±5°.</li>
+<li>His head sits a little right of the torso centre; the model's head stays centred, as symmetric build asks.</li>
+<li>The pencil line is loose, so in places I had to choose: I took the outer edge of the shading. The torso's front and back curves in the side view sit on his line within about 1 cm; the front-view taper follows his line to within about 1-2 cm.</li>
+<li>The side sketch is drawn about 3 % bigger than the right drawing. I scaled it to match; heights hold at 80 cm in both.</li>
+<li>The core is 25 cm across, because his drawing makes it 2/3 of the torso. The approved pack heater core is 28 cm. Either the pack unit shrinks to 25 cm or this core grows and crowds the shoulders.</li>
+<li>He drew no smoke stack, so there isn't one. Smoke now leaves through a hidden vent slot in the back of the head. If smoke must stay a far-away cue, it needs a source we can see.</li>
+<li>His feet are small and flat. I made them 7 × 13 cm so the figure can stand; in deep snow that is too small to be believable without snowshoe plates.</li>
+<li>Night scene: the sitting pose (legs folded forward) is mine; he drew only a standing figure.</li>
+<li>Frozen scene: it tips over backwards as one rigid block, and from that angle the feet read as cubes.</li>
+<li>The empty socket reads mid-grey, not black, in flat light.</li>
+</ul>
+
+<h2>Method</h2>
+<ul>
+<li>His sketch is loaded as two reference image planes in Blender: the side as a true side (YZ); the right drawing as an angled plane turned 12° (not an orthographic front).</li>
+<li>The body is built symmetric with the core centred on the chest. Depths come from the side view.</li>
+<li>The angle was found by turning the model from 0° to 40° and scoring the outline width, the core position and the head position against his right drawing. Best fit: 12° to the figure's own right.</li>
+<li>Scale: his ground line to the top tick of the bar = 0.80 m (front 1200 px/m; the side is drawn 3 % bigger, 1235 px/m, and is normalised).</li>
+<li>The torso is one loft through 13 measured rings, so its outline is his pencil line, not a primitive.</li>
+<li>Check: the model is rendered in orthographic side and in an orthographic view turned 12°, and its outline is drawn back over his sketch at the same scale.</li>
+</ul>
+
+<h2>Overlay check: model outline on his sketch, same scale</h2>
+<p class="muted">Red = whole outline · blue = torso · purple = arm · orange = core · green = head. Left: side view (the robot faces left). Right: front view.</p>
+<img src="G_overlay_y12.jpg">
+<div class="g2"><div class="card"><h3>Side (true side)</h3><img src="G_overlay_y12_side.jpg"></div><div class="card"><h3>Right drawing, model turned 12° (best fit)</h3><img src="G_overlay_y12_front.jpg"></div></div>
+<div class="g2"><div class="card"><h3>For comparison: turned 20°</h3><img src="G_overlay_y20_front.jpg"><p>The core rim breaks out past the torso edge on the left. His drawing keeps it inside, so 20° is too far.</p></div></div>
+
+<h2>His sketch, untouched</h2>
+<div class="card dir"><h3>Director's sketch (his, 2026-12-15): side and front</h3><img src="../director_sketch/stoker_director_sketch_front_side_2026-12-15.jpg"></div>
+
+<h2>G turnaround (front, 3/4, side, back), 0.80 m</h2>
+<img src="G_turn.jpg">
+
+<h2>Scenes</h2>
+<h3>1. Alone at the fog edge at dusk, watching your fire (7.5 m)</h3><img src="G_edge.jpg">
+<h3>2. Three round their own tiny fire at night</h3><img src="G_night.jpg">
+<h3>3. Frozen dead on a trail, core dark, drift against it</h3><img src="G_frozen.jpg">
+
+<h2>The core comes out (spoked, as he drew it)</h2>
+<img src="G_core.jpg">
+<p>Left: the body with the empty socket. Middle: the core alone on the snow. Right: the same core on the player's pack.</p>
+<p>The core is 25 cm across with 8 spokes, a hub, an inner ring and a rim, as in his drawing. It has no grille.</p>
+
+<h2>Fog read, dusk (G left, GD right)</h2>
+<img src="fog_25m.jpg"><img src="fog_25m_zoom.jpg">
+<img src="fog_38m.jpg"><img src="fog_38m_zoom.jpg">
+<p>At 25 m the round glow plus the square head still say "small robot", and the core is the first thing you see. At 38 m only an orange dot on a dark block is left, so the round core is the whole identity at range. GD's detail is gone at both distances.</p>
+
+<h2>Second row: GD = the same body with surface detail</h2>
+<p>Same outline. Adds rivet rows, plate-seam rivets above and below the core, dents, and a little rust in the grey.</p>
+<img src="GD_turn.jpg"><img src="GD_edge.jpg">
+
+<h2>Sizes</h2>
+<table><tr><th>Part</th><th>Size</th></tr>
+<tr><td>Height</td><td>0.80 m (head top 0.81)</td></tr>
+<tr><td>Torso</td><td>0.48 m tall (hip band 0.23 → top 0.72), symmetric, 0.33 m wide at the shoulders, 0.25 m at the waist, 0.27 m deep at the chest</td></tr>
+<tr><td>Core</td><td>0.25 m across, centre 0.51 m high, centred</td></tr>
+<tr><td>Head</td><td>0.12 × 0.09 × 0.09 m, one slit</td></tr>
+<tr><td>Arms</td><td>shoulder 0.67 → elbow 0.50 → wrist 0.40, elbow bent back as in his side view</td></tr>
+<tr><td>Legs</td><td>0.23 m, flat feet 7 × 13 cm</td></tr></table>
+
+<h2>Files</h2>
+<ul>
+<li>Trace scene with his sketch as reference planes: ArtSource/Characters/Stoker/G/stoker_G_trace_v02.blend (v04's trace kept as stoker_G_trace.blend)</li>
+<li>Scripts: tools/art/stoker_look_v04/ (gpart.py = the model, stoker4.py = scenes, fit_yaw.py = the angle fit, overlay.py, trace_blend.py, post.py, compose4.py)</li>
+</ul>
+</body></html>

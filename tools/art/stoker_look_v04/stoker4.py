@@ -366,7 +366,9 @@ elif SHOT == "core":     # the core taken out (spoked, as he drew it), next to t
     render(f"{LOOK}_core.png")
 elif SHOT.startswith("ortho"):   # silhouette masks at exactly 1200 px/m for the overlay on his sketch
     sc.render.film_transparent = True; sky((1, 1, 1), 1.0, 0.0, (1, 1, 1), (0, 0, 0))
-    st = make(LOOK, (0, 0, 0), yaw=0, snow=0.0)
+    OY = float(os.environ.get("G_YAW", "0")) if SHOT == "ortho_front" else 0.0   # right drawing is a slight 3/4 view: turn the model
+    st = make(LOOK, (0, 0, 0), yaw=OY, snow=0.0)
+    TAG = f"_y{abs(round(OY))}" if OY else ""
     c = bpy.data.objects.new("ocam", bpy.data.cameras.new("ocam")); sc.collection.objects.link(c); sc.camera = c
     c.data.type = "ORTHO"; c.data.ortho_scale = 1.0; sc.render.resolution_x, sc.render.resolution_y = 1200, 1000
     if SHOT == "ortho_front": c.location = (0, -5, 0.415); c.rotation_euler = (math.radians(90), 0, 0)
@@ -377,5 +379,5 @@ elif SHOT.startswith("ortho"):   # silhouette masks at exactly 1200 px/m for the
             if o.type == "MESH":
                 p_ = o.get("part", "core" if o.parent and o.parent.name.startswith("heat_core") else "")
                 o.hide_render = not (keep == "all" or p_ == keep)
-        render(f"{LOOK}_{SHOT}_{keep}.png")
+        render(f"{LOOK}_{SHOT}{TAG}_{keep}.png")
 print("SHOT DONE", SHOT, LOOK)

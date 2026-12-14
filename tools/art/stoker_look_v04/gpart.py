@@ -1,3 +1,4 @@
+import os
 # MOB-LOOK-4, option G: traced from the director's front + side sketch (stoker_director_sketch_front_side_2026-12-15.jpg).
 # Scale: ground line to the top tick of his 80 cm bar = 0.80 m (1200 px/m on the photo). Front wins for widths and
 # heights, side for depths (side drawn at 1235 px/m, normalised so its head top and hip band match the front).
@@ -20,7 +21,9 @@ PROFILE = [
     (0.700, 0.167, -0.055, 0.055),
     (0.717, 0.150, -0.042, 0.043),
 ]
-CORE_C = (-0.017, 0.507)       # core centre (x, height): a little toward the figure's right, high on the chest
+WS = float(os.environ.get("G_WS", "1.0"))   # true-width scale: his right drawing is a ~3/4 view, so its widths are foreshortened + include depth
+PROFILE = [(h, a * WS, f, b) for h, a, f, b in PROFILE]
+CORE_C = (0.0, 0.507)          # core centred on the chest (director 12-15: the right drawing is angled, not a true front)
 CORE_R = 0.125                 # outer rim radius: 25 cm across, about 3/4 of the 33 cm shoulder width
 HIPZ = 0.235
 
@@ -97,21 +100,21 @@ class StokerG(Stoker):
         bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=1, depth=0.022, location=(0, 0, 0.233)); bd = _o()
         bd.scale = (0.125, 0.052, 1); bpy.ops.object.transform_apply(scale=True); bd["part"] = "torso"; _put(bd, iron, B, True)
         # head: a short block with one horizontal slit, a little toward the figure's left
-        hx = 0.011
+        hx = 0.0
         fcube(iron, B, (0.05, 0.05, 0.02), (hx, 0.0, 0.722))["part"] = "head"                         # neck collar
         hd = fcube(paint, B, (0.121, 0.090, 0.092), (hx, 0.0, 0.766), bev=0.010); hd["part"] = "head"
         fcube(dark, B, (0.075, 0.02, 0.012), (hx - 0.004, -0.040, 0.768))["part"] = "head"            # the slit
         # arms: from the shoulder corners, hanging slightly out, elbow bent back a little (side view)
         s.arms = []
-        for sx, w in ((-1, 0.065), (1, 0.075)):
-            sh = (sx * 0.172, 0.045, 0.668); el = (sx * 0.182, 0.078, 0.505); wr = (sx * 0.196, 0.022, 0.400)
+        for sx, w in ((-1, 0.070), (1, 0.070)):
+            sh = (sx * (0.172 * WS), 0.045, 0.668); el = (sx * (0.182 * WS), 0.078, 0.505); wr = (sx * (0.196 * WS), 0.022, 0.400)
             o1 = fcyl(iron, B, 0.034, w + 0.01, sh, (0, math.pi / 2, 0), 16); o1["part"] = "arm"
             seg_box(paint, B, sh, el, w, 0.060, "arm")
             o2 = fcyl(iron, B, 0.030, w + 0.008, el, (0, math.pi / 2, 0), 12); o2["part"] = "arm"
             seg_box(paint, B, el, wr, w * 0.92, 0.055, "arm")
-            hb = fcube(iron, B, (w * 0.95, 0.055, 0.040), (sx * 0.199, 0.016, 0.378), bev=0.008); hb["part"] = "arm"
+            hb = fcube(iron, B, (w * 0.95, 0.055, 0.040), (sx * 0.196 * WS + sx * 0.003, 0.016, 0.378), bev=0.008); hb["part"] = "arm"
             for fx in (-1, 1):
-                fg = fcube(iron, B, (0.013, 0.03, 0.040), (sx * 0.199 + fx * 0.018, 0.010, 0.342)); fg["part"] = "arm"
+                fg = fcube(iron, B, (0.013, 0.03, 0.040), (sx * 0.196 * WS + sx * 0.003 + fx * 0.018, 0.010, 0.342)); fg["part"] = "arm"
         # core in its socket, or the empty socket
         cz = CORE_C[1]; fz = -0.132
         if core_in: s.core = core_spoked(B, (CORE_C[0], fz + 0.005, cz), 0.0 if frozen else 1.0)
@@ -146,7 +149,7 @@ class StokerG(Stoker):
                 fcube(iron, B, (0.07, 0.006, 0.05), (sx * 0.10, 0.098, 0.61))["part"] = "torso"
         # thin legs with a knee, small flat feet
         s.legs = {}
-        for sd, lx in (("L", 0.094), ("R", -0.092)):
+        for sd, lx in (("L", 0.093 * WS), ("R", -0.093 * WS)):
             pv = bpy.data.objects.new(f"hip_{look}_{sd}", None); sc.collection.objects.link(pv)
             pv.location = (lx, 0, hip); pv.parent = s.root; bpy.context.view_layer.update()
             seg_box(iron, pv, (lx, 0.0, hip), (lx, 0.004, 0.14), 0.054, 0.062, "leg")

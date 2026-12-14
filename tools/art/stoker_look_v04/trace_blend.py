@@ -1,5 +1,6 @@
+# MOB-LOOK-4b (v02 of the trace): symmetric G, core centred; the right drawing is an angled view, so its plane is turned 12 deg.
 # MOB-LOOK-4: build model G with the director's sketch loaded as reference image planes (front in XZ, side in YZ),
-# scaled so his ground line to the 80 cm top tick = 0.8 m. Saves ArtSource/Characters/Stoker/G/stoker_G_trace.blend
+# scaled so his ground line to the 80 cm top tick = 0.8 m. Saves ArtSource/Characters/Stoker/G/stoker_G_trace_v02.blend
 import bpy, sys, os, math
 sys.argv = ["x", "--", "none", "G", "C:/tmp"]
 HERE = "D:/Game Dev/Dopamine Factory/tools/art/stoker_look_v04"
@@ -18,8 +19,9 @@ def ref(name, ppm, ax, gy, rot, off):
     e.color[3] = 0.5; e.use_empty_image_alpha = True
     return e
 # width in world = size (W >= H) ; image height world = size*H/W ; offset fractions are of width/height
-ref("REF_front_sketch", 1200, 1258, 1245, (math.radians(90), 0, 0), (0, 0.6, 0))
+YW = math.radians(12)   # director 12-15: the right drawing is a slight 3/4 view; best fit = model turned 12 deg to its own right
+ref("REF_angled_front_sketch_12deg", 1200, 1258, 1245, (math.radians(90), 0, YW), (-0.6 * math.sin(YW), 0.6 * math.cos(YW), 0))
 ref("REF_side_sketch", 1235, 597, 1225, (math.radians(90), 0, math.radians(90)), (-0.6, 0, 0))
 os.makedirs("D:/Game Dev/Dopamine Factory/ArtSource/Characters/Stoker/G", exist_ok=True)
-bpy.ops.wm.save_as_mainfile(filepath="D:/Game Dev/Dopamine Factory/ArtSource/Characters/Stoker/G/stoker_G_trace.blend")
+bpy.ops.wm.save_as_mainfile(filepath="D:/Game Dev/Dopamine Factory/ArtSource/Characters/Stoker/G/stoker_G_trace_v02.blend")
 print("TRACE SAVED")
