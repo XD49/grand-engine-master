@@ -16,6 +16,16 @@ namespace GE.Survival.Move
         [SerializeField] SurvivalValley valley;
         public MoveSettings Settings => settings;
         public SurvivalValley Valley => valley;
+        // TERRAIN-1b: the ground the rig walks on: the valley (one fixed grid) or a host given by UseHost (TerrainOne, maybe a window)
+        IGroundHost host;
+        [SerializeField] MonoBehaviour hostRef; // a scene's host (TerrainOne), set by its scene maker
+#if UNITY_EDITOR
+        public void EditorSetHost(MonoBehaviour h, MoveSettings s) { hostRef = h; settings = s; OneScene = true; }
+#endif
+        public IGroundHost Host => host ?? (hostRef as IGroundHost) ?? (valley ? valley : null);
+        bool OnValley => host == null && !(hostRef is IGroundHost) && valley;
+        public void UseHost(IGroundHost h) { host = h; OneScene = true; bound = null; }
+        public int ShiftsTaken { get; private set; }
 #if UNITY_EDITOR
         public void EditorSet(MoveSettings s, SurvivalValley v) { settings = s; valley = v; } // the scene maker only
 #endif
@@ -44,37 +54,45 @@ namespace GE.Survival.Move
         // ---------------- binding ----------------
         void Update()
         {
-            if (!settings || !valley || !valley.Ready) return;
-            if (valley.Ground != bound) Bind();
+            var H = Host;
+            if (!settings || H == null || !H.Ready) return;
+            if (H.Ground != bound) Bind();
             if (!OneScene) ReadKeys();
             Autopilot();
             if (!OneScene) Weather();
             if (Tall && Tall.isActiveAndEnabled) Tall.Tick(); if (Box && Box.isActiveAndEnabled) Box.Tick(); if (Sledge && Sledge.isActiveAndEnabled) Sledge.Tick();
             WorstFrameMs = Mathf.Max(WorstFrameMs, Time.unscaledDeltaTime * 1000f);
-            if (Prints && valley.Camera && valley.Camera.enabled) { var cp = valley.Camera.transform.position; MinCamClear = Mathf.Min(MinCamClear, cp.y - Prints.TopHeight(cp.x, cp.z)); }
+            if (Prints && H.Camera && H.Camera.enabled) { var cp = H.Camera.transform.position; MinCamClear = Mathf.Min(MinCamClear, cp.y - Prints.TopHeight(cp.x, cp.z)); }
             if (Prints && Prints.Rebuilds != seenPrints) { seenPrints = Prints.Rebuilds; WorstPrintsMs = Mathf.Max(WorstPrintsMs, Prints.LastRebuildMs); }
-            if (Prints) { WorstFlushMs = Mathf.Max(WorstFlushMs, Prints.LastFlushMs); if (valley.Camera) Prints.Focus = valley.Camera.transform.position; }
-            if (valley.Chunks && valley.Chunks.Rebuilds != seenRebuilds) { seenRebuilds = valley.Chunks.Rebuilds; WorstRebuildMs = Mathf.Max(WorstRebuildMs, valley.Chunks.LastRebuildMs); }
+            if (Prints) { WorstFlushMs = Mathf.Max(WorstFlushMs, Prints.LastFlushMs); if (H.Camera) Prints.Focus = H.Camera.transform.position; }
+            if (H.Chunks && H.Chunks.Rebuilds != seenRebuilds) { seenRebuilds = H.Chunks.Rebuilds; WorstRebuildMs = Mathf.Max(WorstRebuildMs, H.Chunks.LastRebuildMs); }
         }
 
         void Bind()
         {
-            Ready = false; bound = valley.Ground; BoundAt = Time.realtimeSinceStartup;
+            var H = Host;
+            if (bound != null) bound.Shifted -= OnShifted;
+            Ready = false; bound = H.Ground; BoundAt = Time.realtimeSinceStartup;
             if (root) Destroy(root.gameObject);
             root = new GameObject("Move").transform; root.SetParent(transform, false);
             Course = OneScene ? null : new MoveCourse(valley.Gen, valley.Ground);
             CourseHash = OneScene ? 0u : Course.Stamp();
-            var g = valley.Settings.generation;
             Sink = settings.sinkIntoLooseSnow;
-            valley.Chunks.SetCollideOnFirm(Sink, false); // Build below rebuilds every chunk anyway
-            valley.Chunks.Build(valley.Ground, g.chunkSize, valley.Settings.look, valley.Settings.groundMaterial);
-            IceSheen.Build(root, valley.Ground, settings.ground.bareUnder, settings.iceSheenMaterial);
-            Pack = new MovePack(valley.Ground);
+            if (OnValley)
+            {
+                var g = valley.Settings.generation;
+                valley.Chunks.SetCollideOnFirm(Sink, false); // Build below rebuilds every chunk anyway
+                valley.Chunks.Build(valley.Ground, g.chunkSize, valley.Settings.look, valley.Settings.groundMaterial);
+                IceSheen.Build(root, valley.Ground, settings.ground.bareUnder, settings.iceSheenMaterial);
+            }
+            else H.Chunks.SetCollideOnFirm(Sink); // the host drew its own chunks (rings, far land); only the collider rule changes. No ice sheen yet (TERRAIN-1b list)
+            Pack = new MovePack(H.Ground);
             Prints = root.gameObject.AddComponent<SnowPrints>();
-            Prints.Bind(valley.Ground, valley.Chunks, valley.Settings.look, valley.Settings.groundMaterial, settings.pack.fineDiv, (1f - settings.pack.density) / settings.pack.density);
-            valley.Camera.SnowTop = Prints.TopHeight;
+            Prints.Bind(H.Ground, H.Chunks, H.Look, H.GroundMaterial, settings.pack.fineDiv, (1f - settings.pack.density) / settings.pack.density);
+            H.Camera.SnowTop = Prints.TopHeight;
+            H.Ground.Shifted += OnShifted;
 
-            var w = valley.Player;
+            var w = H.Player;
             PlayerBody = w.GetComponent<MoveBody>() ? w.GetComponent<MoveBody>() : w.gameObject.AddComponent<MoveBody>();
             Plug(PlayerBody, w, settings.player, 0); // the player's walk/sprint/body come from the valley's walker settings (same numbers)
             if (!OneScene)
@@ -85,10 +103,10 @@ namespace GE.Survival.Move
                 // the shuttles wait at the patch until it is visited (key 2, or the checks), so a fresh Play has packed nothing
                 foreach (var sh in new[] { Tall, Box, Sledge }) sh.gameObject.SetActive(false);
             }
-            GameHours = 0f; Snowing = false; WorstFrameMs = 0f; WorstRebuildMs = 0f; WorstPrintsMs = 0f; WorstFlushMs = 0f; seenPrints = 0; MinCamClear = float.PositiveInfinity; seenRebuilds = valley.Chunks.Rebuilds;
-            look = valley.GetComponentInChildren<SurvivalLook>();
+            GameHours = 0f; Snowing = false; WorstFrameMs = 0f; WorstRebuildMs = 0f; WorstPrintsMs = 0f; WorstFlushMs = 0f; seenPrints = 0; MinCamClear = float.PositiveInfinity; seenRebuilds = H.Chunks.Rebuilds;
+            look = OnValley ? valley.GetComponentInChildren<SurvivalLook>() : null;
             SetReviewLight(reviewWanted);
-            if (OneScene) { var sp = valley.StartPoint; Place(sp, 0f); Ready = true; Debug.Log("MOVE bound for the one scene (no course)"); return; }
+            if (OneScene) { var sp = H.StartPoint; if (OnValley) Place(sp, 0f); Ready = true; Debug.Log("MOVE bound for the one scene (no course)"); return; }
             Spot(1);
             Ready = true;
             Debug.Log($"MOVE course stamped: hash {CourseHash:X8}; lanes z {MoveCourse.LaneZ0}..{MoveCourse.LaneZ1}, ramps from z {MoveCourse.RampZ0}, deep patch z {MoveCourse.PatchZ0}..{MoveCourse.PatchZ1}");
@@ -123,7 +141,7 @@ namespace GE.Survival.Move
 
         void Plug(MoveBody b, Walker w, MoverSpec spec, int id)
         {
-            b.Settings = settings; b.Spec = spec; b.Pack = Pack; b.Prints = Prints; b.Data = valley.Ground; b.Id = id; b.ResetStamina();
+            b.Settings = settings; b.Spec = spec; b.Pack = Pack; b.Prints = Prints; b.Data = Host.Ground; b.Id = id; b.ResetStamina();
             w.Rules = b; w.SinkInLooseSnow = Sink;
         }
 
@@ -142,7 +160,7 @@ namespace GE.Survival.Move
             go.AddComponent<CharacterController>();
             var w = go.AddComponent<Walker>();
             w.Settings = new WalkerSettings { walkSpeed = spec.walkSpeed, sprintSpeed = spec.sprintSpeed, height = spec.height, radius = spec.radius, slopeLimitDeg = 50f, stepOffset = Mathf.Min(0.4f, spec.height * 0.3f) };
-            w.ApplyBody(); w.Ground = valley.Ground;
+            w.ApplyBody(); w.Ground = Host.Ground;
             var shape = GameObject.CreatePrimitive(id >= 2 ? PrimitiveType.Cube : PrimitiveType.Capsule); shape.name = "Body";
             Destroy(shape.GetComponent<Collider>()); shape.transform.SetParent(go.transform, false);
             shape.transform.localPosition = new Vector3(0f, spec.height * 0.5f, 0f);
@@ -153,14 +171,19 @@ namespace GE.Survival.Move
             return w;
         }
 
+        // TERRAIN-1b: the window moved; the prints follow by themselves (SnowPrints), the pack's point lists move here. The player
+        // was moved by the host (Walker.ShiftBy); bodies the rig made (none in the one scene) would move on the host's WorldShifted.
+        void OnShifted(int di, int dj) { ShiftsTaken++; if (Pack != null && bound != null) Pack.Shift(di, dj, bound.Nx, bound.Nz); }
+        void OnDestroy() { if (bound != null) bound.Shifted -= OnShifted; }
+
         // ---------------- sinking (S0-MOVE-2) ----------------
         public bool Sink { get; private set; }
         // stand on firm support and sink into loose snow (on), or stand on the snow surface as S0-MOVE did (off); the checks flip it
         public void SetSink(bool on)
         {
-            Sink = on; valley.Chunks.SetCollideOnFirm(on);
-            WorstRebuildMs = 0f; seenRebuilds = valley.Chunks.Rebuilds; // a full switch is not a path rebuild; measure paths from here
-            foreach (var w in new[] { valley.Player, Tall ? Tall.Walker : null, Box ? Box.Walker : null, Sledge ? Sledge.Walker : null }) if (w) w.SinkInLooseSnow = on;
+            var H = Host; Sink = on; H.Chunks.SetCollideOnFirm(on);
+            WorstRebuildMs = 0f; seenRebuilds = H.Chunks.Rebuilds; // a full switch is not a path rebuild; measure paths from here
+            foreach (var w in new[] { H.Player, Tall ? Tall.Walker : null, Box ? Box.Walker : null, Sledge ? Sledge.Walker : null }) if (w) w.SinkInLooseSnow = on;
             Physics.SyncTransforms();
         }
 
@@ -181,7 +204,7 @@ namespace GE.Survival.Move
         }
         public void Place(Vector3 p, float yaw)
         {
-            valley.Player.Place(p, yaw); valley.Camera.ResetView(yaw); PlayerBody.ResetStamina();
+            Host.Player.Place(p, yaw); Host.Camera.ResetView(yaw); PlayerBody.ResetStamina();
         }
 
         void ReadKeys()

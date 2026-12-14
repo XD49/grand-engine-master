@@ -17,10 +17,13 @@ namespace GE.Survival.Terrain
     public sealed class TerrainOne : MonoBehaviour, IGroundHost
     {
         [SerializeField] TerrainSettings settings;
+        [SerializeField] bool forceWindow;    // TERRAIN-1b hand scene: the window whatever the shared settings say
+        [SerializeField] float bornSnowM;     // TERRAIN-1b hand scene: loose snow made with the land, m (0 = bare, step 1)
         [SerializeField] ValleySettings body; // the walker, camera, look and materials (shared with S0-CORE)
         public TerrainSettings Settings => settings;
 #if UNITY_EDITOR
         public void EditorSet(TerrainSettings t, ValleySettings v) { settings = t; body = v; }
+        public void EditorSet1b(bool window, float snowM) { forceWindow = window; bornSnowM = snowM; } // the TERRAIN-1b hand scene
 #endif
         public TerrainGen Gen { get; private set; }
         public GroundData Ground { get; private set; }
@@ -91,9 +94,9 @@ namespace GE.Survival.Terrain
             if (worldRoot) Destroy(worldRoot.gameObject);
             worldRoot = new GameObject("World").transform; worldRoot.SetParent(transform, false);
             float t0 = Time.realtimeSinceStartup;
-            Gen = new TerrainGen(Seed, settings.shape);
+            Gen = new TerrainGen(Seed, settings.shape) { BornSnowM = bornSnowM };
             Window?.Dispose();
-            if (settings.streamWindow)
+            if (settings.streamWindow || forceWindow)
             {
                 int page = Mathf.RoundToInt(settings.chunkSize / settings.cellSize);
                 Window = new GroundWindow(Gen, page, Mathf.Max(8, settings.windowChunks), settings.cellSize); Ground = Window.Data;
@@ -206,7 +209,9 @@ namespace GE.Survival.Terrain
             GUI.color = was;
             GUI.Label(new Rect(x0, y0 + size + 2f, size, 22f), $"map seed {Seed}: {MapMetres:0} m across, north up; red = start, yellow = walkable edge, lines every 10 / 50 m");
         }
-        public void SetFast(bool on) { Fast = on; Player.Settings = on ? walkFast : walk; }
+        public void SetFast(bool on) { Fast = on; Player.Settings = on ? walkFast : walk; Player.TestSpeedX = on ? 5f : 1f; }
+        LookSettings IGroundHost.Look => judge;
+        Material IGroundHost.GroundMaterial => body ? body.groundMaterial : null;
 
         // the judging light (step 1 is grey shape only): bright overcast, light grey ground, soft shadow, so slopes read.
         // 0 = with a far haze, 2 = no fog at all; 1 = the game's own dusk look and fog (the ground stays the judging grey)

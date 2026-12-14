@@ -26,6 +26,7 @@ namespace GE.Survival.Core
         public IWalkRules Rules; // optional (S0-MOVE); null = the plain walk below
         [Tooltip("S0-MOVE-2: stand on firm support (ground + packed snow) and sink into loose snow. Needs an IFirmGround and the chunks' CollideOnFirm. Off = as before (stand on the snow surface).")]
         public bool SinkInLooseSnow;
+        [System.NonSerialized] public float TestSpeedX = 1f; // TERRAIN-1b F4: a test-only speed multiplier the walk rules honour too (1 = off)
 
         [Header("Asked for (input)")]
         public Vector2 Move;   // x = right, y = forward, length <= 1

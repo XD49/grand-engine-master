@@ -98,7 +98,36 @@ namespace GE.Survival.Core
             Focus += new Vector3(-di * Data.Cell, 0f, -dj * Data.Cell);
         }
         const string PrintsKey = "prints.press", HiddenKey = "prints.hidden", LiftKey = "prints.lift";
+        // the pages that leave at one shift are exported one after another before the shift itself: the prints are sorted by page once
+        // (one pass over each set), not once per page
+        readonly Dictionary<long, (List<float> Pr, List<float> Hd, List<float> Lf)> outBuckets = new Dictionary<long, (List<float>, List<float>, List<float>)>();
+        (int Shift, int Frame, int P, int H, int L) bucketStamp = (-1, -1, -1, -1, -1); int bucketW;
+        (int, int, int, int, int) Stamp() => (ShiftsTaken, Time.frameCount, press.Count, hidden.Count, lift.Count);
+        static long PageKey(int pi, int pj) => ((long)pi << 32) | (uint)pj;
+        (List<float> Pr, List<float> Hd, List<float> Lf) Bucket(int i, int j)
+        {
+            long k = PageKey(i / bucketW, j / bucketW);
+            if (!outBuckets.TryGetValue(k, out var b)) { b = (new List<float>(), new List<float>(), new List<float>()); outBuckets[k] = b; }
+            return b;
+        }
+        void SortByPage(int pageW)
+        {
+            outBuckets.Clear(); bucketStamp = Stamp(); bucketW = Mathf.Max(1, pageW);
+            foreach (var kv in press) { int fi = Fi(kv.Key), fj = Fj(kv.Key), i = fi / Div, j = fj / Div; var b = Bucket(i, j); int pi = i / bucketW * bucketW * Div, pj = j / bucketW * bucketW * Div; b.Pr.Add(fi - pi); b.Pr.Add(fj - pj); b.Pr.Add(kv.Value); }
+            foreach (var n in hidden) { int i = n % Data.Nx, j = n / Data.Nx; var b = Bucket(i, j); b.Hd.Add(i % bucketW); b.Hd.Add(j % bucketW); }
+            foreach (var kv in lift) { int i = kv.Key % Data.Nx, j = kv.Key / Data.Nx; var b = Bucket(i, j); b.Lf.Add(i % bucketW); b.Lf.Add(j % bucketW); b.Lf.Add(kv.Value); }
+        }
         void OnPageOut(GroundData.Page p, int i0, int j0)
+        {
+            if (bucketStamp != Stamp() || bucketW != p.W || i0 % p.W != 0 || j0 % p.W != 0) { if (i0 % p.W != 0 || j0 % p.W != 0 || p.W != p.H) { OnPageOutSlow(p, i0, j0); return; } SortByPage(p.W); }
+            if (!outBuckets.TryGetValue(PageKey(i0 / p.W, j0 / p.W), out var bk)) return;
+            List<float> pr = bk.Pr.Count > 0 ? bk.Pr : null, hd = bk.Hd.Count > 0 ? bk.Hd : null, lf = bk.Lf.Count > 0 ? bk.Lf : null;
+            if (pr != null) p.Changed = true;
+            if (pr == null && hd == null && lf == null) return;
+            if (p.Extra == null) p.Extra = new Dictionary<string, float[]>();
+            if (pr != null) p.Extra[PrintsKey] = pr.ToArray(); if (hd != null) p.Extra[HiddenKey] = hd.ToArray(); if (lf != null) p.Extra[LiftKey] = lf.ToArray();
+        }
+        void OnPageOutSlow(GroundData.Page p, int i0, int j0)
         {
             int f0 = i0 * Div, g0 = j0 * Div, f1 = (i0 + p.W) * Div, g1 = (j0 + p.H) * Div;
             List<float> pr = null, hd = null, lf = null;

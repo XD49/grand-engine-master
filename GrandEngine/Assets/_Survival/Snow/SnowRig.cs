@@ -22,7 +22,11 @@ namespace GE.Survival.Snow
         public SurvivalValley Valley => valley;
         // TERRAIN-1b: the ground's owner; the scene's SurvivalValley unless UseHost gave another (TerrainOne)
         IGroundHost host;
-        public IGroundHost Host => host ?? (valley ? valley : null);
+        [SerializeField] MonoBehaviour hostRef; // a scene's host (TerrainOne), set by its scene maker
+#if UNITY_EDITOR
+        public void EditorSetHost(MonoBehaviour h, SnowTestSettings s) { hostRef = h; settings = s; }
+#endif
+        public IGroundHost Host => host ?? (hostRef as IGroundHost) ?? (valley ? valley : null);
         public void UseHost(IGroundHost h) { host = h; }
         // TERRAIN-1b: a rig added at run time (no scene maker): its settings and its ground's owner, before its Start
         public void Setup(SnowTestSettings s, IGroundHost h) { settings = s; host = h; }

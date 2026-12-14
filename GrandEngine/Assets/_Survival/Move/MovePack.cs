@@ -16,6 +16,8 @@ namespace GE.Survival.Move
         readonly HashSet<long> packed = new HashSet<long>(); // the points this pack has packed (for Fall and the HUD)
         readonly Dictionary<long, float> lastPass = new Dictionary<long, float>(); // (mover, point) -> time of its last pass
         public int Points => packed.Count;
+        public int PassLog => lastPass.Count;
+        float latest = float.NegativeInfinity;
         public double PressedVolume; // m of loose snow x cell area pressed so far (for the HUD/report)
 
         public MovePack(IPointGround ground) { Ground = ground; }
@@ -37,7 +39,7 @@ namespace GE.Survival.Move
                 if (dx * dx + dz * dz > r * r || !Ground.Contains(at.x, at.y)) continue;
                 long key = ((long)who << 48) ^ Key(i, j);
                 if (lastPass.TryGetValue(key, out float t) && now - t < s.passGap) continue;
-                lastPass[key] = now;
+                lastPass[key] = now; if (now > latest) latest = now;
                 if (PressPoint(s, i, j, shareMul)) pressed++;
             }
             return pressed;
@@ -68,5 +70,22 @@ namespace GE.Survival.Move
         }
 
         public void Clear() { packed.Clear(); lastPass.Clear(); PressedVolume = 0; }
+
+        // TERRAIN-1b: the ground window moved (di, dj) points; every point key moves with its land, points that left are forgotten
+        // (their packed snow is in the ground's page store; only this list of paths and the pass gaps are lost)
+        public void Shift(int di, int dj, int nx, int nz)
+        {
+            var np = new List<long>(packed.Count);
+            foreach (var k in packed) { int i = (int)(k >> 32) - di, j = (int)(k & 0xFFFFFFFF) - dj; if (i >= 0 && j >= 0 && i < nx && j < nz) np.Add(Key(i, j)); }
+            packed.Clear(); packed.UnionWith(np);
+            var nl = new List<KeyValuePair<long, float>>(lastPass.Count);
+            foreach (var kv in lastPass)
+            {
+                if (kv.Value < latest - 60f) continue; // long past any pass gap: forgotten (the log would grow with every step otherwise)
+                long who = kv.Key >> 48; int i = (int)((kv.Key >> 32) & 0xFFFF) - di, j = (int)(kv.Key & 0xFFFFFFFF) - dj;
+                if (i >= 0 && j >= 0 && i < nx && j < nz) nl.Add(new KeyValuePair<long, float>((who << 48) ^ Key(i, j), kv.Value));
+            }
+            lastPass.Clear(); foreach (var kv in nl) lastPass[kv.Key] = kv.Value;
+        }
     }
 }

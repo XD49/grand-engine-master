@@ -15,6 +15,8 @@ namespace GE.Survival.Core
         Walker Player { get; }
         FollowCamera Camera { get; }
         Vector3 StartPoint { get; }
+        LookSettings Look { get; }          // the look the ground is drawn in (the fine snow layers match it)
+        Material GroundMaterial { get; }
         event Action<Vector3> WorldShifted;
     }
 }

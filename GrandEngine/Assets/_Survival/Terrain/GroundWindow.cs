@@ -112,7 +112,7 @@ namespace GE.Survival.Terrain
             var key = WorldPage(i0, j0); asked.Remove(key);
             if (made.TryRemove(key, out var m)) PagesFromAhead++;
             else { m = Make(key.Item1, key.Item2); PagesMadeLate++; }
-            for (int j = 0; j < Page; j++) for (int i = 0; i < Page; i++) Data.SetGenerated(i0 + i, j0 + j, m.H[j * Page + i], 0f, m.K[j * Page + i]);
+            for (int j = 0; j < Page; j++) for (int i = 0; i < Page; i++) Data.SetGenerated(i0 + i, j0 + j, m.H[j * Page + i], gen.BornSnow(m.K[j * Page + i]), m.K[j * Page + i]);
         }
 
         // local point (i, j) -> world metres
@@ -137,7 +137,7 @@ namespace GE.Survival.Terrain
                     int k = (j + 1) * W + i + 1;
                     float gx = (hs[k + 1] - hs[k - 1]) / c2, gz = (hs[k + W] - hs[k - W]) / c2;
                     float deg = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg;
-                    d.SetGenerated(i0 + i, j0 + j, hs[k], 0f, gen.KindFor(deg));
+                    var kd = gen.KindFor(deg); d.SetGenerated(i0 + i, j0 + j, hs[k], gen.BornSnow(kd), kd);
                 }
             });
             LastGenerateMs = (Time.realtimeSinceStartup - t0) * 1000f;
@@ -149,8 +149,10 @@ namespace GE.Survival.Terrain
         {
             back = Vector3.zero;
             float pm = Page * cell;
-            int si = Mathf.Abs(player.x) > Trigger ? Mathf.RoundToInt(player.x / pm) : 0;
-            int sj = Mathf.Abs(player.z) > Trigger ? Mathf.RoundToInt(player.z / pm) : 0;
+            // past Trigger on either axis: re-centre on BOTH (the hysteresis: after any shift the player is within half a page of the
+            // centre both ways, so turning back at the line needs Trigger - half a page more before the next shift; no thrash)
+            if (Mathf.Abs(player.x) <= Trigger && Mathf.Abs(player.z) <= Trigger) return false;
+            int si = Mathf.RoundToInt(player.x / pm), sj = Mathf.RoundToInt(player.z / pm);
             if (si == 0 && sj == 0) return false;
             Shift(si * Page, sj * Page);
             back = new Vector3(-si * pm, 0f, -sj * pm);

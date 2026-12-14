@@ -70,7 +70,7 @@ namespace GE.Survival.Move
             WindNoRun = MoveRules.Blocked(WindNoRun, Headwind, wl.noRunHeadwindMs, wl.runBackHeadwindMs, true);
             LoadNoRun = MoveRules.Blocked(LoadNoRun, kg, wl.noRunKg, wl.runBackKg, false);
             bool wantsSprint = sprintAsked && Spec.canSprint && g.CanRun && !Exhausted && !Scramble && !WindNoRun && !LoadNoRun;
-            float top = (wantsSprint ? Spec.sprintSpeed : Spec.walkSpeed) * share * slopeSpeed * (Exhausted ? Settings.stamina.exhaustedSpeed : 1f);
+            float top = (wantsSprint ? Spec.sprintSpeed : Spec.walkSpeed) * share * slopeSpeed * (Exhausted ? Settings.stamina.exhaustedSpeed : 1f) * w.TestSpeedX;
             var target = wantDir * top;
             if (Refused) // no way up: keep only the part of the move across the slope
             {
@@ -95,7 +95,7 @@ namespace GE.Survival.Move
                 float accel = g.Ice ? gs.iceAccelTime : g.Deep ? gs.deepAccelTime : gs.accelTime;
                 bool stopping = target.sqrMagnitude < w.FlatVelocity.sqrMagnitude * 0.5f;
                 if (g.Ice && stopping) accel = gs.iceStopTime;
-                rate = Mathf.Max(Spec.walkSpeed, Spec.sprintSpeed) / Mathf.Max(0.02f, accel);
+                rate = Mathf.Max(Spec.walkSpeed, Spec.sprintSpeed) * w.TestSpeedX / Mathf.Max(0.02f, accel);
             }
             st.Target = target; st.Rate = rate; st.Sprinting = wantsSprint && wantDir.sqrMagnitude > 0.01f;
             if (g.Ice) st.TurnDeg = gs.iceTurnDeg;

@@ -6,6 +6,7 @@
         "GE.Survival.World",
         "GE.Survival.Terrain",
         "GE.Survival.Snow",
+        "GE.Survival.Move",
         "Unity.InputSystem",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Core.Runtime"

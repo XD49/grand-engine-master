@@ -200,6 +200,9 @@ namespace GE.Survival.Terrain
             float gx = (Height(x + step, z) - Height(x - step, z)) / (2f * step), gz = (Height(x, z + step) - Height(x, z - step)) / (2f * step);
             return Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg;
         }
+        // TERRAIN-1b test layer: loose snow made with the land (0 = the bare grey shape of step 1); none on rock faces
+        public float BornSnowM;
+        public float BornSnow(GroundKind k) => k == GroundKind.Rock ? 0f : BornSnowM;
         public GroundKind KindFor(float slopeDeg) => slopeDeg >= Shape.rockFromDeg ? GroundKind.Rock : slopeDeg >= Shape.rubbleFromDeg ? GroundKind.Rubble : GroundKind.FrozenSoil;
 
         // ---- the patch held in one grid (TERRAIN-1: one 0.5 m grid for the 1 km patch; data streaming comes at ~1.5-2 km) ----
@@ -223,7 +226,7 @@ namespace GE.Survival.Terrain
                     int il = i > 0 ? i - 1 : i, ir = i < n - 1 ? i + 1 : i, jb = j > 0 ? j - 1 : j, jf = j < n - 1 ? j + 1 : j;
                     float gx = (hs[j * n + ir] - hs[j * n + il]) / ((ir - il) * cell), gz = (hs[jf * n + i] - hs[jb * n + i]) / ((jf - jb) * cell);
                     float deg = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg;
-                    d.SetGenerated(i, j, hs[j * n + i], 0f, KindFor(deg));
+                    var kd = KindFor(deg); d.SetGenerated(i, j, hs[j * n + i], BornSnow(kd), kd);
                 }
             });
             return d;
