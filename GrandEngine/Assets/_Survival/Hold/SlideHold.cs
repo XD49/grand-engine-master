@@ -18,6 +18,7 @@ namespace GE.Survival.Hold
     {
         readonly HoldSettings s;
         public SlideHold(HoldSettings settings) { s = settings; }
+        public void Shift(Vector3 d) { grip += d; far += d; PointAt += d; } // TERRAIN-1b: the world moved by d
         public string Name => "B: slide hold (rules, no physics while held)";
         public HoldPiece Piece { get; private set; }
         public float LiftKg { get; private set; }

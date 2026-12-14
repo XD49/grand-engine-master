@@ -412,6 +412,18 @@ namespace GE.Survival.Hold
         }
         void Unpin() { if (PhysicsMover != null && PhysicsMover.Pin) { Destroy(PhysicsMover.Pin); PhysicsMover.Pin = null; } }
         Rigidbody handBody;
+        // TERRAIN-1b: the world's zero point moved by d: the pieces (bodies and poses), the hands, the ghost, the glides and the rest
+        // rule's records move with it, so nothing held or lying jumps
+        public void Shift(Vector3 d)
+        {
+            foreach (var p in Pieces) { if (!p) continue; p.transform.position += d; if (p.Body) p.Body.position += d; p.StillAt += d; }
+            if (handBody) { handBody.transform.position += d; handBody.position += d; }
+            if (shield) { shield.transform.position += d; shield.position += d; }
+            lastHand += d; Hand += d; PointAt += d; CrossPt += d; TossLand += d; ghostPos += d;
+            if (gliding.Count > 0) { var ks = new List<HoldPiece>(gliding.Keys); foreach (var k in ks) { var g = gliding[k]; g.from += d; g.to += d; gliding[k] = g; } }
+            if (movers != null) foreach (var m in movers) { if (m is SlideHold sh) sh.Shift(d); else if (m is RigidCarryStub st) st.Shift(d); }
+            rest?.Shift(d);
+        }
         public void LetGo()
         {
             var p = Mover.Piece; if (!p) return; Unpin();

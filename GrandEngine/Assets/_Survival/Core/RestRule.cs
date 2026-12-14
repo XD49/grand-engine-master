@@ -74,6 +74,13 @@ namespace GE.Survival.Core
         public void Unhook() { if (data != null) { data.CellChanged -= OnCell; data.RegionChanged -= OnRegion; } data = null; }
         void OnCell(int i, int j) { var d = data; if (d == null || d.InRegionMark) return; MarkBox(d.Origin.x + (i - 1) * d.Cell, d.Origin.y + (j - 1) * d.Cell, d.Origin.x + (i + 1) * d.Cell, d.Origin.y + (j + 1) * d.Cell); }
         void OnRegion(int i0, int j0, int i1, int j1) { var d = data; if (d == null) return; MarkBox(d.Origin.x + (i0 - 1) * d.Cell, d.Origin.y + (j0 - 1) * d.Cell, d.Origin.x + (i1 + 1) * d.Cell, d.Origin.y + (j1 + 1) * d.Cell); }
+        // TERRAIN-1b: the world's zero point moved by d: what each watched piece was at, and the box still to check, move with it
+        // (the rest gaps are heights above the floor: they stay)
+        public void Shift(Vector3 d)
+        {
+            if (watching.Count > 0) { var ks = new List<T>(watching.Keys); foreach (var k in ks) { var w = watching[k]; watching[k] = (w.a + d, w.b + d); } }
+            if (boxDirty) { bx0 += d.x; bx1 += d.x; bz0 += d.z; bz1 += d.z; }
+        }
         // a world xz box whose ground changed (checked at the next step)
         public void MarkBox(float x0, float z0, float x1, float z1)
         {

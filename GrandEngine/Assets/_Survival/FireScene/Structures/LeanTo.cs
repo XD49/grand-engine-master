@@ -67,6 +67,8 @@ namespace GE.Survival.FireScene.Build
 
         // origin: the middle of the opening on the ground; yaw: the way the back faces (deg); ground(x, z): the ground's height
         public LeanTo(Vector3 origin, float yawDeg, System.Func<float, float, float> ground) { Layout(origin, yawDeg, ground); }
+        // TERRAIN-1b: the world moved by d
+        public void Shift(Vector3 d) { Origin += d; foreach (var s in Slots) { s.A += d; s.B += d; } }
 
         public void Layout(Vector3 origin, float yawDeg, System.Func<float, float, float> ground)
         {

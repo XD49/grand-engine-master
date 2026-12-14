@@ -25,6 +25,7 @@ namespace GE.Survival.FireScene
 
         public Deadfall(DeadfallSettings settings, WoodFireRig rig, GE.Survival.Core.GroundData ground, int seed) { s = settings; this.rig = rig; g = ground; this.seed = seed; }
 
+        public void Shift(Vector3 d) { foreach (var t in Trees) t.At += d; } // TERRAIN-1b: the world moved by d
         public Tree Add(WoodAxe.Standing stand, bool snag)
         {
             var t = new Tree { Stand = stand, At = stand.At, Snag = snag, Index = Trees.Count, Radius = snag ? s.snagRadius : s.standRadius, Cap = snag ? s.snagPieces : s.standPieces };

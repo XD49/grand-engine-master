@@ -100,7 +100,7 @@ namespace GE.Survival.FireScene
             MakeHud(); MakeHold(); // FIRE2-HOLD: the hold bench's hands, hosted (WoodFireHold)
             if (!GetComponent<WoodAxe>()) gameObject.AddComponent<WoodAxe>(); // CUT-1: the axe (tool 5) and the standing trees
         }
-        void OnDestroy() { if (woodMat) Destroy(woodMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; draw?.Dispose(); draw = null; }
+        void OnDestroy() { UnhookShift(); if (woodMat) Destroy(woodMat); dry?.Destroy(); bodies?.Dispose(false); bodies = null; draw?.Dispose(); draw = null; }
 
         // ---------------- the start ----------------
         public void Setup()
@@ -189,6 +189,7 @@ namespace GE.Survival.FireScene
         void Update()
         {
             if (!one || !one.Ready || one.Clock == null) return;
+            HookShift(); // TERRAIN-1b: follow the host's window
             if (bound != one.Valley.Ground) Setup();
             if (!helpSet && Snow.HelpReady) { helpSet = true; ApplyHelp(); }
             if (one.Valley.Camera) one.Valley.Camera.LookDownMin = view.lookDownDeg;
