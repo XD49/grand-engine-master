@@ -57,3 +57,13 @@ Lead's sheet sent, NOT judged yet: reports/design/machine-species/species_sheet_
 - Working pattern that suits him: he can open the .blend on the laptop and shape it himself; reach the laptop via SendMessage "Playtester (PC1)", which has no art checkout (Unity clone only).
 
 - Correction (15 Dec ~13:30): "It is the right save. The body didn't connect with the arm yet. Connect them yourself with mechanic design or detail that fits. Follow the proportion loosely, make sure it is realistic." So his proportion is a guide; Art designs the shoulder and other joints so it could be built and could walk, and lists every departure. Lead over-read "use my proportion" as a lock.
+
+## Verdict on the first detail pass, stoker_look_v06 (Tue 15 Dec ~15:00)
+- Size: scale the whole mob up so one core fits both mob and backpack; height must NOT exceed the player's waist (~1.0 m); enlarge the core a bit too if still not enough.
+- Art adjusts the body model: ridges, joint detail; arms properly connected.
+- Vent: YES.
+- Grille stays DOME shaped. Grille pattern not picked yet.
+- "I expect more mechanical detail from the body, not just rivet texture. Detailed realistic robot design, but still low poly, as low as our main character."
+- Hands, legs, feet need more detail.
+- He asked how the core works (do they open the grille and put firewood in?). Lead's proposal (not decided): core = hinged drum (grille + fan + ember basket), swings open like a stove door to feed the firebox behind; lifted off its hinge pins it is the part the player carries. Art briefed MOB-LOOK-6.
+- Lesson: for him "detail" means mechanical design (how it works, how parts join), not surface texture.
