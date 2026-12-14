@@ -33,3 +33,9 @@ Lead's opinion given the same turn (mine, not approved): agree on no hunger; foo
 - Idea: a spinning DEVICE on the back that heats us, maybe the first unlock (not owned at the first stage). Asked the Lead to explore. Not decided.
 - Lead's idea offered (mine, not approved): the device stores heat at a fire and spends it while exploring (a tether like Subnautica oxygen); upgrades = bigger ring = go farther.
 - BACK-2 briefed to Art: warmth-only round heater device (4 designs), pre-unlock and broken states, life off the back (3 options).
+
+## Director agreed 12-14 late: "I agree with everything you said about the heat bar and life bar"
+- Back = warmth only, as a round heater device bolted to the pack (no floating hoop, no needle).
+- Life = thin on-screen bar that fades out when full.
+- Device as the first unlock; start with a broken glow-only one, repair gives the amount.
+- Heat-store tether (charge at a fire, spend while exploring, bigger ring = farther): he agreed with the idea as said; I told him it changes the cold rules and needs its own talk with numbers before any build. Treat as direction, not a build order.
