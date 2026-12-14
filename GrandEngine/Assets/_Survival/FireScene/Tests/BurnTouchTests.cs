@@ -46,13 +46,23 @@ namespace GE.Survival.FireScene.Tests
             Object.DestroyImmediate(st);
         }
 
-        [Test] public void EmbersAndHotSticksUnderTheFeetNeverBurn()
+        [Test] public void EmbersAndHotSticksUnderTheFeetBurnALittle()
         {
             var st = St(); var w = DirectorsFire();
-            var onStick = Vector3.Lerp(w[6].A, w[6].B, 0.85f); // the end out by him (its middle lies within 0.3 m of a flaming log: a touch) Assert.AreEqual("stick", w[6].Kind); onStick.y = 0f; // standing right on the hot (ember) stick near him
+            // standing right on the hot (ember) stick near him, at the end out by him (its middle lies within 0.3 m of a flaming log: a touch)
+            Assert.AreEqual("stick", w[6].Kind);
+            var onStick = Vector3.Lerp(w[6].A, w[6].B, 0.85f); onStick.y = 0f;
             bool touch = NightHealth.FlameAtFeet(w, onStick, st.fireBurnTouchM, st.fireBurnNearM, out float kw);
-            Debug.Log($"BURN2 on an ember stick: touch {touch}, {kw:0.0} kW -> {NightHealth.Rate(st, touch, kw):0.0}/s");
-            Assert.IsFalse(touch); Assert.AreEqual(0f, NightHealth.Rate(st, touch, kw), 1e-5f);
+            bool ember = NightHealth.EmberAtFeet(w, onStick, st.fireBurnTouchM);
+            Debug.Log($"BURN2 on an ember stick: flame touch {touch}, {kw:0.0} kW, ember touch {ember} -> {NightHealth.Rate(st, touch, kw, ember):0.0}/s");
+            // EMBER-BURN (director 12-14, "ember hurt a little"): no flame, but the embers burn at the small rate (start 1/s)
+            Assert.IsFalse(touch); Assert.IsTrue(ember); Assert.AreEqual(st.emberBurnHpPerS, NightHealth.Rate(st, touch, kw, ember), 1e-5f);
+            Assert.AreEqual(1f, st.emberBurnHpPerS, 1e-5f, "the Lead's start value");
+            // 1 m away from that ember stick (out past its end, away from the fire): nothing
+            var dir = new Vector3(w[6].B.x - w[6].A.x, 0f, w[6].B.z - w[6].A.z).normalized; var away = new Vector3(w[6].B.x, 0f, w[6].B.z) + dir * 1f;
+            bool emberFar = NightHealth.EmberAtFeet(w, away, st.fireBurnTouchM), flameFar = NightHealth.FlameAtFeet(w, away, st.fireBurnTouchM, st.fireBurnNearM, out float kwFar);
+            Debug.Log($"BURN2 1 m past the ember stick's end: ember touch {emberFar}, flame touch {flameFar} -> {NightHealth.Rate(st, flameFar, kwFar, emberFar):0.0}/s");
+            Assert.IsFalse(emberFar); Assert.AreEqual(0f, NightHealth.Rate(st, flameFar, kwFar, emberFar), 1e-5f);
             Object.DestroyImmediate(st);
         }
 

@@ -16,6 +16,7 @@ namespace GE.Survival.FireScene
         public bool InFire { get; private set; }
         public float UnderKw { get; private set; }
         public float BurnPerS { get; private set; }
+        public bool OnEmbers { get; private set; }
 
         void Start()
         {
@@ -31,7 +32,8 @@ namespace GE.Survival.FireScene
             var at = one.Valley.Player.transform.position; var feet = new Vector2(at.x, at.z);
             var st = ns.settings;
             InFire = FlameAtFeet(rig.W.Pieces, at, st.fireBurnTouchM, st.fireBurnNearM, out float kw); UnderKw = kw;
-            BurnPerS = Rate(st, InFire, UnderKw);
+            OnEmbers = EmberAtFeet(rig.W.Pieces, at, st.fireBurnTouchM);
+            BurnPerS = Rate(st, InFire, UnderKw, OnEmbers);
             if (BurnPerS > 0f && !body.Dying && !body.Hold)
             {
                 body.Health = Mathf.Max(0f, body.Health - BurnPerS * Time.deltaTime);
@@ -61,6 +63,26 @@ namespace GE.Survival.FireScene
             }
             return touch;
         }
+        // EMBER-BURN (director 12-14, "ember hurt a little"): do the feet touch an ember segment (the flame's touch test, embers only)?
+        public static bool EmberAtFeet(System.Collections.Generic.IList<WoodPiece> pieces, Vector3 feet, float touchM)
+        {
+            var f = new Vector2(feet.x, feet.z);
+            foreach (var p in pieces)
+            {
+                if (p.Held || !p.AnyHot) continue;
+                for (int i = 0; i < p.S.Length; i++)
+                {
+                    if (p.S[i].S != SegState.Ember) continue;
+                    WoodFire.SegEnds(p, i, out var a, out var b);
+                    var a2 = new Vector2(a.x, a.z); var ab = new Vector2(b.x, b.z) - a2; float t = ab.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector2.Dot(f - a2, ab) / ab.sqrMagnitude) : 0f;
+                    float y = Mathf.Lerp(a.y, b.y, t); if (Mathf.Abs(y - feet.y) > 1.2f) continue;
+                    if (Vector2.Distance(f, a2 + ab * t) - p.R <= touchM) return true;
+                }
+            }
+            return false;
+        }
+        // the burn: the flames' line, or the small ember burn when the feet touch embers, whichever is more
+        public static float Rate(NightSettings st, bool touch, float kw, bool onEmbers) => Mathf.Max(Rate(st, touch, kw), onEmbers ? st.emberBurnHpPerS : 0f);
         public static float Rate(NightSettings st, bool touch, float kw)
         {
             float lo = st.fireBurnMinKw, hi = Mathf.Max(lo + 0.01f, st.fireBurnFullKw);
