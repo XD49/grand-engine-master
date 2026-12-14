@@ -364,3 +364,14 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Owed to the director: date for the first walk (told him: aim Tue 15 Dec evening, unsure); before step 4 the question "colder with height vs real cold pooling in the bowl"; trunk push command when he accepts a Night1 build; when is he next free.
 - Idea parked: no-snow biomes (hot-spring ground), see terrain-direction-12-14.
 - Director's time this week (told 14 Dec, Lead reads "tomorrow" as Mon 14): Mon = works from home, small tests in the day, Mon NIGHT free (the one long session). Tue-Fri 15-18 Dec = one short morning look + nights. Coder 4 told: walkable terrain shape on PC1 by Mon 18:00; builds ready before 08:00 and 19:00 each day.
+
+## State Mon 14 Dec ~17:30 (newest, after a compaction)
+- TWO builds wait for the director on PC1 (he has played neither; asked which first, no answer):
+  1. Terrain: `survival/terrain1b` **ebd5b952**, scene Survival_Terrain1b, open + READY on PC1 (home basin, one cliff face, broken steps). Keys F1 fog, F2 high view, F3 map, F4 fast walk, F5 new land, Home.
+  2. Night + stamina: `survival/night1-stam` **5f81a372** (off night1 676a2546), scene Survival_Night1. gate1 + hands PASS on that sha; Lead looked at stills. PC1 told to fetch and hold (not confirmed read). Details in [[exploration-and-cold-pillars]] (STAM-1 block).
+- Coder 4 (local_e2f477c5) now: TERRAIN-1b step 3 = wood, hold/drag, fire on the moving window. Lead said YES to plan A (OneRig.Valley -> IGroundHost, FixedValley for 10 sites) with conditions: Part A own commit + full Night1 chain green first; do not touch 5f81a372; frozen fire + empty catch-up hook is interim. ~1.5 days; mid-point note owed when Part A is green. Design: side-session-notes/.../coder4-TERRAIN-1b-step3-design.md.
+- Art Director (local_860ddac3): Body B v02 done (main 8d9251d6), idle; next = character redesign talk on the director's word only.
+- Approved today: life bar v05 (not in game); Body B no-pack as stand-in; start = own landform (home basin, irregular rim); two layers landform + biome understood; terrain shape drives biome (direction).
+- WAITING ON THE DIRECTOR: (a) which build first; (b) seed rule: Lead proposes random with guarantees (home basin, one way out on foot, two landform types at the basin, first-hours needs within reach); he leans Minecraft-random; (c) cold starting numbers sheet (must be corrected first: game already cools 0.25 C per metre, not 1 C per 10 m); (d) mask: wrapped face at start + real mask as upgrade?; older: rotor brightness, home camp while away, Night1 verdict, weak start fire.
+- Not merged: night1-stam and terrain1b stay apart until the Lead's word. Trunk still addc3854 (director pushes).
+- Rhythm: builds ready before 08:00 and 19:00 Tue-Fri; Mon night is his long session.
