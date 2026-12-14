@@ -68,3 +68,11 @@ Lead's sheet sent, NOT judged yet: reports/design/machine-species/species_sheet_
 - He asked how the core works (do they open the grille and put firewood in?). Lead's proposal (not decided): core = hinged drum (grille + fan + ember basket), swings open like a stove door to feed the firebox behind; lifted off its hinge pins it is the part the player carries. Art briefed MOB-LOOK-6.
 - Lesson: for him "detail" means mechanical design (how it works, how parts join), not surface texture.
 - Movement (15 Dec ~16:00, AGREED): the fire maker moves by procedural animation (feet step to real ground spots, joints solved, body reacts; prints = real foot positions), plus a few hand-made poses for special actions (pick up stick, feed core, sit). Art builds the model for it: rigid named parts, origins on pivots, one axis per joint, joint table with limits and lengths, proof poses. Far away = numbers only.
+
+## MOB-LOOK-6 result, stoker_look_v08 (Tue 15 Dec ~17:00, sent to the director, NOT judged yet)
+- Art commit 9b47d4a9; board ArtSource/Board/Mob/stoker_look_v08.html; model ArtSource/Characters/Stoker/G/stoker_G_v08_mech.blend (his v01 untouched). v07 = in-between pass 5b (3e739afc).
+- 0.97 m (his model x1.25); ONE 22 cm core drum for mob and pack, no adapter; pack bay must become 22 cm (was 28). 7,440 tris vs player Body B 7,452.
+- Core mechanic drawn as Lead's proposal: dome drum on a side hinge, swings open, sticks into the ember basket, lifts off the pin with a carry handle. Grilles L (ring + spokes on dome) and M (beehive rings).
+- Open with the director: core mechanic yes/no, grille L or M, feet (17 kPa on one foot, still sinks), live fire riding on the player's back (no rules yet).
+- Lead's view given: big step, reads as a machine; cons: three-toe feet look like flippers (comic risk), back is cluttered with small tabs, shoulder still a blob, rivets not baked.
+- Still queued with Art: build for the procedural walk (rigid named parts, pivots, joint table, proof poses).

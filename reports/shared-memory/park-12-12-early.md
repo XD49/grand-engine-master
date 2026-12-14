@@ -398,3 +398,11 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 4 order (Lead's call, confirmed): 1b (about Thu 17) -> BIOME-1 shape+water+spawn, live table, F3 (first walk about Tue 22 Dec; forest still stand-ins) -> PHYS-BENCH-1 + fire-cost prototype (2.5 d, see [[physics-limits-benchmark]]) -> PUSH-1 (+ ice case) -> trees in patches -> other first-set things -> land-shape rework.
 - Art: MOB-LOOK-2 running (three looks via Tripo models, three scenes each), board to ArtSource/Board/Mob/stoker_look_v02/; Lead checks first.
 - Nothing open with the director on the fire step (he agreed: touched pieces stay fast).
+
+## State Tue 15 Dec ~17:00 (after a compaction)
+- Fire maker look: rounds v02-v08 done today; the director shaped his own proportion in Blender on the laptop (stoker_G_director_v01.blend); latest = stoker_look_v08 (waist-high mechanical pass), sent, waiting on his verdict. Details in [[machine-ecology-idea-12-15]].
+- Agreed today: fire step rule ([[physics-limits-benchmark]]); stranger-only scope (species_sheet_v03); procedural walk for the fire maker; no mob code before his valley walk (~22 Dec, Lead's position).
+- Art (local_860ddac3...) has one queued job: procedural-walk model prep. Its status.json line is left uncommitted each time; Lead commits it.
+- Coder 4 (local_e2f477c5...): step 1b, chasing a thaw fire bug (camp fire returns at 12 kW then drops to 5.4 kW) and 3 slow frames; result and firm walk date NOT yet relayed to the director.
+- Laptop: SendMessage to "Playtester (PC1)" (no art checkout; his Blender copy at D:\Game Dev\Stoker\... outside git). The home "Coder / Playtester" session is NOT the laptop.
+- Mailbox watcher runs as shell bedh9l7zn; check before starting another.
