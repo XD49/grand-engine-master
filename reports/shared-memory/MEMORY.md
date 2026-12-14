@@ -155,3 +155,4 @@
 - [Beat rule + terrain v2](beat-rule-and-terrain-v2-12-14.md) — 12-14: beat = spacing rule for generation, big-tree patches all round, spawn by a pond, realistic ranges + flat tundra, no constant climb
 - [Machine ecology idea](machine-ecology-idea-12-15.md) — 12-15 not locked: machine species each survive winter by their own heat source; real mob tracks in snow; v02 valley map liked, first ten things agreed
 - [Physics limits benchmark](physics-limits-benchmark.md) — 12-15: director wants measured limits for sticks, logs, rocks before more physics design; PHYS-BENCH-1 with Coder 4
+- [Backpack small and steady](backpack-small-and-steady.md) — 12-15: pack must not block the play view or swing hard with the running torso; judge from the game camera
