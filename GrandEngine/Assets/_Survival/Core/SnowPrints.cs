@@ -21,6 +21,7 @@ namespace GE.Survival.Core
         public int TileCells = 2;              // ground cells per side of one fine mesh tile (S0-MOVE-4: 1 m, was 4 m)
         [Tooltip("S0-MOVE-4: the most the fine mesh may spend rebuilding in one frame, ms; the rest waits for the next frames, nearest the focus first")]
         public float BudgetMs = 3f;
+        public float NearAllM = 40f;           // GAP-1: tiles this near the focus are built in the frame they changed (no budget)
         public Vector3 Focus;                  // the tiles nearest this rebuild first (the rig sets the camera)
         public int Waiting => dirty.Count;     // tiles still to rebuild
         public float LastFlushMs { get; private set; } // the whole of the last frame's (budgeted) flush
@@ -378,10 +379,14 @@ namespace GE.Survival.Core
                 float span = TileCells * Data.Cell;
                 order.Sort((a, b) => TileDist(a, span).CompareTo(TileDist(b, span)));
             }
+            // GAP-1: the tiles within NearAllM of the focus are built this frame whatever the budget (their ground chunks are redrawn
+            // this frame too: GroundChunks.NearAllM), so a trodden point is never dropped without its fine mesh over it
+            float span2 = TileCells * Data.Cell, nearSq = NearAllM * NearAllM;
             foreach (var t in order)
             {
+                bool near = TileDist(t, span2) <= nearSq;
+                if (!near && sw.Elapsed.TotalMilliseconds >= BudgetMs) break;
                 BuildOne(t); dirty.Remove(t);
-                if (sw.Elapsed.TotalMilliseconds >= BudgetMs) break;
             }
             LastFlushMs = (float)sw.Elapsed.TotalMilliseconds;
         }
