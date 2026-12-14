@@ -135,7 +135,7 @@ def snow_at(x, y):
     return float(H[int(round(j)), int(round(i))])
 CLR = {"open_min_gap_m": round(min(p.z - snow_at(p.x, p.y) for p in DRUM_OPEN), 3), "shut_min_gap_m": round(min(p.z - snow_at(p.x, p.y) for p in DRUM_SHUT), 3)}
 print("CLEAR", CLR)
-TO = OB["torso"]; tm_ = TO.data; fbi = [i for i, m in enumerate(tm_.materials) if m and m.name.startswith("m6firebox")][0]
+TO = OB["torso"]; tm_ = TO.data; fbi = [i for i, m in enumerate(tm_.materials) if m and "m6firebox" in m.name][0]
 C0_ = sum(DRUM_SHUT, Vector()) / len(DRUM_SHUT); RD = 0.92 * max((Vector((p.x, p.y)) - Vector((C0_.x, C0_.y))).length for p in DRUM_SHUT)
 SEAT = [p.index for p in tm_.polygons if (lambda w: (Vector((w.x, w.y)) - Vector((C0_.x, C0_.y))).length < RD and w.z > C0_.z - 0.08)(TO.matrix_world @ p.center)]
 SEAT_OLD = {i: tm_.polygons[i].material_index for i in SEAT}
