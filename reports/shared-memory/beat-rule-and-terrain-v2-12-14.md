@@ -25,3 +25,9 @@ Director, Mon 14 Dec 2026 ~23:45, rejecting the Lead's starter sketch v01 as "to
 ## v03 map verdict (Tue 15 Dec ~03:40)
 - "I like the map now." Pond is NOT too big: "too small even, for the lowest point of the valley". More ponds/waterfalls elsewhere: maybe, add later. "Lets try implement one first" = build this valley (v03 rules, first set of ten) in the game.
 - Lead: briefed Coder 4 as BIOME-1, estimate first, placed after step 1b (fixed positions), merged with step 2 (camp on the land). Pond start size raised to about 120 m long (Lead's value). Stand-in shapes until Art has models.
+
+## BIOME-1 APPROVED (Tue 15 Dec ~04:30)
+- Director: "I approve the plan" = Coder 4's BIOME-1 (after step 1b): shape+water with spawn by the pond (replaces step 2) 3-4 d, trees in patches 3-4 d, other first-set things 2-3 d, gates 1 d; land-shape rework (ranges + flat ways) 3-4 d after it. Trees become data per page, real only near the player.
+- His worry: he does not want to play the finished thing and find he dislikes the beat/feel; wants to be able to adjust the procedural part and the beat afterwards. Lead's answer: every rule number a live setting, F5 new seed, F3 map shows sub-biomes; first walk after the shape+water block, not at the end.
+- Open water: "new water mechanic.. have it open first and we develop it there". Lead reads this as: no wall, the player can walk in; the water mechanic is designed later on that spot.
+- Wind: he asks whether the valley's wind can be computed from the terrain. Lead: yes, real: cold air drains down-valley (katabatic), wind channels along the valley axis, ridges exposed, lee sides sheltered. Briefed: prevailing wind = down the valley line from the coarse map, not a random bearing.
