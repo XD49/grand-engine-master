@@ -60,3 +60,7 @@ Lead's opinion given the same turn (mine, not approved): agree on no hunger; foo
 - Rule: life and cold both left-anchored, longer = more; cold measured on the full bar, hurts only at 100 %; a wound = red shrinks with no frost.
 - Heater on the back approved earlier the same night: rotor + 12 fading coil segments (sheet back_heater_v04). Rotor brightness still open (Lead dimmed it; best judged in motion).
 - Not built in the game yet. Owed: Lead's numbers sheet for the three layers (heater charge -> cold -> life) for his yes.
+
+## Also 12-14 late night
+- Director: the backpack on the mock-up body always distracts him; wants a base body WITHOUT the backpack (not final look, just accurate to the base model). BODY-B briefed to Art; pack kept as an attachable piece.
+- Director: remove the hand-holding-flashlight IK in Night1 for now. Queued to Coder 4 (setting, default off).
