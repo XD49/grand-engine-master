@@ -67,3 +67,4 @@ Lead's sheet sent, NOT judged yet: reports/design/machine-species/species_sheet_
 - Hands, legs, feet need more detail.
 - He asked how the core works (do they open the grille and put firewood in?). Lead's proposal (not decided): core = hinged drum (grille + fan + ember basket), swings open like a stove door to feed the firebox behind; lifted off its hinge pins it is the part the player carries. Art briefed MOB-LOOK-6.
 - Lesson: for him "detail" means mechanical design (how it works, how parts join), not surface texture.
+- Movement (15 Dec ~16:00, AGREED): the fire maker moves by procedural animation (feet step to real ground spots, joints solved, body reacts; prints = real foot positions), plus a few hand-made poses for special actions (pick up stick, feed core, sit). Art builds the model for it: rigid named parts, origins on pivots, one axis per joint, joint table with limits and lengths, proof poses. Far away = numbers only.
