@@ -4,8 +4,11 @@ using UnityEngine;
 
 namespace GE.Survival.FireScene
 {
-    // NIGHT1-FIX-2 (4), the director 12-13: health shows as a plain bar on screen; standing in a fire burns. While the feet are
-    // inside a burning group's footprint (its radius, flat), health falls at NightSettings.fireBurnHpPerS (live).
+    // NIGHT1-FIX-2 (4), the director 12-13: health shows as a plain bar on screen; standing in a fire burns.
+    // BURN-2 (director 12-14, "it make me burn even if im standing right there"): the feet burn only when they stand within
+    // fireBurnTouchM of a FLAMING segment's surface (each segment a capsule along its piece, flat); embers, hot and cold wood never
+    // burn, and the fire's circle (its group radius, which a long pole or a stick end stretches) no longer counts. The rate follows
+    // the kW of the flaming segments within fireBurnNearM of the feet (the line fireBurnMinKw .. fireBurnFullKw).
     public sealed class NightHealth : MonoBehaviour
     {
         NightScene ns; ColdBody body; WoodFireRig rig; OneRig one; Texture2D white; LifeBar lifeBar;
@@ -26,14 +29,9 @@ namespace GE.Survival.FireScene
             if (body && one && one.Move && one.Move.PlayerBody) one.Move.PlayerBody.Warmth = body.Warmth;
             InFire = false; UnderKw = 0f; BurnPerS = 0f; if (!ns || !ns.settings || !body || !rig || rig.W == null || !one || !one.Valley.Player) return;
             var at = one.Valley.Player.transform.position; var feet = new Vector2(at.x, at.z);
-            foreach (var g in rig.W.Groups)
-            {
-                if (g.Held || g.Kw <= 0f || Mathf.Abs(g.At.y - at.y) > 1.2f) continue;
-                if (Vector2.Distance(feet, new Vector2(g.At.x, g.At.z)) <= Mathf.Max(0.15f, g.Radius)) { InFire = true; UnderKw = Mathf.Max(UnderKw, g.Kw); }
-            }
-            // BURN-KW (director 12-14): the fire under the feet (the hottest one there, not the camp's total) burns by its kW
-            var st = ns.settings; float lo = st.fireBurnMinKw, hi = Mathf.Max(lo + 0.01f, st.fireBurnFullKw);
-            BurnPerS = InFire && UnderKw > lo ? st.fireBurnHpPerS * Mathf.Clamp01((UnderKw - lo) / (hi - lo)) : 0f;
+            var st = ns.settings;
+            InFire = FlameAtFeet(rig.W.Pieces, at, st.fireBurnTouchM, st.fireBurnNearM, out float kw); UnderKw = kw;
+            BurnPerS = Rate(st, InFire, UnderKw);
             if (BurnPerS > 0f && !body.Dying && !body.Hold)
             {
                 body.Health = Mathf.Max(0f, body.Health - BurnPerS * Time.deltaTime);
@@ -41,6 +39,32 @@ namespace GE.Survival.FireScene
                 // must not lift it off 0 before the body checks)
                 if (body.Health <= 0f) body.Kill("you burned");
             }
+        }
+
+        // BURN-2: do the feet stand in a flame? kwNear = the kW of the flaming segments within nearM of the feet (flat, within 1.2 m up or down)
+        public static bool FlameAtFeet(System.Collections.Generic.IList<WoodPiece> pieces, Vector3 feet, float touchM, float nearM, out float kwNear)
+        {
+            bool touch = false; kwNear = 0f; var f = new Vector2(feet.x, feet.z);
+            foreach (var p in pieces)
+            {
+                if (p.Held || !p.AnyBurning) continue;
+                for (int i = 0; i < p.S.Length; i++)
+                {
+                    var g = p.S[i]; if (g.S != SegState.Burning) continue;
+                    WoodFire.SegEnds(p, i, out var a, out var b);
+                    var a2 = new Vector2(a.x, a.z); var ab = new Vector2(b.x, b.z) - a2; float t = ab.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector2.Dot(f - a2, ab) / ab.sqrMagnitude) : 0f;
+                    float y = Mathf.Lerp(a.y, b.y, t); if (Mathf.Abs(y - feet.y) > 1.2f) continue;
+                    float gap = Vector2.Distance(f, a2 + ab * t) - p.R;
+                    if (gap <= touchM) touch = true;
+                    if (gap <= nearM) kwNear += g.Kw;
+                }
+            }
+            return touch;
+        }
+        public static float Rate(NightSettings st, bool touch, float kw)
+        {
+            float lo = st.fireBurnMinKw, hi = Mathf.Max(lo + 0.01f, st.fireBurnFullKw);
+            return touch && kw > lo ? st.fireBurnHpPerS * Mathf.Clamp01((kw - lo) / (hi - lo)) : 0f;
         }
 
         void OnGUI()

@@ -68,6 +68,8 @@ namespace GE.Survival.FireScene
         [Tooltip("Health lost per second while the feet stand inside a burning fire's footprint, at fireBurnFullKw and over")] public float fireBurnHpPerS = 10f;
         [Tooltip("BURN-KW (director 12-14): a fire under this many kW never hurts (a single twig or stick)")] public float fireBurnMinKw = 3f;
         [Tooltip("...and the burn grows in a line from fireBurnMinKw to the full fireBurnHpPerS at this many kW")] public float fireBurnFullKw = 8f;
+        [Tooltip("BURN-2 (director 12-14): the feet burn only within this of a FLAMING segment's surface, m (embers and hot wood never burn at a distance)")] public float fireBurnTouchM = 0.3f;
+        [Tooltip("BURN-2: the kW for the line above = the flaming segments within this of the feet, m (the flames round the feet, not the whole fire's kW)")] public float fireBurnNearM = 1f;
         [Header("The body (two-stage cold: warmth like oxygen, then health)")]
         public ColdSettings cold = new ColdSettings
         {
