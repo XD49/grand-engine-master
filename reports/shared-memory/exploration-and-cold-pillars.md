@@ -20,3 +20,9 @@ Lead's opinion given the same turn (mine, not approved): agree on no hunger; foo
 - Director: "Yes I want stamina in."
 - Director agrees food must not solve dying from cold; it should be shown differently. His idea: food regenerates only a certain amount over a period of time, while cold always depletes life fast.
 - Lead's stamina rule proposal (sent for his yes, not approved yet): drains on slope, deep snow, load, running; cold lowers the cap; empty = slow walk, never a stop; try on the wedge terrain before Night1 moves over.
+
+## Stamina plan APPROVED 12-14 night ("Agree start stamina plan")
+- His correction: stamina empty = NORMAL walk (not a slow heavy walk), no running.
+- His diagnosis of Night1: easy because he could work and run with no consequence, and running heats the body, so running had no drawback. "We might have to tune how this play because this will affect a lot."
+- Life and warmth must show clearly, "just like what we have"; the read-out sits on the BACK of the character; the design there can change. (Settles the open "body bar place" question: the back.)
+- Briefed: STAM-1 to Coder 4 (after step 1c, before 1b items 3-5); BACK-1 to Art (4 mockup options for life / warmth / stamina on the back). Lead looks first.
