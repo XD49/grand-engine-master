@@ -44,3 +44,8 @@ Lead's sheet sent, NOT judged yet: reports/design/machine-species/species_sheet_
 - Friendship (Guest/Kin, gifts) is a LATE-GAME mechanic, maybe; his picture: "like farming in minecraft but a bit more complicated". Not now.
 - Scope now: only the natural Stranger behaviour (their own survival rules, we stumble on them). "Lets see from there if we want to add more complexity." So: no trust ladder, no Debt drive, no gift path, no hunt answers (lure / big kin) in the first build.
 - Lead's position still stands: no mob code before he walks the one world.
+
+## Verdict on MOB-LOOK-3 option F (Tue 15 Dec ~11:00)
+- Director: "Can we try to have the exact proportion as what I drew? I show you side way too. It is not a barrel.. more like a robot." Second sketch with a side view: ArtSource/Board/Mob/director_sketch/stoker_director_sketch_front_side_2026-12-15.jpg.
+- Lead's mistake: I read the first sketch as a barrel/egg body and briefed Art that way. Rule: trace his drawing, do not interpret it.
+- Art briefed MOB-LOOK-4: trace both views as reference planes, overlay check, no other options.
