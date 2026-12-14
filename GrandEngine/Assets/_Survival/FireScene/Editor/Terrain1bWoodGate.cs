@@ -369,7 +369,7 @@ namespace GE.Survival.FireScene.EditorTools
                 Check($"away 2N: back after {away / 60.0:0.0} game min (N {n / 60.0:0.0}): the fire is out ({fb.Kw:0.0} kW), {hotSegs} hot segments, {ash} ash, {charred} charred cold segments on {piecesBack} pieces back",
                     got && System.Math.Abs(away - n * share) < 1.0 && fb.Kw == 0f && hotSegs == 0 && R.AwayFiresOut > 0);
             for (int k = 0; k < 3; k++) { yield return Seconds(1f); Log($"  away {tag} {k + 1} s after:{Segs()}"); }
-            var g1 = FireNear(campL); Check($"away {tag}: 3 s after, the model's camp fire {(g1 != null ? $"{g1.Kw:0.0} kW" : "none")}", share < 1 ? g1 != null && g1.Kw > 0.1f : g1 == null);
+            var g1 = FireNear(Local(campW)); Check($"away {tag}: 3 s after, the model's camp fire {(g1 != null ? $"{g1.Kw:0.0} kW" : "none")}", share < 1 ? g1 != null && g1.Kw > 0.1f : g1 == null);
         }
     }
 }
