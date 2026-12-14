@@ -151,3 +151,4 @@
 - [Exploration + cold pillars](exploration-and-cold-pillars.md) — 12-14: all mechanics serve exploration and cold; stamina yes, no hunger, heal by…
 - [Stamina verdict + next 12-14](stamina-verdict-and-next-12-14.md) — stamina liked (tired vs cold); push logs downhill by walking; big wood gates bench/furniture = progression start
 - [No PC1 key checks while he plays](no-pc1-key-checks-while-he-plays.md) — 12-14: PC1's injected F6 reset his walk; bot checks on the home PC, PC1 only loads
+- [World cap 5 km](world-cap-5km-no-recentre.md) — 12-14 approved: fixed coordinates, no re-centring; fine window + pages stay; ONE-WORLD-1 step 1b
