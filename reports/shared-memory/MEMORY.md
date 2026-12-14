@@ -153,3 +153,4 @@
 - [No PC1 key checks while he plays](no-pc1-key-checks-while-he-plays.md) — 12-14: PC1's injected F6 reset his walk; bot checks on the home PC, PC1 only loads
 - [World cap 5 km](world-cap-5km-no-recentre.md) — 12-14 approved: fixed coordinates, no re-centring; fine window + pages stay; ONE-WORLD-1 step 1b
 - [Beat rule + terrain v2](beat-rule-and-terrain-v2-12-14.md) — 12-14: beat = spacing rule for generation, big-tree patches all round, spawn by a pond, realistic ranges + flat tundra, no constant climb
+- [Machine ecology idea](machine-ecology-idea-12-15.md) — 12-15 not locked: machine species each survive winter by their own heat source; real mob tracks in snow; v02 valley map liked, first ten things agreed

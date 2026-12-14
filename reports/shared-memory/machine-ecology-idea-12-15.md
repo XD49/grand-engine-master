@@ -1,0 +1,21 @@
+---
+name: machine-ecology-idea-12-15
+description: 12-15 director idea (not locked): machines are the main life here and each "species" survives the winter by its own way of making heat; real tracks in the snow from real mobs
+metadata:
+  type: project
+---
+
+Director, Tue 15 Dec 2026 ~02:00, his current idea of the mob (asked "what do you think", not a build order):
+
+- "The machine is the main things living here"; animals or not = decide later.
+- The machines "are all trying to survive the winter too"; different machine "species" heat themselves in different ways. His examples: some make camp fires like us; a moving fire colossus that devours a whole coal mine to survive; one that must run very fast to keep heat; small species working together to harness heat from a geyser.
+- TRACKS (his original plan): tracks in the snow come from actual mobs walking around, using our snow mechanics; we find a trail, know someone else is around, and choose to follow or not. Enemy or passive mob.
+
+Verdict on LAND-RULES-2 (v02 valley map), same message:
+- "looks a lot better"; likes it as it is, "we can try it as it is first" (no wider floor check needed yet).
+- Big FRESH (live) trees liked; their use is decided later.
+- Agrees with all ten of the Lead's first-set picks: river ice, open water, gravel bar, log jam, fallen-log tangle, stump field, spruce island, willow, lone boulder, drifts.
+- Note/question: should the thin dead trees come in patches too? They look very scattered.
+
+**Why:** gives the world one law (everything needs heat), fits [[exploration-and-cold-pillars]], [[enemy-ai-method]] (ecosystem + motive first), [[systemic-game]], and answers [[heat-dilemma]].
+**How to apply:** treat as direction under discussion; Lead's view given: strong, start with ONE species + tracks, each species = a heat strategy the player can read and exploit; risks = AI cost, art cost, and tracks need mobs simulated far away. Related: [[beat-rule-and-terrain-v2-12-14]], [[enemy-redo]].
