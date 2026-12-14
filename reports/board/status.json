@@ -15,7 +15,7 @@
     },
     {
       "dept": "art",
-      "doing": "MOB-LOOK-8 v11 texture test done: one baked PBR atlas (washed grey, core only colour). Rivets/seams read at 1024 (370 px/m), gone at 128 (46 px/m); 25 m looks the same at both. Pick 1024. Next: CHAR-COAT-1 (close Body B coat back).",
+      "doing": "MOB-LOOK-8 v11b material pass done: value B mid-dark steel, photo base, soot/ash/edges/rust/oil, cold dead set with frost, 1024 (571 px/m after repack). Wear still quiet at board distance. Next: CHAR-COAT-1.",
       "waiting": "",
       "blocked": ""
     },
