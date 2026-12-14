@@ -29,3 +29,13 @@ Director, Mon 14 Dec 2026 ~02:30, after the Minecraft terrain study (artifact "M
 
 **12-14, director FYI:** he plans to add VEHICLES; exploration game, so the map may go beyond 5 km; he wants the foundation ready for it. Lead's answer: moving zero point later is cheap if we keep the rules now (one World root, no stored absolute positions); chunked ground data later is possible but the port grows with every system built on the single grid. Lead proposed: do the chunk port right after his first terrain walk, before water/dressing (step 1b, 3-5 days); waiting for his yes.
 **APPROVED 12-14 ("Agree with the first"):** chunk port + real moving zero point = step 1b, right after his Monday night terrain walk, BEFORE water and forest. Order now: 1 shape, 1b foundation (3-5 days), 2 water, 3 dressing, 4 Night1 loop. Coder 4 briefed.
+
+## Director's first walk of Terrain1 (Mon 14 Dec, 368c098d) - discussion open, nothing locked
+- Shaping by the live fields is "harder than I thought".
+- Too symmetric. He pictures the start as the place where several things MEET: mountains you can walk up, a cliff, valleys.
+- Must have: a flatter bare mountain foot you can simply walk up from the start (not every way out through a valley). "That's all" = the one firm ask.
+- Keep the valleys (he likes choosing whether to go out) and keep a cliff nearby, combined with a gentler climb on another side.
+- Each landform (flat plain, cliff, valley, mountain) should get its own things and its own sub-biome, so exploring is not always the same.
+- Lead's proposal (not approved yet): split the surroundings into uneven sectors, each with a landform type and its own few fields; sub-biome dressing per landform comes in step 3.
+- APPROVED 12-14 evening: the wedge method ("Yes brief coder 4"). Step 1c, ahead of the remaining 1b items. Landforms: open mountain foot, cliff face, wide valley, narrow valley; landform id + weights output as data for step 3.
+- Director added: every biome/landform must carry its own materials and DENSE exploration landmarks, so the choice of way out is about what is there, not only the easy climb.
