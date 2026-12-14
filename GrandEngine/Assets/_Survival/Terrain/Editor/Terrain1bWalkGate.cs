@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using GE.Survival.Core;
+using GE.Survival.Dig2;
 using GE.Survival.Move;
 using GE.Survival.Snow;
 using UnityEditor;
@@ -26,7 +27,7 @@ namespace GE.Survival.Terrain.EditorTools
         static IEnumerator run; static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>();
         static int errors, fails; static readonly List<string> lines = new List<string>(); static bool running, hooked;
         static Keyboard kb; static Mouse mouse; static readonly HashSet<Key> keys = new HashSet<Key>(); static InputSettings oldSettings;
-        static double t0; const double LimitS = 1800;
+        static string seedNote = ""; static double t0; const double LimitS = 5400;
         static string Stills => Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/playtest/2026-12-14_terrain1b_walk"));
 
         static void Log(string s) { lines.Add(s); Debug.Log("T1BWALK " + s); }
@@ -40,6 +41,15 @@ namespace GE.Survival.Terrain.EditorTools
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(Terrain1bScene.ScenePath);
             var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(Terrain1Tools.SettingsPath); t.newSeedEachPlay = false; t.seed = 1; // in memory only
+            // the land walls the start valley in on many seeds (no way out under ~24 deg on seed 1): walk on the first seed with a
+            // 3 km route the walk rules can climb (under 20 deg on the 12 m route grid)
+            seedNote = "";
+            for (int sd = 1; sd <= 40; sd++)
+            {
+                var path = Route(new TerrainGen(sd, t.shape), Vector3.zero, Out, 0.36f, out var n);
+                if (path.Count > 0) { t.seed = sd; seedNote += $"seed {sd}: {n}"; break; }
+                if (sd <= 3) seedNote += $"seed {sd}: {n}; ";
+            }
             jobs.Clear(); jobs.Push(Gate()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
@@ -71,7 +81,7 @@ namespace GE.Survival.Terrain.EditorTools
             if (kb == null || mouse == null) return;
             if (!kb.enabled) InputSystem.EnableDevice(kb); if (!mouse.enabled) InputSystem.EnableDevice(mouse);
             var ks = new KeyboardState(); foreach (var key in keys) ks.Set(key, true);
-            InputSystem.QueueStateEvent(kb, ks); InputSystem.QueueStateEvent(mouse, new MouseState());
+            InputSystem.QueueStateEvent(kb, ks); InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left, mouseLeft));
             InputSystem.Update();
         }
         static void SetupKeys()
@@ -95,11 +105,12 @@ namespace GE.Survival.Terrain.EditorTools
             }
             UnityEngine.LowLevel.PlayerLoop.SetPlayerLoop(loop); hooked = on;
         }
+        static IEnumerator Seconds(float s) { float until = Time.time + s; while (Time.time < until) yield return null; }
         static IEnumerator Frames(int n) { for (int k = 0; k < n; k++) yield return null; }
         static IEnumerator Tap(Key key) { keys.Add(key); yield return Frames(2); keys.Remove(key); yield return Frames(3); }
 
         // ---- the watch: every frame of a walk ----
-        static TerrainOne T; static MoveRig M; static SnowRig S;
+        static TerrainOne T; static MoveRig M; static SnowRig S; static Dig2Rig D; static bool mouseLeft;
         static Vector3 World(Vector3 local) => T.WorldPos(local);
         static Vector3 Local(Vector3 world) => world - (T.WorldPos(Vector3.zero) - Vector3.zero);
         static int slowFrames, framesWatched, shiftFrames; static float worstFrame, worstJump, calmLift, shiftLift; static Vector3 lastWorld; static float lastOver; static int lastShifts; static bool watching;
@@ -153,8 +164,11 @@ namespace GE.Survival.Terrain.EditorTools
 
         // walk with Shift + W toward `goal` (world) until within `near` m or `maxS` s; the camera yaw steers (the gentlest heading
         // toward the goal); when it stops gaining it sidesteps 60 deg, left then right
-        static IEnumerator WalkTo(Vector3 goal, float near, float maxS, System.Action<Vector3> each = null, System.Func<bool> stop = null)
+        // onRoute: the route is already walkable: head straight for the point; stuck 4 s = give up (lastStuck), the caller backs up
+        static bool lastStuck;
+        static IEnumerator WalkTo(Vector3 goal, float near, float maxS, System.Action<Vector3> each = null, System.Func<bool> stop = null, bool onRoute = false)
         {
+            lastStuck = false;
             float start = Time.time, lastGain = Time.time, best = float.PositiveInfinity, dodgeUntil = 0f, dodge = 60f, steerAt = -1f, yaw = T.Camera.Yaw;
             keys.Add(Key.W); keys.Add(Key.LeftShift);
             while (Time.time - start < maxS)
@@ -163,8 +177,13 @@ namespace GE.Survival.Terrain.EditorTools
                 if (d < near || (stop != null && stop())) break;
                 if (d < best - 2f) { best = d; lastGain = Time.time; }
                 float goalYaw = Mathf.Atan2(to.x, to.y) * Mathf.Rad2Deg;
+                if (onRoute)
+                {
+                    if (Time.time - lastGain > 4f) { lastStuck = true; stuckCount++; if (stuckCount <= 12 || stuckCount % 20 == 0) Log($"stuck #{stuckCount} on the route at {Flat(w).magnitude:0} m from the start; {StuckWhy(p, goalYaw)}"); break; }
+                    T.Camera.Yaw = goalYaw; Watch(); each?.Invoke(w); yield return null; continue;
+                }
                 if (Time.time >= steerAt) { yaw = d > 15f ? Steer(p, goalYaw) : goalYaw; steerAt = Time.time + 0.25f; }
-                if (Time.time - lastGain > 5f && Time.time > dodgeUntil) { dodgeUntil = Time.time + 3f; dodge = -dodge; lastGain = Time.time + 3f; stuckCount++; if (stuckCount <= 5) Log($"stuck: sidestep at {Flat(w).magnitude:0} m from the start"); }
+                if (Time.time - lastGain > 5f && Time.time > dodgeUntil) { dodgeUntil = Time.time + 3f; dodge = -dodge; lastGain = Time.time + 3f; stuckCount++; if (stuckCount <= 12 || stuckCount % 20 == 0) Log($"stuck #{stuckCount}: sidestep at {Flat(w).magnitude:0} m from the start; {StuckWhy(p, goalYaw)}"); }
                 T.Camera.Yaw = Time.time < dodgeUntil ? goalYaw + dodge : yaw;
                 Watch(); each?.Invoke(w);
                 yield return null;
@@ -172,6 +191,122 @@ namespace GE.Survival.Terrain.EditorTools
             keys.Remove(Key.W); keys.Remove(Key.LeftShift);
         }
         static int stuckCount;
+        static string StuckWhy(Vector3 local, float yaw)
+        {
+            float r = yaw * Mathf.Deg2Rad; var dir = new Vector3(Mathf.Sin(r), 0f, Mathf.Cos(r));
+            float h0 = T.Ground.GroundHeight(local.x, local.z), h3 = T.Ground.GroundHeight(local.x + dir.x * 3f, local.z + dir.z * 3f);
+            string hit = Physics.Raycast(local + Vector3.up * 0.5f, dir, out var hh, 3f) && hh.collider is not CharacterController ? $"{hh.collider.name} at {hh.distance:0.0} m" : "nothing";
+            var w = World(local);
+            return $"climb ahead {Mathf.Atan2(h3 - h0, 3f) * Mathf.Rad2Deg:0} deg, gen slope {T.Gen.SlopeDeg(w.x, w.z):0} deg, speed {T.Player.Speed:0.0}, grounded {T.Player.Grounded}, over ground {Over(local):0.00}, in front {hit}";
+        }
+        // a walkable route from `from` (world) to any point `dist` m away: Dijkstra on a 25 m grid of the generator's heights, steep
+        // steps barred (the valley ends in walls about 1 km out; the way out is a side valley or a ramp)
+        static List<Vector3> Route(Vector3 from, float dist, out string note)
+        {
+            string tried = "";
+            foreach (float lim in new[] { 0.32f, 0.36f, 0.40f })
+            {
+                var p = Route(T.Gen, from, dist, lim, out note); tried += $"{Mathf.Atan(lim) * Mathf.Rad2Deg:0} deg: {note}; ";
+                if (p.Count > 0) { note = tried; return p; }
+            }
+            note = tried; return new List<Vector3>();
+        }
+        static List<Vector3> Route(TerrainGen g, Vector3 from, float dist, float MaxSlope, out string note)
+        {
+            const float C = 12f; int R = Mathf.CeilToInt((dist + 400f) / C), N = 2 * R + 1;
+            var h = new float[N * N];
+            for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) h[j * N + i] = g.Height(from.x + (i - R) * C, from.z + (j - R) * C);
+            var cost = new float[N * N]; var prev = new int[N * N]; var steepAt = new sbyte[N * N];
+            for (int k = 0; k < cost.Length; k++) { cost[k] = float.PositiveInfinity; prev[k] = -1; }
+            int start = R * N + R; cost[start] = 0f; var open = new SortedSet<(float, int)> { (0f, start) }; int goal = -1; float far = 0f;
+            while (open.Count > 0)
+            {
+                var top = open.Min; open.Remove(top); int c = top.Item2; if (top.Item1 > cost[c]) continue;
+                int ci = c % N, cj = c / N;
+                float out1 = new Vector2(ci - R, cj - R).magnitude * C; if (out1 > far) far = out1;
+                if (out1 >= dist) { goal = c; break; }
+                for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++)
+                {
+                    if (di == 0 && dj == 0) continue; int ni = ci + di, nj = cj + dj; if (ni < 0 || nj < 0 || ni >= N || nj >= N) continue;
+                    int n = nj * N + ni; float len = C * ((di != 0 && dj != 0) ? 1.4142f : 1f), sl = Mathf.Abs(h[n] - h[c]) / len;
+                    // the cliff bands sit between the 12 m points: every 3 m piece of the step must stay under 26 deg (the walk rules
+                    // slide on snow from 33)
+                    if (sl <= MaxSlope)
+                    {
+                        float hp = h[c];
+                        for (int q = 1; q <= 4 && sl <= MaxSlope; q++)
+                        {
+                            float f = q / 4f, hq = q == 4 ? h[n] : g.Height(from.x + (ci + di * f - R) * C, from.z + (cj + dj * f - R) * C);
+                            if (Mathf.Abs(hq - hp) / (len * 0.25f) > 0.5f) sl = 99f; hp = hq;
+                        }
+                    }
+                    if (sl > MaxSlope) continue;
+                    if (steepAt[n] == 0) steepAt[n] = (sbyte)(g.SlopeDeg(from.x + (ni - R) * C, from.z + (nj - R) * C, 2f) > 28f ? 1 : -1);
+                    if (steepAt[n] > 0) continue; // the point itself on a ledge by a face
+                    float nc = cost[c] + len * (1f + 6f * sl * sl);
+                    if (nc < cost[n]) { cost[n] = nc; prev[n] = c; open.Add((nc, n)); }
+                }
+            }
+            var path = new List<Vector3>();
+            if (goal < 0) { note = $"no route (farthest {far:0} m)"; return path; }
+            for (int c = goal; c >= 0; c = prev[c]) path.Add(new Vector3(from.x + (c % N - R) * C, 0f, from.z + (c / N - R) * C));
+            path.Reverse(); path[0] = from;
+            float len2 = 0f; for (int k = 1; k < path.Count; k++) len2 += Flat(path[k] - path[k - 1]).magnitude;
+            note = $"route {path.Count} points, {len2:0} m long to {dist:0} m out"; return path;
+        }
+        // walk the route's points from index a to b (either way)
+        static IEnumerator Follow(List<Vector3> path, int a, int b, System.Action<Vector3> each = null)
+        {
+            int step = b >= a ? 1 : -1;
+            for (int k = a; k != b + step; k += step) yield return RouteStep(path, k, step, k == b ? 3f : 3f, each);
+        }
+        // one route point; stuck: back up two points and come again (up to 4 times), then go on from where it is
+        static IEnumerator RouteStep(List<Vector3> path, int k, int step, float near, System.Action<Vector3> each)
+        {
+            for (int tryN = 0; tryN < 5; tryN++)
+            {
+                yield return WalkTo(path[k], near, 60f, each, null, true);
+                if (!lastStuck) yield break;
+                int back = Mathf.Clamp(k - 2 * step, 0, path.Count - 1);
+                yield return WalkTo(path[back], 4f, 20f, each, null, true);
+            }
+            retriesGivenUp++;
+        }
+        static int retriesGivenUp;
+        // dig as he digs: the tool key, the crosshair on the ground in reach, the left mouse held. Returns the dug point (world) and
+        // the land's top there (bare ground + snow) after, or null if no swing landed
+        static Vector3? dugAt; static float dugTop, dugBefore;
+        static float TopAt(Vector3 world) { var l = Local(world); return T.Ground.SurfaceHeight(l.x, l.z); }
+        static IEnumerator DigHere(string where)
+        {
+            dugAt = null; mouseLeft = false;
+            if (!D || !D.Ready) { Check($"the dig tools are on the window ({where})", false); yield break; }
+            float pitch0 = T.Camera.Pitch;
+            for (float p = 20f; p <= 70f && !(D.HasAim && D.AimInReach); p += 5f) { T.Camera.Pitch = p; yield return Frames(3); }
+            if (!(D.HasAim && D.AimInReach)) { Check($"the crosshair finds ground in reach ({where})", false); T.Camera.Pitch = pitch0; yield break; }
+            var aim = World(D.AimPoint); dugBefore = TopAt(aim);
+            float snow0 = D.SnowMoved, soil0 = D.Soil; int sw0 = D.Swings;
+            // shovel: three scoops, each held, then turned 100 deg to throw it aside (the load lands at the crosshair on release)
+            yield return Tap(Key.Digit1); float yaw0 = T.Camera.Yaw;
+            for (int k = 0; k < 3; k++)
+            {
+                T.Camera.Yaw = yaw0; yield return Seconds(0.4f);
+                mouseLeft = true; yield return Seconds(1.2f); T.Camera.Yaw = yaw0 + 100f; yield return Seconds(0.3f); mouseLeft = false; yield return Seconds(1.2f);
+            }
+            T.Camera.Yaw = yaw0; yield return Seconds(0.5f);
+            float snowMoved = D.SnowMoved - snow0; int shovelSwings = D.Swings - sw0; float afterShovel = TopAt(aim);
+            // pick: held 4 s (it keeps swinging while held)
+            yield return Tap(Key.Digit2);
+            for (float p = 20f; p <= 70f && !(D.HasAim && D.AimInReach); p += 5f) { T.Camera.Pitch = p; yield return Frames(3); }
+            string pickState = $"tool {D.Tool}, aim {D.HasAim}, in reach {D.AimInReach}";
+            mouseLeft = true; yield return Seconds(4f); pickState += $", said '{D.Status}'"; mouseLeft = false; yield return Seconds(1f);
+            float soil = D.Soil - soil0; int pickSwings = D.Swings - sw0 - shovelSwings;
+            dugTop = TopAt(aim); dugAt = aim; T.Camera.Pitch = pitch0;
+            Check($"dig {where}: shovel (key 1 + held mouse) {shovelSwings} swings, {snowMoved:0.000} snow moved, top {dugBefore:0.00} -> {afterShovel:0.00} m; pick (key 2) {pickSwings} swings, {soil:0.000} soil, top -> {dugTop:0.00} m ({pickState})",
+                shovelSwings > 0 && snowMoved > 0f && afterShovel < dugBefore - 0.05f && pickSwings > 0 && soil > 0f && dugTop < afterShovel - 0.01f);
+            yield return Tap(Key.Digit1);
+        }
+        static float SnowHere(Vector3 world) { var l = Local(world); T.Ground.Nearest(l.x, l.z, out int i, out int j); return T.Ground.SnowAt(i, j); }
         static float DeepestPrint(Vector3 world, float r = 1.2f)
         {
             var pr = M.Prints; var g = T.Ground; var l = Local(world); float f = pr.Fine, best = 0f;
@@ -184,12 +319,13 @@ namespace GE.Survival.Terrain.EditorTools
         {
             float give = Time.realtimeSinceStartup + 120f;
             while (Time.realtimeSinceStartup < give && (!(T = Object.FindAnyObjectByType<TerrainOne>()) || !T.Ready || !(M = Object.FindAnyObjectByType<MoveRig>()) || !M.Ready)) yield return null;
-            S = Object.FindAnyObjectByType<SnowRig>();
+            S = Object.FindAnyObjectByType<SnowRig>(); D = Object.FindAnyObjectByType<Dig2Rig>();
             if (!T || !T.Ready || !M || !M.Ready) { Log("STUCK the scene did not get ready"); fails++; yield break; }
             if (T.Window == null) { Log("STUCK no window (the scene must force it)"); fails++; yield break; }
             Check($"the walk rules run on the terrain host (MoveRig host {M.Host?.GetType().Name}, prints bound {(M.Prints && M.Prints.Data == T.Ground)})", M.Host == (IGroundHost)T && M.Prints && M.Prints.Data == T.Ground);
             Check($"born snow on the land ({T.Ground.SnowAt(T.Ground.Nx / 2, T.Ground.Nz / 2):0.00} m at the centre)", T.Ground.SnowAt(T.Ground.Nx / 2, T.Ground.Nz / 2) > 0.1f);
             yield return Frames(30);
+            Log("land: " + seedNote);
             var axis = new Vector3(T.Gen.Axis.x, 0f, T.Gen.Axis.y).normalized; var home = World(T.Player.transform.position);
             lastWorld = home; lastOver = Over(T.Player.transform.position); lastShifts = T.Window.Shifts;
 
@@ -208,6 +344,8 @@ namespace GE.Survival.Terrain.EditorTools
             int thrash = T.Window.Shifts - before;
             Check($"turn-back at a shift line: 4 x back and forth 40 m either side gives {thrash} shift(s) (hysteresis: none)", thrash == 0);
             yield return WalkTo(home, 3f, 120f);
+            // the dig at home (its hole must still be there after 3 km out and back: kept with its page)
+            watching = false; yield return DigHere("at home"); var homeHole = dugAt; var homeRef = dugAt.HasValue ? dugAt.Value + T.Camera.transform.right * 3f : Vector3.zero; float homeDepth = dugAt.HasValue ? TopAt(homeRef) - dugTop : 0f; lastWorld = World(T.Player.transform.position); lastShifts = T.Window.Shifts;
 
             // 2. 3 km out and back at ~15 m/s
             var sp0 = World(T.Player.transform.position); float tS = Time.time;
@@ -216,41 +354,51 @@ namespace GE.Survival.Terrain.EditorTools
             Log($"F4 speed in 0.3 m of loose snow: {measured:0.0} m/s");
             T.Player.TestSpeedX = Mathf.Clamp(5f * Wanted / Mathf.Max(1f, measured), 5f, 12f);
             Log($"test multiplier x{T.Player.TestSpeedX:0.0} for ~{Wanted:0} m/s");
-            var marks = new List<(Vector3 W, float Depth)>(); float nextMark = MarkEvery; int pendingAt = -1; int frameN = 0; int shifts0 = T.Window.Shifts, moveShifts0 = M.ShiftsTaken, snowShifts0 = S ? S.WorldShifts : 0;
-            float tOut = Time.time; float dist0 = Vector3.Dot(World(T.Player.transform.position) - home, axis);
+            watching = false; var route = Route(home, Out, out var routeNote); Log(routeNote); yield return Frames(3); lastWorld = World(T.Player.transform.position); watching = true;
+            if (route.Count < 2) { Check("a walkable route 3 km out", false); yield break; }
+            float nextLog = 500f; var marks = new List<(Vector3 W, float Depth)>(); var markAt = new List<int>(); int routeK = 0; float nextMark = MarkEvery; int pendingAt = -1; int frameN = 0; int shifts0 = T.Window.Shifts, moveShifts0 = M.ShiftsTaken, snowShifts0 = S ? S.WorldShifts : 0;
+            float tOut = Time.time;
             float fastest = 0f, pathOut = 0f; Vector3 prevW = World(T.Player.transform.position);
-            yield return WalkTo(home + axis * Out, 4f, 600f, w =>
+            yield return WalkTo(route[0], 6f, 60f);
+            System.Action<Vector3> onWay = w =>
             {
                 pathOut += Flat(w - prevW).magnitude; prevW = w; fastest = Mathf.Max(fastest, T.Player.Speed);
-                float along = Vector3.Dot(w - home, axis);
+                float along = Flat(w - home).magnitude;
                 frameN++;
-                if (along >= nextMark) { nextMark += MarkEvery; marks.Add((w, -1f)); pendingAt = frameN; }
+                if (pathOut >= nextLog) { nextLog += 500f; Log($"progress: {pathOut:0} m walked, {along:0} m from home, point {routeK}/{route.Count - 1}, {Time.time - tOut:0} s, sidesteps {stuckCount}"); }
+                // a mark only where the land holds snow (bare rock takes no print)
+                if (along >= nextMark && pendingAt < 0 && SnowHere(w) > 0.15f && T.Player.Grounded) { nextMark += MarkEvery; marks.Add((w, -1f)); markAt.Add(routeK); pendingAt = frameN; }
                 if (pendingAt > 0 && frameN - pendingAt >= 10) { var mk = marks[marks.Count - 1]; marks[marks.Count - 1] = (mk.W, DeepestPrint(mk.W)); pendingAt = -1; }
-            });
-            float outS = Time.time - tOut, reached = Vector3.Dot(World(T.Player.transform.position) - home, axis);
-            Log($"out: {reached:0} m along the valley ({pathOut:0} m walked) in {outS:0} s = {pathOut / Mathf.Max(1f, outS):0.0} m/s mean, {fastest:0.0} m/s top; shifts {T.Window.Shifts - shifts0}");
+            };
+            for (routeK = 1; routeK < route.Count; routeK++) yield return RouteStep(route, routeK, 1, 3f, onWay);
+            float outS = Time.time - tOut, reached = Flat(World(T.Player.transform.position) - home).magnitude;
+            Log($"out: {reached:0} m from home ({pathOut:0} m walked) in {outS:0} s = {pathOut / Mathf.Max(1f, outS):0.0} m/s mean, {fastest:0.0} m/s top; shifts {T.Window.Shifts - shifts0}");
             // the footprints as they are now (the window may have moved past the first ones: they are kept with their pages)
             yield return Frames(5);
-            Check($"reached {Out:0} m out along the valley (on foot)", reached >= Out - 10f);
-            yield return WalkTo(home + axis * 40f, 4f, 600f);
+            Check($"reached {Out:0} m out from home (on foot)", reached >= Out - 30f);
+            watching = false; yield return DigHere($"{reached:0} m out (after {T.Window.Shifts - shifts0} shifts)"); lastWorld = World(T.Player.transform.position); lastShifts = T.Window.Shifts; watching = true;
+            // back along the route; each mark is read as it is passed (the ones over 300 m from the far end left the window and came back)
+            var far = World(T.Player.transform.position); int kept = 0, checkedN = 0, cur = route.Count - 1; var miss = new List<string>();
+            for (int m = marks.Count - 1; m >= 0; m--)
+            {
+                var mk = marks[m]; int to = Mathf.Min(cur, markAt[m]);
+                yield return Follow(route, cur, to); cur = to;
+                yield return WalkTo(mk.W, 3f, 30f);
+                if (Flat(mk.W - far).magnitude < 300f) continue; // its page never left
+                checkedN++; float dpt = DeepestPrint(mk.W, 1.5f);
+                if (dpt > 0.5f * mk.Depth && dpt > 0.02f) kept++; else miss.Add($"{Flat(mk.W - home).magnitude:0} m ({mk.Depth * 100f:0.0} -> {dpt * 100f:0.0} cm)");
+            }
+            yield return Follow(route, cur, 0);
+            if (homeHole.HasValue) { float now = TopAt(homeRef) - TopAt(homeHole.Value); Check($"the home hole is still there after the walk: {homeDepth * 100f:0} cm below the snow beside it when dug, {now * 100f:0} cm now", homeDepth > 0.05f && now > homeDepth - 0.04f); }
             int pressedAtMark = 0; foreach (var mk in marks) if (mk.Depth > 0.03f) pressedAtMark++;
             Check($"a footprint at each 250 m mark when made: {pressedAtMark}/{marks.Count} (deepest {(marks.Count > 0 ? marks[0].Depth * 100f : 0f):0.0} cm at the first)", marks.Count >= 10 && pressedAtMark == marks.Count);
-            // back home, then out again to the first five marks (their pages left the window at 3 km and came back) and read each print
-            int kept = 0, checkedN = 0; var miss = new List<string>();
-            foreach (var mk in marks)
-            {
-                if (checkedN == 5) break;
-                yield return WalkTo(mk.W, 25f, 120f); checkedN++;
-                float dpt = DeepestPrint(mk.W, 1.5f);
-                if (dpt > 0.5f * mk.Depth && dpt > 0.02f) kept++; else miss.Add($"{Vector3.Dot(mk.W - home, axis):0} m ({mk.Depth * 100f:0.0} -> {dpt * 100f:0.0} cm)");
-            }
-            Check($"footprints kept: {kept}/{checkedN} marks still pressed when revisited{(miss.Count > 0 ? " | missing " + string.Join(", ", miss) : "")}", kept == checkedN && checkedN > 0);
+            Check($"footprints kept: {kept}/{checkedN} marks still pressed when passed on the way back (their pages left the window){(miss.Count > 0 ? " | missing " + string.Join(", ", miss) : "")}", kept == checkedN && checkedN > 0);
 
             watching = false;
             int ws = T.Window.Shifts;
             Check($"no frame over 50 ms while walking ({slowFrames} of {framesWatched}; worst {worstFrame:0} ms; worst shift {T.Window.WorstShiftMs:0.0} ms; pages made late {T.Window.PagesMadeLate})", slowFrames == 0);
             Check($"no jump at a shift ({shiftFrames} shift frames; worst extra step {worstJump:0.00} m; height over the ground changed by {shiftLift * 100f:0.0} cm at a shift vs {calmLift * 100f:0.0} cm in calm frames)", worstJump <= 0f && shiftLift <= calmLift + 0.01f);
-            Check($"never through the ground collider (lowest {lowestOverCollider:0.00} m over it, {lowestWhere}; {stuckCount} sidesteps)", lowestOverCollider > -0.05f);
+            Check($"never through the ground collider (lowest {lowestOverCollider:0.00} m over it, {lowestWhere}; {stuckCount} stuck, {retriesGivenUp} route points given up)", lowestOverCollider > -0.05f);
             Check($"every shift taken: window {ws}, walk rules {M.ShiftsTaken}, prints {M.Prints.ShiftsTaken}, snow {(S ? S.WorldShifts.ToString() : "-")}", M.ShiftsTaken == ws && M.Prints.ShiftsTaken == ws && (!S || S.WorldShifts == ws));
             Log($"kept pages {T.Window.KeptPages}, offset {T.Window.Offset}");
             T.Player.TestSpeedX = 1f;

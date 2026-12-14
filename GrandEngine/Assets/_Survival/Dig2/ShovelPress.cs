@@ -42,6 +42,7 @@ namespace GE.Survival.Dig2
         }
 
         // the press's scoop has landed at `at`; took = it took snow (no snow = nothing to grow)
+        public void Moved(Vector2 d) => At += d; // TERRAIN-1b: the window shifted
         public void Struck(Vector2 at, bool took) { At = at; scooped = took; heldS = 0f; }
         public void Reset() { Latched = false; released = false; pending = false; scooped = false; wasHold = false; heldS = 0f; Grown = 0; }
     }

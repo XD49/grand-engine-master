@@ -31,7 +31,7 @@ namespace GE.Survival.Core
         public int HiddenPoints => hidden.Count;
         public int Tiles => meshes.Count;
 
-        readonly Dictionary<long, float> press = new Dictionary<long, float>(); // fine point -> metres below the untouched top
+        readonly PrintBlocks press = new PrintBlocks(); // fine point (steady key) -> metres below the untouched top; also the rim-only flags
         readonly HashSet<int> hidden = new HashSet<int>();                       // ground points drawn by the fine mesh
         readonly Dictionary<int, MeshFilter> meshes = new Dictionary<int, MeshFilter>();
         readonly HashSet<int> dirty = new HashSet<int>();
@@ -52,19 +52,17 @@ namespace GE.Survival.Core
         // Every fine press, lift, rim and hidden point moves with its land; the tile meshes move back (whole tiles) or are drawn again.
         // A page that leaves takes its prints into the page store (OnPageOut); they come back with it (OnPageIn).
         public int ShiftsTaken { get; private set; }
-        static int Fi(long k) => (int)(k >> 32);
-        static int Fj(long k) => (int)(uint)(k & 0xffffffffL);
+        // TERRAIN-1b: fine keys are in a steady frame (fine index + the window's running offset), so a shift changes only the offset
+        int offI, offJ;
+        int Fi(long k) => PrintBlocks.Sx(k) - offI;
+        int Fj(long k) => PrintBlocks.Sy(k) - offJ;
         bool FineIn(int fi, int fj) => fi >= 0 && fj >= 0 && fi <= (Data.Nx - 1) * Div && fj <= (Data.Nz - 1) * Div;
         void OnShifted(int di, int dj)
         {
             ShiftsTaken++;
             int fdi = di * Div, fdj = dj * Div;
-            var np = new Dictionary<long, float>(press.Count);
-            foreach (var kv in press) { int fi = Fi(kv.Key) - fdi, fj = Fj(kv.Key) - fdj; if (FineIn(fi, fj)) np[Key(fi, fj)] = kv.Value; }
-            press.Clear(); foreach (var kv in np) press[kv.Key] = kv.Value;
-            var nr = new List<long>(rimOnly.Count);
-            foreach (var k in rimOnly) { int fi = Fi(k) - fdi, fj = Fj(k) - fdj; if (FineIn(fi, fj)) nr.Add(Key(fi, fj)); }
-            rimOnly.Clear(); rimOnly.UnionWith(nr);
+            offI += fdi; offJ += fdj;
+            press.KeepOnly(offI, offJ, offI + (Data.Nx - 1) * Div, offJ + (Data.Nz - 1) * Div);
             var nl = new Dictionary<int, float>(lift.Count);
             foreach (var kv in lift) { int i = kv.Key % Data.Nx - di, j = kv.Key / Data.Nx - dj; if (Data.InRange(i, j)) nl[Data.Index(i, j)] = kv.Value; }
             lift.Clear(); foreach (var kv in nl) lift[kv.Key] = kv.Value;
@@ -98,44 +96,11 @@ namespace GE.Survival.Core
             Focus += new Vector3(-di * Data.Cell, 0f, -dj * Data.Cell);
         }
         const string PrintsKey = "prints.press", HiddenKey = "prints.hidden", LiftKey = "prints.lift";
-        // the pages that leave at one shift are exported one after another before the shift itself: the prints are sorted by page once
-        // (one pass over each set), not once per page
-        readonly Dictionary<long, (List<float> Pr, List<float> Hd, List<float> Lf)> outBuckets = new Dictionary<long, (List<float>, List<float>, List<float>)>();
-        (int Shift, int Frame, int P, int H, int L) bucketStamp = (-1, -1, -1, -1, -1); int bucketW;
-        (int, int, int, int, int) Stamp() => (ShiftsTaken, Time.frameCount, press.Count, hidden.Count, lift.Count);
-        static long PageKey(int pi, int pj) => ((long)pi << 32) | (uint)pj;
-        (List<float> Pr, List<float> Hd, List<float> Lf) Bucket(int i, int j)
-        {
-            long k = PageKey(i / bucketW, j / bucketW);
-            if (!outBuckets.TryGetValue(k, out var b)) { b = (new List<float>(), new List<float>(), new List<float>()); outBuckets[k] = b; }
-            return b;
-        }
-        void SortByPage(int pageW)
-        {
-            outBuckets.Clear(); bucketStamp = Stamp(); bucketW = Mathf.Max(1, pageW);
-            foreach (var kv in press) { int fi = Fi(kv.Key), fj = Fj(kv.Key), i = fi / Div, j = fj / Div; var b = Bucket(i, j); int pi = i / bucketW * bucketW * Div, pj = j / bucketW * bucketW * Div; b.Pr.Add(fi - pi); b.Pr.Add(fj - pj); b.Pr.Add(kv.Value); }
-            foreach (var n in hidden) { int i = n % Data.Nx, j = n / Data.Nx; var b = Bucket(i, j); b.Hd.Add(i % bucketW); b.Hd.Add(j % bucketW); }
-            foreach (var kv in lift) { int i = kv.Key % Data.Nx, j = kv.Key / Data.Nx; var b = Bucket(i, j); b.Lf.Add(i % bucketW); b.Lf.Add(j % bucketW); b.Lf.Add(kv.Value); }
-        }
         void OnPageOut(GroundData.Page p, int i0, int j0)
         {
-            if (bucketStamp != Stamp() || bucketW != p.W || i0 % p.W != 0 || j0 % p.W != 0) { if (i0 % p.W != 0 || j0 % p.W != 0 || p.W != p.H) { OnPageOutSlow(p, i0, j0); return; } SortByPage(p.W); }
-            if (!outBuckets.TryGetValue(PageKey(i0 / p.W, j0 / p.W), out var bk)) return;
-            List<float> pr = bk.Pr.Count > 0 ? bk.Pr : null, hd = bk.Hd.Count > 0 ? bk.Hd : null, lf = bk.Lf.Count > 0 ? bk.Lf : null;
-            if (pr != null) p.Changed = true;
-            if (pr == null && hd == null && lf == null) return;
-            if (p.Extra == null) p.Extra = new Dictionary<string, float[]>();
-            if (pr != null) p.Extra[PrintsKey] = pr.ToArray(); if (hd != null) p.Extra[HiddenKey] = hd.ToArray(); if (lf != null) p.Extra[LiftKey] = lf.ToArray();
-        }
-        void OnPageOutSlow(GroundData.Page p, int i0, int j0)
-        {
             int f0 = i0 * Div, g0 = j0 * Div, f1 = (i0 + p.W) * Div, g1 = (j0 + p.H) * Div;
-            List<float> pr = null, hd = null, lf = null;
-            foreach (var kv in press)
-            {
-                int fi = Fi(kv.Key), fj = Fj(kv.Key); if (fi < f0 || fj < g0 || fi >= f1 || fj >= g1) continue;
-                (pr ??= new List<float>()).Add(fi - f0); pr.Add(fj - g0); pr.Add(kv.Value); p.Changed = true;
-            }
+            List<float> pr = press.Collect(f0 + offI, g0 + offJ, f1 + offI, g1 + offJ), hd = null, lf = null;
+            if (pr != null) p.Changed = true;
             foreach (var n in hidden) { int i = n % Data.Nx - i0, j = n / Data.Nx - j0; if (i >= 0 && j >= 0 && i < p.W && j < p.H) { (hd ??= new List<float>()).Add(i); hd.Add(j); } }
             foreach (var kv in lift) { int i = kv.Key % Data.Nx - i0, j = kv.Key / Data.Nx - j0; if (i >= 0 && j >= 0 && i < p.W && j < p.H) { (lf ??= new List<float>()).Add(i); lf.Add(j); lf.Add(kv.Value); } }
             if (pr == null && hd == null && lf == null) return;
@@ -156,7 +121,7 @@ namespace GE.Survival.Core
             if (Data != null) { Data.CellChanged -= OnCellChanged; Data.Shifted -= OnShifted; Data.PageExported -= OnPageOut; Data.PageImported -= OnPageIn; }
             if (chunks && chunks.HideUnder == (System.Func<int, int, bool>)IsHidden) chunks.HideUnder = null;
             foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
-            meshes.Clear(); press.Clear(); lift.Clear(); rimOnly.Clear(); hidden.Clear(); dirty.Clear(); Rebuilds = 0;
+            meshes.Clear(); press.Clear(); lift.Clear(); offI = offJ = 0; hidden.Clear(); dirty.Clear(); Rebuilds = 0;
         }
         void OnDestroy() => Clear();
         static void Kill(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
@@ -224,10 +189,9 @@ namespace GE.Survival.Core
         }
         // S0-MOVE-4: how far the snow at the nearest fine point was pressed below its untouched top (0 = not trodden)
         // SNOW-SMOTHER: a soft rim alone is drawn, not trail (the walk reads this: the rims cost what the snow beside a track always did)
-        public float PressDepth(float x, float z) { if (Data == null) return 0f; int fi = Mathf.RoundToInt((x - Data.Origin.x) / Fine), fj = Mathf.RoundToInt((z - Data.Origin.y) / Fine); return rimOnly.Count > 0 && rimOnly.Contains(Key(fi, fj)) ? 0f : PressAt(fi, fj); }
-        readonly HashSet<long> rimOnly = new HashSet<long>();
+        public float PressDepth(float x, float z) { if (Data == null) return 0f; int fi = Mathf.RoundToInt((x - Data.Origin.x) / Fine), fj = Mathf.RoundToInt((z - Data.Origin.y) / Fine); return press.Rims > 0 && press.IsRim(Key(fi, fj)) ? 0f : PressAt(fi, fj); }
         public float PressAt(int fi, int fj) => press.TryGetValue(Key(fi, fj), out var p) ? p : 0f;
-        static long Key(int fi, int fj) => ((long)fi << 32) | (uint)fj;
+        long Key(int fi, int fj) => PrintBlocks.Make(fi + offI, fj + offJ);
 
         // ---- presses ----
         // SNOW-SMOTHER (director 12-13: "footsteps on a pile must not leave knife edges"): a track's edge is a soft rim, not a wall. Past
@@ -282,7 +246,7 @@ namespace GE.Survival.Core
                 float d = Mathf.Lerp(Mathf.Lerp(L(ci, cj), L(ci + 1, cj), tx), Mathf.Lerp(L(ci, cj + 1), L(ci + 1, cj + 1), tx), tz);
                 if (d <= 0f) continue;
                 float px = Data.Origin.x + fi * Fine, pz = Data.Origin.y + fj * Fine, least = Mathf.Max(0f, UntouchedTop(px, pz) - Data.SurfaceHeight(px, pz));
-                float now = Mathf.Max(had - k * d, least); if (now <= 0.002f) { press.Remove(key); rimOnly.Remove(key); } else press[key] = now;
+                float now = Mathf.Max(had - k * d, least); if (now <= 0.002f) press.Remove(key); else press[key] = now;
                 MarkTiles(ci, cj); n++;
             }
             // Lead 12-13: a fill must not leave a knife edge either (a filled print beside one it did not reach): round the old
@@ -298,7 +262,7 @@ namespace GE.Survival.Core
                         float ut = UntouchedTop(Data.Origin.x + fi * Fine, Data.Origin.y + fj * Fine), top = ut - had;
                         float need = Mathf.Max(Mathf.Max(Top(fi + 1, fj), Top(fi - 1, fj)), Mathf.Max(Top(fi, fj + 1), Top(fi, fj - 1))) - most;
                         if (top >= need) continue;
-                        float now = Mathf.Max(0f, ut - need); if (now <= 0.002f) { press.Remove(key); rimOnly.Remove(key); } else press[key] = now;
+                        float now = Mathf.Max(0f, ut - need); if (now <= 0.002f) press.Remove(key); else press[key] = now;
                         MarkTiles(fi / Div, fj / Div);
                     }
             }
@@ -354,9 +318,9 @@ namespace GE.Survival.Core
             float top = UntouchedTop(px, pz), floor = Mathf.Max(floorY, Data.FirmHeight(px, pz));
             float want = top - floor; if (want <= 0.005f) return false;
             long k = Key(fi, fj);
-            if (!rim) rimOnly.Remove(k);
+            if (!rim) press.RemoveRim(k);
             if (press.TryGetValue(k, out var had) && had >= want - 0.002f) return false;
-            if (rim && !press.ContainsKey(k)) rimOnly.Add(k);
+            if (rim && !press.ContainsKey(k)) press.AddRim(k);
             press[k] = want;
             // S0-MOVE-4: all four corners of every ground cell the press point touches are drawn by the fine mesh from now on.
             // (S0-MOVE-3 hid the ground points within one cell, which left a far corner of some cells up: the ground's own

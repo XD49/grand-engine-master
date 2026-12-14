@@ -29,8 +29,14 @@ namespace GE.Survival.Dig2
         [SerializeField] SurvivalValley valley;
         public Dig2Settings Settings => settings;
         public SurvivalValley Valley => valley;
+        // TERRAIN-1b: any ground host (TerrainOne's sliding window) instead of the valley; on a host the rig digs its one grid
+        // (OneGrid) and moves what it keeps in world positions when the window shifts
+        [SerializeField] MonoBehaviour hostRef;
+        IGroundHost H => hostRef is IGroundHost h ? h : (valley ? valley : null);
+        public IGroundHost Host => H;
 #if UNITY_EDITOR
         public void EditorSet(Dig2Settings s, SurvivalValley v) { settings = s; valley = v; } // the scene maker only
+        public void EditorSetHost(Dig2Settings s, MonoBehaviour h) { settings = s; hostRef = h; OneGrid = true; }
 #endif
 
         [Header("State (read only, or set by the checks)")]
@@ -111,10 +117,10 @@ namespace GE.Survival.Dig2
         // ---------------- start, options ----------------
         void Start()
         {
-            if (!settings || !valley) { Debug.LogError("Dig2Rig: settings or valley missing"); enabled = false; return; }
+            if (!settings || H == null || (!OneGrid && !valley)) { Debug.LogError("Dig2Rig: settings or ground host missing"); enabled = false; return; }
             Big = settings.size.startBig; Mode = settings.level.startMode;
             ShapeRadius = settings.shape.radius * W; reviewOn = settings.reviewLightOnStart;
-            if (OneGrid) { Option = GroundOption.A; runtimeValley = valley.Settings; } // the scene's own valley, never copied or written
+            if (OneGrid) { Option = GroundOption.A; runtimeValley = valley ? valley.Settings : null; } // the scene's own valley, never copied or written
             else
             {
                 runtimeValley = Instantiate(valley.Settings); // a copy: the cell size changes live, the asset is never written
@@ -140,57 +146,69 @@ namespace GE.Survival.Dig2
         void OnDestroy()
         {
             if (Time.timeScale == 0f) Time.timeScale = 1f;
+            if (shiftHost != null) shiftHost.WorldShifted -= OnWorldShifted;
             foreach (var o in new UnityEngine.Object[] { ringMesh, discMesh, ringMat, discMat, reachMesh, reachMat, OneGrid ? null : runtimeValley }) if (o) Destroy(o);
         }
         void OnDisable() { if (Time.timeScale == 0f) Time.timeScale = 1f; }
+        IGroundHost shiftHost;
+        // TERRAIN-1b: the window moved the world back by `back`: everything kept in world positions moves with its land
+        void OnWorldShifted(Vector3 back)
+        {
+            var b2 = new Vector2(back.x, back.z);
+            if (Stake.Planted) Stake.At += b2;
+            Press.Moved(b2); throwAt += b2; AimPoint += back; LastImpact += back; keepPos += back;
+            mantleFrom += back; mantleTo += back; lastPos += back;
+            foreach (var b in bits) if (b.T) b.T.position += back;
+        }
 
         // switch the ground option: the valley is made again with that grid and everything done so far is done again on it
         public void SetOption(GroundOption o)
         {
             if (OneGrid) { Say("one grid: no ground options here"); return; }
-            if (Ready && player) { havePose = true; keepPos = player.transform.position; keepYaw = player.transform.eulerAngles.y; keepCamYaw = valley.Camera.Yaw; keepCamPitch = valley.Camera.Pitch; }
+            if (Ready && player) { havePose = true; keepPos = player.transform.position; keepYaw = player.transform.eulerAngles.y; keepCamYaw = H.Camera.Yaw; keepCamPitch = H.Camera.Pitch; }
             Option = o; Ready = false;
             runtimeValley.generation.cellSize = settings.CellFor(o);
             runtimeValley.look.snowCoverDepth = settings.snowCoverDepth;
             valley.Rebuild();
         }
 
-        public void StartOver() { if (OneGrid) { Ops.Clear(); Stake = default; Ready = false; valley.Rebuild(); return; } Ops.Clear(); Stake = default; havePose = Ready; if (Ready) { keepPos = player.transform.position; keepYaw = player.transform.eulerAngles.y; keepCamYaw = valley.Camera.Yaw; keepCamPitch = valley.Camera.Pitch; } SetOption(Option); }
+        public void StartOver() { if (OneGrid) { Ops.Clear(); Stake = default; Ready = false; if (valley) valley.Rebuild(); return; } Ops.Clear(); Stake = default; havePose = Ready; if (Ready) { keepPos = player.transform.position; keepYaw = player.transform.eulerAngles.y; keepCamYaw = H.Camera.Yaw; keepCamPitch = H.Camera.Pitch; } SetOption(Option); }
 
         void Bind()
         {
-            bound = valley.Ground; BoundAt = Time.realtimeSinceStartup; player = valley.Player;
+            bound = H.Ground; BoundAt = Time.realtimeSinceStartup; player = H.Player;
             if (FineMesh) Destroy(FineMesh.gameObject);
             Fine = OneGrid ? FineGround.OnTheGrid(bound) : new FineGround(bound, settings.DivFor(Option), Option == GroundOption.C);
             var fm = new GameObject("Fine layer"); fm.transform.SetParent(root, false);
             FineMesh = fm.AddComponent<FineMesh>();
             if (!OneGrid) ApplyLook(false);
-            FineMesh.Bind(Fine, valley.Chunks, CurrentLook(), runtimeValley.groundMaterial, settings.snowCoverDepth);
-            if (!OneGrid) { player.Ground = new Dig2Ground(Fine); valley.Camera.SnowTop = Fine.SurfaceHeight; }
-            if (!kick) kick = valley.Camera.gameObject.AddComponent<Dig.CameraKick>();
+            FineMesh.Bind(Fine, H.Chunks, CurrentLook(), runtimeValley ? runtimeValley.groundMaterial : H.GroundMaterial, settings.snowCoverDepth);
+            if (shiftHost != H) { if (shiftHost != null) shiftHost.WorldShifted -= OnWorldShifted; shiftHost = H; shiftHost.WorldShifted += OnWorldShifted; }
+            if (!OneGrid) { player.Ground = new Dig2Ground(Fine); H.Camera.SnowTop = Fine.SurfaceHeight; }
+            if (!kick) kick = H.Camera.gameObject.AddComponent<Dig.CameraKick>();
             if (!pick) { pick = MakePick(player.transform); shovel = MakeShovel(player.transform); }
             Soil = 0f; SnowMoved = 0f; Load = 0f; swingT = -1f; throwT = -1f; Press.Reset(); LevelSet = false; WorstStrikeMs = 0f; WorstFrameMs = 0f;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             if (OneGrid) Ops.Clear(); // the grid is the record here: nothing is done again
             foreach (var op in Ops) Do(op);
-            valley.Chunks.Flush(); FineMesh.Flush();
+            H.Chunks.Flush(); FineMesh.Flush();
             ReplayMs = (float)sw.Elapsed.TotalMilliseconds;
-            if (havePose) { player.Place(keepPos, keepYaw); valley.Camera.Yaw = keepCamYaw; valley.Camera.Pitch = keepCamPitch; }
+            if (havePose) { player.Place(keepPos, keepYaw); H.Camera.Yaw = keepCamYaw; H.Camera.Pitch = keepCamPitch; }
             Physics.SyncTransforms();
             Ready = true;
             Debug.Log($"DIG2 option {Option}: cell {bound.Cell} m, fine {Fine.Fine:0.000} m (owns ground {Fine.OwnsGround}), {Ops.Count} ops done again in {ReplayMs:0} ms");
         }
 
         // ---------------- review light ----------------
-        LookSettings CurrentLook() => reviewOn ? (reviewCopy ??= JsonUtility.FromJson<LookSettings>(JsonUtility.ToJson(settings.reviewLook))) : runtimeValley.look;
+        LookSettings CurrentLook() => reviewOn ? (reviewCopy ??= JsonUtility.FromJson<LookSettings>(JsonUtility.ToJson(settings.reviewLook))) : runtimeValley ? runtimeValley.look : H.Look;
         public bool ReviewLight => reviewOn;
         public void SetReviewLight(bool on) { if (OneGrid) return; reviewOn = on; if (Ready) ApplyLook(true); }
         void ApplyLook(bool rehook)
         {
             var ls = CurrentLook(); ls.snowCoverDepth = settings.snowCoverDepth;
             var look = valley.GetComponentInChildren<SurvivalLook>(); if (look) { look.Settings = ls; look.Apply(); }
-            valley.Chunks.Build(valley.Ground, runtimeValley.generation.chunkSize, ls, runtimeValley.groundMaterial);
-            if (rehook && FineMesh) { FineMesh.Rehook(valley.Chunks); FineMesh.SetLook(ls, settings.snowCoverDepth); for (int j = 0; j < bound.Nz; j++) for (int i = 0; i < bound.Nx; i++) if (Fine.IsHidden(i, j)) valley.Chunks.Touch(i, j); valley.Chunks.Flush(); }
+            H.Chunks.Build(H.Ground, runtimeValley.generation.chunkSize, ls, runtimeValley.groundMaterial);
+            if (rehook && FineMesh) { FineMesh.Rehook(H.Chunks); FineMesh.SetLook(ls, settings.snowCoverDepth); for (int j = 0; j < bound.Nz; j++) for (int i = 0; i < bound.Nx; i++) if (Fine.IsHidden(i, j)) H.Chunks.Touch(i, j); H.Chunks.Flush(); }
             Physics.SyncTransforms();
         }
 
@@ -198,12 +216,12 @@ namespace GE.Survival.Dig2
         void Update()
         {
             if (hitStopLeft > 0f) { hitStopLeft -= Time.unscaledDeltaTime; if (hitStopLeft <= 0f) Time.timeScale = 1f; }
-            if (!valley || !valley.Ready) return;
-            if (valley.Ground != bound) Bind();
+            if (H == null || !H.Ready) return;
+            if (H.Ground != bound) Bind();
             if (!Ready) return;
             ShapeRadius = Mathf.Clamp(ShapeRadius, settings.shape.minRadius * W, settings.shape.maxRadius * W);
             if (UseInput) ReadInput();
-            if (valley && valley.Camera) valley.Camera.PitchCap = UseInput ? settings.feel.camPitchCapDeg : 999f; // LEVEL-PACK2
+            if (H != null && H.Camera) H.Camera.PitchCap = UseInput ? settings.feel.camPitchCapDeg : 999f; // LEVEL-PACK2
             Aim();
             SwingUpdate();
             LevelPreview();
@@ -216,9 +234,9 @@ namespace GE.Survival.Dig2
         void LateUpdate()
         {
             if (!Ready) return;
-            if (reviewOn && reviewCopy != null && valley.Camera)
+            if (reviewOn && reviewCopy != null && H.Camera)
             {
-                var f = Vector3.ProjectOnPlane(valley.Camera.transform.forward, Vector3.up); if (f.sqrMagnitude < 1e-4f) f = Vector3.forward;
+                var f = Vector3.ProjectOnPlane(H.Camera.transform.forward, Vector3.up); if (f.sqrMagnitude < 1e-4f) f = Vector3.forward;
                 reviewCopy.sunAngles = new Vector2(settings.reviewSunPitch, Quaternion.LookRotation(f).eulerAngles.y + settings.reviewSunYaw);
             }
             Ghost();
@@ -299,8 +317,8 @@ namespace GE.Survival.Dig2
         // the crosshair's ray passes within stakeGrab of the post (from 0.5 m under its base to 2 m over it)
         public bool LookingAtStake()
         {
-            if (!Stake.Planted || !valley.Camera) return false;
-            var ray = valley.Camera.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            if (!Stake.Planted || !H.Camera) return false;
+            var ray = H.Camera.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             float g = settings.level.stakeGrab;
             for (float t = 0f; t < 30f; t += 0.05f)
             {
@@ -325,7 +343,7 @@ namespace GE.Survival.Dig2
         {
             Ops.Clear(); Ops.AddRange(sv.Ops); Stake = sv.Stake; Mode = sv.Mode;
             float w0 = W; Big = sv.Big; ShapeRadius *= W / w0;
-            if (Ready && player) { havePose = true; keepPos = player.transform.position; keepYaw = player.transform.eulerAngles.y; keepCamYaw = valley.Camera.Yaw; keepCamPitch = valley.Camera.Pitch; }
+            if (Ready && player) { havePose = true; keepPos = player.transform.position; keepYaw = player.transform.eulerAngles.y; keepCamYaw = H.Camera.Yaw; keepCamPitch = H.Camera.Pitch; }
             SetOption(sv.Option);
         }
 
@@ -335,7 +353,7 @@ namespace GE.Survival.Dig2
         {
             var chest = player.transform.position + Vector3.up * 1.2f;
             if (HasAimOverride) { HasAim = true; AimPoint = AimOverride; AimInReach = Vector3.Distance(chest, AimPoint) <= settings.feel.reach; return; }
-            var ray = valley.Camera.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            var ray = H.Camera.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             int n = Physics.RaycastNonAlloc(ray, hits, 60f, ~0, QueryTriggerInteraction.Ignore);
             float best = float.MaxValue; HasAim = false;
             for (int k = 0; k < n; k++)
@@ -407,7 +425,7 @@ namespace GE.Survival.Dig2
             var to = (wood ?? AimPoint) - player.transform.position; to.y = 0f;
             if (to.sqrMagnitude > 0.01f) player.transform.rotation = Quaternion.RotateTowards(player.transform.rotation, Quaternion.LookRotation(to), settings.feel.faceTurnDeg * Time.deltaTime);
         }
-        Vector2 CameraRight() { var r = valley.Camera.transform.right; var v = new Vector2(r.x, r.z); return v.sqrMagnitude < 1e-4f ? Vector2.right : v.normalized; }
+        Vector2 CameraRight() { var r = H.Camera.transform.right; var v = new Vector2(r.x, r.z); return v.sqrMagnitude < 1e-4f ? Vector2.right : v.normalized; }
         Vector3 Chest => player.transform.position + Vector3.up * 1.2f;
 
         // the hit point is the crosshair at the impact, not at the click
@@ -432,7 +450,7 @@ namespace GE.Survival.Dig2
         public bool Throwing => throwT >= 0f;
         public Vector2 ThrowTarget()
         {
-            var pos = player.transform.position; var fwd = valley.Camera.transform.forward;
+            var pos = player.transform.position; var fwd = H.Camera.transform.forward;
             return Dig2Rules.ThrowPoint(new Vector2(pos.x, pos.z), HasAim, new Vector2(AimPoint.x, AimPoint.z), new Vector2(fwd.x, fwd.z), settings.shovel.throwMaxDistance);
         }
         // LEVEL-PACK: the held load grows to `target` m3 from the press's spot: a wider bowl of the same depth (its rim, as the
@@ -543,15 +561,15 @@ namespace GE.Survival.Dig2
         Plan StrikeNow(DigOp op)
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            int chunkRebuilds = valley.Chunks.Rebuilds;
-            valley.Chunks.BeginTrack(); // SMOOTH-1: rebuild only the chunks this strike changed; the drift's queue keeps its budget
+            int chunkRebuilds = H.Chunks.Rebuilds;
+            H.Chunks.BeginTrack(); // SMOOTH-1: rebuild only the chunks this strike changed; the drift's queue keeps its budget
             var p = Do(op); LastPlan = p; Strikes++;
             LastRulesMs = (float)sw.Elapsed.TotalMilliseconds;
-            valley.Chunks.FlushTracked(); LastChunkMs = (float)sw.Elapsed.TotalMilliseconds - LastRulesMs;
+            H.Chunks.FlushTracked(); LastChunkMs = (float)sw.Elapsed.TotalMilliseconds - LastRulesMs;
             FineMesh.Flush(); LastFineMs = FineMesh.LastFlushMs;
             LastStrikeMs = (float)sw.Elapsed.TotalMilliseconds;
-            LastChunksRebuilt = valley.Chunks.Rebuilds - chunkRebuilds;
-            int perChunk = valley.Chunks.CellsPerChunk * valley.Chunks.CellsPerChunk * 2;
+            LastChunksRebuilt = H.Chunks.Rebuilds - chunkRebuilds;
+            int perChunk = H.Chunks.CellsPerChunk * H.Chunks.CellsPerChunk * 2;
             LastTris = LastChunksRebuilt * perChunk + FineMesh.LastTrisBuilt;
             if (!p.Empty) { Ops.Add(op); WorstStrikeMs = Mathf.Max(WorstStrikeMs, LastStrikeMs); }
             Physics.SyncTransforms();
@@ -562,7 +580,7 @@ namespace GE.Survival.Dig2
         void Feel(DigOp op, Plan p)
         {
             var f = settings.feel; var at = new Vector3(op.At.x, Fine.SurfaceHeight(op.At.x, op.At.y), op.At.y);
-            var toCam = (valley.Camera.transform.position - at).normalized; var look = CurrentLook();
+            var toCam = (H.Camera.transform.position - at).normalized; var look = CurrentLook();
             if (p.Empty)
             {
                 if (op.Tool == Dig2Tool.Level && p.Blocked == 0 && p.Limited == 0) { Say(p.NoSoil ? "no soil to fill with: dig with the pick first" : "flat here"); return; }
