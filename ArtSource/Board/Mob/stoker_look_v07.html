@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Stoker look v07 — mechanical joints and realism on the director's proportion (MOB-LOOK-5b)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{background:#1b1c1f;color:#ddd;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;margin:0;padding:18px 22px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 6px;border-top:1px solid #333;padding-top:16px}
+p,li{max-width:1100px}img{width:100%;display:block;border-radius:4px;margin:6px 0}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.muted{color:#999}.con{color:#e8a0a0}
+table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #3a3c41;padding:6px 10px;text-align:left;vertical-align:top}th{background:#2a2c31}
+</style></head><body>
+<h1>Stoker look v07: his proportion as a guide, every joint connected, built to walk</h1>
+<p class="muted">MOB-LOOK-5b · Art · 2026-12-15 · Replaces the v06 "zero change" rule after the director's note: connect the arms with mechanical design, follow the proportion loosely, make it realistic. His file is still untouched. Work file: ArtSource/Characters/Stoker/G/stoker_G_director_v01_mech.blend (built by script from his file). Earlier v06 stays on the board.</p>
+
+<h2>Cons first</h2>
+<ul class="con">
+<li>The firebox door is small: 10 × 5 cm. It takes sticks and kindling, not the ~15 kg rounds the player burns. A bigger door would cut into the seam rows and come close to the core.</li>
+<li>The arms still sit 19-23 mm out from the torso side (his placement). I bridged the gap with a flange and a trunnion drum rather than move the arms in. The shoulder now reads as a large knob.</li>
+<li>The hip brackets are bolted to a curved, sloping part of the shell, so they read a little like shelves from a low angle.</li>
+<li>Even wider, the feet don't make it a snow walker. Rough estimate: about 35 kg (3 mm steel shell plus core and limbs). That gives about 11 kPa standing on two 11 × 19 cm plates and about 22 kPa on one foot while walking. That is like a person in boots: it sinks in fresh powder and holds on packed snow. Snowshoes are about 3-7 kPa.</li>
+<li>The core is still flatter than his wire dome (4 mm of his side outline removed). The vent stub, now the firebox flue, still sticks out 42 mm behind the head.</li>
+<li>Triangles: his 3,308, plus 21,976 added (core 2,664, rivets 7,104). The rivets and seams are meant to be baked to a normal map; after that, about 15k are added.</li>
+<li>This is a look test. Nothing is rigged, and the joints have not been posed through their range.</li>
+</ul>
+
+<h2>How it works as a machine</h2>
+<table><tr><th>Part</th><th>What I added</th><th>Why</th></tr>
+<tr><td>Shoulder</td><td>Bolted flange on the torso side, a trunnion drum (bearing housing) running out through his ball, an axle with a castle nut, a lug under the drum, and a push-rod actuator from a bracket on the back to the upper arm.</td><td>The arm had no load path; it floated 2 cm off the shell. Now the arm pivots on an axle carried by the shell and is driven by the rod.</td></tr>
+<tr><td>Elbow</td><td>Clevis cheek plates either side of his elbow drum, through-pin and nuts.</td><td>A pin in double shear can carry the forearm and a load.</td></tr>
+<tr><td>Wrist</td><td>Swivel collar between forearm end and palm, bearing ring.</td><td>The clamp hand can turn.</td></tr>
+<tr><td>Neck</td><td>Slewing ring under the cap head with a bolt circle.</td><td>The head can turn; the ring takes its weight.</td></tr>
+<tr><td>Hip</td><td>Bolted pad under the shell, two cheek plates, a bearing drum on the thigh top, and a hip pin with nuts.</td><td>The thigh only overlapped the shell. Now it hangs on a pin.</td></tr>
+<tr><td>Knee</td><td>Clevis cheeks round his ball knee, a pin, and straps up to the thigh and down to the shin.</td><td>His ball knee becomes the hub of a real hinge.</td></tr>
+<tr><td>Ankle / foot</td><td>Ankle cheeks and pin (v06); foot plate widened from 7 × 13 to 11 × 19 cm.</td><td>Less sinking (see cons).</td></tr>
+<tr><td>Fire</td><td>Firebox door on the front belly under the core (hinged, latch handle, draft slider for air), a faint ember glow in the gap, and the vent stub as the flue behind the head.</td><td>Wood goes in low, heat rises past the fan heater in the core and blows out of the grille, and smoke leaves at the top.</td></tr>
+<tr><td>Core</td><td>Three toggle clamps on the chest collar and a carry bail on the core rim (it comes out with the core).</td><td>The clamps show how the core is held in and released; the bail is what the player grabs.</td></tr>
+<tr><td>Service</td><td>Bolted rear access hatch with a lift tab; 3 mm shell and 5 mm door.</td><td>There is a way in to the fan and the fire.</td></tr>
+</table>
+
+<h2>Turnaround: his plain model above, mine below</h2>
+<img src="stoker_look_v07/turnaround_his_vs_detailed.jpg">
+
+<h2>Joints and firebox close-ups</h2>
+<img src="stoker_look_v07/mech_joints_and_firebox.jpg">
+
+<h2>Honest comparison: my outline over his (1 px = 1 mm)</h2>
+<p class="muted">Black = his outline, orange = mine; orange fill = added, blue fill = removed. Front: +10,830 mm² (6.9 % of his area), nothing removed. Side: +6,246 mm² (7.2 %), 1,584 mm² removed at the core dome.</p>
+<div class="g2"><img src="stoker_look_v07/compare_overlay_front_with_vent.jpg"><img src="stoker_look_v07/compare_overlay_side_with_vent.jpg"></div>
+<div class="g2"><img src="stoker_look_v07/compare_overlay_front_without_vent.jpg"><img src="stoker_look_v07/compare_overlay_side_without_vent.jpg"></div>
+<table><tr><th>Where I departed</th><th>How much</th><th>Why</th></tr>
+<tr><td>Feet</td><td>+20 mm each side (front view), +30 mm toe and heel (side)</td><td>Ground pressure</td></tr>
+<tr><td>Shoulders</td><td>+15 mm outside his ball</td><td>Trunnion drum and nut: a real load path</td></tr>
+<tr><td>Hips</td><td>+17 mm each side at the shell bottom</td><td>Hip bracket, drum and pin</td></tr>
+<tr><td>Knees, elbows, wrists</td><td>+4 to 8 mm</td><td>Clevis cheeks, pins, straps, swivel collar</td></tr>
+<tr><td>Belly front</td><td>+22 mm (side view)</td><td>Firebox door handle and latch</td></tr>
+<tr><td>Behind the head</td><td>+42 mm (with flue), +14 mm without</td><td>Flue stub; the visor brow is +14 mm in front</td></tr>
+<tr><td>Core front</td><td>-4 mm</td><td>The fan-heater core is flatter than his wire dome</td></tr>
+<tr><td>Kept as his</td><td>Torso shape, head, limb lengths, knee balls, core position, 80 cm height</td><td></td></tr>
+</table>
+
+<h2>Close-up: chest and head</h2>
+<img src="stoker_look_v07/closeup_chest_head.jpg">
+<h2>Flue stub: without and with</h2>
+<img src="stoker_look_v07/vent_without_with.jpg">
+
+<h2>Core: five grille designs on the same fan-heater core (his socket, 15.2 cm)</h2>
+<p>Top lit, bottom unlit. A = v03 segmented ring with louvres (lead, used on the body). B = fan guard. C = spokes. D = rings and cross. E = honeycomb.</p>
+<img src="stoker_look_v07/grille_row.jpg">
+<h2>Core out: empty socket, core on the snow, core on the pack (28 cm bay with an adapter plate)</h2>
+<img src="stoker_look_v07/core_out_on_pack.jpg">
+
+<h2>Scenes</h2>
+<img src="stoker_look_v07/scene_edge.jpg">
+<img src="stoker_look_v07/scene_night.jpg">
+<img src="stoker_look_v07/scene_frozen.jpg">
+<h2>Fog read (his left, mine right)</h2>
+<div class="g2"><img src="stoker_look_v07/fog_25m.jpg"><img src="stoker_look_v07/fog_38m.jpg"></div>
+</body></html>
