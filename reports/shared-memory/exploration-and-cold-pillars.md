@@ -52,3 +52,11 @@ Lead's opinion given the same turn (mine, not approved): agree on no hunger; foo
 ## Verdict on BACK-3 v01 (12-14 late night)
 - Heater (rotor + fading 12-segment coil ring): "I like it already" = approved design. Lead's calls on top: 28 cm, dimmer rotor.
 - Life bar: visual of A (frost, crystal edge) + size of C (fat bar) + B's rime on the outside edges; ice comes in from the LEFT, not the right. Art drawing v02.
+
+## Life bar APPROVED 12-14 late night ("I like this life bar version already") = LIFE-BAR v05
+- Sheet: ArtSource/Board/Cold/life_bar_v05/life_bar_v05.jpg (script tools/art/life_bar_board_v05.py).
+- Steel housing with a recessed slot; life = dull red fill from the left; grey steel back wall where life is gone.
+- Cold = broken white frost crust (about 50 % cover) + 8 px spikes on the housing's top and bottom edges, growing from the left along the FULL bar with a crisp front; 40 % see-through frost on the bare back wall; ~15 % frost texture on the red (red stays red); ice cap at 100 %.
+- Rule: life and cold both left-anchored, longer = more; cold measured on the full bar, hurts only at 100 %; a wound = red shrinks with no frost.
+- Heater on the back approved earlier the same night: rotor + 12 fading coil segments (sheet back_heater_v04). Rotor brightness still open (Lead dimmed it; best judged in motion).
+- Not built in the game yet. Owed: Lead's numbers sheet for the three layers (heater charge -> cold -> life) for his yes.
