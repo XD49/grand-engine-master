@@ -9,3 +9,10 @@ Director, Tue 15 Dec 2026 ~05:45: "we have a lot of physics for the item... a lo
 
 **Why:** the valley plan multiplies wood and adds movers (log push, logs on river ice, rolling rocks); he wants design to follow measured limits.
 **How to apply:** job PHYS-BENCH-1 briefed to Coder 4 (resting wood, awake wood, boulders, logs on ice, mixed worst case, far pages, fire-scan cost; table of safe / tight / too much on the laptop and home PC). Quote its numbers, not guesses, in any later design that adds physics things. Related: [[stamina-verdict-and-next-12-14]] (PUSH-1, log driving), [[beat-rule-and-terrain-v2-12-14]] (BIOME-1), [[systemic-game]].
+
+## What is known before the bench (Coder 4, 15 Dec; laptop PC1 = Ryzen 5600H, RTX 3060)
+- Measured: 100 lying trunks 9.7 ms frame; 500 trunks 14.6 ms (p95 23.6). 542 sleeping bodies cost 0.1-0.2 ms of physics. The cost is the FIRE MODEL scanning every segment (7.3 ms a wood step at 500 trunks, even cold).
+- Measured burning: 50 pieces in a bonfire fine (10.5 ms); 100 burning trunks 28 ms, p95 61 ms (over the 50 ms gate); 500 burning 165 ms.
+- Estimate: 1,000-1,500 lying pieces is the edge on the laptop today.
+- Unknown: many pieces moving at once, boulders, logs on ice. Wood does not touch a terrain collider today (own physics scene, pads under awake pieces), so rolling far downhill and sliding on ice need new code.
+- Bench accepted: 1.5 days right after step 1b; first walk moves to about 23-24 Dec.
