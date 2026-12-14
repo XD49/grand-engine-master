@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>MOB-LOOK-1 — the Stoker, three looks (v01)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;background:#3a3c40;color:#e2e2de;font:16px/1.45 Arial,Helvetica,sans-serif}
+main{max-width:1320px;margin:0 auto;padding:24px}
+h1{font-size:26px;margin:0 0 4px} h2{font-size:21px;margin:34px 0 8px;border-top:1px solid #55585e;padding-top:18px}
+p,li{max-width:900px} .small{color:#b4b6b8;font-size:14px}
+img{display:block;max-width:100%;height:auto;border:1px solid #2c2e31;margin:8px 0}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1 1 300px}
+.warn{background:#4a3f36;border-left:4px solid #e0782a;padding:10px 14px;margin:14px 0}
+table{border-collapse:collapse;margin:10px 0}td,th{border:1px solid #55585e;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#45484d}
+</style></head><body><main>
+<h1>MOB-LOOK-1: the Stoker, three looks</h1>
+<p class="small">v01 · Art · 15 Dec · concept pictures only, no Unity. Built as rigid parts on joints in Blender, Eevee, dusk, washed-out grade, fog added from a depth pass.</p>
+
+<div class="warn"><b>Read this first: these are grey-box concepts, not paintings.</b><br>
+This seat has no image generator, and Tripo/Meshy are off for this job.<br>
+So every picture is a real rigid-part model built from primitives.<br>
+That is good for judging shape, scale, build cost and the fog read.<br>
+It is weak for mood, surface and charm: no painted texture, rough cloth, crude faces.<br>
+If the director wants painted concept art, that needs a different tool.</div>
+
+<h2>Comparison: same scale, same light</h2>
+<img src="lineup.png" alt="lineup of the four Stokers next to a 1.8 m human">
+<table>
+<tr><th>Look</th><th>Back story (two lines)</th></tr>
+<tr><td>1 · Family friendly</td><td>House stoves that kept the homes warm.<br>The homes are gone; they still gather round a fire, waiting for someone to come back.</td></tr>
+<tr><td>2 · Diesel punk</td><td>Army camp units left behind when the war moved on.<br>They are still carrying out their last order: keep the fire lit.</td></tr>
+<tr><td>3 · Tragic (Elden Ring tone)</td><td>Children of the old faith, each given an ember from the great fire.<br>They must keep it alive until the Engine wakes, and most of them freeze first.</td></tr>
+<tr><td>Lead's mix (3 + 2)</td><td>The children of 3, wearing the army iron of 2: stencil number, riveted chest, cloth hood.<br>Labelled as the Lead's pick, not the director's.</td></tr>
+</table>
+
+<h2>Read in fog at 25 m and 38 m</h2>
+<p class="small">Third-person height camera, wide lens, same fog for all four. Order left to right: friendly, diesel, tragic, mix. The zoom strips are pixel-doubled crops of the same frame.</p>
+<div class="row"><div><b>25 m</b><img src="fog_25m.png" alt="fog test 25 m"><img src="fog_25m_zoom.png" alt="fog test 25 m zoom"></div>
+<div><b>38 m</b><img src="fog_38m.png" alt="fog test 38 m"><img src="fog_38m_zoom.png" alt="fog test 38 m zoom"></div></div>
+
+<h2>Frank note: build cost and fog read</h2>
+<ul>
+<li><b>Reads best in fog: 1 (friendly).</b> The round body is a solid blob, the big firebox glows wide, and the pale lamp eyes still show at 38 m.</li>
+<li><b>Second: 2 (diesel).</b> The box body holds its shape, and the louvre glow is a clear warm square.</li>
+<li><b>3 and the mix read worst.</b> Thin rods vanish in fog by 25 m; at 38 m only the ember dot and the smoke line are left.</li>
+<li>For 3, that could be the point: a lone spark in the fog fits the dread and the story.</li>
+<li>But the player must spot them to hunt or spare them, so 3 needs a bigger ember and a fuller cloth outline.</li>
+<li><b>Cheapest to build: 1.</b> About 30 parts on 14 joints, big simple shapes, one enamel material.</li>
+<li><b>2 costs a little more.</b> About 45 parts; the rivets, stencil and hose detail should go into a texture, not geometry.</li>
+<li><b>3 costs the most.</b> The cloth wraps and torn strips break the rigid-iron method.</li>
+<li>They must be stiff, pre-shaped cloth parts bound to bones; real cloth sim is out at herd counts.</li>
+<li>The thin limbs also need care to stay readable at 128 px textures.</li>
+<li><b>The mix sits between 2 and 3 in cost.</b> The iron chest is rigid and cheap; only the hood and shoulder wrap are cloth.</li>
+<li><b>My position: the Lead's mix is the right story.</b> To make it read, build it on the bigger, solid chest of 2, keep the hood, and double the ember size.</li>
+<li>Look 1 is the safest read but clashes with the dread and Silent Hill tone in our memories.</li>
+</ul>
+
+<h2>1 · Family friendly — round pot-belly stove</h2>
+<img src="friendly_main.png" alt="friendly Stoker at dusk in snow">
+<img src="friendly_sheet.png" alt="friendly sheet: front, side, carry, sit, frozen">
+<p><b>Big kin, 2.7 m: the house stove.</b> An old kitchen range with oven doors, a tall stack and heavy fists.</p>
+<img src="friendly_kin.png" alt="friendly big kin">
+
+<h2>2 · Diesel punk — walking field stove</h2>
+<img src="diesel_main.png" alt="diesel Stoker at dusk in snow">
+<img src="diesel_sheet.png" alt="diesel sheet">
+<p><b>Big kin, 2.7 m: the camp boiler.</b> A riveted boiler drum, two stacks and hammer hands.</p>
+<img src="diesel_kin.png" alt="diesel big kin">
+
+<h2>3 · Tragic — the ember child</h2>
+<img src="tragic_main.png" alt="tragic Stoker at dusk in snow">
+<img src="tragic_sheet.png" alt="tragic sheet">
+<p><b>Big kin, 2.7 m: the elder who handed out the embers.</b> A tall robe, a full halo ring and a brazier heart.</p>
+<img src="tragic_kin.png" alt="tragic big kin">
+
+<h2>Lead's pick (not the director's): 3's story in 2's iron</h2>
+<img src="mix_main.png" alt="mix Stoker">
+<img src="mix_kin.png" alt="mix big kin">
+
+<h2>Known faults in this v01</h2>
+<ul>
+<li>The faces are crude: the mask cracks and the lamp eyes are simple primitives.</li>
+<li>The cloth is stiff cones and strips, so it reads as card, not cloth.</li>
+<li>The halo ring on 3 reads like an antenna from some angles.</li>
+<li>The fog is a post depth fog, not the game's own fog, so match the density before trusting the 25/38 m read.</li>
+<li>The human is the A-pose mannequin, scaled to 1.8 m.</li>
+</ul>
+<p class="small">Sources: tools/art/stoker_look_v01/ (stoker.py builds and renders, post.py grades, compose.py makes the sheets, runall.sh runs them all).</p>
+</main></body></html>
