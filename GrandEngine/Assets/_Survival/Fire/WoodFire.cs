@@ -159,7 +159,9 @@ namespace GE.Survival.Fire
     {
         public Vector3 At; public float Kw, Radius, FlameM, EmberKw, DryKgS, WaterKg, WoodKg, P, WindMs; public int Segs, Burning, Pieces; public bool Held; internal int LastPiece;
         public float CarriedKw; // CARRY-1: the share of Kw from held or dragged pieces
-        internal void Reset() { At = default; Kw = Radius = FlameM = EmberKw = DryKgS = WaterKg = WoodKg = P = WindMs = 0f; Segs = Burning = Pieces = 0; Held = false; LastPiece = -1; CarriedKw = 0f; }
+        // WARM-1 (Lead 12-14): its hot segments as capsules (ends, radius), so the felt heat is measured from the nearest of them
+        public readonly List<(Vector3 a, Vector3 b, float r, bool flame)> Caps = new List<(Vector3, Vector3, float, bool)>();
+        internal void Reset() { At = default; Kw = Radius = FlameM = EmberKw = DryKgS = WaterKg = WoodKg = P = WindMs = 0f; Segs = Burning = Pieces = 0; Held = false; LastPiece = -1; CarriedKw = 0f; Caps.Clear(); }
     }
 
     public sealed class WoodFire
@@ -582,7 +584,7 @@ namespace GE.Survival.Fire
                 g.P = ThrowPower(g.Kw, g.WindMs);
             }
             for (int a = 0; a < hot.Count; a++) { var g = byRoot[Find(a)]; var hp = hot[a].p; var hs = hp.S[hot[a].i]; hs.P = g.P; hp.S[hot[a].i] = hs; }
-            for (int a = 0; a < hot.Count; a++) { var g = byRoot[Find(a)]; var s = hot[a].p.S[hot[a].i]; var d = s.At - g.At; g.Radius = Mathf.Max(g.Radius, new Vector2(d.x, d.z).magnitude + hot[a].p.R); }
+            for (int a = 0; a < hot.Count; a++) { var g = byRoot[Find(a)]; var s = hot[a].p.S[hot[a].i]; var d = s.At - g.At; g.Radius = Mathf.Max(g.Radius, new Vector2(d.x, d.z).magnitude + hot[a].p.R); SegEnds(hot[a].p, hot[a].i, out var ca, out var cb); g.Caps.Add((ca, cb, hot[a].p.R, s.S == SegState.Burning)); }
             // wood and water near each fire (for the view: steam, how much is in it)
             foreach (var g in Groups)
             {
@@ -623,8 +625,23 @@ namespace GE.Survival.Fire
         {
             // CARRY-1: what is held or dragged warms as hands only (capped); light, catching and drying still use the full heat
             float h = 0f, hands = 0f;
-            foreach (var g in Groups) { float d = Mathf.Max(0.5f, Vector3.Distance(at, g.At + Vector3.up * 0.3f) - g.Radius), per = Set.feltCPerKw / (d * d); h += per * Mathf.Max(0f, g.Kw - g.CarriedKw); hands += per * g.CarriedKw; }
+            // WARM-1 (Lead 12-14, the BURN-2 fault): the distance is to the group's nearest hot segment (its surface, the flame 0.3 m
+            // over it, at the group's one height as before; embers only when nothing flames), not to the edge of its circle (a long pole or a stick end stretched the circle over the body). A compact fire
+            // reads as before (its nearest segment is its edge); the whole group's kW still counts
+            foreach (var g in Groups) { float d = Mathf.Max(0.5f, NearestCap(g, at)), per = Set.feltCPerKw / (d * d); h += per * Mathf.Max(0f, g.Kw - g.CarriedKw); hands += per * g.CarriedKw; }
             return h + Mathf.Min(hands, Set.handsFeltMaxC);
+        }
+        static float NearestCap(WoodGroup g, Vector3 at)
+        {
+            if (g.Caps.Count == 0) return Vector3.Distance(at, g.At + Vector3.up * 0.3f) - g.Radius;
+            float best = float.MaxValue, y = g.At.y + 0.3f; bool anyFlame = false; foreach (var c in g.Caps) if (c.flame) { anyFlame = true; break; }
+            foreach (var (a, b, r, flame) in g.Caps)
+            {
+                if (anyFlame && !flame) continue; // the flames set it; embers only when nothing flames
+                Vector3 a3 = new Vector3(a.x, y, a.z), ab = new Vector3(b.x - a.x, 0f, b.z - a.z); float t = ab.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector3.Dot(at - a3, ab) / ab.sqrMagnitude) : 0f;
+                best = Mathf.Min(best, Vector3.Distance(at, a3 + ab * t) - r);
+            }
+            return best;
         }
         public WoodGroup GroupNear(Vector3 at, float within)
         {
