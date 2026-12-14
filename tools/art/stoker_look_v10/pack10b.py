@@ -159,6 +159,13 @@ def show(which):
     OLD.hide_render = which != "old"
     for o in NEW: o.hide_render = which != "new"
 mk = emat("mask", (0, 0, 0), 1, (1, 1, 1), 1.0); blk = emat("blk", (0, 0, 0), 1)
+VIEW = A[2] if len(A) > 2 else ""
+if VIEW == "side":                                                  # optional near-profile back view: pack depth shown, coat back seen edge-on
+    tgt = Vector((0.0, 0.05, 1.12)); cam.location = (1.75, 0.75, 1.3); cd.angle = math.radians(32)
+    cam.rotation_euler = (tgt - cam.location).to_track_quat("-Z", "Y").to_euler()
+    for pose, sgn in (("stand", 0), ("twistL", 1)):
+        twist(sgn); show("new"); sc.render.filepath = f"{OUT}/pack_side_{pose}.png"; bpy.ops.render.render(write_still=True)
+    print("DONE side"); raise SystemExit
 POSES = (("stand", 0), ("twistL", 1), ("twistR", -1))
 for pose, sgn in POSES:                                            # beauty renders
     twist(sgn)

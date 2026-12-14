@@ -6,7 +6,7 @@
 <p class="muted">2026-12-15 · Art · Lead's v10 notes: shin under the waist, raised-arm dead marker, real empty socket, coat back filled + dark steel pack. Earlier board: stoker_look_v10.html (kept).</p>
 <h2>Cons first</h2><ul class="con">
 <li>Coat fill is a render-time patch on Body B (source FBX untouched). It is flat and untextured, so it reads as a lighter bib with ragged edges up close.</li>
-<li>The proper fix is a closed coat back in the character model and texture; this patch only keeps director shots free of holes.</li>
+<li>The proper fix is a closed coat back in the character model (queued as CHAR-COAT-1 after v11); this patch only keeps shots free of holes.</li>
 <li>The socket costs +90 triangles, not the ~60 asked. Total is 7,176 + 20 (stick), still under the 7,452 budget.</li>
 <li>At 25 m the body is still small and grey on grey; the raised arm is the only clear silhouette.</li>
 <li>Shut and gone look alike at 25 m (accepted: the difference is the reward for walking up).</li>
@@ -29,9 +29,9 @@
 <div class="g3"><figure style="margin:0"><img src="stoker_look_v10/dead_shut_25m_b.jpg" alt="shut 25 m"><figcaption class="muted">shut 25 m</figcaption></figure><figure style="margin:0"><img src="stoker_look_v10/dead_fed_25m_b.jpg" alt="fed 25 m"><figcaption class="muted">fed 25 m</figcaption></figure><figure style="margin:0"><img src="stoker_look_v10/dead_gone_25m_b.jpg" alt="gone 25 m"><figcaption class="muted">gone 25 m</figcaption></figure></div>
 <h2>3. Gone: a real empty socket (pocket r 0.104 m, dark firebox, hinge lugs on the rim)</h2>
 <figure style="margin:0"><img src="stoker_look_v10/dead_gone_socket_b.jpg" alt="gone, close: empty hole instead of the flat disc"><figcaption class="muted">gone, close: empty hole instead of the flat disc</figcaption></figure>
-<h2>4. Coat back filled, pack in neutral dark steel (shape unchanged)</h2>
-<figure style="margin:0"><img src="stoker_look_v10/pack_zoom_b.jpg" alt="old A2b vs new core pack, CAM-1, standing + both run twists"><figcaption class="muted">old A2b vs new core pack, CAM-1, standing + both run twists</figcaption></figure>
-<figure style="margin:0"><img src="stoker_look_v10/pack_frame_b.jpg" alt="full game frame, standing"><figcaption class="muted">full game frame, standing</figcaption></figure>
+<h2>4. Pack in neutral dark steel (shape unchanged); coat back is a placeholder</h2>
+<figure style="margin:0"><img src="stoker_look_v10/pack_frame_b.jpg" alt="full game frame, standing: old A2b left, new core pack right"><figcaption class="muted">full game frame, standing: old A2b left, new core pack right</figcaption></figure>
+<figure style="margin:0"><img src="stoker_look_v10/pack_close_b.jpg" alt="new pack, cropped from the CAM-1 frame"><figcaption class="muted">new pack, cropped from the CAM-1 frame: standing and both run twists. Coat back is a placeholder.</figcaption></figure>
 <p class="muted">Screen share of the new pack: 0.65% standing, 0.63% / 0.59% in the run twists (old A2b 2.35%). The pack moved back 2.7 cm to sit on the filled coat.</p>
 <h2>Files</h2><p class="muted">tools/art/stoker_look_v10/ (build10 with SOCK arg, dead10b, pack10b, export10b, export10bls) · Characters/Stoker/G/stoker_G_v10b_rig.blend, stoker_G_v10b_longshin_rig.blend · stoker_look_v10/v10b/ (joints, poses, limits sweep, longshin/) · dead_info_b.json · pack_info_b.json · pack_share_b.json</p>
 </body></html>
