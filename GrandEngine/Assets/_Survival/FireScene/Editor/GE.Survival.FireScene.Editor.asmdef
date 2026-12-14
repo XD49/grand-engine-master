@@ -15,6 +15,9 @@
         "GE.Survival.Haul",
         "GE.Survival.Anim",
         "GE.Survival.Hold",
+        "GE.Survival.Terrain",
+        "GE.Survival.Terrain.Editor",
+        "GE.Survival.World",
         "Unity.InputSystem"
     ],
     "includePlatforms": [

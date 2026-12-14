@@ -13,26 +13,31 @@ namespace GE.Survival.FireScene
     {
         IGroundHost shiftHost;
         public int Shifts { get; private set; }
-        public float LastShiftMs { get; private set; }
+        public float LastShiftMs { get; private set; }  // the wood's part of the last shift (the freeze included), ms
+        public float WorstShiftMs { get; private set; }
+        public float WorstFreezeMs { get; private set; }
+        float freezeMs;
         void HookShift()
         {
             var h = one ? one.Valley : null; if (h == shiftHost) return;
             if (shiftHost != null) shiftHost.WorldShifted -= OnWorldShifted;
             shiftHost = h; if (h != null) h.WorldShifted += OnWorldShifted;
         }
-        void UnhookShift() { if (shiftHost != null) shiftHost.WorldShifted -= OnWorldShifted; shiftHost = null; }
+        void UnhookShift() { if (shiftHost != null) shiftHost.WorldShifted -= OnWorldShifted; shiftHost = null; UnhookFreeze(); }
 
         void OnWorldShifted(Vector3 d)
         {
             float t0 = Time.realtimeSinceStartup;
-            W?.Shift(d); bodies?.Shift(d); if (Hold) Hold.Shift(d);
+            W?.Shift(d, false); bodies?.Shift(d); if (Hold) Hold.Shift(d);
             CampAt += d; StoreAt += d; BoardAt += d; AimPoint += d; matchAt += d; lastGroove += d; GrooveAt += d;
             if (root) foreach (Transform c in root) c.position += d;
             var axe = GetComponent<WoodAxe>(); if (axe) axe.Shift(d);
             var build = GetComponent<BuildRig>(); if (build) build.Shift(d);
             var night = GetComponent<NightScene>(); if (night) night.Shift(d);
+            Thaw(); TreesInWindow(); // the pages that came back: their wood lies again (their bodies are made at the next frame's sync)
+            W?.BuildNear(); // once, for the shift, the freeze and the thaw
             Physics.SyncTransforms();
-            Shifts++; LastShiftMs = (Time.realtimeSinceStartup - t0) * 1000f;
+            Shifts++; LastShiftMs = (Time.realtimeSinceStartup - t0) * 1000f + freezeMs; WorstShiftMs = Mathf.Max(WorstShiftMs, LastShiftMs); WorstFreezeMs = Mathf.Max(WorstFreezeMs, freezeMs); freezeMs = 0f;
         }
     }
 }

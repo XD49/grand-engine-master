@@ -84,7 +84,7 @@ namespace GE.Survival.Hold
             movers = new IHoldMover[] { PhysicsMover, SlideMover };
         }
 
-        void OnDestroy() { HookSupport(false); if (one != null && one.Valley != null && one.Valley.Chunks != null) one.Valley.Chunks.Baked -= OnBaked; foreach (var m in new Object[] { wood, glow, stepMat, markMat, ghostMat }) if (m) Destroy(m); if (Player) { Player.SetLoad(this, 0f); Player.SetSpeedShare(this, 1f); } }
+        void OnDestroy() { HookSupport(false); if (one != null && one.Valley != null && one.Valley.Chunks != null) one.Valley.Chunks.Baked -= OnBaked; foreach (var m in new Object[] { wood, glow, stepMat, markMat, ghostMat }) if (m) Destroy(m); if (one != null && one.Valley != null && Player) { Player.SetLoad(this, 0f); Player.SetSpeedShare(this, 1f); } }
 
         void Build()
         {

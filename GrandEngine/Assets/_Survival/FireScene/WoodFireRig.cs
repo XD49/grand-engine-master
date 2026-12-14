@@ -189,7 +189,7 @@ namespace GE.Survival.FireScene
         void Update()
         {
             if (!one || !one.Ready || one.Clock == null) return;
-            HookShift(); // TERRAIN-1b: follow the host's window
+            HookShift(); HookFreeze(); // TERRAIN-1b: follow the host's window, freeze the pages that leave it
             if (bound != one.Valley.Ground) Setup();
             if (!helpSet && Snow.HelpReady) { helpSet = true; ApplyHelp(); }
             if (one.Valley.Camera) one.Valley.Camera.LookDownMin = view.lookDownDeg;
@@ -261,7 +261,10 @@ namespace GE.Survival.FireScene
             }
             // (direct: the line meets the piece before the ground, or within its own thickness past it: a piece half sunk in snow)
             Aimed = pick; AimedDirect = pick != null && pick == hitP && best < tg + VisR(pick) + 0.05f;
+            if (AimTest != null && W.Pieces.Contains(AimTest)) { Aimed = AimTest; AimedDirect = true; AimPoint = AimTest.Mid; }
         }
+        // gates only: the crosshair is on this piece (the gate need not turn the camera onto it)
+        [System.NonSerialized] public WoodPiece AimTest;
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
         // the match goes out on wet wood: the same test as WoodFire.Light (the unburnt part nearest the match)
         bool DryAt(WoodPiece p, Vector3 near)

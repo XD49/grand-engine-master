@@ -432,13 +432,13 @@ namespace GE.Survival.Fire
         public void Moved(WoodPiece p) { if (p != null) p.QAt = new Vector3(1e9f, 0f, 0f); }
         // TERRAIN-1b: the world's zero point moved (the ground window shifted): every piece, fire, roof and pit moves by d. Nothing
         // burns differently; the heat is worked out again at the next step, the near-grid is filed again now.
-        public void Shift(Vector3 d)
+        public void Shift(Vector3 d, bool refile = true)
         {
             foreach (var p in Pieces) { p.A += d; p.B += d; p.Layout(); p.QAt += d; }
             foreach (var g in Groups) g.At += d;
             for (int k = 0; k < Roofs.Count; k++) { var b = Roofs[k]; b.center += d; Roofs[k] = b; }
             var d2 = new Vector2(d.x, d.z); foreach (var pit in Pits.Pits) pit.At += d2;
-            BuildNear();
+            if (refile) BuildNear();
         }
 
         // PERF S2: pieces near a stick on the ground plane, for the rig's rest pass (Settle asked every piece about every other piece:

@@ -29,6 +29,8 @@ namespace GE.Survival.One
         [SerializeField] SnowRig snow;
         [SerializeField] OneDaySettings day;
         public void EditorSet(SurvivalValley v, MoveRig m, Dig2Rig d, SnowRig s, OneDaySettings ds) { valley = v; move = m; dig = d; snow = s; day = ds; } // the scene maker only
+        // TERRAIN-1b: the same on any other ground host (TerrainOne's window); the scene maker only
+        public void EditorSetHost(MonoBehaviour h, MoveRig m, Dig2Rig d, SnowRig s, OneDaySettings ds) { valley = null; hostRef = h; move = m; dig = d; snow = s; day = ds; }
         public OneDaySettings DaySettings => day;
         public DayClock Clock { get; private set; }
 
