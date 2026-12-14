@@ -15,7 +15,7 @@
     },
     {
       "dept": "art",
-      "doing": "MOB-LOOK-6: stoker v08 at 1.0 m, low poly (7.4k tris = Body B), dome core door drum 22 cm shared with the pack, gripper, knee ram, splayed toes",
+      "doing": "MOB-LOOK-6b: stoker v09 rig-ready, 39 rigid parts on pivots, one axis per joint, joint table + lengths, 5 key poses proven clean (stand, stride, crouch-pick, feed, sit on log), sole outline; Coder can drive it",
       "waiting": "",
       "blocked": ""
     },
