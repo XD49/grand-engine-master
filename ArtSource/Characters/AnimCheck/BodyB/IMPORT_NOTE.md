@@ -19,7 +19,7 @@ Stand-in player body until the character redesign: A2b with the back pack, tanks
 ## What was rebuilt (honest)
 - The pack was fused into the coat, and there was no coat under it. The back is a new fitted panel with soft quilt ribs, sunk under the old coat at its edges. It is a layered shell inside the same mesh, not welded.
 - Panel weights: Hips→Spine→Chest→UpperChest→Neck height bands, blended into the neighbouring A2b weights at the rim. The A2b verts and weights are untouched.
-- Panel UVs sit on a plain dark-coat patch of the A2b atlas, stretched.
+- Panel UVs (v01) sat on a plain dark-coat patch of the A2b atlas; see the v02 fix below.
 - Front collar and chest hoses stay.
 
 ## Known flaws (accepted, no polish)
@@ -27,3 +27,10 @@ Stand-in player body until the character redesign: A2b with the back pack, tanks
 - The shoulder edges are ragged; part of that was already in A2b.
 - In a full run, a stepped panel edge can show over the left hip.
 - None of these read at the game follow camera.
+
+## v02 fix (2026-12-14): back panel textured
+- Cause: in v01 the back panel sat on a second, empty material slot. Unity gave it a blank material, so in game it showed as a dark smooth slab that read as a backpack.
+- Fix: the panel now uses the single body material. Its UVs moved to a quilted-coat patch painted into a free corner of a copy of the atlas: frosted at the shoulders, darker toward the belt, with soft quilt rows.
+- `BodyB.fbx` is re-exported to the same path. It has the same 67 bones, names and parents (round-trip checked) and the same 3,896 verts.
+- What changed for you: the body now has **one** material, `BodyB_Coat`, with its own texture `BodyB_Color.png` (2048, embedded, also next to the FBX). The pack keeps the original A2b material and `Color.jpg`. If the A2b material was assigned by hand, assign `BodyB_Color.png` as the body's albedo. The normal and roughness setup stays the same as A2b's: the panel uses the same material, so value and roughness match.
+- Source: `BodyB_v02.blend`. Scripts are in `tools/art/bodyb_v02/`. Before/after: `review_v02/BodyB_v02_before_after.png`.
