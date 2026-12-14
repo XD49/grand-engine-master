@@ -39,3 +39,4 @@ Director, Mon 14 Dec 2026 ~02:30, after the Minecraft terrain study (artifact "M
 - Lead's proposal (not approved yet): split the surroundings into uneven sectors, each with a landform type and its own few fields; sub-biome dressing per landform comes in step 3.
 - APPROVED 12-14 evening: the wedge method ("Yes brief coder 4"). Step 1c, ahead of the remaining 1b items. Landforms: open mountain foot, cliff face, wide valley, narrow valley; landform id + weights output as data for step 3.
 - Director added: every biome/landform must carry its own materials and DENSE exploration landmarks, so the choice of way out is about what is there, not only the easy climb.
+- Slope (director, 12-14): 30 deg is the most for a fair walk; 30 deg for a long stretch is unfair too. Mountain foot = uneven, some 30 deg here and there.

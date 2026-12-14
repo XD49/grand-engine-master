@@ -148,3 +148,4 @@
 - [Night1 verdict 12-14](night1-play-verdict-12-14.md) — five fixes for this loop (no match, no carried fire, respawn, health bar, foot trace); no new mechanic before a planning talk
 - [Next mechanic ideas 12-14](next-mechanic-ideas-12-14.md) — NOT decided: natural starter terrain, explore + items with heat upgrade as area goal, neutral heat-seeking mob that remembers
 - [Terrain direction 12-14](terrain-direction-12-14.md) — new seed each game, centre of a bowl, 200 m flat start, general climb with other valleys, rivers traced downhill
+- [Exploration + cold pillars](exploration-and-cold-pillars.md) — 12-14: all mechanics serve exploration and cold; stamina yes, no hunger, heal by food/potion, climbing idea; open
