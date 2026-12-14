@@ -45,6 +45,8 @@ namespace GE.Survival.FireScene
 
         void OnGUI()
         {
+            // LIFE-BAR-1 fix (Lead 12-14): drawn over ColdBody's screen frost, hurt vignette and death fade (IMGUI: lower depth is on top)
+            GUI.depth = -10;
             if (Event.current.type != EventType.Repaint || !ns || !ns.settings || !body) return;
             var st = ns.settings; float h = Screen.height, w = h * 0.22f, t = h * 0.012f, x = h * 0.03f, y = h - h * 0.035f - t;
             var old = GUI.color;
