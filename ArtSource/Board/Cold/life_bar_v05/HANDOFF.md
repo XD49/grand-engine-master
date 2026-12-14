@@ -99,3 +99,26 @@ Cold is measured on the full track and does not depend on life. Cold only hurts 
 - **Moved as sprites:** the front needles and the drips, placed at the front.
 - **Flat UI:** the bar is screen UI and is not lit by the scene.
 - Art can export these PNGs from the board script if wanted. I have not done that yet.
+
+## Texture files (`textures/`, exported by `tools/art/life_bar_textures_v05.py`)
+Every file is a transparent PNG at 1080p size. Each also has an `@2x` copy for 4K. Offsets below are measured from the housing's top-left corner (0,0).
+
+- `lb_housing.png`: 358 × 24, at (0,0). Steel, bevels, streaks, rivets. Its centre is covered by the back wall.
+- `lb_backwall.png`: 340 × 12, at (9,6). Grey steel back wall with the quarter notches.
+- `lb_inner_shadow.png`: 340 × 12, at (9,6). Goes over the red and the food.
+- `lb_frost_tile.png`: 68 × 12, tiles 5× across the slot at (9,6).
+  - Full alpha: the shader multiplies it by 122/255 over the red and by 163/255 over the bare back.
+  - The bare back also gets a flat ICE (222,232,242) layer at a102 under the tile.
+- `lb_slot_front.png`: 8 × 12, left edge at the slot cold front (9 + 340·cold, 6). Ragged frost front inside the slot.
+- `lb_rim_top.png`: 358 × 16, at (0,−8).
+  - Rows 0-7 are the spikes; the housing outer edge is row 8; the crust is rows 8-13.
+  - Reveal columns 0 … 358·cold with a hard cut.
+- `lb_rim_bottom.png`: 358 × 16, at (0,16). The crust is rows 2-7, the edge is row 8, the spikes are rows 8-15. Same reveal.
+- `lb_front_needles.png`: 12 × 6, left edge at the housing cold front.
+  - Top: at (358·cold − 1, −5).
+  - Bottom: flip it vertically and place it at (358·cold − 1, 23).
+- `lb_ice_cap.png`: 20 × 30, at (349,−3). Shown at cold 100 % only; pulse its alpha.
+- `lb_drips.png`: 16 × 10, at (358·cold − 16, 25). Warming only; fade it out about 1 s after the front stops moving (my suggestion).
+- **Solid colours, no file:** red (138,40,34) and food (190,128,118) a150.
+
+Check: rebuilding the bar from these files at life 40 / cold 70 matches the approved v05 sheet.
