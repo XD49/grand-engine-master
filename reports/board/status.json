@@ -15,8 +15,8 @@
     },
     {
       "dept": "art",
-      "doing": "REF-2 done: start valley photo board ArtSource/Board/Reference/start_valley_v01.html (54 real photos)",
-      "waiting": "Lead reviews the board before the director; on call",
+      "doing": "MOB-LOOK-1 Stoker looks v01 done: 3 looks + Lead's mix, sheets, big kin, fog read board",
+      "waiting": "Lead check of stoker_look_v01 board",
       "blocked": ""
     },
     {
@@ -33,7 +33,7 @@
     },
     {
       "dept": "level",
-      "doing": "PARKED for the new M1 (lean team); layout moved to the Art and Layout seat; handover in reports/session-log/Level Designer - handover.md",
+      "doing": "LAND-RULES-3 done: reports/design/land-rules/land_rules_v03.html + map/closeup PNG (patchy burn, first set strong, 300 m spawn close-up); waiting for the Lead's check",
       "waiting": "",
       "blocked": ""
     },
