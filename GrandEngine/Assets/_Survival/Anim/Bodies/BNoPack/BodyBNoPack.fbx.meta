@@ -7,8 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: tripo_mat_48a46352
-    second: {fileID: 2100000, guid: 083f2b367046fc84cbc2bca899323170, type: 2}
+      name: BodyB_Coat
+    second: {fileID: 2100000, guid: cb9ccf0e5cb944b3bdfd44511f722d19, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0
