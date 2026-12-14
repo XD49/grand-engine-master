@@ -15,3 +15,8 @@ Director, Mon 14 Dec 2026, while walking Terrain1: "all the mechanic should be a
 **How to apply:** check every new mechanic against the two pillars (exploration, cold). Nothing here is locked; it is a discussion.
 
 Lead's opinion given the same turn (mine, not approved): agree on no hunger; food as heal + timed boost with better food farther out (Valheim model); cold damage heals by warming at a fire, wounds only by food/medicine; cold lowers the stamina cap; slope drains stamina first, true climbing later as a gear gate; drop thirst too. See [[terrain-direction-12-14]], [[cold-hurts-and-back-gauge]], [[survival-progression-principles]], [[fire-easy-juggling-hard]].
+
+## Later the same evening
+- Director: "Yes I want stamina in."
+- Director agrees food must not solve dying from cold; it should be shown differently. His idea: food regenerates only a certain amount over a period of time, while cold always depletes life fast.
+- Lead's stamina rule proposal (sent for his yes, not approved yet): drains on slope, deep snow, load, running; cold lowers the cap; empty = slow walk, never a stop; try on the wedge terrain before Night1 moves over.
