@@ -38,3 +38,9 @@ Lead's sheet sent, NOT judged yet: reports/design/machine-species/species_sheet_
 - His idea: "what we could get from them is the heat core we use for our back pack". Ties to the back heater ([[cold-hurts-and-back-gauge]]).
 - Lead's view given: yes, it makes the kill prize concrete and visible on the body. Risk: if the core is the area's heat upgrade, killing stops being a choice. Lead's proposals (not decided): cores can also come from one found frozen (weaker/cracked) or as a Kin gift (slow); killing = the fast sure way; big kin carries a bigger core = next tier.
 - Art told to add his sketch as the lead option in MOB-LOOK-3.
+
+## Core sources + scope (director, Tue 15 Dec ~09:30, DECIDED)
+- Heat cores can also be found on fire makers lying broken or "cold-out" in the snow: harder to find, rewards exploration. Killing is not the only way.
+- Friendship (Guest/Kin, gifts) is a LATE-GAME mechanic, maybe; his picture: "like farming in minecraft but a bit more complicated". Not now.
+- Scope now: only the natural Stranger behaviour (their own survival rules, we stumble on them). "Lets see from there if we want to add more complexity." So: no trust ladder, no Debt drive, no gift path, no hunt answers (lure / big kin) in the first build.
+- Lead's position still stands: no mob code before he walks the one world.
