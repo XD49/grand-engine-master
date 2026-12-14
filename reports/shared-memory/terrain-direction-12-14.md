@@ -41,7 +41,7 @@ Director, Mon 14 Dec 2026 ~02:30, after the Minecraft terrain study (artifact "M
 - Director added: every biome/landform must carry its own materials and DENSE exploration landmarks, so the choice of way out is about what is there, not only the easy climb.
 - Slope (director, 12-14): 30 deg is the most for a fair walk; 30 deg for a long stretch is unfair too. Mountain foot = uneven, some 30 deg here and there.
 
-## Home basin (director's yes, Tue 15 Dec 2026 early morning)
+## Home basin (director's yes, Mon 14 Dec 2026 ~14:00)
 - He asked whether the start should be its own biome, because the first 1c stills showed five landforms meeting at a point under the player (a star from above).
 - AGREED: the start is its OWN landform with an IRREGULAR rim. Lead's proposal he agreed to: low sheltered uneven floor to build the camp on, other landforms start at the rim, rim about 80 m on one side to 300 m on another, player not in the exact centre, 2-3 ways out visible from the start, own look later (fits [[start-camp-dead-tree-forest]]). Size is a starting guess, he tunes on the laptop.
-- 1c state: bc2f0158 on survival/terrain1c, gate passes on 4 seeds; Lead's open faults: mountain foot too smooth (wants visible 25-30 deg steps), cliff reads as a thin ribbon not a face. Briefed to Coder 4; 08:00 build may ship with a 50 m hub, basin in the 19:00 build.
+- 1c state: bc2f0158 on survival/terrain1c, gate passes on 4 seeds; Lead's open faults: mountain foot too smooth (wants visible 25-30 deg steps), cliff reads as a thin ribbon not a face. Briefed to Coder 4; basin fits before the Tue 08:00 build.
