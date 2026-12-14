@@ -64,3 +64,11 @@ Lead's opinion given the same turn (mine, not approved): agree on no hunger; foo
 ## Also 12-14 early afternoon
 - Director: the backpack on the mock-up body always distracts him; wants a base body WITHOUT the backpack (not final look, just accurate to the base model). BODY-B briefed to Art; pack kept as an attachable piece.
 - Director: remove the hand-holding-flashlight IK in Night1 for now. Queued to Coder 4 (setting, default off).
+
+## STAM-1 built (Mon 14 Dec 2026 afternoon), not yet played by the director
+- Branch survival/night1-stam 5f81a372 (off survival/night1 676a2546), scene Survival_Night1. Lead looked at stills; sent to PC1 to hold until he asks.
+- Numbers: run empties in 45 s; free load 10 kg; swing cost 3 (34 swings); empty = normal walk, no run, swings x1.4, back at 30; refill x2 near a fire (felt heat >= 5 C, about 2 m); warmth caps the bar top (60 % at warmth 0); steep cost from 30 deg. Lead calls: MoveSettings change allowed; NO exertion heat (his 12-13 rule: number on screen is the whole truth).
+- Same build: flashlight hand IK off (HandAimSettings.handIK), default body "B no pack" (Body B v02, 8d9251d6), F7 cycles bodies (Mannequin too), amber back tube hidden (ColdBodyFrost.tubeOn off), day air -4.7 so camp feels like -8 (full warmth bar 121 s).
+- FACT for the cold sheet: as-played before this, day felt -11.3 (bar 85 s), night -23 (42 s); running gave 0 warmth; height already cools 0.25 C per metre and wind grows 25 % per 10 m (OneSnowSettings coolPerM) - stronger than the 1 C per 10 m the Lead proposed.
+- Lead's cold numbers sheet (ice time = life time per place: basin day 2 min, night 55 s, high 37 s, summit 24 s; meal +30 life over a minute; first heater ~3 min of basin day) PROPOSED to him, NOT answered. Also not answered: looser seed rule (one way out on foot + two landform types, rest free).
+- Open: Bot P still dies 8 times in Night1 (balance item, older than STAM-1).
