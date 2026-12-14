@@ -14,3 +14,9 @@ Director, Mon 14 Dec 2026 ~23:45, rejecting the Lead's starter sketch v01 as "to
 
 **Why:** exploration is the pillar; always something new in sight; exhaustion from constant climbing killed the walk.
 **How to apply:** replaces the "general climb" in [[terrain-direction-12-14]]. Design generation as rules (spacing graph + biome), never a fixed layout. Sketch v01 (reports/design/starter-area/starter_area_v01.html) is rejected as a layout; its numbers (38 m sight, 70 m warm reach) still hold. Lead's ideas, not approved: spacing = about 2/3 of sight; important places isolated by a longer gap; lake ice as a fast but windy road; height gives a longer view.
+
+## Verdict on LAND-RULES-1 pictures (Tue 15 Dec ~00:45)
+- Picture 2 (wider land, ranges + flat ways + choice climbs): "fit exactly what I meant". Direction accepted; heights still guesses.
+- Picture 1 (spacing network): not right yet, too many places, needs to be "more sophisticated".
+- NEW ORDER OF WORK, his words: "the biome exist as the biome and we will spawn in it"; thin trees near us, big trees further (as approved). "Forget the beat first." (1) List every thing from the real-biome study (burned northern river valley, REF-2 board) plus rivers and other interesting things the biome should have. (2) Define sub-biomes (river edge, forest, open ground...) and design the rules inside each. (3) Put it all on the map. (4) THEN add the beat on top: biome landmarks do not count as beat places, but the beat may link to a sub-biome's spawning rule. Goal: "many things we can go and have a look", it is an exploration game.
+- Job LAND-RULES-2 briefed to the Level Designer the same hour.
