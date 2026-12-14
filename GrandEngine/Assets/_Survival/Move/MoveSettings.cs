@@ -103,7 +103,7 @@ namespace GE.Survival.Move
         public float max = 100f;
         [Tooltip("Effort you can keep up for ever (a firm walk = 1, ankle snow = 1.5)")] public float sustain = 1.6f;
         [Tooltip("Stamina spent per s per unit of effort over sustain")] public float drain = 0f;
-        [Tooltip("Stamina spent per m moved per unit of effort over sustain (added to the per-s drain; 0 = off)")] public float drainPerMetre = 1.2f;
+        [Tooltip("Stamina spent per m moved per unit of effort over sustain (added to the per-s drain; 0 = off)")] public float drainPerMetre = 0f;
         [Tooltip("Refill per s standing still (STAM-2, director 12-14: x0.5)")] public float refillRest = 5f;
         [Tooltip("Refill per s while moving at or under sustain (STAM-2: x0.5)")] public float refillMoving = 2f;
         [Tooltip("STAM-2 (director 12-14): after any use (a run, effort or load that drains, a swing) no refill for this long, s; a fire does not skip it")] public float refillDelayS = 2f;

@@ -71,7 +71,7 @@ MonoBehaviour:
     max: 100
     sustain: 1.6
     drain: 0
-    drainPerMetre: 1.2
+    drainPerMetre: 0
     refillRest: 5
     refillMoving: 2
     refillDelayS: 2

@@ -102,6 +102,18 @@ namespace GE.Survival.Move.Tests
             var t = Go(S(), _ => 30f, 15f, false, 0f, false);
             Debug.Log($"STAM1 30 deg x 15 m from full: {t.Time:0} s, spent {t.Spent:0.0}, lowest {t.Lowest:0}");
             Assert.IsTrue(t.Done); Assert.IsFalse(t.Refused); Assert.IsFalse(t.EverEmpty);
+            Assert.AreEqual(0f, t.Spent, 1e-4f, "STAM-3: a climb costs no stamina, only speed");
+        }
+
+        // STAM-3 (director 12-14): walking in snow costs no stamina, it only slows. Knee-deep loose snow: the curve's effort is well over sustain
+        [Test] public void AWalkInDeepSnowCostsNothing()
+        {
+            var s = S(); var r = s.stamina; bool ex = false; float wait = 0f;
+            var g = MoveRules.Ground(s.ground, s.player, 0.45f, GroundKind.FrozenSoil);
+            Assert.Greater(g.Effort, r.sustain, "deep snow is hard going");
+            float st = 70f; for (int k = 0; k < 500; k++) st = MoveRules.StaminaStep(r, st, 100f, g.Effort, true, false, s.player.walkSpeed * g.Speed * 0.02f, 0f, false, false, 0.02f, ref ex, ref wait);
+            Debug.Log($"STAM3 10 s walk in 45 cm loose snow: effort {g.Effort:0.00}, speed x{g.Speed:0.00}, stamina 70 -> {st:0.0}");
+            Assert.Greater(st, 70f, "no cost, it refills while walking");
         }
 
         // a stand-in for the mountain-foot way (the terrain gate's way out: body 15-22 deg, step bits to 29 deg, nothing over 30 for long):
@@ -111,7 +123,7 @@ namespace GE.Survival.Move.Tests
             float Deg(float x) => (x % 80f) > 60f && (x % 80f) < 72f ? 28f : 20f;
             var t = Go(S(), Deg, 600f, false, 0f, true);
             Debug.Log($"STAM1 mountain-foot stand-in (600 m, 20 deg, 28 deg bits): {t.Time / 60f:0.0} min, {t.Rests} rests ({t.Rested:0} s standing), spent {t.Spent:0}");
-            Assert.IsTrue(t.Done); Assert.IsFalse(t.Refused); Assert.Greater(t.Rests, 0, "it should cost rests"); Assert.Less(t.Time, 1800f);
+            Assert.IsTrue(t.Done); Assert.IsFalse(t.Refused); Assert.AreEqual(0, t.Rests, "STAM-3: walking forces no rests"); Assert.AreEqual(0f, t.Spent, 1e-4f); Assert.Less(t.Time, 1800f);
         }
 
         [Test] public void A15kgRoundCostsOnlyOverTheFreeLoad()
