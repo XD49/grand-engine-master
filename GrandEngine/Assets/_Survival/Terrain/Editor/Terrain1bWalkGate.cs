@@ -126,13 +126,14 @@ namespace GE.Survival.Terrain.EditorTools
         static readonly List<float> frameMs = new List<float>();
         // what a slow frame spent its time on (the profiler's own markers, last frame's value)
         static readonly string[] Marks = { "FixedUpdate.PhysicsFixedUpdate", "Physics.Simulate", "Physics.SyncColliderTransform", "Physics.Processing", "Update.ScriptRunBehaviourUpdate", "PreLateUpdate.ScriptRunBehaviourLateUpdate", "PostLateUpdate.FinishFrameRendering", "GC.Collect", "Mesh.Bake Scaled Mesh PhysX CollisionData", "Physics.BakeCollisionMeshes", "EditorLoop",
-            "GroundChunks.LateUpdate() [Invoke]", "GroundChunks.Update() [Invoke]", "FarLand.LateUpdate() [Invoke]", "Skirts.LateUpdate() [Invoke]", "SnowPrints.LateUpdate() [Invoke]", "SnowRig.LateUpdate() [Invoke]", "SnowRig.Update() [Invoke]", "MoveRig.LateUpdate() [Invoke]", "MoveRig.Update() [Invoke]", "TerrainOne.Update() [Invoke]", "Dig2Rig.Update() [Invoke]", "GE.Chunks.Ring", "GE.Chunks.Recheck", "GE.Chunks.Flush", "GE.Chunks.Bake", "GE.Prints.Late", "GE.FarLand.Late", "GE.Skirts.Late", "GE.SnowRig.Late", "GE.MoveRig.Late" };
+            "GroundChunks.LateUpdate() [Invoke]", "GroundChunks.Update() [Invoke]", "FarLand.LateUpdate() [Invoke]", "Skirts.LateUpdate() [Invoke]", "SnowPrints.LateUpdate() [Invoke]", "SnowRig.LateUpdate() [Invoke]", "SnowRig.Update() [Invoke]", "MoveRig.LateUpdate() [Invoke]", "MoveRig.Update() [Invoke]", "TerrainOne.Update() [Invoke]", "Dig2Rig.Update() [Invoke]", "GE.Chunks.Ring", "GE.Chunks.Recheck", "GE.Chunks.Flush", "GE.Chunks.Bake", "GE.Prints.Late", "GE.Prints.Heights", "GE.Prints.Verts", "GE.Prints.Upload", "GE.FarLand.Late", "GE.Skirts.Late", "GE.SnowRig.Late", "GE.MoveRig.Late" };
         static List<Unity.Profiling.ProfilerRecorder> recs;
         static string SlowWhy()
         {
             if (recs == null) { recs = new List<Unity.Profiling.ProfilerRecorder>(); foreach (var m in Marks) recs.Add(Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Internal, m)); }
             var sb = new System.Text.StringBuilder();
             for (int k = 0; k < recs.Count; k++) if (recs[k].Valid && recs[k].LastValue > 1000000) sb.Append($" {Marks[k]} {recs[k].LastValue / 1e6:0.0}");
+            if (M && M.Prints) sb.Append($" (prints built {M.Prints.LastTiles} tiles, {M.Prints.LastNearTiles} within {M.Prints.NearAllM:0} m)");
             return sb.Length > 0 ? " | ms:" + sb : " | no marker over 2 ms";
         }
         static string FrameNote() { if (frameMs.Count == 0) return ""; var c = new List<float>(frameMs); c.Sort(); return $"; calm frames median {c[c.Count / 2]:0} ms, 99% {c[(int)(c.Count * 0.99f)]:0} ms"; }
@@ -427,6 +428,8 @@ namespace GE.Survival.Terrain.EditorTools
         static readonly Dictionary<long, int> gapRun = new Dictionary<long, int>(), gapNext = new Dictionary<long, int>();
         static readonly Dictionary<int, List<Vector3>> chunkV = new Dictionary<int, List<Vector3>>();
         static readonly Dictionary<Vector2Int, List<Vector3>> tileV = new Dictionary<Vector2Int, List<Vector3>>();
+        const float GapNearR = 12f; // GAP-2: within this no gap may outlast a frame; beyond it gaps are counted with their length
+        static int gapLongFar, worstRunFar; static readonly SortedDictionary<int, int> farRuns = new SortedDictionary<int, int>();
         static int gapFrames, gapLong, worstRun, gapChecked; static readonly Dictionary<string, int> gapKinds = new Dictionary<string, int>(); static string firstGap = "";
         static void GapFrame()
         {
@@ -470,10 +473,12 @@ namespace GE.Survival.Terrain.EditorTools
                 // keyed by the place in the land (not the window index, which moves at a shift)
                 any = true; var wa = T.WorldPos(at); long key = ((long)Mathf.RoundToInt(wa.x / g.Cell) << 32) ^ (uint)Mathf.RoundToInt(wa.z / g.Cell);
                 int run = (gapRun.TryGetValue(key, out var rr) ? rr : 0) + 1; gapNext[key] = run;
+                if (Flat(at - p).magnitude > GapNearR) { if (run == 2) gapLongFar++; worstRunFar = Mathf.Max(worstRunFar, run); continue; }
                 if (run == 2) { gapLong++; gapKinds[kind] = (gapKinds.TryGetValue(kind, out var kk) ? kk : 0) + 1; if (firstGap == "") firstGap = $" (first: {kind}, {Flat(at - p).magnitude:0.0} m from the player, frame {gapChecked}{(T.Chunks.ShiftedThisFrame ? ", a shift frame" : "")})"; }
                 worstRun = Mathf.Max(worstRun, run);
             }
             if (any) gapFrames++;
+            foreach (var kv in gapRun) if (!gapNext.ContainsKey(kv.Key) && kv.Value >= 2) { int len = kv.Value; farRuns[len] = (farRuns.TryGetValue(len, out var fc) ? fc : 0) + 1; }
             gapRun.Clear(); foreach (var kv in gapNext) gapRun[kv.Key] = kv.Value;
         }
         static IEnumerator GapGate()
@@ -498,7 +503,10 @@ namespace GE.Survival.Terrain.EditorTools
             var kinds = new System.Text.StringBuilder(); foreach (var kv in gapKinds) kinds.Append($"; {kv.Key}: {kv.Value}");
             Log($"gap walk: {gapChecked} frames checked, {gapFrames} with any gap (1 frame allowed), {sAll} shift(s), worst gap {worstRun} frame(s), worst frame {worstFrame:0} ms, {slowFrames} over 50 ms{kinds}");
             Check($"the walk crossed shifts with F4 off and on ({sSlow} with F4 off, {sAll} in all)", sSlow >= 1 && sAll >= 3);
-            Check($"no gap in the ground within {GapR:0} m lasts more than one frame ({gapLong} point-gaps over 1 frame, worst {worstRun} frames){firstGap}", gapChecked > 500 && gapLong == 0);
+            var runs = new System.Text.StringBuilder(); foreach (var kv in farRuns) runs.Append($" {kv.Key} frames x{kv.Value};");
+            Log($"gaps over 1 frame anywhere within {GapR:0} m, by length (point-frames; the near ones are in the check below):{(runs.Length > 0 ? runs.ToString() : " none")}; beyond {GapNearR:0} m: {gapLongFar} over 1 frame, worst {worstRunFar} frames");
+            Check($"no gap in the ground within {GapNearR:0} m lasts more than one frame ({gapLong} point-gaps over 1 frame, worst {worstRun} frames){firstGap}", gapChecked > 500 && gapLong == 0);
+            Check($"worst frame under 50 ms on the gap walk: {worstFrame:0} ms ({slowFrames} over 50 ms)", worstFrame < 50f);
         }
         // KEYS-1 / VIEW-1 (PC1 12-14: F8 and F9 showed no change): each step pressed as he presses it, the value the scene reads
         // logged, and a still per step
@@ -539,8 +547,8 @@ namespace GE.Survival.Terrain.EditorTools
             string w0 = T.ScaleName; Log($"width at the start: {w0}");
             yield return Tap(Key.F6); yield return Seconds(0.5f);
             Check($"a tap of F6 leaves the width: {T.ScaleName}", T.ScaleName == w0);
-            bool widthOk = w0 == "x0.5";
-            foreach (var want in new[] { "x0.5, home floor kept (100 m)", "x0.75", "x1", "x0.5" })
+            bool widthOk = w0 == "x0.75";
+            foreach (var want in new[] { "x1", "x0.5", "x0.75" })
             {
                 keys.Add(Key.F6); yield return Seconds(1.4f); keys.Remove(Key.F6);
                 float giveF6 = Time.realtimeSinceStartup + 20f; while (!T.Ready && Time.realtimeSinceStartup < giveF6) yield return null;
@@ -549,7 +557,7 @@ namespace GE.Survival.Terrain.EditorTools
                 Log($"hold F6 -> {T.ScaleName}: ground 0/50/100/200 m east {hAt(0, 0):0.0}/{hAt(50, 0):0.0}/{hAt(100, 0):0.0}/{hAt(200, 0):0.0} m");
                 if (T.ScaleName != want) widthOk = false;
             }
-            Check("F6 held steps x0.5 (default) -> x0.5 home floor kept -> x0.75 -> x1 -> x0.5", widthOk);
+            Check("F6 held steps x0.75 (default) -> x1 -> x0.5 -> x0.75", widthOk);
         }
         static void TrackStill(string name)
         {

@@ -85,7 +85,9 @@ namespace GE.Survival.Terrain
         // 120, 250, 500 m), F9 falling snow (the weather's, light = 30 %, off); the ruler trees (Night1's spacing at the start) never scale
         // SCALE-2 (director 12-14: "I like the 0.5 scale horizontal"): x0.5 is the default; one more step keeps the home floor
         // (KeepFloorM round the start at x1, only the land beyond shrinks)
-        public static readonly float[] Scales = { 0.5f, 0.5f, 0.75f, 1f }; public static readonly float[] ScaleKeepFloorM = { 0f, 100f, 0f, 0f };
+        // director 12-14 later, walking with Night1's snow: "with the new speed.. I think I like 0.75 more": x0.75 the default; the
+        // home-floor step left out of F6 (TerrainGen.KeepFloorM stays for a later pick)
+        public static readonly float[] Scales = { 0.75f, 1f, 0.5f }; public static readonly float[] ScaleKeepFloorM = { 0f, 0f, 0f };
         // START-1: the first fog step is Night1's (clear to 4 m, full at 38 m: NightSettings.fog), the default
         public static readonly float[] FogSteps = { 38f, 120f, 250f, 500f, 0f }, FlakeSteps = { 1f, 0.3f, 0f };
         public float WorldScale => Scales[scaleStep];

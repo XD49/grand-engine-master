@@ -21,7 +21,8 @@ namespace GE.Survival.Core
         public int TileCells = 2;              // ground cells per side of one fine mesh tile (S0-MOVE-4: 1 m, was 4 m)
         [Tooltip("S0-MOVE-4: the most the fine mesh may spend rebuilding in one frame, ms; the rest waits for the next frames, nearest the focus first")]
         public float BudgetMs = 3f;
-        public float NearAllM = 40f;           // GAP-1: tiles this near the focus are built in the frame they changed (no budget)
+        public float NearAllM = 12f;           // GAP-1/2: tiles this near the focus are built in the frame they changed (no budget)
+        public int LastTiles { get; private set; } public int LastNearTiles { get; private set; } // built in the last flush (the gate's slow-frame note)
         public Vector3 Focus;                  // the tiles nearest this rebuild first (the rig sets the camera)
         public int Waiting => dirty.Count;     // tiles still to rebuild
         public float LastFlushMs { get; private set; } // the whole of the last frame's (budgeted) flush
@@ -381,12 +382,12 @@ namespace GE.Survival.Core
             }
             // GAP-1: the tiles within NearAllM of the focus are built this frame whatever the budget (their ground chunks are redrawn
             // this frame too: GroundChunks.NearAllM), so a trodden point is never dropped without its fine mesh over it
-            float span2 = TileCells * Data.Cell, nearSq = NearAllM * NearAllM;
+            float span2 = TileCells * Data.Cell, nearSq = NearAllM * NearAllM; LastTiles = 0; LastNearTiles = 0;
             foreach (var t in order)
             {
                 bool near = TileDist(t, span2) <= nearSq;
                 if (!near && sw.Elapsed.TotalMilliseconds >= BudgetMs) break;
-                BuildOne(t); dirty.Remove(t);
+                BuildOne(t); dirty.Remove(t); LastTiles++; if (near) LastNearTiles++;
             }
             LastFlushMs = (float)sw.Elapsed.TotalMilliseconds;
         }
@@ -403,7 +404,7 @@ namespace GE.Survival.Core
             LastRebuildMs = (float)sw.Elapsed.TotalMilliseconds;
         }
         void LateUpdate() { using (pLate.Auto()) { if (Application.isPlaying) FlushBudget(); else Flush(); } }
-        static readonly Unity.Profiling.ProfilerMarker pLate = new("GE.Prints.Late");
+        static readonly Unity.Profiling.ProfilerMarker pLate = new("GE.Prints.Late"), pHeights = new("GE.Prints.Heights"), pVerts = new("GE.Prints.Verts"), pUpload = new("GE.Prints.Upload");
 
         // S0-MOVE-4: a new look (the review light): every tile is drawn again in its colours
         public void SetLook(LookSettings lookSettings)
@@ -436,7 +437,8 @@ namespace GE.Survival.Core
             // the heights of the tile's fine points (and a ring of one around them for the normals), worked out once
             int fx0 = ci0 * Div - 1, fz0 = cj0 * Div - 1, hwid = (ci1 - ci0) * Div + 3, hhei = (cj1 - cj0) * Div + 3;
             if (heights == null || heights.Length < hwid * hhei) heights = new float[hwid * hhei];
-            for (int b2 = 0; b2 < hhei; b2++) for (int a2 = 0; a2 < hwid; a2++) heights[b2 * hwid + a2] = HeightAt(fx0 + a2, fz0 + b2);
+            using (pHeights.Auto()) for (int b2 = 0; b2 < hhei; b2++) for (int a2 = 0; a2 < hwid; a2++) heights[b2 * hwid + a2] = HeightAt(fx0 + a2, fz0 + b2);
+            var vertsScope = pVerts.Auto();
             float H(int fi, int fj) => heights[(fj - fz0) * hwid + (fi - fx0)];
             for (int cj = cj0; cj < cj1; cj++) for (int ci = ci0; ci < ci1; ci++)
             {
@@ -496,6 +498,8 @@ namespace GE.Survival.Core
                     tris.Add(a + 1); tris.Add(a + w); tris.Add(a + w + 1);
                 }
             }
+            vertsScope.Dispose();
+            using var uploadScope = pUpload.Auto();
             meshes.TryGetValue(key, out var mf);
             if (vs.Count == 0) { if (mf) { mf.sharedMesh.Clear(); mf.gameObject.SetActive(false); } return; }
             if (!mf)

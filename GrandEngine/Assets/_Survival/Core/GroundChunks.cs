@@ -269,8 +269,9 @@ namespace GE.Survival.Core
         public MeshFilter ChunkFilter(int cx, int cz) => filters == null || cx < 0 || cz < 0 || cx >= ChunksX || cz >= ChunksZ ? null : filters[cz * ChunksX + cx]; // gate probe
         readonly List<int> order = new List<int>();
         // GAP-1 (director 12-14: missing faces while walking): every chunk within NearAllM of the focus is redrawn in the frame it
-        // changed, past the per-frame cap (the cap is for the far ones); the fine prints do the same within the same radius
-        public float NearAllM = 40f;
+        // changed; GAP-2 (Lead 12-14, the 101 ms frames): only 12 m round the player, the rest nearest first within BudgetMs a frame
+        // (a time budget, not a count); the fine prints do the same
+        public float NearAllM = 12f, BudgetMs = 3f;
         public void FlushBudget()
         {
             if (MaxRebuildsPerFrame <= 0 || dirty.Count <= MaxRebuildsPerFrame) { RebuildAll(false); return; }
@@ -281,7 +282,7 @@ namespace GE.Survival.Core
             for (int k = 0, far = 0; k < order.Count; k++)
             {
                 int n = order[k]; bool near = RectDist(n) <= NearAllM;
-                if (!near && far++ >= MaxRebuildsPerFrame) break;
+                if (!near && far++ >= 1 && (Time.realtimeSinceStartup - t0) * 1000f >= BudgetMs) break;
                 Rebuild(n % ChunksX, n / ChunksX, false); Rebuilds++; dirty.Remove(n);
             }
             LastRebuildMs = (Time.realtimeSinceStartup - t0) * 1000f;
