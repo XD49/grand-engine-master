@@ -166,6 +166,65 @@ namespace GE.Survival.Terrain.EditorTools
                     }
             return $"seams (steps over 0.4 m at 1 m): {near} within 150 m, {all} in the 1 km, {walk} of them over 1 m, e.g.{eg}";
         }
+        // HANG-1 proof, counts only (light: no pictures): water-edge cells (1 m) whose level stands over 0.3 m above the dry land
+        // beside them, and the wet ground, within 500 m of the spawn. -hangOld: before the cut; -widthClasses: the old width.
+        public static void HangAndQuit()
+        {
+            int code = 0;
+            try
+            {
+                var a = System.Environment.GetCommandLineArgs(); var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath); var shape = t.shape;
+                shape.valley.fromNet = true; if (System.Array.IndexOf(a, "-widthClasses") >= 0) shape.valley.netWidthFromArea = false;
+                ValleyMap.NoHangCut = System.Array.IndexOf(a, "-hangOld") >= 0;
+                foreach (int seed in new[] { 1, 2, 3, 4 })
+                {
+                    var g = new TerrainGen(seed, shape); const int R = 500; int n = 2 * R + 1; var wl = new float[n * n]; var h = new float[n * n];
+                    System.Threading.Tasks.Parallel.For(0, n, j => { for (int i = 0; i < n; i++) { float x = i - R, z = j - R; h[j * n + i] = g.Height(x, z); wl[j * n + i] = g.WaterLevel(x, z); } });
+                    int hang = 0, wet = 0; float worst = 0f; Vector2 wp = default; var byKind = new System.Collections.Generic.Dictionary<string, int>(); var probes = new System.Collections.Generic.List<string>(); int deep = 0; var deepKind = new System.Collections.Generic.Dictionary<string, int>();
+                    for (int j = 1; j < n - 1; j++) for (int i = 1; i < n - 1; i++)
+                    {
+                        int c = j * n + i; if (!(wl[c] > h[c])) continue; wet++; float over = 0f;
+                        foreach (int d in new[] { c + 1, c - 1, c + n, c - n }) if (!(wl[d] > h[d])) over = Mathf.Max(over, wl[c] - h[d]);
+                        if (over > 0.3f && wl[c] - h[c] > 0.3f) { deep++; var pk = g.Info(i - R, j - R, 8f).Water.ToString(); deepKind.TryGetValue(pk, out int dc); deepKind[pk] = dc + 1; }
+                        if (over > 0.3f)
+                        {
+                            hang++; if (over > worst) { worst = over; wp = new Vector2(i - R, j - R); }
+                            var pi = g.Info(i - R, j - R, 8f); string kk = pi.Water.ToString(); byKind.TryGetValue(kk, out int cnt); byKind[kk] = cnt + 1;
+                            if (hang % 40 == 1) probes.Add($"{g.Valley.WaterProbe(i - R, j - R)} over {over:0.00}");
+                        }
+                    }
+                    foreach (var kv in byKind) Debug.Log($"BIOME seed {seed}: HANG by kind {kv.Key}: {kv.Value}");
+                    string dk = ""; foreach (var kv in deepKind) dk += $" {kv.Key} {kv.Value}";
+                    Debug.Log($"BIOME seed {seed}: HANG walls (also over 0.3 m deep at the edge cell): {deep} ({dk.Trim()})");
+                    // the wet line length: line pieces within R of the spawn with water on the line at both ends
+                    var v = g.Valley; float wetLen = 0f, allLen = 0f;
+                    for (int k = 0; k + 1 < v.RiverPoints; k++)
+                    {
+                        if (v.RiverBreak(k)) continue; var p0 = v.RiverWorld(k); var p1 = v.RiverWorld(k + 1); if (Mathf.Abs(p0.x) > R || Mathf.Abs(p0.y) > R) continue;
+                        float len = (p1 - p0).magnitude; allLen += len;
+                        if (g.WaterLevel(p0.x, p0.y) > g.Height(p0.x, p0.y) && g.WaterLevel(p1.x, p1.y) > g.Height(p1.x, p1.y)) wetLen += len;
+                    }
+                    Debug.Log($"BIOME seed {seed}: HANG wet line {wetLen:0} m of {allLen:0} m of lines within {R} m");
+                    if (!ValleyMap.NoHangCut)
+                    {   // what the cut took off the lines: the old water's depth there, and whether a dry stretch is next to it
+                        int[] bins = new int[5]; int nearDry = 0, lost = 0; bool Wt(int k) { var q = v.RiverWorld(k); return g.WaterLevel(q.x, q.y) > g.Height(q.x, q.y); }
+                        for (int k = 0; k < v.RiverPoints; k++)
+                        {
+                            var q = v.RiverWorld(k); if (Mathf.Abs(q.x) > R || Mathf.Abs(q.y) > R || Wt(k)) continue;
+                            ValleyMap.NoHangCut = true; float e = g.WaterLevel(q.x, q.y) - g.Height(q.x, q.y); bool dryNear = false;
+                            if (e > 0f) for (int d = -6; d <= 6; d++) { int kk = k + d; if (kk >= 0 && kk < v.RiverPoints && !Wt(kk)) { dryNear = true; break; } }
+                            ValleyMap.NoHangCut = false; if (e <= 0f) continue;
+                            lost++; if (dryNear) nearDry++; bins[e < 0.5f ? 0 : e < 1f ? 1 : e < 2f ? 2 : e < 5f ? 3 : 4]++;
+                        }
+                        Debug.Log($"BIOME seed {seed}: HANG line points that lost water: {lost} (old water depth <0.5 m {bins[0]}, 0.5-1 {bins[1]}, 1-2 {bins[2]}, 2-5 {bins[3]}, >5 {bins[4]}; {nearDry} within 6 points of a line point dry before the cut too)");
+                    }
+                    foreach (var pr in probes) Debug.Log($"BIOME seed {seed}: HANG at {pr}");
+                    Debug.Log($"BIOME seed {seed}: HANG {(ValleyMap.NoHangCut ? "before" : "after")}{(shape.valley.netWidthFromArea ? "" : " (old width)")}: {hang} edge cells over 0.3 m above the dry land beside (worst {worst:0.00} m at {wp}); wet ground {wet} m2 within {R} m");
+                }
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; }
+            EditorApplication.Exit(code);
+        }
         public static void MapsAndQuit()
         {
             int code = 0; try { Maps(); } catch (System.Exception e) { Debug.LogException(e); code = 1; }

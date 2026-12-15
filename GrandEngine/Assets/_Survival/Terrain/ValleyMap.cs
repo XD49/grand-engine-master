@@ -594,10 +594,10 @@ namespace GE.Survival.Terrain
         // VALLEY-NET-1: the net's rivers are many lines in one list: no strip from the end of one to the start of the next
         public bool RiverBreak(int k) => lineOf != null && k + 1 < lineOf.Count && lineOf[k] != lineOf[k + 1];
         public bool RiverIce(float x, float z) => DistRiver(x + SpawnM.x, z + SpawnM.y) < S.channelFlatM;
-        // POINT-1: the nearest water. On dry land: the river lines by their own distance (net: the nearest line point less its flat
-        // half, where that line holds water; hand-built: the river less its flat half), the still waters (pond, oxbows, beaver pond,
-        // lakes) by rings round the point (arcs <= 2 m; 1 m apart within 8 m, then 2 m), only where a still water's box is nearer
-        // than the best so far: most land returns at once. In the water: rings out to the first dry point (negative).
+        // POINT-1: the nearest water. On dry land: rings round the point on Wet (arcs <= 2 m; 1 m apart within 8 m, then 2 m, then
+        // halved to 0.25 m), started at the nearer of the lines' bound (net: the nearest wet line point less its full wet reach;
+        // hand-built: the river less its) and the still waters' boxes: most land returns at once. POINT-2: the edge is Wet's own,
+        // so the sign flips exactly where the water is drawn. In the water: rings out to the first dry point (negative).
         public const float BendRefM = 30f;  // (guess) a bend this tight or tighter is strength 1; past ~200 m radius it reads straight
         public void WaterNear(float x, float z, float maxM, ref PointInfo p)
         {
@@ -620,13 +620,23 @@ namespace GE.Survival.Terrain
                 if (net != null)
                 {
                     // the nearest line point that carries water (its own grid: the nearest line may be a dry ravine)
+                    // POINT-2 (Coder 2, 12-15): the line's water reaches past its flat (WetAt's reach, thinned by HANG-1): the edge is
+                    // marched on Wet (the one test the water is drawn by) along the way to the line, from just short of the full reach
                     int k = NearestWetLine(m, out float d);
-                    if (k >= 0) { float e = Mathf.Max(0.5f, d - rHalf[k]); if (e < best) { best = e; line = k; at = river[k]; p.Water = rKind[k] == 0 ? PointWater.River : PointWater.Creek; } }
+                    if (k >= 0 && d - rHalf[k] - Mathf.Min(6f, rHalf[k]) - 1f < best)
+                    {
+                        float e = MarchTo(m, Foot(m, k), Mathf.Max(0f, d - rHalf[k] - Mathf.Min(6f, rHalf[k]) - 1f), out var q);
+                        if (e < best) { best = e; line = k; at = q; p.Water = rKind[k] == 0 ? PointWater.River : PointWater.Creek; }
+                    }
                 }
                 else if (river != null && river.Length > 1)
                 {
-                    int k = NearestRiverIndex(m); float e = Mathf.Max(0.5f, (river[k] - m).magnitude - S.channelFlatM);
-                    if (e < best) { best = e; line = k; at = river[k]; p.Water = PointWater.River; }
+                    int k = NearestRiverIndex(m); float d = (river[k] - m).magnitude;
+                    if (d - S.channelFlatM - 7f < best)
+                    {
+                        float e = MarchTo(m, Foot(m, k), Mathf.Max(0f, d - S.channelFlatM - 7f), out var q);
+                        if (e < best) { best = e; line = k; at = q; p.Water = PointWater.River; }
+                    }
                 }
                 float bound = float.MaxValue;
                 foreach (var w in waters)
@@ -676,6 +686,40 @@ namespace GE.Survival.Terrain
             }
             for (int s = 0; s < 4 && r - lo > 0.25f; s++) { float mid = 0.5f * (lo + r); if (Ring(m, mid, hit, out var qm)) { r = mid; q = qm; } else lo = mid; }
             return r;
+        }
+        // POINT-2: the nearest point of line k's pieces round point k (+-2), map metres
+        Vector2 Foot(Vector2 m, int k)
+        {
+            var best = river[k]; float bd = (best - m).sqrMagnitude;
+            for (int kk = Mathf.Max(0, k - 2); kk < Mathf.Min(river.Length - 1, k + 2); kk++)
+            {
+                if (RiverBreak(kk)) continue; var a = river[kk]; var ab = river[kk + 1] - a; float t = Mathf.Clamp01(Vector2.Dot(m - a, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude));
+                var f = a + ab * t; float dd = (f - m).sqrMagnitude; if (dd < bd) { bd = dd; best = f; }
+            }
+            return best;
+        }
+        // POINT-2: from dry m toward the line's foot f, from 'from' metres on: the first wet ground (0.5 m steps, halved to ~6 cm);
+        // past the foot (the water thinned away there) the plain distance to the foot
+        float MarchTo(Vector2 m, Vector2 f, float from, out Vector2 q)
+        {
+            var dv = f - m; float len = dv.magnitude; q = f; if (len < 1e-4f) return 0.5f; var dir = dv / len;
+            float r = Ray(m, dir, Mathf.Min(from, len), len, out q);
+            // a shore that bends, or a wider stretch beside, can be nearer than the way to the foot: four more rays fanned round it
+            // (25 and 50 degrees each side), each only up to the best so far
+            foreach (float a in new[] { 0.44f, -0.44f, 0.87f, -0.87f })
+            {
+                float c = Mathf.Cos(a), s = Mathf.Sin(a); var d2 = new Vector2(dir.x * c - dir.y * s, dir.x * s + dir.y * c);
+                float r2 = Ray(m, d2, Mathf.Max(0f, Mathf.Min(from, r - 6f)), r, out var q2); if (r2 < r) { r = r2; q = q2; }
+            }
+            return Mathf.Max(0.5f, r);
+        }
+        // along dir from 'from' to 'max': the first wet ground (0.5 m steps, halved to ~6 cm), max if none
+        float Ray(Vector2 m, Vector2 dir, float from, float max, out Vector2 q)
+        {
+            float lo = from, r = from;
+            for (; ; r += 0.5f) { if (r >= max) { q = m + dir * max; return max; } if (Wet(m + dir * r)) break; lo = r; }
+            for (int s = 0; s < 3 && r - lo > 0.07f; s++) { float mid = 0.5f * (lo + r); if (Wet(m + dir * mid)) r = mid; else lo = mid; }
+            q = m + dir * r; return r;
         }
         // from a wet point along dir: how far to the first dry ground (1 m steps, then halved to 0.25 m), max if none
         float Across(Vector2 m, Vector2 dir, float max)

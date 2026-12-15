@@ -613,10 +613,23 @@ namespace GE.Survival.Terrain
             // nearest wet line round it then, a hole in the ice otherwise (seed 3, (298,-253): 0.6 m down to the bed, ice all round)
             // (a wet line is no nearer than the nearest line: past the widest wet reach there is none, and the search is skipped)
             if (!WetAt(k, dr)) { if (k < 0 || dr >= MaxWetReach()) return GroundData.NoWater; k = NetNearestWet(m, out dr); if (k < 0) return GroundData.NoWater; }
+            // HANG-1 (seed 2 walk, 12-15): a borrowed wet line (the fallback above) or the wide reach beside a dry steep stretch laid
+            // the line's level over a side hollow 1.3 m below: a frozen sheet hanging in the air, an ice cliff for its edge. A hard cut
+            // only moves the cliff, so the depth runs out to nothing instead: in full to the line's own depth over the ground, then
+            // thinning to none at twice that, and thinning to none over the reach's last HangFadeM. The surface then meets the ground.
+            float lvl = LineLevel(k, m) - rCarve[k] + rWet[k];
+            if (!NoHangCut)
+            {
+                float hg = HeightM(m.x, m.y), e = lvl - hg; if (e <= 0f) return lvl;
+                float wd = Mathf.Max(0.05f, rWet[k]), depth = e <= wd ? e : wd * Mathf.Max(0f, 1f - (e - wd) / wd);
+                float reach = rHalf[k] + Mathf.Min(6f, rHalf[k]), s = Mathf.Clamp01((reach - dr) / HangFadeM); depth *= s * s * (3f - 2f * s);
+                if (depth <= 0.001f) return GroundData.NoWater;
+                lvl = hg + depth;
+            }
             depthShare = 1f;
             bool open = rKind[k] == 0 && (rSlope[k] >= S.riverOpenSlope || Mathf.Clamp01(Noise.Fbm(Seed + 101, river[k].x, river[k].y, 1f / Mathf.Max(5f, S.riffleSizeM), 2) * 1.5f + 0.5f) > 1f - S.riffleShare);
             if (S.riverIce && !open) { iceM = S.riverIceThickness * MouthShare(m); snowShare = IceSnow(m, 0.5f, iceM); }
-            return LineLevel(k, m) - rCarve[k] + rWet[k];
+            return lvl;
         }
         float maxWetReach = -1f;
         float MaxWetReach()
@@ -690,6 +703,8 @@ namespace GE.Survival.Terrain
         // vs the line out) and where a cut side arm meets its bigger arm. 0 and 0 expected.
         public Vector2[][] ProofP { get; private set; } public float[][] ProofHalf { get; private set; } public float[][] ProofArea { get; private set; }
         public string WidthProof { get; private set; } = "";
+        public static bool NoHangCut; // HANG-1's before, for the proof (editor tools only)
+        const float HangFadeM = 4f; // the reach's last metres, where the line's water thins to nothing
         public static bool NoCrossCut; // CROSS-1's before, for the proof (editor tools only)
         static long GridKey(Vector2 p, float c) => Mathf.FloorToInt(p.x / c) + Mathf.FloorToInt(p.y / c) * 100000L;
         static Dictionary<long, List<int>> SegGrid(Vector2[] P, float c)

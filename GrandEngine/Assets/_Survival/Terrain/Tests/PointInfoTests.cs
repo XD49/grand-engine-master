@@ -40,6 +40,46 @@ namespace GE.Survival.Terrain.Tests
             Assert.Greater(found, 0, $"net {net}: some river point reads running water");
         }
 
+        // POINT-2 (Coder 2 found it, 12-15): beside running water the call measured from the line's flat, not the real wet edge, so
+        // 1.5 m off the water it said 5-7 m. BothValleys missed it: its points lie on the way to the pond (none just off a river) and
+        // its 2 m + 13% band let a few metres through. Here: points 0.5, 1.5 and 3 m past the marched edge of rivers and creeks of
+        // each width, on net seeds 1-4 and the hand-built valley, against a fine search (0.1 m), within 0.5 m.
+        static float Fine(TerrainGen g, float x, float z, float max)
+        {
+            for (float r = 0f; r <= max; r += 0.1f)
+                for (int s = 0; s < 240; s++) { float a = s * 6.283f / 240f, px = x + Mathf.Cos(a) * r, pz = z + Mathf.Sin(a) * r; if (g.WaterLevel(px, pz) > g.Height(px, pz)) return r; }
+            return max;
+        }
+        [Test]
+        public void BesideRunningWater([Values(0, 1, 2, 3, 4)] int seed)
+        {
+            bool net = seed > 0; var g = new TerrainGen(Mathf.Max(1, seed), new TerrainShape { form = LandShape.Valley, valley = new ValleyShape { fromNet = net } });
+            var v = g.Valley; var per = new int[3]; float minHw = 1e9f; int n = 0; var worst = 0f; string worstAt = "";
+            for (int k = 3; k + 3 < v.RiverPoints && (per[0] < 3 || per[1] < 3 || per[2] < 3); k += 7)
+            {
+                var c = v.RiverWorld(k); if (c.magnitude > 1500f || !v.RiverWetAt(k) || !(g.WaterLevel(c.x, c.y) > g.Height(c.x, c.y))) continue;
+                if (v.RiverBreak(k - 1) || v.RiverBreak(k)) continue;
+                float hw = v.RiverHalfWidthAt(k); int cls = hw < 5f ? 0 : hw < 9f ? 1 : 2; minHw = Mathf.Min(minHw, hw); if (per[cls] >= 3) continue;
+                var tg = (v.RiverWorld(k + 1) - v.RiverWorld(k - 1)).normalized; var nrm = new Vector2(-tg.y, tg.x);
+                // the marched edge: 5 cm steps out to the first dry ground
+                float e = 0f; while (e < 60f && g.WaterLevel(c.x + nrm.x * e, c.y + nrm.y * e) > g.Height(c.x + nrm.x * e, c.y + nrm.y * e)) e += 0.05f;
+                if (e >= 60f) continue; per[cls]++;
+                foreach (float off in new[] { 0.5f, 1.5f, 3f })
+                {
+                    var q = c + nrm * (e + off); var i = g.Info(q.x, q.y);
+                    if (!(g.WaterLevel(q.x, q.y) > g.Height(q.x, q.y)))
+                    {
+                        float b = Fine(g, q.x, q.y, off + 1f); float err = Mathf.Abs(i.WaterDist - b); n++;
+                        if (err > worst) { worst = err; worstAt = $"line point {k} (half {hw:0.0} m) +{off} m: call {i.WaterDist:0.00} vs {b:0.00}"; }
+                        Assert.AreEqual(b, i.WaterDist, 0.5f, $"seed {seed} net {net}: line point {k} (half width {hw:0.0} m), {off} m past the edge");
+                        Assert.Greater(i.WaterDist, 0f, "dry land reads a positive distance");
+                    }
+                }
+            }
+            Debug.Log($"POINT-2 seed {seed} net {net}: {n} points beside running water (width classes <5 / 5-9 / 9+ m half: {per[0]}/{per[1]}/{per[2]}; narrowest wet line within 1.5 km {minHw:0.0} m), worst {worst:0.00} m {worstAt}");
+            Assert.Greater(n, 3, "some points beside running water");
+        }
+
         [Test]
         public void SameOnManyThreads()
         {
