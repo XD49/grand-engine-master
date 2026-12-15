@@ -1,0 +1,18 @@
+---
+name: inventory-direction-12-16
+description: 12-16 director's inventory direction: full Minecraft/Valheim-style inventory + hotbar for small things (generous, for planning a trip), equipment side; big things (logs, bulk resources) only by hauling/transport
+metadata:
+  type: project
+---
+
+Director, 16 Dec 2026 (pack + gear talk). He set aside the Lead's "armful for wood + tiny pack" split.
+
+His direction:
+- A FULL inventory like Minecraft / Valheim: one system that holds everything small, easy to understand. A shortcut bar at the bottom (he said 10). Putting sticks on the bar = one stick in the hand, the rest on the back; throw it on the fire and the next one comes to the hand.
+- The inventory is NOT too limited: travel and cold are hard already, so small things should be easy. It must have room to PLAN and PREPARE for a journey (many kinds of small things: mushrooms, sticks, crafting bits, utilities, "prepare for the worst").
+- LOGS and big things are different: only by hauling, held one at a time, organised one by one (building + fire system). The hard part of the game, and where it differs from other games, is carrying the big/bulk things: logs, iron, coal, resources "that use a lot of power" -> hauling, transport, driving, trains later. That IS the gameplay.
+- Equipment side: agrees with the Lead's list (back/bag, feet, face, body). A bigger backpack may come later.
+
+**Why:** easy small things + hard big things puts the difficulty where the game is unique.
+
+**How to apply:** do not propose tight slot counts or weight on small items. Today's code (branch survival/oneworld) has NO inventory: an "armful" budget of 30 points (twig 1, stick 3, light piece 6), pieces of 2 kg+ alone, over 2.5 m dragged, first 10 kg free then stamina per kg per metre; the armful gets replaced by the inventory for small pieces. Lead's proposal given, awaiting his answer: dividing rule = fits in one hand -> inventory, needs two arms -> hauled; inventory weightless, ~30 places (10 bar + 20); bulk (ore, coal, charcoal) is loose in the inventory only in small amounts, real amounts travel in a basket/crate that is itself a hauled object (arms, sledge, vehicle); caution: sticks in stacks must not replace logs as fuel (sticks burn fast, stack cap). Related: [[crafting-mechanic-12-16]], [[inventory-and-campfire]] (old 10-slot sack, superseded), [[modular-character-equipment]].

@@ -175,3 +175,4 @@
 - [Exploration design talk 12-16](exploration-design-talk-12-16.md) — loop plan stages 0-5 (direct line to first fun loop) + his exploration ideas: beep device, silhouettes, night lights, smoke = way home
 - [Permadeath fire](permadeath-fire.md) — 12-16 WORKING BASE, keep switchable (director not sure): starter fire dies = run ends; player death = wake by the fire; two fires = two lives; easier mode
 - [Crafting mechanic 12-16](crafting-mechanic-12-16.md) — craft tools by clicking the bench (reason to come home), building separate (Valheim/Forest), binding OK above the axe, mechanic before recipes
+- [Inventory direction 12-16](inventory-direction-12-16.md) — full Minecraft/Valheim inventory + hotbar for small things (generous), equipment side; logs and bulk only by hauling/transport
