@@ -692,6 +692,8 @@ namespace GE.Survival.Terrain.EditorTools
                 if (pendingAt > 0 && frameN - pendingAt >= 10) { var mk = marks[marks.Count - 1]; marks[marks.Count - 1] = (mk.W, DeepestPrint(mk.W)); pendingAt = -1; }
             };
             for (routeK = 1; routeK < route.Count; routeK++) yield return RouteStep(route, routeK, 1, 3f, onWay);
+            // a mark made in the last frames of the way out (the route's end) is read here, standing (it was left unread: -1, '-100 cm')
+            if (pendingAt > 0) { yield return Frames(10); var mk = marks[marks.Count - 1]; marks[marks.Count - 1] = (mk.W, DeepestPrint(mk.W)); pendingAt = -1; }
             float outS = Time.time - tOut, reached = Flat(World(T.Player.transform.position) - home).magnitude;
             Log($"out: {reached:0} m from home ({pathOut:0} m walked) in {outS:0} s = {pathOut / Mathf.Max(1f, outS):0.0} m/s mean, {fastest:0.0} m/s top; shifts {T.Window.Shifts - shifts0}");
             // the footprints as they are now (the window may have moved past the first ones: they are kept with their pages)
