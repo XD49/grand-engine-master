@@ -75,7 +75,8 @@ namespace GE.Survival.FireScene.EditorTools
             using (var bw = new BinaryWriter(File.Create(Path.Combine(Stills, $"{Tag}_land.bin"))))
             {
                 bw.Write(n); foreach (var f in h) bw.Write(f); bw.Write(w); bw.Write(sb);
-                bw.Write(v.RiverM.Count); for (int k = 0; k < v.RiverM.Count; k++) { var p = v.RiverWorld(k); bw.Write(p.x); bw.Write(p.y); }
+                int rc = 0; for (int k = 0; k < v.RiverM.Count; k++) if (v.RiverKindAt(k) == 0) rc++;
+                bw.Write(rc); for (int k = 0; k < v.RiverM.Count; k++) { if (v.RiverKindAt(k) != 0) continue; var p = v.RiverWorld(k); bw.Write(p.x); bw.Write(p.y); }
                 bw.Write(v.CreekM.Count); for (int k = 0; k < v.CreekM.Count; k++) { var p = v.CreekM[k] - v.SpawnM; bw.Write(p.x); bw.Write(p.y); }
             }
             Log($"land dump {Tag}_land.bin");

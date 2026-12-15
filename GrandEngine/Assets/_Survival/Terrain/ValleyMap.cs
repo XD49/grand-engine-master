@@ -62,6 +62,7 @@ namespace GE.Survival.Terrain
             public Vector2 Inner; public float OutR;   // oxbow: the bend's centre on the river, kept clear within OutR
             public Rect Box;
             public bool Ice;                            // BIOME-1: frozen over (walkable ice, snow on it) or open water
+            public float[] Grid; public int GX0, GZ0, GW, GH; // B2: a net lake's smoothed mask (net cells)
         }
         readonly List<Water> waters = new List<Water>();
 
@@ -219,12 +220,12 @@ namespace GE.Survival.Terrain
                     float t = Frame(m, out float inside, out float fl), above = hC[n] - fl;
                     float slope = SlopeCell(i, j), dSpawn = (m - SpawnM).magnitude, wetN = Noise.Fbm(Seed + 83, m.x, m.y, 1f / 400f, 3);
                     var sub = SubBiome.Burned;
-                    if (slope < sl.openMaxDeg && dRiverC[n] > sl.openFromRiverM && wetN > 0f && dWaterC[n] > sl.openFromWaterM && inside > sl.openInsideFloorM) sub = SubBiome.Open;
+                    if (slope < sl.openMaxDeg && (net != null ? dMainC : dRiverC)[n] > sl.openFromRiverM && wetN > 0f && dWaterC[n] > sl.openFromWaterM && inside > sl.openInsideFloorM) sub = SubBiome.Open;
                     if (shelter[n] > ShelterCut && dSpawn > sl.islandFromSpawnM && slope < sl.islandMaxDeg) sub = SubBiome.Spruce;
                     if (dWaterC[n] < sl.wetWithinM && above < sl.wetMaxAboveM && slope < sl.wetMaxDeg) sub = SubBiome.Wet;
                     if (slope > sl.sideFromDeg || above > sl.sideAboveM) sub = SubBiome.Side;
                     if (dCreekC[n] < sl.ravineWithinM && t > sl.ravineFromWallM) sub = SubBiome.Ravine;
-                    if (dRiverC[n] < sl.riverWithinM) sub = SubBiome.River;
+                    if ((net != null ? dMainC : dRiverC)[n] < sl.riverWithinM) sub = SubBiome.River;
                     if (wet[n]) sub = SubBiome.Water;
                     subC[n] = (byte)sub;
                 }
@@ -594,6 +595,10 @@ namespace GE.Survival.Terrain
         public bool WaterIceOf(int k) => waters[k].Ice;
         public bool RiverFrozen => S.riverIce; // some of it: the stand-in strip sits under the ice
         public float RiverHalfWidth => S.channelFlatM + 4f;
+        public int RiverKindAt(int k) => net != null ? rKind[k] : 0; // B2: 0 the river, 1 a creek, 2 a dry ravine
+        // B2: the strip's half width at river point k, and whether water shows there (creeks narrower; ravines and steep beds dry)
+        public float RiverHalfWidthAt(int k) => net != null ? rHalf[k] + Mathf.Min(4f, rHalf[k]) : RiverHalfWidth;
+        public bool RiverWetAt(int k) => net == null || (rWet[k] > 0.05f && rRav[k] < 0.5f && rSlope[k] < S.netDrySlope);
         public string Describe()
         {
             int[] c = new int[8]; foreach (var b in subC) c[b]++;

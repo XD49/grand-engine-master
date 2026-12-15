@@ -73,6 +73,16 @@ namespace GE.Survival.Terrain
         [Tooltip("...the wavelength kept between, m (no run straight for more than about half the top)")] public Vector2 netMeanderWaveM = new Vector2(60f, 200f);
         [Tooltip("...it eases in over this from each end of a line (a junction), m")] public float netMeanderEndsM = 80f;
         [Tooltip("Net lakes: water deeper than this, m")] public float netLakeMinDepth = 0.4f;
+        [Tooltip("B2 (guess): a net line is the river where it is its valley's main line and drains this much, m2")] public float netRiverArea = 8e6f;
+        [Tooltip("B2 (guess): ...a creek where it drains this much (main line or one step off it), m2; less = a dry ravine")] public float netCreekArea = 1.5e6f;
+        [Tooltip("B2 (guess): a creek's flat half width, m (small to big)")] public Vector2 netCreekHalfM = new Vector2(1f, 2f);
+        [Tooltip("B2 (guess): a creek's channel under its floor, m")] public float netCreekDepth = 0.8f;
+        [Tooltip("B2 (guess): a creek's water, m deep")] public float netCreekWater = 0.3f;
+        [Tooltip("B2 (guess): a dry ravine's half width, m")] public float netRavineHalfM = 10f;
+        [Tooltip("B2 (guess): a dry ravine's depth, m")] public float netRavineDepth = 3f;
+        [Tooltip("B2 (guess): no water where the bed falls this steeply or more (m per m): an iced ravine")] public float netDrySlope = 0.12f;
+        [Tooltip("B2 (guess): the start pond stays this far from the river, m (past its own radius)")] public float netPondFromRiverM = 60f;
+        [Tooltip("B2 (guess): ...and no further than this past that, m (the pond stays by the main valley)")] public float netPondRiverBandM = 200f;
 
         [Header("The valley")]
         [Tooltip("Half the floor's width, m")] public float floorHalfWidth = 170f;

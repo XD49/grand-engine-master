@@ -5,38 +5,39 @@ using UnityEngine;
 
 namespace GE.Survival.Terrain
 {
-    // VALLEY-NET-1 stage B: the valley's land from the river net (ValleyShape.fromNet). Map metres are the net's (0..5000); the
+    // VALLEY-NET-1 stage B/B2: the valley's land from the river net (ValleyShape.fromNet). Map metres are the net's (0..5000); the
     // spawn is still world (0, 0). What comes from where:
-    //   the height   : the net's (10 m, smooth), the floor's relief on it (knolls, roll, terraces), each river's channel carved in
-    //   the rivers   : every net line, resampled at 2 m and meandered on its own flat floor (amplitude and wavelength from the floor's
-    //                  width; eased in at each end so the junctions hold); the water level falls along each line
-    //   the pond     : the start pond, 60-120 m, drawn from its own outline (the hand-built pond's shape rule) on the river nearest the
-    //                  net's start; the river runs through it
-    //   other water  : the net's lakes (10 m outlines; far from the start)
-    //   the frame    : the floor's edge, height and the way down from the nearest river point (sub-biomes, the wind, FloorAt)
+    //   the height   : the net's (10 m, smooth), the floor's relief on it (knolls, roll, terraces), each line's channel carved in
+    //   the lines    : every net line, resampled at 2 m. B2: each is a kind by its place in the tree and what it drains: its valley's
+    //                  main line draining netRiverArea or more is the river; a line draining netCreekArea or more, on the main line or
+    //                  one step off it, is a creek (2-4 m); the rest are dry ravines. The river and creeks meander on their floors
+    //                  (eased in at each end so the junctions hold); the water level falls along each line, never above the ground
+    //   the pond     : the start pond, 60-120 m, drawn from its own outline: on a creek, netPondFromRiverM clear of the river, or
+    //                  (no such creek near) a cut-off beside the river
+    //   other water  : the net's lakes (their 10 m mask smoothed), oxbows outside the river's bends, a beaver pond where a creek
+    //                  comes down to the floor
+    //   the frame    : the floor's edge, height and the way down from the nearest line point (sub-biomes, the wind, FloorAt)
     public sealed partial class ValleyMap
     {
         ValleyNet net;
-        List<int> lineOf; float[] rLevel, rW, rSlope; Vector2[] rTan;
+        List<int> lineOf; float[] rLevel, rW, rSlope, rHalf, rCarve, rWet, rRav; byte[] rKind; Vector2[] rTan;
+        float[] dMainC; Vector2[] mainPts;
         public ValleyNet Net => net;
-        float netBuildMs;
+        float netBuildMs; bool pondOnCreek; float spawnFromMain; int[] lineOrder;
 
         void NetFrame()
         {
             float tn = Time.realtimeSinceStartup;
             net = new ValleyNet(Seed); var ns = net.S;
             netBuildMs = (Time.realtimeSinceStartup - tn) * 1000f;
+            NetFillLakes();
             Cell = Mathf.Max(2f, S.mapCell); N = Mathf.Max(16, Mathf.RoundToInt(S.mapSize / Cell));
             regionalDeg = S.regionalWindDeg >= 0f ? S.regionalWindDeg : R(6) * 360f;
-
-            // 0. the pond's place first: the net's river point nearest its start (the meander eases out round it, so the river runs
-            // straight through the pond and meets its shore only at the two mouths)
             float prx = Mathf.Lerp(S.netPondLong.x, S.netPondLong.y, R(9)), pry = Mathf.Lerp(S.netPondShort.x, S.netPondShort.y, R(10));
-            var st = new Vector2(net.StartX, net.StartZ); var pc0 = st; float bd = float.MaxValue;
-            foreach (var ln in net.Rivers) for (int p = 0; p < ln.X.Count; p++) { float d = Sq(ln.X[p] - st.x) + Sq(ln.Z[p] - st.y); if (d < bd) { bd = d; pc0 = new Vector2(ln.X[p], ln.Z[p]); } }
-            // 1. every line: resampled at 2 m, its level smoothed and falling downstream, meandered on its floor
-            var all = new List<Vector2>(); var allLine = new List<int>(); var allLv = new List<float>(); var allW = new List<float>(); var allSl = new List<float>(); var allT = new List<Vector2>();
-            int L = net.Rivers.Count; var LP = new Vector2[L][]; var LA = new float[L][]; var LV = new float[L][]; var LL = new float[L];
+            var st = new Vector2(net.StartX, net.StartZ);
+
+            // 1. every line resampled at 2 m: its points, area, the net's height and a running mean of it (+-20 m)
+            int L = net.Rivers.Count; var LP = new Vector2[L][]; var LA = new float[L][]; var LV0 = new float[L][]; var LL = new float[L];
             for (int li = 0; li < L; li++)
             {
                 var ln = net.Rivers[li]; int m = ln.X.Count; if (m < 2) continue;
@@ -50,25 +51,115 @@ namespace GE.Survival.Terrain
                     float f = Mathf.Clamp01((sq - s[seg]) / Mathf.Max(1e-4f, s[seg + 1] - s[seg]));
                     P[q] = new Vector2(Mathf.Lerp(ln.X[seg], ln.X[seg + 1], f), Mathf.Lerp(ln.Z[seg], ln.Z[seg + 1], f));
                     A[q] = Mathf.Lerp(ln.Area[seg], ln.Area[seg + 1], f); Hh[q] = Mathf.Lerp(ln.H[seg], ln.H[seg + 1], f);
+                    // in a net lake: its surface (the lakes are filled first; their shapes carve the beds)
+                    if (net.WaterAt(P[q].x, P[q].y) > 0f) Hh[q] = Mathf.Max(Hh[q], net.HeightAt(P[q].x, P[q].y));
                 }
-                // the level: a running mean (+-20 m), then never rising downstream
-                var lv = new float[cnt];
-                for (int q = 0; q < cnt; q++) { int a = Mathf.Max(0, q - 10), b = Mathf.Min(cnt - 1, q + 10); float sum = 0f; for (int r = a; r <= b; r++) sum += Hh[r]; lv[q] = sum / (b - a + 1); }
-                LP[li] = P; LA[li] = A; LV[li] = lv; LL[li] = len;
+                LP[li] = P; LA[li] = A; LV0[li] = RunMean(Hh, 10); LL[li] = len;
             }
-            // a side river ends at the level the river it joins starts at (else the two channels meet at a step); then never rising
-            var startLv = new Dictionary<int, float>();
-            for (int li = 0; li < L; li++) if (LV[li] != null && net.Rivers[li].From >= 0 && !startLv.ContainsKey(net.Rivers[li].From)) startLv[net.Rivers[li].From] = LV[li][0];
+
+            // 2. B2: each line's order in its tree (0 = its valley's main line; at a junction the arm draining most carries the order on,
+            // the others one more), then each point's kind and its channel, smoothed along the line (+-20 m)
+            lineOrder = new int[L]; for (int li = 0; li < L; li++) lineOrder[li] = -1;
+            var outOf = new Dictionary<int, int>(); var armsOf = new Dictionary<int, List<int>>();
             for (int li = 0; li < L; li++)
             {
-                var lv = LV[li]; if (lv == null) continue; int to = net.Rivers[li].To; int cnt = lv.Length; float len = LL[li];
-                if (to >= 0 && startLv.TryGetValue(to, out float target)) { float dl = target - lv[cnt - 1]; for (int q = 0; q < cnt; q++) lv[q] += dl * Smooth(len - 80f, len, len * q / (cnt - 1)); }
-                for (int q = 1; q < cnt; q++) lv[q] = Mathf.Min(lv[q], lv[q - 1]);
+                var ln = net.Rivers[li];
+                if (ln.From >= 0 && !outOf.ContainsKey(ln.From)) outOf[ln.From] = li;
+                if (ln.To >= 0) { if (!armsOf.TryGetValue(ln.To, out var al)) armsOf[ln.To] = al = new List<int>(); al.Add(li); }
             }
+            for (int li = 0; li < L; li++) if (net.Rivers[li].To < 0 || !outOf.ContainsKey(net.Rivers[li].To)) lineOrder[li] = 0;
+            for (int pass = 0; pass < L + 2; pass++)
+            {
+                bool changed = false;
+                foreach (var kv in armsOf)
+                {
+                    if (!outOf.TryGetValue(kv.Key, out int ol) || lineOrder[ol] < 0) continue;
+                    int best = -1; float ba = -1f;
+                    // an arm's own area: its last before the jump (its last points already carry the joined area)
+                    foreach (int a in kv.Value)
+                    {
+                        var ar = net.Rivers[a].Area; float aa = ar[0];
+                        for (int q = ar.Count - 1; q >= 0; q--) if (ar[q] < 0.98f * ar[ar.Count - 1]) { aa = ar[q]; break; }
+                        if (aa > ba) { ba = aa; best = a; }
+                    }
+                    foreach (int a in kv.Value) { int o2 = lineOrder[ol] + (a == best ? 0 : 1); if (lineOrder[a] != o2) { lineOrder[a] = o2; changed = true; } }
+                }
+                if (!changed) break;
+            }
+            // a side arm's last points run on the bigger arm's cells (they carry the joined area): cut it where it meets that arm, so
+            // the two never stand over each other (the carve rippled between them); it ends at that arm's level there (below)
+            var cutInto = new int[L]; for (int li = 0; li < L; li++) cutInto[li] = -1;
+            foreach (var kv in armsOf)
+            {
+                if (!outOf.TryGetValue(kv.Key, out int ol)) continue; int main = -1;
+                foreach (int a in kv.Value) if (lineOrder[a] == lineOrder[ol]) main = a;
+                if (main < 0) continue;
+                foreach (int a in kv.Value)
+                {
+                    var A = LA[a]; if (a == main || A == null) continue; int cnt = A.Length, qc = -1;
+                    for (int q = 0; q < cnt; q++) if (A[q] >= 0.98f * A[cnt - 1]) { qc = q; break; }
+                    if (qc < 2 || qc >= cnt - 1) continue;
+                    System.Array.Resize(ref LP[a], qc + 1); System.Array.Resize(ref LA[a], qc + 1); System.Array.Resize(ref LV0[a], qc + 1);
+                    LL[a] = LL[a] * qc / (cnt - 1); cutInto[a] = main;
+                }
+            }
+            var LK = new byte[L][]; var LHalf = new float[L][]; var LCarve = new float[L][]; var LWet = new float[L][]; var LRav = new float[L][]; var LMea = new float[L][];
             for (int li = 0; li < L; li++)
             {
-                var P = LP[li]; if (P == null) continue; var A = LA[li]; var lv = LV[li]; float len = LL[li]; int cnt = P.Length;
-                // the meander: a sideways wave on the line, its wavelength and size from the flat floor, eased in at the ends, small where steep
+                var A = LA[li]; if (A == null) continue; int cnt = A.Length; int od = lineOrder[li] < 0 ? 9 : lineOrder[li];
+                var kd = new byte[cnt]; var hf = new float[cnt]; var cv = new float[cnt]; var wt = new float[cnt]; var rv = new float[cnt]; var me = new float[cnt];
+                for (int q = 0; q < cnt; q++)
+                {
+                    float a = A[q]; byte k = od == 0 && a >= S.netRiverArea ? (byte)0 : od <= 1 && a >= S.netCreekArea ? (byte)1 : (byte)2; kd[q] = k;
+                    float ct = Mathf.Clamp01((a - S.netCreekArea) / Mathf.Max(1f, S.netRiverArea - S.netCreekArea));
+                    hf[q] = k == 0 ? S.channelFlatM : k == 1 ? Mathf.Lerp(S.netCreekHalfM.x, S.netCreekHalfM.y, ct) : 0.5f;
+                    cv[q] = k == 0 ? S.channelDepth : S.netCreekDepth; wt[q] = k == 0 ? S.riverDepth : k == 1 ? S.netCreekWater : 0f;
+                    rv[q] = k == 2 ? 1f : 0f; me[q] = k == 0 ? 1f : k == 1 ? 0.5f : 0f;
+                }
+                LK[li] = kd; LHalf[li] = RunMean(hf, 10); LCarve[li] = RunMean(cv, 10); LWet[li] = RunMean(wt, 10); LRav[li] = RunMean(rv, 10); LMea[li] = RunMean(me, 10);
+            }
+
+            // 3. B2: the pond's place: the creek point nearest the net's start that stands netPondFromRiverM clear of the river (on its
+            // floor, gently falling); else a cut-off beside the river point nearest the start, on its lower side
+            var mainNear = new List<Vector2>();
+            for (int li = 0; li < L; li++) { var P = LP[li]; if (P == null) continue; for (int q = 0; q < P.Length; q += 3) if (LK[li][q] == 0 && (P[q] - st).sqrMagnitude < 2500f * 2500f) mainNear.Add(P[q]); }
+            float clearMain = Mathf.Max(prx, pry) + S.netPondFromRiverM, bestC = float.MaxValue; var pc0 = st; Vector2 pondTan = Vector2.up; pondOnCreek = false;
+            for (int li = 0; li < L; li++)
+            {
+                var P = LP[li]; if (P == null) continue; var kd = LK[li]; var lv0 = LV0[li]; int cnt = P.Length;
+                int span = Mathf.CeilToInt((prx + 40f) / 2f);
+                for (int q = span; q < cnt - span; q += 2)
+                {
+                    if (kd[q] != 1 || LRav[li][q] > 0.05f) continue; float d2 = (P[q] - st).sqrMagnitude; if (d2 > 900f * 900f || d2 >= bestC) continue;
+                    // gentle across the whole pond and 40 m past it, and the ground round it no more than 6 m over its creek (else its bank
+                    // stands as a wall)
+                    if ((lv0[q - span] - lv0[q + span]) / (4f * span) > 0.03f) continue;
+                    var tq = (P[q - 5] - P[q + 5]).normalized; var nq = new Vector2(-tq.y, tq.x); bool walled = false;
+                    for (int a = 0; a < 12 && !walled; a++) { float an = a * Mathf.PI / 6f; var rim = P[q] + tq * Mathf.Cos(an) * (prx + 20f) + nq * Mathf.Sin(an) * (pry + 20f); if (net.HeightAt(rim.x, rim.y) > lv0[q] + 6f) walled = true; }
+                    if (walled) continue;
+                    float dm = float.MaxValue; foreach (var mp in mainNear) { dm = Mathf.Min(dm, (mp - P[q]).sqrMagnitude); if (dm < clearMain * clearMain) break; }
+                    if (dm < clearMain * clearMain || dm > Sq(clearMain + S.netPondRiverBandM)) continue;
+                    bestC = d2; pc0 = P[q]; pondTan = (P[q - 5] - P[q + 5]).normalized; pondOnCreek = true;
+                }
+            }
+            if (!pondOnCreek)
+            {
+                int bl = -1, bq = 0; float bd = float.MaxValue;
+                for (int li = 0; li < L; li++) { var P = LP[li]; if (P == null) continue; for (int q = 5; q < P.Length - 5; q++) { if (LK[li][q] != 0) continue; float d = (P[q] - st).sqrMagnitude; if (d < bd) { bd = d; bl = li; bq = q; } } }
+                if (bl >= 0)
+                {
+                    var P = LP[bl]; pondTan = (P[bq - 5] - P[bq + 5]).normalized; var nrm = new Vector2(-pondTan.y, pondTan.x); float off = pry + S.netPondFromRiverM * 0.5f;
+                    var a = P[bq] + nrm * off; var b = P[bq] - nrm * off; pc0 = net.HeightAt(a.x, a.y) <= net.HeightAt(b.x, b.y) ? a : b;
+                }
+            }
+
+            // 4. the meander: a sideways wave on the line, its wavelength and size from the flat floor, eased in at the ends and round the
+            // pond, small where steep, half on a creek, none on a ravine; then the level: the running mean, never above the ground under
+            // the meandered line, never rising downstream
+            var LPm = new Vector2[L][]; var LV = new float[L][]; var LF = new float[L][];
+            for (int li = 0; li < L; li++)
+            {
+                var P = LP[li]; if (P == null) continue; var A = LA[li]; var lv0 = LV0[li]; float len = LL[li]; int cnt = P.Length;
                 float phase = R(700 + li) * 6.283f, c2 = R(800 + li) * 6.283f; var outP = new Vector2[cnt]; var flat = new float[cnt];
                 for (int q = 0; q < cnt; q++)
                 {
@@ -76,103 +167,240 @@ namespace GE.Survival.Terrain
                     float fl = ns.floorK * Mathf.Sqrt(Mathf.Sqrt(Mathf.Max(A[q], 1f))) * ns.flatShare; flat[q] = fl;
                     float wave = Mathf.Clamp(S.netMeanderWave * fl, S.netMeanderWaveM.x, S.netMeanderWaveM.y);
                     float sq = len * q / (cnt - 1), env = Smooth(0f, S.netMeanderEndsM, sq) * Smooth(0f, S.netMeanderEndsM, len - sq) * Smooth(prx + 10f, prx + 90f, (P[q] - pc0).magnitude);
-                    int ga = Mathf.Max(0, q - 5), gb = Mathf.Min(cnt - 1, q + 5); float grad = (lv[ga] - lv[gb]) / Mathf.Max(2f, (gb - ga) * 2f);
+                    int ga = Mathf.Max(0, q - 5), gb = Mathf.Min(cnt - 1, q + 5); float grad = (lv0[ga] - lv0[gb]) / Mathf.Max(2f, (gb - ga) * 2f);
                     float calm = 0.2f + 0.8f * Smooth(0.05f, 0.01f, grad);
-                    float amp = S.netMeanderShare * fl * (0.6f + 0.4f * Mathf.Clamp01(Noise.Fbm(Seed + 133, P[q].x, P[q].y, 1f / 400f, 2) * 1.5f + 0.5f)) * env * calm;
+                    float amp = S.netMeanderShare * fl * (0.6f + 0.4f * Mathf.Clamp01(Noise.Fbm(Seed + 133, P[q].x, P[q].y, 1f / 400f, 2) * 1.5f + 0.5f)) * env * calm * LMea[li][q];
                     outP[q] = P[q] + nrm * amp * (Mathf.Sin(phase) + 0.25f * Mathf.Sin(2f * phase + c2));
                     phase += 6.283f * 2f / wave * (1f + 0.35f * Noise.Fbm(Seed + 131, P[q].x, P[q].y, 1f / 300f, 2) * 2.5f);
                 }
+                var hg = new float[cnt]; for (int q = 0; q < cnt; q++) hg[q] = net.HeightAt(outP[q].x, outP[q].y);
+                var lv = new float[cnt];
                 for (int q = 0; q < cnt; q++)
                 {
-                    int a = Mathf.Max(0, q - 2), b = Mathf.Min(cnt - 1, q + 2); var tg = (outP[b] - outP[a]); tg = tg.sqrMagnitude > 1e-6f ? tg.normalized : Vector2.right;
+                    float lo = lv0[q]; for (int r = Mathf.Max(0, q - 3); r <= Mathf.Min(cnt - 1, q + 3); r++) lo = Mathf.Min(lo, hg[r]);
+                    lv[q] = q > 0 ? Mathf.Min(lo, lv[q - 1]) : lo;
+                }
+                LPm[li] = outP; LV[li] = lv; LF[li] = flat;
+            }
+            // at each junction every line meets at the lowest of their ends (lowered only, so never above the ground), then never rising
+            var jLv = new Dictionary<int, float>();
+            void JMin(int j, float v) { if (j < 0) return; jLv[j] = jLv.TryGetValue(j, out float o2) ? Mathf.Min(o2, v) : v; }
+            for (int li = 0; li < L; li++) { var lv = LV[li]; if (lv == null) continue; JMin(net.Rivers[li].From, lv[0]); if (cutInto[li] < 0) JMin(net.Rivers[li].To, lv[lv.Length - 1]); }
+            for (int li = 0; li < L; li++)
+            {
+                var lv = LV[li]; if (lv == null) continue; int cnt = lv.Length; float len = LL[li]; var ln = net.Rivers[li];
+                float d0 = ln.From >= 0 ? jLv[ln.From] - lv[0] : 0f, d1 = ln.To >= 0 && cutInto[li] < 0 ? jLv[ln.To] - lv[cnt - 1] : 0f;
+                if (cutInto[li] >= 0 && LPm[cutInto[li]] != null)
+                {
+                    // a cut arm: down to the bigger arm's level where it meets it (lowered only)
+                    var mp = LPm[cutInto[li]]; var end = LPm[li][cnt - 1]; int bq = 0; float bd3 = float.MaxValue;
+                    for (int q = 0; q < mp.Length; q++) { float d = (mp[q] - end).sqrMagnitude; if (d < bd3) { bd3 = d; bq = q; } }
+                    d1 = Mathf.Min(0f, LV[cutInto[li]][bq] - lv[cnt - 1]);
+                }
+                for (int q = 0; q < cnt; q++) { float sq = len * q / (cnt - 1); lv[q] += d0 * Smooth(80f, 0f, sq) + d1 * Smooth(len - 80f, len, sq); }
+                for (int q = 1; q < cnt; q++) lv[q] = Mathf.Min(lv[q], lv[q - 1]);
+            }
+
+            // 5. the lines inside the map (a new segment wherever one leaves and comes back), the map round the pond
+            o = pc0 - new Vector2(N * Cell * 0.5f, N * Cell * 0.5f);
+            var rl = new List<Vector2>(); lineOf = new List<int>(); var lvl = new List<float>(); var wl = new List<float>(); var sl = new List<float>(); var tl = new List<Vector2>();
+            var hl = new List<float>(); var cl = new List<float>(); var wtl = new List<float>(); var rvl = new List<float>(); var kl = new List<byte>();
+            float lo2 = 2f * Cell, hi2 = (N - 2) * Cell; int segId = 0;
+            for (int li = 0; li < L; li++)
+            {
+                var P = LPm[li]; if (P == null) continue; var lv = LV[li]; int cnt = P.Length; bool wasIn = false;
+                for (int q = 0; q < cnt; q++)
+                {
+                    var p = P[q] - o; bool inside = p.x > lo2 && p.y > lo2 && p.x < hi2 && p.y < hi2;
+                    if (!inside) { wasIn = false; continue; }
+                    if (!wasIn) segId++; wasIn = true;
+                    int a = Mathf.Max(0, q - 2), b = Mathf.Min(cnt - 1, q + 2); var tg = P[b] - P[a]; tg = tg.sqrMagnitude > 1e-6f ? tg.normalized : Vector2.right;
                     int ga = Mathf.Max(0, q - 5), gb = Mathf.Min(cnt - 1, q + 5);
-                    all.Add(outP[q]); allLine.Add(li); allLv.Add(lv[q]); allW.Add(flat[q]); allT.Add(tg); allSl.Add((lv[ga] - lv[gb]) / Mathf.Max(2f, (gb - ga) * 2f));
+                    rl.Add(P[q]); lineOf.Add(segId); lvl.Add(lv[q]); wl.Add(LF[li][q]); tl.Add(tg); sl.Add((lv[ga] - lv[gb]) / Mathf.Max(2f, (gb - ga) * 2f));
+                    hl.Add(LHalf[li][q]); cl.Add(LCarve[li][q]); wtl.Add(LWet[li][q]); rvl.Add(LRav[li][q]); kl.Add(LK[li][q]);
                 }
             }
-            // 2. the pond's place: the river point nearest the net's start; the map round it
-            int kp = 0; bd = float.MaxValue;
-            for (int k = 0; k < all.Count; k++) { float d = (all[k] - pc0).sqrMagnitude; if (d < bd) { bd = d; kp = k; } }
-            var pc = all.Count > 0 ? all[kp] : st; o = pc - new Vector2(N * Cell * 0.5f, N * Cell * 0.5f);
-            // up the valley: against the flow over +-30 m (the net's line steps by 45 degrees between its 10 m cells)
-            if (all.Count > 1) { int a = kp, b = kp; while (a > 0 && allLine[a - 1] == allLine[kp] && kp - a < 15) a--; while (b < all.Count - 1 && allLine[b + 1] == allLine[kp] && b - kp < 15) b++; var dv = all[a] - all[b]; Up = dv.sqrMagnitude > 1e-4f ? dv.normalized : Vector2.up; } else Up = Vector2.up;
-            // 3. the rivers inside the map (a new line wherever one leaves and comes back)
-            var rl = new List<Vector2>(); lineOf = new List<int>(); var lvl = new List<float>(); var wl = new List<float>(); var sl = new List<float>(); var tl = new List<Vector2>();
-            float lo = 2f * Cell, hi = (N - 2) * Cell; int segId = 0, lastLine = -1; bool wasIn = false;
-            for (int k = 0; k < all.Count; k++)
-            {
-                var p = all[k] - o; bool inside = p.x > lo && p.y > lo && p.x < hi && p.y < hi;
-                if (allLine[k] != lastLine) { lastLine = allLine[k]; wasIn = false; }
-                if (!inside) { wasIn = false; continue; }
-                if (!wasIn) segId++; wasIn = true;
-                rl.Add(all[k]); lineOf.Add(segId); lvl.Add(allLv[k]); wl.Add(allW[k]); sl.Add(allSl[k]); tl.Add(allT[k]);
-            }
             river = rl.ToArray(); rLevel = lvl.ToArray(); rW = wl.ToArray(); rSlope = sl.ToArray(); rTan = tl.ToArray();
+            rHalf = hl.ToArray(); rCarve = cl.ToArray(); rWet = wtl.ToArray(); rRav = rvl.ToArray(); rKind = kl.ToArray();
             nearRiver = Nearest(river, out dRiverC);
-            nearCreek = Nearest(new Vector2[0], out dCreekC);
-            int kr = 0; bd = float.MaxValue; for (int k = 0; k < river.Length; k++) { float d = (river[k] - pc).sqrMagnitude; if (d < bd) { bd = d; kr = k; } }
+            // the creeks (their own list: the ravine sub-biome, the beaver pond) and the river alone (the river sub-biome, the spawn)
+            creek.Clear(); creekOf.Clear(); var mp2 = new List<Vector2>(); int lastSeg = -1, run = 0;
+            for (int k = 0; k < river.Length; k++)
+            {
+                if (rKind[k] == 0) mp2.Add(river[k]);
+                if (rKind[k] != 1) { lastSeg = -1; continue; }
+                if (lineOf[k] != lastSeg) { run++; lastSeg = lineOf[k]; }
+                creek.Add(river[k]); creekOf.Add(run);
+            }
+            nearCreek = Nearest(creek.ToArray(), out dCreekC); mainPts = mp2.ToArray(); Nearest(mainPts, out dMainC);
 
-            // 4. the start pond on that river: its outline its own (any resolution), long along the valley, the river through it
+            // up the valley: along the pond's line, against its flow
+            Up = pondTan.sqrMagnitude > 1e-4f ? pondTan.normalized : Vector2.up;
+            int kr = 0; float bd2 = float.MaxValue; for (int k = 0; k < river.Length; k++) { float d = (river[k] - pc0).sqrMagnitude; if (d < bd2) { bd2 = d; kr = k; } }
+            var pc = pc0;
+
+            // 6. the start pond: its outline its own (any resolution), long along its line; on a creek at the creek's water level (the
+            // creek runs through it), as a cut-off a little under the floor
             float prot = Mathf.Atan2(Up.y, Up.x) + (R(11) * 2f - 1f) * 0.1f;
             pcM = pc; clearR = Mathf.Max(prx, pry) + 40f;
             var pond = new Water { Kind = WaterKind.Pond, C = pc, Rx = prx, Ry = pry, Rot = prot, Depth = S.pondDepth, Bank = S.bankM, Ice = S.pondIce };
-            pond.Level = river.Length > 0 ? rLevel[kr] - S.channelDepth + S.riverDepth : net.HeightAt(pc.x, pc.y) - S.pondBelowFloor; pondLevel = pond.Level;
+            pond.Level = pondOnCreek && river.Length > 0 ? rLevel[kr] - rCarve[kr] + rWet[kr] : net.HeightAt(pc.x, pc.y) - S.pondBelowFloor; pondLevel = pond.Level;
             // its bank reaches past it along the long axis (q is in short-axis units)
             Boxed(pond, Mathf.Max(prx, pry) * (1f + S.pondEdgeWobble) * (1f + (S.bankM + 4f) / Mathf.Min(prx, pry))); waters.Add(pond);
             NetLakes();
-            // where moving water enters or leaves a still body: thin ice, open at the mouth
+            NetOxbows();
+            var bp = NetBeaver(out bool hasBeaver);
+            // where moving water enters or leaves a still body: thin ice, open at the mouth (dry ravines have no mouths)
             foreach (var w in waters)
-                for (int k = 0; k + 1 < river.Length; k++) if (!RiverBreak(k) && (Shape(w, river[k], out _) > 0.02f) != (Shape(w, river[k + 1], out _) > 0.02f)) mouths.Add(river[k]);
+                for (int k = 0; k + 1 < river.Length; k++) if (!RiverBreak(k) && rWet[k] > 0.05f && (Shape(w, river[k], out _) > 0.02f) != (Shape(w, river[k + 1], out _) > 0.02f)) mouths.Add(river[k]);
 
-            // 5. the spawn: on the pond's shore, the first bearing 40 m clear of every river (the hand-built rule)
+            // 7. the spawn: on the pond's shore, the first bearing 40 m clear of the river and 12 m clear of any line
             Vector2 spot = pc; float spotD = -1f;
             for (int a = 0; a < 16; a++)
             {
                 float ang0 = prot + 1.9f + (a % 2 == 0 ? 1f : -1f) * ((a + 1) / 2) * (Mathf.PI / 8f);
                 var sdir = new Vector2(Mathf.Cos(ang0), Mathf.Sin(ang0)); float shore = 1f;
                 while (shore < 3f * Mathf.Max(prx, pry)) { Shape(pond, pc + sdir * shore, out float sq); if (sq >= 1f) break; shore += 0.5f; }
-                var cand = pc + sdir * (shore + S.spawnFromShore); float dr = DistRiver(cand.x, cand.y);
-                if (dr > spotD) { spotD = dr; spot = cand; }
-                if (dr >= 40f) break;
+                var cand = pc + sdir * (shore + S.spawnFromShore); float dm = MainDist(cand), da = DistRiver(cand.x, cand.y);
+                float score = Mathf.Min(dm, 40f) + Mathf.Min(da, 12f);
+                if (score > spotD) { spotD = score; spot = cand; }
+                if (dm >= 40f && da >= 12f) break;
             }
-            SpawnM = spot; PondCentre = pc - SpawnM; Beaver = new Vector2(float.NaN, float.NaN);
+            SpawnM = spot; spawnFromMain = MainDist(spot); PondCentre = pc - SpawnM; Beaver = hasBeaver ? bp - SpawnM : new Vector2(float.NaN, float.NaN);
+            for (int q = 0; q < Oxbows.Count; q++) Oxbows[q] -= SpawnM;
             var away = (SpawnM - pc).normalized; float ang = Mathf.Atan2(away.y, away.x) + (R(12) * 2f - 1f) * 0.9f;
             firstM = SpawnM + S.subs.firstIslandM * new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)); FirstIsland = firstM - SpawnM;
         }
-
-        // the net's lakes as water bodies (inside the map; each a connected patch of the net's water). The one under the start pond
-        // (the net makes one there) is filled to its surface instead: the start pond is the only water there
-        void NetLakes()
+        static float[] RunMean(float[] v, int r)
         {
-            int n = net.N; float c = net.Cell; var lab = new int[n * n]; var stack = new Stack<int>(); int id = 0; var cellsOf = new List<int>();
-            float x0 = o.x, z0 = o.y, x1 = o.x + N * Cell, z1 = o.y + N * Cell;
+            int n = v.Length; var o2 = new float[n]; var pre = new double[n + 1]; for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + v[i];
+            for (int i = 0; i < n; i++) { int a = Mathf.Max(0, i - r), b = Mathf.Min(n - 1, i + r); o2[i] = (float)((pre[b + 1] - pre[a]) / (b - a + 1)); }
+            return o2;
+        }
+        // the distance to the river alone (map metres), exact over its points
+        float MainDist(Vector2 m)
+        {
+            float d = float.MaxValue; foreach (var p in mainPts) d = Mathf.Min(d, (p - m).sqrMagnitude); return Mathf.Sqrt(d);
+        }
+
+        // the net's lakes as water bodies (inside the map; each a connected patch of the net's water). B2: each one's cells are filled
+        // to its surface and its outline comes from its mask smoothed (no 10 m steps); the bed is carved by the shape. The one under the
+        // start pond (the net makes one there) is filled and dropped: the start pond is the only water there
+        // first (before the lines): each net lake found and its cells filled to its surface; its water depths kept for its shape
+        readonly List<(List<int> cells, float lv, float dp)> netLakeCells = new List<(List<int>, float, float)>();
+        void NetFillLakes()
+        {
+            int n = net.N; var lab = new bool[n * n]; var stack = new Stack<int>();
             for (int s0 = 0; s0 < n * n; s0++)
             {
-                if (lab[s0] != 0 || net.Water[s0] <= S.netLakeMinDepth) continue;
-                id++; lab[s0] = id; stack.Push(s0); cellsOf.Clear(); float nearPond = float.MaxValue; float lv = float.MinValue, dp = 0f, bx0 = float.MaxValue, bz0 = float.MaxValue, bx1 = float.MinValue, bz1 = float.MinValue, sx = 0f, sz = 0f; int cells = 0;
+                if (lab[s0] || net.Water[s0] <= S.netLakeMinDepth) continue;
+                lab[s0] = true; stack.Push(s0); var cellsOf = new List<int>(); float lv = float.MinValue, dp = 0f;
                 while (stack.Count > 0)
                 {
-                    int i = stack.Pop(), ix = i % n, iz = i / n; float x = (ix + 0.5f) * c, z = (iz + 0.5f) * c;
-                    cellsOf.Add(i); nearPond = Mathf.Min(nearPond, (new Vector2(x, z) - pcM).magnitude);
-                    lv = Mathf.Max(lv, net.H[i] + net.Water[i]); dp = Mathf.Max(dp, net.Water[i]); cells++; sx += x; sz += z;
-                    bx0 = Mathf.Min(bx0, x); bz0 = Mathf.Min(bz0, z); bx1 = Mathf.Max(bx1, x); bz1 = Mathf.Max(bz1, z);
+                    int i = stack.Pop(), ix = i % n, iz = i / n; cellsOf.Add(i); lv = Mathf.Max(lv, net.H[i] + net.Water[i]); dp = Mathf.Max(dp, net.Water[i]);
                     if (ix > 0) Visit(i - 1); if (ix < n - 1) Visit(i + 1); if (iz > 0) Visit(i - n); if (iz < n - 1) Visit(i + n);
                 }
-                if (nearPond < clearR) { foreach (int i in cellsOf) { net.H[i] = lv; net.Water[i] = 0f; } continue; }
-                if (bx1 < x0 || bz1 < z0 || bx0 > x1 || bz0 > z1 || cells < 2) continue;
-                var w = new Water { Kind = WaterKind.NetLake, C = new Vector2(sx / cells, sz / cells), Level = lv, Depth = dp, Bank = 0f, Ice = S.pondIce, Rx = 0.5f * (bx1 - bx0) + c, Ry = 0.5f * (bz1 - bz0) + c };
-                w.Box = new Rect(bx0 - c, bz0 - c, bx1 - bx0 + 2f * c, bz1 - bz0 + 2f * c); waters.Add(w);
+                foreach (int i in cellsOf) net.H[i] = lv;
+                netLakeCells.Add((cellsOf, lv, dp));
             }
-            void Visit(int j) { if (lab[j] == 0 && net.Water[j] > S.netLakeMinDepth) { lab[j] = id; stack.Push(j); } }
+            void Visit(int j) { if (!lab[j] && net.Water[j] > S.netLakeMinDepth) { lab[j] = true; stack.Push(j); } }
         }
-        // a net lake's depth share at m: its own water there (the net's surface, so a neighbour's water does not count)
+        void NetLakes()
+        {
+            int n = net.N; float c = net.Cell;
+            float x0 = o.x, z0 = o.y, x1 = o.x + N * Cell, z1 = o.y + N * Cell;
+            foreach (var lk in netLakeCells)
+            {
+                var cellsOf = lk.cells; float lv = lk.lv, dp = lk.dp, nearPond = float.MaxValue, sx = 0f, sz = 0f; int cells = 0;
+                int ix0 = n, iz0 = n, ix1 = -1, iz1 = -1;
+                foreach (int i in cellsOf)
+                {
+                    int ix = i % n, iz = i / n; float x = (ix + 0.5f) * c, z = (iz + 0.5f) * c;
+                    nearPond = Mathf.Min(nearPond, (new Vector2(x, z) - pcM).magnitude); cells++; sx += x; sz += z;
+                    ix0 = Mathf.Min(ix0, ix); iz0 = Mathf.Min(iz0, iz); ix1 = Mathf.Max(ix1, ix); iz1 = Mathf.Max(iz1, iz);
+                }
+                if (nearPond < clearR) { foreach (int i in cellsOf) net.Water[i] = 0f; continue; }
+                float bx0 = ix0 * c, bz0 = iz0 * c, bx1 = (ix1 + 1) * c, bz1 = (iz1 + 1) * c;
+                if (bx1 < x0 || bz1 < z0 || bx0 > x1 || bz0 > z1 || cells < 2) continue;
+                // the mask (1 in the lake), padded 3 cells, blurred twice (1-2-1 each way); the bed under it filled to the surface
+                const int pad = 3; int gw = ix1 - ix0 + 1 + 2 * pad, gh = iz1 - iz0 + 1 + 2 * pad; var g = new float[gw * gh];
+                foreach (int i in cellsOf) g[(i / n - iz0 + pad) * gw + (i % n - ix0 + pad)] = 1f;
+                for (int b = 0; b < 2; b++) g = Blur121(g, gw, gh);
+                var w = new Water { Kind = WaterKind.NetLake, C = new Vector2(sx / cells, sz / cells), Level = lv, Depth = dp, Bank = 0f, Ice = S.pondIce, Rx = 0.5f * (bx1 - bx0), Ry = 0.5f * (bz1 - bz0) };
+                w.Grid = g; w.GX0 = ix0 - pad; w.GZ0 = iz0 - pad; w.GW = gw; w.GH = gh;
+                w.Box = new Rect(bx0 - 2f * c, bz0 - 2f * c, bx1 - bx0 + 4f * c, bz1 - bz0 + 4f * c); waters.Add(w);
+            }
+        }
+        static float[] Blur121(float[] g, int w, int h)
+        {
+            var t = new float[g.Length]; var u = new float[g.Length];
+            for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) t[j * w + i] = 0.25f * g[j * w + Mathf.Max(0, i - 1)] + 0.5f * g[j * w + i] + 0.25f * g[j * w + Mathf.Min(w - 1, i + 1)];
+            for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) u[j * w + i] = 0.25f * t[Mathf.Max(0, j - 1) * w + i] + 0.5f * t[j * w + i] + 0.25f * t[Mathf.Min(h - 1, j + 1) * w + i];
+            return u;
+        }
+        // a net lake's depth share at m: its smoothed mask (eased between cells, a small wobble), the shore where it crosses one half
         float NetLakeShape(Water w, Vector2 m, out float q)
         {
-            float wa = net.WaterAt(m.x, m.y); q = 2f;
-            if (wa <= 0.02f || Mathf.Abs(net.HeightAt(m.x, m.y) + wa - w.Level) > 0.5f) return 0f;
-            float f = Mathf.Clamp01(wa / Mathf.Max(0.1f, w.Depth)); q = 1f - f; return f;
+            q = 2f; float c = net.Cell;
+            float gx = m.x / c - 0.5f - w.GX0, gz = m.y / c - 0.5f - w.GZ0; int i = Mathf.FloorToInt(gx), j = Mathf.FloorToInt(gz);
+            if (i < 0 || j < 0 || i >= w.GW - 1 || j >= w.GH - 1) return 0f;
+            float fx = gx - i, fz = gz - j; fx = fx * fx * (3f - 2f * fx); fz = fz * fz * (3f - 2f * fz);
+            var g = w.Grid; int n = j * w.GW + i;
+            float f = Mathf.Lerp(Mathf.Lerp(g[n], g[n + 1], fx), Mathf.Lerp(g[n + w.GW], g[n + w.GW + 1], fx), fz);
+            f += 0.06f * Noise.Fbm(Seed + 99, m.x, m.y, 1f / 30f, 2);
+            if (f <= 0.5f) { q = 1f + (0.5f - f) * 2f; return 0f; }
+            float s = Mathf.Clamp01((f - 0.5f) / 0.4f); q = 1f - s; return s;
         }
 
-        // the nearest river point (k, -1 outside the map) and the distance to its line, m
+        // B2: oxbows: crescents outside the river's sharpest gentle bends (away from the pond, other lines and the lakes)
+        void NetOxbows()
+        {
+            var bends = new List<int>(); float lo = 60f, hi = N * Cell - 60f;
+            float Turn(int k) { var a = rTan[k - 6]; var b = rTan[k + 6]; return Mathf.Atan2(a.x * b.y - a.y * b.x, Vector2.Dot(a, b)); }
+            for (int k = 8; k < river.Length - 8; k++)
+            {
+                if (rKind[k] != 0 || rSlope[k] > 0.01f || lineOf[k - 8] != lineOf[k + 8]) continue;
+                float t = Mathf.Abs(Turn(k)); if (t < 0.5f || t < Mathf.Abs(Turn(k - 1)) || t < Mathf.Abs(Turn(k + 1))) continue;
+                if ((river[k] - pcM).magnitude < clearR + 80f) continue; var p = river[k] - o; if (p.x < lo || p.y < lo || p.x > hi || p.y > hi) continue;
+                bends.Add(k);
+            }
+            int made = 0;
+            for (int q = 0; made < S.oxbows && bends.Count > 0 && q < 200; q++)
+            {
+                int pick = Mathf.Min(bends.Count - 1, (int)(R(400 + q) * bends.Count)); int k = bends[pick]; bends.RemoveAt(pick);
+                float t = Turn(k); var left = new Vector2(-rTan[k].y, rTan[k].x); var outer = t > 0f ? -left : left;
+                var c = river[k] + outer * S.oxbowOut;
+                bool clash = DistRiver(c.x, c.y) < S.oxbowOut - 6f || net.WaterAt(c.x, c.y) > 0f;
+                foreach (var ob0 in Oxbows) if ((ob0 - c).magnitude < 150f) clash = true;
+                if (clash) continue;
+                var ob = new Water { Kind = WaterKind.Oxbow, C = c, Rx = S.oxbowRadius, Ry = S.oxbowWidth, Inner = river[k], OutR = S.oxbowOut, Depth = S.oxbowDepth, Bank = S.bankM, Ice = S.oxbowIce };
+                ob.Level = rLevel[k] - S.oxbowBelowFloor; Boxed(ob, S.oxbowRadius + S.oxbowWidth); waters.Add(ob); Oxbows.Add(c); made++;
+            }
+        }
+        // B2: the beaver pond: where a creek comes off a steeper stretch onto gentle ground, nearest the pond (past its clear ring);
+        // its level at the lowest ground there
+        Vector2 NetBeaver(out bool has)
+        {
+            has = false; if (S.beaverRadius <= 0f) return pcM; int kb = -1; float best = float.MaxValue; float lo = 60f, hi = N * Cell - 60f;
+            for (int k = 12; k < river.Length; k++)
+            {
+                if (rKind[k] != 1 || rWet[k] < 0.05f || rSlope[k] > 0.015f || lineOf[k - 12] != lineOf[k] || rSlope[k - 12] < 0.03f) continue;
+                float d = (river[k] - pcM).magnitude; if (d < clearR + 100f || d >= best) continue;
+                var p = river[k] - o; if (p.x < lo || p.y < lo || p.x > hi || p.y > hi) continue;
+                best = d; kb = k;
+            }
+            if (kb < 0) return pcM;
+            var bp = river[kb]; float low = float.MaxValue;
+            for (int a = -6; a <= 6; a++) for (int b = -6; b <= 6; b++)
+            {
+                var p = bp + new Vector2(a, b) * (S.beaverRadius / 6f); if ((p - bp).magnitude > S.beaverRadius) continue;
+                low = Mathf.Min(low, NetCarved(p.x, p.y));
+            }
+            var bw = new Water { Kind = WaterKind.Beaver, C = bp, Rx = S.beaverRadius, Depth = S.beaverDepth, Bank = S.bankM, Level = low + S.beaverAboveLow, Ice = S.beaverIce };
+            Boxed(bw, S.beaverRadius); waters.Add(bw); has = true; return bp;
+        }
+
+        // the nearest line point (k, -1 outside the map) and the distance to its line, m
         void NetNearest(float x, float z, out int k, out float d)
         {
             k = -1; d = 1e9f; if (nearRiver == null || river.Length < 2) return;
@@ -201,19 +429,27 @@ namespace GE.Survival.Terrain
             }
         }
         const float NearExactM = 45f;
+        // the line's level at m: between its 2 m points (the nearest point's alone steps on a steep bed)
+        float LineLevel(int k, Vector2 m) => rLevel[k] - rSlope[k] * Mathf.Clamp(Vector2.Dot(m - river[k], rTan[k]), -2f, 2f);
         float NetFrameAt(Vector2 m, out float inside, out float floorH)
         {
             NetNearest(m.x, m.y, out int k, out float dr);
             if (k < 0) { floorH = net.HeightAt(m.x, m.y); inside = 0f; return 0f; }
             inside = rW[k] - dr; floorH = rLevel[k]; return Mathf.Max(-inside, 0f);
         }
-        // the ground: the net's height, the floor's relief, the channel
+        // the ground: the net's height, the floor's relief, the line's channel (B2: its own width and depth; a dry ravine a V notch)
         float NetCarved(float x, float z)
         {
             float h = net.HeightAt(x, z);
             NetNearest(x, z, out int k, out float dr); if (k < 0) return h;
             h += NetRelief(new Vector2(x, z), k, dr, Mathf.Max(dr - rW[k], 0f));
-            if (dr < S.carveWithin) h = Mathf.Min(h, rLevel[k] - S.channelDepth + S.bankRise * Mathf.Pow(Mathf.Max(dr - S.channelFlatM, 0f), S.bankPower));
+            if (dr < S.carveWithin)
+            {
+                float ch = Mathf.Min(h, LineLevel(k, new Vector2(x, z)) - rCarve[k] + S.bankRise * Mathf.Pow(Mathf.Max(dr - rHalf[k], 0f), S.bankPower));
+                if (rRav[k] <= 0.001f) return ch;
+                float rv = h - S.netRavineDepth * Sq(Mathf.Max(0f, 1f - dr / Mathf.Max(1f, S.netRavineHalfM)));
+                h = Mathf.Lerp(ch, rv, rRav[k]);
+            }
             return h;
         }
         // the floor's relief (raised only): knolls, rolling, a terrace on each side of the river in patches; none by the pond, fading up
@@ -231,19 +467,20 @@ namespace GE.Survival.Terrain
             float roll = S.rollM * Mathf.Pow(Mathf.Clamp01(Noise.Fbm(Seed + 23, m.x, m.y, 1f / Mathf.Max(20f, S.rollSizeM), 3) * 1.5f + 0.5f), 1.5f);
             return (kn + ter + roll) * clear;
         }
+        // the water on a line: the river open where fast or on riffles, frozen between; a creek frozen; none on a ravine or a steep bed
         float NetRiverLevel(Vector2 m, ref float depthShare, ref float iceM, ref float snowShare)
         {
             NetNearest(m.x, m.y, out int k, out float dr);
-            if (k < 0 || dr >= S.channelFlatM + 6f) return GroundData.NoWater;
+            if (k < 0 || rWet[k] <= 0.05f || rRav[k] >= 0.5f || rSlope[k] >= S.netDrySlope || dr >= rHalf[k] + Mathf.Min(6f, rHalf[k])) return GroundData.NoWater;
             depthShare = 1f;
-            bool open = rSlope[k] >= S.riverOpenSlope || Mathf.Clamp01(Noise.Fbm(Seed + 101, river[k].x, river[k].y, 1f / Mathf.Max(5f, S.riffleSizeM), 2) * 1.5f + 0.5f) > 1f - S.riffleShare;
+            bool open = rKind[k] == 0 && (rSlope[k] >= S.riverOpenSlope || Mathf.Clamp01(Noise.Fbm(Seed + 101, river[k].x, river[k].y, 1f / Mathf.Max(5f, S.riffleSizeM), 2) * 1.5f + 0.5f) > 1f - S.riffleShare);
             if (S.riverIce && !open) { iceM = S.riverIceThickness * MouthShare(m); snowShare = IceSnow(m, 0.5f, iceM); }
-            return rLevel[k] - S.channelDepth + S.riverDepth;
+            return LineLevel(k, m) - rCarve[k] + rWet[k];
         }
         float NetShoreLevel(Vector2 m)
         {
             NetNearest(m.x, m.y, out int k, out float dr);
-            return k >= 0 && dr < S.channelFlatM + 20f ? rLevel[k] - S.channelDepth + S.riverDepth : GroundData.NoWater;
+            return k >= 0 && rWet[k] > 0.05f && rRav[k] < 0.5f && dr < rHalf[k] + 20f ? LineLevel(k, m) - rCarve[k] + rWet[k] : GroundData.NoWater;
         }
         Vector2 NetDown(Vector2 m) { NetNearest(m.x, m.y, out int k, out _); return k >= 0 ? rTan[k] : -Up; }
         SubBiome NetSubFar(Vector2 m)
@@ -252,7 +489,7 @@ namespace GE.Survival.Terrain
             float deg = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz) / 10f) * Mathf.Rad2Deg;
             return deg > S.subs.sideFromDeg ? SubBiome.Side : SubBiome.Burned;
         }
-        // VALLEY-NET-1 stage B stills (world metres): the nearest 3- or 4-way junction past 60 m, and the nearest hanging step (a river
+        // VALLEY-NET-1 stage B stills (world metres): the nearest 3- or 4-way junction past 60 m, and the nearest hanging step (a line
         // falling 12 m or more in 50 m) with the steepest ground on its bed (walkable there or not)
         public bool NetJunctionNear(out Vector2 at, out int arms)
         {
@@ -278,7 +515,13 @@ namespace GE.Survival.Terrain
             for (int k = kb; k < kb + 25; k++) { float a = HeightM(river[k].x, river[k].y), b = HeightM(river[k + 1].x, river[k + 1].y); steepDeg = Mathf.Max(steepDeg, Mathf.Atan(Mathf.Abs(a - b) / Mathf.Max(0.1f, (river[k + 1] - river[k]).magnitude)) * Mathf.Rad2Deg); }
             return true;
         }
-        public string NetDescribe() => net == null ? "hand-built valley" :
-            $"net seed {Seed} (used {net.UsedSeed}, tries {net.Tries}): built {netBuildMs:0} ms, {net.Rivers.Count} lines, {river.Length} river points in the map, {waters.Count - 1} net lakes in the map, pond {waters[0].Rx * 2f:0} x {waters[0].Ry * 2f:0} m, {mouths.Count} mouths";
+        public string NetDescribe()
+        {
+            if (net == null) return "hand-built valley";
+            float rk = 0f, ck = 0f, vk = 0f; for (int k = 0; k + 1 < river.Length; k++) { if (RiverBreak(k)) continue; float l = (river[k + 1] - river[k]).magnitude; if (rKind[k] == 0) rk += l; else if (rKind[k] == 1) ck += l; else vk += l; }
+            int lakes = 0; foreach (var w in waters) if (w.Kind == WaterKind.NetLake) lakes++;
+            return $"net seed {Seed} (used {net.UsedSeed}, tries {net.Tries}): built {netBuildMs:0} ms, {net.Rivers.Count} lines; in the map river {rk / 1000f:0.0} km, creeks {ck / 1000f:0.0} km, ravines {vk / 1000f:0.0} km; " +
+                   $"{lakes} net lakes, {Oxbows.Count} oxbows, beaver {(float.IsNaN(Beaver.x) ? "none" : "yes")}; pond {waters[0].Rx * 2f:0} x {waters[0].Ry * 2f:0} m {(pondOnCreek ? "on a creek" : "a cut-off")}, spawn {spawnFromMain:0} m from the river; {mouths.Count} mouths";
+        }
     }
 }

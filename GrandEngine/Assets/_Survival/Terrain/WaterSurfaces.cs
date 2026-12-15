@@ -54,13 +54,13 @@ namespace GE.Survival.Terrain
             }
             if (v.RiverPoints > 1)
             {
-                var vs = new List<Vector3>(); var tris = new List<int>(); float hw = v.RiverHalfWidth;
+                var vs = new List<Vector3>(); var tris = new List<int>();
                 for (int k = 0; k < v.RiverPoints; k++)
                 {
                     var p = v.RiverWorld(k); var d = v.RiverWorld(Mathf.Min(k + 1, v.RiverPoints - 1)) - v.RiverWorld(Mathf.Max(k - 1, 0));
-                    var side = new Vector2(-d.y, d.x).normalized * hw; float y = v.RiverLevelAt(k) + (v.RiverFrozen ? -0.04f : 0.02f);
+                    var side = new Vector2(-d.y, d.x).normalized * v.RiverHalfWidthAt(k); float y = v.RiverLevelAt(k) + (v.RiverFrozen ? -0.04f : 0.02f);
                     vs.Add(new Vector3(p.x - side.x, y, p.y - side.y)); vs.Add(new Vector3(p.x + side.x, y, p.y + side.y));
-                    if (k > 0 && !v.RiverBreak(k - 1)) { int a = 2 * k - 2; tris.Add(a); tris.Add(a + 1); tris.Add(a + 2); tris.Add(a + 2); tris.Add(a + 1); tris.Add(a + 3); }
+                    if (k > 0 && !v.RiverBreak(k - 1) && v.RiverWetAt(k - 1) && v.RiverWetAt(k)) { int a = 2 * k - 2; tris.Add(a); tris.Add(a + 1); tris.Add(a + 2); tris.Add(a + 2); tris.Add(a + 1); tris.Add(a + 3); }
                 }
                 var mesh = new Mesh { name = "River stand-in", indexFormat = vs.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
                 mesh.SetVertices(vs); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
