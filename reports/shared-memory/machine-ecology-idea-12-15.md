@@ -97,3 +97,6 @@ Lead's sheet sent, NOT judged yet: reports/design/machine-species/species_sheet_
 - "The body dont use my mesh. Create new mesh"; split upper and lower body so it can bend a bit, "not this stiff".
 - Backpack: rougher; "we might be just carry the upper part of this robot as backpack"; first starter heating concept; "we are just surviving. So we just use whatever the world have".
 - Lead: briefed Art as MOB-BODY-1 (new torso mesh, seated joints, open chest, waist joint, upper body detachable as the salvage pack). Pack options v02 (A/B/C core) superseded. Lead's own caution, told to him: the upper body is bigger than the core that already failed his pack-size rule; Art measures it and shows a cut-down salvage next to it.
+
+## v13 body verdict (15 Dec late)
+Director likes the concept (open chest, seated joints, two-part body). Changes: old grille design back (v12b dome, ring with spokes), chest ring thinner, body a bit thinner. Art has MOB-BODY-2 (v14 shape, then texture); shape pictures to the Lead first.
