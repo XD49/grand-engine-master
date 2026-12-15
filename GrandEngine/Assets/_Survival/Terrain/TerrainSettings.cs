@@ -98,7 +98,11 @@ namespace GE.Survival.Terrain
         [Tooltip("Its water in the channel, m deep")] public float riverDepth = 0.6f;
         [Tooltip("Below the pond it falls this much per m from the pond's level (an outlet gorge into the rising floor)")] public float riverFall = 0.002f;
         [Tooltip("The outlet gorge's banks are carved within this distance, m")] public float gorgeWithin = 60f;
-        [Tooltip("BIOME-1: the river frozen over (walkable ice, snow on it) or open")] public bool riverIce = false;
+        [Tooltip("ICE-WET-1: the river frozen over between its open stretches (director 12-15: partly open)")] public bool riverIce = true;
+        [Tooltip("Its ice, m thick")] public float riverIceThickness = 0.15f;
+        [Tooltip("It stays open where it falls this steeply (m per m) or more: fast water")] public float riverOpenSlope = 0.02f;
+        [Tooltip("Riffles: this share of its length is open (fast, shallow stretches)")] [Range(0f, 1f)] public float riffleShare = 0.25f;
+        [Tooltip("Riffles: their size along the valley, m")] public float riffleSizeM = 60f;
 
         [Header("The big pond (the spawn's; open water, you wade)")]
         [Tooltip("Its centre along the valley from the valley's middle, m")] public Vector2 pondOffsetU = new Vector2(-90f, -40f);
@@ -110,7 +114,7 @@ namespace GE.Survival.Terrain
         [Tooltip("Its deepest water, m (wading depth)")] public float pondDepth = 0.9f;
         [Tooltip("The bank eases down to the water over this, m")] public float bankM = 8f;
         [Tooltip("The spawn stands this far out from the shore, m")] public float spawnFromShore = 12f;
-        [Tooltip("BIOME-1: the pond frozen over (walkable ice, snow on it) or open")] public bool pondIce = false;
+        [Tooltip("ICE-WET-1: the pond frozen over (director 12-15: ponds frozen, thin at the edge)")] public bool pondIce = true;
 
         [Header("Oxbows and the beaver pond (open water)")]
         [Tooltip("Oxbow ponds: crescents outside river bends")] public int oxbows = 2;
@@ -122,9 +126,16 @@ namespace GE.Survival.Terrain
         [Tooltip("The beaver pond's radius, m (0 = none)")] public float beaverRadius = 16f;
         [Tooltip("Its water above the lowest ground there, m")] public float beaverAboveLow = 0.5f;
         [Tooltip("Its deepest water, m")] public float beaverDepth = 0.8f;
-        [Tooltip("BIOME-1: the oxbows frozen over")] public bool oxbowIce = false;
-        [Tooltip("BIOME-1: the beaver pond frozen over")] public bool beaverIce = false;
-        [Tooltip("Ice on frozen water, m thick")] public float iceThickness = 0.3f;
+        [Tooltip("ICE-WET-1: the oxbows frozen over")] public bool oxbowIce = true;
+        [Tooltip("ICE-WET-1: the beaver pond frozen over")] public bool beaverIce = true;
+        [Tooltip("Ice in the middle of still water, m thick (real world: ~10 cm carries a walking person, under 5 cm does not)")] public float iceThickness = 0.3f;
+        [Tooltip("At the shore it is this share of that")] [Range(0f, 1f)] public float iceEdgeShare = 0.25f;
+        [Tooltip("Open water within this distance of where moving water enters or leaves, m")] public float iceMouthOpenM = 6f;
+        [Tooltip("...then the ice thickens to full over this distance, m")] public float iceMouthThinM = 25f;
+        [Tooltip("Snow on ice is this share of the land's (the wind sweeps the flat)")] [Range(0f, 1f)] public float iceSnowShare = 0.4f;
+        [Tooltip("Wind-swept bare patches: this share of the ice (toward the middle)")] [Range(0f, 1f)] public float iceBareShare = 0.3f;
+        [Tooltip("...their size, m")] public float iceBareSizeM = 18f;
+        [Tooltip("Ice under the walkable 5 cm + this, m, carries no snow (thin ice reads dark)")] public float iceThinBareM = 0.05f;
 
         [Header("Side creeks (ravines down the walls)")]
         [Tooltip("How many")] public int creeks = 3;

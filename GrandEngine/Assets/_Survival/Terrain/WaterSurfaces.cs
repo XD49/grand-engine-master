@@ -20,8 +20,8 @@ namespace GE.Survival.Terrain
             int made = 0;
             for (int k = 0; k < v.WaterBodies; k++)
             {
-                if (v.WaterIceOf(k)) continue;
-                var box = v.WaterBox(k); float level = v.WaterLevelOf(k);
+                // ICE-WET-1: a frozen body keeps its sheet just under the ice (its open mouths show water)
+                var box = v.WaterBox(k); float level = v.WaterLevelOf(k) - (v.WaterIceOf(k) ? 0.04f : 0f);
                 int nx = Mathf.CeilToInt(box.width / step) + 1, nz = Mathf.CeilToInt(box.height / step) + 1;
                 var wet = new bool[nx * nz];
                 for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
@@ -51,13 +51,13 @@ namespace GE.Survival.Terrain
                 var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off;
                 made++;
             }
-            if (!v.RiverFrozen && v.RiverPoints > 1)
+            if (v.RiverPoints > 1)
             {
                 var vs = new List<Vector3>(); var tris = new List<int>(); float hw = v.RiverHalfWidth;
                 for (int k = 0; k < v.RiverPoints; k++)
                 {
                     var p = v.RiverWorld(k); var d = v.RiverWorld(Mathf.Min(k + 1, v.RiverPoints - 1)) - v.RiverWorld(Mathf.Max(k - 1, 0));
-                    var side = new Vector2(-d.y, d.x).normalized * hw; float y = v.RiverLevelAt(k) + 0.02f;
+                    var side = new Vector2(-d.y, d.x).normalized * hw; float y = v.RiverLevelAt(k) + (v.RiverFrozen ? -0.04f : 0.02f);
                     vs.Add(new Vector3(p.x - side.x, y, p.y - side.y)); vs.Add(new Vector3(p.x + side.x, y, p.y + side.y));
                     if (k > 0) { int a = 2 * k - 2; tris.Add(a); tris.Add(a + 1); tris.Add(a + 2); tris.Add(a + 2); tris.Add(a + 1); tris.Add(a + 3); }
                 }

@@ -18,7 +18,7 @@ namespace GE.Survival.FireScene.EditorTools
     {
         const double LimitS = 600;
         static IEnumerator run; static int errors, fails; static readonly List<string> lines = new List<string>(); static bool running; static double t0;
-        public static int Seed = 1; public static bool Ice; static string Tag => Ice ? $"s{Seed}ice" : $"s{Seed}";
+        public static int Seed = 1; public static bool Ice, Open; static string Tag => Ice ? $"s{Seed}ice" : Open ? $"s{Seed}open" : $"s{Seed}"; // Ice: all frozen; Open: all open; neither: the settings (ponds frozen, river partly)
         static string Stills => Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/playtest/biome1"));
         static void Log(string s) { lines.Add(s); Debug.Log("BIOME1 " + s); }
         static void Check(string what, bool ok) { if (!ok) fails++; Log((ok ? "PASS " : "FAIL ") + what); }
@@ -29,11 +29,11 @@ namespace GE.Survival.FireScene.EditorTools
             if (EditorApplication.isPlaying) { Debug.LogError("BIOME1: stop Play first"); return; }
             errors = 0; fails = 0; lines.Clear(); running = true;
             var args = System.Environment.GetCommandLineArgs(); for (int k = 0; k < args.Length - 1; k++) if (args[k] == "-biomeSeed") int.TryParse(args[k + 1], out Seed);
-            Ice = System.Array.IndexOf(args, "-biomeIce") >= 0;
+            Ice = System.Array.IndexOf(args, "-biomeIce") >= 0; Open = !Ice && System.Array.IndexOf(args, "-biomeOpen") >= 0;
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(Terrain1bWoodScene.ScenePath);
             var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(Terrain1Tools.SettingsPath); t.newSeedEachPlay = false; t.seed = Seed; // in memory only
-            var vs = t.shape.valley; vs.pondIce = vs.oxbowIce = vs.beaverIce = vs.riverIce = Ice;
+            var vs = t.shape.valley; if (Ice || Open) vs.pondIce = vs.oxbowIce = vs.beaverIce = vs.riverIce = Ice;
             run = null; t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
@@ -96,15 +96,22 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Seconds(4f);
             var v = T.Gen.Valley; Check("the land is the valley", v != null); if (v == null) yield break;
             Log("valley " + v.Describe());
-            var g = T.Ground; int wet = 0, snowy = 0, frozen = 0, frozenSnowy = 0;
+            var g = T.Ground; int wet = 0, snowy = 0, frozen = 0, frozenSnowy = 0, bare = 0, thin = 0, land = 0; double iceSnow = 0, landSnow = 0;
             for (int j = 0; j < g.Nz; j++) for (int i = 0; i < g.Nx; i++)
             {
-                if (g.WaterAt(i, j) == GE.Survival.Core.GroundData.NoWater || !(g.WaterAt(i, j) > g.GroundAt(i, j))) continue;
-                if (g.WaterPoint(g.Index(i, j))) { wet++; if (g.SnowAt(i, j) > 0.001f) snowy++; } else { frozen++; if (g.SnowAt(i, j) > 0.001f) frozenSnowy++; }
+                if (g.WaterAt(i, j) == GE.Survival.Core.GroundData.NoWater || !(g.WaterAt(i, j) > g.GroundAt(i, j))) { if (g.KindAt(i, j) != GE.Survival.Core.GroundKind.Rock) { land++; landSnow += g.SnowAt(i, j); } continue; }
+                if (g.WaterPoint(g.Index(i, j))) { wet++; if (g.SnowAt(i, j) > 0.001f) snowy++; }
+                else { frozen++; iceSnow += g.SnowAt(i, j); if (g.SnowAt(i, j) > 0.001f) frozenSnowy++; else bare++; if (g.IceAt(i, j) < 0.1f) thin++; }
             }
-            Log($"water points in the window: open {wet} (with snow {snowy}), frozen {frozen} (with snow {frozenSnowy}); stand-in sheets {T.WaterBodies}");
-            if (Ice) { Check("frozen water in the window", frozen > 0 && wet == 0); Check("snow lies on the ice", frozenSnowy > frozen / 2); }
-            else { Check("open water in the window", wet > 0 && frozen == 0); Check("no snow on open water", snowy == 0); }
+            float iceMean = frozen > 0 ? (float)(iceSnow / frozen) : 0f, landMean = land > 0 ? (float)(landSnow / land) : 0f;
+            Log($"water points in the window: open {wet} (with snow {snowy}), frozen {frozen} (with snow {frozenSnowy}, bare {bare}, under 10 cm thick {thin}); snow on the ice {iceMean * 100f:0.0} cm vs land {landMean * 100f:0.0} cm; stand-in sheets {T.WaterBodies}");
+            Check("no snow on open water", snowy == 0);
+            if (Open) Check("open water in the window", wet > 0 && frozen == 0);
+            else
+            {
+                Check("frozen water in the window", frozen > 0 && (Ice || wet > 0)); // the settings: open water at the mouths and riffles too
+                Check("the ice reads: less snow than on land, bare patches, a thin edge", iceMean < 0.7f * landMean && bare > frozen / 20 && thin > 0);
+            }
             Check("the spawn is dry", T.Gen.WaterLevel(0f, 0f) <= T.Gen.Height(0f, 0f));
             // the ground views through the weather's own fog (what he walks in), no falling snow
             T.SetFog(0); T.SetFlakeStep(2); GE.Survival.Core.ViewOptions.FogEndM = 0f;
@@ -130,13 +137,13 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Shot("7_wading_in_the_pond"); P.Move = Vector2.zero;
             float walkS = P.Settings.walkSpeed;
             Log($"walk speed: floor with its born snow {dry:0.00} m/s, wading at {depth:0.00} m deep {wade:0.00} m/s (bare walk {walkS:0.00}; wade {wade / walkS:0.00} of it)");
-            if (Ice) Check("on the ice: no wading", depth < 0.01f);
+            if (!Open) Check("on the ice: no wading", depth < 0.01f);
             else Check("wading is slowed by its depth", depth > 0.2f && wade < walkS * (P.Settings.wadeFactor + 0.1f));
             // ICE-WET-1: the water wet the body (any walker's rule); it feels colder by it, the HUD says so, it dries slowly out of it
             var snowRig = Object.FindFirstObjectByType<GE.Survival.Snow.SnowRig>(); float wetIn = P.Wet, wetC = P.Env.WetC; string signs = snowRig ? snowRig.HudSigns : "";
             P.Place(new Vector3(0f, T.Ground.SurfaceHeight(0f, 0f), 0f), upYaw); yield return Seconds(4f); float wetOut = P.Wet, feltOut = P.Env.FeltC;
             Log($"wet: dry walk {wet0:0.00}, after the wade {wetIn:0.00} ({wetC:0.0} C colder; HUD signs '{signs.Trim()}'), 4 s out of the water {wetOut:0.00}; felt dry {feltDry:0.0} C, wet out of the water {feltOut:0.0} C");
-            if (Ice) Check("on the ice: not wet", wetIn < 0.01f);
+            if (!Open) Check("on the ice: not wet", wetIn < 0.01f);
             else
             {
                 Check("the wade wets the body and it feels colder", wetIn > 0.5f && wetC > 5f && feltOut < feltDry - 3f);

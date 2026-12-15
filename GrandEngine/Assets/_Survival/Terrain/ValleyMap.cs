@@ -144,6 +144,14 @@ namespace GE.Survival.Terrain
                 Boxed(bw, S.beaverRadius); waters.Add(bw); hasBeaver = true;
             }
 
+            // ICE-WET-1: where moving water enters or leaves a still body (the river through the pond, a creek into the beaver pond):
+            // its ice is thin there and open right at the mouth
+            foreach (var w in waters)
+            {
+                for (int k = 0; k + 1 < river.Length; k++) if ((Shape(w, river[k], out _) > 0.02f) != (Shape(w, river[k + 1], out _) > 0.02f)) mouths.Add(river[k]);
+                for (int k = 0; k + 1 < creek.Count; k++) if (creekOf[k] == creekOf[k + 1] && (Shape(w, creek[k], out _) > 0.02f) != (Shape(w, creek[k + 1], out _) > 0.02f)) mouths.Add(creek[k]);
+            }
+
             // the spawn: on the pond's shore, spawnFromShore m out, on the side the seed picks
             // walk out from the centre along that bearing to the real shore (the wobbled ellipse), then spawnFromShore further
             var sdir = new Vector2(Mathf.Cos(prot + 1.9f), Mathf.Sin(prot + 1.9f)); float shore = 1f;
@@ -158,7 +166,7 @@ namespace GE.Survival.Terrain
             hC = new float[N * N];
             Parallel.For(0, N, j => { for (int i = 0; i < N; i++) { var m = CellM(i, j); hC[j * N + i] = HeightM(m.x, m.y); } });
             var wet = new bool[N * N]; var wsites = new List<Vector2>();
-            for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { var m = CellM(i, j); if (WaterLevelM(m.x, m.y, out _, out _) > hC[j * N + i]) { wet[j * N + i] = true; wsites.Add(m); } }
+            for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { var m = CellM(i, j); if (WaterLevelM(m.x, m.y, out _, out _, out _) > hC[j * N + i]) { wet[j * N + i] = true; wsites.Add(m); } }
             nearWater = Nearest(wsites.ToArray(), out dWaterC);
             subC = new byte[N * N];
             var shelter = new float[N * N]; var sl = S.subs;
@@ -296,13 +304,54 @@ namespace GE.Survival.Terrain
             return (1f - q) * on;
         }
         // the water's level here (the caller compares it with the ground: the river's level is offered across its channel)
-        float WaterLevelM(float x, float z, out float depthShare, out bool ice)
+        // iceM: the ice on it, m (0 = open water); snowShare: the share of the born snow lying on that ice
+        float WaterLevelM(float x, float z, out float depthShare, out float iceM, out float snowShare)
         {
-            var m = new Vector2(x, z); depthShare = 0f; ice = false;
-            foreach (var w in waters) { if (!w.Box.Contains(m)) continue; float f = Shape(w, m, out _); if (f > 0.02f) { depthShare = f; ice = w.Ice; return w.Level; } }
+            var m = new Vector2(x, z); depthShare = 0f; iceM = 0f; snowShare = 1f;
+            foreach (var w in waters)
+            {
+                if (!w.Box.Contains(m)) continue; float f = Shape(w, m, out _); if (f <= 0.02f) continue;
+                depthShare = f;
+                if (w.Ice)
+                {
+                    // thick in the middle of still water, thin toward the shore, thinner still by a mouth and open right at it
+                    iceM = S.iceThickness * Mathf.Lerp(S.iceEdgeShare, 1f, Mathf.SmoothStep(0f, 1f, f / 0.35f)) * MouthShare(m);
+                    snowShare = IceSnow(m, f, iceM);
+                }
+                return w.Level;
+            }
             float u = U(m);
-            if (u <= S.riverTopU && u >= S.riverEndU && DistRiver(x, z) < S.channelFlatM + 6f) { ice = S.riverIce; depthShare = 1f; return RiverLevelU(u); }
+            if (u <= S.riverTopU && u >= S.riverEndU && DistRiver(x, z) < S.channelFlatM + 6f)
+            {
+                depthShare = 1f;
+                if (S.riverIce && !RiverOpen(u)) { iceM = S.riverIceThickness * MouthShare(m); snowShare = IceSnow(m, 0.5f, iceM); }
+                return RiverLevelU(u);
+            }
             return GroundData.NoWater;
+        }
+        readonly List<Vector2> mouths = new List<Vector2>();
+        // 0 at a mouth (open), easing to 1 past iceMouthOpenM + iceMouthThinM
+        float MouthShare(Vector2 m)
+        {
+            float d = float.MaxValue; foreach (var p in mouths) d = Mathf.Min(d, (p - m).sqrMagnitude); d = Mathf.Sqrt(d);
+            return Mathf.SmoothStep(0f, 1f, (d - S.iceMouthOpenM) / Mathf.Max(0.5f, S.iceMouthThinM));
+        }
+        // the river: open where it runs steep (fast), and on riffles (a per-seed share of its length; the floor's slope is even, so the
+        // riffles stand in for the fast stretches), frozen between
+        bool RiverOpen(float u)
+        {
+            float slope = u >= 0f ? S.riseUp : S.riverFall;
+            if (slope >= S.riverOpenSlope) return true;
+            float n = Mathf.Clamp01(Noise.Fbm(Seed + 101, u, 0f, 1f / Mathf.Max(5f, S.riffleSizeM), 2) * 1.5f + 0.5f);
+            return n > 1f - S.riffleShare;
+        }
+        // less snow on ice than on land (wind sweeps the flat), wind-swept bare patches toward the middle, thin ice bare and dark
+        float IceSnow(Vector2 m, float f, float iceM)
+        {
+            float n = Mathf.Clamp01(Noise.Fbm(Seed + 103, m.x, m.y, 1f / Mathf.Max(5f, S.iceBareSizeM), 3) * 1.5f + 0.5f); // Fbm is about +-0.33
+            float bare = Mathf.SmoothStep(0f, 1f, (n - (1f - S.iceBareShare)) / 0.08f) * Mathf.Clamp01(f / 0.3f);
+            float thin = Mathf.SmoothStep(0f, 1f, (iceM - GroundData.MinWalkIce) / Mathf.Max(0.01f, S.iceThinBareM));
+            return S.iceSnowShare * (1f - bare) * thin;
         }
         void Boxed(Water w, float r) { r += w.Bank + 4f; w.Box = new Rect(w.C.x - r, w.C.y - r, 2f * r, 2f * r); }
 
@@ -367,8 +416,8 @@ namespace GE.Survival.Terrain
         // ---- pointwise, world metres (the spawn is (0, 0)) ----
         public float Height(float x, float z) => HeightM(x + SpawnM.x, z + SpawnM.y);
         // the open water's level here, or GroundData.NoWater
-        public float WaterLevel(float x, float z) => WaterLevelM(x + SpawnM.x, z + SpawnM.y, out _, out _);
-        public float WaterLevel(float x, float z, out bool ice) => WaterLevelM(x + SpawnM.x, z + SpawnM.y, out _, out ice);
+        public float WaterLevel(float x, float z) => WaterLevelM(x + SpawnM.x, z + SpawnM.y, out _, out _, out _);
+        public float WaterLevel(float x, float z, out float iceM, out float snowShare) => WaterLevelM(x + SpawnM.x, z + SpawnM.y, out _, out iceM, out snowShare);
         // the river's line (world metres) and its water level at point k (the stand-in sheet)
         public int RiverPoints => river.Length;
         public Vector2 RiverWorld(int k) => river[k] - SpawnM;
@@ -410,7 +459,7 @@ namespace GE.Survival.Terrain
         public Rect WaterBox(int k) { var b = waters[k].Box; b.position -= SpawnM; return b; }
         public float WaterLevelOf(int k) => waters[k].Level;
         public bool WaterIceOf(int k) => waters[k].Ice;
-        public bool RiverFrozen => S.riverIce;
+        public bool RiverFrozen => S.riverIce; // some of it: the stand-in strip sits under the ice
         public float RiverHalfWidth => S.channelFlatM + 4f;
         public string Describe()
         {
