@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stoker v16c - high model pass 2 (clay)</title><style>
+body{margin:0;background:#151619;color:#e6e6e6;font:18px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px 12px 60px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:21px;margin:36px 0 10px;border-top:1px solid #333;padding-top:18px}
+figure{margin:0 0 22px}img{width:100%;height:auto;display:block;border-radius:6px;background:#222}
+figcaption{margin-top:6px;color:#bbb;font-size:16px}.muted{color:#999;font-size:15px}
+ul{padding-left:22px}li{margin:6px 0}.bad{color:#e8a07a}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid #333;padding:4px 6px;text-align:left}
+</style></head><body><main>
+<h1>Fire maker: high model pass 2 (medium forms)</h1><p class="muted">15 Dec · plain grey clay · every view: <b>low v16c | high pass 1 | high pass 2</b> · pass 2 is about 498,000 tris · not baked yet · the low, bones and UV are unchanged</p>
+
+<h2>Cons first</h2><ul>
+<li class="bad">The squint test passes from the back and three-quarter views, but only just from the front. From the front, the grille and the low's outline dominate, and most new forms sit on the sides and back.</li>
+<li class="bad">The dent on the back plate does not read. It is in the mesh (8 mm deep, 8 cm wide), but the plate is thin there and its hidden inner face covers the bowl. I'd fix it in the bake step or move it to a thicker plate.</li>
+<li class="bad">Rules still place most of it. The hand-placed things are only the repair plate (lower back plate), the bent chest corner and the dent.</li>
+<li class="bad">The rim weld on the back plate is crusty and heavy, more than a real bead.</li>
+<li class="bad">The pipe on the chest back has only 3 bend points, so it runs straight and plain.</li>
+<li class="bad">The forms that stick out (joint hubs, door hinge, pipe, chimney collar, branch) change the outline by 0.5 to 2 cm. They would bake as fake shading on the old outline, so I list them below as small low-mesh additions (v16d) instead.</li>
+</ul>
+
+<h2>Squint test</h2>
+<figure><img src="stoker_high2_v16c/squint.jpg"><figcaption>Small and blurred. Groups of three, each low | pass 1 | pass 2: front, three-quarter, back. Pass 1 is the same as the low; pass 2 differs on the back and legs.</figcaption></figure>
+
+<h2>Views</h2>
+<figure><img src="stoker_high2_v16c/front.jpg"><figcaption>Front</figcaption></figure>
+<figure><img src="stoker_high2_v16c/threequarter.jpg"><figcaption>Three-quarter: joint hubs, limb ribs, sole step, chimney collar</figcaption></figure>
+<figure><img src="stoker_high2_v16c/back.jpg"><figcaption>Back</figcaption></figure>
+<figure><img src="stoker_high2_v16c/close_core.jpg"><figcaption>Core: door hinge and latch, channelled bars and rim step, recessed side panels</figcaption></figure>
+<figure><img src="stoker_high2_v16c/close_back.jpg"><figcaption>Back plate: recessed panel in a raised frame, pipe with clamps, repair plate lower right, rough weld</figcaption></figure>
+<figure><img src="stoker_high2_v16c/close_hand.jpg"><figcaption>Hand: forearm ribs, wrist hub, rough branch with two cut twigs</figcaption></figure>
+<figure><img src="stoker_high2_v16c/close_foot.jpg"><figcaption>Foot: sole step, toe tread ribs, recessed top plate, ankle hub</figcaption></figure>
+
+<h2>What was added, and how it gets to the game</h2>
+<table><tr><th>Shape</th><th>Where</th><th>Baked / real geometry</th></tr>
+<tr><td>Recessed panels in raised frames (96), stepped raised plates (28)</td><td>chest, torso, head, limbs, feet</td><td>baked</td></tr>
+<tr><td>Ribs along long plates (73)</td><td>upper arms, forearms, thighs, shins</td><td>baked</td></tr>
+<tr><td>Channelled grille bars + rim step</td><td>grille door</td><td>baked</td></tr>
+<tr><td>Knuckle blocks (3 per hand)</td><td>hands</td><td>baked</td></tr>
+<tr><td>Toe tread ribs</td><td>feet</td><td>baked</td></tr>
+<tr><td>Rough weld beads, 186 rivets (big plates only, none on upper arm / hip), 30 bolts</td><td>everywhere</td><td>baked</td></tr>
+<tr><td>Dent, repair plate, bent corner</td><td>chest / back plate (unique UV)</td><td>baked</td></tr>
+<tr><td>Joint hub housings (14)</td><td>hips, knees, ankles, elbows, wrists</td><td><b>real geometry</b>: about +400 tris</td></tr>
+<tr><td>Door hinge (3 knuckles) + latch</td><td>grille door</td><td><b>real geometry</b>: about +110</td></tr>
+<tr><td>Pipe with clamps</td><td>chest back</td><td><b>real geometry</b>: about +60</td></tr>
+<tr><td>Chimney collar + band + cap lip</td><td>chest</td><td><b>real geometry</b>: about +64</td></tr>
+<tr><td>Sole step</td><td>feet (shared L/R)</td><td><b>real geometry</b>: about +32</td></tr>
+<tr><td>Rough branch</td><td>stick</td><td><b>real geometry</b>: about +110</td></tr></table>
+<p>As real geometry this becomes v16d: about <b>4,955 → 5,730 tris</b> (+16%). The new shapes get their own UV islands at 578 px/m; the rest of the layout stays. Each one merges into the part it moves with, with one-face bevels. Not built yet: these numbers are estimates.</p>
+
+<h2>Kept as approved</h2><ul>
+<li>The bevel now only rounds corners over 50°. The 8- and 12-sided drums and the angular head collar stay faceted.</li>
+<li>Bones, proportions and the low mesh are unchanged.</li>
+</ul>
+
+<h2>Files</h2><ul>
+<li><code>ArtSource/Characters/Stoker/G/stoker_G_v16c_high2.blend</code>: pass 2. Pass 1 (<code>stoker_G_v16c_high.blend</code>) is kept.</li>
+<li><code>tools/art/stoker_look_v15/hi16c_p2.py</code> builds it. Rebuild about 1.5 min, same result every run.</li>
+</ul>
+<p class="muted">Holding. Next, after your notes: build the v16d low additions you approve, then bake.</p>
+</main></body></html>
