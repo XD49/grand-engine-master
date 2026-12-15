@@ -83,7 +83,7 @@ namespace GE.Survival.Items.EditorTools
             yield return Settle(R, 120f);
             // TerrainTrees fills 24 cells a frame: wait until its count holds
             int last = -1, same = 0; while (same < 30) { same = T.Trees.Count == last ? same + 1 : 0; last = T.Trees.Count; yield return null; }
-            Log($"items: {R.Things} things in {R.Cells} cells (asked {R.Asked}); worker slowest cell {R.WorkerMsMax:0.0} ms; main thread most in a frame {R.MaxFrameNote}");
+            Log($"items: {R.Things} things in {R.Cells} cells (asked {R.Asked}); worker slowest cell {R.WorkerMsMax:0.0} ms; point calls {R.CallsAll} (most in one cell {R.CallsMax}); main thread most in a frame {R.MaxFrameNote}");
             Log($"main thread: busy frames {R.BusyFrames}, over 1 ms {R.FramesOver1Ms}");
             Check("main thread under 2.5 ms a frame for the items", R.BuildMsMax < 2.5f);
 

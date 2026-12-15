@@ -50,8 +50,16 @@ namespace GE.Survival.Items.EditorTools
                 var gen = new TerrainGen(run.seed, shape); long tLand = sw.ElapsedMilliseconds;
                 var land = new ValleyLandFacts(gen); var placer = new ItemPlacer(table, land, run.seed);
                 sw.Restart();
-                var items = placer.Area(new Rect(-AreaM / 2f, -AreaM / 2f, AreaM, AreaM));
-                long tPlace = sw.ElapsedMilliseconds;
+                // cell by cell (Area's order), counting the point calls each cell makes (a cell also fills its neighbours' candidates
+                // for spacing, so the first cells pay more than the later ones)
+                var items = new List<PlacedItem>(); int callsMax = 0, cellsN = 0; float cellMsMax = 0f;
+                placer.CellOf(-AreaM / 2f, -AreaM / 2f, out int ax0, out int az0); placer.CellOf(AreaM / 2f, AreaM / 2f, out int ax1, out int az1);
+                for (int cz = az0; cz <= az1; cz++) for (int cx = ax0; cx <= ax1; cx++)
+                {
+                    int c0 = land.InfoCalls; double m0 = sw.Elapsed.TotalMilliseconds; placer.Cell(cx, cz, items); cellsN++;
+                    callsMax = Mathf.Max(callsMax, land.InfoCalls - c0); cellMsMax = Mathf.Max(cellMsMax, (float)(sw.Elapsed.TotalMilliseconds - m0));
+                }
+                long tPlace = sw.ElapsedMilliseconds; int callsAll = land.InfoCalls;
                 // again, cells in the opposite order, on a fresh placer: the same things?
                 var again = new ItemPlacer(table, land, run.seed); var back = new List<PlacedItem>();
                 placer.CellOf(-AreaM / 2f, -AreaM / 2f, out int x0, out int z0); placer.CellOf(AreaM / 2f, AreaM / 2f, out int x1, out int z1);
@@ -61,7 +69,7 @@ namespace GE.Survival.Items.EditorTools
                 var c = new int[table.rows.Count]; foreach (var it in items) c[it.Row]++;
                 counts[run.name] = c;
                 int cells = (x1 - x0 + 1) * (z1 - z0 + 1);
-                times[run.name] = $"land {tLand} ms, placement {tPlace} ms for {cells} cells ({(float)tPlace / cells:0.0} ms a cell), reverse order same: {same}/{items.Count}";
+                times[run.name] = $"land {tLand} ms, placement {tPlace} ms for {cells} cells ({(float)tPlace / cells:0.0} ms a cell, slowest {cellMsMax:0.0} ms), point calls {callsAll} ({(float)callsAll / cellsN:0.0} a cell, most in one cell {callsMax}), reverse order same: {same}/{items.Count}";
                 Debug.Log($"ITEMS {run.name}: {items.Count} things; " + times[run.name]);
                 var line = new StringBuilder(); for (int r = 0; r < c.Length; r++) line.Append($"{table.rows[r].id} {c[r]}  "); Debug.Log($"ITEMS {run.name} counts: {line}");
                 Picture(gen, land, table, items, Out + run.name + ".png");
@@ -106,8 +114,8 @@ namespace GE.Survival.Items.EditorTools
             ["net_seed3"] = new[] { 162, 73, 7, 12, 131, 50, 87, 56, 23, 2, 18 }, ["net_seed4"] = new[] { 79, 46, 4, 5, 82, 32, 55, 34, 0, 2, 18 },
             ["valley_seed1"] = new[] { 22, 30, 2, 20, 110, 47, 82, 56, 14, 4, 30 },
         };
-        // Lead 12-15: rows the dry-side WaterDist bug holds down (the call's edge reads 3-6 m too far from a river on dry land)
-        static readonly HashSet<string> LowByBug = new HashSet<string> { "cobble", "log_jam" };
+        // rows held down by a known fault in the land read (none since POINT-2, 44e4fad3)
+        static readonly HashSet<string> LowByBug = new HashSet<string>();
         static void Page(ItemTable table, List<(string name, bool net, int seed)> runs, Dictionary<string, int[]> counts, Dictionary<string, string> times)
         {
             string Hex(Color c) => "#" + ColorUtility.ToHtmlStringRGB(c);
@@ -115,7 +123,7 @@ namespace GE.Survival.Items.EditorTools
             h.Append("<!DOCTYPE html><html><head><meta charset='utf-8'><title>ITEMS-1 placement proof</title><style>body{font:14px sans-serif;background:#222;color:#ddd;margin:20px}" +
                      "table{border-collapse:collapse;margin:10px 0}td,th{border:1px solid #555;padding:3px 8px;text-align:right}td:first-child,th:first-child{text-align:left}" +
                      "img{width:760px;image-rendering:pixelated;border:1px solid #555}.sw{display:inline-block;width:12px;height:12px;border:1px solid #000;margin-right:6px}</style></head><body>");
-            h.Append("<h2>ITEMS-1: placement proof on the point call (gen.Info, TerrainTrees.TreeInCell)</h2><p>Each cell: old -> new. Old = the stand-in march (commit b2cdc0ae), new = the point call. <b>low: WaterDist bug</b> = held down by the call's dry-side edge distance (3-6 m too far from a river); not an amount.</p><p>Top-down, 1 km square centred on the spawn (red cross), 1 m a pixel, north (+z) up. Tint = sub-biome (BIOME-1 legend), blue = open water, dark crosses = trees.</p>");
+            h.Append("<h2>ITEMS-1: placement proof on the point call (gen.Info, TerrainTrees.TreeInCell)</h2><p>Each cell: old -> new. Old = the stand-in march (commit b2cdc0ae), new = the point call. Point call with POINT-2 (44e4fad3: dry-side WaterDist to the real wet edge) and HANG-1.</p><p>Top-down, 1 km square centred on the spawn (red cross), 1 m a pixel, north (+z) up. Tint = sub-biome (BIOME-1 legend), blue = open water, dark crosses = trees.</p>");
             h.Append("<p><b>Stand-ins:</b> ").Append(ValleyLandFacts.StandIns).Append(".</p>");
             h.Append("<table><tr><th>thing</th><th>place rule</th>"); foreach (var r in runs) h.Append($"<th>{r.name}</th>"); h.Append("</tr>");
             for (int i = 0; i < table.rows.Count; i++)

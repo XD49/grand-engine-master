@@ -75,10 +75,11 @@ namespace GE.Survival.Items
         }
 
         public string MaxFrameNote = "-";
+        public int CallsMax, CallsAll; // point calls (gen.Info) per cell on the worker
         void Awake() { Table = Resources.Load<ItemTable>("ItemTable"); if (!Table) Table = ItemTable.CreateDefault(); }
         void OnDestroy()
         {
-            if (CellsBuilt > 0) Debug.Log($"ITEMS rig: {CellsBuilt} cells made, worker slowest cell {WorkerMsMax:0.0} ms, main thread most in a frame {MaxFrameNote}, busy frames {BusyFrames} (over 1 ms {FramesOver1Ms})");
+            if (CellsBuilt > 0) Debug.Log($"ITEMS rig: {CellsBuilt} cells made, worker slowest cell {WorkerMsMax:0.0} ms, point calls {CallsAll} ({(float)CallsAll / CellsBuilt:0.0} a cell made, most in one cell {CallsMax}), main thread most in a frame {MaxFrameNote}, busy frames {BusyFrames} (over 1 ms {FramesOver1Ms})");
             lock (gate) { stop = true; Monitor.PulseAll(gate); }
             ClearAll();
         }
@@ -94,7 +95,7 @@ namespace GE.Survival.Items
         // ---- the worker ----
         void Work()
         {
-            ItemPlacer placer = null; int placerEpoch = -1;
+            ItemPlacer placer = null; ValleyLandFacts land = null; int placerEpoch = -1;
             while (true)
             {
                 Vector2Int cell; int ep; TerrainGen g; int sd;
@@ -109,8 +110,9 @@ namespace GE.Survival.Items
                 try
                 {
                     var sw = System.Diagnostics.Stopwatch.StartNew();
-                    if (placer == null || placerEpoch != ep) { placer = new ItemPlacer(Table, new ValleyLandFacts(g), sd); placerEpoch = ep; }
-                    var items = placer.Cell(cell.x, cell.y);
+                    if (placer == null || placerEpoch != ep) { land = new ValleyLandFacts(g); placer = new ItemPlacer(Table, land, sd); placerEpoch = ep; }
+                    int c0 = land.InfoCalls; var items = placer.Cell(cell.x, cell.y); int calls = land.InfoCalls - c0;
+                    CallsAll += calls; if (calls > CallsMax) CallsMax = calls;
                     float ms = (float)sw.Elapsed.TotalMilliseconds; WorkerMsLast = ms; if (ms > WorkerMsMax) WorkerMsMax = ms;
                     done.Enqueue(new Result { Epoch = ep, Cell = cell, Items = items });
                 }

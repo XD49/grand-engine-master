@@ -1,15 +1,15 @@
 PASS the land is the river net, seed 1
-items: 63 things in 40 cells (asked 40); worker slowest cell 195.4 ms; main thread most in a frame 2.15 ms at frame 1: asking 2.15 ms (dropped 0), made 0 things, slowest 0.00 ms (-)
-main thread: busy frames 38, over 1 ms 3
+items: 129 things in 40 cells (asked 40); worker slowest cell 204.9 ms; point calls 149 (most in one cell 36); main thread most in a frame 2.03 ms at frame 1: asking 2.02 ms (dropped 0), made 0 things, slowest 0.00 ms (-)
+main thread: busy frames 29, over 1 ms 7
 PASS main thread under 2.5 ms a frame for the items
-trees in 289 TerrainTrees cells (radius 300 m): both 102, moved 0, scene only 0 (on frozen water 0), stand-in only 0; the start's own ruler trees (not in the stand-in) 20
+trees in 289 TerrainTrees cells (radius 300 m): both 103, moved 0, scene only 0 (on frozen water 0), stand-in only 0; the start's own ruler trees (not in the stand-in) 20
 PASS no stand-in tree where the scene has none, inside the ground window (where the items are)
-tree things within 192 m of the spawn: 85, with no scene tree at them 0
+tree things within 192 m of the spawn: 89, with no scene tree at them 0
 PASS every tree thing sits at a standing tree
-made round the spawn: cobble 0 edge_rock 8 log_jam 2 reeds 0 twigs 31 boughs 11 dead_tree 0 charred_bark 6 grass 0 machine 1 boulder 4 (dead trees are TerrainTrees' own)
-real objects (boulder, edge rock, log jam): 14, mass 943..14376 kg (boulder 14376 kg, edge rock 943 kg, log jam 4138 kg); wrong 0
+made round the spawn: cobble 61 edge_rock 9 log_jam 2 reeds 0 twigs 34 boughs 12 dead_tree 0 charred_bark 6 grass 0 machine 1 boulder 4 (dead trees are TerrainTrees' own)
+real objects (boulder, edge rock, log jam): 15, mass 943..14376 kg (boulder 14376 kg, edge rock 943 kg, log jam 4138 kg); wrong 0
 PASS rocks and the jam: kinematic Rigidbody, collider, mass from volume
-still cobble: none within 500 m of the spawn
+still net_seed1_01_cobble.png
 still net_seed1_02_edge_rock.png
 still net_seed1_03_log_jam.png
 still reeds: none within 500 m of the spawn

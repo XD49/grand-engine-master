@@ -1,15 +1,15 @@
 PASS the land is the hand-built valley, seed 1
-items: 82 things in 40 cells (asked 40); worker slowest cell 26.2 ms; main thread most in a frame 2.16 ms at frame 4: asking 0.01 ms (dropped 0), made 9 things, slowest 0.64 ms (reeds)
-main thread: busy frames 36, over 1 ms 5
+items: 113 things in 40 cells (asked 40); worker slowest cell 31.0 ms; point calls 108 (most in one cell 22); main thread most in a frame 2.15 ms at frame 4: asking 0.01 ms (dropped 0), made 5 things, slowest 1.01 ms (reeds)
+main thread: busy frames 37, over 1 ms 8
 PASS main thread under 2.5 ms a frame for the items
 trees in 289 TerrainTrees cells (radius 300 m): both 107, moved 0, scene only 0 (on frozen water 0), stand-in only 0; the start's own ruler trees (not in the stand-in) 26
 PASS no stand-in tree where the scene has none, inside the ground window (where the items are)
 tree things within 192 m of the spawn: 70, with no scene tree at them 0
 PASS every tree thing sits at a standing tree
-made round the spawn: cobble 0 edge_rock 10 log_jam 2 reeds 15 twigs 31 boughs 12 dead_tree 0 charred_bark 5 grass 0 machine 1 boulder 6 (dead trees are TerrainTrees' own)
+made round the spawn: cobble 31 edge_rock 10 log_jam 2 reeds 15 twigs 31 boughs 12 dead_tree 0 charred_bark 5 grass 0 machine 1 boulder 6 (dead trees are TerrainTrees' own)
 real objects (boulder, edge rock, log jam): 18, mass 943..14376 kg (boulder 14376 kg, edge rock 943 kg, log jam 4138 kg); wrong 0
 PASS rocks and the jam: kinematic Rigidbody, collider, mass from volume
-still cobble: none within 500 m of the spawn
+still valley_seed1_01_cobble.png
 still valley_seed1_02_edge_rock.png
 still valley_seed1_03_log_jam.png
 still valley_seed1_04_reeds.png
