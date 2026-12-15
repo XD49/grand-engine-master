@@ -1,14 +1,18 @@
 ---
 name: material-downloads-no-ask
-description: 12-15 director: Art may download free CC0 material/texture sets without asking him; never ask again for material downloads
+description: 12-15 director: free downloads need no ask (Lead and Art may download themselves); anything that needs payment = ask first; manage hard disk space
 metadata:
   type: feedback
 ---
 
-Director, 15 Dec 2026 night, after the Lead asked his OK for five ambientCG PBR sets (27 MB): "Ok. Art can download. And never ask me again to download material."
+Director, 15 Dec 2026 night. First: "Ok. Art can download. And never ask me again to download material." Then widened: "Anything need payment ask me first. But it is free download. You can download yourself. Only manage the computer harddisk space."
 
-**Why:** asking for each free texture set wastes his time.
+**Why:** asking for each free file wastes his time.
 
-**How to apply:** CC0 image material/texture sets from known libraries (ambientCG, Poly Haven) need no ask; Art lists source and size on the board. Lead's own reading of the scope (not his words): it covers image material sets only; programs, add-ons, scripts, paid assets and unknown sites still get asked.
+**How to apply:**
+- Free downloads: no ask. List what was taken, from where, and the size.
+- Anything that costs money or credits: ask him first.
+- Watch disk space: check free space before large downloads, keep sizes small (1K sets, not 8K), delete zips after unpacking, say so when space gets low.
+- Lead's own limit (a safety rule, not his words): no downloading or running programs from untrusted sources; trusted, known sources only.
 
-Also decided the same night: texture route = procedural workflow with a realistic PBR material as the base of each material (TEX-PROC-1, script grade_proc.py + per-model json); Tripo texturing closed; texture size strip 1024/512/256/128 approved. See [[ps2-art-style]], [[washed-out-look]].
+Also decided the same night: texture route = procedural workflow with a realistic PBR material as the base of each material (TEX-PROC-1, script grade_proc.py + per-model json); Tripo texturing closed; texture size strip 1024/512/256/128 approved. See [[ps2-art-style]], [[washed-out-look]], [[tripo-two-wallets]].

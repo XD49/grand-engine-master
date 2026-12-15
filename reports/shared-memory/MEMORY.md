@@ -165,4 +165,4 @@
 - [Leave-camp proposal rejected](leave-camp-proposal-12-15.md) — 12-15 REJECTED as scripted; wants self-driven find + gather, ground items per sub-biome, big wood = workbench first
 - [Simulation Sandbox Survival](simulation-sandbox-survival.md) — 12-15 genre: all systemic, machine ecosystem living in the cold, survive by learning and using machine technology; no scripted drivers
 - [Main loop: Subnautica first](main-loop-subnautica-first.md) — 12-15 decided: gather + explore + home + build is the first loop; pick up from the ground, craft, expand base, go farther; pickaxe later
-- [Material downloads: no ask](material-downloads-no-ask.md) — 12-15: Art downloads free CC0 material sets without asking; texture route = procedural on real PBR bases, Tripo closed
+- [Free downloads: no ask](material-downloads-no-ask.md) — 12-15: free downloads need no ask, payment = ask first, manage disk space; texture route = procedural on real PBR bases, Tripo closed
