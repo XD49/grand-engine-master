@@ -1,0 +1,32 @@
+{
+ "hood_clearance_cm": {
+  "rest": 2.6,
+  "look_up": 2.2,
+  "look_down": 3.0,
+  "turn_L": 0.7,
+  "turn_R": 0.8,
+  "up_turn_L": 0.8,
+  "up_turn_R": 0.3,
+  "tilt_L": 4.2,
+  "tilt_R": 1.1
+ },
+ "rest_gap": {
+  "tilt_deg": -1.0,
+  "board_gap_cm_most": -0.3,
+  "board_sunk_cm_most": 0.3,
+  "board_points_with_air_over_5mm": 0,
+  "board_points": 148
+ },
+ "option": "HIGH3",
+ "bone": "Chest",
+ "out_from_coat_cm": 19.7,
+ "width_cm": 32.5,
+ "height_cm": 38.5,
+ "top_m": 1.448,
+ "bottom_m": 1.063,
+ "top_above_shoulder_joint_cm": 7.3,
+ "top_above_head_bone_cm": -17.4,
+ "shoulder_joint_m": 1.375,
+ "neck_m": 1.495,
+ "salvage_tris": 1821
+}

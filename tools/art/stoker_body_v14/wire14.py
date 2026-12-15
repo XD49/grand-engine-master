@@ -1,12 +1,12 @@
 # MOB-BODY-2 texture step 3 of 3: wire the grade14.py maps onto the new v14 parts (tex14.py rig_uv.blend) as one game material m14_atlas, bilinear.
 # The limbs keep m11c_atlas (v11c maps). On torso / chest / grille_door: m14_body, m14_iron and m12_soot faces -> m14_atlas.
 # Own materials kept: m14_grille_glow (the ring, emission driven by heat), c12_basket_iron (bars), m14_embers, c12_fuel_wood, m6wood (stick).
-# usage: blender -b rig_uv.blend --python wire14.py -- <texdir> <out.blend> <albedoKey e.g. albedoB> <res> [dead]
+# usage: blender -b rig_uv.blend --python wire14.py -- <texdir> <out.blend> <albedoKey e.g. albedoB> <res> [dead] [prefix=stoker_v14]
 import bpy, sys
-A = sys.argv[sys.argv.index("--") + 1:]; TEX, OUTB, AK, RES = A[0], A[1], A[2], int(A[3]); DEAD = len(A) > 4 and A[4] == "dead"
+A = sys.argv[sys.argv.index("--") + 1:]; TEX, OUTB, AK, RES = A[0], A[1], A[2], int(A[3]); DEAD = len(A) > 4 and A[4] == "dead"; PFX = A[5] if len(A) > 5 else "stoker_v14"
 OB = bpy.data.objects
 def load(k, nc):
-    im = bpy.data.images.load(f"{TEX}/stoker_v14_{k}_{RES}.png", check_existing=True); im.colorspace_settings.name = "Non-Color" if nc else "sRGB"; return im
+    im = bpy.data.images.load(f"{TEX}/{PFX}_{k}_{RES}.png", check_existing=True); im.colorspace_settings.name = "Non-Color" if nc else "sRGB"; return im
 m = bpy.data.materials.new("m14_atlas"); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
 def tex(k, nc, yy, slot):
     t = nt.nodes.new("ShaderNodeTexImage"); t.image = load(k, nc); t.interpolation = "Linear"; t.name = f"T_{slot}"; t.location = (-900, yy)

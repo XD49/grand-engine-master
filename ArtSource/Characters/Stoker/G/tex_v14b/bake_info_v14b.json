@@ -1,0 +1,37 @@
+{
+ "src": 2048,
+ "part_index": {
+  "torso": 1,
+  "chest": 2,
+  "grille_door": 3
+ },
+ "origins": {
+  "torso": [
+   0.0,
+   0.0041,
+   0.3347
+  ],
+  "chest": [
+   0.0,
+   0.0,
+   0.53
+  ],
+  "grille_door": [
+   0.143,
+   -0.091,
+   0.705
+  ]
+ },
+ "per_part_texels_per_m_at_1024": {
+  "torso": 653.8,
+  "chest": 646.2,
+  "grille_door": 547.1
+ },
+ "uv_used": 0.638,
+ "twins": [],
+ "mesh_names": [
+  "chest",
+  "grille_door",
+  "torso"
+ ]
+}

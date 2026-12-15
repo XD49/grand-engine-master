@@ -2,11 +2,11 @@
 # Same photo steel, same value steps, same washed-out compose. Story wear moved to the v14 layout (front = -Y):
 # soot ring just outside the grille door rising up the chest front, a thin temper band, pale ash streaks under the door running onto the hips,
 # worn bright edges (door rim + spokes most), back seams + rivet rows on the chest back, rust in seams only, oil at the shoulder knuckles, the waist ball, the hip races and the door hinge.
-# usage: python -I grade14.py <datadir> <texdir>
+# usage: python -I grade14.py <datadir> <texdir> [prefix=stoker_v14]   (v14b: prefix stoker_v14b)
 import sys, os, json
 import numpy as np
 from PIL import Image
-D, T = sys.argv[1], sys.argv[2]; os.makedirs(T, exist_ok=True)
+D, T = sys.argv[1], sys.argv[2]; PFX = sys.argv[3] if len(sys.argv) > 3 else "stoker_v14"; os.makedirs(T, exist_ok=True)
 L = lambda k: np.load(f"{D}/{k}.npy").astype(np.float32)
 proc, rough0, metal0, nrm, ao = L("proc"), L("rough")[..., 0], L("metal")[..., 0], L("normal"), L("ao")[..., 0]
 pos = L("pos") * 2 - 1; nw = L("nrmw") * 2 - 1; edge = L("edge")[..., 0]; hgt = L("height")[..., 0]; phc = L("phc"); phr = L("phr")[..., 0]
@@ -142,7 +142,7 @@ def write(name, a, srgb=False):
         out = im.resize((res, res), Image.BOX)
         if name == "normal":
             v = np.asarray(out).astype(np.float32) / 127.5 - 1; v /= np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-4); out = Image.fromarray(((v + 1) * 127.5 + 0.5).clip(0, 255).astype(np.uint8))
-        out.save(f"{T}/stoker_v14_{name}_{res}.png")
+        out.save(f"{T}/{PFX}_{name}_{res}.png")
 STEPS = {"A": 0.16, "B": 0.10, "C": 0.065}                                 # mean linear albedo of bare steel; snow in the scenes is 0.62
 STAT = {}
 for k, V in STEPS.items():
@@ -153,5 +153,5 @@ for nme, m in (("soot", soot), ("ash", ash), ("wear", wear), ("rust", rust), ("o
     Image.fromarray((np.flipud(np.clip(m, 0, 1)) * 255).astype(np.uint8)).resize((512, 512), Image.BOX).save(f"{T}/mask_{nme}_512.png")
 json.dump({"steps_mean_linear_albedo": STAT, "anchors": {"door": CC.round(3).tolist()}, "parts": ["torso", "chest", "grille_door"], "texels_per_m_at_1024": INFO["per_part_texels_per_m_at_1024"],
            "photo": "ambientCG Metal063 (CC0), 1K JPG, box-mapped at 1.6/m in the bake", "mask_cover": {n: round(float(m[cover].mean()), 4) for n, m in (("soot", soot), ("ash", ash), ("wear", wear), ("rust", rust), ("oil", oil))}},
-          open(f"{T}/tex_v14_info.json", "w"), indent=1)
+          open(f"{T}/tex_{PFX[8:]}_info.json", "w"), indent=1)
 print("GRADED", STAT)
