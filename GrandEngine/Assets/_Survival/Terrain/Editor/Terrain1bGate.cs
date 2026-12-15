@@ -55,7 +55,14 @@ namespace GE.Survival.Terrain.EditorTools
 
         // the bare ground (with its dig edits) at the nearest point: what a shift must never move (the packed snow is the feet's)
         static float Firm(GroundData g, Vector3 local) { g.Nearest(local.x, local.z, out int i, out int j); return g.GroundAt(i, j); }
-        struct Mark { public Vector2 World; public float Dug, Heaped; }
+        struct Mark { public Vector2 World; public float Dug, Heaped; public int HeapDi; }
+        // the dig and its heap both inside the window, 2 points clear of its edge (a mark on the edge read its heap as 0)
+        static bool InWin(GroundData g, Mark m)
+        {
+            float e = 2f * g.Cell, hx = m.World.x + m.HeapDi * g.Cell;
+            bool In(float x, float z) => x >= g.Origin.x + e && z >= g.Origin.y + e && x <= g.Origin.x + g.SizeX - e && z <= g.Origin.y + g.SizeZ - e;
+            return In(m.World.x, m.World.y) && In(hx, m.World.y);
+        }
 
         static IEnumerator Gate()
         {
@@ -104,8 +111,10 @@ namespace GE.Survival.Terrain.EditorTools
                         g.Nearest(local.x + 3f, local.z, out int i, out int j);
                         for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++) g.ChangeGround(i + di, j + dj, -0.6f);
                         var ptWorld = new Vector2(g.Origin.x + i * g.Cell + off.x, g.Origin.y + j * g.Cell + off.y);
-                        g.AddSnow(i - 8, j, 0.25f);
-                        marks.Add(new Mark { World = ptWorld, Dug = -0.6f, Heaped = 0.25f });
+                        // BIOME-1: open water keeps no snow: the heap goes on the dry side
+                        int hd = g.WaterPoint(g.Index(i - 8, j)) ? 8 : -8;
+                        g.AddSnow(i + hd, j, 0.25f);
+                        marks.Add(new Mark { World = ptWorld, Dug = -0.6f, Heaped = 0.25f, HeapDi = hd });
                     }
                     yield return null; // a frame: the window may shift here
                     frames++;
@@ -161,15 +170,21 @@ namespace GE.Survival.Terrain.EditorTools
             foreach (var m in marks)
             {
                 var off = Vector2.zero; float lx = m.World.x - off.x, lz = m.World.y - off.y;
-                if (!g.Contains(lx, lz)) { Log($"mark at {m.World} is out of the window now"); continue; }
+                // its heap is 8 points to the side: both must be inside the window (a mark at the edge had its heap outside: read as 0)
+                if (!InWin(g, m)) { Log($"mark at {m.World} is out of the window now"); continue; }
                 g.Nearest(lx, lz, out int i, out int j);
-                float dug = g.EditAt(i, j).Ground, heap = g.SnowAt(i - 8, j);
+                float dug = g.EditAt(i, j).Ground, heap = g.SnowAt(i + m.HeapDi, j);
                 bool good = Mathf.Abs(dug - m.Dug) < 1e-4f && (rig != null || Mathf.Abs(heap - m.Heaped) < 1e-4f);
-                if (good) ok++; else Log($"mark at {m.World:F1}: dug {dug:0.000} (want {m.Dug}), snow {heap:0.000} (want {m.Heaped})");
+                if (good) ok++; else
+                {
+                    Log($"mark at {m.World:F1}: dug {dug:0.000} (want {m.Dug}), snow {heap:0.000} (want {m.Heaped})");
+                    var sb = new System.Text.StringBuilder(); for (int d = -12; d <= 12; d += 2) sb.Append($" {d}:{g.SnowAt(i + d, j):0.00}/{(g.WaterPoint(g.Index(i + d, j)) ? "w" : "-")}");
+                    Log($"  diag: i {i} j {j} of {g.Nx}x{g.Nz}, origin {g.Origin}, cell {g.Cell}; snow along x:{sb}; pressed {g.PressedAt(i + m.HeapDi, j):0.000}");
+                }
             }
             // the marks far out are outside the window now: walk is over; read them through a second trip is not needed, the
             // window kept them: count the near ones here and the kept pages above
-            int near = 0; foreach (var m in marks) { var off = Vector2.zero; if (g.Contains(m.World.x - off.x, m.World.y - off.y)) near++; }
+            int near = 0; foreach (var m in marks) if (InWin(g, m)) near++;
             Check($"the holes and heaps near the start are still there ({ok} of {near} in the window; {marks.Count} made)", ok == near && near > 0);
             if (rig != null) SnowChecks(root, rig, wallWorld);
             // out again to the far marks: each kept page comes back
@@ -225,7 +240,7 @@ namespace GE.Survival.Terrain.EditorTools
                     float lx = m.World.x - off.x, lz = m.World.y - off.y;
                     if ((new Vector2(lx, lz) - new Vector2(p.transform.position.x, p.transform.position.z)).magnitude > 40f) continue;
                     g.Nearest(lx, lz, out int i, out int j); done.Add(k); read++;
-                    float dug = g.EditAt(i, j).Ground, heap = g.SnowAt(i - 8, j);
+                    float dug = g.EditAt(i, j).Ground, heap = g.SnowAt(i + m.HeapDi, j);
                     if (Mathf.Abs(dug - m.Dug) < 1e-4f && (rig != null || Mathf.Abs(heap - m.Heaped) < 1e-4f)) ok++;
                     else Log($"revisit mark {k} at {m.World:F1}: dug {dug:0.000} (want {m.Dug}), snow {heap:0.000} (want {m.Heaped})");
                 }

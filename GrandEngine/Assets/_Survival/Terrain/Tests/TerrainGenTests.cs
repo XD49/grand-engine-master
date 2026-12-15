@@ -9,7 +9,8 @@ namespace GE.Survival.Terrain.Tests
     // draws only around the focus.
     public sealed class TerrainGenTests
     {
-        static TerrainGen Gen(int seed) => new TerrainGen(seed, new TerrainShape());
+        // these test the wedge land (BIOME-1 made the valley the default form)
+        static TerrainGen Gen(int seed) => new TerrainGen(seed, new TerrainShape { form = LandShape.Wedges });
 
         [Test]
         public void TheSameSeedMakesTheSameLand()

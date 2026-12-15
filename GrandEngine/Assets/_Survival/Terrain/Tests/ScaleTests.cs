@@ -12,9 +12,10 @@ namespace GE.Survival.Terrain.Tests
         {
 #if UNITY_EDITOR
             var t = UnityEditor.AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/Settings/TerrainSettings.asset");
-            if (t) return t.shape;
+            // the width scale is the wedge land's (BIOME-1: the valley ignores it); a copy, so the asset is not changed
+            if (t) { var c = JsonUtility.FromJson<TerrainShape>(JsonUtility.ToJson(t.shape)); c.form = LandShape.Wedges; return c; }
 #endif
-            return new TerrainShape();
+            return new TerrainShape { form = LandShape.Wedges };
         }
 
         [Test]

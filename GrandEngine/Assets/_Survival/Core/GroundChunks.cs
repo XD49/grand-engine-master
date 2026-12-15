@@ -342,7 +342,7 @@ namespace GE.Survival.Core
             LastRebuildMs = (Time.realtimeSinceStartup - t0) * 1000f;
         }
         // a body that arrived since the last frame (a teleport, a respawn) finds its collider baked before it moves
-        void Update() { if (filters != null && stale.Count > 0) BakeNear(); }
+        void Update() { NewCapFrame(); if (filters != null && stale.Count > 0) BakeNear(); }
         void LateUpdate() => Tick();
         // one frame's work: the budgeted rebuilds, then the colliders that are due (LateUpdate; tests call it)
         // TERRAIN-1b: the frame of a window shift has spent its time on the shift: the redraws (all far from the walker) wait one
@@ -351,7 +351,7 @@ namespace GE.Survival.Core
         public bool ShiftedThisFrame => Application.isPlaying && Time.frameCount == shiftFrame;
         public void Tick()
         {
-            int r0 = Rebuilds, b0 = Bakes; LastTickShift = ShiftedThisFrame;
+            int r0 = Rebuilds, b0 = Bakes; LastTickShift = ShiftedThisFrame; NewCapFrame();
             // ONE-WORLD-1 1b: the shift frame rebuilds and bakes nothing (the near redraws and their colliders cost 15-20 ms: 4 bakes);
             // they wait one frame (the walker's last footprint is a frame late in the collider: mm)
             if (ShiftedThisFrame) { if (!DeferOnShift) { using (pFlush.Auto()) FlushNear(); using (pBake.Auto()) BakeNear(); } }
@@ -375,6 +375,20 @@ namespace GE.Survival.Core
         // rebuild came from a player's edit (FlushTracked) or a full Flush; otherwise it waits ColliderDelayS, and a stale chunk
         // is baked the moment a body comes near it. At most BakesPerFrame waiting chunks a frame are baked by the timer.
         public float ColliderNearM = 6f, ColliderDelayS = 0.5f; public int BakesPerFrame = 1;
+        // BIOME-1 (1b's condition): a chunk a body stands ON is baked at once; the ones only near a body (within ColliderNearM)
+        // are at most NearBakesPerFrame a frame, the rest wait their turn next frame (footsteps dirtied 3-4 near chunks at once: 55-68 ms)
+        public int NearBakesPerFrame = 1;
+        public int NearBakesDeferred { get; private set; } // near bakes put off to a later frame by the cap (the walk gate reads it)
+        int capFrame = -1, nearBakedThisFrame;
+        void NewCapFrame() { if (!Application.isPlaying || Time.frameCount != capFrame) { capFrame = Time.frameCount; nearBakedThisFrame = 0; } }
+        // bake chunk n now for a body? on it: always; near it: within the frame's cap
+        bool BakeForBody(int n)
+        {
+            if (BodyIn(n, 0.5f)) return true;
+            if (!NearBody(n)) return false;
+            if (nearBakedThisFrame >= NearBakesPerFrame) { NearBakesDeferred++; return false; }
+            nearBakedThisFrame++; return true;
+        }
         public int Bakes { get; private set; }            // colliders baked (checks read it)
         public int BakesSkipped { get; private set; }     // rebuilds whose collider did not change
         // a chunk's collider was just baked: its world box x0, z0, x1, z1 (bodies resting there may now sit inside it)
@@ -383,10 +397,11 @@ namespace GE.Survival.Core
         float[][] bakedFirm;                              // per chunk: the firm heights its collider was baked from (null = unknown)
         readonly Dictionary<int, float> stale = new Dictionary<int, float>(); readonly List<int> bakeList = new List<int>();
 
-        bool NearBody(int n)
+        bool NearBody(int n) => BodyIn(n, ColliderNearM);
+        bool BodyIn(int n, float margin)
         {
-            float cs = CellsPerChunk * Data.Cell, x0 = Data.Origin.x + (n % ChunksX) * cs - ColliderNearM, z0 = Data.Origin.y + (n / ChunksX) * cs - ColliderNearM;
-            float x1 = x0 + cs + 2f * ColliderNearM, z1 = z0 + cs + 2f * ColliderNearM;
+            float cs = CellsPerChunk * Data.Cell, x0 = Data.Origin.x + (n % ChunksX) * cs - margin, z0 = Data.Origin.y + (n / ChunksX) * cs - margin;
+            float x1 = x0 + cs + 2f * margin, z1 = z0 + cs + 2f * margin;
             if (Focus.x >= x0 && Focus.x <= x1 && Focus.z >= z0 && Focus.z <= z1) return true;
             var all = WalkerEnv.All;
             for (int k = 0; k < all.Count; k++)
@@ -426,14 +441,14 @@ namespace GE.Survival.Core
         void BakeNear()
         {
             bakeList.Clear();
-            foreach (var kv in stale) if (NearBody(kv.Key)) bakeList.Add(kv.Key);
+            foreach (var kv in stale) if (BakeForBody(kv.Key)) bakeList.Add(kv.Key);
             for (int k = 0; k < bakeList.Count; k++) Bake(bakeList[k]);
         }
         void BakeStale(bool all)
         {
             if (stale.Count == 0) return;
             bakeList.Clear(); float now = Time.realtimeSinceStartup; int timed = 0;
-            foreach (var kv in stale) if (all || NearBody(kv.Key) || (now - kv.Value >= ColliderDelayS && timed++ < BakesPerFrame)) bakeList.Add(kv.Key);
+            foreach (var kv in stale) if (all || BakeForBody(kv.Key) || (now - kv.Value >= ColliderDelayS && timed++ < BakesPerFrame)) bakeList.Add(kv.Key);
             for (int k = 0; k < bakeList.Count; k++) Bake(bakeList[k]);
         }
 
@@ -465,7 +480,7 @@ namespace GE.Survival.Core
             // the collider (PERF-1 d): the firm collider only if the firm heights moved; the drawn-mesh collider only if its own points moved
             bool changed = CollideOnFirm ? FirmChanged(n) : ownMoved;
             if (!changed && !stale.ContainsKey(n)) { BakesSkipped++; return; }
-            if (bakeNow || NearBody(n)) Bake(n);
+            if (bakeNow || BakeForBody(n)) Bake(n);
             else if (!stale.ContainsKey(n)) stale[n] = Time.realtimeSinceStartup;
         }
 

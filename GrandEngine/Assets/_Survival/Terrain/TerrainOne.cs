@@ -210,7 +210,8 @@ namespace GE.Survival.Terrain
         {
             UnityEngine.InputSystem.Key k = UnityEngine.InputSystem.Key.None; string what = null;
             bool homeRebuilds = Window != null && Window.Shifts > 0;
-            if (kb.f5Key.isPressed && !SaveKeysTaken) { k = UnityEngine.InputSystem.Key.F5; what = "a new land"; }
+            // BIOME-1: hold End = a new land everywhere (OneRig keeps F5 for saving); F5 still does it where saving is not on F5
+            if (kb.endKey.isPressed || (kb.f5Key.isPressed && !SaveKeysTaken)) { k = UnityEngine.InputSystem.Key.F5; what = "a new land"; }
             else if (kb.f6Key.isPressed) { k = UnityEngine.InputSystem.Key.F6; what = $"land width {NextScaleName}"; }
             else if (kb.homeKey.isPressed) { k = UnityEngine.InputSystem.Key.Home; what = homeRebuilds ? "back to the start (the land is made again, paths and digging go)" : "back to the start"; }
             if (k != holding) { holding = k; heldFor = 0f; }
@@ -340,7 +341,7 @@ namespace GE.Survival.Terrain
             GUI.Label(new Rect(10, 10, 900, 22), $"seed {Seed}   {WorldPos(p).x:0} / {WorldPos(p).z:0}{(Window != null ? $" (window shifts {Window.Shifts}, kept pages {Window.KeptPages})" : "")}   height {p.y:0.0} m   slope {slope:0} deg   {Ground.KindAt(Mathf.Clamp(Mathf.RoundToInt((p.x - Ground.Origin.x) / Ground.Cell), 0, Ground.Nx - 1), Mathf.Clamp(Mathf.RoundToInt((p.z - Ground.Origin.y) / Ground.Cell), 0, Ground.Nz - 1))}   {(Gen.Valley != null ? TerrainMap.SubNames[(int)Gen.Valley.Sub(WorldPos(p).x, WorldPos(p).z)] + (Player.WaterHere > 0f ? $"   wading {Player.WaterHere:0.00} m" : "") : Gen.Sample(WorldPos(p).x, WorldPos(p).z).Id.ToString())}");
             DrawMap();
             if (ViewOptions.HelpShown) {
-            GUI.Label(new Rect(10, 30, 900, 22), $"F1 {fog}   F2 high view   F3 map {(MapShown ? "on" : "off")}   F4 fast {(Fast ? "on" : "off")}   hold F5 new land   hold Home start");
+            GUI.Label(new Rect(10, 30, 900, 22), $"F1 {fog}   F2 high view   F3 map {(MapShown ? "on" : "off")}   F4 fast {(Fast ? "on" : "off")}   hold End new land   hold Home start");
             string fogD = fogStep == 0 ? "Night1's 4-38 m" : FogSteps[fogStep] > 0f ? $"{FogSteps[fogStep]:0} m" : "weather's", snowD = FlakeSteps[flakeStep] >= 1f ? "weather's" : FlakeSteps[flakeStep] > 0f ? "light" : "off";
             GUI.Label(new Rect(10, 50, 900, 22), $"hold F6 land width {ScaleName} (now; sideways only)   F8 fog {fogD}   F9 falling snow {snowD}   trees: Night1 spacing at the start (snags 8-28 m, stand 40-52 m), never scaled");
             }
