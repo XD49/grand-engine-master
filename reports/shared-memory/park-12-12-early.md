@@ -500,3 +500,5 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 **Update 12-16 (15):** director on item sheet v01: "right shape" (shape accepted, items/chain not yet judged one by one). Land-fact list sent to Coder 4 for the point call (signed water distance + water level, bend side, stream slope, wind, snow depth; tree owner asked). Second coder still NOT started (waits for the call + his go).
 
 **Update 12-16 (16):** director ACCEPTED fire maker texture v16cs "as what it is for now". Art PAUSED (no PACK-V15b); on resume: grille spoke edge. Lead is going through the item sheet with him, sub-biome by sub-biome (river bank first).
+
+**Update 12-16 (17):** item sheet v02 agreed (see [[item-sheet-decisions]]). ITEMS-1 briefed to **Coder 2 on the laptop** (SendMessage to "Coder 2", Remote Control, replies may not come back; check branch survival/items with git fetch): steps 1-2 first behind its own land interface until Coder 4's point call lands, then the Lead names the commit. Coder 4: walk gate rerun -> point call with the sheet's land facts -> LD maps. Art paused (71632fb7). Charcoal = snow on a burning fire (liked), not briefed.
