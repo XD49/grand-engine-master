@@ -1,0 +1,17 @@
+{
+    "name": "GE.Survival.Items",
+    "rootNamespace": "GE.Survival.Items",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Terrain"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

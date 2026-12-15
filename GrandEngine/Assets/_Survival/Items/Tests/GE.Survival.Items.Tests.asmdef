@@ -1,0 +1,26 @@
+{
+    "name": "GE.Survival.Items.Tests",
+    "rootNamespace": "GE.Survival.Items.Tests",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Items",
+        "GE.Survival.Terrain",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
