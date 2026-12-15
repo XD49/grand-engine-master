@@ -1,5 +1,5 @@
 # MOB-LOOK-1 look renders of the wired v15e rig (wire15tex.py) in a snow scene. Eevee, same overcast day as look11c / heat14.
-# Heat uses the locked v14c formula (tools/art/stoker_body_v14/heat14.py header): cold = heat 0, hot = heat 1.
+# Heat: v14c formula (tools/art/stoker_body_v14/heat14.py) except the ring emission: v15f glow map x RING_S * h^1.6 (MOB-LOOK-1b). cold = 0, hot = 1.
 # Shots: front / side / back cold + hot, close-ups (core, back, hand, legs) cold + hot, the game view (third-person camera ~9 m, eye 1.8 m, 16:9)
 # cold + hot, the same at 5 m (in reach), and 25 m in light fog.
 # usage: blender -b <wired.blend> --python look15.py -- <outdir> [quick]
@@ -21,9 +21,11 @@ TC = cen("chest"); HC = cen("hand_L"); FC = (cen("foot_L") + cen("shin_L")) / 2
 def lerp(a, b, t): return tuple(x + (y - x) * t for x, y in zip(a, b))
 RING = bpy.data.materials["m14_grille_glow"].node_tree.nodes["Principled BSDF"]; EMB = bpy.data.materials["m14_embers"].node_tree.nodes["Principled BSDF"]
 LI = [o for o in OB if o.type == "LIGHT" and o.name.startswith("emberL")]
+ONLY = [x for x in os.environ.get("ONLY", "").split(",") if x]
+RING_S = float(os.environ.get("RING_S", "2.0"))
 def heat(h):
     RING.inputs["Base Color"].default_value = (*lerp((0.030, 0.027, 0.025), (0.11, 0.035, 0.012), h), 1); RING.inputs["Roughness"].default_value = 0.85 + (0.5 - 0.85) * h
-    RING.inputs["Emission Color"].default_value = (*lerp((1.0, 0.10, 0.02), (1.0, 0.27, 0.04), h), 1); RING.inputs["Emission Strength"].default_value = 1.4 * h ** 1.6
+    RING.inputs["Emission Strength"].default_value = RING_S * h ** 1.6          # v15f: emission colour = the glow map (deep red rim .. orange inner edge)
     EMB.inputs["Emission Strength"].default_value = 6.0 * h ** 1.3
     for l in LI: l.data.energy = 2.5 * h
 # ---- snow scene
@@ -50,6 +52,7 @@ sd = bpy.data.lights.new("sun", "SUN"); su = bpy.data.objects.new("sun", sd); sc
 cd = bpy.data.cameras.new("cam"); cam = bpy.data.objects.new("cam", cd); sc.collection.objects.link(cam); sc.camera = cam
 def aim(loc, tgt, lens): cam.location = loc; cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); cd.lens = lens
 def shot(name, rx=900, ry=1000):
+    if ONLY and name not in ONLY: return                                    # env ONLY=close_core_hot,... renders just those
     sc.render.resolution_x, sc.render.resolution_y = rx, ry; sc.render.image_settings.file_format = "JPEG"
     sc.render.filepath = f"{OUT}/{name}.jpg"; bpy.ops.render.render(write_still=True); print("SHOT", name)
 for tag, h in (("cold", 0.0), ("hot", 1.0)):

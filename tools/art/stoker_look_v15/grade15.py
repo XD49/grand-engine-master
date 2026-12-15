@@ -109,6 +109,8 @@ for j in JOINTS: oil = np.maximum(oil, 1 - sstep(0.025, 0.07, np.linalg.norm(pos
 oil = np.clip(oil * sstep(0.85, 0.45, ao) * 1.4 * (0.5 + 0.8 * nz), 0, 1) * (1 - wear * 0.7)
 legs = pm("shin_L", "shin_R", "foot_L", "foot_R", "ankle_L", "ankle_R", "heel_spring_L", "heel_spring_R")
 grime = np.clip(sstep(0.30, 0.03, z) * legs * (0.55 + 0.6 * fbm(pos, 14.0, 41)), 0, 1)            # snow melt + ash splashed up the shins, heaviest at the soles
+wood = pm("stick", "fuel"); fuelm = pm("fuel")                                                     # v15f: the stick and the fuel log share the atlas
+wgrain = fbm(pos * np.array([3.0, 0.4, 3.0], np.float32), 30.0, 51)                                  # grain runs along the stick (world y, roughly)
 def compose(V, dead=False):
     g = V * pdet[..., None] * pc * hue * (0.55 + 0.45 * sdet[..., None])
     gl = lum(g)[..., None]; g = gl + (g - gl) * 0.45                       # washed out
@@ -125,12 +127,17 @@ def compose(V, dead=False):
     g = g * (1 - wear[..., None] * 0.85) + 0.30 * pdet[..., None] * wear[..., None] * 0.85   # bright worn steel (~0.30 linear)
     if dead:                                                               # cold: blue-grey shift, warm channels down
         gl = lum(g)[..., None]; g = gl + (g - gl) * 0.5; g = g * np.array([0.93, 0.98, 1.08], np.float32)
+    wd = proc * (0.7 + 0.6 * wgrain[..., None]); wl = lum(wd)[..., None]; wd = (wl + (wd - wl) * 0.5) * 0.75   # weathered grey-brown wood
+    wd = np.where(fuelm[..., None], wd * 0.45, wd)                                                    # the fuel log is charred
+    if dead: wl = lum(wd)[..., None]; wd = wl + (wd - wl) * 0.5
+    g = np.where(wood[..., None], wd, g)
     return np.clip(g, 0.008, 0.9)
 r = 0.55 * (0.35 + 0.65 * phr * 1.4) + 0.45 * rough0
 r = r * (1 - wear * 0.45) + 0.92 * soot * 0.7 + 0.9 * rust * 0.6 + 0.85 * ash * 0.5
 r = r * (1 - oil * 0.6) + 0.22 * oil * 0.6; r = r * (1 - grime * 0.4) + 0.9 * grime * 0.4
 rough = np.clip(r, 0.25, 0.97)
 met = np.clip(metal0 * 0.85, 0, 0.75); met = met * (1 - soot * 0.8) * (1 - rust * 0.9) * (1 - ash) ; met = np.maximum(met, wear * 0.9 * cover)
+rough = np.where(wood, 0.8 + 0.12 * wgrain, rough); met = np.where(wood, 0.0, met)
 rough_dead = np.clip(rough * 0.9 + 0.08, 0.3, 0.97)                       # dull, rimed
 def lin2srgb(a): a = np.clip(a, 0, 1); return np.where(a <= 0.0031308, a * 12.92, 1.055 * np.power(a, 1 / 2.4) - 0.055)
 def dilate(img, m, it=12):                                                 # bleed islands out so bilinear / mips do not grab black
@@ -157,6 +164,24 @@ for k, V in STEPS.items():
     g = compose(V); write(f"albedo{k}", g, True); STAT[k] = round(float(lum(g)[cover].mean()), 4)
 gd = compose(STEPS["B"], dead=True); write("albedoDead", gd, True)
 write("rough", rough); write("roughDead", rough_dead); write("metal", met); write("normal", nrm)
+# ---- glow map for the ring (v15f, MOB-LOOK-1b): the colour the ring glows at full heat, per texel. Uneven like real hot iron:
+# hottest (orange) at the inner edge next to the firebox opening, cooler (deep red, dimmer) toward the rim; the bottom (over the embers)
+# hotter than the top; each of the 24 spans a little different; fine mottling. The game multiplies it by the heat strength (import note).
+RG = INFO["ring"]; rc = np.array(RG["c"], np.float32); rax = np.array(RG["axis"], np.float32)
+dv = pos - rc; along = dv @ rax; pr = dv - along[..., None] * rax; rr = np.linalg.norm(pr, axis=-1)
+up = np.array([0, 0, 1], np.float32); up = up - rax * (up @ rax); up /= np.linalg.norm(up); rt = np.cross(rax, up)
+ang = np.degrees(np.arctan2(pr @ up, pr @ rt)) % 360
+ring = door & (rr > RG["r_in"] - 0.004) & (rr < RG["r_out"] + 0.004)
+tr = np.clip((rr - RG["r_in"]) / (RG["r_out"] - RG["r_in"]), 0, 1)
+seg = np.floor(((ang + 3) % 360) / 15).astype(int); rng = np.random.default_rng(7); segv = rng.uniform(0.5, 1.0, 24)[seg % 24]
+low = 0.5 - 0.5 * np.sin(np.radians(ang))                                                            # 1 at the bottom, 0 at the top
+hf = np.clip((1 - 0.7 * tr) * (0.7 + 0.3 * low) * segv * (0.75 + 0.35 * fbm(pos, 120.0, 61)), 0, 1)
+RED, ORG = np.array([0.40, 0.012, 0.002], np.float32), np.array([1.0, 0.20, 0.025], np.float32)
+gcol = (RED + (ORG - RED) * (hf ** 1.4)[..., None]) * (0.3 + 0.7 * hf)[..., None]
+gcol = np.where(ring[..., None], gcol, 0.0)
+im = Image.fromarray((np.flipud(lin2srgb(dilate(gcol.astype(np.float32), ring, 6))) * 255 + 0.5).astype(np.uint8))
+for res in (1024, 128): im.resize((res, res), Image.BOX).save(f"{T}/{PFX}_glow_{res}.png")
+print("GLOW map texels", int(ring.sum()), "hf range", round(float(hf[ring].min()), 2), round(float(hf[ring].max()), 2))
 for nme, m in (("soot", soot), ("ash", ash), ("wear", wear), ("rust", rust), ("oil", oil), ("heat", heat), ("grime", grime)):
     Image.fromarray((np.flipud(np.clip(m, 0, 1)) * 255).astype(np.uint8)).resize((512, 512), Image.BOX).save(f"{T}/mask_{nme}_512.png")
 json.dump({"steps_mean_linear_albedo": STAT, "anchors": {"door": CC.round(3).tolist()}, "parts": sorted(PI), "texels_per_m_at_1024": INFO["per_part_texels_per_m_at_1024"],

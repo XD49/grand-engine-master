@@ -5,11 +5,12 @@
 # usage: blender -b stoker_G_v15e_rig.blend --python tex15.py -- <outdir> [SRC=2048]
 import bpy, bmesh, math, sys, os, json
 import numpy as np
+from mathutils import Vector
 A = sys.argv[sys.argv.index("--") + 1:]; OUT = A[0]; SRC = int(A[1]) if len(A) > 1 else 2048
 os.makedirs(OUT, exist_ok=True); sc = bpy.context.scene; OB = bpy.data.objects
 PH = "D:/Game Dev/Dopamine Factory/ArtSource/_PhotoSource/ambientCG/Metal063/Metal063_1K-JPG_"
 sc.frame_set(1)
-NOBAKE = {"embers", "fuel", "stick"}
+NOBAKE = {"embers"}                                                # v15f (MOB-LOOK-1b): the fuel and the stick go on the atlas too
 MESH = sorted([o for o in OB if o.type == "MESH" and not o.hide_render and o.name not in NOBAKE], key=lambda o: o.name)
 # ---- 0. glow faces on the grille ring -> m14_grille_glow
 G = OB["grille_door"]; me = G.data
@@ -19,6 +20,18 @@ for p in me.polygons:
     c = p.center; r = math.hypot(c.x + 0.143, c.z)
     if p.normal.y < -0.99 and -0.0085 < c.y < -0.0075 and 0.091 < r < 0.1235: p.material_index = GI; NG += 1
 print("GLOW faces", NG)
+GW = G.matrix_world; RING = {"c": [round(v, 5) for v in GW @ Vector((-0.143, 0, 0))], "axis": [round(v, 5) for v in (GW.to_3x3() @ Vector((0, 1, 0))).normalized()],
+                         "r_in": 0.0920, "r_out": 0.1225}                                   # the glow ring (world, rest) for the grade's glow map
+# ---- 0b. wrist collars smooth-shaded: a flat collar facet caught the sun's mirror angle and lit up as one white square (MOB-LOOK-1b)
+for s_ in "LR":
+    F = OB["forearm_" + s_]; hp = OB["hand_" + s_].location; fm = F.data
+    ax = (fm.polygons[min(range(len(fm.polygons)), key=lambda i: (fm.polygons[i].center - hp).length)].normal).normalized()   # the collar's end cap
+    sel = {p.index for p in fm.polygons if (p.center - hp).length < 0.04 and abs(p.normal.dot(ax)) < 0.45 and p.area > 1e-4}
+    for p in fm.polygons: p.use_smooth = p.index in sel
+    for e in fm.edges:
+        fs = [p.index for p in fm.polygons if e.key in p.edge_keys]
+        if sum(f in sel for f in fs) == 1: e.use_edge_sharp = True
+    print("COLLAR", s_, "smooth faces", len(sel))
 CUT = []
 for c in CUT: c.hide_render = False
 MESH += CUT
@@ -153,7 +166,7 @@ for m in MATS:
 for c in CUT: c.hide_render = True
 bpy.data.images.remove(IM); sc.render.engine = "BLENDER_EEVEE"
 ORG = {o.name: [round(v, 4) for v in o.matrix_world.translation] for o in MESH}
-json.dump({"src": SRC, "part_index": PART, "origins": ORG, "per_part_texels_per_m_at_1024": PER, "uv_used": round(AUV, 3), "twins": sorted(r.name for r in TWIN),
+json.dump({"ring": RING, "src": SRC, "part_index": PART, "origins": ORG, "per_part_texels_per_m_at_1024": PER, "uv_used": round(AUV, 3), "twins": sorted(r.name for r in TWIN),
            "mesh_names": sorted(o.name for o in MESH)},
           open(f"{OUT}/bake_info.json", "w"), indent=1)
 for o in OB:
