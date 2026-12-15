@@ -20,7 +20,8 @@ namespace GE.Survival.Core
         public float AirC;        // air temperature at the body, deg C
         public float ChillC;      // how much colder the wind makes it feel, deg C
         public float HeatC;       // heat from fires and other warm things at the chest, deg C
-        public float FeltC;       // what the body feels: air - chill + heat
+        public float FeltC;       // what the body feels: air - chill + heat - wet
+        public float WetC;        // ICE-WET-1: how much colder its wet clothes make it feel, deg C
         public float HurtPerS;    // fire hurt at the body (standing in a flame or a burning spill), per second
     }
 

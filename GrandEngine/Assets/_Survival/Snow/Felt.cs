@@ -33,6 +33,7 @@ namespace GE.Survival.Snow
         {
             public float AirC, WindMs, Shelter, ChillC, HeatC, FeltC;
             public float OpenWindMs; // the wind at this height with no shelter (shown only: SNOW-UI-1)
+            public float WetC;       // ICE-WET-1: colder by wet clothes, deg C (in FeltC; set by the walker's reading only)
         }
         public static Reading At(FeltSettings s, float floorAirC, float openWindMs, float y, float shelter, float heatC)
         {

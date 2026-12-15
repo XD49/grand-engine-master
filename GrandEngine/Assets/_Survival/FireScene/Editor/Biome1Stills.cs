@@ -122,7 +122,7 @@ namespace GE.Survival.FireScene.EditorTools
             var away = -new Vector3(v.PondCentre.x, 0f, v.PondCentre.y).normalized;
             float awayYaw = Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg;
             P.Place(new Vector3(0f, T.Ground.SurfaceHeight(0f, 0f), 0f), awayYaw); P.Move = new Vector2(0f, 1f);
-            yield return Seconds(2.5f); float dry = P.Speed; P.Move = Vector2.zero;
+            yield return Seconds(2.5f); float dry = P.Speed; P.Move = Vector2.zero; float feltDry = P.Env.FeltC, wet0 = P.Wet;
             var mid = new Vector3(v.PondCentre.x, 0f, v.PondCentre.y); mid.y = T.Ground.SurfaceHeight(mid.x, mid.z);
             P.Place(mid, awayYaw + 90f); yield return Seconds(1f);
             T.Camera.ResetView(awayYaw + 90f); P.Move = new Vector2(0f, 1f);
@@ -132,7 +132,18 @@ namespace GE.Survival.FireScene.EditorTools
             Log($"walk speed: floor with its born snow {dry:0.00} m/s, wading at {depth:0.00} m deep {wade:0.00} m/s (bare walk {walkS:0.00}; wade {wade / walkS:0.00} of it)");
             if (Ice) Check("on the ice: no wading", depth < 0.01f);
             else Check("wading is slowed by its depth", depth > 0.2f && wade < walkS * (P.Settings.wadeFactor + 0.1f));
-            P.Place(new Vector3(0f, T.Ground.SurfaceHeight(0f, 0f), 0f), upYaw); if (input) input.enabled = true;
+            // ICE-WET-1: the water wet the body (any walker's rule); it feels colder by it, the HUD says so, it dries slowly out of it
+            var snowRig = Object.FindFirstObjectByType<GE.Survival.Snow.SnowRig>(); float wetIn = P.Wet, wetC = P.Env.WetC; string signs = snowRig ? snowRig.HudSigns : "";
+            P.Place(new Vector3(0f, T.Ground.SurfaceHeight(0f, 0f), 0f), upYaw); yield return Seconds(4f); float wetOut = P.Wet, feltOut = P.Env.FeltC;
+            Log($"wet: dry walk {wet0:0.00}, after the wade {wetIn:0.00} ({wetC:0.0} C colder; HUD signs '{signs.Trim()}'), 4 s out of the water {wetOut:0.00}; felt dry {feltDry:0.0} C, wet out of the water {feltOut:0.0} C");
+            if (Ice) Check("on the ice: not wet", wetIn < 0.01f);
+            else
+            {
+                Check("the wade wets the body and it feels colder", wetIn > 0.5f && wetC > 5f && feltOut < feltDry - 3f);
+                Check("the HUD says wet", signs.Contains("wet"));
+                Check("out of the water it dries, slowly", wetOut < wetIn && wetOut > wetIn - 0.1f);
+            }
+            if (input) input.enabled = true;
         }
     }
 }

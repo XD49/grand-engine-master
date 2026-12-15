@@ -37,6 +37,8 @@ namespace GE.Survival.Core
         public float SnowHere; // loose snow the legs go into (with a firm ground); the packed crust under it is in CrustHere
         public float CrustHere;
         public float WaterHere; // BIOME-1: open water the legs wade through, m
+        // ICE-WET-1: how wet this body is, 0 dry .. 1 soaked (any body: the same rule); the env sources make it feel colder
+        public float Wet;
         // MOVE-LOAD: the air at the body, m/s toward where it blows (the weather sets it each frame, shelter counted; zero = still)
         public Vector2 Wind;
         // ENV-ALL: the world at this body this frame (air, wind, shelter, felt cold, heat, fire hurt), fed by WalkerEnv like every walker
@@ -106,6 +108,13 @@ namespace GE.Survival.Core
             return Mathf.Lerp(1f, deepFactor, Mathf.SmoothStep(0f, 1f, t));
         }
 
+        // ICE-WET-1: water soaks the body up to its depth's share; out of it the body dries, very slowly in the open, faster by heat
+        public static float WetStep(WalkerSettings s, float wet, float waterDepth, float heatC, float dt)
+        {
+            float soak = Mathf.Clamp01(waterDepth / Mathf.Max(0.05f, s.wetFullDepth));
+            if (wet < soak) return Mathf.MoveTowards(wet, soak, s.wetInPerS * dt);
+            return Mathf.Max(soak, wet - (s.dryOpenPerS + s.dryPerHeatC * Mathf.Max(0f, heatC)) * dt);
+        }
         void OnEnable() { WalkerEnv.Join(this); }
         void OnDisable() { WalkerEnv.Leave(this); }
 
@@ -122,6 +131,7 @@ namespace GE.Survival.Core
             SpeedFactor = SnowSlow(SnowHere, s.kneeDepth, s.waistDepth, s.deepSnowFactor);
             WaterHere = Ground is IWaterGround wg ? wg.WaterDepth(p.x, p.z) : 0f;
             if (WaterHere > 0f) SpeedFactor *= SnowSlow(WaterHere, s.wadeFreeDepth, s.wadeDeepDepth, s.wadeFactor);
+            Wet = WetStep(s, Wet, WaterHere, Env.Fed ? Env.HeatC : 0f, Time.deltaTime);
             var m = Vector2.ClampMagnitude(Move, 1f);
             bool sprinting = Sprint && m.y > 0.1f;
             float top = (sprinting ? s.sprintSpeed : s.walkSpeed) * SpeedFactor;

@@ -59,6 +59,12 @@ namespace GE.Survival.Core
         [Tooltip("BIOME-1 wade: open water under this depth does not slow you, m")] public float wadeFreeDepth = 0.15f;
         [Tooltip("At this water depth and deeper you are at the slowest, m")] public float wadeDeepDepth = 0.8f;
         [Tooltip("Speed share wading at that depth")] [Range(0.05f, 1f)] public float wadeFactor = 0.35f;
+        [Header("Wet (ICE-WET-1): any body in water gets wet; wet feels colder; it dries by heat, very slowly in the open")]
+        [Tooltip("Standing in water this deep (or deeper: fallen in) soaks you fully, m; shallower water wets you by its share")] public float wetFullDepth = 1.2f;
+        [Tooltip("How fast water soaks you, wet share per s")] public float wetInPerS = 0.5f;
+        [Tooltip("Fully wet feels this much colder, deg C (a share of it when partly wet)")] public float wetChillC = 15f;
+        [Tooltip("Drying in the open with no heat, wet share per s (0.0015: about 11 min from soaked)")] public float dryOpenPerS = 0.0015f;
+        [Tooltip("Extra drying per deg C of heat at the body (a fire), wet share per s")] public float dryPerHeatC = 0.0015f;
         public float height = 1.8f;
         public float radius = 0.35f;
         public float slopeLimitDeg = 45f;

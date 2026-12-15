@@ -297,7 +297,8 @@ namespace GE.Survival.Snow
             if (Weather == null || bound == null || Host == null || !ReferenceEquals(w.Ground, bound)) return;
             float tall = w.Settings != null && w.Settings.height > 0.1f ? w.Settings.height / 1.8f : 1f;
             var r = ReadingAt(feet, tall);
-            e.Fed = true; e.Wind = WindToward * r.WindMs; e.WindMs = r.WindMs; e.OpenWindMs = r.OpenWindMs; e.Shelter = r.Shelter;
+            if (w.Settings != null && w.Wet > 0f) { r.WetC = w.Wet * w.Settings.wetChillC; r.FeltC -= r.WetC; } // ICE-WET-1
+            e.Fed = true; e.WetC = r.WetC; e.Wind = WindToward * r.WindMs; e.WindMs = r.WindMs; e.OpenWindMs = r.OpenWindMs; e.Shelter = r.Shelter;
             e.AirC = r.AirC; e.ChillC = r.ChillC; e.HeatC = r.HeatC; e.FeltC = r.FeltC;
             if (w == Host.Player) { Now = r; nowFrame = Time.frameCount; }
         }
@@ -454,7 +455,7 @@ namespace GE.Survival.Snow
         // PERF-1 (e): each line is rebuilt only when something it shows has changed (it allocated ~62 KB a frame). The keys are
         // conservative: a number shown rounded to whole units keys on floor(x * 2), which steps at every point where any
         // rounding could flip, so the text is always what the old code would have written this frame.
-        (int, int, bool, int, int, bool, string) bigKey; (int, int) signsKey; (int, bool, int, int, string, float, int, int, string, bool) infoKey;
+        (int, int, bool, int, int, bool, string) bigKey; (int, int, int) signsKey; (int, bool, int, int, string, float, int, int, string, bool) infoKey;
         bool hudBuilt; static int K2(float x) => Mathf.FloorToInt(x * 2f);
         void Hud()
         {
@@ -472,7 +473,7 @@ namespace GE.Survival.Snow
                 string wind = hs.showWind ? "   <size=20>" + SnowHud.Wind(hs, open, here, from) + "</size>" : "";
                 big.text = "feels like " + Deg(shownFelt) + (tr > th ? "  ↑" : tr < -th ? "  ↓" : "") + wind;
             }
-            var sk = (r.ChillC > 1f ? K2(r.ChillC) : int.MinValue, r.HeatC > 0.5f ? K2(r.HeatC) : int.MinValue);
+            var sk = (r.ChillC > 1f ? K2(r.ChillC) : int.MinValue, r.HeatC > 0.5f ? K2(r.HeatC) : int.MinValue, r.WetC >= 0.5f ? K2(r.WetC) : int.MinValue);
             if (!hudBuilt || !sk.Equals(signsKey))
             {
                 signsKey = sk;
@@ -480,6 +481,7 @@ namespace GE.Survival.Snow
                 // ° is only ever a temperature now; the wind's way is said in words, and shelter shows as wind before -> after
                 if (r.ChillC > 1f) s.Append("wind chill −").Append(Mathf.RoundToInt(r.ChillC)).Append("°   ");
                 if (r.HeatC > 0.5f) s.Append("fire +").Append(Mathf.RoundToInt(r.HeatC)).Append("°   ");
+                if (r.WetC >= 0.5f) s.Append("wet −").Append(Mathf.RoundToInt(r.WetC)).Append("°   "); // ICE-WET-1: a plain hint
                 signs.text = s.ToString();
             }
             var pl = Host.Player; float wms = Weather.WindMs;
