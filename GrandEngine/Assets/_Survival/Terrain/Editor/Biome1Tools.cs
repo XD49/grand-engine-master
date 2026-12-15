@@ -57,6 +57,7 @@ namespace GE.Survival.Terrain.EditorTools
             var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath);
             var shape = t != null ? t.shape : new TerrainShape();
             bool fromNet = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-valleyNet") >= 0; shape.valley.fromNet = fromNet; // in memory only
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-widthClasses") >= 0) shape.valley.netWidthFromArea = false; // WIDTH-1's before (in memory only)
             foreach (int seed in new[] { 1, 2, 3, 4 })
             {
                 var g = new TerrainGen(seed, shape);
@@ -86,8 +87,48 @@ namespace GE.Survival.Terrain.EditorTools
                 string mp = TerrainMap.ValleyPath(seed).Replace(".png", fromNet ? "_net.png" : ".png");
                 TerrainMap.Save(g, 2048f, 1024, 0f, mp);
                 TerrainMap.Save(g, 512f, 1024, 0f, mp.Replace(".png", "_near.png"));
-                if (fromNet) Near(g, seed);
+                if (fromNet) { Near(g, seed); Debug.Log($"BIOME seed {seed}: WIDTH {g.Valley.WidthProof}"); WidthPictures(g, seed, mp); }
             }
+        }
+        // WIDTH-1 proof pictures: every net line coloured by its drained area (blue 0.1 km2 .. yellow 1 .. red 10 .. white 100 km2 and
+        // more), drawn at its flat half width to scale (at least a pixel) on the land's grey heights: the whole 5 km net, and the
+        // 1 km round the spawn at 1 m a pixel (the spawn a black cross)
+        static void WidthPictures(TerrainGen g, int seed, string mp)
+        {
+            var v = g.Valley; if (v.ProofP == null) return; var spawn = v.SpawnM;
+            Draw(v, g, Vector2.zero, 5000f, 1250, mp.Replace(".png", "_width_all.png"), spawn);
+            Draw(v, g, spawn - new Vector2(500f, 500f), 1000f, 1000, mp.Replace(".png", "_width_near.png"), spawn);
+        }
+        static Color AreaColour(float a)
+        {
+            float t = Mathf.Clamp01((Mathf.Log10(Mathf.Max(a, 1f)) - 5f) / 3f) * 3f; // 1e5..1e8 m2 -> 0..3
+            var c0 = new Color(0.15f, 0.35f, 1f); var c1 = new Color(1f, 0.9f, 0.1f); var c2 = new Color(0.95f, 0.15f, 0.1f); var c3 = Color.white;
+            return t < 1f ? Color.Lerp(c0, c1, t) : t < 2f ? Color.Lerp(c1, c2, t - 1f) : Color.Lerp(c2, c3, t - 2f);
+        }
+        static void Draw(ValleyMap v, TerrainGen g, Vector2 o, float size, int px, string path, Vector2 spawn)
+        {
+            float mpp = size / px; var cols = new Color32[px * px]; float lo = float.MaxValue, hi = float.MinValue; var hs = new float[px * px];
+            for (int j = 0; j < px; j++) for (int i = 0; i < px; i++) { var m = o + new Vector2((i + 0.5f) * mpp, (j + 0.5f) * mpp) - spawn; float h = g.Height(m.x, m.y); hs[j * px + i] = h; lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); }
+            for (int k = 0; k < hs.Length; k++) { float t = 0.25f + 0.45f * (hs[k] - lo) / Mathf.Max(1f, hi - lo); cols[k] = new Color(t, t, t); }
+            for (int li = 0; li < v.ProofP.Length; li++)
+            {
+                var P = v.ProofP[li]; if (P == null) continue; var H = v.ProofHalf[li]; var A = v.ProofArea[li];
+                for (int q = 0; q < P.Length; q++)
+                {
+                    float r = Mathf.Max(0.5f, H[q] / mpp); var c = (Color32)AreaColour(A[Mathf.Min(q, A.Length - 1)]);
+                    float cx = (P[q].x - o.x) / mpp, cy = (P[q].y - o.y) / mpp; int ri = Mathf.CeilToInt(r);
+                    for (int dj = -ri; dj <= ri; dj++) for (int di = -ri; di <= ri; di++)
+                    {
+                        int x = Mathf.FloorToInt(cx) + di, y = Mathf.FloorToInt(cy) + dj; if (x < 0 || y < 0 || x >= px || y >= px) continue;
+                        float dx = x + 0.5f - cx, dy = y + 0.5f - cy; if (dx * dx + dy * dy <= r * r || (di == 0 && dj == 0)) cols[y * px + x] = c;
+                    }
+                }
+            }
+            int sx = Mathf.FloorToInt((spawn.x - o.x) / mpp), sy = Mathf.FloorToInt((spawn.y - o.y) / mpp);
+            for (int d = -8; d <= 8; d++) foreach (var (x, y) in new[] { (sx + d, sy), (sx, sy + d) }) if (x >= 0 && y >= 0 && x < px && y < px) cols[y * px + x] = new Color32(0, 0, 0, 255);
+            var tex = new Texture2D(px, px, TextureFormat.RGB24, false); tex.SetPixels32(cols); tex.Apply();
+            Directory.CreateDirectory(Path.GetDirectoryName(path)); File.WriteAllBytes(path, tex.EncodeToPNG()); Object.DestroyImmediate(tex);
+            Debug.Log($"BIOME width picture {path}");
         }
         // VALLEY-NET-1 stage B: the 1 km round the spawn at 1 m (heights, water levels) for tools/level/valley_net_near.py
         static void Near(TerrainGen g, int seed)

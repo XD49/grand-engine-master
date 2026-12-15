@@ -109,6 +109,21 @@ namespace GE.Survival.Terrain
             {
                 var A = LA[li]; if (A == null) continue; int cnt = A.Length; int od = lineOrder[li] < 0 ? 9 : lineOrder[li];
                 var kd = new byte[cnt]; var hf = new float[cnt]; var cv = new float[cnt]; var wt = new float[cnt]; var rv = new float[cnt]; var me = new float[cnt];
+                if (S.netWidthFromArea)
+                {
+                    // WIDTH-1: one rule by area, s = sqrt(A / netRiverArea): half = channelFlatM s, channel = channelDepth s, water =
+                    // riverDepth s where the line drains netCreekArea or more (else a dry ravine), meander share s; each never smaller
+                    // downstream (a running max: the area can dip a little where a line is resampled)
+                    float mh = 0f, mc = 0f, mw = 0f, mm = 0f;
+                    for (int q = 0; q < cnt; q++)
+                    {
+                        float a = A[q], s = Mathf.Sqrt(Mathf.Max(0f, a) / Mathf.Max(1f, S.netRiverArea));
+                        byte k = a >= S.netRiverArea ? (byte)0 : a >= S.netCreekArea ? (byte)1 : (byte)2; kd[q] = k;
+                        mh = hf[q] = Mathf.Max(mh, Mathf.Max(0.5f, S.channelFlatM * s)); mc = cv[q] = Mathf.Max(mc, S.channelDepth * s);
+                        mw = wt[q] = Mathf.Max(mw, k == 2 ? 0f : S.riverDepth * s); rv[q] = k == 2 && mw <= 0f ? 1f : 0f; mm = me[q] = Mathf.Max(mm, Mathf.Clamp01(s));
+                    }
+                }
+                else
                 for (int q = 0; q < cnt; q++)
                 {
                     float a = A[q]; byte k = od == 0 && a >= S.netRiverArea ? (byte)0 : od <= 1 && a >= S.netCreekArea ? (byte)1 : (byte)2; kd[q] = k;
@@ -187,8 +202,17 @@ namespace GE.Survival.Terrain
             var jLv = new Dictionary<int, float>();
             void JMin(int j, float v) { if (j < 0) return; jLv[j] = jLv.TryGetValue(j, out float o2) ? Mathf.Min(o2, v) : v; }
             for (int li = 0; li < L; li++) { var lv = LV[li]; if (lv == null) continue; JMin(net.Rivers[li].From, lv[0]); if (cutInto[li] < 0) JMin(net.Rivers[li].To, lv[lv.Length - 1]); }
+            // (WIDTH-1 proof: a cut arm takes the bigger arm's level after that arm is settled, else the bigger arm's own junction
+            // lowering came after and the side arm met it 0.27 m low: the uphill step the proof found; so each arm waits for its bigger arm)
+            var settled = new bool[L]; bool more = true;
+            for (int pass = 0; more && pass <= L; pass++)
+            {
+            more = false;
             for (int li = 0; li < L; li++)
             {
+                if (settled[li]) continue;
+                if (cutInto[li] >= 0 && LV[cutInto[li]] != null && !settled[cutInto[li]]) { more = true; continue; }
+                settled[li] = true;
                 var lv = LV[li]; if (lv == null) continue; int cnt = lv.Length; float len = LL[li]; var ln = net.Rivers[li];
                 float d0 = ln.From >= 0 ? jLv[ln.From] - lv[0] : 0f, d1 = ln.To >= 0 && cutInto[li] < 0 ? jLv[ln.To] - lv[cnt - 1] : 0f;
                 if (cutInto[li] >= 0 && LPm[cutInto[li]] != null)
@@ -200,7 +224,36 @@ namespace GE.Survival.Terrain
                 }
                 for (int q = 0; q < cnt; q++) { float sq = len * q / (cnt - 1); lv[q] += d0 * Smooth(80f, 0f, sq) + d1 * Smooth(len - 80f, len, sq); }
                 for (int q = 1; q < cnt; q++) lv[q] = Mathf.Min(lv[q], lv[q - 1]);
+                if (cutInto[li] >= 0 && LPm[cutInto[li]] != null)
+                {
+                    // WIDTH-1 proof: a side arm whose end lies under the bigger arm where they meet (its own ground was lower there)
+                    // stepped up into it (0.27 m at worst): the bigger arm is lowered to it from there down (lowered only)
+                    var mp = LPm[cutInto[li]]; var ml = LV[cutInto[li]]; var end = LPm[li][cnt - 1]; int bq = 0; float bd3 = float.MaxValue;
+                    for (int q = 0; q < mp.Length; q++) { float d = (mp[q] - end).sqrMagnitude; if (d < bd3) { bd3 = d; bq = q; } }
+                    for (int q = bq; q < ml.Length && ml[q] > lv[cnt - 1]; q++) ml[q] = lv[cnt - 1];
+                }
             }
+            }
+            // ...and what that lowering reaches passes on down: every line out of a junction no higher than the lowest line in, every
+            // bigger arm no higher than a side arm's end below where it meets it; lowered only, so it settles (a few rounds)
+            var bqOf = new int[L];
+            for (int li = 0; li < L; li++)
+            {
+                if (cutInto[li] < 0 || LPm[cutInto[li]] == null || LPm[li] == null) continue; var mp = LPm[cutInto[li]]; var end = LPm[li][LPm[li].Length - 1]; float bd4 = float.MaxValue;
+                for (int q = 0; q < mp.Length; q++) { float d = (mp[q] - end).sqrMagnitude; if (d < bd4) { bd4 = d; bqOf[li] = q; } }
+            }
+            for (int round = 0, changed = 1; changed > 0 && round < 50; round++)
+            {
+                changed = 0; var jIn = new Dictionary<int, float>();
+                for (int li = 0; li < L; li++) { var lv = LV[li]; if (lv == null || cutInto[li] >= 0) continue; int t = net.Rivers[li].To; if (t >= 0) jIn[t] = jIn.TryGetValue(t, out float o3) ? Mathf.Min(o3, lv[lv.Length - 1]) : lv[lv.Length - 1]; }
+                for (int li = 0; li < L; li++)
+                {
+                    var lv = LV[li]; if (lv == null) continue; int f = net.Rivers[li].From;
+                    if (f >= 0 && jIn.TryGetValue(f, out float top)) for (int q = 0; q < lv.Length && lv[q] > top; q++) { lv[q] = top; changed++; }
+                    if (cutInto[li] >= 0 && LV[cutInto[li]] != null) { var ml = LV[cutInto[li]]; float e = lv[lv.Length - 1]; for (int q = bqOf[li]; q < ml.Length && ml[q] > e; q++) { ml[q] = e; changed++; } }
+                }
+            }
+            WidthProofOf(L, LPm, LHalf, LA, LV, cutInto);
 
             // 5. the lines inside the map (a new segment wherever one leaves and comes back), the map round the pond
             o = pc0 - new Vector2(N * Cell * 0.5f, N * Cell * 0.5f);
@@ -612,6 +665,52 @@ namespace GE.Survival.Terrain
             for (int k = kb; k < kb + 25; k++) { float a = HeightM(river[k].x, river[k].y), b = HeightM(river[k + 1].x, river[k + 1].y); steepDeg = Mathf.Max(steepDeg, Mathf.Atan(Mathf.Abs(a - b) / Mathf.Max(0.1f, (river[k + 1] - river[k]).magnitude)) * Mathf.Rad2Deg); }
             return true;
         }
+        // WIDTH-1 proof (director 12-15): every line's points (map metres), half width and drained area for the pictures, and the
+        // count of steps where the width narrows or the level rises downstream: along each line, at each junction (every line in
+        // vs the line out) and where a cut side arm meets its bigger arm. 0 and 0 expected.
+        public Vector2[][] ProofP { get; private set; } public float[][] ProofHalf { get; private set; } public float[][] ProofArea { get; private set; }
+        public string WidthProof { get; private set; } = "";
+        void WidthProofOf(int L, Vector2[][] P, float[][] half, float[][] area, float[][] lv, int[] cutInto)
+        {
+            ProofP = P; ProofHalf = half; ProofArea = area;
+            const float wEps = 1e-3f, lEps = 1e-4f;
+            int steps = 0, narrow = 0, up = 0, junctions = 0, jNarrow = 0, jUp = 0, cuts = 0, cNarrow = 0, cUp = 0; float worstN = 0f, worstU = 0f, maxHalf = 0f, maxArea = 0f;
+            var ins = new Dictionary<int, List<int>>(); var outs = new Dictionary<int, List<int>>();
+            for (int li = 0; li < L; li++)
+            {
+                var h = half[li]; if (h == null || P[li] == null) continue; var v = lv[li];
+                for (int q = 0; q + 1 < h.Length; q++)
+                {
+                    steps++; maxHalf = Mathf.Max(maxHalf, h[q + 1]); maxArea = Mathf.Max(maxArea, area[li][q + 1]);
+                    if (h[q + 1] < h[q] - wEps) { narrow++; worstN = Mathf.Max(worstN, h[q] - h[q + 1]); }
+                    if (v[q + 1] > v[q] + lEps) { up++; worstU = Mathf.Max(worstU, v[q + 1] - v[q]); }
+                }
+                var ln = net.Rivers[li];
+                if (ln.From >= 0) { if (!outs.TryGetValue(ln.From, out var o)) outs[ln.From] = o = new List<int>(); o.Add(li); }
+                if (ln.To >= 0 && cutInto[li] < 0) { if (!ins.TryGetValue(ln.To, out var i2)) ins[ln.To] = i2 = new List<int>(); i2.Add(li); }
+                if (cutInto[li] >= 0 && P[cutInto[li]] != null)
+                {
+                    var mp = P[cutInto[li]]; var end = P[li][h.Length - 1]; int bq = 0; float bd = float.MaxValue;
+                    for (int q = 0; q < mp.Length; q++) { float d = (mp[q] - end).sqrMagnitude; if (d < bd) { bd = d; bq = q; } }
+                    int nq = Mathf.Min(bq + 1, mp.Length - 1); cuts++; // the bigger arm just below where the side arm meets it
+                    if (half[cutInto[li]][nq] < h[h.Length - 1] - wEps) { cNarrow++; worstN = Mathf.Max(worstN, h[h.Length - 1] - half[cutInto[li]][nq]); }
+                    if (lv[cutInto[li]][nq] > v[v.Length - 1] + lEps) { cUp++; worstU = Mathf.Max(worstU, lv[cutInto[li]][nq] - v[v.Length - 1]); }
+                }
+            }
+            foreach (var kv in outs)
+            {
+                if (!ins.TryGetValue(kv.Key, out var inl)) continue;
+                foreach (int ol in kv.Value) foreach (int il in inl)
+                {
+                    junctions++; var hi = half[il]; var vi = lv[il];
+                    if (half[ol][0] < hi[hi.Length - 1] - wEps) { jNarrow++; worstN = Mathf.Max(worstN, hi[hi.Length - 1] - half[ol][0]); }
+                    if (lv[ol][0] > vi[vi.Length - 1] + lEps) { jUp++; worstU = Mathf.Max(worstU, lv[ol][0] - vi[vi.Length - 1]); }
+                }
+            }
+            WidthProof = $"{(S.netWidthFromArea ? "width by area" : "B2 classes")}: {steps} steps along {L} lines: narrowing {narrow}, uphill {up}; {junctions} junction pairs: narrowing {jNarrow}, uphill {jUp}; " +
+                         $"{cuts} side arms into a bigger arm: narrowing {cNarrow}, uphill {cUp}; worst narrowing {worstN:0.000} m, worst rise {worstU:0.0000} m; widest half {maxHalf:0.0} m at most {maxArea / 1e6f:0.0} km2";
+        }
+
         public string NetDescribe()
         {
             if (net == null) return "hand-built valley";

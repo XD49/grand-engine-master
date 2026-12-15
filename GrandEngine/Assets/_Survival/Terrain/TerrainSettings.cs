@@ -73,6 +73,7 @@ namespace GE.Survival.Terrain
         [Tooltip("...the wavelength kept between, m (no run straight for more than about half the top)")] public Vector2 netMeanderWaveM = new Vector2(60f, 200f);
         [Tooltip("...it eases in over this from each end of a line (a junction), m")] public float netMeanderEndsM = 80f;
         [Tooltip("Net lakes: water deeper than this, m")] public float netLakeMinDepth = 0.4f;
+        [Tooltip("WIDTH-1 (director 12-15): a line's half width, channel and water grow with sqrt(drained area) through the river's at netRiverArea, never narrower downstream; river/creek/ravine are labels by area only (off: B2's classes)")] public bool netWidthFromArea = true;
         [Tooltip("B2 (guess): a net line is the river where it is its valley's main line and drains this much, m2")] public float netRiverArea = 8e6f;
         [Tooltip("B2 (guess): ...a creek where it drains this much (main line or one step off it), m2; less = a dry ravine")] public float netCreekArea = 1.5e6f;
         [Tooltip("B2 (guess): a creek's flat half width, m (small to big)")] public Vector2 netCreekHalfM = new Vector2(1f, 2f);
