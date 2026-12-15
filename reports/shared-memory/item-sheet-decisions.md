@@ -26,3 +26,5 @@ Not yet judged: snow hollow around trunks (asked, no answer); lone boulder; amou
 **First build list AGREED 12-16 ("Agree"):** written as reports/design/item-sheet/item_sheet_v02.html (11 things: cobble, edge rock, log jam, reed heads, dead twigs, boughs, dead trees, charred bark, grass tufts, dead machine, lone boulder). Lead's own call, he did not answer: no snow hollow around trunks in the first build. Second coder NOT started yet; needs Coder 4's point call and his go.
 
 **12-16 later:** second coder = YES (start when Coder 4's point call is in); brief written: reports/briefs/ITEMS-1.md. Charcoal: director LIKES snow on burning wood making charcoal, "a smart way to access charcoal early for smart people" -> that is the way charcoal enters; belongs to the fire system, not ITEMS-1; not briefed yet.
+
+**Lone boulder, 12-15 evening:** director: "I love lone boulder" = YES. Late-game idea attached, see [[boulder-giant-idea]]. Still not judged: amounts.
