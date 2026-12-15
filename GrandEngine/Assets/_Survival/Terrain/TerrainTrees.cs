@@ -22,6 +22,38 @@ namespace GE.Survival.Terrain
         public Vector2 standButtCm = new Vector2(24f, 40f), standTopCm = new Vector2(8f, 12f), standH = new Vector2(6f, 9f);
         public int seed = 1;
 
+        // TREES-Q (Lead 12-15): the scatter as a pure, thread-safe read, so the view and the items read the same trees without this
+        // file. Seeded from the land's seed (gen.Seed). One chance per cell; no sub-biome rule today: every kind of land under
+        // maxSlopeDeg, clear of the start, not in open water. Kind is one dead tree for now. The start's snags and stand are not in it.
+        public struct TreeSpot { public Vector2 Pos; public string Kind; public float ButtCm, TopCm, HeightM; }
+        public struct TreeRule
+        {
+            public float CellM, Chance, ClearM, MaxSlopeDeg; public Vector2 ButtCm, TopCm, HeightM;
+            public static TreeRule Default => new TreeRule { CellM = 40f, Chance = 0.35f, ClearM = 60f, MaxSlopeDeg = 30f, ButtCm = new Vector2(24f, 40f), TopCm = new Vector2(8f, 12f), HeightM = new Vector2(6f, 9f) };
+        }
+        TreeRule Rule => new TreeRule { CellM = cellM, Chance = chance, ClearM = clearM, MaxSlopeDeg = maxSlopeDeg, ButtCm = standButtCm, TopCm = standTopCm, HeightM = standH };
+        public static Vector2Int CellOf(float x, float z, float cellM = 40f) => new Vector2Int(Mathf.FloorToInt(x / cellM), Mathf.FloorToInt(z / cellM));
+        public static bool TreeInCell(TerrainGen gen, Vector2Int c, out TreeSpot t) => TreeInCell(gen, c, out t, TreeRule.Default);
+        public static bool TreeInCell(TerrainGen gen, Vector2Int c, out TreeSpot t, TreeRule r)
+        {
+            t = default; var rng = new System.Random(gen.Seed * 7919 + c.x * 73856093 ^ c.y * 19349663);
+            if (rng.NextDouble() > r.Chance) return false;
+            var at = new Vector2((c.x + (float)rng.NextDouble()) * r.CellM, (c.y + (float)rng.NextDouble()) * r.CellM);
+            if (at.magnitude < r.ClearM || gen.SlopeDeg(at.x, at.y) > r.MaxSlopeDeg) return false;
+            if (gen.WaterLevel(at.x, at.y) > gen.Height(at.x, at.y)) return false;
+            float k = (float)rng.NextDouble();
+            t = new TreeSpot { Pos = at, Kind = "dead tree", ButtCm = Mathf.Lerp(r.ButtCm.x, r.ButtCm.y, k), TopCm = Mathf.Lerp(r.TopCm.x, r.TopCm.y, k), HeightM = Mathf.Lerp(r.HeightM.x, r.HeightM.y, (float)rng.NextDouble()) };
+            return true;
+        }
+        // the scatter trees within radius of a world point (nearest first is the caller's sort)
+        public static List<TreeSpot> TreesNear(TerrainGen gen, float x, float z, float radiusM, List<TreeSpot> into = null)
+        {
+            into ??= new List<TreeSpot>(); var r = TreeRule.Default; var lo = CellOf(x - radiusM, z - radiusM, r.CellM); var hi = CellOf(x + radiusM, z + radiusM, r.CellM);
+            for (int cz = lo.y; cz <= hi.y; cz++) for (int cx = lo.x; cx <= hi.x; cx++)
+                if (TreeInCell(gen, new Vector2Int(cx, cz), out var t, r) && (t.Pos - new Vector2(x, z)).sqrMagnitude <= radiusM * radiusM) into.Add(t);
+            return into;
+        }
+
         TerrainOne T; Material bark; readonly Dictionary<Vector2Int, Transform> cells = new Dictionary<Vector2Int, Transform>();
         Transform start; readonly Dictionary<string, Mesh> cones = new Dictionary<string, Mesh>();
         public int Count { get; private set; }
@@ -104,12 +136,7 @@ namespace GE.Survival.Terrain
             {
                 var c = new Vector2Int(cx + dx, cz + dz); if (cells.ContainsKey(c)) continue;
                 var holder = new GameObject($"trees {c.x},{c.y}").transform; holder.SetParent(transform, false); cells[c] = holder; made++;
-                var rng = new System.Random(seed * 7919 + c.x * 73856093 ^ c.y * 19349663);
-                if (rng.NextDouble() > chance) continue;
-                var at = new Vector3((c.x + (float)rng.NextDouble()) * cellM, 0f, (c.y + (float)rng.NextDouble()) * cellM);
-                if (new Vector2(at.x, at.z).magnitude < clearM || T.Gen.SlopeDeg(at.x, at.z) > maxSlopeDeg) continue;
-                float k = (float)rng.NextDouble();
-                Plant(holder, at, Mathf.Lerp(standButtCm.x, standButtCm.y, k), Mathf.Lerp(standTopCm.x, standTopCm.y, k), Mathf.Lerp(standH.x, standH.y, (float)rng.NextDouble()), "dead tree");
+                if (TreeInCell(T.Gen, c, out var t, Rule)) Plant(holder, new Vector3(t.Pos.x, 0f, t.Pos.y), t.ButtCm, t.TopCm, t.HeightM, "dead tree");
             }
         }
     }

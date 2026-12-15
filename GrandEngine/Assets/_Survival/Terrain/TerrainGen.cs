@@ -10,6 +10,22 @@ namespace GE.Survival.Terrain
 
     // one point of the land: its height, its landform and the landforms' blend weights there (they add up to 1). Pointwise data,
     // like the height: the dressing (sub-biomes, materials, landmarks) hangs on it later.
+    // POINT-1 (Lead 12-15, the item sheet's land facts): what an item spawner reads at a world point: one read-only call, any
+    // thread, the hand-built valley and the river net alike
+    public enum PointWater : byte { None, River, Creek, Pond, Lake, Oxbow, Beaver }
+    public enum BendSide : byte { None, Straight, Inside, Outside }
+    public struct PointInfo
+    {
+        public SubBiome Sub; public float Height, SlopeDeg;
+        public float WaterDist;      // signed, m: to the nearest water's edge (negative = in the water, to its edge); +maxWaterM = none that near
+        public float WaterSurface;   // the water's surface height at the nearest water (NaN when none)
+        public PointWater Water;     // the nearest water's kind (None when none)
+        public bool Running;         // a river or creek (else still)
+        public BendSide Bend;        // rivers and creeks: the point on the inside or outside of the line's bend here, or straight
+        public float BendStrength;   // 0-1 from the line's curvature (1 = a radius of BendRefM or tighter)
+        public float StreamSlope;    // rivers and creeks: the bed's fall at the nearest line point, m per m
+        public float WindExposure;   // the wind's share here (1 = the valley floor's open ground; more with height, less sheltered)
+    }
     public struct LandPoint
     {
         public float Height; public Landform Id;
@@ -158,6 +174,14 @@ namespace GE.Survival.Terrain
         }
         float Back(float metresAtSource) => metresAtSource * Scale; // a length out past the floor, back to the land's metres
         public float Height(float x, float z) => Valley != null ? Valley.Height(x, z) : Sample(x, z).Height;
+        // POINT-1: one read: sub-biome, height, slope (1 m steps), the nearest water and its facts, the wind's share. On the old
+        // wedge land (no valley) there is no water and no wind share (1)
+        public PointInfo Info(float x, float z, float maxWaterM = 64f)
+        {
+            var p = new PointInfo { Height = Height(x, z), SlopeDeg = SlopeDeg(x, z), WaterDist = maxWaterM, WaterSurface = float.NaN, WindExposure = 1f };
+            if (Valley == null) { p.Sub = Sample(x, z).Sub; return p; }
+            p.Sub = Valley.Sub(x, z); Valley.WaterNear(x, z, maxWaterM, ref p); Valley.Wind(x, z, out p.WindExposure); return p;
+        }
         public LandPoint Sample(float x, float z) { if (Valley != null) return new LandPoint { Height = Valley.Height(x, z), Sub = Valley.Sub(x, z), Basin = 1f }; Src(ref x, ref z); return SampleAt(x, z); }
         // BIOME-1: open water's level here (GroundData.NoWater when dry): the pond, oxbows and the beaver pond. No snow is born on it.
         public float WaterLevel(float x, float z) => Valley != null ? Valley.WaterLevel(x, z) : GroundData.NoWater;

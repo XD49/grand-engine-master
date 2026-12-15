@@ -594,6 +594,185 @@ namespace GE.Survival.Terrain
         // VALLEY-NET-1: the net's rivers are many lines in one list: no strip from the end of one to the start of the next
         public bool RiverBreak(int k) => lineOf != null && k + 1 < lineOf.Count && lineOf[k] != lineOf[k + 1];
         public bool RiverIce(float x, float z) => DistRiver(x + SpawnM.x, z + SpawnM.y) < S.channelFlatM;
+        // POINT-1: the nearest water. On dry land: the river lines by their own distance (net: the nearest line point less its flat
+        // half, where that line holds water; hand-built: the river less its flat half), the still waters (pond, oxbows, beaver pond,
+        // lakes) by rings round the point (arcs <= 2 m; 1 m apart within 8 m, then 2 m), only where a still water's box is nearer
+        // than the best so far: most land returns at once. In the water: rings out to the first dry point (negative).
+        public const float BendRefM = 30f;  // (guess) a bend this tight or tighter is strength 1; past ~200 m radius it reads straight
+        public void WaterNear(float x, float z, float maxM, ref PointInfo p)
+        {
+            var m = new Vector2(x + SpawnM.x, z + SpawnM.y); Vector2 at = m; int line = -1; p.Water = PointWater.None; p.WaterDist = maxM;
+            if (Wet(m))
+            {
+                p.Water = WaterKindAt(m);
+                int kw = p.Water == PointWater.River || p.Water == PointWater.Creek ? (net != null ? NearestWetLine(m, out _) : NearestRiverIndex(m)) : -1;
+                if (kw >= 0 && river.Length > 1)
+                {
+                    // running water: the nearest bank lies across the stream; march both ways along the line's normal
+                    var tg = net != null ? rTan[kw] : (river[Mathf.Min(kw + 1, river.Length - 1)] - river[Mathf.Max(kw - 1, 0)]).normalized; var nrm = new Vector2(-tg.y, tg.x);
+                    p.WaterDist = -Mathf.Min(Across(m, nrm, maxM), Across(m, -nrm, maxM));
+                }
+                else p.WaterDist = -RingOut(m, StillInside(m), maxM, q => !Wet(q), out _);
+            }
+            else
+            {
+                float best = maxM;
+                if (net != null)
+                {
+                    // the nearest line point that carries water (its own grid: the nearest line may be a dry ravine)
+                    int k = NearestWetLine(m, out float d);
+                    if (k >= 0) { float e = Mathf.Max(0.5f, d - rHalf[k]); if (e < best) { best = e; line = k; at = river[k]; p.Water = rKind[k] == 0 ? PointWater.River : PointWater.Creek; } }
+                }
+                else if (river != null && river.Length > 1)
+                {
+                    int k = NearestRiverIndex(m); float e = Mathf.Max(0.5f, (river[k] - m).magnitude - S.channelFlatM);
+                    if (e < best) { best = e; line = k; at = river[k]; p.Water = PointWater.River; }
+                }
+                float bound = float.MaxValue;
+                foreach (var w in waters)
+                {
+                    var b = w.Box; float dx = Mathf.Max(0f, Mathf.Max(b.xMin - m.x, m.x - b.xMax)), dz = Mathf.Max(0f, Mathf.Max(b.yMin - m.y, m.y - b.yMax));
+                    float bd = Mathf.Sqrt(dx * dx + dz * dz);
+                    // inside the box: the shape's own measure (q = 1 at the full outline) gives a start for the rings
+                    if (bd <= 0f) { Shape(w, m, out float q); bd = Mathf.Max(0f, (q - 1f) * w.QM * EdgeSafe - 2f); }
+                    bound = Mathf.Min(bound, bd);
+                }
+                if (bound < best)
+                {
+                    float r = RingOut(m, Mathf.Max(1f, bound), best, StillWet, out var q);
+                    if (r < best) { best = r; at = q; p.Water = WaterKindAt(q); line = -1; }
+                }
+                p.WaterDist = best; if (p.Water == PointWater.None) return;
+            }
+            p.Running = p.Water == PointWater.River || p.Water == PointWater.Creek;
+            if (p.Running && line < 0) line = net != null ? NearestWetLine(at, out _) : NearestRiverIndex(at);
+            p.WaterSurface = WaterLevelM(at.x, at.y, out _, out _, out _);
+            if (p.Running && line >= 0)
+            {
+                if (p.WaterSurface == GroundData.NoWater) p.WaterSurface = net != null ? LineLevel(line, at) - rCarve[line] + rWet[line] : RiverLevelAt(line);
+                LineBend(line, m, out p.Bend, out p.BendStrength); p.StreamSlope = LineSlope(line);
+            }
+            if (p.WaterSurface == GroundData.NoWater) p.WaterSurface = float.NaN;
+        }
+        // the first radius from start whose ring hits: 1 m steps to 8 m, then 2 m, then halved down to 0.25 m between the last miss and
+        // the hit. When the start ring already hits it steps back in first (a start past the edge costs rings, never a wrong answer).
+        // max when none hits. (Water narrower than a step between two rings can be stepped over: the lines are found by their own grid.)
+        float RingOut(Vector2 m, float start, float max, System.Func<Vector2, bool> hit, out Vector2 q)
+        {
+            float r = Mathf.Max(0.5f, start), lo = 0f; q = m;
+            if (r > 0.5f && Ring(m, r, hit, out q))
+            {
+                lo = r;
+                while (lo > 0.5f) { lo = Mathf.Max(0.5f, lo - (lo <= 8f ? 1f : 2f)); if (!Ring(m, lo, hit, out var qb)) break; r = lo; q = qb; }
+                if (r <= 0.5f) return 0.5f;
+            }
+            else
+            {
+                for (; ; r += r < 8f ? 1f : 2f)
+                {
+                    if (r >= max) { q = m; return max; }
+                    if (Ring(m, r, hit, out q)) break; lo = r;
+                }
+            }
+            for (int s = 0; s < 4 && r - lo > 0.25f; s++) { float mid = 0.5f * (lo + r); if (Ring(m, mid, hit, out var qm)) { r = mid; q = qm; } else lo = mid; }
+            return r;
+        }
+        // from a wet point along dir: how far to the first dry ground (1 m steps, then halved to 0.25 m), max if none
+        float Across(Vector2 m, Vector2 dir, float max)
+        {
+            float lo = 0f, r = 1f;
+            for (; ; r += 1f) { if (r >= max) return max; if (!Wet(m + dir * r)) break; lo = r; }
+            for (int s = 0; s < 2; s++) { float mid = 0.5f * (lo + r); if (!Wet(m + dir * mid)) r = mid; else lo = mid; }
+            return r;
+        }
+        // NET: the line points that carry water, their own nearest grid (lazy, built once on first use; read-only after)
+        int[] nearWet, wetIndex; float[] dWetC; readonly object wetLock = new object();
+        int NearestWetLine(Vector2 m, out float d)
+        {
+            d = 1e9f; if (net == null) return -1;
+            if (nearWet == null) lock (wetLock) if (nearWet == null)
+            {
+                var sites = new List<Vector2>(); var idx = new List<int>();
+                for (int k = 0; k < river.Length; k++) if (rWet[k] > 0.05f && rRav[k] < 0.5f && rSlope[k] < S.netDrySlope) { sites.Add(river[k]); idx.Add(k); }
+                var g = Nearest(sites.ToArray(), out var dc); wetIndex = idx.ToArray(); dWetC = dc; nearWet = g;
+            }
+            int i = Mathf.FloorToInt((m.x - o.x) / Cell), j = Mathf.FloorToInt((m.y - o.y) / Cell);
+            if (i < 0 || j < 0 || i >= N || j >= N) return -1;
+            int s = nearWet[j * N + i]; if (s < 0) return -1;
+            // the grid's site is the nearest to the cell's middle: the exact nearest piece round it (+-4 points, the same line)
+            int k0 = wetIndex[s], kb = k0; d = (river[k0] - m).magnitude;
+            for (int kk = Mathf.Max(0, k0 - 4); kk < Mathf.Min(river.Length - 1, k0 + 4); kk++)
+            {
+                if (RiverBreak(kk)) continue; var a = river[kk]; var ab = river[kk + 1] - a; float tt = Mathf.Clamp01(Vector2.Dot(m - a, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude));
+                float dd = (a + ab * tt - m).magnitude; if (dd < d) { d = dd; kb = tt < 0.5f ? kk : kk + 1; }
+            }
+            return kb;
+        }
+        // the shape's q runs 0 at the middle to 1 at the full outline over QM metres; the ragged outline and the bed keep the real
+        // edge near this share of it (a start for the rings only: RingOut steps back if it starts past the edge)
+        const float EdgeSafe = 0.8f;
+        // inside a still water: a start for the way out (0 if not inside one)
+        float StillInside(Vector2 m)
+        {
+            float best = 0f;
+            foreach (var w in waters) { if (!w.Box.Contains(m)) continue; if (Shape(w, m, out float q) > 0.02f) best = Mathf.Max(best, (1f - q) * w.QM * EdgeSafe - 2f); }
+            return best;
+        }
+        bool Ring(Vector2 m, float r, System.Func<Vector2, bool> hit, out Vector2 q)
+        {
+            int n = Mathf.Max(16, Mathf.CeilToInt(6.283f * r / 2f)); float a0 = Hash01(m) * 6.283f;
+            for (int s = 0; s < n; s++) { float a = a0 + s * 6.283f / n; q = m + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r; if (hit(q)) return true; }
+            q = m; return false;
+        }
+        bool StillWet(Vector2 q)
+        {
+            foreach (var w in waters) if (w.Box.Contains(q) && Shape(w, q, out _) > 0.02f && w.Level > HeightM(q.x, q.y)) return true;
+            return false;
+        }
+        int NearestRiverIndex(Vector2 m) { int bk = 0; float bd = float.MaxValue; for (int k = 0; k < river.Length; k++) { float d = (river[k] - m).sqrMagnitude; if (d < bd) { bd = d; bk = k; } } return bk; }
+        int NearestNetIndex(Vector2 m) { NetNearest(m.x, m.y, out int k, out _); return k; }
+        // the line's turn round point k (+-5 points, the same piece only): signed curvature from the two half tangents; the point's
+        // side of the line against the side the bend's centre is on
+        void LineBend(int k, Vector2 m, out BendSide side, out float strength)
+        {
+            int a = k, b = k;
+            for (int s = 1; s <= 5 && a - 1 >= 0 && !RiverBreak(a - 1); s++) a--;
+            for (int s = 1; s <= 5 && b + 1 < river.Length && !RiverBreak(b); s++) b++;
+            side = BendSide.None; strength = 0f; if (b - a < 2) return;
+            // at a piece's end the window slides inward: the turn is read round its middle point
+            int c = a == k || b == k ? (a + b) / 2 : k;
+            Vector2 ta = river[c] - river[a], tb = river[b] - river[c]; float la = ta.magnitude, lb = tb.magnitude; if (la < 0.1f || lb < 0.1f) return;
+            ta /= la; tb /= lb; float turn = ta.x * tb.y - ta.y * tb.x, ang = Mathf.Asin(Mathf.Clamp(turn, -1f, 1f)), curv = ang / (0.5f * (la + lb));
+            strength = Mathf.Clamp01(Mathf.Abs(curv) * BendRefM);
+            if (strength < 0.15f) { side = BendSide.Straight; return; }
+            var t = river[b] - river[a]; var d = m - river[k]; float pside = t.x * d.y - t.y * d.x;
+            side = pside * turn > 0f ? BendSide.Inside : BendSide.Outside;
+        }
+        float LineSlope(int k)
+        {
+            if (net != null) return Mathf.Max(0f, rSlope[k]);
+            int a = Mathf.Max(0, k - 5), b = Mathf.Min(river.Length - 1, k + 5); if (b <= a) return 0f;
+            return Mathf.Max(0f, (RiverLevelAt(a) - RiverLevelAt(b)) / Mathf.Max(1f, (river[b] - river[a]).magnitude));
+        }
+        static float Hash01(Vector2 m) => Mathf.Repeat(Mathf.Sin(m.x * 12.9898f + m.y * 78.233f) * 43758.547f, 1f);
+        bool Wet(Vector2 m) => WaterLevelM(m.x, m.y, out _, out _, out _) > HeightM(m.x, m.y);
+        float maxChannelHalf = -1f;
+        float MaxChannelHalf()
+        {
+            if (maxChannelHalf >= 0f) return maxChannelHalf;
+            float r = S.channelFlatM; if (rHalf != null) foreach (float h in rHalf) r = Mathf.Max(r, h);
+            maxChannelHalf = r + 6f; return maxChannelHalf;
+        }
+        PointWater WaterKindAt(Vector2 m)
+        {
+            foreach (var w in waters)
+            {
+                if (!w.Box.Contains(m) || Shape(w, m, out _) <= 0.02f) continue;
+                return w.Kind == WaterKind.Pond ? PointWater.Pond : w.Kind == WaterKind.Oxbow ? PointWater.Oxbow : w.Kind == WaterKind.Beaver ? PointWater.Beaver : PointWater.Lake;
+            }
+            if (net != null) { NetNearest(m.x, m.y, out int k, out float dr); if (!WetAt(k, dr)) k = NetNearestWet(m, out _); return k >= 0 && rKind[k] == 0 ? PointWater.River : PointWater.Creek; }
+            return PointWater.River;
+        }
         public float FloorAt(float x, float z) { var m = new Vector2(x + SpawnM.x, z + SpawnM.y); Frame(m, out _, out float fl); return fl; }
         public SubBiome Sub(float x, float z)
         {
