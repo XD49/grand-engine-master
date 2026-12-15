@@ -163,3 +163,4 @@
 - [Mesh budget rules](mesh-budget-rules.md) — 12-15: lowest tris that keep the look, merge parts that move together, bevel = one face only
 - [Pack is a kin corpse](pack-is-a-kin-corpse.md) — 12-15: pack keeps the fire maker's head + torn wires; wearing their kin is why they attack later (story idea)
 - [Leave-camp proposal rejected](leave-camp-proposal-12-15.md) — 12-15 REJECTED as scripted; wants self-driven find + gather, ground items per sub-biome, big wood = workbench first
+- [Simulation Sandbox Survival](simulation-sandbox-survival.md) — 12-15 genre: all systemic, machine ecosystem living in the cold, survive by learning and using machine technology; no scripted drivers
