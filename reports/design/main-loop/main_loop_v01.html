@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Main loop: gather, home, build - proposal v01</title>
+<style>
+:root{--bg:#eceff1;--card:#fff;--ink:#1f2a30;--mute:#5d6b73;--line:#c9d2d7;--snow:#e3e9ec;--fire:#e0702c;--steel:#59656c;--ok:#2f7d4f;--bad:#a8432f;--wood:#8a6a48}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:20px;margin:34px 0 8px}h3{font-size:16px;margin:0 0 6px}
+p{margin:6px 0}.sub{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+ul,ol{margin:6px 0 6px 20px;padding:0}li{margin:3px 0}
+.con{color:var(--bad);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+svg{width:100%;height:auto;display:block;border-radius:8px;background:var(--snow)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:#f3f6f7}
+.note{font-size:14px;color:var(--mute)}
+.hand{background:#e7f1ea}.tool{background:#f6ead9}
+.t{font:13px system-ui,Arial,sans-serif;fill:#1f2a30}.ts{font:11px system-ui,Arial,sans-serif;fill:#5d6b73}.tb{font:700 14px system-ui,Arial,sans-serif;fill:#1f2a30}
+</style></head><body><main>
+
+<h1>The main loop: go out, pick up, come home, build</h1>
+<p class="sub">Lead's proposal v01, 15 Dec 2026. Follows your decision: the Subnautica loop first. Nothing here is built or approved. Item names and numbers are first guesses.</p>
+
+<h2>1. The loop</h2>
+<div class="card">
+<svg viewBox="0 0 900 300" role="img" aria-label="Loop: home, need, go out, pick up, come back, craft and build, go farther">
+<rect width="900" height="300" fill="#e3e9ec"/>
+<g fill="#fff" stroke="#59656c" stroke-width="2">
+<rect x="40" y="110" width="150" height="70" rx="10"/><rect x="250" y="30" width="150" height="70" rx="10"/><rect x="500" y="30" width="150" height="70" rx="10"/><rect x="710" y="110" width="150" height="70" rx="10"/><rect x="500" y="200" width="150" height="70" rx="10"/><rect x="250" y="200" width="150" height="70" rx="10"/>
+</g>
+<rect x="40" y="110" width="150" height="70" rx="10" fill="none" stroke="#e0702c" stroke-width="3"/>
+<text x="115" y="141" text-anchor="middle" class="tb">Home</text><text x="115" y="160" text-anchor="middle" class="ts">fire, bench, things you built</text>
+<text x="325" y="61" text-anchor="middle" class="tb">You are short of X</text><text x="325" y="80" text-anchor="middle" class="ts">the recipe shows what is missing</text>
+<text x="575" y="61" text-anchor="middle" class="tb">Go out</text><text x="575" y="80" text-anchor="middle" class="ts">as far as the cold allows</text>
+<text x="785" y="141" text-anchor="middle" class="tb">Pick up</text><text x="785" y="160" text-anchor="middle" class="ts">what lies on the ground</text>
+<text x="575" y="231" text-anchor="middle" class="tb">Carry it home</text><text x="575" y="250" text-anchor="middle" class="ts">hands, sack, later sledge</text>
+<text x="325" y="231" text-anchor="middle" class="tb">Craft and build</text><text x="325" y="250" text-anchor="middle" class="ts">tool, clothing, base piece</text>
+<g fill="none" stroke="#1f2a30" stroke-width="2" marker-end="url(#a)">
+<path d="M150 108 L250 75"/><path d="M400 65 H498"/><path d="M650 75 L740 108"/><path d="M740 182 L652 225"/><path d="M498 235 H402"/><path d="M250 225 L150 182"/>
+</g>
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9Z" fill="#1f2a30"/></marker></defs>
+<text x="450" y="150" text-anchor="middle" class="tb" fill="#e0702c">each turn of the loop lets you go a little farther</text>
+<text x="450" y="170" text-anchor="middle" class="ts">warmer clothes, more carry, a better tool</text>
+</svg>
+<p>No goal is placed in the world. The pull is always the same: a thing you want to make, and the one material you do not have yet.</p>
+</div>
+
+<h2>2. What you can pick up: by hand first, by tool later</h2>
+<div class="card">
+<table>
+<tr><th style="width:150px">Step</th><th>What you get</th><th style="width:230px">What it needs</th></tr>
+<tr class="hand"><td><b>Bare hands</b></td><td>Sticks, dry bark, loose stones, grass, tinder fungus, charcoal, bones, loose scrap.</td><td>Nothing. This is minute one.</td></tr>
+<tr class="hand"><td><b>Stone edge</b></td><td>Thin trees, strips of bark, cut grass in bundles.</td><td>A sharp stone tied to a stick.</td></tr>
+<tr class="tool"><td><b>Axe</b></td><td>Big wood: the work bench, beams, the sledge.</td><td>A metal head. The first one comes from a dead machine.</td></tr>
+<tr class="tool"><td><b>Pickaxe</b></td><td>Rock, coal, iron ore.</td><td>Made at the bench.</td></tr>
+<tr class="tool"><td><b>Later</b></td><td>Smelting, machine parts, heat technology.</td><td>Learned by taking machines apart.</td></tr>
+</table>
+<p class="note">Green rows need no tool. Orange rows are gated by a tool, which is the progression you described.</p>
+</div>
+
+<h2>3. What lies on the ground, by place</h2>
+<div class="card">
+<table>
+<tr><th style="width:170px">Place</th><th>On the ground</th><th>Living or dead there</th><th style="width:200px">Good for</th></tr>
+<tr><td><b>Burned forest</b><br><span class="note">the start</span></td><td>Charcoal, dry snags, sticks, ash, old scrap.</td><td>Tinder fungus on dead trunks.</td><td>Fire, first tools.</td></tr>
+<tr><td><b>Spruce island</b></td><td>Resin lumps, bark, cones, dead branches.</td><td>Big live trees. Lichen on the bark.</td><td>Glue, big wood, the bench.</td></tr>
+<tr><td><b>Bog and meadow</b></td><td>Dry grass above the snow, reeds, moss, frozen berries.</td><td>Peat under the snow.</td><td>Cord, boot lining, slow fuel.</td></tr>
+<tr><td><b>River and gravel bar</b></td><td>Hard round stones, driftwood, clay.</td><td>Ice. Open water.</td><td>Edges, hammers, pots later.</td></tr>
+<tr><td><b>Valley side, scree</b></td><td>Flat slabs, sharp broken rock.</td><td>Coal and iron seams, pickaxe only.</td><td>Hearth stones, ore later.</td></tr>
+<tr><td><b>Anywhere</b></td><td>Bones, antlers.</td><td>Dead machines: plate, wire, a metal head.</td><td>Needles, hooks, the first axe.</td></tr>
+</table>
+<p class="note">Real-world facts: tinder fungus holds an ember for hours. Dry sedge grass was stuffed in boots as insulation in the far north. Spruce resin with charcoal makes a strong glue. Birch and spruce bark peel in sheets.</p>
+</div>
+
+<h2>4. How the work bench works</h2>
+<div class="card">
+<svg viewBox="0 0 900 260" role="img" aria-label="Work bench sketch: a big log round by the fire, materials lying within five metres">
+<rect width="900" height="260" fill="#e3e9ec"/>
+<circle cx="450" cy="150" r="118" fill="none" stroke="#59656c" stroke-width="1.5" stroke-dasharray="5 6"/>
+<text x="450" y="24" text-anchor="middle" class="ts">about 5 m: anything lying inside counts as material</text>
+<rect x="395" y="125" width="110" height="46" rx="6" fill="#8a6a48"/><rect x="405" y="171" width="14" height="22" fill="#6f5338"/><rect x="481" y="171" width="14" height="22" fill="#6f5338"/>
+<text x="450" y="153" text-anchor="middle" class="tb" fill="#fff">work bench</text>
+<circle cx="560" cy="150" r="9" fill="#e0702c"/><circle cx="560" cy="150" r="20" fill="#e0702c" opacity=".25"/><text x="560" y="186" text-anchor="middle" class="ts">fire: warm hands</text>
+<g fill="#8a6a48"><rect x="330" y="95" width="46" height="8" rx="4"/><rect x="334" y="106" width="46" height="8" rx="4"/><rect x="338" y="84" width="46" height="8" rx="4"/></g><text x="355" y="76" text-anchor="middle" class="ts">sticks</text>
+<g fill="#59656c"><circle cx="360" cy="205" r="7"/><circle cx="374" cy="212" r="6"/><circle cx="350" cy="216" r="5"/></g><text x="362" y="238" text-anchor="middle" class="ts">stones</text>
+<g stroke="#9a8f4a" stroke-width="2"><path d="M500 80 l6 -18"/><path d="M506 80 l2 -20"/><path d="M512 80 l-3 -18"/></g><text x="508" y="96" text-anchor="middle" class="ts">grass</text>
+<rect x="520" y="205" width="24" height="14" fill="#59656c"/><text x="532" y="236" text-anchor="middle" class="ts">scrap</text>
+<g><rect x="660" y="60" width="210" height="150" rx="8" fill="#fff" stroke="#c9d2d7"/>
+<text x="675" y="84" class="tb">At the bench</text>
+<text x="675" y="108" class="t">Stone axe - ready</text>
+<text x="675" y="130" class="t">Cord - ready</text>
+<text x="675" y="152" class="t" fill="#a8432f">Sack - needs 2 more cord</text>
+<text x="675" y="174" class="t" fill="#a8432f">Sledge - needs big wood</text>
+<text x="675" y="196" class="ts">shows only what you have met</text></g>
+<path d="M505 140 L660 120" stroke="#59656c" stroke-width="1.5" stroke-dasharray="3 4"/>
+</svg>
+<ul>
+<li>The bench is one big round of wood, pushed home and set down near the fire.</li>
+<li>You do not load it. Materials lying within about 5 m count.</li>
+<li>It lists only things whose materials you have picked up at least once.</li>
+<li>A missing material is named. That is the reason for the next trip.</li>
+<li>Making takes time, with bare hands, in the cold. So the bench wants a fire and later a roof.</li>
+<li>Before the bench exists, a few things are made by hand on the ground: a stone edge and cord.</li>
+</ul>
+</div>
+
+<h2>5. What you build with: two materials</h2>
+<div class="grid">
+<div class="card"><h3>Snow: free and already in the game</h3><ul>
+<li>You can dig and pile it today.</li>
+<li>Walls and banks stop wind. That is real, and it is building from minute one.</li>
+<li>It melts near fire and drifts over in wind.</li>
+</ul></div>
+<div class="card"><h3>Wood pieces: made at the bench</h3><ul>
+<li>A small set: post, beam, wall panel, roof panel, floor, door.</li>
+<li>You place a piece as a ghost. It snaps to the piece next to it.</li>
+<li>It costs the wood lying near you.</li>
+<li>Later sets: stone, then metal learned from machines.</li>
+</ul></div>
+<div class="card"><h3>Why build at all</h3><ul>
+<li>Walls and a roof hold the fire's heat and block wind.</li>
+<li>A warm, dry room lets you work at the bench at night.</li>
+<li>Storage keeps finds from being snowed under.</li>
+<li>So a better base is a real answer to the cold, not decoration.</li>
+</ul></div>
+</div>
+
+<h2>6. What lets you go farther</h2>
+<div class="card">
+<table>
+<tr><th style="width:190px">You make</th><th>From</th><th>What changes</th></tr>
+<tr><td>Grass-lined boots, bark wraps</td><td>Bog grass, bark, cord</td><td>The cold bar drains slower. Your ring grows.</td></tr>
+<tr><td>Sack</td><td>Cord, bark or hide</td><td>You bring home more per trip.</td></tr>
+<tr><td>Sledge</td><td>Big wood, cord</td><td>Logs and stone come home in one haul.</td></tr>
+<tr><td>Outpost fire and snow wall</td><td>Wood you carried, snow</td><td>A second warm place, built by you where you choose.</td></tr>
+<tr><td>Axe, then pickaxe</td><td>Machine metal, wood, cord</td><td>New materials open: big wood, rock, coal, iron.</td></tr>
+</table>
+<p class="note">The outpost fire is the same idea as my "way-fire", but the player decides if and where. Nothing is placed for him.</p>
+</div>
+
+<h2>7. Cons and open points</h2>
+<div class="card">
+<ul>
+<li><span class="con">Finding things under snow.</span> Small items vanish in white. We need one clear rule: a bump in the snow, a dark tip showing, or digging where plants stand.</li>
+<li><span class="con">The 70 m ring.</span> With no carried fire, minute one happens inside 70 m. That ring must hold every hand-pickable material, or the first ring must be milder.</li>
+<li><span class="con">The first metal.</span> The axe needs metal, and I take it from a dead machine. That is a placed object. I think it is fair if dead machines are common and scattered by a rule, but it is your call.</li>
+<li><span class="con">How many items.</span> I list about twenty. I would start the build with eight and add by need.</li>
+<li><span class="con">Bag.</span> The 10-slot bag was for the old design. Carry rules need a fresh decision.</li>
+<li><span class="con">Art cost.</span> Every ground item needs a model that reads on snow.</li>
+</ul>
+</div>
+
+<h2>8. What I need from you</h2>
+<div class="card">
+<ol>
+<li>Is this the loop as you mean it?</li>
+<li>Bench by nearby materials, no loading: yes or no?</li>
+<li>Snow plus snapping wood pieces as the building system: yes or no?</li>
+<li>Is the first metal from a dead machine acceptable?</li>
+</ol>
+</div>
+
+</main></body></html>
