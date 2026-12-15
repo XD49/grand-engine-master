@@ -639,6 +639,12 @@ namespace GE.Survival.Terrain
                         float e = MarchTo(m, Foot(m, k), Mathf.Max(0f, d - WetReach(k) - 1f), out var q);
                         if (e < best) { best = e; line = k; at = q; p.Water = rKind[k] == 0 ? PointWater.River : PointWater.Creek; }
                     }
+                    // SHORE-2: in a junction's disc the rounded water may lie off the way to the line's foot: rings out on Wet
+                    if (InJunction(m))
+                    {
+                        float r = RingOut(m, 0.5f, best + 1f, Wet, out var qj);
+                        if (r < best) { int kj = NearestWetLine(qj, out _); if (kj >= 0) { best = r; line = kj; at = qj; p.Water = rKind[kj] == 0 ? PointWater.River : PointWater.Creek; } }
+                    }
                 }
                 else if (river != null && river.Length > 1)
                 {
@@ -903,6 +909,28 @@ namespace GE.Survival.Terrain
             return $"k {k} line {lineOf[k]} slope {rSlope[k]:0.000} rapid {rRapid[k]} fall {rFall[k]} narrow {rNarrow[k]:0.00} half {rHalf[k]:0.0} wet {rWet[k]:0.00} carve {rCarve[k]:0.00} rLevel {rLevel[k]:0.00} line lvl {LineLevel(k, m) - rCarve[k] + rWet[k]:0.00} ground {hg:0.00} water {(wl == GroundData.NoWater ? "none" : wl.ToString("0.00"))}";
         }
         public float RiverSlopeAt(int k) => net != null ? rSlope[k] : 0f;
+        public bool RiverOpenAt(int k) => net == null || OpenPoint(k); // SHORE-3 tools: the line point's own open/frozen (no seam jitter)
+        public float RiverWetReachAt(int k) => net != null ? WetReach(k) : RiverHalfWidthAt(k); // SHORE-2: the river surface's band
+        // SHORE-2 (junction map, tools): at a world point, the nearest line, whether it carries water there, and the water and ground
+        public void JunctionDebug(Vector2 world, out int line, out bool wet, out float dr, out float reach, out float level, out float ground)
+        {
+            var m = world + SpawnM; line = -1; wet = false; reach = 0f; level = GroundData.NoWater; ground = HeightM(m.x, m.y); dr = 1e9f;
+            if (net == null) return; NetNearest(m.x, m.y, out int k, out dr); if (k < 0) return;
+            line = lineOf[k]; wet = WetAt(k, dr); reach = WetReach(k); level = WaterLevelM(m.x, m.y, out _, out _, out _);
+        }
+        // SHORE-2: the line ends that join another line (its point nearest the end within 25 m), world metres
+        public System.Collections.Generic.List<(Vector2 At, int EndK, int IntoK)> Junctions()
+        {
+            var r = new System.Collections.Generic.List<(Vector2, int, int)>(); if (net == null) return r;
+            for (int k = 0; k < river.Length; k++)
+            {
+                bool first = k == 0 || lineOf[k - 1] != lineOf[k], last = k == river.Length - 1 || lineOf[k + 1] != lineOf[k]; if (!first && !last) continue;
+                int bi = -1; float bd = 25f;
+                for (int q = 0; q < river.Length; q++) { if (lineOf[q] == lineOf[k]) continue; float d = (river[q] - river[k]).magnitude; if (d < bd) { bd = d; bi = q; } }
+                if (bi >= 0) r.Add((river[k] - SpawnM, k, bi));
+            }
+            return r;
+        }
         public string Describe()
         {
             int[] c = new int[8]; foreach (var b in subC) c[b]++;

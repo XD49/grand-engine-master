@@ -45,6 +45,9 @@ namespace GE.Survival.Terrain.EditorTools
         // then the fog out to 500 m (its farthest step); the frame times and what they went on, by the profiler's own markers
         // RAPIDS-1: stills of the nearest rapid to the spawn (-walkSeed N is the seed itself here): one at eye height on the bank, one top-down
         static bool rapidOnly; public static void RunRapidStillsAndQuit() { rapidOnly = true; RunAndQuit(); }
+        // SHORE-2/3 (the river surface is new): walk across a frozen reach and along an open bank (no fall-through, reach the far
+        // side), the ice seam from eye height and top, a junction where ice meets open water; -walkSeed N is the seed
+        static bool shoreOnly; public static void RunShoreWalkAndQuit() { shoreOnly = true; rapidOnly = true; RunAndQuit(); }
         static bool profileOnly; public static void RunProfileAndQuit() { profileOnly = true; RunAndQuit(); }
         public static void RunAndQuit()
         {
@@ -68,7 +71,7 @@ namespace GE.Survival.Terrain.EditorTools
                 if (sd <= first + 2) seedNote += $"seed {sd}: {n}; ";
                 if (sd == 40) { t.seed = 1; seedNote += "none of seeds 1-40 has a way 3 km out the walk rules can climb (under 20 deg, no 3 m piece over 26 deg, no ledge point over 28 deg); seed 1"; }
             }
-            jobs.Clear(); jobs.Push(rapidOnly ? RapidStills() : profileOnly ? ProfileWalk() : viewOnly ? ViewGate() : gapOnly ? GapGate() : trackOnly ? TrackGate() : Gate()); t0 = EditorApplication.timeSinceStartup;
+            jobs.Clear(); jobs.Push(shoreOnly ? ShoreWalk() : rapidOnly ? RapidStills() : profileOnly ? ProfileWalk() : viewOnly ? ViewGate() : gapOnly ? GapGate() : trackOnly ? TrackGate() : Gate()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -588,10 +591,14 @@ namespace GE.Survival.Terrain.EditorTools
             yield return Frames(30);
             var g = T.Gen; var v = g.Valley; if (v == null) { Log("RAPID no valley"); fails++; yield break; }
             int best = -1; float bd = 1e9f;
-            for (int k = 0; k < v.RiverPoints; k++) if (v.RiverRapidAt(k)) { float d = v.RiverWorld(k).magnitude; if (d < bd) { bd = d; best = k; } }
+            // SHORE-2: -junction aims at the junction nearest the spawn instead (its end point); -shoreBefore draws it as before
+            bool junc = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-junction") >= 0;
+            string tag = (junc ? "junction" : "rapid") + (ValleyMap.ShoreBefore ? "_before" : "");
+            if (junc) { foreach (var j in v.Junctions()) { float d = j.At.magnitude; if (d < bd) { bd = d; best = j.EndK; } } }
+            else for (int k = 0; k < v.RiverPoints; k++) if (v.RiverRapidAt(k)) { float d = v.RiverWorld(k).magnitude; if (d < bd) { bd = d; best = k; } }
             if (best < 0) { Log("RAPID none on this seed"); yield break; }
             // the steepest point of that stretch (its middle, not the end nearest the spawn)
-            { int a0 = best, b0 = best; while (a0 > 0 && v.RiverRapidAt(a0 - 1) && !v.RiverBreak(a0 - 1)) a0--; while (b0 + 1 < v.RiverPoints && v.RiverRapidAt(b0 + 1) && !v.RiverBreak(b0)) b0++;
+            if (!junc) { int a0 = best, b0 = best; while (a0 > 0 && v.RiverRapidAt(a0 - 1) && !v.RiverBreak(a0 - 1)) a0--; while (b0 + 1 < v.RiverPoints && v.RiverRapidAt(b0 + 1) && !v.RiverBreak(b0)) b0++;
               for (int q = a0; q <= b0; q++) if (v.RiverSlopeAt(q) > v.RiverSlopeAt(best)) best = q; }
             int k1 = Mathf.Min(best + 1, v.RiverPoints - 1), k0 = k1 - 1;
             // the valley land is not scaled by the width step (Height and Info read the valley's own metres)
@@ -606,12 +613,86 @@ namespace GE.Survival.Terrain.EditorTools
             float giveR = Time.realtimeSinceStartup + 60f; yield return Frames(5); while (!T.Ready && Time.realtimeSinceStartup < giveR) yield return null;
             yield return Seconds(4f);
             T.Camera.Yaw = yaw; T.Camera.Pitch = 12f; yield return Seconds(1.5f);
-            TrackStill($"rapid_seed{T.Gen.Seed}_eye");
+            TrackStill($"{tag}_seed{T.Gen.Seed}_eye");
             var cam = T.Camera.Cam; var tr = cam.transform; var p0 = tr.position; var r0 = tr.rotation; bool fog0 = RenderSettings.fog;
             var cl = Local(new Vector3(c.x, g.Height(c.x, c.y), c.y)); tr.SetPositionAndRotation(cl + Vector3.up * 60f, Quaternion.Euler(90f, yaw, 0f)); RenderSettings.fog = false;
-            TrackStill($"rapid_seed{T.Gen.Seed}_top");
+            TrackStill($"{tag}_seed{T.Gen.Seed}_top");
             RenderSettings.fog = fog0; tr.SetPositionAndRotation(p0, r0);
             Log($"RAPID stills written: {Stills}");
+        }
+        static IEnumerator ShoreWalk()
+        {
+            float give = Time.realtimeSinceStartup + 120f;
+            while (Time.realtimeSinceStartup < give && (!(T = Object.FindAnyObjectByType<TerrainOne>()) || !T.Ready || !(M = Object.FindAnyObjectByType<MoveRig>()) || !M.Ready)) yield return null;
+            if (!T || !T.Ready) { Log("STUCK the scene did not get ready"); fails++; yield break; }
+            yield return Frames(30);
+            var g = T.Gen; var v = g.Valley; int sd = T.Gen.Seed;
+            Check($"SHORE seed {sd}: river surface has no hole beside the bank (wet nodes not drawn {WaterSurfaces.LastRiverHoles})", WaterSurfaces.LastRiverHoles == 0);
+            Check($"SHORE seed {sd}: no sheet edge over dry ground (vertices {WaterSurfaces.LastRiverFloating})", WaterSurfaces.LastRiverFloating == 0);
+            // the nearest straight-ish wet point (not a rapid, not by a junction) that is frozen to walk on / open
+            int Find(bool frozen)
+            {
+                int best = -1; float bd = 1e9f; var js = v.Junctions();
+                for (int k = 3; k < v.RiverPoints - 3; k++)
+                {
+                    if (!v.RiverWetAt(k) || v.RiverRapidAt(k) || v.RiverBreak(k) || v.RiverBreak(k - 1) || v.RiverOpenAt(k) == frozen) continue;
+                    bool even = true; for (int q = k - 3; q <= k + 3; q++) if (v.RiverOpenAt(q) == frozen || v.RiverBreak(q)) even = false; if (!even) continue;
+                    var w = v.RiverWorld(k); bool nearJ = false; foreach (var j in js) if ((j.At - w).magnitude < 50f) nearJ = true; if (nearJ) continue;
+                    v.WaterLevel(w.x, w.y, out float ice, out _); if (frozen != (ice >= GE.Survival.Core.GroundData.MinWalkIce)) continue;
+                    float d = w.magnitude; if (d < bd && d > 30f) { bd = d; best = k; }
+                }
+                return best;
+            }
+            foreach (bool frozen in new[] { true, false })
+            {
+                int k = Find(frozen); string what = frozen ? "across a frozen reach" : "along an open bank";
+                if (k < 0) { Log($"SHORE seed {sd}: no {(frozen ? "frozen" : "open")} reach found to walk"); continue; }
+                Vector2 c = v.RiverWorld(k), tg = (v.RiverWorld(k + 1) - v.RiverWorld(k - 1)).normalized, nrm = new Vector2(-tg.y, tg.x); float reach = v.RiverWetReachAt(k);
+                Vector2 a, b;
+                if (frozen) { a = c + nrm * (reach + 5f); b = c - nrm * (reach + 5f); }
+                else { float off = reach + 2.5f; a = c + nrm * off - tg * 20f; b = c + nrm * off + tg * 20f; for (int q = 0; q < 12 && (g.Info(a.x, a.y).WaterDist < 1f || g.Info(b.x, b.y).WaterDist < 1f); q++) { off += 1f; a = c + nrm * off - tg * 20f; b = c + nrm * off + tg * 20f; } }
+                float yaw = Mathf.Atan2(b.x - a.x, b.y - a.y) * Mathf.Rad2Deg;
+                T.Player.Teleport(Local(new Vector3(a.x, g.Height(a.x, a.y) + 1.2f, a.y)), yaw);
+                float giveR = Time.realtimeSinceStartup + 60f; yield return Frames(5); while (!T.Ready && Time.realtimeSinceStartup < giveR) yield return null;
+                yield return Seconds(3f);
+                float worstUnder = 0f; int falls = 0;
+                System.Action<Vector3> each = w3 => { var lp = T.Player.transform.position; float under = T.Ground.GroundHeight(lp.x, lp.z) - lp.y; if (under > worstUnder) worstUnder = under; if (under > 0.5f) falls++; };
+                var goal = new Vector3(b.x, g.Height(b.x, b.y), b.y);
+                yield return WalkTo(goal, 2f, 40f, each);
+                float left = Flat(goal - World(T.Player.transform.position)).magnitude;
+                Check($"SHORE seed {sd}: walk {what} at ({c.x:0},{c.y:0}): reached ({left:0.0} m left), feet under the drawn ground at most {worstUnder:0.00} m, frames over 0.5 m under {falls}", left < 3f && falls == 0);
+                if (!frozen)
+                {
+                    T.Camera.Yaw = yaw + 90f * Mathf.Sign(Vector2.Dot(c - b, new Vector2(Mathf.Cos(yaw * Mathf.Deg2Rad), -Mathf.Sin(yaw * Mathf.Deg2Rad))) + 1e-3f); T.Camera.Pitch = 25f; yield return Seconds(1.5f);
+                    TrackStill($"bank_seed{sd}_eye");
+                }
+            }
+            // the ice seam: a line point where open meets frozen, nearest the spawn; and a junction whose arms differ
+            {
+                int s = -1; float bd = 1e9f;
+                for (int k = 1; k < v.RiverPoints - 1; k++) if (v.RiverWetAt(k) && v.RiverWetAt(k + 1) && !v.RiverBreak(k) && v.RiverOpenAt(k) != v.RiverOpenAt(k + 1)) { float d = v.RiverWorld(k).magnitude; if (d < bd && d > 30f) { bd = d; s = k; } }
+                if (s >= 0) yield return Shot(s, $"iceseam_seed{sd}", bd);
+                int jk = -1; bd = 1e9f;
+                foreach (var j in v.Junctions()) if (v.RiverOpenAt(j.EndK) != v.RiverOpenAt(j.IntoK)) { float d = j.At.magnitude; if (d < bd) { bd = d; jk = j.EndK; } }
+                if (jk >= 0) yield return Shot(jk, $"junction_ice_seed{sd}", bd); else Log($"SHORE seed {sd}: no junction where ice meets open water");
+            }
+            Log($"SHORE stills written: {Stills}");
+            IEnumerator Shot(int k, string name, float bd)
+            {
+                int k1 = Mathf.Min(k + 1, v.RiverPoints - 1), k0 = k1 - 1;
+                Vector2 c = v.RiverWorld(k), tg = (v.RiverWorld(k1) - v.RiverWorld(k0)).normalized, nrm = new Vector2(-tg.y, tg.x);
+                float side = v.RiverHalfWidthAt(k) + 3f; Vector2 st = c + nrm * side;
+                for (int q = 0; q < 40 && g.Info(st.x, st.y).WaterDist < 2.5f; q++) { side += 1f; st = c + nrm * side; }
+                float yaw = Mathf.Atan2(-nrm.x, -nrm.y) * Mathf.Rad2Deg;
+                T.Player.Teleport(Local(new Vector3(st.x, g.Height(st.x, st.y) + 1.2f, st.y)), yaw);
+                float giveS = Time.realtimeSinceStartup + 60f; yield return Frames(5); while (!T.Ready && Time.realtimeSinceStartup < giveS) yield return null;
+                yield return Seconds(4f); T.Camera.Yaw = yaw; T.Camera.Pitch = 15f; yield return Seconds(1.5f);
+                TrackStill(name + "_eye");
+                var cam = T.Camera.Cam; var tr = cam.transform; var p0 = tr.position; var r0 = tr.rotation; bool fog0 = RenderSettings.fog;
+                tr.SetPositionAndRotation(Local(new Vector3(c.x, g.Height(c.x, c.y), c.y)) + Vector3.up * 60f, Quaternion.Euler(90f, yaw, 0f)); RenderSettings.fog = false;
+                TrackStill(name + "_top"); RenderSettings.fog = fog0; tr.SetPositionAndRotation(p0, r0);
+                Log($"SHORE {name} at ({c.x:0},{c.y:0}), {bd:0} m from the spawn");
+            }
         }
         static void TrackStill(string name)
         {

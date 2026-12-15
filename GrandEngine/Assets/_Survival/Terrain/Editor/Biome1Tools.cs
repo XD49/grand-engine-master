@@ -303,6 +303,58 @@ namespace GE.Survival.Terrain.EditorTools
             catch (System.Exception e) { Debug.LogException(e); code = 1; }
             EditorApplication.Exit(code);
         }
+        // SHORE-2: a top map round a junction: water blue (tinted by its line), dry within 10 m past the reach grey, the edges where
+        // the nearest line switches black, line points red. Seed 1 is centred on the director's still (its nearest rapid's steepest
+        // point); every seed also on its junction nearest the spawn. reports/playtest/biome1/junction_seed{s}_{still,near}.png
+        public static void JunctionMapAndQuit()
+        {
+            int code = 0;
+            try
+            {
+                var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath); var shape = t.shape; shape.valley.fromNet = true;
+                foreach (int sd in new[] { 1, 2, 3, 4 })
+                {
+                    var v = new TerrainGen(sd, shape).Valley; var js = v.Junctions(); Vector2 near = Vector2.zero; float nd = 1e9f;
+                    foreach (var j in js) if (j.At.magnitude < nd) { nd = j.At.magnitude; near = j.At; }
+                    Debug.Log($"BIOME JUNC seed {sd}: {js.Count} line ends join another line; within 500 m {js.FindAll(j => j.At.magnitude < 500f).Count}; nearest at ({near.x:0},{near.y:0}) {nd:0} m");
+                    JunctionMap(v, near, $"junction_seed{sd}_near");
+                    if (sd == 1)
+                    {
+                        int best = -1; float bd = 1e9f;
+                        for (int k = 0; k < v.RiverPoints; k++) if (v.RiverRapidAt(k)) { float d = v.RiverWorld(k).magnitude; if (d < bd) { bd = d; best = k; } }
+                        int a0 = best, b0 = best; while (a0 > 0 && v.RiverRapidAt(a0 - 1) && !v.RiverBreak(a0 - 1)) a0--; while (b0 + 1 < v.RiverPoints && v.RiverRapidAt(b0 + 1) && !v.RiverBreak(b0)) b0++;
+                        for (int q = a0; q <= b0; q++) if (v.RiverSlopeAt(q) > v.RiverSlopeAt(best)) best = q;
+                        JunctionMap(v, v.RiverWorld(best), "junction_seed1_still");
+                    }
+                }
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; }
+            EditorApplication.Exit(code);
+        }
+        static void JunctionMap(ValleyMap v, Vector2 c, string name)
+        {
+            const int W = 320; const float px = 0.5f; var tex = new Texture2D(W, W, TextureFormat.RGB24, false); var lines = new int[W * W];
+            int wetN = 0, wedgeN = 0;
+            for (int y = 0; y < W; y++) for (int x = 0; x < W; x++)
+            {
+                var w = c + new Vector2((x - W / 2) * px, (y - W / 2) * px);
+                v.JunctionDebug(w, out int line, out bool wet, out float dr, out float reach, out float lvl, out float gr); lines[y * W + x] = line;
+                bool water = lvl > gr + 0.01f; Color col;
+                if (water) { wetN++; float hue = (line * 0.137f) % 1f; col = Color.Lerp(new Color(0.15f, 0.3f, 0.45f), Color.HSVToRGB(hue, 0.6f, 0.8f), 0.35f); }
+                else if (line >= 0 && dr < reach + 10f) { wedgeN++; col = new Color(0.62f, 0.6f, 0.56f); }
+                else col = new Color(0.93f, 0.93f, 0.95f);
+                tex.SetPixel(x, y, col);
+            }
+            for (int y = 1; y < W; y++) for (int x = 1; x < W; x++) { int l = lines[y * W + x]; if (l != lines[y * W + x - 1] || l != lines[(y - 1) * W + x]) tex.SetPixel(x, y, Color.black); }
+            for (int k = 0; k < v.RiverPoints; k++)
+            {
+                var p = (v.RiverWorld(k) - c) / px + new Vector2(W / 2, W / 2); int x = Mathf.RoundToInt(p.x), y = Mathf.RoundToInt(p.y);
+                if (x >= 1 && y >= 1 && x < W - 1 && y < W - 1) for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) tex.SetPixel(x + dx, y + dy, v.RiverRapidAt(k) ? new Color(1f, 0.5f, 0f) : Color.red);
+            }
+            tex.Apply(); Directory.CreateDirectory("../reports/playtest/biome1");
+            File.WriteAllBytes($"../reports/playtest/biome1/{name}.png", tex.EncodeToPNG()); Object.DestroyImmediate(tex);
+            Debug.Log($"BIOME JMAP {name}: centre ({c.x:0},{c.y:0}), 160 m square: water {wetN * px * px:0} m2, dry within 10 m past the reach {wedgeN * px * px:0} m2");
+        }
         // SPRUCE-ISL: the LD map of seeds 1-2 with the spruce as today (off) and as islands (on), and per map: the islands (4-joined
         // spruce cells) within the 1 km round the spawn, how many and how big, and the sub-biome shares there
         public static void IslandsAndQuit()
