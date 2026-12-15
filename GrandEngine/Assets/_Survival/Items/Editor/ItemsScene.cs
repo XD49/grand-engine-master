@@ -23,7 +23,7 @@ namespace GE.Survival.Items.EditorTools
         static string Out => Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/playtest/2026-12-15_items1/step3"));
         static IEnumerator run; static readonly Stack<IEnumerator> stack = new Stack<IEnumerator>();
         static int errors, fails; static readonly List<string> lines = new List<string>(); static bool running; static double t0;
-        static int seed = 1; static bool valley; static string Tag => (valley ? "valley" : "net") + "_seed" + seed;
+        static int seed = 1; static bool valley, keep; static string Tag => (valley ? "valley" : "net") + "_seed" + seed + (keep ? "_keep" : "");
         static readonly List<(string file, string what)> shots = new List<(string, string)>();
 
         static void Log(string s) { lines.Add(s); Debug.Log("ITEMS scene " + s); }
@@ -35,10 +35,11 @@ namespace GE.Survival.Items.EditorTools
             if (EditorApplication.isPlaying) { Debug.LogError("ITEMS scene: stop Play first"); return; }
             errors = 0; fails = 0; lines.Clear(); shots.Clear(); running = true;
             var args = System.Environment.GetCommandLineArgs(); for (int k = 0; k < args.Length - 1; k++) if (args[k] == "-itemsSeed") int.TryParse(args[k + 1], out seed);
-            valley = System.Array.IndexOf(args, "-itemsValley") >= 0;
+            valley = System.Array.IndexOf(args, "-itemsValley") >= 0; keep = System.Array.IndexOf(args, "-itemsKeep") >= 0;
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(ScenePath);
             var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath); t.newSeedEachPlay = false; t.seed = seed; t.shape.valley.fromNet = !valley; // in memory only
+            if (keep) t.streamWindow = true; // step 5's proof: the ground is the window that follows the player (in memory only)
             run = null; stack.Clear(); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
@@ -94,6 +95,7 @@ namespace GE.Survival.Items.EditorTools
             Counts(table);
             Mass(table);
             yield return PickUp(table);
+            if (keep) { yield return Keep(); yield break; }
             yield return Stills(placer, table);
         }
 
@@ -180,6 +182,46 @@ namespace GE.Survival.Items.EditorTools
                 Log($"pick-up {id}: aim cost {cost:0.0}, took {took}, pack now: {R.Pack}");
                 Check($"pick-up {id}: into \"{into}\" (+{Mathf.Max(1, table.Row(id).count)}), gone from the world, kept as taken", took && R.Pack.Count(into) == before + Mathf.Max(1, table.Row(id).count) && !best && R.Taken.Contains(key));
             }
+        }
+
+        // ---- step 5: picked up stays picked up (leave the window and come back; a save and a load) ----
+        static float GroundY(Vector3 l) => T.Ground != null && T.Ground.Contains(l.x, l.z) ? T.Ground.SurfaceHeight(l.x, l.z) : T.Gen.Height(l.x, l.z);
+        static IEnumerator WalkTo(Vector3 goal)
+        {
+            var me = T.Player.transform.position; var d = goal - me; d.y = 0f; float m = d.magnitude, yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            for (float done = 0f; done < m;)
+            {
+                done = Mathf.Min(m, done + 25f); var at = me + d.normalized * done; at.y = GroundY(at) + 0.05f;
+                T.Player.Teleport(at, yaw); yield return null;
+            }
+        }
+        static int StillMade(HashSet<string> keys) { int n = 0; foreach (var th in R.GetComponentsInChildren<ItemThing>()) if (th && keys.Contains(th.Key)) n++; return n; }
+        static IEnumerator Keep()
+        {
+            if (!T.Windowed) { Check("step 5: the ground is a window", false); yield break; }
+            var keys = new HashSet<string>(R.Taken); var home = T.Player.transform.position;
+            float win = T.Window.Page * T.Window.Pages * T.Ground.Cell;
+            Log($"step 5: {keys.Count} things taken ({string.Join(", ", keys)}); the window is {win:0} m, items made within {R.radiusM:0} m");
+            Check("step 5: three things taken before leaving", keys.Count >= 3);
+            // leave: far enough that the window and the items' cells both leave the spot
+            int out0 = R.KeptOut; float away = win + R.radiusM + 200f;
+            yield return WalkTo(home + new Vector3(away, 0f, 0f)); yield return Settle(R, 120f);
+            Log($"step 5: walked {away:0} m away; things written into leaving pages {R.KeptOut - out0}; made near the spot now {StillMade(keys)}");
+            Check("step 5: the taken things went with their pages when the window left", R.KeptOut - out0 >= keys.Count);
+            yield return WalkTo(home); yield return Settle(R, 120f);
+            int near = 0; foreach (var th in R.GetComponentsInChildren<ItemThing>()) if (th && (th.transform.position - home).sqrMagnitude < 60f * 60f) near++;
+            Log($"step 5: back at the spot: {near} things made within 60 m, taken ones made again {StillMade(keys)}");
+            Check("step 5: back again, the taken things stay gone (and the rest are made again)", StillMade(keys) == 0 && near > 0);
+            // save, then a load: the load empties the rig's memory, the loaded pages give it back
+            var ms = new MemoryStream(); int pages = T.WriteWindow(new BinaryWriter(ms)); ms.Position = 0;
+            int in0 = R.KeptIn, reloads = R.Reloads;
+            bool loaded = T.ReadWindow(new BinaryReader(ms), out string why);
+            Log($"step 5: saved {pages} pages ({ms.Length / 1024} KB), loaded: {loaded} {why}; things read back from pages {R.KeptIn - in0}, Taken now {R.Taken.Count}");
+            yield return Settle(R, 120f);
+            bool allBack = true; foreach (var k in keys) allBack &= R.Taken.Contains(k);
+            Check("step 5: the load emptied the rig's memory and its pages gave every taken thing back", loaded && R.Reloads == reloads + 1 && allBack && R.KeptIn - in0 >= keys.Count);
+            near = 0; foreach (var th in R.GetComponentsInChildren<ItemThing>()) if (th && (th.transform.position - home).sqrMagnitude < 60f * 60f) near++;
+            Check($"step 5: after the load the taken things stay gone ({near} others made within 60 m)", StillMade(keys) == 0 && near > 0);
         }
 
         // ---- stills ----

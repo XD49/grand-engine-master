@@ -85,7 +85,7 @@ namespace GE.Survival.Items
                 var w = it.Tree + d * outM; tr.localPosition = local + new Vector3(w.x - it.At.x, 0f, w.y - it.At.z);
                 tr.localRotation = Quaternion.LookRotation(new Vector3(d.x, 0f, d.y));
             }
-            var th = go.AddComponent<ItemThing>(); th.Key = it.Key; th.Id = row.id; th.Row = it.Row;
+            var th = go.AddComponent<ItemThing>(); th.Key = it.Key; th.Id = row.id; th.Row = it.Row; th.Cx = it.Cx; th.Cz = it.Cz; th.K = it.K; th.Member = it.Member; th.At = new Vector2(it.At.x, it.At.z);
             var s = row.size; var mat = Grey(row.grey); float f = Frac(it.Yaw * 7.31f); // a second number from the yaw (no new draws: keys stay)
             bool small = s.y < 0.2f && s.x < 0.6f;
             switch (row.shape)

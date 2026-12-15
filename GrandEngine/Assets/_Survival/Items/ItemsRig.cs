@@ -12,6 +12,7 @@ namespace GE.Survival.Items
     public sealed class ItemThing : MonoBehaviour
     {
         public string Key, Id; public int Row; public float MassKg;
+        public int Cx, Cz, K, Member; public Vector2 At; // step 5: what a taken thing is kept by (its key's parts, where it was placed)
         // a later mob (or a hit) wakes a rock: kinematic until then
         public void Disturb() { var rb = GetComponent<Rigidbody>(); if (rb) rb.isKinematic = false; }
     }
@@ -23,7 +24,7 @@ namespace GE.Survival.Items
     //   ground window's two page threads already call Height and WaterLevel beside the main thread; the placer's and the stand-in's
     //   caches are touched by this worker only). The cells round the player are asked nearest first; the main thread only makes the
     //   grey shapes, one cell at a time, within budgetMs a frame (a big cell goes on next frame).
-    public sealed class ItemsRig : MonoBehaviour
+    public sealed partial class ItemsRig : MonoBehaviour
     {
         public static bool Off;
         [Tooltip("Things are made in the 64 m cells within this of the player, m (dropped past it plus a cell)")] public float radiusM = 192f;
@@ -86,6 +87,7 @@ namespace GE.Survival.Items
         void Awake() { Table = Resources.Load<ItemTable>("ItemTable"); if (!Table) Table = ItemTable.CreateDefault(); }
         void OnDestroy()
         {
+            Unhook(this); UnhookKeep();
             if (CellsBuilt > 0) Debug.Log($"ITEMS rig: {CellsBuilt} cells made, worker slowest cell {WorkerMsMax:0.0} ms, point calls {CallsAll} ({(float)CallsAll / CellsBuilt:0.0} a cell made, most in one cell {CallsMax}), main thread most in a frame {MaxFrameNote}, busy frames {BusyFrames} (over 1 ms {FramesOver1Ms}), slowest single step {StepMaxNote}, steps a GC ran in {StepsWithGc} (slowest {StepGcMsMax:0.00} ms)");
             lock (gate) { stop = true; Monitor.PulseAll(gate); }
             ClearAll();
@@ -140,6 +142,7 @@ namespace GE.Survival.Items
                 if (worker == null) { worker = new Thread(Work) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal, Name = "ITEMS-1 placer" }; worker.Start(); }
             }
             if (gen.Valley == null) return;
+            HookKeep(); if (dropTaken) DropTaken();
             float t0 = Time.realtimeSinceStartup; int gcFrame0 = System.GC.CollectionCount(0); float stepsMs = 0f, holderMs = 0f;
             var p = T.WorldPos(T.Player.transform.position); var p2 = new Vector2(p.x, p.z); float cm = Table.cellM;
             int r = Mathf.CeilToInt(radiusM / cm), cx = Mathf.FloorToInt(p.x / cm), cz = Mathf.FloorToInt(p.z / cm);
@@ -210,16 +213,20 @@ namespace GE.Survival.Items
         }
     
         // ---------------- step 4: pick-up (the F tap, through FireRig's hook: the thing looked at wins) ----------------
-        void OnEnable() { FireScene.FireRig.ItemsCost = AimedCost; FireScene.FireRig.ItemsTake = TakeAimed; }
-        void OnDisable()
+        void OnEnable() => Hook(this);
+        void OnDisable() { Unhook(this); UnhookKeep(); }
+        // Lead 12-16: FireRig's static hooks never call a dead rig. OnDisable (also run on destroy and on a scene unload) takes them
+        // off; and a rig destroyed without it answers "nothing" (AimedCost MaxValue, TakeAimed false).
+        public static void Hook(ItemsRig r) { FireScene.FireRig.ItemsCost = r.AimedCost; FireScene.FireRig.ItemsTake = r.TakeAimed; }
+        public static void Unhook(ItemsRig r)
         {
-            if (FireScene.FireRig.ItemsCost == (System.Func<Vector2, Vector2, Vector2, float>)AimedCost) FireScene.FireRig.ItemsCost = null;
-            if (FireScene.FireRig.ItemsTake == (System.Func<bool>)TakeAimed) FireScene.FireRig.ItemsTake = null;
+            if (FireScene.FireRig.ItemsCost != null && ReferenceEquals(FireScene.FireRig.ItemsCost.Target, r)) FireScene.FireRig.ItemsCost = null;
+            if (FireScene.FireRig.ItemsTake != null && ReferenceEquals(FireScene.FireRig.ItemsTake.Target, r)) FireScene.FireRig.ItemsTake = null;
         }
         // the aim cost (FireRig's rule: degrees off the flat aim from the eye + metres from the body) of the best thing to pick up
         // within reach; MaxValue: none. All in Unity world xz.
-        public float AimedCost(Vector2 aim, Vector2 eye, Vector2 body) { looked = Pickable(aim, eye, body, out float c); return c; }
-        public bool TakeAimed() { var t = looked; looked = null; return t && Take(t); }
+        public float AimedCost(Vector2 aim, Vector2 eye, Vector2 body) { if (!this) return float.MaxValue; looked = Pickable(aim, eye, body, out float c); return c; }
+        public bool TakeAimed() { if (!this) return false; var t = looked; looked = null; return t && Take(t); }
 
         public ItemThing Pickable(Vector2 aim, Vector2 eye, Vector2 body, out float cost)
         {
@@ -245,7 +252,7 @@ namespace GE.Survival.Items
         {
             if (!t || t.Row < 0 || t.Row >= Table.rows.Count) return false;
             var row = Table.rows[t.Row]; if (!Pack.Add(row)) return false;
-            Taken.Add(t.Key); TakenCount++; Things--; Destroy(t.gameObject);
+            Remember(t); TakenCount++; Things--; Destroy(t.gameObject);
             Debug.Log($"ITEMS took {row.thing} -> {ItemsPack.Into(row)} (pack: {Pack})");
             return true;
         }

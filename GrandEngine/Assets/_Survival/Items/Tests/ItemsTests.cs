@@ -232,5 +232,53 @@ namespace GE.Survival.Items.Tests
                 finally { Object.DestroyImmediate(a); Object.DestroyImmediate(b); }
             }
         }
+    
+        [Test]
+        public void TheFTapHooksNeverCallADeadRig()
+        {
+            var go = new GameObject("rig"); var r = go.AddComponent<ItemsRig>();
+            try
+            {
+                ItemsRig.Hook(r); Assert.IsNotNull(GE.Survival.FireScene.FireRig.ItemsCost);
+                Object.DestroyImmediate(go); // destroyed without its OnDisable (the worst case)
+                Assert.AreEqual(float.MaxValue, GE.Survival.FireScene.FireRig.ItemsCost(Vector2.up, Vector2.zero, Vector2.zero), "a dead rig finds nothing");
+                Assert.IsFalse(GE.Survival.FireScene.FireRig.ItemsTake(), "a dead rig takes nothing");
+                Assert.IsFalse(GE.Survival.FireScene.FireRig.TapTakesItem(GE.Survival.FireScene.FireRig.ItemsCost(Vector2.up, Vector2.zero, Vector2.zero), 9f, 9f), "so the tap goes on as with no hook");
+                ItemsRig.Unhook(r); // what OnDisable does on destroy and on a scene unload
+                Assert.IsNull(GE.Survival.FireScene.FireRig.ItemsCost); Assert.IsNull(GE.Survival.FireScene.FireRig.ItemsTake);
+                var other = new GameObject("other").AddComponent<ItemsRig>(); ItemsRig.Hook(other); ItemsRig.Unhook(r);
+                Assert.IsNotNull(GE.Survival.FireScene.FireRig.ItemsCost, "unhooking an old rig leaves a newer rig's hook"); ItemsRig.Unhook(other); Object.DestroyImmediate(other.gameObject);
+                Assert.IsNull(GE.Survival.FireScene.FireRig.ItemsCost);
+            }
+            finally { if (go) Object.DestroyImmediate(go); GE.Survival.FireScene.FireRig.ItemsCost = null; GE.Survival.FireScene.FireRig.ItemsTake = null; }
+        }
+
+        // ---------------- step 5 ----------------
+        [Test]
+        public void TakenThingsGoIntoTheirPageAndComeBackThroughASave()
+        {
+            var t = ItemTable.CreateDefault(); var hashes = new HashSet<int>();
+            foreach (var r in t.rows) { int h = ItemsRig.IdHash(r.id); Assert.Less(h, 1 << 24, r.id); Assert.IsTrue(hashes.Add(h), "two ids share a hash: " + r.id); Assert.AreEqual(h, (int)(float)h, "exact in a float"); }
+            var things = new List<ItemsRig.TakenThing>
+            {
+                new ItemsRig.TakenThing { Cx = -3, Cz = 7, IdHash = ItemsRig.IdHash("cobble"), K = 12, Member = 0, X = -170.25f, Z = 460.5f },
+                new ItemsRig.TakenThing { Cx = -3, Cz = 7, IdHash = ItemsRig.IdHash("reeds"), K = 4, Member = 9, X = -150f, Z = 470f },
+                new ItemsRig.TakenThing { Cx = 5, Cz = 5, IdHash = ItemsRig.IdHash("twigs"), K = 1, Member = 2, X = 330f, Z = 330f }, // another page
+            };
+            var page = new Rect(-200f, 448f, 64f, 64f);
+            var a = ItemsRig.Encode(things, page); Assert.IsNotNull(a); Assert.AreEqual(2 * 7, a.Length, "only the things on the page");
+            Assert.IsNull(ItemsRig.Encode(things, new Rect(0f, 0f, 10f, 10f)), "a page with none gets nothing");
+            // through the save's own page format
+            var p = new GE.Survival.Core.GroundData.Page { W = 1, H = 1, Loose = new float[1], Packed = new float[1], GroundEdits = new Dictionary<int, GE.Survival.Core.CellEdit>(), Extra = new Dictionary<string, float[]> { [ItemsRig.PageKey] = a } };
+            var ms = new System.IO.MemoryStream(); p.Write(new System.IO.BinaryWriter(ms)); ms.Position = 0;
+            var back = ItemsRig.Decode(GE.Survival.Core.GroundData.Page.Read(new System.IO.BinaryReader(ms)).Extra[ItemsRig.PageKey]);
+            Assert.AreEqual(2, back.Count);
+            for (int k = 0; k < 2; k++)
+            {
+                Assert.AreEqual(things[k].Cx, back[k].Cx); Assert.AreEqual(things[k].Cz, back[k].Cz); Assert.AreEqual(things[k].IdHash, back[k].IdHash);
+                Assert.AreEqual(things[k].K, back[k].K); Assert.AreEqual(things[k].Member, back[k].Member); Assert.AreEqual(things[k].X, back[k].X); Assert.AreEqual(things[k].Z, back[k].Z);
+            }
+            Assert.AreEqual(new PlacedItem { Cx = -3, Cz = 7, Id = "cobble", K = 12, Member = 0 }.Key, ItemsRig.KeyOf(-3, 7, "cobble", 12, 0), "the key read back is the placer's key");
+        }
     }
 }
