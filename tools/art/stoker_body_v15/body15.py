@@ -200,6 +200,16 @@ b = bmesh.new(); box(b, (0, 0, h0 - 0.05), (0.4, 0.4, 0.1), STEEL); addcut(HD, b
 note(HD, "neck: the two stacked discs removed; the helmet's flat bottom now sits on the collar top (swivel face on face), trimmed 1.3 mm so it no longer sinks into the collar")
 
 # ================================================================ ARMS
+# v15e: finger + thumb pivots moved (rest location in hand space; the poses only key rotation, so they carry over)
+PIVOTS = {}
+for s in "LR":
+    Ha = OB["hand_" + s]; fa, fb, th = OB["finger_a1_" + s], OB["finger_b1_" + s], OB["thumb1_" + s]
+    assert all(o.parent == Ha for o in (fa, fb, th))
+    yc = (fa.location.y + fb.location.y) / 2; tx = 1 if th.location.x > 0 else -1
+    for o, new in ((fa, (0.0, fa.location.y - yc, fa.location.z)), (fb, (0.0, fb.location.y - yc, fb.location.z)), (th, (tx * 0.0205, th.location.y - yc, th.location.z))):
+        PIVOTS[o.name] = {"old": [round(v, 4) for v in o.location], "new": [round(v, 4) for v in new]}
+        o.location = new
+bpy.context.view_layer.update()
 for s in "LR":
     sx = 1 if s == "L" else -1
     U, Fo, Ha = OB["upper_arm_" + s], OB["forearm_" + s], OB["hand_" + s]
@@ -249,15 +259,12 @@ for s in "LR":
     HX, HY = (mx.x - mn.x - 0.004) / 2, (mx.y - mn.y - 0.004) / 2               # v15d: palm centred on the wrist axis (v15 sat on the old mesh's box centre, 15 mm to one side)
     pc = Vector((0.0, 0.0, (0.006 + ztop) / 2))
     box(b, pc, (2 * HX, 2 * HY, ztop - 0.006 + 0.0005), STEEL, bev=0.003, bseg=1)
-    TP = FK["thumb1_"][0]; tx = 1 if TP.x > 0 else -1                        # thumb mount: short block from the palm side out under the thumb pivot
-    x0, x1 = tx * (HX - 0.003), TP.x + tx * 0.0045
-    box(b, ((x0 + x1) / 2, TP.y, ztop - 0.009), (abs(x1 - x0), 0.016, 0.018), STEEL)
     FT = 0.0045                                                             # tab thickness (hand lug and finger tab), lap joint
     for fn, (P, a) in FK.items():
         lap(b, P, a, -1, FT, 0.0060, Vector((0, 0, -1)), P.z - ztop + 0.001)
         cyl(b, P - a * (FT + 0.0005), a, 0.0028, 0.0014, 6, IRON)           # pin head outside the lug
     note(Ha, "rebuilt: swivel disc under the wrist collar (same radius, so the seam reads as a turning joint), clean palm block, a lug + pin head for each finger and the thumb")
-    note(Ha, "v15d: palm block centred on the wrist axis (it hung 15 mm to the thumb side and 6 mm back); a short mount under the thumb pivot carries the thumb"); note(Ha, "removed: the washer that sat inside the forearm, the ball, the second box pushed through the palm, the loose knuckle pins")
+    note(Ha, "v15d: palm block centred on the wrist axis (it hung 15 mm to the thumb side and 6 mm back)"); note(Ha, "v15e: finger pivots centred on the palm, thumb pivot moved inside the palm footprint (rig change, see PIVOTS in the build json); the thumb carrier block is gone"); note(Ha, "removed: the washer that sat inside the forearm, the ball, the second box pushed through the palm, the loose knuckle pins")
     # ---- fingers: lap joints (tab beside tab on the pin)
     for f1, f2 in (("finger_a1_", "finger_a2_"), ("finger_b1_", "finger_b2_"), ("thumb1_", "thumb2_")):
         O1, O2 = OB[f1 + s], OB[f2 + s]; P2 = piv(O2, O1); a1 = Vector((0, 1, 0))
@@ -346,6 +353,6 @@ for n, bm in NEW.items():
 sc.frame_set(1); upd()
 for o in [o for o in OB if o.name.startswith("_")]: bpy.data.objects.remove(o)
 tot = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in OB if o.type == "MESH")
-json.dump({"parts": REP, "notes": NOTES, "total_tris": tot}, open(os.path.join(OD, "build15.json"), "w"), indent=1)
+json.dump({"parts": REP, "notes": NOTES, "total_tris": tot, "pivots": PIVOTS}, open(os.path.join(OD, "build15.json"), "w"), indent=1)
 print("TOTAL", tot)
 bpy.ops.wm.save_as_mainfile(filepath=OUTB, compress=True); print("SAVED", OUTB)
