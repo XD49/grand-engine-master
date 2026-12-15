@@ -168,6 +168,47 @@ namespace GE.Survival.Terrain.EditorTools
         }
         // HANG-1 proof, counts only (light: no pictures): water-edge cells (1 m) whose level stands over 0.3 m above the dry land
         // beside them, and the wet ground, within 500 m of the spawn. -hangOld: before the cut; -widthClasses: the old width.
+        // STEEP-1 count (read-only): the dry stretches on the net lines per seed, why each is dry, how long, how far it drops, whether it
+        // cuts a wet line in two (and between which kinds), and the steep ones split rapids / falls. -batchmode -executeMethod ...StretchesAndQuit
+        public static void StretchesAndQuit()
+        {
+            int code = 0;
+            try
+            {
+                var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath); var shape = t.shape; shape.valley.fromNet = true;
+                foreach (int seed in new[] { 1, 2, 3, 4 })
+                {
+                    var g = new TerrainGen(seed, shape); var v = g.Valley; int n = v.RiverPoints; const float Near = 500f;
+                    int[] cnt = new int[4]; float[] len = new float[4]; int cuts = 0, cutRC = 0, rapids = 0, falls = 0; float nearRapid = 1e9f, nearFall = 1e9f;
+                    var lines = new System.Text.StringBuilder(); var lens = new System.Collections.Generic.List<string>();
+                    int k = 0;
+                    while (k < n)
+                    {
+                        int why = v.RiverDryWhy(k); if (why == 0) { k++; continue; }
+                        int a = k; float L = 0f, maxS = 0f, dNear = 1e9f; bool mixed = false;
+                        while (k < n && v.RiverDryWhy(k) != 0) { if (v.RiverDryWhy(k) != why) mixed = true; maxS = Mathf.Max(maxS, v.RiverSlopeAt(k)); dNear = Mathf.Min(dNear, v.RiverWorld(k).magnitude); if (v.RiverBreak(k)) { k++; break; } if (k + 1 < n) L += (v.RiverWorld(k + 1) - v.RiverWorld(k)).magnitude; k++; }
+                        int b = k - 1; if (dNear > Near) continue;
+                        cnt[why]++; len[why] += L;
+                        bool wetBefore = a > 0 && !v.RiverBreak(a - 1) && v.RiverDryWhy(a - 1) == 0, wetAfter = k < n && !v.RiverBreak(b) && v.RiverDryWhy(k) == 0;
+                        float drop = v.RiverLevelAt(a) - v.RiverLevelAt(b);
+                        if (wetBefore && wetAfter) { cuts++; if (v.RiverKindAt(a - 1) != v.RiverKindAt(k)) cutRC++; }
+                        if (why == 3)
+                        {
+                            // a fall: 3 m or more down over 10 m of line somewhere in the stretch; else rapids
+                            bool fall = false;
+                            for (int p = a; p <= b && !fall; p++) { float s = 0f; int q = p; while (q < b && s < 10f) { s += (v.RiverWorld(q + 1) - v.RiverWorld(q)).magnitude; q++; } if (v.RiverLevelAt(p) - v.RiverLevelAt(q) >= 3f) fall = true; }
+                            if (fall) { falls++; nearFall = Mathf.Min(nearFall, dNear); } else { rapids++; nearRapid = Mathf.Min(nearRapid, dNear); }
+                            lens.Add($"{(fall ? "FALL" : "rapid")} {L:0} m drop {drop:0.0} m max slope {maxS:0.00} kind {v.RiverKindAt(a)}{(wetBefore && wetAfter ? " CUTS" : "")} {dNear:0} m from spawn{(mixed ? " (mixed)" : "")}");
+                        }
+                    }
+                    Debug.Log($"BIOME seed {seed}: STEEP within {Near} m: dry stretches no-water {cnt[1]} ({len[1]:0} m), ravine {cnt[2]} ({len[2]:0} m), too steep {cnt[3]} ({len[3]:0} m); {cuts} cut a wet line in two, {cutRC} of them between river and creek; steep ones: {rapids} rapids (nearest {nearRapid:0} m), {falls} falls (nearest {nearFall:0} m)");
+                    foreach (var s in lens) Debug.Log($"BIOME seed {seed}: STEEP {s}");
+                }
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; }
+            EditorApplication.Exit(code);
+        }
+
         public static void HangAndQuit()
         {
             int code = 0;

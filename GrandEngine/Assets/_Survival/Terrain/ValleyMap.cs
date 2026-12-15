@@ -882,6 +882,9 @@ namespace GE.Survival.Terrain
         // B2: the strip's half width at river point k, and whether water shows there (creeks narrower; ravines and steep beds dry)
         public float RiverHalfWidthAt(int k) => net != null ? rHalf[k] + Mathf.Min(4f, rHalf[k]) : RiverHalfWidth;
         public bool RiverWetAt(int k) => net == null || (rWet[k] > 0.05f && rRav[k] < 0.5f && rSlope[k] < S.netDrySlope);
+        // why a net line point is dry (editor counts): 0 wet, 1 no water on it, 2 a ravine, 3 too steep (netDrySlope)
+        public int RiverDryWhy(int k) => net == null ? 0 : rWet[k] <= 0.05f ? 1 : rRav[k] >= 0.5f ? 2 : rSlope[k] >= S.netDrySlope ? 3 : 0;
+        public float RiverSlopeAt(int k) => net != null ? rSlope[k] : 0f;
         public string Describe()
         {
             int[] c = new int[8]; foreach (var b in subC) c[b]++;
