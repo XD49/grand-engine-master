@@ -16,4 +16,9 @@ Sheet shape accepted 12-16 ("right shape"): each item = sub-biome + land fact, r
 
 **Kindling is its own ingredient, 12-16 (director):** fire starter is a separate class from wood; reed heads, small dead twigs, tinder fungus etc. are all 'the same kind of thing'. Wood itself = Lead's stick / log / trunk (he built on it, not objected). Lead proposed: ONE pack item 'kindling' with a different source per sub-biome; resin as a better grade later. **AGREED 12-16 ("agree, let's go with that first"):** on the ground it looks like its source (twigs, reed head, fungus, charred bark, grass tuft); picked up it becomes one counted pack item 'kindling'; at the fire spot it shows as one bundle. Sticks/logs/trunks stay physical held objects. Willow shoots removed; dead twigs = kindling; sticks come from breaking branches.
 
-Not yet judged: wet flats, spruce island, burned stand, open floor; the tool chain as a whole; amounts (his balance call). Related: [[main-loop-subnautica-first]], [[leave-camp-proposal-12-15]], [[proximity-crafting-and-camp]].
+**Burned stand + open floor, 12-16:**
+- Charcoal: YES in the game, but it affects progression a lot, "we need to think very carefully". It is an upgrade on wood and arrives when we want to burn iron. How to introduce it = OPEN (his). NOT in the first build as a free pickup. Lead's idea offered (not agreed): a fire smothered under snow leaves charcoal, so the player finds it through the shovel-snow-on-fire rule.
+- Dead machines lie where their heat ran out (cold open places, far from shelter and fire), not at random: "totally agree".
+- Thin wood and spruce boughs can be processed by hand, very slowly; a blade makes it fast. Burned thin trees can be punched/broken into sticks by hand.
+
+Not yet judged: snow hollow around trunks (asked, no answer); lone boulder; amounts (his balance call). Related: [[main-loop-subnautica-first]], [[leave-camp-proposal-12-15]], [[proximity-crafting-and-camp]].
