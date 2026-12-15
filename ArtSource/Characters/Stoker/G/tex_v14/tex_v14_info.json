@@ -1,0 +1,32 @@
+{
+ "steps_mean_linear_albedo": {
+  "A": 0.1308,
+  "B": 0.0997,
+  "C": 0.0815
+ },
+ "anchors": {
+  "door": [
+   0.0,
+   -0.10400000214576721,
+   0.7039999961853027
+  ]
+ },
+ "parts": [
+  "torso",
+  "chest",
+  "grille_door"
+ ],
+ "texels_per_m_at_1024": {
+  "torso": 659.9,
+  "chest": 653.1,
+  "grille_door": 552.2
+ },
+ "photo": "ambientCG Metal063 (CC0), 1K JPG, box-mapped at 1.6/m in the bake",
+ "mask_cover": {
+  "soot": 0.1397,
+  "ash": 0.0169,
+  "wear": 0.1629,
+  "rust": 0.0089,
+  "oil": 0.0877
+ }
+}
