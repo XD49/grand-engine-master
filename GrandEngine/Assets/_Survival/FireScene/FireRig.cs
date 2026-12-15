@@ -700,6 +700,10 @@ namespace GE.Survival.FireScene
         // FOREST-1 Lead: a loose piece and a trunk end within TapTieDeg of each other: the loose piece wins
         public static bool TapTakesEnd(int inHands, float endCost, float pieceCost) => inHands == 0 && endCost < pieceCost - TapTieDeg;
         public const float TapTieDeg = 10f;
+        // ITEMS-1 step 4 (Lead 12-16): the ground items share the F tap. ItemsCost(flat aim, eye, body) is the aim cost of the item looked at
+        // (MaxValue: none), ItemsTake takes it into the pack. Null (no items in the scene) = the tap as before. The looked-at thing wins.
+        public static System.Func<Vector2, Vector2, Vector2, float> ItemsCost; public static System.Func<bool> ItemsTake;
+        public static bool TapTakesItem(float itemCost, float endCost, float pieceCost) => itemCost < float.MaxValue && itemCost < endCost && itemCost < pieceCost;
         static Vector2 Xz(Vector3 p) => new Vector2(p.x, p.z);
         // the piece F tap would take: within reach, looked at most (a round only into empty hands)
         // FIRE-PLAY-1: a spread-made side fire in reach offers its heaviest piece the hands can take (lit, charred or unlit) as a
@@ -927,6 +931,8 @@ namespace GE.Survival.FireScene
             var tr = Trunk();
             if (tr && tr.Has && tr.T.Held) { tr.TapEnd(0f); return; }
             float endCost = EndCost(tr); Pickable(out float pieceCost); // TRUNK6: the one looked at wins, not the nearer
+            float itemCost = ItemsCost != null && one.Valley.Camera ? ItemsCost(Xz(one.Valley.Camera.transform.forward), Xz(one.Valley.Camera.transform.position), PlayerXZ) : float.MaxValue; // ITEMS-1 step 4
+            if (TapTakesItem(itemCost, endCost, pieceCost) && ItemsTake()) return;
             if (TapTakesEnd(Hands.Count, endCost, pieceCost)) { tr.TapEnd(EndReachM(tr)); return; }
             PickUp();
         }
