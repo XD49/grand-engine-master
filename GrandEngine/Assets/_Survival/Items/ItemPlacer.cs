@@ -154,7 +154,6 @@ namespace GE.Survival.Items
         {
             var L = Land; float x = p.x, z = p.y;
             if (!row.InSub(L.Sub(x, z)) || L.SlopeDeg(x, z) > row.maxSlopeDeg) return false;
-            if ((row.place == Place.GravelBar || row.place == Place.WaterLine || row.place == Place.OutsideBend) && !L.NearRunning(x, z, row.maxM + 1f)) return false;
             switch (row.place)
             {
                 case Place.GravelBar: { var w = L.Water(x, z, row.maxM + 2f); return w.Kind == WaterKind.Running && w.Bend < 0 && w.Edge >= row.minM && w.Edge <= row.maxM; }
@@ -205,7 +204,7 @@ namespace GE.Survival.Items
                 if (m > 0 && !row.TreeRow)
                 {
                     if (!row.InSub(Land.Sub(at.x, at.y)) || Land.SlopeDeg(at.x, at.y) > row.maxSlopeDeg) continue;
-                    if (water && row.place != Place.WaterLine && Land.Water(at.x, at.y, 2f).Edge < -0.2f) continue; // members stay on land
+                    if (water && row.place != Place.WaterLine && Land.IsWater(at.x, at.y)) continue; // members stay on land
                 }
                 into.Add(new PlacedItem { Row = r, Id = row.id, Cx = cx, Cz = cz, K = c.K, Member = m, At = new Vector3(at.x, Land.Height(at.x, at.y), at.y), Yaw = yaw, Tree = c.At, HasTree = row.TreeRow });
             }

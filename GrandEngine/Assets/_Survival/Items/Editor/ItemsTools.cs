@@ -99,20 +99,29 @@ namespace GE.Survival.Items.EditorTools
         }
         static void Put(Color32[] px, int i, int j, Color c) { if (i >= 0 && j >= 0 && i < Px && j < Px) px[j * Px + i] = c; }
 
+        // the counts on the stand-in march (commit b2cdc0ae), shown against the point call's: old -> new
+        static readonly Dictionary<string, int[]> OldCounts = new Dictionary<string, int[]>
+        {
+            ["net_seed1"] = new[] { 214, 88, 8, 0, 117, 45, 80, 55, 0, 1, 22 }, ["net_seed2"] = new[] { 111, 49, 6, 9, 71, 26, 63, 37, 0, 2, 9 },
+            ["net_seed3"] = new[] { 162, 73, 7, 12, 131, 50, 87, 56, 23, 2, 18 }, ["net_seed4"] = new[] { 79, 46, 4, 5, 82, 32, 55, 34, 0, 2, 18 },
+            ["valley_seed1"] = new[] { 22, 30, 2, 20, 110, 47, 82, 56, 14, 4, 30 },
+        };
+        // Lead 12-15: rows the dry-side WaterDist bug holds down (the call's edge reads 3-6 m too far from a river on dry land)
+        static readonly HashSet<string> LowByBug = new HashSet<string> { "cobble", "log_jam" };
         static void Page(ItemTable table, List<(string name, bool net, int seed)> runs, Dictionary<string, int[]> counts, Dictionary<string, string> times)
         {
             string Hex(Color c) => "#" + ColorUtility.ToHtmlStringRGB(c);
             var h = new StringBuilder();
-            h.Append("<!DOCTYPE html><html><head><meta charset='utf-8'><title>ITEMS-1 step 2 proof</title><style>body{font:14px sans-serif;background:#222;color:#ddd;margin:20px}" +
+            h.Append("<!DOCTYPE html><html><head><meta charset='utf-8'><title>ITEMS-1 placement proof</title><style>body{font:14px sans-serif;background:#222;color:#ddd;margin:20px}" +
                      "table{border-collapse:collapse;margin:10px 0}td,th{border:1px solid #555;padding:3px 8px;text-align:right}td:first-child,th:first-child{text-align:left}" +
                      "img{width:760px;image-rendering:pixelated;border:1px solid #555}.sw{display:inline-block;width:12px;height:12px;border:1px solid #000;margin-right:6px}</style></head><body>");
-            h.Append("<h2>ITEMS-1 step 2: placement proof</h2><p>Top-down, 1 km square centred on the spawn (red cross), 1 m a pixel, north (+z) up. Tint = sub-biome (BIOME-1 legend), blue = open water, dark crosses = trees.</p>");
+            h.Append("<h2>ITEMS-1: placement proof on the point call (gen.Info, TerrainTrees.TreeInCell)</h2><p>Each cell: old -> new. Old = the stand-in march (commit b2cdc0ae), new = the point call. <b>low: WaterDist bug</b> = held down by the call's dry-side edge distance (3-6 m too far from a river); not an amount.</p><p>Top-down, 1 km square centred on the spawn (red cross), 1 m a pixel, north (+z) up. Tint = sub-biome (BIOME-1 legend), blue = open water, dark crosses = trees.</p>");
             h.Append("<p><b>Stand-ins:</b> ").Append(ValleyLandFacts.StandIns).Append(".</p>");
             h.Append("<table><tr><th>thing</th><th>place rule</th>"); foreach (var r in runs) h.Append($"<th>{r.name}</th>"); h.Append("</tr>");
             for (int i = 0; i < table.rows.Count; i++)
             {
-                var row = table.rows[i]; h.Append($"<tr><td><span class='sw' style='background:{Hex(Colours[i % Colours.Length])}'></span>{row.thing}</td><td style='text-align:left'>{row.place} ({string.Join(", ", row.subs)})</td>");
-                foreach (var r in runs) h.Append($"<td>{counts[r.name][i]}</td>"); h.Append("</tr>");
+                var row = table.rows[i]; h.Append($"<tr><td><span class='sw' style='background:{Hex(Colours[i % Colours.Length])}'></span>{row.thing}{(LowByBug.Contains(row.id) ? " <b>(low: WaterDist bug)</b>" : "")}</td><td style='text-align:left'>{row.place} ({string.Join(", ", row.subs)})</td>");
+                foreach (var r in runs) h.Append($"<td>{(OldCounts.TryGetValue(r.name, out var o) && i < o.Length ? o[i] + " -> " : "")}{counts[r.name][i]}</td>"); h.Append("</tr>");
             }
             h.Append("</table>");
             foreach (var r in runs) h.Append($"<h3>{r.name}</h3><p>{times[r.name]}</p><img src='{r.name}.png'>");

@@ -33,6 +33,14 @@ namespace GE.Survival.Items
         {
             Prim(ref sphere, PrimitiveType.Sphere); Prim(ref cylinder, PrimitiveType.Cylinder); Prim(ref cube, PrimitiveType.Cube);
             foreach (var r in t.rows) { Grey(r.grey); if (r.shape == GreyShape.Mound) Grey(r.grey * 0.6f); }
+            // the first Rigidbody + collider made costs ~6 ms (the physics' first use): pay it here, on the land's own (re)make frame,
+            // one of each thing, far below the land
+            for (int i = 0; i < t.rows.Count; i++)
+            {
+                var r = t.rows[i]; if (r.place == Place.TreeItself) continue;
+                var go = Make(r, new PlacedItem { Row = i, Id = r.id, Tree = Vector2.zero, HasTree = r.TreeRow }, -10000f, new Vector3(0f, -10000f, 0f));
+                if (Application.isPlaying) Object.Destroy(go); else Object.DestroyImmediate(go);
+            }
         }
 
         // the mass of a thing that is a real object (0 = not one)

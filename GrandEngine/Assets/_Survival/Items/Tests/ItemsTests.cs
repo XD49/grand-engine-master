@@ -21,7 +21,6 @@ namespace GE.Survival.Items.Tests
                 if (Mathf.Abs(z) > reach) return WaterFact.None;
                 return new WaterFact { Kind = WaterKind.Running, Edge = z, Level = 0f, Bend = x < 0f ? -1 : +1 };
             }
-            public bool NearRunning(float x, float z, float reach) => Mathf.Abs(z) <= reach;
             public bool IsWater(float x, float z) => z < 0f;
             // the river's line: z = -5 (half width 5), in 20 m pieces, K = the piece's number from x = -10000
             public void RiverIn(Rect a, List<RiverSeg> into)
@@ -156,15 +155,14 @@ namespace GE.Survival.Items.Tests
         }
 
         [Test]
-        public void StandInTreesUseTerrainTreesOwnNumbers()
+        public void ItemTreesUseTheRuleTheTreeViewPlantsWith()
         {
-            // STAND-IN check: the copied rule must use TerrainTrees' current values (the rule's code is copied; see LandFacts.cs)
-            var go = new GameObject("tt"); var tt = go.AddComponent<TerrainTrees>();
+            // the items read TerrainTrees.TreeInCell with TreeRule.Default; the view plants with its own fields: they must agree
+            var go = new GameObject("tt"); var tt = go.AddComponent<TerrainTrees>(); var d = TerrainTrees.TreeRule.Default;
             try
             {
-                Assert.AreEqual(ValleyLandFacts.DefTreeCellM, tt.cellM); Assert.AreEqual(ValleyLandFacts.DefTreeChance, tt.chance);
-                Assert.AreEqual(ValleyLandFacts.DefTreeClearM, tt.clearM); Assert.AreEqual(ValleyLandFacts.DefTreeMaxSlopeDeg, tt.maxSlopeDeg);
-                Assert.AreEqual(ValleyLandFacts.DefTreeSeed, tt.seed);
+                Assert.AreEqual(d.CellM, tt.cellM); Assert.AreEqual(d.Chance, tt.chance);
+                Assert.AreEqual(d.ClearM, tt.clearM); Assert.AreEqual(d.MaxSlopeDeg, tt.maxSlopeDeg);
             }
             finally { Object.DestroyImmediate(go); }
         }

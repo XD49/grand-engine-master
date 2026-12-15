@@ -74,10 +74,11 @@ namespace GE.Survival.Items
             }
         }
 
+        public string MaxFrameNote = "-";
         void Awake() { Table = Resources.Load<ItemTable>("ItemTable"); if (!Table) Table = ItemTable.CreateDefault(); }
         void OnDestroy()
         {
-            if (CellsBuilt > 0) Debug.Log($"ITEMS rig: {CellsBuilt} cells made, worker slowest cell {WorkerMsMax:0.0} ms, main thread most in a frame {BuildMsMax:0.00} ms, busy frames {BusyFrames} (over 1 ms {FramesOver1Ms})");
+            if (CellsBuilt > 0) Debug.Log($"ITEMS rig: {CellsBuilt} cells made, worker slowest cell {WorkerMsMax:0.0} ms, main thread most in a frame {MaxFrameNote}, busy frames {BusyFrames} (over 1 ms {FramesOver1Ms})");
             lock (gate) { stop = true; Monitor.PulseAll(gate); }
             ClearAll();
         }
@@ -151,7 +152,7 @@ namespace GE.Survival.Items
             }
             lock (gate) { focus = p2; if (more) Monitor.PulseAll(gate); }
             // make shapes: one cell at a time, within the budget
-            float budget = budgetMs / 1000f;
+            float budget = budgetMs / 1000f; int madeNow = 0; float slowMs = 0f; string slowId = null; float tAsk = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < budget)
             {
                 if (building == null)
@@ -162,10 +163,11 @@ namespace GE.Survival.Items
                     buildHolder = new GameObject($"items {res.Cell.x},{res.Cell.y}").transform; buildHolder.SetParent(transform, false);
                 }
                 var b = building.Value;
-                while (buildAt < b.Items.Count && Time.realtimeSinceStartup - t0 < budget) { if (Make(b.Items[buildAt], buildHolder)) Things++; buildAt++; }
+                while (buildAt < b.Items.Count && Time.realtimeSinceStartup - t0 < budget) { float tm = Time.realtimeSinceStartup; if (Make(b.Items[buildAt], buildHolder)) Things++; float dm = (Time.realtimeSinceStartup - tm) * 1000f; if (dm > slowMs) { slowMs = dm; slowId = b.Items[buildAt].Id; } madeNow++; buildAt++; }
                 if (buildAt >= b.Items.Count) { made[b.Cell] = buildHolder; buildHolder = null; building = null; CellsBuilt++; break; } // one cell a frame at most
             }
-            BuildMsLast = (Time.realtimeSinceStartup - t0) * 1000f; if (BuildMsLast > BuildMsMax) BuildMsMax = BuildMsLast;
+            BuildMsLast = (Time.realtimeSinceStartup - t0) * 1000f;
+            if (BuildMsLast > BuildMsMax) { BuildMsMax = BuildMsLast; MaxFrameNote = $"{BuildMsLast:0.00} ms at frame {Time.frameCount}: asking {(tAsk - t0) * 1000f:0.00} ms (dropped {drop?.Count ?? 0}), made {madeNow} things, slowest {slowMs:0.00} ms ({slowId ?? "-"})"; }
             if (BuildMsLast > 0.05f) { BusyFrames++; if (BuildMsLast > 1f) FramesOver1Ms++; }
         }
 
