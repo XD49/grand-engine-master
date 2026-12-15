@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stoker - PBR-based procedural texture</title><style>
+body{margin:0;background:#151619;color:#e6e6e6;font:18px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px 12px 60px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:21px;margin:36px 0 10px;border-top:1px solid #333;padding-top:18px}
+figure{margin:0 0 22px}img{width:100%;height:auto;display:block;border-radius:6px;background:#222}
+figcaption{margin-top:6px;color:#bbb;font-size:16px}.muted{color:#999;font-size:15px}
+ul{padding-left:22px}li{margin:6px 0}.bad{color:#e8a07a}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border-bottom:1px solid #333;padding:5px 6px;text-align:left}
+</style></head><body><main>
+<h1>Current atlas against the PBR-based procedural texture</h1><p class="muted">TEX-PROC-1 · 15 Dec · v16b fire maker · columns: current · PBR modest · PBR rich · same mesh, same UVs, same lights</p>
+
+<h2>Cons first</h2><ul>
+<li class="bad">At the game camera the three columns look nearly the same. The scans add detail you see only up close.</li>
+<li class="bad">There is no CC0 burnt or sooty metal scan. Soot uses a dark, dirty metal scan instead.</li>
+<li class="bad">The rust scan is bright orange. I keep only its rust spots and wash them grey-brown, so the photo look of the rust is mostly lost.</li>
+<li class="bad">The scans are projected box-style in world space. On round parts (the waist drum, the stick) you can see a seam where two projection sides meet.</li>
+<li class="bad">The stick's wood is washed to a weathered grey-brown. Its knots read, but the grain is soft at 1024.</li>
+<li class="bad">The frost on the feet is the most visible new layer. In the rich column it may read as too clean and white.</li>
+<li class="bad">The layer masks are a first pass and not tuned yet. Cavity dirt spreads widely; chimney soot and runoff streaks are faint.</li>
+</ul>
+
+<h2>Pros</h2><ul>
+<li>Every material slot now starts from a real scan: colour, roughness, metal and relief (the relief is turned into the normal map).</li>
+<li>Up close the steel gets real pitting and mottling instead of painted noise. Hands, arms and the waist drum show it best.</li>
+<li>The masks still decide where each material shows: edge wear, soot, rust, frost and the rest. Changing a mask changes the look without repainting.</li>
+<li>It is one script plus one settings file per model. The current atlas comes out of the same script exactly (zero difference), so nothing was lost.</li>
+<li>The wash and scale settings keep it in the grey, washed-out look. Only the fire ring is saturated.</li>
+</ul>
+
+<h2>Front, cold</h2>
+<figure><img src="stoker_tex_proc_v01/front_cold.jpg"><figcaption>Current · PBR modest · PBR rich. The frost on the feet and the brighter worn edges are the biggest change.</figcaption></figure>
+<h2>Core, hot</h2>
+<figure><img src="stoker_tex_proc_v01/core_hot.jpg"><figcaption>The glow ring stays its own material and is unchanged. The scans show on the chest plates and the shoulder blocks.</figcaption></figure>
+<h2>Game near (zoomed 3×, nearest pixel)</h2>
+<figure><img src="stoker_tex_proc_v01/gamenear_zoom.jpg"><figcaption>At the play distance, the difference is mostly the edge wear and the frost on the feet.</figcaption></figure>
+<h2>Hand and stick, close</h2>
+<figure><img src="stoker_tex_proc_v01/hand_cold.jpg"><figcaption>The scan detail reads here: pitted steel on the hand and the forearm, knots and grain on the stick.</figcaption></figure>
+
+<h2>Layer strip (each layer alone, on the PBR base)</h2>
+<figure><img src="stoker_tex_proc_v01/layer_strip.jpg"><figcaption>Top row: scan base only · edge wear · cavity dirt · grime low · rust · oil. Bottom row: firebox soot · chimney soot · ash · runoff streaks · heat tint · frost.</figcaption></figure>
+
+<h2>Size strip: 1024 · 512 · 256 · 128 (PBR modest)</h2>
+<figure><img src="stoker_tex_proc_v01/size_gamenear.jpg"><figcaption>Game near, zoomed 3×. 1024, 512 and 256 look the same; at 128 the grille and the chest flatten and lighten a little.</figcaption></figure>
+<figure><img src="stoker_tex_proc_v01/size_close.jpg"><figcaption>Close-up of the core. 512 is still close to 1024; 256 goes soft; 128 loses the bevel lines and the wear.</figcaption></figure>
+<table><tr><th>Atlas</th><th>Body texels per metre</th><th>Finger texels per metre</th><th>Game camera</th><th>Close-up</th></tr>
+<tr><td>1024</td><td>~480</td><td>~197</td><td>no loss</td><td>reference</td></tr>
+<tr><td>512</td><td>~240</td><td>~98</td><td>no loss</td><td>slight loss</td></tr>
+<tr><td>256</td><td>~120</td><td>~49</td><td><b>no visible loss (lowest)</b></td><td>soft</td></tr>
+<tr><td>128</td><td>~60</td><td>~25</td><td>small loss (grille, chest)</td><td>bevels and wear gone</td></tr></table>
+<ul>
+<li>Lowest size with no visible loss at the game camera: <b>256</b> (about 120 texels per metre).</li>
+<li>Does photo detail turn to noise at 128 px per metre? No, it averages out into soft mottling; it does not sparkle. But at that density the scan adds almost nothing over plain paint.</li>
+<li>For the photo detail to read as a material, it needs about 240 texels per metre or more (atlas 512 on this model). That only matters in close-ups.</li>
+</ul>
+
+<h2>Reuse: what the pack's settings file would need</h2><ul>
+<li>A prefix and the pack's part names: shell, straps, rope, rag, the fire maker's head, wires.</li>
+<li>Edge-wear weights per part (high on the shell rim and the cut edges, low on straps).</li>
+<li>Soot anchors: points along the torn and sawn cut edges, using the same type as the chimney soot.</li>
+<li>Heat and frost: the pack's own heat point (if it has one) as the frost melt centre.</li>
+<li>One new slot for cloth (rag and rope). A CC0 fabric scan would do; the script takes it like the wood slot.</li>
+<li>No code change: same script, new settings file.</li>
+</ul>
+
+<h2>Scans used (all CC0 1.0, ambientCG, 1K JPG)</h2>
+<figure><img src="stoker_tex_proc_v01/scans.jpg"><figcaption>Left to right: Metal063 (old steel, not used now) · Metal032 · Metal038 · Metal041B · Metal046B · Wood098</figcaption></figure>
+<table><tr><th>Slot</th><th>Set</th><th>Download (zip)</th><th>Kept on disk</th></tr>
+<tr><td>Steel base</td><td>Metal038</td><td>5.3 MB</td><td>2.6 MB</td></tr>
+<tr><td>Bare worn edges</td><td>Metal032</td><td>3.7 MB</td><td>2.0 MB</td></tr>
+<tr><td>Rust</td><td>Metal041B</td><td>6.9 MB</td><td>4.4 MB</td></tr>
+<tr><td>Soot / burnt</td><td>Metal046B</td><td>6.8 MB</td><td>4.0 MB</td></tr>
+<tr><td>Wood (stick)</td><td>Wood098</td><td>4.4 MB</td><td>2.3 MB</td></tr></table>
+<p class="muted">Source: ambientcg.com, licence CC0 1.0 (public domain). Downloaded 15 Dec 2026 with the director's OK. Zips deleted after unpacking; the DirectX normal maps were deleted too (unused). Steel and bare were swapped from my first plan: Metal038 is the duller, darker grey and reads better as the base.</p>
+<p class="muted">Files: tools/art/stoker_look_v15/grade_proc.py · tools/art/proc_models/stoker_v16b.json · scans in ArtSource/_PhotoSource/ambientCG/</p>
+</main></body></html>
