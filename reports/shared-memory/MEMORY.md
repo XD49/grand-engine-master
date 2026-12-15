@@ -157,3 +157,4 @@
 - [Physics limits benchmark](physics-limits-benchmark.md) — 12-15: director wants measured limits for sticks, logs, rocks before more physics design; PHYS-BENCH-1 with Coder 4
 - [Backpack small and steady](backpack-small-and-steady.md) — 12-15: pack must not block the play view or swing hard with the running torso; judge from the game camera
 - [Ice + wet decisions](ice-and-wet-decisions-12-15.md) — 12-15: ponds frozen, river partly open, ice-breaking mechanic wanted, water makes you wet; rules not locked
+- [Finish the mesh properly](finish-the-mesh-properly.md) — 12-15: liked shape → real joints, no shapes inside shapes, retopo, then texture; Lead checks wireframes
