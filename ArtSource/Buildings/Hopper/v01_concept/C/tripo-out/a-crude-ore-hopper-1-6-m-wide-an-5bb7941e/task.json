@@ -1,0 +1,19 @@
+{
+  "task_id": "5bb7941e-2c39-4a90-b5f0-c57c9e9262ee",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A crude ore hopper 1.6 m wide and 1.8 m tall made from a cut-open tank, a sloped steel intake ramp on one side, a lower outlet spout on the opposite side, braced with iron straps, a heap of dark ore inside the top. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, hand-forged riveted steel in mid grey (not black), dull worn brass accents, light frost and snow on the top surfaces. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T03:46:28.590082Z",
+  "completed_at": "2026-12-09T03:46:44.447122Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

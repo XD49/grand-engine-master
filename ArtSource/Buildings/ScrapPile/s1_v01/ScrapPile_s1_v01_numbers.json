@@ -1,0 +1,91 @@
+{
+ "version": "s1_v01",
+ "verts": 1460,
+ "tris": 2688,
+ "size_m": [
+  2.4,
+  2.291,
+  0.963
+ ],
+ "atlas": {
+  "N": 256,
+  "slots": {
+   "anvil": [
+    0,
+    0,
+    128
+   ],
+   "stump": [
+    128,
+    0,
+    128
+   ],
+   "scrap": [
+    0,
+    128,
+    64
+   ],
+   "plate": [
+    64,
+    128,
+    32
+   ],
+   "steel": [
+    96,
+    128,
+    32
+   ],
+   "brass": [
+    64,
+    160,
+    32
+   ],
+   "frost": [
+    96,
+    160,
+    32
+   ],
+   "dark": [
+    128,
+    128,
+    16
+   ]
+  }
+ },
+ "ps2": {
+  "baked": true,
+  "k": 16,
+  "ao_mean": 0.548,
+  "edge_cover": 0.0,
+  "median": 1,
+  "palette_on": "part tiles"
+ },
+ "tripo_tris": {
+  "anvil": 1708,
+  "stumpvice": 1972
+ },
+ "kit_tris": {
+  "KIT_Anvil": 582,
+  "KIT_StumpVice": 580,
+  "KIT_PlateA": 16,
+  "KIT_PlateB": 12,
+  "KIT_PlateC": 12,
+  "KIT_GearL": 280,
+  "KIT_GearS": 216,
+  "KIT_PipeL": 56,
+  "KIT_PipeS": 28,
+  "KIT_Rod": 12
+ },
+ "pivots": {
+  "Scrap": [
+   0,
+   0,
+   0
+  ],
+  "SCR_Make": [
+   0.37,
+   0.893,
+   0.524
+  ]
+ }
+}

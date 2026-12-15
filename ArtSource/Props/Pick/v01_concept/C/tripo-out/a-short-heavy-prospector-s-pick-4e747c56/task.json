@@ -1,0 +1,19 @@
+{
+  "task_id": "4e747c56-5adc-4ade-9729-5310a8567ce2",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A short heavy prospector's pick hammer, 0.6 m long, a blunt hammer face on one side and a curved spike on the other, a wooden handle with an iron collar and brass rivets, shown in side view. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, hand-forged riveted steel in mid grey (not black), dull worn brass accents, light frost and snow on the top surfaces. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T03:44:19.254245Z",
+  "completed_at": "2026-12-09T03:44:42.068142Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

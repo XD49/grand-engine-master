@@ -1,0 +1,22 @@
+{
+ "a2b_leg_m": 0.758,
+ "a2b_ankle_z": 0.105,
+ "loop_src_frames": [
+  21,
+  106
+ ],
+ "loop_err_m": 0.11,
+ "step_s_clip": 1.42,
+ "clip_frames": 85,
+ "clip_step_s": 1.42,
+ "clip_knee_max_deg": {
+  "Left_": 118,
+  "Right_": 131
+ },
+ "1s_frames": 60,
+ "1s_step_s": 1.0,
+ "1s_knee_max_deg": {
+  "Left_": 117,
+  "Right_": 131
+ }
+}

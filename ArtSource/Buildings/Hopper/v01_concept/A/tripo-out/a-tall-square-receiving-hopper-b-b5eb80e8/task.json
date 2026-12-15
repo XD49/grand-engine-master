@@ -1,0 +1,19 @@
+{
+  "task_id": "b5eb80e8-8cf1-4772-bf3b-06e4b9f46010",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A tall square receiving hopper bin 1.6 m wide and 1.8 m tall, a wide funnel top with a thick lip, standing on four riveted steel legs, a chute opening at the bottom on one side where a conveyor belt would leave, a few ore lumps visible at the top. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, hand-forged riveted steel in mid grey (not black), dull worn brass accents, light frost and snow on the top surfaces. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T03:40:24.119713Z",
+  "completed_at": "2026-12-09T03:40:39.016814Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

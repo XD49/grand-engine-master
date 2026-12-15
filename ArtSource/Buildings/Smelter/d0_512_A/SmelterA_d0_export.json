@@ -1,0 +1,32 @@
+{
+ "name": "SmelterA",
+ "fbx": "SmelterA_d0_512.fbx",
+ "objects": [
+  "SMELT_Feed",
+  "SMELT_Fire",
+  "SMELT_Out",
+  "SMELT_Smoke",
+  "SmelterA",
+  "SmelterA_Body"
+ ],
+ "tris": 2727,
+ "size_m": [
+  1.62,
+  1.72,
+  2.2
+ ],
+ "atlas": "SmelterA_d0_atlas_512.png",
+ "lift": 1.25,
+ "source_tex": 2048,
+ "uv_covered_texels": 0.825,
+ "surface_m2": 17.35,
+ "texels_per_m": {
+  "128": 27.1,
+  "256": 54.2,
+  "512": 108.3
+ },
+ "filter": "Bilinear",
+ "pivot": "foot centre, z=0",
+ "axes": "Blender Z-up; export forward -Z up Y (Raider4 settings)",
+ "source": "ArtSource\\Buildings\\Smelter\\tripo_mcp_A_nexus\\model.fbx"
+}

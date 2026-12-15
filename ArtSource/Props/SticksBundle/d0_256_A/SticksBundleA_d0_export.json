@@ -1,0 +1,36 @@
+{
+ "states": {
+  "dropped": "as built, lying",
+  "carried": "parent STICKS_Carry to the hand/shoulder, Coder turns it"
+ },
+ "SticksBundleA": {
+  "fbx": "SticksBundleA_d0.fbx",
+  "objects": [
+   "STICKS_Carry",
+   "SticksBundleA",
+   "SticksBundleA_Body"
+  ],
+  "tris": 212,
+  "size_m": [
+   1.1,
+   0.17,
+   0.17
+  ],
+  "bbox_min": [
+   -0.53,
+   -0.08,
+   0.0
+  ],
+  "bbox_max": [
+   0.57,
+   0.09,
+   0.17
+  ],
+  "per_part_tris": {
+   "SticksBundleA_Body": 212
+  }
+ },
+ "pivot": "bundle lying on the ground: foot centre, z=0, sticks along X",
+ "axes": "Blender Z-up; export forward -Z up Y (Raider4 settings)",
+ "source": "hand-built, tools/art/art_fire_sticks.py, no Tripo"
+}

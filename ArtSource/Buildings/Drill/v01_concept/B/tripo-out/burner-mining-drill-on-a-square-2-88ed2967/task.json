@@ -1,0 +1,19 @@
+{
+  "task_id": "88ed2967-5c77-47f5-a5a4-bd24c4344ef9",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "Burner mining drill on a square 2 by 2 metre steel frame: an open lattice tower with a big piston hammer driving a chisel bit into the ground, a round boiler firebox on the back with a fuel door glowing orange, a short ramp output mouth at the front side. About 2 m high. Game prop concept art for a frozen industrial survival game. One object alone in the centre, three-quarter view from slightly above, plain flat light grey background, nothing else, no people, no text, no dials, no gauges, no screens, no logos. Built only from separate rigid parts: forged and riveted steel plates, cast iron, bolts, worn timber; nothing soft or bent. Washed-out cool mid-grey steel, low contrast, faded and dusty, light frost on top surfaces, not near-black, not shiny, not colourful. Only fire and embers are saturated orange. Low-poly PS2-era realism with chunky readable shapes and a strong silhouette. Cold, lonely, hand-made by one survivor from scavenged scrap. Original design.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T08:22:22.550615Z",
+  "completed_at": "2026-12-09T08:22:36.402145Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

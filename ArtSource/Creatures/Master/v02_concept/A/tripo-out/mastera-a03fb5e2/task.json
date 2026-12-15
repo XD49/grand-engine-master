@@ -1,0 +1,19 @@
+{
+  "task_id": "a03fb5e2-946f-4dad-ae5f-e7f00488e967",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "single full-body game character concept, front view, standing in a relaxed A-pose with arms held away from the body and legs slightly apart, empty hands, plain flat mid-grey background, even soft light, no text, no weapon. A lone survivor engineer in a frozen post-cyberpunk world, realistic proportions, worn and frost-dusted, muted cold colours, dark forged steel that is not black, scavenged electronics. Heavy insulated grey-green padded cold-weather work suit ending at mid-thigh, deep hood, full-face riveted steel mask like a welding mask with one narrow horizontal visor slit glowing faint amber, cable harness across the chest, compact heater unit with coiled cables on the back, thick gloves and heavy boots.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-08T19:58:34.207804Z",
+  "completed_at": "2026-12-08T19:59:00.150958Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

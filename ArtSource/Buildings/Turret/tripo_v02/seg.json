@@ -1,0 +1,1 @@
+{"task_id":"4203e341-173b-4cd6-99f6-a704d3d2d02d","type":"mesh_segmentation","status":"success","credits_consumed":40,"output_dir":"seg\\tripo-out\\turreta-seg-4203e341","files":["model.glb","rendered_image.webp","preview.png"],"model_file":"seg\\tripo-out\\turreta-seg-4203e341\\model.glb","preview":"seg\\tripo-out\\turreta-seg-4203e341\\preview.png"}

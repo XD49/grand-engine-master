@@ -1,0 +1,19 @@
+{
+  "task_id": "45f27fd3-c290-48be-98a7-513fef106872",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A riveted steel supply locker 0.8 m tall lying on its side in the snow, dented, its door frozen shut with icicles, a crank handle on the door. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, small loot pickup lying on snowy ground, readable silhouette from 10 metres. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T05:08:49.051995Z",
+  "completed_at": "2026-12-09T05:09:12.038029Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

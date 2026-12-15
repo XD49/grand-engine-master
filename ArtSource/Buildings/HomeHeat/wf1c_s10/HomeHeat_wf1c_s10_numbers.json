@@ -1,0 +1,52 @@
+{
+ "version": "wf1c_s10",
+ "model": "HomeHeat",
+ "from_": "s1_v01",
+ "tris": 4502,
+ "uv_islands": 1114,
+ "uv_cover": 0.443,
+ "surface_m2": 14.04,
+ "texels_per_m": {
+  "128": 22.7,
+  "256": 45.5,
+  "512": 91.0,
+  "1024": 181.9
+ },
+ "pick": 256,
+ "emit": 128,
+ "filter": "BILINEAR (Unity: Filter Mode Bilinear, no mipmap bias); never Point",
+ "values": {
+  "steel_ref_linear": 0.041,
+  "steel_median_after": 0.1,
+  "brick_median_after": 0.08,
+  "px": {
+   "steel": 253446,
+   "brick": 230013,
+   "snow_up": 112035,
+   "blotch_removed": 2526,
+   "fire": 14546
+  }
+ },
+ "minutes": {
+  "1_raw_atlas": 0.02,
+  "2_unwrap": 0.04,
+  "3_bake": 0.02,
+  "4_value_fix": 0.04,
+  "5_downsize": 0.0,
+  "6_details": 0.02,
+  "7_export": 0.02
+ },
+ "dropped": [
+  "HH_FuelNeedle"
+ ],
+ "details": [
+  "HH_VentPlate",
+  "HH_Fuel_5",
+  "HH_Fuel_4",
+  "HH_Fuel_3",
+  "HH_Fuel_2",
+  "HH_Fuel_1",
+  "HH_CoverPlate",
+  "HH_FlueSoot"
+ ]
+}

@@ -1,0 +1,1 @@
+{"task_id":"00338e8f-f40e-48a1-99fc-21f8b9b1e661","type":"mesh_segmentation","status":"success","credits_consumed":40,"output_dir":"seg\\tripo-out\\pistola-seg-00338e8f","files":["model.glb","rendered_image.webp","preview.png"],"model_file":"seg\\tripo-out\\pistola-seg-00338e8f\\model.glb","preview":"seg\\tripo-out\\pistola-seg-00338e8f\\preview.png"}

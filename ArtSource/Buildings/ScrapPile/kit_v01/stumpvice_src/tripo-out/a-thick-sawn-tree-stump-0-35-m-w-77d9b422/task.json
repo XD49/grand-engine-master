@@ -1,0 +1,19 @@
+{
+  "task_id": "77d9b422-bb09-449c-83a5-e080f7fddd63",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A thick sawn tree stump 0.35 m wide and 0.4 m tall with rough dark bark and a pale cut top, a heavy cast steel bench vice bolted on top with a T handle and brass jaw plates, a little snow on the stump top. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, nothing else in the picture, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, readable silhouette. Mood: a cold frozen industrial wasteland, crude and heavy, survival. Not sci-fi glossy, no neon.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T05:30:06.353032Z",
+  "completed_at": "2026-12-09T05:30:36.578809Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

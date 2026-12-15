@@ -1,0 +1,55 @@
+{
+ "version": "s1_v01c",
+ "from_": "s1_v01b",
+ "removed": [
+  "HH_FuelNeedle"
+ ],
+ "vents": {
+  "tris": 4479,
+  "parts": [
+   "HH_VentPlate",
+   "HH_Fuel_1",
+   "HH_Fuel_2",
+   "HH_Fuel_3",
+   "HH_Fuel_4",
+   "HH_Fuel_5"
+  ],
+  "slot_centres_z": [
+   0.86,
+   0.924,
+   0.988,
+   1.052,
+   1.116
+  ],
+  "rule": "HH_Fuel_1..5 bottom up: material HH_Glow = on, HH_GlowOff = off; pulse HH_Fuel_1 when nearly empty"
+ },
+ "coal": {
+  "tris": 4489,
+  "parts": [
+   "HH_CoverPlate",
+   "HH_Bunker",
+   "HH_Coal",
+   "HH_CoalGlow"
+  ],
+  "full": [
+   -0.678,
+   0.0,
+   0.715
+  ],
+  "empty": [
+   -0.678,
+   0.0,
+   0.695
+  ],
+  "rule": "HH_Coal (material HH_CoalMat glows faintly; swap to plain when the fire is out) pos = lerp(HH_CoalEmpty, HH_CoalFull, k); scale = (0.85+0.15k, 0.85+0.15k, max(k,0.05)); hide at 0; HH_CoalGlow off when the fire is out"
+ },
+ "new_texture": "HomeHeat_s1_v01c_parts_128.png (bilinear)",
+ "bunker_box": [
+  -0.79,
+  -0.565,
+  -0.15,
+  0.15,
+  0.695,
+  1.08
+ ]
+}

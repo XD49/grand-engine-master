@@ -1,0 +1,19 @@
+{
+  "task_id": "b978b9ff-86e9-47e6-9bd4-ba2cd26f7f76",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A low camp bunk 2 m long made of a steel pallet on crates, furs and a blanket on top, a sheet of bent steel plate leaning over the head end as a wind shield, a few personal items. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, hand-forged riveted steel in mid grey (not black), dull worn brass accents, light frost and snow on the top surfaces. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T03:45:29.010392Z",
+  "completed_at": "2026-12-09T03:45:48.209180Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

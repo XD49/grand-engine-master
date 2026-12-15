@@ -1,0 +1,29 @@
+{
+ "name": "ScrapPile",
+ "fbx": "ScrapPile_d0_256.fbx",
+ "objects": [
+  "SCR_Make",
+  "SCR_Pile",
+  "Scrap"
+ ],
+ "tris": 5490,
+ "cut_old_faces": 1162,
+ "tripo": {
+  "tripo_node_90d206c6": {
+   "src_px": 2048,
+   "tris": 1708,
+   "covered": 0.632
+  },
+  "tripo_node_92f6444b": {
+   "src_px": 2048,
+   "tris": 1972,
+   "covered": 0.66
+  }
+ },
+ "textures": {
+  "Scrap_M_256": "ScrapPile_s1_v02_atlas_256.png (our parts, unchanged)",
+  "Scrap_Tripo_M_512": "ScrapPile_d0_tripo_512x256.png"
+ },
+ "lift": 1.25,
+ "filter": "Bilinear"
+}

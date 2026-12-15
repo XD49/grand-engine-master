@@ -1,0 +1,19 @@
+{
+  "task_id": "62306172-d5f7-4f73-bb79-298d5209c5c7",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A crude hand-forged mining pick, 0.6 m long, a heavy single-point steel head with a flat back, a short thick steel pipe handle wrapped in leather strips, shown lying flat in side view. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, hand-forged riveted steel in mid grey (not black), dull worn brass accents, light frost and snow on the top surfaces. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T03:43:21.156539Z",
+  "completed_at": "2026-12-09T03:43:40.572067Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

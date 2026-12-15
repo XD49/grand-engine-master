@@ -1,0 +1,19 @@
+{
+  "task_id": "f4189c2f-8e40-486c-a70b-fc6ad6621316",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A squat heavy defensive gun turret about 1.6 m tall standing on a wide three-legged forged tripod bolted to the ground: a heavy steel yaw ring with a stop bar, pitch cradle with two side trunnions, a fat riveted gun body with one thick barrel wrapped by cooling rings, a sloped faceted armour face on the front, a vertical magazine hopper on top of the gun showing three steel clips through a slot window, a coil of copper heat pipe around the gun body leading to a small chimney flue at the back. single object, three-quarter front view from slightly above, centered, isolated on a plain light grey background, whole object visible, no people, no text. Hand-forged dark grey steel (not black), hammered plates, heavy rivets and bolts, worn lighter edges, a little white frost on its top edges, slightly painted PS2-era game prop look, low detail, big readable shapes, no glow, no lights, no sci-fi. Precious, heavy, solid machine built by a cult of machine worshippers in a frozen post-industrial world.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T03:13:53.034787Z",
+  "completed_at": "2026-12-09T03:14:10.194746Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

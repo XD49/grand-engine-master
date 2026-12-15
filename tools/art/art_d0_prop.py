@@ -88,6 +88,7 @@ if KV.get("cutz"):
     bm.to_mesh(me); bm.free(); print("CUT faces", len(kill))
     V = np.array([v.co[:] for v in me.vertices]); z0, z1 = V[:, 2].min(), V[:, 2].max(); s = H / (z1 - z0)
 low = V[V[:, 2] < z0 + 0.15 * (z1 - z0)]; cx, cy = low[:, 0].mean(), low[:, 1].mean()   # pivot = centre of the foot
+if KV.get("pivot") == "bbox": cx, cy = (V[:, 0].min() + V[:, 0].max()) / 2, (V[:, 1].min() + V[:, 1].max()) / 2   # buildings on a tile grid: footprint box centre
 me.transform(Matrix.Scale(s, 4) @ Matrix.Translation((-cx, -cy, -z0)))
 me.update(); me.calc_loop_triangles(); body.name = NAME + "_Body"; me.name = NAME + "_Body"
 

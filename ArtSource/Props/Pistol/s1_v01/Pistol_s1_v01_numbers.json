@@ -1,0 +1,74 @@
+{
+ "atlas128": {
+  "N": 128,
+  "used": 0.87,
+  "area_m2": 0.1142,
+  "px_per_m_min": 248,
+  "px_per_m_max": 754,
+  "px_per_m_main": 348
+ },
+ "parts": {
+  "PIS_Frame": {
+   "verts": 1684,
+   "tris": 1979
+  },
+  "PIS_Bolt": {
+   "verts": 400,
+   "tris": 576
+  },
+  "PIS_Mag": {
+   "verts": 132,
+   "tris": 237
+  },
+  "PIS_Trigger": {
+   "verts": 64,
+   "tris": 87
+  }
+ },
+ "verts": 2280,
+ "tris": 2879,
+ "size_m": [
+  0.074,
+  0.299,
+  0.173
+ ],
+ "surface_m2": 0.1273,
+ "density_v_per_m": 133.8,
+ "pivots": {
+  "PIS_Frame": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "PIS_Bolt": [
+   0.0,
+   -0.0587,
+   0.0369
+  ],
+  "PIS_Mag": [
+   0.0,
+   -0.1082,
+   -0.0082
+  ],
+  "PIS_Trigger": [
+   0.0,
+   -0.0297,
+   0.0
+  ],
+  "PIS_Muzzle": [
+   0.0,
+   -0.2292,
+   0.0307
+  ],
+  "PIS_Grip": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "PIS_MagOut": [
+   0.0,
+   -0.1082,
+   -0.1502
+  ]
+ }
+}

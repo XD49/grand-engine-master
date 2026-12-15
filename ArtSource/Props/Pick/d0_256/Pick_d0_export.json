@@ -1,0 +1,30 @@
+{
+ "name": "Pick",
+ "fbx": "Pick_d0_256.fbx",
+ "objects": [
+  "PICK",
+  "PICK_Head",
+  "PICK_Tip"
+ ],
+ "tris": 1961,
+ "body_tris": 1961,
+ "atlas": "Pick_d0_atlas_256.png",
+ "parts": null,
+ "lift": 1.25,
+ "fit_rot": 17,
+ "fit_mean_m": 0.004,
+ "uv_cover": 0.607,
+ "uv_covered_texels": 0.633,
+ "surface_m2": 0.36,
+ "texels_per_m": {
+  "128": 165.4,
+  "256": 330.7,
+  "512": 661.4,
+  "1024": 1322.9
+ },
+ "filter": "Bilinear",
+ "materials": [
+  "Pick_M_128"
+ ],
+ "source": "ArtSource\\Props\\Pick\\tripo_v01\\tripo-out\\d-game-dev-dopamine-factory-arts-3-8566eb4a\\model.fbx"
+}

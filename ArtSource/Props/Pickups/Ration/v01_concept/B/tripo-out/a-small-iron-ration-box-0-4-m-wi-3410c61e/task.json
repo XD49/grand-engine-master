@@ -1,0 +1,19 @@
+{
+  "task_id": "3410c61e-611e-47e6-b1a9-726faa6f1a34",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A small iron ration box 0.4 m wide with a hinged lid open, inside wrapped bars in waxed paper and two tins, snow on the lid. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, small loot pickup lying on snowy ground, readable silhouette from 10 metres. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T05:10:33.270821Z",
+  "completed_at": "2026-12-09T05:10:50.035304Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

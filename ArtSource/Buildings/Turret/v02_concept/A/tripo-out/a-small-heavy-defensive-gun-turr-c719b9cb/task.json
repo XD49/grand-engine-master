@@ -1,0 +1,19 @@
+{
+  "task_id": "c719b9cb-eae6-4cd9-b5fe-158692fbccd8",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A small heavy defensive gun turret about 1.6 m tall on a square bolted steel base plate 2 m wide: a thick round yaw ring with two big visible stop lugs, a U-shaped cradle holding a short heavy gun body with one thick barrel and a muzzle brake, a clearly marked front armour shield plate, a box hopper on the left side of the gun with an open top slot holding three stacked ammunition clips, a vertical exhaust flue pipe with a small cap at the back fed by a bent heat pipe. single object, three-quarter front view from slightly above, centered, isolated on a plain light grey background, whole object visible, no people, no text. Hand-forged dark grey steel (not black), hammered plates, heavy rivets and bolts, worn lighter edges, a little white frost on its top edges, slightly painted PS2-era game prop look, low detail, big readable shapes, no glow, no lights, no sci-fi. Precious, heavy, solid machine built by a cult of machine worshippers in a frozen post-industrial world.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T03:14:24.388469Z",
+  "completed_at": "2026-12-09T03:14:37.599970Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+ "version": "s1_v01b",
+ "from_": "s1_v01",
+ "tris": 968,
+ "zones": "pommel<-0.085, band -0.085..-0.045, wrap -0.045..0.15, shaft ..0.235, collar ..0.29, head"
+}

@@ -1,0 +1,19 @@
+{
+  "task_id": "328bca1c-b1c3-47df-b602-0405635dfe44",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A round riveted boiler-like heat drum on four stubby legs, 1.6 m wide, a hinged fuel hatch, a vertical brass fuel level tube with a float on its side, bent heat pipes and fins around it, a short stack, a coal scuttle next to it. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, hand-forged riveted steel in mid grey (not black), dull worn brass accents, light frost and snow on the top surfaces. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T03:38:51.071568Z",
+  "completed_at": "2026-12-09T03:39:13.298846Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

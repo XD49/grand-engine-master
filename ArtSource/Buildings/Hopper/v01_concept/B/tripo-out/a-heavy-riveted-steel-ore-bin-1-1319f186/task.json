@@ -1,0 +1,19 @@
+{
+  "task_id": "1319f186-8c77-463d-acf6-e543e010c9fb",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A heavy riveted steel ore bin 1.6 m wide, 1.8 m tall, a big open mouth at the top with a grid grate, a vertical slot window down the front showing how full it is, an outlet gate with a hand wheel at the bottom of one side. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, hand-forged riveted steel in mid grey (not black), dull worn brass accents, light frost and snow on the top surfaces. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T03:46:04.119806Z",
+  "completed_at": "2026-12-09T03:46:18.283337Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

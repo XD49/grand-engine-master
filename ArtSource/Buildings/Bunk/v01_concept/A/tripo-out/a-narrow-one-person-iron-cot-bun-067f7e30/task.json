@@ -1,0 +1,19 @@
+{
+  "task_id": "067f7e30-8a0f-439c-8b90-840deda55f2b",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A narrow one-person iron cot bunk 2 m long and knee high, a steel tube frame, a thin grey padded mattress and a rough wool blanket, a crude canvas hood over the head end against the wind, a small lantern hook. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, hand-forged riveted steel in mid grey (not black), dull worn brass accents, light frost and snow on the top surfaces. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T03:44:54.035522Z",
+  "completed_at": "2026-12-09T03:45:15.369192Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

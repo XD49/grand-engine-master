@@ -1,0 +1,19 @@
+{
+  "task_id": "98ea4e10-f96f-4f4d-b420-b853ce037725",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A four-legged walker about 1.4 m tall like a crouching tick: a small round low armoured hub body, four long legs splayed in an X with the knees raised high, the legs come out of the hub below the ring plane. A low flat dome head on the hub with one narrow horizontal glowing fire-orange slit eye. Its weapon is a large flat saw ring: one complete perfect circle, a toothed steel ring gear with even hooked saw teeth all the way round the outer edge, unbroken, perfectly round, perfectly level and horizontal, concentric with the body, not tilted, not oval. The ring is carried on three straight steel spokes with small roller wheels from the hub, so it can spin very fast around the body like a circular saw. The ring is wider than the leg hip joints so it clears the legs. The saw ring sits at waist height around the hub, level with the hub's middle. Game creature concept art, one machine alone in the centre, full body, three-quarter side view from slightly above, plain flat light grey background, nothing else in the picture, no people, no text, no logo, no gun, Built only from separate rigid forged-steel parts with visible pin and ball joints, no cables or cloth crossing any joint, no bending parts. Every leg is exactly two straight rigid segments (upper and lower) and ends in a sharp steel spike, no feet, exactly four legs. One single glowing eye. Worn mid-grey forged steel with frost on top surfaces, not near-black, not shiny, one faded rust-red war-paint band. Low-poly PS2-era realism, simple realistic textures, strong readable silhouette from 30 metres in fog. Mood: dreadful cold war machine of a frozen post-cyberpunk world where a machine faith worships an Engine, hostile, not cute. Original design, no head shaped like a bell, monitor, lamp or helmet.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T06:22:25.476234Z",
+  "completed_at": "2026-12-09T06:22:46.477555Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

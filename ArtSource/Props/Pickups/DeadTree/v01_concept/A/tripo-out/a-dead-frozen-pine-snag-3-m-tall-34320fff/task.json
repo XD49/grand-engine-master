@@ -1,0 +1,19 @@
+{
+  "task_id": "34320fff-e672-446f-a581-648747334798",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A dead frozen pine snag 3 m tall, bare grey trunk split by frost, a few broken branch stubs, ice on the bark, roots gripping a snow mound, one branch snapped off lying at its foot. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, small loot pickup lying on snowy ground, readable silhouette from 10 metres. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T05:04:40.160707Z",
+  "completed_at": "2026-12-09T05:04:57.815782Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

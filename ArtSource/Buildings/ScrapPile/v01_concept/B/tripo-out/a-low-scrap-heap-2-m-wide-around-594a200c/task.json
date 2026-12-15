@@ -1,0 +1,19 @@
+{
+  "task_id": "594a200c-173d-430e-a3cf-d2624a4a5602",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "A low scrap heap 2 m wide around a crude iron workbench, a hammer and tongs lying on the bench, sheets of rusted plate leaning on it, a small hand-cranked grinding wheel, scrap gears and pipe pieces around. Game asset concept art, one object alone in the centre, three-quarter view from slightly above, plain flat light grey background, no people, no text, no logo. Low-poly PS2-era realism with simple realistic textures, hand-forged riveted steel in mid grey (not black), dull worn brass accents, light frost and snow on the top surfaces. Mood: a cold frozen industrial wasteland, machine faith, crude and heavy, survival. Not sci-fi glossy, no neon, no glowing lines.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-09T03:42:46.517015Z",
+  "completed_at": "2026-12-09T03:43:09.452760Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

@@ -96,3 +96,111 @@ Base path `ArtSource/Buildings/`.
 - ArtSource/Buildings/_field_batch/field_d0_five_sheet.jpg: the field five.
 - ArtSource/Buildings/Campfire/d0_256_A/CampfireA_d0_v2_sheet.jpg: campfire 2 m / 10 m, lit and out.
 - Each folder also has `turntable/*_2m.png, *_10m.png`.
+
+---
+
+# ART-3 additions, Thu 10 Dec 2026 (smelter, axe, pistol)
+Sheet: `ArtSource/Buildings/_field_batch/art3_d0_sheet.jpg` (lineup beside bench + field burner + 1.8 m figure). Lineup render alone: `art3_lineup.png`.
+
+## Cons first
+- **The smelter is 2.2 m tall.** It covers 1.62 x 1.72 m of the 2x2 tile. The grey box was 1.94 x 1.1 m tall. Fit the collider to the model.
+- **The smelter's door plate is part of the body** (not a separate part) and covers most of the mouth. Glow put at `SMELT_Fire` shows above the door and through the gap. There is no emit texture; the glow is the Coder's. The rust straps are a little warm in colour; no recolour at D0.
+- **The axe and pistol are simple hand-built boxes with procedural texels** (no Tripo). They read fine in the hand at 2 m but look plain up close. The axe poll looks a little like a hammer. No branding or text on either.
+
+## SmelterA (stone smelter): `ArtSource/Buildings/Smelter/d0_512_A/SmelterA_d0_512.fbx`
+- Texture: `SmelterA_d0_atlas_512.png` (512). Size 1.62 x 1.72 x 2.20 m. 2727 tris, about 108 texels/m.
+- Source: one Tripo Nexus v2 text-to-model call (110 credits), task 01a25c04-231a-7132-8acd-0df3a5e9978c. Raw file: `Smelter/tripo_mcp_A_nexus/model.fbx`.
+- Pivot: the **centre of the footprint box**, z=0 (new `pivot=bbox` option, so it sits centred on the 2x2 tile). Mouth faces -Y, the same front as the field burner's `BURN_Feed`.
+- Nodes:
+  - `SMELT_Fire` (0, -0.45, 0.40): fire, glow and light inside the mouth.
+  - `SMELT_Feed` (0, -1.50, 0): where the player stands to load ore and coal.
+  - `SMELT_Smoke` (0.31, 0.64, 2.20): chimney top, back-right corner. The smoke puff goes here, replacing `Height + 0.1`.
+  - `SMELT_Out` (0.95, 0, 0.30): bars-out point on the right side. Move it if the logic wants the output elsewhere.
+- States (Coder): running = glow at `SMELT_Fire` plus smoke at `SMELT_Smoke`; idle = neither.
+- Replaces `SmelterView` (Views.cs: MachineView "Furnace" block + "Window"; the "Making" tile can stay above at about 2.4 m).
+
+## AxeA: `ArtSource/Props/Axe/d0_256_A/AxeA_d0_256.fbx`
+- Texture: `AxeA_d0_atlas_256.png` (256), 340 texels/m. Size 0.04 x 0.21 x 0.85 m (handle length 0.85 m). 144 tris.
+- **Pivot at the grip** (hand centre, 0.10 m above the butt). Handle up +Z, blade edge toward -Y. These are the same axes as the Pick, so `BaseArt.MakePick` can hold it as is, with `AXE_Hit` in place of `PICK_Tip`.
+- Parts (rigid):
+  - `AXE_Handle`: wood, with a leather wrap at the grip.
+  - `AXE_Head`: forged steel.
+- Nodes:
+  - `AXE_Hit` (0, -0.16, 0.66): blade edge centre, where a chop lands.
+  - `AXE_Grip` (0, 0, 0): the hand.
+  - `AXE_Tip` (0, 0, 0.74): top of the head.
+- Replaces the in-hand grey box for the axe (sack item; the Lead says it is grey-boxed in the start check).
+
+## PistolA (plain heavy service pistol): `ArtSource/Props/Pistol/d0_256_A/PistolA_d0_256.fbx`
+- Texture: `PistolA_d0_atlas_256.png` (256), 340 texels/m. Size 0.03 x 0.23 x 0.18 m. 244 tris.
+- **Pivot at the grip** (hand centre). Muzzle toward -Y (Unity +Z with the FBX settings), up +Z, and the grip rakes back 16°. These are the same axes as ART-1's pistol s1_v01b.
+- Parts (rigid):
+  - `PIS_Frame`: frame, grip panels, trigger guard, mag base.
+  - `PIS_Slide`: moves back along +Y on a shot, about 0.02 m.
+  - `PIS_Trigger`.
+  - `PIS_Hammer`: tips back on X.
+- Nodes:
+  - `PIS_Muzzle` (0, -0.16, 0.09): muzzle flash and ray start.
+  - `PIS_Grip` (0, 0, 0).
+  - `PIS_MagOut`: below the grip, where a dropped magazine starts.
+- Replaces the in-hand grey box for the pistol. Note: ART-1 already made a Tripo pistol (`ArtSource/Props/Pistol/s1_v01b`, 128 px). This hand-built one was made because the Lead asked for one; pick one for the game.
+
+---
+
+# ART-3b, Thu 10 Dec 2026: fire, sticks, far shapes (director: strip to fire, weather, sticks)
+**DROPPED by the director:** SmelterA and PistolA above. Do not import them. The files stay on disk (the smelter's paid Nexus call was already made at 01:15). **KEPT:** AxeA.
+Sheet: `ArtSource/Buildings/_field_batch/art3b_d0_sheet.jpg`. All hand-built in Blender (`tools/art/art_fire_sticks.py`); 0 paid calls.
+FBX settings as before: forward -Z, up Y, FBX_SCALE_ALL, so Blender -Y = Unity +Z.
+
+## Cons first
+- **No flame mesh or light.** The flame and its light are the Coder's job, hung on `FIRE_Flame`; the sheet's flame light is render-only.
+- **The half state is small at 10 m** (a collapsed pile about 0.7 m across).
+- **The far shapes are flat grey boxes.** Shape only; they look plain inside about 30 m.
+- **Two far shapes go below z=0 on purpose.** The pylon's lean sinks a base corner 0.7 m. The hull's nose is buried 1.1 m.
+- **The sheet's fog is a test fog** (density 0.018/m, a renderer mix), not the game's fog. Shapes are clear at 80 m and faint at 150 m.
+
+## FireA (dying camp fire, 3 states): `ArtSource/Buildings/Fire/d0_256_A/FireA_d0.fbx`
+- Textures (all next to the FBX):
+  - `FireA_bark_atlas_256.png`, a copy of CampfireA's dead-tree bark.
+  - `FIRE_Coals_albedo_64.png`.
+  - `FIRE_Coals_emit_64.png`: this is the emission map.
+- Size: 0.91 m across. The full stack is 0.6 m tall. 514 tris in all.
+- **Pivot:** fire centre on the ground, z=0.
+- **Meshes (show one state at a time):**
+  - `FIRE_Full`: 9-stick teepee meeting at about 0.5 m, plus 3 sticks across the foot. The tops are charred.
+  - `FIRE_Half`: 6 short charred sticks fallen in.
+  - `FIRE_Embers`: an empty holding `FIRE_Embers_Ash` (grey ash ring, 0.42 m radius) and `FIRE_Embers_Stubs` (3 burnt stubs).
+  - `FIRE_Coals`: the ember bed. **Always on.** The Coder drives its emission strength.
+- **Nodes:**
+  - `FIRE_Flame` (0, 0, 0.25): flame and light point.
+  - `FIRE_Feed` (0, -0.65, 0): where the player stands to add sticks.
+- **States:**
+
+  | State | Mesh shown | Coals emission | Flame |
+  |---|---|---|---|
+  | full | `FIRE_Full` | about 3 | big |
+  | half | `FIRE_Half` | about 2 | small |
+  | embers | `FIRE_Embers` | about 1 | none |
+  | out | `FIRE_Embers` | 0 | none |
+
+- Replaces CampfireA's lit/low/out states. CampfireA itself is the ART-2 log star, kept.
+
+## SticksBundleA (bundle of sticks, carried / dropped): `ArtSource/Props/SticksBundle/d0_256_A/SticksBundleA_d0.fbx`
+- Texture: `SticksBundleA_bark_atlas_256.png` (same bark). Size 1.10 x 0.17 x 0.17 m, 9 sticks, 2 cord bands, 212 tris.
+- **Pivot:** lying on the ground, foot centre, z=0. Sticks run along X.
+- **Node:** `STICKS_Carry` (0, 0, 0.09): bundle centre. Parent this to the hand or shoulder when carried; the Coder sets the carry turn (for example along the back, at a slant).
+- States: dropped = as built. Carried = the same mesh on `STICKS_Carry`.
+
+## Far silhouettes (for 80-150 m in fog): `ArtSource/Landmarks/FarSilhouettes/d0_A/`
+- Texture: one flat grey 32 px, `Far_grey_32.png`, shared by all three.
+- Each is its own FBX with a root empty and one `_Body` mesh.
+- **Pivot:** foot centre, z=0.
+
+| Model | FBX | Size (m) | Tris | Shape |
+|---|---|---|---|---|
+| HullWreckA | `HullWreckA_d0.fbx` | 3.8 x 7.9 x 3.65 | 108 | Tracked hull, nose dug in, tipped 10°; cab, turret ring knocked askew, snapped barrel, two bent ribs |
+| PylonA | `PylonA_d0.fbx` | 6.0 x 6.5 x 14.1 | 564 | Lattice mast leaning 18° toward -Y; one cross-arm end snapped and hanging |
+| WallStubA | `WallStubA_d0.fbx` | 5.1 x 2.1 x 4.1 | 120 | 0.6 m concrete wall, jagged top 1.4-3.8 m, window hole, 2 rebar spikes, fallen block at the foot |
+
+- Turn them freely when placing; shape is the point, not facing.
+- New, no grey box. Collider: a box around the base if the player can reach them.

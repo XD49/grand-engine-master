@@ -1,0 +1,19 @@
+{
+  "task_id": "1f0978b8-6dbb-44d6-a8fa-738e09e6cdb4",
+  "type": "text_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "single full-body game character concept, front view, standing in a relaxed A-pose with arms held away from the body and legs slightly apart, empty hands, plain flat mid-grey background, even soft light, no text, no weapon. A lone survivor engineer in a frozen post-cyberpunk world, realistic proportions, worn and frost-dusted, muted cold colours, dark forged steel that is not black, scavenged electronics. Hooded dark slate parka ending at mid-thigh, face fully hidden by a respirator mask with two round filter canisters and dark round goggles, a scavenged circuit-board plate strapped on the chest, cable looms wrapped around the neck like a scarf, tool pouches on the belt, thick gloves and heavy boots.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-08T19:59:37.304302Z",
+  "completed_at": "2026-12-08T19:59:56.074642Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}
