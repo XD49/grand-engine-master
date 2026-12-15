@@ -203,6 +203,19 @@ namespace GE.Survival.Terrain.EditorTools
                     }
                     Debug.Log($"BIOME seed {seed}: STEEP within {Near} m: dry stretches no-water {cnt[1]} ({len[1]:0} m), ravine {cnt[2]} ({len[2]:0} m), too steep {cnt[3]} ({len[3]:0} m); {cuts} cut a wet line in two, {cutRC} of them between river and creek; steep ones: {rapids} rapids (nearest {nearRapid:0} m), {falls} falls (nearest {nearFall:0} m)");
                     foreach (var s in lens) Debug.Log($"BIOME seed {seed}: STEEP {s}");
+                    // RAPIDS-1: the wet rapid stretches (steep, not a fall) within Near, the nearest one's middle for the stills
+                    int rn = 0; float rl = 0f, rBest = 1e9f; Vector2 rAt = default; int j = 0;
+                    while (j < n)
+                    {
+                        if (!v.RiverRapidAt(j)) { j++; continue; }
+                        int a = j; float L = 0f, dN = 1e9f, dr = 0f; int mid = j;
+                        while (j < n && v.RiverRapidAt(j)) { float d = v.RiverWorld(j).magnitude; if (d < dN) { dN = d; mid = j; } if (j + 1 < n && !v.RiverBreak(j)) L += (v.RiverWorld(j + 1) - v.RiverWorld(j)).magnitude; bool brk = v.RiverBreak(j); j++; if (brk) break; }
+                        dr = v.RiverLevelAt(a) - v.RiverLevelAt(j - 1);
+                        if (dN > Near) continue;
+                        rn++; rl += L; Debug.Log($"BIOME seed {seed}: RAPID {L:0} m drop {dr:0.0} m kind {v.RiverKindAt(a)} {dN:0} m from spawn, nearest point ({v.RiverWorld(mid).x:0.0}, {v.RiverWorld(mid).y:0.0})");
+                        if (dN < rBest) { rBest = dN; rAt = v.RiverWorld(mid); }
+                    }
+                    Debug.Log($"BIOME seed {seed}: RAPIDS within {Near} m: {rn} stretches, {rl:0} m; nearest {rBest:0} m at ({rAt.x:0.0}, {rAt.y:0.0})");
                 }
             }
             catch (System.Exception e) { Debug.LogException(e); code = 1; }
@@ -262,6 +275,30 @@ namespace GE.Survival.Terrain.EditorTools
                     foreach (var pr in probes) Debug.Log($"BIOME seed {seed}: HANG at {pr}");
                     Debug.Log($"BIOME seed {seed}: HANG {(ValleyMap.NoHangCut ? "before" : "after")}{(shape.valley.netWidthFromArea ? "" : " (old width)")}: {hang} edge cells over 0.3 m above the dry land beside (worst {worst:0.00} m at {wp}); wet ground {wet} m2 within {R} m");
                 }
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; }
+            EditorApplication.Exit(code);
+        }
+        public static void RapidProbeAndQuit()
+        {
+            int code = 0;
+            try
+            {
+                var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath); var shape = t.shape; shape.valley.fromNet = true;
+                foreach (int sd in new[] { 1, 2, 3, 4 })
+                {
+                    var gg = new TerrainGen(sd, shape); var vv = gg.Valley; int all = 0, yes = 0, inW = 0; var sw = new System.Diagnostics.Stopwatch(); string bad = "";
+                    for (int k = 0; k < vv.RiverPoints; k++)
+                    {
+                        if (!vv.RiverRapidAt(k)) continue; var w = vv.RiverWorld(k); if (w.magnitude > 500f) continue;
+                        sw.Start(); var pi = gg.Info(w.x, w.y); sw.Stop(); all++; if (pi.Rapids) yes++; if (pi.WaterDist < 0f) inW++;
+                        else if (bad.Length < 400) bad += $" k{k}({w.x:0},{w.y:0}) {pi.Water} {pi.WaterDist:0.0} m;";
+                    }
+                    Debug.Log($"BIOME RFLAG seed {sd}: {all} rapid line points within 500 m at scale 1: Rapids {yes}, in the water {inW}; {sw.Elapsed.TotalMilliseconds / Mathf.Max(1, all):0.00} ms a call; dry ones:{bad}");
+                }
+                var v = new TerrainGen(4, shape).Valley; int best = -1; float bd = 1e9f;
+                for (int k = 0; k < v.RiverPoints; k++) if (v.RiverRapidAt(k)) { float d = v.RiverWorld(k).magnitude; if (d < bd) { bd = d; best = k; } }
+                for (int k = Mathf.Max(0, best - 14); k < Mathf.Min(v.RiverPoints, best + 26); k++) Debug.Log("BIOME RPROBE " + v.RapidProbe(k));
             }
             catch (System.Exception e) { Debug.LogException(e); code = 1; }
             EditorApplication.Exit(code);

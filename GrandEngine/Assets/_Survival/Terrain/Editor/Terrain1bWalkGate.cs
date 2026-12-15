@@ -43,6 +43,8 @@ namespace GE.Survival.Terrain.EditorTools
         static bool viewOnly; public static void RunViewAndQuit() { viewOnly = true; RunAndQuit(); }
         // PROF-1 (director: frame drops while playing, 12-15): a plain walk (no F4), 120 s each: as it starts, then falling snow off,
         // then the fog out to 500 m (its farthest step); the frame times and what they went on, by the profiler's own markers
+        // RAPIDS-1: stills of the nearest rapid to the spawn (-walkSeed N is the seed itself here): one at eye height on the bank, one top-down
+        static bool rapidOnly; public static void RunRapidStillsAndQuit() { rapidOnly = true; RunAndQuit(); }
         static bool profileOnly; public static void RunProfileAndQuit() { profileOnly = true; RunAndQuit(); }
         public static void RunAndQuit()
         {
@@ -58,14 +60,15 @@ namespace GE.Survival.Terrain.EditorTools
             // -walkSeed N: start the search at seed N (B2: walk seeds 1-4 in turn)
             var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-walkSeed"), first = 1;
             if (ai >= 0 && ai + 1 < args.Length && int.TryParse(args[ai + 1], out int fs)) first = Mathf.Max(1, fs);
-            for (int sd = first; sd <= 40; sd++)
+            if (rapidOnly) { t.seed = first; seedNote = $"seed {first} (rapid stills)"; }
+            else for (int sd = first; sd <= 40; sd++)
             {
                 var path = Route(new TerrainGen(sd, t.shape) { Scale = TerrainOne.Scales[0], KeepFloorM = TerrainOne.ScaleKeepFloorM[0] }, Vector3.zero, Out, 0.36f, out var n);
                 if (path.Count > 0) { t.seed = sd; seedNote += $"seed {sd}: {n}"; break; }
                 if (sd <= first + 2) seedNote += $"seed {sd}: {n}; ";
                 if (sd == 40) { t.seed = 1; seedNote += "none of seeds 1-40 has a way 3 km out the walk rules can climb (under 20 deg, no 3 m piece over 26 deg, no ledge point over 28 deg); seed 1"; }
             }
-            jobs.Clear(); jobs.Push(profileOnly ? ProfileWalk() : viewOnly ? ViewGate() : gapOnly ? GapGate() : trackOnly ? TrackGate() : Gate()); t0 = EditorApplication.timeSinceStartup;
+            jobs.Clear(); jobs.Push(rapidOnly ? RapidStills() : profileOnly ? ProfileWalk() : viewOnly ? ViewGate() : gapOnly ? GapGate() : trackOnly ? TrackGate() : Gate()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -576,6 +579,39 @@ namespace GE.Survival.Terrain.EditorTools
                 if (T.ScaleName != want) widthOk = false;
             }
             Check("F6 held steps x0.75 (default) -> x1 -> x0.5 -> x0.75", widthOk);
+        }
+        static IEnumerator RapidStills()
+        {
+            float give = Time.realtimeSinceStartup + 120f;
+            while (Time.realtimeSinceStartup < give && (!(T = Object.FindAnyObjectByType<TerrainOne>()) || !T.Ready || !(M = Object.FindAnyObjectByType<MoveRig>()) || !M.Ready)) yield return null;
+            if (!T || !T.Ready) { Log("STUCK the scene did not get ready"); fails++; yield break; }
+            yield return Frames(30);
+            var g = T.Gen; var v = g.Valley; if (v == null) { Log("RAPID no valley"); fails++; yield break; }
+            int best = -1; float bd = 1e9f;
+            for (int k = 0; k < v.RiverPoints; k++) if (v.RiverRapidAt(k)) { float d = v.RiverWorld(k).magnitude; if (d < bd) { bd = d; best = k; } }
+            if (best < 0) { Log("RAPID none on this seed"); yield break; }
+            // the steepest point of that stretch (its middle, not the end nearest the spawn)
+            { int a0 = best, b0 = best; while (a0 > 0 && v.RiverRapidAt(a0 - 1) && !v.RiverBreak(a0 - 1)) a0--; while (b0 + 1 < v.RiverPoints && v.RiverRapidAt(b0 + 1) && !v.RiverBreak(b0)) b0++;
+              for (int q = a0; q <= b0; q++) if (v.RiverSlopeAt(q) > v.RiverSlopeAt(best)) best = q; }
+            int k1 = Mathf.Min(best + 1, v.RiverPoints - 1), k0 = k1 - 1;
+            // the valley land is not scaled by the width step (Height and Info read the valley's own metres)
+            Vector2 a = v.RiverWorld(k0), b = v.RiverWorld(k1), c = v.RiverWorld(best), tg = (b - a).normalized, nrm = new Vector2(-tg.y, tg.x);
+            float side = v.RiverHalfWidthAt(best) + 3f; Vector2 st = c + nrm * side;
+            for (int q = 0; q < 40 && g.Info(st.x, st.y).WaterDist < 2.5f; q++) { side += 1f; st = c + nrm * side; } // on dry land, 2.5 m from the edge
+
+            var pi = g.Info(c.x, c.y);
+            Log($"RAPID seed {T.Gen.Seed}: nearest rapid {bd:0} m from spawn (source), at land ({c.x:0.0}, {c.y:0.0}); slope {v.RiverSlopeAt(best):0.00}; point call there: water {pi.Water}, dist {pi.WaterDist:0.0} m, rapids {pi.Rapids}, surface {pi.WaterSurface:0.0}");
+            float yaw = Mathf.Atan2(-nrm.x, -nrm.y) * Mathf.Rad2Deg;
+            T.Player.Teleport(Local(new Vector3(st.x, g.Height(st.x, st.y) + 1.2f, st.y)), yaw);
+            float giveR = Time.realtimeSinceStartup + 60f; yield return Frames(5); while (!T.Ready && Time.realtimeSinceStartup < giveR) yield return null;
+            yield return Seconds(4f);
+            T.Camera.Yaw = yaw; T.Camera.Pitch = 12f; yield return Seconds(1.5f);
+            TrackStill($"rapid_seed{T.Gen.Seed}_eye");
+            var cam = T.Camera.Cam; var tr = cam.transform; var p0 = tr.position; var r0 = tr.rotation; bool fog0 = RenderSettings.fog;
+            var cl = Local(new Vector3(c.x, g.Height(c.x, c.y), c.y)); tr.SetPositionAndRotation(cl + Vector3.up * 60f, Quaternion.Euler(90f, yaw, 0f)); RenderSettings.fog = false;
+            TrackStill($"rapid_seed{T.Gen.Seed}_top");
+            RenderSettings.fog = fog0; tr.SetPositionAndRotation(p0, r0);
+            Log($"RAPID stills written: {Stills}");
         }
         static void TrackStill(string name)
         {

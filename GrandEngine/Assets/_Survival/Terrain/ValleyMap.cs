@@ -610,7 +610,7 @@ namespace GE.Survival.Terrain
         public const float BendRefM = 30f;  // (guess) a bend this tight or tighter is strength 1; past ~200 m radius it reads straight
         public void WaterNear(float x, float z, float maxM, ref PointInfo p)
         {
-            var m = new Vector2(x + SpawnM.x, z + SpawnM.y); Vector2 at = m; int line = -1; p.Water = PointWater.None; p.WaterDist = maxM;
+            var m = new Vector2(x + SpawnM.x, z + SpawnM.y); Vector2 at = m; int line = -1; p.Water = PointWater.None; p.WaterDist = maxM; p.Rapids = false;
             if (Wet(m))
             {
                 p.Water = WaterKindAt(m);
@@ -632,9 +632,9 @@ namespace GE.Survival.Terrain
                     // POINT-2 (Coder 2, 12-15): the line's water reaches past its flat (WetAt's reach, thinned by HANG-1): the edge is
                     // marched on Wet (the one test the water is drawn by) along the way to the line, from just short of the full reach
                     int k = NearestWetLine(m, out float d);
-                    if (k >= 0 && d - rHalf[k] - Mathf.Min(6f, rHalf[k]) - 1f < best)
+                    if (k >= 0 && d - WetReach(k) - 1f < best)
                     {
-                        float e = MarchTo(m, Foot(m, k), Mathf.Max(0f, d - rHalf[k] - Mathf.Min(6f, rHalf[k]) - 1f), out var q);
+                        float e = MarchTo(m, Foot(m, k), Mathf.Max(0f, d - WetReach(k) - 1f), out var q);
                         if (e < best) { best = e; line = k; at = q; p.Water = rKind[k] == 0 ? PointWater.River : PointWater.Creek; }
                     }
                 }
@@ -669,7 +669,7 @@ namespace GE.Survival.Terrain
             if (p.Running && line >= 0)
             {
                 if (p.WaterSurface == GroundData.NoWater) p.WaterSurface = net != null ? LineLevel(line, at) - rCarve[line] + rWet[line] : RiverLevelAt(line);
-                LineBend(line, m, out p.Bend, out p.BendStrength); p.StreamSlope = LineSlope(line);
+                LineBend(line, m, out p.Bend, out p.BendStrength); p.StreamSlope = LineSlope(line); p.Rapids = net != null && rRapid[line];
             }
             if (p.WaterSurface == GroundData.NoWater) p.WaterSurface = float.NaN;
         }
@@ -746,7 +746,7 @@ namespace GE.Survival.Terrain
             if (nearWet == null) lock (wetLock) if (nearWet == null)
             {
                 var sites = new List<Vector2>(); var idx = new List<int>();
-                for (int k = 0; k < river.Length; k++) if (rWet[k] > 0.05f && rRav[k] < 0.5f && rSlope[k] < S.netDrySlope) { sites.Add(river[k]); idx.Add(k); }
+                for (int k = 0; k < river.Length; k++) if (rWet[k] > 0.05f && rRav[k] < 0.5f && !rFall[k]) { sites.Add(river[k]); idx.Add(k); }
                 var g = Nearest(sites.ToArray(), out var dc); wetIndex = idx.ToArray(); dWetC = dc; nearWet = g;
             }
             int i = Mathf.FloorToInt((m.x - o.x) / Cell), j = Mathf.FloorToInt((m.y - o.y) / Cell);
@@ -890,9 +890,16 @@ namespace GE.Survival.Terrain
         public int RiverKindAt(int k) => net != null ? rKind[k] : 0; // B2: 0 the river, 1 a creek, 2 a dry ravine
         // B2: the strip's half width at river point k, and whether water shows there (creeks narrower; ravines and steep beds dry)
         public float RiverHalfWidthAt(int k) => net != null ? rHalf[k] + Mathf.Min(4f, rHalf[k]) : RiverHalfWidth;
-        public bool RiverWetAt(int k) => net == null || (rWet[k] > 0.05f && rRav[k] < 0.5f && rSlope[k] < S.netDrySlope);
-        // why a net line point is dry (editor counts): 0 wet, 1 no water on it, 2 a ravine, 3 too steep (netDrySlope)
-        public int RiverDryWhy(int k) => net == null ? 0 : rWet[k] <= 0.05f ? 1 : rRav[k] >= 0.5f ? 2 : rSlope[k] >= S.netDrySlope ? 3 : 0;
+        public bool RiverWetAt(int k) => net == null || (rWet[k] > 0.05f && rRav[k] < 0.5f && !rFall[k]);
+        // why a net line point is dry (editor counts): 0 wet, 1 no water on it, 2 a ravine, 3 a fall (RAPIDS-1: steep but not a fall is wet)
+        public int RiverDryWhy(int k) => net == null ? 0 : rWet[k] <= 0.05f ? 1 : rRav[k] >= 0.5f ? 2 : rFall[k] ? 3 : 0;
+        public bool RiverRapidAt(int k) => net != null && rRapid[k];
+        // RAPIDS-1 probe (editor): a line point's numbers: slope, rapid / fall, the bed level, the water level drawn and the ground on it
+        public string RapidProbe(int k)
+        {
+            var m = river[k]; float hg = HeightM(m.x, m.y), wl = WaterLevelM(m.x, m.y, out _, out _, out _);
+            return $"k {k} line {lineOf[k]} slope {rSlope[k]:0.000} rapid {rRapid[k]} fall {rFall[k]} narrow {rNarrow[k]:0.00} half {rHalf[k]:0.0} wet {rWet[k]:0.00} carve {rCarve[k]:0.00} rLevel {rLevel[k]:0.00} line lvl {LineLevel(k, m) - rCarve[k] + rWet[k]:0.00} ground {hg:0.00} water {(wl == GroundData.NoWater ? "none" : wl.ToString("0.00"))}";
+        }
         public float RiverSlopeAt(int k) => net != null ? rSlope[k] : 0f;
         public string Describe()
         {

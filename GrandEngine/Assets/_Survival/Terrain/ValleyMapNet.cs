@@ -22,6 +22,32 @@ namespace GE.Survival.Terrain
     {
         ValleyNet net;
         List<int> lineOf; float[] rLevel, rW, rSlope, rHalf, rCarve, rWet, rRav; byte[] rKind; Vector2[] rTan;
+        // RAPIDS-1 (director 12-15 "Yes, rapids"): a stretch steeper than netDrySlope stays wet: narrower and shallower (rNarrow),
+        // open water, never frozen (rRapid). A stretch that drops RapidsFallDropM within RapidsFallRunM somewhere is a fall: dry
+        // as before (falls are not built)
+        bool[] rFall, rRapid; float[] rNarrow;
+        const float SheetFromSlope = 0.05f; // (guess) RAPIDS-1: steeper than this the water follows the bed
+        const float RapidsFallDropM = 3f, RapidsFallRunM = 10f;
+        const float RapidsNarrowMin = 0.5f, RapidsFullSlope = 0.3f; // (guesses) the share of the width and depth left at RapidsFullSlope and steeper
+        float WetReach(int k) => (rHalf[k] + Mathf.Min(6f, rHalf[k])) * rNarrow[k];
+        void Rapids()
+        {
+            int n = river.Length; rFall = new bool[n]; rRapid = new bool[n]; rNarrow = new float[n]; for (int k = 0; k < n; k++) rNarrow[k] = 1f;
+            int i = 0;
+            while (i < n)
+            {
+                if (rSlope[i] < S.netDrySlope) { i++; continue; }
+                int a = i; while (i < n && rSlope[i] >= S.netDrySlope) { bool brk = i + 1 < n && lineOf[i] != lineOf[i + 1]; i++; if (brk) break; }
+                int b = i - 1; bool fall = false;
+                for (int p = a; p <= b && !fall; p++) { float run = 0f; int q = p; while (q < b && run < RapidsFallRunM) { run += (river[q + 1] - river[q]).magnitude; q++; } if (rLevel[p] - rLevel[q] >= RapidsFallDropM) fall = true; }
+                for (int p = a; p <= b; p++)
+                {
+                    if (fall) { rFall[p] = true; continue; }
+                    if (rWet[p] <= 0.05f || rRav[p] >= 0.5f) continue; // no water on it anyway (a dry line, a ravine)
+                    rRapid[p] = true; rNarrow[p] = Mathf.Lerp(1f, RapidsNarrowMin, Mathf.InverseLerp(S.netDrySlope, RapidsFullSlope, rSlope[p])); rWet[p] *= rNarrow[p];
+                }
+            }
+        }
         float[] dMainC; Vector2[] mainPts;
         public ValleyNet Net => net;
         float netBuildMs; bool pondOnCreek; float spawnFromMain; int[] lineOrder;
@@ -295,7 +321,7 @@ namespace GE.Survival.Terrain
                 }
             }
             river = rl.ToArray(); rLevel = lvl.ToArray(); rW = wl.ToArray(); rSlope = sl.ToArray(); rTan = tl.ToArray();
-            rHalf = hl.ToArray(); rCarve = cl.ToArray(); rWet = wtl.ToArray(); rRav = rvl.ToArray(); rKind = kl.ToArray();
+            rHalf = hl.ToArray(); rCarve = cl.ToArray(); rWet = wtl.ToArray(); rRav = rvl.ToArray(); rKind = kl.ToArray(); Rapids();
             nearRiver = Nearest(river, out dRiverC);
             // the creeks (their own list: the ravine sub-biome, the beaver pond) and the river alone (the river sub-biome, the spawn)
             creek.Clear(); creekOf.Clear(); var mp2 = new List<Vector2>(); int lastSeg = -1, run = 0;
@@ -618,16 +644,20 @@ namespace GE.Survival.Terrain
             // only moves the cliff, so the depth runs out to nothing instead: in full to the line's own depth over the ground, then
             // thinning to none at twice that, and thinning to none over the reach's last HangFadeM. The surface then meets the ground.
             float lvl = LineLevel(k, m) - rCarve[k] + rWet[k];
+            // RAPIDS-1: on a rapid the bed under the line can lie metres under the line's smoothed level (the steep reach): the water is
+            // a thin sheet rWet over the bed at the line's middle, not the smoothed level (which the taper below would cut away). The same
+            // on the run-in and run-out (slope over SheetFromSlope): flat pools keep their depth
+            if (rRapid[k] || rSlope[k] > SheetFromSlope) { var f = Foot(m, k); lvl = Mathf.Min(lvl, HeightM(f.x, f.y) + rWet[k]); }
             if (!NoHangCut)
             {
                 float hg = HeightM(m.x, m.y), e = lvl - hg; if (e <= 0f) return lvl;
                 float wd = Mathf.Max(0.05f, rWet[k]), depth = e <= wd ? e : wd * Mathf.Max(0f, 1f - (e - wd) / wd);
-                float reach = rHalf[k] + Mathf.Min(6f, rHalf[k]), s = Mathf.Clamp01((reach - dr) / HangFadeM); depth *= s * s * (3f - 2f * s);
+                float reach = WetReach(k), s = Mathf.Clamp01((reach - dr) / HangFadeM); depth *= s * s * (3f - 2f * s);
                 if (depth <= 0.001f) return GroundData.NoWater;
                 lvl = hg + depth;
             }
             depthShare = 1f;
-            bool open = rKind[k] == 0 && (rSlope[k] >= S.riverOpenSlope || Mathf.Clamp01(Noise.Fbm(Seed + 101, river[k].x, river[k].y, 1f / Mathf.Max(5f, S.riffleSizeM), 2) * 1.5f + 0.5f) > 1f - S.riffleShare);
+            bool open = rRapid[k] || rKind[k] == 0 && (rSlope[k] >= S.riverOpenSlope || Mathf.Clamp01(Noise.Fbm(Seed + 101, river[k].x, river[k].y, 1f / Mathf.Max(5f, S.riffleSizeM), 2) * 1.5f + 0.5f) > 1f - S.riffleShare);
             if (S.riverIce && !open) { iceM = S.riverIceThickness * MouthShare(m); snowShare = IceSnow(m, 0.5f, iceM); }
             return lvl;
         }
@@ -635,10 +665,10 @@ namespace GE.Survival.Terrain
         float MaxWetReach()
         {
             if (maxWetReach >= 0f) return maxWetReach; float r = 0f;
-            for (int k = 0; k < rHalf.Length; k++) if (rWet[k] > 0.05f && rRav[k] < 0.5f) r = Mathf.Max(r, rHalf[k] + Mathf.Min(6f, rHalf[k]));
+            for (int k = 0; k < rHalf.Length; k++) if (rWet[k] > 0.05f && rRav[k] < 0.5f) r = Mathf.Max(r, WetReach(k));
             return maxWetReach = r;
         }
-        bool WetAt(int k, float dr) => k >= 0 && rWet[k] > 0.05f && rRav[k] < 0.5f && rSlope[k] < S.netDrySlope && dr < rHalf[k] + Mathf.Min(6f, rHalf[k]);
+        bool WetAt(int k, float dr) => k >= 0 && rWet[k] > 0.05f && rRav[k] < 0.5f && !rFall[k] && dr < WetReach(k);
         // the nearest line point that carries water here: every line point nearest a cell of the 4 x 4 round m, the exact distance to
         // its line's pieces 16 m either way
         int NetNearestWet(Vector2 p, out float dBest)

@@ -24,6 +24,7 @@ namespace GE.Survival.Terrain
         public BendSide Bend;        // rivers and creeks: the point on the inside or outside of the line's bend here, or straight
         public float BendStrength;   // 0-1 from the line's curvature (1 = a radius of BendRefM or tighter)
         public float StreamSlope;    // rivers and creeks: the bed's fall at the nearest line point, m per m
+        public bool Rapids;          // RAPIDS-1: the nearest running water is a rapid (steep, narrow, fast, open: never frozen)
         public float WindExposure;   // the wind's share here (1 = the valley floor's open ground; more with height, less sheltered)
     }
     public struct LandPoint
