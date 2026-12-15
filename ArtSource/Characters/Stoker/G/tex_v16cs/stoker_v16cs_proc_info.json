@@ -1,0 +1,85 @@
+{
+ "layers": [
+  "wear",
+  "cavity",
+  "grime",
+  "rust",
+  "oil",
+  "soot",
+  "chimney",
+  "ash",
+  "runoff",
+  "heat",
+  "frost"
+ ],
+ "pbr": {
+  "root": "D:/Game Dev/Dopamine Factory/ArtSource/_PhotoSource/ambientCG",
+  "tile_m": 0.625,
+  "wash": 0.45,
+  "wood_lum": 0.1,
+  "slots": {
+   "steel": "Metal038",
+   "bare": "Metal032",
+   "rust": "Metal041B",
+   "soot": "Metal046B",
+   "wood": "Wood098"
+  },
+  "relief_mm": {
+   "steel": 0.35,
+   "bare": 0.1,
+   "rust": 0.6,
+   "soot": 0.25,
+   "wood": 0.8
+  },
+  "project": "uv"
+ },
+ "presets": {
+  "pbr_modest": {
+   "strengths": {
+    "wear": 1,
+    "cavity": 0.5,
+    "grime": 1,
+    "rust": 1,
+    "oil": 1,
+    "soot": 1,
+    "chimney": 1.6,
+    "ash": 1,
+    "runoff": 0.6,
+    "heat": 1,
+    "frost": 0.45,
+    "pbr": true
+   },
+   "mean_linear_albedo": {
+    "A": 0.1213,
+    "B": 0.0884,
+    "C": 0.0691
+   },
+   "cover": {
+    "wear": 0.0733,
+    "cavity": 0.0441,
+    "grime": 0.056,
+    "rust": 0.0159,
+    "oil": 0.041,
+    "soot": 0.1056,
+    "chimney": 0.0338,
+    "ash": 0.0003,
+    "runoff": 0.0171,
+    "heat": 0.0133,
+    "frost": 0.0423
+   }
+  }
+ },
+ "mask_cover_at_1": {
+  "wear": 0.0733,
+  "cavity": 0.0882,
+  "grime": 0.056,
+  "rust": 0.026,
+  "oil": 0.041,
+  "soot": 0.1056,
+  "chimney": 0.0204,
+  "ash": 0.0003,
+  "runoff": 0.0286,
+  "heat": 0.0133,
+  "frost": 0.094
+ }
+}

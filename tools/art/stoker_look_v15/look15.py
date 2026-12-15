@@ -53,6 +53,37 @@ for i in range(9):                                                      # dead t
 w = sc.world or bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; BG = w.node_tree.nodes["Background"]
 BG.inputs[0].default_value = (0.56, 0.59, 0.64, 1); BG.inputs[1].default_value = 1.0
 sd = bpy.data.lights.new("sun", "SUN"); su = bpy.data.objects.new("sun", sd); sc.collection.objects.link(su); su.rotation_euler = (math.radians(52), 0, math.radians(30)); sd.energy = 2.2; sd.color = (1.0, 0.98, 0.95)
+LIGHT = os.environ.get("LIGHT", "day")                                    # SHEEN-1: day (studio-ish overcast + sun), overcast (white sky, no sun), night (dark, fire only)
+PROOF = os.environ.get("PROOF", "")                                       # SHEEN-1 proof: a = colour only (rough 0.9, metal 0), b = flat mid-grey colour, roughness + metal as is
+if LIGHT == "overcast": sd.energy = 0.0; BG.inputs[1].default_value = 1.35
+if LIGHT == "night":
+    sd.energy = 0.0; BG.inputs[0].default_value = (0.010, 0.012, 0.018, 1); BG.inputs[1].default_value = 1.0
+    fd = bpy.data.lights.new("campfire", "POINT"); fo = bpy.data.objects.new("campfire", fd); sc.collection.objects.link(fo)
+    fo.location = (C.x + 1.4, C.y - 1.6, LO.z + 0.35); fd.energy = 250.0; fd.color = (1.0, 0.55, 0.25); fd.shadow_soft_size = 0.3
+if PROOF == "e":                                                          # e = the albedo map unlit (emission only): what is painted, no light at all
+    am = bpy.data.materials["m15_atlas"]; an = am.node_tree; ab = an.nodes["Principled BSDF"]; ta = an.nodes["T_albedo"]
+    an.links.new(ta.outputs[0], ab.inputs["Emission Color"]); ab.inputs["Emission Strength"].default_value = 1.0
+    for l in list(ab.inputs["Base Color"].links): an.links.remove(l)
+    ab.inputs["Base Color"].default_value = (0, 0, 0, 1); ab.inputs["Metallic"].default_value = 0.0
+    for l in list(ab.inputs["Metallic"].links): an.links.remove(l)
+    for l in list(ab.inputs["Roughness"].links): an.links.remove(l)
+    ab.inputs["Roughness"].default_value = 1.0; ab.inputs["Specular IOR Level"].default_value = 0.0
+if PROOF in ("n", "g"):                                                   # n = normal map off; g = pure clay (grey, rough 0.9, metal 0, no normal map)
+    am = bpy.data.materials["m15_atlas"]; an = am.node_tree; ab = an.nodes["Principled BSDF"]
+    for l in list(ab.inputs["Normal"].links): an.links.remove(l)
+    if PROOF == "g":
+        for k in ("Base Color", "Roughness", "Metallic"):
+            for l in list(ab.inputs[k].links): an.links.remove(l)
+        ab.inputs["Base Color"].default_value = (0.18, 0.18, 0.18, 1); ab.inputs["Roughness"].default_value = 0.9; ab.inputs["Metallic"].default_value = 0.0
+if PROOF in ("a", "b"):
+    am = bpy.data.materials["m15_atlas"]; an = am.node_tree; ab = an.nodes["Principled BSDF"]
+    if PROOF == "a":
+        for k in ("Roughness", "Metallic"):
+            for l in list(ab.inputs[k].links): an.links.remove(l)
+        ab.inputs["Roughness"].default_value = 0.9; ab.inputs["Metallic"].default_value = 0.0
+    else:
+        for l in list(ab.inputs["Base Color"].links): an.links.remove(l)
+        ab.inputs["Base Color"].default_value = (0.18, 0.18, 0.18, 1)
 cd = bpy.data.cameras.new("cam"); cam = bpy.data.objects.new("cam", cd); sc.collection.objects.link(cam); sc.camera = cam
 def aim(loc, tgt, lens): cam.location = loc; cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); cd.lens = lens
 def shot(name, rx=900, ry=1000):
@@ -72,6 +103,7 @@ for tag, h in (("cold", 0.0), ("hot", 1.0)):
     gup = (GW.to_3x3() @ Vector((0, 0, 1))); gup = (gup - gx * gup.dot(gx)).normalized(); cam.location = gc - gx * 1.1
     cam.rotation_euler = Matrix((gup.cross(-gx), gup, -gx)).transposed().to_euler(); cd.lens = 70; shot(f"core_straight_{tag}", 900, 900)   # v15g: judge spokes vs ring bars
     aim((FC.x + 0.5, FC.y - 0.7, FC.z + 0.15), FC + Vector((-0.1, 0, 0)), 55); shot(f"close_legs_{tag}", 900, 900)
+    WC = cen("torso"); aim((WC.x + 0.35, WC.y - 1.05, WC.z + 0.12), WC, 55); shot(f"close_waist_{tag}", 900, 900)   # SHEEN-1: the waist drum
     aim((TC.x - 0.85, TC.y - 0.12, TC.z + 0.06), TC, 55); shot(f"graze_chest_{tag}", 900, 900)          # BAKE-1: side / glancing views where baked
     aim((TC.x + 0.85, TC.y - 0.12, TC.z + 0.06), TC, 55); shot(f"graze_chestR_{tag}", 900, 900)        # (not modelled) pipe, hinge, hubs, collar
     aim((FC.x + 0.75, FC.y - 0.08, FC.z + 0.2), FC + Vector((-0.1, 0, 0.12)), 55); shot(f"graze_legs_{tag}", 900, 900)   # and sole step show

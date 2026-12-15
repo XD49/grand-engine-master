@@ -22,6 +22,12 @@ pos = L("pos") * 2 - 1; nw = L("nrmw") * 2 - 1; edge = L("edge")[..., 0]; hgt = 
 part = np.rint(L("part")[..., 0] * 64).astype(int); INFO = json.load(open(f"{D}/bake_info.json")); PI = INFO["part_index"]
 N = proc.shape[0]; cover = part > 0
 ao = np.clip(ao / np.percentile(ao[cover], 90), 0, 1)
+if CFG.get("sheen"):                                                     # SHEEN-1: the low AO is dark over whole faces (parts shade each other in the bind pose), so dirt and
+    from PIL import ImageFilter as _IF                                   # shade landed on broad faces and the one open facet read as a pale band. Keep only the crease part:
+    _r = CFG["sheen"].get("ao_crease_r_px", 10) * ao.shape[0] / 2048     # AO relative to its own neighbourhood (1 on broad faces, <1 in creases), a trace of the absolute AO
+    _b = lambda a: np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).filter(_IF.GaussianBlur(_r))).astype(np.float32) / 255
+    _cw = _b(cover.astype(np.float32)); _lo = np.where(_cw > 1e-3, _b(ao * cover) / np.maximum(_cw, 1e-3), 1)
+    ao = np.clip(1 - np.maximum(_lo - ao, 0) * 2.5, 0, 1) * (0.88 + 0.12 * ao)
 def lum(c): return (c * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(-1)
 def sstep(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def pm(*names): return np.isin(part, [PI[n] for n in names if n in PI])
@@ -84,7 +90,12 @@ for n, w in items:
     if n in PI: ew[part == PI[n]] = w
 for px, py_, pz, s_ in EW.get("rub_points", []):
     ew = np.maximum(ew, s_ * (1 - sstep(0.03, 0.07, np.sqrt((x - px) ** 2 + (z - pz) ** 2 + (y - py_) ** 2))))
-wear = np.clip(sstep(0.08, 0.35, edge) * ew * (0.5 + 0.9 * nzf), 0, 1)
+SH = CFG.get("sheen")                                                    # SHEEN-1 (opt-in): every light area explains itself -- no soft pale clouds
+if SH:                                                                   # wear only on crisp edges + rub points, broken by a hard noise threshold, no cloudy fade
+    we0, we1 = SH.get("wear_edge", [0.5, 0.72])
+    wear = np.clip(sstep(we0, we1, edge) * np.minimum(ew * 2.2, 1) * sstep(0.42, 0.5, nzf), 0, 1)
+else:
+    wear = np.clip(sstep(0.08, 0.35, edge) * ew * (0.5 + 0.9 * nzf), 0, 1)
 # ---- back seams + rivets (optional)
 BS = A_.get("back_seams"); Hm = Z0.copy(); riv = Z0.copy(); bead = Z0.copy(); back = Z0.copy()
 if BS:
@@ -148,7 +159,8 @@ oil = np.clip(oil * sstep(0.85, 0.45, ao) * 1.4 * (0.5 + 0.8 * nz), 0, 1) * (1 -
 # ---- low grime (snow melt + ash splashed up)
 GR = A_["grime_low"]; grime = np.clip(sstep(GR["top"], 0.03, z) * pm(*GR["parts"]) * (0.55 + 0.6 * fbm(pos, 14.0, 41)), 0, 1)
 # ---- NEW cavity dirt: grey-brown grime packed in every crease (low AO), broken by noise
-CV = A_.get("cavity", {}); cavity = np.clip(sstep(CV.get("ao_hi", 0.82), CV.get("ao_lo", 0.42), ao) * (0.45 + 0.9 * fbm(pos, 18.0, 71)) * cover * (1 - wear), 0, 1)
+CV = A_.get("cavity", {})
+cavity = np.clip(sstep(CV.get("ao_hi", 0.82), CV.get("ao_lo", 0.42), ao) * (0.45 + 0.9 * fbm(pos, 18.0, 71)) * cover * (1 - wear), 0, 1)
 # ---- NEW run-down streaks: thin vertical runs on side-facing faces, longer and denser below ledges (up faces just above)
 side = 1 - sstep(0.35, 0.75, np.abs(nw[..., 2]))
 vrun = noise(np.stack([x, y, z * 0.05], -1), 80.0, 83) * 0.6 + noise(np.stack([x, y, z * 0.08], -1), 190.0, 84) * 0.4
@@ -190,6 +202,18 @@ if PB and any(ALLP[q].get("pbr") for q in PRESETS):
     def wash(c, k): cl = lum(c)[..., None]; return cl + (c - cl) * k
     rsat = SL["rust"]["col"].max(-1) - SL["rust"]["col"].min(-1); rustness = sstep(0.04, 0.16, rsat)
     rust_lum = float(lum(SL["rust"]["col"])[cover & (rustness > 0.5)].mean()) if (cover & (rustness > 0.5)).any() else SL["rust"]["lum"]
+FLAT = None
+if SH and PB:                                                            # flatten the low-frequency tone of the base steel (scan clouds, per-facet AO steps) per texel:
+    R_ = SH.get("flatten_r_px", 40) * N / 2048; k_ = SH.get("flatten", 0.85)   # normalised convolution so empty atlas space does not darken the island borders
+    aot = 0.52 + 0.30 * sstep(0.15, 0.6, ao)
+    b0 = lum(wash(SL["steel"]["col"] / SL["steel"]["lum"], 0.45) * hue * (0.7 + 0.3 * sdet[..., None])) * aot * cover
+    sc_ = 4.0 / max(float(b0[cover].max()), 1e-4); bl = blur(b0 * sc_ / 4, R_) * 4 / sc_; cw = blur(cover.astype(np.float32), R_)
+    lo_ = np.where(cw > 1e-3, bl / np.maximum(cw, 1e-3), 1); mean_ = float(b0[cover].mean())
+    FLAT = np.where(cover, (mean_ / np.maximum(lo_, 1e-4)) ** k_, 1.0).astype(np.float32)
+    rs = SL["steel"]["rough"]; rbl = blur(rs * cover, R_) / np.maximum(cw, 1e-3); RDET = np.where(cover, rs - rbl, 0.0)
+if SH:                                                                   # SHEEN-1: the ash streaks were the pale soft band on the waist drum (ash 0.42, rough, metal 0,
+    ash = sstep(0.35, 0.55, ash * sstep(0.45, 0.75, nw[..., 2]))         # smeared down vertical faces). Ash only lies where it can land: up-facing ledges, crisp edge
+    runoff = runoff * SH.get("runoff_k", 0.6)                            # and the vertical runs under them a little weaker
 MASKS = {"wear": wear, "cavity": cavity, "grime": grime, "rust": rust, "oil": oil, "soot": soot, "chimney": chim, "ash": ash, "runoff": runoff, "heat": heat, "frost": frost}
 def lin2srgb(a): a = np.clip(a, 0, 1); return np.where(a <= 0.0031308, a * 12.92, 1.055 * np.power(a, 1 / 2.4) - 0.055)
 def dilate(img, m, it=12):
@@ -225,7 +249,8 @@ def run(pname, st):
         else:
             g = V * pdet[..., None] * pc * hue * (0.55 + 0.45 * sdet[..., None])
         gl = lum(g)[..., None]; g = gl + (g - gl) * 0.45
-        g = g * (0.6 + 0.4 * ao[..., None])
+        if FLAT is not None: g = g * (0.52 + 0.30 * sstep(0.15, 0.6, ao)[..., None]) * FLAT[..., None]   # SHEEN-1: AO only in real cavities, no clouds
+        else: g = g * (0.6 + 0.4 * ao[..., None])
         if not dead:
             tint = np.array([0.10, 0.085, 0.078], np.float32); g = g * (1 - M["heat"][..., None] * 0.6) + tint * M["heat"][..., None] * 0.6 * (V / 0.1)
         rc = np.array([0.085, 0.066, 0.055], np.float32) * (V / 0.1) ** 0.5; rcl = lum(rc); rc = rcl + (rc - rcl) * 0.55
@@ -253,18 +278,20 @@ def run(pname, st):
         return np.clip(g, 0.008, 0.9)
     if PBR:
         r = 0.4 + 0.55 * SL["steel"]["rough"]                                # cold dull steel: the scan's roughness lifted toward matte
+        if SH: r = np.clip(SH.get("steel_rough", 0.8) + RDET * SH.get("steel_rough_detail", 0.6), 0.74, 0.88)   # SHEEN-1: matte forge scale, fine grain only
         r = r * (1 - M["wear"] * 0.6) + (0.2 + 0.5 * SL["bare"]["rough"]) * M["wear"] * 0.6
         r = r * (1 - so * 0.7) + np.clip(0.55 + 0.5 * SL["soot"]["rough"], 0, 0.97) * so * 0.7
         r = r * (1 - M["rust"] * 0.6) + np.clip(0.3 + 0.7 * SL["rust"]["rough"], 0, 0.97) * M["rust"] * 0.6 + 0.85 * M["ash"] * 0.5
     else:
         r = 0.55 * (0.35 + 0.65 * phr * 1.4) + 0.45 * rough0
         r = r * (1 - M["wear"] * 0.45) + 0.92 * so * 0.7 + 0.9 * M["rust"] * 0.6 + 0.85 * M["ash"] * 0.5
-    r = r * (1 - M["oil"] * 0.6) + 0.22 * M["oil"] * 0.6; r = r * (1 - M["grime"] * 0.4) + 0.9 * M["grime"] * 0.4
+    r = r * (1 - M["oil"] * 0.6) + (SH.get("oil_rough", 0.7) if SH else 0.22) * M["oil"] * 0.6; r = r * (1 - M["grime"] * 0.4) + 0.9 * M["grime"] * 0.4
     r = r * (1 - M["cavity"] * 0.4) + 0.9 * M["cavity"] * 0.4; r = r * (1 - M["runoff"] * 0.3) + 0.85 * M["runoff"] * 0.3
     r = r * (1 - M["frost"] * 0.7) + 0.8 * M["frost"] * 0.7
     rough = np.clip(r, 0.25, 0.97)
     met0 = np.clip(metal0 * 0.85, 0, 0.75) if not PBR else np.clip(SL["steel"]["metal"] * 0.75, 0, 0.75)
     met = met0; met = met * (1 - so * 0.8) * (1 - M["rust"] * 0.9) * (1 - M["ash"]) * (1 - M["cavity"] * 0.6) * (1 - M["frost"])
+    if SH: met = met * (SH.get("steel_metal", 0.45) / 0.75 if PBR else 1.0)       # SHEEN-1: scale reads dull; bare metal only where worn
     met = np.maximum(met, M["wear"] * 0.9 * cover)
     rough = np.where(wood, 0.8 + 0.12 * wgrain if not (PBR and "wood" in SL) else np.clip(0.55 + 0.4 * SL["wood"]["rough"], 0, 0.97), rough); met = np.where(wood, 0.0, met)
     nr = nrm
