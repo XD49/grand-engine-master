@@ -72,6 +72,9 @@ for tag, h in (("cold", 0.0), ("hot", 1.0)):
     gup = (GW.to_3x3() @ Vector((0, 0, 1))); gup = (gup - gx * gup.dot(gx)).normalized(); cam.location = gc - gx * 1.1
     cam.rotation_euler = Matrix((gup.cross(-gx), gup, -gx)).transposed().to_euler(); cd.lens = 70; shot(f"core_straight_{tag}", 900, 900)   # v15g: judge spokes vs ring bars
     aim((FC.x + 0.5, FC.y - 0.7, FC.z + 0.15), FC + Vector((-0.1, 0, 0)), 55); shot(f"close_legs_{tag}", 900, 900)
+    aim((TC.x - 0.85, TC.y - 0.12, TC.z + 0.06), TC, 55); shot(f"graze_chest_{tag}", 900, 900)          # BAKE-1: side / glancing views where baked
+    aim((TC.x + 0.85, TC.y - 0.12, TC.z + 0.06), TC, 55); shot(f"graze_chestR_{tag}", 900, 900)        # (not modelled) pipe, hinge, hubs, collar
+    aim((FC.x + 0.75, FC.y - 0.08, FC.z + 0.2), FC + Vector((-0.1, 0, 0.12)), 55); shot(f"graze_legs_{tag}", 900, 900)   # and sole step show
     # game view: third-person camera behind the player ~9 m away at eye height, looking at the mob; 16:9, ~60 deg vertical FOV like Unity's default
     cd.sensor_fit = "VERTICAL"; cd.sensor_height = 24.0
     aim((C.x + 3.2, C.y - 8.4, LO.z + 1.8), (C.x, C.y, LO.z + H * 0.5), 24.0 / (2 * math.tan(math.radians(30)))); shot(f"game_{tag}", 1600, 900)

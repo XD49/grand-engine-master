@@ -24,7 +24,9 @@ for rot, e in (((52, 0, 30), 3.0), ((60, 0, 200), 0.8)):
     su.rotation_euler = [math.radians(a) for a in rot]; sd.energy = e; sd.angle = math.radians(3)
 cd = bpy.data.cameras.new("cam"); cam = bpy.data.objects.new("cam", cd); sc.collection.objects.link(cam); sc.camera = cam
 def aim(loc, tgt, lens): cam.location = loc; cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); cd.lens = lens
+ONLY = [x for x in os.environ.get("ONLY", "").split(",") if x and x != "1"]
 def shot(name, rx=900, ry=1000):
+    if ONLY and name not in ONLY: return
     sc.render.resolution_x, sc.render.resolution_y = rx, ry; sc.render.filepath = f"{OUT}/{name}.jpg"; bpy.ops.render.render(write_still=True); print("SHOT", name)
 aim((C.x + 0.9, C.y - 2.6, LO.z + 0.95), (C.x, C.y, LO.z + H * 0.5), 80); shot("front")
 aim((C.x + 2.0, C.y - 1.9, LO.z + 1.1), (C.x, C.y, LO.z + H * 0.5), 80); shot("threequarter")
@@ -33,3 +35,7 @@ aim((TC.x + 0.45, TC.y - 0.75, TC.z + 0.12), TC, 55); shot("close_core", 900, 90
 aim((TC.x - 0.45, TC.y + 0.75, TC.z + 0.2), TC, 55); shot("close_back", 900, 900)
 aim((HC.x + 0.25, HC.y - 0.42, HC.z + 0.1), HC, 55); shot("close_hand", 900, 900)
 aim((FC.x + 0.35, FC.y - 0.5, FC.z + 0.3), FC + Vector((0, 0, 0.03)), 55); shot("close_foot", 900, 900)
+# zoom checks (only when asked with ONLY=...): the close_core view at double focal length on the head/shoulder and on the waist
+aim((TC.x + 0.45, TC.y - 0.75, TC.z + 0.12), TC + Vector((0.03, 0, 0.14)), 120); shot("zoom_head", 900, 900)
+aim((TC.x + 0.45, TC.y - 0.75, TC.z + 0.12), TC + Vector((0.0, 0, -0.14)), 120); shot("zoom_waist", 900, 900)
+aim((TC.x + 0.75, TC.y - 0.35, TC.z + 0.1), TC + Vector((0.12, 0, 0.08)), 120); shot("zoom_side", 900, 900)

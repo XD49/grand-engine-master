@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stoker v16cb - high pass 3 baked onto v16c</title><style>
+body{margin:0;background:#151619;color:#e6e6e6;font:18px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px 12px 60px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:21px;margin:36px 0 10px;border-top:1px solid #333;padding-top:18px}
+figure{margin:0 0 22px}img{width:100%;height:auto;display:block;border-radius:6px;background:#222}
+figcaption{margin-top:6px;color:#bbb;font-size:16px}.muted{color:#999;font-size:15px}
+ul{padding-left:22px}li{margin:6px 0}.bad{color:#e8a07a}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid #333;padding:4px 6px;text-align:left}
+</style></head><body><main>
+<h1>Fire maker: high pass 3 baked onto the v16c low</h1><p class="muted">15 Dec · the low is unchanged (4,955 tris, same UV, same bones) · only the textures are new · every pair: <b>v16c current | v16cb baked</b> · high pass 3 = 503,545 tris · bake 2048, game maps 1024 · grade_proc modest</p>
+<h2>Cons first</h2><ul>
+<li class="bad">At game distance the bake changes almost nothing. In the squint row and the game-near crop, v16c and v16cb look the same.</li>
+<li class="bad">The joint hubs that stick out do not bake well. The right shoulder hub becomes a flat smudge, the left one vanishes, and the painted hex bolt from v16c is gone.</li>
+<li class="bad">The painted rivet rows on the back plate are gone (no decals on the baked version). The baked plate reads smoother and plainer than v16c from the back.</li>
+<li class="bad">The bake adds a strong new waist band and arm grooves, but the outline does not change. From the side, forms like the chimney collar and hinge are flat paint on the old outline.</li>
+<li class="bad">The baked texture is a bit lighter and busier: worn edges now follow every high groove.</li>
+<li class="bad">The dent on the back plate is still too faint to see.</li>
+<li class="bad">About 16% of the surface kept the low normal, because the bake rays hit hidden faces there (drum caps, the stepped sole, the basket).</li>
+</ul>
+<h2>Pros</h2><ul>
+<li>Close up, the director's marks read: the head lines and rects, the chimney slot, the waist ticks, and the shoulder and drum rings.</li>
+<li>Feet: the sole step bakes as a clean raised rim. It holds well, even at a glancing angle.</li>
+<li>Shin hubs and knee discs bake into real-looking discs on the leg plates.</li>
+<li>The full map set is kept: normal, AO, curvature, height.</li>
+</ul>
+<h2>Squint test</h2><figure><img src="stoker_bake_v16cb/squint.jpg"><figcaption>Small and blurred. Pairs v16c | v16cb: front, side, back. Nearly the same.</figcaption></figure>
+<h2>Draw-over vs pass 3 high (clay)</h2><figure><img src="stoker_bake_v16cb/drawover_vs_p3.jpg"><figcaption>Left: your draw-over. Right: the pass 3 high, same camera.</figcaption></figure>
+<figure><img src="stoker_bake_v16cb/clay_zoom_head.jpg"><figcaption>Pass 3 clay: zoom head.</figcaption></figure>
+<figure><img src="stoker_bake_v16cb/clay_zoom_waist.jpg"><figcaption>Pass 3 clay: zoom waist.</figcaption></figure>
+<figure><img src="stoker_bake_v16cb/clay_close_back.jpg"><figcaption>Pass 3 clay: close back.</figcaption></figure>
+<h2>Views (v16c | v16cb)</h2><figure><img src="stoker_bake_v16cb/front_cold.jpg"><figcaption>Front.</figcaption></figure>
+<figure><img src="stoker_bake_v16cb/side_cold.jpg"><figcaption>Three-quarter.</figcaption></figure>
+<figure><img src="stoker_bake_v16cb/back_cold.jpg"><figcaption>Back. The rivet rows painted on v16c are gone.</figcaption></figure>
+<figure><img src="stoker_bake_v16cb/close_core_hot.jpg"><figcaption>Core hot, close.</figcaption></figure>
+<figure><img src="stoker_bake_v16cb/gamenear_crop.jpg"><figcaption>Game near, cropped round the mob.</figcaption></figure>
+<figure><img src="stoker_bake_v16cb/gamenear_cold.jpg"><figcaption>Game near, full frame.</figcaption></figure>
+<figure><img src="stoker_bake_v16cb/close_hand_cold.jpg"><figcaption>Hand close.</figcaption></figure>
+<figure><img src="stoker_bake_v16cb/close_back_cold.jpg"><figcaption>Back close.</figcaption></figure>
+<h2>Glancing angle: forms that stick out</h2><figure><img src="stoker_bake_v16cb/graze_chest_cold.jpg"><figcaption>Left side, low angle. The shoulder hub vanishes. The waist band holds as paint.</figcaption></figure>
+<figure><img src="stoker_bake_v16cb/graze_chestR_cold.jpg"><figcaption>Right side. The shoulder hub becomes a flat smudge. Arm grooves hold.</figcaption></figure>
+<figure><img src="stoker_bake_v16cb/graze_legs_cold.jpg"><figcaption>Legs. Knee and shin hubs read as discs. The sole step reads as a rim.</figcaption></figure>
+<figure><img src="stoker_bake_v16cb/close_legs_cold.jpg"><figcaption>Legs close.</figcaption></figure>
+<table><tr><th>Form (0.5-2 cm proud)</th><th>Baked result</th></tr>
+<tr><td>Shoulder joint hubs</td><td class="bad">Wrong: flat smudge or gone</td></tr>
+<tr><td>Door hinge</td><td class="bad">Weak: flat paint stripe from the side</td></tr>
+<tr><td>Chest pipe</td><td class="bad">Weak: reads only head-on</td></tr>
+<tr><td>Chimney collar</td><td class="bad">Weak: flat at a glancing angle</td></tr>
+<tr><td>Knee and shin hubs</td><td>OK: read as discs</td></tr>
+<tr><td>Sole step</td><td>OK: clean rim</td></tr></table>
+<p class="muted">If the bad ones matter, they would need a little real low geometry. That is your call, from these pictures.</p>
+<h2>Bake maps</h2><figure><img src="stoker_bake_v16cb/maps_strip.jpg"><figcaption>Normal, AO, curvature, height (grey = flat, light = proud). Kept at 1024 in tex_v16cb/bake_maps.</figcaption></figure>
+<h2>Final game maps (1024 + 128)</h2><ul><li>Colour (albedo A/B/C/Dead).</li><li>Roughness (+ dead).</li><li>Metal.</li><li>Normal (baked from the high).</li><li>Glow (unchanged).</li></ul>
+<p class="muted">AO, curvature and height feed the colour and roughness through grade_proc. They are not separate game maps. Files: ArtSource/Characters/Stoker/G/tex_v16cb, v16cb/stoker_G_v16cb.fbx, high model stoker_G_v16c_high3.blend. Reuse route: hi16c_p3.py, then bake16cb.py, combine16cb.py, grade_proc.py. A re-bake takes about 15 minutes.</p>
+</main></body></html>
