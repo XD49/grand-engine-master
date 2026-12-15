@@ -100,3 +100,4 @@ Lead's sheet sent, NOT judged yet: reports/design/machine-species/species_sheet_
 
 ## v13 body verdict (15 Dec late)
 Director likes the concept (open chest, seated joints, two-part body). Changes: old grille design back (v12b dome, ring with spokes), chest ring thinner, body a bit thinner. Art has MOB-BODY-2 (v14 shape, then texture); shape pictures to the Lead first.
+- 15 Dec night, on v14: director wants the fire maker's back wall CLOSED ("or else the heat escape"); see-through = into the chest through the grille only. Pack: he sketched it higher (about a third of its height up, top just above the shoulder line). Art briefed.
