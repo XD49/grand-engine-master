@@ -303,6 +303,54 @@ namespace GE.Survival.Terrain.EditorTools
             catch (System.Exception e) { Debug.LogException(e); code = 1; }
             EditorApplication.Exit(code);
         }
+        // SPRUCE-ISL: the LD map of seeds 1-2 with the spruce as today (off) and as islands (on), and per map: the islands (4-joined
+        // spruce cells) within the 1 km round the spawn, how many and how big, and the sub-biome shares there
+        public static void IslandsAndQuit()
+        {
+            int code = 0;
+            try
+            {
+                var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath); var shape = t.shape; shape.valley.fromNet = true;
+                foreach (int seed in new[] { 1, 2 }) foreach (bool on in new[] { false, true })
+                {
+                    ValleyMap.SpruceIslands = on; var g = new TerrainGen(seed, shape); var v = g.Valley; int N = v.N; float c2 = v.Cell * v.Cell;
+                    var inMap = new bool[N * N]; var share = new int[16]; int cells = 0;
+                    for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { var w = v.CellWorld(i, j); if (Mathf.Abs(w.x) <= 500f && Mathf.Abs(w.y) <= 500f) { inMap[j * N + i] = true; cells++; share[(int)v.SubCell(i, j)]++; } }
+                    var seen = new bool[N * N]; var sizes = new System.Collections.Generic.List<float>(); var st = new System.Collections.Generic.Stack<int>(); int bankCells = 0, spruceCells = 0;
+                    for (int s0 = 0; s0 < N * N; s0++)
+                    {
+                        if (!inMap[s0] || seen[s0] || v.SubCell(s0 % N, s0 / N) != SubBiome.Spruce) continue;
+                        int n = 0; st.Push(s0); seen[s0] = true;
+                        while (st.Count > 0)
+                        {
+                            int c = st.Pop(); n++; int ci = c % N, cj = c / N;
+                            foreach (var (di, dj) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                            {
+                                int ii = ci + di, jj = cj + dj; if (ii < 0 || jj < 0 || ii >= N || jj >= N) continue; int q = jj * N + ii;
+                                if (inMap[q] && !seen[q] && v.SubCell(ii, jj) == SubBiome.Spruce) { seen[q] = true; st.Push(q); }
+                            }
+                        }
+                        sizes.Add(n * c2);
+                    }
+                    for (int j = 1; j < N - 1; j++) for (int i = 1; i < N - 1; i++)
+                    {
+                        int k = j * N + i; if (!inMap[k] || v.SubCell(i, j) != SubBiome.Spruce) continue; spruceCells++;
+                        bool bank = false; for (int dj = -3; dj <= 3 && !bank; dj++) for (int di = -3; di <= 3 && !bank; di++) { int ii = i + di, jj = j + dj; if (ii >= 0 && jj >= 0 && ii < N && jj < N) { var sb = v.SubCell(ii, jj); if (sb == SubBiome.Water || sb == SubBiome.River) bank = true; } }
+                        if (bank) bankCells++;
+                    }
+                    sizes.Sort(); sizes.Reverse(); var big = sizes.FindAll(a => a >= 400f);
+                    string sh = ""; foreach (SubBiome sb in System.Enum.GetValues(typeof(SubBiome))) if ((int)sb < 16 && share[(int)sb] > 0) sh += $" {sb} {100f * share[(int)sb] / cells:0.0}%";
+                    float Dia(float a) => 2f * Mathf.Sqrt(a / Mathf.PI);
+                    Debug.Log($"BIOME ISL seed {seed} islands {(on ? "ON" : "off")}: {sizes.Count} spruce patches in the 1 km2 ({big.Count} of 400 m2 or more), " +
+                              $"largest {(sizes.Count > 0 ? Dia(sizes[0]) : 0f):0} m across, median of the 400+ ones {(big.Count > 0 ? Dia(big[big.Count / 2]) : 0f):0} m; spruce cells within ~{3 * v.Cell:0} m of water or river {100f * bankCells / Mathf.Max(1, spruceCells):0}%; shares:{sh}");
+                    string mp = TerrainMap.ValleyPath(seed).Replace(".png", on ? "_net_spruce_islands.png" : "_net_spruce_today.png");
+                    TerrainMap.Save(g, 1024f, 1024, 0f, mp);
+                }
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; }
+            ValleyMap.SpruceIslands = false;
+            EditorApplication.Exit(code);
+        }
         public static void MapsAndQuit()
         {
             int code = 0; try { Maps(); } catch (System.Exception e) { Debug.LogException(e); code = 1; }

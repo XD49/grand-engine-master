@@ -204,8 +204,9 @@ namespace GE.Survival.Terrain
                 {
                     int n = j * N + i; var m = CellM(i, j);
                     float t = Frame(m, out _, out _);
-                    shelter[n] = Noise.Fbm(Seed + 81, m.x, m.y, 1f / Mathf.Max(10f, sl.islandSize), 3) * 2.5f
-                               + 0.9f * Mathf.Clamp01(1f - dWaterC[n] / 80f) + (t < 40f ? 1.1f * Mathf.Clamp01(1f - dCreekC[n] / 60f) : 0f)
+                    // SPRUCE-ISL (director to pick from the maps, default off): islands from the noise alone, not strips along the water
+                    float nearW = SpruceIslands ? 0f : 0.9f * Mathf.Clamp01(1f - dWaterC[n] / 80f) + (t < 40f ? 1.1f * Mathf.Clamp01(1f - dCreekC[n] / 60f) : 0f);
+                    shelter[n] = Noise.Fbm(Seed + 81, m.x, m.y, 1f / Mathf.Max(10f, sl.islandSize), 3) * 2.5f + nearW
                                + 2.4f * Mathf.Exp(-Sq((m - firstM).magnitude / 26f));
                 }
             });
@@ -251,6 +252,7 @@ namespace GE.Survival.Terrain
         // smooth value noise along one line, -1..1
         float Vn(int salt, float x) { int k = Mathf.FloorToInt(x); float f = x - k; f = f * f * (3f - 2f * f); return Mathf.Lerp(Noise.Hash01(Seed, k, salt, 7), Noise.Hash01(Seed, k + 1, salt, 7), f) * 2f - 1f; }
         float Bend(float u) => S.bendM * (Vn(61, u / Mathf.Max(50f, S.bendLength) + 0.5f) - Vn(61, 0.5f));
+        public static bool SpruceIslands; // SPRUCE-ISL switch (default off: the spruce follows the water as before)
         Vector2 CellM(int i, int j) => o + new Vector2((i + 0.5f) * Cell, (j + 0.5f) * Cell);
         // the floor's half width at u: floorHalfWidth, wobbling by floorWobble over wobbleLength (smooth value noise, any u)
         public float Wf(float u)
