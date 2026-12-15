@@ -377,10 +377,18 @@ namespace GE.Survival.Terrain
                 {
                     // the bank: ease the ground down to the shore (never below the water level, so no hole beside it)
                     float s = Smooth(1f, 1f + w.Bank / Mathf.Max(0.5f, w.QM), q);
-                    h = Mathf.Max(w.Level + 0.05f, Mathf.Lerp(w.Level + 0.05f, h, s));
+                    // B2 walk (net): a carved bed lower than the water's level reaches the bank (a creek into the pond): eased to it too,
+                    // not lifted to the level and dropped at the bank's edge (a step)
+                    h = net != null ? Mathf.Lerp(w.Level + 0.05f, h, s) : Mathf.Max(w.Level + 0.05f, Mathf.Lerp(w.Level + 0.05f, h, s));
                 }
             }
             return h;
+        }
+        public string WaterProbe(float wx, float wz)
+        {
+            float x = wx + SpawnM.x, z = wz + SpawnM.y; var m = new Vector2(x, z); string r = $"({wx:0},{wz:0}) carved {(net != null ? NetCarved(x, z) : Carved(x, z, true)):0.00}";
+            foreach (var w in waters) { if (!w.Box.Contains(m)) continue; float f = Shape(w, m, out float q); r += $" | {w.Kind} lvl {w.Level:0.00} dep {w.Depth:0.0} f {f:0.00} q {q:0.00} bank {w.Bank:0.0} qm {w.QM:0.00}"; }
+            return r + $" => {HeightM(x, z):0.00}";
         }
         // a water body's depth share at m (0 = dry .. 1 = its deepest), and q (its own distance measure: 1 at the shore)
         float Shape(Water w, Vector2 m, out float q)
@@ -401,6 +409,17 @@ namespace GE.Survival.Terrain
                 float rr = w.Rx * (1f + 0.25f * Noise.Fbm(Seed + 93, Mathf.Cos(ang) * 1.3f + w.C.x, Mathf.Sin(ang) * 1.3f, 1f, 2) * 2f);
                 float ww = w.Ry * (1f + 0.4f * Noise.Fbm(Seed + 95, Mathf.Cos(ang) * 2f + w.C.y, Mathf.Sin(ang) * 2f, 1f, 2) * 2f);
                 float off = Mathf.Abs(r - rr) / Mathf.Max(0.5f, ww); q = off;
+                if (net != null)
+                {
+                    // B2 walk (net): its bank fades with the same keep as its water (q pushed past the bank's reach where none is kept), and
+                    // is measured in metres past the shore (inside its box); q jumped to 2 inside the bank's reach before, and the bank ran
+                    // past the box: steps of up to 2.5 m
+                    var od = (w.C - w.Inner).normalized; float ca = r > 0.01f ? Vector2.Dot(d / r, od) : 1f;
+                    float kp = Smooth(-0.35f, 0f, ca) * Smooth(w.OutR, w.OutR + 6f, (m - w.Inner).magnitude) * Smooth(14f, 18f, DistRiver(m.x, m.y));
+                    // the keep is a distance too: where it runs out the crescent ends in a rounded shore with its bank, not a cut
+                    float a = Mathf.Abs(r - rr); q = (a <= ww ? off : 1f + (a - ww) / w.Ry) + (1f - kp) * (w.Bank / w.Ry + 2f);
+                    return q < 1f ? 1f - q * q : 0f;
+                }
                 if (off >= 1f) return 0f;
                 var outDir = (w.C - w.Inner).normalized; float cosA = r > 0.01f ? Vector2.Dot(d / r, outDir) : 1f;
                 float keep = Smooth(-0.35f, 0f, cosA) * Smooth(w.OutR, w.OutR + 6f, (m - w.Inner).magnitude) * Smooth(14f, 18f, DistRiver(m.x, m.y));
@@ -559,9 +578,30 @@ namespace GE.Survival.Terrain
         public SubBiome Sub(float x, float z)
         {
             int i = Mathf.FloorToInt((x + SpawnM.x - o.x) / Cell), j = Mathf.FloorToInt((z + SpawnM.y - o.y) / Cell);
+            if (i >= 1 && j >= 1 && i < N - 2 && j < N - 2) return SubSmooth(x + SpawnM.x, z + SpawnM.y, i, j);
             if (i >= 0 && j >= 0 && i < N && j < N) return (SubBiome)subC[j * N + i];
             var m = new Vector2(x + SpawnM.x, z + SpawnM.y); if (net != null) return NetSubFar(m);
             return Mathf.Abs(V(m)) > Wf(U(m)) + 20f ? SubBiome.Side : SubBiome.Burned;
+        }
+        // B2: the patch edges from a smoothed outline (the 4 m cells read as stair steps): inside a patch its cell; near an edge the 4
+        // cells round the point vote by their bilinear weights, the point wobbled up to 0.6 of a cell so a long edge does not run straight
+        SubBiome SubSmooth(float mx, float mz, int i, int j)
+        {
+            byte c0 = subC[j * N + i]; bool same = true;
+            for (int b = -1; b <= 1 && same; b++) for (int a = -1; a <= 1; a++) if (subC[(j + b) * N + i + a] != c0) { same = false; break; }
+            if (same) return (SubBiome)c0;
+            float fi = (mx - o.x) / Cell - 0.5f + 0.6f * Noise.Fbm(Seed + 87, mx, mz, 1f / 9f, 2), fj = (mz - o.y) / Cell - 0.5f + 0.6f * Noise.Fbm(Seed + 88, mx, mz, 1f / 9f, 2);
+            int ii = Mathf.Clamp(Mathf.FloorToInt(fi), 0, N - 2), jj = Mathf.Clamp(Mathf.FloorToInt(fj), 0, N - 2); float fx = Mathf.Clamp01(fi - ii), fz = Mathf.Clamp01(fj - jj);
+            byte ka = subC[jj * N + ii], kb = subC[jj * N + ii + 1], kc = subC[(jj + 1) * N + ii], kd = subC[(jj + 1) * N + ii + 1];
+            float wa = (1f - fx) * (1f - fz), wb = fx * (1f - fz), wc = (1f - fx) * fz, wd = fx * fz;
+            byte best = ka; float bw = -1f;
+            Vote(ka); Vote(kb); Vote(kc); Vote(kd);
+            return (SubBiome)best;
+            void Vote(byte k)
+            {
+                float s = (ka == k ? wa : 0f) + (kb == k ? wb : 0f) + (kc == k ? wc : 0f) + (kd == k ? wd : 0f);
+                if (s > bw) { bw = s; best = k; }
+            }
         }
         // the wind field: the way the air goes here (unit, xz) times a strength share (1 = the open floor). Down the valley line
         // near the floor, blended to the regional bearing up high; stronger with height, weaker in sheltered sub-biomes.

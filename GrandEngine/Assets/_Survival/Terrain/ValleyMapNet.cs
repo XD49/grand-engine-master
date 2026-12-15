@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using GE.Survival.Core;
 using GE.Survival.World;
 using UnityEngine;
@@ -233,6 +234,7 @@ namespace GE.Survival.Terrain
                 creek.Add(river[k]); creekOf.Add(run);
             }
             nearCreek = Nearest(creek.ToArray(), out dCreekC); mainPts = mp2.ToArray(); Nearest(mainPts, out dMainC);
+            NetCarveGrids();
 
             // up the valley: along the pond's line, against its flow
             Up = pondTan.sqrMagnitude > 1e-4f ? pondTan.normalized : Vector2.up;
@@ -374,7 +376,7 @@ namespace GE.Survival.Terrain
                 foreach (var ob0 in Oxbows) if ((ob0 - c).magnitude < 150f) clash = true;
                 if (clash) continue;
                 var ob = new Water { Kind = WaterKind.Oxbow, C = c, Rx = S.oxbowRadius, Ry = S.oxbowWidth, Inner = river[k], OutR = S.oxbowOut, Depth = S.oxbowDepth, Bank = S.bankM, Ice = S.oxbowIce };
-                ob.Level = rLevel[k] - S.oxbowBelowFloor; Boxed(ob, S.oxbowRadius + S.oxbowWidth); waters.Add(ob); Oxbows.Add(c); made++;
+                ob.Level = rLevel[k] - S.oxbowBelowFloor; Boxed(ob, S.oxbowRadius * 1.25f + S.oxbowWidth * 1.4f); waters.Add(ob); Oxbows.Add(c); made++;
             }
         }
         // B2: the beaver pond: where a creek comes off a steeper stretch onto gentle ground, nearest the pond (past its clear ring);
@@ -437,20 +439,82 @@ namespace GE.Survival.Terrain
             if (k < 0) { floorH = net.HeightAt(m.x, m.y); inside = 0f; return 0f; }
             inside = rW[k] - dr; floorH = rLevel[k]; return Mathf.Max(-inside, 0f);
         }
-        // the ground: the net's height, the floor's relief, the line's channel (B2: its own width and depth; a dry ravine a V notch)
+        // B2 walk: the channels' carve on the map grid: at each cell the lowest bank of every line point in reach (dry ravine points
+        // left out: their V is their own), and the floor's distance past the nearest channel's edge. Both are continuous: carving
+        // from the nearest line alone jumped by metres where the nearest line switched (a river and a creek 33 m off: a wall in
+        // the walk, stuck spots, the collider dips)
+        float[] chG, tG;
+        const float GridNone = 1e5f;
+        void NetCarveGrids()
+        {
+            int n2 = N * N; chG = new float[n2]; tG = new float[n2]; float reach = S.carveWithin, fade0 = reach * 0.7f;
+            // the carve ends at its reach by rising to meet the ground (the net's plus the most relief) over its last 30%: it stopped
+            // short of a hillside's height and the ground jumped up at the reach line
+            float reliefTop = S.knollM + S.terraceM + S.rollM + 1f; var hn = new float[n2];
+            // the floor's distance past its edge is needed until the relief has faded (60 m past it): the floor reaches far wider than
+            // the carve on wide valleys, and the relief dropped off at the carve's reach
+            float maxW = 0f; for (int k = 0; k < rW.Length; k++) maxW = Mathf.Max(maxW, rW[k]); float reachAll = Mathf.Max(reach, maxW + 61f);
+            Parallel.For(0, N, j => { for (int i = 0; i < N; i++) hn[j * N + i] = net.HeightAt(o.x + (i + 0.5f) * Cell, o.y + (j + 0.5f) * Cell) + reliefTop; });
+            var idx = new int[river.Length]; var zs = new float[river.Length];
+            for (int k = 0; k < river.Length; k++) { idx[k] = k; zs[k] = river[k].y; }
+            System.Array.Sort(zs, idx);
+            Parallel.For(0, N, j =>
+            {
+                float zc = o.y + (j + 0.5f) * Cell; int row = j * N;
+                for (int i = 0; i < N; i++) { chG[row + i] = GridNone; tG[row + i] = GridNone; }
+                int a = System.Array.BinarySearch(zs, zc - reachAll); if (a < 0) a = ~a;
+                for (int q = a; q < zs.Length && zs[q] <= zc + reachAll; q++)
+                {
+                    int k = idx[q]; var p = river[k]; float dz = zc - p.y, rT = rW[k] + 61f, rr = Mathf.Max(reach, rT);
+                    if (Mathf.Abs(dz) > rr) continue; float rx = Mathf.Sqrt(Mathf.Max(0f, rr * rr - dz * dz));
+                    int i0 = Mathf.Max(0, Mathf.CeilToInt((p.x - rx - o.x) / Cell - 0.5f)), i1 = Mathf.Min(N - 1, Mathf.FloorToInt((p.x + rx - o.x) / Cell - 0.5f));
+                    bool carve = rRav[k] < 0.5f; float lv = rLevel[k] - rCarve[k];
+                    for (int i = i0; i <= i1; i++)
+                    {
+                        float xc = o.x + (i + 0.5f) * Cell, dx = xc - p.x, d = Mathf.Sqrt(dx * dx + dz * dz);
+                        float t = Mathf.Max(d - rW[k], 0f); if (t < tG[row + i]) tG[row + i] = t;
+                        if (!carve || d > reach) continue;
+                        float b = lv - rSlope[k] * Mathf.Clamp(dx * rTan[k].x + dz * rTan[k].y, -2f, 2f) + S.bankRise * Mathf.Pow(Mathf.Max(d - rHalf[k], 0f), S.bankPower);
+                        if (d > fade0) b += Smooth(fade0, reach, d) * Mathf.Max(0f, hn[row + i] - b);
+                        if (b < chG[row + i]) chG[row + i] = b;
+                    }
+                }
+            });
+        }
+        float GridBil(float[] g, float x, float z)
+        {
+            float fi = (x - o.x) / Cell - 0.5f, fj = (z - o.y) / Cell - 0.5f; int i = Mathf.Clamp(Mathf.FloorToInt(fi), 0, N - 2), j = Mathf.Clamp(Mathf.FloorToInt(fj), 0, N - 2);
+            float fx = Mathf.Clamp01(fi - i), fz = Mathf.Clamp01(fj - j); int n = j * N + i;
+            return Mathf.Lerp(Mathf.Lerp(g[n], g[n + 1], fx), Mathf.Lerp(g[n + N], g[n + N + 1], fx), fz);
+        }
+        // the ground: the net's height, the floor's relief, the channels' carve (the grid's; the nearest line's own exact bank on its
+        // bed, where the 4 m grid would round it off), a dry ravine's V notch
+        // debug: the parts of the ground at world (x, z)
+        public string NetProbe(float wx, float wz)
+        {
+            if (net == null) return "no net";
+            float x = wx + SpawnM.x, z = wz + SpawnM.y; NetNearest(x, z, out int k, out float dr); var m = new Vector2(x, z);
+            if (k < 0) return $"({wx:0},{wz:0}) k -1 net {net.HeightAt(x, z):0.00}";
+            return $"({wx:0},{wz:0}) net {net.HeightAt(x, z):0.00} relief {NetRelief(m, k, dr, GridBil(tG, x, z)):0.00} grid carve {GridBil(chG, x, z):0.00} t {GridBil(tG, x, z):0.0} k {k} line {lineOf[k]} kind {rKind[k]} dr {dr:0.0} rav {rRav[k]:0.00} carved {NetCarved(x, z):0.00} height {HeightM(x, z):0.00} lake {net.WaterAt(x, z):0.00}";
+        }
         float NetCarved(float x, float z)
         {
-            float h = net.HeightAt(x, z);
+            float h = net.HeightAt(x, z), h0 = h;
+            // B2 walk: the map (2 km round the pond) ends ~1 km out; the relief and the carve fade out over its last 100 m, a wall otherwise
+            float edge = Mathf.Min(Mathf.Min(x - o.x, o.x + N * Cell - x), Mathf.Min(z - o.y, o.y + N * Cell - z)), ef = Smooth(12f, 112f, edge);
+            if (ef <= 0f) return h;
             NetNearest(x, z, out int k, out float dr); if (k < 0) return h;
-            h += NetRelief(new Vector2(x, z), k, dr, Mathf.Max(dr - rW[k], 0f));
-            if (dr < S.carveWithin)
+            var m = new Vector2(x, z);
+            h += NetRelief(m, k, dr, GridBil(tG, x, z));
+            float ch = GridBil(chG, x, z);
+            if (dr < rHalf[k] + 8f && rRav[k] < 0.5f) ch = Mathf.Min(ch, LineLevel(k, m) - rCarve[k] + S.bankRise * Mathf.Pow(Mathf.Max(dr - rHalf[k], 0f), S.bankPower));
+            float hc = Mathf.Min(h, ch);
+            if (rRav[k] > 0.001f && dr < S.netRavineHalfM)
             {
-                float ch = Mathf.Min(h, LineLevel(k, new Vector2(x, z)) - rCarve[k] + S.bankRise * Mathf.Pow(Mathf.Max(dr - rHalf[k], 0f), S.bankPower));
-                if (rRav[k] <= 0.001f) return ch;
                 float rv = h - S.netRavineDepth * Sq(Mathf.Max(0f, 1f - dr / Mathf.Max(1f, S.netRavineHalfM)));
-                h = Mathf.Lerp(ch, rv, rRav[k]);
+                hc = Mathf.Min(hc, Mathf.Lerp(hc, rv, rRav[k]));
             }
-            return h;
+            return ef >= 1f ? hc : Mathf.Lerp(h0, hc, ef);
         }
         // the floor's relief (raised only): knolls, rolling, a terrace on each side of the river in patches; none by the pond, fading up
         // the walls and into the net's lakes
@@ -461,7 +525,8 @@ namespace GE.Survival.Terrain
             float lake = net.WaterAt(m.x, m.y); if (lake > 0f) clear *= Smooth(0.3f, 0f, lake); if (clear <= 0.001f) return 0f;
             float n = Noise.Fbm(Seed + 21, m.x, m.y, 1f / Mathf.Max(10f, S.knollSizeM), 2) * 1.5f + 0.5f;
             float kn = S.knollM * Sq(Mathf.Max(0f, n - (1f - S.knollShare)) / Mathf.Max(0.05f, S.knollShare));
-            var off = m - river[k]; int rs = rTan[k].x * off.y - rTan[k].y * off.x > 0f ? 0 : 20;
+            // B2 walk: one terrace noise for both sides (the side of the nearest line flipped where the nearest line switched: a step)
+            const int rs = 0;
             float edge = Mathf.Lerp(S.terraceFromRiverM.x, S.terraceFromRiverM.y, Mathf.Clamp01(Noise.Fbm(Seed + 69 + rs, m.x, m.y, 1f / 220f, 2) * 1.5f + 0.5f)) + 25f * Noise.Fbm(Seed + 25, m.x, m.y, 1f / 60f, 2);
             float ter = S.terraceM * Smooth(-0.1f, 0.35f, Noise.Fbm(Seed + 70 + rs, m.x, m.y, 1f / 180f, 2) * 2.5f) * Smooth(edge - S.terraceRiserM * 0.5f, edge + S.terraceRiserM * 0.5f, dr);
             float roll = S.rollM * Mathf.Pow(Mathf.Clamp01(Noise.Fbm(Seed + 23, m.x, m.y, 1f / Mathf.Max(20f, S.rollSizeM), 3) * 1.5f + 0.5f), 1.5f);

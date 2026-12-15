@@ -52,11 +52,14 @@ namespace GE.Survival.Terrain.EditorTools
             // the land walls the start valley in on many seeds (no way out under ~24 deg on seed 1): walk on the first seed with a
             // 3 km route the walk rules can climb (under 20 deg on the 12 m route grid)
             seedNote = "";
-            for (int sd = 1; sd <= 40; sd++)
+            // -walkSeed N: start the search at seed N (B2: walk seeds 1-4 in turn)
+            var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-walkSeed"), first = 1;
+            if (ai >= 0 && ai + 1 < args.Length && int.TryParse(args[ai + 1], out int fs)) first = Mathf.Max(1, fs);
+            for (int sd = first; sd <= 40; sd++)
             {
                 var path = Route(new TerrainGen(sd, t.shape) { Scale = TerrainOne.Scales[0], KeepFloorM = TerrainOne.ScaleKeepFloorM[0] }, Vector3.zero, Out, 0.36f, out var n);
                 if (path.Count > 0) { t.seed = sd; seedNote += $"seed {sd}: {n}"; break; }
-                if (sd <= 3) seedNote += $"seed {sd}: {n}; ";
+                if (sd <= first + 2) seedNote += $"seed {sd}: {n}; ";
                 if (sd == 40) { t.seed = 1; seedNote += "none of seeds 1-40 has a way 3 km out the walk rules can climb (under 20 deg, no 3 m piece over 26 deg, no ledge point over 28 deg); seed 1"; }
             }
             jobs.Clear(); jobs.Push(viewOnly ? ViewGate() : gapOnly ? GapGate() : trackOnly ? TrackGate() : Gate()); t0 = EditorApplication.timeSinceStartup;
@@ -165,7 +168,7 @@ namespace GE.Survival.Terrain.EditorTools
             {
                 framesWatched++; worstFrame = Mathf.Max(worstFrame, dt * 1000f); if (!shifted && frameMs.Count < 200000) frameMs.Add(dt * 1000f);
                 if (recs == null) SlowWhy();
-                if (dt > 0.05f) { slowFrames++; if (slowFrames <= 14) Log(SlowWhy() + $" <- slow frame {dt * 1000f:0} ms at {Flat(w).magnitude:0} m{(shifted ? $" (a shift: {T.Window.LastShiftMs:0.0} ms = keep {T.Window.LastKeepMs:0.0} + move {T.Window.LastMoveMs:0.0} + fill {T.Window.LastFillMs:0.0}; world {T.LastShiftWorldMs:0.0}, sync {T.LastShiftSyncMs:0.0})" : "")}"); }
+                if (dt > 0.05f) { slowFrames++; if (slowFrames <= 30) Log(SlowWhy() + $" <- slow frame {dt * 1000f:0} ms at {Flat(w).magnitude:0} m, world ({w.x:0}, {w.z:0}), speed {T.Player.Speed:0.0}{(shifted ? $" (a shift: {T.Window.LastShiftMs:0.0} ms = keep {T.Window.LastKeepMs:0.0} + move {T.Window.LastMoveMs:0.0} + fill {T.Window.LastFillMs:0.0}; world {T.LastShiftWorldMs:0.0}, sync {T.LastShiftSyncMs:0.0})" : "")}"); }
                 if (shifted)
                 {
                     shiftFrames++;
@@ -232,7 +235,7 @@ namespace GE.Survival.Terrain.EditorTools
             float h0 = T.Ground.GroundHeight(local.x, local.z), h3 = T.Ground.GroundHeight(local.x + dir.x * 3f, local.z + dir.z * 3f);
             string hit = Physics.Raycast(local + Vector3.up * 0.5f, dir, out var hh, 3f) && hh.collider is not CharacterController ? $"{hh.collider.name} at {hh.distance:0.0} m" : "nothing";
             var w = World(local);
-            return $"climb ahead {Mathf.Atan2(h3 - h0, 3f) * Mathf.Rad2Deg:0} deg, gen slope {T.Gen.SlopeDeg(w.x, w.z):0} deg, speed {T.Player.Speed:0.0}, grounded {T.Player.Grounded}, over ground {Over(local):0.00}, in front {hit}";
+            return $"at world ({w.x:0}, {w.z:0}), climb ahead {Mathf.Atan2(h3 - h0, 3f) * Mathf.Rad2Deg:0} deg, gen slope {T.Gen.SlopeDeg(w.x, w.z):0} deg, speed {T.Player.Speed:0.0}, grounded {T.Player.Grounded}, over ground {Over(local):0.00}, in front {hit}";
         }
         // a walkable route from `from` (world) to any point `dist` m away: Dijkstra on a 25 m grid of the generator's heights, steep
         // steps barred (the valley ends in walls about 1 km out; the way out is a side valley or a ramp)

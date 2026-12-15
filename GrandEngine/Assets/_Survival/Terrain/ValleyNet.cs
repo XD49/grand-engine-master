@@ -445,7 +445,9 @@ namespace GE.Survival.Terrain
             return Cr(r0, r1, r2, r3, tz);
         }
         float Row(float[] f, int ix, int iz, float t) => Cr(At(f, ix - 1, iz), At(f, ix, iz), At(f, ix + 1, iz), At(f, ix + 2, iz), t);
-        float At(float[] f, int x, int z) { x = x < 0 ? 0 : x >= N ? N - 1 : x; z = z < 0 ? 0 : z >= N ? N - 1 : z; return f[z * N + x]; }
+        // past the net's edge: mirrored back in (clamping drew the edge row out as stripes on the F3 map)
+        float At(float[] f, int x, int z) { x = Mirror(x); z = Mirror(z); return f[z * N + x]; }
+        int Mirror(int v) { if (v < 0) v = -v - 1; if (v >= N) v = 2 * N - 1 - v; return v < 0 ? 0 : v >= N ? N - 1 : v; }
         static float Cr(float a, float b, float c, float d, float t) => b + 0.5f * t * (c - a + t * (2f * a - 5f * b + 4f * c - d + t * (3f * (b - c) + d - a)));
 
         // every cell's flow reaches the outlet (the filled land drains; lakes are filled cells)
