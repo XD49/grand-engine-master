@@ -446,6 +446,7 @@ namespace GE.Survival.Terrain
                     // thick in the middle of still water, thin toward the shore, thinner still by a mouth and open right at it
                     iceM = S.iceThickness * Mathf.Lerp(S.iceEdgeShare, 1f, Mathf.SmoothStep(0f, 1f, f / 0.35f)) * MouthShare(m);
                     snowShare = IceSnow(m, f, iceM);
+                    if (w.Kind == WaterKind.Pond && ReferenceEquals(w, waters[0])) snowShare *= 1f - PondBare(w, m);
                 }
                 return w.Level;
             }
@@ -484,6 +485,24 @@ namespace GE.Survival.Terrain
             float bare = Mathf.SmoothStep(0f, 1f, (n - (1f - S.iceBareShare)) / 0.2f) * Mathf.Clamp01(f / 0.3f);
             float thin = Mathf.SmoothStep(0f, 1f, (iceM - GroundData.MinWalkIce) / Mathf.Max(0.01f, S.iceThinBareM));
             return S.iceSnowShare * (1f - bare) * Mathf.Lerp(S.iceThinDust, 1f, thin); // thin ice keeps a dusting (the crack warns, later)
+        }
+        // ICE-N (Lead 12-15, option A): the start pond always has one wind-swept bare patch toward its middle, big enough to read
+        // from the shore: an oval stretched along the wind on the ice (Up, as the streaks), its outline ragged by noise, its place
+        // and size by the seed. Numbers are guesses: 9-12 m long half, 0.5-0.65 of that across, centre within 0.3 of the pond's
+        // half axes from its middle (the ice check measures the bare part: >= ~60 m2 wanted)
+        Vector2 bareC; float bareA = -1f, bareB;
+        float PondBare(Water w, Vector2 m)
+        {
+            if (bareA < 0f)
+            {
+                float c = Mathf.Cos(w.Rot), s = Mathf.Sin(w.Rot), u = (R(41) - 0.5f) * 0.6f * w.Rx, v = (R(42) - 0.5f) * 0.6f * w.Ry;
+                bareC = w.C + new Vector2(u * c - v * s, u * s + v * c); float a = Mathf.Lerp(9f, 12f, R(43)); bareB = a * Mathf.Lerp(0.5f, 0.65f, R(44)); bareA = a; // set last (page workers read it)
+            }
+            var d = m - bareC; float al = Vector2.Dot(d, Up) / bareA, ac = (d.x * -Up.y + d.y * Up.x) / bareB;
+            if (al * al + ac * ac > 2.5f) return 0f;
+            float ang = Mathf.Atan2(ac, al), wob = 1f + 0.5f * Noise.Fbm(Seed + 97, Mathf.Cos(ang) * 1.5f, Mathf.Sin(ang) * 1.5f, 1f, 2) + 0.3f * Noise.Fbm(Seed + 98, m.x, m.y, 1f / 3f, 2);
+            float rr = Mathf.Sqrt(al * al + ac * ac) / Mathf.Max(0.4f, wob);
+            return 1f - Mathf.SmoothStep(0f, 1f, (rr - 0.85f) / 0.2f);
         }
         void Boxed(Water w, float r) { r += w.Bank + 4f; w.Box = new Rect(w.C.x - r, w.C.y - r, 2f * r, 2f * r); }
 

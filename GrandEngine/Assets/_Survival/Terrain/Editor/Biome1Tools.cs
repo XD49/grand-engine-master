@@ -28,17 +28,18 @@ namespace GE.Survival.Terrain.EditorTools
                 if (im < GE.Survival.Core.GroundData.MinWalkIce) continue;
                 ice[k] = im; bare[k] = sh < IceBareShare; thick = Mathf.Max(thick, im); icePts++;
             }
-            patches = 0; int biggest = 0; var seen = new bool[w * w]; var stack = new System.Collections.Generic.Stack<int>();
+            patches = 0; int biggest = 0; var list = new System.Text.StringBuilder(); var seen = new bool[w * w]; var stack = new System.Collections.Generic.Stack<int>();
             for (int k0 = 0; k0 < w * w; k0++)
             {
-                if (!bare[k0] || seen[k0]) continue; int size = 0; stack.Push(k0); seen[k0] = true;
+                if (!bare[k0] || seen[k0]) continue; int size = 0; float sx = 0f, sz = 0f; stack.Push(k0); seen[k0] = true;
                 while (stack.Count > 0)
                 {
-                    int k = stack.Pop(); size++; int i = k % w, j = k / w;
+                    int k = stack.Pop(); size++; int i = k % w, j = k / w; sx += (i - n) * IceStep; sz += (j - n) * IceStep;
                     foreach (var (a, b) in new[] { (i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1) })
                     { if (a < 0 || b < 0 || a >= w || b >= w) continue; int q = b * w + a; if (bare[q] && !seen[q]) { seen[q] = true; stack.Push(q); } }
                 }
-                if (size >= IceBareMinCells) patches++; biggest = Mathf.Max(biggest, size);
+                if (size >= IceBareMinCells) { patches++; list.Append($"{(list.Length > 0 ? ", " : "")}{size * IceStep * IceStep:0} m2 {(new Vector2(sx / size, sz / size) - v.PondCentre).magnitude:0} m from the pond's centre"); }
+                biggest = Mathf.Max(biggest, size);
             }
             float edgeSum = 0f; int edgeN = 0;
             for (int j = 1; j < w - 1; j++) for (int i = 1; i < w - 1; i++)
@@ -47,7 +48,7 @@ namespace GE.Survival.Terrain.EditorTools
                 if (land[k - 1] || land[k + 1] || land[k - w] || land[k + w]) { edgeSum += ice[k]; edgeN++; }
             }
             float edge = edgeN > 0 ? edgeSum / edgeN : 0f;
-            return $"ice check within {IceCheckM:0} m: walkable ice {icePts * IceStep * IceStep:0} m2, bare patches {patches} (>= {IceBareMinCells * IceStep * IceStep:0} m2; biggest {biggest * IceStep * IceStep:0} m2), " +
+            return $"ice check within {IceCheckM:0} m: walkable ice {icePts * IceStep * IceStep:0} m2, bare patches {patches} (>= {IceBareMinCells * IceStep * IceStep:0} m2; biggest {biggest * IceStep * IceStep:0} m2: {list}), " +
                    $"edge ice {edge:0.00} m on {edgeN} shore points vs thickest {thick:0.00} m ({(thick > 0f ? edge / thick : 0f):0.00})";
         }
 
