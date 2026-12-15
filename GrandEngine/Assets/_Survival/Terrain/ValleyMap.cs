@@ -364,6 +364,7 @@ namespace GE.Survival.Terrain
             }
             return h;
         }
+        const float NetLakeLipQ = 0.3f; // SHORE-1: the lip past a net lake's outline, in its q (q 1 .. 2 runs about 20 m)
         // the ground (map metres): the carved valley, the water beds dug in, their banks eased
         float HeightM(float x, float z)
         {
@@ -372,7 +373,15 @@ namespace GE.Survival.Terrain
             {
                 if (!w.Box.Contains(m)) continue;
                 float f = Shape(w, m, out float q); // q: 0 centre .. 1 shore .. >1 outside
-                if (f > 0f) h = Mathf.Min(h, w.Level - w.Depth * f);
+                // (a net lake: its last thin edge, f under the 0.02 the water is drawn from, is shore: it takes the lip, not the bed)
+                if (f > (w.Kind == WaterKind.NetLake ? 0.02f : 0f)) h = Mathf.Min(h, w.Level - w.Depth * f);
+                else if (w.Kind == WaterKind.NetLake)
+                {
+                    // SHORE-1: a net lake's outline is its 10 m mask smoothed; the fine ground just past it can lie under the lake's level,
+                    // a dry hollow beside standing water (a wall of water at the edge). The shore is held at the level there and eased
+                    // back to the land over the next stretch (q 1 .. 1 + NetLakeLipQ, about 6 m): land beside water is never lower than it
+                    if (q < 1f + NetLakeLipQ && h < w.Level + 0.05f) h = Mathf.Lerp(w.Level + 0.05f, h, Smooth(1f, 1f + NetLakeLipQ, q));
+                }
                 else if (q < 1f + w.Bank / Mathf.Max(0.5f, w.QM))
                 {
                     // the bank: ease the ground down to the shore (never below the water level, so no hole beside it)
