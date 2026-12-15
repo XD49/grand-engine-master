@@ -1,0 +1,20 @@
+---
+name: crafting-mechanic-12-16
+description: 12-16 director's crafting direction: craft tools at the bench (reason to come home), building is a separate mode (Valheim / The Forest), binding allowed above the axe, mechanic before item lists
+metadata:
+  type: project
+---
+
+Director, 16 Dec 2026, stage 2 crafting talk. He rejected the Lead's "bench is only knowledge, craft anywhere from a small list".
+
+Decided by him:
+- **You click on the crafting table to craft.** It is one of the reasons to come home. Otherwise loot found in a strange place gets crafted on the spot, which he does not want. (He weighed Minecraft's carry-the-table-anywhere and leaned against it.)
+- **Crafting and building are separate, like Valheim and The Forest:** crafting = tools; building = furniture / structures.
+- A small but high-tier item still needs the bench.
+- **Binding:** the "no binding" rule was about the AXE only (a very early tool). Higher things may have binding and longer ingredient lists; lists grow with the tier. The sledge may need two ingredients. The material must relate to the design of the item.
+- **Mechanic first, item recipes later.**
+- Wood classes need sorting: stick in the bag makes the axe, log makes building, "what about the trunk?"
+
+**Why:** home must keep pulling the player back; crafting at home is part of the rope.
+
+**How to apply:** do not propose craft-anywhere lists. Lead's proposal given (not yet answered): by hand anywhere = only the axe and the bench itself; everything else at the bench, which is fixed (not carried) and takes materials from the pack plus what lies within ~4-5 m ([[proximity-crafting-and-camp]]); bench is improved with big wood to open the next tier (Valheim-style), which is how "it shows it needs big wood" works; wood by how you carry it: stick = pack = tools, log = in the arms = building pieces + fuel, trunk = dragged / sledged = cut into logs or used whole for the biggest builds. Related: [[item-sheet-decisions]], [[exploration-design-talk-12-16]].

@@ -28,3 +28,5 @@ Not yet judged: snow hollow around trunks (asked, no answer); lone boulder; amou
 **12-16 later:** second coder = YES (start when Coder 4's point call is in); brief written: reports/briefs/ITEMS-1.md. Charcoal: director LIKES snow on burning wood making charcoal, "a smart way to access charcoal early for smart people" -> that is the way charcoal enters; belongs to the fire system, not ITEMS-1; not briefed yet.
 
 **Lone boulder, 12-15 evening:** director: "I love lone boulder" = YES. Late-game idea attached, see [[boulder-giant-idea]]. Still not judged: amounts.
+
+**12-16 clarification:** "no binding" applies to the AXE only; higher items may use binding and longer lists, see [[crafting-mechanic-12-16]].
