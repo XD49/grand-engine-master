@@ -22,6 +22,14 @@ namespace GE.Survival.Items.Tests
                 return new WaterFact { Kind = WaterKind.Running, Edge = z, Level = 0f, Bend = x < 0f ? -1 : +1 };
             }
             public bool NearRunning(float x, float z, float reach) => Mathf.Abs(z) <= reach;
+            public bool IsWater(float x, float z) => z < 0f;
+            // the river's line: z = -5 (half width 5), in 20 m pieces, K = the piece's number from x = -10000
+            public void RiverIn(Rect a, List<RiverSeg> into)
+            {
+                if (a.yMin > -5f || a.yMax < -5f) return;
+                for (int i = Mathf.FloorToInt(a.xMin / 20f); i <= Mathf.FloorToInt(a.xMax / 20f); i++)
+                    into.Add(new RiverSeg { K = i + 500, A = new Vector2(i * 20f, -5f), B = new Vector2(i * 20f + 20f, -5f), HalfWidth = 5f, ArcA = (i + 500) * 20f });
+            }
             public void TreesIn(Rect a, List<TreeFact> into)
             {
                 if (!Trees) return;
@@ -117,6 +125,34 @@ namespace GE.Survival.Items.Tests
             }
             Assert.Greater(twigs, 50);
             Assert.IsFalse(items.Exists(i => i.Id == "dead_tree"), "no burned trees in a spruce island");
+        }
+
+        [Test]
+        public void BankThingsComeByMetresOfBank()
+        {
+            // edge rock alone, no spacing: about perBankM x line length x (the bank side's share: one side of the fake river is dry land)
+            var t = Table(); var rock = t.Row("edge_rock"); rock.spacingM = 0f; rock.perBankM = 0.1f;
+            t.rows.RemoveAll(r => r != rock);
+            var items = new ItemPlacer(t, new FakeLand(), 5).Area(new Rect(-500f, -64f, 1000f, 128f));
+            Assert.That(items.Count, Is.InRange(30, 70), "1000 m x 0.1 a metre x half (one bank)");
+            rock.perBankM = 0.2f; var twice = new ItemPlacer(t, new FakeLand(), 5).Area(new Rect(-500f, -64f, 1000f, 128f));
+            Assert.That(twice.Count, Is.InRange(items.Count * 3 / 2, items.Count * 5 / 2), "twice the rate, about twice the things");
+        }
+
+        [Test]
+        public void RocksAreRealObjectsWithMassFromVolume()
+        {
+            var t = Table(); var b = t.Row("boulder"); var it = new PlacedItem { Row = t.rows.IndexOf(b), Id = b.id, At = Vector3.zero, Yaw = 30f };
+            var go = ItemShapes.Make(b, it, 0f, Vector3.zero);
+            try
+            {
+                var rb = go.GetComponent<Rigidbody>(); Assert.IsNotNull(rb); Assert.IsTrue(rb.isKinematic, "kinematic until disturbed");
+                float v = Mathf.PI / 6f * b.size.x * b.size.y * b.size.z; Assert.AreEqual(v * 2600f, rb.mass, 1f, "ellipsoid volume x 2600 kg/m3");
+                Assert.IsNotNull(go.GetComponent<Collider>()); Assert.AreEqual(rb.mass, go.GetComponent<ItemThing>().MassKg, 1e-3f);
+                var twig = t.Row("twigs"); var g2 = ItemShapes.Make(twig, new PlacedItem { Row = t.rows.IndexOf(twig), Id = twig.id }, 0f, Vector3.zero);
+                Assert.IsNull(g2.GetComponent<Rigidbody>()); Object.DestroyImmediate(g2);
+            }
+            finally { Object.DestroyImmediate(go); }
         }
 
         [Test]

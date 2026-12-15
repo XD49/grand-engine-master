@@ -8,6 +8,7 @@ namespace GE.Survival.Items
     public struct PlacedItem
     {
         public int Row, Cx, Cz, K, Member; public string Id; public Vector3 At; public float Yaw;
+        public Vector2 Tree; public bool HasTree; // tree things: the trunk they belong to (world xz)
         // the stable name: placement cell + thing + spot + member. Step 5 keys "picked up" on it.
         public string Key => $"{Cx}:{Cz}:{Id}:{K}.{Member}";
     }
@@ -74,6 +75,7 @@ namespace GE.Survival.Items
                     list.Add(new Cand { At = tr.At, Rank = rank, K = t });
                 }
             }
+            else if (row.BankRow && row.perBankM > 0f) BankCands(cx, cz, r, row, list);
             else
             {
                 float tries = row.perHa * CellM * CellM / 10000f; int n = Mathf.FloorToInt(tries); if (rng.Next() < tries - n) n++;
@@ -83,7 +85,46 @@ namespace GE.Survival.Items
                     if (Fits(row, at)) list.Add(new Cand { At = at, Rank = rank, K = k });
                 }
             }
+            if (cands.Count > 60000) cands.Clear(); // pure per (cell, row): forgetting only costs a remake
             cands[key] = list; return list;
+        }
+
+        // Lead 12-15 (ruling 6): bank things by metres of bank. Samples sit every 1 / perBankM along each line's arc length (a phase
+        // per thing and seed, so the spacing runs on across line pieces and cells); each sample has its own draws (seed, piece,
+        // sample number), takes a bank (either side), finds the water's edge along the normal and is set into the row's band past
+        // it. Kept only if that spot is in this cell and the full land rule fits. No random tries far from water.
+        readonly List<RiverSeg> segBuf = new List<RiverSeg>();
+        public int LastBankSamples { get; private set; }
+        void BankCands(int cx, int cz, int r, ItemRule row, List<Cand> list)
+        {
+            var cell = new Rect(cx * CellM, cz * CellM, CellM, CellM); float step = 1f / row.perBankM; int k = 0;
+            // a spot can lie up to half width + 12 m (the edge search) + the band from its line: look that far round the cell
+            const float Margin = 48f;
+            segBuf.Clear(); Land.RiverIn(new Rect(cell.x - Margin, cell.y - Margin, cell.width + 2f * Margin, cell.height + 2f * Margin), segBuf);
+            float phase = new Rng(Seed, 0, 0, idHash[r], 1).Next() * step;
+            foreach (var sg in segBuf)
+            {
+                var ab = sg.B - sg.A; float len = ab.magnitude; if (len < 1e-3f) continue; var tan = ab / len; var nrm = new Vector2(-tan.y, tan.x);
+                long n0 = (long)System.Math.Ceiling((sg.ArcA - phase) / step);
+                for (long n = n0; ; n++)
+                {
+                    float s = (float)(n * step + phase - sg.ArcA); if (s >= len) break; if (s < 0f) continue;
+                    var sr = new Rng(Seed, sg.K, (int)n, idHash[r], 2);
+                    float side = sr.Next() < 0.5f ? -1f : 1f, u = sr.Next(), rank = sr.Next(); int kk = k++;
+                    var c = sg.A + tan * s; float out2 = sg.HalfWidth + 12f + Mathf.Max(Mathf.Abs(row.minM), Mathf.Abs(row.maxM)) + 1f;
+                    if (c.x < cell.xMin - out2 || c.x > cell.xMax + out2 || c.y < cell.yMin - out2 || c.y > cell.yMax + out2) continue; // its spot can't land here
+                    LastBankSamples++;
+                    if (!Land.IsWater(c.x, c.y)) continue;
+                    // the edge: out along the normal in 0.5 m steps, then halved twice
+                    float e = 0f, reach = sg.HalfWidth + 12f; var nv = nrm * side;
+                    while (e < reach && Land.IsWater(c.x + nv.x * (e + 0.5f), c.y + nv.y * (e + 0.5f))) e += 0.5f;
+                    if (e >= reach) continue;
+                    float lo = e, hi = e + 0.5f; for (int it = 0; it < 2; it++) { float m = (lo + hi) * 0.5f; if (Land.IsWater(c.x + nv.x * m, c.y + nv.y * m)) lo = m; else hi = m; }
+                    var at = c + nv * ((lo + hi) * 0.5f + Mathf.Lerp(row.minM, row.maxM, u));
+                    if (!cell.Contains(at)) continue;
+                    if (Fits(row, at)) list.Add(new Cand { At = at, Rank = rank, K = kk });
+                }
+            }
         }
 
         bool Kept(int cx, int cz, int r, Cand c)
@@ -166,7 +207,7 @@ namespace GE.Survival.Items
                     if (!row.InSub(Land.Sub(at.x, at.y)) || Land.SlopeDeg(at.x, at.y) > row.maxSlopeDeg) continue;
                     if (water && row.place != Place.WaterLine && Land.Water(at.x, at.y, 2f).Edge < -0.2f) continue; // members stay on land
                 }
-                into.Add(new PlacedItem { Row = r, Id = row.id, Cx = cx, Cz = cz, K = c.K, Member = m, At = new Vector3(at.x, Land.Height(at.x, at.y), at.y), Yaw = yaw });
+                into.Add(new PlacedItem { Row = r, Id = row.id, Cx = cx, Cz = cz, K = c.K, Member = m, At = new Vector3(at.x, Land.Height(at.x, at.y), at.y), Yaw = yaw, Tree = c.At, HasTree = row.TreeRow });
             }
         }
 

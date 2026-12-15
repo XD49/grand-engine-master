@@ -15,7 +15,7 @@ namespace GE.Survival.Items.EditorTools
     public static class ItemsTools
     {
         const string TerrainSettingsPath = "Assets/_Survival/Settings/TerrainSettings.asset";
-        public const string TablePath = "Assets/_Survival/Items/Settings/ItemTable.asset";
+        public const string TablePath = "Assets/_Survival/Items/Resources/ItemTable.asset"; // Resources: the scene rig loads it (ItemsRig)
         const string Out = "../reports/playtest/2026-12-15_items1/";
         const float AreaM = 1000f; const int Px = 1000; // 1 m a pixel, centred on the spawn
 
@@ -29,7 +29,7 @@ namespace GE.Survival.Items.EditorTools
         [MenuItem("Survival/ITEMS-1/Make item table")]
         public static void MakeTable()
         {
-            if (!AssetDatabase.IsValidFolder("Assets/_Survival/Items/Settings")) AssetDatabase.CreateFolder("Assets/_Survival/Items", "Settings");
+            if (!AssetDatabase.IsValidFolder("Assets/_Survival/Items/Resources")) AssetDatabase.CreateFolder("Assets/_Survival/Items", "Resources");
             if (AssetDatabase.LoadAssetAtPath<ItemTable>(TablePath) == null) { AssetDatabase.CreateAsset(ItemTable.CreateDefault(), TablePath); AssetDatabase.SaveAssets(); }
             Debug.Log("ITEMS table: " + TablePath);
         }

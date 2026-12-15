@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 0f779c5fe6f096a43bde68395c9394bc, type: 3}
   m_Name: ItemTable
-  m_EditorClassIdentifier: GE.Survival.Items:GE.Survival.Items:ItemTable
+  m_EditorClassIdentifier: GE.Survival.Items::GE.Survival.Items.ItemTable
   beatM: 25
   cellM: 64
   rows:
@@ -22,7 +22,8 @@ MonoBehaviour:
     minM: 0
     maxM: 3
     maxSlopeDeg: 15
-    perHa: 150
+    perHa: 0
+    perBankM: 0.06
     perTree: 0
     tree: 0
     patch: {x: 3, y: 7}
@@ -35,6 +36,7 @@ MonoBehaviour:
     carry: 1
     seen: Bar is half bare; dark stones
     gives: Hammer stone
+    note: 'perBankM: a guess (Lead 12-15: bank things per metre of bank)'
   - id: edge_rock
     thing: Edge rock
     subs: 
@@ -42,7 +44,8 @@ MonoBehaviour:
     minM: -0.6
     maxM: 0.4
     maxSlopeDeg: 40
-    perHa: 300
+    perHa: 0
+    perBankM: 0.05
     perTree: 0
     tree: 0
     patch: {x: 1, y: 1}
@@ -55,6 +58,7 @@ MonoBehaviour:
     carry: 3
     seen: Dark ice ring around it
     gives: 'Strike with a cobble: flake = first blade'
+    note: 'perBankM: a guess (Lead 12-15: bank things per metre of bank)'
   - id: log_jam
     thing: Log jam
     subs: 
@@ -62,7 +66,8 @@ MonoBehaviour:
     minM: -1
     maxM: 2
     maxSlopeDeg: 40
-    perHa: 60
+    perHa: 0
+    perBankM: 0.02
     perTree: 0
     tree: 0
     patch: {x: 1, y: 1}
@@ -75,6 +80,7 @@ MonoBehaviour:
     carry: 2
     seen: Big dark pile, seen from far
     gives: Wet trunks without an axe
+    note: 'perBankM: a guess (Lead 12-15: bank things per metre of bank)'
   - id: reeds
     thing: Reed heads
     subs: 0201y
@@ -83,6 +89,7 @@ MonoBehaviour:
     maxM: 15
     maxSlopeDeg: 6
     perHa: 6
+    perBankM: 0
     perTree: 0
     tree: 0
     patch: {x: 5, y: 12}
@@ -95,6 +102,7 @@ MonoBehaviour:
     carry: 0
     seen: Stand above the snow, pale yellow
     gives: Kindling; stems for bedding
+    note: 
   - id: twigs
     thing: Dead twigs
     subs: 03y
@@ -103,6 +111,7 @@ MonoBehaviour:
     maxM: 2
     maxSlopeDeg: 30
     perHa: 0
+    perBankM: 0
     perTree: 2.5
     tree: 1
     patch: {x: 1, y: 1}
@@ -115,6 +124,7 @@ MonoBehaviour:
     carry: 0
     seen: Lie on top of the snow
     gives: Kindling
+    note: 
   - id: boughs
     thing: Spruce boughs
     subs: 03y
@@ -123,6 +133,7 @@ MonoBehaviour:
     maxM: 1.2
     maxSlopeDeg: 30
     perHa: 0
+    perBankM: 0
     perTree: 1
     tree: 1
     patch: {x: 1, y: 1}
@@ -135,6 +146,7 @@ MonoBehaviour:
     carry: 1
     seen: Green on white
     gives: Bed, roof, wind wall
+    note: 
   - id: dead_tree
     thing: Dead trees
     subs: 00y
@@ -143,6 +155,7 @@ MonoBehaviour:
     maxM: 0
     maxSlopeDeg: 30
     perHa: 0
+    perBankM: 0
     perTree: 1
     tree: 2
     patch: {x: 1, y: 1}
@@ -155,6 +168,7 @@ MonoBehaviour:
     carry: 2
     seen: Black poles, seen from far
     gives: Dry sticks, logs, trunks
+    note: 
   - id: charred_bark
     thing: Charred bark
     subs: 00y
@@ -163,6 +177,7 @@ MonoBehaviour:
     maxM: 0.2
     maxSlopeDeg: 30
     perHa: 0
+    perBankM: 0
     perTree: 0.6
     tree: 2
     patch: {x: 1, y: 1}
@@ -175,6 +190,7 @@ MonoBehaviour:
     carry: 0
     seen: Black flakes on the trunk
     gives: Kindling
+    note: 
   - id: grass
     thing: Grass tufts
     subs: 04y
@@ -183,6 +199,7 @@ MonoBehaviour:
     maxM: 0.05
     maxSlopeDeg: 20
     perHa: 10
+    perBankM: 0
     perTree: 0
     tree: 0
     patch: {x: 3, y: 8}
@@ -195,14 +212,16 @@ MonoBehaviour:
     carry: 0
     seen: Yellow tufts through the snow
     gives: Kindling
+    note: 
   - id: machine
     thing: Dead machine
     subs: 04y
     place: 8
-    minM: 30
+    minM: 15
     maxM: 60
     maxSlopeDeg: 8
-    perHa: 0.15
+    perHa: 0.6
+    perBankM: 0
     perTree: 0
     tree: 0
     patch: {x: 1, y: 1}
@@ -215,14 +234,16 @@ MonoBehaviour:
     carry: 3
     seen: A mound with one part sticking out
     gives: First metal
+    note: 'LEAD PLACEHOLDER 12-15: at least 1 in each 1 km square round the spawn on all five maps (was ring 30 m, 0.15/ha)'
   - id: boulder
     thing: Lone boulder
-    subs: 04y
+    subs: 0400y
     place: 9
-    minM: 20
+    minM: 15
     maxM: 0
     maxSlopeDeg: 8
-    perHa: 0.3
+    perHa: 1
+    perBankM: 0
     perTree: 0
     tree: 0
     patch: {x: 1, y: 1}
@@ -235,3 +256,4 @@ MonoBehaviour:
     carry: 3
     seen: Tall dark shape, drift behind it
     gives: Wind shelter for a camp; landmark
+    note: 'LEAD PLACEHOLDER 12-15: at least 3 in each 1 km square round the spawn on all five maps (was Open only, 20 m from trees, 0.3/ha)'

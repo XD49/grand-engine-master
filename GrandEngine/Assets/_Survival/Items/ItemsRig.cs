@@ -1,0 +1,189 @@
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Threading;
+using GE.Survival.Core;
+using GE.Survival.Terrain;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace GE.Survival.Items
+{
+    // one placed thing in the scene: its stable key (step 5 keys "picked up" on it) and, for real objects, its mass
+    public sealed class ItemThing : MonoBehaviour
+    {
+        public string Key, Id; public float MassKg;
+        // a later mob (or a hit) wakes a rock: kinematic until then
+        public void Disturb() { var rb = GetComponent<Rigidbody>(); if (rb) rb.isKinematic = false; }
+    }
+
+    // ITEMS-1 step 3: the things in the world, from the same placer as the proof, on any TerrainOne land (the net or the hand-built
+    // valley). It hangs itself under the scene's TerrainOne (Terrain/* is not ours to change); -noItems on the command line, or
+    // ItemsRig.Off, keeps it out (the walk gate's items-off run).
+    //   Cost (Lead 12-15): the placement runs on ONE worker thread of its own (the land's reads are pure over data made once: the
+    //   ground window's two page threads already call Height and WaterLevel beside the main thread; the placer's and the stand-in's
+    //   caches are touched by this worker only). The cells round the player are asked nearest first; the main thread only makes the
+    //   grey shapes, one cell at a time, within budgetMs a frame (a big cell goes on next frame).
+    public sealed class ItemsRig : MonoBehaviour
+    {
+        public static bool Off;
+        [Tooltip("Things are made in the 64 m cells within this of the player, m (dropped past it plus a cell)")] public float radiusM = 192f;
+        [Tooltip("Main-thread time for making shapes, ms a frame")] public float budgetMs = 2f;
+
+        public TerrainOne T { get; private set; }
+        public ItemTable Table { get; private set; }
+        public int Cells => made.Count;
+        public int Things { get; private set; }
+        public int Asked => asked.Count;
+        public bool Idle { get { lock (gate) return pending.Count == 0 && !working; } }
+        public bool Settled => Idle && done.IsEmpty && building == null;
+        public float WorkerMsMax { get; private set; }   // the slowest cell on the worker
+        public float WorkerMsLast { get; private set; }
+        public float BuildMsMax { get; private set; }    // the most main-thread time in one frame
+        public float BuildMsLast { get; private set; }
+        public int CellsBuilt { get; private set; }
+        public int BusyFrames { get; private set; }      // frames the rig spent over 0.05 ms in
+        public int FramesOver1Ms { get; private set; }
+
+        TerrainGen gen; int epoch;
+        readonly Dictionary<Vector2Int, Transform> made = new Dictionary<Vector2Int, Transform>();
+        readonly HashSet<Vector2Int> asked = new HashSet<Vector2Int>();
+        // the worker's side
+        readonly object gate = new object(); readonly List<Vector2Int> pending = new List<Vector2Int>(); Vector2 focus; bool working, stop; TerrainGen workGen; int workEpoch; int seed;
+        Thread worker;
+        struct Result { public int Epoch; public Vector2Int Cell; public List<PlacedItem> Items; }
+        readonly ConcurrentQueue<Result> done = new ConcurrentQueue<Result>();
+        Result? building; int buildAt; Transform buildHolder;
+
+        // ---- install ----
+        static bool hooked;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { hooked = false; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Install()
+        {
+            if (!hooked) { hooked = true; SceneManager.sceneLoaded += (s, m) => Attach(); }
+            Attach();
+        }
+        public static bool SwitchedOff => Off || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-noItems") >= 0;
+        static void Attach()
+        {
+            if (SwitchedOff) return;
+            foreach (var t in Object.FindObjectsByType<TerrainOne>(FindObjectsSortMode.None))
+            {
+                if (t.GetComponentInChildren<ItemsRig>(true)) continue;
+                var go = new GameObject("Items (ITEMS-1)"); go.transform.SetParent(t.transform, false); go.AddComponent<ItemsRig>().T = t;
+            }
+        }
+
+        void Awake() { Table = Resources.Load<ItemTable>("ItemTable"); if (!Table) Table = ItemTable.CreateDefault(); }
+        void OnDestroy()
+        {
+            if (CellsBuilt > 0) Debug.Log($"ITEMS rig: {CellsBuilt} cells made, worker slowest cell {WorkerMsMax:0.0} ms, main thread most in a frame {BuildMsMax:0.00} ms, busy frames {BusyFrames} (over 1 ms {FramesOver1Ms})");
+            lock (gate) { stop = true; Monitor.PulseAll(gate); }
+            ClearAll();
+        }
+
+        void ClearAll()
+        {
+            foreach (var h in made.Values) if (h) Destroy(h.gameObject);
+            made.Clear(); asked.Clear(); Things = 0; building = null; if (buildHolder) Destroy(buildHolder.gameObject); buildHolder = null;
+            while (done.TryDequeue(out _)) { }
+            lock (gate) pending.Clear();
+        }
+
+        // ---- the worker ----
+        void Work()
+        {
+            ItemPlacer placer = null; int placerEpoch = -1;
+            while (true)
+            {
+                Vector2Int cell; int ep; TerrainGen g; int sd;
+                lock (gate)
+                {
+                    while (!stop && pending.Count == 0) Monitor.Wait(gate);
+                    if (stop) return;
+                    int best = 0; float bd = float.MaxValue;
+                    for (int i = 0; i < pending.Count; i++) { var c = pending[i]; float d = (new Vector2((c.x + 0.5f) * Table.cellM, (c.y + 0.5f) * Table.cellM) - focus).sqrMagnitude; if (d < bd) { bd = d; best = i; } }
+                    cell = pending[best]; pending.RemoveAt(best); ep = workEpoch; g = workGen; sd = seed; working = true;
+                }
+                try
+                {
+                    var sw = System.Diagnostics.Stopwatch.StartNew();
+                    if (placer == null || placerEpoch != ep) { placer = new ItemPlacer(Table, new ValleyLandFacts(g), sd); placerEpoch = ep; }
+                    var items = placer.Cell(cell.x, cell.y);
+                    float ms = (float)sw.Elapsed.TotalMilliseconds; WorkerMsLast = ms; if (ms > WorkerMsMax) WorkerMsMax = ms;
+                    done.Enqueue(new Result { Epoch = ep, Cell = cell, Items = items });
+                }
+                catch (System.Exception e) { Debug.LogException(e); }
+                finally { lock (gate) working = false; }
+            }
+        }
+
+        void Update()
+        {
+            if (T == null || !T.Ready || T.Gen == null) return;
+            if (T.Gen != gen)
+            {
+                ClearAll(); gen = T.Gen; epoch++;
+                if (gen.Valley == null) return;
+                ItemShapes.Warm(Table); BuildMsMax = 0f; // the land is (re)made: not a walking frame
+                lock (gate) { workGen = gen; workEpoch = epoch; seed = T.Seed; }
+                if (worker == null) { worker = new Thread(Work) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal, Name = "ITEMS-1 placer" }; worker.Start(); }
+            }
+            if (gen.Valley == null) return;
+            float t0 = Time.realtimeSinceStartup;
+            var p = T.WorldPos(T.Player.transform.position); var p2 = new Vector2(p.x, p.z); float cm = Table.cellM;
+            int r = Mathf.CeilToInt(radiusM / cm), cx = Mathf.FloorToInt(p.x / cm), cz = Mathf.FloorToInt(p.z / cm);
+            // drop the cells left behind
+            List<Vector2Int> drop = null;
+            foreach (var c in asked) if (Mathf.Abs(c.x - cx) > r + 1 || Mathf.Abs(c.y - cz) > r + 1) (drop ??= new List<Vector2Int>()).Add(c);
+            if (drop != null)
+            {
+                lock (gate) foreach (var c in drop) pending.Remove(c);
+                foreach (var c in drop) { asked.Remove(c); if (made.TryGetValue(c, out var h)) { if (h) { Things -= h.childCount; Destroy(h.gameObject); } made.Remove(c); } }
+            }
+            // ask for the cells within reach
+            bool more = false;
+            for (int dz = -r; dz <= r; dz++) for (int dx = -r; dx <= r; dx++)
+            {
+                var c = new Vector2Int(cx + dx, cz + dz); if (asked.Contains(c)) continue;
+                var centre = new Vector2((c.x + 0.5f) * cm, (c.y + 0.5f) * cm); if ((centre - p2).magnitude > radiusM + cm * 0.71f) continue;
+                asked.Add(c); lock (gate) pending.Add(c); more = true;
+            }
+            lock (gate) { focus = p2; if (more) Monitor.PulseAll(gate); }
+            // make shapes: one cell at a time, within the budget
+            float budget = budgetMs / 1000f;
+            while (Time.realtimeSinceStartup - t0 < budget)
+            {
+                if (building == null)
+                {
+                    if (!done.TryDequeue(out var res)) break;
+                    if (res.Epoch != epoch || !asked.Contains(res.Cell) || made.ContainsKey(res.Cell)) continue;
+                    building = res; buildAt = 0;
+                    buildHolder = new GameObject($"items {res.Cell.x},{res.Cell.y}").transform; buildHolder.SetParent(transform, false);
+                }
+                var b = building.Value;
+                while (buildAt < b.Items.Count && Time.realtimeSinceStartup - t0 < budget) { if (Make(b.Items[buildAt], buildHolder)) Things++; buildAt++; }
+                if (buildAt >= b.Items.Count) { made[b.Cell] = buildHolder; buildHolder = null; building = null; CellsBuilt++; break; } // one cell a frame at most
+            }
+            BuildMsLast = (Time.realtimeSinceStartup - t0) * 1000f; if (BuildMsLast > BuildMsMax) BuildMsMax = BuildMsLast;
+            if (BuildMsLast > 0.05f) { BusyFrames++; if (BuildMsLast > 1f) FramesOver1Ms++; }
+        }
+
+        // the walked surface under a thing (the snow's top, or the ice's)
+        float SurfaceY(float x, float z)
+        {
+            var l = T.LocalPos(new Vector3(x, 0f, z));
+            return T.Ground != null && T.Ground.Contains(l.x, l.z) ? T.Ground.SurfaceHeight(l.x, l.z) : T.Gen.Height(x, z);
+        }
+
+        bool Make(PlacedItem it, Transform holder)
+        {
+            var row = Table.rows[it.Row];
+            if (row.place == Place.TreeItself) return false; // the tree standing there is the thing (TerrainTrees draws it)
+            float y = SurfaceY(it.At.x, it.At.z);
+            var go = ItemShapes.Make(row, it, y, T.LocalPos(new Vector3(it.At.x, y, it.At.z)));
+            go.transform.SetParent(holder, true);
+            return true;
+        }
+    }
+}

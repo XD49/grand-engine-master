@@ -19,6 +19,9 @@ namespace GE.Survival.Items
 
     public struct TreeFact { public Vector2 At; public TreeKind Kind; public int Cx, Cz; }
 
+    // a piece of a wet river line (world xz), its index on the land (stable for the land) and its half width
+    public struct RiverSeg { public int K; public Vector2 A, B; public float HalfWidth, ArcA; } // ArcA: arc length along its line at A, m
+
     // ITEMS-1: the only way the items read the land. Coder 4's point call on Gen will fill this; until then ValleyLandFacts fills it
     // from what exists (Gen.Sample, Gen.SlopeDeg, the valley's water and river line, its wind) and marks what is a stand-in.
     public interface ILandFacts
@@ -29,6 +32,8 @@ namespace GE.Survival.Items
         float WindShare(float x, float z);                 // 1 = the open floor
         WaterFact Water(float x, float z, float reach);    // the costly one: call it last
         bool NearRunning(float x, float z, float reach);   // cheap: a river or creek channel within reach of its edge?
+        bool IsWater(float x, float z);                    // open or frozen water over the ground here
+        void RiverIn(Rect area, List<RiverSeg> into);      // every wet river line piece touching the area, by K
         void TreesIn(Rect area, List<TreeFact> into);      // every tree standing in the area (world xz)
         bool NearestTree(float x, float z, float reach, out TreeFact tree);
         Vector2 Spawn { get; }
@@ -37,7 +42,7 @@ namespace GE.Survival.Items
     public sealed class ValleyLandFacts : ILandFacts
     {
         // which facts are stand-ins today (printed on the proof)
-        public const string StandIns = "trees = TerrainTrees' 40 m cell rule copied (STAND-IN), kind by the sub-biome at the tree; " +
+        public const string StandIns = "trees = TerrainTrees' 40 m cell rule copied (STAND-IN; none in open water, as the scene inside its ground window), kind by the sub-biome at the tree; " +
                                        "water edge, bend side and stream slope measured here from the river line and WaterLevel (STAND-IN for Coder 4's call); " +
                                        "wind share = ValleyMap.Wind (real), the knoll test is a STAND-IN for snow depth";
         public readonly TerrainGen Gen; readonly ValleyMap v;
@@ -54,6 +59,26 @@ namespace GE.Survival.Items
         public float SlopeDeg(float x, float z) => Gen.SlopeDeg(x, z);
         public float WindShare(float x, float z) { v.Wind(x, z, out float s); return s; }
         bool Wet(float x, float z) { float wl = v.WaterLevel(x, z); return wl != GroundData.NoWater && wl > v.Height(x, z); }
+        public bool IsWater(float x, float z) => Wet(x, z);
+        public void RiverIn(Rect area, List<RiverSeg> into)
+        {
+            int x0 = Mathf.FloorToInt(area.xMin / Bucket), x1 = Mathf.FloorToInt(area.xMax / Bucket), z0 = Mathf.FloorToInt(area.yMin / Bucket), z1 = Mathf.FloorToInt(area.yMax / Bucket);
+            segSeen.Clear(); int from = into.Count;
+            for (int bz = z0; bz <= z1; bz++) for (int bx = x0; bx <= x1; bx++)
+            {
+                if (!buckets.TryGetValue(Key(bx, bz), out var l)) continue;
+                foreach (int k in l)
+                {
+                    if (!segSeen.Add(k)) continue; var a = rp[k]; var b = rp[k + 1];
+                    var box = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+                    if (!box.Overlaps(area)) continue;
+                    into.Add(new RiverSeg { K = k, A = a, B = b, HalfWidth = v.RiverHalfWidthAt(k), ArcA = arc[k] });
+                }
+            }
+            into.Sort(from, into.Count - from, SegByK);
+        }
+        readonly HashSet<int> segSeen = new HashSet<int>();
+        static readonly IComparer<RiverSeg> SegByK = Comparer<RiverSeg>.Create((a, b) => a.K.CompareTo(b.K));
 
         // ---- the river line, bucketed ----
         const float Bucket = 32f;
@@ -175,7 +200,11 @@ namespace GE.Survival.Items
             if (rng.NextDouble() > TreeChance) return null;
             var at = new Vector2((cx + (float)rng.NextDouble()) * TreeCellM, (cz + (float)rng.NextDouble()) * TreeCellM);
             if (at.magnitude < TreeClearM || Gen.SlopeDeg(at.x, at.y) > TreeMaxSlopeDeg) return null;
-            if (Gen.WaterLevel(at.x, at.y) > Gen.Height(at.x, at.y)) return null; // Plant: none in open water (it reads the snow top; we read the ground)
+            // Plant: none where the water is over the walked surface. Inside the ground window that surface is the ice's top on frozen
+            // water (TerrainTrees plants on ice there); past the window it reads the bare ground (none on ice). Here: open water only,
+            // as inside the window, where the items are made (ITEMS-1 step 3; the scene check counts both ways)
+            float wl = Gen.WaterLevel(at.x, at.y, out float iceM, out _);
+            if (wl != GroundData.NoWater && wl > Gen.Height(at.x, at.y) && iceM < GroundData.MinWalkIce) return null;
             var sub = v.Sub(at.x, at.y);
             var kind = sub == SubBiome.Spruce ? TreeKind.LiveSpruce : sub == SubBiome.Burned ? TreeKind.BurnedDead : TreeKind.DeadSnag;
             return new TreeFact { At = at, Kind = kind, Cx = cx, Cz = cz };

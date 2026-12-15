@@ -18,13 +18,14 @@ namespace GE.Survival.Items.EditorTools
             var ts = AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/Settings/TerrainSettings.asset");
             var table = ItemTable.CreateDefault(); int rCob = table.rows.FindIndex(r => r.id == "cobble"), rRock = table.rows.FindIndex(r => r.id == "edge_rock");
             const float H = 500f; var area = new Rect(-H, -H, 2f * H, 2f * H);
-            for (int seed = 1; seed <= 4; seed++)
+            bool onlyValley = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-widthsValley") >= 0;
+            for (int seed = onlyValley ? 0 : 1; seed <= (onlyValley ? 0 : 4); seed++)
             {
-                var shape = JsonUtility.FromJson<TerrainShape>(JsonUtility.ToJson(ts.shape)); shape.valley.fromNet = true;
+                var shape = JsonUtility.FromJson<TerrainShape>(JsonUtility.ToJson(ts.shape)); shape.valley.fromNet = seed > 0; if (seed == 0) seed = 1;
                 var gen = new TerrainGen(seed, shape); var v = gen.Valley; var land = new ValleyLandFacts(gen);
                 int C = ClassTop.Length; var metres = new float[C]; var reach = new List<float>[C]; for (int c = 0; c < C; c++) reach[c] = new List<float>();
                 // water reach from the line, both sides, and the probes 1.5 m onto land past the edge
-                var probes = new List<(Vector2 p, int c)>();
+                var probes = new List<(Vector2 p, int c)>(); var slopes = new List<float>(); int fitRock = 0; var probeFit = new ItemPlacer(table, land, seed);
                 for (int k = 0; k + 1 < v.RiverPoints; k++)
                 {
                     if (v.RiverBreak(k) || !v.RiverWetAt(k) || v.RiverKindAt(k) == 2) continue;
@@ -37,8 +38,11 @@ namespace GE.Survival.Items.EditorTools
                         float s = 0f; if (!land.WetAt(a.x, a.y)) continue;
                         while (s < 60f && land.WetAt(a.x + nrm.x * sd * (s + 0.5f), a.y + nrm.y * sd * (s + 0.5f))) s += 0.5f;
                         reach[c].Add(s / v.RiverHalfWidthAt(k)); probes.Add((a + nrm * sd * (s + 1.5f), c));
+                        slopes.Add(land.SlopeDeg(a.x + nrm.x * sd * (s + 0.25f), a.y + nrm.y * sd * (s + 0.25f)));
+                        var pe = a + nrm * sd * (s + 0.25f); if (probeFit.Fits(table.rows[rRock], pe)) fitRock++;
                     }
                 }
+                slopes.Sort(); Debug.Log($"ITEMS widths {(shape.valley.fromNet ? "net" : "valley")} seed {seed}: slope at the water's edge median {(slopes.Count > 0 ? slopes[slopes.Count / 2] : 0):0} deg, p10 {(slopes.Count > 0 ? slopes[slopes.Count / 10] : 0):0}, p90 {(slopes.Count > 0 ? slopes[slopes.Count * 9 / 10] : 0):0}; edge rock rule fits at 0.25 m past the edge {fitRock} of {slopes.Count}");
                 foreach (bool old in new[] { true, false })
                 {
                     ValleyLandFacts.OldRunReach = old;
@@ -59,7 +63,7 @@ namespace GE.Survival.Items.EditorTools
                         if (k < 0) { if (it.Row == rCob) cobFar++; else rockFar++; continue; }
                         int c = ClassOf(v.RiverHalfWidthAt(k)); if (it.Row == rCob) cob[c]++; else rock[c]++;
                     }
-                    var line = new System.Text.StringBuilder($"ITEMS widths net seed {seed} {(old ? "BEFORE" : "AFTER")}: ");
+                    var line = new System.Text.StringBuilder($"ITEMS widths {(shape.valley.fromNet ? "net" : "valley")} seed {seed} {(old ? "BEFORE" : "AFTER")}: ");
                     for (int c = 0; c < C; c++)
                     {
                         reach[c].Sort(); float med = reach[c].Count > 0 ? reach[c][reach[c].Count / 2] : 0f, hi = reach[c].Count > 0 ? reach[c][reach[c].Count * 9 / 10] : 0f;
@@ -67,7 +71,8 @@ namespace GE.Survival.Items.EditorTools
                         line.Append($"| {ClassName[c]}: {metres[c]:0} m of river, water reach/hw median {med:0.00} p90 {hi:0.00}; bank probes {n[c]}: running {run[c]} still {still[c]} none {none[c]}, " +
                                     $"near-running {nearOk[c]}, inside {ins[c]} outside {outs[c]}; cobble {cob[c]} ({(km > 0 ? cob[c] / km : 0):0.0}/km), edge rock {rock[c]} ({(km > 0 ? rock[c] / km : 0):0.0}/km) ");
                     }
-                    line.Append($"| not within 30 m of a line: cobble {cobFar}, edge rock {rockFar}");
+                    var segs = new List<RiverSeg>(); land.RiverIn(area, segs);
+                    line.Append($"| not within 30 m of a line: cobble {cobFar}, edge rock {rockFar}; bank samples {placer.LastBankSamples}, line pieces in the square {segs.Count}");
                     Debug.Log(line.ToString());
                 }
                 ValleyLandFacts.OldRunReach = false;
