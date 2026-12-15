@@ -1,0 +1,913 @@
+{
+ "joints": {
+  "ankle_L / shin_L": {
+   "stand": {
+    "gap_mm": 1.25,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 2.22,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 2.25,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 1.25,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 1.25,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 2.25,
+    "pen_mm": 0.0
+   }
+  },
+  "ankle_R / shin_R": {
+   "stand": {
+    "gap_mm": 1.25,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 2.25,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 2.25,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 1.25,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 1.25,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 2.12,
+    "pen_mm": 0.0
+   }
+  },
+  "basket / chest": {
+   "stand": {
+    "gap_mm": 1.53,
+    "pen_mm": 5.48
+   },
+   "mid_stride": {
+    "gap_mm": 1.53,
+    "pen_mm": 5.48
+   },
+   "crouch_pick": {
+    "gap_mm": 1.53,
+    "pen_mm": 5.48
+   },
+   "feed": {
+    "gap_mm": 1.53,
+    "pen_mm": 5.48
+   },
+   "sit_on_log": {
+    "gap_mm": 1.53,
+    "pen_mm": 5.48
+   },
+   "dead_face_up": {
+    "gap_mm": 1.53,
+    "pen_mm": 5.48
+   }
+  },
+  "chest / torso": {
+   "stand": {
+    "gap_mm": 0.21,
+    "pen_mm": 30.84
+   },
+   "mid_stride": {
+    "gap_mm": 0.03,
+    "pen_mm": 30.22
+   },
+   "crouch_pick": {
+    "gap_mm": 0.03,
+    "pen_mm": 29.51
+   },
+   "feed": {
+    "gap_mm": 0.1,
+    "pen_mm": 29.8
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 29.66
+   },
+   "dead_face_up": {
+    "gap_mm": 0.01,
+    "pen_mm": 29.71
+   }
+  },
+  "finger_a1_L / hand_L": {
+   "stand": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   },
+   "mid_stride": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   },
+   "crouch_pick": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   },
+   "feed": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   },
+   "sit_on_log": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   },
+   "dead_face_up": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   }
+  },
+  "finger_a1_R / hand_R": {
+   "stand": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   },
+   "mid_stride": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   },
+   "crouch_pick": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   },
+   "feed": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   },
+   "sit_on_log": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   },
+   "dead_face_up": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   }
+  },
+  "finger_a2_L / finger_a1_L": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   }
+  },
+  "finger_a2_R / finger_a1_R": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   }
+  },
+  "finger_b1_L / hand_L": {
+   "stand": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   },
+   "mid_stride": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   },
+   "crouch_pick": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   },
+   "feed": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   },
+   "sit_on_log": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   },
+   "dead_face_up": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   }
+  },
+  "finger_b1_R / hand_R": {
+   "stand": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   },
+   "mid_stride": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   },
+   "crouch_pick": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   },
+   "feed": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   },
+   "sit_on_log": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   },
+   "dead_face_up": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   }
+  },
+  "finger_b2_L / finger_b1_L": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   }
+  },
+  "finger_b2_R / finger_b1_R": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   }
+  },
+  "foot_L / ankle_L": {
+   "stand": {
+    "gap_mm": 3.25,
+    "pen_mm": 8.54
+   },
+   "mid_stride": {
+    "gap_mm": 3.25,
+    "pen_mm": 8.54
+   },
+   "crouch_pick": {
+    "gap_mm": 3.25,
+    "pen_mm": 8.54
+   },
+   "feed": {
+    "gap_mm": 3.25,
+    "pen_mm": 8.54
+   },
+   "sit_on_log": {
+    "gap_mm": 3.25,
+    "pen_mm": 8.54
+   },
+   "dead_face_up": {
+    "gap_mm": 3.25,
+    "pen_mm": 8.54
+   }
+  },
+  "foot_R / ankle_R": {
+   "stand": {
+    "gap_mm": 3.25,
+    "pen_mm": 8.54
+   },
+   "mid_stride": {
+    "gap_mm": 3.25,
+    "pen_mm": 8.54
+   },
+   "crouch_pick": {
+    "gap_mm": 3.25,
+    "pen_mm": 8.54
+   },
+   "feed": {
+    "gap_mm": 3.25,
+    "pen_mm": 8.54
+   },
+   "sit_on_log": {
+    "gap_mm": 3.25,
+    "pen_mm": 8.54
+   },
+   "dead_face_up": {
+    "gap_mm": 3.25,
+    "pen_mm": 8.54
+   }
+  },
+  "forearm_L / upper_arm_L": {
+   "stand": {
+    "gap_mm": 0.24,
+    "pen_mm": 5.41
+   },
+   "mid_stride": {
+    "gap_mm": 0.24,
+    "pen_mm": 5.41
+   },
+   "crouch_pick": {
+    "gap_mm": 0.09,
+    "pen_mm": 5.41
+   },
+   "feed": {
+    "gap_mm": 0.24,
+    "pen_mm": 5.41
+   },
+   "sit_on_log": {
+    "gap_mm": 0.71,
+    "pen_mm": 5.41
+   },
+   "dead_face_up": {
+    "gap_mm": 0.71,
+    "pen_mm": 5.41
+   }
+  },
+  "forearm_R / upper_arm_R": {
+   "stand": {
+    "gap_mm": 0.22,
+    "pen_mm": 5.41
+   },
+   "mid_stride": {
+    "gap_mm": 0.22,
+    "pen_mm": 5.41
+   },
+   "crouch_pick": {
+    "gap_mm": 0.38,
+    "pen_mm": 5.41
+   },
+   "feed": {
+    "gap_mm": 0.22,
+    "pen_mm": 5.41
+   },
+   "sit_on_log": {
+    "gap_mm": 0.41,
+    "pen_mm": 5.41
+   },
+   "dead_face_up": {
+    "gap_mm": 0.09,
+    "pen_mm": 5.41
+   }
+  },
+  "grille_door / chest": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.41
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.41
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.41
+   },
+   "feed": {
+    "gap_mm": 0.12,
+    "pen_mm": 2.7
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.41
+   },
+   "dead_face_up": {
+    "gap_mm": 0.03,
+    "pen_mm": 3.35
+   }
+  },
+  "hand_L / forearm_L": {
+   "stand": {
+    "gap_mm": 1.76,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 1.76,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 1.76,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 1.75,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 1.74,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 1.76,
+    "pen_mm": 0.0
+   }
+  },
+  "hand_R / forearm_R": {
+   "stand": {
+    "gap_mm": 1.76,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 1.76,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 1.76,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 1.76,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 1.76,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 1.76,
+    "pen_mm": 0.0
+   }
+  },
+  "head / chest": {
+   "stand": {
+    "gap_mm": 0.14,
+    "pen_mm": 12.65
+   },
+   "mid_stride": {
+    "gap_mm": 0.14,
+    "pen_mm": 12.65
+   },
+   "crouch_pick": {
+    "gap_mm": 0.14,
+    "pen_mm": 12.65
+   },
+   "feed": {
+    "gap_mm": 0.14,
+    "pen_mm": 12.65
+   },
+   "sit_on_log": {
+    "gap_mm": 0.14,
+    "pen_mm": 12.65
+   },
+   "dead_face_up": {
+    "gap_mm": 0.07,
+    "pen_mm": 5.94
+   }
+  },
+  "heel_spring_L / foot_L": {
+   "stand": {
+    "gap_mm": 0.32,
+    "pen_mm": 7.4
+   },
+   "mid_stride": {
+    "gap_mm": 0.11,
+    "pen_mm": 7.39
+   },
+   "crouch_pick": {
+    "gap_mm": 0.16,
+    "pen_mm": 4.61
+   },
+   "feed": {
+    "gap_mm": 0.32,
+    "pen_mm": 7.4
+   },
+   "sit_on_log": {
+    "gap_mm": 0.32,
+    "pen_mm": 7.4
+   },
+   "dead_face_up": {
+    "gap_mm": 0.03,
+    "pen_mm": 6.87
+   }
+  },
+  "heel_spring_R / foot_R": {
+   "stand": {
+    "gap_mm": 0.32,
+    "pen_mm": 7.4
+   },
+   "mid_stride": {
+    "gap_mm": 0.18,
+    "pen_mm": 4.63
+   },
+   "crouch_pick": {
+    "gap_mm": 0.16,
+    "pen_mm": 4.61
+   },
+   "feed": {
+    "gap_mm": 0.32,
+    "pen_mm": 7.4
+   },
+   "sit_on_log": {
+    "gap_mm": 0.32,
+    "pen_mm": 7.4
+   },
+   "dead_face_up": {
+    "gap_mm": 0.84,
+    "pen_mm": 6.7
+   }
+  },
+  "hip_L / torso": {
+   "stand": {
+    "gap_mm": 1.0,
+    "pen_mm": 7.25
+   },
+   "mid_stride": {
+    "gap_mm": 1.0,
+    "pen_mm": 7.25
+   },
+   "crouch_pick": {
+    "gap_mm": 1.0,
+    "pen_mm": 7.25
+   },
+   "feed": {
+    "gap_mm": 1.0,
+    "pen_mm": 7.25
+   },
+   "sit_on_log": {
+    "gap_mm": 1.0,
+    "pen_mm": 7.25
+   },
+   "dead_face_up": {
+    "gap_mm": 1.0,
+    "pen_mm": 7.25
+   }
+  },
+  "hip_R / torso": {
+   "stand": {
+    "gap_mm": 1.0,
+    "pen_mm": 7.25
+   },
+   "mid_stride": {
+    "gap_mm": 1.0,
+    "pen_mm": 7.25
+   },
+   "crouch_pick": {
+    "gap_mm": 1.0,
+    "pen_mm": 7.25
+   },
+   "feed": {
+    "gap_mm": 1.0,
+    "pen_mm": 7.25
+   },
+   "sit_on_log": {
+    "gap_mm": 1.0,
+    "pen_mm": 7.25
+   },
+   "dead_face_up": {
+    "gap_mm": 1.0,
+    "pen_mm": 7.25
+   }
+  },
+  "shin_L / thigh_L": {
+   "stand": {
+    "gap_mm": 0.37,
+    "pen_mm": 4.38
+   },
+   "mid_stride": {
+    "gap_mm": 0.37,
+    "pen_mm": 4.38
+   },
+   "crouch_pick": {
+    "gap_mm": 0.37,
+    "pen_mm": 4.38
+   },
+   "feed": {
+    "gap_mm": 0.37,
+    "pen_mm": 4.38
+   },
+   "sit_on_log": {
+    "gap_mm": 0.37,
+    "pen_mm": 4.38
+   },
+   "dead_face_up": {
+    "gap_mm": 0.37,
+    "pen_mm": 4.38
+   }
+  },
+  "shin_R / thigh_R": {
+   "stand": {
+    "gap_mm": 0.37,
+    "pen_mm": 4.38
+   },
+   "mid_stride": {
+    "gap_mm": 0.37,
+    "pen_mm": 4.38
+   },
+   "crouch_pick": {
+    "gap_mm": 0.37,
+    "pen_mm": 4.38
+   },
+   "feed": {
+    "gap_mm": 0.37,
+    "pen_mm": 4.38
+   },
+   "sit_on_log": {
+    "gap_mm": 0.37,
+    "pen_mm": 4.38
+   },
+   "dead_face_up": {
+    "gap_mm": 0.37,
+    "pen_mm": 4.38
+   }
+  },
+  "thigh_L / hip_L": {
+   "stand": {
+    "gap_mm": 1.25,
+    "pen_mm": 1.62
+   },
+   "mid_stride": {
+    "gap_mm": 0.62,
+    "pen_mm": 0.71
+   },
+   "crouch_pick": {
+    "gap_mm": 0.62,
+    "pen_mm": 0.9
+   },
+   "feed": {
+    "gap_mm": 1.25,
+    "pen_mm": 1.62
+   },
+   "sit_on_log": {
+    "gap_mm": 0.7,
+    "pen_mm": 0.7
+   },
+   "dead_face_up": {
+    "gap_mm": 0.62,
+    "pen_mm": 1.04
+   }
+  },
+  "thigh_R / hip_R": {
+   "stand": {
+    "gap_mm": 1.25,
+    "pen_mm": 1.62
+   },
+   "mid_stride": {
+    "gap_mm": 0.62,
+    "pen_mm": 0.75
+   },
+   "crouch_pick": {
+    "gap_mm": 0.62,
+    "pen_mm": 0.9
+   },
+   "feed": {
+    "gap_mm": 1.25,
+    "pen_mm": 1.62
+   },
+   "sit_on_log": {
+    "gap_mm": 0.7,
+    "pen_mm": 0.7
+   },
+   "dead_face_up": {
+    "gap_mm": 1.25,
+    "pen_mm": 1.4
+   }
+  },
+  "thumb1_L / hand_L": {
+   "stand": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   },
+   "mid_stride": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   },
+   "crouch_pick": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   },
+   "feed": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   },
+   "sit_on_log": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   },
+   "dead_face_up": {
+    "gap_mm": 0.8,
+    "pen_mm": 4.51
+   }
+  },
+  "thumb1_R / hand_R": {
+   "stand": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   },
+   "mid_stride": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   },
+   "crouch_pick": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   },
+   "feed": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   },
+   "sit_on_log": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   },
+   "dead_face_up": {
+    "gap_mm": 0.05,
+    "pen_mm": 4.5
+   }
+  },
+  "thumb2_L / thumb1_L": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 4.51
+   }
+  },
+  "thumb2_R / thumb1_R": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 3.98
+   }
+  },
+  "upper_arm_L / chest": {
+   "stand": {
+    "gap_mm": 0.32,
+    "pen_mm": 7.83
+   },
+   "mid_stride": {
+    "gap_mm": 0.32,
+    "pen_mm": 7.83
+   },
+   "crouch_pick": {
+    "gap_mm": 0.32,
+    "pen_mm": 7.83
+   },
+   "feed": {
+    "gap_mm": 0.32,
+    "pen_mm": 7.83
+   },
+   "sit_on_log": {
+    "gap_mm": 0.32,
+    "pen_mm": 7.83
+   },
+   "dead_face_up": {
+    "gap_mm": 0.32,
+    "pen_mm": 7.83
+   }
+  },
+  "upper_arm_R / chest": {
+   "stand": {
+    "gap_mm": 0.03,
+    "pen_mm": 8.65
+   },
+   "mid_stride": {
+    "gap_mm": 0.03,
+    "pen_mm": 8.65
+   },
+   "crouch_pick": {
+    "gap_mm": 0.04,
+    "pen_mm": 8.65
+   },
+   "feed": {
+    "gap_mm": 0.03,
+    "pen_mm": 8.65
+   },
+   "sit_on_log": {
+    "gap_mm": 0.03,
+    "pen_mm": 8.65
+   },
+   "dead_face_up": {
+    "gap_mm": 0.02,
+    "pen_mm": 8.65
+   }
+  }
+ },
+ "clash": {
+  "heel_spring_L x shin_L": {
+   "stand": 6.59,
+   "mid_stride": 5.56,
+   "crouch_pick": 8.02,
+   "feed": 6.59,
+   "sit_on_log": 6.59,
+   "dead_face_up": 5.23
+  },
+  "heel_spring_R x shin_R": {
+   "stand": 6.59,
+   "mid_stride": 7.99,
+   "crouch_pick": 8.02,
+   "feed": 6.59,
+   "sit_on_log": 6.59,
+   "dead_face_up": 5.93
+  },
+  "ankle_R x heel_spring_R": {
+   "mid_stride": 3.98,
+   "crouch_pick": 4.07
+  },
+  "ankle_L x heel_spring_L": {
+   "crouch_pick": 4.07
+  }
+ }
+}
