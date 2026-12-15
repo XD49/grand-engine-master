@@ -1,0 +1,415 @@
+using System;
+using System.Collections.Generic;
+using GE.Survival.World;
+
+namespace GE.Survival.Terrain
+{
+    // VALLEY-NET-1 (12-15): the land made by rivers cutting into rising ground, once per new game, on a coarse grid over the world.
+    // Stream power (cutting = K * sqrt(area) * slope, against uplift) solved implicitly in flow order (Braun and Willett 2013),
+    // hollows filled each step so every cell drains to the one outlet (priority flood, Barnes 2014), a slope limit for the hillsides.
+    // Then a glacier rule by hand: valley floors widen and deepen with drainage area (U shape), so side valleys hang above the main one;
+    // basins along the deepened floors become lakes. Outputs height, flow, area, lakes, the river graph with its junctions, a start spot.
+    // Plain C# only (no engine types, no Pow/Exp/Sin): + - * / and sqrt give the same numbers on every machine (co-op, fixed coordinates).
+    public sealed class ValleyNetSettings
+    {
+        // every number a guess (VALLEY-NET-1 stage A)
+        public float worldM = 5000f;          // the world's side, m
+        public int cells = 512;               // grid cells per side (about 9.8 m)
+        public int steps = 40;                // erosion steps (40 x 10 gives the same land as 100 x 4 in half the time)
+        public float stepTime = 10f;          // time per step (uplift units)
+        public float uplift = 1f;             // uplift per unit time, m (the scale of the land)
+        public float upliftNoise = 0.5f;      // +- share of the uplift that varies over the map
+        public float upliftNoiseM = 1800f;    // its size, m
+        public float rimUplift = 0.5f;        // extra uplift toward the world edge (a rim of hills; the outlet cuts through it)
+        public float rimM = 700f;             // ...within this of the edge, m
+        public float slopeAt1km2 = 0.05f;     // river slope where 1 km2 drains (sets K: K = uplift / (slope * 1000))
+        public float maxSlope = 0.75f;        // hillside slope limit (about 37 deg)
+        public float startNoiseM = 6f;        // starting roughness, m
+        public float startTilt = 0.003f;      // starting tilt toward the outlet
+        // glacier rule
+        public float glacierMinArea = 4e5f;   // valleys draining more than this (m2) were glaciated
+        public float floorK = 5f;             // floor half width = floorK * area^0.25 (m), so 1 km2 -> 158 m, 20 km2 -> 334 m
+        public float flatShare = 0.5f;        // the flat part of the floor half width
+        public float wallK = 1.1f;            // the U wall: rises wallK * (d - flat)^2 / halfwidth
+        public float deepenK = 1.2f;          // floor sinks deepenK * (area^0.25 - min^0.25) m below the river (side valleys hang)
+        public float floorTilt = 0.02f;       // the floor rises this much per m away from its middle (water gathers in one river)
+        public float basinM = 9f;             // basins along the floor up to this deep (they fill as lakes)
+        public float basinSizeM = 500f;       // their size along the floor, m
+        public float basinShare = 0.35f;      // share of the floor that has a basin
+        // outputs
+        public float riverMinArea = 2.5e5f;   // a river line where this drains (m2)
+        public float junctionMinArea = 6e5f;  // a junction counts where two arms each drain this
+        public float lakeMinDepth = 0.4f;     // m
+        // start spot
+        public float startFlatR = 100f;       // flat within this radius, m
+        public float startFlatM = 5f;         // height range allowed in it, m
+        public float startPondM = 300f;       // a lake within this, m
+        public float startJunctionM = 900f;   // a junction within this, m
+        public float startEdgeM = 900f;       // away from the world edge, m
+        public float startRiverM = 40f;       // at least this from a river, m
+        public int startPondCells = 12;       // the pond: at least this many cells (about 1100 m2)
+        public int maxTries = 8;
+    }
+
+    public sealed class ValleyNet
+    {
+        public struct Junction { public float X, Z; public int Arms; public float Area; public bool Major; }
+        public sealed class RiverLine { public List<float> X = new List<float>(), Z = new List<float>(), Area = new List<float>(), H = new List<float>(); public int From = -1, To = -1; }
+
+        public readonly ValleyNetSettings S; public readonly int N; public readonly float Cell; public int Seed, UsedSeed, Tries;
+        public float[] H;          // ground, m
+        public float[] Water;      // lake surface above the ground, m (0: dry)
+        public float[] Area;       // drainage area, m2
+        public int[] Recv;         // receiver cell (itself at the outlet)
+        public int Outlet;
+        public readonly List<Junction> Junctions = new List<Junction>();
+        public readonly List<RiverLine> Rivers = new List<RiverLine>();
+        public float StartX, StartZ; public bool HasStart;
+        public double BuildMs, ErodeMs;
+
+        float[] hf; int[] order; float[] upl;
+        static readonly int[] DX = { 1, -1, 0, 0, 1, 1, -1, -1 }, DZ = { 0, 0, 1, -1, 1, -1, 1, -1 };
+        static readonly float[] DL = { 1f, 1f, 1f, 1f, 1.41421356f, 1.41421356f, 1.41421356f, 1.41421356f };
+
+        public ValleyNet(int seed, ValleyNetSettings s = null)
+        {
+            S = s ?? new ValleyNetSettings(); N = S.cells; Cell = S.worldM / N; Seed = seed;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            for (Tries = 1; Tries <= S.maxTries; Tries++)
+            {
+                UsedSeed = Tries == 1 ? seed : seed * 7919 + Tries * 104729;
+                Build(UsedSeed);
+                if (FindStart()) break;
+            }
+            BuildMs = sw.Elapsed.TotalMilliseconds;
+        }
+
+        // ---- helpers ----
+        float Rnd(int seed, int salt) => Noise.Hash01(seed, salt, 7, 3);
+        public float X(int i) => (i % N + 0.5f) * Cell;
+        public float Z(int i) => (i / N + 0.5f) * Cell;
+
+        void Build(int seed)
+        {
+            int n2 = N * N; H = new float[n2]; hf = new float[n2]; Water = new float[n2]; Area = new float[n2]; Recv = new int[n2]; order = new int[n2]; upl = new float[n2];
+            Junctions.Clear(); Rivers.Clear(); HasStart = false;
+            // the outlet: a cell on the edge, the side and place from the seed (not near a corner)
+            int side = (int)(Rnd(seed, 1) * 4f) & 3; int along = (int)(N * (0.25f + 0.5f * Rnd(seed, 2)));
+            int ox = side == 0 ? 0 : side == 1 ? N - 1 : along, oz = side == 2 ? 0 : side == 3 ? N - 1 : along;
+            if (side < 2) oz = along;
+            Outlet = oz * N + ox;
+            float oxm = X(Outlet), ozm = Z(Outlet);
+            for (int i = 0; i < n2; i++)
+            {
+                float x = X(i), z = Z(i);
+                float edge = Math.Min(Math.Min(x, S.worldM - x), Math.Min(z, S.worldM - z));
+                float rim = 1f - Smooth(0f, S.rimM, edge);
+                float dox = x - oxm, doz = z - ozm, dOut = (float)Math.Sqrt(dox * dox + doz * doz);
+                rim *= Smooth(300f, 900f, dOut); // the outlet's gap in the rim
+                upl[i] = S.uplift * (1f + S.upliftNoise * Noise.Fbm(seed + 11, x, z, 1f / S.upliftNoiseM, 3) * 2.5f + S.rimUplift * rim);
+                if (upl[i] < 0.1f * S.uplift) upl[i] = 0.1f * S.uplift;
+                H[i] = S.startTilt * dOut + S.startNoiseM * (Noise.Fbm(seed + 13, x, z, 1f / 120f, 4) + 1f);
+            }
+            H[Outlet] = 0f;
+            var ew = System.Diagnostics.Stopwatch.StartNew();
+            float K = S.uplift / (S.slopeAt1km2 * 1000f);
+            for (int st = 0; st < S.steps; st++)
+            {
+                Route();
+                // stream power, implicit, in flow order (receivers first): h = (h + U dt + F h_r) / (1 + F), F = K dt sqrt(A) / L
+                for (int k = 0; k < n2; k++)
+                {
+                    int i = order[k]; if (i == Outlet) { H[i] = 0f; continue; }
+                    int r = Recv[i]; float L = Dist(i, r);
+                    float F = K * S.stepTime * (float)Math.Sqrt(Area[i]) / L;
+                    H[i] = (hf[i] + upl[i] * S.stepTime + F * H[r]) / (1f + F);
+                }
+                SlopeLimit();
+            }
+            ErodeMs = ew.Elapsed.TotalMilliseconds;
+            Route();
+            Graph(); Smooth(Rivers);
+            Glacier(seed);
+            Route();
+            Junctions.Clear(); Rivers.Clear();
+            for (int i = 0; i < n2; i++) { float d = hf[i] - H[i]; Water[i] = d >= S.lakeMinDepth ? d : 0f; }
+            Graph(); Smooth(Rivers);
+        }
+
+        float Dist(int i, int r) { int dx = i % N - r % N, dz = i / N - r / N; return (dx != 0 && dz != 0 ? 1.41421356f : 1f) * Cell; }
+        static float Smooth(float a, float b, float x) { float t = (x - a) / (b - a); t = t < 0f ? 0f : t > 1f ? 1f : t; return t * t * (3f - 2f * t); }
+
+        // fill hollows from the outlet (priority flood + a small rise, so flats drain), steepest descent on the filled land,
+        // the order lowest first (every receiver comes before its donors), the area summed down the flow
+        void Route()
+        {
+            int n2 = N * N; var done = new bool[n2]; var heap = new Heap(n2);
+            hf[Outlet] = H[Outlet]; heap.Push(hf[Outlet], Outlet); done[Outlet] = true; int k = 0;
+            while (heap.Count > 0)
+            {
+                int i = heap.Pop(); order[k++] = i; int x = i % N, z = i / N; float hi = hf[i];
+                for (int d = 0; d < 8; d++)
+                {
+                    int nx = x + DX[d], nz = z + DZ[d]; if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+                    int j = nz * N + nx; if (done[j]) continue; done[j] = true;
+                    float hj = H[j]; float lim = hi + 1e-3f; hf[j] = hj > lim ? hj : lim; heap.Push(hf[j], j);
+                }
+            }
+            for (int i = 0; i < n2; i++)
+            {
+                if (i == Outlet) { Recv[i] = i; continue; }
+                int x = i % N, z = i / N, best = -1; float bs = 0f;
+                for (int d = 0; d < 8; d++)
+                {
+                    int nx = x + DX[d], nz = z + DZ[d]; if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+                    int j = nz * N + nx; float s = (hf[i] - hf[j]) / DL[d];
+                    if (s > bs) { bs = s; best = j; }
+                }
+                Recv[i] = best;
+            }
+            float a0 = Cell * Cell;
+            for (int i = 0; i < n2; i++) Area[i] = a0;
+            for (int q = n2 - 1; q > 0; q--) { int i = order[q]; Area[Recv[i]] += Area[i]; }
+        }
+
+        // hillsides no steeper than maxSlope: lowest first, each cell at most its neighbours plus the limit
+        void SlopeLimit()
+        {
+            int n2 = N * N; float sm = S.maxSlope * Cell;
+            for (int k = 0; k < n2; k++)
+            {
+                int i = order[k], x = i % N, z = i / N; float h = H[i];
+                for (int d = 0; d < 8; d++)
+                {
+                    int nx = x + DX[d], nz = z + DZ[d]; if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+                    float lim = H[nz * N + nx] + sm * DL[d]; if (h > lim) h = lim;
+                }
+                H[i] = h;
+            }
+        }
+
+        int Cl(int v) => v < 0 ? 0 : v >= N ? N - 1 : v;
+        // the D8 lines step at 45 deg: Chaikin corner cutting (ends kept, so junctions stay joined), then a short running mean
+        static void Smooth(List<RiverLine> lines)
+        {
+            foreach (var l in lines)
+            {
+                for (int pass = 0; pass < 3; pass++)
+                {
+                    int c = l.X.Count; if (c < 3) break;
+                    var nx = new List<float>(); var nz = new List<float>(); var na = new List<float>(); var nh = new List<float>();
+                    nx.Add(l.X[0]); nz.Add(l.Z[0]); na.Add(l.Area[0]); nh.Add(l.H[0]);
+                    for (int k = 0; k < c - 1; k++)
+                    {
+                        float ax = l.X[k], az = l.Z[k], bx = l.X[k + 1], bz = l.Z[k + 1];
+                        nx.Add(0.75f * ax + 0.25f * bx); nz.Add(0.75f * az + 0.25f * bz); na.Add(l.Area[k]); nh.Add(0.75f * l.H[k] + 0.25f * l.H[k + 1]);
+                        nx.Add(0.25f * ax + 0.75f * bx); nz.Add(0.25f * az + 0.75f * bz); na.Add(l.Area[k + 1]); nh.Add(0.25f * l.H[k] + 0.75f * l.H[k + 1]);
+                    }
+                    nx.Add(l.X[c - 1]); nz.Add(l.Z[c - 1]); na.Add(l.Area[c - 1]); nh.Add(l.H[c - 1]);
+                    l.X = nx; l.Z = nz; l.Area = na; l.H = nh;
+                }
+                int m = l.X.Count; if (m < 9) continue; var sx = new float[m]; var sz = new float[m];
+                for (int k = 0; k < m; k++)
+                {
+                    int lo = k - 6 < 0 ? 0 : k - 6, hi = k + 6 >= m ? m - 1 : k + 6, h = Math.Min(k - lo, hi - k); float ax = 0f, az = 0f;
+                    for (int q = k - h; q <= k + h; q++) { ax += l.X[q]; az += l.Z[q]; }
+                    sx[k] = ax / (2 * h + 1); sz[k] = az / (2 * h + 1);
+                }
+                for (int k = 0; k < m; k++) { l.X[k] = sx[k]; l.Z[k] = sz[k]; }
+            }
+        }
+
+        static float Root4(float a) => (float)Math.Sqrt(Math.Sqrt(a));
+
+        // the glacier rule: around every glaciated channel cell a U-shaped trough, its floor below the river by a share that grows with
+        // the area (so the main floor sits lower than where a side valley comes in: a hanging step), basins along the floor; land = the lowest
+        void Glacier(int seed)
+        {
+            int n2 = N * N; var g = new float[n2]; for (int i = 0; i < n2; i++) g[i] = float.MaxValue;
+            float r0 = Root4(S.glacierMinArea);
+            foreach (var ln in Rivers) for (int p = 0; p < ln.X.Count; p++)
+            {
+                float a = ln.Area[p]; if (a < S.glacierMinArea) continue;
+                float x = ln.X[p], z = ln.Z[p]; int i = Cl((int)(z / Cell)) * N + Cl((int)(x / Cell));
+                float ra = Root4(a), W = S.floorK * ra, flat = S.flatShare * W, hr = ln.H[p];
+                float bn = (Noise.Fbm(seed + 31, x, z, 1f / S.basinSizeM, 2) * 1.5f + 0.5f - (1f - S.basinShare)) / S.basinShare;
+                float basin = bn > 0f ? S.basinM * (bn > 1f ? 1f : bn) : 0f;
+                float floor = hr - S.deepenK * (ra - r0) - basin;
+                float reach = W * 1.6f; int rc = (int)(reach / Cell) + 1, cx = i % N, cz = i / N;
+                for (int dz = -rc; dz <= rc; dz++)
+                {
+                    int zz = cz + dz; if (zz < 0 || zz >= N) continue;
+                    for (int dx = -rc; dx <= rc; dx++)
+                    {
+                        int xx = cx + dx; if (xx < 0 || xx >= N) continue;
+                        float ex = (xx + 0.5f) * Cell - x, ez = (zz + 0.5f) * Cell - z; float d = (float)Math.Sqrt(ex * ex + ez * ez); if (d > reach) continue;
+                        float w = d - flat; float v = floor + S.floorTilt * d + (w > 0f ? S.wallK * w * w / W : 0f);
+                        int j = zz * N + xx; if (v < g[j]) g[j] = v;
+                    }
+                }
+            }
+            for (int i = 0; i < n2; i++) if (g[i] < H[i]) H[i] = g[i];
+            H[Outlet] = Math.Min(H[Outlet], 0f);
+        }
+
+        // ---- the river graph: cells draining riverMinArea; nodes = sources, junctions (two or more river donors), the outlet ----
+        void Graph()
+        {
+            int n2 = N * N; var donors = new int[n2]; var bigDonors = new int[n2];
+            for (int i = 0; i < n2; i++)
+            {
+                if (i == Outlet || Area[i] < S.riverMinArea) continue; int r = Recv[i]; donors[r]++;
+                if (Area[i] >= S.junctionMinArea) bigDonors[r]++;
+            }
+            var node = new int[n2]; for (int i = 0; i < n2; i++) node[i] = -1;
+            for (int i = 0; i < n2; i++)
+            {
+                if (Area[i] < S.riverMinArea) continue;
+                if (donors[i] >= 2 || i == Outlet)
+                {
+                    node[i] = Junctions.Count;
+                    Junctions.Add(new Junction { X = X(i), Z = Z(i), Arms = donors[i] + (i == Outlet ? 0 : 1), Area = Area[i], Major = bigDonors[i] >= 2 });
+                }
+            }
+            // lines: from every source or junction down to the next junction or the outlet
+            for (int i = 0; i < n2; i++)
+            {
+                if (Area[i] < S.riverMinArea || i == Outlet) continue;
+                if (donors[i] != 0 && node[i] < 0) continue;
+                var line = new RiverLine { From = node[i] }; int c = i;
+                while (true)
+                {
+                    line.X.Add(X(c)); line.Z.Add(Z(c)); line.Area.Add(Area[c]); line.H.Add(H[c]);
+                    if (c == Outlet) { line.To = node[c]; break; }
+                    c = Recv[c]; if (node[c] >= 0) { line.X.Add(X(c)); line.Z.Add(Z(c)); line.Area.Add(Area[c]); line.H.Add(H[c]); line.To = node[c]; break; }
+                }
+                Rivers.Add(line);
+            }
+        }
+        
+
+        // ---- the start: a flat floor (startFlatR round it within startFlatM), a lake near, a major junction near, away from the edge ----
+        bool FindStart()
+        {
+            int n2 = N * N; var big = BigLakes(); var dLake = Chamfer(i => big[i]); var dRiver = Chamfer(i => Area[i] >= S.riverMinArea);
+            var js = new List<int>(); foreach (var j in Junctions) if (j.Major) js.Add((int)(j.Z / Cell) * N + (int)(j.X / Cell));
+            if (js.Count == 0) return false;
+            var dJunc = Chamfer(i => false, js);
+            int fr = (int)(S.startFlatR / Cell); float best = float.MaxValue; int bi = -1;
+            for (int z = 2; z < N - 2; z += 2) for (int x = 2; x < N - 2; x += 2)
+            {
+                int i = z * N + x; float xm = X(i), zm = Z(i);
+                if (Math.Min(Math.Min(xm, S.worldM - xm), Math.Min(zm, S.worldM - zm)) < S.startEdgeM) continue;
+                if (Water[i] > 0f || dLake[i] > S.startPondM || dLake[i] < 25f || dJunc[i] > S.startJunctionM || dRiver[i] < S.startRiverM) continue;
+                float lo = H[i], hi = H[i]; bool ok = true;
+                for (int dz = -fr; dz <= fr && ok; dz += 2) for (int dx = -fr; dx <= fr; dx += 2)
+                {
+                    if (dx * dx + dz * dz > fr * fr) continue; int j = (z + dz) * N + x + dx; if (j < 0 || j >= n2) { ok = false; break; }
+                    if (Water[j] > 0f) continue; float h = H[j]; if (h < lo) lo = h; if (h > hi) hi = h;
+                }
+                if (!ok || hi - lo > S.startFlatM) continue;
+                float score = (hi - lo) / S.startFlatM + dJunc[i] / S.startJunctionM + 0.5f * dLake[i] / S.startPondM;
+                if (score < best) { best = score; bi = i; }
+            }
+            if (bi < 0) return false;
+            StartX = X(bi); StartZ = Z(bi); HasStart = true; return true;
+        }
+
+        // lakes of at least startPondCells (4-connected pieces of water)
+        bool[] BigLakes()
+        {
+            int n2 = N * N; var lab = new int[n2]; var keep = new bool[n2]; var q = new List<int>(); int id = 0;
+            for (int s = 0; s < n2; s++)
+            {
+                if (Water[s] <= 0f || lab[s] != 0) continue; id++; q.Clear(); q.Add(s); lab[s] = id;
+                for (int h = 0; h < q.Count; h++)
+                {
+                    int i = q[h], x = i % N, z = i / N;
+                    for (int d = 0; d < 4; d++)
+                    {
+                        int nx = x + DX[d], nz = z + DZ[d]; if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue; int j = nz * N + nx;
+                        if (Water[j] > 0f && lab[j] == 0) { lab[j] = id; q.Add(j); }
+                    }
+                }
+                if (q.Count >= S.startPondCells) foreach (var i in q) keep[i] = true;
+            }
+            return keep;
+        }
+
+        // distance (m) to the nearest marked cell, two-pass chamfer
+        float[] Chamfer(Func<int, bool> mark, List<int> seeds = null)
+        {
+            int n2 = N * N; var d = new float[n2]; const float big = 1e9f;
+            for (int i = 0; i < n2; i++) d[i] = mark(i) ? 0f : big;
+            if (seeds != null) foreach (var s in seeds) d[s] = 0f;
+            float a = Cell, b = Cell * 1.41421356f;
+            for (int z = 0; z < N; z++) for (int x = 0; x < N; x++)
+            {
+                int i = z * N + x; float v = d[i];
+                if (x > 0 && d[i - 1] + a < v) v = d[i - 1] + a;
+                if (z > 0) { if (d[i - N] + a < v) v = d[i - N] + a; if (x > 0 && d[i - N - 1] + b < v) v = d[i - N - 1] + b; if (x < N - 1 && d[i - N + 1] + b < v) v = d[i - N + 1] + b; }
+                d[i] = v;
+            }
+            for (int z = N - 1; z >= 0; z--) for (int x = N - 1; x >= 0; x--)
+            {
+                int i = z * N + x; float v = d[i];
+                if (x < N - 1 && d[i + 1] + a < v) v = d[i + 1] + a;
+                if (z < N - 1) { if (d[i + N] + a < v) v = d[i + N] + a; if (x < N - 1 && d[i + N + 1] + b < v) v = d[i + N + 1] + b; if (x > 0 && d[i + N - 1] + b < v) v = d[i + N - 1] + b; }
+                d[i] = v;
+            }
+            return d;
+        }
+
+        // ---- sampling: smooth (Catmull-Rom) height at a world point, m ----
+        public float HeightAt(float x, float z) => Sample(H, x, z);
+        public float WaterAt(float x, float z) => Sample(Water, x, z);
+        float Sample(float[] f, float x, float z)
+        {
+            float gx = x / Cell - 0.5f, gz = z / Cell - 0.5f; int ix = Noise.FloorToInt(gx), iz = Noise.FloorToInt(gz); float tx = gx - ix, tz = gz - iz;
+            float r0 = Row(f, ix, iz - 1, tx), r1 = Row(f, ix, iz, tx), r2 = Row(f, ix, iz + 1, tx), r3 = Row(f, ix, iz + 2, tx);
+            return Cr(r0, r1, r2, r3, tz);
+        }
+        float Row(float[] f, int ix, int iz, float t) => Cr(At(f, ix - 1, iz), At(f, ix, iz), At(f, ix + 1, iz), At(f, ix + 2, iz), t);
+        float At(float[] f, int x, int z) { x = x < 0 ? 0 : x >= N ? N - 1 : x; z = z < 0 ? 0 : z >= N ? N - 1 : z; return f[z * N + x]; }
+        static float Cr(float a, float b, float c, float d, float t) => b + 0.5f * t * (c - a + t * (2f * a - 5f * b + 4f * c - d + t * (3f * (b - c) + d - a)));
+
+        // every cell's flow reaches the outlet (the filled land drains; lakes are filled cells)
+        public bool AllDrain(out int bad)
+        {
+            int n2 = N * N; var ok = new byte[n2]; bad = 0; ok[Outlet] = 1;
+            for (int k = 0; k < n2; k++)
+            {
+                int i = order[k]; if (i == Outlet) continue; int r = Recv[i];
+                if (r < 0 || r == i || hf[r] >= hf[i] || ok[r] == 0) { bad++; continue; }
+                ok[i] = 1;
+            }
+            return bad == 0;
+        }
+        public ulong Fingerprint()
+        {
+            ulong h = 1469598103934665603UL;
+            for (int i = 0; i < H.Length; i++) { h ^= (ulong)BitConverter.ToInt32(BitConverter.GetBytes(H[i]), 0); h *= 1099511628211UL; }
+            return h;
+        }
+
+        // min-heap on (height, index): ties by index, so the order is the same everywhere
+        sealed class Heap
+        {
+            readonly float[] k; readonly int[] v; public int Count;
+            public Heap(int cap) { k = new float[cap]; v = new int[cap]; }
+            bool Less(int a, int b) => k[a] < k[b] || (k[a] == k[b] && v[a] < v[b]);
+            void Swap(int a, int b) { float tk = k[a]; k[a] = k[b]; k[b] = tk; int tv = v[a]; v[a] = v[b]; v[b] = tv; }
+            public void Push(float key, int val)
+            {
+                int i = Count++; k[i] = key; v[i] = val;
+                while (i > 0) { int p = (i - 1) >> 1; if (!Less(i, p)) break; Swap(i, p); i = p; }
+            }
+            public int Pop()
+            {
+                int top = v[0]; Count--; if (Count > 0) { k[0] = k[Count]; v[0] = v[Count]; int i = 0;
+                    while (true) { int l = 2 * i + 1, r = l + 1, m = i; if (l < Count && Less(l, m)) m = l; if (r < Count && Less(r, m)) m = r; if (m == i) break; Swap(i, m); i = m; } }
+                return top;
+            }
+        }
+    }
+}
