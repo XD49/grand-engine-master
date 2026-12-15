@@ -11,4 +11,7 @@ Sheet shape accepted 12-16 ("right shape"): each item = sub-biome + land fact, r
 - Edge rock half in the water; strike it with a cobble to get a flake = first blade, done in the world, not a menu. YES.
 - Log jam on the outside of bends = big wood without an axe, drag only; Lead's rule that it is wet (builds fine, burns badly). YES.
 
+**No binding, 12-16:** director: "we don't have to be that complicated that we need binding to make axe"; Minecraft and Valheim use none. Axe = stick + rock only. Willow binding is OUT. He asked to simplify the many stick kinds; Lead proposed three wood sizes only (stick / log / trunk), one 'stick' for all crafting, wet-dry as a state not a kind; waiting for his answer.
+**How to apply:** keep recipes at two plain ingredients like the popular survival games; no connector items.
+
 Not yet judged: wet flats, spruce island, burned stand, open floor; the tool chain as a whole; amounts (his balance call). Related: [[main-loop-subnautica-first]], [[leave-camp-proposal-12-15]], [[proximity-crafting-and-camp]].
