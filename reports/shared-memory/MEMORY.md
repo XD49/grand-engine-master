@@ -160,3 +160,4 @@
 - [Finish the mesh properly](finish-the-mesh-properly.md) — 12-15: liked shape → real joints, no shapes inside shapes, retopo, then texture; Lead checks wireframes
 - [Terrain method research](terrain-method-research-12-15.md) — 12-15 APPROVED "start now": river-cutting valley network (VALLEY-NET-1, Coder 4, stage A maps first) + glacier U rule + erosion filter later
 - [Art comments together](art-comments-together.md) — 12-15: Lead + director comment together, then one message to Art; no Lead fix list ahead of his notes
+- [Mesh budget rules](mesh-budget-rules.md) — 12-15: lowest tris that keep the look, merge parts that move together, bevel = one face only
