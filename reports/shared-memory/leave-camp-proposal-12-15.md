@@ -1,14 +1,17 @@
 ---
 name: leave-camp-proposal-12-15
-description: 12-15 Lead's proposal for B (first reason to leave camp): glow in the fog = cold-out fire maker, way-fire stepping stone, core = back heater, heat rings open the map; NOT approved yet
+description: 12-15 REJECTED as scripted: progression must push the player to go out and find/gather by himself; dense findables on the ground in the first area; big wood = workbench first
 metadata:
-  type: project
+  type: feedback
 ---
 
-Director said "Yes, do the proposal" (15 Dec 2026 night). Page: reports/design/leave-camp/leave_camp_v01.html. Status: sent, NOT judged.
+Lead's "glow in the fog" proposal (reports/design/leave-camp/leave_camp_v01.html) was REJECTED by the director on 15 Dec 2026 night: "still a scripted game". He stopped the proposal and will think of the leave-camp reason himself and tell the Lead.
 
-Lead's pick, "the glow in the fog": night 1 a faint orange glow far out (~220 m) = a cold-out fire maker placed by a rule; by day follow remembered direction + old tracks; too far for the 70 m cold reach, so light a way-fire (second small fire as a stepping stone, existing fire/wood/cold rules); take the core = back heater (first unlock); bigger ring reaches the big trees = work bench. Ladder: body ~70 m, cracked core ~200 m, good core + sledge ~500 m, area heat upgrade = next valley. All distances are guesses.
+**Why:** a placed goal with a story beat is a script. He wants progression that pushes the player to go out and find and gather resources by himself.
 
-Not picked: A wood runs out (push without pull, keep as background); C bench part from a wreck (second trip).
-
-Open questions put to him: is this the right first reason; is a rule-placed cold-out fire maker too scripted ([[machine-ecology-idea-12-15]] says no scripted encounter); does he want to try the way-fire. Cons flagged: heater changes cold rules (numbers talk first), glow through fog needs a scene test, player may miss the glow, match rule must allow a second fire, build nothing before the 22 Dec walk. Fits his old board notes ("Cold = Heater = longer time in the cold", "if you don't know what to do, just go further"). Related: [[stamina-verdict-and-next-12-14]], [[exploration-and-cold-pillars]], [[pack-is-a-kin-corpse]].
+**How to apply:**
+- Do not propose placed beats, signs or one-off finds as the driver. Propose systems: what lies on the ground, what it makes.
+- The nearby area must not be wasted: even under snow there are hidden things (scrap, mushrooms, things on the ground) so the player walks around the first area, without a light and without carried fire (carried fire is cancelled because it let the player walk too far).
+- Design per sub-biome of the first biome: what is on the ground, what lives there or lies dead, and how the player progresses from it.
+- First thing to try: big wood = workbench, and big wood unlocks a couple of things. Also design the building system and how the workbench works (he asked the Lead).
+- Related: [[need-loop-automation-late]], [[proximity-crafting-and-camp]], [[stamina-verdict-and-next-12-14]], [[hand-cut-building-idea]].
