@@ -6,7 +6,9 @@ namespace GE.Survival.Core
     {
         public static float FogEndM = 0f, FogStartM = -1f; // FogStartM -1 = 15 % of the end
         public static float FlakeMul = 1f;
+        // BIOME-1: the camera sees at least this far (0 = to the fog's end): the valley's far land draws past the fog, capped by its _FogMax
+        public static float FarClipMinM = 0f;
         public static bool HelpShown = true; // KEYS-1: H (the snow rig's key) shows or hides every help line in the scene
-        public static void Reset() { FogEndM = 0f; FogStartM = -1f; FlakeMul = 1f; HelpShown = true; }
+        public static void Reset() { FogEndM = 0f; FogStartM = -1f; FlakeMul = 1f; HelpShown = true; FarClipMinM = 0f; }
     }
 }

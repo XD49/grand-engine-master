@@ -6,6 +6,8 @@ using UnityEngine.Rendering;
 namespace GE.Survival.Terrain
 {
     // BIOME-1: a STAND-IN surface on the open water (the pond, the oxbows, the beaver pond): one flat sheet per body at its level,
+    // and a strip along the river at its falling level (the ground hides it on the banks). Frozen-over water has none (the ice and its
+    // snow are the ground).
     // a marked flat blue-grey so it reads as "water goes here, look not done". No collider: you wade to the bed under it.
     public static class WaterSurfaces
     {
@@ -14,10 +16,11 @@ namespace GE.Survival.Terrain
         public static int Build(ValleyMap v, Transform parent, float step = 1f)
         {
             var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            mat.SetColor("_BaseColor", StandIn); mat.SetFloat("_Smoothness", 0.85f); mat.SetFloat("_Metallic", 0f);
+            mat.SetColor("_BaseColor", StandIn); mat.SetFloat("_Smoothness", 0.85f); mat.SetFloat("_Metallic", 0f); mat.SetFloat("_Cull", 0f); // both faces: the river strip's winding follows its line
             int made = 0;
             for (int k = 0; k < v.WaterBodies; k++)
             {
+                if (v.WaterIceOf(k)) continue;
                 var box = v.WaterBox(k); float level = v.WaterLevelOf(k);
                 int nx = Mathf.CeilToInt(box.width / step) + 1, nz = Mathf.CeilToInt(box.height / step) + 1;
                 var wet = new bool[nx * nz];
@@ -44,6 +47,23 @@ namespace GE.Survival.Terrain
                 var mesh = new Mesh { name = "Water stand-in", indexFormat = vs.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
                 mesh.SetVertices(vs); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
                 var go = new GameObject("Water (stand-in)"); go.transform.SetParent(parent, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off;
+                made++;
+            }
+            if (!v.RiverFrozen && v.RiverPoints > 1)
+            {
+                var vs = new List<Vector3>(); var tris = new List<int>(); float hw = v.RiverHalfWidth;
+                for (int k = 0; k < v.RiverPoints; k++)
+                {
+                    var p = v.RiverWorld(k); var d = v.RiverWorld(Mathf.Min(k + 1, v.RiverPoints - 1)) - v.RiverWorld(Mathf.Max(k - 1, 0));
+                    var side = new Vector2(-d.y, d.x).normalized * hw; float y = v.RiverLevelAt(k) + 0.02f;
+                    vs.Add(new Vector3(p.x - side.x, y, p.y - side.y)); vs.Add(new Vector3(p.x + side.x, y, p.y + side.y));
+                    if (k > 0) { int a = 2 * k - 2; tris.Add(a); tris.Add(a + 1); tris.Add(a + 2); tris.Add(a + 2); tris.Add(a + 1); tris.Add(a + 3); }
+                }
+                var mesh = new Mesh { name = "River stand-in", indexFormat = vs.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+                mesh.SetVertices(vs); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                var go = new GameObject("River (stand-in)"); go.transform.SetParent(parent, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off;
                 made++;

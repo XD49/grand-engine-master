@@ -173,7 +173,7 @@ namespace GE.Survival.WeatherLook
                 float nEnd = Sample(s.nightFogM, fv), dEnd = camD + Sample(s.daySightM, fv);
                 FogEnd = Mathf.Lerp(nEnd, dEnd, d); float st = Mathf.Lerp(FogEnd * s.fogStartShare, Mathf.Lerp(s.dayFogStartM.x, s.dayFogStartM.y, fv), d);
                 RenderSettings.fogStartDistance = Mathf.Min(st, FogEnd - 1f); RenderSettings.fogEndDistance = FogEnd;
-                cam.farClipPlane = Mathf.Max(FogEnd + 5f, 30f);
+                cam.farClipPlane = Mathf.Max(FogEnd + 5f, 30f, GE.Survival.Core.ViewOptions.FarClipMinM);
             }
             else FogEnd = RenderSettings.fogEndDistance;
             // fog on the body (the director 12-13): by day the linear fog already holds bodyFog at the camera-to-body distance (the end, the far sight, unchanged)

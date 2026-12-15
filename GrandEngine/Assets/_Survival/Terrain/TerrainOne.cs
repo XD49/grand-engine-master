@@ -134,6 +134,7 @@ namespace GE.Survival.Terrain
             RingMs = (Time.realtimeSinceStartup - t0) * 1000f;
             Far = new GameObject("Far land").AddComponent<FarLand>(); Far.transform.SetParent(worldRoot, false);
             Far.Build(Gen, settings.patchSize, settings.farRadius, judge, body.groundMaterial, Chunks);
+            GE.Survival.Core.ViewOptions.FarClipMinM = Gen.Valley != null ? settings.farRadius + 10f : 0f; // BIOME-1: the walls read through the haze
             var sk = new GameObject("Ring skirts").AddComponent<Skirts>(); sk.transform.SetParent(worldRoot, false); sk.Build(Chunks, judge, body.groundMaterial);
             if (Window == null) EdgeWalls();
             WaterBodies = Gen.Valley != null ? WaterSurfaces.Build(Gen.Valley, worldRoot) : 0;
@@ -275,7 +276,7 @@ namespace GE.Survival.Terrain
             if (mapTex != null) Destroy(mapTex);
             mapTex = TerrainMap.Save(Gen, MapMetres, 1024, settings.patchSize, Gen.Valley != null ? TerrainMap.ValleyPath(Seed) : TerrainMap.DefaultPath(Seed), true); mapKey = builtKey;
         }
-        void OnDestroy() { if (mapTex != null) Destroy(mapTex); Window?.Dispose(); }
+        void OnDestroy() { if (mapTex != null) Destroy(mapTex); Window?.Dispose(); GE.Survival.Core.ViewOptions.FarClipMinM = 0f; }
 
         void DrawMap()
         {

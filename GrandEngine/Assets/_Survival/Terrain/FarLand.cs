@@ -41,6 +41,7 @@ namespace GE.Survival.Terrain
                 for (int j = 0; j < w; j++) for (int i = 0; i < w; i++) t.h[j * w + i] = g.Height(t.o.x + (i - 1) * t.cell, t.o.y + (j - 1) * t.cell);
             });
             var block = new MaterialPropertyBlock(); block.SetFloat("_NoShadows", 1f); if (look != null) block.SetColor("_SnowColor", look.snow);
+            block.SetFloat("_FogMax", g.Valley != null ? g.Shape.valley.farHazeMax : 1f); // BIOME-1: the walls read through the haze
             foreach (var t in tiles)
             {
                 var go = new GameObject(t.inner ? "Far in" : "Far out"); go.transform.SetParent(transform, false);
@@ -79,7 +80,7 @@ namespace GE.Survival.Terrain
                     int ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= w || jj >= w) continue;
                     sum += degs[jj * w + ii]; c++;
                 }
-                cs[j * w + i] = look != null ? GroundChunks.ToLinear(Blend(look, sum / c)) : Color.grey;
+                cs[j * w + i] = look != null ? GroundChunks.ToLinear(Blend(look, sum / c) * Tone(vs[j * w + i].x, vs[j * w + i].z)) : Color.grey;
             }
             // a skirt round the tile: each edge vertex again, lower, so no crack shows where tiles of different cells meet
             float sd = t.cell * 2.5f; int sv = ng;
@@ -93,6 +94,18 @@ namespace GE.Survival.Terrain
             t.mesh.SetTriangles(Triangles(t), 0, false); t.mesh.RecalculateBounds();
         }
 
+        // BIOME-1: the valley's walls read dark from its floor (wooded and rocky sides, spruce islands); the floor stays light
+        float Tone(float x, float z)
+        {
+            var v = gen.Valley; if (v == null) return 1f; var s = gen.Shape.valley;
+            switch (v.Sub(x, z))
+            {
+                case SubBiome.Side: case SubBiome.Ravine: return s.farSideTone;
+                case SubBiome.Spruce: return s.farSpruceTone;
+                case SubBiome.Burned: return s.farBurnedTone;
+                default: return 1f;
+            }
+        }
         // far cells are 4-16 m: a hard kind per vertex draws stairs, so the colour eases between kinds by slope
         Color Blend(LookSettings look, float deg)
         {

@@ -18,7 +18,7 @@ namespace GE.Survival.FireScene.EditorTools
     {
         const double LimitS = 600;
         static IEnumerator run; static int errors, fails; static readonly List<string> lines = new List<string>(); static bool running; static double t0;
-        public static int Seed = 1;
+        public static int Seed = 1; public static bool Ice; static string Tag => Ice ? $"s{Seed}ice" : $"s{Seed}";
         static string Stills => Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/playtest/biome1"));
         static void Log(string s) { lines.Add(s); Debug.Log("BIOME1 " + s); }
         static void Check(string what, bool ok) { if (!ok) fails++; Log((ok ? "PASS " : "FAIL ") + what); }
@@ -29,9 +29,11 @@ namespace GE.Survival.FireScene.EditorTools
             if (EditorApplication.isPlaying) { Debug.LogError("BIOME1: stop Play first"); return; }
             errors = 0; fails = 0; lines.Clear(); running = true;
             var args = System.Environment.GetCommandLineArgs(); for (int k = 0; k < args.Length - 1; k++) if (args[k] == "-biomeSeed") int.TryParse(args[k + 1], out Seed);
+            Ice = System.Array.IndexOf(args, "-biomeIce") >= 0;
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(Terrain1bWoodScene.ScenePath);
             var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(Terrain1Tools.SettingsPath); t.newSeedEachPlay = false; t.seed = Seed; // in memory only
+            var vs = t.shape.valley; vs.pondIce = vs.oxbowIce = vs.beaverIce = vs.riverIce = Ice;
             run = null; t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
@@ -56,17 +58,37 @@ namespace GE.Survival.FireScene.EditorTools
             running = false; Application.logMessageReceived -= OnLog;
             if (why != "done") fails++;
             Log($"VERDICT {(fails == 0 && errors == 0 ? "PASS" : "FAIL")}: fails {fails}, errors {errors} ({why})");
-            Directory.CreateDirectory(Stills); File.WriteAllText(Path.Combine(Stills, $"stills_seed{Seed}_log.txt"), string.Join("\n", lines));
+            Directory.CreateDirectory(Stills); File.WriteAllText(Path.Combine(Stills, $"stills_{Tag}_log.txt"), string.Join("\n", lines));
             EditorApplication.isPlaying = false;
         }
         static IEnumerator Seconds(float s) { double until = EditorApplication.timeSinceStartup + s; while (EditorApplication.timeSinceStartup < until) yield return null; }
         static IEnumerator Shot(string name)
         {
             yield return Seconds(1.5f);
-            Directory.CreateDirectory(Stills); var path = Path.Combine(Stills, $"s{Seed}_{name}.png");
+            Directory.CreateDirectory(Stills); var path = Path.Combine(Stills, $"{Tag}_{name}.png");
             ScreenCapture.CaptureScreenshot(path); yield return Seconds(0.5f); Log($"still {path}");
         }
 
+        // half-way up the nearer wall, looking back across the valley (a camera of its own; the land there is the far land)
+        static IEnumerator WallView(TerrainOne T, ValleyMap v)
+        {
+            var across = new Vector2(-v.Up.y, v.Up.x); Vector2 best = Vector2.zero; float bestRise = float.MaxValue; Vector2 bestDir = across;
+            foreach (var dir in new[] { across, -across })
+            {
+                float top = float.MinValue; for (float s = 0f; s < 1200f; s += 10f) { var p = dir * s; top = Mathf.Max(top, T.Gen.Height(p.x, p.y) - v.FloorAt(p.x, p.y)); }
+                for (float s = 0f; s < 1200f; s += 5f)
+                {
+                    var p = dir * s; float rise = T.Gen.Height(p.x, p.y) - v.FloorAt(p.x, p.y);
+                    if (rise >= 0.5f * top) { if (s < bestRise) { bestRise = s; best = p; bestDir = dir; } break; }
+                }
+            }
+            var src = T.Camera.GetComponent<Camera>(); var go = new GameObject("BIOME1 wall view"); var cam = go.AddComponent<Camera>(); cam.CopyFrom(src); cam.depth = src.depth + 10f;
+            var at = new Vector3(best.x, T.Gen.Height(best.x, best.y) + 2f, best.y); var look = new Vector3(-bestDir.x, 0f, -bestDir.y);
+            go.transform.SetPositionAndRotation(at, Quaternion.LookRotation(look) * Quaternion.Euler(6f, 0f, 0f));
+            Log($"wall view: {bestRise:0} m out across the valley, {at.y - v.FloorAt(best.x, best.y):0} m above the floor");
+            yield return Shot("8_half_up_the_wall_across");
+            Object.Destroy(go);
+        }
         static IEnumerator Gate()
         {
             TerrainOne T = null;
@@ -74,19 +96,26 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Seconds(4f);
             var v = T.Gen.Valley; Check("the land is the valley", v != null); if (v == null) yield break;
             Log("valley " + v.Describe());
-            var g = T.Ground; int wet = 0, snowy = 0;
-            for (int j = 0; j < g.Nz; j++) for (int i = 0; i < g.Nx; i++) { if (!g.WaterPoint(g.Index(i, j))) continue; wet++; if (g.SnowAt(i, j) > 0.001f) snowy++; }
-            Log($"open water points in the window: {wet} (stand-in sheets {T.WaterBodies}); with snow on them: {snowy}");
-            Check("open water in the window", wet > 0); Check("no snow on open water", snowy == 0);
+            var g = T.Ground; int wet = 0, snowy = 0, frozen = 0, frozenSnowy = 0;
+            for (int j = 0; j < g.Nz; j++) for (int i = 0; i < g.Nx; i++)
+            {
+                if (g.WaterAt(i, j) == GE.Survival.Core.GroundData.NoWater || !(g.WaterAt(i, j) > g.GroundAt(i, j))) continue;
+                if (g.WaterPoint(g.Index(i, j))) { wet++; if (g.SnowAt(i, j) > 0.001f) snowy++; } else { frozen++; if (g.SnowAt(i, j) > 0.001f) frozenSnowy++; }
+            }
+            Log($"water points in the window: open {wet} (with snow {snowy}), frozen {frozen} (with snow {frozenSnowy}); stand-in sheets {T.WaterBodies}");
+            if (Ice) { Check("frozen water in the window", frozen > 0 && wet == 0); Check("snow lies on the ice", frozenSnowy > frozen / 2); }
+            else { Check("open water in the window", wet > 0 && frozen == 0); Check("no snow on open water", snowy == 0); }
             Check("the spawn is dry", T.Gen.WaterLevel(0f, 0f) <= T.Gen.Height(0f, 0f));
-            T.SetFog(0); T.SetFogStep(2); T.SetFlakeStep(2); // 250 m fog, no falling snow: the shape reads
+            // the ground views through the weather's own fog (what he walks in), no falling snow
+            T.SetFog(0); T.SetFlakeStep(2); GE.Survival.Core.ViewOptions.FogEndM = 0f;
             float upYaw = Mathf.Atan2(v.Up.x, v.Up.y) * Mathf.Rad2Deg, pondYaw = Mathf.Atan2(v.PondCentre.x, v.PondCentre.y) * Mathf.Rad2Deg;
             T.Camera.ResetView(upYaw); yield return Shot("1_spawn_up_valley");
             T.Camera.ResetView(pondYaw); yield return Shot("2_spawn_to_pond");
-            T.SetFogStep(0); yield return Shot("3_spawn_to_pond_night1_fog"); T.SetFogStep(2);
-            T.SetFogStep(4); T.SetFog(2); T.SetHighView(true); T.Camera.ResetView(upYaw); yield return Shot("4_high_view_up_valley");
+            T.SetFogStep(0); yield return Shot("3_spawn_to_pond_night1_fog"); GE.Survival.Core.ViewOptions.FogEndM = 0f;
+            GE.Survival.Core.ViewOptions.FogEndM = 6000f; GE.Survival.Core.ViewOptions.FogStartM = 5000f; T.SetFog(2); T.SetHighView(true); T.Camera.ResetView(upYaw); yield return Shot("4_high_view_up_valley");
             T.Camera.ResetView(upYaw + 180f); yield return Shot("5_high_view_down_valley");
-            T.SetHighView(false); T.SetFog(0); T.SetFogStep(2);
+            T.SetHighView(false); T.SetFog(0); GE.Survival.Core.ViewOptions.FogEndM = 0f; GE.Survival.Core.ViewOptions.FogStartM = -1f;
+            yield return WallView(T, v);
             T.SetMapShown(true); yield return Shot("6_f3_map"); T.SetMapShown(false);
             // the wade: dry floor speed first (2 s walking away from the pond), then in the pond's middle
             var P = T.Player; var input = Object.FindFirstObjectByType<GE.Survival.Core.WalkerInput>(); if (input) input.enabled = false; // the keys would zero Move
@@ -101,7 +130,8 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Shot("7_wading_in_the_pond"); P.Move = Vector2.zero;
             float walkS = P.Settings.walkSpeed;
             Log($"walk speed: floor with its born snow {dry:0.00} m/s, wading at {depth:0.00} m deep {wade:0.00} m/s (bare walk {walkS:0.00}; wade {wade / walkS:0.00} of it)");
-            Check("wading is slowed by its depth", depth > 0.2f && wade < walkS * (P.Settings.wadeFactor + 0.1f));
+            if (Ice) Check("on the ice: no wading", depth < 0.01f);
+            else Check("wading is slowed by its depth", depth > 0.2f && wade < walkS * (P.Settings.wadeFactor + 0.1f));
             P.Place(new Vector3(0f, T.Ground.SurfaceHeight(0f, 0f), 0f), upYaw); if (input) input.enabled = true;
         }
     }

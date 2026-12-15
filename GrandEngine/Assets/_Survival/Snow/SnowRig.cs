@@ -412,7 +412,7 @@ namespace GE.Survival.Snow
             var fog = GE.Survival.Core.ViewOptions.FogEndM > 0f ? new Vector2(GE.Survival.Core.ViewOptions.FogStartM >= 0f ? GE.Survival.Core.ViewOptions.FogStartM : GE.Survival.Core.ViewOptions.FogEndM * 0.15f, GE.Survival.Core.ViewOptions.FogEndM) : Weather.Fog;
             RenderSettings.fogStartDistance = fog.x; RenderSettings.fogEndDistance = Mathf.Max(fog.x + 1f, fog.y);
             var cam = Host.Camera ? Host.Camera.Cam : null;
-            if (cam) cam.farClipPlane = Mathf.Max(RenderSettings.fogEndDistance + 5f, 30f);
+            if (cam) cam.farClipPlane = Mathf.Max(RenderSettings.fogEndDistance + 5f, 30f, GE.Survival.Core.ViewOptions.FarClipMinM);
             if (hud && cam && hud.worldCamera != cam) hud.worldCamera = cam; // the HUD draws with the view camera (and into the stills)
             if (flakes)
             {

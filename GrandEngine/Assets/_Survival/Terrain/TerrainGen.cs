@@ -161,6 +161,14 @@ namespace GE.Survival.Terrain
         public LandPoint Sample(float x, float z) { if (Valley != null) return new LandPoint { Height = Valley.Height(x, z), Sub = Valley.Sub(x, z), Basin = 1f }; Src(ref x, ref z); return SampleAt(x, z); }
         // BIOME-1: open water's level here (GroundData.NoWater when dry): the pond, oxbows and the beaver pond. No snow is born on it.
         public float WaterLevel(float x, float z) => Valley != null ? Valley.WaterLevel(x, z) : GroundData.NoWater;
+        public float WaterLevel(float x, float z, out bool ice) { ice = false; return Valley != null ? Valley.WaterLevel(x, z, out ice) : GroundData.NoWater; }
+        // one generated point: dry ground with its born snow; open water (no snow); or frozen water (ice, its snow on top)
+        public void SetPoint(GroundData d, int i, int j, float h, GroundKind kd, float wl, bool ice)
+        {
+            if (!(wl > h)) { d.SetGenerated(i, j, h, BornSnow(kd), kd); return; }
+            if (ice) d.SetGenerated(i, j, h, BornSnow(kd), GroundKind.Ice, Shape.valley.iceThickness); else d.SetGenerated(i, j, h, 0f, kd);
+            d.SetWater(i, j, wl);
+        }
         LandPoint SampleAt(float x, float z)
         {
             var s = Shape; var w = wbuf ??= new float[8];
@@ -327,8 +335,8 @@ namespace GE.Survival.Terrain
                     int il = i > 0 ? i - 1 : i, ir = i < n - 1 ? i + 1 : i, jb = j > 0 ? j - 1 : j, jf = j < n - 1 ? j + 1 : j;
                     float gx = (hs[j * n + ir] - hs[j * n + il]) / ((ir - il) * cell), gz = (hs[jf * n + i] - hs[jb * n + i]) / ((jf - jb) * cell);
                     float deg = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg;
-                    var kd = KindFor(deg); float wl = WaterLevel(origin.x + i * cell, origin.y + j * cell); bool wet = wl > hs[j * n + i];
-                    d.SetGenerated(i, j, hs[j * n + i], wet ? 0f : BornSnow(kd), kd); if (wet) d.SetWater(i, j, wl);
+                    var kd = KindFor(deg); float wl = WaterLevel(origin.x + i * cell, origin.y + j * cell, out bool ice);
+                    SetPoint(d, i, j, hs[j * n + i], kd, wl, ice);
                 }
             });
             return d;

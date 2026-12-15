@@ -80,6 +80,7 @@ namespace GE.Survival.Terrain
         [Tooltip("Their size, m")] public float hillsSize = 250f;
         [Tooltip("Rough detail on the walls, share of the wall height")] public float roughShare = 0.15f;
         [Tooltip("Its size, m")] public float roughSize = 90f;
+        [Tooltip("BIOME-1: the rough and the hills stop growing with the wall this far past the floor's edge, m (the LD's rule covers their 1 km map; past it the wall goes on smooth to a plain rim)")] public float wallNoiseReachM = 250f;
 
         [Header("The river (frozen)")]
         [Tooltip("It starts this far up the valley from the pond, m")] public float riverTopU = 900f;
@@ -93,6 +94,11 @@ namespace GE.Survival.Terrain
         [Tooltip("The banks rise this much per m (to the power below)")] public float bankRise = 0.06f;
         [Tooltip("The banks' power")] public float bankPower = 1.3f;
         [Tooltip("The channel is carved within this distance, m")] public float carveWithin = 30f;
+        [Tooltip("BIOME-1: it leaves the pond and ends this far down the valley, m (negative: past the pond)")] public float riverEndU = -900f;
+        [Tooltip("Its water in the channel, m deep")] public float riverDepth = 0.6f;
+        [Tooltip("Below the pond it falls this much per m from the pond's level (an outlet gorge into the rising floor)")] public float riverFall = 0.002f;
+        [Tooltip("The outlet gorge's banks are carved within this distance, m")] public float gorgeWithin = 60f;
+        [Tooltip("BIOME-1: the river frozen over (walkable ice, snow on it) or open")] public bool riverIce = false;
 
         [Header("The big pond (the spawn's; open water, you wade)")]
         [Tooltip("Its centre along the valley from the valley's middle, m")] public Vector2 pondOffsetU = new Vector2(-90f, -40f);
@@ -104,6 +110,7 @@ namespace GE.Survival.Terrain
         [Tooltip("Its deepest water, m (wading depth)")] public float pondDepth = 0.9f;
         [Tooltip("The bank eases down to the water over this, m")] public float bankM = 8f;
         [Tooltip("The spawn stands this far out from the shore, m")] public float spawnFromShore = 12f;
+        [Tooltip("BIOME-1: the pond frozen over (walkable ice, snow on it) or open")] public bool pondIce = false;
 
         [Header("Oxbows and the beaver pond (open water)")]
         [Tooltip("Oxbow ponds: crescents outside river bends")] public int oxbows = 2;
@@ -115,6 +122,9 @@ namespace GE.Survival.Terrain
         [Tooltip("The beaver pond's radius, m (0 = none)")] public float beaverRadius = 16f;
         [Tooltip("Its water above the lowest ground there, m")] public float beaverAboveLow = 0.5f;
         [Tooltip("Its deepest water, m")] public float beaverDepth = 0.8f;
+        [Tooltip("BIOME-1: the oxbows frozen over")] public bool oxbowIce = false;
+        [Tooltip("BIOME-1: the beaver pond frozen over")] public bool beaverIce = false;
+        [Tooltip("Ice on frozen water, m thick")] public float iceThickness = 0.3f;
 
         [Header("Side creeks (ravines down the walls)")]
         [Tooltip("How many")] public int creeks = 3;
@@ -128,6 +138,12 @@ namespace GE.Survival.Terrain
         [Tooltip("Near the floor it runs down the valley; this high above the floor it is the regional wind, m")] public float windBlendM = 60f;
         [Tooltip("Stronger by this share per 100 m above the floor")] public float windGainPer100m = 0.5f;
         [Tooltip("How much the weather's wind at the player bends toward the field (0 = the weather's own, 1 = the field's)")] [Range(0f, 1f)] public float windBend = 0.7f;
+
+        [Header("The far land (BIOME-1: the valley read from its floor)")]
+        [Tooltip("The far land never fogs out more than this share (1 = all the way): the walls stay as dark shapes through the haze")] [Range(0f, 1f)] public float farHazeMax = 0.8f;
+        [Tooltip("Far land colour times this on the valley sides and ravines (dark wooded/rocky walls)")] [Range(0f, 1f)] public float farSideTone = 0.6f;
+        [Tooltip("...on spruce islands")] [Range(0f, 1f)] public float farSpruceTone = 0.45f;
+        [Tooltip("...on the burned forest")] [Range(0f, 1f)] public float farBurnedTone = 0.8f;
 
         public SubBiomeRules subs = new SubBiomeRules();
     }

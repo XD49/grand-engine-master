@@ -25,7 +25,7 @@ namespace GE.Survival.Terrain
         readonly long startI, startJ;
         readonly Dictionary<(long, long), GroundData.Page> kept = new Dictionary<(long, long), GroundData.Page>();
         // pages made ahead on worker threads (Ahead pages round the window), by world page: heights and kinds, ready to copy in
-        sealed class Made { public float[] H; public GroundKind[] K; public float[] W; } // W: open water's level (null: none on the page)
+        sealed class Made { public float[] H; public GroundKind[] K; public float[] W; public bool[] I; } // W: the water's level (null: none on the page); I: frozen over
         readonly ConcurrentDictionary<(long, long), Made> made = new ConcurrentDictionary<(long, long), Made>();
         readonly HashSet<(long, long)> asked = new HashSet<(long, long)>();
         public int Ahead = 2;
@@ -103,8 +103,8 @@ namespace GE.Survival.Terrain
                 int k = (j + 1) * W + i + 1;
                 float gx = (hs[k + 1] - hs[k - 1]) / c2, gz = (hs[k + W] - hs[k - W]) / c2;
                 m.H[j * Page + i] = hs[k]; m.K[j * Page + i] = gen.KindFor(Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg);
-                float wl = gen.WaterLevel((bi + i + 1) * cell, (bj + j + 1) * cell);
-                if (wl > hs[k]) { if (m.W == null) { m.W = new float[Page * Page]; for (int w = 0; w < m.W.Length; w++) m.W[w] = GroundData.NoWater; } m.W[j * Page + i] = wl; }
+                float wl = gen.WaterLevel((bi + i + 1) * cell, (bj + j + 1) * cell, out bool ice);
+                if (wl > hs[k]) { if (m.W == null) { m.W = new float[Page * Page]; m.I = new bool[Page * Page]; for (int w = 0; w < m.W.Length; w++) m.W[w] = GroundData.NoWater; } m.W[j * Page + i] = wl; m.I[j * Page + i] = ice; }
             }
             return m;
         }
@@ -116,8 +116,8 @@ namespace GE.Survival.Terrain
             else { m = Make(key.Item1, key.Item2); PagesMadeLate++; }
             for (int j = 0; j < Page; j++) for (int i = 0; i < Page; i++)
             {
-                int k = j * Page + i; bool wet = m.W != null && m.W[k] > m.H[k];
-                Data.SetGenerated(i0 + i, j0 + j, m.H[k], wet ? 0f : gen.BornSnow(m.K[k]), m.K[k]); if (wet) Data.SetWater(i0 + i, j0 + j, m.W[k]);
+                int k = j * Page + i;
+                gen.SetPoint(Data, i0 + i, j0 + j, m.H[k], m.K[k], m.W != null ? m.W[k] : GroundData.NoWater, m.I != null && m.I[k]);
             }
         }
 
@@ -143,8 +143,8 @@ namespace GE.Survival.Terrain
                     int k = (j + 1) * W + i + 1;
                     float gx = (hs[k + 1] - hs[k - 1]) / c2, gz = (hs[k + W] - hs[k - W]) / c2;
                     float deg = Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg;
-                    var kd = gen.KindFor(deg); float wl = gen.WaterLevel(WorldX(i0 + i), WorldZ(j0 + j)); bool wet = wl > hs[k];
-                    d.SetGenerated(i0 + i, j0 + j, hs[k], wet ? 0f : gen.BornSnow(kd), kd); if (wet) d.SetWater(i0 + i, j0 + j, wl);
+                    var kd = gen.KindFor(deg); float wl = gen.WaterLevel(WorldX(i0 + i), WorldZ(j0 + j), out bool ice);
+                    gen.SetPoint(d, i0 + i, j0 + j, hs[k], kd, wl, ice);
                 }
             });
             LastGenerateMs = (Time.realtimeSinceStartup - t0) * 1000f;

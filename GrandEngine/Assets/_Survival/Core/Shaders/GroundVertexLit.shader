@@ -23,6 +23,7 @@ Shader "GE/Survival/GroundVertexLit"
         _FootDark ("SNOW-EDGE: a concave foot this much darker at full bend (a soft hollow, not a black line)", Float) = 0.22
         _BendFull ("SNOW-EDGE: bend (m per m) that counts as full", Float) = 0.8
         _WallWrap ("SNOW-EDGE: snow walls wrap the light this much (snow scatters: no flat grey wall)", Float) = 0.35
+        _FogMax ("BIOME-1: at most this share of fog (the far land sets it under 1: its walls stay as shapes through the haze)", Float) = 1
     }
     SubShader
     {
@@ -45,7 +46,7 @@ Shader "GE/Survival/GroundVertexLit"
 
             CBUFFER_START(UnityPerMaterial)
             float _NoShadows;
-                half4 _Tint; half4 _SnowColor; half4 _PackedTint; float _PackedGloss; float _PackedNear; float _PackedFar; float _EdgeNoise; float _EdgeScale; float _EdgeSoft; float _BareShadeFloor; float _LipLight; float _FootDark; float _BendFull; float _WallWrap;
+                half4 _Tint; half4 _SnowColor; half4 _PackedTint; float _PackedGloss; float _PackedNear; float _PackedFar; float _EdgeNoise; float _EdgeScale; float _EdgeSoft; float _BareShadeFloor; float _LipLight; float _FootDark; float _BendFull; float _WallWrap; float _FogMax;
             CBUFFER_END
             half4 _GE_WxPk; // the BAND fix: x = share of the packed tint kept by day (0 = none, 1 = all), y = day feather of the packed edge 0..1
             half4 _GE_Wx; // WX-DAY (the WX-0 port): rgb = the day air, a = how far flat open snow goes to it (0 = off: the look as before)
@@ -139,7 +140,7 @@ Shader "GE/Survival/GroundVertexLit"
                     half rel = clamp(dot(col, half3(0.2126, 0.7152, 0.0722)) / max(1e-3, dot(flatLit, half3(0.2126, 0.7152, 0.0722))), 0, 1.25);
                     col = lerp(col, _GE_Wx.rgb * rel, _GE_Wx.a * snowK);
                 }
-                return half4(MixFog(col, i.fog), 1);
+                return half4(lerp(col, MixFog(col, i.fog), _FogMax), 1);
             }
             ENDHLSL
         }
