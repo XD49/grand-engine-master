@@ -713,6 +713,8 @@ namespace GE.Survival.Terrain
         [System.ThreadStatic] static List<(int line, int a, int b)> jWin;
         // the union's distance past its wet edge (under 0 = inside), its level, its depth (rWet) and its reach past the bed (bw)
         bool JuncField(Vector2 m, bool sheet, out float d, out float lvl, out float wet, out float bw) => JuncField(m, sheet, out d, out lvl, out wet, out bw, out _);
+        // kw: the arm's line point that decides open or frozen here (the nearest arm by a distance shaken by a noise of the place:
+        // the nearest line alone gave a straight seam on the arms' midway edge)
         bool InJunction(Vector2 m) { if (ShoreBefore) return false; foreach (var j in juncs) if ((m - j.C).sqrMagnitude < j.R * j.R) return true; return false; }
         bool JuncField(Vector2 m, bool sheet, out float d, out float lvl, out float wet, out float bw, out int kw)
         {
@@ -750,6 +752,7 @@ namespace GE.Survival.Terrain
             }
             if (n == 0) return false;
             // the levels last: the sheet's reads the ground, whose carve comes back here (jWin is spent by now)
+            { float bs = 1e9f; for (int i = 0; i < n; i++) { float sh = cd[i] + IceSeamShakeM * Noise.Fbm(Seed + 141 + 7 * i, m.x, m.y, 1f / IceSeamSizeM, 2); if (sh < bs) { bs = sh; kw = ck[i] >= 0 ? ck[i] : (tc < 0.5f ? jc.E : jc.Q); } } }
             for (int i = 0; i < n; i++) cl[i] = ck[i] < 0 ? Mathf.Lerp(Lv(jc.E, jc.A, sheet), Lv(jc.Q, jc.B, sheet), tc) : Lv(ck[i], m, sheet);
             float dmin = 1e9f; for (int i = 0; i < n; i++) dmin = Mathf.Min(dmin, cd[i]);
             d = cd[0];
@@ -777,9 +780,22 @@ namespace GE.Survival.Terrain
             if (sheet && (rRapid[k] || rSlope[k] > SheetFromSlope)) { var f = Foot(m, k); lvl = Mathf.Min(lvl, HeightM(f.x, f.y) + rWet[k]); }
             return lvl;
         }
+        // SHORE-3 (Lead 12-16: the frozen reach met the open rapid in a hard straight cut across the river): the line point that
+        // decides open or frozen is moved along its line by a noise of the place (up to IceSeamJitter points, 2 m each, either way),
+        // so the ice ends in a ragged edge across the water, not a straight line
         public static bool ShoreBefore = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shoreBefore") >= 0; // SHORE-2/3's before (no junction shape, straight ice seams), for the proof (editor tools only)
+        const int IceSeamJitter = 5; // (guess) +-10 m
+        const float IceSeamSizeM = 5f; // (guess) the ragged edge's bays
+        const float IceSeamShakeM = 6f; // (guess) at a junction: how far the arms' distances are shaken to pick which decides
         bool OpenPoint(int k) => rRapid[k] || rKind[k] == 0 && (rSlope[k] >= S.riverOpenSlope || Mathf.Clamp01(Noise.Fbm(Seed + 101, river[k].x, river[k].y, 1f / Mathf.Max(5f, S.riffleSizeM), 2) * 1.5f + 0.5f) > 1f - S.riffleShare);
-        bool OpenAt(int k, Vector2 m) => OpenPoint(k); // the line point's own (SHORE-3 adds the ragged seam)
+        bool OpenAt(int k, Vector2 m)
+        {
+            if (ShoreBefore) return OpenPoint(k);
+            int kj = k + Mathf.RoundToInt(Mathf.Clamp(Noise.Fbm(Seed + 131, m.x, m.y, 1f / IceSeamSizeM, 2) * 2f, -1f, 1f) * IceSeamJitter);
+            kj = Mathf.Clamp(kj, 0, river.Length - 1);
+            while (kj > k && lineOf[kj] != lineOf[k]) kj--; while (kj < k && lineOf[kj] != lineOf[k]) kj++;
+            return OpenPoint(kj);
+        }
         float maxWetReach = -1f;
         float MaxWetReach()
         {
