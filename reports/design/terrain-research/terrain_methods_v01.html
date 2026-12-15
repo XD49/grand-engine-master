@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Terrain methods that mimic the real world - v01</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;background:#e9edf0;color:#1d2328;margin:0;padding:24px;max-width:1100px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 8px}
+p,li{font-size:15px;line-height:1.45}.sub{color:#55606a;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:#fff;border-radius:8px;padding:12px;border:1px solid #cfd6dc}
+.card h3{font-size:15px;margin:6px 0 4px}.card p{font-size:13px;margin:4px 0}
+.pick{border:3px solid #c8701e}.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:3px;background:#c8701e;color:#fff}
+svg{width:100%;height:auto;background:#dfe5e9;border-radius:4px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}td,th{border:1px solid #cfd6dc;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f3f5f7}
+.note{font-size:12px;color:#55606a}
+</style></head><body>
+<h1>Terrain methods that mimic the real world</h1>
+<p class="sub">Lead research, 15 Dec 2026. The small maps are the Lead's own sketches of what each method produces, seen from above. They are not outputs of the methods. Links to the real pictures are in the sources.</p>
+
+<h2>What each method gives</h2>
+<div class="grid">
+<div class="card"><svg viewBox="0 0 200 140"><polygon points="0,20 200,70 200,0 0,0" fill="#8d979f"/><polygon points="0,90 200,140 0,140" fill="#8d979f"/><path d="M0,55 C40,60 60,75 100,80 S160,95 200,105" stroke="#5b8fb5" stroke-width="4" fill="none"/></svg>
+<h3>0. What we have now</h3><p>One line, one width, two ramps. Hand rules.</p><p>Reads as a channel. No junctions.</p></div>
+
+<div class="card pick"><svg viewBox="0 0 200 140"><rect width="200" height="140" fill="#8d979f"/><g stroke="#dfe5e9" stroke-linecap="round" fill="none"><path d="M100,140 C100,110 95,95 100,75" stroke-width="26"/><path d="M100,78 C80,60 60,50 30,40" stroke-width="18"/><path d="M100,78 C120,60 140,45 175,30" stroke-width="18"/><path d="M62,52 C60,35 55,25 50,8" stroke-width="10"/><path d="M140,48 C150,60 165,70 190,75" stroke-width="10"/><path d="M98,110 C70,110 50,105 20,110" stroke-width="10"/></g><g stroke="#5b8fb5" fill="none"><path d="M100,140 C100,110 95,95 100,75 C80,60 60,50 30,40" stroke-width="3"/><path d="M100,78 C120,60 140,45 175,30" stroke-width="3"/><path d="M62,52 C60,35 55,25 50,8 M140,48 C150,60 165,70 190,75 M98,110 C70,110 50,105 20,110" stroke-width="1.5"/></g></svg>
+<h3>1. Uplift and river cutting <span class="tag">Lead's pick</span></h3><p>Land rises; rivers cut down faster where they carry more water.</p><p>Gives a branching valley network. Three-way and four-way junctions appear by themselves.</p></div>
+
+<div class="card"><svg viewBox="0 0 200 140"><rect width="200" height="140" fill="#8d979f"/><g stroke="#5b8fb5" fill="none"><path d="M20,10 C40,60 80,100 100,140" stroke-width="3"/><path d="M180,15 C160,60 120,100 100,140" stroke-width="3"/><path d="M60,5 C70,40 60,60 62,80 M140,5 C130,40 135,60 132,85" stroke-width="2"/></g><text x="6" y="134" font-size="9" fill="#1d2328">rivers drawn first, land built around them</text></svg>
+<h3>2. Rivers first</h3><p>Draw the river tree, then build the land to fit it.</p><p>Same junctions as 1, and easy to steer. More code, and the open version has no lakes.</p></div>
+
+<div class="card"><svg viewBox="0 0 200 140"><rect width="200" height="140" fill="#8d979f"/><g stroke="#6f7a82" stroke-width="1" fill="none"><path d="M20,0 l8,40 l-5,30 l10,40 M50,0 l-4,35 l9,30 l-6,45 M85,0 l6,30 l-8,40 l5,40 M120,0 l-5,45 l8,25 l-4,40 M155,0 l7,35 l-9,35 l6,40 M185,0 l-6,40 l5,30 l-3,40"/></g></svg>
+<h3>3. Raindrop erosion</h3><p>Drop many raindrops; each carves and drops soil.</p><p>Fine creases on slopes. Drops do not join into rivers or lakes, so no valley network.</p></div>
+
+<div class="card"><svg viewBox="0 0 200 140"><rect width="200" height="140" fill="#8d979f"/><path d="M100,140 C100,100 95,60 105,0" stroke="#dfe5e9" stroke-width="46" fill="none"/><path d="M30,30 C50,40 60,50 78,55" stroke="#c3ccd2" stroke-width="16" fill="none"/><path d="M175,70 C150,75 140,80 124,85" stroke="#c3ccd2" stroke-width="16" fill="none"/><ellipse cx="100" cy="95" rx="12" ry="20" fill="#5b8fb5"/></svg>
+<h3>4. Glacier carving</h3><p>Simulated ice widens valleys into a U, with side valleys hanging above.</p><p>The most real for our frozen world. Needs a neural network; under 5 minutes for 16 km. I found no public code.</p></div>
+
+<div class="card"><svg viewBox="0 0 200 140"><rect width="200" height="140" fill="#8d979f"/><g stroke="#6f7a82" fill="none"><path d="M30,0 L40,140 M70,0 L78,140 M110,0 L104,140 M150,0 L160,140" stroke-width="2"/><path d="M40,60 l-18,-25 M40,90 l16,-22 M78,50 l-14,-20 M78,100 l15,-24 M104,70 l18,-26 M160,80 l-16,-24" stroke-width="1"/></g></svg>
+<h3>5. Erosion-look filter</h3><p>A maths trick that adds branching gullies and sharp ridges, with no simulation.</p><p>Each point is worked out alone, so it fits our streamed ground. Detail only; no valleys.</p></div>
+</div>
+<p class="note">Also checked: a trained "Terrain Diffusion" model that learned from elevation data. It needs a graphics-card model running in the game and is hard to steer to a fair start, so I leave it out.</p>
+
+<h2>Comparison</h2>
+<table>
+<tr><th>Method</th><th>Valley junctions</th><th>Open code</th><th>Cost to make a world</th><th>Main risk</th></tr>
+<tr><td>1. Uplift and river cutting</td><td>Yes, by itself</td><td>Yes: C++, MIT licence</td><td>Not stated in the sources. Lead's guess: seconds, once per new game, on a coarse grid</td><td>We port it to Unity ourselves</td></tr>
+<tr><td>2. Rivers first</td><td>Yes</td><td>Yes: Python, licence not stated</td><td>Not stated</td><td>More code; no lakes in the open version</td></tr>
+<tr><td>3. Raindrop erosion</td><td>No</td><td>Yes: Unity, MIT licence</td><td>One project reports a million drops in 10 s</td><td>Does not fix the channel look</td></tr>
+<tr><td>4. Glacier carving</td><td>Yes, with hanging valleys</td><td>None found</td><td>Under 5 min for 16 km, with a neural network</td><td>Too heavy; nothing to start from</td></tr>
+<tr><td>5. Erosion-look filter</td><td>No</td><td>Yes: shader code, MPL 2.0 licence; ports exist</td><td>Per point, no build step</td><td>Gully lines can break off halfway</td></tr>
+</table>
+
+<h2>The Lead's pick: 1, then a glacier rule, then 5</h2>
+<ol>
+<li><b>Valley network by uplift and river cutting.</b> Run once when a new game starts, on a coarse grid over the 5 km world. It decides where the valleys, junctions, rivers and lakes are.</li>
+<li><b>A simple glacier rule on top.</b> Widen each valley into a U by how much water it drains: the main valley wide and flat, side valleys narrower and hanging above it. This is a hand rule, not the heavy simulation.</li>
+<li><b>The erosion-look filter for detail.</b> Gullies and ridges on the walls, worked out per point as the ground streams in.</li>
+<li><b>Our own rules stay</b> for the floor (terraces, knolls), the shore, snow, ice and the sub-biomes.</li>
+</ol>
+<p><b>The start spot.</b> The game searches the finished map for a flat valley floor by a pond near a junction, and puts the start there.</p>
+
+<h2>Cons</h2>
+<ul>
+<li>It replaces most of the valley code being reworked now.</li>
+<li>Lead's guess is 4 to 6 days of Coder work. It does not fit before the 22 Dec walk.</li>
+<li>The build time on our world is a guess until we measure it.</li>
+<li>Simulated land is harder to steer than hand rules. A bad seed needs a reject-and-retry rule.</li>
+<li>The filter's licence (MPL 2.0) asks that changes to those files stay open. The rest of the game is not affected. Worth a check before we ship.</li>
+<li>Not verified: whether the open river-cutting code runs on the graphics card; any timing for it.</li>
+</ul>
+
+<h2>Sources</h2>
+<ul class="note">
+<li><a href="https://github.com/H-Schott/StreamPowerErosion">Stream power erosion, open code (Schott and others, 2023)</a></li>
+<li><a href="https://www.cs.purdue.edu/homes/bbenes/papers/Cordonier16CGF.pdf">Large scale terrain from uplift and river erosion (Cordonnier and others, 2016)</a></li>
+<li><a href="https://diglib.eg.org/handle/10.1111/cgf15033">Analytical erosion for fast terrain generation (Tzathas and others, 2024)</a></li>
+<li><a href="https://www.cs.purdue.edu/homes/bbenes/papers/Genevaux13ToG.pdf">Terrain generation based on hydrology (Genevaux and others, 2013)</a> and <a href="https://github.com/wattzhikang/terrainHydrology">an open version</a></li>
+<li><a href="https://www.cs.purdue.edu/homes/bbenes/papers/Cordonnier23ToG.pdf">Forming terrains by glacial erosion (Cordonnier and others, 2023)</a></li>
+<li><a href="https://github.com/SebLague/Hydraulic-Erosion">Raindrop erosion in Unity (Sebastian Lague)</a> and <a href="https://github.com/10Kaiser10/hydraulic-erosion">a compute-shader version</a></li>
+<li><a href="https://blog.runevision.com/2026/03/fast-and-gorgeous-erosion-filter.html">Fast and gorgeous erosion filter (runevision, 2026)</a></li>
+<li><a href="https://github.com/xandergos/terrain-diffusion">Terrain Diffusion (2025)</a></li>
+</ul>
+</body></html>
