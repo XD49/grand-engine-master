@@ -427,6 +427,7 @@ esources\codex.exe` (not on PATH; nothing installed) | Input: `_codex/input_gb_v
 | 2026-12-15 | Stoker v16b Tripo texture test, try 1 (comparison only) | Tripo Studio MCP: import v16b mesh GLB (our UVs) + texture standard 2K, delight; Blender swap into our rig | ArtSource/Characters/Stoker/G/tripo_try1/, board stoker_tripo_tex_v01.html |
 | 2026-12-15 | TEX-PROC-1 | grade_proc.py + proc_models/stoker_v16b.json: PBR-based procedural texture, 5 ambientCG CC0 scans (Metal032/038/041B/046B, Wood098) under the masks; board stoker_tex_proc_v01.html |
 | 2026-12-15 | UV-1 Stoker v16c: proper UV (seam charts, L/R shared, one density 578 px/m at 1024, 74% fill, 525 islands, own raster packer uv16c.py); Body B v03 target 605 avg / 656 median; grade_proc PBR through the UV, dirtier frost, tighter cavity, stronger chimney soot | tools/art/stoker_look_v15/uv16c.py, tex16c.py, grade_proc.py; proc_models/stoker_v16c.json; ArtSource/Characters/Stoker/G/v16c/, tex_v16c/; board ArtSource/Board/Mob/stoker_uv_v16c.html |
+| 2026-12-15 | BAKE-1 step 1: Stoker v16c HIGH model by script (3-seg bevels, 14.6 m weld beads, 30 bolts/nuts as geometry, 36 panel grooves, 426 rivets, round pole), ~479k tris, clay board low vs high; holding before the bake | tools/art/stoker_look_v15/hi16c.py, clay16c.py; ArtSource/Characters/Stoker/G/stoker_G_v16c_high.blend; board ArtSource/Board/Mob/stoker_high_v16c.html |
 
 ## Prompts too long for the table (as sent, word for word)
 

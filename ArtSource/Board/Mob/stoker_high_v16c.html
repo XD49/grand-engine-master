@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stoker v16c - high model (clay)</title><style>
+body{margin:0;background:#151619;color:#e6e6e6;font:18px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px 12px 60px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:21px;margin:36px 0 10px;border-top:1px solid #333;padding-top:18px}
+figure{margin:0 0 22px}img{width:100%;height:auto;display:block;border-radius:6px;background:#222}
+figcaption{margin-top:6px;color:#bbb;font-size:16px}.muted{color:#999;font-size:15px}
+ul{padding-left:22px}li{margin:6px 0}.bad{color:#e8a07a}
+</style></head><body><main>
+<h1>Fire maker: high model for the bake (BAKE-1 step 1)</h1><p class="muted">15 Dec · plain grey clay, no texture · left: v16c low (4,871 tris) · right: high (about 479,000 tris) · same cameras · the high model is never exported to the game</p>
+
+<h2>Cons first</h2><ul>
+<li class="bad">It is all made by script with one set of rules, so it looks even and machine-made. Nothing is placed by hand yet, and no part has its own story (a dent, a repair plate).</li>
+<li class="bad">Weld beads run along every seam where two pieces meet. On the arms and legs they read as neat rings, a bit too regular.</li>
+<li class="bad">Panel gaps follow one rule: every flat plate wider than 7 cm gets a groove 1 cm in from its edge, with rivets every 3.5 cm. That gives 36 panels and 426 rivets. The big back plate looks right; a few small plates (upper arm, hip) feel busy.</li>
+<li class="bad">No grooves or rivets on the grille door: its faces spiked when grooved, so I left it out. Its bars and ring only got the rounded bevels.</li>
+<li class="bad">The bevels also round the 12-sided drum, the waist and the head collar. The high silhouette is a little softer than the low; the bake will keep the low's outline.</li>
+<li class="bad">The stick is now a real 16-sided round pole, a little thinner than the low's box.</li>
+<li class="bad">Pin heads on the fingers (2.4 mm) are too small to see here. They will mostly vanish at 1024.</li>
+</ul>
+
+<h2>What was added</h2><ul>
+<li><b>Rounded bevels</b>: 3 segments on every corner sharper than 30°. 4 mm on big parts, down to 0.6 mm on the fingers. The low's one-face chamfers become round too.</li>
+<li><b>Weld beads</b>: 14.6 m of bead, uneven overlapping puddles 1 to 2.2 mm high, along every seam where two pieces of one part meet. Not on the stick.</li>
+<li><b>Bolts and nuts</b>: the 30 painted ones from v16b, now real geometry at the same places. Nuts have a hex nut, a washer and a bolt tip; pins have a domed head.</li>
+<li><b>Panel gaps</b>: a V groove 3 mm wide and 1.5 mm deep on 36 plates (chest, torso, head, arms, hips, legs, feet).</li>
+<li><b>Rivets</b>: 426 domed rivets (6.4 mm) along those panel borders.</li>
+<li><b>Grille bars</b>: proper rounded edges from the bevel pass.</li>
+</ul>
+
+<h2>Views</h2>
+<figure><img src="stoker_high_v16c/front.jpg"><figcaption>Front</figcaption></figure>
+<figure><img src="stoker_high_v16c/threequarter.jpg"><figcaption>Three-quarter</figcaption></figure>
+<figure><img src="stoker_high_v16c/back.jpg"><figcaption>Back</figcaption></figure>
+<figure><img src="stoker_high_v16c/close_core.jpg"><figcaption>Core close</figcaption></figure>
+<figure><img src="stoker_high_v16c/close_back.jpg"><figcaption>Back plate close: rivet rows, panel groove, rounded edges</figcaption></figure>
+<figure><img src="stoker_high_v16c/close_hand.jpg"><figcaption>Hand close: wrist weld, round pole, nut on the hip</figcaption></figure>
+<figure><img src="stoker_high_v16c/close_foot.jpg"><figcaption>Foot close: grooved, riveted sole plate, weld rings on the shin</figcaption></figure>
+
+<h2>Time and reuse</h2><ul>
+<li>Building this route took about an hour, most of it fixing the first pass. Rebuilding the high takes 50 s.</li>
+<li>The script (<code>tools/art/stoker_look_v15/hi16c.py</code>) works on any part-built machine. Bevels, weld seams, panel grooves and rivets come from the low mesh itself.</li>
+<li>Bolts come from a list of points (part, place, direction, size). The next machine needs that list, the same one the painted bolts use now.</li>
+<li>Hand work, if wanted, adds about 1 to 2 hours per machine: dents, repair plates, picking which plates get rivets.</li>
+</ul>
+
+<h2>Files</h2><ul>
+<li><code>ArtSource/Characters/Stoker/G/stoker_G_v16c_high.blend</code> (7.4 MB): the high model, same part names and pivots as the low rig. Not for the game.</li>
+<li><code>tools/art/stoker_look_v15/hi16c.py</code> builds it. <code>clay16c.py</code> renders the clay views.</li>
+<li>Low mesh, bones and UV are untouched.</li>
+</ul>
+<p class="muted">Holding. Step 2 (bake normal, AO and curvature onto the v16c UV, feed grade_proc, compare at 1024 and 2048) starts after your notes.</p>
+</main></body></html>
