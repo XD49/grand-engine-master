@@ -1,0 +1,889 @@
+{
+ "joints": {
+  "ankle_L / shin_L": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "ankle_R / shin_R": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "basket / chest": {
+   "stand": {
+    "gap_mm": 0.49,
+    "pen_mm": 0.49
+   },
+   "mid_stride": {
+    "gap_mm": 0.49,
+    "pen_mm": 0.49
+   },
+   "crouch_pick": {
+    "gap_mm": 0.49,
+    "pen_mm": 0.49
+   },
+   "feed": {
+    "gap_mm": 0.49,
+    "pen_mm": 0.49
+   },
+   "sit_on_log": {
+    "gap_mm": 0.49,
+    "pen_mm": 0.49
+   },
+   "dead_face_up": {
+    "gap_mm": 0.49,
+    "pen_mm": 0.49
+   }
+  },
+  "chest / torso": {
+   "stand": {
+    "gap_mm": 2.88,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 5.54,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 1.72,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 2.87,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 2.47,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 2.08,
+    "pen_mm": 0.0
+   }
+  },
+  "finger_a1_L / hand_L": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "finger_a1_R / hand_R": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "finger_a2_L / finger_a1_L": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "finger_a2_R / finger_a1_R": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "finger_b1_L / hand_L": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "finger_b1_R / hand_R": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "finger_b2_L / finger_b1_L": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "finger_b2_R / finger_b1_R": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "foot_L / ankle_L": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "foot_R / ankle_R": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "forearm_L / upper_arm_L": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.51
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "forearm_R / upper_arm_R": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "grille_door / chest": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "hand_L / forearm_L": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "hand_R / forearm_R": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "head / chest": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "heel_spring_L / foot_L": {
+   "stand": {
+    "gap_mm": 1.37,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.05,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 2.12,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 1.37,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 1.37,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.07,
+    "pen_mm": 0.56
+   }
+  },
+  "heel_spring_R / foot_R": {
+   "stand": {
+    "gap_mm": 1.37,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 2.19,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 2.12,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 1.37,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 1.37,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.41,
+    "pen_mm": 0.76
+   }
+  },
+  "hip_L / torso": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "hip_R / torso": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "shin_L / thigh_L": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "shin_R / thigh_R": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "thigh_L / hip_L": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "thigh_R / hip_R": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "thumb1_L / hand_L": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "thumb1_R / hand_R": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "thumb2_L / thumb1_L": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "thumb2_R / thumb1_R": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "upper_arm_L / chest": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  },
+  "upper_arm_R / chest": {
+   "stand": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "mid_stride": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "crouch_pick": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "feed": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "sit_on_log": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   },
+   "dead_face_up": {
+    "gap_mm": 0.0,
+    "pen_mm": 0.0
+   }
+  }
+ },
+ "clash": {}
+}

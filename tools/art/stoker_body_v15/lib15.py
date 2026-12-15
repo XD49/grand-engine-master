@@ -92,12 +92,14 @@ def prism(bm, p0, p1, hint, hw0, hw1, mi, ch=0.3, bev=0.0, bseg=2, mid=None):
     """chamfered-rectangle (octagon) section tube from p0 to p1; hw = (half width along hint, half depth).
     ch = corner chamfer as a fraction of the smaller half width. mid = optional [(t, hw)] stations."""
     p0, p1 = Vector(p0), Vector(p1); ax = (p1 - p0); L = ax.length; F = frame(ax, hint)
-    def sect(hw, z):
+    def sect(hw, z, o=(0.0, 0.0)):
         a, b = hw; k = ch * min(a, b)
         pts = [(a, -b + k), (a, b - k), (a - k, b), (-a + k, b), (-a, b - k), (-a, -b + k), (-a + k, -b), (a - k, -b)]
-        return [p0 + F @ Vector((x, y, z)) for x, y in pts]
+        return [p0 + F @ Vector((x + o[0], y + o[1], z)) for x, y in pts]
     st = [(0.0, hw0)] + (mid or []) + [(1.0, hw1)]
     rings = []
+    if any(len(x) > 2 for x in st):                                     # stations with a centre offset (u, v): (t, hw, off)
+        return ring_prism(bm, [sect(x[1], x[0] * L, x[2] if len(x) > 2 else (0.0, 0.0)) for x in st], mi)
     for t, hw in st:
         z = t * L
         if bev > 0 and t in (0.0, 1.0):

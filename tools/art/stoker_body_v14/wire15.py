@@ -48,6 +48,7 @@ shot("j_knee_L", P("shin_L"), (1, -0.6, 0.1), 0.25); shot("j_knee_R", P("shin_R"
 shot("j_ankle_L", P("ankle_L"), (1, -0.7, 0.4), 0.24); shot("j_ankle_back", P("ankle_L"), (0.5, 1, 0.4), 0.24)
 shot("j_fingers_L", P("hand_L") + Vector((0, 0, -0.04)), (0.9, -0.3, -0.3), 0.18); shot("j_fingers_R", P("hand_R") + Vector((0, 0, -0.04)), (-0.9, -0.3, -0.3), 0.18)
 shot("j_grille_hinge", P("grille_door"), (1, -0.6, 0.2), 0.24)
+shot("g_grille_front", OB["grille_door"].matrix_world @ Vector((-0.143, -0.03, 0)), (0.15, -1, 0.1), 0.48)
 shot("j_stack", Vector((0.11, 0.05, 0.86)), (0.6, 0.7, 0.5), 0.3)
 shot("j_back", Vector((0, 0.05, 0.7)), (0.3, 1, 0.25), 0.55)
 # full body
