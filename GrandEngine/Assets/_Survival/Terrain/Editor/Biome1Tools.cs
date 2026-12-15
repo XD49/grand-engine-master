@@ -66,6 +66,20 @@ namespace GE.Survival.Terrain.EditorTools
                   for (int q = 0; q < 100000; q++) acc += vv.WaterLevel((q % 316) * 1.3f - 200f, (q / 316) * 1.3f - 200f, out _, out _); Debug.Log($"BIOME cost: 100k Height {th} ms, 100k WaterLevel {sw.ElapsedMilliseconds} ms ({acc:0})"); }
                 Debug.Log("BIOME " + Seams(g.Valley));
                 Debug.Log($"BIOME seed {seed}: " + IceCheck(g.Valley));
+                {   // CAP-A report: the start's air and the warmest land vs the start, before (floor 0 m) and after (floor = start ground);
+                    // the snow settings' coolPerM 0.25 C/m, windPer10m 0.25 (OneSnowSettings)
+                    const float cool = 0.25f, wind10 = 0.25f; float hs = g.Height(0f, 0f), low = float.MaxValue;
+                    float high = float.MinValue;
+                    for (int q = 0; q < 160000; q++) { float x = (q % 400) * 5f - 1000f, z = (q / 400) * 5f - 1000f; if (x * x + z * z <= 1e6f) { float hh = g.Height(x, z); low = Mathf.Min(low, hh); high = Mathf.Max(high, hh); } }
+                    // the change at a height y: after - before (floor hs vs 0); it is monotone in y, so the ends give the range
+                    float Change(float y) => -cool * (Mathf.Max(0f, y - hs) - Mathf.Max(0f, y));
+                    float cLow = Change(low), cHigh = Change(high), cMin = Mathf.Min(cLow, cHigh), cMax = Mathf.Max(cLow, cHigh);
+                    float startBefore = -cool * Mathf.Max(0f, hs), warmBefore = -cool * Mathf.Max(0f, low);
+                    Debug.Log($"BIOME seed {seed}: CAP-A start ground {hs:0.0} m, lowest ground within 1 km {low:0.0} m; air vs the weather's floor air: " +
+                              $"before start {startBefore:+0.0;-0.0;0.0} C, warmest {warmBefore:+0.0;-0.0;0.0} C ({warmBefore - startBefore:+0.0;-0.0;0.0} C warmer than the start), wind x{1f + wind10 * Mathf.Max(0f, hs) / 10f:0.00} at the start; " +
+                              (fromNet ? $"after start 0.0 C, warmest 0.0 C (never warmer), wind x1.00 at the start; the land within 1 km ({low:0} to {high:0} m) changes {cMin:+0.0;-0.0;0.0} to {cMax:+0.0;-0.0;0.0} C"
+                                       : "after: unchanged (the hand-built valley keeps floorY 0)"));
+                }
                 float sp = g.Valley.WaterLevel(0f, 0f), h0 = g.Height(0f, 0f);
                 Debug.Log($"BIOME seed {seed}: spawn ground {h0:0.0} m, pond centre {g.Valley.PondCentre.magnitude:0} m away, water at the spawn {(sp > h0 ? "YES (bad)" : "no")}, " +
                           $"first island {g.Valley.FirstIsland.magnitude:0} m, sub at spawn {g.Valley.Sub(0f, 0f)}");

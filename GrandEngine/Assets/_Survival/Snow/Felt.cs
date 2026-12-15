@@ -17,9 +17,11 @@ namespace GE.Survival.Snow
             float p = Mathf.Pow(v, 0.16f);
             return 13.12f + 0.6215f * airC - 11.37f * p + 0.3965f * airC * p;
         }
-        public static float Air(FeltSettings s, float floorAirC, float y) => floorAirC - s.coolPerM * Mathf.Max(0f, y - s.floorY);
-        public static float Wind(FeltSettings s, float openWindMs, float y, float shelter) =>
-            Mathf.Max(0f, openWindMs * (1f + s.windPer10m * Mathf.Max(0f, y - s.floorY) / 10f) * (1f - s.shelterCut * Mathf.Clamp01(shelter)));
+        // floorY: the height the cold is measured up from (NaN: the settings' floorY; CAP-A: a host's start ground)
+        public static float Air(FeltSettings s, float floorAirC, float y, float floorY = float.NaN) => floorAirC - s.coolPerM * Mathf.Max(0f, y - Floor(s, floorY));
+        public static float Wind(FeltSettings s, float openWindMs, float y, float shelter, float floorY = float.NaN) =>
+            Mathf.Max(0f, openWindMs * (1f + s.windPer10m * Mathf.Max(0f, y - Floor(s, floorY)) / 10f) * (1f - s.shelterCut * Mathf.Clamp01(shelter)));
+        static float Floor(FeltSettings s, float floorY) => float.IsNaN(floorY) ? s.floorY : floorY;
         // heat from one fire at distance d (m): heatAt1m at 1 m, a little more closer in, falling to 0 at heatReach
         public static float FireHeat(FireSettings f, float d)
         {
@@ -35,10 +37,10 @@ namespace GE.Survival.Snow
             public float OpenWindMs; // the wind at this height with no shelter (shown only: SNOW-UI-1)
             public float WetC;       // ICE-WET-1: colder by wet clothes, deg C (in FeltC; set by the walker's reading only)
         }
-        public static Reading At(FeltSettings s, float floorAirC, float openWindMs, float y, float shelter, float heatC)
+        public static Reading At(FeltSettings s, float floorAirC, float openWindMs, float y, float shelter, float heatC, float floorY = float.NaN)
         {
             var r = new Reading { Shelter = Mathf.Clamp01(shelter), HeatC = heatC };
-            r.AirC = Air(s, floorAirC, y); r.WindMs = Wind(s, openWindMs, y, shelter); r.OpenWindMs = Wind(s, openWindMs, y, 0f);
+            r.AirC = Air(s, floorAirC, y, floorY); r.WindMs = Wind(s, openWindMs, y, shelter, floorY); r.OpenWindMs = Wind(s, openWindMs, y, 0f, floorY);
             float wc = WindChill(r.AirC, r.WindMs); r.ChillC = r.AirC - wc;
             r.FeltC = wc + heatC;
             return r;

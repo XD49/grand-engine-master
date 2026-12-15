@@ -14,7 +14,7 @@ namespace GE.Survival.Terrain
     //   F3  map picture on screen on / off (also saved to reports/playtest/2026-12-14_terrain1)   F4  fast walk x5 on / off
     //   F5  a new seed (a new land)    Home  back to the start
     //   Shape settings are live: change them in the TerrainSettings asset in Play and the land is made again.
-    public sealed class TerrainOne : MonoBehaviour, IGroundHost, IWindowSave
+    public sealed class TerrainOne : MonoBehaviour, IGroundHost, IWindowSave, IColdFloor
     {
         [SerializeField] TerrainSettings settings;
         [SerializeField] bool forceWindow;    // TERRAIN-1b hand scene: the window whatever the shared settings say
@@ -41,6 +41,8 @@ namespace GE.Survival.Terrain
         public float RingMs { get; private set; }
         public bool Ready { get; private set; }
         // where the land started (0, 0)
+        // CAP-A: on the river net, the start's ground (the land's start is world (0, 0)); the hand-built valley keeps the settings'
+        public float ColdFloorY { get; private set; } = float.NaN;
         public Vector3 StartPoint => new Vector3(0f, Ground != null ? Ground.SurfaceHeight(0f, 0f) : 0f, 0f);
         public int FogMode { get; private set; }   // 0 far haze, 1 the game's fog, 2 off
         public bool HighView { get; private set; }
@@ -142,6 +144,7 @@ namespace GE.Survival.Terrain
             float axisYaw = Mathf.Atan2(Gen.Axis.x, Gen.Axis.y) * Mathf.Rad2Deg; // look up the valley
             Player.Place(at, toStart ? axisYaw : Player.transform.eulerAngles.y);
             if (toStart) Camera.ResetView(axisYaw);
+            ColdFloorY = Gen.Valley != null && settings.shape.valley.fromNet ? Gen.Height(0f, 0f) : float.NaN;
             builtKey = Key(); pendingKey = null; Builds++; Ready = true;
             if (Gen.Valley != null) Debug.Log("BIOME " + Gen.Valley.Describe());
             Debug.Log($"TERRAIN seed {Seed}: {Ground.Nx}x{Ground.Nz} points ({settings.patchSize:0} m at {settings.cellSize} m) generated in {GenerateMs:0} ms; " +

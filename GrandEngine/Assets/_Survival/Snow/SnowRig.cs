@@ -288,7 +288,9 @@ namespace GE.Survival.Snow
         // ---- the cold ----
         public Felt.Reading ReadingAt(Vector3 feet) => ReadingAt(feet, 1f);
         // `tall` = the body's height / 1.8 m: a short body's shelter rays and chest sit lower (its own wind profile, same rule)
-        public Felt.Reading ReadingAt(Vector3 feet, float tall) => Felt.At(settings.felt, AirC, Weather.WindMs, feet.y, ShelterAt(feet, tall), HeatAt(feet + Vector3.up * (1.2f * tall)));
+        public Felt.Reading ReadingAt(Vector3 feet, float tall) => Felt.At(settings.felt, AirC, Weather.WindMs, feet.y, ShelterAt(feet, tall), HeatAt(feet + Vector3.up * (1.2f * tall)), ColdFloorY);
+        // CAP-A: the host's cold floor (the river net's start ground), else NaN = the settings' floorY
+        public float ColdFloorY => Host is IColdFloor c ? c.ColdFloorY : float.NaN;
 
         // ENV-ALL: what the air, the wind and the heat are at any walker on this valley's ground (IEnvSource)
         int nowFrame = -10;

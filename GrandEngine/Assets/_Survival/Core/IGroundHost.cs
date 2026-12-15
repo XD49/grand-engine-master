@@ -20,6 +20,10 @@ namespace GE.Survival.Core
         event Action WindowMoved;
     }
 
+    // CAP-A (director 12-15: never warmer anywhere than the start): a host that sets the cold's floor, the height the air and the
+    // wind are measured up from, to the start's ground when its world is built (NaN: the snow settings' floorY, as before)
+    public interface IColdFloor { float ColdFloorY { get; } }
+
     // TERRAIN-1b step 4: a host whose ground is a moving window saves the window's pages and where it stands; a load puts the
     // window back. ONE-WORLD-1 1b: positions are world positions already (WorldPos and LocalPos are the identity, kept for the
     // save format: older saves wrote world positions too).
