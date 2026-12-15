@@ -1,0 +1,14 @@
+{
+ "option": "HIGH",
+ "bone": "UpperChest",
+ "out_from_coat_cm": 19.0,
+ "width_cm": 32.4,
+ "height_cm": 37.5,
+ "top_m": 1.365,
+ "bottom_m": 0.99,
+ "top_above_shoulder_joint_cm": -1.0,
+ "top_above_head_bone_cm": -25.8,
+ "shoulder_joint_m": 1.375,
+ "neck_m": 1.495,
+ "salvage_tris": 1785
+}

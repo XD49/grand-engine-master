@@ -32,7 +32,8 @@ def back_y(x_, z_):
         if ok:
             y = (o.matrix_world @ loc).y; best = y if best is None else max(best, y)
     return best
-CFG = {"FULL": dict(bone="Chest", ZB=0.93), "CUT": dict(bone="Spine", ZC=1.07)}[OPT]
+# HIGH (director 12-15 "stick on the upper body like a real backpack"): same cut-down salvage, between the shoulder blades on UpperChest, top 1 cm under the shoulder joint
+CFG = {"FULL": dict(bone="Chest", ZB=0.93), "CUT": dict(bone="Spine", ZC=1.07), "HIGH": dict(bone="UpperChest", ZC=1.365 - 0.1875), "HIGHC": dict(bone="Chest", ZC=1.365 - 0.1875)}[OPT]
 # ---------------------------------------------------------------- bring the salvage in from the v13 rig (rest pose as saved)
 NAMES = ["chest", "grille_door", "basket", "embers", "fuel"] + (["head"] if OPT == "FULL" else [])
 with bpy.data.libraries.load(RIG, link=False) as (src, dst): dst.objects = NAMES + ["root", "torso"]
@@ -59,7 +60,7 @@ def cull(o, keep, cut_y=None):
 if OPT == "FULL":
     cull(CH, lambda P: all(p.z > 0.555 for p in P) and all(abs(p.x) < 0.172 for p in P))            # waist ball + funnel bottom torn; boss ends torn
 else:
-    YC = 0.0                                                                                             # back half of the tube torn off
+    YC = 0.0   # CUT and HIGH                                                                                             # back half of the tube torn off
     cull(CH, lambda P: all(0.57 < p.z < 0.842 for p in P) and all(abs(p.x) < 0.15 for p in P), cut_y=YC)
     for n in ("basket",):                                                                               # basket shortened to the cut (children follow)
         o = SAL[n]; o.matrix_world = Matrix.Translation(Vector((0, -0.042, 0))) @ Matrix.Translation(MW["basket"].translation) @ Matrix.Diagonal((1, 0.5, 1, 1)) @ Matrix.Translation(-MW["basket"].translation) @ o.matrix_world
@@ -79,8 +80,8 @@ upd()
 # scrap board between the salvage and the coat, rope lashings to the cheek plates, all bone-parented with it
 steel = emat("pk_scrap", (0.07, 0.066, 0.062), 0.65, 0.5); rope = emat("pk_rope", (0.16, 0.13, 0.09), 0.95); strap = emat("pk_strap", (0.12, 0.115, 0.11), 0.9)
 P = pts(PARTS); lo = Vector([min(p[i] for p in P) for i in range(3)]); hi = Vector([max(p[i] for p in P) for i in range(3)])
-zc = (lo.z + hi.z) / 2 if OPT == "CUT" else lo.z + 0.27
-BH = 0.36 if OPT == "CUT" else 0.40
+zc = (lo.z + hi.z) / 2 if OPT in ("CUT", "HIGH", "HIGHC") else lo.z + 0.27
+BH = 0.36 if OPT in ("CUT", "HIGH", "HIGHC") else 0.40
 def newbox(n, size, loc, m, rot=(0, 0, 0)):
     bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot); o = bpy.context.object; o.name = n; o.scale = size
     bpy.ops.object.transform_apply(scale=True); o.data.materials.append(m); return o
