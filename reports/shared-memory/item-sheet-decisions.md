@@ -22,3 +22,5 @@ Sheet shape accepted 12-16 ("right shape"): each item = sub-biome + land fact, r
 - Thin wood and spruce boughs can be processed by hand, very slowly; a blade makes it fast. Burned thin trees can be punched/broken into sticks by hand.
 
 Not yet judged: snow hollow around trunks (asked, no answer); lone boulder; amounts (his balance call). Related: [[main-loop-subnautica-first]], [[leave-camp-proposal-12-15]], [[proximity-crafting-and-camp]].
+
+**First build list AGREED 12-16 ("Agree"):** written as reports/design/item-sheet/item_sheet_v02.html (11 things: cobble, edge rock, log jam, reed heads, dead twigs, boughs, dead trees, charred bark, grass tufts, dead machine, lone boulder). Lead's own call, he did not answer: no snow hollow around trunks in the first build. Second coder NOT started yet; needs Coder 4's point call and his go.
