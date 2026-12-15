@@ -166,5 +166,71 @@ namespace GE.Survival.Items.Tests
             }
             finally { Object.DestroyImmediate(go); }
         }
+    
+        // ---------------- step 4 ----------------
+        [Test]
+        public void KindlingSourcesBecomeOneCountCobbleAndFlakeGoToThePack()
+        {
+            var t = ItemTable.CreateDefault(); var pack = new ItemsPack();
+            foreach (var id in new[] { "reeds", "twigs", "charred_bark", "grass" }) { Assert.AreEqual(ItemsPack.Kindling, ItemsPack.Into(t.Row(id)), id); Assert.IsTrue(pack.Add(t.Row(id))); }
+            Assert.AreEqual(4, pack.Count(ItemsPack.Kindling), "one counted item for all four kindling sources (count 1 each: placeholder)");
+            Assert.AreEqual("cobble", ItemsPack.Into(t.Row("cobble"))); Assert.IsTrue(pack.Add(t.Row("cobble"))); Assert.AreEqual(1, pack.Count("cobble"));
+            pack.Add(ItemsPack.Flake, 1); Assert.AreEqual(1, pack.Count(ItemsPack.Flake));
+            foreach (var id in new[] { "log_jam", "dead_tree", "edge_rock", "boulder", "machine" }) { Assert.IsNull(ItemsPack.Into(t.Row(id)), id + " stays in the world"); Assert.IsFalse(pack.Add(t.Row(id))); }
+            Assert.IsTrue(pack.Use("cobble")); Assert.IsFalse(pack.Use("cobble")); Assert.AreEqual(0, pack.Count("cobble"));
+        }
+
+        [Test]
+        public void TheFTapIsUnchangedWithNoItemsHook()
+        {
+            Assert.IsNull(GE.Survival.FireScene.FireRig.ItemsCost, "no ItemsRig in an edit-mode test: the hook is empty");
+            Assert.IsNull(GE.Survival.FireScene.FireRig.ItemsTake);
+            // an empty hook gives MaxValue: never taken, whatever the fire pieces and trunk ends cost (the tap goes on as before)
+            foreach (var e in new[] { 0f, 5f, float.MaxValue }) foreach (var p in new[] { 0f, 5f, float.MaxValue })
+                Assert.IsFalse(GE.Survival.FireScene.FireRig.TapTakesItem(float.MaxValue, e, p));
+            Assert.IsTrue(GE.Survival.FireScene.FireRig.TapTakesItem(3f, float.MaxValue, float.MaxValue), "an item alone in reach is taken");
+            Assert.IsTrue(GE.Survival.FireScene.FireRig.TapTakesItem(3f, 9f, 9f), "the looked-at item wins");
+            Assert.IsFalse(GE.Survival.FireScene.FireRig.TapTakesItem(9f, float.MaxValue, 3f), "a fire piece looked at wins over an item");
+            Assert.IsFalse(GE.Survival.FireScene.FireRig.TapTakesItem(9f, 3f, float.MaxValue), "a trunk end looked at wins over an item");
+        }
+
+        [Test]
+        public void SmallThingsGetATriggerBoxRealObjectsASolidOne()
+        {
+            var t = ItemTable.CreateDefault();
+            for (int i = 0; i < t.rows.Count; i++)
+            {
+                var r = t.rows[i]; if (r.place == Place.TreeItself) continue;
+                var go = ItemShapes.Make(r, new PlacedItem { Row = i, Id = r.id, Tree = Vector2.zero, HasTree = r.TreeRow }, 0f, Vector3.zero);
+                try
+                {
+                    var box = go.GetComponent<BoxCollider>(); Assert.IsNotNull(box, r.id + " has a collider");
+                    bool small = ItemsPack.Into(r) != null; Assert.AreEqual(small, box.isTrigger, r.id + (small ? ": a trigger (picked up, not walked into)" : ": solid"));
+                    if (small) { Assert.IsNull(go.GetComponent<Rigidbody>(), r.id); Assert.Greater(box.size.x * box.size.y * box.size.z, 0f, r.id); }
+                    Assert.AreEqual(i, go.GetComponent<ItemThing>().Row, r.id);
+                }
+                finally { Object.DestroyImmediate(go); }
+            }
+        }
+
+        [Test]
+        public void MadeInStepsIsTheSameThingAsMadeAtOnce()
+        {
+            var t = ItemTable.CreateDefault(); var steps = new List<ItemShapes.Step>();
+            for (int i = 0; i < t.rows.Count; i++)
+            {
+                var r = t.rows[i]; if (r.place == Place.TreeItself) continue; var it = new PlacedItem { Row = i, Id = r.id, Tree = Vector2.zero, HasTree = r.TreeRow };
+                var a = ItemShapes.Make(r, it, 0f, Vector3.zero); steps.Clear(); var b = ItemShapes.Make(r, it, 0f, Vector3.zero, steps);
+                try
+                {
+                    Assert.AreEqual(0, b.transform.childCount, r.id + ": only the root at first"); Assert.IsNull(b.GetComponent<Collider>(), r.id);
+                    foreach (var st in steps) ItemShapes.Run(st);
+                    Assert.AreEqual(a.transform.childCount, b.transform.childCount, r.id);
+                    Assert.AreEqual(a.GetComponent<BoxCollider>().size, b.GetComponent<BoxCollider>().size, r.id);
+                    Assert.AreEqual(a.GetComponent<Rigidbody>() != null, b.GetComponent<Rigidbody>() != null, r.id);
+                }
+                finally { Object.DestroyImmediate(a); Object.DestroyImmediate(b); }
+            }
+        }
     }
 }

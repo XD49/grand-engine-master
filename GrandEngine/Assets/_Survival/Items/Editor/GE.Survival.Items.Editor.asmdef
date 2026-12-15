@@ -4,7 +4,8 @@
     "references": [
         "GE.Survival.Core",
         "GE.Survival.Terrain",
-        "GE.Survival.Items"
+        "GE.Survival.Items",
+        "GE.Survival.FireScene"
     ],
     "includePlatforms": [
         "Editor"

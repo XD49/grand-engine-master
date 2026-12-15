@@ -93,6 +93,7 @@ namespace GE.Survival.Items.EditorTools
             yield return Trees(land, placer, table);
             Counts(table);
             Mass(table);
+            yield return PickUp(table);
             yield return Stills(placer, table);
         }
 
@@ -157,6 +158,28 @@ namespace GE.Survival.Items.EditorTools
             }
             Log($"real objects (boulder, edge rock, log jam): {rocks}, mass {lo:0}..{hi:0} kg (boulder {ItemShapes.MassKg(table.Row("boulder")):0} kg, edge rock {ItemShapes.MassKg(table.Row("edge_rock")):0} kg, log jam {ItemShapes.MassKg(table.Row("log_jam")):0} kg); wrong {bad}");
             Check("rocks and the jam: kinematic Rigidbody, collider, mass from volume", bad == 0);
+        }
+
+        // ---- step 4: pick-up through FireRig's F-tap hook (the same calls TapF makes) ----
+        static IEnumerator PickUp(ItemTable table)
+        {
+            Check("the items hook is on FireRig's F tap while the rig runs", GE.Survival.FireScene.FireRig.ItemsCost != null && GE.Survival.FireScene.FireRig.ItemsTake != null);
+            var me = T.Player.transform.position; var all = R.GetComponentsInChildren<ItemThing>();
+            foreach (var id in new[] { "twigs", "reeds", "cobble", "log_jam" })
+            {
+                ItemThing best = null; float bd = float.MaxValue;
+                foreach (var th in all) { if (!th || th.Id != id) continue; float d = (th.transform.position - me).sqrMagnitude; if (d < bd) { bd = d; best = th; } }
+                if (!best) { Log($"pick-up {id}: none made"); continue; }
+                var at = new Vector2(best.transform.position.x, best.transform.position.z);
+                var body = at + new Vector2(0.6f, 0f); var aim = (at - body).normalized; var eye = body - aim * 2f; // standing beside it, looking at it
+                string into = ItemsPack.Into(table.rows[best.Row]); int before = into != null ? R.Pack.Count(into) : 0; string key = best.Key;
+                float cost = GE.Survival.FireScene.FireRig.ItemsCost(aim, eye, body);
+                bool took = GE.Survival.FireScene.FireRig.TapTakesItem(cost, float.MaxValue, float.MaxValue) && GE.Survival.FireScene.FireRig.ItemsTake();
+                yield return null;
+                if (into == null) { Check($"pick-up {id}: stays in the world (physical), not taken", !R.Taken.Contains(key) && best); continue; }
+                Log($"pick-up {id}: aim cost {cost:0.0}, took {took}, pack now: {R.Pack}");
+                Check($"pick-up {id}: into \"{into}\" (+{Mathf.Max(1, table.Row(id).count)}), gone from the world, kept as taken", took && R.Pack.Count(into) == before + Mathf.Max(1, table.Row(id).count) && !best && R.Taken.Contains(key));
+            }
         }
 
         // ---- stills ----

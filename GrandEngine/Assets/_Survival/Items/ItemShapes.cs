@@ -85,7 +85,7 @@ namespace GE.Survival.Items
                 var w = it.Tree + d * outM; tr.localPosition = local + new Vector3(w.x - it.At.x, 0f, w.y - it.At.z);
                 tr.localRotation = Quaternion.LookRotation(new Vector3(d.x, 0f, d.y));
             }
-            var th = go.AddComponent<ItemThing>(); th.Key = it.Key; th.Id = row.id;
+            var th = go.AddComponent<ItemThing>(); th.Key = it.Key; th.Id = row.id; th.Row = it.Row;
             var s = row.size; var mat = Grey(row.grey); float f = Frac(it.Yaw * 7.31f); // a second number from the yaw (no new draws: keys stay)
             bool small = s.y < 0.2f && s.x < 0.6f;
             switch (row.shape)
@@ -122,8 +122,8 @@ namespace GE.Survival.Items
                     Part(tr, PrimitiveType.Cube, new Vector3(s.x * 0.2f, s.y * 0.9f, 0f), Quaternion.Euler(0f, 20f, 35f), new Vector3(0.25f, 1.1f, 0.25f), Grey(row.grey * 0.6f), true); // the part sticking out
                     break;
             }
-            // real objects: the rocks, the jam, the machine
-            if (row.carry == Carry.Fixed || row.carry == Carry.Physical)
+            // real objects (the rocks, the jam, the machine) get a collider and a body; small things a trigger box (step 4: seen by a
+            // ray, picked up, not walked into). Made after the parts (a step of its own when made across frames).
             {
                 if (later != null) { later.Add(new Step { IsBody = true, Parent = go.transform, Row = row, Thing = th }); return go; }
                 Body(row, go, th);
@@ -134,6 +134,7 @@ namespace GE.Survival.Items
         static void Body(ItemRule row, GameObject go, ItemThing th)
         {
             var s = row.size;
+            if (row.carry == Carry.Kindling || row.carry == Carry.Pack) { SmallBox(go); return; }
             {
                 var box = go.AddComponent<BoxCollider>();
                 switch (row.shape)
@@ -146,6 +147,27 @@ namespace GE.Survival.Items
                 float kg = MassKg(row);
                 if (kg > 0f) { var rb = go.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.mass = kg; rb.interpolation = RigidbodyInterpolation.None; th.MassKg = kg; }
             }
+        }
+
+        // a trigger box round the drawn parts (in the thing's own frame: it only turns about y, so the parts' boxes are close)
+        static void SmallBox(GameObject go)
+        {
+            var tr = go.transform; bool any = false; var b = new Bounds();
+            foreach (Transform c in tr)
+            {
+                var cb = new Bounds(c.localPosition, Vector3.Scale(c.localScale, PrimSize(c)));
+                if (!any) { b = cb; any = true; } else b.Encapsulate(cb);
+            }
+            if (!any) return;
+            var box = go.AddComponent<BoxCollider>(); box.isTrigger = true; box.center = b.center;
+            box.size = Vector3.Max(b.size, new Vector3(0.12f, 0.08f, 0.12f)); // small things stay findable
+        }
+        // the unit primitives' extents: a cylinder is 2 high; spheres and cubes 1 (rotated parts: their largest side, to be safe)
+        static Vector3 PrimSize(Transform c)
+        {
+            var mf = c.GetComponent<MeshFilter>(); bool cyl = mf && mf.sharedMesh == cylinder;
+            var v = cyl ? new Vector3(1f, 2f, 1f) : Vector3.one; if (c.localRotation != Quaternion.identity) { float m = Mathf.Max(v.x, v.y, v.z); v = new Vector3(m, m, m); }
+            return v;
         }
 
         static void Part(Transform parent, PrimitiveType t, Vector3 at, Quaternion rot, Vector3 scale, Material mat, bool shadows)

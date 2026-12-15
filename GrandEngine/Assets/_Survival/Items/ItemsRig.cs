@@ -11,7 +11,7 @@ namespace GE.Survival.Items
     // one placed thing in the scene: its stable key (step 5 keys "picked up" on it) and, for real objects, its mass
     public sealed class ItemThing : MonoBehaviour
     {
-        public string Key, Id; public float MassKg;
+        public string Key, Id; public int Row; public float MassKg;
         // a later mob (or a hit) wakes a rock: kinematic until then
         public void Disturb() { var rb = GetComponent<Rigidbody>(); if (rb) rb.isKinematic = false; }
     }
@@ -32,6 +32,11 @@ namespace GE.Survival.Items
         public TerrainOne T { get; private set; }
         public ItemTable Table { get; private set; }
         public int Cells => made.Count;
+        [Tooltip("Step 4: pick up within this, m (FireRig's reach for its pieces is 2 m too)")] public float reachM = 2f;
+        // step 4: what was picked up (into the pack), and the keys of the things taken (step 5 keeps them over page loads)
+        public readonly ItemsPack Pack = new ItemsPack();
+        public readonly HashSet<string> Taken = new HashSet<string>();
+        public int TakenCount; ItemThing looked;
         public int Things { get; private set; }
         public int Asked => asked.Count;
         public bool Idle { get { lock (gate) return pending.Count == 0 && !working; } }
@@ -196,10 +201,52 @@ namespace GE.Survival.Items
         bool Make(PlacedItem it, Transform holder)
         {
             var row = Table.rows[it.Row];
+            if (Taken.Contains(it.Key)) return false; // picked up already
             if (row.place == Place.TreeItself) return false; // the tree standing there is the thing (TerrainTrees draws it)
             float y = SurfaceY(it.At.x, it.At.z);
             var go = ItemShapes.Make(row, it, y, T.LocalPos(new Vector3(it.At.x, y, it.At.z)), steps);
             go.transform.SetParent(holder, true);
+            return true;
+        }
+    
+        // ---------------- step 4: pick-up (the F tap, through FireRig's hook: the thing looked at wins) ----------------
+        void OnEnable() { FireScene.FireRig.ItemsCost = AimedCost; FireScene.FireRig.ItemsTake = TakeAimed; }
+        void OnDisable()
+        {
+            if (FireScene.FireRig.ItemsCost == (System.Func<Vector2, Vector2, Vector2, float>)AimedCost) FireScene.FireRig.ItemsCost = null;
+            if (FireScene.FireRig.ItemsTake == (System.Func<bool>)TakeAimed) FireScene.FireRig.ItemsTake = null;
+        }
+        // the aim cost (FireRig's rule: degrees off the flat aim from the eye + metres from the body) of the best thing to pick up
+        // within reach; MaxValue: none. All in Unity world xz.
+        public float AimedCost(Vector2 aim, Vector2 eye, Vector2 body) { looked = Pickable(aim, eye, body, out float c); return c; }
+        public bool TakeAimed() { var t = looked; looked = null; return t && Take(t); }
+
+        public ItemThing Pickable(Vector2 aim, Vector2 eye, Vector2 body, out float cost)
+        {
+            cost = float.MaxValue; ItemThing best = null; if (T == null || gen == null || Table == null) return null;
+            var p = T.WorldPos(new Vector3(body.x, 0f, body.y)); float cm = Table.cellM;
+            int cx = Mathf.FloorToInt(p.x / cm), cz = Mathf.FloorToInt(p.z / cm);
+            for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
+            {
+                if (!made.TryGetValue(new Vector2Int(cx + dx, cz + dz), out var h) || !h) continue;
+                foreach (Transform c in h)
+                {
+                    var th = c.GetComponent<ItemThing>(); if (!th || th.Row < 0 || th.Row >= Table.rows.Count) continue;
+                    if (ItemsPack.Into(Table.rows[th.Row]) == null) continue;
+                    var at = new Vector2(c.position.x, c.position.z); if (Vector2.Distance(body, at) > reachM) continue;
+                    float k = FireScene.FireRig.AimCostOf(aim, eye, body, at); if (k < cost) { cost = k; best = th; }
+                }
+            }
+            return best;
+        }
+
+        // into the pack; gone from the world, and kept gone (Taken)
+        public bool Take(ItemThing t)
+        {
+            if (!t || t.Row < 0 || t.Row >= Table.rows.Count) return false;
+            var row = Table.rows[t.Row]; if (!Pack.Add(row)) return false;
+            Taken.Add(t.Key); TakenCount++; Things--; Destroy(t.gameObject);
+            Debug.Log($"ITEMS took {row.thing} -> {ItemsPack.Into(row)} (pack: {Pack})");
             return true;
         }
     }

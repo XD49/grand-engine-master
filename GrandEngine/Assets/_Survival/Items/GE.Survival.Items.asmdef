@@ -3,7 +3,8 @@
     "rootNamespace": "GE.Survival.Items",
     "references": [
         "GE.Survival.Core",
-        "GE.Survival.Terrain"
+        "GE.Survival.Terrain",
+        "GE.Survival.FireScene"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

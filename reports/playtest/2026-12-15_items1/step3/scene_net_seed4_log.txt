@@ -1,0 +1,34 @@
+PASS the land is the river net, seed 4
+items: 161 things in 40 cells (asked 40); worker slowest cell 180.9 ms; point calls 90 (most in one cell 21); main thread most in a frame 2.21 ms at frame 1: asking 2.21 ms (dropped 0), made 0 things in 0.00 ms, slowest step 0.00 ms (-), new cell holder 0.00 ms, GC in the frame no
+main thread: busy frames 29, over 1 ms 10
+PASS main thread under 2.5 ms a frame for the items
+slowest single step (a thing's root, one part, or its body): 0.65 ms (reeds)
+PASS no single step over 2 ms (a thing is made across frames, part by part)
+trees in 289 TerrainTrees cells (radius 300 m): both 69, moved 0, scene only 0 (on frozen water 0), stand-in only 0; the start's own ruler trees (not in the stand-in) 26
+PASS no stand-in tree where the scene has none, inside the ground window (where the items are)
+tree things within 192 m of the spawn: 42, with no scene tree at them 0
+PASS every tree thing sits at a standing tree
+made round the spawn: cobble 51 edge_rock 11 log_jam 1 reeds 54 twigs 19 boughs 7 dead_tree 0 charred_bark 3 grass 13 machine 1 boulder 1 (dead trees are TerrainTrees' own)
+real objects (boulder, edge rock, log jam): 13, mass 943..14376 kg (boulder 14376 kg, edge rock 943 kg, log jam 4138 kg); wrong 0
+PASS rocks and the jam: kinematic Rigidbody, collider, mass from volume
+PASS the items hook is on FireRig's F tap while the rig runs
+pick-up twigs: aim cost 3.0, took True, pack now: kindling 1
+PASS pick-up twigs: into "kindling" (+1), gone from the world, kept as taken
+pick-up reeds: aim cost 3.0, took True, pack now: kindling 2
+PASS pick-up reeds: into "kindling" (+1), gone from the world, kept as taken
+pick-up cobble: aim cost 3.0, took True, pack now: kindling 2, cobble 1
+PASS pick-up cobble: into "cobble" (+1), gone from the world, kept as taken
+PASS pick-up log_jam: stays in the world (physical), not taken
+still net_seed4_01_cobble.png
+still net_seed4_02_edge_rock.png
+still net_seed4_03_log_jam.png
+still net_seed4_04_reeds.png
+still net_seed4_05_twigs.png
+still net_seed4_06_boughs.png
+still net_seed4_07_dead_tree.png
+still net_seed4_08_charred_bark.png
+still net_seed4_09_grass.png
+still net_seed4_10_machine.png
+still net_seed4_11_boulder.png
+still net_seed4_00_spawn_wide.png
+VERDICT PASS: fails 0, errors 0 (done)

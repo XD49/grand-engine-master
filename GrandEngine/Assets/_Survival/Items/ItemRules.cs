@@ -47,6 +47,7 @@ namespace GE.Survival.Items
         public GreyShape shape; public Vector3 size = Vector3.one; [Range(0f, 1f)] public float grey = 0.4f;
         public Carry carry;
         [TextArea] public string seen = "", gives = "";
+        [Tooltip("Step 4: how many go into the pack (or the kindling count) per thing picked up. A PLACEHOLDER (amounts are the director's)")] public int count = 1;
         [Tooltip("NearStill rows (Lead 12-15): the Wet sub-biome counts as wet ground by itself (marsh, slow margins); other subs still need still water within the band")] public bool wetIsEnough;
         [Tooltip("Whose number this is (e.g. a Lead placeholder) and why")] public string note = "";
         public bool TreeRow => place == Place.UnderTree || place == Place.OnTree || place == Place.TreeItself;
