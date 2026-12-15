@@ -10,6 +10,47 @@ namespace GE.Survival.Terrain.EditorTools
     {
         const string SettingsPath = "Assets/_Survival/Settings/TerrainSettings.asset";
 
+        // ICE-CHECK (Lead 12-15, N picked once from seeds 1-4, never tuned): within IceCheckM of the spawn, the walkable ice
+        // (>= GE.Survival.Core.GroundData.MinWalkIce under water) on a 2 m grid: its bare patches (snow share under IceBareShare, 4-connected, at
+        // least IceBareMinCells points = 16 m2) and its thin edge (the ice on points next to land vs the thickest)
+        const float IceCheckM = 150f, IceStep = 2f, IceBareShare = 0.05f; const int IceBareMinCells = 4;
+        public static string IceCheck(ValleyMap v) => IceCheck(v, out _);
+        public static string IceCheck(ValleyMap v, out int patches)
+        {
+            int n = Mathf.CeilToInt(IceCheckM / IceStep), w = 2 * n + 1; var ice = new float[w * w]; var bare = new bool[w * w]; var land = new bool[w * w];
+            float thick = 0f; int icePts = 0;
+            for (int j = 0; j < w; j++) for (int i = 0; i < w; i++)
+            {
+                float x = (i - n) * IceStep, z = (j - n) * IceStep; int k = j * w + i;
+                if (x * x + z * z > IceCheckM * IceCheckM) { land[k] = true; continue; }
+                float wl = v.WaterLevel(x, z, out float im, out float sh);
+                if (!(wl > v.Height(x, z))) { land[k] = true; continue; }
+                if (im < GE.Survival.Core.GroundData.MinWalkIce) continue;
+                ice[k] = im; bare[k] = sh < IceBareShare; thick = Mathf.Max(thick, im); icePts++;
+            }
+            patches = 0; int biggest = 0; var seen = new bool[w * w]; var stack = new System.Collections.Generic.Stack<int>();
+            for (int k0 = 0; k0 < w * w; k0++)
+            {
+                if (!bare[k0] || seen[k0]) continue; int size = 0; stack.Push(k0); seen[k0] = true;
+                while (stack.Count > 0)
+                {
+                    int k = stack.Pop(); size++; int i = k % w, j = k / w;
+                    foreach (var (a, b) in new[] { (i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1) })
+                    { if (a < 0 || b < 0 || a >= w || b >= w) continue; int q = b * w + a; if (bare[q] && !seen[q]) { seen[q] = true; stack.Push(q); } }
+                }
+                if (size >= IceBareMinCells) patches++; biggest = Mathf.Max(biggest, size);
+            }
+            float edgeSum = 0f; int edgeN = 0;
+            for (int j = 1; j < w - 1; j++) for (int i = 1; i < w - 1; i++)
+            {
+                int k = j * w + i; if (ice[k] <= 0f) continue;
+                if (land[k - 1] || land[k + 1] || land[k - w] || land[k + w]) { edgeSum += ice[k]; edgeN++; }
+            }
+            float edge = edgeN > 0 ? edgeSum / edgeN : 0f;
+            return $"ice check within {IceCheckM:0} m: walkable ice {icePts * IceStep * IceStep:0} m2, bare patches {patches} (>= {IceBareMinCells * IceStep * IceStep:0} m2; biggest {biggest * IceStep * IceStep:0} m2), " +
+                   $"edge ice {edge:0.00} m on {edgeN} shore points vs thickest {thick:0.00} m ({(thick > 0f ? edge / thick : 0f):0.00})";
+        }
+
         [MenuItem("Survival/BIOME-1/Valley maps (seeds 1-4)")]
         public static void Maps()
         {
@@ -24,6 +65,7 @@ namespace GE.Survival.Terrain.EditorTools
                 { var vv = g.Valley; var sw = System.Diagnostics.Stopwatch.StartNew(); float acc = 0f; for (int q = 0; q < 100000; q++) acc += vv.Height((q % 316) * 1.3f - 200f, (q / 316) * 1.3f - 200f); long th = sw.ElapsedMilliseconds; sw.Restart();
                   for (int q = 0; q < 100000; q++) acc += vv.WaterLevel((q % 316) * 1.3f - 200f, (q / 316) * 1.3f - 200f, out _, out _); Debug.Log($"BIOME cost: 100k Height {th} ms, 100k WaterLevel {sw.ElapsedMilliseconds} ms ({acc:0})"); }
                 Debug.Log("BIOME " + Seams(g.Valley));
+                Debug.Log($"BIOME seed {seed}: " + IceCheck(g.Valley));
                 float sp = g.Valley.WaterLevel(0f, 0f), h0 = g.Height(0f, 0f);
                 Debug.Log($"BIOME seed {seed}: spawn ground {h0:0.0} m, pond centre {g.Valley.PondCentre.magnitude:0} m away, water at the spawn {(sp > h0 ? "YES (bad)" : "no")}, " +
                           $"first island {g.Valley.FirstIsland.magnitude:0} m, sub at spawn {g.Valley.Sub(0f, 0f)}");
