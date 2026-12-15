@@ -167,3 +167,4 @@
 - [Main loop: Subnautica first](main-loop-subnautica-first.md) — 12-15 decided: gather + explore + home + build is the first loop; pick up from the ground, craft, expand base, go farther; pickaxe later
 - [Free downloads: no ask](material-downloads-no-ask.md) — 12-15: free downloads need no ask, payment = ask first, manage disk space; texture route = procedural on real PBR bases, Tripo closed
 - [Low biome: geyser tundra idea](low-biome-geyser-idea.md) — 12-15 not decided: geyser tundra held by strong machines vs cold sink; temp cap A over lowest-point start
+- [Light areas must explain themselves](texture-every-light-area-explains-itself.md) — 12-16: no blurry pale bands on metal; bake stopped for the fire maker, old texture kept
