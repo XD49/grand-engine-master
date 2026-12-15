@@ -75,11 +75,13 @@ namespace GE.Survival.Items
         }
 
         public string MaxFrameNote = "-";
+        readonly List<ItemShapes.Step> steps = new List<ItemShapes.Step>(64); int stepAt; string stepId;
+        public float StepMsMax; public string StepMaxNote = "-"; public int StepsWithGc; public float StepGcMsMax; // the slowest single step (a root, a part or a body)
         public int CallsMax, CallsAll; // point calls (gen.Info) per cell on the worker
         void Awake() { Table = Resources.Load<ItemTable>("ItemTable"); if (!Table) Table = ItemTable.CreateDefault(); }
         void OnDestroy()
         {
-            if (CellsBuilt > 0) Debug.Log($"ITEMS rig: {CellsBuilt} cells made, worker slowest cell {WorkerMsMax:0.0} ms, point calls {CallsAll} ({(float)CallsAll / CellsBuilt:0.0} a cell made, most in one cell {CallsMax}), main thread most in a frame {MaxFrameNote}, busy frames {BusyFrames} (over 1 ms {FramesOver1Ms})");
+            if (CellsBuilt > 0) Debug.Log($"ITEMS rig: {CellsBuilt} cells made, worker slowest cell {WorkerMsMax:0.0} ms, point calls {CallsAll} ({(float)CallsAll / CellsBuilt:0.0} a cell made, most in one cell {CallsMax}), main thread most in a frame {MaxFrameNote}, busy frames {BusyFrames} (over 1 ms {FramesOver1Ms}), slowest single step {StepMaxNote}, steps a GC ran in {StepsWithGc} (slowest {StepGcMsMax:0.00} ms)");
             lock (gate) { stop = true; Monitor.PulseAll(gate); }
             ClearAll();
         }
@@ -87,7 +89,7 @@ namespace GE.Survival.Items
         void ClearAll()
         {
             foreach (var h in made.Values) if (h) Destroy(h.gameObject);
-            made.Clear(); asked.Clear(); Things = 0; building = null; if (buildHolder) Destroy(buildHolder.gameObject); buildHolder = null;
+            made.Clear(); asked.Clear(); Things = 0; building = null; steps.Clear(); stepAt = 0; if (buildHolder) Destroy(buildHolder.gameObject); buildHolder = null;
             while (done.TryDequeue(out _)) { }
             lock (gate) pending.Clear();
         }
@@ -133,7 +135,7 @@ namespace GE.Survival.Items
                 if (worker == null) { worker = new Thread(Work) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal, Name = "ITEMS-1 placer" }; worker.Start(); }
             }
             if (gen.Valley == null) return;
-            float t0 = Time.realtimeSinceStartup;
+            float t0 = Time.realtimeSinceStartup; int gcFrame0 = System.GC.CollectionCount(0); float stepsMs = 0f, holderMs = 0f;
             var p = T.WorldPos(T.Player.transform.position); var p2 = new Vector2(p.x, p.z); float cm = Table.cellM;
             int r = Mathf.CeilToInt(radiusM / cm), cx = Mathf.FloorToInt(p.x / cm), cz = Mathf.FloorToInt(p.z / cm);
             // drop the cells left behind
@@ -161,15 +163,26 @@ namespace GE.Survival.Items
                 {
                     if (!done.TryDequeue(out var res)) break;
                     if (res.Epoch != epoch || !asked.Contains(res.Cell) || made.ContainsKey(res.Cell)) continue;
-                    building = res; buildAt = 0;
+                    building = res; buildAt = 0; float th0 = Time.realtimeSinceStartup;
                     buildHolder = new GameObject($"items {res.Cell.x},{res.Cell.y}").transform; buildHolder.SetParent(transform, false);
+                    holderMs += (Time.realtimeSinceStartup - th0) * 1000f;
                 }
                 var b = building.Value;
-                while (buildAt < b.Items.Count && Time.realtimeSinceStartup - t0 < budget) { float tm = Time.realtimeSinceStartup; if (Make(b.Items[buildAt], buildHolder)) Things++; float dm = (Time.realtimeSinceStartup - tm) * 1000f; if (dm > slowMs) { slowMs = dm; slowId = b.Items[buildAt].Id; } madeNow++; buildAt++; }
-                if (buildAt >= b.Items.Count) { made[b.Cell] = buildHolder; buildHolder = null; building = null; CellsBuilt++; break; } // one cell a frame at most
+                // one step at a time (a thing's root, then each of its parts and its body), the budget checked between steps
+                while (Time.realtimeSinceStartup - t0 < budget)
+                {
+                    float tm = Time.realtimeSinceStartup; string id; int gc0 = System.GC.CollectionCount(0);
+                    if (stepAt < steps.Count) { id = stepId; ItemShapes.Run(steps[stepAt++]); if (stepAt >= steps.Count) { steps.Clear(); stepAt = 0; } }
+                    else if (buildAt < b.Items.Count) { id = stepId = b.Items[buildAt].Id; if (Make(b.Items[buildAt], buildHolder)) { Things++; madeNow++; } buildAt++; }
+                    else break;
+                    float dm = (Time.realtimeSinceStartup - tm) * 1000f; stepsMs += dm; if (dm > slowMs) { slowMs = dm; slowId = id; }
+                    bool gc = System.GC.CollectionCount(0) != gc0; if (gc) { StepsWithGc++; if (dm > StepGcMsMax) StepGcMsMax = dm; }
+                    if (dm > StepMsMax) { StepMsMax = dm; StepMaxNote = $"{dm:0.00} ms ({id}{(gc ? ", a GC ran in it" : "")})"; }
+                }
+                if (buildAt >= b.Items.Count && stepAt >= steps.Count) { made[b.Cell] = buildHolder; buildHolder = null; building = null; CellsBuilt++; break; } // one cell a frame at most
             }
             BuildMsLast = (Time.realtimeSinceStartup - t0) * 1000f;
-            if (BuildMsLast > BuildMsMax) { BuildMsMax = BuildMsLast; MaxFrameNote = $"{BuildMsLast:0.00} ms at frame {Time.frameCount}: asking {(tAsk - t0) * 1000f:0.00} ms (dropped {drop?.Count ?? 0}), made {madeNow} things, slowest {slowMs:0.00} ms ({slowId ?? "-"})"; }
+            if (BuildMsLast > BuildMsMax) { BuildMsMax = BuildMsLast; MaxFrameNote = $"{BuildMsLast:0.00} ms at frame {Time.frameCount}: asking {(tAsk - t0) * 1000f:0.00} ms (dropped {drop?.Count ?? 0}), made {madeNow} things in {stepsMs:0.00} ms, slowest step {slowMs:0.00} ms ({slowId ?? "-"}), new cell holder {holderMs:0.00} ms, GC in the frame {(System.GC.CollectionCount(0) != gcFrame0 ? "yes" : "no")}"; }
             if (BuildMsLast > 0.05f) { BusyFrames++; if (BuildMsLast > 1f) FramesOver1Ms++; }
         }
 
@@ -185,7 +198,7 @@ namespace GE.Survival.Items
             var row = Table.rows[it.Row];
             if (row.place == Place.TreeItself) return false; // the tree standing there is the thing (TerrainTrees draws it)
             float y = SurfaceY(it.At.x, it.At.z);
-            var go = ItemShapes.Make(row, it, y, T.LocalPos(new Vector3(it.At.x, y, it.At.z)));
+            var go = ItemShapes.Make(row, it, y, T.LocalPos(new Vector3(it.At.x, y, it.At.z)), steps);
             go.transform.SetParent(holder, true);
             return true;
         }

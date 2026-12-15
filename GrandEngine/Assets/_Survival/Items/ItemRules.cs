@@ -18,7 +18,7 @@ namespace GE.Survival.Items
         UnderTree,     // around a tree of the row's kind, minM..maxM from its trunk
         OnTree,        // on a tree of the row's kind (its boughs, its bark)
         TreeItself,    // the tree is the thing
-        Exposed,       // where the wind keeps the snow thin: wind share >= minM and a small rise (a knoll) of at least maxM metres
+        Exposed,       // where the wind keeps the snow thin: wind share >= minM (0 = no wind test) and a small rise (a knoll) of at least maxM metres
         FarFromShelter,// open, cold: no tree, no spruce island, no valley side within minM; at least maxM from the spawn
         OpenFlat,      // flat open ground, no tree within minM
     }
@@ -47,6 +47,7 @@ namespace GE.Survival.Items
         public GreyShape shape; public Vector3 size = Vector3.one; [Range(0f, 1f)] public float grey = 0.4f;
         public Carry carry;
         [TextArea] public string seen = "", gives = "";
+        [Tooltip("NearStill rows (Lead 12-15): the Wet sub-biome counts as wet ground by itself (marsh, slow margins); other subs still need still water within the band")] public bool wetIsEnough;
         [Tooltip("Whose number this is (e.g. a Lead placeholder) and why")] public string note = "";
         public bool TreeRow => place == Place.UnderTree || place == Place.OnTree || place == Place.TreeItself;
         public bool BankRow => place == Place.GravelBar || place == Place.WaterLine || place == Place.OutsideBend;

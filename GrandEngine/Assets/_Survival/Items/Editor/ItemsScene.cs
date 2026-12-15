@@ -86,6 +86,8 @@ namespace GE.Survival.Items.EditorTools
             Log($"items: {R.Things} things in {R.Cells} cells (asked {R.Asked}); worker slowest cell {R.WorkerMsMax:0.0} ms; point calls {R.CallsAll} (most in one cell {R.CallsMax}); main thread most in a frame {R.MaxFrameNote}");
             Log($"main thread: busy frames {R.BusyFrames}, over 1 ms {R.FramesOver1Ms}");
             Check("main thread under 2.5 ms a frame for the items", R.BuildMsMax < 2.5f);
+            Log($"slowest single step (a thing's root, one part, or its body): {R.StepMaxNote}");
+            Check("no single step over 2 ms (a thing is made across frames, part by part)", R.StepMsMax < 2f);
 
             var land = new ValleyLandFacts(T.Gen); var table = R.Table; var placer = new ItemPlacer(table, land, T.Seed);
             yield return Trees(land, placer, table);

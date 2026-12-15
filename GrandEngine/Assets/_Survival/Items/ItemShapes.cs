@@ -55,6 +55,25 @@ namespace GE.Survival.Items
             }
         }
 
+        // Lead 12-15 ruling 2: a thing is made in steps. With `later` given, Make makes only the empty root now and puts each part
+        // and the physics in `later`, one step each, for the caller to run across frames within its budget (no single step is more
+        // than one primitive or one collider + body). Without it, the whole thing is made at once.
+        // a step to run later: one part, or a thing's collider + body (a struct, so steps make no garbage)
+        public struct Step
+        {
+            public bool IsBody; public Transform Parent; public PrimitiveType Type; public Vector3 At, Scale; public Quaternion Rot; public Material Mat; public bool Shadows;
+            public ItemRule Row; public ItemThing Thing;
+        }
+        public static void Run(in Step st)
+        {
+            if (!st.Parent) return; // the thing went (its cell was dropped) before its parts were made
+            if (st.IsBody) Body(st.Row, st.Parent.gameObject, st.Thing); else PartNow(st.Parent, st.Type, st.At, st.Rot, st.Scale, st.Mat, st.Shadows);
+        }
+        [System.ThreadStatic] static List<Step> later;
+        public static GameObject Make(ItemRule row, PlacedItem it, float surfaceY, Vector3 local, List<Step> steps)
+        {
+            later = steps; try { return Make(row, it, surfaceY, local); } finally { later = null; }
+        }
         public static GameObject Make(ItemRule row, PlacedItem it, float surfaceY, Vector3 local)
         {
             var go = new GameObject(row.id); var tr = go.transform; tr.localPosition = local; tr.localRotation = Quaternion.Euler(0f, it.Yaw, 0f);
@@ -106,6 +125,16 @@ namespace GE.Survival.Items
             // real objects: the rocks, the jam, the machine
             if (row.carry == Carry.Fixed || row.carry == Carry.Physical)
             {
+                if (later != null) { later.Add(new Step { IsBody = true, Parent = go.transform, Row = row, Thing = th }); return go; }
+                Body(row, go, th);
+            }
+            return go;
+        }
+
+        static void Body(ItemRule row, GameObject go, ItemThing th)
+        {
+            var s = row.size;
+            {
                 var box = go.AddComponent<BoxCollider>();
                 switch (row.shape)
                 {
@@ -117,10 +146,14 @@ namespace GE.Survival.Items
                 float kg = MassKg(row);
                 if (kg > 0f) { var rb = go.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.mass = kg; rb.interpolation = RigidbodyInterpolation.None; th.MassKg = kg; }
             }
-            return go;
         }
 
         static void Part(Transform parent, PrimitiveType t, Vector3 at, Quaternion rot, Vector3 scale, Material mat, bool shadows)
+        {
+            if (later != null) { later.Add(new Step { Parent = parent, Type = t, At = at, Rot = rot, Scale = scale, Mat = mat, Shadows = shadows }); return; }
+            PartNow(parent, t, at, rot, scale, mat, shadows);
+        }
+        static void PartNow(Transform parent, PrimitiveType t, Vector3 at, Quaternion rot, Vector3 scale, Material mat, bool shadows)
         {
             Mesh mesh = t == PrimitiveType.Sphere ? Prim(ref sphere, t) : t == PrimitiveType.Cylinder ? Prim(ref cylinder, t) : Prim(ref cube, t);
             var go = new GameObject("shape"); var tr = go.transform; tr.SetParent(parent, false); tr.localPosition = at; tr.localRotation = rot; tr.localScale = scale;

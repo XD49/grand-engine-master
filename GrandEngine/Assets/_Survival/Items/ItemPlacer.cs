@@ -159,10 +159,10 @@ namespace GE.Survival.Items
                 case Place.GravelBar: { var w = L.Water(x, z, row.maxM + 2f); return w.Kind == WaterKind.Running && w.Bend < 0 && w.Edge >= row.minM && w.Edge <= row.maxM; }
                 case Place.WaterLine: { var w = L.Water(x, z, 3f); return w.Kind == WaterKind.Running && w.Edge >= row.minM && w.Edge <= row.maxM; }
                 case Place.OutsideBend: { var w = L.Water(x, z, row.maxM + 2f); return w.Kind == WaterKind.Running && w.Bend > 0 && w.Edge >= row.minM && w.Edge <= row.maxM; }
-                case Place.NearStill: { var w = L.Water(x, z, row.maxM + 1f); return w.Kind == WaterKind.Still && w.Edge >= row.minM && w.Edge <= row.maxM; }
+                case Place.NearStill: { if (row.wetIsEnough && L.Sub(x, z) == SubBiome.Wet) return !L.IsWater(x, z); var w = L.Water(x, z, row.maxM + 1f); return w.Kind == WaterKind.Still && w.Edge >= row.minM && w.Edge <= row.maxM; }
                 case Place.Exposed:
                 {
-                    if (L.WindShare(x, z) < row.minM) return false;
+                    if (row.minM > 0f && L.WindShare(x, z) < row.minM) return false; // wind share at least minM (0 = no wind test)
                     float h = L.Height(x, z), ring = 0f; for (int a = 0; a < 6; a++) { float t = a * Mathf.PI / 3f; ring += L.Height(x + 6f * Mathf.Cos(t), z + 6f * Mathf.Sin(t)); }
                     return h - ring / 6f >= row.maxM; // STAND-IN for thin snow: a small rise in the wind
                 }

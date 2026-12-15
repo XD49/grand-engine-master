@@ -102,7 +102,8 @@ MonoBehaviour:
     carry: 0
     seen: Stand above the snow, pale yellow
     gives: Kindling; stems for bedding
-    note: 
+    wetIsEnough: 1
+    note: "Lead 12-15: Wet ground counts by itself; River ground needs still water 0-15 m (the call names the nearest water only)"
   - id: twigs
     thing: Dead twigs
     subs: 03y
@@ -195,8 +196,8 @@ MonoBehaviour:
     thing: Grass tufts
     subs: 04y
     place: 7
-    minM: 1.2
-    maxM: 0.05
+    minM: 0
+    maxM: 0
     maxSlopeDeg: 20
     perHa: 10
     perBankM: 0
@@ -212,7 +213,8 @@ MonoBehaviour:
     carry: 0
     seen: Yellow tufts through the snow
     gives: Kindling
-    note: 
+    wetIsEnough: 0
+    note: "Lead 12-15: knoll >= 0 m (any rise; STAND-IN for thin snow); no wind test (wind >= 1.2 passed all Open ground)"
   - id: machine
     thing: Dead machine
     subs: 04y

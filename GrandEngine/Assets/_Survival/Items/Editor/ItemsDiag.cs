@@ -81,6 +81,72 @@ namespace GE.Survival.Items.EditorTools
             }
         }
 
+        // Lead 12-15 ruling 3 (read-only): which condition removes reeds and grass, per map. A 4 m grid over the 1 km square round
+        // the spawn; each condition added in turn (points, and 64 m cells holding at least one). Log lines "ITEMS holes".
+        public static void Holes()
+        {
+            var ts = AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/Settings/TerrainSettings.asset");
+            var table = ItemTable.CreateDefault(); var reeds = table.Row("reeds"); var grass = table.Row("grass");
+            const float H = 500f, G = 4f; const float Cell = 64f;
+            foreach (var (net, seed) in new[] { (true, 1), (true, 2), (true, 3), (true, 4), (false, 1) })
+            {
+                var shape = JsonUtility.FromJson<TerrainShape>(JsonUtility.ToJson(ts.shape)); shape.valley.fromNet = net;
+                var gen = new TerrainGen(seed, shape); var land = new ValleyLandFacts(gen);
+                string name = (net ? "net" : "valley") + seed;
+                // reeds: R1 sub Wet/River, R2 + slope, R3 + the call says still water within 0-15 m (the rule), R4 + still water within
+                // 15 m found by a march (the call may name a nearer running water), Rs: still water within 15 m by the call, any sub/slope
+                var rN = new int[6]; var rC = new HashSet<Vector2Int>[6]; for (int k = 0; k < 6; k++) rC[k] = new HashSet<Vector2Int>();
+                var gN = new int[6]; var gC = new HashSet<Vector2Int>[6]; for (int k = 0; k < 6; k++) gC[k] = new HashSet<Vector2Int>();
+                var subN = new int[8]; var winds = new List<float>(); var knolls = new List<float>(); int nearestRun = 0;
+                for (float z = -H; z < H; z += G) for (float x = -H; x < H; x += G)
+                {
+                    var c = new Vector2Int(Mathf.FloorToInt(x / Cell), Mathf.FloorToInt(z / Cell));
+                    void R(int k) { rN[k]++; rC[k].Add(c); } void Gr(int k) { gN[k]++; gC[k].Add(c); }
+                    var sub = land.Sub(x, z); subN[(int)sub]++; float slope = land.SlopeDeg(x, z); bool dry = !land.IsWater(x, z);
+                    // ---- reeds ----
+                    bool r1 = reeds.InSub(sub), r2 = r1 && slope <= reeds.maxSlopeDeg;
+                    if (r1) R(0); if (r2) R(1);
+                    bool nearWater = false; for (int d = 0; d < 8 && !nearWater; d++) { float a = d * Mathf.PI / 4f; nearWater = land.IsWater(x + 15f * Mathf.Cos(a), z + 15f * Mathf.Sin(a)) || land.IsWater(x + 7f * Mathf.Cos(a), z + 7f * Mathf.Sin(a)); }
+                    if (dry && (nearWater || r2))
+                    {
+                        var w = land.Water(x, z, reeds.maxM + 1f); bool still = w.Kind == WaterKind.Still && w.Edge >= reeds.minM && w.Edge <= reeds.maxM;
+                        if (still) R(4); if (still && slope <= reeds.maxSlopeDeg) R(5);
+                        if (r2 && still) R(2);
+                        if (r2)
+                        {
+                            bool march = still;
+                            if (!march)
+                                for (int d = 0; d < 16 && !march; d++)
+                                {
+                                    float a = d * Mathf.PI / 8f; var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                                    for (float s = 1f; s <= reeds.maxM; s += 1f)
+                                    {
+                                        var q = new Vector2(x, z) + dir * s; if (!land.IsWater(q.x, q.y)) continue;
+                                        var wq = land.Water(q.x, q.y, 2f); if (wq.Kind == WaterKind.Still) march = true; break;
+                                    }
+                                }
+                            if (march) { R(3); if (!still) nearestRun++; }
+                        }
+                    }
+                    // ---- grass ----
+                    if (!grass.InSub(sub)) continue; Gr(0);
+                    bool g2 = slope <= grass.maxSlopeDeg; float wind = land.WindShare(x, z);
+                    float h = land.Height(x, z), ring = 0f; for (int a = 0; a < 6; a++) { float t = a * Mathf.PI / 3f; ring += land.Height(x + 6f * Mathf.Cos(t), z + 6f * Mathf.Sin(t)); }
+                    float knoll = h - ring / 6f; winds.Add(wind); knolls.Add(knoll);
+                    bool g3 = wind >= grass.minM, g4 = knoll >= grass.maxM;
+                    if (g2) Gr(1); if (g2 && g3) Gr(2); if (g2 && g3 && g4) Gr(3); if (g3) Gr(4); if (g4) Gr(5);
+                }
+                int all = Mathf.RoundToInt(2f * H / G) * Mathf.RoundToInt(2f * H / G);
+                string P(int[] n, HashSet<Vector2Int>[] cs, int k) => $"{n[k]} pts ({100f * n[k] / all:0.0}%), {cs[k].Count} cells";
+                Debug.Log($"ITEMS holes {name} subs: Burned {subN[0]} River {subN[1]} Wet {subN[2]} Spruce {subN[3]} Open {subN[4]} Side {subN[5]} Ravine {subN[6]} Water {subN[7]} (of {all} points, 4 m grid)");
+                Debug.Log($"ITEMS holes {name} REEDS: sub Wet/River {P(rN, rC, 0)} | + slope <= 6 {P(rN, rC, 1)} | + the call: still water 0-15 m (the rule) {P(rN, rC, 2)} | " +
+                          $"+ still water within 15 m by a march instead {P(rN, rC, 3)} (of which the call named a running water: {nearestRun}) | any sub: the call says still 0-15 m {P(rN, rC, 4)}, + slope <= 6 {P(rN, rC, 5)}");
+                winds.Sort(); knolls.Sort(); float Q(List<float> l, float q) => l.Count > 0 ? l[Mathf.Min(l.Count - 1, (int)(l.Count * q))] : 0f;
+                Debug.Log($"ITEMS holes {name} GRASS: sub Open {P(gN, gC, 0)} | + slope <= 20 {P(gN, gC, 1)} | + wind >= 1.2 {P(gN, gC, 2)} | + knoll >= 0.05 m (STAND-IN) {P(gN, gC, 3)} | " +
+                          $"alone in Open: wind >= 1.2 {P(gN, gC, 4)}, knoll >= 0.05 {P(gN, gC, 5)} | wind in Open p50 {Q(winds, 0.5f):0.00} p90 {Q(winds, 0.9f):0.00} max {Q(winds, 1f):0.00}; knoll p50 {Q(knolls, 0.5f):0.000} p90 {Q(knolls, 0.9f):0.000} p99 {Q(knolls, 0.99f):0.000} m");
+            }
+        }
+
         public static void Run()
         {
             var ts = AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/Settings/TerrainSettings.asset");
