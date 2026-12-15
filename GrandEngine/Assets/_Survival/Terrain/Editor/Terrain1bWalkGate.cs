@@ -629,7 +629,7 @@ namespace GE.Survival.Terrain.EditorTools
             "GroundChunks.LateUpdate() [Invoke]", "GroundChunks.Update() [Invoke]", "FarLand.LateUpdate() [Invoke]", "Skirts.LateUpdate() [Invoke]", "SnowPrints.LateUpdate() [Invoke]",
             "SnowRig.LateUpdate() [Invoke]", "SnowRig.Update() [Invoke]", "MoveRig.LateUpdate() [Invoke]", "MoveRig.Update() [Invoke]", "TerrainOne.Update() [Invoke]",
             "TerrainTrees.Update() [Invoke]", "Dig2Rig.Update() [Invoke]", "GE.Chunks.Ring", "GE.Chunks.Recheck", "GE.Chunks.Flush", "GE.Chunks.Bake", "GE.Prints.Late",
-            "GE.FarLand.Late", "GE.Skirts.Late", "GE.SnowRig.Late", "GE.MoveRig.Late" };
+            "GE.FarLand.Late", "GE.Skirts.Late", "GE.SnowRig.Late", "GE.MoveRig.Late", "GE.Prints.Heights", "GE.Prints.Verts", "GE.Prints.Upload" };
         static IEnumerator ProfileWalk()
         {
             float give = Time.realtimeSinceStartup + 120f;
@@ -649,6 +649,7 @@ namespace GE.Survival.Terrain.EditorTools
                 if (pass == 2) { T.SetFlakeStep(0); T.SetFogStep(3); }
                 yield return Seconds(3f);
                 string what = pass == 0 ? "as it starts" : pass == 1 ? "falling snow off" : "fog out to 500 m";
+                int rb0 = M.Prints ? M.Prints.Rebuilds : 0, rs0 = M.Prints ? M.Prints.RebuiltSoon : 0;
                 var ms = new List<float>(); var sum = new double[recs.Count]; var valid = new bool[recs.Count]; float t1 = Time.realtimeSinceStartup + 120f;
                 System.Action<Vector3> each = _ =>
                 {
@@ -667,6 +668,7 @@ namespace GE.Survival.Terrain.EditorTools
                 double worst1 = 0; int w1 = Mathf.Max(1, n / 100); for (int k = n - w1; k < n; k++) worst1 += s[k]; worst1 /= w1;
                 Log($"PROF {what}: {n} frames in 120 s, average {avg:0.0} ms ({1000.0 / avg:0} fps), median {s[n / 2]:0.0} ms, 99th {s[(int)(n * 0.99f)]:0.0} ms, worst 1% average {worst1:0.0} ms, worst {s[n - 1]:0.0} ms, over 33 ms {s.FindAll(f => f > 33.4f).Count}, over 50 ms {s.FindAll(f => f > 50f).Count}; at {Flat(World(T.Player.transform.position) - home).magnitude:0} m from home");
                 { int o50 = 0; foreach (var f in s) if (f > 50f) o50++; Log($"PROF {what}: frames over 50 ms {o50}"); }
+                if (M.Prints) { int rb = M.Prints.Rebuilds - rb0, rs = M.Prints.RebuiltSoon - rs0; Log($"PROF {what}: print tiles built {rb} ({(float)rb / n:0.00} a frame), {rs} of them again within {SnowPrints.RebuiltSoonFrames} frames of their last build"); }
                 var order = new List<int>(); for (int k = 0; k < recs.Count; k++) if (valid[k]) order.Add(k); order.Sort((a, b) => sum[b].CompareTo(sum[a]));
                 var sb = new System.Text.StringBuilder(); foreach (int k in order) sb.Append($" {ProfMarks[k]} {sum[k] / n:0.00};");
                 Log($"PROF {what}: ms a frame by marker (nested ones overlap):{sb}");
