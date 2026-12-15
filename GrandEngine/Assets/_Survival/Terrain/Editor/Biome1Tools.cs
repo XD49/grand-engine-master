@@ -59,6 +59,7 @@ namespace GE.Survival.Terrain.EditorTools
             var shape = t != null ? t.shape : new TerrainShape();
             bool fromNet = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-valleyNet") >= 0; shape.valley.fromNet = fromNet; // in memory only
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-widthClasses") >= 0) shape.valley.netWidthFromArea = false; // WIDTH-1's before (in memory only)
+            ValleyMap.NoCrossCut = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-crossOld") >= 0; // CROSS-1's before
             foreach (int seed in new[] { 1, 2, 3, 4 })
             {
                 var g = new TerrainGen(seed, shape);

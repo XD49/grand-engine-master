@@ -491,6 +491,7 @@ namespace GE.Survival.Terrain
         // and size by the seed. Numbers are guesses: 9-12 m long half, 0.5-0.65 of that across, centre within 0.3 of the pond's
         // half axes from its middle (the ice check measures the bare part: >= ~60 m2 wanted)
         Vector2 bareC; float bareA = -1f, bareB;
+        public Vector2 PondBareWorld { get { if (waters.Count == 0 || waters[0].Kind != WaterKind.Pond) return new Vector2(float.NaN, float.NaN); PondBare(waters[0], waters[0].C); return bareC - SpawnM; } }
         float PondBare(Water w, Vector2 m)
         {
             if (bareA < 0f)

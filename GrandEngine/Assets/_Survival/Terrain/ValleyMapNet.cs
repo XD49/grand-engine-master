@@ -198,6 +198,26 @@ namespace GE.Survival.Terrain
                 }
                 LPm[li] = outP; LV[li] = lv; LF[li] = flat;
             }
+            // CROSS-1 (Lead 12-15): a side arm joins at its first touch with its bigger arm (their channels meet): the bigger arm's
+            // meander could swing across the side arm's last stretch (seed 2: crossed and looped back); cut it there
+            for (int li = 0; li < L; li++)
+            {
+                int big = cutInto[li]; if (NoCrossCut || big < 0 || LPm[li] == null || LPm[big] == null) continue;
+                var P = LPm[li]; var B = LPm[big]; var grid = SegGrid(B, 16f); int first = -1;
+                for (int q = 0; q < P.Length && first < 0; q++)
+                {
+                    long key = GridKey(P[q], 16f);
+                    for (int dj = -1; dj <= 1 && first < 0; dj++) for (int di = -1; di <= 1 && first < 0; di++)
+                    {
+                        if (!grid.TryGetValue(key + di + dj * 100000L, out var lst)) continue;
+                        foreach (int b in lst) if ((B[b] - P[q]).magnitude < LHalf[big][b] + LHalf[li][q]) { first = q; break; }
+                    }
+                }
+                if (first < 2 || first >= P.Length - 1) continue; int n = first + 1;
+                System.Array.Resize(ref LPm[li], n); System.Array.Resize(ref LV[li], n); System.Array.Resize(ref LF[li], n); System.Array.Resize(ref LA[li], n);
+                System.Array.Resize(ref LHalf[li], n); System.Array.Resize(ref LCarve[li], n); System.Array.Resize(ref LWet[li], n); System.Array.Resize(ref LRav[li], n);
+                System.Array.Resize(ref LMea[li], n); System.Array.Resize(ref LK[li], n); LL[li] = LL[li] * (n - 1) / Mathf.Max(1, P.Length - 1);
+            }
             // at each junction every line meets at the lowest of their ends (lowered only, so never above the ground), then never rising
             var jLv = new Dictionary<int, float>();
             void JMin(int j, float v) { if (j < 0) return; jLv[j] = jLv.TryGetValue(j, out float o2) ? Mathf.Min(o2, v) : v; }
@@ -670,6 +690,20 @@ namespace GE.Survival.Terrain
         // vs the line out) and where a cut side arm meets its bigger arm. 0 and 0 expected.
         public Vector2[][] ProofP { get; private set; } public float[][] ProofHalf { get; private set; } public float[][] ProofArea { get; private set; }
         public string WidthProof { get; private set; } = "";
+        public static bool NoCrossCut; // CROSS-1's before, for the proof (editor tools only)
+        static long GridKey(Vector2 p, float c) => Mathf.FloorToInt(p.x / c) + Mathf.FloorToInt(p.y / c) * 100000L;
+        static Dictionary<long, List<int>> SegGrid(Vector2[] P, float c)
+        {
+            var g = new Dictionary<long, List<int>>();
+            for (int q = 0; q < P.Length; q++) { long k = GridKey(P[q], c); if (!g.TryGetValue(k, out var l)) g[k] = l = new List<int>(); l.Add(q); }
+            return g;
+        }
+        static bool SegCross(Vector2 a, Vector2 b, Vector2 c, Vector2 d)
+        {
+            float Cr(Vector2 u, Vector2 v) => u.x * v.y - u.y * v.x;
+            Vector2 r = b - a, s = d - c; float den = Cr(r, s); if (Mathf.Abs(den) < 1e-9f) return false;
+            float t = Cr(c - a, s) / den, u2 = Cr(c - a, r) / den; return t > 0f && t < 1f && u2 > 0f && u2 < 1f;
+        }
         void WidthProofOf(int L, Vector2[][] P, float[][] half, float[][] area, float[][] lv, int[] cutInto)
         {
             ProofP = P; ProofHalf = half; ProofArea = area;
@@ -707,7 +741,40 @@ namespace GE.Survival.Terrain
                     if (lv[ol][0] > vi[vi.Length - 1] + lEps) { jUp++; worstU = Mathf.Max(worstU, lv[ol][0] - vi[vi.Length - 1]); }
                 }
             }
-            WidthProof = $"{(S.netWidthFromArea ? "width by area" : "B2 classes")}: {steps} steps along {L} lines: narrowing {narrow}, uphill {up}; {junctions} junction pairs: narrowing {jNarrow}, uphill {jUp}; " +
+            // CROSS-1: two lines' centres crossing anywhere, except within 30 m of a junction both touch (they meet there by design)
+            int crossings = 0; var grids = new Dictionary<long, List<int>>[L];
+            var nodeAt = new Dictionary<int, Vector2>();
+            for (int li = 0; li < L; li++) if (P[li] != null) { grids[li] = SegGrid(P[li], 16f); var ln = net.Rivers[li]; if (ln.From >= 0) nodeAt[ln.From] = P[li][0]; }
+            for (int li = 0; li < L; li++)
+            {
+                var A = P[li]; if (A == null) continue; var la = net.Rivers[li];
+                for (int lj = li + 1; lj < L; lj++)
+                {
+                    var Bp = P[lj]; if (Bp == null) continue; var lb = net.Rivers[lj]; var g = grids[lj];
+                    for (int q = 0; q + 1 < A.Length; q++)
+                    {
+                        long key = GridKey(A[q], 16f); bool hit = false;
+                        for (int dj = -1; dj <= 1 && !hit; dj++) for (int di = -1; di <= 1 && !hit; di++)
+                        {
+                            if (!g.TryGetValue(key + di + dj * 100000L, out var lst)) continue;
+                            foreach (int b in lst)
+                            {
+                                if (b + 1 >= Bp.Length || !SegCross(A[q], A[q + 1], Bp[b], Bp[b + 1])) continue;
+                                bool nearNode = false;
+                                foreach (int nd in new[] { la.From, la.To, cutInto[li] == lj ? -2 : -3 })
+                                {
+                                    if (nd == -2) { if ((A[A.Length - 1] - A[q]).magnitude < 30f) nearNode = true; continue; }
+                                    if (nd < 0 || !(nd == lb.From || nd == lb.To) || !nodeAt.TryGetValue(nd, out var np)) continue;
+                                    if ((np - A[q]).magnitude < 30f) nearNode = true;
+                                }
+                                if (cutInto[lj] == li && (Bp[Bp.Length - 1] - Bp[b]).magnitude < 30f) nearNode = true;
+                                if (!nearNode) { crossings++; hit = true; break; }
+                            }
+                        }
+                    }
+                }
+            }
+            WidthProof = $"crossings {crossings}; {(S.netWidthFromArea ? "width by area" : "B2 classes")}: {steps} steps along {L} lines: narrowing {narrow}, uphill {up}; {junctions} junction pairs: narrowing {jNarrow}, uphill {jUp}; " +
                          $"{cuts} side arms into a bigger arm: narrowing {cNarrow}, uphill {cUp}; worst narrowing {worstN:0.000} m, worst rise {worstU:0.0000} m; widest half {maxHalf:0.0} m at most {maxArea / 1e6f:0.0} km2";
         }
 

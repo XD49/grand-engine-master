@@ -109,6 +109,20 @@ namespace GE.Survival.FireScene.EditorTools
             yield return Shot("8_half_up_the_wall_across");
             Object.Destroy(go);
         }
+        // ICE-N (Lead 12-15): from the start pond's shore at eye height, aimed at its bare patch (a camera of its own, no body in the
+        // frame): the shore point is the first dry land going from the patch toward the spawn, 2 m further on
+        static IEnumerator BareView(TerrainOne T, ValleyMap v)
+        {
+            var pc = v.PondBareWorld; if (float.IsNaN(pc.x)) { Log("bare view: no start pond"); yield break; }
+            var dir = (-pc).sqrMagnitude > 1f ? (-pc).normalized : Vector2.right; Vector2 shore = pc; float s = 0f;
+            for (; s < 300f; s += 0.5f) { var p = pc + dir * s; if (!(T.Gen.WaterLevel(p.x, p.y) > T.Gen.Height(p.x, p.y))) { shore = p + dir * 2f; break; } }
+            var src = T.Camera.GetComponent<Camera>(); var go = new GameObject("BIOME1 bare view"); var cam = go.AddComponent<Camera>(); cam.CopyFrom(src); cam.depth = src.depth + 10f;
+            var at = new Vector3(shore.x, T.Gen.Height(shore.x, shore.y) + 1.7f, shore.y); var target = new Vector3(pc.x, T.Gen.WaterLevel(pc.x, pc.y), pc.y);
+            go.transform.SetPositionAndRotation(at, Quaternion.LookRotation(target - at));
+            Log($"bare view: patch {pc.magnitude:0} m from the spawn, shore {s + 2f:0} m from it, eye 1.7 m");
+            yield return Shot("2b_shore_to_bare_patch");
+            Object.Destroy(go);
+        }
         static IEnumerator Gate()
         {
             TerrainOne T = null;
@@ -138,6 +152,7 @@ namespace GE.Survival.FireScene.EditorTools
             float upYaw = Mathf.Atan2(v.Up.x, v.Up.y) * Mathf.Rad2Deg, pondYaw = Mathf.Atan2(v.PondCentre.x, v.PondCentre.y) * Mathf.Rad2Deg;
             T.Camera.ResetView(upYaw); yield return Shot("1_spawn_up_valley");
             T.Camera.ResetView(pondYaw); yield return Shot("2_spawn_to_pond");
+            yield return BareView(T, v);
             T.SetFogStep(0); yield return Shot("3_spawn_to_pond_night1_fog"); GE.Survival.Core.ViewOptions.FogEndM = 0f;
             GE.Survival.Core.ViewOptions.FogEndM = 6000f; GE.Survival.Core.ViewOptions.FogStartM = 5000f; T.SetFog(2); T.SetHighView(true); T.Camera.ResetView(upYaw); yield return Shot("4_high_view_up_valley");
             T.Camera.ResetView(upYaw + 180f); yield return Shot("5_high_view_down_valley");
