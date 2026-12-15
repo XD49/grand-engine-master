@@ -45,3 +45,14 @@ Branch survival/items; this commit follows e28c9215. Lead's last word: step 4 ac
   - Proposal to ask: F held with the edge rock looked at, empty hands, and at least 1 cobble in the pack: one blow uses no cobble, and every Nth blow (placeholder 1) drops a flake as a small world thing (pick-up-able, Carry.Pack, id "flake").
   - A flake made this way is not a placed thing: it needs its own key, e.g. "flake:<rock key>:<n>", kept by step 5's pages like any taken thing. A dropped flake not yet picked up also needs keeping; ask whether that matters now.
 - Lead rulings still in force: no rule loosening or amount tuning without a yes; the pack HUD is not ours; boughs go to the pack; net 2 has 0 grass, which is noted.
+
+## Lead's rulings for step 6 (16 Dec, after step 5 was ACCEPTED @ a35b692d): GO, the proposal above with these four
+1. **Key and hook**: F held on a looked-at edge rock, empty hands, at least 1 cobble in the pack. Add a second FireRig hook in the F-hold path:
+   - in its own commit, with the smallest diff
+   - null hook = today's behaviour
+   - the same dead-rig test as the F-tap hook (`TheFTapHooksNeverCallADeadRig`)
+2. **The cobble is not used up** (a real hammer stone lasts). But the rock is not endless: a placeholder of **3 flakes per edge rock**, then it gives no more. Keep the struck count per rock in the same store as the taken keys (`takenAt` / Page.Extra["items"], or a sibling entry in the same page Extra), so it survives unload and save.
+3. **A dropped flake not yet picked up does NOT need to survive unload or save now.** List that as a con in the step 6 report; it comes later with dropped things in general.
+4. **Step 5 con 1** (a taken thing showing again on a kept page until it comes into the window) is accepted for now, and listed for Coder 4 when ground storage is next opened. **Do not touch GroundWindow.**
+
+Start step 6 in a fresh chat from this file. Report to the Lead (bridge:session_01YRMHygvrLZU8q2f59GCjEZ) cons first.
