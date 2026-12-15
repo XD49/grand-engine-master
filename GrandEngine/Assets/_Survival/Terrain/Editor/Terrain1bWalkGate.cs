@@ -640,6 +640,8 @@ namespace GE.Survival.Terrain.EditorTools
             var recs = new List<Unity.Profiling.ProfilerRecorder>(); foreach (var m in ProfMarks) recs.Add(Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Internal, m));
             var home = World(T.Player.transform.position); var route = Route(home, Out, out var note); Log(note);
             if (route.Count < 2) { Log("STUCK no route"); fails++; yield break; }
+            // -profFast: the walk gate's speed (F4, x5), to compare with the plain walk
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-profFast") >= 0) { T.SetFast(true); Log("PROF fast walk on (F4, x5 as the walk gate)"); }
             int at = 0;
             for (int pass = 0; pass < 3; pass++)
             {
@@ -664,6 +666,7 @@ namespace GE.Survival.Terrain.EditorTools
                 var s = new List<float>(ms); s.Sort(); int n = s.Count; double avg = 0; foreach (var f in s) avg += f; avg /= n;
                 double worst1 = 0; int w1 = Mathf.Max(1, n / 100); for (int k = n - w1; k < n; k++) worst1 += s[k]; worst1 /= w1;
                 Log($"PROF {what}: {n} frames in 120 s, average {avg:0.0} ms ({1000.0 / avg:0} fps), median {s[n / 2]:0.0} ms, 99th {s[(int)(n * 0.99f)]:0.0} ms, worst 1% average {worst1:0.0} ms, worst {s[n - 1]:0.0} ms, over 33 ms {s.FindAll(f => f > 33.4f).Count}, over 50 ms {s.FindAll(f => f > 50f).Count}; at {Flat(World(T.Player.transform.position) - home).magnitude:0} m from home");
+                { int o50 = 0; foreach (var f in s) if (f > 50f) o50++; Log($"PROF {what}: frames over 50 ms {o50}"); }
                 var order = new List<int>(); for (int k = 0; k < recs.Count; k++) if (valid[k]) order.Add(k); order.Sort((a, b) => sum[b].CompareTo(sum[a]));
                 var sb = new System.Text.StringBuilder(); foreach (int k in order) sb.Append($" {ProfMarks[k]} {sum[k] / n:0.00};");
                 Log($"PROF {what}: ms a frame by marker (nested ones overlap):{sb}");
