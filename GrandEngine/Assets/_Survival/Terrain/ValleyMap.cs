@@ -79,7 +79,7 @@ namespace GE.Survival.Terrain
             float p1 = R(7) * 6f, p2 = R(8) * 6f;
             for (int k = 0; k <= rn; k++)
             {
-                float u = RiverU(k, rn), env = Mathf.Clamp01(Mathf.Abs(u) / 60f);
+                float u = RiverU(k, rn), env = Mathf.SmoothStep(0f, 1f, Mathf.Abs(u) / Mathf.Max(1f, S.riverEaseM)); // curves into and out of the pond
                 float v = (S.meanderShare * Wf(u) * Mathf.Sin(u / Mathf.Max(1f, S.meanderLength) + p1) + S.wiggleM * Mathf.Sin(u / Mathf.Max(1f, S.wiggleLength) + p2)) * env;
                 river[k] = ToM(u, v);
             }
@@ -101,7 +101,8 @@ namespace GE.Survival.Terrain
                 for (int k = 0; k < 120; k++)
                 {
                     float f = k / 119f; walk += Gauss(rs) * 1.6f;
-                    creek.Add(ToM(u0 + lean * (1f - f) + bow * Mathf.Sin(Mathf.PI * f) + walk, Mathf.Lerp(vtop, vend, f))); creekOf.Add(c);
+                    float vk = Mathf.Lerp(vtop, vend, f), mea = S.creekMeanderM * Mathf.Clamp01(Mathf.Min(f, 1f - f) * 8f) * Mathf.Sin(Mathf.Abs(vk - vtop) / Mathf.Max(5f, S.creekMeanderLengthM) + R(520 + c) * 6f);
+                    creek.Add(ToM(u0 + lean * (1f - f) + bow * Mathf.Sin(Mathf.PI * f) + walk + mea, vk)); creekOf.Add(c);
                 }
             }
 
@@ -116,7 +117,9 @@ namespace GE.Survival.Terrain
             pcM = pc; clearR = Mathf.Max(prx, pry) + 40f;
             var pond = new Water { Kind = WaterKind.Pond, C = pc, Rx = prx, Ry = pry, Rot = prot, Depth = S.pondDepth, Bank = S.bankM, Ice = S.pondIce };
             // its level from the valley without the river's channel (the river runs through it now), so the river leaves it at that level
-            pond.Level = Base(pc.x, pc.y, out _, out _, DistRiver(pc.x, pc.y)) - S.pondBelowFloor; pondLevel = pond.Level; Boxed(pond, Mathf.Max(prx, pry) * (1f + S.pondEdgeWobble)); waters.Add(pond);
+            pond.Level = Base(pc.x, pc.y, out _, out _, DistRiver(pc.x, pc.y)) - S.pondBelowFloor; pondLevel = pond.Level;
+            // its bank reaches past it along the long axis (q is in short-axis units)
+            Boxed(pond, Mathf.Max(prx, pry) * (1f + S.pondEdgeWobble) * (1f + (S.bankM + 4f) / Mathf.Min(prx, pry))); waters.Add(pond);
             // oxbows: crescents outside the outer side of bends
             var bends = new List<int>();
             for (int k = 10; k < river.Length - 10; k++)
@@ -313,11 +316,14 @@ namespace GE.Survival.Terrain
             if (clear <= 0.001f) return 0f;
             float n = Noise.Fbm(Seed + 21, m.x, m.y, 1f / Mathf.Max(10f, S.knollSizeM), 2) * 1.5f + 0.5f;
             float kn = S.knollM * Sq(Mathf.Max(0f, n - (1f - S.knollShare)) / Mathf.Max(0.05f, S.knollShare)); // rounded, no flat tops
-            float edge = Mathf.Lerp(S.terraceFromRiverM.x, S.terraceFromRiverM.y, Vn(69, u / 300f) * 0.5f + 0.5f);
-            float ter = S.terraceM * Smooth(edge - S.terraceRiserM * 0.5f, edge + S.terraceRiserM * 0.5f, dr);
+            // the terrace on each side of the river its own: its distance wanders, it comes and goes in patches (no even band)
+            int rs = v > (u <= S.riverTopU && u >= S.riverEndU ? RiverVAt(u) : 0f) ? 0 : 20;
+            float edge = Mathf.Lerp(S.terraceFromRiverM.x, S.terraceFromRiverM.y, Vn(69 + rs, u / 220f) * 0.5f + 0.5f) + 25f * Noise.Fbm(Seed + 25, m.x, m.y, 1f / 60f, 2);
+            float ter = S.terraceM * Smooth(-0.1f, 0.35f, Vn(70 + rs, u / 180f)) * Smooth(edge - S.terraceRiserM * 0.5f, edge + S.terraceRiserM * 0.5f, dr);
+            float roll = S.rollM * Mathf.Pow(Mathf.Clamp01(Noise.Fbm(Seed + 23, m.x, m.y, 1f / Mathf.Max(20f, S.rollSizeM), 3) * 1.5f + 0.5f), 1.5f);
             float um = Mathf.Lerp(S.moraineU.x, S.moraineU.y, R(15)), d = u - um - 0.0006f * v * v;
             float mor = S.moraineM * Mathf.Exp(-Sq(d / Mathf.Max(5f, S.moraineWidthM))) * (1f + 0.4f * Vn(71, v / 60f));
-            return (kn + ter + mor) * clear;
+            return (kn + ter + mor + roll) * clear;
         }
         // + the river channel and the creek ravines (no water bodies)
         float Carved(float x, float z, bool creeks)
@@ -371,14 +377,19 @@ namespace GE.Survival.Terrain
             }
             if (w.Kind == WaterKind.Oxbow)
             {
-                float r = d.magnitude, off = Mathf.Abs(r - w.Rx) / Mathf.Max(0.5f, w.Ry); q = off;
+                // VALLEY-NATURAL-1: an irregular crescent (radius and width wobble round it), only the arc away from the river
+                float r = d.magnitude, ang = Mathf.Atan2(d.y, d.x);
+                float rr = w.Rx * (1f + 0.25f * Noise.Fbm(Seed + 93, Mathf.Cos(ang) * 1.3f + w.C.x, Mathf.Sin(ang) * 1.3f, 1f, 2) * 2f);
+                float ww = w.Ry * (1f + 0.4f * Noise.Fbm(Seed + 95, Mathf.Cos(ang) * 2f + w.C.y, Mathf.Sin(ang) * 2f, 1f, 2) * 2f);
+                float off = Mathf.Abs(r - rr) / Mathf.Max(0.5f, ww); q = off;
                 if (off >= 1f) return 0f;
-                float keep = Smooth(w.OutR, w.OutR + 6f, (m - w.Inner).magnitude) * Smooth(14f, 18f, DistRiver(m.x, m.y));
+                var outDir = (w.C - w.Inner).normalized; float cosA = r > 0.01f ? Vector2.Dot(d / r, outDir) : 1f;
+                float keep = Smooth(-0.35f, 0f, cosA) * Smooth(w.OutR, w.OutR + 6f, (m - w.Inner).magnitude) * Smooth(14f, 18f, DistRiver(m.x, m.y));
                 q = keep > 0.02f ? off : 2f;
                 return keep > 0.02f ? (1f - off * off) * keep : 0f;
             }
             // beaver: a round pond on the creek
-            q = d.magnitude / Mathf.Max(1f, w.Rx);
+            { float ba = Mathf.Atan2(d.y, d.x); q = d.magnitude / Mathf.Max(1f, w.Rx * (1f + 0.3f * Noise.Fbm(Seed + 97, Mathf.Cos(ba) * 1.5f, Mathf.Sin(ba) * 1.5f, 1f, 2) * 2f)); } // irregular
             if (q >= 1f) return 0f;
             float on = Smooth(18f, 14f, DistCreek(m.x, m.y)); if (on <= 0.02f) { q = 2f; return 0f; }
             return (1f - q) * on;
@@ -428,10 +439,12 @@ namespace GE.Survival.Terrain
         // less snow on ice than on land (wind sweeps the flat), wind-swept bare patches toward the middle, thin ice bare and dark
         float IceSnow(Vector2 m, float f, float iceM)
         {
-            float n = Mathf.Clamp01(Noise.Fbm(Seed + 103, m.x, m.y, 1f / Mathf.Max(5f, S.iceBareSizeM), 3) * 1.5f + 0.5f); // Fbm is about +-0.33
-            float bare = Mathf.SmoothStep(0f, 1f, (n - (1f - S.iceBareShare)) / 0.08f) * Mathf.Clamp01(f / 0.3f);
+            // streaks along the wind on the ice (it runs down the valley near the floor): noise stretched along it
+            float al = Vector2.Dot(m, Up) / Mathf.Max(1f, S.iceStreak), ac = m.x * -Up.y + m.y * Up.x;
+            float n = Mathf.Clamp01(Noise.Fbm(Seed + 103, al, ac, 1f / Mathf.Max(5f, S.iceBareSizeM), 3) * 1.5f + 0.5f); // Fbm is about +-0.33
+            float bare = Mathf.SmoothStep(0f, 1f, (n - (1f - S.iceBareShare)) / 0.2f) * Mathf.Clamp01(f / 0.3f);
             float thin = Mathf.SmoothStep(0f, 1f, (iceM - GroundData.MinWalkIce) / Mathf.Max(0.01f, S.iceThinBareM));
-            return S.iceSnowShare * (1f - bare) * thin;
+            return S.iceSnowShare * (1f - bare) * Mathf.Lerp(S.iceThinDust, 1f, thin); // thin ice keeps a dusting (the crack warns, later)
         }
         void Boxed(Water w, float r) { r += w.Bank + 4f; w.Box = new Rect(w.C.x - r, w.C.y - r, 2f * r, 2f * r); }
 

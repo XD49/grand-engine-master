@@ -66,7 +66,7 @@ namespace GE.Survival.Terrain
         [Tooltip("Its cell, m")] public float mapCell = 4f;
 
         [Header("The valley")]
-        [Tooltip("Half the floor's width, m")] public float floorHalfWidth = 250f;
+        [Tooltip("Half the floor's width, m")] public float floorHalfWidth = 170f;
         [Tooltip("How much the floor's half width wobbles, m")] public float floorWobble = 55f;
         [Tooltip("Over this length along the valley, m")] public float wobbleLength = 187f;
         [Tooltip("The floor's rise up the valley from the pond (m per m)")] public float riseUp = 0.011f;
@@ -98,8 +98,8 @@ namespace GE.Survival.Terrain
         [Tooltip("...how strongly")] [Range(0f, 1f)] public float benchAmount = 0.55f;
         [Tooltip("Bands come and go in stretches this long, m")] public float bandStretchM = 400f;
         [Tooltip("...and tilt by this share of a band")] public float bandTilt = 0.6f;
-        [Tooltip("Floor relief: knolls up to this high, m")] public float knollM = 5f;
-        [Tooltip("...their size, m")] public float knollSizeM = 80f;
+        [Tooltip("Floor relief: knolls up to this high, m")] public float knollM = 12f;
+        [Tooltip("...their size, m")] public float knollSizeM = 140f;
         [Tooltip("...the share of the floor they rise on")] [Range(0f, 1f)] public float knollShare = 0.3f;
         [Tooltip("An old river terrace: the floor steps up this much away from the river, m")] public float terraceM = 2.5f;
         [Tooltip("...this far from the river (it wanders between), m")] public Vector2 terraceFromRiverM = new Vector2(55f, 140f);
@@ -107,6 +107,8 @@ namespace GE.Survival.Terrain
         [Tooltip("A moraine hump across the valley, m high")] public float moraineM = 6f;
         [Tooltip("...its half width, m")] public float moraineWidthM = 30f;
         [Tooltip("...where along the valley (the seed picks), m")] public Vector2 moraineU = new Vector2(380f, 650f);
+        [Tooltip("Broad rolling on the floor, up to this high, m")] public float rollM = 6f;
+        [Tooltip("...its size, m")] public float rollSizeM = 220f;
         [Tooltip("No relief within the pond's reach plus this, m (the start stays flat)")] public float reliefClearM = 90f;
         [Tooltip("Rolling hills, m (they grow on the walls)")] public float hillsM = 1.3f;
         [Tooltip("Their size, m")] public float hillsSize = 250f;
@@ -119,7 +121,8 @@ namespace GE.Survival.Terrain
         [Tooltip("A point of its line every, m")] public float riverStep = 1.5f;
         [Tooltip("Its big bends: share of the floor's half width")] public float meanderShare = 0.55f;
         [Tooltip("Their length (per radian), m")] public float meanderLength = 110f;
-        [Tooltip("Small wiggles, m")] public float wiggleM = 18f;
+        [Tooltip("VALLEY-NATURAL-1: its bends ease in over this from the pond, m (it curves in and out, no straight run)")] public float riverEaseM = 150f;
+        [Tooltip("Small wiggles, m")] public float wiggleM = 5f;
         [Tooltip("Their length (per radian), m")] public float wiggleLength = 31f;
         [Tooltip("The channel sits this far under the floor, m")] public float channelDepth = 1.5f;
         [Tooltip("Its flat (ice) half width, m")] public float channelFlatM = 6f;
@@ -167,7 +170,9 @@ namespace GE.Survival.Terrain
         [Tooltip("...then the ice thickens to full over this distance, m")] public float iceMouthThinM = 25f;
         [Tooltip("Snow on ice is this share of the land's (the wind sweeps the flat)")] [Range(0f, 1f)] public float iceSnowShare = 0.4f;
         [Tooltip("Wind-swept bare patches: this share of the ice (toward the middle)")] [Range(0f, 1f)] public float iceBareShare = 0.3f;
-        [Tooltip("...their size, m")] public float iceBareSizeM = 18f;
+        [Tooltip("...their size, m")] public float iceBareSizeM = 35f;
+        [Tooltip("...streaked along the wind: this many times longer than wide")] public float iceStreak = 3f;
+        [Tooltip("Thin ice keeps this share of the ice's snow (a dusting: it does not read as open water)")] [Range(0f, 1f)] public float iceThinDust = 0.3f;
         [Tooltip("Ice under the walkable 5 cm + this, m, carries no snow (thin ice reads dark)")] public float iceThinBareM = 0.05f;
 
         [Header("Side creeks (ravines down the walls)")]
@@ -175,6 +180,8 @@ namespace GE.Survival.Terrain
         [Tooltip("They start this far past the floor's edge, m (VALLEY-NATURAL-1: past the wall's top, so each runs down a side valley)")] public float creekStartBeyondFloor = 650f;
         [Tooltip("Each leans down the valley by this share of its length (it joins at a slant)")] public float creekLean = 0.3f;
         [Tooltip("...and bows sideways up to this, m")] public float creekBowM = 120f;
+        [Tooltip("...and meanders by this, m")] public float creekMeanderM = 30f;
+        [Tooltip("...per radian along it, m")] public float creekMeanderLengthM = 40f;
         [Tooltip("The side valley's half width at its mouth, m")] public float sideValleyHalfM = 60f;
         [Tooltip("...widening this much per m up it")] public float sideValleyGrow = 0.4f;
         [Tooltip("Its floor rises this much per m up it")] public float sideValleyRise = 0.09f;

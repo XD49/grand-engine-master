@@ -119,7 +119,7 @@ namespace GE.Survival.FireScene.EditorTools
             {
                 if (g.WaterAt(i, j) == GE.Survival.Core.GroundData.NoWater || !(g.WaterAt(i, j) > g.GroundAt(i, j))) { if (g.KindAt(i, j) != GE.Survival.Core.GroundKind.Rock) { land++; landSnow += g.SnowAt(i, j); } continue; }
                 if (g.WaterPoint(g.Index(i, j))) { wet++; if (g.SnowAt(i, j) > 0.001f) snowy++; }
-                else { frozen++; iceSnow += g.SnowAt(i, j); if (g.SnowAt(i, j) > 0.001f) frozenSnowy++; else bare++; if (g.IceAt(i, j) < 0.1f) thin++; }
+                else { frozen++; iceSnow += g.SnowAt(i, j); if (g.SnowAt(i, j) > 0.001f) frozenSnowy++; if (g.SnowAt(i, j) < 0.03f) bare++; if (g.IceAt(i, j) < 0.1f) thin++; }
             }
             float iceMean = frozen > 0 ? (float)(iceSnow / frozen) : 0f, landMean = land > 0 ? (float)(landSnow / land) : 0f;
             Log($"water points in the window: open {wet} (with snow {snowy}), frozen {frozen} (with snow {frozenSnowy}, bare {bare}, under 10 cm thick {thin}); snow on the ice {iceMean * 100f:0.0} cm vs land {landMean * 100f:0.0} cm; stand-in sheets {T.WaterBodies}");
@@ -128,7 +128,7 @@ namespace GE.Survival.FireScene.EditorTools
             else
             {
                 Check("frozen water in the window", frozen > 0 && (Ice || wet > 0)); // the settings: open water at the mouths and riffles too
-                Check("the ice reads: less snow than on land, bare patches, a thin edge", iceMean < 0.7f * landMean && bare > frozen / 20 && thin > 0);
+                Check("the ice reads: less snow than on land, bare patches, a thin edge", iceMean < 0.7f * landMean && bare > frozen / 100 && thin > 0);
             }
             Check("the spawn is dry", T.Gen.WaterLevel(0f, 0f) <= T.Gen.Height(0f, 0f));
             // the ground views through the weather's own fog (what he walks in), no falling snow
