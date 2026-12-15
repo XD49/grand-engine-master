@@ -56,11 +56,11 @@ Heat formula (unchanged from v15g; h = heat 0..1):
 
 ## Files
 - `stoker_G_v16b.fbx`: the game file.
-- `../stoker_G_v16_skin.blend`: the skinned mesh + armature (the FBX source).
-- `../stoker_G_v16tex_rig.blend`: the textured object rig (38 parts) before merging.
-- `../stoker_G_v16_rig.blend`: the untextured slim rig.
-- `../tex_v16/`: the maps.
-- `build16.json`: per-part build report and bevel counts.
-- `decals16w.json`: the painted nuts and pins.
-- `exp16.json`: export report and skin check.
+- `../stoker_G_v16b_skin.blend`: the skinned mesh + armature (the FBX source).
+- `../stoker_G_v16btex_rig.blend`: the textured object rig (38 parts) before merging.
+- `../stoker_G_v16b_rig.blend`: the untextured slim rig.
+- `../tex_v16b/`: the maps.
+- `build16b.json`: per-part build report and bevel counts.
+- `decals16bw.json`: the painted nuts and pins.
+- `exp16b.json`: export report and skin check.
 - Tools in `tools/art/stoker_body_v15/`: body16.py, keys16.py, decals16w.py, export16.py; and `tools/art/stoker_look_v15/grade16.py`.
