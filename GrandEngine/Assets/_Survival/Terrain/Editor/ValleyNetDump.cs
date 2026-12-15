@@ -22,7 +22,9 @@ namespace GE.Survival.Terrain.EditorTools
                 int lakes = 0; foreach (var w in v.Water) if (w > 0f) lakes++;
                 Debug.Log($"VNET seed {seed}: {v.N} cells of {v.Cell:F2} m, build {v.BuildMs:F0} ms (erosion {v.ErodeMs:F0} ms), tries {v.Tries}, drains {dr} (bad {bad}), " +
                           $"junctions {v.Junctions.Count} (major {major}), lake cells {lakes}, start {(v.HasStart ? $"{v.StartX:F0},{v.StartZ:F0}" : "NONE")}");
-                Write(v, Path.Combine(dir, $"net_s{seed}.bin"));
+                Write(v, Path.Combine(dir, $"net_s{seed}.bin"), v.StartX, v.StartZ);
+                // the same land with river cutting only (no glacier rule), cut round the same start: which part does what
+                Write(new ValleyNet(v.UsedSeed, new ValleyNetSettings { glacier = false }), Path.Combine(dir, $"net_s{seed}_rivers_only.bin"), v.StartX, v.StartZ);
             }
         }
 
@@ -32,18 +34,18 @@ namespace GE.Survival.Terrain.EditorTools
             EditorApplication.Exit(0);
         }
 
-        static void Write(ValleyNet v, string path)
+        static void Write(ValleyNet v, string path, float sx, float sz)
         {
             using (var w = new BinaryWriter(File.Create(path)))
             {
                 w.Write(v.N); w.Write(v.Cell); foreach (var h in v.H) w.Write(h); foreach (var h in v.Water) w.Write(h); foreach (var h in v.Area) w.Write(h);
-                w.Write(v.HasStart ? 1 : 0); w.Write(v.StartX); w.Write(v.StartZ);
+                w.Write(1); w.Write(sx); w.Write(sz);
                 w.Write(v.Junctions.Count); foreach (var j in v.Junctions) { w.Write(j.X); w.Write(j.Z); w.Write(j.Arms); w.Write(j.Area); w.Write(j.Major ? 1 : 0); }
                 w.Write(v.Rivers.Count);
                 foreach (var r in v.Rivers) { w.Write(r.X.Count); for (int k = 0; k < r.X.Count; k++) { w.Write(r.X[k]); w.Write(r.Z[k]); w.Write(r.Area[k]); } }
                 const int m = 1000; w.Write(m);
-                for (int z = 0; z < m; z++) for (int x = 0; x < m; x++) w.Write(v.HeightAt(v.StartX - 500 + x + 0.5f, v.StartZ - 500 + z + 0.5f));
-                for (int z = 0; z < m; z++) for (int x = 0; x < m; x++) w.Write(v.WaterAt(v.StartX - 500 + x + 0.5f, v.StartZ - 500 + z + 0.5f));
+                for (int z = 0; z < m; z++) for (int x = 0; x < m; x++) w.Write(v.HeightAt(sx - 500 + x + 0.5f, sz - 500 + z + 0.5f));
+                for (int z = 0; z < m; z++) for (int x = 0; x < m; x++) w.Write(v.WaterAt(sx - 500 + x + 0.5f, sz - 500 + z + 0.5f));
             }
         }
     }

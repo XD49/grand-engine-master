@@ -24,6 +24,10 @@ namespace GE.Survival.Terrain
         public float rimM = 700f;             // ...within this of the edge, m
         public float slopeAt1km2 = 0.05f;     // river slope where 1 km2 drains (sets K: K = uplift / (slope * 1000))
         public float maxSlope = 0.75f;        // hillside slope limit (about 37 deg)
+        public float rockVar = 0.45f;         // rock hardness +- share (K varies: valleys bend round hard rock, bars where they cross)
+        public float rockSizeM = 600f;        // its size, m
+        public float routeJitter = 0.45f;     // random weight on each cell's 8 directions (breaks the grid's straight lines)
+        public int softenPasses = 3;          // 1-2-1 blur passes at the end (the 10 m facets)
         public float startNoiseM = 6f;        // starting roughness, m
         public float startTilt = 0.003f;      // starting tilt toward the outlet
         // glacier rule
@@ -33,8 +37,20 @@ namespace GE.Survival.Terrain
         public float wallK = 1.1f;            // the U wall: rises wallK * (d - flat)^2 / halfwidth
         public float deepenK = 1.2f;          // floor sinks deepenK * (area^0.25 - min^0.25) m below the river (side valleys hang)
         public float floorTilt = 0.02f;       // the floor rises this much per m away from its middle (water gathers in one river)
-        public float basinM = 9f;             // basins along the floor up to this deep (they fill as lakes)
-        public float basinSizeM = 500f;       // their size along the floor, m
+        public bool glacier = true;           // off: river cutting only (stage A comparison maps)
+        public float junctionBasinM = 4f;     // a hollow this deep below a major junction, m
+        public float moraineM = 6f;           // the moraine dam below a major junction, m (the lake's sill)
+        public float moraineThickM = 45f;     // its half thickness along the valley, m
+        public float junctionBasinLen = 3f;   // ...this long down the floor, times the floor half width
+        public float joinMarginM = 4f;        // a side arm stops where a bigger trough's floor is within this of its own floor, m
+        public float widthVar = 0.3f;         // floor width +- share along an arm
+        public float sideVar = 0.25f;         // each side's own +- share
+        public float widthSizeM = 450f;       // their size along the arm, m
+        public float wallVar = 0.45f;         // wall steepness +- share
+        public float wallSizeM = 350f;        // its stretches, m
+        public float headTaperM = 500f;       // a valley head narrows over this, m
+        public float basinM = 4f;             // basins along the floor up to this deep (they fill as lakes)
+        public float basinSizeM = 900f;       // their size along the floor, m
         public float basinShare = 0.35f;      // share of the floor that has a basin
         // outputs
         public float riverMinArea = 2.5e5f;   // a river line where this drains (m2)
@@ -67,7 +83,7 @@ namespace GE.Survival.Terrain
         public float StartX, StartZ; public bool HasStart;
         public double BuildMs, ErodeMs;
 
-        float[] hf; int[] order; float[] upl;
+        float[] hf; int[] order; float[] upl; float[] kf, jit;
         static readonly int[] DX = { 1, -1, 0, 0, 1, 1, -1, -1 }, DZ = { 0, 0, 1, -1, 1, -1, 1, -1 };
         static readonly float[] DL = { 1f, 1f, 1f, 1f, 1.41421356f, 1.41421356f, 1.41421356f, 1.41421356f };
 
@@ -79,7 +95,7 @@ namespace GE.Survival.Terrain
             {
                 UsedSeed = Tries == 1 ? seed : seed * 7919 + Tries * 104729;
                 Build(UsedSeed);
-                if (FindStart()) break;
+                if (!S.glacier || FindStart()) break; // river cutting only (for comparison): no start search
             }
             BuildMs = sw.Elapsed.TotalMilliseconds;
         }
@@ -97,7 +113,8 @@ namespace GE.Survival.Terrain
             int side = (int)(Rnd(seed, 1) * 4f) & 3; int along = (int)(N * (0.25f + 0.5f * Rnd(seed, 2)));
             int ox = side == 0 ? 0 : side == 1 ? N - 1 : along, oz = side == 2 ? 0 : side == 3 ? N - 1 : along;
             if (side < 2) oz = along;
-            Outlet = oz * N + ox;
+            Outlet = oz * N + ox; kf = new float[n2]; jit = new float[n2 * 8];
+            for (int i = 0; i < n2; i++) for (int d = 0; d < 8; d++) jit[i * 8 + d] = 1f + S.routeJitter * (2f * Noise.Hash01(seed, i, d, 77) - 1f);
             float oxm = X(Outlet), ozm = Z(Outlet);
             for (int i = 0; i < n2; i++)
             {
@@ -108,6 +125,7 @@ namespace GE.Survival.Terrain
                 rim *= Smooth(300f, 900f, dOut); // the outlet's gap in the rim
                 upl[i] = S.uplift * (1f + S.upliftNoise * Noise.Fbm(seed + 11, x, z, 1f / S.upliftNoiseM, 3) * 2.5f + S.rimUplift * rim);
                 if (upl[i] < 0.1f * S.uplift) upl[i] = 0.1f * S.uplift;
+                kf[i] = Clamp(1f + S.rockVar * 2.5f * Noise.Fbm(seed + 41, x, z, 1f / S.rockSizeM, 3), 0.3f, 2f); // rock: soft cuts fast, hard holds (bends, bars)
                 H[i] = S.startTilt * dOut + S.startNoiseM * (Noise.Fbm(seed + 13, x, z, 1f / 120f, 4) + 1f);
             }
             H[Outlet] = 0f;
@@ -121,7 +139,7 @@ namespace GE.Survival.Terrain
                 {
                     int i = order[k]; if (i == Outlet) { H[i] = 0f; continue; }
                     int r = Recv[i]; float L = Dist(i, r);
-                    float F = K * S.stepTime * (float)Math.Sqrt(Area[i]) / L;
+                    float F = K * kf[i] * S.stepTime * (float)Math.Sqrt(Area[i]) / L;
                     H[i] = (hf[i] + upl[i] * S.stepTime + F * H[r]) / (1f + F);
                 }
                 SlopeLimit();
@@ -129,7 +147,8 @@ namespace GE.Survival.Terrain
             ErodeMs = ew.Elapsed.TotalMilliseconds;
             Route();
             Graph(); Smooth(Rivers);
-            Glacier(seed);
+            if (S.glacier) Glacier(seed);
+            Soften(S.softenPasses);
             Route();
             Junctions.Clear(); Rivers.Clear();
             for (int i = 0; i < n2; i++) { float d = hf[i] - H[i]; Water[i] = d >= S.lakeMinDepth ? d : 0f; }
@@ -162,7 +181,8 @@ namespace GE.Survival.Terrain
                 for (int d = 0; d < 8; d++)
                 {
                     int nx = x + DX[d], nz = z + DZ[d]; if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
-                    int j = nz * N + nx; float s = (hf[i] - hf[j]) / DL[d];
+                    // each cell and direction a fixed random weight: the water does not follow the grid's 8 directions for long
+                    int j = nz * N + nx; float s = (hf[i] - hf[j]) / DL[d] * jit[i * 8 + d];
                     if (s > bs) { bs = s; best = j; }
                 }
                 Recv[i] = best;
@@ -190,6 +210,8 @@ namespace GE.Survival.Terrain
 
         int Cl(int v) => v < 0 ? 0 : v >= N ? N - 1 : v;
         // the D8 lines step at 45 deg: Chaikin corner cutting (ends kept, so junctions stay joined), then a short running mean
+        const float SmoothM = 40f; // the running mean reaches this far each way, m
+        static float StepOf(RiverLine l) { int c = l.X.Count; if (c < 2) return 1f; float s = 0f; for (int k = 1; k < c; k++) { float dx = l.X[k] - l.X[k - 1], dz = l.Z[k] - l.Z[k - 1]; s += (float)Math.Sqrt(dx * dx + dz * dz); } return s / (c - 1); }
         static void Smooth(List<RiverLine> lines)
         {
             foreach (var l in lines)
@@ -208,10 +230,10 @@ namespace GE.Survival.Terrain
                     nx.Add(l.X[c - 1]); nz.Add(l.Z[c - 1]); na.Add(l.Area[c - 1]); nh.Add(l.H[c - 1]);
                     l.X = nx; l.Z = nz; l.Area = na; l.H = nh;
                 }
-                int m = l.X.Count; if (m < 9) continue; var sx = new float[m]; var sz = new float[m];
+                int m = l.X.Count; if (m < 9) continue; var sx = new float[m]; var sz = new float[m]; int win = Math.Max(6, (int)(SmoothM / Math.Max(0.5f, StepOf(l))));
                 for (int k = 0; k < m; k++)
                 {
-                    int lo = k - 6 < 0 ? 0 : k - 6, hi = k + 6 >= m ? m - 1 : k + 6, h = Math.Min(k - lo, hi - k); float ax = 0f, az = 0f;
+                    int lo = k - win < 0 ? 0 : k - win, hi = k + win >= m ? m - 1 : k + win, h = Math.Min(k - lo, hi - k); float ax = 0f, az = 0f;
                     for (int q = k - h; q <= k + h; q++) { ax += l.X[q]; az += l.Z[q]; }
                     sx[k] = ax / (2 * h + 1); sz[k] = az / (2 * h + 1);
                 }
@@ -227,15 +249,36 @@ namespace GE.Survival.Terrain
         {
             int n2 = N * N; var g = new float[n2]; for (int i = 0; i < n2; i++) g[i] = float.MaxValue;
             float r0 = Root4(S.glacierMinArea);
-            foreach (var ln in Rivers) for (int p = 0; p < ln.X.Count; p++)
+            // every glaciated line point, biggest area first (ties by place in the list: the same order everywhere), so a side arm that
+            // reaches a bigger trough's floor stops there (its river crosses the floor and joins; no twin rivers in one floor)
+            var pts = new List<long>(); 
+            for (int li = 0; li < Rivers.Count; li++) for (int p = 0; p < Rivers[li].X.Count; p++) if (Rivers[li].Area[p] >= S.glacierMinArea) pts.Add(((long)li << 20) | (long)p);
+            pts.Sort((ka, kb) => { float aa = Rivers[(int)(ka >> 20)].Area[(int)(ka & 0xFFFFF)], ab = Rivers[(int)(kb >> 20)].Area[(int)(kb & 0xFFFFF)]; return aa > ab ? -1 : aa < ab ? 1 : ka.CompareTo(kb); });
+            var along = new List<float[]>(); foreach (var ln in Rivers) { var s = new float[ln.X.Count]; for (int p = 1; p < s.Length; p++) { float ddx = ln.X[p] - ln.X[p - 1], ddz = ln.Z[p] - ln.Z[p - 1]; s[p] = s[p - 1] + (float)Math.Sqrt(ddx * ddx + ddz * ddz); } along.Add(s); }
+            foreach (var key in pts)
             {
-                float a = ln.Area[p]; if (a < S.glacierMinArea) continue;
+                var ln = Rivers[(int)(key >> 20)]; int p = (int)(key & 0xFFFFF); float sAl = along[(int)(key >> 20)][p];
+                float a = ln.Area[p];
                 float x = ln.X[p], z = ln.Z[p]; int i = Cl((int)(z / Cell)) * N + Cl((int)(x / Cell));
-                float ra = Root4(a), W = S.floorK * ra, flat = S.flatShare * W, hr = ln.H[p];
+                int p0 = p > 0 ? p - 1 : p, p1 = p < ln.X.Count - 1 ? p + 1 : p; float tx = ln.X[p1] - ln.X[p0], tz = ln.Z[p1] - ln.Z[p0], tl = (float)Math.Sqrt(tx * tx + tz * tz);
+                if (tl > 1e-4f) { tx /= tl; tz /= tl; } else { tx = 1f; tz = 0f; }
+                // the width wanders along the arm, each side its own; the wall steepness in stretches; a valley head narrows
+                float ra = Root4(a), W = S.floorK * ra * Clamp(1f + S.widthVar * 2.5f * Noise.Fbm(seed + 51, x, z, 1f / S.widthSizeM, 2), 0.5f, 1.6f);
+                if (ln.From < 0) W *= 0.35f + 0.65f * Smooth(0f, S.headTaperM, sAl);
+                float Wl = W * Clamp(1f + S.sideVar * 2.5f * Noise.Fbm(seed + 53, x, z, 1f / S.widthSizeM, 2), 0.6f, 1.5f);
+                float Wr = W * Clamp(1f + S.sideVar * 2.5f * Noise.Fbm(seed + 57, x, z, 1f / S.widthSizeM, 2), 0.6f, 1.5f);
+                float wk = S.wallK * Clamp(1f + S.wallVar * 2.5f * Noise.Fbm(seed + 59, x, z, 1f / S.wallSizeM, 2), 0.4f, 1.8f), hr = ln.H[p];
                 float bn = (Noise.Fbm(seed + 31, x, z, 1f / S.basinSizeM, 2) * 1.5f + 0.5f - (1f - S.basinShare)) / S.basinShare;
                 float basin = bn > 0f ? S.basinM * (bn > 1f ? 1f : bn) : 0f;
+                // below a major junction the ice of two valleys dug a long hollow down the floor: a lake along the valley, so the start finds a pond
+                if (ln.From >= 0 && ln.From < Junctions.Count && Junctions[ln.From].Major)
+                {
+                    float t = sAl / Math.Max(1f, S.junctionBasinLen * S.floorK * Root4(Junctions[ln.From].Area));
+                    if (t < 1f) { float jb = S.junctionBasinM * 4f * t * (1f - t) * (0.6f + 0.8f * Rnd(seed, 600 + ln.From)); if (jb > basin) basin = jb; }
+                }
                 float floor = hr - S.deepenK * (ra - r0) - basin;
-                float reach = W * 1.6f; int rc = (int)(reach / Cell) + 1, cx = i % N, cz = i / N;
+                if (g[i] <= floor + S.joinMarginM) continue; // inside (or just above) a bigger trough's floor already: this arm ends here
+                float Wm = Wl > Wr ? Wl : Wr, reach = Wm * 1.6f; int rc = (int)(reach / Cell) + 1, cx = i % N, cz = i / N;
                 for (int dz = -rc; dz <= rc; dz++)
                 {
                     int zz = cz + dz; if (zz < 0 || zz >= N) continue;
@@ -243,13 +286,45 @@ namespace GE.Survival.Terrain
                     {
                         int xx = cx + dx; if (xx < 0 || xx >= N) continue;
                         float ex = (xx + 0.5f) * Cell - x, ez = (zz + 0.5f) * Cell - z; float d = (float)Math.Sqrt(ex * ex + ez * ez); if (d > reach) continue;
-                        float w = d - flat; float v = floor + S.floorTilt * d + (w > 0f ? S.wallK * w * w / W : 0f);
+                        float Ws = ex * tz - ez * tx > 0f ? Wl : Wr; if (d > Ws * 1.6f) continue; float w = d - S.flatShare * Ws;
+                        float v = floor + S.floorTilt * d + (w > 0f ? wk * w * w / Ws : 0f);
                         int j = zz * N + xx; if (v < g[j]) g[j] = v;
                     }
                 }
             }
             for (int i = 0; i < n2; i++) if (g[i] < H[i]) H[i] = g[i];
+            // a moraine across the floor at the end of each hollow below a major junction: the water backs up behind it along the valley
+            for (int li = 0; li < Rivers.Count; li++)
+            {
+                var ln = Rivers[li]; if (ln.From < 0 || ln.From >= Junctions.Count || !Junctions[ln.From].Major) continue;
+                float Wj = S.floorK * Root4(Junctions[ln.From].Area), L = S.junctionBasinLen * Wj; var s = along[li]; int p = 0;
+                while (p < s.Length - 1 && s[p] < L) p++; if (s[p] < L * 0.9f) continue;
+                int p0 = p > 0 ? p - 1 : p, p1 = p < s.Length - 1 ? p + 1 : p; float tx = ln.X[p1] - ln.X[p0], tz = ln.Z[p1] - ln.Z[p0], tl = (float)Math.Sqrt(tx * tx + tz * tz);
+                if (tl < 1e-4f) continue; tx /= tl; tz /= tl; float cx0 = ln.X[p], cz0 = ln.Z[p], half = S.moraineThickM, span = Wj * 1.3f;
+                float hgt = S.moraineM * (0.7f + 0.6f * Rnd(seed, 700 + li));
+                int rc = (int)(Math.Max(half, span) / Cell) + 2, ci = (int)(cx0 / Cell), cj = (int)(cz0 / Cell);
+                for (int dz = -rc; dz <= rc; dz++) for (int dx = -rc; dx <= rc; dx++)
+                {
+                    int xx = ci + dx, zz = cj + dz; if (xx < 0 || zz < 0 || xx >= N || zz >= N) continue;
+                    float ex = (xx + 0.5f) * Cell - cx0, ez = (zz + 0.5f) * Cell - cz0, al = ex * tx + ez * tz, cr = ex * tz - ez * tx;
+                    float qa = al / half, qc = cr / span; if (qa * qa >= 1f || qc * qc >= 1f) continue;
+                    float bump = hgt * (1f - qa * qa) * (1f - qc * qc * qc * qc); int j = zz * N + xx; H[j] += bump;
+                }
+            }
             H[Outlet] = Math.Min(H[Outlet], 0f);
+        }
+
+        static float Clamp(float v, float a, float b) => v < a ? a : v > b ? b : v;
+        // the 10 m facets of the slope limit: a few passes of a 1-2-1 blur (the outlet kept)
+        void Soften(int passes)
+        {
+            var t = new float[N * N];
+            for (int ps = 0; ps < passes; ps++)
+            {
+                for (int z = 0; z < N; z++) for (int x = 0; x < N; x++) { int i = z * N + x; float l = H[z * N + (x > 0 ? x - 1 : x)], r = H[z * N + (x < N - 1 ? x + 1 : x)]; t[i] = 0.25f * l + 0.5f * H[i] + 0.25f * r; }
+                for (int z = 0; z < N; z++) for (int x = 0; x < N; x++) { int i = z * N + x; float d = t[(z > 0 ? z - 1 : z) * N + x], u = t[(z < N - 1 ? z + 1 : z) * N + x]; H[i] = 0.25f * d + 0.5f * t[i] + 0.25f * u; }
+                H[Outlet] = Math.Min(H[Outlet], 0f);
+            }
         }
 
         // ---- the river graph: cells draining riverMinArea; nodes = sources, junctions (two or more river donors), the outlet ----

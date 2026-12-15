@@ -42,7 +42,9 @@ def draw(ax, h, wat, ext, dx, step, lw_scale, xlim, ylim, label, bar):
     if len(lv5): ax.contour(h, levels=lv5, colors="#3a434c", linewidths=0.7, alpha=0.6, origin="lower", extent=ext)
     for p in R:
         w = np.sqrt(np.sqrt(p[:, 2])) / 70.0 * lw_scale
+        gi = np.clip((p[:, 0] / cell).astype(int), 0, N - 1); gj = np.clip((p[:, 1] / cell).astype(int), 0, N - 1); inl = Wt[gj, gi] > 0.05
         for k in range(len(p) - 1):
+            if inl[k] and inl[k + 1]: continue  # under a lake
             ax.plot(p[k:k + 2, 0], p[k:k + 2, 1], color="#5f86a8", lw=max(0.4, float(w[k])), solid_capstyle="round")
     for (x, z, arms, a, major) in J:
         if major and arms >= 3:
