@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stoker body v15d - hands centred</title><style>
+body{margin:0;background:#151619;color:#e6e6e6;font:18px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px 12px 60px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:21px;margin:36px 0 10px;border-top:1px solid #333;padding-top:18px}
+figure{margin:0 0 22px}img{width:100%;height:auto;display:block;border-radius:6px;background:#222}
+figcaption{margin-top:6px;color:#bbb;font-size:16px}.muted{color:#999;font-size:15px}
+ul{padding-left:22px}li{margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:4px 0 18px}td,th{border-bottom:1px solid #333;padding:6px 4px;text-align:left}
+.bad{color:#e8a07a}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+</style></head><body><main>
+<h1>The Stoker: hands centred on the wrist (v15d)</h1><p class="muted">MOB-MESH-1c · 15 Dec · v15 shape as approved; only the two hands changed · left = v15, right = v15d · no texture yet</p>
+<h2>Cons first</h2><ul>
+<li class="bad">9,752 tris: 24 more than v15 (9,728), about 50 over the 9.7k mark.</li>
+<li class="bad">The finger and thumb pivots are bones, so they did not move: the two fingers now sit about 10 mm toward the thumb side of the palm centre.</li>
+<li class="bad">The thumb pivot is outside the centred palm, so a small plain block under it carries the thumb (new piece, visible from the thumb side).</li>
+<li>The palm block is the same size as v15 and keeps its 3 mm chamfer.</li></ul>
+<h2>Wrists straight on</h2>
+<figure><img src="stoker_body_v15d/w_wrist_L_front.jpg" loading="lazy"><figcaption>left wrist, front: the palm is now centred under the collar and disc</figcaption></figure>
+<figure><img src="stoker_body_v15d/w_wrist_L_side.jpg" loading="lazy"><figcaption>left wrist, side</figcaption></figure>
+<figure><img src="stoker_body_v15d/w_wrist_R_front.jpg" loading="lazy"><figcaption>right wrist, front</figcaption></figure>
+<figure><img src="stoker_body_v15d/w_wrist_R_side.jpg" loading="lazy"><figcaption>right wrist, side</figcaption></figure>
+<h2>The view you circled</h2>
+<figure><img src="stoker_body_v15d/c2_wrist_L.jpg" loading="lazy"><figcaption>left wrist (circle 2): v15 hung the palm off one corner of the disc; now the disc sits in the middle of the palm top</figcaption></figure>
+<figure><img src="stoker_body_v15d/c3_wrist_R.jpg" loading="lazy"><figcaption>right wrist (circle 3)</figcaption></figure>
+<h2>Fingers</h2>
+<figure><img src="stoker_body_v15d/j_fingers_L.jpg" loading="lazy"><figcaption>left fingers and thumb mount</figcaption></figure>
+<figure><img src="stoker_body_v15d/j_fingers_R.jpg" loading="lazy"><figcaption>right fingers and thumb mount</figcaption></figure>
+<h2>Whole body</h2>
+<figure><img src="stoker_body_v15d/full_front.jpg" loading="lazy"><figcaption>front</figcaption></figure>
+<h2>Joints in six poses (worst case, mm)</h2><table><tr><th>joint</th><th>pushed in</th><th>gap</th></tr>
+<tr><td>basket / chest</td><td>0.5</td><td>0.5</td></tr>
+<tr><td>chest / torso</td><td>0.0</td><td>5.5</td></tr>
+<tr><td>finger_a1_L / hand_L</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>finger_a1_R / hand_R</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>finger_a2_L / finger_a1_L</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>finger_a2_R / finger_a1_R</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>finger_b1_L / hand_L</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>finger_b1_R / hand_R</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>finger_b2_L / finger_b1_L</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>finger_b2_R / finger_b1_R</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>hand_L / forearm_L</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>hand_R / forearm_R</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>heel_spring_L / foot_L</td><td>0.6</td><td>2.1</td></tr>
+<tr><td>heel_spring_R / foot_R</td><td>0.8</td><td>2.2</td></tr>
+<tr><td>thumb1_L / hand_L</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>thumb1_R / hand_R</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>thumb2_L / thumb1_L</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>thumb2_R / thumb1_R</td><td>0.0</td><td>0.0</td></tr>
+</table><p class="muted">Every joint not listed is 0.0 / 0.0. Clashes between parts not joined: 0.</p>
+<h2>Triangles</h2><table><tr><th>part</th><th>v15</th><th>v15d</th></tr><tr><td>hand_L</td><td>320</td><td>328</td></tr><tr><td>hand_R</td><td>312</td><td>328</td></tr><tr><th>total</th><th>9,728</th><th>9,752</th></tr></table>
+<p class="muted">Rig: ArtSource/Characters/Stoker/G/stoker_G_v15d_rig.blend · v15 and v15c (parked) kept as they were.</p></main></body></html>

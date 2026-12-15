@@ -1,0 +1,377 @@
+{
+ "parts": {
+  "torso": {
+   "tris": 1072,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 83,
+   "slivers": 1
+  },
+  "chest": {
+   "tris": 1400,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 139,
+   "slivers": 14
+  },
+  "grille_door": {
+   "tris": 1522,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 134,
+   "slivers": 4
+  },
+  "head": {
+   "tris": 200,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 30,
+   "slivers": 0
+  },
+  "upper_arm_L": {
+   "tris": 316,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 22,
+   "slivers": 1
+  },
+  "forearm_L": {
+   "tris": 282,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 23,
+   "slivers": 1
+  },
+  "hand_L": {
+   "tris": 328,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 25,
+   "slivers": 0
+  },
+  "finger_a1_L": {
+   "tris": 72,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 6,
+   "slivers": 0
+  },
+  "finger_a2_L": {
+   "tris": 24,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 2,
+   "slivers": 0
+  },
+  "finger_b1_L": {
+   "tris": 72,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 6,
+   "slivers": 0
+  },
+  "finger_b2_L": {
+   "tris": 24,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 2,
+   "slivers": 0
+  },
+  "thumb1_L": {
+   "tris": 72,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 6,
+   "slivers": 0
+  },
+  "thumb2_L": {
+   "tris": 24,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 2,
+   "slivers": 0
+  },
+  "upper_arm_R": {
+   "tris": 318,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 24,
+   "slivers": 0
+  },
+  "forearm_R": {
+   "tris": 278,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 22,
+   "slivers": 1
+  },
+  "hand_R": {
+   "tris": 328,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 25,
+   "slivers": 0
+  },
+  "finger_a1_R": {
+   "tris": 68,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 5,
+   "slivers": 0
+  },
+  "finger_a2_R": {
+   "tris": 24,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 2,
+   "slivers": 0
+  },
+  "finger_b1_R": {
+   "tris": 68,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 5,
+   "slivers": 0
+  },
+  "finger_b2_R": {
+   "tris": 24,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 2,
+   "slivers": 0
+  },
+  "thumb1_R": {
+   "tris": 68,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 6,
+   "slivers": 0
+  },
+  "thumb2_R": {
+   "tris": 24,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 2,
+   "slivers": 0
+  },
+  "hip_L": {
+   "tris": 236,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 20,
+   "slivers": 0
+  },
+  "thigh_L": {
+   "tris": 300,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 26,
+   "slivers": 2
+  },
+  "shin_L": {
+   "tris": 240,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 23,
+   "slivers": 0
+  },
+  "ankle_L": {
+   "tris": 140,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 10,
+   "slivers": 2
+  },
+  "foot_L": {
+   "tris": 156,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 14,
+   "slivers": 0
+  },
+  "hip_R": {
+   "tris": 236,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 20,
+   "slivers": 0
+  },
+  "thigh_R": {
+   "tris": 300,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 26,
+   "slivers": 2
+  },
+  "shin_R": {
+   "tris": 240,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 23,
+   "slivers": 0
+  },
+  "ankle_R": {
+   "tris": 140,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 10,
+   "slivers": 2
+  },
+  "foot_R": {
+   "tris": 156,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 14,
+   "slivers": 0
+  },
+  "basket": {
+   "tris": 576,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 31,
+   "slivers": 0
+  },
+  "heel_spring_L": {
+   "tris": 148,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 0,
+   "slivers": 0
+  },
+  "heel_spring_R": {
+   "tris": 148,
+   "shells": 1,
+   "nonmanifold_edges": 0,
+   "ngons": 0,
+   "slivers": 0
+  }
+ },
+ "notes": {
+  "torso": [
+   "rebuilt: hip housings with a flat bottom on the hip swivel plane, caps + nuts, beam, gearbox (2-step bevel), cup; cup + gearbox carry a spherical seat for the waist ball",
+   "removed: 4 side plates pushed into the housings, the hidden disc inside the cup, the floating back plate (now welded on the beam)"
+  ],
+  "chest": [
+   "back wall ribs now touch the wall (were floating 1 mm off it)",
+   "waist ball rebuilt as a clean 12x6 sphere welded into the chest base; its lower half sits in the torso's seat with clearance",
+   "grille hinge: chest middle knuckle runs between the two door knuckles, end brackets above and below hold the pin; the two blocks that sat inside the door knuckles are gone",
+   "shoulders: the square boss each arm drum was pushed 19 mm into is removed; the drum's inner face now turns on the side plate (face on face)"
+  ],
+  "grille_door": [
+   "rebuilt on the v12b design: one ring of abutting blocks (36 stations: rim, 12 proud dividers, 24 recessed glow spans) (no blocks pushed through a ring), 8 spokes as one bent bar each, mid ring, boss, 2 knuckles + leaves, latch kept",
+   "the rim is notched round the chest's middle hinge knuckle so the door turns on it"
+  ],
+  "head": [
+   "helmet back corners rounded to 67 mm from the neck axis: they went 12 mm into the stack",
+   "neck: the two stacked discs removed; the helmet's flat bottom now sits on the collar top (swivel face on face), trimmed 1.3 mm so it no longer sinks into the collar"
+  ],
+  "upper_arm_L": [
+   "rebuilt: shoulder drum (inner face on the chest side plate), clean 8-sided upper-arm tube, elbow fork = yoke + two round-ended cheeks + hex pin heads both sides",
+   "removed: the side disc stuck on the outer cheek, the square cheeks, the through pin, the loose bracket under the drum, the old lumpy tube (41 uneven verts)"
+  ],
+  "forearm_L": [
+   "rebuilt: elbow drum between the fork cheeks (flat faces touching), clean tube narrowed at the elbow so it swings between the cheeks, wrist collar square to the swivel axis",
+   "removed: the ball and washer stack at the wrist, the old tapered tube end that ran into them"
+  ],
+  "hand_L": [
+   "rebuilt: swivel disc under the wrist collar (same radius, so the seam reads as a turning joint), clean palm block, a lug + pin head for each finger and the thumb",
+   "v15d: palm block centred on the wrist axis (it hung 15 mm to the thumb side and 6 mm back); a short mount under the thumb pivot carries the thumb",
+   "removed: the washer that sat inside the forearm, the ball, the second box pushed through the palm, the loose knuckle pins"
+  ],
+  "finger_a1_L": [
+   "rebuilt: one link plate, tab beside the hand lug at the knuckle and beside the tip at the second joint (lap hinge), pin head"
+  ],
+  "finger_a2_L": [
+   "rebuilt: tip plate with its tab beside the link (lap hinge)"
+  ],
+  "finger_b1_L": [
+   "rebuilt: one link plate, tab beside the hand lug at the knuckle and beside the tip at the second joint (lap hinge), pin head"
+  ],
+  "finger_b2_L": [
+   "rebuilt: tip plate with its tab beside the link (lap hinge)"
+  ],
+  "thumb1_L": [
+   "rebuilt: one link plate, tab beside the hand lug at the knuckle and beside the tip at the second joint (lap hinge), pin head"
+  ],
+  "thumb2_L": [
+   "rebuilt: tip plate with its tab beside the link (lap hinge)"
+  ],
+  "upper_arm_R": [
+   "rebuilt: shoulder drum (inner face on the chest side plate), clean 8-sided upper-arm tube, elbow fork = yoke + two round-ended cheeks + hex pin heads both sides",
+   "removed: the side disc stuck on the outer cheek, the square cheeks, the through pin, the loose bracket under the drum, the old lumpy tube (41 uneven verts)"
+  ],
+  "forearm_R": [
+   "rebuilt: elbow drum between the fork cheeks (flat faces touching), clean tube narrowed at the elbow so it swings between the cheeks, wrist collar square to the swivel axis",
+   "removed: the ball and washer stack at the wrist, the old tapered tube end that ran into them"
+  ],
+  "hand_R": [
+   "rebuilt: swivel disc under the wrist collar (same radius, so the seam reads as a turning joint), clean palm block, a lug + pin head for each finger and the thumb",
+   "v15d: palm block centred on the wrist axis (it hung 15 mm to the thumb side and 6 mm back); a short mount under the thumb pivot carries the thumb",
+   "removed: the washer that sat inside the forearm, the ball, the second box pushed through the palm, the loose knuckle pins"
+  ],
+  "finger_a1_R": [
+   "rebuilt: one link plate, tab beside the hand lug at the knuckle and beside the tip at the second joint (lap hinge), pin head"
+  ],
+  "finger_a2_R": [
+   "rebuilt: tip plate with its tab beside the link (lap hinge)"
+  ],
+  "finger_b1_R": [
+   "rebuilt: one link plate, tab beside the hand lug at the knuckle and beside the tip at the second joint (lap hinge), pin head"
+  ],
+  "finger_b2_R": [
+   "rebuilt: tip plate with its tab beside the link (lap hinge)"
+  ],
+  "thumb1_R": [
+   "rebuilt: one link plate, tab beside the hand lug at the knuckle and beside the tip at the second joint (lap hinge), pin head"
+  ],
+  "thumb2_R": [
+   "rebuilt: tip plate with its tab beside the link (lap hinge)"
+  ],
+  "hip_L": [
+   "rebuilt: swivel disc whose top face is the housing's bottom face (was 5 mm inside it), fork cheeks hung from the disc, pin heads both sides"
+  ],
+  "thigh_L": [
+   "rebuilt: hip drum (fills the hip fork), clean thigh block, knee fork with yoke and pin heads both sides (was one bolt on one side)",
+   "removed: the bracket strip and single boss on the outer cheek, the through pin"
+  ],
+  "shin_L": [
+   "rebuilt: knee drum, clean shin tube, ankle fork cheeks welded to the tube end",
+   "socket (r 8 mm) at the back for the heel spring's end rod"
+  ],
+  "ankle_L": [
+   "rebuilt: one cross block: X knuckle between the shin cheeks, Y knuckle in the foot's fork (was 5 loose pieces and two crossing pins)"
+  ],
+  "foot_L": [
+   "rebuilt: Y fork on the sole for the ankle knuckle; sole and heel block kept; the block that filled the knuckle removed",
+   "socket (r 8 mm) in the heel block for the heel spring's bottom rod"
+  ],
+  "hip_R": [
+   "rebuilt: swivel disc whose top face is the housing's bottom face (was 5 mm inside it), fork cheeks hung from the disc, pin heads both sides"
+  ],
+  "thigh_R": [
+   "rebuilt: hip drum (fills the hip fork), clean thigh block, knee fork with yoke and pin heads both sides (was one bolt on one side)",
+   "removed: the bracket strip and single boss on the outer cheek, the through pin"
+  ],
+  "shin_R": [
+   "rebuilt: knee drum, clean shin tube, ankle fork cheeks welded to the tube end",
+   "socket (r 8 mm) at the back for the heel spring's end rod"
+  ],
+  "ankle_R": [
+   "rebuilt: one cross block: X knuckle between the shin cheeks, Y knuckle in the foot's fork (was 5 loose pieces and two crossing pins)"
+  ],
+  "foot_R": [
+   "rebuilt: Y fork on the sole for the ankle knuckle; sole and heel block kept; the block that filled the knuckle removed",
+   "socket (r 8 mm) in the heel block for the heel spring's bottom rod"
+  ],
+  "basket": [
+   "rebuilt: each of the 3 hoops is one bent bar (was 6 boxes pushed into each other), the 5 rods kept and welded where they cross the hoops"
+  ],
+  "heel_spring_L": [
+   "rebuilt: closed 3-turn coil with a straight end rod to the shin (was an open tube whose coil ran 4 mm into the shin)"
+  ],
+  "heel_spring_R": [
+   "rebuilt: closed 3-turn coil with a straight end rod to the shin (was an open tube whose coil ran 4 mm into the shin)"
+  ]
+ },
+ "total_tris": 9752
+}

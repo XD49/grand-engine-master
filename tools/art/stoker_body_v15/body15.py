@@ -84,15 +84,7 @@ def extent(verts, p0, p1, hint):
     a = [x for x in loc if x.z < L * 0.5]; b = [x for x in loc if x.z >= L * 0.5]
     def hw(s): return (max(abs(x.x) for x in s), max(abs(x.y) for x in s)) if s else (0.02, 0.02)
     return hw(a), hw(b)
-def extent2(verts, p0, p1, hint, cuts=(0.0, 0.5, 1.0)):
-    """per slab along p0->p1: (centre offset u, v), (half width u, v) of the verts, in frame(p1-p0, hint)."""
-    ax = (p1 - p0); L = ax.length; F = frame(ax, hint); Fi = F.inverted(); loc = [Fi @ (v - p0) for v in verts]; out = []
-    for c0, c1 in zip(cuts[:-1], cuts[1:]):
-        s = [x for x in loc if c0 * L <= x.z <= c1 * L] or loc
-        lo = [min(x[i] for x in s) for i in (0, 1)]; hi = [max(x[i] for x in s) for i in (0, 1)]
-        out.append(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (hi[0] - lo[0]) / 2, (hi[1] - lo[1]) / 2))
-    return F, out
-NEW = {}; NOTES = {}; CUTS = {}; POST = {}
+NEW = {}; NOTES = {}; CUTS = {}
 def newpart(o):
     bm = bmesh.new(); NEW[o.name] = bm; return bm
 def note(o, s): NOTES.setdefault(o.name, []).append(s)
@@ -128,8 +120,7 @@ box(bmT, (0, (GB[1] + GB[2]) / 2, (GB[3] + GB[4]) / 2), (2 * GB[0], GB[2] - GB[1
 CUP_TOP = C.z + 0.009
 lathe(bmT, Vector((C.x, C.y, 0)), (0, 0, 1), [(0.0, GB[4] - 0.004), (0.085, GB[4] - 0.004), (0.088, GB[4] - 0.001), (0.088, CUP_TOP - 0.003), (0.085, CUP_TOP), (0.0, CUP_TOP)], 16, STEEL)
 box(bmT, (0, GB[1] - 0.005, 0.134), (0.12, 0.012, 0.044), STEEL, bev=0.002, bseg=1)
-box(bmT, (0, 0.048, 0.075), (0.09, 0.028, 0.060), STEEL, bev=0.002, bseg=1)   # v15c: back plate back at the v14b height and depth
-note(T, "v15c: back plate back at the v14b height and depth (v15 had raised it 18 mm)")
+box(bmT, (0, 0.042, 0.088), (0.09, 0.012, 0.050), STEEL, bev=0.002, bseg=1)
 note(T, "rebuilt: hip housings with a flat bottom on the hip swivel plane, caps + nuts, beam, gearbox (2-step bevel), cup; cup + gearbox carry a spherical seat for the waist ball")
 note(T, "removed: 4 side plates pushed into the housings, the hidden disc inside the cup, the floating back plate (now welded on the beam)")
 b = bmesh.new(); sphere(b, C, R_SEAT, 12, 6, STEEL, R=Matrix.Rotation(math.radians(7.5), 3, 'Z') @ Matrix.Rotation(math.radians(4), 3, 'X')); addcut(T, b)   # turned off the cup's planes so the cut is clean
@@ -171,30 +162,26 @@ G = OB["grille_door"]; bmG = newpart(G); shG = shells(G)
 GC = Vector((-0.143, 0, 0)); GA = (0, 1, 0); GH = (1, 0, 0)       # centre, axis (front is -y), angle 0 = +x
 def ang(deg): return math.radians(deg)
 F0 = frame(GA, GH)
-# v15c: back to the v14b ring: 12 separate glow blocks with gaps + 12 thin ribs, own shells sitting on a thin 12-sided backing ring
-PR = [(0.0920, -0.0090), (0.0980, -0.0090), (0.0980, -0.0040), (0.1350, -0.0040), (0.1350, 0.0000), (0.0920, 0.0000)]
-lathe(bmG, GC, GA, PR + [PR[0]], 12, IRON, hint=GH, phase=math.radians(0.0), close0=False, close1=False)              # ring frame in one piece, 12 sides (one flat under each block): inner ring + thin backing
-bmesh.ops.remove_doubles(bmG, verts=bmG.verts, dist=1e-6)
-POST["grille_door"] = bgl = bmesh.new()                                                       # blocks, dividers, spokes: own closed shells seated on the frame (0.05 mm off the contact face, so faces never coincide), added after the weld
-for k in range(12):
-    a = 15 + 30 * k
-    sector(bgl, GC, GA, ang(a - 10.5), ang(a + 10.5), 0.1027, 0.1258, -0.0140, -0.00405, GLOW, hint=GH)   # glow block (v14b size)
-    a = 30 * k
-    sector(bgl, GC, GA, ang(a - 1.3), ang(a + 1.3), 0.0984, 0.1258, -0.0170, -0.00405, IRON, hint=GH)    # divider (v14b front face), between the inner ring and the lip
-annulus(bmG, GC, GA, 0.0555, 0.0635, -0.048, -0.041, 8, IRON, hint=GH, phase=0.0)                        # mid ring (flat faces at the spoke angles)
-cyl(bmG, GC + Vector((0, -0.059, 0)), GA, 0.020, 0.012, 8, IRON, hint=GH, phase=0.0)                       # boss (flat faces at the spoke angles)
-F = frame(GA, GH); c16, c8 = math.cos(math.pi / 16), math.cos(math.pi / 8)
-for k in range(8):                                                                                       # 8 even spokes, each two bars that end flat on the ring faces
+ST = sorted({(30 * k + d) % 360 for k in range(12) for d in (-3, 3, 15)})          # 36 stations: divider spans 6 deg at 30k, glow spans split in two
+for i0, t0 in enumerate(ST):
+    t1 = ST[(i0 + 1) % len(ST)] + (360 if i0 == len(ST) - 1 else 0)
+    div = (t1 - t0) < 7
+    a0, a1 = ang(t0), ang(t1)
+    sector(bmG, GC, GA, a0, a1, 0.1225, 0.1350, -0.006, 0.006, IRON, hint=GH)                                     # rim (block per span, shares its faces with the next)
+    sector(bmG, GC, GA, a0, a1, 0.0920, 0.1225, -0.011 if div else -0.008, 0.000, IRON if div else GLOW, hint=GH)  # divider (proud) or glow (recessed)
+annulus(bmG, GC, GA, 0.0555, 0.0635, -0.048, -0.041, 8, IRON, hint=GH, phase=0.0)                        # mid ring
+cyl(bmG, GC + Vector((0, -0.059, 0)), GA, 0.020, 0.012, 8, IRON, hint=GH)                                   # boss
+F = frame(GA, GH)
+for k in range(8):
     a = ang(22.5 + 45 * k); e = F @ Vector((math.cos(a), math.sin(a), 0)); g = F @ Vector((-math.sin(a), math.cos(a), 0))
-    P = lambda r, y: GC + e * r + Vector((0, y, 0))
-    bar(bgl, [P(0.092 * math.cos(math.pi / 12) / math.cos(math.pi / 24) - 0.0008, -0.0045), P(0.0870, -0.0045), P(0.0670, -0.0430), P(0.0635 * c8 + 0.00005, -0.0445)], g, 0.011, 0.0085, IRON)   # inner ring -> mid ring
-    bar(bgl, [P(0.0555 * c8 - 0.00005, -0.0445), P(0.0480, -0.0470), P(0.0260, -0.0590), P(0.020 * c8 + 0.00005, -0.059)], g, 0.011, 0.0085, IRON)      # mid ring -> boss
+    pts = [GC + e * 0.104 + Vector((0, -0.003, 0)), GC + e * 0.0765 + Vector((0, -0.038, 0)), GC + e * 0.045 + Vector((0, -0.051, 0)), GC + e * 0.010 + Vector((0, -0.056, 0))]
+    bar(bmG, pts, g, 0.009, 0.008, IRON)
 for s in (-1, 1):
     cyl(bmG, (0, 0, s * (DK0 + DK1) / 2), (0, 0, 1), KR, DK1 - DK0, 8, IRON)
     box(bmG, (-0.019, 0, s * (DK0 + DK1) / 2), (0.040, 0.012, DK1 - DK0 - 0.004), IRON)
 lat = [x for x in shG if abs(x["c"].x + 0.29) < 0.012]; copy_shells(bmG, G, [x["idx"] for x in lat])
 b = bmesh.new(); cyl(b, (0, 0, 0), (0, 0, 1), KR + 0.0012, 2 * DK0 - 0.0005, 8, STEEL); addcut(G, b)
-note(G, "v15c: v14b ring restored: 12 separate glow blocks with gaps (10 mm proud) and 12 thin ribs between them, own closed shells sitting on a thin 12-sided backing ring with the inner ring; 8 even spokes, inner ring to mid ring to boss, each end flat on a ring face; mid ring, boss, 2 knuckles + leaves, latch kept")
+note(G, "rebuilt on the v12b design: one ring of abutting blocks (36 stations: rim, 12 proud dividers, 24 recessed glow spans) (no blocks pushed through a ring), 8 spokes as one bent bar each, mid ring, boss, 2 knuckles + leaves, latch kept")
 note(G, "the rim is notched round the chest's middle hinge knuckle so the door turns on it")
 
 # ================================================================ HEAD (turntable on the neck collar)
@@ -232,19 +219,9 @@ for s in "LR":
     fork(b, E, (1, 0, 0), FD_W, CH_T, 0.040, d, YD + 0.014, nut=0.0085)
     yoke(b, E, (1, 0, 0), d, YD, FD_W, CH_T, 0.060, 0.014)
     p1 = E + d * (YD + 0.007); p0 = dc.copy()
-    Fu, sl = extent2(tubeU["verts"], p0, p1, (1, 0, 0), (0.0, 0.25, 0.85, 1.0))   # v14b tube section (off-centre), measured
-    L = (p1 - p0).length; ax_ = (p1 - p0) / L; hu, hv = sl[1][2], sl[1][3]
-    def at(t, cu, cv, h):                                                            # station on the tube, kept clear of the chest side plate
-        c = p0 + ax_ * (t * L) + Fu.col[0] * cu + Fu.col[1] * cv
-        c.x += sx * max(0.0, 0.0015 + h - sx * (c.x - xin)); return c
-    hr = DR_L / 2 - 0.0015; hvr = min(hv, DR_R - 0.0015)                          # root as deep as the drum (the folded forearm clears it in 'feed')
-    hw1 = (FD_W / 2 + CH_T, 0.024)
-    Fa = frame(p1 - p0, (1, 0, 0))
-    def so(t, cu, cv, h):                                                            # station offset in the tube's own frame
-        q = Fa.inverted() @ (at(t, cu, cv, h) - (p0 + ax_ * (t * L))); return (q.x, q.y)
-    prism(b, p0, p1, (1, 0, 0), (hr, hvr), hw1, STEEL, ch=0.30,                      # one tube: drum-deep root, v14b box section, taper into the elbow yoke
-          mid=[(0.24, (hr, hv), so(0.24, 0, sl[0][1], hr)), (0.30, (hu, hv), so(0.30, sl[1][0], sl[1][1], hu)), (0.77, (hu, hv), so(0.77, sl[1][0], sl[1][1], hu))])
-    note(U, "v15c: tube back to the v14b box section (55 x 96 mm), root as deep as the shoulder drum, tapers into the elbow yoke over the last quarter")
+    hw0, hw1 = extent(tubeU["verts"], p0, p1, (1, 0, 0))
+    hw0 = (min(hw0[0], DR_L / 2 - 0.0015), min(hw0[1], 0.026)); hw1 = (min(hw1[0], FD_W / 2 + CH_T), min(hw1[1], 0.024))
+    prism(b, p0, p1, (1, 0, 0), hw0, hw1, STEEL, ch=0.35)
     note(U, "rebuilt: shoulder drum (inner face on the chest side plate), clean 8-sided upper-arm tube, elbow fork = yoke + two round-ended cheeks + hex pin heads both sides")
     note(U, "removed: the side disc stuck on the outer cheek, the square cheeks, the through pin, the loose bracket under the drum, the old lumpy tube (41 uneven verts)")
     # ---- forearm
@@ -253,18 +230,11 @@ for s in "LR":
     CO_R, CO_L = 0.024, 0.020
     cyl(b, W - aW * (CO_L / 2), aW, CO_R, CO_L, 12, STEEL, bev=0.002, bseg=1)
     q1 = W - aW * (CO_L * 0.6); q0 = Vector((0, 0, 0))
-    Ff, slf = extent2(tubeF["verts"], q0, q1, (1, 0, 0), (0.0, 0.25, 0.8, 1.0))
+    hw0, hw1 = extent(tubeF["verts"], q0, q1, (1, 0, 0))
+    hw0 = (min(hw0[0], FD_W / 2 - 0.002), min(hw0[1], 0.024)); hw1 = (min(hw1[0], 0.0175), min(hw1[1], 0.0175))   # chamfered corners land inside the 24 mm collar face
     qa = Vector((0, q1.y, q1.z)).normalized() * (FD_R + 0.022)                    # leave the elbow square to the pin (stays between the cheeks), then run to the wrist
-    dq = (q1 - qa); Lq = dq.length; aq = dq / Lq; Fq = frame(dq, (1, 0, 0))
-    fu, fv, fhu, fhv = max(extent2(tubeF["verts"], q0, q1, (1, 0, 0), (0.0, 0.2, 0.4, 0.6, 0.8, 1.0))[1][:4], key=lambda r: r[2] * r[3])   # fullest slab (the old tube has few mid verts)
-    fhv = min(fhv, 0.0350); fv = max(min(fv, 0.004), -0.004); fu = 0.0; fhu = min(fhu, 0.0190)                     # v14b's left forearm had a 5 mm bulge the right one lacks; both use the right side's depth
-    def atf(t): return qa + aq * (t * Lq) + Fq.col[0] * fu + Fq.col[1] * fv
-    hr = (FD_W / 2 - 0.002, 0.024)                                                   # root 24 mm deep inside the cheeks: clears the upper arm when folded ('feed')
-    prism(b, q0, qa, (1, 0, 0), hr, hr, STEEL, ch=0.30)                                                        # root between the cheeks, as deep as the drum allows
-    Fb = frame(q1 - (qa - aq * 0.004), (1, 0, 0)); ob = Fb.inverted() @ (Fq.col[0] * fu + Fq.col[1] * fv); ob = (ob.x, ob.y)
-    prism(b, qa - aq * 0.004, q1, (1, 0, 0), hr, (0.0175, 0.0175), STEEL, ch=0.30,     # one tube: root size, v14b box section, taper into the wrist collar (corners land inside it)
-          mid=[(0.20, (fhu, fhv), ob), (0.70, (fhu, fhv), ob)])
-    note(Fo, "v15c: tube back to the v14b section (38 x 70 mm, front width matched to the v14b silhouette), narrow root between the elbow cheeks, tapers into the wrist collar in the last 30%")
+    hwa = (hw0[0], (hw0[1] + hw1[1]) / 2)
+    prism(b, q0, qa, (1, 0, 0), hw0, hwa, STEEL, ch=0.35); prism(b, qa - (qa - q0).normalized() * 0.004, q1, (1, 0, 0), hwa, hw1, STEEL, ch=0.35)
     note(Fo, "rebuilt: elbow drum between the fork cheeks (flat faces touching), clean tube narrowed at the elbow so it swings between the cheeks, wrist collar square to the swivel axis")
     note(Fo, "removed: the ball and washer stack at the wrist, the old tapered tube end that ran into them")
     # ---- hand (hand space: swivel plane z=0, forearm on -z, fingers on +z)
@@ -276,13 +246,18 @@ for s in "LR":
     mn = Vector([min(v[i] for v in pts) for i in range(3)]); mx = Vector([max(v[i] for v in pts) for i in range(3)])
     ztop = min(P.z for P, a in FK.values()) - 0.0065
     pc = Vector(((mn.x + mx.x) / 2, (mn.y + mx.y) / 2, (0.006 + ztop) / 2))
-    box(b, pc, (mx.x - mn.x - 0.004, mx.y - mn.y - 0.004, ztop - 0.006 + 0.0005), STEEL, bev=0.0065, bseg=1)                                   # v15c: chamfer back (6.5 mm, was 3)
+    HX, HY = (mx.x - mn.x - 0.004) / 2, (mx.y - mn.y - 0.004) / 2               # v15d: palm centred on the wrist axis (v15 sat on the old mesh's box centre, 15 mm to one side)
+    pc = Vector((0.0, 0.0, (0.006 + ztop) / 2))
+    box(b, pc, (2 * HX, 2 * HY, ztop - 0.006 + 0.0005), STEEL, bev=0.003, bseg=1)
+    TP = FK["thumb1_"][0]; tx = 1 if TP.x > 0 else -1                        # thumb mount: short block from the palm side out under the thumb pivot
+    x0, x1 = tx * (HX - 0.003), TP.x + tx * 0.0045
+    box(b, ((x0 + x1) / 2, TP.y, ztop - 0.009), (abs(x1 - x0), 0.016, 0.018), STEEL)
     FT = 0.0045                                                             # tab thickness (hand lug and finger tab), lap joint
     for fn, (P, a) in FK.items():
         lap(b, P, a, -1, FT, 0.0060, Vector((0, 0, -1)), P.z - ztop + 0.001)
         cyl(b, P - a * (FT + 0.0005), a, 0.0028, 0.0014, 6, IRON)           # pin head outside the lug
     note(Ha, "rebuilt: swivel disc under the wrist collar (same radius, so the seam reads as a turning joint), clean palm block, a lug + pin head for each finger and the thumb")
-    note(Ha, "v15c: palm block chamfer back to 6.5 mm (v15 had 3 mm, read as a plain box)"); note(Ha, "removed: the washer that sat inside the forearm, the ball, the second box pushed through the palm, the loose knuckle pins")
+    note(Ha, "v15d: palm block centred on the wrist axis (it hung 15 mm to the thumb side and 6 mm back); a short mount under the thumb pivot carries the thumb"); note(Ha, "removed: the washer that sat inside the forearm, the ball, the second box pushed through the palm, the loose knuckle pins")
     # ---- fingers: lap joints (tab beside tab on the pin)
     for f1, f2 in (("finger_a1_", "finger_a2_"), ("finger_b1_", "finger_b2_"), ("thumb1_", "thumb2_")):
         O1, O2 = OB[f1 + s], OB[f2 + s]; P2 = piv(O2, O1); a1 = Vector((0, 1, 0))
@@ -310,13 +285,7 @@ for s in "LR":
     cyl(b, (0, 0, 0), (1, 0, 0), TD_R, TD_W, 12, STEEL, bev=0.0015, bseg=1)
     SD_R, SD_W, KC_T = 0.0375, 0.062, 0.0055
     d = (Vector((0, 0, 0)) - K).normalized(); YD = SD_R + 0.004
-    fork(b, K, (1, 0, 0), SD_W, KC_T, 0.029, d, YD + 0.014, nut=0.0)                 # cheeks r 29 mm: the 37.5 mm knee drum shows round them
-    out = 1 if (Th.matrix_world.to_3x3() @ Vector((1, 0, 0))).x * sx > 0 else -1
-    xo = K + Vector((out * (SD_W / 2 + KC_T), 0, 0)); xi = K - Vector((out * (SD_W / 2 + KC_T), 0, 0))
-    cyl(b, xo + Vector((out * 0.0075, 0, 0)), (1, 0, 0), 0.025, 0.015, 10, STEEL)     # v14b outer boss on the knee pin
-    hexnut(b, xo + Vector((out * 0.0165, 0, 0)), (1, 0, 0), 0.010, 0.0031, IRON)
-    hexnut(b, xi - Vector((out * 0.0015, 0, 0)), (1, 0, 0), 0.009, 0.0031, IRON)
-    note(Th, "v15c: knee cheeks r 29 mm; v14b's outer boss (r 25 mm, 10 sides) back on the pin with a nut, so the knee keeps its mass")
+    fork(b, K, (1, 0, 0), SD_W, KC_T, 0.034, d, YD + 0.014, nut=0.009)
     yoke(b, K, (1, 0, 0), d, YD, SD_W, KC_T, 0.056, 0.014)
     p0 = Vector((0, 0, 0.0)); p1 = K + d * (YD + 0.007)
     prism(b, p0, p1, (1, 0, 0), (0.030, 0.024), (0.0345, 0.028), STEEL, ch=0.35)      # starts inside the drum (24 < 26 mm) so its corners never swing into the hip
@@ -372,8 +341,6 @@ for n, bm in NEW.items():
     for m in SLOTS: me.materials.append(bpy.data.materials[m])
     weld(o, bm)
     if n in CUTS: print('PRECUT', n, stats(o)); cut(o, CUTS[n])
-    if n in POST:                                                                 # parts that sit face on face on the welded body (own closed shells)
-        pb = bmesh.new(); pb.from_mesh(o.data); tmp = bpy.data.meshes.new("_post"); POST[n].to_mesh(tmp); pb.from_mesh(tmp); pb.to_mesh(o.data); pb.free(); bpy.data.meshes.remove(tmp)
     for p in o.data.polygons: p.use_smooth = False
     REP[n] = stats(o); print("PART", n, REP[n])
 sc.frame_set(1); upd()

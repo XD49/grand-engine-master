@@ -37,6 +37,9 @@ FR3 = (0.55, -1, 0.25); BK3 = (0.55, 1, 0.3)
 shot("c1_elbow_L", P("forearm_L"), (0.9, -0.8, 0.15), 0.26)
 shot("c2_wrist_L", P("hand_L") + Vector((0, 0, 0.01)), (0.7, -1, 0.1), 0.2)
 shot("c3_wrist_R", P("hand_R") + Vector((0, 0, 0.01)), (-0.5, -1, 0.1), 0.2)
+for _s, _sx in (("L", 1), ("R", -1)):                                              # MOB-MESH-1c: wrist straight on, front and side
+    shot("w_wrist_%s_front" % _s, P("hand_" + _s) + Vector((0, 0, 0.02)), (0, -1, 0.05), 0.24)
+    shot("w_wrist_%s_side" % _s, P("hand_" + _s) + Vector((0, 0, 0.02)), (_sx, 0, 0.05), 0.24)
 shot("c4_waist", Vector((0, -0.02, 0.43)), (0.35, -1, 0.15), 0.42)
 # every other joint
 shot("j_shoulder_L", P("upper_arm_L"), (1, -0.5, 0.3), 0.3); shot("j_shoulder_R", P("upper_arm_R"), (-1, -0.5, 0.3), 0.3)
