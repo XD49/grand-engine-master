@@ -1,6 +1,6 @@
 ---
 name: permadeath-fire
-description: 12-16 decided premise: the starter fire is permadeath (fire dies = run ends), player death = wake by the fire, optional easier mode
+description: 12-16 working base (director not sure, keep switchable): starter fire is permadeath, player death = wake by the fire, optional easier mode
 metadata:
   type: project
 ---
@@ -21,3 +21,5 @@ Decided by the director 12-16: the premise of the game is "keep the fire alive".
 **Two fires = two lives (director's idea 12-16, Lead agrees, not locked):** once the player has an outpost and manages two fires, that counts as two lives: one may die and the run goes on. A fire is CLAIMED by building a crafting bench next to it (a deliberate act, so it cannot happen by accident). Makes the late game kinder exactly when a lost run would cost the most hours. Lead's open point: can a dead claimed fire be relit from the living one (that would need carrying fire, which is forbidden early), or does it stay dead?
 
 **12-16 more:** river tells = STEAM and SOUND first (bank scrub later). Carrying a LIVE COAL home with a timer = a later unlock (director: yes, later). Director's idea: at T3, with outposts and a new claimed fire, the FIRST AUTOMATION appears = an AUTO FEEDER, an inserter-like thing that puts wood into the fire for you, so you manage only the wood supply of two camps. Lead's view given: agree, right first automation (it moves the problem from "feed" to "supply"); it must not remove the fear: finite stock, fixed rate (a strong wind still outruns it), can jam with snow/ice; first version can be the real self-feeding fire (logs on a sloped rack roll in as the lower ones burn), the mechanical inserter later, powered by a wound weight/crank or the fire's own heat (fits [[hand-crank-progression]] and the engine lore).
+
+**STATUS CHANGE 12-16 (later the same day):** the director is NOT sure about permadeath. Develop on permadeath as the WORKING BASE, but it must stay switchable: "what happens when the last claimed fire dies" is built as ONE swappable rule (end the run / come back with a small fire and a broken base / other). Do not build anything that only makes sense with permadeath (e.g. progress carried between runs) until he confirms by playing. Also agreed: the first auto feeder at T3 is the SLOPED LOG RACK (self-feeding fire), before any real machine.

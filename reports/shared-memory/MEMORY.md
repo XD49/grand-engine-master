@@ -173,4 +173,4 @@
 - [Boulder giant idea](boulder-giant-idea.md) — 12-15 not decided: late-game giants throw boulders; high boulder field = their ammunition- [Core loop board v1](core-loop-board-v1.md) — 12-16 director's loop diagram + colour code (yellow do, red stop, green reward, blue optional); Lead's 3 gaps pending
 - [Snow saved to disk](snow-saved-to-disk.md) — 12-16 approved: player's snow changes saved with the save game, aged on return; after rapids + shore steps
 - [Exploration design talk 12-16](exploration-design-talk-12-16.md) — loop plan stages 0-5 (direct line to first fun loop) + his exploration ideas: beep device, silhouettes, night lights, smoke = way home
-- [Permadeath fire](permadeath-fire.md) — 12-16 DECIDED premise: starter fire dies = run ends; player death = wake by the fire; optional easier mode
+- [Permadeath fire](permadeath-fire.md) — 12-16 WORKING BASE, keep switchable (director not sure): starter fire dies = run ends; player death = wake by the fire; two fires = two lives; easier mode
