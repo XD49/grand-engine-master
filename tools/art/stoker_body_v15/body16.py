@@ -72,7 +72,7 @@ for n in SLOTS:
 STEEL, IRON, SOOT, BASK, EMB, WOOD, GLOW, VISOR = range(8)
 def slot_of(name):
     if name in SLOTS: return SLOTS.index(name)
-    if name and "visor" in name: return VISOR
+    if name and "visor" in name: return STEEL      # v16b: the locked v15g look has a matte visor slot (the v15 weld dropped this material); keep it matte
     return STEEL
 # ---------------------------------------------------------------- old shells (kept parts of the approved shape)
 def shells(o):
@@ -156,7 +156,7 @@ box(bmT, (0, GB[1] - 0.005, 0.134), (0.12, 0.012, 0.044), STEEL, bev=0.002, bseg
 box(bmT, (0, 0.042, 0.088), (0.09, 0.012, 0.050), STEEL, bev=0.002, bseg=1)
 note(T, "rebuilt: hip housings with a flat bottom on the hip swivel plane, caps + nuts, beam, gearbox (2-step bevel), cup; cup + gearbox carry a spherical seat for the waist ball")
 note(T, "removed: 4 side plates pushed into the housings, the hidden disc inside the cup, the floating back plate (now welded on the beam)")
-b = bmesh.new(); sphere(b, C, R_SEAT, 8, 4, STEEL, R=Matrix.Rotation(math.radians(11.25), 3, 'Z') @ Matrix.Rotation(math.radians(4), 3, 'X')); addcut(T, b)   # turned off the cup's planes so the cut is clean
+b = bmesh.new(); sphere(b, C, R_SEAT, 8, 4, STEEL, R=Matrix.Rotation(math.radians(11.25), 3, 'Z') @ Matrix.Rotation(math.radians(4), 3, 'X')); (addcut(T, b) if os.environ.get("SEATCUT") == "1" else b.free())   # v16b: no seat cut, the ball sits in the drum top (hidden by the ball)   # turned off the cup's planes so the cut is clean
 
 # ================================================================ CHEST (keep the approved shell; clean ball; shoulder bores; grille hinge)
 bmC = newpart(CH); shC = shells(CH)
@@ -223,14 +223,8 @@ else:
 F = frame(GA, GH)
 for sd in SPOKES:
     a = ang(sd); e = F @ Vector((math.cos(a), math.sin(a), 0)); g = F @ Vector((-math.sin(a), math.cos(a), 0))
-    def dome(r):                                                          # the v15 spoke centre line (r -> y), piecewise straight
-        K = [(0.104, -0.003), (0.0765, -0.038), (0.045, -0.051), (0.010, -0.056)]
-        for (r0, y0), (r1, y1) in zip(K, K[1:]):
-            if r1 <= r <= r0: return y0 + (y1 - y0) * (r0 - r) / (r0 - r1)
-        return K[-1][1]
-    P_ = lambda r: GC + e * r + Vector((0, dome(r), 0))
-    bar(bmG, [P_(0.104), P_(0.0765), P_(0.0650)], g, 0.009, 0.008, IRON)   # SLIM: spoke in two pieces that end in the mid ring and on the boss
-    bar(bmG, [P_(0.0590), P_(0.0195)], g, 0.009, 0.008, IRON)              # (no bars crossing each other or running through the ring)
+    pts = [GC + e * 0.104 + Vector((0, -0.003, 0)), GC + e * 0.0765 + Vector((0, -0.038, 0)), GC + e * 0.045 + Vector((0, -0.051, 0)), GC + e * 0.010 + Vector((0, -0.056, 0))]
+    bar(bmG, pts, g, 0.009, 0.008, IRON)                                    # v16b: back to the v15g spoke (one bar; the two-piece spoke read thin and loose)
 for s in (-1, 1):
     cyl(bmG, (0, 0, s * (DK0 + DK1) / 2), (0, 0, 1), KR, DK1 - DK0, 8, IRON)
     box(bmG, (-0.019, 0, s * (DK0 + DK1) / 2), (0.040, 0.012, DK1 - DK0 - 0.004), IRON)
@@ -391,9 +385,9 @@ for s_ in "LR":
     yA, yB = y0 + 0.004, y1 - 0.005; sweep(b, [Vector((0, yA, 0)), Vector((0, yB, 0))], WR, IRON, up=(0, 0, 1))               # SLIM: straight rod
     cyl(b, (0, (y0 + 0.016 + yc) / 2, 0), (0, 1, 0), RC + WR, yc - y0 - 0.016, 6, IRON)                                        # + plain 6-side coil body
     Sh_ = OB["shin_" + s_]; top = loc_in(Sh_, o.matrix_world @ Vector((0, y1, 0))); bot = loc_in(Sh_, o.matrix_world @ Vector((0, y0, 0))); dv = (top - bot).normalized()
-    cb = bmesh.new(); cyl(cb, top - dv * 0.012, dv, 0.0095, 0.050, 8, STEEL); addcut(Sh_, cb)                    # socket in the shin the end rod slides in as the spring stretches
+    cb = bmesh.new(); cyl(cb, top - dv * 0.012, dv, 0.0095, 0.050, 8, STEEL); (cb.free() if os.environ.get("NOWELD") == "1" else addcut(Sh_, cb))                    # socket in the shin the end rod slides in as the spring stretches
     Ft_ = OB["foot_" + s_]; fb = loc_in(Ft_, o.matrix_world @ Vector((0, y0, 0))); fd = (loc_in(Ft_, o.matrix_world @ Vector((0, y1, 0))) - fb).normalized()
-    cb = bmesh.new(); cyl(cb, fb, fd, 0.0080, 0.024, 8, STEEL); addcut(Ft_, cb)                                     # and one in the heel block for the bottom rod
+    cb = bmesh.new(); cyl(cb, fb, fd, 0.0080, 0.024, 8, STEEL); (cb.free() if os.environ.get("NOWELD") == "1" else addcut(Ft_, cb))                                     # and one in the heel block for the bottom rod
     note(Sh_, "socket (r 8 mm) at the back for the heel spring's end rod"); note(Ft_, "socket (r 8 mm) in the heel block for the heel spring's bottom rod")
     note(o, "rebuilt: closed 3-turn coil with a straight end rod to the shin (was an open tube whose coil ran 4 mm into the shin)")
 # ================================================================ SLIM: no boolean weld (it added ~40% tris in cut edges); shells stay
@@ -436,6 +430,43 @@ def bury(obj, bm):
     bmesh.ops.delete(bm, geom=kill, context="FACES_ONLY")
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
     me = obj.data; bm.to_mesh(me); bm.free(); me.update(); return me
+def bury_cut(obj, bm, cutters):
+    """v16b: exact boolean cuts on an unwelded part go wrong (the pieces overlap, so the solver sees no clean inside); cut each closed
+    piece on its own with copies of the cutters, then bury."""
+    bm.verts.ensure_lookup_table(); seen = set(); shells = []
+    for v0 in bm.verts:
+        if v0 in seen: continue
+        st = [v0]; sh = set()
+        while st:
+            v = st.pop()
+            if v in seen: continue
+            seen.add(v); sh.add(v); st.extend(e.other_vert(v) for e in v.link_edges)
+        shells.append(sh)
+    cbox = []
+    for cb in cutters:
+        P = [v.co for v in cb.verts]; cbox.append((Vector([min(p[i] for p in P) for i in range(3)]), Vector([max(p[i] for p in P) for i in range(3)])))
+    out = bmesh.new()
+    for sh in shells:
+        P = [v.co for v in sh]; mn = Vector([min(p[i] for p in P) for i in range(3)]); mx = Vector([max(p[i] for p in P) for i in range(3)])
+        hit = [i for i, (a0, a1) in enumerate(cbox) if all(mn[k] <= a1[k] and mx[k] >= a0[k] for k in range(3))]
+        if hit:                                                            # only pieces whose surface really crosses the cutter
+            fs = list({f for v in sh for f in v.link_faces}); vi = {v: i for i, v in enumerate(sh)}; vl = list(sh)
+            T1 = BVHTree.FromPolygons([v.co.copy() for v in vl], [[vl.index(v) for v in f.verts] for f in fs])
+            hit = [i for i in hit if T1.overlap(BVHTree.FromBMesh(cutters[i]))]
+        sb = bmesh.new(); vm = {v: sb.verts.new(v.co) for v in sh}
+        for f in {f for v in sh for f in v.link_faces}:
+            nf = sb.faces.new([vm[v] for v in f.verts]); nf.material_index = f.material_index
+        if hit:
+            m = bpy.data.meshes.new("_sh"); sb.to_mesh(m); sb.free(); t = bpy.data.objects.new("_sh", m); bpy.context.scene.collection.objects.link(t)
+            t.matrix_world = obj.matrix_world.copy()
+            for mt in obj.data.materials: m.materials.append(mt)
+            cut(t, [cutters[i].copy() for i in hit]); sb = bmesh.new(); sb.from_mesh(t.data); bpy.data.objects.remove(t)
+        vm2 = {v: out.verts.new(v.co) for v in sb.verts}
+        for f in sb.faces:
+            nf = out.faces.new([vm2[v] for v in f.verts]); nf.material_index = f.material_index
+        sb.free()
+    for cb in cutters: cb.free()
+    bm.free(); bury(obj, out)
 NOWELD = os.environ.get("NOWELD") == "1"
 # ================================================================ weld every new part, cut sockets, report
 REP = {}
@@ -444,8 +475,10 @@ for n, bm in NEW.items():
     if me.users > 1: o.data = me.copy(); me = o.data
     me.materials.clear()
     for m in SLOTS: me.materials.append(bpy.data.materials[m])
-    (bury if NOWELD else weld)(o, bm)
-    if n in CUTS: print('PRECUT', n, stats(o)); cut(o, CUTS[n])
+    if NOWELD and n in CUTS: bury_cut(o, bm, CUTS[n])
+    else:
+        (bury if NOWELD else weld)(o, bm)
+        if n in CUTS: print('PRECUT', n, stats(o)); cut(o, CUTS[n])
     for p in o.data.polygons: p.use_smooth = False
     REP[n] = stats(o); print("PART", n, REP[n])
 sc.frame_set(1); upd()

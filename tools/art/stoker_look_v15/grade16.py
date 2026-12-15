@@ -90,14 +90,14 @@ gy, gx = np.gradient(Hm); gx *= inner / PXMM; gy *= inner / PXMM
 nv = nrm * 2 - 1; nv[..., 0] -= gx * 0.8; nv[..., 1] -= gy * 0.8; nv /= np.maximum(np.linalg.norm(nv, axis=-1, keepdims=True), 1e-4); nrm = (nv + 1) / 2
 wear = np.clip(np.maximum(wear, (riv * 0.7 + bead * 0.5) * back * (0.5 + 0.8 * nzf)), 0, 1)
 # ---- SLIM-1 (v16): the small hex nuts and pin heads left the mesh; paint them back here (raised 1.2 mm in the normal map, worn bright rim,
-# dark contact ring) at their world spots from decals16w.json (part, centre, axis, radius, nut or pin; stand pose = the bake pose)
+# dark contact ring; v16b: faces on either side of the axis) at their world spots from decals16w.json (part, centre, axis, radius, nut or pin; stand pose = the bake pose)
 DEC = json.load(open(sys.argv[4])) if len(sys.argv) > 4 else []
 TPM = INFO["per_part_texels_per_m_at_1024"]; dg_x = np.zeros_like(x); dg_y = np.zeros_like(x); dring = np.zeros_like(x); dtop = np.zeros_like(x); NDEC = 0
 for d in DEC:
     if d["part"] not in PI: continue
     c = np.array(d["c_world"], np.float32); a = np.array(d["ax_world"], np.float32); r = float(d["r"])
     rel = pos - c; h = (rel * a).sum(-1); pl = rel - h[..., None] * a
-    m = pm(d["part"]) & cover & (np.abs(h) < 0.006) & ((nw * a).sum(-1) > 0.6) & ((pl ** 2).sum(-1) < (1.6 * r) ** 2)
+    m = pm(d["part"]) & cover & (np.abs(h) < 0.006) & (np.abs((nw * a).sum(-1)) > 0.6) & ((pl ** 2).sum(-1) < (1.6 * r) ** 2)
     if not m.any(): continue
     NDEC += 1
     if d["kind"] == "nut":
