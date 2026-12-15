@@ -27,7 +27,8 @@ namespace GE.Survival.Terrain
                 for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
                 {
                     float x = box.x + i * step, z = box.y + j * step;
-                    wet[j * nx + i] = Mathf.Abs(v.WaterLevel(x, z) - level) < 0.01f;
+                    // only its open water (a mouth, a lead): the frozen part is drawn by the ground (ice, its snow)
+                    wet[j * nx + i] = Mathf.Abs(v.WaterLevel(x, z, out float iceM, out _) - v.WaterLevelOf(k)) < 0.01f && iceM < GE.Survival.Core.GroundData.MinWalkIce;
                 }
                 var vs = new List<Vector3>(); var tris = new List<int>(); var map = new int[nx * nz];
                 for (int n = 0; n < map.Length; n++) map[n] = -1;

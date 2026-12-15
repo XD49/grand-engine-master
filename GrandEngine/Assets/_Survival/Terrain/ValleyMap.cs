@@ -35,6 +35,9 @@ namespace GE.Survival.Terrain
         public float ShelterCut { get; private set; }
 
         readonly float ca, sa, pondU, pondV, sideHi, sideLo, regionalDeg;
+        // VALLEY-NATURAL-1: which wall is the steep one (cliff bands) and which the gentle one (benches); the creeks' mouths (u, side)
+        readonly bool steepPos; readonly List<Vector2> creekMouth = new List<Vector2>();
+        Vector2 pcM; float clearR;
         // the river and creek lines, map metres; creek point k belongs to creek creekOf[k]
         readonly Vector2[] river; readonly List<Vector2> creek = new List<Vector2>(); readonly List<int> creekOf = new List<int>();
         public IReadOnlyList<Vector2> RiverM => river;
@@ -67,7 +70,7 @@ namespace GE.Survival.Terrain
             float th = R(1) * Mathf.PI; ca = Mathf.Cos(th); sa = Mathf.Sin(th); Up = new Vector2(ca, sa);
             pondU = Mathf.Lerp(S.pondOffsetU.x, S.pondOffsetU.y, R(2)); pondV = Mathf.Lerp(S.pondOffsetV.x, S.pondOffsetV.y, R(3));
             sideHi = Mathf.Lerp(S.steepSide.x, S.steepSide.y, R(4)); sideLo = Mathf.Lerp(S.gentleSide.x, S.gentleSide.y, R(5));
-            regionalDeg = S.regionalWindDeg >= 0f ? S.regionalWindDeg : R(6) * 360f;
+            regionalDeg = S.regionalWindDeg >= 0f ? S.regionalWindDeg : R(6) * 360f; steepPos = R(13) < 0.5f;
 
             // the river: from riverTopU down through the pond (u = 0) and on to riverEndU, meandering inside the floor (BIOME-1: the Lead
             // 12-16, end to end: it feeds the pond and leaves it down the valley)
@@ -80,25 +83,25 @@ namespace GE.Survival.Terrain
                 float v = (S.meanderShare * Wf(u) * Mathf.Sin(u / Mathf.Max(1f, S.meanderLength) + p1) + S.wiggleM * Mathf.Sin(u / Mathf.Max(1f, S.wiggleLength) + p2)) * env;
                 river[k] = ToM(u, v);
             }
-            // side creeks: from high on a wall down to the river (two up the valley, one below the pond)
-            var cu = new List<float>();
+            // side creeks: from high on a wall down to the river (all but the last up the valley, the last below the pond); VALLEY-NATURAL-1:
+            // each runs down a side valley (carved round it), its sides alternate, it leans down the valley and bows on the way
+            var cu = new List<float>(); int flip = R(14) < 0.5f ? 1 : 0;
             for (int c = 0; c < S.creeks; c++)
             {
-                float u0 = 0f; int sgn = 1;
+                float u0 = 0f; int sgn = (c + flip) % 2 == 0 ? 1 : -1; bool below = S.creeks >= 3 && c == S.creeks - 1;
                 for (int t = 0; t < 40; t++)
                 {
-                    u0 = c < 2 ? Mathf.Lerp(60f, 520f, R(100 + c * 50 + t)) : Mathf.Lerp(-300f, -60f, R(100 + c * 50 + t));
-                    sgn = R(300 + c * 50 + t) < 0.5f ? -1 : 1;
+                    u0 = below ? Mathf.Lerp(-350f, -80f, R(100 + c * 50 + t)) : Mathf.Lerp(60f, 800f, R(100 + c * 50 + t));
                     bool ok = true; foreach (var x in cu) if (Mathf.Abs(u0 - x) <= 150f) ok = false;
                     if (ok) break;
                 }
-                cu.Add(u0);
+                cu.Add(u0); creekMouth.Add(new Vector2(u0, sgn));
                 float wfi = Wf(u0), vtop = sgn * (wfi + S.creekStartBeyondFloor), vend = u0 > S.riverEndU ? RiverVAt(u0) : sgn * 30f;
-                float us = u0; var rs = new System.Random(seed * 31 + c);
+                float lean = S.creekLean * S.creekStartBeyondFloor, bow = (R(500 + c) * 2f - 1f) * S.creekBowM, walk = 0f; var rs = new System.Random(seed * 31 + c);
                 for (int k = 0; k < 120; k++)
                 {
-                    float f = k / 119f; us += Gauss(rs) * 1.6f - 60f / 119f;
-                    creek.Add(ToM(us, Mathf.Lerp(vtop, vend, f))); creekOf.Add(c);
+                    float f = k / 119f; walk += Gauss(rs) * 1.6f;
+                    creek.Add(ToM(u0 + lean * (1f - f) + bow * Mathf.Sin(Mathf.PI * f) + walk, Mathf.Lerp(vtop, vend, f))); creekOf.Add(c);
                 }
             }
 
@@ -110,9 +113,10 @@ namespace GE.Survival.Terrain
 
             // the big pond (the spawn's), its level a little under the floor at its centre
             float prx = Mathf.Lerp(S.pondRadiusLong.x, S.pondRadiusLong.y, R(9)), pry = Mathf.Lerp(S.pondRadiusShort.x, S.pondRadiusShort.y, R(10)), prot = R(11) * Mathf.PI;
+            pcM = pc; clearR = Mathf.Max(prx, pry) + 40f;
             var pond = new Water { Kind = WaterKind.Pond, C = pc, Rx = prx, Ry = pry, Rot = prot, Depth = S.pondDepth, Bank = S.bankM, Ice = S.pondIce };
             // its level from the valley without the river's channel (the river runs through it now), so the river leaves it at that level
-            pond.Level = Base(pc.x, pc.y, out _, out _) - S.pondBelowFloor; pondLevel = pond.Level; Boxed(pond, Mathf.Max(prx, pry) * (1f + S.pondEdgeWobble)); waters.Add(pond);
+            pond.Level = Base(pc.x, pc.y, out _, out _, DistRiver(pc.x, pc.y)) - S.pondBelowFloor; pondLevel = pond.Level; Boxed(pond, Mathf.Max(prx, pry) * (1f + S.pondEdgeWobble)); waters.Add(pond);
             // oxbows: crescents outside the outer side of bends
             var bends = new List<int>();
             for (int k = 10; k < river.Length - 10; k++)
@@ -154,9 +158,18 @@ namespace GE.Survival.Terrain
 
             // the spawn: on the pond's shore, spawnFromShore m out, on the side the seed picks
             // walk out from the centre along that bearing to the real shore (the wobbled ellipse), then spawnFromShore further
-            var sdir = new Vector2(Mathf.Cos(prot + 1.9f), Mathf.Sin(prot + 1.9f)); float shore = 1f;
-            while (shore < 3f * Mathf.Max(prx, pry)) { Shape(pond, pc + sdir * shore, out float sq); if (sq >= 1f) break; shore += 0.5f; }
-            SpawnM = pc + sdir * (shore + S.spawnFromShore);
+            // VALLEY-NATURAL-1: the first bearing (from the seed's, round the pond) whose spot is 40 m clear of the river, else the clearest
+            Vector2 spot = pc; float spotD = -1f;
+            for (int a = 0; a < 16; a++)
+            {
+                float ang0 = prot + 1.9f + (a % 2 == 0 ? 1f : -1f) * ((a + 1) / 2) * (Mathf.PI / 8f);
+                var sdir = new Vector2(Mathf.Cos(ang0), Mathf.Sin(ang0)); float shore = 1f;
+                while (shore < 3f * Mathf.Max(prx, pry)) { Shape(pond, pc + sdir * shore, out float sq); if (sq >= 1f) break; shore += 0.5f; }
+                var cand = pc + sdir * (shore + S.spawnFromShore); float dr = DistRiver(cand.x, cand.y);
+                if (dr > spotD) { spotD = dr; spot = cand; }
+                if (dr >= 40f) break;
+            }
+            SpawnM = spot;
             PondCentre = pc - SpawnM; Beaver = hasBeaver ? bp - SpawnM : new Vector2(float.NaN, float.NaN);
             for (int q = 0; q < Oxbows.Count; q++) Oxbows[q] -= SpawnM;
             var away = (SpawnM - pc).normalized; float ang = Mathf.Atan2(away.y, away.x) + (R(12) * 2f - 1f) * 0.9f;
@@ -211,14 +224,19 @@ namespace GE.Survival.Terrain
         static float Gauss(System.Random r) { double a = 1.0 - r.NextDouble(), b = r.NextDouble(); return (float)(System.Math.Sqrt(-2.0 * System.Math.Log(a)) * System.Math.Cos(2.0 * System.Math.PI * b)); }
         static float Smooth(float a, float b, float t) { t = Mathf.Clamp01((t - a) / (b - a)); return t * t * (3f - 2f * t); }
         float U(Vector2 m) => m.x * ca + m.y * sa - pondU;
-        float V(Vector2 m) => -m.x * sa + m.y * ca - pondV;
-        Vector2 ToM(float u, float v) => new Vector2((u + pondU) * ca - (v + pondV) * sa, (u + pondU) * sa + (v + pondV) * ca);
+        // VALLEY-NATURAL-1: v is across the valley's bending middle line (Bend(u) off the straight one), so the view up it closes
+        float V(Vector2 m) { float u = U(m); return -m.x * sa + m.y * ca - pondV - Bend(u); }
+        Vector2 ToM(float u, float v) { v += Bend(u); return new Vector2((u + pondU) * ca - (v + pondV) * sa, (u + pondU) * sa + (v + pondV) * ca); }
+        // smooth value noise along one line, -1..1
+        float Vn(int salt, float x) { int k = Mathf.FloorToInt(x); float f = x - k; f = f * f * (3f - 2f * f); return Mathf.Lerp(Noise.Hash01(Seed, k, salt, 7), Noise.Hash01(Seed, k + 1, salt, 7), f) * 2f - 1f; }
+        float Bend(float u) => S.bendM * (Vn(61, u / Mathf.Max(50f, S.bendLength) + 0.5f) - Vn(61, 0.5f));
         Vector2 CellM(int i, int j) => o + new Vector2((i + 0.5f) * Cell, (j + 0.5f) * Cell);
         // the floor's half width at u: floorHalfWidth, wobbling by floorWobble over wobbleLength (smooth value noise, any u)
         public float Wf(float u)
         {
             float x = u / Mathf.Max(10f, S.wobbleLength); int k = Mathf.FloorToInt(x); float f = x - k; f = f * f * (3f - 2f * f);
-            return Mathf.Max(20f, S.floorHalfWidth + S.floorWobble * Mathf.Lerp(Bump(k), Bump(k + 1), f));
+            float pinch = 1f + S.pinchShare * Vn(63, u / Mathf.Max(50f, S.pinchLength)) * Smooth(S.pinchClearM * 0.5f, S.pinchClearM, Mathf.Abs(u));
+            return Mathf.Max(20f, (S.floorHalfWidth + S.floorWobble * Mathf.Lerp(Bump(k), Bump(k + 1), f)) * pinch);
         }
         float Bump(int k) => (Noise.Hash01(Seed, k, 71, 3) + Noise.Hash01(Seed, k, 73, 5) + Noise.Hash01(Seed, k, 79, 7) - 1.5f) * 2f;
         // the floor's height at u (0 at the pond, rising both ways)
@@ -232,31 +250,93 @@ namespace GE.Survival.Terrain
         float RiverVAt(float u) { int rn = river.Length - 1; float k = (S.riverTopU - u) / Mathf.Max(1f, S.riverTopU - S.riverEndU) * rn; int a = Mathf.Clamp(Mathf.FloorToInt(k), 0, rn - 1); return Mathf.Lerp(V(river[a]), V(river[a + 1]), Mathf.Clamp01(k - a)); }
 
         // the valley's shape without its river, creeks and water (any point, map metres)
-        float Base(float x, float z, out float hf, out float t)
+        float Base(float x, float z, out float hf, out float t, float dr)
         {
-            var m = new Vector2(x, z); float u = U(m), v = V(m);
-            hf = Floor(u); t = Mathf.Max(Mathf.Abs(v) - Wf(u), 0f);
-            float side = v > 0f ? sideHi : sideLo, w = side * (S.wallLinear * t + S.wallSquare * t * t);
+            var m = new Vector2(x, z); float u = U(m), v = V(m); bool steep = (v > 0f) == steepPos;
+            // VALLEY-NATURAL-1: spurs push each wall's foot into the floor here and there (never onto the river's bends)
+            // the wall's foot is a free curve per side: the floor's width, a basin round the pond, lobes and bays of its own, spurs; never
+            // closer than 40 m to the river on that side
+            int sg = v > 0f ? 1 : -1; float rv = u <= S.riverTopU && u >= S.riverEndU ? RiverVAt(u) : 0f;
+            float edge = Mathf.Max(Wf(u) + Basin(u) + Lobes(u, sg) - Spur(u, sg), Mathf.Max(0f, sg * rv) + 40f);
+            hf = Floor(u); t = Mathf.Max(Mathf.Abs(v) - edge, 0f);
+            float side = steep ? sideHi : sideLo, w = side * (S.wallLinear * t + S.wallSquare * t * t);
             if (S.wallTop > 1f) w = S.wallTop * (1f - Mathf.Exp(-w / S.wallTop));
+            float w0 = w; w = Banded(w, u, steep);
             float rough = Noise.Fbm(Seed + 11, x, z, 1f / Mathf.Max(10f, S.roughSize), 3) * 3f;
             float hills = Noise.Fbm(Seed + 13, x, z, 1f / Mathf.Max(10f, S.hillsSize), 4) * 3f;
             // BIOME-1 (the Lead 12-16): the LD's rule covers their 1 km map; past wallNoiseReachM from the floor the rough and the hills
             // stop growing with the wall (they grew to +-170 m: noise), so the wall goes on smooth to a plain rough rim at wallTop
             float tc = Mathf.Min(t, S.wallNoiseReachM), wn = side * (S.wallLinear * tc + S.wallSquare * tc * tc);
             if (S.wallTop > 1f) wn = S.wallTop * (1f - Mathf.Exp(-wn / S.wallTop));
-            return hf + w + S.roughShare * rough * Mathf.Min(w, wn) + S.hillsM * hills * (1f + tc / 60f);
+            return hf + w + S.roughShare * rough * Mathf.Min(w0, wn) + S.hillsM * hills * (1f + tc / 60f) + Relief(m, u, v, t, dr);
+        }
+        // VALLEY-NATURAL-1: the steep wall in cliff bands with narrow ledges, the gentle one in wide benches; each in stretches along
+        // the valley (the seed's), the bands tilted a little so they are not contour lines
+        float Banded(float w, float u, bool steep)
+        {
+            float band = Mathf.Max(5f, steep ? S.cliffBandM : S.benchBandM), riser = steep ? S.cliffShare : S.benchShare;
+            float amt = (steep ? S.cliffAmount : S.benchAmount) * Smooth(-0.3f, 0.2f, Vn(steep ? 65 : 66, u / Mathf.Max(50f, S.bandStretchM))) * Smooth(0f, band, w);
+            if (amt <= 0.001f) return w;
+            float off = S.bandTilt * Vn(67, u / 150f), s = w / band + off, fl = Mathf.Floor(s);
+            float st = Mathf.Max(0f, (fl + Smooth(1f - riser, 1f, s - fl) - off) * band);
+            return Mathf.Lerp(w, st, amt);
+        }
+        // VALLEY-NATURAL-1: the floor opens into a basin round the pond (the LD's drawing: 600-800 m across at the spawn)
+        float Basin(float u) => S.basinM * Mathf.Exp(-Sq(u / Mathf.Max(50f, S.basinLengthM)));
+        // ...and each wall's foot wanders on its own: broad lobes and bays, smaller bumps on them (+ out, - in), m
+        float Lobes(float u, int sgn)
+        {
+            int s = sgn > 0 ? 0 : 10;
+            return S.lobeM * (0.6f * Vn(81 + s, u / Mathf.Max(50f, S.lobeLengthM) + 0.3f * s) + 0.3f * Vn(83 + s, u / (Mathf.Max(50f, S.lobeLengthM) * 0.4f)) + 0.1f * Vn(85 + s, u / 90f));
+        }
+        // a wall's spur at u (m it pushes the foot in): a few per seed on each side, none by the pond nor by a creek's mouth
+        float Spur(float u, int sgn)
+        {
+            float e = Mathf.Max(50f, S.spurEveryM), sum = 0f; int k0 = Mathf.FloorToInt(u / e);
+            for (int k = k0 - 1; k <= k0 + 1; k++)
+            {
+                int salt = sgn > 0 ? 0 : 1000;
+                if (Noise.Hash01(Seed, k, 601 + salt, 3) > S.spurChance) continue;
+                float uc = (k + 0.2f + 0.6f * Noise.Hash01(Seed, k, 603 + salt, 5)) * e; if (Mathf.Abs(uc) < 200f) continue;
+                bool byMouth = false; foreach (var cm in creekMouth) if (cm.y == sgn && Mathf.Abs(cm.x - uc) < 150f) byMouth = true;
+                if (byMouth) continue;
+                float a = Mathf.Lerp(S.spurInM.x, S.spurInM.y, Noise.Hash01(Seed, k, 605 + salt, 7)), hw = Mathf.Lerp(S.spurHalfWidthM.x, S.spurHalfWidthM.y, Noise.Hash01(Seed, k, 607 + salt, 9));
+                sum += a * Mathf.Exp(-Sq((u - uc) / hw));
+            }
+            return sum;
+        }
+        // the floor's relief (all raised, so nothing sinks under a water level): knolls, an old river terrace (the floor steps up away
+        // from the river), a moraine hump across the valley arcing down it; none round the pond and the spawn, fading up the walls
+        float Relief(Vector2 m, float u, float v, float t, float dr)
+        {
+            float clear = Smooth(clearR, clearR + S.reliefClearM, (m - pcM).magnitude) * Smooth(60f, 0f, t);
+            if (clear <= 0.001f) return 0f;
+            float n = Noise.Fbm(Seed + 21, m.x, m.y, 1f / Mathf.Max(10f, S.knollSizeM), 2) * 1.5f + 0.5f;
+            float kn = S.knollM * Sq(Mathf.Max(0f, n - (1f - S.knollShare)) / Mathf.Max(0.05f, S.knollShare)); // rounded, no flat tops
+            float edge = Mathf.Lerp(S.terraceFromRiverM.x, S.terraceFromRiverM.y, Vn(69, u / 300f) * 0.5f + 0.5f);
+            float ter = S.terraceM * Smooth(edge - S.terraceRiserM * 0.5f, edge + S.terraceRiserM * 0.5f, dr);
+            float um = Mathf.Lerp(S.moraineU.x, S.moraineU.y, R(15)), d = u - um - 0.0006f * v * v;
+            float mor = S.moraineM * Mathf.Exp(-Sq(d / Mathf.Max(5f, S.moraineWidthM))) * (1f + 0.4f * Vn(71, v / 60f));
+            return (kn + ter + mor) * clear;
         }
         // + the river channel and the creek ravines (no water bodies)
         float Carved(float x, float z, bool creeks)
         {
-            float h = Base(x, z, out float hf, out float t);
             float dr = DistRiver(x, z), ur = U(new Vector2(x, z));
+            float h = Base(x, z, out float hf, out float t, dr);
             if (dr < (ur >= 0f ? S.carveWithin : S.gorgeWithin)) h = Mathf.Min(h, RiverBed(ur) + S.bankRise * Mathf.Pow(Mathf.Max(dr - S.channelFlatM, 0f), S.bankPower));
             if (creeks)
             {
                 float dc = DistCreek(x, z);
+                // VALLEY-NATURAL-1: a side valley round the creek: its floor rises gently from the main floor, its sides the wall's own,
+                // widening up it, a round head past the creek's top (a cirque); it cuts the wall line seen from the floor
+                if (t > 0f)
+                {
+                    float half = S.sideValleyHalfM + S.sideValleyGrow * t, fsv = hf + S.sideValleyRise * t;
+                    if (dc < half && h > fsv) h = Mathf.Min(h, fsv + (h - fsv) * Smooth(half * S.sideValleyFlatShare, half, dc));
+                }
                 float rav = Mathf.Clamp01(1f - dc / Mathf.Max(1f, S.ravineWidth)) * Mathf.Clamp01(t / 40f);
-                h -= rav * (S.ravineDepth + S.ravineGrow * t);
+                h -= rav * (S.ravineDepth + S.ravineGrow * Mathf.Min(t, S.ravineGrowReachM));
             }
             return h;
         }
@@ -417,7 +497,23 @@ namespace GE.Survival.Terrain
         public float Height(float x, float z) => HeightM(x + SpawnM.x, z + SpawnM.y);
         // the open water's level here, or GroundData.NoWater
         public float WaterLevel(float x, float z) => WaterLevelM(x + SpawnM.x, z + SpawnM.y, out _, out _, out _);
-        public float WaterLevel(float x, float z, out float iceM, out float snowShare) => WaterLevelM(x + SpawnM.x, z + SpawnM.y, out _, out iceM, out snowShare);
+        public float WaterLevel(float x, float z, out float iceM, out float snowShare)
+        {
+            float mx = x + SpawnM.x, mz = z + SpawnM.y, wl = WaterLevelM(mx, mz, out _, out iceM, out snowShare);
+            // VALLEY-NATURAL-1: a snow lip, not a wall: on land by water the born snow thins to none at the waterline (over shoreLipH of rise)
+            float near = wl != GroundData.NoWater ? wl : ShoreLevelM(mx, mz);
+            if (near == GroundData.NoWater || S.shoreLipH <= 0f) return wl;
+            float h = HeightM(mx, mz); if (wl != GroundData.NoWater && wl > h) return wl;
+            iceM = 0f; snowShare = Smooth(0f, S.shoreLipH, h - near); return wl;
+        }
+        // the level of a water body whose bank this is (just past its shore), or NoWater
+        float ShoreLevelM(float x, float z)
+        {
+            var m = new Vector2(x, z);
+            foreach (var w in waters) { if (!w.Box.Contains(m)) continue; Shape(w, m, out float q); if (q < 1f + (w.Bank + 4f) / Mathf.Max(0.5f, w.QM)) return w.Level; }
+            float u = U(m); if (u <= S.riverTopU && u >= S.riverEndU && DistRiver(x, z) < S.channelFlatM + 20f) return RiverLevelU(u);
+            return GroundData.NoWater;
+        }
         // the river's line (world metres) and its water level at point k (the stand-in sheet)
         public int RiverPoints => river.Length;
         public Vector2 RiverWorld(int k) => river[k] - SpawnM;

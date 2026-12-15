@@ -165,7 +165,7 @@ namespace GE.Survival.Terrain
         // one generated point: dry ground with its born snow; open water (no snow); or frozen water (ice, its snow on top)
         public void SetPoint(GroundData d, int i, int j, float h, GroundKind kd, float wl, float iceM, float snowShare)
         {
-            if (!(wl > h)) { d.SetGenerated(i, j, h, BornSnow(kd), kd); return; }
+            if (!(wl > h)) { d.SetGenerated(i, j, h, BornSnow(kd) * snowShare, kd); return; } // snowShare on land: the shore's snow lip
             if (iceM >= GroundData.MinWalkIce) d.SetGenerated(i, j, h, BornSnow(kd) * snowShare, GroundKind.Ice, iceM); else d.SetGenerated(i, j, h, 0f, kd);
             d.SetWater(i, j, wl);
         }

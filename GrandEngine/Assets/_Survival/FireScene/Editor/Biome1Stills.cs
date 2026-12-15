@@ -61,6 +61,24 @@ namespace GE.Survival.FireScene.EditorTools
             Directory.CreateDirectory(Stills); File.WriteAllText(Path.Combine(Stills, $"stills_{Tag}_log.txt"), string.Join("\n", lines));
             EditorApplication.isPlaying = false;
         }
+        // VALLEY-NATURAL-1: the land 1 km round the spawn at 1 m (heights, water, sub-biome; then the river and creek lines), for a map
+        // drawn like the LD's (tools: S/landmap.py)
+        static void DumpLand(ValleyMap v)
+        {
+            const int n = 1000; var h = new float[n * n]; var w = new byte[n * n]; var sb = new byte[n * n];
+            System.Threading.Tasks.Parallel.For(0, n, j =>
+            {
+                for (int i = 0; i < n; i++) { float x = i - n / 2 + 0.5f, z = j - n / 2 + 0.5f; float hh = v.Height(x, z); h[j * n + i] = hh; w[j * n + i] = (byte)(v.WaterLevel(x, z) > hh ? 1 : 0); sb[j * n + i] = (byte)v.Sub(x, z); }
+            });
+            Directory.CreateDirectory(Stills);
+            using (var bw = new BinaryWriter(File.Create(Path.Combine(Stills, $"{Tag}_land.bin"))))
+            {
+                bw.Write(n); foreach (var f in h) bw.Write(f); bw.Write(w); bw.Write(sb);
+                bw.Write(v.RiverM.Count); for (int k = 0; k < v.RiverM.Count; k++) { var p = v.RiverWorld(k); bw.Write(p.x); bw.Write(p.y); }
+                bw.Write(v.CreekM.Count); for (int k = 0; k < v.CreekM.Count; k++) { var p = v.CreekM[k] - v.SpawnM; bw.Write(p.x); bw.Write(p.y); }
+            }
+            Log($"land dump {Tag}_land.bin");
+        }
         static IEnumerator Seconds(float s) { double until = EditorApplication.timeSinceStartup + s; while (EditorApplication.timeSinceStartup < until) yield return null; }
         static IEnumerator Shot(string name)
         {
@@ -123,7 +141,7 @@ namespace GE.Survival.FireScene.EditorTools
             T.Camera.ResetView(upYaw + 180f); yield return Shot("5_high_view_down_valley");
             T.SetHighView(false); T.SetFog(0); GE.Survival.Core.ViewOptions.FogEndM = 0f; GE.Survival.Core.ViewOptions.FogStartM = -1f;
             yield return WallView(T, v);
-            T.SetMapShown(true); yield return Shot("6_f3_map"); T.SetMapShown(false);
+            T.SetMapShown(true); yield return Shot("6_f3_map"); T.SetMapShown(false); DumpLand(v);
             // the wade: dry floor speed first (2 s walking away from the pond), then in the pond's middle
             var P = T.Player; var input = Object.FindFirstObjectByType<GE.Survival.Core.WalkerInput>(); if (input) input.enabled = false; // the keys would zero Move
             var away = -new Vector3(v.PondCentre.x, 0f, v.PondCentre.y).normalized;
