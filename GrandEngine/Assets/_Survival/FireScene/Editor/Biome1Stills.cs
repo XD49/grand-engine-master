@@ -18,7 +18,7 @@ namespace GE.Survival.FireScene.EditorTools
     {
         const double LimitS = 600;
         static IEnumerator run; static int errors, fails; static readonly List<string> lines = new List<string>(); static bool running; static double t0;
-        public static int Seed = 1; public static bool Ice, Open; static string Tag => Ice ? $"s{Seed}ice" : Open ? $"s{Seed}open" : $"s{Seed}"; // Ice: all frozen; Open: all open; neither: the settings (ponds frozen, river partly)
+        public static int Seed = 1; public static bool Ice, Open, Net; static string Tag => (Net ? "net_" : "") + (Ice ? $"s{Seed}ice" : Open ? $"s{Seed}open" : $"s{Seed}"); // Ice: all frozen; Open: all open; neither: the settings (ponds frozen, river partly)
         static string Stills => Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/playtest/biome1"));
         static void Log(string s) { lines.Add(s); Debug.Log("BIOME1 " + s); }
         static void Check(string what, bool ok) { if (!ok) fails++; Log((ok ? "PASS " : "FAIL ") + what); }
@@ -33,7 +33,8 @@ namespace GE.Survival.FireScene.EditorTools
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(Terrain1bWoodScene.ScenePath);
             var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(Terrain1Tools.SettingsPath); t.newSeedEachPlay = false; t.seed = Seed; // in memory only
-            var vs = t.shape.valley; if (Ice || Open) vs.pondIce = vs.oxbowIce = vs.beaverIce = vs.riverIce = Ice;
+            var vs = t.shape.valley; Net = vs.fromNet = System.Array.IndexOf(args, "-valleyNet") >= 0; // VALLEY-NET-1 stage B (in memory only)
+            if (Ice || Open) vs.pondIce = vs.oxbowIce = vs.beaverIce = vs.riverIce = Ice;
             run = null; t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
@@ -168,7 +169,29 @@ namespace GE.Survival.FireScene.EditorTools
                 Check("the HUD says wet", signs.Contains("wet"));
                 Check("out of the water it dries, slowly", wetOut < wetIn && wetOut > wetIn - 0.1f);
             }
+            if (Net) yield return NetWalkStills(T, v, P);
             if (input) input.enabled = true;
+        }
+        // VALLEY-NET-1 stage B: standing at the nearest junction, and at the foot of the nearest hanging step looking up it
+        static IEnumerator NetWalkStills(TerrainOne T, ValleyMap v, GE.Survival.Core.Walker P)
+        {
+            if (v.NetJunctionNear(out var ja, out int arms))
+            {
+                var dir = (-ja).normalized; var at = ja + dir * 40f; float yaw = Mathf.Atan2(-dir.x, -dir.y) * Mathf.Rad2Deg;
+                P.Place(new Vector3(at.x, T.Ground.SurfaceHeight(at.x, at.y), at.y), yaw); yield return Seconds(6f); T.Camera.ResetView(yaw);
+                Log($"junction: {arms}-way, {ja.magnitude:0} m from the spawn; standing 40 m short of it on the spawn's side");
+                yield return Shot("9_walk_at_a_junction");
+            }
+            else Log("junction: none in the map");
+            if (v.NetStepNear(out var top, out var foot, out float drop, out float steep))
+            {
+                // beside its bed, not in its water
+                var up = (top - foot).normalized; var at = foot - up * 30f + new Vector2(-up.y, up.x) * 14f; float yaw = Mathf.Atan2(up.x, up.y) * Mathf.Rad2Deg;
+                P.Place(new Vector3(at.x, T.Ground.SurfaceHeight(at.x, at.y), at.y), yaw); yield return Seconds(6f); T.Camera.ResetView(yaw);
+                Log($"hanging step: {top.magnitude:0} m from the spawn, the river falls {drop:0.0} m in 50 m; steepest bed {steep:0} deg (walk limit about 26)");
+                yield return Shot("10_walk_at_a_hanging_step");
+            }
+            else Log("hanging step: none in the map (no 12 m fall in 50 m)");
         }
     }
 }

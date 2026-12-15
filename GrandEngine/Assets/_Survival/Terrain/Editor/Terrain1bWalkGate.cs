@@ -48,6 +48,7 @@ namespace GE.Survival.Terrain.EditorTools
             Application.logMessageReceived += OnLog;
             EditorSceneManager.OpenScene(Terrain1bScene.ScenePath);
             var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(Terrain1Tools.SettingsPath); t.newSeedEachPlay = false; t.seed = 1; // in memory only
+            t.shape.valley.fromNet = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-valleyNet") >= 0; // VALLEY-NET-1 stage B (in memory only)
             // the land walls the start valley in on many seeds (no way out under ~24 deg on seed 1): walk on the first seed with a
             // 3 km route the walk rules can climb (under 20 deg on the 12 m route grid)
             seedNote = "";

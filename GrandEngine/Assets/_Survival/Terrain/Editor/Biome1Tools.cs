@@ -15,17 +15,37 @@ namespace GE.Survival.Terrain.EditorTools
         {
             var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath);
             var shape = t != null ? t.shape : new TerrainShape();
+            bool fromNet = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-valleyNet") >= 0; shape.valley.fromNet = fromNet; // in memory only
             foreach (int seed in new[] { 1, 2, 3, 4 })
             {
                 var g = new TerrainGen(seed, shape);
                 if (g.Valley == null) { Debug.LogError("BIOME the asset's land is not the valley"); return; }
-                Debug.Log("BIOME " + g.Valley.Describe());
+                Debug.Log("BIOME " + g.Valley.Describe()); Debug.Log("BIOME " + g.Valley.NetDescribe());
+                { var vv = g.Valley; var sw = System.Diagnostics.Stopwatch.StartNew(); float acc = 0f; for (int q = 0; q < 100000; q++) acc += vv.Height((q % 316) * 1.3f - 200f, (q / 316) * 1.3f - 200f); long th = sw.ElapsedMilliseconds; sw.Restart();
+                  for (int q = 0; q < 100000; q++) acc += vv.WaterLevel((q % 316) * 1.3f - 200f, (q / 316) * 1.3f - 200f, out _, out _); Debug.Log($"BIOME cost: 100k Height {th} ms, 100k WaterLevel {sw.ElapsedMilliseconds} ms ({acc:0})"); }
                 float sp = g.Valley.WaterLevel(0f, 0f), h0 = g.Height(0f, 0f);
                 Debug.Log($"BIOME seed {seed}: spawn ground {h0:0.0} m, pond centre {g.Valley.PondCentre.magnitude:0} m away, water at the spawn {(sp > h0 ? "YES (bad)" : "no")}, " +
                           $"first island {g.Valley.FirstIsland.magnitude:0} m, sub at spawn {g.Valley.Sub(0f, 0f)}");
-                TerrainMap.Save(g, 2048f, 1024, 0f, TerrainMap.ValleyPath(seed));
-                TerrainMap.Save(g, 512f, 1024, 0f, TerrainMap.ValleyPath(seed).Replace(".png", "_near.png"));
+                string mp = TerrainMap.ValleyPath(seed).Replace(".png", fromNet ? "_net.png" : ".png");
+                TerrainMap.Save(g, 2048f, 1024, 0f, mp);
+                TerrainMap.Save(g, 512f, 1024, 0f, mp.Replace(".png", "_near.png"));
+                if (fromNet) Near(g, seed);
             }
+        }
+        // VALLEY-NET-1 stage B: the 1 km round the spawn at 1 m (heights, water levels) for tools/level/valley_net_near.py
+        static void Near(TerrainGen g, int seed)
+        {
+            const int n = 1000; var path = $"../reports/playtest/valleynet/near_s{seed}.bin"; Directory.CreateDirectory(Path.GetDirectoryName(path));
+            var h = new float[n * n]; var w = new float[n * n]; var v = g.Valley;
+            System.Threading.Tasks.Parallel.For(0, n, j => { for (int i = 0; i < n; i++) { float x = i - n / 2 + 0.5f, z = j - n / 2 + 0.5f; h[j * n + i] = v.Height(x, z); w[j * n + i] = v.WaterLevel(x, z); } });
+            using (var bw = new BinaryWriter(File.Create(path)))
+            {
+                bw.Write(n); var pc = v.PondCentre; bw.Write(pc.x); bw.Write(pc.y);
+                foreach (var f in h) bw.Write(f); foreach (var f in w) bw.Write(f);
+                int rp = 0; for (int k = 0; k < v.RiverPoints; k++) { var p = v.RiverWorld(k); if (Mathf.Abs(p.x) < 500f && Mathf.Abs(p.y) < 500f) rp++; }
+                bw.Write(rp); for (int k = 0; k < v.RiverPoints; k++) { var p = v.RiverWorld(k); if (Mathf.Abs(p.x) < 500f && Mathf.Abs(p.y) < 500f) { bw.Write(p.x); bw.Write(p.y); bw.Write(v.RiverBreak(k) ? 1 : 0); } }
+            }
+            Debug.Log($"BIOME near dump {path}");
         }
         public static void MapsAndQuit()
         {

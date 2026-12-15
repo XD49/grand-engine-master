@@ -64,6 +64,15 @@ namespace GE.Survival.Terrain
         [Header("The coarse map")]
         [Tooltip("The map made per seed round the pond, m across: the river, creeks, water and sub-biomes live inside it")] public float mapSize = 2048f;
         [Tooltip("Its cell, m")] public float mapCell = 4f;
+        [Header("VALLEY-NET-1 stage B: the land from the river net (off = the hand-built valley; numbers are guesses)")]
+        [Tooltip("Make the land from the river net (5 km, rivers cutting rising ground, then the glacier rule) instead of the hand-built valley")] public bool fromNet = false;
+        [Tooltip("The start pond's half length, m (the seed picks between)")] public Vector2 netPondLong = new Vector2(30f, 60f);
+        [Tooltip("...its half width, m")] public Vector2 netPondShort = new Vector2(14f, 28f);
+        [Tooltip("A river's meander, a share of its flat floor's half width")] public float netMeanderShare = 0.35f;
+        [Tooltip("...its wavelength, times that half width")] public float netMeanderWave = 2.2f;
+        [Tooltip("...the wavelength kept between, m (no run straight for more than about half the top)")] public Vector2 netMeanderWaveM = new Vector2(60f, 200f);
+        [Tooltip("...it eases in over this from each end of a line (a junction), m")] public float netMeanderEndsM = 80f;
+        [Tooltip("Net lakes: water deeper than this, m")] public float netLakeMinDepth = 0.4f;
 
         [Header("The valley")]
         [Tooltip("Half the floor's width, m")] public float floorHalfWidth = 170f;

@@ -23,36 +23,38 @@ namespace GE.Survival.Terrain
     //                open, weaker in the spruce islands and ravines
     // World coordinates: the spawn (by the pond) is (0, 0). Inside the map the river, creeks and water are carved; past it the
     // valley's shape goes on (pointwise), without them.
-    public sealed class ValleyMap
+    public sealed partial class ValleyMap
     {
         public readonly int Seed;
         public readonly ValleyShape S;
-        public readonly Vector2 Up;            // up the valley (unit, xz): from the pond toward the river's source
-        public readonly Vector2 SpawnM;        // the spawn in map metres (world = map - SpawnM)
-        public readonly Vector2 PondCentre, FirstIsland, Beaver;   // world
+        public Vector2 Up { get; private set; }        // up the valley (unit, xz): from the pond toward the river's source
+        public Vector2 SpawnM { get; private set; }    // the spawn in map metres (world = map - SpawnM)
+        public Vector2 PondCentre { get; private set; } // world (and the two below)
+        public Vector2 FirstIsland { get; private set; }
+        public Vector2 Beaver { get; private set; }
         public readonly List<Vector2> Oxbows = new List<Vector2>(); // world
         public float BuildMs { get; private set; }
         public float ShelterCut { get; private set; }
 
-        readonly float ca, sa, pondU, pondV, sideHi, sideLo, regionalDeg;
+        float ca, sa, pondU, pondV, sideHi, sideLo, regionalDeg, t0; Vector2 firstM;
         // VALLEY-NATURAL-1: which wall is the steep one (cliff bands) and which the gentle one (benches); the creeks' mouths (u, side)
-        readonly bool steepPos; readonly List<Vector2> creekMouth = new List<Vector2>();
+        bool steepPos; readonly List<Vector2> creekMouth = new List<Vector2>();
         Vector2 pcM; float clearR;
         // the river and creek lines, map metres; creek point k belongs to creek creekOf[k]
-        readonly Vector2[] river; readonly List<Vector2> creek = new List<Vector2>(); readonly List<int> creekOf = new List<int>();
+        Vector2[] river; readonly List<Vector2> creek = new List<Vector2>(); readonly List<int> creekOf = new List<int>();
         public IReadOnlyList<Vector2> RiverM => river;
         public IReadOnlyList<Vector2> CreekM => creek;
 
         // the coarse map: n x n cells of `cell` m from `o` (map metres)
-        public readonly int N; public readonly float Cell; readonly Vector2 o;
-        readonly int[] nearRiver, nearCreek, nearWater; readonly float[] dRiverC, dCreekC, dWaterC;
-        readonly float[] hC; readonly byte[] subC;
+        public int N { get; private set; } public float Cell { get; private set; } Vector2 o;
+        int[] nearRiver, nearCreek, nearWater; float[] dRiverC, dCreekC, dWaterC;
+        float[] hC; byte[] subC;
         public SubBiome SubCell(int i, int j) => (SubBiome)subC[j * N + i];
         public float HeightCell(int i, int j) => hC[j * N + i];
         public Vector2 CellWorld(int i, int j) => o + new Vector2((i + 0.5f) * Cell, (j + 0.5f) * Cell) - SpawnM;
 
         // open water: the pond, the oxbows, the beaver pond
-        enum WaterKind : byte { Pond, Oxbow, Beaver }
+        enum WaterKind : byte { Pond, Oxbow, Beaver, NetLake }
         sealed class Water
         {
             public WaterKind Kind; public Vector2 C; public float Rx, Ry, Rot, Level, Depth, Bank;
@@ -65,8 +67,14 @@ namespace GE.Survival.Terrain
 
         public ValleyMap(int seed, ValleyShape shape)
         {
-            float t0 = Time.realtimeSinceStartup;
+            t0 = Time.realtimeSinceStartup;
             Seed = seed; S = shape;
+            // VALLEY-NET-1 stage B: the land from the river net (its own switch); else the hand-built valley
+            if (S.fromNet) NetFrame(); else AnalyticFrame();
+            Common();
+        }
+        void AnalyticFrame()
+        {
             float th = R(1) * Mathf.PI; ca = Mathf.Cos(th); sa = Mathf.Sin(th); Up = new Vector2(ca, sa);
             pondU = Mathf.Lerp(S.pondOffsetU.x, S.pondOffsetU.y, R(2)); pondV = Mathf.Lerp(S.pondOffsetV.x, S.pondOffsetV.y, R(3));
             sideHi = Mathf.Lerp(S.steepSide.x, S.steepSide.y, R(4)); sideLo = Mathf.Lerp(S.gentleSide.x, S.gentleSide.y, R(5));
@@ -97,7 +105,7 @@ namespace GE.Survival.Terrain
                 }
                 cu.Add(u0); creekMouth.Add(new Vector2(u0, sgn));
                 float wfi = Wf(u0), vtop = sgn * (wfi + S.creekStartBeyondFloor), vend = u0 > S.riverEndU ? RiverVAt(u0) : sgn * 30f;
-                float lean = S.creekLean * S.creekStartBeyondFloor, bow = (R(500 + c) * 2f - 1f) * S.creekBowM, walk = 0f; var rs = new System.Random(seed * 31 + c);
+                float lean = S.creekLean * S.creekStartBeyondFloor, bow = (R(500 + c) * 2f - 1f) * S.creekBowM, walk = 0f; var rs = new System.Random(Seed * 31 + c);
                 for (int k = 0; k < 120; k++)
                 {
                     float f = k / 119f; walk += Gauss(rs) * 1.6f;
@@ -176,7 +184,10 @@ namespace GE.Survival.Terrain
             PondCentre = pc - SpawnM; Beaver = hasBeaver ? bp - SpawnM : new Vector2(float.NaN, float.NaN);
             for (int q = 0; q < Oxbows.Count; q++) Oxbows[q] -= SpawnM;
             var away = (SpawnM - pc).normalized; float ang = Mathf.Atan2(away.y, away.x) + (R(12) * 2f - 1f) * 0.9f;
-            var firstM = SpawnM + S.subs.firstIslandM * new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)); FirstIsland = firstM - SpawnM;
+            firstM = SpawnM + S.subs.firstIslandM * new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)); FirstIsland = firstM - SpawnM;
+        }
+        void Common()
+        {
 
             // the coarse heights, the water distance, then the sub-biomes
             hC = new float[N * N];
@@ -191,24 +202,24 @@ namespace GE.Survival.Terrain
                 for (int i = 0; i < N; i++)
                 {
                     int n = j * N + i; var m = CellM(i, j);
-                    float t = Mathf.Max(Mathf.Abs(V(m)) - Wf(U(m)), 0f);
+                    float t = Frame(m, out _, out _);
                     shelter[n] = Noise.Fbm(Seed + 81, m.x, m.y, 1f / Mathf.Max(10f, sl.islandSize), 3) * 2.5f
                                + 0.9f * Mathf.Clamp01(1f - dWaterC[n] / 80f) + (t < 40f ? 1.1f * Mathf.Clamp01(1f - dCreekC[n] / 60f) : 0f)
                                + 2.4f * Mathf.Exp(-Sq((m - firstM).magnitude / 26f));
                 }
             });
             // the cut is taken over the LD's 1 km map round the pond (the walls past it would shift the share onto the floor)
-            var inner = new List<float>(); for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { var d = CellM(i, j) - pc; if (Mathf.Abs(d.x) <= 500f && Mathf.Abs(d.y) <= 500f) inner.Add(shelter[j * N + i]); }
+            var inner = new List<float>(); for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { var d = CellM(i, j) - pcM; if (Mathf.Abs(d.x) <= 500f && Mathf.Abs(d.y) <= 500f) inner.Add(shelter[j * N + i]); }
             inner.Sort(); ShelterCut = inner.Count > 0 ? inner[Mathf.Clamp((int)(sl.islandQuantile * inner.Count), 0, inner.Count - 1)] : 0f;
             Parallel.For(0, N, j =>
             {
                 for (int i = 0; i < N; i++)
                 {
                     int n = j * N + i; var m = CellM(i, j);
-                    float u = U(m), v = V(m), t = Mathf.Max(Mathf.Abs(v) - Wf(u), 0f), above = hC[n] - Floor(u);
+                    float t = Frame(m, out float inside, out float fl), above = hC[n] - fl;
                     float slope = SlopeCell(i, j), dSpawn = (m - SpawnM).magnitude, wetN = Noise.Fbm(Seed + 83, m.x, m.y, 1f / 400f, 3);
                     var sub = SubBiome.Burned;
-                    if (slope < sl.openMaxDeg && dRiverC[n] > sl.openFromRiverM && wetN > 0f && dWaterC[n] > sl.openFromWaterM && Mathf.Abs(v) < Wf(u) - sl.openInsideFloorM) sub = SubBiome.Open;
+                    if (slope < sl.openMaxDeg && dRiverC[n] > sl.openFromRiverM && wetN > 0f && dWaterC[n] > sl.openFromWaterM && inside > sl.openInsideFloorM) sub = SubBiome.Open;
                     if (shelter[n] > ShelterCut && dSpawn > sl.islandFromSpawnM && slope < sl.islandMaxDeg) sub = SubBiome.Spruce;
                     if (dWaterC[n] < sl.wetWithinM && above < sl.wetMaxAboveM && slope < sl.wetMaxDeg) sub = SubBiome.Wet;
                     if (slope > sl.sideFromDeg || above > sl.sideAboveM) sub = SubBiome.Side;
@@ -221,6 +232,12 @@ namespace GE.Survival.Terrain
             BuildMs = (Time.realtimeSinceStartup - t0) * 1000f;
         }
 
+        // the frame at m (map metres): how far past the floor's edge (0 on the floor), how far inside it, and the floor's height there
+        float Frame(Vector2 m, out float inside, out float floorH)
+        {
+            if (net != null) return NetFrameAt(m, out inside, out floorH);
+            float u = U(m); inside = Wf(u) - Mathf.Abs(V(m)); floorH = Floor(u); return Mathf.Max(-inside, 0f);
+        }
         // ---- the valley frame ----
         float R(int k) => Noise.Hash01(Seed, k, 211, 17);
         static float Sq(float v) => v * v;
@@ -349,7 +366,7 @@ namespace GE.Survival.Terrain
         // the ground (map metres): the carved valley, the water beds dug in, their banks eased
         float HeightM(float x, float z)
         {
-            float h = Carved(x, z, true); var m = new Vector2(x, z);
+            float h = net != null ? NetCarved(x, z) : Carved(x, z, true); var m = new Vector2(x, z);
             foreach (var w in waters)
             {
                 if (!w.Box.Contains(m)) continue;
@@ -367,6 +384,7 @@ namespace GE.Survival.Terrain
         // a water body's depth share at m (0 = dry .. 1 = its deepest), and q (its own distance measure: 1 at the shore)
         float Shape(Water w, Vector2 m, out float q)
         {
+            if (w.Kind == WaterKind.NetLake) return NetLakeShape(w, m, out q);
             var d = m - w.C;
             if (w.Kind == WaterKind.Pond)
             {
@@ -411,6 +429,7 @@ namespace GE.Survival.Terrain
                 }
                 return w.Level;
             }
+            if (net != null) return NetRiverLevel(m, ref depthShare, ref iceM, ref snowShare);
             float u = U(m);
             if (u <= S.riverTopU && u >= S.riverEndU && DistRiver(x, z) < S.channelFlatM + 6f)
             {
@@ -449,7 +468,7 @@ namespace GE.Survival.Terrain
         void Boxed(Water w, float r) { r += w.Bank + 4f; w.Box = new Rect(w.C.x - r, w.C.y - r, 2f * r, 2f * r); }
 
         // ---- distance to the river and the creeks: the coarse nearest-point map, then exact to the line pieces round it ----
-        float DistRiver(float x, float z) => DistLine(river, null, nearRiver, dRiverC, x, z);
+        float DistRiver(float x, float z) { if (net != null) { NetNearest(x, z, out _, out float d); return d; } return DistLine(river, null, nearRiver, dRiverC, x, z); }
         float DistCreek(float x, float z) => DistLine(creek, creekOf, nearCreek, dCreekC, x, z);
         float DistLine(IList<Vector2> pts, List<int> of, int[] near, float[] dC, float x, float z)
         {
@@ -524,29 +543,34 @@ namespace GE.Survival.Terrain
         {
             var m = new Vector2(x, z);
             foreach (var w in waters) { if (!w.Box.Contains(m)) continue; Shape(w, m, out float q); if (q < 1f + (w.Bank + 4f) / Mathf.Max(0.5f, w.QM)) return w.Level; }
+            if (net != null) return NetShoreLevel(m);
             float u = U(m); if (u <= S.riverTopU && u >= S.riverEndU && DistRiver(x, z) < S.channelFlatM + 20f) return RiverLevelU(u);
             return GroundData.NoWater;
         }
         // the river's line (world metres) and its water level at point k (the stand-in sheet)
         public int RiverPoints => river.Length;
         public Vector2 RiverWorld(int k) => river[k] - SpawnM;
-        public float RiverLevelAt(int k) => RiverLevelU(RiverU(k, river.Length - 1));
+        public float RiverLevelAt(int k) => net != null ? rLevel[k] - S.channelDepth + S.riverDepth : RiverLevelU(RiverU(k, river.Length - 1));
+        // VALLEY-NET-1: the net's rivers are many lines in one list: no strip from the end of one to the start of the next
+        public bool RiverBreak(int k) => lineOf != null && k + 1 < lineOf.Count && lineOf[k] != lineOf[k + 1];
         public bool RiverIce(float x, float z) => DistRiver(x + SpawnM.x, z + SpawnM.y) < S.channelFlatM;
-        public float FloorAt(float x, float z) => Floor(U(new Vector2(x + SpawnM.x, z + SpawnM.y)));
+        public float FloorAt(float x, float z) { var m = new Vector2(x + SpawnM.x, z + SpawnM.y); Frame(m, out _, out float fl); return fl; }
         public SubBiome Sub(float x, float z)
         {
             int i = Mathf.FloorToInt((x + SpawnM.x - o.x) / Cell), j = Mathf.FloorToInt((z + SpawnM.y - o.y) / Cell);
             if (i >= 0 && j >= 0 && i < N && j < N) return (SubBiome)subC[j * N + i];
-            var m = new Vector2(x + SpawnM.x, z + SpawnM.y); return Mathf.Abs(V(m)) > Wf(U(m)) + 20f ? SubBiome.Side : SubBiome.Burned;
+            var m = new Vector2(x + SpawnM.x, z + SpawnM.y); if (net != null) return NetSubFar(m);
+            return Mathf.Abs(V(m)) > Wf(U(m)) + 20f ? SubBiome.Side : SubBiome.Burned;
         }
         // the wind field: the way the air goes here (unit, xz) times a strength share (1 = the open floor). Down the valley line
         // near the floor, blended to the regional bearing up high; stronger with height, weaker in sheltered sub-biomes.
         public Vector2 Wind(float x, float z, out float share)
         {
-            var m = new Vector2(x + SpawnM.x, z + SpawnM.y); float above = Mathf.Max(0f, HeightM(m.x, m.y) - Floor(U(m)));
-            var down = -Up; float rd = regionalDeg * Mathf.Deg2Rad; var reg = new Vector2(Mathf.Sin(rd), Mathf.Cos(rd));
-            // down the valley: the end of the valley axis nearest the regional wind (the air comes in from the regional side)
-            if (Vector2.Dot(down, reg) < 0f) down = -down;
+            var m = new Vector2(x + SpawnM.x, z + SpawnM.y); Frame(m, out _, out float fl); float above = Mathf.Max(0f, HeightM(m.x, m.y) - fl);
+            var down = net != null ? NetDown(m) : -Up; float rd = regionalDeg * Mathf.Deg2Rad; var reg = new Vector2(Mathf.Sin(rd), Mathf.Cos(rd));
+            // down the valley: the end of the valley axis nearest the regional wind (the air comes in from the regional side); the net's
+            // valleys run their own way (the air drains down them)
+            if (net == null && Vector2.Dot(down, reg) < 0f) down = -down;
             float k = Smooth(0f, Mathf.Max(1f, S.windBlendM), above);
             var dir = Vector2.Lerp(down, reg, k); if (dir.sqrMagnitude < 1e-6f) dir = reg; dir.Normalize();
             share = (1f + S.windGainPer100m * above / 100f) * WindShare(Sub(x, z));
