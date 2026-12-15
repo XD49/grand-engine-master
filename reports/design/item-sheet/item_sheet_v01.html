@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sub-biome and item sheet v01</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;background:#eef0f2;color:#1d2226;margin:0;padding:18px;line-height:1.45}
+.wrap{max-width:1100px;margin:auto}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:19px;margin:28px 0 8px;border-bottom:2px solid #8a949c;padding-bottom:4px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:#c9502e;color:#fff;margin-left:6px}
+.note{background:#fff;border-left:4px solid #c9502e;padding:8px 12px;margin:10px 0}
+table{border-collapse:collapse;width:100%;background:#fff;margin:8px 0 4px;font-size:14px}
+th,td{border:1px solid #c3cad0;padding:6px 8px;vertical-align:top;text-align:left}
+th{background:#dde2e6}
+.first{background:#fff4d6}.later{color:#6a747c}
+.k{font-weight:600}
+svg{background:#fff;border:1px solid #c3cad0;width:100%;height:auto;display:block;margin:8px 0}
+.small{font-size:13px;color:#4a545c}
+ul{margin:6px 0 6px 20px;padding:0}
+</style></head><body><div class="wrap">
+<h1>Sub-biome and item sheet v01 <span class="tag">proposal, not approved</span></h1>
+<div class="small">Lead, 16 Dec 2026. First biome only (the valley). Yellow rows = my pick for the first build.</div>
+
+<div class="note">
+<b>The idea in four lines.</b><br>
+1. Every item has a place rule: sub-biome + one fact about the land.<br>
+2. Every item has a reason to be there, taken from real cold-country nature.<br>
+3. Every item has a way to be seen in snow without a marker.<br>
+4. The last table lists what this asks from Coder 4. That is the result you wanted from this plan.
+</div>
+
+<h2>1. The valley, cut across</h2>
+<svg viewBox="0 0 1100 330" font-family="Segoe UI,Arial" font-size="13">
+<rect width="1100" height="330" fill="#f6f8fa"/>
+<!-- ground -->
+<path d="M0,70 L90,80 L150,150 L230,175 L330,200 L430,212 L500,215 L520,232 L580,232 L600,215 L680,210 L760,205 L850,190 L930,150 L960,95 L1010,60 L1100,50 L1100,330 L0,330 Z" fill="#b9c2c9"/>
+<path d="M0,70 L90,80 L150,150 L230,175 L330,200 L430,212 L500,215 L520,232 L580,232 L600,215 L680,210 L760,205 L850,190 L930,150 L960,95 L1010,60 L1100,50" fill="none" stroke="#fff" stroke-width="7"/>
+<!-- water -->
+<rect x="520" y="224" width="60" height="9" fill="#7fb2d6"/>
+<!-- ravine notch -->
+<path d="M930,150 L945,170 L958,120" fill="#8f9aa2"/>
+<!-- spruce island -->
+<g fill="#2f4a3a"><path d="M300,196 l10,-38 l10,38z"/><path d="M322,198 l10,-46 l10,46z"/><path d="M345,201 l9,-34 l9,34z"/></g>
+<!-- burned snags -->
+<g stroke="#2a2a2a" stroke-width="3"><line x1="700" y1="209" x2="703" y2="160"/><line x1="725" y1="207" x2="722" y2="165"/><line x1="748" y1="206" x2="752" y2="170"/></g>
+<!-- reeds -->
+<g stroke="#8a7a45" stroke-width="2"><line x1="610" y1="214" x2="610" y2="198"/><line x1="618" y1="214" x2="619" y2="196"/><line x1="627" y1="213" x2="626" y2="199"/><line x1="636" y1="213" x2="637" y2="197"/></g>
+<!-- gravel + rocks -->
+<g fill="#5d666e"><ellipse cx="512" cy="224" rx="9" ry="6"/><ellipse cx="587" cy="226" rx="7" ry="5"/><ellipse cx="500" cy="216" rx="4" ry="3"/></g>
+<!-- boulder on open -->
+<ellipse cx="430" cy="206" rx="14" ry="10" fill="#5d666e"/>
+<!-- scree -->
+<g fill="#5d666e"><circle cx="165" cy="155" r="4"/><circle cx="178" cy="160" r="5"/><circle cx="192" cy="166" r="3"/><circle cx="902" cy="166" r="4"/><circle cx="915" cy="158" r="5"/></g>
+<!-- labels -->
+<g fill="#1d2226">
+<text x="20" y="40" class="k">Side (steep wall)</text><text x="20" y="56">cliff bands, scree at the foot</text>
+<text x="210" y="120">Spruce island</text><text x="210" y="136">shelter, live trees</text>
+<text x="395" y="170">Open floor</text><text x="395" y="186">windy, thin snow</text>
+<text x="505" y="265">River / Water</text><text x="485" y="281">bank, ice, open water</text>
+<text x="600" y="180">Wet flats</text>
+<text x="690" y="140">Burned stand</text><text x="690" y="156">dead black snags</text>
+<text x="900" y="225">Ravine</text><text x="880" y="241">side creek cut</text>
+<text x="965" y="40">Side (gentle wall)</text>
+</g>
+</svg>
+<div class="small">These eight names are the labels the land already carries in code: Burned, River, Wet, Spruce, Open, Side, Ravine, Water.</div>
+
+<h2>2. The riverbank, close up (your example)</h2>
+<svg viewBox="0 0 1100 300" font-family="Segoe UI,Arial" font-size="13">
+<rect width="1100" height="300" fill="#f6f8fa"/>
+<!-- river plan view -->
+<path d="M0,110 C200,110 260,40 420,60 C620,85 640,240 820,235 C940,232 1000,190 1100,190" fill="none" stroke="#7fb2d6" stroke-width="56"/>
+<path d="M0,110 C200,110 260,40 420,60 C620,85 640,240 820,235 C940,232 1000,190 1100,190" fill="none" stroke="#fff" stroke-width="30" stroke-dasharray="70 26" opacity=".75"/>
+<!-- gravel bar inside bend 1 (below curve top) -->
+<ellipse cx="380" cy="104" rx="70" ry="13" fill="#9aa3aa"/>
+<g fill="#5d666e"><circle cx="350" cy="104" r="3"/><circle cx="372" cy="107" r="4"/><circle cx="395" cy="102" r="3"/><circle cx="415" cy="106" r="3"/></g>
+<!-- cut bank outside bend 1 -->
+<path d="M300,28 C360,14 440,18 500,40" fill="none" stroke="#6b4b32" stroke-width="5"/>
+<!-- log jam outside bend 2 -->
+<g stroke="#6b4b32" stroke-width="5"><line x1="610" y1="250" x2="680" y2="272"/><line x1="625" y1="270" x2="690" y2="252"/><line x1="640" y1="246" x2="668" y2="282"/></g>
+<!-- gravel bar inside bend 2 -->
+<ellipse cx="760" cy="196" rx="60" ry="12" fill="#9aa3aa"/>
+<!-- half sunk rocks on edge -->
+<g fill="#3f474d"><ellipse cx="150" cy="138" rx="10" ry="7"/><ellipse cx="560" cy="60" rx="9" ry="6"/><ellipse cx="930" cy="205" rx="11" ry="7"/></g>
+<!-- boulder in stream -->
+<ellipse cx="1010" cy="196" rx="13" ry="9" fill="#3f474d"/>
+<g fill="#1d2226">
+<text x="330" y="135" class="k">gravel bar</text><text x="300" y="151">inside of the bend: small stones</text>
+<text x="330" y="12">cut bank, outside of the bend: clay, roots</text>
+<text x="560" y="295">log jam, outside of the bend: big wood, already down</text>
+<text x="110" y="165">edge rock, half in the water</text>
+<text x="700" y="180">gravel bar</text>
+<text x="950" y="170">boulder, steep reach</text>
+<text x="20" y="285" class="small">Blue = river. White dashes = snow on the ice. Seen from above.</text>
+</g>
+</svg>
+<ul class="small">
+<li><b>Real fact:</b> a river drops gravel on the inside of a bend and cuts the bank on the outside. Floating wood piles up on the outside.</li>
+<li><b>Real fact:</b> rocks at the edge keep the water moving, so ice is thin and dark around them. They show without any marker.</li>
+</ul>
+
+<h2>3. The sheet</h2>
+<table>
+<tr><th style="width:11%">Sub-biome</th><th style="width:15%">Item</th><th style="width:22%">Place rule (land fact)</th><th style="width:20%">How you see it in snow</th><th style="width:20%">What it is for</th><th>Needs</th></tr>
+
+<tr class="first"><td rowspan="4" class="k">River bank</td><td>Cobble (hand stone)</td><td>Gravel bar: inside of a bend, 0 to 3 m from the edge</td><td>Wind and water keep the bar half bare; dark stones</td><td>Hammer stone, fire ring, weight</td><td>hand</td></tr>
+<tr class="first"><td>Edge rock</td><td>On the water line, 1 m in to 1 m out, half sunk</td><td>Dark ice ring around it</td><td>Landmark; sharp flakes when hit with a cobble = first blade</td><td>cobble</td></tr>
+<tr class="later"><td>Clay</td><td>Cut bank: outside of a bend, steep edge above the water</td><td>Brown wall with no snow on it</td><td>Later: oven, seal, pots</td><td>shovel</td></tr>
+<tr class="first"><td>Log jam</td><td>Outside of a bend, at the edge, one per long reach</td><td>Big dark pile, seen from far</td><td>Big wood already cut down; wet, so bad firewood</td><td>drag</td></tr>
+
+<tr class="first"><td rowspan="3" class="k">Wet flats</td><td>Reed heads</td><td>Flat, within 15 m of still water, in patches</td><td>Stand above the snow, pale yellow</td><td>Tinder fluff; stems for bed and roof thatch</td><td>hand</td></tr>
+<tr class="first"><td>Willow shoots</td><td>Flat, wet, at the edge of creeks and ponds</td><td>Red-brown thin rods above the snow</td><td>Bindings: ties two wood pieces together</td><td>hand / blade</td></tr>
+<tr class="later"><td>Frozen berries</td><td>Low hummocks, 0.2 to 0.5 m above the flat</td><td>Hummock shape; red dots where snow is thin</td><td>Food that heals a little</td><td>hand</td></tr>
+
+<tr class="first"><td rowspan="3" class="k">Spruce island</td><td>Dead twigs and branches</td><td>Within 1.5 m of a live trunk</td><td>Snow is always shallow in the hollow around a trunk</td><td>Dry fire starter, found without a tool</td><td>hand</td></tr>
+<tr class="first"><td>Spruce boughs</td><td>On live trees, low branches</td><td>Green on white</td><td>Bed, roof, wind wall</td><td>hand / blade</td></tr>
+<tr class="later"><td>Resin lumps</td><td>On wounded trunks, a few per island</td><td>Amber drip on dark bark</td><td>Torch fuel, glue, lights wet wood</td><td>blade</td></tr>
+
+<tr class="first"><td rowspan="3" class="k">Burned stand</td><td>Dry standing dead wood</td><td>The snags themselves</td><td>Black poles, seen from far</td><td>Best firewood: dry all year</td><td>axe / push</td></tr>
+<tr class="first"><td>Charcoal</td><td>At the foot of burned stumps</td><td>Black on white; soot stains the snow</td><td>Long hot fuel; later needed for metal</td><td>hand</td></tr>
+<tr class="later"><td>Resin stump wood</td><td>Old stumps in the stump field</td><td>Stump mounds in rows</td><td>Lights even when wet</td><td>axe</td></tr>
+
+<tr class="first"><td rowspan="2" class="k">Open floor</td><td>Lone boulder</td><td>Flat, far from trees, far apart by the beat rule</td><td>Tall dark shape; a drift on its lee side</td><td>Wind shadow for a camp; landmark</td><td>none</td></tr>
+<tr class="first"><td>Dead machine scrap</td><td>Anywhere, rare; more on the open floor</td><td>A mound with one part sticking out</td><td>First metal (agreed)</td><td>hand, then tool</td></tr>
+
+<tr class="later"><td rowspan="2" class="k">Side (walls)</td><td>Flat slab stones</td><td>Scree: at the foot of a cliff band</td><td>Steep scree holds little snow</td><td>Hearth, oven floor, wall base</td><td>carry</td></tr>
+<tr class="later"><td>Ore stone</td><td>In the cliff band face</td><td>Rust streak on grey rock</td><td>Iron, later</td><td>pickaxe</td></tr>
+
+<tr class="later"><td class="k">Ravine</td><td>Sheltered dry wood, sharp stone</td><td>Ravine floor, out of the wind</td><td>Less snow under the overhang side</td><td>Cold-safe pocket to work in; blade stone</td><td>hand</td></tr>
+
+<tr class="later"><td class="k">Water</td><td>Ice, open water</td><td>Ponds frozen, river partly open</td><td>Bare dark ice where the wind sweeps</td><td>Water for later needs; ice breaking is its own job</td><td>tool</td></tr>
+</table>
+<div class="small">Count for the first build: 11 items. Art cost: most are small props; reeds, willow and boughs are plants.</div>
+
+<h2>4. How this makes progression without a script</h2>
+<ul>
+<li><b>Nothing is placed for the story.</b> Every item sits where nature puts it.</li>
+<li><b>The gate is the tool, not the place.</b> Hand first, then cobble, then stone blade, then axe, later pickaxe.</li>
+<li><b>One chain the player finds alone:</b> cobble + edge rock = stone flake. Flake + branch + willow binding = first axe. Axe + big wood = work bench.</li>
+<li><b>Each step needs two or three sub-biomes.</b> That is the reason to walk the whole first area.</li>
+<li><b>Fire wood and building wood separate by themselves.</b> Burned snags are dry and burn well. Log jam wood is wet and burns badly but builds fine.</li>
+</ul>
+
+<h2>5. What this asks from Coder 4 (the result of this plan)</h2>
+<table>
+<tr><th style="width:30%">Land fact</th><th style="width:30%">Used by</th><th>Status today</th></tr>
+<tr><td>Sub-biome, height, slope</td><td>All</td><td>Exists</td></tr>
+<tr><td>Distance to the water edge, kind of water</td><td>Bank items, reeds, willow</td><td>Approved yesterday, being added</td></tr>
+<tr><td>In the water or on land; height of the water surface</td><td>Edge rock half sunk</td><td>Missing</td></tr>
+<tr><td>Inside or outside of a bend</td><td>Gravel bar, cut bank, log jam</td><td>Missing</td></tr>
+<tr><td>How steep the stream runs here</td><td>Boulders in the stream</td><td>Missing, small</td></tr>
+<tr><td>Still water or running water</td><td>Reeds</td><td>Comes with "kind of water"</td></tr>
+<tr><td>Nearest tree and its kind</td><td>Twigs in the trunk hollow, boughs, resin</td><td>To check: who owns tree places</td></tr>
+<tr><td>Foot of a cliff band</td><td>Slab stones, ore</td><td>Missing; not in the first build</td></tr>
+<tr><td>Wind exposure at the point</td><td>Bare ice, thin snow, drifts</td><td>Exists inside the wind code; needs one read</td></tr>
+<tr><td>Snow depth at the point</td><td>How much of an item shows</td><td>Exists in the snow code; needs one read</td></tr>
+</table>
+
+<h2>6. Cons and open points</h2>
+<ul>
+<li><b>Eleven items is a lot of small art.</b> Art is paused, so the first test would use grey shapes.</li>
+<li><b>Tree hollows in the snow are not built.</b> Real snow is shallow around trunks; ours is flat there today.</li>
+<li><b>Willow binding adds a new step</b> to every early recipe. It may feel like a chore.</li>
+<li><b>Wet against dry wood is a new rule.</b> It fits the fire system but is not built.</li>
+<li><b>Berries need a decision:</b> food only heals, as you said. I kept them out of the first build.</li>
+<li><b>Amounts are not in this sheet.</b> How many per area is your balance call after a first walk.</li>
+</ul>
+</div></body></html>
