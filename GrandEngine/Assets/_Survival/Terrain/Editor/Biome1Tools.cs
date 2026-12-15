@@ -348,7 +348,7 @@ namespace GE.Survival.Terrain.EditorTools
                 }
             }
             catch (System.Exception e) { Debug.LogException(e); code = 1; }
-            ValleyMap.SpruceIslands = false;
+            ValleyMap.SpruceIslands = true; // back to the default
             EditorApplication.Exit(code);
         }
         public static void MapsAndQuit()

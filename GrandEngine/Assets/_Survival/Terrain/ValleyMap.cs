@@ -252,7 +252,7 @@ namespace GE.Survival.Terrain
         // smooth value noise along one line, -1..1
         float Vn(int salt, float x) { int k = Mathf.FloorToInt(x); float f = x - k; f = f * f * (3f - 2f * f); return Mathf.Lerp(Noise.Hash01(Seed, k, salt, 7), Noise.Hash01(Seed, k + 1, salt, 7), f) * 2f - 1f; }
         float Bend(float u) => S.bendM * (Vn(61, u / Mathf.Max(50f, S.bendLength) + 0.5f) - Vn(61, 0.5f));
-        public static bool SpruceIslands; // SPRUCE-ISL switch (default off: the spruce follows the water as before)
+        public static bool SpruceIslands = true; // SPRUCE-ISL switch (director 12-16: ON, islands; off = the spruce along the water as before)
         Vector2 CellM(int i, int j) => o + new Vector2((i + 0.5f) * Cell, (j + 0.5f) * Cell);
         // the floor's half width at u: floorHalfWidth, wobbling by floorWobble over wobbleLength (smooth value noise, any u)
         public float Wf(float u)
