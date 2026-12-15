@@ -12,3 +12,6 @@ The loop: go out -> pick things up from the floor -> come back -> craft -> go ou
 **Why:** of the play styles in [[simulation-sandbox-survival]] (cozy, adventure, building), this one comes first; fighting/raiding and farming come after.
 
 **How to apply:** every next design and job serves this loop: ground items per sub-biome, workbench (big wood), building system, carrying, tools as gates (pickaxe). No scripted drivers ([[leave-camp-proposal-12-15]]). Lead's design page: reports/design/main-loop/main_loop_v01.html (proposal, check its status in Park).
+
+**Director's answers to main_loop_v01, 12-15 night:** loop YES. Work bench uses nearby materials, no loading: YES. Snow + snapping wood pieces as building system: YES. First metal comes from scrap of dead objects: YES (explore later whether only fire makers or more sources).
+**Open problems he named (talk + test):** (1) how to separate firewood from building materials when the bench/build takes what lies nearby; (2) how to show loot in the snow.
