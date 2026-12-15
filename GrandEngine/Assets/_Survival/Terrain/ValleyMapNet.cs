@@ -536,11 +536,43 @@ namespace GE.Survival.Terrain
         float NetRiverLevel(Vector2 m, ref float depthShare, ref float iceM, ref float snowShare)
         {
             NetNearest(m.x, m.y, out int k, out float dr);
-            if (k < 0 || rWet[k] <= 0.05f || rRav[k] >= 0.5f || rSlope[k] >= S.netDrySlope || dr >= rHalf[k] + Mathf.Min(6f, rHalf[k])) return GroundData.NoWater;
+            // B2 walk: the nearest line can be a dry one (a ravine, a steep stretch) beside a wet channel's bed (at a junction): the
+            // nearest wet line round it then, a hole in the ice otherwise (seed 3, (298,-253): 0.6 m down to the bed, ice all round)
+            // (a wet line is no nearer than the nearest line: past the widest wet reach there is none, and the search is skipped)
+            if (!WetAt(k, dr)) { if (k < 0 || dr >= MaxWetReach()) return GroundData.NoWater; k = NetNearestWet(m, out dr); if (k < 0) return GroundData.NoWater; }
             depthShare = 1f;
             bool open = rKind[k] == 0 && (rSlope[k] >= S.riverOpenSlope || Mathf.Clamp01(Noise.Fbm(Seed + 101, river[k].x, river[k].y, 1f / Mathf.Max(5f, S.riffleSizeM), 2) * 1.5f + 0.5f) > 1f - S.riffleShare);
             if (S.riverIce && !open) { iceM = S.riverIceThickness * MouthShare(m); snowShare = IceSnow(m, 0.5f, iceM); }
             return LineLevel(k, m) - rCarve[k] + rWet[k];
+        }
+        float maxWetReach = -1f;
+        float MaxWetReach()
+        {
+            if (maxWetReach >= 0f) return maxWetReach; float r = 0f;
+            for (int k = 0; k < rHalf.Length; k++) if (rWet[k] > 0.05f && rRav[k] < 0.5f) r = Mathf.Max(r, rHalf[k] + Mathf.Min(6f, rHalf[k]));
+            return maxWetReach = r;
+        }
+        bool WetAt(int k, float dr) => k >= 0 && rWet[k] > 0.05f && rRav[k] < 0.5f && rSlope[k] < S.netDrySlope && dr < rHalf[k] + Mathf.Min(6f, rHalf[k]);
+        // the nearest line point that carries water here: every line point nearest a cell of the 4 x 4 round m, the exact distance to
+        // its line's pieces 16 m either way
+        int NetNearestWet(Vector2 p, out float dBest)
+        {
+            dBest = 1e9f; int best = -1; if (nearRiver == null) return -1;
+            int i0 = Mathf.FloorToInt((p.x - o.x) / Cell - 0.5f), j0 = Mathf.FloorToInt((p.y - o.y) / Cell - 0.5f);
+            for (int j = j0 - 1; j <= j0 + 2; j++)
+                for (int i = i0 - 1; i <= i0 + 2; i++)
+                {
+                    if (i < 0 || j < 0 || i >= N || j >= N) continue; int kk = nearRiver[j * N + i]; if (kk < 0) continue;
+                    int a = Mathf.Max(0, kk - 8), b = Mathf.Min(river.Length - 1, kk + 8);
+                    for (int s = a; s < b; s++)
+                    {
+                        if (lineOf[s] != lineOf[s + 1]) continue;
+                        var ab = river[s + 1] - river[s]; float l = ab.sqrMagnitude, t = l > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - river[s], ab) / l) : 0f;
+                        float d = (p - (river[s] + ab * t)).magnitude; int ks = t < 0.5f ? s : s + 1;
+                        if (d < dBest && WetAt(ks, d)) { dBest = d; best = ks; }
+                    }
+                }
+            return best;
         }
         float NetShoreLevel(Vector2 m)
         {

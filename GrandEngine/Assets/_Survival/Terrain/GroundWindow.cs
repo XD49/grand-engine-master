@@ -25,13 +25,14 @@ namespace GE.Survival.Terrain
         readonly long startI, startJ;
         readonly Dictionary<(long, long), GroundData.Page> kept = new Dictionary<(long, long), GroundData.Page>();
         // pages made ahead on worker threads (Ahead pages round the window), by world page: heights and kinds, ready to copy in
-        sealed class Made { public float[] H; public GroundKind[] K; public float[] W; public float[] I, S; } // W: the water's level (null: none on the page); I: its ice, m; S: the snow share on it
+        sealed class Made { public float[] H; public GroundKind[] K; public float[] W; public float[] I, S; public GroundKind[] FK; public float[] FS, FI; } // W: the water's level (null: none on the page); I: its ice, m; S: the snow share on it
         readonly ConcurrentDictionary<(long, long), Made> made = new ConcurrentDictionary<(long, long), Made>();
         readonly HashSet<(long, long)> asked = new HashSet<(long, long)>();
         public int Ahead = 2;
-        // one low-priority worker makes them, nearest first (a pool of workers on every core starved the main thread)
+        // two low-priority workers make them, nearest first (a pool of workers on every core starved the main thread; B2 walk: one
+        // fell behind at the gate's fast walk on the river net, whose water costs more: pages made late, 53-64 ms fills)
         readonly BlockingCollection<(long, long)> queue = new BlockingCollection<(long, long)>();
-        Thread worker;
+        Thread worker, worker2;
         public float LastAheadMs { get; private set; }
         public int PagesFromAhead { get; private set; }
         public int PagesMadeLate { get; private set; } // not ready in time: made on the spot (the slow path)
@@ -58,6 +59,8 @@ namespace GE.Survival.Terrain
             Generate(0, 0, n, n);
             worker = new Thread(Work) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal, Name = "GroundWindow ahead" };
             worker.Start();
+            worker2 = new Thread(Work) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal, Name = "GroundWindow ahead 2" };
+            worker2.Start();
             MakeAhead();
         }
 
@@ -106,6 +109,15 @@ namespace GE.Survival.Terrain
                 float wl = gen.WaterLevel((bi + i + 1) * cell, (bj + j + 1) * cell, out float iceM, out float snowSh);
                 if (wl > hs[k]) { if (m.W == null) { m.W = new float[Page * Page]; m.I = new float[Page * Page]; m.S = new float[Page * Page]; for (int w = 0; w < m.W.Length; w++) m.W[w] = GroundData.NoWater; } m.W[j * Page + i] = wl; m.I[j * Page + i] = iceM; m.S[j * Page + i] = snowSh; }
             }
+            // B2 walk: the points as TerrainGen.SetPoint sets them (kind, snow, ice), made here so the main thread copies rows
+            int pn = Page * Page; m.FK = new GroundKind[pn]; m.FS = new float[pn]; m.FI = new float[pn];
+            for (int k = 0; k < pn; k++)
+            {
+                float wl = m.W != null ? m.W[k] : GroundData.NoWater, h = m.H[k], sh = m.S != null ? m.S[k] : 1f; var kd = m.K[k];
+                if (!(wl > h)) { m.FK[k] = kd; m.FS[k] = Mathf.Max(0f, gen.BornSnow(kd) * sh); }
+                else if (m.I[k] >= GroundData.MinWalkIce) { m.FK[k] = GroundKind.Ice; m.FS[k] = Mathf.Max(0f, gen.BornSnow(kd) * sh); m.FI[k] = Mathf.Max(0f, m.I[k]); }
+                else m.FK[k] = kd;
+            }
             return m;
         }
         // a page of the window from the seed: from the made-ahead store when ready, else made now
@@ -114,11 +126,9 @@ namespace GE.Survival.Terrain
             var key = WorldPage(i0, j0); asked.Remove(key);
             if (made.TryRemove(key, out var m)) PagesFromAhead++;
             else { m = Make(key.Item1, key.Item2); PagesMadeLate++; }
-            for (int j = 0; j < Page; j++) for (int i = 0; i < Page; i++)
-            {
-                int k = j * Page + i;
-                gen.SetPoint(Data, i0 + i, j0 + j, m.H[k], m.K[k], m.W != null ? m.W[k] : GroundData.NoWater, m.I != null ? m.I[k] : 0f, m.S != null ? m.S[k] : 1f);
-            }
+            Data.SetGeneratedBlock(i0, j0, Page, Page, m.H, m.FK, m.FS, m.FI);
+            if (m.W != null)
+                for (int j = 0; j < Page; j++) for (int i = 0; i < Page; i++) { int k = j * Page + i; if (m.W[k] > m.H[k]) Data.SetWater(i0 + i, j0 + j, m.W[k]); }
         }
 
         // local point (i, j) -> world metres
@@ -166,7 +176,7 @@ namespace GE.Survival.Terrain
 
         public void Shift(int di, int dj)
         {
-            float t0 = Time.realtimeSinceStartup;
+            float t0 = Time.realtimeSinceStartup; Data.ClearShiftCost();
             int n = Page * Pages;
             // 1. keep the changes on the pages that leave
             for (int pj = 0; pj < Pages; pj++) for (int pi = 0; pi < Pages; pi++)

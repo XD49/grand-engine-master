@@ -270,6 +270,10 @@ namespace GE.Survival.Core
         // changed; GAP-2 (Lead 12-14, the 101 ms frames): only 12 m round the player, the rest nearest first within BudgetMs a frame
         // (a time budget, not a count); the fine prints do the same
         public float NearAllM = 12f, BudgetMs = 3f;
+        // B2 walk (the 54-67 ms chunk frames at the gate's fast walk: 7 near redraws on top of the ring's builds): the near redraws
+        // share NearBudgetMs with the ring this frame (the nearest one always); the rest wait a frame (redraws only: new ring chunks are still
+        // all made at once, so no missing faces)
+        public float NearBudgetMs = 10f; float tickT0 = -1f;
         public void FlushBudget()
         {
             if (MaxRebuildsPerFrame <= 0 || dirty.Count <= MaxRebuildsPerFrame) { RebuildAll(false); return; }
@@ -279,8 +283,9 @@ namespace GE.Survival.Core
             order.Sort(byDist);
             for (int k = 0, far = 0; k < order.Count; k++)
             {
-                int n = order[k]; bool near = RectDist(n) <= NearAllM;
+                int n = order[k]; float rd = RectDist(n); bool near = rd <= NearAllM;
                 if (!near && far++ >= 1 && (Time.realtimeSinceStartup - t0) * 1000f >= BudgetMs) break;
+                if (near && k > 0 && tickT0 >= 0f && (Time.realtimeSinceStartup - tickT0) * 1000f >= NearBudgetMs) break; // the nearest always
                 Rebuild(n % ChunksX, n / ChunksX, false); Rebuilds++; dirty.Remove(n);
             }
             LastRebuildMs = (Time.realtimeSinceStartup - t0) * 1000f;
@@ -357,9 +362,11 @@ namespace GE.Survival.Core
             if (ShiftedThisFrame) { if (!DeferOnShift) { using (pFlush.Auto()) FlushNear(); using (pBake.Auto()) BakeNear(); } }
             else
             {
+                tickT0 = Time.realtimeSinceStartup;
                 using (pRing.Auto()) if (RingMode) UpdateRing();
                 using (pRecheck.Auto()) Recheck();
                 using (pFlush.Auto()) FlushBudget();
+                tickT0 = -1f;
                 using (pBake.Auto()) BakeStale(false);
             }
             LastTickRebuilds = Rebuilds - r0; LastTickBakes = Bakes - b0;

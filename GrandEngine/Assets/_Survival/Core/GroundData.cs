@@ -106,6 +106,18 @@ namespace GE.Survival.Core
             int n = Index(i, j); ground[n] = groundY; kind[n] = k; ice[n] = Mathf.Max(0f, iceThickness);
             float s = Mathf.Max(0f, snowDepth); snowGen[n] = s; loose[n] = s; packed[n] = 0f; packedGen[n] = 0f;
         }
+        // B2 walk (the shift frame's fill): a block of points as SetGenerated sets them, whole rows at a time; arrays w x h, row
+        // by row (no water: the caller sets it where there is some)
+        public void SetGeneratedBlock(int i0, int j0, int w, int h, float[] groundY, GroundKind[] k, float[] snowDepth, float[] iceThickness)
+        {
+            for (int j = 0; j < h; j++)
+            {
+                int n = Index(i0, j0 + j), s = j * w;
+                Array.Copy(groundY, s, ground, n, w); Array.Copy(k, s, kind, n, w); Array.Copy(iceThickness, s, ice, n, w);
+                Array.Copy(snowDepth, s, snowGen, n, w); Array.Copy(snowDepth, s, loose, n, w);
+                Array.Clear(packed, n, w); Array.Clear(packedGen, n, w);
+            }
+        }
         // PACKED-BASE: after SetGenerated, this much of the generated snow is a packed base (clamped to the snow); it is what the
         // generator made, so it is not an edit, and ClearEdits / an empty snow edit go back to it
         public void SetGeneratedPacked(int i, int j, float packedDepth)
@@ -310,6 +322,7 @@ namespace GE.Survival.Core
         public void Shift(int di, int dj)
         {
             if (di == 0 && dj == 0) return;
+            long ts0 = System.Diagnostics.Stopwatch.GetTimestamp();
             ShiftLayer(ground, di, dj, 0f); ShiftLayer(snowGen, di, dj, 0f); ShiftLayer(packedGen, di, dj, 0f); ShiftLayer(ice, di, dj, 0f);
             ShiftLayer(loose, di, dj, 0f); ShiftLayer(packed, di, dj, 0f); ShiftLayer(water, di, dj, NoWater); ShiftLayer(kind, di, dj, GroundKind.FrozenSoil);
             if (groundEdits.Count > 0)
@@ -323,7 +336,9 @@ namespace GE.Survival.Core
                 groundEdits.Clear(); foreach (var kv in moved) groundEdits[kv.Key] = kv.Value;
             }
             Origin += new Vector2(di * Cell, dj * Cell);
+            ShiftCoreMs += MsSince(ts0); long ts1 = System.Diagnostics.Stopwatch.GetTimestamp();
             Shifted?.Invoke(di, dj);
+            ShiftListenMs += MsSince(ts1);
         }
         void ShiftLayer<T>(T[] a, int di, int dj, T blank) => ShiftGrid(a, Nx, Nz, di, dj, blank);
         // the same move on any nx x nz grid of its own (rigs keep per-point or per-cell arrays: SnowField's lattice, its wall points)
@@ -394,39 +409,67 @@ namespace GE.Survival.Core
         public void EndSave() => SaveExport = false;
         public void RaiseReloading() => Reloading?.Invoke();
         // read a page out (w x h points from i0, j0); no change to the grid
+        // shift cost split (ms, summed since the window's shift began; the walk gate reads them)
+        public double ExportCoreMs, ExportListenMs, ShiftCoreMs, ShiftListenMs, ImportCoreMs, ImportListenMs;
+        public void ClearShiftCost() { ExportCoreMs = ExportListenMs = ShiftCoreMs = ShiftListenMs = ImportCoreMs = ImportListenMs = 0; }
+        static double MsSince(long t) => (System.Diagnostics.Stopwatch.GetTimestamp() - t) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
         public Page ExportPage(int i0, int j0, int w, int h)
         {
-            var p = new Page { W = w, H = h, Loose = new float[w * h], Packed = new float[w * h], GroundEdits = new Dictionary<int, CellEdit>() };
-            bool wet = false;
-            for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
+            long ts0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            var p = new Page { W = w, H = h, GroundEdits = new Dictionary<int, CellEdit>() };
+            // B2 walk (the shift frame's keep, 7-22 ms): first only look (a page nobody changed is most of them), the ground edits
+            // found from the edits (few), not looked up per point; the snow and water are copied, whole rows, only for a page that
+            // is kept (Changed, by the data or by a listener: the listeners never read them)
+            int a0 = Mathf.Max(0, i0), a1 = Mathf.Min(Nx, i0 + w);
+            for (int j = 0; j < h && !p.Changed; j++)
             {
-                int gi = i0 + i, gj = j0 + j; if (!InRange(gi, gj)) continue;
-                int n = Index(gi, gj), k = j * w + i;
-                p.Loose[k] = loose[n]; p.Packed[k] = packed[n];
-                if (groundEdits.TryGetValue(n, out var e)) { p.GroundEdits[k] = e; p.Changed = true; }
-                else if (!p.Changed && SnowEdited(n)) p.Changed = true;
-                if (water[n] != NoWater) wet = true;
+                int gj = j0 + j; if (gj < 0 || gj >= Nz || a1 <= a0) continue;
+                int n0 = Index(a0, gj), len = a1 - a0;
+                for (int q = 0; q < len; q++) if (SnowEdited(n0 + q)) { p.Changed = true; break; }
+            }
+            foreach (var kv in groundEdits)
+            {
+                int gi = kv.Key % Nx, gj = kv.Key / Nx, i = gi - i0, j = gj - j0;
+                if (i >= 0 && j >= 0 && i < w && j < h) { p.GroundEdits[j * w + i] = kv.Value; p.Changed = true; }
+            }
+            ExportCoreMs += MsSince(ts0); long ts1 = System.Diagnostics.Stopwatch.GetTimestamp();
+            PageExported?.Invoke(p, i0, j0);
+            ExportListenMs += MsSince(ts1); ts0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            if (p.Changed || SaveExport) CopyPage(p, i0, j0, a0, a1);
+            ExportCoreMs += MsSince(ts0);
+            return p;
+        }
+        void CopyPage(Page p, int i0, int j0, int a0, int a1)
+        {
+            int w = p.W, h = p.H; p.Loose = new float[w * h]; p.Packed = new float[w * h]; bool wet = false;
+            for (int j = 0; j < h; j++)
+            {
+                int gj = j0 + j; if (gj < 0 || gj >= Nz || a1 <= a0) continue;
+                int n0 = Index(a0, gj), k0 = j * w + (a0 - i0), len = a1 - a0;
+                System.Array.Copy(loose, n0, p.Loose, k0, len); System.Array.Copy(packed, n0, p.Packed, k0, len);
+                if (!wet) for (int q = 0; q < len; q++) if (water[n0 + q] != NoWater) { wet = true; break; }
             }
             if (wet)
             {
                 p.Water = new float[w * h];
                 for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) { int gi = i0 + i, gj = j0 + j; p.Water[j * w + i] = InRange(gi, gj) ? water[Index(gi, gj)] : NoWater; }
             }
-            PageExported?.Invoke(p, i0, j0);
-            return p;
         }
         // put a stored page back over freshly generated points (no events: the caller marks the area)
         public void ImportPage(Page p, int i0, int j0)
         {
+            long ts0 = System.Diagnostics.Stopwatch.GetTimestamp();
             for (int j = 0; j < p.H; j++) for (int i = 0; i < p.W; i++)
             {
                 int gi = i0 + i, gj = j0 + j; if (!InRange(gi, gj)) continue;
                 int n = Index(gi, gj), k = j * p.W + i;
-                loose[n] = p.Loose[k]; packed[n] = p.Packed[k];
+                if (p.Loose != null) { loose[n] = p.Loose[k]; packed[n] = p.Packed[k]; }
                 if (p.GroundEdits.TryGetValue(k, out var e)) groundEdits[n] = e; else groundEdits.Remove(n);
                 if (p.Water != null) water[n] = p.Water[k];
             }
+            ImportCoreMs += MsSince(ts0); long ts1 = System.Diagnostics.Stopwatch.GetTimestamp();
             PageImported?.Invoke(p, i0, j0);
+            ImportListenMs += MsSince(ts1);
         }
 
         // ---- world queries ----

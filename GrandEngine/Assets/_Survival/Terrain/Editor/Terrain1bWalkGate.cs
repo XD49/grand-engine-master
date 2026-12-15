@@ -176,7 +176,7 @@ namespace GE.Survival.Terrain.EditorTools
                     float flat = Flat(w - lastWorld).magnitude, allowed = Mathf.Max(T.Player.Speed, 1f) * Time.deltaTime * 3f + 1f;
                     if (flat > allowed) { worstJump = Mathf.Max(worstJump, flat - allowed); Log($"JUMP at a shift: {flat:0.00} m in one frame (allowed {allowed:0.00})"); }
                     shiftLift = Mathf.Max(shiftLift, Mathf.Abs(over - lastOver));
-                    if (T.Window.LastShiftMs > 30f) Log($"slow shift {T.Window.LastShiftMs:0.0} ms: keep {T.Window.LastKeepMs:0.0}, move {T.Window.LastMoveMs:0.0}, fill {T.Window.LastFillMs:0.0}; prints {M.Prints.PressedPoints} pressed / {M.Prints.HiddenPoints} hidden, pass log {M.Pack.PassLog}");
+                    if (T.Window.LastShiftMs > 25f) Log($"slow shift {T.Window.LastShiftMs:0.0} ms: keep {T.Window.LastKeepMs:0.0} (copy {T.Window.Data.ExportCoreMs:0.0}, rigs {T.Window.Data.ExportListenMs:0.0}), move {T.Window.LastMoveMs:0.0} (copy {T.Window.Data.ShiftCoreMs:0.0}, rigs {T.Window.Data.ShiftListenMs:0.0}), fill {T.Window.LastFillMs:0.0} (put back {T.Window.Data.ImportCoreMs:0.0}, rigs {T.Window.Data.ImportListenMs:0.0}); prints {M.Prints.PressedPoints} pressed / {M.Prints.HiddenPoints} hidden, pass log {M.Pack.PassLog}");
                 }
                 else calmLift = Mathf.Max(calmLift, Mathf.Abs(over - lastOver));
                 if (T.Player.Grounded) { float oc = OverCollider(p); if (oc < lowestOverCollider) { lowestOverCollider = oc; lowestWhere = $"{Flat(w).magnitude:0} m out, slope {T.Gen.SlopeDeg(w.x, w.z):0} deg, {over:0.00} m over the bilinear ground, {overHit}{(shifted ? ", a shift frame" : "")}"; } }
@@ -250,6 +250,16 @@ namespace GE.Survival.Terrain.EditorTools
             // the land walls this start in: the farthest walkable point instead (the walk goes out and back there until 3 km walked)
             var fp = Route(T.Gen, from, dist, 0.36f, out note, true); LandShort = fp.Count > 0; note = tried + "farthest instead: " + note; return fp;
         }
+        // B2: water over the ground with ice too thin to stand on (open by design: mouths, riffles); the route keeps 6 m clear of it
+        static bool OpenWater(TerrainGen g, float x, float z)
+        {
+            for (int q = 0; q < 9; q++)
+            {
+                float px = x + (q % 3 - 1) * 6f, pz = z + (q / 3 - 1) * 6f, wl = g.WaterLevel(px, pz, out float ice, out _);
+                if (wl > g.Height(px, pz) && ice < GroundData.MinWalkIce) return true;
+            }
+            return false;
+        }
         static List<Vector3> Route(TerrainGen g, Vector3 from, float dist, float MaxSlope, out string note, bool orFarthest = false)
         {
             const float C = 12f; int R = Mathf.CeilToInt((dist + 400f) / C), N = 2 * R + 1;
@@ -280,8 +290,8 @@ namespace GE.Survival.Terrain.EditorTools
                         }
                     }
                     if (sl > MaxSlope) continue;
-                    if (steepAt[n] == 0) steepAt[n] = (sbyte)(g.SlopeDeg(from.x + (ni - R) * C, from.z + (nj - R) * C, 2f) > 28f ? 1 : -1);
-                    if (steepAt[n] > 0) continue; // the point itself on a ledge by a face
+                    if (steepAt[n] == 0) steepAt[n] = (sbyte)(g.SlopeDeg(from.x + (ni - R) * C, from.z + (nj - R) * C, 2f) > 28f || OpenWater(g, from.x + (ni - R) * C, from.z + (nj - R) * C) ? 1 : -1);
+                    if (steepAt[n] > 0) continue; // the point itself on a ledge by a face, or in open water (a lake's mouth, an open riffle)
                     float nc = cost[c] + len * (1f + 6f * sl * sl);
                     if (nc < cost[n]) { cost[n] = nc; prev[n] = c; open.Add((nc, n)); }
                 }
@@ -655,6 +665,7 @@ namespace GE.Survival.Terrain.EditorTools
             for (int leg = 0; leg < 4 && walkedAll < Out * 1.05f; leg++) { prevW = World(T.Player.transform.position); yield return Follow(route, 0, route.Count - 1, counted); yield return Follow(route, route.Count - 1, 0, counted); }
             Check($"walked {walkedAll:0} m on foot in all (at least {Out:0})", walkedAll >= Out);
             int pressedAtMark = 0; foreach (var mk in marks) if (mk.Depth > 0.03f) pressedAtMark++;
+            if (pressedAtMark < marks.Count) foreach (var mk in marks) if (mk.Depth <= 0.03f) Log($"no print at the mark at world ({mk.W.x:0}, {mk.W.z:0}): deepest {mk.Depth * 100f:0.0} cm, snow {SnowHere(mk.W):0.00} m");
             Check($"a footprint at each 250 m mark when made: {pressedAtMark}/{marks.Count} (deepest {(marks.Count > 0 ? marks[0].Depth * 100f : 0f):0.0} cm at the first)", marks.Count >= (LandShort ? 3 : 10) && pressedAtMark == marks.Count);
             Check($"footprints kept: {kept}/{checkedN} marks still pressed when passed on the way back (their pages left the window){(miss.Count > 0 ? " | missing " + string.Join(", ", miss) : "")}", kept == checkedN && checkedN > 0);
 
