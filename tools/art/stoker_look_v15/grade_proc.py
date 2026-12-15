@@ -148,7 +148,7 @@ oil = np.clip(oil * sstep(0.85, 0.45, ao) * 1.4 * (0.5 + 0.8 * nz), 0, 1) * (1 -
 # ---- low grime (snow melt + ash splashed up)
 GR = A_["grime_low"]; grime = np.clip(sstep(GR["top"], 0.03, z) * pm(*GR["parts"]) * (0.55 + 0.6 * fbm(pos, 14.0, 41)), 0, 1)
 # ---- NEW cavity dirt: grey-brown grime packed in every crease (low AO), broken by noise
-cavity = np.clip(sstep(0.82, 0.42, ao) * (0.45 + 0.9 * fbm(pos, 18.0, 71)) * cover * (1 - wear), 0, 1)
+CV = A_.get("cavity", {}); cavity = np.clip(sstep(CV.get("ao_hi", 0.82), CV.get("ao_lo", 0.42), ao) * (0.45 + 0.9 * fbm(pos, 18.0, 71)) * cover * (1 - wear), 0, 1)
 # ---- NEW run-down streaks: thin vertical runs on side-facing faces, longer and denser below ledges (up faces just above)
 side = 1 - sstep(0.35, 0.75, np.abs(nw[..., 2]))
 vrun = noise(np.stack([x, y, z * 0.05], -1), 80.0, 83) * 0.6 + noise(np.stack([x, y, z * 0.08], -1), 190.0, 84) * 0.4
@@ -163,12 +163,19 @@ frost = np.clip(up * open_ * sstep(0.38, 0.62, fbm(pos, 22.0, 97) * 0.7 + 0.3 * 
 wood = pm(*A_.get("wood", {}).get("parts", [])); fuelm = pm(*A_.get("wood", {}).get("charred", []))
 wgrain = fbm(pos * np.array([3.0, 0.4, 3.0], np.float32), 30.0, 51)
 frost = frost * (1 - wood * 0.5)
+frost_dirt = (FR.get("dirt_lo", 1.0) + (1 - FR.get("dirt_lo", 1.0)) * fbm(pos, 35.0, 131))[..., None]   # v16c: grey, dirty rime (1 = clean)
 # ---- PBR slots (TEX-PROC-1 PBR route): real CC0 scan sets box-projected in world space, chosen per texel by the masks above
 PB = CFG.get("pbr"); SL = {}
 def srgb2lin(c): return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 if PB and any(ALLP[q].get("pbr") for q in PRESETS):
     ax = np.argmax(np.abs(nw), -1); tile = PB.get("tile_m", 0.625)
-    U = np.where(ax == 0, y, x) / tile; V_ = np.where(ax == 2, y, z) / tile
+    if PB.get("project") == "uv":                                  # v16c: proper UVs at one texel density -> the scans run through the UV, no box seams
+        Hh, Ww = pos.shape[:2]; pm = float(np.median(list(INFO["per_part_texels_per_m_at_1024"].values())))
+        mpu = 1024.0 / pm                                          # metres per UV unit
+        U = ((np.arange(Ww) + 0.5) / Ww)[None, :].repeat(Hh, 0) * mpu / tile; V_ = (1 - (np.arange(Hh) + 0.5) / Hh)[:, None].repeat(Ww, 1) * mpu / tile
+        print("PBR through the UV:", round(mpu, 3), "m per UV unit")
+    else:
+        U = np.where(ax == 0, y, x) / tile; V_ = np.where(ax == 2, y, z) / tile
     def samp(path, nch):
         im = np.asarray(Image.open(path).convert("RGB" if nch == 3 else "L")).astype(np.float32) / 255; hh, ww = im.shape[:2]
         iu = (np.mod(U, 1) * ww).astype(int) % ww; iv = (np.mod(-V_, 1) * hh).astype(int) % hh
@@ -236,7 +243,7 @@ def run(pname, st):
         bare = 0.30 * pdet[..., None] if not PBR else 0.30 * wash(SL["bare"]["col"] / SL["bare"]["lum"], W)
         g = g * (1 - M["wear"][..., None] * 0.85) + bare * M["wear"][..., None] * 0.85
         fr = M["frost"] * (1.4 if dead else 1.0); fr = np.clip(fr, 0, 1)[..., None]
-        g = g * (1 - fr * 0.8) + np.array(COL.get("frost", [0.50, 0.52, 0.55]), np.float32) * fr * 0.8    # rime: pale cold grey, a hair blue, under the snow's 0.62
+        g = g * (1 - fr * 0.8) + np.array(COL.get("frost", [0.50, 0.52, 0.55]), np.float32) * frost_dirt * fr * 0.8    # rime: pale cold grey, a hair blue, under the snow's 0.62
         if dead: gl = lum(g)[..., None]; g = gl + (g - gl) * 0.5; g = g * np.array([0.93, 0.98, 1.08], np.float32)
         wd = proc * (0.7 + 0.6 * wgrain[..., None]); wl = lum(wd)[..., None]; wd = (wl + (wd - wl) * 0.5) * 0.75
         if PBR and "wood" in SL: wd = wash(SL["wood"]["col"] * (PB.get("wood_lum", 0.10) / SL["wood"]["lum"]), 0.3)    # weathered: grey, a trace of brown

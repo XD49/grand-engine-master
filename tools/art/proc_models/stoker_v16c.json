@@ -1,0 +1,201 @@
+{
+ "prefix": "stoker_v16c",
+ "anchors": {
+  "firebox": {
+   "part": "grille_door",
+   "shell": [
+    "chest"
+   ],
+   "ash_parts": [
+    "chest",
+    "torso"
+   ],
+   "facing_sign": 1,
+   "soot_r": [
+    0.17,
+    0.26
+   ],
+   "door_soot_r": [
+    0.05,
+    0.11
+   ],
+   "heat_r": [
+    0.16,
+    0.19,
+    0.2,
+    0.24
+   ],
+   "ash": {
+    "below": 0.13,
+    "width": 0.1,
+    "drop": 0.3
+   }
+  },
+  "chimney": {
+   "c": [
+    0.075,
+    0.05,
+    0.935
+   ],
+   "r": 0.032,
+   "down": 0.2
+  },
+  "edge_wear": {
+   "default": 0.3,
+   "mirror_LR": true,
+   "parts": {
+    "grille_door": 0.9,
+    "chest": 0.25,
+    "torso": 0.22,
+    "hand_L": 0.55,
+    "foot_L": 0.5,
+    "finger_a1_L": 0.6,
+    "finger_a2_L": 0.6,
+    "finger_b1_L": 0.6,
+    "finger_b2_L": 0.6,
+    "thumb1_L": 0.6,
+    "thumb2_L": 0.6,
+    "basket": 0.15
+   },
+   "rub_points": [
+    [
+     0.189,
+     -0.011,
+     0.803,
+     0.8
+    ],
+    [
+     -0.184,
+     -0.011,
+     0.803,
+     0.8
+    ]
+   ]
+  },
+  "back_seams": {
+   "part": "chest",
+   "h": [
+    0.6,
+    0.72,
+    0.84
+   ],
+   "v": [
+    -0.095,
+    0.095
+   ],
+   "v_from_z": 0.52
+  },
+  "rust_skirt_parts": [
+   "chest",
+   "torso"
+  ],
+  "oil": {
+   "skip": [
+    "torso",
+    "grille_door",
+    "basket"
+   ],
+   "skip_prefix": [
+    "finger",
+    "thumb"
+   ],
+   "big_prefix": [
+    "upper_arm",
+    "thigh",
+    "chest",
+    "hip"
+   ],
+   "extra": [
+    [
+     0.143,
+     -0.091,
+     0.705
+    ],
+    [
+     0.143,
+     -0.091,
+     0.62
+    ],
+    [
+     0.143,
+     -0.091,
+     0.79
+    ]
+   ]
+  },
+  "grime_low": {
+   "parts": [
+    "shin_L",
+    "shin_R",
+    "foot_L",
+    "foot_R",
+    "ankle_L",
+    "ankle_R",
+    "heel_spring_L",
+    "heel_spring_R"
+   ],
+   "top": 0.3
+  },
+  "frost": {
+   "melt_r": 0.1,
+   "dirt_lo": 0.5
+  },
+  "wood": {
+   "parts": [
+    "stick",
+    "fuel"
+   ],
+   "charred": [
+    "fuel"
+   ]
+  },
+  "cavity": {
+   "ao_hi": 0.62,
+   "ao_lo": 0.3
+  }
+ },
+ "presets": {
+  "pbr_modest": {
+   "wear": 1,
+   "cavity": 0.5,
+   "grime": 1,
+   "rust": 1,
+   "oil": 1,
+   "soot": 1,
+   "chimney": 1.6,
+   "ash": 1,
+   "runoff": 0.6,
+   "heat": 1,
+   "frost": 0.45,
+   "pbr": true
+  }
+ },
+ "pbr": {
+  "root": "D:/Game Dev/Dopamine Factory/ArtSource/_PhotoSource/ambientCG",
+  "tile_m": 0.625,
+  "wash": 0.45,
+  "wood_lum": 0.1,
+  "slots": {
+   "steel": "Metal038",
+   "bare": "Metal032",
+   "rust": "Metal041B",
+   "soot": "Metal046B",
+   "wood": "Wood098"
+  },
+  "relief_mm": {
+   "steel": 0.35,
+   "bare": 0.1,
+   "rust": 0.6,
+   "soot": 0.25,
+   "wood": 0.8
+  },
+  "project": "uv"
+ },
+ "colours": {
+  "frost": [
+   0.4,
+   0.41,
+   0.42
+  ]
+ }
+}
