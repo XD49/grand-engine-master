@@ -41,6 +41,9 @@ namespace GE.Survival.Terrain.EditorTools
         public static void RunTrackAndQuit() { trackOnly = true; RunAndQuit(); }
         public static void RunGapAndQuit() { gapOnly = true; RunAndQuit(); }
         static bool viewOnly; public static void RunViewAndQuit() { viewOnly = true; RunAndQuit(); }
+        // PROF-1 (director: frame drops while playing, 12-15): a plain walk (no F4), 120 s each: as it starts, then falling snow off,
+        // then the fog out to 500 m (its farthest step); the frame times and what they went on, by the profiler's own markers
+        static bool profileOnly; public static void RunProfileAndQuit() { profileOnly = true; RunAndQuit(); }
         public static void RunAndQuit()
         {
             if (EditorApplication.isPlaying) { Debug.LogError("T1BWALK: stop Play first"); return; }
@@ -62,7 +65,7 @@ namespace GE.Survival.Terrain.EditorTools
                 if (sd <= first + 2) seedNote += $"seed {sd}: {n}; ";
                 if (sd == 40) { t.seed = 1; seedNote += "none of seeds 1-40 has a way 3 km out the walk rules can climb (under 20 deg, no 3 m piece over 26 deg, no ledge point over 28 deg); seed 1"; }
             }
-            jobs.Clear(); jobs.Push(viewOnly ? ViewGate() : gapOnly ? GapGate() : trackOnly ? TrackGate() : Gate()); t0 = EditorApplication.timeSinceStartup;
+            jobs.Clear(); jobs.Push(profileOnly ? ProfileWalk() : viewOnly ? ViewGate() : gapOnly ? GapGate() : trackOnly ? TrackGate() : Gate()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -582,6 +585,55 @@ namespace GE.Survival.Terrain.EditorTools
             var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply(); RenderTexture.active = prev;
             Directory.CreateDirectory(Stills); File.WriteAllBytes(Path.Combine(Stills, name + ".png"), tex.EncodeToPNG());
             Object.DestroyImmediate(tex); rt.Release(); Object.DestroyImmediate(rt);
+        }
+
+        static readonly string[] ProfMarks = { "CPU Main Thread Frame Time", "CPU Render Thread Frame Time", "GPU Frame Time", "PlayerLoop", "EditorLoop",
+            "FixedUpdate.PhysicsFixedUpdate", "Update.ScriptRunBehaviourUpdate", "PreLateUpdate.ScriptRunBehaviourLateUpdate", "PostLateUpdate.FinishFrameRendering",
+            "Gfx.WaitForPresentOnGfxThread", "Gfx.WaitForRenderThread", "ParticleSystem.Update", "ParticleSystem.WaitForUpdateThreads", "GC.Collect", "Physics.BakeCollisionMeshes",
+            "GroundChunks.LateUpdate() [Invoke]", "GroundChunks.Update() [Invoke]", "FarLand.LateUpdate() [Invoke]", "Skirts.LateUpdate() [Invoke]", "SnowPrints.LateUpdate() [Invoke]",
+            "SnowRig.LateUpdate() [Invoke]", "SnowRig.Update() [Invoke]", "MoveRig.LateUpdate() [Invoke]", "MoveRig.Update() [Invoke]", "TerrainOne.Update() [Invoke]",
+            "TerrainTrees.Update() [Invoke]", "Dig2Rig.Update() [Invoke]", "GE.Chunks.Ring", "GE.Chunks.Recheck", "GE.Chunks.Flush", "GE.Chunks.Bake", "GE.Prints.Late",
+            "GE.FarLand.Late", "GE.Skirts.Late", "GE.SnowRig.Late", "GE.MoveRig.Late" };
+        static IEnumerator ProfileWalk()
+        {
+            float give = Time.realtimeSinceStartup + 120f;
+            while (Time.realtimeSinceStartup < give && (!(T = Object.FindAnyObjectByType<TerrainOne>()) || !T.Ready || !(M = Object.FindAnyObjectByType<MoveRig>()) || !M.Ready)) yield return null;
+            if (!T || !T.Ready || !M || !M.Ready) { Log("STUCK the scene did not get ready"); fails++; yield break; }
+            yield return Seconds(5f);
+            Log("land: " + seedNote + $"; screen {Screen.width}x{Screen.height}, vSync {QualitySettings.vSyncCount}, target fps {Application.targetFrameRate}, fog end {ViewOptions.FogEndM:0} m (0 = the weather's), flakes x{ViewOptions.FlakeMul:0.0}");
+            var recs = new List<Unity.Profiling.ProfilerRecorder>(); foreach (var m in ProfMarks) recs.Add(Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Internal, m));
+            var home = World(T.Player.transform.position); var route = Route(home, Out, out var note); Log(note);
+            if (route.Count < 2) { Log("STUCK no route"); fails++; yield break; }
+            int at = 0;
+            for (int pass = 0; pass < 3; pass++)
+            {
+                if (pass == 1) T.SetFlakeStep(2);
+                if (pass == 2) { T.SetFlakeStep(0); T.SetFogStep(3); }
+                yield return Seconds(3f);
+                string what = pass == 0 ? "as it starts" : pass == 1 ? "falling snow off" : "fog out to 500 m";
+                var ms = new List<float>(); var sum = new double[recs.Count]; var valid = new bool[recs.Count]; float t1 = Time.realtimeSinceStartup + 120f;
+                System.Action<Vector3> each = _ =>
+                {
+                    ms.Add(Time.unscaledDeltaTime * 1000f);
+                    for (int k = 0; k < recs.Count; k++) if (recs[k].Valid && recs[k].Count > 0) { valid[k] = true; sum[k] += recs[k].LastValue / 1e6; }
+                };
+                // out along the route, then back the same way (the same land each pass, passes alternate the way they face)
+                int dir = pass % 2 == 0 ? 1 : -1;
+                while (Time.realtimeSinceStartup < t1)
+                {
+                    int nx = at + dir; if (nx < 0 || nx >= route.Count) { dir = -dir; nx = at + dir; }
+                    yield return WalkTo(route[nx], 2f, 30f, each, () => Time.realtimeSinceStartup >= t1); at = nx;
+                }
+                if (ms.Count == 0) { Log($"PROF {what}: no frames"); continue; }
+                var s = new List<float>(ms); s.Sort(); int n = s.Count; double avg = 0; foreach (var f in s) avg += f; avg /= n;
+                double worst1 = 0; int w1 = Mathf.Max(1, n / 100); for (int k = n - w1; k < n; k++) worst1 += s[k]; worst1 /= w1;
+                Log($"PROF {what}: {n} frames in 120 s, average {avg:0.0} ms ({1000.0 / avg:0} fps), median {s[n / 2]:0.0} ms, 99th {s[(int)(n * 0.99f)]:0.0} ms, worst 1% average {worst1:0.0} ms, worst {s[n - 1]:0.0} ms, over 33 ms {s.FindAll(f => f > 33.4f).Count}, over 50 ms {s.FindAll(f => f > 50f).Count}; at {Flat(World(T.Player.transform.position) - home).magnitude:0} m from home");
+                var order = new List<int>(); for (int k = 0; k < recs.Count; k++) if (valid[k]) order.Add(k); order.Sort((a, b) => sum[b].CompareTo(sum[a]));
+                var sb = new System.Text.StringBuilder(); foreach (int k in order) sb.Append($" {ProfMarks[k]} {sum[k] / n:0.00};");
+                Log($"PROF {what}: ms a frame by marker (nested ones overlap):{sb}");
+                var none = new System.Text.StringBuilder(); for (int k = 0; k < recs.Count; k++) if (!valid[k]) none.Append($" {ProfMarks[k]};"); if (none.Length > 0) Log($"PROF {what}: markers that read nothing:{none}");
+            }
+            foreach (var r in recs) r.Dispose();
         }
 
         static IEnumerator Gate()
