@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GE.Survival.Terrain;
 using UnityEditor;
 using UnityEngine;
@@ -7,6 +8,72 @@ namespace GE.Survival.Items.EditorTools
     // ITEMS-1 diagnostics: what the land facts say along the river (batch, log lines ITEMS diag)
     public static class ItemsDiag
     {
+        // ITEMS-1 item 7: cobble and edge rock per river width class (RiverHalfWidthAt at the nearest line point), the step-2 water
+        // rule (before) against the fixed one (after), 1 km round the spawn, net seeds 1-4. Log lines "ITEMS widths".
+        static readonly float[] ClassTop = { 8f, 12f, 20f, 1e9f }; // RiverHalfWidthAt bands, m: < 8 is rHalf < 4 (the narrow arms)
+        static readonly string[] ClassName = { "hw<8", "hw 8-12", "hw 12-20", "hw>=20" };
+        static int ClassOf(float hw) { int c = 0; while (hw >= ClassTop[c]) c++; return c; }
+        public static void Widths()
+        {
+            var ts = AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/Settings/TerrainSettings.asset");
+            var table = ItemTable.CreateDefault(); int rCob = table.rows.FindIndex(r => r.id == "cobble"), rRock = table.rows.FindIndex(r => r.id == "edge_rock");
+            const float H = 500f; var area = new Rect(-H, -H, 2f * H, 2f * H);
+            for (int seed = 1; seed <= 4; seed++)
+            {
+                var shape = JsonUtility.FromJson<TerrainShape>(JsonUtility.ToJson(ts.shape)); shape.valley.fromNet = true;
+                var gen = new TerrainGen(seed, shape); var v = gen.Valley; var land = new ValleyLandFacts(gen);
+                int C = ClassTop.Length; var metres = new float[C]; var reach = new List<float>[C]; for (int c = 0; c < C; c++) reach[c] = new List<float>();
+                // water reach from the line, both sides, and the probes 1.5 m onto land past the edge
+                var probes = new List<(Vector2 p, int c)>();
+                for (int k = 0; k + 1 < v.RiverPoints; k++)
+                {
+                    if (v.RiverBreak(k) || !v.RiverWetAt(k) || v.RiverKindAt(k) == 2) continue;
+                    var a = v.RiverWorld(k); var b = v.RiverWorld(k + 1); if (!area.Contains(a)) continue;
+                    int c = ClassOf(v.RiverHalfWidthAt(k)); metres[c] += Vector2.Distance(a, b);
+                    if (k % 4 != 0) continue;
+                    var tan = (b - a).normalized; var nrm = new Vector2(-tan.y, tan.x);
+                    foreach (float sd in new[] { -1f, 1f })
+                    {
+                        float s = 0f; if (!land.WetAt(a.x, a.y)) continue;
+                        while (s < 60f && land.WetAt(a.x + nrm.x * sd * (s + 0.5f), a.y + nrm.y * sd * (s + 0.5f))) s += 0.5f;
+                        reach[c].Add(s / v.RiverHalfWidthAt(k)); probes.Add((a + nrm * sd * (s + 1.5f), c));
+                    }
+                }
+                foreach (bool old in new[] { true, false })
+                {
+                    ValleyLandFacts.OldRunReach = old;
+                    var run = new int[C]; var still = new int[C]; var none = new int[C]; var ins = new int[C]; var outs = new int[C]; var n = new int[C]; var nearOk = new int[C];
+                    foreach (var (p, c) in probes)
+                    {
+                        var f = land.Water(p.x, p.y, 5f); n[c]++;
+                        if (f.Kind == WaterKind.Running) run[c]++; else if (f.Kind == WaterKind.Still) still[c]++; else none[c]++;
+                        if (f.Bend < 0) ins[c]++; else if (f.Bend > 0) outs[c]++;
+                        if (land.NearRunning(p.x, p.y, 4f)) nearOk[c]++;
+                    }
+                    var placer = new ItemPlacer(table, land, seed); var items = placer.Area(area);
+                    var cob = new int[C]; var rock = new int[C]; int cobFar = 0, rockFar = 0;
+                    foreach (var it in items)
+                    {
+                        if (it.Row != rCob && it.Row != rRock) continue;
+                        int k = land.NearestRiverPoint(new Vector2(it.At.x, it.At.z), 30f, out _);
+                        if (k < 0) { if (it.Row == rCob) cobFar++; else rockFar++; continue; }
+                        int c = ClassOf(v.RiverHalfWidthAt(k)); if (it.Row == rCob) cob[c]++; else rock[c]++;
+                    }
+                    var line = new System.Text.StringBuilder($"ITEMS widths net seed {seed} {(old ? "BEFORE" : "AFTER")}: ");
+                    for (int c = 0; c < C; c++)
+                    {
+                        reach[c].Sort(); float med = reach[c].Count > 0 ? reach[c][reach[c].Count / 2] : 0f, hi = reach[c].Count > 0 ? reach[c][reach[c].Count * 9 / 10] : 0f;
+                        float km = metres[c] / 1000f;
+                        line.Append($"| {ClassName[c]}: {metres[c]:0} m of river, water reach/hw median {med:0.00} p90 {hi:0.00}; bank probes {n[c]}: running {run[c]} still {still[c]} none {none[c]}, " +
+                                    $"near-running {nearOk[c]}, inside {ins[c]} outside {outs[c]}; cobble {cob[c]} ({(km > 0 ? cob[c] / km : 0):0.0}/km), edge rock {rock[c]} ({(km > 0 ? rock[c] / km : 0):0.0}/km) ");
+                    }
+                    line.Append($"| not within 30 m of a line: cobble {cobFar}, edge rock {rockFar}");
+                    Debug.Log(line.ToString());
+                }
+                ValleyLandFacts.OldRunReach = false;
+            }
+        }
+
         public static void Run()
         {
             var ts = AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/Settings/TerrainSettings.asset");

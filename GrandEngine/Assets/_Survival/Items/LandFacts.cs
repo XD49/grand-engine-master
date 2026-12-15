@@ -101,7 +101,18 @@ namespace GE.Survival.Items
             return i;
         }
 
-        public bool NearRunning(float x, float z, float reach) => NearestRiver(new Vector2(x, z), reach + 12f, out int k, out _, out float d) && d <= reach + v.RiverHalfWidthAt(k);
+        public bool NearRunning(float x, float z, float reach) => NearestRiver(new Vector2(x, z), reach + 12f, out int k, out _, out float d) && d <= reach + RunReach(k);
+
+        // ITEMS-1 item 7: how far from the line the river's water reaches. The net's water shows to rHalf + min(6, rHalf) from the
+        // line (ValleyMapNet.WetAt); RiverHalfWidthAt is rHalf + min(4, rHalf), so on any river wider than rHalf 4 m the outer
+        // (up to) 2 m of water fell outside it and was classed Still: the wide main river lost its bank things. RiverHalfWidthAt
+        // + 2 covers WetAt for every rHalf; + 0.5 for the water point being 0.25 m past the bisected edge.
+        public static bool OldRunReach; // diag only: the step-2 rule (the before)
+        float RunReach(int k) => OldRunReach ? v.RiverHalfWidthAt(k) : v.RiverHalfWidthAt(k) + 2.5f;
+        // diag: the nearest wet river line point within reach (-1 none)
+        public int NearestRiverPoint(Vector2 p, float reach, out float dist) => NearestRiver(p, reach, out int k, out _, out dist) ? k : -1;
+        public float RiverHalfWidthAt(int k) => v.RiverHalfWidthAt(k);
+        public bool WetAt(float x, float z) => Wet(x, z);
 
         public WaterFact Water(float x, float z, float reach)
         {
@@ -124,7 +135,7 @@ namespace GE.Survival.Items
             var w = wet0 ? p : p + bestDir * (hi + 0.25f); // a point in the water
             f.Level = v.WaterLevel(w.x, w.y);
             // running or still: is that water point in a river channel?
-            if (NearestRiver(w, 16f, out int k, out float t, out float dr) && dr <= v.RiverHalfWidthAt(k))
+            if (NearestRiver(w, 16f, out int k, out float t, out float dr) && dr <= RunReach(k))
             {
                 f.Kind = WaterKind.Running;
                 // the bend: the turn of the line over +-BendM of arc around the nearest point; the point's side of the line
