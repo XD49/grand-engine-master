@@ -32,6 +32,13 @@ for s_ in "LR":
         fs = [p.index for p in fm.polygons if e.key in p.edge_keys]
         if sum(f in sel for f in fs) == 1: e.use_edge_sharp = True
     print("COLLAR", s_, "smooth faces", len(sel))
+    hm = OB["hand_" + s_].data                                                       # v15g: the hand's wrist turntable (12 sides + 2 chamfer rings) too:
+    hs = {p.index for p in hm.polygons if p.center.z < 0.006 and abs(p.normal.z) < 0.8}   # a flat side facet glinted as a bright sliver below the collar
+    for p in hm.polygons: p.use_smooth = p.index in hs
+    for e in hm.edges:
+        fs = [p.index for p in hm.polygons if e.key in p.edge_keys]
+        if sum(f in hs for f in fs) == 1: e.use_edge_sharp = True
+    print("TURNTABLE", s_, "smooth faces", len(hs))
 CUT = []
 for c in CUT: c.hide_render = False
 MESH += CUT

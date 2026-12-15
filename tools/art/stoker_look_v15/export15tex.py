@@ -8,7 +8,7 @@ R = bpy.data.materials["m14_grille_glow"].node_tree.nodes["Principled BSDF"]; E 
 R.inputs["Base Color"].default_value = (0.030, 0.027, 0.025, 1); R.inputs["Roughness"].default_value = 0.85; R.inputs["Emission Strength"].default_value = 0.0
 E.inputs["Emission Strength"].default_value = 0.0
 for l in [o for o in OB if o.type == "LIGHT" and o.name.startswith("emberL")]: l.data.energy = 0.0
-for m in ("m14_grille_glow", "m14_embers"): bpy.data.materials[m]["heat_formula"] = "v15f: see ArtSource/Characters/Stoker/G/v15ftex/IMPORT_NOTE_v15ftex.md"
+for m in ("m14_grille_glow", "m14_embers"): bpy.data.materials[m]["heat_formula"] = "v15g: see ArtSource/Characters/Stoker/G/v15gtex/IMPORT_NOTE_v15gtex.md"
 bpy.ops.wm.save_as_mainfile(filepath=OUTB, compress=True); print("SAVED", OUTB)
 sc.frame_start, sc.frame_end = 1, 101
 bpy.ops.object.select_all(action="DESELECT")

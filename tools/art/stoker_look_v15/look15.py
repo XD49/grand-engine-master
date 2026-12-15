@@ -4,7 +4,7 @@
 # cold + hot, the same at 5 m (in reach), and 25 m in light fog.
 # usage: blender -b <wired.blend> --python look15.py -- <outdir> [quick]
 import bpy, math, sys, os
-from mathutils import Vector
+from mathutils import Vector, Matrix
 A = sys.argv[sys.argv.index("--") + 1:]; OUT = A[0]; QUICK = len(A) > 1 and A[1] == "quick"
 os.makedirs(OUT, exist_ok=True); sc = bpy.context.scene; OB = bpy.data.objects
 sc.frame_set(1)
@@ -22,6 +22,10 @@ def lerp(a, b, t): return tuple(x + (y - x) * t for x, y in zip(a, b))
 RING = bpy.data.materials["m14_grille_glow"].node_tree.nodes["Principled BSDF"]; EMB = bpy.data.materials["m14_embers"].node_tree.nodes["Principled BSDF"]
 LI = [o for o in OB if o.type == "LIGHT" and o.name.startswith("emberL")]
 ONLY = [x for x in os.environ.get("ONLY", "").split(",") if x]
+for _n in [x for x in os.environ.get("HIDE", "").split(",") if x]: bpy.data.objects[_n].hide_render = True   # env HIDE=grille_door: see behind the door
+if os.environ.get("DOOR"):                                                   # env DOOR=deg: swing the grille door about its hinge (local z) from the frame-1 pose
+    _g = bpy.data.objects["grille_door"]; _m = _g.matrix_basis.copy(); _g.animation_data_clear()
+    _g.matrix_basis = _m @ Matrix.Rotation(math.radians(float(os.environ["DOOR"])), 4, "Z")
 RING_S = float(os.environ.get("RING_S", "2.0"))
 def heat(h):
     RING.inputs["Base Color"].default_value = (*lerp((0.030, 0.027, 0.025), (0.11, 0.035, 0.012), h), 1); RING.inputs["Roughness"].default_value = 0.85 + (0.5 - 0.85) * h
@@ -64,6 +68,9 @@ for tag, h in (("cold", 0.0), ("hot", 1.0)):
     aim((TC.x + 0.45, TC.y - 0.75, TC.z + 0.12), TC, 55); shot(f"close_core_{tag}", 900, 900)
     aim((TC.x - 0.45, TC.y + 0.75, TC.z + 0.2), TC, 55); shot(f"close_back_{tag}", 900, 900)
     aim((HC.x + 0.25, HC.y - 0.42, HC.z + 0.1), HC, 55); shot(f"close_hand_{tag}", 900, 900)
+    GW = bpy.data.objects["grille_door"].matrix_world; gc = GW @ Vector((-0.143, 0, 0)); gx = (GW.to_3x3() @ Vector((0, 1, 0))).normalized()   # straight down the door axis
+    gup = (GW.to_3x3() @ Vector((0, 0, 1))); gup = (gup - gx * gup.dot(gx)).normalized(); cam.location = gc - gx * 1.1
+    cam.rotation_euler = Matrix((gup.cross(-gx), gup, -gx)).transposed().to_euler(); cd.lens = 70; shot(f"core_straight_{tag}", 900, 900)   # v15g: judge spokes vs ring bars
     aim((FC.x + 0.5, FC.y - 0.7, FC.z + 0.15), FC + Vector((-0.1, 0, 0)), 55); shot(f"close_legs_{tag}", 900, 900)
     # game view: third-person camera behind the player ~9 m away at eye height, looking at the mob; 16:9, ~60 deg vertical FOV like Unity's default
     cd.sensor_fit = "VERTICAL"; cd.sensor_height = 24.0

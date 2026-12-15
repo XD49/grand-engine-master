@@ -169,11 +169,18 @@ for i0, t0 in enumerate(ST):
     a0, a1 = ang(t0), ang(t1)
     sector(bmG, GC, GA, a0, a1, 0.1225, 0.1350, -0.006, 0.006, IRON, hint=GH)                                     # rim (block per span, shares its faces with the next)
     sector(bmG, GC, GA, a0, a1, 0.0920, 0.1225, -0.011 if div else -0.008, 0.000, IRON if div else GLOW, hint=GH)  # divider (proud) or glow (recessed)
-annulus(bmG, GC, GA, 0.0555, 0.0635, -0.048, -0.041, 8, IRON, hint=GH, phase=0.0)                        # mid ring
-cyl(bmG, GC + Vector((0, -0.059, 0)), GA, 0.020, 0.012, 8, IRON, hint=GH)                                   # boss
+V15G = os.environ.get("V15G") == "1"     # v15g (director 12-15: "the grill should align with the bar behind"): 6 spokes on every 2nd ring divider
+if V15G:                                 # (30 + 60k: one straight up, one straight down), mid ring + boss hexagonal with their corners on the spokes
+    annulus(bmG, GC, GA, 0.0575, 0.0665, -0.048, -0.041, 6, IRON, hint=GH, phase=ang(30))                  # mid ring (corner radius; flats at 0.050..0.058)
+    cyl(bmG, GC + Vector((0, -0.059, 0)), GA, 0.021, 0.012, 6, IRON, hint=GH, phase=ang(30))                # boss
+    SPOKES = [30 + 60 * k for k in range(6)]
+else:
+    annulus(bmG, GC, GA, 0.0555, 0.0635, -0.048, -0.041, 8, IRON, hint=GH, phase=0.0)                    # mid ring
+    cyl(bmG, GC + Vector((0, -0.059, 0)), GA, 0.020, 0.012, 8, IRON, hint=GH)                               # boss
+    SPOKES = [22.5 + 45 * k for k in range(8)]
 F = frame(GA, GH)
-for k in range(8):
-    a = ang(22.5 + 45 * k); e = F @ Vector((math.cos(a), math.sin(a), 0)); g = F @ Vector((-math.sin(a), math.cos(a), 0))
+for sd in SPOKES:
+    a = ang(sd); e = F @ Vector((math.cos(a), math.sin(a), 0)); g = F @ Vector((-math.sin(a), math.cos(a), 0))
     pts = [GC + e * 0.104 + Vector((0, -0.003, 0)), GC + e * 0.0765 + Vector((0, -0.038, 0)), GC + e * 0.045 + Vector((0, -0.051, 0)), GC + e * 0.010 + Vector((0, -0.056, 0))]
     bar(bmG, pts, g, 0.009, 0.008, IRON)
 for s in (-1, 1):
@@ -182,6 +189,7 @@ for s in (-1, 1):
 lat = [x for x in shG if abs(x["c"].x + 0.29) < 0.012]; copy_shells(bmG, G, [x["idx"] for x in lat])
 b = bmesh.new(); cyl(b, (0, 0, 0), (0, 0, 1), KR + 0.0012, 2 * DK0 - 0.0005, 8, STEEL); addcut(G, b)
 note(G, "rebuilt on the v12b design: one ring of abutting blocks (36 stations: rim, 12 proud dividers, 24 recessed glow spans) (no blocks pushed through a ring), 8 spokes as one bent bar each, mid ring, boss, 2 knuckles + leaves, latch kept")
+if V15G: note(G, "v15g: 6 spokes at 30+60k deg on every second ring divider (one straight up), hex mid ring + hex boss with corners on the spokes")
 note(G, "the rim is notched round the chest's middle hinge knuckle so the door turns on it")
 
 # ================================================================ HEAD (turntable on the neck collar)
