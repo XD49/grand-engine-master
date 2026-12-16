@@ -344,6 +344,7 @@ namespace GE.Survival.Loop
             listRoot = Box(hud.transform, "bench list", new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(420f, 220f), new Color(0.12f, 0.12f, 0.12f, 0.9f));
             listText = Label(listRoot, font, 15, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(18f, -14f), new Vector2(390f, 200f)); listText.horizontalOverflow = HorizontalWrapMode.Wrap;
         }
+        public RectTransform ByHandRect(int i) => i >= 0 && i < byRows.Count ? byRows[i].rt : null; // the gate's real click (screen space overlay)
         RectTransform byRoot, listRoot; Text listText; readonly List<(Image box, Text txt, RectTransform rt)> byRows = new List<(Image, Text, RectTransform)>();
         public void ByHand(int i)
         {

@@ -21,7 +21,7 @@ namespace GE.Survival.Loop.EditorTools
     // The gate (batch Play, exits itself): the five beats with stills in reports/loop/: start by the dying fire, break one burnt tree
     // by hand, feed the fire, the fire dies -> run over, R -> a new start, die of cold -> wake by the fire. Lines start "LOOPC".
     //   -projectPath . -executeMethod GE.Survival.Loop.EditorTools.LoopTools.Gate -logFile <log>
-    public static class LoopTools
+    public static partial class LoopTools
     {
         const string Root = "Assets/_Survival";
         public const string ScenePath = Root + "/Loop/Scenes/Survival_LoopC.unity";
