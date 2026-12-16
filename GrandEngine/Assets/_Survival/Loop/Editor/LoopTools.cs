@@ -250,6 +250,13 @@ namespace GE.Survival.Loop.EditorTools
             var loop = L; var ns = N; var rig = W; var axe = rig.GetComponent<WoodAxe>(); var body = B;
             yield return Seconds(2f);
 
+            // the general scatter (director 12-17): dead wood about the land, more under trees, bare round the fire
+            {
+                var sc = loop.TheScatter; int near = 0, inBare = 0; float bare = loop.settings.scatter.bareM;
+                foreach (var p in rig.W.Pieces) { var m = (p.A + p.B) * 0.5f; float d = Flat(m - ns.Camp).magnitude; if (d < 20f && (p.Kind == "twig" || p.Kind == "stick" || p.Kind == "branch")) near++; }
+                if (sc != null) foreach (var p in sc.Pieces) { var m = (p.A + p.B) * 0.5f; if (Flat(m - ns.Camp).magnitude < bare) inBare++; }
+                Check(sc != null && sc.Made > 0 && near >= 20 && inBare == 0, $"general scatter: {(sc != null ? sc.Made : 0)} pieces laid in {(sc != null ? sc.Cells : 0)} cells ({loop.settings.scatter.openPer100:0.#}/100 m2 open, {loop.settings.scatter.underPer100:0.#} under trees, bare {bare:0.#} m round the fire); {near} twigs/sticks/branches within 20 m of the fire, {inBare} of the scatter inside the bare ring");
+            }
             // 1. the start: a dying fire, hands only
             Check(ns.Settings.startKit.Count == 0 && rig.Matches == 0, $"hands only: kit [{string.Join(",", ns.Settings.startKit)}], matches {rig.Matches}");
             Check(O.Dig != null && !O.Dig.UseInput, "no tool swings (the dig rig takes no input, shows no tool)");

@@ -4,7 +4,8 @@
     "references": [
         "GE.Survival.Core",
         "GE.Survival.Terrain",
-        "GE.Survival.FireScene"
+        "GE.Survival.FireScene",
+        "GE.Survival.Fire"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

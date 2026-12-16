@@ -19,6 +19,8 @@ namespace GE.Survival.Loop
         [Tooltip("Each piece turns up to this far off the fallen line, deg")] public float scatterDeg = 30f;
         [Tooltip("Each piece is pushed up to this far off the fallen line, m")] public float scatterM = 0.25f;
 
+        [Header("Dead wood lying about in general (director 12-17: always some near him, many more under trees; Items/WoodScatter)")]
+        public GE.Survival.Items.WoodScatterSettings scatter = new GE.Survival.Items.WoodScatterSettings();
         [Header("The burnt patch (test scene; Coder 4's camp placer sets Burnt on the real land)")]
         [Tooltip("Burnt trees planted by the test scene round the camp (0 = none: someone else places them)")] public int burntCount = 7;
         [Tooltip("From / to this far from the fire, m")] public float burntFromM = 7f, burntToM = 26f;
