@@ -17,7 +17,7 @@ namespace GE.Survival.Playground
     {
         public struct Lane
         {
-            public string Name; public Footing Ground; public float Deg, LengthM, LedgeM, X;
+            public string Name; public Footing Ground; public float Deg, LengthM, LedgeM, X, SnowM; // SnowM: loose snow of a Deep lane
             public float Run => Ground == Footing.Ledge ? 0f : LengthM * Mathf.Cos(Deg * Mathf.Deg2Rad);   // horizontal, m
             public float Rise => Ground == Footing.Ledge ? LedgeM : LengthM * Mathf.Sin(Deg * Mathf.Deg2Rad);
             public float TopZ => Run;                                                                    // where the top starts
@@ -26,6 +26,8 @@ namespace GE.Survival.Playground
 
         public const float Pitch = 7f, HalfWidth = 2f, RunUpM = 15f, TopM = 8f, Cell = 0.5f;
         public const float PackedM = 0.3f, KneeM = 0.45f, FloorSnowM = 0.1f;
+        public static readonly float[] DeepM = { 0.2f, 0.45f, 0.8f }; // shin, knee, thigh (loose)
+        public const int PerAngle = 5; // packed, deep 20/45/80, rock
         public static readonly float[] Angles = { 0f, 10f, 20f, 30f, 35f, 40f, 45f, 50f, 55f, 60f, 70f };
         public static readonly float[] Ledges = { 0.5f, 1f, 1.5f, 2f, 3f };
 
@@ -34,18 +36,24 @@ namespace GE.Survival.Playground
 
         public PlaygroundCourse()
         {
-            void Add(string n, Footing g, float deg, float len = 30f, float ledge = 0f) =>
-                Lanes.Add(new Lane { Name = n, Ground = g, Deg = deg, LengthM = len, LedgeM = ledge, X = Lanes.Count * Pitch });
-            foreach (var a in Angles) { Add($"{a:0} packed", Footing.Packed, a); Add($"{a:0} deep", Footing.Deep, a); Add($"{a:0} rock", Footing.Rock, a); }
+            void Add(string n, Footing g, float deg, float len = 30f, float ledge = 0f, float snow = 0f) =>
+                Lanes.Add(new Lane { Name = n, Ground = g, Deg = deg, LengthM = len, LedgeM = ledge, SnowM = snow, X = Lanes.Count * Pitch });
+            foreach (var a in Angles)
+            {
+                Add($"{a:0} packed", Footing.Packed, a);
+                foreach (var dm in DeepM) Add($"{a:0} deep {dm * 100f:0}", Footing.Deep, a, 30f, 0f, dm);
+                Add($"{a:0} rock", Footing.Rock, a);
+            }
             Add("10 ice", Footing.Ice, 10f); Add("20 ice", Footing.Ice, 20f);
             Add("36 scree", Footing.Scree, 36f);
             foreach (var h in Ledges) Add($"ledge {h:0.0} m", Footing.Ledge, 90f, 0f, h);
             Add("30 packed long 300 m", Footing.Packed, 30f, 300f);
         }
 
+        public static string GroundName(Lane l) => l.Ground == Footing.Deep ? $"deep snow {l.SnowM * 100f:0} cm loose" : GroundName(l.Ground);
         public static string GroundName(Footing f) => f switch
         {
-            Footing.Packed => "packed snow", Footing.Deep => "deep snow (knee 45 cm loose)", Footing.Rock => "bare rock",
+            Footing.Packed => "packed snow", Footing.Deep => "deep snow", Footing.Rock => "bare rock",
             Footing.Ice => "bare ice", Footing.Scree => "scree (rubble)", _ => "ledge (rock step)",
         };
 
@@ -76,7 +84,7 @@ namespace GE.Survival.Playground
                     switch (l.Ground)
                     {
                         case Footing.Packed: d.SetGenerated(i, j, g, PackedM, GroundKind.FrozenSoil); d.SetGeneratedPacked(i, j, PackedM); break;
-                        case Footing.Deep: d.SetGenerated(i, j, g, KneeM, GroundKind.FrozenSoil); break;
+                        case Footing.Deep: d.SetGenerated(i, j, g, l.SnowM, GroundKind.FrozenSoil); break;
                         case Footing.Rock: d.SetGenerated(i, j, g, 0f, GroundKind.Rock); break;
                         case Footing.Ice: d.SetGenerated(i, j, g, 0f, GroundKind.Ice); break;
                         case Footing.Scree: d.SetGenerated(i, j, g, 0f, GroundKind.Rubble); break;

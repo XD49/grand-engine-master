@@ -88,11 +88,11 @@ namespace GE.Survival.Playground.EditorTools
         sealed class Pass
         {
             public float T0 = -1f, T1 = -1f, S0, S1, Y0, Y1, MaxY = float.MinValue, BestZ, LowStamina = 999f, ExhaustedS, MaxSlide, Time;
-            public bool Refused, Scramble, Slid, Done, Stuck; public Vector3 End; public List<string> Long;
+            public bool Refused, Scramble, Slid, Done, Stuck, Sprinted; public Vector3 End; public List<string> Long;
             public float Secs => T1 >= 0f && T0 >= 0f ? T1 - T0 : -1f;
         }
 
-        static IEnumerator Drive(PlaygroundCourse.Lane l, bool up, Pass r, float limitS)
+        static IEnumerator Drive(PlaygroundCourse.Lane l, bool up, Pass r, float limitS, bool sprint = false)
         {
             var h = H; var w = h.Player; var b = h.Body; var c = h.Course;
             float zFrom = up ? -6f : l.EndZ - 2f, zTo = up ? l.EndZ - 1f : -6f;
@@ -125,7 +125,7 @@ namespace GE.Survival.Playground.EditorTools
                 if (r.Time > limitS) { r.Stuck = true; break; }
                 // steer along the lane centre
                 float dx = l.X - p.x; w.Yaw = Mathf.Atan2(dx, up ? 4f : -4f) * Mathf.Rad2Deg; if (!up && Mathf.Abs(dx) < 1e-3f) w.Yaw = 180f;
-                w.Move = new Vector2(0f, 1f); w.Sprint = false;
+                w.Move = new Vector2(0f, 1f); w.Sprint = sprint; r.Sprinted |= b.Sprinting;
                 h.Camera.Yaw = Mathf.LerpAngle(h.Camera.Yaw, w.Yaw, 0.1f);
                 yield return null;
             }
@@ -148,18 +148,19 @@ namespace GE.Survival.Playground.EditorTools
             yield return Shots();
 
             // ---- the table ----
-            var csv = new StringBuilder("angle_deg,ground,length_m,rise_m,up_speed_mps,climb_m_per_min,down_speed_mps,stamina_per_10m_height,up_result,down_result,lowest_stamina_up,notes\n");
+            var csv = new StringBuilder("angle_deg,ground,gait,length_m,rise_m,up_speed_mps,climb_m_per_min,down_speed_mps,stamina_per_10m_height,up_result,down_result,lowest_stamina_up,notes\n");
             var txt = new StringBuilder();
-            txt.AppendLine($"{"lane",-22} {"up m/s",7} {"m/min",6} {"down m/s",8} {"stam/10m",8}  up / down");
+            txt.AppendLine($"{"lane",-22} {"gait",-6} {"up m/s",7} {"m/min",6} {"down m/s",8} {"stam/10m",8}  up / down");
             var longCsv = new StringBuilder("height_m,seconds,stamina,spent,exhausted\n");
             var realT = Time.realtimeSinceStartup;
-            foreach (var l in c.Lanes)
+            foreach (var l in c.Lanes) for (int gait = 0; gait < 2; gait++)
             {
+                bool sprint = gait == 1; if (sprint && (l.Deg > 30.5f || l.Ground == Footing.Ledge || l.LengthM > 30f || l.Ground == Footing.Ice || l.Ground == Footing.Scree)) continue;
                 bool isLong = l.LengthM > 30f, ledge = l.Ground == Footing.Ledge;
                 var u = new Pass { Long = isLong ? new List<string>() : null };
-                yield return Drive(l, true, u, isLong ? 1200f : 300f);
+                yield return Drive(l, true, u, isLong ? 1200f : 300f, sprint);
                 var d = new Pass();
-                yield return Drive(l, false, d, isLong ? 1200f : 300f);
+                yield return Drive(l, false, d, isLong ? 1200f : 300f, sprint);
                 if (u.Long != null) foreach (var s in u.Long) longCsv.AppendLine(s);
 
                 float upS = u.Secs, dnS = d.Secs, rise = u.Y1 - u.Y0;
@@ -168,10 +169,11 @@ namespace GE.Survival.Playground.EditorTools
                 string per10 = upS > 0f && rise > 0.5f ? F((u.S1 - u.S0) / rise * 10f, "0.0") : "";
                 string upRes = UpResult(l, u), dnRes = DownResult(l, d);
                 string notes = (u.ExhaustedS > 0f ? $"exhausted {u.ExhaustedS:0} s up; " : "") + (d.Slid ? $"slide top {d.MaxSlide:0.0} m/s down; " : "") + (u.Slid ? $"slid going up (top {u.MaxSlide:0.0} m/s); " : "");
-                csv.AppendLine(string.Join(",", ledge ? "" : F(l.Deg, "0"), PlaygroundCourse.GroundName(l.Ground).Replace(",", ";"), ledge ? "" : F(l.LengthM, "0"), F(ledge ? l.LedgeM : l.Rise, "0.0"),
+                string g8 = sprint ? (u.Sprinted ? "sprint" : "sprint (no run)") : "walk";
+                csv.AppendLine(string.Join(",", ledge ? "" : F(l.Deg, "0"), PlaygroundCourse.GroundName(l).Replace(",", ";"), g8, ledge ? "" : F(l.LengthM, "0"), F(ledge ? l.LedgeM : l.Rise, "0.0"),
                     upSpeed, climb, dnSpeed, per10, upRes, dnRes, F(u.LowStamina >= 999f ? 100f : u.LowStamina, "0"), notes.TrimEnd(' ', ';')));
-                txt.AppendLine($"{l.Name,-22} {upSpeed,7} {climb,6} {dnSpeed,8} {per10,8}  {upRes} / {dnRes}{(notes.Length > 0 ? "  (" + notes.TrimEnd(' ', ';') + ")" : "")}");
-                Debug.Log($"PLAY {l.Name}: up {upSpeed} m/s ({climb} m/min), down {dnSpeed} m/s, stamina/10 m {per10}; {upRes} / {dnRes}; {notes}");
+                txt.AppendLine($"{l.Name,-22} {(sprint ? "sprint" : "walk"),-6} {upSpeed,7} {climb,6} {dnSpeed,8} {per10,8}  {upRes} / {dnRes}{(notes.Length > 0 ? "  (" + notes.TrimEnd(' ', ';') + ")" : "")}");
+                Debug.Log($"PLAY {l.Name} {(sprint ? "sprint" : "walk")}: up {upSpeed} m/s ({climb} m/min), down {dnSpeed} m/s, stamina/10 m {per10}; {upRes} / {dnRes}; {notes}");
             }
             File.WriteAllText(Out + "table.csv", csv.ToString());
             File.WriteAllText(Out + "table.txt", txt.ToString());
@@ -217,6 +219,9 @@ namespace GE.Survival.Playground.EditorTools
             while (j.MoveNext()) { refusedFor = h.Body.Refused ? refusedFor + Time.deltaTime : 0f; if (refusedFor > 1.5f) break; yield return j.Current; }
             Shot("03_refused_at_50_rock", null, null, Readout(h));
             h.Player.Move = Vector2.zero; yield return Frames(2);
+            // the lane signs, from the run-up of 40 deg
+            var l4 = c.Lanes[Lane("40 deep 45")];
+            Shot("04_lane_signs", new Vector3(l4.X - 4f, 3.5f, -22f), new Vector3(l4.X + 3f, 3f, 0f), "signs: angle and ground over each lane foot, the angle painted on the run-up");
         }
         static string Readout(PlaygroundHost h)
         {

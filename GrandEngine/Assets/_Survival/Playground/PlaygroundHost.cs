@@ -70,25 +70,35 @@ namespace GE.Survival.Playground
             Debug.Log($"PLAY ground {Ground.Nx}x{Ground.Nz} points, {Course.Lanes.Count} lanes, built in {(Time.realtimeSinceStartup - t0) * 1000f:0} ms");
         }
 
-        // big angle numbers: a sign at each lane foot, and the number painted flat on the run-up
+        // big angle numbers and the ground name: a sign over each lane foot, and the number painted flat on the run-up.
+        // Legacy TextMesh's own font material does not draw in URP: the glyphs go through a URP Unlit material, alpha-clipped
+        Material signMat; Font font;
         void Signs(Transform root)
         {
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            signMat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "PlaygroundSign" };
+            signMat.SetFloat("_AlphaClip", 1f); signMat.EnableKeyword("_ALPHATEST_ON"); signMat.SetFloat("_Cutoff", 0.4f);
+            signMat.SetFloat("_Cull", 0f); signMat.SetColor("_BaseColor", new Color(0.08f, 0.08f, 0.1f));
+            Font.textureRebuilt += OnFontRebuilt;
             foreach (var l in Course.Lanes)
             {
                 string big = l.Ground == Footing.Ledge ? $"{l.LedgeM:0.#} m" : $"{l.Deg:0}°";
-                string small = l.Ground == Footing.Ledge ? "ledge" : l.LengthM > 30f ? $"packed {l.LengthM:0} m" : l.Ground switch
-                { Footing.Packed => "packed", Footing.Deep => "deep", Footing.Rock => "rock", Footing.Ice => "ICE", _ => "scree" };
-                Text(root, font, big + "\n" + small, new Vector3(l.X, 4.2f, -2.5f), Quaternion.identity, 0.32f);
-                Text(root, font, big, new Vector3(l.X, Ground.SurfaceHeight(l.X, -6f) + 0.03f, -6f), Quaternion.Euler(90f, 0f, 0f), 0.45f);
+                string small = l.Ground == Footing.Ledge ? "ledge" : l.Ground == Footing.Deep ? $"deep {l.SnowM * 100f:0} cm" : l.LengthM > 30f ? $"packed {l.LengthM:0} m" : l.Ground switch
+                { Footing.Packed => "packed", Footing.Rock => "rock", Footing.Ice => "ICE", _ => "scree" };
+                Text(root, big, new Vector3(l.X, 4.6f, -3f), Quaternion.identity, 1.6f);
+                Text(root, small, new Vector3(l.X, 3.3f, -3f), Quaternion.identity, 0.6f);
+                Text(root, big, new Vector3(l.X, Ground.SurfaceHeight(l.X, -8f) + 0.03f, -8f), Quaternion.Euler(90f, 0f, 0f), 2.2f);
             }
+            signMat.SetTexture("_BaseMap", font.material.mainTexture);
         }
-        static void Text(Transform root, Font font, string s, Vector3 at, Quaternion rot, float size)
+        void OnFontRebuilt(Font f) { if (f == font && signMat) signMat.SetTexture("_BaseMap", f.material.mainTexture); }
+        void OnDestroy() { Font.textureRebuilt -= OnFontRebuilt; }
+        void Text(Transform root, string s, Vector3 at, Quaternion rot, float heightM)
         {
-            var go = new GameObject("Sign " + s.Split('\n')[0]); go.transform.SetParent(root, false); go.transform.SetPositionAndRotation(at, rot);
-            var t = go.AddComponent<TextMesh>(); t.text = s; t.font = font; t.fontSize = 64; t.characterSize = size * 0.25f;
-            t.anchor = TextAnchor.MiddleCenter; t.alignment = TextAlignment.Center; t.color = new Color(0.12f, 0.12f, 0.14f);
-            go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            var go = new GameObject("Sign " + s); go.transform.SetParent(root, false); go.transform.SetPositionAndRotation(at, rot);
+            var t = go.AddComponent<TextMesh>(); t.text = s; t.font = font; t.fontSize = 64; t.characterSize = heightM / 6.4f;
+            t.anchor = TextAnchor.MiddleCenter; t.alignment = TextAlignment.Center; t.color = Color.white;
+            go.GetComponent<MeshRenderer>().sharedMaterial = signMat;
         }
 
         // ---------------- keys, readout numbers ----------------
@@ -108,7 +118,7 @@ namespace GE.Survival.Playground
                 if (kb.rightBracketKey.wasPressedThisFrame) GoToLane(LaneAt + 1);
                 if (kb.leftBracketKey.wasPressedThisFrame) GoToLane(LaneAt - 1);
                 if (kb.homeKey.wasPressedThisFrame) GoToLane(0);
-                for (int n = 1; n <= 9; n++) if (kb[UnityEngine.InputSystem.Key.Digit1 + (n - 1)].wasPressedThisFrame) GoToLane((n - 1) * 3);
+                for (int n = 1; n <= 9; n++) if (kb[UnityEngine.InputSystem.Key.Digit1 + (n - 1)].wasPressedThisFrame) GoToLane((n - 1) * PlaygroundCourse.PerAngle);
                 if (kb.digit0Key.wasPressedThisFrame) GoToLane(Course.Lanes.Count - 1);
                 if (kb.tabKey.wasPressedThisFrame) ShowReadout = !ShowReadout;
             }
@@ -129,13 +139,13 @@ namespace GE.Survival.Playground
             GUI.color = Color.white; GUI.Box(new Rect(10, 10, 330, 132), GUIContent.none);
             float y = 14; void Line(string s) { GUI.Label(new Rect(18, y, 320, 20), s); y += 18; }
             var l = Course.Lanes[Mathf.Clamp(Mathf.RoundToInt(Player.transform.position.x / PlaygroundCourse.Pitch), 0, Course.Lanes.Count - 1)];
-            Line($"lane {l.Name}   ({PlaygroundCourse.GroundName(l.Ground)})");
+            Line($"lane {l.Name}   ({PlaygroundCourse.GroundName(l)})");
             Line($"slope under the feet {b.FallDeg:0} deg   along the way {b.SlopeDeg:0} deg");
             Line($"speed along the ground {GroundSpeed:0.00} m/s");
             Line($"climb rate {ClimbRate:0} m/min");
             Line($"stamina {b.Stamina:0} / {b.Top:0}{(b.Exhausted ? "  EXHAUSTED" : "")}");
             Line($"state {State(b).ToUpperInvariant()}");
-            Line("] [ next/prev lane   1-9 angles   0 long slope   Tab hide");
+            Line("] [ next/prev lane   1-9 angles 0..60   0 long slope   Tab hide");
         }
     }
 }
