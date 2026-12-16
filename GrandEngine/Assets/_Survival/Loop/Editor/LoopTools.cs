@@ -187,11 +187,21 @@ namespace GE.Survival.Loop.EditorTools
 
             // 2. break one burnt tree by hand
             WoodAxe.Standing bt = null; foreach (var b in loop.Burnt) if (bt == null || Flat(b.At - ns.Camp).magnitude < Flat(bt.At - ns.Camp).magnitude) bt = b;
-            var toward = Flat(bt.At - ns.Camp).normalized; var stand = bt.At - toward * 1.1f; stand.y = O.Valley.Ground.SurfaceHeight(stand.x, stand.z);
+            var toward = Flat(bt.At - ns.Camp).normalized; float barkR = bt.ButtCm * 0.005f;
+            // the real aim/reach path (director's play 12-17): no GateTree, the gate only holds the button. Out of reach: "closer"
+            var far = bt.At - toward * (3.5f + barkR); far.y = O.Valley.Ground.SurfaceHeight(far.x, far.z);
+            Face(far, bt.At); yield return Seconds(0.5f);
+            loop.GateHold = true; yield return Seconds(0.6f);
+            Check(loop.Strikes == 0 && loop.HandHint.Contains("closer") && loop.Working == null, $"holding on a burnt tree 3.5 m off: no strike, the help line says \"{loop.HandHint}\" ({loop.HelpNow.Contains("closer")})");
+            loop.GateHold = false;
+            var stand = bt.At - toward * (1.5f + barkR); stand.y = O.Valley.Ground.SurfaceHeight(stand.x, stand.z);
             Face(stand, bt.At); yield return Seconds(0.5f);
             int maxId = 0; foreach (var p in rig.W.Pieces) maxId = Mathf.Max(maxId, p.Id);
-            float st0 = body.Stamina, tt0 = Time.time; int felledBefore = loop.BurntFelled; bool shotMid = false;
-            loop.GateTree = bt; loop.GateHold = true;
+            float st0 = body.Stamina, tt0 = Time.time; int felledBefore = loop.BurntFelled, shakes0 = loop.Shakes; bool shotMid = false;
+            loop.GateHold = true; yield return null;
+            Check(loop.Working == bt, $"at 1.5 m from the bark, looking at it: the aim picks the burnt tree (reach {loop.settings.reachM:0.0} m, aim {loop.settings.aimDeg:0} deg)");
+            for (float w = 0f; w < loop.settings.swingS * 1.3f; w += Time.deltaTime) yield return null;
+            Check(loop.Strikes == 1 && loop.Shakes > shakes0 && loop.HandHint.Contains("1 /"), $"the first strike lands by the aim path after {loop.settings.swingS:0.0} s of holding: the trunk shakes ({loop.Shakes - shakes0}), help \"{loop.HandHint}\"");
             while (loop.BurntFelled == felledBefore && Time.time - tt0 < 90f)
             {
                 if (!shotMid && loop.Strikes >= loop.settings.strikesToFell / 2) { shotMid = true; Shot("02_breaking_burnt_tree", null, null, $"breaking a burnt tree by hand: strike {loop.Strikes} / {loop.settings.strikesToFell}, stamina {body.Stamina:0}"); }

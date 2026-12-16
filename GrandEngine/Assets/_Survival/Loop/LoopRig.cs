@@ -34,7 +34,7 @@ namespace GE.Survival.Loop
         [System.NonSerialized] public WoodAxe.Standing GateTree; // the gate: the hands work this tree (no aim)
 
         WoodFireRig rig; WoodAxe axe; NightScene ns; OneRig one; MoveBody body; LoopCraft craft;
-        WoodAxe.Standing plantedFor; float swingT, startedAt = -1f, noteUntil; int paintedN = -1;
+        bool saidCloser; WoodAxe.Standing plantedFor; float swingT, startedAt = -1f, noteUntil; int paintedN = -1;
         readonly Dictionary<WoodAxe.Standing, int> struck = new Dictionary<WoodAxe.Standing, int>();
         readonly Dictionary<WoodAxe.Standing, int> falling = new Dictionary<WoodAxe.Standing, int>(); // tree -> the last piece id before it fell
         Material burntMat;
@@ -56,7 +56,8 @@ namespace GE.Survival.Loop
             int nb = 0; foreach (var t in axe.Trees) if (t.Burnt) nb++; if (nb != paintedN) { paintedN = nb; Look(); } // burnt trees placed by anyone get the look
             Run();
             if (RunOver) return;
-            if (craft && craft.AxeInHand) { Working = null; swingT = 0f; } else Hands();
+            if (craft && craft.AxeInHand) { Working = null; swingT = 0f; HandHint = ""; } else Hands();
+            Shaking();
             // LOOP-E: a burnt tree felled any way (the axe too) shatters
             foreach (var t in axe.Trees) if (t.Burnt && t.Falling && !falling.ContainsKey(t)) { int mx = 0; foreach (var pc in rig.W.Pieces) mx = Mathf.Max(mx, pc.Id); falling[t] = mx; struck.Remove(t); BurntFelled++; }
             Broken();
@@ -99,16 +100,25 @@ namespace GE.Survival.Loop
                 if (inv) t = t.Replace("    H help", "    hold F all    1-0 bar    B pack    H help");
                 t = t.Replace("    H help", craft && craft.AxeInHand ? "    hold left mouse: chop    H help" : "    hold left mouse: break a burnt tree    H help");
                 if (craft && craft.Hint != "") t += "      " + craft.Hint;
+                if (HandHint != "") t += "      " + HandHint;
             }
             HelpNow = t; one.Snow.SetHelp(t);
         }
 
         // ---------------- the burnt patch (test scene) ----------------
+        // a new forest (the start, R), not the first tree felled: a felled tree leaves Trees at the end of its fall, which changed
+        // Trees[0] (the burnt trees were planted again then)
+        public static bool NewForest(WoodAxe axe, ref WoodAxe.Standing mark)
+        {
+            if (axe == null || axe.Trees.Count == 0) return false;
+            var first = axe.Trees[0]; if (first == mark) return false;
+            bool fresh = mark == null || !mark.Falling; mark = first; return fresh;
+        }
         void PlantBurnt()
         {
             if (settings.burntCount <= 0 || axe.Trees.Count == 0 || !ns) return;
-            var first = axe.Trees[0]; if (first == plantedFor) return; // planted for this forest (a restart plants a new one)
-            plantedFor = first; Burnt.Clear(); struck.Clear(); falling.Clear(); Working = null;
+            if (!NewForest(axe, ref plantedFor)) return; // planted for this forest (a restart plants a new one)
+            Burnt.Clear(); shakes.Clear(); struck.Clear(); falling.Clear(); Working = null;
             var camp = ns.Camp; var up = ns.Upwind.sqrMagnitude > 0.01f ? ns.Upwind.normalized : Vector3.forward;
             var rng = new System.Random(ns.Settings ? ns.Settings.seed * 7 + 3 : 7);
             for (int i = 0; i < settings.burntCount; i++)
@@ -129,28 +139,73 @@ namespace GE.Survival.Loop
         }
 
         // ---------------- hands ----------------
+        // LOOP-C fix (director's play 12-17): the tree nearest the screen centre (the camera's own look, from the camera) wins among those
+        // within reachM of the body (flat, to the bark). Out of reach, the nearest-to-centre tree in view is kept as Seen (for "closer").
+        public WoodAxe.Standing Seen { get; private set; } public float SeenM { get; private set; }
+        public string HandHint { get; private set; } = "";
         WoodAxe.Standing InReach()
         {
-            var cam = Camera.main; if (!cam) return null;
-            var p = one.Valley.Player.transform.position; var f = cam.transform.forward; f.y = 0f; if (f.sqrMagnitude < 1e-4f) return null; f.Normalize();
-            WoodAxe.Standing best = null; float bd = float.MaxValue;
+            Seen = null; SeenM = 0f;
+            var cam = one.Valley.Camera && one.Valley.Camera.Cam ? one.Valley.Camera.Cam : Camera.main; if (!cam) return null;
+            var p = one.Valley.Player.transform.position; var c = cam.transform.position; var f = cam.transform.forward; f.y = 0f; if (f.sqrMagnitude < 1e-4f) return null; f.Normalize();
+            WoodAxe.Standing best = null; float ba = float.MaxValue, sa = float.MaxValue;
             foreach (var t in axe.Trees)
             {
                 if (t.Falling) continue;
                 var d = t.At - p; d.y = 0f; float dist = d.magnitude - t.ButtCm * 0.005f;
-                if (dist > settings.reachM || Vector3.Angle(f, d) > settings.aimDeg) continue;
-                if (dist < bd) { bd = dist; best = t; }
+                var dc = t.At - c; dc.y = 0f; float ang = dc.sqrMagnitude < 1e-4f ? 0f : Vector3.Angle(f, dc);
+                // the trunk's own width widens the cone a little when near (a 30 cm trunk at 1 m is 8 deg either side)
+                float half = settings.aimDeg + Mathf.Atan2(t.ButtCm * 0.005f, Mathf.Max(0.3f, dc.magnitude)) * Mathf.Rad2Deg;
+                if (ang > half) continue;
+                if (dist <= settings.reachM) { if (ang < ba) { ba = ang; best = t; } }
+                else if (dist <= settings.closerM && ang < sa) { sa = ang; Seen = t; SeenM = dist; }
             }
             return best;
+        }
+        // a strike lands: the trunk shakes (no sound; cheap)
+        readonly Dictionary<WoodAxe.Standing, (Quaternion rest, float t)> shakes = new Dictionary<WoodAxe.Standing, (Quaternion, float)>();
+        readonly List<WoodAxe.Standing> shakeDone = new List<WoodAxe.Standing>();
+        public int Shakes { get; private set; }
+        void Shake(WoodAxe.Standing t)
+        {
+            if (t == null || !t.Go) return; Shakes++;
+            var rest = shakes.TryGetValue(t, out var was) ? was.rest : t.Go.transform.rotation; shakes[t] = (rest, Time.time);
+        }
+        void Shaking()
+        {
+            shakeDone.Clear();
+            foreach (var kv in shakes)
+            {
+                var t = kv.Key; if (t == null || !t.Go || t.Falling) { shakeDone.Add(t); continue; }
+                float a = Time.time - kv.Value.t, dur = settings.shakeS;
+                if (a >= dur) { t.Go.transform.rotation = kv.Value.rest; shakeDone.Add(t); continue; }
+                var me = one.Valley.Player.transform.position - t.At; me.y = 0f; var axis = Vector3.Cross(Vector3.up, me.sqrMagnitude > 1e-4f ? me.normalized : Vector3.forward);
+                float deg = -settings.shakeDeg * Mathf.Sin(a / dur * Mathf.PI * 3f) * (1f - a / dur); // pushed away, back, and settling
+                t.Go.transform.rotation = Quaternion.AngleAxis(deg, axis) * kv.Value.rest;
+            }
+            foreach (var t in shakeDone) { if (t != null && t.Go && !t.Falling && shakes.TryGetValue(t, out var v)) t.Go.transform.rotation = v.rest; shakes.Remove(t); }
         }
 
         void Hands()
         {
             var t = GateTree != null && !GateTree.Falling && axe.Trees.Contains(GateTree) ? GateTree : InReach(); Working = t;
-            bool hold = GateHold || (Mouse.current != null && Mouse.current.leftButton.isPressed && Cursor.lockState == CursorLockMode.Locked);
-            if (t == null || !hold) { swingT = 0f; Strikes = t != null && struck.TryGetValue(t, out var k) ? k : 0; return; }
+            // the hold counts from the press that locks the cursor (WalkerInput locks it on that press); not while the pack or the
+            // bench's list has the cursor
+            var inv = GetComponent<LoopInventory>();
+            bool free = !(inv && inv.PackShown) && !(craft && craft.ListShown && Cursor.lockState != CursorLockMode.Locked);
+            bool hold = GateHold || (Mouse.current != null && Mouse.current.leftButton.isPressed && free && (Application.isFocused || Application.isBatchMode));
+            if (!hold) { swingT = 0f; HandHint = ""; Strikes = t != null && struck.TryGetValue(t, out var k) ? k : 0; return; }
+            if (t == null)
+            {
+                swingT = 0f; Strikes = 0;
+                HandHint = Seen != null ? $"closer: the {(Seen.Burnt ? "burnt tree" : "tree")} is {SeenM:0.0} m away (reach {settings.reachM:0.0} m)" : "";
+                if (Seen != null && Seen.Burnt && !saidCloser) { saidCloser = true; Say(HandHint); }
+                return;
+            }
+            saidCloser = false;
             Strikes = struck.TryGetValue(t, out var n) ? n : 0;
-            if (!t.Burnt) { if (swingT == 0f) Say("too strong for bare hands"); swingT += Time.deltaTime; return; }
+            if (!t.Burnt) { HandHint = "too strong for bare hands"; if (swingT == 0f) Say("too strong for bare hands"); swingT += Time.deltaTime; return; }
+            HandHint = $"burnt tree: {n} / {settings.strikesToFell}";
             float need = settings.swingS * (body ? body.SwingTimeMul : 1f);
             swingT += Time.deltaTime; if (swingT < need) return;
             swingT = 0f;
@@ -161,7 +216,7 @@ namespace GE.Survival.Loop
                 body.Stamina = Mathf.Max(0f, before - settings.staminaPerStrike); body.StaminaSpent = spent0 + (before - body.Stamina); // the cost: staminaPerStrike, not the tools' swingCost
                 if (body.Stamina <= 0f) body.Exhausted = true;
             }
-            n++; struck[t] = n; Strikes = n; StrikesAll++;
+            n++; struck[t] = n; Strikes = n; StrikesAll++; Shake(t); HandHint = $"burnt tree: {n} / {settings.strikesToFell}";
             if (n < settings.strikesToFell) { Say($"burnt tree: {n} / {settings.strikesToFell}"); return; }
             // down: the axe's own fall (one swing short of its need, then the hit)
             int maxId = 0; foreach (var pc in rig.W.Pieces) maxId = Mathf.Max(maxId, pc.Id);

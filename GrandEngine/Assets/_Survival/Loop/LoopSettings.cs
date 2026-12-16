@@ -10,8 +10,10 @@ namespace GE.Survival.Loop
         [Tooltip("Strikes to bring a burnt tree down")] public int strikesToFell = 12;
         [Tooltip("Stamina each strike costs")] public float staminaPerStrike = 4f;
         [Tooltip("One strike takes this long, s (x the body's swing time share when exhausted)")] public float swingS = 1.6f;
-        [Tooltip("Reach to a tree, m (flat, from the body's centre to the bark)")] public float reachM = 1.4f;
-        [Tooltip("The tree must be within this angle of where the camera looks, deg")] public float aimDeg = 30f;
+        [Tooltip("Reach to a tree, m (flat, from the body's centre to the bark)")] public float reachM = 2.0f;
+        [Tooltip("The tree must be within this angle of where the camera looks, deg (from the camera; the trunk's width adds to it)")] public float aimDeg = 30f;
+        [Tooltip("Holding the mouse on a tree in view out of reach but within this, m: \"closer\" in the help line")] public float closerM = 10f;
+        [Tooltip("A strike that lands shakes the trunk: this far, deg, for this long, s")] public float shakeDeg = 2.5f, shakeS = 0.45f;
         [Tooltip("A felled burnt tree breaks into pieces this long, m (it falls and breaks by itself)")] public float pieceLenM = 0.7f;
         [Tooltip("The pieces' lengths vary by this share either way (0 = all equal)")] [Range(0f, 0.6f)] public float pieceLenJitter = 0.3f;
         [Tooltip("Each piece turns up to this far off the fallen line, deg")] public float scatterDeg = 30f;
