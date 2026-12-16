@@ -16,3 +16,4 @@ metadata:
 **How to apply:** present terrain and progression ideas as "what is higher up and why go there"; offer him tuning tools (sliders + instant preview) instead of coder round trips. See [[river-walk-feedback-12-16]], [[terrain-direction-12-14]], [[fast-iteration-when-he-is-free]].
 
 **Later 12-16:** director likes that 50 deg is "basically climbing", and that walking DOWN at 50 deg could end in stumbling down. Lead proposed slope bands (walk / slow walk / climb) with stumble only when running or exhausted; not yet agreed in detail.
+**AGREED 12-16 ("agree to all"):** bands 0-30 walk, 30-40 slow walk + stamina drain, 40-50 climb with hands (very slow, heavy stamina, no hauling; out of stamina = slip back); walking down slowly is safe; stumble (slide, drop the load, small hurt) only from running down steep ground or going down exhausted, taken by the Lead as never by chance. Order: he feels the 50 deg speed try first, then climbing + stumble are added.
