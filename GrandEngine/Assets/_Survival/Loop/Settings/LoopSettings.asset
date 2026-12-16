@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f836a072033aadf409a4bf32e6abfb36, type: 3}
+  m_Name: LoopSettings
+  m_EditorClassIdentifier: GE.Survival.Loop::GE.Survival.Loop.LoopSettings
+  strikesToFell: 12
+  staminaPerStrike: 4
+  swingS: 1.6
+  reachM: 1.4
+  aimDeg: 30
+  pieceLenM: 0.7
+  burntCount: 7
+  burntFromM: 7
+  burntToM: 26
+  burntSpreadDeg: 80
+  burntButtCm: 9
+  burntTopCm: 4
+  burntH: 3.5
+  burntColor: {r: 0.07, g: 0.065, b: 0.06, a: 1}
+  runEndsWhenFireDies: 1
+  graceS: 3
