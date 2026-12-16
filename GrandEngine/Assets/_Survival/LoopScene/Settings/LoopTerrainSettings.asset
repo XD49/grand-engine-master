@@ -168,7 +168,7 @@ MonoBehaviour:
       windBlendM: 60
       windGainPer100m: 0.5
       windBend: 0.7
-      farHazeMax: 0.8
+      farHazeMax: 0.95
       farSideTone: 0.6
       farSpruceTone: 0.45
       farBurnedTone: 0.8

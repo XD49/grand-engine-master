@@ -133,7 +133,8 @@ namespace GE.Survival.LoopScene.EditorTools
             { var hang = new List<string>(); int seen = 0;
               foreach (var it in Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None))
               {
-                  if (Flat(it.transform.position - homeP).magnitude > 120f) continue; var rs = it.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) continue; seen++;
+                  if (Flat(it.transform.position - homeP).magnitude > 120f || it.Id == "charred_bark") continue; // bark flakes sit on a trunk, off the ground by design
+                  var rs = it.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) continue; seen++;
                   var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds); float gy = O.Valley.Ground.SurfaceHeight(b.center.x, b.center.z);
                   if (b.min.y - gy > 0.3f) hang.Add($"{it.Id} ({it.Key}) {b.min.y - gy:0.0} m up, {b.size.x:0.0}x{b.size.y:0.0}x{b.size.z:0.0} m, {Flat(it.transform.position - ns.Camp).magnitude:0} m from the fire");
               }
@@ -177,6 +178,14 @@ namespace GE.Survival.LoopScene.EditorTools
                 for (int k = 0; k < 24; k++) { var d = Quaternion.Euler(0f, k * 15f, 0f) * Vector3.forward; var q = sp + d * 400f; float hq = O.Valley.Ground.SurfaceHeight(q.x, q.z); if (hq > bestH) { bestH = hq; upV = d; } }
                 var eye2 = sp - upV * 2f; eye2.y = O.Valley.Ground.SurfaceHeight(eye2.x, eye2.z) + 1.7f;
                 Shot("03b_stones_up_valley", eye2, eye2 + upV * 100f + Vector3.up * 12f, $"seed {seed}: from the stones up the valley (far land snow)");
+                // haze cap by eye (Lead 12-17): the same view with the far land's fog cap at these shares
+                if (System.Environment.GetCommandLineArgs().Contains("-hazeTry"))
+                    foreach (float hz in new[] { 0.9f, 0.93f, 0.95f, 0.97f })
+                    {
+                        foreach (var fr in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Where(r => r.transform.parent && r.transform.parent.name == "Far land"))
+                        { var pb = new MaterialPropertyBlock(); fr.GetPropertyBlock(pb); pb.SetFloat("_FogMax", hz); fr.SetPropertyBlock(pb); }
+                        Shot($"03c_up_valley_haze_{hz * 100f:0}", eye2, eye2 + upV * 100f + Vector3.up * 12f, $"seed {seed}: far haze cap {hz:0.00}");
+                    }
             }
 
             // 4. the cold works: 25 m from the fire the warmth falls
