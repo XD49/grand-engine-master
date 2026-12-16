@@ -60,10 +60,38 @@ namespace GE.Survival.Loop
         }
 
         public bool HandsOnly => one != null && one.Dig && ns && !ns.Has("axe");
+        public bool HasMatches => rig && (rig.Matches > 0 || (ns && ns.Has("matches")));
         void LateUpdate()
         {
-            if (!HandsOnly || one.Valley == null || one.Valley.Player == null) return;
+            if (!settings || !rig || !rig.Ready || one == null || one.Valley == null || one.Valley.Player == null) return;
+            Help();
+            if (!HandsOnly) return;
             foreach (Transform c in one.Valley.Player.transform) if ((c.name == "Pick" || c.name == "Shovel") && c.gameObject.activeSelf) c.gameObject.SetActive(false);
+        }
+
+        // the key hints: only keys for what the player has (Lead 12-17). Written after the fire rig's and One's own (they rewrite it
+        // on H and on R); Text skips a set with the same string, so every frame is cheap.
+        public string HelpNow { get; private set; } = "";
+        void Help()
+        {
+            if (one.Snow == null || !one.Snow.HelpReady) return;
+            bool hands = HandsOnly, m = HasMatches;
+            if (hands) { var ex = rig.ExtraHelpText(); if (ex.Contains("to chop")) rig.SetExtraHelp("axe", null); if (ex.Contains("the tool bar")) rig.SetExtraHelp("tools", null); } // WoodAxe adds them once
+            rig.SetExtraHelp("loop", $"hold left mouse on a burnt tree: break it by hand ({settings.strikesToFell} strikes)");
+            string t;
+            if (rig.FullHelp)
+            {
+                var lines = OneRig.Help.Replace("F fire here", "").Replace("5 calm  6 snowfall  7 blizzard  8 clear   [ ] turn the wind", one.DebugKeysNeedAlt ? "Alt+5..8 weather   Alt+[ ] wind" : "5 calm  6 snowfall  7 blizzard  8 clear   [ ] turn the wind").Split('\n');
+                if (hands && lines.Length > 0) { int bar = lines[0].IndexOf('|'); if (bar > 0) lines[0] = lines[0].Substring(0, bar).TrimEnd(); }
+                var keys = WoodFireRig.KeysHelp; if (!m) keys = keys.Replace("     C match", "");
+                t = string.Join("\n", lines) + "\n" + keys + "     F3 weather rows" + rig.ExtraHelpText();
+            }
+            else
+            {
+                t = WoodFireRig.ShortHelp; if (!m) t = t.Replace("    C match", "");
+                t = t.Replace("    H help", "    hold left mouse: break a burnt tree    H help");
+            }
+            HelpNow = t; one.Snow.SetHelp(t);
         }
 
         // ---------------- the burnt patch (test scene) ----------------
@@ -142,15 +170,23 @@ namespace GE.Survival.Loop
                 if (axe.Trees.Contains(kv.Key)) continue; // still falling
                 done.Add(kv.Key);
                 var ps = rig.W.Pieces; var longOnes = new List<WoodPiece>();
-                foreach (var p in ps) if (p.Id > kv.Value && !p.Held && p.Len > settings.pieceLenM * 1.4f) longOnes.Add(p);
+                foreach (var p in ps) if (p.Id > kv.Value && !p.Held && p.Len > settings.pieceLenM * (1f + settings.pieceLenJitter)) longOnes.Add(p);
+                var rng = new System.Random(kv.Value * 31 + BurntFelled);
+                float R() => (float)rng.NextDouble() * 2f - 1f; // -1..1
                 foreach (var p in longOnes)
                 {
-                    int n = Mathf.Max(2, Mathf.RoundToInt(p.Len / settings.pieceLenM)); float len = p.Len / n;
-                    var dir = (p.B - p.A).normalized; ps.Remove(p);
+                    // shattered, not sawn: uneven lengths round pieceLenM, each piece turned and pushed off the line a little
+                    int n = Mathf.Max(2, Mathf.CeilToInt(p.Len / settings.pieceLenM));
+                    var w = new float[n]; float sum = 0f; for (int i = 0; i < n; i++) { w[i] = 1f + settings.pieceLenJitter * R(); sum += w[i]; }
+                    var dir = (p.B - p.A).normalized; var side = Vector3.Cross(Vector3.up, dir); if (side.sqrMagnitude < 1e-4f) side = Vector3.right; side.Normalize();
+                    ps.Remove(p); float along = 0f;
                     for (int i = 0; i < n; i++)
                     {
-                        var a = p.A + dir * (len * i + 0.04f * i); var b = a + dir * len;
-                        var pc = rig.W.MakeOf(WoodFire.KindOf(p.Cm), p.Cm, len, rig.startWet * 0.5f, a, b); ps.Add(pc); rig.PlaceAt(pc, (a + b) * 0.5f, dir);
+                        float len = p.Len * w[i] / sum;
+                        var mid = p.A + dir * (along + len * 0.5f) + side * (settings.scatterM * R()) + dir * (settings.scatterM * 0.5f * R());
+                        along += len + 0.03f;
+                        var d = Quaternion.AngleAxis(settings.scatterDeg * R(), Vector3.up) * dir;
+                        var pc = rig.W.MakeOf(WoodFire.KindOf(p.Cm), p.Cm, len, rig.startWet * 0.5f, mid - d * len * 0.5f, mid + d * len * 0.5f); ps.Add(pc); rig.PlaceAt(pc, mid, d);
                     }
                 }
             }

@@ -17,13 +17,18 @@ Branch `survival/loop-c`. All new code in `_Survival/Loop/`. FireScene touched o
 |---|---|
 | 1 start | dying fire 4.2 kW, kit empty, 0 matches, no tool; 7 burnt trees 12–25 m out, 26 other trees |
 | refuse | a 15 cm snag: no strike, no stamina |
-| 2 break | 12 strikes in 19.2 s, stamina 100 → 52; 9 pieces, longest 0.70 m |
+| 2 break | 12 strikes in 19.2 s, stamina 100 → 52; 9 pieces 0.48–0.88 m, scattered |
 | 3 feed | 4 burnt pieces on the embers: 5.0 → 23.6 kW after 25 s |
 | 4 fire dies | the camp burnt to ash (the gate does this; the real burn-down takes minutes): run over; R: new start, the fire laid again |
 | 5 cold death | killed 20 m out: woke 2.0 m from the fire, health 100, warmth 100; the run goes on |
 
 Stills: `01_start_dying_fire`, `02_breaking_burnt_tree`, `03_burnt_tree_broken`, `04_fire_fed`, `05_fire_dead_run_over`, `06_woke_by_fire` (notes in `stills.txt`). The grey run-over screen is drawn with OnGUI, so camera stills don't show it. See it in the editor.
 
+## Fixes after the Lead's check (12-17)
+1. **Key hints.** LoopRig writes the help line every frame, after the fire rig and One, which rewrite it on H and on R. It leaves out the "C match" key when there are no matches, the tool keys (1-4 and the dig line) and the axe and tool-bar lines when there is no axe, and adds "hold left mouse: break a burnt tree". The gate reads the text actually shown, in the short and full help, at the start and after R: none of those keys appear. One/ is not touched.
+2. **Hood still.** This was the gate's own camera placement: still 04 put the camera 0.2 m behind his head. The still now looks from the side. The play camera was measured too: standing 1.3 m from the fire, facing it and with his back to it, at 12 angles round it, the nearest it came to his head was 1.94 m, with no cast hit, because loose wood is see-through to the camera. The play camera can still pull in close if he backs into something solid, such as a tree or a wall; that is the same in Night1 and lives in Core/FollowCamera.
+3. **Scatter.** A felled tree now breaks into uneven lengths and each piece is turned and pushed off the line. The live numbers are `pieceLenJitter` 0.3, `scatterDeg` 30 and `scatterM` 0.25. Gate run: 9 pieces of 0.48-0.88 m, up to 57° off the line.
+
 ## Known / for the Lead
-- After R, OneRig shows its full help text again, including the tool keys. That is One's behaviour (Night1 does the same), so I left it alone.
+- The hands readout still shows "matches 0" when the hands are empty. It's the fire rig's count, not a key hint.
 - Coder 4's real camp placer sets `standing.Burnt = true` after adding the tree to `axe.Trees`. LoopRig then gives those trees the burnt look and the hand strike. Set `burntCount 0` in LoopSettings when someone else places them.

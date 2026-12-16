@@ -13,6 +13,9 @@ namespace GE.Survival.Loop
         [Tooltip("Reach to a tree, m (flat, from the body's centre to the bark)")] public float reachM = 1.4f;
         [Tooltip("The tree must be within this angle of where the camera looks, deg")] public float aimDeg = 30f;
         [Tooltip("A felled burnt tree breaks into pieces this long, m (it falls and breaks by itself)")] public float pieceLenM = 0.7f;
+        [Tooltip("The pieces' lengths vary by this share either way (0 = all equal)")] [Range(0f, 0.6f)] public float pieceLenJitter = 0.3f;
+        [Tooltip("Each piece turns up to this far off the fallen line, deg")] public float scatterDeg = 30f;
+        [Tooltip("Each piece is pushed up to this far off the fallen line, m")] public float scatterM = 0.25f;
 
         [Header("The burnt patch (test scene; Coder 4's camp placer sets Burnt on the real land)")]
         [Tooltip("Burnt trees planted by the test scene round the camp (0 = none: someone else places them)")] public int burntCount = 7;

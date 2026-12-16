@@ -134,6 +134,24 @@ namespace GE.Survival.Loop.EditorTools
             var d = Flat(to - from); float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
             O.Move.Place(from, yaw); var fc = O.Valley.Camera; if (fc) { fc.Yaw = yaw; fc.Pitch = 12f; }
         }
+        static string Shown()
+        {
+            var f = typeof(SnowRig).GetField("help", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var t = f != null ? f.GetValue(O.Snow) as UnityEngine.UI.Text : null; return t ? t.text : "(no help text)";
+        }
+        static IEnumerator HelpCheck(string when)
+        {
+            var rig = W;
+            foreach (bool full in new[] { false, true })
+            {
+                rig.FullHelp = full; yield return null; yield return null;
+                var t = Shown(); string bad = "";
+                foreach (var k in new[] { "C match", "1 shovel", "2 pick", "5 axe", "1 axe", "tool bar", "to chop" }) if (t.Contains(k)) bad += (bad == "" ? "" : ", ") + k;
+                Check(bad == "" && t.Contains("burnt tree"), $"{when}, {(full ? "full (H)" : "short")} help: no key for a missing tool or match{(bad == "" ? "" : ": FOUND " + bad)}");
+                Debug.Log($"LOOPC help {when} {(full ? "full" : "short")}: {t.Replace("\n", " / ")}");
+            }
+            rig.FullHelp = false; yield return null;
+        }
         static IEnumerator Run()
         {
             float t = Time.time; while ((L == null || L.Burnt.Count == 0 || W == null || !W.Ready || N == null) && Time.time - t < 60f) yield return null;
@@ -148,6 +166,7 @@ namespace GE.Survival.Loop.EditorTools
             int thinDead = 0; foreach (var tr in axe.Trees) if (!tr.Burnt) thinDead++;
             float nearBurnt = 1e9f, farBurnt = 0f; foreach (var b in loop.Burnt) { float d = Flat(b.At - ns.Camp).magnitude; nearBurnt = Mathf.Min(nearBurnt, d); farBurnt = Mathf.Max(farBurnt, d); }
             Debug.Log($"LOOPC start: {loop.Burnt.Count} burnt trees {nearBurnt:0}-{farBurnt:0} m from the fire, {thinDead} trees not burnt (snags, the stand)");
+            yield return HelpCheck("start");
             Face(ns.Camp - ns.Upwind * 3f, ns.Camp + ns.Upwind * 12f);
             yield return Seconds(1f);
             Shot("01_start_dying_fire", null, null, $"the start: a dying fire ({ns.CampKw():0.0} kW), no axe, no match; the burnt patch upwind {nearBurnt:0}-{farBurnt:0} m");
@@ -179,7 +198,9 @@ namespace GE.Survival.Loop.EditorTools
             yield return Seconds(3f); // the fall, then the break
             var bits = new List<WoodPiece>(); foreach (var p in rig.W.Pieces) if (p.Id > maxId && !p.Held) bits.Add(p);
             float longest = 0f; foreach (var p in bits) longest = Mathf.Max(longest, p.Len);
-            Check(bits.Count >= 2 && longest <= loop.settings.pieceLenM * 1.4f + 0.01f, $"it broke into pieces by itself: {bits.Count} pieces, longest {longest:0.00} m");
+            float shortest = 9f, maxTurn = 0f; Vector3 fallDir = Vector3.zero;
+            foreach (var p in bits) { shortest = Mathf.Min(shortest, p.Len); if (p.Len > 0.3f) { var d = Flat(p.B - p.A).normalized; if (fallDir == Vector3.zero) fallDir = d; else maxTurn = Mathf.Max(maxTurn, Mathf.Min(Vector3.Angle(fallDir, d), Vector3.Angle(fallDir, -d))); } }
+            Check(bits.Count >= 2 && longest <= loop.settings.pieceLenM * (1f + loop.settings.pieceLenJitter) * 1.15f + 0.01f, $"it broke into pieces by itself: {bits.Count} pieces, {shortest:0.00}-{longest:0.00} m, up to {maxTurn:0} deg off the line");
             var side = Vector3.Cross(Vector3.up, toward); var camAt = bt.At + toward * 1.2f + side * 3.2f + Vector3.up * 1.7f;
             Shot("03_burnt_tree_broken", camAt, bt.At + toward * 1.2f, $"down and broken: {bits.Count} pieces (longest {longest:0.00} m)");
 
@@ -189,18 +210,33 @@ namespace GE.Survival.Loop.EditorTools
             Face(ns.Camp - toward * 2.6f, ns.Camp); yield return Seconds(25f);
             float kw1 = ns.CampKw();
             Check(kw1 > kw0, $"fed {fed} burnt pieces: the fire {kw0:0.0} -> {kw1:0.0} kW after 25 s");
-            Shot("04_fire_fed", ns.Camp - toward * 2.8f + Vector3.up * 1.6f, ns.Camp, $"the fire fed with the burnt pieces: {kw1:0.0} kW");
+            // the play camera at the fire: turn him round it and log how close the camera comes to his head (Lead 12-17: the hood still)
+            var head0 = Vector3.up * 1.6f; float closest = 99f; string where = "";
+            for (int k = 0; k < 12; k++)
+            {
+                var pos = ns.Camp + Quaternion.Euler(0f, k * 30f, 0f) * Vector3.forward * 1.3f; pos.y = O.Valley.Ground.SurfaceHeight(pos.x, pos.z);
+                for (int face = 0; face < 2; face++) // facing the fire, then the back to it (the camera over the fire)
+                {
+                    O.Valley.Camera.LastHit = null; Face(pos, face == 0 ? ns.Camp : pos + (pos - ns.Camp)); yield return null; yield return null;
+                    float dist = (O.Valley.Camera.transform.position - (O.Valley.Player.transform.position + head0)).magnitude;
+                    if (dist < closest) { closest = dist; where = $"{k * 30} deg {(face == 0 ? "facing it" : "back to it")}, cast hit {(O.Valley.Camera.LastHit ? O.Valley.Camera.LastHit.name : "none")}"; }
+                }
+            }
+            Check(closest > 0.8f, $"the play camera standing 1.3 m from the fire, facing it and back to it, all round: nearest {closest:0.00} m from the head ({where})");
+            var side4 = Vector3.Cross(Vector3.up, toward);
+            Shot("04_fire_fed", ns.Camp + side4 * 2.6f - toward * 1.2f + Vector3.up * 1.5f, ns.Camp, $"the fire fed with the burnt pieces: {kw1:0.0} kW");
 
             // 4. the fire dies -> the run is over (the gate burns the camp to ash at once: the clock's own burn-down takes minutes)
             foreach (var p in rig.W.Pieces) if (!p.Held && Flat(p.Mid - ns.Camp).magnitude < 1.6f) for (int i = 0; i < p.S.Length; i++) { p.S[i].S = SegState.Ash; p.S[i].Heat = 0f; }
             t = Time.time; while (!loop.RunOver && Time.time - t < 10f) yield return null;
             Check(loop.RunOver, "the fire cold ash: the run is over (grey screen, R starts again)");
-            Shot("05_fire_dead_run_over", ns.Camp - toward * 2.8f + Vector3.up * 1.6f, ns.Camp, "the fire is cold ash: RUN OVER (the grey screen is drawn by OnGUI over the game; not in a camera still)");
+            Shot("05_fire_dead_run_over", ns.Camp + side4 * 2.6f - toward * 1.2f + Vector3.up * 1.5f, ns.Camp, "the fire is cold ash: RUN OVER (the grey screen is drawn by OnGUI over the game; not in a camera still)");
 
             // R: a new start by a dying fire
             O.StartOver(); t = Time.time; while (loop.RunOver && Time.time - t < 20f) yield return null;
             Check(!loop.RunOver && !loop.CampDead(), "R: a new start, the dying fire laid again");
             yield return Seconds(2f);
+            yield return HelpCheck("after R");
 
             // 5. die of cold -> wake by the fire (Night1's rule: the clock runs, what you carried lies where you fell)
             var cold = C; var away = ns.Camp + ns.Upwind * 20f; away.y = O.Valley.Ground.SurfaceHeight(away.x, away.z); Face(away, ns.Camp); yield return Seconds(1f);

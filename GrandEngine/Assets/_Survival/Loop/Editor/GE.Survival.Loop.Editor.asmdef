@@ -1,7 +1,7 @@
 {
     "name": "GE.Survival.Loop.Editor",
     "rootNamespace": "GE.Survival.Loop.EditorTools",
-    "references": ["GE.Survival.Loop", "GE.Survival.Core", "GE.Survival.Move", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.FireScene.Editor", "GE.Survival.One", "GE.Survival.Dig2", "GE.Survival.Snow", "GE.Survival.Anim", "Unity.InputSystem"],
+    "references": ["GE.Survival.Loop", "GE.Survival.Core", "GE.Survival.Move", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.FireScene.Editor", "GE.Survival.One", "GE.Survival.Dig2", "GE.Survival.Snow", "GE.Survival.Anim", "Unity.InputSystem", "UnityEngine.UI"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
