@@ -15,7 +15,7 @@ MonoBehaviour:
   strikesToFell: 12
   staminaPerStrike: 4
   swingS: 1.6
-  reachM: 1.4
+  reachM: 2
   aimDeg: 30
   pieceLenM: 0.7
   burntCount: 7

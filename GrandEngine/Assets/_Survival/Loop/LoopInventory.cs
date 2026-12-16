@@ -31,7 +31,7 @@ namespace GE.Survival.Loop
         public string LastSay = "";
         public int Stored, Gathered, CameUp;              // counts for the gate
 
-        WoodFireRig rig; LoopRig loop; NightScene ns; ColdBody cold; OneRig one; ItemsRig items;
+        WoodFireRig rig; LoopRig loop; NightScene ns; ColdBody cold; OneRig one; ItemsRig items; LoopCraft craft;
         WoodPiece upNext; int upWait; float fDownAt = -1f, qDownAt = -1f; bool fHeld, qHeld; int deaths0 = -1, restarts0 = -1;
         Vector3 lastAlive; int pickA = -1; bool wasDying;
 
@@ -39,7 +39,7 @@ namespace GE.Survival.Loop
 
         void Update()
         {
-            if (!rig) { rig = GetComponent<WoodFireRig>(); loop = GetComponent<LoopRig>(); ns = GetComponent<NightScene>(); cold = GetComponent<ColdBody>(); one = FindAnyObjectByType<OneRig>(); }
+            if (!rig) { rig = GetComponent<WoodFireRig>(); loop = GetComponent<LoopRig>(); craft = GetComponent<LoopCraft>(); ns = GetComponent<NightScene>(); cold = GetComponent<ColdBody>(); one = FindAnyObjectByType<OneRig>(); }
             if (!settings || !rig || !rig.Ready || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (Inv == null) { Inv = new Inv(settings.barSlots, settings.packSlots) { StackOf = StackOf }; Inv.Selected = -1; }
             if (!items) items = FindAnyObjectByType<ItemsRig>();
@@ -91,7 +91,16 @@ namespace GE.Survival.Loop
 
         public void TapF()
         {
+            // LOOP-E first: setting the bench ghost, the bench looked at, a dropped bundle, an edge rock
+            if (craft)
+            {
+                if (craft.PlacingBench) { craft.SetBench(); return; }
+                if (craft.ListShown) { craft.ListShown = false; return; } // F closes the bench's list wherever he looks
+                if (craft.BenchAimed()) { craft.UseBench(); return; }
+            }
+            if (BundleAimed(out var bundle)) { TakeBundle(bundle); return; }
             var a = rig.Aimed; var it = ItemAimed(out float itemCost);
+            if (craft) { var rock = craft.RockAimed(out float rockCost); if (rock && rockCost < itemCost && (a == null || rockCost < WoodCost(a))) { craft.Strike(rock); return; } }
             // a ground thing of the land (ITEMS-1) wins when it is the nearer aim; wood is FireRig-scored by the fire rig's own aim
             if (it && (a == null || itemCost < WoodCost(a))) { StoreItem(it); return; }
             if (a != null && OneHand(a, out _) && Inv.HasRoom(IdOf(a)) && Store(a)) return;
@@ -112,7 +121,7 @@ namespace GE.Survival.Loop
             var a = rig.Aimed; var it = ItemAimed(out float itemCost); int n = 0;
             if (it && (a == null || itemCost < WoodCost(a)))
             {
-                var id = ItemsPack.Into(items.Table.rows[it.Row]); var body = Flat2(one.Valley.Player.transform.position);
+                var id = InvId(items.Table.rows[it.Row]); var body = Flat2(one.Valley.Player.transform.position);
                 foreach (var t in items.InReach(body, id, settings.gatherReachM)) { if (!Inv.HasRoom(id)) break; if (StoreItem(t, quiet: true)) n++; }
                 Say(n > 0 ? $"took {n} {id}" : "nothing to take"); Gathered += n; return n;
             }
@@ -142,15 +151,24 @@ namespace GE.Survival.Loop
         }
         bool StoreItem(ItemThing t, bool quiet = false)
         {
-            var row = items.Table.rows[t.Row]; var id = ItemsPack.Into(row); if (id == null) return false;
+            var row = items.Table.rows[t.Row]; var id = InvId(row); if (id == null) return false;
             if (!Inv.HasRoom(id)) { if (!quiet) Say("the inventory is full"); return false; }
             if (!items.Take(t)) return false;
             int c = Mathf.Max(1, row.count); for (int i = 0; i < c && Inv.Add(id, id) >= 0; i++) { }
-            items.Pack.Use(id, c); // the rig's own pack count stays the land's record only; the inventory holds them
+            items.Pack.Use(ItemsPack.Into(row), c); // the rig's own pack count stays the land's record only; the inventory holds them
             Stored++; if (!quiet) Say($"{id} into the inventory ({Inv.CountOf(id)})"); return true;
         }
 
         // ---------------- the bar in the hand ----------------
+        // the inventory's id for a land thing: the pack's, but reeds stay reeds (LOOP-E: cord for the sledge)
+        public static string InvId(ItemRule row) => row == null ? null : row.id == "reeds" ? "reeds" : ItemsPack.Into(row);
+        // one thing of `id` out (used up by hand: the axe); taken from the last place that has it
+        public object TakeOne(string id)
+        {
+            for (int i = Inv.Size - 1; i >= 0; i--) if (Inv.Slots[i].Id == id && !Inv.Slots[i].Empty) { if (i == Inv.Selected) StowHand(); return Inv.TakeFrom(i); }
+            return null;
+        }
+
         public void Select(int i)
         {
             if (Inv.Selected == i) { Inv.Selected = -1; StowHand(); Say("hands empty"); return; }
@@ -199,7 +217,7 @@ namespace GE.Survival.Loop
             if (ns)
             {
                 if (restarts0 < 0) restarts0 = ns.Restarts;
-                if (ns.Restarts != restarts0) { restarts0 = ns.Restarts; Inv.Clear(); FromBar = null; upNext = null; Inv.Selected = -1; Say("a new run: the inventory is empty"); }
+                if (ns.Restarts != restarts0) { restarts0 = ns.Restarts; Inv.Clear(); ClearBundles(); FromBar = null; upNext = null; Inv.Selected = -1; Say("a new run: the inventory is empty"); }
             }
         }
         // everything carried lies where he fell (wood as itself; land things as grey nothing: they are counts)
@@ -208,18 +226,46 @@ namespace GE.Survival.Loop
             int n = 0; var fwd = one.Valley.Player.transform.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 1e-3f ? fwd.normalized : Vector3.forward;
             var side = Vector3.Cross(Vector3.up, fwd);
             if (FromBar != null) { StowHand(); }
+            var rest = new List<string>();
             foreach (var t in Inv.Clear())
             {
-                if (!(t is WoodPiece p)) continue;
+                if (!(t is WoodPiece p)) { if (t is string sid) rest.Add(sid); continue; }
                 var pos = at + fwd * (0.5f + 0.15f * (n / 4)) + side * (((n % 4) - 1.5f) * 0.2f); pos.y = one.Valley.Ground.SurfaceHeight(pos.x, pos.z);
                 p.Held = false; rig.W.Pieces.Add(p); rig.PlaceAt(p, pos, side); n++;
             }
             Inv.Selected = -1; upNext = null;
-            if (n > 0) Debug.Log($"LOOP-D dropped the inventory where he fell: {n} pieces");
+            if (rest.Count > 0) { var bp = at + fwd * 0.35f - side * 0.5f; bp.y = one.Valley.Ground.SurfaceHeight(bp.x, bp.z); MakeBundle(bp, rest); }
+            if (n > 0 || rest.Count > 0) Debug.Log($"LOOP-D dropped the inventory where he fell: {n} pieces, a bundle of {rest.Count} ({string.Join(", ", rest)})");
             return n;
         }
 
         void Say(string s) { LastSay = s; rig.Say(s); }
+
+        // ---------------- LOOP-E: the bundle a death leaves (the axe, flakes, cobbles, reeds...) ----------------
+        public sealed class Bundle { public Transform Go; public List<string> Things; }
+        public readonly List<Bundle> Bundles = new List<Bundle>();
+        void MakeBundle(Vector3 at, List<string> things)
+        {
+            var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = "Dropped bundle (LOOP-E)"; Destroy(g.GetComponent<Collider>());
+            g.transform.position = at + Vector3.up * 0.12f; g.transform.localScale = new Vector3(0.4f, 0.24f, 0.3f); g.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "bundle (grey)" }; m.SetColor("_BaseColor", new Color(0.22f, 0.22f, 0.24f)); g.GetComponent<MeshRenderer>().sharedMaterial = m;
+            Bundles.Add(new Bundle { Go = g.transform, Things = things });
+        }
+        public bool BundleAimed(out Bundle b)
+        {
+            b = null; var cam = one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main; if (!cam) return false; var me = Flat2(one.Valley.Player.transform.position);
+            float best = 25f;
+            foreach (var x in Bundles) { if (!x.Go || Vector2.Distance(Flat2(x.Go.position), me) > settings.gatherReachM) continue; float ang = Vector3.Angle(cam.transform.forward, x.Go.position - cam.transform.position); if (ang < best) { best = ang; b = x; } }
+            return b != null;
+        }
+        public int TakeBundle(Bundle b)
+        {
+            int n = 0; var left = new List<string>();
+            foreach (var id in b.Things) { if (Inv.Add(id, id) >= 0) n++; else left.Add(id); }
+            b.Things = left; if (left.Count == 0) { Destroy(b.Go.gameObject); Bundles.Remove(b); }
+            Say(left.Count == 0 ? $"took the bundle back ({n})" : $"took {n}; the inventory is full"); return n;
+        }
+        public void ClearBundles() { foreach (var b in Bundles) if (b.Go) Destroy(b.Go.gameObject); Bundles.Clear(); }
         static Vector2 Flat2(Vector3 v) => new Vector2(v.x, v.z);
 
         // ---------------- the grey view (uGUI) ----------------
@@ -248,6 +294,41 @@ namespace GE.Survival.Loop
                 var key = Label(rt, font, 10, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(3f, -1f), new Vector2(16f, 14f)); key.text = bar ? ((i + 1) % 10).ToString() : "";
                 cells.Add((rt.GetComponent<Image>(), txt, key, rt));
             }
+            // LOOP-E: BY HAND beside the pack (two lines: the axe, the bench), and the bench's list
+            float pw = cols * (U + G) - G + 16f;
+            byRoot = Box(hud.transform, "by hand", new Vector2(0.5f, 0f), new Vector2(pw * 0.5f + 150f, 64f + U + 30f), new Vector2(270f, 2 * 44f + 34f), new Color(0.12f, 0.12f, 0.12f, 0.85f));
+            var bt = Label(byRoot, font, 13, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(260f, 20f)); bt.text = "by hand   (click to make)";
+            for (int i = 0; i < 2; i++)
+            {
+                var rt = Box(byRoot, i == 0 ? "axe" : "bench", new Vector2(0f, 1f), new Vector2(8f, -(28f + i * 46f)), new Vector2(254f, 42f), Color.grey);
+                var t = Label(rt, font, 12, TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(240f, 40f)); t.horizontalOverflow = HorizontalWrapMode.Wrap;
+                byRows.Add((rt.GetComponent<Image>(), t, rt));
+            }
+            listRoot = Box(hud.transform, "bench list", new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(420f, 220f), new Color(0.12f, 0.12f, 0.12f, 0.9f));
+            listText = Label(listRoot, font, 15, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(18f, -14f), new Vector2(390f, 200f)); listText.horizontalOverflow = HorizontalWrapMode.Wrap;
+        }
+        RectTransform byRoot, listRoot; Text listText; readonly List<(Image box, Text txt, RectTransform rt)> byRows = new List<(Image, Text, RectTransform)>();
+        public void ByHand(int i)
+        {
+            if (!craft) return;
+            if (i == 0) craft.MakeAxe();
+            else { PackShown = false; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; craft.StartBench(); }
+        }
+        void CraftView()
+        {
+            bool on = craft && PackShown; byRoot.gameObject.SetActive(on);
+            if (on)
+            {
+                bool axeOk = craft.CanAxe, benchOk = craft.TheBench == null;
+                byRows[0].box.color = axeOk ? new Color(0.5f, 0.5f, 0.5f, 0.95f) : new Color(0.26f, 0.26f, 0.26f, 0.9f);
+                byRows[0].txt.color = axeOk ? Color.white : new Color(0.62f, 0.62f, 0.62f);
+                byRows[0].txt.text = "AXE    " + craft.AxeNeeds;
+                byRows[1].box.color = benchOk ? new Color(0.5f, 0.5f, 0.5f, 0.95f) : new Color(0.26f, 0.26f, 0.26f, 0.9f);
+                byRows[1].txt.color = benchOk ? Color.white : new Color(0.62f, 0.62f, 0.62f);
+                byRows[1].txt.text = "BENCH    a ghost, then " + settings.benchPieces + " thin dead wood carried to it" + (craft.TheBench != null ? (craft.TheBench.Built ? "  (built)" : $"  ({craft.TheBench.Filled} / {settings.benchPieces})") : "");
+            }
+            bool list = craft && craft.ListShown && craft.TheBench != null && craft.TheBench.Built; listRoot.gameObject.SetActive(list);
+            if (list) listText.text = craft.BenchList();
         }
         // drawn over the world whatever is nearer the camera (his body when the camera pulls in, a stick in the hand)
         static Material onTop;
@@ -272,11 +353,13 @@ namespace GE.Survival.Loop
             var mode = StillMode ? RenderMode.ScreenSpaceCamera : RenderMode.ScreenSpaceOverlay; if (hud.renderMode != mode) hud.renderMode = mode;
             if (drawBy) hud.planeDistance = drawBy.nearClipPlane * 1.05f;
             bool off = loop && loop.RunOver; hud.enabled = !off;
-            packRoot.gameObject.SetActive(PackShown);
+            packRoot.gameObject.SetActive(PackShown); CraftView();
             if (PackShown && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             {
                 var m = Mouse.current.position.ReadValue();
-                for (int i = 0; i < cells.Count; i++) if (RectTransformUtility.RectangleContainsScreenPoint(cells[i].rt, m, cam)) { Click(i); break; }
+                var hit = hud.renderMode == RenderMode.ScreenSpaceOverlay ? null : hud.worldCamera;
+                for (int i = 0; i < cells.Count; i++) if (RectTransformUtility.RectangleContainsScreenPoint(cells[i].rt, m, hit)) { Click(i); break; }
+                if (craft) for (int i = 0; i < byRows.Count; i++) if (RectTransformUtility.RectangleContainsScreenPoint(byRows[i].rt, m, hit)) { ByHand(i); break; }
             }
             if (shownVersion == Inv.Version && shownSel == Inv.Selected && shownPick == pickA && shownPack == PackShown) return;
             shownVersion = Inv.Version; shownSel = Inv.Selected; shownPick = pickA; shownPack = PackShown;
