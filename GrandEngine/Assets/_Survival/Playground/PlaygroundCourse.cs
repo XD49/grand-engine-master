@@ -1,0 +1,92 @@
+using System.Collections.Generic;
+using GE.Survival.Core;
+using UnityEngine;
+
+namespace GE.Survival.Playground
+{
+    // PLAY-1: the climbing + locomotion bench, as one ground grid (the same GroundData the game's land is).
+    // Lanes side by side along x (pitch 7 m, 4 m wide), each starting from a flat run-up (z < 0) at height 0:
+    //   - straight ramps 30 m long (along the ground) at 0..70 deg, in packed snow, knee-deep loose snow and bare rock
+    //   - bare ice ramps at 10 and 20, a rubble (scree) slope at 36
+    //   - a ledge row: steps of 0.5, 1, 1.5, 2, 3 m (one grid cell wide: as sharp as the game's land can make a step)
+    //   - one long slope of 300 m at 30 deg in packed snow (stamina over time)
+    // Each ramp ends in a flat top 8 m long, then drops back to the floor.
+    public enum Footing { Packed, Deep, Rock, Ice, Scree, Ledge }
+
+    public sealed class PlaygroundCourse
+    {
+        public struct Lane
+        {
+            public string Name; public Footing Ground; public float Deg, LengthM, LedgeM, X;
+            public float Run => Ground == Footing.Ledge ? 0f : LengthM * Mathf.Cos(Deg * Mathf.Deg2Rad);   // horizontal, m
+            public float Rise => Ground == Footing.Ledge ? LedgeM : LengthM * Mathf.Sin(Deg * Mathf.Deg2Rad);
+            public float TopZ => Run;                                                                    // where the top starts
+            public float EndZ => Run + TopM;
+        }
+
+        public const float Pitch = 7f, HalfWidth = 2f, RunUpM = 15f, TopM = 8f, Cell = 0.5f;
+        public const float PackedM = 0.3f, KneeM = 0.45f, FloorSnowM = 0.1f;
+        public static readonly float[] Angles = { 0f, 10f, 20f, 30f, 35f, 40f, 45f, 50f, 55f, 60f, 70f };
+        public static readonly float[] Ledges = { 0.5f, 1f, 1.5f, 2f, 3f };
+
+        public readonly List<Lane> Lanes = new List<Lane>();
+        public GroundData Data { get; private set; }
+
+        public PlaygroundCourse()
+        {
+            void Add(string n, Footing g, float deg, float len = 30f, float ledge = 0f) =>
+                Lanes.Add(new Lane { Name = n, Ground = g, Deg = deg, LengthM = len, LedgeM = ledge, X = Lanes.Count * Pitch });
+            foreach (var a in Angles) { Add($"{a:0} packed", Footing.Packed, a); Add($"{a:0} deep", Footing.Deep, a); Add($"{a:0} rock", Footing.Rock, a); }
+            Add("10 ice", Footing.Ice, 10f); Add("20 ice", Footing.Ice, 20f);
+            Add("36 scree", Footing.Scree, 36f);
+            foreach (var h in Ledges) Add($"ledge {h:0.0} m", Footing.Ledge, 90f, 0f, h);
+            Add("30 packed long 300 m", Footing.Packed, 30f, 300f);
+        }
+
+        public static string GroundName(Footing f) => f switch
+        {
+            Footing.Packed => "packed snow", Footing.Deep => "deep snow (knee 45 cm loose)", Footing.Rock => "bare rock",
+            Footing.Ice => "bare ice", Footing.Scree => "scree (rubble)", _ => "ledge (rock step)",
+        };
+
+        // the firm ground of a lane at z (the snow lies on it)
+        public static float LaneGround(Lane l, float z)
+        {
+            if (z < 0f) return 0f;
+            if (l.Ground == Footing.Ledge) return z <= l.EndZ ? l.LedgeM : 0f;
+            if (z <= l.Run) return z * Mathf.Tan(l.Deg * Mathf.Deg2Rad);
+            return z <= l.EndZ ? l.Rise : 0f;
+        }
+
+        public GroundData Build()
+        {
+            float maxEnd = 0f; foreach (var l in Lanes) maxEnd = Mathf.Max(maxEnd, l.EndZ);
+            var origin = new Vector2(-Pitch, -RunUpM - 8f);
+            int nx = Mathf.CeilToInt((Lanes.Count * Pitch + Pitch) / Cell) + 1, nz = Mathf.CeilToInt((maxEnd + 6f - origin.y) / Cell) + 1;
+            var d = new GroundData(origin, nx, nz, Cell);
+            for (int j = 0; j < nz; j++)
+            {
+                float z = origin.y + j * Cell;
+                for (int i = 0; i < nx; i++)
+                {
+                    float x = origin.x + i * Cell; int k = Mathf.RoundToInt(x / Pitch);
+                    bool inLane = k >= 0 && k < Lanes.Count && Mathf.Abs(x - k * Pitch) <= HalfWidth + 0.01f;
+                    if (!inLane) { d.SetGenerated(i, j, 0f, FloorSnowM, GroundKind.FrozenSoil); d.SetGeneratedPacked(i, j, FloorSnowM); continue; }
+                    var l = Lanes[k]; float g = LaneGround(l, z);
+                    switch (l.Ground)
+                    {
+                        case Footing.Packed: d.SetGenerated(i, j, g, PackedM, GroundKind.FrozenSoil); d.SetGeneratedPacked(i, j, PackedM); break;
+                        case Footing.Deep: d.SetGenerated(i, j, g, KneeM, GroundKind.FrozenSoil); break;
+                        case Footing.Rock: d.SetGenerated(i, j, g, 0f, GroundKind.Rock); break;
+                        case Footing.Ice: d.SetGenerated(i, j, g, 0f, GroundKind.Ice); break;
+                        case Footing.Scree: d.SetGenerated(i, j, g, 0f, GroundKind.Rubble); break;
+                        default: d.SetGenerated(i, j, g, 0f, GroundKind.Rock); break;
+                    }
+                }
+            }
+            Data = d; return d;
+        }
+
+        public Vector3 At(Lane l, float z) => new Vector3(l.X, Data.SurfaceHeight(l.X, z), z);
+    }
+}

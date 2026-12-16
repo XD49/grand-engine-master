@@ -1,0 +1,3 @@
+01_overview.png: overview
+02_on_40_rock_ramp.png: slope under the feet 40 deg (along 40), speed 0.48 m/s, climb 19 m/min, stamina 100, state walk
+03_refused_at_50_rock.png: slope under the feet 46 deg (along 50), speed 0.04 m/s, climb 2 m/min, stamina 100, state refused
