@@ -41,7 +41,9 @@ namespace GE.Survival.FireScene
         readonly Dictionary<int, float> picked = new Dictionary<int, float>(), locked = new Dictionary<int, float>();
         bool bandNeeded;
 
-        public sealed class Standing { public Vector3 At, Face; public float ButtCm, TopCm, H; public int Swings, Need; public Transform Go; public bool Falling; public float FallT; public Vector3 FallDir; public string Name; }
+        public sealed class Standing { public Vector3 At, Face; public float ButtCm, TopCm, H; public int Swings, Need; public Transform Go; public bool Falling; public float FallT; public Vector3 FallDir; public string Name;
+            public bool Burnt; // LOOP-C (12-17): a thin burnt tree: it breaks by hand (Loop). Placers set it after adding the tree to Trees
+        }
         public readonly List<Standing> Trees = new List<Standing>();
         public readonly Dictionary<int, Stem> Stems = new Dictionary<int, Stem>(); // lying stems by piece id: their taper, butt at A
         public readonly Dictionary<int, int> Progress = new Dictionary<int, int>(); // swings into the next cut / split, by piece id
