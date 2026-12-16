@@ -68,7 +68,7 @@ namespace GE.Survival.Terrain
         public int maxTries = 8;
         // MOUNTAIN-1 (12-16): giant mountains, a list (0-3); x, z as a share of the world side, height and radius in m. Every number a guess
         [Serializable] public sealed class Giant { public float x = 0.5f, z = 0.5f, heightM = 600f, radiusM = 900f; }
-        public List<Giant> giants = new List<Giant> { new Giant() };
+        public List<Giant> giants = new List<Giant>(); // none by default (Lead 12-16: the land he walked stays until he picks a layout)
         public float giantKeep = 3f;          // the giant keeps rising against the rivers: this x its height over the whole erosion time
         public float giantHard = 0.7f;        // MOUNTAIN-1b: the upper giant is hard rock: rivers cut this much slower there (0-1)
         public float giantOutletGapM = 1200f; // no giant within this of the river outlet (the rivers leave through a gap), m
