@@ -682,3 +682,21 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 **Update 100 (16 Dec late).** Director: maybe one giant, maybe lower; cannot judge before the vehicle. Coder 4 queue: lake-pinch test, walks, push, shadows, jitter + vehicle; Suggest button as filler; HOLD grow mode, 8 km edge, Matterhorn costing until his vehicle verdict.
 
 **Update 101 (16 Dec late).** Director agreed the stance on heavy walk vs giant mountain (see giant-scale-verdict). Owed by the Lead: a content plan per height band before 1100 m is locked. Playground waits for his play on the laptop.
+
+**Update 102 (16 Dec late).** Director played the hands build (e46cc321): "I don't want to walk up anything at all". No fix ordered (discuss first). Lead's read told: three stacked uphill penalties (speed loss, stamina, exhausted crawl); proposal = one price (stamina), keep walk speed below the hands angle. Coder 2 asked for live values + an "uphill slow" slider prepared, not pushed.
+
+**Update 103 (16 Dec late).** Director's playground faults: base speed slow, deep snow extremely slow, uphill on top (memory playground-verdict-12-16). Home by a river = fine. Coder 2 asked for live snow/base fields, a kind set, and costings (packed trail, snowshoes switch); nothing ordered. Coder 4: start spread 8 approved; compile, page, clean walks, push.
+
+**Update 104 (16 Dec late).** Director unsure about changing base movement (likes night-1 feel; barefoot misery may be right); wants shoes to compare. ORDERED from Coder 2: G snowshoes on the bench (depth x0.4, no help above 25 deg), compile + Move tests only, table later. Asked Coder 4 for world snow depth shares (after walks).
+
+**Update 105 (16 Dec late).** Director tried G snowshoes: "right direction, feel the relief". Direction set: harsh base stays, gear = relief. Snowshoes code is uncommitted in GE-coder2-t2 (gates + push after his play). Lead proposed next: the gear part on the bench (spikes for slope, then a stamina piece), awaiting his yes.
+
+**Update 106 (16 Dec late).** Stamina refill bug fixed on disk (charge only real height gained, ratchet 5 cm; handsRestRegen 0.3), with snowshoes key: uncommitted in GE-coder2-t2, gates after his play. Director: lots of tuning later; wants a shoe PROGRESSION (low tier too, snowshoes = later); bug: Shift zooms camera on hands; asks for a PLAN: playground with real game scenarios = test for all locomotion and transportation. Lead presented "proving ground" plan (courses + real map slice + gear keys + times per gear), awaiting his yes.
+
+**Update 107 (16 Dec late). DIRECTION RESET by the director:** back to the first loop asap; proving ground + all big-map work PARKED until after the first loop test (memory first-loop-before-big-map). In flight to finish only: Coder 4 land-moved push (cold scale, pinch 15, river start); Coder 2 push of tonight's bench fixes (snowshoes key, refill ratchet, no run on hands) then STOP the playground. NEXT for the Lead: stage 3 build plan (carry + craft) for his yes; merge survival/items eb36b592 into oneworld; Coder 2 ITEMS-1 step 6.
+
+**Update 108 (16 Dec late).** Regroup given to the director: 5-step path (join items + start camp; T0; T1; T2; he plays), loop test within ~500 m of home, Lead keeps a "later" list; awaiting his yes, then build plan with days. Coder 4 push blocked once more: new seed-1 home sits at river level = no snow (walk 1 fail); Lead approved startAboveWaterM 1.5 (~2 h). No frame over 50 ms on clean walks (worst 42). SNOW FACTS: world starts with flat 20 cm loose snow (0 on rock/shore), no drift at start; deep only in lee pockets during a keyed blizzard; no weather schedule, no settling cap; 80 cm open ground would need ~10 h blizzard. Possible mismatch to check later: Terrain1b walk slow-down vs Move package snow curve.
+
+**Update 109 (17 Dec ~00:30).** DECIDED: first loop on the new river-net world, no giants, pinch 15 in if fixed (it rides in the land-moved push). Lead writes the stage 3+ build plan (days, owners) for his yes: join survival/items into oneworld, start camp placement (burnt patch + dead trees + river near home), T0, T1, T2, his play.
+
+**Update 110 (17 Dec ~00:45).** Director: start flat area 200 -> 120 m across (ordered from Coder 4, with or right after the land-moved push).

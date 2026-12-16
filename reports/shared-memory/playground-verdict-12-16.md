@@ -1,0 +1,20 @@
+---
+name: playground-verdict-12-16
+description: 12-16 director played the climbing bench; did not want to walk up anything; faults in his order = base speed slow, deep snow extremely slow, uphill slower again
+metadata:
+  type: feedback
+---
+
+Director played the Playground hands build (e46cc321) on 2026-12-16 late: "I don't want to walk up anything at all."
+
+His three faults, in his order:
+1. Speed with no penalty is already slow (walk 1.73 m/s).
+2. Walking in snow is extremely slow; crossing 80 cm on the flat just to reach a lane was already annoying.
+3. Uphill is slower again; the snow penalty alone stopped him from even trying the slopes.
+
+**Why:** penalties stack (base speed x snow depth x slope curve x stamina x exhausted crawl); each is realistic alone, together they kill the wish to go up, which is the game's objective ([[going-up-is-the-objective]]).
+**How to apply:** never add a movement penalty without showing the stacked result at the worst common case. Lead's proposals told to him (NOT decided): faster base move, snow depth as a softer penalty answered by early gear (snowshoes) and by packed trails from your own footprints, one price uphill (stamina only). Supersedes the "realistic slow" reading of [[realistic-movement-greybox-body]] where they clash; see [[giant-scale-verdict-12-16]]. Also 12-16: home beside a river instead of a lake is fine.
+
+**Later the same night (important, softens the above):** he really likes the feeling of the first night and is NOT sure he wants the base numbers changed; "barefoot I don't want to walk anywhere, which might be the right feeling". Scaling to a high mountain needs "a lot of transition". He wants gear to try against the barefoot numbers before judging. Lead's stance told: keep today's numbers as tier 0; progression = each gear removes one penalty (snowshoes: snow depth; spikes: slope; etc.); the "kind set" is what full gear gives, not a new base. Snowshoes test key (G) ORDERED on the bench from Coder 2.
+
+**VERDICT after trying the snowshoes key (12-16 late):** "this is the right direction, already feel the relief from it". So: base (barefoot) numbers STAY as the harsh tier 0; relief comes from gear, each piece removing one penalty; the relief itself is the reward. Snowshoes test: depth x0.4, no help above 25 deg.

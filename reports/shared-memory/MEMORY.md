@@ -186,3 +186,5 @@
 - [Map edge: 8 km + blizzard ring](island-world-idea.md) — 12-16 DECIDED: 8 km world, edge = deep snow + constant blizzard ring; island dropped; circle vs square pending (Lead: rough circle)
 - [Mountain legends (PARKED)](mountain-legends-direction.md) — 12-16: folklore experience first, machine-style spirits, goddess + offering, a boss per giant like Valheim?; parked until the mob/backstory/ecosystem talk
 - [Giant scale verdict](giant-scale-verdict-12-16.md) — 12-16: scale overwhelming, liked; heavy walk + tools remove resistance; size the mountain by content we can fill; count/height open until the vehicle test
+- [Playground verdict](playground-verdict-12-16.md) — 12-16: barefoot is harsh on purpose and STAYS; gear removes one penalty each (snowshoes tried: "right direction, relief"); penalties stack, show the stacked case
+- [First loop before the big map](first-loop-before-big-map.md) — 12-16: drifted into terrain/giants/locomotion; park them until the first loop is tested fun; stage 3 build plan is next
