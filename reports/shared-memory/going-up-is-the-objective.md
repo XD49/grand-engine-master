@@ -14,3 +14,5 @@ metadata:
 
 **Why:** he felt the Lead drifting into lowland solutions instead of the thing he wants.
 **How to apply:** present terrain and progression ideas as "what is higher up and why go there"; offer him tuning tools (sliders + instant preview) instead of coder round trips. See [[river-walk-feedback-12-16]], [[terrain-direction-12-14]], [[fast-iteration-when-he-is-free]].
+
+**Later 12-16:** director likes that 50 deg is "basically climbing", and that walking DOWN at 50 deg could end in stumbling down. Lead proposed slope bands (walk / slow walk / climb) with stumble only when running or exhausted; not yet agreed in detail.
