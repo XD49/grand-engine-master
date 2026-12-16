@@ -81,6 +81,10 @@ namespace GE.Survival.Terrain
                     sum += degs[jj * w + ii]; c++;
                 }
                 cs[j * w + i] = look != null ? GroundChunks.ToLinear(Blend(look, sum / c) * Tone(vs[j * w + i].x, vs[j * w + i].z)) : Color.grey;
+                // FAR-SNOW (director 12-17): the far land carries snow by the near land's start rule (TerrainGen.SetPoint): born snow
+                // on dry ground and ice, none on rock (rockFromDeg, the eased slope) or open water, the shore's lip share; drawn by the
+                // same shader path and snow colour as the near ground (uv0.x = cover, y = 1)
+                if (look != null && FarSnow) uv[j * w + i] = new Vector2(SnowCover(look, vs[j * w + i].x, vs[j * w + i].z, sum / c), 1f);
             }
             // a skirt round the tile: each edge vertex again, lower, so no crack shows where tiles of different cells meet
             float sd = t.cell * 2.5f; int sv = ng;
@@ -92,6 +96,16 @@ namespace GE.Survival.Terrain
             }
             t.mesh.Clear(); t.mesh.SetVertices(vs); t.mesh.SetNormals(ns); t.mesh.SetColors(cs); t.mesh.SetUVs(0, uv);
             t.mesh.SetTriangles(Triangles(t), 0, false); t.mesh.RecalculateBounds();
+        }
+
+        public static bool FarSnow = true; // FAR-SNOW off = the old bare far land (A/B)
+        float SnowCover(LookSettings look, float x, float z, float deg)
+        {
+            // rock at rockFromDeg and steeper; the far cells are 4-16 m, so the edge eases over +-3 deg (a hard cut drew stairs)
+            float rk = gen.Shape.rockFromDeg, bare = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(rk - 3f, rk + 3f, deg));
+            float wl = gen.WaterLevel(x, z, out float iceM, out float share), h = gen.Height(x, z);
+            float snow = !(wl > h) || iceM >= GroundData.MinWalkIce ? gen.BornSnowM * (1f - bare) * share : 0f;
+            return Mathf.Clamp01(snow / Mathf.Max(0.01f, look.snowCoverDepth));
         }
 
         // BIOME-1: the valley's walls read dark from its floor (wooded and rocky sides, spruce islands); the floor stays light

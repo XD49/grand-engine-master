@@ -52,8 +52,16 @@ namespace GE.Survival.Camp
             if (plantedFor == null) one.Snow.WindDeg = Mathf.Repeat(Mathf.Atan2(LandDir.x, LandDir.z) * Mathf.Rad2Deg + 180f, 360f);
         }
 
+        float hideAt;
+        void HideItems()
+        {
+            if (Time.time < hideAt || settings.hideItemIds == null || settings.hideItemIds.Length == 0) return; hideAt = Time.time + 1f;
+            foreach (var it in FindObjectsByType<ItemThing>(FindObjectsSortMode.None)) if (it.gameObject.activeSelf && System.Array.IndexOf(settings.hideItemIds, it.Id) >= 0) it.gameObject.SetActive(false);
+        }
+
         void LateUpdate()
         {
+            HideItems();
             if (!ns || !ns.Done || !rig || rig.W == null) return;
             if (!axe) axe = GetComponent<WoodAxe>(); if (!axe || axe.Trees.Count == 0) return;
             if (!items) items = FindAnyObjectByType<ItemsRig>();
@@ -122,6 +130,15 @@ namespace GE.Survival.Camp
             }
             // the first frame: the camera a little higher, looking down at the fire
             if (Planted == 0 && one.Valley.Camera) one.Valley.Camera.Pitch = settings.startPitchDeg;
+            // the start view (Lead 12-17): to one side of the camera -> fire line, ~2.5 m from it, facing upwind: the fire beside his body
+            // on screen, the burnt patch behind it. Only right after a lay (he is still by the start point), never mid-play
+            var pl = one.Valley.Player.transform;
+            if (one.Move && Vector2.Distance(new Vector2(pl.position.x, pl.position.z), new Vector2(ns.StartAt.x, ns.StartAt.z)) < 1.5f)
+            {
+                var side = Vector3.Cross(Vector3.up, up).normalized;
+                var st = OnGround(camp - up * settings.startBackM - side * settings.startSideM); float yaw = Mathf.Atan2(up.x, up.z) * Mathf.Rad2Deg;
+                one.Move.Place(st, yaw); if (one.Valley.Camera) { one.Valley.Camera.Yaw = yaw; one.Valley.Camera.Pitch = settings.startPitchDeg; }
+            }
             Debug.Log($"CAMP planted: land side {Mathf.Atan2(LandDir.x, LandDir.z) * Mathf.Rad2Deg:0} deg, burnt {Burnt.Count}/{settings.burntCount}, big tree {(Big != null ? $"{Vector3.Distance(HomeAt, Big.At):0} m" : "NONE")}");
         }
 

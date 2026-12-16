@@ -120,9 +120,35 @@ namespace GE.Survival.LoopScene.EditorTools
             Check(ns.Stand.Count >= ns.Settings.standTrees * 0.8f, $"dead stand trees {ns.Stand.Count} of {ns.Settings.standTrees}");
             float nb = bMin, fb = bMax;
             Debug.Log($"LOOPA camp: fire {fireFromHome:0.0} m from the player, burnt {nb:0}-{fb:0} m, snags {string.Join(",", ns.Snags.Select(s => Flat(s.At - ns.Camp).magnitude.ToString("0")))} m, stand {ns.Stand.Count}");
+            { // probe: what lies under the dark blob's pixel in the start still (928, 187 of 1280 x 720)
+              var cam = Camera.main; if (cam) { var ray = cam.ViewportPointToRay(new Vector3(928f / 1280f, 1f - 187f / 720f, 0f));
+                foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(r => r.enabled && r.bounds.IntersectRay(ray)).OrderBy(r => r.bounds.SqrDistance(ray.origin)).Take(12))
+                { string path = r.name; for (var p = r.transform.parent; p != null; p = p.parent) path = p.name + "/" + path; var b = r.bounds;
+                  Debug.Log($"LOOPA probe ray: {path} [{r.GetType().Name}] mat {(r.sharedMaterial ? r.sharedMaterial.name : "-")} at {Mathf.Sqrt(b.SqrDistance(ray.origin)):0} m, size {b.size.x:0.0}x{b.size.y:0.0}x{b.size.z:0.0}, centre {b.center}"); } } }
             Shot("01_start", null, null, $"seed {seed}: the start, a dying fire ({ns.CampKw():0.0} kW), hands only");
             var side = Vector3.Cross(Vector3.up, ns.Upwind);
             Shot("02_camp_from_above", ns.Camp - ns.Upwind * 14f + side * 6f + Vector3.up * 16f, ns.Camp + ns.Upwind * 14f, $"seed {seed}: the camp, burnt patch upwind {nb:0}-{fb:0} m, snags out to {(ns.Snags.Count > 0 ? ns.Snags.Max(s => Flat(s.At - ns.Camp).magnitude) : 0):0} m");
+
+            // nothing hangs in the air (Lead 12-17: a dark blob by the burnt patch): any item whose lowest point is over 0.3 m above the ground
+            { var hang = new List<string>(); int seen = 0;
+              foreach (var it in Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None))
+              {
+                  if (Flat(it.transform.position - homeP).magnitude > 120f) continue; var rs = it.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) continue; seen++;
+                  var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds); float gy = O.Valley.Ground.SurfaceHeight(b.center.x, b.center.z);
+                  if (b.min.y - gy > 0.3f) hang.Add($"{it.Id} ({it.Key}) {b.min.y - gy:0.0} m up, {b.size.x:0.0}x{b.size.y:0.0}x{b.size.z:0.0} m, {Flat(it.transform.position - ns.Camp).magnitude:0} m from the fire");
+              }
+              Check(hang.Count == 0, $"no item hangs in the air within 120 m of home ({seen} looked at){(hang.Count > 0 ? ": " + string.Join("; ", hang.Take(8)) : "")}");
+              // probe: any drawn thing (not only items) 0.4 m+ wide whose bottom is over 0.3 m up, within 40 m of the fire
+              foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+              {
+                  var b = r.bounds; if (!r.enabled || Flat(b.center - ns.Camp).magnitude > 40f || b.size.x < 0.4f || b.size.z < 0.4f || b.size.x > 6f || b.size.z > 6f) continue;
+                  float gy = O.Valley.Ground.SurfaceHeight(b.center.x, b.center.z); if (b.min.y - gy < 0.3f) continue;
+                  string path = r.name; for (var p = r.transform.parent; p != null; p = p.parent) path = p.name + "/" + path;
+                  Debug.Log($"LOOPA probe hang: {path} [{r.GetType().Name}] {b.min.y - gy:0.0} m up, {b.size.x:0.0}x{b.size.y:0.0}x{b.size.z:0.0}, {Flat(b.center - ns.Camp).magnitude:0} m from the fire");
+              } }
+            { var bc = camp.Burnt.Count > 0 ? camp.Burnt.Aggregate(Vector3.zero, (a, b2) => a + b2.At) / camp.Burnt.Count : ns.Camp + ns.Upwind * 10f;
+              var eye = ns.Camp - ns.Upwind * 3f; eye.y = O.Valley.Ground.SurfaceHeight(eye.x, eye.z) + 1.7f; var look = bc; look.y = O.Valley.Ground.SurfaceHeight(bc.x, bc.z) + 1.5f;
+              Shot("02b_burnt_patch", eye, look, $"seed {seed}: the burnt patch from behind the fire, eye height"); }
 
             // the play beat (Lead 12-17): by the real input path only: aim, reach, the keys' own calls, the walker's autopilot
             yield return Play(ns, loop, rig, camp);
@@ -146,6 +172,11 @@ namespace GE.Survival.LoopScene.EditorTools
                 var sp = stone.transform.position; var back = Flat(p0 - sp); back = back.sqrMagnitude > 1e-3f ? back.normalized : Vector3.back;
                 var eye = sp + back * 4f; eye.y = O.Valley.Ground.SurfaceHeight(eye.x, eye.z) + 1.6f;
                 Shot("03_bank_stones", eye, sp, $"seed {seed}: the nearest bank stones, {sd2:0} m from home");
+                // up the valley from the stones: the bearing whose ground 400 m out stands highest
+                float bestH = float.MinValue; Vector3 upV = Vector3.forward;
+                for (int k = 0; k < 24; k++) { var d = Quaternion.Euler(0f, k * 15f, 0f) * Vector3.forward; var q = sp + d * 400f; float hq = O.Valley.Ground.SurfaceHeight(q.x, q.z); if (hq > bestH) { bestH = hq; upV = d; } }
+                var eye2 = sp - upV * 2f; eye2.y = O.Valley.Ground.SurfaceHeight(eye2.x, eye2.z) + 1.7f;
+                Shot("03b_stones_up_valley", eye2, eye2 + upV * 100f + Vector3.up * 12f, $"seed {seed}: from the stones up the valley (far land snow)");
             }
 
             // 4. the cold works: 25 m from the fire the warmth falls
