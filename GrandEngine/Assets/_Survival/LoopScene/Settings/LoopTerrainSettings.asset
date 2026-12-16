@@ -1,0 +1,236 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfa06cdffae3d5e429c624f0482fb681, type: 3}
+  m_Name: LoopTerrainSettings
+  m_EditorClassIdentifier: GE.Survival.Terrain::GE.Survival.Terrain.TerrainSettings
+  seed: 1
+  newSeedEachPlay: 0
+  patchSize: 1024
+  cellSize: 0.5
+  chunkSize: 32
+  drawRadius: 128
+  dropRadius: 176
+  farRadius: 3000
+  streamWindow: 0
+  windowChunks: 16
+  shape:
+    form: 0
+    valley:
+      mapSize: 2048
+      mapCell: 4
+      fromNet: 1
+      netJson: 
+      netPondLong: {x: 30, y: 60}
+      netPondShort: {x: 14, y: 28}
+      netMeanderShare: 0.35
+      netMeanderWave: 2.2
+      netMeanderWaveM: {x: 60, y: 200}
+      netMeanderEndsM: 80
+      netLakeMinDepth: 0.4
+      netWidthFromArea: 1
+      netRiverArea: 8000000
+      netCreekArea: 1500000
+      netCreekHalfM: {x: 1, y: 2}
+      netCreekDepth: 0.8
+      netCreekWater: 0.3
+      netRavineHalfM: 10
+      netRavineDepth: 3
+      netDrySlope: 0.12
+      netPondFromRiverM: 60
+      netPondRiverBandM: 200
+      floorHalfWidth: 170
+      floorWobble: 55
+      wobbleLength: 187
+      riseUp: 0.011
+      riseDown: 0.005
+      wallLinear: 0.1
+      wallSquare: 0.0016
+      steepSide: {x: 0.9, y: 1.3}
+      gentleSide: {x: 0.55, y: 0.8}
+      wallTop: 380
+      bendM: 150
+      bendLength: 700
+      pinchShare: 0.3
+      pinchLength: 600
+      pinchClearM: 250
+      basinM: 50
+      basinLengthM: 350
+      lobeM: 110
+      lobeLengthM: 550
+      spurEveryM: 280
+      spurChance: 0.55
+      spurInM: {x: 50, y: 120}
+      spurHalfWidthM: {x: 40, y: 80}
+      cliffBandM: 28
+      cliffShare: 0.3
+      cliffAmount: 0.7
+      benchBandM: 40
+      benchShare: 0.5
+      benchAmount: 0.55
+      bandStretchM: 400
+      bandTilt: 0.6
+      knollM: 12
+      knollSizeM: 140
+      knollShare: 0.3
+      terraceM: 2.5
+      terraceFromRiverM: {x: 55, y: 140}
+      terraceRiserM: 10
+      moraineM: 6
+      moraineWidthM: 30
+      moraineU: {x: 380, y: 650}
+      rollM: 6
+      rollSizeM: 220
+      reliefClearM: 90
+      hillsM: 1.3
+      hillsSize: 250
+      roughShare: 0.15
+      roughSize: 90
+      wallNoiseReachM: 250
+      riverTopU: 900
+      riverStep: 1.5
+      meanderShare: 0.55
+      meanderLength: 110
+      riverEaseM: 150
+      wiggleM: 5
+      wiggleLength: 31
+      channelDepth: 1.5
+      channelFlatM: 6
+      bankRise: 0.06
+      bankPower: 1.3
+      carveWithin: 150
+      riverEndU: -900
+      riverDepth: 0.6
+      riverFall: 0.002
+      gorgeWithin: 150
+      riverIce: 1
+      riverIceThickness: 0.15
+      riverOpenSlope: 0.02
+      riffleShare: 0.25
+      riffleSizeM: 60
+      pondOffsetU: {x: -90, y: -40}
+      pondOffsetV: {x: -50, y: 50}
+      pondRadiusLong: {x: 55, y: 65}
+      pondRadiusShort: {x: 28, y: 36}
+      pondEdgeWobble: 0.15
+      pondBelowFloor: 0.4
+      pondDepth: 0.9
+      bankM: 14
+      shoreLipH: 0.3
+      spawnFromShore: 12
+      spawnAboveWaterM: 1.5
+      pondIce: 1
+      oxbows: 2
+      oxbowRadius: 26
+      oxbowWidth: 5
+      oxbowOut: 34
+      oxbowBelowFloor: 0.6
+      oxbowDepth: 0.6
+      beaverRadius: 16
+      beaverAboveLow: 0.5
+      beaverDepth: 0.8
+      oxbowIce: 1
+      beaverIce: 1
+      iceThickness: 0.3
+      iceEdgeShare: 0.25
+      iceMouthOpenM: 6
+      iceMouthThinM: 25
+      iceSnowShare: 0.4
+      iceBareShare: 0.3
+      iceBareSizeM: 35
+      iceStreak: 3
+      iceThinDust: 0.3
+      iceThinBareM: 0.05
+      creeks: 4
+      creekStartBeyondFloor: 650
+      creekLean: 0.3
+      creekBowM: 120
+      creekMeanderM: 30
+      creekMeanderLengthM: 40
+      sideValleyHalfM: 60
+      sideValleyGrow: 0.4
+      sideValleyRise: 0.09
+      sideValleyFlatShare: 0.35
+      ravineGrowReachM: 150
+      ravineWidth: 22
+      ravineDepth: 6
+      ravineGrow: 0.08
+      regionalWindDeg: -1
+      windBlendM: 60
+      windGainPer100m: 0.5
+      windBend: 0.7
+      farHazeMax: 0.8
+      farSideTone: 0.6
+      farSpruceTone: 0.45
+      farBurnedTone: 0.8
+      subs:
+        riverWithinM: 13
+        windRiver: 1.3
+        ravineWithinM: 16
+        ravineFromWallM: 8
+        windRavine: 0.3
+        sideFromDeg: 15
+        sideAboveM: 25
+        windSide: 1.1
+        wetWithinM: 55
+        wetMaxAboveM: 1.5
+        wetMaxDeg: 3
+        windWet: 0.9
+        windWater: 1.2
+        islandQuantile: 0.74
+        islandSize: 250
+        islandFromSpawnM: 36
+        firstIslandM: 58
+        islandMaxDeg: 22
+        windSpruce: 0.4
+        openMaxDeg: 5
+        openFromRiverM: 50
+        openFromWaterM: 40
+        openInsideFloorM: 20
+        windOpen: 1.2
+        windBurned: 0.8
+    wedges: 5
+    wedgeUneven: 0.7
+    borderWidth: 220
+    borderWarp: 300
+    detailHeight: 9
+    detailSize: 110
+    rockFromDeg: 42
+    rubbleFromDeg: 30
+    homeBasin:
+      meanRadius: 160
+      rimIrregularity: 0.45
+      floorUnevenness: 3
+      startOffset: 0.2
+    mountainFoot:
+      bodyDeg: 15
+      climbFrom: 150
+      stepsPer500: 7
+      stepDeg: 27
+      stepLength: 10
+      stepCover: 0.6
+      stepWidth: 45
+      topHeight: 320
+    cliffFace:
+      faceHeight: 45
+      faceDeg: 75
+      faceFrom: 60
+      apronWidth: 45
+    wideValley:
+      width: 240
+      floorDeg: 2.5
+      sideHeight: 170
+      wander: 140
+    narrowPass:
+      width: 45
+      floorDeg: 5
+      sideHeight: 220
+      saddleAt: 650

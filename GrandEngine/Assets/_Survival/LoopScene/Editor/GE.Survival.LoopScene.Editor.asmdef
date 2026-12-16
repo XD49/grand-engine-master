@@ -1,0 +1,30 @@
+{
+    "name": "GE.Survival.LoopScene.Editor",
+    "rootNamespace": "GE.Survival.LoopScene.EditorTools",
+    "references": [
+        "GE.Survival.Loop",
+        "GE.Survival.Loop.Editor",
+        "GE.Survival.Items",
+        "GE.Survival.Core",
+        "GE.Survival.Move",
+        "GE.Survival.Fire",
+        "GE.Survival.FireScene",
+        "GE.Survival.FireScene.Editor",
+        "GE.Survival.One",
+        "GE.Survival.Dig2",
+        "GE.Survival.Snow",
+        "GE.Survival.Anim",
+        "GE.Survival.Terrain",
+        "GE.Survival.Terrain.Editor",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
