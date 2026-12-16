@@ -177,3 +177,4 @@
 - [Crafting mechanic 12-16](crafting-mechanic-12-16.md) — craft tools by clicking the bench (reason to come home), building separate (Valheim/Forest), binding OK above the axe, mechanic before recipes
 - [Inventory direction 12-16](inventory-direction-12-16.md) — full Minecraft/Valheim inventory + hotbar for small things (generous), equipment side; logs and bulk only by hauling/transport
 - [Gathering rules 12-16](gathering-rules-12-16.md) — trees never come back (plenty to spare), wind drops twigs, tap/hold pick-up; snow does NOT hide gatherables unless prototyped
+- [River walk feedback 12-16](river-walk-feedback-12-16.md) — nine notes from his laptop walk: soft banks, far snow colour, ice by water speed, flow carries things, downhill pull, waterfall, jump; discuss first
