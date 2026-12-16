@@ -34,6 +34,6 @@ namespace GE.Survival.Camp
         [Tooltip("Camera pitch at the start (down, deg; the usual start is the camera's own startPitchDeg)")] public float startPitchDeg = 22f;
         [Tooltip("The start: he stands this far back from the fire along the wind line, m")] public float startBackM = 2.3f;
         [Tooltip("... and this far to the side, so the fire shows beside his body, m")] public float startSideM = 1.3f;
-        [Tooltip("Items of these ids are hidden in this scene (boughs hang on spruces the land draws as bare poles: a floating blob)")] public string[] hideItemIds = { "boughs" };
+        [Tooltip("Items of these ids are hidden in this scene (boughs hang on spruces the land draws as bare poles: a floating blob; the boulder stand-in, a flat grey sphere, reads as a disc in the air until its art comes)")] public string[] hideItemIds = { "boughs", "boulder" };
     }
 }
